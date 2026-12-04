@@ -63,8 +63,8 @@ split across two lines):
   inside `vertexCycleEq_of_RotEquiv_pullback`.  `hwin` is **false**, and it is
   false in the most innocent instance: `G = 4`, `L = 3`, `S = S4 = 0101`, and
   `E = S4` rotated by one position, which does satisfy `RotEquiv hG4 E S4` with
-  `k = 1`.  `scratch94/Probe3.lean` is the kernel-checked refutation
-  (`lake env lean scratch94/Probe3.lean`, exit 0, no `sorry`/`native_decide`):
+  `k = 1`.  `archive/research/scratch94/Probe3.lean` is the kernel-checked refutation
+  (`lake env lean archive/research/scratch94/Probe3.lean`, exit 0, no `sorry`/`native_decide`):
 
   ```lean
   theorem rot : RotEquiv hG4 E4 S4          -- hrot holds
@@ -74,7 +74,7 @@ split across two lines):
 
   The true relation is `window E i = window S ((i + 3) % G)`, i.e. the shift is
   `G - k`, not `k`, and the module's proof never establishes it.  Proving it is
-  new mathematics (the dead front's `scratch94/Probe1.lean` agrees), so
+  new mathematics (the dead front's `archive/research/scratch94/Probe1.lean` agrees), so
   "repairing" `:140`–`:150` is re-authoring a proof, not fixing a proof.
 * `:190`/`:206`/`:219` are a cascade, but the root is in the **statement**:
   `BadThetaObstruction` declares `(σ : Fin K → Fin K)` and then writes

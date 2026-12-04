@@ -59,7 +59,7 @@ feasible (`fullFeasible_zero`).  The merged #266 theorem
    recorded honestly.
 
 No `sorry`/`admit`/`axiom`/`native_decide`; the axiom audit is in
-`AxiomAudit271.lean`.
+`archive/research/AxiomAudit271.lean`.
 -/
 
 set_option linter.dupNamespace false

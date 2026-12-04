@@ -30,6 +30,13 @@ The archive includes the frozen source-line links used in Appendix~\ref{app:ledg
 The source repository, including the Lean development and independent
 verification scripts, is available at
 \url{https://github.com/ottojung/assemblyp1}.
+
+\noindent\textbf{Exact source revision:} \expandafter\url\expandafter{\AssemblyCommitURL}.
+
+\noindent Revision date: \AssemblyRevisionDate. Lean: \AssemblyLeanToolchain.
+Mathlib commit: \expandafter\nolinkurl\expandafter{\AssemblyMathlibRevision}.
+These values are frozen in the standalone source archive; no Git
+commands are needed to compile it.
 The proof index at \path{docs/verification.md} distinguishes
 kernel-checked results, paper-level arguments, and published premises.
 The Lean toolchain is specified in \texttt{lean-toolchain},
@@ -37,7 +44,7 @@ and the dependency versions are recorded in
 \texttt{lake-manifest.json}, both in the repository.
 
 GitHub's CI builds every theorem module with
-\texttt{lake build --wfail}, replays the entire library through the
+\verb|lake build --wfail|, replays the entire library through the
 Lean kernel (using \texttt{leanchecker}), and performs an axiom audit.
 The accepted logical dependencies are Lean's usual
 \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound};

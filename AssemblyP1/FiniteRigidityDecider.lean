@@ -69,7 +69,7 @@ The decider confirms, in the kernel, the counterexamples already recorded in
   (`figureEight_nonrigid`: same graph as `figureEight_rigid`, different `A`).
 
 The two-cycle certificate is *not necessary* (source note §4, verified in
-`scratch257/`); the finite decider here is the exact replacement.
+`archive/research/scratch257/`); the finite decider here is the exact replacement.
 -/
 
 namespace AssemblyP1.FiniteRigidityDecider

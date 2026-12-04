@@ -170,7 +170,7 @@ cgroup on this container. This is pre-existing and recorded at
 is not caused by this front and no scheduling decision is derived from it.
 
 To establish that the *content* of that file is sound anyway, every statement in
-it was elaborated in a throwaway probe (`scratch94/SplitProbe.lean`, since
+it was elaborated in a throwaway probe (`archive/research/scratch94/SplitProbe.lean`, since
 deleted) against the real `Issue94P2PrimInterface`, with the two applications of
 `Issue94KShort` replaced by `axiom`-typed hypotheses of exactly their stated
 signature. All elaborated; the resulting `#print axioms` output listed only

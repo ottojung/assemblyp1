@@ -2,7 +2,7 @@
 
 _Status: abstract finite-model theorem, kernel-checked in
 `AssemblyP1/ConditionalBayesEImpliesB271.lean` and audited in
-`AxiomAudit271.lean` (only `propext`, `Classical.choice`, `Quot.sound`). This is
+`archive/research/AxiomAudit271.lean` (only `propext`, `Classical.choice`, `Quot.sound`). This is
 a research comparison note; it is **not** a source-faithful genome witness._
 
 ## 1. The question

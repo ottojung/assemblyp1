@@ -12,10 +12,10 @@ claim is labelled **mathematical proof**, **verified computation**, or
 theorem of `oriented-se62-rigidity-theorem.md` (Theorem A: vertex throughput
 `≤ 2` ⇒ rigid), which is kernel-checked in `AssemblyP1/OrientedRigidity.lean`.
 
-_Reproduce: `python3 scratch257/rigidity.py`, `python3 scratch257/two_cycle.py`
-(n=3 exhaustive), `python3 scratch257/test_n4.py twocycle` (n=4 cross-check),
-`python3 scratch257/verify_counterexample.py` (the §4 counterexample),
-`python3 scratch257/finite_decider.py` (§11 finite-decider cross-check),
+_Reproduce: `python3 archive/research/scratch257/rigidity.py`, `python3 archive/research/scratch257/two_cycle.py`
+(n=3 exhaustive), `python3 archive/research/scratch257/test_n4.py twocycle` (n=4 cross-check),
+`python3 archive/research/scratch257/verify_counterexample.py` (the §4 counterexample),
+`python3 archive/research/scratch257/finite_decider.py` (§11 finite-decider cross-check),
 `python3 scripts/verify_257_two_walk_iff.py` (§12 two-closed-walk cross-check,
 constructive n=3/4 and exhaustive search n=3),
 `python3 scripts/verify_257_bouquet.py` (§13 bouquet Diophantine criterion
@@ -52,7 +52,7 @@ _Lean: the exact criterion (Theorem 1) is kernel-checked as
 `AssemblyP1/ExactRigidityCriterion.lean` (`nonrigid_iff_exists_delta`), with
 only the standard axioms `[propext, Classical.choice, Quot.sound]`. Build with
 `lake build AssemblyP1.ExactRigidityCriterion`; audit with
-`lake env lean AxiomAudit257.lean`._
+`lake env lean archive/research/AxiomAudit257.lean`._
 
 _Lean (finite decider, 2026-10-14): the checkable decision procedure of §11 is
 kernel-checked as `AssemblyP1/FiniteRigidityDecider.lean`
@@ -66,7 +66,7 @@ as `AssemblyP1/TwoWalkRigidity.lean` (`rigid_iff_no_two_nonneg_circ`,
 `nonrigid_of_two_nonneg_circ`, `exists_two_nonneg_circ_of_nonrigid`) with the
 same standard axioms, resolving §8.3. Build with
 `lake build AssemblyP1.TwoWalkRigidity`; audit with
-`lake env lean AxiomAudit257.lean`._
+`lake env lean archive/research/AxiomAudit257.lean`._
 
 _The requested conformal-minimal certificate front was also reconciled here
 (2026-10-26). The core lemma and iff were already kernel-checked in
@@ -80,7 +80,7 @@ _Lean (bouquet criterion, §8.1 progress, 2026-10-15): the bouquet reduction of
 `len24_mult21_rigid`, the non-rigidity witness `len23_mult41_nonrigid`, and the
 real/integer gap `len233_mult211_real_integer_gap`), with the same standard
 axioms. Build with `lake build AssemblyP1.RigidityBouquet`; audit with
-`lake env lean AxiomAudit257.lean`. This is a partial advance on §8.1: an exact,
+`lake env lean archive/research/AxiomAudit257.lean`. This is a partial advance on §8.1: an exact,
 checkable graph-theoretic criterion for the whole bouquet family and a
 kernel-checked proof that the direct LP/fractional relaxation is **not** sufficient; a
 polynomial min-cut/max-flow form for general supports (or a proof that none
@@ -478,7 +478,7 @@ length-`6` closed walk `W = 1→2→0→2→0→2→1`. [verified computation]
 
 ## 6. Exhaustive cross-checks
 
-`scratch257/` re-implements spectra, support graphs, rigidity (exact
+`archive/research/scratch257/` re-implements spectra, support graphs, rigidity (exact
 brute-force over all positive circulations), the two-cycle search, and the
 counterexample from scratch (no repository import).
 
@@ -774,7 +774,7 @@ triple repeat" is not necessary; the third is rigid with two independent cycles,
 so "single directed cycle" is not necessary; the third and fourth share the same
 support but differ in rigidity, so topology alone does not determine `A`.
 
-**Independent cross-check (`scratch257/finite_decider.py`).** A from-scratch
+**Independent cross-check (`archive/research/scratch257/finite_decider.py`).** A from-scratch
 re-implementation of the decider (full `itertools.product(range(G+1), repeat=m)`
 sweep with zero-coordinate rejection, no pruning) is compared against the
 backtracking brute force `rigidity.is_rigid` on exhaustive small cases:
@@ -790,7 +790,7 @@ evidence for, not a replacement for, the kernel proofs.
 
 **Epistemic status.** The decider theorems and the four worked instances are
 kernel-checked with only `[propext, Classical.choice, Quot.sound]` (see
-`AxiomAudit257.lean`); the cross-check is verified computation, exhaustive in
+`archive/research/AxiomAudit257.lean`); the cross-check is verified computation, exhaustive in
 the stated scope. The broader closed-form/complexity questions (§8.1, §8.2)
 remain **open**.
 
@@ -935,7 +935,7 @@ connectivity.
 * Worked instances: `atatat_no_two_nonneg_circ` (no certificate) and
   `figureEight_two_walk_witness` (the two `2`-cycles), both kernel-checked with
   only `[propext, Classical.choice, Quot.sound]` (`TwoWalkRigidityAudit.lean`,
-  `AxiomAudit257.lean`); no `sorry`, no `native_decide`.
+  `archive/research/AxiomAudit257.lean`); no `sorry`, no `native_decide`.
 
 **Complexity.** The criterion is *checkable* but not (via this form)
 *polynomial*: enumerating closed walks is exponential, so §8.1 (a min-cut /
@@ -1447,7 +1447,7 @@ scope]
 
 Theorems 9–10 and the four instances are kernel-checked with only
 `[propext, Classical.choice, Quot.sound]`
-(`AssemblyP1/RigidityLength3BridgeAudit`, and `AxiomAudit257.lean`); no
+(`AssemblyP1/RigidityLength3BridgeAudit`, and `archive/research/AxiomAudit257.lean`); no
 `sorry`/`admit`/`axiom`/`native_decide`. The topology is an *abstract* oriented
 support graph, as for the merged bridge; realizability as a de Bruijn
 read-support is not claimed. The residual — a *polynomial* min-cut/max-flow
@@ -1552,7 +1552,7 @@ instance. [verified computation, exhaustive in scope]
 
 Theorems and instances are kernel-checked with only
 `[propext, Classical.choice, Quot.sound]`
-(`AssemblyP1/RigidityGeneralBridgeAudit`, and `AxiomAudit257.lean`); no
+(`AssemblyP1/RigidityGeneralBridgeAudit`, and `archive/research/AxiomAudit257.lean`); no
 `sorry`/`admit`/`axiom`/`native_decide`. The topology is an *abstract* oriented
 support graph, as for the merged bridge; realizability as a de Bruijn
 read-support is not claimed. The residual — a *polynomial* min-cut/max-flow
@@ -1682,7 +1682,7 @@ scope]
 
 Theorem 12 and the instances are kernel-checked with only
 `[propext, Classical.choice, Quot.sound]`
-(`AssemblyP1/RigidityDoubleThetaAudit`, and `AxiomAudit257.lean`); no
+(`AssemblyP1/RigidityDoubleThetaAudit`, and `archive/research/AxiomAudit257.lean`); no
 `sorry`/`admit`/`axiom`/`native_decide`. The double-theta **is** realizable as a
 de Bruijn read-support (two hubs of degree `4`, two vertices of degree `2`): at
 `L = 3` take `u = AB`, `v = BA`, `w = BB`, `z = AA`, so the six arcs are the
@@ -1868,7 +1868,7 @@ exhaustive in scope]
 
 Theorems and instances are kernel-checked with only
 `[propext, Classical.choice, Quot.sound]` (`AssemblyP1/RigidityMultiHubAudit`,
-and `AxiomAudit257.lean`); no `sorry`/`admit`/`axiom`/`native_decide`. The
+and `archive/research/AxiomAudit257.lean`); no `sorry`/`admit`/`axiom`/`native_decide`. The
 topology is an *abstract* oriented support graph, as for the merged general
 bridge (§18); the double-theta specialisation is de-Bruijn-realizable (§19.6).
 The residual — a *polynomial* min-cut/max-flow closed form for **arbitrary**
@@ -1987,7 +1987,7 @@ power). [verified computation, exhaustive in scope]
 
 Theorems and instances are kernel-checked with only
 `[propext, Classical.choice, Quot.sound]` (`AssemblyP1/RigidityTriHubAudit`,
-and `AxiomAudit257.lean`); no `sorry`/`admit`/`axiom`/`native_decide`. The
+and `archive/research/AxiomAudit257.lean`); no `sorry`/`admit`/`axiom`/`native_decide`. The
 topology is an *abstract* oriented support graph, as for the merged general
 bridge (§18) and the two-hub multi-hub (§20). The residual — a *polynomial*
 min-cut/max-flow closed form for **arbitrary** supports (general topology), or a

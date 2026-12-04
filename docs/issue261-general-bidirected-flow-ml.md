@@ -439,7 +439,7 @@ Source reading: [Medvedev–Brudno 2009, §§6.1–6.2](https://pmc.ncbi.nlm.nih
   of the adjudication identities and witnesses.
 - `scripts/verify_issue261_general_bidirected_flow_ml.py`: independent exact
   recomputation (all checks pass), including the binomial counterexample.
-- `scratch261/Audit.lean`: axiom audit (only propext, Classical.choice, Quot.sound).
+- `archive/research/scratch261/Audit.lean`: axiom audit (only propext, Classical.choice, Quot.sound).
 - `AssemblyP1/Section62FlowCountVectorAdapter.lean`: the flow-to-count-vector
   adapter half — `maximal_of_subset` / `not_maximal_of_subset` (candidate-set
   inclusion transfers failures, not positive statements) and `throughputVec_congr`

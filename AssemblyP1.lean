@@ -199,7 +199,7 @@ import AssemblyP1.Issue94R1LongWindow
 import AssemblyP1.BBTVertexCycleReduction
 -- REPAIRED (board 94, front 94th): Issue94EulerianTheta now elaborates.  The
 -- quarantined draft proved a false intermediate (`hwin : window E i = window S i`,
--- kernel-refuted in scratch94/Probe3.lean, namespace `Probe94c`: `RotEquiv hG4 E4 S4`
+-- kernel-refuted in archive/research/scratch94/Probe3.lean, namespace `Probe94c`: `RotEquiv hG4 E4 S4`
 -- with k = 1 but `window E4 0 != window S4 0`), and its §2 shift-invariance lemmas
 -- were false as well (`window_rotAdd_refuted`, `vtx_rotAdd_refuted`, both `decide`).
 -- The relation a rotation actually carries is the shifted one, `window E s =

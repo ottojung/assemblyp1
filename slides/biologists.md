@@ -232,15 +232,41 @@ The wrong genome gives **this** sample about **34% more probability**, because t
 
 **Most likely is not the same as certainly true.**
 
-With enough idealized sampling, the over- and under-representation disappears, and the truth wins (next slides). The exact likelihood ratio is certified by Lean.
+Removing sampling fluctuations gives population optimality; finite-sample recovery needs a suitably restricted candidate class. The exact likelihood ratio is certified by Lean.
 
 <!--
 This is the one negative aside in the main deck. If every read type is observed
 once instead, the truth wins (ratio 3125/3888 < 1); repeat one AAA and the decoy
 wins. Same candidates, same rule, different read counts. An optimal estimator is
 not an infallible estimator. The full finite reversal calculation is in backup.
-The source-faithful same-length witness is AAATAT vs AAAAAT (exact ratio 3).
+The same-length molecule witness is AAATAT vs AAAAAT (exact ratio 3). The oriented witness AAACCACC vs AAAACACC also wins, with ratio 2.
 -->
+
+---
+
+# Knowing the length is not enough
+
+**Truth:** `AAACCACC` · **Competitor:** `AAAACACC` (both length 8).
+
+Length-3 reads: `AAA AAA AAA AAC ACC CCA CAC CAA`.
+
+Every truth read type appears; the historical coverage and repeat-bridging conditions hold. The competitor gives this sample **twice the likelihood**.
+
+The extra read type `ACA` is possible under the competitor, but is absent from the sample.
+
+*The exact witness and bridging conditions are kernel-checked.*
+
+---
+
+# When the fixed-length guarantee does hold
+
+Keep the length fixed and require each candidate's complete read support to equal the observed read set.
+
+Under historical bridging, existence of such a candidate forces **complete truth support** and **uniqueness up to circular rotation**.
+
+This is an additional candidate restriction, not a guarantee for ordinary same-length maximum likelihood.
+
+*Lean: HistoricalSupportFeasibility.historical_feasible_support and HistoricalObservedOnlyUniqueness.historical_observed_only_unique.*
 
 ---
 
@@ -259,7 +285,7 @@ $$
 
 **The truth is always a population maximum-likelihood genome.**
 
-For a **finite identifiable family**, the same KL gap makes the limit *eventual and exact*: almost surely, the ML selection set is eventually exactly the truth's rotation class (strong law + KL; classical, not kernel-checked — backup). "Infinite reads" is a limit of finite samples; it supplies **no finite read count**.
+For a **finite identifiable family**, the same KL gap makes the limit *eventual and exact*: almost surely, the ML selection set is eventually exactly the truth's rotation class (kernel-checked via Hellinger bounds and Borel–Cantelli — backup). "Infinite reads" is a limit of finite samples; it supplies **no finite read count**.
 
 <!--
 This compares expected log likelihood under the true distribution. It assumes the
@@ -269,7 +295,7 @@ Thomas 2006); the kernel form is PopulationGibbs.popLogLik_le_self'. No special
 repeat assumption is needed just to attain the maximum; equality means the two
 genomes induce the same read distribution. "Infinite reads" is a limit, not an
 infinite product of probabilities. The eventual-exactness strengthening for a
-finite identifiable family (strong law + KL; classical, not kernel-checked;
+finite identifiable family (kernel-checked via Hellinger bounds and Borel–Cantelli;
 no finite n supplied) is paper prop:strong-consistency; see the backup
 slide "The limit is eventual - and gives no finite number".
 #265 exact finite-n pointer (2026-10-18): the limit above gives no finite n, but
@@ -367,6 +393,18 @@ layout: end
 
 ---
 
+# More reads: two very different regimes
+
+- **Finite identifiable candidate family:** an exponential error upper bound, and eventual almost-sure recovery.
+- **Unrestricted lengths, branching read graph:** the probability that the truth even maximizes likelihood tends to zero.
+- **Unrestricted lengths, nonbranching graph:** truth-maximality tends to one, but periodic copies can tie.
+
+A length restriction or a suitable length prior can restore statistical reliability.
+
+*These results are kernel-checked. They concern the idealized error-free oriented circular-read model.*
+
+---
+
 # Backup: the observation model
 
 - Circular DNA strings.
@@ -415,15 +453,15 @@ For our **primitive-P2** class the abstract gap is now **explicit and kernel-che
 
 $$
 \Pr_S[\exists\,D\ \text{nonrotational admissible}:\ L_D\ge L_S]
-\;\le\; N_C\,\exp\!\left(-\frac{n}{8B^4}\right),
+\;\le\; N_C\,\exp\!\left(-\frac{n}{64B}\right),
 \qquad N_C\le\sum_{g=1}^{B}q^{g},
 $$
 
-where $N_C$ counts the distinct competitor read laws. A sufficient read count is $n\ge 8B^4\ln(N_C/\delta)$ for error at most $\delta$.
+where $N_C$ counts the distinct competitor read laws. A sufficient read count is $n\ge 64B\ln(N_C/\delta)$ for error at most $\delta$.
 
-**Caveats.** The constants are deliberately loose and exponential in $L$; the bound controls the exact-ML **error probability**, not likelihood growth; and per-truth finite-sample success is **not monotone**. Kernel endpoints: `AssemblyP1.PrimitiveP2UniformSeparation.primitiveP2_exponential_error_bound`, `primitiveP2_ML_confidence_explicit` (paper `thm:p2-uniform-rate`).
+**Caveats.** The bound is conservative and exponential in $L$; the bound controls the exact-ML **error probability**, not likelihood growth; and per-truth finite-sample success is **not monotone**. Kernel endpoints: `AssemblyP1.PrimitiveP2LinearSeparation.linear_error_bound`, `linear_confidence_bound` (paper `prop:p2-linear-rate`).
 
-A sharp uniform sample size over all genome candidates (all lengths and models) remains an open quantitative problem.
+Over arbitrary lengths, branching truth-maximality can instead tend to zero.
 
 <!--
 #265 Chernoff refinement (2026-10-18): the Hellinger constant -ln rho_* can be
@@ -498,7 +536,7 @@ $$
 
 Every wrong candidate has KL $>0$; there are finitely many, so almost surely the truth beats **all** of them simultaneously from some read count $N$ onward. Rotations of the truth tie it at every count (identical read laws). The ML selection set is therefore **eventually exactly the truth's rotation class**, and the probability of being correct tends to $1$.
 
-**Limit, not an infinite product.** The statement is about finite samples growing without bound. It supplies no finite read count, no rate, and no guarantee for a particular sample, a fixed truth, or an unrestricted candidate universe. It is distinct from population uniqueness above, which involves no sampling at all. Classical statistics (strong law + KL nonnegativity; Durrett 2019, Cover & Thomas 2006), **not kernel-checked**; the kernel-checked Hellinger bound reaches the same conclusion because its series $\sum_n \rho^n$ is summable (Borel--Cantelli).
+**Limit, not an infinite product.** The statement is about finite samples growing without bound. It supplies no finite read count, no rate, and no guarantee for a particular sample, a fixed truth, or an unrestricted candidate universe. It is distinct from population uniqueness above, which involves no sampling at all. The strong-consistency statement is **kernel-checked** via the Hellinger bound, which reaches the conclusion because its series $\sum_n \rho^n$ is summable (Borel--Cantelli).
 
 <!--
 #265 item-5 limit statement, paper prop:strong-consistency (Section

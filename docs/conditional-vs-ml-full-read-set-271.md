@@ -107,7 +107,7 @@ than the full sampled read set.
 ## 5. Open items
 
 1. **Kernel replay.** Run `lake build AssemblyP1.ConditionalVsMLFullReadSet271
-   --wfail`, `leanchecker`, the `AxiomAudit271.lean` extension, and CI once the
+   --wfail`, `leanchecker`, the `archive/research/AxiomAudit271.lean` extension, and CI once the
    Lean runtime can load `.olean` files in this environment.
 2. **`InformationFeasible` placement model.** A placement model whose event is
    the placement-based `InformationFeasible` (rather than the literal historical

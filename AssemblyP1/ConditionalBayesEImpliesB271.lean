@@ -48,7 +48,7 @@ candidates: ML-soundness of the supplied `E` is *sufficient* for the implication
 the genome adapter's unsound `E` show). Necessity of ML-soundness is not claimed.
 
 No `sorry`/`admit`/`axiom`/`native_decide`; the axiom audit is in
-`AxiomAudit271.lean`.
+`archive/research/AxiomAudit271.lean`.
 -/
 
 set_option linter.unusedSectionVars false

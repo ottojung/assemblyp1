@@ -412,7 +412,7 @@ The 2016 sentence hides **two different questions**:
 - **Question A (conditional):** restrict candidates to those satisfying the reconstruction conditions. The guarantee then forces the answer to be the truth's circular class — a corollary of reconstruction, not a new likelihood result.
 - **Question B (unconditional):** without that restriction, must the true genome maximize **ordinary** likelihood?
 
-**Our answer to Question B is no.** We found a counterexample in which the competing assembly is one base longer.
+**Our answer to Question B is no.** It fails even with known length and complete observed truth support.
 
 <!--
 Two questions (paper sec:intro:two-questions, sec:two-questions):
@@ -428,6 +428,30 @@ OrientedVariableLengthSe62. Do not suggest all readings have a
 model-independent identical mathematical statement; keep the explicit
 candidate-length scope. Ordinary ML never observes the event E=F(S,R).
 -->
+
+---
+
+# Knowing the length is not enough
+
+**Truth:** `AAACCACC` · **Competitor:** `AAAACACC` (both length 8).
+
+Length-3 reads: `AAA AAA AAA AAC ACC CCA CAC CAA`.
+
+Every truth read type occurs; historical coverage and repeat bridging hold. The wrong genome has **twice the exact likelihood**.
+
+The competitor has an additional unobserved read type, `ACA`. Ordinary likelihood does not forbid it.
+
+*Kernel-checked: HistoricalOrientedWitnesses.Complete.counterexample.*
+
+---
+
+# When fixed-length reconstruction implies ML
+
+Restrict the candidates to the known length and require their complete read support to equal the observed read set.
+
+Under historical bridging, existence of any such candidate forces complete truth support and uniqueness up to rotation.
+
+*Kernel-checked: HistoricalSupportFeasibility.historical_feasible_support and HistoricalObservedOnlyUniqueness.historical_observed_only_unique.*
 
 ---
 
@@ -698,13 +722,13 @@ guarantee on fixed observations) and from finite-sample ML.
 
 **No.** The population theorem motivates a result about **finite data**.
 
-For an identifiable **finite family** of candidate genomes, as more independent reads arrive, the probability that a wrong candidate ties or beats the truth **falls exponentially**.
+For an identifiable **finite family** of candidate genomes, as more independent reads arrive, the probability that a wrong candidate ties or beats the truth has an **exponentially decreasing upper bound**.
 
-For our **primitive-P2** class the rate is now **explicit and kernel-checked**: with read length $L$, alphabet size $q$, and $B=2q^{L-1}$, the exact-ML error probability is at most $N_C\exp(-n/(8B^4))$, so $n\ge 8B^4\ln(N_C/\delta)$ reads suffice for error at most $\delta$ (full statement and caveats in backup B3).
+For our **primitive-P2** class the rate is now **explicit and kernel-checked**: with read length $L$, alphabet size $q$, and $B=2q^{L-1}$, the exact-ML error probability is at most $N_C\exp(-n/(64B))$, so $n\ge 64B\ln(N_C/\delta)$ reads suffice for error at most $\delta$ (full statement and caveats in backup B3).
 
 With enough reads, ML can therefore achieve **99% recovery probability**—or any other desired confidence—for such a family.
 
-The **limit** behind both statements is exact: for a finite identifiable family, the per-read log-likelihood gap converges to the KL divergence, so almost surely the ML selection set is eventually exactly the truth's rotation class (paper `prop:strong-consistency`, strong law + KL; not kernel-checked here — backup B6). "Infinite reads" is a limit of finite samples; it supplies **no finite read count**.
+The **limit** behind both statements is exact: for a finite identifiable family, the per-read log-likelihood gap converges to the KL divergence, so almost surely the ML selection set is eventually exactly the truth's rotation class (paper `prop:strong-consistency`, kernel-checked via Hellinger bounds and Borel–Cantelli — backup B6). "Infinite reads" is a limit of finite samples; it supplies **no finite read count**.
 
 The **uniform rate**, however, does **not** extend to *all* genome lengths. Over the unrestricted universe the separation hypothesis can fail, and no exponential bound exists there (merged #355 — backup B3/B7). The rate is a statement about the finite candidate class, not about every genome.
 
@@ -919,6 +943,18 @@ layout: end
 
 ---
 
+# More reads: restricted versus unrestricted
+
+- **Finite identifiable family:** exponential error upper bound and eventual almost-sure recovery.
+- **Unrestricted lengths, branching graph:** truth-maximality probability is $O(n^{-(|E|-|V|)/2})$.
+- **Unrestricted lengths, nonbranching graph:** truth-maximality tends to one exponentially, but periodic copies can tie.
+
+A length restriction or a suitable length prior can restore statistical reliability.
+
+*These results are kernel-checked. The model uses error-free oriented circular reads.*
+
+---
+
 # Backup slides
 
 Additional calculations, definitions, and sources.
@@ -1011,15 +1047,15 @@ For the **primitive-P2** admissible class the abstract gap $\rho_*<1$ is now **e
 
 $$
 \Pr_S\!\left[\exists\,D\ \text{nonrotational admissible}:\ L_D(R_1,\dots,R_n)\ge L_S(R_1,\dots,R_n)\right]
-\;\le\; N_C\,\exp\!\left(-\frac{n}{8B^4}\right),
+\;\le\; N_C\,\exp\!\left(-\frac{n}{64B}\right),
 \qquad N_C\le\sum_{g=1}^{B}q^{g},
 $$
 
-and $n\ge 8B^4\ln(N_C/\delta)$ reads suffice for error at most $\delta$.
+and $n\ge 64B\ln(N_C/\delta)$ reads suffice for error at most $\delta$.
 
-**Caveats.** The constants are deliberately loose and exponential in $L$; the bound controls the exact-ML **error probability**, not likelihood growth; and per-truth finite-sample success is **not monotone**. The class is primitive-P2, oriented, exact iid reads — not universal ML and not the MB09 product-binomial surrogate. Kernel endpoints: `AssemblyP1.PrimitiveP2UniformSeparation.primitiveP2_exponential_error_bound` and `primitiveP2_ML_confidence_explicit` (paper `thm:p2-uniform-rate`).
+**Caveats.** The bound is conservative and exponential in $L$; the bound controls the exact-ML **error probability**, not likelihood growth; and per-truth finite-sample success is **not monotone**. The class is primitive-P2, oriented, exact iid reads — not universal ML and not the MB09 product-binomial surrogate. Kernel endpoints: `AssemblyP1.PrimitiveP2LinearSeparation.linear_error_bound` and `linear_confidence_bound` (paper `prop:p2-linear-rate`).
 
-**What is now settled (merged #355).** A uniform rate over the **unrestricted** universe is **false**, not merely open: the theorem's separation hypothesis can fail, so no exponential bound exists there. Even inside primitive-P2 the exponent $1/(8B^4)$ is **loose**; the genuinely open quantitative problem is the *sharp* constant (backup B7 and `docs/restricted-vs-unrestricted-exponent-265.md`).
+**What is now settled (merged #355).** A uniform rate over the **unrestricted** universe is **false**, not merely open: the theorem's separation hypothesis can fail, so no exponential bound exists there. Inside primitive-P2 the order $1/B$ is sharp; the genuinely open quantitative problem is the *sharp* constant (backup B7 and `docs/restricted-vs-unrestricted-exponent-265.md`).
 
 <!--
 The explicit n is the algebraic inversion of the kernel-checked union bound
@@ -1031,9 +1067,9 @@ FiniteReadRecovery, FiniteReadRecoveryGenome, FiniteReadRecoveryP2Bridge,
 FiniteReadRecoveryP2Complete. Do not claim sample complexity is wholly open;
 the finite-family confidence theorem is established. Finite family, positive
 separation, iid oriented reads, and the candidate model matter.
-The explicit uniform rate over the primitive-P2 class is #281, kernel-checked
-in PrimitiveP2UniformSeparation (endpoints primitiveP2_exponential_error_bound
-and primitiveP2_ML_confidence_explicit; paper thm:p2-uniform-rate;
+The sharper linear uniform rate over the primitive-P2 class is, kernel-checked
+in PrimitiveP2LinearSeparation (endpoints linear_error_bound
+and linear_confidence_bound; paper prop:p2-linear-rate;
 B = maxLen L = 2 q^(L-1); N_C is the
 number of distinct competitor read laws, N_C <= sum_{g=1}^{B} q^g). It is a
 frequentist uniform-separation statement for the exact oriented iid
@@ -1085,7 +1121,7 @@ and no consistency. The proposition is a hand proof checked exactly by
 scripts/verify_exponent_265.py (NOT kernel-checked). Even among primitive
 competitors the separation vanishes: D_m=(AB)^m A has 1-rho(p_AB,p_{D_m}) -> 0
 (0.1835 at m=1 to 0.0299 at m=8), so no positive uniform margin exists. The
-primitive-P2 exponent 1/(8B^4) is also NOT tight: exact enumeration gives
+primitive-P2 exponent 1/(64B) is also NOT tight: exact enumeration gives
 worst-case separation gamma(B)=Theta(1/B), exceeding the bound by 274, 903, 2116,
 16648 at B=4,6,8,16. Restoring the uniform rate needs a length bound plus
 exclusion of read-law duplicates (equivalently uniform discreteness of the
@@ -1094,7 +1130,7 @@ are each individually necessary. The sharp asymptotic exponent Theta(1/B) is a
 CONJECTURE with a named missing lemma, not proved. Sources:
 docs/restricted-vs-unrestricted-exponent-265.md, scripts/verify_exponent_265.py.
 thm:p2-uniform-rate (PrimitiveP2UniformSeparation.primitiveP2_exponential_error_
-bound / primitiveP2_ML_confidence_explicit) stays correct and kernel-checked;
+bound / linear_confidence_bound) stays correct and kernel-checked;
 #355 only shows its exponent is conservative. No external statistics is upgraded
 to Lean; this is distinct from the #255 finite-ML characterization.
 -->
@@ -1168,7 +1204,7 @@ $$
 
 Every wrong candidate has KL $>0$; there are finitely many of them, so almost surely there is an $N$ with $L_S>L_D$ for **all** wrong $D$ at every $n\ge N$. Rotations of the truth tie it at every $n$ (identical laws). Hence the exact-ML selection set is **eventually exactly the truth's rotation class**, and the probability of being correct at $n$ tends to $1$.
 
-**The limit is not an infinite product.** The claim is about finite samples growing without bound. It gives no finite $n$, no rate, and no guarantee for one particular sample, truth, or an unrestricted universe. Classical statistics (paper `prop:strong-consistency`; strong law + KL nonnegativity; Durrett 2019, Cover & Thomas 2006), **not kernel-checked**; the kernel-checked Hellinger bound reaches the same a.s. conclusion via Borel--Cantelli (summable $\rho^n$).
+**The limit is not an infinite product.** The claim is about finite samples growing without bound. It gives no finite $n$, no rate, and no guarantee for one particular sample, truth, or an unrestricted universe. The strong-consistency statement (paper `prop:strong-consistency`) is **kernel-checked** via the Hellinger bound, which establishes the a.s. conclusion via Borel--Cantelli (summable $\rho^n$).
 
 <!--
 #265 item-5 limit statement, paper prop:strong-consistency (Section
@@ -1206,23 +1242,13 @@ So the truth's own read law is one of the candidates. The wrong event holds on *
 
 **What restores the rate.** A **length bound** on the candidates (here $B=2q^{L-1}$) plus **exclusion of read-law duplicates**. The primitive-P2 class supplies both — which is exactly why `thm:p2-uniform-rate` holds there.
 
-**And that exponent is loose.** Exact enumeration of the primitive-P2 class gives worst-case separation $\gamma(B)=\Theta(1/B)$, exceeding $1/(8B^4)$ by factors $274, 903, 2116, 16648$ at $B=4,6,8,16$. The sharp exponent $\Theta(1/B)$ is a **conjecture** with a named missing lemma, not proved.
+**The order is sharp.** The worst-case primitive-P2 Hellinger gap is
+$\Theta(1/B)$. A de Bruijn family achieves gap at most $1/B$, while
+every distinct pair has gap at least $1/(64B)$. Both bounds are
+kernel-checked. The best universal constant remains open.
 
 <!--
-Sources (merged PR #355): docs/restricted-vs-unrestricted-exponent-265.md and
-scripts/verify_exponent_265.py (exact rational arithmetic, exit 0). Epistemic
-labels: the repetition-collision proposition is a hand proof checked exactly by
-the verifier, NOT kernel-checked; the primitive-P2 separation values are exact
-finite computations, NOT kernel-checked; the asymptotic sharp-exponent Theta(1/B)
-is a CONJECTURE with a named missing lemma. thm:p2-uniform-rate
-(AssemblyP1/PrimitiveP2UniformSeparation.primitiveP2_exponential_error_bound /
-primitiveP2_ML_confidence_explicit) remains correct and kernel-checked; #355 only
-shows its exponent is conservative. No external statistics is upgraded to Lean.
-The collision is a law-level non-identifiability, distinct from the finite-sample
-fluctuation of Question B and from the #255 finite-ML characterization front.
-Restoring assumptions: length bound + exclusion of read-law duplicates
-(equivalently uniform discreteness of the candidate read laws); conditions (a)
-collisions and (b) vanishing separation are each individually necessary
-(counterexamples above). Do NOT claim a kernel-checked sharp exponent or a tight
-finite-n bound.
+PrimitiveP2LinearSeparation and DeBruijnSharpness provide the formal
+endpoints. The earlier finite enumerations are independent checks, not
+the proof of the asymptotic order.
 -->

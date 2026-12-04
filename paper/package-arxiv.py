@@ -20,9 +20,8 @@ EXPECTED = (
     + sorted(p.relative_to(PAPER) for p in (PAPER / "sections").glob("*.tex"))
 )
 INPUT = re.compile(r"\\(?:input|include|addbibresource)\s*\{([^}]+)\}")
-FORBIDDEN = ("build-identity.tex", r"\AssemblyCommit",
-             r"\AssemblyPaperTag", r"\AssemblyLeanToolchain",
-             r"\AssemblyMathlibRevision", "assemblyp1/commit/")
+# Frozen metadata is allowed: it is ordinary TeX input, not a build dependency.
+FORBIDDEN = ("build-identity.tex",)
 
 
 def validate() -> None:

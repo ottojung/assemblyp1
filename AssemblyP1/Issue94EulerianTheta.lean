@@ -155,7 +155,7 @@ of `E` at `s` is the window of `S` at the position `k` steps *back*:
 
 The shift is `G - k`, **not** `k` and **not** `0`.  The quarantined draft
 asserted the shiftless relation `window E i = window S i`, which is
-`decide`-refutable at `G = 4`, `L = 3`, `S = 0101` (`scratch94/Probe3.lean`,
+`decide`-refutable at `G = 4`, `L = 3`, `S = 0101` (`archive/research/scratch94/Probe3.lean`,
 namespace `Probe94c`: `RotEquiv hG4 E4 S4` holds with `k = 1`, while
 `window E4 0 ≠ window S4 0`).  The same `G - k` shift is what
 `BBTEulerian.rotEquiv_of_vertexCycleEq` produces on the other side. -/

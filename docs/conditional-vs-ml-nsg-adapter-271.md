@@ -13,7 +13,7 @@ is unchanged: it is a prior-free, `E`-free fact about the same read model._
 > `lake build AssemblyP1.ConditionalVsMLNsgAdapter271` exits 0,
 > `lake env leanchecker AssemblyP1.ConditionalVsMLNsgAdapter271` exits 0, and
 > every `#print axioms` endpoint depends only on `propext`,
-> `Classical.choice`, `Quot.sound` (see `AxiomAudit271.lean`).
+> `Classical.choice`, `Quot.sound` (see `archive/research/AxiomAudit271.lean`).
 
 ## 1. What is instantiated, exactly
 

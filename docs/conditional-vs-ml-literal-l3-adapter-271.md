@@ -2,7 +2,7 @@
 
 _Status: research comparison note. All Lean statements referenced below are
 kernel-checked in `AssemblyP1/ConditionalVsMLLiteralL3Adapter271.lean` and
-audited in `AxiomAudit271.lean` (only `propext`, `Classical.choice`,
+audited in `archive/research/AxiomAudit271.lean` (only `propext`, `Classical.choice`,
 `Quot.sound`). This closes the read-length-`≥3` item that the merged
 [`conditional-vs-ml-genome-adapter-271.md`](conditional-vs-ml-genome-adapter-271.md)
 handoff left open._

@@ -166,3 +166,17 @@ kind: requirement
 The white-paper PDF must include a full, visible, clickable URL to the exact source commit used to build it, generated dynamically from the checked-out Git revision by the build/CI process rather than hardcoded to a particular commit.
 
 The correct and intended placement is in the reproducibility appendix, not on the title page or elsewhere on the first page. Preserve the current appendix placement. In particular, do not move the source-commit link to the first page in response to an earlier request for that placement: this record supersedes that earlier instruction.
+
+
+---
+
+$id-2026120417345656
+title: Include the full revision date in the paper
+date: 2026/12/04
+source: @ottojung
+kind: requirement
+
+The white paper must visibly include a complete calendar date (day, month,
+and year), not just a month and year. Generate it from the source revision
+used for the manuscript, and freeze it in the standalone LaTeX archive
+so it remains the same when that archive is compiled elsewhere.

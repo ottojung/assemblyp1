@@ -166,7 +166,7 @@ def main() -> int:
         ):
             if f"#print axioms AssemblyP1.Section62SpellChainWindowTransport.{decl}" not in root:
                 errors.append(f"root missing qualified #print axioms for {decl}")
-        audit = (ROOT / "AxiomAudit284.lean").read_text(encoding="utf-8")
+        audit = (ROOT / "archive/research/AxiomAudit284.lean").read_text(encoding="utf-8")
         if "import AssemblyP1.Section62SpellChainWindowTransport" not in audit:
             errors.append("AxiomAudit284 missing import of the new module")
         for decl in ("spellChain_eq_spellWalk", "genuineChain_visited_dominated"):
