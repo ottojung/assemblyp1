@@ -213,7 +213,7 @@ Explicit uniform exponential exact-ML rate (\ref{thm:p2-uniform-rate})
 & (i)
 & \path{PrimitiveP2UniformSeparation.primitiveP2_exponential_error_bound},
 \path{primitiveP2_ML_confidence_explicit}; constants deliberately loose
-(exponential in $L$; the sharper paper-level
+(exponential in $L$; the sharper kernel-checked
 Propositions~\ref{prop:p2-linear-rate} and
 \ref{prop:p2-linear-sharpness} show the exponent is not sharp),
 exact oriented iid only;
@@ -222,12 +222,12 @@ no uniform rate over the unrestricted universe.\\
 Sharp primitive-P2 Hellinger separation
 (Propositions~\ref{prop:p2-linear-rate},
 \ref{prop:p2-linear-sharpness})
-& (ii)
+& (i)
 & Complete mathematical lower bound $1/(64B)$, and
 a matching de Bruijn one-symbol-insertion family with
 gap at most $1/B$. The exponent is sharp for every fixed
 alphabet size as $L\to\infty$; optimal constant remains open.
-These results are paper-proved, not separately Lean-checked.\\
+Both bounds are kernel-checked in \path{PrimitiveP2LinearSeparation.lean} and \path{DeBruijnSharpness.lean}.\\
 \addlinespace
 No uniform exponential exact-ML rate over the length-unrestricted universe
 & (ii)
@@ -277,9 +277,10 @@ Bridging-conditioned error bound (\ref{cor:conditional-bridging-error})
 formalization claimed.\\
 \addlinespace
 Strong consistency on a finite family (\ref{prop:strong-consistency})
-& (ii),(iii)
-& Paper-level strong law and KL argument; classical
-\parencite{durrett2019,cover2006}. No finite $n$ supplied.\\
+& (i)
+& \path{CountableMAPConsistency.ae_finite_ML_consistent} and
+\path{finite_ML_error_tendsto_zero}; actual iid stream and Hellinger
+bounds, no finite $n$ supplied.\\
 \addlinespace
 One-sided likelihood-ratio exponent (\ref{prop:chernoff-refinement})
 & (ii),(iii)

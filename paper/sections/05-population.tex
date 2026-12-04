@@ -280,6 +280,11 @@ circular window and its length, preserving normalized
 read frequencies.
 \end{proof}
 
+The identifiability statement and the doubled-genome sharpness
+witness are kernel-checked in
+\path{AssemblyP1/OneSidedP2LengthWindow.lean}.
+
+
 The restriction $B<2G$ is not a restriction to
 a class of bridgeable competitors. It is a size estimate
 alone, which is often more natural when genome size is
@@ -405,12 +410,18 @@ Summability of these probabilities and
 Borel--Cantelli give eventual almost-sure correctness.
 \end{proof}
 
+The full bounded rotation-class estimator, its existence,
+explicit finite-sample error bound, and eventual almost-sure
+uniqueness are kernel-checked in
+\path{AssemblyP1/BoundedLengthOrbitML.lean}.
+
+
 \subsection{Strong consistency: eventual correctness almost surely}
 \label{sec:strong-consistency}
 
 The exponential bound controls the error probability at each fixed $n$.
-The classical strong law gives the complementary asymptotic statement
-directly, through the KL gap rather than through the affinity. We state it
+Summability of the Hellinger error bounds gives the complementary
+almost-sure statement. We state it
 precisely because the phrase ``infinite reads'' invites misreading: it
 denotes a limit of finite samples, not an evaluation of an infinite product
 of probabilities.
@@ -432,29 +443,27 @@ probability one there exists $N$ such that for all $n\ge N$,
 Consequently the exact-ML selection set over $\Theta$ is eventually exactly
 the rotation class of $S$ --- rotations tie the truth at every $n$, since
 identical laws give identical likelihoods --- and
-$\Pr_S\{\text{$S$ is the strict maximizer at $n$}\}\to 1$.
+$\Pr_S\{\text{the rotation class of $S$ is the unique maximizing class at $n$}\}\to 1$.
 \end{proposition}
 
 \begin{proof}
-Fix a wrong candidate $D$. The per-read log-likelihood ratio is a sample
-average of iid terms,
-\[
-  \frac1n\log\frac{L_S}{L_D}(R_1,\dots,R_n)
-  \;=\;\frac1n\sum_{i=1}^n \log\frac{p_S(R_i)}{p_D(R_i)},
-\]
-whose expectation is
-$\sum_w p_S(w)\log(p_S(w)/p_D(w))=\KL(p_S\|p_D)\ge0$
-(Lemma~\ref{lem:gibbs}). The strong law of large numbers
-gives almost-sure convergence of the average to $\KL(p_S\|p_D)$.
-Identifiability gives $p_D\neq p_S$, so $\KL(p_S\|p_D)>0$; hence almost
-surely the average is eventually positive, i.e.\ $L_S>L_D$ for all large
-$n$. There are finitely many wrong candidates, so almost surely all of them
-are beaten simultaneously eventually. Rotations of $S$ satisfy $p_D=p_S$ and
-therefore tie $S$ at every $n$; no other candidate can persist in a tie,
-because the same argument forces $L_S>L_D$ eventually whenever
-$p_D\neq p_S$. The last claim follows since the displayed event has
-probability one.
+For every nonrotation competitor $D$, identifiability gives
+$\rho(p_S,p_D)<1$. The probability that $D$ ties or beats
+$S$ at sample size $n$ is at most $\rho(p_S,p_D)^n$ by
+Theorem~\ref{thm:finite-recovery}, and these bounds are summable
+over $n$. The first Borel--Cantelli lemma therefore gives
+eventual strict defeat of each wrong competitor almost surely.
+Since the family is finite, all wrong competitors are eventually
+defeated simultaneously. Rotations of $S$ have exactly its
+read law and hence its likelihood at every sample size.
+The finite-family error bound also tends to zero, proving
+the stated probability limit.
 \end{proof}
+
+The almost-sure comparison and the fixed-sample probability limit
+are kernel-checked in
+\path{AssemblyP1/CountableMAPConsistency.lean}.
+
 
 \begin{remark}[Zero-probability reads and the support convention]
 \label{rem:support-convention}
@@ -847,8 +856,8 @@ Finally,
 \]
 \end{proof}
 
-The matching construction is mathematical, not yet
-Lean-formalized; its independent finite check is
+The matching construction is kernel-checked in
+\path{AssemblyP1/DeBruijnSharpness.lean}; its independent finite check is
 \path{scripts/verify_p2_debruijn_sharpness.py}.
 
 \begin{remark}[Sharpness of the rate, and the unrestricted universe]

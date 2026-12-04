@@ -169,8 +169,7 @@ to the \emph{entire} oriented primitive-P2 class
 The sharp separation order is proved in
 Propositions~\ref{prop:p2-linear-rate} and
 \ref{prop:p2-linear-sharpness}; the linear lower bound and
-its recovery guarantee are Lean-checked, while the matching
-construction remains paper-level (Table~\ref{tab:ledger}).
+its recovery guarantee, and the matching construction are Lean-checked (Table~\ref{tab:ledger}).
 The resulting explicit sample bound is quadratic in
 $B=2q^{L-1}$ for fixed alphabet size, because the
 finite-class union bound must cover exponentially many
@@ -229,38 +228,46 @@ positive. Such a sequence attains its positive
 supremum: only finitely many masses can exceed
 half the supremum. This proves MAP existence.
 
-Fix $S$ and let $\Gamma=\{[D]:p_D=p_S\}$. All
-models in $\Gamma$ have the same likelihood for
-every sample. The strong law identifies the infinite
-iid read distribution: under any class outside $\Gamma$,
-its limiting empirical frequency vector differs
-from $p_S$ almost surely. Since the model space is
-countable, the mixture over those other classes
-is singular to the iid law $p_S$. Equivalently, in
-the Bayesian mixture the event
-that empirical frequencies tend to $p_S$ agrees
-almost surely with the event that the latent class
-belongs to $\Gamma$. Martingale convergence of
-conditional probabilities therefore gives
-$\Pi_n(\Gamma)\to1$ almost surely under the Bayesian
-mixture. The mixture assigns positive weight $\pi([S])>0$
-to the fixed infinite-read law $P_S$, so $P_S$ is
-absolutely continuous with respect to that mixture.
-Therefore the same almost-sure conclusion holds under $P_S$.
-Within $\Gamma$, posterior masses stay in their
-original prior ratios.
+Fix $S$. Write $c_D=\pi([D])/\pi([S])$ and let
+$E_{D,n}$ be the event that $c_D$ times the likelihood
+of $D$ ties or exceeds the likelihood of $S$ after $n$ reads.
+The true likelihood is positive at every finite prefix
+almost surely. If $T_D$ is the first such tie or exceedance
+time (including time zero), the disjoint first-hit events
+$\{T_D=n\}$ depend only on the first $n$ reads.
+The defining likelihood inequality gives
+$P_S(T_D=n)\le c_D P_D(T_D=n)$.
+Summing over $n$ gives $P_S(T_D<\infty)\le c_D$.
+Since $\sum_{[D]} c_D=1/\pi([S])<\infty$,
+the first Borel--Cantelli lemma shows that almost surely
+only finitely many classes ever tie or beat the truth.
 
-By Theorem~\ref{thm:one-sided-length-window}, every
-class in $\Gamma$ other than $[S]$ has length at
-least $2G$, where $G=|S|$. Hence
-$\pi([D])<\pi([S])$ for all these classes,
-and indeed their individual ratios are at most
-$\beta^G<1$. The posterior mass of $[S]$
-converges to $\pi([S])/\pi(\Gamma)>0$, while
-the total posterior mass outside $\Gamma$ tends
-to zero. Thus eventually no other class, inside
-or outside $\Gamma$, ties or beats $[S]$.
+For each class with $p_D\ne p_S$, the same
+geometric-mean argument as in Theorem~\ref{thm:finite-recovery}
+gives
+\[
+  P_S(E_{D,n})\le\sqrt{c_D}\,\rho(p_S,p_D)^n.
+\]
+Because $\rho(p_S,p_D)<1$, this bound is summable in
+$n$. Borel--Cantelli gives eventual strict defeat of
+each such competitor. The model space is countable,
+so these eventual statements hold simultaneously almost surely.
+For a distinct class with $p_D=p_S$,
+Theorem~\ref{thm:one-sided-length-window} gives $|D|\ge2G$,
+where $G=|S|$, hence $c_D\le\beta^G<1$.
+Such a class cannot tie the positive true likelihood
+after weighting. The finite set of classes that ever
+tie or beat the truth therefore has a last such time,
+apart from the truth itself. Beyond that time the true
+rotation class is the unique MAP estimate.
 \end{proof}
+
+The Lean module \texttt{LengthPriorMAP} verifies prior
+summability and MAP attainment. The module \texttt{IidStreamMeasure}
+constructs the iid stream model. The first-hit and weighted Hellinger
+arguments are checked in \texttt{CountableMAPConsistency}, and the
+fixed-truth consistency theorem in \texttt{GeometricMAPConsistency}.
+
 
 This is an explicit \emph{prior-dependent} solution,
 not a repair of the unrestricted ML principle.
