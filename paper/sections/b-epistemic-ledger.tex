@@ -290,9 +290,14 @@ rational potential system is feasible
 & Kernel-checked mathematical equivalence; Bellman--Ford complexity is a paper argument.\par
 \LeanProof{UnrestrictedPotentialCertificate}{exact_multinomial_max_iff_potential}\\
 \addlinespace
-For balanced empirical read counts, unrestricted attainment is equivalent
-to connected observed support (Proposition~\ref{prop:balanced-sample-attainment}).
-& Paper proof, independently checked finite examples.\\
+For balanced empirical read counts, the empirical law uniquely maximizes
+likelihood, and unrestricted attainment is equivalent to connected observed
+support (Proposition~\ref{prop:balanced-sample-attainment}).
+& Kernel-checked, including real-law uniqueness and the exact multinomial
+genome-attainment criterion.\par
+\LeanProof{BalancedSampleAttainment}{empirical_product_optimal}\par
+\LeanProof{BalancedSampleAttainment}{empirical_product_tie_iff}\par
+\LeanProof{BalancedSampleAttainment}{balanced_multinomial_attainment_iff_connected}\\
 \addlinespace
 Some finite samples have no unrestricted finite-genome ML maximizer,
 including an irrational optimal flow

@@ -257,7 +257,7 @@ decompositions make realizable genome laws dense in the
 balanced polytope.
 
 \`prop:balanced-sample-attainment\` is a more operational
-special case: for a balanced observed count vector, the
+special case, now **kernel-checked** in [BalancedSampleAttainment.lean](../AssemblyP1/BalancedSampleAttainment.lean): for a balanced observed count vector, the
 unique optimal real law is exactly the empirical read
 distribution. The unrestricted maximum is attained
 iff the observed support graph is connected. Even rational
@@ -272,8 +272,11 @@ eight 3-mers, enumerates connected and disconnected balanced
 flows, spells all 114 connected cases, verifies finite
 non-attainment for the disconnected two-loop witness,
 and constructs connected, full-support rational
-approximants. The criterion and density proof are
-mathematical arguments, **not new Lean declarations**.
+approximants. The general real-flow density and supremum theorem remains
+a paper proof. The balanced-sample criterion is proved by
+**empirical_product_optimal**, **empirical_product_tie_iff**,
+**balanced_max_iff_empirical**, and
+**balanced_multinomial_attainment_iff_connected**.
 
 ## CI-generated title-page source link
 
