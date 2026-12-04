@@ -83,7 +83,13 @@ server rewrite.
 official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 
 - pull requests build and validate the static site but do not deploy;
-- pushes to `main` and manual `workflow_dispatch` runs deploy to GitHub Pages.
+- pushes to `main` and manual runs of the **Documents** workflow on `main`
+  deploy to GitHub Pages after the verified paper build and release publication;
+- the same-run PDF artifact is copied to `slides/dist/assemblyp1-white-paper.pdf`
+  so the portal opens it in the browser. GitHub Release downloads remain available.
+
+For local preview of the PDF link, build the paper and copy
+`paper/main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` after the slide build.
 
 GitHub Pages must use **GitHub Actions** as its source (Settings → Pages →
 Build and deployment → Source). The workflow asks `configure-pages` to enable
