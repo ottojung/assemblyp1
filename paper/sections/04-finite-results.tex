@@ -478,10 +478,10 @@ at most $L-(K-h)-1=h$. All those starts belong to the omitted interval.
 This contradicts (H2), completing the proof.
 \end{proof}
 
-\statusline{New paper-level proof. The finite independent verifier
-checks the support implication on small circular genomes; neither the
-historical adapter nor this support-feasibility proposition is claimed
-as an end-to-end Lean theorem.}
+\statusline{Kernel-checked in
+\path{AssemblyP1/HistoricalSupportFeasibility.lean}. The independent
+Lean proof uses a direct window-gap separation argument rather than
+constructing the contracted graph.}
 
 \begin{corollary}[Observed-only fixed-length uniqueness under historical bridging]
 \label{cor:historical-oriented-same-length}
@@ -534,7 +534,9 @@ the periodic case follows from its directed-cycle
 support graph. Consequently $D\sim S$.
 \end{proof}
 
-This paper-level adapter does \emph{not} assert the false
+The entire corollary is kernel-checked in
+\path{AssemblyP1/HistoricalObservedOnlyUniqueness.lean}.
+This adapter does \emph{not} assert the false
 implication $I_s^{\mathrm{match}}\Rightarrow\Is$.
 The equal-length and oriented-read restrictions remain additional.
 The candidate's support must equal the observed set; by

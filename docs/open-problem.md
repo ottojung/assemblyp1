@@ -45,15 +45,16 @@ The current manuscript leads with the counterexamples to ordinary likelihood,
 including the known-length oriented historical model. The restricted
 fixed-length full-overlap result identifies sufficient additional conditions: if any candidate of the supplied true length has exactly
 the observed read support, the historical matched-string bridging conditions
-force the truth's rotation class. A new paper-level feasibility proposition
+force the truth's rotation class. The kernel-checked feasibility proposition
 proves that a strongly connected observed full-overlap graph under the literal
 historical predicate necessarily contains the entire truth support. The earlier Shomorony manuscript explicitly
 discusses a supplied target length, and MB09's implemented surrogate uses
 a known external genome size; these are motivation, not evidence that all
 the affirmative theorem's hypotheses were specified in the 2016 question.
-The historical matched-string adapter is a paper-level argument using the
-kernel-checked oriented rigidity and complete-spectrum uniqueness machinery;
-it is not itself a historical-predicate Lean endpoint. The unconditional
+The full historical matched-string adapter is kernel-checked in
+[HistoricalObservedOnlyUniqueness](../AssemblyP1/HistoricalObservedOnlyUniqueness.lean);
+[HistoricalSupportFeasibility](../AssemblyP1/HistoricalSupportFeasibility.lean)
+proves support completeness without an equal-length assumption. The unconditional
 Lean population theorem is a separate result.
 
 Known length alone fails even with oriented reads and literal historical
