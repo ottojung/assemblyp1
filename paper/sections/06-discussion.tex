@@ -52,8 +52,7 @@ space, not on the information supplied by the reads.
 The deterministic counterexample resolves one natural reading of the
 2016 question. It does not contradict prior-average ML optimality:
 under a uniform prior over a finite candidate family, ML's average
-error cannot exceed the failure probability of any valid overlap
-decoder (Corollary~\ref{cor:uniform-prior-bridging}).
+error cannot exceed that of any valid overlap decoder (Corollary~\ref{cor:uniform-prior-bridging}).
 Nor do fixed-genome consistency bounds automatically establish
 recovery of individual growing genomes at the coverage and bridging
 threshold. The latter is a different asymptotic regime.
@@ -85,8 +84,8 @@ or rational but disconnected
 (Example~\ref{ex:unattained-disconnected}).
 Thus the unrestricted exact-ML \emph{argmax} can be empty. This
 does not invalidate likelihood comparisons, but it prevents
-unrestricted ML from always defining an estimator. Penalizing
-genome length or using a summable prior resolves existence.
+unrestricted ML from always defining an estimator. A coercive length penalty
+or a summable prior resolves existence (at positive marginal probability).
 It can also make statistical recovery consistent in the
 one-sided-P2 setting.
 

@@ -108,7 +108,7 @@ $\ell_n(D_n)=\sum_{i=1}^n\log p_{D_n}(R_i)$, satisfying almost surely
   \varepsilon_n\ge0,\qquad \varepsilon_n/n\longrightarrow0.
 \]
 Then $\|p_{D_n}-p_S\|_1\to0$ almost surely. In particular this holds
-along any subsequence on which exact ML choices exist, and for any measurable
+along any infinite subsequence on which exact ML choices exist, and for any measurable
 $o(n)$-approximation to the unrestricted log-likelihood supremum
 defined at every sample of positive true probability.
 \end{theorem}
@@ -127,7 +127,7 @@ to $0$, so $\KL(\widehat p_n\,\|\,p_S)\to0$.
 Pinsker's inequality (natural logarithms) bounds
 $\|\widehat p_n-p_{D_n}\|_1^2$ by twice the left-hand divergence.
 The triangle inequality gives the conclusion.
-The unrestricted supremum is finite and at least the truth likelihood;
+The unrestricted log-likelihood supremum is finite and at least the truth log-likelihood;
 a measurable approximating rule with, for example, additive error $1$
 exists by enumerating all finite circular rotation classes and
 choosing the first one within $1$ of the supremum. The observation
@@ -144,8 +144,8 @@ This theorem reconciles the two unrestricted limits.
 Corollary~\ref{cor:bridging-branching-failure} can hold even though the
 read laws of approximate maximizers converge to the true law. A law
 does not encode absolute length, and even an exact spectrum may
-have several circular spellings. Moreover, the discrete set of genome
-laws is dense in the balanced circulation polytope
+have several circular spellings. Moreover, the countable set of genome-realizable
+read laws is dense in the balanced circulation polytope
 (Theorem~\ref{thm:flow-supremum-attainment}). Consistency in the space of
 laws therefore does not imply eventual recovery of a genome. The
 strong failure theorem concerns \emph{exact} maximizers; an approximate
