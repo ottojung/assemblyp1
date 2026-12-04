@@ -155,6 +155,65 @@ theorem fixed_truth_eventual_MAP (β : ℝ) (hβ : 0 < β)
     (orbitOf k S) (pow_pos hβ _)
     (twin_lower_weight β hβ hβ1 L k hL S hPrim hP2)
 
+/-- The normalization of the actual geometric class weights is a proper
+prior; no spelling multiplicity is included. -/
+noncomputable def geometricPrior (β : ℝ) (o : OrbitSpace α) : ℝ :=
+  orbitWeight β o / (∑' d : OrbitSpace α, orbitWeight β d)
+
+theorem prior_normalizer_pos (β : ℝ) (hβ : 0 < β)
+    (hgeom : (Fintype.card α:ℝ)*β < 1) (s : OrbitSpace α) :
+    0 < ∑' d : OrbitSpace α, orbitWeight β d :=
+  (orbitWeight_summable β hβ hgeom).tsum_pos (fun _o => pow_nonneg hβ.le _) s (pow_pos hβ _)
+
+theorem geometricPrior_sum_one (β : ℝ) (hβ : 0 < β)
+    (hgeom : (Fintype.card α:ℝ)*β < 1) (s : OrbitSpace α) :
+    ∑' o : OrbitSpace α, geometricPrior β o = 1 := by
+  unfold geometricPrior
+  rw [tsum_div_const]
+  exact div_self (prior_normalizer_pos β hβ hgeom s).ne'
+
+/-- The posterior is the normalized score; every positive true
+likelihood makes its normalizing marginal positive. -/
+noncomputable def orbitPosterior (β : ℝ) (L n : ℕ)
+    (r : Fin n → Fin L → α) (d : OrbitSpace α) : ℝ :=
+  orbitScore β L n r d / (∑' e, orbitScore β L n r e)
+
+theorem orbitScore_nonneg (β : ℝ) (hβ : 0 < β) (L n : ℕ)
+    (r : Fin n → Fin L → α) (d : OrbitSpace α) :
+    0 ≤ orbitScore β L n r d :=
+  mul_nonneg (pow_nonneg hβ.le _) (tupleLikelihood_nonneg _ _ r (orbitLaw_isPmf L d).1)
+
+theorem marginal_pos_of_true_likelihood (β : ℝ) (hβ : 0 < β)
+    (hgeom : (Fintype.card α:ℝ)*β < 1) (L n : ℕ)
+    (r : Fin n → Fin L → α) (s : OrbitSpace α)
+    (hs : 0 < tupleLikelihood (orbitLaw L s) n r) :
+    0 < ∑' d, orbitScore β L n r d :=
+  (orbitScore_summable β hβ hgeom L n r).tsum_pos
+    (orbitScore_nonneg β hβ L n r) s (mul_pos (pow_pos hβ _) hs)
+
+/-- Normalized-posterior form of the manuscript theorem. Along almost
+every true iid stream the posterior is defined at every prefix and
+the true rotation class is its unique mode eventually. -/
+theorem fixed_truth_eventual_posterior_MAP (β : ℝ) (hβ : 0 < β)
+    (hq : 2 ≤ Fintype.card α) (hgeom : (Fintype.card α:ℝ)*β < 1)
+    (L k : ℕ) (hL : 2 ≤ L) (S : ZMod (k+1) → α)
+    (hPrim : PopulationReduction.IsPrimitive (finSpelling S))
+    (hP2 : P2 (by omega : 0 < k+1) L (finSpelling S))
+    [MeasurableSpace (Fin L → α)] [MeasurableSingletonClass (Fin L → α)] :
+    ∀ᵐ x ∂streamMeasure (orbitLaw L (orbitOf k S)) (orbitLaw_isPmf L _),
+      (∀ n, 0 < ∑' d, orbitScore β L n (readPrefix n x) d) ∧
+      ∃ N : ℕ, ∀ n ≥ N, ∀ d : OrbitSpace α, d ≠ orbitOf k S →
+        orbitPosterior β L n (readPrefix n x) d <
+          orbitPosterior β L n (readPrefix n x) (orbitOf k S) := by
+  filter_upwards [fixed_truth_eventual_MAP β hβ hq hgeom L k hL S hPrim hP2,
+    ae_positive_likelihood (orbitLaw L (orbitOf k S)) (orbitLaw_isPmf L _)] with x hx hp
+  have hm (n : ℕ) := marginal_pos_of_true_likelihood β hβ hgeom L n
+    (readPrefix n x) (orbitOf k S) (hp n)
+  obtain ⟨N,hN⟩ := hx
+  exact ⟨hm,N,fun n hn d hd => div_lt_div_of_pos_right (hN n hn d hd) (hm n)⟩
+
+#print axioms geometricPrior_sum_one
+#print axioms fixed_truth_eventual_posterior_MAP
 #print axioms other_twin_ge_double
 #print axioms fixed_truth_eventual_MAP
 
