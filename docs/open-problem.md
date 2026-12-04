@@ -62,8 +62,9 @@ of the truth's support) and AAAACCACC to AAAAACACC (partial support) have
 equal candidate lengths and exact likelihood ratio 2. The wrong candidates
 introduce unobserved windows. The independent
 [verifier](../scripts/verify_historical_oriented_support_boundary.py)
-also checks the fixed-N surrogate and raw overlap spellings. These new
-paper-level results refine the historical matrix below without claiming
+also checks the fixed-N surrogate and raw overlap spellings. The Lean module [HistoricalOrientedWitnesses](../AssemblyP1/HistoricalOrientedWitnesses.lean)
+kernel-checks the bridging conditions, both likelihood ratios and the raw overlap
+spellings. These results refine the historical matrix below without claiming
 general equivalence with the full physical bidirected domain.
 
 ## Finite-sample landscape
