@@ -107,8 +107,10 @@ read graph: their cyclic matching starts are the above set for $S$
 and $0,1,2,5,6,7,8$ for $D$, with all advances at most three.
 \end{proof}
 
-These are paper-level finite proofs with an independent exact verifier,
-not new Lean theorems. In both examples the same-length competitor has
+Both finite witnesses, including the literal historical bridging predicate,
+likelihood comparisons and raw spanning-walk spellings, are kernel-checked
+in \texttt{HistoricalOrientedWitnesses.lean} and independently verified
+by an exact-arithmetic script. In both examples the same-length competitor has
 larger support than the observed set (and in the second case the truth
 also has unobserved types). We next prove that no such failure is possible if candidates are
 restricted to exactly the observed full-overlap support.
