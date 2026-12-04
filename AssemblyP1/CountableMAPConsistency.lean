@@ -6,7 +6,7 @@ observational twins are allowed if their individual weights are lower. -/
 namespace AssemblyP1.CountableMAPConsistency
 
 open MeasureTheory Filter Finset FiniteReadRecovery IidStreamMeasure
-open scoped ENNReal BigOperators
+open scoped ENNReal BigOperators Classical
 
 variable {W : Type} [Fintype W] [MeasurableSpace W] [MeasurableSingletonClass W]
 
@@ -225,6 +225,47 @@ theorem ae_eventual_unique_MAP {Θ : Type} [Countable Θ]
   rw [hcancel,mul_comm (tupleLikelihood (law s) n (readPrefix n x))] at hh
   exact hh
 
+/-- Strong consistency of exact ML on a finite distinguishable family.
+Zero candidate read probabilities require no logarithmic conventions. -/
+theorem ae_finite_ML_consistent (p : W → ℝ) (hp : IsPmf p)
+    (Θ : Finset (W → ℝ)) (hq : ∀ q ∈ Θ, IsPmf q)
+    (hne : ∀ q ∈ Θ, p ≠ q) :
+    ∀ᵐ x ∂streamMeasure p hp, ∃ N : ℕ, ∀ n ≥ N, ∀ q ∈ Θ,
+      tupleLikelihood q n (readPrefix n x) < tupleLikelihood p n (readPrefix n x) := by
+  classical
+  have hall : ∀ᵐ x ∂streamMeasure p hp,
+      ∀ q : Θ, ∀ᶠ n in atTop, ¬ weightedBeat p q.val 1 n x := by
+    apply ae_all_iff.mpr
+    intro q
+    exact ae_eventually_not_beat p q.val hp (hq q.val q.property)
+      (hne q.val q.property) 1 zero_le_one
+  filter_upwards [hall] with x hx
+  have he : ∀ᶠ n in atTop, ∀ q : Θ, ¬ weightedBeat p q.val 1 n x :=
+    Filter.eventually_all.mpr hx
+  obtain ⟨N,hN⟩ := eventually_atTop.mp he
+  refine ⟨N,?_⟩
+  intro n hn q hqmem
+  have hh := hN n hn ⟨q,hqmem⟩
+  simpa [weightedBeat,not_le] using hh
+
+omit [MeasurableSpace W] [MeasurableSingletonClass W] in
+/-- The corresponding fixed-sample error probabilities tend to zero
+under the same finite-family hypotheses, without assuming a supplied
+uniform affinity bound. -/
+theorem finite_ML_error_tendsto_zero (p : W → ℝ) (hp : IsPmf p)
+    (Θ : Finset (W → ℝ)) (hq : ∀ q ∈ Θ, IsPmf q)
+    (hne : ∀ q ∈ Θ, p ≠ q) :
+    Tendsto (fun n => eventProb p n (wrongEvent p Θ n)) atTop (nhds 0) := by
+  classical
+  rcases Finset.eq_empty_or_nonempty Θ with h0|hN
+  · exact eventProb_wrong_tendsto_zero p Θ 0 hp hq
+      (by simp [h0]) (by norm_num) (by norm_num)
+  · obtain ⟨q,hqmem,hmax⟩ := Finset.exists_max_image Θ (hellinger p) hN
+    exact eventProb_wrong_tendsto_zero p Θ (hellinger p q) hp hq hmax
+      (hellinger_nonneg p q) ((hellinger_lt_one_iff_ne p q hp (hq q hqmem)).mpr (hne q hqmem))
+
+#print axioms ae_finite_ML_consistent
+#print axioms finite_ML_error_tendsto_zero
 #print axioms ae_eventual_unique_MAP
 #print axioms everHit_le_weight
 #print axioms ae_eventually_not_beat

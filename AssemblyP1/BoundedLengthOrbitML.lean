@@ -8,7 +8,7 @@ open LengthPriorMAP GeometricMAPConsistency GenomeOrbitAdapter
 open SourceFaithfulIs FiniteReadRecovery FiniteReadRecoveryGenome
 open PopulationReduction MeasureTheory IidStreamMeasure CountableMAPConsistency
 open Finset
-open scoped BigOperators
+open scoped BigOperators Classical
 
 variable {α : Type} [Fintype α] [DecidableEq α]
 
@@ -126,6 +126,85 @@ theorem bounded_gap (L B k : ℕ) (hL : 2 ≤ L)
     rw [mul_pow] at hsq
     rw [hlen] at hsq ⊢
     nlinarith
+/-- The finite sample error bound for the entire bounded rotation class,
+with the truth excluded from the count of competitors. -/
+theorem bounded_ML_error (L B k n : ℕ) (hL : 2 ≤ L)
+    (hk : k < B) (hB : B < 2*(k+1)) (S : ZMod (k+1) → α)
+    (hPrim : PopulationReduction.IsPrimitive (finSpelling S))
+    (hP2 : P2 (by omega : 0 < k+1) L (finSpelling S)) :
+    eventProb (boundedLaw L B (truthBounded B k hk S)) n
+      (fun r => ∃ d : BoundedOrbit α B, d ≠ truthBounded B k hk S ∧
+        tupleLikelihood (boundedLaw L B (truthBounded B k hk S)) n r ≤
+        tupleLikelihood (boundedLaw L B d) n r) ≤
+      ((Fintype.card (BoundedOrbit α B)-1 : ℕ):ℝ) *
+        Real.exp (-(n:ℝ)/(8*((k+1:ℕ):ℝ)^2*(B:ℝ)^2)) := by
+  classical
+  let s := truthBounded B k hk S
+  let p := boundedLaw L B s
+  let C := (Finset.univ : Finset (BoundedOrbit α B)).erase s
+  let Θ := C.image (boundedLaw L B)
+  let t : ℝ := 1/(8*((k+1:ℕ):ℝ)^2*(B:ℝ)^2)
+  have hEq : (fun r => ∃ d : BoundedOrbit α B, d ≠ s ∧
+      tupleLikelihood p n r ≤ tupleLikelihood (boundedLaw L B d) n r) =
+      wrongEvent p Θ n := by
+    funext r
+    apply propext
+    constructor
+    · rintro ⟨d,hd,hr⟩
+      exact ⟨boundedLaw L B d,Finset.mem_image.mpr ⟨d,by simp [C,hd],rfl⟩,hr⟩
+    · rintro ⟨q,hq,hr⟩
+      obtain ⟨d,hd,rfl⟩ := Finset.mem_image.mp hq
+      exact ⟨d,(Finset.mem_erase.mp hd).1,hr⟩
+  have hρ : ∀ q ∈ Θ, hellinger p q ≤ 1-t := by
+    intro q hq
+    obtain ⟨d,hd,rfl⟩ := Finset.mem_image.mp hq
+    have hh := bounded_gap L B k hL hk hB S hPrim hP2 d (Finset.mem_erase.mp hd).1
+    change t ≤ 1-hellinger p (boundedLaw L B d) at hh
+    linarith
+  have hq : ∀ q ∈ Θ, IsPmf q := by
+    intro q hq
+    obtain ⟨d,_,rfl⟩ := Finset.mem_image.mp hq
+    exact boundedLaw_isPmf L B d
+  have hG : (1:ℝ) ≤ ((k+1:ℕ):ℝ) := by exact_mod_cast (Nat.succ_pos k)
+  have hB1 : (1:ℝ) ≤ (B:ℝ) := by exact_mod_cast (show 1 ≤ B by omega)
+  have ht : t ≤ 1 := by
+    dsimp [t]
+    apply (div_le_iff₀ (by positivity : (0:ℝ)<8*((k+1:ℕ):ℝ)^2*(B:ℝ)^2)).mpr
+    have hG2 := one_le_pow₀ hG (n:=2)
+    have hB2 := one_le_pow₀ hB1 (n:=2)
+    nlinarith [mul_le_mul hG2 hB2 (by norm_num : (0:ℝ)≤1) (by positivity : (0:ℝ)≤((k+1:ℕ):ℝ)^2)]
+  have hpow : (1-t)^n ≤ Real.exp (-(n:ℝ)*t) := by
+    have h := pow_le_pow_left₀ (sub_nonneg.mpr ht) (Real.one_sub_le_exp_neg t) n
+    rw [← Real.exp_nat_mul] at h
+    convert h using 2
+    ring
+  have hC : C.card = Fintype.card (BoundedOrbit α B)-1 := by simp [C]
+  have hcard : (Θ.card:ℝ) ≤ (C.card:ℝ) := by exact_mod_cast Finset.card_image_le
+  change eventProb p n _ ≤ _
+  calc
+    _ = eventProb p n (wrongEvent p Θ n) := by
+      unfold eventProb
+      apply Finset.sum_congr rfl
+      intro r _
+      have he := congrFun hEq r
+      by_cases h : wrongEvent p Θ n r
+      · have h' : ∃ d : BoundedOrbit α B, d ≠ s ∧
+            tupleLikelihood p n r ≤ tupleLikelihood (boundedLaw L B d) n r :=
+          he.mpr h
+        rw [ite_eq_left h',ite_eq_left h]
+      · have h' : ¬ ∃ d : BoundedOrbit α B, d ≠ s ∧
+            tupleLikelihood p n r ≤ tupleLikelihood (boundedLaw L B d) n r :=
+          fun hd => h (he.mp hd)
+        rw [ite_eq_right h',ite_eq_right h]
+    _ ≤ (Θ.card:ℝ)*(1-t)^n :=
+      eventProb_wrong_le_card p Θ n (1-t) (boundedLaw_isPmf L B s) hq hρ
+    _ ≤ (Θ.card:ℝ)*Real.exp (-(n:ℝ)*t) :=
+      mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _)
+    _ ≤ (C.card:ℝ)*Real.exp (-(n:ℝ)*t) :=
+      mul_le_mul_of_nonneg_right hcard (Real.exp_pos _).le
+    _ = _ := by rw [hC]; simp [t,div_eq_mul_inv]
+
+#print axioms bounded_ML_error
 #print axioms bounded_gap
 #print axioms exists_bounded_ML
 #print axioms ae_bounded_ML_unique

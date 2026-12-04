@@ -76,6 +76,28 @@ theorem equal_read_laws_below_double (S D : Genome α) (L : ℕ)
     (by exact_mod_cast D.len_pos.ne')).mp hw
   exact_mod_cast hmul
 
+omit [Fintype α] in
+/-- The strict upper endpoint of the length window is necessary:
+doubling any nonempty circular spelling preserves its read law. -/
+theorem exists_double_twin (S : Genome α) (L : ℕ) :
+    ∃ D : Genome α, D.len = 2*S.len ∧ circularReadPMF S L = circularReadPMF D L := by
+  let H := 2*S.len
+  have hH : 0 < H := by dsimp [H]; have := S.len_pos; omega
+  let D := mkGenome hH (repWord S.len_pos S.sym 2 H)
+  have hmul : S.len * 2 = H := by dsimp [H]; omega
+  refine ⟨D,rfl,?_⟩
+  rw [circularReadPMF_eq_popSpectrum,circularReadPMF_eq_popSpectrum]
+  funext w
+  change (specCount (L:=L) S.len_pos S.sym w:ℝ)/S.len =
+    (specCount (L:=L) hH (repWord S.len_pos S.sym 2 H) w:ℝ)/H
+  rw [power_spec_rep S.len_pos S.sym 2 hH hmul L]
+  push_cast
+  have hs : (S.len:ℝ) ≠ 0 := by exact_mod_cast S.len_pos.ne'
+  simp only [H,Nat.cast_mul,Nat.cast_ofNat]
+  field_simp
+
+#print axioms exists_double_twin
+
 open AssemblyP1.FiniteReadRecovery AssemblyP1.PrimitiveP2UniformSeparation
 open scoped Classical
 
