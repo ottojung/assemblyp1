@@ -3,7 +3,12 @@
 
 We first refute the implication from historical repeat bridging to
 likelihood maximality, even when length is fixed and all truth read
-types are observed. We then identify a sufficient additional
+types are observed. The universal propositions, rather than merely
+the witness certificates, are negated directly in Lean:
+\LeanProof{ResearchAnswers}{historical_conjecture_false} and
+\LeanProof{ResearchAnswers}{historical_known_length_conjecture_false}.
+Here the historical oriented circular model is the one in
+Definition~\ref{def:historical-match}. We then identify a sufficient additional
 restriction and prove the corresponding support-feasibility,
 circulation-rigidity and unique-spelling theorems. Further finite
 counterexamples isolate the effects of sampling and strand convention.
@@ -590,8 +595,8 @@ divergence threshold proves the stated bound.
 \end{proof}
 \statusline{\ClaimStatus{prop-bridging-type-bound}. This argument uses the
 kernel-checked historical observed-only uniqueness theorem and the classical
-method of types. The joint-event power bound is verified directly in the
-finite iid model; the exponential simplification and conditioning follow algebraically.}
+method of types. The joint and conditional bounds, including the exponential simplification,
+are verified directly for the exact multinomial model.}
 
 The joint-event bound does not count competing genomes. It does not prove
 that the failure event is impossible at large $n$, or that the bound is

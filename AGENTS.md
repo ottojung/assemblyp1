@@ -4,14 +4,15 @@ This repository is a mathematical research project with a Lean verification boun
 
 ## Current research state (December 2026)
 
-The owner reopened formal verification and publication preparation on
-December 4, 2026. The current priority is integrating the completed
-proofs, keeping the manuscript and both presentations consistent with
-the verified statements, and preparing the next versioned publication.
-The November v1.6.6 closeout is historical, not the current state.
-Open research questions do not on their own authorize a new speculative
-research campaign. Follow the owner's explicit scope and the shared
-agent-pool constraints in the intent records.
+The versioned v1.7.0 paper was published on December 4, 2026. The owner
+subsequently prioritized approachable final statements and fully end-to-end
+proofs over new mathematical exploration. Formulate general research questions
+as independent propositions, prove or negate them directly, and map the paper's
+scientific claims to their authoritative final declarations. Keep concrete
+witnesses as supporting proofs. Audit the entire paper and explicitly distinguish
+external premises, partial proofs, and verified computations from completed
+proofs. The approved abstract stays unchanged. Follow the owner's scope and the
+shared five-agent pool constraints in the intent records.
 
 ## Lean
 
@@ -28,6 +29,16 @@ Small Lean experiments are still welcome when they are the cheapest way to test 
 - Keep `autoImplicit` disabled.
 - Formalize only what is needed to state the published problem faithfully, what a mature final argument actually needs, or what a deliberately tiny evaluator needs. Do not build intermediate Lean infrastructure merely because it may be useful later.
 - Do not change definitions merely to make a desired theorem provable.
+- Public research statements should use named mathematical predicates rather
+  than concrete witness values, incidental data structures or inferred aliases.
+  A conjecture is a universally quantified proposition; its refutation is a
+  theorem of its negation. Positive results must prove the actual model-level
+  conclusion. Keep restrictions, length bounds, objective and tie convention
+  visible. The paper's proof links should point first to these endpoints.
+- A theorem statement that merely certifies an example may be correct but is
+  insufficient as the final proof of a general scientific claim. Derive the
+  universal refutation in Lean. Never manufacture an end-to-end wrapper by
+  assuming the desired conclusion or silently changing the model.
 - Do not introduce `axiom`, `sorry`, or `admit` into the library to claim progress on the open problem. A conjecture should be represented as a `Prop` until it is actually proved.
 - Computational searches for counterexamples are welcome, but a finite search is evidence unless its completeness is itself proved.
 

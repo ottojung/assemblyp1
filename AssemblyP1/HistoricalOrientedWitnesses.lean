@@ -1,5 +1,6 @@
 import AssemblyP1.HistoricalSharedEndpoint
 import AssemblyP1.ExactReadLikelihood
+import AssemblyP1.RawOverlapSpelling
 
 /-! Exact finite oriented counterexamples with literal historical bridging,
 including the shared-middle-start convention. The actual observed tuple
@@ -47,22 +48,9 @@ theorem binomial_eq_list_product {L n N : ℕ} (S : Genome DNA)
 def support (S : Genome DNA) (L : ℕ) : Finset (Fin L → DNA) :=
   Finset.univ.image (S.window L)
 
-/-- A concrete spanning closed walk in the raw positive-overlap graph,
-with each advance strictly between zero and the read length. Its visited
-read types are exactly W, and concatenating the consumed prefixes spells D.
-The starting position is the chosen origin of D. -/
-def RawSpellingCertificate (D : Genome DNA) (L : ℕ)
-    (W : Finset (Fin L → DNA)) (k : ℕ) (p : Fin (k+1) → Fin D.len)
-    (adv : Fin (k+1) → ℕ) : Prop :=
-  (p 0).val = 0 ∧
-  (∀ i, 0 < adv i ∧ adv i < L) ∧
-  (∀ i, ((p i).val + adv i) % D.len = (p (i+1)).val) ∧
-  (∀ i (j : Fin L), ∀ (hj : adv i + j.val < L),
-    D.window L (p i) ⟨adv i + j.val, hj⟩ = D.window L (p (i+1)) j) ∧
-  (List.ofFn adv).sum = D.len ∧
-  Finset.univ.image (fun i => D.window L (p i)) = W ∧
-  (List.ofFn (fun i => (List.ofFn (D.window L (p i))).take (adv i))).flatten =
-    List.ofFn D.sym
+/-- Compatibility name for the shared raw positive-overlap spelling certificate. -/
+abbrev RawSpellingCertificate := @RawOverlapSpelling.RawSpellingCertificate DNA _
+
 
 namespace Complete
 
@@ -247,12 +235,12 @@ theorem binomial_ratio :
 
 theorem truth_raw_spelling :
     RawSpellingCertificate truth 3 observed 7 ![0,1,2,3,4,5,6,7] ![1,1,1,1,1,1,1,1] := by
-  unfold RawSpellingCertificate
+  unfold RawSpellingCertificate RawOverlapSpelling.RawSpellingCertificate
   decide
 
 theorem competitor_raw_spelling :
     RawSpellingCertificate competitor 3 observed 6 ![0,1,2,4,5,6,7] ![1,1,2,1,1,1,1] := by
-  unfold RawSpellingCertificate
+  unfold RawSpellingCertificate RawOverlapSpelling.RawSpellingCertificate
   decide
 
 theorem counterexample :
@@ -480,12 +468,12 @@ theorem binomial_ratio :
 
 theorem truth_raw_spelling :
     RawSpellingCertificate truth 4 observed 6 ![0,1,3,5,6,7,8] ![1,2,2,1,1,1,1] := by
-  unfold RawSpellingCertificate
+  unfold RawSpellingCertificate RawOverlapSpelling.RawSpellingCertificate
   decide
 
 theorem competitor_raw_spelling :
     RawSpellingCertificate competitor 4 observed 6 ![0,1,2,5,6,7,8] ![1,1,3,1,1,1,1] := by
-  unfold RawSpellingCertificate
+  unfold RawSpellingCertificate RawOverlapSpelling.RawSpellingCertificate
   decide
 
 theorem counterexample :

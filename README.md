@@ -64,6 +64,19 @@ optimal read laws converge to the true read law. For a fixed branching truth
 with bridgeable complete read support, historical bridging and strict
 unrestricted likelihood failure occur jointly with probability tending to one.
 
+## Read the formal results
+
+The general research propositions are defined in
+[ResearchQuestions.lean](AssemblyP1/ResearchQuestions.lean), and their
+end-to-end proofs and refutations are in
+[ResearchAnswers.lean](AssemblyP1/ResearchAnswers.lean). For population
+identifiability, see
+[ResearchPopulation.lean](AssemblyP1/ResearchPopulation.lean), and for finite-read
+probability bounds and limits see [ResearchStatistics.lean](AssemblyP1/ResearchStatistics.lean).
+[Headlines.lean](AssemblyP1/Headlines.lean) provides a central entry point.
+Concrete witnesses and graph lemmas are the supporting library, not the
+statements of the general conjectures.
+
 ## A small counterexample
 
 Consider the circular genome `AAACCACC` and the following eight reads of

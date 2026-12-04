@@ -10,7 +10,12 @@ end-to-end Lean proof; a verified computation checks only its stated
 finite instances. Published theorems and open questions are identified
 separately. The linked declaration names lead to the exact source
 lines at the revision used to build this manuscript.
-The complete technical index is in \path{docs/verification.md}.
+For the central research questions, the first linked declarations state the
+general propositions or their negations, independently of the concrete
+certificates. The latter remain linked where the statement concerns a
+particular witness. The model definitions are in
+\path{AssemblyP1/ResearchQuestions.lean}; the answers are in
+\path{AssemblyP1/ResearchAnswers.lean}. The complete technical index is in \path{docs/verification.md}.
 
 \begingroup
 \small
@@ -68,6 +73,12 @@ some truth read types absent
 (Theorem~\ref{thm:cex-historical-oriented-extra-support},
 Proposition~\ref{prop:cex-historical-oriented-partial}).
 & \LedgerStatus{thm-cex-historical-oriented-extra-support}{kernel} counterexamples, exact and binomial scores.\par
+\LeanProof{ResearchAnswers}{historical_conjecture_false}\par
+\LeanProof{ResearchAnswers}{historical_known_length_conjecture_false}\par
+\LeanProof{ResearchAnswers}{complete_historical_known_length_conjecture_false}\par
+\LeanProof{ResearchAnswers}{partial_historical_known_length_conjecture_false}\par
+\LeanProof{ResearchAnswers}{historical_known_length_binomial_conjecture_false}\par
+\LeanProof{ResearchAnswers}{historical_raw_overlap_conjecture_false}\par
 \LeanProof{HistoricalOrientedWitnesses}{Complete.counterexample}\par
 \LeanProof{HistoricalOrientedWitnesses}{Complete.exact_ratio}\par
 \LeanProof{HistoricalOrientedWitnesses}{Complete.binomial_ratio}\par
@@ -84,8 +95,9 @@ molecule/flow witnesses $W_1,W_2$
 \addlinespace
 Historical matched-string and sampled-placement predicates are
 incomparable (Proposition~\ref{prop:historical-source}).
-& \LedgerStatus{prop-historical-source}{partial}; Paper proof of the full predicates; coverage-only distinctions
-are separately kernel-checked.\par
+& \LedgerStatus{prop-historical-source}{kernel}; both universal implications are refuted on generated samples.\par
+\LeanProof{ResearchAnswers}{historical_and_placement_incomparable}\par
+Coverage-only certificates:\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{regA_historicalCovers}\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{regA_not_covers}\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{regB_covers}\par
@@ -101,14 +113,14 @@ At the known length, any observed-only full-overlap candidate under historical
 bridging must be the true genome up to rotation
 (Corollary~\ref{cor:historical-oriented-same-length}).
 & \LedgerStatus{cor-historical-oriented-same-length}{kernel}.\par
-\LeanProof{HistoricalObservedOnlyUniqueness}{historical_observed_only_unique}\\
+\LeanProof{ResearchAnswers}{historical_observed_only_recovery}\\
 \addlinespace
 Under historical bridging, fixed-length wrong-candidate maximality has a
 method-of-types bound without counting candidate genomes
 (Proposition~\ref{prop:bridging-type-bound}).
-& \LedgerStatus{prop-bridging-type-bound}{kernel} for the joint-event power bound; exponential simplification and conditioning are elementary consequences.\par
-\LeanProof{ConceptualRecovery}{wrong_candidate_observed_mass_le}\par
-\LeanProof{ConceptualTypeBound}{historical_fixed_length_type_bound}\\
+& \LedgerStatus{prop-bridging-type-bound}{kernel}; exact multinomial comparisons, joint and conditional bounds and exponential simplification.\par
+\LeanProof{ResearchStatistics}{known_length_bridging_error_bound}\par
+\LeanProof{ResearchStatistics}{conditional_known_length_bridging_error_bound}\\
 \addlinespace
 Placement-feasible oriented truth has a rigid same-length positive
 circulation; shared-spectrum objectives tie
@@ -128,6 +140,8 @@ Placement-based fixed-length exact and fixed-reference binomial ML
 counterexamples exist outside the shared-support restriction
 (Theorems~\ref{thm:cex-exact}, \ref{thm:cex-binomial}).
 & \LedgerStatus{thm-cex-exact}{kernel} counterexamples.\par
+\LeanProof{ResearchAnswers}{PlacementExact.conjecture_false}\par
+\LeanProof{ResearchAnswers}{PlacementBinomial.conjecture_false}\par
 \LeanProof{FixedLengthExactCounterexample}{fixed_length_exact_counterexample}\par
 \LeanProof{FixedLengthBinomialCounterexample}{fixed_length_binomial_counterexample}\\
 \addlinespace
@@ -164,14 +178,14 @@ spelling-preserving reduction admits signed walk expansion
 The truth always maximizes population likelihood; ties are exactly
 equality of read laws (Lemma~\ref{lem:gibbs}).
 & \LedgerStatus{lem-gibbs}{kernel}.\par
-\LeanProof{PopulationMaximizerUnrestricted}{population_maximizer_unrestricted}\par
-\LeanProof{PopulationMaximizerUnrestricted}{population_tie_iff_distribution_eq_unrestricted}\\
+\LeanProof{ResearchPopulation}{truth_maximizes_population_likelihood}\par
+\LeanProof{ResearchPopulation}{population_tie_iff_same_read_law}\\
 \addlinespace
 Primitive-P2 population ML is unique up to rotation in the oriented
 primitive-P2 candidate class
 (Theorem~\ref{thm:population}).
 & \LedgerStatus{thm-population}{kernel}, including complete-spectrum uniqueness.\par
-\LeanProof{Issue94Complete}{population_unique_ML}\\
+\LeanProof{ResearchPopulation}{primitive_p2_population_uniqueness}\\
 \addlinespace
 Among all primitive oriented competitors of arbitrary length, a primitive
 truth is identifiable exactly when its support is nonbranching
@@ -248,8 +262,8 @@ class among unrestricted competitors of length less than $2G$; doubling
 shows the boundary is sharp
 (Theorem~\ref{thm:one-sided-length-window}).
 & \LedgerStatus{thm-one-sided-length-window}{kernel}.\par
-\LeanProof{OneSidedP2LengthWindow}{equal_read_laws_below_double}\par
-\LeanProof{OneSidedP2LengthWindow}{exists_double_twin}\\
+\LeanProof{ResearchPopulation}{one_sided_length_identifiability}\par
+\LeanProof{ResearchPopulation}{doubled_length_nonidentifiability}\\
 \addlinespace
 With length ceiling $G\le B<2G$, exact ML exists, has error at most
 $(|\mathcal C_B|-1)e^{-n/(8G^2B^2)}$, and is eventually uniquely
@@ -301,15 +315,14 @@ probability is at least $1-m(m-1)e^{-2n/m^2}$
 (Proposition~\ref{prop:unrestricted-nonbranching-converse}).
 & \LedgerStatus{prop-unrestricted-nonbranching-converse}{kernel}; not uniqueness across lengths.\par
 \LeanProof{UnrestrictedNonbranchingML}{unrestricted_nonbranching_success}\par
-\LeanProof{UnrestrictedBranchingLimit}{unrestricted_ML_dichotomy}\\
+\LeanProof{ResearchStatistics}{unrestricted_ml_dichotomy}\\
 \addlinespace
 For fixed bridgeable truths with branching read support, the probability of
 bridging together with strict unrestricted ML failure tends to one
 (Corollary~\ref{cor:bridging-branching-failure}).
 & \LedgerStatus{cor-bridging-branching-failure}{kernel}; joint event bound and limit.\par
-\LeanProof{ConceptualBranching}{bridging_and_failure_bound}\par
-\LeanProof{ConceptualBranching}{bridging_and_failure_tendsto_one}\par
-\LeanProof{UnrestrictedBranchingRate}{unrestricted_branching_rate_bound}\\
+\LeanProof{ResearchStatistics}{bridging_and_unrestricted_failure_rate}\par
+\LeanProof{ResearchStatistics}{bridging_and_unrestricted_failure}\\
 \addlinespace
 The branching exponent is attained in the one-direction example along
 a subsequence (Remark~\ref{rem:branching-one-direction-sharpness}).

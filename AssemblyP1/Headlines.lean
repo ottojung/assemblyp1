@@ -1,3 +1,6 @@
+import AssemblyP1.ResearchAnswers
+import AssemblyP1.ResearchPopulation
+import AssemblyP1.ResearchStatistics
 import AssemblyP1.FixedLengthExactCounterexample
 import AssemblyP1.FixedLengthBinomialCounterexample
 import AssemblyP1.Issue94Complete
@@ -15,6 +18,12 @@ import AssemblyP1.ConceptualIidLaw
 /-!
 # Paper headline theorem contracts
 
+Start with ResearchQuestions.lean and ResearchAnswers.lean for the general
+finite conjectures and their explicit answers, and ResearchPopulation.lean
+for population identifiability. ResearchStatistics.lean gives the exact
+multinomial probability and limit statements. The older names below remain compatibility
+entry points for concrete certificates and technical endpoints.
+
 The following named wrappers refer *only* to fully kernel-checked existing
 Lean theorem endpoints, without altering their hypotheses or conclusions.
 Source-faithful modeling assumptions are part of the statements. Paper-only
@@ -27,6 +36,38 @@ ExactReadLikelihoodAdapters.lean. The two objectives remain distinct.
 -/
 
 namespace AssemblyP1.Headlines
+
+open ResearchQuestions
+
+/-- The original deterministic historical oriented exact-ML question. -/
+theorem original_conjecture_false :
+    ¬ HistoricalBridgingImpliesML (Fin 4) :=
+  ResearchAnswers.historical_conjecture_false
+
+/-- The same question with known true genome length. -/
+theorem known_length_conjecture_false :
+    ¬ HistoricalBridgingImpliesKnownLengthML (Fin 4) :=
+  ResearchAnswers.historical_known_length_conjecture_false
+
+/-- The positive observed-only known-length formulation. -/
+theorem observed_only_recovery (α : Type) [Fintype α] [DecidableEq α] :
+    HistoricalObservedOnlyRecovery α :=
+  ResearchAnswers.historical_observed_only_recovery α
+
+/-- Historical bridging and placement bridging are different propositions. -/
+theorem bridging_predicates_incomparable :
+    ¬ HistoricalImpliesPlacement (Fin 4) ∧ ¬ PlacementImpliesHistorical (Fin 4) :=
+  ResearchAnswers.historical_and_placement_incomparable
+
+/-- The population question in the oriented primitive-P2 class. -/
+theorem primitive_p2_population_theorem (α : Type) [Fintype α] [DecidableEq α] :
+    ResearchPopulation.PrimitiveP2PopulationUniqueness α :=
+  ResearchPopulation.primitive_p2_population_uniqueness α
+
+/-- Identifiability below twice the true length, without structural restrictions on competitors. -/
+theorem one_sided_length_theorem (α : Type) [Fintype α] [DecidableEq α] :
+    ResearchPopulation.OneSidedLengthIdentifiability α :=
+  ResearchPopulation.one_sided_length_identifiability α
 
 /-- The realized read placements obey the full source-faithful information
 predicate, yet the true fixed-length genome is not an exact-ML maximizer. -/
