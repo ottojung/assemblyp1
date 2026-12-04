@@ -207,8 +207,7 @@ of the growing-genome threshold question.
 
 ## paper-v1.2.0: Unattained ML, one-sided length bounds, MAP priors
 
-Theorem \`thm:unattained-ML\` is a **paper-level proof**, not a Lean
-endpoint. For primitive P2 truth \`AAACAC\` at \`L=3\` and a
+Theorem \`thm:unattained-ML\` is now **kernel-checked** (see the explicit endpoint below). For primitive P2 truth \`AAACAC\` at \`L=3\` and a
 seven-read sample with an extra \`AAC\`, an irrational law
 with coefficients in \`Q(sqrt(73))\` uniquely maximizes the
 likelihood on the **complete four-letter de Bruijn flow
@@ -219,8 +218,7 @@ attained. \`scripts/verify_irrational_ml_nonattainment.py\`
 certifies exact KKT equalities on the five observed edges,
 strict dual inequalities on all 59 unobserved edges,
 rational balance, and explicit circular Eulerian
-approximations. This test does not formalize the
-concavity/Eulerian/density proof in Lean.
+approximations. This independent test complements, rather than replaces, the Lean proof.
 
 Theorem \`thm:one-sided-length-window\` derives from
 the primitive-P2 gcd-one theorem and complete-spectrum
@@ -293,6 +291,17 @@ used to build it through
 Neither the source SHA nor the release tag is
 hard-coded into the title-page link.
 
+
+## Irrational optimum and non-attainment
+
+[IrrationalOptimizerWitness.lean](../AssemblyP1/IrrationalOptimizerWitness.lean)
+proves **irrational_nonattainment** for the precise AAACAC sample in the
+paper, including the primitive generating genome, realized sample,
+positive likelihood, unique explicit irrational balanced optimizer,
+finite supremum and nonexistence of a finite circular ML genome.
+**star_unique** checks the optimizer over the entire four-letter overlap
+graph via [StrictFlowCertificate.lean](../AssemblyP1/StrictFlowCertificate.lean).
+The separate P2 observation remains a paper argument.
 
 ## Exact finite-sample unrestricted maximality via rational potentials
 
