@@ -6,7 +6,7 @@ The five worktrees registered under issue #217
 
 | worktree | branch | purpose (as recorded locally) |
 |---|---|---|
-| `/workspace/assemblyp1-94-axiomaudit` | `agent/94-primitive-p2pop-connect` | executable axiom audit and mutation scratch under `audit94/` |
+| `/workspace/assemblyp1-94-axiomaudit` | `agent/94-primitive-p2pop-connect` | executable axiom audit and mutation scratch under `archive/research/audit94/` |
 | `/workspace/assemblyp1-94-altroute` | `front94-altroute` | alternative route for the step-2 bridge |
 | `/workspace/assemblyp1-94-replacement` | `agent/issue94-p2triple-maxext` | §94 descent / case-1 landing / transposition route; large untracked scratch |
 | `/workspace/assemblyp1-94-endpointcheck` | `agent/issue89-ladder-vertexcycle` | §94 endpoint statement inside the lake target |
@@ -21,7 +21,7 @@ was written to.** All untracked material remains in place.
 
 | worktree | relevant notes on `main` | extra material not on `main` | verdict |
 |---|---|---|---|
-| `94-axiomaudit` | same set as `main` | `docs/front-94-p2population-endpoint.md` (a §94 doc); untracked `AssemblyP1/ScratchNameCheck.lean`, `scratch94/Audit94a401.lean`, `scratch94/Mutations94a401.lean`, `audit94/*.{log,exit}` build logs | nothing to collect for #217 || `94-altroute` | same set as `main` | one modified tracked file `AssemblyP1/Issue94AltRoute.lean` (uncommitted) | nothing to collect; the modification is left for its owner |
+| `94-axiomaudit` | same set as `main` | `docs/front-94-p2population-endpoint.md` (a §94 doc); untracked `AssemblyP1/ScratchNameCheck.lean`, `archive/research/scratch94/Audit94a401.lean`, `archive/research/scratch94/Mutations94a401.lean`, `archive/research/audit94/*.{log,exit}` build logs | nothing to collect for #217 || `94-altroute` | same set as `main` | one modified tracked file `AssemblyP1/Issue94AltRoute.lean` (uncommitted) | nothing to collect; the modification is left for its owner |
 | `94-replacement` | same set as `main` | 13 §94-specific notes (`admissible-obstruction-94.md`, `backward-extension-common-back-step-94.md`, `bad-selected-interleaving-witness-94.md`, `bbt-replacement-invariant-host-constraint.md`, `bbt-support-invariant-89.md`, `board94-endgame-statement-94.md`, `case1-landing-94.md`, `half-period-no-bad-theta-94.md`, `interleaved-admissible-94a09.md`, `rematching-invariant-94.md`, `selected-interleaving-crux-94.md`, `two-transposition-criterion-94.md`) and ~40 untracked `scratch/*.lean` + `scratch/*.py` files | nothing for #217; all preserved |
 | `94-endpointcheck` | same set as `main` | untracked `scratch/` (8 Lean probes + 2 search scripts + `BOARD94-ENDPOINT-REPAIR-1717.md`) | nothing to collect; preserved |
 | `94-census-recheck` | — (not a git repo) | `recheck.py` (independent case-1 census re-derivation, `GMAX_CAP = 13`, `CONFIGS_CAP = 4·10⁶`), `verify_cex.py` (exhaustive from-definition check of the `G=5, L=3, S=00101` configuration), `witnesses.py`, `xval.py`, `landing.py`, `landing2.py`, `pred/`, `pred_regime.out` | nothing for #217; see §3 |

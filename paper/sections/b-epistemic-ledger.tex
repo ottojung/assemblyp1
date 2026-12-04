@@ -34,24 +34,31 @@ The complete technical index is in \path{docs/verification.md}.
 \addlinespace[2pt]
 Not-So-Greedy reconstructs the true circular genome under the source's
 matching-string bridging assumptions (Theorem~\ref{thm:notso-greedy}).
-& Published theorem (external premise) \parencite{shomorony2016}.\\
+& \LedgerStatus{thm-notso-greedy}{external} (external premise) \parencite{shomorony2016}.\\
 \addlinespace
 MAP is optimal for prior-average zero-one loss, including randomized rules;
 uniform priors on rotation classes give ML
 (Theorem~\ref{thm:bayes-optimal}).
-& Kernel-checked (classical result).\par
+& \LedgerStatus{thm-bayes-optimal}{kernel} (classical result).\par
 \LeanProof{FiniteBayesDecision}{chooseMAP_optimal}\par
 \LeanProof{FiniteBayesDecision}{chooseMAP_optimal_randomized}\par
 \LeanProof{GenomeOrbitAdapter}{uniform_orbit_prior_ML}\\
 \addlinespace
+Under a uniform prior on genome classes, ML's prior-average error is at
+most the probability of failure of the overlap reconstruction certificate
+(Corollary~\ref{cor:uniform-prior-bridging}).
+& \LedgerStatus{cor-uniform-prior-bridging}{conditional}; external decoder-correctness premise.\par
+\LeanProof{ConceptualRecovery}{uniform_likelihood_certificate}\par
+\LeanProof{ConceptualRecovery}{uniform_likelihood_randomized_certificate}\\
+\addlinespace
 Optimal prior-average reconstruction success cannot decrease when another
 iid read is added.
-& Kernel-checked.\par
+& \LedgerStatus{prior-average-monotonicity}{kernel}.\par
 \LeanProof{GenomeOrbitAdapter}{orbit_map_success_monotone}\\
 \addlinespace
 The event-restricted posterior concentrates on the reconstructed class
 when the supplied decoder is correct on the event; this is not ordinary ML.
-& Conditional kernel-checked (external decoder premise).\par
+& \LedgerStatus{conditional-posterior}{conditional} (external decoder premise).\par
 \LeanProof{ConditionalIdentifiability}{ReadModel.conditional_posterior_eq_one}\par
 \LeanProof{ConditionalIdentifiability}{ReadModel.constrained_MAP_mem_orbit}\\
 \addlinespace
@@ -60,7 +67,7 @@ ML counterexamples, both with complete observed truth support and with
 some truth read types absent
 (Theorem~\ref{thm:cex-historical-oriented-extra-support},
 Proposition~\ref{prop:cex-historical-oriented-partial}).
-& Kernel-checked counterexamples, exact and binomial scores.\par
+& \LedgerStatus{thm-cex-historical-oriented-extra-support}{kernel} counterexamples, exact and binomial scores.\par
 \LeanProof{HistoricalOrientedWitnesses}{Complete.counterexample}\par
 \LeanProof{HistoricalOrientedWitnesses}{Complete.exact_ratio}\par
 \LeanProof{HistoricalOrientedWitnesses}{Complete.binomial_ratio}\par
@@ -71,13 +78,13 @@ Proposition~\ref{prop:cex-historical-oriented-partial}).
 Historical bridging also permits the strict reverse-complement
 molecule/flow witnesses $W_1,W_2$
 (Theorems~\ref{thm:cex-historical-W1}, \ref{thm:cex-historical-W2}).
-& Kernel-checked in the specified flow model.\par
+& \LedgerStatus{thm-cex-historical-W1}{kernel} in the specified flow model.\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{W1.w1_historical_literal_se62_flow_counterexample}\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{W2.w2_historical_literal_se62_flow_counterexample}\\
 \addlinespace
 Historical matched-string and sampled-placement predicates are
 incomparable (Proposition~\ref{prop:historical-source}).
-& Paper proof of the full predicates; coverage-only distinctions
+& \LedgerStatus{prop-historical-source}{partial}; Paper proof of the full predicates; coverage-only distinctions
 are separately kernel-checked.\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{regA_historicalCovers}\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{regA_not_covers}\par
@@ -87,53 +94,60 @@ are separately kernel-checked.\par
 Historical bridging and a strongly connected nonempty observed full-overlap
 graph force complete truth support
 (Proposition~\ref{prop:historical-feasible-support}).
-& Kernel-checked.\par
+& \LedgerStatus{prop-historical-feasible-support}{kernel}.\par
 \LeanProof{HistoricalSupportFeasibility}{historical_feasible_support}\\
 \addlinespace
 At the known length, any observed-only full-overlap candidate under historical
 bridging must be the true genome up to rotation
 (Corollary~\ref{cor:historical-oriented-same-length}).
-& Kernel-checked.\par
+& \LedgerStatus{cor-historical-oriented-same-length}{kernel}.\par
 \LeanProof{HistoricalObservedOnlyUniqueness}{historical_observed_only_unique}\\
+\addlinespace
+Under historical bridging, fixed-length wrong-candidate maximality has a
+method-of-types bound without counting candidate genomes
+(Proposition~\ref{prop:bridging-type-bound}).
+& \LedgerStatus{prop-bridging-type-bound}{kernel} for the joint-event power bound; exponential simplification and conditioning are elementary consequences.\par
+\LeanProof{ConceptualRecovery}{wrong_candidate_observed_mass_le}\par
+\LeanProof{ConceptualTypeBound}{historical_fixed_length_type_bound}\\
 \addlinespace
 Placement-feasible oriented truth has a rigid same-length positive
 circulation; shared-spectrum objectives tie
 (Theorem~\ref{thm:rigidity}, Corollary~\ref{cor:same-length-zero}).
-& Kernel-checked.\par
+& \LedgerStatus{thm-rigidity}{kernel}.\par
 \LeanProof{OrientedFinalRigidity}{oriented_same_length_spectrum_rigidity}\par
 \LeanProof{OrientedFinalRigidity}{spectrum_objective_tie}\\
 \addlinespace
 Same-length genuine oriented candidates, with truth candidacy and the
 realized placement predicate, tie and are rotations of the truth
 (Theorem~\ref{thm:maximizer}, Corollary~\ref{cor:same-length-rotation}).
-& Kernel-checked; the paper also gives a proof sketch.\par
+& \LedgerStatus{thm-maximizer}{kernel}; the paper also gives a proof sketch.\par
 \LeanProof{SameLength62Maximizer}{informationFeasible_62_maximizer_of_exact_R}\par
 \LeanProof{SameLength62Uniqueness}{unique_62_maximizer_up_to_rotation}\\
 \addlinespace
 Placement-based fixed-length exact and fixed-reference binomial ML
 counterexamples exist outside the shared-support restriction
 (Theorems~\ref{thm:cex-exact}, \ref{thm:cex-binomial}).
-& Kernel-checked counterexamples.\par
+& \LedgerStatus{thm-cex-exact}{kernel} counterexamples.\par
 \LeanProof{FixedLengthExactCounterexample}{fixed_length_exact_counterexample}\par
 \LeanProof{FixedLengthBinomialCounterexample}{fixed_length_binomial_counterexample}\\
 \addlinespace
 The oriented variable-length reversal $\texttt{AAATT}\to\texttt{AAAATT}$
 exists in the specified spelled-candidate model
 (Theorem~\ref{thm:cex-variable-length}).
-& Kernel-checked counterexample.\par
+& \LedgerStatus{thm-cex-variable-length}{kernel} counterexample.\par
 \LeanProof{OrientedVariableLengthSe62}{oriented_variable_length_se62_counterexample}\\
 \addlinespace
 A variable-length molecule counterexample has fixed-$N$ ratio $9/8$
 and intrinsic multinomial ratio $125/108$
 (Theorem~\ref{thm:cex-molecule}).
-& Fixed-$N$ reversal and circuit feasibility kernel-checked;
+& \LedgerStatus{thm-cex-molecule}{partial}; Fixed-$N$ reversal and circuit feasibility kernel-checked;
 multinomial ratio verified by exact arithmetic.\par
 \LeanProof{Section62BridgingCounterexample}{se62_bridging_bidirected_flow_counterexample}\\
 \addlinespace
 Integral-flow rigidity admits the Graver-basis criterion; fixed-$N$
 binomial robust maximality admits an effective-weight criterion
 (Theorems~\ref{thm:graver-rigidity}, \ref{thm:binomial-weights}).
-& Kernel-checked (separate objectives and domains).\par
+& \LedgerStatus{thm-graver-rigidity}{kernel} (separate objectives and domains).\par
 \LeanProof{GraverRigidity}{rigid_iff_forall_graver_not_inbox}\par
 \LeanProof{FixedNBinomialEffectiveWeights}{every_observation_effectiveProduct_le_iff}\\
 
@@ -141,7 +155,7 @@ binomial robust maximality admits an effective-weight criterion
 Longer-overlap deletion need not preserve spelling; the specified
 spelling-preserving reduction admits signed walk expansion
 (Proposition~\ref{prop:reduction-mismatch}, Theorem~\ref{thm:global-spelling}).
-& Kernel-checked for the specified reduction; the text gives a proof sketch.\par
+& \LedgerStatus{prop-reduction-mismatch}{kernel} for the specified reduction; the text gives a proof sketch.\par
 \LeanProof{Section62ReductionMismatch}{longer_is_not_spelling_preserving}\par
 \LeanProof{Section62GlobalSpellingPreservation}{global_walk_signed_expansion}\\
 \midrule
@@ -149,68 +163,76 @@ spelling-preserving reduction admits signed walk expansion
 \addlinespace[2pt]
 The truth always maximizes population likelihood; ties are exactly
 equality of read laws (Lemma~\ref{lem:gibbs}).
-& Kernel-checked.\par
+& \LedgerStatus{lem-gibbs}{kernel}.\par
 \LeanProof{PopulationMaximizerUnrestricted}{population_maximizer_unrestricted}\par
 \LeanProof{PopulationMaximizerUnrestricted}{population_tie_iff_distribution_eq_unrestricted}\\
 \addlinespace
 Primitive-P2 population ML is unique up to rotation in the oriented
 primitive-P2 candidate class
 (Theorem~\ref{thm:population}).
-& Kernel-checked, including complete-spectrum uniqueness.\par
+& \LedgerStatus{thm-population}{kernel}, including complete-spectrum uniqueness.\par
 \LeanProof{Issue94Complete}{population_unique_ML}\\
 \addlinespace
 Among all primitive oriented competitors of arbitrary length, a primitive
 truth is identifiable exactly when its support is nonbranching
 (Theorem~\ref{thm:identifiable-iff-nonbranching}).
-& Kernel-checked.\par
+& \LedgerStatus{thm-identifiable-iff-nonbranching}{kernel}.\par
 \LeanProof{ScalarPrimitiveSpellings}{identifiable_iff_nonbranching}\\
 \addlinespace
 The same-length spectrum-fibre count has the stated exact formula
 (Theorem~\ref{thm:fibre-count}).
-& Paper proof using the external BEST theorem; divisor-sum component
+& \LedgerStatus{thm-fibre-count}{partial}; Paper proof using the external BEST theorem; divisor-sum component
 kernel-checked.\par
 \LeanProof{FibreCountArithmetic}{fibre_mobius_inversion}\par
 \LeanProof{FibreCountArithmetic}{fibre_totient}\\
 \addlinespace
 Finite identifiable families admit an exponentially decaying ML error
 upper bound (Theorem~\ref{thm:finite-recovery}).
-& Kernel-checked.\par
+& \LedgerStatus{thm-finite-recovery}{kernel}.\par
 \LeanProof{FiniteReadRecovery}{eventProb_pairwise}\par
 \LeanProof{FiniteReadRecovery}{eventProb_wrong_le_sum}\\
 \addlinespace
 Conditioning the finite-family ML error bound on successful bridging
 costs at most the reciprocal of the bridging probability
 (Corollary~\ref{cor:conditional-bridging-error}).
-& Paper proof from the kernel-checked unconditional union bound;
-no separate formal conditional bound.\\
+& \LedgerStatus{cor-conditional-bridging-error}{kernel} for any positive-probability conditioning event.\par
+\LeanProof{ConditionalBridgingError}{conditional_wrong_le_affinity_sum}\\
 \addlinespace
 Exact ML on a finite identifiable family is eventually correct almost
 surely; fixed-sample error probability tends to zero
 (Proposition~\ref{prop:strong-consistency}).
-& Kernel-checked on an iid stream.\par
+& \LedgerStatus{prop-strong-consistency}{kernel} on an iid stream.\par
 \LeanProof{CountableMAPConsistency}{ae_finite_ML_consistent}\par
 \LeanProof{CountableMAPConsistency}{finite_ML_error_tendsto_zero}\\
+\addlinespace
+Approximate log-likelihood maximizers with sublinear additive error
+have almost-sure read-law consistency even without a length bound
+(Theorem~\ref{thm:approx-read-law-consistency}).
+& \LedgerStatus{thm-approx-read-law-consistency}{kernel} for almost-sure log-regret consistency; measurable approximate selection is constructed in the text.\par
+\LeanProof{ConceptualReadLaw}{approximate_law_consistency}\par
+\LeanProof{ConceptualIidLaw}{ae_empirical_convergence}\par
+\LeanProof{ConceptualIidLaw}{ae_log_regret_consistency}\\
 \addlinespace
 Every oriented primitive-P2 genome has length at most
 $B=2q^{L-1}$; the entire candidate class is finite and admits
 exponential-confidence recovery
 (Theorem~\ref{thm:p2-finite-class},
 Corollary~\ref{cor:p2-finite-recovery-all}).
-& Kernel-checked.\par
+& \LedgerStatus{thm-p2-finite-class}{kernel}.\par
 \LeanProof{PrimitiveP2FiniteClass}{primitive_P2_len_le}\par
 \LeanProof{PrimitiveP2FiniteClass}{primitiveP2Class_finite}\par
 \LeanProof{PrimitiveP2FiniteClass}{all_primitiveP2_ML_confidence}\\
 \addlinespace
 A uniform Hellinger gap yields explicit primitive-P2 recovery
 (Theorem~\ref{thm:p2-uniform-rate}).
-& Kernel-checked.\par
+& \LedgerStatus{thm-p2-uniform-rate}{kernel}.\par
 \LeanProof{PrimitiveP2UniformSeparation}{primitiveP2_exponential_error_bound}\par
 \LeanProof{PrimitiveP2UniformSeparation}{primitiveP2_ML_confidence_explicit}\\
 \addlinespace
 The sharper primitive-P2 Hellinger gap is at least $1/(64B)$,
 with error bound $N_C e^{-n/(64B)}$
 (Proposition~\ref{prop:p2-linear-rate}).
-& Kernel-checked.\par
+& \LedgerStatus{prop-p2-linear-rate}{kernel}.\par
 \LeanProof{PrimitiveP2LinearSeparation}{primitiveP2_linear_gap}\par
 \LeanProof{PrimitiveP2LinearSeparation}{linear_error_bound}\par
 \LeanProof{PrimitiveP2LinearSeparation}{linear_confidence_bound}\\
@@ -218,70 +240,85 @@ with error bound $N_C e^{-n/(64B)}$
 A de Bruijn construction attains gap at most $1/B$, proving sharp
 order $\Theta(1/B)$
 (Proposition~\ref{prop:p2-linear-sharpness}).
-& Kernel-checked.\par
+& \LedgerStatus{prop-p2-linear-sharpness}{kernel}.\par
 \LeanProof{DeBruijnSharpness}{exists_sharp_family}\\
 \addlinespace
 If only the truth is primitive P2, its read law determines its rotation
 class among unrestricted competitors of length less than $2G$; doubling
 shows the boundary is sharp
 (Theorem~\ref{thm:one-sided-length-window}).
-& Kernel-checked.\par
+& \LedgerStatus{thm-one-sided-length-window}{kernel}.\par
 \LeanProof{OneSidedP2LengthWindow}{equal_read_laws_below_double}\par
 \LeanProof{OneSidedP2LengthWindow}{exists_double_twin}\\
 \addlinespace
 With length ceiling $G\le B<2G$, exact ML exists, has error at most
 $(|\mathcal C_B|-1)e^{-n/(8G^2B^2)}$, and is eventually uniquely
 correct almost surely (Corollary~\ref{cor:length-window-ML}).
-& Kernel-checked on rotation classes.\par
+& \LedgerStatus{cor-length-window-ML}{kernel} on rotation classes.\par
 \LeanProof{BoundedLengthOrbitML}{exists_bounded_ML}\par
 \LeanProof{BoundedLengthOrbitML}{bounded_ML_error}\par
 \LeanProof{BoundedLengthOrbitML}{ae_bounded_ML_unique}\\
 \addlinespace
 Fixed-truth ML correctness probability need not be monotone in the
 number of reads (Proposition~\ref{prop:nonmonotone}).
-& Kernel-checked counterexample at $n=1,2$; later table values are
+& \LedgerStatus{prop-nonmonotone}{kernel} counterexample at $n=1,2$; later table values are
 verified computations.\par
 \LeanProof{NonmonotonicityWitness281}{success_not_monotone}\\
 \addlinespace
 Primitive P2 does not ensure identifiability for strand-collapsed
 read classes (Proposition~\ref{prop:rc-p2-ambiguity}).
-& Paper proof with independent finite checks; not a historical
+& \LedgerStatus{prop-rc-p2-ambiguity}{paper} with independent finite checks; not a historical
 physical-flow correspondence.\\
 \addlinespace
 The one-sided likelihood-ratio error exponent can differ from symmetric
 Chernoff information (Proposition~\ref{prop:chernoff-refinement}).
-& Paper proof using classical large-deviation results.\\
+& \LedgerStatus{prop-chernoff-refinement}{paper} using classical large-deviation results.\\
 
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Unrestricted length, optimality certificates and priors}}\\
 \addlinespace[2pt]
-For the oriented truth $\texttt{AAATT}$ at $L=3$, unrestricted
-maximality requires $5x_{\texttt{AAA}}=n$
+For the primitive oriented truth $\texttt{AAATT}$ at $L=3$,
+unrestricted maximality requires $5x_{\texttt{AAA}}=n$; its
+probability tends to zero while complete historical bridging tends to one
 (Theorem~\ref{thm:aaatt-unrestricted}).
-& Paper proof with independent exact-arithmetic checks;
-the general branching rate below is formalized separately.\\
+& \LedgerStatus{thm-aaatt-unrestricted}{kernel}, including the exact
+binomial bound and both limits.\par
+\LeanProof{AAATTCountBound}{truth_primitive}\par
+\LeanProof{AAATTCountBound}{strict_competitor_of_count_ne}\par
+\LeanProof{AAATTCountBound}{aaatt_binomial_bound}\par
+\LeanProof{AAATTCountBound}{aaatt_rate}\par
+\LeanProof{AAATTCountBound}{aaatt_success_tendsto_zero}\par
+\LeanProof{AAATTCountBound}{complete_and_historical_success_tendsto_one}\\
 \addlinespace[2pt]
 For a fixed branching oriented truth, unrestricted ML maximality
 probability is $O(n^{-(|E|-|V|)/2})$
 (Theorem~\ref{thm:unrestricted-branching-rate}).
-& Kernel-checked.\par
+& \LedgerStatus{thm-unrestricted-branching-rate}{kernel}.\par
 \LeanProof{UnrestrictedBranchingRate}{unrestricted_branching_rate}\\
 \addlinespace
 For nonbranching support of size $m$, unrestricted truth-maximality
 probability is at least $1-m(m-1)e^{-2n/m^2}$
 (Proposition~\ref{prop:unrestricted-nonbranching-converse}).
-& Kernel-checked; not uniqueness across lengths.\par
+& \LedgerStatus{prop-unrestricted-nonbranching-converse}{kernel}; not uniqueness across lengths.\par
 \LeanProof{UnrestrictedNonbranchingML}{unrestricted_nonbranching_success}\par
 \LeanProof{UnrestrictedBranchingLimit}{unrestricted_ML_dichotomy}\\
 \addlinespace
+For fixed bridgeable truths with branching read support, the probability of
+bridging together with strict unrestricted ML failure tends to one
+(Corollary~\ref{cor:bridging-branching-failure}).
+& \LedgerStatus{cor-bridging-branching-failure}{kernel}; joint event bound and limit.\par
+\LeanProof{ConceptualBranching}{bridging_and_failure_bound}\par
+\LeanProof{ConceptualBranching}{bridging_and_failure_tendsto_one}\par
+\LeanProof{UnrestrictedBranchingRate}{unrestricted_branching_rate_bound}\\
+\addlinespace
 The branching exponent is attained in the one-direction example along
 a subsequence (Remark~\ref{rem:branching-one-direction-sharpness}).
-& Paper proof; general matching lower bound remains open.\\
+& \LedgerStatus{rem-branching-one-direction-sharpness}{paper}; general matching lower bound remains open.\\
 \addlinespace
 Unrestricted likelihood has the balanced-flow supremum; a finite
 genome attains it exactly when a rational connected optimizer exists
 (Theorem~\ref{thm:flow-supremum-attainment}).
-& Kernel-checked, including density, positive finite log supremum,
+& \LedgerStatus{thm-flow-supremum-attainment}{kernel}, including density, positive finite log supremum,
 and exact multinomial attainment.\par
 \LeanProof{RationalBalancedDensity}{real_balanced_eq_closure}\par
 \LeanProof{UnrestrictedFlowSupremum}{flowLogScore_eq_counts}\par
@@ -292,13 +329,13 @@ and exact multinomial attainment.\par
 A specified genome is an unrestricted ML maximizer exactly when its
 rational potential system is feasible
 (Theorem~\ref{thm:unrestricted-kkt-certificate}).
-& Kernel-checked mathematical equivalence; Bellman--Ford complexity is a paper argument.\par
+& \LedgerStatus{thm-unrestricted-kkt-certificate}{kernel} mathematical equivalence; Bellman--Ford complexity is a paper argument.\par
 \LeanProof{UnrestrictedPotentialCertificate}{exact_multinomial_max_iff_potential}\\
 \addlinespace
 For balanced empirical read counts, the empirical law uniquely maximizes
 likelihood, and unrestricted attainment is equivalent to connected observed
 support (Proposition~\ref{prop:balanced-sample-attainment}).
-& Kernel-checked, including real-law uniqueness and the exact multinomial
+& \LedgerStatus{prop-balanced-sample-attainment}{kernel}, including real-law uniqueness and the exact multinomial
 genome-attainment criterion.\par
 \LeanProof{BalancedSampleAttainment}{empirical_product_optimal}\par
 \LeanProof{BalancedSampleAttainment}{empirical_product_tie_iff}\par
@@ -307,13 +344,17 @@ genome-attainment criterion.\par
 Some finite samples have no unrestricted finite-genome ML maximizer,
 including an irrational optimal flow
 (Theorem~\ref{thm:unattained-ML}).
-& Paper proof with independent numerical and algebraic checks.\\
+& \LedgerStatus{thm-unattained-ML}{kernel}, including the exact irrational optimizer,
+uniqueness, and multinomial non-attainment.\par
+\LeanProof{IrrationalOptimizerWitness}{irrational_nonattainment}\par
+\LeanProof{IrrationalOptimizerWitness}{star_unique}\par
+\LeanProof{IrrationalWitnessP2}{truth_p2}\\
 \addlinespace
 A summable geometric length prior on all rotation classes is normalizable;
 MAP exists on samples of positive marginal probability and is eventually
 uniquely correct under each fixed primitive-P2 truth
 (Proposition~\ref{prop:length-prior-map}).
-& Kernel-checked, including normalized posterior and iid stream.\par
+& \LedgerStatus{prop-length-prior-map}{kernel}, including normalized posterior and iid stream.\par
 \LeanProof{GeometricMAPConsistency}{geometricPrior_sum_one}\par
 \LeanProof{LengthPriorMAP}{exists_orbit_MAP_of_positive_marginal}\par
 \LeanProof{GeometricMAPConsistency}{fixed_truth_eventual_posterior_MAP}\\
@@ -323,21 +364,21 @@ uniquely correct under each fixed primitive-P2 truth
 \addlinespace[2pt]
 Best universal constant in the primitive-P2 separation bound and
 characterization of extremizing pairs.
-& Open question (Q5).\\
+& \LedgerStatus{open-separation-constant}{open} (Q5).\\
 \addlinespace
 Joint sampling/bridging threshold for a specified statistical estimator.
-& Open question (Q8).\\
+& \LedgerStatus{open-bridging-threshold}{open} (Q8).\\
 \addlinespace
 Matching unrestricted branching-rate lower bounds in higher dimensions.
-& Open question (Q9).\\
+& \LedgerStatus{open-branching-lower-bound}{open} (Q9).\\
 \addlinespace
 General physical MB09 correspondence, spelling of feasible signed flows,
 optimizer transfer, and molecule-law identifiability.
-& Open questions (Q2--Q4, Q6).\\
+& \LedgerStatus{open-physical-model}{open} (Q2--Q4, Q6).\\
 \addlinespace
 General finite-sample classification across all candidate models and
 minimal sufficient reconstruction certificates.
-& Open questions (Q1, Q7).\\
+& \LedgerStatus{open-classification}{open} (Q1, Q7).\\
 \end{longtable}
 \endgroup
 

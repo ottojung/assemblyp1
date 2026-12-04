@@ -66,6 +66,10 @@ Click the source to inspect the exact hypotheses.
 | Claim | Exact Lean endpoint or source | Independent check / caveat |
 | --- | --- | --- |
 | MAP maximizes prior-average exact reconstruction success, deterministic and randomized | [FiniteBayesDecision.lean](../AssemblyP1/FiniteBayesDecision.lean): **chooseMAP_optimal**, **chooseMAP_optimal_randomized**, **finite_iid_MAP_optimal** | Standard finite-model Bayes theorem, not per-truth ML optimality |
+| Uniform-prior ML average success at least that of a certified overlap decoder | [ConceptualRecovery.lean](../AssemblyP1/ConceptualRecovery.lean): **uniform_likelihood_certificate**, **uniform_likelihood_randomized_certificate** | Conditional kernel-checked: decoder correctness on the certificate is an external premise. Uniform weight on the hypothesis classes, not literal strings. |
+| Fixed-length historical bridging and wrong-candidate likelihood probability | [ConceptualTypeBound.lean](../AssemblyP1/ConceptualTypeBound.lean): **historical_fixed_length_type_bound**; [ConceptualRecovery.lean](../AssemblyP1/ConceptualRecovery.lean): **wrong_candidate_observed_mass_le** | Kernel-checked joint-event power bound; ties included. Conditioning requires positive bridging probability. [Exact finite example](../scripts/verify_conceptual_fixed_length.py). |
+| Joint historical bridging and strict unrestricted likelihood failure | [ConceptualBranching.lean](../AssemblyP1/ConceptualBranching.lean): **bridging_and_failure_bound**, **bridging_and_failure_tendsto_one**; [UnrestrictedBranchingRate.lean](../AssemblyP1/UnrestrictedBranchingRate.lean): **unrestricted_branching_rate_bound** | Kernel-checked for fixed branching truth with full-support historical feasibility. Does not assume an attained optimum. |
+| Approximate ML read-law consistency | [ConceptualReadLaw.lean](../AssemblyP1/ConceptualReadLaw.lean): **approximate_law_consistency**; [ConceptualIidLaw.lean](../AssemblyP1/ConceptualIidLaw.lean): **ae_empirical_convergence**, **ae_log_regret_consistency** | Kernel-checked on the infinite iid stream with sublinear log regret, positive observed candidate mass, and valid probability laws. The paper gives the measurable approximate-selection construction. |
 | Tiny explicit iid Bayes/MAP check at n=0 and n=1 | [FiniteBayesTwoHypothesisWitness.lean](../AssemblyP1/FiniteBayesTwoHypothesisWitness.lean): **prior_normalized**, **readPmf_normalized**, **empty_policy_optimal**, **one_read_policy_optimal**, **empty_success_eq_half**, **one_read_success_eq_half** | Uniform prior on two candidates and a fair binary read law identical under both candidates; explicit tie policy; didactic finite instance, not a replacement for the general theorem |
 | Finite Bayes/MAP optimality certificate (necessary and sufficient), tie witness, posterior-one boundary | [BayesOptimalityCertificate.lean](../AssemblyP1/BayesOptimalityCertificate.lean): **pointwiseMAP_iff_bayesOptimal**, **bayesOptimal_imp_pointwiseMAP**, **not_pointwiseMAP_imp_strict_loss**, **TieWitness.both_optimal**, **pointwiseMAP_forces_strictMax**, **posterior_eq_one_iff_singleton_support**, **orbit_posterior_eq_one_iff_singleton_support** | [BayesOptimalityCertificateAudit.lean](../AssemblyP1/BayesOptimalityCertificateAudit.lean); [exact verifier](../scripts/verify_269_bayes_optimality_certificate.py). Deterministic policies over arbitrary real joint mass; the tie witness shows optimality does not force a unique rule; posterior-one boundary needs nonnegative mass and positive predictive mass; not per-truth optimality |
 | Uniform-orbit-prior ML/MAP equivalence | [GenomeOrbitAdapter.lean](../AssemblyP1/GenomeOrbitAdapter.lean): **uniform_orbit_prior_ML** | Kernel-checked in the stated exact iid oriented model; uniformity is over rotation classes, not literal cyclic spellings. Uniform-start model remains a modeling assumption |
@@ -104,7 +108,7 @@ Click the source to inspect the exact hypotheses.
 | Complete primitive-P2 finite-read confidence | [PrimitiveP2FiniteClass.lean](../AssemblyP1/PrimitiveP2FiniteClass.lean): **all_primitiveP2_ML_confidence** | [FiniteReadRecoveryP2Complete.lean](../AssemblyP1/FiniteReadRecoveryP2Complete.lean): **finite_primitiveP2_ML_confidence**; no finite-family input for the **entire** class |
 | Explicit uniform exponential exact-ML error rate | [PrimitiveP2UniformSeparation.lean](../AssemblyP1/PrimitiveP2UniformSeparation.lean): **readLaw_separation**, **one_sub_hellinger_ge_of_gap**, **primitiveP2_exponential_error_bound**, **primitiveP2_ML_confidence_explicit**, **readLawFamily_card_le** | [PrimitiveP2UniformSeparationAudit.lean](../AssemblyP1/PrimitiveP2UniformSeparationAudit.lean); bound `N_C exp(-n/(8 B^4))`, `B = 2 q^(L-1)`, threshold `n >= 8 B^4 log(N_C/delta)`. Constants deliberately loose (exponential in `L`); exact oriented iid only; not universal ML and not the MB09 product-binomial surrogate |
 | No uniform exponential exact-ML rate over unrestricted genome lengths | Research note [restricted-vs-unrestricted-exponent-265.md](restricted-vs-unrestricted-exponent-265.md) | **Paper-level exact computation**, not kernel-checked: AB and ABAB have identical read laws, so unrestricted uniform recovery is impossible. In contrast, paper Propositions prop:p2-linear-rate and prop:p2-linear-sharpness now prove matching Theta(1/B) separation over primitive-P2 oriented candidates, with the best constant still open. |
-| Bridging-conditioned ML error bound | [Section 3 corollary](../paper/sections/03-open-question.tex) and **eventProb_wrong_le_sum** above | **Paper-level corollary**: P(error given B) ≤ P(error)/P(B), P(B)>0. No dedicated Lean formalization claimed |
+| Bridging-conditioned ML error bound | [ConditionalBridgingError.lean](../AssemblyP1/ConditionalBridgingError.lean): **conditional_wrong_le_affinity_sum** | **Kernel-checked** for any positive-probability conditioning event; see the decision-bounds appendix. |
 | Per-truth finite-sample ML non-monotonicity | [NonmonotonicityWitness281.lean](../AssemblyP1/NonmonotonicityWitness281.lean): **succ_one**, **succ_two**, **success_not_monotone** | [Exact enumeration script](../scripts/verify_nonmonotonicity_witness_281.py). The n=1,2 result is kernel-checked; later tabulated values are independently computed |
 | Strong consistency on a finite identifiable family (eventual a.s. exact-ML selection; P(correct at n) -> 1; no finite n supplied) | [Section 5.6 proposition](../paper/sections/05-population.tex): **prop:strong-consistency** (Section **sec:strong-consistency**) | **Kernel-checked:** [CountableMAPConsistency.lean](../AssemblyP1/CountableMAPConsistency.lean), `ae_finite_ML_consistent` and `finite_ML_error_tendsto_zero`, via Hellinger bounds and Borel–Cantelli on the actual infinite iid stream. Exact mechanism check: [verify_strong_consistency_265.py](../scripts/verify_strong_consistency_265.py) |
 | One-sided likelihood-ratio exponent for finite identifiable families: E_+(p,q)=-ln inf_{t>0} E_p[(q/p)^t], with errors counted on L_q >= L_p, and asymptotic family rate E_* = min_D E_+ | [Section 3 proposition](../paper/sections/03-open-question.tex): **prop:chernoff-refinement**, **rem:chernoff-sharp** | **Paper-level, classical (EXTERNAL), NOT kernel-checked**: the symmetric Chernoff information with t in [0,1] is not always sharp for this one-sided event. The AAB/AABB genome example (L=2) has zero error at all positive sample sizes, E_+=infinity, but symmetric Chernoff ln(4/3). The Hellinger rho_* result remains kernel-checked in [FiniteReadRecovery.lean](../AssemblyP1/FiniteReadRecovery.lean). [Revised note](chernoff-exponent-finite-recovery-265.md); [independent verifier](../scripts/verify_chernoff_finite_recovery_265.py) |
@@ -170,18 +174,17 @@ triple-bridging conditions are proved directly in the paper.
 The exact likelihood ratio against \`D=AAAATT\` is
 \`15625/11664\`.
 
-The unconditional finite-sample statement is a **paper-level theorem**,
-not a new Lean declaration. Its elementary proof optimizes along
-explicit genome spellings
-\`D(j,k)=A^(j+2)TT(AATT)^(k-1)\`, whose normalized
-3-spectra have counts \`(j,k,k,k,k)/(j+4k)\`.
-It proves only the necessary event \`5*x_AAA=n\` for unrestricted ML,
-not a general \`E-V\`-codimension theorem. Independent exact rational
-regressions, source-model window checks and the numerical
-binomial probabilities are in
-\`scripts/verify_aaatt_historical_kkt.py\` and run in CI.
-The source-correspondence and KKT generalization boundaries
-remain explicit.
+The complete finite-sample statement is **kernel-checked** in
+[AAATTCountBound.lean](../AssemblyP1/AAATTCountBound.lean):
+`truth_primitive`, `strict_competitor_of_count_ne`,
+`aaatt_binomial_bound`, `aaatt_rate`, `aaatt_success_tendsto_zero`,
+and `complete_and_historical_success_tendsto_one`.
+The formal necessity argument uses a rational balanced tangent and the
+iid Bernoulli pushforward rather than the printed explicit family
+`D(j,k)=A^(j+2)TT(AATT)^(k-1)`. Its exact finite construction and
+historical coverage calculations are independently checked by
+`scripts/verify_aaatt_historical_kkt.py` in CI.
+The full multivariate branching theorem below is separate.
 
 
 ## Fixed-truth unrestricted ML obstruction on branching read-support graphs
@@ -207,8 +210,7 @@ of the growing-genome threshold question.
 
 ## paper-v1.2.0: Unattained ML, one-sided length bounds, MAP priors
 
-Theorem \`thm:unattained-ML\` is a **paper-level proof**, not a Lean
-endpoint. For primitive P2 truth \`AAACAC\` at \`L=3\` and a
+Theorem \`thm:unattained-ML\` is now **kernel-checked** (see the explicit endpoint below). For primitive P2 truth \`AAACAC\` at \`L=3\` and a
 seven-read sample with an extra \`AAC\`, an irrational law
 with coefficients in \`Q(sqrt(73))\` uniquely maximizes the
 likelihood on the **complete four-letter de Bruijn flow
@@ -219,8 +221,7 @@ attained. \`scripts/verify_irrational_ml_nonattainment.py\`
 certifies exact KKT equalities on the five observed edges,
 strict dual inequalities on all 59 unobserved edges,
 rational balance, and explicit circular Eulerian
-approximations. This test does not formalize the
-concavity/Eulerian/density proof in Lean.
+approximations. This independent test complements, rather than replaces, the Lean proof.
 
 Theorem \`thm:one-sided-length-window\` derives from
 the primitive-P2 gcd-one theorem and complete-spectrum
@@ -294,6 +295,17 @@ Neither the source SHA nor the release tag is
 hard-coded into the title-page link.
 
 
+## Irrational optimum and non-attainment
+
+[IrrationalOptimizerWitness.lean](../AssemblyP1/IrrationalOptimizerWitness.lean)
+proves **irrational_nonattainment** for the precise AAACAC sample in the
+paper, including the primitive generating genome, realized sample,
+positive likelihood, unique explicit irrational balanced optimizer,
+finite supremum and nonexistence of a finite circular ML genome.
+**star_unique** checks the optimizer over the entire four-letter overlap
+graph via [StrictFlowCertificate.lean](../AssemblyP1/StrictFlowCertificate.lean).
+The P2 property is kernel-checked in [IrrationalWitnessP2.lean](../AssemblyP1/IrrationalWitnessP2.lean) by **truth_p2**.
+
 ## Exact finite-sample unrestricted maximality via rational potentials
 
 \`thm:unrestricted-kkt-certificate\` is an exact
@@ -333,7 +345,7 @@ independently checks 732 small truth/sample pairs,
 including 76 valid certificates, against direct
 likelihood comparisons over all distinct binary
 circular read laws to length eight.
-The theorem is not claimed as a new Lean declaration.
+The mathematical equivalence is kernel-checked in [UnrestrictedPotentialCertificate.lean](../AssemblyP1/UnrestrictedPotentialCertificate.lean), **exact_multinomial_max_iff_potential**. The Bellman–Ford operation bound remains a paper argument.
 
 
 ## Uniform linear primitive-P2 Hellinger separation (#423)

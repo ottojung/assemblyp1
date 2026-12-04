@@ -2,7 +2,7 @@
 
 _Status: research comparison note. All Lean statements referenced below are
 kernel-checked in `AssemblyP1/ConditionalVsMLGenomeAdapter271.lean` and audited in
-`AxiomAudit271.lean` (only `propext`, `Classical.choice`, `Quot.sound`). This
+`archive/research/AxiomAudit271.lean` (only `propext`, `Classical.choice`, `Quot.sound`). This
 revision closes the item that the previous merged #271 handoff left open: the
 (A)-side premise is no longer an externally supplied, truth-dependent support
 oracle, but a **candidate-specific latent-start information-feasibility

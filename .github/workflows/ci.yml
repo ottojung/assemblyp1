@@ -20,6 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Preserve the owner-approved abstract
+        run: python3 scripts/verify-approved-abstract.py
+      - name: Recompute exact fixed-length failure probabilities
+        run: python3 scripts/verify_conceptual_fixed_length.py
       - name: Check research documentation integrity
         run: python3 scripts/check-research-docs.py
       - name: Verify #263 exact support-restricted Graver certificate

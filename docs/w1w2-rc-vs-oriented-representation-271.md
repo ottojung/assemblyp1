@@ -2,7 +2,7 @@
 
 _Status: research comparison note. The representation determination is
 Lean kernel-checked in `AssemblyP1/W1W2RcOrientedRepresentation271.lean`
-(audited in `AxiomAudit271.lean`; `leanchecker` clean). It reuses the merged
+(audited in `archive/research/AxiomAudit271.lean`; `leanchecker` clean). It reuses the merged
 `AssemblyP1/W1W2SeparationCompatibility.lean` and does not fork the #255/#258/
 #259/#261 classification._
 
@@ -69,7 +69,7 @@ All in `AssemblyP1/W1W2RcOrientedRepresentation271.lean`:
   observations with the same molecule counts, and the W1 likelihood is unchanged.
 * `rc_vs_oriented_verdict` — the packaged statement.
 
-The axiom audit (`AxiomAudit271.lean`) reports only the Mathlib foundations
+The axiom audit (`archive/research/AxiomAudit271.lean`) reports only the Mathlib foundations
 `propext`, `Classical.choice`, `Quot.sound`; there is no `sorry`/`admit`/`axiom`/
 `native_decide`, and `lake env leanchecker AssemblyP1.W1W2RcOrientedRepresentation271`
 is clean.

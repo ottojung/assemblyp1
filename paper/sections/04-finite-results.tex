@@ -546,6 +546,62 @@ the truth. The historical molecule
 counterexamples use different read types and a bidirected
 candidate model (Appendix~\ref{app:molecular-flow}).
 
+
+\begin{proposition}[Known-length recovery on the bridging event without counting candidates]
+\label{prop:bridging-type-bound}
+Fix an oriented circular truth $S$ of length $G$, $2\le L\le G$,
+and sample $n\ge1$ independent uniform-start length-$L$ reads.
+Let $H_n$ be the event that the historical matched-string predicate
+$I_s^{\mathrm{match}}$ holds and let $A_n$ be the event that a nonrotational
+circular candidate of length $G$ ties or beats $S$ in exact likelihood.
+Write $m=|\supp p_S|$. Then
+\[
+ \Pr_S(H_n\cap A_n)
+ \le \min\{1,(n+1)^m(1-1/G)^n\}
+ \le (n+1)^m e^{-n/G}.
+\]
+For $\Pr_S(H_n)>0$, the same bound on the joint event divided by
+$\Pr_S(H_n)$ bounds $\Pr_S(A_n\mid H_n)$.
+\end{proposition}
+\begin{proof}
+Let $\widehat p$ be the observed empirical law, and let
+$\mathcal W=\supp\widehat p$. All observed reads have positive true
+probability almost surely. On $H_n\cap A_n$, a competitor $D$ that ties or
+beats the positive likelihood of $S$ must contain every observed type.
+If its support were exactly $\mathcal W$, Corollary~\ref{cor:historical-oriented-same-length}
+would make it a rotation of $S$, even without assuming that $\mathcal W$
+is the complete true support. Thus $D$ assigns at least $1/G$ mass outside
+$\mathcal W$. Set $a=p_D(\mathcal W)\le1-1/G$ and normalize the restriction
+to a probability law $r(w)=p_D(w)/a$ on $\mathcal W$ (here $a>0$).
+Gibbs' inequality gives
+\[
+ \sum_{w\in\mathcal W}\widehat p(w)\log p_D(w)
+ =\log a+\sum_{w\in\mathcal W}\widehat p(w)\log r(w)
+ \le\log(1-1/G)+\sum_w\widehat p(w)\log\widehat p(w).
+\]
+The competitor's log-likelihood per read is at least the truth's
+(the multinomial coefficient cancels). Rearranging therefore forces
+$\KL(\widehat p\,\|\,p_S)\ge-\log(1-1/G)$.
+There are at most $(n+1)^m$ empirical types on the true support.
+For any such type $t$, its probability under $p_S$ equals its
+probability under $t$ times $\exp[-n\KL(t\,\|\,p_S)]$;
+the first factor is at most one. Summing only over types meeting the
+divergence threshold proves the stated bound.
+\end{proof}
+\statusline{\ClaimStatus{prop-bridging-type-bound}. This argument uses the
+kernel-checked historical observed-only uniqueness theorem and the classical
+method of types. The joint-event power bound is verified directly in the
+finite iid model; the exponential simplification and conditioning follow algebraically.}
+
+The joint-event bound does not count competing genomes. It does not prove
+that the failure event is impossible at large $n$, or that the bound is
+useful when $G,L,n$ grow together near a coverage threshold. For example,
+repeating the entire count vector of the eight-read witness in
+Theorem~\ref{thm:cex-historical-oriented-extra-support} leaves its support and
+bridging predicate unchanged and raises its likelihood ratio to a positive
+power of $2$. Thus counterexamples exist at arbitrarily large sample sizes;
+for a fixed truth, their total probability on the bridging event decays.
+
 Equal length is also an independent, essential restriction; see
 Section~\ref{sec:finite:length}. The preceding counterexamples show
 that the complete-support boundary is substantive.
@@ -809,11 +865,11 @@ so complete read support, and hence its historical matched-string
 coverage and bridging certificate, occurs with probability tending
 to one.
 \end{proof}
-\statusline{\mathfact{}; the explicit spectra and likelihood comparisons
-are independently checked by
-\texttt{scripts/verify\_aaatt\_historical\_kkt.py}.
-This continuous-parameter optimization argument is paper-level,
-not an additional Lean theorem.}
+\statusline{\ClaimStatus{thm-aaatt-unrestricted}. The formal proof uses
+a rational balanced tangent to derive the necessary count identity,
+then the iid Bernoulli pushforward and the complete-support union bound.
+The explicit competitor construction in the printed proof is independently
+checked by \path{scripts/verify_aaatt_historical_kkt.py}.}
 
 For example, the sample with $a=1$ and two copies of each of
 the four other read types has $n=9$ and is strictly better
@@ -854,7 +910,8 @@ vector space
 has dimension $d=|E|-|V|$ and admits a basis of integer vectors
 $h^1,\ldots,h^d$.
 
-For any $h\in H$ and sufficiently small rational $\varepsilon$,
+For any rational vector $h\in H$ (in particular each integer basis vector)
+and sufficiently small rational $\varepsilon$,
 $q=p+\varepsilon h$ is a positive rational balanced circulation
 of mass one. Clear its denominators to obtain positive integer
 edge multiplicities. Strong connectivity and Euler's theorem give
@@ -1033,6 +1090,47 @@ gives the distinct population-identifiability criterion.
 
 
 
+
+\begin{corollary}[Bridging and unrestricted likelihood failure occur together]
+\label{cor:bridging-branching-failure}
+Fix an oriented circular truth $S$, $2\le L\le |S|=G$,
+whose complete read support satisfies the historical matched-string
+coverage and bridging predicate. Suppose its support graph branches,
+with $d=|E|-|V|>0$. For $n$ independent uniform-start reads, write
+$H_n$ for historical bridging and $M_n$ for the event that $S$ is
+an unrestricted exact-likelihood maximizer. There is a constant $C=C(S,L)>0$ such that, for every $n\ge1$,
+\[
+ \Pr_S(H_n\cap M_n^c)
+ \ge 1-G(1-1/G)^n-Cn^{-d/2}.
+\]
+In particular $\Pr_S(H_n\cap M_n^c)\to1$.
+On this event some circular competitor has strictly greater likelihood
+than $S$, whether or not the unrestricted supremum is attained.
+\end{corollary}
+\begin{proof}
+If every start is sampled at least once, all true read types are observed,
+so $H_n$ holds by hypothesis. The probability of a missed start is at
+most $G(1-1/G)^n$ by the union bound.
+Theorem~\ref{thm:unrestricted-branching-rate} bounds $\Pr_S(M_n)$.
+Subtract the two exceptional-event probabilities.
+\end{proof}
+\statusline{\ClaimStatus{cor-bridging-branching-failure}. The joint-event bound and
+its limit are kernel-checked, using the separate verified branching rate
+for the quantitative estimate.}
+
+The eight-base truth in Theorem~\ref{thm:cex-historical-oriented-extra-support}
+is one instance: the six distinct length-three edges have four
+incident length-two vertices, so $d=2$, and the exceptional maximality
+probability is $O(n^{-1})$. The same phenomenon is not restricted to
+that example. It applies to any fixed truth whose complete support
+bridges and branches. In the primitive case a repeated $(L-1)$-mer
+implies branching somewhere in the support graph: a nonbranching
+connected support is a directed cycle, and traversing it more than
+once spells a proper power. Conversely a branching vertex requires a
+repeated $(L-1)$-mer. Without primitivity, repetition alone is not a
+branching criterion. In particular the theorem concerns support
+branching, not a claim that every repeated genome is hard to assemble.
+
 \begin{remark}[Sharpness in one flow direction]
 \label{rem:branching-one-direction-sharpness}
 The exponent in Theorem~\ref{thm:unrestricted-branching-rate}
@@ -1144,7 +1242,7 @@ non-attainment if \emph{another} maximizing flow is
 rational and connected. The theorem therefore uses
 the existence of at least one suitable optimizer,
 not a condition on an arbitrarily chosen one.
-The theorem is also kernel-checked. The formal proof obtains density
+Verification status: \ClaimStatus{thm-flow-supremum-attainment}. The formal proof obtains density
 by correcting rational approximations along integer walks to a root,
 then uses compactness of the real balanced polytope and continuity
 of the sample product. The extended logarithm and multinomial factor
@@ -1267,7 +1365,7 @@ in the read length $L$. The theorem does not
 require a maximum to exist \emph{for arbitrary
 samples}; it decides whether the specified
 genome itself attains one.
-The mathematical equivalence is kernel-checked by
+The mathematical equivalence has status \emph{\ClaimStatus{thm-unrestricted-kkt-certificate}}, by
 \texttt{exact\_multinomial\_max\_iff\_potential}
 (see Appendix~\ref{app:ledger} for the source link).
 The Bellman--Ford operation bound is a paper argument.
@@ -1443,7 +1541,10 @@ surrogate. The displayed dual equations, all 64 strict
 inequalities and explicit approximate circular spellings
 are independently checked by
 \path{scripts/verify_irrational_ml_nonattainment.py}.
-This is a paper-level proof, not a Lean theorem.
+The explicit irrational optimizer, its uniqueness over the full
+balanced polytope, primitivity and sample realization of the truth,
+the stated P2 property, and exact multinomial non-attainment are also kernel-checked.
+See the linked declarations in Appendix~\ref{app:ledger}.
 
 \begin{remark}[Sampling instability is the mechanism]
 \label{rem:amplification}
@@ -1459,150 +1560,11 @@ orientation is fixed by observing every truth type plus an extra $AAA$, so the
 mechanism is observed-multiplicity skew rather than strand collapse.
 \end{remark}
 
-\subsection{General certificates for rigidity and finite-count rankings}
-\label{sec:finite:certificates}
-
-The bridge-based theorem above gives a strong sufficient condition for
-rigidity. A separate, general algebraic theorem describes \emph{exactly}
-what rigidity means for any finite support graph, independent of repeats.
-
-\begin{theorem}[Graver certificate for unique positive circulation]
-\label{thm:graver-rigidity}
-Fix a finite directed support graph, a positive integer balanced
-circulation $A$ with total mass $G$, and the lattice of integer
-circulations with total sum zero. Let $\mathcal G$ be its Graver basis
-(the nonzero conformally indecomposable lattice elements).
-Then $A$ is the \emph{unique} positive integer circulation of total
-$G$ if and only if
-\[
-  \forall g\in\mathcal G,\qquad
-  \neg\bigl(\forall e,\ g_e\ge 1-A_e\bigr).
-\]
-Equivalently, none of these elementary perturbations $A+g$
-is itself a feasible positive circulation of mass $G$.
-\end{theorem}
-\begin{proof}
-If an elementary feasible perturbation $A+g$ exists, it
-is a different positive circulation with total $G$.
-Conversely, let $B\ne A$ be another feasible positive
-circulation. The integer circulation $B-A$ has sum zero
-and admits a sign-conformal decomposition into Graver
-elements. Choose a nonzero component $g$ of that
-decomposition. On coordinates where $g$ is negative,
-$|g_e|\le |B_e-A_e|$, so
-$A_e+g_e\ge B_e\ge1$; on nonnegative coordinates,
-$A_e+g_e\ge A_e\ge1$. The component remains a
-balanced integer circulation of zero total, and therefore
-$A+g$ is a feasible distinct positive circulation.
-\end{proof}
-
-The sign-conformal decomposition is also verified in Lean;
-its mathematical role is explicit in the proof above.
-
-
-There is a parallel exact criterion on the statistical side for the
-fixed-external-$N$ independent-binomial \emph{surrogate}. This criterion
-is separate from the exact likelihood of the actual iid read sample.
-
-\begin{theorem}[Effective weights classify all-count surrogate dominance]
-\label{thm:binomial-weights}
-Fix a finite read-type universe $E$ and external size $N$. For a
-candidate spectrum $C$ put
-\[
- q_i(C)=C_i\prod_{\substack{j\in E\\j\ne i}}(N-C_j).
-\]
-After removing factors independent of the candidate, the
-product-binomial score for any nonnegative count vector
-$x=(x_i)_{i\in E}$ is proportional to
-$\prod_{i\in E}q_i(C)^{x_i}$. Furthermore, for any two candidate
-spectra $A,C$, candidate $A$ has at least as large a surrogate
-score as $C$ for \emph{every} nonnegative count vector $x$ if and
-only if
-\[
-  \forall i\in E,\qquad q_i(C)\le q_i(A).
-\]
-\end{theorem}
-
-\begin{proof}
-Rearrange the numerator
-$\prod_i C_i^{x_i}(N-C_i)^{n-x_i}$ using
-$n=\sum_i x_i$. The factor multiplying each $x_i$ is exactly
-$q_i(C)$. Coordinatewise weight domination implies domination
-of every product of nonnegative integer powers. Conversely,
-take the count vector consisting of one observation of type
-$i$ to recover the $i$th inequality.
-\end{proof}
-
-
-
-These two theorems provide complementary structural and
-statistical certificates. Neither replaces the source-faithful
-finite-sample investigation, but neither should be dismissed as
-a mere proof implementation detail.
-
-\subsection{What a reduced graph preserves: spelling versus flow}
-\label{sec:finite:spelling}
-
-The distinction between a graph flow and a spelled genome is itself
-mathematically consequential. It is not enough for a reduction rule to
-preserve connectivity or to retain edges with longer shared nucleotide
-overlaps; a claimed \emph{sequence} equivalence must preserve the sequence
-spelled by a path.
-
-\begin{proposition}[A longer-overlap-only reduction can change spelling]
-\label{prop:reduction-mismatch}
-For reads of length $L=4$ at minimum overlap $1$, take oriented read
-strings $u=\texttt{AAAT}$, $v=\texttt{TAAA}$, and
-$m=\texttt{ATTA}$. The direct edge $u\to v$ has overlap $1$ and spells
-$\texttt{AAATAAA}$. A two-edge detour through $m$ has overlaps $2$ and
-$2$ but spells $\texttt{AAATTAAA}$. Thus a
-\emph{longer-overlap-only} deletion predicate removes an edge that is
-\emph{not} spelling-equivalent to its alleged detour; a
-spelling-preserving reduction keeps it.
-\end{proposition}
-
-
-
-There is also a positive, global result rather than merely this
-counterexample.
-
-\begin{theorem}[Whole-walk spelling preservation in the candidate reduction]
-\label{thm:global-spelling}
-For the explicitly specified spelling-preserving reduced graph
-of equal-length oriented overlap strands, every nonempty signed
-walk in the complete overlap
-graph can be expanded to a signed walk of reduced-graph edges with
-the same endpoints and the same spelled sequence. The expansion
-respects the required opposing incidences at successive signed edges.
-\end{theorem}
-\begin{proof}[Proof sketch]
-Each deleted overlap edge is accompanied by a replacement
-path with the same endpoints, compatible signed incidences
-and exactly the same spelled word. Replace the first such
-edge in a signed walk by its path. The reduction is defined
-so that this operation strictly decreases the number of
-unreduced edges under its well-founded ordering, and hence
-terminates. By induction on that measure, the resulting
-walk lies entirely in the reduced graph, retains the
-original endpoints and signed-incidence compatibility, and
-spells the same sequence. This is a claim about the
-explicit spelling-preserving reduction, not about a
-longer-overlap-only heuristic.
-\end{proof}
-
-The combinatorial reason for this requirement is precise: a
-length-$L$ read-overlap step with shared overlap $\ell$ advances
-$L-\ell$ genomic positions and can skip unvisited internal
-length-$L$ windows. On a coherent circular spelling, the count of
-each read type equals its visited-vertex count \emph{plus} its
-skipped internal-window count. Thus flow counts and complete-genome
-spectra need not coincide without an additional proof that the
-skipped windows include no observed read type. The general oriented
-counting identity and an exhaustive finite check are recorded in
-\texttt{docs/section62-observation7-skipped-windows.md}; its
-bidirected source-faithful Lean generalization is \emph{not} claimed
-here. This is a substantive boundary of the optimization model, not a
-technicality to discard.
+The general integral-flow and surrogate-ranking certificates, and the
+spelling-preserving reduction results, are stated and proved in
+Appendix~\ref{app:graph-certificates}. They address additional graph
+and objective questions rather than the unrestricted exact-genome
+likelihood itself.
 
 \subsection{Scope summary}
 

@@ -93,11 +93,11 @@ paths were audited before proposing deletion; absence from that build does
 
 | Path(s) | Evidence and disposition |
 |---|---|
-| `AxiomAudit257.lean`, `AxiomAudit271.lean` | Referenced in research notes, and in the latter case an in-tree Lean module. **Preserve**. |
-| `scratch94/`, `scratch257/`, `scratch261/`, `audit94/` | Referenced by notes and some compiled-module source comments. **Preserve** historical proof provenance. |
-| `AxiomAudit211.lean`, `AxiomAudit300.lean` | Standalone, auditable axiom listings; the latter names still-current short-read witnesses. **Preserve** as independent checks even though excluded from the library glob. |
-| `scratch247c/Audit.lean`, `scratch260/Audit.lean` | Tiny, historical model/witness audits; no direct path references in the searched sources. **Preserve** to avoid silently erasing historical evidence; moving is optional only with links/history retained. |
-| `acceptance-shots/` | UI acceptance screenshots rather than theorem modules. **Preserve** as visual regression artifacts; not expected to be built by Lean. |
+| `archive/research/AxiomAudit257.lean`, `archive/research/AxiomAudit271.lean` | Referenced in research notes, and in the latter case an in-tree Lean module. **Preserve**. |
+| `archive/research/scratch94/`, `archive/research/scratch257/`, `archive/research/scratch261/`, `archive/research/audit94/` | Referenced by notes and some compiled-module source comments. **Preserve** historical proof provenance. |
+| `archive/research/AxiomAudit211.lean`, `archive/research/AxiomAudit300.lean` | Standalone, auditable axiom listings; the latter names still-current short-read witnesses. **Preserve** as independent checks even though excluded from the library glob. |
+| `archive/research/scratch247c/Audit.lean`, `archive/research/scratch260/Audit.lean` | Tiny, historical model/witness audits; no direct path references in the searched sources. **Preserve** to avoid silently erasing historical evidence; moving is optional only with links/history retained. |
+| `archive/research/acceptance-shots/` | UI acceptance screenshots rather than theorem modules. **Preserve** as visual regression artifacts; not expected to be built by Lean. |
 
 The audit searched 432 source, documentation, and script files for literal
 path references. This is **not** a transitive proof of reachability or

@@ -1,0 +1,232 @@
+\section{Graph certificates and spelling under overlap reductions}
+\label{app:graph-certificates}
+
+The following structural results supplement the main likelihood theorems.
+They distinguish integer-flow rigidity and score dominance from the
+preservation of a single circular genome under graph reductions.
+Their stated graph and objective hypotheses remain essential.
+
+\subsection{General certificates for rigidity and finite-count rankings}
+\label{sec:finite:certificates}
+
+The bridge-based rigidity theorem in Section~\ref{sec:finite} gives a strong sufficient condition for
+rigidity. A separate, general algebraic theorem describes \emph{exactly}
+what rigidity means for any finite support graph, independent of repeats.
+
+\begin{theorem}[Graver certificate for unique positive circulation]
+\label{thm:graver-rigidity}
+Fix a finite directed support graph, a positive integer balanced
+circulation $A$ with total mass $G$, and the lattice of integer
+circulations with total sum zero. Let $\mathcal G$ be its Graver basis
+(the nonzero conformally indecomposable lattice elements).
+Then $A$ is the \emph{unique} positive integer circulation of total
+$G$ if and only if
+\[
+  \forall g\in\mathcal G,\qquad
+  \neg\bigl(\forall e,\ g_e\ge 1-A_e\bigr).
+\]
+Equivalently, none of these elementary perturbations $A+g$
+is itself a feasible positive circulation of mass $G$.
+\end{theorem}
+\begin{proof}
+If an elementary feasible perturbation $A+g$ exists, it
+is a different positive circulation with total $G$.
+Conversely, let $B\ne A$ be another feasible positive
+circulation. The integer circulation $B-A$ has sum zero
+and admits a sign-conformal decomposition into Graver
+elements. Choose a nonzero component $g$ of that
+decomposition. On coordinates where $g$ is negative,
+$|g_e|\le |B_e-A_e|$, so
+$A_e+g_e\ge B_e\ge1$; on nonnegative coordinates,
+$A_e+g_e\ge A_e\ge1$. The component remains a
+balanced integer circulation of zero total, and therefore
+$A+g$ is a feasible distinct positive circulation.
+\end{proof}
+
+The sign-conformal decomposition is also verified in Lean;
+its mathematical role is explicit in the proof above.
+
+
+There is a parallel exact criterion on the statistical side for the
+fixed-external-$N$ independent-binomial \emph{surrogate}. This criterion
+is separate from the exact likelihood of the actual iid read sample.
+
+\begin{theorem}[Effective weights classify all-count surrogate dominance]
+\label{thm:binomial-weights}
+Fix a finite read-type universe $E$ and external size $N$. For a
+candidate spectrum $C$ put
+\[
+ q_i(C)=C_i\prod_{\substack{j\in E\\j\ne i}}(N-C_j).
+\]
+After removing factors independent of the candidate, the
+product-binomial score for any nonnegative count vector
+$x=(x_i)_{i\in E}$ is proportional to
+$\prod_{i\in E}q_i(C)^{x_i}$. Furthermore, for any two candidate
+spectra $A,C$, candidate $A$ has at least as large a surrogate
+score as $C$ for \emph{every} nonnegative count vector $x$ if and
+only if
+\[
+  \forall i\in E,\qquad q_i(C)\le q_i(A).
+\]
+\end{theorem}
+
+\begin{proof}
+Rearrange the numerator
+$\prod_i C_i^{x_i}(N-C_i)^{n-x_i}$ using
+$n=\sum_i x_i$. The factor multiplying each $x_i$ is exactly
+$q_i(C)$. Coordinatewise weight domination implies domination
+of every product of nonnegative integer powers. Conversely,
+take the count vector consisting of one observation of type
+$i$ to recover the $i$th inequality.
+\end{proof}
+
+
+
+These two theorems provide complementary structural and
+statistical certificates. Neither replaces the source-faithful
+finite-sample investigation, but neither should be dismissed as
+a mere proof implementation detail.
+
+\subsection{What a reduced graph preserves: spelling versus flow}
+\label{sec:finite:spelling}
+
+The distinction between a graph flow and a spelled genome is itself
+mathematically consequential. It is not enough for a reduction rule to
+preserve connectivity or to retain edges with longer shared nucleotide
+overlaps; a claimed \emph{sequence} equivalence must preserve the sequence
+spelled by a path.
+
+\begin{proposition}[A longer-overlap-only reduction can change spelling]
+\label{prop:reduction-mismatch}
+For reads of length $L=4$ at minimum overlap $1$, take oriented read
+strings $u=\texttt{AAAT}$, $v=\texttt{TAAA}$, and
+$m=\texttt{ATTA}$. The direct edge $u\to v$ has overlap $1$ and spells
+$\texttt{AAATAAA}$. A two-edge detour through $m$ has overlaps $2$ and
+$2$ but spells $\texttt{AAATTAAA}$. Thus a
+\emph{longer-overlap-only} deletion predicate removes an edge that is
+\emph{not} spelling-equivalent to its alleged detour; a
+spelling-preserving reduction keeps it.
+\end{proposition}
+
+
+
+There is also a positive, global result rather than merely this
+counterexample.
+
+\begin{theorem}[Whole-walk spelling preservation in the candidate reduction]
+\label{thm:global-spelling}
+For the explicitly specified spelling-preserving reduced graph
+of equal-length oriented overlap strands, every nonempty signed
+walk in the complete overlap
+graph can be expanded to a signed walk of reduced-graph edges with
+the same endpoints and the same spelled sequence. The expansion
+respects the required opposing incidences at successive signed edges.
+\end{theorem}
+\begin{proof}[Proof sketch]
+Each deleted overlap edge is accompanied by a replacement
+path with the same endpoints, compatible signed incidences
+and exactly the same spelled word. Replace the first such
+edge in a signed walk by its path. The reduction is defined
+so that this operation strictly decreases the number of
+unreduced edges under its well-founded ordering, and hence
+terminates. By induction on that measure, the resulting
+walk lies entirely in the reduced graph, retains the
+original endpoints and signed-incidence compatibility, and
+spells the same sequence. This is a claim about the
+explicit spelling-preserving reduction, not about a
+longer-overlap-only heuristic.
+\end{proof}
+
+The combinatorial reason for this requirement is precise: a
+length-$L$ read-overlap step with shared overlap $\ell$ advances
+$L-\ell$ genomic positions and can skip unvisited internal
+length-$L$ windows. On a coherent circular spelling, the count of
+each read type equals its visited-vertex count \emph{plus} its
+skipped internal-window count. Thus flow counts and complete-genome
+spectra need not coincide without an additional proof that the
+skipped windows include no observed read type. The general oriented
+counting identity and an exhaustive finite check are recorded in
+\texttt{docs/section62-observation7-skipped-windows.md}; its
+bidirected source-faithful Lean generalization is \emph{not} claimed
+here. This is a substantive boundary of the optimization model, not a
+technicality to discard.
+
+
+\subsection{Circular occurrences and visit counts}
+A further result connects such a graph spelling to the actual
+\emph{multiplicities} of observed reads, rather than only to the existence
+of a spelling.
+
+\begin{theorem}[Circular occurrences in reduced signed circuits]
+\label{thm:reduced-circuit-occurrences}
+Let $p$ be a nonempty closed signed walk of the implemented
+spelling-preserving reduced overlap graph on equal-length oriented reads
+of length $L$. Let $D$ be its spelled circular genome, of length
+$G=\sum_{e\in p}(L-\ell_e)$, where $\ell_e$ is the overlap length of
+edge $e$. For every observed oriented read word $w$,
+\[
+  \#\{0\le s<G:\operatorname{window}_L(D,s)=w\}
+  =
+  \#\{e\in p:\operatorname{read}(\operatorname{sx}(e))=w\}.
+\]
+The equality also holds when $G<L$, so that a read wraps around the
+circular genome more than once.
+\end{theorem}
+\begin{proof}[Proof sketch]
+A signed overlap step of length $\ell_e$ advances
+$L-\ell_e$ positions along the circular spelling. Its
+interior positions may generate additional length-$L$
+windows, but the spelling-preserving reduction ensures
+that no \emph{observed} read type is first produced at
+one of those skipped positions. Thus each occurrence
+of an observed read in the spelled circle corresponds
+to exactly one departure from a visited read vertex,
+and vice versa. Summing the bijection over the edges
+of the closed walk proves the count identity.
+The argument indexes positions modulo $G$, so it
+does not require $G\ge L$; repeated wraparound is
+counted at each of the $G$ distinct starts.
+The precise skipped-window invariant is
+kernel-checked for this reduction.
+\end{proof}
+
+The identity accounts for each observed read occurrence,
+rather than merely preserving path connectivity. Here it
+is proved only for \emph{our explicitly defined reduction}. It does not
+identify that reduction with every step of Myers's approximate-overlap
+algorithm, equate reverse-complement molecule-class counts, or assert
+that every feasible balanced flow is realizable by one closed signed walk.
+For \emph{observed reverse-complement molecule classes}, the oriented
+identity also yields a kernel-checked class-count equality: add the two
+distinct strand-word counts, or count only once when the read word is its
+own reverse complement. This is independent of the strand chosen to
+represent the class
+(see the exact Lean declaration in \path{docs/verification.md}).
+This biological interpretation assumes the strand involution supplied to
+the model really acts as DNA reverse complement on read words; the abstract
+count identity itself only needs an involution. It does not supply the
+counts of unobserved molecule classes in the full Section~6.1 likelihood.
+
+The finite-read recovery theorem
+(Theorem~\ref{thm:finite-recovery}) converts identifiability
+within a finite candidate family into an exponential
+likelihood-error bound. Together with primitive-P2
+population uniqueness and the length bound, it applies
+to the \emph{entire} oriented primitive-P2 class
+(Corollary~\ref{cor:p2-finite-recovery-all}).
+The sharp separation order is proved in
+Propositions~\ref{prop:p2-linear-rate} and
+\ref{prop:p2-linear-sharpness}; the linear lower bound and
+its recovery guarantee, and the matching construction are Lean-checked (Table~\ref{tab:ledger}).
+The resulting explicit sample bound is quadratic in
+$B=2q^{L-1}$ for fixed alphabet size, because the
+finite-class union bound must cover exponentially many
+candidate laws. It is sufficient, not an optimal
+or practical read-depth requirement. It also does not
+imply that finite-sample success is monotone
+(Proposition~\ref{prop:nonmonotone}).
+
+Each proof therefore has its own mathematical claim, scope,
+and consequence. The central investigation remains the
+relationship between read information, feasible assembly,
+and the likelihood of the \emph{realized} reads.

@@ -134,7 +134,7 @@ A second, smaller trap: the obstruction statement needs a `≥ 2` guard, because
 
 ## 6. Bounded computational evidence
 
-`scratch94/kotzig_census.py`, exhaustive over all binary words, `G ≤ 8`,
+`archive/research/scratch94/kotzig_census.py`, exhaustive over all binary words, `G ≤ 8`,
 `2 ≤ L ≤ 4`, all `G!` listings per truth: 364 primitive `P2` truths, 4264
 admitted traversals.
 

@@ -22,6 +22,13 @@
 % Frozen source-line links, generated before repository builds and included
 % as an ordinary TeX input in the standalone arXiv archive.
 \input{lean-proof-links}
+\newcommand{\ClaimStatus}[1]{%
+  \ifcsname claimstatus:#1\endcsname
+    \csname claimstatus:#1\endcsname
+  \else
+    \PackageError{assemblyp1}{Unknown claim status #1}{Check Appendix B.}%
+  \fi}
+\newcommand{\LedgerStatus}[2]{\ClaimStatus{#1}}
 \newcommand{\LeanProof}[2]{%
   \ifcsname leanproof:#1:#2\endcsname
     \csname leanproof:#1:#2\endcsname

@@ -202,6 +202,48 @@ likelihood maximizers.
 
 
 
+
+\begin{corollary}[Uniform-prior reconstruction at the bridging threshold]
+\label{cor:uniform-prior-bridging}
+Let $\Theta$ be a finite family of circular genome rotation classes with
+a uniform prior. Assume the correct sampling law is used for ML, and that
+the published overlap reconstruction theorem is valid for every member
+of $\Theta$ under the specified experiment. Let $H$ be its success
+certificate (coverage and bridging) evaluated at the random truth and
+its observed reads. For every sample size and every decision rule
+selecting an ML maximizer, including arbitrary randomized tie-breaking
+among maximizers,
+\[
+  \Pr_{\Theta}(\widehat S_{\rm ML}\ne S)
+  \le \Pr_{\Theta}(\widehat S_{\rm NSG}\ne S)
+  \le \Pr_{\Theta}(H^c).
+\]
+Here probabilities average over both the truth class and its reads.
+The result applies in particular to all fixed-length rotation classes
+when the source theorem applies under the experiment.
+\end{corollary}
+\begin{proof}
+Extend the overlap decoder to a total rule on $\Theta$ by returning any
+member of $\Theta$ on inputs where it does not return a valid member.
+On $H$ it must return the true class, so its error is bounded by
+$\Pr_{\Theta}(H^c)$. The uniform-prior ML rule is MAP, and
+Theorem~\ref{thm:bayes-optimal} bounds its average error by that of every
+decoder.
+\end{proof}
+\statusline{\ClaimStatus{cor-uniform-prior-bridging}. The corollary uses
+Bayes optimality and the external reconstruction theorem; it is not a
+pointwise guarantee and does not require ML to be uniquely defined.}
+
+For a sequence of such uniform-prior experiments at growing lengths,
+if coverage and bridging hold with probability tending to one on
+average, so does ML correctness on average. No fixed-truth large-$n$
+limit is needed for this deduction. Uniformity on literal strings
+is not generally uniformity on rotation classes (periodic classes can
+be smaller); nonuniform genome models call for MAP under their actual
+induced prior. Neither this corollary nor a simulation under a uniform
+prior settles the per-genome threshold question in
+Section~\ref{sec:open-questions-final}.
+
 \begin{remark}[The converse, tie handling, and posterior certainty]
 \label{rem:bayes-certificate}
 Theorem~\ref{thm:bayes-optimal} is an exact \emph{certificate}, not merely a
@@ -326,7 +368,7 @@ Pointwise finite-sample failure
   & exists a truth $S$, realized $R$, competitor $D$
   & historical bridging predicate; source read types
   & $\Lik(D;R)>\Lik(S;R)$
-  & kernel-checked $W_1,W_2$ (Thm.~\ref{thm:cex-historical-W1}--\ref{thm:cex-historical-W2})\\
+  & kernel-checked oriented witnesses (Thm.~\ref{thm:cex-historical-oriented-extra-support}, Prop.~\ref{prop:cex-historical-oriented-partial}) and $W_1,W_2$\\
 \addlinespace
 Identifiability
   & law level; $n\to\infty$

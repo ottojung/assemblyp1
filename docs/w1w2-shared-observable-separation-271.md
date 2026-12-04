@@ -11,7 +11,7 @@ historical witness model carries no prior, no normalized observation pmf, and no
 side event `E`, so the (A)-posterior was undefined there. This note's module
 closes exactly that gap with the explicit concrete adapter the #271 kernel
 standard demands; the abstract toy remains **not** a source-faithful genome
-witness. Axiom audit: `AxiomAudit271.lean` (only `propext`,
+witness. Axiom audit: `archive/research/AxiomAudit271.lean` (only `propext`,
 `Classical.choice`, `Quot.sound`)._
 
 ## 1. The single shared observable model

@@ -2,7 +2,7 @@
 
 _Status: research comparison note. All Lean statements referenced below are
 kernel-checked in `AssemblyP1/InformationFeasibleRotation271.lean` and audited in
-`AxiomAudit271.lean` (only `propext`, `Classical.choice`, `Quot.sound`). This
+`archive/research/AxiomAudit271.lean` (only `propext`, `Classical.choice`, `Quot.sound`). This
 revision closes item 1 of §6 of
 [`conditional-vs-ml-genome-adapter-271.md`](conditional-vs-ml-genome-adapter-271.md):
 the candidate-specific latent-start feasibility predicate `E` of the merged

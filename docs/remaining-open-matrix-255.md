@@ -1139,7 +1139,7 @@ rest remain human-readable only, as labeled per entry.
 - **Update (2026-10-15):** the abstract separation is LANDED.
   `AssemblyP1/ConditionalVsOrdinaryMLSeparation.lean` and
   `AssemblyP1/W1W2SeparationCompatibility.lean` (PR #232, merged `4c90973`,
-  `AxiomAudit271.lean`) kernel-check the incomparability on a finite model and
+  `archive/research/AxiomAudit271.lean`) kernel-check the incomparability on a finite model and
   reuse the W1/W2 (A)-side counterexamples. Board #271 remains OPEN: no
   genome-level conditional-recovery claim is made (the witness is an explicit
   abstract toy), and the W1/W2 (A)-side adapter stays open by design.
@@ -1241,7 +1241,7 @@ rest remain human-readable only, as labeled per entry.
 ### #300 (short finite-read ML counterexamples, true lengths 2, 3, 4)
 
 - **Status:** OPEN (needs closure). Landed (see LANDED above):
-  `AssemblyP1/ShortFiniteMLCounterexamples.lean` + `AxiomAudit300.lean` +
+  `AssemblyP1/ShortFiniteMLCounterexamples.lean` + `archive/research/AxiomAudit300.lean` +
   `docs/source-notes/short-finite-ml-counterexamples-300.md` (PR #229, merged
   `67e1de7`), independently reviewed APPROVE.
 - **Remaining:** close the board issue; no minimality is claimed and no
@@ -1262,7 +1262,7 @@ sub-claims are now supported by a kernel-checked artifact or a CI test at
 |---|---|---|---|
 | Oriented vs reverse-complement molecule types | #256 (CLOSED), #260 (CLOSED), #261 (OPEN) | `RobustSameLengthIff.lean` (`robust_iff_unique_spectrum`), `FullOverlapMoleculeML.lean` (`robust_maximality_iff_unique`), `Section62RcWordLaw.lean` (`classWordCount_eq_rc_class_count`) | arbitrary-overlap oriented and RC flows (#261) |
 | Exact multinomial vs fixed-`N` binomial | #256/#258/#260 (CLOSED), #259 (OPEN), #261 (OPEN) | exact iid full-start-covered classification `FiniteSampleIidEnvelope.truth_maximizer_forall_covered_iff` (PR #251); `FixedXExactML.lean` (#258); `FixedNBinomialEffectiveWeights.lean`, `CoveredBinomialWeightsIff.lean`, `Section62FiniteNExtremeSamples.lean` (`binomial_fixed_n_extreme_iff`), `Section62BinomialSupportAdjudication.lean` (#259 partial) | full #259 (A)/(B) product-binomial classification; the §6.1 **surrogate** full-coverage `∀y` classification (see flag F-a) |
-| Same vs variable length | #258/#260 (CLOSED), #261 (OPEN), #300 (OPEN) | same-length iffs (#256/#260); `ShortFiniteMLCounterexamples.lean` + `AxiomAudit300.lean` (PR #229) | general variable-length classification (#261); #300 board closure |
+| Same vs variable length | #258/#260 (CLOSED), #261 (OPEN), #300 (OPEN) | same-length iffs (#256/#260); `ShortFiniteMLCounterexamples.lean` + `archive/research/AxiomAudit300.lean` (PR #229) | general variable-length classification (#261); #300 board closure |
 | Spelled genomes vs MB09 §6.2 bidirected flows / overlap floor | #260/#262 (CLOSED), #261/#284 (OPEN) | `Section62FullOverlapLift.lean` (#262); spelled-circuit flow adapters `Section62FlowCountVectorAdapter.lean`/`Section62SpelledFlowAdapter.lean`; `Section62SpelledFlowImageRefutation.lean` (`exists_feasible_not_spelled`); `Section62GenericAnchorSpelling.lean` (`generic_circular_spelling_anchors`) | arbitrary feasible-flow realization, full unobserved RC class universe, exact Myers practical-algorithm fidelity (#261/#284) |
 | Truth candidacy | #256/#260 (CLOSED), #261 (OPEN) | truth admissibility proved in the landed scopes | extended candidate sets (#261) |
 | Literal historical read-string `I_s` vs project placement `I_s` | #256 (CLOSED), #271 (OPEN) | project-placement reading proved (#256 needs no `I_s`); W1/W2 literal historical bridging sufficiency REFUTED (`HistoricalCoverageSameLengthWitnesses.lean`, PR #142 `49b2903`) | remaining historical-referent questions; W1/W2 (A)-side adapter (#271) |

@@ -7,7 +7,7 @@ characterizations are Lean kernel-checked in
 `AssemblyP1/W1W2SeparationCompatibility.lean`. The abstract toy is **not** a
 source-faithful genome witness. Genome-level statements are either
 kernel-checked by reuse of existing witness theorems or explicitly marked
-open/external. Axiom audit: `AxiomAudit271.lean` (only `propext`,
+open/external. Axiom audit: `archive/research/AxiomAudit271.lean` (only `propext`,
 `Classical.choice`, `Quot.sound`)._
 
 ## 1. The joint comparison diagram (axes fixed)
@@ -226,7 +226,7 @@ observation model).
 
 _Added by the follow-up to PR #232; Lean kernel-checked in
 `AssemblyP1/ConditionalVsOrdinaryMLBoundary271.lean` (audited in
-`AxiomAudit271.lean`). Abstract finite pmf regressions, not genome witnesses._
+`archive/research/AxiomAudit271.lean`). Abstract finite pmf regressions, not genome witnesses._
 
 The single separation table of Section 3 is not the whole boundary. The
 degenerate cases the #271 comparison must distinguish are pinned by three tiny
@@ -272,7 +272,7 @@ Summary of the boundary, case by case (truth `A` at the shown observation):
 ## 10. Genome-level L3 literal separation cell (merged PR #376)
 
 _Kernel-checked in `AssemblyP1/ConditionalVsMLLiteralL3Adapter271.lean`
-(audited in `AxiomAudit271.lean`); standalone re-derivation in
+(audited in `archive/research/AxiomAudit271.lean`); standalone re-derivation in
 `scripts/verify_271_literal_l3.py`. Source-faithful oriented adapter, not an
 abstract toy: six binary rotation-orbit candidates
 `0000, 0001, 0011, 0101, 0111, 1111`; oriented `L = 3` reads; normalized orbit

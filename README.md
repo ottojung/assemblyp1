@@ -30,7 +30,9 @@ overlap-based reconstruction to resolve ambiguities caused by repeats.
   read direction is retained, and every possible read type of the truth has
   been observed. Under an additional restriction to candidates containing
   exactly the observed read types, a feasible candidate of the correct
-  length must be the truth up to rotation.
+  length must be the truth up to rotation. At known length, the joint
+  probability of bridging and a wrong candidate tying or beating the truth
+  has a type-count bound that does not enumerate candidate genomes.
 - **Population likelihood and identifiability.** To separate sampling fluctuations from intrinsic ambiguity, we replace
   observed frequencies by exact read probabilities. The true genome always
   maximizes the resulting expected log-likelihood. Other genomes may tie if they induce
@@ -56,6 +58,11 @@ independent, uniformly positioned, error-free reads of fixed length.
 The paper distinguishes oriented reads from reverse-complement molecule
 observations and states the assumptions for each result. It does not
 claim to provide a practical genome assembler.
+
+Even when unrestricted genome maximum likelihood fails, approximately
+optimal read laws converge to the true read law. For a fixed branching truth
+with bridgeable complete read support, historical bridging and strict
+unrestricted likelihood failure occur jointly with probability tending to one.
 
 ## A small counterexample
 

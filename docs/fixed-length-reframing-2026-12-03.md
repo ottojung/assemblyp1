@@ -1,14 +1,12 @@
 # Fixed-length affirmative framing and its exact boundary (2026-12-03)
 
-The affirmative theorem is now the starting point of the paper: the
+The December 3 draft led with the affirmative theorem; the current paper leads with the negative result. The restricted positive theorem states that the
 historical bridging conditions imply uniqueness up to rotation in the
 oriented, fixed-length, complete-support candidate class. The class
 depends only on observed read types and the supplied length. Its nonemptiness
 forces truth candidacy: a new proof shows that historical bridging and strong
 connectivity of the observed full-overlap graph force complete support.
-This is a paper-level historical adapter to the existing
-kernel-checked oriented rigidity and uniqueness results, not a new
-end-to-end formalization of the historical predicate.
+The historical adapter and uniqueness endpoint are now kernel-checked (December 4).
 
 ## Source scope
 
@@ -56,14 +54,12 @@ The proof contracts double-edge paths into noninterleaving maximal repeat
 pairs. An omitted excursion would create a literal triple repeat whose
 middle copy cannot be bridged. An independent exhaustive check covers
 2,113 proper strongly connected supports of binary words through length
-10 and ternary words through length 7. The general proof is paper-level,
-not a new Lean endpoint.
+10 and ternary words through length 7. The general proof is now kernel-checked (December 4).
 
 The older interpretation matrix and dated research closeout are historical
 snapshots; neither is silently overwritten. Their settled rows remain
 valid. This update extends them without reopening the larger research
-programme. The new proofs are elementary paper proofs and the independent
-verifier is included in CI; no Lean proof status is claimed for them.
+programme. The independent verifier is included in CI; the same-length oriented witnesses and the historical support and uniqueness theorems now have kernel-checked endpoints.
 
 ## Population and statistical motivation
 
@@ -75,3 +71,10 @@ than realized bridging alone. Pointwise population optimality does not
 control a sequence of sample-dependent unrestricted competitors.
 The revised abstract, introduction, population section, and conclusion
 make this distinction explicit.
+
+
+**Verification update (December 4, 2026).** The historical
+support-feasibility and observed-only fixed-length uniqueness results
+have since been kernel-checked in `HistoricalSupportFeasibility.lean`
+and `HistoricalObservedOnlyUniqueness.lean`. Earlier descriptions
+of their proof status in this historical note are superseded.

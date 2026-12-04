@@ -165,16 +165,12 @@ The exact likelihood ratio is therefore
 The competitor is more likely, despite the reconstruction guarantee.
 It also contains an unobserved window, \texttt{ACA}.
 
-There is historical motivation for studying known length:
-Medvedev and Brudno's implemented likelihood approximation
-uses the supplied genome size \parencite[\S6.1]{medvedev2009},
-and an earlier manuscript of Shomorony et al. discusses a
-known-length generalized Hamiltonian cycle
-\parencite[Discussion]{shomoronyPreprint}.
-Neither fact uniquely specifies the candidate universe in the published
-question. In particular, using an external size in a score does not
-impose a hard constraint on candidate length. We distinguish the
-possible historical formulations in Appendix~\ref{app:referents}.
+The known-length question is historically motivated by the supplied
+size in Medvedev and Brudno's approximation and the earlier
+known-length graph formulation
+\parencite[\S6.1]{medvedev2009}\parencite[Discussion]{shomoronyPreprint}.
+A supplied size in the score is not itself a hard length constraint;
+the source interpretations are audited in Appendix~\ref{app:referents}.
 
 The example suggests asking whether an additional restriction can restore
 the guarantee. We prove that it can: retain oriented reads, supply the
@@ -214,158 +210,142 @@ can fit sampling fluctuations even as those fluctuations shrink.
 
 \subsection{What this paper establishes}
 
-The behavior of likelihood depends on both genome structure and
-which candidate genomes are admitted. Read-overlap constraints
-determine which read frequencies a genome can generate, while
-finite sampling introduces fluctuations in the frequencies actually
-observed. Reconstruction, identifiability from the complete read law,
-and finite-sample maximum likelihood are distinct questions.
+The question raised in 2016 connects three different kinds of
+information. For a circular genome $S$, they form the chain
+\[
+  [S]\ \longmapsto\ \spec_L(S)\
+  \longmapsto\ p_S=\frac{\spec_L(S)}{|S|}\
+  \longmapsto\ \supp p_S .
+\]
+The spectrum records absolute window multiplicities but not necessarily
+their cyclic order; normalization retains relative multiplicities but
+forgets the absolute scale; support forgets multiplicities altogether.
+The sampled read multiset supplies empirical estimates of the normalized
+law, not exact window multiplicities. These maps need not be injective:
+two different spellings can share a spectrum, and $S$ and $S^k$ always
+share a normalized law. Likelihood can discriminate only between distinct
+read laws. Counts can distinguish arrangements with different spectra,
+but cannot resolve ambiguity between spellings of the same spectrum.
 
-Our finite counterexamples refute the bridging-to-likelihood
-implication for ordinary circular candidates, including oriented
-same-length candidates under the historical matched-string predicate.
-The restricted full-overlap uniqueness theorem explains when the
-implication is restored.
-A central quantitative extension is a dichotomy for unrestricted exact
-likelihood: for a fixed truth, the probability that it is
-\emph{a} maximizer tends to zero under branching read support
-and to one exponentially fast under nonbranching support
-(Theorem~\ref{thm:unrestricted-branching-rate} and
-Proposition~\ref{prop:unrestricted-nonbranching-converse}).
-This is not unrestricted unique genome identification:
-$S$ and $S^k$ have identical read laws for every $k\ge2$.
-Other assembly-specific contributions include circulation rigidity under
-bridging (Theorem~\ref{thm:rigidity}), the primitive-genome
-identifiability boundary (Theorem~\ref{thm:identifiable-iff-nonbranching}),
-an exact same-length spectrum-fibre count (Theorem~\ref{thm:fibre-count};
-the full count is proved at paper level), the primitive-P2 spectrum
-normalization lemma (Lemma~\ref{lem:scaling}), and the
-primitive-P2 genome-length bound (Theorem~\ref{thm:p2-finite-class}).
-Our finite counterexamples and source-model distinctions also
-contribute to this picture. MAP's prior-average optimality,
-the Gibbs inequality, Hellinger/Chernoff bounds, and the strong
-law are standard statistical tools applied with explicit hypotheses,
-not new statistical principles.
+Table~\ref{tab:answer-map} organizes the answers by the candidate universe
+and the type of guarantee. The distinction between exact maximality
+of the true class and unique recovery is especially important when
+length is unrestricted.
 
-\paragraph{Finite-sample counterexamples.}
-Over larger candidate classes, the wrong genome may receive a
-higher likelihood even when the read set covers and bridges
-the truth. We give exact examples for different sampling objectives,
-including the original matched-read formulation
-(Section~\ref{sec:finite}). Some failures occur even when the
-competing genome has the same length as the truth:
-Theorem~\ref{thm:cex-exact} gives such an oriented example
-under sampled-placement bridging, while
-Theorem~\ref{thm:cex-historical-oriented-extra-support}
-establishes a stronger historical matched-string example.
-In both the same-length and longer-genome examples,
-a competitor can assign more probability to a read type
-that happened to be sampled.
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{0.25\textwidth}p{0.34\textwidth}p{0.34\textwidth}@{}}
+\toprule
+Candidate universe & Per-sample guarantee & Fixed truth, $n\to\infty$\\
+\midrule
+All at known length
+& No, even under historical bridging
+(Theorem~\ref{thm:cex-historical-oriented-extra-support})
+& Unique recovery if identifiable; exponential error
+(Theorem~\ref{thm:finite-recovery})\\
+\addlinespace
+Known length, exactly observed support
+& Under historical bridging, unique if feasible
+(Corollary~\ref{cor:historical-oriented-same-length})
+& Eventually unique if full-support bridging holds\\
+\addlinespace
+All lengths $\le B$, $G\le B<2G$
+& No, even when $B=G$
+& Unique recovery for primitive P2 truth
+(Theorem~\ref{thm:one-sided-length-window})\\
+\addlinespace
+All primitive P2 genomes
+& No general finite-sample guarantee
+(Example~\ref{ex:frequencies}, placement model)
+& Unique recovery with exponential error
+(Theorem~\ref{thm:finite-recovery})\\
+\addlinespace
+Unrestricted lengths
+& No; supremum need not be attained
+(Theorem~\ref{thm:unattained-ML})
+& Truth is a maximizer with probability tending to $0$ if
+branching, $1$ if nonbranching; never uniquely across all lengths
+(Theorem~\ref{thm:unrestricted-branching-rate},
+Proposition~\ref{prop:unrestricted-nonbranching-converse})\\
+\addlinespace
+Geometric length prior (MAP)
+& No general bridging guarantee asserted; MAP exists at positive marginal
+probability
+& Eventual unique MAP for primitive P2 truth almost surely
+(Proposition~\ref{prop:length-prior-map})\\
+\bottomrule
+\end{tabular}
+\caption{Answer map for oriented circular, error-free, iid uniform-start
+reads and exact likelihood (except the explicitly penalized MAP row).
+$G$ is the true length. Unique recovery is modulo rotation; tied wrong
+classes count as failure in the exponential bounds. Feasibility is an
+essential qualification in the observed-only row. P2 is defined in
+Section~\ref{sec:population}.}
+\label{tab:answer-map}
+\end{table}
 
-\paragraph{When the guarantee is restored.}
-In a restricted model with oriented reads, equal-length candidates,
-and explicit requirements on which reads the candidates contain,
-bridging makes the true genome's complete read counts rigid:
-competitors cannot rearrange those counts to improve likelihood.
-Under these assumptions, the true genome is the unique
-maximum-likelihood candidate up to rotation
-(Theorem~\ref{thm:rigidity} and
-Corollary~\ref{cor:same-length-rotation}).
-The historical matched-string bridging condition likewise yields
-this conclusion for same-length \emph{oriented} candidates
-whose support equals the observed read set. Their existence forces
-the truth to have that same support
-(Proposition~\ref{prop:historical-feasible-support} and
-Corollary~\ref{cor:historical-oriented-same-length}).
-These restrictions are additional to reconstruction alone;
-in particular, the statement does not extend to arbitrary
-candidate lengths or bidirected molecule likelihoods.
+\paragraph{Finite reconstruction versus likelihood.}
+Known length alone does not restore the 2016 implication. Under
+historical bridging, however, every nonrotational same-length competitor
+that ties or beats the truth must allocate positive probability to a
+read type never seen. This yields an exponential joint-event bound
+without enumerating candidate genomes
+(Proposition~\ref{prop:bridging-type-bound}).
+In the exactly observed-support class the conclusion is stronger:
+the existence of a feasible candidate certifies completeness of the
+observations, and rigidity fixes both the multiplicities and the
+spelling. Likelihood plays no further role in that singleton class.
 
-In plain terms: if every distinct length-$L$ read of $S$ was
-observed, and $S$ has no triple repeat of length at least $L-1$,
-then no same-length genome with the same complete read support can
-change the length-$L$ read counts. Their likelihoods consequently
-\emph{tie}; full repeat-bridging hypotheses are additionally used
-to prove uniqueness of the circular spelling, up to rotation.
-
-\paragraph{Identifiability and the candidate universe.}
-For a fixed \emph{finite} candidate family, exact ML identifies
-the true rotation class with probability tending to one
-precisely when no other class in the family has the same
-read law: distinct laws give an exponential error bound
-(Theorem~\ref{thm:finite-recovery}), while identical laws
-tie on every sample. A genome-length restriction or a
-structural restriction such as primitive P2 makes some
-candidate families finite and can restore identifiability.
-The unrestricted problem is different: arbitrarily long
-genomes supply ever finer balanced read frequencies, so
-a branching truth need not even remain a maximizer.
-Conversely, nonbranching support makes the truth a maximizer
-with high probability, but not the unique genome.
-These are statements about \emph{different candidate sets},
-not conflicting notions of correctness.
-
-\paragraph{From finite likelihood to the population model.}
-A finite sample can favor a different genome because its observed
-read frequencies fluctuate around the true probabilities. To determine
-whether a wrong genome can also outperform the truth in the absence
-of these fluctuations, we replace the empirical frequencies by the
-exact read law. This yields population maximum likelihood, an idealized
-comparison that does not assume that an assembler knows that law.
-The truth always maximizes expected log-likelihood; the
-mathematical question is whether another genome generates
-the very same distribution, as in Example~\ref{ex:ABAB}.
-We prove uniqueness when the truth \emph{and all competitors}
-are primitive genomes satisfying the same repeat condition, called P2
-(Theorem~\ref{thm:population}). Without that restriction on the
-competitors, uniqueness among primitive genomes holds exactly
-when the read-overlap support graph is nonbranching
-(Theorem~\ref{thm:identifiable-iff-nonbranching}). For the
-primitive-P2 candidate class we also give an exponentially decreasing
-upper bound on the probability of a maximum-likelihood error
-as independent reads are collected
-(Theorem~\ref{thm:p2-uniform-rate}).
-Propositions~\ref{prop:p2-linear-rate} and
-\ref{prop:p2-linear-sharpness} sharpen the separation bound
-at paper level; the earlier bound is Lean-checked
-(Table~\ref{tab:ledger}). These theoretical results do
-not prescribe a practical sequencing depth.
-
-These recovery bounds do not establish how likelihood performs near the sequencing
-threshold where coverage and bridging first become likely.
-That high-probability threshold regime remains open (Question~8
-in Section~\ref{sec:open-questions-final}).
-
-A different positive result avoids a bridgeability requirement
-on \emph{competitors}: for a primitive P2 truth of length $G$,
-every circular genome of length below $2G$ with the same
-oriented read distribution is a rotation of the truth
+\paragraph{Population identifiability and empirical estimation.}
+The true read law always maximizes expected log-likelihood; the
+question is whether that law determines the genome. For oriented
+primitive P2 genomes it does
+(Theorem~\ref{thm:population}); a one-sided length bound below twice
+the true length also suffices without imposing P2 on competitors
 (Theorem~\ref{thm:one-sided-length-window}).
-A known size bound strictly below $2G$ yields exponential
-exact-ML recovery; an explicit geometric length prior
-gives a well-defined, eventually correct MAP estimator
-even without a finite length bound
-(Proposition~\ref{prop:length-prior-map}).
-The latter results are for fixed truths, not uniformly
-growing genome sequences.
+For finite identifiable families, separation of the read laws yields
+exponential finite-read recovery and strong consistency, with
+sharp-order $\Theta(1/B)$ pairwise separation in the primitive-P2
+class for $B=2q^{L-1}$ (Propositions~\ref{prop:p2-linear-rate}
+and~\ref{prop:p2-linear-sharpness}).
 
-\paragraph{Why maximum likelihood is still worth studying.}
-There is a general statistical reason to use it: if one assigns
-equal prior probabilities to a finite collection of candidate
-genomes (up to rotation), maximum likelihood has the highest
-\emph{average} probability of identifying the truth among all
-decision rules (Theorem~\ref{thm:bayes-optimal}). But being optimal
-\emph{on average} does not mean always being correct for a
-particular genome or sample. That difference is central here.
+\paragraph{Unrestricted likelihood: a systematic negative result.}
+The strongest failure is not a rare finite sample. For every fixed
+branching truth whose complete read support satisfies historical
+bridging, the probability that bridging holds \emph{and} the truth
+is strictly beaten in unrestricted likelihood tends to one
+(Corollary~\ref{cor:bridging-branching-failure}).
+In the same setting, approximately optimal read laws still converge
+to the true law almost surely
+(Theorem~\ref{thm:approx-read-law-consistency}).
+These statements are compatible: the closure of the set of genome-realizable
+read laws is the compact balanced circulation polytope, while genome lengths
+are unbounded and some optimal laws do not come from any finite
+genome (Theorem~\ref{thm:flow-supremum-attainment}).
+A suitable length prior restores attained and consistent MAP under
+the stated assumptions.
 
-\paragraph{General structural criteria.}
-We also prove criteria for when integral read-count flows are
-rigid, and for score dominance under the
-\emph{fixed-size product-binomial approximation}
-(Theorems~\ref{thm:graver-rigidity} and
-\ref{thm:binomial-weights}). These apply to stated graph and
-likelihood models; they should not be confused with a universal
-solution for every physical read-overlap graph.
+\paragraph{The remaining statistical distinction.}
+Uniform-prior ML is optimal for prior-average zero-one reconstruction
+loss. In particular it cannot have higher average error than the
+overlap decoder under the same uniform-prior experiment
+(Corollary~\ref{cor:uniform-prior-bridging}).
+This holds even for growing genomes at the coverage threshold if the
+average bridging probability tends to one. It does not imply a
+per-genome guarantee: recovery of individual growing genomes near
+that threshold is still open (Question~8 in
+Section~\ref{sec:open-questions-final}). Our fixed-truth rates are not
+claims about practical sequencing depth.
+
+The statistical tools (MAP optimality, Gibbs inequality, the method
+of types, Pinsker and Hellinger inequalities, and the strong law) are
+classical. Our assembly-specific results concern the relevant
+candidate restrictions, combinatorial uniqueness, likelihood
+counterexamples, unrestricted branching dichotomy, and flow
+attainment. More specialized graph-model and score certificates are
+collected in the technical appendices.
 
 \subsection{How to read this paper}
 
@@ -386,5 +366,5 @@ The appendices record modeling choices
 (Appendix~\ref{app:reproduction}), and unresolved historical
 source interpretations (Appendix~\ref{app:referents}),
 decision-theoretic bounds (Appendix~\ref{app:decision-bounds}),
-and physical molecule and bidirected-flow models
-(Appendix~\ref{app:molecular-flow}).
+physical molecule and bidirected-flow models
+(Appendix~\ref{app:molecular-flow}), and graph certificates (Appendix~\ref{app:graph-certificates}).
