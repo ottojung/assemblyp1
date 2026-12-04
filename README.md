@@ -1,86 +1,119 @@
-# assemblyp1
+# AssemblyP1 — The Most Likely Genome
 
-**Current paper:** [Paper v1.6.6](https://github.com/ottojung/assemblyp1/releases/tag/paper-v1.6.6) is the current versioned publication. All AssemblyP1 agents have been stopped and all related Antonina board issues closed. The sharp primitive-P2 separation, reverse-complement-class results, and new historical support-feasibility theorem are **paper-level mathematical theorems, not yet Lean-formalized**; historical physical-molecule transfer and bridging-threshold questions remain open. See [verification status](docs/verification.md) and [research closeout / deferred next steps](docs/research-closeout-2026-11-02.md).
+**A mathematical study of genome assembly, maximum likelihood, and statistical identifiability, with formal proofs in Lean.**
 
-AssemblyP1 studies the mathematical properties of genome likelihood, beginning
-with the bridging question of Shomorony et al. (2016). Bridging does not
-generally guarantee maximum-likelihood recovery: we give counterexamples
-even at known length with oriented reads and complete observations.
-An additional restriction restores uniqueness: if candidates of the supplied
-true length contain exactly the observed read types, any feasible candidate
-is the truth up to rotation. The paper also studies unrestricted likelihood,
-population identifiability, and finite-sample recovery. Population likelihood
-removes sampling fluctuations to investigate whether finite likelihood
-failures persist at the level of the exact read distribution.
+Genome assembly aims to reconstruct a long DNA sequence from short fragments
+called reads. One approach fits reads together using their overlaps. Another
+selects the genome under which the observed reads are most probable.
 
-The operational starting point is reconstruction: short reads overlap,
-a graph records those overlaps, and repeats can produce competing paths.
-Under coverage and repeat-bridging conditions, the 2016 Not-So-Greedy
-algorithm reconstructs a genome by building and pruning a sparse
-*read-overlap* graph, then finding a unique Eulerian spelling.
+When overlap-based reconstruction recovers the true genome, does maximum
+likelihood necessarily favor that same genome? This question was posed by
+[Shomorony et al. (2016)](https://doi.org/10.1093/bioinformatics/btw450).
+AssemblyP1 shows that the answer is no, and investigates the conditions under
+which likelihood-based reconstruction succeeds or fails.
 
-The project proves positive results about complete-spectrum rigidity and
-population maximum-likelihood uniqueness, as well as exact finite-sample
-examples where a competitor has higher likelihood. It includes Lean proofs,
-an explanatory whitepaper, and two audience-specific presentations.
+## Read the research
 
-**Download the [latest white paper (PDF)](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-white-paper.pdf)** for the full mathematical study,
-or the [standalone arXiv-ready LaTeX archive](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-arxiv-source.zip).
-Both are automatically updated from successful document builds on main.
+- **[Read the paper (PDF)](https://ottojung.github.io/assemblyp1/assemblyp1-white-paper.pdf)** — *The Most Likely Genome*, by Vitaliy Mysak.
+- [Presentation for programmers](https://ottojung.github.io/assemblyp1/programmers/) — the graph and algorithmic perspective.
+- [Presentation for biologists](https://ottojung.github.io/assemblyp1/biologists/) — the sequencing and reconstruction perspective.
+- [Verification index](docs/verification.md) — mathematical claims, corresponding Lean theorems, and independent computational checks.
 
-**Start with the [programmers' presentation](slides/programmers.md)** for a
-worked graph construction and Not-So-Greedy.
+## Main results
 
-See:
+A read bridges a repeat when it extends across the repeat into its
+surrounding sequence. Suitable bridging and coverage conditions allow
+overlap-based reconstruction to resolve ambiguities caused by repeats.
 
-- [`docs/open-problem.md`](docs/open-problem.md) — source and informal statement;
-- [`docs/formalization-plan.md`](docs/formalization-plan.md) — staged formalization plan;
-- [`docs/research-orchestration.md`](docs/research-orchestration.md) — multi-agent research/proof loop;
-- [`docs/skills/README.md`](docs/skills/README.md) — operational AI research skills;
-- [`AssemblyP1/OpenProblem.lean`](AssemblyP1/OpenProblem.lean) — current formal theorem schema;
-- [`docs/bbt-eulerian-cycle-89.md`](docs/bbt-eulerian-cycle-89.md) — the external `thm:BBT` input (issue #89) in its source shape: uniqueness of the Eulerian cycle of the condensed `K`-mer graph;
-- [`docs/intent-records/`](docs/intent-records/) — durable project intent.
+- **Finite-sample failure.** Repeat-bridging conditions alone do not guarantee
+  maximum-likelihood recovery, even when the true genome length is known,
+  read direction is retained, and every possible read type of the truth has
+  been observed. Under an additional restriction to candidates containing
+  exactly the observed read types, a feasible candidate of the correct
+  length must be the truth up to rotation.
+- **Population likelihood and identifiability.** To separate sampling fluctuations from intrinsic ambiguity, we replace
+  observed frequencies by exact read probabilities. The true genome always
+  maximizes the resulting expected log-likelihood. Other genomes may tie if they induce
+  the same read distribution. Structural restrictions on repeats and
+  periodicity can guarantee uniqueness.
+- **Statistical recovery.** For a finite candidate family in which the truth
+  has a distinct read distribution, the probability that any wrong candidate
+  ties or beats the truth is bounded by an exponentially decreasing
+  function of the number of reads. Nevertheless, the actual probability
+  of correct selection need not increase monotonically with sample size.
+- **Unrestricted genome length.** The probability that the truth is a
+  likelihood maximizer tends to zero if its read-support graph branches,
+  and to one otherwise (not necessarily as the unique maximizer). Even the existence of a maximizing genome
+  is not guaranteed.
+- **Length priors.** A suitably decaying geometric prior on genome length guarantees a
+  maximum-a-posteriori (MAP) estimate for samples of positive marginal
+  probability. Under the stated repeat and primitivity conditions,
+  the true genome is almost surely the unique MAP estimate for all
+  sufficiently large samples, up to rotation.
 
-## Historical research workflow (inactive)
+These are theoretical results, primarily for circular genomes sampled by
+independent, uniformly positioned, error-free reads of fixed length.
+The paper distinguishes oriented reads from reverse-complement molecule
+observations and states the assumptions for each result. It does not
+claim to provide a practical genome assembler.
 
-Substantial research work is organized as a durable graph of narrow questions. The orchestrator distributed source research, model auditing, positive proof search, counterexample search, and Lean formalization to independent workers, and reconciled their exact propositions and evidence before integration. Source facts, conjectures, computational evidence, paper proofs, and kernel-checked Lean results remain explicitly distinct.
+## A small counterexample
 
-Historical process documentation: [`docs/skills/research-orchestrator.md`](docs/skills/research-orchestrator.md).
+Consider the circular genome `AAACCACC` and the following eight reads of
+length three:
 
-## Licensing and citation
-
-The Lean source, scripts and build automation are free software under
-[GNU GPL version 3 or later](LICENSE). Current original manuscript prose
-and presentation content are offered under
-[Creative Commons Attribution-ShareAlike 4.0 International](LICENSE.paper).
-Previous CC BY grants remain valid for material already released under them;
-third-party material retains its original rights.
-
-For references, use [CITATION.cff](CITATION.cff). Stable signed publication
-tags of the form paper-vX.Y.Z trigger a versioned GitHub Release
-containing a PDF of that exact source revision. The whitepaper-latest
-download continues to follow the tested main branch. The source and
-verification index are bundled with the versioned Git tag.
-
-## Build
-
-```sh
-lake build
+```text
+AAA  AAA  AAA  AAC  ACC  CCA  CAC  CAA
 ```
 
-The repository commits `lake-manifest.json` and pins matching Lean and Mathlib `v4.34.0` releases. Run `lake update` only when intentionally changing or regenerating dependency pins.
+The reads satisfy the historical bridging conditions and include every
+distinct length-three read of the true genome. Yet the alternative
+`AAAACACC`, also eight bases long, assigns this sample twice the likelihood
+of the truth.
 
-## Presentations
+Both candidates can generate every observed read. Their probabilities
+differ because the multiplicities of their read types differ. See the
+[formal counterexample](AssemblyP1/HistoricalOrientedWitnesses.lean)
+for the exact calculation and bridging verification.
 
-Two audience-specific [Slidev](https://sli.dev) decks — one for programmers, one
-for biologists — live under [`slides/`](slides/) and are published together to
-GitHub Pages. See [`slides/README.md`](slides/README.md) for local development,
-`npm ci`/`npm run build`, validation, and deployment instructions.
+## Formal verification
+
+The repository contains Lean 4 formalizations of the principal results,
+including the historical counterexamples and restricted uniqueness theorem,
+population identifiability, finite-sample and almost-sure recovery,
+unrestricted likelihood asymptotics, and geometric-prior MAP consistency.
+
+Start with [Headlines.lean](AssemblyP1/Headlines.lean) and the
+[verification index](docs/verification.md) to find precise theorem
+statements and their hypotheses. The index distinguishes kernel-checked
+results from mathematical proofs and computational evidence that have not
+been fully formalized.
+
+With [Lean installed](https://lean-lang.org/install/), build the formal
+library from the repository root:
 
 ```sh
-cd slides
-npm ci
-npm run build
+lake build --wfail
 ```
 
-The LaTeX white paper under [`paper/`](paper/) is built by CI and published both as a workflow artifact and as a stable [downloadable PDF](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-white-paper.pdf).
+The Lean and Mathlib versions are pinned to v4.34.0. Continuous integration
+also replays the library through `leanchecker` and audits its axiom
+dependencies.
+
+For manuscript and presentation builds, see the
+[paper build instructions](paper/README.md) and
+[presentation build instructions](slides/README.md).
+
+## Citation and license
+
+For citations, see [CITATION.cff](CITATION.cff) and the
+[versioned paper releases](https://github.com/ottojung/assemblyp1/releases).
+The [latest PDF](https://ottojung.github.io/assemblyp1/assemblyp1-white-paper.pdf)
+and [standalone LaTeX source](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-arxiv-source.zip)
+track successful builds of the main branch; use a versioned release when
+citing a particular revision.
+
+Code is free software under the [GNU GPL v3 or later](LICENSE).
+Current original manuscript and presentation content is licensed under
+[CC BY-SA 4.0](LICENSE.paper). Earlier grants and third-party rights
+remain valid as described in the license.
