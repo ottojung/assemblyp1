@@ -72,7 +72,7 @@ and never claimed.  The (B)-side theorems are premise-free.
   attributes (A) to the external NSG guarantee.
 
 No `sorry`/`admit`/`axiom`/`native_decide`; the axiom audit is in
-`archive/research/AxiomAudit271.lean`.
+`AxiomAudit271.lean`.
 -/
 
 set_option linter.dupNamespace false

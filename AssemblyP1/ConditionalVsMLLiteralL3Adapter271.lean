@@ -72,7 +72,7 @@ in (A) is the literal source event `E`.
 * The ordinary-ML classification (#255/#258/#259/#261) is untouched.
 
 No `sorry`/`admit`/`axiom`/`native_decide`; `#print axioms` is clean (only the
-Mathlib foundations), audited in `archive/research/AxiomAudit271.lean`.
+Mathlib foundations), audited in `AxiomAudit271.lean`.
 -/
 
 set_option maxHeartbeats 8000000

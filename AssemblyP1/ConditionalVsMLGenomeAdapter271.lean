@@ -64,7 +64,7 @@ rather than the full sampled read set, so this is a bounded finite witness rathe
 than the general source-level theorem.
 
 No `sorry`/`admit`/`axiom`/`native_decide`; `#print axioms` is clean (only the
-Mathlib foundations), audited in `archive/research/AxiomAudit271.lean`.
+Mathlib foundations), audited in `AxiomAudit271.lean`.
 -/
 
 namespace AssemblyP1.ConditionalVsMLGenomeAdapter271

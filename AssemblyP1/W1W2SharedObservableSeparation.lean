@@ -80,7 +80,7 @@ For each witness, on the one shared model:
   `w2_premise_sensitivity`).
 
 No `sorry`/`admit`/`axiom`/`native_decide`; the axiom audit is in
-`archive/research/AxiomAudit271.lean`.
+`AxiomAudit271.lean`.
 -/
 
 namespace AssemblyP1.W1W2SharedObservableSeparation

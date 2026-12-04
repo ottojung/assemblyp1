@@ -67,7 +67,7 @@ kernel-checked here.
   W1/W2 model. Keeping that adapter open is allowed by the issue.
 
 No `sorry`/`admit`/`axiom`/`native_decide`; the axiom audit is extended in
-`archive/research/AxiomAudit271.lean`.
+`AxiomAudit271.lean`.
 -/
 
 set_option autoImplicit false
