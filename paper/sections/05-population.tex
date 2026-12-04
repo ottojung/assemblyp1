@@ -767,10 +767,10 @@ used in Theorem~\ref{thm:p2-uniform-rate}
 now give the claimed probability estimate.
 \end{proof}
 
-The primitive-P2 multiplicity cap and the weaker
-$1/(8B^4)$ rate are Lean-checked. The sharper
-$1/(64B)$ estimate has a \emph{paper-level mathematical
-proof}, but is not yet separately kernel-checked.
+The primitive-P2 multiplicity cap, the sharper $1/(64B)$
+estimate, and its finite-read error and confidence bounds
+are kernel-checked in \path{AssemblyP1/PrimitiveP2LinearSeparation.lean}.
+The Lean proof uses a two-coordinate determinant argument.
 The independent finite calculation is
 \path{scripts/verify_p2_linear_rate.py}.
 The estimator and competitor class remain
@@ -858,7 +858,7 @@ $(q,L)=(2,2),(3,2),(2,3),(2,4)$, where $B=4,6,8,16$,
 gives worst-case separations larger than the
 \emph{Lean-checked} $1/(8B^4)$ bound by factors
 $274$, $903$, $2116$, and $16648$ (not relative to the
-sharper paper-level bound $1/(64B)$).
+sharper Lean-checked bound $1/(64B)$).
 The extremal pairs in these cases are one-symbol insertions,
 with $(1-\rho_*)B$ approximately $0.51$--$0.54$.
 The optimal leading constant and the complete extremizer
