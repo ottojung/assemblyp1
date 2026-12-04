@@ -4,7 +4,7 @@ name: Slides and Pages
 # publishes the combined static site to GitHub Pages.
 #
 # - pull_request: build + validate the static site only (no deployment).
-# - push to main / workflow_dispatch: build + validate + deploy.
+# - called by Documents on main: include the verified PDF, build + deploy.
 #
 # Deployment requires GitHub Pages to be enabled with "GitHub Actions" as the
 # source (Settings -> Pages -> Build and deployment -> Source). The
@@ -12,11 +12,9 @@ name: Slides and Pages
 # may still need to confirm the setting the first time.
 
 on:
-  push:
-    branches: ["main"]
   pull_request:
     branches: ["main"]
-  workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -46,6 +44,23 @@ jobs:
       - name: Build both decks and the portal, then validate the output
         working-directory: slides
         run: npm run build
+
+      # The caller has already built and verified this exact commit's PDF.
+      - name: Download the verified paper
+        if: github.event_name != 'pull_request'
+        uses: actions/download-artifact@v4
+        with:
+          name: assemblyp1-white-paper-${{ github.sha }}
+          path: downloaded-paper
+
+      - name: Include the PDF in the static site
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(head -c 5 downloaded-paper/main.pdf)" = '%PDF-'
+          cp downloaded-paper/main.pdf slides/dist/assemblyp1-white-paper.pdf
+          test -s slides/dist/assemblyp1-white-paper.pdf
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'

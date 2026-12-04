@@ -28,6 +28,9 @@ const decks = [
 const portal = join(distDir, 'index.html')
 if (mustExist(portal, 'portal entry')) {
   const html = readFileSync(portal, 'utf8')
+  if (!html.includes('href="./assemblyp1-white-paper.pdf"')) {
+    fail('portal does not link to the inline white paper PDF')
+  }
   for (const deck of decks) {
     if (!html.includes(`./${deck.name}/`) && !html.includes(`${deck.name}/`)) {
       fail(`portal does not link to ${deck.name}/`)

@@ -123,3 +123,14 @@ jobs:
           set -euo pipefail
           cp downloaded-paper/main.pdf downloaded-paper/assemblyp1-white-paper.pdf
           gh release create "$GITHUB_REF_NAME"             "downloaded-paper/assemblyp1-white-paper.pdf"             "downloaded-paper/assemblyp1-arxiv-source.zip"             --verify-tag             --title "The Most Likely Genome ($GITHUB_REF_NAME)"             --notes "Versioned scientific manuscript with independent arXiv-ready LaTeX source. The signed Git tag contains the exact source and proof verification artifacts used for this PDF. For assumptions and theorem evidence, see docs/verification.md."
+
+
+  pages:
+    name: Publish slides and inline white paper
+    needs: [pdfs, publish]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
