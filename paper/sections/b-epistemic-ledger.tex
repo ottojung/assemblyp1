@@ -255,11 +255,18 @@ Chernoff information (Proposition~\ref{prop:chernoff-refinement}).
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Unrestricted length, optimality certificates and priors}}\\
 \addlinespace[2pt]
-For the oriented truth $\texttt{AAATT}$ at $L=3$, unrestricted
-maximality requires $5x_{\texttt{AAA}}=n$
+For the primitive oriented truth $\texttt{AAATT}$ at $L=3$,
+unrestricted maximality requires $5x_{\texttt{AAA}}=n$; its
+probability tends to zero while complete historical bridging tends to one
 (Theorem~\ref{thm:aaatt-unrestricted}).
-& \LedgerStatus{thm-aaatt-unrestricted}{paper} with independent exact-arithmetic checks;
-the general branching rate below is formalized separately.\\
+& \LedgerStatus{thm-aaatt-unrestricted}{kernel}, including the exact
+binomial bound and both limits.\par
+\LeanProof{AAATTCountBound}{truth_primitive}\par
+\LeanProof{AAATTCountBound}{strict_competitor_of_count_ne}\par
+\LeanProof{AAATTCountBound}{aaatt_binomial_bound}\par
+\LeanProof{AAATTCountBound}{aaatt_rate}\par
+\LeanProof{AAATTCountBound}{aaatt_success_tendsto_zero}\par
+\LeanProof{AAATTCountBound}{complete_and_historical_success_tendsto_one}\\
 \addlinespace[2pt]
 For a fixed branching oriented truth, unrestricted ML maximality
 probability is $O(n^{-(|E|-|V|)/2})$

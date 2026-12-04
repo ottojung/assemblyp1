@@ -809,11 +809,11 @@ so complete read support, and hence its historical matched-string
 coverage and bridging certificate, occurs with probability tending
 to one.
 \end{proof}
-\statusline{\mathfact{}; the explicit spectra and likelihood comparisons
-are independently checked by
-\texttt{scripts/verify\_aaatt\_historical\_kkt.py}.
-This continuous-parameter optimization argument is paper-level,
-not an additional Lean theorem.}
+\statusline{\ClaimStatus{thm-aaatt-unrestricted}. The formal proof uses
+a rational balanced tangent to derive the necessary count identity,
+then the iid Bernoulli pushforward and the complete-support union bound.
+The explicit competitor construction in the printed proof is independently
+checked by \path{scripts/verify_aaatt_historical_kkt.py}.}
 
 For example, the sample with $a=1$ and two copies of each of
 the four other read types has $n=9$ and is strictly better
