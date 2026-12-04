@@ -181,8 +181,8 @@ upper bound (Theorem~\ref{thm:finite-recovery}).
 Conditioning the finite-family ML error bound on successful bridging
 costs at most the reciprocal of the bridging probability
 (Corollary~\ref{cor:conditional-bridging-error}).
-& Paper proof from the kernel-checked unconditional union bound;
-no separate formal conditional bound.\\
+& Kernel-checked for any positive-probability conditioning event.\par
+\LeanProof{ConditionalBridgingError}{conditional_wrong_le_affinity_sum}\\
 \addlinespace
 Exact ML on a finite identifiable family is eventually correct almost
 surely; fixed-sample error probability tends to zero
@@ -307,7 +307,11 @@ genome-attainment criterion.\par
 Some finite samples have no unrestricted finite-genome ML maximizer,
 including an irrational optimal flow
 (Theorem~\ref{thm:unattained-ML}).
-& Paper proof with independent numerical and algebraic checks.\\
+& Kernel-checked, including the exact irrational optimizer,
+uniqueness, and multinomial non-attainment.\par
+\LeanProof{IrrationalOptimizerWitness}{irrational_nonattainment}\par
+\LeanProof{IrrationalOptimizerWitness}{star_unique}\par
+\LeanProof{IrrationalWitnessP2}{truth_p2}\\
 \addlinespace
 A summable geometric length prior on all rotation classes is normalizable;
 MAP exists on samples of positive marginal probability and is eventually
