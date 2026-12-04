@@ -1144,7 +1144,12 @@ non-attainment if \emph{another} maximizing flow is
 rational and connected. The theorem therefore uses
 the existence of at least one suitable optimizer,
 not a condition on an arbitrarily chosen one.
-The proof is mathematical rather than Lean-formalized.
+The theorem is also kernel-checked. The formal proof obtains density
+by correcting rational approximations along integer walks to a root,
+then uses compactness of the real balanced polytope and continuity
+of the sample product. The extended logarithm and multinomial factor
+preserve the positive optimum. The exact endpoints are linked in
+Appendix~\ref{app:ledger}.
 
 
 
@@ -1262,10 +1267,12 @@ in the read length $L$. The theorem does not
 require a maximum to exist \emph{for arbitrary
 samples}; it decides whether the specified
 genome itself attains one.
-The rational certificate is paper-level and is
-independently tested by
-\path{scripts/verify_unrestricted_KKT_potentials.py};
-it is not a new Lean theorem.
+The mathematical equivalence is kernel-checked by
+\texttt{exact\_multinomial\_max\_iff\_potential}
+(see Appendix~\ref{app:ledger} for the source link).
+The Bellman--Ford operation bound is a paper argument.
+The certificate is also independently tested by
+\path{scripts/verify_unrestricted_KKT_potentials.py}.
 
 \begin{proposition}[A complete criterion for balanced samples]
 \label{prop:balanced-sample-attainment}
@@ -1296,6 +1303,11 @@ $\mathcal P_L$. It is rational. Theorem~
 \ref{thm:flow-supremum-attainment} now proves
 the equivalence with connected positive support.
 \end{proof}
+The proposition is also kernel-checked directly: the empirical law maximizes
+the sample product uniquely, rational balanced-law maximality follows from
+circular-genome maximality, and connected rational laws admit circular
+spellings. The proof endpoints are linked in Appendix~\ref{app:ledger}.
+
 
 \begin{example}[Non-attainment with a rational optimizer]
 \label{ex:unattained-disconnected}

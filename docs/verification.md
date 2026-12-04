@@ -244,7 +244,7 @@ over a growing-genome bridging threshold.
 
 ## Balanced-flow supremum and exact attainability
 
-\`thm:flow-supremum-attainment\` gives a paper-level
+\`thm:flow-supremum-attainment\` gives a kernel-checked
 characterization of unrestricted exact multinomial likelihood.
 The supremum over all finite circular genomes equals the
 attained maximum of the concave log-likelihood over the compact
@@ -257,7 +257,7 @@ decompositions make realizable genome laws dense in the
 balanced polytope.
 
 \`prop:balanced-sample-attainment\` is a more operational
-special case: for a balanced observed count vector, the
+special case, now **kernel-checked** in [BalancedSampleAttainment.lean](../AssemblyP1/BalancedSampleAttainment.lean): for a balanced observed count vector, the
 unique optimal real law is exactly the empirical read
 distribution. The unrestricted maximum is attained
 iff the observed support graph is connected. Even rational
@@ -272,8 +272,10 @@ eight 3-mers, enumerates connected and disconnected balanced
 flows, spells all 114 connected cases, verifies finite
 non-attainment for the disconnected two-loop witness,
 and constructs connected, full-support rational
-approximants. The criterion and density proof are
-mathematical arguments, **not new Lean declarations**.
+approximants. The general theorem is proved in [RationalBalancedDensity.lean](../AssemblyP1/RationalBalancedDensity.lean) (**real_balanced_eq_closure**) and [UnrestrictedFlowSupremum.lean](../AssemblyP1/UnrestrictedFlowSupremum.lean) (**flowLogScore_eq_counts**, **unrestricted_log_supremum**, **unrestricted_multinomial_log_supremum**, **multinomial_max_exists_iff_rational_connected**). The density proof uses integer path-divergence correction rather than assuming cycle decomposition. The balanced-sample criterion is proved by
+**empirical_product_optimal**, **empirical_product_tie_iff**,
+**balanced_max_iff_empirical**, and
+**balanced_multinomial_attainment_iff_connected**.
 
 ## CI-generated title-page source link
 
@@ -295,7 +297,7 @@ hard-coded into the title-page link.
 ## Exact finite-sample unrestricted maximality via rational potentials
 
 \`thm:unrestricted-kkt-certificate\` is an exact
-**paper-level**, necessary-and-sufficient condition
+**kernel-checked**, necessary-and-sufficient condition
 for whether a specified circular genome S maximizes
 the oriented exact multinomial likelihood against
 genomes of **arbitrary length**, for a fixed finite
@@ -383,4 +385,4 @@ oriented=physical equivalence is assumed.
 
 ### Unrestricted likelihood: Lean verification (December 2026)
 
-[UnrestrictedLikelihoodStationarity.lean](../AssemblyP1/UnrestrictedLikelihoodStationarity.lean) kernel-checks the relative-score sufficiency inequality, rational-direction stationarity, the sufficient balanced-potential certificate, and denominator clearing preserving normalization, support and balance. [UnrestrictedRationalRealization.lean](../AssemblyP1/UnrestrictedRationalRealization.lean) proves the realization of rational laws by circular words and the necessary directional score equation for a maximum over actual circular genomes, assuming the small rational perturbations preserve feasibility. The rational tangent-neighborhood argument is now discharged for every mass-zero, divergence-zero rational direction vanishing off the support. [NonbranchingSupportCycle.lean](../AssemblyP1/NonbranchingSupportCycle.lean) constructs the directed cycle and its uniform law from nonbranching and strong connectivity, without primitivity. [FiniteCategoricalHoeffding.lean](../AssemblyP1/FiniteCategoricalHoeffding.lean) specializes Mathlib Hoeffding to the finite tuple probability model. [UnrestrictedNonbranchingML.lean](../AssemblyP1/UnrestrictedNonbranchingML.lean), **unrestricted_nonbranching_success**, kernel-checks the full nonbranching lower bound on truth maximality, over all circular competitors. [CirculationTangentDimension.lean](../AssemblyP1/CirculationTangentDimension.lean) proves the rational tangent-space dimension lower bound. [FiniteIidAntiConcentration.lean](../AssemblyP1/FiniteIidAntiConcentration.lean) proves that the largest atom of a sum of iid nonconstant finite-support scores tends to zero. [UnrestrictedBranchingLimit.lean](../AssemblyP1/UnrestrictedBranchingLimit.lean), **unrestricted_ML_dichotomy**, proves the complete qualitative dichotomy, including the equivalence of branching and positive edge excess. All these endpoints are kernel-checked with only the standard permitted axioms. The full multivariate polynomial upper rate is now also kernel-checked by **unrestricted_branching_rate**. The independent proof uses [FairCoinAtomBound.lean](../AssemblyP1/FairCoinAtomBound.lean), [FiniteProductMass.lean](../AssemblyP1/FiniteProductMass.lean), [BernoulliInverseCount.lean](../AssemblyP1/BernoulliInverseCount.lean), [PairMaskLaw.lean](../AssemblyP1/PairMaskLaw.lean), [IndependentScoreAntiConcentration.lean](../AssemblyP1/IndependentScoreAntiConcentration.lean), [VectorAtomRate.lean](../AssemblyP1/VectorAtomRate.lean) and [TangentScoreDirections.lean](../AssemblyP1/TangentScoreDirections.lean). It partitions the iid sample into one independent block per score direction, conditions on pair-selection masks and applies an elementary central-binomial bound with an inverse-count expectation. The rate constant may depend on the fixed truth and read length. No full KKT equivalence or matching general lower bound is claimed.
+[UnrestrictedLikelihoodStationarity.lean](../AssemblyP1/UnrestrictedLikelihoodStationarity.lean) kernel-checks the relative-score sufficiency inequality, rational-direction stationarity, the sufficient balanced-potential certificate, and denominator clearing preserving normalization, support and balance. [UnrestrictedRationalRealization.lean](../AssemblyP1/UnrestrictedRationalRealization.lean) proves the realization of rational laws by circular words and the necessary directional score equation for a maximum over actual circular genomes, assuming the small rational perturbations preserve feasibility. The rational tangent-neighborhood argument is now discharged for every mass-zero, divergence-zero rational direction vanishing off the support. [NonbranchingSupportCycle.lean](../AssemblyP1/NonbranchingSupportCycle.lean) constructs the directed cycle and its uniform law from nonbranching and strong connectivity, without primitivity. [FiniteCategoricalHoeffding.lean](../AssemblyP1/FiniteCategoricalHoeffding.lean) specializes Mathlib Hoeffding to the finite tuple probability model. [UnrestrictedNonbranchingML.lean](../AssemblyP1/UnrestrictedNonbranchingML.lean), **unrestricted_nonbranching_success**, kernel-checks the full nonbranching lower bound on truth maximality, over all circular competitors. [CirculationTangentDimension.lean](../AssemblyP1/CirculationTangentDimension.lean) proves the rational tangent-space dimension lower bound. [FiniteIidAntiConcentration.lean](../AssemblyP1/FiniteIidAntiConcentration.lean) proves that the largest atom of a sum of iid nonconstant finite-support scores tends to zero. [UnrestrictedBranchingLimit.lean](../AssemblyP1/UnrestrictedBranchingLimit.lean), **unrestricted_ML_dichotomy**, proves the complete qualitative dichotomy, including the equivalence of branching and positive edge excess. All these endpoints are kernel-checked with only the standard permitted axioms. The full multivariate polynomial upper rate is now also kernel-checked by **unrestricted_branching_rate**. The independent proof uses [FairCoinAtomBound.lean](../AssemblyP1/FairCoinAtomBound.lean), [FiniteProductMass.lean](../AssemblyP1/FiniteProductMass.lean), [BernoulliInverseCount.lean](../AssemblyP1/BernoulliInverseCount.lean), [PairMaskLaw.lean](../AssemblyP1/PairMaskLaw.lean), [IndependentScoreAntiConcentration.lean](../AssemblyP1/IndependentScoreAntiConcentration.lean), [VectorAtomRate.lean](../AssemblyP1/VectorAtomRate.lean) and [TangentScoreDirections.lean](../AssemblyP1/TangentScoreDirections.lean). It partitions the iid sample into one independent block per score direction, conditions on pair-selection masks and applies an elementary central-binomial bound with an inverse-count expectation. The rate constant may depend on the fixed truth and read length. The full rational-potential equivalence is now kernel-checked by [UnrestrictedPotentialCertificate.lean](../AssemblyP1/UnrestrictedPotentialCertificate.lean), **exact_multinomial_max_iff_potential**, via rational balanced-law maximality and integer shortest-walk potentials. Bellman--Ford complexity is not formalized; no matching general branching-rate lower bound is claimed.

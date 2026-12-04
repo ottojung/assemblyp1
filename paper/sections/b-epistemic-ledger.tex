@@ -281,20 +281,28 @@ a subsequence (Remark~\ref{rem:branching-one-direction-sharpness}).
 Unrestricted likelihood has the balanced-flow supremum; a finite
 genome attains it exactly when a rational connected optimizer exists
 (Theorem~\ref{thm:flow-supremum-attainment}).
-& Paper proof; rational realization component kernel-checked.\par
-\LeanProof{UnrestrictedRationalRealization}{rational_law_realized}\\
+& Kernel-checked, including density, positive finite log supremum,
+and exact multinomial attainment.\par
+\LeanProof{RationalBalancedDensity}{real_balanced_eq_closure}\par
+\LeanProof{UnrestrictedFlowSupremum}{flowLogScore_eq_counts}\par
+\LeanProof{UnrestrictedFlowSupremum}{unrestricted_log_supremum}\par
+\LeanProof{UnrestrictedFlowSupremum}{unrestricted_multinomial_log_supremum}\par
+\LeanProof{UnrestrictedFlowSupremum}{multinomial_max_exists_iff_rational_connected}\\
 \addlinespace
 A specified genome is an unrestricted ML maximizer exactly when its
 rational potential system is feasible
 (Theorem~\ref{thm:unrestricted-kkt-certificate}).
-& Paper proof; sufficient potential inequality and necessary
-support stationarity kernel-checked.\par
-\LeanProof{UnrestrictedLikelihoodStationarity}{product_le_of_potential_certificate}\par
-\LeanProof{UnrestrictedRationalRealization}{score_zero_of_unrestricted_ML}\\
+& Kernel-checked mathematical equivalence; Bellman--Ford complexity is a paper argument.\par
+\LeanProof{UnrestrictedPotentialCertificate}{exact_multinomial_max_iff_potential}\\
 \addlinespace
-For balanced empirical read counts, unrestricted attainment is equivalent
-to connected observed support (Proposition~\ref{prop:balanced-sample-attainment}).
-& Paper proof, independently checked finite examples.\\
+For balanced empirical read counts, the empirical law uniquely maximizes
+likelihood, and unrestricted attainment is equivalent to connected observed
+support (Proposition~\ref{prop:balanced-sample-attainment}).
+& Kernel-checked, including real-law uniqueness and the exact multinomial
+genome-attainment criterion.\par
+\LeanProof{BalancedSampleAttainment}{empirical_product_optimal}\par
+\LeanProof{BalancedSampleAttainment}{empirical_product_tie_iff}\par
+\LeanProof{BalancedSampleAttainment}{balanced_multinomial_attainment_iff_connected}\\
 \addlinespace
 Some finite samples have no unrestricted finite-genome ML maximizer,
 including an irrational optimal flow
