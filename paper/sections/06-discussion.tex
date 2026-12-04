@@ -262,13 +262,11 @@ apart from the truth itself. Beyond that time the true
 rotation class is the unique MAP estimate.
 \end{proof}
 
-The prior summability and MAP attainment are kernel-checked in
-\path{AssemblyP1/LengthPriorMAP.lean}; the iid stream model,
-first-hit and weighted Hellinger arguments, and the full
-fixed-truth consistency theorem are kernel-checked in
-\path{AssemblyP1/IidStreamMeasure.lean},
-\path{AssemblyP1/CountableMAPConsistency.lean}, and
-\path{AssemblyP1/GeometricMAPConsistency.lean}.
+The Lean module \texttt{LengthPriorMAP} verifies prior
+summability and MAP attainment. The module \texttt{IidStreamMeasure}
+constructs the iid stream model. The first-hit and weighted Hellinger
+arguments are checked in \texttt{CountableMAPConsistency}, and the
+fixed-truth consistency theorem in \texttt{GeometricMAPConsistency}.
 
 
 This is an explicit \emph{prior-dependent} solution,
