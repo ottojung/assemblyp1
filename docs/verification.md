@@ -152,9 +152,9 @@ internally. The two propositions are **not interchangeable**.
   so this is a positive rate, not a practical sample-depth estimate. The bound
   is on the probability of exact-ML error, not on the likelihood, and it does
   not make per-truth finite-sample success monotone.
-  A sharper paper-level theorem and matching de Bruijn family now
-  prove Theta(1/B) worst-case separation; the best constant
-  and Lean formalization remain open.
+  The sharper 1/(64B) theorem is now kernel-checked; the matching de Bruijn
+  family is a paper proof of Theta(1/B) worst-case separation.
+  The best constant and formalization of the matching family remain open.
 - **Historical filenames:** Some files retain issue-numbered names for
   repository traceability. The paper instead uses theorem names and this
   index preserves the exact paths needed to reproduce them.
@@ -339,15 +339,13 @@ The theorem is not claimed as a new Lean declaration.
 
 Paper Proposition prop:p2-linear-rate improves the uniform
 primitive-P2 **oriented** finite-iid Hellinger separation
-from the existing Lean-checked 1/(8 B^4) to the mathematically
-proved 1/(64 B). The resulting exact ML error bound is
+from the existing Lean-checked 1/(8 B^4) to the kernel-checked 1/(64 B). The resulting exact ML error bound is
 N_C * exp(-n/(64B)). The proof uses the already Lean-checked
 P2 (L-1)-mer multiplicity cap, the L>G case handled by
 primitivity, and a finite angular gap among the three
 positive multiplicity ratios {1/2, 1, 2}.
 
-**Proof status:** this improved linear estimate is mathematical,
-not yet a standalone Lean theorem. Its optimal constant remains open; a matching de Bruijn
+**Proof status:** [PrimitiveP2LinearSeparation.lean](../AssemblyP1/PrimitiveP2LinearSeparation.lean) kernel-checks **primitiveP2_linear_gap**, **linear_error_bound**, and **linear_confidence_bound**, using the determinant proof in [SmallCountHellinger.lean](../AssemblyP1/SmallCountHellinger.lean). Its optimal constant remains open; a matching de Bruijn
 upper family (paper Proposition prop:p2-linear-sharpness) shows
 that the exponent 1 is sharp even for fixed alphabet size.
 See [proof and scope](primitive-p2-linear-rate.md) and

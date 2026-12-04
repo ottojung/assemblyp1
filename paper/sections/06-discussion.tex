@@ -166,10 +166,11 @@ likelihood-error bound. Together with primitive-P2
 population uniqueness and the length bound, it applies
 to the \emph{entire} oriented primitive-P2 class
 (Corollary~\ref{cor:p2-finite-recovery-all}).
-The sharp paper-level separation rate is proved in
+The sharp separation order is proved in
 Propositions~\ref{prop:p2-linear-rate} and
-\ref{prop:p2-linear-sharpness}; the weaker bound is
-Lean-checked (Table~\ref{tab:ledger}).
+\ref{prop:p2-linear-sharpness}; the linear lower bound and
+its recovery guarantee are Lean-checked, while the matching
+construction remains paper-level (Table~\ref{tab:ledger}).
 The resulting explicit sample bound is quadratic in
 $B=2q^{L-1}$ for fixed alphabet size, because the
 finite-class union bound must cover exponentially many
@@ -604,7 +605,7 @@ are distinct ingredients of finite-read reliability. For primitive-P2 truths,
 a length bound below twice the true length excludes every
 nonrotational competitor with the same read law. Restricting both truth and competitors by P2
 gives exponential finite-sample recovery, with
-sharper paper-proved separation bounds
+linear separation bounds
 (Propositions~\ref{prop:p2-linear-rate}
 and~\ref{prop:p2-linear-sharpness}).
 A geometric length prior also produces an
