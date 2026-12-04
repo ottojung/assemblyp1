@@ -17,6 +17,19 @@
   multinomial comparisons. Both the joint and conditional known-length
   bounds (including the exponential simplification) and the unrestricted
   failure rate and limit are proved directly.
+- [ResearchRecovery.lean](../AssemblyP1/ResearchRecovery.lean) proves finite
+  genome-family recovery, almost-sure strict likelihood superiority over
+  identifiable alternatives, full primitive-P2 recovery and uniform rates,
+  and convergence of approximately optimal genome read laws.
+- [ResearchOrientedRigidity.lean](../AssemblyP1/ResearchOrientedRigidity.lean)
+  proves positive mass-G circulation rigidity and source-oriented circuit
+  recovery (both candidates on the actual observed graph, spectrum and both
+  likelihood equalities, and rotation).
+- [ResearchMolecules.lean](../AssemblyP1/ResearchMolecules.lean) states and
+  refutes the general reverse-complement full-overlap molecule conjectures,
+  including both exact multinomial and fixed-N objectives and the stronger
+  per-occurrence premise. The encoding and candidate's own walk flow are
+  checked; this uses the literal historical four-distinct-endpoint predicate.
 - [Headlines.lean](../AssemblyP1/Headlines.lean) is the public entry point.
   Legacy aliases and concrete certificate names are retained for compatibility.
 - [ExactReadLikelihood.lean](../AssemblyP1/ExactReadLikelihood.lean) defines

@@ -90,6 +90,10 @@ Historical bridging also permits the strict reverse-complement
 molecule/flow witnesses $W_1,W_2$
 (Theorems~\ref{thm:cex-historical-W1}, \ref{thm:cex-historical-W2}).
 & \LedgerStatus{thm-cex-historical-W1}{kernel} in the specified flow model.\par
+\LeanProof{ResearchMolecules}{historical_molecule_conjecture_false}\par
+\LeanProof{ResearchMolecules}{historical_molecule_binomial_conjecture_false}\par
+\LeanProof{ResearchMolecules}{historical_molecule_per_occurrence_conjecture_false}\par
+\LeanProof{ResearchMolecules}{historical_molecule_per_occurrence_binomial_conjecture_false}\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{W1.w1_historical_literal_se62_flow_counterexample}\par
 \LeanProof{HistoricalCoverageSameLengthWitnesses}{W2.w2_historical_literal_se62_flow_counterexample}\\
 \addlinespace
@@ -126,15 +130,14 @@ Placement-feasible oriented truth has a rigid same-length positive
 circulation; shared-spectrum objectives tie
 (Theorem~\ref{thm:rigidity}, Corollary~\ref{cor:same-length-zero}).
 & \LedgerStatus{thm-rigidity}{kernel}.\par
-\LeanProof{OrientedFinalRigidity}{oriented_same_length_spectrum_rigidity}\par
+\LeanProof{ResearchOrientedRigidity}{placement_circulation_rigidity}\par
 \LeanProof{OrientedFinalRigidity}{spectrum_objective_tie}\\
 \addlinespace
 Same-length genuine oriented candidates, with truth candidacy and the
 realized placement predicate, tie and are rotations of the truth
 (Theorem~\ref{thm:maximizer}, Corollary~\ref{cor:same-length-rotation}).
 & \LedgerStatus{thm-maximizer}{kernel}; the paper also gives a proof sketch.\par
-\LeanProof{SameLength62Maximizer}{informationFeasible_62_maximizer_of_exact_R}\par
-\LeanProof{SameLength62Uniqueness}{unique_62_maximizer_up_to_rotation}\\
+\LeanProof{ResearchOrientedRigidity}{placement_circuit_recovery}\\
 \addlinespace
 Placement-based fixed-length exact and fixed-reference binomial ML
 counterexamples exist outside the shared-support restriction
@@ -204,7 +207,8 @@ Finite identifiable families admit an exponentially decaying ML error
 upper bound (Theorem~\ref{thm:finite-recovery}).
 & \LedgerStatus{thm-finite-recovery}{kernel}.\par
 \LeanProof{FiniteReadRecovery}{eventProb_pairwise}\par
-\LeanProof{FiniteReadRecovery}{eventProb_wrong_le_sum}\\
+\LeanProof{FiniteReadRecovery}{eventProb_wrong_le_sum}\par
+\LeanProof{ResearchRecovery}{finite_family_error_bound}\\
 \addlinespace
 Conditioning the finite-family ML error bound on successful bridging
 costs at most the reciprocal of the bridging probability
@@ -216,14 +220,14 @@ Exact ML on a finite identifiable family is eventually correct almost
 surely; fixed-sample error probability tends to zero
 (Proposition~\ref{prop:strong-consistency}).
 & \LedgerStatus{prop-strong-consistency}{kernel} on an iid stream.\par
-\LeanProof{CountableMAPConsistency}{ae_finite_ML_consistent}\par
-\LeanProof{CountableMAPConsistency}{finite_ML_error_tendsto_zero}\\
+\LeanProof{ResearchRecovery}{finite_family_strong_consistency}\par
+\LeanProof{ResearchRecovery}{finite_family_error_tends_to_zero}\\
 \addlinespace
 Approximate log-likelihood maximizers with sublinear additive error
 have almost-sure read-law consistency even without a length bound
 (Theorem~\ref{thm:approx-read-law-consistency}).
 & \LedgerStatus{thm-approx-read-law-consistency}{kernel} for almost-sure log-regret consistency; measurable approximate selection is constructed in the text.\par
-\LeanProof{ConceptualReadLaw}{approximate_law_consistency}\par
+\LeanProof{ResearchRecovery}{approximate_genome_read_law_consistency}\par
 \LeanProof{ConceptualIidLaw}{ae_empirical_convergence}\par
 \LeanProof{ConceptualIidLaw}{ae_log_regret_consistency}\\
 \addlinespace
@@ -233,23 +237,23 @@ exponential-confidence recovery
 (Theorem~\ref{thm:p2-finite-class},
 Corollary~\ref{cor:p2-finite-recovery-all}).
 & \LedgerStatus{thm-p2-finite-class}{kernel}.\par
-\LeanProof{PrimitiveP2FiniteClass}{primitive_P2_len_le}\par
+\LeanProof{ResearchRecovery}{primitive_p2_length_bound}\par
 \LeanProof{PrimitiveP2FiniteClass}{primitiveP2Class_finite}\par
-\LeanProof{PrimitiveP2FiniteClass}{all_primitiveP2_ML_confidence}\\
+\LeanProof{ResearchRecovery}{primitive_p2_recovery}\\
 \addlinespace
 A uniform Hellinger gap yields explicit primitive-P2 recovery
 (Theorem~\ref{thm:p2-uniform-rate}).
 & \LedgerStatus{thm-p2-uniform-rate}{kernel}.\par
-\LeanProof{PrimitiveP2UniformSeparation}{primitiveP2_exponential_error_bound}\par
-\LeanProof{PrimitiveP2UniformSeparation}{primitiveP2_ML_confidence_explicit}\\
+\LeanProof{ResearchRecovery}{primitive_p2_uniform_error_bound}\par
+\LeanProof{ResearchRecovery}{primitive_p2_uniform_confidence}\\
 \addlinespace
 The sharper primitive-P2 Hellinger gap is at least $1/(64B)$,
 with error bound $N_C e^{-n/(64B)}$
 (Proposition~\ref{prop:p2-linear-rate}).
 & \LedgerStatus{prop-p2-linear-rate}{kernel}.\par
-\LeanProof{PrimitiveP2LinearSeparation}{primitiveP2_linear_gap}\par
-\LeanProof{PrimitiveP2LinearSeparation}{linear_error_bound}\par
-\LeanProof{PrimitiveP2LinearSeparation}{linear_confidence_bound}\\
+\LeanProof{ResearchRecovery}{primitive_p2_linear_gap}\par
+\LeanProof{ResearchRecovery}{primitive_p2_linear_error_bound}\par
+\LeanProof{ResearchRecovery}{primitive_p2_linear_confidence}\\
 \addlinespace
 A de Bruijn construction attains gap at most $1/B$, proving sharp
 order $\Theta(1/B)$

@@ -1,3 +1,6 @@
+import AssemblyP1.ResearchRecovery
+import AssemblyP1.ResearchMolecules
+import AssemblyP1.ResearchOrientedRigidity
 import AssemblyP1.ResearchAnswers
 import AssemblyP1.ResearchPopulation
 import AssemblyP1.ResearchStatistics
@@ -22,7 +25,7 @@ Start with ResearchQuestions.lean and ResearchAnswers.lean for the general
 finite conjectures and their explicit answers, and ResearchPopulation.lean
 for population identifiability. ResearchStatistics.lean gives the exact
 multinomial probability and limit statements. The older names below remain compatibility
-entry points for concrete certificates and technical endpoints.
+entry points for concrete certificates and technical endpoints.\nResearchRecovery.lean gives finite and whole-class genome recovery and\napproximate likelihood consistency. ResearchMolecules.lean gives the\nreverse-complement circuit refutations, with a faithful molecule encoding.\nResearchOrientedRigidity.lean gives the positive source-oriented circuit result.
 
 The following named wrappers refer *only* to fully kernel-checked existing
 Lean theorem endpoints, without altering their hypotheses or conclusions.
@@ -68,6 +71,20 @@ theorem primitive_p2_population_theorem (α : Type) [Fintype α] [DecidableEq α
 theorem one_sided_length_theorem (α : Type) [Fintype α] [DecidableEq α] :
     ResearchPopulation.OneSidedLengthIdentifiability α :=
   ResearchPopulation.one_sided_length_identifiability α
+
+/-- The positive placement-based result in the actual source-oriented circuit model. -/
+theorem oriented_circuit_recovery (α : Type) [Fintype α] [DecidableEq α] :
+    ResearchOrientedRigidity.PlacementCircuitRecovery α :=
+  ResearchOrientedRigidity.placement_circuit_recovery
+
+/-- Reverse-complement molecules do not rescue same-length ML maximality. -/
+theorem molecule_conjecture_false : ¬ ResearchMolecules.HistoricalMoleculeImpliesML :=
+  ResearchMolecules.historical_molecule_conjecture_false
+
+/-- Even the extra per-occurrence restriction does not rescue molecule ML. -/
+theorem molecule_per_occurrence_conjecture_false :
+    ¬ ResearchMolecules.HistoricalMoleculePerOccurrenceImpliesML :=
+  ResearchMolecules.historical_molecule_per_occurrence_conjecture_false
 
 /-- The realized read placements obey the full source-faithful information
 predicate, yet the true fixed-length genome is not an exact-ML maximizer. -/
