@@ -244,7 +244,7 @@ over a growing-genome bridging threshold.
 
 ## Balanced-flow supremum and exact attainability
 
-\`thm:flow-supremum-attainment\` gives a paper-level
+\`thm:flow-supremum-attainment\` gives a kernel-checked
 characterization of unrestricted exact multinomial likelihood.
 The supremum over all finite circular genomes equals the
 attained maximum of the concave log-likelihood over the compact
@@ -272,8 +272,7 @@ eight 3-mers, enumerates connected and disconnected balanced
 flows, spells all 114 connected cases, verifies finite
 non-attainment for the disconnected two-loop witness,
 and constructs connected, full-support rational
-approximants. The general real-flow density and supremum theorem remains
-a paper proof. The balanced-sample criterion is proved by
+approximants. The general theorem is proved in [RationalBalancedDensity.lean](../AssemblyP1/RationalBalancedDensity.lean) (**real_balanced_eq_closure**) and [UnrestrictedFlowSupremum.lean](../AssemblyP1/UnrestrictedFlowSupremum.lean) (**flowLogScore_eq_counts**, **unrestricted_log_supremum**, **unrestricted_multinomial_log_supremum**, **multinomial_max_exists_iff_rational_connected**). The density proof uses integer path-divergence correction rather than assuming cycle decomposition. The balanced-sample criterion is proved by
 **empirical_product_optimal**, **empirical_product_tie_iff**,
 **balanced_max_iff_empirical**, and
 **balanced_multinomial_attainment_iff_connected**.

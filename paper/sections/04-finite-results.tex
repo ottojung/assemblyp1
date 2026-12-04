@@ -1144,7 +1144,12 @@ non-attainment if \emph{another} maximizing flow is
 rational and connected. The theorem therefore uses
 the existence of at least one suitable optimizer,
 not a condition on an arbitrarily chosen one.
-The proof is mathematical rather than Lean-formalized.
+The theorem is also kernel-checked. The formal proof obtains density
+by correcting rational approximations along integer walks to a root,
+then uses compactness of the real balanced polytope and continuity
+of the sample product. The extended logarithm and multinomial factor
+preserve the positive optimum. The exact endpoints are linked in
+Appendix~\ref{app:ledger}.
 
 
 
