@@ -1,26 +1,22 @@
 \section{Finite results: rigidity, reweighting, and the source predicate}
 \label{sec:finite}
 
-The central quantitative result is
-Theorem~\ref{thm:unrestricted-branching-rate}: the exponent
-$(|E|-|V|)/2$ comes from the dimension of the balanced-flow
-space of the truth's observed-support graph. For every fixed truth with branching oriented read overlaps,
-the probability that the truth is an unrestricted exact-ML
-maximizer tends to \emph{zero}. Conversely, with nonbranching
-support it tends to one exponentially fast
-(Proposition~\ref{prop:unrestricted-nonbranching-converse}).
-The culprit in the branching case is the freedom to adjust
-a candidate's read frequencies by increasing its length.
-These statements concern whether the truth is \emph{a}
-maximizer, not uniqueness among genomes of different lengths.
+We first prove the affirmative fixed-length, full-overlap answer to
+the historical bridging question, then examine the effects of relaxing
+its assumptions. The combinatorial steps are support completeness from feasibility under
+the historical predicate, rigidity of the complete read counts, and
+uniqueness of their circular spelling up to rotation.
 
-First we identify the same-length setting where this freedom
-vanishes. We prove rigidity of complete read counts under
-repeat-bridging conditions, and then distinguish three sources
-of counterexamples: a truth excluded from the candidate set,
-unrestricted genome length, and reverse-complement molecule
-observations. The latter satisfy the historical matched-string
-bridging predicate (Appendix~\ref{app:molecular-flow}).
+We subsequently distinguish failure mechanisms: excluding the truth
+from the candidate set, allowing a same-length candidate to introduce
+unobserved read types, unrestricted genome length, and collapsing strand
+orientation. The unrestricted quantitative result
+(Theorem~\ref{thm:unrestricted-branching-rate}) shows that with branching
+oriented support, the probability that the truth maximizes likelihood
+over all lengths tends to zero, while nonbranching support gives
+exponentially high probability of maximality. These are extensions to a
+different candidate universe, not counterexamples to the affirmative
+fixed-length theorem.
 
 \subsection{Same-length oriented circulation rigidity}
 
@@ -42,10 +38,14 @@ Calling the candidate \emph{genuine} excludes disconnected
 flows that do not spell a single genome; this oriented proxy
 is not identified with the full physical bidirected MB09 model. These restrictions ---
 oriented reads, equal candidate length, and the full-overlap support proxy ---
-are \projchoice{} additions of this paper; they are not supplied by the
-published sentence, and the counterexamples of
-Section~\ref{sec:finite:length} show why equal length is essential;
-$AABB\to ABAB$ independently demonstrates the need for truth candidacy.
+are \projchoice{} specifications of this paper; the known-length choice
+has the historical motivation discussed in Section~\ref{sec:open}, but
+the published sentence does not fix the full candidate class. The
+counterexamples in Section~\ref{sec:finite:length} show why equal length
+is essential;
+$AABB\to ABAB$ independently demonstrates the need for truth candidacy
+under the weaker sampled-placement predicate; the historical predicate
+will instead allow us to derive it from full-overlap feasibility.
 
 \begin{definition}[Window-support graph]
 \label{def:graph}
@@ -283,20 +283,130 @@ that classical theorem as an axiom.
 
 \kernelcheck{}
 
-\begin{corollary}[Historical matched-string, oriented same-length uniqueness]
+\begin{proposition}[Historical bridging and full-overlap feasibility force complete support]
+\label{prop:historical-feasible-support}
+Let $2\le L\le G=|S|$, and suppose $\mathcal W$ is a nonempty subset of
+the oriented length-$L$ read support of the circular truth $S$ satisfying
+$I_s^{\mathrm{match}}(S,\mathcal W)$. If the full-overlap graph on
+$\mathcal W$ is strongly connected on its incident vertices, then
+$\mathcal W=\supp\spec_L(S)$.
+In particular, if any circular word $D$ has complete length-$L$ read
+support exactly $\mathcal W$, then every distinct truth read type
+has been observed. No equality of genome lengths is required for this
+implication.
+\end{proposition}
+
+\begin{proof}
+Write $K=L-1$ and let $X_S$ be the directed length-$K$ window graph
+of Definition~\ref{def:graph}. Historical all-triple bridging implies that
+every length-$K$ window occurs at most twice in $S$: three distinct
+occurrences would form a triple too long for a length-$L$ read to bridge.
+Thus each vertex is visited once or twice by the truth's circular walk,
+and each edge has multiplicity one or two. If $X_S$ is a directed cycle,
+the only nonempty strongly connected subset of its edges that can support
+a positive circulation is the entire cycle. Here and below we require
+that the incident vertices of the nonempty observed graph have a directed
+closed walk through all observed edges; for a strongly connected graph
+this is automatic.
+
+Suppose instead that $X_S$ is branching. Edges of multiplicity two form
+vertex-disjoint directed paths: at either endpoint of such an edge the
+corresponding incoming or outgoing direction has no other edge, since
+the total incident multiplicity in that direction is at most two.
+They cannot form a directed cycle unless the entire strongly connected
+graph is that cycle. Include as a path of length zero each twice-visited
+vertex incident to no double edge. The resulting paths partition all
+twice-visited vertices.
+
+Each such path of $r$ double edges is traversed exactly twice in the
+truth walk, giving two copies of the same word of length $K+r$.
+The preceding bases of these copies differ, because their first vertex
+has two distinct incoming edges; the following bases differ at their
+last vertex for the symmetric reason. Thus the copies form a maximal
+repeat pair. These words have length less than $G$: equality of a
+whole circular turn at two distinct starts would make $S$ periodic,
+and the cap of two visits per vertex would then force its graph to be
+a directed cycle. Collapse each double-edge path to a single label in
+the circular walk, retaining the once-visited vertices as individual
+labels. Each label occurs once or twice, and distinct twice-occurring
+labels have noninterleaving occurrence pairs. Otherwise the corresponding
+maximal repeats of length at least $K$ would interleave, and neither
+could be bridged, contrary to (H2).
+
+A nonempty strongly connected observed edge set induces a nonempty
+strongly connected edge set in the collapsed graph. Indeed, selecting
+any internal edge of a double-edge path forces selection of the entire
+path and an entering and leaving edge; selecting an edge incident to
+either end of the path likewise forces the path. These implications
+follow from the unique incoming or outgoing edge at each internal
+vertex, and the requirement that every selected edge lie on a closed
+walk of selected edges. Edges of the collapsed graph are exactly the
+original once-traversed edges, each appearing once in the collapsed
+truth walk. If the observed set is proper, at least one such edge is
+omitted; if all were selected, every double-edge path would be forced.
+
+Take a maximal consecutive run of omitted edges in the collapsed
+truth walk, between two selected edges. Let $X$ be its starting label
+and $Y$ its ending label. The preceding selected edge enters $X$,
+so strong connectivity requires a selected outgoing edge from $X$.
+Its outgoing edge at the start of the run is omitted. Therefore $X$
+occurs twice, and its outgoing edge at the second occurrence is selected.
+The run ends no later than that occurrence. If $Y\ne X$, then $Y$
+lies strictly between the two occurrences of $X$. By noninterleaving,
+every label occurring in that open interval has all its occurrences
+there. In the collapsed graph, the only edge entering that interval
+from $X$ or from outside is the first edge of the omitted run.
+It follows that no selected path from $X$ to $Y$ exists, a contradiction
+since the following selected edge leaves $Y$. Hence the omitted run
+ends at the second occurrence of $X$. Every interior label has all
+its occurrences in that interval, so none of its incident external
+edges is selected. No internal double edge of an interior path can
+be selected either, since it would force such an external edge.
+
+Return to the uncollapsed truth. Let $t$ and $t+d$ be the starts of
+the two copies of the maximal repeated word for $X$, and let $r$
+be the number of its double edges. Use a cyclic lift with $0<d<G$.
+The omitted run is now a nonempty consecutive interval of missing
+read starts $t+r,\ldots,t+d-1$. Put $h=d-r$. Historical coverage (H1)
+implies $1\le h\le L-2=K-1$. The identical copies have length
+$\ell=K+r$, so $\ell-d=K-h>0$. Their overlap implies three equal
+length-$(K-h)$ words at starts $t,t+d,t+2d$: equality of the two
+length-$\ell$ words first gives equality at offset zero and then at
+offset $d$. These starts are distinct modulo $G$. The only possible
+collision would be $2d=G$, but since $\ell>d$, equality of the two
+copies would then make $S$ periodic and its graph a cycle.
+The middle copy of this literal triple must be bridged by an observed
+length-$L$ read starting strictly before $t+d$, at backward distance
+at most $L-(K-h)-1=h$. All those starts belong to the omitted interval.
+This contradicts (H2), completing the proof.
+\end{proof}
+
+\statusline{New paper-level proof. The finite independent verifier
+checks the support implication on small circular genomes; neither the
+historical adapter nor this support-feasibility proposition is claimed
+as an end-to-end Lean theorem.}
+
+\begin{corollary}[Affirmative fixed-length answer under historical bridging]
 \label{cor:historical-oriented-same-length}
 Suppose $2\le L\le G=|S|$ and the observed read strings
 $\mathcal W$ satisfy the historical
 $I_s^{\mathrm{match}}(S,\mathcal W)$
 (Definition~\ref{def:historical-match}).
-Suppose also that $S$ and a same-length oriented candidate $D$
-are both genuine complete-support candidates:
-$\mathcal W=\supp\spec_L(S)=\supp\spec_L(D)$ and $|D|=G$.
-Then $\spec_L(D)=\spec_L(S)$, so their spectrum-based
-likelihoods tie. Moreover $D$ is a rotation of $S$.
+If a same-length oriented circular candidate $D$ exists with
+$\supp\spec_L(D)=\mathcal W$ and $|D|=G$, then
+$\mathcal W=\supp\spec_L(S)$,
+$\spec_L(D)=\spec_L(S)$ and $D$ is a rotation of $S$.
+Equivalently, whenever $\mathcal C_{G,\mathcal W}$ is nonempty,
+it consists of exactly the truth's rotation class; the exact and
+fixed-$N=G$ binomial objectives both recover it for every such sample.
+The truth need not be separately assumed admissible. If the observed
+support is incomplete, the class is empty rather than incorrectly
+selecting a different genome.
 \end{corollary}
 \begin{proof}
-We use the \emph{literal all-occurrences} clause (H2) of
+The full-overlap graph of the candidate $D$ is strongly connected,
+so Proposition~\ref{prop:historical-feasible-support} gives
+$\mathcal W=\supp\spec_L(S)$. We use the \emph{literal all-occurrences} clause (H2) of
 Definition~\ref{def:historical-match}: every copy of
 \emph{each} triple repeat must be strictly straddled by a
 matched observed read. A length-$L$ read can strictly
@@ -329,13 +439,120 @@ support graph. Consequently $D\sim S$.
 
 This paper-level adapter does \emph{not} assert the false
 implication $I_s^{\mathrm{match}}\Rightarrow\Is$.
-The equal-length, oriented-read and complete-support
-requirements remain additional. The historical molecule
+The equal-length and oriented-read restrictions remain additional.
+The candidate's support must equal the observed set; by
+Proposition~\ref{prop:historical-feasible-support}, historical
+bridging and nonempty candidacy then force the same support for
+the truth. The historical molecule
 counterexamples use different read types and a bidirected
 candidate model (Appendix~\ref{app:molecular-flow}).
 
 Equal length is also an independent, essential restriction; see
-Section~\ref{sec:finite:length}.
+Section~\ref{sec:finite:length}. The next examples show that the
+complete-support boundary is substantive even when length and
+orientation are kept fixed.
+
+\subsubsection{Known length alone is insufficient under historical bridging}
+
+\begin{theorem}[Same-length oriented historical counterexample with complete observations]
+\label{thm:cex-historical-oriented-extra-support}
+Let $L=3$ and let the circular truth and competitor be
+$S=\texttt{AAACCACC}$ and $D=\texttt{AAAACACC}$, both of length $8$.
+Observe the read multiset
+\[
+ x(\texttt{AAA})=3,\qquad
+ x(\texttt{AAC})=x(\texttt{ACC})=x(\texttt{CCA})
+ =x(\texttt{CAC})=x(\texttt{CAA})=1.
+\]
+Then the historical matched-string coverage and bridging predicate
+holds, every read type of the truth is observed, and the competitor
+contains every observed read type. Nevertheless,
+\[
+ \frac{\Lik_{\mathrm{ex}}(D;x)}{\Lik_{\mathrm{ex}}(S;x)}=2>1.
+\]
+The fixed-$N=8$ binomial surrogate also favors $D$.
+The competitor is excluded from the affirmative theorem because it
+introduces the unobserved read type $\texttt{ACA}$, although it can
+be spelled by a spanning closed walk in the raw positive-overlap
+read graph.
+\end{theorem}
+\begin{proof}
+The truth's circular windows, in start order, are
+$\texttt{AAA},\texttt{AAC},\texttt{ACC},\texttt{CCA},
+\texttt{CAC},\texttt{ACC},\texttt{CCA},\texttt{CAA}$.
+Thus every start matches an observed read, establishing (H1).
+Each length-two window of the truth occurs at most twice:
+the counts of $\texttt{AA},\texttt{AC},\texttt{CC},\texttt{CA}$
+are all two. No longer window can occur three times either,
+so all literal triple occurrences have length one. Every such
+copy is bridged by the observed window beginning one base earlier.
+Every length-one maximal repeat is likewise bridged.
+The only maximal pairs of length at least two are
+$\texttt{AA}$ at starts $0,1$ and $\texttt{ACCA}$ at starts $2,5$.
+They do not interleave in cyclic order, so (H2) holds,
+even with the source's shared-endpoint interleaving convention.
+
+The multiplicities of $\texttt{AAA},\texttt{ACC},\texttt{CCA}$
+are respectively $(1,2,2)$ in $S$ and $(2,1,1)$ in $D$;
+the other observed types have multiplicity one in both.
+With equal length the exact ratio is
+$2^3(1/2)(1/2)=2$. All sample words occur in the truth,
+so the observation has positive probability.
+With all zero-count factors retained, the binomial ratio is
+$2(6/7)^5(7/6)^{14}(7/8)^8
+=(7/3)(49/48)^8>1$.
+
+In $D$ the observed matches occur at starts $0,1,2,4,5,6,7$.
+Consecutive circular matches have start advances one or two;
+in particular, $\texttt{AAC}$ at start $2$ and $\texttt{CAC}$
+at start $4$ overlap by the single letter $\texttt{C}$.
+The closed walk through these starts visits every observed type
+and spells $D$, with total advance $8$. The truth similarly
+has a spanning walk through all eight starts. Hence even a
+known-length spanning-walk restriction on the raw oriented graph
+with all positive overlaps does not suffice. No identification
+with a particular historical transitive reduction is needed.
+\end{proof}
+
+\begin{proposition}[Same-length oriented historical failure with partial observed support]
+\label{prop:cex-historical-oriented-partial}
+Let $L=4$, $S=\texttt{AAAACCACC}$ and $D=\texttt{AAAAACACC}$,
+both of length $9$. Observe $\texttt{AAAA}$ twice and each of
+$\texttt{AAAC},\texttt{ACCA},\texttt{CACC},\texttt{CCAA},
+\texttt{CAAA}$ once. Then historical bridging holds, but the
+exact likelihood ratio in favor of $D$ is $2$.
+\end{proposition}
+\begin{proof}
+The matching starts in $S$ are $0,1,3,5,6,7,8$, whose cyclic gaps
+are at most two, so (H1) holds. The only length-two triple word
+is $\texttt{AA}$, at starts $0,1,2$; each is straddled by the
+observed window starting one base before it. No length-three
+word occurs three times. Every length-one copy is straddled
+by at least one matching window beginning one or two bases
+before it. Thus all literal triples are bridged.
+The only maximal repeat of length two is the $\texttt{AA}$
+pair at starts $0,2$, so every maximal repeat of length at most
+two is bridged as well; the only longer maximal repeat pairs are $\texttt{AAA}$ at
+starts $0,1$ and $\texttt{ACCA}$ at starts $3,6$, which do not
+interleave. This verifies (H2).
+Among observed words, the $\texttt{AAAA}$ multiplicity increases
+from one to two, and $\texttt{ACCA}$ decreases from two to one;
+all others remain one. Thus the ratio is $2^2/2=2$.
+The truth types $\texttt{AACC}$ and $\texttt{CCAC}$ are unobserved.
+For the fixed-$N=9$ binomial surrogate the zero-count factors for
+these two lost types cancel those for the two new types
+$\texttt{AACA}$ and $\texttt{ACAC}$; the ratio is
+$2(7/8)^5(8/7)^6=16/7$.
+Both genomes have spanning closed walks on the raw positive-overlap
+read graph: their cyclic matching starts are the above set for $S$
+and $0,1,2,5,6,7,8$ for $D$, with all advances at most three.
+\end{proof}
+
+These are paper-level finite proofs with an independent exact verifier,
+not new Lean theorems. In both examples the same-length competitor has
+larger support than the observed set (and in the second case the truth
+also has unobserved types). They do not refute the fixed-length
+full-overlap result or establish a failure inside its candidate class.
 
 \begin{proposition}[Beatability criterion]
 \label{prop:beatability}
@@ -1374,10 +1591,13 @@ technicality to discard.
 
 \subsection{Scope summary}
 
-The positive theorem requires equal-length oriented candidates with
-the truth's complete read support; it is not an unrestricted ML
-statement. The exact oriented counterexamples show that dropping
-truth candidacy or the length restriction permits strict failures.
+The historical positive theorem requires equal-length oriented candidates
+with exactly the observed full-overlap support, and a nonempty candidate
+class. It derives completeness of the truth support; it is not an
+unrestricted ML statement. Dropping truth candidacy under the weaker
+sampled-placement predicate permits failure. Allowing unobserved candidate
+read types or relaxing the length restriction permits strict failures even
+under the historical matched-string predicate.
 The reverse-complement and bidirected-flow variants require
 different objectives and feasible sets. A full comparison of those
 variants is recorded in Table~\ref{tab:finite} in

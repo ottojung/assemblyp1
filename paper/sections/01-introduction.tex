@@ -31,7 +31,9 @@ Two questions arise from the same data. \emph{Reconstruction} asks which
 sequence the pieces fit together to form. \emph{Maximum likelihood} asks
 which candidate sequence would have been most likely to generate the
 particular collection of pieces we happened to observe. These are related,
-but they are not the same question.
+but they are not the same question. We prove that they agree under
+a fixed-length, oriented, complete-support formulation of the bridging
+question, and identify precisely where that agreement breaks down.
 
 \subsection{Why overlaps sometimes reveal the genome}
 
@@ -104,22 +106,6 @@ equals $w$ with probability $c/|D|$. For independent reads we multiply
 those probabilities. Uniform \emph{start positions} therefore do not
 mean uniform \emph{read strings}.
 
-The main negative result is stronger than the existence of a misleading
-sample. Whenever the possible reads of a fixed truth form a branching
-overlap graph, the probability that the truth is \emph{an}
-exact-likelihood maximizer over \emph{all} candidate lengths tends
-to zero as more independent reads arrive
-(Theorem~\ref{thm:unrestricted-branching-rate}).
-For nonbranching support, the converse holds with exponentially high
-probability (Proposition~\ref{prop:unrestricted-nonbranching-converse}).
-More observations reveal the read frequencies ever more accurately,
-yet unrestricted candidates can fit the remaining sampling noise
-by growing in length; the explicit construction below uses
-competitors of length proportional to the number of reads.
-Neither conclusion guarantees a \emph{unique} maximizing genome,
-since powers of a circular genome always share its read law.
-To understand how, begin with a small finite-sample effect.
-
 Here is a minimal example. Let $S=\texttt{AAC}$ be the true circular
 genome and $D=\texttt{AAAC}$ a competing genome, with $L=2$:
 
@@ -144,10 +130,11 @@ as the genome's full collection of possible reads.
 This small example illustrates sampling fluctuations, \emph{not} a
 reconstruction theorem: we have not claimed that those one or two reads
 determine $S$. Its exact arithmetic is reproduced by the verifier
-listed in Appendix~\ref{app:reproduction}. Next we show that
-the mismatch can persist even with much stronger structural evidence.
+listed in Appendix~\ref{app:reproduction}. We next show how a
+fixed-length complete-support restriction can eliminate such ambiguity,
+and why relaxing it changes the answer.
 
-\subsection{Bridging can hold when likelihood prefers another genome}
+\subsection{When bridging guarantees maximum likelihood}
 \label{sec:intro:two-questions}
 
 \textcite[Discussion]{shomorony2016} asked whether their
@@ -158,6 +145,37 @@ genome the best explanation of the reads. But reconstruction uses
 their \emph{overlaps}, while likelihood also depends on \emph{how
 often} each kind of read was sampled.
 
+There is a historically motivated reason to begin with a known target
+length. Medvedev and Brudno's implemented likelihood approximation
+uses the supplied genome size \parencite[\S6.1]{medvedev2009}.
+An earlier manuscript of Shomorony et al. also discusses a
+known-length generalized Hamiltonian cycle formulation
+\parencite[Discussion]{shomoronyPreprint}.
+These facts motivate, but do not uniquely determine, the precise
+likelihood universe meant by the published open question. An external
+size parameter in a score is not itself a constraint on candidate length.
+
+Our affirmative result is for the following explicit formulation:
+retain oriented reads, fix the candidate length at the true length $G$,
+and require every candidate's set of length-$L$ windows to be precisely
+the set of observed read types. If any candidate exists in that class,
+the historical bridging conditions force the true genome to be the unique
+maximum-likelihood sequence up to rotation
+(Corollary~\ref{cor:historical-oriented-same-length}).
+The result has three steps. First, feasibility itself forces the observed
+support to be complete (Proposition~\ref{prop:historical-feasible-support}).
+Second, the candidate's window multiplicities cannot vary: the positive
+integral circulation of total $G$ on the complete support is unique.
+Finally, the repeat conditions force a unique spelling.
+If the observed support is incomplete, the restricted problem is
+infeasible rather than returning a wrong genome.
+
+This is an affirmative resolution of a fixed-length, full-overlap
+interpretation of the open question, not an assertion that the
+historical sources uniquely prescribe that interpretation.
+A small example illustrates both the affirmative result and the
+importance of the length constraint.
+
 Consider the circular truth $S=\texttt{AAATT}$, with read length
 $L=3$. Suppose all five of its circular windows are observed,
 together with one extra occurrence of $\texttt{AAA}$:
@@ -167,7 +185,8 @@ together with one extra occurrence of $\texttt{AAA}$:
 \]
 The reads include \emph{every} length-three substring of the truth.
 In particular, they satisfy the original matched-read-string coverage
-condition: a read matches at every genome start. The only triple
+condition: an observed read matches at every genome start in this example.
+The only triple
 repeat has three single-letter $\texttt{A}$ copies; these are
 straddled respectively by $\texttt{TAA}$, $\texttt{AAA}$ and
 $\texttt{AAT}$. No interleaved pair violates the historical bridging
@@ -176,7 +195,16 @@ $I_s^{\mathrm{match}}$ holds, not merely our weaker
 sampled-placement predicate. The overlap reconstruction guarantee
 identifies the truth up to rotation.
 
-Nevertheless, the longer genome $D=\texttt{AAAATT}$ is more likely to
+If the supplied target length is five and candidates have precisely
+these five distinct read types, each type must occur exactly once in
+each candidate. The corresponding full-overlap graph has one loop
+at $\texttt{AA}$ and the directed cycle
+$\texttt{AA}\to\texttt{AT}\to\texttt{TT}\to\texttt{TA}\to\texttt{AA}$.
+Its only Eulerian spelling up to rotation is $S$; the unequal sample
+multiplicities cannot change that conclusion. This is the affirmative
+fixed-length mechanism in its simplest form.
+
+If we drop the length constraint, however, the longer genome $D=\texttt{AAAATT}$ is more likely to
 produce the six reads. Every read type occurs once per turn of $S$,
 but $\texttt{AAA}$ occurs twice per turn of $D$ while the other
 four types occur once. Under the \emph{exact} independently sampled,
@@ -214,14 +242,18 @@ is addressed in Section~\ref{sec:finite:flow-supremum}.
 There is no contradiction with the positive same-length theorem below:
 that theorem only compares candidates of the \emph{same} genome length
 and with the \emph{same complete read support}. Here $|D|=6$ and
-$|S|=5$. Known same-length counterexamples under the historical matched-string
-condition use reverse-complement molecule observations
+$|S|=5$. Even at equal length, historical bridging does not guarantee likelihood
+optimality over all circular candidates. Theorem~\ref{thm:cex-historical-oriented-extra-support}
+gives an oriented example in which every truth read type is observed,
+but a competitor introduces an unobserved read type
+while still spelling a known-length spanning walk on the raw
+positive-overlap read graph.
+A second example (Proposition~\ref{prop:cex-historical-oriented-partial})
+shows the failure with partial observed support.
+Reverse-complement molecule observations admit separate same-length
+counterexamples even with common complete molecule support
 (Theorems~\ref{thm:cex-historical-W1} and
-\ref{thm:cex-historical-W2}). Corollary~\ref{cor:historical-oriented-same-length}
-rules out oriented same-length reversals only when both candidates
-share the truth's \emph{complete} read support. Historical coverage
-alone does not imply this equality, so oriented same-length failures
-with partial observed support remain an open possibility.
+\ref{thm:cex-historical-W2}).
 
 One could first discard all candidate genomes failing a
 reconstruction condition and then maximize likelihood only among
@@ -240,18 +272,21 @@ finite sampling introduces fluctuations in the frequencies actually
 observed. Reconstruction, identifiability from the complete read law,
 and finite-sample maximum likelihood are distinct questions.
 
-A central contribution is a dichotomy for unrestricted exact
+Our starting result is affirmative: the historical matched-string
+bridging hypothesis implies same-length oriented likelihood optimality
+and rotation uniqueness whenever the observed-only full-overlap
+candidate class is nonempty
+(Corollary~\ref{cor:historical-oriented-same-length}).
+We then establish the limits of that guarantee, including a strict
+same-length oriented counterexample outside the common-support class.
+A central quantitative extension is a dichotomy for unrestricted exact
 likelihood: for a fixed truth, the probability that it is
 \emph{a} maximizer tends to zero under branching read support
 and to one exponentially fast under nonbranching support
 (Theorem~\ref{thm:unrestricted-branching-rate} and
 Proposition~\ref{prop:unrestricted-nonbranching-converse}).
 This is not unrestricted unique genome identification:
-$S$ and $S^k$ have identical read laws for every $k\ge2$. We also connect
-the historical matched-string bridging hypothesis to
-same-length oriented likelihood and rotation uniqueness, under
-explicit full-support candidacy assumptions
-(Corollary~\ref{cor:historical-oriented-same-length}).
+$S$ and $S^k$ have identical read laws for every $k\ge2$.
 Other assembly-specific contributions include circulation rigidity under
 bridging (Theorem~\ref{thm:rigidity}), the primitive-genome
 identifiability boundary (Theorem~\ref{thm:identifiable-iff-nonbranching}),
@@ -265,7 +300,7 @@ the Gibbs inequality, Hellinger/Chernoff bounds, and the strong
 law are standard statistical tools applied with explicit hypotheses,
 not new statistical principles.
 
-\paragraph{A positive structural result.}
+\paragraph{The affirmative fixed-length result.}
 In a restricted model with oriented reads, equal-length candidates,
 and explicit requirements on which reads the candidates contain,
 bridging makes the true genome's complete read counts rigid:
@@ -276,8 +311,10 @@ maximum-likelihood candidate up to rotation
 Corollary~\ref{cor:same-length-rotation}).
 The historical matched-string bridging condition likewise yields
 this conclusion for same-length \emph{oriented} candidates
-when truth and competitors share the observed complete support
-(Corollary~\ref{cor:historical-oriented-same-length}).
+whose support equals the observed read set. Their existence forces
+the truth to have that same support
+(Proposition~\ref{prop:historical-feasible-support} and
+Corollary~\ref{cor:historical-oriented-same-length}).
 These restrictions are additional to reconstruction alone;
 in particular, the statement does not extend to arbitrary
 candidate lengths or bidirected molecule likelihoods.
@@ -296,8 +333,10 @@ the truth. We give exact examples for different sampling objectives,
 including the original matched-read formulation
 (Section~\ref{sec:finite}). Some failures occur even when the
 competing genome has the same length as the truth:
-Theorem~\ref{thm:cex-exact} gives such an oriented example,
-with $S=\texttt{AAABB}$ and $D=\texttt{AAAAB}$.
+Theorem~\ref{thm:cex-exact} gives such an oriented example
+under sampled-placement bridging, while
+Theorem~\ref{thm:cex-historical-oriented-extra-support}
+establishes a stronger historical matched-string example.
 In both the same-length and longer-genome examples,
 a competitor can assign more probability to a read type
 that happened to be sampled.
@@ -319,19 +358,31 @@ with high probability, but not the unique genome.
 These are statements about \emph{different candidate sets},
 not conflicting notions of correctness.
 
-\paragraph{What the full read distribution reveals.}
-If we knew the probability of \emph{every} possible read exactly,
-the truth would always maximize expected log-likelihood. The
-remaining question would be whether another genome generates
+\paragraph{From structural reconstruction to statistical recovery.}
+Our affirmative theorem concerns a realized read set with a
+reconstruction guarantee. We next seek conditions on the genome
+and candidate class alone, so that we can quantify how likely
+exact reconstruction is before the reads have been sampled.
+The population read law is the natural starting point: if two
+different genome classes generate exactly the same distribution,
+no number of independent reads can reliably distinguish both.
+If the laws differ, the degree of separation gives a route to
+finite-read error bounds. This is the reason to study the
+population model, not to substitute an infinite-read claim for
+the original finite question.
+
+The truth always maximizes expected log-likelihood; the
+mathematical question is whether another genome generates
 the very same distribution, as in Example~\ref{ex:ABAB}.
 We prove uniqueness when the truth \emph{and all competitors}
 are primitive genomes satisfying the same repeat condition, called P2
 (Theorem~\ref{thm:population}). Without that restriction on the
 competitors, uniqueness among primitive genomes holds exactly
 when the read-overlap support graph is nonbranching
-(Theorem~\ref{thm:identifiable-iff-nonbranching}). For this class we also give an
-exponentially decreasing upper bound on the probability of a
-maximum-likelihood error as independent reads are collected
+(Theorem~\ref{thm:identifiable-iff-nonbranching}). For the
+primitive-P2 candidate class we also give an exponentially decreasing
+upper bound on the probability of a maximum-likelihood error
+as independent reads are collected
 (Theorem~\ref{thm:p2-uniform-rate}).
 Propositions~\ref{prop:p2-linear-rate} and
 \ref{prop:p2-linear-sharpness} sharpen the separation bound
@@ -339,7 +390,7 @@ at paper level; the earlier bound is Lean-checked
 (Table~\ref{tab:ledger}). These theoretical results do
 not prescribe a practical sequencing depth.
 
-It does not establish how likelihood performs near the sequencing
+These recovery bounds do not establish how likelihood performs near the sequencing
 threshold where coverage and bridging first become likely.
 That high-probability threshold regime remains open (Question~8
 in Section~\ref{sec:open-questions-final}).

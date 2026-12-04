@@ -1,12 +1,16 @@
 # assemblyp1
 
-**Current paper:** [Paper v1.6.6](https://github.com/ottojung/assemblyp1/releases/tag/paper-v1.6.6) is the current versioned publication. All AssemblyP1 agents have been stopped and all related Antonina board issues closed. New sharp primitive-P2 separation and reverse-complement-class results are **paper-level mathematical theorems, not yet Lean-formalized**; historical physical-molecule transfer and bridging-threshold questions remain open. See [verification status](docs/verification.md) and [research closeout / deferred next steps](docs/research-closeout-2026-11-02.md).
+**Current paper:** [Paper v1.6.6](https://github.com/ottojung/assemblyp1/releases/tag/paper-v1.6.6) is the current versioned publication. All AssemblyP1 agents have been stopped and all related Antonina board issues closed. The sharp primitive-P2 separation, reverse-complement-class results, and new historical support-feasibility theorem are **paper-level mathematical theorems, not yet Lean-formalized**; historical physical-molecule transfer and bridging-threshold questions remain open. See [verification status](docs/verification.md) and [research closeout / deferred next steps](docs/research-closeout-2026-11-02.md).
 
-AssemblyP1 studies the mathematical properties of genome likelihood: how
-repetition, genome length, observed read frequencies, and the candidate universe
-affect likelihood optimization, statistical identifiability, and finite-sample
-recovery. The relationship to structural reconstruction guarantees is one part
-of this broader investigation.
+AssemblyP1 studies the mathematical properties of genome likelihood, beginning
+with the bridging question of Shomorony et al. (2016). The answer is affirmative
+for oriented circular candidates of known length whose complete read support
+equals the observed support: whenever a feasible candidate exists, bridging
+forces complete observation of the truth support and the true genome up to
+rotation. No separate truth-admissibility assumption is needed. The paper
+also identifies the limits of that guarantee, including same-length oriented counterexamples when unobserved read
+types are allowed, and studies unrestricted likelihood, identifiability,
+and finite-sample recovery.
 
 The operational starting point is reconstruction: short reads overlap,
 a graph records those overlaps, and repeats can produce competing paths.

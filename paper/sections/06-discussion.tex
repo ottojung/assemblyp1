@@ -3,10 +3,19 @@
 
 \subsection{The shape of the answer}
 
-The most consequential distinction is between a genome
-being \emph{reconstructible} from the overlaps in its reads
-and being \emph{most likely} under the observed read
-frequencies. Two obstacles separate them.
+The fixed-length oriented full-overlap formulation gives an
+affirmative answer to the motivating question: bridging forces
+both the complete read multiplicities and their unique circular
+spelling whenever a feasible candidate exists. Historical bridging
+and observed-only full-overlap feasibility force complete truth
+support (Proposition~\ref{prop:historical-feasible-support}), so
+truth candidacy need not be assumed separately.
+The historically motivated length restriction is useful,
+but it works in conjunction with the candidate-support restriction.
+The broader distinction is between a genome being
+\emph{reconstructible} from overlaps and being \emph{most likely}
+under observed read frequencies. Two obstacles separate them
+when those restrictions are relaxed.
 
 \paragraph{Structure.}
 Distinct genomes can produce the same distribution of
@@ -22,7 +31,10 @@ belong to a different candidate and observation model.
 
 \paragraph{Sampling and model flexibility.}
 Even distinguishable genomes can be ranked incorrectly
-by a finite sample. More strikingly, for every fixed truth
+by a finite sample. At known length, allowing an oriented candidate
+to introduce unobserved read types can defeat the guarantee
+(Theorem~\ref{thm:cex-historical-oriented-extra-support} and
+Proposition~\ref{prop:cex-historical-oriented-partial}). More strikingly, for every fixed truth
 with branching oriented read overlaps, its probability
 of being an exact-likelihood maximizer against \emph{all} genome
 lengths tends to zero (Theorem~
@@ -543,18 +555,21 @@ population results show where the intuition does survive.
 
 \subsection{Conclusion}
 
-Reconstructing a circular genome from overlaps and asking which
-genome best explains observed read counts are different problems.
-The reconstruction theorem of Shomorony et al.\ gives conditions
-under which the overlaps determine the truth. In the oriented,
-same-length, complete-support setting, those conditions also
-force the read counts and a unique circular spelling
-(Corollary~\ref{cor:historical-oriented-same-length}).
-With other candidate or observation models,
-the exact likelihood can favor a different genome even when
-the original reconstruction conditions hold.
+We answer the question of Shomorony et al. affirmatively for
+the fixed-length oriented observed-only full-overlap candidate class:
+if nonempty, the historical bridging conditions force complete
+observed support, the true read counts and a unique circular spelling
+(Proposition~\ref{prop:historical-feasible-support} and
+Corollary~\ref{cor:historical-oriented-same-length}).
+The result connects the combinatorial reconstruction guarantee
+to likelihood without assuming that reconstruction and
+likelihood optimization are identical problems.
+A known target length is historically motivated, but does not
+alone suffice. The same-length oriented historical counterexamples
+and the reverse-complement molecule counterexamples show precisely
+why the observation and support restrictions matter.
 
-The principal negative theorem goes beyond finite
+The unrestricted-length theorem goes beyond finite
 counterexamples. For \emph{every} fixed truth whose oriented
 read-overlap graph branches, unrestricted exact likelihood
 has the truth as an ML maximizer with probability at most
@@ -569,10 +584,13 @@ can closely fit sampling fluctuations through their balanced
 read frequencies when the support branches.
 More data alone does not cure this freedom to overfit.
 
-Positive guarantees come from making the candidate universe
-informative. For suitable truths, knowing an upper bound on
-genome length excludes all nonrotational competitors below twice
-the true length. Restricting both truth and competitors by P2
+To obtain statistical guarantees that do not condition on
+a particular bridged read set, we separate identifiability from
+sampling fluctuations. The truth always maximizes population
+likelihood, but only a suitable candidate universe can turn
+this into reliable finite-read selection. For primitive-P2 truths,
+a length bound below twice the true length excludes every
+nonrotational competitor with the same read law. Restricting both truth and competitors by P2
 gives exponential finite-sample recovery, with
 sharper paper-proved separation bounds
 (Propositions~\ref{prop:p2-linear-rate}

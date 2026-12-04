@@ -7,6 +7,47 @@ maximum-likelihood sequence is the true sequence
 read types the likelihood compares. The distinction between a reconstruction
 guarantee and a likelihood ranking is particularly important.
 
+\subsection{The fixed-length interpretation}
+
+The source of the likelihood formulation, \textcite[\S6.1]{medvedev2009},
+uses an external estimate of genome length in its separable binomial
+approximation. An earlier version of the Not-So-Greedy work explicitly
+discusses a generalized Hamiltonian cycle of supplied target length
+\parencite[Discussion]{shomoronyPreprint}. That earlier formulation is
+a graph optimization problem, not a statement of maximum likelihood;
+it gives historical motivation for considering a hard length constraint,
+rather than proof that the final open question meant one particular model.
+In particular, the fixed reference $N$ in a likelihood and the constraint
+$|D|=G$ are mathematically different, and the published bidirected
+optimization need not return a single circular sequence.
+
+We start with a fixed-length oriented formulation. Given the observed
+support $\mathcal W=\{w:x(w)>0\}$ and supplied length $G$, define
+\[
+  \mathcal C_{G,\mathcal W}
+   =\{[D]: |D|=G,\ \supp\spec_L(D)=\mathcal W\},
+\]
+where brackets denote rotation classes. Equivalently, these are the
+single circular spellings of positive integer circulations of total $G$
+on the observed full-overlap graph. The class is determined by the
+observations and the supplied length. Historical bridging alone does
+not require complete observation of the truth support. However,
+Proposition~\ref{prop:historical-feasible-support} proves that under
+historical bridging, if the observed full-overlap graph is strongly
+connected, that support must be complete.
+
+Our affirmative answer is Corollary~\ref{cor:historical-oriented-same-length}:
+if the historical bridging conditions hold and
+$\mathcal C_{G,\mathcal W}$ is nonempty, it consists of exactly
+the truth's rotation class. If the truth support is incomplete,
+the class is empty. Thus truth candidacy is a derived property,
+not an additional hypothesis.
+The conclusion is stronger than likelihood maximality. We then ask
+which conclusions survive when the length, support or orientation
+restrictions are relaxed. This formulation is an oriented full-overlap
+specialization, not an identification with the entire historical
+bidirected flow problem.
+
 \subsection{Historical bridging and reconstruction}
 
 \begin{definition}[Historical coverage and matched-string bridging]
@@ -20,10 +61,12 @@ predicate $I_s^{\mathrm{match}}(S,\mathcal W)$ requires:
   such that $w=W_{(t+\delta)\bmod G}(S)$;
   \item every copy of each triple repeat is strictly straddled by a matched
   observed read string, and of any two interleaved repeats at least one is
-  bridged, as in the source's Definition~2.
+  bridged, as in the source's Definition~2. We allow the source's
+  shared middle start in the cyclic interleaving order
+  $a_1<b_1\le a_2<b_2$.
 \end{enumerate}
 The source quantifies over \emph{matching read strings}, not hidden sampled
-start positions \parencite[Supplement, \S6.4, Definitions~1--2]{shomorony2016}.
+start positions \parencite[Supplement, \S6.4, Definitions~1--2]{shomoronyPreprint}.
 Clause (H1) is overlap-style coverage: it requires a matching
 observed read start inside every length-$(L-1)$ start window, whereas
 the placement-based coverage clause (C1) only requires sampled
@@ -112,11 +155,13 @@ therefore reconstructs that class. This conclusion relies on
 $P_g(r)>0$ and is \emph{not} an unrestricted likelihood result.
 
 \paragraph{Question B (unconditional).}
-Assume $F(S,r)$ and compare $P_D(r)$ with $P_S(r)$ across the original
-unrestricted candidate universe, without multiplying by $\mathbf 1_F$.
-The truth can lose strictly, including under the source's own matched-string
-bridging predicate. This is the substantive finite-sample question addressed
-by Section~\ref{sec:finite}. The event $E$ depends on the unknown truth and
+Assume $F(S,r)$ and compare $P_D(r)$ with $P_S(r)$ across a specified
+candidate universe, without multiplying by $\mathbf 1_F$.
+The fixed-length full-overlap result gives an affirmative answer on
+$\mathcal C_{G,\mathcal W}$ whenever it is nonempty. On larger
+candidate universes the truth can lose strictly, including under the
+source's own matched-string bridging predicate.
+Section~\ref{sec:finite} establishes these boundaries. The event $E$ depends on the unknown truth and
 must not be treated as an observable filter available to ordinary ML.
 
 \subsection{Why study maximum likelihood?}
@@ -359,8 +404,12 @@ competitor, every candidate has the truth's complete spectrum and is
 a cyclic rotation of it. Every spectrum-based score therefore ties.
 This is a rigidity and identifiability theorem
 (Theorem~\ref{thm:rigidity}, Corollary~\ref{cor:same-length-rotation}),
-not a likelihood-specific inequality. Truth candidacy is necessary:
+not a likelihood-specific inequality. Truth candidacy is necessary
+for the weaker sampled-placement predicate:
 $AABB\to ABAB$ is a same-length strict counterexample without it.
+For the historical matched-string predicate, by contrast,
+full-overlap feasibility forces truth candidacy
+(Proposition~\ref{prop:historical-feasible-support}).
 Equal length is independently necessary: $AAATT\to AAAATT$ is a
 variable-length counterexample even with full observed support
 (Theorem~\ref{thm:cex-variable-length}).
