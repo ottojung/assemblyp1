@@ -236,17 +236,7 @@ binary circular genomes of lengths through 2G+2.
 The double-length boundary is sharp because S squared
 is a read-law twin.
 
-**Lean MAP attainment:** [LengthPriorMAP.lean](../AssemblyP1/LengthPriorMAP.lean) proves a finite exhaustive length cutoff for any positive score, attainment over all circular spellings, summability of geometric weights on genuine rotation classes when q beta < 1, and positive MAP attainment directly on those classes. The almost-sure consistency part remains paper-level. The following discussion of posterior concentration is not a formalization of that part.
-
-Proposition \`prop:length-prior-map\` has a paper-level consistency proof: the proper rotation-class prior
-pi([D]) proportional to beta^|D|, 0 < beta < 1/|Sigma|,
-ensures that every nonzero-marginal sample has an
-attained posterior mode, and eventually selects
-the true rotation class almost surely for each fixed
-primitive P2 truth. Its proof uses countable-mixture
-posterior concentration on the observational-equivalence
-fibre; a summable prior without a favourable preference
-within that fibre does not guarantee truth recovery.
+**Lean geometric-prior MAP:** [LengthPriorMAP.lean](../AssemblyP1/LengthPriorMAP.lean) proves prior summability on genuine rotation classes and MAP attainment for every positive-marginal sample. [IidStreamMeasure.lean](../AssemblyP1/IidStreamMeasure.lean) constructs the actual infinite iid categorical stream and verifies its finite-prefix probabilities. [CountableMAPConsistency.lean](../AssemblyP1/CountableMAPConsistency.lean) proves **ae_eventual_unique_MAP** for any countable class with summable weights and lower-weight observational twins, via first-hit events and the weighted Hellinger bound. [GeometricMAPConsistency.lean](../AssemblyP1/GeometricMAPConsistency.lean) proves **fixed_truth_eventual_MAP** over all lengths and all rotation classes, using the one-sided P2 theorem for the truth alone; distinct law-equivalent classes must have at least twice its length. All these endpoints correspond to Proposition `prop:length-prior-map`. The proof is for the actual iid law of each fixed truth, not only a prior-averaged mixture.
 
 The remaining unformalized parts are not claimed as kernel-checked Lean theorems. In particular, the
 fixed-genome and bounded-length rates are not uniform
@@ -391,7 +381,7 @@ oriented=physical equivalence is assumed.
 - **Branching-rate proof:** Theorem `thm:unrestricted-branching-rate` uses a full finite-lattice Fourier argument. The exponent `d/2`, `d=|E|-|V|`, arises from the dimension of feasible circulation perturbations and a nonsingular `d`-dimensional covariance. Stationarity is necessary, not sufficient: missing-edge KKT inequalities also matter. For `S=AAATT`, `L=3`, the rate is sharp along sample sizes divisible by 5; general tightness for `d>=2` remains open. The upper rate is now independently kernel-checked; general tightness and the particular sharpness example remain paper-level.
 - **Primitive-P2 read budget:** the paper-level separation `1-rho >= 1/(64B)` yields an ML error bound `N_C exp(-n/(64B))`, with `N_C < q^(B+1)`. Thus `n >= 64 B ((B+1) log q + log(1/delta))` is a sufficient worst-case bound, quadratic in `B` for fixed alphabet size. The earlier enumerated improvement factors (274, 903, 2116, 16648) compare against the weaker **quartic** separation bound, not against the linear one.
 - **Proof-status table:** the full same-spectrum orbit count is a paper proof based partly on external BEST; its divisor arithmetic is Lean-checked. The variable-length primitive nonbranching criterion is kernel-checked and appears explicitly in the ledger. Duplicate theorem previews in Section 3 have been made informal.
-- **Length-prior MAP:** convergence under the Bayesian mixture transfers to a fixed truth law because the prior assigns that truth's class positive mass. This step is now explicit in Proposition `prop:length-prior-map`.
+- **Length-prior MAP:** the first-hit probability bound and two applications of Borel–Cantelli give almost-sure consistency directly under each fixed primitive-P2 truth law. Summability of the geometric rotation-class prior and strict preference within the observational-equivalence fibre are separately kernel-checked.
 - **Sources:** Myers (1995) uses a Kolmogorov--Smirnov scoring objective and Nagarajan--Pop (2009) studies computational complexity; neither is identified with this manuscript's exact uniform-start circular read-count likelihood.
 
 ### Unrestricted likelihood: Lean verification (December 2026)
