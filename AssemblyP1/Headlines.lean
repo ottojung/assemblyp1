@@ -6,6 +6,7 @@ import AssemblyP1.PrimitiveP2FiniteClass
 import AssemblyP1.PrimitiveP2UniformSeparation
 import AssemblyP1.FiniteBayesDecision
 import AssemblyP1.ExactReadLikelihoodAdapters
+import AssemblyP1.HistoricalOrientedWitnesses
 
 /-!
 # Paper headline theorem contracts
@@ -76,5 +77,13 @@ abbrev canonical_exact_counterexample :=
 /-- The product-binomial witness is wrong-scoring under the common surrogate. -/
 abbrev canonical_binomial_counterexample :=
   @ExactReadLikelihoodAdapters.Binomial.shared_counterexample
+
+/-- Known-length historical oriented counterexample, complete truth support. -/
+abbrev historical_oriented_complete_counterexample :=
+  @HistoricalOrientedWitnesses.Complete.counterexample
+
+/-- Known-length historical oriented counterexample, partial truth support. -/
+abbrev historical_oriented_partial_counterexample :=
+  @HistoricalOrientedWitnesses.Partial.counterexample
 
 end AssemblyP1.Headlines
