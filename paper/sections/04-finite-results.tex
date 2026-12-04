@@ -1010,11 +1010,13 @@ $S$ is an unrestricted exact-ML maximizer, proving
 the bound.
 \end{proof}
 
-The qualitative dichotomy (the two limiting probabilities) and
-the explicit nonbranching finite-sample bound are kernel-checked in
-\path{AssemblyP1/UnrestrictedBranchingLimit.lean} and
-\path{AssemblyP1/UnrestrictedNonbranchingML.lean}, respectively.
-The branching polynomial rate remains a paper-level proof.
+The qualitative dichotomy, the explicit nonbranching finite-sample
+bound, and the full branching polynomial upper rate are kernel-checked in
+\path{AssemblyP1/UnrestrictedBranchingLimit.lean},
+\path{AssemblyP1/UnrestrictedNonbranchingML.lean}, and
+\path{AssemblyP1/UnrestrictedBranchingRate.lean}, respectively.
+The Lean proof of the rate uses an independent discrete
+anti-concentration argument rather than the Fourier proof above.
 
 The dichotomy concerns the \emph{maximizer property of
 the specified truth}, not unique identification of its
