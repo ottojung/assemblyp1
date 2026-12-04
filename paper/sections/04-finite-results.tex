@@ -3,9 +3,9 @@
 
 We first prove the affirmative fixed-length, full-overlap answer to
 the historical bridging question, then examine the effects of relaxing
-its assumptions. The principal combinatorial step is rigidity of the
-complete read counts under repeat bridging. This yields uniqueness up
-to rotation for the stated candidate class.
+its assumptions. The combinatorial steps are support completeness from feasibility under
+the historical predicate, rigidity of the complete read counts, and
+uniqueness of their circular spelling up to rotation.
 
 We subsequently distinguish failure mechanisms: excluding the truth
 from the candidate set, allowing a same-length candidate to introduce
@@ -1591,12 +1591,13 @@ technicality to discard.
 
 \subsection{Scope summary}
 
-The positive theorem requires equal-length oriented candidates with
-the truth's complete read support; it is not an unrestricted ML
-statement. The exact oriented counterexamples show that dropping
-truth candidacy, common complete support, or the length restriction
-permits strict failures, including under the historical matched-string
-predicate.
+The historical positive theorem requires equal-length oriented candidates
+with exactly the observed full-overlap support, and a nonempty candidate
+class. It derives completeness of the truth support; it is not an
+unrestricted ML statement. Dropping truth candidacy under the weaker
+sampled-placement predicate permits failure. Allowing unobserved candidate
+read types or relaxing the length restriction permits strict failures even
+under the historical matched-string predicate.
 The reverse-complement and bidirected-flow variants require
 different objectives and feasible sets. A full comparison of those
 variants is recorded in Table~\ref{tab:finite} in
