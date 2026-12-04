@@ -77,6 +77,7 @@ theorem equal_read_laws_below_double (S D : Genome α) (L : ℕ)
   exact_mod_cast hmul
 
 open AssemblyP1.FiniteReadRecovery AssemblyP1.PrimitiveP2UniformSeparation
+open scoped Classical
 
 /-- Explicit pairwise affinity gap for unrestricted nonrotation competitors
 below twice the true length. -/
@@ -92,6 +93,59 @@ theorem length_window_affinity_gap (S D : Genome α) (L : ℕ)
   exact one_sub_hellinger_ge_of_gap _ _
     (circularReadPMF_isPmf S L) (circularReadPMF_isPmf D L)
     _ _ (by exact_mod_cast S.len_pos) (by exact_mod_cast D.len_pos) w hw
+
+/-- Finite-family exact ML error bound with the sharper truth-dependent
+constant, allowing all nonrotation competitors below twice the true length. -/
+theorem length_window_error_bound (S : Genome α) (L n B : ℕ)
+    (hL : 2 ≤ L) (hPrim : PopulationReduction.IsPrimitive S.sym)
+    (hP2 : P2 S.len_pos L S.sym) (hSB : S.len ≤ B) (hB : B < 2 * S.len)
+    (C : Finset (Genome α)) (hDB : ∀ D ∈ C, D.len ≤ B)
+    (hne : ∀ D ∈ C, ¬ ∃ hSD : S.len = D.len, RotEquiv S.len_pos (hSD ▸ D.sym) S.sym) :
+    eventProb (circularReadPMF S L) n
+      (wrongEvent (circularReadPMF S L) (readLawFamily C L) n)
+      ≤ (C.card : ℝ) * Real.exp (-(n : ℝ) / (8 * (S.len : ℝ)^2 * (B : ℝ)^2)) := by
+  classical
+  let t : ℝ := 1 / (8 * (S.len : ℝ)^2 * (B : ℝ)^2)
+  have hG1 : (1 : ℝ) ≤ S.len := by exact_mod_cast S.len_pos
+  have hB1 : (1 : ℝ) ≤ B := by exact_mod_cast (Nat.le_trans S.len_pos hSB)
+  have hGsq : (1 : ℝ) ≤ (S.len : ℝ)^2 := one_le_pow₀ hG1
+  have hBsq : (1 : ℝ) ≤ (B : ℝ)^2 := one_le_pow₀ hB1
+  have ht : t ≤ 1 := by
+    dsimp [t]
+    apply (div_le_iff₀ (by positivity : (0 : ℝ) < 8 * (S.len : ℝ)^2 * (B : ℝ)^2)).mpr
+    nlinarith [mul_le_mul hGsq hBsq (by norm_num : (0 : ℝ) ≤ 1) (by positivity : (0 : ℝ) ≤ (S.len : ℝ)^2)]
+  have hρ : ∀ D ∈ C, hellinger (circularReadPMF S L) (circularReadPMF D L) ≤ 1 - t := by
+    intro D hD
+    have hgap := length_window_affinity_gap S D L hL hPrim hP2 (lt_of_le_of_lt (hDB D hD) hB) (hne D hD)
+    have hlen : (D.len : ℝ) ≤ B := by exact_mod_cast hDB D hD
+    have hprod : (S.len : ℝ) * (D.len : ℝ) ≤ (S.len : ℝ) * (B : ℝ) :=
+      mul_le_mul_of_nonneg_left hlen (by positivity)
+    have hsquare := pow_le_pow_left₀ (by positivity : (0 : ℝ) ≤ (S.len : ℝ) * (D.len : ℝ)) hprod 2
+    have hsmall : t ≤ 1 / (8 * ((S.len : ℝ) * (D.len : ℝ))^2) := by
+      dsimp [t]
+      apply one_div_le_one_div_of_le
+      · have hDpos : (0 : ℝ) < D.len := by exact_mod_cast D.len_pos
+        have hSpos : (0 : ℝ) < S.len := by exact_mod_cast S.len_pos
+        positivity
+      · rw [mul_pow] at hsquare
+        nlinarith
+    linarith
+  have hcard := circular_wrong_le_card S C L n (1-t) hρ
+  have hpow : (1-t)^n ≤ Real.exp (-(n : ℝ)*t) := by
+    have h := pow_le_pow_left₀ (sub_nonneg.mpr ht) (Real.one_sub_le_exp_neg t) n
+    rw [← Real.exp_nat_mul] at h
+    convert h using 2; ring
+  have hsize : (readLawFamily C L).card ≤ C.card := Finset.card_image_le
+  have hsizeR : ((readLawFamily C L).card : ℝ) ≤ C.card := by exact_mod_cast hsize
+  calc
+    _ ≤ ((readLawFamily C L).card : ℝ) * (1-t)^n := hcard
+    _ ≤ ((readLawFamily C L).card : ℝ) * Real.exp (-(n : ℝ)*t) :=
+      mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg _)
+    _ ≤ (C.card : ℝ) * Real.exp (-(n : ℝ)*t) :=
+      mul_le_mul_of_nonneg_right hsizeR (Real.exp_pos _).le
+    _ = _ := by simp [t, div_eq_mul_inv]
+
+#print axioms length_window_error_bound
 
 #print axioms length_window_affinity_gap
 
