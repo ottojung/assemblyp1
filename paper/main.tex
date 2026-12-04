@@ -23,18 +23,47 @@ and finite-sample likelihood reliability}
 \begin{document}
 
 \maketitle
-\begin{center}
-\footnotesize
-\href{https://creativecommons.org/licenses/by-sa/4.0/}{Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)}
-\end{center}
 \begin{abstract}
 \noindent
-When does the ability to reconstruct a genome from short reads imply that the true genome also maximizes their likelihood? Shomorony et al. (2016) posed this question for repeat-bridging conditions. We give an affirmative answer in a fixed-length, oriented, full-overlap formulation: if candidates of the supplied true length are restricted to exactly the observed read types, historical bridging guarantees that any feasible candidate is the true genome up to rotation and hence the unique maximum-likelihood sequence. In fact, feasibility forces the observed support to be complete; if it is incomplete, the candidate class is empty. The proof uses noninterleaving of repeat paths, rigidity of positive integer circulations, and uniqueness of their circular spelling.
+Genome assembly aims to reconstruct a long sequence of DNA from the
+short fragments, called reads, produced by sequencing. The positions
+of these reads in the original genome are unknown. We can try to
+reconstruct the genome by fitting the reads together using their
+overlaps, or we can ask which genome was most likely to produce the
+reads we observed. When do these two approaches lead to the same answer?
 
-The hypotheses delineate the result. Knowing the target length alone is not sufficient: we give same-length counterexamples even with oriented reads and historical bridging, and separate counterexamples for reverse-complement molecule observations. If lengths are unrestricted, the probability that a fixed branching truth maximizes exact likelihood tends to zero as the number of reads increases; an optimum may not even be attained by a finite genome. Nonbranching support gives the complementary high-probability maximality guarantee.
+We study circular genomes and independent, uniformly sampled,
+error-free reads of a common length. In 2016, Shomorony et al. asked
+whether conditions that ensure reconstruction by requiring reads to
+extend beyond repeated regions also guarantee maximum-likelihood recovery.
+We give an affirmative answer when the genome length is known, the
+direction of each read is retained, and candidate genomes contain
+exactly the distinct read sequences observed. Under the original bridging
+conditions, if any such candidate exists, it must be the true genome
+up to rotation. If some read sequences of the true genome are missing,
+this restricted problem has no solution. The restrictions matter:
+even a genome of the correct length can have higher likelihood than
+the truth if unobserved read sequences are allowed or reads from
+opposite strands are treated as equivalent.
 
-To obtain statistical guarantees based on genome structure rather than on a particular realization of reads, we study identifiability from the population read law, separating intrinsic ambiguity from sampling fluctuations. Under suitable structural or length restrictions we prove exponential finite-read recovery. We also characterize unrestricted likelihood through balanced read frequencies and give a consistent length-prior estimator under stated repeat conditions. Together these results explain when structural reconstruction, population identifiability, and finite-sample likelihood agree, and why population optimality alone cannot ensure reliable unrestricted maximum likelihood.
+A striking phenomenon occurs when genome length is unrestricted.
+If the true genome can produce two reads that differ only in their
+final letter, the probability that it is among the most likely
+genomes tends to zero as more reads are collected. Otherwise that
+probability approaches one exponentially fast, although different
+genomes may still tie. For some samples, there is not even a most
+likely genome: likelihoods approach an upper limit without attaining it. We explain this behavior by
+studying the frequencies of reads that circular genomes can produce.
 
+Finally, we investigate when different genomes can be distinguished
+by their read distributions and how reliably they can be recovered
+from finite samples. Suitable restrictions on length and repeated
+regions yield exponentially decreasing error probabilities, and a
+prior distribution favoring shorter genomes yields a method that
+always has a best candidate and, under suitable conditions, recovers
+the true genome with probability tending to one.
+These results connect the combinatorial structure of a genome to the
+statistical information available in its sequencing data.
 \end{abstract}
 
 \clearpage
