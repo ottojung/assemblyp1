@@ -29,15 +29,19 @@ support $\mathcal W=\{w:x(w)>0\}$ and supplied length $G$, define
 \]
 where brackets denote rotation classes. Equivalently, these are the
 single circular spellings of positive integer circulations of total $G$
-on the observed full-overlap graph (which is connected when the
-truth is in the class). The class is determined by the
-observations and the supplied length; its containing the truth requires
-that all truth read types have been observed. This does not follow from
-ordinary coverage or even from historical bridging alone.
+on the observed full-overlap graph. The class is determined by the
+observations and the supplied length. Historical bridging alone does
+not require complete observation of the truth support. However,
+Proposition~\ref{prop:historical-feasible-support} proves that under
+historical bridging, if the observed full-overlap graph is strongly
+connected, that support must be complete.
 
 Our affirmative answer is Corollary~\ref{cor:historical-oriented-same-length}:
-if the truth belongs to $\mathcal C_{G,\mathcal W}$ and the historical
-bridging conditions hold, this candidate class is a singleton.
+if the historical bridging conditions hold and
+$\mathcal C_{G,\mathcal W}$ is nonempty, it consists of exactly
+the truth's rotation class. If the truth support is incomplete,
+the class is empty. Thus truth candidacy is a derived property,
+not an additional hypothesis.
 The conclusion is stronger than likelihood maximality. We then ask
 which conclusions survive when the length, support or orientation
 restrictions are relaxed. This formulation is an oriented full-overlap
@@ -154,7 +158,7 @@ $P_g(r)>0$ and is \emph{not} an unrestricted likelihood result.
 Assume $F(S,r)$ and compare $P_D(r)$ with $P_S(r)$ across a specified
 candidate universe, without multiplying by $\mathbf 1_F$.
 The fixed-length full-overlap result gives an affirmative answer on
-$\mathcal C_{G,\mathcal W}$ when the truth is admissible. On larger
+$\mathcal C_{G,\mathcal W}$ whenever it is nonempty. On larger
 candidate universes the truth can lose strictly, including under the
 source's own matched-string bridging predicate.
 Section~\ref{sec:finite} establishes these boundaries. The event $E$ depends on the unknown truth and
@@ -400,8 +404,12 @@ competitor, every candidate has the truth's complete spectrum and is
 a cyclic rotation of it. Every spectrum-based score therefore ties.
 This is a rigidity and identifiability theorem
 (Theorem~\ref{thm:rigidity}, Corollary~\ref{cor:same-length-rotation}),
-not a likelihood-specific inequality. Truth candidacy is necessary:
+not a likelihood-specific inequality. Truth candidacy is necessary
+for the weaker sampled-placement predicate:
 $AABB\to ABAB$ is a same-length strict counterexample without it.
+For the historical matched-string predicate, by contrast,
+full-overlap feasibility forces truth candidacy
+(Proposition~\ref{prop:historical-feasible-support}).
 Equal length is independently necessary: $AAATT\to AAAATT$ is a
 variable-length counterexample even with full observed support
 (Theorem~\ref{thm:cex-variable-length}).

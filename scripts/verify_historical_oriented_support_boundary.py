@@ -153,3 +153,56 @@ assert {(i+j) % len(s) for i in sampled for j in range(l)} == set(range(len(s)))
 assert matched_starts(s, l, {windows(s, l)[i] for i in sampled}) == sampled
 assert sampled != set(range(len(s)))  # historical H1 requires all starts at L=2
 print("Existing historical witnesses and full-predicate incomparability: PASS")
+
+# The strengthened affirmative theorem does not need to assume truth
+# candidacy: literal historical bridging plus a strongly connected observed
+# full-overlap graph implies that the observed support is complete.
+# Exhaust all proper supports of small circular truth words, modulo rotation.
+from itertools import product
+
+
+def strongly_connected(W):
+    vertices = {w[:-1] for w in W} | {w[1:] for w in W}
+    if not vertices:
+        return False
+    root = next(iter(vertices))
+    for reverse in (False, True):
+        reached = {root}
+        while True:
+            new = reached | {w[:-1] if reverse else w[1:] for w in W
+                             if (w[1:] if reverse else w[:-1]) in reached}
+            if new == reached:
+                break
+            reached = new
+        if reached != vertices:
+            return False
+    return True
+
+
+checked = 0
+for alphabet, limit in (("AC", 10), ("ACG", 7)):
+    for g in range(2, limit+1):
+        for letters in product(alphabet, repeat=g):
+            s = "".join(letters)
+            if s != min(s[i:]+s[:i] for i in range(g)):
+                continue
+            pairs, triples = maximal_pairs(s)
+            for l in range(2, g+1):
+                if any(k >= l-1 for k, *_ in triples):
+                    continue
+                if any(p[0] >= l-1 and q[0] >= l-1 and
+                       interleaved(g, p, q) for p, q in combinations(pairs, 2)):
+                    continue
+                full = sorted(set(windows(s, l)))
+                for size in range(1, len(full)):
+                    for subset in combinations(full, size):
+                        W = set(subset)
+                        if not strongly_connected(W):
+                            continue
+                        checked += 1
+                        try:
+                            check_historical(s, l, W)
+                        except AssertionError:
+                            continue
+                        raise AssertionError(("proper feasible support", s, l, W))
+print(f"Historical feasible-support implication: PASS ({checked} proper connected supports checked)")

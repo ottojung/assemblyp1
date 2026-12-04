@@ -158,14 +158,17 @@ size parameter in a score is not itself a constraint on candidate length.
 Our affirmative result is for the following explicit formulation:
 retain oriented reads, fix the candidate length at the true length $G$,
 and require every candidate's set of length-$L$ windows to be precisely
-the set of observed read types. Assume the truth is itself in that
-candidate class. Then the historical bridging conditions force the true
-genome to be the unique maximum-likelihood sequence up to rotation
+the set of observed read types. If any candidate exists in that class,
+the historical bridging conditions force the true genome to be the unique
+maximum-likelihood sequence up to rotation
 (Corollary~\ref{cor:historical-oriented-same-length}).
-The substantive combinatorial step is that the candidate's window
-multiplicities cannot vary: the positive integral circulation of total
-$G$ on the complete support is unique. The repeat conditions then force
-a unique spelling.
+The result has three steps. First, feasibility itself forces the observed
+support to be complete (Proposition~\ref{prop:historical-feasible-support}).
+Second, the candidate's window multiplicities cannot vary: the positive
+integral circulation of total $G$ on the complete support is unique.
+Finally, the repeat conditions force a unique spelling.
+If the observed support is incomplete, the restricted problem is
+infeasible rather than returning a wrong genome.
 
 This is an affirmative resolution of a fixed-length, full-overlap
 interpretation of the open question, not an assertion that the
@@ -307,8 +310,10 @@ maximum-likelihood candidate up to rotation
 Corollary~\ref{cor:same-length-rotation}).
 The historical matched-string bridging condition likewise yields
 this conclusion for same-length \emph{oriented} candidates
-when truth and competitors share the observed complete support
-(Corollary~\ref{cor:historical-oriented-same-length}).
+whose support equals the observed read set. Their existence forces
+the truth to have that same support
+(Proposition~\ref{prop:historical-feasible-support} and
+Corollary~\ref{cor:historical-oriented-same-length}).
 These restrictions are additional to reconstruction alone;
 in particular, the statement does not extend to arbitrary
 candidate lengths or bidirected molecule likelihoods.

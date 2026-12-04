@@ -42,9 +42,11 @@ Two candidate conclusion schemas live in `AssemblyP1/Model.lean`: truth is an ML
 ## Affirmative fixed-length formulation and its boundary
 
 The current manuscript foregrounds the affirmative oriented fixed-length
-full-overlap result: if the truth and candidates have exactly the observed
-complete support, the historical matched-string bridging conditions force
-the truth's rotation class. The earlier Shomorony manuscript explicitly
+full-overlap result: if any candidate of the supplied true length has exactly
+the observed read support, the historical matched-string bridging conditions
+force the truth's rotation class. A new paper-level feasibility proposition
+proves that a strongly connected observed full-overlap graph under the literal
+historical predicate necessarily contains the entire truth support. The earlier Shomorony manuscript explicitly
 discusses a supplied target length, and MB09's implemented surrogate uses
 a known external genome size; these are motivation, not evidence that all
 the affirmative theorem's hypotheses were specified in the 2016 question.

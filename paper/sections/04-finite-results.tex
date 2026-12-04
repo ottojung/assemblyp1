@@ -43,7 +43,9 @@ has the historical motivation discussed in Section~\ref{sec:open}, but
 the published sentence does not fix the full candidate class. The
 counterexamples in Section~\ref{sec:finite:length} show why equal length
 is essential;
-$AABB\to ABAB$ independently demonstrates the need for truth candidacy.
+$AABB\to ABAB$ independently demonstrates the need for truth candidacy
+under the weaker sampled-placement predicate; the historical predicate
+will instead allow us to derive it from full-overlap feasibility.
 
 \begin{definition}[Window-support graph]
 \label{def:graph}
@@ -281,24 +283,130 @@ that classical theorem as an axiom.
 
 \kernelcheck{}
 
+\begin{proposition}[Historical bridging and full-overlap feasibility force complete support]
+\label{prop:historical-feasible-support}
+Let $2\le L\le G=|S|$, and suppose $\mathcal W$ is a nonempty subset of
+the oriented length-$L$ read support of the circular truth $S$ satisfying
+$I_s^{\mathrm{match}}(S,\mathcal W)$. If the full-overlap graph on
+$\mathcal W$ is strongly connected on its incident vertices, then
+$\mathcal W=\supp\spec_L(S)$.
+In particular, if any circular word $D$ has complete length-$L$ read
+support exactly $\mathcal W$, then every distinct truth read type
+has been observed. No equality of genome lengths is required for this
+implication.
+\end{proposition}
+
+\begin{proof}
+Write $K=L-1$ and let $X_S$ be the directed length-$K$ window graph
+of Definition~\ref{def:graph}. Historical all-triple bridging implies that
+every length-$K$ window occurs at most twice in $S$: three distinct
+occurrences would form a triple too long for a length-$L$ read to bridge.
+Thus each vertex is visited once or twice by the truth's circular walk,
+and each edge has multiplicity one or two. If $X_S$ is a directed cycle,
+the only nonempty strongly connected subset of its edges that can support
+a positive circulation is the entire cycle. Here and below we require
+that the incident vertices of the nonempty observed graph have a directed
+closed walk through all observed edges; for a strongly connected graph
+this is automatic.
+
+Suppose instead that $X_S$ is branching. Edges of multiplicity two form
+vertex-disjoint directed paths: at either endpoint of such an edge the
+corresponding incoming or outgoing direction has no other edge, since
+the total incident multiplicity in that direction is at most two.
+They cannot form a directed cycle unless the entire strongly connected
+graph is that cycle. Include as a path of length zero each twice-visited
+vertex incident to no double edge. The resulting paths partition all
+twice-visited vertices.
+
+Each such path of $r$ double edges is traversed exactly twice in the
+truth walk, giving two copies of the same word of length $K+r$.
+The preceding bases of these copies differ, because their first vertex
+has two distinct incoming edges; the following bases differ at their
+last vertex for the symmetric reason. Thus the copies form a maximal
+repeat pair. These words have length less than $G$: equality of a
+whole circular turn at two distinct starts would make $S$ periodic,
+and the cap of two visits per vertex would then force its graph to be
+a directed cycle. Collapse each double-edge path to a single label in
+the circular walk, retaining the once-visited vertices as individual
+labels. Each label occurs once or twice, and distinct twice-occurring
+labels have noninterleaving occurrence pairs. Otherwise the corresponding
+maximal repeats of length at least $K$ would interleave, and neither
+could be bridged, contrary to (H2).
+
+A nonempty strongly connected observed edge set induces a nonempty
+strongly connected edge set in the collapsed graph. Indeed, selecting
+any internal edge of a double-edge path forces selection of the entire
+path and an entering and leaving edge; selecting an edge incident to
+either end of the path likewise forces the path. These implications
+follow from the unique incoming or outgoing edge at each internal
+vertex, and the requirement that every selected edge lie on a closed
+walk of selected edges. Edges of the collapsed graph are exactly the
+original once-traversed edges, each appearing once in the collapsed
+truth walk. If the observed set is proper, at least one such edge is
+omitted; if all were selected, every double-edge path would be forced.
+
+Take a maximal consecutive run of omitted edges in the collapsed
+truth walk, between two selected edges. Let $X$ be its starting label
+and $Y$ its ending label. The preceding selected edge enters $X$,
+so strong connectivity requires a selected outgoing edge from $X$.
+Its outgoing edge at the start of the run is omitted. Therefore $X$
+occurs twice, and its outgoing edge at the second occurrence is selected.
+The run ends no later than that occurrence. If $Y\ne X$, then $Y$
+lies strictly between the two occurrences of $X$. By noninterleaving,
+every label occurring in that open interval has all its occurrences
+there. In the collapsed graph, the only edge entering that interval
+from $X$ or from outside is the first edge of the omitted run.
+It follows that no selected path from $X$ to $Y$ exists, a contradiction
+since the following selected edge leaves $Y$. Hence the omitted run
+ends at the second occurrence of $X$. Every interior label has all
+its occurrences in that interval, so none of its incident external
+edges is selected. No internal double edge of an interior path can
+be selected either, since it would force such an external edge.
+
+Return to the uncollapsed truth. Let $t$ and $t+d$ be the starts of
+the two copies of the maximal repeated word for $X$, and let $r$
+be the number of its double edges. Use a cyclic lift with $0<d<G$.
+The omitted run is now a nonempty consecutive interval of missing
+read starts $t+r,\ldots,t+d-1$. Put $h=d-r$. Historical coverage (H1)
+implies $1\le h\le L-2=K-1$. The identical copies have length
+$\ell=K+r$, so $\ell-d=K-h>0$. Their overlap implies three equal
+length-$(K-h)$ words at starts $t,t+d,t+2d$: equality of the two
+length-$\ell$ words first gives equality at offset zero and then at
+offset $d$. These starts are distinct modulo $G$. The only possible
+collision would be $2d=G$, but since $\ell>d$, equality of the two
+copies would then make $S$ periodic and its graph a cycle.
+The middle copy of this literal triple must be bridged by an observed
+length-$L$ read starting strictly before $t+d$, at backward distance
+at most $L-(K-h)-1=h$. All those starts belong to the omitted interval.
+This contradicts (H2), completing the proof.
+\end{proof}
+
+\statusline{New paper-level proof. The finite independent verifier
+checks the support implication on small circular genomes; neither the
+historical adapter nor this support-feasibility proposition is claimed
+as an end-to-end Lean theorem.}
+
 \begin{corollary}[Affirmative fixed-length answer under historical bridging]
 \label{cor:historical-oriented-same-length}
 Suppose $2\le L\le G=|S|$ and the observed read strings
 $\mathcal W$ satisfy the historical
 $I_s^{\mathrm{match}}(S,\mathcal W)$
 (Definition~\ref{def:historical-match}).
-Suppose also that $S$ and a same-length oriented candidate $D$
-are both genuine complete-support candidates:
-$\mathcal W=\supp\spec_L(S)=\supp\spec_L(D)$ and $|D|=G$.
-Then $\spec_L(D)=\spec_L(S)$, so their spectrum-based
-likelihoods tie. Moreover $D$ is a rotation of $S$.
-Equivalently, if $S$ belongs to $\mathcal C_{G,\mathcal W}$,
-then this observable fixed-length candidate class consists of
-exactly the truth's rotation class; the exact and fixed-$N=G$
-binomial objectives both recover it for every such sample.
+If a same-length oriented circular candidate $D$ exists with
+$\supp\spec_L(D)=\mathcal W$ and $|D|=G$, then
+$\mathcal W=\supp\spec_L(S)$,
+$\spec_L(D)=\spec_L(S)$ and $D$ is a rotation of $S$.
+Equivalently, whenever $\mathcal C_{G,\mathcal W}$ is nonempty,
+it consists of exactly the truth's rotation class; the exact and
+fixed-$N=G$ binomial objectives both recover it for every such sample.
+The truth need not be separately assumed admissible. If the observed
+support is incomplete, the class is empty rather than incorrectly
+selecting a different genome.
 \end{corollary}
 \begin{proof}
-We use the \emph{literal all-occurrences} clause (H2) of
+The full-overlap graph of the candidate $D$ is strongly connected,
+so Proposition~\ref{prop:historical-feasible-support} gives
+$\mathcal W=\supp\spec_L(S)$. We use the \emph{literal all-occurrences} clause (H2) of
 Definition~\ref{def:historical-match}: every copy of
 \emph{each} triple repeat must be strictly straddled by a
 matched observed read. A length-$L$ read can strictly
@@ -331,8 +439,11 @@ support graph. Consequently $D\sim S$.
 
 This paper-level adapter does \emph{not} assert the false
 implication $I_s^{\mathrm{match}}\Rightarrow\Is$.
-The equal-length, oriented-read and complete-support
-requirements remain additional. The historical molecule
+The equal-length and oriented-read restrictions remain additional.
+The candidate's support must equal the observed set; by
+Proposition~\ref{prop:historical-feasible-support}, historical
+bridging and nonempty candidacy then force the same support for
+the truth. The historical molecule
 counterexamples use different read types and a bidirected
 candidate model (Appendix~\ref{app:molecular-flow}).
 

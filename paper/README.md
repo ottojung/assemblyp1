@@ -2,9 +2,10 @@
 
 **The Most Likely Genome** begins with an affirmative answer to the
 2016 bridging question for oriented circular genomes of supplied length
-whose complete read support equals the observed support, when the truth
-belongs to that candidate class. Positive circulation rigidity and
-unique spelling explain why the conclusion holds for both exact and
+whose complete read support equals the observed support, whenever such a
+candidate exists. A new feasibility theorem derives truth candidacy from
+historical bridging. Positive circulation rigidity and unique spelling
+then explain why the conclusion holds for both exact and
 fixed-size surrogate likelihoods. Known length alone does not suffice:
 the paper gives explicit oriented same-length counterexamples as well as
 historical reverse-complement and variable-length witnesses.

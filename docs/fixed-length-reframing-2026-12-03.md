@@ -3,8 +3,10 @@
 The affirmative theorem is now the starting point of the paper: the
 historical bridging conditions imply uniqueness up to rotation in the
 oriented, fixed-length, complete-support candidate class. The class
-depends only on observed read types and the supplied length; it must
-contain the truth. This is a paper-level historical adapter to the existing
+depends only on observed read types and the supplied length. Its nonemptiness
+forces truth candidacy: a new proof shows that historical bridging and strong
+connectivity of the observed full-overlap graph force complete support.
+This is a paper-level historical adapter to the existing
 kernel-checked oriented rigidity and uniqueness results, not a new
 end-to-end formalization of the historical predicate.
 
@@ -47,9 +49,15 @@ The first witness proves that even complete truth observations do not
 suffice if competitors can introduce unobserved types. The second closes
 the particular open possibility of an oriented historical failure with
 partial observed support **over all same-length circular candidates**.
-It does not settle every narrower candidate universe, notably whether
-a partial-support truth can be beaten by a candidate whose complete
-support equals the observed support.
+The strengthened affirmative theorem closes the narrower support-only
+question: under literal historical bridging, no circular candidate at any
+length can have exactly the observed support of a partial-support truth.
+The proof contracts double-edge paths into noninterleaving maximal repeat
+pairs. An omitted excursion would create a literal triple repeat whose
+middle copy cannot be bridged. An independent exhaustive check covers
+2,113 proper strongly connected supports of binary words through length
+10 and ternary words through length 7. The general proof is paper-level,
+not a new Lean endpoint.
 
 The older interpretation matrix and dated research closeout are historical
 snapshots; neither is silently overwritten. Their settled rows remain

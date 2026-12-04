@@ -6,7 +6,11 @@
 The fixed-length oriented full-overlap formulation gives an
 affirmative answer to the motivating question: bridging forces
 both the complete read multiplicities and their unique circular
-spelling. The historically motivated length restriction is useful,
+spelling whenever a feasible candidate exists. Historical bridging
+and observed-only full-overlap feasibility force complete truth
+support (Proposition~\ref{prop:historical-feasible-support}), so
+truth candidacy need not be assumed separately.
+The historically motivated length restriction is useful,
 but it works in conjunction with the candidate-support restriction.
 The broader distinction is between a genome being
 \emph{reconstructible} from overlaps and being \emph{most likely}
@@ -552,10 +556,11 @@ population results show where the intuition does survive.
 \subsection{Conclusion}
 
 We answer the question of Shomorony et al. affirmatively for
-the fixed-length oriented full-overlap candidate class containing
-the truth: the historical bridging conditions force the complete
-read counts and a unique circular spelling
-(Corollary~\ref{cor:historical-oriented-same-length}).
+the fixed-length oriented observed-only full-overlap candidate class:
+if nonempty, the historical bridging conditions force complete
+observed support, the true read counts and a unique circular spelling
+(Proposition~\ref{prop:historical-feasible-support} and
+Corollary~\ref{cor:historical-oriented-same-length}).
 The result connects the combinatorial reconstruction guarantee
 to likelihood without assuming that reconstruction and
 likelihood optimization are identical problems.
