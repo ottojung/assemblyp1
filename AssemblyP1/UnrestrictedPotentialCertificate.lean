@@ -220,5 +220,57 @@ theorem unrestricted_max_iff_potential (S : Genome α) (L n : ℕ) (hL : 1 < L)
     unfold iidLikelihood
     exact_mod_cast hh
 
+omit [Fintype α] in
+theorem observed_pos_iff (L n : ℕ) (t : Fin n → Fin L → α)
+    (e : Fin L → α) : 0 < observedCount t e ↔ ∃ i, t i=e := by
+  classical
+  unfold observedCount
+  constructor
+  · intro h
+    by_contra! hn
+    simp [hn] at h
+  · rintro ⟨i,hi⟩
+    have hle : (if t i=e then (1:ℕ) else 0) ≤ ∑ j, if t j=e then (1:ℕ) else 0 :=
+      Finset.single_le_sum (f:=fun j => if t j=e then (1:ℕ) else 0) (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
+    rw [ite_eq_left hi] at hle
+    exact hle
+
+/-- The paper's exact multinomial criterion, with separate support and
+absent-edge constraints. -/
+theorem exact_multinomial_max_iff_potential (S : Genome α) (L n : ℕ) (hL : 1 < L)
+    (t : Fin n → Fin L → α) :
+    (∀ D : Genome α, exactMultinomialLikelihood D L n t ≤ exactMultinomialLikelihood S L n t) ↔
+      (∀ e, 0 < observedCount t e → 0 < readMass S L e) ∧
+      ∃ φ : (Fin (L-1) → α) → ℚ,
+        (∀ e, 0 < readMass S L e → φ (winSuffix e)-φ (winPrefix e) = edgeCost S L n t e) ∧
+        (∀ e, readMass S L e=0 → φ (winSuffix e)-φ (winPrefix e) ≤ (n:ℚ)) := by
+  classical
+  have hf : 0 < multinomialFactor L n t := by
+    unfold multinomialFactor
+    exact div_pos (by exact_mod_cast Nat.factorial_pos n)
+      (Finset.prod_pos (fun w _ => by exact_mod_cast Nat.factorial_pos (observedCount t w)))
+  have hi : (∀ D : Genome α, exactMultinomialLikelihood D L n t ≤ exactMultinomialLikelihood S L n t) ↔
+      (∀ D : Genome α, iidLikelihood D L n t ≤ iidLikelihood S L n t) := by
+    constructor <;> intro h D
+    · exact le_of_mul_le_mul_left (h D) hf
+    · exact mul_le_mul_of_nonneg_left (h D) (le_of_lt hf)
+  rw [hi,unrestricted_max_iff_potential S L n hL t]
+  constructor
+  · rintro ⟨hp,φ,hφ⟩
+    refine ⟨?_,φ,fun e he => (hφ e).2 he,fun e he => ?_⟩
+    · intro e he
+      obtain ⟨i,hi⟩ := (observed_pos_iff L n t e).mp he
+      exact hi ▸ hp i
+    · simpa [edgeCost,he] using (hφ e).1
+  · rintro ⟨hp,φ,hpos,hzero⟩
+    refine ⟨?_,φ,fun e => ⟨?_,hpos e⟩⟩
+    · intro i
+      exact hp _ ((observed_pos_iff L n t _).mpr ⟨i,rfl⟩)
+    · by_cases he : 0 < readMass S L e
+      · exact le_of_eq (hpos e he)
+      · have hz : readMass S L e = 0 := le_antisymm (le_of_not_gt he) ((readMass_law S L).1 e)
+        simpa [edgeCost,hz] using hzero e hz
+
 #print axioms unrestricted_max_iff_potential
+#print axioms exact_multinomial_max_iff_potential
 end AssemblyP1.UnrestrictedPotentialCertificate

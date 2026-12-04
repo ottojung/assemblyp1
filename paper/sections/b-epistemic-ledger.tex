@@ -287,10 +287,8 @@ genome attains it exactly when a rational connected optimizer exists
 A specified genome is an unrestricted ML maximizer exactly when its
 rational potential system is feasible
 (Theorem~\ref{thm:unrestricted-kkt-certificate}).
-& Paper proof; sufficient potential inequality and necessary
-support stationarity kernel-checked.\par
-\LeanProof{UnrestrictedLikelihoodStationarity}{product_le_of_potential_certificate}\par
-\LeanProof{UnrestrictedRationalRealization}{score_zero_of_unrestricted_ML}\\
+& Kernel-checked mathematical equivalence; Bellman--Ford complexity is a paper argument.\par
+\LeanProof{UnrestrictedPotentialCertificate}{exact_multinomial_max_iff_potential}\\
 \addlinespace
 For balanced empirical read counts, unrestricted attainment is equivalent
 to connected observed support (Proposition~\ref{prop:balanced-sample-attainment}).

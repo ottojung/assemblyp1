@@ -1262,10 +1262,12 @@ in the read length $L$. The theorem does not
 require a maximum to exist \emph{for arbitrary
 samples}; it decides whether the specified
 genome itself attains one.
-The rational certificate is paper-level and is
-independently tested by
-\path{scripts/verify_unrestricted_KKT_potentials.py};
-it is not a new Lean theorem.
+The mathematical equivalence is kernel-checked by
+\texttt{exact\_multinomial\_max\_iff\_potential}
+(see Appendix~\ref{app:ledger} for the source link).
+The Bellman--Ford operation bound is a paper argument.
+The certificate is also independently tested by
+\path{scripts/verify_unrestricted_KKT_potentials.py}.
 
 \begin{proposition}[A complete criterion for balanced samples]
 \label{prop:balanced-sample-attainment}
