@@ -196,6 +196,13 @@ jobs:
           # job level) is the supported way to limit its worker threads.
           lake build --wfail
 
+      - name: Check every manuscript Lean declaration link
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 paper/generate-proof-links.py --lean-checks "$RUNNER_TEMP/manuscript-proof-links.lean"
+          lake env lean -DautoImplicit=false -DwarningAsError=true "$RUNNER_TEMP/manuscript-proof-links.lean"
+
       - name: Save full compiled Lean cache
         uses: actions/cache/save@v4
         with:

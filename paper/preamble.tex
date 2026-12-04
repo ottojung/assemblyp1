@@ -19,6 +19,16 @@
 \usepackage[backend=biber,style=authoryear,maxbibnames=99,useprefix=true]{biblatex}
 \usepackage[hidelinks,colorlinks=true,linkcolor=blue!45!black,citecolor=green!40!black,urlcolor=blue!55!black]{hyperref}
 
+% Frozen source-line links, generated before repository builds and included
+% as an ordinary TeX input in the standalone arXiv archive.
+\input{lean-proof-links}
+\newcommand{\LeanProof}[2]{%
+  \ifcsname leanproof:#1:#2\endcsname
+    \csname leanproof:#1:#2\endcsname
+  \else
+    \PackageError{assemblyp1}{Missing Lean source link #1:#2}{Regenerate lean-proof-links.tex.}%
+  \fi}
+
 % ---------- Theorem environments ----------
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]

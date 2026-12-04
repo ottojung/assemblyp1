@@ -50,8 +50,9 @@ These notes are not substitute premises for any theorem.
 
 ## arXiv submission
 
-The upload does not require Git, Guix, Lean, Mathlib, or any generated
-build-identity file. From the repository root, prepare the ZIP with:
+The upload and compilation of the extracted archive do not require Git,
+Python, Guix, Lean, Mathlib, or a metadata-generation step. From a repository
+checkout, prepare the ZIP (including frozen, commit-pinned declaration links) with:
 
     python3 paper/package-arxiv.py
 
@@ -77,6 +78,7 @@ needed) and runs `latexmk` (pdflatex + biber), producing `main.pdf`. The
 equivalent manual command, if your Guix supports ephemeral shells directly, is:
 
 ```sh
+python3 generate-proof-links.py
 guix shell -m manifest.scm -- latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
@@ -109,6 +111,9 @@ paper/
   technical-notes/            full preserved modeling, source and flow audits
   manifest.scm             Guix TeX dependencies for local builds
   build.sh                 local PDF build
+  generate-proof-links.py freeze exact declaration links for the manuscript
+  verify-proof-links.py   verify generated PDF hyperlink annotations
+  test-proof-links.py     source-link locator regression tests
   package-arxiv.py         assemble and validate standalone arXiv source ZIP
 ```
 
@@ -116,9 +121,9 @@ paper/
 
 Theorems, counterexamples, and their epistemic status follow the repository's
 research notes and verification artifacts (Lean modules under `../AssemblyP1/`
-and exact-rational scripts under `../scripts/`). For each kernel-checked witness, the exact module and theorem are recorded
-in the [verification index](../docs/verification.md), rather than
-repeated in Appendix B. Source-supported statements, independent finite
+and exact-rational scripts under `../scripts/`). Appendix B names the relevant Lean declarations and links directly to
+their source lines at the checked-out revision. The [verification index](../docs/verification.md)
+provides additional proof details and independent check scripts. Source-supported statements, independent finite
 computations, and formal results have distinct evidence labels. Reproduction of the finite arithmetic does not by itself
 verify the source-correspondence claims that identify a finite objective with
 the one the published sentence intends.

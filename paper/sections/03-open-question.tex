@@ -372,18 +372,12 @@ support and likely under nonbranching support; uniqueness across
 genome lengths does not follow.
 
 \paragraph{Proof-to-claim support matrix.}
-Every headline of this paper is labelled in Appendix~\ref{app:ledger} by the
-kind of support it has: \textbf{(i)} a kernel-checked exact Lean theorem with
-its source path; \textbf{(ii)} a proof given here but not yet kernel-checked;
-\textbf{(iii)} a textbook or classical external theorem with a precise
-citation; \textbf{(iv)} the published 2016 reconstruction result used as an
-external premise; or \textbf{(v)} open. A conditional Lean theorem whose key
-historical premise is imported is recorded under both that premise and its own
-conditional statement, and is never labelled kernel-checked for the imported
-step. Table~\ref{tab:ledger} is the resulting theorem/assumption matrix: it
-keeps the two questions of Section~\ref{sec:two-questions} from sharing a
-label, and it prevents an external statistic or an open classification from
-being read as settled.
+Appendix~\ref{app:ledger} distinguishes kernel-checked theorems,
+conditional results, paper proofs, independently verified computations,
+published premises, and open questions. Table~\ref{tab:ledger} links each
+formalized claim to the exact Lean declarations at the manuscript revision.
+A conditional result does not certify the external reconstruction premise.
+This keeps the two questions of Section~\ref{sec:two-questions} distinct.
 
 \subsection{Finite and population conclusions}
 

@@ -9,6 +9,8 @@ set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$here"
 
+python3 generate-proof-links.py
+
 profile="$here/.guix-profile"
 if [ ! -x "$profile/bin/latexmk" ]; then
   guix package -m manifest.scm -p "$profile"
