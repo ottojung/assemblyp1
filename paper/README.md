@@ -1,23 +1,21 @@
 # AssemblyP1 white paper
 
-**The Most Likely Genome** begins with an affirmative answer to the
-2016 bridging question for oriented circular genomes of supplied length
-whose complete read support equals the observed support, whenever such a
-candidate exists. A new feasibility theorem derives truth candidacy from
-historical bridging. Positive circulation rigidity and unique spelling
-then explain why the conclusion holds for both exact and
-fixed-size surrogate likelihoods. Known length alone does not suffice:
-the paper gives explicit oriented same-length counterexamples as well as
-historical reverse-complement and variable-length witnesses.
+**The Most Likely Genome** shows that the 2016 bridging guarantee does not
+generally extend to maximum likelihood, even at known genome length with
+oriented reads and complete observations. An additional observed-only
+full-overlap restriction restores uniqueness whenever a candidate exists:
+support feasibility, positive circulation rigidity and unique spelling
+explain the result. Separate reverse-complement and variable-length
+witnesses address other formulations of the question.
 
-The subsequent study asks how to obtain statistical guarantees from
-genome structure rather than conditions on the realized sample.
-Population identifiability distinguishes intrinsic ambiguity from
-sampling fluctuation; separation of read laws leads to finite-read
-recovery bounds, while unrestricted candidate lengths can cause
-asymptotic failure and non-attainment. The paper also gives a
-rational-potential optimality certificate, Graver-basis rigidity
-criteria, and a length-prior MAP consistency result.
+To investigate whether likelihood failures persist without sampling
+fluctuations, the paper replaces empirical frequencies by the exact read
+law. Population identifiability characterizes when different genomes tie,
+and separation of read laws leads to finite-read recovery bounds.
+Unrestricted candidate lengths can cause asymptotic failure and
+non-attainment. The paper also gives a rational-potential optimality
+certificate, Graver-basis rigidity criteria, and a length-prior MAP
+consistency result.
 
 The main text develops the algorithms, models, and proofs; the
 appendices distinguish historical source assumptions and levels of
@@ -60,7 +58,7 @@ build-identity file. From the repository root, prepare the ZIP with:
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.
 arXiv handles the bibliography with Biber directly from references.bib;
 do not upload a generated PDF, auxiliary files, or a local Biber .bbl.
-The first page declares CC BY-SA 4.0.
+Appendix C declares CC BY-SA 4.0.
 
 To compile a downloaded ZIP locally, extract it into a directory and run
 latexmk -pdf main.tex there (with pdfLaTeX and Biber installed).
@@ -99,7 +97,7 @@ paper/
     01-introduction.tex    genomes, reads, bridging, the ML question, contributions
     02-model.tex           notation, sequencing model, I_s, likelihoods, schemas
     03-open-question.tex   the mathematical question and its ingredients
-    04-finite-results.tex  rigidity theorem and finite reweighting counterexamples
+    04-finite-results.tex  finite counterexamples, rigidity and unrestricted likelihood
     05-population.tex      population ML and the uniqueness theorem
     06-discussion.tex       synthesis, open problems, conclusion
     a-modeling-choices.tex deliberate explanations of modeling decisions

@@ -3,11 +3,12 @@
 
 Shomorony et al.\ ask whether their bridging conditions ensure that the
 maximum-likelihood sequence is the true sequence
-\parencite[Discussion]{shomorony2016}. The answer depends on which candidates and
-read types the likelihood compares. The distinction between a reconstruction
+\parencite[Discussion]{shomorony2016}. The implication is false for ordinary likelihood comparisons among circular
+genomes, even at the known true length. The exact answer for other
+formulations depends on which candidates and read types are admitted. The distinction between a reconstruction
 guarantee and a likelihood ranking is particularly important.
 
-\subsection{The fixed-length interpretation}
+\subsection{The scope of the question}
 
 The source of the likelihood formulation, \textcite[\S6.1]{medvedev2009},
 uses an external estimate of genome length in its separable binomial
@@ -21,7 +22,9 @@ In particular, the fixed reference $N$ in a likelihood and the constraint
 $|D|=G$ are mathematically different, and the published bidirected
 optimization need not return a single circular sequence.
 
-We start with a fixed-length oriented formulation. Given the observed
+The counterexamples in Section~\ref{sec:finite} show that neither known
+length nor complete truth observations suffice. To identify a sufficient
+restriction, consider a fixed-length oriented formulation. Given the observed
 support $\mathcal W=\{w:x(w)>0\}$ and supplied length $G$, define
 \[
   \mathcal C_{G,\mathcal W}
@@ -36,15 +39,15 @@ Proposition~\ref{prop:historical-feasible-support} proves that under
 historical bridging, if the observed full-overlap graph is strongly
 connected, that support must be complete.
 
-Our affirmative answer is Corollary~\ref{cor:historical-oriented-same-length}:
-if the historical bridging conditions hold and
+The corresponding uniqueness result
+(Corollary~\ref{cor:historical-oriented-same-length}) states that if the historical bridging conditions hold and
 $\mathcal C_{G,\mathcal W}$ is nonempty, it consists of exactly
 the truth's rotation class. If the truth support is incomplete,
 the class is empty. Thus truth candidacy is a derived property,
 not an additional hypothesis.
-The conclusion is stronger than likelihood maximality. We then ask
-which conclusions survive when the length, support or orientation
-restrictions are relaxed. This formulation is an oriented full-overlap
+The conclusion is combinatorial and stronger than likelihood maximality:
+there is only one admissible rotation class, so the ranking cannot depend
+on the score. This formulation is an oriented full-overlap
 specialization, not an identification with the entire historical
 bidirected flow problem.
 
@@ -157,10 +160,10 @@ $P_g(r)>0$ and is \emph{not} an unrestricted likelihood result.
 \paragraph{Question B (unconditional).}
 Assume $F(S,r)$ and compare $P_D(r)$ with $P_S(r)$ across a specified
 candidate universe, without multiplying by $\mathbf 1_F$.
-The fixed-length full-overlap result gives an affirmative answer on
-$\mathcal C_{G,\mathcal W}$ whenever it is nonempty. On larger
-candidate universes the truth can lose strictly, including under the
-source's own matched-string bridging predicate.
+On the ordinary same-length circular candidate universe the truth can
+lose strictly, including under the source's own matched-string bridging
+predicate. The fixed-length full-overlap restriction to
+$\mathcal C_{G,\mathcal W}$ restores uniqueness whenever it is nonempty.
 Section~\ref{sec:finite} establishes these boundaries. The event $E$ depends on the unknown truth and
 must not be treated as an observable filter available to ordinary ML.
 

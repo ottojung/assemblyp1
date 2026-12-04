@@ -1,22 +1,117 @@
 \section{Finite results: rigidity, reweighting, and the source predicate}
 \label{sec:finite}
 
-We first prove the affirmative fixed-length, full-overlap answer to
-the historical bridging question, then examine the effects of relaxing
-its assumptions. The combinatorial steps are support completeness from feasibility under
-the historical predicate, rigidity of the complete read counts, and
-uniqueness of their circular spelling up to rotation.
+We first refute the implication from historical repeat bridging to
+likelihood maximality, even when length is fixed and all truth read
+types are observed. We then identify a sufficient additional
+restriction and prove the corresponding support-feasibility,
+circulation-rigidity and unique-spelling theorems. Further finite
+counterexamples isolate the effects of sampling and strand convention.
+For unrestricted length we establish a quantitative dichotomy and
+characterize the likelihood supremum, its attainment and optimality
+certificates.
 
-We subsequently distinguish failure mechanisms: excluding the truth
-from the candidate set, allowing a same-length candidate to introduce
-unobserved read types, unrestricted genome length, and collapsing strand
-orientation. The unrestricted quantitative result
-(Theorem~\ref{thm:unrestricted-branching-rate}) shows that with branching
-oriented support, the probability that the truth maximizes likelihood
-over all lengths tends to zero, while nonbranching support gives
-exponentially high probability of maximality. These are extensions to a
-different candidate universe, not counterexamples to the affirmative
-fixed-length theorem.
+\subsection{Known length alone is insufficient under historical bridging}
+
+\begin{theorem}[Same-length oriented historical counterexample with complete observations]
+\label{thm:cex-historical-oriented-extra-support}
+Let $L=3$ and let the circular truth and competitor be
+$S=\texttt{AAACCACC}$ and $D=\texttt{AAAACACC}$, both of length $8$.
+Observe the read multiset
+\[
+ x(\texttt{AAA})=3,\qquad
+ x(\texttt{AAC})=x(\texttt{ACC})=x(\texttt{CCA})
+ =x(\texttt{CAC})=x(\texttt{CAA})=1.
+\]
+Then the historical matched-string coverage and bridging predicate
+holds, every read type of the truth is observed, and the competitor
+contains every observed read type. Nevertheless,
+\[
+ \frac{\Lik_{\mathrm{ex}}(D;x)}{\Lik_{\mathrm{ex}}(S;x)}=2>1.
+\]
+The fixed-$N=8$ binomial surrogate also favors $D$.
+The competitor is excluded by the observed-only support restriction because it
+introduces the unobserved read type $\texttt{ACA}$, although it can
+be spelled by a spanning closed walk in the raw positive-overlap
+read graph.
+\end{theorem}
+\begin{proof}
+The truth's circular windows, in start order, are
+$\texttt{AAA},\texttt{AAC},\texttt{ACC},\texttt{CCA},
+\texttt{CAC},\texttt{ACC},\texttt{CCA},\texttt{CAA}$.
+Thus every start matches an observed read, establishing (H1).
+Each length-two window of the truth occurs at most twice:
+the counts of $\texttt{AA},\texttt{AC},\texttt{CC},\texttt{CA}$
+are all two. No longer window can occur three times either,
+so all literal triple occurrences have length one. Every such
+copy is bridged by the observed window beginning one base earlier.
+Every length-one maximal repeat is likewise bridged.
+The only maximal pairs of length at least two are
+$\texttt{AA}$ at starts $0,1$ and $\texttt{ACCA}$ at starts $2,5$.
+They do not interleave in cyclic order, so (H2) holds,
+even with the source's shared-endpoint interleaving convention.
+
+The multiplicities of $\texttt{AAA},\texttt{ACC},\texttt{CCA}$
+are respectively $(1,2,2)$ in $S$ and $(2,1,1)$ in $D$;
+the other observed types have multiplicity one in both.
+With equal length the exact ratio is
+$2^3(1/2)(1/2)=2$. All sample words occur in the truth,
+so the observation has positive probability.
+With all zero-count factors retained, the binomial ratio is
+$2(6/7)^5(7/6)^{14}(7/8)^8
+=(7/3)(49/48)^8>1$.
+
+In $D$ the observed matches occur at starts $0,1,2,4,5,6,7$.
+Consecutive circular matches have start advances one or two;
+in particular, $\texttt{AAC}$ at start $2$ and $\texttt{CAC}$
+at start $4$ overlap by the single letter $\texttt{C}$.
+The closed walk through these starts visits every observed type
+and spells $D$, with total advance $8$. The truth similarly
+has a spanning walk through all eight starts. Hence even a
+known-length spanning-walk restriction on the raw oriented graph
+with all positive overlaps does not suffice. No identification
+with a particular historical transitive reduction is needed.
+\end{proof}
+
+\begin{proposition}[Same-length oriented historical failure with partial observed support]
+\label{prop:cex-historical-oriented-partial}
+Let $L=4$, $S=\texttt{AAAACCACC}$ and $D=\texttt{AAAAACACC}$,
+both of length $9$. Observe $\texttt{AAAA}$ twice and each of
+$\texttt{AAAC},\texttt{ACCA},\texttt{CACC},\texttt{CCAA},
+\texttt{CAAA}$ once. Then historical bridging holds, but the
+exact likelihood ratio in favor of $D$ is $2$.
+\end{proposition}
+\begin{proof}
+The matching starts in $S$ are $0,1,3,5,6,7,8$, whose cyclic gaps
+are at most two, so (H1) holds. The only length-two triple word
+is $\texttt{AA}$, at starts $0,1,2$; each is straddled by the
+observed window starting one base before it. No length-three
+word occurs three times. Every length-one copy is straddled
+by at least one matching window beginning one or two bases
+before it. Thus all literal triples are bridged.
+The only maximal repeat of length two is the $\texttt{AA}$
+pair at starts $0,2$, so every maximal repeat of length at most
+two is bridged as well; the only longer maximal repeat pairs are $\texttt{AAA}$ at
+starts $0,1$ and $\texttt{ACCA}$ at starts $3,6$, which do not
+interleave. This verifies (H2).
+Among observed words, the $\texttt{AAAA}$ multiplicity increases
+from one to two, and $\texttt{ACCA}$ decreases from two to one;
+all others remain one. Thus the ratio is $2^2/2=2$.
+The truth types $\texttt{AACC}$ and $\texttt{CCAC}$ are unobserved.
+For the fixed-$N=9$ binomial surrogate the zero-count factors for
+these two lost types cancel those for the two new types
+$\texttt{AACA}$ and $\texttt{ACAC}$; the ratio is
+$2(7/8)^5(8/7)^6=16/7$.
+Both genomes have spanning closed walks on the raw positive-overlap
+read graph: their cyclic matching starts are the above set for $S$
+and $0,1,2,5,6,7,8$ for $D$, with all advances at most three.
+\end{proof}
+
+These are paper-level finite proofs with an independent exact verifier,
+not new Lean theorems. In both examples the same-length competitor has
+larger support than the observed set (and in the second case the truth
+also has unobserved types). We next prove that no such failure is possible if candidates are
+restricted to exactly the observed full-overlap support.
 
 \subsection{Same-length oriented circulation rigidity}
 
@@ -386,7 +481,7 @@ checks the support implication on small circular genomes; neither the
 historical adapter nor this support-feasibility proposition is claimed
 as an end-to-end Lean theorem.}
 
-\begin{corollary}[Affirmative fixed-length answer under historical bridging]
+\begin{corollary}[Observed-only fixed-length uniqueness under historical bridging]
 \label{cor:historical-oriented-same-length}
 Suppose $2\le L\le G=|S|$ and the observed read strings
 $\mathcal W$ satisfy the historical
@@ -448,111 +543,8 @@ counterexamples use different read types and a bidirected
 candidate model (Appendix~\ref{app:molecular-flow}).
 
 Equal length is also an independent, essential restriction; see
-Section~\ref{sec:finite:length}. The next examples show that the
-complete-support boundary is substantive even when length and
-orientation are kept fixed.
-
-\subsubsection{Known length alone is insufficient under historical bridging}
-
-\begin{theorem}[Same-length oriented historical counterexample with complete observations]
-\label{thm:cex-historical-oriented-extra-support}
-Let $L=3$ and let the circular truth and competitor be
-$S=\texttt{AAACCACC}$ and $D=\texttt{AAAACACC}$, both of length $8$.
-Observe the read multiset
-\[
- x(\texttt{AAA})=3,\qquad
- x(\texttt{AAC})=x(\texttt{ACC})=x(\texttt{CCA})
- =x(\texttt{CAC})=x(\texttt{CAA})=1.
-\]
-Then the historical matched-string coverage and bridging predicate
-holds, every read type of the truth is observed, and the competitor
-contains every observed read type. Nevertheless,
-\[
- \frac{\Lik_{\mathrm{ex}}(D;x)}{\Lik_{\mathrm{ex}}(S;x)}=2>1.
-\]
-The fixed-$N=8$ binomial surrogate also favors $D$.
-The competitor is excluded from the affirmative theorem because it
-introduces the unobserved read type $\texttt{ACA}$, although it can
-be spelled by a spanning closed walk in the raw positive-overlap
-read graph.
-\end{theorem}
-\begin{proof}
-The truth's circular windows, in start order, are
-$\texttt{AAA},\texttt{AAC},\texttt{ACC},\texttt{CCA},
-\texttt{CAC},\texttt{ACC},\texttt{CCA},\texttt{CAA}$.
-Thus every start matches an observed read, establishing (H1).
-Each length-two window of the truth occurs at most twice:
-the counts of $\texttt{AA},\texttt{AC},\texttt{CC},\texttt{CA}$
-are all two. No longer window can occur three times either,
-so all literal triple occurrences have length one. Every such
-copy is bridged by the observed window beginning one base earlier.
-Every length-one maximal repeat is likewise bridged.
-The only maximal pairs of length at least two are
-$\texttt{AA}$ at starts $0,1$ and $\texttt{ACCA}$ at starts $2,5$.
-They do not interleave in cyclic order, so (H2) holds,
-even with the source's shared-endpoint interleaving convention.
-
-The multiplicities of $\texttt{AAA},\texttt{ACC},\texttt{CCA}$
-are respectively $(1,2,2)$ in $S$ and $(2,1,1)$ in $D$;
-the other observed types have multiplicity one in both.
-With equal length the exact ratio is
-$2^3(1/2)(1/2)=2$. All sample words occur in the truth,
-so the observation has positive probability.
-With all zero-count factors retained, the binomial ratio is
-$2(6/7)^5(7/6)^{14}(7/8)^8
-=(7/3)(49/48)^8>1$.
-
-In $D$ the observed matches occur at starts $0,1,2,4,5,6,7$.
-Consecutive circular matches have start advances one or two;
-in particular, $\texttt{AAC}$ at start $2$ and $\texttt{CAC}$
-at start $4$ overlap by the single letter $\texttt{C}$.
-The closed walk through these starts visits every observed type
-and spells $D$, with total advance $8$. The truth similarly
-has a spanning walk through all eight starts. Hence even a
-known-length spanning-walk restriction on the raw oriented graph
-with all positive overlaps does not suffice. No identification
-with a particular historical transitive reduction is needed.
-\end{proof}
-
-\begin{proposition}[Same-length oriented historical failure with partial observed support]
-\label{prop:cex-historical-oriented-partial}
-Let $L=4$, $S=\texttt{AAAACCACC}$ and $D=\texttt{AAAAACACC}$,
-both of length $9$. Observe $\texttt{AAAA}$ twice and each of
-$\texttt{AAAC},\texttt{ACCA},\texttt{CACC},\texttt{CCAA},
-\texttt{CAAA}$ once. Then historical bridging holds, but the
-exact likelihood ratio in favor of $D$ is $2$.
-\end{proposition}
-\begin{proof}
-The matching starts in $S$ are $0,1,3,5,6,7,8$, whose cyclic gaps
-are at most two, so (H1) holds. The only length-two triple word
-is $\texttt{AA}$, at starts $0,1,2$; each is straddled by the
-observed window starting one base before it. No length-three
-word occurs three times. Every length-one copy is straddled
-by at least one matching window beginning one or two bases
-before it. Thus all literal triples are bridged.
-The only maximal repeat of length two is the $\texttt{AA}$
-pair at starts $0,2$, so every maximal repeat of length at most
-two is bridged as well; the only longer maximal repeat pairs are $\texttt{AAA}$ at
-starts $0,1$ and $\texttt{ACCA}$ at starts $3,6$, which do not
-interleave. This verifies (H2).
-Among observed words, the $\texttt{AAAA}$ multiplicity increases
-from one to two, and $\texttt{ACCA}$ decreases from two to one;
-all others remain one. Thus the ratio is $2^2/2=2$.
-The truth types $\texttt{AACC}$ and $\texttt{CCAC}$ are unobserved.
-For the fixed-$N=9$ binomial surrogate the zero-count factors for
-these two lost types cancel those for the two new types
-$\texttt{AACA}$ and $\texttt{ACAC}$; the ratio is
-$2(7/8)^5(8/7)^6=16/7$.
-Both genomes have spanning closed walks on the raw positive-overlap
-read graph: their cyclic matching starts are the above set for $S$
-and $0,1,2,5,6,7,8$ for $D$, with all advances at most three.
-\end{proof}
-
-These are paper-level finite proofs with an independent exact verifier,
-not new Lean theorems. In both examples the same-length competitor has
-larger support than the observed set (and in the second case the truth
-also has unobserved types). They do not refute the fixed-length
-full-overlap result or establish a failure inside its candidate class.
+Section~\ref{sec:finite:length}. The preceding counterexamples show
+that the complete-support boundary is substantive.
 
 \begin{proposition}[Beatability criterion]
 \label{prop:beatability}
@@ -605,9 +597,9 @@ is itself source-justified.
 
 \subsection{Strict finite counterexamples: empirical read reweighting}
 
-The rigidity theorem is a positive same-length statement. Everything else in
-this subsection is negative, and each witness is strict, hence robust to the
-unresolved equivalence and tie conventions.
+The following additional counterexamples isolate the effects of empirical
+reweighting under other predicates or objectives. Each witness is strict,
+hence robust to unresolved equivalence and tie conventions.
 
 The mechanism is the same in every witness. The exact objective scores the
 \emph{observed} read-type frequencies: a candidate is rewarded for assigning
