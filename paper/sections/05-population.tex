@@ -1,24 +1,18 @@
 \section{Population identifiability and finite-read recovery}
 \label{sec:population}
 
-The affirmative result of Section~\ref{sec:finite} is a deterministic
-guarantee about a particular realization of reads: the historical
-bridging conditions hold and the observed-only, fixed-length
-full-overlap candidate class is nonempty. Completeness of the truth
-support is then a consequence, not a separate assumption. A natural
-next question is whether we can obtain statistical guarantees from
-conditions on the underlying genome itself, without conditioning on
-a particular realization of the reads. How many reads are sufficient
-to distinguish the truth from competing genomes, and which ambiguities
-cannot be resolved by any number of reads?
+The finite likelihood counterexamples raise a question about the cause
+of failure. Is an incorrect genome preferred because the observed
+frequencies fluctuate around the true read probabilities, or can it
+also be preferred when those probabilities are known exactly?
+To remove sampling fluctuations from the comparison, we replace
+empirical frequencies by the read law of the truth. The resulting
+population likelihood is a mathematical idealization of the same
+objective, not a new sequencing assumption or an estimator given
+access to the unknown truth.
 
-To answer this, we separate two mechanisms. \emph{Structural
-non-identifiability} means distinct genome classes generate identical
-read laws (Example~\ref{ex:ABAB}); no additional independent observations
-from the same experiment can distinguish them. \emph{Sampling
-fluctuation} means distinct read laws exist but a realized sample favors
-the wrong one. The next example isolates the second mechanism even
-under a strong structural restriction on both genomes.
+The following example isolates a finite-sample reversal even when
+both genomes satisfy a strong structural restriction.
 
 \begin{example}[Finite frequencies can beat structural admissibility]
 \label{ex:frequencies}
@@ -40,14 +34,12 @@ fluctuated.
 
 \end{example}
 
-This example is not an argument against structural restrictions.
-It shows why structural identifiability and finite-sample correctness
-must be proved separately. We first study the exact distribution of
-one read, which isolates the information available in the experiment,
-and then use the separation between competing distributions to derive
-finite-sample guarantees. The population model is a mathematical
-instrument for this purpose, not an assumption that an actual sequencing
-experiment produces infinitely many reads.
+The sample favors $D$ despite both genomes being structurally
+admissible. Replacing the empirical frequencies by their expected
+values lets us ask whether that preference persists in the absence
+of sampling fluctuations. If the truth cannot lose at population
+level, the next question is whether it can tie with a distinct
+genome, and how those population comparisons relate to finite data.
 
 \subsection{Population likelihood}
 
