@@ -130,8 +130,9 @@ as the genome's full collection of possible reads.
 This small example illustrates sampling fluctuations, \emph{not} a
 reconstruction theorem: we have not claimed that those one or two reads
 determine $S$. Its exact arithmetic is reproduced by the verifier
-listed in Appendix~\ref{app:reproduction}. Next we show that
-the mismatch can persist even with much stronger structural evidence.
+listed in Appendix~\ref{app:reproduction}. We next show how a
+fixed-length complete-support restriction can eliminate such ambiguity,
+and why relaxing it changes the answer.
 
 \subsection{When bridging guarantees maximum likelihood}
 \label{sec:intro:two-questions}
@@ -169,7 +170,8 @@ a unique spelling.
 This is an affirmative resolution of a fixed-length, full-overlap
 interpretation of the open question, not an assertion that the
 historical sources uniquely prescribe that interpretation.
-To see why the restrictions matter, we first relax the length constraint.
+A small example illustrates both the affirmative result and the
+importance of the length constraint.
 
 Consider the circular truth $S=\texttt{AAATT}$, with read length
 $L=3$. Suppose all five of its circular windows are observed,
@@ -180,7 +182,8 @@ together with one extra occurrence of $\texttt{AAA}$:
 \]
 The reads include \emph{every} length-three substring of the truth.
 In particular, they satisfy the original matched-read-string coverage
-condition: the matching-start coverage condition holds at every genome start. The only triple
+condition: an observed read matches at every genome start in this example.
+The only triple
 repeat has three single-letter $\texttt{A}$ copies; these are
 straddled respectively by $\texttt{TAA}$, $\texttt{AAA}$ and
 $\texttt{AAT}$. No interleaved pair violates the historical bridging
@@ -189,7 +192,16 @@ $I_s^{\mathrm{match}}$ holds, not merely our weaker
 sampled-placement predicate. The overlap reconstruction guarantee
 identifies the truth up to rotation.
 
-Nevertheless, the longer genome $D=\texttt{AAAATT}$ is more likely to
+If the supplied target length is five and candidates have precisely
+these five distinct read types, each type must occur exactly once in
+each candidate. The corresponding full-overlap graph has one loop
+at $\texttt{AA}$ and the directed cycle
+$\texttt{AA}\to\texttt{AT}\to\texttt{TT}\to\texttt{TA}\to\texttt{AA}$.
+Its only Eulerian spelling up to rotation is $S$; the unequal sample
+multiplicities cannot change that conclusion. This is the affirmative
+fixed-length mechanism in its simplest form.
+
+If we drop the length constraint, however, the longer genome $D=\texttt{AAAATT}$ is more likely to
 produce the six reads. Every read type occurs once per turn of $S$,
 but $\texttt{AAA}$ occurs twice per turn of $D$ while the other
 four types occur once. Under the \emph{exact} independently sampled,

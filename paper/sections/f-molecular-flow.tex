@@ -56,10 +56,17 @@ $I_s^{\mathrm{match}}$ nor the sampled-placement predicate
 $\Is$ implies the other in general.
 \end{proposition}
 \begin{proof}
-On the circle $\texttt{AAAA}$ with $L=3$, one observed
-$\texttt{AAA}$ matches at every start and meets the
-historical coverage/bridging clauses, but its sole sampled
-placement at start $0$ leaves one base uncovered.
+On the circle $\texttt{AAACCACC}$ with $L=3$, take the sampled
+starts $0,1,2,3,4,7$ (zero-based). These observe every distinct
+length-three word, so historical coverage and bridging hold by the
+repeat analysis in Theorem~\ref{thm:cex-historical-oriented-extra-support}.
+However, the length-one triple repeat of $\texttt{C}$ at starts
+$3,4,6$ is not all-bridged by the sampled placements: the copy at
+start $6$ would require the read starting at $5$, which was not
+sampled. This triple is maximal even under the flank-distinction
+definition (its left and right flanks are not all equal). Thus
+$\Is$ fails. This example does not rely on treating the long
+literal triple occurrences of a homopolymer as vacuous.
 Conversely, on $\texttt{ACGT}$ with $L=2$, placements at
 starts $0,2$ cover every base, but the historical coverage
 clause requires read strings matching also starts $1,3$,

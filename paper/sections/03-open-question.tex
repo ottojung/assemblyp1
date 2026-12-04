@@ -28,8 +28,9 @@ support $\mathcal W=\{w:x(w)>0\}$ and supplied length $G$, define
    =\{[D]: |D|=G,\ \supp\spec_L(D)=\mathcal W\},
 \]
 where brackets denote rotation classes. Equivalently, these are the
-circular spellings of positive integer circulations of total $G$
-on the observed full-overlap graph. The class is determined by the
+single circular spellings of positive integer circulations of total $G$
+on the observed full-overlap graph (which is connected when the
+truth is in the class). The class is determined by the
 observations and the supplied length; its containing the truth requires
 that all truth read types have been observed. This does not follow from
 ordinary coverage or even from historical bridging alone.
@@ -56,7 +57,9 @@ predicate $I_s^{\mathrm{match}}(S,\mathcal W)$ requires:
   such that $w=W_{(t+\delta)\bmod G}(S)$;
   \item every copy of each triple repeat is strictly straddled by a matched
   observed read string, and of any two interleaved repeats at least one is
-  bridged, as in the source's Definition~2.
+  bridged, as in the source's Definition~2. We allow the source's
+  shared middle start in the cyclic interleaving order
+  $a_1<b_1\le a_2<b_2$.
 \end{enumerate}
 The source quantifies over \emph{matching read strings}, not hidden sampled
 start positions \parencite[Supplement, \S6.4, Definitions~1--2]{shomoronyPreprint}.

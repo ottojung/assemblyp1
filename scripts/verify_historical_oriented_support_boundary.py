@@ -66,13 +66,8 @@ def check_positive_overlap_spelling(s, l, W):
     return starts
 
 
-def check(s, d, l, x, complete):
+def check_historical(s, l, W):
     g = len(s)
-    assert len(d) == g and 2 <= l <= g
-    a, b = Counter(windows(s, l)), Counter(windows(d, l))
-    W = set(x)
-    assert W <= set(a) and W < set(b)
-    assert (W == set(a)) == complete
     matches = matched_starts(s, l, W)
     assert all(any((i+delta) % g in matches for delta in range(l-1))
                for i in range(g))
@@ -89,6 +84,17 @@ def check(s, d, l, x, complete):
                        for k, i, j in (p, q)), (s, p, q)
     # A pair cannot interleave with itself under the source's inequalities.
     assert all(not interleaved(g, p, p) for p in pairs)
+    return pairs
+
+
+def check(s, d, l, x, complete):
+    g = len(s)
+    assert len(d) == g and 2 <= l <= g
+    a, b = Counter(windows(s, l)), Counter(windows(d, l))
+    W = set(x)
+    assert W <= set(a) and W < set(b)
+    assert (W == set(a)) == complete
+    pairs = check_historical(s, l, W)
     ratio = Fraction(1)
     surrogate = Fraction(1)
     n = sum(x.values())
@@ -121,3 +127,29 @@ assert check("AAAACCACC", "AAAAACACC", 4,
              Counter({"AAAA": 2, "AAAC": 1, "ACCA": 1, "CACC": 1,
                       "CCAA": 1, "CAAA": 1}), False) == Fraction(16, 7)
 print("Historical oriented support-boundary witnesses: PASS")
+
+# Recheck the existing historical witnesses under shared-start interleaving.
+for truth, l, starts in [
+        ("AAATAT", 3, [0, 0, 1, 3, 5]),
+        ("ATATACAC", 3, [1, 3, 4, 5, 6, 7]),
+        ("AAATT", 3, [0, 1, 2, 3, 4])]:
+    ws = windows(truth, l)
+    check_historical(truth, l, {ws[i] for i in starts})
+
+# Literal historical/latent-placement incomparability.
+s, l, sampled = "AAACCACC", 3, {0, 1, 2, 3, 4, 7}
+ws = windows(s, l)
+observed = {ws[i] for i in sampled}
+assert observed == set(ws)
+check_historical(s, l, observed)
+triple = (3, 4, 6)
+assert all(s[i] == "C" for i in triple)
+assert len({s[i-1] for i in triple}) > 1
+assert len({s[(i+1) % len(s)] for i in triple}) > 1
+assert 5 not in sampled  # only possible bridge of copy at 6
+s, l, sampled = "ACGT", 2, {0, 2}
+assert not maximal_pairs(s)[0] and not maximal_pairs(s)[1]
+assert {(i+j) % len(s) for i in sampled for j in range(l)} == set(range(len(s)))
+assert matched_starts(s, l, {windows(s, l)[i] for i in sampled}) == sampled
+assert sampled != set(range(len(s)))  # historical H1 requires all starts at L=2
+print("Existing historical witnesses and full-predicate incomparability: PASS")
