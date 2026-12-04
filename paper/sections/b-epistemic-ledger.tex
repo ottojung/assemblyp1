@@ -44,6 +44,13 @@ uniform priors on rotation classes give ML
 \LeanProof{FiniteBayesDecision}{chooseMAP_optimal_randomized}\par
 \LeanProof{GenomeOrbitAdapter}{uniform_orbit_prior_ML}\\
 \addlinespace
+Under a uniform prior on genome classes, ML's prior-average error is at
+most the probability of failure of the overlap reconstruction certificate
+(Corollary~\ref{cor:uniform-prior-bridging}).
+& \LedgerStatus{cor-uniform-prior-bridging}{conditional}; external decoder-correctness premise.\par
+\LeanProof{ConceptualRecovery}{uniform_likelihood_certificate}\par
+\LeanProof{ConceptualRecovery}{uniform_likelihood_randomized_certificate}\\
+\addlinespace
 Optimal prior-average reconstruction success cannot decrease when another
 iid read is added.
 & \LedgerStatus{prior-average-monotonicity}{kernel}.\par
@@ -95,6 +102,13 @@ bridging must be the true genome up to rotation
 (Corollary~\ref{cor:historical-oriented-same-length}).
 & \LedgerStatus{cor-historical-oriented-same-length}{kernel}.\par
 \LeanProof{HistoricalObservedOnlyUniqueness}{historical_observed_only_unique}\\
+\addlinespace
+Under historical bridging, fixed-length wrong-candidate maximality has a
+method-of-types bound without counting candidate genomes
+(Proposition~\ref{prop:bridging-type-bound}).
+& \LedgerStatus{prop-bridging-type-bound}{kernel} for the joint-event power bound; exponential simplification and conditioning are elementary consequences.\par
+\LeanProof{ConceptualRecovery}{wrong_candidate_observed_mass_le}\par
+\LeanProof{ConceptualTypeBound}{historical_fixed_length_type_bound}\\
 \addlinespace
 Placement-feasible oriented truth has a rigid same-length positive
 circulation; shared-spectrum objectives tie
@@ -191,6 +205,12 @@ surely; fixed-sample error probability tends to zero
 \LeanProof{CountableMAPConsistency}{ae_finite_ML_consistent}\par
 \LeanProof{CountableMAPConsistency}{finite_ML_error_tendsto_zero}\\
 \addlinespace
+Approximate log-likelihood maximizers with sublinear additive error
+have almost-sure read-law consistency even without a length bound
+(Theorem~\ref{thm:approx-read-law-consistency}).
+& \LedgerStatus{thm-approx-read-law-consistency}{partial}; deterministic convergence from empirical convergence verified; iid strong law and measurable approximate selection used at paper level.\par
+\LeanProof{ConceptualReadLaw}{approximate_law_consistency}\\
+\addlinespace
 Every oriented primitive-P2 genome has length at most
 $B=2q^{L-1}$; the entire candidate class is finite and admits
 exponential-confidence recovery
@@ -280,6 +300,14 @@ probability is at least $1-m(m-1)e^{-2n/m^2}$
 & \LedgerStatus{prop-unrestricted-nonbranching-converse}{kernel}; not uniqueness across lengths.\par
 \LeanProof{UnrestrictedNonbranchingML}{unrestricted_nonbranching_success}\par
 \LeanProof{UnrestrictedBranchingLimit}{unrestricted_ML_dichotomy}\\
+\addlinespace
+For fixed bridgeable truths with branching read support, the probability of
+bridging together with strict unrestricted ML failure tends to one
+(Corollary~\ref{cor:bridging-branching-failure}).
+& \LedgerStatus{cor-bridging-branching-failure}{kernel}; joint event bound and limit.\par
+\LeanProof{ConceptualBranching}{bridging_and_failure_bound}\par
+\LeanProof{ConceptualBranching}{bridging_and_failure_tendsto_one}\par
+\LeanProof{UnrestrictedBranchingRate}{unrestricted_branching_rate_bound}\\
 \addlinespace
 The branching exponent is attained in the one-direction example along
 a subsequence (Remark~\ref{rem:branching-one-direction-sharpness}).

@@ -180,3 +180,13 @@ The white paper must visibly include a complete calendar date (day, month,
 and year), not just a month and year. Generate it from the source revision
 used for the manuscript, and freeze it in the standalone LaTeX archive
 so it remains the same when that archive is compiled elsewhere.
+
+---
+
+$id-2026120418455301
+title: Preserve the approved abstract during conceptual manuscript improvements
+date: 2026/12/04
+source: @ottojung
+kind: requirement
+
+Keep the abstract approved on the main branch at e1c4637db4901161e92d1a9397b6964f4286cfe1 unchanged verbatim. Answering the independently posed 2016 open question is a major selling point and must remain central. Improve the conceptual presentation, explanatory structure and results within the body rather than replacing this abstract. Any later change to the abstract requires explicit owner approval.

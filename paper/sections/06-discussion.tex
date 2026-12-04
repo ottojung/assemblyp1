@@ -3,186 +3,75 @@
 
 \subsection{The shape of the answer}
 
-The answer to the motivating implication is negative for ordinary
-circular-genome likelihood: the historical bridging conditions can
-hold even when a same-length oriented competitor has higher
-likelihood. Complete observation of the truth's read types is not
-sufficient. The restricted fixed-length full-overlap theorem identifies
-a boundary: if a candidate with exactly the observed support exists,
-bridging forces completeness, rigidity and unique spelling
-(Proposition~\ref{prop:historical-feasible-support} and
-Corollary~\ref{cor:historical-oriented-same-length}).
-The likelihood statement follows from combinatorial uniqueness.
-These results are scoped to explicit candidate and observation models;
-the historical sources do not specify a unique likelihood universe.
+The independently posed 2016 question has a negative answer for ordinary
+exact likelihood on circular genomes, even at known length. The
+counterexample is meaningful because reconstruction and statistical
+selection are distinct: the read strings can certify a unique
+overlap-based reconstruction without making every competing
+genome generatively impossible.
 
-The broader distinction is between a genome being
-\emph{reconstructible} from overlaps and being \emph{most likely}
-under observed read frequencies. Two obstacles separate them.
+The candidate-universe map (Table~\ref{tab:answer-map}) exposes two
+separate obstacles, rather than two contradictory conclusions about
+likelihood.
 
-\paragraph{Structure.}
-Distinct genomes can produce the same distribution of
-reads, so they cannot be distinguished even with unlimited
-data (Example~\ref{ex:ABAB}). Repeat bridging can remove
-this ambiguity. For oriented reads and equal-length,
-full-support candidates, it also forces the true genome's
-complete read counts and its circular spelling
-(Theorem~\ref{thm:rigidity},
-Corollary~\ref{cor:historical-oriented-same-length}).
-The historical reverse-complement molecule observations
-belong to a different candidate and observation model.
+\paragraph{Structure and identifiability.}
+The spectrum forgets the order in which occurrences are traversed;
+normalization additionally forgets their common scale. Different
+spellings can therefore be observationally identical. At known
+length, a candidate containing exactly the observed read types
+under historical bridging must be the truth, if such a candidate
+exists at all. The principal combinatorial content is the support
+certificate (Proposition~\ref{prop:historical-feasible-support}):
+strong connectivity of the observed full-overlap graph certifies
+completeness under the historical conditions. Rigidity and
+complete-spectrum uniqueness then determine the genome, leaving
+no likelihood comparison to perform.
+For unrestricted support, finite sampling can favor candidates
+that introduce unobserved reads, but at known length these must
+pay a probability-mass penalty. The method-of-types bound in
+Proposition~\ref{prop:bridging-type-bound} quantifies this mechanism.
+It does not establish the growing-genome threshold.
 
 \paragraph{Sampling and model flexibility.}
-Even distinguishable genomes can be ranked incorrectly
-by a finite sample. At known length, allowing an oriented candidate
-to introduce unobserved read types can defeat the guarantee
-(Theorem~\ref{thm:cex-historical-oriented-extra-support} and
-Proposition~\ref{prop:cex-historical-oriented-partial}). More strikingly, for every fixed truth
-with branching oriented read overlaps, its probability
-of being an exact-likelihood maximizer against \emph{all} genome
-lengths tends to zero (Theorem~
-\ref{thm:unrestricted-branching-rate}). With nonbranching
-support, that probability instead tends to one exponentially
-fast (Proposition~\ref{prop:unrestricted-nonbranching-converse}),
-although the maximizing genome is never unique across all
-lengths because repeated copies tie.
-The flow characterization explains this: arbitrarily long
-circular genomes approximate balanced read-frequency
-assignments densely, so the unrestricted optimizer
-overfits sampling fluctuations. If the candidate class
-is instead identifiable and suitably restricted,
-finite-sample likelihood errors become exponentially
-rare (Theorem~\ref{thm:finite-recovery}).
-This does not contradict the unrestricted failure,
-because the sets of competing genomes differ.
+When length is free, the negative result becomes typical rather than
+exceptional: for a fixed branching, bridgeable truth the bridging
+certificate holds while the truth loses the unrestricted likelihood
+comparison with probability approaching one
+(Corollary~\ref{cor:bridging-branching-failure}).
+Nevertheless, the normalized read law of any sublinear-error
+log-likelihood approximation converges almost surely to the true law
+(Theorem~\ref{thm:approx-read-law-consistency}).
+Likelihood can therefore solve the distribution-estimation problem
+without solving genome selection. The unrestricted model has a
+well-defined optimal balanced law but need not have a maximizing
+finite genome; even exact equality of laws can leave multiple
+genomes. Length constraints and priors act on the candidate
+space, not on the information supplied by the reads.
+
+\paragraph{What a high-probability guarantee would mean.}
+The deterministic counterexample resolves one natural reading of the
+2016 question. It does not contradict prior-average ML optimality:
+under a uniform prior over a finite candidate family, ML's average
+error cannot exceed the failure probability of any valid overlap
+decoder (Corollary~\ref{cor:uniform-prior-bridging}).
+Nor do fixed-genome consistency bounds automatically establish
+recovery of individual growing genomes at the coverage and bridging
+threshold. The latter is a different asymptotic regime.
 
 \subsection{What the proved results contribute}
 \label{sec:discussion:proofs}
 
-The results have different scopes. The finite counterexamples
-and the structural uniqueness theorems should not be
-conflated with standard decision-theoretic optimality.
-
-The Bayes/MAP optimality theorem
-(Theorem~\ref{thm:bayes-optimal}) is the \emph{reason to enter} the
-likelihood investigation: with a correct model and uniform prior,
-ML attains the best prior-average reconstruction probability of
-any algorithm. That theorem does not tell us which particular
-read samples make the truth win, or whether a genome can be
-distinguished from another. Those are the paper's principal
-research questions.
-
-The finite rigidity theorem (Theorem~\ref{thm:rigidity}) is a
-\emph{combinatorial classification result}: bridging constrains
-the true support graph so strongly that it admits only one
-positive integer circulation of the prescribed total. The
-same-length maximizer and rotation-uniqueness results are
-genuine deductions from this structure, under explicit
-candidate and strand assumptions. The Graver certificate
-(Theorem~\ref{thm:graver-rigidity}) gives a separate general
-if-and-only-if criterion for rigidity, and the effective-weight
-theorem (Theorem~\ref{thm:binomial-weights}) does the analogous
-job for score dominance in the fixed-$N$ surrogate's all-count
-domain. They characterize two different feasible-set and objective questions.
-
-The strict historical counterexamples
-(Theorems~\ref{thm:cex-historical-W1} and
-\ref{thm:cex-historical-W2}) show, under specified candidate classes, that the proposed implication fails, even under the source's own read-string
-bridging notion. The variable-length families
-(Theorem~\ref{thm:cex-variable-length}) exhibit
-a sampling-reweighting mechanism. As a separate curiosity,
-Theorem~\ref{thm:unattained-ML} proves that unrestricted
-exact likelihood need not attain a maximum at all.
-
-The population uniqueness theorem
-(Theorem~\ref{thm:population}) is not just the elementary
-Gibbs inequality. The nontrivial proof removes possible scaling
-of normalized spectra and establishes complete-spectrum
-identifiability for primitive P2 genomes; the full uniqueness step is proved in Lean. Finally,
-Proposition~\ref{prop:reduction-mismatch} and
-Theorem~\ref{thm:global-spelling} distinguish unsound
-overlap deletion from a genuinely spelling-preserving graph
-reduction. That distinction determines whether the optimized
-object even represents a sequence.
-
-A further result connects such a graph spelling to the actual
-\emph{multiplicities} of observed reads, rather than only to the existence
-of a spelling.
-
-\begin{theorem}[Circular occurrences in reduced signed circuits]
-\label{thm:reduced-circuit-occurrences}
-Let $p$ be a nonempty closed signed walk of the implemented
-spelling-preserving reduced overlap graph on equal-length oriented reads
-of length $L$. Let $D$ be its spelled circular genome, of length
-$G=\sum_{e\in p}(L-\ell_e)$, where $\ell_e$ is the overlap length of
-edge $e$. For every observed oriented read word $w$,
-\[
-  \#\{0\le s<G:\operatorname{window}_L(D,s)=w\}
-  =
-  \#\{e\in p:\operatorname{read}(\operatorname{sx}(e))=w\}.
-\]
-The equality also holds when $G<L$, so that a read wraps around the
-circular genome more than once.
-\end{theorem}
-\begin{proof}[Proof sketch]
-A signed overlap step of length $\ell_e$ advances
-$L-\ell_e$ positions along the circular spelling. Its
-interior positions may generate additional length-$L$
-windows, but the spelling-preserving reduction ensures
-that no \emph{observed} read type is first produced at
-one of those skipped positions. Thus each occurrence
-of an observed read in the spelled circle corresponds
-to exactly one departure from a visited read vertex,
-and vice versa. Summing the bijection over the edges
-of the closed walk proves the count identity.
-The argument indexes positions modulo $G$, so it
-does not require $G\ge L$; repeated wraparound is
-counted at each of the $G$ distinct starts.
-The precise skipped-window invariant is
-kernel-checked for this reduction.
-\end{proof}
-
-The identity accounts for each observed read occurrence,
-rather than merely preserving path connectivity. Here it
-is proved only for \emph{our explicitly defined reduction}. It does not
-identify that reduction with every step of Myers's approximate-overlap
-algorithm, equate reverse-complement molecule-class counts, or assert
-that every feasible balanced flow is realizable by one closed signed walk.
-For \emph{observed reverse-complement molecule classes}, the oriented
-identity also yields a kernel-checked class-count equality: add the two
-distinct strand-word counts, or count only once when the read word is its
-own reverse complement. This is independent of the strand chosen to
-represent the class
-(see the exact Lean declaration in \path{docs/verification.md}).
-This biological interpretation assumes the strand involution supplied to
-the model really acts as DNA reverse complement on read words; the abstract
-count identity itself only needs an involution. It does not supply the
-counts of unobserved molecule classes in the full Section~6.1 likelihood.
-
-The finite-read recovery theorem
-(Theorem~\ref{thm:finite-recovery}) converts identifiability
-within a finite candidate family into an exponential
-likelihood-error bound. Together with primitive-P2
-population uniqueness and the length bound, it applies
-to the \emph{entire} oriented primitive-P2 class
-(Corollary~\ref{cor:p2-finite-recovery-all}).
-The sharp separation order is proved in
-Propositions~\ref{prop:p2-linear-rate} and
-\ref{prop:p2-linear-sharpness}; the linear lower bound and
-its recovery guarantee, and the matching construction are Lean-checked (Table~\ref{tab:ledger}).
-The resulting explicit sample bound is quadratic in
-$B=2q^{L-1}$ for fixed alphabet size, because the
-finite-class union bound must cover exponentially many
-candidate laws. It is sufficient, not an optimal
-or practical read-depth requirement. It also does not
-imply that finite-sample success is monotone
-(Proposition~\ref{prop:nonmonotone}).
-
-Each proof therefore has its own mathematical claim, scope,
-and consequence. The central investigation remains the
-relationship between read information, feasible assembly,
-and the likelihood of the \emph{realized} reads.
-
+The main contributions are the precise assembly-specific boundaries:
+historical same-length counterexamples, the support certificate and
+rigidity theorem, primitive-P2 identifiability including the one-sided
+length window, the unrestricted maximality dichotomy and flow
+attainment criterion, and geometric-prior MAP consistency.
+They use classical statistical arguments but require structural
+results about genome spectra and candidate classes.
+The technical results on integral-flow and fixed-$N$ surrogate
+certificates, overlap reductions and molecule models support those
+boundaries; they should not be interpreted as interchangeable
+representations of a physical genome.
 
 \subsection{Length penalties and an always-defined MAP estimator}
 \label{sec:map-length}
@@ -481,18 +370,35 @@ allow the upper exponent to be attained?
 \end{enumerate}
 
 \paragraph{Directions for subsequent research.}
-The highest-leverage unresolved mathematical direction is a faithful physical
-reverse-complement molecule and overlap model, including the correspondence
-between graph flows and individual genome spellings
-(Questions~Q2--Q4 and Q6).  A second substantive direction is the
-sampling threshold at which successful bridging can be related to the
-reliability of a specified statistical estimator (Q8).
-A general finite-sample likelihood classification (Q1) is broader.
+The per-genome sampling threshold (Q8) is a particularly direct
+statistical continuation of the motivating question: at a read budget
+where overlap-based reconstruction first becomes likely, does a
+specified likelihood estimator recover each individual truth?
+The prior-average uniform-prior version already follows from
+Bayes optimality (Corollary~\ref{cor:uniform-prior-bridging}); averaging
+over randomly chosen genomes need not resolve the individual-truth
+question. Nor does the fixed-$G,L$ unrestricted dichotomy give a
+uniform growing-genome bound. It would be useful to determine which
+families admit threshold guarantees and to design experiments that
+report error per truth, not only an average.
+
+A complementary structural direction is a faithful reverse-complement
+molecule and overlap model, including the relationship between graph
+flows and individual genome spellings (Q2--Q4 and Q6).
 The exact constants and extremizers in primitive-P2 separation (Q5),
-minimal reconstruction certificates (Q7), and matching unrestricted
-branching-rate lower bounds (Q9) are further, more specialized refinements.
-These are opportunities for a subsequent investigation, not premises needed
-to complete or validate the results of this paper.
+minimal reconstruction certificates (Q7), general classification (Q1),
+and matching branching-rate lower bounds (Q9) remain worthwhile.
+
+The unrestricted law-consistency theorem suggests additional
+model-selection questions: which length penalties weaker than the
+geometric prior ensure eventual genome consistency, what minimum
+genome lengths can approximate the likelihood supremum to a given
+accuracy, and how do those lengths depend on the empirical law?
+Because exact maximizers may not exist and repeated genomes can tie,
+questions about the ML genome length should specify attainment
+and a shortest-maximizer or approximate-maximizer rule.
+These are directions for a subsequent investigation, not premises
+needed to complete or validate the present results.
 
 \paragraph{Further formal verification.}
 Several results established mathematically in this paper do not have
@@ -548,6 +454,26 @@ incorporating a length range or a prior is a substantive
 modeling choice, not a contradiction of the
 unrestricted-domain non-attainment theorem.
 
+The unrestricted-length problem also belongs to the broader setting
+of statistical model selection. \textcite{csiszarShields2000}
+establish consistency of BIC for Markov-order estimation without
+a prescribed upper bound on the order. The analogy motivates
+studying weaker genome-length penalties, but their experiment observes
+a Markov-chain sample path, whereas ours observes independent
+uniform-start read words of fixed length. Genome length indexes a
+discrete set of normalized integer circulations rather than Markov
+order. The $n^{-d/2}$ anti-concentration bound here concerns the
+probability that a particular read law is an exact optimum, not a BIC
+penalty or a proof of Markov-order consistency.
+
+The spectrum-fibre count also has classical antecedents in transition
+count enumeration (Whittle) and sequence shuffling preserving word
+frequencies \parencite{whittle1955,kandel1996}.
+Theorem~\ref{thm:fibre-count} gives the circular rotation-class formula
+with the stabilizer and divisor corrections made explicit. We do
+not assert priority for its underlying Euler-tour enumeration or
+exclude equivalent earlier forms of the orbit formula.
+
 The closest published result directly relating bridge
 conditions to reconstruction predates the 2016 question:
 Bresler, Bresler, and Tse prove a \emph{necessary} condition --- if a
@@ -591,6 +517,12 @@ powers tie identically. Arbitrarily long candidate genomes
 can closely fit sampling fluctuations through their balanced
 read frequencies when the support branches.
 More data alone does not cure this freedom to overfit.
+For a fixed truth with complete-support bridging and branching,
+historical bridging and strict unrestricted ML failure occur
+together with probability tending to one. Yet approximate ML
+read laws converge almost surely to the true law: estimating
+the read distribution and reconstructing the genome are different
+statistical tasks.
 
 To understand the role of sampling fluctuations, we remove them from
 the likelihood comparison and study the population read law. The truth
@@ -606,8 +538,10 @@ and~\ref{prop:p2-linear-sharpness}).
 A geometric length prior also produces an
 always-attained, eventually correct MAP estimate
 under the stated fixed-truth assumptions.
-These conclusions do not settle the near-bridging
-sampling threshold or the general physical molecule-flow
-model. Appendix~\ref{app:ledger} and
+The known-length type bound explains why the joint bridging/error
+event is rare for a fixed truth; the prior-average bound shows why
+a uniform-prior experiment has a different guarantee. These conclusions
+do not settle the per-genome growing-length bridging threshold or
+the general physical molecule-flow model. Appendix~\ref{app:ledger} and
 \path{docs/verification.md} distinguish their
 Lean-checked proofs, paper-only arguments, and open questions.

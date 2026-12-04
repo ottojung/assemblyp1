@@ -397,9 +397,13 @@ layout: end
 - **Unrestricted lengths, branching read graph:** the probability that the truth even maximizes likelihood tends to zero.
 - **Unrestricted lengths, nonbranching graph:** truth-maximality tends to one, but periodic copies can tie.
 
+If the full support of a fixed branching truth bridges its repeats, then bridging and strict unrestricted ML failure occur together with probability tending to one.
+
+**Distribution estimation is not genome reconstruction:** approximate ML read laws can converge to the true law even when the true genome loses.
+
 A length restriction or a suitable length prior can restore statistical reliability.
 
-*These results are kernel-checked. They concern the idealized error-free oriented circular-read model.*
+*The dichotomy and finite-family recovery are kernel-checked; see the paper ledger for the additional corollaries. Error-free oriented circular reads.*
 
 ---
 

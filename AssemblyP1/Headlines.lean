@@ -7,6 +7,9 @@ import AssemblyP1.PrimitiveP2UniformSeparation
 import AssemblyP1.FiniteBayesDecision
 import AssemblyP1.ExactReadLikelihoodAdapters
 import AssemblyP1.HistoricalOrientedWitnesses
+import AssemblyP1.ConceptualBranching
+import AssemblyP1.ConceptualTypeBound
+import AssemblyP1.ConceptualReadLaw
 
 /-!
 # Paper headline theorem contracts
@@ -85,5 +88,21 @@ abbrev historical_oriented_complete_counterexample :=
 /-- Known-length historical oriented counterexample, partial truth support. -/
 abbrev historical_oriented_partial_counterexample :=
   @HistoricalOrientedWitnesses.Partial.counterexample
+
+/-- Fixed-length error on the historical bridging event, without enumerating genomes. -/
+abbrev historical_fixed_length_error_bound :=
+  @ConceptualTypeBound.historical_fixed_length_type_bound
+
+/-- Strict unrestricted ML failure despite historical bridging, with probability tending to one. -/
+abbrev joint_bridging_and_unrestricted_failure :=
+  @ConceptualBranching.bridging_and_failure_tendsto_one
+
+/-- A uniform-prior likelihood decision dominates the external overlap certificate on average. -/
+abbrev uniform_prior_certificate :=
+  @ConceptualRecovery.uniform_likelihood_certificate
+
+/-- Deterministic read-law consistency given empirical convergence. -/
+abbrev approximate_read_law_consistency :=
+  @ConceptualReadLaw.approximate_law_consistency
 
 end AssemblyP1.Headlines

@@ -13,7 +13,11 @@ fluctuations, the paper replaces empirical frequencies by the exact read
 law. Population identifiability characterizes when different genomes tie,
 and separation of read laws leads to finite-read recovery bounds.
 Unrestricted candidate lengths can cause asymptotic failure and
-non-attainment. The paper also gives a rational-potential optimality
+non-attainment even when the estimated read law is consistent. For a fixed
+branching truth with bridgeable full support, bridging and strict ML failure
+occur jointly with probability tending to one. A known-length type bound
+instead controls wrong candidates on the bridging event without counting
+genomes. The introduction maps the conclusions by candidate universe. The paper also gives a rational-potential optimality
 certificate, Graver-basis rigidity criteria, and a length-prior MAP
 consistency result.
 
@@ -108,6 +112,7 @@ paper/
     d-referents-audit.tex      condensed source-referent audit
     e-decision-bounds.tex      auxiliary decision-theory estimates
     f-molecular-flow.tex      source-faithful reverse-complement and flow variants
+    g-graph-certificates.tex  specialized rigidity, ranking and spelling proofs
   technical-notes/            full preserved modeling, source and flow audits
   manifest.scm             Guix TeX dependencies for local builds
   build.sh                 local PDF build
