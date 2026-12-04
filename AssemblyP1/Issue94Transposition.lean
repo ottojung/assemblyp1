@@ -146,7 +146,7 @@ listings, so these are *complete* for those sizes):
 `G = 5` is not an arbitrary size: it is the size at which the refuted `00101`
 crossing of `docs/board94-*` §3 lives.
 
-**Bounded computational evidence** (`archive/research/scratch94/kotzig_census.py`: exhaustive over
+**Bounded computational evidence** (`scratch94/kotzig_census.py`: exhaustive over
 all binary words, `G ≤ 8`, `2 ≤ L ≤ 4`, all `G!` listings per truth — 364
 primitive `P2` truths, 4264 admitted traversals):
 
@@ -297,7 +297,7 @@ preserving the `mod 4` divisibility of (⋆).
 
 This is a `Prop`, deliberately **not proved**.  `AGENTS.md` requires a conjecture
 to be a `Prop` until actually proved, and the bounded search in
-`archive/research/scratch94/kotzig_census.py` is evidence only.  The `t = 2` base case of the
+`scratch94/kotzig_census.py` is evidence only.  The `t = 2` base case of the
 resulting induction is the `TwoTranspositionsBlock` shape already refuted at
 `docs/board94-*` §7, so proving this `Prop` would gain nothing over attacking
 that shape directly; see `docs/transposition-descent-94.md`. -/

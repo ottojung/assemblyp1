@@ -527,7 +527,7 @@ chords `0 2` and `1 3`).
 So the two statements disagree at `L = 1` while the word-level one is
 *satisfied*: the implication is refuted, not merely unproved.  This is the
 kernel-checked content of the correction to `AssemblyP1/BBTLadder.lean`'s
-docstring, and it is what `archive/research/audit94/Audit.lean`'s
+docstring, and it is what `audit94/Audit.lean`'s
 `audit_wordLevel_does_not_imply_unbounded` re-derives. -/
 theorem wordLevel_vacuous_at_one_ladder_refuted :
     BBTCrossingCoalesce.CrossingPairsCoalesce (α := Fin 2) 1 ∧
