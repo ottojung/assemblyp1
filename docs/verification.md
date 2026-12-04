@@ -236,8 +236,9 @@ binary circular genomes of lengths through 2G+2.
 The double-length boundary is sharp because S squared
 is a read-law twin.
 
-Proposition \`prop:length-prior-map\` is also a
-**paper-level** result: the proper rotation-class prior
+**Lean MAP attainment:** [LengthPriorMAP.lean](../AssemblyP1/LengthPriorMAP.lean) proves a finite exhaustive length cutoff for any positive score, attainment over all circular spellings, summability of geometric weights on genuine rotation classes when q beta < 1, and positive MAP attainment directly on those classes. The almost-sure consistency part remains paper-level. The following discussion of posterior concentration is not a formalization of that part.
+
+Proposition \`prop:length-prior-map\` has a paper-level consistency proof: the proper rotation-class prior
 pi([D]) proportional to beta^|D|, 0 < beta < 1/|Sigma|,
 ensures that every nonzero-marginal sample has an
 attained posterior mode, and eventually selects
@@ -247,8 +248,7 @@ posterior concentration on the observational-equivalence
 fibre; a summable prior without a favourable preference
 within that fibre does not guarantee truth recovery.
 
-None of these three general statements is claimed as
-a kernel-checked Lean theorem. In particular, the
+The remaining unformalized parts are not claimed as kernel-checked Lean theorems. In particular, the
 fixed-genome and bounded-length rates are not uniform
 over a growing-genome bridging threshold.
 
