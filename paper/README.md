@@ -52,7 +52,7 @@ These notes are not substitute premises for any theorem.
 
 The upload and compilation of the extracted archive do not require Git,
 Python, Guix, Lean, Mathlib, or a metadata-generation step. From a repository
-checkout, prepare the ZIP (including frozen, commit-pinned declaration links) with:
+checkout, prepare the ZIP (including frozen revision date, commit URL, dependency versions, and commit-pinned declaration links) with:
 
     python3 paper/package-arxiv.py
 
@@ -103,7 +103,7 @@ paper/
     05-population.tex      population ML and the uniqueness theorem
     06-discussion.tex       synthesis, open problems, conclusion
     a-modeling-choices.tex deliberate explanations of modeling decisions
-    b-epistemic-ledger.tex compact claim-status summary
+    b-epistemic-ledger.tex linked claim-status table
     c-reproduction.tex     build and verification-index pointer
     d-referents-audit.tex      condensed source-referent audit
     e-decision-bounds.tex      auxiliary decision-theory estimates
@@ -121,7 +121,7 @@ paper/
 
 Theorems, counterexamples, and their epistemic status follow the repository's
 research notes and verification artifacts (Lean modules under `../AssemblyP1/`
-and exact-rational scripts under `../scripts/`). Appendix B names the relevant Lean declarations and links directly to
+and exact-rational scripts under `../scripts/`). Appendix B is the source of truth for its structured claim statuses: the build validates each row and generates the status macros consumed by the manuscript. It names the relevant Lean declarations and links directly to
 their source lines at the checked-out revision. The [verification index](../docs/verification.md)
 provides additional proof details and independent check scripts. Source-supported statements, independent finite
 computations, and formal results have distinct evidence labels. Reproduction of the finite arithmetic does not by itself

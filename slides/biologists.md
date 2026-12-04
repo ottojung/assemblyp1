@@ -24,9 +24,7 @@ mdc: true
 
 <!--
 Lead with the sequencing model and the reconstruction story, then the
-likelihood question. The core example uses only five possible read types. The
-negative "decoy wins" example is a single short aside; the positive results
-(unique spelling, population maximality, identifiability) carry the main arc.
+likelihood question. The core example uses only five possible read types. The two negative examples establish the candidate-scope distinction; the positive results explain when likelihood is reliable.
 -->
 
 ---
@@ -235,7 +233,7 @@ The wrong genome gives **this** sample about **34% more probability**, because t
 Removing sampling fluctuations gives population optimality; finite-sample recovery needs a suitably restricted candidate class. The exact likelihood ratio is certified by Lean.
 
 <!--
-This is the one negative aside in the main deck. If every read type is observed
+This is a variable-length example; the following slide gives the stronger fixed-length reversal. If every read type is observed
 once instead, the truth wins (ratio 3125/3888 < 1); repeat one AAA and the decoy
 wins. Same candidates, same rule, different read counts. An optimal estimator is
 not an infallible estimator. The full finite reversal calculation is in backup.
@@ -246,7 +244,7 @@ The same-length molecule witness is AAATAT vs AAAAAT (exact ratio 3). The orient
 
 # Knowing the length is not enough
 
-**Truth:** `AAACCACC` · **Competitor:** `AAAACACC` (both length 8).
+Truth: `AAACCACC` · Competitor: `AAAACACC` (both length 8).
 
 Length-3 reads: `AAA AAA AAA AAC ACC CCA CAC CAA`.
 
@@ -526,33 +524,24 @@ biologists-deck analogue of the programmers Backup B4.
 
 # Backup: the limit is eventual - and gives no finite number
 
-For a **finite identifiable family**, each per-read log-likelihood gap is an average of independent terms whose expectation is a KL divergence. The strong law turns that into an almost-sure limit:
+For a **finite identifiable family**, let $E_n$ be the event that a wrong candidate ties or beats the truth.
 
 $$
-\frac1n\log\frac{L_S}{L_D}(R_1,\dots,R_n)
-\;\xrightarrow{\text{a.s.}}\;
-D_{\mathrm{KL}}(p_S\|p_D)>0 .
+\Pr(E_n)\leq\sum_{D}\rho(p_S,p_D)^n,
+\qquad \sum_{n\geq1}\Pr(E_n)<\infty.
 $$
 
-Every wrong candidate has KL $>0$; there are finitely many, so almost surely the truth beats **all** of them simultaneously from some read count $N$ onward. Rotations of the truth tie it at every count (identical read laws). The ML selection set is therefore **eventually exactly the truth's rotation class**, and the probability of being correct tends to $1$.
+Each wrong candidate has affinity less than one. By the first Borel–Cantelli lemma, almost surely only finitely many $E_n$ occur.
 
-**Limit, not an infinite product.** The statement is about finite samples growing without bound. It supplies no finite read count, no rate, and no guarantee for a particular sample, a fixed truth, or an unrestricted candidate universe. It is distinct from population uniqueness above, which involves no sampling at all. The strong-consistency statement is **kernel-checked** via the Hellinger bound, which reaches the conclusion because its series $\sum_n \rho^n$ is summable (Borel--Cantelli).
+Rotations tie the truth at every sample size. Eventually the truth's rotation class is the only maximizing class.
+
+**Kernel-checked:** CountableMAPConsistency.ae_finite_ML_consistent. The theorem assumes independent reads from a fixed truth and a finite identifiable family, not arbitrary lengths.
 
 <!--
-#265 item-5 limit statement, paper prop:strong-consistency (Section
-sec:strong-consistency). Hypotheses: finite candidate family identifiable
-modulo rotation, iid exact reads, correct model. Proof: strong law on the
-per-read log-likelihood average + KL positivity (equality iff read laws agree)
-+ finite union over wrong candidates; rotations tie at every n by design;
-nonrotational ties impossible eventually since the limit separates strictly.
-Support convention 0 log 0 = 0; if p_D(w)=0 < p_S(w) then KL = +infinity
-and that competitor loses on every sample containing w, which recurs
-eventually. Witness numbers (AAC vs AAAC, L=2, binary alphabet): KL =
-(1/3)log(2/3)+(2/3)log(4/3) ~ 0.0566 > 0, Hellinger affinity
-(1+sqrt(2))/sqrt(6) ~ 0.9856 < 1, geometric series summable. Exact checks:
-scripts/verify_strong_consistency_265.py (success table, boundary
-a < n(2-log2 3), rotation ties, summability). Sample complexity remains
-open: the limit gives no finite n.
+Paper prop:strong-consistency. The Lean proof uses summability of the
+finite-family Hellinger bound and the first Borel–Cantelli lemma on an iid stream.
+It handles zero-likelihood competitors directly. The fixed-sample bound and
+the almost-sure limit are different endpoints in CountableMAPConsistency.
 -->
 
 ---

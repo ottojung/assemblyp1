@@ -9,18 +9,19 @@ import subprocess
 from pathlib import Path
 
 PREFIX = "https://github.com/ottojung/assemblyp1/blob/"
+COMMIT_PREFIX = "https://github.com/ottojung/assemblyp1/commit/"
 PATTERN = re.compile(re.escape(PREFIX) + r"[0-9a-f]{40}/AssemblyP1/[A-Za-z0-9_/]+\.lean#L[1-9][0-9]*")
 
 
 def pdf_urls(path: Path) -> set[str]:
     if shutil.which("pdfinfo"):
         output = subprocess.check_output(["pdfinfo", "-url", str(path)], text=True)
-        return set(re.findall(re.escape(PREFIX) + r"\S+", output))
+        return set(re.findall(r"(?:" + re.escape(PREFIX) + "|" + re.escape(COMMIT_PREFIX) + r")\S+", output))
     # Convenient local alternative; CI uses Poppler.
     import pymupdf
     with pymupdf.open(path) as doc:
         return {link["uri"] for page in doc for link in page.get_links()
-                if link.get("uri", "").startswith(PREFIX)}
+                if link.get("uri", "").startswith((PREFIX, COMMIT_PREFIX))}
 
 
 def main() -> None:
@@ -32,10 +33,33 @@ def main() -> None:
     expected = {url.replace(r"\#", "#") for url in re.findall(r"\\href\{([^}]+)\}", frozen)}
     if not expected or any(not PATTERN.fullmatch(url) for url in expected):
         raise ValueError("Invalid or absent frozen source links")
+    commit = re.search(r"\\newcommand\{\\AssemblyCommitURL\}\{([^}]+)\}", frozen)
+    date = re.search(r"\\newcommand\{\\AssemblyRevisionDate\}\{([^}]+)\}", frozen)
+    if commit is None or not re.fullmatch(re.escape(COMMIT_PREFIX) + r"[0-9a-f]{40}", commit[1]) or date is None:
+        raise ValueError("Missing frozen revision metadata")
+    sha = commit[1].rsplit("/", 1)[1]
+    if any(not url.startswith(PREFIX + sha + "/") for url in expected):
+        raise ValueError("Declaration links disagree with manuscript revision")
+    expected.add(commit[1])
     actual = pdf_urls(args.pdf)
+    # Verify visible source URL and date, not merely a hidden PDF annotation.
+    if shutil.which("pdftotext"):
+        page1 = subprocess.check_output(["pdftotext", "-f", "1", "-l", "1", str(args.pdf), "-"], text=True)
+        all_text = subprocess.check_output(["pdftotext", str(args.pdf), "-"], text=True)
+    else:
+        import pymupdf
+        with pymupdf.open(args.pdf) as doc:
+            page1 = doc[0].get_text()
+            all_text = "\n".join(p.get_text() for p in doc)
+    if date[1] not in " ".join(page1.split()):
+        raise ValueError("Full revision date missing from title page")
+    if commit[1] not in re.sub(r"\s+", "", all_text):
+        raise ValueError("Full source URL is not visibly printed")
+    if "Exact source revision:" not in all_text:
+        raise ValueError("Missing source revision caption")
     if expected != actual:
         raise ValueError(f"Missing links: {sorted(expected-actual)}; unexpected links: {sorted(actual-expected)}")
-    print(f"{args.pdf}: all {len(expected)} commit-pinned declaration links present")
+    print(f"{args.pdf}: all {len(expected)-1} declaration links, visible commit URL, and full date verified")
 
 
 if __name__ == "__main__":

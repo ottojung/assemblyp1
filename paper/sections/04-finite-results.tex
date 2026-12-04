@@ -1144,7 +1144,7 @@ non-attainment if \emph{another} maximizing flow is
 rational and connected. The theorem therefore uses
 the existence of at least one suitable optimizer,
 not a condition on an arbitrarily chosen one.
-The theorem is also kernel-checked. The formal proof obtains density
+Verification status: \ClaimStatus{thm-flow-supremum-attainment}. The formal proof obtains density
 by correcting rational approximations along integer walks to a root,
 then uses compactness of the real balanced polytope and continuity
 of the sample product. The extended logarithm and multinomial factor
@@ -1267,7 +1267,7 @@ in the read length $L$. The theorem does not
 require a maximum to exist \emph{for arbitrary
 samples}; it decides whether the specified
 genome itself attains one.
-The mathematical equivalence is kernel-checked by
+The mathematical equivalence has status \emph{\ClaimStatus{thm-unrestricted-kkt-certificate}}, by
 \texttt{exact\_multinomial\_max\_iff\_potential}
 (see Appendix~\ref{app:ledger} for the source link).
 The Bellman--Ford operation bound is a paper argument.

@@ -101,11 +101,52 @@ def resolve(text: str, name: str) -> tuple[str, int]:
     return matches[0]
 
 
+STATUS_LABELS = {
+    "kernel": "Kernel-checked",
+    "conditional": "Conditional kernel-checked",
+    "partial": "Partially kernel-checked",
+    "paper": "Paper proof",
+    "external": "Published theorem",
+    "open": "Open question",
+    "sketch": "Proof sketch",
+    "conjecture": "Conjecture",
+    "computation": "Verified computation",
+}
+ROW = re.compile(r"(^\\addlinespace(?:\[[^\n]*\])?\n)(.*?)(^& )(.*?)(\\\\\n)", re.M | re.S)
+STATUS = re.compile(r"\\LedgerStatus\{([a-zA-Z0-9-]+)\}\{([a-z]+)\}")
+STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
+
+
+def claim_statuses(table: str) -> dict[str, str]:
+    """The table owns status labels; the body consumes the same generated values."""
+    result = {}
+    for row in ROW.finditer(table):
+        cell = row.group(4)
+        statuses = STATUS.findall(cell)
+        if len(statuses) != 1:
+            raise ValueError(f"Each result row needs one status: {row.group(2)[:100]}")
+        key, kind = statuses[0]
+        if key in result or kind not in STATUS_LABELS:
+            raise ValueError(f"Duplicate claim or unknown status: {key}, {kind}")
+        linked = bool(REF.search(cell))
+        if linked != (kind in {"kernel", "conditional", "partial"}):
+            raise ValueError(f"Proof links disagree with status: {key}, {kind}")
+        result[key] = STATUS_LABELS[kind]
+    if len(result) != len(STATUS.findall(table)) or not result:
+        raise ValueError("Malformed verification-table rows")
+    return result
+
+
 def generate() -> tuple[str, str]:
     commit = git("rev-parse", "HEAD").strip()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError(f"Unexpected Git commit: {commit}")
     table = TABLE.read_text(encoding="utf-8")
+    statuses = claim_statuses(table)
+    for section in (PAPER / "sections").glob("*.tex"):
+        for key in STATUS_REF.findall(section.read_text(encoding="utf-8")):
+            if key not in statuses:
+                raise ValueError(f"Unknown claim status in {section}: {key}")
     refs = sorted(set(REF.findall(table)))
     if not refs or table.count(r"\LeanProof{") != len(REF.findall(table)):
         raise ValueError("Missing or malformed LeanProof reference")
@@ -121,10 +162,17 @@ def generate() -> tuple[str, str]:
     mathlib = next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib")
     if not re.fullmatch(r"[0-9a-f]{40}", mathlib) or not re.fullmatch(r"[A-Za-z0-9.\-]+", lean):
         raise ValueError("Unexpected dependency metadata")
-    lines += [r"\newcommand{\AssemblyRevisionDate}{" + revision_date + "}",
+    tags = [tag for tag in git("tag", "--points-at", commit).splitlines()
+            if re.fullmatch(r"paper-v[0-9]+\.[0-9]+\.[0-9]+", tag)]
+    version = ", ".join(tags) if tags else "Development revision"
+    lines += [r"\newcommand{\AssemblyPaperTag}{" + version + "}",
+              r"\newcommand{\AssemblyRevisionDate}{" + revision_date + "}",
               r"\newcommand{\AssemblyCommitURL}{https://github.com/ottojung/assemblyp1/commit/" + commit + "}",
               r"\newcommand{\AssemblyLeanToolchain}{" + lean + "}",
               r"\newcommand{\AssemblyMathlibRevision}{" + mathlib + "}"]
+    for key, label in sorted(statuses.items()):
+        lines.append(r"\expandafter\def\csname claimstatus:" + key +
+                     r"\endcsname{" + label + "}")
     checks = []
     modules = set()
     for module, name in refs:

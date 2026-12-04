@@ -48,5 +48,23 @@ end AssemblyP1.Example
             generator.resolve(source, "hidden")
 
 
+class StatusTests(unittest.TestCase):
+    def row(self, key, kind, links=""):
+        return ("\\addlinespace\nA claim.\n& \\LedgerStatus{" + key + "}{" + kind + "}"
+                + links + "\\\\\n")
+
+    def test_authoritative_status(self):
+        linked = r"\LeanProof{Module}{theorem_name}"
+        text = self.row("one", "kernel", linked) + self.row("two", "open")
+        self.assertEqual(generator.claim_statuses(text),
+                         {"one": "Kernel-checked", "two": "Open question"})
+        for invalid in (self.row("one", "kernel"),
+                        self.row("one", "paper", linked),
+                        self.row("one", "unknown"),
+                        text + self.row("one", "open")):
+            with self.assertRaises(ValueError):
+                generator.claim_statuses(invalid)
+
+
 if __name__ == "__main__":
     unittest.main()

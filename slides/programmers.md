@@ -433,7 +433,7 @@ candidate-length scope. Ordinary ML never observes the event E=F(S,R).
 
 # Knowing the length is not enough
 
-**Truth:** `AAACCACC` · **Competitor:** `AAAACACC` (both length 8).
+Truth: `AAACCACC` · Competitor: `AAAACACC` (both length 8).
 
 Length-3 reads: `AAA AAA AAA AAC ACC CCA CAC CAA`.
 
@@ -586,8 +586,7 @@ true genome, not inherently a Bayesian extension. It can be expressed
 through a prior, but the finite same-length theorem is structural.
 The MB09 externally supplied N in its binomial objective is not by
 itself a proof that all candidate lengths equal the true length.
-The same-length theorem rules out the exhibited longer competitor,
-not every failure of ML with unknown length.
+The same-length theorem needs the additional candidate restriction; known length by itself does not rule out the historical oriented counterexample.
 -->
 
 ---
@@ -728,7 +727,7 @@ For our **primitive-P2** class the rate is now **explicit and kernel-checked**: 
 
 With enough reads, ML can therefore achieve **99% recovery probability**—or any other desired confidence—for such a family.
 
-The **limit** behind both statements is exact: for a finite identifiable family, the per-read log-likelihood gap converges to the KL divergence, so almost surely the ML selection set is eventually exactly the truth's rotation class (paper `prop:strong-consistency`, kernel-checked via Hellinger bounds and Borel–Cantelli — backup B6). "Infinite reads" is a limit of finite samples; it supplies **no finite read count**.
+The **limit** behind both statements is exact: for a finite identifiable family, the summable Hellinger error bound gives eventual almost-sure selection of the truth's rotation class (paper `prop:strong-consistency`, kernel-checked via Hellinger bounds and Borel–Cantelli — backup B6). "Infinite reads" is a limit of finite samples; it supplies **no finite read count**.
 
 The **uniform rate**, however, does **not** extend to *all* genome lengths. Over the unrestricted universe the separation hypothesis can fail, and no exponential bound exists there (merged #355 — backup B3/B7). The rate is a statement about the finite candidate class, not about every genome.
 
@@ -1121,18 +1120,11 @@ and no consistency. The proposition is a hand proof checked exactly by
 scripts/verify_exponent_265.py (NOT kernel-checked). Even among primitive
 competitors the separation vanishes: D_m=(AB)^m A has 1-rho(p_AB,p_{D_m}) -> 0
 (0.1835 at m=1 to 0.0299 at m=8), so no positive uniform margin exists. The
-primitive-P2 exponent 1/(64B) is also NOT tight: exact enumeration gives
-worst-case separation gamma(B)=Theta(1/B), exceeding the bound by 274, 903, 2116,
-16648 at B=4,6,8,16. Restoring the uniform rate needs a length bound plus
-exclusion of read-law duplicates (equivalently uniform discreteness of the
-candidate read laws) - conditions (a) collisions and (b) vanishing separation
-are each individually necessary. The sharp asymptotic exponent Theta(1/B) is a
-CONJECTURE with a named missing lemma, not proved. Sources:
-docs/restricted-vs-unrestricted-exponent-265.md, scripts/verify_exponent_265.py.
-thm:p2-uniform-rate (PrimitiveP2UniformSeparation.primitiveP2_exponential_error_
-bound / linear_confidence_bound) stays correct and kernel-checked;
-#355 only shows its exponent is conservative. No external statistics is upgraded
-to Lean; this is distinct from the #255 finite-ML characterization.
+primitive-P2 class now has a proved sharp separation order Theta(1/B).
+The linear lower bound is kernel-checked in PrimitiveP2LinearSeparation,
+and the matching de Bruijn construction in DeBruijnSharpness.
+The universal constant, not the order, remains open. No tight finite-n
+claim is made.
 -->
 
 ---
@@ -1193,33 +1185,24 @@ monotone curve.
 
 # Backup B6: "Infinite reads" is a limit, not a large sample
 
-For a **finite identifiable family**, each per-read log-likelihood gap is an average of iid terms whose expectation is a KL divergence:
+For a **finite identifiable family**, let $E_n$ be the event that a wrong candidate ties or beats the truth.
 
 $$
-\frac1n\log\frac{L_S}{L_D}(R_1,\dots,R_n)
-\;\xrightarrow{\text{a.s.}}\;
-D_{\mathrm{KL}}(p_S\|p_D)>0
-\quad\text{(strong law of large numbers).}
+\Pr(E_n)\leq\sum_{D}\rho(p_S,p_D)^n,
+\qquad \sum_{n\geq1}\Pr(E_n)<\infty.
 $$
 
-Every wrong candidate has KL $>0$; there are finitely many of them, so almost surely there is an $N$ with $L_S>L_D$ for **all** wrong $D$ at every $n\ge N$. Rotations of the truth tie it at every $n$ (identical laws). Hence the exact-ML selection set is **eventually exactly the truth's rotation class**, and the probability of being correct at $n$ tends to $1$.
+Each wrong candidate has affinity less than one. By the first Borel–Cantelli lemma, almost surely only finitely many $E_n$ occur.
 
-**The limit is not an infinite product.** The claim is about finite samples growing without bound. It gives no finite $n$, no rate, and no guarantee for one particular sample, truth, or an unrestricted universe. The strong-consistency statement (paper `prop:strong-consistency`) is **kernel-checked** via the Hellinger bound, which establishes the a.s. conclusion via Borel--Cantelli (summable $\rho^n$).
+Rotations tie the truth at every sample size. Eventually the truth's rotation class is the only maximizing class.
+
+**Kernel-checked:** CountableMAPConsistency.ae_finite_ML_consistent. The theorem assumes independent reads from a fixed truth and a finite identifiable family, not arbitrary lengths.
 
 <!--
-#265 item-5 limit statement, paper prop:strong-consistency (Section
-sec:strong-consistency): hypotheses = finite candidate family identifiable
-modulo rotation, iid exact reads, correct model; proof = strong law on the
-per-read log-likelihood average + KL positivity + finite union; rotations tie
-at every n by design; nonrotational ties are impossible eventually because
-the limit separates strictly (KL > 0). Support convention 0 log 0 = 0; if
-p_D(w) = 0 < p_S(w) then KL = +infinity and the competitor loses on every
-sample containing w, which recurs eventually. Distinct from population
-uniqueness (no sampling, law level) and from the sample-complexity problem
-(this limit supplies no finite n; the explicit kernel-checked bound is the
-rate statement). Witness numbers (AAC vs AAAC, L=2, binary): KL =
-(1/3)log(2/3)+(2/3)log(4/3) ~ 0.0566, Hellinger affinity ~ 0.9856,
-summable geometric series. Exact check: scripts/verify_strong_consistency_265.py.
+Paper prop:strong-consistency. The Lean proof uses summability of the
+finite-family Hellinger bound and the first Borel–Cantelli lemma on an iid stream.
+It handles zero-likelihood competitors directly. The fixed-sample bound and
+the almost-sure limit are different endpoints in CountableMAPConsistency.
 -->
 
 ---
