@@ -1,24 +1,27 @@
 # AssemblyP1 white paper
 
-**The Most Likely Genome** explains genome assembly as a graph reconstruction
-problem, then studies when the true circular genome maximizes the probability
-of short-read observations. The finite Bayes/MAP optimality theorem explains why likelihood is worth
-studying: for an exact sampling model and a uniform prior, ML is the best
-algorithm for prior-averaged correct reconstruction. This is the entrance
-to the investigation, not its main assembly-specific answer.
+**The Most Likely Genome** begins with an affirmative answer to the
+2016 bridging question for oriented circular genomes of supplied length
+whose complete read support equals the observed support, when the truth
+belongs to that candidate class. Positive circulation rigidity and
+unique spelling explain why the conclusion holds for both exact and
+fixed-size surrogate likelihoods. Known length alone does not suffice:
+the paper gives explicit oriented same-length counterexamples as well as
+historical reverse-complement and variable-length witnesses.
 
-The paper gives each substantial result its own mathematical recognition:
-positive same-length circulation rigidity and conditional uniqueness,
-historical and variable-length finite-sample likelihood counterexamples,
-kernel-checked population identifiability for primitive P2 genomes, and
-general Graver-basis rigidity certificates, exact effective-weight
-criteria for the fixed-$N$ binomial surrogate, and formal distinctions
-between graph-flow optimization and sequence-spelling preservation.
+The subsequent study asks how to obtain statistical guarantees from
+genome structure rather than conditions on the realized sample.
+Population identifiability distinguishes intrinsic ambiguity from
+sampling fluctuation; separation of read laws leads to finite-read
+recovery bounds, while unrestricted candidate lengths can cause
+asymptotic failure and non-attainment. The paper also gives a
+rational-potential optimality certificate, Graver-basis rigidity
+criteria, and a length-prior MAP consistency result.
 
-The main text develops the algorithms, the repeat structure, the likelihood
-models, and the proofs. The appendices preserve detailed modeling choices,
-verification scope, and historical source reconciliation. A full
-[claim-to-proof index](../docs/verification.md) lives outside the paper.
+The main text develops the algorithms, models, and proofs; the
+appendices distinguish historical source assumptions and levels of
+verification. A full [claim-to-proof index](../docs/verification.md)
+lives outside the paper.
 
 ## Download
 

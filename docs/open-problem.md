@@ -35,13 +35,37 @@ That progress does **not** by itself settle which theorem the 2016 sentence deno
 - maximizer versus uniqueness semantics and the corresponding genome equivalence;
 - the exact bridge from Shomorony's information-feasibility condition to the hypotheses consumed by a particular formal theorem.
 
-For the current positive oriented theorem, the project keeps the source-supported implication from `I_s` to the required no-long-triple-repeat condition explicit rather than silently redefining `I_s`. Upgrading equality of complete spectra to genome uniqueness up to rotation still uses the external Bresler–Bresler–Tse complete-spectrum theorem on the **finite** same-length slice; the **population** theorem, by contrast, now discharges that step internally in the kernel (`AssemblyP1.Issue94Complete.population_unique_ML`, no external premise, axioms only `propext`, `Classical.choice`, `Quot.sound`). The finite corollary and the population endpoint must therefore not be conflated.
+For the current positive oriented theorem, the project keeps the source-supported implication from `I_s` to the required no-long-triple-repeat condition explicit rather than silently redefining `I_s`. The finite oriented same-length rotation theorem now discharges the former external Bresler–Bresler–Tse premise internally in the kernel (AssemblyP1.SameLength62Uniqueness.unique_62_maximizer_up_to_rotation). The population theorem likewise discharges that step internally in the kernel (`AssemblyP1.Issue94Complete.population_unique_ML`, no external premise, axioms only `propext`, `Classical.choice`, `Quot.sound`). The finite corollary and the population endpoint must therefore not be conflated.
 
 Two candidate conclusion schemas live in `AssemblyP1/Model.lean`: truth is an ML maximizer, and truth is the unique ML maximizer up to genome equivalence. Neither is designated as *the* published conjecture while the source ambiguity above remains unresolved.
 
+## Affirmative fixed-length formulation and its boundary
+
+The current manuscript foregrounds the affirmative oriented fixed-length
+full-overlap result: if the truth and candidates have exactly the observed
+complete support, the historical matched-string bridging conditions force
+the truth's rotation class. The earlier Shomorony manuscript explicitly
+discusses a supplied target length, and MB09's implemented surrogate uses
+a known external genome size; these are motivation, not evidence that all
+the affirmative theorem's hypotheses were specified in the 2016 question.
+The historical matched-string adapter is a paper-level argument using the
+kernel-checked oriented rigidity and complete-spectrum uniqueness machinery;
+it is not itself a historical-predicate Lean endpoint. The unconditional
+Lean population theorem is a separate result.
+
+Known length alone fails even with oriented reads and literal historical
+bridging: the new exact witnesses AAACCACC to AAAACACC (complete observation
+of the truth's support) and AAAACCACC to AAAAACACC (partial support) have
+equal candidate lengths and exact likelihood ratio 2. The wrong candidates
+introduce unobserved windows. The independent
+[verifier](../scripts/verify_historical_oriented_support_boundary.py)
+also checks the fixed-N surrogate and raw overlap spellings. These new
+paper-level results refine the historical matrix below without claiming
+general equivalence with the full physical bidirected domain.
+
 ## Finite-sample landscape
 
-The finite (finite-sample) reading of the sentence has been classified
+The historical October 9 finite-sample reading of the sentence was classified
 interpretation-by-interpretation in
 [`docs/source-notes/interpretation-matrix-217.md`](source-notes/interpretation-matrix-217.md),
 which is the row-by-row record behind issue #217. Its summary: every
@@ -50,8 +74,8 @@ source-supported is resolved — eleven negative rows (nine kernel-checked,
 sharing eight witness modules, and two exact-arithmetic reproductions) and four
 positive rows, of which three are kernel-checked — the
 oriented/same-length/genuine-§6.2 slice carries a kernel-checked maximizer
-theorem plus kernel-checked rotation-uniqueness conditional on the external BBT
-input, and the oriented **variable-length** slice is refuted in infinite
+theorem plus kernel-checked rotation uniqueness (the former external BBT
+input has since been discharged), and the oriented **variable-length** slice is refuted in infinite
 families (`AssemblyP1/OrientedVariableLengthSe62.lean`, the #210
 classification, with the amplification mechanism kernel-checked at `M = 1, 2`).
 **No determinate source-supported row remains open.** The last determinate row to
@@ -81,9 +105,8 @@ and exact-arithmetic audit are in the repository, and its Lean divisor-sum core
 `AssemblyP1/FibreCountArithmetic.lean` (Möbius inversion, totient
 rearrangement) is kernel-checked, with the BEST/Matrix-Tree graph content
 external. It is a population counting result, not a matrix row. The positive
-same-length *rotation-uniqueness* half
-stays conditional on the external complete-spectrum input; only the population
-theorem is now kernel-checked without it.
+same-length rotation-uniqueness endpoint now also discharges its former
+external complete-spectrum input; see the current Lean module above.
 The referent question itself is untouched. The **final source-gap count** for the
 2016 finite question is **7 unresolved items** (the canonical register
 `docs/source-notes/finite-interpretation-universe-audit.md` §6, items 1–6 and 8;

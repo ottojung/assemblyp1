@@ -1,18 +1,22 @@
-\section{Population maximum likelihood and uniqueness}
+\section{Population identifiability and finite-read recovery}
 \label{sec:population}
 
-The finite failures of Section~\ref{sec:finite} have two different causes, and
-separating them is what motivates the model of this section.
+The affirmative result of Section~\ref{sec:finite} is a deterministic
+guarantee about a particular realization of reads: the historical
+bridging conditions hold and the observed support is complete. A natural
+next question is whether we can obtain statistical guarantees from
+conditions on the underlying genome itself, without conditioning on
+a particular realization of the reads. How many reads are sufficient
+to distinguish the truth from competing genomes, and which ambiguities
+cannot be resolved by any number of reads?
 
-\emph{Structural non-identifiability} (Example~\ref{ex:ABAB}) is the failure to
-determine the genome from the read distribution at all. Bridging conditions
-address it, and Theorem~\ref{thm:rigidity} shows how far they go on the
-same-length setting.
-
-\emph{Finite-sampling fluctuation} is a different phenomenon. Even a candidate
-that is structurally admissible can beat the truth because the realized sample
-is unrepresentative. The next example isolates this mechanism in its purest
-form.
+To answer this, we separate two mechanisms. \emph{Structural
+non-identifiability} means distinct genome classes generate identical
+read laws (Example~\ref{ex:ABAB}); no additional independent observations
+from the same experiment can distinguish them. \emph{Sampling
+fluctuation} means distinct read laws exist but a realized sample favors
+the wrong one. The next example isolates the second mechanism even
+under a strong structural restriction on both genomes.
 
 \begin{example}[Finite frequencies can beat structural admissibility]
 \label{ex:frequencies}
@@ -34,9 +38,14 @@ fluctuated.
 
 \end{example}
 
-The lesson is that strengthening the repeat axioms again would target the wrong
-mechanism. The repair that removes empirical fluctuation is to replace the
-finite sample by its population limit.
+This example is not an argument against structural restrictions.
+It shows why structural identifiability and finite-sample correctness
+must be proved separately. We first study the exact distribution of
+one read, which isolates the information available in the experiment,
+and then use the separation between competing distributions to derive
+finite-sample guarantees. The population model is a mathematical
+instrument for this purpose, not an assumption that an actual sequencing
+experiment produces infinitely many reads.
 
 \subsection{Population likelihood}
 
@@ -76,15 +85,19 @@ $\ellpop_S(S)=\sum_w p_S(w)\log p_S(w)$, so
   \ellpop_S(D)-\ellpop_S(S)
     &=\sum_w p_S(w)\log(p_D(w)/p_S(w))=-\KL(p_S\|p_D),
 \end{align*}
-where the right side is $+\infty$ precisely when $\ellpop_S(D)=-\infty$. Gibbs'
+where the right side is $-\infty$ precisely when $\ellpop_S(D)=-\infty$. Gibbs'
 inequality \parencite{cover2006} gives $\KL\ge0$ with equality iff the distributions
 agree. The last claim is immediate since $S$ is in the class.
 \end{proof}
 
-Lemma~\ref{lem:gibbs} is the conceptual heart of the repair. At the population
-level the maximizer statement is free; the entire content of a uniqueness theorem
-is then \emph{spectrum identifiability}: for which candidate classes is
-$p_D=p_S$ equivalent to $D\approx S$?
+Lemma~\ref{lem:gibbs} converts population optimality into a structural
+identifiability problem. The truth is always a population maximizer;
+the nontrivial question is for which candidate classes equality
+$p_D=p_S$ forces $D\approx S$. Identifiability is necessary for
+a guarantee of correct selection for every truth in a candidate family.
+It yields exponential finite-read recovery in a finite
+candidate family (Theorem~\ref{thm:finite-recovery}), but it is not
+by itself a consistency theorem for unrestricted likelihood.
 
 \subsection{P2 plus primitivity remove spectrum scaling}
 
@@ -874,21 +887,30 @@ The theorem concerns oriented read types. The corresponding question for
 reverse-complement-collapsed molecule classes involves a different read
 distribution and is not claimed here.
 
-The population model isolates structural identifiability by using the true
-read distribution instead of a finite sample. Section~\ref{sec:finite}
-treats the original finite-frequency question.
+The population model isolates the information intrinsic to the
+sequencing experiment. In a fixed finite identifiable candidate family,
+the exact ML rule inherits a finite-read reliability guarantee. By
+contrast, unrestricted exact ML allows the competitors to change with
+sample size: even as empirical frequencies converge to the true law,
+the probability of exact truth maximality vanishes on branching
+support (Theorem~\ref{thm:unrestricted-branching-rate}). Pointwise
+population optimality is not a uniform comparison against all such
+sample-dependent competitors. This contrast is why both the finite and
+population analyses are needed.
 
 \begin{remark}[Finite-space consistency is a different theorem]
 \label{rem:consistency-distinction}
 Asymptotic recovery for a \emph{finite} candidate space --- per-truth success
 tending to $1$ as $n\to\infty$ when candidates are pairwise distinguishable ---
 is a consistency theorem about a growing sample
-(Remark~\ref{rem:sample-complexity}). The population theorem above instead
-fixes the exact read distribution and allows an arbitrarily large, even
-unbounded, candidate class; it involves no sampling and no finiteness, and it
-says nothing about uniqueness within a tie class. The two are related only
-through identifiability, which each needs in its own way, and neither is
-replaced by conditioning on information feasibility.
+(Remark~\ref{rem:sample-complexity}). Population identifiability instead
+fixes the exact read distribution; its definition makes sense even
+for infinite candidate classes. The primitive-P2 class at fixed alphabet
+and read length is itself finite by
+Theorem~\ref{thm:p2-finite-class}. The unrestricted class is not.
+Identifiability distinguishes equivalence classes of genomes, whereas
+consistency is a property of an estimator and its candidate universe.
+Neither is replaced by conditioning on information feasibility.
 \end{remark}
 
 \subsection{Finite-sample success is not monotone in the number of reads}
