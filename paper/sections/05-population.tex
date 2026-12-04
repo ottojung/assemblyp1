@@ -136,9 +136,9 @@ space at each $n$ is finite, hence this choice is measurable.
 \statusline{\ClaimStatus{thm-approx-read-law-consistency}. This is a standard
 finite-alphabet statistical argument applied to genome read laws; it does not
 require a finite candidate family, and is not a new general consistency principle.
-Lean verifies deterministic convergence given empirical convergence via a
-Hellinger bound; the iid strong law and measurable selection are used here
-at paper level.}
+Lean verifies almost-sure convergence on the infinite iid stream via a
+Hellinger bound and the strong law. The measurable approximate-selection
+construction is given in the text.}
 
 This theorem reconciles the two unrestricted limits.
 Corollary~\ref{cor:bridging-branching-failure} can hold even though the

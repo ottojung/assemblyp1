@@ -208,8 +208,10 @@ surely; fixed-sample error probability tends to zero
 Approximate log-likelihood maximizers with sublinear additive error
 have almost-sure read-law consistency even without a length bound
 (Theorem~\ref{thm:approx-read-law-consistency}).
-& \LedgerStatus{thm-approx-read-law-consistency}{partial}; deterministic convergence from empirical convergence verified; iid strong law and measurable approximate selection used at paper level.\par
-\LeanProof{ConceptualReadLaw}{approximate_law_consistency}\\
+& \LedgerStatus{thm-approx-read-law-consistency}{kernel} for almost-sure log-regret consistency; measurable approximate selection is constructed in the text.\par
+\LeanProof{ConceptualReadLaw}{approximate_law_consistency}\par
+\LeanProof{ConceptualIidLaw}{ae_empirical_convergence}\par
+\LeanProof{ConceptualIidLaw}{ae_log_regret_consistency}\\
 \addlinespace
 Every oriented primitive-P2 genome has length at most
 $B=2q^{L-1}$; the entire candidate class is finite and admits

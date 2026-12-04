@@ -10,6 +10,7 @@ import AssemblyP1.HistoricalOrientedWitnesses
 import AssemblyP1.ConceptualBranching
 import AssemblyP1.ConceptualTypeBound
 import AssemblyP1.ConceptualReadLaw
+import AssemblyP1.ConceptualIidLaw
 
 /-!
 # Paper headline theorem contracts
@@ -104,5 +105,9 @@ abbrev uniform_prior_certificate :=
 /-- Deterministic read-law consistency given empirical convergence. -/
 abbrev approximate_read_law_consistency :=
   @ConceptualReadLaw.approximate_law_consistency
+
+/-- Almost-sure read-law convergence of sublinear-log-regret candidates. -/
+abbrev iid_approximate_read_law_consistency :=
+  @ConceptualIidLaw.ae_log_regret_consistency
 
 end AssemblyP1.Headlines
