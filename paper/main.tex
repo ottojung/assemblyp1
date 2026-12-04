@@ -25,51 +25,37 @@ and finite-sample likelihood reliability}
 \maketitle
 \begin{abstract}
 \noindent
-Genome assembly aims to reconstruct a long sequence of DNA from the
-short fragments, called reads, produced by sequencing. The positions
-of these reads in the original genome are unknown. We can try to
-reconstruct the genome by fitting the reads together using their
-overlaps, or we can ask which genome was most likely to produce the
-reads we observed. When do these two approaches lead to the same answer?
+Genome assembly aims to reconstruct a long DNA sequence from short fragments
+called reads. The traditional approach is to fit the reads together using
+overlaps between them, and the conditions under which this succeeds are well
+understood. A different approach is to consider the probability of obtaining
+the observed reads from a given genome, known as its likelihood. We study
+the mathematical properties of likelihood and its relationship to genome
+structure. In particular, when the overlap-based approach reconstructs the
+true genome, does maximum likelihood also favor it over all other
+candidates?
 
-We study circular genomes and independent, uniformly sampled,
-error-free reads of a common length. In 2016, Shomorony et al. asked
-whether conditions that ensure reconstruction by requiring reads to
-extend beyond repeated regions also guarantee maximum-likelihood recovery.
-The answer is negative for maximum likelihood over circular genomes:
-even when the true genome length is known, read direction is retained,
-and every possible read sequence of the truth has been observed, a
-different genome can have strictly higher likelihood under the original
-bridging conditions. We identify an additional restriction that restores
-the guarantee under historical bridging: if candidates contain exactly
-the observed read types and have the supplied true length, any feasible
-candidate must be the truth
-up to rotation. When some truth read types are missing, this restricted
-problem has no solution. Separate counterexamples address
-reverse-complement molecule observations.
+This question was posed by Shomorony et al. (2016). We show that the answer
+is negative, even when the genome length is known. We investigate several
+formulations of the conjecture and establish under which assumptions it
+holds and under which it fails.
 
-A striking phenomenon occurs when genome length is unrestricted.
-If the true genome can produce two reads that differ only in their
-final letter, the probability that it is among the most likely
-genomes tends to zero as more reads are collected. Otherwise that
-probability approaches one exponentially fast, although different
-genomes may still tie. For some samples, there is not even a most
-likely genome: likelihoods approach an upper limit without attaining it. We explain this behavior by
-studying the frequencies of reads that circular genomes can produce.
+In one formulation, we compare genomes by their average log-likelihood over
+random samples of reads rather than by their likelihood for a particular
+sample. We show that the true genome always maximizes this average, although
+it may not be the unique maximizer. We then establish structural conditions
+that guarantee uniqueness. Connecting these results back to the finite
+formulations, we show that the probability upper bound of selecting an
+incorrect genome decreases exponentially with the number of reads.
 
-To understand whether these failures persist without sampling fluctuations,
-we replace empirical read frequencies by their exact probabilities.
-The truth always maximizes the resulting population likelihood, but
-distinct genomes can tie. We characterize when the read distribution
-uniquely identifies the genome and investigate when population
-identifiability leads to reliable finite-sample estimation. Restrictions on
-length and repeated
-regions yield exponentially decreasing error probabilities, and a
-prior distribution favoring shorter genomes yields a method that
-always has a best candidate and, under suitable conditions, recovers
-the true genome with probability tending to one.
-These results connect the combinatorial structure of a genome to the
-statistical information available in its sequencing data.
+When genome length is unrestricted, we show that, depending on the structure
+of the true genome, the probability that it maximizes likelihood tends
+either to zero or to one as more reads are collected. We characterize the
+possible read distributions of genomes, give an exact test for whether a
+genome maximizes likelihood over genomes of arbitrary length, and show that
+a maximum need not exist. Finally, we establish that a suitable prior on
+genome length guarantees the existence of an optimal candidate and, under
+certain structural conditions, statistical consistency.
 \end{abstract}
 
 \clearpage
