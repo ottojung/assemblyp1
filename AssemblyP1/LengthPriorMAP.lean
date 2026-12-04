@@ -184,3 +184,27 @@ end AssemblyP1.LengthPriorMAP
 
 #print axioms AssemblyP1.LengthPriorMAP.orbitWeight_summable
 #print axioms AssemblyP1.LengthPriorMAP.exists_orbit_MAP
+
+namespace AssemblyP1.LengthPriorMAP
+
+open FiniteReadRecovery
+variable {α : Type} [Fintype α] [DecidableEq α]
+
+/-- Positive marginal is sufficient, rather than an explicit witness. -/
+theorem exists_orbit_MAP_of_positive_marginal (β : ℝ) (hβ : 0 < β)
+    (hgeom : (Fintype.card α : ℝ) * β < 1)
+    (L n : ℕ) (r : Fin n → Fin L → α)
+    (hmarg : 0 < ∑' o, orbitScore β L n r o) :
+    ∃ o, 0 < orbitScore β L n r o ∧
+      ∀ d, orbitScore β L n r d / (∑' e, orbitScore β L n r e) ≤
+        orbitScore β L n r o / (∑' e, orbitScore β L n r e) := by
+  have hp : ∃ o, 0 < orbitScore β L n r o := by
+    by_contra! hn
+    have hsum : (∑' o, orbitScore β L n r o) ≤ 0 := tsum_nonpos hn
+    exact (not_lt_of_ge hsum) hmarg
+  obtain ⟨o, ho, hmax⟩ := exists_orbit_MAP β hβ hgeom L n r hp
+  exact ⟨o, ho, fun d => div_le_div_of_nonneg_right (hmax d) hmarg.le⟩
+
+end AssemblyP1.LengthPriorMAP
+
+#print axioms AssemblyP1.LengthPriorMAP.exists_orbit_MAP_of_positive_marginal
