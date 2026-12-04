@@ -1,6 +1,7 @@
 import AssemblyP1.Issue94Complete
 import AssemblyP1.ScalarPrimitiveSpellings
 import AssemblyP1.FiniteReadRecoveryP2Bridge
+import AssemblyP1.PrimitiveP2UniformSeparation
 
 /-! The paper's one-sided length-window identifiability theorem.
 Only the truth is primitive P2; competitors need not be primitive or P2. -/
@@ -74,6 +75,25 @@ theorem equal_read_laws_below_double (S D : Genome α) (L : ℕ)
   have hmul := (div_eq_div_iff (by exact_mod_cast S.len_pos.ne')
     (by exact_mod_cast D.len_pos.ne')).mp hw
   exact_mod_cast hmul
+
+open AssemblyP1.FiniteReadRecovery AssemblyP1.PrimitiveP2UniformSeparation
+
+/-- Explicit pairwise affinity gap for unrestricted nonrotation competitors
+below twice the true length. -/
+theorem length_window_affinity_gap (S D : Genome α) (L : ℕ)
+    (hL : 2 ≤ L) (hPrim : PopulationReduction.IsPrimitive S.sym)
+    (hP2 : P2 S.len_pos L S.sym) (hbound : D.len < 2 * S.len)
+    (hne : ¬ ∃ hSD : S.len = D.len, RotEquiv S.len_pos (hSD ▸ D.sym) S.sym) :
+    1 / (8 * ((S.len : ℝ) * (D.len : ℝ))^2) ≤
+      1 - hellinger (circularReadPMF S L) (circularReadPMF D L) := by
+  have hlaw : circularReadPMF S L ≠ circularReadPMF D L :=
+    fun h => hne (equal_read_laws_below_double S D L hL hPrim hP2 hbound h)
+  obtain ⟨w,hw⟩ := readLaw_separation S D L hlaw
+  exact one_sub_hellinger_ge_of_gap _ _
+    (circularReadPMF_isPmf S L) (circularReadPMF_isPmf D L)
+    _ _ (by exact_mod_cast S.len_pos) (by exact_mod_cast D.len_pos) w hw
+
+#print axioms length_window_affinity_gap
 
 #print axioms equal_read_laws_below_double
 
