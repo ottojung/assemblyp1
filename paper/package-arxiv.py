@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Create a self-contained, minimal arXiv LaTeX source archive.
 
-No git, Guix, Lean, generated metadata, or TeX installation is required.
-Compile the extracted archive with pdfLaTeX + Biber.
+Packaging freezes the Lean source links from the Git checkout.
+Compile the extracted archive with pdfLaTeX + Biber; no Git, Python,
+Guix, Lean, or generated metadata step is required after extraction.
 """
 from __future__ import annotations
 
 import argparse
 import re
+import subprocess
+import sys
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PAPER = Path(__file__).resolve().parent
 EXPECTED = (
-    [Path("main.tex"), Path("preamble.tex"), Path("references.bib")]
+    [Path("main.tex"), Path("preamble.tex"), Path("references.bib"), Path("lean-proof-links.tex")]
     + sorted(p.relative_to(PAPER) for p in (PAPER / "sections").glob("*.tex"))
 )
 INPUT = re.compile(r"\\(?:input|include|addbibresource)\s*\{([^}]+)\}")
@@ -24,7 +27,7 @@ FORBIDDEN = ("build-identity.tex", r"\AssemblyCommit",
 
 def validate() -> None:
     names = set(EXPECTED)
-    if not EXPECTED[3:]:
+    if not EXPECTED[4:]:
         raise ValueError("No manuscript sections found")
     for relative in EXPECTED:
         source = PAPER / relative
@@ -49,6 +52,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=PAPER / "assemblyp1-arxiv-source.zip")
     options = parser.parse_args()
+    subprocess.run([sys.executable, str(PAPER / "generate-proof-links.py")], check=True)
     validate()
     target = options.output.resolve()
     target.parent.mkdir(parents=True, exist_ok=True)
