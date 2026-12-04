@@ -10,7 +10,7 @@ open OrientedRigidity Finset
 
 variable {α : Type} [DecidableEq α]
 
-def incident (W : Finset (Fin L → α)) : Finset (Fin (L-1) → α) :=
+def incident {L : ℕ} (W : Finset (Fin L → α)) : Finset (Fin (L-1) → α) :=
   W.image winPrefix ∪ W.image winSuffix
 
 theorem support_occurrence (S : Genome α) (L : ℕ)
