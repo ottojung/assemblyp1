@@ -153,8 +153,8 @@ internally. The two propositions are **not interchangeable**.
   is on the probability of exact-ML error, not on the likelihood, and it does
   not make per-truth finite-sample success monotone.
   The sharper 1/(64B) theorem is now kernel-checked; the matching de Bruijn
-  family is a paper proof of Theta(1/B) worst-case separation.
-  The best constant and formalization of the matching family remain open.
+  family is kernel-checked in DeBruijnSharpness.lean, establishing Theta(1/B) worst-case separation.
+  The best constant remains open.
 - **Historical filenames:** Some files retain issue-numbered names for
   repository traceability. The paper instead uses theorem names and this
   index preserves the exact paths needed to reproduce them.
@@ -345,8 +345,8 @@ P2 (L-1)-mer multiplicity cap, the L>G case handled by
 primitivity, and a finite angular gap among the three
 positive multiplicity ratios {1/2, 1, 2}.
 
-**Proof status:** [PrimitiveP2LinearSeparation.lean](../AssemblyP1/PrimitiveP2LinearSeparation.lean) kernel-checks **primitiveP2_linear_gap**, **linear_error_bound**, and **linear_confidence_bound**, using the determinant proof in [SmallCountHellinger.lean](../AssemblyP1/SmallCountHellinger.lean). Its optimal constant remains open; a matching de Bruijn
-upper family (paper Proposition prop:p2-linear-sharpness) shows
+**Proof status:** [PrimitiveP2LinearSeparation.lean](../AssemblyP1/PrimitiveP2LinearSeparation.lean) kernel-checks **primitiveP2_linear_gap**, **linear_error_bound**, and **linear_confidence_bound**, using the determinant proof in [SmallCountHellinger.lean](../AssemblyP1/SmallCountHellinger.lean). Its optimal constant remains open; the kernel-checked matching de Bruijn
+upper family ([DeBruijnSharpness.lean](../AssemblyP1/DeBruijnSharpness.lean), Proposition prop:p2-linear-sharpness) shows
 that the exponent 1 is sharp even for fixed alphabet size.
 See [proof and scope](primitive-p2-linear-rate.md) and
 [independent small-profile regression](../scripts/verify_p2_linear_rate.py).
