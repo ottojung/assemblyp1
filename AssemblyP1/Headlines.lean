@@ -460,6 +460,66 @@ theorem population_version_unique :
     exact ⟨rfl, HistoricalObservedOnlyUniqueness.historical_spectrum_rotation
       hG s d R.support hL hbridge hspec⟩
 
+/-- At known length, the chance of a strictly better likelihood than any
+fixed nonrotation approaches one exponentially. The probability is over
+actual nonempty iid read samples, not the deterministic population score.
+Rotational competitors are counted as success. -/
+theorem decay_rate :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      R.HistoricallyBridged →
+      ∀ D : DNAGenome,
+        D.len = S.len →
+        (ProbabilityOf r from R that
+          r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially := by
+  intro S L R hL hLG hb D hlen
+  let E : ReadSample S L → Prop :=
+    fun r => r.likelihood D < r.likelihood S ∨ IsRotation D S
+  let F (m : ℕ) (t : DNAReadTuple L m) : Prop :=
+    exactMultinomialLikelihood D L m t < exactMultinomialLikelihood S L m t ∨
+      IsRotation D S
+  have htransport (n : ℕ) :
+      (R.sampleProbabilities E).probability n = R.probability (n+1) (F (n+1)) :=
+    R.sampleProbabilities_eq_observed E n (F (n+1)) (fun _ => Iff.rfl)
+  change (R.sampleProbabilities E).TendsToOneExponentially
+  by_cases hrot : IsRotation D S
+  · refine ⟨1,1,by norm_num,by norm_num,fun n => ?_⟩
+    rw [htransport,show R.probability (n+1) (F (n+1)) = 1 by
+      unfold Population.probability
+      rw [ResearchStatistics.probability_congr S L (n+1) _ (fun _ => True)
+        (fun _ => by simp [F,hrot])]
+      exact eventProb_univ (readLaw S L) (n+1) (circularReadPMF_isPmf S L)]
+    exact ⟨by nlinarith [Real.exp_pos (-(1:ℝ) * (n+1:ℝ))],le_rfl⟩
+  · have hne : readLaw S L ≠ readLaw D L := by
+      intro he
+      have ht := (population_tie_iff_same_read_law S D L R).mpr he.symm
+      rcases population_version_unique S L R hL hLG hb D hlen with hlt | hr
+      · exact (ne_of_lt hlt) ht
+      · exact hrot hr
+    let ρ := hellinger (readLaw S L) (readLaw D L)
+    have hρ : ρ < 1 := (hellinger_lt_one_iff_ne _ _
+      (circularReadPMF_isPmf S L) (circularReadPMF_isPmf D L)).mpr hne
+    have hρ0 : 0 ≤ ρ := hellinger_nonneg _ _
+    refine ⟨1,1-ρ,by norm_num,sub_pos.mpr hρ,fun n => ?_⟩
+    rw [htransport]
+    refine ⟨?_,ResearchStatistics.probability_le_one S L (n+1) _⟩
+    have herr : R.probability (n+1) (fun t => ¬ F (n+1) t) ≤ ρ^(n+1) := by
+      unfold Population.probability
+      rw [ResearchStatistics.probability_congr S L (n+1) _
+        (fun t => tupleLikelihood (readLaw D L) (n+1) t ≥
+          tupleLikelihood (readLaw S L) (n+1) t) (fun t => by
+            simp only [F,hrot,or_false,not_lt]
+            exact ResearchStatistics.exact_le_iff_tuple_le S D L (n+1) t)]
+      exact circular_pairwise_bound S D L (n+1)
+    have hpow : ρ^(n+1) ≤ Real.exp (-(1-ρ)*(n+1:ℝ)) := by
+      have hbase : ρ ≤ Real.exp (-(1-ρ)) := by
+        linarith [Real.one_sub_le_exp_neg (1-ρ)]
+      have h := pow_le_pow_left₀ hρ0 hbase (n+1)
+      rw [← Real.exp_nat_mul] at h
+      convert h using 2 <;> push_cast <;> ring
+    have hsum := R.probability_add_complement (n+1) (F (n+1))
+    linarith [herr.trans hpow]
+
 /-- Historical complete-support bridging of a primitive truth guarantees
 strict population preference to every nonrotation below twice its length. -/
 theorem population_version_unique_bounded_length :

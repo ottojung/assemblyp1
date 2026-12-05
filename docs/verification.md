@@ -56,6 +56,16 @@ reliably; no assumption about the estimator's tie-breaking is needed.
 `primitive_p2_population_theorem` retains the alternative restriction
 to primitive P2 competitors instead of a supplied length ceiling.
 
+`decay_rate` uses `ProbabilityOf r from R that ...` to bind a randomly
+drawn nonempty `ReadSample`. It denotes a probability sequence whose
+index `n` means `n+1` actual reads. `.TendsToOneExponentially` means
+the failure probability is bounded by a constant times exp(-c m)
+for some positive c, with m the actual sample size.
+The bound is unconditional on realized bridging, for each fixed
+same-length competitor (rotation counts as success); full-support
+historical bridging suffices, without primitivity. The product law
+of sampled starts is transported to the existing iid read-string law.
+
 The known- and bounded-length statistical theorems connect these
 observations to recovery at increasing sample size. Then the unified
 theorem (Theorem 3.1) extends to all four regimes, including the

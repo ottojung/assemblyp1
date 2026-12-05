@@ -83,6 +83,7 @@ principal = [
     "population_version_true",
     "population_version_true_without_bridging",
     "population_version_unique",
+    "decay_rate",
     "population_version_unique_bounded_length",
     "doubled_length_nonidentifiability",
     "same_length_population_nonidentifiability",
