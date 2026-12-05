@@ -234,6 +234,70 @@ a switch to Question~A's restricted posterior, and it becomes informative
 only after bounding the denominator and the pairwise affinities.
 
 
+\subsection{Quantitative proof of noisy exponential recovery}
+\label{app:noisy-bound-proof}
+
+For Theorem~\ref{thm:noisy-decay}, write $\lambda=1-4\varepsilon/3$,
+$J$ for the all-ones nucleotide matrix, and $c_\varepsilon(G,L)$
+for the exponent defined in Section~\ref{sec:noisy-reads}.
+The signed inverse of the single-nucleotide channel has the
+symmetric-channel parameter $\eta=-\varepsilon/\lambda$:
+composition has parameter $\varepsilon+\eta-4\varepsilon\eta/3=0$.
+This is a linear inverse on signed masses, not a probabilistic
+sequencing experiment.
+
+\begin{proof}[Quantitative proof of Theorem~\ref{thm:noisy-decay}]
+Let $P=q_{S,\varepsilon}$ and $Q=q_{D,\varepsilon}$, and let
+$\rho(P,Q)=\sum_y\sqrt{P(y)Q(y)}$ denote their Hellinger
+affinity. The inverse channel admits a bounded coordinate
+statistic. Set $a=\varepsilon/3$ and $B=I-aJ$.
+For a fixed clean word $x$, write
+$b_x(y)=\prod_i B(y_i,x_i)$.
+Since $\lambda K_{-\varepsilon/\lambda}=B$, composition
+with the forward channel gives
+\[
+ \sum_y (P(y)-Q(y))b_x(y)
+       =\lambda^L(p_S(x)-p_D(x)).
+\]
+Each factor lies in $[-a,1-a]$, where $0\le a\le1/3$,
+and the product of any two numbers in this interval lies
+in the same interval. Since $L>0$, this bounds $b_x$ in
+$[-a,1-a]$. The centered statistic
+$f_x=b_x+a-1/2$ therefore has $|f_x|\le1/2$.
+Centering leaves the expectation difference unchanged because
+both laws sum to one. Cauchy--Schwarz gives
+\[
+\begin{split}
+ \lambda^{2L}(p_S(x)-p_D(x))^2
+ &=\left(\sum_y f_x(y)(\sqrt{P(y)}-\sqrt{Q(y)})
+                         (\sqrt{P(y)}+\sqrt{Q(y)})\right)^2\\
+ &\le (2-2\rho(P,Q))\cdot 1.
+\end{split}
+\]
+Here the second squared norm is at most one because
+$f_x^2\le1/4$ and
+$\sum_y(\sqrt{P(y)}+\sqrt{Q(y)})^2\le4$.
+
+If $D$ is a nonrotation of length $G$ and the fibre is a
+singleton, the integer counts differ at some $x$, hence
+$|p_S(x)-p_D(x)|\ge 1/G$. The displayed inequality implies
+$\rho(P,Q)\le1-c_\varepsilon(G,L)$. By the square-root
+likelihood-ratio bound of Theorem~\ref{thm:finite-recovery},
+the probability of a wrong tie or win against $D$ is at
+most $\rho(P,Q)^n$. A union bound over at most $4^G$
+position-indexed candidate words and $1-c\le e^{-c}$ yield
+the asserted bound. This reasoning uses the ordered
+likelihood, which has exactly the same rankings as the
+multiset likelihood.
+
+In the singular or nonsingleton case a fixed nonrotation
+has the same noisy law as the truth. It ties on every
+possible sample. The quantitative estimate and this converse
+are kernel-checked in \LeanProof{MainResults}{noisy_decay_rate}.
+The inverse-statistic inequality is verified in
+\LeanProof{NoisyRecovery}{coordinate_gap_bound}.
+\end{proof}
+
 \subsection{Auxiliary noisy-read rate refinements}
 \label{app:noisy-exponent}
 
@@ -323,3 +387,99 @@ analytical refinement of Theorem~\ref{thm:noisy-decay};
 the general degree-dependent asymptotics have not been
 formalized in Lean.
 \statusline{\ClaimStatus{noisy-degree-rate}.}
+
+
+\subsection{Computational versus statistical optimality}
+\label{sec:computational-optimality}
+
+Statistical recovery does not imply an efficient algorithm for maximizing
+likelihood. Exhaustive search over $4^G$ words gives an exact maximizer
+at known length, but its running time is exponential in $G$. A natural
+question is whether the objective itself can always be optimized in
+polynomial time. The following elementary reduction addresses the exact
+objective, not merely a related shortest-assembly objective.
+
+\begin{proposition}[Worst-case hardness of exact known-length ML]
+\label{prop:exact-ml-complexity}
+When $G$ and $L$ vary, deciding whether the maximum error-free
+likelihood of given oriented length-$L$ reads is positive among circular
+DNA genomes of length $G$ is NP-complete, even when $G$ is bounded by
+a polynomial in the total read input size. Consequently a deterministic
+polynomial-time algorithm that always returns an exact maximizer would
+imply $\mathrm{P}=\mathrm{NP}$, even if its correctness and running time
+are guaranteed only for feasible error-free samples.
+Exact maximization in the noisy model is also NP-hard when a strictly
+positive rational mismatch rate is supplied as part of the input.
+\end{proposition}
+\begin{proof}
+Use the decision form of shortest common superstring, which is NP-hard
+even for binary strings of equal length \parencite{vassilevska2005}.
+Let $w_1,\ldots,w_m$ be such strings of common length $L$, over
+$\{A,C\}$, and let $K$ be the proposed maximum superstring length.
+We may restrict to $2\le L\le K\le mL$: the excluded cases are
+decidable directly. Set $G=K+L$ and take the observed reads to be
+$w_1,\ldots,w_m$ and the additional marker $T^L$.
+
+A linear superstring of length at most $K$ can be padded to length $K$
+and followed by $T^L$ to form a circular genome of length $G$
+containing all the reads. Conversely, a circle containing all the reads
+contains a consecutive block $T^L$. Cut and delete that block.
+No binary read can cross the deleted block, so the remaining linear
+word of length $K$ contains every $w_i$. Deleting any remaining
+nonbinary symbols preserves these occurrences and produces a binary
+superstring of length at most $K$. This is a polynomial reduction.
+A candidate has positive error-free likelihood exactly when all
+observed reads occur in it. A proposed length-$G$ witness can be
+verified in polynomial time (with $G$ counted in the input size, or
+under the polynomial bound above), proving NP-completeness.
+For a promised-feasible exact optimizer, simulate its polynomial
+time bound and verify the returned candidate; a yes-instance must
+produce a valid positive-likelihood genome, and no such genome
+exists on a no-instance. Thus even that promise does not avoid
+the worst-case search obstruction.
+
+For the noisy variant let $n=m+1$ and choose the known rational rate
+$\varepsilon=(2G)^{-n}/2$, with polynomial bit length.
+Use the ordered product likelihood, which has the same maximizers
+as the exact multiset likelihood. A candidate containing every read
+assigns each read probability at least $(1-\varepsilon)^L/G
+\ge 1/(2G)$, since $L\varepsilon\le1/2$. Its product is therefore
+at least $(2G)^{-n}$. If a read is absent from a candidate, every
+underlying window differs from that read in at least one position.
+Its noisy probability is at most $\varepsilon/3$, and the product
+likelihood is at most $\varepsilon/3<(2G)^{-n}$.
+All reads have positive noisy probability under every genome at this
+interior rate. Hence a polynomial-time exact optimizer would also
+decide the same superstring problem, by checking whether its returned
+genome contains every original read and the marker.
+\end{proof}
+\statusline{\ClaimStatus{prop-exact-ml-complexity}; reduction from the
+published equal-length binary superstring hardness result, not a
+Lean-formalized complexity theorem.}
+
+This is a worst-case statement with varying $G,L$. It is not an
+exponential lower bound; it does not rule out subexponential algorithms
+or establish hardness at a fixed positive substitution rate. Indeed,
+for fixed $L$, one can enumerate at most $(G+1)^{4^L}$ integer
+spectra, keep those of total count $G$ with balanced and connected
+positive support, and obtain a circular spelling by Eulerian traversal
+(Section~\ref{sec:structure}). For rational noise rates the exact
+likelihood of each such spectrum is computable with polynomial bit
+complexity in the explicit read input and $G$. This is a polynomial-time
+algorithm for each fixed $L$, albeit with an impractically large degree.
+
+Nor does worst-case exact optimization hardness imply a statistical
+gap between polynomial-time reconstruction and ML. In particular,
+the fixed-truth asymptotics in this paper cannot establish such a gap:
+an algorithm can perform exhaustive ML only when $n\ge4^G$ and
+otherwise return an arbitrary length-$G$ genome. Its running time
+is polynomial in the explicit input size (for rational error rates),
+yet for each fixed $G$ it eventually agrees with exact ML on every
+sample, using the same tie rule. A meaningful statistical-computational
+separation must therefore specify how $G,L,n$ grow, what truth class
+or prior is used, and which recovery risk is compared. We leave that
+question open rather than infer a statistical lower bound from
+NP-hardness. Efficient overlap-based algorithms already have
+reconstruction guarantees under particular feasibility or
+random-genome assumptions \parencite{shomorony2016,lam2014noisy};
+these do not amount to universal exact likelihood optimization.
