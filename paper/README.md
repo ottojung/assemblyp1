@@ -106,7 +106,8 @@ paper/
     04-structural-identifiability.tex           fibre count, primitivity, length-scale ambiguity
     05-unrestricted-likelihood.tex              unrestricted overfitting and nonattainment
     06-bayesian-reconstruction.tex              geometric MAP and Bayes optimality
-    07-synthesis-and-open-questions.tex         unified theorem, discussion and conclusion
+    07-noisy-reads.tex                         symmetric substitutions and recovery
+    08-synthesis-and-open-questions.tex         unified theorem, discussion and conclusion
     a-modeling-choices.tex deliberate explanations of modeling decisions
     b-epistemic-ledger.tex linked claim-status table
     c-reproduction.tex     build and verification-index pointer

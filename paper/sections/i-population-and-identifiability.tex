@@ -4,6 +4,40 @@
 The following results give quantitative refinements, proofs of the
 structural counting formula, and the theory for restricted competitor
 classes. They complement Sections~\ref{sec:structure} and~\ref{sec:finite}.
+\subsection{Specialized candidate restrictions}
+\label{app:specialized-candidate-table}
+
+The two restricted candidate classes complement the ordinary ML
+and MAP regimes in Table~\ref{tab:answer-map}. The observed-only
+class depends on the sample, whereas the primitive-P2 class is
+a fixed structural restriction.
+
+\begin{table}[htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
+\toprule
+Candidate class & A particular sample & Structural test & Increasing reads (fixed truth)\\
+\midrule
+Known length, exactly observed support
+& Unique if bridged and feasible
+& Same support and length suffice under complete-support bridging
+& Eventually unique for bridgeable full support\\
+\addlinespace
+Primitive P2 competitors
+& Can fail (placement example)
+& Unique for primitive P2 truth
+& Exponential error for primitive P2 truth\\
+\bottomrule
+\end{tabular}
+\caption{Specialized error-free candidate restrictions. The
+observed-support result is conditional on feasibility and bridging
+(Corollary~\ref{cor:historical-oriented-same-length}); the primitive-P2
+recovery results are detailed below.}
+\end{table}
+
 The following example isolates a finite-sample reversal even when
 both genomes satisfy a strong structural restriction.
 

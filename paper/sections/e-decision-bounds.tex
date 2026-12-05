@@ -301,7 +301,7 @@ The inverse-statistic inequality is verified in
 \subsection{Auxiliary noisy-read rate refinements}
 \label{app:noisy-exponent}
 
-We retain two quantitative refinements of the three principal noisy-read
+We retain quantitative refinements of the three principal noisy-read
 theorems in Section~\ref{sec:noisy-reads}. Here $F_n$ is the wrong tie-or-win
 event at known length, $G=|S|$, $\lambda=1-4\varepsilon/3$, and
 $c_\varepsilon(G,L)=\lambda^{2L}/(2G^2)$.
@@ -367,6 +367,37 @@ marginals ($d=1$). The circles $\texttt{AACC}$ and
 $\texttt{ACAC}$ have identical one-position marginals but
 different two-position distributions ($d=2$); their
 affinity deficit is asymptotic to $\lambda^4/2$.
+
+The joint marginal at any selected set of positions is itself
+the image of the corresponding clean marginal under the same
+product channel on that set. For equal-length genomes every such
+clean probability is an integer multiple of $1/G$.
+Taking a distinguishing set of size $d$ and applying the centered
+inverse-statistic proof above gives an affinity deficit of at least
+$|\lambda|^{2d}/(2G^2)$ for that marginal.
+For the full law, write the observed word as $(u,v)$, with $u$
+the selected positions. Cauchy--Schwarz gives
+\[
+ \sum_v\sqrt{P(u,v)Q(u,v)}
+ \le \sqrt{\Big(\sum_vP(u,v)\Big)\Big(\sum_vQ(u,v)\Big)}.
+\]
+Summing over $u$ proves the full-law bound stated in
+Section~\ref{sec:noisy-local-information}. The maximum distinguishing
+order $d_*$ over the finite set of nonrotational candidates yields
+the corresponding simultaneous bound.
+
+At a fixed interior error rate, H\"older's inequality similarly gives
+\[
+ \sum_v P(u,v)^{1-t}Q(u,v)^t
+ \le P_U(u)^{1-t}Q_U(u)^t,\qquad 0<t<1.
+\]
+The Chernoff base for the full read law is therefore at most the
+base for its marginal. For two different read lengths, the shorter
+noisy read law is exactly the longer law marginalized to its prefix.
+Since the same-length genome candidate set is independent of $L$,
+the exact failure base $b_*$ is nonincreasing in $L$ at interior
+error rates. The argument is for the asymptotic exponent, not for
+the exact finite-sample probability at each $n$.
 
 This also clarifies a different asymptotic regime in which
 the error rate $\varepsilon_n$ itself approaches $3/4$

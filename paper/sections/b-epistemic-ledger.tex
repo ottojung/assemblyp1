@@ -795,9 +795,22 @@ masses are positive at interior mismatch rates.
 Near $\varepsilon=3/4$, pairwise affinity deficit scales
 as $|1-4\varepsilon/3|^{2d}$, with $d$ the lowest distinguishing
 joint marginal order; consequences for varying error rates
-(Appendix~\ref{app:noisy-exponent}).
+(Section~\ref{sec:noisy-local-information}, Appendix~\ref{app:noisy-exponent}).
+The marginal bound replaces $L$ by the distinguishing order;
+prefix marginalization gives a nondecreasing exact failure
+exponent with read length at interior rates.
 & \LedgerStatus{noisy-degree-rate}{paper}; analytic product-channel
-decomposition and Hellinger identity, not a kernel-checked sharp exponent.\\
+decomposition, marginal affinity bound and H\"older inequality,
+not kernel-checked sharp exponents.\\
+
+\addlinespace
+At informative known substitution rates, the bounded-length
+and geometric-prior identifiability criteria, and the primitive
+recovery equivalence, carry over unchanged.
+& \LedgerStatus{noisy-length-criteria}{paper}; consequence of
+\LeanProof{NoisyReadModel}{noisyLaw_eq_iff} and the general
+finite-family and countable-prior arguments. No additional
+noisy-specific recovery theorem is claimed kernel-checked.\\
 
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Computational complexity of exact ML}}\\

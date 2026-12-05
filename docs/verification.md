@@ -692,8 +692,12 @@ The three public theorems in MainResults.lean are
 noisy_population_version, noisy_population_unique_iff and noisy_decay_rate.
 They include the singular and ambiguous cases; the bound is simultaneous
 and counts ties as failure. The paper's degree-dependent pairwise
-near-singular asymptotics are an analytical derivation, separately
-marked as a paper proof. They are not a fourth public Lean theorem.
+near-singular asymptotics, marginal affinity refinement and monotone
+exact asymptotic exponent at fixed interior noise rates are analytical
+derivations, separately marked as paper proofs. Channel injectivity
+also transfers the bounded and geometric-prior criteria without new
+noisy-specific Lean theorems. The independent noisy-model verifier
+checks selected distinguishing-order examples and prefix marginals.
 
 
 ## Computational versus statistical optimality
