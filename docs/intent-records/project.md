@@ -432,3 +432,21 @@ theorems; do not mechanically port error-free results or invent a
 noisy bridging condition. Add a main noisy-read section before synthesis,
 adjust the scope throughout, preserve the approved abstract and prior
 mathematics, and extend the verification ledger.
+
+
+---
+
+$id-8351027605413182
+title: Conclude noisy-read research; update abstract and clarify computational limits
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+The three principal noisy-read theorems complete the intended research
+scope. Add a few words about their surprising robustness to the abstract,
+preserving all existing abstract text and the independently posed 2016
+question. Do not expand the noisy-read theorem agenda. The one permitted
+additional research direction is computational versus statistical
+optimality of ML. Distinguish exact optimization hardness from equal
+reconstruction accuracy, state only justified complexity conclusions,
+and avoid claims of unconditional superpolynomial lower bounds.

@@ -7,5 +7,5 @@ import re
 paper = Path(__file__).resolve().parents[1] / "paper/main.tex"
 abstract = re.search(r"\\begin\{abstract\}.*?\\end\{abstract\}", paper.read_text(), re.S)
 assert abstract is not None, "Missing abstract"
-assert hashlib.sha256(abstract.group().encode()).hexdigest() == "ea481d7802ae0df3eaf7f5eaac06145a83e78222fefa85f1b87eb72604a60015", "Owner-approved abstract changed"
+assert hashlib.sha256(abstract.group().encode()).hexdigest() == "e491b2356f401cee5e8f63e776e348b0d8fed0bccd02c9287b738a8649d8b338", "Owner-approved abstract changed"
 print("Owner-approved abstract is unchanged.")

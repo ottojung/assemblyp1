@@ -694,3 +694,15 @@ They include the singular and ambiguous cases; the bound is simultaneous
 and counts ties as failure. The paper's degree-dependent pairwise
 near-singular asymptotics are an analytical derivation, separately
 marked as a paper proof. They are not a fourth public Lean theorem.
+
+
+## Computational versus statistical optimality
+
+The manuscript's worst-case hardness proposition is a paper proof
+using the published equal-length binary shortest-superstring hardness
+result of Vassilevska (2005). It is not a new Lean principal theorem.
+The error-free reduction uses a separating marker read and an explicit
+length bound; the noisy reduction chooses a positive rational mismatch
+rate with polynomial bit length. The latter does not assert hardness
+for a fixed nonzero rate. The reductions establish hardness of exact
+optimization, not of matching the fixed-truth statistical recovery rate.
