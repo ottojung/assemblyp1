@@ -49,6 +49,13 @@ Not-So-Greedy reconstructs the true circular genome under the source's
 matching-string bridging assumptions (Theorem~\ref{thm:notso-greedy}).
 & \LedgerStatus{thm-notso-greedy}{external} (external premise) \parencite{shomorony2016}.\\
 \addlinespace
+For fixed observations, the published reconstruction guarantee identifies
+at most one certified rotation class
+(Proposition~\ref{prop:strong-guarantee-singleton}).
+& \LedgerStatus{prop-strong-guarantee-singleton}{conditional}; decoder correctness is an external premise.\par
+\LeanProof{Headlines}{historical_certificate_class_unique}\par
+\LeanProof{ConditionalIdentifiability}{historical_feasible_fibre_unique}\\
+\addlinespace
 MAP is optimal for prior-average zero-one loss, including randomized rules;
 uniform priors on rotation classes give ML
 (Theorem~\ref{thm:bayes-optimal}).
@@ -145,6 +152,38 @@ method-of-types bound without counting candidate genomes
 \LeanProof{Headlines}{conditional_fixed_length_error_bound}\par
 \LeanProof{ResearchStatistics}{conditional_known_length_bridging_error_bound}\\
 \addlinespace
+The positive integer circulations of total truth length on its full support
+are exactly the shared-support circular-genome spectra
+(Lemma~\ref{lem:reduction}).
+& \LedgerStatus{lem-reduction}{kernel}; both directions in the DNA endpoint.\par
+\LeanProof{Headlines}{same_length_spectrum_realization}\par
+\LeanProof{ScalarPrimitiveSpellings}{spell_exists_circulation}\par
+\LeanProof{UnrestrictedRationalRealization}{readCount_balanced}\\
+\addlinespace
+A cap of two on the multiplicity of each overlap vertex forces
+same-length spectrum rigidity (Theorem~\ref{thm:short-repeat}).
+& \LedgerStatus{thm-short-repeat}{kernel}.\par
+\LeanProof{Headlines}{same_length_short_repeat_rigidity}\par
+\LeanProof{OrientedRigidity}{rigidity_same_spectrum}\par
+\LeanProof{OrientedRigidity}{unique_positive_circulation}\\
+\addlinespace
+The primitive and periodic extension arguments yield the long maximal
+triple repeat in the indicated cases
+(Lemmas~\ref{lem:primitive-extension}, \ref{lem:periodic-extension}).
+& \LedgerStatus{lem-primitive-extension}{kernel}; the declarations state the contrapositives.\par
+\LeanProof{RepeatAdapter}{primitive_nodeCount_le_two}\par
+\LeanProof{RepeatAdapter}{periodic_factor_distinct}\\
+\addlinespace
+Nonunique positive circulations permit exact likelihood reversals by
+amplification; the fixed-reference binomial multiplier is different
+(Proposition~\ref{prop:beatability}).
+& \LedgerStatus{prop-beatability}{kernel}; binomial identity on its stated interior domain.\par
+\LeanProof{RobustSameLengthIff}{robust_iff_unique_spectrum}\par
+\LeanProof{RobustSameLengthIff}{exists_beating_sample}\par
+\LeanProof{ImplicationLattice}{multinomialRatio_addRead}\par
+\LeanProof{ImplicationLattice}{binomialRatio_addRead}\par
+\LeanProof{ImplicationLattice}{amplification_strict_of_qMul_gt_one}\\
+\addlinespace
 Placement-feasible oriented truth has a rigid same-length positive
 circulation; shared-spectrum objectives tie
 (Theorem~\ref{thm:rigidity}, Corollary~\ref{cor:same-length-zero}).
@@ -229,6 +268,11 @@ equality of read laws (Lemma~\ref{lem:gibbs}).
 \LeanProof{Headlines}{population_tie_iff_same_read_law}\par
 \LeanProof{ResearchPopulation}{population_tie_iff_same_read_law}\\
 \addlinespace
+Complete-spectrum uniqueness under Ukkonen's condition
+(Theorem~\ref{thm:BBT}).
+& \LedgerStatus{thm-BBT}{external} (published result); the primitive-P2 specialization used here also has an independent kernel proof.\par
+\LeanProof{Headlines}{primitive_p2_complete_spectrum_uniqueness}\\
+\addlinespace
 Primitive-P2 population ML is unique up to rotation in the oriented
 primitive-P2 candidate class
 (Theorem~\ref{thm:population}).
@@ -273,7 +317,13 @@ upper bound (Theorem~\ref{thm:finite-recovery}).
 \LeanProof{FiniteReadRecovery}{eventProb_pairwise}\par
 \LeanProof{FiniteReadRecovery}{eventProb_wrong_le_sum}\par
 \LeanProof{Headlines}{finite_family_error_bound}\par
-\LeanProof{ResearchRecovery}{finite_family_error_bound}\\
+\LeanProof{ResearchRecovery}{finite_family_error_bound}\par
+\LeanProof{Headlines}{finite_family_uniform_error_bound}\\
+\addlinespace
+A uniform affinity below one yields an explicit sufficient sample size,
+including the zero-affinity case (Corollary~\ref{cor:explicit-sample-size}).
+& \LedgerStatus{cor-explicit-sample-size}{kernel}.\par
+\LeanProof{Headlines}{finite_family_sample_size}\\
 \addlinespace
 Conditioning the finite-family ML error bound on successful bridging
 costs at most the reciprocal of the bridging probability
@@ -298,6 +348,13 @@ have almost-sure read-law consistency even without a length bound
 \LeanProof{ResearchRecovery}{approximate_genome_read_law_consistency}\par
 \LeanProof{ConceptualIidLaw}{ae_empirical_convergence}\par
 \LeanProof{ConceptualIidLaw}{ae_log_regret_consistency}\\
+\addlinespace
+Every finite family of nonrotational primitive-P2 alternatives has
+a uniform error base strictly below one
+(Corollary~\ref{cor:p2-finite-recovery}).
+& \LedgerStatus{cor-p2-finite-recovery}{kernel}.\par
+\LeanProof{Headlines}{primitive_p2_finite_family_recovery}\par
+\LeanProof{Headlines}{finite_family_consistency}\\
 \addlinespace
 Every oriented primitive-P2 genome has length at most
 $B=2q^{L-1}$; the entire candidate class is finite and admits

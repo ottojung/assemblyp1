@@ -25,7 +25,8 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Complete/partial observed support, raw overlap, surrogate score | complete_support_conjecture_false, partial_support_conjecture_false, raw_overlap_conjecture_false, known_length_binomial_conjecture_false |
 | Actual placements and relation to historical bridging | placement_known_length_conjecture_false, placement_binomial_conjecture_false, bridging_predicates_incomparable |
 | Infinite variable-length reversal | infinite_variable_length_failure |
-| Positive restricted oriented recovery | observed_only_recovery, historical_connected_support_complete, oriented_circuit_recovery |
+| Positive restricted oriented recovery | observed_only_recovery, historical_connected_support_complete, oriented_circuit_recovery, same_length_spectrum_realization, same_length_short_repeat_rigidity |
+| Conditional reconstruction certificate uniqueness | historical_certificate_class_unique (external decoder-correctness premise) |
 | Physical-molecule circuit refutations | molecule_conjecture_false, molecule_per_occurrence_conjecture_false, molecule_binomial_conjecture_false, molecule_per_occurrence_binomial_conjecture_false, variable_length_molecule_conjecture_false, variable_length_molecule_binomial_conjecture_false |
 | Population maximality and identifiability | population_truth_maximizes, population_tie_iff_same_read_law, primitive_p2_population_theorem, primitive_p2_complete_spectrum_uniqueness, primitive_p2_equal_laws_equal_spectra, primitive_p2_spectrum_gcd_one |
 | Length window and its sharp boundary | one_sided_length_theorem, doubled_length_nonidentifiability |
@@ -37,9 +38,9 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
 | Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_ml_arithmetic_admissibility, unrestricted_branching_ml_sharp_admissible, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate |
 | Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_gcd_one_primitive, spectrum_fibre_singleton, spectrum_fibre_graph_count, spectrum_fibre_graph_singleton, primitive_spectrum_orbit_count, spectrum_fibre_primitive_sum |
-| Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
+| Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_uniform_error_bound, finite_family_sample_size, finite_family_consistency, finite_family_strong_consistency |
 | One-sided moment refinement | finite_family_one_sided_bound, one_sided_base_le_hellinger, one_sided_base_eq_restricted, one_sided_base_can_strictly_improve, pairwise_exact_error_rate, finite_family_exact_error_rate |
-| Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_ML_confidence |
+| Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_finite_family_recovery, primitive_p2_ML_confidence |
 | Approximate likelihood and nonmonotonicity | approximate_read_law_consistency, finite_read_success_not_monotone |
 | Bounded-length and geometric-prior recovery | bounded_length_ml_exists, bounded_length_ml_error, bounded_length_ml_consistency, geometric_map_consistency |
 
@@ -101,3 +102,10 @@ public proof entry points. Do not treat every open research question as a
 release blocker. Remaining genuinely open directions are recorded as such.
 Concrete examples (including the former one-direction branching sharpness
 example) remain in their supporting modules, not in the headline interface.
+
+The final ledger audit covers every numbered theorem, proposition, lemma and
+corollary, and CI enforces this in addition to linking every headline. The
+explicit finite-family sample threshold handles zero affinity separately.
+The certificate singleton conclusion is kernel-checked only conditional on
+the external reconstruction guarantee. The manuscript distinguishes these
+from open directions that are not milestone blockers.
