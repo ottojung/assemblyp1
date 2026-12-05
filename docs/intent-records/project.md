@@ -380,3 +380,20 @@ the bridging-based corollaries. Make the introduction directly answer
 its two motivating questions and replace redundant defensive prose
 with positive scope statements. Preserve the approved abstract, all
 existing substantive mathematical results and Q1–Q9.
+
+
+---
+
+$id-8492056430817295
+title: Structural identifiability as the mathematical center of the paper
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Address review of ca70ff2 by promoting the fibre count and structural
+length conditions to a main-text section, keeping the 2016 question
+central, identifying the statistical reduction as standard, and
+promoting the equivalence between eventual MAP and ML with the ceiling
+equal to the true length. Retain the approved abstract, all proof links,
+the verification ledger and open questions. Make the gcd-reduced
+spectrum length and exact structural criteria explicit and kernel-checked.

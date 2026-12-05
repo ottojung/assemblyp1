@@ -43,18 +43,23 @@ is identifiable despite an unbridgeable maximal triple repeat, whereas
 AACAG and AAGAC at L=2 are indistinguishable. Both directions are
 kernel-checked.
 
-## Unknown length and Bayesian reconstruction
+## Structural identifiability and length information
 
 Fix a circular truth S of length G and read length L, and sample
 independent uniform-start oriented error-free reads. Let p_D be the
 read frequencies of a candidate D. All comparisons are modulo rotation.
+For L ≥ 2 let N be the number of same-length rotation classes with the
+truth’s complete spectrum and g the gcd of its positive read counts.
+The paper gives an exact weighted Euler-tour and Burnside formula for N.
+The shortest genome having the true read law has length G/g, and every
+compatible length is a multiple of G/g.
 
 | Candidate universe | Exact criterion and fixed-truth result |
 |---|---|
-| Known length G | Unique population and exponential strict finite-sample recovery iff no nonrotation of length G has law p_S. |
-| All lengths ≤ B, B ≥ G | Exact ML exists. Exponential strict recovery and almost-sure eventual uniqueness iff no allowed nonrotation has law p_S. |
+| Known length G | Unique population and exponential strict finite-sample recovery iff N = 1. |
+| All lengths ≤ B, B ≥ G | Exact ML exists. Exponential strict recovery and almost-sure eventual uniqueness iff N = 1, g = 1 and B < 2G. |
 | All positive lengths | Powers of S always tie. If the support graph branches, strict loss becomes typical; otherwise truth maximality tends to one. A maximum need not exist. |
-| Geometric length prior, 0 < β < 1/4 | MAP exists at positive marginal probability; almost-sure eventual unique recovery iff S is the unique shortest rotation class with law p_S. |
+| Geometric length prior, 0 < β < 1/4 | MAP exists at positive marginal probability; almost-sure eventual unique recovery iff N = 1 and g = 1. |
 
 A primitive truth with historically bridged complete support satisfies
 the intrinsic P2 repeat condition. It therefore meets the bounded-length
@@ -62,8 +67,11 @@ criterion for G ≤ B < 2G and the geometric-prior criterion. The same
 holds for the unbridgeable A^mC family: the single C determines the scale,
 and the equal-length spectrum determines the rotation class.
 
-The cutoff below 2G is sharp for unrestricted candidate identifiability:
-doubling a genome preserves its normalized read law. More reads can
+The ceiling cutoff is exact: if it includes the truth, N = g = 1
+allows every B < 2G, whereas S² ties at 2G. A geometric prior recovers
+exactly the same truths as ML given the ceiling G, without needing that
+length as input (an equivalence of eventual unique recovery, not of
+finite-sample error rates). More reads can
 therefore estimate a distribution consistently without recovering the genome.
 A hard length bound or a suitable prior changes the model class, not the reads.
 
@@ -89,7 +97,11 @@ bounded-length extension for primitive truths, and both
 nonidentifiability boundaries. The `decay_rate` theorem states exponential
 finite-read recovery against a fixed same-length competitor; `decay_rate_iff_identifiable`
 is the exact simultaneous criterion without a bridging assumption. The bounded-length exact criteria and the geometric-prior exact criterion are also
-in MainResults.lean. The exponential statements use the
+in MainResults.lean. The structural endpoints include
+`spectrum_fibre_graph_count`, `spectrum_fibre_graph_singleton`,
+`shortest_same_law_length`, `bounded_length_structural_criterion`,
+`geometric_prior_structural_criterion` and
+`geometric_prior_iff_bounded_at_truth`. The exponential statements use the
 `ProbabilityOf` binder over actual nonempty samples. The known- and bounded-length recovery
 theorems connect finite and population observations before the unified recovery theorem
 extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose

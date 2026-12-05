@@ -1,3 +1,4 @@
+import AssemblyP1.StructuralLengthIdentifiability
 import AssemblyP1.ExactLengthCriteria
 import AssemblyP1.SameLengthPopulationExample
 import AssemblyP1.UnbridgeableIdentifiability
@@ -556,6 +557,23 @@ theorem same_length_nonidentifiability_persists :
         ∀ R : ReadSample S L, R.likelihood D = R.likelihood S := by
   intro S L _ _ h
   exact KnownLengthIdentifiability.persistent_tie S L h
+
+/-- The least length compatible with the exact read law is the total
+mass of the gcd-reduced spectrum, and every compatible length is a multiple. -/
+theorem shortest_same_law_length (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
+    (∃ D : DNAGenome, D.len = S.len / spectrumGcd (readCount S L) ∧
+      readLaw D L = readLaw S L) ∧
+    ∀ D : DNAGenome, readLaw D L = readLaw S L →
+      S.len / spectrumGcd (readCount S L) ∣ D.len :=
+  StructuralLengthIdentifiability.shortest_same_law_length S L hL
+
+/-- The exact structural test for identifiability under any length ceiling
+containing the truth: singleton fibre, gcd one, and ceiling below double. -/
+theorem bounded_length_structural_criterion (S : DNAGenome) (L B : ℕ)
+    (hL : 2 ≤ L) (hG : S.len ≤ B) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      spectrumFibreCard S L = 1 ∧ spectrumGcd (readCount S L) = 1 ∧ B < 2*S.len :=
+  StructuralLengthIdentifiability.bounded_identifiable_iff S L B hL hG
 
 /-- Historical complete-support bridging of a primitive truth guarantees
 strict population preference to every nonrotation below twice its length. -/
@@ -1323,6 +1341,26 @@ theorem geometric_prior_recovery_iff_identifiable
       R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
         (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
   ExactLengthCriteria.geometric_MAP_iff S L R β hβ hm
+
+/-- A geometric length prior recovers exactly the genomes with a
+singleton complete-spectrum fibre and gcd-one read counts. -/
+theorem geometric_prior_structural_criterion (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hL : 2 ≤ L) (β : ℝ) (hβ : 0 < β) (hm : β < geometricPriorLimit) :
+    (spectrumFibreCard S L = 1 ∧ spectrumGcd (readCount S L) = 1) ↔
+      R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
+        (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
+  (StructuralLengthIdentifiability.shortest_unique_iff S L hL).symm.trans
+    (ExactLengthCriteria.geometric_MAP_iff S L R β hβ hm)
+
+/-- Exact asymptotic equivalence: no supplied ceiling is needed by MAP
+to recover the same truths as ML with a ceiling equal to the true length. -/
+theorem geometric_prior_iff_bounded_at_truth (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (β : ℝ) (hβ : 0 < β) (hm : β < geometricPriorLimit) :
+    R.AlmostSurelyEventually (fun _ r => IsUniqueMaximizer
+      (boundedLikelihood S.len r) (boundedRotationClass S S.len le_rfl)) ↔
+    R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
+      (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
+  ExactLengthCriteria.map_iff_bounded_at_truth S L R β hβ hm
 
 /-- A geometric length prior restores attained MAP and almost-sure
 eventual unique recovery, with positive predictive mass at every prefix. -/

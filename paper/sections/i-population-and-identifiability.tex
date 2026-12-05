@@ -1,10 +1,9 @@
 \section{Additional population and finite-family results}
 \label{app:population-details}
 
-The following results develop the general finite-family theory
-and the stronger structural restriction on competitors. They
-support and sharpen the one-sided result in Section~\ref{sec:population:length-window}
-without changing its assumptions.
+The following results give quantitative refinements, proofs of the
+structural counting formula, and the theory for restricted competitor
+classes. They complement Sections~\ref{sec:structure} and~\ref{sec:finite}.
 The following example isolates a finite-sample reversal even when
 both genomes satisfy a strong structural restriction.
 
@@ -34,101 +33,6 @@ values lets us ask whether that preference persists in the absence
 of sampling fluctuations. If the truth cannot lose at population
 level, the next question is whether it can tie with a distinct
 genome, and how those population comparisons relate to finite data.
-
-\subsection{Primitive P2 spectra and scaling}
-
-\begin{lemma}[Primitive P2 spectra have gcd one]
-\label{lem:scaling}
-Let $S$ be a primitive P2-admissible circular word and $L\ge2$.
-Write $G=|S|>0$ (allowing $G<L$), and let
-$c=\spec_L(S)$ and $g=\gcd\{c(w):c(w)>0\}$. Then $g=1$.
-\end{lemma}
-
-\begin{proof}[Proof sketch]
-First suppose $G<L$. Every length-$L$ circular window contains at
-least one full revolution of the genome. If two windows starting at
-distinct positions were equal, comparing their first $G$ letters
-would make that nonzero cyclic shift a period of $S$, contradicting
-primitivity. Hence every length-$L$ window occurs at exactly one
-start; all positive spectrum entries are $1$, and $g=1$.
-This also explains why the theorem does not need a hidden $L\le G$
-hypothesis. The end-to-end Lean gcd-one theorem now covers both length regimes.
-
-Now suppose $L\le G$. If $g>1$, work in the order-$(L-1)$ de Bruijn graph: vertices are
-$(L-1)$-mers and each occurrence of a length-$L$ word is a directed edge
-with multiplicity $c(w)$. Because $S$ spells a closed trail using every
-edge exactly once, this edge multiset is balanced (in-degree equals
-out-degree at every vertex) and weakly connected on its support.
-Dividing every multiplicity by $g$ gives $c'=c/g$, still integer-valued.
-Balance is a homogeneous linear condition, so it is preserved by division;
-the support is unchanged ($c'(w)>0\iff c(w)>0$), so weak connectivity on
-the support is preserved as well. Hence $c'$ is a balanced connected edge
-multiset and spells an Eulerian closed trail $W$ with
-$\spec_L(W)=c'$ and $|W|=|S|/g$.
-Repeating $W$ gives $W^g$ with $|W^g|=|S|$ and
-$\spec_L(W^g)=g\cdot\spec_L(W)=c=\spec_L(S)$: each cyclic length-$L$
-window of $W$ lifts to exactly $g$ windows of $W^g$.
-Thus $S$ and $W^g$ share the same ordinary $L$-spectrum.
-$S$ satisfies P2, hence Ukkonen's condition at $K=L-1$, so
-Theorem~\ref{thm:BBT} applied to $S$ forces $S\sim W^g$ up to rotation.
-But $W^g$ is a nontrivial whole-genome power while $S$ is primitive, and
-primitivity is rotation-invariant --- a contradiction. So $g=1$.
-Crucially, uniqueness is applied only to $S$; nothing requires $W^g$
-itself to satisfy P2.
-\end{proof}
-
-\begin{corollary}[Normalized equality implies ordinary equality for primitive P2]
-\label{cor:normalized-equality}
-Let $S,D$ be primitive P2-admissible with $p_D=p_S$ for some $L\ge2$.
-Then $\spec_L(D)=\spec_L(S)$.
-\end{corollary}
-
-\begin{proof}[Proof sketch]
-$p_D=p_S$ rewrites as $|S|\,\spec_L(D)=|D|\,\spec_L(S)$, so the two
-integer spectrum vectors are proportional. By the lemma both have gcd
-$1$ over their positive entries, and proportional gcd-one vectors are
-equal (indeed $|S|\mid|D|$ and $|D|\mid|S|$, so $|S|=|D|$).
-\end{proof}
-
-\begin{remark}[Why primitivity alone is not enough]
-The unrestricted statement --- primitivity plus $p_D=p_S$ implies
-$\spec_L(D)=\spec_L(S)$ --- is false. At $L=2$, the primitive words
-$S=AAB$ ($|S|=3$) and $D=AAABAB$ ($|D|=6$) have
-$\spec_2(S)=(AA{:}1,AB{:}1,BA{:}1)$ and
-$\spec_2(D)=(AA{:}2,AB{:}2,BA{:}2)$, hence identical normalized spectra
-$p_S=p_D=(1/3,1/3,1/3)$ but distinct ordinary spectra. The lemma above
-uses P2 essentially, via the complete-spectrum uniqueness step.
-\end{remark}
-
-\subsection{The complete-spectrum uniqueness step}
-
-The remaining step is a complete-spectrum uniqueness statement.
-Early reconstruction from hybridization reads and the
-probability of unique solutions were studied by
-\textcite{pevzner1989} and \textcite{dyer1994}.
-The classical spectrum-reconstruction analysis has roots in Ukkonen's
-condition and Pevzner's proof of the associated word-transformation
-conjecture \parencite{ukkonen1992,pevzner1995}, with an assembly-oriented
-formulation in \parencite{bresler2013}.
-
-\begin{theorem}[Complete-spectrum uniqueness under Ukkonen's condition]
-\label{thm:BBT}
-\srcfact{} \parencite{ukkonen1992,pevzner1995,bresler2013}. Construct the $K$-mer graph from the complete
-$(K+1)$-spectrum of a circular genome. If the genome satisfies Ukkonen's
-condition --- no triple repeat and no interleaved repeat pair of length at least
-$K$ --- then the graph has a unique Eulerian cycle, which spells the genome up
-to cyclic rotation.
-\end{theorem}
-
-Setting $K=L-1$ aligns the theorem's condition exactly with P2: maximal triple
-repeats then have length at most $L-2$, and every interleaved maximal-repeat pair
-has a constituent of length at most $L-2$.
-
-The complete-spectrum step used below has an independent
-formal proof; it is not admitted as an axiom from the cited classical
-theorem. The formal proof and its axiom audit are recorded in
-\path{docs/verification.md}.
-
 
 \subsection{Population uniqueness for the oriented primitive P2 class}
 
@@ -829,65 +733,10 @@ to strand-collapsed reads, but leaves the actual
 source-faithful physical molecule model to be specified
 and studied.
 
-\subsection{Structural identifiability landmarks}
-\label{sec:structural-landmarks}
+\subsection{Proof of the complete-spectrum fibre formula}
+\label{app:fibre-count-proof}
 
-Two structural results sharpen the identifiability landscape beyond the
-primitive-P2 population theorem. The first is kernel-checked in full; the
-second has a kernel-checked exact orbit count, including the
-weighted BEST enumeration and singleton criterion. Both are conditional on the oriented
-complete-spectrum model and do not by themselves settle which candidate
-universe the 2016 sources intended.
-
-\begin{theorem}[Variable-length primitive identifiability iff nonbranching]
-\label{thm:identifiable-iff-nonbranching}
-Let $S$ be a primitive circular genome of length $G$ and read length $L>1$.
-Then $S$ is identifiable among primitive candidates of arbitrary length from
-its normalized complete $L$-spectrum if and only if its spectrum-support
-graph has no vertex with two distinct outgoing edge types.
-\end{theorem}
-\begin{proof}[Proof sketch]
-A primitive genome spells an Eulerian circuit in its read-support
-multigraph. If every support vertex has one outgoing edge type,
-strong connectivity forces a directed cycle; every primitive
-genome having that normalized spectrum traverses that cycle once
-and is the same word up to rotation. Conversely, on branching
-support, the primitive-spelling construction for a balanced
-multigraph produces a primitive Eulerian spelling of twice
-the truth's edge multiplicities. It has twice the truth's length,
-the same \emph{normalized} spectrum, and cannot be a rotation
-of the original genome. This direction uses a kernel-checked
-primitive-spelling lemma; balance of the circulation
-alone would not suffice.
-\end{proof}
-
-\begin{theorem}[Same-length complete-spectrum fibre count and singleton criterion]
-\label{thm:fibre-count}
-Let $S$ be a circular genome of length $G$ and read length $L\ge2$, and let
-$c=\spec_L(S)$ be its complete $L$-spectrum viewed as a balanced capacity.
-Write $g=\gcd\{c(e):0<c(e)\}$. The number of same-length rotation classes
-with spectrum $c$ is
-\[
-  N(c)=\sum_{h\mid g}P_h,\qquad
-  P_h=\sum_{d\mid h}\frac{\mu(d)}{d}\,B_{h/d},
-\]
-where $c_0=c/g$, $c_h=h c_0$,
-$d_u(h)=\sum_{e:\operatorname{tail}(e)=u}c_h(e)$,
-and $\tau_r(c_h)$ is the weighted directed in-arborescence count
-rooted at any support vertex $r$. The quantity
-$B_h=\tau_r(c_h)\prod_u(d_u(h)-1)!/\prod_e c_h(e)!$
-does \emph{not} depend on $r$ (by the labelled-tour
-double-counting argument below). The function $\mu$ is the M\"obius
-function. Equivalently $N(c)=\sum_{k\mid g}\varphi(g/k)/(g/k)\cdot B_k$.
-Equivalently, $B_k$ is the number of linear spellings with spectrum $c_k$
-divided by their length. This interpretation permits an independent
-Burnside proof of the totient formula without the graph enumeration.
-The fibre is a singleton modulo rotation iff the support is nonbranching,
-or it branches with $g=1$ and $B_1=1$; if it branches and $g>1$ then
-$N(c)\ge2$. The independent arithmetic verifier and expanded convention audit
-are linked from Appendix~\ref{app:reproduction}.
-\end{theorem}
-\begin{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:fibre-count}]
 Temporarily label the $c_h(e)$ indistinguishable copies of each
 edge type. By the directed BEST theorem (proved here in Lean by the last-exit
 bijection), the number of linear, labelled Euler tours beginning at vertex $r$ is
@@ -970,16 +819,6 @@ The Möbius/totient correction here counts primitive
 are related antecedents, not citations for this
 specific primitive-orbit formula.
 \end{proof}
-\statusline{The exact totient orbit formula, its normalized linear
-spelling count and graph-factorial evaluation, and the singleton
-criterion are kernel-checked on the actual circular-word rotation
-quotient. The weighted arborescence count, last-exit bijection, and
-root independence are proved internally, without a Matrix--Tree
-premise. The divisor-sum inversion is also kernel-checked.
-The intermediate M\"obius terms count actual primitive rotation classes:
-this is verified via inclusion--exclusion on each spelling's cyclic
-stabilizer, and their divisor sum is the original fibre count.
-See \texttt{AssemblyP1.SpectrumBEST} and the proof index.}
 
 \begin{remark}[Robust same-length and molecule full-overlap iff criteria]
 \label{rem:robust-iff-criteria}

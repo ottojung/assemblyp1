@@ -185,11 +185,13 @@ conditions to statistical selection without conflating them.
 The 2016 question has a negative answer for ordinary exact ML,
 even at known length. The positive results share one structural
 principle: the true read law must distinguish the truth from
-each competing class that can tie it under the chosen score. At that length, population uniqueness
-and exponential strict finite-sample recovery are equivalent to a
-singleton spectrum fibre. At a finite length ceiling the same criterion compares normalized
-read laws across all allowed lengths; under a geometric prior it
-compares the truth with all same-length or shorter genomes.
+each competing class that can tie it under the chosen score. At known length this is exactly a singleton spectrum fibre.
+The exact fibre count and the gcd-reduced length of
+Section~\ref{sec:structure} provide concrete tests: with
+a ceiling containing the truth, the fibre must be a singleton,
+the gcd must be one, and the ceiling must lie below twice the
+true length. For geometric MAP the first two conditions
+alone are necessary and sufficient.
 Historical bridging suffices in the known-length case; for primitive
 truths it also suffices for the factor-two window and the prior.
 The unbridgeable $A^mC$ family satisfies all three criteria.
@@ -200,8 +202,8 @@ below twice the true length suffices for consistent recovery.
 For branching truths, removing that constraint and optimizing
 unpenalized likelihood over all finite circles makes strict
 failure typical, although approximately optimal read laws still
-converge. For the stated primitive-P2 class, a geometric length prior
-restores consistent MAP without a supplied hard ceiling.
+converge. A geometric length prior recovers the same truths as ML with
+an exact true-length ceiling, without using that length as input.
 Under a uniform prior on a finite candidate family, ML is
 also optimal on average, whether or not it is correct on a
 particular bridged sample. These results distinguish reconstruction,
