@@ -308,14 +308,23 @@ such a realization. For integral flows on the raw full-overlap graph,
 connected nonempty positive support and balance are necessary and
 sufficient for a single signed tour on the specified copies; its
 spelling preserves molecule counts (Proposition~\ref{prop:physical-full-overlap}).
-The shorter-overlap, reduced and relaxed domains remain open.
+For the implemented spelling-preserving reduced graph with shorter
+overlaps, Proposition~\ref{prop:physical-reduced-realization} proves
+the flow-to-single-genome realization, including exact observed class
+counts and the full spelled length. The general converse, historical
+reduction correspondence and relaxed domains remain open.
 
 \item \textbf{Optimality under graph reductions and flow relaxation.}
 When can maximizers and \emph{unique} maximizers be transported between
 spelled genomes, physical-edge-orbit flow vectors, visit-count vectors,
 and a transitive-reduced graph?  Proposition~\ref{prop:physical-full-overlap} gives exact optimality
 transport for scores and constraints on the length-spectrum pair in
-the connected integral raw full-overlap domain. Other objective-factorization
+the connected integral raw full-overlap domain.
+Proposition~\ref{prop:physical-reduced-realization} also transports
+each connected integral spelling-reduced flow to a genome with the
+same exact multinomial likelihood. It does not establish equality of
+the two optimization domains or transport the all-class binomial
+objective when unobserved windows are present. Other objective-factorization
 results require specific hypotheses.  In particular, noninjectivity
 of a flow-to-visit map obstructs automatic transport of uniqueness;
 the full reverse-complement MB09 optimizer correspondence

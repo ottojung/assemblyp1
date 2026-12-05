@@ -242,6 +242,7 @@ Among all primitive oriented competitors of arbitrary length, a primitive
 truth is identifiable exactly when its support is nonbranching
 (Theorem~\ref{thm:identifiable-iff-nonbranching}).
 & \LedgerStatus{thm-identifiable-iff-nonbranching}{kernel}.\par
+\LeanProof{Headlines}{primitive_population_identifiable_iff_nonbranching}\par
 \LeanProof{ScalarPrimitiveSpellings}{identifiable_iff_nonbranching}\\
 \addlinespace
 The same-length spectrum-fibre count has the stated exact formula
@@ -332,6 +333,7 @@ A de Bruijn construction attains gap at most $1/B$, proving sharp
 order $\Theta(1/B)$
 (Proposition~\ref{prop:p2-linear-sharpness}).
 & \LedgerStatus{prop-p2-linear-sharpness}{kernel}.\par
+\LeanProof{Headlines}{primitive_p2_linear_gap_sharpness}\par
 \LeanProof{DeBruijnSharpness}{exists_sharp_family}\\
 \addlinespace
 If only the truth is primitive P2, its read law determines its rotation
@@ -384,6 +386,18 @@ half-integral correspondence.\par
 \LeanProof{PhysicalOrbitGraph}{enumerated_flow_realization}\par
 \LeanProof{PhysicalGenomeFlow}{genome_flow}\par
 \LeanProof{PhysicalFlowML}{maximizer_iff}\\
+\addlinespace
+Every connected nonempty balanced integral physical flow in the
+implemented spelling-reduced graph spells one circular genome with
+the exact extension length, observed molecule counts and multinomial
+likelihood (Proposition~\ref{prop:physical-reduced-realization}).
+& \LedgerStatus{prop-physical-reduced-realization}{kernel}; one direction,
+no arbitrary converse or half-integral realization.\par
+\LeanProof{Headlines}{physical_reduced_flow_realization}\par
+\LeanProof{Headlines}{physical_reduced_flow_exact_likelihood}\par
+\LeanProof{PhysicalReducedGraph}{reverse_reduced}\par
+\LeanProof{PhysicalReducedRealization}{reduced_flow_realization}\par
+\LeanProof{PhysicalReducedRealization}{reduced_flow_likelihood}\\
 \addlinespace
 Canonical molecule likelihood equals the actual multinomial count
 probability; population equality means equal normalized class laws
@@ -467,7 +481,7 @@ admissible size (Proposition~\ref{prop:unrestricted-arithmetic-admissibility}).
 The branching exponent is attained in the one-direction example along
 a subsequence (Remark~\ref{rem:branching-one-direction-sharpness}).
 & \LedgerStatus{rem-branching-one-direction-sharpness}{kernel}; the general divisible-subsequence bound is proved above.\par
-\LeanProof{Headlines}{unrestricted_branching_rate_sharpness}\par
+\LeanProof{AAATTSharpness}{exists_branching_sharpness}\par
 \LeanProof{AAATTSharpness}{sufficient_counts}\par
 \LeanProof{AAATTSharpness}{centralMass_scaled_limit}\par
 \LeanProof{AAATTSharpness}{success_lower_central_minus_tail}\\
@@ -477,6 +491,8 @@ genome attains it exactly when a rational connected optimizer exists
 (Theorem~\ref{thm:flow-supremum-attainment}).
 & \LedgerStatus{thm-flow-supremum-attainment}{kernel}, including density, positive finite log supremum,
 and exact multinomial attainment.\par
+\LeanProof{Headlines}{unrestricted_likelihood_supremum}\par
+\LeanProof{Headlines}{unrestricted_ml_attainment_iff}\par
 \LeanProof{RationalBalancedDensity}{real_balanced_eq_closure}\par
 \LeanProof{UnrestrictedFlowSupremum}{flowLogScore_eq_counts}\par
 \LeanProof{UnrestrictedFlowSupremum}{unrestricted_log_supremum}\par
@@ -487,6 +503,7 @@ A specified genome is an unrestricted ML maximizer exactly when its
 rational potential system is feasible
 (Theorem~\ref{thm:unrestricted-kkt-certificate}).
 & \LedgerStatus{thm-unrestricted-kkt-certificate}{kernel} mathematical equivalence; Bellman--Ford complexity is a paper argument.\par
+\LeanProof{Headlines}{unrestricted_ml_potential_iff}\par
 \LeanProof{UnrestrictedPotentialCertificate}{exact_multinomial_max_iff_potential}\\
 \addlinespace
 For balanced empirical read counts, the empirical law uniquely maximizes
@@ -494,6 +511,7 @@ likelihood, and unrestricted attainment is equivalent to connected observed
 support (Proposition~\ref{prop:balanced-sample-attainment}).
 & \LedgerStatus{prop-balanced-sample-attainment}{kernel}, including real-law uniqueness and the exact multinomial
 genome-attainment criterion.\par
+\LeanProof{Headlines}{balanced_sample_ml_attainment_iff}\par
 \LeanProof{BalancedSampleAttainment}{empirical_product_optimal}\par
 \LeanProof{BalancedSampleAttainment}{empirical_product_tie_iff}\par
 \LeanProof{BalancedSampleAttainment}{balanced_multinomial_attainment_iff_connected}\\
@@ -503,6 +521,7 @@ including an irrational optimal flow
 (Theorem~\ref{thm:unattained-ML}).
 & \LedgerStatus{thm-unattained-ML}{kernel}, including the exact irrational optimizer,
 uniqueness, and multinomial non-attainment.\par
+\LeanProof{Headlines}{unrestricted_ml_not_always_attained}\par
 \LeanProof{IrrationalOptimizerWitness}{irrational_nonattainment}\par
 \LeanProof{IrrationalOptimizerWitness}{star_unique}\par
 \LeanProof{IrrationalWitnessP2}{truth_p2}\\
@@ -530,8 +549,9 @@ Joint sampling/bridging threshold for a specified statistical estimator.
 Leading constants and finite-size exceptions for the sharp branching rate.
 & \LedgerStatus{open-branching-lower-bound}{open} (Q9).\\
 \addlinespace
-Physical MB09 correspondence beyond connected integral raw full overlaps,
-including reduction, relaxation, and positive molecule-law identifiability.
+Physical MB09 correspondence beyond the proved full-overlap equivalence
+and reduced-overlap realization, including the general converse,
+historical reduction, relaxation, and positive molecule-law identifiability.
 & \LedgerStatus{open-physical-model}{open} (Q2--Q4, Q6).\\
 \addlinespace
 General finite-sample classification across all candidate models and

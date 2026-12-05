@@ -29,6 +29,16 @@
   and [PhysicalGenomeFlow](../AssemblyP1/PhysicalGenomeFlow.lean).
   The result is not a general correspondence for MB09 shorter overlaps,
   transitive reduction, disconnected flow, or half-integral relaxation.
+- [PhysicalReducedGraph.lean](../AssemblyP1/PhysicalReducedGraph.lean)
+  proves closure of the actual tagged spelling-reduced graph under physical
+  reversal for every proper overlap length above the threshold.
+  [PhysicalReducedRealization.lean](../AssemblyP1/PhysicalReducedRealization.lean)
+  composes signed Euler realization, circular spelling and the observed
+  molecule occurrence identity into a single-genome realization with exact
+  extension length, observed counts and exact multinomial likelihood.
+  The theorem is one-way; unobserved genomic windows need not have zero
+  multiplicity. It is not a general converse or a transfer of the all-class
+  product-binomial score.
 - [MoleculeLawTransport.lean](../AssemblyP1/MoleculeLawTransport.lean)
   proves exact molecule likelihood is the probability of the iid
   canonical count-vector event, and population ties are precisely

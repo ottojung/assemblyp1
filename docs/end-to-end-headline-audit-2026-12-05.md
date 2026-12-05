@@ -31,8 +31,11 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Length window and its sharp boundary | one_sided_length_theorem, doubled_length_nonidentifiability |
 | Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
 | Raw full-overlap physical molecule flows and exact likelihood | physical_full_overlap_image_iff, physical_full_overlap_optimality, molecule_likelihood_is_count_probability, molecule_population_maximality |
+| Spelling-reduced variable-overlap physical flow realization | physical_reduced_flow_realization, physical_reduced_flow_exact_likelihood |
+| Primitive population identifiability and separation sharpness | primitive_population_identifiable_iff_nonbranching, primitive_p2_linear_gap_sharpness |
+| Unrestricted ML supremum, attainment and certificates | unrestricted_likelihood_supremum, unrestricted_ml_attainment_iff, unrestricted_ml_potential_iff, balanced_sample_ml_attainment_iff, unrestricted_ml_not_always_attained |
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
-| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_ml_arithmetic_admissibility, unrestricted_branching_ml_sharp_admissible, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
+| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_ml_arithmetic_admissibility, unrestricted_branching_ml_sharp_admissible, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate |
 | Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_gcd_one_primitive, spectrum_fibre_singleton, spectrum_fibre_graph_count, spectrum_fibre_graph_singleton, primitive_spectrum_orbit_count, spectrum_fibre_primitive_sum |
 | Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
 | One-sided moment refinement | finite_family_one_sided_bound, one_sided_base_le_hellinger, one_sided_base_eq_restricted, one_sided_base_can_strictly_improve, pairwise_exact_error_rate, finite_family_exact_error_rate |
@@ -71,8 +74,11 @@ in the paper has a complete independent Lean proof. In particular:
 - The exact canonical molecule experiment and connected integral raw
   full-overlap physical flows now have a proved length-spectrum and
   objective correspondence. This is not asserted to cover all historical
-  MB09 flow domains, especially variable overlaps, transitive reduction,
-  disconnected solutions, terminal variables, or half-integral relaxation.
+  MB09 flow domains, especially the general converse for reduced variable overlaps, historical
+  reduction fidelity, disconnected solutions, terminal variables, or
+  half-integral relaxation. The implemented spelling-reduced graph has
+  one-way connected integral realization with exact observed counts and
+  exact multinomial likelihood; no equality of the larger domains is claimed.
 
 The all-M oriented variable-length construction is now entirely kernel-checked
 using actual samples and genomes, including all three likelihood ratios,
@@ -87,3 +93,11 @@ uses the actual DNA genome likelihood and probability experiment.
 The CI source check is a mechanical readability regression check, not a
 replacement for semantic review. The full Lean build, declaration axiom
 checks and exact PDF proof-link verification are separate checks.
+
+## Milestone scope (owner clarification, 2026-12-05 UTC)
+
+Finalize the end-to-end results already in progress and the manuscript's
+public proof entry points. Do not treat every open research question as a
+release blocker. Remaining genuinely open directions are recorded as such.
+Concrete examples (including the former one-direction branching sharpness
+example) remain in their supporting modules, not in the headline interface.

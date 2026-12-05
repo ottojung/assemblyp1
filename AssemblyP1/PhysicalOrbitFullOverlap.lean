@@ -103,32 +103,32 @@ theorem graph_faithful {L : ℕ} {E : Type} (rep : E → Edge L)
         ← oWord_oRc (reverseComplement_involutive L)] at hh
       exact hh
 
-theorem pos_eq_phys {L : ℕ} {E : Type} (rep : E → Edge L) (h : ∀ e, WellFormed (rep e))
+theorem pos_eq_phys_of_signs {L : ℕ} {E : Type} (rep : E → Edge L) (h : ∀ e, (rep e).sgnX=depSign (rep e).sx ∧ (rep e).sgnY=arrSign (rep e).sy)
     (e : E) (v : DNARead L) :
     posEdgeCount (graph rep) e v=physPos (v,false) (physMk (rep e)) := by
   rw [physPos_mk]
   unfold posEdgeCount posHalfCount Section62PhysicalHalfIncidence.posHalf
   simp only [halfVtx,halfSgn,graph,Bool.false_eq_true,ite_false,ite_true,
-    Section62PhysicalHalfIncidence.cls,Prod.mk.injEq,and_true,(h e).2.2.1,(h e).2.2.2.1]
+    Section62PhysicalHalfIncidence.cls,Prod.mk.injEq,and_true,(h e).1,(h e).2]
   cases hs : (rep e).sx.2 <;> cases ht : (rep e).sy.2 <;>
     simp [hs,ht,depSign,arrSign]
 
-theorem neg_eq_phys {L : ℕ} {E : Type} (rep : E → Edge L) (h : ∀ e, WellFormed (rep e))
+theorem neg_eq_phys_of_signs {L : ℕ} {E : Type} (rep : E → Edge L) (h : ∀ e, (rep e).sgnX=depSign (rep e).sx ∧ (rep e).sgnY=arrSign (rep e).sy)
     (e : E) (v : DNARead L) :
     negHalfCount (graph rep) (e,false) v+negHalfCount (graph rep) (e,true) v =
       physNeg (v,false) (physMk (rep e)) := by
   rw [physNeg_mk]
   unfold negHalfCount Section62PhysicalHalfIncidence.negHalf
   simp only [halfVtx,halfSgn,graph,Bool.false_eq_true,ite_false,ite_true,
-    Section62PhysicalHalfIncidence.cls,Prod.mk.injEq,and_true,(h e).2.2.1,(h e).2.2.2.1]
+    Section62PhysicalHalfIncidence.cls,Prod.mk.injEq,and_true,(h e).1,(h e).2]
   cases hs : (rep e).sx.2 <;> cases ht : (rep e).sy.2 <;>
     simp [hs,ht,depSign,arrSign]
 
-theorem imbalance_eq_phys {L : ℕ} {E : Type} (rep : E → Edge L)
-    (h : ∀ e, WellFormed (rep e)) (e : E) (v : DNARead L) :
+theorem imbalance_eq_phys_of_signs {L : ℕ} {E : Type} (rep : E → Edge L)
+    (h : ∀ e, (rep e).sgnX=depSign (rep e).sx ∧ (rep e).sgnY=arrSign (rep e).sy) (e : E) (v : DNARead L) :
     (graph rep).edgeImb e v =
       (physPos (v,false) (physMk (rep e)):ℤ)-(physNeg (v,false) (physMk (rep e)):ℤ) := by
-  rw [← pos_eq_phys rep h,← neg_eq_phys rep h]
+  rw [← pos_eq_phys_of_signs rep h,← neg_eq_phys_of_signs rep h]
   unfold edgeImb signIndic posEdgeCount posHalfCount negHalfCount
   simp only [halfVtx,halfSgn,graph,Bool.false_eq_true,ite_false,ite_true]
   cases hs : (rep e).sx.2 <;> cases ht : (rep e).sy.2 <;>
@@ -139,8 +139,8 @@ variable {E : Type} [Fintype E] [DecidableEq E]
 
 omit [DecidableEq E] in
 /-- Physical balance expressed directly in the old edge-orbit counts. -/
-theorem balance_iff_physical {L : ℕ} (rep : E → Edge L)
-    (h : ∀ e, WellFormed (rep e)) (f : E → ℕ) :
+theorem balance_iff_physical_of_signs {L : ℕ} (rep : E → Edge L)
+    (h : ∀ e, (rep e).sgnX=depSign (rep e).sx ∧ (rep e).sgnY=arrSign (rep e).sy) (f : E → ℕ) :
     WeightedBalanced (graph rep) f ↔
       ∀ v : DNARead L,
         (∑ e,f e*physPos (v,false) (physMk (rep e))) =
@@ -149,13 +149,42 @@ theorem balance_iff_physical {L : ℕ} (rep : E → Edge L)
   constructor
   · intro hb v
     have hv := hb v
-    simp_rw [imbalance_eq_phys rep h,mul_sub,Finset.sum_sub_distrib] at hv
+    simp_rw [imbalance_eq_phys_of_signs rep h,mul_sub,Finset.sum_sub_distrib] at hv
     exact_mod_cast sub_eq_zero.mp hv
   · intro hb v
     have hv := hb v
-    simp_rw [imbalance_eq_phys rep h,mul_sub,Finset.sum_sub_distrib]
+    simp_rw [imbalance_eq_phys_of_signs rep h,mul_sub,Finset.sum_sub_distrib]
     apply sub_eq_zero.mpr
     exact_mod_cast hv
+
+theorem pos_eq_phys {L : ℕ} {E : Type} (rep : E → Edge L) (h : ∀ e, WellFormed (rep e))
+    (e : E) (v : DNARead L) :
+    posEdgeCount (graph rep) e v=physPos (v,false) (physMk (rep e)) :=
+  pos_eq_phys_of_signs rep (fun e => ⟨(h e).2.2.1,(h e).2.2.2.1⟩) e v
+
+theorem neg_eq_phys {L : ℕ} {E : Type} (rep : E → Edge L) (h : ∀ e, WellFormed (rep e))
+    (e : E) (v : DNARead L) :
+    negHalfCount (graph rep) (e,false) v+negHalfCount (graph rep) (e,true) v =
+      physNeg (v,false) (physMk (rep e)) :=
+  neg_eq_phys_of_signs rep (fun e => ⟨(h e).2.2.1,(h e).2.2.2.1⟩) e v
+
+theorem imbalance_eq_phys {L : ℕ} {E : Type} (rep : E → Edge L)
+    (h : ∀ e, WellFormed (rep e)) (e : E) (v : DNARead L) :
+    (graph rep).edgeImb e v =
+      (physPos (v,false) (physMk (rep e)):ℤ)-(physNeg (v,false) (physMk (rep e)):ℤ) :=
+  imbalance_eq_phys_of_signs rep (fun e => ⟨(h e).2.2.1,(h e).2.2.2.1⟩) e v
+
+variable {E : Type} [Fintype E] [DecidableEq E]
+
+omit [DecidableEq E] in
+/-- Physical balance expressed directly in the old edge-orbit counts. -/
+theorem balance_iff_physical {L : ℕ} (rep : E → Edge L)
+    (h : ∀ e, WellFormed (rep e)) (f : E → ℕ) :
+    WeightedBalanced (graph rep) f ↔
+      ∀ v : DNARead L,
+        (∑ e,f e*physPos (v,false) (physMk (rep e))) =
+          ∑ e,f e*physNeg (v,false) (physMk (rep e)) :=
+  balance_iff_physical_of_signs rep (fun e => ⟨(h e).2.2.1,(h e).2.2.2.1⟩) f
 
 /-- Every connected nonzero balanced integral flow on distinct physical
 full-overlap edge orbits has exactly its physical visit vector as the

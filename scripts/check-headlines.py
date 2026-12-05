@@ -46,4 +46,12 @@ for m in decls:
         f"{name}: whole-proposition alias in type"
     if name.endswith("conjecture_false"):
         assert re.search(r"¬\s*\(?\s*∀", signature), f"{name}: expose negated universal proposition"
-print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports.")
+# Every public theorem is a reader entry point in the manuscript. The
+# declaration-level and PDF-link checks run independently later in CI.
+ledger = (root / "paper/sections/b-epistemic-ledger.tex").read_text()
+linked = set(re.findall(r"\\LeanProof\{Headlines\}\{([^}]+)\}", ledger))
+assert names == linked, (
+    f"Missing manuscript headline links: {sorted(names - linked)}; "
+    f"stale headline links: {sorted(linked - names)}"
+)
+print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports, all linked in the manuscript.")

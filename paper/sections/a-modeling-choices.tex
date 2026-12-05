@@ -127,6 +127,59 @@ shorter overlaps, disconnected flows or half-integral relaxations.
 Equality of optimal length-spectrum pairs is not uniqueness of a
 genome, nor uniqueness of a flow.
 
+\begin{proposition}[Realization on the spelling-reduced physical graph]
+\label{prop:physical-reduced-realization}
+Fix canonical observed classes $U$ and allow every proper overlap
+$k$ with $o_{\min}\le k<L$. Retain both strand tags and quotient
+the spelling-preserving reduced graph by physical edge reversal.
+If $f_e$ are nonnegative integral orbit multiplicities, with nonempty
+connected positive support and balanced signed incidences at every
+class, there exists a single circular DNA genome $D$ with
+\[
+ |D|=\sum_e (L-k_e) f_e,\qquad
+ c_D(v)=\sum_e p_e(v) f_e\quad(v\in U).
+\]
+Here $p_e(v)$ counts positive half-incidences at $v$, including
+both ends of a loop when appropriate. If $U$ contains every observed
+sample class, the exact multinomial likelihood of $D$ equals that of
+the flow, computed using these observed counts and the full extension
+length in the denominator.
+\end{proposition}
+\begin{proof}
+The proper overlap condition and the equal-spelling detour rule are
+both invariant under reversing and reverse-complementing the traversal.
+For the latter, a detour with overlap lengths $k_1,k_2$ is reversed
+into one with lengths $k_2,k_1$, preserving
+$k_1+k_2=L+k_e$. Thus either orientation of a surviving edge belongs
+to the reduced graph.
+
+As in Proposition~\ref{prop:physical-full-overlap}, replace each edge
+by its integral copies. Balance and connected support produce one
+closed signed tour. Traversing the corresponding oriented overlaps
+gives a closed signed walk in the reduced tagged graph; arrival and
+departure tags coincide at every seam. Circular spelling with these
+overlaps has length $\sum_e (L-k_e)f_e$, and its observed molecule
+counts coincide with its departures by the reduced-circuit occurrence
+identity (Theorem~\ref{thm:reduced-circuit-occurrences}). The cyclic
+reindexing of signed incidences converts those departure counts to
+the positive-incidence totals. These arguments retain self-complementary
+words, both half-incidences of loops, and circular wrap-around when
+the spelled length is less than $L$.
+
+For the exact multinomial likelihood, a class outside $U$ has zero
+observed exponent. Its true genomic multiplicity therefore does not
+affect the likelihood product; the multinomial factor is fixed by
+the sample, and the denominator uses the proved genome length.
+\end{proof}
+
+Unlike the full-overlap equivalence, this is a realization theorem in
+one direction. Shorter overlaps can create unobserved windows. The
+counts asserted here are only those on $U$; this does not transport
+an all-class product-binomial score, whose zero-observation factors
+may still depend on unobserved counts. No converse for all circular
+genomes, equivalence to the historical Myers reduction, or
+half-integral relaxation is asserted.
+
 \begin{proposition}[Canonical molecule sampling and likelihood]
 \label{prop:molecule-sampling}
 Under iid uniform-start sampling with reverse-complement classes
