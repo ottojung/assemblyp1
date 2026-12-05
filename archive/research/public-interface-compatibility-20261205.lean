@@ -14,30 +14,30 @@ open Filter MeasureTheory IidStreamMeasure
 open scoped Classical BigOperators Topology
 
 theorem legacy_original_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S) :=
   by
   intro h
   apply Headlines.original_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_known_length_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       ∀ D : DNAGenome, D.len = S.len →
         R.likelihood D ≤ R.likelihood S) :=
   by
   intro h
   apply Headlines.known_length_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_complete_support_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       R.observed = readSupport S L →
       ∀ D : DNAGenome, D.len = S.len →
@@ -45,12 +45,12 @@ theorem legacy_complete_support_conjecture_false :
   by
   intro h
   apply Headlines.complete_support_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_primitive_complete_support_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → PopulationReduction.IsPrimitive S.sym →
       R.HistoricallyBridged → R.observed = readSupport S L →
       ∀ D : DNAGenome, D.len = S.len →
@@ -58,12 +58,12 @@ theorem legacy_primitive_complete_support_conjecture_false :
   by
   intro h
   apply Headlines.primitive_complete_support_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_partial_support_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       R.observed ⊂ readSupport S L →
       ∀ D : DNAGenome, D.len = S.len →
@@ -71,24 +71,24 @@ theorem legacy_partial_support_conjecture_false :
   by
   intro h
   apply Headlines.partial_support_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_known_length_binomial_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       ∀ D : DNAGenome, D.len = S.len →
         R.binomialScore D ≤ R.binomialScore S) :=
   by
   intro h
   apply Headlines.known_length_binomial_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_raw_overlap_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       RawOverlapCandidate R S →
       ∀ D : DNAGenome, D.len = S.len → RawOverlapCandidate R D →
@@ -96,38 +96,38 @@ theorem legacy_raw_overlap_conjecture_false :
   by
   intro h
   apply Headlines.raw_overlap_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_placement_known_length_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
       ∀ D : DNAGenome, D.len = S.len →
         R.likelihood D ≤ R.likelihood S) :=
   by
   intro h
   apply Headlines.placement_known_length_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_placement_binomial_conjecture_false :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
       ∀ D : DNAGenome, D.len = S.len →
         R.binomialScore D ≤ R.binomialScore S) :=
   by
   intro h
   apply Headlines.placement_binomial_conjecture_false
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_infinite_variable_length_failure :
     ∃ (S D : DNAGenome) (L : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ D.len = S.len+1 ∧
       (∀ w, readCount D L w ≤ S.len) ∧
-      ∀ M : ℕ, 0 < M → ∃ R : ReadSample S L (M+S.len),
+      ∀ M : ℕ, 0 < M → ∃ R : IndexedReadSample S L (M+S.len),
         R.PlacementBridged ∧ R.observed = readSupport S L ∧
         RawOverlapCandidate R S ∧ RawOverlapCandidate R D ∧
         R.likelihood S < R.likelihood D ∧ R.binomialScore S < R.binomialScore D ∧
@@ -141,17 +141,17 @@ theorem legacy_infinite_variable_length_failure :
   intro M hM
   obtain ⟨R,hsize,hR⟩ := hfamily M hM
   cases R with
-  | mk size starts =>
+  | mk size starts size_pos =>
     change size = M+S.len at hsize
     subst size
     exact ⟨⟨starts⟩,hR⟩
 
 
 theorem legacy_bridging_predicates_incomparable :
-    (¬ ∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    (¬ ∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n →
       R.HistoricallyBridged → R.PlacementBridged) ∧
-    (¬ ∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    (¬ ∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n →
       R.PlacementBridged → R.HistoricallyBridged) :=
   by
@@ -159,46 +159,46 @@ theorem legacy_bridging_predicates_incomparable :
   constructor
   · intro h
     apply h1
-    intro S L R
-    exact h S L R.size R.indexed
+    intro S L R hL hLG
+    exact h S L R.size R.indexed hL hLG R.size_pos
   · intro h
     apply h2
-    intro S L R
-    exact h S L R.size R.indexed
+    intro S L R hL hLG
+    exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_observed_only_recovery
-    (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n)
+    (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n)
     (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n)
     (hbridge : R.HistoricallyBridged)
     (hlen : D.len = S.len) (hsupport : readSupport D L = R.observed) :
     R.observed = readSupport S L ∧
     (∀ w, readCount D L w = readCount S L w) ∧ IsRotation D S :=
-  Headlines.observed_only_recovery S D L (PublicReadModel.ReadSample.ofIndexed R) hL hLG hn hbridge hlen hsupport
+  Headlines.observed_only_recovery S D L (PublicReadModel.ReadSample.ofIndexed R hn) hL hLG hbridge hlen hsupport
 
 
 theorem legacy_historical_connected_support_complete
-    (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n)
+    (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n)
     (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n)
     (hbridge : R.HistoricallyBridged)
     (hconnected : ResearchAnswers.ObservedGraphConnected R) :
     R.observed = readSupport S L :=
-  Headlines.historical_connected_support_complete S L (PublicReadModel.ReadSample.ofIndexed R) hL hLG hn hbridge hconnected
+  Headlines.historical_connected_support_complete S L (PublicReadModel.ReadSample.ofIndexed R hn) hL hLG hbridge hconnected
 
 
 theorem legacy_oriented_circuit_recovery
-    (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n) (minimumOverlap : ℕ)
+    (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n) (minimumOverlap : ℕ)
     (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n)
     (hbridge : R.PlacementBridged) (hlen : D.len = S.len)
     (hcandidates : CommonOrientedCircuitCandidates R D minimumOverlap) :
     (∀ w, readCount D L w = readCount S L w) ∧
     R.likelihood D = R.likelihood S ∧ R.binomialScore D = R.binomialScore S ∧
     IsRotation D S :=
-  Headlines.oriented_circuit_recovery S D L (PublicReadModel.ReadSample.ofIndexed R) minimumOverlap hL hLG hn hbridge hlen hcandidates
+  Headlines.oriented_circuit_recovery S D L (PublicReadModel.ReadSample.ofIndexed R hn) minimumOverlap hL hLG hbridge hlen hcandidates
 
 
 theorem legacy_molecule_per_occurrence_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       D.len = S.len →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
@@ -207,12 +207,12 @@ theorem legacy_molecule_per_occurrence_conjecture_false :
   by
   intro h
   apply Headlines.molecule_per_occurrence_conjecture_false
-  intro S D L R
-  exact h S D L R.size R.indexed
+  intro S D L R hL hLG
+  exact h S D L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_molecule_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       D.len = S.len →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
@@ -220,12 +220,12 @@ theorem legacy_molecule_conjecture_false :
   by
   intro h
   apply Headlines.molecule_conjecture_false
-  intro S D L R
-  exact h S D L R.size R.indexed
+  intro S D L R hL hLG
+  exact h S D L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_molecule_per_occurrence_binomial_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       D.len = S.len →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
@@ -234,12 +234,12 @@ theorem legacy_molecule_per_occurrence_binomial_conjecture_false :
   by
   intro h
   apply Headlines.molecule_per_occurrence_binomial_conjecture_false
-  intro S D L R
-  exact h S D L R.size R.indexed
+  intro S D L R hL hLG
+  exact h S D L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_molecule_binomial_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
       D.len = S.len →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
@@ -247,24 +247,24 @@ theorem legacy_molecule_binomial_conjecture_false :
   by
   intro h
   apply Headlines.molecule_binomial_conjecture_false
-  intro S D L R
-  exact h S D L R.size R.indexed
+  intro S D L R hL hLG
+  exact h S D L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_variable_length_molecule_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
       moleculeLikelihood R D ≤ moleculeLikelihood R S) :=
   by
   intro h
   apply Headlines.variable_length_molecule_conjecture_false
-  intro S D L R
-  exact h S D L R.size R.indexed
+  intro S D L R hL hLG
+  exact h S D L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_variable_length_molecule_binomial_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
       MoleculeBinomialDomain S D L →
@@ -272,8 +272,8 @@ theorem legacy_variable_length_molecule_binomial_conjecture_false :
   by
   intro h
   apply Headlines.variable_length_molecule_binomial_conjecture_false
-  intro S D L R
-  exact h S D L R.size R.indexed
+  intro S D L R hL hLG
+  exact h S D L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_population_truth_maximizes (S D : DNAGenome) (L : ℕ) :
@@ -354,48 +354,48 @@ theorem legacy_historical_bridgeable_likelihood_recovery (S : DNAGenome) (L : �
 
 
 theorem legacy_unrestricted_likelihood_supremum (S : DNAGenome) (L n : ℕ)
-    (hL : 2 ≤ L) (R : ReadSample S L n) :
+    (hL : 2 ≤ L) (R : IndexedReadSample S L n) :
     ∃ p : DNARead L → ℝ, RealBalancedLaw L p ∧
       (∀ q : DNARead L → ℝ, RealBalancedLaw L q →
         (∏ i, q (R.reads i)) ≤ ∏ i, p (R.reads i)) ∧
       0 < (∏ i, p (R.reads i)) ∧
       IsLUB (Set.range fun D : DNAGenome => (R.likelihood D : ℝ))
         ((multinomialFactor L n R.reads : ℝ) * ∏ i, p (R.reads i)) :=
-  Headlines.unrestricted_likelihood_supremum S L hL (PublicReadModel.ReadSample.ofIndexed R)
+  Headlines.unrestricted_likelihood_supremum S L hL (PublicReadModel.PossiblyEmptyReadSample.ofIndexed R)
 
 
 theorem legacy_unrestricted_ml_attainment_iff (S : DNAGenome) (L n : ℕ)
-    (hL : 2 ≤ L) (R : ReadSample S L n) :
+    (hL : 2 ≤ L) (R : IndexedReadSample S L n) :
     (∃ M : DNAGenome, ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood M) ↔
     (∃ q : DNARead L → ℚ, BalancedLaw L q ∧
       (∀ p : DNARead L → ℝ, RealBalancedLaw L p →
         (∏ i, p (R.reads i)) ≤ ∏ i, (q (R.reads i):ℝ)) ∧
       PopulationReduction.WeakConn winPrefix winSuffix
         (Finset.univ.filter fun w => 0 < q w)) :=
-  Headlines.unrestricted_ml_attainment_iff S L hL (PublicReadModel.ReadSample.ofIndexed R)
+  Headlines.unrestricted_ml_attainment_iff S L hL (PublicReadModel.PossiblyEmptyReadSample.ofIndexed R)
 
 
 theorem legacy_unrestricted_ml_not_always_attained :
-    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L → L ≤ S.len → 0 < n → PopulationReduction.IsPrimitive S.sym →
       ∃ M : DNAGenome, ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood M) :=
   by
   intro h
   apply Headlines.unrestricted_ml_not_always_attained
-  intro S L R
-  exact h S L R.size R.indexed
+  intro S L R hL hLG
+  exact h S L R.size R.indexed hL hLG R.size_pos
 
 
 theorem legacy_molecule_likelihood_is_count_probability {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) (D : DNAGenome) :
+    (R : IndexedReadSample S L n) (D : DNAGenome) :
     (moleculeLikelihood R D:ℝ) =
       eventProb (moleculeReadLaw D L) n
         (fun t => ∀ v, CountTupleFibre.count t v=(encoding L).counts R v) :=
-  Headlines.molecule_likelihood_is_count_probability (PublicReadModel.ReadSample.ofIndexed R) D
+  Headlines.molecule_likelihood_is_count_probability (PublicReadModel.PossiblyEmptyReadSample.ofIndexed R) D
 
 
 theorem legacy_physical_reduced_flow_exact_likelihood {S : DNAGenome} (L n minimumOverlap : ℕ)
-    (R : ReadSample S L n) (verts : List (DNARead L))
+    (R : IndexedReadSample S L n) (verts : List (DNARead L))
     (hv : ∀ v ∈ verts, representative v=v)
     (hR : ∀ v : DNARead L, 0 < (encoding L).counts R v → v ∈ verts)
     (f : PhysicalReducedGraph.OrbitID L minimumOverlap verts → ℕ)
@@ -407,7 +407,7 @@ theorem legacy_physical_reduced_flow_exact_likelihood {S : DNAGenome} (L n minim
     ∃ D : DNAGenome, D.len=PhysicalReducedRealization.flowLength f ∧
       (∀ v ∈ verts, (encoding L).spectrum D v=∑ e,f e*physPos (v,false) e.val) ∧
       moleculeLikelihood R D=PhysicalReducedRealization.reducedFlowLikelihood R f :=
-  Headlines.physical_reduced_flow_exact_likelihood L minimumOverlap (PublicReadModel.ReadSample.ofIndexed R) verts hv hR f hn hb hc
+  Headlines.physical_reduced_flow_exact_likelihood L minimumOverlap (PublicReadModel.PossiblyEmptyReadSample.ofIndexed R) verts hv hR f hn hb hc
 
 
 end AssemblyP1.LegacyInterfaceAudit

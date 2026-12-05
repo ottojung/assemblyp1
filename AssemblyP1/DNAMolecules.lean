@@ -80,11 +80,11 @@ theorem encoding_faithful (L : ℕ) : (encoding L).Faithful := by
 /-- The observed molecule vertices, with duplicates removed. The order is
 only a graph-enumeration detail, not part of the observations. -/
 def observedVertices {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) : List (DNARead L) :=
+    (R : IndexedReadSample S L n) : List (DNARead L) :=
   (List.ofFn fun i => representative (R.reads i)).dedup
 
 theorem observedVertices_correct {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) : (encoding L).ObservedVertices R (observedVertices R) := by
+    (R : IndexedReadSample S L n) : (encoding L).ObservedVertices R (observedVertices R) := by
   unfold MoleculeEncoding.ObservedVertices observedVertices
   constructor
   · exact List.nodup_dedup _
@@ -94,22 +94,22 @@ theorem observedVertices_correct {S : DNAGenome} {L n : ℕ}
 /-- D is a genuine full-overlap circuit on R's observed molecule graph,
 including the reduction and its own balanced walk flow. -/
 def MoleculeCircuitCandidate {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) (D : DNAGenome) : Prop :=
+    (R : IndexedReadSample S L n) (D : DNAGenome) : Prop :=
   (encoding L).CircuitCandidate (observedVertices R) D
 
 /-- Exact multinomial likelihood of the observed reverse-complement classes. -/
 def moleculeLikelihood {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) (D : DNAGenome) : ℚ :=
+    (R : IndexedReadSample S L n) (D : DNAGenome) : ℚ :=
   (encoding L).exactLikelihood R D
 
 /-- The distinct fixed-reference-length product-binomial score. -/
 def moleculeBinomialScore {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) (D : DNAGenome) : ℚ :=
+    (R : IndexedReadSample S L n) (D : DNAGenome) : ℚ :=
   (encoding L).binomialScore R D
 
 /-- Every observed molecule's multiplicity is at most its genomic count. -/
 def PerOccurrenceFeasible {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) (D : DNAGenome) : Prop :=
+    (R : IndexedReadSample S L n) (D : DNAGenome) : Prop :=
   (encoding L).PerOccurrence R D
 
 /-- The fixed-N binomial score is in its domain for the candidate. -/

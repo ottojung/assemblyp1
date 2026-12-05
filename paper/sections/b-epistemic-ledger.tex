@@ -295,6 +295,13 @@ equality of read laws (Lemma~\ref{lem:gibbs}).
 \LeanProof{Headlines}{population_tie_iff_same_read_law}\par
 \LeanProof{ResearchPopulation}{population_tie_iff_same_read_law}\\
 \addlinespace
+At known length, historical complete-support bridging implies strict
+population preference over every nonrotation, including for periodic
+truths (Corollary~\ref{cor:historical-population-unique}).
+& \LedgerStatus{cor-historical-population-unique}{kernel}.\par
+\LeanProof{Headlines}{population_version_unique}\par
+\LeanProof{HistoricalObservedOnlyUniqueness}{historical_spectrum_rotation}\\
+\addlinespace
 Known length and primitivity alone do not identify the truth: the
 nonrotational primitive genomes in Example~\ref{ex:ABAB} share a read law
 and lack historical bridging at read length two.
@@ -436,7 +443,7 @@ shows the boundary is sharp
 (Theorem~\ref{thm:one-sided-length-window}).
 & \LedgerStatus{thm-one-sided-length-window}{kernel}.\par
 \LeanProof{Headlines}{one_sided_length_theorem}\par
-\LeanProof{Headlines}{population_version_unique}\par
+\LeanProof{Headlines}{population_version_unique_bounded_length}\par
 \LeanProof{ResearchPopulation}{one_sided_length_identifiability}\par
 \LeanProof{Headlines}{doubled_length_nonidentifiability}\par
 \LeanProof{ResearchPopulation}{doubled_length_nonidentifiability}\\

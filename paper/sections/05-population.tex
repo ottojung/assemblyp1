@@ -57,6 +57,27 @@ It yields exponential finite-read recovery in a finite
 candidate family (Theorem~\ref{thm:finite-recovery}), but it is not
 by itself a consistency theorem for unrestricted likelihood.
 
+\begin{corollary}[Historical population uniqueness at known length]
+\label{cor:historical-population-unique}
+Let $2\le L\le G=|S|$, and suppose the complete true read support
+satisfies historical bridging. For every oriented circular candidate
+$D$ with $|D|=G$,
+\[
+  \ellpop_S(D)<\ellpop_S(S)\quad\text{or}\quad D\sim S .
+\]
+No primitivity assumption on $S$ or $D$ is needed.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{lem:gibbs}, a candidate either has strictly lower
+population log-likelihood or the same normalized read law as the truth.
+In the latter case, equal lengths imply equal complete spectra.
+Historical complete-spectrum rotation uniqueness
+(\LeanProof{HistoricalObservedOnlyUniqueness}{historical_spectrum_rotation},
+including its periodic case) then gives $D\sim S$.
+The combined statement is kernel-checked in
+\LeanProof{Headlines}{population_version_unique}.
+\end{proof}
+
 \subsection{A genome-size window: only the truth must satisfy P2}
 \label{sec:population:length-window}
 

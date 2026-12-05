@@ -54,12 +54,12 @@ def spectrum (D : Genome α) (c : C) : ℕ :=
   ((List.finRange D.len).filter (fun i => decide (M.cls (M.encode (D.window L i)) = c))).length
 
 /-- Class multiplicities in the actual generated sample, including repeated starts. -/
-def counts {S : Genome α} {n : ℕ} (R : ReadSample S L n) (c : C) : ℕ :=
+def counts {S : Genome α} {n : ℕ} (R : IndexedReadSample S L n) (c : C) : ℕ :=
   ((List.ofFn R.starts).filter (fun i => decide (M.cls (M.encode (S.window L i)) = c))).length
 
 /-- The observed vertices are exactly the representative read molecules, each
 listed once. Their order is immaterial to the mathematical problem. -/
-def ObservedVertices {S : Genome α} {n : ℕ} (R : ReadSample S L n) (verts : List W) : Prop :=
+def ObservedVertices {S : Genome α} {n : ℕ} (R : IndexedReadSample S L n) (verts : List W) : Prop :=
   verts.Nodup ∧ verts.toFinset = Finset.univ.image (fun i => M.rep (M.encode (R.reads i)))
 
 /-- The circular full-overlap spelling induced by the candidate itself. -/
@@ -75,26 +75,26 @@ def CircuitCandidate (verts : List W) (D : Genome α) : Prop :=
 
 /-- Exact multinomial likelihood. The observation-only multinomial
 coefficient is included; the normalization uses the candidate length. -/
-def exactLikelihood {S : Genome α} {n : ℕ} (R : ReadSample S L n) (D : Genome α) : ℚ :=
+def exactLikelihood {S : Genome α} {n : ℕ} (R : IndexedReadSample S L n) (D : Genome α) : ℚ :=
   ((n.factorial : ℚ) / ∏ c : C, ((M.counts R c).factorial : ℚ)) *
     ((∏ c : C, (M.spectrum D c : ℚ) ^ M.counts R c) / (D.len : ℚ)^n)
 
 /-- The source product-binomial surrogate, using the true external length.
 Same-length candidates automatically use valid binomial probabilities. -/
-def binomialScore {S : Genome α} {n : ℕ} (R : ReadSample S L n) (D : Genome α) : ℚ :=
+def binomialScore {S : Genome α} {n : ℕ} (R : IndexedReadSample S L n) (D : Genome α) : ℚ :=
   ∏ c : C, (Nat.choose n (M.counts R c) : ℚ) *
     ((M.spectrum D c : ℚ) / S.len) ^ M.counts R c *
     (1 - (M.spectrum D c : ℚ) / S.len) ^ (n - M.counts R c)
 
 /-- The strengthened (non-source) per-occurrence constraint. -/
-def PerOccurrence {S : Genome α} {n : ℕ} (R : ReadSample S L n) (D : Genome α) : Prop :=
+def PerOccurrence {S : Genome α} {n : ℕ} (R : IndexedReadSample S L n) (D : Genome α) : Prop :=
   ∀ c, M.counts R c ≤ M.spectrum D c
 
 end MoleculeEncoding
 
 /-- Literal historical bridging used for the source-model molecule witnesses.
 This predicate retains the four-distinct-endpoint convention. -/
-def LiteralHistoricallyBridged {S : Genome α} {L n : ℕ} (R : ReadSample S L n) : Prop :=
+def LiteralHistoricallyBridged {S : Genome α} {L n : ℕ} (R : IndexedReadSample S L n) : Prop :=
   HistoricalCovers.HistoricalInformationFeasibleLiteral S L R.placements
 
 /-- The same-length historical molecule conjecture, even with both candidates
@@ -103,7 +103,7 @@ sample length, read length, encodings and observed graph. -/
 def HistoricalMoleculePerOccurrenceImpliesML : Prop :=
   ∀ (α W C : Type) [DecidableEq α] [DecidableEq W] [DecidableEq C] [Fintype C]
     (L n : ℕ) (M : MoleculeEncoding α W C L) (S D : Genome α)
-    (R : ReadSample S L n) (verts : List W),
+    (R : IndexedReadSample S L n) (verts : List W),
     M.Faithful → R.Valid → R.HistoricallyBridged →
     M.ObservedVertices R verts → D.len = S.len →
     M.CircuitCandidate verts S → M.CircuitCandidate verts D →
@@ -114,7 +114,7 @@ def HistoricalMoleculePerOccurrenceImpliesML : Prop :=
 def HistoricalMoleculePerOccurrenceImpliesBinomial : Prop :=
   ∀ (α W C : Type) [DecidableEq α] [DecidableEq W] [DecidableEq C] [Fintype C]
     (L n : ℕ) (M : MoleculeEncoding α W C L) (S D : Genome α)
-    (R : ReadSample S L n) (verts : List W),
+    (R : IndexedReadSample S L n) (verts : List W),
     M.Faithful → R.Valid → R.HistoricallyBridged →
     M.ObservedVertices R verts → D.len = S.len →
     M.CircuitCandidate verts S → M.CircuitCandidate verts D →
@@ -125,7 +125,7 @@ def HistoricalMoleculePerOccurrenceImpliesBinomial : Prop :=
 def HistoricalMoleculeImpliesML : Prop :=
   ∀ (α W C : Type) [DecidableEq α] [DecidableEq W] [DecidableEq C] [Fintype C]
     (L n : ℕ) (M : MoleculeEncoding α W C L) (S D : Genome α)
-    (R : ReadSample S L n) (verts : List W),
+    (R : IndexedReadSample S L n) (verts : List W),
     M.Faithful → R.Valid → R.HistoricallyBridged →
     M.ObservedVertices R verts → D.len = S.len →
     M.CircuitCandidate verts S → M.CircuitCandidate verts D →
@@ -134,7 +134,7 @@ def HistoricalMoleculeImpliesML : Prop :=
 def HistoricalMoleculeImpliesBinomial : Prop :=
   ∀ (α W C : Type) [DecidableEq α] [DecidableEq W] [DecidableEq C] [Fintype C]
     (L n : ℕ) (M : MoleculeEncoding α W C L) (S D : Genome α)
-    (R : ReadSample S L n) (verts : List W),
+    (R : IndexedReadSample S L n) (verts : List W),
     M.Faithful → R.Valid → R.HistoricallyBridged →
     M.ObservedVertices R verts → D.len = S.len →
     M.CircuitCandidate verts S → M.CircuitCandidate verts D →
@@ -159,9 +159,9 @@ theorem encoding_faithful : encoding.Faithful := by
   · decide
 
 abbrev D : Genome Base := ⟨8,by decide,competitor⟩
-def sample : ReadSample truthGenome 3 6 := ⟨![1,3,4,5,6,7]⟩
+def sample : IndexedReadSample truthGenome 3 6 := ⟨![1,3,4,5,6,7]⟩
 
-theorem valid : sample.Valid := by unfold ReadSample.Valid; decide
+theorem valid : sample.Valid := by unfold IndexedReadSample.Valid; decide
 
 local instance (S : Genome Base) (L : ℕ) (R : Finset (Fin S.len))
     (e : ℕ) (a b : Fin S.len) : Decidable (BridgesRepeat S L R e a b) := by
@@ -329,9 +329,9 @@ theorem encoding_faithful : encoding.Faithful := by
   · decide
 
 abbrev D : Genome Base := ⟨6,by decide,competitor⟩
-def sample : ReadSample truthGenome 3 5 := ⟨![0,0,1,3,5]⟩
+def sample : IndexedReadSample truthGenome 3 5 := ⟨![0,0,1,3,5]⟩
 
-theorem valid : sample.Valid := by unfold ReadSample.Valid; decide
+theorem valid : sample.Valid := by unfold IndexedReadSample.Valid; decide
 
 local instance (S : Genome Base) (L : ℕ) (R : Finset (Fin S.len))
     (e : ℕ) (a b : Fin S.len) : Decidable (BridgesRepeat S L R e a b) := by
@@ -486,13 +486,13 @@ theorem encoding_faithful : encoding.Faithful := by
   · decide
 
 abbrev D : Genome Base := ⟨6,by decide,competitor⟩
-def sample : ReadSample truthGenome 3 3 := ⟨![0,1,4]⟩
+def sample : IndexedReadSample truthGenome 3 3 := ⟨![0,1,4]⟩
 
-theorem valid : sample.Valid := by unfold ReadSample.Valid; decide
+theorem valid : sample.Valid := by unfold IndexedReadSample.Valid; decide
 
 theorem bridged : sample.PlacementBridged := by
   have h : sample.placements = realizedStarts := by decide
-  unfold ReadSample.PlacementBridged
+  unfold IndexedReadSample.PlacementBridged
   rw [h]
   exact truth_information_feasible
 
@@ -601,7 +601,7 @@ end Variable
 def PlacementMoleculeImpliesML : Prop :=
   ∀ (α W C : Type) [DecidableEq α] [DecidableEq W] [DecidableEq C] [Fintype C]
     (L n : ℕ) (M : MoleculeEncoding α W C L) (S D : Genome α)
-    (R : ReadSample S L n) (verts : List W),
+    (R : IndexedReadSample S L n) (verts : List W),
     M.Faithful → R.Valid → R.PlacementBridged → M.ObservedVertices R verts →
     M.CircuitCandidate verts S → M.CircuitCandidate verts D →
     M.exactLikelihood R D ≤ M.exactLikelihood R S
@@ -611,7 +611,7 @@ to competitors whose class probabilities are in the binomial domain. -/
 def PlacementMoleculeImpliesBinomial : Prop :=
   ∀ (α W C : Type) [DecidableEq α] [DecidableEq W] [DecidableEq C] [Fintype C]
     (L n : ℕ) (M : MoleculeEncoding α W C L) (S D : Genome α)
-    (R : ReadSample S L n) (verts : List W),
+    (R : IndexedReadSample S L n) (verts : List W),
     M.Faithful → R.Valid → R.PlacementBridged → M.ObservedVertices R verts →
     M.CircuitCandidate verts S → M.CircuitCandidate verts D →
     (∀ c, M.spectrum D c ≤ S.len) → M.binomialScore R D ≤ M.binomialScore R S

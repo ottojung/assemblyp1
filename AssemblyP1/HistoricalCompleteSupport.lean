@@ -151,14 +151,14 @@ theorem primitive_nonbranching_iff_distinct_windows (S : Genome α) (L : ℕ)
 /-- The historical complete-support finite reversal already occurs in
 the primitive class. The witness is kept outside the public headline file. -/
 theorem primitive_known_length_failure :
-    ∃ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ∃ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       2 ≤ L ∧ L ≤ S.len ∧ 0 < n ∧
       PopulationReduction.IsPrimitive S.sym ∧ R.HistoricallyBridged ∧
       R.observed = readSupport S L ∧ D.len = S.len ∧
       R.likelihood S < R.likelihood D := by
   let S := HistoricalOrientedWitnesses.Complete.truth
   let D := HistoricalOrientedWitnesses.Complete.competitor
-  let R : ReadSample S 3 8 := ⟨HistoricalOrientedWitnesses.Complete.starts⟩
+  let R : IndexedReadSample S 3 8 := ⟨HistoricalOrientedWitnesses.Complete.starts⟩
   have hprim : PopulationReduction.IsPrimitive S.sym := by
     apply GenomeSpectrumFibre.primitive_of_spectrumGcd_one (L:=3) S.len_pos S.sym
     apply Nat.dvd_one.mp

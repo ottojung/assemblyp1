@@ -25,7 +25,7 @@ abbrev competitor := circle 1
 
 /-- All five true starts once, and M extra copies of the AAA start.
 The order places the AAA copies first. -/
-def sample (M : ℕ) : ReadSample truth 3 ((M+1)+4) :=
+def sample (M : ℕ) : IndexedReadSample truth 3 ((M+1)+4) :=
   ⟨fun i => if h : i.val < M+1 then (0 : Fin 5) else ⟨i.val-M,by change i.val-M < 5; omega⟩⟩
 
 theorem starts_first (M : ℕ) (i : Fin (M+1)) :
@@ -47,7 +47,7 @@ theorem starts_last (M : ℕ) (i : Fin 4) :
 
 theorem placements_full (M : ℕ) : (sample M).placements = Finset.univ := by
   ext i
-  simp only [ReadSample.placements,Finset.mem_image,Finset.mem_univ,true_and,iff_true]
+  simp only [IndexedReadSample.placements,Finset.mem_image,Finset.mem_univ,true_and,iff_true]
   refine ⟨⟨M+i.val,by have := i.isLt; change i.val<5 at this; omega⟩,?_⟩
   change (if h : M+i.val < M+1 then (0 : Fin 5) else ⟨M+i.val-M,by have hi := i.isLt; change i.val < 5 at hi; change M+i.val-M < 5; omega⟩) = i
   split
@@ -61,14 +61,14 @@ theorem placements_full (M : ℕ) : (sample M).placements = Finset.univ := by
     omega
 
 theorem placement_bridged (M : ℕ) : (sample M).PlacementBridged := by
-  unfold ReadSample.PlacementBridged
+  unfold IndexedReadSample.PlacementBridged
   rw [placements_full]
   decide
 
 theorem observed_full (M : ℕ) : (sample M).observed = readSupport truth 3 := by
   ext w
-  simp only [ReadSample.observed, readSupport, Finset.mem_image, Finset.mem_univ,
-    true_and, ReadSample.reads]
+  simp only [IndexedReadSample.observed, readSupport, Finset.mem_image, Finset.mem_univ,
+    true_and, IndexedReadSample.reads]
   constructor
   · rintro ⟨i,rfl⟩
     exact ⟨(sample M).starts i,rfl⟩
@@ -85,7 +85,7 @@ private theorem cyclic_formula (M i : ℕ) :
 theorem window_matches_sample (M : ℕ) (i : Fin ((M+1)+4)) :
     (circle M).window 3 i = (sample M).reads i := by
   funext j
-  unfold ReadSample.reads Genome.window
+  unfold IndexedReadSample.reads Genome.window
   rw [cyclic_formula,cyclic_formula]
   by_cases hi : i.val < M+1
   · have hs : (sample M).starts i = 0 := by
@@ -125,7 +125,7 @@ theorem count_matches_sample (M : ℕ) (w : DNARead 3) :
   rw [window_matches_sample]
 
 theorem growing_support (M : ℕ) : readSupport (circle M) 3 = (sample M).observed := by
-  unfold readSupport ReadSample.observed
+  unfold readSupport IndexedReadSample.observed
   exact congrArg (fun f => Finset.univ.image f) (funext (window_matches_sample M))
 
 theorem fixed_support (M : ℕ) : readSupport competitor 3 = (sample M).observed := by
@@ -140,7 +140,7 @@ theorem growing_mass (M : ℕ) :
 
 theorem growing_maximum (M : ℕ) (D : DNAGenome) :
     (sample M).likelihood D ≤ (sample M).likelihood (circle M) := by
-  unfold ReadSample.likelihood
+  unfold IndexedReadSample.likelihood
   apply (exact_le_iff_iid_le _ _ _ _ _).2
   unfold iidLikelihood
   rw [growing_mass]
@@ -168,7 +168,7 @@ private theorem fixed_mass (i : Fin 5) :
 
 theorem truth_iid (M : ℕ) :
     iidLikelihood truth 3 ((M+1)+4) (sample M).reads = (1/5)^((M+1)+4) := by
-  unfold iidLikelihood ReadSample.reads
+  unfold iidLikelihood IndexedReadSample.reads
   simp [truth_mass]
 
 theorem fixed_iid (M : ℕ) :
@@ -177,14 +177,14 @@ theorem fixed_iid (M : ℕ) :
   unfold iidLikelihood
   rw [Fin.prod_univ_add]
   congr 1
-  · simp only [ReadSample.reads,starts_first,fixed_mass]
+  · simp only [IndexedReadSample.reads,starts_first,fixed_mass]
     simp
-  · simp [ReadSample.reads,starts_last,fixed_mass]
+  · simp [IndexedReadSample.reads,starts_last,fixed_mass]
 
 theorem fixed_exact_ratio (M : ℕ) :
     (sample M).likelihood competitor / (sample M).likelihood truth =
       (3125/3888:ℚ)*(5/3)^M := by
-  unfold ReadSample.likelihood exactMultinomialLikelihood
+  unfold IndexedReadSample.likelihood exactMultinomialLikelihood
   rw [truth_iid,fixed_iid]
   have hc := (multinomial_factor_positive 3 ((M+1)+4) (sample M).reads).ne'
   rw [mul_div_mul_left _ _ hc]
@@ -197,7 +197,7 @@ theorem fixed_exact_ratio (M : ℕ) :
 theorem fixed_exact_strict (M : ℕ) (hM : 1 ≤ M) :
     (sample M).likelihood truth < (sample M).likelihood competitor := by
   have hp : 0 < (sample M).likelihood truth := by
-    unfold ReadSample.likelihood exactMultinomialLikelihood
+    unfold IndexedReadSample.likelihood exactMultinomialLikelihood
     rw [truth_iid]
     exact mul_pos (multinomial_factor_positive _ _ _) (by positivity)
   have hh : 1 < (sample M).likelihood competitor / (sample M).likelihood truth := by
@@ -219,7 +219,7 @@ theorem observed_count_formula (M : ℕ) (w : DNARead 3) :
   unfold observedCount readCount
   rw [Finset.card_filter,Fin.sum_univ_add]
   rw [Fin.sum_univ_succ (fun i : Fin 5 => if truth.window 3 i = w then 1 else 0)]
-  simp only [ReadSample.reads,starts_first,starts_last]
+  simp only [IndexedReadSample.reads,starts_first,starts_last]
   have hs (i : Fin 4) : (⟨i.val+1,by omega⟩ : Fin 5) = i.succ := rfl
   simp only [hs]
   by_cases hw : truth.window 3 0 = w
@@ -243,7 +243,7 @@ theorem growing_iid (M : ℕ) :
         if truth.window 3 0 = w then M else 0 := by
     rw [count_matches_sample,observed_count_formula]
   congr 1
-  · simp [ReadSample.reads,starts_first,readMass,hm,hS,show M+1+4=M+5 by omega,add_comm]
+  · simp [IndexedReadSample.reads,starts_first,readMass,hm,hS,show M+1+4=M+5 by omega,add_comm]
     rw [div_pow]
   · have hne (i : Fin 4) : truth.window 3 0 ≠ truth.window 3 (⟨i.val+1,by omega⟩ : Fin 5) := by
       intro h
@@ -251,12 +251,12 @@ theorem growing_iid (M : ℕ) :
       have he' := congrArg Fin.val he
       change 0=i.val+1 at he'
       omega
-    simp [ReadSample.reads,starts_last,readMass,hm,hS,hne,show M+1+4=M+5 by omega]
+    simp [IndexedReadSample.reads,starts_last,readMass,hm,hS,hne,show M+1+4=M+5 by omega]
 
 theorem growing_exact_ratio (M : ℕ) :
     (sample M).likelihood (circle M) / (sample M).likelihood truth =
       (5/((M+5:ℕ):ℚ))^(M+5) * ((M+1:ℕ):ℚ)^(M+1) := by
-  unfold ReadSample.likelihood exactMultinomialLikelihood
+  unfold IndexedReadSample.likelihood exactMultinomialLikelihood
   rw [truth_iid,growing_iid]
   rw [mul_div_mul_left _ _ (multinomial_factor_positive _ _ _).ne']
   rw [show M+1+4=M+5 by omega,div_pow,div_pow,div_pow]
@@ -319,7 +319,7 @@ theorem fixed_binomial_ratio (M : ℕ) :
     rw [fixed_count_equal_except z hne]
   have hrest : (∏ z ∈ Finset.univ.erase w, f z) ≠ 0 :=
     (Finset.prod_pos (fun z _ => truth_marginal_pos M z)).ne'
-  unfold ReadSample.binomialScore productBinomialLikelihood
+  unfold IndexedReadSample.binomialScore productBinomialLikelihood
   change (∏ z, g z)/(∏ z, f z) = _
   rw [← Finset.prod_erase_mul Finset.univ g (Finset.mem_univ w),
       ← Finset.prod_erase_mul Finset.univ f (Finset.mem_univ w),hprod,
@@ -347,7 +347,7 @@ theorem fixed_binomial_ratio (M : ℕ) :
 theorem fixed_binomial_strict (M : ℕ) (hM : 1 ≤ M) :
     (sample M).binomialScore truth < (sample M).binomialScore competitor := by
   have hp : 0 < (sample M).binomialScore truth := by
-    unfold ReadSample.binomialScore productBinomialLikelihood
+    unfold IndexedReadSample.binomialScore productBinomialLikelihood
     exact Finset.prod_pos (fun w _ => truth_marginal_pos M w)
   have hh : 1 < (sample M).binomialScore competitor / (sample M).binomialScore truth := by
     rw [fixed_binomial_ratio]
@@ -391,7 +391,7 @@ theorem zero_excess_nonunique :
       FiniteReadRecoveryGenome.circularReadPMF D 3 w at hh
     rw [← readMass_eq_circularReadPMF,← readMass_eq_circularReadPMF] at hh
     exact_mod_cast hh.symm
-  unfold ReadSample.likelihood exactMultinomialLikelihood iidLikelihood
+  unfold IndexedReadSample.likelihood exactMultinomialLikelihood iidLikelihood
   rw [hm]
 
 /-- For one fixed truth and one fixed longer candidate, every positive
@@ -401,7 +401,7 @@ No specific nucleotide string or alphabet size is exposed. -/
 theorem infinite_reversal :
     ∃ (S D : DNAGenome) (L : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ D.len = S.len+1 ∧
       (∀ w, readCount D L w ≤ S.len) ∧
-      ∀ M : ℕ, 0 < M → ∃ R : ReadSample S L (M+S.len),
+      ∀ M : ℕ, 0 < M → ∃ R : IndexedReadSample S L (M+S.len),
         R.PlacementBridged ∧ R.observed = readSupport S L ∧
         RawOverlapCandidate R S ∧ RawOverlapCandidate R D ∧
         R.likelihood S < R.likelihood D ∧ R.binomialScore S < R.binomialScore D ∧

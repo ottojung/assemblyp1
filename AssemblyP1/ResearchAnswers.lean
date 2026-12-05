@@ -16,10 +16,10 @@ open HistoricalOrientedWitnesses
 
 abbrev DNA := ResearchQuestions.DNA
 
-private def completeSample : ReadSample Complete.truth 3 8 :=
+private def completeSample : IndexedReadSample Complete.truth 3 8 :=
   ⟨Complete.starts⟩
 
-private theorem completeValid : completeSample.Valid := by unfold ReadSample.Valid; decide
+private theorem completeValid : completeSample.Valid := by unfold IndexedReadSample.Valid; decide
 private theorem completeBridged : completeSample.HistoricallyBridged :=
   Complete.historical_bridging
 
@@ -72,10 +72,10 @@ theorem historical_raw_overlap_conjecture_false :
 namespace PlacementExact
 open FixedLengthExactCounterexample
 open ExactReadLikelihoodAdapters.Exact
-private def sample : ReadSample truthGenome 3 3 := ⟨![0,1,4]⟩
+private def sample : IndexedReadSample truthGenome 3 3 := ⟨![0,1,4]⟩
 private theorem sample_placements : sample.placements = readStarts := by decide
 private theorem sample_reads : sample.reads = observed := by decide
-private theorem sample_valid : sample.Valid := by unfold ReadSample.Valid; decide
+private theorem sample_valid : sample.Valid := by unfold IndexedReadSample.Valid; decide
 private theorem sample_bridged : sample.PlacementBridged := by
   change InformationFeasible truthGenome 3 sample.placements
   rw [sample_placements]
@@ -98,10 +98,10 @@ end PlacementExact
 namespace PlacementBinomial
 open FixedLengthBinomialCounterexample
 open ExactReadLikelihoodAdapters.Binomial
-private def sample : ReadSample truthGenome 3 3 := ⟨![0,1,4]⟩
+private def sample : IndexedReadSample truthGenome 3 3 := ⟨![0,1,4]⟩
 private theorem sample_placements : sample.placements = readStarts := by decide
 private theorem sample_reads : sample.reads = observed := by decide
-private theorem sample_valid : sample.Valid := by unfold ReadSample.Valid; decide
+private theorem sample_valid : sample.Valid := by unfold IndexedReadSample.Valid; decide
 private theorem sample_bridged : sample.PlacementBridged := by
   change InformationFeasible truthGenome 3 sample.placements
   rw [sample_placements]
@@ -121,14 +121,14 @@ theorem conjecture_false : ¬ PlacementBridgingImpliesKnownLengthBinomial Base :
   exact hd
 end PlacementBinomial
 
-private def partialSample : ReadSample Partial.truth 4 7 :=
+private def partialSample : IndexedReadSample Partial.truth 4 7 :=
   ⟨Partial.starts⟩
 
 /-- The conjecture also fails with incomplete observed true support. -/
 theorem partial_historical_known_length_conjecture_false :
     ¬ PartialHistoricalBridgingImpliesKnownLengthML DNA := by
   intro h
-  have hv : partialSample.Valid := by unfold ReadSample.Valid; decide
+  have hv : partialSample.Valid := by unfold IndexedReadSample.Valid; decide
   exact (not_le_of_gt Partial.exact_strict)
     (h Partial.truth 4 7 partialSample hv Partial.historical_bridging
       Partial.partial_support Partial.competitor rfl)
@@ -143,7 +143,7 @@ theorem historical_does_not_imply_placement :
   have htri := hb.2.1 (⟨1, by decide⟩ : Fin 8) 3 4 6 ht
   have hnot : ¬ IsTripleRepeatAllBridged Complete.truth 3
     completeSample.placements 1 3 4 6 := by
-    unfold completeSample ReadSample.placements
+    unfold completeSample IndexedReadSample.placements
     decide
   exact hnot htri
 
@@ -152,20 +152,20 @@ private abbrev distinctTruth : Genome DNA where
   len_pos := by decide
   sym := ![0,1,2,3]
 
-private def distinctSample : ReadSample distinctTruth 2 2 := ⟨![0,2]⟩
+private def distinctSample : IndexedReadSample distinctTruth 2 2 := ⟨![0,2]⟩
 
 /-- Sampled placements can cover the truth even though historical matching
 coverage fails. No repeat clauses are weakened. -/
 theorem placement_does_not_imply_historical :
     ¬ PlacementImpliesHistorical DNA := by
   intro h
-  have hv : distinctSample.Valid := by unfold ReadSample.Valid; decide
+  have hv : distinctSample.Valid := by unfold IndexedReadSample.Valid; decide
   have hb : distinctSample.PlacementBridged := by
-    unfold ReadSample.PlacementBridged ReadSample.placements distinctSample
+    unfold IndexedReadSample.PlacementBridged IndexedReadSample.placements distinctSample
     decide
   have hh := h distinctTruth 2 2 distinctSample hv hb
   have hnot : ¬ HistoricalCovers.HistoricalCovers distinctTruth 2 distinctSample.observed := by
-    unfold distinctSample ReadSample.observed ReadSample.reads
+    unfold distinctSample IndexedReadSample.observed IndexedReadSample.reads
     decide
   exact hnot hh.1
 
@@ -212,18 +212,18 @@ theorem historical_observed_only_unique (α : Type) [Fintype α] [DecidableEq α
 
 /-- The actual observed full-overlap graph is strongly connected. -/
 def ObservedGraphConnected {α : Type} [Fintype α] [DecidableEq α]
-    {S : Genome α} {L n : ℕ} (R : ReadSample S L n) : Prop :=
+    {S : Genome α} {L n : ℕ} (R : IndexedReadSample S L n) : Prop :=
   OrientedRigidity.StronglyConnected OrientedRigidity.winPrefix
     OrientedRigidity.winSuffix (HistoricalSupportFeasibility.incident R.observed) R.observed
 
 /-- Full historical bridging and connected observed support imply complete
 truth support. The subset premise follows from the generated read sample. -/
 theorem historical_connected_support_complete {α : Type} [Fintype α] [DecidableEq α]
-    {S : Genome α} {L n : ℕ} (R : ReadSample S L n)
+    {S : Genome α} {L n : ℕ} (R : IndexedReadSample S L n)
     (hv : R.Valid) (hb : R.HistoricallyBridged) (hc : ObservedGraphConnected R) :
     R.observed = readSupport S L := by
   have hn : R.observed.Nonempty := by
-    unfold ReadSample.observed
+    unfold IndexedReadSample.observed
     exact ⟨R.reads ⟨0,hv.2.2⟩, Finset.mem_image.mpr ⟨⟨0,hv.2.2⟩, Finset.mem_univ _, rfl⟩⟩
   have hs : R.observed ⊆ readSupport S L := by
     intro w hw

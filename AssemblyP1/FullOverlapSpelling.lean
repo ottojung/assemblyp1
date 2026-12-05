@@ -22,7 +22,7 @@ private theorem flatten_singletons {α : Type} {k : ℕ} (f : Fin k → α) :
 
 /-- A unit-advance circuit is a raw positive-overlap spelling. -/
 theorem full_overlap_candidate {α : Type} [DecidableEq α] [Fintype α]
-    {S D : Genome α} {L n : ℕ} (R : ReadSample S L n)
+    {S D : Genome α} {L n : ℕ} (R : IndexedReadSample S L n)
     (hL : 2 ≤ L) (hD : 2 ≤ D.len)
     (hs : readSupport D L = R.observed) :
     RawOverlapCandidate R D := by

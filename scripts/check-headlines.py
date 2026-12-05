@@ -39,6 +39,8 @@ for m in decls:
     assert ":" in signature, f"{name}: missing explicit type"
     assert not re.search(r"ReadSample\s+S\s+L\s+(?:n\b|\()", signature), \
         f"{name}: public generated samples must carry their own size"
+    assert not re.search(r"\b0\s*<\s*R\.size\b", signature), \
+        f"{name}: nonemptiness belongs in ReadSample, not theorem hypotheses"
     assert not re.search(r"\bpopulationLikelihood\b", signature), \
         f"{name}: oriented population likelihood should use Population.likelihood"
     assert not re.search(r"counterexample|witness", name, re.I), f"{name}: certificate export"
@@ -81,6 +83,7 @@ principal = [
     "population_version_true",
     "population_version_true_without_bridging",
     "population_version_unique",
+    "population_version_unique_bounded_length",
     "doubled_length_nonidentifiability",
     "same_length_population_nonidentifiability",
     "historical_full_support_iff_p2",
