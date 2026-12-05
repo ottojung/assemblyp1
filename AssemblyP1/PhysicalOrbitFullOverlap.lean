@@ -20,6 +20,47 @@ def graph {L : ℕ} {E : Type} (rep : E → Edge L) :
   endVtx e b := if b then (rep e).sy.1 else (rep e).sx.1
   endSgn e b := if b then (rep e).sy.2 else !(rep e).sx.2
 
+/-- The physical incidence and adjacency predicates depend only on the
+edge orbit, not on which of its two traversals was selected. -/
+theorem support_adj_invariant {L : ℕ} {E : Type}
+    (r s : E → Edge L) (h : ∀ e, physMk (r e)=physMk (s e))
+    (U : Finset E) :
+    (graph r).support U=(graph s).support U ∧
+      (graph r).Adj U=(graph s).Adj U := by
+  have hi (e : E) (v : DNARead L) :
+      (graph r).Incident e v ↔ (graph s).Incident e v := by
+    have he : RevRel (r e) (s e) := Quotient.exact (h e)
+    rcases he with he | he
+    · simp [Incident,graph,he]
+    · simp [Incident,graph,he,Section62PhysicalHalfIncidence.reverseEdge,
+        Section62PhysicalHalfIncidence.flip,or_comm]
+  have ha (e : E) (u v : DNARead L) :
+      ((graph r).endVtx e false=u ∧ (graph r).endVtx e true=v ∨
+        (graph r).endVtx e true=u ∧ (graph r).endVtx e false=v) ↔
+      ((graph s).endVtx e false=u ∧ (graph s).endVtx e true=v ∨
+        (graph s).endVtx e true=u ∧ (graph s).endVtx e false=v) := by
+    have he : RevRel (r e) (s e) := Quotient.exact (h e)
+    rcases he with he | he
+    · simp [graph,he]
+    · simp [graph,he,Section62PhysicalHalfIncidence.reverseEdge,
+        Section62PhysicalHalfIncidence.flip,or_comm]
+  constructor
+  · ext v
+    unfold SignedBiGraph.support
+    simp only [Set.mem_ofPred_eq,hi]
+  · funext u v
+    apply propext
+    unfold Adj
+    simp only [ha]
+
+theorem connected_invariant {L : ℕ} {E : Type}
+    (r s : E → Edge L) (h : ∀ e, physMk (r e)=physMk (s e))
+    (U : Finset E) :
+    (graph r).SupportConnected U ↔ (graph s).SupportConnected U := by
+  obtain ⟨hs,ha⟩ := support_adj_invariant r s h U
+  unfold SignedBiGraph.SupportConnected
+  rw [hs,ha]
+
 def WellFormed {L : ℕ} (e : Edge L) : Prop :=
   representative e.sx.1=e.sx.1 ∧ representative e.sy.1=e.sy.1 ∧
   e.sgnX=depSign e.sx ∧ e.sgnY=arrSign e.sy ∧ e.len=L-1 ∧
@@ -134,5 +175,6 @@ theorem physical_full_overlap_realization {L : ℕ} (hL : 0<L)
   unfold visitVector
   simp_rw [pos_eq_phys rep hrep]
 
+#print axioms connected_invariant
 #print axioms physical_full_overlap_realization
 end AssemblyP1.PhysicalOrbitFullOverlap
