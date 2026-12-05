@@ -360,15 +360,14 @@ samples, whereas our finite-read bounds apply to an identifiable
 restricted class and may require far more reads than bridging itself.
 Neither result settles this joint high-probability regime.
 
-\item \textbf{Sharpness of unrestricted branching rates.}
-For a fixed branching oriented truth, the upper bound of
-Theorem~\ref{thm:unrestricted-branching-rate} is
-$O(n^{-d/2})$ with $d=|E|-|V|$. The one-direction example
-achieves this order along an infinite subsequence
-(Remark~\ref{rem:branching-one-direction-sharpness}), but
-for $d\ge2$ we do not establish a universal matching lower
-bound. Which support structures and absent-edge inequalities
-allow the upper exponent to be attained?
+\item \textbf{Arithmetic refinement of unrestricted branching rates.}
+The exponent question is resolved by
+Theorem~\ref{thm:unrestricted-branching-rate}: for every fixed branching
+oriented truth, the rate is $\Theta(n^{-d/2})$ along all multiples of
+the genome length. Exact admissibility of other sample sizes and the
+leading constants on admissible arithmetic subsequences remain open.
+The one-direction example (Remark~\ref{rem:branching-one-direction-sharpness})
+shows that a positive lower bound for every integer $n$ is impossible.
 \end{enumerate}
 
 \paragraph{Directions for subsequent research.}
@@ -389,7 +388,7 @@ molecule and overlap model, including the relationship between graph
 flows and individual genome spellings (Q2--Q4 and Q6).
 The exact constants and extremizers in primitive-P2 separation (Q5),
 minimal reconstruction certificates (Q7), general classification (Q1),
-and matching branching-rate lower bounds (Q9) remain worthwhile.
+and arithmetic refinements of the sharp branching rate (Q9) remain worthwhile.
 
 The unrestricted law-consistency theorem suggests additional
 model-selection questions: which length penalties weaker than the

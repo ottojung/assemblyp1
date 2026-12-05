@@ -404,10 +404,14 @@ binomial bound and both limits.\par
 \LeanProof{AAATTCountBound}{complete_and_historical_success_tendsto_one}\\
 \addlinespace[2pt]
 For a fixed branching oriented truth, unrestricted ML maximality
-probability is $O(n^{-(|E|-|V|)/2})$
+probability is $O(n^{-(|E|-|V|)/2})$, with a matching lower bound along all multiples of the genome length
 (Theorem~\ref{thm:unrestricted-branching-rate}).
 & \LedgerStatus{thm-unrestricted-branching-rate}{kernel}.\par
 \LeanProof{Headlines}{unrestricted_branching_ml_rate}\par
+\LeanProof{Headlines}{unrestricted_branching_ml_sharp_multiples}\par
+\LeanProof{BranchingPotentialBox}{branching_lower_multiples}\par
+\LeanProof{MultinomialLocalLower}{typeMass_lower}\par
+\LeanProof{MultinomialLocalLower}{count_event_probability_on}\par
 \LeanProof{ResearchStatistics}{unrestricted_branching_ml_rate}\\
 \addlinespace
 For nonbranching support of size $m$, unrestricted truth-maximality
@@ -430,7 +434,7 @@ bridging together with strict unrestricted ML failure tends to one
 \addlinespace
 The branching exponent is attained in the one-direction example along
 a subsequence (Remark~\ref{rem:branching-one-direction-sharpness}).
-& \LedgerStatus{rem-branching-one-direction-sharpness}{kernel}; general matching lower bound remains open.\par
+& \LedgerStatus{rem-branching-one-direction-sharpness}{kernel}; the general divisible-subsequence bound is proved above.\par
 \LeanProof{Headlines}{unrestricted_branching_rate_sharpness}\par
 \LeanProof{AAATTSharpness}{sufficient_counts}\par
 \LeanProof{AAATTSharpness}{centralMass_scaled_limit}\par
@@ -491,7 +495,7 @@ characterization of extremizing pairs.
 Joint sampling/bridging threshold for a specified statistical estimator.
 & \LedgerStatus{open-bridging-threshold}{open} (Q8).\\
 \addlinespace
-Matching unrestricted branching-rate lower bounds in higher dimensions.
+Arithmetic admissibility beyond the guaranteed divisible subsequence and leading constants for the sharp branching rate.
 & \LedgerStatus{open-branching-lower-bound}{open} (Q9).\\
 \addlinespace
 General physical MB09 correspondence, spelling of feasible signed flows,

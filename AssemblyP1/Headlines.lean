@@ -12,6 +12,7 @@ import AssemblyP1.DNAVariableLengthFamily
 import AssemblyP1.OneSidedSupportMismatch
 import AssemblyP1.OneSidedRateLimit
 import AssemblyP1.AAATTSharpness
+import AssemblyP1.BranchingPotentialBox
 import AssemblyP1.GenomeSpectrumFibre
 import AssemblyP1.SpectrumBESTWeights
 import AssemblyP1.PrimitiveFibreCount
@@ -655,6 +656,33 @@ theorem unrestricted_branching_ml_rate (S : DNAGenome) (L : ℕ)
       ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) =O[atTop]
       (fun n : ℕ => (n:ℝ)^(-(BranchingExcess S L:ℝ)/2)) :=
   ResearchStatistics.unrestricted_branching_ml_rate S L hL hbranch
+
+/-- Every fixed branching truth attains the branching-rate exponent along
+multiples of its genome length, with ties counted as successes. -/
+theorem unrestricted_branching_ml_sharp_multiples (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hbranch : ¬ Nonbranching S L) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ t : ℕ, 2 ≤ t →
+      c * ((S.len*t:ℕ):ℝ)^(-(BranchingExcess S L:ℝ)/2) ≤
+        probability S L (S.len*t) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ∧
+      probability S L (S.len*t) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ≤
+        C * ((S.len*t:ℕ):ℝ)^(-(BranchingExcess S L:ℝ)/2) := by
+  have hc := UnrestrictedBranchingLimit.support_card_relation S L
+  have hlt := lt_of_le_of_ne hc.1 (fun h => hbranch (hc.2.mpr h))
+  have hex : 0 < UnrestrictedBranchingRate.excess S L := Nat.sub_pos_of_lt hlt
+  obtain ⟨c,hc,hlo⟩ := BranchingPotentialBox.branching_lower_multiples S L hL hex
+  obtain ⟨C,hC,hhi⟩ := UnrestrictedBranchingRate.unrestricted_branching_rate_bound S L hL hex
+  refine ⟨c,C,hc,hC,fun t ht => ?_⟩
+  have heq : probability S L (S.len*t) (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) =
+      UnrestrictedBranchingRate.successProb S L (S.len*t) := by
+    change probability S L (S.len*t) (ResearchStatistics.UnrestrictedML S L (S.len*t)) = _
+    rw [ResearchStatistics.probability_congr S L (S.len*t) _ _
+      (ResearchStatistics.unrestricted_ml_iff_iid S L (S.len*t))]
+    exact ResearchStatistics.probability_eq_eventProb S L (S.len*t) _
+  rw [heq]
+  exact ⟨hlo t ht,hhi (S.len*t) (Nat.mul_pos S.len_pos (by omega))⟩
 
 /-- The unrestricted branching-rate exponent is sharp in one independent
 flow direction, along a divisible subsequence of read counts. -/

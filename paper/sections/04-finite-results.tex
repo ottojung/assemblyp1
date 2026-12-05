@@ -894,6 +894,16 @@ uniform-start reads from $S$,
   \Pr_S\{S\text{ maximizes unrestricted exact likelihood}\}
       = O_{S,L}(n^{-d/2}).
 \]
+Moreover, if $G=|S|$, there are positive constants $c,C$ depending
+only on $S,L$ such that for every integer $t\ge2$ and $n=Gt$,
+\[
+ c n^{-d/2}\le
+ \Pr_S\{S\text{ maximizes unrestricted exact likelihood}\}
+ \le C n^{-d/2}.
+\]
+Thus the exponent is sharp for every fixed branching truth along
+multiples of its genome length, not necessarily along all sample sizes.
+
 The condition $d>0$ is equivalent to branching of the connected
 read-support graph. Thus for any fixed branching truth, the
 probability that the truth is an unrestricted exact-ML maximizer
@@ -976,6 +986,58 @@ The integral is thus bounded by finitely many Gaussian
 integrals of order $n^{-d/2}$ plus $O((1-\eta)^n)$.
 This proves the claimed anti-concentration bound without
 an unproved appeal to a local limit theorem.
+For the matching lower bound, write $c_e=Gp_e$ for each positive
+integer spectrum count, let $n=Gt$ with $t\ge2$, and put
+$k=\lfloor\sqrt t\rfloor$. Choose a support vertex $r$ and independently
+assign an integer $z_v\in\{0,\ldots,k\}$ to every other support vertex,
+with $z_r=0$. Extend $z$ by zero to all remaining overlap vertices.
+For each such choice form the integer count profile
+\[
+ x_e=c_e(t+z_{\mathrm{tail}(e)}-z_{\mathrm{head}(e)})
+ \quad(e\in E),
+ \qquad x_e=0\quad(e\notin E).
+\]
+All support counts are positive since $k<t$. Balance gives
+$\sum_e x_e=Gt=n$. Distinct rooted potentials give distinct profiles:
+equality of profiles forces the difference of potentials to be
+constant along every support edge, hence zero by connectivity and the
+root condition.
+
+Take the rational certificate $\phi_v=Gz_v$ in
+Theorem~\ref{thm:unrestricted-kkt-certificate}.
+On support edges,
+$n-x_e/p_e=\phi_{\mathrm{head}(e)}-\phi_{\mathrm{tail}(e)}$;
+on absent edges the potential difference is at most $Gk\le n$.
+Thus every sample having one of these profiles makes the truth a global
+unrestricted exact-likelihood maximizer.
+
+Let $m=|E|$. Each profile satisfies
+$|x_e-np_e|\le G\sqrt n$. The multinomial probability of a particular
+profile is
+\[
+ \frac{n!}{\prod_{e\in E}x_e!}\prod_{e\in E}p_e^{x_e}.
+\]
+The uniform log-factorial estimates from Stirling's formula for positive
+integers $a$ give
+$\log(a!)=a\log a-a+\tfrac12\log a+O(1)$,
+where the remainder is bounded by absolute constants.
+Using $x_e\le n$ and $\sum_e x_e=n$ yields a lower bound
+$A n^{-(m-1)/2}\exp(-\sum_e x_e\log(x_e/(np_e)))$,
+for $A>0$ depending only on $m$. By $\log u\le u-1$ and cancellation
+of the linear deviations,
+\[
+ \sum_e x_e\log\frac{x_e}{np_e}
+ \le \sum_e\frac{(x_e-np_e)^2}{np_e}
+ \le G^2\sum_e p_e^{-1}.
+\]
+Consequently every profile has probability at least
+$A' n^{-(m-1)/2}$ for a fixed $A'>0$.
+The $(k+1)^{|V|-1}\ge t^{(|V|-1)/2}$ distinct profiles have disjoint
+events. Summing their probabilities gives a positive constant times
+$n^{-(m-|V|)/2}$ as claimed. The kernel-checked proof uses finite
+factorial estimates and the exact count-fibre cardinality, without
+requiring a multivariate local limit theorem.
+
 Finally, for connected balanced support, $|E|>|V|$ exactly
 when some vertex has at least two outgoing edge types.
 \end{proof}
@@ -995,9 +1057,10 @@ Theorem~\ref{thm:unrestricted-kkt-certificate} also imposes
 inequalities on edges absent from the truth's read support.
 The exponent $d/2$ reflects the number of independent
 flow directions; density of the unrestricted genome laws
-explains why the stationarity test applies. A matching
-lower bound is not established for arbitrary branching
-truths with $d\ge2$.
+explains why the stationarity test applies. The lower bound
+above satisfies even the absent-edge inequalities and applies to all
+fixed branching truths along multiples of their genome lengths.
+Arithmetic restrictions can exclude other sample sizes.
 
 The theorem does not give a rate uniform over growing
 genomes or settle the joint sequencing/bridging threshold
@@ -1157,8 +1220,10 @@ Theorem~\ref{thm:unrestricted-kkt-certificate} is therefore
 satisfied, so the truth is an unrestricted maximizer on
 this event. Consequently its actual maximizer probability is
 $\Theta(n^{-1/2})$ along $5\mid n$.
-This example proves sharpness for $d=1$, not for all
-branching graphs with $d\ge2$. The kernel-checked proof in
+This example also shows why a positive lower bound at every sample
+size is impossible: if $5\nmid n$, the necessary equality cannot hold.
+The general theorem above establishes sharpness on a divisible
+subsequence without a restriction on $d$. The kernel-checked proof in
 \texttt{AssemblyP1.AAATTSharpness} uses the exact Stirling limit for the
 central binomial atom and subtracts an unconditional Hoeffding tail bound,
 rather than needing a conditional concentration theorem.
