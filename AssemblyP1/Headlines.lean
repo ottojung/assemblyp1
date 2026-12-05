@@ -488,7 +488,8 @@ theorem decay_rate :
       unfold Population.probability
       rw [ResearchStatistics.probability_congr S L (n+1) _ (fun _ => True)
         (fun _ => by simp [F,hrot])]
-      exact eventProb_univ (readLaw S L) (n+1) (circularReadPMF_isPmf S L)]
+      rw [ResearchStatistics.probability_eq_eventProb]
+      exact eventProb_univ (circularReadPMF S L) (n+1) (circularReadPMF_isPmf S L)]
     exact ⟨by nlinarith [Real.exp_pos (-(1:ℝ) * (n+1:ℝ))],le_rfl⟩
   · have hne : readLaw S L ≠ readLaw D L := by
       intro he
@@ -516,7 +517,7 @@ theorem decay_rate :
         linarith [Real.one_sub_le_exp_neg (1-ρ)]
       have h := pow_le_pow_left₀ hρ0 hbase (n+1)
       rw [← Real.exp_nat_mul] at h
-      convert h using 2 <;> push_cast <;> ring
+      convert h using 2; push_cast; ring
     have hsum := R.probability_add_complement (n+1) (F (n+1))
     linarith [herr.trans hpow]
 
