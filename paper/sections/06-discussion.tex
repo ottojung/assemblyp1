@@ -207,11 +207,38 @@ exclude equivalent earlier forms of the orbit formula.
 
 The closest published result directly relating bridge
 conditions to reconstruction predates the 2016 question:
-Bresler, Bresler, and Tse prove a \emph{necessary} condition --- if a
-problematic interleaved pair or triple repeat has all copies unbridged, another
-same-length genome has the same read likelihood. Shomorony et al.\ strengthen
-the hypothesis to sufficient conditions for exact reconstruction and then ask
-whether those conditions also imply ML optimality. A 2025 correctness-guarantee
+Bresler, Bresler, and Tse state a necessary condition in their
+Theorem~1 \parencite{bresler2013}: an all-unbridged interleaved pair
+or triple repeat gives another same-length sequence with the same read
+likelihood. Shomorony et al.\ use stronger sufficient bridging
+conditions for exact reconstruction and then ask whether they imply
+ML optimality. One must be careful in transporting the former
+necessity claim to the present oriented circular model modulo rotation.
+Proposition~\ref{prop:unbridgeable-identifiability} exhibits primitive
+truths with an all-unbridged maximal triple repeat, even under their
+two-sided maximality definition, yet with no same-length nonrotation
+of equal likelihood on a one-read-per-start sample. Thus the literal
+necessity claim with \emph{another sequence} interpreted as a different
+circular rotation class cannot hold in our model without further
+qualification. The length-two specialization does not depend on an overlapping copy
+of a length-greater-than-one repeat: the three selected copies
+are single letters. The repeat alone does not distinguish alternative
+spellings when all but one letter of the circle are identical.
+This distinction has an antecedent in sequencing by hybridization:
+\textcite[Theorem~6 and Lemma~1, pp.~451--454]{arratia1996}
+explicitly separate trivial from nontrivial Ukkonen transpositions.
+Their linear-word analysis accounts for commuting periodic intervening
+blocks; repeat locations by themselves do not guarantee that a
+transposition changes the spelled word. In our circular family the
+$A$-only excursions commute, so permuting them gives no new rotation
+class. This is consistent with that earlier distinction, not a claim
+that the linear criterion has been formally transported to the present
+circular shotgun model.
+We do not identify a missing hypothesis in the original theorem:
+the preprint's Appendix~B refers its proof to Ukkonen rather than
+giving the argument (\href{https://arxiv.org/abs/1301.0068}{arXiv:1301.0068}).
+Nor does this example establish a reconstruction guarantee for
+Not-So-Greedy on unbridged samples. A 2025 correctness-guarantee
 paper discusses correctness-guarantee assembly
 \parencite{salmela2025}; it does not by itself resolve or establish
 the historical status of the 2016 ML question. Our negative witnesses show that the implication is false under several
@@ -228,7 +255,10 @@ conditions to statistical selection without conflating them.
 \subsection{Conclusion}
 
 The original bridging question has a negative answer for ordinary
-exact ML, even at known length. The complete-support equivalence
+exact ML, even at known length. At that length, population uniqueness
+and exponential strict finite-sample recovery are equivalent to a
+singleton spectrum fibre. Historical bridging suffices but is not
+necessary. The complete-support equivalence
 identifies the structural condition shared by the positive and
 negative asymptotic results. For primitive bridgeable truths,
 a factor-two length window suffices for consistent recovery.

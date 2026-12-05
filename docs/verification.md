@@ -66,6 +66,29 @@ same-length competitor (rotation counts as success); full-support
 historical bridging suffices, without primitivity. The product law
 of sampled starts is transported to the existing iid read-string law.
 
+The kernel-checked exact criterion, `population_version_unique_iff_identifiable` and
+`decay_rate_iff_identifiable`, removes the bridging and
+primitivity assumptions at known length. A singleton fibre is equivalent
+to strict population preference and simultaneous exponential strict
+recovery. `same_length_nonidentifiability_persists` proves a fixed wrong tie
+on every sample when the fibre is ambiguous; `KnownLengthIdentifiability.zero_of_nonidentifiable`
+proves the strict-success probability is identically zero. The proof
+uses the actual rotation quotient, the full finite same-length candidate
+set, and one common affinity bound chosen before sample size.
+`same_length_population_identifiability_without_bridging` and its
+[general witness family](../AssemblyP1/UnbridgeableIdentifiability.lean)
+show that bridging is not necessary even for primitive genomes, for every
+read length L ≥ 2 and genome length G ≥ L+2. The
+witness has a maximal triple repeat and a positive-probability finite
+sample that strictly prefers the truth to every nonrotation.
+The independent [small-genome census](../scripts/verify_known_length_identifiability.py)
+checks 3,732 primitive truth/read-length cases (binary lengths 2–12,
+ternary lengths 2–7, read lengths 2–4 bounded by genome length):
+1,037 P2 singleton cases, 698 non-P2 singleton cases, and 1,997
+non-P2 ambiguous cases. All same-length candidate rotation classes,
+including periodic ones, contribute to the fibre counts. These counts
+are bounded computational evidence, not the proof of the criterion.
+
 The known- and bounded-length statistical theorems connect these
 observations to recovery at increasing sample size. Then the unified
 theorem (Theorem 3.1) extends to all four regimes, including the

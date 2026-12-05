@@ -25,6 +25,7 @@ open ResearchQuestions
 open PublicReadModel
 open DNAReadModel DNABoundedReadModel ExactReadLikelihood
 open OrientedRigidity RationalBalancedDensity UnrestrictedRationalFlowMax UnrestrictedFlowSupremum
+open GenomeSpectrumFibre
 open scoped Classical BigOperators
 
 /-! ## I. The original question: known length -/
@@ -57,7 +58,7 @@ theorem finite_version_true :
         R.likelihood D = R.likelihood S ∧ IsRotation D S :=
   Headlines.finite_version_true
 
-/-! ## II. The population formulation -/
+/-! ## II. Exact known-length population and statistical recovery -/
 
 /-- The population formulation of the bridging implication is true. This asserts
 maximality, not uniqueness or finite-sample consistency. -/
@@ -86,6 +87,16 @@ theorem population_version_unique :
         R.likelihood D < R.likelihood S ∨ IsRotation D S :=
   Headlines.population_version_unique
 
+/-- At the known length, the truth is the unique population maximizer
+modulo rotations exactly when the spectrum fibre has one rotation class. -/
+theorem population_version_unique_iff_identifiable :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      (spectrumFibreCard S L = 1 ↔
+        ∀ D : DNAGenome, D.len = S.len →
+          R.likelihood D < R.likelihood S ∨ IsRotation D S) :=
+  Headlines.population_version_unique_iff_identifiable
+
 /-- At known length, strict likelihood recovery against any fixed
 nonrotation succeeds with probability tending to one exponentially. -/
 theorem decay_rate :
@@ -97,6 +108,69 @@ theorem decay_rate :
         (ProbabilityOf r from R that
           r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially :=
   Headlines.decay_rate
+
+/-- The exact criterion for exponentially reliable unique ML recovery
+at known length, simultaneously over all nonrotational competitors. -/
+theorem decay_rate_iff_identifiable :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      (spectrumFibreCard S L = 1 ↔
+        (ProbabilityOf r from R that
+          ∀ D : DNAGenome, D.len = S.len →
+            r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially) :=
+  Headlines.decay_rate_iff_identifiable
+
+/-- If the known-length spectrum fibre is ambiguous, a single fixed
+nonrotation ties the truth for every possible nonempty finite sample. -/
+theorem same_length_nonidentifiability_persists :
+    ∀ (S : DNAGenome) (L : ℕ),
+      2 ≤ L → L ≤ S.len →
+      spectrumFibreCard S L ≠ 1 →
+      ∃ D : DNAGenome, D.len = S.len ∧ ¬ IsRotation D S ∧
+        ∀ R : ReadSample S L, R.likelihood D = R.likelihood S :=
+  Headlines.same_length_nonidentifiability_persists
+
+/-- Even primitive genomes at known length can be indistinguishable without
+bridging: AACAG and AAGAC at L = 2. -/
+theorem same_length_population_nonidentifiability :
+    ∃ (S D : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L ∧ L ≤ S.len ∧ S.IsPrimitive ∧ D.IsPrimitive ∧
+      D.len = S.len ∧ ¬ R.HistoricallyBridged ∧
+      ¬ IsRotation D S ∧ R.likelihood D = R.likelihood S :=
+  Headlines.same_length_population_nonidentifiability
+
+/-- At every read length at least two and genome length at least two greater,
+a primitive genome can be identifiable without historical bridging, even at full support. -/
+theorem same_length_population_identifiability_without_bridging :
+    ∀ (G L : ℕ), 2 ≤ L → L+2 ≤ G →
+      ∃ (S : DNAGenome) (R : Population S L),
+        S.len = G ∧ S.IsPrimitive ∧ ¬ R.HistoricallyBridged ∧
+          spectrumFibreCard S L = 1 :=
+  Headlines.same_length_population_identifiability_without_bridging
+
+/-- Lemma 2.8: for primitive truths, full-support historical bridging is
+equivalent to P2. -/
+theorem historical_full_support_iff_p2 (S : DNAGenome) (L : ℕ)
+    (R : Population S L) (hL : 2 ≤ L) (hLG : L ≤ S.len)
+    (hprim : S.IsPrimitive) :
+    R.HistoricallyBridged ↔
+      PrimitiveP2 S L :=
+  Headlines.historical_full_support_iff_p2 S L R hL hLG hprim
+
+/-! Quantitative bridging bounds at the known length. -/
+
+/-- At known length, bridging becomes likely and its joint event with wrong
+likelihood ranking becomes exponentially unlikely. -/
+theorem known_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hbridge : R.HistoricallyBridged) :
+    (∀ n, R.probability n (fun r => ¬ ObservedBridging S r) ≤
+      (S.len:ℝ)*(1-1/(S.len:ℝ))^n) ∧
+    (∀ n, 0 < n →
+      R.probability n (fun r => ObservedBridging S r ∧ KnownLengthWrongML S r) ≤
+        (n+1:ℝ)^R.support.card * Real.exp (-(n:ℝ)/(S.len:ℝ))) :=
+  Headlines.known_length_recovery S L R hL hLG hbridge
+
+/-! ## III. Larger candidate universes and length information -/
 
 /-- A primitive bridgeable truth strictly beats all nonrotations shorter
 than twice its length, even when the true length is not supplied. -/
@@ -116,24 +190,6 @@ theorem doubled_length_nonidentifiability :
         R.likelihood D = R.likelihood S :=
   Headlines.doubled_length_nonidentifiability
 
-/-- Even primitive genomes at known length can be indistinguishable without
-bridging: AACAG and AAGAC at L = 2. -/
-theorem same_length_population_nonidentifiability :
-    ∃ (S D : DNAGenome) (L : ℕ) (R : Population S L),
-      2 ≤ L ∧ L ≤ S.len ∧ S.IsPrimitive ∧ D.IsPrimitive ∧
-      D.len = S.len ∧ ¬ R.HistoricallyBridged ∧
-      ¬ IsRotation D S ∧ R.likelihood D = R.likelihood S :=
-  Headlines.same_length_population_nonidentifiability
-
-/-- Lemma 2.8: for primitive truths, full-support historical bridging is
-equivalent to P2. -/
-theorem historical_full_support_iff_p2 (S : DNAGenome) (L : ℕ)
-    (R : Population S L) (hL : 2 ≤ L) (hLG : L ≤ S.len)
-    (hprim : S.IsPrimitive) :
-    R.HistoricallyBridged ↔
-      PrimitiveP2 S L :=
-  Headlines.historical_full_support_iff_p2 S L R hL hLG hprim
-
 /-- An alternative structural restriction on competitors gives population
 uniqueness without supplying a length bound. -/
 theorem primitive_p2_population_theorem (S D : DNAGenome) (L : ℕ)
@@ -142,19 +198,6 @@ theorem primitive_p2_population_theorem (S D : DNAGenome) (L : ℕ)
     R.likelihood D ≤ R.likelihood S ∧
     (R.likelihood D = R.likelihood S → IsRotation D S) :=
   Headlines.primitive_p2_population_theorem S D L R hL hS hD
-
-/-! ## III. Connecting population and finite samples -/
-
-/-- At known length, bridging becomes likely and its joint event with wrong
-likelihood ranking becomes exponentially unlikely. -/
-theorem known_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
-    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hbridge : R.HistoricallyBridged) :
-    (∀ n, R.probability n (fun r => ¬ ObservedBridging S r) ≤
-      (S.len:ℝ)*(1-1/(S.len:ℝ))^n) ∧
-    (∀ n, 0 < n →
-      R.probability n (fun r => ObservedBridging S r ∧ KnownLengthWrongML S r) ≤
-        (n+1:ℝ)^R.support.card * Real.exp (-(n:ℝ)/(S.len:ℝ))) :=
-  Headlines.known_length_recovery S L R hL hLG hbridge
 
 /-- A finite length ceiling below twice the truth length ensures attainment, an
 exponential error bound and almost-sure eventual unique recovery. -/
@@ -171,7 +214,7 @@ theorem bounded_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
       (boundedLikelihood B r) (boundedRotationClass S B hG)) :=
   Headlines.bounded_length_recovery S L R hL hLG hprim hbridge B hG hB
 
-/-! ## IV. Beyond the original question: four candidate universes -/
+/-! ## IV. Unified comparison and unrestricted recovery -/
 
 /-- Theorem 3.1: the same primitive bridgeable truth across known, bounded,
 unrestricted and geometrically penalized length regimes. -/
