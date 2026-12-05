@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Independent audit of the exact same-length complete-spectrum fibre count.
 
-Audited results (docs/exact-same-length-spectrum-fibre-count.md and the
+Audited results (archive/research/notes/exact-same-length-spectrum-fibre-count.md and the
 #219 research-assistant shortcuts):
 
   COUNTING (Mobius):   N(c) = sum_{h|g} P_h,

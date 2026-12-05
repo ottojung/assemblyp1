@@ -37,7 +37,7 @@ and forces `e + 2 <= L`.
 `(t - 1) % G` and covers `(t + e) % G`.  It is *not* the source's condition --
 a read can reach a long copy's two endpoints by travelling the complementary
 circular arc without containing the copy -- and it is kept here only so that
-`docs/bridging-lift-audit.md` can quote the endpoint-only numbers of the
+`archive/research/notes/bridging-lift-audit.md` can quote the endpoint-only numbers of the
 original audit alongside the canonical ones.  Select it with `--endpoint-only`;
 `issue88-exact-range-fast.py` implements both readings and cross-checks them.
 
@@ -126,7 +126,7 @@ def bridges_copy_endpoint_only(L, R, e, t, G):
     """The pre-migration endpoint-only reading.  **Not** the source's condition.
 
     Kept only to reproduce the endpoint-only figures quoted in
-    `docs/bridging-lift-audit.md`; `--endpoint-only` selects it.
+    `archive/research/notes/bridging-lift-audit.md`; `--endpoint-only` selects it.
     """
     return any(read_covers(L, r, (t + G - 1) % G, G)
                and read_covers(L, r, (t + e) % G, G) for r in R)

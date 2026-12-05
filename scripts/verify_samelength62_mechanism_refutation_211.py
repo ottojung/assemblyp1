@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Refutation of the note's section 4 mechanism: P2 => k = 2 => simple cycle.
 
-`docs/same-length-62-tie-uniqueness-211.md` section 4 assessed the nonprimitive
+`archive/research/notes/same-length-62-tie-uniqueness-211.md` section 4 assessed the nonprimitive
 subcase with the argument: `P2` forces the truth to be a square (`S = T^2`), the
 `(L-1)`-mer graph of a square is a simple cycle with doubled edges, and a simple
 cycle has a deterministic successor, so the Eulerian cycle is unique up to

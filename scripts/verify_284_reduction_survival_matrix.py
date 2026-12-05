@@ -9,7 +9,7 @@ classified as SURVIVES / MUST-BE-REPROVED / ALREADY-SUPERSEDED, with file:line
 evidence.
 
 This script is the mechanical companion of
-`docs/section62-reduction-survival-matrix-284.md`. It performs, independently
+`archive/research/notes/section62-reduction-survival-matrix-284.md`. It performs, independently
 of any Lean proof:
 
 1. a comment-aware corpus scan of `AssemblyP1/*.lean` for the old identifiers,
@@ -40,7 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSEMBLY = ROOT / "AssemblyP1"
-DOC = ROOT / "docs" / "section62-reduction-survival-matrix-284.md"
+DOC = ROOT / "archive/research/notes/section62-reduction-survival-matrix-284.md"
 
 # Word-boundary identifiers of the old model. `isReducibleLonger`,
 # `transitivelyReducedSpelling`, `StepsSurviveReductionSpelling`,

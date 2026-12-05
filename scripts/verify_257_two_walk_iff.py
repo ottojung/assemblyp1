@@ -2,7 +2,7 @@
 """Exhaustive small-case cross-check for the TWO-CLOSED-WALK rigidity criterion
 of Antonina board issue #257 (AssemblyP1, ``github.com/ottojung/assemblyp1``).
 
-Claim checked (now proved in ``docs/source-notes/issue-257-rigid-read-graphs.md``
+Claim checked (now proved in ``archive/research/source-notes/issue-257-rigid-read-graphs.md``
 section 12): for a strongly connected support graph ``D`` and a positive
 circulation ``A`` of total ``G`` (slack ``s = A - 1``), ``A`` is **not** rigid
 iff there exist two closed walks ``W1, W2`` and integers ``w1, w2``, not both

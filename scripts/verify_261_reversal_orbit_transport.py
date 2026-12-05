@@ -3,7 +3,7 @@
 
 Scope: `AssemblyP1/Section62ReversalOrbitTransport.lean`.  That module shows
 that the *first* disjunct of the pinned L2 flow-transport discipline
-(`docs/section62-reversal-orbit-correspondence-gap-255.md`), namely requiring
+(`archive/research/notes/section62-reversal-orbit-correspondence-gap-255.md`), namely requiring
 `f e = f (reverseEdge e)` on tagged edge values, does **not** leave the physical
 feasible set unchanged: for a self-loop orbit the inherited departure
 `throughput` is always even, while the physical visit count of a unit

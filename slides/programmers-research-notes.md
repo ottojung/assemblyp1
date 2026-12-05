@@ -1,5 +1,7 @@
 # The conceptual story behind the programmers' talk
 
+**Current scientific endpoint:** Lemma 2.8 and Theorem 3.1 unify the historical matched-string predicate with P2 and compare bounded ML, unrestricted ML and geometric-prior MAP for the same fixed primitive bridgeable truth. A length ceiling G ≤ B < 2G gives eventual unique recovery; unrestricted branching makes strict failure typical while bridging holds. See [the current answer](../docs/open-problem.md). The remaining notes describe earlier development and may be superseded.
+
 
 ## Shared presentation layout rules
 
@@ -172,7 +174,7 @@ The orchestrator was part of that research method from its founding. Antonina ma
 
 Lean provides the distinct **proof trust boundary**. A theorem is a formal statement; a proof term is checked by a small kernel, regardless of the source that generated it. CI also replays modules and audits axioms. Lean cannot determine whether a theorem statement reflects the intended biological model, so primary-source interpretation remains separate.
 
-**Original problem status:** The [finite interpretation matrix](../docs/source-notes/interpretation-matrix-217.md) records a resolved classification of all determinate source-supported readings of the 2016 bridging-to-ML question. Restricted positive theorems and broader negative counterexamples have been proved. The historical sentence did not select one likelihood objective, so resolution meant settling its concrete readings rather than pretending the original question remains unsolved. Unresolved newer problems should not be confused with the already settled finite question.
+**Original problem status:** The [finite interpretation matrix](../archive/research/source-notes/interpretation-matrix-217.md) records a resolved classification of all determinate source-supported readings of the 2016 bridging-to-ML question. Restricted positive theorems and broader negative counterexamples have been proved. The historical sentence did not select one likelihood objective, so resolution meant settling its concrete readings rather than pretending the original question remains unsolved. Unresolved newer problems should not be confused with the already settled finite question.
 
 This is not a story comparing AI tools. It is the story of a research method designed at founding, how mathematical discoveries repeatedly changed its direction, and what it accomplished.
 
@@ -192,7 +194,7 @@ This is not a story comparing AI tools. It is the story of a research method des
   https://lean-lang.org/doc/reference/latest/Elaboration-and-Compilation/
 - AssemblyP1 internal: docs/research-orchestration.md,
   docs/skills/research-orchestrator.md,
-  docs/maximum-likelihood-models-for-genome-assembly.md,
+  archive/research/notes/maximum-likelihood-models-for-genome-assembly.md,
   paper/sections/04-finite-results.tex,
   paper/sections/05-population.tex,
   AssemblyP1/FiniteBayesDecision.lean.
@@ -265,9 +267,9 @@ qualifications of the negative original answer. The later population
 model was motivated by the research director hypothesizing finite-sample
 noise, not by uncertainty about the already negative finite answer.
 
-Primary internal sources: docs/issue266-conditional-identifiability.md,
-docs/audit-267-finite-ml-vs-conditional-bayes.md,
-docs/bayes-optimality-conditional-feasibility-267.md,
+Primary internal sources: archive/research/notes/issue266-conditional-identifiability.md,
+archive/research/notes/audit-267-finite-ml-vs-conditional-bayes.md,
+archive/research/notes/bayes-optimality-conditional-feasibility-267.md,
 paper/sections/03-open-question.tex.
 
 

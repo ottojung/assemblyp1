@@ -29,7 +29,7 @@ bound, so it also searches *beyond* 2*q^K when G-max is larger: that is the
 part of the evidence that would refute the bound.
 
 The default range reproduces the evidence recorded in
-docs/issue281-finite-candidate-class.md: binary exhaustive to G = 16,
+archive/research/notes/issue281-finite-candidate-class.md: binary exhaustive to G = 16,
 ternary to G = 11, K up to 4.
 """
 

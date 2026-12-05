@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exhaustive search for the `#89` ladder / support-block structure.
 
-This is the search behind `docs/bbt-ladder-blocks-89.md`.  It is **evidence,
+This is the search behind `archive/research/notes/bbt-ladder-blocks-89.md`.  It is **evidence,
 not a proof**: the completeness of the search is not itself established in the
 kernel.  What it does establish is a *refutation* of two candidate lemmas that
 were being considered, which is a finite certificate:

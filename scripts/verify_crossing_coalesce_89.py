@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exhaustive check of the *exact* `#89` crossing/coalescence route.
 
-This is the search behind `docs/crossing-coalesce-89.md`.  It is **evidence,
+This is the search behind `archive/research/notes/crossing-coalesce-89.md`.  It is **evidence,
 not a proof**: the completeness of the search is not itself established in the
 kernel.  What it does do is finite certification of the four statements the
 Lean proof of `BBTCrossingCoalesce.CrossingPairsCoalesce` consumes, and of the

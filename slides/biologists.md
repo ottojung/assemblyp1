@@ -300,7 +300,7 @@ slide "The limit is eventual - and gives no finite number".
 for one explicit finite read-law family the tight 99% sizes are n*=85
 (prior-averaged) and n*=87 (minimax-over-truths), against the kernel-checked
 Hellinger sufficient 153; see the sample-complexity backup and
-docs/minimax-finite-recovery-265.md. The exact numbers are external decision
+archive/research/notes/minimax-finite-recovery-265.md. The exact numbers are external decision
 theory, not Lean.
 -->
 
@@ -339,45 +339,46 @@ observations — at most one, per the algorithm slide).
 
 ---
 
-# A finite positive theorem as well
+# The repeat condition connects the two questions
 
-Our research also proves a useful **finite-sample** structural result.
+For a circular genome that is not a whole-genome repeat, the historical
+bridging conditions on its **complete** set of possible reads are equivalent
+to a precise restriction on repeat lengths and how repeats are arranged.
 
-Under stronger hypotheses involving read bridging, an admissible truth, and **same-length oriented competitors**, the feasible read spectra are tightly constrained: the truth's window spectrum is the **unique positive integer circulation** of its support graph.
+This is Lemma 2.8 of our paper. It is why the next result applies to the same
+structural class that makes overlap reconstruction possible.
 
-In that setting the true genome is a maximum-likelihood solution, uniquely up to rotation under the theorem's stated conditions.
-
-**These are restricted guarantees** — not claims about all finite samples or arbitrary candidates.
-
-<!--
-Kernel endpoints: OrientedRigidity.unique_positive_circulation;
-SameLength62Uniqueness.unique_62_maximizer_up_to_rotation (unconditional
-rotation); OrientedFinal.oriented_same_length_spectrum_rigidity. The equal-length
-restriction is essential: dropping it restores strict finite counterexamples.
-The general Graver-basis criterion (GraverRigidity) is a separate iff.
--->
+A particular finite sample may not include every possible read. That is
+why a repeat condition on the genome is not a promise about every sample.
 
 ---
 
-# Three take-aways
+# The same genome, two very different outcomes
 
-1. **Short reads contain structural information.** Overlaps and bridging resolve repeats; under precise conditions they determine a unique circular genome (Question A, the conditional guarantee).
-2. **Likelihood is a beautifully simple probability calculation.** It uses *how often* different reads were sampled.
-3. **Finite and population likelihood differ.** Sampling luck can favor a decoy in a finite sample (Question B, the unconditional comparison); with exact frequencies the truth always attains the maximum, and repeat structure decides whether it is unique. For our structural class the finite-sample error probability obeys an explicit kernel-checked exponential bound (backup).
+Suppose a fixed circular genome is not a repeated copy of a shorter genome,
+and its complete set of possible reads satisfies the historical bridging conditions.
 
-**One simple statistical idea illuminates an entire reconstruction problem.**
+- **Known length:** a misleading finite sample can still favor a wrong genome.
+- **A length ceiling between the true length and twice that length:** with more reads, the true genome becomes the unique best choice up to rotation, eventually almost surely.
+- **No length ceiling:** if overlap windows repeat, a wrong genome is strictly more likely with probability approaching one — even while bridging succeeds.
+- **A suitable preference for shorter genomes:** a geometric length prior restores eventual unique recovery by MAP.
 
-<!--
-The project's machine-checked results span: a concrete finite likelihood
-reversal (SameLengthSection62Counterexample), positive structural rigidity
-(OrientedRigidity), and population maximum-likelihood uniqueness in the
-primitive P2 class (Issue94Complete.population_unique_ML). The practical
-conclusions apply first to a deliberately simple sequencing model: circular
-genomes, equal-length error-free reads, and uniformly random starts. A sharp
-uniform sample size ("how many reads for 99%?") over the unrestricted genome
-universe remains open; the finite-family Hellinger/Chernoff bound in backup is a
-scoped sufficient answer.
--->
+*Theorem 3.1, error-free oriented reads at uniformly sampled starts.*
+
+---
+
+# Why more reads alone are not enough
+
+A genome and two copies of that genome joined into a circle make exactly the same predictions for individual reads.
+
+A length ceiling below twice the true length prevents that ambiguity. With the stated repeat condition it also excludes every other genome with the same read distribution.
+
+**Without a ceiling, longer genomes can fit sampling fluctuations.** A repeated overlap window makes strict failure typical, even as we learn the true read probabilities.
+
+If no overlap window repeats, the true genome becomes a likelihood maximizer with high probability — but doubled copies still tie.
+
+*This is a fixed-genome result, not a claim about the sequencing depth needed for a growing genome.*
+
 
 ---
 layout: end
@@ -388,22 +389,6 @@ layout: end
 **[Paper, Lean proofs, and presentations](https://github.com/ottojung/assemblyp1)**
 
 <HomeLink label="Choose another audience" />
-
----
-
-# More reads: two very different regimes
-
-- **Finite identifiable candidate family:** an exponential error upper bound, and eventual almost-sure recovery.
-- **Unrestricted lengths, branching read graph:** the probability that the truth even maximizes likelihood tends to zero.
-- **Unrestricted lengths, nonbranching graph:** truth-maximality tends to one, but periodic copies can tie.
-
-If the full support of a fixed branching truth bridges its repeats, then bridging and strict unrestricted ML failure occur together with probability tending to one.
-
-**Distribution estimation is not genome reconstruction:** approximate ML read laws can converge to the true law even when the true genome loses.
-
-A length restriction or a suitable length prior can restore statistical reliability.
-
-*The dichotomy and finite-family recovery are kernel-checked; see the paper ledger for the additional corollaries. Error-free oriented circular reads.*
 
 ---
 
@@ -475,7 +460,7 @@ C_* is the exact large-deviation exponent of the finite-family exact-ML error
 at finite n: on the worked family p=(3/4,1/4), competitors (1/4,3/4) and (0,1),
 the bound is ~3.7x the exact error at n=16 and the ratio grows ~sqrt(n). Paper
 prop:chernoff-refinement / rem:chernoff-sharp; note
-docs/chernoff-exponent-finite-recovery-265.md; exact check
+archive/research/notes/chernoff-exponent-finite-recovery-265.md; exact check
 scripts/verify_chernoff_finite_recovery_265.py. Do NOT claim a tight or minimax
 finite-n bound, and do NOT claim C_* is kernel-checked; the kernel-checked
 constant remains rho_* (FiniteReadRecovery).
@@ -494,7 +479,7 @@ under the iid read-law model, not the unrestricted genome universe and not
 MB09. Only the abstract Bayes-optimality (FiniteBayesDecision /
 FiniteMapOptimality) and the Hellinger union bound (FiniteReadRecovery) are
 kernel-checked. Verifier scripts/verify_minimax_finite_recovery_265.py; paper
-rem:minimax-sample-size; note docs/minimax-finite-recovery-265.md.
+rem:minimax-sample-size; note archive/research/notes/minimax-finite-recovery-265.md.
 -->
 
 ---

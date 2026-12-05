@@ -1,0 +1,147 @@
+\section{Additional research questions and technical boundaries}
+\label{app:additional-questions}
+
+The following research questions retain their original identifiers Q1--Q9
+for correspondence with the verification ledger and earlier notes.
+They concern refinements and alternative models, not missing premises of
+Theorem~\ref{thm:historical-bridgeable-recovery}. The three direct
+continuations highlighted in Section~\ref{sec:open-questions-final} are
+the per-truth threshold (Q8), positive strand-collapsed identifiability
+(Q6), and weaker length penalties.
+\begin{enumerate}[label=\textbf{Q\arabic*.},leftmargin=*,itemsep=5pt,topsep=4pt]
+\item \textbf{General finite-sample likelihood classification.}
+Can one give informative necessary and sufficient conditions, in terms
+of the read multiset and the admissible genome/flow structure, under
+which the generating genome maximizes the exact finite-sample likelihood?
+The distinction between a fixed realized count vector $x$ and
+\emph{every} allowed $x$ is essential, as are truth candidacy,
+candidate length, and whether the score is exact multinomial,
+fixed-$N$ binomial, or another sampling law.  The proved special-case
+rigidity and effective-weight criteria do not classify all these
+domains.
+
+\item \textbf{A faithful physical reverse-complement overlap model.}
+Precisely when does the source's bidirected physical overlap graph,
+including parallel matches, reversed edges, self-complementary reads,
+and transitive reduction, correspond to the graph and incidence
+conventions used in the formal development?
+For the raw full-overlap graph, Proposition~\ref{prop:physical-full-overlap}
+establishes a physical-orbit representation with actual DNA tags and
+exact single-genome length-spectrum image. We also prove spelling
+preservation for specified reductions, but do not identify these with
+every step of the published construction.
+
+\item \textbf{Genome spelling versus feasible flow.}
+Under what extra hypotheses does an admissible nonnegative integral
+(or half-integral, where allowed) flow represent a \emph{single}
+circular spelled genome with exactly the stipulated read
+multiplicities?  Balance and vertex lower bounds alone do not supply
+such a realization. For integral flows on the raw full-overlap graph,
+connected nonempty positive support and balance are necessary and
+sufficient for a single signed tour on the specified copies; its
+spelling preserves molecule counts (Proposition~\ref{prop:physical-full-overlap}).
+For the implemented spelling-preserving reduced graph with shorter
+overlaps, Proposition~\ref{prop:physical-reduced-realization} proves
+the flow-to-single-genome realization, including exact observed class
+counts and the full spelled length. The general converse, historical
+reduction correspondence and relaxed domains remain open.
+
+\item \textbf{Optimality under graph reductions and flow relaxation.}
+When can maximizers and \emph{unique} maximizers be transported between
+spelled genomes, physical-edge-orbit flow vectors, visit-count vectors,
+and a transitive-reduced graph?  Proposition~\ref{prop:physical-full-overlap} gives exact optimality
+transport for scores and constraints on the length-spectrum pair in
+the connected integral raw full-overlap domain.
+Proposition~\ref{prop:physical-reduced-realization} also transports
+each connected integral spelling-reduced flow to a genome with the
+same exact multinomial likelihood. It does not establish equality of
+the two optimization domains or transport the all-class binomial
+objective when unobserved windows are present. Other objective-factorization
+results require specific hypotheses.  In particular, noninjectivity
+of a flow-to-visit map obstructs automatic transport of uniqueness;
+the full reverse-complement MB09 optimizer correspondence
+remains open.
+
+\item \textbf{Sharp finite-read recovery rates.}
+For the oriented primitive-P2 class,
+Propositions~\ref{prop:p2-linear-rate}
+and~\ref{prop:p2-linear-sharpness} prove the sharp
+$\Theta(1/B)$ order, even for fixed $q$.
+What is the best universal leading constant, and
+which primitive-P2 genome pairs minimize separation
+for their given $(q,L)$?
+An unrestricted-universe uniform rate is \emph{not} an open
+possibility: distinct genomes such as $AB$ and $ABAB$ have identical
+read laws, preventing uniform recovery.
+
+\item \textbf{Population identifiability for physical molecule reads.}
+Which structural restrictions make population maximum likelihood
+unique, up to the appropriate rotational or dihedral equivalence,
+when each observation is a reverse-complement \emph{molecule class}
+rather than an oriented word?  Proposition~\ref{prop:rc-p2-ambiguity}
+shows that primitive P2 alone is insufficient for the explicitly
+strand-collapsed law. Proposition~\ref{prop:molecule-sampling}
+identifies this law with the exact canonical molecule count experiment,
+and Proposition~\ref{prop:physical-full-overlap} relates that spectrum
+to connected integral full-overlap flows. A full historical MB09
+correspondence and a positive molecule identifiability criterion
+remain to be established.
+
+\item \textbf{Minimal sufficient side information.}
+For a finite collection of candidate genomes and a specified
+observed-read experiment, characterize the weakest additional
+read-string or reconstruction certificate that forces posterior
+probability one on the truth's equivalence class.  The abstract
+posterior-support criterion and the conditional MAP results are
+proved, but neither identifies a minimal historical decoder
+certificate nor makes ordinary unrestricted ML inherit the
+conditional guarantee.
+\item \textbf{Recovery at the bridging threshold.}
+In a specified source-faithful candidate universe, consider a sequence
+of genomes and read lengths for which the number of reads is only large
+enough to make coverage and bridging hold with high probability. For a \emph{specified estimator}, such as
+exact ML under a supplied length bound $G\le B<2G$,
+MAP under a stated length prior, or a measurable
+$\varepsilon_n$-maximizer of unrestricted likelihood,
+what sampling threshold or additional hypotheses
+relate successful bridging to correct selection?
+Unrestricted exact ML alone is not an estimator
+on every sample, by Theorem~\ref{thm:unattained-ML}. The finite counterexamples concern individual
+samples, whereas our finite-read bounds apply to an identifiable
+restricted class and may require far more reads than bridging itself.
+Neither result settles this joint high-probability regime.
+
+\item \textbf{Arithmetic refinement of unrestricted branching rates.}
+The exponent question is resolved by
+Theorem~\ref{thm:unrestricted-branching-rate}: for every fixed branching
+oriented truth, the rate is $\Theta(n^{-d/2})$ along all multiples of
+the genome length. Proposition~\ref{prop:unrestricted-arithmetic-admissibility}
+also identifies the exact eventual set of admissible sample sizes as
+multiples of a positive divisor of the genome length, and proves the
+matching rate on all sufficiently large admissible sample sizes.
+The leading constants and finite-size exceptions remain open.
+The one-direction example (Remark~\ref{rem:branching-one-direction-sharpness})
+shows that a positive lower bound for every integer $n$ is impossible.
+\end{enumerate}
+
+\paragraph{Further formal verification.}
+The rotation-class fibre count, its classical BEST graph-factorial
+evaluation, weighted tree interpretation, root independence, and
+singleton criterion, and the interpretation of every intermediate
+M\"obius term as a primitive rotation-class count are kernel-checked. The strand-collapsed reverse-complement
+ambiguity and the finite-sample and exact asymptotic one-sided
+error rates are also kernel-checked. The remaining explanatory arguments
+include the measurable approximate-selection construction and the algorithmic
+complexity discussion of potential certificates. The published Not-So-Greedy
+guarantee remains an external premise, and the illustrative finite minimax
+calculation has an independent exact computational check. None of these
+is introduced as an unproved Lean axiom. Further formalization of those
+arguments is distinct from settling the open mathematical questions above.
+
+A separate \emph{source-interpretation question} is which precise
+likelihood universe and observation convention the 2016 discussion
+intended; see Appendix~\ref{app:referents}.  Its unresolved historical
+referent is not itself a missing mathematical proof.  Further,
+the source's matched-string bridging predicate differs from the
+sampled-placement predicate, and proved counterexamples to one
+must not be attributed to the other without a separate argument.

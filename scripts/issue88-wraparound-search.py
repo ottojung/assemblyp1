@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exhaustive search behind `docs/issue88-wraparound-contrapositive.md`.
+"""Exhaustive search behind `archive/research/notes/issue88-wraparound-contrapositive.md`.
 
 Every predicate here is a transcription of the corresponding Lean definition in
 `AssemblyP1.SourceFaithfulIs`, `AssemblyP1.RepeatAdapter` and
@@ -56,7 +56,7 @@ empirical one, and Q4 has no instances. The numbers this script prints are
 therefore best read as a **consistency check on the transcription**, together
 with the (still meaningful) non-vacuity census of escapes, and `--endpoint-only`
 reproduces the historical figures of
-`docs/issue88-wraparound-contrapositive.md` exactly.
+`archive/research/notes/issue88-wraparound-contrapositive.md` exactly.
 
 This is a search, not a proof: it is evidence for the culprit statement and,
 more importantly, it is the reason no counterexample to the #88 theorem is
@@ -140,7 +140,7 @@ def bridges_copy(G, L, R, e, t):
     (section 3 / Fig. 6) describe, and it forces `e + 2 <= L`.
 
     **This is a correction.** The version of this script that produced the
-    results recorded in `docs/issue88-wraparound-contrapositive.md` used the
+    results recorded in `archive/research/notes/issue88-wraparound-contrapositive.md` used the
     *endpoint-only* reading, `the read at r covers (t - 1) % G and covers
     (t + e) % G`, which is strictly weaker: a read can reach both flanks of a long
     copy by travelling the complementary circular arc without containing the

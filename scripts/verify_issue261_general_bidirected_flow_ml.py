@@ -10,7 +10,7 @@ N = G).
 This script recomputes from scratch, with exact integer/rational arithmetic and no
 trust in the Lean output, the finite facts behind
 `AssemblyP1/GeneralBidirectedFlowML.lean` and
-`docs/issue261-general-bidirected-flow-ml.md`:
+`archive/research/notes/issue261-general-bidirected-flow-ml.md`:
 
   * the variable-length exact-multinomial criterion (density bound) and its
     witnesses: the stretch failure `AATT -> AATATT` and the dilution failure;

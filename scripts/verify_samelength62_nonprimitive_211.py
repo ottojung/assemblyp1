@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Corrected nonprimitive analysis for #211.
 
-The note docs/same-length-62-tie-uniqueness-211.md §4 claims "P2 forces k = 2".
+The note archive/research/notes/same-length-62-tie-uniqueness-211.md §4 claims "P2 forces k = 2".
 This script checks that claim and the corrected structural claims:
 
   A. counterexample_to_k2: a nonprimitive I_s-feasible word with k >= 3 and P2.

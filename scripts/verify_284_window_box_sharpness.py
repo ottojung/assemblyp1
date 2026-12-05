@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "AssemblyP1" / "Section62WindowBoxSharpness.lean"
-DOC = ROOT / "docs" / "section62-window-box-sharpness-284.md"
+DOC = ROOT / "archive/research/notes/section62-window-box-sharpness-284.md"
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 

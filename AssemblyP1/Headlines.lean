@@ -23,7 +23,10 @@ import AssemblyP1.IrrationalOptimizerWitness
 import AssemblyP1.DeBruijnSharpness
 
 /-!
-# The principal mathematical results of The Most Likely Genome
+# Extended mathematical theorem index of The Most Likely Genome
+
+For the short publication-facing collection, start with MainResults.lean.
+This file preserves the full explicit theorem interface and proof endpoints.
 
 Read the theorem statements themselves: each exposes its quantifiers,
 assumptions, candidate domain and conclusion. No concrete witness belongs

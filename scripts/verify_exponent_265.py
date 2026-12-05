@@ -24,7 +24,7 @@ statistics assumed):
     factor that grows with ``B``; the extremal pair is a one-symbol insertion
     with ``gamma * B`` roughly constant, indicating the true exponent is 1, not
     4.  This is an exact finite computation; the asymptotic claim is stated as a
-    conjecture in docs/restricted-vs-unrestricted-exponent-265.md, not here.
+    conjecture in archive/research/notes/restricted-vs-unrestricted-exponent-265.md, not here.
 
 Run:  python3 scripts/verify_exponent_265.py
 Exit code 0 means every checked identity/inequality held.

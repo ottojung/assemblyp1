@@ -30,7 +30,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "AssemblyP1" / "Section62VisitWindowBridge.lean"
-DOC = ROOT / "docs" / "section62-visit-window-bridge-284.md"
+DOC = ROOT / "archive/research/notes/section62-visit-window-bridge-284.md"
 
 # The L = 5 seam-window witness.
 SX = [0, 1, 2, 3, 4]

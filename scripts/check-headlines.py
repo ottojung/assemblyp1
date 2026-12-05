@@ -66,3 +66,27 @@ for section in (root / "paper/sections").glob("*.tex"):
 referenced = set(re.findall(r"\\ref\{([^}]+)\}", ledger))
 assert numbered <= referenced, f"Missing statement ledger entries: {sorted(numbered - referenced)}"
 print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports, all linked in the manuscript.")
+
+
+# Keep the short reader entry point synchronized with the authoritative
+# declarations; Lean independently checks that its proof applications typecheck.
+principal = {
+    "original_conjecture_false", "known_length_conjecture_false",
+    "primitive_complete_support_conjecture_false",
+    "historical_full_support_iff_p2", "historical_bridgeable_likelihood_recovery",
+    "observed_only_recovery", "unrestricted_likelihood_supremum",
+    "unrestricted_ml_attainment_iff", "unrestricted_ml_potential_iff",
+}
+front = (root / "AssemblyP1/MainResults.lean").read_text()
+front_code = re.sub(r"/-.*?-/", "", front, flags=re.S)
+front_code = re.sub(r"--[^\n]*", "", front_code)
+front_decls = dict((m[1], m[2].strip()) for m in re.finditer(
+    r"^theorem\s+([A-Za-z0-9_']+)\b(.*?)(?:\s*:=\s*by\b|:=\s*\n)",
+    front_code, re.M | re.S))
+assert set(front_decls) == principal, "MainResults is not the curated principal set"
+assert len(front_decls) == len(re.findall(r"^theorem\s+", front_code, re.M))
+for m in decls:
+    if m[1] in principal:
+        assert front_decls[m[1]] == m[2].strip(), \
+            f"MainResults signature has drifted from Headlines: {m[1]}"
+print(f"MainResults interface: {len(front_decls)} explicit signatures match authoritative declarations.")

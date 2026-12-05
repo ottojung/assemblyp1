@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reproduce the read-tiled exact-multinomial counterexample of issue #217.
 
-Row R4 of `docs/source-notes/interpretation-matrix-217.md` cites, without an
+Row R4 of `archive/research/source-notes/interpretation-matrix-217.md` cites, without an
 observation or an artifact, the pair
 
     S = AAABCBC   (G = 7)

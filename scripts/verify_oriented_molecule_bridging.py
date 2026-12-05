@@ -6,7 +6,7 @@ involution, molecule classes, oriented/molecule spectra, the
 Bresler-Shomorony information-feasible set `I_s` (transcribed from
 `AssemblyP1/SourceFaithfulIs.lean`), the Bresler 2G doubled genome, and every
 quantity reported in
-`docs/source-notes/oriented-to-double-strand-bridging-transfer-2026-10-09.md`
+`archive/research/source-notes/oriented-to-double-strand-bridging-transfer-2026-10-09.md`
 from scratch.  It shares no code with any other repository script.  All
 arithmetic is exact (integers and `fractions.Fraction`); it is deterministic and
 exits non-zero on any failed assertion.
@@ -243,7 +243,7 @@ def triple_repeat_obstruction(g, L, R):
 def has_long_triple_repeat(g, L):
     """`True` iff some maximal triple repeat has length `>= L-1`.
 
-    Lemma B + Lemma C of `docs/source-notes/oriented-se62-rigidity-theorem.md`
+    Lemma B + Lemma C of `archive/research/source-notes/oriented-se62-rigidity-theorem.md`
     (mathematical proof on `main`) show this is equivalent to "some length-`(L-1)`
     window occurs at least three times"; the equivalence is re-checked
     exhaustively in §5 so the wider scan relies on a verified, not assumed, fact.
