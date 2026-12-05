@@ -1199,6 +1199,53 @@ repeated $(L-1)$-mer. Without primitivity, repetition alone is not a
 branching criterion. In particular the theorem concerns support
 branching, not a claim that every repeated genome is hard to assemble.
 
+\begin{proposition}[Eventual arithmetic admissibility]
+\label{prop:unrestricted-arithmetic-admissibility}
+For every fixed oriented circular truth $S$ and $L\ge2$, there is a
+positive integer $a\mid G$, where $G=|S|$, such that unrestricted
+truth-maximality has probability zero whenever $a\nmid n$.
+For all sufficiently large $n$, this probability is strictly positive
+if and only if $a\mid n$.
+If the support branches, then on all sufficiently large multiples of
+$a$ the probability is $\Theta_{S,L}(n^{-d/2})$.
+\end{proposition}
+\begin{proof}
+Consider the set of integer totals $r$ for which there exist signed
+integer counts $b_e$, zero off the truth's support, with
+$\sum_e b_e=r$ and a rational vertex potential $\phi$ satisfying
+\[
+ \phi_{\mathrm{head}(e)}-\phi_{\mathrm{tail}(e)}
+     =r-b_e/p_e\qquad(e\in E).
+\]
+This is an additive subgroup of $\mathbb Z$, since the conditions are
+linear in $(b,\phi,r)$. The true count profile has total $G$ and admits
+the zero potential. Hence the subgroup is $a\mathbb Z$ for a positive
+divisor $a$ of $G$. Every successful sample satisfies these equations
+by Theorem~\ref{thm:unrestricted-kkt-certificate}, proving necessity.
+
+For each $r\in\{0,\ldots,G-1\}$ divisible by $a$, fix one signed profile
+and potential witnessing its membership. Add $t$ times the true
+spectrum, so that $x_e=b_e+t c_e$ and $n=r+tG$. For sufficiently large
+$t$, all counts are nonnegative, and the support-edge equality is
+unchanged because $c_e/p_e=G$. The same fixed potential satisfies all
+absent-edge inequalities once $n$ exceeds its largest edge difference.
+The new profile has strictly positive sampling probability and is
+successful by the full certificate. Taking the maximum of the finitely
+many residue-specific thresholds proves eventual sufficiency.
+
+Write $P(n)$ for the success probability. Independent concatenation
+of two successful ordered samples is successful, since for every
+candidate the two likelihood factors multiply. Consequently
+$P(m+n)\ge P(m)P(n)$ (the common multinomial coefficient has no effect
+on comparisons). In each admissible residue class modulo $G$, fix
+one successful sample size $m_r$ with $P(m_r)>0$. For all large
+admissible $n$ in that class, $n-m_r=Gt$ with $t\ge2$.
+Theorem~\ref{thm:unrestricted-branching-rate} gives
+$P(n)\ge P(m_r)c(n-m_r)^{-d/2}\ge P(m_r)c n^{-d/2}$.
+The minimum of the finitely many positive constants is positive,
+and the universal upper bound supplies the matching order.
+\end{proof}
+
 \begin{remark}[Sharpness in one flow direction]
 \label{rem:branching-one-direction-sharpness}
 The exponent in Theorem~\ref{thm:unrestricted-branching-rate}

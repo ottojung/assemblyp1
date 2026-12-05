@@ -13,6 +13,7 @@ import AssemblyP1.OneSidedSupportMismatch
 import AssemblyP1.OneSidedRateLimit
 import AssemblyP1.AAATTSharpness
 import AssemblyP1.BranchingPotentialBox
+import AssemblyP1.BranchingArithmetic
 import AssemblyP1.GenomeSpectrumFibre
 import AssemblyP1.SpectrumBESTWeights
 import AssemblyP1.PrimitiveFibreCount
@@ -683,6 +684,61 @@ theorem unrestricted_branching_ml_sharp_multiples (S : DNAGenome) (L : ℕ)
     exact ResearchStatistics.probability_eq_eventProb S L (S.len*t) _
   rw [heq]
   exact ⟨hlo t ht,hhi (S.len*t) (Nat.mul_pos S.len_pos (by omega))⟩
+
+/-- For every fixed truth, a positive integer period dividing its length
+characterizes sample sizes at which unrestricted maximality is possible:
+off-period it is impossible, on-period it is eventually possible. -/
+theorem unrestricted_ml_arithmetic_admissibility (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) :
+    ∃ a N : ℕ, 0 < a ∧ a ∣ S.len ∧
+      (∀ n : ℕ, ¬ a ∣ n →
+        probability S L n (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) = 0) ∧
+      (∀ n : ℕ, N ≤ n →
+        (0 < probability S L n (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ↔ a ∣ n)) := by
+  obtain ⟨a,N,ha,hG,hzero,hpos⟩ :=
+    BranchingArithmetic.eventual_arithmetic_admissibility S L hL
+  have heq (n : ℕ) : probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) =
+      UnrestrictedBranchingRate.successProb S L n := by
+    change probability S L n (ResearchStatistics.UnrestrictedML S L n) = _
+    rw [ResearchStatistics.probability_congr S L n _ _
+      (ResearchStatistics.unrestricted_ml_iff_iid S L n)]
+    exact ResearchStatistics.probability_eq_eventProb S L n _
+  refine ⟨a,N,ha,hG,fun n hn => ?_,fun n hn => ?_⟩
+  · rw [heq]; exact hzero n hn
+  · rw [heq]; exact hpos n hn
+
+/-- Complete sharp branching rate with its eventual arithmetic period. -/
+theorem unrestricted_branching_ml_sharp_admissible (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hbranch : ¬ Nonbranching S L) :
+    ∃ a N : ℕ, ∃ c C : ℝ, 0 < a ∧ a ∣ S.len ∧ 0 < c ∧ 0 < C ∧
+      (∀ n : ℕ, ¬ a ∣ n →
+        probability S L n (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) = 0) ∧
+      (∀ n : ℕ, N ≤ n → a ∣ n →
+        c*(n:ℝ)^(-(BranchingExcess S L:ℝ)/2) ≤
+          probability S L n (fun r =>
+            ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ∧
+        probability S L n (fun r =>
+            ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ≤
+          C*(n:ℝ)^(-(BranchingExcess S L:ℝ)/2)) := by
+  have hc := UnrestrictedBranchingLimit.support_card_relation S L
+  have hlt := lt_of_le_of_ne hc.1 (fun h => hbranch (hc.2.mpr h))
+  have hex : 0 < UnrestrictedBranchingRate.excess S L := Nat.sub_pos_of_lt hlt
+  obtain ⟨a,N,c,C,ha,hG,hc,hC,hzero,hsharp⟩ :=
+    BranchingArithmetic.branching_sharp_admissible S L hL hex
+  have heq (n : ℕ) : probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) =
+      UnrestrictedBranchingRate.successProb S L n := by
+    change probability S L n (ResearchStatistics.UnrestrictedML S L n) = _
+    rw [ResearchStatistics.probability_congr S L n _ _
+      (ResearchStatistics.unrestricted_ml_iff_iid S L n)]
+    exact ResearchStatistics.probability_eq_eventProb S L n _
+  refine ⟨a,N,c,C,ha,hG,hc,hC,fun n hn => ?_,fun n hn hd => ?_⟩
+  · rw [heq]; exact hzero n hn
+  · rw [heq]; exact hsharp n hn hd
 
 /-- The unrestricted branching-rate exponent is sharp in one independent
 flow direction, along a divisible subsequence of read counts. -/

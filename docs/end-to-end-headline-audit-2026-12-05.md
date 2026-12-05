@@ -31,7 +31,7 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Length window and its sharp boundary | one_sided_length_theorem, doubled_length_nonidentifiability |
 | Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
-| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
+| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_ml_arithmetic_admissibility, unrestricted_branching_ml_sharp_admissible, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
 | Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_gcd_one_primitive, spectrum_fibre_singleton, spectrum_fibre_graph_count, spectrum_fibre_graph_singleton, primitive_spectrum_orbit_count, spectrum_fibre_primitive_sum |
 | Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
 | One-sided moment refinement | finite_family_one_sided_bound, one_sided_base_le_hellinger, one_sided_base_eq_restricted, one_sided_base_can_strictly_improve, pairwise_exact_error_rate, finite_family_exact_error_rate |
@@ -63,7 +63,10 @@ in the paper has a complete independent Lean proof. In particular:
 - The matching unrestricted branching lower bound for every fixed branching
   truth along all sample sizes n=Gt, t>=2, is kernel-checked via a rooted
   potential box, exact count-event probabilities and Stirling estimates.
-  Other arithmetic subsequences and leading constants remain open.
+  Eventual arithmetic admissibility is also kernel-checked by the signed
+  stationary-total subgroup. Supermultiplicativity then yields matching
+  rates on all sufficiently large admissible sizes. Leading constants
+  and finite-size exceptions remain open.
 - The observation-only reverse-complement class law is not asserted to
   coincide with the historical physical-flow model; this is a separate
   source-model question.
