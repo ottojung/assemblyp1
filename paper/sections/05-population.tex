@@ -1,12 +1,11 @@
-\section{Known-length identifiability and bounded-length consistency}
+\subsection{What infinitely many reads determine}
 \label{sec:population}
 
-The previous counterexample concerns empirical frequencies. To
-understand what arbitrarily many reads can reveal, we first compare
-the normalized read laws. We first characterize exactly when the true
-rotation class is identifiable at known length, then consider a length
-window without imposing any repeat condition on competitors.
-\subsection{Population likelihood}
+The preceding finite failure is caused by a particular count vector.
+If the underlying read probabilities were known exactly, the truth
+would always fit at least as well as every candidate, at any length.
+We first establish this fact and then ask whether equality can occur
+for distinct same-length genomes.
 
 \begin{definition}[Population read distribution and likelihood]
 \label{def:population}
@@ -58,7 +57,58 @@ It yields exponential finite-read recovery in a finite
 candidate family (Theorem~\ref{thm:finite-recovery}), but it is not
 by itself a consistency theorem for unrestricted likelihood.
 
-\subsection{The complete known-length answer}
+\subsection{From read probabilities to reliable finite-sample recovery}
+
+A finite family of candidates with different read distributions
+can be distinguished with exponentially small error. The following
+general bound is the statistical ingredient of the known-length
+and length-window results. It measures wrong ties as failures.
+
+\begin{theorem}[Exponential maximum-likelihood recovery for a finite family]
+\label{thm:finite-recovery}
+Fix a finite read alphabet $W$, a true probability distribution $p$ on $W$,
+and a finite set $\Theta$ of competing probability distributions $q$,
+each distinct from $p$.  Write
+\[
+  \rho(p,q)=\sum_{w\in W}\sqrt{p(w)q(w)}
+  \quad\text{and}\quad
+  \rho_*=\max_{q\in\Theta}\rho(p,q)<1
+\]
+when $\Theta$ is nonempty (otherwise the error event is empty).  For $n$
+independent reads drawn from $p$, let
+$L_q(r_1,\ldots,r_n)=\prod_{j=1}^{n}q(r_j)$.
+Then
+\[
+  \Pr_p\!\bigl\{\exists q\in\Theta:
+       L_q(R_1,\ldots,R_n)\ge L_p(R_1,\ldots,R_n)\bigr\}
+  \;\le\; \sum_{q\in\Theta}\rho(p,q)^n
+  \;\le\;|\Theta|\rho_*^n.
+\]
+In particular, for every target error tolerance $\delta>0$ there is an $N$
+such that the probability of any wrong candidate tying or beating the
+truth is at most $\delta$ for every $n\ge N$.
+\end{theorem}
+
+\begin{proof}
+For any read tuple $r$, set $a=L_p(r)$ and $b=L_q(r)$.  Both are
+nonnegative, and on the event $b\ge a$ we have
+$a\le\sqrt{ab}$, including when $a$ or $b$ vanishes.
+Summing over read tuples distributed according to $p$ bounds the
+pairwise event probability by
+\[
+ \sum_{r\in W^n}\sqrt{L_p(r)L_q(r)}
+ =\left(\sum_{w\in W}\sqrt{p(w)q(w)}\right)^n
+ =\rho(p,q)^n.
+\]
+The first displayed bound follows by the union bound.  For probability
+distributions, the squared-distance identity
+$\sum_w(\sqrt{p(w)}-\sqrt{q(w)})^2=2(1-\rho(p,q))$
+implies $\rho(p,q)<1$ exactly when $p\ne q$.
+Thus a finite identifiable competitor family has a uniform
+$\rho_*<1$, and its failure bound decays exponentially.
+\end{proof}
+
+\subsection{The exact known-length criterion}
 
 Historical bridging does not imply finite-sample ordinary ML optimality
 (Theorem~\ref{thm:cex-historical-oriented-extra-support}).
@@ -80,7 +130,8 @@ given in Theorem~\ref{thm:fibre-count}.
 \begin{theorem}[Exact criterion for known-length ML recovery]
 \label{thm:known-length-identifiability}
 Fix an oriented circular DNA genome $S$, $2\le L\le |S|$, and let
-$R_n$ be $n\ge1$ independent uniform-start reads. The following are equivalent:
+$R_n$ denote the count vector of $n\ge1$ independent uniform-start reads.
+The following are equivalent:
 \begin{enumerate}[label=(\roman*),leftmargin=*]
 \item $|\mathcal F_L(S)|=1$.
 \item The population log-likelihood of every same-length nonrotation is
@@ -89,7 +140,7 @@ strictly smaller than that of $S$.
 \[
  \Pr_S\!\left\{
    \forall D:\ |D|=|S|\ \Longrightarrow\
-   \mathcal L(D;R_n)<\mathcal L(S;R_n)\ \text{or}\ D\sim S
+   \Lik_{\mathrm{ex}}(D;R_n)<\Lik_{\mathrm{ex}}(S;R_n)\ \text{or}\ D\sim S
  \right\}=1-O(e^{-cn}).
 \]
 The comparison is simultaneous over all same-length candidates; the
@@ -117,6 +168,19 @@ The quotient-cardinality and probability statements are kernel-checked in
 \LeanProof{MainResults}{decay_rate_iff_identifiable}, and
 \LeanProof{MainResults}{same_length_nonidentifiability_persists}.
 \end{proof}
+
+The equivalence is useful structurally as well as statistically.
+Theorem~\ref{thm:fibre-count} gives an exact count $N(c)$ of
+rotation classes sharing a complete spectrum $c$. Its
+graph-factorial criterion says that the fibre is a singleton
+exactly when the support is nonbranching, or when it branches
+and the positive edge counts have gcd one and the normalized
+BEST count $B_1$ equals one. Thus the criterion is not merely
+a restatement of identifiability: the fibre count gives a
+concrete test. The full orbit count, divisor corrections and
+proof are in Appendix~\ref{app:population-details}.
+
+\subsection{Bridging suffices, but is not necessary}
 
 \begin{corollary}[Historical population uniqueness at known length]
 \label{cor:historical-population-unique}
@@ -205,109 +269,73 @@ is sufficient, not necessary, for the singleton criterion; absence of
 bridging alone does not decide whether increasing the sample size can
 recover the true rotation class.
 
-\subsection{A genome-size window: only the truth must satisfy P2}
-\label{sec:population:length-window}
+\subsection{How unlikely is failure on a bridged sample?}
 
-\begin{theorem}[One-sided P2 identifiability below twice the true length]
-\label{thm:one-sided-length-window}
-Let $S$ be a primitive, P2-admissible oriented circular genome
-of length $G>0$ at read length $L\ge2$. For \emph{any} circular
-genome $D$, with no repeat or primitivity restriction on $D$,
+The historical question also admits a direct probability bound
+on bridged observations, without enumerating the same-length
+competitors. The proof identifies the obstruction exposed by
+the eight-read example: any wrong candidate that ties or wins
+on a bridged sample must assign positive mass to a read type
+that was not observed.
+
+\begin{proposition}[Known-length recovery on the bridging event without counting candidates]
+\label{prop:bridging-type-bound}
+Fix an oriented circular truth $S$ of length $G$, $2\le L\le G$,
+and sample $n\ge1$ independent uniform-start length-$L$ reads.
+Let $H_n$ be the event that the historical matched-string predicate
+$I_s^{\mathrm{match}}$ holds and let $A_n$ be the event that a nonrotational
+circular candidate of length $G$ ties or beats $S$ in exact likelihood.
+Write $m=|\supp p_S|$. Then
 \[
-  p_D=p_S,\qquad 0<|D|<2G
-  \quad\Longrightarrow\quad D\sim S .
+ \Pr_S(H_n\cap A_n)
+ \le \min\{1,(n+1)^m(1-1/G)^n\}
+ \le (n+1)^m e^{-n/G}.
 \]
-In particular, a supplied genome-length upper bound $B$ with
-$G\le B<2G$ makes the truth identifiable among \emph{all}
-circular candidates of lengths at most $B$.
-The cutoff is sharp for this unrestricted candidate class:
-the doubled word $S^2$ has length $2G$ and the same read law.
-\end{theorem}
+For $\Pr_S(H_n)>0$, the same bound on the joint event divided by
+$\Pr_S(H_n)$ bounds $\Pr_S(A_n\mid H_n)$.
+\end{proposition}
 \begin{proof}
-Write $c_S=\spec_L(S)$ and $c_D=\spec_L(D)$. Equality of
-read laws gives $G\,c_D=|D|\,c_S$ coordinatewise. By
-Lemma~\ref{lem:scaling}, $\gcd\{c_S(w):c_S(w)>0\}=1$.
-Therefore $G$ divides $|D|$: an integer linear combination (with possibly negative coefficients)
-of the nonzero entries of $c_S$ is $1$, and multiplying it
-by $|D|/G$ yields an integer. Since $0<|D|<2G$,
-we must have $|D|=G$, hence $c_D=c_S$.
-The Ukkonen/complete-spectrum uniqueness theorem
-(Theorem~\ref{thm:BBT}) applies because \emph{$S$} satisfies
-P2. It states that every circular spelling of this complete
-spectrum is a rotation of $S$; it does not require $D$ to
-satisfy P2. Finally, repeating $S$ twice duplicates every
-circular window and its length, preserving normalized
-read frequencies.
-\end{proof}
-
-The identifiability statement and the doubled-genome sharpness
-witness are kernel-checked in
-\path{AssemblyP1/OneSidedP2LengthWindow.lean}.
-
-
-The restriction $B<2G$ is not a restriction to
-a class of bridgeable competitors. It is a size estimate
-alone, which is often more natural when genome size is
-approximately known. It does require the truth itself to
-satisfy P2, and a fixed read length and oriented exact read law.
-
-\begin{corollary}[Exponential exact-ML recovery with only a length bound]
-\label{cor:length-window-ML}
-Under Theorem~\ref{thm:one-sided-length-window}, fix an integer
-$B$ with $G\le B<2G$ and let $\mathcal C_B$ be
-all circular genomes over the finite alphabet of lengths
-$1,\ldots,B$, considered modulo rotation. Then the exact
-maximum-likelihood estimator over $\mathcal C_B$ exists for
-every observed sample, and for iid reads from $S$,
+Let $\widehat p$ be the observed empirical law, and let
+$\mathcal W=\supp\widehat p$. All observed reads have positive true
+probability almost surely. On $H_n\cap A_n$, a competitor $D$ that ties or
+beats the positive likelihood of $S$ must contain every observed type.
+If its support were exactly $\mathcal W$, Corollary~\ref{cor:historical-oriented-same-length}
+would make it a rotation of $S$, even without assuming that $\mathcal W$
+is the complete true support. Thus $D$ assigns at least $1/G$ mass outside
+$\mathcal W$. Set $a=p_D(\mathcal W)\le1-1/G$ and normalize the restriction
+to a probability law $r(w)=p_D(w)/a$ on $\mathcal W$ (here $a>0$).
+Gibbs' inequality gives
 \[
- \Pr_S\{\text{a nonrotation ties or beats }S\}
- \ \le\!
- \sum_{\substack{[D]\in\mathcal C_B\\D\not\sim S}}
-        \rho(p_S,p_D)^n
- \ \le\ (|\mathcal C_B|-1)\rho_B^n ,
- \qquad \rho_B<1,
+ \sum_{w\in\mathcal W}\widehat p(w)\log p_D(w)
+ =\log a+\sum_{w\in\mathcal W}\widehat p(w)\log r(w)
+ \le\log(1-1/G)+\sum_w\widehat p(w)\log\widehat p(w).
 \]
-where $\rho$ is the Hellinger affinity of
-Theorem~\ref{thm:finite-recovery}, and the final bound is
-understood as zero if there are no competitors.
-In particular, the same error event is bounded by
-$(|\mathcal C_B|-1)\exp(-n/(8G^2B^2))$. Consequently
-ML selects precisely the rotations of $S$ eventually almost
-surely, without imposing P2 on the competitors.
-\end{corollary}
-\begin{proof}
-The candidate set is finite, and Theorem~
-\ref{thm:one-sided-length-window} makes its nonrotational
-read laws different from $p_S$. For a candidate $D$ of
-length $H\le B$, distinct read laws imply that some
-read type $w$ satisfies
-\[
-|p_S(w)-p_D(w)| =
-\frac{|H\,\spec_L(S)(w)-G\,\spec_L(D)(w)|}{GH}
-\ge\frac1{GH}\ge\frac1{GB},
-\]
-because the nonzero numerator is an integer.
-The Hellinger identity and
-$|\sqrt a-\sqrt b|\ge|a-b|/2$ for $a,b\in[0,1]$
-give $1-\rho(p_S,p_D)\ge1/(8G^2B^2)$.
-Apply the finite-family bound of
-Theorem~\ref{thm:finite-recovery}.
-In particular, the error is at most
-$(|\mathcal C_B|-1)\exp(-n/(8G^2B^2))$.
-Summability of these probabilities and
-Borel--Cantelli give eventual almost-sure correctness.
+The competitor's log-likelihood per read is at least the truth's
+(the multinomial coefficient cancels). Rearranging therefore forces
+$\KL(\widehat p\,\|\,p_S)\ge-\log(1-1/G)$.
+There are at most $(n+1)^m$ empirical types on the true support.
+For any such type $t$, its probability under $p_S$ equals its
+probability under $t$ times $\exp[-n\KL(t\,\|\,p_S)]$;
+the first factor is at most one. Summing only over types meeting the
+divergence threshold proves the stated bound.
 \end{proof}
+\statusline{\ClaimStatus{prop-bridging-type-bound}. This argument uses the
+kernel-checked historical observed-only uniqueness theorem and the classical
+method of types. The joint and conditional bounds, including the exponential simplification,
+are verified directly for the exact multinomial model.}
 
-The full bounded rotation-class estimator, its existence,
-explicit finite-sample error bound, and eventual almost-sure
-uniqueness are kernel-checked in
-\path{AssemblyP1/BoundedLengthOrbitML.lean}.
+The joint-event bound does not count competing genomes. It does not prove
+that the failure event is impossible at large $n$, or that the bound is
+useful when $G,L,n$ grow together near a coverage threshold. For example,
+repeating the entire count vector of the eight-read witness in
+Theorem~\ref{thm:cex-historical-oriented-extra-support} leaves its support and
+bridging predicate unchanged and raises its likelihood ratio to a positive
+power of $2$. Thus counterexamples exist at arbitrarily large sample sizes;
+for a fixed truth, their total probability on the bridging event decays.
 
-
-The structural ingredients are the gcd-one property of primitive P2
-spectra (Lemma~\ref{lem:scaling}) and complete-spectrum uniqueness
-(Theorem~\ref{thm:BBT}); their proofs and the general finite-family
-recovery results are in Appendix~\ref{app:population-details}.
-The narrower class in which both truth and competitors are primitive
-P2 has a sharper uniform separation rate, but is not needed for
-the one-sided length-window guarantee.
+Together the finite, population and sampling results answer
+the historical question at known length. Ordinary ML can fail
+even on bridged samples, but its strict recovery probability
+approaches one exponentially precisely for identifiable truths.
+The next question is what happens if the correct length is
+not given to the estimator.

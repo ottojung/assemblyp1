@@ -1,11 +1,13 @@
-\section{Known length: finite failure and structural recovery}
+\section{Maximum likelihood at known genome length}
 \label{sec:finite}
 
-Ordinary exact ML over all circular candidates at the correct length
-does not obey the historical per-sample guarantee. But restricting
-the candidate support, or increasing the number of reads for a fixed
-bridgeable truth, leads to distinct positive statements.
-\subsection{Known length alone is insufficient under historical bridging}
+We first address the original question in the most constrained
+ordinary likelihood experiment: every candidate has the correct
+genome length. Even here, historical bridging is not a likelihood
+certificate. We establish the finite failure, explain why it is
+possible, and then determine exactly when increasing the number
+of reads restores unique reconstruction.
+\subsection{Why a bridged sample can favor a wrong genome}
 
 \begin{theorem}[Same-length oriented historical counterexample with complete observations]
 \label{thm:cex-historical-oriented-extra-support}
@@ -110,7 +112,11 @@ also has unobserved types). We next prove that no such failure is possible if ca
 restricted to exactly the observed full-overlap support.
 
 
-\subsection{The exactly observed-support class}
+\subsection{When the overlap restriction does give a finite guarantee}
+The wrong candidate in the eight-read example introduces $\texttt{ACA}$,
+which is absent from the observations. The extra condition below
+forbids such windows. It is a restriction on candidate spellings,
+not a different likelihood formula.
 \begin{proposition}[Historical bridging and full-overlap feasibility force complete support]
 \label{prop:historical-feasible-support}
 Let $2\le L\le G=|S|$, and suppose $\mathcal W$ is a nonempty subset of
@@ -195,63 +201,3 @@ bridging and nonempty candidacy then force the same support for
 the truth. The historical molecule
 counterexamples use different read types and a bidirected
 candidate model (Appendix~\ref{app:molecular-flow}).
-
-
-\begin{proposition}[Known-length recovery on the bridging event without counting candidates]
-\label{prop:bridging-type-bound}
-Fix an oriented circular truth $S$ of length $G$, $2\le L\le G$,
-and sample $n\ge1$ independent uniform-start length-$L$ reads.
-Let $H_n$ be the event that the historical matched-string predicate
-$I_s^{\mathrm{match}}$ holds and let $A_n$ be the event that a nonrotational
-circular candidate of length $G$ ties or beats $S$ in exact likelihood.
-Write $m=|\supp p_S|$. Then
-\[
- \Pr_S(H_n\cap A_n)
- \le \min\{1,(n+1)^m(1-1/G)^n\}
- \le (n+1)^m e^{-n/G}.
-\]
-For $\Pr_S(H_n)>0$, the same bound on the joint event divided by
-$\Pr_S(H_n)$ bounds $\Pr_S(A_n\mid H_n)$.
-\end{proposition}
-\begin{proof}
-Let $\widehat p$ be the observed empirical law, and let
-$\mathcal W=\supp\widehat p$. All observed reads have positive true
-probability almost surely. On $H_n\cap A_n$, a competitor $D$ that ties or
-beats the positive likelihood of $S$ must contain every observed type.
-If its support were exactly $\mathcal W$, Corollary~\ref{cor:historical-oriented-same-length}
-would make it a rotation of $S$, even without assuming that $\mathcal W$
-is the complete true support. Thus $D$ assigns at least $1/G$ mass outside
-$\mathcal W$. Set $a=p_D(\mathcal W)\le1-1/G$ and normalize the restriction
-to a probability law $r(w)=p_D(w)/a$ on $\mathcal W$ (here $a>0$).
-Gibbs' inequality gives
-\[
- \sum_{w\in\mathcal W}\widehat p(w)\log p_D(w)
- =\log a+\sum_{w\in\mathcal W}\widehat p(w)\log r(w)
- \le\log(1-1/G)+\sum_w\widehat p(w)\log\widehat p(w).
-\]
-The competitor's log-likelihood per read is at least the truth's
-(the multinomial coefficient cancels). Rearranging therefore forces
-$\KL(\widehat p\,\|\,p_S)\ge-\log(1-1/G)$.
-There are at most $(n+1)^m$ empirical types on the true support.
-For any such type $t$, its probability under $p_S$ equals its
-probability under $t$ times $\exp[-n\KL(t\,\|\,p_S)]$;
-the first factor is at most one. Summing only over types meeting the
-divergence threshold proves the stated bound.
-\end{proof}
-\statusline{\ClaimStatus{prop-bridging-type-bound}. This argument uses the
-kernel-checked historical observed-only uniqueness theorem and the classical
-method of types. The joint and conditional bounds, including the exponential simplification,
-are verified directly for the exact multinomial model.}
-
-The joint-event bound does not count competing genomes. It does not prove
-that the failure event is impossible at large $n$, or that the bound is
-useful when $G,L,n$ grow together near a coverage threshold. For example,
-repeating the entire count vector of the eight-read witness in
-Theorem~\ref{thm:cex-historical-oriented-extra-support} leaves its support and
-bridging predicate unchanged and raises its likelihood ratio to a positive
-power of $2$. Thus counterexamples exist at arbitrarily large sample sizes;
-for a fixed truth, their total probability on the bridging event decays.
-
-Equal length is also an independent, essential restriction; see
-Section~\ref{sec:finite:length}. The preceding counterexamples show
-that the complete-support boundary is substantive.

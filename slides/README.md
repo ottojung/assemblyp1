@@ -3,7 +3,7 @@
 Two independent [Slidev](https://sli.dev) decks that share one GitHub Pages
 site:
 
-- **programmers.md** — reconstruction, exact likelihood, the same-length counterexample, and the unified comparison of length regimes (Lemma 2.8 and Theorem 3.1).
+- **programmers.md** — reconstruction, exact likelihood, the same-length counterexample, and the unified comparison of length regimes (the complete-support bridging lemma and unified recovery theorem).
 - **biologists.md** — the same central answer in accessible sequencing language: bounded length gives recovery, unrestricted length can make strict failure typical, and a prior restores consistency.
 - **programmers-research-notes.md** — supporting historical speaker notes, not a separate scientific answer.
 - **portal/** — the landing page linking both audiences and the current paper.

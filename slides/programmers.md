@@ -742,7 +742,7 @@ note archive/research/notes/minimax-finite-recovery-265.md.
 
 Fix a primitive circular DNA genome of length $G$, and $2\le L\le G$.
 
-**Complete-support historical bridging is equivalent to P2** (the intrinsic repeat bounds). Theorem 3.1 compares this same truth as iid error-free reads accumulate:
+**Complete-support historical bridging is equivalent to P2** (the intrinsic repeat bounds). The unified recovery theorem compares this same truth as iid error-free reads accumulate:
 
 - **Known length:** strict finite failure exists; error on the bridging event decays exponentially (up to a polynomial).
 - **All lengths $\le B$, $G\le B<2G$:** exact ML exists and eventually uniquely recovers the truth, almost surely.
@@ -766,7 +766,7 @@ At $2G$ the doubled genome has exactly the same read law. Without repeated overl
 
 **Estimating the read law is not selecting a genome.** Approximate ML can estimate that law consistently even when the truth loses.
 
-*Fixed truth and read length; not a growing-genome coverage-threshold claim. Lemma 2.8 and Theorem 3.1 are Lean-verified.*
+*Fixed truth and read length; not a growing-genome coverage-threshold claim. The complete-support bridging lemma and the unified recovery theorem are Lean-verified.*
 
 ---
 

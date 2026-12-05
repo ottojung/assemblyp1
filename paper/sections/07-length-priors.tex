@@ -1,5 +1,15 @@
-\section{Length priors: existence and recovery}
+\section{Bayesian reconstruction}
 \label{sec:map-length}
+
+The unrestricted likelihood results motivate two distinct
+questions about statistical decision rules. Can a prior make
+the reconstruction problem well-defined and consistent without
+exact length information? And how should the success of
+likelihood-based reconstruction be compared to the success of
+a structural decoder? We answer both, distinguishing fixed-truth
+consistency from prior-averaged optimality.
+
+\subsection{Recovering a genome with a prior on length}
 
 Theorem~\ref{thm:flow-supremum-attainment}
 characterizes the unrestricted likelihood supremum
@@ -106,3 +116,93 @@ fixed-truth consistency under the stated P2 hypothesis
 (Proposition~\ref{prop:length-prior-map}). These are mathematical
 model-design options, not claims about performance with sequencing
 errors, biased coverage, uncertain repeat structure, or multiple genomes.
+
+\subsection{Why likelihood is useful: optimality on average}
+\label{sec:bayes-rationale}
+
+A geometric length prior answers the unknown-length problem
+by weighting candidates before optimization. A second, complementary
+Bayesian result explains why ordinary ML is a natural comparison
+with overlap assembly: for a uniform prior on a finite family,
+ML maximizes the average success probability. This does not
+imply a per-sample reconstruction guarantee.
+
+\begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
+\label{thm:bayes-optimal}
+Let $\Theta$ be a nonempty finite set of candidate equivalence classes ---
+for us, cyclic-rotation classes of circular genomes --- let $X$ be a finite
+observation space, let $\pi$ be a prior on $\Theta$, and let $P(x\mid\theta)$
+be the correct sampling model. Under \emph{zero-one loss}, in which a rule
+succeeds exactly when it returns the truth's class, a rule choosing
+$\widehat\theta_{\rm MAP}(x)\in\arg\max_\theta\pi(\theta)P(x\mid\theta)$
+maximizes the prior-averaged probability of exact reconstruction among
+all deterministic and randomized rules. If instead $\pi$ is uniform on the
+equivalence classes, MAP and maximum likelihood coincide. When the observation
+is $n$ independent reads from a common model, the conclusion holds at every
+finite sample size $n$.
+\end{theorem}
+
+\begin{proof}
+Put $J(\theta,x)=\pi(\theta)P(x\mid\theta)$. Any randomized rule has
+conditional decision weights $q(\theta\mid x)$ and success probability
+\[
+ \sum_x\sum_\theta q(\theta\mid x)J(\theta,x)
+ \le \sum_x\max_\theta J(\theta,x),
+\]
+with equality for MAP. Deterministic rules are the special case in which
+$q(\cdot\mid x)$ is a point mass. A uniform prior does not alter the
+likelihood maximizers.
+\end{proof}
+
+
+
+
+\begin{corollary}[Uniform-prior reconstruction at the bridging threshold]
+\label{cor:uniform-prior-bridging}
+Let $\Theta$ be a finite family of circular genome rotation classes with
+a uniform prior. Assume the correct sampling law is used for ML, and that
+the published overlap reconstruction theorem is valid for every member
+of $\Theta$ under the specified experiment. Let $H$ be its success
+certificate (coverage and bridging) evaluated at the random truth and
+its observed reads. For every sample size and every decision rule
+selecting an ML maximizer, including arbitrary randomized tie-breaking
+among maximizers,
+\[
+  \Pr_{\Theta}(\widehat S_{\rm ML}\ne S)
+  \le \Pr_{\Theta}(\widehat S_{\rm NSG}\ne S)
+  \le \Pr_{\Theta}(H^c).
+\]
+Here probabilities average over both the truth class and its reads.
+The result applies in particular to all fixed-length rotation classes
+when the source theorem applies under the experiment.
+\end{corollary}
+\begin{proof}
+Extend the overlap decoder to a total rule on $\Theta$ by returning any
+member of $\Theta$ on inputs where it does not return a valid member.
+On $H$ it must return the true class, so its error is bounded by
+$\Pr_{\Theta}(H^c)$. The uniform-prior ML rule is MAP, and
+Theorem~\ref{thm:bayes-optimal} bounds its average error by that of every
+decoder.
+\end{proof}
+\statusline{\ClaimStatus{cor-uniform-prior-bridging}. The corollary uses
+Bayes optimality and the external reconstruction theorem; it is not a
+pointwise guarantee and does not require ML to be uniquely defined.}
+
+For a sequence of such uniform-prior experiments at growing lengths,
+if coverage and bridging hold with probability tending to one on
+average, so does ML correctness on average. No fixed-truth large-$n$
+limit is needed for this deduction. Uniformity on literal strings
+is not generally uniformity on rotation classes (periodic classes can
+be smaller); nonuniform genome models call for MAP under their actual
+induced prior. Neither this corollary nor a simulation under a uniform
+prior settles the per-genome threshold question in
+Section~\ref{sec:open-questions-final}.
+
+For the recurring bridgeable truth $\texttt{AAACCACC}$,
+the geometric prior theorem restores eventual unique recovery,
+even though unrestricted likelihood maximization typically
+rejects that truth. For $\texttt{AACAG}$ and $\texttt{AAGAC}$,
+a length-only prior assigns equal weights to two same-length
+genomes with identical read laws, so it does not distinguish
+them. These are different questions from Bayes optimality
+averaged over a specified finite family.

@@ -6,7 +6,7 @@ import AssemblyP1.Headlines
 Start with the historical known-length question, its population formulation
 and the distinction between maximality and uniqueness. Then connect the
 population results to finite-sample recovery and extend to other length
-universes (Theorem 3.1).
+universes (the unified recovery theorem).
 
 ReadSample S L is nonempty, with size R.size.
 PossiblyEmptyReadSample S L permits zero reads.
@@ -148,7 +148,7 @@ theorem same_length_population_identifiability_without_bridging :
           spectrumFibreCard S L = 1 :=
   Headlines.same_length_population_identifiability_without_bridging
 
-/-- Lemma 2.8: for primitive truths, full-support historical bridging is
+/-- For primitive truths, full-support historical bridging is
 equivalent to P2. -/
 theorem historical_full_support_iff_p2 (S : DNAGenome) (L : ℕ)
     (R : Population S L) (hL : 2 ≤ L) (hLG : L ≤ S.len)
@@ -216,7 +216,7 @@ theorem bounded_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
 
 /-! ## IV. Unified comparison and unrestricted recovery -/
 
-/-- Theorem 3.1: the same primitive bridgeable truth across known, bounded,
+/-- The unified recovery theorem: the same primitive bridgeable truth across known, bounded,
 unrestricted and geometrically penalized length regimes. -/
 theorem historical_bridgeable_likelihood_recovery (S : DNAGenome) (L : ℕ)
     (R : Population S L) (hL : 2 ≤ L) (hLG : L ≤ S.len)
