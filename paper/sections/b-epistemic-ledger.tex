@@ -357,9 +357,17 @@ physical-flow correspondence.\par
 \LeanProof{StrandCollapsedIdentifiability}{Family.equal_molecule_laws}\par
 \LeanProof{StrandCollapsedIdentifiability}{Family.not_dihedral}\\
 \addlinespace
-The one-sided likelihood-ratio error exponent can differ from symmetric
-Chernoff information (Proposition~\ref{prop:chernoff-refinement}).
-& \LedgerStatus{prop-chernoff-refinement}{paper} using classical large-deviation results.\\
+The optimized one-sided likelihood-ratio finite-sample bound improves the
+Hellinger bound and reduces to the restricted moment infimum under support
+containment (Proposition~\ref{prop:chernoff-refinement}); the two infima
+can differ. The exact asymptotic rate remains paper-level.
+& \LedgerStatus{prop-chernoff-refinement}{kernel} for the exponential-base
+bound, uniform bound, and support comparison.\par
+\LeanProof{Headlines}{finite_family_one_sided_bound}\par
+\LeanProof{OneSidedMomentBound}{genome_family_uniform_bound}\par
+\LeanProof{Headlines}{one_sided_base_le_hellinger}\par
+\LeanProof{Headlines}{one_sided_base_eq_restricted}\par
+\LeanProof{Headlines}{one_sided_base_can_strictly_improve}\\
 
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Unrestricted length, optimality certificates and priors}}\\

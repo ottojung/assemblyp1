@@ -9,6 +9,7 @@ import AssemblyP1.DNAReadNonmonotonicity
 import AssemblyP1.StrandCollapsedIdentifiability
 import AssemblyP1.DNABoundedReadModel
 import AssemblyP1.DNAVariableLengthFamily
+import AssemblyP1.OneSidedSupportMismatch
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -31,6 +32,8 @@ Vocabulary:
   boundedClassCount B is their number.
 * primitiveP2LengthBound L is twice the number of (L-1)-letter DNA words.
 * geometricPriorLimit is the normalizability threshold of the length prior.
+* moment p q t = ∑ w, p w * (q w / p w)^t; optimalMoment is its infimum
+  over strictly positive real t (zero base means infinite exponent).
 
 The molecule predicates use the canonical reverse-complement quotient
 proved faithful in DNAMolecules.lean. The statistical model uses readStream
@@ -46,7 +49,7 @@ namespace AssemblyP1.Headlines
 open SourceFaithfulIs ResearchQuestions ResearchPopulation ResearchStatistics
 open ResearchRecovery ResearchOrientedRigidity ExactReadLikelihood
 open DNAReadModel DNAMolecules StrandCollapsedIdentifiability DNABoundedReadModel
-open FiniteReadRecovery FiniteReadRecoveryGenome
+open FiniteReadRecovery FiniteReadRecoveryGenome OneSidedMomentBound
 open Filter MeasureTheory IidStreamMeasure
 open scoped Classical BigOperators Topology
 
@@ -414,6 +417,43 @@ theorem finite_family_error_bound (S : DNAGenome) (alternatives : Finset DNAGeno
       ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
       ∑ q ∈ readLawFamily alternatives L, hellinger (readLaw S L) q ^ n :=
   ResearchRecovery.finite_family_error_bound S alternatives L n
+
+/-- The optimized positive likelihood-ratio moment gives a finite-read
+error bound at least as sharp as the Hellinger bound. -/
+theorem finite_family_one_sided_bound (S : DNAGenome)
+    (alternatives : Finset DNAGenome) (L n : ℕ) (hn : 0 < n) :
+    probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
+      ∑ q ∈ readLawFamily alternatives L, optimalMoment (readLaw S L) q ^ n :=
+  genome_family_optimal_bound S alternatives L n hn
+
+/-- The optimized exponential base is never larger than the Hellinger affinity. -/
+theorem one_sided_base_le_hellinger (S D : DNAGenome) (L : ℕ) :
+    optimalMoment (readLaw S L) (readLaw D L) ≤
+      hellinger (readLaw S L) (readLaw D L) :=
+  optimalMoment_le_hellinger _ _ (circularReadPMF_isPmf S L)
+    (circularReadPMF_isPmf D L)
+
+/-- When the alternative's read support is contained in the truth's,
+moments beyond one cannot improve the optimized exponential base. -/
+theorem one_sided_base_eq_restricted (S D : DNAGenome) (L : ℕ)
+    (hs : ∀ w, readLaw S L w = 0 → readLaw D L w = 0) :
+    optimalMoment (readLaw S L) (readLaw D L) =
+      sInf (Set.range (fun t : {t : ℝ // 0<t ∧ t≤1} =>
+        moment (readLaw S L) (readLaw D L) t)) :=
+  optimalMoment_restricted _ _ (circularReadPMF_isPmf S L)
+    (circularReadPMF_isPmf D L) hs
+
+/-- Without support containment, restricting the moments to (0,1]
+can give a strictly weaker exponent, even when the full base is zero. -/
+theorem one_sided_base_can_strictly_improve :
+    ∃ (S D : DNAGenome) (L : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ L ≤ D.len ∧
+      optimalMoment (readLaw S L) (readLaw D L) = 0 ∧
+      0 < sInf (Set.range (fun t : {t : ℝ // 0<t ∧ t≤1} =>
+        moment (readLaw S L) (readLaw D L) t)) := by
+  obtain ⟨S,D,L,hL,hS,hD,hzero,hr⟩ :=
+    OneSidedSupportMismatch.exists_strict_difference
+  exact ⟨S,D,L,hL,hS,hD,hzero,by rw [hr]; norm_num⟩
 
 /-- With a finite family of identifiable alternatives, the probability
 that any competitor ties or beats the truth tends to zero. -/

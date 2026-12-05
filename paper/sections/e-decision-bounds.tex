@@ -124,12 +124,12 @@ $\sum_{w:q(w)>0}q(w)\ln(q(w)/p(w))
 is achieved or approached with $t\le1$, giving the usual Chernoff
 expression on this support-restricted domain.
 \end{proof}
-\statusline{Paper-level application of the classical one-sided
-large-deviation (Cram\'er) bound \parencite{cover2006,tsybakov2009}.
-The Hellinger-based theorem in
-\texttt{AssemblyP1.FiniteReadRecovery} remains kernel-checked;
-this refinement and the large-deviation sharpness assertion below
-are not Lean theorems.}
+\statusline{The finite-sample optimized bound and the support restriction
+are kernel-checked in \texttt{AssemblyP1.OneSidedMomentBound} in the
+equivalent exponential-base form, with zero base allowed. The support-mismatch
+example below is checked in \texttt{AssemblyP1.OneSidedSupportMismatch}.
+The exact asymptotic large-deviation rate in the following remark still
+uses the classical Cram\'er/Sanov result \parencite{cover2006,tsybakov2009}.}
 
 \begin{remark}[The sharp one-sided exponent and a support-mismatch example]
 \label{rem:chernoff-sharp}
