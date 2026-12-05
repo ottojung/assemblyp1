@@ -293,23 +293,29 @@ Precisely when does the source's bidirected physical overlap graph,
 including parallel matches, reversed edges, self-complementary reads,
 and transitive reduction, correspond to the graph and incidence
 conventions used in the formal development?
-We prove spelling preservation for specified reductions, but neither
-identify them with every step of the published construction nor give
-a general equivalence of the physical and oriented flow domains.
+For the raw full-overlap graph, Proposition~\ref{prop:physical-full-overlap}
+establishes a physical-orbit representation with actual DNA tags and
+exact single-genome length-spectrum image. We also prove spelling
+preservation for specified reductions, but do not identify these with
+every step of the published construction.
 
 \item \textbf{Genome spelling versus feasible flow.}
 Under what extra hypotheses does an admissible nonnegative integral
 (or half-integral, where allowed) flow represent a \emph{single}
 circular spelled genome with exactly the stipulated read
 multiplicities?  Balance and vertex lower bounds alone do not supply
-such a realization; the exact relationship among the full flow
-polytope, one closed signed walk, and physical molecule-count vectors
-remains to be characterized.
+such a realization. For integral flows on the raw full-overlap graph,
+connected nonempty positive support and balance are necessary and
+sufficient for a single signed tour on the specified copies; its
+spelling preserves molecule counts (Proposition~\ref{prop:physical-full-overlap}).
+The shorter-overlap, reduced and relaxed domains remain open.
 
 \item \textbf{Optimality under graph reductions and flow relaxation.}
 When can maximizers and \emph{unique} maximizers be transported between
 spelled genomes, physical-edge-orbit flow vectors, visit-count vectors,
-and a transitive-reduced graph?  The proved objective-factorization
+and a transitive-reduced graph?  Proposition~\ref{prop:physical-full-overlap} gives exact optimality
+transport for scores and constraints on the length-spectrum pair in
+the connected integral raw full-overlap domain. Other objective-factorization
 results require specific hypotheses.  In particular, noninjectivity
 of a flow-to-visit map obstructs automatic transport of uniqueness;
 the full reverse-complement MB09 optimizer correspondence
@@ -333,8 +339,12 @@ unique, up to the appropriate rotational or dihedral equivalence,
 when each observation is a reverse-complement \emph{molecule class}
 rather than an oriented word?  Proposition~\ref{prop:rc-p2-ambiguity}
 shows that primitive P2 alone is insufficient for the explicitly
-strand-collapsed law; its correspondence to the historical
-physical molecule experiment remains to be established.
+strand-collapsed law. Proposition~\ref{prop:molecule-sampling}
+identifies this law with the exact canonical molecule count experiment,
+and Proposition~\ref{prop:physical-full-overlap} relates that spectrum
+to connected integral full-overlap flows. A full historical MB09
+correspondence and a positive molecule identifiability criterion
+remain to be established.
 
 \item \textbf{Minimal sufficient side information.}
 For a finite collection of candidate genomes and a specified

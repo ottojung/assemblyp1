@@ -372,6 +372,26 @@ physical-flow correspondence.\par
 \LeanProof{StrandCollapsedIdentifiability}{Family.equal_molecule_laws}\par
 \LeanProof{StrandCollapsedIdentifiability}{Family.not_dihedral}\\
 \addlinespace
+The connected integral raw physical full-overlap flow domain has
+exactly the single-genome length-spectrum image, with optimality
+transport for pair-dependent objectives and constraints
+(Proposition~\ref{prop:physical-full-overlap}).
+& \LedgerStatus{prop-physical-full-overlap}{kernel}; no general reduced or
+half-integral correspondence.\par
+\LeanProof{Headlines}{physical_full_overlap_image_iff}\par
+\LeanProof{Headlines}{physical_full_overlap_optimality}\par
+\LeanProof{BidirectedWeightedEuler}{integral_flow_tour_iff}\par
+\LeanProof{PhysicalOrbitGraph}{enumerated_flow_realization}\par
+\LeanProof{PhysicalGenomeFlow}{genome_flow}\par
+\LeanProof{PhysicalFlowML}{maximizer_iff}\\
+\addlinespace
+Canonical molecule likelihood equals the actual multinomial count
+probability; population equality means equal normalized class laws
+(Proposition~\ref{prop:molecule-sampling}).
+& \LedgerStatus{prop-molecule-sampling}{kernel}.\par
+\LeanProof{Headlines}{molecule_likelihood_is_count_probability}\par
+\LeanProof{Headlines}{molecule_population_maximality}\\
+\addlinespace
 The optimized one-sided likelihood-ratio finite-sample bound improves the
 Hellinger bound and reduces to the restricted moment infimum under support
 containment (Proposition~\ref{prop:chernoff-refinement}); the two infima
@@ -510,8 +530,8 @@ Joint sampling/bridging threshold for a specified statistical estimator.
 Leading constants and finite-size exceptions for the sharp branching rate.
 & \LedgerStatus{open-branching-lower-bound}{open} (Q9).\\
 \addlinespace
-General physical MB09 correspondence, spelling of feasible signed flows,
-optimizer transfer, and molecule-law identifiability.
+Physical MB09 correspondence beyond connected integral raw full overlaps,
+including reduction, relaxation, and positive molecule-law identifiability.
 & \LedgerStatus{open-physical-model}{open} (Q2--Q4, Q6).\\
 \addlinespace
 General finite-sample classification across all candidate models and

@@ -16,6 +16,23 @@
   the placement and molecule refutations in that same full DNA model.
   Concrete certificates are deliberately not exported as headline theorems.
 
+- [PhysicalFlowML.lean](../AssemblyP1/PhysicalFlowML.lean) proves exact
+  equality of length-spectrum images for circular genomes supported on the
+  canonical vertices and connected nonempty integral balanced flows in
+  the raw tagged full-overlap physical-orbit graph. It transports any
+  length-spectrum-dependent objective and constraint. Supporting modules:
+  [BidirectedWeightedEuler](../AssemblyP1/BidirectedWeightedEuler.lean),
+  [PhysicalUnitOverlap](../AssemblyP1/PhysicalUnitOverlap.lean),
+  [PhysicalOrbitFullOverlap](../AssemblyP1/PhysicalOrbitFullOverlap.lean),
+  [PhysicalOrbitGraph](../AssemblyP1/PhysicalOrbitGraph.lean),
+  [PhysicalWalkFlow](../AssemblyP1/PhysicalWalkFlow.lean),
+  and [PhysicalGenomeFlow](../AssemblyP1/PhysicalGenomeFlow.lean).
+  The result is not a general correspondence for MB09 shorter overlaps,
+  transitive reduction, disconnected flow, or half-integral relaxation.
+- [MoleculeLawTransport.lean](../AssemblyP1/MoleculeLawTransport.lean)
+  proves exact molecule likelihood is the probability of the iid
+  canonical count-vector event, and population ties are precisely
+  equal normalized molecule laws.
 - [DNABoundedReadModel.lean](../AssemblyP1/DNABoundedReadModel.lean)
   supplies the exact class likelihood (proved equal to the genome likelihood),
   bounded candidate family, attainment, exponential error bound and almost-sure
@@ -24,7 +41,9 @@
   proves finite-read success is not monotone over the full DNA alphabet.
 - [StrandCollapsedIdentifiability.lean](../AssemblyP1/StrandCollapsedIdentifiability.lean)
   proves the full all-read-length primitive-P2 ambiguity construction.
-  Its normalized observation law is separate from the physical circuit model.
+  Its normalized observation law is now linked to the exact canonical
+  likelihood and to the connected integral raw full-overlap image;
+  the general historical physical circuit model remains distinct.
 - [DNAVariableLengthFamily.lean](../AssemblyP1/DNAVariableLengthFamily.lean)
   proves the entire variable-length family for every additional sample count,
   with exact ratios, complete bridging, empirical-law attainment, and the

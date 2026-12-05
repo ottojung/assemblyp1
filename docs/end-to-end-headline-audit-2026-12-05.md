@@ -30,6 +30,7 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Population maximality and identifiability | population_truth_maximizes, population_tie_iff_same_read_law, primitive_p2_population_theorem, primitive_p2_complete_spectrum_uniqueness, primitive_p2_equal_laws_equal_spectra, primitive_p2_spectrum_gcd_one |
 | Length window and its sharp boundary | one_sided_length_theorem, doubled_length_nonidentifiability |
 | Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
+| Raw full-overlap physical molecule flows and exact likelihood | physical_full_overlap_image_iff, physical_full_overlap_optimality, molecule_likelihood_is_count_probability, molecule_population_maximality |
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
 | Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_ml_arithmetic_admissibility, unrestricted_branching_ml_sharp_admissible, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
 | Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_gcd_one_primitive, spectrum_fibre_singleton, spectrum_fibre_graph_count, spectrum_fibre_graph_singleton, primitive_spectrum_orbit_count, spectrum_fibre_primitive_sum |
@@ -67,9 +68,11 @@ in the paper has a complete independent Lean proof. In particular:
   stationary-total subgroup. Supermultiplicativity then yields matching
   rates on all sufficiently large admissible sizes. Leading constants
   and finite-size exceptions remain open.
-- The observation-only reverse-complement class law is not asserted to
-  coincide with the historical physical-flow model; this is a separate
-  source-model question.
+- The exact canonical molecule experiment and connected integral raw
+  full-overlap physical flows now have a proved length-spectrum and
+  objective correspondence. This is not asserted to cover all historical
+  MB09 flow domains, especially variable overlaps, transitive reduction,
+  disconnected solutions, terminal variables, or half-integral relaxation.
 
 The all-M oriented variable-length construction is now entirely kernel-checked
 using actual samples and genomes, including all three likelihood ratios,
