@@ -1,5 +1,42 @@
 # White-paper verification index
 
+## Unified historical recovery theorem (December 5, 2026)
+
+[HistoricalCompleteSupport.lean](../AssemblyP1/HistoricalCompleteSupport.lean)
+proves the complete-support equivalence for primitive circular genomes
+with 2 ≤ L ≤ G. The forward direction uses the historical literal
+triple condition and strict interleaving. For the reverse direction,
+the existing primitive-P2 overlap multiplicity cap excludes every
+literal long triple, and also excludes two long interleaved pairs
+sharing a middle start: their three distinct starts would spell
+the same (L−1)-window. All short repeat copies are bridged by the
+read immediately preceding them, including across the origin.
+The proof does not change either predicate.
+
+The public DNA headline **historical_full_support_iff_p2** exposes
+this equivalence. **primitive_nonbranching_iff_no_repeated_overlap**
+identifies the graph dichotomy with repeat structure for primitive
+truths. **primitive_complete_support_conjecture_false** strengthens
+the existing complete-support witness to the primitive class.
+
+**historical_bridgeable_likelihood_recovery** combines the fixed-truth
+bridging-complement and known-length joint-error bounds, bounded-length
+exponential error and eventual unique ML, unrestricted truth maximality
+dichotomy and joint strict failure, and geometric-prior eventual unique
+MAP on the actual infinite iid stream. Its assumptions are a primitive
+DNA truth, historical read lengths, and historical bridging of its
+complete support. The existential finite refutation and individual
+attainment claims are separately linked to their own endpoints. No
+uniform growing-genome threshold claim follows. Historical bridging
+is not a filter available to the estimator.
+
+The manuscript now leads with this theorem, organizes the body by
+candidate universe, and separates fixed-truth limits from the
+growing-genome threshold in its answer map. Alternative placement
+predicates, historical flow assumptions, P2-competitor rate refinements,
+and lengthy auxiliary proofs remain in appendices. The owner-approved
+abstract is unchanged.
+
 ## Reader entry points: explicit headline statements and shared read models
 
 - [Headlines.lean](../AssemblyP1/Headlines.lean) is the recommended first

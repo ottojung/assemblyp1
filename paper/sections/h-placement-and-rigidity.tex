@@ -1,0 +1,971 @@
+\section{Alternative predicates, likelihoods, and fixed-support rigidity}
+\label{app:placement-details}
+
+The main text uses the historical matched-string predicate.
+This appendix retains the distinct latent-placement results and
+comparisons with the historical flow model. They are not
+assumptions of the unified theorem.
+
+\subsection{Placement-based conditions}
+\begin{definition}[Information-feasible set $\Is$]
+\label{def:Is}
+A read realization $R$ of $S$ is \emph{information-feasible}, written $R \in
+\Is$, if
+\begin{enumerate}[label=(C\arabic*),leftmargin=*]
+  \item $R$ covers $S$;
+  \item every triple repeat of $S$ is all-bridged;
+  \item of any two interleaved repeats of $S$, at least one is bridged.
+\end{enumerate}
+\statusline{\projchoice{} for the placement-based realization predicate;
+\srcfact{} for the analogous historical three-clause structure, whose coverage
+and bridging quantify matching observed read strings rather than latent starts.}
+\end{definition}
+
+\begin{remark}[Observed read strings versus sampled placements]
+\label{rem:historical-coverage}
+The original coverage condition of \textcite[Supplement, \S6.4, Definition~1]{shomoronyPreprint} is stated in terms
+of observed \emph{read strings}, not their hidden sampled starts, and the
+original bridging condition (Definition~2) counts \emph{matching occurrences}
+of observed reads that strictly straddle selected repeat copies. We write
+$I_s^{\mathrm{match}}$ for this historical three-clause predicate and reserve
+$\Is$ in the original placement-based theorem statements of this manuscript for
+the repository normalization defined above. The two are not identical and are
+incomparable in both directions (Definition~\ref{def:historical-match},
+Proposition~\ref{prop:historical-source}); any passage from a placement-based
+theorem to the historical question requires an explicit mathematical correspondence proof.
+Section~\ref{sec:finite:historical} states the historical predicate as a
+proposition, exhibits the two same-length molecule witnesses that satisfy it,
+and points to its Lean verification.
+\statusline{\srcfact{} for the historical matching-string definitions;
+\projchoice{} for the placement-based variant used by the existing Lean
+library.}
+\end{remark}
+
+A length-$L$ read can bridge a copy of a repeat of length $\ell$ only if
+$\ell \le L-2$: strict extension on both sides requires the repeat to fit
+strictly inside the read. We use this repeatedly.
+
+\begin{remark}[The 2016 graph-uniqueness result is not the circulation rigidity theorem]
+\label{rem:2016-vs-rigidity}
+\textcite{shomorony2016} prove that, under information-feasibility,
+a \emph{particular graph constructed from the observed reads} --- with edge
+multiplicities modified by the read counts --- has a unique Eulerian spelling,
+which equals the true genome. That is a statement about a graph built from the
+\emph{observed} read set $R$. The circulation rigidity theorem of
+this appendix (Theorem~\ref{thm:rigidity}) is a different statement:
+it concerns the graph $X_S$ built from the \emph{complete} length-$L$ spectrum
+of the truth $S$ (all windows, not just observed ones), and asserts that the
+truth's spectrum is the unique \emph{positive circulation} of total $G$ on that
+graph. The two results share the bridging hypothesis but differ in the graph,
+the candidate universe, and the conclusion. Neither is an automatic corollary of the other.
+\statusline{\srcfact{} for the 2016 graph-uniqueness statement
+\parencite[Corollary~1]{shomorony2016}. The separately proved
+circulation-rigidity theorem is \kernelcheck{} under the
+explicit project-level support and realization hypotheses of
+this appendix; those hypotheses are modeling choices,
+not the theorem's proof status.}
+\end{remark}
+
+to the product of per-type binomial probabilities is motivated by the claim
+that ``[a]s the number of trials goes to infinity, the $X_i$ random variables
+become independent''.
+The approximation can be useful in an appropriate rare-category
+or Poissonized regime, where counts can be asymptotically
+independent under additional assumptions. It does
+\emph{not} hold merely by increasing the number of trials at
+fixed read-type probabilities:
+for two equiprobable read types, $X_1+X_2=n$ almost surely and
+$\operatorname{Corr}(X_1,X_2)=-1$ for every $n\ge1$.
+Thus the independent-binomial objective is a
+\paragraph{Count dependence is not eliminated by larger samples.}
+In \parencite[\S6.1]{medvedev2009}, the move from the exact multinomial
+to the product of per-type binomial probabilities is motivated by the claim
+that ``[a]s the number of trials goes to infinity, the $X_i$ random variables
+become independent''.
+The approximation can be useful in an appropriate rare-category
+or Poissonized regime, where counts can be asymptotically
+independent under additional assumptions. It does
+\emph{not} hold merely by increasing the number of trials at
+fixed read-type probabilities:
+for two equiprobable read types, $X_1+X_2=n$ almost surely and
+$\operatorname{Corr}(X_1,X_2)=-1$ for every $n\ge1$.
+Thus the independent-binomial objective is a
+\emph{surrogate} rather than the exact multinomial.
+The example rebuts only an unconditional large-$n$
+independence claim; it does not rule out a justified
+Poisson approximation in a different scaling regime.
+
+
+An \emph{admissible candidate class} specifies the objects over which an
+objective is optimized. For exact genome likelihood these are circular words;
+in Medvedev--Brudno's MB09 they may instead be bidirected flows that
+are not single sequences. The following distinct classes occur below:
+\begin{itemize}[leftmargin=*]
+  \item all nonempty circular words (where the exact objective is defined);
+  \item the same-length class $\{\,D : |D|=|S|\,\}$;
+  \item the project-level \emph{full-overlap support proxy}: circular words
+        $D$ for which $\supp\spec_L(D)=\supp x$ with oriented length-$L$
+        read types. This is a restricted model, not a definition of every
+        historical MB09 flow;
+  \item the source's MB09 \emph{bidirected DNA-molecule flows}:
+        each graph vertex is an observed read molecule (a strand together
+        with its reverse complement), edges represent overlaps of length
+        at least $o_{\min}$, and the transitively reduced graph has
+        vertex-flow lower bound $1$. Such a feasible flow may decompose
+        into multiple walks rather than spell one circular genome
+        \parencite[\S6.2]{medvedev2009};
+  \item the project-level classes P1 and P2 defined in
+        Definition~\ref{def:P1P2}.
+\end{itemize}
+
+These candidate classes must not be identified without a proof. A theorem proved over a restricted class is a restricted result;
+but a \emph{negative} result over a subclass transfers to every superclass
+(Lemma~\ref{lem:negative-transfer}).
+
+\subsection{The two conclusion schemas}
+
+The English phrase ``the maximum-likelihood sequence is the true sequence'' has
+two inequivalent formalizations, and the sources state no tie rule.
+
+\begin{definition}[Maximizer and uniqueness schemas]
+\label{def:schemas}
+Fix an objective $\Lik$, an observation $x$ generated from truth $S$, a
+candidate class $\cands$ containing $S$, and a genome equivalence $\approx$.
+\begin{align*}
+  \weak &: \quad \forall D \in \cands,\quad \Lik(D;x) \le \Lik(S;x);\\
+  \strong &: \quad \weak \ \wedge\ \forall D \in \cands,\quad
+             \Lik(D;x)=\Lik(S;x) \Rightarrow D \approx S.
+\end{align*}
+The weak schema asserts that the truth is \emph{a} maximizer; the strong schema
+adds that \emph{every} maximizer is the truth up to $\approx$.
+\end{definition}
+
+Two facts about the equivalence are forced rather than chosen.
+Cyclic shift must belong to $\approx$ for the strong schema to be satisfiable at
+all (Remark~\ref{rem:cyclic}). And reverse-complement equivalence is forced
+\emph{exactly} when read types are reverse-complement molecule classes: under
+molecule types a candidate and its reverse complement always tie, while under
+oriented read types they need not. The read-type convention and the genome
+equivalence are therefore one coupled choice, not two independent parameters.
+We return to this in Appendix~\ref{app:referents}.
+
+Finally, a strict inequality makes equivalence and tie conventions irrelevant: if
+some candidate has $\Lik(D;x) > \Lik(S;x)$ strictly, then both $\weak$ and
+$\strong$ are false under \emph{every} equivalence and tie convention. The
+kernel-checked witnesses of Section~\ref{sec:finite} are of this strict kind,
+which is why they are robust to the unresolved equivalence choices.
+
+\subsection{The scope of the question}
+
+The source of the likelihood formulation, \textcite[\S6.1]{medvedev2009},
+uses an external estimate of genome length in its separable binomial
+approximation. An earlier version of the Not-So-Greedy work explicitly
+discusses a generalized Hamiltonian cycle of supplied target length
+\parencite[Discussion]{shomoronyPreprint}. That earlier formulation is
+a graph optimization problem, not a statement of maximum likelihood;
+it gives historical motivation for considering a hard length constraint,
+rather than proof that the final open question meant one particular model.
+In particular, the fixed reference $N$ in a likelihood and the constraint
+$|D|=G$ are mathematically different, and the published bidirected
+optimization need not return a single circular sequence.
+
+The counterexamples in Section~\ref{sec:finite} show that neither known
+length nor complete truth observations suffice. To identify a sufficient
+restriction, consider a fixed-length oriented formulation. Given the observed
+support $\mathcal W=\{w:x(w)>0\}$ and supplied length $G$, define
+\[
+  \mathcal C_{G,\mathcal W}
+   =\{[D]: |D|=G,\ \supp\spec_L(D)=\mathcal W\},
+\]
+where brackets denote rotation classes. Equivalently, these are the
+single circular spellings of positive integer circulations of total $G$
+on the observed full-overlap graph. The class is determined by the
+observations and the supplied length. Historical bridging alone does
+not require complete observation of the truth support. However,
+Proposition~\ref{prop:historical-feasible-support} proves that under
+historical bridging, if the observed full-overlap graph is strongly
+connected, that support must be complete.
+
+The corresponding uniqueness result
+(Corollary~\ref{cor:historical-oriented-same-length}) states that if the historical bridging conditions hold and
+$\mathcal C_{G,\mathcal W}$ is nonempty, it consists of exactly
+the truth's rotation class. If the truth support is incomplete,
+the class is empty. Thus truth candidacy is a derived property,
+not an additional hypothesis.
+The conclusion is combinatorial and stronger than likelihood maximality:
+there is only one admissible rotation class, so the ranking cannot depend
+on the score. This formulation is an oriented full-overlap
+specialization, not an identification with the entire historical
+bidirected flow problem.
+
+Two multiplicities
+must be kept apart. \emph{Generative} multiplicity counts the genomes that can
+produce the observed reads with positive probability: the whole rotation class
+always can, and nonrotational genomes can as well whenever the read law fails
+to separate them (Example~\ref{ex:ABAB} is the extreme case of identical read
+laws). \emph{Certificate} multiplicity counts the rotation classes on which the
+source's strong guarantee holds for those same observations, and the
+reconstruction theorem forces this to be a singleton: the construction is a
+function of the observed reads alone, so its output is fixed by the data.
+
+\begin{proposition}[The strong guarantee is a property of the observations]
+\label{prop:strong-guarantee-singleton}
+Fix an observed read set $R$ with distinct read strings $\mathcal W$, and
+suppose the Not-So-Greedy construction applied to $R$ has a unique Eulerian
+spelling up to rotation; write $[G^\ast(R)]$ for that class. If a circular
+genome $g$ satisfies the source's full model assumptions and
+$I_s^{\mathrm{match}}(g,\mathcal W)$, then $[g]=[G^\ast(R)]$. Consequently at
+most one rotation class satisfies the strong guarantee for the same
+observations.
+\end{proposition}
+\begin{proof}
+The construction is a deterministic function of $\mathcal W$ alone, and its
+unique Eulerian spelling up to rotation is $[G^\ast(R)]$. Applying the source
+theorem with $g$ as the truth identifies $[G^\ast(R)]$ with $[g]$. Hence any
+two genomes satisfying the predicate have equal rotation classes.
+\end{proof}
+\statusline{The unique-spelling guarantee is the \srcfact{} published 2016
+reconstruction result \parencite{shomorony2016}, an external premise; the singleton
+conclusion is kernel-checked conditional on that premise, and it constrains
+certificate multiplicity only --- it does not claim
+that only one genome can \emph{generate} the reads. Once that reconstruction
+interface is assumed, the downstream conditional-posterior and constrained-MAP
+conclusions are \kernelcheck{}, conditional on the
+external decoder-correctness premise; they do not prove
+the published reconstruction interface. The exact
+declarations are indexed in \path{docs/verification.md}.}
+
+\subsection{Two different statistical questions}
+\label{sec:two-questions}
+
+Let $\mathcal C$ be a finite set of candidate genome rotation classes containing
+$S$, with prior $\pi(g)$, and let $r$ be the observed data.
+Write $F(g,r)$ for the historical bridging predicate evaluated on $g$ against
+the observed read strings. The precise conditional experiment has weights
+\[
+  \Pr(g,r,F) \;=\;
+  \pi(g)\,P_g(r)\,\mathbf 1_{\{F(g,r)\}}.
+\]
+These weights encode \emph{both} structural feasibility and the requirement
+that the candidate could generate the reads. It would be incorrect to infer
+from the reconstruction theorem that the bare predicate $F(g,r)$ has a
+singleton fiber: a genome inconsistent with an observed read may satisfy $F$.
+
+\paragraph{Question A (conditional).}
+Condition on $E=\{F(S,R)\}$ in the generative experiment. For a realized
+$r$ of positive conditional probability, restrict posterior support to
+\[
+ \mathcal C^+(r)
+ =\{g\in\mathcal C:\pi(g)P_g(r)>0,\ F(g,r)\}.
+\]
+If every $g\in\mathcal C^+(r)$ satisfies the source theorem's model
+assumptions, Not-So-Greedy applied to those very reads spells each such $g$.
+Its deterministic output is unique, hence $\mathcal C^+(r)\subseteq[S]$.
+As $S$ has positive conditional weight on its realized event, the support is
+exactly the truth's rotation class. Every MAP rule for this conditional model
+therefore reconstructs that class. This conclusion relies on
+$P_g(r)>0$ and is \emph{not} an unrestricted likelihood result.
+
+\paragraph{Question B (unconditional).}
+Assume $F(S,r)$ and compare $P_D(r)$ with $P_S(r)$ across a specified
+candidate universe, without multiplying by $\mathbf 1_F$.
+On the ordinary same-length circular candidate universe the truth can
+lose strictly, including under the source's own matched-string bridging
+predicate. The fixed-length full-overlap restriction to
+$\mathcal C_{G,\mathcal W}$ restores uniqueness whenever it is nonempty.
+Section~\ref{sec:finite} establishes these boundaries. The event $E$ depends on the unknown truth and
+must not be treated as an observable filter available to ordinary ML.
+
+\begin{remark}[The converse, tie handling, and posterior certainty]
+\label{rem:bayes-certificate}
+Theorem~\ref{thm:bayes-optimal} is an exact \emph{certificate}, not merely a
+sufficiency statement: for finite real joint mass $J(\theta,x)$, a deterministic
+rule is Bayes-optimal precisely when it is \emph{pointwise} MAP, returning a
+joint-mass maximizer at every sample. A rule that is not pointwise MAP strictly
+loses prior-averaged success; on a tie two distinct rules can both be optimal, so
+optimality does not by itself force a unique answer, while at a sample with a
+\emph{strict} maximizer the optimal choice is forced and unique. For nonnegative
+joint mass and positive predictive probability, the conditional posterior
+equals $1$ at a candidate exactly when every candidate of positive joint mass
+equals it; the positive-mass hypothesis is essential, and zero-mass samples are
+handled separately.
+\end{remark}
+
+
+\paragraph{Rotation classes and the choice of prior.}
+The prior is a prior on \emph{equivalence classes}, not on literal spellings.
+A uniform prior over circular words would instead weight each class in
+proportion to its orbit size, which is $n$ for a primitive length-$n$ word but
+smaller for a word with a shorter period; that asymmetry is an artifact of the
+representation, not of the data (Remark~\ref{rem:cyclic}). We therefore take the
+uniform prior over rotation classes, the symmetric choice under which ML is the
+prior-average optimum. That MAP and ML coincide for the exact iid read
+likelihood under the uniform prior on rotation classes is kernel-checked;
+the circular oriented read model and uniform start sampling are external
+modeling inputs (formal proof in \path{docs/verification.md}). This is a modeling choice, not a theorem: with a
+nonuniform prior or a different loss the prior-average optimum is MAP for that
+prior and loss, and the ML rule is no longer claimed optimal. The theorem says
+nothing about a \emph{fixed} truth, where the relevant question is instead
+identifiability (Section~\ref{sec:population}) and its finite-sample
+approximation (Section~\ref{sec:finite}).
+
+\begin{remark}[Infallibility on a truth-dependent event is not Bayes optimality]
+\label{rem:map-vs-infallible}
+Let $E=\{(S,a),(D,b)\}$ be a truth-dependent event and let a rule $\delta_E$ be
+\emph{correct by construction} on $E$ ($a\mapsto S$, $b\mapsto D$). With a
+uniform prior and $P_S(a)=\tfrac14$, $P_S(b)=\tfrac34$, $P_D(a)=\tfrac34$,
+$P_D(b)=\tfrac14$, the rule $\delta_E$ has prior-averaged success
+$\tfrac14$, whereas the unconstrained MAP rule --- which returns $D$ on $a$ and
+$S$ on $b$ --- succeeds with probability $\tfrac34$. Being infallible on $E$ is
+a conditional guarantee, not a prior-average one, and an $R$-only rule need not
+know that $E=F(S,R)$. This is precisely how the finite counterexamples coexist
+with Theorem~\ref{thm:bayes-optimal}. The two accuracies $\tfrac14$ and
+$\tfrac34$, and the strict inequality between them, are kernel-checked;
+see \path{docs/verification.md} for the declarations.
+\end{remark}
+
+The theorem concerns the \emph{prior average}, not optimality for every
+fixed truth. It applies to the true joint likelihood, not automatically to
+the independent-binomial surrogate of Definition~\ref{def:likelihoods}.
+A uniform positive prior is sufficient for ML and MAP to coincide, but not
+necessary: on a restricted observation family the candidate-dependent
+likelihood ratios may never cross prior thresholds, so nonuniform priors can
+share the ML argmax on every observable sample.
+Additional independent observations cannot reduce the \emph{optimal
+prior-average} reconstruction probability, because the decision rule can
+ignore them \parencite{berger1985}. Per-truth success can nevertheless oscillate,
+as Proposition~\ref{prop:nonmonotone} demonstrates.
+
+
+
+The finite-sample recovery and one-sided large-deviation calculations
+are developed in Appendix~\ref{app:decision-bounds}. They sharpen
+bounds without changing the central distinction between a
+truth-dependent reconstruction certificate and unrestricted ML.
+
+\subsection{A worked example, and six claims that must not be conflated}
+\label{sec:five-claims}
+
+The statements above are logically independent, and a small example makes the
+independence vivid before the assembly-specific instances.
+
+\begin{example}[Prior-average optimality without pointwise success]
+\label{ex:worked-bayes}
+Let $\Theta=\{S,D\}$ with uniform prior $\pi(S)=\pi(D)=\tfrac12$, and let a
+single observed read type take values in $\{a,b\}$ with $P_S(a)=\tfrac34$ and
+$P_D(a)=\tfrac12$. Then $\pi(S)P_S(a)=\tfrac38$ and
+$\pi(D)P_D(a)=\tfrac14$, so MAP --- and, by uniformity of the prior, ML ---
+returns $S$ on $a$ and $D$ on $b$. Its prior-averaged success is
+$\tfrac12\cdot\tfrac34+\tfrac12\cdot\tfrac12=\tfrac58$, which is optimal
+(Theorem~\ref{thm:bayes-optimal}). Yet when the truth is $S$ and the
+observation is $b$ --- an event of probability $\tfrac14$ --- the rule returns
+$D$ and is wrong. Prior-average optimality therefore coexists with a
+positive-probability pointwise failure. This is an elementary direct
+computation, not a new theorem.
+\end{example}
+
+The assembly analogues of the two directions are: Example~\ref{ex:ABAB}
+realizes the stronger failure in which two candidates have \emph{identical}
+read laws, so no rule can beat chance (a failure of identifiability), whereas
+the historical witnesses $W_1,W_2$ realize strict pointwise failure while the
+population laws remain identifiable. The six notions are collected below with
+their exact quantifiers, hypotheses, and evidence.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Six notions that the phrase ``the maximum-likelihood sequence is the
+true sequence'' can denote.}
+\label{tab:claims}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
+\toprule
+Notion & Scope / quantifier & Hypothesis & Conclusion & Evidence\\
+\midrule
+Conditional reconstruction (Question~A)
+  & each realized $R$ with $F(S,R)$ and $P_S(R)>0$
+  & candidate set restricted to the feasible fiber; source model assumptions
+  & positive-weight feasible fiber is one rotation class; conditional MAP returns truth
+  & 2016 reconstruction theorem; conditional MAP proved given that
+    external decoder premise (proof index)\\
+\addlinespace
+Prior-average Bayes optimality
+  & for every finite $n$, averaged over truth $\sim\pi$ and data $\sim P_\theta$
+  & finite classes, correct model, specified prior, zero-one loss
+  & MAP/ML maximizes prior-average success (and every optimal deterministic rule is pointwise MAP)
+  & classical decision theory \parencite{berger1985};
+    checked finite-model endpoint in the proof index\\
+\addlinespace
+Pointwise finite-sample failure
+  & exists a truth $S$, realized $R$, competitor $D$
+  & historical bridging predicate; source read types
+  & $\Lik(D;R)>\Lik(S;R)$
+  & kernel-checked oriented witnesses (Thm.~\ref{thm:cex-historical-oriented-extra-support}, Prop.~\ref{prop:cex-historical-oriented-partial}) and $W_1,W_2$\\
+\addlinespace
+Identifiability
+  & law level; $n\to\infty$
+  & primitive-P2, rigidity, or nonbranching hypotheses
+  & read laws distinct modulo rotation; spectrum unique
+  & kernel-checked for population, rigidity and nonbranching;
+    the exact totient fibre count and BEST evaluation (Thm.~\ref{thm:fibre-count}) are kernel-checked\\
+\addlinespace
+Limiting consistency
+  & as $n\to\infty$ over $n$ iid reads
+  & finite, pairwise-distinguishable candidate family
+  & exact-ML error $\le\sum_{D}\rho(p_S,p_D)^n\to0$
+  & kernel-checked; explicit size Cor.~\ref{cor:explicit-sample-size}\\
+\addlinespace
+Unrestricted ML maximality dichotomy
+  & each fixed truth, as $n\to\infty$
+  & oriented exact iid reads; candidate length unrestricted
+  & Truth is a maximizer with probability tending to zero if branching,
+    and to one exponentially if nonbranching; not unique across lengths
+  & kernel-checked Thm.~\ref{thm:unrestricted-branching-rate} and
+    Prop.~\ref{prop:unrestricted-nonbranching-converse}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent
+The proof-status index \path{docs/verification.md} gives the exact
+checked declarations for each row. The first row still assumes the
+external reconstruction interface; the remaining distinctions concern
+different statistical questions rather than alternative tie rules.
+
+The rows are independent at the level of their quantifiers: prior-average
+optimality (row~2) does not exclude pointwise failure (row~3); identifiability
+(row~4) is a law-level statement that neither forbids finite-sample reversals
+nor follows from a reconstruction guarantee (row~1); and limiting consistency
+(row~5) is an asymptotic statement over an identifiable family, distinct from
+the population theorem's distribution-level maximizer claim. Row~5 does use
+identifiability (row~4) as a hypothesis, so it is not independent of that row;
+what it adds is the finite- and infinite-sample link that neither row~4 nor
+row~2 supplies. Row~6 treats the different, unrestricted-length
+universe: maximality of the truth becomes unlikely under branching
+support and likely under nonbranching support; uniqueness across
+genome lengths does not follow.
+
+\paragraph{Proof-to-claim support matrix.}
+Appendix~\ref{app:ledger} distinguishes kernel-checked theorems,
+conditional results, paper proofs, independently verified computations,
+published premises, and open questions. Table~\ref{tab:ledger} links each
+formalized claim to the exact Lean declarations at the manuscript revision.
+A conditional result does not certify the external reconstruction premise.
+This keeps the two questions of Section~\ref{sec:two-questions} distinct.
+
+\subsection{Finite and population conclusions}
+
+\begin{counterexample}[Two historical same-length likelihood reversals]
+\label{ex:W1W2}
+Under the historical $I_s^{\mathrm{match}}$ predicate and the source's
+reverse-complement molecule read types, $S=AAATAT$ loses to $D=AAAAAT$
+at $L=3$ under the exact and fixed-$N$ binomial objectives (ratios $3$
+and $5$), while $S=ATATACAC$ loses to $D=ATACACAC$
+(ratios $3/2$ and $9/5$). All are same-length MB09 flows, and
+the latter witness also satisfies per-occurrence feasibility. These are
+strict finite-sample statements, not failures of population identifiability.
+The certificates and exact observations are in
+Theorems~\ref{thm:cex-historical-W1}--\ref{thm:cex-historical-W2}.
+\end{counterexample}
+
+\paragraph{Conditional same-length structural rigidity (preview).}
+Under the project's placement-based $\Is$, oriented read types, equal
+candidate length, and genuine MB09 candidacy of the truth and
+competitor, every candidate has the truth's complete spectrum and is
+a cyclic rotation of it. Every spectrum-based score therefore ties.
+This is a rigidity and identifiability theorem
+(Theorem~\ref{thm:rigidity}, Corollary~\ref{cor:same-length-rotation}),
+not a likelihood-specific inequality. Truth candidacy is necessary
+for the weaker sampled-placement predicate:
+$AABB\to ABAB$ is a same-length strict counterexample without it.
+For the historical matched-string predicate, by contrast,
+full-overlap feasibility forces truth candidacy
+(Proposition~\ref{prop:historical-feasible-support}).
+Equal length is independently necessary: $AAATT\to AAAATT$ is a
+variable-length counterexample even with full observed support
+(Theorem~\ref{thm:cex-variable-length}).
+
+\paragraph{Population uniqueness (preview).}
+The true genome maximizes population expected log-likelihood over
+every class containing it. Within the primitive-P2 oriented class
+the maximizer is unique up to rotation
+(Lemma~\ref{lem:gibbs}, Theorem~\ref{thm:population}).
+
+The population theorem does not assert that every finite sample favours
+the truth. Conversely, the finite counterexamples do not contradict
+Bayes-optimality or asymptotic recovery on the identifiable primitive-P2
+class. The modeling and source-referent distinctions are documented in
+Appendices~\ref{app:modeling} and~\ref{app:referents}.
+
+\subsection{Same-length oriented circulation rigidity}
+
+This subsection states a \emph{project-level} circulation rigidity theorem.
+It is not a restatement of the 2016 Not-So-Greedy result: the 2016 theorem
+concerns a graph built from the \emph{observed reads} with edge-multiplicity
+modification and its unique Eulerian spelling, whereas the theorem below
+concerns the graph $X_S$ built from the \emph{complete} length-$L$ spectrum of
+the truth and asserts uniqueness of the positive circulation (Remark~\ref{rem:2016-vs-rigidity}).
+The two results share the bridging hypothesis but differ in the graph, the
+candidate universe, and the conclusion.
+
+We work under the strict oriented single-strand convention: read types are the
+oriented length-$L$ windows of $S$ with no reverse-complement collapse, and a
+genuine same-length \emph{spelled candidate} in our oriented
+full-overlap MB09 proxy is a single circular word $D$ of length
+$G=|S|$ with $\supp\spec_L(D)=\supp\spec_L(S)$.
+Calling the candidate \emph{genuine} excludes disconnected
+flows that do not spell a single genome; this oriented proxy
+is not identified with the full physical bidirected MB09 model. These restrictions ---
+oriented reads, equal candidate length, and the full-overlap support proxy ---
+are \projchoice{} specifications of this paper; the known-length choice
+has the historical motivation discussed in Section~\ref{sec:open}, but
+the published sentence does not fix the full candidate class. The
+counterexamples in Section~\ref{sec:finite:length} show why equal length
+is essential;
+$AABB\to ABAB$ independently demonstrates the need for truth candidacy
+under the weaker sampled-placement predicate; the historical predicate
+will instead allow us to derive it from full-overlap feasibility.
+
+\begin{lemma}[Same-length spelled candidates are positive circulations]
+\label{lem:reduction}
+The spectra of same-length circular candidates $D$ satisfying
+$\supp\spec_L(D)=\supp\spec_L(S)$ are exactly
+the positive integral circulations of total $G$ on $X_S$.
+\end{lemma}
+
+\begin{proof}[Sketch]
+A circular word $D$ of length $G$ has a balanced positive spectrum of total $G$;
+under the stated complete-support equality it is such a circulation. Conversely a positive
+circulation on a strongly connected balanced multigraph makes it Eulerian, so an
+Eulerian circuit spells a circular word $D$ of length $G$ with
+$\spec_L(D)=f$. The rigidity theorem below proves uniqueness on the larger
+circulation set, so it covers the spelled-circuit subclass a fortiori.
+\end{proof}
+
+\begin{theorem}[Short-repeat rigidity]
+\label{thm:short-repeat}
+If every length-$(L-1)$ window of $S$ occurs at most twice, then
+$A=\spec_L(S)$ is the unique positive circulation of total $G$ on $X_S$.
+\end{theorem}
+
+\begin{proof}
+Let $F$ be a positive circulation of total $G$ and $\delta=F-A$, a circulation
+with $\sum_w\delta(w)=0$. Let $E(X_S)$ denote the edge set of the
+support graph. Since $A(w)\le$ (occurrences of
+$\operatorname{prefix}_{L-1}(w))\le 2$ and $F(w)\ge 1$, we have
+$\delta(w)\ge-1$ on every edge.
+
+Suppose $\delta\ne 0$. Then $N=\{w:\delta(w)<0\}$ is nonempty, and on $N$ we
+have $\delta(w)=-1$, $A(w)=2$, $F(w)=1$. Take $w\in N$ with tail $v$. As
+$A(w)=2$ and $\mathrm{out}_A(v)\le 2$, $w$ is the only outgoing edge at $v$, so
+$\mathrm{out}_\delta(v)=-1$ and balance gives $\mathrm{in}_\delta(v)=-1$. Each
+incoming edge has $\delta\ge-1$; if $v$ had two incoming edges they would each
+have $A=1$ and hence $\delta\ge0$, contradicting $\mathrm{in}_\delta(v)=-1$. So
+$v$ has a single incoming edge $e$ with $A(e)=2$, $\delta(e)=-1$, i.e.\ $e\in N$.
+The symmetric argument at the head of $w$ shows every edge incident to a node
+touched by $N$ lies in $N$; thus no edge in $E(X_S)\setminus N$ is incident to any
+vertex touched by $N$. Strong connectivity forces $N=\emptyset$ or
+$N$ to contain all edges; the latter gives $\sum_w\delta(w)=-|E(X_S)|<0$, contradicting
+$\sum_w\delta(w)=0$. Hence $\delta\ge0$, and a nonnegative circulation with
+$\sum_w\delta(w)=0$ is zero.
+\end{proof}
+
+For primitive truths, the bridging condition supplies the hypothesis of
+Theorem~\ref{thm:short-repeat}; periodic truths require a separate argument. We record the two extension lemmas that transfer bridging
+into short-repeat structure.
+
+\begin{lemma}[Primitive extension]
+\label{lem:primitive-extension}
+Let $S$ be primitive and suppose some length-$(L-1)$ window occurs at least three
+times. Then $S$ has a triple repeat of length at least $L-1$.
+\end{lemma}
+
+\begin{proof}[Sketch]
+Choose three starts carrying the same length-$(L-1)$ window and extend the three
+copies in both directions as long as all three remain equal. The process cannot
+reach length $G$, since three equal length-$G$ windows would make $S$ invariant
+under a nonzero shift, contradicting primitivity. At termination the preceding
+symbols are not all equal and the following symbols are not all equal, which is
+exactly the three-copy maximality condition; the length is at least $L-1$.
+\end{proof}
+
+\begin{lemma}[Periodic extension]
+\label{lem:periodic-extension}
+Let $S=P^k$ with minimal period $p<G$ and suppose some factor of $P$ of length at
+least $L-1$ occurs at least twice in the circular word $P$. Then $S$ has a triple
+repeat of length at least $L-1$.
+\end{lemma}
+
+\begin{proof}[Sketch]
+A repeated factor of $P$ of length at least $L-1$ occurs at least four times in
+$S$. Extending its two occurrence families maximally in both directions is
+uniform by $p$-periodicity and cannot reach length $G$, because that would make
+$r_2-r_1$ a period of $S$ and hence a smaller period of $P$. At termination the
+three-copy maximality condition holds for any three occurrences meeting both
+families.
+\end{proof}
+
+A length-$L$ read bridges a copy of a repeat of length $\ell$ only if
+$\ell\le L-2$. Hence $R\in\Is$ forbids every triple repeat of length
+$\ge L-1$. Combining this with the extension lemmas yields the main theorem.
+
+\begin{theorem}[Rigidity under $\Is$]
+\label{thm:rigidity}
+If $S$ admits a read realization $R\in\Is$, then $A=\spec_L(S)$ is the unique
+positive circulation of total $G$ on $X_S$.
+\end{theorem}
+
+\begin{proof}
+If $S$ is primitive: $R\in\Is$ gives no triple repeat of length $\ge L-1$; by
+Lemma~\ref{lem:primitive-extension} no length-$(L-1)$ window occurs three times;
+Theorem~\ref{thm:short-repeat} applies. If $S=P^k$ with minimal period
+$p<G$: by Lemma~\ref{lem:periodic-extension} every factor of $P$ of length
+$\ge L-1$ occurs at most once, so the $p$ length-$L$ and length-$(L-1)$ windows
+of $P$ are pairwise distinct and $X_S$ is a single directed $p$-cycle with
+$A(w)=k$ on every edge. A positive circulation on a directed cycle is constant
+by balance, and total $G=kp$ forces the value $k$, so $B=A$.
+\end{proof}
+
+\begin{corollary}[No strict same-length MB09 counterexample]
+\label{cor:same-length-zero}
+Suppose $R\in\Is$ and the truth is MB09-admissible, so
+$\supp x=\supp\spec_L(S)$. Then every same-length MB09 spelled candidate
+$D$ satisfies $\spec_L(D)=\spec_L(S)$, and for every objective that is a function
+of $(\spec_L(D),x)$,
+\[
+  \frac{\Lik(D;x)}{\Lik(S;x)}=1 .
+\]
+There is no strict same-length counterexample for any $G$, $L$, or alphabet.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:rigidity} the only positive circulation of total $G$ on
+$X_S$ is $A$, so every same-length spelled candidate has spectrum $A$. Both
+objectives depend on the candidate only through its spectrum, and the
+observation is common, so the scores coincide.
+\end{proof}
+
+Only the triple-repeat clause of $\Is$ feeds the spectrum-rigidity and
+no-strict-counterexample conclusions; the interleaved-repeat and coverage clauses
+are not needed there. Corollary~\ref{cor:same-length-rotation} below does use the
+interleaved clause, since it invokes the complete-spectrum uniqueness input of
+Definition~\ref{def:P1P2}. Here Ukkonen's full condition at
+$K=L-1$ means no triple repeat of length at least $L-1$ and
+no interleaved repeat pair with both constituents that long
+(Definition~\ref{def:P1P2} and Theorem~\ref{thm:BBT}).
+
+\subsubsection{The maximizer theorem in this setting}
+
+The rigidity theorem proves spectrum equality, which forces a tie for
+every spectrum-based objective. The maximizer theorem below explicitly
+\emph{assumes} MB09 candidacy of the truth and competitor:
+it does not derive truth candidacy from bridging.
+
+\begin{theorem}[Same-length maximizer, oriented read types, full $\Is$]
+\label{thm:maximizer}
+Let $S$ be a circular word of length $G$, and let the realized read placement
+set $R$ (the set of starts at which reads were actually drawn) be information
+feasible, $R\in\Is$. Suppose the truth is a genuine MB09 candidate for the
+observed read set, and let $D$ be any same-length genuine MB09 candidate for the
+same observation. Then, for both the exact
+Medvedev--Brudno multinomial and the §6.1 binomial approximation at $N=G$,
+\[
+  \Lik(D;x) = \Lik(S;x).
+\]
+\end{theorem}
+\begin{proof}[Proof sketch]
+The exact realized-start feasibility condition forbids
+length-$(L-1)$ triple repeats, so Theorem~\ref{thm:rigidity}
+identifies the complete spectrum of $S$ as the only positive
+circulation of total $G$ on its full-overlap support graph.
+Genuine candidacy of both $S$ and $D$ supplies the shared support,
+and equal length gives the same total $G$; hence
+$\spec_L(D)=\spec_L(S)$. Both objective functions depend on the
+candidate through these multiplicities, so their scores tie.
+The statement makes no claim about candidates lacking the
+same support.
+\end{proof}
+
+The hypotheses deliberately go beyond the historical source: $2 \le L \le G$,
+the project's sampled-placement $\Is$, oriented reads, equal-length genomes,
+and genuine \S6.2 spelled candidacy of both truth and competitor. This theorem
+does not claim that the historical matching-string predicate
+$\Is^{\mathrm{match}}$ implies these project-specific assumptions. There is no long-triple-repeat premise, no primitivity or period
+premise, and no ``escape'' or culprit hypothesis; $\Is \Rightarrow \neg
+\textsc{LongTripleRepeat}$ is a consequence proved inside the chain. The start
+set is the \emph{range} of the realization, not a superset: because every clause
+of $\Is$ is a ``some $r \in R$ does \dots'' or a coverage condition, a start set
+$R \supseteq \range\rho$ that contains starts at which no read was drawn is a
+strictly weaker hypothesis, and the theorem is stated using only the actually realized starts.
+For genuine same-length candidates with truth candidacy, cyclic-rotation
+uniqueness is proved in the Lean kernel, without assuming an external complete-spectrum uniqueness
+theorem as an axiom (Corollary~\ref{cor:same-length-rotation}).
+
+\kernelcheck{}
+
+\subsubsection{The MB09 acceptance boundary is a separate question}
+
+Theorem~\ref{thm:maximizer} requires \emph{both} the truth and the competitor to
+be genuine MB09 candidates. Dropping the conjunct on the truth is a different
+statement, and it is false at equal length: with $S=AABB$ ($G=4$, $L=2$) and the
+realized reads $AB,BA$ at starts $1,3$, full $\Is$ holds, while the same-length
+genome $ABAB$ is a genuine MB09 spelled-circuit candidate whose exact
+likelihood is $1/2$ against the truth's $1/8$ (both include the
+multinomial coefficient $\binom{2}{1,1}=2$). So the MB09 candidate
+restriction does not rescue the maximum-likelihood claim unless the truth is
+itself admissible, which is precisely what distinguishes the molecule-class
+witnesses below from this positive row.
+
+\kernelcheck{}
+
+\begin{corollary}[Uniqueness up to rotation on the truth-admissible same-length row]
+\label{cor:same-length-rotation}
+Under the hypotheses of Corollary~\ref{cor:same-length-zero}, every same-length
+MB09 spelled candidate $D$ is a cyclic rotation of $S$. Consequently the
+truth is not merely a maximizer on this row: it is the unique maximizer up to
+cyclic rotation.
+\end{corollary}
+
+\begin{proof}
+The bridging condition excludes triple repeats of length at least $L-1$
+and interleaved repeat pairs violating Ukkonen's condition at $K=L-1$.
+By Corollary~\ref{cor:same-length-zero}, every candidate has the
+truth's complete length-$L$ spectrum.
+
+For a primitive truth, complete-spectrum uniqueness follows from
+the internally verified primitive-P2 support-descent argument.
+For a periodic truth $S=P^k$ with minimal period $p<G$, the
+periodic-extension argument in Theorem~\ref{thm:rigidity} shows
+that its support graph is a single directed $p$-cycle; traversal
+spells only rotations of $S$. Thus in either case every candidate
+with the same complete spectrum is a rotation of $S$.
+The classical Theorem~\ref{thm:BBT} records the corresponding
+complete-spectrum principle, but the uniqueness argument
+used here is independently kernel-checked without assuming
+that classical theorem as an axiom.
+\end{proof}
+
+\kernelcheck{}
+
+\begin{proposition}[Beatability criterion]
+\label{prop:beatability}
+Fix $S,L$ and an observation $x$ with $\supp x=\supp\spec_L(S)$, and write
+$A=\spec_L(S)$. If $A$ is the unique positive circulation of total $G$ on
+$X_S$, the truth ties every same-length spelled candidate. If $F\ne A$ is
+another positive circulation of total $G$, choose $w_0$ with $F(w_0)>A(w_0)$ and
+put $x_M=x+M e_{w_0}$. Then the \emph{exact multinomial} likelihood ratio is
+$\mathrm{ratio}_0\cdot(F(w_0)/A(w_0))^M$, which exceeds $1$ for
+all sufficiently large $M$. In the fixed-$N$ binomial surrogate the
+multiplier is instead
+\[
+Q_{w_0}=\frac{F(w_0)}{A(w_0)}
+\prod_{v\ne w_0}\frac{N-F(v)}{N-A(v)}.
+\]
+On the interior binomial domain ($0\le A(v),F(v)<N$ for every $v$),
+this ratio formula is valid. Its strict amplification from a positive
+base ratio requires $Q_{w_0}>1$;
+the exact multiplier alone does not prove the binomial conclusion.
+\end{proposition}
+
+Thus non-rigidity allows exact same-length likelihood reversals for
+some observations. Under $\Is$, the stated support and candidacy
+hypotheses rule this mechanism out. The minimum
+same-length non-rigid pair, found by exact search, is $S=AAAAB$,
+$D=AABAB$ ($G=5$, $L=2$); its truth carries a long triple repeat and is
+therefore not $\Is$-admissible. Skirting the triple-repeat clause is precisely
+what permits the multiplicity reallocation.
+\kernelcheck{}
+
+\subsection{Negative results transfer; positive results do not}
+
+\begin{lemma}[Negative transfer]
+\label{lem:negative-transfer}
+Let $\Lik(\cdot;x)$ be an objective defined on a candidate class $\cands$, let
+$\cands'\subseteq\cands$, and let $S,D\in\cands'$. If
+$\Lik(D;x) > \Lik(S;x)$ then $S$ is not a maximizer of $\Lik(\cdot;x)$ over
+$\cands$.
+\end{lemma}
+
+\begin{proof}
+$D\in\cands$ is a candidate with strictly larger value than $S$, so the maximum
+over $\cands$ exceeds $\Lik(S;x)$.
+\end{proof}
+
+The converse fails: a positive result over a restricted class does not imply the
+same over a superclass, because the superclass may contain a better candidate.
+This asymmetry is why a same-length \emph{negative} witness that is
+candidate-set closed settles the unrestricted question negatively, while a
+same-length \emph{positive} theorem is a restricted result unless the restriction
+is itself source-justified.
+
+\subsection{Strict finite counterexamples: empirical read reweighting}
+
+The following additional counterexamples isolate the effects of empirical
+reweighting under other predicates or objectives. Each witness is strict,
+hence robust to unresolved equivalence and tie conventions.
+
+The mechanism is the same in every witness. The exact objective scores the
+\emph{observed} read-type frequencies: a candidate is rewarded for assigning
+high probability to the types that were sampled often. A competitor can
+therefore improve its score by reallocating multiplicity toward
+over-represented observed types --- weighting the spectrum toward the types
+the sample happened to favor --- while the bridging constraint on the
+realized reads is still satisfied. This is ordinary finite-sample fluctuation,
+not a paradox: the sample is unrepresentative, and likelihood ranks candidates
+by how well they fit the sample, not the population.
+
+\begin{theorem}[Exact-multinomial counterexample over all circular candidates]
+\label{thm:cex-exact}
+Let $\Alphabet=\{A,B\}$, $L=3$, and let the truth be
+\[
+  S=AAABB \quad (G=5),
+\]
+with realized starts $0,1,4$, so the observed reads are $\{AAA,AAB,BAA\}$, each
+once. Let
+\[
+  D=AAAAB \quad (|D|=5).
+\]
+Then $R\in\Is$ holds non-vacuously, and
+\[
+  \frac{\Lik_{\mathrm{ex}}(D;x)}{\Lik_{\mathrm{ex}}(S;x)} = 2 > 1 .
+\]
+Consequently the truth is not a maximizer for the exact multinomial over all
+circular candidates, so both the maximizer and uniqueness schemas are false for
+this objective.
+\end{theorem}
+
+\begin{proof}
+The spectra on the observed types are $\spec_3(S)=(AAA:1,AAB:1,BAA:1)$ and
+$\spec_3(D)=(AAA:2,AAB:1,BAA:1)$; $\spec_3$ has total $5$ for both. The
+multinomial coefficient $\binom{3}{1,1,1}=6$ is common, and all candidates have
+length $5$, so
+\[
+  \Lik_{\mathrm{ex}}(S;x)=6\cdot(1/5)^3=\frac{6}{125},\qquad
+  \Lik_{\mathrm{ex}}(D;x)=6\cdot(2/5)(1/5)(1/5)=\frac{12}{125}.
+\]
+For $\Is$: the starts cover all five positions; the three $A$'s at positions
+$0,1,2$ form a maximal length-$1$ triple repeat, bridged respectively by the
+reads at starts $4,0,1$; and no two maximal repeat pairs have four alternating
+starts, so the interleaved clause is vacuous. The all-bridged triple-repeat
+clause is therefore genuinely exercised. The strict inequality transfers to all circular candidate lengths
+by Lemma~\ref{lem:negative-transfer}; that lemma does not require equal lengths. \kernelcheck{}
+\end{proof}
+
+Repeating the start-$0$ read $k$ times gives the observed multiset
+$\{AAA^k,AAB,BAA\}$ and ratio $2^k$, so the failure is a one-parameter family,
+not a coincidental tie. A second, independent same-length instance with a
+larger separation is $S=AAABCBC$, $D=AAAAABC$ ($G=7$, $L=3$), realized starts
+$(0,0,0,1,2,5,6)$ and observed $x=\{AAA:3,AAB:1,ABC:1,BCA:1,CAA:1\}$, for which
+$\Lik_{\mathrm{ex}}(D;x)/\Lik_{\mathrm{ex}}(S;x)=27$ and $\Is$ holds
+non-vacuously (coverage, the all-bridged maximal length-$1$ triple repeat at
+$(0,1,2)$, and no interleaved pair).
+
+
+\begin{theorem}[Fixed-length binomial counterexample]
+\label{thm:cex-binomial}
+Let $\Alphabet=\{A,C\}$ inside the four-letter DNA alphabet, $L=3$, truth
+$S=AAACC$ with realized starts $0,1,4$ (observed reads $AAA,AAC,CAA$), and
+competitor $D=AAAAC$, both of length $5$. Under the literal Section~6.1 product
+of binomial marginals with $N=5$, the zero-count factors retained,
+\[
+  \frac{\Lik_{\mathrm{bin}}(D;x)}{\Lik_{\mathrm{bin}}(S;x)}
+  = \frac{1125}{512} > 1 .
+\]
+\end{theorem}
+
+\begin{proof}[Sketch]
+The instance is Theorem~\ref{thm:cex-exact} with $B$ relabeled to $C$, so the
+same $\Is$ certificate transfers. The spectra are $S=(AAA:1,AAC:1,CAA:1)$ and
+$D=(AAA:2,AAC:1,CAA:1)$ on the observed types. The exact multinomial ratio for these genomes is $2$,
+as in Theorem~\ref{thm:cex-exact}. For the \emph{different}
+fixed-$N$ binomial objective, omitting the zero-count read
+types would give a ratio of $9/8$; retaining their
+$(1-p_w)^{n-x_w}$ factors, with $n=3$ sampled reads, instead gives $1125/512$:
+\[
+  \Lik_{\mathrm{bin}}(S;x)=\frac{452984832}{30517578125},\qquad
+  \Lik_{\mathrm{bin}}(D;x)=\frac{7962624}{244140625}.
+\]
+\kernelcheck{}
+\end{proof}
+
+\paragraph{Reverse-complement molecule observations.}
+The same-length negative result also holds under the original
+\emph{matched-string} bridging condition when read types are
+reverse-complement molecule classes: the checked witnesses
+$W_1$ and $W_2$ strictly favour a different genome under
+both the exact and fixed-$N$ objectives.
+Their full finite certificates, bidirected-flow feasibility
+conditions and model distinctions are in
+Appendix~\ref{app:molecular-flow} (Theorems~
+\ref{thm:cex-historical-W1}--\ref{thm:cex-historical-W2}).
+These additional molecule assumptions are not used in the
+oriented counterexample of Section~\ref{sec:finite:length}.
+
+\subsection{The candidate-length boundary}
+
+
+The same-length restriction in the positive theorem is not cosmetic. In the next
+setting, where $|D|>G$ is allowed, the truth need not be optimal even under $\Is$,
+and this is an infinite-family phenomenon rather than a bounded search.
+
+\begin{theorem}[Oriented variable-length counterexample family]
+\label{thm:cex-variable-length}
+Let $\Alphabet=\{A,T\}$, $L=3$, truth $S=AAATT$ ($G=5$), realized starts
+$R=\{0,1,2,3,4\}$, so $R\in\Is$ holds at full strength (coverage, the unique
+maximal length-$1$ triple repeat all-bridged, the interleaved clause vacuous).
+Write $x^{(M)}=\spec_3(S)+M e_{AAA}$ ($n=5+M$). For the growing competitor
+$D_M=A^{3+M}TT$ ($|D_M|=5+M$),
+\[
+  \frac{\Lik_E(D_M;x^{(M)})}{\Lik_E(S;x^{(M)})}
+    = \Bigl(\tfrac{5}{5+M}\Bigr)^{5+M}(1+M)^{1+M} > 1
+  \qquad\text{for every } M\ge 1 ;
+\]
+for the fixed competitor $D=AAAATT$ ($|D|=6$) the exact ratio is
+$(\tfrac{3125}{3888})(\tfrac53)^M>1$ and the fixed-$N$ binomial ratio
+($N=5$) is $(\tfrac{81}{128})2^M>1$, for every $M\ge 1$. The candidates meet the source's per-vertex lower bound,
+contain every observed read type in their spelled support,
+and each form a single circular circuit; these are distinct
+feasibility requirements (Remark~\ref{rem:surfaces}). At $M=0$ (that is, $n=G$) the truth is a \emph{non-unique}
+unrestricted maximizer: the repeated genome $S^2$ has exactly
+the same read law. One extra observation of the over-represented
+$AAA$ type overturns this tie.
+\end{theorem}
+
+\begin{proof}[Sketch]
+For the exact objective the observation-only coefficient is common, so the
+competitor with $d_{D_M}=x^{(M)}$ and $|D_M|=n$ attains the AM--GM upper bound
+$\Lik^*(x^{(M)})=\binom{n}{x}\prod_w(x_w/n)^{x_w}$, while the truth's normalized
+spectrum differs at the $AAA$ coordinate for every $M\ge1$. The fixed-competitor
+families are the amplification lemma made concrete: each additional observation
+of an observed type $w$ multiplies the exact odds by
+$p_D(w)/p_S(w)$ and the fixed-$N$ binomial odds by
+$Q_w=(p_D(w)/p_S(w))\prod_{i\ne w}(1-p_D(i))/(1-p_S(i))$; here
+$p_D(AAA)/p_S(AAA)=5/3>1$ and $Q_{AAA}=2>1$.
+\kernelcheck{} for all $M\ge0$: the actual sampled starts, complete bridging, full-overlap spelling, empirical maximum, and all three exact ratios (Appendix~\ref{app:ledger}).
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$M$ & exact multinomial & fixed-$N$ binomial ($N=5$) \\
+\midrule
+$0$ & $3125/3888<1$ & $81/128<1$ \\
+$1$ & $15625/11664>1$ & $81/64>1$ \\
+$2$ & $78125/34992>1$ & $81/32>1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Scope summary}
+
+The historical positive theorem requires equal-length oriented candidates
+with exactly the observed full-overlap support, and a nonempty candidate
+class. It derives completeness of the truth support; it is not an
+unrestricted ML statement. Dropping truth candidacy under the weaker
+sampled-placement predicate permits failure. Allowing unobserved candidate
+read types or relaxing the length restriction permits strict failures even
+under the historical matched-string predicate.
+The reverse-complement and bidirected-flow variants require
+different objectives and feasible sets. A full comparison of those
+variants is recorded in Table~\ref{tab:finite} in
+Appendix~\ref{app:molecular-flow}.

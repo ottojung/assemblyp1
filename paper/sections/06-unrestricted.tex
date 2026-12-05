@@ -1,0 +1,393 @@
+\section{Unrestricted length: typical failure and non-attainment}
+\label{sec:unrestricted}
+
+Without length information, additional reads do not in general
+restore exact likelihood recovery. First we characterize when the
+truth is a maximizer; then we characterize the supremum itself.
+\subsection{The branching dichotomy}
+\label{sec:finite:length}
+\begin{theorem}[Branching support prevents unrestricted finite-read ML recovery]
+\label{thm:unrestricted-branching-rate}
+Let $S$ be a fixed circular genome, $L\ge2$, and let $E$ be the
+distinct oriented length-$L$ reads in its complete spectrum.
+Let $V$ be the corresponding length-$(L-1)$ overlap vertices.
+Put $d=|E|-|V|$. If $d>0$, then for $n$ independent
+uniform-start reads from $S$,
+\[
+  \Pr_S\{S\text{ maximizes unrestricted exact likelihood}\}
+      = O_{S,L}(n^{-d/2}).
+\]
+Moreover, if $G=|S|$, there are positive constants $c,C$ depending
+only on $S,L$ such that for every integer $t\ge2$ and $n=Gt$,
+\[
+ c n^{-d/2}\le
+ \Pr_S\{S\text{ maximizes unrestricted exact likelihood}\}
+ \le C n^{-d/2}.
+\]
+Thus the exponent is sharp for every fixed branching truth along
+multiples of its genome length, not necessarily along all sample sizes.
+
+The condition $d>0$ is equivalent to branching of the connected
+read-support graph. Thus for any fixed branching truth, the
+probability that the truth is an unrestricted exact-ML maximizer
+tends to zero, even though its read distribution is learned
+arbitrarily accurately. The implicit constant depends on the
+fixed truth and read length.
+\end{theorem}
+\begin{proof}
+The proof is given in Appendix~\ref{proof:thm:unrestricted-branching-rate}.
+\end{proof}
+
+This is a fixed-truth, unrestricted-length result. Its mechanism
+is statistical overfitting, not a failure of the law of large
+numbers: read laws of actual circular genomes are dense among
+balanced read frequencies, and the unrestricted likelihood
+optimizer can respond to the sample's random fluctuations.
+At a truth whose overlap graph has $d>0$ independent circulation
+directions, optimality requires the empirical counts to satisfy
+$d$ exact stationarity equations. The probability of all of
+them holding simultaneously is $O(n^{-d/2})$.
+
+The stationarity equations are \emph{necessary}, not sufficient:
+Theorem~\ref{thm:unrestricted-kkt-certificate} also imposes
+inequalities on edges absent from the truth's read support.
+The exponent $d/2$ reflects the number of independent
+flow directions; density of the unrestricted genome laws
+explains why the stationarity test applies. The lower bound
+above satisfies even the absent-edge inequalities and applies to all
+fixed branching truths along multiples of their genome lengths.
+Arithmetic restrictions can exclude other sample sizes.
+
+The theorem does not give a rate uniform over growing
+genomes or settle the joint sequencing/bridging threshold
+of Section~\ref{sec:open-questions-final}. The finite,
+repeat-restricted universe of
+Theorem~\ref{thm:p2-uniform-rate} instead admits consistent
+likelihood recovery.
+
+\begin{proposition}[Nonbranching support succeeds in unrestricted exact ML]
+\label{prop:unrestricted-nonbranching-converse}
+Let $S$ be a fixed circular genome with oriented read length $L\ge2$,
+and let its complete read-support graph be nonbranching.
+Write $m$ for its number of distinct length-$L$ edges. For
+$n\ge1$ independent uniform-start reads,
+\[
+ \Pr_S\{S\text{ maximizes unrestricted exact likelihood}\}
+ \ge 1-m(m-1)\exp\!\left(-\frac{2n}{m^2}\right).
+\]
+Consequently, together with
+Theorem~\ref{thm:unrestricted-branching-rate}, for every
+fixed truth $S$ the probability that $S$ is \emph{an}
+unrestricted exact-ML maximizer tends to one if and only if
+its complete support graph is nonbranching; it tends to zero
+otherwise.
+\end{proposition}
+\begin{proof}
+The proof is given in Appendix~\ref{proof:prop:unrestricted-nonbranching-converse}.
+\end{proof}
+
+The qualitative dichotomy is kernel-checked in the Lean module
+\texttt{UnrestrictedBranchingLimit}. The explicit nonbranching bound
+is checked in \texttt{UnrestrictedNonbranchingML}; the branching rate
+is checked in \texttt{UnrestrictedBranchingRate}.
+The Lean proof of the rate uses an independent discrete
+anti-concentration argument rather than the Fourier proof above.
+
+The dichotomy concerns the \emph{maximizer property of
+the specified truth}, not unique identification of its
+length or spelling. In the unrestricted candidate class,
+$S,S^2,S^3,\ldots$ always generate the same read law;
+these genomes tie on every sample. Thus the proposition
+does not assert a uniquely correct unrestricted ML
+estimator. For primitive competitors alone,
+Theorem~\ref{thm:identifiable-iff-nonbranching}
+gives the distinct population-identifiability criterion.
+
+\begin{corollary}[Bridging and unrestricted likelihood failure occur together]
+\label{cor:bridging-branching-failure}
+Fix an oriented circular truth $S$, $2\le L\le |S|=G$,
+whose complete read support satisfies the historical matched-string
+coverage and bridging predicate. Suppose its support graph branches,
+with $d=|E|-|V|>0$. For $n$ independent uniform-start reads, write
+$H_n$ for historical bridging and $M_n$ for the event that $S$ is
+an unrestricted exact-likelihood maximizer. There is a constant $C=C(S,L)>0$ such that, for every $n\ge1$,
+\[
+ \Pr_S(H_n\cap M_n^c)
+ \ge 1-G(1-1/G)^n-Cn^{-d/2}.
+\]
+In particular $\Pr_S(H_n\cap M_n^c)\to1$.
+On this event some circular competitor has strictly greater likelihood
+than $S$, whether or not the unrestricted supremum is attained.
+\end{corollary}
+\begin{proof}
+If every start is sampled at least once, all true read types are observed,
+so $H_n$ holds by hypothesis. The probability of a missed start is at
+most $G(1-1/G)^n$ by the union bound.
+Theorem~\ref{thm:unrestricted-branching-rate} bounds $\Pr_S(M_n)$.
+Subtract the two exceptional-event probabilities.
+\end{proof}
+\statusline{\ClaimStatus{cor-bridging-branching-failure}. The joint-event bound and
+its limit are kernel-checked, using the separate verified branching rate
+for the quantitative estimate.}
+
+The eight-base truth in Theorem~\ref{thm:cex-historical-oriented-extra-support}
+is one instance: the six distinct length-three edges have four
+incident length-two vertices, so $d=2$, and the exceptional maximality
+probability is $O(n^{-1})$. The same phenomenon is not restricted to
+that example. It applies to any fixed truth whose complete support
+bridges and branches. In the primitive case a repeated $(L-1)$-mer
+implies branching somewhere in the support graph: a nonbranching
+connected support is a directed cycle, and traversing it more than
+once spells a proper power. Conversely a branching vertex requires a
+repeated $(L-1)$-mer. Without primitivity, repetition alone is not a
+branching criterion. In particular the theorem concerns support
+branching, not a claim that every repeated genome is hard to assemble.
+
+\subsection{Read-law consistency without genome consistency}
+
+\begin{theorem}[Consistency of approximately likelihood-optimal read laws]
+\label{thm:approx-read-law-consistency}
+Fix any nonempty circular truth $S$ over a finite alphabet and a fixed
+oriented read length $L$. Let $(R_i)_{i\ge1}$ be an iid stream with law
+$p=p_S$. For each $n$ let $D_n$ be any (possibly sample-dependent)
+circular candidate, with finite ordered-read log-likelihood
+$\ell_n(D_n)=\sum_{i=1}^n\log p_{D_n}(R_i)$, satisfying almost surely
+\[
+  \ell_n(D_n)\ge \ell_n(S)-\varepsilon_n,\qquad
+  \varepsilon_n\ge0,\qquad \varepsilon_n/n\longrightarrow0.
+\]
+Then $\|p_{D_n}-p_S\|_1\to0$ almost surely. In particular this holds
+along any infinite subsequence on which exact ML choices exist, and for any measurable
+$o(n)$-approximation to the unrestricted log-likelihood supremum
+defined at every sample of positive true probability.
+\end{theorem}
+\begin{proof}
+Write $\widehat p_n$ for the empirical law. Dividing the log-likelihood
+inequality by $n$ and subtracting it from the common empirical entropy
+term yields
+\[
+ \KL(\widehat p_n\,\|\,p_{D_n})
+ \le \KL(\widehat p_n\,\|\,p_S)+\varepsilon_n/n.
+\]
+With probability one, $\widehat p_n$ is supported on $\supp p_S$ for
+every $n$ and converges coordinatewise to $p_S$ by the strong law.
+On that finite support, $p_S(w)>0$ and $t\log t$ extends continuously
+to $0$, so $\KL(\widehat p_n\,\|\,p_S)\to0$.
+Pinsker's inequality (natural logarithms) bounds
+$\|\widehat p_n-p_{D_n}\|_1^2$ by twice the left-hand divergence.
+The triangle inequality gives the conclusion.
+The unrestricted log-likelihood supremum is finite and at least the truth log-likelihood;
+a measurable approximating rule with, for example, additive error $1$
+exists by enumerating all finite circular rotation classes and
+choosing the first one within $1$ of the supremum. The observation
+space at each $n$ is finite, hence this choice is measurable.
+\end{proof}
+\statusline{\ClaimStatus{thm-approx-read-law-consistency}. This is a standard
+finite-alphabet statistical argument applied to genome read laws; it does not
+require a finite candidate family, and is not a new general consistency principle.
+Lean verifies almost-sure convergence on the infinite iid stream via a
+Hellinger bound and the strong law. The measurable approximate-selection
+construction is given in the text.}
+
+This theorem reconciles the two unrestricted limits.
+Corollary~\ref{cor:bridging-branching-failure} can hold even though the
+read laws of approximate maximizers converge to the true law. A law
+does not encode absolute length, and even an exact spectrum may
+have several circular spellings. Moreover, the countable set of genome-realizable
+read laws is dense in the balanced circulation polytope
+(Theorem~\ref{thm:flow-supremum-attainment}). Consistency in the space of
+laws therefore does not imply eventual recovery of a genome. The
+strong failure theorem concerns \emph{exact} maximizers; an approximate
+maximizer may choose the truth, so the same failure assertion is not
+automatically true for every approximation scheme.
+
+\subsection{A flow characterization of unrestricted likelihood}
+\label{sec:finite:flow-supremum}
+
+Over unrestricted genome lengths, maximum likelihood is best
+understood through the compact space of balanced read laws,
+rather than by presupposing that an optimal \emph{genome} exists.
+
+\begin{theorem}[The unrestricted supremum and its attainment]
+\label{thm:flow-supremum-attainment}
+Fix a finite alphabet $\Alphabet$ of size at least two,
+an oriented read length $L\ge2$, and a nonempty sample
+with read counts $x_e$, $e\in E=\Alphabet^L$.
+Let $V=\Alphabet^{L-1}$ and define the compact
+normalized circulation polytope
+\[
+ \mathcal P_L=\left\{p\in\mathbb R_{\ge0}^E:
+    \sum_e p_e=1,\quad
+    \sum_{e:\operatorname{tail}(e)=v}p_e
+    =\sum_{e:\operatorname{head}(e)=v}p_e
+    \text{ for every }v\in V
+ \right\}.
+\]
+Set $F_x(p)=\sum_{e:x_e>0}x_e\log p_e$,
+taking the value $-\infty$ if any observed coordinate
+has zero mass. Then
+\[
+ \sup_{\text{circular genomes }D}\log\mathcal L(D;x)
+   = C_x+\max_{p\in\mathcal P_L}F_x(p),
+\]
+where $C_x$ is independent of $D$ and accounts
+for the multinomial coefficient (zero for ordered reads).
+The maximum on the right is always attained and finite.
+
+There is a finite circular genome attaining the likelihood
+supremum \emph{if and only if} at least one maximizing
+circulation $p^*$ is \emph{rational} and its positive
+edge-support graph is connected on nonisolated vertices.
+\end{theorem}
+\begin{proof}
+The proof is given in Appendix~\ref{proof:thm:flow-supremum-attainment}.
+\end{proof}
+
+The criterion separates three phenomena: the objective
+always has an optimal \emph{real} balanced read law;
+its maximizing law may contain irrational frequencies;
+and an optimizer with disconnected positive support
+may not be spellable by a single circle. An irrational
+or disconnected optimizer does not, by itself, prove
+non-attainment if \emph{another} maximizing flow is
+rational and connected. The theorem therefore uses
+the existence of at least one suitable optimizer,
+not a condition on an arbitrarily chosen one.
+Verification status: \ClaimStatus{thm-flow-supremum-attainment}. The formal proof obtains density
+by correcting rational approximations along integer walks to a root,
+then uses compactness of the real balanced polytope and continuity
+of the sample product. The extended logarithm and multinomial factor
+preserve the positive optimum. The exact endpoints are linked in
+Appendix~\ref{app:ledger}.
+
+\begin{theorem}[An exact finite-sample unrestricted-ML certificate]
+\label{thm:unrestricted-kkt-certificate}
+Let $S$ be \emph{any} finite circular genome,
+let $L\ge2$, and let $x=(x_e)_{e\in E}$
+be a nonempty oriented read sample on the
+complete de Bruijn graph $E=\Alphabet^L$,
+$V=\Alphabet^{L-1}$. Put $p=p_S$,
+$n=\sum_e x_e$.
+Then the following are equivalent:
+\begin{enumerate}
+\item The truth $S$ is an exact maximum-likelihood
+genome among \emph{all} finite circular genomes
+of arbitrary length.
+\item Every observed edge has positive truth
+probability ($x_e>0\Rightarrow p_e>0$), and
+there are vertex potentials $\phi_v\in\mathbb Q$
+satisfying the finite system
+\[
+ \begin{array}{ll}
+ \displaystyle
+ \phi_{\operatorname{head}(e)}
+       -\phi_{\operatorname{tail}(e)}
+       = n-\frac{x_e}{p_e},
+   &p_e>0,\\[0.8ex]
+ \displaystyle
+ \phi_{\operatorname{head}(e)}
+       -\phi_{\operatorname{tail}(e)}\le n,
+   &p_e=0.
+ \end{array}
+\]
+\end{enumerate}
+Thus exact unrestricted maximality of a \emph{specified}
+candidate genome can be decided by rational
+difference-constraint feasibility. On the explicit
+de Bruijn graph this requires $O(|V||E|)$
+rational relaxation operations after the read counts
+are computed; no search over candidate genomes
+or genome-length bound is required.
+\end{theorem}
+\begin{proof}
+The proof is given in Appendix~\ref{proof:thm:unrestricted-kkt-certificate}.
+\end{proof}
+
+This is a truth-dependent \emph{decision criterion}
+for finite samples, not an algorithm for identifying
+the unknown truth from reads alone. Its cost is
+polynomial in the explicitly represented $q^L$
+read-type graph, which is generally exponential
+in the read length $L$. The theorem does not
+require a maximum to exist \emph{for arbitrary
+samples}; it decides whether the specified
+genome itself attains one.
+The mathematical equivalence has status \emph{\ClaimStatus{thm-unrestricted-kkt-certificate}}, by
+\texttt{exact\_multinomial\_max\_iff\_potential}
+(see Appendix~\ref{app:ledger} for the source link).
+The Bellman--Ford operation bound is a paper argument.
+The certificate is also independently tested by
+\path{scripts/verify_unrestricted_KKT_potentials.py}.
+
+\begin{theorem}[The unrestricted likelihood supremum need not be attained]
+\label{thm:unattained-ML}
+Let the primitive circular truth be $S=\texttt{AAACAC}$, with
+oriented read length $L=3$, over the DNA alphabet. Observe every
+circular read of $S$ plus one additional $\texttt{AAC}$:
+\[
+ x_{\texttt{AAA}}=x_{\texttt{CAA}}=x_{\texttt{CAC}}=1,\qquad
+ x_{\texttt{AAC}}=x_{\texttt{ACA}}=2.
+\]
+Over \emph{all} circular genomes of all positive lengths,
+the exact multinomial likelihood has a finite supremum
+but \emph{no maximizing genome}.
+The unique optimal balanced read law on the full de Bruijn
+graph, in the order
+$(\texttt{AAA},\texttt{AAC},\texttt{ACA},
+\texttt{CAA},\texttt{CAC})$, is
+\[
+ q^*=\left(\frac17,\frac{17-\sqrt{73}}{42},
+           \frac{19+\sqrt{73}}{84},
+           \frac{17-\sqrt{73}}{42},
+           \frac{\sqrt{73}-5}{28}\right),
+\]
+with zero mass on every other read type.
+\end{theorem}
+\begin{proof}
+The proof is given in Appendix~\ref{proof:thm:unattained-ML}.
+\end{proof}
+
+The truth $S$ satisfies P2: no length-two read occurs
+three times, and its long repeat pairs do not interleave.
+Thus structural repeat restrictions on the \emph{truth}
+alone do not make unrestricted maximum likelihood
+well-defined. The statement applies to the exact oriented
+read law; it neither asserts that non-attainment occurs
+for all samples nor extends automatically to the MB09
+surrogate. The displayed dual equations, all 64 strict
+inequalities and explicit approximate circular spellings
+are independently checked by
+\path{scripts/verify_irrational_ml_nonattainment.py}.
+The explicit irrational optimizer, its uniqueness over the full
+balanced polytope, primitivity and sample realization of the truth,
+the stated P2 property, and exact multinomial non-attainment are also kernel-checked.
+See the linked declarations in Appendix~\ref{app:ledger}.
+
+\begin{remark}[Sampling instability is the mechanism]
+\label{rem:amplification}
+The variable-length failure is not a coincidence of one word pair. The
+amplification lemmas show that whenever a competitor over-weights an observed
+type ($p_D(w)>p_S(w)$), repeating that type in the sample drives the odds in the
+competitor's favour without bound; symmetrically, a tie ($Q_w=1$) stays a tie
+and a multiplier below one drives the odds to zero. The
+exact-vs-fixed-$N$ distinction matters: the two multipliers differ because the
+fixed-$N$ product moves the $(n-x_i)$ exponents at every other type. The same
+word pair also appears as a reverse-complement variable-length witness; here the
+orientation is fixed by observing every truth type plus an extra $AAA$, so the
+mechanism is observed-multiplicity skew rather than strand collapse.
+\end{remark}
+
+The general integral-flow and surrogate-ranking certificates, and the
+spelling-preserving reduction results, are stated and proved in
+Appendix~\ref{app:graph-certificates}. They address additional graph
+and objective questions rather than the unrestricted exact-genome
+likelihood itself.
+
+
+For balanced observations the empirical law itself is optimal and
+attainment has a particularly simple connectedness criterion
+(Proposition~\ref{prop:balanced-sample-attainment}). A disconnected
+rational optimizer provides a second non-attainment mechanism
+(Example~\ref{ex:unattained-disconnected}). The arithmetic refinement
+of the branching rate is Proposition~\ref{prop:unrestricted-arithmetic-admissibility}.
+These and the detailed flow arguments appear in Appendix~\ref{app:unrestricted-details}.

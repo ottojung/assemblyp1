@@ -38,6 +38,25 @@ models are in \path{AssemblyP1/DNAReadModel.lean} and
 \bottomrule
 \endfoot
 
+
+\multicolumn{2}{@{}l}{\textbf{Unified historical bridging and likelihood recovery}}\\
+\addlinespace
+For primitive genomes at historical read lengths, P2 is equivalent to
+historical matched-string bridging of complete read support
+(Lemma~\ref{lem:full-support-bridging-p2}).
+& \LedgerStatus{lem-full-support-bridging-p2}{kernel}; includes shared endpoints and literal triple occurrences.\par
+\LeanProof{Headlines}{historical_full_support_iff_p2}\par
+\LeanProof{HistoricalCompleteSupport}{complete_support_iff_P2}\\
+\addlinespace
+The unified fixed-truth result compares known, bounded, unrestricted,
+and geometrically penalized length regimes
+(Theorem~\ref{thm:historical-bridgeable-recovery}).
+& \LedgerStatus{thm-historical-bridgeable-recovery}{kernel}; see also the individual endpoints below.\par
+\LeanProof{Headlines}{historical_bridgeable_likelihood_recovery}\par
+\LeanProof{Headlines}{historical_bridging_failure_bound}\par
+\LeanProof{Headlines}{primitive_nonbranching_iff_no_repeated_overlap}\par
+\LeanProof{Headlines}{primitive_complete_support_conjecture_false}\\
+\midrule
 \multicolumn{2}{@{}l}{\textbf{Reconstruction and finite likelihood}}\\
 \addlinespace
 A strict witness transfers from a subclass to a larger candidate class

@@ -1,0 +1,676 @@
+\section{Detailed proofs and refinements}
+\label{app:unrestricted-details}
+
+This appendix gives the extended proofs deferred in the main text,
+arithmetic refinements of unrestricted truth maximality, and further
+finite-sample examples.
+\subsection{Proposition~\ref{prop:historical-feasible-support}}
+\label{proof:prop:historical-feasible-support}
+
+\begin{proof}[Proof of Proposition~\ref{prop:historical-feasible-support}]
+Write $K=L-1$ and let $X_S$ be the directed length-$K$ window graph
+of Definition~\ref{def:graph}. Historical all-triple bridging implies that
+every length-$K$ window occurs at most twice in $S$: three distinct
+occurrences would form a triple too long for a length-$L$ read to bridge.
+Thus each vertex is visited once or twice by the truth's circular walk,
+and each edge has multiplicity one or two. If $X_S$ is a directed cycle,
+the only nonempty strongly connected subset of its edges that can support
+a positive circulation is the entire cycle. Here and below we require
+that the incident vertices of the nonempty observed graph have a directed
+closed walk through all observed edges; for a strongly connected graph
+this is automatic.
+
+Suppose instead that $X_S$ is branching. Edges of multiplicity two form
+vertex-disjoint directed paths: at either endpoint of such an edge the
+corresponding incoming or outgoing direction has no other edge, since
+the total incident multiplicity in that direction is at most two.
+They cannot form a directed cycle unless the entire strongly connected
+graph is that cycle. Include as a path of length zero each twice-visited
+vertex incident to no double edge. The resulting paths partition all
+twice-visited vertices.
+
+Each such path of $r$ double edges is traversed exactly twice in the
+truth walk, giving two copies of the same word of length $K+r$.
+The preceding bases of these copies differ, because their first vertex
+has two distinct incoming edges; the following bases differ at their
+last vertex for the symmetric reason. Thus the copies form a maximal
+repeat pair. These words have length less than $G$: equality of a
+whole circular turn at two distinct starts would make $S$ periodic,
+and the cap of two visits per vertex would then force its graph to be
+a directed cycle. Collapse each double-edge path to a single label in
+the circular walk, retaining the once-visited vertices as individual
+labels. Each label occurs once or twice, and distinct twice-occurring
+labels have noninterleaving occurrence pairs. Otherwise the corresponding
+maximal repeats of length at least $K$ would interleave, and neither
+could be bridged, contrary to (H2).
+
+A nonempty strongly connected observed edge set induces a nonempty
+strongly connected edge set in the collapsed graph. Indeed, selecting
+any internal edge of a double-edge path forces selection of the entire
+path and an entering and leaving edge; selecting an edge incident to
+either end of the path likewise forces the path. These implications
+follow from the unique incoming or outgoing edge at each internal
+vertex, and the requirement that every selected edge lie on a closed
+walk of selected edges. Edges of the collapsed graph are exactly the
+original once-traversed edges, each appearing once in the collapsed
+truth walk. If the observed set is proper, at least one such edge is
+omitted; if all were selected, every double-edge path would be forced.
+
+Take a maximal consecutive run of omitted edges in the collapsed
+truth walk, between two selected edges. Let $X$ be its starting label
+and $Y$ its ending label. The preceding selected edge enters $X$,
+so strong connectivity requires a selected outgoing edge from $X$.
+Its outgoing edge at the start of the run is omitted. Therefore $X$
+occurs twice, and its outgoing edge at the second occurrence is selected.
+The run ends no later than that occurrence. If $Y\ne X$, then $Y$
+lies strictly between the two occurrences of $X$. By noninterleaving,
+every label occurring in that open interval has all its occurrences
+there. In the collapsed graph, the only edge entering that interval
+from $X$ or from outside is the first edge of the omitted run.
+It follows that no selected path from $X$ to $Y$ exists, a contradiction
+since the following selected edge leaves $Y$. Hence the omitted run
+ends at the second occurrence of $X$. Every interior label has all
+its occurrences in that interval, so none of its incident external
+edges is selected. No internal double edge of an interior path can
+be selected either, since it would force such an external edge.
+
+Return to the uncollapsed truth. Let $t$ and $t+d$ be the starts of
+the two copies of the maximal repeated word for $X$, and let $r$
+be the number of its double edges. Use a cyclic lift with $0<d<G$.
+The omitted run is now a nonempty consecutive interval of missing
+read starts $t+r,\ldots,t+d-1$. Put $h=d-r$. Historical coverage (H1)
+implies $1\le h\le L-2=K-1$. The identical copies have length
+$\ell=K+r$, so $\ell-d=K-h>0$. Their overlap implies three equal
+length-$(K-h)$ words at starts $t,t+d,t+2d$: equality of the two
+length-$\ell$ words first gives equality at offset zero and then at
+offset $d$. These starts are distinct modulo $G$. The only possible
+collision would be $2d=G$, but since $\ell>d$, equality of the two
+copies would then make $S$ periodic and its graph a cycle.
+The middle copy of this literal triple must be bridged by an observed
+length-$L$ read starting strictly before $t+d$, at backward distance
+at most $L-(K-h)-1=h$. All those starts belong to the omitted interval.
+This contradicts (H2), completing the proof.
+\end{proof}
+
+\subsection{Theorem~\ref{thm:unrestricted-branching-rate}}
+\label{proof:thm:unrestricted-branching-rate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unrestricted-branching-rate}]
+A circular genome gives a strictly positive, balanced
+normalized read-count circulation $p$ on its support graph:
+the outgoing and incoming masses at every vertex agree and
+$\sum_{e\in E}p_e=1$. The incidence matrix of the strongly
+connected support graph has rank $|V|-1$. Hence the real
+vector space
+\[
+ H=\left\{h\in\mathbb R^E:
+   \operatorname{div}h=0,\ \sum_e h_e=0\right\}
+\]
+has dimension $d=|E|-|V|$ and admits a basis of integer vectors
+$h^1,\ldots,h^d$.
+
+For any rational vector $h\in H$ (in particular each integer basis vector)
+and sufficiently small rational $\varepsilon$,
+$q=p+\varepsilon h$ is a positive rational balanced circulation
+of mass one. Clear its denominators to obtain positive integer
+edge multiplicities. Strong connectivity and Euler's theorem give
+a single circular spelling with this complete read spectrum;
+scaling all multiplicities if necessary makes its length at least
+$L$. Therefore \emph{every such rational perturbation} occurs
+as the read law of a genuine circular candidate. If $S$ maximizes
+the observed exact likelihood over all genome lengths, its
+positive probability vector $p$ must be stationary under both
+signs of each of these perturbations:
+\[
+ \sum_{e\in E} X_e\,\frac{h^j_e}{p_e}=0,
+       \qquad j=1,\ldots,d,
+\]
+where $X_e$ is the observed count of read type $e$.
+The multinomial coefficient is common to all candidates.
+
+For a sampled read $R$, let
+$Y(R)=(h^1_R/p_R,\ldots,h^d_R/p_R)$.
+It is a finitely supported rational random vector with mean
+zero. Its covariance is nonsingular: if a linear combination
+of the coordinates of $Y$ were constant, the corresponding
+$h\in H$ would satisfy $h_e=c p_e$ on every support edge;
+summing gives $c=0$, hence $h=0$. After multiplying by a
+common denominator we may regard $Y$ as integer-valued.
+The stationarity event is exactly
+$\sum_{i=1}^nY(R_i)=0$.
+
+For clarity, here is the lattice anti-concentration argument in
+full. Rescale $Y$ to an integer vector without changing the
+zero-sum event, and write
+$\varphi(t)=\mathbb E\exp(i t\cdot Y)$ on the torus
+$[-\pi,\pi]^d$. Fourier inversion gives, for any
+$z\in\mathbb Z^d$,
+\[
+ \Pr\!\left\{\sum_{i=1}^n Y(R_i)=z\right\}
+ \le (2\pi)^{-d}\int_{[-\pi,\pi]^d}|\varphi(t)|^n\,dt.
+\]
+The equality $|\varphi(t)|=1$ holds precisely when all
+phases $\exp(i t\cdot y)$ for support values $y$ are equal.
+Since the covariance of $Y$ is positive definite, the
+differences between its support values span $\mathbb R^d$.
+Choose $d$ linearly independent such differences. Their
+phase-equality equations give a discrete set of solutions
+modulo $2\pi$, hence only finitely many on the torus.
+Near each such point $t_0$, the modulus obeys
+$|\varphi(t_0+u)|=|\varphi(u)|$ and
+\[
+ |\varphi(u)|^2=1-u^{\mathsf T}\operatorname{Cov}(Y)u
+                 +O(\|u\|^4).
+\]
+Positive-definiteness therefore gives
+$|\varphi(t_0+u)|\le\exp(-c\|u\|^2)$ locally, for
+some $c>0$. On the compact complement of these
+neighbourhoods, $|\varphi|\le1-\eta$ for some $\eta>0$.
+The integral is thus bounded by finitely many Gaussian
+integrals of order $n^{-d/2}$ plus $O((1-\eta)^n)$.
+This proves the claimed anti-concentration bound without
+an unproved appeal to a local limit theorem.
+For the matching lower bound, write $c_e=Gp_e$ for each positive
+integer spectrum count, let $n=Gt$ with $t\ge2$, and put
+$k=\lfloor\sqrt t\rfloor$. Choose a support vertex $r$ and independently
+assign an integer $z_v\in\{0,\ldots,k\}$ to every other support vertex,
+with $z_r=0$. Extend $z$ by zero to all remaining overlap vertices.
+For each such choice form the integer count profile
+\[
+ x_e=c_e(t+z_{\mathrm{tail}(e)}-z_{\mathrm{head}(e)})
+ \quad(e\in E),
+ \qquad x_e=0\quad(e\notin E).
+\]
+All support counts are positive since $k<t$. Balance gives
+$\sum_e x_e=Gt=n$. Distinct rooted potentials give distinct profiles:
+equality of profiles forces the difference of potentials to be
+constant along every support edge, hence zero by connectivity and the
+root condition.
+
+Take the rational certificate $\phi_v=Gz_v$ in
+Theorem~\ref{thm:unrestricted-kkt-certificate}.
+On support edges,
+$n-x_e/p_e=\phi_{\mathrm{head}(e)}-\phi_{\mathrm{tail}(e)}$;
+on absent edges the potential difference is at most $Gk\le n$.
+Thus every sample having one of these profiles makes the truth a global
+unrestricted exact-likelihood maximizer.
+
+Let $m=|E|$. Each profile satisfies
+$|x_e-np_e|\le G\sqrt n$. The multinomial probability of a particular
+profile is
+\[
+ \frac{n!}{\prod_{e\in E}x_e!}\prod_{e\in E}p_e^{x_e}.
+\]
+The uniform log-factorial estimates from Stirling's formula for positive
+integers $a$ give
+$\log(a!)=a\log a-a+\tfrac12\log a+O(1)$,
+where the remainder is bounded by absolute constants.
+Using $x_e\le n$ and $\sum_e x_e=n$ yields a lower bound
+$A n^{-(m-1)/2}\exp(-\sum_e x_e\log(x_e/(np_e)))$,
+for $A>0$ depending only on $m$. By $\log u\le u-1$ and cancellation
+of the linear deviations,
+\[
+ \sum_e x_e\log\frac{x_e}{np_e}
+ \le \sum_e\frac{(x_e-np_e)^2}{np_e}
+ \le G^2\sum_e p_e^{-1}.
+\]
+Consequently every profile has probability at least
+$A' n^{-(m-1)/2}$ for a fixed $A'>0$.
+The $(k+1)^{|V|-1}\ge t^{(|V|-1)/2}$ distinct profiles have disjoint
+events. Summing their probabilities gives a positive constant times
+$n^{-(m-|V|)/2}$ as claimed. The kernel-checked proof uses finite
+factorial estimates and the exact count-fibre cardinality, without
+requiring a multivariate local limit theorem.
+
+Finally, for connected balanced support, $|E|>|V|$ exactly
+when some vertex has at least two outgoing edge types.
+\end{proof}
+
+\subsection{Proposition~\ref{prop:unrestricted-nonbranching-converse}}
+\label{proof:prop:unrestricted-nonbranching-converse}
+
+\begin{proof}[Proof of Proposition~\ref{prop:unrestricted-nonbranching-converse}]
+The support graph is strongly connected because $S$ spells
+a closed walk traversing all its edges. If it is
+nonbranching, it is a single directed $m$-cycle.
+Balance makes the truth's normalized read law
+$p_e=1/m$ on each support edge. Let $X_e$ denote its
+sample counts; then $\sum_e X_e=n$. Around this cycle
+the potential equalities from
+Theorem~\ref{thm:unrestricted-kkt-certificate} become
+\[
+  \phi_{\operatorname{head}(e)}
+  -\phi_{\operatorname{tail}(e)}=n-mX_e.
+\]
+Their right-hand sides sum to $mn-mn=0$, so a potential
+exists on the support vertices, uniquely up to translation.
+
+For $m=1$ the single support potential may be set to zero,
+as may all off-support potentials; the certificate holds
+for every sample, and the displayed lower bound equals one.
+Suppose $m\ge2$. For each unordered pair of distinct support
+vertices, choose the forward directed arc from one vertex
+to the other, consisting of $k$ edges with $1\le k<m$.
+The potential difference between those endpoints is
+\[
+  kn-mY,\qquad
+  Y=\sum_{e\text{ on the arc}} X_e
+      \sim\mathrm{Binomial}(n,k/m).
+\]
+Hoeffding's inequality therefore gives
+\[
+ \Pr_S\{|kn-mY|\ge n\}
+ =\Pr_S\{|Y-nk/m|\ge n/m\}
+ \le 2\exp\!\left(-\frac{2n}{m^2}\right).
+\]
+A union bound over the $\binom m2$ unordered vertex pairs
+shows that except with probability at most
+$m(m-1)\exp(-2n/m^2)$, \emph{all} support-vertex
+potential differences have absolute value less than $n$.
+On this event their maximum and minimum differ by less
+than $n$. Translating all support potentials by the same
+constant puts each in the interval $(-n/2,n/2)$.
+Set the potential at each vertex outside the support to
+zero. Every absent-edge potential difference is then
+less than $n$, satisfying the inequality part of the
+rational KKT certificate; the equalities on support
+edges hold by construction, and all observed edges
+have positive truth probability. Theorem~
+\ref{thm:unrestricted-kkt-certificate} implies that
+$S$ is an unrestricted exact-ML maximizer, proving
+the bound.
+\end{proof}
+
+\subsection{Theorem~\ref{thm:flow-supremum-attainment}}
+\label{proof:thm:flow-supremum-attainment}
+
+\begin{proof}[Proof of Theorem~\ref{thm:flow-supremum-attainment}]
+Every finite circular genome induces a unit-mass,
+rational balanced circulation whose positive support
+is connected, since its consecutive windows traverse
+a closed walk. This establishes the upper bound
+and necessity.
+
+Conversely, multiply a rational optimizer with connected
+positive support by a common positive denominator to
+obtain integer positive edge multiplicities. Its support
+is directed Eulerian: each vertex has equal in-degree
+and out-degree, and the nonisolated support is connected.
+An Euler circuit spells a single circular word realizing
+those counts. If the circuit has fewer than $L$ edges,
+repeat it enough times; the resulting genome realizes
+the same normalized read law. Thus the supremum is
+attained whenever a maximizing rational, connected
+circulation exists.
+
+To prove equality of suprema even without such an optimizer,
+take any $p\in\mathcal P_L$ with finite score.
+A balanced nonnegative circulation is a nonnegative
+linear combination of directed cycle flows. Every such
+cycle is integral; approximating its coefficients by
+positive rational numbers yields rational balanced
+unit-mass circulations converging to $p$.
+Mix each approximation with a vanishing rational
+positive uniform read law on all of $E$.
+The result is rational, balanced, and has full
+strongly connected de Bruijn support, so a single
+circular genome realizes it. Its log likelihood
+converges to $F_x(p)$ because all observed coordinates
+of $p$ are strictly positive. Finally $\mathcal P_L$
+is compact and $F_x$ is upper semicontinuous, while
+the uniform law has finite score; hence a finite
+maximizing flow exists.
+\end{proof}
+
+\subsection{Theorem~\ref{thm:unrestricted-kkt-certificate}}
+\label{proof:thm:unrestricted-kkt-certificate}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unrestricted-kkt-certificate}]
+If an observed read has $p_e=0$, the truth has
+zero likelihood, while a circular genome obtained
+by concatenating all observed read strings has
+positive likelihood. Hence maximality requires
+positive truth probability for every observed read.
+
+Assume this holds. Theorem~
+\ref{thm:flow-supremum-attainment} and density of
+finite genome laws show that $S$ is an unrestricted
+maximizer exactly when its read law $p$ maximizes
+$F_x$ over the compact balanced-flow polytope.
+Since the uniform positive read law is feasible,
+the usual constraint qualification holds. The
+Karush--Kuhn--Tucker optimality conditions
+for the concave function $F_x$ are therefore
+necessary and sufficient.
+
+Write the Lagrange multiplier of the unit-mass
+constraint as $\lambda$ and that of flow balance
+as $\phi_v$. The stationary-coordinate equality on
+every $p_e>0$ and the boundary inequality on
+$p_e=0$ read
+\[
+  \frac{x_e}{p_e}
+    =\lambda+\phi_{\mathrm{tail}(e)}
+                     -\phi_{\mathrm{head}(e)}
+       \quad(p_e>0),
+ \qquad
+ 0\le\lambda+\phi_{\mathrm{tail}(e)}
+                     -\phi_{\mathrm{head}(e)}
+       \quad(p_e=0).
+\]
+Multiplying the first equation by $p_e$ and
+summing over edges cancels the potential terms
+by balance, yielding $\lambda=n$. This is
+precisely the displayed difference-constraint
+system.
+
+All its constants are rational because $p$ is
+a finite genome law and $x$ is integral.
+Each equality is represented by two opposite
+difference inequalities and each absent-edge
+condition by one difference inequality.
+A feasible system of rational difference
+constraints has a rational solution (for example
+the shortest-path potentials from a new zero-cost
+source in the associated weighted graph).
+Bellman--Ford detects negative cycles and
+constructs a solution using $O(|V||E|)$
+rational additions and comparisons.
+
+Sufficiency also follows directly: the displayed
+constraints provide an upper bound
+$x_e/p_e\le n+\phi_{\rm tail(e)}-\phi_{\rm head(e)}$
+for every edge, with equality where $p_e>0$.
+For every balanced $q$, concavity gives
+\[
+ F_x(q)-F_x(p)
+ \le \sum_{e:x_e>0}\frac{x_e}{p_e}(q_e-p_e)
+ \le \sum_e(n+\phi_{\rm tail(e)}
+                 -\phi_{\rm head(e)})(q_e-p_e)=0.
+\]
+Thus no circular genome has higher likelihood.
+\end{proof}
+
+\subsection{Theorem~\ref{thm:unattained-ML}}
+\label{proof:thm:unattained-ML}
+
+\begin{proof}[Proof of Theorem~\ref{thm:unattained-ML}]
+Any circular genome defines a rational, nonnegative balanced
+3-mer distribution of total mass one. The five observed reads
+form a connected support graph on vertices
+$\texttt{AA},\texttt{AC},\texttt{CA}$, and the displayed
+$q^*$ is a positive balanced circulation on this graph.
+For every balanced distribution $p$ on the \emph{entire}
+four-letter de Bruijn graph, write
+$F(p)=\sum_w x_w\log p(w)$, with $F(p)=-\infty$ when
+an observed coordinate vanishes.
+Define vertex potentials
+\[
+ \psi_{\texttt{AA}}=0,\quad
+ \psi_{\texttt{AC}}=7-\frac2{q^*_{\texttt{AAC}}},\quad
+ \psi_{\texttt{CA}}=\frac1{q^*_{\texttt{CAA}}}-7,
+ \qquad \psi_u=0\text{ for all remaining vertices}.
+\]
+Direct algebra with $\sqrt{73}$ verifies that for
+each observed edge $e$,
+\[
+   \frac{x_e}{q^*_e}=7+\psi_{\operatorname{tail}(e)}
+                        -\psi_{\operatorname{head}(e)}.
+\]
+Both nonzero potentials lie strictly between $-3$ and $0$.
+Consequently, for every \emph{unobserved} edge $e$,
+\[
+   0<7+\psi_{\operatorname{tail}(e)}
+           -\psi_{\operatorname{head}(e)}.
+\]
+These inequalities hold for all 64 possible DNA 3-mers,
+not merely the truth's support. Concavity and the balance
+constraints give, for any feasible $p$,
+\[
+ F(p)-F(q^*)\le
+   \sum_{e:x_e>0}\frac{x_e}{q^*_e}(p_e-q^*_e)
+ \le \sum_e (7+\psi_{\mathrm{tail}(e)}
+                     -\psi_{\mathrm{head}(e)})(p_e-q^*_e)=0 .
+\]
+Strict concavity on the observed coordinates and strict
+dual slack on the others make $q^*$ the \emph{unique}
+optimal balanced law.
+
+Nonetheless, $q^*_{\texttt{AAC}}$ is irrational, while
+every finite genome has rational frequencies. To see that
+the supremum really is approachable by genomes, choose
+positive integers $a,b,c$ with
+\[
+ (a,b,c)/(a+3b+2c)\longrightarrow
+ (q^*_{\texttt{AAA}},q^*_{\texttt{AAC}},
+  q^*_{\texttt{CAC}}).
+\]
+The integer edge counts
+$\texttt{AAA}:a$,
+$\texttt{AAC}:\!b$,
+$\texttt{CAA}:\!b$,
+$\texttt{ACA}:\!b+c$,
+$\texttt{CAC}:\!c$
+are balanced and strongly connected, hence admit a
+single circular Eulerian spelling. Their read laws tend
+to $q^*$, so the likelihood tends to its supremum.
+No finite genome attains that value.
+\end{proof}
+
+\subsection{Explicit unrestricted finite-sample example}
+
+\begin{theorem}[Unrestricted finite-sample ML failure for a fixed primitive genome]
+\label{thm:aaatt-unrestricted}
+Fix the primitive circular truth $S=\texttt{AAATT}$ and oriented
+length-three reads. For any sample $r$ of $n\ge1$ independent
+uniform-start reads from $S$, let $a$ be the number of observations
+equal to $\texttt{AAA}$. If $5a\ne n$, a (possibly longer) circular
+genome $D$ has \emph{strictly greater} exact likelihood than $S$.
+Consequently, when ML compares \emph{all} circular genomes of
+arbitrary positive length, with no length penalty,
+\[
+ \Pr_S\{S\text{ is a maximum-likelihood genome at sample size }n\}
+ \le
+ \begin{cases}
+ \displaystyle \binom{n}{n/5}(1/5)^{n/5}(4/5)^{4n/5},&5\mid n,\\
+ 0,&5\nmid n.
+ \end{cases}
+\]
+In particular, this probability is $O(n^{-1/2})$ and tends to zero,
+although the probability of observing every truth read type and
+satisfying historical coverage and bridging tends to one.
+\end{theorem}
+\begin{proof}
+For integers $j\ge0$ and $k\ge1$, the circular genome
+\[
+ D_{j,k}=\texttt{A}^{j+2}\texttt{TT}\,
+                (\texttt{AATT})^{k-1}
+\]
+has $j$ copies of the read $\texttt{AAA}$ and $k$ copies of
+\emph{each} of the other four reads of $S$, with total length
+$j+4k$. Writing $t=j/(j+4k)$, its read distribution is
+$(t,(1-t)/4,(1-t)/4,(1-t)/4,(1-t)/4)$.
+Up to a term common to all candidates, the log likelihood
+of the observed sample is therefore
+\[
+ f(t)=a\log t+(n-a)\log((1-t)/4).
+\]
+For $0<a<n$ this strictly concave function is uniquely maximized
+at $t=a/n$, whereas the truth has $t=1/5$. The maximizing law
+is \emph{realized by a finite circular genome}: take
+$j=4a$ and $k=n-a$, for $a<n$. These competitors have
+length $4n$, growing linearly with the sample size.
+Thus $5a\ne n$ gives a strict competitor. When $a=0$,
+$j=0$ is allowed; when $a=n$, take $j=4n$ and $k=1$
+(length $4n+4$).
+Finally $a\sim\mathrm{Binomial}(n,1/5)$, giving the stated
+upper bound and its $n^{-1/2}$ order by Stirling's formula.
+With fixed $S$ each of the five reads has probability $1/5$,
+so complete read support, and hence its historical matched-string
+coverage and bridging certificate, occurs with probability tending
+to one.
+\end{proof}
+\statusline{\ClaimStatus{thm-aaatt-unrestricted}. The formal proof uses
+a rational balanced tangent to derive the necessary count identity,
+then the iid Bernoulli pushforward and the complete-support union bound.
+The explicit competitor construction in the printed proof is independently
+checked by \path{scripts/verify_aaatt_historical_kkt.py}.}
+
+For example, the sample with $a=1$ and two copies of each of
+the four other read types has $n=9$ and is strictly better
+explained by $D=\texttt{AAATTAATT}$, with likelihood ratio
+$500000000/387420489\approx1.291$. At $n=100$ the necessary
+event $a=n/5$ has probability about $0.0993$; at $n=1600$
+it has probability about $0.0249$.
+
+\subsection{Arithmetic of truth maximality}
+
+\begin{proposition}[Eventual arithmetic admissibility]
+\label{prop:unrestricted-arithmetic-admissibility}
+For every fixed oriented circular truth $S$ and $L\ge2$, there is a
+positive integer $a\mid G$, where $G=|S|$, such that unrestricted
+truth-maximality has probability zero whenever $a\nmid n$.
+For all sufficiently large $n$, this probability is strictly positive
+if and only if $a\mid n$.
+If the support branches, then on all sufficiently large multiples of
+$a$ the probability is $\Theta_{S,L}(n^{-d/2})$.
+\end{proposition}
+\begin{proof}
+Consider the set of integer totals $r$ for which there exist signed
+integer counts $b_e$, zero off the truth's support, with
+$\sum_e b_e=r$ and a rational vertex potential $\phi$ satisfying
+\[
+ \phi_{\mathrm{head}(e)}-\phi_{\mathrm{tail}(e)}
+     =r-b_e/p_e\qquad(e\in E).
+\]
+This is an additive subgroup of $\mathbb Z$, since the conditions are
+linear in $(b,\phi,r)$. The true count profile has total $G$ and admits
+the zero potential. Hence the subgroup is $a\mathbb Z$ for a positive
+divisor $a$ of $G$. Every successful sample satisfies these equations
+by Theorem~\ref{thm:unrestricted-kkt-certificate}, proving necessity.
+
+For each $r\in\{0,\ldots,G-1\}$ divisible by $a$, fix one signed profile
+and potential witnessing its membership. Add $t$ times the true
+spectrum, so that $x_e=b_e+t c_e$ and $n=r+tG$. For sufficiently large
+$t$, all counts are nonnegative, and the support-edge equality is
+unchanged because $c_e/p_e=G$. The same fixed potential satisfies all
+absent-edge inequalities once $n$ exceeds its largest edge difference.
+The new profile has strictly positive sampling probability and is
+successful by the full certificate. Taking the maximum of the finitely
+many residue-specific thresholds proves eventual sufficiency.
+
+Write $P(n)$ for the success probability. Independent concatenation
+of two successful ordered samples is successful, since for every
+candidate the two likelihood factors multiply. Consequently
+$P(m+n)\ge P(m)P(n)$ (the common multinomial coefficient has no effect
+on comparisons). In each admissible residue class modulo $G$, fix
+one successful sample size $m_r$ with $P(m_r)>0$. For all large
+admissible $n$ in that class, $n-m_r=Gt$ with $t\ge2$.
+Theorem~\ref{thm:unrestricted-branching-rate} gives
+$P(n)\ge P(m_r)c(n-m_r)^{-d/2}\ge P(m_r)c n^{-d/2}$.
+The minimum of the finitely many positive constants is positive,
+and the universal upper bound supplies the matching order.
+\end{proof}
+
+\begin{remark}[Sharpness in one flow direction]
+\label{rem:branching-one-direction-sharpness}
+The exponent in Theorem~\ref{thm:unrestricted-branching-rate}
+is attained in the example $S=\texttt{AAATT}$, $L=3$,
+along sample sizes divisible by $5$. Its support graph has
+$|E|=5$, $|V|=4$, so $d=1$. On $5\mid n$,
+the necessary equality $5X_{\texttt{AAA}}=n$ has probability
+$\Theta(n^{-1/2})$ by the binomial local estimate.
+With probability $1-O(e^{-cn})$ conditional on this equality,
+the other four counts each differ from $n/5$ by at most
+$n/25$. The four nonloop support edges form a directed
+cycle; their potential differences
+$n-5X_e$ then have magnitude at most $n/5$.
+Set one vertex potential to zero and extend around this cycle.
+All resulting potential differences have magnitude at most
+$3n/5$. Assign zero potential to vertices outside the support.
+Every absent-edge inequality of
+Theorem~\ref{thm:unrestricted-kkt-certificate} is therefore
+satisfied, so the truth is an unrestricted maximizer on
+this event. Consequently its actual maximizer probability is
+$\Theta(n^{-1/2})$ along $5\mid n$.
+This example also shows why a positive lower bound at every sample
+size is impossible: if $5\nmid n$, the necessary equality cannot hold.
+The general theorem above establishes sharpness on a divisible
+subsequence without a restriction on $d$. The kernel-checked proof in
+\texttt{AssemblyP1.AAATTSharpness} uses the exact Stirling limit for the
+central binomial atom and subtracts an unconditional Hoeffding tail bound,
+rather than needing a conditional concentration theorem.
+\end{remark}
+
+\subsection{Balanced observations and disconnected support}
+
+\begin{proposition}[A complete criterion for balanced samples]
+\label{prop:balanced-sample-attainment}
+Under Theorem~\ref{thm:flow-supremum-attainment}, suppose
+the \emph{observed count vector itself} is balanced:
+for every overlap vertex $v$,
+\[
+ \sum_{e:\operatorname{tail}(e)=v}x_e
+ =\sum_{e:\operatorname{head}(e)=v}x_e.
+\]
+Then the unique likelihood-maximizing balanced law is
+the rational empirical distribution $p^*=x/n$, where
+$n=\sum_e x_e>0$. A finite circular maximum-likelihood
+genome exists \emph{if and only if} the observed
+positive-edge support is connected.
+\end{proposition}
+\begin{proof}
+For any probability vector $p$ (balanced or not),
+Gibbs' inequality gives
+\[
+ \sum_{e:x_e>0}x_e\log p_e
+ \le\sum_{e:x_e>0}x_e\log(x_e/n),
+\]
+with equality only at $p=x/n$. The equality case
+is feasible because $x$ is balanced, and it is
+therefore the unique maximizing law on
+$\mathcal P_L$. It is rational. Theorem~
+\ref{thm:flow-supremum-attainment} now proves
+the equivalence with connected positive support.
+\end{proof}
+The proposition is also kernel-checked directly: the empirical law maximizes
+the sample product uniquely, rational balanced-law maximality follows from
+circular-genome maximality, and connected rational laws admit circular
+spellings. The proof endpoints are linked in Appendix~\ref{app:ledger}.
+
+
+\begin{example}[Non-attainment with a rational optimizer]
+\label{ex:unattained-disconnected}
+Let $L=3$ and observe just the two oriented DNA
+reads $\texttt{AAA}$ and $\texttt{CCC}$, once each.
+This sample occurs with positive probability,
+for example under the primitive circular truth
+$\texttt{AAACCC}$. Its observed count vector is
+balanced, but its two loop edges lie in
+\emph{disconnected} support components. The unique
+optimal real read law is rational:
+$p^*_{\texttt{AAA}}=p^*_{\texttt{CCC}}=1/2$.
+No finite circular genome has this read law:
+a circle containing both types must also contain
+transitional read types. Consequently the exact
+likelihood has supremum $1/4$ for ordered reads,
+but no maximizer. The concrete genomes
+$\texttt{A}^m\texttt{C}^m$ ($m\ge3$)
+approach it, with likelihood
+\[
+ \mathcal L(\texttt{A}^m\texttt{C}^m;x)
+       =\left(\frac{m-2}{2m}\right)^2
+       \longrightarrow\frac14.
+\]
+The displayed likelihood is \emph{strictly increasing} for
+each integer $m\ge3$: every candidate in this sequence
+has a longer, more likely successor, yet none reaches
+$1/4$. For this sample there is no single most likely
+genome, only progressively likelier finite genomes.
+This is an existence curiosity, not a claim that such
+samples are typical.
+(The candidate-independent multinomial coefficient
+is $2$ if the two reads are treated as an
+unordered multiset.) Thus irrational frequencies
+are \emph{not} the only cause of non-attainment.
+\end{example}
