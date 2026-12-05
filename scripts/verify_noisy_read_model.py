@@ -8,7 +8,7 @@ No third-party Python packages are required.
 from collections import Counter
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from itertools import product
+from itertools import combinations, product
 from math import prod
 
 
@@ -44,6 +44,67 @@ def affinity(s, t, length, e):
         return sum((Decimal(x*y)/Decimal(d*f)).sqrt()
                    for x,y in zip(a,b))
 
+
+
+def distinguishing_order(s, t, length):
+    """Least joint marginal order distinguishing two equal-length circles."""
+    cs, ct = spectrum(s, length), spectrum(t, length)
+    for k in range(1, length+1):
+        for positions in combinations(range(length), k):
+            def marginal(c):
+                out = Counter()
+                for w, n in c.items():
+                    out[tuple(w[i] for i in positions)] += n
+                return out
+            if marginal(cs) != marginal(ct):
+                return k
+    return None
+
+
+def verify_marginal_refinement():
+    # Equal one-position frequencies, differing pair frequencies.
+    pairs = [
+        ((0,0,1,1), (0,1,0,1), range(2,5)),
+        ((0,0,0,1,1,0,1,1), (0,0,0,0,1,1,1,1), range(2,6)),
+        ((0,0,1,1,2,2,3,3), (0,1,2,3,0,1,2,3), range(2,6)),
+    ]
+    rates = [Fraction(0), Fraction(1,4), Fraction(3,4),
+             Fraction(9,10), Fraction(1)]
+    for s,t,lengths in pairs:
+        for length in lengths:
+            d = distinguishing_order(s,t,length)
+            assert d == 2
+            for e in rates:
+                # Exact integer prefix marginalization, including singular
+                # and zero-mass endpoint rates.
+                for genome in (s,t):
+                    a,den = law_numerators(genome,length,e)
+                    b,short_den = law_numerators(genome,length-1,e)
+                    assert all(sum(a[4*i:4*i+4])*short_den == n*den
+                               for i,n in enumerate(b))
+                with localcontext() as ctx:
+                    ctx.prec = 60
+                    rho = affinity(s,t,length,e)
+                    shorter = affinity(s,t,length-1,e)
+                    assert rho <= shorter + Decimal("1e-59")
+                    bound = abs(1-4*e/3)**(2*d)/Fraction(2*len(s)**2)
+                    bound = Decimal(bound.numerator)/Decimal(bound.denominator)
+                    assert 1-rho + Decimal("1e-59") >= bound
+            # Verify the order of the deficit near the uninformative
+            # channel on both sides; constants may change with read length.
+            with localcontext() as ctx:
+                ctx.prec = 60
+                for sign in (-1,1):
+                    scaled = []
+                    for k in (4,5):
+                        e = Fraction(3,4)+sign*Fraction(1,10**k)
+                        lam = abs(1-4*e/3)
+                        lam = Decimal(lam.numerator)/Decimal(lam.denominator)
+                        scaled.append((1-affinity(s,t,length,e))/lam**(2*d))
+                    assert scaled[0] > 0
+                    assert abs(scaled[1]/scaled[0]-1) < Decimal("0.002")
+        print(f"Marginal degree 2, exact prefix law and affinity bounds: "
+              f"G={len(s)}, L={list(lengths)} passed.")
 
 def main():
     rates = [Fraction(0), Fraction(3,1000), Fraction(1,4),
@@ -104,6 +165,7 @@ def main():
                 print(f"near singular e={float(e):.4f}: "
                       f"pair degree 2 ratio={ratio2:.8f}; "
                       f"pair degree 1 ratio={ratio1:.8f}")
+    verify_marginal_refinement()
     print("Noisy-read checks passed.")
 
 

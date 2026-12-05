@@ -76,9 +76,17 @@ The truth maximizes population likelihood at all valid rates. At
 known length, unique population and exponentially reliable strict
 ML recovery hold iff ε≠3/4 and the error-free fibre is a singleton.
 The explicit failure exponent (1−4ε/3)^(2L)/(2G²), with prefactor
-4^G, is kernel-checked. If either condition fails, one wrong class
-ties at every sample size. The historical bridging question and
-unrestricted-length results above and below still concern error-free reads.
+4^G, is kernel-checked. This exponent is a safe worst-case bound.
+A distinguishing joint marginal on d positions gives the sharper
+pairwise affinity deficit bound |1−4ε/3|^(2d)/(2G²), and near the
+singular rate its exact asymptotic order is |1−4ε/3|^(2d).
+Prefix marginalization implies a nondecreasing exact asymptotic
+failure exponent with read length at fixed interior error rate.
+These refinements are paper proofs. If either condition fails, one wrong class
+ties at every sample size. Channel injectivity preserves the bounded
+ML and geometric-prior criteria, by the general statistical arguments.
+The historical bridging question and unrestricted-length overfitting
+results still concern error-free reads.
 
 ## Exact structural criteria beyond known length
 

@@ -468,3 +468,23 @@ exposition, and move quantitative details to supporting material.
 Do not add a main algorithmic-complexity section yet. Preserve existing
 complexity results in the appendix and leave statistical-computational
 optimality as a later research question.
+
+
+---
+
+$id-8351027605413184
+title: Distinguishing marginal order and the common recovery criterion
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Address the noisy-read review: explain the degree-dependent noise
+penalty and the worst-case nature of the uniform length-L exponent;
+connect the noise result to the historical bridging question and note
+the length-ceiling and prior consequences of injectivity. Keep exactly
+three principal noisy-read Lean theorems, distinguish analytical
+deductions from kernel-checked statements, and leave unrestricted noisy
+ML and noisy bridging open. Add the common primitive-genome criterion
+to the abstract and use neutral wording about noise. Move the two
+specialized rows of the answer table into the appendix, keeping the
+computational complexity material there.

@@ -47,9 +47,12 @@ it may not be the unique maximizer. We then establish structural conditions
 that guarantee uniqueness. Connecting these results back to the finite
 formulations, we show that the probability upper bound of selecting an
 incorrect genome decreases exponentially with the number of reads.
-These results are remarkably robust to sequencing errors. Under a known,
-informative symmetric substitution model, both the structural conditions
-for unique reconstruction at known genome length and the exponential
+For primitive genomes, a single structural condition determines unique
+asymptotic recovery at known length, with a length ceiling below twice
+the true length that includes the truth, or with a geometric length prior:
+the complete read counts must have a unique circular spelling up to rotation.
+Under a known, informative symmetric substitution model, the structural
+conditions for unique reconstruction and the known-length exponential
 recovery guarantee are preserved.
 
 When genome length is unrestricted, we show that, depending on the structure
@@ -73,8 +76,8 @@ certain structural conditions, statistical consistency.
 \input{sections/04-structural-identifiability}
 \input{sections/05-unrestricted-likelihood}
 \input{sections/06-bayesian-reconstruction}
-\input{sections/08-noisy-reads}
-\input{sections/07-synthesis-and-open-questions}
+\input{sections/07-noisy-reads}
+\input{sections/08-synthesis-and-open-questions}
 
 \appendix
 \input{sections/a-modeling-choices}

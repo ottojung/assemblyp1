@@ -164,9 +164,11 @@ Appendix~\ref{sec:computational-optimality}.
 \paragraph{Further noisy-read questions and nonuniform sampling.}
 The known substitution channel preserves the known-length
 identifiability criterion and permits exponential recovery
-except at its singular rate (Section~\ref{sec:noisy-reads}).
-Finite-sample historical bridging under noise, the behavior
-of unrestricted noisy ML and MAP, unknown error rates,
+at informative rates (Section~\ref{sec:noisy-reads}). The
+length-ceiling and geometric-prior criteria transfer as well.
+Finite-sample historical bridging under noise, unrestricted
+unpenalized noisy ML (including its overfitting and attainment
+behavior), unknown error rates,
 insertions and deletions, correlated substitutions, nonuniform
 starts and variable read lengths remain separate problems.
 The three principal noisy-read results are complete within their
@@ -316,9 +318,12 @@ also optimal on average, whether or not it is correct on a
 particular bridged sample. These error-free results distinguish
 reconstruction, read-law estimation, and genome selection.
 The noisy-read extension shows that the structural criterion for
-known-length identifiability and exponential recovery survive
-independent symmetric substitutions whenever the known observation
-channel preserves information.
+known-length identifiability and exponential recovery is preserved
+under independent symmetric substitutions whenever the known
+channel preserves information. The bounded-length and geometric-prior
+criteria transfer for the same reason. Noise attenuates distinguishing
+joint statistics according to their order, rather than necessarily
+the full read length.
 The growing-genome threshold, strand-collapsed identifiability,
 and the remaining noisy and physical bidirected-flow questions
 are distinct open problems.

@@ -54,10 +54,17 @@ strict ML recovery hold exactly when ε ≠ 3/4 and the clean spectrum
 has a unique circular spelling. At ε = 3/4 all noisy read laws are
 uniform; at ε = 1 the known forced-substitution channel is informative.
 For G = |S| and fixed L, n noisy reads give the simultaneous bound
-4^G exp(−n(1−4ε/3)^(2L)/(2G²)) on strict ML failure when identifiable.
+4^G exp(−n(1−4ε/3)^(2L)/(2G²)) on strict ML failure when identifiable. This is a conservative
+worst-case bound: for a distinct pair the near-singular affinity deficit
+scales with the smallest distinguishing joint marginal order d, as
+|1−4ε/3|^(2d), not necessarily with the full read length. The
+asymptotic failure exponent cannot decrease with read length at a
+fixed interior rate and fixed genome length (a paper-level deduction).
 The three principal theorems are kernel-checked in MainResults.lean.
-No bridging assumptions are needed; this does not transfer the
-unrestricted noisy-ML or noisy-bridging questions.
+No bridging assumptions are needed. Injectivity of the channel also
+preserves the exact bounded-length and geometric-prior criteria; these
+are paper-level consequences, not additional noisy Lean theorems.
+Unrestricted noisy-ML overfitting and noisy bridging remain open.
 
 Exact known-length ML optimization with varying genome and read lengths
 is NP-hard, by a shortest-superstring reduction in the paper (also for

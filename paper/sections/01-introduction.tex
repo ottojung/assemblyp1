@@ -210,7 +210,9 @@ population likelihood maximizer. Whenever the observation channel
 retains information, the same genomes are identifiable at known
 length as in the error-free model, and their ML failure probabilities
 still decrease exponentially. Section~\ref{sec:noisy-reads} proves
-these three results.
+these three results, explains why the noise penalty depends on the
+joint statistics that distinguish candidates, and transfers the
+length-ceiling and prior criteria through channel injectivity.
 
 \begin{table}[!t]
 \centering
@@ -240,24 +242,15 @@ Unrestricted length
 & Can fail; maximum may not exist
 & Never unique: powers have equal law
 & Maximality tends to zero if branching, one otherwise; never unique\\
-\addlinespace
-Known length, exactly observed support
-& Unique if bridged and feasible
-& Same support and length suffice under complete-support bridging
-& Eventually unique for bridgeable full support\\
-\addlinespace
-Primitive P2 competitors
-& Can fail (placement example)
-& Unique for primitive P2 truth
-& Exponential error for primitive P2 truth\\
+
 \bottomrule
 \end{tabular}
 \caption{Answer map for the oriented circular iid error-free model.
 $G=|S|$. Unique spelling refers to the complete spectrum modulo rotation.
 For primitive truths and $G\le B<2G$, the known-length, ceiling
 and prior rows have the same structural criterion.
-Bridgeable means that complete read support satisfies historical bridging. In the observed-only row the candidate class
-depends on the observed support. The prior row describes posterior modes. Here a.s.\ means almost surely. Asymptotics keep the truth and read length fixed, with $2\le L\le G$.}
+The prior row describes posterior modes. The two specialized candidate
+restrictions are summarized in Appendix~\ref{app:specialized-candidate-table}. Here a.s.\ means almost surely. Asymptotics keep the truth and read length fixed, with $2\le L\le G$.}
 \label{tab:answer-map}
 \end{table}
 
