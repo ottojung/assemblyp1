@@ -102,10 +102,11 @@ paper/
   sections/
     01-introduction.tex    genomes, reads, bridging, the ML question, contributions
     02-model.tex           notation, sequencing model, I_s, likelihoods, schemas
-    03-open-question.tex   the mathematical question and its ingredients
-    04-finite-results.tex  finite counterexamples, rigidity and unrestricted likelihood
-    05-population.tex      population ML and the uniqueness theorem
-    06-discussion.tex       synthesis, open problems, conclusion
+    03-question-and-statistical-reduction.tex  2016 question, finite results, statistical criteria
+    04-structural-identifiability.tex           fibre count, primitivity, length-scale ambiguity
+    05-unrestricted-likelihood.tex              unrestricted overfitting and nonattainment
+    06-bayesian-reconstruction.tex              geometric MAP and Bayes optimality
+    07-synthesis-and-open-questions.tex         unified theorem, discussion and conclusion
     a-modeling-choices.tex deliberate explanations of modeling decisions
     b-epistemic-ledger.tex linked claim-status table
     c-reproduction.tex     build and verification-index pointer

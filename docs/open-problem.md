@@ -79,21 +79,27 @@ Let N denote the number of same-length rotation classes with the true
 spectrum, calculated by the exact fibre formula in the main paper.
 For a ceiling B ≥ G, population uniqueness, exponential strict ML
 recovery and almost-sure eventual unique ML hold exactly when
-N = 1, g = 1 and B < 2G. Otherwise a fixed competitor ties the truth
+N = 1, S is primitive and B < 2G. Equivalently, replace primitivity
+by g = 1. Otherwise a fixed competitor ties the truth
 on every sample. A finite maximum always exists for a positive ceiling.
 
 For a geometric length prior (0 < β < 1/4), MAP exists at positive
 marginal probability and almost-sure eventual unique MAP holds exactly
-when N = 1 and g = 1. Thus it recovers the same truths as ML with
+when N = 1 and S is primitive. Thus it recovers the same truths as ML with
 a ceiling equal to G, without knowing G; this equivalence concerns
 eventual unique recovery, not finite-sample rankings or rates.
 If a same-law competitor is shorter or of equal length it ties or
 beats the posterior score forever.
 
-The unbridgeable A^mC family has N = g = 1, so it satisfies all
-three positive criteria. ACAC at L = 2 has N = 1 and g = 2:
-known-length ML can identify it, but MAP favors AC. This illustrates
-the distinct ambiguity in length scale.
+The two conditions N = 1 and g = 1 imply primitivity; conversely a
+primitive singleton must have g = 1, since otherwise lifting a divided
+Eulerian spelling gives a proper power in the same fibre. Therefore
+for primitive genomes all three regimes have the same criterion,
+N = 1, whenever the supplied ceiling lies in [G, 2G).
+The unbridgeable A^mC family satisfies it. ACAC at L = 2 has N = 1
+and g = 2: known-length ML can identify it, bounded ML ties with AC,
+and MAP eventually selects AC. A periodic genome with an ambiguous
+spectrum need not have its own primitive root as the shortest representative.
 
 ## The unified recovery theorem
 

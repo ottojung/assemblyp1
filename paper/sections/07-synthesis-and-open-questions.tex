@@ -1,3 +1,105 @@
+\clearpage
+\section{Synthesis and open questions}
+\label{sec:discussion}
+
+\subsection{The effect of length information}
+\label{sec:open}
+
+The previous sections establish the known-length criterion,
+the unrestricted dichotomy, and the two Bayesian conclusions
+separately. We can now state the contrast for one and the
+same primitive bridgeable truth in a single theorem. In the statement
+below the alphabet is DNA,
+the reads are oriented, error-free, and sampled independently from
+uniform circular starts, and likelihood is the exact multinomial.
+All asymptotics keep the truth and read length fixed.
+The theorem compares the regimes for the same primitive bridgeable
+truth. The exact known-length, bounded-length and prior criteria
+(Theorems~\ref{thm:known-length-identifiability},
+\ref{thm:bounded-exact-criterion} and \ref{thm:geometric-map-exact})
+apply to arbitrary truths in their respective candidate classes.
+
+\begin{theorem}[Likelihood recovery under complete-support bridging]
+\label{thm:historical-bridgeable-recovery}
+Let $S$ be a primitive circular genome, $G=|S|$, and $2\le L\le G$.
+Suppose the complete support of its length-$L$ read law satisfies the
+historical bridging conditions (equivalently, P2).
+Write $H_n$ for historical bridging on the observed support,
+$A_n$ for the event that a nonrotation of length $G$ ties or beats $S$
+in exact likelihood, and $m=|\supp p_S|$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \textbf{Known length.}
+For $n\ge1$,
+\[
+ \Pr_S(H_n^c)\le G(1-1/G)^n,\qquad
+ \Pr_S(H_n\cap A_n)\le (n+1)^m e^{-n/G}.
+\]
+In particular, the conditional error probability given bridging
+tends to zero exponentially (up to a polynomial factor).
+Nevertheless, the universal finite-sample implication is false even
+within this structural class and even when all true read types are observed.
+\item \textbf{Bounded length.} Fix an integer $G\le B<2G$.
+Let $\mathcal C_B$ contain all rotation classes of nonempty circular
+DNA genomes of length at most $B$. The maximum is attained and
+\[
+ \Pr_S\{\text{a nonrotation in }\mathcal C_B\text{ ties or beats }S\}
+ \le (|\mathcal C_B|-1)\exp\!\left(-\frac{n}{8G^2B^2}\right).
+\]
+Almost surely, every ML choice is the true class at all sufficiently
+large sample sizes. No P2 assumption is imposed on competitors.
+The bound includes known-length recovery by taking $B=G$ and
+restricting the candidate universe to length $G$.
+\item \textbf{Unrestricted length.} If $S$ has a repeated
+$(L-1)$-mer, then
+\[
+ \Pr_S\{H_n\text{ and some circular }D
+           \text{ has strictly greater likelihood than }S\}\to1.
+\]
+If no such repeat exists, the probability that $S$ is a maximizer
+tends to one. In neither case can $S$ be a unique maximizer:
+$S$ and every positive power of $S$ have identical likelihoods.
+Indeed, there exist primitive bridgeable truths and valid samples
+for which no maximizing finite genome exists.
+\item \textbf{Geometric length prior.} For any $0<\beta<1/4$,
+give all nonempty circular DNA rotation classes prior mass
+proportional to $\beta^{|D|}$. The MAP maximum is attained whenever
+the sample has positive marginal probability. Almost surely, MAP
+recovers $[S]$ uniquely at all sufficiently large sample sizes.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:full-support-bridging-p2} gives the same structural
+hypothesis in every part. If every start is sampled, the complete support has been observed
+and $H_n$ holds. The union bound on missing a start gives the first
+inequality in (i). Proposition~\ref{prop:bridging-type-bound} gives
+the second, and Theorem~\ref{thm:cex-historical-oriented-extra-support}
+provides the existential counterexample: its truth is primitive
+since its spectrum contains a count of one.
+Part (ii) is Corollary~\ref{cor:length-window-ML}.
+The two cases in (iii) are Corollary~\ref{cor:bridging-branching-failure}
+and Proposition~\ref{prop:unrestricted-nonbranching-converse};
+the equivalence of distinct overlap windows and nonbranching for
+primitive truths was established in Section~\ref{sec:model}.
+Theorem~\ref{thm:unattained-ML} proves the non-attainment possibility.
+Part (iv) follows from Proposition~\ref{prop:length-prior-map}.
+\end{proof}
+\statusline{\ClaimStatus{thm-historical-bridgeable-recovery}.
+\LeanProof{Headlines}{historical_bridgeable_likelihood_recovery}.
+The existential finite counterexample and the fixed-truth asymptotic
+conclusions are separate quantifiers; the former is also verified by
+\LeanProof{Headlines}{primitive_complete_support_conjecture_false}.
+The unrestricted power-tie and non-attainment statements and
+rate refinements have their own linked declarations in Appendix~\ref{app:ledger}.}
+
+This is a contrast for the \emph{same} truth and sequencing law:
+if the truth is primitive, bridgeable, and has a repeated overlap
+window, bounded exact ML converges to it, while unrestricted exact
+ML strictly prefers a competitor with probability tending to one.
+The same data lead to different genome selections because the
+candidate classes and scores differ. A hard length ceiling
+removes competing lengths; a geometric prior changes their relative
+scores. The theorem describes fixed-genome exact optimization.
+
 \subsection{The coverage-threshold regime}
 \label{sec:discussion:proofs}
 The negative deterministic answer and the fixed-truth asymptotics
@@ -185,20 +287,14 @@ conditions to statistical selection without conflating them.
 The 2016 question has a negative answer for ordinary exact ML,
 even at known length. The positive results share one structural
 principle: the true read law must distinguish the truth from
-each competing class that can tie it under the chosen score. At known length this is exactly a singleton spectrum fibre.
-The exact fibre count and the gcd-reduced length of
-Section~\ref{sec:structure} provide concrete tests: with
-a ceiling containing the truth, the fibre must be a singleton,
-the gcd must be one, and the ceiling must lie below twice the
-true length. For geometric MAP the first two conditions
-alone are necessary and sufficient.
-Historical bridging suffices in the known-length case; for primitive
-truths it also suffices for the factor-two window and the prior.
-The unbridgeable $A^mC$ family satisfies all three criteria.
-The complete-support equivalence
-identifies the structural condition shared by the positive and
-negative asymptotic results. For primitive bridgeable truths, a length ceiling strictly
-below twice the true length suffices for consistent recovery.
+each competing class that can tie it under the chosen score. At known length this is exactly a unique circular spelling of
+the complete read counts. For a primitive truth, that same
+condition characterizes recovery under any ceiling $G\le B<2G$
+and under a geometric length prior. The spectrum-fibre count
+and the gcd-reduced length give explicit tests for these
+conditions, including periodic truths. Historical bridging
+suffices for the unique spelling condition but is unnecessary,
+as the $A^mC$ family demonstrates.
 For branching truths, removing that constraint and optimizing
 unpenalized likelihood over all finite circles makes strict
 failure typical, although approximately optimal read laws still

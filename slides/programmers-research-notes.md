@@ -195,8 +195,7 @@ This is not a story comparing AI tools. It is the story of a research method des
 - AssemblyP1 internal: docs/research-orchestration.md,
   docs/skills/research-orchestrator.md,
   archive/research/notes/maximum-likelihood-models-for-genome-assembly.md,
-  paper/sections/04-finite-results.tex,
-  paper/sections/05-population.tex,
+  paper/sections/03-question-and-statistical-reduction.tex,
   AssemblyP1/FiniteBayesDecision.lean.
 
 ## Editorial guards
@@ -222,7 +221,7 @@ This is not a story comparing AI tools. It is the story of a research method des
 The 2016 question is an ordinary non-Bayesian implication: if the observed
 reads satisfy information feasibility for the true genome, must that genome
 maximize the UNCONDITIONED likelihood of the observed reads? In the
-whitepaper's two-question terminology (`paper/sections/03-open-question.tex`,
+whitepaper's two-question terminology (`paper/sections/07-synthesis-and-open-questions.tex`,
 `sec:two-questions`) this is **Question B (unconditional)**, distinct from
 **Question A (conditional)**, which restricts the candidate set to the
 truth-dependent feasible fiber and is a corollary of the reconstruction
@@ -270,7 +269,7 @@ noise, not by uncertainty about the already negative finite answer.
 Primary internal sources: archive/research/notes/issue266-conditional-identifiability.md,
 archive/research/notes/audit-267-finite-ml-vs-conditional-bayes.md,
 archive/research/notes/bayes-optimality-conditional-feasibility-267.md,
-paper/sections/03-open-question.tex.
+paper/sections/07-synthesis-and-open-questions.tex.
 
 
 ## Presentation order after the October 15 review

@@ -57,9 +57,9 @@ compatible length is a multiple of G/g.
 | Candidate universe | Exact criterion and fixed-truth result |
 |---|---|
 | Known length G | Unique population and exponential strict finite-sample recovery iff N = 1. |
-| All lengths ≤ B, B ≥ G | Exact ML exists. Exponential strict recovery and almost-sure eventual uniqueness iff N = 1, g = 1 and B < 2G. |
+| All lengths ≤ B, B ≥ G | Exact ML exists. Exponential strict recovery and almost-sure eventual uniqueness iff N = 1, S is primitive and B < 2G. |
 | All positive lengths | Powers of S always tie. If the support graph branches, strict loss becomes typical; otherwise truth maximality tends to one. A maximum need not exist. |
-| Geometric length prior, 0 < β < 1/4 | MAP exists at positive marginal probability; almost-sure eventual unique recovery iff N = 1 and g = 1. |
+| Geometric length prior, 0 < β < 1/4 | MAP exists at positive marginal probability; almost-sure eventual unique recovery iff N = 1 and S is primitive. |
 
 A primitive truth with historically bridged complete support satisfies
 the intrinsic P2 repeat condition. It therefore meets the bounded-length
@@ -67,11 +67,13 @@ criterion for G ≤ B < 2G and the geometric-prior criterion. The same
 holds for the unbridgeable A^mC family: the single C determines the scale,
 and the equal-length spectrum determines the rotation class.
 
-The ceiling cutoff is exact: if it includes the truth, N = g = 1
-allows every B < 2G, whereas S² ties at 2G. A geometric prior recovers
-exactly the same truths as ML given the ceiling G, without needing that
-length as input (an equivalence of eventual unique recovery, not of
-finite-sample error rates). More reads can
+Within a singleton fibre, gcd one is equivalent to primitivity.
+Thus for a primitive truth, known-length ML, any ceiling G ≤ B < 2G,
+and geometric MAP recover exactly the same genomes: those with one
+circular spelling of their read counts. At B = 2G, S² ties the truth.
+The equivalence is of eventual unique recovery, not finite-sample
+error rates. Periodic genomes can be identifiable at known length;
+a ceiling alone does not resolve their ties with shorter genomes. More reads can
 therefore estimate a distribution consistently without recovering the genome.
 A hard length bound or a suitable prior changes the model class, not the reads.
 

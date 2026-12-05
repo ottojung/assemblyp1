@@ -209,6 +209,20 @@ theorem bounded_length_structural_criterion (S : DNAGenome) (L B : ℕ)
       spectrumFibreCard S L = 1 ∧ spectrumGcd (readCount S L) = 1 ∧ B < 2*S.len :=
   Headlines.bounded_length_structural_criterion S L B hL hG
 
+/-- In a singleton spectrum fibre, gcd-one is exactly primitivity. -/
+theorem singleton_gcd_iff_primitive (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (hf : spectrumFibreCard S L = 1) :
+    spectrumGcd (readCount S L) = 1 ↔ S.IsPrimitive :=
+  Headlines.singleton_gcd_iff_primitive S L hL hf
+
+/-- Bounded identification requires one spelling, a primitive truth,
+and a ceiling strictly below twice the true length. -/
+theorem bounded_length_primitive_criterion (S : DNAGenome) (L B : ℕ)
+    (hL : 2 ≤ L) (hG : S.len ≤ B) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      spectrumFibreCard S L = 1 ∧ S.IsPrimitive ∧ B < 2*S.len :=
+  Headlines.bounded_length_primitive_criterion S L B hL hG
+
 /-- A primitive bridgeable truth strictly beats all nonrotations shorter
 than twice its length, even when the true length is not supplied. -/
 theorem population_version_unique_bounded_length :
@@ -350,6 +364,15 @@ theorem geometric_prior_structural_criterion (S : DNAGenome) (L : ℕ) (R : Popu
       R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
         (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
   Headlines.geometric_prior_structural_criterion S L R hL β hβ hm
+
+/-- Geometric MAP eventually uniquely recovers exactly the primitive
+genomes with a singleton complete-spectrum fibre. -/
+theorem geometric_prior_primitive_criterion (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hL : 2 ≤ L) (β : ℝ) (hβ : 0 < β) (hm : β < geometricPriorLimit) :
+    (spectrumFibreCard S L = 1 ∧ S.IsPrimitive) ↔
+      R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
+        (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
+  Headlines.geometric_prior_primitive_criterion S L R hL β hβ hm
 
 /-- Exact asymptotic equivalence: no supplied ceiling is needed by MAP
 to recover the same truths as ML with a ceiling equal to the true length. -/

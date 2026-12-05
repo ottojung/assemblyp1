@@ -34,6 +34,189 @@ of sampling fluctuations. If the truth cannot lose at population
 level, the next question is whether it can tie with a distinct
 genome, and how those population comparisons relate to finite data.
 
+\subsection{Primitive P2 spectra and quantitative length-window recovery}
+
+\begin{lemma}[Primitive P2 spectra have gcd one]
+\label{lem:scaling}
+Let $S$ be a primitive P2-admissible circular word and $L\ge2$.
+Write $G=|S|>0$ (allowing $G<L$), and let
+$c=\spec_L(S)$ and $g=\gcd\{c(w):c(w)>0\}$. Then $g=1$.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+First suppose $G<L$. Every length-$L$ circular window contains at
+least one full revolution of the genome. If two windows starting at
+distinct positions were equal, comparing their first $G$ letters
+would make that nonzero cyclic shift a period of $S$, contradicting
+primitivity. Hence every length-$L$ window occurs at exactly one
+start; all positive spectrum entries are $1$, and $g=1$.
+This also explains why the theorem does not need a hidden $L\le G$
+hypothesis. The end-to-end Lean gcd-one theorem now covers both length regimes.
+
+Now suppose $L\le G$. If $g>1$, work in the order-$(L-1)$ de Bruijn graph: vertices are
+$(L-1)$-mers and each occurrence of a length-$L$ word is a directed edge
+with multiplicity $c(w)$. Because $S$ spells a closed trail using every
+edge exactly once, this edge multiset is balanced (in-degree equals
+out-degree at every vertex) and weakly connected on its support.
+Dividing every multiplicity by $g$ gives $c'=c/g$, still integer-valued.
+Balance is a homogeneous linear condition, so it is preserved by division;
+the support is unchanged ($c'(w)>0\iff c(w)>0$), so weak connectivity on
+the support is preserved as well. Hence $c'$ is a balanced connected edge
+multiset and spells an Eulerian closed trail $W$ with
+$\spec_L(W)=c'$ and $|W|=|S|/g$.
+Repeating $W$ gives $W^g$ with $|W^g|=|S|$ and
+$\spec_L(W^g)=g\cdot\spec_L(W)=c=\spec_L(S)$: each cyclic length-$L$
+window of $W$ lifts to exactly $g$ windows of $W^g$.
+Thus $S$ and $W^g$ share the same ordinary $L$-spectrum.
+$S$ satisfies P2, hence Ukkonen's condition at $K=L-1$, so
+Theorem~\ref{thm:BBT} applied to $S$ forces $S\sim W^g$ up to rotation.
+But $W^g$ is a nontrivial whole-genome power while $S$ is primitive, and
+primitivity is rotation-invariant --- a contradiction. So $g=1$.
+Crucially, uniqueness is applied only to $S$; nothing requires $W^g$
+itself to satisfy P2.
+\end{proof}
+
+\begin{corollary}[Normalized equality implies ordinary equality for primitive P2]
+\label{cor:normalized-equality}
+Let $S,D$ be primitive P2-admissible with $p_D=p_S$ for some $L\ge2$.
+Then $\spec_L(D)=\spec_L(S)$.
+\end{corollary}
+
+\begin{proof}[Proof sketch]
+$p_D=p_S$ rewrites as $|S|\,\spec_L(D)=|D|\,\spec_L(S)$, so the two
+integer spectrum vectors are proportional. By the lemma both have gcd
+$1$ over their positive entries, and proportional gcd-one vectors are
+equal (indeed $|S|\mid|D|$ and $|D|\mid|S|$, so $|S|=|D|$).
+\end{proof}
+
+\begin{remark}[Why primitivity alone is not enough]
+The unrestricted statement --- primitivity plus $p_D=p_S$ implies
+$\spec_L(D)=\spec_L(S)$ --- is false. At $L=2$, the primitive words
+$S=AAB$ ($|S|=3$) and $D=AAABAB$ ($|D|=6$) have
+$\spec_2(S)=(AA{:}1,AB{:}1,BA{:}1)$ and
+$\spec_2(D)=(AA{:}2,AB{:}2,BA{:}2)$, hence identical normalized spectra
+$p_S=p_D=(1/3,1/3,1/3)$ but distinct ordinary spectra. The lemma above
+uses P2 essentially, via the complete-spectrum uniqueness step.
+\end{remark}
+
+
+\subsubsection{One-sided P2 identifiability and the explicit error bound}
+\label{sec:population:length-window}
+
+\begin{theorem}[One-sided P2 identifiability below twice the true length]
+\label{thm:one-sided-length-window}
+Let $S$ be a primitive, P2-admissible oriented circular genome
+of length $G>0$ at read length $L\ge2$. For \emph{any} circular
+genome $D$, with no repeat or primitivity restriction on $D$,
+\[
+  p_D=p_S,\qquad 0<|D|<2G
+  \quad\Longrightarrow\quad D\sim S .
+\]
+In particular, a supplied genome-length upper bound $B$ with
+$G\le B<2G$ makes the truth identifiable among \emph{all}
+circular candidates of lengths at most $B$.
+The cutoff is sharp for this unrestricted candidate class:
+the doubled word $S^2$ has length $2G$ and the same read law.
+\end{theorem}
+\begin{proof}
+Write $c_S=\spec_L(S)$ and $c_D=\spec_L(D)$. Equality of
+read laws gives $G\,c_D=|D|\,c_S$ coordinatewise. By
+Lemma~\ref{lem:scaling}, $\gcd\{c_S(w):c_S(w)>0\}=1$.
+Therefore $G$ divides $|D|$: an integer linear combination (with possibly negative coefficients)
+of the nonzero entries of $c_S$ is $1$, and multiplying it
+by $|D|/G$ yields an integer. Since $0<|D|<2G$,
+we must have $|D|=G$, hence $c_D=c_S$.
+The Ukkonen/complete-spectrum uniqueness theorem
+(Theorem~\ref{thm:BBT}) applies because \emph{$S$} satisfies
+P2. It states that every circular spelling of this complete
+spectrum is a rotation of $S$; it does not require $D$ to
+satisfy P2. Finally, repeating $S$ twice duplicates every
+circular window and its length, preserving normalized
+read frequencies.
+\end{proof}
+
+The identifiability statement and the doubled-genome sharpness
+witness are kernel-checked in
+\path{AssemblyP1/OneSidedP2LengthWindow.lean}.
+
+
+Theorem~\ref{thm:one-sided-length-window} supplies condition (i) of
+Theorem~\ref{thm:bounded-exact-criterion} from a structural hypothesis
+on the truth alone and a size estimate. A primitive truth whose
+complete support bridges satisfies P2 by
+Lemma~\ref{lem:full-support-bridging-p2}. The ceiling excludes
+length-scale ambiguity without restricting the repeat structure
+of competing genomes.
+
+\begin{corollary}[Exponential exact-ML recovery with only a length bound]
+\label{cor:length-window-ML}
+Under Theorem~\ref{thm:one-sided-length-window}, fix an integer
+$B$ with $G\le B<2G$ and let $\mathcal C_B$ be
+all circular genomes over the finite alphabet of lengths
+$1,\ldots,B$, considered modulo rotation. Then the exact
+maximum-likelihood estimator over $\mathcal C_B$ exists for
+every observed sample, and for iid reads from $S$,
+\[
+ \Pr_S\{\text{a nonrotation ties or beats }S\}
+ \ \le\!
+ \sum_{\substack{[D]\in\mathcal C_B\\D\not\sim S}}
+        \rho(p_S,p_D)^n
+ \ \le\ (|\mathcal C_B|-1)\rho_B^n ,
+ \qquad \rho_B<1,
+\]
+where $\rho$ is the Hellinger affinity of
+Theorem~\ref{thm:finite-recovery}, and the final bound is
+understood as zero if there are no competitors.
+In particular, the same error event is bounded by
+$(|\mathcal C_B|-1)\exp(-n/(8G^2B^2))$. Consequently
+ML selects precisely the rotations of $S$ eventually almost
+surely, without imposing P2 on the competitors.
+\end{corollary}
+\begin{proof}
+The candidate set is finite, and Theorem~
+\ref{thm:one-sided-length-window} makes its nonrotational
+read laws different from $p_S$. For a candidate $D$ of
+length $H\le B$, distinct read laws imply that some
+read type $w$ satisfies
+\[
+|p_S(w)-p_D(w)| =
+\frac{|H\,\spec_L(S)(w)-G\,\spec_L(D)(w)|}{GH}
+\ge\frac1{GH}\ge\frac1{GB},
+\]
+because the nonzero numerator is an integer.
+The Hellinger identity and
+$|\sqrt a-\sqrt b|\ge|a-b|/2$ for $a,b\in[0,1]$
+give $1-\rho(p_S,p_D)\ge1/(8G^2B^2)$.
+Apply the finite-family bound of
+Theorem~\ref{thm:finite-recovery}.
+In particular, the error is at most
+$(|\mathcal C_B|-1)\exp(-n/(8G^2B^2))$.
+Summability of these probabilities and
+Borel--Cantelli give eventual almost-sure correctness.
+\end{proof}
+
+The full bounded rotation-class estimator, its existence,
+explicit finite-sample error bound, and eventual almost-sure
+uniqueness are kernel-checked in
+\path{AssemblyP1/BoundedLengthOrbitML.lean}.
+
+
+The explicit error bound uses the rational separation of read laws,
+not a structural restriction on competing genomes. The narrower class
+in which both truth and competitors are primitive P2 admits a sharper
+uniform separation rate (Appendix~\ref{app:population-details}).
+
+
+\begin{proof}[Alternative proof of Corollary~\ref{cor:unbridgeable-bounded}]
+The first-letter marginal of $p_S$ assigns probability $1/G$ to $C$.
+If $p_D=p_S$ and $|D|=H$, the number of $C$'s in $D$ is $H/G$,
+an integer. Thus $G$ divides $H$. If $H<2G$ then $H=G$,
+and Proposition~\ref{prop:unbridgeable-identifiability} implies rotation
+equivalence. For $H=2G$ the doubled truth ties on every sample.
+The bounded identifiability of this family is verified by
+\LeanProof{ExactLengthCriteria}{run_identifiable_below_double}.
+\end{proof}
+
 \subsection{Population uniqueness for the oriented primitive P2 class}
 
 \begin{theorem}[Population uniqueness, oriented primitive P2]
@@ -732,6 +915,32 @@ a naive transfer of \emph{oriented} P2 uniqueness
 to strand-collapsed reads, but leaves the actual
 source-faithful physical molecule model to be specified
 and studied.
+
+\subsection{Competitors of arbitrary length restricted to primitive genomes}
+
+\begin{theorem}[Variable-length primitive identifiability iff nonbranching]
+\label{thm:identifiable-iff-nonbranching}
+Let $S$ be a primitive circular genome of length $G$ and read length $L>1$.
+Then $S$ is identifiable among primitive candidates of arbitrary length from
+its normalized complete $L$-spectrum if and only if its spectrum-support
+graph has no vertex with two distinct outgoing edge types.
+\end{theorem}
+\begin{proof}[Proof sketch]
+A primitive genome spells an Eulerian circuit in its read-support
+multigraph. If every support vertex has one outgoing edge type,
+strong connectivity forces a directed cycle; every primitive
+genome having that normalized spectrum traverses that cycle once
+and is the same word up to rotation. Conversely, on branching
+support, the primitive-spelling construction for a balanced
+multigraph produces a primitive Eulerian spelling of twice
+the truth's edge multiplicities. It has twice the truth's length,
+the same \emph{normalized} spectrum, and cannot be a rotation
+of the original genome. This direction uses a kernel-checked
+primitive-spelling lemma; balance of the circulation
+alone would not suffice.
+\end{proof}
+
+
 
 \subsection{Proof of the complete-spectrum fibre formula}
 \label{app:fibre-count-proof}
