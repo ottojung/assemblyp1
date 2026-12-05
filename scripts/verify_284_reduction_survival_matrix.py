@@ -75,6 +75,8 @@ GENUINE_DEPENDENT = {
     "SameLength62Maximizer",
     "Section62VariableOverlap247e",
     "Section62NonSpelledFlow",
+    "DNARefutations",
+    "ResearchMolecules",
 }
 # Files that reach an old identifier only through the carrier `Is62Candidate62`
 # (defined in `SameLength62Maximizer`, whose body contains `SpelledFeasible62`).
@@ -84,6 +86,7 @@ TRANSITIVE_DEPENDENT = {
     "AcgtWitness211",
     "SameLength62NonprimitiveRotation",
     "SameLength62Uniqueness",
+    "ResearchOrientedRigidity",
 }
 
 # Corrected bridges named in the document; (module, declaration).
