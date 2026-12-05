@@ -59,6 +59,12 @@ The three principal theorems are kernel-checked in MainResults.lean.
 No bridging assumptions are needed; this does not transfer the
 unrestricted noisy-ML or noisy-bridging questions.
 
+Exact known-length ML optimization with varying genome and read lengths
+is NP-hard, by a shortest-superstring reduction in the paper (also for
+positive rational noise supplied as input). This is a worst-case
+computational result, not a lower bound on statistical recovery by
+efficient algorithms.
+
 ## Structural identifiability and length information
 
 Fix a circular truth S of length G and read length L, and sample
