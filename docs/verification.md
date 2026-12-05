@@ -77,7 +77,8 @@ uses the actual rotation quotient, the full finite same-length candidate
 set, and one common affinity bound chosen before sample size.
 `same_length_population_identifiability_without_bridging` and its
 [general witness family](../AssemblyP1/UnbridgeableIdentifiability.lean)
-show that bridging is not necessary even for primitive genomes. The
+show that bridging is not necessary even for primitive genomes, for every
+read length L ≥ 2 and genome length G ≥ L+2. The
 witness has a maximal triple repeat and a positive-probability finite
 sample that strictly prefers the truth to every nonrotation.
 The independent [small-genome census](../scripts/verify_known_length_identifiability.py)

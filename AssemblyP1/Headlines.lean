@@ -601,21 +601,21 @@ theorem same_length_population_nonidentifiability :
     (population_tie_iff_same_read_law S D 2 R).mpr
       SameLengthPopulationExample.same_read_law.symm⟩
 
-/-- At every length at least four there is a primitive genome identifiable
-at read length two but not historically bridgeable, even at full support. -/
+/-- At every read length at least two and genome length at least two greater,
+a primitive genome can be identifiable without historical bridging, even at full support. -/
 theorem same_length_population_identifiability_without_bridging :
-    ∀ G : ℕ, 4 ≤ G →
-      ∃ (S : DNAGenome) (R : Population S 2),
+    ∀ (G L : ℕ), 2 ≤ L → L+2 ≤ G →
+      ∃ (S : DNAGenome) (R : Population S L),
         S.len = G ∧ S.IsPrimitive ∧ ¬ R.HistoricallyBridged ∧
-          spectrumFibreCard S 2 = 1 := by
-  intro G hG
+          spectrumFibreCard S L = 1 := by
+  intro G L hL hG
   let S := UnbridgeableIdentifiability.runGenome (G-1)
-  let R : Population S 2 := .generated
+  let R : Population S L := .generated
   refine ⟨S,R,?_,UnbridgeableIdentifiability.run_primitive _,?_,
-    UnbridgeableIdentifiability.fibre_one _⟩
+    UnbridgeableIdentifiability.fibre_one_positive _ L (by omega)⟩
   · change G-1+1 = G
     omega
-  · exact UnbridgeableIdentifiability.not_bridged _ (by omega) R
+  · exact UnbridgeableIdentifiability.not_bridged_length _ L hL (by omega) R
 
 /-- Same-length complete spectra identify a primitive P2 truth. -/
 theorem primitive_p2_complete_spectrum_uniqueness (S D : DNAGenome) (L : ℕ)

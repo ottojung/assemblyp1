@@ -139,13 +139,13 @@ theorem same_length_population_nonidentifiability :
       ¬ IsRotation D S ∧ R.likelihood D = R.likelihood S :=
   Headlines.same_length_population_nonidentifiability
 
-/-- At every length at least four there is a primitive genome identifiable
-at read length two but not historically bridgeable, even at full support. -/
+/-- At every read length at least two and genome length at least two greater,
+a primitive genome can be identifiable without historical bridging, even at full support. -/
 theorem same_length_population_identifiability_without_bridging :
-    ∀ G : ℕ, 4 ≤ G →
-      ∃ (S : DNAGenome) (R : Population S 2),
+    ∀ (G L : ℕ), 2 ≤ L → L+2 ≤ G →
+      ∃ (S : DNAGenome) (R : Population S L),
         S.len = G ∧ S.IsPrimitive ∧ ¬ R.HistoricallyBridged ∧
-          spectrumFibreCard S 2 = 1 :=
+          spectrumFibreCard S L = 1 :=
   Headlines.same_length_population_identifiability_without_bridging
 
 /-- Lemma 2.8: for primitive truths, full-support historical bridging is

@@ -59,9 +59,9 @@ ambiguous, a fixed nonrotation ties for every possible sample, so
 strict recovery has probability zero at every sample size.
 
 Historical bridging suffices for a singleton fibre, but is not necessary.
-For each m ≥ 3, the primitive circle A^mC at L=2 has just one rotation
+For each 2 ≤ L ≤ m−1, the primitive circle A^mC has just one rotation
 class with the same spectrum (the spectrum determines the single C).
-Three maximal repeat copies of A cannot be bridged by any length-two
+Three maximal repeat copies of A^(L−1) cannot be bridged by any length-L
 read, yet a sample observing each start exactly once has strict unique
 ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
 with identical complete spectra. The spectrum-fibre enumeration and
@@ -130,7 +130,7 @@ for each fixed same-length competitor. The exact criterion is exposed in
 `decay_rate_iff_identifiable` and `population_version_unique_iff_identifiable`;
 `same_length_nonidentifiability_persists` gives the fixed tied competitor,
 and `same_length_population_identifiability_without_bridging` gives the identifiable but
-unbridgeable family at every length at least four. The doubled genome marks the sharp length
+unbridgeable family at every read length L ≥ 2 and genome length G ≥ L+2. The doubled genome marks the sharp length
 boundary; the primitive AACAG/AAGAC pair demonstrates failure of
 identifiability even at known length without bridging. Known- and
 bounded-length statistical recovery lead into Theorem 3.1 and its

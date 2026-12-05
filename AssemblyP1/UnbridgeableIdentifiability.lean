@@ -1,7 +1,7 @@
 import AssemblyP1.KnownLengthIdentifiability
 
 /-! An infinite family of primitive, identifiable, historically unbridgeable
-genomes A^m C (m ≥ 3) at read length two. -/
+genomes A^m C, at every read length 2 ≤ L ≤ m-1. -/
 namespace AssemblyP1.UnbridgeableIdentifiability
 open SourceFaithfulIs ResearchQuestions ResearchPopulation ExactReadLikelihood
 open PublicReadModel KnownLengthIdentifiability GenomeSpectrumFibre
@@ -73,15 +73,15 @@ theorem run_count_other (m : ℕ) (a : DNA) (hA : a ≠ 0) (hC : a ≠ 1) :
 
 /-- Any same-length genome with the same spectrum is a rotation, since
 the spectrum determines the unique C and the absence of G and T. -/
-theorem equal_spectrum_rotation (m : ℕ) (D : DNAGenome)
-    (hlen : D.len = (runGenome m).len) (h : readCount D 2 = readCount (runGenome m) 2) :
+theorem equal_spectrum_rotation_positive (m L : ℕ) (hL : 0 < L) (D : DNAGenome)
+    (hlen : D.len = (runGenome m).len) (h : readCount D L = readCount (runGenome m) L) :
     IsRotation D (runGenome m) := by
   classical
   rcases D with ⟨G,hG,d⟩
   change G = m+1 at hlen
   subst G
   let D : DNAGenome := ⟨m+1,hG,d⟩
-  have hc := symbol_count_eq_of_spectrum (runGenome m) D 2 (by decide) h (1:DNA)
+  have hc := symbol_count_eq_of_spectrum (runGenome m) D L hL h (1:DNA)
   rw [run_count_C] at hc
   obtain ⟨j,hj⟩ := Finset.card_eq_one.mp hc
   have hc_iff (i : Fin (m+1)) : d i = 1 ↔ i = j := by
@@ -89,7 +89,7 @@ theorem equal_spectrum_rotation (m : ℕ) (D : DNAGenome)
     simpa [D] using hh
   have hall (i : Fin (m+1)) : d i = 0 ∨ d i = 1 := by
     by_contra! hn
-    have hz := (symbol_count_eq_of_spectrum (runGenome m) D 2 (by decide) h (d i)).trans
+    have hz := (symbol_count_eq_of_spectrum (runGenome m) D L hL h (d i)).trans
       (run_count_other m (d i) hn.1 hn.2)
     have hp : 0 < (Finset.univ.filter (fun j : Fin D.len => D.sym j = d i)).card := by
       apply Finset.card_pos.mpr
@@ -124,8 +124,17 @@ theorem equal_spectrum_rotation (m : ℕ) (D : DNAGenome)
     · exact ha
     · exact False.elim (hi (hx.mp ((hc_iff x).mp hc)))
 
+theorem fibre_one_positive (m L : ℕ) (hL : 0 < L) :
+    spectrumFibreCard (runGenome m) L = 1 :=
+  (fibre_one_iff (runGenome m) L).mpr (equal_spectrum_rotation_positive m L hL)
+
+theorem equal_spectrum_rotation (m : ℕ) (D : DNAGenome)
+    (hlen : D.len = (runGenome m).len) (h : readCount D 2 = readCount (runGenome m) 2) :
+    IsRotation D (runGenome m) :=
+  equal_spectrum_rotation_positive m 2 (by decide) D hlen h
+
 theorem fibre_one (m : ℕ) : spectrumFibreCard (runGenome m) 2 = 1 :=
-  (fibre_one_iff (runGenome m) 2).mpr (equal_spectrum_rotation m)
+  fibre_one_positive m 2 (by decide)
 
 /-- The single C makes the genome primitive. -/
 theorem run_primitive (m : ℕ) : (runGenome m).IsPrimitive := by
@@ -146,19 +155,20 @@ theorem run_primitive (m : ℕ) : (runGenome m).IsPrimitive := by
   rw [hidx,← h2] at h1
   exact (by decide : (1:DNA) ≠ 0) h1
 
-/-- The family even has a maximal triple repeat in the two-sided BBT sense.
-Choose the first, second, and last A; their flanks are not all identical. -/
-theorem maximal_triple (m : ℕ) (hm : 3 ≤ m) :
-    ∃ a b c : Fin (runGenome m).len, (runGenome m).IsTripleRepeat 1 a b c := by
+/-- The run contains a maximal triple of any positive length e
+that fits in three distinct starts. The first, second and last
+copies have unequal flanks on both sides. -/
+theorem maximal_triple_length (m e : ℕ) (he : 0 < e) (hm : e+2 ≤ m) :
+    ∃ a b c : Fin (runGenome m).len, (runGenome m).IsTripleRepeat e a b c := by
   let a : Fin (runGenome m).len := ⟨0,by change 0 < m+1; omega⟩
   let b : Fin (runGenome m).len := ⟨1,by change 1 < m+1; omega⟩
-  let c : Fin (runGenome m).len := ⟨m-1,by change m-1 < m+1; omega⟩
-  have hw (i : Fin (runGenome m).len) (hi : i.val < m) (k : Fin 1) :
-      (runGenome m).window 1 i k = 0 := by
-    have hk : k.val = 0 := by omega
+  let c : Fin (runGenome m).len := ⟨m-e,by change m-e < m+1; omega⟩
+  have hw (i : Fin (runGenome m).len) (hi : i.val+e ≤ m) (k : Fin e) :
+      (runGenome m).window e i k = 0 := by
+    have hk := k.isLt
     change (if (i.val+k.val)%(m+1) = m then (1:DNA) else 0) = 0
-    rw [hk,Nat.add_zero,Nat.mod_eq_of_lt (by omega : i.val < m+1),ite_eq_right (ne_of_lt hi)]
-  refine ⟨a,b,c,by decide,by change 1 < m+1; omega,?_,?_,?_,?_,?_,?_,?_,?_⟩
+    rw [Nat.mod_eq_of_lt (by omega : i.val+k.val < m+1),ite_eq_right (by omega : i.val+k.val ≠ m)]
+  refine ⟨a,b,c,he,by change e < m+1; omega,?_,?_,?_,?_,?_,?_,?_,?_⟩
   · simp [a,b,Fin.ext_iff]
   · intro h
     have hv := congrArg Fin.val h
@@ -180,45 +190,63 @@ theorem maximal_triple (m : ℕ) (hm : 3 ≤ m) :
     simp [show 0 ≠ m by omega] at hh
   · intro h
     have hh := h.2
-    change (if (1+1)%(m+1) = m then (1:DNA) else 0) =
-      (if (m-1+1)%(m+1) = m then (1:DNA) else 0) at hh
-    rw [show m-1+1 = m by omega,Nat.mod_eq_of_lt (Nat.lt_succ_self m),
-      Nat.mod_eq_of_lt (by omega : 1+1 < m+1)] at hh
-    simp [show 1+1 ≠ m by omega] at hh
+    change (if (1+e)%(m+1) = m then (1:DNA) else 0) =
+      (if (m-e+e)%(m+1) = m then (1:DNA) else 0) at hh
+    rw [show m-e+e = m by omega,Nat.mod_eq_of_lt (Nat.lt_succ_self m),
+      Nat.mod_eq_of_lt (by omega : 1+e < m+1)] at hh
+    simp [show 1+e ≠ m by omega] at hh
+
+theorem maximal_triple (m : ℕ) (hm : 3 ≤ m) :
+    ∃ a b c : Fin (runGenome m).len, (runGenome m).IsTripleRepeat 1 a b c :=
+  maximal_triple_length m 1 (by decide) hm
+
+/-- Length-(L-1) triple copies cannot be bridged by length-L reads. -/
+theorem not_bridged_length (m L : ℕ) (hL : 2 ≤ L) (hm : L+1 ≤ m)
+    (R : Population (runGenome m) L) : ¬ R.HistoricallyBridged := by
+  intro h
+  obtain ⟨a,b,c,htri⟩ := maximal_triple_length m (L-1) (by omega) (by omega)
+  have hb := (h.2.1 ⟨L-1,by change L-1 < m+1; omega⟩ a b c
+    (HistoricalCovers.IsTripleOccurrence.of_isTripleRepeat htri)).1
+  obtain ⟨_,_,d,hd,_⟩ := hb
+  change d.val+(L-1)+1 < L at hd
+  omega
+
+theorem sample_not_bridged_length (m L : ℕ) (hL : 2 ≤ L) (hm : L+1 ≤ m)
+    (R : ReadSample (runGenome m) L) : ¬ R.HistoricallyBridged := by
+  intro h
+  obtain ⟨a,b,c,htri⟩ := maximal_triple_length m (L-1) (by omega) (by omega)
+  have hb := (h.2.1 ⟨L-1,by change L-1 < m+1; omega⟩ a b c
+    (HistoricalCovers.IsTripleOccurrence.of_isTripleRepeat htri)).1
+  obtain ⟨_,_,d,hd,_⟩ := hb
+  change d.val+(L-1)+1 < L at hd
+  omega
+
+theorem unbridged_strict_ML_length (m L : ℕ) (hL : 2 ≤ L) (hm : L+1 ≤ m) :
+    ∃ R : ReadSample (runGenome m) L,
+      ¬ R.HistoricallyBridged ∧
+      ∀ D : DNAGenome, D.len = (runGenome m).len →
+        R.likelihood D < R.likelihood (runGenome m) ∨ IsRotation D (runGenome m) := by
+  let R : ReadSample (runGenome m) L := ⟨m+1,id,Nat.succ_pos m⟩
+  refine ⟨R,sample_not_bridged_length m L hL hm R,?_⟩
+  exact full_start_sample_success (runGenome m) L (fibre_one_positive m L (by omega))
 
 /-- A literal triple occurrence of A of length one cannot be bridged by
 reads of length two, even when all starts are available. -/
 theorem not_bridged (m : ℕ) (hm : 3 ≤ m) (R : Population (runGenome m) 2) :
-    ¬ R.HistoricallyBridged := by
-  intro h
-  obtain ⟨a,b,c,htri⟩ := maximal_triple m hm
-  have hb := (h.2.1 ⟨1,by change 1 < m+1; omega⟩ a b c
-    (HistoricalCovers.IsTripleOccurrence.of_isTripleRepeat htri)).1
-  obtain ⟨_,_,d,hd,_⟩ := hb
-  change d.val+1+1 < 2 at hd
-  omega
+    ¬ R.HistoricallyBridged :=
+  not_bridged_length m 2 (by decide) hm R
 
 /-- No finite realization can bridge this repeat either. -/
 theorem sample_not_bridged (m : ℕ) (hm : 3 ≤ m) (R : ReadSample (runGenome m) 2) :
-    ¬ R.HistoricallyBridged := by
-  intro h
-  obtain ⟨a,b,c,htri⟩ := maximal_triple m hm
-  have hb := (h.2.1 ⟨1,by change 1 < m+1; omega⟩ a b c
-    (HistoricalCovers.IsTripleOccurrence.of_isTripleRepeat htri)).1
-  obtain ⟨_,_,d,hd,_⟩ := hb
-  change d.val+1+1 < 2 at hd
-  omega
+    ¬ R.HistoricallyBridged :=
+  sample_not_bridged_length m 2 (by decide) hm R
 
-/-- A concrete positive-probability sample (one read per start) has unique
-ordinary exact ML at known length despite all copies of its maximal triple
-repeat being unbridgeable. -/
+/-- The length-two specialization of the full-start finite witness. -/
 theorem unbridged_strict_ML (m : ℕ) (hm : 3 ≤ m) :
     ∃ R : ReadSample (runGenome m) 2,
       ¬ R.HistoricallyBridged ∧
       ∀ D : DNAGenome, D.len = (runGenome m).len →
-        R.likelihood D < R.likelihood (runGenome m) ∨ IsRotation D (runGenome m) := by
-  let R : ReadSample (runGenome m) 2 := ⟨m+1,id,Nat.succ_pos m⟩
-  refine ⟨R,sample_not_bridged m hm R,?_⟩
-  exact full_start_sample_success (runGenome m) 2 (fibre_one m)
+        R.likelihood D < R.likelihood (runGenome m) ∨ IsRotation D (runGenome m) :=
+  unbridged_strict_ML_length m 2 (by decide) hm
 
 end AssemblyP1.UnbridgeableIdentifiability

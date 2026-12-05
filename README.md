@@ -67,7 +67,7 @@ At the correct genome length, population uniqueness up to rotation
 and exponentially reliable simultaneous strict ML recovery are equivalent
 to having only one rotation class with the same complete spectrum.
 Otherwise a fixed nonrotation ties on every sample.
-Bridging is sufficient, not necessary: the family A^mC (m ≥ 3, L=2)
+Bridging is sufficient, not necessary: the family A^mC (2 ≤ L ≤ m−1)
 is identifiable despite an unbridgeable maximal triple repeat, whereas
 AACAG and AAGAC at L=2 are indistinguishable. Both directions are
 kernel-checked.
