@@ -1,0 +1,308 @@
+\clearpage
+\section{Algorithmic complexity}
+\label{sec:algorithmic-complexity}
+
+If maximum likelihood has such strong statistical guarantees,
+why not simply use it to assemble genomes? Likelihood has indeed
+been used in assembly: \textcite{medvedev2009} optimize a
+read-count surrogate, and \textcite{boza2015gaml} search for
+high-likelihood assemblies by simulated annealing. Neither
+procedure is an exact optimizer of the objective studied here.
+We now distinguish the computational difficulty of exact
+likelihood maximization from that of statistically reliable
+reconstruction.
+
+Throughout this section the genome length $G$ is known and
+the $n$ reads have equal length $L$, with $2\le L\le G$.
+Unlike in the fixed-truth statistical limits, $L$ is a
+variable of the complexity analysis. The input consists of
+the reads themselves and the output is an explicit genome.
+We call a runtime linear if it is $O(nL+G)$, with no
+$L$-dependent hidden constant. We count word-RAM operations
+on counters and indices of $O(\log(nL+G+2))$ bits.
+When noise is used, its known rational rate is fixed.
+
+\subsection{Why exact likelihood maximization is difficult}
+
+\begin{theorem}[Hardness of exact assembly]
+\label{thm:algorithmic-hardness}
+Computing an exact maximum-likelihood circular genome of
+known length is NP-hard, even with error-free equal-length
+reads. It remains NP-hard under independent symmetric
+substitutions at every fixed rational rate
+$0<\varepsilon<3/4$.
+In the error-free case, deciding whether the maximum
+likelihood is positive is NP-complete for polynomially
+bounded genome length. In the stated noisy case the
+corresponding rational-threshold decision problem is
+NP-complete under the same length bound.
+\end{theorem}
+\begin{proof}
+For error-free reads, a candidate has positive likelihood
+exactly when it contains each observed read. Reduce from
+Shortest Common Superstring on equal-length binary strings,
+which is NP-hard \parencite{vassilevska2005}. Encode the
+binary alphabet as $\{A,C\}$, append the marker read $T^L$,
+and increase the target length from $K$ to $K+L$.
+An occurrence of the marker permits a cut that converts
+the circular problem back to the linear superstring
+problem; see Proposition~\ref{prop:exact-ml-complexity}.
+The marker equivalence and likelihood-positivity
+criterion are kernel-checked in
+\LeanProof{AssemblyComplexityCertificate}{marker_reduction}
+and \LeanProof{AssemblyComplexityCertificate}{positive_iid_iff_occurs}.
+
+For fixed positive noise, replace every original nucleotide
+$x\in\{A,C,T\}$ by a block $G^B x^B$ (here $G$ in the
+block denotes the nucleotide). Increase $B$ polynomially
+so that any candidate attaining a suitable likelihood
+threshold must contain an approximate occurrence of
+every encoded read. The long delimiter blocks force
+these occurrences to align, after rounding their
+separations to block lengths. Their payloads then spell
+a short circular superstring of the original reads,
+and cutting the marker gives a solution of the original
+instance. The likelihood gap and decoding proof are in
+Appendix~\ref{app:fixed-noise-hardness}. Evaluating the
+rational threshold on an explicit candidate takes
+polynomial time under the length bound.
+\end{proof}
+\statusline{\ClaimStatus{thm-algorithmic-hardness}.}
+
+The obstruction is to exact maximization in the worst case,
+not to finding the true genome under a sampling model.
+It has a direct statistical consequence, however.
+
+\begin{corollary}[Computational obstruction to exact Bayes optimality]
+\label{cor:algorithmic-bayes}
+Unless $\mathrm{P}=\mathrm{NP}$, no deterministic
+polynomial-time reconstruction algorithm is Bayes optimal
+under the uniform prior on length-$G$ rotation classes
+and zero-one loss for every $G,L,n$, either in the
+error-free model or at any fixed rational substitution
+rate $0<\varepsilon<3/4$.
+\end{corollary}
+\begin{proof}
+The finite Bayes optimality certificate says that a
+decision rule attains optimal prior-averaged success
+if and only if its decision maximizes the joint mass
+at every observation. With a uniform prior, these
+maximizers are precisely the likelihood maximizers.
+See \LeanProof{BayesOptimalityCertificate}{iid_certificate}
+and \LeanProof{AssemblyComplexityCertificate}{uniform_bayes_iff_ml}.
+In the error-free case, observations of zero predictive
+probability have zero likelihood under every candidate;
+the reduction also applies to algorithms promised a
+feasible sample. In the noisy case every observation
+has positive predictive probability. The alleged
+algorithm would therefore solve the exact optimization
+problem of Theorem~\ref{thm:algorithmic-hardness}.
+\end{proof}
+\statusline{\ClaimStatus{cor-algorithmic-bayes}.}
+
+This is a statement about the prior-averaged finite-sample
+risk for all rotation classes, not pointwise superiority
+of ML at every truth, nor a lower bound for a prior
+restricted to identifiable genomes.
+
+\subsection{Linear-time reconstruction without maximizing likelihood}
+
+Exact likelihood optimization is not necessary to obtain
+many of its statistical guarantees. At known length,
+the structural condition for recovery is that the
+complete integer read spectrum have a unique circular
+spelling. This suggests estimating the integer counts
+directly and spelling them, rather than searching over
+all candidates.
+
+\paragraph{Error-free reads.}
+Count the observed read types in a four-way trie.
+If $m_x$ is the observed multiplicity of $x$, round
+$Gm_x/n$ to the nearest integer, taking unobserved
+counts to be zero. Use the rounded counts as edge
+multiplicities of the order-$(L-1)$ de Bruijn graph.
+If the counts are nonnegative, sum to $G$, and
+have balanced connected positive support, construct
+an Eulerian spelling. Otherwise return a fixed
+length-$G$ fallback, such as $A^G$.
+
+The trie and the construction of the prefix and suffix
+vertices take $O(nL)$ operations. There is no enumeration
+of the $4^L$ possible reads. An Eulerian traversal
+takes $O(G)$ additional operations. For an empty sample
+the algorithm returns the fallback.
+
+\begin{theorem}[Input-linear error-free reconstruction]
+\label{thm:linear-clean-recovery}
+The direct algorithm above runs in deterministic
+$O(nL+G)$ time. If $N(\spec_L(S))=1$, its failure
+probability for iid reads from $S$ is at most
+\[
+ \exp\!\left(-\frac{n}{16G^2}\right),
+ \qquad n\ge16G^2.
+\]
+In particular its exponential recovery guarantee holds
+under the same structural criterion as exact ML.
+\end{theorem}
+\begin{proof}
+Write $\widehat p$ for the empirical read distribution.
+If $\|\widehat p-p_S\|_2<1/(2G)$, every rounded
+coordinate is the correct integer count. All graph
+checks then succeed, and uniqueness of the spelling
+implies correct recovery. The rounding and spelling
+implication is kernel-checked in
+\LeanProof{DirectSpectrumRecovery}{good_counts} and
+\LeanProof{DirectSpectrumRecovery}{good_spelling}.
+The dimension-independent concentration bound follows
+from $\mathbb E\|\widehat p-p_S\|_2^2\le1/n$ and bounded
+differences, with a kernel-checked bound in
+\LeanProof{SparseAssemblyRecovery}{clean_rounding_failure},
+as detailed in
+Appendix~\ref{app:linear-statistical-proofs}.
+\end{proof}
+\statusline{\ClaimStatus{thm-linear-clean-recovery}.}
+
+\paragraph{Noisy reads.}
+A direct inverse of the sequencing channel could require
+a table of $4^L$ coordinates. Instead, we use a sparse,
+randomized inverse. Set
+\[
+ \lambda=1-4\varepsilon/3,\qquad
+ s=\frac{1+2\varepsilon/3}{|\lambda|}.
+\]
+Independently for each observed nucleotide $y$, draw
+a new nucleotide $x$ with probabilities proportional to
+the absolute values of the inverse-channel entries:
+\[
+ \Pr(x\mid y)=
+ \begin{cases}
+ (1-\varepsilon/3)/(1+2\varepsilon/3),&x=y,\\
+ (\varepsilon/3)/(1+2\varepsilon/3),&x\ne y.
+ \end{cases}
+\]
+Attach the sign of the corresponding inverse entry
+to the draw. A pseudo-read $x$ has the product sign
+$\sigma\in\{-1,1\}$ of its nucleotide draws.
+Its contribution to the empirical vector is
+$s^L\sigma\,\mathbf e_x$, with $\mathbf e_x$ a
+coordinate unit vector. Averaged over the sequencing
+and algorithm randomness, this vector has expectation
+exactly $p_S$. It is not necessary to identify the
+actual sequencing errors.
+
+Count these signed pseudo-reads in a trie and round
+the resulting estimates of $G p_S$. The validation
+and spelling steps are the same as in the clean
+algorithm.
+
+\begin{theorem}[Input-linear noisy reconstruction]
+\label{thm:linear-noisy-recovery}
+At each fixed rational informative substitution rate,
+there is a randomized $O(nL+G)$ worst-case word-RAM
+algorithm (with independent fair random bits).
+For a singleton spectrum fibre and
+$n\ge16G^2s^{2L}$, its failure probability, including
+algorithm randomness, is at most
+\[
+ \min\left\{1,\,
+ \exp\!\left(-\frac{n}{32G^2s^{2L}}\right)
+       +\exp(-nL/2)\right\}.
+\]
+Thus its reconstruction guarantee is exponential for
+every fixed identifiable truth and informative rate.
+\end{theorem}
+\begin{proof}
+The inverse-channel identity gives the expectation
+above, and the signed vector has Euclidean norm
+$s^L$. The same concentration and rounding argument
+as in the error-free case applies with the enlarged
+norm bound. The expectation, ideal signed-sample
+rounding bound and spelling implication are kernel-checked:
+\LeanProof{SparseAssemblyRecovery}{signed_mean},
+\LeanProof{SparseAssemblyRecovery}{signed_rounding_failure}
+and \LeanProof{SparseAssemblyRecovery}{signed_good_spelling}.
+A capped exact sampler supplies the
+additional failure term and ensures worst-case
+runtime. The algorithm and the integer arithmetic
+guard are detailed in
+Appendix~\ref{app:linear-statistical-proofs}.
+\end{proof}
+\statusline{\ClaimStatus{thm-linear-noisy-recovery}.}
+
+Unlike direct tensor inversion, this algorithm
+uses only one signed pseudo-read per observation.
+Its statistical cost may increase rapidly with
+noise and read length; whether it attains the
+optimal noise-dependent sample complexity uniformly
+in $L$ is not yet known. As in the earlier identifiability
+results, equal read laws prevent any estimator from
+consistently distinguishing every member of a nonsingleton
+fibre.
+
+\subsection{In what sense are these algorithms statistically optimal?}
+
+A strong comparison is possible in the error-free
+model. Let the risk of an estimator be its probability
+of returning a nonrotation of the truth. Consider the
+worst risk over all length-$G$ singleton spectrum
+fibres, and let $\delta$ be the allowed risk.
+
+\begin{theorem}[Optimal clean sample-complexity order]
+\label{thm:linear-clean-minimax}
+For $G\ge4L$, $L\ge2$ and $0<\delta\le1/8$,
+the minimax sample size for error-free reconstruction
+over singleton spectrum fibres is
+\[
+ \Theta\!\left(G^2\log(1/\delta)\right),
+\]
+with absolute constants independent of $L$.
+Both exact ML and the input-linear direct algorithm
+attain this order. The lower bound holds also for
+randomized estimators and after any common
+substitution channel.
+\end{theorem}
+\begin{proof}
+The direct upper bound is
+Theorem~\ref{thm:linear-clean-recovery}.
+For ML, a sufficiently small uniform error in the
+empirical counts makes the true integer spectrum the
+unique optimizer even without the graph constraints.
+For the lower bound, take two circles consisting of
+one $A$-run and one $C$-run, with their lengths differing
+by one. Both are identifiable; their read distributions
+differ by one count in each of two coordinates. A
+binary testing bound shows that no estimator can
+uniformly distinguish them using fewer than order
+$G^2\log(1/\delta)$ reads. The general randomized
+testing inequality and channel monotonicity are
+kernel-checked in \LeanProof{AssemblyMinimax}{iid_binary_risk}
+and \LeanProof{AssemblyMinimax}{channel_affinity}. See
+Appendix~\ref{app:linear-statistical-proofs}.
+\end{proof}
+\statusline{\ClaimStatus{thm-linear-clean-minimax}.}
+
+The two estimators do not necessarily have identical
+finite-sample risk or even identical optimal error
+exponents. For example, for $L=2$ and an even $G\ge4$,
+the alternating truth $(AC)^{G/2}$ uniquely maximizes
+likelihood after any nonempty sample: attaining its
+count of either $AC$ or $CA$ forces alternation.
+The direct algorithm fails on an all-$AC$ sample,
+whose probability is $2^{-n}$, because the rounded
+counts fail graph balance and the fallback is $A^G$.
+Exact ML therefore has zero error on this truth,
+whereas the direct estimator does not.
+
+The conclusion is that maximizing likelihood exactly
+is computationally hard, but reliable reconstruction
+need not be. A second, parameterized question is
+whether exact ML admits a useful dependence on $L$.
+A constructive fixed-dimensional integer optimization
+argument gives an FPT upper bound of
+$2^{O_\varepsilon(L16^L)}(nL+G+1)$ for fixed rational
+rates; the details and its large hidden constants
+are recorded in the supporting research note.
+We do not treat this as a practical large-$L$ algorithm.
+Our primary results are the separation between
+exact optimization and clean minimax recovery,
+and the input-linear noisy recovery guarantee.

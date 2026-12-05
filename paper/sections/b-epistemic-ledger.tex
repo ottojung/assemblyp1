@@ -813,14 +813,69 @@ finite-family and countable-prior arguments. No additional
 noisy-specific recovery theorem is claimed kernel-checked.\\
 
 \midrule
-\multicolumn{2}{@{}l}{\textbf{Computational complexity of exact ML}}\\
+\multicolumn{2}{@{}l}{\textbf{Algorithmic complexity}}\\
 \addlinespace
-Worst-case exact known-length likelihood optimization is NP-hard
-in the error-free model and for positive rational noise supplied as
-input (Proposition~\ref{prop:exact-ml-complexity}).
-& \LedgerStatus{prop-exact-ml-complexity}{paper}; reduction from
-published equal-length binary shortest-superstring hardness. No
-statistical-computational separation is claimed.\\
+Exact known-length ML is NP-hard with equal-length reads
+when $L$ varies, including every fixed rational rate
+$0<\varepsilon<3/4$ (Theorem~\ref{thm:algorithmic-hardness}).
+& \LedgerStatus{thm-algorithmic-hardness}{partial}; robust
+marker-block reduction from published binary equal-length
+shortest-superstring hardness. The clean marker equivalence,
+positive likelihood criterion and noisy product gap are
+kernel-checked; the robust decoder and polynomial-time
+reduction analysis remain paper proofs.\par
+\LeanProof{AssemblyComplexityCertificate}{marker_reduction}\par
+\LeanProof{AssemblyComplexityCertificate}{positive_iid_iff_occurs}\par
+\LeanProof{AssemblyComplexityCertificate}{threshold_gap}\\
+\addlinespace
+The earlier clean and input-dependent noise reduction
+(Proposition~\ref{prop:exact-ml-complexity}).
+& \LedgerStatus{prop-exact-ml-complexity}{paper}.\\
+\addlinespace
+Universal polynomial-time finite-sample uniform-prior
+Bayes optimality would imply $\mathrm P=\mathrm{NP}$
+(Corollary~\ref{cor:algorithmic-bayes}).
+& \LedgerStatus{cor-algorithmic-bayes}{partial}; uses the
+kernel-checked finite decision certificate and the
+hardness reduction.\par
+\LeanProof{BayesOptimalityCertificate}{iid_certificate}\par
+\LeanProof{AssemblyComplexityCertificate}{uniform_bayes_iff_ml}\\
+\addlinespace
+Deterministic clean input-linear reconstruction with an
+exponential failure bound (Theorem~\ref{thm:linear-clean-recovery}).
+& \LedgerStatus{thm-linear-clean-recovery}{partial};
+word-RAM cost and executable graph traversal remain paper proofs.
+The dimension-independent concentration, clean rounding
+bound and correct-spelling implication are kernel-checked.\par
+\LeanProof{FiniteBoundedDifferences}{tail_bound}\par
+\LeanProof{FiniteVectorConcentration}{mean_error_tail}\par
+\LeanProof{SparseAssemblyRecovery}{clean_rounding_failure}\par
+\LeanProof{DirectSpectrumRecovery}{good_counts}\par
+\LeanProof{DirectSpectrumRecovery}{good_spelling}\\
+\addlinespace
+Randomized noisy input-linear reconstruction with exponential
+failure bound (Theorem~\ref{thm:linear-noisy-recovery}).
+& \LedgerStatus{thm-linear-noisy-recovery}{partial};
+word-RAM cost, graph traversal and capped random-bit sampler
+coupling remain paper proofs. The ideal signed-sample law,
+rounding bound and correct-spelling implication are kernel-checked.\par
+\LeanProof{NoisyRecovery}{reconstruct_coordinate}\par
+\LeanProof{SparseAssemblyRecovery}{signed_mean}\par
+\LeanProof{SparseAssemblyRecovery}{signed_rounding_failure}\par
+\LeanProof{SparseAssemblyRecovery}{signed_good_spelling}\\
+\addlinespace
+Clean minimax sample complexity $\Theta(G^2\log(1/\delta))$
+for $G\ge4L$, attained by ML and the input-linear rule
+(Theorem~\ref{thm:linear-clean-minimax}).
+& \LedgerStatus{thm-linear-clean-minimax}{partial};
+uniform concentration, binary testing and affinity
+monotonicity are kernel-checked; the integer-score
+comparison and two-run spectrum construction remain
+paper proofs. The noise-dependent minimax problem
+remains open.\par
+\LeanProof{SparseAssemblyRecovery}{clean_error_tail}\par
+\LeanProof{AssemblyMinimax}{iid_binary_risk}\par
+\LeanProof{AssemblyMinimax}{channel_affinity}\\
 
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Questions beyond the proved results (Appendix~\ref{app:additional-questions})}}\\
