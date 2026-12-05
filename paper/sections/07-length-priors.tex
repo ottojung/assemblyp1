@@ -18,15 +18,15 @@ precise attainment criterion. The optimizing flow
 can be irrational (Theorem~\ref{thm:unattained-ML})
 or rational but disconnected
 (Example~\ref{ex:unattained-disconnected}).
-Thus the unrestricted exact-ML \emph{argmax} can be empty. This
-does not invalidate likelihood comparisons, but it prevents
-unrestricted ML from always defining an estimator. A coercive length penalty
-or a summable prior resolves existence (at positive marginal probability).
-It can also make statistical recovery consistent in the
-one-sided-P2 setting.
+Thus an unrestricted exact-ML maximizer may not exist.
+A prior gives a different decision rule: maximize the likelihood
+weighted by prior probability. A summable prior guarantees
+attainment at positive marginal probability. For a geometric
+length prior we can characterize exactly which truths are
+recovered in the limit.
 
-\begin{proposition}[Existence and fixed-truth consistency of length-prior MAP]
-\label{prop:length-prior-map}
+\begin{theorem}[Exact criterion for geometric length-prior MAP]
+\label{thm:geometric-map-exact}
 Let the alphabet have size $q\ge2$, and place the
 following prior on \emph{rotation classes} of all nonempty
 circular genomes:
@@ -35,14 +35,19 @@ circular genomes:
   \qquad 0<\beta<1/q,\qquad
   Z=\sum_{[D]}\beta^{|D|}<\infty.
 \]
-For every finite read sample of positive marginal
-probability, the exact posterior has an attained MAP
-maximum. Moreover, if the fixed truth $S$ is primitive
-and satisfies P2 at the oriented read length $L\ge2$,
-then with iid uniform-start reads the MAP estimate is
-eventually the rotation class of $S$, almost surely.
-The latter claim is \emph{not} uniform in $S$ or $L$.
-\end{proposition}
+For every finite read sample of positive marginal probability,
+the exact posterior has an attained MAP maximum.
+For a fixed truth $S$ and oriented iid uniform-start reads,
+the posterior is defined at every prefix almost surely.
+The following are equivalent:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every nonrotation $D$ with $p_D=p_S$ is strictly longer than $S$.
+\item Almost surely, the unique MAP estimate is $[S]$ at every
+sufficiently large sample size.
+\end{enumerate}
+If (i) fails, one fixed nonrotation ties or beats the truth's
+posterior score at every sample with positive true likelihood.
+\end{theorem}
 \begin{proof}
 At length $G$ there are at most $q^G$ rotation classes,
 so $Z\le\sum_{G\ge1}(q\beta)^G<\infty$.
@@ -77,13 +82,19 @@ $n$. Borel--Cantelli gives eventual strict defeat of
 each such competitor. The model space is countable,
 so these eventual statements hold simultaneously almost surely.
 For a distinct class with $p_D=p_S$,
-Theorem~\ref{thm:one-sided-length-window} gives $|D|\ge2G$,
-where $G=|S|$, hence $c_D\le\beta^G<1$.
-Such a class cannot tie the positive true likelihood
-after weighting. The finite set of classes that ever
+condition (i) gives $|D|>|S|$, hence
+$c_D=\beta^{|D|-|S|}<1$. Its positive likelihood is
+the same as the truth's, so weighting strictly favors the truth. The finite set of classes that ever
 tie or beat the truth therefore has a last such time,
 apart from the truth itself. Beyond that time the true
 rotation class is the unique MAP estimate.
+This proves sufficiency. Conversely, if (i) fails then a fixed
+nonrotation has the same likelihood on every sample and prior weight
+at least that of $[S]$. It therefore ties or beats the truth on
+every positive-true-likelihood sample, preventing unique recovery.
+For the actual DNA rotation classes the iff statement, including
+positive predictive mass at each prefix, is verified in
+\LeanProof{MainResults}{geometric_prior_recovery_iff_identifiable}.
 \end{proof}
 
 The Lean module \texttt{LengthPriorMAP} verifies prior
@@ -93,16 +104,34 @@ arguments are checked in \texttt{CountableMAPConsistency}, and the
 fixed-truth consistency theorem in \texttt{GeometricMAPConsistency}.
 
 
-This is an explicit \emph{prior-dependent} solution,
-not a repair of the unrestricted ML principle.
-A summable prior by itself guarantees existence
-but need not recover the shortest law-equivalent
-genome: for example, one could assign its doubled
-word a larger prior mass. The geometric prior
-above gives every \emph{individual} longer candidate
-a strict penalty; it does not assert that all
-posterior mass on longer genomes vanishes.
-Other likelihood models require separately specified priors.
+The exact condition is therefore that $[S]$ be the unique
+shortest class with its read law. Theorem~\ref{thm:bounded-exact-criterion}
+with $B=G$ gives the very same identifiability test, and
+\LeanProof{ExactLengthCriteria}{map_iff_bounded_at_truth}
+verifies equivalence of the two eventual unique-recovery statements.
+The prior resolves the infinite candidate family by favoring each
+shorter class over a longer same-law class. For a general summable
+prior the corresponding comparison is of prior masses, not lengths.
+These are guarantees about the posterior mode; longer classes
+can retain posterior mass.
+
+\begin{proposition}[Existence and fixed-truth consistency for primitive P2 truths]
+\label{prop:length-prior-map}
+Under the prior of Theorem~\ref{thm:geometric-map-exact}, MAP exists
+for every positive-marginal sample. If $S$ is primitive and P2 at
+$L\ge2$, it is eventually the unique MAP class almost surely.
+The same conclusion holds for $A^mC$ at $2\le L\le m-1$,
+although historical bridging is impossible for this family.
+\end{proposition}
+\begin{proof}
+For primitive P2 truths, Theorem~\ref{thm:one-sided-length-window}
+shows that every same-law nonrotation is at least twice as long
+as the truth. For $A^mC$ the same follows from
+Corollary~\ref{cor:unbridgeable-bounded}. Apply
+Theorem~\ref{thm:geometric-map-exact}.
+The primitive bridgeable case retains the verified endpoint
+\LeanProof{MainResults}{geometric_prior_recovery}.
+\end{proof}
 
 \paragraph{Implications for assembly practice.}
 In the error-free, uniform-start oriented model, an assembler with
@@ -113,9 +142,8 @@ gives finite-sample error bounds (Corollary~\ref{cor:length-window-ML}).
 When such a length bound cannot be justified, a geometric prior
 on rotation classes instead ensures an attained MAP estimate and
 fixed-truth consistency under the stated P2 hypothesis
-(Proposition~\ref{prop:length-prior-map}). These are mathematical
-model-design options, not claims about performance with sequencing
-errors, biased coverage, uncertain repeat structure, or multiple genomes.
+(Proposition~\ref{prop:length-prior-map}). Both options are instances of the exact read-law criteria and
+apply to the error-free uniform-start model studied here.
 
 \subsection{Why likelihood is useful: optimality on average}
 \label{sec:bayes-rationale}
@@ -124,8 +152,8 @@ A geometric length prior answers the unknown-length problem
 by weighting candidates before optimization. A second, complementary
 Bayesian result explains why ordinary ML is a natural comparison
 with overlap assembly: for a uniform prior on a finite family,
-ML maximizes the average success probability. This does not
-imply a per-sample reconstruction guarantee.
+ML maximizes the success probability averaged over the prior
+and over the sampled reads.
 
 \begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
 \label{thm:bayes-optimal}
@@ -184,9 +212,9 @@ $\Pr_{\Theta}(H^c)$. The uniform-prior ML rule is MAP, and
 Theorem~\ref{thm:bayes-optimal} bounds its average error by that of every
 decoder.
 \end{proof}
-\statusline{\ClaimStatus{cor-uniform-prior-bridging}. The corollary uses
-Bayes optimality and the external reconstruction theorem; it is not a
-pointwise guarantee and does not require ML to be uniquely defined.}
+\statusline{\ClaimStatus{cor-uniform-prior-bridging}. The corollary
+compares prior-averaged risks under the external reconstruction premise,
+allowing any ML tie-breaking rule.}
 
 For a sequence of such uniform-prior experiments at growing lengths,
 if coverage and bridging hold with probability tending to one on

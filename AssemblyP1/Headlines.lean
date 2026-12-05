@@ -1,3 +1,4 @@
+import AssemblyP1.ExactLengthCriteria
 import AssemblyP1.SameLengthPopulationExample
 import AssemblyP1.UnbridgeableIdentifiability
 import AssemblyP1.PublicReadModel
@@ -1243,6 +1244,34 @@ theorem known_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
   ⟨fun n => historical_bridging_failure_bound S L n hbridge,
     fun n hn => (historical_fixed_length_error_bound S L n hL hLG hn).2⟩
 
+/-- The exact identifiability criterion for population uniqueness at any
+finite length ceiling that includes the truth. -/
+theorem bounded_length_population_unique_iff_identifiable
+    (S : DNAGenome) (L B : ℕ) (R : Population S L) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      ∀ D : DNAGenome, D.len ≤ B →
+        R.likelihood D < R.likelihood S ∨ IsRotation D S :=
+  ExactLengthCriteria.bounded_population_iff S L B R
+
+/-- At bounded length, the exact criterion for exponential simultaneous
+strict recovery is absence of any nonrotational same-law candidate. -/
+theorem bounded_length_decay_iff_identifiable
+    (S : DNAGenome) (L B : ℕ) (R : Population S L) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      (ProbabilityOf r from R that
+        ∀ D : DNAGenome, D.len ≤ B →
+          r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially :=
+  ExactLengthCriteria.decay_iff S L B R
+
+/-- A ceiling that includes the truth gives almost-sure eventual
+unique ML recovery iff no wrong candidate has the same read law. -/
+theorem bounded_length_recovery_iff_identifiable
+    (S : DNAGenome) (L B : ℕ) (R : Population S L) (hG : S.len ≤ B) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      R.AlmostSurelyEventually (fun _ r => IsUniqueMaximizer
+        (boundedLikelihood B r) (boundedRotationClass S B hG)) :=
+  ExactLengthCriteria.bounded_ae_iff S L B R hG
+
 /-- With a length ceiling below twice the true length, ordinary ML is
 attained and eventually uniquely correct. The finite error bound is
 uniform over all rotation classes in that length universe. -/
@@ -1284,6 +1313,16 @@ theorem unrestricted_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S
       simpa only [hi, hn, ite_false] using unrestricted_ml_dichotomy S L hL
   · intro hb
     exact joint_bridging_and_unrestricted_failure S L hL hbridge (fun hn => hb (hnb.mp hn))
+
+/-- The exact criterion for geometric MAP is that the truth be the
+unique shortest rotation class having its read law. -/
+theorem geometric_prior_recovery_iff_identifiable
+    (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (β : ℝ) (hβ : 0 < β) (hm : β < geometricPriorLimit) :
+    (∀ D : DNAGenome, D.len ≤ S.len → readLaw D L = readLaw S L → IsRotation D S) ↔
+      R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
+        (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
+  ExactLengthCriteria.geometric_MAP_iff S L R β hβ hm
 
 /-- A geometric length prior restores attained MAP and almost-sure
 eventual unique recovery, with positive predictive mass at every prefix. -/

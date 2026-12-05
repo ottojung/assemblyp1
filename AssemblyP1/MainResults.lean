@@ -199,6 +199,34 @@ theorem primitive_p2_population_theorem (S D : DNAGenome) (L : ℕ)
     (R.likelihood D = R.likelihood S → IsRotation D S) :=
   Headlines.primitive_p2_population_theorem S D L R hL hS hD
 
+/-- The exact identifiability criterion for population uniqueness at any
+finite length ceiling that includes the truth. -/
+theorem bounded_length_population_unique_iff_identifiable
+    (S : DNAGenome) (L B : ℕ) (R : Population S L) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      ∀ D : DNAGenome, D.len ≤ B →
+        R.likelihood D < R.likelihood S ∨ IsRotation D S :=
+  Headlines.bounded_length_population_unique_iff_identifiable S L B R
+
+/-- At bounded length, the exact criterion for exponential simultaneous
+strict recovery is absence of any nonrotational same-law candidate. -/
+theorem bounded_length_decay_iff_identifiable
+    (S : DNAGenome) (L B : ℕ) (R : Population S L) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      (ProbabilityOf r from R that
+        ∀ D : DNAGenome, D.len ≤ B →
+          r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially :=
+  Headlines.bounded_length_decay_iff_identifiable S L B R
+
+/-- A ceiling that includes the truth gives almost-sure eventual
+unique ML recovery iff no wrong candidate has the same read law. -/
+theorem bounded_length_recovery_iff_identifiable
+    (S : DNAGenome) (L B : ℕ) (R : Population S L) (hG : S.len ≤ B) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      R.AlmostSurelyEventually (fun _ r => IsUniqueMaximizer
+        (boundedLikelihood B r) (boundedRotationClass S B hG)) :=
+  Headlines.bounded_length_recovery_iff_identifiable S L B R hG
+
 /-- A finite length ceiling below twice the truth length ensures attainment, an
 exponential error bound and almost-sure eventual unique recovery. -/
 theorem bounded_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
@@ -266,6 +294,16 @@ theorem unrestricted_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S
       R.ProbabilityTendsTo (fun _ r => ObservedBridging S r ∧
         ¬ IsMaximizer (likelihoodOf r) S) 1) :=
   Headlines.unrestricted_length_recovery S L R hL hprim hbridge
+
+/-- The exact criterion for geometric MAP is that the truth be the
+unique shortest rotation class having its read law. -/
+theorem geometric_prior_recovery_iff_identifiable
+    (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (β : ℝ) (hβ : 0 < β) (hm : β < geometricPriorLimit) :
+    (∀ D : DNAGenome, D.len ≤ S.len → readLaw D L = readLaw S L → IsRotation D S) ↔
+      R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
+        (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
+  Headlines.geometric_prior_recovery_iff_identifiable S L R β hβ hm
 
 /-- Geometric length prior: attained MAP and almost-sure eventual unique recovery. -/
 theorem geometric_prior_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)

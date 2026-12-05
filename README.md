@@ -45,21 +45,22 @@ kernel-checked.
 
 ## Unknown length and Bayesian reconstruction
 
-Consider a fixed primitive circular DNA genome S of length G, sampled
-with independent uniform-start, oriented error-free reads of length
-2 ≤ L ≤ G. Suppose its complete read support satisfies the historical
-bridging conditions. The complete-support bridging lemma proves that this is exactly the intrinsic
-P2 repeat condition for primitive genomes.
+Fix a circular truth S of length G and read length L, and sample
+independent uniform-start oriented error-free reads. Let p_D be the
+read frequencies of a candidate D. All comparisons are modulo rotation.
 
-The unified recovery theorem compares the same truth and sequencing experiment across
-four candidate universes:
-
-| Candidate universe | Fixed-truth result |
+| Candidate universe | Exact criterion and fixed-truth result |
 |---|---|
-| Known length | Finite failure is possible even with bridging and complete observations. The probability of bridging and an incorrect tie or win decays exponentially, up to a polynomial factor. |
-| All lengths ≤ B, where G ≤ B < 2G | Exact ML exists. Wrong ties or wins become exponentially unlikely; eventually unique recovery holds almost surely, without restricting competitor repeat structure. |
-| Unrestricted lengths | If the truth has a repeated (L−1)-mer, bridging and strict ML failure occur jointly with probability approaching one. Without repeated overlap windows, truth maximality tends to one, but powers of the truth always tie. An exact maximizer need not exist. |
-| Geometric length prior | With prior weight β^length per rotation class and 0 < β < 1/4, MAP exists for positive-marginal samples and eventually uniquely recovers the truth almost surely. |
+| Known length G | Unique population and exponential strict finite-sample recovery iff no nonrotation of length G has law p_S. |
+| All lengths ≤ B, B ≥ G | Exact ML exists. Exponential strict recovery and almost-sure eventual uniqueness iff no allowed nonrotation has law p_S. |
+| All positive lengths | Powers of S always tie. If the support graph branches, strict loss becomes typical; otherwise truth maximality tends to one. A maximum need not exist. |
+| Geometric length prior, 0 < β < 1/4 | MAP exists at positive marginal probability; almost-sure eventual unique recovery iff S is the unique shortest rotation class with law p_S. |
+
+A primitive truth with historically bridged complete support satisfies
+the intrinsic P2 repeat condition. It therefore meets the bounded-length
+criterion for G ≤ B < 2G and the geometric-prior criterion. The same
+holds for the unbridgeable A^mC family: the single C determines the scale,
+and the equal-length spectrum determines the rotation class.
 
 The cutoff below 2G is sharp for unrestricted candidate identifiability:
 doubling a genome preserves its normalized read law. More reads can
@@ -87,7 +88,8 @@ bridging, uniqueness at known length without primitivity, its
 bounded-length extension for primitive truths, and both
 nonidentifiability boundaries. The `decay_rate` theorem states exponential
 finite-read recovery against a fixed same-length competitor; `decay_rate_iff_identifiable`
-is the exact simultaneous criterion without a bridging assumption. Both use the
+is the exact simultaneous criterion without a bridging assumption. The bounded-length exact criteria and the geometric-prior exact criterion are also
+in MainResults.lean. The exponential statements use the
 `ProbabilityOf` binder over actual nonempty samples. The known- and bounded-length recovery
 theorems connect finite and population observations before the unified recovery theorem
 extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose

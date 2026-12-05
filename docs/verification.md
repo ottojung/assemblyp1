@@ -89,6 +89,22 @@ non-P2 ambiguous cases. All same-length candidate rotation classes,
 including periodic ones, contribute to the fibre counts. These counts
 are bounded computational evidence, not the proof of the criterion.
 
+The [exact length and prior criteria](../AssemblyP1/ExactLengthCriteria.lean)
+extend the singleton-fibre theorem to any finite ceiling and to
+unrestricted geometric-prior MAP. The public results are
+bounded_length_population_unique_iff_identifiable,
+bounded_length_decay_iff_identifiable,
+bounded_length_recovery_iff_identifiable and
+geometric_prior_recovery_iff_identifiable. These compare actual read
+laws and prove both directions, with no bridging or primitivity
+assumptions. Bounded strong consistency and geometric-prior consistency
+refer to the actual rotation quotient and iid stream. The latter
+requires a unique shortest law-equivalent class and a proper
+geometric prior, rather than just population maximality. The
+run_identifiable_below_double lemma gives the unbridgeable witness
+family; map_iff_bounded_at_truth identifies the exact equivalence
+between eventual MAP and ML with ceiling equal to the true length.
+
 The known- and bounded-length statistical theorems connect these
 observations to recovery at increasing sample size. Then the unified
 theorem extends to all four regimes, including the
