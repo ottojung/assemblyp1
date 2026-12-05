@@ -5,6 +5,9 @@ import AssemblyP1.ResearchRecovery
 import AssemblyP1.ResearchOrientedRigidity
 import AssemblyP1.DNARefutations
 import AssemblyP1.DNAReadModel
+import AssemblyP1.DNAReadNonmonotonicity
+import AssemblyP1.StrandCollapsedIdentifiability
+import AssemblyP1.DNABoundedReadModel
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -23,6 +26,10 @@ Vocabulary:
 * readLaw D L is the uniform-start law of oriented reads.
 * PrimitiveP2 D L means primitive and satisfying both maximal-repeat bounds.
 * IsRotation D S means equality up to circular rotation.
+* BoundedGenomeClass B consists of rotation classes of length at most B;
+  boundedClassCount B is their number.
+* primitiveP2LengthBound L is twice the number of (L-1)-letter DNA words.
+* geometricPriorLimit is the normalizability threshold of the length prior.
 
 The molecule predicates use the canonical reverse-complement quotient
 proved faithful in DNAMolecules.lean. The statistical model uses readStream
@@ -37,7 +44,7 @@ namespace AssemblyP1.Headlines
 
 open SourceFaithfulIs ResearchQuestions ResearchPopulation ResearchStatistics
 open ResearchRecovery ResearchOrientedRigidity ExactReadLikelihood
-open DNAReadModel DNAMolecules
+open DNAReadModel DNAMolecules StrandCollapsedIdentifiability DNABoundedReadModel
 open FiniteReadRecovery FiniteReadRecoveryGenome
 open Filter MeasureTheory IidStreamMeasure
 open scoped Classical BigOperators Topology
@@ -320,6 +327,19 @@ theorem primitive_p2_equal_laws_equal_spectra (S D : DNAGenome) (L : ℕ)
     S.len = D.len ∧ readCount S L = readCount D L :=
   ResearchPopulation.primitive_p2_equal_laws_equal_spectra S D L hL hS hD hsame
 
+/-- Discarding the orientation of each read destroys primitive P2
+identifiability at every read length, even allowing reverse-complement
+rotations. Both genomes have length twice the read length. -/
+theorem primitive_p2_strand_collapsed_nonidentifiability (L : ℕ)
+    (hL : 2 ≤ L) :
+    ∃ S D : DNAGenome, S.len = 2*L ∧ D.len = S.len ∧
+      PrimitiveP2 S L ∧ PrimitiveP2 D L ∧
+      ¬ IsRotation D S ∧ ¬ IsRotation D (reverseGenome S) ∧
+      moleculeReadLaw S L = moleculeReadLaw D L := by
+  obtain ⟨S,D,hs,hd,hS,hD,hne,hlaw⟩ := StrandCollapsedIdentifiability.ambiguity L hL
+  exact ⟨S,D,hs,hd,hS,hD,fun h => hne (Or.inl h),
+    fun h => hne (Or.inr h),hlaw⟩
+
 /-! ## Finite-read probability and convergence -/
 
 /-- Known-length joint probability of bridging and any incorrect ML tie or
@@ -435,7 +455,114 @@ theorem approximate_read_law_consistency (S : DNAGenome) (L : ℕ)
       Tendsto (fun n => ∑ w, |readLaw (D n x) L w - readLaw S L w|) atTop (𝓝 0) :=
   ResearchRecovery.approximate_genome_read_law_consistency S L D ε h
 
+/-- More reads need not improve the probability that the truth strictly
+beats a single alternative in exact likelihood. -/
+theorem finite_read_success_not_monotone :
+    ¬ (∀ (S D : DNAGenome) (L : ℕ),
+      2 ≤ L → L ≤ S.len → L ≤ D.len →
+      Monotone (fun n => probability S L n
+        (fun r => readLikelihood D r < readLikelihood S r))) :=
+  DNAReadNonmonotonicity.not_monotone
+
+/-- Branching support gives a polynomial decay rate for unrestricted
+truth maximality. BranchingExcess counts independent flow directions. -/
+theorem unrestricted_branching_ml_rate (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hbranch : ¬ Nonbranching S L) :
+    (fun n : ℕ => probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) =O[atTop]
+      (fun n : ℕ => (n:ℝ)^(-(BranchingExcess S L:ℝ)/2)) :=
+  ResearchStatistics.unrestricted_branching_ml_rate S L hL hbranch
+
+/-- Nonbranching support gives a finite-sample lower bound for unrestricted
+truth maximality; m is the number of distinct true read words. -/
+theorem unrestricted_nonbranching_ml_bound (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hnb : Nonbranching S L) :
+    let m := (readSupport S L).card
+    1-(m:ℝ)*((m:ℝ)-1)*Real.exp (-2*(n:ℝ)/(m:ℝ)^2) ≤
+      probability S L n (fun r =>
+        ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) :=
+  ResearchStatistics.unrestricted_nonbranching_ml_bound S L n hL hnb
+
+/-- Quantitative joint-event bound for bridging and unrestricted failure. -/
+theorem joint_bridging_and_unrestricted_failure_rate (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L)
+    (hbridge : HistoricalSharedEndpoint.Feasible S L (readSupport S L))
+    (hbranch : ¬ Nonbranching S L) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+      1-(S.len:ℝ)*(1-1/(S.len:ℝ))^n-C*(n:ℝ)^(-(BranchingExcess S L:ℝ)/2) ≤
+        probability S L n (fun r => BridgingEvent S L n r ∧
+          ¬ (∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) :=
+  ResearchStatistics.bridging_and_unrestricted_failure_rate S L hL hbridge hbranch
+
+/-- Distinct primitive P2 rotation classes have uniformly separated read laws. -/
+theorem primitive_p2_linear_gap (S D : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hD : PrimitiveP2 D L)
+    (hne : ¬ IsRotation D S) :
+    1/(64*(primitiveP2LengthBound L:ℝ)) ≤
+      1-hellinger (readLaw S L) (readLaw D L) :=
+  ResearchRecovery.primitive_p2_linear_gap S D L hL hS hD hne
+
+/-- Explicit sample threshold for any positive error tolerance. -/
+theorem primitive_p2_linear_confidence (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (δ : ℝ) (hδ : 0 < δ)
+    (hn : 64*(primitiveP2LengthBound L:ℝ) *
+      Real.log (((primitiveP2CompetingLaws S L).card:ℝ)/δ) ≤ n) :
+    probability S L n (fun r =>
+      ∃ D : DNAGenome, PrimitiveP2 D L ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r) ≤ δ :=
+  ResearchRecovery.primitive_p2_linear_confidence S L n hL hS δ hδ hn
+
+/-- The earlier fourth-power exponential error bound for all primitive P2
+alternatives. -/
+theorem primitive_p2_uniform_error_bound (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) :
+    probability S L n (fun r =>
+      ∃ D : DNAGenome, PrimitiveP2 D L ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r) ≤
+      ((primitiveP2CompetingLaws S L).card:ℝ) *
+        Real.exp (-(n:ℝ)/(8*(primitiveP2LengthBound L:ℝ)^4)) :=
+  ResearchRecovery.primitive_p2_uniform_error_bound S L n hL hS
+
+/-- Every primitive P2 spectrum has greatest common divisor one. -/
+theorem primitive_p2_spectrum_gcd_one (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) :
+    ∀ d : ℕ, (∀ w, d ∣ readCount S L w) → d = 1 := by
+  have h := ResearchPopulation.primitive_p2_spectrum_gcd_one S L hL hS
+  exact h
+
 /-! ## Length-regularized reconstruction -/
+
+/-- A finite positive length ceiling guarantees attainment of exact ML. -/
+theorem bounded_length_ml_exists (B L n : ℕ) (hB : 0 < B)
+    (r : DNAReadTuple L n) :
+    ∃ M : BoundedGenomeClass B, ∀ D : BoundedGenomeClass B,
+      boundedClassLikelihood D r ≤ boundedClassLikelihood M r :=
+  DNABoundedReadModel.bounded_ml_exists B L n hB r
+
+/-- If the length ceiling is below twice the true length, the error
+probability is exponentially small. No structural restriction on
+competing rotation classes is needed. -/
+theorem bounded_length_ml_error (S : DNAGenome) (B L n : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hG : S.len ≤ B)
+    (hB : B < 2*S.len) :
+    probability S L n (fun r => ∃ D : BoundedGenomeClass B,
+      D ≠ boundedRotationClass S B hG ∧
+      boundedClassLikelihood (boundedRotationClass S B hG) r ≤
+        boundedClassLikelihood D r) ≤
+      ((boundedClassCount B-1:ℕ):ℝ) *
+        Real.exp (-(n:ℝ)/(8*(S.len:ℝ)^2*(B:ℝ)^2)) :=
+  DNABoundedReadModel.bounded_ml_error S B L n hL hS hG hB
+
+/-- Under the same length ceiling, almost surely the true rotation class
+strictly beats every other candidate at all sufficiently large sample sizes. -/
+theorem bounded_length_ml_consistency (S : DNAGenome) (B L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hG : S.len ≤ B)
+    (hB : B < 2*S.len) :
+    ∀ᵐ x ∂readStream S L, ∃ N, ∀ n ≥ N, ∀ D : BoundedGenomeClass B,
+      D ≠ boundedRotationClass S B hG →
+      boundedClassLikelihood D (readPrefix n x) <
+        boundedClassLikelihood (boundedRotationClass S B hG) (readPrefix n x) :=
+  DNABoundedReadModel.bounded_ml_consistency S B L hL hS hG hB
 
 /-- A normalized geometric length prior on rotation classes restores
 almost-sure unique MAP recovery of a primitive P2 truth. The posterior is

@@ -247,8 +247,11 @@ An independent finite verifier computes the exact
 P2 predicates and read-class multiplicities for
 $2\le L\le12$; see
 \texttt{scripts/verify\_rc\_p2\_ambiguity.py}.
-The proposition and its proof are mathematical, not
-separately kernel-checked in Lean. It rules out
+The all-length construction, primitivity, P2, non-equivalence under
+rotation and reverse-complement rotation, and equality of the
+strand-collapsed laws are now kernel-checked in Lean. The proof
+uses a permutation of circular read starts; it does not assume a
+physical-flow correspondence. This rules out
 a naive transfer of \emph{oriented} P2 uniqueness
 to strand-collapsed reads, but leaves the actual
 source-faithful physical molecule model to be specified

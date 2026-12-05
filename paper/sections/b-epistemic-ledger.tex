@@ -211,6 +211,7 @@ Observed oriented read occurrence counts equal departure counts of the reduced s
 Primitive P2 spectra have gcd one; equal normalized spectra imply equal ordinary spectra
 (Lemma~\ref{lem:scaling}, Corollary~\ref{cor:normalized-equality}).
 & \LedgerStatus{lem-scaling}{kernel}, including long reads.\par
+\LeanProof{Headlines}{primitive_p2_spectrum_gcd_one}\par
 \LeanProof{ResearchPopulation}{primitive_p2_spectrum_gcd_one}\par
 \LeanProof{Headlines}{primitive_p2_equal_laws_equal_spectra}\par
 \LeanProof{ResearchPopulation}{primitive_p2_equal_laws_equal_spectra}\\
@@ -292,6 +293,7 @@ Corollary~\ref{cor:p2-finite-recovery-all}).
 A uniform Hellinger gap yields explicit primitive-P2 recovery
 (Theorem~\ref{thm:p2-uniform-rate}).
 & \LedgerStatus{thm-p2-uniform-rate}{kernel}.\par
+\LeanProof{Headlines}{primitive_p2_uniform_error_bound}\par
 \LeanProof{ResearchRecovery}{primitive_p2_uniform_error_bound}\par
 \LeanProof{ResearchRecovery}{primitive_p2_uniform_confidence}\\
 \addlinespace
@@ -299,9 +301,11 @@ The sharper primitive-P2 Hellinger gap is at least $1/(64B)$,
 with error bound $N_C e^{-n/(64B)}$
 (Proposition~\ref{prop:p2-linear-rate}).
 & \LedgerStatus{prop-p2-linear-rate}{kernel}.\par
+\LeanProof{Headlines}{primitive_p2_linear_gap}\par
 \LeanProof{ResearchRecovery}{primitive_p2_linear_gap}\par
 \LeanProof{Headlines}{primitive_p2_linear_error_bound}\par
 \LeanProof{ResearchRecovery}{primitive_p2_linear_error_bound}\par
+\LeanProof{Headlines}{primitive_p2_linear_confidence}\par
 \LeanProof{ResearchRecovery}{primitive_p2_linear_confidence}\\
 \addlinespace
 A de Bruijn construction attains gap at most $1/B$, proving sharp
@@ -324,20 +328,29 @@ With length ceiling $G\le B<2G$, exact ML exists, has error at most
 $(|\mathcal C_B|-1)e^{-n/(8G^2B^2)}$, and is eventually uniquely
 correct almost surely (Corollary~\ref{cor:length-window-ML}).
 & \LedgerStatus{cor-length-window-ML}{kernel} on rotation classes.\par
+\LeanProof{Headlines}{bounded_length_ml_exists}\par
 \LeanProof{BoundedLengthOrbitML}{exists_bounded_ML}\par
+\LeanProof{Headlines}{bounded_length_ml_error}\par
 \LeanProof{BoundedLengthOrbitML}{bounded_ML_error}\par
+\LeanProof{Headlines}{bounded_length_ml_consistency}\par
 \LeanProof{BoundedLengthOrbitML}{ae_bounded_ML_unique}\\
 \addlinespace
 Fixed-truth ML correctness probability need not be monotone in the
 number of reads (Proposition~\ref{prop:nonmonotone}).
 & \LedgerStatus{prop-nonmonotone}{kernel} counterexample at $n=1,2$; later table values are
 verified computations.\par
+\LeanProof{Headlines}{finite_read_success_not_monotone}\par
 \LeanProof{ResearchStatistics}{finite_read_success_not_monotone}\\
 \addlinespace
 Primitive P2 does not ensure identifiability for strand-collapsed
 read classes (Proposition~\ref{prop:rc-p2-ambiguity}).
-& \LedgerStatus{prop-rc-p2-ambiguity}{paper} with independent finite checks; not a historical
-physical-flow correspondence.\\
+& \LedgerStatus{prop-rc-p2-ambiguity}{kernel} for all read lengths; not a historical
+physical-flow correspondence.\par
+\LeanProof{Headlines}{primitive_p2_strand_collapsed_nonidentifiability}\par
+\LeanProof{StrandCollapsedIdentifiability}{ambiguity}\par
+\LeanProof{StrandCollapsedIdentifiability}{Family.primitiveP2}\par
+\LeanProof{StrandCollapsedIdentifiability}{Family.equal_molecule_laws}\par
+\LeanProof{StrandCollapsedIdentifiability}{Family.not_dihedral}\\
 \addlinespace
 The one-sided likelihood-ratio error exponent can differ from symmetric
 Chernoff information (Proposition~\ref{prop:chernoff-refinement}).
@@ -363,12 +376,14 @@ For a fixed branching oriented truth, unrestricted ML maximality
 probability is $O(n^{-(|E|-|V|)/2})$
 (Theorem~\ref{thm:unrestricted-branching-rate}).
 & \LedgerStatus{thm-unrestricted-branching-rate}{kernel}.\par
+\LeanProof{Headlines}{unrestricted_branching_ml_rate}\par
 \LeanProof{ResearchStatistics}{unrestricted_branching_ml_rate}\\
 \addlinespace
 For nonbranching support of size $m$, unrestricted truth-maximality
 probability is at least $1-m(m-1)e^{-2n/m^2}$
 (Proposition~\ref{prop:unrestricted-nonbranching-converse}).
 & \LedgerStatus{prop-unrestricted-nonbranching-converse}{kernel}; not uniqueness across lengths.\par
+\LeanProof{Headlines}{unrestricted_nonbranching_ml_bound}\par
 \LeanProof{ResearchStatistics}{unrestricted_nonbranching_ml_bound}\par
 \LeanProof{Headlines}{unrestricted_ml_dichotomy}\par
 \LeanProof{ResearchStatistics}{unrestricted_ml_dichotomy}\\
@@ -377,6 +392,7 @@ For fixed bridgeable truths with branching read support, the probability of
 bridging together with strict unrestricted ML failure tends to one
 (Corollary~\ref{cor:bridging-branching-failure}).
 & \LedgerStatus{cor-bridging-branching-failure}{kernel}; joint event bound and limit.\par
+\LeanProof{Headlines}{joint_bridging_and_unrestricted_failure_rate}\par
 \LeanProof{ResearchStatistics}{bridging_and_unrestricted_failure_rate}\par
 \LeanProof{Headlines}{joint_bridging_and_unrestricted_failure}\par
 \LeanProof{ResearchStatistics}{bridging_and_unrestricted_failure}\\

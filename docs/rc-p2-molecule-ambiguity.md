@@ -1,7 +1,11 @@
 # Primitive-P2 ambiguity after collapsing reverse-complement read classes
 
-**Evidence:** general mathematical proof, independent finite exact verifier for
-read lengths 2 through 12; **not yet Lean formalized**.
+**Evidence:** fully kernel-checked for every read length L>=2 in
+[StrandCollapsedIdentifiability.lean](../AssemblyP1/StrandCollapsedIdentifiability.lean),
+including a proof that the canonical molecule read law is a PMF. The explicit
+DNA theorem `primitive_p2_strand_collapsed_nonidentifiability` appears in
+[Headlines.lean](../AssemblyP1/Headlines.lean). An independent finite exact
+verifier for lengths 2 through 12 remains as a regression check.
 
 ## The defined observation model
 

@@ -1,0 +1,71 @@
+# Public theorem interface audit, 2026-12-05
+
+## Acceptance criteria
+
+The owner requests explicit, readable theorem types in Headlines.lean,
+with the four-nucleotide model implicit and no concrete witness declarations.
+The principal propositions are written in full, including their quantifiers,
+domain restrictions, hypotheses and conclusion. Mathematical vocabulary
+(read laws, bridging, rotation equivalence, and candidate classes) is named
+and documented. No whole-proposition aliases are used as headline types.
+The supporting general-alphabet proofs remain available; the public
+DNA-specific results do not replace or weaken them.
+
+The finite-read refutations use actual generated observations, exact
+multinomial or separately named product-binomial likelihood, and explicit
+candidate restrictions. The canonical molecule encoding is proved faithful
+at every read length. Its finite circuit certificates are checked using the
+same four-nucleotide model, not a reader-supplied encoding.
+
+## Principal claims and proof entry points
+
+| Claim family | Public declaration(s) |
+|---|---|
+| Historical bridging, unrestricted and known length | original_conjecture_false, known_length_conjecture_false |
+| Complete/partial observed support, raw overlap, surrogate score | complete_support_conjecture_false, partial_support_conjecture_false, raw_overlap_conjecture_false, known_length_binomial_conjecture_false |
+| Actual placements and relation to historical bridging | placement_known_length_conjecture_false, placement_binomial_conjecture_false, bridging_predicates_incomparable |
+| Positive restricted oriented recovery | observed_only_recovery, historical_connected_support_complete, oriented_circuit_recovery |
+| Physical-molecule circuit refutations | molecule_conjecture_false, molecule_per_occurrence_conjecture_false, molecule_binomial_conjecture_false, molecule_per_occurrence_binomial_conjecture_false, variable_length_molecule_conjecture_false, variable_length_molecule_binomial_conjecture_false |
+| Population maximality and identifiability | population_truth_maximizes, population_tie_iff_same_read_law, primitive_p2_population_theorem, primitive_p2_complete_spectrum_uniqueness, primitive_p2_equal_laws_equal_spectra, primitive_p2_spectrum_gcd_one |
+| Length window and its sharp boundary | one_sided_length_theorem, doubled_length_nonidentifiability |
+| Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
+| Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
+| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate |
+| Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
+| Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_ML_confidence |
+| Approximate likelihood and nonmonotonicity | approximate_read_law_consistency, finite_read_success_not_monotone |
+| Bounded-length and geometric-prior recovery | bounded_length_ml_exists, bounded_length_ml_error, bounded_length_ml_consistency, geometric_map_consistency |
+
+The paper's epistemic ledger links to these explicit results; it also retains
+general-alphabet endpoints and witness certificates where the paper itself
+states the more general theorem or discusses a particular construction.
+
+## Remaining manuscript-level limitations
+
+The headline interface is not an assertion that every mathematical claim
+in the paper has a complete independent Lean proof. In particular:
+
+- Not-So-Greedy's published reconstruction guarantee is an external
+  premise, as are decoder-correctness assumptions in the conditional
+  prior-average/conditional-posterior comparisons.
+- The variable-length oriented counterexample family for all M is still
+  partial: finite instances are kernel-checked and the general family has
+  a paper proof.
+- The spectrum fibre count is partial: its divisor-sum component is
+  formalized, but its paper proof invokes the external BEST theorem.
+- The refined Chernoff exponent uses classical large-deviation results
+  at paper level.
+- The matching lower bound for the unrestricted branching rate in general
+  remains open; the one-direction sharpness remark is paper-level.
+- The observation-only reverse-complement class law is not asserted to
+  coincide with the historical physical-flow model; this is a separate
+  source-model question.
+
+The strand-collapsed ambiguity entry is no longer paper-only: a symbolic
+proof for every L>=2 is integrated. The nonmonotonicity statement no longer
+requires a binary alphabet restriction, and the bounded-length theorem
+uses the actual DNA genome likelihood and probability experiment.
+
+The CI source check is a mechanical readability regression check, not a
+replacement for semantic review. The full Lean build, declaration axiom
+checks and exact PDF proof-link verification are separate checks.
