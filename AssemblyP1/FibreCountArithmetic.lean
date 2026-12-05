@@ -11,14 +11,10 @@ count `P_h`, the classical Möbius/totient divisor identity, and the positive
 totient/Burnside rearrangement giving the total orbit count `N(c)` without
 Möbius inversion.
 
-The graph/BEST content (the weighted Matrix-Tree quantity `B_h`, the
-double-counting identity `B_h = Σ 1/s(W)`, and the singleton criterion's
-branching argument) is **external**: the BEST theorem is classical
-(van Aardenne-Ehrenfest–de Bruijn 1951; Tutte 1975) and the branching
-primitive-spelling construction is already kernel-checked in
-`AssemblyP1/ScalarPrimitiveSpellings.lean`.  What is formalised here is the
-elementary divisor-sum manipulation that is the board's own contribution and
-that could otherwise carry a convention error.
+The graph/BEST content and the primitive-orbit interpretation are proved
+in separate modules: SpectrumBEST, SpectrumBESTWeights,
+GenomeSpectrumFibre and PrimitiveFibreCount. This module isolates the
+divisor-sum arithmetic from the graph and genome models.
 
 All functions are `ℕ → ℚ` (the `B_h` are rational in general).  The
 identities are stated for arbitrary such functions, so they apply to the

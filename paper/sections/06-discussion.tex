@@ -247,8 +247,11 @@ An independent finite verifier computes the exact
 P2 predicates and read-class multiplicities for
 $2\le L\le12$; see
 \texttt{scripts/verify\_rc\_p2\_ambiguity.py}.
-The proposition and its proof are mathematical, not
-separately kernel-checked in Lean. It rules out
+The all-length construction, primitivity, P2, non-equivalence under
+rotation and reverse-complement rotation, and equality of the
+strand-collapsed laws are now kernel-checked in Lean. The proof
+uses a permutation of circular read starts; it does not assume a
+physical-flow correspondence. This rules out
 a naive transfer of \emph{oriented} P2 uniqueness
 to strand-collapsed reads, but leaves the actual
 source-faithful physical molecule model to be specified
@@ -357,15 +360,17 @@ samples, whereas our finite-read bounds apply to an identifiable
 restricted class and may require far more reads than bridging itself.
 Neither result settles this joint high-probability regime.
 
-\item \textbf{Sharpness of unrestricted branching rates.}
-For a fixed branching oriented truth, the upper bound of
-Theorem~\ref{thm:unrestricted-branching-rate} is
-$O(n^{-d/2})$ with $d=|E|-|V|$. The one-direction example
-achieves this order along an infinite subsequence
-(Remark~\ref{rem:branching-one-direction-sharpness}), but
-for $d\ge2$ we do not establish a universal matching lower
-bound. Which support structures and absent-edge inequalities
-allow the upper exponent to be attained?
+\item \textbf{Arithmetic refinement of unrestricted branching rates.}
+The exponent question is resolved by
+Theorem~\ref{thm:unrestricted-branching-rate}: for every fixed branching
+oriented truth, the rate is $\Theta(n^{-d/2})$ along all multiples of
+the genome length. Proposition~\ref{prop:unrestricted-arithmetic-admissibility}
+also identifies the exact eventual set of admissible sample sizes as
+multiples of a positive divisor of the genome length, and proves the
+matching rate on all sufficiently large admissible sample sizes.
+The leading constants and finite-size exceptions remain open.
+The one-direction example (Remark~\ref{rem:branching-one-direction-sharpness})
+shows that a positive lower bound for every integer $n$ is impossible.
 \end{enumerate}
 
 \paragraph{Directions for subsequent research.}
@@ -386,7 +391,7 @@ molecule and overlap model, including the relationship between graph
 flows and individual genome spellings (Q2--Q4 and Q6).
 The exact constants and extremizers in primitive-P2 separation (Q5),
 minimal reconstruction certificates (Q7), general classification (Q1),
-and matching branching-rate lower bounds (Q9) remain worthwhile.
+and arithmetic refinements of the sharp branching rate (Q9) remain worthwhile.
 
 The unrestricted law-consistency theorem suggests additional
 model-selection questions: which length penalties weaker than the
@@ -400,11 +405,14 @@ These are directions for a subsequent investigation, not premises
 needed to complete or validate the present results.
 
 \paragraph{Further formal verification.}
-Several results established mathematically in this paper do not have
-corresponding end-to-end Lean proofs: in particular the full same-length spectrum-fibre count and
-the strand-collapsed reverse-complement counterexample.
-Formalizing them would strengthen machine-checked assurance; it is
-a different task from settling the mathematical questions above.
+The rotation-class fibre count, its classical BEST graph-factorial
+evaluation, weighted tree interpretation, root independence, and
+singleton criterion, and the interpretation of every intermediate
+M\"obius term as a primitive rotation-class count are kernel-checked. The strand-collapsed reverse-complement
+ambiguity and the finite-sample and exact asymptotic one-sided
+error rates are also kernel-checked. Formalizing remaining
+paper-level arguments would strengthen machine-checked assurance;
+it is a different task from settling the mathematical questions above.
 The existing Lean theorems are stated only with their already-verified
 hypotheses, and none relies on treating these paper-level results as
 unproved axioms.

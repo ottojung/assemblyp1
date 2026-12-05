@@ -375,7 +375,7 @@ Identifiability
   & primitive-P2, rigidity, or nonbranching hypotheses
   & read laws distinct modulo rotation; spectrum unique
   & kernel-checked for population, rigidity and nonbranching;
-    the full fibre count (Thm.~\ref{thm:fibre-count}) is paper-level\\
+    the exact totient fibre count and BEST evaluation (Thm.~\ref{thm:fibre-count}) are kernel-checked\\
 \addlinespace
 Limiting consistency
   & as $n\to\infty$ over $n$ iid reads
@@ -470,8 +470,8 @@ Appendices~\ref{app:modeling} and~\ref{app:referents}.
 
 Two structural results sharpen the identifiability landscape beyond the
 primitive-P2 population theorem. The first is kernel-checked in full; the
-second has a kernel-checked divisor-sum core and a paper-level count whose
-BEST premise is external. Both are conditional on the oriented
+second has a kernel-checked exact orbit count, including the
+weighted BEST enumeration and singleton criterion. Both are conditional on the oriented
 complete-spectrum model and do not by themselves settle which candidate
 universe the 2016 sources intended.
 
@@ -512,9 +512,12 @@ $d_u(h)=\sum_{e:\operatorname{tail}(e)=u}c_h(e)$,
 and $\tau_r(c_h)$ is the weighted directed in-arborescence count
 rooted at any support vertex $r$. The quantity
 $B_h=\tau_r(c_h)\prod_u(d_u(h)-1)!/\prod_e c_h(e)!$
-does \emph{not} depend on $r$ (by the balanced directed
-Matrix--Tree/BEST identity). The function $\mu$ is the M\"obius
+does \emph{not} depend on $r$ (by the labelled-tour
+double-counting argument below). The function $\mu$ is the M\"obius
 function. Equivalently $N(c)=\sum_{k\mid g}\varphi(g/k)/(g/k)\cdot B_k$.
+Equivalently, $B_k$ is the number of linear spellings with spectrum $c_k$
+divided by their length. This interpretation permits an independent
+Burnside proof of the totient formula without the graph enumeration.
 The fibre is a singleton modulo rotation iff the support is nonbranching,
 or it branches with $g=1$ and $B_1=1$; if it branches and $g>1$ then
 $N(c)\ge2$. The independent arithmetic verifier and expanded convention audit
@@ -522,8 +525,8 @@ are linked from Appendix~\ref{app:reproduction}.
 \end{theorem}
 \begin{proof}
 Temporarily label the $c_h(e)$ indistinguishable copies of each
-edge type. By the directed BEST theorem, the number of linear,
-labelled Euler tours beginning at vertex $r$ is
+edge type. By the directed BEST theorem (proved here in Lean by the last-exit
+bijection), the number of linear, labelled Euler tours beginning at vertex $r$ is
 $d_r(h)\,\tau_r(c_h)\prod_u(d_u(h)-1)!$.
 An unlabelled cyclic spelling with rotational stabilizer size
 $s$ has $d_r(h)/s$ distinct linearizations starting at $r$,
@@ -532,18 +535,52 @@ factors shows
 \[
  B_h=\sum_{[W]\,:\,\spec(W)=c_h}\frac{1}{s(W)}.
 \]
-The root independence of $\tau_r(c_h)$ follows because the
-balanced graph's Laplacian has both row and column sums zero:
-its principal cofactors, which count in-arborescences, coincide.
-Self-loops enter the out-degree factorials but not an
-arborescence.
+For completeness, the last-exit bijection records, at each nonroot
+support vertex, the last labelled edge leaving that vertex.
+These edges form an in-arborescence: their last-departure indices
+increase toward the root. Conversely, prescribe such a tree, put its
+chosen edge last in each nonroot vertex's local order, and use the
+next unused edge at each visit. A stuck traversal must end at the
+root by balance; any remaining edge would force unused last exits
+along a tree path to the root, a contradiction. Thus the traversal is
+complete and unique. There are $d_r!$ root orders and $(d_v-1)!$
+orders at each other vertex. Each unlabelled type-tree contributes the
+product of its selected capacities.
+Root independence follows by marking a labelled edge out of $r$
+in an arbitrary linearized cyclic tour and rotating it to position
+zero while recording its old position. Hence the number of rooted
+labelled tours times the length equals the number of all labelled
+tours times $d_r$. The normalized count is independent of $r$,
+and cancelling the positive factorial product proves root independence
+of the tree count. Self-loops enter the out-degree factorials but
+not an arborescence.
 
 Every cyclic spelling is a power of a unique primitive cyclic
 spelling. If $P_j$ counts primitive orbits at level $j\mid h$,
 then $B_h=\sum_{j\mid h}(j/h)P_j$. M\"obius inversion gives
 the displayed $P_h$, and summing over $h\mid g$ yields $N(c)$.
+Alternatively, the primitive count is verified directly by cyclic-stabilizer
+inclusion--exclusion: for a spelling with stabilizer size $s$, the
+sum of $\mu(d)$ over the divisors of $s$ is one exactly when $s=1$
+and zero otherwise. A rotation of order $d$ fixes a spelling exactly
+when $d$ divides its stabilizer size. Each such fixed-word set is
+identified with the divided-spectrum fibre, and every primitive orbit
+contains exactly its length many linear spellings. This gives the
+$P_h$ formula without assuming a primitive-root decomposition.
 Reordering the divisor sums and using
 $\sum_{d\mid m}\mu(d)/d=\varphi(m)/m$ gives the totient form.
+
+There is also a direct Burnside proof of the totient form. A rotation
+by $j$ positions has order $d=G/\gcd(G,j)$ and fixes precisely the
+words obtained by repeating a length-$G/d$ spelling $d$ times. Such
+a spelling can have spectrum $c$ after repetition exactly when $d$
+divides every entry of $c$, and then the number of fixed words equals
+the number of linear spellings with spectrum $c/d$. There are
+$\varphi(d)$ rotations of order $d$. Dividing the resulting fixed-point
+sum by $G$ and setting $k=g/d$ gives the displayed totient formula
+with $B_k$ the normalized linear spelling count. This argument,
+including the spectrum scaling and the quotient correspondence,
+is verified independently of BEST in Lean.
 
 On nonbranching support every spelling follows a single directed
 cycle, so the fibre has one orbit. If the support branches and
@@ -554,9 +591,10 @@ supplied by the branching primitive-spelling construction.
 One is a proper power and the other is primitive, so they are
 not rotations; hence $N(c)\ge2$.
 The underlying weighted BEST theorem is classical
-\parencite{vanAardenneEhrenfest1951,jacksonGoulden1979};
-the divisor identities and primitive-spelling lemmas are
-separately kernel-checked as stated in the proof index.
+\parencite{vanAardenneEhrenfest1951,jacksonGoulden1979}. Its
+last-exit bijection, labelling factors and root-independence argument
+are kernel-checked here, as are the divisor identities and
+primitive-spelling lemmas.
 
 The transition-count enumeration is closely related to
 Whittle's Markov-chain formula
@@ -568,12 +606,16 @@ The Möbius/totient correction here counts primitive
 are related antecedents, not citations for this
 specific primitive-orbit formula.
 \end{proof}
-\statusline{Lean status: partial. The divisor-sum core and
-primitive-spelling construction are \kernelcheck{}; the
-full count is a \mathfact{} whose weighted BEST
-double-counting uses the external BEST theorem
-\parencite{vanAardenneEhrenfest1951,jacksonGoulden1979}.
-The exact declarations appear in \path{docs/verification.md}.}
+\statusline{The exact totient orbit formula, its normalized linear
+spelling count and graph-factorial evaluation, and the singleton
+criterion are kernel-checked on the actual circular-word rotation
+quotient. The weighted arborescence count, last-exit bijection, and
+root independence are proved internally, without a Matrix--Tree
+premise. The divisor-sum inversion is also kernel-checked.
+The intermediate M\"obius terms count actual primitive rotation classes:
+this is verified via inclusion--exclusion on each spelling's cyclic
+stabilizer, and their divisor sum is the original fibre count.
+See \texttt{AssemblyP1.SpectrumBEST} and the proof index.}
 
 \begin{remark}[Robust same-length and molecule full-overlap iff criteria]
 \label{rem:robust-iff-criteria}

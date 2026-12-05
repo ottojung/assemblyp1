@@ -190,3 +190,56 @@ source: @ottojung
 kind: requirement
 
 Keep the abstract approved on the main branch at e1c4637db4901161e92d1a9397b6964f4286cfe1 unchanged verbatim. Answering the independently posed 2016 open question is a major selling point and must remain central. Improve the conceptual presentation, explanatory structure and results within the body rather than replacing this abstract. Any later change to the abstract requires explicit owner approval.
+
+---
+
+$id-2819047632805417
+title: Make final theorem statements approachable
+date: 2026/12/04
+source: @ottojung
+kind: requirement
+
+The final theorem statements must be more approachable. State the mathematical
+research question independently of its eventual proof, using universally
+quantified genomes, samples and candidate domains rather than specializing the
+proposition to a concrete witness. Use readable shared mathematical definitions
+and retain essential hypotheses. Concrete counterexample certificates are
+supporting lemmas, not substitutes for public theorems refuting the original
+general proposition.
+
+---
+
+$id-6381250974243168
+title: Verify mathematical results end to end and link the paper to them
+date: 2026/12/04
+source: @ottojung
+kind: requirement
+
+Make the proofs fully end-to-end. The final Lean theorem should establish the
+scientific conclusion directly from the stated model assumptions; in particular
+it should negate the actual universally quantified conjecture when the answer
+is negative. Audit paper claims and update their links to the corresponding
+end-to-end theorem, not just a witness or intermediate lemma. Witness-specific
+claims may additionally link to witness certificates. Do not hide essential
+assumptions or present external premises as verified theorems. Preserve the
+existing technical proofs where possible and keep the approved abstract
+unchanged.
+
+
+---
+
+$id-2026120423565700
+title: Headline types must be explicit and DNA-specific
+date: 2026/12/04
+source: @ottojung
+kind: requirement
+
+In Headlines.lean, write the actual mathematical assumptions, quantifiers and
+conclusion in every theorem signature. A bare negation of a named conjecture
+is not an approachable final theorem statement. The four-nucleotide alphabet
+is implicit in the model; use the public DNA genome/read types rather than
+exposing Fin 4, alphabet-size parameters or alphabet typeclass plumbing.
+The headline file must not contain concrete counterexample theorems.
+Counterexamples and intermediate certificates belong in supporting modules.
+This refines, rather than replaces, the requirements for approachable
+statements, end-to-end proofs, and accurate manuscript links.

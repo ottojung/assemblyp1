@@ -1,113 +1,859 @@
-import AssemblyP1.FixedLengthExactCounterexample
-import AssemblyP1.FixedLengthBinomialCounterexample
-import AssemblyP1.Issue94Complete
-import AssemblyP1.SameLength62Uniqueness
-import AssemblyP1.PrimitiveP2FiniteClass
-import AssemblyP1.PrimitiveP2UniformSeparation
-import AssemblyP1.FiniteBayesDecision
-import AssemblyP1.ExactReadLikelihoodAdapters
-import AssemblyP1.HistoricalOrientedWitnesses
-import AssemblyP1.ConceptualBranching
-import AssemblyP1.ConceptualTypeBound
-import AssemblyP1.ConceptualReadLaw
-import AssemblyP1.ConceptualIidLaw
+import AssemblyP1.ResearchAnswers
+import AssemblyP1.ResearchPopulation
+import AssemblyP1.ResearchStatistics
+import AssemblyP1.ResearchRecovery
+import AssemblyP1.ResearchOrientedRigidity
+import AssemblyP1.DNARefutations
+import AssemblyP1.DNAReadModel
+import AssemblyP1.DNAReadNonmonotonicity
+import AssemblyP1.StrandCollapsedIdentifiability
+import AssemblyP1.DNABoundedReadModel
+import AssemblyP1.DNAVariableLengthFamily
+import AssemblyP1.OneSidedSupportMismatch
+import AssemblyP1.OneSidedRateLimit
+import AssemblyP1.AAATTSharpness
+import AssemblyP1.BranchingPotentialBox
+import AssemblyP1.BranchingArithmetic
+import AssemblyP1.GenomeSpectrumFibre
+import AssemblyP1.SpectrumBESTWeights
+import AssemblyP1.PrimitiveFibreCount
 
 /-!
-# Paper headline theorem contracts
+# The principal mathematical results of The Most Likely Genome
 
-The following named wrappers refer *only* to fully kernel-checked existing
-Lean theorem endpoints, without altering their hypotheses or conclusions.
-Source-faithful modeling assumptions are part of the statements. Paper-only
-historical equivalences, conditional source facts, and numerical experiments
-are NOT silently promoted to Lean theorems here.
+Read the theorem statements themselves: each exposes its quantifiers,
+assumptions, candidate domain and conclusion. No concrete witness belongs
+to this interface.
 
-All exact and binomial witness objectives are now bridged to the
-shared uniform-start circular-read interface in
-ExactReadLikelihoodAdapters.lean. The two objectives remain distinct.
+Vocabulary:
+* DNAGenome is a nonempty circular DNA genome.
+* ReadSample S L n is n length-L reads generated at starts in S.
+* R.HistoricallyBridged is historical matched-string coverage and
+  repeat bridging, including shared endpoints.
+* R.PlacementBridged uses the actual sampled starts instead.
+* R.likelihood D is exact multinomial likelihood under D.
+* readLaw D L is the uniform-start law of oriented reads.
+* PrimitiveP2 D L means primitive and satisfying both maximal-repeat bounds.
+* IsRotation D S means equality up to circular rotation.
+* BoundedGenomeClass B consists of rotation classes of length at most B;
+  boundedClassCount B is their number.
+* primitiveP2LengthBound L is twice the number of (L-1)-letter DNA words.
+* geometricPriorLimit is the normalizability threshold of the length prior.
+* spectrumFibreCard counts same-length rotation classes with the given integer
+  spectrum; spectrumGcd is the gcd of all read counts; levelWeight counts
+  linear spellings at a scaled spectrum divided by their length.
+* PrimitiveFibreCount.primitiveLevelCount G c h counts primitive circular
+  rotation classes at level h of the gcd-one spectrum ray of c.
+* SpectrumBEST.bestWeight c r is the weighted in-arborescence count
+  times the product of reduced degree factorials, divided by the product
+  of edge multiplicity factorials; rayCapacity scales the gcd-one spectrum.
+* moment p q t = ∑ w, p w * (q w / p w)^t; optimalMoment is its infimum
+  over strictly positive real t (zero base means infinite exponent).
+
+The molecule predicates use the canonical reverse-complement quotient
+proved faithful in DNAMolecules.lean. The statistical model uses readStream
+for the iid law, readLikelihood for the exact likelihood of an observed
+multiset, and GenomeClass for genomes modulo rotation.
+
+These are mathematical vocabulary, not aliases for whole theorem statements.
+General-alphabet results and technical lemmas remain in the imported library.
 -/
 
 namespace AssemblyP1.Headlines
 
-/-- The realized read placements obey the full source-faithful information
-predicate, yet the true fixed-length genome is not an exact-ML maximizer. -/
-theorem exact_finite_sample_counterexample :
-    SourceFaithfulIs.InformationFeasible
-      FixedLengthExactCounterexample.truthGenome 3
-      FixedLengthExactCounterexample.readStarts ∧
-      ¬ FixedLengthExactCounterexample.IsMaximumLikelihoodFixedLength
-        FixedLengthExactCounterexample.truth :=
-  FixedLengthExactCounterexample.fixed_length_exact_counterexample
+open SourceFaithfulIs ResearchQuestions ResearchPopulation ResearchStatistics
+open ResearchRecovery ResearchOrientedRigidity ExactReadLikelihood
+open DNAReadModel DNAMolecules StrandCollapsedIdentifiability DNABoundedReadModel
+open FiniteReadRecovery FiniteReadRecoveryGenome OneSidedMomentBound
+open GenomeSpectrumFibre SpectrumFibreBurnside
+open Filter MeasureTheory IidStreamMeasure
+open scoped Classical BigOperators Topology
 
-/-- Same source-faithful information predicate, but the fixed-external-length
-product-binomial surrogate rather than the exact multinomial likelihood. -/
-theorem binomial_finite_sample_counterexample :
-    SourceFaithfulIs.InformationFeasible
-      FixedLengthBinomialCounterexample.truthGenome 3
-      FixedLengthBinomialCounterexample.readStarts ∧
-      ¬ FixedLengthBinomialCounterexample.IsMaximumLikelihoodFixedLength
-        FixedLengthBinomialCounterexample.truth :=
-  FixedLengthBinomialCounterexample.fixed_length_binomial_counterexample
+/-! ## Finite-read questions -/
 
-/-- The oriented primitive-P2 population uniqueness theorem, with candidate
-admissibility included in the actual quantified endpoint statement. -/
-abbrev population_unique_among_P2 := @Issue94Complete.population_unique_ML
+/-- Historical bridging does not guarantee exact maximum likelihood. -/
+theorem original_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S) := by
+  intro h
+  apply ResearchAnswers.historical_conjecture_false
+  intro S L n R hv hb
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb
 
-/-- The proved same-length oriented support+bridging uniqueness endpoint;
-the extra truth-candidacy hypothesis remains visible in its full type. -/
-abbrev restricted_same_length_uniqueness :=
-  @SameLength62Uniqueness.unique_62_maximizer_up_to_rotation
+/-- Knowing the true genome length does not restore the guarantee. -/
+theorem known_length_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.likelihood D ≤ R.likelihood S) := by
+  intro h
+  apply ResearchAnswers.historical_known_length_conjecture_false
+  intro S L n R hv hb
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb
 
-/-- A finite MAP decision is optimal under the stated joint scoring law. -/
-abbrev finite_MAP_optimal :=
-  @FiniteBayesDecision.pointwise_MAP_optimal
+/-- Observing all true read types still does not restore the guarantee. -/
+theorem complete_support_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      R.observed = readSupport S L →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.likelihood D ≤ R.likelihood S) := by
+  intro h
+  apply ResearchAnswers.complete_historical_known_length_conjecture_false
+  intro S L n R hv hb hs
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb hs
 
-/-- A pointwise MAP rule also dominates all normalized randomized rules. -/
-abbrev randomized_MAP_optimal :=
-  @FiniteBayesDecision.pointwise_MAP_optimal_randomized
+/-- Nor does the guarantee hold if some true read types are unobserved. -/
+theorem partial_support_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      R.observed ⊂ readSupport S L →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.likelihood D ≤ R.likelihood S) := by
+  intro h
+  apply ResearchAnswers.partial_historical_known_length_conjecture_false
+  intro S L n R hv hb hs
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb hs
 
-/-- Uniform primitive-P2 exact-ML error upper bound, including its
-explicit dependence on the read count and finite candidate universe. -/
-abbrev primitiveP2_exponential_error_bound :=
-  @PrimitiveP2UniformSeparation.primitiveP2_exponential_error_bound
+/-- The distinct product-binomial objective also fails at known length. -/
+theorem known_length_binomial_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.binomialScore D ≤ R.binomialScore S) := by
+  intro h
+  apply ResearchAnswers.historical_known_length_binomial_conjecture_false
+  intro S L n R hv hb
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb
 
-/-- The eventual finite-read primitive-P2 confidence theorem. -/
-abbrev primitiveP2_ML_confidence :=
-  @PrimitiveP2FiniteClass.all_primitiveP2_ML_confidence
+/-- Requiring both genomes to spell spanning walks in the raw positive-overlap
+graph is insufficient. This is not the transitive-reduced graph model. -/
+theorem raw_overlap_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      RawOverlapCandidate R S →
+      ∀ D : DNAGenome, D.len = S.len → RawOverlapCandidate R D →
+        R.likelihood D ≤ R.likelihood S) := by
+  intro h
+  apply ResearchAnswers.historical_raw_overlap_conjecture_false
+  intro S L n R hv hb hs
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb hs
 
-/-- The exact witness is wrong-scoring under the common exact model. -/
-abbrev canonical_exact_counterexample :=
-  @ExactReadLikelihoodAdapters.Exact.shared_counterexample
+/-- Actual-placement bridging does not guarantee exact ML at known length. -/
+theorem placement_known_length_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.likelihood D ≤ R.likelihood S) := by
+  intro h
+  apply DNARefutations.Placement.exact_conjecture_false
+  intro S L n R hv hb
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb
 
-/-- The product-binomial witness is wrong-scoring under the common surrogate. -/
-abbrev canonical_binomial_counterexample :=
-  @ExactReadLikelihoodAdapters.Binomial.shared_counterexample
+/-- The fixed-reference binomial objective has no such placement guarantee. -/
+theorem placement_binomial_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.binomialScore D ≤ R.binomialScore S) := by
+  intro h
+  apply DNARefutations.Placement.binomial_conjecture_false
+  intro S L n R hv hb
+  exact h S L n R hv.1 hv.2.1 hv.2.2 hb
 
-/-- Known-length historical oriented counterexample, complete truth support. -/
-abbrev historical_oriented_complete_counterexample :=
-  @HistoricalOrientedWitnesses.Complete.counterexample
+/-- A single longer competitor defeats a fixed truth under both objectives
+for every positive excess sample size, despite complete bridging and
+spanning overlap circuits. An exact empirical-law genome attains the
+global unrestricted likelihood maximum. -/
+theorem infinite_variable_length_failure :
+    ∃ (S D : DNAGenome) (L : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ D.len = S.len+1 ∧
+      (∀ w, readCount D L w ≤ S.len) ∧
+      ∀ M : ℕ, 0 < M → ∃ R : ReadSample S L (M+S.len),
+        R.PlacementBridged ∧ R.observed = readSupport S L ∧
+        RawOverlapCandidate R S ∧ RawOverlapCandidate R D ∧
+        R.likelihood S < R.likelihood D ∧ R.binomialScore S < R.binomialScore D ∧
+        ∃ E : DNAGenome, E.len = M+S.len ∧ RawOverlapCandidate R E ∧
+          (∀ w, readCount E L w = observedCount R.reads w) ∧
+          R.likelihood S < R.likelihood E ∧
+          ∀ C : DNAGenome, R.likelihood C ≤ R.likelihood E :=
+  DNAVariableLengthFamily.infinite_reversal
 
-/-- Known-length historical oriented counterexample, partial truth support. -/
-abbrev historical_oriented_partial_counterexample :=
-  @HistoricalOrientedWitnesses.Partial.counterexample
+/-- Historical matched-string and actual-placement bridging are incomparable. -/
+theorem bridging_predicates_incomparable :
+    (¬ ∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n →
+      R.HistoricallyBridged → R.PlacementBridged) ∧
+    (¬ ∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n →
+      R.PlacementBridged → R.HistoricallyBridged) := by
+  constructor
+  · intro h
+    apply ResearchAnswers.historical_does_not_imply_placement
+    intro S L n R hv hb
+    exact h S L n R hv.1 hv.2.1 hv.2.2 hb
+  · intro h
+    apply ResearchAnswers.placement_does_not_imply_historical
+    intro S L n R hv hb
+    exact h S L n R hv.1 hv.2.1 hv.2.2 hb
 
-/-- Fixed-length error on the historical bridging event, without enumerating genomes. -/
-abbrev historical_fixed_length_error_bound :=
-  @ConceptualTypeBound.historical_fixed_length_type_bound
+/-- A same-length candidate containing exactly the observed read types must
+be the truth up to rotation, and all true read types must have been observed. -/
+theorem observed_only_recovery
+    (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n)
+    (hbridge : R.HistoricallyBridged)
+    (hlen : D.len = S.len) (hsupport : readSupport D L = R.observed) :
+    R.observed = readSupport S L ∧
+    (∀ w, readCount D L w = readCount S L w) ∧ IsRotation D S :=
+  ResearchAnswers.historical_observed_only_recovery DNA S L n R
+    ⟨hL,hLG,hn⟩ hbridge D hlen hsupport
 
-/-- Strict unrestricted ML failure despite historical bridging, with probability tending to one. -/
-abbrev joint_bridging_and_unrestricted_failure :=
-  @ConceptualBranching.bridging_and_failure_tendsto_one
+/-- A connected observed full-overlap graph already forces complete support. -/
+theorem historical_connected_support_complete
+    (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n)
+    (hbridge : R.HistoricallyBridged)
+    (hconnected : ResearchAnswers.ObservedGraphConnected R) :
+    R.observed = readSupport S L :=
+  ResearchAnswers.historical_connected_support_complete R
+    ⟨hL,hLG,hn⟩ hbridge hconnected
 
-/-- A uniform-prior likelihood decision dominates the external overlap certificate on average. -/
-abbrev uniform_prior_certificate :=
-  @ConceptualRecovery.uniform_likelihood_certificate
+/-- The positive placement-based result in the source-oriented circuit model.
+Both truth and competitor must be genuine candidates of the same graph. -/
+theorem oriented_circuit_recovery
+    (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n) (minimumOverlap : ℕ)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n)
+    (hbridge : R.PlacementBridged) (hlen : D.len = S.len)
+    (hcandidates : CommonOrientedCircuitCandidates R D minimumOverlap) :
+    (∀ w, readCount D L w = readCount S L w) ∧
+    R.likelihood D = R.likelihood S ∧ R.binomialScore D = R.binomialScore S ∧
+    IsRotation D S :=
+  ResearchOrientedRigidity.placement_circuit_recovery S L n R
+    ⟨hL,hLG,hn⟩ hbridge D minimumOverlap hlen hcandidates
 
-/-- Deterministic read-law consistency given empirical convergence. -/
-abbrev approximate_read_law_consistency :=
-  @ConceptualReadLaw.approximate_law_consistency
+/-! ## Reverse-complement molecule observations -/
 
-/-- Almost-sure read-law convergence of sublinear-log-regret candidates. -/
-abbrev iid_approximate_read_law_consistency :=
-  @ConceptualIidLaw.ae_log_regret_consistency
+/-- Even requiring both same-length genomes to be genuine reduced-graph
+circuits and to contain every observed molecule with its multiplicity does
+not give an exact-ML guarantee. The DNA molecule model is fixed. -/
+theorem molecule_per_occurrence_conjecture_false :
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      D.len = S.len →
+      MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
+      PerOccurrenceFeasible R S → PerOccurrenceFeasible R D →
+      moleculeLikelihood R D ≤ moleculeLikelihood R S) := by
+  intro h
+  apply DNARefutations.HistoricalMolecule.exact_conjecture_false
+  intro S D L n R hv hb
+  exact h S D L n R hv.1 hv.2.1 hv.2.2 hb
+
+/-- Historical bridging does not guarantee molecule ML with the original
+per-vertex candidate restriction, even at the true length. -/
+theorem molecule_conjecture_false :
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      D.len = S.len →
+      MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
+      moleculeLikelihood R D ≤ moleculeLikelihood R S) := by
+  intro h
+  apply molecule_per_occurrence_conjecture_false
+  intro S D L n R hL hLG hn hb hl hs hd _ _
+  exact h S D L n R hL hLG hn hb hl hs hd
+
+/-- The strengthened same-length molecule guarantee also fails for the
+fixed-reference binomial objective. -/
+theorem molecule_per_occurrence_binomial_conjecture_false :
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      D.len = S.len →
+      MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
+      PerOccurrenceFeasible R S → PerOccurrenceFeasible R D →
+      moleculeBinomialScore R D ≤ moleculeBinomialScore R S) := by
+  intro h
+  apply DNARefutations.HistoricalMolecule.binomial_conjecture_false
+  intro S D L n R hv hb
+  exact h S D L n R hv.1 hv.2.1 hv.2.2 hb
+
+/-- The original per-vertex molecule condition also fails for the
+fixed-reference binomial objective. -/
+theorem molecule_binomial_conjecture_false :
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.HistoricallyBridged →
+      D.len = S.len →
+      MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
+      moleculeBinomialScore R D ≤ moleculeBinomialScore R S) := by
+  intro h
+  apply molecule_per_occurrence_binomial_conjecture_false
+  intro S D L n R hL hLG hn hb hl hs hd _ _
+  exact h S D L n R hL hLG hn hb hl hs hd
+
+/-- Under actual-placement bridging, genuine molecule circuits of arbitrary
+candidate length do not give an exact-ML guarantee either. -/
+theorem variable_length_molecule_conjecture_false :
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
+      MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
+      moleculeLikelihood R D ≤ moleculeLikelihood R S) := by
+  intro h
+  apply DNARefutations.VariableMolecule.exact_conjecture_false
+  intro S D L n R hv hb
+  exact h S D L n R hv.1 hv.2.1 hv.2.2 hb
+
+/-- The variable-length binomial guarantee fails even for competitors
+whose class probabilities belong to its fixed-reference domain. -/
+theorem variable_length_molecule_binomial_conjecture_false :
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → R.PlacementBridged →
+      MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
+      MoleculeBinomialDomain S D L →
+      moleculeBinomialScore R D ≤ moleculeBinomialScore R S) := by
+  intro h
+  apply DNARefutations.VariableMolecule.binomial_conjecture_false
+  intro S D L n R hv hb
+  exact h S D L n R hv.1 hv.2.1 hv.2.2 hb
+
+/-! ## Population likelihood and identifiability -/
+
+/-- Population expected log likelihood is always maximized by the truth. -/
+theorem population_truth_maximizes (S D : DNAGenome) (L : ℕ) :
+    populationLikelihood S D L ≤ populationLikelihood S S L :=
+  ResearchPopulation.truth_maximizes_population_likelihood S D L
+
+/-- A population tie is exactly equality of the underlying read laws. -/
+theorem population_tie_iff_same_read_law (S D : DNAGenome) (L : ℕ) :
+    populationLikelihood S D L = populationLikelihood S S L ↔
+      readLaw D L = readLaw S L :=
+  ResearchPopulation.population_tie_iff_same_read_law S D L
+
+/-- Primitive P2 genomes are uniquely optimal up to rotation. -/
+theorem primitive_p2_population_theorem (S D : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hD : PrimitiveP2 D L) :
+    populationLikelihood S D L ≤ populationLikelihood S S L ∧
+    (populationLikelihood S D L = populationLikelihood S S L → IsRotation D S) :=
+  ResearchPopulation.primitive_p2_population_uniqueness DNA S L hL hS D hD
+
+/-- With a primitive P2 truth, candidates shorter than twice its length are
+identifiable without requiring them to be primitive or P2. -/
+theorem one_sided_length_theorem (S D : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hlen : D.len < 2*S.len)
+    (hsame : readLaw S L = readLaw D L) :
+    IsRotation D S :=
+  ResearchPopulation.one_sided_length_identifiability DNA S L hL hS D hlen hsame
+
+/-- The factor-two boundary is exact: every genome has a distinct longer
+genome with identical read distribution. -/
+theorem doubled_length_nonidentifiability (S : DNAGenome) (L : ℕ) :
+    ∃ D : DNAGenome, D.len = 2*S.len ∧
+      readLaw S L = readLaw D L ∧ ¬ IsRotation D S :=
+  ResearchPopulation.doubled_length_nonidentifiability S L
+
+/-- Same-length complete spectra identify a primitive P2 truth. -/
+theorem primitive_p2_complete_spectrum_uniqueness (S D : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hlen : D.len = S.len)
+    (hspectrum : ∀ w, readCount S L w = readCount D L w) :
+    IsRotation D S :=
+  ResearchPopulation.primitive_p2_complete_spectrum_uniqueness S D L hL hS hlen hspectrum
+
+/-- Normalized spectrum equality of primitive P2 genomes forces ordinary
+spectrum equality and identical lengths. -/
+theorem primitive_p2_equal_laws_equal_spectra (S D : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hD : PrimitiveP2 D L)
+    (hsame : readLaw S L = readLaw D L) :
+    S.len = D.len ∧ readCount S L = readCount D L :=
+  ResearchPopulation.primitive_p2_equal_laws_equal_spectra S D L hL hS hD hsame
+
+/-- Discarding the orientation of each read destroys primitive P2
+identifiability at every read length, even allowing reverse-complement
+rotations. Both genomes have length twice the read length. -/
+theorem primitive_p2_strand_collapsed_nonidentifiability (L : ℕ)
+    (hL : 2 ≤ L) :
+    ∃ S D : DNAGenome, S.len = 2*L ∧ D.len = S.len ∧
+      PrimitiveP2 S L ∧ PrimitiveP2 D L ∧
+      ¬ IsRotation D S ∧ ¬ IsRotation D (reverseGenome S) ∧
+      moleculeReadLaw S L = moleculeReadLaw D L := by
+  obtain ⟨S,D,hs,hd,hS,hD,hne,hlaw⟩ := StrandCollapsedIdentifiability.ambiguity L hL
+  exact ⟨S,D,hs,hd,hS,hD,fun h => hne (Or.inl h),
+    fun h => hne (Or.inr h),hlaw⟩
+
+/-! ## Finite-read probability and convergence -/
+
+/-- Known-length joint probability of bridging and any incorrect ML tie or
+defeat is bounded without enumerating candidate genomes. -/
+theorem historical_fixed_length_error_bound (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n) :
+    let failure := fun r : DNAReadTuple L n => BridgingEvent S L n r ∧
+      ∃ D : DNAGenome, D.len = S.len ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r
+    probability S L n failure ≤
+      min 1 ((n+1:ℝ)^(readSupport S L).card * (1-1/(S.len:ℝ))^n) ∧
+    probability S L n failure ≤
+      (n+1:ℝ)^(readSupport S L).card * Real.exp (-(n:ℝ)/(S.len:ℝ)) :=
+  ResearchStatistics.known_length_bridging_error_bound S L n hL hLG hn
+
+/-- Conditional error at known length, when historical bridging has
+positive probability. The probability is conditional, not a new objective. -/
+theorem conditional_fixed_length_error_bound (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < n)
+    (hb : 0 < probability S L n (BridgingEvent S L n)) :
+    ConditionalBridgingError.conditionalEventProb (readLaw S L) n
+      (fun r => ∃ D : DNAGenome, D.len = S.len ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r) (BridgingEvent S L n) ≤
+      min 1 ((n+1:ℝ)^(readSupport S L).card * (1-1/(S.len:ℝ))^n) /
+      probability S L n (BridgingEvent S L n) :=
+  ResearchStatistics.conditional_known_length_bridging_error_bound S L n hL hLG hn hb
+
+/-- For a fixed branching truth with bridgeable full support, the probability
+of bridging and strict unrestricted likelihood failure tends to one. -/
+theorem joint_bridging_and_unrestricted_failure (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L)
+    (hbridge : HistoricalSharedEndpoint.Feasible S L (readSupport S L))
+    (hbranch : ¬ Nonbranching S L) :
+    Tendsto (fun n => probability S L n (fun r => BridgingEvent S L n r ∧
+      ¬ (∀ D : DNAGenome, readLikelihood D r ≤
+        readLikelihood S r))) atTop (𝓝 1) :=
+  ResearchStatistics.bridging_and_unrestricted_failure S L hL hbridge hbranch
+
+/-- The probability that the truth is a maximizer over all lengths tends to
+one for nonbranching support and zero for branching support. Ties count as
+success here; this is not unique genome recovery. -/
+theorem unrestricted_ml_dichotomy (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
+    Tendsto (fun n => probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤
+        readLikelihood S r)) atTop
+      (𝓝 (if Nonbranching S L then (1:ℝ) else 0)) :=
+  ResearchStatistics.unrestricted_ml_dichotomy S L hL
+
+/-- The probability of a wrong tie or defeat in a finite candidate family
+has the explicit Hellinger-affinity bound. Distinct laws are counted once. -/
+theorem finite_family_error_bound (S : DNAGenome) (alternatives : Finset DNAGenome)
+    (L n : ℕ) :
+    probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
+      ∑ q ∈ readLawFamily alternatives L, hellinger (readLaw S L) q ^ n :=
+  ResearchRecovery.finite_family_error_bound S alternatives L n
+
+/-- Exact number of same-length rotation classes with a prescribed complete
+spectrum, using normalized linear spelling counts at the divisor levels. -/
+theorem spectrum_fibre_count (S : DNAGenome) (L : ℕ) :
+    (spectrumFibreCard S L:ℚ) =
+      ∑ k ∈ (spectrumGcd (readCount S L)).divisors,
+        (Nat.totient (spectrumGcd (readCount S L)/k):ℚ)/
+          ((spectrumGcd (readCount S L)/k:ℕ):ℚ) *
+          levelWeight S.len L (readCount S L) k :=
+  spectrumFibre_formula S L
+
+/-- A gcd-one complete integer spectrum implies primitivity, without
+any overlap or maximal-repeat hypotheses. -/
+theorem spectrum_gcd_one_primitive (S : DNAGenome) (L : ℕ)
+    (hg : spectrumGcd (readCount S L) = 1) :
+    PopulationReduction.IsPrimitive S.sym :=
+  primitive_of_spectrumGcd_one S.len_pos S.sym (L:=L) (by
+    rw [← GenomeSpectrumFibre.readCount_eq_spec S L]
+    exact hg)
+
+/-- The exact spectrum fibre is a singleton if and only if the support
+does not branch, or the spectrum is gcd-one with normalized count one. -/
+theorem spectrum_fibre_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
+    spectrumFibreCard S L = 1 ↔
+      Nonbranching S L ∨
+        (spectrumGcd (readCount S L) = 1 ∧
+          levelWeight S.len L (readCount S L) 1 = 1) :=
+  spectrumFibre_singleton_iff S L hL
+
+/-- Exact spectrum-fibre enumeration in terms of directed weighted
+in-arborescences and degree factorials, for any positive-degree root. -/
+theorem spectrum_fibre_graph_count (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r) :
+    (spectrumFibreCard S L:ℚ) =
+      ∑ k ∈ (spectrumGcd (readCount S L)).divisors,
+        (Nat.totient (spectrumGcd (readCount S L)/k):ℚ)/
+          ((spectrumGcd (readCount S L)/k:ℕ):ℚ) *
+          SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) k) r :=
+  SpectrumBEST.spectrumFibre_best S L (by omega) r hr
+
+/-- Exact Möbius formula for primitive rotation classes at every
+positive level of the complete spectrum's gcd-one ray. -/
+theorem primitive_spectrum_orbit_count (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r)
+    (h : ℕ) (hh : 0 < h) :
+    (PrimitiveFibreCount.primitiveLevelCount S.len (readCount S L) h:ℚ) =
+      ∑ d ∈ h.divisors, (ArithmeticFunction.moebius d:ℚ)/d *
+        SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) (h/d)) r :=
+  PrimitiveFibreCount.genome_primitive_level_best S L (by omega) r hr h hh
+
+/-- Summing the primitive-orbit counts over all compatible divisor
+levels gives precisely the original same-length rotation-fibre size. -/
+theorem spectrum_fibre_primitive_sum (S : DNAGenome) (L : ℕ) :
+    (spectrumFibreCard S L:ℚ) =
+      ∑ h ∈ (spectrumGcd (readCount S L)).divisors,
+        (PrimitiveFibreCount.primitiveLevelCount S.len (readCount S L) h:ℚ) :=
+  PrimitiveFibreCount.genome_fibre_primitive_sum S L
+
+/-- The graph-factorial criterion for uniqueness at the truth's length. -/
+theorem spectrum_fibre_graph_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r) :
+    spectrumFibreCard S L = 1 ↔
+      Nonbranching S L ∨
+        (spectrumGcd (readCount S L) = 1 ∧
+          SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) 1) r = 1) := by
+  rw [spectrum_fibre_singleton S L hL,
+    SpectrumBEST.levelWeight_best (readCount S L) S.len_pos (by omega) (by
+      rw [GenomeSpectrumFibre.readCount_eq_spec]
+      exact PopulationReduction.spec_sum_total S.len_pos S.sym)
+      (SpectrumBEST.truth_capacity_balanced S L) r hr 1 (by decide)]
+
+/-- The optimized positive likelihood-ratio moment gives a finite-read
+error bound at least as sharp as the Hellinger bound. -/
+theorem finite_family_one_sided_bound (S : DNAGenome)
+    (alternatives : Finset DNAGenome) (L n : ℕ) (hn : 0 < n) :
+    probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
+      ∑ q ∈ readLawFamily alternatives L, optimalMoment (readLaw S L) q ^ n :=
+  genome_family_optimal_bound S alternatives L n hn
+
+/-- The optimized exponential base is never larger than the Hellinger affinity. -/
+theorem one_sided_base_le_hellinger (S D : DNAGenome) (L : ℕ) :
+    optimalMoment (readLaw S L) (readLaw D L) ≤
+      hellinger (readLaw S L) (readLaw D L) :=
+  optimalMoment_le_hellinger _ _ (circularReadPMF_isPmf S L)
+    (circularReadPMF_isPmf D L)
+
+/-- When the alternative's read support is contained in the truth's,
+moments beyond one cannot improve the optimized exponential base. -/
+theorem one_sided_base_eq_restricted (S D : DNAGenome) (L : ℕ)
+    (hs : ∀ w, readLaw S L w = 0 → readLaw D L w = 0) :
+    optimalMoment (readLaw S L) (readLaw D L) =
+      sInf (Set.range (fun t : {t : ℝ // 0<t ∧ t≤1} =>
+        moment (readLaw S L) (readLaw D L) t)) :=
+  optimalMoment_restricted _ _ (circularReadPMF_isPmf S L)
+    (circularReadPMF_isPmf D L) hs
+
+/-- Without support containment, restricting the moments to (0,1]
+can give a strictly weaker exponent, even when the full base is zero. -/
+theorem one_sided_base_can_strictly_improve :
+    ∃ (S D : DNAGenome) (L : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ L ≤ D.len ∧
+      optimalMoment (readLaw S L) (readLaw D L) = 0 ∧
+      0 < sInf (Set.range (fun t : {t : ℝ // 0<t ∧ t≤1} =>
+        moment (readLaw S L) (readLaw D L) t)) := by
+  obtain ⟨S,D,L,hL,hS,hD,hzero,hr⟩ :=
+    OneSidedSupportMismatch.exists_strict_difference
+  exact ⟨S,D,L,hL,hS,hD,hzero,by rw [hr]; norm_num⟩
+
+/-- The exact pairwise error has the optimized one-sided exponential base,
+including zero base (infinite exponent). Ties count as errors. -/
+theorem pairwise_exact_error_rate (S D : DNAGenome) (L : ℕ) :
+    Tendsto (fun n : ℕ => (probability S L n (fun r =>
+      readLikelihood S r ≤ readLikelihood D r))^(1/(n:ℝ))) atTop
+      (𝓝 (optimalMoment (readLaw S L) (readLaw D L))) := by
+  have he (n : ℕ) : probability S L n (fun r =>
+      readLikelihood S r ≤ readLikelihood D r) =
+      OneSidedExactRate.pairError (readLaw S L) (readLaw D L) n := by
+    change probability S L n (fun r => exactMultinomialLikelihood S L n r ≤ exactMultinomialLikelihood D L n r) = _
+    rw [probability_congr S L n _ _ (fun r => exact_le_iff_tuple_le S D L n r)]
+    exact probability_eq_eventProb S L n _
+  simp_rw [he]
+  exact OneSidedRateLimit.exact_base_limit _ _ (circularReadPMF_isPmf S L)
+    (circularReadPMF_isPmf D L)
+
+/-- A nonempty finite competitor family has the exponential base of its
+worst competitor, even when read laws have different supports. -/
+theorem finite_family_exact_error_rate (S : DNAGenome)
+    (alternatives : Finset DNAGenome) (L : ℕ) (hne : alternatives.Nonempty) :
+    Tendsto (fun n : ℕ => (probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r))^(1/(n:ℝ)))
+      atTop (𝓝 (alternatives.sup' hne (fun D =>
+        optimalMoment (readLaw S L) (readLaw D L)))) := by
+  let f := fun D : DNAGenome => optimalMoment (readLaw S L) (readLaw D L)
+  obtain ⟨D₀,hD₀,hEq⟩ := Finset.exists_mem_eq_sup' hne f
+  have hmax : ∀ D ∈ alternatives, f D ≤ f D₀ := by
+    intro D hD
+    rw [← hEq]
+    exact Finset.le_sup' f hD
+  change Tendsto _ _ (𝓝 (alternatives.sup' hne f))
+  rw [hEq]
+  change Tendsto (fun n : ℕ => (probability S L n (CandidateError S alternatives L n))^(1/(n:ℝ))) _ _
+  simp_rw [candidate_probability_eq]
+  apply OneSidedRateLimit.family_base_limit _ (circularReadPMF_isPmf S L) _
+    (readLawFamily_all_pmf alternatives L) (readLaw D₀ L)
+  · exact Finset.mem_image.mpr ⟨D₀,hD₀,rfl⟩
+  · intro q hq
+    obtain ⟨D,hD,rfl⟩ := Finset.mem_image.mp hq
+    exact hmax D hD
+
+/-- With a finite family of identifiable alternatives, the probability
+that any competitor ties or beats the truth tends to zero. -/
+theorem finite_family_consistency (S : DNAGenome) (alternatives : Finset DNAGenome)
+    (L : ℕ) (hidentifiable : ∀ D ∈ alternatives, readLaw S L ≠ readLaw D L) :
+    Tendsto (fun n => probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤
+        readLikelihood D r)) atTop (𝓝 0) :=
+  ResearchRecovery.finite_family_error_tends_to_zero S alternatives L hidentifiable
+
+/-- Almost surely every identifiable alternative eventually has strictly
+smaller likelihood at all subsequent sample sizes. -/
+theorem finite_family_strong_consistency (S : DNAGenome)
+    (alternatives : Finset DNAGenome) (L : ℕ)
+    (hidentifiable : ∀ D ∈ alternatives, readLaw S L ≠ readLaw D L) :
+    ∀ᵐ x ∂readStream S L, ∃ N, ∀ n ≥ N, ∀ D ∈ alternatives,
+      readLikelihood D (readPrefix n x) < readLikelihood S (readPrefix n x) :=
+  ResearchRecovery.finite_family_strong_consistency S alternatives L hidentifiable
+
+/-- The primitive P2 length bound is independent of the candidate genome. -/
+theorem primitive_p2_length_bound (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) :
+    S.len ≤ primitiveP2LengthBound L :=
+  ResearchRecovery.primitive_p2_length_bound S L hL hS
+
+/-- The uniform error bound uses the finite number of distinct competing
+read laws and the linear-scale primitive P2 separation. -/
+theorem primitive_p2_linear_error_bound (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) :
+    probability S L n (fun r =>
+      ∃ D : DNAGenome, PrimitiveP2 D L ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r) ≤
+      ((primitiveP2CompetingLaws S L).card:ℝ) *
+        Real.exp (-(n:ℝ)/(64*(primitiveP2LengthBound L:ℝ))) :=
+  ResearchRecovery.primitive_p2_linear_error_bound S L n hL hS
+
+/-- Any prescribed error tolerance is eventually achieved against every
+nonrotational primitive P2 candidate, without a supplied length bound. -/
+theorem primitive_p2_ML_confidence (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (δ : ℝ) (hδ : 0 < δ) :
+    ∃ N : ℕ, ∀ n ≥ N, probability S L n (fun r =>
+      ∃ D : DNAGenome, PrimitiveP2 D L ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r) ≤ δ :=
+  ResearchRecovery.primitive_p2_recovery S L hL hS δ hδ
+
+/-- Almost-sure consistency of read laws for genomes with sublinear
+log-likelihood regret. No length bound or unique-genome assumption. -/
+theorem approximate_read_law_consistency (S : DNAGenome) (L : ℕ)
+    (D : ℕ → DNAReadStream L → DNAGenome)
+    (ε : ℕ → DNAReadStream L → ℝ)
+    (h : ∀ᵐ x ∂readStream S L,
+      (∀ n i, i < n+1 → 0 < readLaw (D n x) L (x i)) ∧
+      Tendsto (fun n => ε n x / (n+1:ℝ)) atTop (𝓝 0) ∧
+      ∀ n, orderedLogLikelihood S L (n+1) x -
+        orderedLogLikelihood (D n x) L (n+1) x ≤ ε n x) :
+    ∀ᵐ x ∂readStream S L,
+      Tendsto (fun n => ∑ w, |readLaw (D n x) L w - readLaw S L w|) atTop (𝓝 0) :=
+  ResearchRecovery.approximate_genome_read_law_consistency S L D ε h
+
+/-- More reads need not improve the probability that the truth strictly
+beats a single alternative in exact likelihood. -/
+theorem finite_read_success_not_monotone :
+    ¬ (∀ (S D : DNAGenome) (L : ℕ),
+      2 ≤ L → L ≤ S.len → L ≤ D.len →
+      Monotone (fun n => probability S L n
+        (fun r => readLikelihood D r < readLikelihood S r))) :=
+  DNAReadNonmonotonicity.not_monotone
+
+/-- Branching support gives a polynomial decay rate for unrestricted
+truth maximality. BranchingExcess counts independent flow directions. -/
+theorem unrestricted_branching_ml_rate (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hbranch : ¬ Nonbranching S L) :
+    (fun n : ℕ => probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) =O[atTop]
+      (fun n : ℕ => (n:ℝ)^(-(BranchingExcess S L:ℝ)/2)) :=
+  ResearchStatistics.unrestricted_branching_ml_rate S L hL hbranch
+
+/-- Every fixed branching truth attains the branching-rate exponent along
+multiples of its genome length, with ties counted as successes. -/
+theorem unrestricted_branching_ml_sharp_multiples (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hbranch : ¬ Nonbranching S L) :
+    ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ t : ℕ, 2 ≤ t →
+      c * ((S.len*t:ℕ):ℝ)^(-(BranchingExcess S L:ℝ)/2) ≤
+        probability S L (S.len*t) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ∧
+      probability S L (S.len*t) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ≤
+        C * ((S.len*t:ℕ):ℝ)^(-(BranchingExcess S L:ℝ)/2) := by
+  have hc := UnrestrictedBranchingLimit.support_card_relation S L
+  have hlt := lt_of_le_of_ne hc.1 (fun h => hbranch (hc.2.mpr h))
+  have hex : 0 < UnrestrictedBranchingRate.excess S L := Nat.sub_pos_of_lt hlt
+  obtain ⟨c,hc,hlo⟩ := BranchingPotentialBox.branching_lower_multiples S L hL hex
+  obtain ⟨C,hC,hhi⟩ := UnrestrictedBranchingRate.unrestricted_branching_rate_bound S L hL hex
+  refine ⟨c,C,hc,hC,fun t ht => ?_⟩
+  have heq : probability S L (S.len*t) (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) =
+      UnrestrictedBranchingRate.successProb S L (S.len*t) := by
+    change probability S L (S.len*t) (ResearchStatistics.UnrestrictedML S L (S.len*t)) = _
+    rw [ResearchStatistics.probability_congr S L (S.len*t) _ _
+      (ResearchStatistics.unrestricted_ml_iff_iid S L (S.len*t))]
+    exact ResearchStatistics.probability_eq_eventProb S L (S.len*t) _
+  rw [heq]
+  exact ⟨hlo t ht,hhi (S.len*t) (Nat.mul_pos S.len_pos (by omega))⟩
+
+/-- For every fixed truth, a positive integer period dividing its length
+characterizes sample sizes at which unrestricted maximality is possible:
+off-period it is impossible, on-period it is eventually possible. -/
+theorem unrestricted_ml_arithmetic_admissibility (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) :
+    ∃ a N : ℕ, 0 < a ∧ a ∣ S.len ∧
+      (∀ n : ℕ, ¬ a ∣ n →
+        probability S L n (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) = 0) ∧
+      (∀ n : ℕ, N ≤ n →
+        (0 < probability S L n (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ↔ a ∣ n)) := by
+  obtain ⟨a,N,ha,hG,hzero,hpos⟩ :=
+    BranchingArithmetic.eventual_arithmetic_admissibility S L hL
+  have heq (n : ℕ) : probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) =
+      UnrestrictedBranchingRate.successProb S L n := by
+    change probability S L n (ResearchStatistics.UnrestrictedML S L n) = _
+    rw [ResearchStatistics.probability_congr S L n _ _
+      (ResearchStatistics.unrestricted_ml_iff_iid S L n)]
+    exact ResearchStatistics.probability_eq_eventProb S L n _
+  refine ⟨a,N,ha,hG,fun n hn => ?_,fun n hn => ?_⟩
+  · rw [heq]; exact hzero n hn
+  · rw [heq]; exact hpos n hn
+
+/-- Complete sharp branching rate with its eventual arithmetic period. -/
+theorem unrestricted_branching_ml_sharp_admissible (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hbranch : ¬ Nonbranching S L) :
+    ∃ a N : ℕ, ∃ c C : ℝ, 0 < a ∧ a ∣ S.len ∧ 0 < c ∧ 0 < C ∧
+      (∀ n : ℕ, ¬ a ∣ n →
+        probability S L n (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) = 0) ∧
+      (∀ n : ℕ, N ≤ n → a ∣ n →
+        c*(n:ℝ)^(-(BranchingExcess S L:ℝ)/2) ≤
+          probability S L n (fun r =>
+            ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ∧
+        probability S L n (fun r =>
+            ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ≤
+          C*(n:ℝ)^(-(BranchingExcess S L:ℝ)/2)) := by
+  have hc := UnrestrictedBranchingLimit.support_card_relation S L
+  have hlt := lt_of_le_of_ne hc.1 (fun h => hbranch (hc.2.mpr h))
+  have hex : 0 < UnrestrictedBranchingRate.excess S L := Nat.sub_pos_of_lt hlt
+  obtain ⟨a,N,c,C,ha,hG,hc,hC,hzero,hsharp⟩ :=
+    BranchingArithmetic.branching_sharp_admissible S L hL hex
+  have heq (n : ℕ) : probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) =
+      UnrestrictedBranchingRate.successProb S L n := by
+    change probability S L n (ResearchStatistics.UnrestrictedML S L n) = _
+    rw [ResearchStatistics.probability_congr S L n _ _
+      (ResearchStatistics.unrestricted_ml_iff_iid S L n)]
+    exact ResearchStatistics.probability_eq_eventProb S L n _
+  refine ⟨a,N,c,C,ha,hG,hc,hC,fun n hn => ?_,fun n hn hd => ?_⟩
+  · rw [heq]; exact hzero n hn
+  · rw [heq]; exact hsharp n hn hd
+
+/-- The unrestricted branching-rate exponent is sharp in one independent
+flow direction, along a divisible subsequence of read counts. -/
+theorem unrestricted_branching_rate_sharpness :
+    ∃ (S : DNAGenome) (L m : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ 0 < m ∧
+      BranchingExcess S L = 1 ∧
+      ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ k : ℕ in atTop,
+        c ≤ Real.sqrt (k:ℝ) * probability S L (m*k) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ∧
+        Real.sqrt (k:ℝ) * probability S L (m*k) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ≤ C :=
+  AAATTSharpness.exists_branching_sharpness
+
+/-- Nonbranching support gives a finite-sample lower bound for unrestricted
+truth maximality; m is the number of distinct true read words. -/
+theorem unrestricted_nonbranching_ml_bound (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hnb : Nonbranching S L) :
+    let m := (readSupport S L).card
+    1-(m:ℝ)*((m:ℝ)-1)*Real.exp (-2*(n:ℝ)/(m:ℝ)^2) ≤
+      probability S L n (fun r =>
+        ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) :=
+  ResearchStatistics.unrestricted_nonbranching_ml_bound S L n hL hnb
+
+/-- Quantitative joint-event bound for bridging and unrestricted failure. -/
+theorem joint_bridging_and_unrestricted_failure_rate (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L)
+    (hbridge : HistoricalSharedEndpoint.Feasible S L (readSupport S L))
+    (hbranch : ¬ Nonbranching S L) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n →
+      1-(S.len:ℝ)*(1-1/(S.len:ℝ))^n-C*(n:ℝ)^(-(BranchingExcess S L:ℝ)/2) ≤
+        probability S L n (fun r => BridgingEvent S L n r ∧
+          ¬ (∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) :=
+  ResearchStatistics.bridging_and_unrestricted_failure_rate S L hL hbridge hbranch
+
+/-- Distinct primitive P2 rotation classes have uniformly separated read laws. -/
+theorem primitive_p2_linear_gap (S D : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hD : PrimitiveP2 D L)
+    (hne : ¬ IsRotation D S) :
+    1/(64*(primitiveP2LengthBound L:ℝ)) ≤
+      1-hellinger (readLaw S L) (readLaw D L) :=
+  ResearchRecovery.primitive_p2_linear_gap S D L hL hS hD hne
+
+/-- Explicit sample threshold for any positive error tolerance. -/
+theorem primitive_p2_linear_confidence (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (δ : ℝ) (hδ : 0 < δ)
+    (hn : 64*(primitiveP2LengthBound L:ℝ) *
+      Real.log (((primitiveP2CompetingLaws S L).card:ℝ)/δ) ≤ n) :
+    probability S L n (fun r =>
+      ∃ D : DNAGenome, PrimitiveP2 D L ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r) ≤ δ :=
+  ResearchRecovery.primitive_p2_linear_confidence S L n hL hS δ hδ hn
+
+/-- The earlier fourth-power exponential error bound for all primitive P2
+alternatives. -/
+theorem primitive_p2_uniform_error_bound (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) :
+    probability S L n (fun r =>
+      ∃ D : DNAGenome, PrimitiveP2 D L ∧ ¬ IsRotation D S ∧
+        readLikelihood S r ≤ readLikelihood D r) ≤
+      ((primitiveP2CompetingLaws S L).card:ℝ) *
+        Real.exp (-(n:ℝ)/(8*(primitiveP2LengthBound L:ℝ)^4)) :=
+  ResearchRecovery.primitive_p2_uniform_error_bound S L n hL hS
+
+/-- Every primitive P2 spectrum has greatest common divisor one. -/
+theorem primitive_p2_spectrum_gcd_one (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) :
+    ∀ d : ℕ, (∀ w, d ∣ readCount S L w) → d = 1 := by
+  have h := ResearchPopulation.primitive_p2_spectrum_gcd_one S L hL hS
+  exact h
+
+/-! ## Length-regularized reconstruction -/
+
+/-- A finite positive length ceiling guarantees attainment of exact ML. -/
+theorem bounded_length_ml_exists (B L n : ℕ) (hB : 0 < B)
+    (r : DNAReadTuple L n) :
+    ∃ M : BoundedGenomeClass B, ∀ D : BoundedGenomeClass B,
+      boundedClassLikelihood D r ≤ boundedClassLikelihood M r :=
+  DNABoundedReadModel.bounded_ml_exists B L n hB r
+
+/-- If the length ceiling is below twice the true length, the error
+probability is exponentially small. No structural restriction on
+competing rotation classes is needed. -/
+theorem bounded_length_ml_error (S : DNAGenome) (B L n : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hG : S.len ≤ B)
+    (hB : B < 2*S.len) :
+    probability S L n (fun r => ∃ D : BoundedGenomeClass B,
+      D ≠ boundedRotationClass S B hG ∧
+      boundedClassLikelihood (boundedRotationClass S B hG) r ≤
+        boundedClassLikelihood D r) ≤
+      ((boundedClassCount B-1:ℕ):ℝ) *
+        Real.exp (-(n:ℝ)/(8*(S.len:ℝ)^2*(B:ℝ)^2)) :=
+  DNABoundedReadModel.bounded_ml_error S B L n hL hS hG hB
+
+/-- Under the same length ceiling, almost surely the true rotation class
+strictly beats every other candidate at all sufficiently large sample sizes. -/
+theorem bounded_length_ml_consistency (S : DNAGenome) (B L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hG : S.len ≤ B)
+    (hB : B < 2*S.len) :
+    ∀ᵐ x ∂readStream S L, ∃ N, ∀ n ≥ N, ∀ D : BoundedGenomeClass B,
+      D ≠ boundedRotationClass S B hG →
+      boundedClassLikelihood D (readPrefix n x) <
+        boundedClassLikelihood (boundedRotationClass S B hG) (readPrefix n x) :=
+  DNABoundedReadModel.bounded_ml_consistency S B L hL hS hG hB
+
+/-- A normalized geometric length prior on rotation classes restores
+almost-sure unique MAP recovery of a primitive P2 truth. The posterior is
+defined at every prefix, and the true class is strictly preferred eventually. -/
+theorem geometric_map_consistency (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L)
+    (β : ℝ) (hβ : 0 < β) (hβmax : β < geometricPriorLimit) :
+    ∀ᵐ x ∂readStream S L,
+      (∀ n, 0 < ∑' D : GenomeClass, geometricScore β (readPrefix n x) D) ∧
+      ∃ N : ℕ, ∀ n ≥ N, ∀ D : GenomeClass, D ≠ rotationClass S →
+        geometricPosterior β (readPrefix n x) D <
+          geometricPosterior β (readPrefix n x) (rotationClass S) :=
+  genome_geometric_MAP S L hL hS β hβ hβmax
 
 end AssemblyP1.Headlines

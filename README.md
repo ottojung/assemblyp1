@@ -64,6 +64,19 @@ optimal read laws converge to the true read law. For a fixed branching truth
 with bridgeable complete read support, historical bridging and strict
 unrestricted likelihood failure occur jointly with probability tending to one.
 
+## Read the formal results
+
+Start with [Headlines.lean](AssemblyP1/Headlines.lean). Its theorem
+signatures expose the assumptions, quantifiers and conclusions using the
+common DNA model. They do not require unfolding a separate conjecture to
+understand the answer. The file contains no concrete witness theorems.
+
+The [read model](AssemblyP1/DNAReadModel.lean) and
+[canonical molecule model](AssemblyP1/DNAMolecules.lean) define the
+mathematical vocabulary. The general-alphabet proofs, concrete certificates
+and detailed coverage of the manuscript are indexed in
+[docs/verification.md](docs/verification.md).
+
 ## A small counterexample
 
 Consider the circular genome `AAACCACC` and the following eight reads of
@@ -80,8 +93,9 @@ of the truth.
 
 Both candidates can generate every observed read. Their probabilities
 differ because the multiplicities of their read types differ. See the
-[formal counterexample](AssemblyP1/HistoricalOrientedWitnesses.lean)
-for the exact calculation and bridging verification.
+[general refutations](AssemblyP1/Headlines.lean) and the
+[formal witness](AssemblyP1/HistoricalOrientedWitnesses.lean) for the
+exact calculation and bridging verification.
 
 ## Formal verification
 

@@ -3,7 +3,12 @@
 
 We first refute the implication from historical repeat bridging to
 likelihood maximality, even when length is fixed and all truth read
-types are observed. We then identify a sufficient additional
+types are observed. The universal propositions, rather than merely
+the witness certificates, are negated directly in Lean:
+\LeanProof{Headlines}{original_conjecture_false} and
+\LeanProof{Headlines}{known_length_conjecture_false}.
+Here the historical oriented circular model is the one in
+Definition~\ref{def:historical-match}. We then identify a sufficient additional
 restriction and prove the corresponding support-feasibility,
 circulation-rigidity and unique-spelling theorems. Further finite
 counterexamples isolate the effects of sampling and strand convention.
@@ -590,8 +595,8 @@ divergence threshold proves the stated bound.
 \end{proof}
 \statusline{\ClaimStatus{prop-bridging-type-bound}. This argument uses the
 kernel-checked historical observed-only uniqueness theorem and the classical
-method of types. The joint-event power bound is verified directly in the
-finite iid model; the exponential simplification and conditioning follow algebraically.}
+method of types. The joint and conditional bounds, including the exponential simplification,
+are verified directly for the exact multinomial model.}
 
 The joint-event bound does not count competing genomes. It does not prove
 that the failure event is impossible at large $n$, or that the bound is
@@ -798,7 +803,7 @@ of an observed type $w$ multiplies the exact odds by
 $p_D(w)/p_S(w)$ and the fixed-$N$ binomial odds by
 $Q_w=(p_D(w)/p_S(w))\prod_{i\ne w}(1-p_D(i))/(1-p_S(i))$; here
 $p_D(AAA)/p_S(AAA)=5/3>1$ and $Q_{AAA}=2>1$.
-\kernelcheck{} at $M=1,2$; general families \mathfact{} (Appendix~\ref{app:ledger}).
+\kernelcheck{} for all $M\ge0$: the actual sampled starts, complete bridging, full-overlap spelling, empirical maximum, and all three exact ratios (Appendix~\ref{app:ledger}).
 \end{proof}
 
 \begin{center}
@@ -889,6 +894,16 @@ uniform-start reads from $S$,
   \Pr_S\{S\text{ maximizes unrestricted exact likelihood}\}
       = O_{S,L}(n^{-d/2}).
 \]
+Moreover, if $G=|S|$, there are positive constants $c,C$ depending
+only on $S,L$ such that for every integer $t\ge2$ and $n=Gt$,
+\[
+ c n^{-d/2}\le
+ \Pr_S\{S\text{ maximizes unrestricted exact likelihood}\}
+ \le C n^{-d/2}.
+\]
+Thus the exponent is sharp for every fixed branching truth along
+multiples of its genome length, not necessarily along all sample sizes.
+
 The condition $d>0$ is equivalent to branching of the connected
 read-support graph. Thus for any fixed branching truth, the
 probability that the truth is an unrestricted exact-ML maximizer
@@ -971,6 +986,58 @@ The integral is thus bounded by finitely many Gaussian
 integrals of order $n^{-d/2}$ plus $O((1-\eta)^n)$.
 This proves the claimed anti-concentration bound without
 an unproved appeal to a local limit theorem.
+For the matching lower bound, write $c_e=Gp_e$ for each positive
+integer spectrum count, let $n=Gt$ with $t\ge2$, and put
+$k=\lfloor\sqrt t\rfloor$. Choose a support vertex $r$ and independently
+assign an integer $z_v\in\{0,\ldots,k\}$ to every other support vertex,
+with $z_r=0$. Extend $z$ by zero to all remaining overlap vertices.
+For each such choice form the integer count profile
+\[
+ x_e=c_e(t+z_{\mathrm{tail}(e)}-z_{\mathrm{head}(e)})
+ \quad(e\in E),
+ \qquad x_e=0\quad(e\notin E).
+\]
+All support counts are positive since $k<t$. Balance gives
+$\sum_e x_e=Gt=n$. Distinct rooted potentials give distinct profiles:
+equality of profiles forces the difference of potentials to be
+constant along every support edge, hence zero by connectivity and the
+root condition.
+
+Take the rational certificate $\phi_v=Gz_v$ in
+Theorem~\ref{thm:unrestricted-kkt-certificate}.
+On support edges,
+$n-x_e/p_e=\phi_{\mathrm{head}(e)}-\phi_{\mathrm{tail}(e)}$;
+on absent edges the potential difference is at most $Gk\le n$.
+Thus every sample having one of these profiles makes the truth a global
+unrestricted exact-likelihood maximizer.
+
+Let $m=|E|$. Each profile satisfies
+$|x_e-np_e|\le G\sqrt n$. The multinomial probability of a particular
+profile is
+\[
+ \frac{n!}{\prod_{e\in E}x_e!}\prod_{e\in E}p_e^{x_e}.
+\]
+The uniform log-factorial estimates from Stirling's formula for positive
+integers $a$ give
+$\log(a!)=a\log a-a+\tfrac12\log a+O(1)$,
+where the remainder is bounded by absolute constants.
+Using $x_e\le n$ and $\sum_e x_e=n$ yields a lower bound
+$A n^{-(m-1)/2}\exp(-\sum_e x_e\log(x_e/(np_e)))$,
+for $A>0$ depending only on $m$. By $\log u\le u-1$ and cancellation
+of the linear deviations,
+\[
+ \sum_e x_e\log\frac{x_e}{np_e}
+ \le \sum_e\frac{(x_e-np_e)^2}{np_e}
+ \le G^2\sum_e p_e^{-1}.
+\]
+Consequently every profile has probability at least
+$A' n^{-(m-1)/2}$ for a fixed $A'>0$.
+The $(k+1)^{|V|-1}\ge t^{(|V|-1)/2}$ distinct profiles have disjoint
+events. Summing their probabilities gives a positive constant times
+$n^{-(m-|V|)/2}$ as claimed. The kernel-checked proof uses finite
+factorial estimates and the exact count-fibre cardinality, without
+requiring a multivariate local limit theorem.
+
 Finally, for connected balanced support, $|E|>|V|$ exactly
 when some vertex has at least two outgoing edge types.
 \end{proof}
@@ -990,9 +1057,10 @@ Theorem~\ref{thm:unrestricted-kkt-certificate} also imposes
 inequalities on edges absent from the truth's read support.
 The exponent $d/2$ reflects the number of independent
 flow directions; density of the unrestricted genome laws
-explains why the stationarity test applies. A matching
-lower bound is not established for arbitrary branching
-truths with $d\ge2$.
+explains why the stationarity test applies. The lower bound
+above satisfies even the absent-edge inequalities and applies to all
+fixed branching truths along multiples of their genome lengths.
+Arithmetic restrictions can exclude other sample sizes.
 
 The theorem does not give a rate uniform over growing
 genomes or settle the joint sequencing/bridging threshold
@@ -1131,6 +1199,53 @@ repeated $(L-1)$-mer. Without primitivity, repetition alone is not a
 branching criterion. In particular the theorem concerns support
 branching, not a claim that every repeated genome is hard to assemble.
 
+\begin{proposition}[Eventual arithmetic admissibility]
+\label{prop:unrestricted-arithmetic-admissibility}
+For every fixed oriented circular truth $S$ and $L\ge2$, there is a
+positive integer $a\mid G$, where $G=|S|$, such that unrestricted
+truth-maximality has probability zero whenever $a\nmid n$.
+For all sufficiently large $n$, this probability is strictly positive
+if and only if $a\mid n$.
+If the support branches, then on all sufficiently large multiples of
+$a$ the probability is $\Theta_{S,L}(n^{-d/2})$.
+\end{proposition}
+\begin{proof}
+Consider the set of integer totals $r$ for which there exist signed
+integer counts $b_e$, zero off the truth's support, with
+$\sum_e b_e=r$ and a rational vertex potential $\phi$ satisfying
+\[
+ \phi_{\mathrm{head}(e)}-\phi_{\mathrm{tail}(e)}
+     =r-b_e/p_e\qquad(e\in E).
+\]
+This is an additive subgroup of $\mathbb Z$, since the conditions are
+linear in $(b,\phi,r)$. The true count profile has total $G$ and admits
+the zero potential. Hence the subgroup is $a\mathbb Z$ for a positive
+divisor $a$ of $G$. Every successful sample satisfies these equations
+by Theorem~\ref{thm:unrestricted-kkt-certificate}, proving necessity.
+
+For each $r\in\{0,\ldots,G-1\}$ divisible by $a$, fix one signed profile
+and potential witnessing its membership. Add $t$ times the true
+spectrum, so that $x_e=b_e+t c_e$ and $n=r+tG$. For sufficiently large
+$t$, all counts are nonnegative, and the support-edge equality is
+unchanged because $c_e/p_e=G$. The same fixed potential satisfies all
+absent-edge inequalities once $n$ exceeds its largest edge difference.
+The new profile has strictly positive sampling probability and is
+successful by the full certificate. Taking the maximum of the finitely
+many residue-specific thresholds proves eventual sufficiency.
+
+Write $P(n)$ for the success probability. Independent concatenation
+of two successful ordered samples is successful, since for every
+candidate the two likelihood factors multiply. Consequently
+$P(m+n)\ge P(m)P(n)$ (the common multinomial coefficient has no effect
+on comparisons). In each admissible residue class modulo $G$, fix
+one successful sample size $m_r$ with $P(m_r)>0$. For all large
+admissible $n$ in that class, $n-m_r=Gt$ with $t\ge2$.
+Theorem~\ref{thm:unrestricted-branching-rate} gives
+$P(n)\ge P(m_r)c(n-m_r)^{-d/2}\ge P(m_r)c n^{-d/2}$.
+The minimum of the finitely many positive constants is positive,
+and the universal upper bound supplies the matching order.
+\end{proof}
+
 \begin{remark}[Sharpness in one flow direction]
 \label{rem:branching-one-direction-sharpness}
 The exponent in Theorem~\ref{thm:unrestricted-branching-rate}
@@ -1152,8 +1267,13 @@ Theorem~\ref{thm:unrestricted-kkt-certificate} is therefore
 satisfied, so the truth is an unrestricted maximizer on
 this event. Consequently its actual maximizer probability is
 $\Theta(n^{-1/2})$ along $5\mid n$.
-This example proves sharpness for $d=1$, not for all
-branching graphs with $d\ge2$.
+This example also shows why a positive lower bound at every sample
+size is impossible: if $5\nmid n$, the necessary equality cannot hold.
+The general theorem above establishes sharpness on a divisible
+subsequence without a restriction on $d$. The kernel-checked proof in
+\texttt{AssemblyP1.AAATTSharpness} uses the exact Stirling limit for the
+central binomial atom and subtracts an unconditional Hoeffding tail bound,
+rather than needing a conditional concentration theorem.
 \end{remark}
 
 \subsection{A flow characterization of unrestricted likelihood}

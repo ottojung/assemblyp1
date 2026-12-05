@@ -38,6 +38,9 @@ Primitive62Uniqueness
 AcgtWitness211
 SameLength62NonprimitiveRotation
 SameLength62Uniqueness
+DNARefutations
+ResearchMolecules
+ResearchOrientedRigidity
 <!-- survival-matrix:dependents-end -->
 
 ## The two predicates
@@ -63,8 +66,8 @@ on the unreduced `overlapEdges` graph".
 | category | files | verdict |
 |---|---|---|
 | definition site (old model) | 1 | ALREADY-SUPERSEDED as the operative reduction; retained as the audited model |
-| direct genuine dependent (statement/proof references an old identifier) | 10 | **all SURVIVES** |
-| transitive dependent (reaches the old predicate only through `Is62Candidate62`) | 5 | **all SURVIVES** |
+| direct genuine dependent (statement/proof references an old identifier) | 12 | **all SURVIVES** |
+| transitive dependent (reaches the old predicate only through `Is62Candidate62`) | 6 | **all SURVIVES** |
 | old-model behavior audit | 1 | SURVIVES (facts about the old predicate) |
 | unrelated local `SpelledFeasible62` | 2 | not dependents (own definition) |
 | non-dependent references to the old model | 6 | not dependents (prose-only or corrected-model modules) |
@@ -127,6 +130,9 @@ dependent. All verdicts are SURVIVES.
 | `Section62VariableOverlap247e.S_full_spelled_feasible62` | :309 | literal §6.2 spelled candidate | SURVIVES | general transfer |
 | `Section62NonSpelledFlow.graph_reduction_vacuous_literal` | [../AssemblyP1/Section62NonSpelledFlow.lean](../AssemblyP1/Section62NonSpelledFlow.lean):584 | old reduction is identity on `graph1` | SURVIVES | audited-model fact; the corrected reduction is nontrivial here |
 | `Section62NonSpelledFlow.spelled_subset_general` | :876 | spelled ⊆ general feasible | SURVIVES | unchanged (last conjunct of `SpelledFeasible62` is the same `Feasible62`) |
+| `ResearchMolecules.MoleculeEncoding.CircuitCandidate` | [../AssemblyP1/ResearchMolecules.lean](../AssemblyP1/ResearchMolecules.lean):72 | full-overlap physical candidate | SURVIVES | full-overlap identity and general `spelledFeasible62_old_implies_spelling`; all refutation witnesses use proper read lengths |
+| `DNARefutations` canonical circuit certificate | [../AssemblyP1/DNARefutations.lean](../AssemblyP1/DNARefutations.lean):134 | actual full-overlap DNA circuit | SURVIVES | full-overlap identity and the same general transfer; explicit proper-overlap certificates |
+
 <!-- survival-matrix:genuine-end -->
 
 ## Table 2b — transitive dependents (via `Is62Candidate62`)
@@ -147,6 +153,8 @@ transfer (the old `SpelledFeasible62` conjunct inside `Is62Candidate62` lifts to
 | `AcgtWitness211.¬Is62Candidate62` | [../AssemblyP1/AcgtWitness211.lean](../AssemblyP1/AcgtWitness211.lean):86 | `Is62Candidate62` | SURVIVES | same |
 | `SameLength62NonprimitiveRotation.…` | [../AssemblyP1/SameLength62NonprimitiveRotation.lean](../AssemblyP1/SameLength62NonprimitiveRotation.lean):93 | `Is62Candidate62` | SURVIVES | same |
 | `SameLength62Uniqueness.…` | [../AssemblyP1/SameLength62Uniqueness.lean](../AssemblyP1/SameLength62Uniqueness.lean):111 | `Is62Candidate62` | SURVIVES | same |
+| `ResearchOrientedRigidity.CommonOrientedCircuitCandidates` | [../AssemblyP1/ResearchOrientedRigidity.lean](../AssemblyP1/ResearchOrientedRigidity.lean):32 | same-graph truth and candidate rigidity | SURVIVES | positive result under the stronger corrected candidate restriction by inclusion in the literal class |
+
 <!-- survival-matrix:transitive-end -->
 
 ## Table 3 — old-model behavior audits (facts about the old predicate itself)
