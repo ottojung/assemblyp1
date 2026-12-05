@@ -257,3 +257,22 @@ public statements and manuscript proof links. Do not pursue every open
 question; solving open questions was never the purpose of this milestone.
 Finish the started work where practical, retain explicit scope limitations,
 and prioritize an end-to-end verified deliverable over additional research.
+
+---
+
+$id-8362904718256043
+title: Readable symmetric finite and population theorem interfaces
+date: 2026/12/04
+source: @ottojung
+kind: requirement
+
+Keep Theorem 3.1 in MainResults.lean, but use readable reusable mathematical
+concepts rather than unfolding every statistical and implementation detail.
+Expose the positive finite and positive population results alongside the
+negative finite result. Present the population theorem in parallel with
+the finite theorem, using R : Population S L and R.likelihood D for the
+population model, and R : ReadSample S L with sample size R.size rather
+than a separate size index in public generated-sample theorem types.
+Preserve the technical size-indexed representation where useful.
+Retain explicit substantive assumptions and conclusions; do not sacrifice
+one improvement by overfocusing on another.

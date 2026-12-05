@@ -37,6 +37,10 @@ opaque_propositions = (
 for m in decls:
     name, signature = m[1], m[2]
     assert ":" in signature, f"{name}: missing explicit type"
+    assert not re.search(r"ReadSample\s+S\s+L\s+(?:n\b|\()", signature), \
+        f"{name}: public generated samples must carry their own size"
+    assert not re.search(r"\bpopulationLikelihood\b", signature), \
+        f"{name}: oriented population likelihood should use Population.likelihood"
     assert not re.search(r"counterexample|witness", name, re.I), f"{name}: certificate export"
     assert not re.search(r"Fin\s+4\b|Fintype\.card\s|(?:\[Fintype|\[DecidableEq)\s+α\b", signature), \
         f"{name}: explicit alphabet implementation or alphabet parameter"
@@ -71,11 +75,25 @@ print(f"Headlines interface: {len(names)} explicit theorem statements, no witnes
 # Keep the short reader entry point synchronized with the authoritative
 # declarations; Lean independently checks that its proof applications typecheck.
 principal = {
-    "original_conjecture_false", "known_length_conjecture_false",
+    "finite_version_false",
+    "known_length_conjecture_false",
     "primitive_complete_support_conjecture_false",
-    "historical_full_support_iff_p2", "historical_bridgeable_likelihood_recovery",
-    "observed_only_recovery", "unrestricted_likelihood_supremum",
-    "unrestricted_ml_attainment_iff", "unrestricted_ml_potential_iff",
+    "finite_version_true",
+    "observed_only_recovery",
+    "oriented_circuit_recovery",
+    "population_version_true",
+    "historical_full_support_iff_p2",
+    "population_version_unique",
+    "primitive_p2_population_theorem",
+    "historical_bridgeable_likelihood_recovery",
+    "known_length_recovery",
+    "bounded_length_recovery",
+    "unrestricted_length_recovery",
+    "geometric_prior_recovery",
+    "unrestricted_likelihood_supremum",
+    "unrestricted_ml_attainment_iff",
+    "unrestricted_ml_potential_iff",
+    "unrestricted_ml_not_always_attained",
 }
 front = (root / "AssemblyP1/MainResults.lean").read_text()
 front_code = re.sub(r"/-.*?-/", "", front, flags=re.S)
