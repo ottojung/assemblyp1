@@ -1765,15 +1765,16 @@ theorem noisy_decay_rate :
       0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
       ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
         ∀ n : ℕ, R.failureProbability n ≤
-          (4:ℝ)^S.len * Real.exp (-(n:ℝ) *
-            ((1-4*ε/3)^(2*L)/(2*(S.len:ℝ)^2)))) ∧
+          min 1 ((4:ℝ)^S.len * Real.exp (-(n:ℝ) *
+            ((1-4*ε/3)^(2*L)/(2*(S.len:ℝ)^2))))) ∧
       (¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
         ∀ n : ℕ, R.failureProbability n = 1) :=
   by
     intro ε S L R h0 h1 hL _
     constructor
     · rintro ⟨he,hi⟩ n
-      exact NoisyRecovery.failure_le ε h0 h1 he S L (by omega) R hi n
+      exact le_min (NoisyReadModel.failureProbability_le_one ε h0 h1 S L R n)
+        (NoisyRecovery.failure_le ε h0 h1 he S L (by omega) R hi n)
     · exact NoisyRecovery.failure_eq_one ε h0 h1 S L R
 
 end AssemblyP1.Headlines

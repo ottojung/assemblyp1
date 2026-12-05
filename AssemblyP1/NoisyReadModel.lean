@@ -268,5 +268,71 @@ noncomputable def NoisyPopulation.failureProbability {ε : ℝ} {S : DNAGenome} 
 
 #print axioms population_unique_all_iff
 
+
+/-- The noisy law is exactly the marginal over the hidden uniform
+genomic start, rather than an independently postulated distribution. -/
+theorem noisyLaw_eq_start_average (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (y : DNARead L) :
+    noisyLaw ε S L y =
+      ∑ t : Fin S.len, (1/(S.len:ℝ))*readChannel ε (S.window L t) y := by
+  unfold noisyLaw transform readLaw circularReadPMF
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro t _
+  simp_rw [ite_mul,zero_mul]
+  simp
+
+/-- At interior mismatch rates, all observed reads have positive mass. -/
+theorem noisyLaw_pos (ε : ℝ) (h0 : 0 < ε) (h1 : ε < 1)
+    (S : DNAGenome) (L : ℕ) (y : DNARead L) :
+    0 < noisyLaw ε S L y := by
+  rw [noisyLaw_eq_start_average]
+  let t₀ : Fin S.len := ⟨0,S.len_pos⟩
+  have hp (t : Fin S.len) : 0 < (1/(S.len:ℝ))*readChannel ε (S.window L t) y := by
+    apply mul_pos (one_div_pos.mpr (Nat.cast_pos.mpr S.len_pos))
+    unfold readChannel
+    apply Finset.prod_pos
+    intro i _
+    unfold baseChannel
+    split <;> linarith
+  exact (hp t₀).trans_le (Finset.single_le_sum
+    (fun t _ => (hp t).le) (Finset.mem_univ t₀))
+
+/-- At zero noise the entire exact multiset likelihood is unchanged. -/
+theorem noisyMultinomialLikelihood_zero (D : DNAGenome) (L n : ℕ)
+    (r : Fin n → DNARead L) :
+    noisyMultinomialLikelihood 0 D L n r =
+      (ExactReadLikelihood.exactMultinomialLikelihood D L n r : ℝ) := by
+  unfold noisyMultinomialLikelihood ExactReadLikelihood.exactMultinomialLikelihood
+  rw [Rat.cast_mul]
+  change (ExactReadLikelihood.multinomialFactor L n r : ℝ) *
+      tupleLikelihood (transform 0 (readLaw D L)) n r = _
+  rw [transform_zero,ResearchStatistics.iid_cast_eq_tuple]
+
+/-- The noisy and clean iid laws coincide on every event at ε=0. -/
+theorem probability_zero (S : DNAGenome) (L n : ℕ)
+    (R : NoisyPopulation 0 S L) (E : (Fin n → DNARead L) → Prop) :
+    R.probability n E = ResearchStatistics.probability S L n E := by
+  unfold NoisyPopulation.probability ResearchStatistics.probability noisyLaw
+  rw [transform_zero]
+
+theorem failureProbability_le_one (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L) (n : ℕ) :
+    R.failureProbability n ≤ 1 := by
+  unfold NoisyPopulation.failureProbability NoisyPopulation.probability eventProb
+  calc
+    _ ≤ ∑ r : Fin n → DNARead L, tupleLikelihood (noisyLaw ε S L) n r := by
+      apply Finset.sum_le_sum
+      intro r _
+      split
+      · exact le_rfl
+      · exact tupleLikelihood_nonneg _ _ _ (noisyLaw_isPmf ε h0 h1 S L).1
+    _ = 1 := by rw [sum_tupleLikelihood,(noisyLaw_isPmf ε h0 h1 S L).2,one_pow]
+
+#print axioms noisyLaw_eq_start_average
+#print axioms noisyMultinomialLikelihood_zero
+#print axioms probability_zero
+
 end AssemblyP1.NoisyReadModel
 

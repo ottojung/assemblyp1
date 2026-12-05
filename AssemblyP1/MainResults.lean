@@ -455,8 +455,8 @@ theorem noisy_decay_rate :
       0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
       ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
         ∀ n : ℕ, R.failureProbability n ≤
-          (4:ℝ)^S.len * Real.exp (-(n:ℝ) *
-            ((1-4*ε/3)^(2*L)/(2*(S.len:ℝ)^2)))) ∧
+          min 1 ((4:ℝ)^S.len * Real.exp (-(n:ℝ) *
+            ((1-4*ε/3)^(2*L)/(2*(S.len:ℝ)^2))))) ∧
       (¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
         ∀ n : ℕ, R.failureProbability n = 1) :=
   Headlines.noisy_decay_rate

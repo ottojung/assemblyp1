@@ -1,4 +1,5 @@
 import AssemblyP1.NoisyReadModel
+import AssemblyP1.OneSidedRateLimit
 
 /-! A uniform, explicit noise-dependent separation bound for same-length
 genomes, obtained by reconstructing a single clean-read probability
@@ -351,6 +352,38 @@ theorem failure_eq_one (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
     exact failure_eq_one_of_twin ε h0 h1 S D L R hlen hrot
       ((noisyLaw_eq_iff ε he S D L).mpr hlaw) n
 
+/-- The exact exponential base of the full same-length ML failure event.
+The generic one-sided rate theorem also handles zero masses at the endpoints. -/
+theorem exact_failure_base (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L) :
+    ∃ q₀ ∈ alternatives ε S L,
+      (∀ q ∈ alternatives ε S L,
+        OneSidedMomentBound.optimalMoment (noisyLaw ε S L) q ≤
+          OneSidedMomentBound.optimalMoment (noisyLaw ε S L) q₀) ∧
+      Filter.Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ)))
+        Filter.atTop (nhds (OneSidedMomentBound.optimalMoment (noisyLaw ε S L) q₀)) := by
+  let C := alternatives ε S L
+  let p := noisyLaw ε S L
+  let f := fun q => OneSidedMomentBound.optimalMoment p q
+  have hp := noisyLaw_isPmf ε h0 h1 S L
+  have hC : ∀ q ∈ C, IsPmf q := by
+    intro q hq
+    obtain ⟨D,_,rfl⟩ := Finset.mem_image.mp hq
+    exact noisyLaw_isPmf ε h0 h1 D L
+  have hn : C.Nonempty := by
+    obtain ⟨D,hlen,hrot⟩ := exists_nonrotation S
+    exact ⟨noisyLaw ε D L,Finset.mem_image.mpr
+      ⟨D,(KnownLengthIdentifiability.mem_alternatives S D).mpr ⟨hlen,hrot⟩,rfl⟩⟩
+  obtain ⟨q₀,hq₀,he⟩ := Finset.exists_mem_eq_sup' hn f
+  have hm : ∀ q ∈ C, f q ≤ f q₀ := by
+    intro q hq
+    rw [← he]
+    exact Finset.le_sup' f hq
+  refine ⟨q₀,hq₀,hm,?_⟩
+  simp_rw [failure_eq]
+  exact OneSidedRateLimit.family_base_limit p hp C hC q₀ hq₀ hm
+
+#print axioms exact_failure_base
 #print axioms failure_le
 #print axioms failure_eq_one
 

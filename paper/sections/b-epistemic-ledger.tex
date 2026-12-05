@@ -755,7 +755,10 @@ noisy population likelihood (Theorem~\ref{thm:noisy-population-maximality}).
 \LeanProof{MainResults}{noisy_population_version}\par
 \LeanProof{Headlines}{noisy_population_version}\par
 \LeanProof{NoisyReadModel}{population_maximal}\par
-\LeanProof{NoisyReadModel}{population_zero}\\
+\LeanProof{NoisyReadModel}{population_zero}\par
+\LeanProof{NoisyReadModel}{noisyLaw_eq_start_average}\par
+\LeanProof{NoisyReadModel}{noisyMultinomialLikelihood_zero}\par
+\LeanProof{NoisyReadModel}{probability_zero}\\
 \addlinespace
 Noisy population uniqueness holds exactly for a singleton
 spectrum fibre and $\varepsilon\ne3/4$; at $3/4$ all laws
@@ -778,7 +781,16 @@ failure is certain (Theorem~\ref{thm:noisy-decay}).
 \LeanProof{NoisyRecovery}{coordinate_gap_bound}\par
 \LeanProof{NoisyRecovery}{noiseExponent_pos}\par
 \LeanProof{NoisyRecovery}{failure_le}\par
+\LeanProof{NoisyReadModel}{failureProbability_le_one}\par
 \LeanProof{NoisyRecovery}{failure_eq_one}\\
+\addlinespace
+The exact noisy strict-ML failure root limit is the largest
+one-sided moment base over same-length nonrotations; all read
+masses are positive at interior mismatch rates.
+& \LedgerStatus{noisy-exact-base}{kernel}.\par
+\LeanProof{NoisyRecovery}{exact_failure_base}\par
+\LeanProof{NoisyReadModel}{noisyLaw_pos}\par
+\LeanProof{OneSidedMomentBound}{optimalMoment_restricted}\\
 \addlinespace
 Near $\varepsilon=3/4$, pairwise affinity deficit scales
 as $|1-4\varepsilon/3|^{2d}$, with $d$ the lowest distinguishing

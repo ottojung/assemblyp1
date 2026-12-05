@@ -238,6 +238,33 @@ This is a sufficient bound, not an exact sample-size prediction.
 It is uniform over rates whose distance from $3/4$ is bounded
 away from zero when $G,L$ are fixed.
 
+\paragraph{The exact error exponent.}
+The uniform bound is not meant to identify the optimal exponent.
+For $P=q_{S,\varepsilon}$ and $Q=q_{D,\varepsilon}$ define
+\[
+ b(P,Q)=\inf_{t>0}\sum_y P(y)
+             \left(\frac{Q(y)}{P(y)}\right)^t,
+\]
+with summands of zero true mass interpreted as zero.
+Let $b_*$ be the largest such base over same-length nonrotations $D$.
+The finite-family root-limit argument of
+Remark~\ref{rem:chernoff-sharp} applied to the noisy laws gives
+\[
+       \lim_{n\to\infty}\Pr(F_n)^{1/n}=b_*.
+\]
+This is kernel-checked for the actual noisy failure event in
+\LeanProof{NoisyRecovery}{exact_failure_base}, including endpoint
+rates with possibly vanishing read masses. For $0<\varepsilon<1$,
+every observed word has positive mass under each candidate, so the
+infimum reduces to the usual Chernoff base
+$\inf_{0\le t\le1}\sum_y P(y)^{1-t}Q(y)^t$.
+The exact rate is $-\log b_*$, with $-\log 0=\infty$.
+For an identifiable truth at a nonsingular rate,
+$b_*\le 1-c_\varepsilon(G,L)<1$ by the affinity bound above;
+in the nonidentifiable case the base is exactly one.
+Thus the explicit exponent is a conservative guarantee, whereas
+the optimal moment records the genome-specific statistical difficulty.
+
 \paragraph{Why some genomes are more sensitive to noise than others.}
 A sharper pair-specific description follows from the channel
 itself. Let $U=J/4$ and $V=I-U$ be the orthogonal projections
