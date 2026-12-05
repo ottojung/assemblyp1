@@ -90,16 +90,18 @@ are further directions, not prerequisites to the present result.
 
 ## Read the results and proofs
 
-In the public Lean notation, a finite `ReadSample S L` stores `R.size`
-and sampled starts; a `Population S L` is the unique uniform-start law
+In the public Lean notation, a nonempty `ReadSample S L` stores `R.size`
+and sampled starts, with positivity part of its type; a `Population S L` is the unique uniform-start law
 of the truth. Both use `R.likelihood D`, meaning exact multiset
 probability and expected log likelihood, respectively. The principal
 statements start with `known_length_conjecture_false` and
 `finite_version_true`. The three population statements are
 `population_version_true` (with historical bridging),
 `population_version_true_without_bridging` (the stronger Gibbs result),
-and `population_version_unique` (strict preference under the structural
-and length assumptions). The doubled genome marks the sharp length
+and `population_version_unique` (uniqueness up to rotation at known
+length, without a primitivity assumption). The bounded-length extension
+`population_version_unique_bounded_length` assumes primitivity and allows
+all competitors strictly shorter than twice the truth. The doubled genome marks the sharp length
 boundary; the primitive AACAG/AAGAC pair demonstrates failure of
 identifiability even at known length without bridging. Known- and
 bounded-length statistical recovery lead into Theorem 3.1 and its

@@ -6,8 +6,8 @@ import AssemblyP1.ResearchOrientedRigidity
 /-!
 # Readable public mathematical vocabulary
 
-A finite sample carries its size as data, not as an extra type index.
-The original indexed sample is retained as an internal representation.
+A nonempty finite sample carries its size and positivity as data.
+PossiblyEmptyReadSample and IndexedReadSample permit zero reads.
 A population is the unique uniform-start distribution of its truth;
 its likelihood is expected log likelihood, with negative infinity allowed.
 
@@ -36,29 +36,99 @@ open DNAReadModel DNABoundedReadModel ExactReadLikelihood
 open Filter MeasureTheory IidStreamMeasure
 open scoped Classical BigOperators Topology
 
-/-- A finite realized sample of oriented length-L reads from S.
+/-- A finite generated observation, allowing zero reads. Used by results
+whose statements include the empty experiment. -/
+structure PossiblyEmptyReadSample (S : DNAGenome) (L : ℕ) where
+  size : ℕ
+  starts : Fin size → Fin S.len
+
+namespace PossiblyEmptyReadSample
+
+/-- Lossless conversion to the technical size-indexed representation. -/
+def indexed {S : DNAGenome} {L : ℕ} (R : PossiblyEmptyReadSample S L) :
+    ResearchQuestions.IndexedReadSample S L R.size := ⟨R.starts⟩
+
+/-- Lossless conversion from the technical representation. -/
+def ofIndexed {S : DNAGenome} {L n : ℕ}
+    (R : ResearchQuestions.IndexedReadSample S L n) : PossiblyEmptyReadSample S L :=
+  ⟨n, R.starts⟩
+
+@[simp] theorem indexed_ofIndexed {S : DNAGenome} {L n : ℕ}
+    (R : ResearchQuestions.IndexedReadSample S L n) :
+    (ofIndexed R).indexed = R := by cases R; rfl
+
+@[simp] theorem ofIndexed_indexed {S : DNAGenome} {L : ℕ}
+    (R : PossiblyEmptyReadSample S L) : ofIndexed R.indexed = R := by cases R; rfl
+
+def reads {S : DNAGenome} {L : ℕ} (R : PossiblyEmptyReadSample S L) :
+    DNAReadTuple L R.size := R.indexed.reads
+
+def observed {S : DNAGenome} {L : ℕ} (R : PossiblyEmptyReadSample S L) :
+    Finset (DNARead L) := R.indexed.observed
+
+/-- Candidate-length exact multinomial likelihood. -/
+def likelihood {S : DNAGenome} {L : ℕ} (R : PossiblyEmptyReadSample S L) (D : DNAGenome) : ℚ :=
+  R.indexed.likelihood D
+
+def moleculeLikelihood {S : DNAGenome} {L : ℕ} (R : PossiblyEmptyReadSample S L)
+    (D : DNAGenome) : ℚ := DNAMolecules.moleculeLikelihood R.indexed D
+
+/-- Product of read probabilities before the common multinomial factor. -/
+noncomputable def orderedLikelihood {S : DNAGenome} {L : ℕ}
+    (R : PossiblyEmptyReadSample S L) (p : DNARead L → ℝ) : ℝ :=
+  ∏ i, p (R.reads i)
+
+/-- Multiset probability under a normalized read law. -/
+noncomputable def lawLikelihood {S : DNAGenome} {L : ℕ}
+    (R : PossiblyEmptyReadSample S L) (p : DNARead L → ℝ) : ℝ :=
+  (multinomialFactor L R.size R.reads:ℝ) * R.orderedLikelihood p
+
+def moleculeCounts {S : DNAGenome} {L : ℕ} (R : PossiblyEmptyReadSample S L)
+    (v : DNARead L) : ℕ := (DNAMolecules.encoding L).counts R.indexed v
+
+end PossiblyEmptyReadSample
+
+/-- A nonempty finite realized sample of oriented length-L reads from S.
 The actual sampled starts and their multiplicities are retained. -/
 structure ReadSample (S : DNAGenome) (L : ℕ) where
   size : ℕ
   starts : Fin size → Fin S.len
+  size_pos : 0 < size
 
 namespace ReadSample
 
+/-- Forget only the nonemptiness proof, not any observed data. -/
+def toPossiblyEmpty {S : DNAGenome} {L : ℕ} (R : ReadSample S L) :
+    PossiblyEmptyReadSample S L := ⟨R.size, R.starts⟩
+
+/-- Recover a nonempty observation from an empty-inclusive sample. -/
+def ofPossiblyEmpty {S : DNAGenome} {L : ℕ}
+    (R : PossiblyEmptyReadSample S L) (hn : 0 < R.size) : ReadSample S L :=
+  ⟨R.size, R.starts, hn⟩
+
+@[simp] theorem toPossiblyEmpty_ofPossiblyEmpty {S : DNAGenome} {L : ℕ}
+    (R : PossiblyEmptyReadSample S L) (hn : 0 < R.size) :
+    (ofPossiblyEmpty R hn).toPossiblyEmpty = R := by cases R; rfl
+
+@[simp] theorem ofPossiblyEmpty_toPossiblyEmpty {S : DNAGenome} {L : ℕ}
+    (R : ReadSample S L) : ofPossiblyEmpty R.toPossiblyEmpty R.size_pos = R := by
+  cases R; rfl
+
 /-- Lossless conversion to the technical size-indexed representation. -/
 def indexed {S : DNAGenome} {L : ℕ} (R : ReadSample S L) :
-    ResearchQuestions.ReadSample S L R.size := ⟨R.starts⟩
+    ResearchQuestions.IndexedReadSample S L R.size := ⟨R.starts⟩
 
 /-- Lossless conversion from the technical representation. -/
 def ofIndexed {S : DNAGenome} {L n : ℕ}
-    (R : ResearchQuestions.ReadSample S L n) : ReadSample S L :=
-  ⟨n, R.starts⟩
+    (R : ResearchQuestions.IndexedReadSample S L n) (hn : 0 < n) : ReadSample S L :=
+  ⟨n, R.starts, hn⟩
 
 @[simp] theorem indexed_ofIndexed {S : DNAGenome} {L n : ℕ}
-    (R : ResearchQuestions.ReadSample S L n) :
-    (ofIndexed R).indexed = R := by cases R; rfl
+    (R : ResearchQuestions.IndexedReadSample S L n) (hn : 0 < n) :
+    (ofIndexed R hn).indexed = R := by cases R; rfl
 
 @[simp] theorem ofIndexed_indexed {S : DNAGenome} {L : ℕ}
-    (R : ReadSample S L) : ofIndexed R.indexed = R := by cases R; rfl
+    (R : ReadSample S L) : ofIndexed R.indexed R.size_pos = R := by cases R; rfl
 
 def reads {S : DNAGenome} {L : ℕ} (R : ReadSample S L) :
     DNAReadTuple L R.size := R.indexed.reads

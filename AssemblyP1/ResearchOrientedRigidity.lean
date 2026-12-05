@@ -21,13 +21,13 @@ def SupportedCirculation (S : Genome α) (L : ℕ) (c : (Fin L → α) → ℕ) 
 
 /-- The truth's observed graph is formed from the sample, not independent vertices. -/
 def OrientedCircuitCandidate {S : Genome α} {L n : ℕ}
-    (R : ReadSample S L n) (D : Genome α) (oMin : ℕ) : Prop :=
+    (R : IndexedReadSample S L n) (D : Genome α) (oMin : ℕ) : Prop :=
   ∃ verts : List (Fin L → α), verts.toFinset = R.observed ∧
     SameLength62Maximizer.Is62Candidate62 D verts List.ofFn id id oMin
 
 /-- Both candidates use the same observed vertex list and reduction. -/
 def CommonOrientedCircuitCandidates {S : Genome α} {L n : ℕ}
-    (R : ReadSample S L n) (D : Genome α) (oMin : ℕ) : Prop :=
+    (R : IndexedReadSample S L n) (D : Genome α) (oMin : ℕ) : Prop :=
   ∃ verts : List (Fin L → α), verts.toFinset = R.observed ∧
     SameLength62Maximizer.Is62Candidate62 S verts List.ofFn id id oMin ∧
     SameLength62Maximizer.Is62Candidate62 D verts List.ofFn id id oMin
@@ -35,22 +35,22 @@ def CommonOrientedCircuitCandidates {S : Genome α} {L n : ℕ}
 /-- The positive placement-based rigidity claim, stated for arbitrary
 generated samples and positive integer circulations. -/
 def PlacementImpliesCirculationRigidity (α : Type) [Fintype α] [DecidableEq α] : Prop :=
-  ∀ (S : Genome α) (L n : ℕ) (R : ReadSample S L n),
+  ∀ (S : Genome α) (L n : ℕ) (R : IndexedReadSample S L n),
     R.Valid → R.PlacementBridged →
     ∀ c, SupportedCirculation S L c → ∀ w, c w = readCount S L w
 
 omit [Fintype α] [DecidableEq α] in
 theorem placements_eq_realizedStarts {S : Genome α} {L n : ℕ}
-    (R : ReadSample S L n) :
+    (R : IndexedReadSample S L n) :
     R.placements = OrientedSameLengthML.realizedStarts R.starts := by
   ext i
-  simp [ReadSample.placements,OrientedSameLengthML.mem_realizedStarts]
+  simp [IndexedReadSample.placements,OrientedSameLengthML.mem_realizedStarts]
 
 /-- Under the full sampled-placement information predicate, the positive
 mass-G spectrum circulation is unique. No repeat-bound premise is assumed. -/
 theorem placement_circulation_rigidity : PlacementImpliesCirculationRigidity α := by
   intro S L n R hv hb c hc w
-  unfold ReadSample.PlacementBridged at hb
+  unfold IndexedReadSample.PlacementBridged at hb
   rw [placements_eq_realizedStarts R] at hb
   have hno := BridgingBridge.informationFeasible_no_long_triple_repeat hv.1 hb
   exact OrientedFinal.oriented_same_length_spectrum_rigidity S.len_pos S.sym
@@ -59,14 +59,14 @@ theorem placement_circulation_rigidity : PlacementImpliesCirculationRigidity α 
 /-- Same-length, shared-support genomes have the same full spectrum under
 the actual placement-based information predicate. -/
 theorem placement_same_support_spectrum {S : Genome α} {L n : ℕ}
-    (R : ReadSample S L n) (hv : R.Valid) (hb : R.PlacementBridged)
+    (R : IndexedReadSample S L n) (hv : R.Valid) (hb : R.PlacementBridged)
     (D : Genome α) (hlen : D.len = S.len) (hs : readSupport D L = readSupport S L) :
     ∀ w, readCount D L w = readCount S L w := by
   rcases S with ⟨G,hG,s⟩
   rcases D with ⟨K,hK,d⟩
   change K = G at hlen
   subst K
-  unfold ReadSample.PlacementBridged at hb
+  unfold IndexedReadSample.PlacementBridged at hb
   rw [placements_eq_realizedStarts R] at hb
   exact SameLength62TieUniqueness.Is_spectrum_eq_of_support_eq hG hv.1 hv.2.1
     s R.starts hb d hs
@@ -74,19 +74,19 @@ theorem placement_same_support_spectrum {S : Genome α} {L n : ℕ}
 /-- Equal length and spectrum imply equality of both likelihood objectives
 on the same actual observation. -/
 theorem likelihood_eq_of_spectrum {S : Genome α} {L n : ℕ}
-    (R : ReadSample S L n) (D : Genome α) (hlen : D.len = S.len)
+    (R : IndexedReadSample S L n) (D : Genome α) (hlen : D.len = S.len)
     (hs : ∀ w, readCount D L w = readCount S L w) :
     R.likelihood D = R.likelihood S ∧ R.binomialScore D = R.binomialScore S := by
   constructor
-  · unfold ReadSample.likelihood exactMultinomialLikelihood iidLikelihood readMass
+  · unfold IndexedReadSample.likelihood exactMultinomialLikelihood iidLikelihood readMass
     simp_rw [hs,hlen]
-  · unfold ReadSample.binomialScore productBinomialLikelihood binomialMarginal
+  · unfold IndexedReadSample.binomialScore productBinomialLikelihood binomialMarginal
     simp_rw [hs]
 
 /-- The positive source-oriented reconstruction formulation, including the
 essential premise that the truth itself is a genuine candidate. -/
 def PlacementCircuitRecovery (α : Type) [Fintype α] [DecidableEq α] : Prop :=
-  ∀ (S : Genome α) (L n : ℕ) (R : ReadSample S L n),
+  ∀ (S : Genome α) (L n : ℕ) (R : IndexedReadSample S L n),
     R.Valid → R.PlacementBridged →
     ∀ (D : Genome α) (oMin : ℕ), D.len = S.len →
     CommonOrientedCircuitCandidates R D oMin →
@@ -111,7 +111,7 @@ theorem placement_circuit_recovery : PlacementCircuitRecovery α := by
   subst K
   refine ⟨rfl,?_⟩
   apply (SameLength62TieUniqueness.rotEquiv_iff_isCyclicShift hG).mpr
-  unfold ReadSample.PlacementBridged at hb
+  unfold IndexedReadSample.PlacementBridged at hb
   rw [placements_eq_realizedStarts R] at hb
   exact SameLength62Uniqueness.unique_62_maximizer_up_to_rotation
     hG hv.1 hv.2.1 s R.starts hb hS d hD

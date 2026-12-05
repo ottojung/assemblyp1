@@ -295,3 +295,20 @@ statistical recovery before extending to Theorem 3.1's four candidate
 universes. Include the doubled-genome sharpness statement and the
 same-length primitive AACAG/AAGAC nonidentifiability example.
 The approved abstract remains unchanged.
+
+---
+
+$id-8375419250927816
+title: Known-length population uniqueness and intrinsically nonempty samples
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+The principal population_version_unique uses equal candidate and truth
+lengths, no primitivity hypothesis, and the conclusion that a candidate
+has strictly lower likelihood or is a rotation of the truth.
+Keep the previous factor-two result as
+population_version_unique_bounded_length. ReadSample must represent
+nonempty observations by construction; move positive-size obligations
+to the type and use a different name when zero reads are permitted.
+Preserve the old zero-inclusive mathematical results and approved abstract.

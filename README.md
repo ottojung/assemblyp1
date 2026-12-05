@@ -66,11 +66,13 @@ candidate exists. This is a distinct, stronger restriction.
 [MainResults.lean](AssemblyP1/MainResults.lean) begins with the
 known-length finite refutation and the positive observed-only theorem.
 It then states the population implication, the stronger result without
-bridging, uniqueness under the structural assumptions, and both
+bridging, uniqueness at known length without primitivity, its
+bounded-length extension for primitive truths, and both
 nonidentifiability boundaries. The known- and bounded-length recovery
 theorems connect finite and population observations before Theorem 3.1
 extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose
-`R.likelihood D`; finite samples store their size as `R.size`.
+`R.likelihood D`; nonempty finite samples store their size as `R.size`
+with positivity built into the type.
 [PublicReadModel.lean](AssemblyP1/PublicReadModel.lean) defines these
 observations and reusable statistical vocabulary without changing the
 underlying model. [Headlines.lean](AssemblyP1/Headlines.lean) is the

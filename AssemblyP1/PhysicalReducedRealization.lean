@@ -266,7 +266,7 @@ theorem reduced_flow_realization {L oMin : ℕ} (verts : List (DNARead L))
 Only observed positive exponents affect the product; the extension
 length, not the number of traversed edges, is the denominator. -/
 noncomputable def reducedFlowLikelihood {S : DNAGenome} {L n oMin : ℕ}
-    {verts : List (DNARead L)} (R : ReadSample S L n)
+    {verts : List (DNARead L)} (R : IndexedReadSample S L n)
     (f : OrbitID L oMin verts → ℕ) : ℚ :=
   ((n.factorial : ℚ) / ∏ v : DNARead L, (((encoding L).counts R v).factorial : ℚ)) *
     ((∏ v : DNARead L, (flowCounts f v : ℚ) ^ (encoding L).counts R v) /
@@ -276,7 +276,7 @@ noncomputable def reducedFlowLikelihood {S : DNAGenome} {L n oMin : ℕ}
 multinomial likelihood whenever the graph contains every observed class.
 No assertion of equality of counts at unobserved classes is needed. -/
 theorem reduced_flow_likelihood {S : DNAGenome} {L n oMin : ℕ}
-    (R : ReadSample S L n) (verts : List (DNARead L))
+    (R : IndexedReadSample S L n) (verts : List (DNARead L))
     (hv : ∀ v ∈ verts, representative v=v)
     (hR : ∀ v : DNARead L, 0 < (encoding L).counts R v → v ∈ verts)
     (f : OrbitID L oMin verts → ℕ)

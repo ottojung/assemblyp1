@@ -21,12 +21,12 @@ set_option maxHeartbeats 0
 namespace Placement
 private abbrev S : DNAGenome := ⟨5,by decide,![0,0,0,1,1]⟩
 private abbrev D : DNAGenome := ⟨5,by decide,![0,0,0,0,1]⟩
-private def R : ReadSample S 3 3 := ⟨![0,1,4]⟩
+private def R : IndexedReadSample S 3 3 := ⟨![0,1,4]⟩
 
-private theorem valid : R.Valid := by unfold ReadSample.Valid; decide
-private theorem bridged : R.PlacementBridged := by unfold ReadSample.PlacementBridged; decide
+private theorem valid : R.Valid := by unfold IndexedReadSample.Valid; decide
+private theorem bridged : R.PlacementBridged := by unfold IndexedReadSample.PlacementBridged; decide
 private theorem exact_strict : R.likelihood S < R.likelihood D := by
-  unfold ReadSample.likelihood exactMultinomialLikelihood
+  unfold IndexedReadSample.likelihood exactMultinomialLikelihood
   apply mul_lt_mul_of_pos_left _ (HistoricalOrientedWitnesses.multinomialFactor_pos R.reads)
   have hs : ∀ i : Fin 3, readCount S 3 (R.reads i) = 1 := by decide
   have hd : ∀ i : Fin 3, readCount D 3 (R.reads i) = (![2,1,1] : Fin 3 → ℕ) i := by decide
@@ -38,7 +38,7 @@ private theorem relevant_nodup : relevant.Nodup := by decide
 private theorem zeroS : ∀ w, w ∉ relevant.toFinset →
     readCount S 3 w = 0 ∧ observedCount R.reads w = 0 := by decide
 private theorem scoreS : R.binomialScore S = 452984832/30517578125 := by
-  unfold ReadSample.binomialScore
+  unfold IndexedReadSample.binomialScore
   rw [HistoricalOrientedWitnesses.binomial_eq_list_product S R.reads relevant relevant_nodup zeroS]
   have h0 : binomialMarginal S 3 3 5 R.reads ![0,0,0] = 48/125 := by
     have hc : readCount S 3 ![0,0,0] = 1 := by decide
@@ -75,7 +75,7 @@ private theorem scoreS : R.binomialScore S = 452984832/30517578125 := by
 private theorem zeroD : ∀ w, w ∉ relevant.toFinset →
     readCount D 3 w = 0 ∧ observedCount R.reads w = 0 := by decide
 private theorem scoreD : R.binomialScore D = 7962624/244140625 := by
-  unfold ReadSample.binomialScore
+  unfold IndexedReadSample.binomialScore
   rw [HistoricalOrientedWitnesses.binomial_eq_list_product D R.reads relevant relevant_nodup zeroD]
   have h0 : binomialMarginal D 3 3 5 R.reads ![0,0,0] = 54/125 := by
     have hc : readCount D 3 ![0,0,0] = 2 := by decide
@@ -126,7 +126,7 @@ end Placement
 /-- Finite certificates of a candidate's actual spelling in the canonical
 model. Each mathematical condition of the graph model is checked. -/
 private theorem circuit_from_checks {S D : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n)
+    (R : IndexedReadSample S L n)
     (hv : VisitsObserved representative ((encoding L).spelling D) (observedVertices R))
     (he : StepsInGraph representative L ((encoding L).spelling D)
       (overlapEdges DNA (DNARead L) List.ofFn representative reverseComplement L
@@ -152,23 +152,23 @@ private theorem prod_eq_list {L : ℕ} (f : DNARead L → ℚ)
   symm
   exact Finset.prod_subset (Finset.subset_univ _) (fun w _ hw => h w hw)
 
-private def moleculePower {S : DNAGenome} {L n : ℕ} (R : ReadSample S L n)
+private def moleculePower {S : DNAGenome} {L n : ℕ} (R : IndexedReadSample S L n)
     (D : DNAGenome) (w : DNARead L) : ℚ :=
   ((encoding L).spectrum D w : ℚ) ^ (encoding L).counts R w
 
-private def moleculeMarginal {S : DNAGenome} {L n : ℕ} (R : ReadSample S L n)
+private def moleculeMarginal {S : DNAGenome} {L n : ℕ} (R : IndexedReadSample S L n)
     (D : DNAGenome) (w : DNARead L) : ℚ :=
   (Nat.choose n ((encoding L).counts R w) : ℚ) *
   (((encoding L).spectrum D w : ℚ)/S.len)^((encoding L).counts R w) *
   (1-((encoding L).spectrum D w : ℚ)/S.len)^(n-(encoding L).counts R w)
 
-private theorem power_eq_list {S : DNAGenome} {L n : ℕ} (R : ReadSample S L n)
+private theorem power_eq_list {S : DNAGenome} {L n : ℕ} (R : IndexedReadSample S L n)
     (D : DNAGenome) (ws : List (DNARead L)) (hn : ws.Nodup)
     (hz : ∀ w, w ∉ ws.toFinset → (encoding L).counts R w = 0) :
     (∏ w, moleculePower R D w) = (ws.map (moleculePower R D)).prod :=
   prod_eq_list _ ws hn (fun w hw => by simp [moleculePower,hz w hw])
 
-private theorem binomial_eq_list {S : DNAGenome} {L n : ℕ} (R : ReadSample S L n)
+private theorem binomial_eq_list {S : DNAGenome} {L n : ℕ} (R : IndexedReadSample S L n)
     (D : DNAGenome) (ws : List (DNARead L)) (hn : ws.Nodup)
     (hz : ∀ w, w ∉ ws.toFinset →
       (encoding L).counts R w = 0 ∧ (encoding L).spectrum D w = 0) :
@@ -179,7 +179,7 @@ private theorem binomial_eq_list {S : DNAGenome} {L n : ℕ} (R : ReadSample S L
   obtain ⟨h₁,h₂⟩ := hz w hw
   simp [h₁,h₂]
 
-private theorem molecule_exact_lt {S : DNAGenome} {L n : ℕ} (R : ReadSample S L n)
+private theorem molecule_exact_lt {S : DNAGenome} {L n : ℕ} (R : IndexedReadSample S L n)
     (D : DNAGenome)
     (h : (∏ w, moleculePower R S w) / (S.len:ℚ)^n <
       (∏ w, moleculePower R D w) / (D.len:ℚ)^n) :
@@ -193,9 +193,9 @@ namespace HistoricalMolecule
 -- ATATACAC and ATACACAC; A=0, C=1, G=2, T=3.
 private abbrev S : DNAGenome := ⟨8,by decide,![0,3,0,3,0,1,0,1]⟩
 private abbrev D : DNAGenome := ⟨8,by decide,![0,3,0,1,0,1,0,1]⟩
-private def R : ReadSample S 3 6 := ⟨![1,3,4,5,6,7]⟩
+private def R : IndexedReadSample S 3 6 := ⟨![1,3,4,5,6,7]⟩
 
-private theorem valid : R.Valid := by unfold ReadSample.Valid; decide
+private theorem valid : R.Valid := by unfold IndexedReadSample.Valid; decide
 
 local instance (S : DNAGenome) (L : ℕ) (R : Finset (Fin S.len))
     (e : ℕ) (a b : Fin S.len) : Decidable (BridgesRepeat S L R e a b) := by
@@ -395,7 +395,7 @@ private theorem binomial_strict : moleculeBinomialScore R S < moleculeBinomialSc
 /-- General same-length exact ML implication, with stronger per-occurrence
 feasibility, refuted in the canonical DNA model. -/
 theorem exact_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       R.Valid → R.HistoricallyBridged → D.len = S.len →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
       PerOccurrenceFeasible R S → PerOccurrenceFeasible R D →
@@ -405,7 +405,7 @@ theorem exact_conjecture_false :
     (h S D 3 6 R valid bridged rfl candidateS candidateD perS perD)
 
 theorem binomial_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       R.Valid → R.HistoricallyBridged → D.len = S.len →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
       PerOccurrenceFeasible R S → PerOccurrenceFeasible R D →
@@ -419,10 +419,10 @@ end HistoricalMolecule
 namespace VariableMolecule
 private abbrev S : DNAGenome := ⟨5,by decide,![0,0,0,3,3]⟩
 private abbrev D : DNAGenome := ⟨6,by decide,![0,0,0,0,3,3]⟩
-private def R : ReadSample S 3 3 := ⟨![0,1,4]⟩
+private def R : IndexedReadSample S 3 3 := ⟨![0,1,4]⟩
 
-private theorem valid : R.Valid := by unfold ReadSample.Valid; decide
-private theorem bridged : R.PlacementBridged := by unfold ReadSample.PlacementBridged; decide
+private theorem valid : R.Valid := by unfold IndexedReadSample.Valid; decide
+private theorem bridged : R.PlacementBridged := by unfold IndexedReadSample.PlacementBridged; decide
 
 private theorem candidateS : MoleculeCircuitCandidate R S := by
   apply circuit_from_checks
@@ -553,7 +553,7 @@ private theorem binomial_strict : moleculeBinomialScore R S < moleculeBinomialSc
 /-- General unrestricted-length molecule ML conjecture with placement
 bridging, refuted over the full DNA alphabet. -/
 theorem exact_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       R.Valid → R.PlacementBridged →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
       moleculeLikelihood R D ≤ moleculeLikelihood R S) := by
@@ -561,7 +561,7 @@ theorem exact_conjecture_false :
   exact (not_le_of_gt exact_strict) (h S D 3 3 R valid bridged candidateS candidateD)
 
 theorem binomial_conjecture_false :
-    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+    ¬ (∀ (S D : DNAGenome) (L n : ℕ) (R : IndexedReadSample S L n),
       R.Valid → R.PlacementBridged →
       MoleculeCircuitCandidate R S → MoleculeCircuitCandidate R D →
       MoleculeBinomialDomain S D L →

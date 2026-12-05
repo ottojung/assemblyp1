@@ -83,13 +83,13 @@ theorem image_iff {L : ℕ} (hL : 0<L) (verts : List (DNARead L))
     exact ⟨D,hD,hl.trans hG,hs.trans hc⟩
 
 noncomputable def flowLikelihood {S : DNAGenome} {L n : ℕ} {verts : List (DNARead L)}
-    (R : ReadSample S L n) (f : OrbitID L verts → ℕ) : ℚ :=
+    (R : IndexedReadSample S L n) (f : OrbitID L verts → ℕ) : ℚ :=
   ((n.factorial : ℚ) / ∏ v : DNARead L, (((encoding L).counts R v).factorial : ℚ)) *
     ((∏ v : DNARead L, (flowSpectrum f v : ℚ) ^ (encoding L).counts R v) /
       (flowLength f : ℚ)^n)
 
 theorem likelihood_eq {S D : DNAGenome} {L n : ℕ} {verts : List (DNARead L)}
-    (R : ReadSample S L n) (f : OrbitID L verts → ℕ)
+    (R : IndexedReadSample S L n) (f : OrbitID L verts → ℕ)
     (hl : D.len=flowLength f) (hs : (encoding L).spectrum D=flowSpectrum f) :
     moleculeLikelihood R D=flowLikelihood R f := by
   unfold moleculeLikelihood MoleculeEncoding.exactLikelihood flowLikelihood
@@ -99,7 +99,7 @@ theorem likelihood_eq {S D : DNAGenome} {L n : ℕ} {verts : List (DNARead L)}
 single circular genomes at matched length-spectrum pairs. -/
 theorem maximizer_iff {S D : DNAGenome} {L n : ℕ} (hL : 0<L)
     (verts : List (DNARead L)) (hv : ∀ w ∈ verts,representative w=w)
-    (R : ReadSample S L n) (f : OrbitID L verts → ℕ)
+    (R : IndexedReadSample S L n) (f : OrbitID L verts → ℕ)
     (hl : D.len=flowLength f) (hs : (encoding L).spectrum D=flowSpectrum f) :
     (∀ A : DNAGenome, GenomeCandidate verts A → moleculeLikelihood R A ≤ moleculeLikelihood R D) ↔
     (∀ g : OrbitID L verts → ℕ, FlowCandidate verts g → flowLikelihood R g ≤ flowLikelihood R f) := by

@@ -20,7 +20,7 @@ theorem spectrum_eq_classCount (D : DNAGenome) (L : ℕ) (v : DNARead L) :
   rw [← List.filter_toFinset,List.toFinset_finRange,Finset.card_filter]
 
 theorem counts_eq_observed {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) (v : DNARead L) :
+    (R : IndexedReadSample S L n) (v : DNARead L) :
     (encoding L).counts R v=CountTupleFibre.count (fun i => representative (R.reads i)) v := by
   unfold MoleculeEncoding.counts CountTupleFibre.count
   rw [List.ofFn_eq_map,← List.countP_eq_length_filter,List.countP_map]
@@ -46,7 +46,7 @@ theorem law_eq_spectrum (D : DNAGenome) (L : ℕ) (v : DNARead L) :
 /-- The exact unordered molecule likelihood is literally the probability
 of the observed canonical count-vector event under a candidate genome. -/
 theorem likelihood_eq_count_event {S : DNAGenome} {L n : ℕ}
-    (R : ReadSample S L n) (D : DNAGenome) :
+    (R : IndexedReadSample S L n) (D : DNAGenome) :
     (moleculeLikelihood R D:ℝ) =
       eventProb (moleculeReadLaw D L) n
         (fun t => ∀ v, CountTupleFibre.count t v=(encoding L).counts R v) := by
