@@ -13,10 +13,11 @@ below the alphabet is DNA,
 the reads are oriented, error-free, and sampled independently from
 uniform circular starts, and likelihood is the exact multinomial.
 All asymptotics keep the truth and read length fixed.
-This theorem assembles the quantitative bridging estimates and
-length regimes under a common sufficient hypothesis. The exact
-known-length characterization (Theorem~\ref{thm:known-length-identifiability})
-and the general unrestricted dichotomy do not require that hypothesis.
+The theorem compares the regimes for the same primitive bridgeable
+truth. The exact known-length, bounded-length and prior criteria
+(Theorems~\ref{thm:known-length-identifiability},
+\ref{thm:bounded-exact-criterion} and \ref{thm:geometric-map-exact})
+apply to arbitrary truths in their respective candidate classes.
 
 \begin{theorem}[Likelihood recovery under complete-support bridging]
 \label{thm:historical-bridgeable-recovery}
@@ -94,8 +95,7 @@ This is a contrast for the \emph{same} truth and sequencing law:
 if the truth is primitive, bridgeable, and has a repeated overlap
 window, bounded exact ML converges to it, while unrestricted exact
 ML strictly prefers a competitor with probability tending to one.
-The difference is the permitted model class, not a loss of information
-in the reads. Length information is one way to constrain that class;
-a summable length prior is another. The result is not uniform over
-growing genomes, nor does it claim that practical approximate
-assemblers necessarily exhibit the exact unrestricted failure.
+The same data lead to different genome selections because the
+candidate classes and scores differ. A hard length ceiling
+removes competing lengths; a geometric prior changes their relative
+scores. The theorem describes fixed-genome exact optimization.

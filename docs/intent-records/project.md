@@ -362,3 +362,21 @@ questions. Keep the 2016 question as the externally motivated central problem;
 reuse the bridgeable finite witness, ambiguous same-length pair, and identifiable
 unbridgeable example. Preserve the approved abstract, verification ledger,
 numbered mathematical claims and proofs, and all additional research questions.
+
+
+---
+
+$id-9471063916208214
+title: Exact criteria for finite length ceilings and geometric priors
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Address the review of db3fbd1: generalize the exact known-length recovery
+criterion to finite length ceilings and geometric MAP, prove necessity and
+sufficiency on actual rotation classes and the iid stream, and show that the
+unbridgeable A^mC family satisfies the new criteria. Present these before
+the bridging-based corollaries. Make the introduction directly answer
+its two motivating questions and replace redundant defensive prose
+with positive scope statements. Preserve the approved abstract, all
+existing substantive mathematical results and Q1–Q9.

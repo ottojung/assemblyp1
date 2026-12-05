@@ -67,6 +67,26 @@ ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
 with identical complete spectra. The spectrum-fibre enumeration and
 graph-factorial criterion in the paper make this distinction exact.
 
+## Exact criteria beyond known length
+
+For a finite ceiling B ≥ G, unique population ML, exponential strict
+finite-sample recovery, and almost-sure eventual unique ML all hold
+if and only if every candidate of length ≤ B with the true read law
+is a rotation of S. When this fails, the tied competitor persists
+at every sample size. The finite maximum always exists.
+
+For a geometric length prior (0 < β < 1/4), almost-sure eventual
+unique MAP holds if and only if S is the unique shortest rotation
+class having the true read law. Every longer same-law class receives
+strictly smaller prior weight. An equal-length or shorter twin
+ties or beats the truth forever. The prior is summable, and MAP
+exists at positive marginal probability.
+
+The unbridgeable A^mC family has no same-law nonrotation below
+twice the true length: equality of the C marginal forces competitor
+length to be a multiple of m+1. Hence this family also has the
+bounded ML and MAP guarantees.
+
 ## The unified recovery theorem
 
 Fix a primitive truth S of length G and 2 ≤ L ≤ G whose **complete**
@@ -132,8 +152,12 @@ for each fixed same-length competitor. The exact criterion is exposed in
 and `same_length_population_identifiability_without_bridging` gives the identifiable but
 unbridgeable family at every read length L ≥ 2 and genome length G ≥ L+2. The doubled genome marks the sharp length
 boundary; the primitive AACAG/AAGAC pair demonstrates failure of
-identifiability even at known length without bridging. Known- and
-bounded-length statistical recovery lead into the unified recovery theorem and its
+identifiability even at known length without bridging. The exact endpoints are
+bounded_length_population_unique_iff_identifiable,
+bounded_length_decay_iff_identifiable,
+bounded_length_recovery_iff_identifiable and
+geometric_prior_recovery_iff_identifiable. The known- and
+bounded-length statistical recovery results lead into the unified recovery theorem and its
 unrestricted-length and geometric-prior contrasts. The technical indexed
 representation remains losslessly accessible.
 

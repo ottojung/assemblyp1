@@ -111,10 +111,10 @@ $(1/2)^2=1/4$ against $(1/3)^2=1/9$. Both observations are
 possible under $S$. A sample need not have the same proportions
 as the genome's full collection of possible reads.
 
-This small example illustrates sampling fluctuations, \emph{not} a
-reconstruction theorem: we have not claimed that those one or two reads
-determine $S$. Its exact arithmetic is reproduced by the verifier
-listed in Appendix~\ref{app:reproduction}. The historical question asks whether bridging eliminates precisely this kind of failure.
+These two observations illustrate how sampling fluctuations change
+the likelihood ranking. Their exact arithmetic is reproduced by the verifier
+in Appendix~\ref{app:reproduction}. The historical question asks whether
+bridging eliminates this kind of failure.
 
 \subsection{Three examples that distinguish the questions}
 
@@ -169,39 +169,34 @@ sample. Absence of bridging does not imply ambiguity.
 
 \subsection{Main results}
 
-At the correct known length, the historical question has a
-negative finite-sample answer, but the truth always maximizes population likelihood and is its unique
-maximizer up to rotation exactly when the complete spectrum has one circular
-spelling up to rotation. The same condition is necessary and
-sufficient for simultaneous exponentially reliable strict ML
-recovery. Complete-support bridging implies it, without being
-necessary. A stronger restriction on candidates, requiring
-exactly the observed read support, gives an additional positive
-finite-sample result whenever the restricted class is nonempty.
+\paragraph{Does collecting more reads help?}
+At known length, yes, exactly when no other genome of that length
+has the same read frequencies. Complete-support bridging is
+sufficient for this, but the example $\texttt{AAAC}$ shows that
+it is unnecessary. Whenever the frequencies determine the genome,
+the probability of a wrong tie or win decreases exponentially.
 
-If length is not known exactly, the same read distribution
-may come from genomes of different lengths. Doubling a genome
-always preserves its normalized read frequencies. For primitive
-bridgeable truths a length ceiling strictly below twice the
-true length rules out this ambiguity and gives almost-sure
-eventual unique recovery. Without a ceiling, branching of the
-read-support graph causes the truth to lose strictly with
-probability tending to one; even a likelihood maximum may
-fail to exist. Nonbranching truths remain maximizers with
-probability tending to one, but their powers tie.
+\paragraph{Can length information or a prior restore recovery?}
+With any finite length ceiling containing the truth, the same
+rule holds: every allowed nonrotation must have different
+read frequencies. A geometric prior, which assigns lower weight
+to longer genomes, restores eventual unique recovery exactly
+when the truth is the unique shortest rotation class with its read
+frequencies. Without either restriction, all powers of the truth
+tie; for branching read support the truth also loses strictly
+with probability tending to one.
 
-Bayesian inference offers a way to avoid an arbitrary hard
-ceiling. A suitable summable geometric prior on rotation
-classes ensures that a maximum a posteriori (MAP) estimate exists whenever
-the observations have positive marginal probability. For a primitive truth satisfying the repeat condition P2 defined in
-Section~\ref{sec:model}, it eventually selects the true
-class almost surely. A separate decision-theoretic result
-explains why likelihood is worth studying in the first place:
-under a uniform prior on a finite family and the correct
-sampling law, ML is optimal on average among reconstruction
-rules. This is not a guarantee for each truth or sample.
-Table~\ref{tab:answer-map} compares these conclusions with the
-observed-only and primitive-P2 restrictions.
+The 2016 bridging conditions therefore imply the positive
+known-length result and, for primitive truths, the positive
+length-window and prior results. Even the unbridgeable example
+$\texttt{AAAC}$ satisfies all three exact criteria when the ceiling
+is below twice its length. The three examples separate structural
+reconstruction, statistical identifiability, and the ranking of a
+particular finite sample. Table~\ref{tab:answer-map} summarizes
+the results. Sections~\ref{sec:finite}--\ref{sec:map-length}
+prove the precise statements, including conditions for existence
+of an estimator and the distinction between ML and maximum
+a posteriori (MAP) reconstruction.
 
 \begin{table}[!t]
 \centering
@@ -214,18 +209,18 @@ Candidate class & A particular sample & Exact read law & Increasing reads (fixed
 \midrule
 Known length
 & Bridging does not guarantee ML success
-& Unique iff the spectrum fibre is a singleton
-& Exponential strict recovery iff the fibre is a singleton\\
+& Unique iff no same-length nonrotation has the same read law
+& Exponential strict recovery iff unique read law in class\\
 \addlinespace
 Known length, exactly observed support
 & Unique if bridged and feasible
 & Same support and length suffice under complete-support bridging
 & Eventually unique for bridgeable full support\\
 \addlinespace
-Length ceiling $G\le B<2G$
-& Can fail
-& Unique for primitive bridgeable truth
-& Exponential error bound; eventual unique recovery a.s.\\
+Length ceiling $B\ge G$
+& Attained; can fail
+& Unique iff no allowed nonrotation has the same read law
+& Exponential strict recovery iff unique read law in class; eventual unique recovery a.s.\\
 \addlinespace
 Primitive P2 competitors
 & Can fail (placement example)
@@ -239,16 +234,14 @@ Unrestricted length
 \addlinespace
 Geometric length prior (MAP)
 & Attained at positive marginal probability; no general bridging guarantee
-& Same-law nonrotations are longer for primitive P2 truth
-& Eventual unique MAP a.s.\ under that hypothesis\\
+& Unique shortest class with the true read law is the criterion
+& Eventual unique MAP a.s.\ iff that criterion holds\\
 \bottomrule
 \end{tabular}
 \caption{Answer map for the oriented circular iid error-free model.
 $G=|S|$. Bridgeable means that complete read support satisfies
-historical bridging. In the observed-only row the candidate class
-depends on the observed support. The last row describes MAP,
-not a likelihood guarantee. Here a.s.\ means almost surely.
-Fixed-truth limits are not growing-genome coverage thresholds.}
+historical bridging. A primitive bridgeable truth satisfies the ceiling criterion for $G\le B<2G$ and the MAP criterion. In the observed-only row the candidate class
+depends on the observed support. The last row describes posterior modes. Here a.s.\ means almost surely. Asymptotics keep the truth and read length fixed.}
 \label{tab:answer-map}
 \end{table}
 

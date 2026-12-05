@@ -324,10 +324,10 @@ kernel-checked historical observed-only uniqueness theorem and the classical
 method of types. The joint and conditional bounds, including the exponential simplification,
 are verified directly for the exact multinomial model.}
 
-The joint-event bound does not count competing genomes. It does not prove
-that the failure event is impossible at large $n$, or that the bound is
-useful when $G,L,n$ grow together near a coverage threshold. For example,
-repeating the entire count vector of the eight-read witness in
+The bound controls the joint event directly, independently of the number
+of competing genomes. It concerns fixed $G,L$; the growing-genome
+coverage threshold is considered in Section~\ref{sec:discussion:proofs}.
+For example, repeating the entire count vector of the eight-read witness in
 Theorem~\ref{thm:cex-historical-oriented-extra-support} leaves its support and
 bridging predicate unchanged and raises its likelihood ratio to a positive
 power of $2$. Thus counterexamples exist at arbitrarily large sample sizes;
