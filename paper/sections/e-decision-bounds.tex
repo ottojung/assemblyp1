@@ -489,28 +489,214 @@ published equal-length binary superstring hardness result, not a
 Lean-formalized complexity theorem.}
 
 This is a worst-case statement with varying $G,L$. It is not an
-exponential lower bound; it does not rule out subexponential algorithms
-or establish hardness at a fixed positive substitution rate. Indeed,
-for fixed $L$, one can enumerate at most $(G+1)^{4^L}$ integer
-spectra, keep those of total count $G$ with balanced and connected
-positive support, and obtain a circular spelling by Eulerian traversal
-(Section~\ref{sec:structure}). For rational noise rates the exact
-likelihood of each such spectrum is computable with polynomial bit
-complexity in the explicit read input and $G$. This is a polynomial-time
-algorithm for each fixed $L$, albeit with an impractically large degree.
+exponential lower bound or a statement about the statistical risk
+of efficient algorithms. Section~\ref{sec:algorithmic-complexity}
+establishes the stronger fixed-rate hardness result and the
+constructive statistical guarantees. The earlier input-dependent
+noise reduction above is retained for comparison.
 
-Nor does worst-case exact optimization hardness imply a statistical
-gap between polynomial-time reconstruction and ML. In particular,
-the fixed-truth asymptotics in this paper cannot establish such a gap:
-an algorithm can perform exhaustive ML only when $n\ge4^G$ and
-otherwise return an arbitrary length-$G$ genome. Its running time
-is polynomial in the explicit input size (for rational error rates),
-yet for each fixed $G$ it eventually agrees with exact ML on every
-sample, using the same tie rule. A meaningful statistical-computational
-separation must therefore specify how $G,L,n$ grow, what truth class
-or prior is used, and which recovery risk is compared. We leave that
-question open rather than infer a statistical lower bound from
-NP-hardness. Efficient overlap-based algorithms already have
-reconstruction guarantees under particular feasibility or
-random-genome assumptions \parencite{shomorony2016,lam2014noisy};
-these do not amount to universal exact likelihood optimization.
+
+\subsection{Hardness at a fixed positive substitution rate}
+\label{app:fixed-noise-hardness}
+
+We give the reduction used in Theorem~\ref{thm:algorithmic-hardness}.
+Start with the binary superstring instance and the marker as in
+Proposition~\ref{prop:exact-ml-complexity}, using original read length
+$\ell$, original circular length $G_0=K+\ell$, and $n$ reads including
+the marker. Encode each original symbol $x\in\{A,C,T\}$ as
+$G^B x^B$. Write $R=2B\ell$ and $N=2BG_0$ for the new read
+and genome lengths, respectively. Take an integer tolerance $h$
+with $B>4h$ and $B>nh$.
+
+Suppose each encoded read has a circular occurrence within $h$
+Hamming mismatches in a circle of length $N$. Select one start per
+read and order the starts cyclically, allowing coincident starts.
+Consecutive selected starts have a lifted forward gap $\Delta$;
+the gaps sum to $N$. If $\Delta\ge R$, put
+$g=\lfloor\Delta/(2B)\rfloor\ge\ell$. Otherwise, the overlapping
+parts of the encoded reads disagree in at most $2h$ positions.
+If their overlap is at least $B$, compare the first $B$ delimiter
+symbols of the later read with the earlier read at offset $\Delta$.
+The number of nondelimiter symbols in this interval is exactly
+the distance from $\Delta$ to the nearest multiple of $2B$.
+If the overlap is shorter than $B$, it compares only final payload
+symbols with initial delimiter symbols and has length at most $2h$.
+In either case, for the rounded integer $g$,
+$|\Delta-2Bg|\le2h$. If $g<\ell$, corresponding payloads in
+the overlap share at least $B-2h>2h$ positions. Consequently
+their original symbols must agree: the suffix of length
+$\ell-g$ of the first original read equals the prefix of the
+second. The same conclusion holds for coincident starts.
+
+Put $H=\sum g$. The rounding errors give
+$H\le G_0+nh/B<G_0+1$, so $H\le G_0$. If there is a nonoverlap
+gap then $H\ge\ell$; otherwise the rounding errors are two-sided
+and $|H-G_0|<1$, hence $H=G_0$. Place the original reads at the
+cumulative gaps in a circle of length $H$. To see that they agree,
+lift the starts periodically to the integer line. A position
+covered by two intervals of equal length is covered by all
+intermediate intervals, so agreement follows by the consecutive
+overlap equalities. Fill unused positions arbitrarily. This
+spells a circle containing every original read, including the
+marker. Removing the marker and any remaining nonbinary
+symbols gives a binary superstring of length at most $K$.
+
+Now fix the rational rate $0<\varepsilon<3/4$. Set
+$u=1-\varepsilon$ and $r=(\varepsilon/3)/u<1$.
+Choose a fixed positive integer $c$ with $r^c\le1/2$ and use
+\[
+ M=16cn^2G_0,\quad h=cnM,\quad B=8nh,\quad N=M^2.
+\]
+The required gap inequalities hold and
+$r^{h+1}\le2^{-nM}<N^{-n}$, since $M>2\log_2 M$.
+All constructed lengths are polynomial in the original input.
+In a yes-instance, an encoded valid circle gives every read
+probability at least $u^R/N$, and hence product likelihood
+at least $T=(u^R/N)^n$. In a no-instance, every candidate
+lacks at least one approximate occurrence by the decoding
+argument. That read has probability at most $u^Rr^{h+1}$;
+all the others have probability at most $u^R$.
+Thus its product likelihood is strictly below $T$.
+The multiset factor is a common positive rational and can be
+included in the threshold. Both the threshold and evaluation
+on a polynomial-size candidate have polynomial bit complexity.
+This proves the reduction at a fixed, nonvanishing rate.
+It does not establish hardness at fixed rates above $3/4$.
+At $3/4$ every genome ties.
+
+\subsection{Statistical and computational proofs for the direct algorithms}
+\label{app:linear-statistical-proofs}
+
+\paragraph{A dimension-independent concentration estimate.}
+Let $W_1,\ldots,W_n$ be independent copies of a finite-dimensional
+random vector with mean $p$ and norm at most $b$. For
+$Z=\|n^{-1}\sum_i W_i-p\|_2$, independence and expansion of
+the squared norm give $\mathbb E Z^2\le b^2/n$, so
+$\mathbb E Z\le b/\sqrt n$. Replacing one observation changes
+$Z$ by at most $2b/n$. McDiarmid's bounded-differences inequality
+\parencite{mcdiarmid1989}, formalized for the finite iid model
+in \LeanProof{FiniteBoundedDifferences}{tail_bound} and
+specialized to vector means in
+\LeanProof{FiniteVectorConcentration}{mean_error_tail}, gives, for $n\ge16G^2b^2$,
+\[
+ \Pr(Z\ge1/(2G))\le\exp(-n/(32G^2b^2)).
+\]
+For the clean algorithm $W_i=\mathbf e_{Y_i}$, the tighter
+replacement bound is $\sqrt2/n$, giving the denominator
+$16G^2$ in Theorem~\ref{thm:linear-clean-recovery}.
+If $Z<1/(2G)$, all integer counts round correctly,
+including zero coordinates. The spelling implication uses
+the singleton spectrum fibre, not an assumption about
+which Eulerian traversal is selected.
+
+\paragraph{Signed inverse sampling.}
+The one-position inverse has entries
+$(\mathbf1_{x=y}-\varepsilon/3)/\lambda$.
+Its column absolute sum is $s$. The signed sampling
+probabilities in Section~\ref{sec:algorithmic-complexity}
+are the normalized absolute entries, so a signed draw
+weighted by $s$ has conditional expectation equal to
+that inverse column. Independence across read positions
+makes the conditional expectation of a weighted
+pseudo-read the inverse product-channel column.
+Averaging over the original noisy law yields $p_S$ by
+the inverse identity
+\LeanProof{NoisyRecovery}{reconstruct_coordinate}.
+Take $b=s^L$ in the dimension-independent bound above.
+
+For worst-case runtime, write $\varepsilon=a/b_0$ in lowest terms.
+Sample one base by rejection from a fixed number of fair bits
+until the integer label is less than $3b_0+2a$. Give $3b_0-a$
+labels to the unchanged base and $a$ to each other base.
+Every attempt succeeds with probability at least $1/2$.
+Stop and return the fallback if more than $4nL$ attempts
+would be needed. Under coupling to the unlimited independent
+bit stream, exhaustion implies fewer than $nL$ successes in
+$4nL$ Bernoulli trials, which has probability at most
+$\exp(-nL/2)$ by Hoeffding's inequality.
+Signs use the sign of $\lambda$ at each position as well as
+the sign of the numerator.
+
+The trie stores at most $n$ signed words and counts.
+The exact rounding multiplier is
+\[
+ \frac{G(3b_0+2a)^L}{n|3b_0-4a|^L}.
+\]
+For positive informative noise choose a fixed integer $d$
+with $s^d\ge2$. For $L>d\operatorname{bitlength}(n)$
+return the fallback after scanning the input. This cannot
+occur in the guaranteed regime $n\ge16G^2s^{2L}$.
+In all other cases the powers have $O_\varepsilon(\log(n+G+1))$
+bits and can be formed in $O(L)$ constant-word operations.
+Thus the bound includes the arithmetic work, the capped
+sampling, and the explicit Eulerian output. At zero noise
+the deterministic clean rule needs no inverse powers.
+
+\paragraph{A uniform clean ML upper bound.}
+Let $c_x$ denote the true counts and
+$x_x=Gm_x/n$ the empirical scaled counts. If
+$|x_x-c_x|<1/4$ for every word, then every positive true count
+has positive empirical count. Absent words have zero
+observed count almost surely. Consider optimizing the
+log-likelihood over all integer vectors of sum $G$,
+without imposing graph constraints. Adding a copy to
+a true positive count $c$ increases the objective
+after scaling by $G/n$ by
+\[
+ x\log((c+1)/c)<(c+1/4)\log(1+1/c)\le1.
+\]
+The last inequality follows from the trapezoid upper
+bound on the integral of the convex function $1/t$
+on $[c,c+1]$. Deleting a copy from $c\ge2$ loses
+\[
+ x\log(c/(c-1))>(c-1/4)\log(c/(c-1))\ge1,
+\]
+using the midpoint lower bound on the integral over
+$[c-1,c]$. Deleting the last observed copy makes the
+likelihood zero; adding an absent word gains nothing.
+Further additions decrease the marginal gain and
+further deletions increase the marginal loss.
+Every different vector of sum $G$ transfers equally
+many units in and out, so strictly lowers the objective.
+The true spectrum is therefore the unique maximizing
+spectrum. A singleton fibre then gives a unique
+maximizing rotation class. Applying the clean concentration
+argument with margin $1/(4G)$ gives strict ML failure
+at most $\exp(-n/(64G^2))$ for $n\ge64G^2$.
+
+\paragraph{A matching clean minimax lower bound.}
+For $G\ge4L$, put $m=\lfloor G/2\rfloor$ and compare
+\[
+ S=A^mC^{G-m},\qquad D=A^{m+1}C^{G-m-1}.
+\]
+Both are identifiable: the two-position marginal
+forces a single run of each base, and the one-position
+marginal determines the run lengths. The two spectra
+have identical support and differ by one in each
+of the counts of $A^L$ and $C^L$. Each corresponding
+count of $D$ is at least $G/4$, hence for their
+clean laws $P,Q$,
+\[
+ \sum_{x:Q(x)>0}\frac{(P(x)-Q(x))^2}{Q(x)}
+ \le8/G^2.
+\]
+The affinity satisfies $\rho(P,Q)\ge1-4/G^2$ by
+$(\sqrt P-\sqrt Q)^2\le(P-Q)^2/Q$ on common support.
+A common observation channel cannot decrease affinity:
+Cauchy--Schwarz for each output gives the result after
+summing over outputs. For $n$ iid reads the affinity
+is $\rho^n$, and total variation is at most
+$\sqrt{1-\rho^{2n}}$, again by Cauchy--Schwarz.
+The larger risk of any estimator on the two truths is
+at least half of one minus this total variation. Thus
+\[
+ \max\{\mathrm{risk}(S),\mathrm{risk}(D)\}
+ \ge \rho^{2n}/4 \ge \tfrac14 e^{-16n/G^2}.
+\]
+Here the last inequality follows from
+$\log(1-x)\ge-2x$ for $0\le x\le1/2$.
+Consequently $n\ge(G^2/16)\log(1/(4\delta))$ is
+necessary for risk at most $\delta$. This proves
+the asserted order with absolute constants in
+the specified regime; it is not a sharp
+noise-dependent lower bound.
