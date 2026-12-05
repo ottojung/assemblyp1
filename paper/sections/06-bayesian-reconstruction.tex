@@ -118,8 +118,9 @@ The following are equivalent:
 sufficiently large sample sizes.
 \item ML restricted to genomes of length at most $G=|S|$
 eventually uniquely recovers $[S]$ almost surely.
-\item The complete-spectrum fibre is a singleton and the gcd
-of its positive multiplicities is one.
+\item The complete-spectrum fibre is a singleton and the truth is
+primitive (equivalently, the fibre is a singleton and the gcd of
+its positive multiplicities is one).
 \end{enumerate}
 \end{corollary}
 \begin{proof}
@@ -130,7 +131,9 @@ Apply Theorems~\ref{thm:geometric-map-exact},
 \ref{thm:bounded-structural} with $B=G$.
 The equivalences are verified in
 \LeanProof{MainResults}{geometric_prior_iff_bounded_at_truth}
-and \LeanProof{MainResults}{geometric_prior_structural_criterion};
+and \LeanProof{MainResults}{geometric_prior_structural_criterion},
+with primitivity given by
+\LeanProof{MainResults}{geometric_prior_primitive_criterion};
 see also \LeanProof{ExactLengthCriteria}{map_iff_bounded_at_truth}.
 \end{proof}
 
@@ -162,7 +165,7 @@ The primitive bridgeable case retains the verified endpoint
 \paragraph{Implications for assembly practice.}
 The exact criteria separate the quality of a length estimate from
 the structure of the truth. A hard ceiling below $G$ excludes
-the truth. For a singleton, gcd-one spectrum, every ceiling
+the truth. For a primitive truth with a singleton spectrum fibre, every ceiling
 $G\le B<2G$ gives eventual unique recovery; at $B=2G$ the doubled
 genome first becomes available. The upper bound can therefore
 overestimate the true length by almost a factor of two without
@@ -170,7 +173,7 @@ sacrificing identifiability, although finite-sample error bounds
 depend on the ceiling. A geometric prior uses no supplied
 length estimate and has the same fixed-truth asymptotic
 criterion as a ceiling at $G$. For ambiguous spectra or
-nonminimal length scales, neither method guarantees unique
+periodic truths, neither method guarantees unique
 recovery of the original genome. The conditions are about the
 error-free uniform-start model.
 

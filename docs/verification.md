@@ -91,8 +91,11 @@ are bounded computational evidence, not the proof of the criterion.
 
 The [structural length criteria](../AssemblyP1/StructuralLengthIdentifiability.lean)
 give the shortest compatible length G/g, using divided Eulerian spelling
-and the gcd-one spectrum ray. The exact bounded-length test is N = 1,
-g = 1 and B < 2G (assuming B ≥ G and L ≥ 2); the MAP test is N = 1 and g = 1.
+and the gcd-one spectrum ray. The exact bounded-length test is N = 1, primitive truth, and B < 2G
+(assuming B ≥ G and L ≥ 2); the MAP test is N = 1 and primitive truth.
+Within a singleton fibre, g = 1 is equivalent to primitivity. The
+public singleton_gcd_iff_primitive, bounded_length_primitive_criterion,
+and geometric_prior_primitive_criterion theorems give the simplified tests.
 These are linked in the main text and ledger through
 shortest_same_law_length, bounded_length_structural_criterion,
 geometric_prior_structural_criterion and geometric_prior_iff_bounded_at_truth.
@@ -630,7 +633,7 @@ See [proof and scope](../archive/research/notes/primitive-p2-linear-rate.md) and
 ## Primitive-P2 strand-collapsed molecule-class ambiguity (GitHub #422)
 
 The kernel-checked Proposition
-[rc-p2-ambiguity](../paper/sections/06-discussion.tex) proves that
+[rc-p2-ambiguity](../paper/sections/i-population-and-identifiability.tex) proves that
 for each read length L>=2 the two primitive, maximal-repeat-P2
 circles A^L C T^(L-1) and A^L G T^(L-1) are not dihedrally
 equivalent but have the same length-L reverse-complement-class

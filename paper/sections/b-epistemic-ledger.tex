@@ -403,15 +403,34 @@ all compatible lengths are multiples of $G/g$
 \LeanProof{Headlines}{shortest_same_law_length}\par
 \LeanProof{StructuralLengthIdentifiability}{divided_genome}\\
 \addlinespace
+Within a singleton spectrum fibre, gcd one is equivalent to
+primitivity (Lemma~\ref{lem:singleton-primitive}).
+& \LedgerStatus{lem-singleton-primitive}{kernel}.\par
+\LeanProof{MainResults}{singleton_gcd_iff_primitive}\par
+\LeanProof{Headlines}{singleton_gcd_iff_primitive}\\
+\addlinespace
+For a primitive truth, known-length ML, ML with a ceiling
+$G\le B<2G$, and geometric MAP have the same exact unique-recovery
+criterion: one circular spelling of the complete spectrum
+(Corollary~\ref{cor:primitive-recovery}).
+& \LedgerStatus{cor-primitive-recovery}{kernel} (combined equivalent criteria).\par
+\LeanProof{MainResults}{decay_rate_iff_identifiable}\par
+\LeanProof{MainResults}{bounded_length_primitive_criterion}\par
+\LeanProof{Headlines}{bounded_length_primitive_criterion}\par
+\LeanProof{MainResults}{bounded_length_decay_iff_identifiable}\par
+\LeanProof{MainResults}{bounded_length_recovery_iff_identifiable}\par
+\LeanProof{MainResults}{geometric_prior_primitive_criterion}\par
+\LeanProof{Headlines}{geometric_prior_primitive_criterion}\\
+\addlinespace
 For a ceiling containing the truth, unique identification is equivalent
-to a singleton fibre, gcd-one spectrum, and a ceiling below $2G$
+to a singleton fibre, primitive truth (equivalently gcd-one spectrum), and a ceiling below $2G$
 (Theorem~\ref{thm:bounded-structural}).
 & \LedgerStatus{thm-bounded-structural}{kernel}.\par
 \LeanProof{MainResults}{bounded_length_structural_criterion}\par
 \LeanProof{Headlines}{bounded_length_structural_criterion}\\
 \addlinespace
 Geometric MAP recovers exactly the truths recovered by ML with
-a true-length ceiling; the structural test is singleton fibre and gcd one
+a true-length ceiling; the structural test is singleton fibre and primitivity (equivalently gcd one)
 (Corollary~\ref{cor:map-equivalent-ceiling}).
 & \LedgerStatus{cor-map-equivalent-ceiling}{kernel}.\par
 \LeanProof{MainResults}{geometric_prior_structural_criterion}\par

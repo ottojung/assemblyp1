@@ -1,3 +1,207 @@
+\section{The 2016 question and the statistical reduction}
+\label{sec:finite}
+
+We first address the original question in the most constrained
+ordinary likelihood experiment: every candidate has the correct
+genome length. Even here, historical bridging is not a likelihood
+certificate. We establish the finite failure, explain why it is possible,
+and reduce the large-sample question to an identifiability test.
+The next section solves that test in terms of genome structure.
+\subsection{Why a bridged sample can favor a wrong genome}
+
+\begin{theorem}[Same-length oriented historical counterexample with complete observations]
+\label{thm:cex-historical-oriented-extra-support}
+Let $L=3$ and let the circular truth and competitor be
+$S=\texttt{AAACCACC}$ and $D=\texttt{AAAACACC}$, both of length $8$.
+Observe the read multiset
+\[
+ x(\texttt{AAA})=3,\qquad
+ x(\texttt{AAC})=x(\texttt{ACC})=x(\texttt{CCA})
+ =x(\texttt{CAC})=x(\texttt{CAA})=1.
+\]
+Then the historical matched-string coverage and bridging predicate
+holds, every read type of the truth is observed, and the competitor
+contains every observed read type. Nevertheless,
+\[
+ \frac{\Lik_{\mathrm{ex}}(D;x)}{\Lik_{\mathrm{ex}}(S;x)}=2>1.
+\]
+The fixed-$N=8$ binomial surrogate also favors $D$.
+The competitor is excluded by the observed-only support restriction because it
+introduces the unobserved read type $\texttt{ACA}$, although it can
+be spelled by a spanning closed walk in the raw positive-overlap
+read graph.
+\end{theorem}
+\begin{proof}
+The truth's circular windows, in start order, are
+$\texttt{AAA},\texttt{AAC},\texttt{ACC},\texttt{CCA},
+\texttt{CAC},\texttt{ACC},\texttt{CCA},\texttt{CAA}$.
+Thus every start matches an observed read, establishing (H1).
+Each length-two window of the truth occurs at most twice:
+the counts of $\texttt{AA},\texttt{AC},\texttt{CC},\texttt{CA}$
+are all two. No longer window can occur three times either,
+so all literal triple occurrences have length one. Every such
+copy is bridged by the observed window beginning one base earlier.
+Every length-one maximal repeat is likewise bridged.
+The only maximal pairs of length at least two are
+$\texttt{AA}$ at starts $0,1$ and $\texttt{ACCA}$ at starts $2,5$.
+They do not interleave in cyclic order, so (H2) holds,
+even with the source's shared-endpoint interleaving convention.
+
+The multiplicities of $\texttt{AAA},\texttt{ACC},\texttt{CCA}$
+are respectively $(1,2,2)$ in $S$ and $(2,1,1)$ in $D$;
+the other observed types have multiplicity one in both.
+With equal length the exact ratio is
+$2^3(1/2)(1/2)=2$. All sample words occur in the truth,
+so the observation has positive probability.
+With all zero-count factors retained, the binomial ratio is
+$2(6/7)^5(7/6)^{14}(7/8)^8
+=(7/3)(49/48)^8>1$.
+
+In $D$ the observed matches occur at starts $0,1,2,4,5,6,7$.
+Consecutive circular matches have start advances one or two;
+in particular, $\texttt{AAC}$ at start $2$ and $\texttt{CAC}$
+at start $4$ overlap by the single letter $\texttt{C}$.
+The closed walk through these starts visits every observed type
+and spells $D$, with total advance $8$. The truth similarly
+has a spanning walk through all eight starts. Hence even a
+known-length spanning-walk restriction on the raw oriented graph
+with all positive overlaps does not suffice. No identification
+with a particular historical transitive reduction is needed.
+\end{proof}
+
+\begin{proposition}[Same-length oriented historical failure with partial observed support]
+\label{prop:cex-historical-oriented-partial}
+Let $L=4$, $S=\texttt{AAAACCACC}$ and $D=\texttt{AAAAACACC}$,
+both of length $9$. Observe $\texttt{AAAA}$ twice and each of
+$\texttt{AAAC},\texttt{ACCA},\texttt{CACC},\texttt{CCAA},
+\texttt{CAAA}$ once. Then historical bridging holds, but the
+exact likelihood ratio in favor of $D$ is $2$.
+\end{proposition}
+\begin{proof}
+The matching starts in $S$ are $0,1,3,5,6,7,8$, whose cyclic gaps
+are at most two, so (H1) holds. The only length-two triple word
+is $\texttt{AA}$, at starts $0,1,2$; each is straddled by the
+observed window starting one base before it. No length-three
+word occurs three times. Every length-one copy is straddled
+by at least one matching window beginning one or two bases
+before it. Thus all literal triples are bridged.
+The only maximal repeat of length two is the $\texttt{AA}$
+pair at starts $0,2$, so every maximal repeat of length at most
+two is bridged as well; the only longer maximal repeat pairs are $\texttt{AAA}$ at
+starts $0,1$ and $\texttt{ACCA}$ at starts $3,6$, which do not
+interleave. This verifies (H2).
+Among observed words, the $\texttt{AAAA}$ multiplicity increases
+from one to two, and $\texttt{ACCA}$ decreases from two to one;
+all others remain one. Thus the ratio is $2^2/2=2$.
+The truth types $\texttt{AACC}$ and $\texttt{CCAC}$ are unobserved.
+For the fixed-$N=9$ binomial surrogate the zero-count factors for
+these two lost types cancel those for the two new types
+$\texttt{AACA}$ and $\texttt{ACAC}$; the ratio is
+$2(7/8)^5(8/7)^6=16/7$.
+Both genomes have spanning closed walks on the raw positive-overlap
+read graph: their cyclic matching starts are the above set for $S$
+and $0,1,2,5,6,7,8$ for $D$, with all advances at most three.
+\end{proof}
+
+Both finite witnesses, including the literal historical bridging predicate,
+likelihood comparisons and raw spanning-walk spellings, are kernel-checked
+in \texttt{HistoricalOrientedWitnesses.lean} and independently verified
+by an exact-arithmetic script. In both examples the same-length competitor has
+larger support than the observed set (and in the second case the truth
+also has unobserved types). We next prove that no such failure is possible if candidates are
+restricted to exactly the observed full-overlap support.
+
+
+\subsection{When the overlap restriction does give a finite guarantee}
+The wrong candidate in the eight-read example introduces $\texttt{ACA}$,
+which is absent from the observations. The extra condition below
+forbids such windows. It is a restriction on candidate spellings,
+not a different likelihood formula.
+\begin{proposition}[Historical bridging and full-overlap feasibility force complete support]
+\label{prop:historical-feasible-support}
+Let $2\le L\le G=|S|$, and suppose $\mathcal W$ is a nonempty subset of
+the oriented length-$L$ read support of the circular truth $S$ satisfying
+$I_s^{\mathrm{match}}(S,\mathcal W)$. If the full-overlap graph on
+$\mathcal W$ is strongly connected on its incident vertices, then
+$\mathcal W=\supp\spec_L(S)$.
+In particular, if any circular word $D$ has complete length-$L$ read
+support exactly $\mathcal W$, then every distinct truth read type
+has been observed. No equality of genome lengths is required for this
+implication.
+\end{proposition}
+
+\begin{proof}
+The proof is given in Appendix~\ref{proof:prop:historical-feasible-support}.
+\end{proof}
+
+\statusline{Kernel-checked in
+\path{AssemblyP1/HistoricalSupportFeasibility.lean}. The independent
+Lean proof uses a direct window-gap separation argument rather than
+constructing the contracted graph.}
+
+\begin{corollary}[Observed-only fixed-length uniqueness under historical bridging]
+\label{cor:historical-oriented-same-length}
+Suppose $2\le L\le G=|S|$ and the observed read strings
+$\mathcal W$ satisfy the historical
+$I_s^{\mathrm{match}}(S,\mathcal W)$
+(Definition~\ref{def:historical-match}).
+If a same-length oriented circular candidate $D$ exists with
+$\supp\spec_L(D)=\mathcal W$ and $|D|=G$, then
+$\mathcal W=\supp\spec_L(S)$,
+$\spec_L(D)=\spec_L(S)$ and $D$ is a rotation of $S$.
+Equivalently, whenever $\mathcal C_{G,\mathcal W}$ is nonempty,
+it consists of exactly the truth's rotation class; the exact and
+fixed-$N=G$ binomial objectives both recover it for every such sample.
+The truth need not be separately assumed admissible. If the observed
+support is incomplete, the class is empty rather than incorrectly
+selecting a different genome.
+\end{corollary}
+\begin{proof}
+The full-overlap graph of the candidate $D$ is strongly connected,
+so Proposition~\ref{prop:historical-feasible-support} gives
+$\mathcal W=\supp\spec_L(S)$. We use the \emph{literal all-occurrences} clause (H2) of
+Definition~\ref{def:historical-match}: every copy of
+\emph{each} triple repeat must be strictly straddled by a
+matched observed read. A length-$L$ read can strictly
+straddle a repeat of length $\ell$ only if $\ell\le L-2$.
+Thus no triple repeat of length at least $L-1$ exists.
+In particular, a length-$(L-1)$ window cannot occur three
+times, since its three copies would themselves be a
+triple repeat too long to bridge. For a primitive $S$ this
+is exactly the short-repeat condition of
+Theorem~\ref{thm:short-repeat}, which gives a unique
+positive circulation of total $G$. For a periodic $S$,
+Lemma~\ref{lem:periodic-extension} gives the single-cycle
+support case of Theorem~\ref{thm:rigidity}, with the same
+rigidity conclusion. Shared complete oriented support
+and equal length therefore force
+$\spec_L(D)=\spec_L(S)$.
+
+Clause (H2) also covers \emph{every} interleaved repeat
+pair, hence in particular every maximal such pair.
+Since no repeat of length at least $L-1$ can be bridged,
+at least one constituent of each maximal interleaved
+pair has length at most $L-2$. Together with the triple
+condition, this is the full complete-spectrum uniqueness
+condition at $K=L-1$ used in
+Corollary~\ref{cor:same-length-rotation}. Thus the
+primitive truth has a unique spelling up to rotation;
+the periodic case follows from its directed-cycle
+support graph. Consequently $D\sim S$.
+\end{proof}
+
+The entire corollary is kernel-checked in
+\path{AssemblyP1/HistoricalObservedOnlyUniqueness.lean}.
+This adapter does \emph{not} assert the false
+implication $I_s^{\mathrm{match}}\Rightarrow\Is$.
+The equal-length and oriented-read restrictions remain additional.
+The candidate's support must equal the observed set; by
+Proposition~\ref{prop:historical-feasible-support}, historical
+bridging and nonempty candidacy then force the same support for
+the truth. The historical molecule
+counterexamples use different read types and a bidirected
+candidate model (Appendix~\ref{app:molecular-flow}).
+
 \subsection{What infinitely many reads determine}
 \label{sec:population}
 

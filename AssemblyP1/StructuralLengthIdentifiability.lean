@@ -150,5 +150,50 @@ theorem shortest_unique_iff (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
 #print axioms shortest_same_law_length
 #print axioms bounded_identifiable_iff
 #print axioms shortest_unique_iff
+
+/-- Primitivity and gcd one coincide inside a singleton spectrum fibre.
+No repeat or bridging condition is needed. -/
+theorem gcd_one_iff_primitive_of_singleton (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hf : spectrumFibreCard S L = 1) :
+    spectrumGcd (readCount S L) = 1 ↔ S.IsPrimitive := by
+  constructor
+  · intro hg
+    apply primitive_of_spectrumGcd_one S.len_pos S.sym (L:=L)
+    rwa [← readCount_eq_spec]
+  · intro hp
+    have h := gcd_one_of_primitive_P2_words (fun {_} _ => True)
+      S.len_pos S.sym (by omega : 1 < L) hp trivial
+      (fun D _ hspec => by
+        let E : DNAGenome := ⟨S.len,S.len_pos,D⟩
+        have hc : readCount E L = readCount S L := by
+          rw [readCount_eq_spec,readCount_eq_spec]
+          exact hspec.symm
+        obtain ⟨_,hr⟩ := (KnownLengthIdentifiability.fibre_one_iff S L).mp hf E rfl hc
+        exact hr)
+    exact h (spectrumGcd (readCount S L)) (fun w => by
+      rw [← readCount_eq_spec]
+      exact (dvd_spectrumGcd_iff _).mp dvd_rfl w)
+
+/-- A singleton fibre and a primitive truth are the same condition
+as a singleton fibre and gcd-one spectrum. -/
+theorem singleton_gcd_iff_primitive (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
+    (spectrumFibreCard S L = 1 ∧ spectrumGcd (readCount S L) = 1) ↔
+      (spectrumFibreCard S L = 1 ∧ S.IsPrimitive) := by
+  constructor
+  · rintro ⟨hf,hg⟩
+    exact ⟨hf,(gcd_one_iff_primitive_of_singleton S L hL hf).mp hg⟩
+  · rintro ⟨hf,hp⟩
+    exact ⟨hf,(gcd_one_iff_primitive_of_singleton S L hL hf).mpr hp⟩
+
+theorem bounded_identifiable_iff_primitive (S : DNAGenome) (L B : ℕ)
+    (hL : 2 ≤ L) (hG : S.len ≤ B) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      spectrumFibreCard S L = 1 ∧ S.IsPrimitive ∧ B < 2*S.len := by
+  rw [bounded_identifiable_iff S L B hL hG, ← and_assoc, ← and_assoc,
+    singleton_gcd_iff_primitive S L hL]
+
+#print axioms gcd_one_iff_primitive_of_singleton
+#print axioms bounded_identifiable_iff_primitive
+
 end AssemblyP1.StructuralLengthIdentifiability
 

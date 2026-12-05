@@ -397,3 +397,20 @@ promoting the equivalence between eventual MAP and ML with the ceiling
 equal to the true length. Retain the approved abstract, all proof links,
 the verification ledger and open questions. Make the gcd-reduced
 spectrum length and exact structural criteria explicit and kernel-checked.
+
+
+---
+
+$id-4209037805819942
+title: Unique spelling as the common primitive-genome recovery criterion
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Address review of c981ee4: prove gcd one iff primitive within a singleton
+spectrum fibre; simplify the main structural criteria and answer table,
+retain quantitative and P2-specific arguments in appendices, and rename
+main-text TeX files to match their section numbers. Preserve the
+approved abstract, full verification ledger, original claims and Q1–Q9.
+Distinguish bounded ML ties from MAP preference for a shorter
+same-law representative, and avoid claims of equal finite-sample rates.

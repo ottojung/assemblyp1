@@ -186,23 +186,19 @@ frequencies. Without either restriction, all powers of the truth
 tie; for branching read support the truth also loses strictly
 with probability tending to one.
 
-The main structural question is how to recognize these cases.
-We count all rotation classes with a given complete spectrum and
-show that the gcd of the read multiplicities determines the
-shortest possible genome length. These give an exact test:
-known-length recovery requires one spelling class, while bounded
-ML and geometric MAP also require gcd one. For bounded ML the
-ceiling must include the truth and be strictly below twice its
-length. The 2016 bridging conditions imply the known-length test
-and, for primitive truths, the bounded and prior tests. Even the unbridgeable example
-$\texttt{AAAC}$ satisfies all three exact criteria when the ceiling
-is below twice its length. The three examples separate structural
-reconstruction, statistical identifiability, and the ranking of a
-particular finite sample. Table~\ref{tab:answer-map} summarizes
-the results. Sections~\ref{sec:finite}--\ref{sec:map-length}
-prove the precise statements, including conditions for existence
-of an estimator and the distinction between ML and maximum
-a posteriori (MAP) reconstruction.
+For a primitive genome (one that is not a repetition of a
+shorter circular word), all three positive regimes recover exactly
+the same truths: those whose complete read counts have a unique
+circular spelling up to rotation. The length ceiling must contain
+the truth and be strictly below twice its length. Historical
+bridging guarantees a unique spelling, but $\texttt{AAAC}$
+shows that it is unnecessary. We give an exact formula for the
+number of spellings and characterize the compatible lengths.
+For periodic genomes, knowing the length can recover a spelling
+whose shorter root has the same read law.
+Table~\ref{tab:answer-map} summarizes the results; the geometric
+prior is a maximum a posteriori (MAP) rather than an unweighted
+maximum-likelihood rule.
 
 \begin{table}[!t]
 \centering
@@ -215,8 +211,8 @@ Candidate class & A particular sample & Exact read law & Increasing reads (fixed
 \midrule
 Known length
 & Bridging does not guarantee ML success
-& Singleton spectrum fibre
-& Exponential strict recovery iff singleton fibre\\
+& Unique circular spelling
+& Exponential strict recovery iff unique spelling\\
 \addlinespace
 Known length, exactly observed support
 & Unique if bridged and feasible
@@ -225,7 +221,7 @@ Known length, exactly observed support
 \addlinespace
 Length ceiling $B\ge G$
 & Attained; can fail
-& Singleton fibre, gcd one, $B<2G$
+& Unique spelling, primitive truth, $B<2G$
 & Exponential strict recovery and eventual uniqueness a.s.\ iff these hold\\
 \addlinespace
 Primitive P2 competitors
@@ -240,14 +236,16 @@ Unrestricted length
 \addlinespace
 Geometric length prior (MAP)
 & Attained at positive marginal probability; no general bridging guarantee
-& Singleton fibre and gcd one
+& Unique spelling and primitive truth
 & Eventual unique MAP a.s.\ iff these hold\\
 \bottomrule
 \end{tabular}
 \caption{Answer map for the oriented circular iid error-free model.
-$G=|S|$. The fibre counts same-length rotation classes; gcd is the greatest common divisor of positive read counts. Bridgeable means that complete read support satisfies
-historical bridging. A primitive bridgeable truth satisfies the ceiling criterion for $G\le B<2G$ and the MAP criterion. In the observed-only row the candidate class
-depends on the observed support. The last row describes posterior modes. Here a.s.\ means almost surely. Asymptotics keep the truth and read length fixed.}
+$G=|S|$. Unique spelling refers to the complete spectrum modulo rotation.
+For primitive truths and $G\le B<2G$, the known-length, ceiling
+and prior rows have the same structural criterion.
+Bridgeable means that complete read support satisfies historical bridging. In the observed-only row the candidate class
+depends on the observed support. The last row describes posterior modes. Here a.s.\ means almost surely. Asymptotics keep the truth and read length fixed, with $2\le L\le G$.}
 \label{tab:answer-map}
 \end{table}
 

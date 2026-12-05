@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Exact verification of the #265 strong-consistency derivation (item 5).
 
-Paper location: paper/sections/05-population.tex, Section sec:strong-consistency
+Paper location: paper/sections/i-population-and-identifiability.tex, Section sec:strong-consistency
 Proposition prop:strong-consistency: for a finite identifiable candidate
 family and iid reads from the truth, the exact-ML selection set is eventually
 exactly the truth's rotation class (a.s.), so P(correct at n) -> 1.

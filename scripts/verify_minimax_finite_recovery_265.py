@@ -2,7 +2,7 @@
 """Exact finite-n minimax/optimal recovery for one explicit #265 read family.
 
 This is the quantitative companion to the paper's Remark
-`rem:minimax-sample-size` in `paper/sections/03-open-question.tex` and to the
+`rem:minimax-sample-size` in `paper/sections/e-decision-bounds.tex` and to the
 note `archive/research/notes/minimax-finite-recovery-265.md`.  It computes, from scratch and with
 exact rational arithmetic, the *tight* finite-n recovery numbers for the single
 explicitly specified finite distinguishable family

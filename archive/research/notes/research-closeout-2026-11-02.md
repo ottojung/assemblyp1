@@ -5,7 +5,7 @@
 The v1.6.6 white paper is a finished first research publication.
 **Do not reopen active mathematical research or spawn AssemblyP1 agents to
 clear a backlog.** The open questions in
-[the paper, §6](../../../paper/sections/06-discussion.tex) are future-work proposals,
+[the paper, discussion at the time of the review](https://github.com/ottojung/assemblyp1/blob/c981ee48a2163ddb72bea4155428e49f6ad8e357/paper/sections/06-discussion.tex) are future-work proposals,
 not prerequisites to the published conclusions. Formalization of an already
 proved paper-level theorem is a distinct verification project, not evidence
 that the theorem is currently an unsupported assumption.
