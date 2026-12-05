@@ -10,6 +10,7 @@ import AssemblyP1.StrandCollapsedIdentifiability
 import AssemblyP1.DNABoundedReadModel
 import AssemblyP1.DNAVariableLengthFamily
 import AssemblyP1.OneSidedSupportMismatch
+import AssemblyP1.OneSidedRateLimit
 import AssemblyP1.AAATTSharpness
 import AssemblyP1.GenomeSpectrumFibre
 
@@ -479,6 +480,41 @@ theorem one_sided_base_can_strictly_improve :
   obtain ⟨S,D,L,hL,hS,hD,hzero,hr⟩ :=
     OneSidedSupportMismatch.exists_strict_difference
   exact ⟨S,D,L,hL,hS,hD,hzero,by rw [hr]; norm_num⟩
+
+/-- The exact pairwise error has the optimized one-sided exponential base,
+including zero base (infinite exponent). Ties count as errors. -/
+theorem pairwise_exact_error_rate (S D : DNAGenome) (L : ℕ) :
+    Tendsto (fun n : ℕ => (probability S L n (fun r =>
+      readLikelihood S r ≤ readLikelihood D r))^(1/(n:ℝ))) atTop
+      (𝓝 (optimalMoment (readLaw S L) (readLaw D L))) := by
+  have he (n : ℕ) : probability S L n (fun r =>
+      readLikelihood S r ≤ readLikelihood D r) =
+      OneSidedExactRate.pairError (readLaw S L) (readLaw D L) n := by
+    change probability S L n (fun r => exactMultinomialLikelihood S L n r ≤ exactMultinomialLikelihood D L n r) = _
+    rw [probability_congr S L n _ _ (fun r => exact_le_iff_tuple_le S D L n r)]
+    exact probability_eq_eventProb S L n _
+  simp_rw [he]
+  exact OneSidedRateLimit.exact_base_limit _ _ (circularReadPMF_isPmf S L)
+    (circularReadPMF_isPmf D L)
+
+/-- A nonempty finite competitor family has the exponential base of its
+worst competitor, even when read laws have different supports. -/
+theorem finite_family_exact_error_rate (S : DNAGenome)
+    (alternatives : Finset DNAGenome) (L : ℕ)
+    (D₀ : DNAGenome) (hD₀ : D₀ ∈ alternatives)
+    (hmax : ∀ D ∈ alternatives, optimalMoment (readLaw S L) (readLaw D L) ≤
+      optimalMoment (readLaw S L) (readLaw D₀ L)) :
+    Tendsto (fun n : ℕ => (probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r))^(1/(n:ℝ)))
+      atTop (𝓝 (optimalMoment (readLaw S L) (readLaw D₀ L))) := by
+  change Tendsto (fun n : ℕ => (probability S L n (CandidateError S alternatives L n))^(1/(n:ℝ))) _ _
+  simp_rw [candidate_probability_eq]
+  apply OneSidedRateLimit.family_base_limit _ (circularReadPMF_isPmf S L) _
+    (readLawFamily_all_pmf alternatives L) (readLaw D₀ L)
+  · exact Finset.mem_image.mpr ⟨D₀,hD₀,rfl⟩
+  · intro q hq
+    obtain ⟨D,hD,rfl⟩ := Finset.mem_image.mp hq
+    exact hmax D hD
 
 /-- With a finite family of identifiable alternatives, the probability
 that any competitor ties or beats the truth tends to zero. -/

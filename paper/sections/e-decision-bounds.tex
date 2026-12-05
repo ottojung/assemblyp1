@@ -128,8 +128,9 @@ expression on this support-restricted domain.
 are kernel-checked in \texttt{AssemblyP1.OneSidedMomentBound} in the
 equivalent exponential-base form, with zero base allowed. The support-mismatch
 example below is checked in \texttt{AssemblyP1.OneSidedSupportMismatch}.
-The exact asymptotic large-deviation rate in the following remark still
-uses the classical Cram\'er/Sanov result \parencite{cover2006,tsybakov2009}.}
+The exact asymptotic pairwise and finite-family rates in the following
+remark are kernel-checked in \texttt{AssemblyP1.OneSidedRateLimit},
+in the equivalent exponential-base form, including a zero base.}
 
 \begin{remark}[The sharp one-sided exponent and a support-mismatch example]
 \label{rem:chernoff-sharp}
@@ -145,7 +146,18 @@ for the log-likelihood ratio, including the boundary cases where
 the event is impossible. For a finite competitor family, the exponent
 of its union event is $E_*=\min_D E_+(p_S,p_D)$:
 the probability is between its largest pairwise probability and the
-sum of those probabilities. The finite-$n$ union bound is generally
+sum of those probabilities.
+The formal proof uses the positive common support. If no positively
+weighted read favors the competitor, the error probability is exactly
+the $n$th power of the tied-read mass. Otherwise the common-support
+moment has a finite minimum (allowing its right limit at zero).
+A positive exponential tilt just beyond that minimum gives a positive
+mean log-likelihood ratio; Hoeffding concentration gives a typical set
+of tilted probability at least one half for all sufficiently large $n$.
+Changing measure on this set proves the matching lower exponential
+rate. This proves the root limit of the exact error probabilities without
+an assumed large-deviation theorem. For the finite union the largest
+pairwise base controls both bounds. The finite-$n$ union bound is generally
 loose because the events overlap and polynomial factors are omitted.
 
 The restriction $t\in[0,1]$ in the \emph{symmetric} Chernoff

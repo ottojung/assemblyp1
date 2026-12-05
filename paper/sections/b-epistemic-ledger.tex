@@ -365,14 +365,17 @@ physical-flow correspondence.\par
 The optimized one-sided likelihood-ratio finite-sample bound improves the
 Hellinger bound and reduces to the restricted moment infimum under support
 containment (Proposition~\ref{prop:chernoff-refinement}); the two infima
-can differ. The exact asymptotic rate remains paper-level.
+can differ. The sharp pairwise and finite-family exponential rates
+(Remark~\ref{rem:chernoff-sharp}) are kernel-checked in root-limit form.
 & \LedgerStatus{prop-chernoff-refinement}{kernel} for the exponential-base
-bound, uniform bound, and support comparison.\par
+bound, uniform bound, support comparison and exact rates.\par
 \LeanProof{Headlines}{finite_family_one_sided_bound}\par
 \LeanProof{OneSidedMomentBound}{genome_family_uniform_bound}\par
 \LeanProof{Headlines}{one_sided_base_le_hellinger}\par
 \LeanProof{Headlines}{one_sided_base_eq_restricted}\par
-\LeanProof{Headlines}{one_sided_base_can_strictly_improve}\\
+\LeanProof{Headlines}{one_sided_base_can_strictly_improve}\par
+\LeanProof{Headlines}{pairwise_exact_error_rate}\par
+\LeanProof{Headlines}{finite_family_exact_error_rate}\\
 
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Unrestricted length, optimality certificates and priors}}\\
