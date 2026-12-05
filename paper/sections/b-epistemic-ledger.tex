@@ -290,9 +290,21 @@ equality of read laws (Lemma~\ref{lem:gibbs}).
 & \LedgerStatus{lem-gibbs}{kernel}.\par
 \LeanProof{Headlines}{population_truth_maximizes}\par
 \LeanProof{Headlines}{population_version_true}\par
+\LeanProof{Headlines}{population_version_true_without_bridging}\par
 \LeanProof{ResearchPopulation}{truth_maximizes_population_likelihood}\par
 \LeanProof{Headlines}{population_tie_iff_same_read_law}\par
 \LeanProof{ResearchPopulation}{population_tie_iff_same_read_law}\\
+\addlinespace
+Known length and primitivity alone do not identify the truth: the
+nonrotational primitive genomes in Example~\ref{ex:ABAB} share a read law
+and lack historical bridging at read length two.
+& \LedgerStatus{same-length-population-nonidentifiability}{kernel}; no assumption about tie-breaking.\par
+\LeanProof{Headlines}{same_length_population_nonidentifiability}\par
+\LeanProof{SameLengthPopulationExample}{truth_primitive}\par
+\LeanProof{SameLengthPopulationExample}{alternative_primitive}\par
+\LeanProof{SameLengthPopulationExample}{same_read_law}\par
+\LeanProof{SameLengthPopulationExample}{not_rotation}\par
+\LeanProof{SameLengthPopulationExample}{not_bridged}\\
 \addlinespace
 Complete-spectrum uniqueness under Ukkonen's condition
 (Theorem~\ref{thm:BBT}).
