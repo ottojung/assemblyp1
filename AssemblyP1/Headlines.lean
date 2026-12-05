@@ -1011,6 +1011,9 @@ theorem historical_bridgeable_likelihood_recovery (S : DNAGenome) (L : ℕ)
           readLikelihood S r ≤ readLikelihood D r) ≤
         (n+1:ℝ)^(readSupport S L).card * Real.exp (-(n:ℝ)/(S.len:ℝ))) ∧
     (∀ (B : ℕ) (hG : S.len ≤ B), B < 2*S.len →
+      (∀ (n : ℕ) (r : DNAReadTuple L n), ∃ M : BoundedGenomeClass B,
+        ∀ D : BoundedGenomeClass B,
+          boundedClassLikelihood D r ≤ boundedClassLikelihood M r) ∧
       (∀ n : ℕ, probability S L n (fun r => ∃ D : BoundedGenomeClass B,
         D ≠ boundedRotationClass S B hG ∧
         boundedClassLikelihood (boundedRotationClass S B hG) r ≤
@@ -1023,24 +1026,45 @@ theorem historical_bridgeable_likelihood_recovery (S : DNAGenome) (L : ℕ)
           boundedClassLikelihood (boundedRotationClass S B hG) (readPrefix n x))) ∧
     (Tendsto (fun n => probability S L n (fun r =>
       ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) atTop
-      (𝓝 (if Nonbranching S L then (1:ℝ) else 0))) ∧
-    (¬ Nonbranching S L → Tendsto (fun n => probability S L n (fun r =>
+      (𝓝 (if Function.Injective (S.window (L-1)) then (1:ℝ) else 0))) ∧
+    (¬ Function.Injective (S.window (L-1)) → Tendsto (fun n => probability S L n (fun r =>
       BridgingEvent S L n r ∧ ¬ (∀ D : DNAGenome,
         readLikelihood D r ≤ readLikelihood S r))) atTop (𝓝 1)) ∧
     (∀ β : ℝ, 0 < β → β < geometricPriorLimit →
-      ∀ᵐ x ∂readStream S L,
+      (∀ (n : ℕ) (r : DNAReadTuple L n),
+        0 < ∑' D : GenomeClass, geometricScore β r D →
+        ∃ M : GenomeClass, 0 < geometricScore β r M ∧
+          ∀ D : GenomeClass, geometricPosterior β r D ≤ geometricPosterior β r M) ∧
+      (∀ᵐ x ∂readStream S L,
         (∀ n, 0 < ∑' D : GenomeClass, geometricScore β (readPrefix n x) D) ∧
         ∃ N : ℕ, ∀ n ≥ N, ∀ D : GenomeClass, D ≠ rotationClass S →
           geometricPosterior β (readPrefix n x) D <
-            geometricPosterior β (readPrefix n x) (rotationClass S)) := by
+            geometricPosterior β (readPrefix n x) (rotationClass S))) := by
   have hp := (historical_full_support_iff_p2 S L hL hLG hprim).mp hbridge
-  exact ⟨fun n => historical_bridging_failure_bound S L n hbridge,
+  have hnb : Nonbranching S L ↔ Function.Injective (S.window (L-1)) :=
+    HistoricalCompleteSupport.primitive_nonbranching_iff_distinct_windows S L hL hprim
+  refine ⟨fun n => historical_bridging_failure_bound S L n hbridge,
     fun n hn => (historical_fixed_length_error_bound S L n hL hLG hn).2,
-    fun B hG hB => ⟨fun n => bounded_length_ml_error S B L n hL hp hG hB,
+    fun B hG hB => ⟨fun n r => bounded_length_ml_exists B L n
+      (by have := S.len_pos; omega) r,
+      fun n => bounded_length_ml_error S B L n hL hp hG hB,
       bounded_length_ml_consistency S B L hL hp hG hB⟩,
-    unrestricted_ml_dichotomy S L hL,
-    fun hb => joint_bridging_and_unrestricted_failure S L hL hbridge hb,
-    fun β hβ hm => geometric_map_consistency S L hL hp β hβ hm⟩
+    ?_, ?_, ?_⟩
+  · by_cases hi : Function.Injective (S.window (L-1))
+    · have hn : Nonbranching S L := hnb.mpr hi
+      simpa only [hi, hn, ite_true] using unrestricted_ml_dichotomy S L hL
+    · have hn : ¬ Nonbranching S L := fun h => hi (hnb.mp h)
+      simpa only [hi, hn, ite_false] using unrestricted_ml_dichotomy S L hL
+  · intro hb
+    exact joint_bridging_and_unrestricted_failure S L hL hbridge (fun hn => hb (hnb.mp hn))
+  · intro β hβ hm
+    refine ⟨?_, geometric_map_consistency S L hL hp β hβ hm⟩
+    intro n r hmarg
+    have hgeom : (Fintype.card DNA:ℝ)*β < 1 := by
+      rw [geometricPriorLimit_value] at hm
+      norm_num [DNA]
+      linarith
+    exact LengthPriorMAP.exists_orbit_MAP_of_positive_marginal β hβ hgeom L n r hmarg
 
 /-- Among primitive competitors of arbitrary positive length, a primitive
 truth is determined by its oriented read law exactly when its read support

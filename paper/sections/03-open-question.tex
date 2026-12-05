@@ -1,3 +1,4 @@
+\clearpage
 \section{The unified recovery theorem}
 \label{sec:open}
 
@@ -46,7 +47,8 @@ $(L-1)$-mer, then
 If no such repeat exists, the probability that $S$ is a maximizer
 tends to one. In neither case can $S$ be a unique maximizer:
 $S$ and every positive power of $S$ have identical likelihoods.
-A maximizing finite genome need not exist on all samples.
+Indeed, there exist primitive bridgeable truths and valid samples
+for which no maximizing finite genome exists.
 \item \textbf{Geometric length prior.} For any $0<\beta<1/4$,
 give all nonempty circular DNA rotation classes prior mass
 proportional to $\beta^{|D|}$. The MAP maximum is attained whenever
@@ -56,8 +58,8 @@ recovers $[S]$ uniquely at all sufficiently large sample sizes.
 \end{theorem}
 \begin{proof}
 Lemma~\ref{lem:full-support-bridging-p2} gives the same structural
-hypothesis in every part. Missing a true read type requires missing
-at least one genomic start; the union bound gives the first
+hypothesis in every part. If every start is sampled, the complete support has been observed
+and $H_n$ holds. The union bound on missing a start gives the first
 inequality in (i). Proposition~\ref{prop:bridging-type-bound} gives
 the second, and Theorem~\ref{thm:cex-historical-oriented-extra-support}
 provides the existential counterexample: its truth is primitive
@@ -75,8 +77,8 @@ Part (iv) follows from Proposition~\ref{prop:length-prior-map}.
 The existential finite counterexample and the fixed-truth asymptotic
 conclusions are separate quantifiers; the former is also verified by
 \LeanProof{Headlines}{primitive_complete_support_conjecture_false}.
-The attainment, power-tie, and rate refinements have their own linked
-declarations in Appendix~\ref{app:ledger}.}
+The unrestricted power-tie and non-attainment statements and
+rate refinements have their own linked declarations in Appendix~\ref{app:ledger}.}
 
 This is a contrast for the \emph{same} truth and sequencing law:
 if the truth is primitive, bridgeable, and has a repeated overlap

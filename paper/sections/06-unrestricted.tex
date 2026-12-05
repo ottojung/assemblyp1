@@ -91,7 +91,7 @@ The qualitative dichotomy is kernel-checked in the Lean module
 is checked in \texttt{UnrestrictedNonbranchingML}; the branching rate
 is checked in \texttt{UnrestrictedBranchingRate}.
 The Lean proof of the rate uses an independent discrete
-anti-concentration argument rather than the Fourier proof above.
+anti-concentration argument rather than the Fourier proof in Appendix~\ref{proof:thm:unrestricted-branching-rate}.
 
 The dichotomy concerns the \emph{maximizer property of
 the specified truth}, not unique identification of its
@@ -363,19 +363,7 @@ balanced polytope, primitivity and sample realization of the truth,
 the stated P2 property, and exact multinomial non-attainment are also kernel-checked.
 See the linked declarations in Appendix~\ref{app:ledger}.
 
-\begin{remark}[Sampling instability is the mechanism]
-\label{rem:amplification}
-The variable-length failure is not a coincidence of one word pair. The
-amplification lemmas show that whenever a competitor over-weights an observed
-type ($p_D(w)>p_S(w)$), repeating that type in the sample drives the odds in the
-competitor's favour without bound; symmetrically, a tie ($Q_w=1$) stays a tie
-and a multiplier below one drives the odds to zero. The
-exact-vs-fixed-$N$ distinction matters: the two multipliers differ because the
-fixed-$N$ product moves the $(n-x_i)$ exponents at every other type. The same
-word pair also appears as a reverse-complement variable-length witness; here the
-orientation is fixed by observing every truth type plus an extra $AAA$, so the
-mechanism is observed-multiplicity skew rather than strand collapse.
-\end{remark}
+
 
 The general integral-flow and surrogate-ranking certificates, and the
 spelling-preserving reduction results, are stated and proved in
