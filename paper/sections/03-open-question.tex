@@ -375,7 +375,7 @@ Identifiability
   & primitive-P2, rigidity, or nonbranching hypotheses
   & read laws distinct modulo rotation; spectrum unique
   & kernel-checked for population, rigidity and nonbranching;
-    the full fibre count (Thm.~\ref{thm:fibre-count}) is paper-level\\
+    the fibre count (Thm.~\ref{thm:fibre-count}) is kernel-checked in spelling-count form; BEST evaluation is external\\
 \addlinespace
 Limiting consistency
   & as $n\to\infty$ over $n$ iid reads
@@ -515,6 +515,9 @@ $B_h=\tau_r(c_h)\prod_u(d_u(h)-1)!/\prod_e c_h(e)!$
 does \emph{not} depend on $r$ (by the balanced directed
 Matrix--Tree/BEST identity). The function $\mu$ is the M\"obius
 function. Equivalently $N(c)=\sum_{k\mid g}\varphi(g/k)/(g/k)\cdot B_k$.
+Equivalently, $B_k$ is the number of linear spellings with spectrum $c_k$
+divided by their length. This interpretation permits an independent
+Burnside proof of the totient formula without the graph enumeration.
 The fibre is a singleton modulo rotation iff the support is nonbranching,
 or it branches with $g=1$ and $B_1=1$; if it branches and $g>1$ then
 $N(c)\ge2$. The independent arithmetic verifier and expanded convention audit
@@ -545,6 +548,18 @@ the displayed $P_h$, and summing over $h\mid g$ yields $N(c)$.
 Reordering the divisor sums and using
 $\sum_{d\mid m}\mu(d)/d=\varphi(m)/m$ gives the totient form.
 
+There is also a direct Burnside proof of the totient form. A rotation
+by $j$ positions has order $d=G/\gcd(G,j)$ and fixes precisely the
+words obtained by repeating a length-$G/d$ spelling $d$ times. Such
+a spelling can have spectrum $c$ after repetition exactly when $d$
+divides every entry of $c$, and then the number of fixed words equals
+the number of linear spellings with spectrum $c/d$. There are
+$\varphi(d)$ rotations of order $d$. Dividing the resulting fixed-point
+sum by $G$ and setting $k=g/d$ gives the displayed totient formula
+with $B_k$ the normalized linear spelling count. This argument,
+including the spectrum scaling and the quotient correspondence,
+is verified independently of BEST in Lean.
+
 On nonbranching support every spelling follows a single directed
 cycle, so the fibre has one orbit. If the support branches and
 $g=1$, then $N(c)=B_1$ gives the criterion.
@@ -568,12 +583,16 @@ The Möbius/totient correction here counts primitive
 are related antecedents, not citations for this
 specific primitive-orbit formula.
 \end{proof}
-\statusline{Lean status: partial. The divisor-sum core and
-primitive-spelling construction are \kernelcheck{}; the
-full count is a \mathfact{} whose weighted BEST
-double-counting uses the external BEST theorem
+\statusline{The exact totient orbit formula with $B_k$ interpreted as
+normalized linear spelling counts, its stabilizer-weighted interpretation,
+the restriction to divisors of the spectrum gcd, and the singleton criterion
+are kernel-checked on the actual circular-word rotation quotient. The
+divisor-sum inversion is also kernel-checked. Only the classical graph
+evaluation of $B_k$ in terms of arborescences and degree factorials still
+uses the external BEST/Matrix--Tree theorem
 \parencite{vanAardenneEhrenfest1951,jacksonGoulden1979}.
-The exact declarations appear in \path{docs/verification.md}.}
+See \texttt{AssemblyP1.SpectrumFibreBurnside} and
+\texttt{AssemblyP1.GenomeSpectrumFibre}.}
 
 \begin{remark}[Robust same-length and molecule full-overlap iff criteria]
 \label{rem:robust-iff-criteria}

@@ -32,6 +32,7 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
 | Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
+| Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_fibre_singleton |
 | Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
 | One-sided moment refinement | finite_family_one_sided_bound, one_sided_base_le_hellinger, one_sided_base_eq_restricted, one_sided_base_can_strictly_improve |
 | Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_ML_confidence |
@@ -50,8 +51,9 @@ in the paper has a complete independent Lean proof. In particular:
 - Not-So-Greedy's published reconstruction guarantee is an external
   premise, as are decoder-correctness assumptions in the conditional
   prior-average/conditional-posterior comparisons.
-- The spectrum fibre count is partial: its divisor-sum component is
-  formalized, but its paper proof invokes the external BEST theorem.
+- The exact rotation-class spectrum fibre count with normalized spelling
+  counts and the singleton criterion are kernel-checked. Only the
+  graph-factorial BEST/Matrix--Tree evaluation of the spelling count is external.
 - The finite one-sided Chernoff bound, support restriction and strict support-
   mismatch example are kernel-checked. The exact asymptotic large-deviation
   rate remains paper-level.

@@ -11,6 +11,7 @@ import AssemblyP1.DNABoundedReadModel
 import AssemblyP1.DNAVariableLengthFamily
 import AssemblyP1.OneSidedSupportMismatch
 import AssemblyP1.AAATTSharpness
+import AssemblyP1.GenomeSpectrumFibre
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -33,6 +34,9 @@ Vocabulary:
   boundedClassCount B is their number.
 * primitiveP2LengthBound L is twice the number of (L-1)-letter DNA words.
 * geometricPriorLimit is the normalizability threshold of the length prior.
+* spectrumFibreCard counts same-length rotation classes with the given integer
+  spectrum; spectrumGcd is the gcd of all read counts; levelWeight counts
+  linear spellings at a scaled spectrum divided by their length.
 * moment p q t = ∑ w, p w * (q w / p w)^t; optimalMoment is its infimum
   over strictly positive real t (zero base means infinite exponent).
 
@@ -51,6 +55,7 @@ open SourceFaithfulIs ResearchQuestions ResearchPopulation ResearchStatistics
 open ResearchRecovery ResearchOrientedRigidity ExactReadLikelihood
 open DNAReadModel DNAMolecules StrandCollapsedIdentifiability DNABoundedReadModel
 open FiniteReadRecovery FiniteReadRecoveryGenome OneSidedMomentBound
+open GenomeSpectrumFibre SpectrumFibreBurnside
 open Filter MeasureTheory IidStreamMeasure
 open scoped Classical BigOperators Topology
 
@@ -418,6 +423,25 @@ theorem finite_family_error_bound (S : DNAGenome) (alternatives : Finset DNAGeno
       ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
       ∑ q ∈ readLawFamily alternatives L, hellinger (readLaw S L) q ^ n :=
   ResearchRecovery.finite_family_error_bound S alternatives L n
+
+/-- Exact number of same-length rotation classes with a prescribed complete
+spectrum, using normalized linear spelling counts at the divisor levels. -/
+theorem spectrum_fibre_count (S : DNAGenome) (L : ℕ) :
+    (spectrumFibreCard S L:ℚ) =
+      ∑ k ∈ (spectrumGcd (readCount S L)).divisors,
+        (Nat.totient (spectrumGcd (readCount S L)/k):ℚ)/
+          ((spectrumGcd (readCount S L)/k:ℕ):ℚ) *
+          levelWeight S.len L (readCount S L) k :=
+  spectrumFibre_formula S L
+
+/-- The exact spectrum fibre is a singleton if and only if the support
+does not branch, or the spectrum is gcd-one with normalized count one. -/
+theorem spectrum_fibre_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
+    spectrumFibreCard S L = 1 ↔
+      Nonbranching S L ∨
+        (spectrumGcd (readCount S L) = 1 ∧
+          levelWeight S.len L (readCount S L) 1 = 1) :=
+  spectrumFibre_singleton_iff S L hL
 
 /-- The optimized positive likelihood-ratio moment gives a finite-read
 error bound at least as sharp as the Hellinger bound. -/
