@@ -345,7 +345,7 @@ For a circular genome that is not a whole-genome repeat, the historical
 bridging conditions on its **complete** set of possible reads are equivalent
 to a precise restriction on repeat lengths and how repeats are arranged.
 
-This is Lemma 2.8 of our paper. It is why the next result applies to the same
+This is the complete-support bridging lemma in our paper. It is why the next result applies to the same
 structural class that makes overlap reconstruction possible.
 
 A particular finite sample may not include every possible read. That is
@@ -363,7 +363,7 @@ and its complete set of possible reads satisfies the historical bridging conditi
 - **No length ceiling:** if overlap windows repeat, a wrong genome is strictly more likely with probability approaching one — even while bridging succeeds.
 - **A suitable preference for shorter genomes:** a geometric length prior restores eventual unique recovery by MAP.
 
-*Theorem 3.1, error-free oriented reads at uniformly sampled starts.*
+*The unified recovery theorem, error-free oriented reads at uniformly sampled starts.*
 
 ---
 

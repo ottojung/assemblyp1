@@ -6,8 +6,9 @@ Genome assembly reconstructs a long DNA sequence from short reads. When
 overlap-based reconstruction recovers the true genome, does maximum
 likelihood favor that same genome? [Shomorony et al. (2016)](https://doi.org/10.1093/bioinformatics/btw450)
 posed this question. Our answer is **no, even when the true length is known**.
-The deeper result explains why the very same genome is recovered with a
-length window but can lose with unrestricted length.
+We then determine when likelihood reconstruction succeeds at known length,
+what changes without exact length information, and how Bayesian inference
+can restore reliable recovery.
 
 ## Read the research
 
@@ -15,36 +16,6 @@ length window but can lose with unrestricted length.
 - [Problem and answer](docs/open-problem.md) — the original question, precise model and main theorem.
 - [Programmer presentation](https://ottojung.github.io/assemblyp1/programmers/) and [biologist presentation](https://ottojung.github.io/assemblyp1/biologists/).
 - [Main Lean results](AssemblyP1/MainResults.lean) and [verification index](docs/verification.md).
-
-## Main result: the candidate universe changes the answer
-
-Consider a fixed primitive circular DNA genome S of length G, sampled
-with independent uniform-start, oriented error-free reads of length
-2 ≤ L ≤ G. Suppose its complete read support satisfies the historical
-bridging conditions. Lemma 2.8 proves that this is exactly the intrinsic
-P2 repeat condition for primitive genomes.
-
-Theorem 3.1 compares the same truth and sequencing experiment across
-four candidate universes:
-
-| Candidate universe | Fixed-truth result |
-|---|---|
-| Known length | Finite failure is possible even with bridging and complete observations. The probability of bridging and an incorrect tie or win decays exponentially, up to a polynomial factor. |
-| All lengths ≤ B, where G ≤ B < 2G | Exact ML exists. Wrong ties or wins become exponentially unlikely; eventually unique recovery holds almost surely, without restricting competitor repeat structure. |
-| Unrestricted lengths | If the truth has a repeated (L−1)-mer, bridging and strict ML failure occur jointly with probability approaching one. Without repeated overlap windows, truth maximality tends to one, but powers of the truth always tie. An exact maximizer need not exist. |
-| Geometric length prior | With prior weight β^length per rotation class and 0 < β < 1/4, MAP exists for positive-marginal samples and eventually uniquely recovers the truth almost surely. |
-
-The cutoff below 2G is sharp for unrestricted candidate identifiability:
-doubling a genome preserves its normalized read law. More reads can
-therefore estimate a distribution consistently without recovering the genome.
-A hard length bound or a suitable prior changes the model class, not the reads.
-
-These are fixed-genome asymptotic statements, not a guarantee for growing
-genomes at the bridging threshold. The latter remains a question for future
-research, as do positive strand-collapsed identifiability criteria and
-weaker penalties. The paper distinguishes historical matched-string bridging
-from latent sampled placements, oriented from molecule reads, and exact
-likelihood from the fixed-N binomial surrogate. It is not a practical assembler.
 
 ## A small counterexample
 
@@ -72,6 +43,41 @@ is identifiable despite an unbridgeable maximal triple repeat, whereas
 AACAG and AAGAC at L=2 are indistinguishable. Both directions are
 kernel-checked.
 
+## Unknown length and Bayesian reconstruction
+
+Consider a fixed primitive circular DNA genome S of length G, sampled
+with independent uniform-start, oriented error-free reads of length
+2 ≤ L ≤ G. Suppose its complete read support satisfies the historical
+bridging conditions. The complete-support bridging lemma proves that this is exactly the intrinsic
+P2 repeat condition for primitive genomes.
+
+The unified recovery theorem compares the same truth and sequencing experiment across
+four candidate universes:
+
+| Candidate universe | Fixed-truth result |
+|---|---|
+| Known length | Finite failure is possible even with bridging and complete observations. The probability of bridging and an incorrect tie or win decays exponentially, up to a polynomial factor. |
+| All lengths ≤ B, where G ≤ B < 2G | Exact ML exists. Wrong ties or wins become exponentially unlikely; eventually unique recovery holds almost surely, without restricting competitor repeat structure. |
+| Unrestricted lengths | If the truth has a repeated (L−1)-mer, bridging and strict ML failure occur jointly with probability approaching one. Without repeated overlap windows, truth maximality tends to one, but powers of the truth always tie. An exact maximizer need not exist. |
+| Geometric length prior | With prior weight β^length per rotation class and 0 < β < 1/4, MAP exists for positive-marginal samples and eventually uniquely recovers the truth almost surely. |
+
+The cutoff below 2G is sharp for unrestricted candidate identifiability:
+doubling a genome preserves its normalized read law. More reads can
+therefore estimate a distribution consistently without recovering the genome.
+A hard length bound or a suitable prior changes the model class, not the reads.
+
+A second Bayesian result shows that ML under a uniform prior on a finite
+candidate family is optimal on average among reconstruction rules. The
+comparison with an overlap decoder uses its published success guarantee;
+it does not imply a per-truth or per-sample likelihood guarantee.
+
+These are fixed-genome asymptotic statements, not a guarantee for growing
+genomes at the bridging threshold. The latter remains a question for future
+research, as do positive strand-collapsed identifiability criteria and
+weaker penalties. The paper distinguishes historical matched-string bridging
+from latent sampled placements, oriented from molecule reads, and exact
+likelihood from the fixed-N binomial surrogate. It is not a practical assembler.
+
 ## Formal verification
 
 [MainResults.lean](AssemblyP1/MainResults.lean) begins with the
@@ -83,7 +89,7 @@ nonidentifiability boundaries. The `decay_rate` theorem states exponential
 finite-read recovery against a fixed same-length competitor; `decay_rate_iff_identifiable`
 is the exact simultaneous criterion without a bridging assumption. Both use the
 `ProbabilityOf` binder over actual nonempty samples. The known- and bounded-length recovery
-theorems connect finite and population observations before Theorem 3.1
+theorems connect finite and population observations before the unified recovery theorem
 extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose
 `R.likelihood D`; nonempty finite samples store their size as `R.size`
 with positivity built into the type.

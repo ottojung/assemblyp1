@@ -1,6 +1,3 @@
-\section{Discussion: what remains open}
-\label{sec:discussion}
-
 \subsection{The coverage-threshold regime}
 \label{sec:discussion:proofs}
 The negative deterministic answer and the fixed-truth asymptotics
@@ -8,84 +5,8 @@ in Theorem~\ref{thm:historical-bridgeable-recovery} do not settle the
 joint limit in which genome length, read length, and sample size
 vary together. In particular, the fact that $\Pr_S(H_n)\to1$ for
 each fixed bridgeable truth is not a uniform bound on the
-critical coverage at growing genome sizes. There is a complementary
-prior-average theorem.
-\subsection{Why study maximum likelihood?}
-\label{sec:bayes-rationale}
-
-The optimality of ML under a uniform prior motivates the comparison, but
-does not prove that it selects the true genome for each sample.
-
-\begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
-\label{thm:bayes-optimal}
-Let $\Theta$ be a nonempty finite set of candidate equivalence classes ---
-for us, cyclic-rotation classes of circular genomes --- let $X$ be a finite
-observation space, let $\pi$ be a prior on $\Theta$, and let $P(x\mid\theta)$
-be the correct sampling model. Under \emph{zero-one loss}, in which a rule
-succeeds exactly when it returns the truth's class, a rule choosing
-$\widehat\theta_{\rm MAP}(x)\in\arg\max_\theta\pi(\theta)P(x\mid\theta)$
-maximizes the prior-averaged probability of exact reconstruction among
-all deterministic and randomized rules. If instead $\pi$ is uniform on the
-equivalence classes, MAP and maximum likelihood coincide. When the observation
-is $n$ independent reads from a common model, the conclusion holds at every
-finite sample size $n$.
-\end{theorem}
-
-\begin{proof}
-Put $J(\theta,x)=\pi(\theta)P(x\mid\theta)$. Any randomized rule has
-conditional decision weights $q(\theta\mid x)$ and success probability
-\[
- \sum_x\sum_\theta q(\theta\mid x)J(\theta,x)
- \le \sum_x\max_\theta J(\theta,x),
-\]
-with equality for MAP. Deterministic rules are the special case in which
-$q(\cdot\mid x)$ is a point mass. A uniform prior does not alter the
-likelihood maximizers.
-\end{proof}
-
-
-
-
-\begin{corollary}[Uniform-prior reconstruction at the bridging threshold]
-\label{cor:uniform-prior-bridging}
-Let $\Theta$ be a finite family of circular genome rotation classes with
-a uniform prior. Assume the correct sampling law is used for ML, and that
-the published overlap reconstruction theorem is valid for every member
-of $\Theta$ under the specified experiment. Let $H$ be its success
-certificate (coverage and bridging) evaluated at the random truth and
-its observed reads. For every sample size and every decision rule
-selecting an ML maximizer, including arbitrary randomized tie-breaking
-among maximizers,
-\[
-  \Pr_{\Theta}(\widehat S_{\rm ML}\ne S)
-  \le \Pr_{\Theta}(\widehat S_{\rm NSG}\ne S)
-  \le \Pr_{\Theta}(H^c).
-\]
-Here probabilities average over both the truth class and its reads.
-The result applies in particular to all fixed-length rotation classes
-when the source theorem applies under the experiment.
-\end{corollary}
-\begin{proof}
-Extend the overlap decoder to a total rule on $\Theta$ by returning any
-member of $\Theta$ on inputs where it does not return a valid member.
-On $H$ it must return the true class, so its error is bounded by
-$\Pr_{\Theta}(H^c)$. The uniform-prior ML rule is MAP, and
-Theorem~\ref{thm:bayes-optimal} bounds its average error by that of every
-decoder.
-\end{proof}
-\statusline{\ClaimStatus{cor-uniform-prior-bridging}. The corollary uses
-Bayes optimality and the external reconstruction theorem; it is not a
-pointwise guarantee and does not require ML to be uniquely defined.}
-
-For a sequence of such uniform-prior experiments at growing lengths,
-if coverage and bridging hold with probability tending to one on
-average, so does ML correctness on average. No fixed-truth large-$n$
-limit is needed for this deduction. Uniformity on literal strings
-is not generally uniformity on rotation classes (periodic classes can
-be smaller); nonuniform genome models call for MAP under their actual
-induced prior. Neither this corollary nor a simulation under a uniform
-prior settles the per-genome threshold question in
-Section~\ref{sec:open-questions-final}.
+critical coverage at growing genome sizes. The complementary
+prior-average guarantee was established in Section~\ref{sec:bayes-rationale}.
 
 
 The prior-average result holds at the threshold whenever the
@@ -97,19 +18,17 @@ unique likelihood identification is impossible even when the
 truth is a maximizer; strict failure at growing-length thresholds
 is a separate question. The corresponding MAP and bounded-length
 threshold questions also remain open in general.
-\subsection{Directions beyond the unified theorem}
+\subsection{What remains open}
 \label{sec:open-questions-final}
 
-Theorem~\ref{thm:historical-bridgeable-recovery} is the end point of
-the present investigation: it gives a unified answer for the same
-primitive bridgeable truth under four candidate regimes. The
-finite counterexamples and the observed-only uniqueness theorem
-establish the separate deterministic boundary. Three directions
-would directly extend this answer; none is an unproved lemma
-on which it depends.
+The main results concern fixed, oriented, error-free genomes and
+independent uniform-start reads. The remaining directions extend
+that model or change the asymptotic regime; none is an unproved
+premise of the results above. The first two correspond to Q8
+and Q6 in Appendix~\ref{app:additional-questions}.
 
 \paragraph{Recovery at the bridging threshold (Q8).}
-The theorem keeps $G$ and $L$ fixed. In a sequence of experiments
+The fixed-truth recovery results keep $G$ and $L$ fixed. In a sequence of experiments
 with growing genomes, can a specified estimator recover each
 truth at the read budget where coverage and bridging first
 become likely? The fixed-truth exponential bounds need not
@@ -130,6 +49,15 @@ shows that P2 alone is insufficient for molecule-law
 identifiability even up to rotation and reverse complement.
 A positive structural criterion and its statistical consequences
 would give a genuine analogue of the unified theorem.
+
+\paragraph{Sequencing errors and nonuniform sampling.}
+With sequencing errors, reads need not be windows of the truth;
+the read law becomes a noisy observation channel applied to its
+spectrum. Structural bridging, read-law identifiability, and
+likelihood separation must then be studied under the specified
+channel. Nonuniform starts and variable read lengths also
+change the experiment. The present results are not claims
+about these models.
 
 \paragraph{Weaker length penalties.}
 The geometric prior in Proposition~\ref{prop:length-prior-map}
@@ -254,19 +182,24 @@ conditions to statistical selection without conflating them.
 
 \subsection{Conclusion}
 
-The original bridging question has a negative answer for ordinary
-exact ML, even at known length. At that length, population uniqueness
+The 2016 question has a negative answer for ordinary exact ML,
+even at known length. A reconstruction certificate is not a
+likelihood certificate. Nevertheless, the known-length ML
+problem has a precise positive boundary. At that length, population uniqueness
 and exponential strict finite-sample recovery are equivalent to a
 singleton spectrum fibre. Historical bridging suffices but is not
 necessary. The complete-support equivalence
 identifies the structural condition shared by the positive and
-negative asymptotic results. For primitive bridgeable truths,
-a factor-two length window suffices for consistent recovery.
+negative asymptotic results. For primitive bridgeable truths, a length ceiling strictly
+below twice the true length suffices for consistent recovery.
 For branching truths, removing that constraint and optimizing
 unpenalized likelihood over all finite circles makes strict
 failure typical, although approximately optimal read laws still
-converge. A geometric length prior restores consistent MAP without
-a supplied hard ceiling. These results distinguish reconstruction,
+converge. For the stated primitive-P2 class, a geometric length prior
+restores consistent MAP without a supplied hard ceiling.
+Under a uniform prior on a finite candidate family, ML is
+also optimal on average, whether or not it is correct on a
+particular bridged sample. These results distinguish reconstruction,
 read-law estimation, and genome selection. They apply to the stated
 oriented iid error-free model; the general growing-genome threshold,
 strand-collapsed identifiability, and physical bidirected-flow

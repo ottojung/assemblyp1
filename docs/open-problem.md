@@ -67,10 +67,10 @@ ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
 with identical complete spectra. The spectrum-fibre enumeration and
 graph-factorial criterion in the paper make this distinction exact.
 
-## The unified result (Theorem 3.1)
+## The unified recovery theorem
 
 Fix a primitive truth S of length G and 2 ≤ L ≤ G whose **complete**
-read support satisfies historical bridging. Lemma 2.8 proves that this
+read support satisfies historical bridging. The complete-support bridging lemma proves that this
 is equivalent to the intrinsic P2 repeat condition: no maximal triple
 repeat of length at least L−1 and no strictly interleaved maximal pair
 with both lengths at least L−1. The equivalence includes the historical
@@ -100,7 +100,7 @@ specify the candidate universe or tie convention. Our strict refutations
 resolve the ordinary oriented exact formulation and the other precisely
 specified negative readings; the positive observed-only result has an
 explicit extra constraint. The remaining ambiguity about historical
-intent is not a missing proof of Theorem 3.1. See the paper's referent
+intent is not a missing proof of the unified recovery theorem. See the paper's referent
 appendix and the [archived source audit](../archive/research/source-notes/).
 
 The fixed-truth limit is not the growing-genome coverage/bridging threshold.
@@ -133,7 +133,7 @@ and `same_length_population_identifiability_without_bridging` gives the identifi
 unbridgeable family at every read length L ≥ 2 and genome length G ≥ L+2. The doubled genome marks the sharp length
 boundary; the primitive AACAG/AAGAC pair demonstrates failure of
 identifiability even at known length without bridging. Known- and
-bounded-length statistical recovery lead into Theorem 3.1 and its
+bounded-length statistical recovery lead into the unified recovery theorem and its
 unrestricted-length and geometric-prior contrasts. The technical indexed
 representation remains losslessly accessible.
 

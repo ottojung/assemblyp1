@@ -1,41 +1,49 @@
 \section{Introduction}
 \label{sec:intro}
 
-\subsection{From a genome to a collection of reads}
+\subsection{The question}
+\label{sec:intro:two-questions}
 
-A genome is a sequence of letters from the DNA alphabet $\{A,C,G,T\}$.
-Sequencing does not normally reveal that sequence all at once. Instead, it
-produces many shorter strings, called \emph{reads}, whose original positions
-are unknown. Assembly asks how to recover the sequence from those pieces.
+Genome assembly aims to reconstruct a DNA sequence from shorter
+fragments, called reads. Overlap-based algorithms can recover the
+sequence when enough of its repeated regions are bridged by reads.
+A different approach is to select the genome under which the
+observed reads have the greatest probability (maximum likelihood, or ML).
+When the first
+approach is guaranteed to recover the truth, must the second
+approach favor it too?
 
-We study a deliberately simple model. The genome is circular, so a read can
-wrap around its end. Each read has the same length $L$ and starts at a
-uniformly chosen position; different starts are sampled independently, and
-the letters are read without errors. Unless specified otherwise, we keep
-track of which direction each read was read in. These assumptions isolate
-the mathematical question; they are not a model of every complication of
-real sequencing.
-For example, the circular genome $\texttt{ACGTA}$ has five possible
-length-three reads:
+\textcite[Discussion]{shomorony2016} posed precisely this question
+in their work on the \emph{Not-So-Greedy} algorithm. Our answer is
+\emph{no}, even when the correct genome length is known and every
+true read type has been observed. Theorem~\ref{thm:cex-historical-oriented-extra-support}
+gives an explicit example of an eight-base truth and a same-length
+genome that assigns the observed sample twice its likelihood.
+
+The negative answer raises two natural questions. Does collecting
+more reads make the discrepancy disappear? And if it does not,
+can information about genome length or a prior restore reliable
+reconstruction? We answer these questions in a single error-free
+sequencing model. The decisive distinction is between having a
+particular sample, knowing its underlying read distribution, and
+having increasingly many random reads. A structural reconstruction
+certificate does not in general guarantee that ordinary ML favors the truth.
+
+\subsection{From a genome to a sample}
+
+We use circular genomes over the DNA alphabet $\{A,C,G,T\}$.
+Each read is an oriented length-$L$ window beginning at an
+independent uniformly sampled start. Sequencing is error-free.
+For example, the circle $\texttt{ACGTA}$ has five length-three
+windows:
 \[
-  \texttt{ACG},\quad\texttt{CGT},\quad\texttt{GTA},\quad
-  \texttt{TAA},\quad\texttt{AAC}.
+ \texttt{ACG},\quad \texttt{CGT},\quad \texttt{GTA},\quad
+ \texttt{TAA},\quad \texttt{AAC}.
 \]
-The last two wrap around the end of the written sequence. A sequencing
-experiment could see each of these once, or see some several times and miss
-others entirely. Its output is a \emph{multiset} of reads, not their original
-order around the genome. Since no position is distinguished on a circle,
-we consider two genomes identical if one is a cyclic rotation of the other.
-
-Two questions arise from the same data. \emph{Reconstruction} asks which
-sequence the pieces fit together to form. \emph{Maximum likelihood} asks
-which candidate sequence would have been most likely to generate the
-particular collection of pieces we happened to observe. These are related,
-but they are not the same question. We show that the bridging guarantee for reconstruction does not
-generally extend to likelihood, and identify additional restrictions
-under which the two do agree.
-
-\subsection{Why overlaps sometimes reveal the genome}
+The last two wrap around the written end. An experiment may see
+a word several times and miss others; it returns a multiset,
+not the genomic ordering of its reads. Since no position on
+the circle is distinguished, genomes are compared up to rotation.
 
 When two reads share a long suffix and prefix, that overlap suggests they
 might come from neighboring positions. Trouble arises when a stretch of
@@ -48,37 +56,13 @@ sides, distinguishing its surrounding context. We say that it
 \emph{bridges} that repeat copy. In particular, a length-two repeat
 requires a read of length at least four to be bridged on both sides.
 
-Without enough such context, the difficulty is not merely that a
-particular algorithm is weak. Different genomes can produce exactly
-the same reads with exactly the same probabilities.
+\textcite{shomorony2016} give a reconstruction guarantee based on
+coverage and bridging of triple repeats and interleaved repeat
+pairs. Section~\ref{sec:model} specifies the historical conditions.
+Their sparse overlap graph is not the simple de Bruijn graph
+used below to illustrate why repeats matter.
 
-\begin{example}[Two primitive genomes with the same read law]
-\label{ex:ABAB}
-Consider the circular DNA genomes
-\[
-  S=\texttt{AACAG},\qquad D=\texttt{AAGAC},
-\]
-with read length $L=2$. Neither genome is a rotation of the other and
-both are primitive (their length is prime and neither is constant).
-Both have precisely the five possible reads
-$\texttt{AA},\texttt{AC},\texttt{CA},\texttt{AG},\texttt{GA}$,
-each with probability $1/5$. Thus even infinitely many independent
-length-two reads cannot distinguish the two. Structural ambiguity
-does \emph{not} require a periodic competitor.
-The equal-length ambiguity, primitivity and lack of historical bridging
-are kernel-checked; see \LeanProof{Headlines}{same_length_population_nonidentifiability}
-and the example-specific declarations in Appendix~\ref{app:ledger}.
-\end{example}
-
-The opposite outcome is also possible without bridging.
-The circular genome $\texttt{AAAC}$ at $L=2$ has spectrum
-$AA,AA,AC,CA$, which forces three $A$'s and one $C$, hence a
-unique rotation class. Its three $A$ copies cannot be bridged
-by length-two reads. Proposition~\ref{prop:unbridgeable-identifiability}
-proves this for every $A^mC$ with $m\ge3$. The absence of bridging
-is not itself a criterion for ambiguity.
-
-\subsection{From reads to a graph algorithm}
+\subsubsection{Overlaps and the read graph}
 \label{sec:intro:assembly-operations}
 
 Overlaps turn reconstruction into a graph problem. Return to
@@ -98,24 +82,13 @@ different ways of following its edges can spell different genomes.
 This is why a guarantee about repeats is a useful guarantee about
 reconstruction.
 
-\textcite{shomorony2016} developed an efficient
-\emph{Not-So-Greedy} assembly algorithm using overlaps between observed
-reads. Its graph is different from the teaching example above. Their
-theorem says, roughly, that sufficient read coverage together with
-bridging of certain repeated regions allows that graph to recover the
-true genome uniquely up to rotation. The precise conditions concern
-triple repeats and pairs of interleaved repeats, rather than every
-repeat, and are given in Section~\ref{sec:open}. This is a guarantee
-about reconstructing a sequence from the read strings.
+\subsubsection{Likelihood}
 
-\subsection{Which genome makes the sample most probable?}
-
-The number of times a read occurs in a candidate genome matters to
-likelihood. If a candidate $D$ has length $|D|$, and a length-$L$
-read $w$ occurs at $c$ of its positions, a uniformly sampled read
-equals $w$ with probability $c/|D|$. For independent reads we multiply
-those probabilities. Uniform \emph{start positions} therefore do not
-mean uniform \emph{read strings}.
+If a read $w$ occurs $c$ times in candidate $D$, its probability is
+$c/|D|$. The probability of independent reads is the product of
+their probabilities (for unordered observations there is a common
+multinomial factor). Uniform starts do not imply uniform read
+strings.
 
 Here is a minimal example. Let $S=\texttt{AAC}$ be the true circular
 genome and $D=\texttt{AAAC}$ a competing genome, with $L=2$:
@@ -141,124 +114,189 @@ as the genome's full collection of possible reads.
 This small example illustrates sampling fluctuations, \emph{not} a
 reconstruction theorem: we have not claimed that those one or two reads
 determine $S$. Its exact arithmetic is reproduced by the verifier
-listed in Appendix~\ref{app:reproduction}. We next ask whether repeat bridging eliminates this likelihood ambiguity.
+listed in Appendix~\ref{app:reproduction}. The historical question asks whether bridging eliminates precisely this kind of failure.
 
+\subsection{Three examples that distinguish the questions}
 
-\subsection{The question and the answer}
-\label{sec:intro:two-questions}
+The following genomes will recur throughout the paper.
 
-\textcite[Discussion]{shomorony2016} ask whether their bridging conditions
-for successful reconstruction also guarantee that the maximum-likelihood
-sequence is the true sequence. Our answer is negative even with the correct
-genome length and every true read type observed. Theorem~\ref{thm:cex-historical-oriented-extra-support}
-exhibits the eight-base truth \texttt{AAACCACC} and a same-length competitor
-with twice its likelihood on a bridged sample.
-
-At known length, the exact population and asymptotic answer is
-different: unique population ML and exponentially reliable unique
-finite-sample ML are both equivalent to the complete spectrum having
-only one circular spelling up to rotation
-(Theorem~\ref{thm:known-length-identifiability}).
-Historical bridging is sufficient, but not necessary.
-The observed-only restriction gives a separate positive finite-sample
-result (Corollary~\ref{cor:historical-oriented-same-length}).
-These distinctions provide the known-length answer before considering
-what changes when the genome length is not supplied.
-
-What changes when the candidate universe is enlarged?
-For a primitive circular truth whose complete read support bridges,
-a length ceiling below twice the true length gives eventual unique
-exact-ML recovery. With no ceiling, if the truth has repeated
-overlap windows, it is strictly beaten with probability tending
-to one \emph{while bridging holds}. A geometric length prior restores
-eventual unique MAP recovery. These are consequences of the same structural
-condition (Lemma~\ref{lem:full-support-bridging-p2} and
-Theorem~\ref{thm:historical-bridgeable-recovery}).
-
-Why consider unrestricted length? In the ordinary exact sampling law
-the denominator is the candidate's own length; unrestricted optimization
-is a natural baseline when no length information or penalty is supplied.
-The historical motivation is nevertheless not uniquely specified:
-Medvedev and Brudno's approximation uses an external size estimate,
-and the earlier Not-So-Greedy discussion describes a supplied-length
-graph problem \parencite[\S6.1]{medvedev2009}\parencite[Discussion]{shomoronyPreprint}.
-Our comparison shows why length information or another form of
-regularization can change statistical behavior, rather than asserting
-that the authors intended only the unrestricted model.
-
-\subsection{What the reads determine}
-
-The successive maps
+\paragraph{Bridged but not necessarily most likely.}
+Let $S=\texttt{AAACCACC}$ and $L=3$. On the eight-read sample
 \[
- [S]\longmapsto\spec_L(S)\longmapsto
- p_S=\frac{\spec_L(S)}{|S|}\longmapsto\supp p_S
+ \texttt{AAA},\ \texttt{AAA},\ \texttt{AAA},\ \texttt{AAC},\
+ \texttt{ACC},\ \texttt{CCA},\ \texttt{CAC},\ \texttt{CAA},
 \]
-forget order, absolute scale, and multiplicity, respectively. Two
-different spellings may share a spectrum; a genome and its powers
-always share a read law. A finite sample estimates that law rather
-than revealing the spectrum. The candidate universe determines
-whether the information in the law suffices for recovery.
+historical coverage and bridging hold. Yet
+$\texttt{AAAACACC}$ has twice the exact likelihood.
+The same truth is identifiable at known length and is recovered
+with exponentially increasing reliability as the number of reads
+grows. When length is unrestricted, the probability that it is
+even a likelihood maximizer instead tends to zero
+(Sections~\ref{sec:finite} and~\ref{sec:unrestricted}).
 
-\begin{table}[htbp]
+\begin{example}[Two primitive genomes with the same read law]
+\label{ex:ABAB}
+Consider the circular DNA genomes
+\[
+  S=\texttt{AACAG},\qquad D=\texttt{AAGAC},
+\]
+with read length $L=2$. Neither genome is a rotation of the other and
+both are primitive (their length is prime and neither is constant).
+Both have precisely the five possible reads
+$\texttt{AA},\texttt{AC},\texttt{CA},\texttt{AG},\texttt{GA}$,
+each with probability $1/5$. Thus even infinitely many independent
+length-two reads cannot distinguish the two. Structural ambiguity
+does \emph{not} require a periodic competitor.
+The equal-length ambiguity, primitivity and lack of historical bridging
+are kernel-checked; see \LeanProof{Headlines}{same_length_population_nonidentifiability}
+and the example-specific declarations in Appendix~\ref{app:ledger}.
+\end{example}
+
+\paragraph{Unbridgeable but identifiable.}
+The circle $\texttt{AAAC}$ at $L=2$ has complete spectrum
+\texttt{AA}, \texttt{AA}, \texttt{AC}, \texttt{CA}. These counts force three $A$'s and one $C$,
+and hence a single rotation class. Its three $A$ copies cannot
+be bridged by length-two reads. Nevertheless, known-length ML
+recovers this genome with exponentially small error as reads
+accumulate. Proposition~\ref{prop:unbridgeable-identifiability}
+extends this to $A^mC$ for $2\le L\le m-1$.
+
+These examples separate three properties: the existence of an
+overlap-based certificate for a sample, whether the complete read
+distribution determines the genome in the chosen candidate class,
+and whether the truth maximizes likelihood for that particular
+sample. Absence of bridging does not imply ambiguity.
+
+\subsection{Main results}
+
+At the correct known length, the historical question has a
+negative finite-sample answer, but the truth always maximizes population likelihood and is its unique
+maximizer up to rotation exactly when the complete spectrum has one circular
+spelling up to rotation. The same condition is necessary and
+sufficient for simultaneous exponentially reliable strict ML
+recovery. Complete-support bridging implies it, without being
+necessary. A stronger restriction on candidates, requiring
+exactly the observed read support, gives an additional positive
+finite-sample result whenever the restricted class is nonempty.
+
+If length is not known exactly, the same read distribution
+may come from genomes of different lengths. Doubling a genome
+always preserves its normalized read frequencies. For primitive
+bridgeable truths a length ceiling strictly below twice the
+true length rules out this ambiguity and gives almost-sure
+eventual unique recovery. Without a ceiling, branching of the
+read-support graph causes the truth to lose strictly with
+probability tending to one; even a likelihood maximum may
+fail to exist. Nonbranching truths remain maximizers with
+probability tending to one, but their powers tie.
+
+Bayesian inference offers a way to avoid an arbitrary hard
+ceiling. A suitable summable geometric prior on rotation
+classes ensures that a maximum a posteriori (MAP) estimate exists whenever
+the observations have positive marginal probability. For a primitive truth satisfying the repeat condition P2 defined in
+Section~\ref{sec:model}, it eventually selects the true
+class almost surely. A separate decision-theoretic result
+explains why likelihood is worth studying in the first place:
+under a uniform prior on a finite family and the correct
+sampling law, ML is optimal on average among reconstruction
+rules. This is not a guarantee for each truth or sample.
+Table~\ref{tab:answer-map} compares these conclusions with the
+observed-only and primitive-P2 restrictions.
+
+\begin{table}[!t]
 \centering
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.26\textwidth}@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \toprule
-Candidate universe & Per sample & Fixed truth, $n\to\infty$ & Growing-genome bridging threshold\\
+Candidate class & A particular sample & Exact read law & Increasing reads (fixed truth)\\
 \midrule
 Known length
-& No, even with bridging
-& Exponential unique recovery iff the spectrum fibre is a singleton
-& Per-truth open; uniform-prior average guarantee if bridging succeeds\\
+& Bridging does not guarantee ML success
+& Unique iff the spectrum fibre is a singleton
+& Exponential strict recovery iff the fibre is a singleton\\
 \addlinespace
 Known length, exactly observed support
 & Unique if bridged and feasible
-& Eventually unique for bridgeable full support
-& Unique on the joint bridging and feasibility event\\
+& Same support and length suffice under complete-support bridging
+& Eventually unique for bridgeable full support\\
 \addlinespace
-Lengths $\le B$, $G\le B<2G$
+Length ceiling $G\le B<2G$
 & Can fail
-& Exponential error; eventual unique recovery
-& Per-truth open in general\\
+& Unique for primitive bridgeable truth
+& Exponential error bound; eventual unique recovery a.s.\\
 \addlinespace
 Primitive P2 competitors
 & Can fail (placement example)
-& Exponential error for primitive P2 truth
-& Open in general\\
+& Unique for primitive P2 truth
+& Exponential error for primitive P2 truth\\
 \addlinespace
-Unrestricted lengths
-& No; maximum may not exist
-& Maximality tends to zero if branching, one otherwise; never unique
-& Strict-loss behavior open; unique likelihood recovery impossible\\
+Unrestricted length
+& Can fail; maximum may not exist
+& Never unique: powers have equal law
+& Maximality tends to zero if branching, one otherwise; never unique\\
 \addlinespace
 Geometric length prior (MAP)
-& Exists at positive marginal; no general bridging guarantee
-& Eventual unique MAP for primitive bridgeable truth
-& Open in general\\
+& Attained at positive marginal probability; no general bridging guarantee
+& Same-law nonrotations are longer for primitive P2 truth
+& Eventual unique MAP a.s.\ under that hypothesis\\
 \bottomrule
 \end{tabular}
-\caption{Answer map in the oriented, circular, error-free iid model.
-Here $G=|S|$; the spectrum fibre counts same-length rotation classes
-with the true complete spectrum. Bridgeable means that complete read support satisfies
-historical bridging. In the bounded-length row the fixed truth is primitive
-and bridgeable. For prior-average recovery, the decoder premise and
-uniform prior are essential (Corollary~\ref{cor:uniform-prior-bridging}).
-The threshold column concerns growing genomes; fixed-truth bounds do
-not in general control that regime.}
+\caption{Answer map for the oriented circular iid error-free model.
+$G=|S|$. Bridgeable means that complete read support satisfies
+historical bridging. In the observed-only row the candidate class
+depends on the observed support. The last row describes MAP,
+not a likelihood guarantee. Here a.s.\ means almost surely.
+Fixed-truth limits are not growing-genome coverage thresholds.}
 \label{tab:answer-map}
 \end{table}
 
-\subsection{Organization}
+The exact read law discards absolute multiplicity when genome
+length is unknown:
+\[
+ [S]\longmapsto\spec_L(S)\longmapsto
+ p_S=\frac{\spec_L(S)}{|S|}\longmapsto\supp p_S .
+\]
+The three maps discard genomic order, absolute scale and
+multiplicity respectively. A finite sample only estimates the
+middle distribution. A candidate restriction determines whether
+that distribution suffices for genome identification.
 
-Section~\ref{sec:model} specifies the sampling experiment and relates
-historical bridging to a property of the complete genome.
-Section~\ref{sec:open} states our unified result.
-Sections~\ref{sec:finite}, \ref{sec:population}, \ref{sec:unrestricted},
-and \ref{sec:map-length} develop the four candidate-universe regimes.
-Section~\ref{sec:discussion} distinguishes the settled questions from the
-growing-genome threshold. Detailed proofs, alternative historical
-interpretations, strand-collapsed models, and additional quantitative
-results are in the appendices. Appendix~\ref{app:ledger} links the
-precise Lean declarations and identifies external premises, paper
-proofs, and remaining open questions.
+The interpretation of the historical question deserves care.
+Medvedev and Brudno's approximation uses an external size estimate,
+and the earlier Not-So-Greedy discussion describes a supplied-length
+graph problem \parencite[\S6.1]{medvedev2009}\parencite[Discussion]{shomoronyPreprint}.
+We therefore start with known length, rather than treating
+unrestricted optimization as the only intended formulation.
+The alternative interpretations and their precise boundaries
+are retained in Appendix~\ref{app:referents}.
+
+\subsection{Organization and scope}
+
+Section~\ref{sec:model} sets out the experiment, the historical
+bridging predicate, and likelihood. The main results follow
+three stages: known-length reconstruction (Section~\ref{sec:finite}),
+reconstruction without exact length information
+(Section~\ref{sec:unknown-length}), and Bayesian reconstruction
+(Section~\ref{sec:map-length}). The synthesis in
+Section~\ref{sec:discussion} compares the regimes for the same
+primitive bridgeable truth and separates the results from remaining
+questions.
+
+All asymptotic claims about increasing read numbers keep the genome
+and read length fixed unless stated otherwise. At a growing-genome
+bridging threshold the observed-only class has its conditional
+finite guarantee, and uniform-prior ML has a prior-average guarantee
+under the published decoder premise. Per-truth bounded ML and MAP
+threshold guarantees and unrestricted strict-loss behavior at that
+threshold remain open in general. Unique unrestricted likelihood
+identification is impossible at any sample size.
+The strand-collapsed and sequencing-error experiments require
+additional analysis.
+
+The appendices retain detailed proofs, alternative bridging and
+molecule models, graph correspondences, quantitative refinements
+and additional research questions. Appendix~\ref{app:ledger} is
+the verification ledger, with exact Lean declaration links and
+explicit evidence status for every numbered mathematical result.

@@ -1,6 +1,6 @@
 # The conceptual story behind the programmers' talk
 
-**Current scientific endpoint:** Lemma 2.8 and Theorem 3.1 unify the historical matched-string predicate with P2 and compare bounded ML, unrestricted ML and geometric-prior MAP for the same fixed primitive bridgeable truth. A length ceiling G ≤ B < 2G gives eventual unique recovery; unrestricted branching makes strict failure typical while bridging holds. See [the current answer](../docs/open-problem.md). The remaining notes describe earlier development and may be superseded.
+**Current scientific endpoint:** The complete-support bridging lemma and the unified recovery theorem unify the historical matched-string predicate with P2 and compare bounded ML, unrestricted ML and geometric-prior MAP for the same fixed primitive bridgeable truth. A length ceiling G ≤ B < 2G gives eventual unique recovery; unrestricted branching makes strict failure typical while bridging holds. See [the current answer](../docs/open-problem.md). The remaining notes describe earlier development and may be superseded.
 
 
 ## Shared presentation layout rules

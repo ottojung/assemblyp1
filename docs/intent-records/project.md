@@ -346,3 +346,19 @@ unbridgeable but identifiable family A^mC at L=2. Explain the known-length
 answer before the larger candidate-universe comparison, preserve the
 approved abstract, and distinguish the BBT source statement from what
 is established in the oriented circular rotation-class model.
+
+
+---
+
+$id-5371036829415702
+title: Main text centered on the historical likelihood question
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Reframe the manuscript around known-length maximum likelihood, unknown-length
+maximum likelihood, Bayesian reconstruction, and a final synthesis with open
+questions. Keep the 2016 question as the externally motivated central problem;
+reuse the bridgeable finite witness, ambiguous same-length pair, and identifiable
+unbridgeable example. Preserve the approved abstract, verification ledger,
+numbered mathematical claims and proofs, and all additional research questions.
