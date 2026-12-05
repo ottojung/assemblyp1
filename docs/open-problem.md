@@ -67,25 +67,33 @@ ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
 with identical complete spectra. The spectrum-fibre enumeration and
 graph-factorial criterion in the paper make this distinction exact.
 
-## Exact criteria beyond known length
+## Exact structural criteria beyond known length
 
-For a finite ceiling B ≥ G, unique population ML, exponential strict
-finite-sample recovery, and almost-sure eventual unique ML all hold
-if and only if every candidate of length ≤ B with the true read law
-is a rotation of S. When this fails, the tied competitor persists
-at every sample size. The finite maximum always exists.
+For L ≥ 2, the gcd g of positive read counts determines the shortest
+compatible genome length G/g. Dividing the balanced connected spectrum
+by g preserves balance and support, so this integer spectrum is realized
+by a circular genome. Every same-law genome has length a positive
+multiple of G/g.
 
-For a geometric length prior (0 < β < 1/4), almost-sure eventual
-unique MAP holds if and only if S is the unique shortest rotation
-class having the true read law. Every longer same-law class receives
-strictly smaller prior weight. An equal-length or shorter twin
-ties or beats the truth forever. The prior is summable, and MAP
-exists at positive marginal probability.
+Let N denote the number of same-length rotation classes with the true
+spectrum, calculated by the exact fibre formula in the main paper.
+For a ceiling B ≥ G, population uniqueness, exponential strict ML
+recovery and almost-sure eventual unique ML hold exactly when
+N = 1, g = 1 and B < 2G. Otherwise a fixed competitor ties the truth
+on every sample. A finite maximum always exists for a positive ceiling.
 
-The unbridgeable A^mC family has no same-law nonrotation below
-twice the true length: equality of the C marginal forces competitor
-length to be a multiple of m+1. Hence this family also has the
-bounded ML and MAP guarantees.
+For a geometric length prior (0 < β < 1/4), MAP exists at positive
+marginal probability and almost-sure eventual unique MAP holds exactly
+when N = 1 and g = 1. Thus it recovers the same truths as ML with
+a ceiling equal to G, without knowing G; this equivalence concerns
+eventual unique recovery, not finite-sample rankings or rates.
+If a same-law competitor is shorter or of equal length it ties or
+beats the posterior score forever.
+
+The unbridgeable A^mC family has N = g = 1, so it satisfies all
+three positive criteria. ACAC at L = 2 has N = 1 and g = 2:
+known-length ML can identify it, but MAP favors AC. This illustrates
+the distinct ambiguity in length scale.
 
 ## The unified recovery theorem
 

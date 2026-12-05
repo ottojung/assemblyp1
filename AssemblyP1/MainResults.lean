@@ -4,9 +4,9 @@ import AssemblyP1.Headlines
 # The Most Likely Genome: main results
 
 Start with the historical known-length question, its population formulation
-and the distinction between maximality and uniqueness. Then connect the
-population results to finite-sample recovery and extend to other length
-universes (the unified recovery theorem).
+and the distinction between maximality and uniqueness. The structural
+criteria identify the role of the spectrum fibre and the gcd of read counts;
+statistical and Bayesian results then describe recovery in each universe.
 
 ReadSample S L is nonempty, with size R.size.
 PossiblyEmptyReadSample S L permits zero reads.
@@ -20,12 +20,12 @@ No proof is hidden behind a whole-theorem proposition.
 -/
 namespace AssemblyP1.MainResults
 
-open SourceFaithfulIs ResearchPopulation
+open SourceFaithfulIs ResearchPopulation ResearchStatistics
 open ResearchQuestions
 open PublicReadModel
 open DNAReadModel DNABoundedReadModel ExactReadLikelihood
 open OrientedRigidity RationalBalancedDensity UnrestrictedRationalFlowMax UnrestrictedFlowSupremum
-open GenomeSpectrumFibre
+open GenomeSpectrumFibre SpectrumFibreBurnside
 open scoped Classical BigOperators
 
 /-! ## I. The original question: known length -/
@@ -172,6 +172,43 @@ theorem known_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
 
 /-! ## III. Larger candidate universes and length information -/
 
+/-- Exact spectrum-fibre enumeration in terms of directed weighted
+in-arborescences and degree factorials, for any positive-degree root. -/
+theorem spectrum_fibre_graph_count (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r) :
+    (spectrumFibreCard S L:ℚ) =
+      ∑ k ∈ (spectrumGcd (readCount S L)).divisors,
+        (Nat.totient (spectrumGcd (readCount S L)/k):ℚ)/
+          ((spectrumGcd (readCount S L)/k:ℕ):ℚ) *
+          SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) k) r :=
+  Headlines.spectrum_fibre_graph_count S L hL r hr
+
+/-- The graph-factorial criterion for uniqueness at the truth's length. -/
+theorem spectrum_fibre_graph_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r) :
+    spectrumFibreCard S L = 1 ↔
+      Nonbranching S L ∨
+        (spectrumGcd (readCount S L) = 1 ∧
+          SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) 1) r = 1) :=
+  Headlines.spectrum_fibre_graph_singleton S L hL r hr
+
+/-- The least length compatible with the exact read law is the total
+mass of the gcd-reduced spectrum, and every compatible length is a multiple. -/
+theorem shortest_same_law_length (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
+    (∃ D : DNAGenome, D.len = S.len / spectrumGcd (readCount S L) ∧
+      readLaw D L = readLaw S L) ∧
+    ∀ D : DNAGenome, readLaw D L = readLaw S L →
+      S.len / spectrumGcd (readCount S L) ∣ D.len :=
+  Headlines.shortest_same_law_length S L hL
+
+/-- The exact structural test for identifiability under any length ceiling
+containing the truth: singleton fibre, gcd one, and ceiling below double. -/
+theorem bounded_length_structural_criterion (S : DNAGenome) (L B : ℕ)
+    (hL : 2 ≤ L) (hG : S.len ≤ B) :
+    (∀ D : DNAGenome, D.len ≤ B → readLaw D L = readLaw S L → IsRotation D S) ↔
+      spectrumFibreCard S L = 1 ∧ spectrumGcd (readCount S L) = 1 ∧ B < 2*S.len :=
+  Headlines.bounded_length_structural_criterion S L B hL hG
+
 /-- A primitive bridgeable truth strictly beats all nonrotations shorter
 than twice its length, even when the true length is not supplied. -/
 theorem population_version_unique_bounded_length :
@@ -304,6 +341,25 @@ theorem geometric_prior_recovery_iff_identifiable
       R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
         (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
   Headlines.geometric_prior_recovery_iff_identifiable S L R β hβ hm
+
+/-- A geometric length prior recovers exactly the genomes with a
+singleton complete-spectrum fibre and gcd-one read counts. -/
+theorem geometric_prior_structural_criterion (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hL : 2 ≤ L) (β : ℝ) (hβ : 0 < β) (hm : β < geometricPriorLimit) :
+    (spectrumFibreCard S L = 1 ∧ spectrumGcd (readCount S L) = 1) ↔
+      R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
+        (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
+  Headlines.geometric_prior_structural_criterion S L R hL β hβ hm
+
+/-- Exact asymptotic equivalence: no supplied ceiling is needed by MAP
+to recover the same truths as ML with a ceiling equal to the true length. -/
+theorem geometric_prior_iff_bounded_at_truth (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (β : ℝ) (hβ : 0 < β) (hm : β < geometricPriorLimit) :
+    R.AlmostSurelyEventually (fun _ r => IsUniqueMaximizer
+      (boundedLikelihood S.len r) (boundedRotationClass S S.len le_rfl)) ↔
+    R.AlmostSurelyValidAndEventually (fun _ r => PositiveMarginal β r)
+      (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
+  Headlines.geometric_prior_iff_bounded_at_truth S L R β hβ hm
 
 /-- Geometric length prior: attained MAP and almost-sure eventual unique recovery. -/
 theorem geometric_prior_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)

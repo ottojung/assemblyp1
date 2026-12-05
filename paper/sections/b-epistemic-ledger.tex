@@ -395,6 +395,30 @@ truth is identifiable exactly when its support is nonbranching
 \LeanProof{Headlines}{primitive_population_identifiable_iff_nonbranching}\par
 \LeanProof{ScalarPrimitiveSpellings}{identifiable_iff_nonbranching}\\
 \addlinespace
+The shortest genome compatible with a read law has length $G/g$;
+all compatible lengths are multiples of $G/g$
+(Theorem~\ref{thm:shortest-read-law}).
+& \LedgerStatus{thm-shortest-read-law}{kernel}.\par
+\LeanProof{MainResults}{shortest_same_law_length}\par
+\LeanProof{Headlines}{shortest_same_law_length}\par
+\LeanProof{StructuralLengthIdentifiability}{divided_genome}\\
+\addlinespace
+For a ceiling containing the truth, unique identification is equivalent
+to a singleton fibre, gcd-one spectrum, and a ceiling below $2G$
+(Theorem~\ref{thm:bounded-structural}).
+& \LedgerStatus{thm-bounded-structural}{kernel}.\par
+\LeanProof{MainResults}{bounded_length_structural_criterion}\par
+\LeanProof{Headlines}{bounded_length_structural_criterion}\\
+\addlinespace
+Geometric MAP recovers exactly the truths recovered by ML with
+a true-length ceiling; the structural test is singleton fibre and gcd one
+(Corollary~\ref{cor:map-equivalent-ceiling}).
+& \LedgerStatus{cor-map-equivalent-ceiling}{kernel}.\par
+\LeanProof{MainResults}{geometric_prior_structural_criterion}\par
+\LeanProof{Headlines}{geometric_prior_structural_criterion}\par
+\LeanProof{MainResults}{geometric_prior_iff_bounded_at_truth}\par
+\LeanProof{Headlines}{geometric_prior_iff_bounded_at_truth}\\
+\addlinespace
 The same-length spectrum-fibre count has the stated exact formula
 (Theorem~\ref{thm:fibre-count}).
 & \LedgerStatus{thm-fibre-count}{kernel}; Exact rotation count, graph-factorial BEST evaluation, weighted tree count, primitive-orbit M\"obius terms, and singleton criterion kernel-checked.\par
@@ -403,10 +427,12 @@ The same-length spectrum-fibre count has the stated exact formula
 \LeanProof{GenomeSpectrumFibre}{primitive_iff_free_rotations}\par
 \LeanProof{GenomeSpectrumFibre}{gcd_one_weightedCount}\par
 \LeanProof{Headlines}{spectrum_fibre_singleton}\par
+\LeanProof{MainResults}{spectrum_fibre_graph_count}\par
 \LeanProof{Headlines}{spectrum_fibre_graph_count}\par
 \LeanProof{Headlines}{primitive_spectrum_orbit_count}\par
 \LeanProof{Headlines}{spectrum_fibre_primitive_sum}\par
 \LeanProof{PrimitiveFibreCount}{levelWeight_primitive_sum}\par
+\LeanProof{MainResults}{spectrum_fibre_graph_singleton}\par
 \LeanProof{Headlines}{spectrum_fibre_graph_singleton}\par
 \LeanProof{SpectrumBESTWeights}{treeCount_weight_sum}\par
 \LeanProof{BESTTreePaths}{treeRank_iff_reaches}\par

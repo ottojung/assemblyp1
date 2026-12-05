@@ -89,6 +89,17 @@ non-P2 ambiguous cases. All same-length candidate rotation classes,
 including periodic ones, contribute to the fibre counts. These counts
 are bounded computational evidence, not the proof of the criterion.
 
+The [structural length criteria](../AssemblyP1/StructuralLengthIdentifiability.lean)
+give the shortest compatible length G/g, using divided Eulerian spelling
+and the gcd-one spectrum ray. The exact bounded-length test is N = 1,
+g = 1 and B < 2G (assuming B ≥ G and L ≥ 2); the MAP test is N = 1 and g = 1.
+These are linked in the main text and ledger through
+shortest_same_law_length, bounded_length_structural_criterion,
+geometric_prior_structural_criterion and geometric_prior_iff_bounded_at_truth.
+The exact graph-factorial count and singleton criterion are also promoted
+to MainResults.lean. Classical BEST and Burnside ingredients remain
+attributed; no blanket claim of priority is made for the counting method.
+
 The [exact length and prior criteria](../AssemblyP1/ExactLengthCriteria.lean)
 extend the singleton-fibre theorem to any finite ceiling and to
 unrestricted geometric-prior MAP. The public results are

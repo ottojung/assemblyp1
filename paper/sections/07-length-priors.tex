@@ -23,7 +23,10 @@ A prior gives a different decision rule: maximize the likelihood
 weighted by prior probability. A summable prior guarantees
 attainment at positive marginal probability. For a geometric
 length prior we can characterize exactly which truths are
-recovered in the limit.
+recovered in the limit. The statistical argument uses standard
+weighted likelihood comparisons and summability; we give a
+self-contained countable-class proof to specify the precise
+fixed-truth and tie-breaking convention.
 
 \begin{theorem}[Exact criterion for geometric length-prior MAP]
 \label{thm:geometric-map-exact}
@@ -101,19 +104,42 @@ The Lean module \texttt{LengthPriorMAP} verifies prior
 summability and MAP attainment. The module \texttt{IidStreamMeasure}
 constructs the iid stream model. The first-hit and weighted Hellinger
 arguments are checked in \texttt{CountableMAPConsistency}, and the
-fixed-truth consistency theorem in \texttt{GeometricMAPConsistency}.
+specialized primitive-P2 result in \texttt{GeometricMAPConsistency}.
+The general fixed-truth iff theorem is in \path{ExactLengthCriteria.lean}.
 
 
-The exact condition is therefore that $[S]$ be the unique
-shortest class with its read law. Theorem~\ref{thm:bounded-exact-criterion}
-with $B=G$ gives the very same identifiability test, and
-\LeanProof{ExactLengthCriteria}{map_iff_bounded_at_truth}
-verifies equivalence of the two eventual unique-recovery statements.
-The prior resolves the infinite candidate family by favoring each
-shorter class over a longer same-law class. For a general summable
-prior the corresponding comparison is of prior masses, not lengths.
-These are guarantees about the posterior mode; longer classes
-can retain posterior mass.
+
+\begin{corollary}[Geometric MAP and the true-length ceiling]
+\label{cor:map-equivalent-ceiling}
+Fix a circular truth $S$, $L\ge2$, and the geometric prior above.
+The following are equivalent:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Almost surely the unique MAP estimate is $[S]$ at all
+sufficiently large sample sizes.
+\item ML restricted to genomes of length at most $G=|S|$
+eventually uniquely recovers $[S]$ almost surely.
+\item The complete-spectrum fibre is a singleton and the gcd
+of its positive multiplicities is one.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Both recovery criteria exclude exactly the nonrotations
+of length at most $G$ with the true read law.
+Apply Theorems~\ref{thm:geometric-map-exact},
+\ref{thm:bounded-exact-criterion} and
+\ref{thm:bounded-structural} with $B=G$.
+The equivalences are verified in
+\LeanProof{MainResults}{geometric_prior_iff_bounded_at_truth}
+and \LeanProof{MainResults}{geometric_prior_structural_criterion};
+see also \LeanProof{ExactLengthCriteria}{map_iff_bounded_at_truth}.
+\end{proof}
+
+In terms of eventual unique recovery, a geometric length prior
+recovers exactly the same truths as ML given a ceiling equal
+to the true length, without using that length as an input.
+For a general summable prior the corresponding comparison is
+of prior masses, not lengths. These statements characterize
+the posterior mode; longer classes can retain posterior mass.
 
 \begin{proposition}[Existence and fixed-truth consistency for primitive P2 truths]
 \label{prop:length-prior-map}
@@ -134,16 +160,19 @@ The primitive bridgeable case retains the verified endpoint
 \end{proof}
 
 \paragraph{Implications for assembly practice.}
-In the error-free, uniform-start oriented model, an assembler with
-credible side information about genome length can restrict
-exact likelihood to a length range $G\le B<2G$; under a primitive-P2
-truth this excludes law-equivalent nonrotational competitors and
-gives finite-sample error bounds (Corollary~\ref{cor:length-window-ML}).
-When such a length bound cannot be justified, a geometric prior
-on rotation classes instead ensures an attained MAP estimate and
-fixed-truth consistency under the stated P2 hypothesis
-(Proposition~\ref{prop:length-prior-map}). Both options are instances of the exact read-law criteria and
-apply to the error-free uniform-start model studied here.
+The exact criteria separate the quality of a length estimate from
+the structure of the truth. A hard ceiling below $G$ excludes
+the truth. For a singleton, gcd-one spectrum, every ceiling
+$G\le B<2G$ gives eventual unique recovery; at $B=2G$ the doubled
+genome first becomes available. The upper bound can therefore
+overestimate the true length by almost a factor of two without
+sacrificing identifiability, although finite-sample error bounds
+depend on the ceiling. A geometric prior uses no supplied
+length estimate and has the same fixed-truth asymptotic
+criterion as a ceiling at $G$. For ambiguous spectra or
+nonminimal length scales, neither method guarantees unique
+recovery of the original genome. The conditions are about the
+error-free uniform-start model.
 
 \subsection{Why likelihood is useful: optimality on average}
 \label{sec:bayes-rationale}

@@ -57,12 +57,14 @@ It yields exponential finite-read recovery in a finite
 candidate family (Theorem~\ref{thm:finite-recovery}), but it is not
 by itself a consistency theorem for unrestricted likelihood.
 
-\subsection{From read probabilities to reliable finite-sample recovery}
+\subsection{A standard statistical tool: finite-family recovery}
 
 A finite family of candidates with different read distributions
-can be distinguished with exponentially small error. The following
-general bound is the statistical ingredient of the known-length
-and length-window results. It measures wrong ties as failures.
+can be distinguished with exponentially small error. We use the
+classical square-root likelihood-ratio bound and union bound
+(see, for example, the Hellinger-distance methods in
+\textcite{tsybakov2009}); we include the short argument to fix the
+tie convention and the exact iid observation model.
 
 \begin{theorem}[Exponential maximum-likelihood recovery for a finite family]
 \label{thm:finite-recovery}
@@ -169,105 +171,52 @@ The quotient-cardinality and probability statements are kernel-checked in:\par\n
 \LeanProof{MainResults}{same_length_nonidentifiability_persists}.
 \end{proof}
 
-The equivalence is useful structurally as well as statistically.
-Theorem~\ref{thm:fibre-count} gives an exact count $N(c)$ of
-rotation classes sharing a complete spectrum $c$. Its
-graph-factorial criterion says that the fibre is a singleton
-exactly when the support is nonbranching, or when it branches
-and the positive edge counts have gcd one and the normalized
-BEST count $B_1$ equals one. Thus the criterion is not merely
-a restatement of identifiability: the fibre count gives a
-concrete test. The full orbit count, divisor corrections and
-proof are in Appendix~\ref{app:population-details}.
+\subsection{The exact criterion with a length ceiling}
+\label{sec:bounded-exact}
 
-\subsection{Bridging suffices, but is not necessary}
+The same finite-family argument applies whenever a length ceiling
+keeps the candidate set finite. Here one compares normalized read
+frequencies rather than integer counts.
 
-\begin{corollary}[Historical population uniqueness at known length]
-\label{cor:historical-population-unique}
-Let $2\le L\le G=|S|$, and suppose the complete true read support
-satisfies historical bridging. For every oriented circular candidate
-$D$ with $|D|=G$,
-\[
-  \ellpop_S(D)<\ellpop_S(S)\quad\text{or}\quad D\sim S .
-\]
-No primitivity assumption on $S$ or $D$ is needed.
-\end{corollary}
+\begin{theorem}[Exact criterion for bounded-length ML recovery]
+\label{thm:bounded-exact-criterion}
+Fix $S,L$ and an integer ceiling $B\ge G=|S|$. Let
+$\mathcal C_B$ be all nonempty circular genome rotation classes
+of length at most $B$. The following are equivalent:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item Every $D$ with $|D|\le B$ and $p_D=p_S$ is a rotation of $S$.
+\item The truth uniquely maximizes population likelihood on $\mathcal C_B$.
+\item The probability that $[S]$ is the unique exact ML maximizer
+on $\mathcal C_B$ tends to one exponentially in the number of reads.
+\item Almost surely, $[S]$ is the unique exact ML maximizer for all
+sufficiently long prefixes of the iid read stream.
+\end{enumerate}
+The maximum exists for every sample. If (i) fails, one fixed
+nonrotation in $\mathcal C_B$ ties the truth on every sample, so
+the probability of unique recovery is zero at every sample size.
+\end{theorem}
 \begin{proof}
-By Lemma~\ref{lem:gibbs}, a candidate either has strictly lower
-population log-likelihood or the same normalized read law as the truth.
-In the latter case, equal lengths imply equal complete spectra.
-Historical complete-spectrum rotation uniqueness
-(\LeanProof{HistoricalObservedOnlyUniqueness}{historical_spectrum_rotation},
-including its periodic case) then gives $D\sim S$.
-The combined statement is kernel-checked in
-\LeanProof{Headlines}{population_version_unique}.
+Population likelihood ties are precisely equality of read laws
+by Lemma~\ref{lem:gibbs}. Thus (i) and (ii) are equivalent.
+Under (i), Theorem~\ref{thm:finite-recovery} gives an exponential
+bound on the probability of any wrong tie or win over the finite
+candidate family. The sum of these probabilities is finite,
+so Borel--Cantelli gives (iv). If (i) fails, the competitor
+with the same law has exactly the same likelihood on every sample,
+which precludes (ii), (iii), and (iv). Finiteness and nonemptiness
+give existence of an exact maximum independently of identifiability.
+The population, exponential, and stream statements are verified in
+\LeanProof{MainResults}{bounded_length_population_unique_iff_identifiable},
+\LeanProof{MainResults}{bounded_length_decay_iff_identifiable}, and
+\LeanProof{MainResults}{bounded_length_recovery_iff_identifiable}.
 \end{proof}
 
-\begin{corollary}[Exponential recovery at known length]
-\label{cor:historical-population-decay}
-Under the hypotheses of Corollary~\ref{cor:historical-population-unique},
-fix a candidate $D$ of length $G$. Let $R_m$ be a sample of $m\ge1$
-independent uniform-start reads from $S$. Then
-\[
-  \Pr\bigl(\mathcal L(D;R_m)<\mathcal L(S;R_m)
-             \ \text{or}\ D\sim S\bigr)
-  = 1-O(e^{-cm})
-\]
-for some $c>0$ independent of $m$ (possibly depending on $S,L,D$).
-No primitivity assumption is needed, and the event is not conditioned
-on the realized sample being bridged.
-\end{corollary}
-\begin{proof}
-A rotational candidate satisfies the event surely. Otherwise,
-Corollary~\ref{cor:historical-population-unique} and
-Lemma~\ref{lem:gibbs} give $p_D\ne p_S$.
-The Hellinger affinity $\rho=\sum_w\sqrt{p_S(w)p_D(w)}$ is strictly
-less than one. The pairwise likelihood bound gives failure probability
-at most $\rho^m\le e^{-(1-\rho)m}$. The finite multinomial factor
-cancels from the comparison. The formal probability binder samples
-actual start tuples and the proof transports their law to observed read
-tuples, so repeated strings retain their probabilities.
-See \LeanProof{MainResults}{decay_rate} and
-\LeanProof{Headlines}{decay_rate}.
-\end{proof}
-
-\begin{proposition}[Identifiability without any historical bridging]
-\label{prop:unbridgeable-identifiability}
-For every $2\le L\le m-1$, the circular genome $S=A^mC$
-is primitive and has $|\mathcal F_L(S)|=1$, although its complete
-read support is not historically bridged. No finite realization is
-historically bridged. In particular, unique ML recovery at known
-length has exponentially small failure probability.
-There also exists a positive-probability finite sample with strict
-ML recovery modulo rotation despite the unbridged triple repeat.
-\end{proposition}
-\begin{proof}
-The only occurrence of $C$ prevents a nontrivial whole-genome power.
-At $L=2$ the complete spectrum consists of $m-1$ copies of $AA$
-and one each of $AC,CA$. More generally the first-letter marginal of any complete
-spectrum gives the single-letter counts. Thus every genome in the
-fibre has precisely one $C$ and $m$ copies of $A$, which determines
-its rotation class.
-The word $A^{L-1}$ at starts $0,1,m-L+1$ is a maximal triple repeat:
-the preceding letters are $C,A,A$, and the following letters
-are $A,A,C$. Bridging a length-$(L-1)$ copy requires a read
-of length at least $L+1$, so no length-$L$ read can bridge any copy.
-Theorem~\ref{thm:known-length-identifiability} gives exponential
-recovery. For the finite statement, sample each genomic start once.
-The empirical law then equals $p_S$, so maximizing the exact
-multinomial likelihood is equivalent to maximizing the population
-log-likelihood. Every nonrotation loses strictly by the singleton
-criterion. The particular ordered tuple has probability $(m+1)^{-(m+1)}>0$.
-See \LeanProof{Headlines}{same_length_population_identifiability_without_bridging},
-\LeanProof{UnbridgeableIdentifiability}{maximal_triple_length}, and
-\LeanProof{UnbridgeableIdentifiability}{unbridged_strict_ML_length}.
-\end{proof}
-
-Example~\ref{ex:ABAB} and Proposition~\ref{prop:unbridgeable-identifiability}
-thus show both possibilities without bridging. Historical bridging
-is sufficient, not necessary, for the singleton criterion; absence of
-bridging alone does not decide whether increasing the sample size can
-recover the true rotation class.
+The statistical criteria are consequences of familiar Gibbs,
+Hellinger and Borel--Cantelli arguments
+\parencite{cover2006,tsybakov2009,durrett2019}. The genome-specific
+question is how to recognize the absence of wrong same-law candidates.
+Section~\ref{sec:structure} answers it by counting circular spellings
+and determining the smallest possible length.
 
 \subsection{How unlikely is failure on a bridged sample?}
 
@@ -333,9 +282,6 @@ bridging predicate unchanged and raises its likelihood ratio to a positive
 power of $2$. Thus counterexamples exist at arbitrarily large sample sizes;
 for a fixed truth, their total probability on the bridging event decays.
 
-Together the finite, population and sampling results answer
-the historical question at known length. Ordinary ML can fail
-even on bridged samples, but its strict recovery probability
-approaches one exponentially precisely for identifiable truths.
-The next question is what happens if the correct length is
-not given to the estimator.
+The negative finite answer and the statistical reduction are now
+in place. The next section supplies exact, checkable conditions
+on the genome itself, and explains what bridging contributes.

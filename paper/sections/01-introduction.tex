@@ -170,8 +170,8 @@ sample. Absence of bridging does not imply ambiguity.
 \subsection{Main results}
 
 \paragraph{Does collecting more reads help?}
-At known length, yes, exactly when no other genome of that length
-has the same read frequencies. Complete-support bridging is
+At known length, yes, exactly when no different rotation class of
+that length has the same read frequencies. Complete-support bridging is
 sufficient for this, but the example $\texttt{AAAC}$ shows that
 it is unnecessary. Whenever the frequencies determine the genome,
 the probability of a wrong tie or win decreases exponentially.
@@ -186,9 +186,15 @@ frequencies. Without either restriction, all powers of the truth
 tie; for branching read support the truth also loses strictly
 with probability tending to one.
 
-The 2016 bridging conditions therefore imply the positive
-known-length result and, for primitive truths, the positive
-length-window and prior results. Even the unbridgeable example
+The main structural question is how to recognize these cases.
+We count all rotation classes with a given complete spectrum and
+show that the gcd of the read multiplicities determines the
+shortest possible genome length. These give an exact test:
+known-length recovery requires one spelling class, while bounded
+ML and geometric MAP also require gcd one. For bounded ML the
+ceiling must include the truth and be strictly below twice its
+length. The 2016 bridging conditions imply the known-length test
+and, for primitive truths, the bounded and prior tests. Even the unbridgeable example
 $\texttt{AAAC}$ satisfies all three exact criteria when the ceiling
 is below twice its length. The three examples separate structural
 reconstruction, statistical identifiability, and the ranking of a
@@ -209,8 +215,8 @@ Candidate class & A particular sample & Exact read law & Increasing reads (fixed
 \midrule
 Known length
 & Bridging does not guarantee ML success
-& Unique iff no same-length nonrotation has the same read law
-& Exponential strict recovery iff unique read law in class\\
+& Singleton spectrum fibre
+& Exponential strict recovery iff singleton fibre\\
 \addlinespace
 Known length, exactly observed support
 & Unique if bridged and feasible
@@ -219,8 +225,8 @@ Known length, exactly observed support
 \addlinespace
 Length ceiling $B\ge G$
 & Attained; can fail
-& Unique iff no allowed nonrotation has the same read law
-& Exponential strict recovery iff unique read law in class; eventual unique recovery a.s.\\
+& Singleton fibre, gcd one, $B<2G$
+& Exponential strict recovery and eventual uniqueness a.s.\ iff these hold\\
 \addlinespace
 Primitive P2 competitors
 & Can fail (placement example)
@@ -234,12 +240,12 @@ Unrestricted length
 \addlinespace
 Geometric length prior (MAP)
 & Attained at positive marginal probability; no general bridging guarantee
-& Unique shortest class with the true read law is the criterion
-& Eventual unique MAP a.s.\ iff that criterion holds\\
+& Singleton fibre and gcd one
+& Eventual unique MAP a.s.\ iff these hold\\
 \bottomrule
 \end{tabular}
 \caption{Answer map for the oriented circular iid error-free model.
-$G=|S|$. Bridgeable means that complete read support satisfies
+$G=|S|$. The fibre counts same-length rotation classes; gcd is the greatest common divisor of positive read counts. Bridgeable means that complete read support satisfies
 historical bridging. A primitive bridgeable truth satisfies the ceiling criterion for $G\le B<2G$ and the MAP criterion. In the observed-only row the candidate class
 depends on the observed support. The last row describes posterior modes. Here a.s.\ means almost surely. Asymptotics keep the truth and read length fixed.}
 \label{tab:answer-map}
@@ -267,15 +273,17 @@ are retained in Appendix~\ref{app:referents}.
 
 \subsection{Organization and scope}
 
-Section~\ref{sec:model} sets out the experiment, the historical
-bridging predicate, and likelihood. The main results follow
-three stages: known-length reconstruction (Section~\ref{sec:finite}),
-reconstruction without exact length information
-(Section~\ref{sec:unknown-length}), and Bayesian reconstruction
-(Section~\ref{sec:map-length}). The synthesis in
-Section~\ref{sec:discussion} compares the regimes for the same
-primitive bridgeable truth and separates the results from remaining
-questions.
+Section~\ref{sec:model} sets out the experiment and bridging.
+Section~\ref{sec:finite} answers the historical finite question
+and uses standard statistical bounds to reduce recovery to
+identifiability. Section~\ref{sec:structure} gives the structural
+theory: spectrum-fibre enumeration, length-scale ambiguity,
+bridging, and exact tests across length restrictions.
+Section~\ref{sec:unknown-length} examines unrestricted
+likelihood, including strict overfitting and nonattainment.
+Section~\ref{sec:map-length} treats Bayesian reconstruction;
+Section~\ref{sec:discussion} synthesizes the results and states
+the open questions.
 
 All asymptotic claims about increasing read numbers keep the genome
 and read length fixed unless stated otherwise. At a growing-genome
