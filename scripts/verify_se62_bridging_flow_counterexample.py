@@ -37,11 +37,11 @@ maximum-likelihood maximizer.  Bridging (I_s) does not force it to be one.
 
 The exact section 6.2 bidirected-graph and flow admissibility certificate is a
 separate script: `verify_se62_mb09_bidirected_graph.py` (see
-`docs/section62-mb09-bidirected-graph-audit.md`).  The `d_S` printed here is the
+`archive/research/notes/section62-mb09-bidirected-graph-audit.md`).  The `d_S` printed here is the
 corrected value; an earlier prose table in the note printed `{AAA:2, AAT:2,
 TAA:1}`, which was a start-3 indexing error (the window is TTA, class TAA).
 
-Scope / caveats (see docs/bridging-se62-flow-ml-counterexample.md):
+Scope / caveats (see archive/research/notes/bridging-se62-flow-ml-counterexample.md):
   * The candidate D has length 6 != N = 5.  Section 6.2 does not constrain the
     candidate-flow length; N is the binomial denominator only.
   * The reading is the bidirected (reverse-complement) one, under which reads

@@ -13,7 +13,7 @@ same-length word whose window support is the truth's has exactly the truth's
 spectrum, so the tied maximizers are exactly the rotation classes in the fibre
 of the truth's complete spectrum `c = specCount S`.  Hence tie freedom is
 exactly `N(c) > 1` in the language of
-`docs/exact-same-length-spectrum-fibre-count.md`, and a tie witness is an
+`archive/research/notes/exact-same-length-spectrum-fibre-count.md`, and a tie witness is an
 `I_s`-feasible truth whose spectrum fibre has more than one rotation orbit.
 
 The start set is taken to be `Finset.univ` (one read at every start).  It is the

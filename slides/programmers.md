@@ -24,7 +24,7 @@ Newcomer framing: a fixed circular genome emits iid reads under independent
 uniform starts. ML compares L_n(H)=product_i P_H(R_i), while a posterior also
 needs a prior. Finite samples can reverse the ranking; this is a motivating
 aside, not a defect in ML. The exact-rational AAC/AAAC example and its checked
-figure data are in docs/finite-read-arc-figure-265.md; validation:
+figure data are in archive/research/notes/finite-read-arc-figure-265.md; validation:
 scripts/verify_finite_read_arc_265.py. Rotations induce the same law.
 -->
 
@@ -233,7 +233,7 @@ Read laws (AA,AC,CA,CC): AAC=(1/3,1/3,1/3,0), AAAC=(1/2,1/4,1/4,0).
 Rows are exact products of read probabilities. The second observation has
 positive probability under the truth; it is a finite sampling fluctuation,
 not evidence against likelihood as a decision rule. Exact-rational verifier:
-scripts/verify_finite_read_arc_265.py; source data: docs/finite-read-arc-figure-265.md.
+scripts/verify_finite_read_arc_265.py; source data: archive/research/notes/finite-read-arc-figure-265.md.
 For n>=1, ratio L_n(AAAC)/L_n(AAC)=3^n/2^(2n-a), with a the count of AA;
 this cannot equal 1, so the example has no positive-probability likelihood ties.
 The population / finite-family consistency statements occur later and do not
@@ -545,49 +545,16 @@ proved inferior under the same conditioned decision problem.
 
 ---
 
-# A positive result: what if the genome length is known?
+# What if we only know an approximate length?
 
-Suppose we know the true genome has **length 5**. Our six-letter competitor is excluded. But can **any** valid five-letter assembly beat the truth?
+The same-length observed-only theorem uses both the true length and a
+support restriction. Neither is automatic in ordinary likelihood.
 
-**We proved a general theorem:**
+Can a weaker, approximate size estimate restore reliability as we collect
+more reads, **without restricting the competitor's repeat structure**?
 
-Under the coverage and bridging conditions, if **the truth and every competitor are genuine read-overlap assembly candidates of the same length**, each eligible competitor is merely a **rotation of the true circular genome**.
-
-So **the truth is a maximum-likelihood answer**—indeed, every eligible answer reconstructs the same circle.
-
-<!--
-This is not unrestricted same-length ML on all circular words.
-SameLength62Maximizer.informationFeasible_62_maximizer proves exact
-likelihood domination. Stronger:
-SameLength62Uniqueness.unique_62_maximizer_up_to_rotation says any
-genuine same-length Section 6.2 candidate is a rotation of the truth,
-assuming the full InformationFeasible event at the actual sampled
-starts, both truth and competitor genuine Section 6.2 certificates,
-and 2 <= L <= G. A rotation has identical circular window counts.
-Do not imply that just fixing lengths repairs the original
-unrestricted search over all circular strings.
--->
-
----
-
-# But can we assume that length is known?
-
-In some settings, genome length can be measured or estimated independently. **Our theorem needs its exact value in advance.**
-
-We wanted something stronger: **a guarantee that does not require knowing the answer's length before reconstructing it.**
-
-Could we instead restrict candidates using **properties we can check on each candidate itself**, such as the absence of repeats?
-
-That led us to investigate a different obstacle.
-
-<!--
-A candidate-length restriction is additional knowledge about the
-true genome, not inherently a Bayesian extension. It can be expressed
-through a prior, but the finite same-length theorem is structural.
-The MB09 externally supplied N in its binomial objective is not by
-itself a proof that all candidate lengths equal the true length.
-The same-length theorem needs the additional candidate restriction; known length by itself does not rule out the historical oriented counterexample.
--->
+We will compare all genomes up to a supplied length ceiling with all
+genomes of unrestricted length. A length prior provides a third option.
 
 ---
 
@@ -613,7 +580,7 @@ $$
 
 <!--
 This is the P1 counterexample in
-docs/maximum-likelihood-models-for-genome-assembly.md section 5.
+archive/research/notes/maximum-likelihood-models-for-genome-assembly.md section 5.
 Here L=3 and the two distinct sampled start positions are 0 and 3.
 Truth AABBC has length-2 windows AA,AB,BB,BC,CA; D=AABC has
 AA,AB,BC,CA: each is P1 (no repeated length-2 substring).
@@ -748,7 +715,7 @@ large-deviation exponent of the finite-family exact-ML error (external
 Chernoff/Sanov, NOT kernel-checked). The bound is still not tight at finite n
 (~3.7x the exact error at n=16 on the worked family). Paper
 prop:chernoff-refinement / rem:chernoff-sharp; see backup B3 and
-docs/chernoff-exponent-finite-recovery-265.md. Do not claim a tight finite-n
+archive/research/notes/chernoff-exponent-finite-recovery-265.md. Do not claim a tight finite-n
 bound or that C_* is kernel-checked.
 #265 exact finite-n numbers (2026-10-18): for one explicit finite family of
 binary read laws A=(1/2,1/2), B=(3/4,1/4), C=(1/4,3/4) the finite-n optima are
@@ -766,8 +733,40 @@ read-law model, not the unrestricted genome universe and not MB09. Only the
 abstract Bayes-optimality (FiniteBayesDecision / FiniteMapOptimality) and the
 Hellinger union bound (FiniteReadRecovery) are kernel-checked. Exact verifier
 scripts/verify_minimax_finite_recovery_265.py; paper rem:minimax-sample-size;
-note docs/minimax-finite-recovery-265.md.
+note archive/research/notes/minimax-finite-recovery-265.md.
 -->
+
+---
+
+# One structural condition, four candidate universes
+
+Fix a primitive circular DNA genome of length $G$, and $2\le L\le G$.
+
+**Complete-support historical bridging is equivalent to P2** (the intrinsic repeat bounds). Theorem 3.1 compares this same truth as iid error-free reads accumulate:
+
+- **Known length:** strict finite failure exists; error on the bridging event decays exponentially (up to a polynomial).
+- **All lengths $\le B$, $G\le B<2G$:** exact ML exists and eventually uniquely recovers the truth, almost surely.
+- **Unrestricted lengths:** if overlap windows repeat, bridging and strict ML failure occur jointly with probability tending to one.
+- **Geometric length prior:** MAP exists at positive marginal probability and eventually uniquely recovers the truth.
+
+No P2 condition on competitors is needed for the length-window result.
+
+---
+
+# Why a length window changes everything
+
+For a fixed **branching, bridgeable primitive truth**:
+
+| Candidate universe | As the read count grows |
+|---|---|
+| $G\le B<2G$ | Wrong ties or wins become exponentially unlikely |
+| All positive lengths | Truth-maximality tends to zero, even while bridging succeeds |
+
+At $2G$ the doubled genome has exactly the same read law. Without repeated overlap windows the unrestricted truth-maximality probability instead tends to one, but powers still tie.
+
+**Estimating the read law is not selecting a genome.** Approximate ML can estimate that law consistently even when the truth loses.
+
+*Fixed truth and read length; not a growing-genome coverage-threshold claim. Lemma 2.8 and Theorem 3.1 are Lean-verified.*
 
 ---
 
@@ -814,12 +813,12 @@ generative multiplicity is real (see the ambiguity slide).
 
 The project began with **the 2016 question**—not a predetermined answer.
 
-Four turns shaped the investigation:
+The investigation converged on the candidate universe:
 
 1. **Test the 2016 implication:** find a concrete counterexample.
 2. **Repair the failure:** prove the same-length theorem, then question whether knowing the true length is a satisfactory assumption.
 3. **Look deeper:** test candidate-intrinsic restrictions and identify the effect of finite-sample frequencies.
-4. **Ask what more reads buy us:** prove population uniqueness and finite-read recovery results.
+4. **Compare the same truth across candidate universes:** prove the length-window contrast, unrestricted branching failure, and consistent geometric-prior MAP.
 
 <!--
 The speaker directed the scientific goals and questions.
@@ -903,32 +902,13 @@ formal results. No sorry/admit in the completed proof modules.
 
 ---
 
-# What the investigation established
+# The scientific answer
 
-**We separated the 2016 sentence into two questions.** Question B (unconditional) is answered negatively: the true genome can meet reconstruction conditions while a longer competing genome has greater ordinary likelihood. Question A (conditional) is the reconstruction guarantee itself.
+**Bridging is not a per-sample likelihood guarantee.** The same primitive bridgeable truth is eventually recovered within a length window below twice its length, yet can be strictly beaten with probability approaching one when all lengths compete and overlap windows repeat.
 
-We also clarified what this means statistically: a reconstruction promise is additional information. When it is explicitly given, the conditional posterior identifies the true circular genome class.
+A suitable prior restores consistency. The next mathematical question is the per-truth growing-genome coverage threshold, not a missing proof of our fixed-truth theorem.
 
-Beyond the counterexample, we proved **population ML uniqueness**, **finite-family reliability**, and a **restricted same-length positive theorem**.
-
-The results came from **human-led hypotheses**, parallel AI research, and **Lean-checked mathematics**.
-
-
-<!--
-Question A = conditional feasible-fiber reading (corollary of the published
-reconstruction premise); Question B = unconditional ordinary likelihood.
-The negative witness has oriented reads, variable candidate length.
-Truth is I_s-feasible and ML can rank D higher. Ordinary ML's
-Bayes-optimality is prior-averaged; conditional posterior certainty
-uses extra truth-dependent source-decoder event. P2 population and
-same-length rigidity are distinct independent contributions.
-Also kernel-checked (#338): the reversal-symmetric flow-transport discipline
-for the MB09 §6.2 reading fails on the minimal length-1 mixed-sign self-loop
-(AssemblyP1.Section62ReversalOrbitTransport.symmetric_discipline_refuted) —
-a source-fidelity negative on one specific transport disjunct, with the full
-§6.2 source-graph/objective correspondence open (L1) and no claim that a
-physical orbit flow is a spelled genome.
--->
+[Read the unified theorem and formal proofs](https://github.com/ottojung/assemblyp1)
 
 ---
 layout: end
@@ -939,22 +919,6 @@ layout: end
 **Genome assembly, likelihood, and human-directed AI research.**
 
 <HomeLink label="Choose another audience" />
-
----
-
-# More reads: restricted versus unrestricted
-
-- **Finite identifiable family:** exponential error upper bound and eventual almost-sure recovery.
-- **Unrestricted lengths, branching graph:** truth-maximality probability is $O(n^{-(|E|-|V|)/2})$.
-- **Unrestricted lengths, nonbranching graph:** truth-maximality tends to one exponentially, but periodic copies can tie.
-
-If the full support of a fixed branching truth bridges its repeats, then bridging and strict unrestricted ML failure occur together with probability tending to one.
-
-**Distribution estimation is not genome reconstruction:** approximate ML read laws can converge to the true law even when the true genome loses.
-
-A length restriction or a suitable length prior can restore statistical reliability.
-
-*The dichotomy and finite-family recovery are kernel-checked; see the paper ledger for the additional corollaries. Error-free oriented circular reads.*
 
 ---
 
@@ -1058,7 +1022,7 @@ and $n\ge 64B\ln(N_C/\delta)$ reads suffice for error at most $\delta$.
 
 **Caveats.** The bound is conservative and exponential in $L$; the bound controls the exact-ML **error probability**, not likelihood growth; and per-truth finite-sample success is **not monotone**. The class is primitive-P2, oriented, exact iid reads — not universal ML and not the MB09 product-binomial surrogate. Kernel endpoints: `AssemblyP1.PrimitiveP2LinearSeparation.linear_error_bound` and `linear_confidence_bound` (paper `prop:p2-linear-rate`).
 
-**What is now settled (merged #355).** A uniform rate over the **unrestricted** universe is **false**, not merely open: the theorem's separation hypothesis can fail, so no exponential bound exists there. Inside primitive-P2 the order $1/B$ is sharp; the genuinely open quantitative problem is the *sharp* constant (backup B7 and `docs/restricted-vs-unrestricted-exponent-265.md`).
+**What is now settled (merged #355).** A uniform rate over the **unrestricted** universe is **false**, not merely open: the theorem's separation hypothesis can fail, so no exponential bound exists there. Inside primitive-P2 the order $1/B$ is sharp; the genuinely open quantitative problem is the *sharp* constant (backup B7 and `archive/research/notes/restricted-vs-unrestricted-exponent-265.md`).
 
 <!--
 The explicit n is the algebraic inversion of the kernel-checked union bound
@@ -1106,7 +1070,7 @@ finite-family exact-ML error (standard Chernoff/Sanov; EXTERNAL, not
 kernel-checked). It is still not tight at finite n: on p=(3/4,1/4) with
 competitors (1/4,3/4), (0,1), the bound is ~3.7x the exact error at n=16 and
 the bound/exact ratio grows ~sqrt(n). Paper prop:chernoff-refinement /
-rem:chernoff-sharp; note docs/chernoff-exponent-finite-recovery-265.md; exact
+rem:chernoff-sharp; note archive/research/notes/chernoff-exponent-finite-recovery-265.md; exact
 check scripts/verify_chernoff_finite_recovery_265.py. The kernel-checked
 constant remains rho_* (FiniteReadRecovery). No tight or minimax finite-n
 claim.
@@ -1114,7 +1078,7 @@ claim.
 A=(1/2,1/2), B=(3/4,1/4), C=(1/4,3/4) the tight 99% sizes are n*=85
 (prior-averaged) and n*=87 (minimax-over-truths), so the Hellinger sufficient
 153 stated here is conservative (about 1.8x). See the "Do we actually need
-infinitely many reads?" note and docs/minimax-finite-recovery-265.md; the exact
+infinitely many reads?" note and archive/research/notes/minimax-finite-recovery-265.md; the exact
 numbers are external decision theory, not Lean.
 #355 (merged 2026-10-19): the uniform rate over the UNRESTRICTED universe is
 FALSE, not merely open. A genome and its m-fold repetition share the same

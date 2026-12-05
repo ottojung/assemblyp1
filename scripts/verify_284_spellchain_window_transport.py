@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "AssemblyP1" / "Section62SpellChainWindowTransport.lean"
-DOC = ROOT / "docs" / "section62-spellchain-window-transport-284.md"
+DOC = ROOT / "archive/research/notes/section62-spellchain-window-transport-284.md"
 
 # The L = 5 witness: sx = 01234, m2 = 12341, m1 = 23412, sy = 41200.
 SX = [0, 1, 2, 3, 4]

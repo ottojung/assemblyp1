@@ -7,7 +7,7 @@ The markdown-link checker in `scripts/check-research-docs.py` only sees
 code-span citation can be *labelled* as an unmerged-branch artifact while the
 branch or commit locator printed beside it no longer resolves.  Both defects
 have occurred in this repository: the first is recorded in
-`docs/source-notes/finite-interpretation-universe-audit.md` §6 item 7 (two
+`archive/research/source-notes/finite-interpretation-universe-audit.md` §6 item 7 (two
 notes referenced by live documentation were absent), the second in the same
 register's item 8 (one labelled citation whose branch and commit locator do
 not resolve).
@@ -33,7 +33,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CITATION = re.compile(r"`(?:docs/)?source-notes/([A-Za-z0-9._-]+\.md)`")
+CITATION = re.compile(r"`(?:(?:docs|archive/research)/)?source-notes/([A-Za-z0-9._-]+\.md)`")
 BRANCH = re.compile(r"`((?:analysis|audit|research|source|board|front|"
                     r"integrate|integration|proof|reconcile|review|validate)/"
                     r"[A-Za-z0-9._/-]+)`")
@@ -73,9 +73,10 @@ def objects_present(tokens: list[str]) -> dict[str, bool]:
 
 
 def main() -> int:
-    notes = {p.name for p in (ROOT / "docs/source-notes").glob("*.md")}
+    notes = {p.name for p in (ROOT / "archive/research/source-notes").glob("*.md")}
     md_files = [ROOT / "AGENTS.md", ROOT / "README.md"]
     md_files.extend(sorted((ROOT / "docs").rglob("*.md")))
+    md_files.extend(sorted((ROOT / "archive/research").rglob("*.md")))
 
     resolving, labelled, unlabelled, dead, reported = {}, {}, [], [], []
     for path in md_files:
@@ -137,7 +138,7 @@ def main() -> int:
 
     if unlabelled or dead:
         # The current failure is the recorded defect of
-        # `docs/source-notes/finite-interpretation-universe-audit.md` §6 item 8
+        # `archive/research/source-notes/finite-interpretation-universe-audit.md` §6 item 8
         # (the locator of `se62-revcomp-index-decision.md` does not resolve);
         # it is reported, not repaired, because that note belongs to another
         # front.  Exiting non-zero is the intended signal while it stands.

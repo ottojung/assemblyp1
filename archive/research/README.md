@@ -1,14 +1,10 @@
 # Historical research artifacts
 
-Archived exploratory Lean checks, independent arithmetic and combinatorial
-experiments, mutation audits, and UI acceptance screenshots. They are
-preserved for provenance, not part of the compiled theorem library.
-The main proof sources live in AssemblyP1/ and maintained independent
-verification scripts in scripts/. Historical references have been updated
-to point here.
+**Historical; may be superseded.** See the [current answer](../../docs/open-problem.md) and [verification index](../../docs/verification.md) for authoritative current statements.
 
-Historical paths in existing Lean source comments refer to their original
-repository-root locations. Resolve those paths relative to this directory
-(e.g. scratch94/Probe3.lean is now archive/research/scratch94/Probe3.lean).
-Keeping the existing Lean source bytes intact avoids rebuilding unrelated,
-expensive proof modules merely to update historical comments.
+- [Notes](notes/): prior analyses, issue reports and reviews.
+- [Source notes](source-notes/): historical interpretation audit and provenance.
+- [Literature records](literature/): supporting source material.
+- Exploratory Lean and JavaScript audits, screenshots and scratch work.
+
+Historical paths in existing Lean comments and issue notes refer to their original locations. Git history preserves these locations; the current archive keeps relative Markdown links where possible. The compiled proof library and maintained verifiers stay in their existing directories.

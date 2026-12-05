@@ -2,7 +2,7 @@
 """Cross-variant transfer table for the finite AssemblyP1 statement (issue #216).
 
 The computational half of the implication lattice documented in
-`docs/implication-lattice-216.md`.  Self-contained, exact (`fractions.Fraction`),
+`archive/research/notes/implication-lattice-216.md`.  Self-contained, exact (`fractions.Fraction`),
 deterministic, exits non-zero on any failed assertion.
 
 Sections
@@ -18,7 +18,7 @@ Sections
      is a *negative search result*, not a theorem.
   E. The transfer table, rendered: the candidate-universe inclusion edges and
      the witness x interpretation-cell matrix, so that the prose note
-     `docs/implication-lattice-216.md` quotes this output verbatim.
+     `archive/research/notes/implication-lattice-216.md` quotes this output verbatim.
 
 Objective family (panel = strand convention)
   E      exact multinomial, candidate-intrinsic `N(D)`   (contract Variant E)
@@ -34,8 +34,8 @@ Primary sources
   I. Shomorony, S. H. Kim, T. A. Courtade, D. N. C. Tse, *Information-optimal
     genome assembly via sparse read-overlap graphs*, Bioinformatics 32(17)
     (2016) i494-i502, §2, §3, §5.
-  `docs/ml-formalization-contract.md` (Variants E/A/F),
-  `docs/source-notes/conclusion-semantics-determination.md` (conclusion schemas).
+  `archive/research/notes/ml-formalization-contract.md` (Variants E/A/F),
+  `archive/research/source-notes/conclusion-semantics-determination.md` (conclusion schemas).
 """
 
 import sys
@@ -262,17 +262,17 @@ def spelled(g, x, L, alpha, panel):
 
 DOC_WITNESSES = [
     ('#31 fixed-length exact', 'AAABB', 'AAAAB', 3, [0, 1, 4], 'AB',
-     'docs/fixed-length-exact-counterexample.md'),
+     'archive/research/notes/fixed-length-exact-counterexample.md'),
     ('#32 fixed-length binomial', 'AAACC', 'AAAAC', 3, [0, 1, 4], 'AC',
-     'docs/fixed-length-binomial-counterexample.md'),
+     'archive/research/notes/fixed-length-binomial-counterexample.md'),
     ('#24 free-length exact', 'ACGT', 'ACACGT', 2, [0, 0, 2], 'ACGT',
-     'docs/exact-variant-e-counterexample.md'),
+     'archive/research/notes/exact-variant-e-counterexample.md'),
     ('#43 §6.2 same-length', 'AAATAT', 'AAAAAT', 3, [0, 0, 1, 3, 5], 'AT',
-     'docs/section62-same-length-bidirected-counterexample.md'),
+     'archive/research/notes/section62-same-length-bidirected-counterexample.md'),
     ('#40 §6.2 free-length', 'AAATT', 'AAAATT', 3, [0, 1, 4], 'AT',
-     'docs/bridging-se62-flow-ml-counterexample.md'),
+     'archive/research/notes/bridging-se62-flow-ml-counterexample.md'),
     ('#88 §6.2 dominance', 'AABB', 'ABAB', 2, [1, 3], 'AB',
-     'docs/same-length-exact-ml-88-refutation.md'),
+     'archive/research/notes/same-length-exact-ml-88-refutation.md'),
 ]
 
 NEW_WITNESSES = [

@@ -7,7 +7,7 @@
 // evidence for the *systematic* shape only, never for the refutation.
 // R1_shift_step: forall x y, vtx x = vtx y -> vtx (nextPos x) = vtx (nextPos y).
 // Equivalently: window_{L-1}(x) = window_{L-1}(y)  ==>  S[x+L-1] = S[y+L-1].
-// Transcriptions identical to audit_dichotomy.mjs (verified against the Lean sources).
+// Transcriptions identical to archive/research/audit_dichotomy.mjs (verified against the Lean sources).
 const cyc = (S, G, i) => S[((i % G) + G) % G];
 const vtx = (S, G, L, r) => { const o = []; for (let d = 0; d < L - 1; d++) o.push(cyc(S, G, r + d)); return o.join(""); };
 const nextpos = (G, x) => (x + 1) % G;

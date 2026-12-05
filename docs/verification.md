@@ -1,5 +1,7 @@
 # White-paper verification index
 
+For the short scientific answer, start with [MainResults.lean](../AssemblyP1/MainResults.lean) and [the problem and answer](open-problem.md). Its explicit statements call the unchanged authoritative endpoints in the extended index, [Headlines.lean](../AssemblyP1/Headlines.lean). Historical notes in the [archive](../archive/) may be superseded.
+
 ## Unified historical recovery theorem (December 5, 2026)
 
 [HistoricalCompleteSupport.lean](../AssemblyP1/HistoricalCompleteSupport.lean)
@@ -44,8 +46,7 @@ zero mismatches. This is a regression check, not the proof.
 
 ## Reader entry points: explicit headline statements and shared read models
 
-- [Headlines.lean](../AssemblyP1/Headlines.lean) is the recommended first
-  file. The fixed-DNA theorem signatures expose the hypotheses and conclusion
+- [Headlines.lean](../AssemblyP1/Headlines.lean) is the extended theorem index. The fixed-DNA theorem signatures expose the hypotheses and conclusion
   directly, rather than naming a whole conjecture or concrete witness.
 - [DNAReadModel.lean](../AssemblyP1/DNAReadModel.lean) supplies the common
   likelihood, iid read stream, primitive-P2 length bound and competing laws,
@@ -138,7 +139,7 @@ zero mismatches. This is a regression check, not the proof.
   their matching shared objectives for every candidate. It also proves
   correspondences for the Issue209EAudit score and both oriented rigidity
   and variable-length witness windows.
-- [Legacy/reachability audit](likelihood-model-and-archive-audit.md) records
+- [Legacy/reachability audit](../archive/research/notes/likelihood-model-and-archive-audit.md) records
   the observational model boundary and intentionally preserved historical
   root-level artifacts excluded from the Lean library glob.
 
@@ -237,8 +238,8 @@ Click the source to inspect the exact hypotheses.
 | Bridging-conditioned ML error bound | [ConditionalBridgingError.lean](../AssemblyP1/ConditionalBridgingError.lean): **conditional_wrong_le_affinity_sum** | **Kernel-checked** for any positive-probability conditioning event; see the decision-bounds appendix. |
 | Per-truth finite-sample ML non-monotonicity | [NonmonotonicityWitness281.lean](../AssemblyP1/NonmonotonicityWitness281.lean): **succ_one**, **succ_two**, **success_not_monotone** | [Exact enumeration script](../scripts/verify_nonmonotonicity_witness_281.py). The n=1,2 result is kernel-checked; later tabulated values are independently computed |
 | Strong consistency on a finite identifiable family (eventual a.s. exact-ML selection; P(correct at n) -> 1; no finite n supplied) | [Section 5.6 proposition](../paper/sections/05-population.tex): **prop:strong-consistency** (Section **sec:strong-consistency**) | **Kernel-checked:** [CountableMAPConsistency.lean](../AssemblyP1/CountableMAPConsistency.lean), `ae_finite_ML_consistent` and `finite_ML_error_tendsto_zero`, via Hellinger bounds and Borel–Cantelli on the actual infinite iid stream. Exact mechanism check: [verify_strong_consistency_265.py](../scripts/verify_strong_consistency_265.py) |
-| One-sided likelihood-ratio exponent for finite identifiable families: E_+(p,q)=-ln inf_{t>0} E_p[(q/p)^t], with errors counted on L_q >= L_p, and asymptotic family rate E_* = min_D E_+ | [Decision-bounds appendix](../paper/sections/e-decision-bounds.tex): **prop:chernoff-refinement**, **rem:chernoff-sharp** | **Kernel-checked in exponential-base form** ([OneSidedRateLimit.lean](../AssemblyP1/OneSidedRateLimit.lean)): the symmetric Chernoff information with t in [0,1] is not always sharp for this one-sided event. The AAB/AABB genome example (L=2) has zero error at all positive sample sizes, E_+=infinity, but symmetric Chernoff ln(4/3). The Hellinger rho_* result remains kernel-checked in [FiniteReadRecovery.lean](../AssemblyP1/FiniteReadRecovery.lean). [Revised note](chernoff-exponent-finite-recovery-265.md); [independent verifier](../scripts/verify_chernoff_finite_recovery_265.py) |
-| Exact finite-n minimax/optimal recovery for one explicit read family (`A=(1/2,1/2)`, `B=(3/4,1/4)`, `C=(1/4,3/4)`): prior-averaged `n*=85` and minimax-over-truths `n*=87` for 99%; least-favourable prior + optimally tie-split certificate; kernel-checked Hellinger union bound is conservative (`n=153`) | [Decision-bounds appendix](../paper/sections/e-decision-bounds.tex): **rem:minimax-sample-size** | **Paper-level, classical (EXTERNAL)**: finite Bayes risk, minimax = maximum Bayes risk over priors, Berger 1985; Lehmann & Casella 1998; NOT kernel-checked. Abstract Bayes optimality is kernel-checked ([FiniteBayesDecision.lean](../AssemblyP1/FiniteBayesDecision.lean), [FiniteMapOptimality.lean](../AssemblyP1/FiniteMapOptimality.lean)). Note [minimax-finite-recovery-265.md](minimax-finite-recovery-265.md); exact check [verify_minimax_finite_recovery_265.py](../scripts/verify_minimax_finite_recovery_265.py) |
+| One-sided likelihood-ratio exponent for finite identifiable families: E_+(p,q)=-ln inf_{t>0} E_p[(q/p)^t], with errors counted on L_q >= L_p, and asymptotic family rate E_* = min_D E_+ | [Decision-bounds appendix](../paper/sections/e-decision-bounds.tex): **prop:chernoff-refinement**, **rem:chernoff-sharp** | **Kernel-checked in exponential-base form** ([OneSidedRateLimit.lean](../AssemblyP1/OneSidedRateLimit.lean)): the symmetric Chernoff information with t in [0,1] is not always sharp for this one-sided event. The AAB/AABB genome example (L=2) has zero error at all positive sample sizes, E_+=infinity, but symmetric Chernoff ln(4/3). The Hellinger rho_* result remains kernel-checked in [FiniteReadRecovery.lean](../AssemblyP1/FiniteReadRecovery.lean). [Revised note](../archive/research/notes/chernoff-exponent-finite-recovery-265.md); [independent verifier](../scripts/verify_chernoff_finite_recovery_265.py) |
+| Exact finite-n minimax/optimal recovery for one explicit read family (`A=(1/2,1/2)`, `B=(3/4,1/4)`, `C=(1/4,3/4)`): prior-averaged `n*=85` and minimax-over-truths `n*=87` for 99%; least-favourable prior + optimally tie-split certificate; kernel-checked Hellinger union bound is conservative (`n=153`) | [Decision-bounds appendix](../paper/sections/e-decision-bounds.tex): **rem:minimax-sample-size** | **Paper-level, classical (EXTERNAL)**: finite Bayes risk, minimax = maximum Bayes risk over priors, Berger 1985; Lehmann & Casella 1998; NOT kernel-checked. Abstract Bayes optimality is kernel-checked ([FiniteBayesDecision.lean](../AssemblyP1/FiniteBayesDecision.lean), [FiniteMapOptimality.lean](../AssemblyP1/FiniteMapOptimality.lean)). Note [minimax-finite-recovery-265.md](../archive/research/notes/minimax-finite-recovery-265.md); exact check [verify_minimax_finite_recovery_265.py](../scripts/verify_minimax_finite_recovery_265.py) |
 | Spelling preservation and unsafe overlap deletion | [Section62GlobalSpellingPreservation.lean](../AssemblyP1/Section62GlobalSpellingPreservation.lean): **global_walk_signed_expansion**; [Section62ReductionMismatch.lean](../AssemblyP1/Section62ReductionMismatch.lean): **longer_is_not_spelling_preserving** | Distinguishes graph connectivity from correctly spelled genome sequences |
 
 The AAABCBC → AAAAABC ratio 27 is an independently verified finite
@@ -487,7 +488,7 @@ positive multiplicity ratios {1/2, 1, 2}.
 **Proof status:** [PrimitiveP2LinearSeparation.lean](../AssemblyP1/PrimitiveP2LinearSeparation.lean) kernel-checks **primitiveP2_linear_gap**, **linear_error_bound**, and **linear_confidence_bound**, using the determinant proof in [SmallCountHellinger.lean](../AssemblyP1/SmallCountHellinger.lean). Its optimal constant remains open; the kernel-checked matching de Bruijn
 upper family ([DeBruijnSharpness.lean](../AssemblyP1/DeBruijnSharpness.lean), Proposition prop:p2-linear-sharpness) shows
 that the exponent 1 is sharp even for fixed alphabet size.
-See [proof and scope](primitive-p2-linear-rate.md) and
+See [proof and scope](../archive/research/notes/primitive-p2-linear-rate.md) and
 [independent small-profile regression](../scripts/verify_p2_linear_rate.py).
 
 ## Primitive-P2 strand-collapsed molecule-class ambiguity (GitHub #422)
@@ -497,8 +498,8 @@ The kernel-checked Proposition
 for each read length L>=2 the two primitive, maximal-repeat-P2
 circles A^L C T^(L-1) and A^L G T^(L-1) are not dihedrally
 equivalent but have the same length-L reverse-complement-class
-law. See [precise model and general proof](rc-p2-molecule-ambiguity.md),
-[physical-RC likelihood source audit](physical-rc-likelihood-source-audit-422.md),
+law. See [precise model and general proof](../archive/research/notes/rc-p2-molecule-ambiguity.md),
+[physical-RC likelihood source audit](../archive/research/notes/physical-rc-likelihood-source-audit-422.md),
 and [exact small-size regression](../scripts/verify_rc_p2_ambiguity.py)
 for L=2..12. [StrandCollapsedIdentifiability.lean](../AssemblyP1/StrandCollapsedIdentifiability.lean)
 proves the general construction for every L>=2, with primitive P2,

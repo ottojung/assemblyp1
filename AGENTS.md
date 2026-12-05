@@ -4,15 +4,18 @@ This repository is a mathematical research project with a Lean verification boun
 
 ## Current research state (December 2026)
 
-The versioned v1.7.0 paper was published on December 4, 2026. The owner
-subsequently prioritized approachable final statements and fully end-to-end
-proofs over new mathematical exploration. Formulate general research questions
-as independent propositions, prove or negate them directly, and map the paper's
-scientific claims to their authoritative final declarations. Keep concrete
-witnesses as supporting proofs. Audit the entire paper and explicitly distinguish
-external premises, partial proofs, and verified computations from completed
-proofs. The approved abstract stays unchanged. Follow the owner's scope and the
-shared five-agent pool constraints in the intent records.
+The mathematical milestone is the unified fixed-truth recovery theorem
+(Theorem 3.1) and its complete-support bridging equivalence (Lemma 2.8).
+The current priority is publication readiness: keep the public answer in
+README, docs/open-problem.md, the manuscript, both decks, and
+AssemblyP1/MainResults.lean synchronized. Headlines.lean is the extended
+index; maintain original formal endpoints and proof links.
+The approved abstract remains unchanged. Historical notes and experiments
+are under archive/ and may be superseded; current operational documents
+and intent records remain under docs/. Do not turn open research directions
+into requirements for this milestone. Follow the owner's scope and the
+five-agent pool constraints in the intent records when research is open
+and actionable.
 
 ## Lean
 

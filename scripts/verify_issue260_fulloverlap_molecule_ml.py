@@ -7,7 +7,7 @@ length** (`|D| = |S| = G`), reverse-complement **molecule** domain.
 This script recomputes from scratch, with exact integer/rational arithmetic and
 no trust in the Lean output, the finite facts behind
 `AssemblyP1/FullOverlapMoleculeML.lean` and
-`docs/issue260-full-overlap-molecule-ml.md`:
+`archive/research/notes/issue260-full-overlap-molecule-ml.md`:
 
   * the reverse-complement molecule-class spectrum of a circular word;
   * the *strict* (source-faithful §6.2) candidate set for a truth: spelled

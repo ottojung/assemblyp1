@@ -3,7 +3,7 @@
 
 This is the quantitative companion to the paper's Remark
 `rem:minimax-sample-size` in `paper/sections/03-open-question.tex` and to the
-note `docs/minimax-finite-recovery-265.md`.  It computes, from scratch and with
+note `archive/research/notes/minimax-finite-recovery-265.md`.  It computes, from scratch and with
 exact rational arithmetic, the *tight* finite-n recovery numbers for the single
 explicitly specified finite distinguishable family
 

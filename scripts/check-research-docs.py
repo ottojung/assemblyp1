@@ -14,6 +14,10 @@ REQUIRED = [
     "AGENTS.md",
     "README.md",
     "docs/open-problem.md",
+    "docs/README.md",
+    "docs/verification.md",
+    "archive/README.md",
+    "AssemblyP1/MainResults.lean",
     "docs/formalization-plan.md",
     "docs/research-orchestration.md",
     "docs/skills/README.md",
@@ -57,6 +61,8 @@ def check_skill_index(errors: list[str]) -> None:
 def check_markdown(errors: list[str]) -> None:
     markdown_files = [ROOT / "README.md", ROOT / "AGENTS.md"]
     markdown_files.extend(sorted((ROOT / "docs").rglob("*.md")))
+    markdown_files.extend(sorted((ROOT / "archive").rglob("*.md")))
+    markdown_files.extend([ROOT / "paper/README.md", ROOT / "slides/README.md", ROOT / "scripts/README.md"])
 
     for path in markdown_files:
         if not path.exists():

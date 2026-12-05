@@ -25,7 +25,7 @@ object, is threefold:
 Everything is exact (`fractions.Fraction` / integers).  The script exits non-zero on
 any failed assertion and prints no claim it does not check.
 
-Model (each assumption is quoted in docs/section62-nonspelled-flow-domain.md):
+Model (each assumption is quoted in archive/research/notes/section62-nonspelled-flow-domain.md):
 
   A1  Vertices are read *molecule classes*: `min(w, rc w)` on {A,T}.  [MB09 3.1, 4.1]
   A2  Edges are bidirected overlaps of length in [o_min, L) between the two strands

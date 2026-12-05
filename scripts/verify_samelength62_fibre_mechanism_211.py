@@ -6,7 +6,7 @@ for an information-feasible truth every same-length word with the truth's window
 support has the truth's spectrum.  So the tied maximizers of the exact
 same-length Medvedev-Brudno objective are exactly the rotation classes in the
 fibre of the truth's complete spectrum `c = specCount S` -- the same fibre that
-`docs/exact-same-length-spectrum-fibre-count.md` counts with the BEST theorem.
+`archive/research/notes/exact-same-length-spectrum-fibre-count.md` counts with the BEST theorem.
 A second tied genome exists iff that fibre has at least two rotation orbits.
 
 This script tests the reduction that would close the uniqueness reading:

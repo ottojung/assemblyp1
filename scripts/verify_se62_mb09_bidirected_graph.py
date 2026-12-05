@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Exact, source-faithful audit certificate for the PR #39 witness
-(`docs/bridging-se62-flow-ml-counterexample.md`) against the *actual*
+(`archive/research/notes/bridging-se62-flow-ml-counterexample.md`) against the *actual*
 Medvedev-Brudno (2009) section 6.2 construction.
 
 What is built and checked here (no support-equality or `x <= d` assumption is

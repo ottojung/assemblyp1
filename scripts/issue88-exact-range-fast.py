@@ -25,7 +25,7 @@ subsets each), for **both** bridging readings.
 `--bridge canonical` (default) uses the canonical single-lift span condition
 `SourceFaithfulIs.BridgesCopy`; `--bridge endpoint` uses the weaker
 pre-migration endpoint-only reading, kept only so that
-`docs/bridging-lift-audit.md` can quote both sets of counts.
+`archive/research/notes/bridging-lift-audit.md` can quote both sets of counts.
 
 Usage: exact_range_fast.py [G] [alphabet] [nmax] [Lmin] [Lmax] [--bridge canonical|endpoint]
 """

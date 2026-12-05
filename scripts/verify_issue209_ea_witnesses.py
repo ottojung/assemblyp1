@@ -26,7 +26,7 @@ and then checks, for each witness in `docs/`:
   4. duplicate-read (parametric) families;
   5. bounded searches over the relevant candidate universe;
   6. the parameters needed by the unparameterized "read-tiled" witness row in
-     `docs/source-notes/same-length-witnesses-candidate-set-inclusion.md`.
+     `archive/research/source-notes/same-length-witnesses-candidate-set-inclusion.md`.
 
 Everything here is *evidence* (exact rational arithmetic and exhaustive finite
 computation).  Nothing in this script is a proof.  The proof obligations are
@@ -419,7 +419,7 @@ def main():
     cand = Circ("ACACGT")
     obs = {("A", "C"): 2, ("G", "T"): 1}
     report_witness(
-        "ACGT -> ACACGT (issue #24 / docs/exact-variant-e-counterexample.md)",
+        "ACGT -> ACACGT (issue #24 / archive/research/notes/exact-variant-e-counterexample.md)",
         truth, cand, 2, [0, 0, 2], obs,
     )
 
@@ -430,7 +430,7 @@ def main():
     cand = Circ("AAAAB")
     obs = {("A", "A", "A"): 1, ("A", "A", "B"): 1, ("B", "A", "A"): 1}
     report_witness(
-        "AAABB -> AAAAB (issue #31 / docs/fixed-length-exact-counterexample.md)",
+        "AAABB -> AAAAB (issue #31 / archive/research/notes/fixed-length-exact-counterexample.md)",
         truth, cand, 3, [0, 1, 4], obs, N_external=5,
     )
     print()
@@ -460,7 +460,7 @@ def main():
     cand = Circ("AAAAC")
     obs = {("A", "A", "A"): 1, ("A", "A", "C"): 1, ("C", "A", "A"): 1}
     report_witness(
-        "AAACC -> AAAAC (issue #32 / docs/fixed-length-binomial-counterexample.md)",
+        "AAACC -> AAAAC (issue #32 / archive/research/notes/fixed-length-binomial-counterexample.md)",
         truth, cand, 3, [0, 1, 4], obs, N_external=5,
     )
 

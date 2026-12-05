@@ -2,7 +2,7 @@
 """Uniform-strand-convention search: bridging `I_s` vs. maximum-likelihood.
 
 Read-only-packet reproducibility script for the note
-`docs/source-notes/uniform-strand-convention-search-2026-09-20.md`.
+`archive/research/source-notes/uniform-strand-convention-search-2026-09-20.md`.
 
 Two strand conventions are implemented end-to-end, never mixed:
 
@@ -36,9 +36,9 @@ objectives apart:
     witness cross-checks only.  The bounded searches are NOT run under this
     objective.
 
-See `docs/ml-formalization-contract.md` (Variant E vs Variant A),
-`docs/source-notes/mb-formulation-referent-reconciliation.md` §2.1-2.2, and
-`docs/source-notes/mb09-se61-index-orientation-resolution.md`.
+See `archive/research/notes/ml-formalization-contract.md` (Variant E vs Variant A),
+`archive/research/source-notes/mb-formulation-referent-reconciliation.md` §2.1-2.2, and
+`archive/research/source-notes/mb09-se61-index-orientation-resolution.md`.
 
 Bridging `I_s` is always the source predicate on the plus-strand placement:
 a read [r, r+L) bridges a copy [t, t+ell) iff, on the integer lift,

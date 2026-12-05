@@ -390,8 +390,10 @@
       <p class="kicker">AssemblyP1 · genome assembly from short reads</p>
       <h1>When does reconstructing a genome from its reads agree with maximum likelihood?</h1>
       <p class="lede">
-        One research project, two presentations of the same proved results.
-        Choose the path that fits you.
+        Even with the correct genome length, bridging does not guarantee maximum likelihood.
+        The same bridgeable primitive genome can be recovered with a length window,
+        yet can lose without one when overlap windows repeat.
+        Choose either presentation of the same mathematical answer.
       </p>
 
       <svg
@@ -437,13 +439,13 @@
         <h2>For programmers</h2>
         <p class="blurb">
           The mathematics of reconstruction versus maximum likelihood — finite
-          counterexamples, rigidity, uniqueness — and how a multi-agent
-          research system found, checked, and integrated the results.
+          counterexamples, the bounded-versus-unrestricted length theorem, and
+          how the results were formally verified.
         </p>
         <ul class="inside" aria-label="Inside the programmers' deck">
           <li>Kernel-checked Lean proofs</li>
           <li>Agents, orchestration &amp; CI</li>
-          <li>Issue-by-issue engineering case studies</li>
+          <li>Length bounds, unrestricted ML &amp; MAP</li>
         </ul>
         <span class="cta"><span>Start the programmers' deck <span aria-hidden="true">→</span></span></span>
       </a>
@@ -462,15 +464,15 @@
         </p>
         <ul class="inside" aria-label="Inside the biologists' deck">
           <li>Repeats, reads &amp; reconstruction</li>
-          <li>Proved finite results &amp; structural rigidity</li>
-          <li>Population likelihood &amp; uniqueness</li>
+          <li>Why knowing the length is not enough</li>
+          <li>When more reads help — and when they do not</li>
         </ul>
         <span class="cta"><span>Start the biologists' deck <span aria-hidden="true">→</span></span></span>
       </a>
     </main>
 
     <footer>
-      <p><a href="./assemblyp1-white-paper.pdf">Read the white paper (PDF)</a></p>
+      <p><a href="./assemblyp1-white-paper.pdf">Read the white paper (PDF)</a> · <a href="https://github.com/ottojung/assemblyp1/blob/main/docs/open-problem.md">Problem and answer</a> · <a href="https://github.com/ottojung/assemblyp1/blob/main/AssemblyP1/MainResults.lean">Formal results</a></p>
       <p>
         AssemblyP1 is a mathematical research project with a Lean verification
         boundary. These are two independent presentations of the same results.

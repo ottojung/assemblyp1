@@ -35,7 +35,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = ROOT / "AssemblyP1" / "Section62VisitTransport.lean"
-DOC = ROOT / "docs" / "section62-visit-transport-284.md"
+DOC = ROOT / "archive/research/notes/section62-visit-transport-284.md"
 
 # The cascade instance: observed reads of length 5 over {0,...,4}.
 SX = [0, 1, 2, 3, 4]

@@ -2,7 +2,7 @@
 """Verification harness for issue #208's source-interpretation audit.
 
 Reproduces every *mathematical* claim in
-`docs/source-notes/finite-interpretation-universe-audit.md` with exact
+`archive/research/source-notes/finite-interpretation-universe-audit.md` with exact
 rational arithmetic, and separates it from the bounded-search claims.
 
 Groups
@@ -38,8 +38,8 @@ Groups
    reported as passing).
 
 7. The same census also locates the quotations used by the two referent notes
-    `docs/source-notes/shomorony-ml-quantifier-sequence-resolution.md` and
-    `docs/source-notes/shomorony-mb-formulation-referent-reconciliation.md`
+    `archive/research/source-notes/shomorony-ml-quantifier-sequence-resolution.md` and
+    `archive/research/source-notes/shomorony-mb-formulation-referent-reconciliation.md`
     (accepted-text Hamiltonian framing, the preprint's GHC-of-desired-length
     target, and Bresler-Bresler-Tse 2013 Theorem 1), and runs a **negative
     control**: fabricated, cross-source and one-word-wrong passages must *not*
