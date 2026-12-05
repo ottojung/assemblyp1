@@ -25,6 +25,12 @@
 - [StrandCollapsedIdentifiability.lean](../AssemblyP1/StrandCollapsedIdentifiability.lean)
   proves the full all-read-length primitive-P2 ambiguity construction.
   Its normalized observation law is separate from the physical circuit model.
+- [DNAVariableLengthFamily.lean](../AssemblyP1/DNAVariableLengthFamily.lean)
+  proves the entire variable-length family for every additional sample count,
+  with exact ratios, complete bridging, empirical-law attainment, and the
+  nonunique maximum at zero excess. [FullOverlapSpelling.lean](../AssemblyP1/FullOverlapSpelling.lean)
+  proves that a genome whose support is exactly observed admits a genuine
+  spanning unit-advance raw overlap spelling.
 - [ResearchQuestions.lean](../AssemblyP1/ResearchQuestions.lean) states the
   general deterministic conjectures and positive observed-only formulation.
   A sample contains actual truth start positions, and the read tuple, observed

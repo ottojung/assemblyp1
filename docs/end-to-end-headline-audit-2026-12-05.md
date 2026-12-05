@@ -24,6 +24,7 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Historical bridging, unrestricted and known length | original_conjecture_false, known_length_conjecture_false |
 | Complete/partial observed support, raw overlap, surrogate score | complete_support_conjecture_false, partial_support_conjecture_false, raw_overlap_conjecture_false, known_length_binomial_conjecture_false |
 | Actual placements and relation to historical bridging | placement_known_length_conjecture_false, placement_binomial_conjecture_false, bridging_predicates_incomparable |
+| Infinite variable-length reversal | infinite_variable_length_failure |
 | Positive restricted oriented recovery | observed_only_recovery, historical_connected_support_complete, oriented_circuit_recovery |
 | Physical-molecule circuit refutations | molecule_conjecture_false, molecule_per_occurrence_conjecture_false, molecule_binomial_conjecture_false, molecule_per_occurrence_binomial_conjecture_false, variable_length_molecule_conjecture_false, variable_length_molecule_binomial_conjecture_false |
 | Population maximality and identifiability | population_truth_maximizes, population_tie_iff_same_read_law, primitive_p2_population_theorem, primitive_p2_complete_spectrum_uniqueness, primitive_p2_equal_laws_equal_spectra, primitive_p2_spectrum_gcd_one |
@@ -48,9 +49,6 @@ in the paper has a complete independent Lean proof. In particular:
 - Not-So-Greedy's published reconstruction guarantee is an external
   premise, as are decoder-correctness assumptions in the conditional
   prior-average/conditional-posterior comparisons.
-- The variable-length oriented counterexample family for all M is still
-  partial: finite instances are kernel-checked and the general family has
-  a paper proof.
 - The spectrum fibre count is partial: its divisor-sum component is
   formalized, but its paper proof invokes the external BEST theorem.
 - The refined Chernoff exponent uses classical large-deviation results
@@ -60,6 +58,11 @@ in the paper has a complete independent Lean proof. In particular:
 - The observation-only reverse-complement class law is not asserted to
   coincide with the historical physical-flow model; this is a separate
   source-model question.
+
+The all-M oriented variable-length construction is now entirely kernel-checked
+using actual samples and genomes, including all three likelihood ratios,
+spanning full-overlap circuits, global empirical-law attainment, and the
+zero-excess nonunique maximizer.
 
 The strand-collapsed ambiguity entry is no longer paper-only: a symbolic
 proof for every L>=2 is integrated. The nonmonotonicity statement no longer

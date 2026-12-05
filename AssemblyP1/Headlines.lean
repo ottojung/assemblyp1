@@ -8,6 +8,7 @@ import AssemblyP1.DNAReadModel
 import AssemblyP1.DNAReadNonmonotonicity
 import AssemblyP1.StrandCollapsedIdentifiability
 import AssemblyP1.DNABoundedReadModel
+import AssemblyP1.DNAVariableLengthFamily
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -141,6 +142,23 @@ theorem placement_binomial_conjecture_false :
   apply DNARefutations.Placement.binomial_conjecture_false
   intro S L n R hv hb
   exact h S L n R hv.1 hv.2.1 hv.2.2 hb
+
+/-- A single longer competitor defeats a fixed truth under both objectives
+for every positive excess sample size, despite complete bridging and
+spanning overlap circuits. An exact empirical-law genome attains the
+global unrestricted likelihood maximum. -/
+theorem infinite_variable_length_failure :
+    ∃ (S D : DNAGenome) (L : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ D.len = S.len+1 ∧
+      (∀ w, readCount D L w ≤ S.len) ∧
+      ∀ M : ℕ, 0 < M → ∃ R : ReadSample S L (M+S.len),
+        R.PlacementBridged ∧ R.observed = readSupport S L ∧
+        RawOverlapCandidate R S ∧ RawOverlapCandidate R D ∧
+        R.likelihood S < R.likelihood D ∧ R.binomialScore S < R.binomialScore D ∧
+        ∃ E : DNAGenome, E.len = M+S.len ∧ RawOverlapCandidate R E ∧
+          (∀ w, readCount E L w = observedCount R.reads w) ∧
+          R.likelihood S < R.likelihood E ∧
+          ∀ C : DNAGenome, R.likelihood C ≤ R.likelihood E :=
+  DNAVariableLengthFamily.infinite_reversal
 
 /-- Historical matched-string and actual-placement bridging are incomparable. -/
 theorem bridging_predicates_incomparable :
