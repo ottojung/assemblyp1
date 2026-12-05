@@ -23,8 +23,10 @@ genome that assigns the observed sample twice its likelihood.
 The negative answer raises two natural questions. Does collecting
 more reads make the discrepancy disappear? And if it does not,
 can information about genome length or a prior restore reliable
-reconstruction? We answer these questions in a single error-free
-sequencing model. The decisive distinction is between having a
+reconstruction? We first answer these questions in the error-free
+sequencing model and then test whether independent substitution
+errors change the known-length recovery theory. The decisive
+distinction is between having a
 particular sample, knowing its underlying read distribution, and
 having increasingly many random reads. A structural reconstruction
 certificate does not in general guarantee that ordinary ML favors the truth.
@@ -33,7 +35,9 @@ certificate does not in general guarantee that ordinary ML favors the truth.
 
 We use circular genomes over the DNA alphabet $\{A,C,G,T\}$.
 Each read is an oriented length-$L$ window beginning at an
-independent uniformly sampled start. Sequencing is error-free.
+independent uniformly sampled start. In the initial model the
+read is error-free; Section~\ref{sec:noisy-reads} allows the
+reported nucleotides to be independently substituted.
 For example, the circle $\texttt{ACGTA}$ has five length-three
 windows:
 \[
@@ -200,6 +204,15 @@ Table~\ref{tab:answer-map} summarizes the results; the geometric
 prior is a maximum a posteriori (MAP) rather than an unweighted
 maximum-likelihood rule.
 
+\paragraph{Does sequencing noise change these conditions?}
+Under a known symmetric substitution rate, population likelihood
+still favors the truth. At known length the same unique-spelling
+criterion and exponential recovery hold at every rate except
+exactly $75\%$, when observed nucleotides are completely
+random. The guaranteed rate of recovery depends strongly on the
+error rate and read length. Section~\ref{sec:noisy-reads} proves
+these three results separately from the error-free answer map.
+
 \begin{table}[!t]
 \centering
 \small
@@ -279,7 +292,9 @@ theory: spectrum-fibre enumeration, length-scale ambiguity,
 bridging, and exact tests across length restrictions.
 Section~\ref{sec:unknown-length} examines unrestricted
 likelihood, including strict overfitting and nonattainment.
-Section~\ref{sec:map-length} treats Bayesian reconstruction;
+Section~\ref{sec:map-length} treats Bayesian reconstruction.
+Section~\ref{sec:noisy-reads} extends known-length identifiability
+and exponential recovery to independent symmetric substitutions.
 Section~\ref{sec:discussion} synthesizes the results and states
 the open questions.
 
@@ -291,8 +306,8 @@ under the published decoder premise. Per-truth bounded ML and MAP
 threshold guarantees and unrestricted strict-loss behavior at that
 threshold remain open in general. Unique unrestricted likelihood
 identification is impossible at any sample size.
-The strand-collapsed and sequencing-error experiments require
-additional analysis.
+Strand-collapsed reads and sequencing-error models beyond the
+known symmetric substitution experiment require further analysis.
 
 The appendices retain detailed proofs, alternative bridging and
 molecule models, graph correspondences, quantitative refinements

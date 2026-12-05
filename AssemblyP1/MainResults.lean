@@ -22,7 +22,7 @@ namespace AssemblyP1.MainResults
 
 open SourceFaithfulIs ResearchPopulation ResearchStatistics
 open ResearchQuestions
-open PublicReadModel
+open PublicReadModel NoisyReadModel
 open DNAReadModel DNABoundedReadModel ExactReadLikelihood
 open OrientedRigidity RationalBalancedDensity UnrestrictedRationalFlowMax UnrestrictedFlowSupremum
 open GenomeSpectrumFibre SpectrumFibreBurnside
@@ -423,5 +423,42 @@ theorem unrestricted_ml_not_always_attained :
       2 ≤ L → L ≤ S.len → S.IsPrimitive →
       ∃ M : DNAGenome, ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood M) :=
   Headlines.unrestricted_ml_not_always_attained
+
+
+/-! ## Noisy reads: the exact structural criterion and quantitative recovery -/
+
+/-- The truth maximizes population likelihood under every valid known
+symmetric substitution rate. No bridging assumption is needed. -/
+theorem noisy_population_version :
+    ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
+      0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.likelihood D ≤ R.likelihood S :=
+  Headlines.noisy_population_version
+
+/-- At known length, independent symmetric substitution noise preserves
+population identifiability except at the completely randomizing rate 3/4. -/
+theorem noisy_population_unique_iff :
+    ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
+      0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
+      ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) ↔
+        ∀ D : DNAGenome, D.len = S.len →
+          R.likelihood D < R.likelihood S ∨ IsRotation D S) :=
+  Headlines.noisy_population_unique_iff
+
+/-- Exact finite-sample dichotomy at known length. Failure means that
+at least one nonrotation ties or beats the truth in exact ML.
+At every fixed nonsingular rate with a singleton spectrum fibre the
+explicit exponent is positive; otherwise failure is certain. -/
+theorem noisy_decay_rate :
+    ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
+      0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
+      ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
+        ∀ n : ℕ, R.failureProbability n ≤
+          (4:ℝ)^S.len * Real.exp (-(n:ℝ) *
+            ((1-4*ε/3)^(2*L)/(2*(S.len:ℝ)^2)))) ∧
+      (¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
+        ∀ n : ℕ, R.failureProbability n = 1) :=
+  Headlines.noisy_decay_rate
 
 end AssemblyP1.MainResults

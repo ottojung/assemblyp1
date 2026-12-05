@@ -1,3 +1,4 @@
+import AssemblyP1.NoisyRecovery
 import AssemblyP1.StructuralLengthIdentifiability
 import AssemblyP1.ExactLengthCriteria
 import AssemblyP1.SameLengthPopulationExample
@@ -82,7 +83,7 @@ namespace AssemblyP1.Headlines
 
 open SourceFaithfulIs ResearchPopulation ResearchStatistics
 open ResearchQuestions
-open PublicReadModel
+open PublicReadModel NoisyReadModel
 open ResearchRecovery ResearchOrientedRigidity ExactReadLikelihood
 open DNAReadModel DNAMolecules StrandCollapsedIdentifiability DNABoundedReadModel
 open FiniteReadRecovery FiniteReadRecoveryGenome OneSidedMomentBound
@@ -1732,5 +1733,47 @@ theorem physical_reduced_flow_exact_likelihood {S : DNAGenome} (L minimumOverlap
       (∀ v ∈ verts, (encoding L).spectrum D v=∑ e,f e*physPos (v,false) e.val) ∧
       R.moleculeLikelihood D=PhysicalReducedRealization.reducedFlowLikelihood R.indexed f :=
   PhysicalReducedRealization.reduced_flow_likelihood R.indexed verts hv hR f hn hb hc
+
+
+/-! ## Noisy reads: the exact structural criterion and quantitative recovery -/
+
+/-- The truth maximizes population likelihood under every valid known
+symmetric substitution rate. No bridging assumption is needed. -/
+theorem noisy_population_version :
+    ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
+      0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.likelihood D ≤ R.likelihood S :=
+  fun ε S L R h0 h1 _ _ D _ => NoisyReadModel.population_maximal ε h0 h1 S L R D
+
+/-- At known length, independent symmetric substitution noise preserves
+population identifiability except at the completely randomizing rate 3/4. -/
+theorem noisy_population_unique_iff :
+    ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
+      0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
+      ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) ↔
+        ∀ D : DNAGenome, D.len = S.len →
+          R.likelihood D < R.likelihood S ∨ IsRotation D S) :=
+  fun ε S L R h0 h1 _ _ => NoisyReadModel.population_unique_all_iff ε h0 h1 S L R
+
+/-- Exact finite-sample dichotomy at known length. Failure means that
+at least one nonrotation ties or beats the truth in exact ML.
+At every fixed nonsingular rate with a singleton spectrum fibre the
+explicit exponent is positive; otherwise failure is certain. -/
+theorem noisy_decay_rate :
+    ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
+      0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
+      ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
+        ∀ n : ℕ, R.failureProbability n ≤
+          (4:ℝ)^S.len * Real.exp (-(n:ℝ) *
+            ((1-4*ε/3)^(2*L)/(2*(S.len:ℝ)^2)))) ∧
+      (¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
+        ∀ n : ℕ, R.failureProbability n = 1) :=
+  by
+    intro ε S L R h0 h1 hL _
+    constructor
+    · rintro ⟨he,hi⟩ n
+      exact NoisyRecovery.failure_le ε h0 h1 he S L (by omega) R hi n
+    · exact NoisyRecovery.failure_eq_one ε h0 h1 S L R
 
 end AssemblyP1.Headlines

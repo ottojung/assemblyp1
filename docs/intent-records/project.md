@@ -414,3 +414,21 @@ main-text TeX files to match their section numbers. Preserve the
 approved abstract, full verification ledger, original claims and Q1–Q9.
 Distinguish bounded ML ties from MAP preference for a shorter
 same-law representative, and avoid claims of equal finite-sample rates.
+
+
+---
+
+$id-9426017553184982
+title: Focused independent substitution extension
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Issue #479 and Antonina issue 9y7VVKAJh7tBGOgmg4Rvex-escort.
+Use Model A, the actual mismatch probability, following the existing
+sequencing literature. Prove population maximality, exact identifiability
+and noise-dependent known-length recovery. Keep three principal
+theorems; do not mechanically port error-free results or invent a
+noisy bridging condition. Add a main noisy-read section before synthesis,
+adjust the scope throughout, preserve the approved abstract and prior
+mathematics, and extend the verification ledger.

@@ -115,6 +115,9 @@ principal = [
     "unrestricted_likelihood_supremum",
     "unrestricted_ml_attainment_iff",
     "unrestricted_ml_not_always_attained",
+    "noisy_population_version",
+    "noisy_population_unique_iff",
+    "noisy_decay_rate",
 ]
 front = (root / "AssemblyP1/MainResults.lean").read_text()
 front_code = re.sub(r"/-.*?-/", "", front, flags=re.S)
