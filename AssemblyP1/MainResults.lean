@@ -86,6 +86,18 @@ theorem population_version_unique :
         R.likelihood D < R.likelihood S ∨ IsRotation D S :=
   Headlines.population_version_unique
 
+/-- At known length, strict likelihood recovery against any fixed
+nonrotation succeeds with probability tending to one exponentially. -/
+theorem decay_rate :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      R.HistoricallyBridged →
+      ∀ D : DNAGenome,
+        D.len = S.len →
+        (ProbabilityOf r from R that
+          r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially :=
+  Headlines.decay_rate
+
 /-- A primitive bridgeable truth strictly beats all nonrotations shorter
 than twice its length, even when the true length is not supplied. -/
 theorem population_version_unique_bounded_length :

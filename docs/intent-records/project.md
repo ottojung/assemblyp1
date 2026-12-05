@@ -312,3 +312,19 @@ population_version_unique_bounded_length. ReadSample must represent
 nonempty observations by construction; move positive-size obligations
 to the type and use a different name when zero reads are permitted.
 Preserve the old zero-inclusive mathematical results and approved abstract.
+
+---
+
+$id-9284716350192846
+title: Explicit probability binder for exponential recovery
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Expose decay_rate in the principal results with the approved
+ProbabilityOf r from R that ... binder and TendsToOneExponentially
+predicate. The binder draws actual nonempty finite read samples from
+the population. Keep function arguments and rate constants out of
+the public signature. Use the known-length candidate universe and
+historical population bridging, without a primitivity assumption.
+Link the declaration from the paper.

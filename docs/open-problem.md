@@ -101,7 +101,10 @@ statements start with `known_length_conjecture_false` and
 and `population_version_unique` (uniqueness up to rotation at known
 length, without a primitivity assumption). The bounded-length extension
 `population_version_unique_bounded_length` assumes primitivity and allows
-all competitors strictly shorter than twice the truth. The doubled genome marks the sharp length
+all competitors strictly shorter than twice the truth. The `decay_rate`
+theorem connects the known-length population uniqueness result to
+finite-sample comparison, with exponentially small failure probability
+for each fixed same-length competitor. The doubled genome marks the sharp length
 boundary; the primitive AACAG/AAGAC pair demonstrates failure of
 identifiability even at known length without bridging. Known- and
 bounded-length statistical recovery lead into Theorem 3.1 and its

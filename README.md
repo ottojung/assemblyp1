@@ -68,7 +68,9 @@ known-length finite refutation and the positive observed-only theorem.
 It then states the population implication, the stronger result without
 bridging, uniqueness at known length without primitivity, its
 bounded-length extension for primitive truths, and both
-nonidentifiability boundaries. The known- and bounded-length recovery
+nonidentifiability boundaries. The `decay_rate` theorem states exponential
+finite-read recovery against a fixed same-length competitor using the
+`ProbabilityOf` binder over actual nonempty samples. The known- and bounded-length recovery
 theorems connect finite and population observations before Theorem 3.1
 extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose
 `R.likelihood D`; nonempty finite samples store their size as `R.size`

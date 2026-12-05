@@ -1,3 +1,4 @@
+import AssemblyP1.FiniteProductMass
 import AssemblyP1.ResearchAnswers
 import AssemblyP1.DNABoundedReadModel
 import AssemblyP1.DNAMolecules
@@ -244,6 +245,93 @@ def AlmostSurelyValidAndEventually {S : DNAGenome} {L : ℕ} (R : Population S L
     ∃ N, ∀ n ≥ N, success n (readPrefix n x))
 
 end Population
+
+/-- Probabilities of a fixed sample event, indexed by the number of reads
+minus one: probability n is for n+1 independent uniform genomic starts.
+This indexing ensures that the bound variable is always a ReadSample. -/
+structure SampleProbabilitySequence where
+  probability : ℕ → ℝ
+
+/-- The failure probability is O(exp(-c m)) for some c > 0, where m is
+the positive sample size. Both sides of the probability bound are explicit. -/
+def SampleProbabilitySequence.TendsToOneExponentially
+    (P : SampleProbabilitySequence) : Prop :=
+  ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ n : ℕ,
+    1 - C * Real.exp (-c * (n+1 : ℝ)) ≤ P.probability n ∧
+    P.probability n ≤ 1
+
+/-- The event is evaluated on actual generated samples, including their
+starts. All tuples of n+1 starts have the independent uniform-start law. -/
+noncomputable def Population.sampleProbabilities {S : DNAGenome} {L : ℕ}
+    (_R : Population S L) (E : ReadSample S L → Prop) : SampleProbabilitySequence :=
+  ⟨fun n => FiniteReadRecovery.eventProb (fun _ : Fin S.len => 1 / (S.len : ℝ))
+    (n+1) (fun starts => E ⟨n+1,starts,Nat.succ_pos n⟩)⟩
+
+/-- Binder notation for a sequence of probabilities of finite sample events,
+not the probability of a deterministic population-level proposition. -/
+syntax "ProbabilityOf " ident " from " term " that " term : term
+macro_rules
+  | `(ProbabilityOf $r:ident from $R that $event) =>
+      `(Population.sampleProbabilities $R (fun $r => $event))
+
+/-- When an event depends only on the observed strings, its probability on
+actual sampled starts is exactly its probability in the read-tuple model.
+The coordinatewise product pushforward preserves multiplicity. -/
+theorem Population.sampleProbabilities_eq_observed {S : DNAGenome} {L : ℕ}
+    (R : Population S L) (E : ReadSample S L → Prop) (n : ℕ)
+    (F : DNAReadTuple L (n+1) → Prop)
+    (h : ∀ starts : Fin (n+1) → Fin S.len,
+      E ⟨n+1,starts,Nat.succ_pos n⟩ ↔ F (fun i => S.window L (starts i))) :
+    (R.sampleProbabilities E).probability n = R.probability (n+1) F := by
+  classical
+  let p : Fin (n+1) → Fin S.len → ℝ := fun _ _ => 1 / (S.len : ℝ)
+  let g : Fin (n+1) → Fin S.len → DNARead L := fun _ t => S.window L t
+  have hpush : FiniteProductMass.push p g = fun _ => readLaw S L := by
+    funext i w
+    unfold FiniteProductMass.push readLaw FiniteReadRecoveryGenome.circularReadPMF
+    apply Finset.sum_congr rfl
+    intro t _
+    by_cases ht : S.window L t = w <;> simp [p,g,ht]
+  change FiniteReadRecovery.eventProb (fun _ : Fin S.len => 1 / (S.len : ℝ))
+    (n+1) (fun starts => E ⟨n+1,starts,Nat.succ_pos n⟩) =
+    FiniteReadRecovery.eventProb (readLaw S L) (n+1) F
+  calc
+    _ = ∑ starts : Fin (n+1) → Fin S.len,
+        FiniteProductMass.weight p starts *
+          (if F (fun i => g i (starts i)) then (1:ℝ) else 0) := by
+      unfold FiniteReadRecovery.eventProb
+      apply Finset.sum_congr rfl
+      intro starts _
+      by_cases hf : F (fun i => g i (starts i))
+      · have he := (h starts).mpr hf
+        simp [he,hf,p,FiniteProductMass.weight,FiniteReadRecovery.tupleLikelihood]
+      · have he : ¬ E ⟨n+1,starts,Nat.succ_pos n⟩ := fun he => hf ((h starts).mp he)
+        simp [he,hf]
+    _ = ∑ t : DNAReadTuple L (n+1),
+        FiniteProductMass.weight (FiniteProductMass.push p g) t *
+          (if F t then (1:ℝ) else 0) :=
+      (FiniteProductMass.expectation_push p g (fun t => if F t then (1:ℝ) else 0)).symm
+    _ = _ := by
+      rw [hpush]
+      unfold FiniteReadRecovery.eventProb
+      apply Finset.sum_congr rfl
+      intro t _
+      by_cases ht : F t <;>
+        simp [ht,FiniteProductMass.weight,FiniteReadRecovery.tupleLikelihood]
+
+/-- Complementary observed events exhaust the iid probability space. -/
+theorem Population.probability_add_complement {S : DNAGenome} {L : ℕ}
+    (R : Population S L) (n : ℕ) (F : DNAReadTuple L n → Prop) :
+    R.probability n F + R.probability n (fun r => ¬ F r) = 1 := by
+  classical
+  unfold Population.probability ResearchStatistics.probability
+  rw [← FiniteReadRecovery.eventProb_univ (readLaw S L) n
+    (FiniteReadRecoveryGenome.circularReadPMF_isPmf S L)]
+  unfold FiniteReadRecovery.eventProb
+  rw [← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro r _
+  by_cases h : F r <;> simp [h]
 
 /-- A candidate maximizes a score; ties are allowed. -/
 def IsMaximizer {C V : Type} [LE V] (score : C → V) (truth : C) : Prop :=

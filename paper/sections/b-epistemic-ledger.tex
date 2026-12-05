@@ -302,6 +302,14 @@ truths (Corollary~\ref{cor:historical-population-unique}).
 \LeanProof{Headlines}{population_version_unique}\par
 \LeanProof{HistoricalObservedOnlyUniqueness}{historical_spectrum_rotation}\\
 \addlinespace
+With known length and historical population bridging, the probability
+of a correct strict comparison with a fixed nonrotation approaches one
+exponentially (Corollary~\ref{cor:historical-population-decay}).
+& \LedgerStatus{cor-historical-population-decay}{kernel}.\par
+\LeanProof{MainResults}{decay_rate}\par
+\LeanProof{Headlines}{decay_rate}\par
+\LeanProof{PublicReadModel}{Population.sampleProbabilities_eq_observed}\\
+\addlinespace
 Known length and primitivity alone do not identify the truth: the
 nonrotational primitive genomes in Example~\ref{ex:ABAB} share a read law
 and lack historical bridging at read length two.

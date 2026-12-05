@@ -78,6 +78,34 @@ The combined statement is kernel-checked in
 \LeanProof{Headlines}{population_version_unique}.
 \end{proof}
 
+\begin{corollary}[Exponential recovery at known length]
+\label{cor:historical-population-decay}
+Under the hypotheses of Corollary~\ref{cor:historical-population-unique},
+fix a candidate $D$ of length $G$. Let $R_m$ be a sample of $m\ge1$
+independent uniform-start reads from $S$. Then
+\[
+  \Pr\bigl(\mathcal L(D;R_m)<\mathcal L(S;R_m)
+             \ \text{or}\ D\sim S\bigr)
+  = 1-O(e^{-cm})
+\]
+for some $c>0$ independent of $m$ (possibly depending on $S,L,D$).
+No primitivity assumption is needed, and the event is not conditioned
+on the realized sample being bridged.
+\end{corollary}
+\begin{proof}
+A rotational candidate satisfies the event surely. Otherwise,
+Corollary~\ref{cor:historical-population-unique} and
+Lemma~\ref{lem:gibbs} give $p_D\ne p_S$.
+The Hellinger affinity $\rho=\sum_w\sqrt{p_S(w)p_D(w)}$ is strictly
+less than one. The pairwise likelihood bound gives failure probability
+at most $\rho^m\le e^{-(1-\rho)m}$. The finite multinomial factor
+cancels from the comparison. The formal probability binder samples
+actual start tuples and the proof transports their law to observed read
+tuples, so repeated strings retain their probabilities.
+See \LeanProof{MainResults}{decay_rate} and
+\LeanProof{Headlines}{decay_rate}.
+\end{proof}
+
 \subsection{A genome-size window: only the truth must satisfy P2}
 \label{sec:population:length-window}
 
