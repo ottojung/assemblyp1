@@ -818,7 +818,7 @@ noisy-specific recovery theorem is claimed kernel-checked.\\
 Exact known-length ML is NP-hard with equal-length reads
 when $L$ varies, including every fixed rational rate
 $0<\varepsilon<3/4$ (Theorem~\ref{thm:algorithmic-hardness}).
-& \LedgerStatus{thm-algorithmic-hardness}{paper}; robust
+& \LedgerStatus{thm-algorithmic-hardness}{partial}; robust
 marker-block reduction from published binary equal-length
 shortest-superstring hardness. The clean marker equivalence,
 positive likelihood criterion and noisy product gap are
@@ -835,27 +835,29 @@ The earlier clean and input-dependent noise reduction
 Universal polynomial-time finite-sample uniform-prior
 Bayes optimality would imply $\mathrm P=\mathrm{NP}$
 (Corollary~\ref{cor:algorithmic-bayes}).
-& \LedgerStatus{cor:algorithmic-bayes}{paper}; uses the
+& \LedgerStatus{cor:algorithmic-bayes}{partial}; uses the
 kernel-checked finite decision certificate and the
 hardness reduction.\par
 \LeanProof{BayesOptimalityCertificate}{iid_certificate}\par
 \LeanProof{AssemblyComplexityCertificate}{uniform_bayes_iff_ml}\\
 \addlinespace
-Deterministic clean and randomized noisy input-linear
-reconstruction with exponential failure bounds
-(Theorems~\ref{thm:linear-clean-recovery},
-\ref{thm:linear-noisy-recovery}).
-& \LedgerStatus{thm-linear-clean-recovery}{paper};
-\LedgerStatus{thm-linear-noisy-recovery}{paper};
-the word-RAM cost, executable graph traversal, and
-coupling to the capped random-bit sampler are paper proofs.
+Deterministic clean input-linear reconstruction with an
+exponential failure bound (Theorem~\ref{thm:linear-clean-recovery}).
+& \LedgerStatus{thm-linear-clean-recovery}{partial};
+word-RAM cost and executable graph traversal remain paper proofs.
 The dimension-independent concentration, clean rounding
-bound, ideal signed-sample law, signed rounding bound
-and correct-spelling implications are kernel-checked.\par
+bound and correct-spelling implication are kernel-checked.\par
 \LeanProof{FiniteBoundedDifferences}{tail_bound}\par
 \LeanProof{FiniteVectorConcentration}{mean_error_tail}\par
 \LeanProof{SparseAssemblyRecovery}{clean_rounding_failure}\par
-\LeanProof{DirectSpectrumRecovery}{good_spelling}\par
+\LeanProof{DirectSpectrumRecovery}{good_spelling}\\
+\addlinespace
+Randomized noisy input-linear reconstruction with exponential
+failure bound (Theorem~\ref{thm:linear-noisy-recovery}).
+& \LedgerStatus{thm-linear-noisy-recovery}{partial};
+word-RAM cost, graph traversal and capped random-bit sampler
+coupling remain paper proofs. The ideal signed-sample law,
+rounding bound and correct-spelling implication are kernel-checked.\par
 \LeanProof{SparseAssemblyRecovery}{signed_mean}\par
 \LeanProof{SparseAssemblyRecovery}{signed_rounding_failure}\par
 \LeanProof{SparseAssemblyRecovery}{signed_good_spelling}\\
@@ -863,7 +865,7 @@ and correct-spelling implications are kernel-checked.\par
 Clean minimax sample complexity $\Theta(G^2\log(1/\delta))$
 for $G\ge4L$, attained by ML and the input-linear rule
 (Theorem~\ref{thm:linear-clean-minimax}).
-& \LedgerStatus{thm-linear-clean-minimax}{paper};
+& \LedgerStatus{thm-linear-clean-minimax}{partial};
 uniform concentration, binary testing and affinity
 monotonicity are kernel-checked; the integer-score
 comparison and two-run spectrum construction remain
