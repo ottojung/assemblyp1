@@ -295,6 +295,20 @@ equality of read laws (Lemma~\ref{lem:gibbs}).
 \LeanProof{Headlines}{population_tie_iff_same_read_law}\par
 \LeanProof{ResearchPopulation}{population_tie_iff_same_read_law}\\
 \addlinespace
+Singleton same-length spectrum fibre, unique population ML modulo
+rotation and exponential simultaneous strict finite-sample ML recovery
+are equivalent; otherwise one fixed nonrotation ties on all samples
+(Theorem~\ref{thm:known-length-identifiability}).
+& \LedgerStatus{thm-known-length-identifiability}{kernel}.\par
+\LeanProof{MainResults}{population_version_unique_iff_identifiable}\par
+\LeanProof{Headlines}{population_version_unique_iff_identifiable}\par
+\LeanProof{MainResults}{decay_rate_iff_identifiable}\par
+\LeanProof{Headlines}{decay_rate_iff_identifiable}\par
+\LeanProof{MainResults}{same_length_nonidentifiability_persists}\par
+\LeanProof{Headlines}{same_length_nonidentifiability_persists}\par
+\LeanProof{KnownLengthIdentifiability}{fibre_one_iff}\par
+\LeanProof{KnownLengthIdentifiability}{zero_of_nonidentifiable}\\
+\addlinespace
 At known length, historical complete-support bridging implies strict
 population preference over every nonrotation, including for periodic
 truths (Corollary~\ref{cor:historical-population-unique}).
@@ -320,6 +334,18 @@ and lack historical bridging at read length two.
 \LeanProof{SameLengthPopulationExample}{same_read_law}\par
 \LeanProof{SameLengthPopulationExample}{not_rotation}\par
 \LeanProof{SameLengthPopulationExample}{not_bridged}\\
+\addlinespace
+Primitive $A^mC$ ($m\ge3$) is identifiable at $L=2$ despite an
+unbridgeable maximal triple repeat; even one-read-per-start samples
+recover strictly (Proposition~\ref{prop:unbridgeable-identifiability}).
+& \LedgerStatus{prop-unbridgeable-identifiability}{kernel}.\par
+\LeanProof{Headlines}{same_length_population_identifiability_without_bridging}\par
+\LeanProof{MainResults}{same_length_population_identifiability_without_bridging}\par
+\LeanProof{UnbridgeableIdentifiability}{fibre_one}\par
+\LeanProof{UnbridgeableIdentifiability}{run_primitive}\par
+\LeanProof{UnbridgeableIdentifiability}{maximal_triple}\par
+\LeanProof{UnbridgeableIdentifiability}{sample_not_bridged}\par
+\LeanProof{UnbridgeableIdentifiability}{unbridged_strict_ML}\\
 \addlinespace
 Complete-spectrum uniqueness under Ukkonen's condition
 (Theorem~\ref{thm:BBT}).

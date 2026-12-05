@@ -1,4 +1,5 @@
 import AssemblyP1.SameLengthPopulationExample
+import AssemblyP1.UnbridgeableIdentifiability
 import AssemblyP1.PublicReadModel
 import AssemblyP1.ResearchAnswers
 import AssemblyP1.HistoricalCompleteSupport
@@ -460,6 +461,17 @@ theorem population_version_unique :
     exact ⟨rfl, HistoricalObservedOnlyUniqueness.historical_spectrum_rotation
       hG s d R.support hL hbridge hspec⟩
 
+/-- At the known length, the truth is the unique population maximizer
+modulo rotations exactly when the spectrum fibre has one rotation class. -/
+theorem population_version_unique_iff_identifiable :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      (spectrumFibreCard S L = 1 ↔
+        ∀ D : DNAGenome, D.len = S.len →
+          R.likelihood D < R.likelihood S ∨ IsRotation D S) := by
+  intro S L R _ _
+  exact KnownLengthIdentifiability.population_unique_iff S L R
+
 /-- At known length, the chance of a strictly better likelihood than any
 fixed nonrotation approaches one exponentially. The probability is over
 actual nonempty iid read samples, not the deterministic population score.
@@ -521,6 +533,29 @@ theorem decay_rate :
     have hsum := R.probability_add_complement (n+1) (F (n+1))
     linarith [herr.trans hpow]
 
+/-- The exact criterion for exponentially reliable unique ML recovery
+at known length, simultaneously over all nonrotational competitors. -/
+theorem decay_rate_iff_identifiable :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      (spectrumFibreCard S L = 1 ↔
+        (ProbabilityOf r from R that
+          ∀ D : DNAGenome, D.len = S.len →
+            r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially) := by
+  intro S L R _ _
+  exact KnownLengthIdentifiability.decay_iff S L R
+
+/-- If the known-length spectrum fibre is ambiguous, a single fixed
+nonrotation ties the truth for every possible nonempty finite sample. -/
+theorem same_length_nonidentifiability_persists :
+    ∀ (S : DNAGenome) (L : ℕ),
+      2 ≤ L → L ≤ S.len →
+      spectrumFibreCard S L ≠ 1 →
+      ∃ D : DNAGenome, D.len = S.len ∧ ¬ IsRotation D S ∧
+        ∀ R : ReadSample S L, R.likelihood D = R.likelihood S := by
+  intro S L _ _ h
+  exact KnownLengthIdentifiability.persistent_tie S L h
+
 /-- Historical complete-support bridging of a primitive truth guarantees
 strict population preference to every nonrotation below twice its length. -/
 theorem population_version_unique_bounded_length :
@@ -565,6 +600,22 @@ theorem same_length_population_nonidentifiability :
     SameLengthPopulationExample.not_rotation,
     (population_tie_iff_same_read_law S D 2 R).mpr
       SameLengthPopulationExample.same_read_law.symm⟩
+
+/-- At every length at least four there is a primitive genome identifiable
+at read length two but not historically bridgeable, even at full support. -/
+theorem same_length_population_identifiability_without_bridging :
+    ∀ G : ℕ, 4 ≤ G →
+      ∃ (S : DNAGenome) (R : Population S 2),
+        S.len = G ∧ S.IsPrimitive ∧ ¬ R.HistoricallyBridged ∧
+          spectrumFibreCard S 2 = 1 := by
+  intro G hG
+  let S := UnbridgeableIdentifiability.runGenome (G-1)
+  let R : Population S 2 := .generated
+  refine ⟨S,R,?_,UnbridgeableIdentifiability.run_primitive _,?_,
+    UnbridgeableIdentifiability.fibre_one _⟩
+  · change G-1+1 = G
+    omega
+  · exact UnbridgeableIdentifiability.not_bridged _ (by omega) R
 
 /-- Same-length complete spectra identify a primitive P2 truth. -/
 theorem primitive_p2_complete_spectrum_uniqueness (S D : DNAGenome) (L : ℕ)

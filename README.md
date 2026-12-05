@@ -61,6 +61,17 @@ If candidates instead must have exactly the observed support and correct
 length, historical bridging forces the true rotation class whenever a
 candidate exists. This is a distinct, stronger restriction.
 
+## Exact known-length criterion
+
+At the correct genome length, population uniqueness up to rotation
+and exponentially reliable simultaneous strict ML recovery are equivalent
+to having only one rotation class with the same complete spectrum.
+Otherwise a fixed nonrotation ties on every sample.
+Bridging is sufficient, not necessary: the family A^mC (m ≥ 3, L=2)
+is identifiable despite an unbridgeable maximal triple repeat, whereas
+AACAG and AAGAC at L=2 are indistinguishable. Both directions are
+kernel-checked.
+
 ## Formal verification
 
 [MainResults.lean](AssemblyP1/MainResults.lean) begins with the
@@ -69,7 +80,8 @@ It then states the population implication, the stronger result without
 bridging, uniqueness at known length without primitivity, its
 bounded-length extension for primitive truths, and both
 nonidentifiability boundaries. The `decay_rate` theorem states exponential
-finite-read recovery against a fixed same-length competitor using the
+finite-read recovery against a fixed same-length competitor; `decay_rate_iff_identifiable`
+is the exact simultaneous criterion without a bridging assumption. Both use the
 `ProbabilityOf` binder over actual nonempty samples. The known- and bounded-length recovery
 theorems connect finite and population observations before Theorem 3.1
 extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose

@@ -70,6 +70,14 @@ are kernel-checked; see \LeanProof{Headlines}{same_length_population_nonidentifi
 and the example-specific declarations in Appendix~\ref{app:ledger}.
 \end{example}
 
+The opposite outcome is also possible without bridging.
+The circular genome $\texttt{AAAC}$ at $L=2$ has spectrum
+$AA,AA,AC,CA$, which forces three $A$'s and one $C$, hence a
+unique rotation class. Its three $A$ copies cannot be bridged
+by length-two reads. Proposition~\ref{prop:unbridgeable-identifiability}
+proves this for every $A^mC$ with $m\ge3$. The absence of bridging
+is not itself a criterion for ambiguity.
+
 \subsection{From reads to a graph algorithm}
 \label{sec:intro:assembly-operations}
 
@@ -146,7 +154,18 @@ genome length and every true read type observed. Theorem~\ref{thm:cex-historical
 exhibits the eight-base truth \texttt{AAACCACC} and a same-length competitor
 with twice its likelihood on a bridged sample.
 
-The deeper result concerns the effect of the candidate universe.
+At known length, the exact population and asymptotic answer is
+different: unique population ML and exponentially reliable unique
+finite-sample ML are both equivalent to the complete spectrum having
+only one circular spelling up to rotation
+(Theorem~\ref{thm:known-length-identifiability}).
+Historical bridging is sufficient, but not necessary.
+The observed-only restriction gives a separate positive finite-sample
+result (Corollary~\ref{cor:historical-oriented-same-length}).
+These distinctions provide the known-length answer before considering
+what changes when the genome length is not supplied.
+
+What changes when the candidate universe is enlarged?
 For a primitive circular truth whose complete read support bridges,
 a length ceiling below twice the true length gives eventual unique
 exact-ML recovery. With no ceiling, if the truth has repeated
@@ -190,7 +209,7 @@ Candidate universe & Per sample & Fixed truth, $n\to\infty$ & Growing-genome bri
 \midrule
 Known length
 & No, even with bridging
-& Exponential error for primitive bridgeable truth
+& Exponential unique recovery iff the spectrum fibre is a singleton
 & Per-truth open; uniform-prior average guarantee if bridging succeeds\\
 \addlinespace
 Known length, exactly observed support
@@ -220,7 +239,8 @@ Geometric length prior (MAP)
 \bottomrule
 \end{tabular}
 \caption{Answer map in the oriented, circular, error-free iid model.
-Here $G=|S|$; bridgeable means that complete read support satisfies
+Here $G=|S|$; the spectrum fibre counts same-length rotation classes
+with the true complete spectrum. Bridgeable means that complete read support satisfies
 historical bridging. In the bounded-length row the fixed truth is primitive
 and bridgeable. For prior-average recovery, the decoder premise and
 uniform prior are essential (Corollary~\ref{cor:uniform-prior-bridging}).

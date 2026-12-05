@@ -7,9 +7,11 @@ Ilan Shomorony, Samuel H. Kim, Thomas A. Courtade, and David N. C. Tse,
 > “Understanding whether bridging conditions can be used to guarantee that the maximum-likelihood sequence is the true sequence is currently an open question.”
 
 **For ordinary exact likelihood of circular genomes, the answer is no,
-even at the correct known genome length.** The deeper answer is that
-the same structural condition yields consistent reconstruction in a bounded
-candidate universe and typical strict likelihood failure in an unbounded one.
+even at the correct known genome length.** At that length, the exact
+criterion for population uniqueness and exponentially reliable strict ML
+recovery is a singleton complete-spectrum fibre, not historical bridging.
+The length-window and unrestricted results then explain how the answer
+changes when the candidate universe is enlarged.
 
 ## Model and scope
 
@@ -45,6 +47,26 @@ read support restores uniqueness: if a circular candidate exists under
 historical bridging, the observed support is complete and that candidate
 is a rotation of S. If the support is incomplete, the class is empty.
 
+## Exact identifiability criterion at known length
+
+The spectrum fibre consists of the rotation classes of all genomes of
+the correct length with exactly the truth's complete read counts.
+The following are equivalent, without primitivity or bridging:
+the fibre has one element; population ML strictly prefers the truth to
+every nonrotation; and the probability of simultaneously beating every
+same-length nonrotation tends to one exponentially. If the fibre is
+ambiguous, a fixed nonrotation ties for every possible sample, so
+strict recovery has probability zero at every sample size.
+
+Historical bridging suffices for a singleton fibre, but is not necessary.
+For each m ≥ 3, the primitive circle A^mC at L=2 has just one rotation
+class with the same spectrum (the spectrum determines the single C).
+Three maximal repeat copies of A cannot be bridged by any length-two
+read, yet a sample observing each start exactly once has strict unique
+ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
+with identical complete spectra. The spectrum-fibre enumeration and
+graph-factorial criterion in the paper make this distinction exact.
+
 ## The unified result (Theorem 3.1)
 
 Fix a primitive truth S of length G and 2 ≤ L ≤ G whose **complete**
@@ -57,7 +79,7 @@ finite sample bridges.
 
 | Candidate universe | What happens as the number of reads grows, with S and L fixed |
 |---|---|
-| Known length G | Wrong ties or strict wins on the bridging event have a bound (n+1)^m exp(−n/G), with m the number of true read types. Bridging itself tends to certainty. Finite counterexamples still exist. |
+| Known length G | Exponential strict recovery iff the spectrum fibre is a singleton, even without primitivity or bridging. Under the unified theorem’s extra hypotheses, wrong ties or strict wins on the bridging event have a bound (n+1)^m exp(−n/G), with m the number of true read types, and bridging tends to certainty. |
 | All lengths at most B, with G ≤ B < 2G | Exact ML exists; wrong ties or wins have exponentially small probability. Almost surely the true rotation class is the unique maximizer eventually. No repeat restrictions on competitors. |
 | All positive lengths | If an (L−1)-mer repeats, bridging and strict failure occur together with probability tending to one. Otherwise truth maximality tends to one. Powers of S always tie with S; a maximizer need not exist on every sample. |
 | Geometric length prior, weight β^|D| per rotation class, 0 < β < 1/4 | MAP exists for positive-marginal samples and eventually uniquely recovers the true class almost surely. |
@@ -104,7 +126,11 @@ length, without a primitivity assumption). The bounded-length extension
 all competitors strictly shorter than twice the truth. The `decay_rate`
 theorem connects the known-length population uniqueness result to
 finite-sample comparison, with exponentially small failure probability
-for each fixed same-length competitor. The doubled genome marks the sharp length
+for each fixed same-length competitor. The exact criterion is exposed in
+`decay_rate_iff_identifiable` and `population_version_unique_iff_identifiable`;
+`same_length_nonidentifiability_persists` gives the fixed tied competitor,
+and `same_length_population_identifiability_without_bridging` gives the identifiable but
+unbridgeable family at every length at least four. The doubled genome marks the sharp length
 boundary; the primitive AACAG/AAGAC pair demonstrates failure of
 identifiability even at known length without bridging. Known- and
 bounded-length statistical recovery lead into Theorem 3.1 and its

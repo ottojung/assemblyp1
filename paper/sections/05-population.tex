@@ -1,10 +1,11 @@
-\section{Bounded length: identifiability and consistency}
+\section{Known-length identifiability and bounded-length consistency}
 \label{sec:population}
 
 The previous counterexample concerns empirical frequencies. To
 understand what arbitrarily many reads can reveal, we first compare
-the normalized read laws. This yields a size window sufficient for
-identification without imposing any repeat condition on competitors.
+the normalized read laws. We first characterize exactly when the true
+rotation class is identifiable at known length, then consider a length
+window without imposing any repeat condition on competitors.
 \subsection{Population likelihood}
 
 \begin{definition}[Population read distribution and likelihood]
@@ -57,6 +58,66 @@ It yields exponential finite-read recovery in a finite
 candidate family (Theorem~\ref{thm:finite-recovery}), but it is not
 by itself a consistency theorem for unrestricted likelihood.
 
+\subsection{The complete known-length answer}
+
+Historical bridging does not imply finite-sample ordinary ML optimality
+(Theorem~\ref{thm:cex-historical-oriented-extra-support}).
+Requiring a candidate to have exactly the observed support gives a
+different, positive finite statement when such a candidate exists
+(Corollary~\ref{cor:historical-oriented-same-length}).
+The population formulation, in contrast, has an exact characterization
+without a bridging hypothesis.
+
+Define the same-length spectrum fibre by
+\[
+ \mathcal F_L(S)=\{[D]: |D|=|S|,\ \spec_L(D)=\spec_L(S)\},
+\]
+where brackets denote circular rotation classes, not individual
+position-indexed strings. It always contains $[S]$.
+Its exact cardinality and a graph-factorial singleton criterion are
+given in Theorem~\ref{thm:fibre-count}.
+
+\begin{theorem}[Exact criterion for known-length ML recovery]
+\label{thm:known-length-identifiability}
+Fix an oriented circular DNA genome $S$, $2\le L\le |S|$, and let
+$R_n$ be $n\ge1$ independent uniform-start reads. The following are equivalent:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item $|\mathcal F_L(S)|=1$.
+\item The population log-likelihood of every same-length nonrotation is
+strictly smaller than that of $S$.
+\item For some $c>0$,
+\[
+ \Pr_S\!\left\{
+   \forall D:\ |D|=|S|\ \Longrightarrow\
+   \mathcal L(D;R_n)<\mathcal L(S;R_n)\ \text{or}\ D\sim S
+ \right\}=1-O(e^{-cn}).
+\]
+The comparison is simultaneous over all same-length candidates; the
+constants may depend on $S,L$, not on the sample size.
+\end{enumerate}
+If the fibre is not a singleton, there is one fixed same-length
+nonrotation that ties the truth on every finite sample, and the
+probability of strict recovery modulo rotation is zero for every $n$.
+No primitivity or bridging hypothesis is required.
+\end{theorem}
+\begin{proof}
+At the same length, $p_D=p_S$ is equivalent to integer spectrum equality.
+Lemma~\ref{lem:gibbs} therefore gives (i)$\Leftrightarrow$(ii).
+If (i) holds, the finite set of same-length nonrotations contains
+no candidate with the true read law. The maximum Hellinger affinity
+over this set is strictly below one (the empty set is trivial).
+The finite-family error bound of Theorem~\ref{thm:finite-recovery}
+makes the probability of any wrong tie or strict win exponentially small.
+If (i) fails, a nonrotation in the fibre has precisely the same product
+likelihood, hence the same multinomial likelihood, for every observation.
+The event in (iii) is then empty. This proves the converse and the
+persistent-tie assertion.
+The quotient-cardinality and probability statements are kernel-checked in
+\LeanProof{MainResults}{population_version_unique_iff_identifiable},
+\LeanProof{MainResults}{decay_rate_iff_identifiable}, and
+\LeanProof{MainResults}{same_length_nonidentifiability_persists}.
+\end{proof}
+
 \begin{corollary}[Historical population uniqueness at known length]
 \label{cor:historical-population-unique}
 Let $2\le L\le G=|S|$, and suppose the complete true read support
@@ -105,6 +166,44 @@ tuples, so repeated strings retain their probabilities.
 See \LeanProof{MainResults}{decay_rate} and
 \LeanProof{Headlines}{decay_rate}.
 \end{proof}
+
+\begin{proposition}[Identifiability without any historical bridging]
+\label{prop:unbridgeable-identifiability}
+For every $m\ge3$, the circular genome $S=A^mC$ at read length $L=2$
+is primitive and has $|\mathcal F_2(S)|=1$, although its complete
+read support is not historically bridged. No finite realization is
+historically bridged. In particular, unique ML recovery at known
+length has exponentially small failure probability.
+There also exists a positive-probability finite sample with strict
+ML recovery modulo rotation despite the unbridged triple repeat.
+\end{proposition}
+\begin{proof}
+The only occurrence of $C$ prevents a nontrivial whole-genome power.
+The complete spectrum consists of $m-1$ copies of $AA$ and one
+each of $AC,CA$. The first-letter marginal of any complete
+spectrum gives the single-letter counts. Thus every genome in the
+fibre has precisely one $C$ and $m$ copies of $A$, which determines
+its rotation class.
+The $A$ at starts $0,1,m-1$ is a maximal triple repeat:
+the preceding letters are $C,A,A$, and the following letters
+are $A,A,C$. Bridging a length-one copy needs a read extending
+past both ends, so length-two reads cannot bridge any copy.
+Theorem~\ref{thm:known-length-identifiability} gives exponential
+recovery. For the finite statement, sample each genomic start once.
+The empirical law then equals $p_S$, so maximizing the exact
+multinomial likelihood is equivalent to maximizing the population
+log-likelihood. Every nonrotation loses strictly by the singleton
+criterion. The particular ordered tuple has probability $(m+1)^{-(m+1)}>0$.
+See \LeanProof{Headlines}{same_length_population_identifiability_without_bridging},
+\LeanProof{UnbridgeableIdentifiability}{maximal_triple}, and
+\LeanProof{UnbridgeableIdentifiability}{unbridged_strict_ML}.
+\end{proof}
+
+Example~\ref{ex:ABAB} and Proposition~\ref{prop:unbridgeable-identifiability}
+thus show both possibilities without bridging. Historical bridging
+is sufficient, not necessary, for the singleton criterion; absence of
+bridging alone does not decide whether increasing the sample size can
+recover the true rotation class.
 
 \subsection{A genome-size window: only the truth must satisfy P2}
 \label{sec:population:length-window}

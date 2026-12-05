@@ -328,3 +328,21 @@ the population. Keep function arguments and rate constants out of
 the public signature. Use the known-length candidate universe and
 historical population bridging, without a primitivity assumption.
 Link the declaration from the paper.
+
+
+---
+
+$id-2391856240739185
+title: Exact known-length recovery and the necessity of bridging
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Complete the known-length answer with a singleton spectrum-fibre criterion
+equivalent to strict population uniqueness and exponentially reliable
+simultaneous strict finite-sample ML recovery. Retain the sufficient
+bridged result. Pair the ambiguous AACAG/AAGAC example with the
+unbridgeable but identifiable family A^mC at L=2. Explain the known-length
+answer before the larger candidate-universe comparison, preserve the
+approved abstract, and distinguish the BBT source statement from what
+is established in the oriented circular rotation-class model.
