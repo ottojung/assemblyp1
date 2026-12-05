@@ -16,30 +16,7 @@ when discussing a generic circular word. We write $L$ for
 read length, $n$ for the \emph{number of independently sampled reads},
 and $q$ for alphabet size. The symbol $N$ below denotes
 an \emph{external} reference genome size in the fixed-$N$
-binomial approximation; it need not equal the candidate-intrinsic
-$|D|$. These are distinct inputs.
-
-\paragraph{Notation at a glance.}
-The same letters can denote different local objects; subscripts and
-arguments distinguish them. Throughout the main arguments:
-\begin{center}
-\small
-\begin{tabular}{@{}p{0.22\textwidth}p{0.67\textwidth}@{}}
-\toprule
-Symbol & Meaning \\
-\midrule
-$G,L,n,q$ & Genome length, read length, sample size, and alphabet size, respectively \\
-$B$ & A bound on genome length; in the primitive-P2 rate theorem specifically $B=2q^{L-1}$ \\
-$B_h$ & A separate weighted Euler-tour count in the fibre formula (Section~\ref{sec:structural-landmarks}) \\
-$\rho(p,r)$ & Hellinger affinity between two read laws; rotations of a genome are written explicitly instead \\
-$N,\,N(c)$ & External reference length in the binomial surrogate, versus the number of spectrum spellings in the fibre formula \\
-$f,h$ & Local edge flows or perturbations; their meanings are fixed where introduced \\
-$E,V$ & Edge and vertex sets of an overlap graph, except where an explicit local definition uses them for an event or support set \\
-$S,D$ & The true genome and a competing genome; $G=|S|$ unless locally defined otherwise \\
-\bottomrule
-\end{tabular}
-\end{center}
-
+binomial approximation; it need not equal the candidate's own length.
 
 \subsection{Circular genomes and spectra}
 
@@ -78,7 +55,7 @@ identical spectra, although a periodic candidate has fewer distinct spellings, a
 non-rotation-fixed genome. This is a \mathfact, not a modeling preference.
 \end{remark}
 
-\subsection{Reads and the information-feasible hypothesis}
+\subsection{Reads and repeats}
 
 \begin{definition}[Read realization and coverage]
 \label{def:reads}
@@ -95,7 +72,7 @@ The original 2016 read-string coverage is distinguished below.}
 
 We distinguish the project's maximal-repeat vocabulary, following
 Bresler, Bresler, and Tse \parencite{bresler2013}, from the 2016 supplement's
-literal all-three-occurrence condition in Section~\ref{sec:finite:historical}.
+literal all-three-occurrence condition below.
 
 \begin{definition}[Repeat objects with maximality]
 \label{def:repeats}
@@ -109,8 +86,8 @@ Two repeat pairs are \emph{interleaved} if their four selected starts
 alternate in cyclic order; the relevant length of the pair is the
 shorter of the two constituent repeat lengths.
 \statusline{\srcfact{} \parencite[repeat definitions]{bresler2013};
-the cyclic-order normalization of interleaving is a \projchoice{} proved
-equivalent to the source's displayed linear orders on a circle.}
+the strict cyclic-order convention here is distinguished from the
+shared-endpoint historical convention below.}
 \end{definition}
 
 A read interval $[r,r+L)$ \emph{bridges} a lifted copy $[t,t+\ell)$ iff
@@ -119,76 +96,122 @@ sides. A repeat is \emph{bridged} if at least one selected copy is bridged; a
 triple repeat is \emph{all-bridged} if \emph{every} selected copy is bridged.
 This is stronger than merely requiring one bridged copy of a triple repeat.
 
-\begin{definition}[Information-feasible set $\Is$]
-\label{def:Is}
-A read realization $R$ of $S$ is \emph{information-feasible}, written $R \in
-\Is$, if
-\begin{enumerate}[label=(C\arabic*),leftmargin=*]
-  \item $R$ covers $S$;
-  \item every triple repeat of $S$ is all-bridged;
-  \item of any two interleaved repeats of $S$, at least one is bridged.
+\subsection{Historical bridging and reconstruction}
+
+\begin{definition}[Historical coverage and matched-string bridging]
+\label{def:historical-match}
+Let $S$ be a circular genome of length $G$, let $2\le L\le G$, and let
+$\mathcal W$ be the set of distinct observed read strings. The historical
+predicate $I_s^{\mathrm{match}}(S,\mathcal W)$ requires:
+\begin{enumerate}[label=(H\arabic*),leftmargin=*]
+  \item for every start $t$, \emph{there exists}
+  $\delta\in\{0,\ldots,L-2\}$ and $w\in\mathcal W$
+  such that $w=W_{(t+\delta)\bmod G}(S)$;
+  \item every copy of each literal triple of equal windows at distinct starts is
+  strictly straddled by a matched observed read string, and of any two
+  interleaved maximal repeat pairs at least one is
+  bridged, as in the source's Definition~2. We allow the source's
+  shared middle start in the cyclic interleaving order
+  $a_1<b_1\le a_2<b_2$.
 \end{enumerate}
-\statusline{\projchoice{} for the placement-based realization predicate;
-\srcfact{} for the analogous historical three-clause structure, whose coverage
-and bridging quantify matching observed read strings rather than latent starts.}
+The source quantifies over \emph{matching read strings}, not hidden sampled
+start positions \parencite[Supplement, \S6.4, Definitions~1--2]{shomoronyPreprint}.
+Clause (H1) is overlap-style coverage: it requires a matching
+observed read start inside every length-$(L-1)$ start window, whereas
+the placement-based coverage clause (C1) only requires sampled
+read intervals to cover genome bases. In particular, (C1) alone
+does not imply (H1).
+The sampled-placement predicate $\Is$ in Definition~\ref{def:Is} is different;
+the two are incomparable (Proposition~\ref{prop:historical-source}).
 \end{definition}
 
-\begin{remark}[Observed read strings versus sampled placements]
-\label{rem:historical-coverage}
-The original coverage condition of \textcite[Supplement, \S6.4, Definition~1]{shomoronyPreprint} is stated in terms
-of observed \emph{read strings}, not their hidden sampled starts, and the
-original bridging condition (Definition~2) counts \emph{matching occurrences}
-of observed reads that strictly straddle selected repeat copies. We write
-$I_s^{\mathrm{match}}$ for this historical three-clause predicate and reserve
-$\Is$ in the original placement-based theorem statements of this manuscript for
-the repository normalization defined above. The two are not identical and are
-incomparable in both directions (Definition~\ref{def:historical-match},
-Proposition~\ref{prop:historical-source}); any passage from a placement-based
-theorem to the historical question requires an explicit mathematical correspondence proof.
-Section~\ref{sec:finite:historical} states the historical predicate as a
-proposition, exhibits the two same-length molecule witnesses that satisfy it,
-and points to its Lean verification.
-\statusline{\srcfact{} for the historical matching-string definitions;
-\projchoice{} for the placement-based variant used by the existing Lean
-library.}
-\end{remark}
+\begin{theorem}[Not-So-Greedy reconstruction; published result]
+\label{thm:notso-greedy}
+Under the source's full assumptions, if the observed reads satisfy
+$I_s^{\mathrm{match}}(S,\mathcal W)$, the Not-So-Greedy overlap-graph
+construction has a unique Eulerian spelling equal to $S$ up to rotation
+\parencite{shomorony2016}.
+\end{theorem}
 
-A length-$L$ read can bridge a copy of a repeat of length $\ell$ only if
-$\ell \le L-2$: strict extension on both sides requires the repeat to fit
-strictly inside the read. We use this repeatedly.
+This is a structural reconstruction theorem, not an assertion that no other
+genome can produce the reads. A candidate with positive sampling probability
+for the data can fail the historical bridging predicate.
 
-\begin{remark}[The 2016 graph-uniqueness result is not the circulation rigidity theorem]
-\label{rem:2016-vs-rigidity}
-\textcite{shomorony2016} prove that, under information-feasibility,
-a \emph{particular graph constructed from the observed reads} --- with edge
-multiplicities modified by the read counts --- has a unique Eulerian spelling,
-which equals the true genome. That is a statement about a graph built from the
-\emph{observed} read set $R$. The circulation rigidity theorem of
-Section~\ref{sec:finite} (Theorem~\ref{thm:rigidity}) is a different statement:
-it concerns the graph $X_S$ built from the \emph{complete} length-$L$ spectrum
-of the truth $S$ (all windows, not just observed ones), and asserts that the
-truth's spectrum is the unique \emph{positive circulation} of total $G$ on that
-graph. The two results share the bridging hypothesis but differ in the graph,
-the candidate universe, and the conclusion. Neither is an automatic corollary of the other.
-\statusline{\srcfact{} for the 2016 graph-uniqueness statement
-\parencite[Corollary~1]{shomorony2016}. The separately proved
-circulation-rigidity theorem is \kernelcheck{} under the
-explicit project-level support and realization hypotheses of
-Section~\ref{sec:finite}; those hypotheses are modeling choices,
-not the theorem's proof status.}
-\end{remark}
+\begin{definition}[P1 and P2]
+\label{def:P1P2}
+Fix the read length $L$. An oriented circular word $D$ satisfies
+\begin{itemize}[leftmargin=*]
+  \item \textbf{P1} if no length-$(L-1)$ word occurs more than once in $D$;
+  \item \textbf{P2} if $D$ has no triple repeat of length $\ge L-1$ and every
+        interleaved maximal repeat pair has a constituent of length
+        $\le L-2$.
+\end{itemize}
+P1 is stronger than P2 (no repeated $(L-1)$-mer implies the P2 repeat bounds).
+P2 is the intrinsic complete-support form of historical bridging for primitive truths, as the following lemma shows. The P2 definition uses maximal triples and strict interleaving.
+\end{definition}
 
-\subsection{Observation models and candidate classes}
 
-We call the bidirected read-overlap optimization
-of \textcite[\S6.2]{medvedev2009} the \emph{MB09 flow model}. Our oriented full-overlap support proxy is a separate,
-restricted candidate class. A project-level candidate need not
-be feasible in the historical physical molecule graph.
+\begin{lemma}[Complete-support bridging is equivalent to P2]
+\label{lem:full-support-bridging-p2}
+Let $S$ be primitive, with $2\le L\le G=|S|$, and let
+$\mathcal W_*=\supp\spec_L(S)$. Then
+\[
+ I_s^{\mathrm{match}}(S,\mathcal W_*) \quad\Longleftrightarrow\quad S
+ \text{ satisfies P2}.
+\]
+\end{lemma}
+\begin{proof}
+If the complete support bridges, every literal triple has length
+at most $L-2$, and each strictly interleaved pair of maximal repeats
+has a constituent of length at most $L-2$. These imply P2.
 
-The likelihood layer must consume only observable read multiplicities plus a
-candidate genome; it must not see the latent true placements. We keep the
-following two likelihood objectives distinct; posterior inference additionally
-requires a prior and is not a third likelihood (Section~\ref{sec:open}).
+Conversely, for a primitive word satisfying P2, the multiplicity of
+each $(L-1)$-mer is at most two: any three equal windows of this
+length can be extended to a maximal triple without shortening them,
+because a primitive circle has no nonzero period. This multiplicity
+cap is established directly in the linked Lean proof.
+The complete support contains the read at every start, so coverage is
+automatic. Every copy of a repeat of length at most $L-2$ is
+bridged by the length-$L$ read starting immediately before it.
+The cap excludes all literal triples of length at least $L-1$.
+For an interleaved pair with four distinct starts, P2 ensures
+one constituent is short enough to bridge. If the middle start
+is shared, $a_1<b_1=a_2<b_2$, and both constituents have length
+at least $L-1$, the three distinct starts have the same
+$(L-1)$-window, contradicting the cap. Thus in the shared-endpoint
+case as well at least one constituent is bridged.
+\end{proof}
+\statusline{\ClaimStatus{lem-full-support-bridging-p2}.
+\LeanProof{HistoricalCompleteSupport}{complete_support_iff_P2}.
+The equivalence concerns complete support, not an arbitrary finite sample;
+it does not equate the historical predicate with the placement predicate.}
+
+\subsection{The read-support graph}
+\begin{definition}[Window-support graph]
+\label{def:graph}
+Given a circular word $S$ and read length $L$, the graph $X_S$ has one node for
+each distinct length-$(L-1)$ window of $S$, and one directed edge for each
+distinct length-$L$ window $w\in\supp\spec_L(S)$, running from
+$\operatorname{prefix}_{L-1}(w)$ to $\operatorname{suffix}_{L-1}(w)$ and carrying
+multiplicity $A(w)=\spec_L(S)(w)$. A \emph{positive circulation of total $G$} is
+a map $f:\supp\spec_L(S)\to\ints_{>0}$ balanced at every node with
+$\sum_w f(w)=G$.
+\end{definition}
+
+The truth's spectrum $A$ is one such circulation, and the graph is strongly
+connected because its edges are the edges of the single closed walk
+$t\mapsto W_t(S)$.
+
+
+For a primitive truth, $X_S$ is nonbranching exactly when the
+$(L-1)$-windows are distinct: a strongly connected nonbranching
+support is a directed cycle, and traversing it more than once
+would spell a proper power. Conversely, distinct overlap windows
+give a single outgoing edge type at every vertex.
+\LeanProof{Headlines}{primitive_nonbranching_iff_no_repeated_overlap}.
+This equivalence is not claimed for periodic truths.
+
+\subsection{Likelihood and candidate universes}
 
 \begin{definition}[Exact multinomial; binomial approximation]
 \label{def:likelihoods}
@@ -225,7 +248,7 @@ definitionally equal.}
 For a fixed candidate $D$, each read is generated by drawing a start
 $J_i\sim\mathrm{Unif}(\ints/|D|\ints)$ independently and reporting
 $R_i=W_{J_i}(D)$. Thus the induced read law is
-$P_D(w)=\spec_L(D)(w)/|D|$, and for the ordered data
+$p_D(w)=P_D(w)=\spec_L(D)(w)/|D|$, and for the ordered data
 $r=(r_1,\ldots,r_n)$ the exact data likelihood is
 \[
   L_n(D;r)=P_D(r_1,\ldots,r_n)=\prod_{i=1}^n P_D(r_i).
@@ -260,80 +283,21 @@ a different read-type convention; each changes the objective
 (Appendix~\ref{app:modeling}). All exact-likelihood statements below are for
 uniform start sampling unless stated otherwise.
 
-\paragraph{Count dependence is not eliminated by larger samples.}
-In \parencite[\S6.1]{medvedev2009}, the move from the exact multinomial
-to the product of per-type binomial probabilities is motivated by the claim
-that ``[a]s the number of trials goes to infinity, the $X_i$ random variables
-become independent''.
-The approximation can be useful in an appropriate rare-category
-or Poissonized regime, where counts can be asymptotically
-independent under additional assumptions. It does
-\emph{not} hold merely by increasing the number of trials at
-fixed read-type probabilities:
-for two equiprobable read types, $X_1+X_2=n$ almost surely and
-$\operatorname{Corr}(X_1,X_2)=-1$ for every $n\ge1$.
-Thus the independent-binomial objective is a
-\emph{surrogate} rather than the exact multinomial.
-The example rebuts only an unconditional large-$n$
-independence claim; it does not rule out a justified
-Poisson approximation in a different scaling regime.
 
 
-An \emph{admissible candidate class} specifies the objects over which an
-objective is optimized. For exact genome likelihood these are circular words;
-in Medvedev--Brudno's MB09 they may instead be bidirected flows that
-are not single sequences. The following distinct classes occur below:
-\begin{itemize}[leftmargin=*]
-  \item all nonempty circular words (where the exact objective is defined);
-  \item the same-length class $\{\,D : |D|=|S|\,\}$;
-  \item the project-level \emph{full-overlap support proxy}: circular words
-        $D$ for which $\supp\spec_L(D)=\supp x$ with oriented length-$L$
-        read types. This is a restricted model, not a definition of every
-        historical MB09 flow;
-  \item the source's MB09 \emph{bidirected DNA-molecule flows}:
-        each graph vertex is an observed read molecule (a strand together
-        with its reverse complement), edges represent overlaps of length
-        at least $o_{\min}$, and the transitively reduced graph has
-        vertex-flow lower bound $1$. Such a feasible flow may decompose
-        into multiple walks rather than spell one circular genome
-        \parencite[\S6.2]{medvedev2009};
-  \item the project-level classes P1 and P2 defined in
-        Section~\ref{sec:population}.
-\end{itemize}
-
-These candidate classes must not be identified without a proof. A theorem proved over a restricted class is a restricted result;
-but a \emph{negative} result over a subclass transfers to every superclass
-(Lemma~\ref{lem:negative-transfer}).
-
-\subsection{The two conclusion schemas}
-
-The English phrase ``the maximum-likelihood sequence is the true sequence'' has
-two inequivalent formalizations, and the sources state no tie rule.
-
-\begin{definition}[Maximizer and uniqueness schemas]
-\label{def:schemas}
-Fix an objective $\Lik$, an observation $x$ generated from truth $S$, a
-candidate class $\cands$ containing $S$, and a genome equivalence $\approx$.
-\begin{align*}
-  \weak &: \quad \forall D \in \cands,\quad \Lik(D;x) \le \Lik(S;x);\\
-  \strong &: \quad \weak \ \wedge\ \forall D \in \cands,\quad
-             \Lik(D;x)=\Lik(S;x) \Rightarrow D \approx S.
-\end{align*}
-The weak schema asserts that the truth is \emph{a} maximizer; the strong schema
-adds that \emph{every} maximizer is the truth up to $\approx$.
-\end{definition}
-
-Two facts about the equivalence are forced rather than chosen.
-Cyclic shift must belong to $\approx$ for the strong schema to be satisfiable at
-all (Remark~\ref{rem:cyclic}). And reverse-complement equivalence is forced
-\emph{exactly} when read types are reverse-complement molecule classes: under
-molecule types a candidate and its reverse complement always tie, while under
-oriented read types they need not. The read-type convention and the genome
-equivalence are therefore one coupled choice, not two independent parameters.
-We return to this in Appendix~\ref{app:referents}.
-
-Finally, a strict inequality makes equivalence and tie conventions irrelevant: if
-some candidate has $\Lik(D;x) > \Lik(S;x)$ strictly, then both $\weak$ and
-$\strong$ are false under \emph{every} equivalence and tie convention. The
-kernel-checked witnesses of Section~\ref{sec:finite} are of this strict kind,
-which is why they are robust to the unresolved equivalence choices.
+The exact likelihood is our main objective. The product-binomial
+surrogate and physical molecule graph have distinct assumptions
+(Appendices~\ref{app:modeling}, \ref{app:referents},
+and \ref{app:molecular-flow}). We compare all rotation classes at
+the known length $G$, all classes of length at most $B$, or all
+nonempty circles without restriction. A further fixed-length
+observed-only class is
+\[
+ \mathcal C_{G,\mathcal W}=\{[D]: |D|=G,\
+        \supp\spec_L(D)=\mathcal W\}.
+\]
+These classes are defined without access to the latent placements.
+A truth-dependent event is not a candidate constraint available to
+ordinary maximum likelihood. The two notions of maximum-likelihood
+success are truth maximality and unique recovery modulo rotation;
+the latter treats an incorrect tie as failure.

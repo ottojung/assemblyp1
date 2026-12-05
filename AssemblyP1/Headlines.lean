@@ -1,4 +1,5 @@
 import AssemblyP1.ResearchAnswers
+import AssemblyP1.HistoricalCompleteSupport
 import AssemblyP1.ResearchPopulation
 import AssemblyP1.ResearchStatistics
 import AssemblyP1.ResearchRecovery
@@ -110,6 +111,19 @@ theorem complete_support_conjecture_false :
   apply ResearchAnswers.complete_historical_known_length_conjecture_false
   intro S L n R hv hb hs
   exact h S L n R hv.1 hv.2.1 hv.2.2 hb hs
+
+/-- The complete-support refutation persists even for primitive truths,
+the structural class of the unified fixed-truth recovery theorem. -/
+theorem primitive_complete_support_conjecture_false :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → PopulationReduction.IsPrimitive S.sym →
+      R.HistoricallyBridged → R.observed = readSupport S L →
+      ∀ D : DNAGenome, D.len = S.len →
+        R.likelihood D ≤ R.likelihood S) := by
+  intro h
+  obtain ⟨S,D,L,n,R,hL,hLG,hn,hprim,hb,hs,hd,hlt⟩ :=
+    HistoricalCompleteSupport.primitive_known_length_failure
+  exact (not_le_of_gt hlt) (h S L n R hL hLG hn hprim hb hs D hd)
 
 /-- Nor does the guarantee hold if some true read types are unobserved. -/
 theorem partial_support_conjecture_false :
@@ -333,6 +347,16 @@ theorem population_tie_iff_same_read_law (S D : DNAGenome) (L : ℕ) :
     populationLikelihood S D L = populationLikelihood S S L ↔
       readLaw D L = readLaw S L :=
   ResearchPopulation.population_tie_iff_same_read_law S D L
+
+/-- For a primitive truth at historical read lengths, complete-support
+historical bridging is exactly the intrinsic P2 condition. -/
+theorem historical_full_support_iff_p2 (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len)
+    (hprim : PopulationReduction.IsPrimitive S.sym) :
+    HistoricalSharedEndpoint.Feasible S L (readSupport S L) ↔
+      PrimitiveP2 S L :=
+  ⟨fun h => ⟨hprim, (HistoricalCompleteSupport.complete_support_iff_P2 S L hL hLG hprim).mp h⟩,
+    fun h => (HistoricalCompleteSupport.complete_support_iff_P2 S L hL hLG hprim).mpr h.2⟩
 
 /-- Primitive P2 genomes are uniquely optimal up to rotation. -/
 theorem primitive_p2_population_theorem (S D : DNAGenome) (L : ℕ)
@@ -952,6 +976,95 @@ theorem geometric_map_consistency (S : DNAGenome) (L : ℕ)
         geometricPosterior β (readPrefix n x) D <
           geometricPosterior β (readPrefix n x) (rotationClass S) :=
   genome_geometric_MAP S L hL hS β hβ hβmax
+
+/-- A primitive truth has nonbranching support exactly when no two
+starts spell the same overlap window. -/
+theorem primitive_nonbranching_iff_no_repeated_overlap (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hprim : PopulationReduction.IsPrimitive S.sym) :
+    Nonbranching S L ↔ ∀ a b : Fin S.len,
+      S.window (L-1) a = S.window (L-1) b → a = b :=
+  HistoricalCompleteSupport.primitive_nonbranching_iff_distinct_windows S L hL hprim
+
+/-- A bridgeable complete support makes absence of bridging exponentially
+unlikely for a fixed truth, even before conditioning on ML behavior. -/
+theorem historical_bridging_failure_bound (S : DNAGenome) (L n : ℕ)
+    (hbridge : HistoricalSharedEndpoint.Feasible S L (readSupport S L)) :
+    probability S L n (fun r => ¬ BridgingEvent S L n r) ≤
+      (S.len:ℝ)*(1-1/(S.len:ℝ))^n := by
+  rw [ResearchStatistics.probability_eq_eventProb]
+  exact ConceptualBranching.historical_failure_bound S L n hbridge
+
+/-- A single fixed-truth theorem links historical bridging to four
+length regimes. Known-length joint error is small, a factor-two ceiling
+gives exponentially small error and almost-sure unique recovery, unbounded
+ML exhibits the branching dichotomy, and a geometric prior restores
+almost-sure unique recovery. All candidate universes are explicit. -/
+theorem historical_bridgeable_likelihood_recovery (S : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len)
+    (hprim : PopulationReduction.IsPrimitive S.sym)
+    (hbridge : HistoricalSharedEndpoint.Feasible S L (readSupport S L)) :
+    (∀ n : ℕ, probability S L n (fun r => ¬ BridgingEvent S L n r) ≤
+      (S.len:ℝ)*(1-1/(S.len:ℝ))^n) ∧
+    (∀ n : ℕ, 0 < n →
+      probability S L n (fun r => BridgingEvent S L n r ∧
+        ∃ D : DNAGenome, D.len = S.len ∧ ¬ IsRotation D S ∧
+          readLikelihood S r ≤ readLikelihood D r) ≤
+        (n+1:ℝ)^(readSupport S L).card * Real.exp (-(n:ℝ)/(S.len:ℝ))) ∧
+    (∀ (B : ℕ) (hG : S.len ≤ B), B < 2*S.len →
+      (∀ (n : ℕ) (r : DNAReadTuple L n), ∃ M : BoundedGenomeClass B,
+        ∀ D : BoundedGenomeClass B,
+          boundedClassLikelihood D r ≤ boundedClassLikelihood M r) ∧
+      (∀ n : ℕ, probability S L n (fun r => ∃ D : BoundedGenomeClass B,
+        D ≠ boundedRotationClass S B hG ∧
+        boundedClassLikelihood (boundedRotationClass S B hG) r ≤
+          boundedClassLikelihood D r) ≤
+        ((boundedClassCount B-1:ℕ):ℝ) *
+          Real.exp (-(n:ℝ)/(8*(S.len:ℝ)^2*(B:ℝ)^2))) ∧
+      (∀ᵐ x ∂readStream S L, ∃ N, ∀ n ≥ N, ∀ D : BoundedGenomeClass B,
+        D ≠ boundedRotationClass S B hG →
+        boundedClassLikelihood D (readPrefix n x) <
+          boundedClassLikelihood (boundedRotationClass S B hG) (readPrefix n x))) ∧
+    (Tendsto (fun n => probability S L n (fun r =>
+      ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) atTop
+      (𝓝 (if Function.Injective (S.window (L-1)) then (1:ℝ) else 0))) ∧
+    (¬ Function.Injective (S.window (L-1)) → Tendsto (fun n => probability S L n (fun r =>
+      BridgingEvent S L n r ∧ ¬ (∀ D : DNAGenome,
+        readLikelihood D r ≤ readLikelihood S r))) atTop (𝓝 1)) ∧
+    (∀ β : ℝ, 0 < β → β < geometricPriorLimit →
+      (∀ (n : ℕ) (r : DNAReadTuple L n),
+        0 < ∑' D : GenomeClass, geometricScore β r D →
+        ∃ M : GenomeClass, 0 < geometricScore β r M ∧
+          ∀ D : GenomeClass, geometricPosterior β r D ≤ geometricPosterior β r M) ∧
+      (∀ᵐ x ∂readStream S L,
+        (∀ n, 0 < ∑' D : GenomeClass, geometricScore β (readPrefix n x) D) ∧
+        ∃ N : ℕ, ∀ n ≥ N, ∀ D : GenomeClass, D ≠ rotationClass S →
+          geometricPosterior β (readPrefix n x) D <
+            geometricPosterior β (readPrefix n x) (rotationClass S))) := by
+  have hp := (historical_full_support_iff_p2 S L hL hLG hprim).mp hbridge
+  have hnb : Nonbranching S L ↔ Function.Injective (S.window (L-1)) :=
+    HistoricalCompleteSupport.primitive_nonbranching_iff_distinct_windows S L hL hprim
+  refine ⟨fun n => historical_bridging_failure_bound S L n hbridge,
+    fun n hn => (historical_fixed_length_error_bound S L n hL hLG hn).2,
+    fun B hG hB => ⟨fun n r => bounded_length_ml_exists B L n
+      (by have := S.len_pos; omega) r,
+      fun n => bounded_length_ml_error S B L n hL hp hG hB,
+      bounded_length_ml_consistency S B L hL hp hG hB⟩,
+    ?_, ?_, ?_⟩
+  · by_cases hi : Function.Injective (S.window (L-1))
+    · have hn : Nonbranching S L := hnb.mpr hi
+      simpa only [hi, hn, ite_true] using unrestricted_ml_dichotomy S L hL
+    · have hn : ¬ Nonbranching S L := fun h => hi (hnb.mp h)
+      simpa only [hi, hn, ite_false] using unrestricted_ml_dichotomy S L hL
+  · intro hb
+    exact joint_bridging_and_unrestricted_failure S L hL hbridge (fun hn => hb (hnb.mp hn))
+  · intro β hβ hm
+    refine ⟨?_, geometric_map_consistency S L hL hp β hβ hm⟩
+    intro n r hmarg
+    have hgeom : (Fintype.card DNA:ℝ)*β < 1 := by
+      rw [geometricPriorLimit_value] at hm
+      norm_num [DNA]
+      linarith
+    exact LengthPriorMAP.exists_orbit_MAP_of_positive_marginal β hβ hgeom L n r hmarg
 
 /-- Among primitive competitors of arbitrary positive length, a primitive
 truth is determined by its oriented read law exactly when its read support

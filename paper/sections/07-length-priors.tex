@@ -1,0 +1,108 @@
+\section{Length priors: existence and recovery}
+\label{sec:map-length}
+
+Theorem~\ref{thm:flow-supremum-attainment}
+characterizes the unrestricted likelihood supremum
+as a compact balanced-flow optimization, with a
+precise attainment criterion. The optimizing flow
+can be irrational (Theorem~\ref{thm:unattained-ML})
+or rational but disconnected
+(Example~\ref{ex:unattained-disconnected}).
+Thus the unrestricted exact-ML \emph{argmax} can be empty. This
+does not invalidate likelihood comparisons, but it prevents
+unrestricted ML from always defining an estimator. A coercive length penalty
+or a summable prior resolves existence (at positive marginal probability).
+It can also make statistical recovery consistent in the
+one-sided-P2 setting.
+
+\begin{proposition}[Existence and fixed-truth consistency of length-prior MAP]
+\label{prop:length-prior-map}
+Let the alphabet have size $q\ge2$, and place the
+following prior on \emph{rotation classes} of all nonempty
+circular genomes:
+\[
+  \pi([D])=Z^{-1}\beta^{|D|},
+  \qquad 0<\beta<1/q,\qquad
+  Z=\sum_{[D]}\beta^{|D|}<\infty.
+\]
+For every finite read sample of positive marginal
+probability, the exact posterior has an attained MAP
+maximum. Moreover, if the fixed truth $S$ is primitive
+and satisfies P2 at the oriented read length $L\ge2$,
+then with iid uniform-start reads the MAP estimate is
+eventually the rotation class of $S$, almost surely.
+The latter claim is \emph{not} uniform in $S$ or $L$.
+\end{proposition}
+\begin{proof}
+At length $G$ there are at most $q^G$ rotation classes,
+so $Z\le\sum_{G\ge1}(q\beta)^G<\infty$.
+At any sample with positive marginal, the nonnegative
+posterior masses are summable and at least one is
+positive. Such a sequence attains its positive
+supremum: only finitely many masses can exceed
+half the supremum. This proves MAP existence.
+
+Fix $S$. Write $c_D=\pi([D])/\pi([S])$ and let
+$E_{D,n}$ be the event that $c_D$ times the likelihood
+of $D$ ties or exceeds the likelihood of $S$ after $n$ reads.
+The true likelihood is positive at every finite prefix
+almost surely. If $T_D$ is the first such tie or exceedance
+time (including time zero), the disjoint first-hit events
+$\{T_D=n\}$ depend only on the first $n$ reads.
+The defining likelihood inequality gives
+$P_S(T_D=n)\le c_D P_D(T_D=n)$.
+Summing over $n$ gives $P_S(T_D<\infty)\le c_D$.
+Since $\sum_{[D]} c_D=1/\pi([S])<\infty$,
+the first Borel--Cantelli lemma shows that almost surely
+only finitely many classes ever tie or beat the truth.
+
+For each class with $p_D\ne p_S$, the same
+geometric-mean argument as in Theorem~\ref{thm:finite-recovery}
+gives
+\[
+  P_S(E_{D,n})\le\sqrt{c_D}\,\rho(p_S,p_D)^n.
+\]
+Because $\rho(p_S,p_D)<1$, this bound is summable in
+$n$. Borel--Cantelli gives eventual strict defeat of
+each such competitor. The model space is countable,
+so these eventual statements hold simultaneously almost surely.
+For a distinct class with $p_D=p_S$,
+Theorem~\ref{thm:one-sided-length-window} gives $|D|\ge2G$,
+where $G=|S|$, hence $c_D\le\beta^G<1$.
+Such a class cannot tie the positive true likelihood
+after weighting. The finite set of classes that ever
+tie or beat the truth therefore has a last such time,
+apart from the truth itself. Beyond that time the true
+rotation class is the unique MAP estimate.
+\end{proof}
+
+The Lean module \texttt{LengthPriorMAP} verifies prior
+summability and MAP attainment. The module \texttt{IidStreamMeasure}
+constructs the iid stream model. The first-hit and weighted Hellinger
+arguments are checked in \texttt{CountableMAPConsistency}, and the
+fixed-truth consistency theorem in \texttt{GeometricMAPConsistency}.
+
+
+This is an explicit \emph{prior-dependent} solution,
+not a repair of the unrestricted ML principle.
+A summable prior by itself guarantees existence
+but need not recover the shortest law-equivalent
+genome: for example, one could assign its doubled
+word a larger prior mass. The geometric prior
+above gives every \emph{individual} longer candidate
+a strict penalty; it does not assert that all
+posterior mass on longer genomes vanishes.
+Other likelihood models require separately specified priors.
+
+\paragraph{Implications for assembly practice.}
+In the error-free, uniform-start oriented model, an assembler with
+credible side information about genome length can restrict
+exact likelihood to a length range $G\le B<2G$; under a primitive-P2
+truth this excludes law-equivalent nonrotational competitors and
+gives finite-sample error bounds (Corollary~\ref{cor:length-window-ML}).
+When such a length bound cannot be justified, a geometric prior
+on rotation classes instead ensures an attained MAP estimate and
+fixed-truth consistency under the stated P2 hypothesis
+(Proposition~\ref{prop:length-prior-map}). These are mathematical
+model-design options, not claims about performance with sequencing
+errors, biased coverage, uncertain repeat structure, or multiple genomes.

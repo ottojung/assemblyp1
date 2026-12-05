@@ -1,633 +1,91 @@
-\section{The reconstruction question and the likelihood question}
+\clearpage
+\section{The unified recovery theorem}
 \label{sec:open}
 
-Shomorony et al.\ ask whether their bridging conditions ensure that the
-maximum-likelihood sequence is the true sequence
-\parencite[Discussion]{shomorony2016}. The implication is false for ordinary likelihood comparisons among circular
-genomes, even at the known true length. The exact answer for other
-formulations depends on which candidates and read types are admitted. The distinction between a reconstruction
-guarantee and a likelihood ranking is particularly important.
+We now connect the historical bridging condition to the different
+statistical regimes. In the statement below the alphabet is DNA,
+the reads are oriented, error-free, and sampled independently from
+uniform circular starts, and likelihood is the exact multinomial.
+All asymptotics keep the truth and read length fixed.
 
-\subsection{The scope of the question}
-
-The source of the likelihood formulation, \textcite[\S6.1]{medvedev2009},
-uses an external estimate of genome length in its separable binomial
-approximation. An earlier version of the Not-So-Greedy work explicitly
-discusses a generalized Hamiltonian cycle of supplied target length
-\parencite[Discussion]{shomoronyPreprint}. That earlier formulation is
-a graph optimization problem, not a statement of maximum likelihood;
-it gives historical motivation for considering a hard length constraint,
-rather than proof that the final open question meant one particular model.
-In particular, the fixed reference $N$ in a likelihood and the constraint
-$|D|=G$ are mathematically different, and the published bidirected
-optimization need not return a single circular sequence.
-
-The counterexamples in Section~\ref{sec:finite} show that neither known
-length nor complete truth observations suffice. To identify a sufficient
-restriction, consider a fixed-length oriented formulation. Given the observed
-support $\mathcal W=\{w:x(w)>0\}$ and supplied length $G$, define
+\begin{theorem}[Likelihood recovery under complete-support bridging]
+\label{thm:historical-bridgeable-recovery}
+Let $S$ be a primitive circular genome, $G=|S|$, and $2\le L\le G$.
+Suppose the complete support of its length-$L$ read law satisfies the
+historical bridging conditions (equivalently, P2).
+Write $H_n$ for historical bridging on the observed support,
+$A_n$ for the event that a nonrotation of length $G$ ties or beats $S$
+in exact likelihood, and $m=|\supp p_S|$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=*]
+\item \textbf{Known length.}
+For $n\ge1$,
 \[
-  \mathcal C_{G,\mathcal W}
-   =\{[D]: |D|=G,\ \supp\spec_L(D)=\mathcal W\},
+ \Pr_S(H_n^c)\le G(1-1/G)^n,\qquad
+ \Pr_S(H_n\cap A_n)\le (n+1)^m e^{-n/G}.
 \]
-where brackets denote rotation classes. Equivalently, these are the
-single circular spellings of positive integer circulations of total $G$
-on the observed full-overlap graph. The class is determined by the
-observations and the supplied length. Historical bridging alone does
-not require complete observation of the truth support. However,
-Proposition~\ref{prop:historical-feasible-support} proves that under
-historical bridging, if the observed full-overlap graph is strongly
-connected, that support must be complete.
-
-The corresponding uniqueness result
-(Corollary~\ref{cor:historical-oriented-same-length}) states that if the historical bridging conditions hold and
-$\mathcal C_{G,\mathcal W}$ is nonempty, it consists of exactly
-the truth's rotation class. If the truth support is incomplete,
-the class is empty. Thus truth candidacy is a derived property,
-not an additional hypothesis.
-The conclusion is combinatorial and stronger than likelihood maximality:
-there is only one admissible rotation class, so the ranking cannot depend
-on the score. This formulation is an oriented full-overlap
-specialization, not an identification with the entire historical
-bidirected flow problem.
-
-\subsection{Historical bridging and reconstruction}
-
-\begin{definition}[Historical coverage and matched-string bridging]
-\label{def:historical-match}
-Let $S$ be a circular genome of length $G$, let $2\le L\le G$, and let
-$\mathcal W$ be the set of distinct observed read strings. The historical
-predicate $I_s^{\mathrm{match}}(S,\mathcal W)$ requires:
-\begin{enumerate}[label=(H\arabic*),leftmargin=*]
-  \item for every start $t$, \emph{there exists}
-  $\delta\in\{0,\ldots,L-2\}$ and $w\in\mathcal W$
-  such that $w=W_{(t+\delta)\bmod G}(S)$;
-  \item every copy of each triple repeat is strictly straddled by a matched
-  observed read string, and of any two interleaved repeats at least one is
-  bridged, as in the source's Definition~2. We allow the source's
-  shared middle start in the cyclic interleaving order
-  $a_1<b_1\le a_2<b_2$.
+In particular, the conditional error probability given bridging
+tends to zero exponentially (up to a polynomial factor).
+Nevertheless, the universal finite-sample implication is false even
+within this structural class and even when all true read types are observed.
+\item \textbf{Bounded length.} Fix an integer $G\le B<2G$.
+Let $\mathcal C_B$ contain all rotation classes of nonempty circular
+DNA genomes of length at most $B$. The maximum is attained and
+\[
+ \Pr_S\{\text{a nonrotation in }\mathcal C_B\text{ ties or beats }S\}
+ \le (|\mathcal C_B|-1)\exp\!\left(-\frac{n}{8G^2B^2}\right).
+\]
+Almost surely, every ML choice is the true class at all sufficiently
+large sample sizes. No P2 assumption is imposed on competitors.
+The bound includes known-length recovery by taking $B=G$ and
+restricting the candidate universe to length $G$.
+\item \textbf{Unrestricted length.} If $S$ has a repeated
+$(L-1)$-mer, then
+\[
+ \Pr_S\{H_n\text{ and some circular }D
+           \text{ has strictly greater likelihood than }S\}\to1.
+\]
+If no such repeat exists, the probability that $S$ is a maximizer
+tends to one. In neither case can $S$ be a unique maximizer:
+$S$ and every positive power of $S$ have identical likelihoods.
+Indeed, there exist primitive bridgeable truths and valid samples
+for which no maximizing finite genome exists.
+\item \textbf{Geometric length prior.} For any $0<\beta<1/4$,
+give all nonempty circular DNA rotation classes prior mass
+proportional to $\beta^{|D|}$. The MAP maximum is attained whenever
+the sample has positive marginal probability. Almost surely, MAP
+recovers $[S]$ uniquely at all sufficiently large sample sizes.
 \end{enumerate}
-The source quantifies over \emph{matching read strings}, not hidden sampled
-start positions \parencite[Supplement, \S6.4, Definitions~1--2]{shomoronyPreprint}.
-Clause (H1) is overlap-style coverage: it requires a matching
-observed read start inside every length-$(L-1)$ start window, whereas
-the placement-based coverage clause (C1) only requires sampled
-read intervals to cover genome bases. In particular, (C1) alone
-does not imply (H1).
-The sampled-placement predicate $\Is$ in Definition~\ref{def:Is} is different;
-the two are incomparable (Proposition~\ref{prop:historical-source}).
-\end{definition}
-
-\begin{theorem}[Not-So-Greedy reconstruction; published result]
-\label{thm:notso-greedy}
-Under the source's full assumptions, if the observed reads satisfy
-$I_s^{\mathrm{match}}(S,\mathcal W)$, the Not-So-Greedy overlap-graph
-construction has a unique Eulerian spelling equal to $S$ up to rotation
-\parencite{shomorony2016}.
-\end{theorem}
-
-This is a structural reconstruction theorem, not an assertion that no other
-genome can produce the reads. A candidate with positive sampling probability
-for the data can fail the historical bridging predicate. Two multiplicities
-must be kept apart. \emph{Generative} multiplicity counts the genomes that can
-produce the observed reads with positive probability: the whole rotation class
-always can, and nonrotational genomes can as well whenever the read law fails
-to separate them (Example~\ref{ex:ABAB} is the extreme case of identical read
-laws). \emph{Certificate} multiplicity counts the rotation classes on which the
-source's strong guarantee holds for those same observations, and the
-reconstruction theorem forces this to be a singleton: the construction is a
-function of the observed reads alone, so its output is fixed by the data.
-
-\begin{proposition}[The strong guarantee is a property of the observations]
-\label{prop:strong-guarantee-singleton}
-Fix an observed read set $R$ with distinct read strings $\mathcal W$, and
-suppose the Not-So-Greedy construction applied to $R$ has a unique Eulerian
-spelling up to rotation; write $[G^\ast(R)]$ for that class. If a circular
-genome $g$ satisfies the source's full model assumptions and
-$I_s^{\mathrm{match}}(g,\mathcal W)$, then $[g]=[G^\ast(R)]$. Consequently at
-most one rotation class satisfies the strong guarantee for the same
-observations.
-\end{proposition}
-\begin{proof}
-The construction is a deterministic function of $\mathcal W$ alone, and its
-unique Eulerian spelling up to rotation is $[G^\ast(R)]$. Applying the source
-theorem with $g$ as the truth identifies $[G^\ast(R)]$ with $[g]$. Hence any
-two genomes satisfying the predicate have equal rotation classes.
-\end{proof}
-\statusline{The unique-spelling guarantee is the \srcfact{} published 2016
-reconstruction result \parencite{shomorony2016}, an external premise; the singleton
-conclusion is kernel-checked conditional on that premise, and it constrains
-certificate multiplicity only --- it does not claim
-that only one genome can \emph{generate} the reads. Once that reconstruction
-interface is assumed, the downstream conditional-posterior and constrained-MAP
-conclusions are \kernelcheck{}, conditional on the
-external decoder-correctness premise; they do not prove
-the published reconstruction interface. The exact
-declarations are indexed in \path{docs/verification.md}.}
-
-\subsection{Two different statistical questions}
-\label{sec:two-questions}
-
-Let $\mathcal C$ be a finite set of candidate genome rotation classes containing
-$S$, with prior $\pi(g)$, and let $r$ be the observed data.
-Write $F(g,r)$ for the historical bridging predicate evaluated on $g$ against
-the observed read strings. The precise conditional experiment has weights
-\[
-  \Pr(g,r,F) \;=\;
-  \pi(g)\,P_g(r)\,\mathbf 1_{\{F(g,r)\}}.
-\]
-These weights encode \emph{both} structural feasibility and the requirement
-that the candidate could generate the reads. It would be incorrect to infer
-from the reconstruction theorem that the bare predicate $F(g,r)$ has a
-singleton fiber: a genome inconsistent with an observed read may satisfy $F$.
-
-\paragraph{Question A (conditional).}
-Condition on $E=\{F(S,R)\}$ in the generative experiment. For a realized
-$r$ of positive conditional probability, restrict posterior support to
-\[
- \mathcal C^+(r)
- =\{g\in\mathcal C:\pi(g)P_g(r)>0,\ F(g,r)\}.
-\]
-If every $g\in\mathcal C^+(r)$ satisfies the source theorem's model
-assumptions, Not-So-Greedy applied to those very reads spells each such $g$.
-Its deterministic output is unique, hence $\mathcal C^+(r)\subseteq[S]$.
-As $S$ has positive conditional weight on its realized event, the support is
-exactly the truth's rotation class. Every MAP rule for this conditional model
-therefore reconstructs that class. This conclusion relies on
-$P_g(r)>0$ and is \emph{not} an unrestricted likelihood result.
-
-\paragraph{Question B (unconditional).}
-Assume $F(S,r)$ and compare $P_D(r)$ with $P_S(r)$ across a specified
-candidate universe, without multiplying by $\mathbf 1_F$.
-On the ordinary same-length circular candidate universe the truth can
-lose strictly, including under the source's own matched-string bridging
-predicate. The fixed-length full-overlap restriction to
-$\mathcal C_{G,\mathcal W}$ restores uniqueness whenever it is nonempty.
-Section~\ref{sec:finite} establishes these boundaries. The event $E$ depends on the unknown truth and
-must not be treated as an observable filter available to ordinary ML.
-
-\subsection{Why study maximum likelihood?}
-\label{sec:bayes-rationale}
-
-The optimality of ML under a uniform prior motivates the comparison, but
-does not prove that it selects the true genome for each sample.
-
-\begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
-\label{thm:bayes-optimal}
-Let $\Theta$ be a nonempty finite set of candidate equivalence classes ---
-for us, cyclic-rotation classes of circular genomes --- let $X$ be a finite
-observation space, let $\pi$ be a prior on $\Theta$, and let $P(x\mid\theta)$
-be the correct sampling model. Under \emph{zero-one loss}, in which a rule
-succeeds exactly when it returns the truth's class, a rule choosing
-$\widehat\theta_{\rm MAP}(x)\in\arg\max_\theta\pi(\theta)P(x\mid\theta)$
-maximizes the prior-averaged probability of exact reconstruction among
-all deterministic and randomized rules. If instead $\pi$ is uniform on the
-equivalence classes, MAP and maximum likelihood coincide. When the observation
-is $n$ independent reads from a common model, the conclusion holds at every
-finite sample size $n$.
-\end{theorem}
-
-\begin{proof}
-Put $J(\theta,x)=\pi(\theta)P(x\mid\theta)$. Any randomized rule has
-conditional decision weights $q(\theta\mid x)$ and success probability
-\[
- \sum_x\sum_\theta q(\theta\mid x)J(\theta,x)
- \le \sum_x\max_\theta J(\theta,x),
-\]
-with equality for MAP. Deterministic rules are the special case in which
-$q(\cdot\mid x)$ is a point mass. A uniform prior does not alter the
-likelihood maximizers.
-\end{proof}
-
-
-
-
-\begin{corollary}[Uniform-prior reconstruction at the bridging threshold]
-\label{cor:uniform-prior-bridging}
-Let $\Theta$ be a finite family of circular genome rotation classes with
-a uniform prior. Assume the correct sampling law is used for ML, and that
-the published overlap reconstruction theorem is valid for every member
-of $\Theta$ under the specified experiment. Let $H$ be its success
-certificate (coverage and bridging) evaluated at the random truth and
-its observed reads. For every sample size and every decision rule
-selecting an ML maximizer, including arbitrary randomized tie-breaking
-among maximizers,
-\[
-  \Pr_{\Theta}(\widehat S_{\rm ML}\ne S)
-  \le \Pr_{\Theta}(\widehat S_{\rm NSG}\ne S)
-  \le \Pr_{\Theta}(H^c).
-\]
-Here probabilities average over both the truth class and its reads.
-The result applies in particular to all fixed-length rotation classes
-when the source theorem applies under the experiment.
-\end{corollary}
-\begin{proof}
-Extend the overlap decoder to a total rule on $\Theta$ by returning any
-member of $\Theta$ on inputs where it does not return a valid member.
-On $H$ it must return the true class, so its error is bounded by
-$\Pr_{\Theta}(H^c)$. The uniform-prior ML rule is MAP, and
-Theorem~\ref{thm:bayes-optimal} bounds its average error by that of every
-decoder.
-\end{proof}
-\statusline{\ClaimStatus{cor-uniform-prior-bridging}. The corollary uses
-Bayes optimality and the external reconstruction theorem; it is not a
-pointwise guarantee and does not require ML to be uniquely defined.}
-
-For a sequence of such uniform-prior experiments at growing lengths,
-if coverage and bridging hold with probability tending to one on
-average, so does ML correctness on average. No fixed-truth large-$n$
-limit is needed for this deduction. Uniformity on literal strings
-is not generally uniformity on rotation classes (periodic classes can
-be smaller); nonuniform genome models call for MAP under their actual
-induced prior. Neither this corollary nor a simulation under a uniform
-prior settles the per-genome threshold question in
-Section~\ref{sec:open-questions-final}.
-
-\begin{remark}[The converse, tie handling, and posterior certainty]
-\label{rem:bayes-certificate}
-Theorem~\ref{thm:bayes-optimal} is an exact \emph{certificate}, not merely a
-sufficiency statement: for finite real joint mass $J(\theta,x)$, a deterministic
-rule is Bayes-optimal precisely when it is \emph{pointwise} MAP, returning a
-joint-mass maximizer at every sample. A rule that is not pointwise MAP strictly
-loses prior-averaged success; on a tie two distinct rules can both be optimal, so
-optimality does not by itself force a unique answer, while at a sample with a
-\emph{strict} maximizer the optimal choice is forced and unique. For nonnegative
-joint mass and positive predictive probability, the conditional posterior
-equals $1$ at a candidate exactly when every candidate of positive joint mass
-equals it; the positive-mass hypothesis is essential, and zero-mass samples are
-handled separately.
-\end{remark}
-
-
-\paragraph{Rotation classes and the choice of prior.}
-The prior is a prior on \emph{equivalence classes}, not on literal spellings.
-A uniform prior over circular words would instead weight each class in
-proportion to its orbit size, which is $n$ for a primitive length-$n$ word but
-smaller for a word with a shorter period; that asymmetry is an artifact of the
-representation, not of the data (Remark~\ref{rem:cyclic}). We therefore take the
-uniform prior over rotation classes, the symmetric choice under which ML is the
-prior-average optimum. That MAP and ML coincide for the exact iid read
-likelihood under the uniform prior on rotation classes is kernel-checked;
-the circular oriented read model and uniform start sampling are external
-modeling inputs (formal proof in \path{docs/verification.md}). This is a modeling choice, not a theorem: with a
-nonuniform prior or a different loss the prior-average optimum is MAP for that
-prior and loss, and the ML rule is no longer claimed optimal. The theorem says
-nothing about a \emph{fixed} truth, where the relevant question is instead
-identifiability (Section~\ref{sec:population}) and its finite-sample
-approximation (Section~\ref{sec:finite}).
-
-\begin{remark}[Infallibility on a truth-dependent event is not Bayes optimality]
-\label{rem:map-vs-infallible}
-Let $E=\{(S,a),(D,b)\}$ be a truth-dependent event and let a rule $\delta_E$ be
-\emph{correct by construction} on $E$ ($a\mapsto S$, $b\mapsto D$). With a
-uniform prior and $P_S(a)=\tfrac14$, $P_S(b)=\tfrac34$, $P_D(a)=\tfrac34$,
-$P_D(b)=\tfrac14$, the rule $\delta_E$ has prior-averaged success
-$\tfrac14$, whereas the unconstrained MAP rule --- which returns $D$ on $a$ and
-$S$ on $b$ --- succeeds with probability $\tfrac34$. Being infallible on $E$ is
-a conditional guarantee, not a prior-average one, and an $R$-only rule need not
-know that $E=F(S,R)$. This is precisely how the finite counterexamples coexist
-with Theorem~\ref{thm:bayes-optimal}. The two accuracies $\tfrac14$ and
-$\tfrac34$, and the strict inequality between them, are kernel-checked;
-see \path{docs/verification.md} for the declarations.
-\end{remark}
-
-The theorem concerns the \emph{prior average}, not optimality for every
-fixed truth. It applies to the true joint likelihood, not automatically to
-the independent-binomial surrogate of Definition~\ref{def:likelihoods}.
-A uniform positive prior is sufficient for ML and MAP to coincide, but not
-necessary: on a restricted observation family the candidate-dependent
-likelihood ratios may never cross prior thresholds, so nonuniform priors can
-share the ML argmax on every observable sample.
-Additional independent observations cannot reduce the \emph{optimal
-prior-average} reconstruction probability, because the decision rule can
-ignore them \parencite{berger1985}. Per-truth success can nevertheless oscillate,
-as Proposition~\ref{prop:nonmonotone} demonstrates.
-
-
-
-The finite-sample recovery and one-sided large-deviation calculations
-are developed in Appendix~\ref{app:decision-bounds}. They sharpen
-bounds without changing the central distinction between a
-truth-dependent reconstruction certificate and unrestricted ML.
-
-\subsection{A worked example, and six claims that must not be conflated}
-\label{sec:five-claims}
-
-The statements above are logically independent, and a small example makes the
-independence vivid before the assembly-specific instances.
-
-\begin{example}[Prior-average optimality without pointwise success]
-\label{ex:worked-bayes}
-Let $\Theta=\{S,D\}$ with uniform prior $\pi(S)=\pi(D)=\tfrac12$, and let a
-single observed read type take values in $\{a,b\}$ with $P_S(a)=\tfrac34$ and
-$P_D(a)=\tfrac12$. Then $\pi(S)P_S(a)=\tfrac38$ and
-$\pi(D)P_D(a)=\tfrac14$, so MAP --- and, by uniformity of the prior, ML ---
-returns $S$ on $a$ and $D$ on $b$. Its prior-averaged success is
-$\tfrac12\cdot\tfrac34+\tfrac12\cdot\tfrac12=\tfrac58$, which is optimal
-(Theorem~\ref{thm:bayes-optimal}). Yet when the truth is $S$ and the
-observation is $b$ --- an event of probability $\tfrac14$ --- the rule returns
-$D$ and is wrong. Prior-average optimality therefore coexists with a
-positive-probability pointwise failure. This is an elementary direct
-computation, not a new theorem.
-\end{example}
-
-The assembly analogues of the two directions are: Example~\ref{ex:ABAB}
-realizes the stronger failure in which two candidates have \emph{identical}
-read laws, so no rule can beat chance (a failure of identifiability), whereas
-the historical witnesses $W_1,W_2$ realize strict pointwise failure while the
-population laws remain identifiable. The six notions are collected below with
-their exact quantifiers, hypotheses, and evidence.
-
-\begin{table}[!htbp]
-\centering
-\small
-\setlength{\tabcolsep}{4pt}
-\caption{Six notions that the phrase ``the maximum-likelihood sequence is the
-true sequence'' can denote.}
-\label{tab:claims}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.14\textwidth}>{\raggedright\arraybackslash}p{0.19\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.23\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}@{}}
-\toprule
-Notion & Scope / quantifier & Hypothesis & Conclusion & Evidence\\
-\midrule
-Conditional reconstruction (Question~A)
-  & each realized $R$ with $F(S,R)$ and $P_S(R)>0$
-  & candidate set restricted to the feasible fiber; source model assumptions
-  & positive-weight feasible fiber is one rotation class; conditional MAP returns truth
-  & 2016 reconstruction theorem; conditional MAP proved given that
-    external decoder premise (proof index)\\
-\addlinespace
-Prior-average Bayes optimality
-  & for every finite $n$, averaged over truth $\sim\pi$ and data $\sim P_\theta$
-  & finite classes, correct model, specified prior, zero-one loss
-  & MAP/ML maximizes prior-average success (and every optimal deterministic rule is pointwise MAP)
-  & classical decision theory \parencite{berger1985};
-    checked finite-model endpoint in the proof index\\
-\addlinespace
-Pointwise finite-sample failure
-  & exists a truth $S$, realized $R$, competitor $D$
-  & historical bridging predicate; source read types
-  & $\Lik(D;R)>\Lik(S;R)$
-  & kernel-checked oriented witnesses (Thm.~\ref{thm:cex-historical-oriented-extra-support}, Prop.~\ref{prop:cex-historical-oriented-partial}) and $W_1,W_2$\\
-\addlinespace
-Identifiability
-  & law level; $n\to\infty$
-  & primitive-P2, rigidity, or nonbranching hypotheses
-  & read laws distinct modulo rotation; spectrum unique
-  & kernel-checked for population, rigidity and nonbranching;
-    the exact totient fibre count and BEST evaluation (Thm.~\ref{thm:fibre-count}) are kernel-checked\\
-\addlinespace
-Limiting consistency
-  & as $n\to\infty$ over $n$ iid reads
-  & finite, pairwise-distinguishable candidate family
-  & exact-ML error $\le\sum_{D}\rho(p_S,p_D)^n\to0$
-  & kernel-checked; explicit size Cor.~\ref{cor:explicit-sample-size}\\
-\addlinespace
-Unrestricted ML maximality dichotomy
-  & each fixed truth, as $n\to\infty$
-  & oriented exact iid reads; candidate length unrestricted
-  & Truth is a maximizer with probability tending to zero if branching,
-    and to one exponentially if nonbranching; not unique across lengths
-  & kernel-checked Thm.~\ref{thm:unrestricted-branching-rate} and
-    Prop.~\ref{prop:unrestricted-nonbranching-converse}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\noindent
-The proof-status index \path{docs/verification.md} gives the exact
-checked declarations for each row. The first row still assumes the
-external reconstruction interface; the remaining distinctions concern
-different statistical questions rather than alternative tie rules.
-
-The rows are independent at the level of their quantifiers: prior-average
-optimality (row~2) does not exclude pointwise failure (row~3); identifiability
-(row~4) is a law-level statement that neither forbids finite-sample reversals
-nor follows from a reconstruction guarantee (row~1); and limiting consistency
-(row~5) is an asymptotic statement over an identifiable family, distinct from
-the population theorem's distribution-level maximizer claim. Row~5 does use
-identifiability (row~4) as a hypothesis, so it is not independent of that row;
-what it adds is the finite- and infinite-sample link that neither row~4 nor
-row~2 supplies. Row~6 treats the different, unrestricted-length
-universe: maximality of the truth becomes unlikely under branching
-support and likely under nonbranching support; uniqueness across
-genome lengths does not follow.
-
-\paragraph{Proof-to-claim support matrix.}
-Appendix~\ref{app:ledger} distinguishes kernel-checked theorems,
-conditional results, paper proofs, independently verified computations,
-published premises, and open questions. Table~\ref{tab:ledger} links each
-formalized claim to the exact Lean declarations at the manuscript revision.
-A conditional result does not certify the external reconstruction premise.
-This keeps the two questions of Section~\ref{sec:two-questions} distinct.
-
-\subsection{Finite and population conclusions}
-
-\begin{counterexample}[Two historical same-length likelihood reversals]
-\label{ex:W1W2}
-Under the historical $I_s^{\mathrm{match}}$ predicate and the source's
-reverse-complement molecule read types, $S=AAATAT$ loses to $D=AAAAAT$
-at $L=3$ under the exact and fixed-$N$ binomial objectives (ratios $3$
-and $5$), while $S=ATATACAC$ loses to $D=ATACACAC$
-(ratios $3/2$ and $9/5$). All are same-length MB09 flows, and
-the latter witness also satisfies per-occurrence feasibility. These are
-strict finite-sample statements, not failures of population identifiability.
-The certificates and exact observations are in
-Theorems~\ref{thm:cex-historical-W1}--\ref{thm:cex-historical-W2}.
-\end{counterexample}
-
-\paragraph{Conditional same-length structural rigidity (preview).}
-Under the project's placement-based $\Is$, oriented read types, equal
-candidate length, and genuine MB09 candidacy of the truth and
-competitor, every candidate has the truth's complete spectrum and is
-a cyclic rotation of it. Every spectrum-based score therefore ties.
-This is a rigidity and identifiability theorem
-(Theorem~\ref{thm:rigidity}, Corollary~\ref{cor:same-length-rotation}),
-not a likelihood-specific inequality. Truth candidacy is necessary
-for the weaker sampled-placement predicate:
-$AABB\to ABAB$ is a same-length strict counterexample without it.
-For the historical matched-string predicate, by contrast,
-full-overlap feasibility forces truth candidacy
-(Proposition~\ref{prop:historical-feasible-support}).
-Equal length is independently necessary: $AAATT\to AAAATT$ is a
-variable-length counterexample even with full observed support
-(Theorem~\ref{thm:cex-variable-length}).
-
-\paragraph{Population uniqueness (preview).}
-The true genome maximizes population expected log-likelihood over
-every class containing it. Within the primitive-P2 oriented class
-the maximizer is unique up to rotation
-(Lemma~\ref{lem:gibbs}, Theorem~\ref{thm:population}).
-
-The population theorem does not assert that every finite sample favours
-the truth. Conversely, the finite counterexamples do not contradict
-Bayes-optimality or asymptotic recovery on the identifiable primitive-P2
-class. The modeling and source-referent distinctions are documented in
-Appendices~\ref{app:modeling} and~\ref{app:referents}.
-
-\subsection{Structural identifiability landmarks}
-\label{sec:structural-landmarks}
-
-Two structural results sharpen the identifiability landscape beyond the
-primitive-P2 population theorem. The first is kernel-checked in full; the
-second has a kernel-checked exact orbit count, including the
-weighted BEST enumeration and singleton criterion. Both are conditional on the oriented
-complete-spectrum model and do not by themselves settle which candidate
-universe the 2016 sources intended.
-
-\begin{theorem}[Variable-length primitive identifiability iff nonbranching]
-\label{thm:identifiable-iff-nonbranching}
-Let $S$ be a primitive circular genome of length $G$ and read length $L>1$.
-Then $S$ is identifiable among primitive candidates of arbitrary length from
-its normalized complete $L$-spectrum if and only if its spectrum-support
-graph has no vertex with two distinct outgoing edge types.
-\end{theorem}
-\begin{proof}[Proof sketch]
-A primitive genome spells an Eulerian circuit in its read-support
-multigraph. If every support vertex has one outgoing edge type,
-strong connectivity forces a directed cycle; every primitive
-genome having that normalized spectrum traverses that cycle once
-and is the same word up to rotation. Conversely, on branching
-support, the primitive-spelling construction for a balanced
-multigraph produces a primitive Eulerian spelling of twice
-the truth's edge multiplicities. It has twice the truth's length,
-the same \emph{normalized} spectrum, and cannot be a rotation
-of the original genome. This direction uses a kernel-checked
-primitive-spelling lemma; balance of the circulation
-alone would not suffice.
-\end{proof}
-
-\begin{theorem}[Same-length complete-spectrum fibre count and singleton criterion]
-\label{thm:fibre-count}
-Let $S$ be a circular genome of length $G$ and read length $L\ge2$, and let
-$c=\spec_L(S)$ be its complete $L$-spectrum viewed as a balanced capacity.
-Write $g=\gcd\{c(e):0<c(e)\}$. The number of same-length rotation classes
-with spectrum $c$ is
-\[
-  N(c)=\sum_{h\mid g}P_h,\qquad
-  P_h=\sum_{d\mid h}\frac{\mu(d)}{d}\,B_{h/d},
-\]
-where $c_0=c/g$, $c_h=h c_0$,
-$d_u(h)=\sum_{e:\operatorname{tail}(e)=u}c_h(e)$,
-and $\tau_r(c_h)$ is the weighted directed in-arborescence count
-rooted at any support vertex $r$. The quantity
-$B_h=\tau_r(c_h)\prod_u(d_u(h)-1)!/\prod_e c_h(e)!$
-does \emph{not} depend on $r$ (by the labelled-tour
-double-counting argument below). The function $\mu$ is the M\"obius
-function. Equivalently $N(c)=\sum_{k\mid g}\varphi(g/k)/(g/k)\cdot B_k$.
-Equivalently, $B_k$ is the number of linear spellings with spectrum $c_k$
-divided by their length. This interpretation permits an independent
-Burnside proof of the totient formula without the graph enumeration.
-The fibre is a singleton modulo rotation iff the support is nonbranching,
-or it branches with $g=1$ and $B_1=1$; if it branches and $g>1$ then
-$N(c)\ge2$. The independent arithmetic verifier and expanded convention audit
-are linked from Appendix~\ref{app:reproduction}.
 \end{theorem}
 \begin{proof}
-Temporarily label the $c_h(e)$ indistinguishable copies of each
-edge type. By the directed BEST theorem (proved here in Lean by the last-exit
-bijection), the number of linear, labelled Euler tours beginning at vertex $r$ is
-$d_r(h)\,\tau_r(c_h)\prod_u(d_u(h)-1)!$.
-An unlabelled cyclic spelling with rotational stabilizer size
-$s$ has $d_r(h)/s$ distinct linearizations starting at $r$,
-each with $\prod_e c_h(e)!$ labellings. Cancelling these
-factors shows
-\[
- B_h=\sum_{[W]\,:\,\spec(W)=c_h}\frac{1}{s(W)}.
-\]
-For completeness, the last-exit bijection records, at each nonroot
-support vertex, the last labelled edge leaving that vertex.
-These edges form an in-arborescence: their last-departure indices
-increase toward the root. Conversely, prescribe such a tree, put its
-chosen edge last in each nonroot vertex's local order, and use the
-next unused edge at each visit. A stuck traversal must end at the
-root by balance; any remaining edge would force unused last exits
-along a tree path to the root, a contradiction. Thus the traversal is
-complete and unique. There are $d_r!$ root orders and $(d_v-1)!$
-orders at each other vertex. Each unlabelled type-tree contributes the
-product of its selected capacities.
-Root independence follows by marking a labelled edge out of $r$
-in an arbitrary linearized cyclic tour and rotating it to position
-zero while recording its old position. Hence the number of rooted
-labelled tours times the length equals the number of all labelled
-tours times $d_r$. The normalized count is independent of $r$,
-and cancelling the positive factorial product proves root independence
-of the tree count. Self-loops enter the out-degree factorials but
-not an arborescence.
-
-Every cyclic spelling is a power of a unique primitive cyclic
-spelling. If $P_j$ counts primitive orbits at level $j\mid h$,
-then $B_h=\sum_{j\mid h}(j/h)P_j$. M\"obius inversion gives
-the displayed $P_h$, and summing over $h\mid g$ yields $N(c)$.
-Alternatively, the primitive count is verified directly by cyclic-stabilizer
-inclusion--exclusion: for a spelling with stabilizer size $s$, the
-sum of $\mu(d)$ over the divisors of $s$ is one exactly when $s=1$
-and zero otherwise. A rotation of order $d$ fixes a spelling exactly
-when $d$ divides its stabilizer size. Each such fixed-word set is
-identified with the divided-spectrum fibre, and every primitive orbit
-contains exactly its length many linear spellings. This gives the
-$P_h$ formula without assuming a primitive-root decomposition.
-Reordering the divisor sums and using
-$\sum_{d\mid m}\mu(d)/d=\varphi(m)/m$ gives the totient form.
-
-There is also a direct Burnside proof of the totient form. A rotation
-by $j$ positions has order $d=G/\gcd(G,j)$ and fixes precisely the
-words obtained by repeating a length-$G/d$ spelling $d$ times. Such
-a spelling can have spectrum $c$ after repetition exactly when $d$
-divides every entry of $c$, and then the number of fixed words equals
-the number of linear spellings with spectrum $c/d$. There are
-$\varphi(d)$ rotations of order $d$. Dividing the resulting fixed-point
-sum by $G$ and setting $k=g/d$ gives the displayed totient formula
-with $B_k$ the normalized linear spelling count. This argument,
-including the spectrum scaling and the quotient correspondence,
-is verified independently of BEST in Lean.
-
-On nonbranching support every spelling follows a single directed
-cycle, so the fibre has one orbit. If the support branches and
-$g=1$, then $N(c)=B_1$ gives the criterion.
-If it branches and $g>1$, take the repeated spelling $W_0^g$
-of $g c_0$ and the primitive spelling of the same capacity
-supplied by the branching primitive-spelling construction.
-One is a proper power and the other is primitive, so they are
-not rotations; hence $N(c)\ge2$.
-The underlying weighted BEST theorem is classical
-\parencite{vanAardenneEhrenfest1951,jacksonGoulden1979}. Its
-last-exit bijection, labelling factors and root-independence argument
-are kernel-checked here, as are the divisor identities and
-primitive-spelling lemmas.
-
-The transition-count enumeration is closely related to
-Whittle's Markov-chain formula
-\parencite{whittle1955} and to the
-Euler-tour shuffling of sequences preserving $k$-let
-frequencies \parencite{kandel1996}.
-The Möbius/totient correction here counts primitive
-\emph{circular rotation classes}; the cited results
-are related antecedents, not citations for this
-specific primitive-orbit formula.
+Lemma~\ref{lem:full-support-bridging-p2} gives the same structural
+hypothesis in every part. If every start is sampled, the complete support has been observed
+and $H_n$ holds. The union bound on missing a start gives the first
+inequality in (i). Proposition~\ref{prop:bridging-type-bound} gives
+the second, and Theorem~\ref{thm:cex-historical-oriented-extra-support}
+provides the existential counterexample: its truth is primitive
+since its spectrum contains a count of one.
+Part (ii) is Corollary~\ref{cor:length-window-ML}.
+The two cases in (iii) are Corollary~\ref{cor:bridging-branching-failure}
+and Proposition~\ref{prop:unrestricted-nonbranching-converse};
+the equivalence of distinct overlap windows and nonbranching for
+primitive truths was established in Section~\ref{sec:model}.
+Theorem~\ref{thm:unattained-ML} proves the non-attainment possibility.
+Part (iv) follows from Proposition~\ref{prop:length-prior-map}.
 \end{proof}
-\statusline{The exact totient orbit formula, its normalized linear
-spelling count and graph-factorial evaluation, and the singleton
-criterion are kernel-checked on the actual circular-word rotation
-quotient. The weighted arborescence count, last-exit bijection, and
-root independence are proved internally, without a Matrix--Tree
-premise. The divisor-sum inversion is also kernel-checked.
-The intermediate M\"obius terms count actual primitive rotation classes:
-this is verified via inclusion--exclusion on each spelling's cyclic
-stabilizer, and their divisor sum is the original fibre count.
-See \texttt{AssemblyP1.SpectrumBEST} and the proof index.}
+\statusline{\ClaimStatus{thm-historical-bridgeable-recovery}.
+\LeanProof{Headlines}{historical_bridgeable_likelihood_recovery}.
+The existential finite counterexample and the fixed-truth asymptotic
+conclusions are separate quantifiers; the former is also verified by
+\LeanProof{Headlines}{primitive_complete_support_conjecture_false}.
+The unrestricted power-tie and non-attainment statements and
+rate refinements have their own linked declarations in Appendix~\ref{app:ledger}.}
 
-\begin{remark}[Robust same-length and molecule full-overlap iff criteria]
-\label{rem:robust-iff-criteria}
-The paper states the beatability direction of the robust same-length
-criterion (Proposition~\ref{prop:beatability}) and the negative molecule
-witnesses (Theorem~\ref{thm:cex-molecule}). The complete iff statements are kernel-checked. In the
-oriented exact multinomial model, robustness over all
-positive samples is equivalent to uniqueness of the truth
-spectrum among positive balanced circulations. In the
-full-overlap molecule model, robust maximality is equivalent
-to uniqueness of the normalized count vector. These are
-conditional on their respective model domains and do not
-transfer across the oriented/molecule boundary. Exact Lean
-declarations are indexed in \path{docs/verification.md}.
-\end{remark}
+This is a contrast for the \emph{same} truth and sequencing law:
+if the truth is primitive, bridgeable, and has a repeated overlap
+window, bounded exact ML converges to it, while unrestricted exact
+ML strictly prefers a competitor with probability tending to one.
+The difference is the permitted model class, not a loss of information
+in the reads. Length information is one way to constrain that class;
+a summable length prior is another. The result is not uniform over
+growing genomes, nor does it claim that practical approximate
+assemblers necessarily exhibit the exact unrestricted failure.

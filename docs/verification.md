@@ -1,5 +1,47 @@
 # White-paper verification index
 
+## Unified historical recovery theorem (December 5, 2026)
+
+[HistoricalCompleteSupport.lean](../AssemblyP1/HistoricalCompleteSupport.lean)
+proves the complete-support equivalence for primitive circular genomes
+with 2 ≤ L ≤ G. The forward direction uses the historical literal
+triple condition and strict interleaving. For the reverse direction,
+the existing primitive-P2 overlap multiplicity cap excludes every
+literal long triple, and also excludes two long interleaved pairs
+sharing a middle start: their three distinct starts would spell
+the same (L−1)-window. All short repeat copies are bridged by the
+read immediately preceding them, including across the origin.
+The proof does not change either predicate.
+
+The public DNA headline **historical_full_support_iff_p2** exposes
+this equivalence. **primitive_nonbranching_iff_no_repeated_overlap**
+identifies the graph dichotomy with repeat structure for primitive
+truths. **primitive_complete_support_conjecture_false** strengthens
+the existing complete-support witness to the primitive class.
+
+**historical_bridgeable_likelihood_recovery** combines the fixed-truth
+bridging-complement and known-length joint-error bounds, bounded-length
+attainment, exponential error and eventual unique ML, unrestricted truth
+maximality dichotomy expressed directly through distinct overlap windows,
+joint strict failure, and geometric-prior attainment and eventual unique
+MAP on the actual infinite iid stream. Its assumptions are a primitive
+DNA truth, historical read lengths, and historical bridging of its
+complete support. The existential finite refutation, unrestricted non-attainment and power-tie
+claims are separately linked to their own endpoints. No
+uniform growing-genome threshold claim follows. Historical bridging
+is not a filter available to the estimator.
+
+The manuscript now leads with this theorem, organizes the body by
+candidate universe, and separates fixed-truth limits from the
+growing-genome threshold in its answer map. Alternative placement
+predicates, historical flow assumptions, P2-competitor rate refinements,
+and lengthy auxiliary proofs remain in appendices. The owner-approved
+abstract is unchanged. An independent bounded enumeration is in
+[scripts/verify_full_support_bridging_p2.py](../scripts/verify_full_support_bridging_p2.py):
+915 primitive rotation classes (binary through length 11 and ternary
+through 7), 2,727 admissible genome/read-length cases for L = 2–4,
+zero mismatches. This is a regression check, not the proof.
+
 ## Reader entry points: explicit headline statements and shared read models
 
 - [Headlines.lean](../AssemblyP1/Headlines.lean) is the recommended first

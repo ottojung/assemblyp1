@@ -1,262 +1,102 @@
-\section{Discussion: structure, sampling, and what is identifiable}
+\section{Discussion: what remains open}
 \label{sec:discussion}
 
-\subsection{The shape of the answer}
-
-The independently posed 2016 question has a negative answer for ordinary
-exact likelihood on circular genomes, even at known length. The
-counterexample is meaningful because reconstruction and statistical
-selection are distinct: the read strings can certify a unique
-overlap-based reconstruction without making every competing
-genome generatively impossible.
-
-The candidate-universe map (Table~\ref{tab:answer-map}) exposes two
-separate obstacles, rather than two contradictory conclusions about
-likelihood.
-
-\paragraph{Structure and identifiability.}
-The spectrum forgets the order in which occurrences are traversed;
-normalization additionally forgets their common scale. Different
-spellings can therefore be observationally identical. At known
-length, a candidate containing exactly the observed read types
-under historical bridging must be the truth, if such a candidate
-exists at all. The principal combinatorial content is the support
-certificate (Proposition~\ref{prop:historical-feasible-support}):
-strong connectivity of the observed full-overlap graph certifies
-completeness under the historical conditions. Rigidity and
-complete-spectrum uniqueness then determine the genome, leaving
-no likelihood comparison to perform.
-For unrestricted support, finite sampling can favor candidates
-that introduce unobserved reads, but at known length these must
-pay a probability-mass penalty. The method-of-types bound in
-Proposition~\ref{prop:bridging-type-bound} quantifies this mechanism.
-It does not establish the growing-genome threshold.
-
-\paragraph{Sampling and model flexibility.}
-When length is free, the negative result becomes typical rather than
-exceptional: for a fixed branching, bridgeable truth the bridging
-certificate holds while the truth loses the unrestricted likelihood
-comparison with probability approaching one
-(Corollary~\ref{cor:bridging-branching-failure}).
-Nevertheless, the normalized read law of any sublinear-error
-log-likelihood approximation converges almost surely to the true law
-(Theorem~\ref{thm:approx-read-law-consistency}).
-Likelihood can therefore solve the distribution-estimation problem
-without solving genome selection. The unrestricted model has a
-well-defined optimal balanced law but need not have a maximizing
-finite genome; even exact equality of laws can leave multiple
-genomes. Length constraints and priors act on the candidate
-space, not on the information supplied by the reads.
-
-\paragraph{What a high-probability guarantee would mean.}
-The deterministic counterexample resolves one natural reading of the
-2016 question. It does not contradict prior-average ML optimality:
-under a uniform prior over a finite candidate family, ML's average
-error cannot exceed that of any valid overlap decoder (Corollary~\ref{cor:uniform-prior-bridging}).
-Nor do fixed-genome consistency bounds automatically establish
-recovery of individual growing genomes at the coverage and bridging
-threshold. The latter is a different asymptotic regime.
-
-\subsection{What the proved results contribute}
+\subsection{The coverage-threshold regime}
 \label{sec:discussion:proofs}
+The negative deterministic answer and the fixed-truth asymptotics
+in Theorem~\ref{thm:historical-bridgeable-recovery} do not settle the
+joint limit in which genome length, read length, and sample size
+vary together. In particular, the fact that $\Pr_S(H_n)\to1$ for
+each fixed bridgeable truth is not a uniform bound on the
+critical coverage at growing genome sizes. There is a complementary
+prior-average theorem.
+\subsection{Why study maximum likelihood?}
+\label{sec:bayes-rationale}
 
-The main contributions are the precise assembly-specific boundaries:
-historical same-length counterexamples, the support certificate and
-rigidity theorem, primitive-P2 identifiability including the one-sided
-length window, the unrestricted maximality dichotomy and flow
-attainment criterion, and geometric-prior MAP consistency.
-They use classical statistical arguments but require structural
-results about genome spectra and candidate classes.
-The technical results on integral-flow and fixed-$N$ surrogate
-certificates, overlap reductions and molecule models support those
-boundaries; they should not be interpreted as interchangeable
-representations of a physical genome.
+The optimality of ML under a uniform prior motivates the comparison, but
+does not prove that it selects the true genome for each sample.
 
-\subsection{Length penalties and an always-defined MAP estimator}
-\label{sec:map-length}
+\begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
+\label{thm:bayes-optimal}
+Let $\Theta$ be a nonempty finite set of candidate equivalence classes ---
+for us, cyclic-rotation classes of circular genomes --- let $X$ be a finite
+observation space, let $\pi$ be a prior on $\Theta$, and let $P(x\mid\theta)$
+be the correct sampling model. Under \emph{zero-one loss}, in which a rule
+succeeds exactly when it returns the truth's class, a rule choosing
+$\widehat\theta_{\rm MAP}(x)\in\arg\max_\theta\pi(\theta)P(x\mid\theta)$
+maximizes the prior-averaged probability of exact reconstruction among
+all deterministic and randomized rules. If instead $\pi$ is uniform on the
+equivalence classes, MAP and maximum likelihood coincide. When the observation
+is $n$ independent reads from a common model, the conclusion holds at every
+finite sample size $n$.
+\end{theorem}
 
-Theorem~\ref{thm:flow-supremum-attainment}
-characterizes the unrestricted likelihood supremum
-as a compact balanced-flow optimization, with a
-precise attainment criterion. The optimizing flow
-can be irrational (Theorem~\ref{thm:unattained-ML})
-or rational but disconnected
-(Example~\ref{ex:unattained-disconnected}).
-Thus the unrestricted exact-ML \emph{argmax} can be empty. This
-does not invalidate likelihood comparisons, but it prevents
-unrestricted ML from always defining an estimator. A coercive length penalty
-or a summable prior resolves existence (at positive marginal probability).
-It can also make statistical recovery consistent in the
-one-sided-P2 setting.
-
-\begin{proposition}[Existence and fixed-truth consistency of length-prior MAP]
-\label{prop:length-prior-map}
-Let the alphabet have size $q\ge2$, and place the
-following prior on \emph{rotation classes} of all nonempty
-circular genomes:
-\[
-  \pi([D])=Z^{-1}\beta^{|D|},
-  \qquad 0<\beta<1/q,\qquad
-  Z=\sum_{[D]}\beta^{|D|}<\infty.
-\]
-For every finite read sample of positive marginal
-probability, the exact posterior has an attained MAP
-maximum. Moreover, if the fixed truth $S$ is primitive
-and satisfies P2 at the oriented read length $L\ge2$,
-then with iid uniform-start reads the MAP estimate is
-eventually the rotation class of $S$, almost surely.
-The latter claim is \emph{not} uniform in $S$ or $L$.
-\end{proposition}
 \begin{proof}
-At length $G$ there are at most $q^G$ rotation classes,
-so $Z\le\sum_{G\ge1}(q\beta)^G<\infty$.
-At any sample with positive marginal, the nonnegative
-posterior masses are summable and at least one is
-positive. Such a sequence attains its positive
-supremum: only finitely many masses can exceed
-half the supremum. This proves MAP existence.
-
-Fix $S$. Write $c_D=\pi([D])/\pi([S])$ and let
-$E_{D,n}$ be the event that $c_D$ times the likelihood
-of $D$ ties or exceeds the likelihood of $S$ after $n$ reads.
-The true likelihood is positive at every finite prefix
-almost surely. If $T_D$ is the first such tie or exceedance
-time (including time zero), the disjoint first-hit events
-$\{T_D=n\}$ depend only on the first $n$ reads.
-The defining likelihood inequality gives
-$P_S(T_D=n)\le c_D P_D(T_D=n)$.
-Summing over $n$ gives $P_S(T_D<\infty)\le c_D$.
-Since $\sum_{[D]} c_D=1/\pi([S])<\infty$,
-the first Borel--Cantelli lemma shows that almost surely
-only finitely many classes ever tie or beat the truth.
-
-For each class with $p_D\ne p_S$, the same
-geometric-mean argument as in Theorem~\ref{thm:finite-recovery}
-gives
+Put $J(\theta,x)=\pi(\theta)P(x\mid\theta)$. Any randomized rule has
+conditional decision weights $q(\theta\mid x)$ and success probability
 \[
-  P_S(E_{D,n})\le\sqrt{c_D}\,\rho(p_S,p_D)^n.
+ \sum_x\sum_\theta q(\theta\mid x)J(\theta,x)
+ \le \sum_x\max_\theta J(\theta,x),
 \]
-Because $\rho(p_S,p_D)<1$, this bound is summable in
-$n$. Borel--Cantelli gives eventual strict defeat of
-each such competitor. The model space is countable,
-so these eventual statements hold simultaneously almost surely.
-For a distinct class with $p_D=p_S$,
-Theorem~\ref{thm:one-sided-length-window} gives $|D|\ge2G$,
-where $G=|S|$, hence $c_D\le\beta^G<1$.
-Such a class cannot tie the positive true likelihood
-after weighting. The finite set of classes that ever
-tie or beat the truth therefore has a last such time,
-apart from the truth itself. Beyond that time the true
-rotation class is the unique MAP estimate.
+with equality for MAP. Deterministic rules are the special case in which
+$q(\cdot\mid x)$ is a point mass. A uniform prior does not alter the
+likelihood maximizers.
 \end{proof}
 
-The Lean module \texttt{LengthPriorMAP} verifies prior
-summability and MAP attainment. The module \texttt{IidStreamMeasure}
-constructs the iid stream model. The first-hit and weighted Hellinger
-arguments are checked in \texttt{CountableMAPConsistency}, and the
-fixed-truth consistency theorem in \texttt{GeometricMAPConsistency}.
 
 
-This is an explicit \emph{prior-dependent} solution,
-not a repair of the unrestricted ML principle.
-A summable prior by itself guarantees existence
-but need not recover the shortest law-equivalent
-genome: for example, one could assign its doubled
-word a larger prior mass. The geometric prior
-above gives every \emph{individual} longer candidate
-a strict penalty; it does not assert that all
-posterior mass on longer genomes vanishes.
-Other likelihood models require separately specified priors.
 
-\paragraph{Implications for assembly practice.}
-In the error-free, uniform-start oriented model, an assembler with
-credible side information about genome length can restrict
-exact likelihood to a length range $G\le B<2G$; under a primitive-P2
-truth this excludes law-equivalent nonrotational competitors and
-gives finite-sample error bounds (Corollary~\ref{cor:length-window-ML}).
-When such a length bound cannot be justified, a geometric prior
-on rotation classes instead ensures an attained MAP estimate and
-fixed-truth consistency under the stated P2 hypothesis
-(Proposition~\ref{prop:length-prior-map}). These are mathematical
-model-design options, not claims about performance with sequencing
-errors, biased coverage, uncertain repeat structure, or multiple genomes.
-
-\subsection{An ambiguity caused solely by discarding strand orientation}
-\label{sec:rc-class-ambiguity}
-
-Population uniqueness can fail even for primitive P2 genomes if
-the observation law discards the orientation of every read.
-Here the \emph{strand-collapsed read law} samples an oriented
-length-$L$ read uniformly by circular start, then records only
-its reverse-complement class
-$[w]=\{w,\operatorname{rc}(w)\}$, counting each distinct
-oriented read word once in that class.
-This is a separately defined experiment; no equivalence with
-the historical MB09 bidirected-flow model is asserted.
-
-\begin{proposition}[Primitive P2 does not ensure strand-collapsed identifiability]
-\label{prop:rc-p2-ambiguity}
-For every $L\ge2$, the primitive length-$2L$ DNA circles
+\begin{corollary}[Uniform-prior reconstruction at the bridging threshold]
+\label{cor:uniform-prior-bridging}
+Let $\Theta$ be a finite family of circular genome rotation classes with
+a uniform prior. Assume the correct sampling law is used for ML, and that
+the published overlap reconstruction theorem is valid for every member
+of $\Theta$ under the specified experiment. Let $H$ be its success
+certificate (coverage and bridging) evaluated at the random truth and
+its observed reads. For every sample size and every decision rule
+selecting an ML maximizer, including arbitrary randomized tie-breaking
+among maximizers,
 \[
- S_L=\texttt{A}^L\texttt{C}\texttt{T}^{L-1},
- \qquad
- D_L=\texttt{A}^L\texttt{G}\texttt{T}^{L-1}
+  \Pr_{\Theta}(\widehat S_{\rm ML}\ne S)
+  \le \Pr_{\Theta}(\widehat S_{\rm NSG}\ne S)
+  \le \Pr_{\Theta}(H^c).
 \]
-both satisfy the oriented maximal-repeat condition P2 at read
-length $L$. They are neither rotations nor reverse-complement
-rotations of one another, but their length-$L$ strand-collapsed
-read laws agree.
-\end{proposition}
+Here probabilities average over both the truth class and its reads.
+The result applies in particular to all fixed-length rotation classes
+when the source theorem applies under the experiment.
+\end{corollary}
 \begin{proof}
-Every length-$L$ window not containing the single
-$\texttt{C}$ or $\texttt{G}$ is unchanged between
-the circles. The windows containing the unique special
-base in $S_L$ are exactly
-$\texttt{A}^j\texttt{C}\texttt{T}^{L-1-j}$
-for $0\le j<L$. Their reverse complements are
-$\texttt{A}^{L-1-j}\texttt{G}\texttt{T}^j$,
-which are precisely the corresponding windows of $D_L$,
-in reverse order. Thus the read-class multiplicities agree.
-
-The sole $\texttt{C}$ or $\texttt{G}$ ensures
-primitivity and rules out rotational equivalence.
-The reverse complement of $S_L$ has an
-$\texttt{A}$ run of length $L-1$, whereas $D_L$
-has a run of length $L$, ruling out the remaining
-dihedral equivalence.
-
-For P2, consider any repeated circular window of length
-$k\ge L-1$ with $k<2L$. A window containing the unique
-special base occurs only once. Every other window is
-a substring of the single special-base-free run
-$\texttt{T}^{L-1}\texttt{A}^L$; a mixed window
-crossing its unique $\texttt{T}$-to-$\texttt{A}$
-boundary occurs once. For such $k$, a pure
-$\texttt{T}$ window occurs at most once, and a pure
-$\texttt{A}$ window occurs twice only when $k=L-1$.
-Hence the only repeated long window is
-$\texttt{A}^{L-1}$ at starts $0$ and $1$.
-There is no long maximal triple repeat and no
-interleaving of two long maximal repeat pairs:
-these are exactly the P2 requirements.
+Extend the overlap decoder to a total rule on $\Theta$ by returning any
+member of $\Theta$ on inputs where it does not return a valid member.
+On $H$ it must return the true class, so its error is bounded by
+$\Pr_{\Theta}(H^c)$. The uniform-prior ML rule is MAP, and
+Theorem~\ref{thm:bayes-optimal} bounds its average error by that of every
+decoder.
 \end{proof}
+\statusline{\ClaimStatus{cor-uniform-prior-bridging}. The corollary uses
+Bayes optimality and the external reconstruction theorem; it is not a
+pointwise guarantee and does not require ML to be uniquely defined.}
 
-For the small instance $L=3$, the distinct circles are
-$\texttt{AAACTT}$ and $\texttt{AAAGTT}$.
-An independent finite verifier computes the exact
-P2 predicates and read-class multiplicities for
-$2\le L\le12$; see
-\texttt{scripts/verify\_rc\_p2\_ambiguity.py}.
-The all-length construction, primitivity, P2, non-equivalence under
-rotation and reverse-complement rotation, and equality of the
-strand-collapsed laws are now kernel-checked in Lean. The proof
-uses a permutation of circular read starts; it does not assume a
-physical-flow correspondence. This rules out
-a naive transfer of \emph{oriented} P2 uniqueness
-to strand-collapsed reads, but leaves the actual
-source-faithful physical molecule model to be specified
-and studied.
+For a sequence of such uniform-prior experiments at growing lengths,
+if coverage and bridging hold with probability tending to one on
+average, so does ML correctness on average. No fixed-truth large-$n$
+limit is needed for this deduction. Uniformity on literal strings
+is not generally uniformity on rotation classes (periodic classes can
+be smaller); nonuniform genome models call for MAP under their actual
+induced prior. Neither this corollary nor a simulation under a uniform
+prior settles the per-genome threshold question in
+Section~\ref{sec:open-questions-final}.
 
+
+The prior-average result holds at the threshold whenever the
+published reconstruction theorem applies and bridging succeeds on
+average. It need not give a per-genome result. The precisely
+observed-only class gives a per-sample guarantee conditional on
+feasibility, but feasibility may fail. In the unrestricted class
+unique likelihood identification is impossible even when the
+truth is a maximizer; strict failure at growing-length thresholds
+is a separate question. The corresponding MAP and bounded-length
+threshold questions also remain open in general.
 \subsection{Open questions after the proved results}
 \label{sec:open-questions-final}
 
@@ -515,60 +355,20 @@ witnesses show that the implication is false under several
 precisely defined readings, while the positive same-length and
 population results show where the intuition does survive.
 
+
 \subsection{Conclusion}
 
-The bridging conditions of Shomorony et al. do not generally
-guarantee maximum-likelihood recovery. We exhibit strict failures
-under the historical matched-string predicate with oriented reads
-and the correct candidate length, as well as separate
-reverse-complement molecule witnesses. The exact historical
-likelihood universe is not uniquely specified, so each conclusion
-is tied to its stated model. In the fixed-length oriented
-observed-only full-overlap class, the implication is restored:
-nonempty candidacy forces complete support and a unique circular
-spelling (Corollary~\ref{cor:historical-oriented-same-length}).
-This identifies additional sufficient conditions rather than
-reversing the negative answer for ordinary likelihood.
-
-The unrestricted-length theorem goes beyond finite
-counterexamples. For \emph{every} fixed truth whose oriented
-read-overlap graph branches, unrestricted exact likelihood
-has the truth as an ML maximizer with probability at most
-$O(n^{-(E-V)/2})$, tending to \emph{zero} as the number of reads
-increases (Theorem~\ref{thm:unrestricted-branching-rate}).
-For a nonbranching truth the probability instead approaches one
-exponentially fast (Proposition~\ref{prop:unrestricted-nonbranching-converse}).
-This is an exact dichotomy for \emph{maximality of the truth},
-not an unrestricted identification theorem: the truth and its
-powers tie identically. Arbitrarily long candidate genomes
-can closely fit sampling fluctuations through their balanced
-read frequencies when the support branches.
-More data alone does not cure this freedom to overfit.
-For a fixed truth with complete-support bridging and branching,
-historical bridging and strict unrestricted ML failure occur
-together with probability tending to one. Yet approximate ML
-read laws converge almost surely to the true law: estimating
-the read distribution and reconstructing the genome are different
-statistical tasks.
-
-To understand the role of sampling fluctuations, we remove them from
-the likelihood comparison and study the population read law. The truth
-always maximizes population likelihood, although distinct genomes can
-tie. Population identifiability and control of the candidate universe
-are distinct ingredients of finite-read reliability. For primitive-P2 truths,
-a length bound below twice the true length excludes every
-nonrotational competitor with the same read law. Restricting both truth and competitors by P2
-gives exponential finite-sample recovery, with
-linear separation bounds
-(Propositions~\ref{prop:p2-linear-rate}
-and~\ref{prop:p2-linear-sharpness}).
-A geometric length prior also produces an
-always-attained, eventually correct MAP estimate
-under the stated fixed-truth assumptions.
-The known-length type bound explains why the joint bridging/error
-event is rare for a fixed truth; the prior-average bound shows why
-a uniform-prior experiment has a different guarantee. These conclusions
-do not settle the per-genome growing-length bridging threshold or
-the general physical molecule-flow model. Appendix~\ref{app:ledger} and
-\path{docs/verification.md} distinguish their
-Lean-checked proofs, paper-only arguments, and open questions.
+The original bridging question has a negative answer for ordinary
+exact ML, even at known length. The complete-support equivalence
+identifies the structural condition shared by the positive and
+negative asymptotic results. For primitive bridgeable truths,
+a factor-two length window suffices for consistent recovery.
+For branching truths, removing that constraint and optimizing
+unpenalized likelihood over all finite circles makes strict
+failure typical, although approximately optimal read laws still
+converge. A geometric length prior restores consistent MAP without
+a supplied hard ceiling. These results distinguish reconstruction,
+read-law estimation, and genome selection. They apply to the stated
+oriented iid error-free model; the general growing-genome threshold,
+strand-collapsed identifiability, and physical bidirected-flow
+questions are not assumed resolved.
