@@ -8,7 +8,8 @@ Genome assembly aims to reconstruct a DNA sequence from shorter
 fragments, called reads. Overlap-based algorithms can recover the
 sequence when enough of its repeated regions are bridged by reads.
 A different approach is to select the genome under which the
-observed reads have the greatest probability. When the first
+observed reads have the greatest probability (maximum likelihood, or ML).
+When the first
 approach is guaranteed to recover the truth, must the second
 approach favor it too?
 
@@ -153,7 +154,7 @@ and the example-specific declarations in Appendix~\ref{app:ledger}.
 
 \paragraph{Unbridgeable but identifiable.}
 The circle $\texttt{AAAC}$ at $L=2$ has complete spectrum
-$AA,AA,AC,CA$. These counts force three $A$'s and one $C$,
+\texttt{AA}, \texttt{AA}, \texttt{AC}, \texttt{CA}. These counts force three $A$'s and one $C$,
 and hence a single rotation class. Its three $A$ copies cannot
 be bridged by length-two reads. Nevertheless, known-length ML
 recovers this genome with exponentially small error as reads
@@ -166,7 +167,7 @@ distribution determines the genome in the chosen candidate class,
 and whether the truth maximizes likelihood for that particular
 sample. Absence of bridging does not imply ambiguity.
 
-\subsection{The known-length, unknown-length and Bayesian answers}
+\subsection{Main results}
 
 At the correct known length, the historical question has a
 negative finite-sample answer, but the truth always maximizes population likelihood and is its unique
@@ -191,7 +192,7 @@ probability tending to one, but their powers tie.
 
 Bayesian inference offers a way to avoid an arbitrary hard
 ceiling. A suitable summable geometric prior on rotation
-classes ensures that a posterior maximizer exists whenever
+classes ensures that a maximum a posteriori (MAP) estimate exists whenever
 the observations have positive marginal probability. For a primitive truth satisfying the repeat condition P2 defined in
 Section~\ref{sec:model}, it eventually selects the true
 class almost surely. A separate decision-theoretic result
@@ -199,8 +200,10 @@ explains why likelihood is worth studying in the first place:
 under a uniform prior on a finite family and the correct
 sampling law, ML is optimal on average among reconstruction
 rules. This is not a guarantee for each truth or sample.
+Table~\ref{tab:answer-map} compares these conclusions with the
+observed-only and primitive-P2 restrictions.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}

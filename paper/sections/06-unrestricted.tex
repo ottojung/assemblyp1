@@ -209,10 +209,10 @@ otherwise.
 The proof is given in Appendix~\ref{proof:prop:unrestricted-nonbranching-converse}.
 \end{proof}
 
-The qualitative dichotomy is kernel-checked in the Lean module
-\texttt{UnrestrictedBranchingLimit}. The explicit nonbranching bound
-is checked in \texttt{UnrestrictedNonbranchingML}; the branching rate
-is checked in \texttt{UnrestrictedBranchingRate}.
+Lean verifies the qualitative dichotomy in
+\path{UnrestrictedBranchingLimit}, the explicit nonbranching bound in
+\path{UnrestrictedNonbranchingML}, and the branching rate in
+\path{UnrestrictedBranchingRate}.
 The Lean proof of the rate uses an independent discrete
 anti-concentration argument rather than the Fourier proof in Appendix~\ref{proof:thm:unrestricted-branching-rate}.
 
