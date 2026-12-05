@@ -429,12 +429,13 @@ evaluation, weighted tree interpretation, root independence, and
 singleton criterion, and the interpretation of every intermediate
 M\"obius term as a primitive rotation-class count are kernel-checked. The strand-collapsed reverse-complement
 ambiguity and the finite-sample and exact asymptotic one-sided
-error rates are also kernel-checked. Formalizing remaining
-paper-level arguments would strengthen machine-checked assurance;
-it is a different task from settling the mathematical questions above.
-The existing Lean theorems are stated only with their already-verified
-hypotheses, and none relies on treating these paper-level results as
-unproved axioms.
+error rates are also kernel-checked. The remaining explanatory arguments
+include the measurable approximate-selection construction and the algorithmic
+complexity discussion of potential certificates. The published Not-So-Greedy
+guarantee remains an external premise, and the illustrative finite minimax
+calculation has an independent exact computational check. None of these
+is introduced as an unproved Lean axiom. Further formalization of those
+arguments is distinct from settling the open mathematical questions above.
 
 A separate \emph{source-interpretation question} is which precise
 likelihood universe and observation convention the 2016 discussion

@@ -51,8 +51,10 @@ The accepted logical dependencies are Lean's usual
 \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound};
 the audit checks that no additional axioms are introduced.
 A verified Lean theorem is evidence for its \emph{stated type};
-historical source-to-model correspondence and the paper-level
-BEST double-counting argument are not promoted to Lean theorems.
+the historical source-to-model correspondence remains separate from
+the proved mathematical statements. The BEST enumeration and primitive
+rotation-class interpretation are kernel-checked; the external reconstruction
+premise is not.
 
 \subsection{Supporting finite calculations and notes}
 
