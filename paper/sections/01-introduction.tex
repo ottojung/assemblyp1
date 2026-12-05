@@ -205,13 +205,12 @@ prior is a maximum a posteriori (MAP) rather than an unweighted
 maximum-likelihood rule.
 
 \paragraph{Does sequencing noise change these conditions?}
-Under a known symmetric substitution rate, population likelihood
-still favors the truth. At known length the same unique-spelling
-criterion and exponential recovery hold at every rate except
-exactly $75\%$, when observed nucleotides are completely
-random. The guaranteed rate of recovery depends strongly on the
-error rate and read length. Section~\ref{sec:noisy-reads} proves
-these three results separately from the error-free answer map.
+Under known symmetric substitution noise, the truth remains a
+population likelihood maximizer. Whenever the observation channel
+retains information, the same genomes are identifiable at known
+length as in the error-free model, and their ML failure probabilities
+still decrease exponentially. Section~\ref{sec:noisy-reads} proves
+these three results.
 
 \begin{table}[!t]
 \centering

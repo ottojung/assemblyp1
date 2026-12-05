@@ -450,3 +450,21 @@ additional research direction is computational versus statistical
 optimality of ML. Distinguish exact optimization hardness from equal
 reconstruction accuracy, state only justified complexity conclusions,
 and avoid claims of unconditional superpolynomial lower bounds.
+
+
+---
+
+$id-8351027605413183
+title: Focus the noisy-read narrative; defer the computational complexity chapter
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+The abstract should communicate the preservation of identifiability and
+exponential recovery under sequencing errors, not emphasize the trivial
+complete-randomization exception or the dependence of the exponent on
+noise. Keep the three exact principal statements, streamline their
+exposition, and move quantitative details to supporting material.
+Do not add a main algorithmic-complexity section yet. Preserve existing
+complexity results in the appendix and leave statistical-computational
+optimality as a later research question.
