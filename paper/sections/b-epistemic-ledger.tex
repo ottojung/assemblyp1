@@ -246,11 +246,17 @@ truth is identifiable exactly when its support is nonbranching
 \addlinespace
 The same-length spectrum-fibre count has the stated exact formula
 (Theorem~\ref{thm:fibre-count}).
-& \LedgerStatus{thm-fibre-count}{partial}; Exact rotation count and singleton criterion
-kernel-checked with normalized linear spelling counts; external BEST evaluation
-of that count remains.\par
+& \LedgerStatus{thm-fibre-count}{partial}; Exact rotation count, graph-factorial BEST evaluation, weighted tree count,
+and singleton criterion kernel-checked. The intermediate primitive-orbit
+interpretation of the M\"obius terms is paper-level.\par
 \LeanProof{Headlines}{spectrum_fibre_count}\par
 \LeanProof{Headlines}{spectrum_fibre_singleton}\par
+\LeanProof{Headlines}{spectrum_fibre_graph_count}\par
+\LeanProof{Headlines}{spectrum_fibre_graph_singleton}\par
+\LeanProof{SpectrumBESTWeights}{treeCount_weight_sum}\par
+\LeanProof{BESTTreePaths}{treeRank_iff_reaches}\par
+\LeanProof{SpectrumBEST}{treeCount_root_independent}\par
+\LeanProof{BESTCount}{rooted_tour_count}\par
 \LeanProof{SpectrumFibreBurnside}{weightedCount_stabilizers}\par
 \LeanProof{SpectrumFibreBurnside}{fibreOrbitEquiv}\par
 \LeanProof{FibreCountArithmetic}{fibre_mobius_inversion}\par

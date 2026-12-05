@@ -13,6 +13,7 @@ import AssemblyP1.OneSidedSupportMismatch
 import AssemblyP1.OneSidedRateLimit
 import AssemblyP1.AAATTSharpness
 import AssemblyP1.GenomeSpectrumFibre
+import AssemblyP1.SpectrumBESTWeights
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -38,6 +39,9 @@ Vocabulary:
 * spectrumFibreCard counts same-length rotation classes with the given integer
   spectrum; spectrumGcd is the gcd of all read counts; levelWeight counts
   linear spellings at a scaled spectrum divided by their length.
+* SpectrumBEST.bestWeight c r is the weighted in-arborescence count
+  times the product of reduced degree factorials, divided by the product
+  of edge multiplicity factorials; rayCapacity scales the gcd-one spectrum.
 * moment p q t = ∑ w, p w * (q w / p w)^t; optimalMoment is its infimum
   over strictly positive real t (zero base means infinite exponent).
 
@@ -443,6 +447,30 @@ theorem spectrum_fibre_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :
         (spectrumGcd (readCount S L) = 1 ∧
           levelWeight S.len L (readCount S L) 1 = 1) :=
   spectrumFibre_singleton_iff S L hL
+
+/-- Exact spectrum-fibre enumeration in terms of directed weighted
+in-arborescences and degree factorials, for any positive-degree root. -/
+theorem spectrum_fibre_graph_count (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r) :
+    (spectrumFibreCard S L:ℚ) =
+      ∑ k ∈ (spectrumGcd (readCount S L)).divisors,
+        (Nat.totient (spectrumGcd (readCount S L)/k):ℚ)/
+          ((spectrumGcd (readCount S L)/k:ℕ):ℚ) *
+          SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) k) r :=
+  SpectrumBEST.spectrumFibre_best S L (by omega) r hr
+
+/-- The graph-factorial criterion for uniqueness at the truth's length. -/
+theorem spectrum_fibre_graph_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r) :
+    spectrumFibreCard S L = 1 ↔
+      Nonbranching S L ∨
+        (spectrumGcd (readCount S L) = 1 ∧
+          SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) 1) r = 1) := by
+  rw [spectrum_fibre_singleton S L hL,
+    SpectrumBEST.levelWeight_best (readCount S L) S.len_pos (by omega) (by
+      rw [GenomeSpectrumFibre.readCount_eq_spec]
+      exact PopulationReduction.spec_sum_total S.len_pos S.sym)
+      (SpectrumBEST.truth_capacity_balanced S L) r hr 1 (by decide)]
 
 /-- The optimized positive likelihood-ratio moment gives a finite-read
 error bound at least as sharp as the Hellinger bound. -/
