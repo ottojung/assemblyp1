@@ -223,4 +223,3 @@ theorem tail_bound (p : W → ℝ) (hp : IsPmf p) (n : ℕ) (hn : 0 < n)
 
 #print axioms tail_bound
 end AssemblyP1.FiniteBoundedDifferences
-

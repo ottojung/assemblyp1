@@ -224,4 +224,3 @@ theorem mean_error_tail (p : W → ℝ) (hp : IsPmf p)
 
 #print axioms mean_error_tail
 end AssemblyP1.FiniteVectorConcentration
-

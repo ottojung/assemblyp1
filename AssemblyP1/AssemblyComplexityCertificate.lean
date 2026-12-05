@@ -205,4 +205,3 @@ theorem threshold_gap {n : ℕ} (_hn : 0<n) (u r : ℝ) (hu : 0<u)
 #print axioms uniform_bayes_iff_ml
 #print axioms threshold_gap
 end AssemblyP1.AssemblyComplexityCertificate
-

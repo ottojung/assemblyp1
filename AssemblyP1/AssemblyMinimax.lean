@@ -117,4 +117,3 @@ theorem channel_affinity {Y : Type*} [Fintype Y] (p q : W → ℝ)
 #print axioms channel_affinity
 
 end AssemblyP1.AssemblyMinimax
-

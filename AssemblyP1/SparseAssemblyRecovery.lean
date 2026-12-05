@@ -298,4 +298,3 @@ theorem signed_rounding_failure (ε : ℝ) (h0 : 0≤ε) (h1 : ε≤1) (hne : ε
 #print axioms signed_good_spelling
 
 end AssemblyP1.SparseAssemblyRecovery
-
