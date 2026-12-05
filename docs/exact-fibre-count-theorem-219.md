@@ -334,7 +334,8 @@ and gcd-one primitive case are now kernel-checked in
 `AssemblyP1/SpectrumBEST.lean`, `AssemblyP1/SpectrumBESTWeights.lean`,
 `AssemblyP1/SpectrumFibreBurnside.lean` and `AssemblyP1/GenomeSpectrumFibre.lean`.
 The general primitive-orbit interpretation of the individual Möbius terms
-remains a paper proof.
+and the divisor-sum identity for the original fibre are now kernel-checked
+in `AssemblyP1/PrimitiveFibreCount.lean`.
 
 ## 11. Primary prior art: Shomorony et al. (ISIT 2016), Appendix C, Corollary 1
 

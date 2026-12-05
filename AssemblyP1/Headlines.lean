@@ -14,6 +14,7 @@ import AssemblyP1.OneSidedRateLimit
 import AssemblyP1.AAATTSharpness
 import AssemblyP1.GenomeSpectrumFibre
 import AssemblyP1.SpectrumBESTWeights
+import AssemblyP1.PrimitiveFibreCount
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -39,6 +40,8 @@ Vocabulary:
 * spectrumFibreCard counts same-length rotation classes with the given integer
   spectrum; spectrumGcd is the gcd of all read counts; levelWeight counts
   linear spellings at a scaled spectrum divided by their length.
+* PrimitiveFibreCount.primitiveLevelCount G c h counts primitive circular
+  rotation classes at level h of the gcd-one spectrum ray of c.
 * SpectrumBEST.bestWeight c r is the weighted in-arborescence count
   times the product of reduced degree factorials, divided by the product
   of edge multiplicity factorials; rayCapacity scales the gcd-one spectrum.
@@ -467,6 +470,24 @@ theorem spectrum_fibre_graph_count (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
           ((spectrumGcd (readCount S L)/k:ℕ):ℚ) *
           SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) k) r :=
   SpectrumBEST.spectrumFibre_best S L (by omega) r hr
+
+/-- Exact Möbius formula for primitive rotation classes at every
+positive level of the complete spectrum's gcd-one ray. -/
+theorem primitive_spectrum_orbit_count (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (r : Fin (L-1) → DNA) (hr : 0 < SpectrumBEST.capacityDegree (readCount S L) r)
+    (h : ℕ) (hh : 0 < h) :
+    (PrimitiveFibreCount.primitiveLevelCount S.len (readCount S L) h:ℚ) =
+      ∑ d ∈ h.divisors, (ArithmeticFunction.moebius d:ℚ)/d *
+        SpectrumBEST.bestWeight (SpectrumBEST.rayCapacity (readCount S L) (h/d)) r :=
+  PrimitiveFibreCount.genome_primitive_level_best S L (by omega) r hr h hh
+
+/-- Summing the primitive-orbit counts over all compatible divisor
+levels gives precisely the original same-length rotation-fibre size. -/
+theorem spectrum_fibre_primitive_sum (S : DNAGenome) (L : ℕ) :
+    (spectrumFibreCard S L:ℚ) =
+      ∑ h ∈ (spectrumGcd (readCount S L)).divisors,
+        (PrimitiveFibreCount.primitiveLevelCount S.len (readCount S L) h:ℚ) :=
+  PrimitiveFibreCount.genome_fibre_primitive_sum S L
 
 /-- The graph-factorial criterion for uniqueness at the truth's length. -/
 theorem spectrum_fibre_graph_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)

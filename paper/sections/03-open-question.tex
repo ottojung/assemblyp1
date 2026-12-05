@@ -559,6 +559,14 @@ Every cyclic spelling is a power of a unique primitive cyclic
 spelling. If $P_j$ counts primitive orbits at level $j\mid h$,
 then $B_h=\sum_{j\mid h}(j/h)P_j$. M\"obius inversion gives
 the displayed $P_h$, and summing over $h\mid g$ yields $N(c)$.
+Alternatively, the primitive count is verified directly by cyclic-stabilizer
+inclusion--exclusion: for a spelling with stabilizer size $s$, the
+sum of $\mu(d)$ over the divisors of $s$ is one exactly when $s=1$
+and zero otherwise. A rotation of order $d$ fixes a spelling exactly
+when $d$ divides its stabilizer size. Each such fixed-word set is
+identified with the divided-spectrum fibre, and every primitive orbit
+contains exactly its length many linear spellings. This gives the
+$P_h$ formula without assuming a primitive-root decomposition.
 Reordering the divisor sums and using
 $\sum_{d\mid m}\mu(d)/d=\varphi(m)/m$ gives the totient form.
 
@@ -604,8 +612,9 @@ criterion are kernel-checked on the actual circular-word rotation
 quotient. The weighted arborescence count, last-exit bijection, and
 root independence are proved internally, without a Matrix--Tree
 premise. The divisor-sum inversion is also kernel-checked.
-The primitive-orbit interpretation of the intermediate M\"obius
-terms is explained by the paper's primitive-root argument.
+The intermediate M\"obius terms count actual primitive rotation classes:
+this is verified via inclusion--exclusion on each spelling's cyclic
+stabilizer, and their divisor sum is the original fibre count.
 See \texttt{AssemblyP1.SpectrumBEST} and the proof index.}
 
 \begin{remark}[Robust same-length and molecule full-overlap iff criteria]

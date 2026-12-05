@@ -398,8 +398,8 @@ private theorem division_at_level {G L k : ℕ} (c : (Fin L → α) → ℕ)
   exact haux (c w) ((dvd_spectrumGcd_iff c).mp dvd_rfl w)
 
 /-- The paper's totient formula with B_k interpreted as the normalized
-linear spelling count. Only the graph-theoretic evaluation of B_k via
-BEST remains external. -/
+linear spelling count. The separate graph-theoretic evaluation of B_k
+via BEST is proved in SpectrumBEST.lean. -/
 theorem fibre_count_totient_weighted {G L : ℕ} [NeZero G]
     (c : (Fin L → α) → ℕ) (hsum : ∑ w, c w = G) :
     (Fintype.card (FibreOrbit G L c):ℚ) =
