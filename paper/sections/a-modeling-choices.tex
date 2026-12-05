@@ -62,6 +62,93 @@ genome-maximizers. The exact certificates and their different
 likelihood ratios are in \path{docs/verification.md}.
 \end{remark}
 
+\begin{proposition}[Physical full-overlap realization and optimality]
+\label{prop:physical-full-overlap}
+Fix $L\ge1$ and a finite set $U$ of canonical reverse-complement
+read representatives. Form the raw tagged overlap graph using the
+proper overlap length $L-1$, retaining the two orientation tags even
+for a self-complementary word. Identify an overlap with its reversed,
+reverse-complemented traversal, assigning one variable per physical
+edge orbit. Let $f_e\in\mathbb N$ be the multiplicity of orbit $e$.
+Write $p_e(v),m_e(v)\in\{0,1,2\}$ for its positive and negative
+half-incidence counts at class $v$, respectively (count both ends
+of a loop). Put
+\[
+ G_f=\sum_e f_e,\qquad c_f(v)=\sum_e f_ep_e(v).
+\]
+The length-spectrum pairs $(G_f,c_f)$ of flows satisfying
+\[
+ G_f>0,\qquad
+ \sum_e f_ep_e(v)=\sum_e f_em_e(v)\quad(\forall v),
+\]
+and having connected positive support, are exactly the pairs
+$(|D|,c_D)$ of nonempty circular DNA genomes all of whose length-$L$
+molecule classes lie in $U$.
+Consequently every score and every admissibility constraint depending
+only on this pair can be optimized over either image with identical
+optimal pairs. This includes exact multinomial likelihood and the
+product-binomial score on its specified domain.
+\end{proposition}
+\begin{proof}
+Replace each physical edge by its $f_e$ distinguishable copies,
+retaining their two signed incidences. Balance permits a pairing of
+positive and negative incidences at each vertex, producing closed
+alternating signed trails. Two such trails meeting at a vertex can
+be spliced by switching compatible pairs, reversing a trail if
+needed. Connected positive support allows splicing until a single
+closed signed tour uses every copy. Conversely any such tour has
+balanced incidences and connected support.
+
+The signs recover the orientation of every departure and arrival
+word. A compatible seam identifies the arrival tag with the next
+departure tag; in either traversal direction the overlap has length
+$L-1$. Spelling the first letter of each successive departure
+therefore gives a circle of length $G_f$ whose windows are precisely
+those departure words, including wrap-around windows. At each
+molecule class the number of departures equals the total positive
+half-incidences: the positive arrivals match negative departures
+under cyclic reindexing, and the positive departures count the
+remaining visits. Thus its spectrum is exactly $c_f$.
+
+In the other direction, choose a tag for each consecutive window of
+a circular genome, choosing the representative tag at a palindrome.
+Every consecutive pair is a raw overlap of length $L-1$ and determines
+a physical orbit. Choose the traversal matching the pair's tags,
+and count the visits to each orbit. This is a closed signed walk;
+its edge multiplicities have the stipulated balance, connected
+support, length and class spectrum. Equality of the two pair images
+immediately yields the score and constraint claim.
+\end{proof}
+
+The statement concerns integral connected circulations on the
+\emph{raw full-overlap} graph, with no terminal variables. It does
+not identify this domain with arbitrary MB09 transitive reductions,
+shorter overlaps, disconnected flows or half-integral relaxations.
+Equality of optimal length-spectrum pairs is not uniqueness of a
+genome, nor uniqueness of a flow.
+
+\begin{proposition}[Canonical molecule sampling and likelihood]
+\label{prop:molecule-sampling}
+Under iid uniform-start sampling with reverse-complement classes
+observed, the read law of $D$ is $p_D(v)=c_D(v)/|D|$. The exact
+molecule likelihood of an unordered sample with class counts $x_v$
+is precisely the probability of that count vector,
+\[
+ \frac{n!}{\prod_v x_v!}\prod_v p_D(v)^{x_v}.
+\]
+The expected population log-likelihood of the truth is maximal,
+with equality precisely for candidates having the same normalized
+class law.
+\end{proposition}
+\begin{proof}
+Canonicalization is a deterministic map of each uniformly sampled
+window, so counting starts gives the law, including at palindromes.
+The number of ordered samples with the given multiplicities is the
+multinomial coefficient. Gibbs' inequality gives maximality and its
+equality condition, with the same extended-log convention as in the
+oriented model.
+\end{proof}
+
 \begin{remark}[Two-circle duplex versus strand concatenation]
 \label{rem:duplex}
 A physical double-stranded circle is naturally represented by the

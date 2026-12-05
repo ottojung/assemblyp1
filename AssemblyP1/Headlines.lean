@@ -17,6 +17,7 @@ import AssemblyP1.BranchingArithmetic
 import AssemblyP1.GenomeSpectrumFibre
 import AssemblyP1.SpectrumBESTWeights
 import AssemblyP1.PrimitiveFibreCount
+import AssemblyP1.PhysicalFlowML
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -855,5 +856,59 @@ theorem geometric_map_consistency (S : DNAGenome) (L : ℕ)
         geometricPosterior β (readPrefix n x) D <
           geometricPosterior β (readPrefix n x) (rotationClass S) :=
   genome_geometric_MAP S L hL hS β hβ hβmax
+
+/-! ## Physical molecule flows (unit-advance overlaps) -/
+
+open PhysicalOrbitGraph PhysicalFlowML Section62PhysicalEdgeOrbit
+open BidirectedEulerian.SignedBiGraph BidirectedWeightedEuler
+
+/-- Connected balanced nonempty integral physical flows have exactly the
+same length-spectrum image as circular genomes supported on the graph.
+The graph retains both strand tags, even at palindromes. -/
+theorem physical_full_overlap_image_iff (L G : ℕ) (hL : 0<L)
+    (verts : List (DNARead L)) (hv : ∀ w ∈ verts, representative w=w)
+    (c : DNARead L → ℕ) :
+    (∃ D : DNAGenome, (∀ i : Fin D.len, representative (D.window L i) ∈ verts) ∧
+      D.len=G ∧ (encoding L).spectrum D=c) ↔
+    (∃ f : OrbitID L verts → ℕ, 0 < ∑ e,f e ∧
+      (∀ v : DNARead L, (∑ e,f e*physPos (v,false) e.val) =
+        ∑ e,f e*physNeg (v,false) e.val) ∧
+      (physicalGraph L verts).SupportConnected (positiveEdges f) ∧
+      (∑ e,f e)=G ∧ flowSpectrum f=c) := by
+  simpa only [GenomeCandidate,FlowCandidate,flowLength,flowSpectrum,and_assoc] using PhysicalFlowML.image_iff hL verts hv G c
+
+/-- Matched length-spectrum pairs have identical optimality for any
+score and admissibility predicate on that pair, including the exact
+multinomial or the fixed-reference-length binomial score. -/
+theorem physical_full_overlap_optimality (L G : ℕ) (hL : 0<L)
+    (verts : List (DNARead L)) (hv : ∀ w ∈ verts, representative w=w)
+    (allowed : ℕ → (DNARead L → ℕ) → Prop)
+    (score : ℕ → (DNARead L → ℕ) → ℚ) (c : DNARead L → ℕ) :
+    (∀ D : DNAGenome, GenomeCandidate verts D →
+      allowed D.len ((encoding L).spectrum D) →
+      score D.len ((encoding L).spectrum D) ≤ score G c) ↔
+    (∀ f : OrbitID L verts → ℕ, FlowCandidate verts f →
+      allowed (flowLength f) (flowSpectrum f) →
+      score (flowLength f) (flowSpectrum f) ≤ score G c) :=
+  constrained_maximizer_iff hL verts hv allowed score G c
+
+/-- The finite molecule likelihood is the actual iid class-count
+probability, including its multinomial coefficient. -/
+theorem molecule_likelihood_is_count_probability {S : DNAGenome} {L n : ℕ}
+    (R : ReadSample S L n) (D : DNAGenome) :
+    (moleculeLikelihood R D:ℝ) =
+      eventProb (moleculeReadLaw D L) n
+        (fun t => ∀ v, CountTupleFibre.count t v=(encoding L).counts R v) :=
+  MoleculeLawTransport.likelihood_eq_count_event R D
+
+/-- The population molecule objective is maximal at truth, with equality
+precisely when the normalized molecule laws coincide. -/
+theorem molecule_population_maximality (S D : DNAGenome) (L : ℕ) :
+    PopulationGibbs.PopLogLik (moleculeReadLaw S L) (moleculeReadLaw D L) ≤
+      PopulationGibbs.PopLogLik (moleculeReadLaw S L) (moleculeReadLaw S L) ∧
+    (PopulationGibbs.PopLogLik (moleculeReadLaw S L) (moleculeReadLaw D L) =
+      PopulationGibbs.PopLogLik (moleculeReadLaw S L) (moleculeReadLaw S L) ↔
+        moleculeReadLaw D L=moleculeReadLaw S L) :=
+  ⟨MoleculeLawTransport.population_maximal S D L,MoleculeLawTransport.population_tie_iff S D L⟩
 
 end AssemblyP1.Headlines
