@@ -30,6 +30,10 @@ jobs:
         run: python3 scripts/check-research-docs.py
       - name: Verify symmetric noisy-read model and near-singular scaling
         run: python3 scripts/verify_noisy_read_model.py
+      - name: Verify variable-read-length assembly algorithms and hardness reduction
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_uniform_assembly.py
+      - name: Verify parameterized exact ML against exhaustive enumeration
+        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_fixed_length_algorithms.py
       - name: Verify known-length identifiability census
         run: python3 scripts/verify_known_length_identifiability.py
       - name: Verify complete-support bridging and P2 census
