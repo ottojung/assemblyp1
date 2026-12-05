@@ -1,4 +1,5 @@
 import AssemblyP1.ResearchPopulation
+import AssemblyP1.NonmonotonicityWitness281
 import AssemblyP1.ConceptualTypeBound
 import AssemblyP1.ConceptualBranching
 import AssemblyP1.ConceptualIidLaw
@@ -245,4 +246,66 @@ theorem bridging_and_unrestricted_failure_rate (S : Genome α) (L : ℕ) (hL : 2
 #print axioms unrestricted_ml_dichotomy
 #print axioms bridging_and_unrestricted_failure
 #print axioms bridging_and_unrestricted_failure_rate
+
+/-- The actual exact-ML event has the branching-support decay rate. -/
+theorem unrestricted_branching_ml_rate (S : Genome α) (L : ℕ) (hL : 2 ≤ L)
+    (hbranch : ¬ Nonbranching S L) :
+    (fun n : ℕ => probability S L n (UnrestrictedML S L n)) =O[atTop]
+      (fun n : ℕ => (n:ℝ)^(-(BranchingExcess S L:ℝ)/2)) := by
+  have hc := UnrestrictedBranchingLimit.support_card_relation S L
+  have hlt := lt_of_le_of_ne hc.1 (fun h => hbranch (hc.2.mpr h))
+  have hex : 0 < UnrestrictedBranchingRate.excess S L := Nat.sub_pos_of_lt hlt
+  have heq : (fun n => probability S L n (UnrestrictedML S L n)) =
+      (fun n => UnrestrictedBranchingRate.successProb S L n) := by
+    funext n
+    rw [probability_congr S L n _ _ (unrestricted_ml_iff_iid S L n)]
+    exact probability_eq_eventProb S L n _
+  rw [heq]
+  exact UnrestrictedBranchingRate.unrestricted_branching_rate S L hL hex
+
+/-- Nonbranching support gives the finite-read lower bound for truth maximality. -/
+theorem unrestricted_nonbranching_ml_bound (S : Genome α) (L n : ℕ)
+    (hL : 2 ≤ L) (hnb : Nonbranching S L) :
+    let m := (readSupport S L).card
+    1-(m:ℝ)*((m:ℝ)-1)*Real.exp (-2*(n:ℝ)/(m:ℝ)^2) ≤
+      probability S L n (UnrestrictedML S L n) := by
+  rw [probability_congr S L n _ _ (unrestricted_ml_iff_iid S L n)]
+  rw [probability_eq_eventProb]
+  exact UnrestrictedNonbranchingML.unrestricted_nonbranching_success S L n hL hnb
+
+/-- A strict exact-ML success event with two candidates. -/
+def TwoCandidateSuccess (S D : Genome α) (L n : ℕ) (r : ReadTuple α L n) : Prop :=
+  exactMultinomialLikelihood D L n r < exactMultinomialLikelihood S L n r
+
+/-- Would adding reads always improve strict ML correctness for a fixed truth? -/
+def FiniteReadSuccessMonotone (α : Type) [Fintype α] [DecidableEq α] : Prop :=
+  ∀ (S D : Genome α) (L : ℕ), 2 ≤ L → L ≤ S.len → L ≤ D.len →
+    Monotone (fun n => probability S L n (TwoCandidateSuccess S D L n))
+
+namespace Nonmonotone
+open NonmonotonicityWitness281
+theorem success_eq (n : ℕ) :
+    probability truth 2 n (TwoCandidateSuccess truth competitor 2 n) =
+      eventProb (NonmonotonicityWitness281.readLaw truth 2) n (successEvent n) := by
+  rw [probability_congr truth 2 n _ (successEvent n)]
+  · exact probability_eq_eventProb truth 2 n _
+  · intro r
+    unfold TwoCandidateSuccess successEvent
+    rw [lt_iff_not_ge, lt_iff_not_ge]
+    exact not_congr (exact_le_iff_tuple_le truth competitor 2 n r)
+end Nonmonotone
+
+/-- The general monotonicity conjecture is false. -/
+theorem finite_read_success_not_monotone : ¬ FiniteReadSuccessMonotone (Fin 2) := by
+  intro h
+  open NonmonotonicityWitness281 in
+  have hm := h truth competitor 2 (by decide) (by decide) (by decide) (show 1 ≤ 2 by decide)
+  dsimp only at hm
+  rw [Nonmonotone.success_eq, Nonmonotone.success_eq] at hm
+  exact (not_le_of_gt NonmonotonicityWitness281.success_not_monotone) hm
+
+#print axioms unrestricted_branching_ml_rate
+#print axioms unrestricted_nonbranching_ml_bound
+#print axioms finite_read_success_not_monotone
+
 end AssemblyP1.ResearchStatistics

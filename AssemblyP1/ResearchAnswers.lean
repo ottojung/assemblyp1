@@ -14,7 +14,7 @@ namespace AssemblyP1.ResearchAnswers
 open SourceFaithfulIs ResearchQuestions
 open HistoricalOrientedWitnesses
 
-abbrev DNA := Fin 4
+abbrev DNA := ResearchQuestions.DNA
 
 private def completeSample : ReadSample Complete.truth 3 8 :=
   ⟨Complete.starts⟩
@@ -209,4 +209,28 @@ theorem historical_observed_only_unique (α : Type) [Fintype α] [DecidableEq α
 #print axioms historical_observed_only_recovery
 #print axioms partial_historical_known_length_conjecture_false
 #print axioms historical_and_placement_incomparable
+
+/-- The actual observed full-overlap graph is strongly connected. -/
+def ObservedGraphConnected {α : Type} [Fintype α] [DecidableEq α]
+    {S : Genome α} {L n : ℕ} (R : ReadSample S L n) : Prop :=
+  OrientedRigidity.StronglyConnected OrientedRigidity.winPrefix
+    OrientedRigidity.winSuffix (HistoricalSupportFeasibility.incident R.observed) R.observed
+
+/-- Full historical bridging and connected observed support imply complete
+truth support. The subset premise follows from the generated read sample. -/
+theorem historical_connected_support_complete {α : Type} [Fintype α] [DecidableEq α]
+    {S : Genome α} {L n : ℕ} (R : ReadSample S L n)
+    (hv : R.Valid) (hb : R.HistoricallyBridged) (hc : ObservedGraphConnected R) :
+    R.observed = readSupport S L := by
+  have hn : R.observed.Nonempty := by
+    unfold ReadSample.observed
+    exact ⟨R.reads ⟨0,hv.2.2⟩, Finset.mem_image.mpr ⟨⟨0,hv.2.2⟩, Finset.mem_univ _, rfl⟩⟩
+  have hs : R.observed ⊆ readSupport S L := by
+    intro w hw
+    rcases Finset.mem_image.mp hw with ⟨i,_,rfl⟩
+    exact Finset.mem_image.mpr ⟨R.starts i,Finset.mem_univ _,rfl⟩
+  exact HistoricalSupportFeasibility.historical_feasible_support S L R.observed
+    hv.1 hv.2.1 hb hn hs hc
+
+#print axioms historical_connected_support_complete
 end AssemblyP1.ResearchAnswers

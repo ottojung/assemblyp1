@@ -14,6 +14,7 @@ namespace AssemblyP1.ResearchPopulation
 open SourceFaithfulIs ResearchQuestions
 open FiniteReadRecoveryGenome FiniteReadRecoveryP2Bridge
 open PopulationGibbs PopulationUniqueness OrientedRigidity
+open scoped BigOperators
 
 variable {α : Type} [Fintype α] [DecidableEq α]
 
@@ -127,4 +128,44 @@ theorem primitive_p2_complete_spectrum_uniqueness
 #print axioms one_sided_length_identifiability
 #print axioms doubled_length_nonidentifiability
 #print axioms primitive_p2_complete_spectrum_uniqueness
+
+/-- Every primitive P2 genome has gcd-one spectrum, also when L exceeds
+the genome length. No external complete-spectrum uniqueness premise. -/
+theorem primitive_p2_spectrum_gcd_one (S : Genome α) (L : ℕ) (hL : 2 ≤ L)
+    (hS : PrimitiveP2 S L) :
+    PopulationReduction.IsGcdOne (ExactReadLikelihood.readCount S L) :=
+  OneSidedP2LengthWindow.truth_gcd_one S.len_pos hL S.sym hS.1 hS.2
+
+/-- Equal read laws of primitive P2 genomes imply equal ordinary spectra
+and lengths, without any supplied length bound. -/
+theorem primitive_p2_equal_laws_equal_spectra (S D : Genome α) (L : ℕ)
+    (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hD : PrimitiveP2 D L)
+    (h : readLaw S L = readLaw D L) :
+    S.len = D.len ∧ ExactReadLikelihood.readCount S L = ExactReadLikelihood.readCount D L := by
+  have hn : PopulationReduction.NormalizedEqual (ExactReadLikelihood.readCount S L)
+      (ExactReadLikelihood.readCount D L) S.len D.len := by
+    intro w
+    have hw := congrFun h w
+    unfold readLaw at hw
+    rw [circularReadPMF_eq_popSpectrum,circularReadPMF_eq_popSpectrum] at hw
+    change ((ExactReadLikelihood.readCount S L w:ℕ):ℝ)/S.len =
+      ((ExactReadLikelihood.readCount D L w:ℕ):ℝ)/D.len at hw
+    have hmul := (div_eq_div_iff (by exact_mod_cast S.len_pos.ne')
+      (by exact_mod_cast D.len_pos.ne')).mp hw
+    exact_mod_cast hmul
+  have total (X : Genome α) : ∑ w : Fin L → α, ExactReadLikelihood.readCount X L w = X.len := by
+    have hm := (circularReadPMF_isPmf X L).2
+    simp_rw [circularReadPMF_eq_count] at hm
+    change (∑ w : Fin L → α, ((ExactReadLikelihood.readCount X L w : ℕ):ℝ) / X.len) = 1 at hm
+    rw [← Finset.sum_div] at hm
+    have ht := (div_eq_iff (show (X.len:ℝ) ≠ 0 by exact_mod_cast X.len_pos.ne')).mp hm
+    rw [one_mul] at ht
+    exact_mod_cast ht
+  have hs := total S
+  have hd := total D
+  exact PopulationReduction.normalized_to_ordinary S.len_pos D.len_pos hs hd hn
+    (primitive_p2_spectrum_gcd_one S L hL hS) (primitive_p2_spectrum_gcd_one D L hL hD)
+
+#print axioms primitive_p2_spectrum_gcd_one
+#print axioms primitive_p2_equal_laws_equal_spectra
 end AssemblyP1.ResearchPopulation

@@ -1,6 +1,20 @@
 # White-paper verification index
 
-## Reader entry points: shared read models and headline contracts
+## Reader entry points: explicit headline statements and shared read models
+
+- [Headlines.lean](../AssemblyP1/Headlines.lean) is the recommended first
+  file. The fixed-DNA theorem signatures expose the hypotheses and conclusion
+  directly, rather than naming a whole conjecture or concrete witness.
+- [DNAReadModel.lean](../AssemblyP1/DNAReadModel.lean) supplies the common
+  likelihood, iid read stream, primitive-P2 length bound and competing laws,
+  and actual genome-to-rotation-class adapter. The geometric posterior
+  consistency theorem is instantiated on the actual public genome type.
+- [DNAMolecules.lean](../AssemblyP1/DNAMolecules.lean) defines a single
+  canonical reverse-complement encoding, proved faithful for every read
+  length; the observed graph contains precisely the distinct observed
+  molecules. [DNARefutations.lean](../AssemblyP1/DNARefutations.lean) checks
+  the placement and molecule refutations in that same full DNA model.
+  Concrete certificates are deliberately not exported as headline theorems.
 
 - [ResearchQuestions.lean](../AssemblyP1/ResearchQuestions.lean) states the
   general deterministic conjectures and positive observed-only formulation.
@@ -29,9 +43,7 @@
   refutes the general reverse-complement full-overlap molecule conjectures,
   including both exact multinomial and fixed-N objectives and the stronger
   per-occurrence premise. The encoding and candidate's own walk flow are
-  checked; this uses the literal historical four-distinct-endpoint predicate.
-- [Headlines.lean](../AssemblyP1/Headlines.lean) is the public entry point.
-  Legacy aliases and concrete certificate names are retained for compatibility.
+  checked; both historical witnesses now satisfy the shared-endpoint predicate.
 - [ExactReadLikelihood.lean](../AssemblyP1/ExactReadLikelihood.lean) defines
   uniform-start oriented circular read probabilities, an exact multinomial
   score, and a SEPARATE fixed-reference-length binomial surrogate.

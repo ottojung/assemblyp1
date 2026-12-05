@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Guard the public theorem interface against mechanical readability regressions.
+
+This is a source-policy check, not a mathematical or semantic proof audit.
+Lean still checks every declaration and the paper's exact links.
+"""
+from pathlib import Path
+import re
+
+root = Path(__file__).resolve().parents[1]
+source = (root / "AssemblyP1/Headlines.lean").read_text()
+# The headline file uses ordinary non-nested documentation comments.
+code = re.sub(r"/-.*?-/", "", source, flags=re.S)
+code = re.sub(r"--[^\n]*", "", code)
+assert not re.search(r"^\s*(?:abbrev|(?:noncomputable )?def|opaque|axiom|example)\s", code, re.M), \
+    "Headlines must contain explicit theorems, not aliases or examples"
+
+# A theorem's proof starts at ':= by' or at ':=' followed by a newline.
+# A named local 'let ... := ...' in a statement is allowed.
+decls = list(re.finditer(r"^theorem\s+([A-Za-z0-9_']+)\b(.*?)(?:\s*:=\s*by\b|:=\s*\n)",
+                         code, re.M | re.S))
+names = {m[1] for m in decls}
+assert len(names) == len(decls) == len(re.findall(r"^theorem\s+", code, re.M)), \
+    "Every headline must have a unique, explicit signature and a proof"
+assert {"original_conjecture_false", "known_length_conjecture_false",
+        "observed_only_recovery", "primitive_p2_population_theorem",
+        "approximate_read_law_consistency"} <= names, "Missing principal result"
+
+opaque_propositions = (
+    r"HistoricalBridgingImplies\w*|CompleteHistoricalBridgingImplies\w*|"
+    r"PartialHistoricalBridgingImplies\w*|HistoricalRawOverlapImplies\w*|"
+    r"PlacementBridgingImplies\w*|HistoricalMolecule\w*Implies\w*|"
+    r"PlacementMoleculeImplies\w*|HistoricalImpliesPlacement|PlacementImpliesHistorical|"
+    r"HistoricalObservedOnly(?:Unique|Recovery)|PrimitiveP2PopulationUniqueness|"
+    r"OneSidedLengthIdentifiability|PlacementCircuitRecovery|FiniteReadSuccessMonotone"
+)
+for m in decls:
+    name, signature = m[1], m[2]
+    assert ":" in signature, f"{name}: missing explicit type"
+    assert not re.search(r"counterexample|witness", name, re.I), f"{name}: certificate export"
+    assert not re.search(r"Fin\s+4\b|Fintype\.card\s|(?:\[Fintype|\[DecidableEq)\s+α\b", signature), \
+        f"{name}: explicit alphabet implementation or alphabet parameter"
+    assert not re.search(r"\b(?:Counterexample\w*|[A-Za-z0-9_]*Witness\w*|DNARefutations)\.", signature), \
+        f"{name}: concrete certificate in type"
+    assert not re.search(rf"\b(?:{opaque_propositions})\b", signature), \
+        f"{name}: whole-proposition alias in type"
+    if name.endswith("conjecture_false"):
+        assert re.search(r"¬\s*\(?\s*∀", signature), f"{name}: expose negated universal proposition"
+print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports.")

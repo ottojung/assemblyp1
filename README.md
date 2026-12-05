@@ -66,16 +66,16 @@ unrestricted likelihood failure occur jointly with probability tending to one.
 
 ## Read the formal results
 
-The general research propositions are defined in
-[ResearchQuestions.lean](AssemblyP1/ResearchQuestions.lean), and their
-end-to-end proofs and refutations are in
-[ResearchAnswers.lean](AssemblyP1/ResearchAnswers.lean). For population
-identifiability, see
-[ResearchPopulation.lean](AssemblyP1/ResearchPopulation.lean), and for finite-read
-probability bounds and limits see [ResearchStatistics.lean](AssemblyP1/ResearchStatistics.lean).
-[Headlines.lean](AssemblyP1/Headlines.lean) provides a central entry point.
-Concrete witnesses and graph lemmas are the supporting library, not the
-statements of the general conjectures.
+Start with [Headlines.lean](AssemblyP1/Headlines.lean). Its theorem
+signatures expose the assumptions, quantifiers and conclusions using the
+common DNA model. They do not require unfolding a separate conjecture to
+understand the answer. The file contains no concrete witness theorems.
+
+The [read model](AssemblyP1/DNAReadModel.lean) and
+[canonical molecule model](AssemblyP1/DNAMolecules.lean) define the
+mathematical vocabulary. The general-alphabet proofs, concrete certificates
+and detailed coverage of the manuscript are indexed in
+[docs/verification.md](docs/verification.md).
 
 ## A small counterexample
 
@@ -93,8 +93,9 @@ of the truth.
 
 Both candidates can generate every observed read. Their probabilities
 differ because the multiplicities of their read types differ. See the
-[formal counterexample](AssemblyP1/HistoricalOrientedWitnesses.lean)
-for the exact calculation and bridging verification.
+[general refutations](AssemblyP1/Headlines.lean) and the
+[formal witness](AssemblyP1/HistoricalOrientedWitnesses.lean) for the
+exact calculation and bridging verification.
 
 ## Formal verification
 

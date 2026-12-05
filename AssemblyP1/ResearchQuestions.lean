@@ -21,6 +21,16 @@ namespace AssemblyP1.ResearchQuestions
 
 open SourceFaithfulIs ExactReadLikelihood
 
+/-- The four nucleotide symbols. Their finite-type representation is an
+implementation detail, not part of the headline theorem statements. -/
+abbrev DNA := Fin 4
+
+/-- A nonempty circular DNA genome. -/
+abbrev DNAGenome := Genome DNA
+
+/-- An oriented DNA read of length L. -/
+abbrev DNARead (L : ℕ) := Fin L → DNA
+
 variable {α : Type} [Fintype α] [DecidableEq α]
 
 /-- A realized error-free sequencing experiment, with no arbitrary observed

@@ -29,12 +29,16 @@ Small Lean experiments are still welcome when they are the cheapest way to test 
 - Keep `autoImplicit` disabled.
 - Formalize only what is needed to state the published problem faithfully, what a mature final argument actually needs, or what a deliberately tiny evaluator needs. Do not build intermediate Lean infrastructure merely because it may be useful later.
 - Do not change definitions merely to make a desired theorem provable.
-- Public research statements should use named mathematical predicates rather
-  than concrete witness values, incidental data structures or inferred aliases.
-  A conjecture is a universally quantified proposition; its refutation is a
-  theorem of its negation. Positive results must prove the actual model-level
-  conclusion. Keep restrictions, length bounds, objective and tie convention
-  visible. The paper's proof links should point first to these endpoints.
+- Headlines.lean is a reader-facing collection of explicitly typed theorems,
+  not a registry of inferred aliases or concrete certificates. Put the
+  universal quantifiers, assumptions, comparison and conclusion directly in
+  each signature, including inside a negated conjecture. Use the fixed public
+  DNA genome/read types, not Fin 4 or alphabet typeclass parameters. Named
+  vocabulary for mathematical objects (bridging, likelihood, read laws,
+  rotation, molecule circuits) is appropriate; hiding the whole statement in
+  a proposition is not. The general-alphabet results and witnesses remain in
+  supporting modules. Link the paper's principal claims to these headlines,
+  retaining general-alphabet links where the paper states a more general result.
 - A theorem statement that merely certifies an example may be correct but is
   insufficient as the final proof of a general scientific claim. Derive the
   universal refutation in Lean. Never manufacture an end-to-end wrapper by

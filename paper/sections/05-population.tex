@@ -189,9 +189,7 @@ would make that nonzero cyclic shift a period of $S$, contradicting
 primitivity. Hence every length-$L$ window occurs at exactly one
 start; all positive spectrum entries are $1$, and $g=1$.
 This also explains why the theorem does not need a hidden $L\le G$
-hypothesis. The Lean library handles the short-window/long-window
-boundary in the end-to-end population theorem rather than by
-extending the auxiliary gcd-one lemma beyond its stated range.
+hypothesis. The end-to-end Lean gcd-one theorem now covers both length regimes.
 
 Now suppose $L\le G$. If $g>1$, work in the order-$(L-1)$ de Bruijn graph: vertices are
 $(L-1)$-mers and each occurrence of a length-$L$ word is a directed edge
@@ -217,6 +215,7 @@ itself to satisfy P2.
 \end{proof}
 
 \begin{corollary}[Normalized equality implies ordinary equality for primitive P2]
+\label{cor:normalized-equality}
 Let $S,D$ be primitive P2-admissible with $p_D=p_S$ for some $L\ge2$.
 Then $\spec_L(D)=\spec_L(S)$.
 \end{corollary}
