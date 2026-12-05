@@ -10,6 +10,7 @@ import AssemblyP1.StrandCollapsedIdentifiability
 import AssemblyP1.DNABoundedReadModel
 import AssemblyP1.DNAVariableLengthFamily
 import AssemblyP1.OneSidedSupportMismatch
+import AssemblyP1.AAATTSharpness
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -530,6 +531,18 @@ theorem unrestricted_branching_ml_rate (S : DNAGenome) (L : ℕ)
       ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r)) =O[atTop]
       (fun n : ℕ => (n:ℝ)^(-(BranchingExcess S L:ℝ)/2)) :=
   ResearchStatistics.unrestricted_branching_ml_rate S L hL hbranch
+
+/-- The unrestricted branching-rate exponent is sharp in one independent
+flow direction, along a divisible subsequence of read counts. -/
+theorem unrestricted_branching_rate_sharpness :
+    ∃ (S : DNAGenome) (L m : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ 0 < m ∧
+      BranchingExcess S L = 1 ∧
+      ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ k : ℕ in atTop,
+        c ≤ Real.sqrt (k:ℝ) * probability S L (m*k) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ∧
+        Real.sqrt (k:ℝ) * probability S L (m*k) (fun r =>
+          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ≤ C :=
+  AAATTSharpness.exists_branching_sharpness
 
 /-- Nonbranching support gives a finite-sample lower bound for unrestricted
 truth maximality; m is the number of distinct true read words. -/

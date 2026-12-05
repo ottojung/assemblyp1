@@ -31,7 +31,7 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Length window and its sharp boundary | one_sided_length_theorem, doubled_length_nonidentifiability |
 | Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
-| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate |
+| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
 | Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
 | One-sided moment refinement | finite_family_one_sided_bound, one_sided_base_le_hellinger, one_sided_base_eq_restricted, one_sided_base_can_strictly_improve |
 | Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_ML_confidence |
@@ -56,7 +56,8 @@ in the paper has a complete independent Lean proof. In particular:
   mismatch example are kernel-checked. The exact asymptotic large-deviation
   rate remains paper-level.
 - The matching lower bound for the unrestricted branching rate in general
-  remains open; the one-direction sharpness remark is paper-level.
+  remains open; the one-direction sharpness theorem is kernel-checked,
+  using a sufficient potential certificate, Stirling and Hoeffding bounds.
 - The observation-only reverse-complement class law is not asserted to
   coincide with the historical physical-flow model; this is a separate
   source-model question.

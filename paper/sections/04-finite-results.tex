@@ -1158,7 +1158,10 @@ satisfied, so the truth is an unrestricted maximizer on
 this event. Consequently its actual maximizer probability is
 $\Theta(n^{-1/2})$ along $5\mid n$.
 This example proves sharpness for $d=1$, not for all
-branching graphs with $d\ge2$.
+branching graphs with $d\ge2$. The kernel-checked proof in
+\texttt{AssemblyP1.AAATTSharpness} uses the exact Stirling limit for the
+central binomial atom and subtracts an unconditional Hoeffding tail bound,
+rather than needing a conditional concentration theorem.
 \end{remark}
 
 \subsection{A flow characterization of unrestricted likelihood}
