@@ -747,6 +747,59 @@ uniquely correct under each fixed primitive-P2 truth
 \LeanProof{GeometricMAPConsistency}{fixed_truth_eventual_posterior_MAP}\\
 
 \midrule
+\multicolumn{2}{@{}l}{\textbf{Independent symmetric substitutions at known length}}\\
+\addlinespace
+For every valid known mismatch rate the truth maximizes
+noisy population likelihood (Theorem~\ref{thm:noisy-population-maximality}).
+& \LedgerStatus{thm-noisy-population-maximality}{kernel}.\par
+\LeanProof{MainResults}{noisy_population_version}\par
+\LeanProof{Headlines}{noisy_population_version}\par
+\LeanProof{NoisyReadModel}{population_maximal}\par
+\LeanProof{NoisyReadModel}{population_zero}\par
+\LeanProof{NoisyReadModel}{noisyLaw_eq_start_average}\par
+\LeanProof{NoisyReadModel}{noisyMultinomialLikelihood_zero}\par
+\LeanProof{NoisyReadModel}{probability_zero}\\
+\addlinespace
+Noisy population uniqueness holds exactly for a singleton
+spectrum fibre and $\varepsilon\ne3/4$; at $3/4$ all laws
+are uniform (Theorem~\ref{thm:noisy-population-unique}).
+& \LedgerStatus{thm-noisy-population-unique}{kernel}.\par
+\LeanProof{MainResults}{noisy_population_unique_iff}\par
+\LeanProof{Headlines}{noisy_population_unique_iff}\par
+\LeanProof{NoisyReadModel}{population_unique_all_iff}\par
+\LeanProof{NoisyReadModel}{transform_injective}\par
+\LeanProof{NoisyReadModel}{noisyLaw_eq_iff}\par
+\LeanProof{NoisyReadModel}{transform_singular}\\
+\addlinespace
+For every identifiable truth at fixed nonsingular rate, the
+simultaneous strict ML failure probability is at most
+$4^G\exp(-n(1-4\varepsilon/3)^{2L}/(2G^2))$; otherwise
+failure is certain (Theorem~\ref{thm:noisy-decay}).
+& \LedgerStatus{thm-noisy-decay}{kernel}.\par
+\LeanProof{MainResults}{noisy_decay_rate}\par
+\LeanProof{Headlines}{noisy_decay_rate}\par
+\LeanProof{NoisyRecovery}{coordinate_gap_bound}\par
+\LeanProof{NoisyRecovery}{noiseExponent_pos}\par
+\LeanProof{NoisyRecovery}{failure_le}\par
+\LeanProof{NoisyReadModel}{failureProbability_le_one}\par
+\LeanProof{NoisyRecovery}{failure_eq_one}\\
+\addlinespace
+The exact noisy strict-ML failure root limit is the largest
+one-sided moment base over same-length nonrotations; all read
+masses are positive at interior mismatch rates.
+& \LedgerStatus{noisy-exact-base}{kernel}.\par
+\LeanProof{NoisyRecovery}{exact_failure_base}\par
+\LeanProof{NoisyReadModel}{noisyLaw_pos}\par
+\LeanProof{OneSidedMomentBound}{optimalMoment_restricted}\\
+\addlinespace
+Near $\varepsilon=3/4$, pairwise affinity deficit scales
+as $|1-4\varepsilon/3|^{2d}$, with $d$ the lowest distinguishing
+joint marginal order; consequences for varying error rates
+(Section~\ref{sec:noisy-reads}).
+& \LedgerStatus{noisy-degree-rate}{paper}; analytic product-channel
+decomposition and Hellinger identity, not a kernel-checked sharp exponent.\\
+
+\midrule
 \multicolumn{2}{@{}l}{\textbf{Questions beyond the proved results (Appendix~\ref{app:additional-questions})}}\\
 \addlinespace[2pt]
 Best universal constant in the primitive-P2 separation bound and

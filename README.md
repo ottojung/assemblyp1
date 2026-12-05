@@ -43,6 +43,22 @@ is identifiable despite an unbridgeable maximal triple repeat, whereas
 AACAG and AAGAC at L=2 are indistinguishable. Both directions are
 kernel-checked.
 
+## Noisy reads
+
+The main paper develops the error-free theory, then extends
+known-length ML to independent symmetric substitutions, following
+[Lam, Khalak and Tse (2014)](https://doi.org/10.1186/1471-2105-15-S9-S4).
+For a known mismatch rate ε in [0,1], the truth always maximizes
+population likelihood. Unique population and exponentially reliable
+strict ML recovery hold exactly when ε ≠ 3/4 and the clean spectrum
+has a unique circular spelling. At ε = 3/4 all noisy read laws are
+uniform; at ε = 1 the known forced-substitution channel is informative.
+For G = |S| and fixed L, n noisy reads give the simultaneous bound
+4^G exp(−n(1−4ε/3)^(2L)/(2G²)) on strict ML failure when identifiable.
+The three principal theorems are kernel-checked in MainResults.lean.
+No bridging assumptions are needed; this does not transfer the
+unrestricted noisy-ML or noisy-bridging questions.
+
 ## Structural identifiability and length information
 
 Fix a circular truth S of length G and read length L, and sample

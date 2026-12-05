@@ -1,0 +1,330 @@
+\clearpage
+\section{Genome reconstruction with sequencing errors}
+\label{sec:noisy-reads}
+
+The preceding results concern error-free reads. We now ask whether
+sequencing errors change the structural conditions for likelihood
+reconstruction and the exponential reliability of maximum likelihood
+at known genome length. We retain the circular genome, fixed read
+length, orientation and independent uniform starts. We introduce just
+one additional parameter and use the same known error rate in the
+likelihood of every candidate.
+
+\subsection{Independent symmetric substitutions}
+
+We use the substitution model of \textcite{lam2014noisy}:
+each underlying nucleotide is read correctly with probability
+$1-\varepsilon$ and as each of the other three nucleotides with
+probability $\varepsilon/3$, independently across positions and reads.
+Here $0\le\varepsilon\le1$ is the actual mismatch probability.
+This is a discrete memoryless channel of the kind studied by
+\textcite{motahari2013noisy}, who investigate growing random genomes
+and the information requirements for assembly. Our questions instead
+concern arbitrary fixed genomes and the exact likelihood.
+
+For nucleotides $a,b\in\{A,C,G,T\}$, define
+\[
+ K_\varepsilon(a,b)=
+ \begin{cases}
+  1-\varepsilon,&a=b,\\
+  \varepsilon/3,&a\ne b.
+ \end{cases}
+\]
+For underlying read $x$ and observed read $y$, the conditional
+probability is the product
+\[
+ K_\varepsilon^{(L)}(x,y)
+   =\prod_{i=1}^{L}K_\varepsilon(x_i,y_i).
+\]
+Thus the noisy law of genome $D$ is
+\[
+ q_{D,\varepsilon}(y)
+   =\sum_x p_D(x)K_\varepsilon^{(L)}(x,y),
+ \qquad
+ p_D(x)=\frac{\spec_L(D)(x)}{|D|}.
+\]
+The unobserved genomic starts and sequencing errors have been
+marginalized out. The ordered likelihood of $n$ observed reads
+is $\prod_{j=1}^n q_{D,\varepsilon}(y_j)$; the exact multiset
+likelihood multiplies this product by the candidate-independent
+multinomial factor. At $\varepsilon=0$ both the read law and
+likelihood agree with the error-free model. Population likelihood
+is
+\[
+ \ell_\varepsilon(D)=
+     \sum_y q_{S,\varepsilon}(y)\log q_{D,\varepsilon}(y),
+\]
+with the same extended-real support convention as before.
+
+\subsection{Population likelihood and the exact noise threshold}
+
+\begin{theorem}[Noisy population maximality]
+\label{thm:noisy-population-maximality}
+For every $0\le\varepsilon\le1$ and every circular truth $S$
+with $2\le L\le G=|S|$, the truth maximizes population likelihood
+among all same-length candidates:
+\[
+ |D|=G \quad\Longrightarrow\quad
+ \ell_\varepsilon(D)\le\ell_\varepsilon(S).
+\]
+\end{theorem}
+\begin{proof}
+The product channel has nonnegative entries and each row sums
+to one. Therefore each $q_{D,\varepsilon}$ is a probability
+distribution. Gibbs' inequality
+(Lemma~\ref{lem:gibbs}) proves the result, in fact without
+any length restriction on $D$.
+See \LeanProof{MainResults}{noisy_population_version}.
+\end{proof}
+
+Maximality is automatic for the correctly specified population
+likelihood; the important question is whether its maximum
+identifies the genome. Write
+$\lambda=1-4\varepsilon/3$. If $J$ is the all-ones four-by-four
+matrix, then
+\[
+             K_\varepsilon=\lambda I+\frac{\varepsilon}{3}J .
+\]
+The constant direction has eigenvalue one and the three
+zero-sum directions have eigenvalue $\lambda$.
+Consequently the product channel is invertible whenever
+$\lambda\ne0$. An explicit algebraic inverse is especially
+convenient: composition of two symmetric channels with
+parameters $\varepsilon,\eta$ has parameter
+$\varepsilon+\eta-4\varepsilon\eta/3$; choose
+$\eta=-\varepsilon/\lambda$ to obtain the identity.
+This inverse is an algebraic operation on signed masses,
+not a second probabilistic sequencing experiment.
+
+\begin{theorem}[Exact noisy population identifiability]
+\label{thm:noisy-population-unique}
+For $0\le\varepsilon\le1$ and $2\le L\le G$,
+$S$ is the unique population likelihood maximizer up to
+rotation among all genomes of length $G$ if and only if
+\[
+        \varepsilon\ne\frac34
+          \qquad\text{and}\qquad
+        N(\spec_L(S))=1.
+\]
+At $\varepsilon=3/4$ every genome, regardless of length,
+has the uniform noisy read law $4^{-L}$.
+\end{theorem}
+\begin{proof}
+When $\lambda\ne0$, applying the inverse of the product
+channel shows that
+\[
+    q_{D,\varepsilon}=q_{S,\varepsilon}
+          \quad\Longleftrightarrow\quad p_D=p_S.
+\]
+Gibbs' equality criterion identifies precisely these
+population likelihood ties. At equal genome lengths,
+equality of the clean laws is exactly equality of integer
+spectra; the absence of nonrotational twins is the singleton
+spectrum-fibre condition. When $\lambda=0$ each channel entry
+is $1/4$, so every length-$L$ word has probability $4^{-L}$
+under every candidate. There is always a same-length
+nonrotation of a nonempty truth, so unique recovery is impossible
+there.
+See \LeanProof{MainResults}{noisy_population_unique_iff},
+\LeanProof{NoisyReadModel}{noisyLaw_eq_iff} and
+\LeanProof{NoisyReadModel}{transform_singular}.
+\end{proof}
+
+This is preservation of the exact identifiability criterion,
+not merely robustness to sufficiently small error rates.
+In particular, at $\varepsilon=1$ the observed nucleotide
+can never equal its underlying nucleotide. The exclusion of
+one of the four symbols is informative; the known channel is
+invertible even at this extreme. At $3/4$, in contrast, the
+observed symbol is independent of the underlying symbol.
+If the noise parameter instead denotes the probability of
+replacement by a uniformly random symbol \emph{including}
+the original, then the actual mismatch probability is three
+quarters of that parameter; complete information loss occurs
+at replacement probability one. We use the mismatch convention
+throughout.
+
+The spectrum fibre and its counting formula in
+Section~\ref{sec:structure} thus give the same test under every
+nonsingular substitution rate. For instance, $\texttt{AACAG}$
+and $\texttt{AAGAC}$ remain indistinguishable at $L=2$,
+whereas $\texttt{AAAC}$ remains identifiable for all
+$\varepsilon\ne3/4$. No noisy bridging predicate is needed.
+
+\subsection{How quickly do additional noisy reads help?}
+
+Write $F_n$ for the event that at least one same-length
+nonrotation ties or beats the truth in exact ML after
+$n$ independent noisy reads. Define
+\[
+ c_\varepsilon(G,L)=
+    \frac{(1-4\varepsilon/3)^{2L}}{2G^2}.
+\]
+The next result gives a bound simultaneously against the entire
+known-length candidate class, not just against one competitor.
+
+\begin{theorem}[Noise-dependent exponential ML recovery]
+\label{thm:noisy-decay}
+Fix $S$, $2\le L\le G=|S|$, and $0\le\varepsilon\le1$.
+If $\varepsilon\ne3/4$ and $N(\spec_L(S))=1$, then for every
+$n\ge1$,
+\[
+ \Pr_{S,\varepsilon}(F_n)
+       \le \min\{1,\,4^G\exp(-n c_\varepsilon(G,L))\}.
+\]
+The exponent is strictly positive for every fixed nonsingular
+rate. If either condition fails, $\Pr_{S,\varepsilon}(F_n)=1$
+for every $n$. Hence the two conditions are also necessary
+and sufficient for exponentially reliable strict ML recovery.
+\end{theorem}
+\begin{proof}
+Let $P=q_{S,\varepsilon}$ and $Q=q_{D,\varepsilon}$, and let
+$\rho(P,Q)=\sum_y\sqrt{P(y)Q(y)}$ denote their Hellinger
+affinity. The inverse channel admits a bounded coordinate
+statistic. Set $a=\varepsilon/3$ and $B=I-aJ$.
+For a fixed clean word $x$, write
+$b_x(y)=\prod_i B(y_i,x_i)$.
+Since $\lambda K_{-\varepsilon/\lambda}=B$, composition
+with the forward channel gives
+\[
+ \sum_y (P(y)-Q(y))b_x(y)
+       =\lambda^L(p_S(x)-p_D(x)).
+\]
+Each factor lies in $[-a,1-a]$, where $0\le a\le1/3$,
+and the product of any two numbers in this interval lies
+in the same interval. Since $L>0$, this bounds $b_x$ in
+$[-a,1-a]$. The centered statistic
+$f_x=b_x+a-1/2$ therefore has $|f_x|\le1/2$.
+Centering leaves the expectation difference unchanged because
+both laws sum to one. Cauchy--Schwarz gives
+\[
+\begin{split}
+ \lambda^{2L}(p_S(x)-p_D(x))^2
+ &=\left(\sum_y f_x(y)(\sqrt{P(y)}-\sqrt{Q(y)})
+                         (\sqrt{P(y)}+\sqrt{Q(y)})\right)^2\\
+ &\le (2-2\rho(P,Q))\cdot 1.
+\end{split}
+\]
+Here the second squared norm is at most one because
+$f_x^2\le1/4$ and
+$\sum_y(\sqrt{P(y)}+\sqrt{Q(y)})^2\le4$.
+
+If $D$ is a nonrotation of length $G$ and the fibre is a
+singleton, the integer counts differ at some $x$, hence
+$|p_S(x)-p_D(x)|\ge 1/G$. The displayed inequality implies
+$\rho(P,Q)\le1-c_\varepsilon(G,L)$. By the square-root
+likelihood-ratio bound of Theorem~\ref{thm:finite-recovery},
+the probability of a wrong tie or win against $D$ is at
+most $\rho(P,Q)^n$. A union bound over at most $4^G$
+position-indexed candidate words and $1-c\le e^{-c}$ yield
+the asserted bound. This reasoning uses the ordered
+likelihood, which has exactly the same rankings as the
+multiset likelihood.
+
+In the singular or nonsingleton case a fixed nonrotation
+has the same noisy law as the truth. It ties on every
+possible sample. The quantitative estimate and this converse
+are kernel-checked in \LeanProof{MainResults}{noisy_decay_rate}.
+The inverse-statistic inequality is verified in
+\LeanProof{NoisyRecovery}{coordinate_gap_bound}.
+\end{proof}
+
+Thus there is no further noise threshold at which the
+fixed-truth convergence ceases to be exponential. Nevertheless,
+the guaranteed exponent can be very small. The factor
+$|1-4\varepsilon/3|^{2L}$ illustrates how a rate close to
+$3/4$ can demand far more reads than a low-error rate.
+This is a sufficient bound, not an exact sample-size prediction.
+It is uniform over rates whose distance from $3/4$ is bounded
+away from zero when $G,L$ are fixed.
+
+\paragraph{The exact error exponent.}
+The uniform bound is not meant to identify the optimal exponent.
+For $P=q_{S,\varepsilon}$ and $Q=q_{D,\varepsilon}$ define
+\[
+ b(P,Q)=\inf_{t>0}\sum_y P(y)
+             \left(\frac{Q(y)}{P(y)}\right)^t,
+\]
+with summands of zero true mass interpreted as zero.
+Let $b_*$ be the largest such base over same-length nonrotations $D$.
+The finite-family root-limit argument of
+Remark~\ref{rem:chernoff-sharp} applied to the noisy laws gives
+\[
+       \lim_{n\to\infty}\Pr(F_n)^{1/n}=b_*.
+\]
+This is kernel-checked for the actual noisy failure event in
+\LeanProof{NoisyRecovery}{exact_failure_base}, including endpoint
+rates with possibly vanishing read masses. For $0<\varepsilon<1$,
+every observed word has positive mass under each candidate, so the
+infimum reduces to the usual Chernoff base
+$\inf_{0\le t\le1}\sum_y P(y)^{1-t}Q(y)^t$.
+The exact rate is $-\log b_*$, with $-\log 0=\infty$.
+For an identifiable truth at a nonsingular rate,
+$b_*\le 1-c_\varepsilon(G,L)<1$ by the affinity bound above;
+in the nonidentifiable case the base is exactly one.
+Thus the explicit exponent is a conservative guarantee, whereas
+the optimal moment records the genome-specific statistical difficulty.
+
+\paragraph{Why some genomes are more sensitive to noise than others.}
+A sharper pair-specific description follows from the channel
+itself. Let $U=J/4$ and $V=I-U$ be the orthogonal projections
+onto the constant and zero-sum nucleotide directions. The
+product channel $(U+\lambda V)^{\otimes L}$ acts on
+$\Delta=p_S-p_D$ by multiplying its degree-$k$ component
+$\Delta_k$ by $\lambda^k$. Here the degree counts how many
+positions use the zero-sum projection. Equivalently,
+$d=\min\{k:\Delta_k\ne0\}$ is the smallest number of read
+positions whose joint marginal distributions distinguish
+the two clean laws. For distinct laws $1\le d\le L$:
+the constant component is zero because their masses both
+sum to one. Orthogonality gives the exact identity
+\[
+       \|P-Q\|_2^2=\sum_{k=1}^L
+                        |\lambda|^{2k}\|\Delta_k\|_2^2.
+\]
+Both $P$ and $Q$ tend to the uniform law as $\lambda\to0$.
+Using
+\[
+ 1-\rho(P,Q)=\frac12\sum_y
+       \frac{(P(y)-Q(y))^2}{(\sqrt{P(y)}+\sqrt{Q(y)})^2},
+\]
+whose denominators are positive near $\lambda=0$, yields
+\[
+   1-\rho(P,Q)\sim\frac{4^L}{8}\|\Delta_d\|_2^2
+                                     |\lambda|^{2d}.
+\]
+For example, at $L=2$ the circles $\texttt{AAAA}$ and
+$\texttt{CCCC}$ already differ in their one-position
+marginals ($d=1$). The circles $\texttt{AACC}$ and
+$\texttt{ACAC}$ have identical one-position marginals but
+different two-position distributions ($d=2$); their
+affinity deficit is asymptotic to $\lambda^4/2$.
+
+This also clarifies a different asymptotic regime in which
+the error rate $\varepsilon_n$ itself approaches $3/4$
+while the number of reads grows. For a fixed distinct pair,
+the Hellinger likelihood bound goes to zero whenever
+$n|\lambda_n|^{2d}\to\infty$. Conversely the affinity of the
+two product laws is $\rho(P,Q)^n$. Total variation between
+two probability laws is at most $\sqrt{1-\rho^2}$ by
+Cauchy--Schwarz on the differences and sums of square roots.
+If $n|\lambda_n|^{2d}\to0$, the total variation of the
+two sample laws tends to zero, so no decoder can reliably
+distinguish both truths. More generally, if that expression
+stays bounded, the affinity of the sample laws stays bounded
+away from zero, precluding simultaneous vanishing error
+under both hypotheses. This is a pairwise statement, not a
+growing-genome coverage threshold. The derivation is an
+analytical refinement of Theorem~\ref{thm:noisy-decay};
+the general degree-dependent asymptotics have not been
+formalized in Lean.
+\statusline{\ClaimStatus{noisy-degree-rate}.}
+
+The noisy-read extension thus isolates two facts:
+identifiability survives a known invertible observation channel,
+and exponential recovery survives every fixed nonsingular
+substitution rate, although the statistical separation may
+become arbitrarily small. These statements address the
+known-length experiment. The finite-sample bridging question,
+unrestricted noisy likelihood and noisy MAP behavior are
+separate questions from the three results proved here.

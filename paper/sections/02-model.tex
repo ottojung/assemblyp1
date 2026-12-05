@@ -1,8 +1,11 @@
 \section{The sequencing and bridging model}
 \label{sec:model}
 
-We model circular genomes as words, reads as short windows, and repeat
-structure as conditions on what those reads determine. The resulting
+We model circular genomes as words and underlying reads as short
+windows. In Sections~\ref{sec:finite}--\ref{sec:map-length} the
+reported reads equal their windows; Section~\ref{sec:noisy-reads}
+adds independent substitutions. We define repeat structure for the
+underlying genome and the historical error-free experiment here. The resulting
 window-support graph and its balanced flows connect assembly to Eulerian
 traversal, as in the classical de Bruijn approach
 \parencite{idury1995,pevzner2001}. We then define the sampling likelihoods

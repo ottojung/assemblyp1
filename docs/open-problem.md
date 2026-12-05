@@ -67,6 +67,19 @@ ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
 with identical complete spectra. The spectrum-fibre enumeration and
 graph-factorial criterion in the paper make this distinction exact.
 
+## Independent substitution noise
+
+The focused noisy extension uses a known symmetric mismatch probability
+ε: correct base 1−ε, each alternative ε/3. The product channel is
+invertible except at ε=3/4, where all read laws are uniform.
+The truth maximizes population likelihood at all valid rates. At
+known length, unique population and exponentially reliable strict
+ML recovery hold iff ε≠3/4 and the error-free fibre is a singleton.
+The explicit failure exponent (1−4ε/3)^(2L)/(2G²), with prefactor
+4^G, is kernel-checked. If either condition fails, one wrong class
+ties at every sample size. The historical bridging question and
+unrestricted-length results above and below still concern error-free reads.
+
 ## Exact structural criteria beyond known length
 
 For L ≥ 2, the gcd g of positive read counts determines the shortest

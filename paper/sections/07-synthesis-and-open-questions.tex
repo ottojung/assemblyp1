@@ -5,9 +5,10 @@
 \subsection{The effect of length information}
 \label{sec:open}
 
-The previous sections establish the known-length criterion,
-the unrestricted dichotomy, and the two Bayesian conclusions
-separately. We can now state the contrast for one and the
+The preceding error-free sections establish the known-length
+criterion, the unrestricted dichotomy, and the two Bayesian
+conclusions separately. The intervening noisy-read section
+addresses the distinct known-length substitution experiment. We can now state the contrast for one and the
 same primitive bridgeable truth in a single theorem. In the statement
 below the alphabet is DNA,
 the reads are oriented, error-free, and sampled independently from
@@ -123,10 +124,11 @@ threshold questions also remain open in general.
 \subsection{What remains open}
 \label{sec:open-questions-final}
 
-The main results concern fixed, oriented, error-free genomes and
-independent uniform-start reads. The remaining directions extend
-that model or change the asymptotic regime; none is an unproved
-premise of the results above. The first two correspond to Q8
+Most results concern fixed circular genomes and oriented error-free
+reads sampled independently from uniform starts. The noisy extension
+covers known-length recovery under a known symmetric substitution rate.
+The remaining directions extend these models or change the asymptotic
+regime; none is an unproved premise of the results above. The first two correspond to Q8
 and Q6 in Appendix~\ref{app:additional-questions}.
 
 \paragraph{Recovery at the bridging threshold (Q8).}
@@ -152,14 +154,16 @@ identifiability even up to rotation and reverse complement.
 A positive structural criterion and its statistical consequences
 would give a genuine analogue of the unified theorem.
 
-\paragraph{Sequencing errors and nonuniform sampling.}
-With sequencing errors, reads need not be windows of the truth;
-the read law becomes a noisy observation channel applied to its
-spectrum. Structural bridging, read-law identifiability, and
-likelihood separation must then be studied under the specified
-channel. Nonuniform starts and variable read lengths also
-change the experiment. The present results are not claims
-about these models.
+\paragraph{Further noisy-read questions and nonuniform sampling.}
+The known substitution channel preserves the known-length
+identifiability criterion and permits exponential recovery
+except at its singular rate (Section~\ref{sec:noisy-reads}).
+Finite-sample historical bridging under noise, the behavior
+of unrestricted noisy ML and MAP, unknown error rates,
+insertions and deletions, correlated substitutions, nonuniform
+starts and variable read lengths remain separate problems.
+Sharper genome-specific noisy recovery exponents are also of
+interest.
 
 \paragraph{Weaker length penalties.}
 The geometric prior in Proposition~\ref{prop:length-prior-map}
@@ -302,8 +306,14 @@ converge. A geometric length prior recovers the same truths as ML with
 an exact true-length ceiling, without using that length as input.
 Under a uniform prior on a finite candidate family, ML is
 also optimal on average, whether or not it is correct on a
-particular bridged sample. These results distinguish reconstruction,
-read-law estimation, and genome selection. They apply to the stated
-oriented iid error-free model; the general growing-genome threshold,
-strand-collapsed identifiability, and physical bidirected-flow
-questions are not assumed resolved.
+particular bridged sample. These error-free results distinguish
+reconstruction, read-law estimation, and genome selection.
+The noisy-read extension shows that independent symmetric
+substitutions at any fixed known rate other than $3/4$ preserve
+the exact known-length identifiability criterion and exponential
+recovery, with a noise-dependent exponent. At $3/4$ every
+noisy read law is uniform. Thus structural identifiability can
+survive severe noise even as statistical difficulty increases.
+The growing-genome threshold, strand-collapsed identifiability,
+and the remaining noisy and physical bidirected-flow questions
+are distinct open problems.

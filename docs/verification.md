@@ -672,3 +672,25 @@ oriented=physical equivalence is assumed.
 
 - **All-excess finite-read reversal:** [DNAVariableLengthFamily.lean](../AssemblyP1/DNAVariableLengthFamily.lean) verifies the complete infinite family on actual DNA samples, including exact ratios, feasible full-overlap spellings and unrestricted attainment.
 - **Optimized one-sided finite-read error bound:** [OneSidedMomentBound.lean](../AssemblyP1/OneSidedMomentBound.lean) and [OneSidedSupportMismatch.lean](../AssemblyP1/OneSidedSupportMismatch.lean) verify the finite-sample moment refinement, support restriction and strict support-mismatch example. The exact pairwise and finite-family root limits are kernel-checked in [OneSidedRateLimit.lean](../AssemblyP1/OneSidedRateLimit.lean), with the boundary case in [OneSidedExactRate.lean](../AssemblyP1/OneSidedExactRate.lean), analytic tilt in [OneSidedTilt.lean](../AssemblyP1/OneSidedTilt.lean), and concentration in [TiltConcentration.lean](../AssemblyP1/TiltConcentration.lean).
+
+
+## Noisy reads (known length)
+
+[NoisyReadModel.lean](../AssemblyP1/NoisyReadModel.lean) implements the
+known four-letter symmetric substitution channel, proves stochasticity,
+composition, explicit algebraic inversion away from ε=3/4, uniformity
+at ε=3/4 and zero-noise compatibility. It uses actual circular-genome
+read laws and extended-real population log-likelihood.
+[NoisyRecovery.lean](../AssemblyP1/NoisyRecovery.lean) uses a bounded
+signed inverse coordinate statistic and Cauchy--Schwarz to obtain
+a noise-dependent Hellinger separation bound. The exact multiset score
+is compared with the ordered product using the positive shared
+multinomial factor; the event is over iid noisy observations, not
+latent read starts. All same-length nonrotations are included.
+
+The three public theorems in MainResults.lean are
+noisy_population_version, noisy_population_unique_iff and noisy_decay_rate.
+They include the singular and ambiguous cases; the bound is simultaneous
+and counts ties as failure. The paper's degree-dependent pairwise
+near-singular asymptotics are an analytical derivation, separately
+marked as a paper proof. They are not a fourth public Lean theorem.
