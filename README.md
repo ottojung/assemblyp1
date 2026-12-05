@@ -63,10 +63,13 @@ candidate exists. This is a distinct, stronger restriction.
 
 ## Formal verification
 
-[MainResults.lean](AssemblyP1/MainResults.lean) pairs the negative
-finite-sample answer with positive finite and population-level theorems,
-then states the unified recovery theorem and its four independently
-readable regimes. Both `ReadSample S L` and `Population S L` expose
+[MainResults.lean](AssemblyP1/MainResults.lean) begins with the
+known-length finite refutation and the positive observed-only theorem.
+It then states the population implication, the stronger result without
+bridging, uniqueness under the structural assumptions, and both
+nonidentifiability boundaries. The known- and bounded-length recovery
+theorems connect finite and population observations before Theorem 3.1
+extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose
 `R.likelihood D`; finite samples store their size as `R.size`.
 [PublicReadModel.lean](AssemblyP1/PublicReadModel.lean) defines these
 observations and reusable statistical vocabulary without changing the

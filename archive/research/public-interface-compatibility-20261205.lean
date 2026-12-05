@@ -1,5 +1,6 @@
-/-! Historical API compatibility audit against cc4279d. All 30 changed public theorem types follow from the new interface; this is not the reader-facing theorem index. Reproduce with lake env lean -DautoImplicit=false -DwarningAsError=true archive/research/public-interface-compatibility-20261205.lean. -/
 import AssemblyP1.MainResults
+
+/-! Historical API compatibility audit against cc4279d. All 30 changed public theorem types follow from the new interface; this is not the reader-facing theorem index. Reproduce with lake env lean -DautoImplicit=false -DwarningAsError=true archive/research/public-interface-compatibility-20261205.lean. -/
 namespace AssemblyP1.LegacyInterfaceAudit
 open SourceFaithfulIs ResearchQuestions ResearchPopulation ResearchStatistics
 open ResearchRecovery ResearchOrientedRigidity ExactReadLikelihood

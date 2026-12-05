@@ -276,3 +276,22 @@ than a separate size index in public generated-sample theorem types.
 Preserve the technical size-indexed representation where useful.
 Retain explicit substantive assumptions and conclusions; do not sacrifice
 one improvement by overfocusing on another.
+
+---
+
+$id-7286419350824619
+title: Explicit bridged and unbridged population answers in known-length narrative
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+In MainResults.lean, state population_version_true with the historical
+bridging hypothesis, then population_version_true_without_bridging
+without it, and then population_version_unique with primitivity,
+historical bridging, and the strict factor-two length window.
+Keep the negative and positive finite answers to the original
+known-length question first; connect the population results to
+statistical recovery before extending to Theorem 3.1's four candidate
+universes. Include the doubled-genome sharpness statement and the
+same-length primitive AACAG/AAGAC nonidentifiability example.
+The approved abstract remains unchanged.

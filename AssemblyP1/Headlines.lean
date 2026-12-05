@@ -1,3 +1,4 @@
+import AssemblyP1.SameLengthPopulationExample
 import AssemblyP1.PublicReadModel
 import AssemblyP1.ResearchAnswers
 import AssemblyP1.HistoricalCompleteSupport
@@ -375,14 +376,26 @@ theorem population_truth_maximizes (S D : DNAGenome) (L : ℕ) (R : Population S
     R.likelihood D ≤ R.likelihood S :=
   ResearchPopulation.truth_maximizes_population_likelihood S D L
 
-/-- The population-level analogue of ordinary finite likelihood maximality
-is true, without a bridging assumption. -/
-theorem population_version_true :
+/-- Stronger than the bridging implication: Gibbs' inequality gives
+population maximality even without bridging and at unrestricted lengths.
+This alone implies neither uniqueness nor finite-sample recovery. -/
+theorem population_version_true_without_bridging :
     ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
       2 ≤ L → L ≤ S.len →
       ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S := by
   intro S L R _ _ D
   exact population_truth_maximizes S D L R
+
+/-- The population formulation of the 2016 bridging implication is
+true: the truth maximizes expected log likelihood. This is maximality,
+not uniqueness or a claim of finite-sample consistency. -/
+theorem population_version_true :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      R.HistoricallyBridged →
+      ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S := by
+  intro S L R hL hLG _ D
+  exact population_version_true_without_bridging S L R hL hLG D
 
 /-- A population tie is exactly equality of the underlying read laws. -/
 theorem population_tie_iff_same_read_law (S D : DNAGenome) (L : ℕ)
@@ -431,12 +444,36 @@ theorem population_version_unique :
   exact hne (one_sided_length_theorem S D L hL hp hlen
     ((population_tie_iff_same_read_law S D L R).mp heq).symm)
 
-/-- The factor-two boundary is exact: every genome has a distinct longer
-genome with identical read distribution. -/
-theorem doubled_length_nonidentifiability (S : DNAGenome) (L : ℕ) :
-    ∃ D : DNAGenome, D.len = 2*S.len ∧
-      readLaw S L = readLaw D L ∧ ¬ IsRotation D S :=
-  ResearchPopulation.doubled_length_nonidentifiability S L
+/-- The factor-two boundary is exact: repeating any genome twice
+produces a nonrotation with an identical read law and population score. -/
+theorem doubled_length_nonidentifiability :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      ∃ D : DNAGenome, D.len = 2 * S.len ∧
+        ¬ IsRotation D S ∧
+        R.likelihood D = R.likelihood S := by
+  intro S L R
+  obtain ⟨D,hD,hlaw,hrot⟩ := ResearchPopulation.doubled_length_nonidentifiability S L
+  exact ⟨D,hD,hrot,(population_tie_iff_same_read_law S D L R).mpr hlaw.symm⟩
+
+/-- Known length and primitivity alone do not ensure population uniqueness.
+The paper's AACAG/AAGAC example has an identical read law but fails
+complete-support historical bridging. No number of reads distinguishes
+these two genomes; this makes no assumption about ML tie-breaking. -/
+theorem same_length_population_nonidentifiability :
+    ∃ (S D : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L ∧ L ≤ S.len ∧ S.IsPrimitive ∧ D.IsPrimitive ∧
+      D.len = S.len ∧ ¬ R.HistoricallyBridged ∧
+      ¬ IsRotation D S ∧ R.likelihood D = R.likelihood S := by
+  let S := SameLengthPopulationExample.truth
+  let D := SameLengthPopulationExample.alternative
+  let R : Population S 2 := Population.generated
+  exact ⟨S,D,2,R,by decide,by decide,
+    SameLengthPopulationExample.truth_primitive,
+    SameLengthPopulationExample.alternative_primitive,rfl,
+    SameLengthPopulationExample.not_bridged R,
+    SameLengthPopulationExample.not_rotation,
+    (population_tie_iff_same_read_law S D 2 R).mpr
+      SameLengthPopulationExample.same_read_law.symm⟩
 
 /-- Same-length complete spectra identify a primitive P2 truth. -/
 theorem primitive_p2_complete_spectrum_uniqueness (S D : DNAGenome) (L : ℕ)

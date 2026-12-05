@@ -74,34 +74,34 @@ print(f"Headlines interface: {len(names)} explicit theorem statements, no witnes
 
 # Keep the short reader entry point synchronized with the authoritative
 # declarations; Lean independently checks that its proof applications typecheck.
-principal = {
-    "finite_version_false",
+principal = [
     "known_length_conjecture_false",
     "primitive_complete_support_conjecture_false",
     "finite_version_true",
-    "observed_only_recovery",
-    "oriented_circuit_recovery",
     "population_version_true",
-    "historical_full_support_iff_p2",
+    "population_version_true_without_bridging",
     "population_version_unique",
+    "doubled_length_nonidentifiability",
+    "same_length_population_nonidentifiability",
+    "historical_full_support_iff_p2",
     "primitive_p2_population_theorem",
-    "historical_bridgeable_likelihood_recovery",
     "known_length_recovery",
     "bounded_length_recovery",
+    "historical_bridgeable_likelihood_recovery",
+    "finite_version_false",
     "unrestricted_length_recovery",
     "geometric_prior_recovery",
     "unrestricted_likelihood_supremum",
     "unrestricted_ml_attainment_iff",
-    "unrestricted_ml_potential_iff",
     "unrestricted_ml_not_always_attained",
-}
+]
 front = (root / "AssemblyP1/MainResults.lean").read_text()
 front_code = re.sub(r"/-.*?-/", "", front, flags=re.S)
 front_code = re.sub(r"--[^\n]*", "", front_code)
 front_decls = dict((m[1], m[2].strip()) for m in re.finditer(
     r"^theorem\s+([A-Za-z0-9_']+)\b(.*?)(?:\s*:=\s*by\b|:=\s*\n)",
     front_code, re.M | re.S))
-assert set(front_decls) == principal, "MainResults is not the curated principal set"
+assert list(front_decls) == principal, "MainResults principal set or scientific order changed"
 assert len(front_decls) == len(re.findall(r"^theorem\s+", front_code, re.M))
 for m in decls:
     if m[1] in principal:

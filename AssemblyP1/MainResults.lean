@@ -3,15 +3,19 @@ import AssemblyP1.Headlines
 /-!
 # The Most Likely Genome: main results
 
-ReadSample S L: finite sample, with size stored in R.size.
-Population S L: the uniform-start population of the generating truth.
-Both have R.likelihood D: finite multiset probability or expected log likelihood,
-respectively. The latter allows negative infinity. See PublicReadModel.lean
-for ordinary optimization and probability vocabulary; the extended index and
-all proofs remain in Headlines.lean and its dependencies.
+Start with the historical known-length question, its population formulation
+and the distinction between maximality and uniqueness. Then connect the
+population results to finite-sample recovery and extend to other length
+universes (Theorem 3.1).
 
-Start with the paired finite/population answers, then the unified theorem.
-All assumptions, candidate universes and quantitative bounds are explicit.
+ReadSample S L stores the finite sample size as R.size.
+Population S L is the unique uniform-start population of S.
+Both have R.likelihood D: exact finite multiset probability or population
+expected log likelihood, respectively (negative infinity allowed).
+PublicReadModel.lean defines the shared vocabulary. Headlines.lean is the
+extended index, including placement-based circuit recovery, detailed
+observed-only spectrum recovery and the rational potential certificate.
+No proof is hidden behind a whole-theorem proposition.
 -/
 namespace AssemblyP1.MainResults
 
@@ -22,16 +26,10 @@ open DNAReadModel DNABoundedReadModel ExactReadLikelihood
 open OrientedRigidity RationalBalancedDensity UnrestrictedRationalFlowMax UnrestrictedFlowSupremum
 open scoped Classical BigOperators
 
-/-! ## Finite observations -/
+/-! ## I. The original question: known length -/
 
-/-- The 2016 implication is false for finite observations. -/
-theorem finite_version_false :
-    ¬ (∀ (S : DNAGenome) (L : ℕ) (R : ReadSample S L),
-      2 ≤ L → L ≤ S.len → 0 < R.size → R.HistoricallyBridged →
-      ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S) :=
-  Headlines.finite_version_false
-
-/-- Knowing the length does not repair the finite conjecture. -/
+/-- Even knowing the genome length does not make historical bridging sufficient
+for finite likelihood maximality. -/
 theorem known_length_conjecture_false :
     ¬ (∀ (S : DNAGenome) (L : ℕ) (R : ReadSample S L),
       2 ≤ L → L ≤ S.len → 0 < R.size → R.HistoricallyBridged →
@@ -39,7 +37,8 @@ theorem known_length_conjecture_false :
         R.likelihood D ≤ R.likelihood S) :=
   Headlines.known_length_conjecture_false
 
-/-- Even observing every true read type does not repair it. -/
+/-- The refutation persists for primitive truths even when every true read type is
+observed. -/
 theorem primitive_complete_support_conjecture_false :
     ¬ (∀ (S : DNAGenome) (L : ℕ) (R : ReadSample S L),
       2 ≤ L → L ≤ S.len → 0 < R.size → S.IsPrimitive →
@@ -48,7 +47,8 @@ theorem primitive_complete_support_conjecture_false :
         R.likelihood D ≤ R.likelihood S) :=
   Headlines.primitive_complete_support_conjecture_false
 
-/-- A positive finite theorem under the additional observed-only restriction. -/
+/-- Positive finite result: if a same-length observed-only candidate exists, it
+has the truth's likelihood and rotation class. -/
 theorem finite_version_true :
     ∀ (S : DNAGenome) (L : ℕ) (R : ReadSample S L),
       2 ≤ L → L ≤ S.len → 0 < R.size → R.HistoricallyBridged →
@@ -56,45 +56,27 @@ theorem finite_version_true :
         R.likelihood D = R.likelihood S ∧ IsRotation D S :=
   Headlines.finite_version_true
 
-/-- More precisely, feasibility forces the complete true support and spectrum. -/
-theorem observed_only_recovery
-    (S D : DNAGenome) (L : ℕ) (R : ReadSample S L)
-    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < R.size)
-    (hbridge : R.HistoricallyBridged)
-    (hlen : D.len = S.len) (hsupport : readSupport D L = R.observed) :
-    R.observed = readSupport S L ∧
-    (∀ w, readCount D L w = readCount S L w) ∧ IsRotation D S :=
-  Headlines.observed_only_recovery S D L R hL hLG hn hbridge hlen hsupport
+/-! ## II. The population formulation -/
 
-/-- A distinct positive finite result for actual-placement bridging and genuine common graph circuits. -/
-theorem oriented_circuit_recovery
-    (S D : DNAGenome) (L : ℕ) (R : ReadSample S L) (minimumOverlap : ℕ)
-    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hn : 0 < R.size)
-    (hbridge : R.PlacementBridged) (hlen : D.len = S.len)
-    (hcandidates : R.CommonOrientedCircuitCandidates D minimumOverlap) :
-    (∀ w, readCount D L w = readCount S L w) ∧
-    R.likelihood D = R.likelihood S ∧ R.binomialScore D = R.binomialScore S ∧
-    IsRotation D S :=
-  Headlines.oriented_circuit_recovery S D L R minimumOverlap hL hLG hn hbridge hlen hcandidates
-
-/-! ## Population observations -/
-
-/-- In the population model, the truth always maximizes expected log likelihood. -/
+/-- The population formulation of the bridging implication is true. This asserts
+maximality, not uniqueness or finite-sample consistency. -/
 theorem population_version_true :
     ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
       2 ≤ L → L ≤ S.len →
+      R.HistoricallyBridged →
       ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S :=
   Headlines.population_version_true
 
-/-- Lemma 2.8: complete-support historical bridging is exactly the primitive P2 structural condition. -/
-theorem historical_full_support_iff_p2 (S : DNAGenome) (L : ℕ)
-    (R : Population S L) (hL : 2 ≤ L) (hLG : L ≤ S.len)
-    (hprim : S.IsPrimitive) :
-    R.HistoricallyBridged ↔
-      PrimitiveP2 S L :=
-  Headlines.historical_full_support_iff_p2 S L R hL hLG hprim
+/-- In fact Gibbs' inequality makes bridging unnecessary for population
+maximality, even at unrestricted candidate lengths. -/
+theorem population_version_true_without_bridging :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L → L ≤ S.len →
+      ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S :=
+  Headlines.population_version_true_without_bridging
 
-/-- With primitive bridgeable truth and competitors shorter than twice its length, population recovery is unique up to rotation. -/
+/-- A primitive bridgeable truth strictly beats all nonrotations shorter than
+twice its length. -/
 theorem population_version_unique :
     ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
       2 ≤ L → L ≤ S.len → S.IsPrimitive → R.HistoricallyBridged →
@@ -102,7 +84,35 @@ theorem population_version_unique :
         R.likelihood D < R.likelihood S :=
   Headlines.population_version_unique
 
-/-- Population uniqueness also holds in the class of primitive P2 candidates, without a supplied length bound. -/
+/-- The length boundary is sharp: a doubled genome ties the truth for every read
+length. -/
+theorem doubled_length_nonidentifiability :
+    ∀ (S : DNAGenome) (L : ℕ) (R : Population S L),
+      ∃ D : DNAGenome, D.len = 2 * S.len ∧
+        ¬ IsRotation D S ∧
+        R.likelihood D = R.likelihood S :=
+  Headlines.doubled_length_nonidentifiability
+
+/-- Even primitive genomes at known length can be indistinguishable without
+bridging: AACAG and AAGAC at L = 2. -/
+theorem same_length_population_nonidentifiability :
+    ∃ (S D : DNAGenome) (L : ℕ) (R : Population S L),
+      2 ≤ L ∧ L ≤ S.len ∧ S.IsPrimitive ∧ D.IsPrimitive ∧
+      D.len = S.len ∧ ¬ R.HistoricallyBridged ∧
+      ¬ IsRotation D S ∧ R.likelihood D = R.likelihood S :=
+  Headlines.same_length_population_nonidentifiability
+
+/-- Lemma 2.8: for primitive truths, full-support historical bridging is
+equivalent to P2. -/
+theorem historical_full_support_iff_p2 (S : DNAGenome) (L : ℕ)
+    (R : Population S L) (hL : 2 ≤ L) (hLG : L ≤ S.len)
+    (hprim : S.IsPrimitive) :
+    R.HistoricallyBridged ↔
+      PrimitiveP2 S L :=
+  Headlines.historical_full_support_iff_p2 S L R hL hLG hprim
+
+/-- An alternative structural restriction on competitors gives population
+uniqueness without supplying a length bound. -/
 theorem primitive_p2_population_theorem (S D : DNAGenome) (L : ℕ)
     (R : Population S L)
     (hL : 2 ≤ L) (hS : PrimitiveP2 S L) (hD : PrimitiveP2 D L) :
@@ -110,9 +120,38 @@ theorem primitive_p2_population_theorem (S D : DNAGenome) (L : ℕ)
     (R.likelihood D = R.likelihood S → IsRotation D S) :=
   Headlines.primitive_p2_population_theorem S D L R hL hS hD
 
-/-! ## Statistical recovery: Theorem 3.1 and its components -/
+/-! ## III. Connecting population and finite samples -/
 
-/-- Theorem 3.1: four length regimes for the same primitive bridgeable truth. -/
+/-- At known length, bridging becomes likely and its joint event with wrong
+likelihood ranking becomes exponentially unlikely. -/
+theorem known_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hbridge : R.HistoricallyBridged) :
+    (∀ n, R.probability n (fun r => ¬ ObservedBridging S r) ≤
+      (S.len:ℝ)*(1-1/(S.len:ℝ))^n) ∧
+    (∀ n, 0 < n →
+      R.probability n (fun r => ObservedBridging S r ∧ KnownLengthWrongML S r) ≤
+        (n+1:ℝ)^R.support.card * Real.exp (-(n:ℝ)/(S.len:ℝ))) :=
+  Headlines.known_length_recovery S L R hL hLG hbridge
+
+/-- A finite length ceiling below twice the truth length ensures attainment, an
+exponential error bound and almost-sure eventual unique recovery. -/
+theorem bounded_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hprim : S.IsPrimitive)
+    (hbridge : R.HistoricallyBridged)
+    (B : ℕ) (hG : S.len ≤ B) (hB : B < 2*S.len) :
+    (∀ n (r : DNAReadTuple L n), HasMaximizer (boundedLikelihood B r)) ∧
+    (∀ n, R.probability n (fun r => HasWrongCompetitor (boundedLikelihood B r)
+      (boundedRotationClass S B hG)) ≤
+      ((boundedClassCount B-1:ℕ):ℝ) *
+        Real.exp (-(n:ℝ)/(8*(S.len:ℝ)^2*(B:ℝ)^2))) ∧
+    R.AlmostSurelyEventually (fun _ r => IsUniqueMaximizer
+      (boundedLikelihood B r) (boundedRotationClass S B hG)) :=
+  Headlines.bounded_length_recovery S L R hL hLG hprim hbridge B hG hB
+
+/-! ## IV. Beyond the original question: four candidate universes -/
+
+/-- Theorem 3.1: the same primitive bridgeable truth across known, bounded,
+unrestricted and geometrically penalized length regimes. -/
 theorem historical_bridgeable_likelihood_recovery (S : DNAGenome) (L : ℕ)
     (R : Population S L) (hL : 2 ≤ L) (hLG : L ≤ S.len)
     (hprim : S.IsPrimitive) (hbridge : R.HistoricallyBridged) :
@@ -144,31 +183,15 @@ theorem historical_bridgeable_likelihood_recovery (S : DNAGenome) (L : ℕ)
         (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S))) :=
   Headlines.historical_bridgeable_likelihood_recovery S L R hL hLG hprim hbridge
 
-/-- Known length: historical bridging and wrong likelihood rankings. -/
-theorem known_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
-    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hbridge : R.HistoricallyBridged) :
-    (∀ n, R.probability n (fun r => ¬ ObservedBridging S r) ≤
-      (S.len:ℝ)*(1-1/(S.len:ℝ))^n) ∧
-    (∀ n, 0 < n →
-      R.probability n (fun r => ObservedBridging S r ∧ KnownLengthWrongML S r) ≤
-        (n+1:ℝ)^R.support.card * Real.exp (-(n:ℝ)/(S.len:ℝ))) :=
-  Headlines.known_length_recovery S L R hL hLG hbridge
+/-- The unrestricted finite implication is false as well. -/
+theorem finite_version_false :
+    ¬ (∀ (S : DNAGenome) (L : ℕ) (R : ReadSample S L),
+      2 ≤ L → L ≤ S.len → 0 < R.size → R.HistoricallyBridged →
+      ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood S) :=
+  Headlines.finite_version_false
 
-/-- Bounded length: existence, an explicit error bound and almost-sure recovery. -/
-theorem bounded_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
-    (hL : 2 ≤ L) (hLG : L ≤ S.len) (hprim : S.IsPrimitive)
-    (hbridge : R.HistoricallyBridged)
-    (B : ℕ) (hG : S.len ≤ B) (hB : B < 2*S.len) :
-    (∀ n (r : DNAReadTuple L n), HasMaximizer (boundedLikelihood B r)) ∧
-    (∀ n, R.probability n (fun r => HasWrongCompetitor (boundedLikelihood B r)
-      (boundedRotationClass S B hG)) ≤
-      ((boundedClassCount B-1:ℕ):ℝ) *
-        Real.exp (-(n:ℝ)/(8*(S.len:ℝ)^2*(B:ℝ)^2))) ∧
-    R.AlmostSurelyEventually (fun _ r => IsUniqueMaximizer
-      (boundedLikelihood B r) (boundedRotationClass S B hG)) :=
-  Headlines.bounded_length_recovery S L R hL hLG hprim hbridge B hG hB
-
-/-- Unrestricted length: truth maximality and joint strict failure. -/
+/-- Unrestricted length: truth maximality tends to zero for branching truths, even
+with bridging; distinct overlap windows give maximality, not unique selection. -/
 theorem unrestricted_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
     (hL : 2 ≤ L) (hprim : S.IsPrimitive) (hbridge : R.HistoricallyBridged) :
     R.ProbabilityTendsTo (fun _ r => IsMaximizer (likelihoodOf r) S)
@@ -178,7 +201,7 @@ theorem unrestricted_length_recovery (S : DNAGenome) (L : ℕ) (R : Population S
         ¬ IsMaximizer (likelihoodOf r) S) 1) :=
   Headlines.unrestricted_length_recovery S L R hL hprim hbridge
 
-/-- Geometric prior: attained MAP and almost-sure eventual unique recovery. -/
+/-- Geometric length prior: attained MAP and almost-sure eventual unique recovery. -/
 theorem geometric_prior_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
     (hL : 2 ≤ L) (hLG : L ≤ S.len) (hprim : S.IsPrimitive)
     (hbridge : R.HistoricallyBridged)
@@ -188,9 +211,8 @@ theorem geometric_prior_recovery (S : DNAGenome) (L : ℕ) (R : Population S L)
       (fun _ r => IsUniqueMaximizer (geometricPosterior β r) (rotationClass S)) :=
   Headlines.geometric_prior_recovery S L R hL hLG hprim hbridge β hβ hm
 
-/-! ## Unrestricted finite-sample optimization -/
-
-/-- The exact supremum over finite circular genomes equals the balanced-law optimum. -/
+/-- The exact supremum over finite circular genomes equals the balanced-law
+optimum. -/
 theorem unrestricted_likelihood_supremum (S : DNAGenome) (L : ℕ)
     (hL : 2 ≤ L) (R : ReadSample S L) :
     ∃ p : DNARead L → ℝ, RealBalancedLaw L p ∧
@@ -211,19 +233,6 @@ theorem unrestricted_ml_attainment_iff (S : DNAGenome) (L : ℕ)
       PopulationReduction.WeakConn winPrefix winSuffix
         (Finset.univ.filter fun w => 0 < q w)) :=
   Headlines.unrestricted_ml_attainment_iff S L hL R
-
-/-- A rational potential characterizes exact finite-sample unrestricted optimality. -/
-theorem unrestricted_ml_potential_iff (S : DNAGenome) (L n : ℕ)
-    (hL : 2 ≤ L) (r : DNAReadTuple L n) :
-    (∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ↔
-      (∀ w, 0 < observedCount r w → 0 < readMass S L w) ∧
-      ∃ φ : DNARead (L-1) → ℚ,
-        (∀ w, 0 < readMass S L w →
-          φ (winSuffix w) - φ (winPrefix w) =
-            (n:ℚ) - (observedCount r w:ℚ) / readMass S L w) ∧
-        (∀ w, readMass S L w = 0 →
-          φ (winSuffix w) - φ (winPrefix w) ≤ n) :=
-  Headlines.unrestricted_ml_potential_iff S L n hL r
 
 /-- A finite valid sample may have no maximizing finite genome. -/
 theorem unrestricted_ml_not_always_attained :

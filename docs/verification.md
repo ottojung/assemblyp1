@@ -25,19 +25,38 @@ and [Headlines.lean](../AssemblyP1/Headlines.lean):
   stream. `AlmostSurelyValidAndEventually` also requires estimator
   validity at every prefix, including positive predictive mass for MAP.
 
-The paired `finite_version_false` and `population_version_true` expose
-the original negative answer and unconditional positive population
-maximality. `finite_version_true` is the stronger positive observed-only
-theorem (likelihood equality and rotation when a same-length candidate
-exists). `oriented_circuit_recovery` gives the distinct placement-based
-positive finite result under common genuine graph certificates.
-`population_version_unique` states strict population preference under
-historical complete-support bridging, primitivity, and candidate length
-strictly below twice the truth's length. `primitive_p2_population_theorem`
-retains the different positive result with primitive P2 competitors.
-The unified theorem is stated in this same vocabulary and its four
-individual regime statements have independent proofs from the original
-technical results. All quantitative bounds, attainment clauses, and
+The principal file begins with `known_length_conjecture_false`:
+historical bridging does not guarantee likelihood maximality even at
+the supplied correct length. `finite_version_true` is the positive
+observed-only theorem (likelihood equality and rotation when a
+same-length candidate exists).
+
+The population section distinguishes three statements:
+`population_version_true` answers the bridged formulation;
+`population_version_true_without_bridging` is the stronger unconditional
+Gibbs inequality; `population_version_unique` establishes strict
+preference for a primitive historically bridgeable truth over every
+nonrotation shorter than twice its length. The first two assert
+maximality, not uniqueness or finite-sample consistency.
+`doubled_length_nonidentifiability` exhibits an equal-likelihood
+nonrotation at twice the truth length for every truth.
+`same_length_population_nonidentifiability` establishes that even two
+primitive, equal-length genomes can tie without bridging, using the
+kernel-checked [AACAG/AAGAC example](../AssemblyP1/SameLengthPopulationExample.lean).
+Equal population likelihood here is equivalent to equal read laws, so
+no estimator based only on the reads can distinguish both truths
+reliably; no assumption about the estimator's tie-breaking is needed.
+`primitive_p2_population_theorem` retains the alternative restriction
+to primitive P2 competitors instead of a supplied length ceiling.
+
+The known- and bounded-length statistical theorems connect these
+observations to recovery at increasing sample size. Then the unified
+theorem (Theorem 3.1) extends to all four regimes, including the
+unrestricted case where branching causes strict finite-sample failure
+with probability tending to one despite population maximality. The
+positive placement-based `oriented_circuit_recovery`, the detailed
+`observed_only_recovery` and the rational potential certificate remain
+in Headlines.lean; all quantitative bounds, attainment clauses and
 almost-sure hypotheses are retained.
 
 The `n` index remains in the technical library and in statistical
