@@ -63,12 +63,17 @@ candidate exists. This is a distinct, stronger restriction.
 
 ## Formal verification
 
-[MainResults.lean](AssemblyP1/MainResults.lean) presents the finite refutations,
-bridging equivalence, unified recovery theorem, observed-only corollary
-and unrestricted supremum/optimality certificates as explicit statements.
-[Headlines.lean](AssemblyP1/Headlines.lean) is the extended theorem index.
-The [verification index](docs/verification.md) records the authoritative
-Lean declarations, assumptions, external premises and computational checks.
+[MainResults.lean](AssemblyP1/MainResults.lean) pairs the negative
+finite-sample answer with positive finite and population-level theorems,
+then states the unified recovery theorem and its four independently
+readable regimes. Both `ReadSample S L` and `Population S L` expose
+`R.likelihood D`; finite samples store their size as `R.size`.
+[PublicReadModel.lean](AssemblyP1/PublicReadModel.lean) defines these
+observations and reusable statistical vocabulary without changing the
+underlying model. [Headlines.lean](AssemblyP1/Headlines.lean) is the
+extended theorem index. The [verification index](docs/verification.md)
+records the authoritative declarations, assumptions, external premises
+and computational checks.
 
 With [Lean installed](https://lean-lang.org/install/), run:
 

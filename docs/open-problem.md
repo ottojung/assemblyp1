@@ -90,6 +90,15 @@ are further directions, not prerequisites to the present result.
 
 ## Read the results and proofs
 
+In the public Lean notation, a finite `ReadSample S L` stores `R.size`
+and sampled starts; a `Population S L` is the unique uniform-start law
+of the truth. Both use `R.likelihood D`, meaning exact multiset
+probability and expected log likelihood, respectively. The principal
+statements explicitly pair `finite_version_false`, `finite_version_true`,
+`population_version_true` and `population_version_unique`, followed
+by Theorem 3.1 and its four component theorems. The technical indexed
+representation remains losslessly accessible.
+
 - [Paper PDF](https://ottojung.github.io/assemblyp1/assemblyp1-white-paper.pdf)
 - [MainResults.lean](../AssemblyP1/MainResults.lean) — short explicit formal statements.
 - [Headlines.lean](../AssemblyP1/Headlines.lean) — extended index with all formal endpoints.
