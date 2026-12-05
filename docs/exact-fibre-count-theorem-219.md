@@ -328,8 +328,13 @@ independent repro recorded on board #219.
 `lake build --wfail AssemblyP1.FibreCountArithmetic` succeeds, and
 `#print axioms` reports each theorem depends only on
 `propext, Classical.choice, Quot.sound` (no `sorryAx`, no new axioms).  The
-BEST/graph content is external (classical BEST plus the kernel-checked
-branching construction in `AssemblyP1/ScalarPrimitiveSpellings.lean`).
+initial arithmetic-only audit has since been superseded: the BEST enumeration,
+weighted tree count, root independence, total fibre count, singleton criterion,
+and gcd-one primitive case are now kernel-checked in
+`AssemblyP1/SpectrumBEST.lean`, `AssemblyP1/SpectrumBESTWeights.lean`,
+`AssemblyP1/SpectrumFibreBurnside.lean` and `AssemblyP1/GenomeSpectrumFibre.lean`.
+The general primitive-orbit interpretation of the individual Möbius terms
+remains a paper proof.
 
 ## 11. Primary prior art: Shomorony et al. (ISIT 2016), Appendix C, Corollary 1
 

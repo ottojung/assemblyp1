@@ -439,6 +439,15 @@ theorem spectrum_fibre_count (S : DNAGenome) (L : ℕ) :
           levelWeight S.len L (readCount S L) k :=
   spectrumFibre_formula S L
 
+/-- A gcd-one complete integer spectrum implies primitivity, without
+any overlap or maximal-repeat hypotheses. -/
+theorem spectrum_gcd_one_primitive (S : DNAGenome) (L : ℕ)
+    (hg : spectrumGcd (readCount S L) = 1) :
+    PopulationReduction.IsPrimitive S.sym :=
+  primitive_of_spectrumGcd_one S.len_pos S.sym (L:=L) (by
+    rw [← GenomeSpectrumFibre.readCount_eq_spec S L]
+    exact hg)
+
 /-- The exact spectrum fibre is a singleton if and only if the support
 does not branch, or the spectrum is gcd-one with normalized count one. -/
 theorem spectrum_fibre_singleton (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L) :

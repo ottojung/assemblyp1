@@ -248,7 +248,7 @@ qualifications below. The residue is R16 (**not a
   (`OrientedVariableLengthSe62`); the lattice claims no general amplification
   theorem and needs none. #219's fibre-count Lean core is **no longer pending**:
   leaf #219 reached terminal and its `FibreCountArithmetic` divisor-sum core is
-  integrated and `[K]` (the BEST/Matrix-Tree graph content stays external); it is
+  integrated and `[K]` (at the time of this audit; superseded by the December 5 kernel-checked BEST enumeration); it is
   a population counting result, not a matrix row, so it changes no row
   resolution. The final unresolved-source-gap register is recorded in §3.1.
 
@@ -495,9 +495,9 @@ likelihood coincides with the MB09 molecule distribution.
    `AssemblyP1/FibreCountArithmetic.lean` now **compiles** and is integrated: it
    kernel-checks the divisor-sum reindexing, the Möbius inversion
    (`fibre_mobius_inversion`) and the totient/Burnside rearrangement
-   (`fibre_totient`). What is *not* formalized is the BEST/Matrix-Tree graph
+   (`fibre_totient`). At that historical snapshot, what was *not* formalized was the BEST/Matrix-Tree graph
    content (the weighted arborescence count `B_h` and the branching
-   primitive-spelling construction); that remains **external** (classical BEST
+   primitive-spelling construction); that was **external** (classical BEST
    plus the kernel-checked `ScalarPrimitiveSpellings`). The closest prior art,
    the `g = 1` multiplicity-one-edge corner, is Shomorony–Kamath–Xia–Courtade–Tse
    ISIT 2016 Appendix C Corollary 1, cited and **not** claimed. It is a
@@ -582,7 +582,7 @@ theorem is now kernel-checked without it.
 | the integer flow optimum vs. the half-integral relaxation | **kept separate** in §2.2; the relaxation is not the §6.2 object |
 | Historical R9 external-BBT interface under weaker assumptions | **O** (external) — carried as explicit `hObs`/`hBBT` premise, not discharged; the **population** theorem is now kernel-checked without it |
 | leaf #211’s `I_s ⇒ ¬ interleaved long repeats` adapter and its `G=6, L=2` refutation of the BBT premise | **K** — `AssemblyP1/SameLength62TieUniqueness.lean`, integrated and axiom-audited |
-| leaf #219’s exact fibre-count theorem | **M** + **V** + **K** (divisor-sum core) — note `docs/exact-fibre-count-theorem-219.md`, audit `scripts/audit_fibre_count_219.py` and Lean core `AssemblyP1/FibreCountArithmetic.lean` integrated and passing; the BEST/Matrix-Tree graph content is **external** |
+| leaf #219’s exact fibre-count theorem | **M** + **V** + **K** (divisor-sum core) — note `docs/exact-fibre-count-theorem-219.md`, audit `scripts/audit_fibre_count_219.py` and Lean core `AssemblyP1/FibreCountArithmetic.lean` integrated and passing; the BEST graph count was then **external**; superseded by the December 5 kernel proof |
 
 ---
 
@@ -924,11 +924,11 @@ checked here:
 | #219 audit script | `python3 scripts/audit_fibre_count_219.py` | **AUDIT PASSED** (exit 0; 88 `L=2` + 119 `L=3` binary spectra, 0 mismatches on Möbius/totient/primitive/root/criterion) |
 | documentation integrity | `python3 scripts/check-research-docs.py` | **passed** (exit 0) |
 
-**Scope of the kernel check, stated exactly.** What is kernel-checked is the
+**Scope of the original #219 kernel check.** At that snapshot what was kernel-checked was the
 *arithmetic*: divisor-sum reindexing, Möbius inversion for the fibre count, and
 the totient/Burnside rearrangement. The BEST/Matrix-Tree graph content — the
 weighted arborescence quantity `B_h` and the branching primitive-spelling
-construction — is **external** (classical BEST, plus the kernel-checked
+construction — was **external** at that snapshot (classical BEST, plus the kernel-checked
 `AssemblyP1/ScalarPrimitiveSpellings.lean`). The theorem note and audit script
 carry the population-level proof and its exact-arithmetic reproduction. This is
 a **population counting** result, not a finite-data matrix row; integrating it

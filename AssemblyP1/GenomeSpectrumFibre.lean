@@ -74,6 +74,117 @@ theorem spectrumFibre_nonempty (S : Genome α) (L : ℕ) :
   intro w
   rw [mult_zWord,readCount_eq_spec]
 
+omit [Fintype α] [DecidableEq α] in
+/-- A primitive circular word is precisely one with no nonidentity
+rotation fixing it. This connects the paper's power convention with the
+group action used in Burnside counting. -/
+theorem primitive_iff_free_rotations {G : ℕ} [NeZero G] (S : ZMod G → α) :
+    PopulationReduction.IsPrimitive (finSpelling S) ↔
+      ∀ j : ZMod G, rotWord S j = S → j = 0 := by
+  constructor
+  · intro hp j hj
+    by_contra hn
+    let m := G.gcd j.val
+    have hG : 0 < G := Nat.pos_of_ne_zero (NeZero.ne G)
+    have hm : 0 < m := Nat.gcd_pos_of_pos_left j.val hG
+    let _ : NeZero m := ⟨hm.ne'⟩
+    have hmd : m ∣ G := Nat.gcd_dvd_left G j.val
+    have hjpos : 0 < j.val := by
+      by_contra h
+      apply hn
+      apply ZMod.val_injective G
+      simp [Nat.eq_zero_of_not_pos h]
+    have hmle : m ≤ j.val := Nat.le_of_dvd hjpos (Nat.gcd_dvd_right G j.val)
+    have hmlt : m < G := lt_of_le_of_lt hmle j.val_lt
+    let q := G/m
+    have hmul : m*q=G := by rw [mul_comm,Nat.div_mul_cancel hmd]
+    have hq : 1 < q := by
+      by_contra h
+      have hqle : q ≤ 1 := Nat.le_of_not_gt h
+      have hh := Nat.mul_le_mul_left m hqle
+      rw [hmul,mul_one] at hh
+      omega
+    obtain ⟨U,hU⟩ := factor_of_fixed S j hj
+    apply hp
+    refine ⟨m,hm,finSpelling U,q,hq,hmul,?_⟩
+    intro i
+    unfold finSpelling
+    rw [hU]
+    unfold Function.comp
+    rw [ZMod.castHom_apply,ZMod.cast_eq_val,ZMod.val_natCast,
+      Nat.mod_eq_of_lt i.isLt,ZMod.natCast_mod]
+  · intro hf hn
+    obtain ⟨H,hH,U,q,hq,hlen,hrep⟩ := hn
+    let _ : NeZero H := ⟨hH.ne'⟩
+    have hHG : H < G := by nlinarith
+    have he : S = zWord U ∘ ZMod.castHom (show H ∣ G from ⟨q,hlen.symm⟩) (ZMod H) := by
+      funext z
+      have h := hrep ⟨z.val,z.val_lt⟩
+      unfold finSpelling at h
+      rw [ZMod.natCast_zmod_val] at h
+      simpa only [Function.comp_apply,zWord,ZMod.castHom_apply,ZMod.cast_eq_val,ZMod.val_natCast] using h
+    have hj : ((H:ℕ):ZMod G).val = H := by rw [ZMod.val_natCast,Nat.mod_eq_of_lt hHG]
+    have hfix := inflation_fixed (show H ∣ G from ⟨q,hlen.symm⟩)
+      ((H:ℕ):ZMod G) (by rw [hj]) (zWord U)
+    rw [← he] at hfix
+    have hz := congrArg ZMod.val (hf _ hfix)
+    rw [hj,ZMod.val_zero] at hz
+    omega
+
+/-- Gcd-one integer spectra cannot be proper powers, independently
+of the overlap graph or repeat hypotheses. -/
+theorem primitive_of_spectrumGcd_one {G L : ℕ} (hG : 0 < G)
+    (S : Fin G → α) (hg : spectrumGcd (specCount (L:=L) hG S) = 1) :
+    PopulationReduction.IsPrimitive S := by
+  intro hn
+  obtain ⟨H,hH,U,q,hq,hlen,hrep⟩ := hn
+  have he : S = repWord hH U q G := funext hrep
+  have hs := power_spec_rep hH U q hG hlen L
+  have hd : q ∣ spectrumGcd (specCount (L:=L) hG S) := by
+    apply (dvd_spectrumGcd_iff _).mpr
+    intro w
+    rw [he,hs]
+    exact dvd_mul_right q _
+  rw [hg] at hd
+  have h1 := Nat.dvd_one.mp hd
+  omega
+
+/-- The primitive-spectrum criterion applies to every genome in the
+same complete spectrum fibre, not only the designated truth. -/
+theorem all_fibre_primitive_of_gcd_one {G L : ℕ} [NeZero G]
+    (c : (Fin L → α) → ℕ) (hg : spectrumGcd c = 1)
+    (S : Fibre G L c) :
+    PopulationReduction.IsPrimitive (finSpelling S.val) := by
+  apply primitive_of_spectrumGcd_one (Nat.pos_of_ne_zero (NeZero.ne G))
+    (L:=L)
+  rw [← mult_eq_specCount,funext S.property,hg]
+
+omit [Fintype α] in
+/-- A primitive orbit contributes exactly one to the normalized
+linear-spelling count, because its rotation stabilizer is trivial. -/
+theorem primitive_stabilizer_card_one {G L : ℕ} [NeZero G]
+    (c : (Fin L → α) → ℕ) (S : Fibre G L c)
+    (hp : PopulationReduction.IsPrimitive (finSpelling S.val)) :
+    Fintype.card (AddAction.stabilizer (ZMod G) S) = 1 := by
+  have hf := (primitive_iff_free_rotations S.val).mp hp
+  apply Fintype.card_eq_one_iff.mpr
+  refine ⟨⟨0,?_⟩,?_⟩
+  · exact (AddAction.stabilizer (ZMod G) S).zero_mem
+  · intro x
+    apply Subtype.ext
+    exact hf x.val (congrArg (fun T : Fibre G L c => T.val) x.property)
+
+/-- In the gcd-one case the normalized linear spelling count is the
+unweighted count of primitive rotation classes. -/
+theorem gcd_one_weightedCount {G L : ℕ} [NeZero G]
+    (c : (Fin L → α) → ℕ) (hg : spectrumGcd c = 1) :
+    weightedCount G L c = (Fintype.card (FibreOrbit G L c) : ℚ) := by
+  rw [weightedCount_stabilizers]
+  have he : ∀ o : FibreOrbit G L c,
+      Fintype.card (AddAction.stabilizer (ZMod G) o.out) = 1 :=
+    fun o => primitive_stabilizer_card_one c o.out (all_fibre_primitive_of_gcd_one c hg o.out)
+  simp only [he,Nat.cast_one,div_one,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,mul_one]
+
 /-- Nonbranching support forces a singleton spectrum fibre, even for
 nonprimitive truths. -/
 theorem spectrumFibre_nonbranching (S : Genome α) (L : ℕ)
@@ -260,6 +371,9 @@ theorem spectrumFibre_singleton_iff (S : Genome α) (L : ℕ) (hL : 2 ≤ L) :
       rw [hw] at he
       exact_mod_cast he
 
+#print axioms primitive_iff_free_rotations
+#print axioms all_fibre_primitive_of_gcd_one
+#print axioms gcd_one_weightedCount
 #print axioms spectrumFibre_singleton_iff
 #print axioms branching_divisible_two_spellings
 #print axioms spectrumFibre_formula

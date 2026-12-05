@@ -32,7 +32,7 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
 | Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
-| Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_fibre_singleton, spectrum_fibre_graph_count, spectrum_fibre_graph_singleton |
+| Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_gcd_one_primitive, spectrum_fibre_singleton, spectrum_fibre_graph_count, spectrum_fibre_graph_singleton |
 | Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
 | One-sided moment refinement | finite_family_one_sided_bound, one_sided_base_le_hellinger, one_sided_base_eq_restricted, one_sided_base_can_strictly_improve, pairwise_exact_error_rate, finite_family_exact_error_rate |
 | Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_ML_confidence |
@@ -53,7 +53,8 @@ in the paper has a complete independent Lean proof. In particular:
   prior-average/conditional-posterior comparisons.
 - The exact rotation-class spectrum fibre count with normalized spelling
   counts, graph-factorial BEST evaluation, weighted tree count and singleton
-  criterion are kernel-checked. The intermediate primitive-orbit
+  criterion are kernel-checked, including the gcd-one primitive case and
+  equivalence of primitivity with a trivial rotation stabilizer. The general intermediate primitive-orbit
   interpretation of the Möbius terms remains paper-level.
 - The finite one-sided Chernoff bound, support restriction and strict support-
   mismatch example are kernel-checked. The exact pairwise and finite-family
