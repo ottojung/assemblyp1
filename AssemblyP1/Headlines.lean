@@ -500,13 +500,19 @@ theorem pairwise_exact_error_rate (S D : DNAGenome) (L : ℕ) :
 /-- A nonempty finite competitor family has the exponential base of its
 worst competitor, even when read laws have different supports. -/
 theorem finite_family_exact_error_rate (S : DNAGenome)
-    (alternatives : Finset DNAGenome) (L : ℕ)
-    (D₀ : DNAGenome) (hD₀ : D₀ ∈ alternatives)
-    (hmax : ∀ D ∈ alternatives, optimalMoment (readLaw S L) (readLaw D L) ≤
-      optimalMoment (readLaw S L) (readLaw D₀ L)) :
+    (alternatives : Finset DNAGenome) (L : ℕ) (hne : alternatives.Nonempty) :
     Tendsto (fun n : ℕ => (probability S L n (fun r =>
       ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r))^(1/(n:ℝ)))
-      atTop (𝓝 (optimalMoment (readLaw S L) (readLaw D₀ L))) := by
+      atTop (𝓝 (alternatives.sup' hne (fun D =>
+        optimalMoment (readLaw S L) (readLaw D L)))) := by
+  let f := fun D : DNAGenome => optimalMoment (readLaw S L) (readLaw D L)
+  obtain ⟨D₀,hD₀,hEq⟩ := Finset.exists_mem_eq_sup' hne f
+  have hmax : ∀ D ∈ alternatives, f D ≤ f D₀ := by
+    intro D hD
+    rw [← hEq]
+    exact Finset.le_sup' f hD
+  change Tendsto _ _ (𝓝 (alternatives.sup' hne f))
+  rw [hEq]
   change Tendsto (fun n : ℕ => (probability S L n (CandidateError S alternatives L n))^(1/(n:ℝ))) _ _
   simp_rw [candidate_probability_eq]
   apply OneSidedRateLimit.family_base_limit _ (circularReadPMF_isPmf S L) _

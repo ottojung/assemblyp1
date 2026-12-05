@@ -126,10 +126,12 @@ comparison through `n = 512`.
 
 - No claim that the Chernoff (or Hellinger) union bound is tight at finite `n`;
   the `n = 16` gap and its `√n` growth are the opposite.
-- No claim that `E_*`, `E_+(p,q)`, `C_Ch(p,q)`, or the
-  large-deviation exponent is kernel-checked. These are external standard statistics, cited to textbooks.
-  The only kernel-checked constant in this circle is the Hellinger `ρ_*` of
-  `AssemblyP1.FiniteReadRecovery` (with `il_confidence_99`).
+- Verification update (2026-12-05): the optimized moment bounds, restricted
+  support comparison, and exact pairwise and finite-family exponential-base
+  limits are now kernel-checked in `OneSidedMomentBound.lean` and
+  `OneSidedRateLimit.lean`. The numerical examples remain independently
+  reproduced by the script; the log-exponent convention is the paper
+  interpretation of the root limit, including zero base.
 - No claim of a minimax-optimal or necessary sample size, and no finite `n`
   supplied by the limit theorem.
 - No claim about the unrestricted genome universe (all lengths, all models), the
