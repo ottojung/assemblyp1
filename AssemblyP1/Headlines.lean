@@ -11,13 +11,15 @@ import AssemblyP1.DNABoundedReadModel
 import AssemblyP1.DNAVariableLengthFamily
 import AssemblyP1.OneSidedSupportMismatch
 import AssemblyP1.OneSidedRateLimit
-import AssemblyP1.AAATTSharpness
 import AssemblyP1.BranchingPotentialBox
 import AssemblyP1.BranchingArithmetic
 import AssemblyP1.GenomeSpectrumFibre
 import AssemblyP1.SpectrumBESTWeights
 import AssemblyP1.PrimitiveFibreCount
 import AssemblyP1.PhysicalFlowML
+import AssemblyP1.PhysicalReducedRealization
+import AssemblyP1.IrrationalOptimizerWitness
+import AssemblyP1.DeBruijnSharpness
 
 /-!
 # The principal mathematical results of The Most Likely Genome
@@ -48,6 +50,10 @@ Vocabulary:
 * SpectrumBEST.bestWeight c r is the weighted in-arborescence count
   times the product of reduced degree factorials, divided by the product
   of edge multiplicity factorials; rayCapacity scales the gcd-one spectrum.
+* RealBalancedLaw L p (respectively BalancedLaw for rational masses) is a
+  nonnegative, unit-total law with equal incoming/outgoing mass at every
+  length-(L-1) overlap vertex. readMass is the rational uniform-start law.
+* WeakConn means connected positive edge support, ignoring direction.
 * moment p q t = ∑ w, p w * (q w / p w)^t; optimalMoment is its infimum
   over strictly positive real t (zero base means infinite exponent).
 
@@ -435,6 +441,76 @@ theorem finite_family_error_bound (S : DNAGenome) (alternatives : Finset DNAGeno
       ∑ q ∈ readLawFamily alternatives L, hellinger (readLaw S L) q ^ n :=
   ResearchRecovery.finite_family_error_bound S alternatives L n
 
+/-- Conditional on an externally correct deterministic read-only decoder,
+historical bridging certificates for the same observations identify one
+rotation class. This does not assert that the decoder has been verified. -/
+theorem historical_certificate_class_unique (L : ℕ)
+    (decode : Finset (DNARead L) → GenomeClass)
+    (hL : 2 ≤ L)
+    (hdecode : ∀ (S : DNAGenome) (W : Finset (DNARead L)), 2 ≤ L → L ≤ S.len →
+      HistoricalSharedEndpoint.Feasible S L W → decode W = rotationClass S)
+    (S D : DNAGenome) (W : Finset (DNARead L))
+    (hSlen : L ≤ S.len) (hDlen : L ≤ D.len)
+    (hS : HistoricalSharedEndpoint.Feasible S L W)
+    (hD : HistoricalSharedEndpoint.Feasible D L W) :
+    rotationClass S = rotationClass D :=
+  (hdecode S W hL hSlen hS).symm.trans (hdecode D W hL hDlen hD)
+
+/-- A uniform bound on each candidate's affinity gives the finite-family
+error estimate with its candidate count, without deduplication notation. -/
+theorem finite_family_uniform_error_bound (S : DNAGenome)
+    (alternatives : Finset DNAGenome) (L n : ℕ) (ρ : ℝ) (hρ : 0 ≤ ρ)
+    (hbound : ∀ D ∈ alternatives, hellinger (readLaw S L) (readLaw D L) ≤ ρ) :
+    probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
+      (alternatives.card : ℝ) * ρ ^ n := by
+  classical
+  have hsum : (∑ q ∈ readLawFamily alternatives L, hellinger (readLaw S L) q ^ n)
+      ≤ (alternatives.card : ℝ) * ρ ^ n := by
+    calc
+      _ ≤ ∑ _q ∈ readLawFamily alternatives L, ρ ^ n := by
+        apply Finset.sum_le_sum
+        intro q hq
+        obtain ⟨D, hD, rfl⟩ := Finset.mem_image.mp hq
+        exact pow_le_pow_left₀ (hellinger_nonneg _ _) (hbound D hD) n
+      _ = ((readLawFamily alternatives L).card : ℝ) * ρ ^ n := by simp
+      _ ≤ _ := by
+        apply mul_le_mul_of_nonneg_right _ (pow_nonneg hρ n)
+        exact_mod_cast (Finset.card_image_le (s := alternatives)
+          (f := fun D => circularReadPMF D L))
+  exact (finite_family_error_bound S alternatives L n).trans hsum
+
+/-- A uniform Hellinger-affinity bound gives a sufficient read count.
+The zero-affinity case needs only one read. -/
+theorem finite_family_sample_size (S : DNAGenome) (alternatives : Finset DNAGenome)
+    (L n : ℕ) (ρ δ : ℝ) (hne : alternatives.Nonempty)
+    (hρ : 0 ≤ ρ) (hρ1 : ρ < 1) (hδ : 0 < δ)
+    (hbound : ∀ D ∈ alternatives, hellinger (readLaw S L) (readLaw D L) ≤ ρ)
+    (hn : if ρ = 0 then 1 ≤ n else
+      ⌈Real.log ((alternatives.card : ℝ) / δ) / Real.log (1 / ρ)⌉₊ ≤ n) :
+    probability S L n (fun r =>
+      ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤ δ := by
+  classical
+  have hcard : 0 < (alternatives.card : ℝ) := by
+    exact_mod_cast Finset.card_pos.mpr hne
+  apply (finite_family_uniform_error_bound S alternatives L n ρ hρ hbound).trans
+  by_cases hz : ρ = 0
+  · have hn' : 1 ≤ n := by simpa [hz] using hn
+    rw [hz, zero_pow (by omega : n ≠ 0), mul_zero]
+    exact hδ.le
+  · have hp : 0 < ρ := lt_of_le_of_ne hρ (Ne.symm hz)
+    have hlog : 0 < Real.log (1 / ρ) := Real.log_pos ((one_lt_div hp).mpr hρ1)
+    have hn' : ⌈Real.log ((alternatives.card : ℝ) / δ) / Real.log (1 / ρ)⌉₊ ≤ n := by
+      simpa [hz] using hn
+    have hceil := (Nat.le_ceil (Real.log ((alternatives.card : ℝ) / δ) /
+      Real.log (1 / ρ))).trans (show (↑⌈Real.log ((alternatives.card : ℝ) / δ) /
+        Real.log (1 / ρ)⌉₊ : ℝ) ≤ n by exact_mod_cast hn')
+    have hmul := (div_le_iff₀ hlog).mp hceil
+    rw [Real.log_div hcard.ne' hδ.ne', one_div, Real.log_inv] at hmul
+    apply (Real.log_le_log_iff (mul_pos hcard (pow_pos hp n)) hδ).mp
+    rw [Real.log_mul hcard.ne' (pow_pos hp n).ne', Real.log_pow]
+    linarith
+
 /-- Exact number of same-length rotation classes with a prescribed complete
 spectrum, using normalized linear spelling counts at the divisor levels. -/
 theorem spectrum_fibre_count (S : DNAGenome) (L : ℕ) :
@@ -618,6 +694,38 @@ theorem primitive_p2_linear_error_bound (S : DNAGenome) (L n : ℕ)
         Real.exp (-(n:ℝ)/(64*(primitiveP2LengthBound L:ℝ))) :=
   ResearchRecovery.primitive_p2_linear_error_bound S L n hL hS
 
+/-- Every finite subfamily of nonrotational primitive P2 genomes admits
+one uniform exponential error base strictly below one, for all read counts. -/
+theorem primitive_p2_finite_family_recovery (S : DNAGenome)
+    (alternatives : Finset DNAGenome) (L : ℕ) (hL : 2 ≤ L) (hS : PrimitiveP2 S L)
+    (hD : ∀ D ∈ alternatives, PrimitiveP2 D L ∧ ¬ IsRotation D S) :
+    ∃ ρ : ℝ, 0 ≤ ρ ∧ ρ < 1 ∧ ∀ n : ℕ,
+      probability S L n (fun r =>
+        ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
+        (alternatives.card : ℝ) * ρ ^ n := by
+  classical
+  let B : ℝ := primitiveP2LengthBound L
+  have hB : 1 ≤ B := by
+    dsimp [B, primitiveP2LengthBound]
+    unfold PrimitiveP2FiniteClass.maxLen
+    have : 0 < Fintype.card DNA ^ (L - 1) := by positivity
+    exact_mod_cast (show 1 ≤ 2 * Fintype.card DNA ^ (L - 1) by omega)
+  let ρ : ℝ := 1 - 1 / (64 * B)
+  have hρ : 0 ≤ ρ := by
+    dsimp [ρ]
+    have h : (1:ℝ) / (64 * B) ≤ 1 := (div_le_one (by positivity : 0 < 64 * B)).mpr (by linarith)
+    linarith
+  have hρ1 : ρ < 1 := by
+    dsimp [ρ]
+    have h : 0 < (1:ℝ) / (64 * B) := by positivity
+    linarith
+  refine ⟨ρ, hρ, hρ1, fun n => finite_family_uniform_error_bound S alternatives L n ρ hρ ?_⟩
+  intro D hd
+  have hgap := primitive_p2_linear_gap S D L hL hS (hD D hd).1 (hD D hd).2
+  change 1 / (64 * B) ≤ 1 - hellinger (readLaw S L) (readLaw D L) at hgap
+  dsimp [ρ]
+  linarith
+
 /-- Any prescribed error tolerance is eventually achieved against every
 nonrotational primitive P2 candidate, without a supplied length bound. -/
 theorem primitive_p2_ML_confidence (S : DNAGenome) (L : ℕ)
@@ -741,18 +849,6 @@ theorem unrestricted_branching_ml_sharp_admissible (S : DNAGenome) (L : ℕ)
   · rw [heq]; exact hzero n hn
   · rw [heq]; exact hsharp n hn hd
 
-/-- The unrestricted branching-rate exponent is sharp in one independent
-flow direction, along a divisible subsequence of read counts. -/
-theorem unrestricted_branching_rate_sharpness :
-    ∃ (S : DNAGenome) (L m : ℕ), 2 ≤ L ∧ L ≤ S.len ∧ 0 < m ∧
-      BranchingExcess S L = 1 ∧
-      ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ k : ℕ in atTop,
-        c ≤ Real.sqrt (k:ℝ) * probability S L (m*k) (fun r =>
-          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ∧
-        Real.sqrt (k:ℝ) * probability S L (m*k) (fun r =>
-          ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ≤ C :=
-  AAATTSharpness.exists_branching_sharpness
-
 /-- Nonbranching support gives a finite-sample lower bound for unrestricted
 truth maximality; m is the number of distinct true read words. -/
 theorem unrestricted_nonbranching_ml_bound (S : DNAGenome) (L n : ℕ)
@@ -857,6 +953,208 @@ theorem geometric_map_consistency (S : DNAGenome) (L : ℕ)
           geometricPosterior β (readPrefix n x) (rotationClass S) :=
   genome_geometric_MAP S L hL hS β hβ hβmax
 
+/-- Among primitive competitors of arbitrary positive length, a primitive
+truth is determined by its oriented read law exactly when its read support
+is nonbranching. No P2 assumption is required. -/
+theorem primitive_population_identifiable_iff_nonbranching
+    (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (hS : PopulationReduction.IsPrimitive S.sym) :
+    (∀ D : DNAGenome, PopulationReduction.IsPrimitive D.sym →
+      readLaw D L = readLaw S L → IsRotation D S) ↔ Nonbranching S L := by
+  have hnorm (D : DNAGenome) :
+      readLaw D L = readLaw S L ↔ ∀ w : DNARead L,
+        OrientedRigidity.specCount (L:=L) S.len_pos S.sym w * D.len =
+        OrientedRigidity.specCount (L:=L) D.len_pos D.sym w * S.len := by
+    have hm (A : DNAGenome) (w : DNARead L) :
+        readLaw A L w = (OrientedRigidity.specCount (L:=L) A.len_pos A.sym w:ℝ)/A.len := by
+      unfold readLaw
+      rw [← readMass_eq_circularReadPMF]
+      unfold readMass
+      push_cast
+      rw [readCount_eq_spec]
+    have hd : (D.len:ℝ) ≠ 0 := by exact_mod_cast D.len_pos.ne'
+    have hs : (S.len:ℝ) ≠ 0 := by exact_mod_cast S.len_pos.ne'
+    constructor
+    · intro h w
+      have he := congrFun h w
+      rw [hm,hm] at he
+      have hc := (div_eq_div_iff hd hs).mp he
+      exact_mod_cast hc.symm
+    · intro h
+      funext w
+      rw [hm,hm]
+      apply (div_eq_div_iff hd hs).mpr
+      exact_mod_cast (h w).symm
+  have heq : ScalarPrimitive.Identifiable S.len_pos (show 1<L by omega) S.sym ↔
+      (∀ D : DNAGenome, PopulationReduction.IsPrimitive D.sym →
+        readLaw D L = readLaw S L → IsRotation D S) := by
+    constructor
+    · intro h D hp he
+      exact h D.len D.sym D.len_pos hp ((hnorm D).mp he)
+    · intro h m d hm hp he
+      let D : DNAGenome := ⟨m,hm,d⟩
+      exact h D hp ((hnorm D).mpr he)
+  rw [← heq]
+  exact ScalarPrimitive.identifiable_iff_nonbranching (hG:=S.len_pos)
+    (hL:=show 1<L by omega) hS
+
+/-! ## Unrestricted length and flow certificates -/
+
+open OrientedRigidity
+
+/-- Positive integer circulations on the complete truth support of total
+genome length are exactly the spectra of same-length circular genomes. -/
+theorem same_length_spectrum_realization (S : DNAGenome) (L : ℕ) (hL : 2 ≤ L)
+    (c : DNARead L → ℕ) :
+    ((∀ w, 0 < c w ↔ 0 < readCount S L w) ∧
+      PopulationReduction.CircBalanced winPrefix winSuffix c ∧
+      (∑ w, c w) = S.len) ↔
+      ∃ D : DNAGenome, D.len = S.len ∧
+        readCount D L = c ∧ (∀ w, 0 < readCount D L w ↔ 0 < readCount S L w) := by
+  classical
+  constructor
+  · rintro ⟨hs, hb, ht⟩
+    obtain ⟨_, hne, hc⟩ := UnrestrictedRationalRealization.readMass_support S L
+    have hsup : ∀ w : DNARead L,
+        w ∈ OrientedRigidity.support S.len_pos S.sym ↔ 0 < c w := by
+      intro w
+      exact (PopulationReduction.mem_support_iff S.len_pos S.sym w).trans (hs w).symm
+    obtain ⟨m, hm, W, hW, hlen⟩ := ScalarPrimitive.spell_exists_circulation
+      S.len_pos S.sym (by omega : 1 < L) c hb _ hsup hne hc ht
+    let D : DNAGenome := ⟨m, hm, W⟩
+    have heq : readCount D L = c := hW
+    exact ⟨D, hlen, heq, fun w => by rw [heq]; exact hs w⟩
+  · rintro ⟨D, hl, hc, hs⟩
+    rw [← hc]
+    exact ⟨hs, UnrestrictedRationalRealization.readCount_balanced D L,
+      (PopulationReduction.spec_sum_total (L := L) D.len_pos D.sym).trans hl⟩
+
+/-- If no length-(L-1) word occurs more than twice in the truth, all
+same-length candidates with the same complete support have its spectrum. -/
+theorem same_length_short_repeat_rigidity (S D : DNAGenome) (L : ℕ)
+    (hlen : D.len = S.len)
+    (hsupp : ∀ w, 0 < readCount D L w ↔ 0 < readCount S L w)
+    (hcap : ∀ w : DNARead (L-1), readCount S (L-1) w ≤ 2) :
+    readCount D L = readCount S L := by
+  classical
+  have hs : ∀ w : DNARead L,
+      w ∈ OrientedRigidity.support S.len_pos S.sym ↔ 0 < readCount D L w :=
+    fun w => (PopulationReduction.mem_support_iff S.len_pos S.sym w).trans (hsupp w).symm
+  have hb := UnrestrictedRationalRealization.readCount_balanced D L
+  have hzero : ∀ w : DNARead L, w ∉ OrientedRigidity.support S.len_pos S.sym →
+      readCount D L w = 0 :=
+    fun w hw => Nat.eq_zero_of_not_pos (fun h => hw ((hs w).mpr h))
+  have hreduce (f : DNARead L → DNARead (L-1)) (v : DNARead (L-1)) :
+      (∑ e ∈ (Finset.univ.filter (fun e => f e = v)), readCount D L e) =
+      ∑ e ∈ ((OrientedRigidity.support S.len_pos S.sym).filter (fun e => f e = v)),
+        readCount D L e := by
+    symm
+    apply Finset.sum_subset
+    · intro e he
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (Finset.mem_filter.mp he).2⟩
+    · intro e he hn
+      exact hzero e (fun h => hn (Finset.mem_filter.mpr ⟨h, (Finset.mem_filter.mp he).2⟩))
+  have hbal : Balanced winPrefix winSuffix
+      (genomeNodes (L := L) S.len_pos S.sym) (support S.len_pos S.sym) (readCount D L) := by
+    intro v _
+    have hv := hb v
+    unfold PopulationReduction.eOut PopulationReduction.eIn at hv
+    rw [hreduce winPrefix, hreduce winSuffix] at hv
+    exact hv
+  have ht : (∑ e ∈ OrientedRigidity.support S.len_pos S.sym, readCount D L e) = S.len := by
+    rw [Finset.sum_subset (Finset.subset_univ _) (fun e _ he => hzero e he)]
+    exact (PopulationReduction.spec_sum_total (L := L) D.len_pos D.sym).trans hlen
+  exact funext (OrientedRigidity.rigidity_same_spectrum S.len_pos S.sym
+    (readCount D L) hs hbal ht (fun k _ => hcap k))
+
+open RationalBalancedDensity UnrestrictedRationalFlowMax UnrestrictedFlowSupremum
+
+/-- Maximizing over all finite genomes has the same supremum as maximizing
+over normalized real balanced read laws; the latter maximum is attained. -/
+theorem unrestricted_likelihood_supremum (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (R : ReadSample S L n) :
+    ∃ p : DNARead L → ℝ, RealBalancedLaw L p ∧
+      (∀ q : DNARead L → ℝ, RealBalancedLaw L q →
+        (∏ i, q (R.reads i)) ≤ ∏ i, p (R.reads i)) ∧
+      0 < (∏ i, p (R.reads i)) ∧
+      IsLUB (Set.range fun D : DNAGenome => (R.likelihood D : ℝ))
+        ((multinomialFactor L n R.reads : ℝ) * ∏ i, p (R.reads i)) :=
+  unrestricted_multinomial_supremum S L n (by omega) R.reads
+
+/-- A finite-genome ML maximizer exists exactly when a real-flow optimum
+can be chosen rational with connected positive support. -/
+theorem unrestricted_ml_attainment_iff (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (R : ReadSample S L n) :
+    (∃ M : DNAGenome, ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood M) ↔
+    (∃ q : DNARead L → ℚ, BalancedLaw L q ∧
+      (∀ p : DNARead L → ℝ, RealBalancedLaw L p →
+        (∏ i, p (R.reads i)) ≤ ∏ i, (q (R.reads i):ℝ)) ∧
+      PopulationReduction.WeakConn winPrefix winSuffix
+        (Finset.univ.filter fun w => 0 < q w)) :=
+  multinomial_max_exists_iff_rational_connected S L n (by omega) R.reads
+
+/-- A specified circular genome is a global exact-ML maximizer precisely
+when its observed reads have positive mass and a rational vertex potential
+satisfies the support equalities and the absent-edge inequalities. -/
+theorem unrestricted_ml_potential_iff (S : DNAGenome) (L n : ℕ)
+    (hL : 2 ≤ L) (r : DNAReadTuple L n) :
+    (∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood S r) ↔
+      (∀ w, 0 < observedCount r w → 0 < readMass S L w) ∧
+      ∃ φ : DNARead (L-1) → ℚ,
+        (∀ w, 0 < readMass S L w →
+          φ (winSuffix w) - φ (winPrefix w) =
+            (n:ℚ) - (observedCount r w:ℚ) / readMass S L w) ∧
+        (∀ w, readMass S L w = 0 →
+          φ (winSuffix w) - φ (winPrefix w) ≤ n) :=
+  UnrestrictedPotentialCertificate.exact_multinomial_max_iff_potential S L n (by omega) r
+
+/-- For a positive sample with balanced empirical counts, unrestricted
+exact maximum likelihood is attained if and only if its observed read
+support is connected. -/
+theorem balanced_sample_ml_attainment_iff (L n : ℕ) (hL : 2 ≤ L)
+    (hn : 0 < n) (r : DNAReadTuple L n)
+    (hb : PopulationReduction.CircBalanced winPrefix winSuffix (observedCount r)) :
+    (∃ M : DNAGenome, ∀ D : DNAGenome, readLikelihood D r ≤ readLikelihood M r) ↔
+      PopulationReduction.WeakConn winPrefix winSuffix
+        (Finset.univ.filter fun w => 0 < observedCount r w) :=
+  BalancedSampleAttainment.balanced_multinomial_attainment_iff_connected L n (by omega) hn r hb
+
+/-- Even valid finite samples from primitive truths need not have a
+maximizing finite circular genome of unrestricted length. -/
+theorem unrestricted_ml_not_always_attained :
+    ¬ (∀ (S : DNAGenome) (L n : ℕ) (R : ReadSample S L n),
+      2 ≤ L → L ≤ S.len → 0 < n → PopulationReduction.IsPrimitive S.sym →
+      ∃ M : DNAGenome, ∀ D : DNAGenome, R.likelihood D ≤ R.likelihood M) := by
+  intro h
+  let S : DNAGenome := IrrationalOptimizerWitness.truth
+  let R : ReadSample S 3 7 := ⟨IrrationalOptimizerWitness.starts⟩
+  obtain ⟨M,hM⟩ := h S 3 7 R (by decide) (by decide) (by decide)
+    IrrationalOptimizerWitness.truth_primitive
+  have he : R.reads = IrrationalOptimizerWitness.reads :=
+    funext fun i => (IrrationalOptimizerWitness.reads_realized i).symm
+  apply IrrationalOptimizerWitness.no_multinomial_max
+  refine ⟨M,fun D => ?_⟩
+  have hh := hM D
+  unfold ReadSample.likelihood at hh
+  rwa [he] at hh
+
+/-- The primitive-P2 separation order is sharp for every read length:
+there exist nonidentical laws attaining Hellinger gap at most 1/B. -/
+theorem primitive_p2_linear_gap_sharpness (L : ℕ) (hL : 2 ≤ L) :
+    ∃ S D : DNAGenome, PrimitiveP2 S L ∧ PrimitiveP2 D L ∧
+      D.len = S.len+1 ∧ readLaw S L ≠ readLaw D L ∧
+      1 - hellinger (readLaw S L) (readLaw D L) ≤
+        1 / (primitiveP2LengthBound L : ℝ) := by
+  obtain ⟨S,D,hSlen,hDlen,hSp,hDp,hSP,hDP,hneq,_,hgap⟩ :=
+    DeBruijnSharpness.exists_sharp_family (α:=DNA) (L-1) (by omega) (by decide)
+  rw [show L-1+1=L by omega] at hSP hDP hneq hgap
+  refine ⟨S,D,⟨hSp,hSP⟩,⟨hDp,hDP⟩,hDlen,hneq,?_⟩
+  have hB : primitiveP2LengthBound L = 2*S.len := by
+    rw [primitiveP2LengthBound_formula,hSlen]
+    norm_num [DNA]
+  rw [hB,Nat.cast_mul,Nat.cast_ofNat]
+  exact hgap
+
 /-! ## Physical molecule flows (unit-advance overlaps) -/
 
 open PhysicalOrbitGraph PhysicalFlowML Section62PhysicalEdgeOrbit
@@ -910,5 +1208,40 @@ theorem molecule_population_maximality (S D : DNAGenome) (L : ℕ) :
       PopulationGibbs.PopLogLik (moleculeReadLaw S L) (moleculeReadLaw S L) ↔
         moleculeReadLaw D L=moleculeReadLaw S L) :=
   ⟨MoleculeLawTransport.population_maximal S D L,MoleculeLawTransport.population_tie_iff S D L⟩
+
+/-! ## Spelling-reduced variable-overlap physical flows -/
+
+/-- A connected balanced integral flow on the spelling-reduced physical
+graph has a single circular genome with the exact extension length and
+the exact counts of all observed molecule classes. -/
+theorem physical_reduced_flow_realization (L minimumOverlap : ℕ)
+    (verts : List (DNARead L)) (hv : ∀ v ∈ verts, representative v=v)
+    (f : PhysicalReducedGraph.OrbitID L minimumOverlap verts → ℕ)
+    (hn : 0 < ∑ e,f e)
+    (hb : ∀ v : DNARead L, (∑ e,f e*physPos (v,false) e.val) =
+      ∑ e,f e*physNeg (v,false) e.val)
+    (hc : (PhysicalReducedGraph.physicalGraph L minimumOverlap verts).SupportConnected
+      (positiveEdges f)) :
+    ∃ D : DNAGenome, D.len=PhysicalReducedRealization.flowLength f ∧
+      ∀ v ∈ verts, (encoding L).spectrum D v=∑ e,f e*physPos (v,false) e.val :=
+  PhysicalReducedRealization.reduced_flow_realization verts hv f hn hb hc
+
+/-- With every observed class represented in the graph, this realization
+preserves the actual exact multinomial likelihood. Unobserved windows
+are allowed, and the denominator uses the full spelled length. -/
+theorem physical_reduced_flow_exact_likelihood {S : DNAGenome} (L n minimumOverlap : ℕ)
+    (R : ReadSample S L n) (verts : List (DNARead L))
+    (hv : ∀ v ∈ verts, representative v=v)
+    (hR : ∀ v : DNARead L, 0 < (encoding L).counts R v → v ∈ verts)
+    (f : PhysicalReducedGraph.OrbitID L minimumOverlap verts → ℕ)
+    (hn : 0 < ∑ e,f e)
+    (hb : ∀ v : DNARead L, (∑ e,f e*physPos (v,false) e.val) =
+      ∑ e,f e*physNeg (v,false) e.val)
+    (hc : (PhysicalReducedGraph.physicalGraph L minimumOverlap verts).SupportConnected
+      (positiveEdges f)) :
+    ∃ D : DNAGenome, D.len=PhysicalReducedRealization.flowLength f ∧
+      (∀ v ∈ verts, (encoding L).spectrum D v=∑ e,f e*physPos (v,false) e.val) ∧
+      moleculeLikelihood R D=PhysicalReducedRealization.reducedFlowLikelihood R f :=
+  PhysicalReducedRealization.reduced_flow_likelihood R verts hv hR f hn hb hc
 
 end AssemblyP1.Headlines

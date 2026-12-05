@@ -243,3 +243,17 @@ The headline file must not contain concrete counterexample theorems.
 Counterexamples and intermediate certificates belong in supporting modules.
 This refines, rather than replaces, the requirements for approachable
 statements, end-to-end proofs, and accurate manuscript links.
+
+---
+
+$id-2026120504462300
+title: Complete end-to-end proof milestone before further open research
+date: 2026/12/05
+source: @ottojung
+kind: requirement
+
+Finalize outstanding proofs already under development and the milestone's
+public statements and manuscript proof links. Do not pursue every open
+question; solving open questions was never the purpose of this milestone.
+Finish the started work where practical, retain explicit scope limitations,
+and prioritize an end-to-end verified deliverable over additional research.

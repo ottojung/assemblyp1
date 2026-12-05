@@ -46,4 +46,23 @@ for m in decls:
         f"{name}: whole-proposition alias in type"
     if name.endswith("conjecture_false"):
         assert re.search(r"¬\s*\(?\s*∀", signature), f"{name}: expose negated universal proposition"
-print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports.")
+# Every public theorem is a reader entry point in the manuscript. The
+# declaration-level and PDF-link checks run independently later in CI.
+ledger = (root / "paper/sections/b-epistemic-ledger.tex").read_text()
+linked = set(re.findall(r"\\LeanProof\{Headlines\}\{([^}]+)\}", ledger))
+assert names == linked, (
+    f"Missing manuscript headline links: {sorted(names - linked)}; "
+    f"stale headline links: {sorted(linked - names)}"
+)
+# Every numbered theorem-like statement has a ledger entry; source theorems
+# and conditional results are still labelled honestly rather than declared proved.
+numbered = set()
+for section in (root / "paper/sections").glob("*.tex"):
+    if section.name == "b-epistemic-ledger.tex":
+        continue
+    numbered.update(re.findall(
+        r"\\begin\{(?:theorem|proposition|lemma|corollary)\}(?:\[[^\]]*\])?\s*\\label\{([^}]+)\}",
+        section.read_text()))
+referenced = set(re.findall(r"\\ref\{([^}]+)\}", ledger))
+assert numbered <= referenced, f"Missing statement ledger entries: {sorted(numbered - referenced)}"
+print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports, all linked in the manuscript.")

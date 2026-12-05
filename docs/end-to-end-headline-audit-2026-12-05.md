@@ -25,18 +25,22 @@ same four-nucleotide model, not a reader-supplied encoding.
 | Complete/partial observed support, raw overlap, surrogate score | complete_support_conjecture_false, partial_support_conjecture_false, raw_overlap_conjecture_false, known_length_binomial_conjecture_false |
 | Actual placements and relation to historical bridging | placement_known_length_conjecture_false, placement_binomial_conjecture_false, bridging_predicates_incomparable |
 | Infinite variable-length reversal | infinite_variable_length_failure |
-| Positive restricted oriented recovery | observed_only_recovery, historical_connected_support_complete, oriented_circuit_recovery |
+| Positive restricted oriented recovery | observed_only_recovery, historical_connected_support_complete, oriented_circuit_recovery, same_length_spectrum_realization, same_length_short_repeat_rigidity |
+| Conditional reconstruction certificate uniqueness | historical_certificate_class_unique (external decoder-correctness premise) |
 | Physical-molecule circuit refutations | molecule_conjecture_false, molecule_per_occurrence_conjecture_false, molecule_binomial_conjecture_false, molecule_per_occurrence_binomial_conjecture_false, variable_length_molecule_conjecture_false, variable_length_molecule_binomial_conjecture_false |
 | Population maximality and identifiability | population_truth_maximizes, population_tie_iff_same_read_law, primitive_p2_population_theorem, primitive_p2_complete_spectrum_uniqueness, primitive_p2_equal_laws_equal_spectra, primitive_p2_spectrum_gcd_one |
 | Length window and its sharp boundary | one_sided_length_theorem, doubled_length_nonidentifiability |
 | Strand-collapsed ambiguity, all read lengths | primitive_p2_strand_collapsed_nonidentifiability |
 | Raw full-overlap physical molecule flows and exact likelihood | physical_full_overlap_image_iff, physical_full_overlap_optimality, molecule_likelihood_is_count_probability, molecule_population_maximality |
+| Spelling-reduced variable-overlap physical flow realization | physical_reduced_flow_realization, physical_reduced_flow_exact_likelihood |
+| Primitive population identifiability and separation sharpness | primitive_population_identifiable_iff_nonbranching, primitive_p2_linear_gap_sharpness |
+| Unrestricted ML supremum, attainment and certificates | unrestricted_likelihood_supremum, unrestricted_ml_attainment_iff, unrestricted_ml_potential_iff, balanced_sample_ml_attainment_iff, unrestricted_ml_not_always_attained |
 | Historical bridging error | historical_fixed_length_error_bound, conditional_fixed_length_error_bound |
-| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_ml_arithmetic_admissibility, unrestricted_branching_ml_sharp_admissible, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate, unrestricted_branching_rate_sharpness |
+| Unrestricted length failure and nonbranching recovery | unrestricted_ml_dichotomy, unrestricted_branching_ml_rate, unrestricted_branching_ml_sharp_multiples, unrestricted_ml_arithmetic_admissibility, unrestricted_branching_ml_sharp_admissible, unrestricted_nonbranching_ml_bound, joint_bridging_and_unrestricted_failure, joint_bridging_and_unrestricted_failure_rate |
 | Complete-spectrum fibre count and singleton | spectrum_fibre_count, spectrum_gcd_one_primitive, spectrum_fibre_singleton, spectrum_fibre_graph_count, spectrum_fibre_graph_singleton, primitive_spectrum_orbit_count, spectrum_fibre_primitive_sum |
-| Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_consistency, finite_family_strong_consistency |
+| Finite-family probability and almost-sure recovery | finite_family_error_bound, finite_family_uniform_error_bound, finite_family_sample_size, finite_family_consistency, finite_family_strong_consistency |
 | One-sided moment refinement | finite_family_one_sided_bound, one_sided_base_le_hellinger, one_sided_base_eq_restricted, one_sided_base_can_strictly_improve, pairwise_exact_error_rate, finite_family_exact_error_rate |
-| Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_ML_confidence |
+| Primitive-P2 quantitative recovery | primitive_p2_length_bound, primitive_p2_linear_gap, primitive_p2_linear_error_bound, primitive_p2_linear_confidence, primitive_p2_uniform_error_bound, primitive_p2_finite_family_recovery, primitive_p2_ML_confidence |
 | Approximate likelihood and nonmonotonicity | approximate_read_law_consistency, finite_read_success_not_monotone |
 | Bounded-length and geometric-prior recovery | bounded_length_ml_exists, bounded_length_ml_error, bounded_length_ml_consistency, geometric_map_consistency |
 
@@ -71,8 +75,11 @@ in the paper has a complete independent Lean proof. In particular:
 - The exact canonical molecule experiment and connected integral raw
   full-overlap physical flows now have a proved length-spectrum and
   objective correspondence. This is not asserted to cover all historical
-  MB09 flow domains, especially variable overlaps, transitive reduction,
-  disconnected solutions, terminal variables, or half-integral relaxation.
+  MB09 flow domains, especially the general converse for reduced variable overlaps, historical
+  reduction fidelity, disconnected solutions, terminal variables, or
+  half-integral relaxation. The implemented spelling-reduced graph has
+  one-way connected integral realization with exact observed counts and
+  exact multinomial likelihood; no equality of the larger domains is claimed.
 
 The all-M oriented variable-length construction is now entirely kernel-checked
 using actual samples and genomes, including all three likelihood ratios,
@@ -87,3 +94,18 @@ uses the actual DNA genome likelihood and probability experiment.
 The CI source check is a mechanical readability regression check, not a
 replacement for semantic review. The full Lean build, declaration axiom
 checks and exact PDF proof-link verification are separate checks.
+
+## Milestone scope (owner clarification, 2026-12-05 UTC)
+
+Finalize the end-to-end results already in progress and the manuscript's
+public proof entry points. Do not treat every open research question as a
+release blocker. Remaining genuinely open directions are recorded as such.
+Concrete examples (including the former one-direction branching sharpness
+example) remain in their supporting modules, not in the headline interface.
+
+The final ledger audit covers every numbered theorem, proposition, lemma and
+corollary, and CI enforces this in addition to linking every headline. The
+explicit finite-family sample threshold handles zero affinity separately.
+The certificate singleton conclusion is kernel-checked only conditional on
+the external reconstruction guarantee. The manuscript distinguishes these
+from open directions that are not milestone blockers.
