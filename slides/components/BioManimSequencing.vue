@@ -1,7 +1,7 @@
 <script setup>
 import {ref,watch,onMounted,onBeforeUnmount} from 'vue'
 const props=defineProps({genome:String, record:Object, noisy:Boolean})
-const emit=defineEmits(['status','busy','landed'])
+const emit=defineEmits(['status','busy','landed','choices'])
 const host=ref(null), ready=ref(false)
 let controller, observer, destroyed=false, initializing=false, pending=null, processing=false
 async function drain(){
@@ -25,7 +25,7 @@ async function initialize(){
   try{
     const {makeSequencingScene}=await import('../lib/manim-sequencing.mjs')
     if(destroyed)return
-    controller=makeSequencingScene(host.value,props.genome,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches})
+    controller=makeSequencingScene(host.value,props.genome,{reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,onChoices:(id,starts)=>emit('choices',id,starts)})
     ready.value=true;emit('status',true)
     if(props.record){pending={record:{...props.record,noisy:props.noisy}};await drain()}
   }catch(error){console.warn('Manim sequencing unavailable; using SVG fallback',error);emit('status',false)}

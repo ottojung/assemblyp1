@@ -61,3 +61,8 @@ export function likelihoodOfReads(genome,length,reads){
   const divisor=gcd(numerator,denominator)
   return [numerator/divisor,denominator/divisor]
 }
+
+// Every circular start that can generate the observed read.
+export function matchingStarts(genome, read) {
+  return Array.from({length:genome.length},(_,i)=>i).filter(i=>readAt(genome,read.length,i)===read)
+}

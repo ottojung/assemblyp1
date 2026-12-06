@@ -119,9 +119,8 @@ Suppose this is our candidate genome. How probable are the reads we observe?
 
 <!--
 Illustrative draws from the known candidate ACGTACGA. ACG has two
-possible starts; CGT and AAC each have one. Each read is recorded
-and its factor applied only on arrival. The likelihood of the ordered
-observations is the product of their probabilities under this candidate,
+possible starts; CGT and AAC each have one. After each read arrives, highlight all compatible starts, then record its
+probability factor. The likelihood of the ordered observations is the product of their probabilities under this candidate,
 not the probability that the candidate itself is true. For an unordered
 sample the multinomial factor is candidate-independent.
 -->
