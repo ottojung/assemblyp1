@@ -182,43 +182,46 @@ would exclude this decoy; that is an additional restriction.
 <BioFrequencies />
 
 <!--
-Lines: exact probabilities. Bars: simulated empirical frequencies.
-Population likelihood means expected log likelihood, not an infinite
-product. The truth always maximizes the population objective, with
-equality precisely for identical read distributions. Paper §3.
+Continue the very same eight-read counterexample; subsequent reads are
+independent uniform draws from genome A. Eight illustrative chips from each
+new batch fly into their categories; the counts use the entire batch.
+The blue sample frequencies fluctuate and converge to the gold true
+frequencies, not necessarily monotonically. The relative likelihood of
+A versus B is exactly 2 to the power count(ACC)+count(CCA)-count(AAA).
+At the limit the exact probabilities, multiplied by known length eight,
+give the integer read multiplicities. Population likelihood means expected
+log likelihood, not an infinite product. Paper §3.
 -->
 
 ---
 
 # Infinite evidence can still be ambiguous
 
-<BioSpectra />
-
-These are different circles, but every possible two-base read has the same probability.
+<BioInfiniteAmbiguity />
 
 <!--
 AACAG and AAGAC are not rotations. Both have AA, AC, CA, AG, GA once each.
-No estimator using only these iid reads can distinguish the two laws,
-even with unlimited evidence. Paper §4.
+This animation enumerates all five possible starts in each circle rather
+than claiming the five reads were independently sampled without replacement.
+Their exact distributions are equal, hence the distribution of every
+finite or infinite sequence of independent reads is equal. Paper §4.
 -->
 
 ---
 
 # The real criterion: one possible spelling
 
-With the exact read frequencies and known genome length, we know how many times each read occurs in the genome.
-
-Sometimes there is exactly one circular sequence with those counts.
-
-Sometimes several different sequences share the counts.
-
-<section class="bio-callout">Known length: reliable recovery is possible exactly when the complete read spectrum has one circular spelling.</section>
+<BioInfiniteCriterion />
 
 <!--
-Paper §3 known-length criterion and §4 fibre count. For a singleton
-spectrum, wrong ties or wins under ML have exponentially small probability
-as n grows. Bridging is sufficient under the stated historical conditions,
-but not necessary. This is not a guarantee for every finite sample.
+Both examples have known length five and two-base reads. AACGT is the
+only rotation class with its inventory; AACAG and AAGAC are the only
+two rotation classes with theirs (exhaustively checked for these examples).
+In general the correct genome is identifiable precisely when its complete
+read spectrum has one circular spelling. For a singleton spectrum, wrong
+ties or wins under ML have exponentially small probability as n grows.
+Bridging is sufficient under the stated conditions, but not necessary.
+This is not a guarantee for every finite sample. Paper §3–4.
 -->
 
 ---
