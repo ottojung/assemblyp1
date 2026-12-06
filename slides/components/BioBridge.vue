@@ -1,49 +1,72 @@
 <script setup>
-import {ref} from 'vue'
-import {useBioSteps} from '../lib/bio-autoplay.mjs'
-import {pacing} from '../lib/bio-pacing.mjs'
-import {colors} from '../lib/assembly-model.mjs'
-import {shortReads,arrangements,bridgeRead} from '../lib/bio-overlap-model.mjs'
+import { ref } from 'vue'
+import { useBioSteps } from '../lib/bio-autoplay.mjs'
+import { pacing } from '../lib/bio-pacing.mjs'
+import { colors } from '../lib/assembly-model.mjs'
+import { cloud, cloudTransform, repeatSelected, repeatAlignments, arrangements } from '../lib/bio-overlap-model.mjs'
 const phase=ref(0)
-const {playing,toggle,next,reset}=useBioSteps(phase,1,pacing.bridge)
-const found=contexts=>contexts.includes(bridgeRead)
+const {playing,toggle,next,reset}=useBioSteps(phase,3,pacing.bridge)
+const captions=[
+  'Now consider some other reads from the very same collection.',
+  'These six reads contain two copies of ACG with different surrounding bases.',
+  'We can line up the very same six reads in two different ways.',
+  'Both local alignments fit all six reads. Which left flank belongs with which right flank?'
+]
+function transform(id,side=0){
+  if(phase.value<2||!repeatSelected.includes(id))return cloudTransform(id)
+  const rows=repeatAlignments[side]
+  const group=rows.findIndex(r=>r.includes(id)), row=rows[group].indexOf(id)
+  return 'translate('+(24+side*415+row*28)+'px,'+(47+group*119+row*33)+'px)'
+}
 </script>
 <template>
-<section class="bridge" :data-phase="phase">
-  <div class="evidence">
-    <span class="label">OBSERVED SHORT READS</span>
-    <div class="read-group"><BioBases v-for="word in shortReads.slice(0,2)" :key="word" :sequence="word" :size="34"/></div>
-    <span class="plus">+</span>
-    <div class="read-group"><BioBases v-for="word in shortReads.slice(2)" :key="word" :sequence="word" :size="34"/></div>
-  </div>
-  <div class="candidates">
-    <article v-for="(contexts,j) in arrangements" :key="j" class="candidate" :class="{supported:phase&&found(contexts),excluded:phase&&!found(contexts)}">
-      <div class="card-header"><strong>Possibility {{j+1}}</strong><span>{{phase?(found(contexts)?'✓ Fits longer read':'✗ Does not fit'):'✓ Fits all four short reads'}}</span></div>
-      <svg viewBox="0 0 350 124" role="img" :aria-label="contexts.join(' and ')">
-        <g v-for="(word,k) in contexts" :key="word" :transform="'translate(70 '+(10+k*56)+')'">
-          <rect x="44" y="-4" width="96" height="49" rx="6" fill="#f4bf66" fill-opacity=".10" stroke="#f4bf66" stroke-width="1.6" stroke-dasharray="4 3"/>
-          <g v-for="(base,i) in word" :key="i">
-            <rect :x="i*47" width="42" height="41" rx="5" :fill="colors[base]"/>
-            <text :x="i*47+21" y="28" class="base">{{base}}</text>
-          </g>
-          <rect v-if="phase&&word===bridgeRead" x="-5" y="-5" width="194" height="51" rx="7" fill="none" stroke="#48d3ae" stroke-width="3"/>
-          <text x="199" y="25" class="repeat-label">AA repeat</text>
+<section class="repeat-demo" :data-phase="phase">
+  <svg viewBox="0 0 830 290" role="img" :aria-label="captions[phase]">
+    <g class="fade" :opacity="phase<2?1:0">
+      <text x="625" y="122" text-anchor="middle" class="hint">Which reads belong together?</text>
+    </g>
+    <g v-for="side in [0,1]" :key="'frame'+side" class="fade" :opacity="phase>=2?1:0">
+      <rect :x="5+side*415" y="5" width="405" height="277" rx="10" fill="#142b3e" stroke="#3a5369"/>
+      <text :x="22+side*415" y="28" class="heading">Possibility {{side+1}}</text>
+      <g v-for="group in [0,1]" :key="group">
+        <rect :x="52+side*415" :y="43+group*119" width="54" height="62" rx="4" class="overlap-mark"/>
+        <rect :x="80+side*415" :y="76+group*119" width="54" height="62" rx="4" class="overlap-mark"/>
+        <path :d="'M'+(179+side*415)+' '+(93+group*119)+'h18m-6 -5 6 5 -6 5'" stroke="#7891a7" stroke-width="1.8" fill="none"/>
+      </g>
+    </g>
+    <g v-for="r in cloud" :key="'source'+r.id" :class="['read',{picked:repeatSelected.includes(r.id)&&phase===1,dim:!repeatSelected.includes(r.id)&&phase===1,vanished:!repeatSelected.includes(r.id)&&phase>=2}]" :style="{transform:transform(r.id)}">
+      <rect x="-4" y="-4" width="89" height="36" rx="7" class="selection" fill="none" stroke="#f4bf66" stroke-width="1.8"/>
+      <g v-for="(base,i) in r.word" :key="i">
+        <rect :x="i*28" width="25" height="28" rx="4" :fill="colors[base]"/>
+        <text :x="i*28+12.5" y="20" class="base">{{base}}</text>
+      </g>
+    </g>
+    <g v-for="id in repeatSelected" :key="'copy'+id" :class="['read',{vanished:phase<2}]" :style="{transform:transform(id,1)}">
+      <g v-for="(base,i) in cloud[id].word" :key="i">
+        <rect :x="i*28" width="25" height="28" rx="4" :fill="colors[base]"/>
+        <text :x="i*28+12.5" y="20" class="base">{{base}}</text>
+      </g>
+    </g>
+    <g v-for="(contexts,side) in arrangements" :key="'result'+side" class="fade" :opacity="phase>=3?1:0">
+      <g v-for="(word,group) in contexts" :key="group" :transform="'translate('+(207+side*415)+' '+(77+group*119)+')'">
+        <rect x="27" y="-4" width="87" height="39" rx="5" fill="none" stroke="#f4bf66" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <g v-for="(base,i) in word" :key="i">
+          <rect :x="i*30" width="27" height="31" rx="4" :fill="colors[base]"/>
+          <text :x="i*30+13.5" y="22" class="base">{{base}}</text>
         </g>
-      </svg>
-    </article>
-  </div>
-  <div class="reveal-row">
-    <template v-if="phase===0"><strong>Which left flank belongs with which right flank?</strong><span>The four reads fit both arrangements.</span></template>
-    <template v-else><span>A longer read:</span><BioBases :sequence="bridgeRead" :size="30"/><strong>It spans the repeat and connects C to G.</strong></template>
-  </div>
-  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="phase?reset():next()">{{phase?'Return to short reads':'Show a bridging read'}}</button></div>
+      </g>
+      <text :x="207+side*415" y="145" class="valid">✓ All six reads fit</text>
+    </g>
+  </svg>
+  <p class="caption">{{captions[phase]}}</p>
+  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===3">Next step</button><button @click="reset">Reset</button></div>
 </section>
 </template>
 <style scoped>
-.bridge{text-align:center}.evidence{display:flex;justify-content:center;align-items:center;gap:15px;margin:5px 0 14px}.label{font:700 13px Arial,sans-serif;letter-spacing:.7px;color:#a9bed0}.read-group{display:flex;gap:12px}.plus{font-size:22px;color:#a9bed0}
-.candidates{display:grid;grid-template-columns:1fr 1fr;gap:15px}.candidate{border:1px solid #486177;border-radius:10px;background:#142b3e;padding:10px 12px;transition:border-color .6s,opacity .6s}.card-header{display:flex;align-items:center;justify-content:space-between;gap:8px}.card-header strong{color:#eaf1f8;font-size:20px}.card-header span{font-size:13px;color:#a9bed0}.candidate.supported{border-color:#48d3ae}.candidate.supported .card-header span{color:#48d3ae}.candidate.excluded{border-color:#f190b4;opacity:.65}.candidate.excluded .card-header span{color:#f190b4}
-.candidate svg{width:100%;height:143px;display:block;margin-top:7px}.base{font:700 26px ui-monospace,monospace;fill:#102334;text-anchor:middle}.repeat-label{font:600 12px Arial,sans-serif;fill:#f4bf66}
-.reveal-row{min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:10px;row-gap:0;padding:7px 0;font-size:18px}.reveal-row strong{color:#eaf1f8}.reveal-row span{color:#a9bed0}.actions{display:flex;justify-content:center;gap:10px}
-button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:7px 13px;font-size:15px}
-@media(prefers-reduced-motion:reduce){.candidate{transition:none}}
+.repeat-demo{text-align:center}.repeat-demo svg{width:100%;height:290px;display:block}
+.hint{font:500 19px Arial,sans-serif;fill:#a9bed0}.heading{font:700 17px Arial,sans-serif;fill:#eaf1f8}.base{font:700 17px ui-monospace,monospace;fill:#102334;text-anchor:middle}.valid{font:700 15px Arial,sans-serif;fill:#48d3ae}
+.overlap-mark{fill:#f4bf66;fill-opacity:.05;stroke:#f4bf66;stroke-width:1.4;stroke-dasharray:4 3}
+.read{transition:transform 1.5s ease-in-out,opacity .55s;transform-origin:0 0}.dim{opacity:.35}.vanished{opacity:0}.selection{opacity:0;transition:opacity .3s}.picked .selection{opacity:1}.fade{transition:opacity .6s}
+.caption{font-size:19px;color:#eaf1f8;min-height:29px;margin:1px 0 9px!important}.actions{display:flex;justify-content:center;gap:10px}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:7px 13px;font-size:15px}button:disabled{opacity:.45}
+@media(prefers-reduced-motion:reduce){.read,.selection,.fade{transition:none}}
 </style>

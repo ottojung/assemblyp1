@@ -75,60 +75,71 @@ not a claim that the complete genome is determined.
 <BioBridge />
 
 <!--
-Both possible local arrangements contain precisely the four displayed
-three-base windows. The short reads do not connect the left and right
-flanks across AA. A hypothetical four-base read CAAG from a longer-read
-experiment bridges one occurrence and resolves this local pairing.
-This is a local example, not a claim about the entire genome. Paper §1–2.
+The same read cloud contains AAC, TAC, two copies of ACG, CGT and CGA.
+Both local pairings match those six reads exactly. Do not claim both
+extend to one complete circular genome. A read that spans the whole ACG
+repeat and its two flanks can distinguish the local pairings.
 -->
 
 ---
 
-# A question left open in 2016
+# When can overlaps guarantee reconstruction?
 
-In 2016, Shomorony, Kim, Courtade and Tse established precise conditions on coverage and repeat bridging that guarantee reconstruction.
+<section class="bio-split">
+  <section>
+    <BioCircle genome="ACGTTGCA" label="One genome" :length="2" />
+  </section>
+  <section>
+    <h3>A simple sufficient condition</h3>
+    <p>Every read start is represented.</p>
+    <p>Every two-base overlap occurs only once in the genome.</p>
+    <p><strong>Then the three-base reads determine the circle exactly.</strong></p>
+  </section>
+</section>
 
-If those conditions hold, is the true genome also the one most likely to produce the observed reads?
-
-That is the question our paper investigates.
+Even with repeats, coverage and sufficient bridging of critical repeat copies give an efficient overlap-based method a reconstruction guarantee.
 
 <!--
-Source: Shomorony et al., Bioinformatics (2016), DOI 10.1093/bioinformatics/btw450,
-Discussion. The historical structural conditions and ordinary likelihood
-are different; restricting candidates to the certificate changes the question.
+The example has eight distinct circular two-base windows. With complete
+three-base support and distinct two-base overlaps, every overlap has a
+unique continuation and the circular spelling is forced. The more general
+historical result (Shomorony et al., 2016) requires coverage of adjacent
+bases, every triple-repeat copy bridged, and at least one repeat bridged
+in every interleaved pair. A bridging read extends beyond both flanks.
+These conditions are sufficient; not every genome with repeats is ambiguous.
 -->
 
 ---
 
 # What does “most likely” mean?
 
-Imagine repeating the experiment using a candidate genome.
+Suppose this is our candidate genome. How probable are the reads we observe?
 
-<BioModelIntro likelihood />
+<BioSequencing likelihood />
 
 <!--
-Likelihood is probability of observations assuming the candidate is true,
-not the probability that the candidate is true. Independence gives the
-product. For unordered reads the multinomial factor is candidate-independent.
-Uniform start positions do not mean uniform read-type probabilities.
+Illustrative draws from the known candidate ACGTACGA. ACG has two
+possible starts; CGT and AAC each have one. Each read is recorded
+and its factor applied only on arrival. The likelihood of the ordered
+observations is the product of their probabilities under this candidate,
+not the probability that the candidate itself is true. For an unordered
+sample the multinomial factor is candidate-independent.
 -->
 
 ---
 
-# Two different questions
+# Do structural guarantees also guarantee maximum likelihood success?
 
 <table class="decision-table">
-  <thead><tr><th>Structural evidence</th><th>Likelihood</th></tr></thead>
-  <tbody><tr><td>Do overlaps and bridging reads resolve the sequence?</td><td>How probable are these particular observations under each candidate?</td></tr><tr><td>Do the reads provide a structural guarantee?</td><td>Which candidate makes this particular sample most probable?</td></tr></tbody>
+  <thead><tr><th>Overlap-based reconstruction</th><th>Maximum likelihood</th></tr></thead>
+  <tbody><tr><td>Can the overlaps and bridging reads resolve the sequence?</td><td>Which candidate makes these observations most probable?</td></tr>
+  <tr><td>Structural conditions can guarantee exact reconstruction.</td><td>Does the correct genome necessarily have the highest likelihood?</td></tr></tbody>
 </table>
 
-These objectives need not agree.
-
 <!--
-The structural condition and likelihood are different questions.
-A uniform prior on a finite candidate set and equal error costs give MAP=ML
-and optimal prior-averaged probability of being correct, not certainty for
-each fixed truth.
+Historical context to mention aloud if useful: the question was raised
+by Shomorony, Kim, Courtade and Tse in their 2016 Bioinformatics paper,
+DOI 10.1093/bioinformatics/btw450, Discussion.
 -->
 
 ---

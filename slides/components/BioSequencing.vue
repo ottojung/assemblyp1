@@ -2,22 +2,30 @@
 import { computed, ref, onBeforeUnmount } from 'vue'
 import {useBioAutoplay} from '../lib/bio-autoplay.mjs'
 import {pacing} from '../lib/bio-pacing.mjs'
-import { alphabet, readAt, rng, sequencingGenome } from '../lib/assembly-model.mjs'
-const props=defineProps({noisy:Boolean})
+import { alphabet, readAt, rng, sequencingGenome, spectrum, likelihoodStarts, likelihoodOfReads } from '../lib/assembly-model.mjs'
+const props=defineProps({noisy:Boolean,likelihood:Boolean})
 const genome=sequencingGenome
 const length=3
 const seed=17
-let next=rng(seed), timer=null, serial=0
+let next=rng(seed), timer=null, serial=0, nextCycleAt=0
 const records=ref([]), count=ref(0), active=ref(-1), running=ref(false), errorRate=ref(.20)
 const manimReady=ref(false), useManim=ref(false)
 const latest=ref(null), pending=ref(null)
 const animating=computed(()=>pending.value!==null)
+const multiplicities=spectrum(genome,length)
+const joint=computed(()=>likelihoodOfReads(genome,length,records.value.map(r=>r.observed)))
+const likelihoodText=computed(()=>joint.value[1]===1?String(joint.value[0]):joint.value.join(' / '))
+function clearObservations(){
+  records.value=[];count.value=0;active.value=-1;pending.value=null;latest.value=null
+  useManim.value=manimReady.value;nextCycleAt=0;next=rng(seed)
+}
 function arrived(id){
   const record=pending.value
   if(!record||record.id!==id)return
   count.value++
   records.value=[...records.value,record].slice(-12)
   pending.value=null
+  if(props.likelihood&&count.value===likelihoodStarts.length)nextCycleAt=performance.now()+8500
 }
 function rendererStatus(ready){
   manimReady.value=ready
@@ -27,9 +35,14 @@ function rendererStatus(ready){
 function fallbackArrived(id){
   if(!useManim.value)arrived(id)
 }
-function sample(){
+function sample(manual=false){
   if(animating.value)return
-  const start=Math.floor(next()*genome.length), clean=readAt(genome,length,start)
+  if(props.likelihood&&count.value>=likelihoodStarts.length){
+    if(!manual&&performance.now()<nextCycleAt)return
+    clearObservations()
+  }
+  const start=props.likelihood?likelihoodStarts[count.value]:Math.floor(next()*genome.length)
+  const clean=readAt(genome,length,start)
   const observed=[...clean].map(base=>{
     if(!props.noisy||next()>=errorRate.value)return base
     const alternatives=alphabet.filter(x=>x!==base)
@@ -45,16 +58,16 @@ function stop(){if(timer!==null)clearInterval(timer);timer=null;running.value=fa
 function start(){stop();running.value=true;timer=setInterval(sample,pacing.sampling);sample()}
 const cancelIntro=useBioAutoplay(start,stop)
 function play(){const wasRunning=running.value;cancelIntro();if(!wasRunning)start()}
-function manualSample(){cancelIntro();sample()}
-function reset(){cancelIntro();stop();records.value=[];count.value=0;active.value=-1;pending.value=null;latest.value=null;useManim.value=manimReady.value;next=rng(seed)}
+function manualSample(){cancelIntro();sample(true)}
+function reset(){cancelIntro();stop();clearObservations()}
 onBeforeUnmount(stop)
 </script>
 <template>
-<section class="seq-panel" :data-pending-read="pending?.id ?? ''" :data-read-count="count">
+<section class="seq-panel" :class="{likelihood}" :data-likelihood="likelihood?likelihoodText:undefined" :data-pending-read="pending?.id ?? ''" :data-read-count="count">
   <div class="sequencing-visual">
     <div class="fallback" :class="{hiddenVisual:useManim}">
   <div class="source">
-    <div class="eyebrow">HIDDEN SOURCE</div>
+    <div class="eyebrow">{{likelihood?'CANDIDATE GENOME':'HIDDEN SOURCE'}}</div>
     <BioCircle :genome="genome" :start="active" :length="length"/>
     <div class="minor">One orientation · {{length}} bases per read</div>
   </div>
@@ -71,12 +84,28 @@ onBeforeUnmount(stop)
     <BioManimSequencing :genome="genome" :record="useManim ? latest : null" :noisy="noisy" :class="{hiddenVisual:!useManim}" @status="rendererStatus" @landed="arrived"/>
   </div>
   <div class="pile">
+    <template v-if="likelihood">
+      <div class="eyebrow">PROBABILITY OF EACH READ</div>
+      <div class="likelihood-rows">
+        <div v-for="(r,i) in records" :key="r.id" class="factor">
+          <BioBases :sequence="r.observed" :size="26"/>
+          <span class="factor-sign">{{i===0?'':'×'}}</span>
+          <strong>{{multiplicities[r.observed]}} / {{genome.length}}</strong>
+          <small>{{multiplicities[r.observed]}} of {{genome.length}} starts</small>
+        </div>
+        <p v-if="!records.length" class="minor">Each arriving read contributes a factor.</p>
+      </div>
+      <div class="joint"><span>LIKELIHOOD OF ALL {{count}} READS</span><strong>{{likelihoodText}}</strong></div>
+      <div class="minor">Multiply the probabilities of independent reads.</div>
+    </template>
+    <template v-else>
     <div class="eyebrow">OBSERVED DATA <span>{{count}} reads</span></div>
     <div class="read-grid">
       <div v-for="(r,i) in records" :key="count-records.length+i" class="read"><BioBases :sequence="r.observed" :size="25"/></div>
       <p v-if="!records.length" class="minor">Sampling will appear here</p>
     </div>
     <div class="minor">Only the read strings are given to the assembler. <span v-if="count>12">Showing the last 12.</span></div>
+    </template>
   </div>
   <div class="controls">
     <button @click="manualSample" :disabled="animating">Sample one read</button><button @click="play">{{running?'Pause animation':'Play animation'}}</button><button @click="reset" :disabled="animating">Reset</button>
@@ -89,10 +118,16 @@ onBeforeUnmount(stop)
 .sequencing-visual{position:relative;min-height:310px}.fallback{display:grid;grid-template-columns:minmax(0,1fr) 145px;align-items:center;gap:12px}.hiddenVisual{visibility:hidden!important}.source,.pile{min-width:0;min-height:310px;text-align:center}.flow{text-align:center;align-self:center;min-height:170px}
 .eyebrow{font-size:13px;letter-spacing:.1em;color:#a9bed0;font-weight:700}.eyebrow span{display:block;font-size:24px;color:#eaf1f8;letter-spacing:0;margin:5px}
 .minor{font-size:16px;color:#a9bed0;line-height:1.4}.read-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-height:207px;align-content:start;margin:14px 0}
+.likelihood-rows{height:166px;margin:12px 0 8px;display:grid;align-content:start;gap:7px}
+.factor{display:grid;grid-template-columns:88px 15px 49px 1fr;gap:5px;align-items:center;text-align:left;animation:appear .6s ease-out}
+.factor-sign{color:#a9bed0}.factor strong{font-size:17px;color:#f4bf66;white-space:nowrap}.factor small{font-size:12px;color:#a9bed0;white-space:nowrap}
+.joint{border-top:1px solid #526d82;padding:10px 0 5px;display:grid;gap:5px}
+.joint span{font-size:12px;font-weight:700;letter-spacing:.05em;color:#a9bed0}
+.joint strong{font-size:30px;color:#48d3ae;font-variant-numeric:tabular-nums}
 .read{animation:appear .75s ease-out}.flight{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fly 2.4s ease-out}.reported{display:flex;flex-direction:column;gap:5px;align-items:center;animation:appear .85s 3.05s both}
 .controls{grid-column:1/-1;display:flex;justify-content:center;gap:10px;align-items:center}
 button,select{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:17px}
 button:disabled{opacity:.5}button:hover{background:#31546b}label{font-size:14px;color:#d8e4ed}
 @keyframes fly{from{transform:translateX(-42px);opacity:.15}to{transform:translateX(0);opacity:1}}@keyframes appear{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
-@media(prefers-reduced-motion:reduce){.read{animation:none}.flight,.reported{animation-duration:1ms;animation-delay:0ms}}
+@media(prefers-reduced-motion:reduce){.read,.factor{animation:none}.flight,.reported{animation-duration:1ms;animation-delay:0ms}}
 </style>

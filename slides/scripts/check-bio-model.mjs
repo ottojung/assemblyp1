@@ -42,7 +42,7 @@ assert.doesNotMatch(bioDeck,/unrestricted|unknown.length|length ceiling|geometri
 console.log('biologists: known-length scope and eight-base source checks passed')
 
 
-const {cloud,selected,fragment,shortReads,arrangements,bridgeRead,contextWindows}=await import('../lib/bio-overlap-model.mjs')
+const {cloud,selected,fragment,shortReads,arrangements,bridgeRead,contextWindows,repeatAlignments,repeatSelected}=await import('../lib/bio-overlap-model.mjs')
 assert.equal(cloud.length,16)
 assert.ok(cloud.every(r=>spectrum(sequencingGenome,3)[r.word]>0))
 assert.deepEqual(selected.map(i=>cloud[i].word),['ACG','CGT','GTA'])
@@ -51,3 +51,15 @@ for(const a of arrangements)assert.deepEqual(contextWindows(a),[...shortReads].s
 assert.equal(arrangements.filter(a=>a.includes(bridgeRead)).length,1)
 assert.ok(pacing.overlap.entry+pacing.overlap.delays[0]<1000)
 console.log('biologists: cloud and repeat pairing checks passed')
+
+for(const pairing of repeatAlignments){
+ assert.deepEqual(pairing.flat().sort((a,b)=>a-b),[...repeatSelected].sort((a,b)=>a-b))
+ for(const rows of pairing)for(let i=1;i<rows.length;i++)assert.equal(cloud[rows[i-1]].word.slice(1),cloud[rows[i]].word.slice(0,2))
+}
+assert.deepEqual(arrangements,[['AACGT','TACGA'],['AACGA','TACGT']])
+assert.equal(Object.keys(spectrum('ACGTTGCA',2)).length,8)
+const {likelihoodStarts,likelihoodOfReads}=await import('../lib/assembly-model.mjs')
+const exampleReads=likelihoodStarts.map(i=>readAt(sequencingGenome,3,i))
+assert.deepEqual(exampleReads,['ACG','CGT','ACG','AAC'])
+assert.deepEqual(exampleReads.map((_,i)=>likelihoodOfReads(sequencingGenome,3,exampleReads.slice(0,i+1))),[[1,4],[1,32],[1,128],[1,1024]])
+console.log('biologists: repeat alignments, unique-overlap example, and likelihood updates checked')

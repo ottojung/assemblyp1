@@ -50,3 +50,14 @@ export const witness = { truth:'AAACCACC', other:'AAAACACC', length:3,
 
 // Shared eight-base source for the clean and noisy sequencing demonstrations.
 export const sequencingGenome = 'ACGTACGA'
+
+// Four illustrative draws (with replacement), with two different read probabilities.
+export const likelihoodStarts = [0,1,4,7]
+export function likelihoodOfReads(genome,length,reads){
+  const multiplicities=spectrum(genome,length)
+  const numerator=reads.reduce((p,r)=>p*(multiplicities[r]||0),1)
+  const denominator=genome.length**reads.length
+  const gcd=(a,b)=>b===0?a:gcd(b,a%b)
+  const divisor=gcd(numerator,denominator)
+  return [numerator/divisor,denominator/divisor]
+}
