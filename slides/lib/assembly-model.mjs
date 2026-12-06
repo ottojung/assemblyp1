@@ -47,3 +47,6 @@ export function tv(p,q) {
 }
 export const witness = { truth:'AAACCACC', other:'AAAACACC', length:3,
   reads:['AAA','AAC','ACC','CCA','CAC','CAA','AAA','AAA'] }
+
+// Shared eight-base source for the clean and noisy sequencing demonstrations.
+export const sequencingGenome = 'ACGTACGA'

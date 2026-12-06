@@ -1,10 +1,11 @@
 <script setup>
+import { sequencingGenome } from '../lib/assembly-model.mjs'
 defineProps({likelihood:Boolean})
 </script>
 <template>
 <section class="model-intro" :class="{likelihood}">
   <div class="diagram">
-    <BioCircle :genome="likelihood?'AAAC':'ACGTA'" :start="likelihood?0:-1" :length="likelihood?2:0" :label="likelihood?'Candidate':'One genome'"/>
+    <BioCircle :genome="likelihood?'AAAC':sequencingGenome" :start="likelihood?0:-1" :length="likelihood?2:0" :label="likelihood?'Candidate':'One genome'"/>
     <div class="diagram-caption">{{likelihood?'Four equally likely start positions':'One circular DNA molecule'}}</div>
   </div>
   <div v-if="likelihood" class="explanation">
@@ -12,7 +13,7 @@ defineProps({likelihood:Boolean})
     <div class="result">P(AA then AC) = ½ × ¼ = <strong>⅛</strong></div>
   </div>
   <div v-else class="explanation">
-    <div class="assumption" v-for="[n,title,detail] in [['01','One circular genome','Rotations count as the same genome.'],['02','Same read length','The orientation is known.'],['03','Uniform random starts','Independent draws, with replacement.'],['04','No sequencing errors','We will relax this assumption later.']]" :key="n"><span class="number">{{n}}</span><div><strong>{{title}}</strong><small>{{detail}}</small></div></div>
+    <div class="assumption" v-for="[n,title,detail] in [['01','One circular genome','Known genome length; rotations are equivalent.'],['02','Same read length','The orientation is known.'],['03','Uniform random starts','Independent draws, with replacement.'],['04','No sequencing errors','We will relax this assumption later.']]" :key="n"><span class="number">{{n}}</span><div><strong>{{title}}</strong><small>{{detail}}</small></div></div>
   </div>
 </section>
 </template>

@@ -4,7 +4,7 @@ Two independent [Slidev](https://sli.dev) decks that share one GitHub Pages
 site:
 
 - **programmers.md** — reconstruction, exact likelihood, the same-length counterexample, and the unified comparison of length regimes (the complete-support bridging lemma and unified recovery theorem).
-- **biologists.md** — a from-scratch, interactive tour of the model, historical question, finite counterexample, identifiability, length constraints, noise, and computational complexity. The animations use Vue, SVG and CSS; no videos or generated animation assets are committed.
+- **biologists.md** — an interactive tour of the known-length sequencing model, historical question, finite counterexample, identifiability, and noise. The animations use Manim-web, Vue, SVG and CSS; no videos or generated animation assets are committed.
 - **programmers-research-notes.md** — supporting historical speaker notes, not a separate scientific answer.
 - **portal/** — the landing page linking both audiences and the current paper.
 
@@ -127,7 +127,8 @@ workflows, or `scripts/` belong to the infrastructure issue.
 
 The Bio*.vue components and lib/assembly-model.mjs implement interactive,
 reproducible demonstrations. Click the visible controls to reveal reads,
-change noise, or traverse a graph. Slidev clicks reveal explanatory text.
+or change noise. The biologists’ talk is restricted to the known-length
+statistical question, without algorithmic details.
 Run npm run check:bio to check the underlying read counts, exact witness,
 repetition ambiguity, and noisy distributions. Add new visualizations as
 source components; keep generated media out of Git.
@@ -144,4 +145,8 @@ after a reading pause; sequencing keeps sampling, and the step-based demos
 repeat after a longer hold on the conclusion. Pause stops future steps (the
 current motion can finish), and manual steps stop autoplay. Leaving the slide
 stops the timer, revisiting it resumes, and reduced-motion users start paused.
-The sequencing history retains only the latest twelve reads and a total count.
+The eight-base sequencing source is shared by both sequencing scenes and the
+model introduction. A pending sample is recorded only when the complete read
+lands (after the reported substitutions in the noisy scene); both Manim and
+SVG completion events drive the same arrival transition. The sequencing
+history retains only the latest twelve completed reads and a total count.
