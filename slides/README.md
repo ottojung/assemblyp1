@@ -4,7 +4,7 @@ Two independent [Slidev](https://sli.dev) decks that share one GitHub Pages
 site:
 
 - **programmers.md** — reconstruction, exact likelihood, the same-length counterexample, and the unified comparison of length regimes (the complete-support bridging lemma and unified recovery theorem).
-- **biologists.md** — the same central answer in accessible sequencing language: bounded length gives recovery, unrestricted length can make strict failure typical, and a prior restores consistency.
+- **biologists.md** — a from-scratch, interactive tour of the model, historical question, finite counterexample, identifiability, length constraints, noise, and computational complexity. The animations use Vue, SVG and CSS; no videos or generated animation assets are committed.
 - **programmers-research-notes.md** — supporting historical speaker notes, not a separate scientific answer.
 - **portal/** — the landing page linking both audiences and the current paper.
 
@@ -122,3 +122,12 @@ Other issues can rely on these stable paths:
 Content owners edit only their own Markdown entry (and, if needed, shared
 components); infrastructure changes to `package.json`, the lockfile, the
 workflows, or `scripts/` belong to the infrastructure issue.
+
+## Biologists’ animations
+
+The Bio*.vue components and lib/assembly-model.mjs implement interactive,
+reproducible demonstrations. Click the visible controls to reveal reads,
+change noise, or traverse a graph. Slidev clicks reveal explanatory text.
+Run npm run check:bio to check the underlying read counts, exact witness,
+repetition ambiguity, and noisy distributions. Add new visualizations as
+source components; keep generated media out of Git.

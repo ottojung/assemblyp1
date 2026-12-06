@@ -1,384 +1,493 @@
 ---
 theme: default
-title: "AssemblyP1 for Biologists"
+title: "Can we trust our genome assemblies?"
 info: |
-  Why the most likely genome can differ from the true genome,
-  and what short-read frequencies can really tell us.
-class: text-center
-highlighter: shiki
+  An animated exploration of the limits of short-read genome reconstruction.
+colorSchema: dark
 lineNumbers: false
 drawings:
   persist: false
-transition: slide-left
+transition: fade
 routerMode: hash
 mdc: true
+defaults:
+  class: bio-deck
+layout: cover
 ---
 
-# Which genome is most likely?
+# Can we trust our genome assemblies?
 
-### A simple probability puzzle from short-read sequencing
+### What sequencing can tell us — and what it cannot
 
-**AssemblyP1** · For biologists and genomicists
+AssemblyP1 · December 5, 2026
 
 <HomeLink label="Choose another audience" />
 
 <!--
-Lead with the sequencing model and the reconstruction story, then the
-likelihood question. The core example uses only five possible read types. The two negative examples establish the candidate-scope distinction; the positive results explain when likelihood is reliable.
+25–35 minutes, depending on interaction. Audience: biologists and genomicists.
+Let the audience make predictions. The single circular genome, oriented,
+uniform-start model is deliberate, not the complete HIV sequencing pipeline.
 -->
 
 ---
 
-# A sequencer takes a sample
+# What exactly did we observe?
 
-Consider a small **circular genome**, `AAATT`.
+We sequence fragments. The genome itself is hidden.
 
-If we read three bases at a time, the possible read types are:
-
-| Start position | Read |
-|---:|:---|
-| 1 | `AAA` |
-| 2 | `AAT` |
-| 3 | `ATT` |
-| 4 | `TTA` |
-| 5 | `TAA` |
-
-We do not observe the starting positions — only reads drawn from them.
-
-*Assume error-free, oriented reads, with each start position equally likely and independent.*
-
----
-
-# Overlaps help. Repeats confuse.
-
-Reads sharing a long overlap can be placed beside one another.
-
-But a repeated sequence may occur in more than one place:
-
-```text
-...G [ ACGA ] T...
-...C [ ACGA ] A...
-```
-
-A short read entirely inside `ACGA` cannot identify the copy it came from.
-
-**That is missing information, not a failure of computation.**
-
----
-
-# Longer context can resolve a repeat
-
-A read that spans **both ends of a repeat copy** captures the sequence on either side.
-
-```text
-...G [ ACGA ] T...
-   G [ ACGA ] T
-```
-
-The flanking bases distinguish this occurrence from another copy.
-
-Under precise coverage and bridging conditions, a reconstruction algorithm can recover the true circular genome.
-
-*Shomorony et al. (2016) prove such a guarantee.*
+<BioSequencing />
 
 <!--
-Do not teach the Not-So-Greedy implementation in this talk. The key takeaway is
-that there is a structural reconstruction result: bridging reads supply the
-context that tells repeat copies apart.
+First draw one read, then auto-sample for a few seconds. Show wraparound
+reads and repetitions. The starting position is visible to the audience
+but not the assembler. Every draw is uniform with replacement. Paper §1–2.
 -->
 
 ---
 
-# The 2016 algorithm connects reads into a graph
+# Our controlled experiment
 
-A useful way to see the reconstruction: make a **graph whose nodes are the reads**.
+<BioCircle genome="ACGTA" label="One genome" class="float-right" style="width:260px;margin-left:24px" />
 
-- Draw an edge when two reads share a suffix–prefix overlap.
-- Not-So-Greedy keeps the strongest overlap **and the first genuine alternative**.
-- It removes misleading links and adjusts edge multiplicities.
+- One circular DNA sequence; rotations count as the same genome.
+- Every read has the same length and known orientation.
+- Starting positions are independent and equally likely.
+- Initially, the sequencer never makes a mistake.
 
-Under the coverage and bridging conditions, that graph has a **unique Eulerian tour**, and the tour spells the true circular genome.
-
-The tour is a function of the reads alone. So for one fixed set of reads, **at most one rotation class** can satisfy the reconstruction conditions — a *certificate about the observations*, not a claim that only one genome can produce the reads.
+**We will change these assumptions one at a time.**
 
 <!--
-Cite Shomorony, Kim, Courtade & Tse (2016), Bioinformatics, DOI
-10.1093/bioinformatics/btw450, Theorem 1 and its supplement. Present the idea,
-not the internals: nodes are reads, edges are overlaps, and a unique Eulerian
-tour spells the genome. This is distinct from the didactic de Bruijn graph
-(where nodes are short k-mers).
-Certificate multiplicity vs generative multiplicity: many genomes
-(including nonrotational ones) can produce the SAME reads — see the
-AAACAC/AACAAC example later in this talk, and the paper's extreme
-case ex:ABAB (AAABAB vs AABAAB, identical 2-mer spectra). The
-2016 guarantee constrains only which rotation class passes the
-conditions on fixed observations. Honest labels: the unique-spelling
-fact is the published 2016 premise (external); the at-most-one-class
-conclusion is a paper-level corollary, not Lean-proved.
+Real sequencing has coverage bias, indels, paired-end information,
+mixtures and linear genomes. We do not model these here. Genome length
+may or may not be supplied to the assembler.
 -->
 
 ---
 
-# But the paper left another question
+# Why overlaps work
 
-If the reads already contain enough information to reconstruct the genome...
-
-**...must the true genome also be the most likely explanation of those reads?**
-
-Those are **two different questions**.
-
-- **Question A (conditional):** restrict candidates to those that already pass the reconstruction conditions — then the answer is the true circle, a corollary of the guarantee. (The conditions act as a *certificate about the reads*: for fixed observations, at most one rotation class can pass.)
-- **Question B (unconditional):** without that restriction, must the true genome be most likely? **No** — the next slides show a decoy winning.
+<BioOverlap />
 
 <!--
-Mirrors the whitepaper's two-question narrative (paper sec:intro:two-questions,
-sec:two-questions). Question A conditions on the truth-dependent feasible fiber
-{g : F(g,R)} and is largely a corollary of the published 2016 reconstruction
-theorem; Question B assumes only F(S,R) and maximizes the original unrestricted
-likelihood, which is the substantive comparison. Ordinary ML never observes the
-event E = F(S,R).
+Ask which letters overlap, then reveal the spelled fragment.
+Illustration, not a complete assembly or implementation of Not-So-Greedy.
 -->
 
 ---
 
-# Maximum likelihood is simple
+# But repeats hide the order
 
-Imagine testing a proposed genome by repeating the sequencing experiment in your head.
-
-1. How many start positions produce each read type?
-2. How probable are the reads we actually saw?
-3. Which candidate assigns the **highest probability** to the sample?
-
-**Nothing more complicated than a set of probabilities and a product.**
-
-**Why the highest-probability candidate?** If the candidates start out equally likely and every wrong answer costs the same, the most likely candidate is also the one that is right most often *on average*.
+<BioBridge />
 
 <!--
-This is likelihood P(data | genome), not posterior probability P(genome | data).
-Searching over all candidate genomes is a separate problem. Because a finite
-sample fluctuates, the most likely genome need not be the true one; the next
-slides make that precise.
-Uniform start positions are not uniform read-type probabilities: the likelihood
-scores each observed read string by the fraction of starts that produce it
-(paper 02-model). The source's own objective is ambiguous — MB09 §6.1 uses a
-fixed-N product-binomial surrogate and §6.2 a flow likelihood — and neither is
-the exact iid multinomial used here; none of these is kernel-checked. One
-specific transport discipline for the §6.2 flow likelihood is now kernel-checked
-and refuted (#338): a reversal-symmetric flow on the minimal length-1
-mixed-sign self-loop always has even inherited departure throughput, so it
-cannot realize the unit physical loop flow (quotient-orbit visit count one);
-`AssemblyP1.Section62ReversalOrbitTransport.symmetric_discipline_refuted`
-(audit: `AssemblyP1.Section62ReversalOrbitTransportAudit`). The full §6.2
-source-graph correspondence remains open.
-Bayes-optimality is prior-averaged: with a uniform prior and 0-1 loss, MAP/ML
-maximizes the average chance of being right, and the kernel-checked certificate
-(BayesOptimalityCertificate) adds that a rule missing a per-observation
-maximizer is strictly worse, ties allow several optimal rules, and a strict
-maximizer forces the choice. This still says nothing for one fixed truth.
+AA matches either copy. Reveal CAAG. A bridging read extends beyond both
+ends of one occurrence. This example is taken from the introduction.
+It is not the entire historical condition. Paper §1–2.
 -->
 
 ---
 
-# Two genomes make different predictions
+# A question left open in 2016
 
-**Truth:** `AAATT` — five equally likely start positions.
+Shomorony, Kim, Courtade and Tse studied an assembler called **Not-So-Greedy**.
 
-**Decoy:** `AAAATT` — six equally likely start positions.
+It can reconstruct a genome under precise coverage and repeat-bridging conditions.
 
-Each genome predicts these read frequencies:
+<v-click>
 
-| Read type | Under $S$ | Under $D$ |
-|:---|---:|---:|
-| `AAA` | $1/5$ | $2/6$ |
-| `AAT` | $1/5$ | $1/6$ |
-| `ATT` | $1/5$ | $1/6$ |
-| `TTA` | $1/5$ | $1/6$ |
-| `TAA` | $1/5$ | $1/6$ |
+If those conditions hold, is the true genome also the one most likely to produce the observed reads?
 
-**The extra A makes an AAA read more probable under the decoy.**
+</v-click>
 
----
+<v-click>
 
-# The likelihood is just multiplication
+That is the question our paper investigates.
 
-Suppose six reads came from the true genome, and `AAA` happened twice:
-
-```text
-AAA   AAA   AAT   ATT   TTA   TAA
-```
-
-Under the true genome every observed read has probability $1/5$; under the decoy, `AAA` has probability $2/6$ and the others $1/6$:
-
-$$
-P(R\mid S)=(1/5)^6
-\qquad
-P(R\mid D)=(2/6)^2(1/6)^4
-$$
-
-We have multiplied **six ordinary sampling probabilities**.
-
----
-
-# A finite aside: the decoy can win
-
-$$
-\frac{P(R\mid D)}{P(R\mid S)}
-=\frac{15625}{11664}\approx1.34
-$$
-
-The wrong genome gives **this** sample about **34% more probability**, because the sample over-represents `AAA`.
-
-**Most likely is not the same as certainly true.**
-
-Removing sampling fluctuations gives population optimality; finite-sample recovery needs a suitably restricted candidate class. The exact likelihood ratio is certified by Lean.
+</v-click>
 
 <!--
-This is a variable-length example; the following slide gives the stronger fixed-length reversal. If every read type is observed
-once instead, the truth wins (ratio 3125/3888 < 1); repeat one AAA and the decoy
-wins. Same candidates, same rule, different read counts. An optimal estimator is
-not an infallible estimator. The full finite reversal calculation is in backup.
-The same-length molecule witness is AAATAT vs AAAAAT (exact ratio 3). The oriented witness AAACCACC vs AAAACACC also wins, with ratio 2.
+Source: Shomorony et al., Bioinformatics (2016), DOI 10.1093/bioinformatics/btw450,
+Discussion. Not-So-Greedy uses a sparse overlap graph with alternative
+overlaps, pruning and multiplicities, distinct from the de Bruijn graph
+shown later. The historical feasibility certificate and ordinary ML
+are different; restricting candidates to the certificate changes the question.
 -->
 
 ---
 
-# Knowing the length is not enough
+# What does “most likely” mean?
 
-Truth: `AAACCACC` · Competitor: `AAAACACC` (both length 8).
+Imagine repeating the experiment using a candidate genome.
 
-Length-3 reads: `AAA AAA AAA AAC ACC CCA CAC CAA`.
+<BioCircle genome="AAAC" :start="0" :length="2" label="Candidate" class="float-left" style="width:260px;margin-right:28px" />
 
-Every truth read type appears; the historical coverage and repeat-bridging conditions hold. The competitor gives this sample **twice the likelihood**.
+<BioBases sequence="AA" :size="42" /> — 2 of 4 possible starts
 
-The extra read type `ACA` is possible under the competitor, but is absent from the sample.
+<BioBases sequence="AC" :size="42" /> — 1 of 4
 
-*The exact witness and bridging conditions are kernel-checked.*
+<BioBases sequence="CA" :size="42" /> — 1 of 4
 
----
+<v-click>
 
-# When the fixed-length guarantee does hold
+If we observe AA, then AC, their joint probability is **½ × ¼ = ⅛**.
 
-Keep the length fixed and require each candidate's complete read support to equal the observed read set.
-
-Under historical bridging, existence of such a candidate forces **complete truth support** and **uniqueness up to circular rotation**.
-
-This is an additional candidate restriction, not a guarantee for ordinary same-length maximum likelihood.
-
-*Lean: HistoricalSupportFeasibility.historical_feasible_support and HistoricalObservedOnlyUniqueness.historical_observed_only_unique.*
-
----
-
-# What if we had infinitely many reads?
-
-With enough idealized sampling, the observed frequencies approach the **true read distribution**.
-
-Random over- and under-representation disappear in that limit, and a candidate that predicts the true distribution cannot be outscored **on average** by one that predicts different probabilities.
-
-Mathematically, the expected log-likelihood gap is a KL divergence:
-
-$$
-\ell_S(S)-\ell_S(D)
-=D_{\mathrm{KL}}(p_S\|p_D)\geq0
-$$
-
-**The truth is always a population maximum-likelihood genome.**
-
-For a **finite identifiable family**, the same KL gap makes the limit *eventual and exact*: almost surely, the ML selection set is eventually exactly the truth's rotation class (kernel-checked via Hellinger bounds and Borel–Cantelli — backup). "Infinite reads" is a limit of finite samples; it supplies **no finite read count**.
+</v-click>
 
 <!--
-This compares expected log likelihood under the true distribution. It assumes the
-candidate universe includes the truth, with the stated error-free, oriented,
-fixed-length, uniform-start model. The inequality is KL nonnegativity (Cover &
-Thomas 2006); the kernel form is PopulationGibbs.popLogLik_le_self'. No special
-repeat assumption is needed just to attain the maximum; equality means the two
-genomes induce the same read distribution. "Infinite reads" is a limit, not an
-infinite product of probabilities. The eventual-exactness strengthening for a
-finite identifiable family (kernel-checked via Hellinger bounds and Borel–Cantelli;
-no finite n supplied) is paper prop:strong-consistency; see the backup
-slide "The limit is eventual - and gives no finite number".
-#265 exact finite-n pointer (2026-10-18): the limit above gives no finite n, but
-for one explicit finite read-law family the tight 99% sizes are n*=85
-(prior-averaged) and n*=87 (minimax-over-truths), against the kernel-checked
-Hellinger sufficient 153; see the sample-complexity backup and
-archive/research/notes/minimax-finite-recovery-265.md. The exact numbers are external decision
-theory, not Lean.
+Likelihood is probability of observations assuming the candidate is true,
+not the probability that the candidate is true. Independence gives the
+product. For unordered reads the multinomial factor is candidate-independent.
+Uniform start positions do not mean uniform read-type probabilities.
 -->
 
 ---
 
-# When can the truth be identified?
+# Two ways to reconstruct
 
-Two different circular genomes can still make a tie. Consider:
+<table class="decision-table">
+  <thead><tr><th>Overlap-based reconstruction</th><th>Maximum likelihood</th></tr></thead>
+  <tbody><tr><td>Use overlaps and bridging reads.</td><td>Compare the probability of the observations under each candidate.</td></tr><tr><td>Does the evidence resolve the sequence?</td><td>Which candidate makes this particular sample most probable?</td></tr></tbody>
+</table>
 
-```text
-AAACAC
-AACAAC
-```
+<v-click>
 
-Their length-2 read frequencies agree exactly, so unlimited two-base reads cannot tell them apart.
+These objectives need not agree.
 
-**A unique best distribution need not imply a unique genome.** This is **generative multiplicity**: the rotation class of any genome always produces the same distribution, and nonrotational genomes can too, as here.
-
-Our population theorem gives uniqueness under a precise repeat condition: oriented circular genomes that are
-
-- **primitive:** the whole genome is not a shorter block repeated;
-- **P2-admissible:** certain ambiguous repeat arrangements are excluded for the read length.
-
-Within this class the true genome is the **unique population maximum up to circular rotation**.
+</v-click>
 
 <!--
-Kernel endpoint: Issue94Complete.population_unique_ML, fully kernel-checked with
-no external premise, under primitive + P2 + the admissible candidate class +
-L >= 2; the equality characterization is PopulationGibbs.popTie_iff. Likelihood
-supplies maximality; repeat structure supplies uniqueness. State the qualifiers;
-without them distinct non-rotation genomes can tie. Keep this generative
-multiplicity (what can produce the same reads) distinct from certificate
-multiplicity (which rotation class satisfies the 2016 guarantee on fixed
-observations — at most one, per the algorithm slide).
+Likelihood can also use overlaps computationally; its objective is different.
+A uniform prior on a finite candidate set and equal error costs give MAP=ML
+and optimal prior-averaged probability of being correct, not certainty for
+each fixed truth.
 -->
 
 ---
 
-# The repeat condition connects the two questions
+# Let's put maximum likelihood to the test
 
-For a circular genome that is not a whole-genome repeat, the historical
-bridging conditions on its **complete** set of possible reads are equivalent
-to a precise restriction on repeat lengths and how repeats are arranged.
+Both candidates have eight bases. Every read has length three.
 
-This is the complete-support bridging lemma in our paper. It is why the next result applies to the same
-structural class that makes overlap reconstruction possible.
+<BioLikelihood />
 
-A particular finite sample may not include every possible read. That is
-why a repeat condition on the genome is not a promise about every sample.
-
----
-
-# The same genome, two very different outcomes
-
-Suppose a fixed circular genome is not a repeated copy of a shorter genome,
-and its complete set of possible reads satisfies the historical bridging conditions.
-
-- **Known length:** a misleading finite sample can still favor a wrong genome.
-- **A length ceiling between the true length and twice that length:** with more reads, the true genome becomes the unique best choice up to rotation, eventually almost surely.
-- **No length ceiling:** if overlap windows repeat, a wrong genome is strictly more likely with probability approaching one — even while bridging succeeds.
-- **A suitable preference for shorter genomes:** a geometric length prior restores eventual unique recovery by MAP.
-
-*The unified recovery theorem, error-free oriented reads at uniformly sampled starts.*
+<!--
+Paper §3 same-length oriented historical counterexample. Reveal six reads,
+one of each truth type. The final two AAA reads tilt the result. The final
+ratio is exactly 2. All truth read types are observed; historical matched-string
+coverage and bridging hold. The competitor has an unobserved ACA window.
+The exact ratio and historical predicate are kernel-checked.
+-->
 
 ---
 
-# Why more reads alone are not enough
+# The wrong genome wins
 
-A genome and two copies of that genome joined into a circle make exactly the same predictions for individual reads.
+<section class="bio-hero">2×</section>
 
-A length ceiling below twice the true length prevents that ambiguity. With the stated repeat condition it also excludes every other genome with the same read distribution.
+The competing genome assigns twice as much probability to these reads.
 
-**Without a ceiling, longer genomes can fit sampling fluctuations.** A repeated overlap window makes strict failure typical, even as we learn the true read probabilities.
+Even though we know the length, every true read type is present, and the historical reconstruction conditions hold.
 
-If no overlap window repeats, the true genome becomes a likelihood maximizer with high probability — but doubled copies still tie.
+<v-click>
 
-*This is a fixed-genome result, not a claim about the sequencing depth needed for a growing genome.*
+**A structural reconstruction guarantee is not a likelihood guarantee.**
 
+</v-click>
+
+<!--
+Negative answer to the ordinary unconditional interpretation of the 2016
+question. Requiring exact equality of candidate and observed read support
+would exclude this decoy; that is an additional restriction.
+-->
+
+---
+
+# What if we sequence much more?
+
+<BioFrequencies />
+
+<!--
+Lines: exact probabilities. Bars: simulated empirical frequencies.
+Population likelihood means expected log likelihood, not an infinite
+product. The truth always maximizes the population objective, with
+equality precisely for identical read distributions. Paper §3.
+-->
+
+---
+
+# Infinite evidence can still be ambiguous
+
+<BioSpectra />
+
+These are different circles, but every possible two-base read has the same probability.
+
+<!--
+AACAG and AAGAC are not rotations. Both have AA, AC, CA, AG, GA once each.
+No estimator using only these iid reads can distinguish the two laws,
+even with unlimited evidence. Paper §4.
+-->
+
+---
+
+# The real criterion: one possible spelling
+
+With the exact read frequencies and known genome length, we know how many times each read occurs in the genome.
+
+<v-click>
+
+Sometimes there is exactly one circular sequence with those counts.
+
+</v-click>
+
+<v-click>
+
+Sometimes several different sequences share the counts.
+
+</v-click>
+
+<section class="bio-callout">Known length: reliable recovery is possible exactly when the complete read spectrum has one circular spelling.</section>
+
+<!--
+Paper §3 known-length criterion and §4 fibre count. For a singleton
+spectrum, wrong ties or wins under ML have exponentially small probability
+as n grows. Bridging is sufficient under the stated historical conditions,
+but not necessary. This is not a guarantee for every finite sample.
+-->
+
+---
+
+# What if we do not know the genome length?
+
+<BioSpectra mode="powers" />
+
+A circle repeated twice makes exactly the same predictions.
+
+<!--
+Every integer power has the same read law as the original. Ordinary
+unrestricted ML cannot identify the exact length uniquely. Paper §4–5.
+-->
+
+---
+
+# A longer genome can do even better
+
+<BioOverfit />
+
+<!--
+Illustrative finite example: AAAC, observed AA six times, AC and CA once.
+The doubled power ties. AAAAAAAC has 6 AA, 1 AC, 1 CA and fits empirical
+frequencies exactly. Likelihood ratio (3/2)^6 (1/2)^2 = 729/256.
+This example is computed by the visualization. Strings represent circles.
+-->
+
+---
+
+# More reads can make unrestricted ML worse
+
+For a fixed truth whose complete read-support graph branches, the probability that some incorrect genome is strictly more likely approaches **100%** as the number of reads grows.
+
+<v-click>
+
+The observed frequencies become more accurate, but unrestricted candidates can adapt to the remaining fluctuations.
+
+</v-click>
+
+<v-click>
+
+For nonbranching support, strict failure instead vanishes — but repeated copies still tie.
+
+</v-click>
+
+<!--
+Paper §5 branching dichotomy. Branching means an overlap window can
+continue in different ways. Event: existence of a strictly better candidate,
+not necessarily attainment of the supremum. The paper proves that the
+supremum need not be attained. Error-free model only.
+-->
+
+---
+
+# How length information rescues us
+
+<section class="regimes">
+  <section><strong>Exact length</strong><span>Only the correct length is considered.</span></section>
+  <section><strong>Upper limit</strong><span>At least the true length, but less than twice it.</span></section>
+  <section><strong>Length prior</strong><span>Prefer shorter circles through a geometric prior.</span></section>
+</section>
+
+For a genome that is not itself a repetition of a shorter genome, all three have the **same criterion for eventual unique recovery**: one circular spelling of the complete spectrum.
+
+<!--
+Paper §4 primitive recovery corollary and §6 geometric MAP. Prior on
+rotation classes with weight proportional to beta^length, 0<beta<1/4.
+Different finite-sample behavior. Periodic truths can be recovered at known
+length but not uniquely by the ceiling or this prior.
+-->
+
+---
+
+# Now the sequencer makes mistakes
+
+<BioSequencing noisy />
+
+<!--
+Select 20% and sample repeatedly. Known symmetric substitution rate;
+independent errors across bases and reads, other three bases equally
+likely on error. This is not an indel, variable-quality or platform-specific
+model. Paper §7, following Lam et al. (2014).
+-->
+
+---
+
+# Does noise destroy identifiability?
+
+<BioSpectra mode="noise" />
+
+Try increasing the error rate. At 75%, all four reported bases are equally likely.
+
+<!--
+AACC and ACAC have identical base composition but different adjacent-pair
+laws. Bars show exact noisy probabilities for AA, AC, CA, CC and total
+mass of the other 12 words; comparison uses all 16. At 75% all information
+is erased. At 100% a base is never reported correctly, still informative
+under this known channel. Mathematical example, not a realistic platform.
+-->
+
+---
+
+# Noise changes difficulty, not possibility
+
+For this known substitution model, two genomes have identical noisy read distributions exactly when they had identical clean distributions — except at 75% error.
+
+<section class="bio-callout">The same structural criterion survives. So does exponential recovery with more reads.</section>
+
+<v-click>
+
+The length ceiling and geometric-prior results also survive informative noise.
+
+</v-click>
+
+<!--
+Paper §7. All rates except 3/4 informative. Does not extend to arbitrary
+error mechanisms, prove noisy Not-So-Greedy bridging, or carry over
+the unrestricted-length strict overfitting theorem.
+-->
+
+---
+
+# Are longer noisy reads worse?
+
+<section class="bio-split">
+  <section><h3>Short read</h3><BioBases sequence="AC" :size="47"/><p>Evidence about adjacent bases.</p></section>
+  <section><h3>Long read</h3><BioBases sequence="ACGT" :size="47"/><p>The same prefix, plus extra information.</p></section>
+</section>
+
+<v-click>
+
+At fixed read count and error rate, longer reads retain all shorter-read information.
+
+</v-click>
+
+<v-click>
+
+What matters is which positions distinguish the competing genomes, not necessarily the entire read.
+
+</v-click>
+
+<!--
+Paper §7.3. Exact asymptotic strict-ML failure exponent cannot decrease
+with L at fixed G, channel and read count as sampling unit. Not fixed total
+sequenced bases or finite-sample ML success monotonicity. A distinguishing
+d-position contrast is attenuated by |1-4e/3|^d near 75%. Conservative
+full-read bound can become looser as actual information increases.
+-->
+
+---
+
+# Why not just compute the most likely genome?
+
+<section class="bio-hero">4<sup>G</sup></section>
+
+There are exponentially many written DNA sequences of length G.
+
+Exact maximum likelihood is computationally hard in the worst case — even with perfect reads and known genome length.
+
+<v-click>
+
+Can we obtain similar statistical guarantees without solving that optimization problem?
+
+</v-click>
+
+<!--
+Paper §8: NP-hard with variable read length and known genome length, also
+at fixed rational noise rates 0<e<3/4. Counting candidates is motivation,
+not a proof. The result does not cover every instance or all Bayes objectives.
+Reductions and runtime arguments have partial formal coverage.
+-->
+
+---
+
+# Recover counts instead of searching genomes
+
+<BioFrequencies mode="round" />
+
+The known length converts frequencies into estimates of integer start counts.
+
+<!--
+Paper §8: round G times observed frequency. Check balance, connectedness
+and total multiplicity before spelling. Truth counts shown for illustration
+only. A real algorithm does not know them. No guarantee for earliest sample.
+-->
+
+---
+
+# Then spell the circle
+
+<BioSpelling />
+
+<!--
+AA twice, AC and CA once. Each edge connects its prefix to its suffix.
+Traverse each edge exactly once, spelling AAAC up to rotation. This is the
+de Bruijn graph of the direct algorithm, not Not-So-Greedy's sparse graph.
+-->
+
+---
+
+# Statistical guarantees without exact optimization
+
+<section class="regimes two">
+  <section><strong>Exact ML</strong><span>Worst-case hard to compute.</span></section>
+  <section><strong>Count and spell</strong><span>Linear in total input bases plus output length.</span></section>
+</section>
+
+With error-free reads and known length, both achieve the same optimal worst-case order of sequencing requirements for identifiable genomes.
+
+With informative noise, a randomized input-linear algorithm also guarantees recovery, but its optimal sample requirements remain open.
+
+<!--
+Paper §8: clean minimax order G^2 log(1/delta) for G>=4L, L>=2,
+delta<=1/8, absolute constants independent of L. Not a typical coverage
+prescription or identical finite-sample risk. Noisy algorithm uses stochastic
+inverse-channel estimation; sufficient sample bound can grow exponentially
+in L. Complexity results have partial formal coverage.
+-->
+
+---
+
+# What this means for a sequencing lab
+
+- More reads cannot resolve every ambiguity.
+- Genome length can be valuable information, not just an output.
+- Under a controlled error model, statistical difficulty and impossibility are different.
+- An efficient reconstruction method need not exactly maximize likelihood to be statistically reliable.
+
+These are principles from an idealized model, not clinical assembly guarantees.
+
+<!--
+Discuss real workflows: coverage bias, unknown orientation, paired-end
+evidence, indels, mixtures, linear genomes, contamination. The paper does
+not prove analogous results for those settings.
+-->
 
 ---
 layout: end
@@ -386,160 +495,8 @@ layout: end
 
 # Thank you
 
-**[Paper, Lean proofs, and presentations](https://github.com/ottojung/assemblyp1)**
+**[Read the paper and explore the proofs](https://ottojung.github.io/assemblyp1/)**
+
+What assumptions would you change first for your sequencing experiments?
 
 <HomeLink label="Choose another audience" />
-
----
-
-# Backup: the observation model
-
-- Circular DNA strings.
-- Independent reads of fixed length $L$.
-- Uniform random starting positions.
-- Error-free, oriented read types.
-- Genomes differing only by circular rotation are equivalent.
-
-*These assumptions make exact theorems possible; real sequencing adds errors, biases, and longer-range evidence.*
-
----
-
-# Backup: a separate same-length witness
-
-With reverse-complement-collapsed molecule read types, another finite example uses:
-
-- True genome `AAATAT`, length 6.
-- Competitor `AAAAAT`, length 6.
-- Reads of length 3.
-
-The competitor's **exact likelihood is three times larger** under the specified molecule model.
-
-The detailed hypotheses and the other likelihood objective are in the whitepaper.
-
----
-
-# Backup: how many reads for 99% recovery?
-
-The limit theorem gives convergence, not a finite sample size. For a finite distinguishable family, the exact iid likelihood obeys a Hellinger/union bound:
-
-$$
-\Pr_\theta[\text{a wrong genome ties or beats the truth}]
-\;\le\; |\mathcal C|\,\rho_*^{\,n},
-\qquad 0\le\rho_*<1 .
-$$
-
-Inverting it gives a **sufficient** number of reads for a target bound $\delta$:
-
-$$
-n \;\ge\; \frac{\ln(|\mathcal C|/\delta)}{\ln(1/\rho_*)} .
-$$
-
-This bound is kernel-checked for a finite family.
-
-For our **primitive-P2** class the abstract gap is now **explicit and kernel-checked**. With alphabet size $q$, read length $L\ge2$, and $B=2q^{L-1}$:
-
-$$
-\Pr_S[\exists\,D\ \text{nonrotational admissible}:\ L_D\ge L_S]
-\;\le\; N_C\,\exp\!\left(-\frac{n}{64B}\right),
-\qquad N_C\le\sum_{g=1}^{B}q^{g},
-$$
-
-where $N_C$ counts the distinct competitor read laws. A sufficient read count is $n\ge 64B\ln(N_C/\delta)$ for error at most $\delta$.
-
-**Caveats.** The bound is conservative and exponential in $L$; the bound controls the exact-ML **error probability**, not likelihood growth; and per-truth finite-sample success is **not monotone**. Kernel endpoints: `AssemblyP1.PrimitiveP2LinearSeparation.linear_error_bound`, `linear_confidence_bound` (paper `prop:p2-linear-rate`).
-
-Over arbitrary lengths, branching truth-maximality can instead tend to zero.
-
-<!--
-#265 Chernoff refinement (2026-10-18): the Hellinger constant -ln rho_* can be
-replaced by the Chernoff information C_* = min_D C(p_S,p_D), with
-C(p,q) = sup_{t in [0,1]} -ln sum_{w:p(w)>0} p(w)^(1-t) q(w)^t >= -ln rho(p,q).
-The Chernoff union bound sum_D exp(-n C(p_S,p_D)) is termwise no larger, and
-C_* is the exact large-deviation exponent of the finite-family exact-ML error
-(standard Chernoff/Sanov; EXTERNAL, not kernel-checked). It is still not tight
-at finite n: on the worked family p=(3/4,1/4), competitors (1/4,3/4) and (0,1),
-the bound is ~3.7x the exact error at n=16 and the ratio grows ~sqrt(n). Paper
-prop:chernoff-refinement / rem:chernoff-sharp; note
-archive/research/notes/chernoff-exponent-finite-recovery-265.md; exact check
-scripts/verify_chernoff_finite_recovery_265.py. Do NOT claim a tight or minimax
-finite-n bound, and do NOT claim C_* is kernel-checked; the kernel-checked
-constant remains rho_* (FiniteReadRecovery).
-#265 exact finite-n numbers (2026-10-18): for one explicit finite family of
-binary read laws A=(1/2,1/2), B=(3/4,1/4), C=(1/4,3/4) the tight 99% recovery
-sizes are EXACT (standard decision theory + exact arithmetic; NOT Lean): n*=85
-for the uniform-prior Bayes optimum (V_84<0.99<=V_85=0.99006833) and n*=87 for
-the minimax-over-truths optimum (error_86=0.01051594>0.01>=error_87=
-0.00973853). The kernel-checked Hellinger bound above gives a conservative
-sufficient size 153; evaluated at n=85 that bound value is about 6.4x the
-exact per-truth error of the middle truth.
-This is prior-AVERAGED: at n=85 the per-truth successes are A=0.983491 <
-B=C=0.993357 (average V_85), so "99% recovery" is about the average, not each
-truth, and per-truth success is not monotone. Scope: one explicit finite family
-under the iid read-law model, not the unrestricted genome universe and not
-MB09. Only the abstract Bayes-optimality (FiniteBayesDecision /
-FiniteMapOptimality) and the Hellinger union bound (FiniteReadRecovery) are
-kernel-checked. Verifier scripts/verify_minimax_finite_recovery_265.py; paper
-rem:minimax-sample-size; note archive/research/notes/minimax-finite-recovery-265.md.
--->
-
----
-
-# Backup: more reads help on average, not always
-
-More reads cannot lower the **average** chance of guessing the genome correctly: an algorithm may simply ignore the extra read.
-
-But for one **fixed** true genome, the chance of being the maximum-likelihood answer can go **down** when a read is added.
-
-Two circular genomes, read length 2, alphabet `{A, C}`:
-
-| | `AA` | `AC` | `CA` | `CC` |
-| --- | ---: | ---: | ---: | ---: |
-| Truth `AAC` | $1/3$ | $1/3$ | $1/3$ | $0$ |
-| Competitor `AAAC` | $1/2$ | $1/4$ | $1/4$ | $0$ |
-
-The truth wins strictly with probability $2/3$ after **one** read but only $4/9$ after **two**. With many reads the probability still returns to $1$.
-
-**More reads guarantee eventual success, not a steady climb.**
-
-<!--
-Prior-averaged success is nondecreasing in the read count; per-truth success
-need not be. Kernel endpoints: chooseMAP_success_monotone_under_refinement
-(average) and NonmonotonicityWitness281.success_not_monotone (per-genome),
-succ(1)=2/3 > succ(2)=4/9. No positive-probability ties for n>=1. This is the
-biologists-deck analogue of the programmers Backup B4.
--->
-
----
-
-# Backup: the limit is eventual - and gives no finite number
-
-For a **finite identifiable family**, let $E_n$ be the event that a wrong candidate ties or beats the truth.
-
-$$
-\Pr(E_n)\leq\sum_{D}\rho(p_S,p_D)^n,
-\qquad \sum_{n\geq1}\Pr(E_n)<\infty.
-$$
-
-Each wrong candidate has affinity less than one. By the first Borel–Cantelli lemma, almost surely only finitely many $E_n$ occur.
-
-Rotations tie the truth at every sample size. Eventually the truth's rotation class is the only maximizing class.
-
-**Kernel-checked:** CountableMAPConsistency.ae_finite_ML_consistent. The theorem assumes independent reads from a fixed truth and a finite identifiable family, not arbitrary lengths.
-
-<!--
-Paper prop:strong-consistency. The Lean proof uses summability of the
-finite-family Hellinger bound and the first Borel–Cantelli lemma on an iid stream.
-It handles zero-likelihood competitors directly. The fixed-sample bound and
-the almost-sure limit are different endpoints in CountableMAPConsistency.
--->
-
----
-
-# Backup: primary sources
-
-- Medvedev & Brudno (2009), *Maximum Likelihood Genome Assembly*.
-- Bresler, Bresler & Tse (2013), *Optimal assembly for high throughput shotgun sequencing*.
-- Shomorony, Kim, Courtade & Tse (2016), *Information-optimal genome assembly via sparse read-overlap graphs*.
-- Ukkonen (1992), *Approximate string-matching with q-grams and maximal matches*.
-
-**[Research repository](https://github.com/ottojung/assemblyp1)**
