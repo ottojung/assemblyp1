@@ -133,12 +133,14 @@ Run npm run check:bio to check the underlying read counts, exact witness,
 repetition ambiguity, and noisy distributions. Add new visualizations as
 source components; keep generated media out of Git.
 
-The circular sampling (clean and noisy) and overlap scenes use pinned
+The circular sampling (clean and noisy) scenes use pinned
 [manim-web](https://github.com/maloyan/manim-web) 0.42.0. The scene source
 is in lib/manim-sequencing.mjs; Vue controls and the shared simulation model
 remain authoritative. WebGL scenes load lazily and dispose on unmount;
-SVG is retained as a fallback if WebGL or the scene fails. The other scenes
-remain Vue/SVG. No video rendering or external CDN is required.
+SVG is retained as a fallback if WebGL or the scene fails. The overlap
+scene uses SVG transitions to extract three reads from a cloud and align
+them; the repeat scene shows two possible local flank pairings. The other
+scenes remain Vue/SVG. No video rendering or external CDN is required.
 
 Playback timings live in `lib/bio-pacing.mjs`. The active slide starts
 after a reading pause; sequencing keeps sampling, and the step-based demos

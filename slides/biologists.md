@@ -62,8 +62,10 @@ talk, genome length is supplied as part of the model.
 <BioOverlap />
 
 <!--
-Ask which letters overlap and what those overlaps tell us about
-adjacency. This illustrates the information in the reads.
+The cloud is a sample of actual three-base reads of the eight-base
+source introduced earlier. Three selected reads move out of the cloud
+and align by matching two-base ends. The result is a possible fragment,
+not a claim that the complete genome is determined.
 -->
 
 ---
@@ -73,9 +75,11 @@ adjacency. This illustrates the information in the reads.
 <BioBridge />
 
 <!--
-AA matches either copy. Reveal CAAG. A bridging read extends beyond both
-ends of one occurrence. This example is taken from the introduction.
-It is not the entire historical condition. Paper §1–2.
+Both possible local arrangements contain precisely the four displayed
+three-base windows. The short reads do not connect the left and right
+flanks across AA. A hypothetical four-base read CAAG from a longer-read
+experiment bridges one occurrence and resolves this local pairing.
+This is a local example, not a claim about the entire genome. Paper §1–2.
 -->
 
 ---
