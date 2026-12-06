@@ -483,7 +483,7 @@ shifted back by `t`, still spells a common `ℓ`-mer" is *not* monotone in `t`:
 `S = 001`, `L = 2`, `a = 0`, `b = 1` carry the common `1`-mer `0`, but at
 `t = 1` they read `vtx 2 = 1` and `vtx 0 = 0`.  So an unconditional
 "shift-left persistence" statement is **false**, and the correct hypothesis is
-`t ≤ pairBack a b`.  See `docs/crossing-coalesce-89.md` §2.1. -/
+`t ≤ pairBack a b`.  See `archive/research/notes/crossing-coalesce-89.md` §2.1. -/
 
 /-- **Backward chord persistence, conditioned by `pairBack`:** if the starts
 `a, b` agree on the `ℓ` positions from their starts and `t ≤ pairBack a b`,
