@@ -1,7 +1,7 @@
 <script setup>
 import {ref,watch,onMounted,onBeforeUnmount} from 'vue'
 const props=defineProps({genome:String, record:Object, noisy:Boolean})
-const emit=defineEmits(['status','busy'])
+const emit=defineEmits(['status','busy','landed'])
 const host=ref(null), ready=ref(false)
 let controller, observer, destroyed=false, initializing=false, pending=null, processing=false
 async function drain(){
@@ -11,7 +11,8 @@ async function drain(){
   try{
     while(pending!==null&&!destroyed){
       const item=pending;pending=null
-      await controller.show(item.record)
+      const finished=await controller.show(item.record)
+      if(finished&&item.record&&!destroyed)emit('landed',item.record.id)
     }
   }catch(error){
     console.warn('Manim sequencing playback unavailable; using SVG fallback',error)

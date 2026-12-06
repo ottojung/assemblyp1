@@ -30,3 +30,13 @@ for(const preset of ['overlap','bridge','likelihood','frequencies','overfit','sp
 assert.deepEqual([0,1,2,3].map(x=>nextStep(x,3)),[1,2,3,0])
 assert.equal(nextStep(3,3,false),3)
 console.log('biologists: pacing checks passed')
+
+
+const {sequencingGenome}=await import('../lib/assembly-model.mjs')
+assert.equal(sequencingGenome.length,8)
+assert.equal(Object.values(spectrum(sequencingGenome,3)).reduce((a,b)=>a+b,0),8)
+assert.equal(readAt(sequencingGenome,3,7),'AAC')
+const {readFileSync}=await import('node:fs')
+const bioDeck=readFileSync(new URL('../biologists.md',import.meta.url),'utf8')
+assert.doesNotMatch(bioDeck,/unrestricted|unknown.length|length ceiling|geometric.prior|Not.So.Greedy|algorithm|NP.hard|BioOverfit|BioSpelling|mode="round"|mode="powers"/i)
+console.log('biologists: known-length scope and eight-base source checks passed')
