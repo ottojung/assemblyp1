@@ -21,4 +21,4 @@ const points=computed(()=>[...props.genome].map((base,i)=>{
   <text x="145" y="158" text-anchor="middle" fill="#a9bed0" style="font-size:13px;font-family:Arial,sans-serif">{{genome.length}} bases</text>
 </svg>
 </template>
-<style scoped>.bio-circle{width:100%;max-height:310px;overflow:visible}.halo{transition:stroke .25s}</style>
+<style scoped>.bio-circle{width:100%;max-height:310px;overflow:visible}.halo{transition:stroke .7s}</style>

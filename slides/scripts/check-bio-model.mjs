@@ -14,3 +14,19 @@ for(const e of [0,.05,.2,.75,1]){
 }
 assert.deepEqual(draws('AAAC',2,8,42),draws('AAAC',2,32,42).slice(0,8))
 console.log('biologists: model checks passed')
+
+// Pacing regression: every narrated phase must be readable, and the
+// repeated sequence must hold its conclusion before returning to the start.
+const {pacing,stepDelay,nextStep}=await import('../lib/bio-pacing.mjs')
+assert.ok(pacing.entry>=1500)
+assert.ok(pacing.sampling>1000*(pacing.highlight+pacing.extraction+pacing.beforeNoise+pacing.substitution))
+for(const preset of ['overlap','bridge','likelihood','frequencies','overfit','spelling']){
+ const timing=pacing[preset]
+ assert.ok(timing.interval>=2000)
+ assert.ok(timing.endHold>=6500&&timing.endHold>timing.interval)
+ assert.equal(stepDelay(0,3,timing),timing.interval)
+ assert.equal(stepDelay(3,3,timing),timing.endHold)
+}
+assert.deepEqual([0,1,2,3].map(x=>nextStep(x,3)),[1,2,3,0])
+assert.equal(nextStep(3,3,false),3)
+console.log('biologists: pacing checks passed')

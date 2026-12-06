@@ -138,3 +138,10 @@ is in lib/manim-sequencing.mjs; Vue controls and the shared simulation model
 remain authoritative. WebGL scenes load lazily and dispose on unmount;
 SVG is retained as a fallback if WebGL or the scene fails. The other scenes
 remain Vue/SVG. No video rendering or external CDN is required.
+
+Playback timings live in `lib/bio-pacing.mjs`. The active slide starts
+after a reading pause; sequencing keeps sampling, and the step-based demos
+repeat after a longer hold on the conclusion. Pause stops future steps (the
+current motion can finish), and manual steps stop autoplay. Leaving the slide
+stops the timer, revisiting it resumes, and reduced-motion users start paused.
+The sequencing history retains only the latest twelve reads and a total count.

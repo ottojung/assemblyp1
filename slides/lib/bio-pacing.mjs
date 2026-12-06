@@ -1,0 +1,23 @@
+// Presenter-paced timings, shared by the Vue and Manim scenes.
+export const pacing = Object.freeze({
+  entry: 1800,
+  sampling: 5000,
+  highlight: .8,
+  extraction: 1.6,
+  beforeNoise: .65,
+  substitution: .85,
+  alignment: 1.8,
+  assembledReveal: .8,
+  overlap: { interval: 3400, endHold: 9000 },
+  bridge: { interval: 4000, endHold: 7500 },
+  likelihood: { interval: 2400, endHold: 8500 },
+  frequencies: { interval: 2400, endHold: 7500 },
+  overfit: { interval: 4000, endHold: 9000 },
+  spelling: { interval: 2600, endHold: 7500 },
+})
+export function stepDelay(step, last, { interval, endHold }) {
+  return step >= last ? endHold : interval
+}
+export function nextStep(step, last, loop = true) {
+  return step >= last ? (loop ? 0 : last) : step + 1
+}

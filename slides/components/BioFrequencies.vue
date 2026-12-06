@@ -1,5 +1,6 @@
 <script setup>
 import {useBioSteps} from '../lib/bio-autoplay.mjs'
+import {pacing} from '../lib/bio-pacing.mjs'
 import { computed, ref } from 'vue'
 import { spectrum, law, counts, draws } from '../lib/assembly-model.mjs'
 const props=defineProps({mode:{type:String,default:'convergence'}})
@@ -8,7 +9,7 @@ const steps=[8,32,128,512,2048,8192], index=ref(0)
 const observed=computed(()=>counts(draws(truth,length,steps[index.value],42)))
 const p=law(truth,length), exact=spectrum(truth,length)
 const words=Object.keys(p).sort()
-const {playing,toggle,next,reset,finish}=useBioSteps(index,steps.length-1,{interval:900})
+const {playing,toggle,next,reset,finish}=useBioSteps(index,steps.length-1,pacing.frequencies)
 </script>
 <template>
 <section class="freq-panel">
@@ -30,7 +31,7 @@ const {playing,toggle,next,reset,finish}=useBioSteps(index,steps.length-1,{inter
 <style scoped>
 .freq-panel{display:grid;grid-template-columns:1fr 1.65fr;gap:28px;align-items:center;padding:12px 0}.freq-source{text-align:center}.freq-source :deep(svg){max-height:260px}
 .freq-title{font-size:30px;font-weight:700;margin-bottom:18px}.freq-row{display:flex;gap:10px;align-items:center;margin:15px 0;font-variant-numeric:tabular-nums}.freq-row>span:not(:first-child){width:66px;text-align:right}.rounded{color:#f4bf66}
-.track{position:relative;height:22px;background:#294255;border-radius:5px;flex:1}.empirical{height:100%;background:#6eafff;border-radius:5px;transition:width .55s ease}.track>i{position:absolute;top:-5px;bottom:-5px;width:3px;background:#f4bf66}
+.track{position:relative;height:22px;background:#294255;border-radius:5px;flex:1}.empirical{height:100%;background:#6eafff;border-radius:5px;transition:width 1.3s ease}.track>i{position:absolute;top:-5px;bottom:-5px;width:3px;background:#f4bf66}
 .legend{display:flex;gap:15px;flex-wrap:wrap;font-size:12px;color:#a9bed0;margin:14px 0}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:4px}.observed-key{background:#6eafff}.truth-key{background:#f4bf66}
 .small{font-size:13px;color:#a9bed0}.actions{display:flex;gap:8px}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:7px 13px;font-size:14px}button:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.empirical{transition:none}}
