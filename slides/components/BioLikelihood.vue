@@ -1,5 +1,6 @@
 <script setup>
 import {useBioSteps} from '../lib/bio-autoplay.mjs'
+import {pacing} from '../lib/bio-pacing.mjs'
 import { computed, ref } from 'vue'
 import { witness, spectrum, counts, ratio } from '../lib/assembly-model.mjs'
 const step=ref(0)
@@ -9,7 +10,7 @@ const words=Object.keys({...s,...d}).sort()
 const observed=computed(()=>counts(reads.slice(0,step.value)))
 const relative=computed(()=>ratio(reads.slice(0,step.value),truth,other,length))
 const maxBar=computed(()=>Math.max(1,relative.value))
-const {playing,toggle,next,reset,finish}=useBioSteps(step,reads.length,{interval:1050})
+const {playing,toggle,next,reset,finish}=useBioSteps(step,reads.length,pacing.likelihood)
 </script>
 <template>
 <section class="likelihood-panel">
@@ -37,7 +38,7 @@ const {playing,toggle,next,reset,finish}=useBioSteps(step,reads.length,{interval
 .prob-table .active{background:#29455c}.results{grid-column:1/-1}
 .sample{display:flex;justify-content:center;gap:8px;align-items:center;font-size:16px;margin:7px 0}
 .relative{display:grid;grid-template-columns:22px 1fr 56px 22px 1fr 56px;gap:8px;align-items:center;margin:12px 0}
-.track{height:13px;background:#294255;border-radius:8px;overflow:hidden}.bar{height:100%;transition:width .4s ease;border-radius:8px}.true{background:#48d3ae}.decoy{background:#f4bf66}
+.track{height:13px;background:#294255;border-radius:8px;overflow:hidden}.bar{height:100%;transition:width 1.1s ease;border-radius:8px}.true{background:#48d3ae}.decoy{background:#f4bf66}
 .actions{display:flex;gap:9px;justify-content:center;align-items:center}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:6px 12px;font-size:14px}button:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.bar{transition:none}}
 </style>

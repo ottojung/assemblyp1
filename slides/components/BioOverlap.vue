@@ -1,10 +1,12 @@
 <script setup>
-import {ref} from 'vue'
-import {useBioAutoplay} from '../lib/bio-autoplay.mjs'
+import {ref,computed} from 'vue'
+import {useBioSteps} from '../lib/bio-autoplay.mjs'
+import {pacing} from '../lib/bio-pacing.mjs'
 import {colors} from '../lib/assembly-model.mjs'
 const reveal=ref(false), manimReady=ref(false), animating=ref(false)
-const cancelIntro=useBioAutoplay(()=>{reveal.value=true})
-function toggle(){cancelIntro();reveal.value=!reveal.value}
+const phase=computed({get:()=>Number(reveal.value),set:value=>{reveal.value=Boolean(value)}})
+const {playing,toggle,reset,finish}=useBioSteps(phase,1,{...pacing.overlap,blocked:()=>animating.value})
+function manual(){if(reveal.value)reset();else finish()}
 </script>
 <template>
 <section class="overlap">
@@ -21,9 +23,10 @@ function toggle(){cancelIntro();reveal.value=!reveal.value}
 </svg>
 <BioManimOverlap :reveal="reveal" @status="manimReady=$event" @busy="animating=$event"/>
 </div>
-<button @click="toggle" :disabled="animating">{{reveal?'Reset alignment':'Play alignment'}}</button>
+<div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="manual" :disabled="animating">{{reveal?'Reset alignment':'Play alignment'}}</button></div>
 </section>
 </template>
 <style scoped>
-.overlap{text-align:center}.overlap-visual{position:relative;height:270px}.hiddenVisual{visibility:hidden}button:disabled{opacity:.5}.overlap svg{width:100%;height:270px}.reveal{transition:opacity .4s}.read-row{transition:transform .65s ease}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:15px}
+.overlap{text-align:center}.actions{display:flex;justify-content:center;gap:12px}.overlap-visual{position:relative;height:270px}.hiddenVisual{visibility:hidden}button:disabled{opacity:.5}.overlap svg{width:100%;height:270px}.reveal{transition:opacity .8s}.read-row{transition:transform 1.8s ease}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.reveal,.read-row{transition:none}}
 </style>

@@ -1,9 +1,10 @@
 <script setup>
 import {useBioSteps} from '../lib/bio-autoplay.mjs'
+import {pacing} from '../lib/bio-pacing.mjs'
 import {ref} from 'vue'
 const step=ref(0)
 const edges=['AA','AA','AC','CA']
-const {playing,toggle,next,reset,finish}=useBioSteps(step,4,{interval:900})
+const {playing,toggle,next,reset,finish}=useBioSteps(step,4,pacing.spelling)
 </script>
 <template>
 <section class="spell">
@@ -26,5 +27,5 @@ const {playing,toggle,next,reset,finish}=useBioSteps(step,4,{interval:900})
 </section>
 </template>
 <style scoped>
-.spell{text-align:center}.spell svg{width:100%;max-height:225px}.path{display:flex;justify-content:center;gap:10px;align-items:center;margin:8px 0}.path>span:first-child{width:150px;text-align:right;font-size:15px;color:#a9bed0}.actions{display:flex;justify-content:center;gap:10px;margin-top:13px}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:15px}button:disabled{opacity:.45}path{transition:stroke .35s}
+.spell{text-align:center}.spell svg{width:100%;max-height:225px}.path{display:flex;justify-content:center;gap:10px;align-items:center;margin:8px 0}.path>span:first-child{width:150px;text-align:right;font-size:15px;color:#a9bed0}.actions{display:flex;justify-content:center;gap:10px;margin-top:13px}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:15px}button:disabled{opacity:.45}path{transition:stroke 1.1s}
 </style>
