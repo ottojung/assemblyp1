@@ -4,7 +4,7 @@ import { onMounted, onBeforeUnmount, watch, ref, computed } from 'vue'
 import { useIsSlideActive, useSlideContext } from '@slidev/client'
 import { pacing, stepDelay, nextStep } from './bio-pacing.mjs'
 
-export function useBioAutoplay(start, stop) {
+export function useBioAutoplay(start, stop, {entry=pacing.entry}={}) {
   const current = useIsSlideActive()
   const { $renderContext } = useSlideContext()
   const active = computed(() => current.value && ['slide','presenter'].includes($renderContext.value))
@@ -13,7 +13,7 @@ export function useBioAutoplay(start, stop) {
   function enter() {
     if (seen || !active.value || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     seen = true
-    timer = setTimeout(() => { timer = undefined; if (active.value) start() }, pacing.entry)
+    timer = setTimeout(() => { timer = undefined; if (active.value) start() }, entry)
   }
   onMounted(enter)
   watch(active, value => { if(value)enter();else{cancel();seen=false} })
@@ -24,7 +24,7 @@ export function useBioAutoplay(start, stop) {
 // Repeat from the initial state only after a generous final-state hold.
 // Pause and manual steps cancel the pending tick, rather than competing with it.
 export function useBioSteps(step, last, {
-  interval=2400, endHold=7500, auto=true, loop=true, blocked=()=>false
+  interval=2400, endHold=7500, auto=true, loop=true, blocked=()=>false, entry=pacing.entry, delays=[]
 }={}) {
   let timer
   const playing=ref(false)
@@ -36,9 +36,9 @@ export function useBioSteps(step, last, {
     step.value=nextStep(step.value,last,loop)
     schedule()
   }
-  function schedule(){timer=setTimeout(tick,stepDelay(step.value,last,{interval,endHold}))}
+  function schedule(){timer=setTimeout(tick,(step.value<last&&delays[step.value]!=null?delays[step.value]:stepDelay(step.value,last,{interval,endHold})))}
   function start(){stop();playing.value=true;schedule()}
-  const cancel=useBioAutoplay(()=>{if(auto)start()},stop)
+  const cancel=useBioAutoplay(()=>{if(auto)start()},stop,{entry})
   function toggle(){const was=playing.value;cancel();if(!was)start()}
   function next(){cancel();if(!blocked())step.value=Math.min(last,step.value+1)}
   function reset(){cancel();if(!blocked())step.value=0}
