@@ -16,6 +16,76 @@ This project replaces the former Beamer toolchain. The LaTeX white paper under
 - Node.js `>= 22.12` (pinned in `package.json`; CI uses Node 22).
 - `npm`.
 
+## Owner-facing live development
+
+This is the **default workflow for collaborative presentation editing**,
+agreed with the owner on December 6, 2026. The development preview is
+separate from the canonical GitHub Pages production site.
+
+- Development host: `marceline-dev` (Remote Desktop Commander).
+- Shared source checkout: `/workspace/assemblyp1-live`, branch
+  `live-preview`.
+- Live biologists' deck: <https://vau.place/dev/assembly/>.
+- Services directory: <https://vau.place/dev/>.
+- Access: existing Gunter Nginx HTTPS and Basic authentication; never put
+  credentials in repository files, command logs, or chat.
+
+Slidev watches the actual Markdown, Vue, SVG, and JavaScript sources.
+The local gateway and reverse SSH tunnel forward HTTP and WebSocket
+connections to Gunter. The owner can keep the live presentation open and
+see edits automatically without a production build or manual refresh.
+
+### Iteration and integration
+
+1. Check `git status --short` and the current branch in the live checkout.
+   Preserve outstanding edits; coordinate with anyone using the checkout.
+   If clean, safely incorporate relevant upstream changes before editing.
+2. Confirm that the live preview is available. Make the requested changes
+   directly in `/workspace/assemblyp1-live/slides/`, not in a different
+   worktree. Check the rendered slide and relevant interactions locally,
+   including animation timing and the mathematical model where applicable.
+3. Iterate with the owner using the live URL. Do not trigger production CI
+   merely to show each intermediate edit. Keep useful edits even if the
+   session ends before approval.
+4. When the owner approves the batch, run `npm run check:bio` for the
+   biologists' model, the format/math checks, and the appropriate production
+   build (normally `npm run build`). Commit and push a reviewable branch,
+   integrate through the normal PR workflow, and let CI deploy the final
+   production presentation. Do not reset or overwrite the live worktree
+   to synchronize it while it contains uncommitted work.
+
+### Restoring the preview
+
+The deployment configuration is maintained separately in
+`git@vau.place:config-server.git`. On Marceline the existing checkout is
+`/workspace/config-server-assembly-preview`. As the development user:
+
+```sh
+cd /workspace/config-server-assembly-preview
+sh scripts/dev-gateway/client.sh status
+sh scripts/dev-gateway/client.sh start-server
+sh scripts/dev-gateway/client.sh start
+```
+
+These commands are idempotent and start the biologists' Slidev server,
+the common gateway, and the reconnecting SSH tunnel as needed.
+The local Slidev address is `http://127.0.0.1:3030/dev/assembly/`.
+An unauthenticated public request should receive an HTTP 401 challenge.
+An authenticated 502 indicates an unavailable upstream; check the process
+status and logs in `~/.local/state/assembly-preview/`.
+A Marceline reboot requires restarting the processes; boot supervision
+is not yet configured. If Gunter's gateway configuration needs deployment,
+coordinate with the owner rather than changing production independently.
+
+The existing gateway route currently serves **biologists.md**. For
+programmer-deck live review, arrange an additional named service in the
+same gateway with its own port and matching Slidev base path; do not
+silently replace the biologists' route or claim a second URL is already
+active. The config-server `scripts/dev-gateway/README.md` describes
+registration without a Gunter redeployment. Local-only development and
+static build preview remain useful for independent testing, not as a
+substitute for the owner's live review.
+
 ## Local development
 
 ```sh
@@ -40,7 +110,7 @@ npm run build
 
 `npm run build` cleans `dist/` once, then:
 
-1. runs source-format and math-delimiter checks (`check:format`, `check:math`),
+1. runs source-format, math-delimiter, and biologists’ model checks (`check:format`, `check:math`, `check:bio`),
 2. builds `programmers.md` to `dist/programmers/` at base `/assemblyp1/programmers/`,
 3. builds `biologists.md` to `dist/biologists/` at base `/assemblyp1/biologists/`,
 4. copies `portal/` to `dist/` (the site root),

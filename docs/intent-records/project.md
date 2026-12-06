@@ -488,3 +488,24 @@ ML and noisy bridging open. Add the common primitive-genome criterion
 to the abstract and use neutral wording about noise. Move the two
 specialized rows of the answer table into the appendix, keeping the
 computational complexity material there.
+
+---
+
+$id-4980229450166276
+title: Live presentation development before production deployment
+date: 2026/12/06
+source: @ottojung
+kind: requirement
+
+The normal presentation development process must let the owner see edits
+live while discussing them, rather than requiring a production CI
+deployment for each adjustment. Use the established authenticated live
+preview on the existing vau.place infrastructure and the corresponding
+development checkout on Marceline. Future sessions must know and follow
+this workflow. Iterate on the live source; keep normal testing, Git
+integration and CI publication for approved batches.
+
+The current operational details are documented in AGENTS.md and
+slides/README.md. This requirement complements the CI publication intent
+$id-3186075429146831: live development does not replace canonical
+production artifacts or their CI delivery.
