@@ -73,6 +73,34 @@ Substantial research work should follow `docs/research-orchestration.md`. Operat
 - Prefer durable GitHub state—issues, branches, PRs, commits, and repository docs—over conversation-only state so another invocation can recover the research graph.
 - Integration targets `main` directly. Do not create or use `release/*` branches. After the orchestrator has independently reviewed and verified a PR at the level required by its claims, it may merge that PR into `main` itself.
 
+## Presentation development: live preview first
+
+The owner expects interactive presentation development through the live
+Slidev preview on Marceline, not repeated GitHub Pages deployments.
+For presentation changes, use the existing checkout
+`/workspace/assemblyp1-live` on `marceline-dev` (branch `live-preview`).
+The authenticated biologists' preview is
+https://vau.place/dev/assembly/; the shared gateway directory is
+https://vau.place/dev/. Edit the source in that checkout so the owner can
+see changes automatically while discussing them. Do not work in a separate
+checkout and expect those changes to appear in the live browser.
+
+Before editing, check the checkout's status and preserve existing changes.
+If a preview is unavailable, diagnose or restore the existing service and
+tunnel; do not silently substitute CI deployment or set up a new external
+account/service. The shared gateway currently serves the biologists' deck;
+see [the presentation README](slides/README.md#owner-facing-live-development)
+for operation and the procedure for another deck. Coordinate concurrent
+presentation work so only one writer owns the live checkout at a time;
+research workers may continue using their isolated worktrees.
+
+During owner-facing iteration, apply feedback directly to the live source.
+Verify the rendering and mathematical examples locally. Do not require a
+commit, PR, merge, or production CI deployment for every visual adjustment.
+Once the owner is satisfied with a batch, run the relevant checks, commit,
+review and integrate through the ordinary main-branch workflow. GitHub Pages
+remains the canonical production presentation, built by CI.
+
 ## Git is good
 
 If you have access to `git`:
