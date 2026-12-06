@@ -1,6 +1,9 @@
 <script setup>
 import {ref} from 'vue'
+import {useBioAutoplay} from '../lib/bio-autoplay.mjs'
 const bridged=ref(false)
+const cancel=useBioAutoplay(()=>{bridged.value=true})
+function toggle(){cancel();bridged.value=!bridged.value}
 </script>
 <template>
 <section class="bridge">
@@ -8,7 +11,7 @@ const bridged=ref(false)
   <div class="row"><span>Copy 2</span><BioBases sequence="TAAC" :size="53"/><span class="annotation">T on the left, C on the right</span></div>
   <div class="lens" :class="{wide:bridged}"/>
   <div class="read"><span>Observed read</span><Transition name="fade" mode="out-in"><BioBases :key="bridged" :sequence="bridged?'CAAG':'AA'" :size="53"/></Transition></div>
-  <button @click="bridged=!bridged">{{bridged?'Return to short read':'Reveal both flanks'}}</button>
+  <button @click="toggle">{{bridged?'Return to short read':'Reveal both flanks'}}</button>
   <p>{{bridged?'This read bridges the first copy.':'AA matches either repeat copy.'}}</p>
 </section>
 </template>

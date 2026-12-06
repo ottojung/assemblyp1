@@ -39,6 +39,6 @@ onBeforeUnmount(()=>{destroyed=true;observer?.disconnect();scene?.dispose()})
 <style scoped>
 .manim-overlap{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;pointer-events:none}
 .manim-overlap.ready{visibility:visible}
-.host{width:780px;height:270px;max-width:100%}
-.host :deep(canvas){width:100%!important;height:auto!important;display:block}
+.host{width:100%;max-width:780px;aspect-ratio:780/270}
+.host :deep(canvas){width:100%!important;height:100%!important;display:block}
 </style>

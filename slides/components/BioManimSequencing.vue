@@ -44,6 +44,6 @@ onBeforeUnmount(()=>{destroyed=true;observer?.disconnect();controller?.dispose()
 <style scoped>
 .manim-seq{position:absolute;inset:0;display:grid;place-items:center;visibility:hidden;pointer-events:none}
 .manim-seq.ready{visibility:visible}
-.manim-canvas{width:560px;height:310px;max-width:100%}
-.manim-canvas :deep(canvas){width:100%!important;height:auto!important;display:block}
+.manim-canvas{width:100%;max-width:560px;aspect-ratio:560/310}
+.manim-canvas :deep(canvas){width:100%!important;height:100%!important;display:block}
 </style>

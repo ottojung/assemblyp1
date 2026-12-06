@@ -15,10 +15,10 @@ const points=computed(()=>[...props.genome].map((base,i)=>{
   <g v-for="(p,i) in points" :key="i" :transform="'translate('+p.x+' '+p.y+')'">
     <circle r="24" fill="#13283a" :stroke="p.selected?'#f6f8fc':'transparent'" stroke-width="2" class="halo"/>
     <circle r="19" :fill="colors[p.base]"/>
-    <text y="6" text-anchor="middle" font-size="19" font-weight="750" fill="#102334">{{p.base}}</text>
+    <text y="6" text-anchor="middle" style="font-size:19px;font-family:Arial,sans-serif" font-weight="750" fill="#102334">{{p.base}}</text>
   </g>
-  <text x="145" y="138" text-anchor="middle" fill="#eaf1f8" font-size="14" font-weight="600">{{label}}</text>
-  <text x="145" y="159" text-anchor="middle" fill="#a9bed0" font-size="13">{{genome.length}} bases</text>
+  <text x="145" y="139" text-anchor="middle" fill="#eaf1f8" style="font-size:14px;font-family:Arial,sans-serif" font-weight="600">{{label}}</text>
+  <text x="145" y="158" text-anchor="middle" fill="#a9bed0" style="font-size:13px;font-family:Arial,sans-serif">{{genome.length}} bases</text>
 </svg>
 </template>
 <style scoped>.bio-circle{width:100%;max-height:310px;overflow:visible}.halo{transition:stroke .25s}</style>
