@@ -497,7 +497,7 @@ word-level statement `BBTCrossingCoalesce.CrossingPairsCoalesce` implies the
   ("It is word-level in essence ... implies this one outright");
 * `AssemblyP1/BBTCrossingCoalesce.lean` §"It is the right target"
   ("so `BBTLadder.CrossingChordsCoalesce` is an immediate corollary");
-* `docs/crossing-coalesce-89.md` §1 ("It is an immediate corollary of the
+* `archive/research/notes/crossing-coalesce-89.md` §1 ("It is an immediate corollary of the
   word-level statement").
 
 All three are **false as written**, and all three have been corrected to carry
@@ -624,8 +624,8 @@ def ladderSite : System.FilePath := "AssemblyP1" / "BBTLadder.lean"
 /-- Site: `AssemblyP1/BBTCrossingCoalesce.lean`. -/
 def crossingSite : System.FilePath := "AssemblyP1" / "BBTCrossingCoalesce.lean"
 
-/-- Site: `docs/crossing-coalesce-89.md`. -/
-def docSite : System.FilePath := "docs" / "crossing-coalesce-89.md"
+/-- Site: `archive/research/notes/crossing-coalesce-89.md` (relocated from `docs/` by 017dede). -/
+def docSite : System.FilePath := "archive" / "research" / "notes" / "crossing-coalesce-89.md"
 
 /-- The three sentences that must **not** come back.  These are the withdrawn
 wording verbatim; each is a *distinct* string so a partial revert is caught. -/
