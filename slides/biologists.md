@@ -119,7 +119,7 @@ Suppose this is our candidate genome. How probable are the reads we observe?
 
 <!--
 Illustrative draws from the known candidate ACGTACGA. ACG has two
-possible starts; CGT and AAC each have one. After each read arrives, highlight all compatible starts, then record its
+possible starts; CGT and AAC each have one. After each read arrives, highlight all matching read spans, then record its
 probability factor. The likelihood of the ordered observations is the product of their probabilities under this candidate,
 not the probability that the candidate itself is true. For an unordered
 sample the multinomial factor is candidate-independent.
@@ -150,7 +150,7 @@ Both candidates have eight bases. Every read has length three.
 <BioLikelihood />
 
 <!--
-Paper §3 same-length oriented historical counterexample. Reveal six reads,
+Paper §3 same-length oriented historical counterexample. Draw six reads into the center,
 one of each truth type. The final two AAA reads tilt the result. The final
 ratio is exactly 2. All truth read types are observed; historical matched-string
 coverage and bridging hold. The competitor has an unobserved ACA window.

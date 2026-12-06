@@ -87,7 +87,7 @@ onBeforeUnmount(stop)
     <svg viewBox="0 0 120 55" width="120" aria-hidden="true"><path d="M8 27H109M95 15l14 12-14 12" stroke="#a9bed0" stroke-width="2" fill="none"/></svg>
     <div v-if="latest && !useManim" :key="latest.id" class="flight" @animationend.self="!noisy && fallbackArrived(latest.id)">
       <BioBases :sequence="latest.clean" :size="27"/>
-      <div v-if="likelihood && choices.length" class="matching-hold" :style="{'--hold':pacing.matchingStartsHold+'s'}" @animationend.self="fallbackChoicesDone(latest.id)"><strong>{{choices.length}} matching start{{choices.length===1?'':'s'}}</strong><small>Gold rings mark starts</small></div>
+      <div v-if="likelihood && choices.length" class="matching-hold" :style="{'--hold':pacing.matchingStartsHold+'s'}" @animationend.self="fallbackChoicesDone(latest.id)"><strong>{{choices.length}} matching read{{choices.length===1?'':'s'}}</strong><small>All matching bases highlighted</small></div>
       <div v-if="noisy" class="reported" @animationend.self="fallbackArrived(latest.id)"><span class="minor">reported as ↓</span><BioBases :sequence="latest.observed" :size="27" :changed="[...latest.clean].findIndex((x,i)=>x!==latest.observed[i])"/></div>
     </div>
     <div v-else class="minor">Waiting for the first sample</div>

@@ -1,5 +1,5 @@
 // The renderer consumes the actual simulation record. It never samples DNA itself.
-import { Scene, Circle, Text, Shift, FadeIn, Create, Arrow } from 'manim-web'
+import { Scene, Circle, Line, Text, Shift, FadeIn, Create, Arrow } from 'manim-web'
 import { colors, matchingStarts } from './assembly-model.mjs'
 import { pacing } from './bio-pacing.mjs'
 
@@ -58,15 +58,20 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
         for(const halo of halos)halo.dispose()
         const starts=matchingStarts(genome,record.observed)
         const matched=new Set(starts.flatMap(start=>[...record.observed].map((_,i)=>(start+i)%genome.length)))
+        // Join adjacent highlighted bases so every occurrence reads as
+        // a continuous span, including matches crossing the circular origin.
+        const links=starts.flatMap(start=>Array.from({length:record.observed.length-1},(_,j)=>{
+          const a=point((start+j)%genome.length), b=point((start+j+1)%genome.length)
+          const d=Math.hypot(b[0]-a[0],b[1]-a[1]), t=.44/d
+          return new Line({start:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,0],end:[b[0]+(a[0]-b[0])*t,b[1]+(a[1]-b[1])*t,0],color:gold,strokeWidth:6})
+        }))
         const outlines=[...matched].map(i=>new Circle({
-          radius:starts.includes(i)?.54:.47,
-          color:starts.includes(i)?gold:'#48d3ae',
-          strokeWidth:starts.includes(i)?5:2
+          radius:.48,color:gold,strokeWidth:4
         }).moveTo(point(i)))
-        const caption=label(starts.length+' matching start'+(starts.length===1?'':'s'),2.5,-.8,18,gold)
-        const key=label('Gold rings mark starts',2.5,-1.43,14,muted)
-        transient.push(...outlines,caption,key)
-        scene.add(...outlines,caption,key)
+        const caption=label(starts.length+' matching read'+(starts.length===1?'':'s'),2.5,-.8,18,gold)
+        const key=label('All matching bases highlighted',2.5,-1.43,13,muted)
+        transient.push(...links,...outlines,caption,key)
+        scene.add(...links,...outlines,caption,key)
         scene.render()
         onChoices(record.id,starts)
         if(!reducedMotion)await scene.wait(pacing.matchingStartsHold)
