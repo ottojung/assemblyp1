@@ -1,10 +1,10 @@
 // The renderer consumes the actual simulation record. It never samples DNA itself.
 import { Scene, Circle, Text, Shift, FadeIn, Create, Arrow } from 'manim-web'
-import { colors } from './assembly-model.mjs'
+import { colors, matchingStarts } from './assembly-model.mjs'
 import { pacing } from './bio-pacing.mjs'
 
 const BG='#102334', muted='#a9bed0', white='#eaf1f8', gold='#f4bf66'
-export function makeSequencingScene(container, genome, {reducedMotion=false}={}) {
+export function makeSequencingScene(container, genome, {reducedMotion=false, onChoices=()=>{}}={}) {
   const scene=new Scene(container,{width:560,height:310,frameWidth:11.2,frameHeight:6.2,backgroundColor:BG,pixelRatio:1.5,targetFps:45})
   const point=i=>{
     const angle=Math.PI/2-2*Math.PI*i/genome.length
@@ -50,6 +50,28 @@ export function makeSequencingScene(container, genome, {reducedMotion=false}={})
       if(!valid())return false
       await scene.play(...copies.flatMap((items,i)=>items.map(o=>new Shift(o,{direction:[1.6+i*.9-point(indices[i])[0],.25-point(indices[i])[1],0],duration}))))
       if(!valid())return false
+      if(record.likelihood){
+        // The read has landed, but its probability is not yet assigned.
+        // Highlight every compatible origin, not just the sampled origin.
+        scene.remove(...halos)
+        transient=transient.filter(o=>!halos.includes(o))
+        for(const halo of halos)halo.dispose()
+        const starts=matchingStarts(genome,record.observed)
+        const matched=new Set(starts.flatMap(start=>[...record.observed].map((_,i)=>(start+i)%genome.length)))
+        const outlines=[...matched].map(i=>new Circle({
+          radius:starts.includes(i)?.54:.47,
+          color:starts.includes(i)?gold:'#48d3ae',
+          strokeWidth:starts.includes(i)?5:2
+        }).moveTo(point(i)))
+        const caption=label(starts.length+' matching start'+(starts.length===1?'':'s'),2.5,-.8,18,gold)
+        const key=label('Gold rings mark starts',2.5,-1.43,14,muted)
+        transient.push(...outlines,caption,key)
+        scene.add(...outlines,caption,key)
+        scene.render()
+        onChoices(record.id,starts)
+        if(!reducedMotion)await scene.wait(pacing.matchingStartsHold)
+        if(!valid())return false
+      }
       const changed=[...record.clean].map((b,i)=>b!==record.observed[i])
       if(record.noisy){
         if(!reducedMotion)await scene.wait(pacing.beforeNoise)

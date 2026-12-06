@@ -5,6 +5,8 @@ export const pacing = Object.freeze({
   highlight: .8,
   extraction: 1.6,
   beforeNoise: .65,
+  matchingStartsHold: 1.8,
+  likelihoodSampling: 6500,
   substitution: .85,
   alignment: 1.8,
   assembledReveal: .8,
