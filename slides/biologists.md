@@ -47,14 +47,7 @@ but not the assembler. Every draw is uniform with replacement. Paper §1–2.
 
 # Our controlled experiment
 
-<BioCircle genome="ACGTA" label="One genome" class="float-right" style="width:260px;margin-left:24px" />
-
-- One circular DNA sequence; rotations count as the same genome.
-- Every read has the same length and known orientation.
-- Starting positions are independent and equally likely.
-- Initially, the sequencer never makes a mistake.
-
-**We will change these assumptions one at a time.**
+<BioModelIntro />
 
 <!--
 Real sequencing has coverage bias, indels, paired-end information,
@@ -93,17 +86,9 @@ Shomorony, Kim, Courtade and Tse studied an assembler called **Not-So-Greedy**.
 
 It can reconstruct a genome under precise coverage and repeat-bridging conditions.
 
-<v-click>
-
 If those conditions hold, is the true genome also the one most likely to produce the observed reads?
 
-</v-click>
-
-<v-click>
-
 That is the question our paper investigates.
-
-</v-click>
 
 <!--
 Source: Shomorony et al., Bioinformatics (2016), DOI 10.1093/bioinformatics/btw450,
@@ -119,19 +104,7 @@ are different; restricting candidates to the certificate changes the question.
 
 Imagine repeating the experiment using a candidate genome.
 
-<BioCircle genome="AAAC" :start="0" :length="2" label="Candidate" class="float-left" style="width:260px;margin-right:28px" />
-
-<BioBases sequence="AA" :size="42" /> — 2 of 4 possible starts
-
-<BioBases sequence="AC" :size="42" /> — 1 of 4
-
-<BioBases sequence="CA" :size="42" /> — 1 of 4
-
-<v-click>
-
-If we observe AA, then AC, their joint probability is **½ × ¼ = ⅛**.
-
-</v-click>
+<BioModelIntro likelihood />
 
 <!--
 Likelihood is probability of observations assuming the candidate is true,
@@ -149,11 +122,7 @@ Uniform start positions do not mean uniform read-type probabilities.
   <tbody><tr><td>Use overlaps and bridging reads.</td><td>Compare the probability of the observations under each candidate.</td></tr><tr><td>Does the evidence resolve the sequence?</td><td>Which candidate makes this particular sample most probable?</td></tr></tbody>
 </table>
 
-<v-click>
-
 These objectives need not agree.
-
-</v-click>
 
 <!--
 Likelihood can also use overlaps computationally; its objective is different.
@@ -188,11 +157,7 @@ The competing genome assigns twice as much probability to these reads.
 
 Even though we know the length, every true read type is present, and the historical reconstruction conditions hold.
 
-<v-click>
-
 **A structural reconstruction guarantee is not a likelihood guarantee.**
-
-</v-click>
 
 <!--
 Negative answer to the ordinary unconditional interpretation of the 2016
@@ -233,17 +198,9 @@ even with unlimited evidence. Paper §4.
 
 With the exact read frequencies and known genome length, we know how many times each read occurs in the genome.
 
-<v-click>
-
 Sometimes there is exactly one circular sequence with those counts.
 
-</v-click>
-
-<v-click>
-
 Sometimes several different sequences share the counts.
-
-</v-click>
 
 <section class="bio-callout">Known length: reliable recovery is possible exactly when the complete read spectrum has one circular spelling.</section>
 
@@ -286,17 +243,9 @@ This example is computed by the visualization. Strings represent circles.
 
 For a fixed truth whose complete read-support graph branches, the probability that some incorrect genome is strictly more likely approaches **100%** as the number of reads grows.
 
-<v-click>
-
 The observed frequencies become more accurate, but unrestricted candidates can adapt to the remaining fluctuations.
 
-</v-click>
-
-<v-click>
-
 For nonbranching support, strict failure instead vanishes — but repeated copies still tie.
-
-</v-click>
 
 <!--
 Paper §5 branching dichotomy. Branching means an overlap window can
@@ -361,11 +310,7 @@ For this known substitution model, two genomes have identical noisy read distrib
 
 <section class="bio-callout">The same structural criterion survives. So does exponential recovery with more reads.</section>
 
-<v-click>
-
 The length ceiling and geometric-prior results also survive informative noise.
-
-</v-click>
 
 <!--
 Paper §7. All rates except 3/4 informative. Does not extend to arbitrary
@@ -382,17 +327,9 @@ the unrestricted-length strict overfitting theorem.
   <section><h3>Long read</h3><BioBases sequence="ACGT" :size="47"/><p>The same prefix, plus extra information.</p></section>
 </section>
 
-<v-click>
-
 At fixed read count and error rate, longer reads retain all shorter-read information.
 
-</v-click>
-
-<v-click>
-
 What matters is which positions distinguish the competing genomes, not necessarily the entire read.
-
-</v-click>
 
 <!--
 Paper §7.3. Exact asymptotic strict-ML failure exponent cannot decrease
@@ -412,11 +349,7 @@ There are exponentially many written DNA sequences of length G.
 
 Exact maximum likelihood is computationally hard in the worst case — even with perfect reads and known genome length.
 
-<v-click>
-
 Can we obtain similar statistical guarantees without solving that optimization problem?
-
-</v-click>
 
 <!--
 Paper §8: NP-hard with variable read length and known genome length, also

@@ -1,10 +1,12 @@
 <script setup>
+import {useBioSteps} from '../lib/bio-autoplay.mjs'
 import {computed,ref} from 'vue'
 import {law, ratio} from '../lib/assembly-model.mjs'
 const genomes=['AAAC','AAACAAAC','AAAAAAAC']
 const step=ref(0)
 const sample=['AA','AA','AA','AA','AA','AA','AC','CA']
 const rows=computed(()=>genomes.slice(0,step.value+1).map((g,i)=>({g,i,p:law(g,2),r:ratio(sample,genomes[0],g,2)})))
+const {playing,toggle,next,reset,finish}=useBioSteps(step,2,{interval:1600})
 </script>
 <template>
 <section class="overfit">
@@ -15,7 +17,7 @@ const rows=computed(()=>genomes.slice(0,step.value+1).map((g,i)=>({g,i,p:law(g,2
     <span v-for="w in ['AA','AC','CA']" :key="w">{{(100*r.p[w]).toFixed(1)}}%</span>
     <strong>{{r.r.toFixed(2)}}×</strong>
   </div>
-  <div class="actions"><button @click="step=0">Reset</button><button @click="step=Math.min(step+1,2)" :disabled="step===2">Introduce a longer candidate</button></div>
+  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="reset">Reset</button><button @click="next" :disabled="step===2">Introduce a longer candidate</button></div>
 </section>
 </template>
 <style scoped>

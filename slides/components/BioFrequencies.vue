@@ -1,4 +1,5 @@
 <script setup>
+import {useBioSteps} from '../lib/bio-autoplay.mjs'
 import { computed, ref } from 'vue'
 import { spectrum, law, counts, draws } from '../lib/assembly-model.mjs'
 const props=defineProps({mode:{type:String,default:'convergence'}})
@@ -7,6 +8,7 @@ const steps=[8,32,128,512,2048,8192], index=ref(0)
 const observed=computed(()=>counts(draws(truth,length,steps[index.value],42)))
 const p=law(truth,length), exact=spectrum(truth,length)
 const words=Object.keys(p).sort()
+const {playing,toggle,next,reset,finish}=useBioSteps(index,steps.length-1,{interval:900})
 </script>
 <template>
 <section class="freq-panel">
@@ -20,7 +22,7 @@ const words=Object.keys(p).sort()
       <span v-if="mode==='round'" class="rounded">{{Math.round(4*(observed[word]||0)/steps[index])}} / {{exact[word]}}</span>
     </div>
     <div class="legend"><span><i class="observed-key"/> Sample frequency</span><span><i class="truth-key"/> True probability</span><span v-if="mode==='round'">Rounded / true start count</span></div>
-    <div class="actions"><button @click="index=0">Reset</button><button @click="index=Math.min(index+1,steps.length-1)" :disabled="index===steps.length-1">Collect more reads</button></div>
+    <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="reset">Reset</button><button @click="next" :disabled="index===steps.length-1">Collect more reads</button></div>
     <p class="small">One reproducible simulated experiment; each larger sample contains all earlier reads.</p>
   </div>
 </section>

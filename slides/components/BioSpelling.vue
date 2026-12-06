@@ -1,7 +1,9 @@
 <script setup>
+import {useBioSteps} from '../lib/bio-autoplay.mjs'
 import {ref} from 'vue'
 const step=ref(0)
 const edges=['AA','AA','AC','CA']
+const {playing,toggle,next,reset,finish}=useBioSteps(step,4,{interval:900})
 </script>
 <template>
 <section class="spell">
@@ -14,13 +16,13 @@ const edges=['AA','AA','AC','CA']
    <path d="M490 127 Q390 195 300 127" :stroke="step>=4?'#f4bf66':'#597186'"/>
   </g>
   <circle cx="270" cy="108" r="31" fill="#48d3ae"/><circle cx="520" cy="108" r="31" fill="#6eafff"/>
-  <g fill="#102334" font-size="28" text-anchor="middle" font-weight="700"><text x="270" y="118">A</text><text x="520" y="118">C</text></g>
-  <g fill="#eaf1f8" font-size="17" text-anchor="middle" font-weight="600"><text x="190" y="35">AA</text><text x="190" y="191">AA</text><text x="392" y="52">AC</text><text x="392" y="180">CA</text></g>
-  <text x="630" y="108" fill="#a9bed0" font-size="15">One edge per</text><text x="630" y="127" fill="#a9bed0" font-size="15">genomic start</text>
+  <g fill="#102334" style="font-size:28px" text-anchor="middle" font-weight="700"><text style="font-size:28px" x="270" y="118">A</text><text style="font-size:28px" x="520" y="118">C</text></g>
+  <g fill="#eaf1f8" style="font-size:17px" text-anchor="middle" font-weight="600"><text style="font-size:17px" x="190" y="35">AA</text><text style="font-size:17px" x="190" y="191">AA</text><text style="font-size:17px" x="392" y="52">AC</text><text style="font-size:17px" x="392" y="180">CA</text></g>
+  <text x="630" y="108" fill="#a9bed0" style="font-size:15px">One edge per</text><text x="630" y="127" fill="#a9bed0" style="font-size:15px">genomic start</text>
  </svg>
  <div class="path"><span>Edges used:</span><span v-for="(word,i) in edges" :key="i" :style="{opacity:i<step?1:.15}"><BioBases :sequence="word" :size="32"/></span></div>
  <div class="path"><span>Circular spelling:</span><BioBases v-if="step" :sequence="'AAAC'.slice(0,step)" :size="32"/><span v-else>—</span></div>
- <div class="actions"><button @click="step=0">Reset</button><button @click="step=Math.min(step+1,4)" :disabled="step===4">Traverse next edge</button></div>
+ <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="reset">Reset</button><button @click="next" :disabled="step===4">Traverse next edge</button></div>
 </section>
 </template>
 <style scoped>
