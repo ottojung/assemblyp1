@@ -9,3 +9,25 @@
 .slidev-layout h1 + p {
   opacity: 1 !important;
 }
+
+/* The animated biologists deck: projection-friendly, isolated from programmers. */
+.slidev-layout.bio-deck { background:#102334; color:#eaf1f8; font-size:21px; line-height:1.45; }
+.bio-deck h1 { color:#f0f6fc; font-size:38px; line-height:1.12; margin-bottom:18px; letter-spacing:-.025em; }
+.bio-deck h3 { color:#a9bed0; }
+.bio-deck strong { color:#f4bf66; }
+.bio-deck p { margin:12px 0; }
+.bio-deck li { margin:11px 0; }
+.bio-deck .bio-hero { font-size:95px; line-height:1.05; font-weight:750; color:#f4bf66; margin:28px 0; }
+.bio-deck .bio-hero sup { font-size:.5em; }
+.bio-deck .bio-callout { margin-top:24px; padding:17px 20px; border-left:4px solid #48d3ae; background:#1c3548; font-size:23px; }
+.bio-deck .decision-table { margin:24px 0; border-collapse:collapse; width:100%; font-size:21px; }
+.bio-deck .decision-table th { color:#48d3ae; text-align:left; }
+.bio-deck .decision-table th,.bio-deck .decision-table td { padding:16px; border-bottom:1px solid #486177; width:50%; }
+.bio-deck .regimes { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; margin:28px 0; }
+.bio-deck .regimes.two { grid-template-columns:repeat(2,1fr); }
+.bio-deck .regimes>section,.bio-deck .bio-split>section { padding:22px; background:#1c3548; border-top:3px solid #48d3ae; border-radius:8px; }
+.bio-deck .regimes strong { display:block; font-size:25px; margin-bottom:12px; }
+.bio-deck .regimes span { display:block; font-size:19px; }
+.bio-deck .bio-split { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:24px 0; }
+.bio-deck .bio-split h3 { font-size:22px; margin:0 0 15px; }
+.bio-deck .bio-split p { font-size:18px; }
