@@ -24,7 +24,12 @@ export function makeSequencingScene(container, genome, {reducedMotion=false}={})
   scene.render()
   let transient=[],generation=0,disposed=false,busy=false
   function clear(){
-    if(transient.length){scene.remove(...transient);transient=[]}
+    if(transient.length){
+      scene.remove(...transient)
+      // These objects are never reused; release their GPU allocations between reads.
+      for(const item of transient)item.dispose()
+      transient=[]
+    }
     scene.render()
   }
   async function show(record){
