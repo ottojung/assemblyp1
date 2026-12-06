@@ -13,22 +13,27 @@ const captions=[
  'Slide them until their matching ends line up.',
  'The overlaps tell us that these bases can form one continuous fragment.'
 ]
+// Hand-placed, irregular centers and angles keep the read cloud legible
+// while avoiding a grid or a suggestion of genomic ordering.
+const scattered=[
+  [62,34,-13],[177,47,8],[302,28,-9],[365,82,14],
+  [104,94,11],[245,91,-13],[45,145,-7],[154,151,-14],
+  [323,142,7],[235,164,11],[66,205,12],[176,218,-8],
+  [287,211,-10],[368,237,12],[106,258,-4],[230,265,5]
+]
 function transform(id){
   const j=selected.indexOf(id)
   if(j>=0&&phase.value>=2){
     const x=phase.value>=3?451+j*40:[451,550,479][j]
     return 'translate('+x+'px,'+(48+j*57)+'px) scale(1.43)'
   }
-  return 'translate('+(21+(id%4)*98)+'px,'+(48+Math.floor(id/4)*53)+'px)'
+  const [x,y,angle]=scattered[id]
+  return 'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale(.88) translate(-40px,-14px)'
 }
 </script>
 <template>
 <section class="overlap" :data-phase="phase">
   <svg viewBox="0 0 830 290" role="img" :aria-label="captions[phase]">
-    <rect x="5" y="5" width="407" height="268" rx="12" fill="#142b3e" stroke="#3a5369"/>
-    <rect x="426" y="5" width="399" height="268" rx="12" fill="#142b3e" stroke="#3a5369"/>
-    <text x="21" y="29" class="panel-label">READ CLOUD</text>
-    <text x="444" y="29" class="panel-label">SELECTED READS</text>
     <g :opacity="phase===0?1:0" class="fade">
       <text x="625" y="122" text-anchor="middle" class="hint">Which reads fit together?</text>
     </g>
@@ -62,7 +67,7 @@ function transform(id){
 </template>
 <style scoped>
 .overlap{text-align:center}.overlap svg{width:100%;height:290px;display:block}
-.panel-label{font:700 14px Arial,sans-serif;letter-spacing:1.2px;fill:#a9bed0}.hint{font:500 19px Arial,sans-serif;fill:#a9bed0}.match{font:600 15px Arial,sans-serif}
+.hint{font:500 19px Arial,sans-serif;fill:#a9bed0}.match{font:600 15px Arial,sans-serif}
 .base{font:700 17px ui-monospace,monospace;fill:#102334;text-anchor:middle}.assembled-base{font:700 23px ui-monospace,monospace;fill:#102334;text-anchor:middle}
 .read{transition:transform 1.5s ease-in-out,opacity .6s;transform-origin:0 0}.read.dim{opacity:.35}.selection{opacity:0;transition:opacity .35s}.selected .selection{opacity:1}.fade{transition:opacity .6s}
 .explanation{font-size:20px;color:#eaf1f8;min-height:29px;margin:1px 0 9px!important}.actions{display:flex;justify-content:center;gap:10px}
