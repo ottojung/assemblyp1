@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {readAt,spectrum,law,ratio,noisyLaw,tv,witness,draws} from '../lib/assembly-model.mjs'
+import {readAt,spectrum,law,ratio,noisyLaw,tv,witness,draws,counts} from '../lib/assembly-model.mjs'
 assert.equal(readAt('ACGTA',3,4),'AAC')
 assert.deepEqual(spectrum('AAAC',2),{AA:2,AC:1,CA:1})
 assert.equal(ratio(witness.reads,witness.truth,witness.other,3),2)
@@ -71,3 +71,22 @@ assert.deepEqual(matchingStarts(sequencingGenome,'AAC'),[7])
 assert.deepEqual(matchingStarts(sequencingGenome,'TTT'),[])
 assert.ok(pacing.likelihoodSampling>1000*(pacing.highlight+pacing.extraction+pacing.matchingStartsHold))
 console.log('biologists: all compatible start positions and likelihood timing checked')
+
+
+const {batches,depths,truthCounts,otherCounts,log2TruthAdvantage,ambiguous,unique,inventory,matchingCircles}=await import('../lib/bio-infinite-model.mjs')
+assert.deepEqual(batches.map(b=>b.n),depths)
+assert.deepEqual(batches[0].count,counts(witness.reads))
+assert.equal(log2TruthAdvantage(batches[0].count),-1)
+for(const [i,b] of batches.entries()){
+ assert.equal(Object.values(b.count).reduce((a,c)=>a+c,0),b.n)
+ assert.ok(b.preview.every(w=>truthCounts[w]>0))
+ if(i>0)for(const [w,c] of Object.entries(batches[i-1].count))assert.ok(b.count[w]>=c)
+ const exponent=log2TruthAdvantage(b.count)
+ if(b.n<=128)assert.equal(ratio([...Object.entries(b.count).flatMap(([w,n])=>Array(n).fill(w))],witness.truth,witness.other,3),2**-exponent)
+}
+assert.ok(Math.max(...Object.keys(truthCounts).map(w=>Math.abs(batches.at(-1).count[w]/depths.at(-1)-truthCounts[w]/8)))<.01)
+assert.notDeepEqual(truthCounts,otherCounts)
+assert.deepEqual(inventory(ambiguous[0]),inventory(ambiguous[1]))
+assert.deepEqual(matchingCircles(unique),[unique])
+assert.deepEqual(matchingCircles(ambiguous[0]),[...ambiguous].sort())
+console.log('biologists: cumulative sequencing, exact limit and rotation-class examples checked')
