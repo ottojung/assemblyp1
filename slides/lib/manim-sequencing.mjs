@@ -1,0 +1,94 @@
+// The renderer consumes the actual simulation record. It never samples DNA itself.
+import { Scene, Circle, Text, Shift, FadeIn, Create, Arrow } from 'manim-web'
+import { colors } from './assembly-model.mjs'
+
+const BG='#102334', muted='#a9bed0', white='#eaf1f8', gold='#f4bf66'
+export function makeSequencingScene(container, genome, {reducedMotion=false}={}) {
+  const scene=new Scene(container,{width:560,height:310,frameWidth:11.2,frameHeight:6.2,backgroundColor:BG,pixelRatio:1.5,targetFps:45})
+  const point=i=>{
+    const angle=Math.PI/2-2*Math.PI*i/genome.length
+    return [-2.7+1.75*Math.cos(angle),1.75*Math.sin(angle),0]
+  }
+  const label=(text,x,y,fontSize=18,color=white)=>new Text({text,fontSize,fontFamily:'Arial, sans-serif',fontWeight:'bold',color}).moveTo([x,y,0])
+  const tile=(base,p,r=.34)=>[
+    new Circle({radius:r,color:colors[base],fillOpacity:1,strokeWidth:1}).moveTo(p),
+    label(base,p[0],p[1],23,BG),
+  ]
+  const ring=new Circle({radius:1.75,color:'#486177',strokeWidth:3}).moveTo([-2.7,0,0])
+  const dots=[...genome].flatMap((b,i)=>tile(b,point(i),.39))
+  scene.add(ring,...dots,label('CIRCULAR GENOME',-2.7,2.65,16,muted),
+    label(genome.length+' equally likely starts',-2.7,-2.65,15,muted),
+    label('SAMPLED READ',2.6,2.65,16,muted),
+    new Arrow({start:[-.55,0,0],end:[.9,0,0],color:'#7891a7',strokeWidth:3}))
+  scene.render()
+  let transient=[],generation=0,disposed=false,busy=false
+  function clear(){
+    if(transient.length){scene.remove(...transient);transient=[]}
+    scene.render()
+  }
+  async function show(record){
+    if(disposed||busy)return false
+    clear()
+    if(!record)return true
+    busy=true
+    const token=++generation
+    const valid=()=>!disposed&&token===generation
+    const duration=reducedMotion?.001:.45
+    try {
+      const indices=[...record.clean].map((_,i)=>(record.start+i)%genome.length)
+      const halos=indices.map(i=>new Circle({radius:.48,color:gold,strokeWidth:4}).moveTo(point(i)))
+      const copies=indices.map(i=>tile(genome[i],point(i),.29))
+      transient=[...halos,...copies.flat()]
+      scene.add(...halos,...copies.flat())
+      await scene.play(...halos.map(h=>new Create(h,{duration:reducedMotion?.001:.18})))
+      if(!valid())return false
+      await scene.play(...copies.flatMap((items,i)=>items.map(o=>new Shift(o,{direction:[1.6+i*.9-point(indices[i])[0],.25-point(indices[i])[1],0],duration}))))
+      if(!valid())return false
+      const changed=[...record.clean].map((b,i)=>b!==record.observed[i])
+      if(record.noisy){
+        const observed=[...record.observed].map((b,i)=>tile(b,[1.6+i*.9,-1.05,0],.29))
+        const emphasis=changed.flatMap((c,i)=>c?[new Circle({radius:.39,color:gold,strokeWidth:4}).moveTo([1.6+i*.9,-1.05,0])]:[])
+        const annotation=label(changed.some(Boolean)?'Substitution error':'No substitution',2.5,-2.1,16,changed.some(Boolean)?gold:muted)
+        const caption=label('REPORTED READ',2.5,-.35,13,muted)
+        const additions=[...observed.flat(),...emphasis,annotation,caption]
+        transient.push(...additions)
+        await scene.play(...additions.map(x=>new FadeIn(x,{duration:reducedMotion?.001:.23})))
+      }
+      return valid()
+    }finally{busy=false}
+  }
+  return {show,clear,dispose(){disposed=true;generation++;scene.dispose()}}
+}
+
+
+// Three actual reads of ACGTA. Align their suffix/prefix overlaps.
+export function makeOverlapScene(container,{reducedMotion=false}={}) {
+  const scene=new Scene(container,{width:780,height:270,frameWidth:13,frameHeight:4.5,backgroundColor:BG,pixelRatio:1.5,targetFps:45})
+  const reads=['ACG','CGT','GTA'], starts=[-4.3,-1.8,-3.5], aligned=[-4.3,-3.45,-2.6]
+  const ys=[1.5,.65,-.2], spacing=.85
+  const label=(text,p,fontSize=20,color=white)=>new Text({text,fontSize,fontFamily:'Arial, sans-serif',fontWeight:'bold',color}).moveTo(p)
+  const tile=(b,x,y)=>[new Circle({radius:.32,color:colors[b],fillOpacity:1,strokeWidth:1}).moveTo([x,y,0]),label(b,[x,y,0],23,BG)]
+  const rows=reads.map((read,j)=>[...read].flatMap((b,i)=>tile(b,starts[j]+spacing*i,ys[j])))
+  const result=[...'ACGTA'].flatMap((b,i)=>tile(b,aligned[0]+spacing*i,-1.55))
+  result.push(label('ASSEMBLED FRAGMENT',[2.5,-1.55,0],15,muted))
+  const hint=label('Find matching ends',[2.7,.85,0],24,muted)
+  const success=label('Two matching bases',[2.7,.85,0],24,gold)
+  const success2=label('in each overlap',[2.7,.32,0],20,muted)
+  scene.add(...rows.flat(),hint)
+  scene.render()
+  let disposed=false,revealed=false
+  const duration=reducedMotion?.001:.6
+  async function show(value){
+    if(disposed||value===revealed)return
+    const direction=value?1:-1
+    if(!value){scene.remove(...result,success,success2);scene.add(hint)}
+    await scene.play(...rows.flatMap((row,j)=>row.map(o=>new Shift(o,{direction:[direction*(aligned[j]-starts[j]),0,0],duration}))))
+    if(disposed)return
+    if(value){
+      scene.remove(hint)
+      await scene.play(...[...result,success,success2].map(o=>new FadeIn(o,{duration:reducedMotion?.001:.3})))
+    }
+    revealed=value
+  }
+  return {show,dispose(){disposed=true;scene.dispose()}}
+}
