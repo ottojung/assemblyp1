@@ -7,8 +7,10 @@ const length=3
 const seed=17
 let next=rng(seed), timer=null
 const records=ref([]), active=ref(-1), running=ref(false), errorRate=ref(.20)
+const manimReady=ref(false), animating=ref(false)
 const latest=computed(()=>records.value.at(-1))
 function sample(){
+  if(animating.value)return
   const start=Math.floor(next()*genome.length), clean=readAt(genome,length,start)
   const observed=[...clean].map(base=>{
     if(!props.noisy||next()>=errorRate.value)return base
@@ -19,12 +21,14 @@ function sample(){
   records.value=[...records.value,{start,clean,observed}]
 }
 function stop(){if(timer!==null)clearInterval(timer);timer=null;running.value=false}
-function play(){if(running.value){stop();return}running.value=true;sample();timer=setInterval(sample,850)}
+function play(){if(running.value){stop();return}running.value=true;sample();timer=setInterval(sample,1200)}
 function reset(){stop();records.value=[];active.value=-1;next=rng(seed)}
 onBeforeUnmount(stop)
 </script>
 <template>
 <section class="seq-panel">
+  <div class="sequencing-visual">
+    <div class="fallback" :class="{hiddenVisual:manimReady}">
   <div class="source">
     <div class="eyebrow">HIDDEN SOURCE</div>
     <BioCircle :genome="genome" :start="active" :length="length"/>
@@ -39,6 +43,9 @@ onBeforeUnmount(stop)
     </div>
     <div v-else class="minor">Choose a random start</div>
   </div>
+    </div>
+    <BioManimSequencing :genome="genome" :record="latest" :noisy="noisy" @status="manimReady=$event" @busy="animating=$event"/>
+  </div>
   <div class="pile">
     <div class="eyebrow">OBSERVED DATA <span>{{records.length}} reads</span></div>
     <div class="read-grid">
@@ -48,20 +55,20 @@ onBeforeUnmount(stop)
     <div class="minor">Only the read strings are given to the assembler. <span v-if="records.length>12">Showing the last 12.</span></div>
   </div>
   <div class="controls">
-    <button @click="sample">Sample one read</button><button @click="play">{{running?'Pause':'Auto-sample'}}</button><button @click="reset">Reset</button>
+    <button @click="sample" :disabled="animating">Sample one read</button><button @click="play">{{running?'Pause':'Auto-sample'}}</button><button @click="reset" :disabled="animating">Reset</button>
     <label v-if="noisy">Substitution rate <select v-model.number="errorRate" @change="reset"><option :value="0.05">5%</option><option :value="0.20">20%</option><option :value="0.75">75%</option></select></label>
   </div>
 </section>
 </template>
 <style scoped>
-.seq-panel{display:grid;grid-template-columns: 1fr 145px 1fr;gap:12px;align-items:center}
-.source,.pile{min-height:310px;text-align:center}.flow{text-align:center;align-self:center;min-height:170px}
+.seq-panel{display:grid;grid-template-columns: 1.8fr 1fr;gap:12px;align-items:center}
+.sequencing-visual{position:relative;min-height:310px}.fallback{display:grid;grid-template-columns:1fr 145px;align-items:center;gap:12px}.hiddenVisual{visibility:hidden}.source,.pile{min-height:310px;text-align:center}.flow{text-align:center;align-self:center;min-height:170px}
 .eyebrow{font-size:13px;letter-spacing:.1em;color:#a9bed0;font-weight:700}.eyebrow span{display:block;font-size:24px;color:#eaf1f8;letter-spacing:0;margin:5px}
 .minor{font-size:15px;color:#a9bed0;line-height:1.4}.read-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;min-height:207px;align-content:start;margin:14px 0}
 .read{animation:appear .25s ease-out}.flight{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fly .45s ease-out}
 .controls{grid-column:1/-1;display:flex;justify-content:center;gap:10px;align-items:center}
 button,select{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:15px}
-button:hover{background:#31546b}label{font-size:14px;color:#d8e4ed}
+button:disabled{opacity:.5}button:hover{background:#31546b}label{font-size:14px;color:#d8e4ed}
 @keyframes fly{from{transform:translateX(-42px);opacity:.15}to{transform:translateX(0);opacity:1}}@keyframes appear{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.read,.flight{animation:none}}
 </style>

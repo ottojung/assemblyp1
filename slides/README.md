@@ -131,3 +131,10 @@ change noise, or traverse a graph. Slidev clicks reveal explanatory text.
 Run npm run check:bio to check the underlying read counts, exact witness,
 repetition ambiguity, and noisy distributions. Add new visualizations as
 source components; keep generated media out of Git.
+
+The circular sampling (clean and noisy) and overlap scenes use pinned
+[manim-web](https://github.com/maloyan/manim-web) 0.42.0. The scene source
+is in lib/manim-sequencing.mjs; Vue controls and the shared simulation model
+remain authoritative. WebGL scenes load lazily and dispose on unmount;
+SVG is retained as a fallback if WebGL or the scene fails. The other scenes
+remain Vue/SVG. No video rendering or external CDN is required.
