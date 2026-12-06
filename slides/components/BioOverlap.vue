@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useBioSteps } from '../lib/bio-autoplay.mjs'
 import { pacing } from '../lib/bio-pacing.mjs'
 import { colors } from '../lib/assembly-model.mjs'
-import { cloud, selected, fragment } from '../lib/bio-overlap-model.mjs'
+import { cloud, selected, fragment, cloudTransform } from '../lib/bio-overlap-model.mjs'
 const phase=ref(0)
 const {playing,toggle,next,reset}=useBioSteps(phase,4,pacing.overlap)
 const captions=[
@@ -13,22 +13,13 @@ const captions=[
  'Slide them until their matching ends line up.',
  'The overlaps tell us that these bases can form one continuous fragment.'
 ]
-// Hand-placed, irregular centers and angles keep the read cloud legible
-// while avoiding a grid or a suggestion of genomic ordering.
-const scattered=[
-  [62,34,-13],[177,47,8],[302,28,-9],[365,82,14],
-  [104,94,11],[245,91,-13],[45,145,-7],[154,151,-14],
-  [323,142,7],[235,164,11],[66,205,12],[176,218,-8],
-  [287,211,-10],[368,237,12],[106,258,-4],[230,265,5]
-]
 function transform(id){
   const j=selected.indexOf(id)
   if(j>=0&&phase.value>=2){
     const x=phase.value>=3?451+j*40:[451,550,479][j]
     return 'translate('+x+'px,'+(48+j*57)+'px) scale(1.43)'
   }
-  const [x,y,angle]=scattered[id]
-  return 'translate('+x+'px,'+y+'px) rotate('+angle+'deg) scale(.88) translate(-40px,-14px)'
+  return cloudTransform(id)
 }
 </script>
 <template>
