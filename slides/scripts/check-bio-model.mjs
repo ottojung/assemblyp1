@@ -306,7 +306,7 @@ assert.match(sequencingView,/<BioBases :sequence="r\.observed" :size="25"\/>/)
 assert.match(sequencingView,/\.factor :deep\(\.bio-bases\)\{box-sizing:border-box;width:93px;height:40px/)
 assert.doesNotMatch(sequencingView,/const scaleX=|const scaleY=|scale\('\+scaleX\+/,
   'A sequenced read must never stretch independently along its two axes')
-assert.match(sequencingView,/const lensExit=lens\.moveTo\(-65,330,\.58\)/)
+assert.match(sequencingView,/const lensExit=lens\.moveTo\(-300,700,\.9\)/)
 assert.match(sequencingView,/const handoff=transferObserved\(record\)/)
 assert.match(sequencingView,/await Promise\.all\(\[lensExit,handoff\]\)/)
 assert.match(manimSequencing,/const lensExit=lensView\.moveTo\(-75,370/)
