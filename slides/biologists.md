@@ -312,15 +312,19 @@ comparable as noise changes. The “Expanded view” button stretches
 the horizontal axis to reveal the exponential rise at high noise,
 without changing either underlying probability function.
 At q=1 all genomes have identical read laws, so no unique decision is
-possible. The curves are not simulated: they are the proven Hellinger
-guarantee for this exact genome, ACGTACGA, with reads of length 3.
-Failure of strict maximum likelihood is at most the sum, over all 8,229
-other circular genomes of the same length, of rho^n, where rho is the
-Hellinger affinity of the two noisy read laws. The plotted curve is one
-minus that bound, a guaranteed lower bound on success (zero where the
-bound is vacuous). With no noise the guarantee reaches 99% at 24 reads;
-at 20% randomization it takes 80, at 50% about 530, and at 90% about
-360,000. The actual success probability can only be higher.
+possible. The curves are not simulated. They are the proven Hellinger
+guarantee, averaged over all circular genomes of length 8 with reads of
+length 3 (each rotation class weighted by its number of strings). For a
+true genome S, failure of strict maximum likelihood is at most the sum,
+over every other circular genome D of the same length, of rho^n, where
+rho is the Hellinger affinity of the two noisy read laws; the plotted
+curve is one minus that bound, averaged, and is a guaranteed lower bound
+on success. About 11% of these genomes have a twin with identical read
+statistics, so no number of reads identifies them and the average tops
+out near 89%. Without noise the average guarantee passes 80% by 24 reads;
+at 20% randomization the guarantee is near its ceiling around 115 reads,
+at 50% around 670, and at 90% it needs roughly 750,000.
+The script scripts/gen-noise-bound-table.mjs regenerates the table.
 The previous noisy sequencing slide provides the model context.
 -->
 

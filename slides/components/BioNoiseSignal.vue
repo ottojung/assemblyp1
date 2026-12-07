@@ -1,26 +1,27 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {guaranteedSuccess,readsForGuarantee} from '../lib/bio-noise-bound-model.mjs'
+import {guarantee,plateau,readsForPlateau} from '../lib/bio-noise-bound-model.mjs'
 
-// The curves are the proven Hellinger-affinity guarantee for this exact
-// genome and read length: 1 - sum over all competing genomes of rho^n.
-// They are theoretical lower bounds on the probability that maximum
-// likelihood is uniquely correct, not simulations.
+// The curves are the proven Hellinger-affinity guarantee, averaged over ALL
+// circular genomes of length 8 with reads of length 3 (not simulations).
+// Some genomes have a twin with identical read statistics, so the average
+// tops out below 100%.
 const rate=ref(0)
 const view=ref('expanded')
 // Fixed view: 0-200 reads. Expanded view: the axis stretches to where the
-// guarantee for the current randomization reaches 99%.
+// guaranteed average for the current randomization is within 1% of its top.
 const maxReads=computed(()=>{
  if(view.value==='fixed')return 200
- const n=readsForGuarantee(rate.value,.99)
+ const n=readsForPlateau(rate.value,.99)
  return n===null?2_000_000:Math.ceil(n*1.15)
 })
+const topPercent=Math.round(plateau(0)*100)
 const left=70,top=12,plotWidth=735,plotHeight=98
 const x=n=>left+plotWidth*n/maxReads.value
 const y=p=>top+plotHeight*(1-p)
 const path=q=>Array.from({length:121},(_,i)=>{
  const n=maxReads.value*i/120
- return (i===0?'M':'L')+x(n).toFixed(2)+' '+y(guaranteedSuccess(n,q)).toFixed(2)
+ return (i===0?'M':'L')+x(n).toFixed(2)+' '+y(guarantee(n,q).mean).toFixed(2)
 }).join(' ')
 const cleanPath=computed(()=>path(0))
 const noisyPath=computed(()=>path(rate.value))
@@ -32,9 +33,9 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
 <section class="noise-exponential" :data-randomization-rate="rate" :data-view="view" :data-max-reads="maxReads">
  <div class="graph-head">
    <strong>Guaranteed probability of correct reconstruction</strong>
-   <div class="legend"><span class="clean-key"/>Error-free <span class="noisy-key"/>With randomization</div>
+   <div class="legend"><span class="clean-key"/>No randomization <span class="noisy-key"/>With randomization</div>
  </div>
- <svg viewBox="0 0 850 160" class="probability-plot" role="img" :aria-label="'Guaranteed probability of unique correct maximum-likelihood reconstruction as read count increases, at '+Math.round(rate*100)+' percent randomization'">
+ <svg viewBox="0 0 850 160" class="probability-plot" role="img" :aria-label="'Guaranteed probability of unique correct maximum-likelihood reconstruction, averaged over all genomes of length 8 as read count increases, at '+Math.round(rate*100)+' percent randomization'">
    <g v-for="tick in yTicks" :key="'y'+tick.p">
      <line :x1="left" :x2="left+plotWidth" :y1="tick.y" :y2="tick.y" stroke="#405568" stroke-width="1"/>
      <text :x="left-12" :y="tick.y+5" class="axis-tick" text-anchor="end">{{Math.round(tick.p*100)}}%</text>
@@ -47,6 +48,7 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
      <text :x="left+plotWidth/2" :y="top+plotHeight/2-4" text-anchor="middle">At 100% randomization, no number of reads</text>
      <text :x="left+plotWidth/2" :y="top+plotHeight/2+20" text-anchor="middle">makes the correct genome uniquely identifiable.</text>
    </g>
+   <text v-if="rate<1" :x="left+plotWidth-8" :y="top+plotHeight-8" class="plot-note" text-anchor="end">Average of all length-8 genomes; {{100-topPercent}}% have an indistinguishable twin (top: {{topPercent}}%)</text>
    <path :d="cleanPath" fill="none" stroke="#9baebb" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>
    <path :d="noisyPath" fill="none" stroke="#6eafff" stroke-width="5" stroke-linecap="round"/>
    <text :x="left+plotWidth/2" y="152" class="axis-title" text-anchor="middle">Number of reads sequenced</text>
@@ -57,8 +59,8 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
      <button type="button" :class="{selected:view==='expanded'}" :aria-pressed="view==='expanded'" @click="view='expanded'">Expanded view</button>
    </div>
    <div class="control-label"><label for="exponential-noise-rate">Randomization rate</label><strong>{{Math.round(rate*100)}}%</strong></div>
-   <input id="exponential-noise-rate" type="range" min="0" max="1" step=".01" v-model.number="rate"/>
-   <div class="presets"><button v-for="q in [0,.2,.5,.9,.99,1]" :key="q" :class="{selected:rate===q}" @click="rate=q">{{Math.round(q*100)}}%</button></div>
+   <input id="exponential-noise-rate" type="range" min="0" max="1" step=".05" v-model.number="rate"/>
+   <div class="presets"><button v-for="q in [0,.2,.5,.9,.95,1]" :key="q" :class="{selected:rate===q}" @click="rate=q">{{Math.round(q*100)}}%</button></div>
  </div>
 </section>
 </template>
@@ -72,6 +74,7 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
 .probability-plot{width:100%;height:auto;max-height:300px;overflow:visible}
 .axis-tick{font:14px ui-sans-serif,system-ui,sans-serif;fill:#a9bed0}
 .axis-title{font:17px ui-sans-serif,system-ui,sans-serif;fill:#dbe9f5}
+.plot-note{font:13px ui-sans-serif,system-ui,sans-serif;fill:#a9bed0}
 .no-id text{font:600 17px ui-sans-serif,system-ui,sans-serif;fill:#eaf1f8}
 .ninety{font-size:18px;color:#eaf1f8}
 .ninety .target{color:#6eafff;font-variant-numeric:tabular-nums}

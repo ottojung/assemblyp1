@@ -449,40 +449,38 @@ assert.match(newNoiseSlide,/maxReads\.value/)
 assert.match(newNoiseSlide,/Number of reads sequenced/)
 assert.doesNotMatch(newNoiseSlide,/Schematic exponential curves|reads to reach/)
 // The curves are the proven Hellinger bound, not an illustrative exponential.
-assert.match(newNoiseSlide,/guaranteedSuccess/)
-assert.match(newNoiseSlide,/readsForGuarantee/)
+assert.match(newNoiseSlide,/guarantee\(/)
+assert.match(newNoiseSlide,/readsForPlateau/)
 assert.doesNotMatch(newNoiseSlide,/illustrative/)
 assert.match(newNoiseSlide,/Randomization rate/)
 assert.doesNotMatch(newNoiseSlide,/noiseContests|Strongest wrong alternative|background-part/)
 console.log('biologists: clean and noisy success-curve axes and slider checked')
 
-// The curves are the proven finite-family Hellinger bound for the actual demo
-// genome: failure <= sum over the 8,229 other circular genomes of rho^n.
-const {competitorCount,affinities,failureBound,guaranteedSuccess,readsForGuarantee}=await import('../lib/bio-noise-bound-model.mjs')
-assert.equal(competitorCount,8229)
-for(const q of [0,.2,.5,.9]){
- for(const rho of affinities(q))assert.ok(rho>=0&&rho<1)
- // Failure bound decreases with reads; the guarantee is monotone and reaches 99%.
+// The curves are the proven finite-family Hellinger bound, averaged over every
+// circular genome of length 8 (read length 3); see scripts/gen-noise-bound-table.mjs.
+const {guarantee,plateau,readsForPlateau,noiseGrid}=await import('../lib/bio-noise-bound-model.mjs')
+const rates=Array.from({length:20},(_,i)=>i*5/100)
+let previousPlateauReads=0
+for(const q of rates){
  let prev=0
- for(const n of [0,1,10,100,1000,100000]){
-  const g=guaranteedSuccess(n,q)
-  assert.ok(g>=prev-1e-12&&g<=1)
-  prev=g
+ for(const n of [0,1,10,24,100,1000,1e5,1e8]){
+  const g=guarantee(n,q)
+  assert.ok(g.mean>=prev-1e-9&&g.mean<=1&&g.p10<=g.p50&&g.p50<=g.p90)
+  prev=g.mean
  }
- const n99=readsForGuarantee(q,.99)
- assert.ok(guaranteedSuccess(n99,q)>=.99&&guaranteedSuccess(n99-1,q)<.99)
- // Exponential decay: the failure bound is dominated by the best competitor.
- const top=Math.max(...affinities(q))
- assert.ok(failureBound(n99,q)>=top**n99-1e-12)
+ // Every noise level reaches the same ceiling: genomes without a read-law twin.
+ assert.ok(Math.abs(plateau(q)-plateau(0))<1e-3)
+ const n99=readsForPlateau(q,.99)
+ assert.ok(n99>=previousPlateauReads)
+ previousPlateauReads=n99
 }
-// More noise needs more reads; at q=1 no read count suffices.
-let previousReads=0
-for(const q of [0,.1,.2,.3,.5,.7,.9]){
- const n=readsForGuarantee(q,.99)
- assert.ok(n>previousReads)
- previousReads=n
-}
-assert.equal(readsForGuarantee(1,.99),null)
-assert.equal(guaranteedSuccess(1e9,1),0)
-console.log('biologists: Hellinger success guarantee, monotone in reads and noise, 100% endpoint checked')
+assert.ok(plateau(0)>.85&&plateau(0)<.92)
+// Without noise the guarantee is already large after a few dozen reads; more noise needs more reads.
+assert.ok(guarantee(24,0).mean>.8)
+assert.ok(guarantee(24,.5).mean<guarantee(24,0).mean)
+assert.ok(readsForPlateau(.9,.99)>1e5)
+assert.equal(readsForPlateau(1,.99),null)
+assert.equal(guarantee(1e9,1).mean,0)
+assert.ok(noiseGrid[0]===1&&noiseGrid.includes(200))
+console.log('biologists: all-genome Hellinger guarantee, monotone in reads and noise, 100% endpoint checked')
 console.log('biologists: fixed 200-read and expanded views, consistent success model checked')
