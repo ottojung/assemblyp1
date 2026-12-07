@@ -185,25 +185,46 @@ assert.ok(frequencyDelays[2*oneReadTotal-1]>0)
 assert.equal(frequencyDelays[2*oneReadTotal+1],10000)
 console.log('biologists: two-second holds after reads 1, 2 and 192; gradual acceleration checked')
 
-// Both the WebGL scene and the CSS/SVG fallback must transform each
-// sequenced read in place rather than adding a second reported-read row.
-// Browser smoke tests additionally cover the two-substitution case.
+// Both sequencing renderers must show a substitution at the moment of
+// optical observation, not alter a correct letter after it reaches the read.
 const sequencingView=readFileSync(new URL('../components/BioSequencing.vue',import.meta.url),'utf8')
 const manimSequencing=readFileSync(new URL('../lib/manim-sequencing.mjs',import.meta.url),'utf8')
-assert.match(sequencingView,/substitution-read/)
-assert.match(sequencingView,/replacement-base/)
-assert.match(sequencingView,/substitution-highlight/)
-assert.match(sequencingView,/No error/)
-assert.doesNotMatch(sequencingView,/reported as ↓|class="reported"/)
-assert.match(manimSequencing,/const changedIndices=changed.flatMap/)
-assert.match(manimSequencing,/new FadeOut\(o/)
-assert.match(manimSequencing,/tile\(record.observed\[i\],\[1\.6\+i\*\.9,\.25,0\]/)
-assert.doesNotMatch(manimSequencing,/REPORTED READ/)
-console.log('biologists: single-row substitution animation contracts checked')
-
-// The microscope continuously magnifies the entire circular genome, not
-// a discrete letter that replaces a blank background between scan steps.
 const magnifier=readFileSync(new URL('../lib/bio-genome-lens.mjs',import.meta.url),'utf8')
+assert.match(sequencingView,/lens\.showMisread\(index,record\.observed\[i\]\)/)
+assert.match(sequencingView,/:class="\{filled:i<fallbackScanned\}"/)
+assert.match(manimSequencing,/lensView\.showMisread\(index,record\.observed\[scanIndex\]\)/)
+assert.match(manimSequencing,/onScanned\(record\.id,scanIndex\+1\)/)
+assert.doesNotMatch(sequencingView,/replacement-base|original-base|substitution-status/)
+assert.doesNotMatch(manimSequencing,/changedIndices=changed\.flatMap|substitution.*after|REPORTED READ/)
+assert.match(magnifier,/function showMisread\(index,observed\)/)
+assert.match(magnifier,/function clearMisread\(\)/)
+assert.match(magnifier,/data-bio-error-warning/)
+assert.match(magnifier,/mark\.textContent='!'/)
+assert.match(magnifier,/lensRadius\*\.82/)
+assert.ok(Math.hypot(40*.82,40*.82)<40+14,
+  'The error badge should visibly overlap the magnifier rim')
+assert.match(magnifier,/svg\.appendChild\(warning\)/,
+  'The overlapping warning must render above the chrome and glass')
+assert.ok(pacing.misreadHold>=1.1)
+assert.match(sequencingView,/const seed=props\.noisy\?25:17/)
+assert.match(sequencingView,/noisy:props\.noisy/)
+assert.match(sequencingView,/await pause\(pacing\.misreadHold\*1000\)/)
+assert.match(manimSequencing,/scene\.wait\(pacing\.misreadHold\)/)
+const {rng,alphabet}=await import('../lib/assembly-model.mjs')
+const sampleNoisyReads=(seed,q,n)=>{
+ const next=rng(seed)
+ return Array.from({length:n},()=>{
+   const start=Math.floor(next()*sequencingGenome.length)
+   const clean=readAt(sequencingGenome,3,start)
+   const observed=[...clean].map(base=>next()>=q?base:alphabet[Math.floor(next()*alphabet.length)]).join('')
+   return {clean,observed}
+ })
+}
+assert.deepEqual(sampleNoisyReads(25,.20,2),[
+ {clean:'CGT',observed:'CGT'},
+ {clean:'ACG',observed:'AGG'}
+])
+
 assert.match(magnifier,/positions\.forEach/)
 assert.match(magnifier,/magnified\.setAttribute\('transform'/)
 assert.match(magnifier,/clip-path/)
@@ -211,7 +232,152 @@ assert.match(magnifier,/cancelMove\(\)/)
 assert.match(manimSequencing,/lensView\.moveTo/)
 assert.match(sequencingView,/createGenomeLens/)
 assert.doesNotMatch(sequencingView,/lens-letter-0|lens-letter-1|lens-letter-2/)
-console.log('biologists: continuously magnified DNA and cancelable lens motion checked')
+console.log('biologists: optical substitution warning, progressive reads, and cancelable lens motion checked')
+
+// The sequencing flight transfers the same circular read into the
+// observed-data pile; it must not add separate square read tiles.
+const manimView=readFileSync(new URL('../components/BioManimSequencing.vue',import.meta.url),'utf8')
+assert.match(sequencingView,/const observedRows=computed/)
+assert.match(sequencingView,/async function transferObserved\(record\)/)
+assert.match(sequencingView,/\.cloud-read\.awaiting\{visibility:hidden\}/)
+assert.match(sequencingView,/:class="\{awaiting:handoffId===r\.id\}"/)
+assert.match(sequencingView,/@handoff="acceptHandoff"/)
+// The flying capsule and its landed cloud counterpart must use identical
+// HTML/CSS rather than swapping to subtly different SVG text and circles.
+assert.match(sequencingView,/class="cloud-capsule"/)
+assert.match(sequencingView,/<foreignObject class="cloud-capsule"/)
+assert.match(sequencingView,/class="sampled-pill cloud-pill"/)
+assert.match(sequencingView,/class="sample-slot filled"/)
+assert.match(sequencingView,/target\?\.querySelector\('\.cloud-capsule'\)/)
+assert.match(sequencingView,/void nextTick\(\(\)=>removeFlights\(\)\)/)
+assert.doesNotMatch(sequencingView,/await animation\.finished\.catch\(\(\)=>\{\}\)\s+removeFlights\(\)/)
+assert.doesNotMatch(sequencingView,/class="observed-base"|class="read-back"/)
+// One unordered cloud with stable random placement; overlaps are allowed.
+assert.match(sequencingView,/function readPose\(id\)/)
+assert.match(sequencingView,/const cloudPositions=new Map\(\)/)
+assert.match(sequencingView,/weightedCloudPose\(\[\.\.\.cloudPositions\.values\(\)\],id\)/)
+assert.match(sequencingView,/cloudPositions\.clear\(\)/)
+const {weightedCloudPose,cloudOverlap}=await import('../lib/bio-read-cloud.mjs')
+const {rng:cloudRng}=await import('../lib/assembly-model.mjs')
+const weighted=[],uniform=[]
+for(let id=1;id<=20;id++){
+  const pose=weightedCloudPose(weighted,id)
+  assert.deepEqual(pose,weightedCloudPose(weighted,id),'placement should be reproducible')
+  assert.ok(pose.x>=100&&pose.x<=320&&pose.y>=77&&pose.y<=213,'read inside cloud interior')
+  weighted.push(pose)
+  const random=cloudRng((Math.imul(id>>>0,0x9e3779b1)^0xb5297a4d)>>>0)
+  const theta=2*Math.PI*random(),radius=Math.sqrt(random())
+  uniform.push({x:210+110*radius*Math.cos(theta),
+    y:145+68*radius*Math.sin(theta),angle:48*random()-24})
+}
+const overlapTotal=(poses,n)=>poses.slice(0,n).reduce((score,pose,i)=>
+  score+cloudOverlap(poses.slice(0,i),pose),0)
+assert.ok(overlapTotal(weighted,8)<.7*overlapTotal(uniform,8),
+  'Weighted placement should reduce early crowding')
+assert.ok(overlapTotal(weighted,20)>0,'Overlap must remain possible')
+console.log('biologists: soft-weighted unordered cloud disperses early reads and permits overlap')
+assert.match(sequencingView,/const observedTransform=id=>/)
+assert.doesNotMatch(sequencingView,/const observedAngle=id=>readPose\(id\)\.angle/)
+assert.match(sequencingView,/const angle=matrix\?Math\.atan2\(matrix\.b,matrix\.a\)/)
+assert.match(sequencingView,/v-for="r in observedRows"/)
+assert.match(sequencingView,/:style="\{transform:observedTransform\(r\.id\)\}"/)
+assert.match(sequencingView,/class="observed-cloud"/)
+assert.match(sequencingView,/class="cloud-shape"/)
+assert.match(sequencingView,/class="sampled-pill"/)
+assert.match(sequencingView,/class="sample-slot"/)
+assert.match(sequencingView,/const capsule=source.cloneNode\(true\)/)
+assert.match(sequencingView,/const matrix=!props\.likelihood&&background\.getScreenCTM\?\.\(\)/)
+assert.match(sequencingView,/new DOMPoint\(bounds\.x\+bounds\.width\/2,bounds\.y\+bounds\.height\/2\)\.matrixTransform\(matrix\)/)
+assert.match(sequencingView,/const intrinsicWidth=source\.offsetWidth/)
+assert.match(sequencingView,/const startScale=from\.width\/intrinsicWidth/)
+assert.match(sequencingView,/const endScale=matrix/)
+assert.match(sequencingView,/Math\.hypot\(matrix\.a,matrix\.b\)\*bounds\.width\/intrinsicWidth/)
+assert.match(sequencingView,/const angle=matrix\?Math\.atan2\(matrix\.b,matrix\.a\)/)
+assert.match(sequencingView,/scale\('\+startScale\+'\)'/)
+assert.match(sequencingView,/scale\('\+endScale\+'\)'/)
+assert.match(sequencingView,/base\.style\.animation='none'/)
+assert.match(sequencingView,/<BioBases :sequence="r\.observed" :size="25"\/>/)
+assert.match(sequencingView,/\.factor :deep\(\.bio-bases\)\{box-sizing:border-box;width:93px;height:40px/)
+assert.doesNotMatch(sequencingView,/const scaleX=|const scaleY=|scale\('\+scaleX\+/,
+  'A sequenced read must never stretch independently along its two axes')
+assert.match(sequencingView,/const lensExit=lens\.moveTo\(-65,330,\.58\)/)
+assert.match(sequencingView,/const handoff=transferObserved\(record\)/)
+assert.match(sequencingView,/await Promise\.all\(\[lensExit,handoff\]\)/)
+assert.match(manimSequencing,/const lensExit=lensView\.moveTo\(-75,370/)
+assert.match(manimSequencing,/const handoff=onHandoff\(record\)/)
+assert.match(manimSequencing,/await Promise\.all\(\[lensExit,handoff\]\)/)
+assert.doesNotMatch(sequencingView,/cloudSlots|cloudOrder|observedClouds|cloud-viewport|cloud-sheet|readList|onReadListScroll|scrollTop|overflow-y:auto/)
+assert.doesNotMatch(sequencingView,/Only the read strings are given to the assembler/)
+assert.doesNotMatch(manimSequencing,/label\(genome\.length\+' equally likely starts'/)
+assert.match(sequencingView,/transform:translateY\(-24px\)/)
+assert.match(manimSequencing,/moveTo\(\[-2\.7,\.46,0\]\)/)
+assert.match(manimSequencing,/onScanned\(record\.id,scanIndex\+1\)/)
+assert.match(manimView,/@scanned|onScanned:|emit\('scanned'/)
+assert.doesNotMatch(sequencingView,/class="read-list"|class="read-index"/)
+assert.doesNotMatch(sequencingView,/<svg viewBox="0 0 120 55"/)
+assert.doesNotMatch(sequencingView,/class="read"><BioBases :sequence="r\.observed"/)
+const overlapCloud=readFileSync(new URL('../components/BioOverlap.vue',import.meta.url),'utf8')
+assert.match(overlapCloud,/class="cloud-read-back"/)
+assert.match(overlapCloud,/r="12\.5"/)
+console.log('biologists: shared scattered cloud layout, white read cards, and circular bases checked')
+
+// Read styling is an intentional common vocabulary across the whole talk:
+// one white capsule contains circular colored bases. The source genome
+// itself stays a circle of bases without a read backing.
+const readComponents=[
+  'BioBases.vue',
+  'BioOverlap.vue',
+  'BioBridge.vue',
+  'BioNotSoGreedy.vue',
+  'BioLikelihood.vue',
+  'BioFrequencies.vue',
+  'BioInfiniteAmbiguity.vue'
+].map(name=>[name,readFileSync(new URL('../components/'+name,import.meta.url),'utf8')])
+for(const [name,component] of readComponents){
+ assert.match(component,/#f7fbff/,name+' lacks white read backing')
+ assert.match(component,/<circle|border-radius:50%/,name+' lacks circular nucleotides')
+}
+const nsgRead=readComponents.find(([name])=>name==='BioNotSoGreedy.vue')[1]
+assert.match(nsgRead,/\.read\{display:flex;gap:2px;padding:4px 5px;background:#f7fbff/)
+assert.match(nsgRead,/node\.word[^]*<circle :cx="/)
+const repeatRead=readComponents.find(([name])=>name==='BioBridge.vue')[1]
+assert.match(repeatRead,/class="read-back"/)
+assert.match(repeatRead,/v-for="id in repeatSelected"[^]*<circle :cx=/)
+const otherRead=readComponents.find(([name])=>name==='BioLikelihood.vue')[1]
+assert.match(otherRead,/class="observed-read"[^]*fill="#f7fbff"/)
+const frequencyRead=readComponents.find(([name])=>name==='BioFrequencies.vue')[1]
+assert.match(frequencyRead,/transform="translate\(259 -11\)"[^]*<circle v-for=/)
+const infiniteRead=readComponents.find(([name])=>name==='BioInfiniteAmbiguity.vue')[1]
+assert.match(infiniteRead,/fill="#f7fbff"[^]*<circle v-for=/)
+const shortLongSlide=bioDeck.slice(bioDeck.indexOf('# Are longer noisy reads worse?'))
+assert.match(shortLongSlide,/<BioBases sequence="AC" :size="47"\/>/)
+assert.match(shortLongSlide,/<BioBases sequence="ACGT" :size="47"\/>/)
+assert.match(bioDeck,/# How does sequencing work\?\s*\n\s*<BioSequencing \/>/)
+assert.doesNotMatch(bioDeck,/# What exactly did we observe\?/)
+assert.match(bioDeck,/<!--\s*\nWe sequence fragments\. The genome itself is hidden\./)
+assert.doesNotMatch(sequencingView,/>SAMPLED READ<|>SAMPLED READ\s*</)
+console.log('biologists: read capsules unified across presentation; opening text moved to notes')
+assert.match(manimView,/onHandoff:record=>new Promise/)
+const sequencingScene=manimSequencing.split('export function makeOverlapScene')[0]
+assert.doesNotMatch(sequencingScene,/new Arrow\(/)
+assert.match(sequencingScene,/const handoff=onHandoff\(record\)/)
+assert.match(sequencingScene,/const handoff=onHandoff\(record\)/)
+assert.match(sequencingScene,/onScanned\(record\.id,scanIndex\+1\)/)
+assert.match(sequencingScene,/const handoff=onHandoff\(record\)/)
+// The likelihood benchmark reuses the same three empty circles and
+// moves the completed capsule into the probability column before scoring.
+assert.match(sequencingView,/const factorRows=computed\(/)
+assert.match(sequencingView,/:data-read-id="r\.id"/)
+assert.match(sequencingView,/class="factor"[^]*:class="\{pending:handoffId===r\.id,awaiting:/)
+assert.match(sequencingView,/v-if="pending" ref="samplePill"/)
+assert.match(sequencingView,/const background=props\.likelihood\s*\? target\?\.querySelector\('\.bio-bases'\)/)
+assert.match(sequencingView,/\.factor\.awaiting :deep\(\.bio-bases\)\{visibility:hidden\}/)
+assert.match(sequencingView,/\.factor\.pending > :not\(:first-child\)\{visibility:hidden\}/)
+assert.match(sequencingView,/if\(pending\.value\?\.id===record\.id\)transferSettled\.value=record\.id/)
+assert.match(manimSequencing,/await Promise\.all\(\[lensExit,handoff\]\)[^]*if\(record\.likelihood\)/)
+assert.doesNotMatch(manimSequencing,/const destination=\[1\.6\+scanIndex\*\.9/)
+console.log('biologists: circular read capsule fills and transfers into likelihood factor before scoring')
+console.log('biologists: circular observed reads, handoff animation and removed arrow checked')
 
 // Presenter parameterization: q is the probability of uniform replacement,
 // which can redraw the original nucleotide with probability 1/4. Its forced

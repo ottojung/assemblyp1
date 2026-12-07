@@ -8,7 +8,11 @@ defineProps({ sequence: {type:String,required:true}, size:{type:Number,default:3
   </span>
 </template>
 <style scoped>
-.bio-bases{display:inline-flex;gap:3px;vertical-align:middle;white-space:nowrap}
-.bio-bases>span{display:inline-grid;place-items:center;width:var(--base-size);height:var(--base-size);border-radius:6px;color:#102334;font:700 calc(var(--base-size)*.61)/1 ui-monospace,monospace}
-.bio-bases .changed{outline:3px solid #f7f9fc;outline-offset:2px}
+/* One read = one white backing containing colored circular nucleotides. */
+.bio-bases{display:inline-flex;gap:3px;vertical-align:middle;white-space:nowrap;
+  align-items:center;padding:4px 5px;border-radius:9px;background:#f7fbff;
+  border:1.5px solid #d2dfe7;box-shadow:0 2px 3px #091b2b55}
+.bio-bases>span{display:inline-grid;place-items:center;width:var(--base-size);height:var(--base-size);
+  border-radius:50%;color:#102334;font:700 calc(var(--base-size)*.61)/1 ui-monospace,monospace}
+.bio-bases .changed{outline:3px solid #f4bf66;outline-offset:2px}
 </style>

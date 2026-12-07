@@ -64,7 +64,8 @@ function flight(baseIndex,read){
    <text x="110" y="101" text-anchor="middle" class="muted">8 bases</text>
    <text x="110" y="186" text-anchor="middle" class="heading">{{limit?'Exact read distribution':collecting?'Sequencing read '+(n+1):n+' read'+(n===1?'':'s')+' collected'}}</text>
    <g v-if="!collecting&&!limit&&latestRead" transform="translate(72 208)">
-     <rect v-for="(base,j) in latestRead.word" :key="'r'+j" :x="j*17" width="15" height="17" rx="3" :fill="colors[base]"/>
+     <rect x="-5" y="-5" width="58" height="27" rx="7" fill="#f7fbff" stroke="#d2dfe7" stroke-width="1.2"/>
+     <circle v-for="(base,j) in latestRead.word" :key="'r'+j" :cx="j*17+7.5" cy="8.5" r="7.5" :fill="colors[base]"/>
      <text v-for="(base,j) in latestRead.word" :key="'t'+j" :x="j*17+7.5" y="12" class="tiny-base">{{base}}</text>
    </g>
    <text x="110" y="289" class="muted" text-anchor="middle">{{limit?'Population frequencies':'One read added at a time'}}</text>
@@ -73,7 +74,8 @@ function flight(baseIndex,read){
    <text x="568" y="18" class="heading" text-anchor="middle">{{limit?'Exact share':'Count'}}</text>
    <g v-for="(w,i) in words" :key="w" :transform="'translate(0 '+rowY(i)+')'">
     <g transform="translate(259 -11)">
-     <rect v-for="(base,j) in w" :key="'r'+j" :x="j*22" width="20" height="22" rx="4" :fill="colors[base]"/>
+     <rect x="-5" y="-4" width="72" height="30" rx="7" fill="#f7fbff" stroke="#d2dfe7" stroke-width="1.3"/>
+     <circle v-for="(base,j) in w" :key="'r'+j" :cx="j*22+10" cy="11" r="10" :fill="colors[base]"/>
      <text v-for="(base,j) in w" :key="'t'+j" :x="j*22+10" y="16" class="base">{{base}}</text>
     </g>
     <rect x="335" y="-8" width="205" height="16" rx="4" fill="#294255"/>
@@ -95,7 +97,7 @@ function flight(baseIndex,read){
    <text v-else x="710" y="101" text-anchor="middle" class="muted">Waiting for first read</text>
    <g v-if="nextRead" :key="phase">
     <g v-for="(base,j) in nextRead.word" :key="phase+'-'+j" class="flying" :style="flight(j,nextRead)">
-     <rect x="-10" y="-10" width="20" height="20" rx="4" :fill="colors[base]"/>
+     <circle r="10" :fill="colors[base]"/>
      <text y="5" class="base">{{base}}</text>
     </g>
    </g>

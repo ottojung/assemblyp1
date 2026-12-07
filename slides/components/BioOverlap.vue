@@ -36,9 +36,10 @@ function transform(id){
       <path d="M575 78 H671 M615 135 H671" stroke="#a9bed0" stroke-dasharray="3 4" fill="none"/>
     </g>
     <g v-for="r in cloud" :key="r.id" :class="['read',{'selected':selected.includes(r.id)&&phase>=1,'dim':!selected.includes(r.id)&&phase>=1}]" :style="{transform:transform(r.id)}">
-      <rect x="-4" y="-4" width="89" height="36" rx="7" class="selection" fill="none" stroke="#f4bf66" stroke-width="1.8"/>
+      <rect x="-6" y="-6" width="93" height="40" rx="9" class="cloud-read-back"/>
+      <rect x="-6" y="-6" width="93" height="40" rx="9" class="selection" fill="none" stroke="#f4bf66" stroke-width="1.8"/>
       <g v-for="(base,i) in r.word" :key="i">
-        <rect :x="i*28" y="0" width="25" height="28" rx="4" :fill="colors[base]"/>
+        <circle :cx="i*28+12.5" cy="14" r="12.5" :fill="colors[base]"/>
         <text :x="i*28+12.5" y="20" class="base">{{base}}</text>
       </g>
     </g>
@@ -60,7 +61,7 @@ function transform(id){
 .overlap{text-align:center}.overlap svg{width:100%;height:290px;display:block}
 .hint{font:500 19px Arial,sans-serif;fill:#a9bed0}.match{font:600 15px Arial,sans-serif}
 .base{font:700 17px ui-monospace,monospace;fill:#102334;text-anchor:middle}.assembled-base{font:700 23px ui-monospace,monospace;fill:#102334;text-anchor:middle}
-.read{transition:transform 1.5s ease-in-out,opacity .6s;transform-origin:0 0}.read.dim{opacity:.35}.selection{opacity:0;transition:opacity .35s}.selected .selection{opacity:1}.fade{transition:opacity .6s}
+.read{transition:transform 1.5s ease-in-out,opacity .6s;transform-origin:0 0}.read.dim{opacity:.35}.cloud-read-back{fill:#f7fbff;stroke:#d2dfe7;stroke-width:1.5}.selection{opacity:0;transition:opacity .35s}.selected .selection{opacity:1}.fade{transition:opacity .6s}
 .explanation{font-size:20px;color:#eaf1f8;min-height:29px;margin:1px 0 9px!important}.actions{display:flex;justify-content:center;gap:10px}
 button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:7px 13px;font-size:15px}button:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.read,.selection,.fade{transition:none}}

@@ -7,6 +7,7 @@ export const pacing = Object.freeze({
   magnifierArrival: .24,
   magnifierStep: .44,
   magnifierHold: .12,
+  misreadHold: 1.2, // Keep the incorrect letter and exclamation visible before recording.
   magnifierExit: .58,
   extraction: .95,
   beforeNoise: .65,

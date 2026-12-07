@@ -35,23 +35,26 @@ function transform(id,side=0){
       </g>
     </g>
     <g v-for="r in cloud" :key="'source'+r.id" :class="['read',{picked:repeatSelected.includes(r.id)&&phase===1,dim:!repeatSelected.includes(r.id)&&phase===1,vanished:!repeatSelected.includes(r.id)&&phase>=2}]" :style="{transform:transform(r.id)}">
-      <rect x="-4" y="-4" width="89" height="36" rx="7" class="selection" fill="none" stroke="#f4bf66" stroke-width="1.8"/>
+      <rect x="-6" y="-6" width="93" height="40" rx="9" class="read-back"/>
+      <rect x="-6" y="-6" width="93" height="40" rx="9" class="selection" fill="none" stroke="#f4bf66" stroke-width="1.8"/>
       <g v-for="(base,i) in r.word" :key="i">
-        <rect :x="i*28" width="25" height="28" rx="4" :fill="colors[base]"/>
+        <circle :cx="i*28+12.5" cy="14" r="12.5" :fill="colors[base]"/>
         <text :x="i*28+12.5" y="20" class="base">{{base}}</text>
       </g>
     </g>
     <g v-for="id in repeatSelected" :key="'copy'+id" :class="['read',{vanished:phase<2}]" :style="{transform:transform(id,1)}">
+      <rect x="-6" y="-6" width="93" height="40" rx="9" class="read-back"/>
       <g v-for="(base,i) in cloud[id].word" :key="i">
-        <rect :x="i*28" width="25" height="28" rx="4" :fill="colors[base]"/>
+        <circle :cx="i*28+12.5" cy="14" r="12.5" :fill="colors[base]"/>
         <text :x="i*28+12.5" y="20" class="base">{{base}}</text>
       </g>
     </g>
     <g v-for="(contexts,side) in arrangements" :key="'result'+side" class="fade" :opacity="phase>=3?1:0">
       <g v-for="(word,group) in contexts" :key="group" :transform="'translate('+(207+side*415)+' '+(77+group*119)+')'">
+        <rect x="-5" y="-5" :width="word.length*30+5" height="41" rx="9" class="read-back"/>
         <rect x="27" y="-4" width="87" height="39" rx="5" fill="none" stroke="#f4bf66" stroke-width="1.5" stroke-dasharray="4 3"/>
         <g v-for="(base,i) in word" :key="i">
-          <rect :x="i*30" width="27" height="31" rx="4" :fill="colors[base]"/>
+          <circle :cx="i*30+13.5" cy="15.5" r="13.5" :fill="colors[base]"/>
           <text :x="i*30+13.5" y="22" class="base">{{base}}</text>
         </g>
       </g>
@@ -66,6 +69,7 @@ function transform(id,side=0){
 .repeat-demo{text-align:center}.repeat-demo svg{width:100%;height:290px;display:block}
 .hint{font:500 19px Arial,sans-serif;fill:#a9bed0}.heading{font:700 17px Arial,sans-serif;fill:#eaf1f8}.base{font:700 17px ui-monospace,monospace;fill:#102334;text-anchor:middle}.valid{font:700 15px Arial,sans-serif;fill:#48d3ae}
 .overlap-mark{fill:#f4bf66;fill-opacity:.05;stroke:#f4bf66;stroke-width:1.4;stroke-dasharray:4 3}
+.read-back{fill:#f7fbff;stroke:#d2dfe7;stroke-width:1.5}
 .read{transition:transform 1.5s ease-in-out,opacity .55s;transform-origin:0 0}.dim{opacity:.35}.vanished{opacity:0}.selection{opacity:0;transition:opacity .3s}.picked .selection{opacity:1}.fade{transition:opacity .6s}
 .caption{font-size:19px;color:#eaf1f8;min-height:29px;margin:1px 0 9px!important}.actions{display:flex;justify-content:center;gap:10px}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:7px 13px;font-size:15px}button:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.read,.selection,.fade{transition:none}}

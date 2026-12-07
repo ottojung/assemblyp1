@@ -31,15 +31,18 @@ uniform-start, known-length model is deliberate, not the complete HIV sequencing
 
 ---
 
-# What exactly did we observe?
-
-We sequence fragments. The genome itself is hidden.
+# How does sequencing work?
 
 <BioSequencing />
 
 <!--
-Watch the eight-base genome being sampled. The observed pile is updated
-only when a complete read arrives. Show wraparound reads and repetitions.
+We sequence fragments. The genome itself is hidden.
+Watch the eight-base genome being sampled. The sampled read's circular
+bases fly into the observed-data pile when the magnifier exits; they
+remain there as the next reads arrive. Show wraparound and repetitions.
+Explain aloud that there are eight equally likely start positions, and only
+the read strings (not their source locations) are given to the assembler.
+Reads form one unordered cloud: placements are random and overlap is fine.
 Every draw is uniform with replacement. Starting positions are not observed. Paper §1–2.
 -->
 
@@ -148,8 +151,7 @@ rotation classes and zero-one reconstruction loss, an ML maximizer
 minimizes prior-averaged error at each sample size; other priors lead
 to MAP. Here we calculate a likelihood for one candidate.
 Illustrative draws from the known candidate ACGTACGA. ACG has two
-possible starts; CGT and AAC each have one. After each read arrives, highlight all matching read spans, then record its
-probability factor. The likelihood of the ordered observations is the product of their probabilities under this candidate,
+possible starts; CGT and AAC each have one. The white capsule starts with three empty circles, fills one base at a time as the lens scans, and flies intact into the probability column after the lens exits. Then highlight all matching read spans before recording the probability factor. The likelihood of the ordered observations is the product of their probabilities under this candidate,
 not the probability that the candidate itself is true. For an unordered
 sample the multinomial factor is candidate-independent.
 -->
@@ -266,8 +268,12 @@ we do not need to present it here. Paper §4.
 Use the uniform-random-replacement model. At rate q, each base is left
 as it was with probability 1-q, otherwise randomly drawn from all four
 letters, including the original. So the actual mismatch rate is 3q/4.
-When a read has no substitutions the label reads “No error”; when one
-or more bases differ, they transform in place. No separate read row.
+Describe the distinction between the underlying true genome and what
+the magnifying glass *perceives*. A misread letter appears inside the lens
+with an exclamation mark before entering the white read capsule.
+The complete capsule flies into the same single unordered observed-read cloud.
+Only observed read strings are available to the assembler; the positions
+within the cloud are deliberately random, not sequencing coordinates.
 This is the paper's forced-substitution channel with epsilon = 3q/4,
 restricted to epsilon in [0,3/4]. Independent errors across bases and
 reads; not indels, platform-specific errors, or unknown error rates.

@@ -36,6 +36,17 @@ export function createGenomeLens(host,genome,{
       'font-size':baseRadius*1.08,fill:'#102334'},magnified)
     letter.textContent=genome[i]
   })
+  // Perceived substitutions exist only in the optical view. The true
+  // genome beneath the lens stays unchanged. This is the sequencer reading
+  // the wrong nucleotide, not a mutation of the source DNA.
+  const misread=el('g',{'data-bio-misread':'true',display:'none'},magnified)
+  const misreadHalo=el('circle',{r:baseRadius+3,fill:'none',
+    stroke:'#ffdf7c','stroke-width':3},misread)
+  const misreadDisk=el('circle',{r:baseRadius,fill:'#f2ae68'},misread)
+  const misreadText=el('text',{x:0,y:baseRadius*.40,'text-anchor':'middle',
+    'font-family':'Arial, sans-serif','font-weight':'750',
+    'font-size':baseRadius*1.08,fill:'#102334'},misread)
+  const warning=el('g',{'data-bio-error-warning':'true',display:'none'},svg)
   // The optics remain the actual magnified DNA. Separate decorative layers
   // make the surrounding instrument read as glass, metal, and a real grip.
   const metalId='bio-lens-metal-'+nextId
@@ -88,7 +99,31 @@ export function createGenomeLens(host,genome,{
     fill:'none',stroke:'#fff1cd','stroke-width':1.7,'stroke-linecap':'round',opacity:'.55'},hardware)
   el('ellipse',{cx:-arcR*.43,cy:-arcR*.59,rx:5.5,ry:2.0,
     fill:'#ffffff',opacity:'.4',transform:'rotate(-40)'},hardware)
+  // Render the badge above the chrome (the rim is appended after its group).
+  svg.appendChild(warning)
+  // Pin the warning over the upper-right edge of the glass, above the
+  // chrome and lens contents. A little overlap makes the error unmistakable.
+  const badge=el('g',{transform:`translate(${lensRadius*.82} ${-lensRadius*.82})`},warning)
+  el('circle',{r:14,fill:'#fbbf56',stroke:'#612e12','stroke-width':2.2},badge)
+  const mark=el('text',{x:0,y:9,'text-anchor':'middle',
+    'font-family':'Arial, sans-serif','font-size':27,'font-weight':900,
+    fill:'#572711'},badge)
+  mark.textContent='!'
   let x=-100,y=-100,frame=0,disposed=false,finishMove=null
+  function showMisread(index,observed){
+    if(disposed)return
+    if(observed===genome[index])return clearMisread()
+    const [px,py]=positions[index]
+    misread.setAttribute('transform',`translate(${px} ${py})`)
+    misreadDisk.setAttribute('fill',colors[observed])
+    misreadText.textContent=observed
+    misread.setAttribute('display','')
+    warning.setAttribute('display','')
+  }
+  function clearMisread(){
+    misread.setAttribute('display','none')
+    warning.setAttribute('display','none')
+  }
   function setPosition(nx,ny){
     if(disposed)return
     x=nx;y=ny
@@ -96,6 +131,7 @@ export function createGenomeLens(host,genome,{
     magnified.setAttribute('transform',
       `translate(${x} ${y}) scale(${zoom}) translate(${-x} ${-y})`)
     hardware.setAttribute('transform',`translate(${x} ${y})`)
+    warning.setAttribute('transform',`translate(${x} ${y})`)
   }
   // Entry and exit are real translations, with no fade-to-blank.
   // Always settle canceled movement promises, including on hot reload.
@@ -121,7 +157,7 @@ export function createGenomeLens(host,genome,{
       frame=requestAnimationFrame(tick)
     })
   }
-  return {setPosition,moveTo,dispose(){
+  return {setPosition,moveTo,showMisread,clearMisread,dispose(){
     disposed=true;cancelMove();svg.remove()
     if(changePosition)host.style.position=previousPosition
   }}

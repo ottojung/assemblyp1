@@ -52,9 +52,12 @@ const edges=graphEdges.map(({from,to})=>({
       :stroke="edge.left?'#6eafff':'#48d3ae'" stroke-width="3" stroke-linecap="round"
       :marker-end="edge.left?'url(#nsg-arrow-blue)':'url(#nsg-arrow-teal)'"/>
     <g v-for="node in nodes" :key="node.word" :transform="'translate('+node.x+' '+node.y+')'">
-     <rect x="-30" y="-19" width="60" height="38" rx="9" fill="#29465d"
-       :stroke="node.word==='ACG'?'#f4bf66':'#849db1'" :stroke-width="node.word==='ACG'?3:1.6"/>
-     <text y="6" text-anchor="middle" class="node-label">{{node.word}}</text>
+     <rect x="-30" y="-19" width="60" height="38" rx="9" fill="#f7fbff"
+       :stroke="node.word==='ACG'?'#f4bf66':'#d2dfe7'" :stroke-width="node.word==='ACG'?3:1.6"/>
+     <g v-for="(base,j) in node.word" :key="j">
+       <circle :cx="-18+j*18" r="8.5" :fill="colors[base]"/>
+       <text :x="-18+j*18" y="5" text-anchor="middle" class="node-label">{{base}}</text>
+     </g>
     </g>
    </svg>
    <div class="minor">Arrows join matching two-base overlaps</div>
@@ -79,10 +82,11 @@ const edges=graphEdges.map(({from,to})=>({
 .stage h3{font:700 18px Arial,sans-serif;color:#eaf1f8;margin:0 0 9px}
 .arrow{font-size:27px;color:#48d3ae}
 .read-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 5px;justify-items:center;margin:39px 0 44px}
-.read{display:flex;gap:2px}
-.base{width:23px;height:27px;border-radius:4px;color:#102334;display:grid;place-items:center;font:750 17px Arial,sans-serif}
+.read{display:flex;gap:2px;padding:4px 5px;background:#f7fbff;
+ border:1.5px solid #d2dfe7;border-radius:9px;box-shadow:0 2px 3px #091b2b55}
+.base{width:25px;height:25px;border-radius:50%;color:#102334;display:grid;place-items:center;font:750 17px Arial,sans-serif}
 .graph-stage svg{display:block;width:100%;height:258px}
-.node-label{font:700 17px ui-monospace,monospace;fill:#eef7ff}
+.node-label{font:700 14px ui-monospace,monospace;fill:#102334}
 .minor{font:500 13px Arial,sans-serif;color:#a9bed0;line-height:1.35}
 .genome-stage :deep(svg){width:100%;height:224px;display:block}
 .genome-string{font:700 17px ui-monospace,monospace;color:#eaf1f8;margin-top:0}
