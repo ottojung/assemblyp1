@@ -98,7 +98,7 @@ export const populationMLE=maximumLikelihoodGenome(truthCounts)
 // useful (but statistically possible) path through several wrong MLEs.
 // A single fixed seed keeps the slide deterministic; it draws AAA a little
 // more often than average, so the wrong genome from the previous slide leads for a while.
-export const oneReadSeeds=[307]
+export const oneReadSeeds=[12513]
 export const oneReadTotal=192
 function oneReadExperiment(seed){
  const next=rng(seed), stream=[]

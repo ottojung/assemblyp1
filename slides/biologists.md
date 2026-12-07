@@ -242,9 +242,9 @@ The source genome is unchanged from the previous counterexample.
 Every read comes from a uniform random circular start. The right-hand
 genome is the exact ML winner among all 8,230 rotation classes, including
 the true genome; ties are displayed without implying unique recovery.
-The sample is fixed (seed 307), so the slide plays identically every time; it
-draws AAA a little more often than average. The displayed MLE changes at
-reads 2 and 13, then becomes uniquely the true genome at read 44. The
+The sample is fixed (seed 12513), so the slide plays identically every time; it
+draws AAA a little more often than average. The first read is AAA (most likely genome: all A's). The competitor AAAACACC then keeps retaking
+the lead, and the true genome becomes the unique winner for good at read 56. The
 display never pretends that the empirical frequencies must already
 match the population frequencies at that moment. Sequencing then
 continues individually through 192 reads. After read one and read two,
