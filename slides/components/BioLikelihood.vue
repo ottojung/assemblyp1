@@ -20,7 +20,9 @@ const maxBar=computed(()=>Math.max(1,relative.value))
 function complete(token){
  if(token!==serial||phase.value!=='compare')return
  step.value++;phase.value='idle';scanned.value=0
- schedule(step.value===reads.length?9000:1700)
+ // After the last read the animation stops and waits for Play or Reset.
+ if(step.value===reads.length){stop();return}
+ schedule(1700)
 }
 function land(token){
  if(token!==serial||phase.value!=='flight')return
@@ -51,7 +53,7 @@ async function scanRead(token){
    if(!reducedMotion())await pause((pacing.extraction/3+pacing.magnifierHold)*1000)
    if(!valid())return
   }
-  await lens.moveTo(-85,375,reducedMotion()?.001:pacing.magnifierExit)
+  await lens.moveTo(-300,700,reducedMotion()?.001:pacing.magnifierExit*1.6)
   if(!valid())return
   land(token)
  }catch(error){

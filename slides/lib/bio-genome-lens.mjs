@@ -110,7 +110,6 @@ export function createGenomeLens(host,genome,{
     if(disposed||observed===genome[index]||misreads.has(index))return
     const [px,py]=positions[index]
     const group=el('g',{'data-bio-misread':'true'},magnified)
-    el('circle',{cx:px,cy:py,r:baseRadius+3,fill:'none',stroke:'#ffdf7c','stroke-width':3},group)
     el('circle',{cx:px,cy:py,r:baseRadius,fill:colors[observed]},group)
     const t=el('text',{x:px,y:py+baseRadius*.40,'text-anchor':'middle',
       'font-family':'Arial, sans-serif','font-weight':'750',

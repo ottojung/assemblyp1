@@ -84,7 +84,7 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
       }
       // Lens exit and complete-capsule transfer begin together, rather
       // than waiting for the lens to disappear before moving the read.
-      const lensExit=lensView.moveTo(-75,370,reducedMotion?.001:pacing.magnifierExit)
+      const lensExit=lensView.moveTo(-300,700,reducedMotion?.001:pacing.magnifierExit*1.6)
       const handoff=onHandoff(record)
       await Promise.all([lensExit,handoff])
       if(!valid())return false
