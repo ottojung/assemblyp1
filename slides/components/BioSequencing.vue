@@ -114,7 +114,7 @@ async function acceptHandoff(record,resolve){
 let fallbackLens=null,lensGeneration=0
 // Preserve the clean example; noisy seed 25 yields a visible mismatch on read 2.
 const seed=props.noisy?25:17
-let next=rng(seed), timer=null, serial=0, nextCycleAt=0
+let next=rng(seed), timer=null, serial=0, nextCycleAt=0, nextSampleAt=0
 const records=ref([]), count=ref(0), running=ref(false), errorRate=ref(.20)
 const manimReady=ref(false), useManim=ref(false)
 // The larger SVG fallback must not flash before the animated scene has loaded.
@@ -175,6 +175,7 @@ function arrived(id){
   const record=pending.value
   if(!record||record.id!==id)return
   count.value++
+  nextSampleAt=performance.now()+pacing.sampleGap
   records.value=[...records.value,record]
   pending.value=null;handoffId.value=null;transferSettled.value=null
   // Swap the flying capsule for the identical settled one after the DOM
@@ -226,7 +227,7 @@ function sample(manual=false){
 }
 let stopWaiting=null
 function stop(){stopWaiting?.();stopWaiting=null;if(timer!==null)clearInterval(timer);timer=null;running.value=false}
-function start(){stop();running.value=true;timer=setInterval(sample,props.likelihood?pacing.likelihoodSampling:pacing.sampling);sample()}
+function start(){stop();running.value=true;nextSampleAt=0;timer=setInterval(()=>{if(performance.now()>=nextSampleAt)sample()},100);sample()}
 // Begin only once the animated renderer is ready (or has failed), so the first
 // read is not drawn by the larger SVG fallback and then replaced by a smaller genome.
 function startWhenRendererChecked(){
