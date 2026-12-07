@@ -39,13 +39,7 @@ export function createGenomeLens(host,genome,{
   // Perceived substitutions exist only in the optical view. The true
   // genome beneath the lens stays unchanged. This is the sequencer reading
   // the wrong nucleotide, not a mutation of the source DNA.
-  const misread=el('g',{'data-bio-misread':'true',display:'none'},magnified)
-  const misreadHalo=el('circle',{r:baseRadius+3,fill:'none',
-    stroke:'#ffdf7c','stroke-width':3},misread)
-  const misreadDisk=el('circle',{r:baseRadius,fill:'#f2ae68'},misread)
-  const misreadText=el('text',{x:0,y:baseRadius*.40,'text-anchor':'middle',
-    'font-family':'Arial, sans-serif','font-weight':'750',
-    'font-size':baseRadius*1.08,fill:'#102334'},misread)
+  const misreads=new Map()
   const warning=el('g',{'data-bio-error-warning':'true',display:'none'},svg)
   // The optics remain the actual magnified DNA. Separate decorative layers
   // make the surrounding instrument read as glass, metal, and a real grip.
@@ -110,18 +104,28 @@ export function createGenomeLens(host,genome,{
     fill:'#572711'},badge)
   mark.textContent='!'
   let x=-100,y=-100,frame=0,disposed=false,finishMove=null
+  // The sequencer's mistaken letter is placed in the magnified genome
+  // before the lens travels to it, so the base looks wrong from the start.
+  function previewMisread(index,observed){
+    if(disposed||observed===genome[index]||misreads.has(index))return
+    const [px,py]=positions[index]
+    const group=el('g',{'data-bio-misread':'true'},magnified)
+    el('circle',{cx:px,cy:py,r:baseRadius+3,fill:'none',stroke:'#ffdf7c','stroke-width':3},group)
+    el('circle',{cx:px,cy:py,r:baseRadius,fill:colors[observed]},group)
+    const t=el('text',{x:px,y:py+baseRadius*.40,'text-anchor':'middle',
+      'font-family':'Arial, sans-serif','font-weight':'750',
+      'font-size':baseRadius*1.08,fill:'#102334'},group)
+    t.textContent=observed
+    misreads.set(index,group)
+  }
+  // The lens shows what the sequencer perceives for the whole read from the
+  // moment it exists; the badge only flags the mistake once the lens is on it.
   function showMisread(index,observed){
     if(disposed)return
-    if(observed===genome[index])return clearMisread()
-    const [px,py]=positions[index]
-    misread.setAttribute('transform',`translate(${px} ${py})`)
-    misreadDisk.setAttribute('fill',colors[observed])
-    misreadText.textContent=observed
-    misread.setAttribute('display','')
-    warning.setAttribute('display','')
+    previewMisread(index,observed)
+    if(observed!==genome[index])warning.setAttribute('display','')
   }
   function clearMisread(){
-    misread.setAttribute('display','none')
     warning.setAttribute('display','none')
   }
   function setPosition(nx,ny){
@@ -157,7 +161,7 @@ export function createGenomeLens(host,genome,{
       frame=requestAnimationFrame(tick)
     })
   }
-  return {setPosition,moveTo,showMisread,clearMisread,dispose(){
+  return {setPosition,moveTo,previewMisread,showMisread,clearMisread,dispose(){
     disposed=true;cancelMove();svg.remove()
     if(changePosition)host.style.position=previousPosition
   }}

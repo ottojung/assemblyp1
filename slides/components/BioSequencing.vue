@@ -137,6 +137,9 @@ watch([()=>pending.value,()=>useManim.value],async ([record,manim])=>{
   lens.setPosition(330,-40)
   const current=()=>lensGeneration===generation
   const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  // The lens perceives the whole read, mistakes included, from the start.
+  if(props.noisy)for(let i=0;i<length;i++)
+    if(record.observed[i]!==record.clean[i])lens.previewMisread((record.start+i)%genome.length,record.observed[i])
   for(let i=0;i<length;i++){
     const index=(record.start+i)%genome.length
     await lens.moveTo(...points[index],i===0?.50:.52)

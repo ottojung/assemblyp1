@@ -355,27 +355,6 @@ covers arbitrary error channels or platform-specific errors.
 
 ---
 
-# Are longer noisy reads worse?
-
-<section class="bio-split">
-  <section><h3>Short read</h3><BioBases sequence="AC" :size="47"/><p>Evidence about adjacent bases.</p></section>
-  <section><h3>Long read</h3><BioBases sequence="ACGT" :size="47"/><p>The same prefix, plus extra information.</p></section>
-</section>
-
-At fixed read count and error rate, longer reads retain all shorter-read information.
-
-What matters is which positions distinguish the competing genomes, not necessarily the entire read.
-
-<!--
-Paper §7.3. Exact asymptotic strict-ML failure exponent cannot decrease
-with L at fixed G, channel and read count as sampling unit. Not fixed total
-sequenced bases or finite-sample ML success monotonicity. A distinguishing
-d-position contrast is attenuated by (1-q)^d near 100% randomization. Conservative
-full-read bound can become looser as actual information increases.
--->
-
----
-
 # A good assembly tells a good story
 
 Pretend the assembly is the real genome. **How surprised would you be by the reads we got?**

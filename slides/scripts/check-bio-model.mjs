@@ -355,9 +355,7 @@ const frequencyRead=readComponents.find(([name])=>name==='BioFrequencies.vue')[1
 assert.match(frequencyRead,/transform="translate\(259 -11\)"[^]*<circle v-for=/)
 const infiniteRead=readComponents.find(([name])=>name==='BioInfiniteAmbiguity.vue')[1]
 assert.match(infiniteRead,/fill="#f7fbff"[^]*<circle v-for=/)
-const shortLongSlide=bioDeck.slice(bioDeck.indexOf('# Are longer noisy reads worse?'))
-assert.match(shortLongSlide,/<BioBases sequence="AC" :size="47"\/>/)
-assert.match(shortLongSlide,/<BioBases sequence="ACGT" :size="47"\/>/)
+assert.doesNotMatch(bioDeck,/# Are longer noisy reads worse\?/)
 assert.match(bioDeck,/# How does sequencing work\?\s*\n\s*<BioSequencing \/>/)
 assert.doesNotMatch(bioDeck,/# What exactly did we observe\?/)
 assert.match(bioDeck,/<!--\s*\nWe sequence fragments\. The genome itself is hidden\./)
