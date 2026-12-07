@@ -53,6 +53,11 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
         baseRadius:19.5,lensRadius:40,zoom:1.85
       })
       lensView.setPosition(600,-45)
+      // A mistaken base already looks wrong in the lens while it travels there.
+      // The lens perceives the whole read, mistakes included, from the start.
+      record.noisy&&[...record.clean].forEach((_,i)=>{
+        if(record.observed[i]!==record.clean[i])lensView.previewMisread(indices[i],record.observed[i])
+      })
       const first=pixels(point(indices[0]))
       await lensView.moveTo(...first,reducedMotion?.001:pacing.magnifierArrival+pacing.magnifierStep)
       if(!valid())return false

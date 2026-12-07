@@ -7,7 +7,7 @@ const phase=ref(0), last=11
 const completed=computed(()=>Math.min(5,Math.floor(phase.value/2)))
 const extracting=computed(()=>phase.value%2===1&&phase.value<last)
 const done=computed(()=>phase.value===last)
-const {playing,toggle,next,reset}=useBioSteps(phase,last,{entry:200,interval:2300,endHold:12000,delays:[800,2100,1300,2100,1300,2100,1300,2100,1300,2100,1800]})
+const {playing,toggle,next,reset}=useBioSteps(phase,last,{entry:200,interval:2300,endHold:12000,loop:false,delays:[800,2100,1300,2100,1300,2100,1300,2100,1300,2100,1800]})
 const sorted=inventory(ambiguous[0])
 const order=ambiguous.map(windows)
 const point=(side,i)=>({x:207+415*side+57*Math.sin(i*2*Math.PI/5),y:105-57*Math.cos(i*2*Math.PI/5)})

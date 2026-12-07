@@ -16,7 +16,7 @@ const success=(n,k)=>-Math.expm1(-k*n)
 // Expanded view: the axis is scaled exactly with the rate (5 / exponent reads), so the
 // noisy curve keeps one fixed shape and only the numbers on the axis change.
 const maxReads=computed(()=>view.value==='fixed'?200:rate.value===1?2_000_000:5/exponent.value)
-const left=70,top=15,plotWidth=735,plotHeight=118
+const left=70,top=12,plotWidth=735,plotHeight=98
 const x=n=>left+plotWidth*n/maxReads.value
 const y=p=>top+plotHeight*(1-p)
 const path=k=>Array.from({length:121},(_,i)=>{
@@ -35,7 +35,7 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
    <strong>Probability of correct reconstruction</strong>
    <div class="legend"><span class="clean-key"/>Error-free <span class="noisy-key"/>With randomization</div>
  </div>
- <svg viewBox="0 0 850 194" class="probability-plot" role="img" :aria-label="'Illustrative probability of unique correct maximum-likelihood reconstruction as read count increases, at '+Math.round(rate*100)+' percent randomization'">
+ <svg viewBox="0 0 850 160" class="probability-plot" role="img" :aria-label="'Illustrative probability of unique correct maximum-likelihood reconstruction as read count increases, at '+Math.round(rate*100)+' percent randomization'">
    <g v-for="tick in yTicks" :key="'y'+tick.p">
      <line :x1="left" :x2="left+plotWidth" :y1="tick.y" :y2="tick.y" stroke="#405568" stroke-width="1"/>
      <text :x="left-12" :y="tick.y+5" class="axis-tick" text-anchor="end">{{Math.round(tick.p*100)}}%</text>
@@ -44,13 +44,14 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
      <line :x1="tick.x" :x2="tick.x" :y1="top" :y2="top+plotHeight" stroke="#304658" stroke-width="1"/>
      <text :x="tick.x" :y="top+plotHeight+24" class="axis-tick" text-anchor="middle">{{integer(tick.n)}}</text>
    </g>
+   <g v-if="rate===1" class="no-id">
+     <text :x="left+plotWidth/2" :y="top+plotHeight/2-4" text-anchor="middle">At 100% randomization, no number of reads</text>
+     <text :x="left+plotWidth/2" :y="top+plotHeight/2+20" text-anchor="middle">makes the correct genome uniquely identifiable.</text>
+   </g>
    <path :d="cleanPath" fill="none" stroke="#9baebb" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>
    <path :d="noisyPath" fill="none" stroke="#6eafff" stroke-width="5" stroke-linecap="round"/>
-   <text :x="left+plotWidth/2" y="185" class="axis-title" text-anchor="middle">Number of reads sequenced</text>
+   <text :x="left+plotWidth/2" y="152" class="axis-title" text-anchor="middle">Number of reads sequenced</text>
  </svg>
- <div class="under-graph">
-   <div v-if="rate===1" class="ninety">At <strong>100% randomization</strong>, no number of reads makes the correct genome uniquely identifiable.</div>
- </div>
  <div class="noise-control">
    <div class="view-switch" role="group" aria-label="Read-count axis range">
      <button type="button" :class="{selected:view==='fixed'}" :aria-pressed="view==='fixed'" @click="view='fixed'">0–200 reads</button>
@@ -63,7 +64,7 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
 </section>
 </template>
 <style scoped>
-.noise-exponential{max-width:905px;margin:0 auto;display:flex;flex-direction:column;gap:6px;text-align:center}
+.noise-exponential{max-width:905px;margin:0 auto;display:flex;flex-direction:column;gap:2px;text-align:center}
 .graph-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px}
 .graph-head strong{font-size:20px;color:#eaf1f8}
 .legend{display:flex;align-items:center;gap:9px;font-size:14px;color:#bacbd8}
@@ -72,12 +73,12 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
 .probability-plot{width:100%;height:auto;max-height:300px;overflow:visible}
 .axis-tick{font:14px ui-sans-serif,system-ui,sans-serif;fill:#a9bed0}
 .axis-title{font:17px ui-sans-serif,system-ui,sans-serif;fill:#dbe9f5}
-.under-graph{min-height:30px;display:grid;gap:3px;align-items:start}
+.no-id text{font:600 17px ui-sans-serif,system-ui,sans-serif;fill:#eaf1f8}
 .ninety{font-size:18px;color:#eaf1f8}
 .ninety .target{color:#6eafff;font-variant-numeric:tabular-nums}
 .subtle{font-size:14px;color:#b3c5d4;margin-left:8px}
 .small-note{font-size:13px;color:#a9bed0}
-.noise-control{display:grid;gap:6px;max-width:570px;width:100%;margin:0 auto}
+.noise-control{display:grid;gap:4px;max-width:570px;width:100%;margin:0 auto}
 .view-switch{display:flex;justify-content:center;gap:6px;margin-bottom:3px}
 .view-switch button{border:1px solid #526d82;border-radius:7px;background:#20394e;color:#eaf1f8;padding:5px 19px;font-size:14px;cursor:pointer}
 .view-switch button.selected,.view-switch button:hover{border-color:#6eafff;background:#31546b}
@@ -85,7 +86,7 @@ const integer=n=>Math.round(n).toLocaleString('en-US')
 .control-label strong{color:#6eafff;font-variant-numeric:tabular-nums}
 .noise-control input{width:100%;accent-color:#6eafff}
 .presets{display:flex;justify-content:space-between;gap:6px}
-.presets button{font-size:15px;color:#eaf1f8;background:#20394e;border:1px solid #526d82;border-radius:7px;padding:6px 12px;cursor:pointer}
+.presets button{font-size:15px;color:#eaf1f8;background:#20394e;border:1px solid #526d82;border-radius:7px;padding:4px 12px;cursor:pointer}
 .presets button.selected,.presets button:hover{border-color:#6eafff;background:#31546b}
 @media(max-width:700px){.graph-head strong{font-size:15px}.legend{font-size:11px;gap:5px}.ninety{font-size:14px}.subtle{font-size:11px}.small-note{font-size:11px}.presets button{font-size:12px;padding:6px 8px}}
 @media(prefers-reduced-motion:reduce){.probability-plot path{transition:none}}

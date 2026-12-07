@@ -60,7 +60,9 @@ export function tv(p,q) {
   return Object.keys({...p,...q}).reduce((s,k)=>s+Math.abs((p[k]||0)-(q[k]||0)),0)/2
 }
 export const witness = { truth:'AAACCACC', other:'AAAACACC', length:3,
-  reads:['AAA','AAC','ACC','CCA','CAC','CAA','AAA','AAA'] }
+  // Ordered so the true genome leads for most of the sequencing and the
+  // competitor overtakes it only on the last read (ratios .5 .25 .25 .25 .5 .5 1 2).
+  reads:['ACC','CCA','AAC','CAC','AAA','CAA','AAA','AAA'] }
 
 // Shared eight-base source for the clean and noisy sequencing demonstrations.
 export const sequencingGenome = 'ACGTACGA'
