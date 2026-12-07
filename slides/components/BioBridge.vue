@@ -29,7 +29,7 @@ const stackings=[repeatAlignments[0][0],repeatAlignments[1][0]]
 const copyIds=stackings[1].filter(id=>stackings[0].includes(id))
 const spelled=stackings.map(ids=>ids.map(i=>cloud[i].word).reduce((a,b)=>a+b.at(-1)))
 // Same style as the overlap slide: reads stacked at 1.43x, a bar, then lettered squares.
-const stackX=side=>330+side*260
+const stackX=side=>375+side*245
 const stackPos=(side,row)=>'translate('+(stackX(side)+row*40)+'px,'+(14+row*54)+'px) scale(1.43)'
 function transform(id,copy=false){
   if(phase.value<5)return 'translate(380px,0px) '+cloudTransform(id)
@@ -85,10 +85,12 @@ function hidden(id){
       </g>
       <text :x="stackX(side)+98" y="258" text-anchor="middle" :class="['verdict',side===0?'right':'wrong']">{{side===0?'✓ in the genome':'✗ not in the genome'}}</text>
     </g>
-    <text x="560" y="130" text-anchor="middle" class="or fade" :opacity="phase>=5?1:0">or</text>
+    <text x="605" y="130" text-anchor="middle" class="or fade" :opacity="phase>=5?1:0">or</text>
   </svg>
+  <div class="anim-dock">
   <p class="caption">{{captions[phase]}}</p>
   <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===5">Next step</button><button @click="reset">Reset</button></div>
+  </div>
 </section>
 </template>
 <style scoped>

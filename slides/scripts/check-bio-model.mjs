@@ -440,13 +440,15 @@ for(const q of [0,.2,.5,.75,.9,.99,1]){
  }
 }
 assert.match(newNoiseSlide,/Probability of correct reconstruction/)
-assert.match(newNoiseSlide,/view=ref\('fixed'\)/)
+assert.match(newNoiseSlide,/view=ref\('expanded'\)/)
 assert.match(newNoiseSlide,/view\.value==='fixed'\?200:/)
 assert.match(newNoiseSlide,/Expanded view/)
 assert.match(newNoiseSlide,/Read-count axis range/)
 assert.match(newNoiseSlide,/maxReads\.value/)
 assert.match(newNoiseSlide,/Number of reads sequenced/)
-assert.match(newNoiseSlide,/Schematic exponential curves/)
+assert.doesNotMatch(newNoiseSlide,/Schematic exponential curves|reads to reach/)
+// Expanded axis scales exactly with the exponent, so the curve shape never changes.
+assert.match(newNoiseSlide,/5\/exponent\.value/)
 assert.match(newNoiseSlide,/Randomization rate/)
 assert.doesNotMatch(newNoiseSlide,/noiseContests|Strongest wrong alternative|background-part/)
 console.log('biologists: clean and noisy success-curve axes and slider checked')

@@ -114,7 +114,7 @@ async function acceptHandoff(record,resolve){
 let fallbackLens=null,lensGeneration=0
 // Preserve the clean example; noisy seed 25 yields a visible mismatch on read 2.
 const seed=props.noisy?25:17
-let next=rng(seed), timer=null, serial=0, nextCycleAt=0, nextSampleAt=0
+let next=rng(seed), timer=null, serial=0, nextSampleAt=0
 const records=ref([]), count=ref(0), running=ref(false), errorRate=ref(.20)
 const manimReady=ref(false), useManim=ref(false)
 // The larger SVG fallback must not flash before the animated scene has loaded.
@@ -169,7 +169,7 @@ const likelihoodText=computed(()=>joint.value[1]===1?String(joint.value[0]):join
 function clearObservations(){
   removeFlights();handoffId.value=null;transferSettled.value=null;cloudPositions.clear()
   records.value=[];count.value=0;choices.value=[];pending.value=null;latest.value=null
-  useManim.value=manimReady.value;nextCycleAt=0;next=rng(seed)
+  useManim.value=manimReady.value;next=rng(seed)
 }
 function arrived(id){
   const record=pending.value
@@ -181,7 +181,6 @@ function arrived(id){
   // Swap the flying capsule for the identical settled one after the DOM
   // updates, with no empty frame at the handoff.
   void nextTick(()=>removeFlights())
-  if(props.likelihood&&count.value===likelihoodStarts.length)nextCycleAt=performance.now()+8500
 }
 function rendererStatus(ready){
   rendererChecked.value=true
@@ -208,7 +207,8 @@ function fallbackChoicesDone(id){
 function sample(manual=false){
   if(animating.value)return
   if(props.likelihood&&count.value>=likelihoodStarts.length){
-    if(!manual&&performance.now()<nextCycleAt)return
+    // The demonstration ends once every read is scored; it restarts only by hand.
+    if(!manual){stop();return}
     clearObservations()
   }
   const start=props.likelihood?likelihoodStarts[count.value]:Math.floor(next()*genome.length)
@@ -238,7 +238,13 @@ function startWhenRendererChecked(){
   unwatch=watch(rendererChecked,checked=>{if(checked){stopWaiting?.();start()}})
 }
 const cancelIntro=useBioAutoplay(startWhenRendererChecked,stop)
-function play(){const wasRunning=running.value;cancelIntro();if(!wasRunning)start()}
+function play(){
+  const wasRunning=running.value;cancelIntro()
+  if(!wasRunning){
+    if(props.likelihood&&count.value>=likelihoodStarts.length)clearObservations()
+    start()
+  }
+}
 function manualSample(){cancelIntro();sample(true)}
 function reset(){cancelIntro();stop();clearObservations()}
 onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLens=null;removeFlights()})
@@ -282,7 +288,7 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
           :data-read-id="r.id"
           :class="{pending:handoffId===r.id,awaiting:handoffId===r.id&&transferSettled!==r.id}">
           <BioBases :sequence="r.observed" :size="25"/>
-          <span class="factor-sign">{{i===0?'':'×'}}</span>
+          <span class="factor-sign">×</span>
           <strong>{{multiplicities[r.observed]}} / {{genome.length}}</strong>
           <small>{{multiplicities[r.observed]}} of {{genome.length}} starts</small>
         </div>
@@ -312,7 +318,7 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
     </svg>
     </template>
   </div>
-  <div class="controls">
+  <div class="controls anim-dock">
     <button @click="manualSample" :disabled="animating">Sample one read</button><button @click="play">{{running?'Pause animation':'Play animation'}}</button><button @click="reset" :disabled="animating">Reset</button>
     <label v-if="noisy">Randomization rate <select v-model.number="errorRate" :disabled="animating" @change="reset"><option :value="0.05">5%</option><option :value="0.20">20%</option><option :value="0.50">50%</option><option :value="0.75">75%</option><option :value="1">100%</option></select></label>
   </div>
@@ -340,7 +346,7 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
 .cloud-pill .sample-slot{animation:none}
 .cloud-hint{font:500 16px Arial,sans-serif;fill:#a9bed0;text-anchor:middle}
 .likelihood-rows{height:166px;margin:12px 0 8px;display:grid;align-content:start;gap:7px}
-.factor{display:grid;grid-template-columns:102px 15px 49px 1fr;gap:5px;align-items:center;text-align:left;animation:appear .6s ease-out}
+.factor{display:grid;grid-template-columns:102px 15px 49px 1fr;gap:5px;align-items:center;text-align:left;animation:factor-appear .6s ease-out}
 /* Use the same backing and base geometry before and after the handoff. */
 .factor :deep(.bio-bases){box-sizing:border-box;width:93px;height:40px;padding:0;gap:0;justify-content:space-evenly}
 .factor :deep(.bio-bases > span){font:700 16px/1 ui-monospace,monospace}
@@ -370,7 +376,7 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
 .controls{grid-column:1/-1;display:flex;justify-content:center;gap:10px;align-items:center}
 button,select{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:17px}
 button:disabled{opacity:.5}button:hover{background:#31546b}label{font-size:14px;color:#d8e4ed}
-@keyframes fly{from{transform:translateX(-42px);opacity:.15}to{transform:translateX(0);opacity:1}}@keyframes appear{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fly{from{transform:translateX(-42px);opacity:.15}to{transform:translateX(0);opacity:1}}@keyframes factor-appear{from{opacity:0}to{opacity:1}}@keyframes appear{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){
   .read,.factor,.sampled-base{animation:none;opacity:1}
   .matching-hold{animation-duration:1ms;animation-delay:0ms}

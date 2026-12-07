@@ -123,7 +123,9 @@ const flightStyle=(j)=>{
  </svg>
  </div>
  <div class="relative"><span>A</span><div class="track"><div class="bar true" :style="{width:(100/maxBar)+'%'}"/></div><strong>1×</strong><span>B</span><div class="track"><div class="bar decoy" :style="{width:(100*relative/maxBar)+'%'}"/></div><strong>{{Number(relative.toFixed(4))}}×</strong></div>
+ <div class="anim-dock">
  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="reset">Reset</button><button @click="manual" :disabled="phase!=='idle'||step===reads.length">Draw next read</button><button @click="finish">Reveal all</button><span class="caption">{{step}} / {{reads.length}} scored</span></div>
+ </div>
 </section>
 </template>
 <style scoped>
