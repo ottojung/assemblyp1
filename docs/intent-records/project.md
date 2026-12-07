@@ -547,3 +547,25 @@ statements and proofs to their natural technical sections: general and
 clean-read optimality in Bayesian reconstruction, noisy optimality
 after defining the noise model. Keep the four Lean headline theorems,
 the approved abstract, and all formal verification links.
+
+
+---
+
+$id-8126071217305064
+title: Primary computational goal is length-blind statistically optimal assembly
+date: 2026/12/07
+source: @ottojung
+kind: requirement
+
+The main computational research goal is to efficiently reconstruct every
+primitive genome with a singleton complete-spectrum fibre without knowing
+its genome length, while attaining statistically optimal sequencing
+requirements. This class may have branching support and is the class
+selected by the geometric length-prior recovery criterion. The algorithm
+need not optimize geometric MAP. Study genuine statistical competitiveness
+with computationally unrestricted reconstruction, including noisy reads.
+Known-length results and nonbranching-only algorithms are now secondary
+scaffolds, not substitutes for the primary goal. Track the exact benchmark
+and research progress in GitHub issue #506. Preserve the approved abstract
+and existing formal results; separate research proofs from final verified
+claims.

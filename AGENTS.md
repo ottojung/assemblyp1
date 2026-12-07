@@ -17,6 +17,16 @@ The clean and general Bayes proofs belong in Bayesian reconstruction,
 and the noisy proof follows the definition of the noisy read model.
 This is the primary statistical motivation, not a novelty claim. The
 independent 2016 question remains the central research contribution.
+The primary computational research goal (owner direction, 2026-12-07)
+is now efficient, statistically optimal reconstruction of primitive
+singleton-spectrum-fibre genomes without supplied genome length or length
+ceiling, including branching support and known informative substitution noise.
+Issue #506 is the controlling frontier; #483/#505 known-length results are
+secondary benchmarks. Compare against computationally unrestricted
+length-blind minimax reconstruction (even allowing the comparator an
+evaluation-only ceiling), not exact ML optimization or a known-length
+oracle. Keep analytical research claims separate from kernel-checked
+statements; do not promote incomplete findings into the manuscript.
 The approved abstract remains unchanged. Historical notes and experiments
 are under archive/ and may be superseded; current operational documents
 and intent records remain under docs/. Do not turn open research directions
