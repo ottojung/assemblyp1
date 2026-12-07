@@ -509,3 +509,23 @@ The current operational details are documented in AGENTS.md and
 slides/README.md. This requirement complements the CI publication intent
 $id-3186075429146831: live development does not replace canonical
 production artifacts or their CI delivery.
+
+
+---
+
+$id-8612271200000001
+title: Statistical ML optimality is the primary motivation
+date: 2026/12/07
+source: @ottojung
+kind: requirement
+
+Expose four explicit genome-specific theorems in MainResults.lean
+quantifying over every deterministic and randomized reconstruction
+algorithm, for clean and noisy reads. Use a uniform prior on a
+nonempty finite family of actual rotation classes, exact recovery loss,
+and the correct sampling model. Present this classical decision-theoretic
+optimality result before the independently posed 2016 question in the
+introduction; the historical question remains the principal selling point,
+not the initial statistical motivation. Preserve the approved abstract.
+This extends the earlier three-noisy-recovery-theorem scope only with
+the two requested noisy average-dominance theorems.

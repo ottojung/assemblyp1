@@ -113,7 +113,29 @@ uniform priors on rotation classes give ML
 & \LedgerStatus{thm-bayes-optimal}{kernel} (classical result).\par
 \LeanProof{FiniteBayesDecision}{chooseMAP_optimal}\par
 \LeanProof{FiniteBayesDecision}{chooseMAP_optimal_randomized}\par
-\LeanProof{GenomeOrbitAdapter}{uniform_orbit_prior_ML}\\
+\LeanProof{GenomeOrbitAdapter}{uniform_orbit_prior_ML}\par
+\LeanProof{AssemblyComplexityCertificate}{uniform_bayes_iff_ml}\\
+\addlinespace
+At every finite sample size under a uniform prior on any nonempty
+finite family of DNA rotation classes, exact clean-read ML exists
+and dominates all deterministic and randomized reconstruction algorithms
+(Corollary~\ref{cor:clean-ml-dominance}).
+& \LedgerStatus{cor-clean-ml-dominance}{kernel} (classical specialization).\par
+\LeanProof{MainResults}{maximum_likelihood_optimal}\par
+\LeanProof{MainResults}{maximum_likelihood_optimal_randomized}\par
+\LeanProof{Headlines}{maximum_likelihood_optimal}\par
+\LeanProof{Headlines}{maximum_likelihood_optimal_randomized}\\
+\addlinespace
+The same finite-sample dominance and attainment hold under the known
+symmetric substitution channel at every valid rate, including the
+uninformative rate (Corollary~\ref{cor:noisy-ml-dominance}).
+& \LedgerStatus{cor-noisy-ml-dominance}{kernel} (classical specialization).\par
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal}\par
+\LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}\par
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal}\par
+\LeanProof{Headlines}{noisy_maximum_likelihood_optimal_randomized}\par
+\LeanProof{GenomeAverageOptimality}{joint_normalized}\par
+\LeanProof{GenomeAverageOptimality}{classMultinomialLikelihood_of_genome}\\
 \addlinespace
 Under a uniform prior on genome classes, ML's prior-average error is at
 most the probability of failure of the overlap reconstruction certificate

@@ -1,6 +1,10 @@
 # AssemblyP1 white paper
 
-**The Most Likely Genome** shows that the 2016 bridging guarantee does not
+**The Most Likely Genome** begins with the classical statistical reason
+for studying ML: under a uniform prior over finite genome rotation classes,
+no deterministic or randomized algorithm can exceed its average probability
+of exact reconstruction, even with noisy reads. Four genome-specific Lean
+theorems formalize this motivation. The paper then shows that the 2016 bridging guarantee does not
 generally extend to maximum likelihood, even at known genome length with
 oriented reads and complete observations. An additional observed-only
 full-overlap restriction restores uniqueness whenever a candidate exists:
@@ -100,12 +104,12 @@ paper/
   preamble.tex             packages, theorem environments, status macros
   references.bib           bibliography
   sections/
-    01-introduction.tex    genomes, reads, bridging, the ML question, contributions
+    01-introduction.tex    ML average optimality, genomes, reads, the 2016 question, contributions
     02-model.tex           notation, sequencing model, I_s, likelihoods, schemas
     03-question-and-statistical-reduction.tex  2016 question, finite results, statistical criteria
     04-structural-identifiability.tex           fibre count, primitivity, length-scale ambiguity
     05-unrestricted-likelihood.tex              unrestricted overfitting and nonattainment
-    06-bayesian-reconstruction.tex              geometric MAP and Bayes optimality
+    06-bayesian-reconstruction.tex              geometric MAP and bridging consequences of Bayes optimality
     07-noisy-reads.tex                         symmetric substitutions and recovery
     08-synthesis-and-open-questions.tex         unified theorem, discussion and conclusion
     a-modeling-choices.tex deliberate explanations of modeling decisions

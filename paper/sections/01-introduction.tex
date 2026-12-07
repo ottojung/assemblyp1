@@ -1,17 +1,158 @@
 \section{Introduction}
 \label{sec:intro}
 
-\subsection{The question}
-\label{sec:intro:two-questions}
+\subsection{Why maximum likelihood?}
+\label{sec:bayes-rationale}
 
 Genome assembly aims to reconstruct a DNA sequence from shorter
-fragments, called reads. Overlap-based algorithms can recover the
-sequence when enough of its repeated regions are bridged by reads.
-A different approach is to select the genome under which the
-observed reads have the greatest probability (maximum likelihood, or ML).
-When the first
-approach is guaranteed to recover the truth, must the second
-approach favor it too?
+fragments, called reads. Many reconstruction methods use overlaps
+between reads to infer the original sequence. Another method is
+to choose a candidate genome under which the observed reads have
+the greatest probability: maximum likelihood (ML).
+Why study this particular rule? Because in a finite candidate
+family with equally probable true genomes, no reconstruction
+algorithm can achieve a greater probability of exact reconstruction
+on average. This is true at every sample size, even for noisy reads,
+and even if the competing algorithm is randomized or has unlimited
+computational resources.
+
+The reason is a classical result of Bayesian decision theory
+\parencite{berger1985,lehmann1998}, not a new statistical principle.
+For a uniform prior, after any observation of positive probability,
+a genome with the largest likelihood also has the largest posterior
+probability. Choosing such a genome is the best decision after each
+possible observation;
+averaging these decisions proves the overall optimality guarantee.
+The relevant measure of success here is recovery of the entire
+genome up to circular rotation, not partial sequence similarity.
+
+\begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
+\label{thm:bayes-optimal}
+Let $\Theta$ be a nonempty finite set of candidate equivalence classes ---
+for us, cyclic-rotation classes of circular genomes --- let $X$ be a finite
+observation space, let $\pi$ be a prior on $\Theta$, and let $P(x\mid\theta)$
+be the correct sampling model. Under \emph{zero-one loss}, in which a rule
+succeeds exactly when it returns the truth's class, a rule choosing
+$\widehat\theta_{\rm MAP}(x)\in\arg\max_\theta\pi(\theta)P(x\mid\theta)$
+maximizes the prior-averaged probability of exact reconstruction among
+all deterministic and randomized rules. If instead $\pi$ is uniform on the
+equivalence classes, MAP and maximum likelihood coincide. When the observation
+is $n$ independent reads from a common model, the conclusion holds at every
+finite sample size $n$.
+\end{theorem}
+
+\begin{proof}
+Put $J(\theta,x)=\pi(\theta)P(x\mid\theta)$. Any randomized rule has
+conditional decision weights $q(\theta\mid x)$ and success probability
+\[
+ \sum_x\sum_\theta q(\theta\mid x)J(\theta,x)
+ \le \sum_x\max_\theta J(\theta,x),
+\]
+with equality for MAP. Deterministic rules are the special case in which
+$q(\cdot\mid x)$ is a point mass. A uniform prior does not alter the
+likelihood maximizers.
+\end{proof}
+
+We specialize this result to the assembly experiment. Write
+$\mathcal C$ for any nonempty finite family of circular DNA rotation
+classes, for example all genomes of a known positive length or all
+genomes up to a finite length ceiling. Draw $S$ uniformly from
+$\mathcal C$, then draw $n$ independent reads of length $L$ from $S$.
+For a deterministic algorithm $A$, write
+\[
+ \operatorname{Acc}(A)=
+ \frac{1}{|\mathcal C|}
+ \sum_{D\in\mathcal C}\sum_r
+    \mathbf 1_{\{A(r)=D\}}P(r\mid D).
+\]
+For a randomized algorithm, replace the indicator by its probability
+of returning $D$ given $r$. The algorithm sees the reads and knows the
+experiment and candidate family, but does not see the truth or the
+latent genomic placements. All probabilities include both the random
+truth and the observed reads (and any internal randomization).
+
+\begin{corollary}[Maximum likelihood dominates all reconstruction algorithms: error-free reads]
+\label{cor:clean-ml-dominance}
+For every such family $\mathcal C$ and every finite sample size
+$n\ge0$, an exact ML rule $M$ exists. Its average exact-reconstruction
+accuracy satisfies
+\[
+ \forall A_{\rm det},\quad
+   \operatorname{Acc}(A_{\rm det})\le\operatorname{Acc}(M),
+ \qquad
+ \forall A_{\rm rand},\quad
+   \operatorname{Acc}(A_{\rm rand})\le\operatorname{Acc}(M).
+\]
+The two quantifiers range over all deterministic and all randomized
+reconstruction algorithms with the specified input and output.
+\end{corollary}
+\begin{proof}
+Use the uniform-start circular read law in
+Theorem~\ref{thm:bayes-optimal}. The finite nonempty candidate
+family ensures that a maximum exists. The probability of an
+ordered sample and the exact multiset likelihood differ only
+by a positive factor depending on the sample, not the genome,
+so their maximizers coincide.
+See \LeanProof{MainResults}{maximum_likelihood_optimal}
+and \LeanProof{MainResults}{maximum_likelihood_optimal_randomized}.
+\end{proof}
+
+\begin{corollary}[Maximum likelihood dominates all reconstruction algorithms: noisy reads]
+\label{cor:noisy-ml-dominance}
+In the same experiment, suppose that each read nucleotide is
+independently misread with known probability $\varepsilon\in[0,1]$,
+each of its three possible substitutions being equally likely.
+Write $\operatorname{Acc}_\varepsilon$ for the resulting accuracy
+and $M_\varepsilon$ for exact ML using this noisy likelihood.
+Then $M_\varepsilon$ exists and, for every finite $n\ge0$,
+\[
+ \forall A_{\rm det},\quad
+   \operatorname{Acc}_\varepsilon(A_{\rm det})
+     \le\operatorname{Acc}_\varepsilon(M_\varepsilon),
+\]
+\[
+ \forall A_{\rm rand},\quad
+   \operatorname{Acc}_\varepsilon(A_{\rm rand})
+     \le\operatorname{Acc}_\varepsilon(M_\varepsilon).
+\]
+\end{corollary}
+\begin{proof}
+The symmetric substitution channel in
+Section~\ref{sec:noisy-reads} gives a normalized read law for
+each candidate. Apply Theorem~\ref{thm:bayes-optimal} to these
+noisy observations. The argument requires no channel invertibility
+or identifiability assumption, and the multiset factor is again
+candidate-independent.
+See \LeanProof{MainResults}{noisy_maximum_likelihood_optimal}
+and \LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}.
+\end{proof}
+
+Both corollaries permit any choice among tied likelihood maximizers.
+In fact, a deterministic rule attains the optimal average accuracy
+if and only if it always selects a likelihood maximizer: a strict
+departure lowers the sum of joint probabilities, with no compensating
+gain on any other observation. This exact equality criterion is proved
+in \LeanProof{AssemblyComplexityCertificate}{uniform_bayes_iff_ml}.
+With a nonuniform prior the analogous optimal rule is maximum a
+posteriori (MAP), not necessarily ML; a uniform prior on rotation
+classes is not generally the same as a uniform prior on literal
+spellings.
+
+Optimality does not imply that reconstruction is always successful.
+It is possible for every method to have poor accuracy, for different
+genomes to produce identical read distributions, or for an algorithm
+to outperform ML on a particular fixed genome at the cost of worse
+average performance. It also says nothing about the computational
+cost of finding a likelihood maximizer. These limitations motivate
+the central questions of this paper: when does this optimal rule
+actually recover the true genome, and what does that depend on?
+
+\subsection{The independently posed 2016 question}
+\label{sec:intro:two-questions}
+
+Overlap-based algorithms can recover the sequence when enough of
+its repeated regions are bridged by reads. Given such a reconstruction
+guarantee, must maximum likelihood favor the same true genome?
 
 \textcite[Discussion]{shomorony2016} posed precisely this question
 in their work on the \emph{Not-So-Greedy} algorithm. Our answer is
@@ -284,7 +425,9 @@ theory: spectrum-fibre enumeration, length-scale ambiguity,
 bridging, and exact tests across length restrictions.
 Section~\ref{sec:unknown-length} examines unrestricted
 likelihood, including strict overfitting and nonattainment.
-Section~\ref{sec:map-length} treats Bayesian reconstruction.
+Section~\ref{sec:map-length} treats Bayesian reconstruction with
+a length prior and applies the introduction's optimality theorem
+to the historical bridging guarantee.
 Section~\ref{sec:noisy-reads} extends known-length identifiability
 and exponential recovery to independent symmetric substitutions.
 Section~\ref{sec:algorithmic-complexity} distinguishes exact

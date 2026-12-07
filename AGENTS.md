@@ -10,6 +10,10 @@ The current priority is publication readiness: keep the public answer in
 README, docs/open-problem.md, the manuscript, both decks, and
 AssemblyP1/MainResults.lean synchronized. Headlines.lean is the extended
 index; maintain original formal endpoints and proof links.
+The introduction and MainResults.lean lead with the four finite-sample
+average ML optimality statements (clean/noisy, deterministic/randomized);
+this is the primary statistical motivation, not a novelty claim. The
+independent 2016 question remains the central research contribution.
 The approved abstract remains unchanged. Historical notes and experiments
 are under archive/ and may be superseded; current operational documents
 and intent records remain under docs/. Do not turn open research directions

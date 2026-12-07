@@ -1,5 +1,15 @@
 # The 2016 question and our answer
 
+Why study ML? Under a uniform prior on any nonempty finite family of
+actual circular genome rotation classes, exact ML maximizes the average
+probability of exact reconstruction at every finite read count. This
+classical Bayesian decision result holds against all deterministic and
+randomized algorithms, in both our clean and known symmetric-substitution
+models (including the uninformative rate). The four genome-specific
+statements are kernel-checked in [MainResults.lean](../AssemblyP1/MainResults.lean).
+It does not assert per-truth optimality, identifiability or computational
+efficiency. The open question below concerns actual recovery.
+
 Ilan Shomorony, Samuel H. Kim, Thomas A. Courtade, and David N. C. Tse,
 [Information-optimal genome assembly via sparse read-overlap graphs](https://doi.org/10.1093/bioinformatics/btw450),
 *Bioinformatics* 32(17), 2016, i494–i502, ask in the Discussion:

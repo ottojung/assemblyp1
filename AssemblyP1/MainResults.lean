@@ -3,7 +3,8 @@ import AssemblyP1.Headlines
 /-!
 # The Most Likely Genome: main results
 
-Start with the historical known-length question, its population formulation
+Start with finite-sample statistical optimality under a uniform prior, then
+the historical known-length question, its population formulation
 and the distinction between maximality and uniqueness. The structural
 criteria identify the role of the spectrum fibre and the gcd of read counts;
 statistical and Bayesian results then describe recovery in each universe.
@@ -26,7 +27,46 @@ open PublicReadModel NoisyReadModel
 open DNAReadModel DNABoundedReadModel ExactReadLikelihood
 open OrientedRigidity RationalBalancedDensity UnrestrictedRationalFlowMax UnrestrictedFlowSupremum
 open GenomeSpectrumFibre SpectrumFibreBurnside
+open GenomeAverageOptimality
 open scoped Classical BigOperators
+
+/-! ## Statistical optimality of maximum likelihood reconstruction -/
+
+/-- At every sample size, an exact clean-read ML rule exists and dominates every deterministic reconstruction algorithm under a uniform rotation-class prior. -/
+theorem maximum_likelihood_optimal (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty) :
+    (∀ r (D : ↥C), boundedClassLikelihood D.val r ≤
+      boundedClassLikelihood (maximumLikelihood C hC 0 L n r).val r) ∧
+    ∀ A : DNAReadTuple L n → ↥C,
+      averageAccuracy C 0 L n A ≤
+        averageAccuracy C 0 L n (maximumLikelihood C hC 0 L n) :=
+  Headlines.maximum_likelihood_optimal B L n C hC
+
+/-- No randomized clean-read reconstruction algorithm can outperform exact ML on average. -/
+theorem maximum_likelihood_optimal_randomized (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty) :
+    ∀ A : DNAReadTuple L n → ↥C → ℝ,
+      (∀ r D, 0 ≤ A r D) → (∀ r, ∑ D : ↥C, A r D = 1) →
+      randomizedAverageAccuracy C 0 L n A ≤
+        averageAccuracy C 0 L n (maximumLikelihood C hC 0 L n) :=
+  Headlines.maximum_likelihood_optimal_randomized B L n C hC
+
+/-- For every valid known symmetric substitution rate, exact noisy ML exists and dominates all deterministic reconstruction algorithms under the same prior. -/
+theorem noisy_maximum_likelihood_optimal (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty)
+    (ε : ℝ) (_h0 : 0 ≤ ε) (_h1 : ε ≤ 1) :
+    (∀ r (D : ↥C), classMultinomialLikelihood ε D.val r ≤
+      classMultinomialLikelihood ε (maximumLikelihood C hC ε L n r).val r) ∧
+    ∀ A : DNAReadTuple L n → ↥C,
+      averageAccuracy C ε L n A ≤
+        averageAccuracy C ε L n (maximumLikelihood C hC ε L n) :=
+  Headlines.noisy_maximum_likelihood_optimal B L n C hC ε _h0 _h1
+
+/-- No randomized reconstruction algorithm using the same noisy reads can exceed exact noisy ML's average accuracy. -/
+theorem noisy_maximum_likelihood_optimal_randomized (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty)
+    (ε : ℝ) (_h0 : 0 ≤ ε) (_h1 : ε ≤ 1) :
+    ∀ A : DNAReadTuple L n → ↥C → ℝ,
+      (∀ r D, 0 ≤ A r D) → (∀ r, ∑ D : ↥C, A r D = 1) →
+      randomizedAverageAccuracy C ε L n A ≤
+        averageAccuracy C ε L n (maximumLikelihood C hC ε L n) :=
+  Headlines.noisy_maximum_likelihood_optimal_randomized B L n C hC ε _h0 _h1
 
 /-! ## I. The original question: known length -/
 

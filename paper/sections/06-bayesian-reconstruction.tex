@@ -177,45 +177,13 @@ periodic truths, neither method guarantees unique
 recovery of the original genome. The conditions are about the
 error-free uniform-start model.
 
-\subsection{Why likelihood is useful: optimality on average}
-\label{sec:bayes-rationale}
+\subsection{Consequences of average optimality}
 
-A geometric length prior answers the unknown-length problem
-by weighting candidates before optimization. A second, complementary
-Bayesian result explains why ordinary ML is a natural comparison
-with overlap assembly: for a uniform prior on a finite family,
-ML maximizes the success probability averaged over the prior
-and over the sampled reads.
-
-\begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
-\label{thm:bayes-optimal}
-Let $\Theta$ be a nonempty finite set of candidate equivalence classes ---
-for us, cyclic-rotation classes of circular genomes --- let $X$ be a finite
-observation space, let $\pi$ be a prior on $\Theta$, and let $P(x\mid\theta)$
-be the correct sampling model. Under \emph{zero-one loss}, in which a rule
-succeeds exactly when it returns the truth's class, a rule choosing
-$\widehat\theta_{\rm MAP}(x)\in\arg\max_\theta\pi(\theta)P(x\mid\theta)$
-maximizes the prior-averaged probability of exact reconstruction among
-all deterministic and randomized rules. If instead $\pi$ is uniform on the
-equivalence classes, MAP and maximum likelihood coincide. When the observation
-is $n$ independent reads from a common model, the conclusion holds at every
-finite sample size $n$.
-\end{theorem}
-
-\begin{proof}
-Put $J(\theta,x)=\pi(\theta)P(x\mid\theta)$. Any randomized rule has
-conditional decision weights $q(\theta\mid x)$ and success probability
-\[
- \sum_x\sum_\theta q(\theta\mid x)J(\theta,x)
- \le \sum_x\max_\theta J(\theta,x),
-\]
-with equality for MAP. Deterministic rules are the special case in which
-$q(\cdot\mid x)$ is a point mass. A uniform prior does not alter the
-likelihood maximizers.
-\end{proof}
-
-
-
+Theorem~\ref{thm:bayes-optimal} in the introduction explains why
+ordinary ML is the natural statistical comparator for overlap assembly.
+The geometric prior of this section instead weights candidates before
+optimization. We now apply the uniform-prior result to the historical
+bridging guarantee.
 
 \begin{corollary}[Uniform-prior reconstruction at the bridging threshold]
 \label{cor:uniform-prior-bridging}
