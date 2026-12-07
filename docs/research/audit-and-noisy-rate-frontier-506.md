@@ -208,3 +208,18 @@ the noisy candidate generator does not by itself guarantee
 all wrong candidates satisfy the clean closeness hypothesis.
 This identifies concrete next obstacles rather than claiming
 a solved explicit noisy rate.
+
+
+## Independent clean review received at 16:56 UTC
+
+The isolated second-round clean reviewer checked the original uniform
+clean theorem and the new all-length extension. They found the structural,
+monotone-count, periodicity and Hellinger lemmas sound, and also checked
+the new chain representative, two-read support generation, variance-adapted
+Bernstein, guarded length cap and penalized likelihood arguments.
+No blocking mathematical counterexample or gap was found. They requested
+an explicit shortcut probability union term in the earlier note (now
+added), and cautioned that the older input-linear word-RAM log table
+implementation is still proof-sketch level; the new all-length result
+claims polynomial bit time only. This is independent analytical review,
+not kernel verification. Other reviews remain incomplete.

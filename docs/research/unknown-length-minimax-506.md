@@ -78,8 +78,12 @@ have equal nucleotide counts, implying S_i=S_{i+L} at every circular
 position. Invariance under shift L would give a nontrivial period
 gcd(G,L)<G, contradicting primitivity. Thus on the first-half
 complete-support accuracy event F below the shortcut cannot fire
-incorrectly. The previous probability and runtime estimates are
-unchanged. The difficult near-full-length interval L<B<2L is not
+incorrectly. More explicitly, for G>L the largest rotation-class mass is at most
+1-1/G, so an erroneous shortcut has probability at most
+(1-1/G)^(n-1); this is at most δ/8 in the sufficient sample regime.
+Alternatively the wrong shortcut is impossible on F. Enlarge the
+absolute sample constant to pay this union term. The probability
+order and runtime estimates are unchanged. The difficult near-full-length interval L<B<2L is not
 claimed sharp: the lower bound above is B²(B-L)/L, versus the general
 upper B³/L.
 
