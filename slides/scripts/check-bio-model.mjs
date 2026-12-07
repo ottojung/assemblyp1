@@ -19,7 +19,7 @@ console.log('biologists: model checks passed')
 // repeated sequence must hold its conclusion before returning to the start.
 const {pacing,stepDelay,nextStep}=await import('../lib/bio-pacing.mjs')
 assert.ok(pacing.entry>=1500)
-assert.ok(pacing.sampling>1000*(pacing.highlight+pacing.extraction+pacing.beforeNoise+pacing.substitution))
+assert.ok(pacing.sampleGap>=150&&pacing.sampleGap<=600)
 for(const preset of ['overlap','bridge','likelihood','frequencies','overfit','spelling']){
  const timing=pacing[preset]
  assert.ok(timing.interval>=2000)

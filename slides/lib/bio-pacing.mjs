@@ -1,7 +1,8 @@
 // Presenter-paced timings, shared by the Vue and Manim scenes.
 export const pacing = Object.freeze({
   entry: 1800,
-  sampling: 6200,
+  // Short pause between a read landing in the cloud and the next read starting.
+  sampleGap: 400,
   highlight: .8,
   // Sampling: lens inspects three bases, exporting each one immediately.
   magnifierArrival: .24,

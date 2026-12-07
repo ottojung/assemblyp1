@@ -30,8 +30,12 @@ defineProps({likelihood:Boolean})
 .explanation{display:grid;gap:12px}.assumption{display:flex;gap:15px;align-items:center;padding:10px 0;border-bottom:1px solid #395367}
 .number{color:#48d3ae;font-size:18px;font-weight:700}.assumption strong{font-size:23px;color:#edf5fa;display:block;line-height:1.2}.assumption small{display:block;font-size:16px;color:#a9bed0;margin-top:4px}
 .prob{display:grid;grid-template-columns:95px 85px 1fr;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #395367}.prob strong{font-size:26px}.prob>span:last-child{font-size:18px;color:#a9bed0}
+.model-intro:not(.likelihood){margin-top:6px;gap:14px 40px}
+.model-intro:not(.likelihood) .diagram :deep(svg){height:236px}
+.model-intro:not(.likelihood) .explanation{gap:4px}
+.model-intro:not(.likelihood) .assumption{padding:6px 0}
 .scale{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.scale-card{padding:10px 18px 12px;background:#1c3548;border:1px solid #3a5369;border-top:3px solid #48d3ae;border-radius:10px;text-align:left}
+.scale-card{padding:10px 18px 14px;background:#1c3548;border:1px solid #3a5369;border-top:3px solid #48d3ae;border-radius:10px;text-align:left}
 .scale-card>strong{display:block;font-size:20px;color:#edf5fa;margin-bottom:6px}
 .scale-row{display:flex;gap:14px;align-items:baseline;padding:3px 0}.scale-row span{width:90px;font-size:16px;color:#a9bed0}.scale-row b{font-size:21px;color:#edf5fa}.scale-row b.here{color:#f4bf66}
 .result{font-size:23px;margin-top:8px;padding:12px 15px;background:#1c3548;border-radius:8px}
