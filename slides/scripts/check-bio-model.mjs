@@ -309,7 +309,7 @@ assert.doesNotMatch(sequencingView,/const scaleX=|const scaleY=|scale\('\+scaleX
 assert.match(sequencingView,/const lensExit=lens\.moveTo\(-300,700,\.9\)/)
 assert.match(sequencingView,/const handoff=transferObserved\(record\)/)
 assert.match(sequencingView,/await Promise\.all\(\[lensExit,handoff\]\)/)
-assert.match(manimSequencing,/const lensExit=lensView\.moveTo\(-75,370/)
+assert.match(manimSequencing,/const lensExit=lensView\.moveTo\(-300,700/)
 assert.match(manimSequencing,/const handoff=onHandoff\(record\)/)
 assert.match(manimSequencing,/await Promise\.all\(\[lensExit,handoff\]\)/)
 assert.doesNotMatch(sequencingView,/cloudSlots|cloudOrder|observedClouds|cloud-viewport|cloud-sheet|readList|onReadListScroll|scrollTop|overflow-y:auto/)
