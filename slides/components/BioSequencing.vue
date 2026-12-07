@@ -43,9 +43,12 @@ async function transferObserved(record){
   const target=props.likelihood
     ? host?.querySelector('.factor[data-read-id="'+record.id+'"]')
     : host?.querySelector('.cloud-read[data-read-id="'+record.id+'"]')
+  // Anchor to the painted capsule, not its SVG foreignObject box:
+  // HTML content inside foreignObject has a distinct visual origin.
   const background=props.likelihood
     ? target?.querySelector('.bio-bases')
-    : target?.querySelector('.cloud-capsule')
+    : target?.querySelector('.cloud-pill')
+  const svgBackground=!props.likelihood&&target?.querySelector('.cloud-capsule')
   const source=samplePill.value
   if(!background||!source)return
   const from=source.getBoundingClientRect()
@@ -62,11 +65,12 @@ async function transferObserved(record){
   const startScale=from.width/intrinsicWidth
   // An SVG bounding rect includes rotation, so derive its actual size and
   // orientation from the SVG matrix instead of stretching to the AABB.
-  const matrix=!props.likelihood&&background.getScreenCTM?.()
-  const bounds=matrix&&background.getBBox()
-  const center=matrix
-    ? new DOMPoint(bounds.x+bounds.width/2,bounds.y+bounds.height/2).matrixTransform(matrix)
-    : {x:destination.left+destination.width/2,y:destination.top+destination.height/2}
+  const matrix=svgBackground?.getScreenCTM?.()
+  const bounds=matrix&&svgBackground.getBBox()
+  // Position at the actual painted HTML capsule center, including any
+  // browser-specific foreignObject content offset.
+  const center={x:destination.left+destination.width/2,
+    y:destination.top+destination.height/2}
   const endScale=matrix
     ? Math.hypot(matrix.a,matrix.b)*bounds.width/intrinsicWidth
     : destination.width/intrinsicWidth
