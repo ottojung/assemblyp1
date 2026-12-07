@@ -288,7 +288,7 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
         <!-- Render the landed capsule with the SAME HTML and CSS as the
              flying capsule. SVG circles and text had slightly different
              centering and font metrics, causing a visible snap on landing. -->
-        <foreignObject class="cloud-capsule" x="-6" y="-6" width="93" height="40">
+        <foreignObject class="cloud-capsule" x="-6" y="-6" width="93" height="40" overflow="visible">
           <div xmlns="http://www.w3.org/1999/xhtml" class="sampled-pill cloud-pill">
             <span v-for="(base,j) in r.observed" :key="j" class="sample-slot filled"
               :style="{background:colors[base],animation:'none',transform:'none'}">{{base}}</span>
