@@ -13,7 +13,7 @@ previous constant-factor theorem by
  0<\varepsilon<\varepsilon_1=(81-3\sqrt{57})/112
  =0.5209865776\ldots.
 \]
-The noise rate is fixed rational; B>=L+1; the input includes δ but
+The noise rate is fixed rational; B>=L+1 and L>=2; the input includes δ but
 neither G nor B; the conclusion is the same uniform
 \(N_A\le C_\varepsilon N^*\), with polynomial bit time.
 
@@ -101,7 +101,7 @@ partition U' into nonempty groups U'_a, with
 otherwise the k singleton inverses. These are alternatives Z_a
 on this coordinate. For every choice,
 \(M_a=M(TZ_a)=\sum_x p(x)E[T^2|x]E[Z_a^2|x]\).
-The coordinate is new: any previously selected coordinate is
+Within the current parent isolation the coordinate is new: any previously selected coordinate is
 constant on U'. Thus
 \[
  \sum_a M_a\le kq_k M(T)\le k^{1+\alpha}M(T).

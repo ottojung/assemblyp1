@@ -223,3 +223,32 @@ added), and cautioned that the older input-linear word-RAM log table
 implementation is still proof-sketch level; the new all-length result
 claims polynomial bit time only. This is independent analytical review,
 not kernel verification. Other reviews remain incomplete.
+
+
+## Round-3 reconciliation
+
+The completed independent competitiveness and new-clean/variance
+reviews found no fatal mathematical gap. Clarifications are now
+incorporated into the corresponding research notes. In particular
+the finite-list selector is independently checked as a proof,
+not an implementation or kernel theorem, and variance-guided
+peeling was independently checked including its first-error coupling.
+
+Do not promote the round-2 improve-noisy worker's claimed
+unconditional L-competitive plain-ML selection: its proposed
+uniform Hellinger lower bound is supported only by small examples
+and a special pair, not a general proof. Its small-Delta
+amplification argument also cannot simply absorb a positive power
+of G into a constant sample order. The new cross-validated
+periodic test gives a rigorous restricted separation instead.
+
+New round-3 proof candidates:
+* full-length-noisy-sharp-506.md: sharp full-length noisy minimax
+  and hybrid extension of the competitiveness theorem to B=L;
+* parity-padding-stretch-506.md: extend parity hard pairs to
+  composite odd lengths, arbitrary common padding, and spaced
+  long-read families;
+* cross-validated-periodic-test-506.md: noisy separation for
+  multiple short changed cycles without requiring a short lcm;
+* fixed-L-maximal-noise-506.md: fixed-L sharp order at ε=1.
+These are not yet independently audited or Lean-verified.

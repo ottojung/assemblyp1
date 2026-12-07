@@ -85,7 +85,7 @@ n1,n2,n3. Too few reads: fallback. Generate candidate supports using
 first block only. All retained supports must contain the first read
 u (a true support necessarily does).
 
-(a) Near-full generator: for each disjoint pair of first-block reads,
+(a) Near-full generator: for each pair of distinct first-block sample indices in a fixed disjoint pairing (their genomic intervals may overlap),
 enumerate all h=L,...,2L and relative circular starts d=0,...,h-1.
 Place both reads on the h-circle, retain a spelling only when
 assignments agree and cover the entire circle; record its complete
@@ -170,7 +170,7 @@ along chains and the representative estimates.
 
 Use the earlier clean proof: if a different retained candidate
 has the true support, write smaller/larger lengths g,h, Δ=h-g>0
-and counts c,d. They satisfy d-c>=0, and every changed edge
+and counts c,d. If some count decreased, its normalized difference would be >=1/h>0.6/G, contradicting the 0.061/G coordinate closeness to truth. Thus d-c>=0, and every changed edge
 had multiplicity >=2 in the true spectrum (a count-one edge in
 either spectrum remains count one, by coordinate closeness).
 The earlier periodicity argument gives
@@ -180,8 +180,11 @@ Here H² is one minus Hellinger affinity.
 If r>G/4 this is at least (c0/4) Δ/F(G,L).
 If r<=G/4 we can do better using the total heavy mass bound.
 Let K be the set of changed edges, let a=sum_{K}c_e, and
-M=sum_{E\\K}c_e. Counts outside K are unchanged, so M is also
-their count in the true spectrum and M>=G-2r>=G/2.
+M=sum_{E\\K}c_e. Counts outside K are unchanged. Since one of the two compared
+spectra is the truth, M is indeed their count in the truth; in
+any case the weaker bound below suffices: a<=2r whether the
+truth is the smaller or larger spectrum, and g>=0.89G, so
+M=g-a>=0.89G-2r>=0.39G.
 If truth is the smaller spectrum, a<=2r; if truth is larger,
 a+Δ<=2r, so again a<=2r. The respective probabilities of group K
 are p_K=a/g and q_K=(a+Δ)/h. Their difference is ΔM/(gh)>=c Δ/G;

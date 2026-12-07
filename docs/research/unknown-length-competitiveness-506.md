@@ -29,9 +29,13 @@ Binary testing gives \(N^*\ge c_\varepsilon (B^4/L)\log(1/\delta)\ge c_\varepsil
 
 ## 2. Generate a polynomial-size candidate list
 
-Split n into independent halves n1,m. For every integer proposed length h=L,...,n, run the deterministic integer-marginal reconstruction from #505 on the first half, with h as proposed denominator; if invalid, discard. At each prefix length j, expand positive recovered prefixes into their four children, at most 4h. Maintain the set of unassigned children, and isolate one via successively restricting a coordinate to a smallest nonempty letter group whenever that coordinate distinguishes remaining candidates; at least halve the set at every step. At most \(d_h=\min(L,\lfloor\log_2(4h)\rfloor)\) coordinates. Estimate the corresponding cylinder probability using the product inverse statistic, round h times the empirical mean and subtract previously assigned matching integer counts. Peel all candidate prefixes, abort on negative counts or failed total/parent consistency, cap support at h. At the final stage require balanced connected spectrum, and obtain Euler spelling. These caps hold even for false h. At most one candidate per h.
+Split n into independent halves n1,m. For every integer proposed length h=L,...,n, run the deterministic integer-marginal reconstruction from #505 on the first half, with h as proposed denominator; if invalid, discard. Use fixed orders for coordinates, symbols, group ties and candidate processing throughout. At each prefix length j, expand positive recovered prefixes into their four children, at most 4h. Maintain the set of unassigned children, and isolate one via successively restricting a coordinate to a smallest nonempty letter group whenever that coordinate distinguishes remaining candidates; at least halve the set at every step. At most \(d_h=\min(L,\lfloor\log_2(4h)\rfloor)\) coordinates. Estimate the corresponding cylinder probability using the product inverse statistic, round h times the empirical mean and subtract previously assigned matching integer counts. Peel all candidate prefixes, abort on negative counts or failed total/parent consistency, cap support at h. At the final stage require balanced connected spectrum, and obtain Euler spelling. These caps hold even for false h. At most one candidate per h.
 
-We must retain only candidates in the benchmark class. Check gcd of counts is one; this ensures primitivity of every spelling, and by the structural count-one lemma includes the true class. Then use the exact fibre formula already in the paper: for gcd-one, \(N(c)=\tau_r(c)\prod_v(d_v-1)!/\prod_w c_w!\). The directed weighted in-tree count is an integer determinant (directed matrix-tree theorem, with loops excluded in the Laplacian). Compute factorials and determinant by ordinary polynomial-bit-time integer arithmetic: h<=n, at most h positive edges/vertices and O(h log h) factorial bit lengths; determinant via fraction-free elimination or rational Gaussian elimination. Retain iff numerator=denominator. This check is not an exponential enumeration. Distinct retained lengths cannot have identical read laws (unique shortest criterion, or count-one minimum reciprocal). Same length has at most one candidate. Sort list by increasing length.
+We must retain only candidates in the benchmark class. Check gcd of counts is one; this ensures primitivity of every spelling, and by the structural count-one lemma includes the true class. Then use the exact fibre formula already in the paper: for gcd-one, \(N(c)=\tau_r(c)\prod_v(d_v-1)!/\prod_w c_w!\). The directed weighted in-tree count is an integer determinant (directed matrix-tree theorem, with loops excluded in the Laplacian). Compute factorials and determinant by ordinary polynomial-bit-time integer arithmetic: h<=n, at most h positive edges/vertices and O(h log h) factorial bit lengths; determinant via fraction-free elimination or rational Gaussian elimination. Retain iff numerator=denominator. This check is not an exponential enumeration. Distinct retained lengths cannot have identical noisy read laws: the
+substitution matrix has eigenvalues 1, λ, λ, λ, so its tensor power
+is invertible at informative ε. Equality would imply c/h=d/g
+as clean laws, and gcd-one integer counts then force h=g.
+Equivalently the clean minimum positive probability is 1/G. Same length has at most one candidate. Sort list by increasing length.
 
 ### Generation sample bound, improved via Bernstein
 
@@ -41,7 +45,7 @@ Let \(\lambda=1-4\varepsilon/3>0\), \(b=(1-\varepsilon/3)/\lambda\), \(v=1+\vare
 \]
 For the true h=G, the exact oracle path contains <=4GL deterministic queries. Until the first error, the empirical procedure follows this fixed path; union bound over the oracle queries is valid without fresh samples and yields truth in the list with probability >=1-δ/4. The estimator uses no G oracle: runs every h.
 
-The chosen epsilon interval ensures v<2: \(\lambda^2>\varepsilon(1-\varepsilon)\iff25\varepsilon^2-33\varepsilon+9>0\), and also b<2. Hence with \(\alpha=\log_2 v<1,\gamma=\log_2 b<1\), \(G^2v^{d_G}+G b^{d_G}=O_\varepsilon(G^{2+\alpha}+G^{1+\gamma})\). Since L<=G and \(\log G=O_\varepsilon(G^{1-\alpha})\), the generation sufficient bound is \(O_\varepsilon(G^3\log(1/\delta))\). Section 1 shows it is at most Cε N*. This absorbs the apparent log G factor without allowing a hidden L-dependent constant. The true candidate is generated independently of later real data. All list work is polynomial in explicit input size, with exact rational arithmetic and capped h.
+The chosen epsilon interval ensures v<2: \(\lambda^2>\varepsilon(1-\varepsilon)\iff25\varepsilon^2-33\varepsilon+9>0\), and also b<2, since ε0<3/7 and b<2 iff ε<3/7. Hence with \(\alpha=\log_2 v<1,\gamma=\log_2 b<1\), \(G^2v^{d_G}+G b^{d_G}=O_\varepsilon(G^{2+\alpha}+G^{1+\gamma})\). Since L<=G and \(\log G=O_\varepsilon(G^{1-\alpha})\), the generation sufficient bound is \(O_\varepsilon(G^3\log(1/\delta))\). Section 1 shows it is at most Cε N*. This absorbs the apparent log G factor without allowing a hidden L-dependent constant. The true candidate is generated independently of later real data. All list work is polynomial in explicit input size, with exact rational arithmetic and capped h.
 
 ## 3. Finite-list selection lemma with unknown ceiling
 
@@ -73,7 +77,7 @@ If a prefix admits risk δ at s, every pair in it admits binary test with both e
 
 ### Exact arithmetic and bounded randomness
 
-For the genome laws in question, evaluation of one observed word is a sum over <=h explicit start windows of rational channel products; likelihood on m reads has polynomial bit length O(m(L+log n)) for fixed rational ε. MAP scores multiply by rational weights whose bit lengths grow polynomially in T and simulation counts. Comparisons may expand exact products because the input is explicit and polynomial runtime, not unit-word linear runtime. Mixture law samples draw one known genome start and independent channel errors; rational draws can be implemented with binary rejection, truncated after O(log(U/δ)) attempts per draw where U is a deterministic polynomial upper bound on the total number of calls (including final rule selection). Couple to ideal sampling; failure probability <=δ/16, return fallback on truncation. No hidden exponential running time or infinite rejection tails. Confidence input t dyadic exponent; if t>n immediately return fallback, harmless in guaranteed regime by lower bound. Arbitrary δ can be replaced by a dyadic δ'∈[δ/2,δ]; constant-repetition amplification bounds N*(δ') by an absolute multiple of N*(δ).
+For the genome laws in question, evaluation of one observed word is a sum over <=h explicit start windows of rational channel products; likelihood on m reads has polynomial bit length O(m(L+log n)) for fixed rational ε. MAP scores multiply by rational weights whose bit lengths grow polynomially in T and simulation counts. Comparisons may expand exact products because the input is explicit and polynomial runtime, not unit-word linear runtime. Mixture law samples draw one known genome start and independent channel errors; rational draws can be implemented with binary rejection, truncated after O(log(U/δ)) attempts per draw where U is a deterministic polynomial upper bound on the total number of calls (including final rule selection). Couple to ideal sampling; failure probability <=δ/16, return fallback on truncation. No hidden exponential running time or infinite rejection tails. Confidence input t dyadic exponent; if t>n immediately return fallback, harmless in guaranteed regime by lower bound. Arbitrary δ can be replaced by a dyadic δ'∈[δ/2,δ]; seven independent runs and majority have error <=64δ^4<=δ/8<=δ/2, so N*(δ')<=7N*(δ); absorb this constant into Cε.
 
 ## 4. Apply the lemma to unknown-length genome reconstruction
 
@@ -96,3 +100,15 @@ extends the positive-noise range from below 38.5% to below
 the finite-list selection proof and its limitations are unchanged.
 The [clean all-length sharp proof](clean-sharp-all-lengths-506.md) is
 a separate direct estimator and does not rely on this selector.
+
+
+## Independent review and full-length extension
+
+The independent round-2 reviewer found no fatal flaw in the finite-list
+selection argument. Their channel-invertibility, explicit confidence
+amplification, and deterministic tie-breaking clarifications are now
+incorporated. The separately reviewed variance-guided generator gives
+a complete in-repository generation argument, avoiding reliance on
+the older issue-only #505 description. These remain analytical proofs.
+The [full-length noisy proof candidate](full-length-noisy-sharp-506.md)
+now treats B=L and integrates it into one hybrid length-blind estimator.
