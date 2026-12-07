@@ -215,6 +215,10 @@ def census():
                 if not truth:
                     continue
                 total+=1
+                ins,outs,verts=support_graph(c)
+                assert all(len(ins[v])<=2 and len(outs[v])<=2 for v in verts)
+                assert all(len(outs[v])!=2 or min(c[w] for w in outs[v])==1 for v in verts)
+                assert all(len(ins[v])!=2 or min(c[w] for w in ins[v])==1 for v in verts)
                 r=g-l
                 paths,b=chains(c)
                 if r:
