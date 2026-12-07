@@ -77,6 +77,10 @@ print(f"Headlines interface: {len(names)} explicit theorem statements, no witnes
 # Keep the short reader entry point synchronized with the authoritative
 # declarations; Lean independently checks that its proof applications typecheck.
 principal = [
+    "maximum_likelihood_optimal",
+    "maximum_likelihood_optimal_randomized",
+    "noisy_maximum_likelihood_optimal",
+    "noisy_maximum_likelihood_optimal_randomized",
     "known_length_conjecture_false",
     "primitive_complete_support_conjecture_false",
     "finite_version_true",

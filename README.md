@@ -2,9 +2,15 @@
 
 **A mathematical answer to a 2016 genome-assembly question, with formal proofs in Lean.**
 
-Genome assembly reconstructs a long DNA sequence from short reads. When
-overlap-based reconstruction recovers the true genome, does maximum
-likelihood favor that same genome? [Shomorony et al. (2016)](https://doi.org/10.1093/bioinformatics/btw450)
+Genome assembly reconstructs a long DNA sequence from short reads.
+Maximum likelihood (ML) is a fundamental statistical benchmark: for
+a uniform prior on a nonempty finite family of circular genome rotation
+classes, no reconstruction rule has greater average exact-reconstruction
+accuracy, even with sequencing errors or randomized algorithms. This
+classical Bayes optimality principle is formalized for both our clean
+and noisy genome models. When does this optimal rule actually recover
+the truth? In particular, when overlap-based reconstruction recovers
+the true genome, does maximum likelihood favor that same genome? [Shomorony et al. (2016)](https://doi.org/10.1093/bioinformatics/btw450)
 posed this question. Our answer is **no, even when the true length is known**.
 We then determine when likelihood reconstruction succeeds at known length,
 what changes without exact length information, and how Bayesian inference
@@ -60,7 +66,8 @@ scales with the smallest distinguishing joint marginal order d, as
 |1−4ε/3|^(2d), not necessarily with the full read length. The
 asymptotic failure exponent cannot decrease with read length at a
 fixed interior rate and fixed genome length (a paper-level deduction).
-The three principal theorems are kernel-checked in MainResults.lean.
+The three structural and statistical recovery theorems, as well as the
+finite-sample noisy ML dominance theorems, are kernel-checked in MainResults.lean.
 No bridging assumptions are needed. Injectivity of the channel also
 preserves the exact bounded-length and geometric-prior criteria; these
 are paper-level consequences, not additional noisy Lean theorems.
@@ -106,10 +113,10 @@ a ceiling alone does not resolve their ties with shorter genomes. More reads can
 therefore estimate a distribution consistently without recovering the genome.
 A hard length bound or a suitable prior changes the model class, not the reads.
 
-A second Bayesian result shows that ML under a uniform prior on a finite
-candidate family is optimal on average among reconstruction rules. The
-comparison with an overlap decoder uses its published success guarantee;
-it does not imply a per-truth or per-sample likelihood guarantee.
+The introductory Bayesian optimality theorem is independent of these
+fixed-truth recovery results. The comparison with an overlap decoder
+uses its published success guarantee; it does not imply a per-truth or
+per-sample likelihood guarantee.
 
 These are fixed-genome asymptotic statements, not a guarantee for growing
 genomes at the bridging threshold. The latter remains a question for future
@@ -120,9 +127,11 @@ likelihood from the fixed-N binomial surrogate. It is not a practical assembler.
 
 ## Formal verification
 
-[MainResults.lean](AssemblyP1/MainResults.lean) begins with the
-known-length finite refutation and the positive observed-only theorem.
-It then states the population implication, the stronger result without
+[MainResults.lean](AssemblyP1/MainResults.lean) begins with four
+average-optimality theorems (clean/noisy, deterministic/randomized)
+quantifying over all reconstruction algorithms. It then states the
+known-length finite refutation and the positive observed-only theorem,
+the population implication, the stronger result without
 bridging, uniqueness at known length without primitivity, its
 bounded-length extension for primitive truths, and both
 nonidentifiability boundaries. The `decay_rate` theorem states exponential

@@ -1,3 +1,4 @@
+import AssemblyP1.GenomeAverageOptimality
 import AssemblyP1.NoisyRecovery
 import AssemblyP1.StructuralLengthIdentifiability
 import AssemblyP1.ExactLengthCriteria
@@ -89,7 +90,65 @@ open DNAReadModel DNAMolecules StrandCollapsedIdentifiability DNABoundedReadMode
 open FiniteReadRecovery FiniteReadRecoveryGenome OneSidedMomentBound
 open GenomeSpectrumFibre SpectrumFibreBurnside
 open Filter MeasureTheory IidStreamMeasure
+open GenomeAverageOptimality
 open scoped Classical BigOperators Topology
+
+/-! ## Statistical optimality of maximum likelihood reconstruction -/
+
+/-- At every sample size, an exact clean-read ML rule exists and dominates every deterministic reconstruction algorithm under a uniform rotation-class prior. -/
+theorem maximum_likelihood_optimal (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty) :
+    (∀ r (D : ↥C), boundedClassLikelihood D.val r ≤
+      boundedClassLikelihood (maximumLikelihood C hC 0 L n r).val r) ∧
+    ∀ A : DNAReadTuple L n → ↥C,
+      averageAccuracy C 0 L n A ≤
+        averageAccuracy C 0 L n (maximumLikelihood C hC 0 L n) := by
+  constructor
+  · intro r D
+    simpa only [classMultinomialLikelihood_zero] using
+      (classMultinomialLikelihood_le_iff 0 D.val
+        (maximumLikelihood C hC 0 L n r).val r).2
+        (maximumLikelihood_maximizes C hC 0 L n r D)
+  · intro A
+    exact anyML_optimal C 0 L n _ A
+      (maximumLikelihood_maximizes C hC 0 L n)
+
+/-- No randomized clean-read reconstruction algorithm can outperform exact ML on average. -/
+theorem maximum_likelihood_optimal_randomized (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty) :
+    ∀ A : DNAReadTuple L n → ↥C → ℝ,
+      (∀ r D, 0 ≤ A r D) → (∀ r, ∑ D : ↥C, A r D = 1) →
+      randomizedAverageAccuracy C 0 L n A ≤
+        averageAccuracy C 0 L n (maximumLikelihood C hC 0 L n) := by
+  intro A hA hNorm
+  exact anyML_optimal_randomized C 0 L n _ A
+    (maximumLikelihood_maximizes C hC 0 L n) hA hNorm
+
+/-- For every valid known symmetric substitution rate, exact noisy ML exists and dominates all deterministic reconstruction algorithms under the same prior. -/
+theorem noisy_maximum_likelihood_optimal (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty)
+    (ε : ℝ) (_h0 : 0 ≤ ε) (_h1 : ε ≤ 1) :
+    (∀ r (D : ↥C), classMultinomialLikelihood ε D.val r ≤
+      classMultinomialLikelihood ε (maximumLikelihood C hC ε L n r).val r) ∧
+    ∀ A : DNAReadTuple L n → ↥C,
+      averageAccuracy C ε L n A ≤
+        averageAccuracy C ε L n (maximumLikelihood C hC ε L n) := by
+  constructor
+  · intro r D
+    exact (classMultinomialLikelihood_le_iff ε D.val
+      (maximumLikelihood C hC ε L n r).val r).2
+      (maximumLikelihood_maximizes C hC ε L n r D)
+  · intro A
+    exact anyML_optimal C ε L n _ A
+      (maximumLikelihood_maximizes C hC ε L n)
+
+/-- No randomized reconstruction algorithm using the same noisy reads can exceed exact noisy ML's average accuracy. -/
+theorem noisy_maximum_likelihood_optimal_randomized (B L n : ℕ) (C : CandidateFamily B) (hC : C.Nonempty)
+    (ε : ℝ) (_h0 : 0 ≤ ε) (_h1 : ε ≤ 1) :
+    ∀ A : DNAReadTuple L n → ↥C → ℝ,
+      (∀ r D, 0 ≤ A r D) → (∀ r, ∑ D : ↥C, A r D = 1) →
+      randomizedAverageAccuracy C ε L n A ≤
+        averageAccuracy C ε L n (maximumLikelihood C hC ε L n) := by
+  intro A hA hNorm
+  exact anyML_optimal_randomized C ε L n _ A
+    (maximumLikelihood_maximizes C hC ε L n) hA hNorm
 
 /-! ## Finite-read questions -/
 
