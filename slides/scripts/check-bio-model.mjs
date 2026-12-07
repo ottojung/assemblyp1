@@ -245,7 +245,9 @@ assert.match(sequencingView,/@handoff="acceptHandoff"/)
 // The flying capsule and its landed cloud counterpart must use identical
 // HTML/CSS rather than swapping to subtly different SVG text and circles.
 assert.match(sequencingView,/class="cloud-capsule"/)
-assert.match(sequencingView,/<foreignObject class="cloud-capsule"/)
+assert.match(sequencingView,/<foreignObject class="cloud-capsule"[^>]*overflow="visible"/)
+// The HTML capsule slightly extends past its SVG foreignObject viewport;
+// clipping it cuts the last base and the right-hand border on landing.
 assert.match(sequencingView,/class="sampled-pill cloud-pill"/)
 assert.match(sequencingView,/class="sample-slot filled"/)
 assert.match(sequencingView,/target\?\.querySelector\('\.cloud-capsule'\)/)
