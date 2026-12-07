@@ -2,6 +2,7 @@
 import { Scene, Circle, Line, Text, Shift, FadeIn, FadeOut, Create, Arrow } from 'manim-web'
 import { colors, matchingStarts } from './assembly-model.mjs'
 import { pacing } from './bio-pacing.mjs'
+import { createGenomeLens } from './bio-genome-lens.mjs'
 
 const BG='#102334', muted='#a9bed0', white='#eaf1f8', gold='#f4bf66'
 export function makeSequencingScene(container, genome, {reducedMotion=false, onChoices=()=>{}}={}) {
@@ -22,8 +23,9 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
     label('SAMPLED READ',2.6,2.65,16,muted),
     new Arrow({start:[-.55,0,0],end:[.9,0,0],color:'#7891a7',strokeWidth:3}))
   scene.render()
-  let transient=[],generation=0,disposed=false,busy=false
+  let transient=[],lensView=null,generation=0,disposed=false,busy=false
   function clear(){
+    lensView?.dispose();lensView=null
     if(transient.length){
       scene.remove(...transient)
       // These objects are never reused; release their GPU allocations between reads.
@@ -39,23 +41,53 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
     busy=true
     const token=++generation
     const valid=()=>!disposed&&token===generation
-    const duration=reducedMotion?.001:pacing.extraction
+    const baseTransferDuration=reducedMotion?.001:pacing.extraction/3
     try {
       const indices=[...record.clean].map((_,i)=>(record.start+i)%genome.length)
-      const halos=indices.map(i=>new Circle({radius:.48,color:gold,strokeWidth:4}).moveTo(point(i)))
-      const copies=indices.map(i=>tile(genome[i],point(i),.29))
-      transient=[...halos,...copies.flat()]
-      scene.add(...halos,...copies.flat())
-      await scene.play(...halos.map(h=>new Create(h,{duration:reducedMotion?.001:pacing.highlight})))
+      // Scanned bases remain unmarked on the source; the growing read
+      // column already records exactly which nucleotides were sampled.
+      // A lens over a magnified copy of the full genome. Its content stays
+      // visible during travel, including between nucleotide centers.
+      const pixels=p=>[280+p[0]*50,155-p[1]*50]
+      lensView=createGenomeLens(container,genome,{
+        width:560,height:310,center:[145,155],radius:87.5,
+        positions:[...genome].map((_,i)=>pixels(point(i))),
+        baseRadius:19.5,lensRadius:40,zoom:1.85
+      })
+      lensView.setPosition(600,-45)
+      const first=pixels(point(indices[0]))
+      await lensView.moveTo(...first,reducedMotion?.001:pacing.magnifierArrival+pacing.magnifierStep)
       if(!valid())return false
-      await scene.play(...copies.flatMap((items,i)=>items.map(o=>new Shift(o,{direction:[1.6+i*.9-point(indices[i])[0],.25-point(indices[i])[1],0],duration}))))
+      const copies=[]
+      for(const [scanIndex,index] of indices.entries()){
+        const target=point(index)
+        if(scanIndex>0){
+          await lensView.moveTo(...pixels(target),reducedMotion?.001:pacing.magnifierStep)
+          if(!valid())return false
+        }
+        // Export each sampled letter as the lens reaches that genome base.
+        const copy=tile(genome[index],target,.29)
+        copies.push(copy)
+        transient.push(...copy)
+        scene.add(...copy)
+        const destination=[1.6+scanIndex*.9,.25,0]
+        await scene.play(...copy.map(o=>new Shift(o,{
+          direction:[destination[0]-target[0],destination[1]-target[1],0],
+          duration:baseTransferDuration
+        })))
+        if(!valid())return false
+        if(!reducedMotion)await scene.wait(pacing.magnifierHold)
+        if(!valid())return false
+      }
+      // Exit across the opposite edge while keeping the magnification
+      // active throughout the departure.
+      await lensView.moveTo(-75,370,reducedMotion?.001:pacing.magnifierExit)
       if(!valid())return false
+      lensView.dispose();lensView=null
+      // Each copied base is already in its own sampled-read slot.
       if(record.likelihood){
         // The read has landed, but its probability is not yet assigned.
         // Highlight every compatible origin, not just the sampled origin.
-        scene.remove(...halos)
-        transient=transient.filter(o=>!halos.includes(o))
-        for(const halo of halos)halo.dispose()
         const starts=matchingStarts(genome,record.observed)
         const matched=new Set(starts.flatMap(start=>[...record.observed].map((_,i)=>(start+i)%genome.length)))
         // Join adjacent highlighted bases so every occurrence reads as
@@ -109,7 +141,7 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
       return valid()
     }finally{busy=false}
   }
-  return {show,clear,dispose(){disposed=true;generation++;scene.dispose()}}
+  return {show,clear,dispose(){disposed=true;generation++;lensView?.dispose();lensView=null;scene.dispose()}}
 }
 
 

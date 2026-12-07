@@ -1,9 +1,14 @@
 // Presenter-paced timings, shared by the Vue and Manim scenes.
 export const pacing = Object.freeze({
   entry: 1800,
-  sampling: 5000,
+  sampling: 6200,
   highlight: .8,
-  extraction: 1.6,
+  // Sampling: lens inspects three bases, exporting each one immediately.
+  magnifierArrival: .24,
+  magnifierStep: .44,
+  magnifierHold: .12,
+  magnifierExit: .58,
+  extraction: .95,
   beforeNoise: .65,
   matchingStartsHold: 1.8,
   likelihoodSampling: 6500,

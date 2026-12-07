@@ -201,6 +201,18 @@ assert.match(manimSequencing,/tile\(record.observed\[i\],\[1\.6\+i\*\.9,\.25,0\]
 assert.doesNotMatch(manimSequencing,/REPORTED READ/)
 console.log('biologists: single-row substitution animation contracts checked')
 
+// The microscope continuously magnifies the entire circular genome, not
+// a discrete letter that replaces a blank background between scan steps.
+const magnifier=readFileSync(new URL('../lib/bio-genome-lens.mjs',import.meta.url),'utf8')
+assert.match(magnifier,/positions\.forEach/)
+assert.match(magnifier,/magnified\.setAttribute\('transform'/)
+assert.match(magnifier,/clip-path/)
+assert.match(magnifier,/cancelMove\(\)/)
+assert.match(manimSequencing,/lensView\.moveTo/)
+assert.match(sequencingView,/createGenomeLens/)
+assert.doesNotMatch(sequencingView,/lens-letter-0|lens-letter-1|lens-letter-2/)
+console.log('biologists: continuously magnified DNA and cancelable lens motion checked')
+
 // Presenter parameterization: q is the probability of uniform replacement,
 // which can redraw the original nucleotide with probability 1/4. Its forced
 // substitution parameter is epsilon=3q/4, so 100% RANDOMIZATION corresponds
