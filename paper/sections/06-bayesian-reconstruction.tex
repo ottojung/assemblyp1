@@ -177,13 +177,104 @@ periodic truths, neither method guarantees unique
 recovery of the original genome. The conditions are about the
 error-free uniform-start model.
 
-\subsection{Consequences of average optimality}
+\subsection{Average optimality of maximum likelihood}
+\label{sec:bayes-rationale}
 
-Theorem~\ref{thm:bayes-optimal} in the introduction explains why
-ordinary ML is the natural statistical comparator for overlap assembly.
-The geometric prior of this section instead weights candidates before
-optimization. We now apply the uniform-prior result to the historical
-bridging guarantee.
+The preceding results concern recovery of a fixed truth under a
+length prior. We now establish the average-accuracy guarantee that
+motivated our study of ML in the introduction. Unlike the preceding
+fixed-truth results, the truth itself is drawn from a specified
+prior. The general decision theorem is classical; the assembly
+corollary makes its assumptions and comparison class explicit.
+
+\begin{theorem}[Bayes-optimal reconstruction; ML under a uniform prior]
+\label{thm:bayes-optimal}
+Let $\Theta$ be a nonempty finite set of candidate equivalence classes ---
+for us, cyclic-rotation classes of circular genomes --- let $X$ be a finite
+observation space, let $\pi$ be a prior on $\Theta$, and let $P(x\mid\theta)$
+be the correct sampling model. Under \emph{zero-one loss}, in which a rule
+succeeds exactly when it returns the truth's class, a rule choosing
+$\widehat\theta_{\rm MAP}(x)\in\arg\max_\theta\pi(\theta)P(x\mid\theta)$
+maximizes the prior-averaged probability of exact reconstruction among
+all deterministic and randomized rules. If instead $\pi$ is uniform on the
+equivalence classes, MAP and maximum likelihood coincide. When the observation
+is $n$ independent reads from a common model, the conclusion holds at every
+finite sample size $n$.
+\end{theorem}
+
+\begin{proof}
+Put $J(\theta,x)=\pi(\theta)P(x\mid\theta)$. Any randomized rule has
+conditional decision weights $q(\theta\mid x)$ and success probability
+\[
+ \sum_x\sum_\theta q(\theta\mid x)J(\theta,x)
+ \le \sum_x\max_\theta J(\theta,x),
+\]
+with equality for MAP. Deterministic rules are the special case in which
+$q(\cdot\mid x)$ is a point mass. A uniform prior does not alter the
+likelihood maximizers.
+\end{proof}
+
+We specialize this result to the assembly experiment. Write
+$\mathcal C$ for any nonempty finite family of circular DNA rotation
+classes, for example all genomes of a known positive length or all
+genomes up to a finite length ceiling. Draw $S$ uniformly from
+$\mathcal C$, then draw $n$ independent reads of length $L$ from $S$.
+Let $r$ range over all ordered read tuples, with probability
+$P(r\mid D)$ under candidate $D$ as in Section~\ref{sec:model}.
+For a deterministic algorithm $A$, write
+\[
+ \operatorname{Acc}(A)=
+ \frac{1}{|\mathcal C|}
+ \sum_{D\in\mathcal C}\sum_r
+    \mathbf 1_{\{A(r)=D\}}P(r\mid D).
+\]
+For a randomized algorithm, replace the indicator by its probability
+of returning $D$ given $r$. The algorithm sees the reads and knows the
+experiment and candidate family, but does not see the truth or the
+latent genomic placements. All probabilities include both the random
+truth and the observed reads (and any internal randomization).
+
+\begin{corollary}[Maximum likelihood dominates all reconstruction algorithms: error-free reads]
+\label{cor:clean-ml-dominance}
+For every such family $\mathcal C$ and every finite sample size
+$n\ge0$, an exact ML rule $M$ exists. Its average exact-reconstruction
+accuracy satisfies
+\[
+ \forall A_{\rm det},\quad
+   \operatorname{Acc}(A_{\rm det})\le\operatorname{Acc}(M),
+ \qquad
+ \forall A_{\rm rand},\quad
+   \operatorname{Acc}(A_{\rm rand})\le\operatorname{Acc}(M).
+\]
+The two quantifiers range over all deterministic and all randomized
+reconstruction algorithms with the specified input and output.
+\end{corollary}
+\begin{proof}
+Use the uniform-start circular read law in
+Theorem~\ref{thm:bayes-optimal}. The finite nonempty candidate
+family ensures that a maximum exists. The probability of an
+ordered sample and the exact multiset likelihood differ only
+by a positive factor depending on the sample, not the genome,
+so their maximizers coincide.
+See \LeanProof{MainResults}{maximum_likelihood_optimal}
+and \LeanProof{MainResults}{maximum_likelihood_optimal_randomized}.
+\end{proof}
+
+The corollary permits any choice among tied likelihood maximizers.
+In fact, a deterministic rule attains the optimal average accuracy
+if and only if it always selects a likelihood maximizer: a strict
+departure lowers the sum of joint probabilities, with no compensating
+gain on any other observation. This exact equality criterion is proved
+in \LeanProof{AssemblyComplexityCertificate}{uniform_bayes_iff_ml}.
+With a nonuniform prior the analogous optimal rule is maximum a
+posteriori (MAP), not necessarily ML; a uniform prior on rotation
+classes is not generally the same as a uniform prior on literal
+spellings.
+
+\subsection{Consequences for the historical bridging guarantee}
+
+We can now use the uniform-prior optimality result to compare ordinary
+ML with overlap assembly under the historical reconstruction guarantee.
 
 \begin{corollary}[Uniform-prior reconstruction at the bridging threshold]
 \label{cor:uniform-prior-bridging}

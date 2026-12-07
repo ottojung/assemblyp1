@@ -529,3 +529,21 @@ introduction; the historical question remains the principal selling point,
 not the initial statistical motivation. Preserve the approved abstract.
 This extends the earlier three-noisy-recovery-theorem scope only with
 the two requested noisy average-dominance theorems.
+
+
+---
+
+$id-5410238076926418
+title: Keep the introduction motivating rather than proof-driven
+date: 2026/12/07
+source: @ottojung
+kind: requirement
+
+The introduction must motivate maximum likelihood before the 2016
+question, but should not present formal proofs before the reader knows
+the basic sequencing model and terminology. Explain average optimality
+in accessible prose, with its scope and significance, and defer formal
+statements and proofs to their natural technical sections: general and
+clean-read optimality in Bayesian reconstruction, noisy optimality
+after defining the noise model. Keep the four Lean headline theorems,
+the approved abstract, and all formal verification links.
