@@ -34,16 +34,16 @@ function flight(side,j){
    <text :x="207+side*415" y="117" class="small" text-anchor="middle">equally likely</text>
    <text :x="207+side*415" y="193" class="heading" :opacity="extracting?.25:1" text-anchor="middle">Read types and probabilities</text>
    <g v-for="w in sorted" :key="w" :transform="'translate('+destination(side,w).x+' 218)'">
-    <rect width="50" height="26" rx="5" fill="#1c3548" stroke="#486177" stroke-dasharray="3 3"/>
+    <rect x="-4" y="-4" width="58" height="34" rx="8" fill="#f7fbff" stroke="#d2dfe7" stroke-width="1.3" :opacity="landed(side,w)?1:.25"/>
     <g class="landed" :opacity="landed(side,w)?1:0">
-      <rect v-for="(b,j) in w" :key="'r'+j" :x="j*26" width="24" height="26" rx="4" :fill="colors[b]"/>
+      <circle v-for="(b,j) in w" :key="'r'+j" :cx="12+j*26" cy="13" r="12" :fill="colors[b]"/>
       <text v-for="(b,j) in w" :key="'t'+j" :x="12+j*26" y="18" class="base">{{b}}</text>
       <text x="25" y="44" text-anchor="middle" class="prob">20%</text>
     </g>
    </g>
    <g v-if="extracting">
     <g v-for="(base,j) in order[side][completed]" :key="phase+'-'+j" class="flight" :style="flight(side,j)">
-     <rect x="-12" y="-13" width="24" height="26" rx="4" :fill="colors[base]"/><text y="5" class="base">{{base}}</text>
+     <circle r="12" :fill="colors[base]"/><text y="5" class="base">{{base}}</text>
     </g>
    </g>
   </g>

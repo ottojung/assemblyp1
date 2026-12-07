@@ -42,6 +42,20 @@ export function noisyLaw(genome,length,e) {
   return Object.fromEntries(words.map(y=>[y,Object.entries(p).reduce((sum,[x,prob])=>
     sum + prob * [...x].reduce((v,a,i)=>v*(a===y[i]?1-e:e/3),1),0)]))
 }
+// Presenter-friendly uniform-replacement parameterization. With probability
+// q each reported base is redrawn uniformly from A/C/G/T, INCLUDING its
+// original value. Thus the actual mismatch probability is 3q/4; this is
+// exactly the old forced-substitution channel at epsilon = 3q/4.
+// At q=1 every base is uniform and original information is erased.
+export function replacementLaw(genome,length,q) {
+  if(!(q>=0&&q<=1))throw new RangeError('randomization rate must be in [0,1]')
+  return noisyLaw(genome,length,3*q/4)
+}
+// Probability that a length-2 reported read consists of equal bases.
+export function matchingPairProbability(genome,q) {
+  const distribution=replacementLaw(genome,2,q)
+  return alphabet.reduce((sum,base)=>sum+distribution[base+base],0)
+}
 export function tv(p,q) {
   return Object.keys({...p,...q}).reduce((s,k)=>s+Math.abs((p[k]||0)-(q[k]||0)),0)/2
 }

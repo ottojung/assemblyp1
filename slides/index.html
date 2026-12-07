@@ -1,0 +1,69 @@
+<head>
+<style>
+#assembly-preview-recovery {
+  display: none;
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  background: #102334;
+  color: #eaf1f8;
+  font: 17px/1.5 system-ui, sans-serif;
+  padding: 24px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+#assembly-preview-recovery.visible { display: flex }
+#assembly-preview-recovery .content { max-width: 380px }
+#assembly-preview-recovery button {
+  margin-top: 18px;
+  background: #20394e;
+  color: white;
+  border: 1px solid #526d82;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font: inherit;
+  cursor: pointer;
+}
+</style>
+<script>
+// Show a useful recovery action if a dev-only module error leaves the app
+// unmounted. Healthy page resumes are unaffected; do not reload them.
+// Also runs when returning to the tab on Android after background suspension.
+(() => {
+  if (!location.pathname.startsWith('/dev/assembly/')) return;
+  let checkTimer;
+  let panel;
+  const isMounted = () => {
+    const root = document.getElementById('app');
+    return !!(root && root.firstElementChild && root.textContent.trim().length);
+  };
+  function ensurePanel() {
+    if (panel || !document.body) return;
+    panel = document.createElement('div');
+    panel.id = 'assembly-preview-recovery';
+    panel.setAttribute('role', 'alert');
+    panel.innerHTML = '<div class="content"><strong>The presentation did not finish loading</strong><p>The live development connection may have been interrupted.</p><button type="button">Reload presentation</button></div>';
+    panel.querySelector('button').addEventListener('click', () => location.reload());
+    document.body.append(panel);
+  }
+  function verify() {
+    if (document.hidden) return;
+    ensurePanel();
+    panel?.classList.toggle('visible', !isMounted());
+  }
+  function schedule() {
+    clearTimeout(checkTimer);
+    if (document.hidden) return;
+    if (panel) panel.classList.remove('visible');
+    checkTimer = setTimeout(verify, 6500);
+  }
+  window.addEventListener('load', schedule);
+  window.addEventListener('pageshow', schedule);
+  document.addEventListener('visibilitychange', schedule);
+  window.addEventListener('error', schedule);
+  window.addEventListener('unhandledrejection', schedule);
+  if (document.readyState === 'complete') schedule();
+})();
+</script>
+</head>
