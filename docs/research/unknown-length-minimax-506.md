@@ -26,7 +26,12 @@ For \(g\ge L\), compare \(S=A^{g-1}C\) and \(T=A^gC\) of lengths \(g\) and \(h=g
 \[
  D(p_g\Vert p_h)\le \frac{L}{g^2(h-L)}.
 \]
-This remains valid at \(g=L\) (the clean smaller law has no all-A mass). For \(B=h\ge2L\), this is \(O(L/B^3)\). Any estimator with error <=δ under both induces a binary test, so Bretagnolle--Huber yields
+This remains valid at \(g=L\) (the clean smaller law has no all-A mass).
+For every \(B=h\ge L+1\) the resulting lower bound is
+\[
+ N^*(B,L,0,\delta)\ge c\frac{B^2(B-L)}{L}\log(1/\delta),
+\]
+since \(g=B-1\ge B/2\). For \(B\ge2L\), the KL upper bound simplifies to \(O(L/B^3)\). Any estimator with error <=δ under both induces a binary test, so Bretagnolle--Huber yields
 \[
  N^*(B,L,0,\delta)\ge c (B^3/L)\log(1/\delta)
 \]
@@ -54,7 +59,29 @@ for an absolute C and every \(2\le L\le G\). It can be implemented in uniform wo
 
 ### Algorithm
 
-Split reads into two halves n1,n2 (return fixed fallback on too few). Obtain empirical first-half law \(\hat p\) on its observed support E, and its smallest positive coordinate m. Enumerate integer candidate lengths \(k\in[0.9/m,1.1/m]\) with k>=L. For each, round \(k\hat p(w)\) to integer \(a_w\) on E. Retain only if all a_w>0, sum a=k, counts balanced and connected, and \(\max_{w\in E}|a_w/k-\hat p(w)|\le m/20\). Candidate law zero outside E. There is at most one candidate per length. Select the candidate with greatest approximate second-half log likelihood (additive error <=1/8 in the total log score), then return an Eulerian spelling. Return fixed fallback if none or if a second-half type is outside E. No need to decide singleton-fibre status of other candidates. Use a runtime guard as below.
+First, if at least one read exists and all reads are rotations of the first
+read, return that first read. Rotation equality is testable by linear-time
+string matching in a doubled word, hence the scan costs O(nL). This
+shortcut gives the exact full-length guarantee discussed below.
+Otherwise split reads into two halves n1,n2 (return fixed fallback on too few). Obtain empirical first-half law \(\hat p\) on its observed support E, and its smallest positive coordinate m. Enumerate integer candidate lengths \(k\in[0.9/m,1.1/m]\) with k>=L. For each, round \(k\hat p(w)\) to integer \(a_w\) on E. Retain only if all a_w>0, sum a=k, counts balanced and connected, and \(\max_{w\in E}|a_w/k-\hat p(w)|\le m/20\). Candidate law zero outside E. There is at most one candidate per length. Select the candidate with greatest approximate second-half log likelihood (additive error <=1/8 in the total log score), then return an Eulerian spelling. Return fixed fallback if none or if a second-half type is outside E. No need to decide singleton-fibre status of other candidates. Use a runtime guard as below.
+
+### Full-length boundary
+
+If G=L, all error-free reads are rotations of S, so the shortcut is
+correct for every n>=1. The class at B=L includes multiple primitive
+rotation classes, hence N*(L,L,0,δ)=1 for δ<=1/8. No length is given to the
+estimator even in this special case.
+
+For a primitive G>L, the complete true support cannot lie in one
+length-L rotation class. Otherwise all consecutive length-L windows would
+have equal nucleotide counts, implying S_i=S_{i+L} at every circular
+position. Invariance under shift L would give a nontrivial period
+gcd(G,L)<G, contradicting primitivity. Thus on the first-half
+complete-support accuracy event F below the shortcut cannot fire
+incorrectly. The previous probability and runtime estimates are
+unchanged. The difficult near-full-length interval L<B<2L is not
+claimed sharp: the lower bound above is B²(B-L)/L, versus the general
+upper B³/L.
 
 ### First-half accuracy
 
@@ -104,7 +131,7 @@ Hence for each fixed L, fixed \(0<ε<1, ε≠3/4\), and B>=2L,
  N^*(B,L,\varepsilon,\delta)
  =\Theta_{\varepsilon,L}(B^4\log(1/\delta)),
 \]
-attained by one efficient algorithm that is not given G or B. Upper constant exponential in L, lower constant improves as 1/L: uniform-in-L noisy competitiveness remains open.
+attained by one efficient algorithm that is not given G or B. Upper constant exponential in L, lower constant improves as 1/L: an explicit sharp uniform-in-L noisy rate remains open. The companion note proves constant-factor competitiveness in a restricted positive-noise range without giving such an explicit rate.
 
 ## 5. Bounded computational falsification
 
