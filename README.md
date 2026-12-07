@@ -113,7 +113,7 @@ a ceiling alone does not resolve their ties with shorter genomes. More reads can
 therefore estimate a distribution consistently without recovering the genome.
 A hard length bound or a suitable prior changes the model class, not the reads.
 
-The introductory Bayesian optimality theorem is independent of these
+The Bayesian optimality theorem motivating the introduction is independent of these
 fixed-truth recovery results. The comparison with an overlap decoder
 uses its published success guarantee; it does not imply a per-truth or
 per-sample likelihood guarantee.

@@ -104,13 +104,13 @@ paper/
   preamble.tex             packages, theorem environments, status macros
   references.bib           bibliography
   sections/
-    01-introduction.tex    ML average optimality, genomes, reads, the 2016 question, contributions
+    01-introduction.tex    ML motivation, genomes, reads, the 2016 question, contributions
     02-model.tex           notation, sequencing model, I_s, likelihoods, schemas
     03-question-and-statistical-reduction.tex  2016 question, finite results, statistical criteria
     04-structural-identifiability.tex           fibre count, primitivity, length-scale ambiguity
     05-unrestricted-likelihood.tex              unrestricted overfitting and nonattainment
-    06-bayesian-reconstruction.tex              geometric MAP and bridging consequences of Bayes optimality
-    07-noisy-reads.tex                         symmetric substitutions and recovery
+    06-bayesian-reconstruction.tex              geometric MAP, general and clean ML optimality, bridging consequences
+    07-noisy-reads.tex                         symmetric substitutions, noisy ML optimality and recovery
     08-synthesis-and-open-questions.tex         unified theorem, discussion and conclusion
     a-modeling-choices.tex deliberate explanations of modeling decisions
     b-epistemic-ledger.tex linked claim-status table

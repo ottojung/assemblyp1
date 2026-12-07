@@ -2,14 +2,13 @@
 \section{Genome reconstruction with sequencing errors}
 \label{sec:noisy-reads}
 
-The finite-sample optimality of ML already survives sequencing errors
-(Corollary~\ref{cor:noisy-ml-dominance}). We now investigate what
-noise does to its actual ability to reconstruct the true genome.
-Does the introduction of errors change which genomes can be
-reconstructed by maximum likelihood? And does collecting more
-reads still improve the reliability of reconstruction exponentially?
-We prove both guarantees at known genome length, then explain how
-identifiability also transfers to the other length-regularized regimes.
+Sequencing errors change the probability of observing a read from a
+candidate genome. If the likelihood accounts for this change, does
+maximum likelihood retain its average optimality? Do the errors also
+change which genomes can be identified, or whether collecting more
+reads improves the reliability of reconstruction exponentially?
+We answer these questions for independent symmetric substitutions,
+and explain how identifiability transfers to length-regularized regimes.
 
 \subsection{Independent symmetric substitutions}
 
@@ -54,6 +53,48 @@ Population likelihood is the expected log-likelihood
 \]
 with the support convention of the original model.
 At $\varepsilon=0$ we recover the error-free experiment.
+
+\subsection{Average optimality with sequencing errors}
+
+The noisy likelihood differs from the clean likelihood, but the
+decision-theoretic argument of Section~\ref{sec:bayes-rationale}
+depends only on using the correct sampling model. The same optimality
+guarantee therefore survives noise.
+
+\begin{corollary}[Maximum likelihood dominates all reconstruction algorithms: noisy reads]
+\label{cor:noisy-ml-dominance}
+Use the finite rotation-class family, uniform prior and accuracy
+criterion of Corollary~\ref{cor:clean-ml-dominance}, with the known
+symmetric substitution model above at any rate $\varepsilon\in[0,1]$.
+Write $\operatorname{Acc}_\varepsilon$ for the resulting accuracy
+and $M_\varepsilon$ for exact ML using this noisy likelihood.
+Then $M_\varepsilon$ exists and, for every finite $n\ge0$,
+\[
+ \forall A_{\rm det},\quad
+   \operatorname{Acc}_\varepsilon(A_{\rm det})
+     \le\operatorname{Acc}_\varepsilon(M_\varepsilon),
+\]
+\[
+ \forall A_{\rm rand},\quad
+   \operatorname{Acc}_\varepsilon(A_{\rm rand})
+     \le\operatorname{Acc}_\varepsilon(M_\varepsilon).
+\]
+\end{corollary}
+\begin{proof}
+Every row of the product channel sums to one, so the noisy read law
+$q_{D,\varepsilon}$ is a probability distribution for every candidate. Apply Theorem~\ref{thm:bayes-optimal} to these
+noisy observations. The argument requires no channel invertibility
+or identifiability assumption, and the multiset factor is again
+candidate-independent.
+See \LeanProof{MainResults}{noisy_maximum_likelihood_optimal}
+and \LeanProof{MainResults}{noisy_maximum_likelihood_optimal_randomized}.
+\end{proof}
+
+In particular, any choice among tied likelihood maximizers is optimal
+on average, even at a noise rate at which the observations contain no
+information about the truth. Optimality is not the same as successful
+recovery: we next ask when the noisy likelihood can actually distinguish
+the true genome from other candidates.
 
 \subsection{Does noise change which genomes can be identified?}
 
