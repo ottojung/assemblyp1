@@ -23,8 +23,10 @@ const {playing,toggle,next,reset}=useBioSteps(phase,last,{entry:200,interval:340
    </div>
   </div>
  </div>
+ <div class="anim-dock">
  <div class="caption">{{phase===0?'At known length, the limiting read frequencies give us this exact inventory.':phase===1?'The first inventory permits only one circular spelling, up to rotation.':phase===2?'The second inventory permits this circle — but is it the only one?':'Exact reconstruction is possible precisely when only one circular spelling fits.'}}</div>
  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===last">Next step</button><button @click="reset">Reset</button></div>
+ </div>
 </section>
 </template>
 <style scoped>

@@ -1,24 +1,21 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {illustrativeCleanExponent,illustrativeExponent,illustrativeSuccess,illustrativeReadsForNinety} from '../lib/bio-noise-decay-model.mjs'
+import {illustrativeCleanExponent,illustrativeExponent} from '../lib/bio-noise-decay-model.mjs'
 
 // A schematic of the exponential *failure-probability* guarantee, NOT a
 // simulation or an estimated ML error rate for this particular genome.
 // The precise decay constant depends on the genome/read model and noise.
 // This illustrative rate stays positive for q<1 and vanishes at q=1.
 const rate=ref(0)
-const view=ref('fixed')
+const view=ref('expanded')
 const cleanExponent=illustrativeCleanExponent
 const exponent=computed(()=>illustrativeExponent(rate.value))
 const success=(n,k)=>-Math.expm1(-k*n)
 // Two ways to view the SAME exponential curves: a fixed read budget, or
 // an automatically expanding scale that exposes the slow tail at high noise.
-const niceMax=value=>{
- const unit=10**Math.floor(Math.log10(value))
- const ratio=value/unit
- return unit*(ratio<=1?1:ratio<=2?2:ratio<=5?5:10)
-}
-const maxReads=computed(()=>view.value==='fixed'?200:niceMax(rate.value===1?2_000_000:200/(1-rate.value)**2))
+// Expanded view: the axis is scaled exactly with the rate (5 / exponent reads), so the
+// noisy curve keeps one fixed shape and only the numbers on the axis change.
+const maxReads=computed(()=>view.value==='fixed'?200:rate.value===1?2_000_000:5/exponent.value)
 const left=70,top=15,plotWidth=735,plotHeight=118
 const x=n=>left+plotWidth*n/maxReads.value
 const y=p=>top+plotHeight*(1-p)
@@ -30,12 +27,10 @@ const cleanPath=computed(()=>path(cleanExponent))
 const noisyPath=computed(()=>path(exponent.value))
 const xTicks=computed(()=>Array.from({length:5},(_,i)=>({n:maxReads.value*i/4,x:x(maxReads.value*i/4)})))
 const yTicks=Array.from({length:5},(_,i)=>({p:i/4,y:top+plotHeight*(1-i/4)}))
-const cleanNinety=illustrativeReadsForNinety(0)
-const nNinety=computed(()=>illustrativeReadsForNinety(rate.value))
-const integer=n=>n.toLocaleString('en-US')
+const integer=n=>Math.round(n).toLocaleString('en-US')
 </script>
 <template>
-<section class="noise-exponential" :data-randomization-rate="rate" :data-exponent="exponent" :data-reads-90="nNinety??'never'" :data-view="view" :data-max-reads="maxReads">
+<section class="noise-exponential" :data-randomization-rate="rate" :data-exponent="exponent" :data-view="view" :data-max-reads="maxReads">
  <div class="graph-head">
    <strong>Probability of correct reconstruction</strong>
    <div class="legend"><span class="clean-key"/>Error-free <span class="noisy-key"/>With randomization</div>
@@ -54,9 +49,7 @@ const integer=n=>n.toLocaleString('en-US')
    <text :x="left+plotWidth/2" y="185" class="axis-title" text-anchor="middle">Number of reads sequenced</text>
  </svg>
  <div class="under-graph">
-   <div v-if="rate<1" class="ninety">Illustrative reads to reach <strong>90% correct:</strong> <strong class="target">{{integer(nNinety)}}</strong><span v-if="rate>0" class="subtle">(versus {{integer(cleanNinety)}} without noise)</span></div>
-   <div v-else class="ninety">At <strong>100% randomization</strong>, no number of reads makes the correct genome uniquely identifiable.</div>
-   <div class="small-note">Schematic exponential curves — not fitted simulation data.</div>
+   <div v-if="rate===1" class="ninety">At <strong>100% randomization</strong>, no number of reads makes the correct genome uniquely identifiable.</div>
  </div>
  <div class="noise-control">
    <div class="view-switch" role="group" aria-label="Read-count axis range">
@@ -79,7 +72,7 @@ const integer=n=>n.toLocaleString('en-US')
 .probability-plot{width:100%;height:auto;max-height:300px;overflow:visible}
 .axis-tick{font:14px ui-sans-serif,system-ui,sans-serif;fill:#a9bed0}
 .axis-title{font:17px ui-sans-serif,system-ui,sans-serif;fill:#dbe9f5}
-.under-graph{min-height:57px;display:grid;gap:3px;align-items:start}
+.under-graph{min-height:30px;display:grid;gap:3px;align-items:start}
 .ninety{font-size:18px;color:#eaf1f8}
 .ninety .target{color:#6eafff;font-variant-numeric:tabular-nums}
 .subtle{font-size:14px;color:#b3c5d4;margin-left:8px}

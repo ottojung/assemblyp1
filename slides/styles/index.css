@@ -39,3 +39,8 @@
 .bio-deck .bio-hero { margin:22px 0; }
 .bio-deck h1 { font-weight:650; }
 .bio-deck.cover h1 { font-size:54px; max-width:780px; }
+
+/* Animation buttons (and their caption) sit at the bottom of the slide. */
+.slidev-layout.bio-deck { position:relative; }
+.bio-deck .anim-dock { position:absolute; left:0; right:0; bottom:14px; text-align:center; }
+.bio-deck .anim-dock > p, .bio-deck .anim-dock > .caption, .bio-deck .anim-dock > .explanation, .bio-deck .anim-dock > .message { margin:0 0 8px!important; min-height:0; }

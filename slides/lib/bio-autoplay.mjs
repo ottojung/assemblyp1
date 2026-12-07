@@ -34,12 +34,14 @@ export function useBioSteps(step, last, {
     if(blocked()){timer=setTimeout(tick,200);return}
     if(step.value>=last&&!loop){stop();return}
     step.value=nextStep(step.value,last,loop)
+    // A non-looping demo stops on its final step; it restarts only by hand.
+    if(!loop&&step.value>=last){stop();return}
     schedule()
   }
   function schedule(){timer=setTimeout(tick,(step.value<last&&delays[step.value]!=null?delays[step.value]:stepDelay(step.value,last,{interval,endHold})))}
   function start(){stop();playing.value=true;schedule()}
   const cancel=useBioAutoplay(()=>{if(auto)start()},stop,{entry})
-  function toggle(){const was=playing.value;cancel();if(!was)start()}
+  function toggle(){const was=playing.value;cancel();if(!was){if(!loop&&step.value>=last)step.value=0;start()}}
   function next(){cancel();if(!blocked())step.value=Math.min(last,step.value+1)}
   function reset(){cancel();if(!blocked())step.value=0}
   function finish(){cancel();if(!blocked())step.value=last}

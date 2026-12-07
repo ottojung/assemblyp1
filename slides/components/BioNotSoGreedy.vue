@@ -35,7 +35,7 @@ const edges=graphEdges.map(({from,to})=>({
      <span v-for="(base,j) in word" :key="j" class="base" :style="{background:colors[base]}">{{base}}</span>
     </div>
    </div>
-   <div class="minor">Eight reads, with a repeat</div>
+   <div class="minor">Eight reads</div>
   </div>
 
   <div class="arrow" aria-hidden="true">→</div>

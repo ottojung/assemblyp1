@@ -312,7 +312,7 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
     </svg>
     </template>
   </div>
-  <div class="controls">
+  <div class="controls anim-dock">
     <button @click="manualSample" :disabled="animating">Sample one read</button><button @click="play">{{running?'Pause animation':'Play animation'}}</button><button @click="reset" :disabled="animating">Reset</button>
     <label v-if="noisy">Randomization rate <select v-model.number="errorRate" :disabled="animating" @change="reset"><option :value="0.05">5%</option><option :value="0.20">20%</option><option :value="0.50">50%</option><option :value="0.75">75%</option><option :value="1">100%</option></select></label>
   </div>

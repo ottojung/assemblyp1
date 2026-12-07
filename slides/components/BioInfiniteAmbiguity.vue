@@ -53,8 +53,10 @@ function flight(side,j){
    <text x="415" y="237" class="equal" text-anchor="middle">=</text>
   </g>
  </svg>
+ <div class="anim-dock">
  <p class="message">{{done?'Different genomes. Exactly the same read probabilities. Even unlimited sequencing cannot tell them apart.':extracting?'Take a two-base read from the next possible start in each circle.':'Every start contributes one possible read. Sort the results by read type.'}}</p>
  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===last">Next step</button><button @click="reset">Reset</button></div>
+ </div>
 </section>
 </template>
 <style scoped>

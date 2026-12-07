@@ -53,8 +53,10 @@ function transform(id){
       <text x="664" y="259" class="match" fill="#eaf1f8">fragment</text>
     </g>
   </svg>
+  <div class="anim-dock">
   <p class="explanation">{{captions[phase]}}</p>
   <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===4">Next step</button><button @click="reset">Reset</button></div>
+  </div>
 </section>
 </template>
 <style scoped>

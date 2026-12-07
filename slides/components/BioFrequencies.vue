@@ -103,7 +103,9 @@ function flight(baseIndex,read){
    </g>
    <text x="335" y="289" class="muted">{{limit?'Green = exact frequency':'Blue = sample frequency'}}</text><text x="558" y="289" class="muted">Gold mark = true frequency</text>
  </svg>
+ <div class="anim-dock">
  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===last">Next step</button><button @click="reset">Reset</button><button @click="newSample">New sample</button><span class="sample-label">Sample {{sample+1}} / {{oneReadExperiments.length}}</span></div>
+ </div>
 </section>
 </template>
 <style scoped>

@@ -18,7 +18,9 @@ const {playing,toggle,next,reset,finish}=useBioSteps(step,2,pacing.overfit)
     <span v-for="w in ['AA','AC','CA']" :key="w">{{(100*r.p[w]).toFixed(1)}}%</span>
     <strong>{{r.r.toFixed(2)}}×</strong>
   </div>
+  <div class="anim-dock">
   <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="reset">Reset</button><button @click="next" :disabled="step===2">Introduce a longer candidate</button></div>
+  </div>
 </section>
 </template>
 <style scoped>

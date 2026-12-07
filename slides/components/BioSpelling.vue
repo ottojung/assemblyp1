@@ -23,7 +23,9 @@ const {playing,toggle,next,reset,finish}=useBioSteps(step,4,pacing.spelling)
  </svg>
  <div class="path"><span>Edges used:</span><span v-for="(word,i) in edges" :key="i" :style="{opacity:i<step?1:.15}"><BioBases :sequence="word" :size="32"/></span></div>
  <div class="path"><span>Circular spelling:</span><BioBases v-if="step" :sequence="'AAAC'.slice(0,step)" :size="32"/><span v-else>—</span></div>
+ <div class="anim-dock">
  <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="reset">Reset</button><button @click="next" :disabled="step===4">Traverse next edge</button></div>
+ </div>
 </section>
 </template>
 <style scoped>
