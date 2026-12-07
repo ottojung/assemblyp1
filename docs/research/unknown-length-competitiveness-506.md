@@ -86,3 +86,13 @@ Conditional on the first-half list containing the truth, the prefix consisting o
 * The unknown optimum N* has not been characterized in closed form uniformly in L; theorem is constant-factor competitiveness with it, not a claimed explicit sharp noisy rate.
 * ε>=ε0: generator bound not known dominated by N*. Need better generator or stronger lower bounds. B=L: different benchmark, since B reveals the true length; not covered.
 * Literature audit needed: see also *ϵ-Minimax Solutions of Statistical Decision* (https://joseluismontielolea.com/epsilon_minimax.pdf) for multiplicative-weights approximate decision rules, and *Sample Complexity of the Boolean Multireference Alignment Problem*, arXiv:1701.07540, for the full-length cyclic-read boundary.  MW, least-favorable priors, Monte Carlo finite-hypothesis selection and sparse population recovery are established methods. The specific composition with unknown-length genome minimax lower bound and exact candidate membership test is the proposed contribution, not these general tools.
+
+
+## Subsequent stronger generator
+
+[Variance-guided peeling](variance-guided-peeling-506.md) analytically
+extends the positive-noise range from below 38.5% to below
+(81−3 sqrt(57))/112 ≈ 52.1%. It replaces only candidate generation;
+the finite-list selection proof and its limitations are unchanged.
+The [clean all-length sharp proof](clean-sharp-all-lengths-506.md) is
+a separate direct estimator and does not rely on this selector.

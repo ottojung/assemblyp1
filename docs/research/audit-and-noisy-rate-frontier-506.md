@@ -1,0 +1,210 @@
+# Round-2 audit and noisy explicit-rate frontier (#506)
+
+2026-12-07. Research status only. This reconciles the first worker round
+and one completed second-round lower-bound packet, and preserves a
+new constructive test for near-length competitors. It is not a
+claim that the general noisy explicit-rate problem is solved.
+
+## 1. Independent evidence and rejected overclaims
+
+* First-round structural-singleton packet independently proved heavy
+  outdegree/indegree <=1 and existence of a count-one edge using the
+  kernel-checked gcd-one BEST formula. Root at a vertex with two heavy
+  outgoing types. Choose an in-tree by following strictly decreasing
+  shortest-path distance to the root; multiplying choices of parallel
+  copies at nonbranching vertices gives the tree lower bound
+  \(\tau_r\ge\prod_{u:k_u=1}d_u\).
+  Each branching vertex contributes factorial ratio
+  \((d_u-1)!/\prod_{e\text{ out of }u}c_e!\ge1\), and a vertex
+  with two heavy outgoing types contributes at least 3/2.
+  This contradicts BEST count one. Reverse the graph for incoming types.
+  The excursion proof also immediately excludes three or more outgoing
+  types: group excursions of each type into one cyclic block, then
+  interchange two blocks while retaining a third as anchor. The cyclic
+  order of distinct outgoing labels changes, so the fibre is not a
+  singleton. Thus all singleton support vertices have outdegree and
+  indegree at most two, and a branching vertex has exactly two types,
+  one of count one. This is an additional local restriction, not needed
+  for the sharp clean bound. The independent BEST argument supports
+  the simpler excursion proof in
+  the main research note. The worker's additional census found no
+  violation in 95,433 primitive singleton instances.
+* The fixed-length-rate packet independently obtained the fixed-L
+  noisy B^4 order and count-one lemma. Its clean upper was only B^4;
+  that is not an objection to the later sharp clean synthesis, which
+  uses a different length-sensitive separation argument.
+* The first uniform-noisy-upper packet's Farey method has a correctable
+  cap mismatch: its stated cap inequality used untruncated depth
+  floor(log2(4U)) and log(8U²/δ), while the claimed sufficient n used
+  min(L,floor(log2(4G))) and log(8GL/δ). Do not use that inequality
+  unchanged to conclude U>=G. Repair below.
+* The first literature packet did not independently prove count-one,
+  and its assertion that no prior work contains the precise benchmark
+  is not a novelty certificate. The benchmark explicitly quantifies
+  one implication for each B, not a common finite n for all B; geometric
+  MAP and minimax are distinct. Published sparse population recovery
+  (De, Saks, Tang, FOCS 2016, https://eccc.weizmann.ac.il/report/2016/026/),
+  unrestricted population recovery (De, O'Donnell, Servedio,
+  https://doi.org/10.4086/toc.2020.v016a006; Polyanskiy, Suresh, Wu,
+  https://proceedings.mlr.press/v65/polyanskiy17a.html), and Boolean
+  multireference alignment (Abbe, Pereira, Singer,
+  https://pmc.ncbi.nlm.nih.gov/articles/PMC5947970/) are genuine related
+  work. No claim of exhaustiveness or novelty of their general methods.
+* The second-round noisy-optimal-rate packet obtained the interpolating
+  two-point lower bound below. Its suggested general noisy minimax
+  formula is conjectural; in particular #505 parity-cactus lower
+  bounds already obstruct a universal B^4/L formula at sufficiently
+  high noise. Its displayed third-order Taylor remainder is not
+  sufficient for the near-length asymptotics by itself; use the
+  factored difference identity below instead.
+* The other second-round independent reviews are separate packets;
+  do not treat their incomplete execution as mathematical approval.
+
+## 2. Interpolating noisy lower bound
+
+For B>=2L, let g=B-1,h=B and use the adjacent one-C circles.
+The clean KL bound and data processing give the clean term
+\(\Omega((B^3/L)\log(1/\delta))\) at every noise rate.
+For \(0<\varepsilon<1\), \(\varepsilon\ne3/4\), let
+\[
+ v_\varepsilon=\chi^2(K_C\Vert K_A)
+ =\lambda^2\left(1/(1-\varepsilon)+3/\varepsilon\right).
+\]
+Under the all-A noisy product law P0 define
+\(Z=\sum_{j=1}^L(P_j/P_0-1)\), so E Z=0 and
+E Z²=L vε, and \(q_g=P_0(1+Z/g)\), \(q_h=P_0(1+Z/h)\).
+Because h>=2L, \(q_h\ge P_0/2\), so
+\[
+ \chi^2(q_g,q_h)\le 2L v_\varepsilon/(g^2h^2).
+\]
+Combining the two KL bounds with binary testing yields, with an
+absolute c>0,
+\[
+ N^*\ge c\max\{B^3/L,\ B^4/(L v_\varepsilon)\}\log(1/\delta).
+\]
+At ε<=1/2, \(v_\varepsilon\le 8/\varepsilon\), giving the lower
+bound \(c' (B^3/L)\max(1,\varepsilon B)\log(1/\delta)\).
+This describes a clean-to-noisy transition; not a matching general
+upper bound. At fixed ε>0 it agrees with the earlier order.
+At B>L but B<2L use the general clean lower and the positive
+rε product-background bound from the competitiveness note.
+
+For fixed L and fixed informative ε in (0,1), Z is bounded, and the
+exact difference identity
+\[
+ H^2(q_g,q_h)=\frac{(1/g-1/h)^2}{2}
+ E_{P_0}\left[\frac{Z^2}{(\sqrt{1+Z/g}+\sqrt{1+Z/h})^2}\right]
+\]
+gives \(H^2\sim L v_\varepsilon/(8g^2h^2)\) as h=g+1→∞.
+Likewise expand \((1+w)\log(1+w)=w+w^2/2+O(w^3)\)
+at \(w=(q_g-q_h)/q_h=Z(1/g-1/h)/(1+Z/h)\), under q_h;
+the linear term integrates to zero, and the remainder is
+relative O(max|w|). Thus \(D(q_g\Vert q_h)\sim L v_\varepsilon/(2g^2h^2)\).
+No uniform varying-L asymptotic is asserted here.
+
+## 3. Repaired generic length-blind polynomial estimator at all informative rates
+
+For any fixed rational ε in [0,1] except 3/4, let
+\(b=(1-\varepsilon/3)/|\lambda|\), \(D(u)=\min(L,\lfloor\log_2(4u)\rfloor)\).
+Define U as the largest integer u>=L satisfying
+\[
+ n\ge 32u^4 b^{2D(u)}\,\left\lceil\log(8uL/\delta)\right\rceil
+\]
+(using a conservative integer logarithm bound and adjusting absolute
+constant; if none return fallback). This monotone cap is computed
+without G or B. If the inequality holds at G, U>=G. Set
+\(t=1/(4U^2)\). Every true clean cylinder probability is a rational
+of denominator <=G<=U; distinct rationals of denominator <=U
+are separated by at least 1/U². Estimate it by the ordinary
+product inverse statistic using all n reads and decode to the
+unique rational within t, or abort on failure. Each fixed query
+failure <=2 exp(-n/(32U^4 b^{2D(U)})), by Hoeffding. Use
+the #505 prefix isolation procedure with rational weights,
+subtracting previously assigned exact rational contributions
+after decoding the total cylinder. Enforce nonnegative decoded
+child weights of denominator <=U, consistency, total one and
+at most U positive types. On the exact oracle path <=4GL
+queries; first-error coupling and the defining U inequality
+give failure <=δ. The corrected cap uses precisely the same
+depth/log expression in its definition and its sufficient bound
+at G, so there is no cap overshoot gap.
+A count-one edge ensures the largest reduced denominator of the
+recovered law is G. Multiply by it and validate integer balanced
+connected counts before spelling; on invalid input abort with
+bounded fallback. Rational grid decoding can simply enumerate
+denominators 1..U and nearest numerators (polynomial, since U<=n),
+no continued-fraction subtlety. Thus one length-blind polynomial-time
+algorithm works at every fixed informative rate with sufficient
+\(O(G^4b^{2D(G)}\log(GL/\delta))\) samples. This is not minimax-optimal.
+For ε<3/4 one could replace plain peeling by variance-guided
+peeling with cap U and denominator-grid decoding after subtracting
+assigned fractional terms, changing the amplification to U^α
+and using median-of-means; the same proof gives
+\(O_\varepsilon(G^{4+\alpha}\log(GL/\delta))\).
+Keep this generic baseline separate from the competitive list
+algorithm, which avoids the denominator precision cost.
+
+## 4. Constructive noisy test for near-length cycle increments
+
+This is a more structural approach to the still-open explicit
+noisy minimax rate. Assume known candidate spectra c,d at lengths
+g,h=g+Δ, close enough in normalized law that d-c is a
+nonnegative integer circulation supported on heavy cycles of
+the singleton truth, as in the clean separation proof.
+Let their changed cycles have periods p_i. Suppose an integer
+lag \(1\le t<L\) is a multiple of all p_i (e.g. one changed
+cycle of period p<=L/2, or Δ=1 and t=1).
+For any candidate circular spelling, define
+\(M_t=\#\{i:S_i\ne S_{i+t}\}\) over circular positions.
+It equals the sum over the read spectrum of counts times
+\(1_{w_0\ne w_t}\). The inserted periodic cycles contribute
+zero at this lag. Thus the two candidates have the same M_t=M.
+If one is primitive and t< its length, M>0 (invariance under
+shift t would imply a proper power).
+
+For an observed noisy read Y define the unbiased statistic
+\[
+ T(Y)=\frac1{L-t}\sum_{j=0}^{L-t-1}
+ \left(1-\sum_{a\in\{A,C,G,T\}}Z_a(Y_j)Z_a(Y_{j+t})\right),
+\qquad
+ Z_a(y)=(1_{\{y=a\}}-\varepsilon/3)/\lambda .
+\]
+Conditional on the clean read, distinct coordinates' channel
+noise is independent and each summand has the clean mismatch
+indicator as expectation. The conditional mean of T is the
+average of mismatch indicators in the latent read; under
+a length-k genome its expectation is M/k. Each summand
+has bounded absolute size Cε. Two summands are conditionally
+independent unless their coordinate pairs share an endpoint;
+each pair shares an endpoint with at most two others.
+Hence conditional variance of T is <=Cε/(L-t).
+The latent number of mismatches in a read is at most M (the
+L-t circular starts are distinct) and has expectation
+(L-t)M/k. Its variance is at most its second moment, bounded
+by (L-t)M²/k. Total variance of T is therefore
+\[
+ \operatorname{Var}_k T\le \frac{C_\varepsilon+M^2/k}{L-t}.
+\]
+The expectation gap is \(M\Delta/(gh)\).
+For comparable g,h≈G, median-of-means threshold testing midway
+between these known means distinguishes the two candidates with
+both errors <=δ using
+\[
+ O_\varepsilon\left(
+   \left[\frac{G^4}{(L-t)M^2\Delta^2}
+        +\frac{G^3}{(L-t)\Delta^2}\right]\log(1/\delta)
+ \right)
+ \subseteq O_\varepsilon\left(\frac{G^4}{(L-t)\Delta^2}\log(1/\delta)\right)
+\]
+samples and O(nL+G) word operations for fixed rational noise
+(the summands use a constant denominator and bounded counters).
+For t<=L/2 this matches the one-defect B^4/L length-testing
+order, with a quadratic improvement in Δ. It is a rigorous
+binary test for this structural subproblem, not a uniform
+reconstruction theorem. Several distinct changed periods can
+have lcm exceeding L; a general replacement test or a
+different proof of noisy separation remains open. Also
+the noisy candidate generator does not by itself guarantee
+all wrong candidates satisfy the clean closeness hypothesis.
+This identifies concrete next obstacles rather than claiming
+a solved explicit noisy rate.

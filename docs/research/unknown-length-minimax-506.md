@@ -161,3 +161,15 @@ algorithm. All these statements are research proofs, not Lean claims.
 * Sharp variable-L noise penalty: compare \(B^4/L\) with known-G hard parity pairs; neither suffices to establish a matching general upper.
 * Independent proof check, exhaustive small spectrum census for structural lemma and separation. Avoid generalizing to near-identity or alignment accuracy, arbitrary nonprimitive genomes, or exact geometric MAP optimization.
 * Prior art: De et al., *Noisy population recovery in polynomial time*, arXiv:1602.07616; Polyanskiy et al., *Sample complexity of population recovery*, COLT 2017; Shomorony et al., *Do read errors matter for genome assembly?*, arXiv:1501.06194. These are relevant, but not an exhaustive novelty audit of the above genome-specific unknown-length result.
+
+
+## Subsequent sharper clean result
+
+The [all-length sharp clean proof](clean-sharp-all-lengths-506.md) replaces
+the unresolved near-full interval L<B<2L with an explicit uniform
+analytical minimax formula B²(B−L)/L times log(1/δ) for every B>L,
+and one clean read for B=L. The new deterministic polynomial-time
+estimator uses two-read support generation, chain representative
+concentration and penalized finite-list likelihood. The present
+note remains the input-linear construction for B>=2L and the
+fixed-L noisy result. Formal verification remains pending.
