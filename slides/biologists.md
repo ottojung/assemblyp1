@@ -1,8 +1,8 @@
 ---
 theme: default
-title: "Can we trust our genome assemblies?"
+title: "How good can genome assembly be?"
 info: |
-  An animated exploration of the limits of short-read genome reconstruction.
+  From overlap algorithms to the limits of statistical genome reconstruction.
 colorSchema: dark
 lineNumbers: false
 drawings:
@@ -15,11 +15,11 @@ defaults:
 layout: cover
 ---
 
-# Can we trust our genome assemblies?
+# How good can genome assembly be?
 
-### What sequencing can tell us — and what it cannot
+### From joining reads to the limits of reconstruction
 
-AssemblyP1 · December 5, 2026
+AssemblyP1 · December 6, 2026
 
 <HomeLink label="Choose another audience" />
 
@@ -57,7 +57,7 @@ talk, genome length is supplied as part of the model.
 
 ---
 
-# What overlaps tell us
+# How overlap assembly works
 
 <BioOverlap />
 
@@ -70,7 +70,29 @@ not a claim that the complete genome is determined.
 
 ---
 
-# But repeats hide the order
+# From overlaps to Not-So-Greedy
+
+<BioNotSoGreedy />
+
+<!--
+Shomorony, Kim, Courtade, Tse, Bioinformatics 2016,
+"Information-optimal genome assembly via sparse read-overlap graphs,"
+DOI 10.1093/bioinformatics/btw450. Not-So-Greedy postpones
+aggressive merges, constructs a sparse read-overlap graph and solves
+a graph traversal problem under information-feasibility conditions.
+It is "information-optimal" under the paper's stated guarantees,
+not a universal best assembler for arbitrary reads/noise.
+The eight reads shown come from the same ACGTACGA example as the earlier
+sequencing slide. The seven distinct three-base read types form a
+directed overlap graph with eight two-base suffix/prefix edges and a
+branch at repeated ACG. This illustration is not a literal implementation
+of Not-So-Greedy's sparse-graph construction; it communicates the move
+from greedy joining to graph-based assembly.
+-->
+
+---
+
+# But repeats can hide the path
 
 <BioBridge />
 
@@ -83,41 +105,48 @@ repeat and its two flanks can distinguish the local pairings.
 
 ---
 
-# When can overlaps guarantee reconstruction?
+# Is the problem the algorithm—or the reads?
 
 <section class="bio-split">
   <section>
     <BioCircle genome="ACGTTGCA" label="One genome" :length="2" />
   </section>
   <section>
-    <h3>A simple sufficient condition</h3>
-    <p>Every read start is represented.</p>
-    <p>Every two-base overlap occurs only once in the genome.</p>
-    <p><strong>Then the three-base reads determine the circle exactly.</strong></p>
+    <h3>When the evidence is sufficient…</h3>
+    <p>Cover the sequence.</p>
+    <p>Connect the overlaps.</p>
+    <p>Bridge the repeats that might confuse us.</p>
+    <p><strong>Then overlap assembly can reconstruct the genome.</strong></p>
   </section>
 </section>
 
-Even with repeats, coverage and sufficient bridging of critical repeat copies give an efficient overlap-based method a reconstruction guarantee.
+**But if reads cannot resolve a repeat, could *any* method reconstruct the truth?**
 
 <!--
-The example has eight distinct circular two-base windows. With complete
-three-base support and distinct two-base overlaps, every overlap has a
-unique continuation and the circular spelling is forced. The more general
-historical result (Shomorony et al., 2016) requires coverage of adjacent
-bases, every triple-repeat copy bridged, and at least one repeat bridged
-in every interleaved pair. A bridging read extends beyond both flanks.
-These conditions are sufficient; not every genome with repeats is ambiguous.
+The circle on the left illustrates the simple unique-overlap case:
+its circular length-two windows are distinct, and complete length-three
+reads force its spelling. Not-So-Greedy's 2016 sufficient guarantee
+requires specific coverage and repeat-bridging conditions.
+Do not claim every repeated region makes assembly impossible:
+some repeats are bridged, while an unresolved repeat can produce
+multiple candidate spellings. This question motivates looking beyond
+one efficient algorithm to the best statistical decision rule.
 -->
 
 ---
 
-# What does “most likely” mean?
+# The theoretical benchmark: maximum likelihood
 
-Suppose this is our candidate genome. How probable are the reads we observe?
+Imagine considering **every possible genome** and choosing the one that best explains the reads. This is our theoretical benchmark.
 
 <BioSequencing likelihood />
 
 <!--
+This is the statistical benchmark, not a claim that exhaustive search
+is a practical lab assembler. With a uniform prior on fixed-length
+rotation classes and zero-one reconstruction loss, an ML maximizer
+minimizes prior-averaged error at each sample size; other priors lead
+to MAP. Here we calculate a likelihood for one candidate.
 Illustrative draws from the known candidate ACGTACGA. ACG has two
 possible starts; CGT and AAC each have one. After each read arrives, highlight all matching read spans, then record its
 probability factor. The likelihood of the ordered observations is the product of their probabilities under this candidate,
@@ -127,23 +156,35 @@ sample the multinomial factor is candidate-independent.
 
 ---
 
-# Do structural guarantees also guarantee maximum likelihood success?
+# A question from 2016
 
-<table class="decision-table">
-  <thead><tr><th>Overlap-based reconstruction</th><th>Maximum likelihood</th></tr></thead>
-  <tbody><tr><td>Can the overlaps and bridging reads resolve the sequence?</td><td>Which candidate makes these observations most probable?</td></tr>
-  <tr><td>Structural conditions can guarantee exact reconstruction.</td><td>Does the correct genome necessarily have the highest likelihood?</td></tr></tbody>
-</table>
+**If Not-So-Greedy can reconstruct the true genome, must maximum likelihood choose it too?**
+
+<section class="bio-split">
+  <section>
+    <h3>Overlap assembly</h3>
+    <p>The reads meet the conditions for guaranteed reconstruction.</p>
+  </section>
+  <section>
+    <h3>Maximum likelihood</h3>
+    <p>We score every candidate genome against those same reads.</p>
+  </section>
+</section>
 
 <!--
-Historical context to mention aloud if useful: the question was raised
-by Shomorony, Kim, Courtade and Tse in their 2016 Bioinformatics paper,
-DOI 10.1093/bioinformatics/btw450, Discussion.
+Historical question raised by Shomorony, Kim, Courtade and Tse in
+"Information-optimal genome assembly via sparse read-overlap graphs",
+Bioinformatics 2016, DOI 10.1093/bioinformatics/btw450, Discussion.
+Pause for an audience prediction before showing the counterexample.
+Here the finite-sample ML rule and the overlap-based method answer
+different questions. The particular same-length counterexample below
+satisfies the historical structural bridging premises while a wrong
+genome has higher finite-sample likelihood.
 -->
 
 ---
 
-# Let's put maximum likelihood to the test
+# Let's test that prediction
 
 Both candidates have eight bases. Every read has length three.
 
@@ -165,7 +206,7 @@ The exact ratio and historical predicate are kernel-checked.
 
 The competing genome assigns twice as much probability to these reads.
 
-Even though we know the length, every true read type is present, and the historical reconstruction conditions hold.
+Yet the reads satisfy the overlap-and-bridging conditions that guarantee reconstruction.
 
 **A structural reconstruction guarantee is not a likelihood guarantee.**
 
@@ -177,25 +218,31 @@ would exclude this decoy; that is an additional restriction.
 
 ---
 
-# What if we sequence much more?
+# Could more sequencing rescue maximum likelihood?
 
 <BioFrequencies />
 
 <!--
-Continue the very same eight-read counterexample; subsequent reads are
-independent uniform draws from genome A. Eight illustrative chips from each
-new batch fly into their categories; the counts use the entire batch.
-The blue sample frequencies fluctuate and converge to the gold true
-frequencies, not necessarily monotonically. The relative likelihood of
-A versus B is exactly 2 to the power count(ACC)+count(CCA)-count(AAA).
-At the limit the exact probabilities, multiplied by known length eight,
-give the integer read multiplicities. Population likelihood means expected
-log likelihood, not an infinite product. Paper §3.
+The source genome is unchanged from the previous counterexample.
+Every read comes from a uniform random circular start. The right-hand
+genome is the exact ML winner among all 8,230 rotation classes, including
+the true genome; ties are displayed without implying unique recovery.
+The default sample is seeded at 760532. The displayed MLE changes at
+reads 2 and 24, then becomes uniquely the true genome at read 70. The
+display never pretends that the empirical frequencies must already
+match the population frequencies at that moment. Sequencing then
+continues individually through 192 reads. After read one and read two,
+there is a two-second pause each. Starting with read three, the read
+flights and between-read pauses gradually accelerate into a montage.
+Once all 192 reads have landed and the sample bars are close to the gold
+expectations, the sample distribution holds for two more seconds before
+changing to the exact limiting distribution. The zero-frequency ACA row
+is omitted because it cannot be sampled from the true genome.
 -->
 
 ---
 
-# Infinite evidence can still be ambiguous
+# But sometimes unlimited reads are not enough
 
 <BioInfiniteAmbiguity />
 
@@ -204,67 +251,77 @@ AACAG and AAGAC are not rotations. Both have AA, AC, CA, AG, GA once each.
 This animation enumerates all five possible starts in each circle rather
 than claiming the five reads were independently sampled without replacement.
 Their exact distributions are equal, hence the distribution of every
-finite or infinite sequence of independent reads is equal. Paper §4.
+finite or infinite sequence of independent reads is equal. A precise
+criterion characterizing when genomes are distinguishable exists, but
+we do not need to present it here. Paper §4.
 -->
 
 ---
 
-# The real criterion: one possible spelling
-
-<BioInfiniteCriterion />
-
-<!--
-Both examples have known length five and two-base reads. AACGT is the
-only rotation class with its inventory; AACAG and AAGAC are the only
-two rotation classes with theirs (exhaustively checked for these examples).
-In general the correct genome is identifiable precisely when its complete
-read spectrum has one circular spelling. For a singleton spectrum, wrong
-ties or wins under ML have exponentially small probability as n grows.
-Bridging is sufficient under the stated conditions, but not necessary.
-This is not a guarantee for every finite sample. Paper §3–4.
--->
-
----
-
-# Now the sequencer makes mistakes
+# What if the sequencer makes mistakes?
 
 <BioSequencing noisy />
 
 <!--
-Select 20% and sample repeatedly. Known symmetric substitution rate;
-independent errors across bases and reads, other three bases equally
-likely on error. This is not an indel, variable-quality or platform-specific
-model. Paper §7, following Lam et al. (2014).
+Use the uniform-random-replacement model. At rate q, each base is left
+as it was with probability 1-q, otherwise randomly drawn from all four
+letters, including the original. So the actual mismatch rate is 3q/4.
+When a read has no substitutions the label reads “No error”; when one
+or more bases differ, they transform in place. No separate read row.
+This is the paper's forced-substitution channel with epsilon = 3q/4,
+restricted to epsilon in [0,3/4]. Independent errors across bases and
+reads; not indels, platform-specific errors, or unknown error rates.
 -->
 
 ---
 
-# Does noise destroy identifiability?
+# Does maximum likelihood remain reliable with noise?
 
-<BioSpectra mode="noise" />
-
-Try increasing the error rate. At 75%, all four reported bases are equally likely.
+<BioNoiseSignal />
 
 <!--
-AACC and ACAC have identical base composition but different adjacent-pair
-laws. Bars show exact noisy probabilities for AA, AC, CA, CC and total
-mass of the other 12 words; comparison uses all 16. At 75% all information
-is erased. At 100% a base is never reported correctly, still informative
-under this known channel. Mathematical example, not a realistic platform.
+The x-axis is reads sequenced. The y-axis is the probability that the
+maximum-likelihood reconstruction is uniquely the correct genome,
+across repeated independent sequencing experiments.
+Begin at 0%: success rises toward 100%, meaning error probability
+decays exponentially. Increase the uniform-randomization slider:
+at every q<1 the curve still approaches 100% exponentially, but
+more slowly, requiring more reads. The default 0–200 read view
+makes the chance of success at the same sequencing coverage directly
+comparable as noise changes. The “Expanded view” button stretches
+the horizontal axis to reveal the exponential rise at high noise,
+without changing either underlying probability function.
+At q=1 all genomes have identical read laws, so no unique decision is
+possible. This is a deliberate schematic, not a fitted exact failure
+probability or a measured simulation. For legibility, the sample
+positive exponent is 0.025*(1-q)^2 per read; actual exponents depend
+on genome structure and read length. A rigorous exponential upper
+bound on strict maximum-likelihood failure is established for
+identifiable genomes at any fixed q<1; the exact finite-sample success
+curve need not be a perfect exponential or monotone at each read count.
+The previous noisy sequencing slide provides the model context.
 -->
 
 ---
 
 # Noise changes difficulty, not possibility
 
-For this known substitution model, two genomes have identical noisy read distributions exactly when they had identical clean distributions — except at 75% error.
+Under independent uniform random replacement, distinguishable genomes remain distinguishable at every randomization rate below 100%.
 
-<section class="bio-callout">The same structural criterion survives. So does exponential recovery with more reads.</section>
+<section class="bio-callout">More noise makes reconstruction harder. At 100% randomization, all genomic information disappears.</section>
 
 <!--
-Paper §7. All rates except 3/4 informative. Does not extend to arbitrary
-error mechanisms or assert that the historical bridging conditions
-apply directly to noisy observations.
+For a single nucleotide the channel is K_q = (1-q)I + (q/4)J.
+Its eigenvalues are 1 (uniform component) and 1-q (three contrast
+components). For q<1 it is invertible, as is its tensor power on
+whole reads. Thus distinct clean read distributions stay distinct.
+At q=1 all input read distributions become uniform. Moreover for
+0<=q1<=q2<1, channel q2 is channel q1 followed by additional
+uniform replacement with probability (q2-q1)/(1-q1), so information
+can only decrease with increasing q (data-processing inequality).
+These are the paper's forced-substitution results after the parameter
+change epsilon=3q/4. Neither the paper nor this idealized model
+covers arbitrary error channels or platform-specific errors.
 -->
 
 ---
@@ -284,25 +341,26 @@ What matters is which positions distinguish the competing genomes, not necessari
 Paper §7.3. Exact asymptotic strict-ML failure exponent cannot decrease
 with L at fixed G, channel and read count as sampling unit. Not fixed total
 sequenced bases or finite-sample ML success monotonicity. A distinguishing
-d-position contrast is attenuated by |1-4e/3|^d near 75%. Conservative
+d-position contrast is attenuated by (1-q)^d near 100% randomization. Conservative
 full-read bound can become looser as actual information increases.
 -->
 
 ---
 
-# What this means for a sequencing lab
+# What did we discover?
 
-- More reads cannot resolve every ambiguity.
-- Even with known genome length, finite samples can favor a wrong genome.
-- Under a controlled error model, statistical difficulty and impossibility are different.
-- Longer reads preserve shorter-read information at a fixed number of reads.
-
-These are principles from an idealized model, not clinical assembly guarantees.
+- **Overlap algorithms:** powerful when reads connect the genome well enough.
+- **Maximum likelihood:** our theoretical benchmark—but finite reads can fool it.
+- **Information limits:** more reads help only if the genomes are distinguishable.
+- **Sequencing errors:** change how much evidence we need, not always what is possible.
 
 <!--
-Discuss real workflows: coverage bias, unknown orientation, paired-end
-evidence, indels, mixtures, linear genomes, contamination. The paper does
-not prove analogous results for those settings.
+Close the narrative loop: practical overlaps, an ideal statistical method,
+the 2016 counterexample, recovery with more reads, irreducible ambiguity,
+and noise. These are guarantees in an idealized known-length circular
+uniform-start model, not clinical assembly guarantees. Longer reads can
+supply new distinguishing information; paired ends, strand ambiguity,
+coverage bias, indels and mixtures are outside this toy demonstration.
 -->
 
 ---

@@ -1,5 +1,5 @@
 // The renderer consumes the actual simulation record. It never samples DNA itself.
-import { Scene, Circle, Line, Text, Shift, FadeIn, Create, Arrow } from 'manim-web'
+import { Scene, Circle, Line, Text, Shift, FadeIn, FadeOut, Create, Arrow } from 'manim-web'
 import { colors, matchingStarts } from './assembly-model.mjs'
 import { pacing } from './bio-pacing.mjs'
 
@@ -81,13 +81,30 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
       if(record.noisy){
         if(!reducedMotion)await scene.wait(pacing.beforeNoise)
         if(!valid())return false
-        const observed=[...record.observed].map((b,i)=>tile(b,[1.6+i*.9,-1.05,0],.29))
-        const emphasis=changed.flatMap((c,i)=>c?[new Circle({radius:.39,color:gold,strokeWidth:4}).moveTo([1.6+i*.9,-1.05,0])]:[])
-        const annotation=label(changed.some(Boolean)?'Substitution error':'No substitution',2.5,-2.1,16,changed.some(Boolean)?gold:muted)
-        const caption=label('REPORTED READ',2.5,-.35,13,muted)
-        const additions=[...observed.flat(),...emphasis,annotation,caption]
-        transient.push(...additions)
-        await scene.play(...additions.map(x=>new FadeIn(x,{duration:reducedMotion?.001:pacing.substitution})))
+        const changedIndices=changed.flatMap((isChanged,i)=>isChanged?[i]:[])
+        if(changedIndices.length){
+          const halos=changedIndices.map(i=>new Circle({radius:.40,color:gold,strokeWidth:5}).moveTo([1.6+i*.9,.25,0]))
+          transient.push(...halos)
+          scene.add(...halos)
+          // Mark every substituted base on the *single* sequenced read.
+          await scene.play(...halos.map(h=>new Create(h,{duration:reducedMotion?.001:.22})))
+          if(!valid())return false
+          const old=changedIndices.flatMap(i=>copies[i])
+          const replacements=changedIndices.flatMap(i=>tile(record.observed[i],[1.6+i*.9,.25,0],.29))
+          transient.push(...replacements)
+          await scene.play(...old.map(o=>new FadeOut(o,{duration:reducedMotion?.001:pacing.substitution})),
+            ...replacements.map(o=>new FadeIn(o,{duration:reducedMotion?.001:pacing.substitution})))
+          if(!valid())return false
+          scene.remove(...old)
+          for(const item of old)item.dispose()
+          transient=transient.filter(o=>!old.includes(o))
+          await scene.play(...halos.map(h=>new FadeOut(h,{duration:reducedMotion?.001:.16})))
+          if(!valid())return false
+        }
+        const text=changedIndices.length?changedIndices.length+' substitution'+(changedIndices.length===1?'':'s'):'No error'
+        const annotation=label(text,2.5,-1.18,17,changedIndices.length?gold:muted)
+        transient.push(annotation)
+        await scene.play(new FadeIn(annotation,{duration:reducedMotion?.001:.32}))
       }
       return valid()
     }finally{busy=false}

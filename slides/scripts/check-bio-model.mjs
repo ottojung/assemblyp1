@@ -38,8 +38,38 @@ assert.equal(Object.values(spectrum(sequencingGenome,3)).reduce((a,b)=>a+b,0),8)
 assert.equal(readAt(sequencingGenome,3,7),'AAC')
 const {readFileSync}=await import('node:fs')
 const bioDeck=readFileSync(new URL('../biologists.md',import.meta.url),'utf8')
-assert.doesNotMatch(bioDeck,/unrestricted|unknown.length|length ceiling|geometric.prior|Not.So.Greedy|algorithm|NP.hard|BioOverfit|BioSpelling|mode="round"|mode="powers"/i)
-console.log('biologists: known-length scope and eight-base source checks passed')
+assert.doesNotMatch(bioDeck,/unrestricted|unknown.length|length ceiling|geometric.prior|NP.hard|BioOverfit|BioSpelling|mode="round"|mode="powers"/i)
+const inOrder=['<BioSequencing />','<BioOverlap />','<BioNotSoGreedy />','<BioBridge />','Is the problem the algorithm','<BioSequencing likelihood />','A question from 2016','<BioLikelihood />','<BioFrequencies />','<BioInfiniteAmbiguity />','<BioSequencing noisy />','<BioNoiseSignal />']
+let previous=-1
+for(const marker of inOrder){
+ const index=bioDeck.indexOf(marker)
+ assert.ok(index>previous,`Narrative marker missing or out of order: ${marker}`)
+ previous=index
+}
+assert.match(bioDeck,/Not-So-Greedy[\s\S]*information-optimal/i)
+console.log('biologists: narrative order, known-length scope and source checks passed')
+
+// The Not-So-Greedy concept slide is a static, directed read-overlap graph.
+const {graphGenome,graphReadLength,graphReads,graphNodes,graphEdges,graphWalk}=await import('../lib/bio-not-so-greedy-model.mjs')
+assert.equal(graphGenome,sequencingGenome)
+assert.equal(graphReadLength,3)
+assert.deepEqual(graphReads,Array.from({length:graphGenome.length},(_,i)=>readAt(graphGenome,graphReadLength,i)))
+assert.equal(graphReads.length,8)
+assert.equal(graphNodes.length,7)
+assert.equal(graphEdges.length,8)
+assert.equal(graphReads.filter(w=>w==='ACG').length,2)
+for(const {from,to} of graphEdges){
+ assert.ok(graphNodes.includes(from)&&graphNodes.includes(to))
+ assert.equal(from.slice(1),to.slice(0,2))
+}
+for(let i=1;i<graphWalk.length;i++){
+ assert.ok(graphEdges.some(e=>e.from===graphWalk[i-1]&&e.to===graphWalk[i]))
+}
+assert.equal(graphWalk.at(-1),graphWalk[0])
+const nsgComponent=readFileSync(new URL('../components/BioNotSoGreedy.vue',import.meta.url),'utf8')
+assert.doesNotMatch(nsgComponent,/useBioSteps|<button|@click|animation:/)
+assert.match(nsgComponent,/marker-end/)
+console.log('biologists: static directed Not-So-Greedy graph and source reads checked')
 
 
 const {cloud,selected,fragment,shortReads,arrangements,bridgeRead,contextWindows,repeatAlignments,repeatSelected}=await import('../lib/bio-overlap-model.mjs')
@@ -90,3 +120,193 @@ assert.deepEqual(inventory(ambiguous[0]),inventory(ambiguous[1]))
 assert.deepEqual(matchingCircles(unique),[unique])
 assert.deepEqual(matchingCircles(ambiguous[0]),[...ambiguous].sort())
 console.log('biologists: cumulative sequencing, exact limit and rotation-class examples checked')
+
+// Exhaustively score same-length circular genomes and verify the
+// reproducible one-read-at-a-time reconstruction animation.
+const {candidateCount,oneReadExperiments,oneReadTotal,words,maximumLikelihoodGenome,populationMLE}=await import('../lib/bio-infinite-model.mjs')
+assert.equal(candidateCount,8230)
+assert.equal(oneReadTotal,192)
+assert.deepEqual(words,['AAA','AAC','ACC','CAA','CAC','CCA'])
+assert.equal(oneReadExperiments.length,4)
+const truthClass=[...witness.truth].map((_,i)=>witness.truth.slice(i)+witness.truth.slice(0,i)).sort()[0]
+assert.equal(populationMLE.genome,truthClass)
+assert.equal(populationMLE.ties,1)
+for(const {stream,snapshots} of oneReadExperiments){
+ assert.equal(stream.length,oneReadTotal)
+ assert.equal(snapshots.length,oneReadTotal+1)
+ assert.deepEqual(snapshots[0].count,{})
+ for(let i=0;i<stream.length;i++){
+  const draw=stream[i],before=snapshots[i].count,after=snapshots[i+1].count
+  assert.equal(readAt(witness.truth,witness.length,draw.start),draw.word)
+  for(const w of words)assert.equal((after[w]||0)-(before[w]||0),Number(w===draw.word))
+  assert.deepEqual(snapshots[i+1].mle,maximumLikelihoodGenome(after))
+ }
+ const firstUnique=snapshots.find(s=>s.mle?.isTruth&&s.mle.ties===1)?.n
+ assert.ok(firstUnique>32&&firstUnique<=90)
+ assert.equal(snapshots[32].mle.isTruth,false)
+ assert.equal(snapshots.at(-1).mle.isTruth,true)
+ assert.equal(snapshots.at(-1).mle.ties,1)
+ const differentWrong=new Set(snapshots.slice(1,firstUnique).filter(s=>!s.mle.isTruth).map(s=>s.mle.genome))
+ assert.ok(differentWrong.size>=3)
+ for(const {mle} of snapshots.slice(1)){
+  if(mle.comparison===0){
+   assert.equal(mle.isTruth,false)
+   assert.equal(mle.truthAmongTies,true)
+   assert.ok(mle.ties>=2)
+  }
+ }
+}
+assert.equal(oneReadExperiments[0].snapshots.find(s=>s.mle?.isTruth&&s.mle.ties===1)?.n,70)
+const defaultChanges=oneReadExperiments[0].snapshots.slice(1).filter((s,i,a)=>i===0||s.mle.genome!==a[i-1].mle.genome).map(s=>[s.n,s.mle.genome])
+assert.deepEqual(defaultChanges,[[1,'AAAACAAC'],[2,'AACCAACC'],[24,'AACCACCC'],[70,truthClass]])
+assert.equal(oneReadExperiments[0].snapshots[69].mle.ties,3)
+assert.equal(oneReadExperiments[0].snapshots[70].mle.ties,1)
+const tvd=s=>words.reduce((v,w)=>v+Math.abs((s.count[w]||0)/s.n-truthCounts[w]/8),0)/2
+assert.ok(tvd(oneReadExperiments[0].snapshots[70])<0.13)
+assert.ok(tvd(oneReadExperiments[0].snapshots[192])<0.06)
+assert.ok(tvd(oneReadExperiments[0].snapshots[192])<tvd(oneReadExperiments[0].snapshots[70]))
+console.log('biologists: one-read likelihood, ties, and late convergence checks passed')
+
+// Explicitly test which phase each delay belongs to: odd phases move a
+// read; even phases update the sample and hold the result before the next.
+const {frequencyStepDelays,frequencyFlightMs,frequencyPauseMs,frequencyIntroHoldMs,frequencyFinalHoldMs}=await import('../lib/bio-frequency-timing.mjs')
+const frequencyDelays=frequencyStepDelays(oneReadTotal)
+assert.equal(frequencyDelays.length,2*oneReadTotal+2)
+assert.equal(frequencyDelays[1],frequencyFlightMs(0))
+assert.equal(frequencyDelays[2],frequencyIntroHoldMs)
+assert.equal(frequencyDelays[3],frequencyFlightMs(1))
+assert.equal(frequencyDelays[4],frequencyIntroHoldMs)
+for(let r=3;r<oneReadTotal-1;r++){
+ assert.ok(frequencyFlightMs(r)<=frequencyFlightMs(r-1))
+ assert.ok(frequencyPauseMs(r+1,oneReadTotal)<=frequencyPauseMs(r,oneReadTotal))
+}
+assert.equal(frequencyDelays[2*oneReadTotal],frequencyFinalHoldMs)
+assert.ok(frequencyDelays[2*oneReadTotal-1]>0)
+assert.equal(frequencyDelays[2*oneReadTotal+1],10000)
+console.log('biologists: two-second holds after reads 1, 2 and 192; gradual acceleration checked')
+
+// Both the WebGL scene and the CSS/SVG fallback must transform each
+// sequenced read in place rather than adding a second reported-read row.
+// Browser smoke tests additionally cover the two-substitution case.
+const sequencingView=readFileSync(new URL('../components/BioSequencing.vue',import.meta.url),'utf8')
+const manimSequencing=readFileSync(new URL('../lib/manim-sequencing.mjs',import.meta.url),'utf8')
+assert.match(sequencingView,/substitution-read/)
+assert.match(sequencingView,/replacement-base/)
+assert.match(sequencingView,/substitution-highlight/)
+assert.match(sequencingView,/No error/)
+assert.doesNotMatch(sequencingView,/reported as ↓|class="reported"/)
+assert.match(manimSequencing,/const changedIndices=changed.flatMap/)
+assert.match(manimSequencing,/new FadeOut\(o/)
+assert.match(manimSequencing,/tile\(record.observed\[i\],\[1\.6\+i\*\.9,\.25,0\]/)
+assert.doesNotMatch(manimSequencing,/REPORTED READ/)
+console.log('biologists: single-row substitution animation contracts checked')
+
+// Presenter parameterization: q is the probability of uniform replacement,
+// which can redraw the original nucleotide with probability 1/4. Its forced
+// substitution parameter is epsilon=3q/4, so 100% RANDOMIZATION corresponds
+// to 75% actual mismatches, not 100% actual mismatches.
+const {replacementLaw,matchingPairProbability}=await import('../lib/assembly-model.mjs')
+for(const q of [0,.05,.2,.25,.5,.75,.9,.99,1]){
+ const a=replacementLaw('AACC',2,q)
+ const b=replacementLaw('ACAC',2,q)
+ const forcedA=noisyLaw('AACC',2,3*q/4)
+ for(const w of Object.keys(a)){
+  assert.ok(Math.abs(a[w]-forcedA[w])<1e-12)
+ }
+ assert.ok(Math.abs(matchingPairProbability('AACC',q)-(0.5-q/2+q*q/4))<1e-12)
+ assert.ok(Math.abs(matchingPairProbability('ACAC',q)-(q/2-q*q/4))<1e-12)
+ assert.ok(Math.abs(matchingPairProbability('AACC',q)-matchingPairProbability('ACAC',q)-(1-q)**2/2)<1e-12)
+ assert.ok(q===1?tv(a,b)<1e-12:tv(a,b)>0)
+ assert.ok(tv(replacementLaw('AACAG',2,q),replacementLaw('AAGAC',2,q))<1e-12)
+ if(q===1)for(const val of Object.values(a))assert.ok(Math.abs(val-1/16)<1e-12)
+}
+let previousGap=Infinity,previousTV=Infinity
+for(let i=0;i<=100;i++){
+ const q=i/100
+ const gap=matchingPairProbability('AACC',q)-matchingPairProbability('ACAC',q)
+ const totalVariation=tv(replacementLaw('AACC',2,q),replacementLaw('ACAC',2,q))
+ assert.ok(gap<=previousGap+1e-12)
+ assert.ok(totalVariation<=previousTV+1e-12)
+ previousGap=gap;previousTV=totalVariation
+}
+assert.ok(Math.abs(matchingPairProbability('AACC',.2)-.41)<1e-12)
+assert.ok(Math.abs(matchingPairProbability('ACAC',.2)-.09)<1e-12)
+const newNoiseSlide=readFileSync(new URL('../components/BioNoiseSignal.vue',import.meta.url),'utf8')
+const genomeNoiseSlide=readFileSync(new URL('../components/BioSequencing.vue',import.meta.url),'utf8')
+assert.match(bioDeck,/<BioNoiseSignal \/>/)
+assert.match(newNoiseSlide,/Randomization rate/)
+assert.match(genomeNoiseSlide,/Randomization rate/)
+assert.match(genomeNoiseSlide,/return alphabet\[Math.floor\(next\(\)\*alphabet.length\)\]/)
+console.log('biologists: uniform replacement is monotone and loses identifiability only at 100% randomization')
+
+// The noisy identifiability slide must expose the ACTUAL inversion mechanism,
+// not merely two observed percentages approaching each other. At population
+// level, the output per nucleotide is q/4 uniform background plus a
+// source-specific residual of 1-q. Removing the background, then dividing by
+// 1-q, recovers the input for any q<1, but fails when q=1.
+for(const q of [0,.2,.5,.75,.9,.99,1]){
+ for(const source of ['A','C','G','T']){
+  const observed=Object.fromEntries(['A','C','G','T'].map(output=>[output,q/4+(source===output?1-q:0)]))
+  assert.ok(Math.abs(Object.values(observed).reduce((a,b)=>a+b,0)-1)<1e-12)
+  for(const output of ['A','C','G','T']){
+   const residual=observed[output]-q/4
+   if(q<1)assert.ok(Math.abs(residual/(1-q)-Number(source===output))<1e-12)
+   else assert.ok(Math.abs(residual)<1e-12)
+  }
+ }
+}
+assert.match(newNoiseSlide,/Probability of correct reconstruction/)
+assert.match(newNoiseSlide,/view=ref\('fixed'\)/)
+assert.match(newNoiseSlide,/view\.value==='fixed'\?200:/)
+assert.match(newNoiseSlide,/Expanded view/)
+assert.match(newNoiseSlide,/Read-count axis range/)
+assert.match(newNoiseSlide,/maxReads\.value/)
+assert.match(newNoiseSlide,/Number of reads sequenced/)
+assert.match(newNoiseSlide,/Schematic exponential curves/)
+assert.match(newNoiseSlide,/Randomization rate/)
+assert.doesNotMatch(newNoiseSlide,/noiseContests|Strongest wrong alternative|background-part/)
+console.log('biologists: clean and noisy success-curve axes and slider checked')
+
+// The schematic is not an exact finite-sample estimate. It must communicate
+// the qualitative theorem: 1 - P(correct unique ML) decays exponentially
+// at any fixed q<1, but q=1 retains no identifying information.
+const {illustrativeCleanExponent,illustrativeExponent,illustrativeSuccess,illustrativeReadsForNinety}=await import('../lib/bio-noise-decay-model.mjs')
+assert.equal(illustrativeExponent(0),illustrativeCleanExponent)
+assert.equal(illustrativeExponent(1),0)
+assert.equal(illustrativeReadsForNinety(1),null)
+let prevExponent=Infinity
+for(let step=0;step<=100;step++){
+ const q=step/100,k=illustrativeExponent(q)
+ assert.ok(k>=0 && k<=prevExponent+1e-12)
+ prevExponent=k
+ assert.equal(illustrativeSuccess(0,q),0)
+ assert.ok(illustrativeSuccess(200,q)>=0&&illustrativeSuccess(200,q)<=1)
+ if(q===1){
+  assert.equal(illustrativeSuccess(1e12,q),0)
+  continue
+ }
+ const n90=illustrativeReadsForNinety(q)
+ assert.ok(n90>0)
+ assert.ok(illustrativeSuccess(n90,q)>=.9-1e-12)
+ assert.ok(illustrativeSuccess(n90-1,q)<.9+1e-12)
+ // For every extra block of n reads, the *failure* probability shrinks
+ // by the same factor: exact exponential shape of the illustrative model.
+ const n=100
+ const fail1=1-illustrativeSuccess(n,q)
+ const fail2=1-illustrativeSuccess(2*n,q)
+ assert.ok(Math.abs(fail2-fail1*fail1)<1e-10)
+}
+console.log('biologists: illustrative exponential success curve and 100% endpoint checked')
+
+// The default 0–200-read viewport holds read coverage fixed, while the
+// alternative expanded viewport changes only the axis range and never
+// the underlying probability model. The illustrative probability of
+// correct reconstruction at the same read depth decreases with q.
+let previousSuccessAt200=Infinity
+for(let step=0;step<=100;step++){
+ const probability=illustrativeSuccess(200,step/100)
+ assert.ok(probability<=previousSuccessAt200+1e-12)
+ previousSuccessAt200=probability
+}
+assert.equal(illustrativeSuccess(200,1),0)
+console.log('biologists: fixed 200-read and expanded views, consistent success model checked')

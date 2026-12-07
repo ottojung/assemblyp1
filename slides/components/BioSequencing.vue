@@ -2,7 +2,7 @@
 import { computed, ref, onBeforeUnmount } from 'vue'
 import {useBioAutoplay} from '../lib/bio-autoplay.mjs'
 import {pacing} from '../lib/bio-pacing.mjs'
-import { alphabet, readAt, rng, sequencingGenome, spectrum, likelihoodStarts, likelihoodOfReads, matchingStarts } from '../lib/assembly-model.mjs'
+import { alphabet, colors, readAt, rng, sequencingGenome, spectrum, likelihoodStarts, likelihoodOfReads, matchingStarts } from '../lib/assembly-model.mjs'
 const props=defineProps({noisy:Boolean,likelihood:Boolean})
 const genome=sequencingGenome
 const length=3
@@ -12,6 +12,7 @@ const records=ref([]), count=ref(0), active=ref(-1), running=ref(false), errorRa
 const manimReady=ref(false), useManim=ref(false)
 const latest=ref(null), pending=ref(null), choices=ref([])
 const animating=computed(()=>pending.value!==null)
+const substitutions=record=>record?[...record.clean].filter((base,i)=>base!==record.observed[i]).length:0
 const multiplicities=spectrum(genome,length)
 const joint=computed(()=>likelihoodOfReads(genome,length,records.value.map(r=>r.observed)))
 const likelihoodText=computed(()=>joint.value[1]===1?String(joint.value[0]):joint.value.join(' / '))
@@ -55,8 +56,8 @@ function sample(manual=false){
   const clean=readAt(genome,length,start)
   const observed=[...clean].map(base=>{
     if(!props.noisy||next()>=errorRate.value)return base
-    const alternatives=alphabet.filter(x=>x!==base)
-    return alternatives[Math.floor(next()*3)]
+    // Uniform replacement may reproduce the same original base.
+    return alphabet[Math.floor(next()*alphabet.length)]
   }).join('')
   active.value=start
   choices.value=[]
@@ -86,9 +87,18 @@ onBeforeUnmount(stop)
     <div class="eyebrow">SAMPLING</div>
     <svg viewBox="0 0 120 55" width="120" aria-hidden="true"><path d="M8 27H109M95 15l14 12-14 12" stroke="#a9bed0" stroke-width="2" fill="none"/></svg>
     <div v-if="latest && !useManim" :key="latest.id" class="flight" @animationend.self="!noisy && fallbackArrived(latest.id)">
-      <BioBases :sequence="latest.clean" :size="27"/>
+      <div v-if="noisy" class="substitution-read" :aria-label="'Sequenced read '+latest.clean+', '+(substitutions(latest)?'substituted to '+latest.observed:'no error')">
+        <span v-for="(base,i) in latest.clean" :key="i" class="substitution-base">
+          <span class="original-base" :class="{replaced:base!==latest.observed[i]}" :style="{background:colors[base]}">{{base}}</span>
+          <template v-if="base!==latest.observed[i]">
+            <span class="replacement-base" :style="{background:colors[latest.observed[i]]}">{{latest.observed[i]}}</span>
+            <span class="substitution-highlight" aria-hidden="true"/>
+          </template>
+        </span>
+      </div>
+      <BioBases v-else :sequence="latest.clean" :size="27"/>
       <div v-if="likelihood && choices.length" class="matching-hold" :style="{'--hold':pacing.matchingStartsHold+'s'}" @animationend.self="fallbackChoicesDone(latest.id)"><strong>{{choices.length}} matching read{{choices.length===1?'':'s'}}</strong><small>All matching bases highlighted</small></div>
-      <div v-if="noisy" class="reported" @animationend.self="fallbackArrived(latest.id)"><span class="minor">reported as ↓</span><BioBases :sequence="latest.observed" :size="27" :changed="[...latest.clean].findIndex((x,i)=>x!==latest.observed[i])"/></div>
+      <div v-if="noisy" class="substitution-status" :class="{errored:substitutions(latest)}" @animationend.self="fallbackArrived(latest.id)">{{substitutions(latest)?substitutions(latest)+' substitution'+(substitutions(latest)===1?'':'s'):'No error'}}</div>
     </div>
     <div v-else class="minor">Waiting for the first sample</div>
   </div>
@@ -121,7 +131,7 @@ onBeforeUnmount(stop)
   </div>
   <div class="controls">
     <button @click="manualSample" :disabled="animating">Sample one read</button><button @click="play">{{running?'Pause animation':'Play animation'}}</button><button @click="reset" :disabled="animating">Reset</button>
-    <label v-if="noisy">Substitution rate <select v-model.number="errorRate" :disabled="animating" @change="reset"><option :value="0.05">5%</option><option :value="0.20">20%</option><option :value="0.75">75%</option></select></label>
+    <label v-if="noisy">Randomization rate <select v-model.number="errorRate" :disabled="animating" @change="reset"><option :value="0.05">5%</option><option :value="0.20">20%</option><option :value="0.50">50%</option><option :value="0.75">75%</option><option :value="1">100%</option></select></label>
   </div>
 </section>
 </template>
@@ -137,10 +147,21 @@ onBeforeUnmount(stop)
 .joint{border-top:1px solid #526d82;padding:10px 0 5px;display:grid;gap:5px}
 .joint span{font-size:12px;font-weight:700;letter-spacing:.05em;color:#a9bed0}
 .joint strong{font-size:30px;color:#48d3ae;font-variant-numeric:tabular-nums}
-.read{animation:appear .75s ease-out}.flight{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fly 2.4s ease-out}.reported{display:flex;flex-direction:column;gap:5px;align-items:center;animation:appear .85s 3.05s both}
+.read{animation:appear .75s ease-out}.flight{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fly 2.4s ease-out}
+.substitution-read{display:flex;gap:3px;align-items:center;justify-content:center}
+.substitution-base{position:relative;display:inline-block;width:27px;height:27px}
+.original-base,.replacement-base{display:grid;place-items:center;position:absolute;inset:0;border-radius:6px;color:#102334;font:700 16px/1 ui-monospace,monospace}
+.original-base.replaced{animation:base-out .85s 3.05s both}
+.replacement-base{animation:base-in .85s 3.05s both}
+.substitution-highlight{position:absolute;inset:-4px;border:3px solid #f4bf66;border-radius:9px;pointer-events:none;animation:substitution-pulse .85s 3.05s both}
+.substitution-status{font-size:16px;color:#a9bed0;min-height:25px;animation:appear .85s 3.05s both}
+.substitution-status.errored{color:#f4bf66;font-weight:700}
 .controls{grid-column:1/-1;display:flex;justify-content:center;gap:10px;align-items:center}
 button,select{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:8px 14px;font-size:17px}
 button:disabled{opacity:.5}button:hover{background:#31546b}label{font-size:14px;color:#d8e4ed}
+@keyframes base-out{0%,20%{opacity:1;transform:scale(1)}65%,100%{opacity:0;transform:scale(.78)}}
+@keyframes base-in{0%,35%{opacity:0;transform:scale(.78)}85%,100%{opacity:1;transform:scale(1)}}
+@keyframes substitution-pulse{0%,10%{opacity:0;transform:scale(.8)}35%,75%{opacity:1;transform:scale(1.05)}100%{opacity:0;transform:scale(1)}}
 @keyframes fly{from{transform:translateX(-42px);opacity:.15}to{transform:translateX(0);opacity:1}}@keyframes appear{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
-@media(prefers-reduced-motion:reduce){.read,.factor{animation:none}.flight,.reported,.matching-hold{animation-duration:1ms;animation-delay:0ms}}
+@media(prefers-reduced-motion:reduce){.read,.factor{animation:none}.flight,.substitution-status,.matching-hold,.original-base.replaced,.replacement-base,.substitution-highlight{animation-duration:1ms;animation-delay:0ms}}
 </style>
