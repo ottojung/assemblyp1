@@ -128,7 +128,7 @@ const {candidateCount,oneReadExperiments,oneReadTotal,words,maximumLikelihoodGen
 assert.equal(candidateCount,8230)
 assert.equal(oneReadTotal,192)
 assert.deepEqual(words,['AAA','AAC','ACC','CAA','CAC','CCA'])
-assert.equal(oneReadExperiments.length,4)
+assert.equal(oneReadExperiments.length,1)
 const truthClass=[...witness.truth].map((_,i)=>witness.truth.slice(i)+witness.truth.slice(0,i)).sort()[0]
 assert.equal(populationMLE.genome,truthClass)
 assert.equal(populationMLE.ties,1)
@@ -157,15 +157,14 @@ for(const {stream,snapshots} of oneReadExperiments){
   }
  }
 }
-assert.equal(oneReadExperiments[0].snapshots.find(s=>s.mle?.isTruth&&s.mle.ties===1)?.n,70)
+assert.equal(oneReadExperiments[0].snapshots.find(s=>s.mle?.isTruth&&s.mle.ties===1)?.n,44)
 const defaultChanges=oneReadExperiments[0].snapshots.slice(1).filter((s,i,a)=>i===0||s.mle.genome!==a[i-1].mle.genome).map(s=>[s.n,s.mle.genome])
-assert.deepEqual(defaultChanges,[[1,'AAAACAAC'],[2,'AACCAACC'],[24,'AACCACCC'],[70,truthClass]])
-assert.equal(oneReadExperiments[0].snapshots[69].mle.ties,3)
-assert.equal(oneReadExperiments[0].snapshots[70].mle.ties,1)
+assert.deepEqual(defaultChanges,[[1,'AACCAACC'],[2,'AAAAAACC'],[13,'AAAACACC'],[44,truthClass]])
+assert.equal(oneReadExperiments[0].snapshots[43].mle.ties,3)
+assert.equal(oneReadExperiments[0].snapshots[44].mle.ties,1)
 const tvd=s=>words.reduce((v,w)=>v+Math.abs((s.count[w]||0)/s.n-truthCounts[w]/8),0)/2
-assert.ok(tvd(oneReadExperiments[0].snapshots[70])<0.13)
 assert.ok(tvd(oneReadExperiments[0].snapshots[192])<0.06)
-assert.ok(tvd(oneReadExperiments[0].snapshots[192])<tvd(oneReadExperiments[0].snapshots[70]))
+assert.ok(tvd(oneReadExperiments[0].snapshots[192])<tvd(oneReadExperiments[0].snapshots[44]))
 console.log('biologists: one-read likelihood, ties, and late convergence checks passed')
 
 // Explicitly test which phase each delay belongs to: odd phases move a

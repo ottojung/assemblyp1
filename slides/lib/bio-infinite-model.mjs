@@ -96,7 +96,9 @@ export const populationMLE=maximumLikelihoodGenome(truthCounts)
 // Each trial is a complete, reproducible sequence of *individual* uniformly
 // sampled circular start positions. The seeds were selected for a pedagogically
 // useful (but statistically possible) path through several wrong MLEs.
-export const oneReadSeeds=[760532,22619,15112,40968]
+// A single fixed seed keeps the slide deterministic; it draws AAA a little
+// more often than average, so the wrong genome from the previous slide leads for a while.
+export const oneReadSeeds=[307]
 export const oneReadTotal=192
 function oneReadExperiment(seed){
  const next=rng(seed), stream=[]

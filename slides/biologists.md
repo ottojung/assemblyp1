@@ -252,8 +252,9 @@ The source genome is unchanged from the previous counterexample.
 Every read comes from a uniform random circular start. The right-hand
 genome is the exact ML winner among all 8,230 rotation classes, including
 the true genome; ties are displayed without implying unique recovery.
-The default sample is seeded at 760532. The displayed MLE changes at
-reads 2 and 24, then becomes uniquely the true genome at read 70. The
+The sample is fixed (seed 307), so the slide plays identically every time; it
+draws AAA a little more often than average. The displayed MLE changes at
+reads 2 and 13, then becomes uniquely the true genome at read 44. The
 display never pretends that the empirical frequencies must already
 match the population frequencies at that moment. Sequencing then
 continues individually through 192 reads. After read one and read two,
@@ -414,8 +415,8 @@ assembler in the talk for now.
 - **Overlap algorithms:** powerful when reads connect the genome well enough.
 - **Grading:** we can score any assembly against the best possible story, without finding it.
 - **Maximum likelihood:** our theoretical benchmark—but finite reads can fool it.
-- **Information limits:** more reads help only if the genomes are distinguishable.
-- **Sequencing errors:** change how much evidence we need, not always what is possible.
+- **Information limits:** more reads generally help.
+- **Sequencing errors:** don't change the asymptotics, but they make sequencing harder.
 
 <!--
 Close the narrative loop: practical overlaps, an ideal statistical method,
