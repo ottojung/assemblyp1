@@ -353,9 +353,63 @@ full-read bound can become looser as actual information increases.
 
 ---
 
+# A good assembly tells a good story
+
+Pretend the assembly is the real genome. **How surprised would you be by the reads we got?**
+
+<section class="bio-split">
+  <section><h3>Little surprise</h3><p>The story fits the reads.</p></section>
+  <section><h3>Big surprise</h3><p>The story is probably wrong.</p></section>
+</section>
+
+Likelihood is exactly this: how well the story fits, as a number.
+
+<section class="bio-callout">The best story anyone could tell from these reads is our yardstick.</section>
+
+<!--
+Keep it intuitive. Like grading homework: does the work make sense
+given what we were handed?
+-->
+
+---
+
+# Grading is easy. Finding the best story is hard.
+
+<section class="bio-split">
+  <section><h3>Checking one story</h3><p>Compare it with the reads. Quick.</p></section>
+  <section><h3>Finding the best story</h3><p>Try every possible genome. Like trying every arrangement of a huge jigsaw.</p></section>
+</section>
+
+So we can grade any assembler against the best story without ever having to find it.
+
+<!--
+Checking an answer is easy; searching for the best one is the hard part.
+-->
+
+---
+
+# Where Ivanka fits
+
+Ivanka is our lab's new assembler, still being built.
+
+<section class="bio-split">
+  <section><h3>A benchmark site</h3><p>We test Ivanka against other assemblers, again and again as it develops.</p></section>
+  <section><h3>A compass</h3><p>Likelihood tells us how far Ivanka is from the best possible story, even on real samples with no answer key.</p></section>
+</section>
+
+Each improvement should bring Ivanka closer to that best story.
+
+<!--
+Ivanka is in development, so there are no results to show yet. This is
+where the benchmark results will go once there are some.
+-->
+
+---
+
 # What did we discover?
 
 - **Overlap algorithms:** powerful when reads connect the genome well enough.
+- **Grading:** we can score any assembly against the best possible story, without finding it.
 - **Maximum likelihood:** our theoretical benchmark—but finite reads can fool it.
 - **Information limits:** more reads help only if the genomes are distinguishable.
 - **Sequencing errors:** change how much evidence we need, not always what is possible.
