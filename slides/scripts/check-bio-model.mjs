@@ -436,60 +436,49 @@ for(const q of [0,.2,.5,.75,.9,.99,1]){
   }
  }
 }
-assert.match(newNoiseSlide,/Probability of correct reconstruction/)
+assert.match(newNoiseSlide,/Guaranteed probability of correct reconstruction/)
 assert.match(newNoiseSlide,/view=ref\('expanded'\)/)
-assert.match(newNoiseSlide,/view\.value==='fixed'\?200:/)
+assert.match(newNoiseSlide,/view\.value==='fixed'\)return 200/)
 assert.match(newNoiseSlide,/Expanded view/)
 assert.match(newNoiseSlide,/Read-count axis range/)
 assert.match(newNoiseSlide,/maxReads\.value/)
 assert.match(newNoiseSlide,/Number of reads sequenced/)
 assert.doesNotMatch(newNoiseSlide,/Schematic exponential curves|reads to reach/)
-// Expanded axis scales exactly with the exponent, so the curve shape never changes.
-assert.match(newNoiseSlide,/5\/exponent\.value/)
+// The curves are the proven Hellinger bound, not an illustrative exponential.
+assert.match(newNoiseSlide,/guaranteedSuccess/)
+assert.match(newNoiseSlide,/readsForGuarantee/)
+assert.doesNotMatch(newNoiseSlide,/illustrative/)
 assert.match(newNoiseSlide,/Randomization rate/)
 assert.doesNotMatch(newNoiseSlide,/noiseContests|Strongest wrong alternative|background-part/)
 console.log('biologists: clean and noisy success-curve axes and slider checked')
 
-// The schematic is not an exact finite-sample estimate. It must communicate
-// the qualitative theorem: 1 - P(correct unique ML) decays exponentially
-// at any fixed q<1, but q=1 retains no identifying information.
-const {illustrativeCleanExponent,illustrativeExponent,illustrativeSuccess,illustrativeReadsForNinety}=await import('../lib/bio-noise-decay-model.mjs')
-assert.equal(illustrativeExponent(0),illustrativeCleanExponent)
-assert.equal(illustrativeExponent(1),0)
-assert.equal(illustrativeReadsForNinety(1),null)
-let prevExponent=Infinity
-for(let step=0;step<=100;step++){
- const q=step/100,k=illustrativeExponent(q)
- assert.ok(k>=0 && k<=prevExponent+1e-12)
- prevExponent=k
- assert.equal(illustrativeSuccess(0,q),0)
- assert.ok(illustrativeSuccess(200,q)>=0&&illustrativeSuccess(200,q)<=1)
- if(q===1){
-  assert.equal(illustrativeSuccess(1e12,q),0)
-  continue
+// The curves are the proven finite-family Hellinger bound for the actual demo
+// genome: failure <= sum over the 8,229 other circular genomes of rho^n.
+const {competitorCount,affinities,failureBound,guaranteedSuccess,readsForGuarantee}=await import('../lib/bio-noise-bound-model.mjs')
+assert.equal(competitorCount,8229)
+for(const q of [0,.2,.5,.9]){
+ for(const rho of affinities(q))assert.ok(rho>=0&&rho<1)
+ // Failure bound decreases with reads; the guarantee is monotone and reaches 99%.
+ let prev=0
+ for(const n of [0,1,10,100,1000,100000]){
+  const g=guaranteedSuccess(n,q)
+  assert.ok(g>=prev-1e-12&&g<=1)
+  prev=g
  }
- const n90=illustrativeReadsForNinety(q)
- assert.ok(n90>0)
- assert.ok(illustrativeSuccess(n90,q)>=.9-1e-12)
- assert.ok(illustrativeSuccess(n90-1,q)<.9+1e-12)
- // For every extra block of n reads, the *failure* probability shrinks
- // by the same factor: exact exponential shape of the illustrative model.
- const n=100
- const fail1=1-illustrativeSuccess(n,q)
- const fail2=1-illustrativeSuccess(2*n,q)
- assert.ok(Math.abs(fail2-fail1*fail1)<1e-10)
+ const n99=readsForGuarantee(q,.99)
+ assert.ok(guaranteedSuccess(n99,q)>=.99&&guaranteedSuccess(n99-1,q)<.99)
+ // Exponential decay: the failure bound is dominated by the best competitor.
+ const top=Math.max(...affinities(q))
+ assert.ok(failureBound(n99,q)>=top**n99-1e-12)
 }
-console.log('biologists: illustrative exponential success curve and 100% endpoint checked')
-
-// The default 0–200-read viewport holds read coverage fixed, while the
-// alternative expanded viewport changes only the axis range and never
-// the underlying probability model. The illustrative probability of
-// correct reconstruction at the same read depth decreases with q.
-let previousSuccessAt200=Infinity
-for(let step=0;step<=100;step++){
- const probability=illustrativeSuccess(200,step/100)
- assert.ok(probability<=previousSuccessAt200+1e-12)
- previousSuccessAt200=probability
+// More noise needs more reads; at q=1 no read count suffices.
+let previousReads=0
+for(const q of [0,.1,.2,.3,.5,.7,.9]){
+ const n=readsForGuarantee(q,.99)
+ assert.ok(n>previousReads)
+ previousReads=n
 }
-assert.equal(illustrativeSuccess(200,1),0)
+assert.equal(readsForGuarantee(1,.99),null)
+assert.equal(guaranteedSuccess(1e9,1),0)
+console.log('biologists: Hellinger success guarantee, monotone in reads and noise, 100% endpoint checked')
 console.log('biologists: fixed 200-read and expanded views, consistent success model checked')

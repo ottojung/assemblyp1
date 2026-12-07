@@ -312,13 +312,15 @@ comparable as noise changes. The “Expanded view” button stretches
 the horizontal axis to reveal the exponential rise at high noise,
 without changing either underlying probability function.
 At q=1 all genomes have identical read laws, so no unique decision is
-possible. This is a deliberate schematic, not a fitted exact failure
-probability or a measured simulation. For legibility, the sample
-positive exponent is 0.025*(1-q)^2 per read; actual exponents depend
-on genome structure and read length. A rigorous exponential upper
-bound on strict maximum-likelihood failure is established for
-identifiable genomes at any fixed q<1; the exact finite-sample success
-curve need not be a perfect exponential or monotone at each read count.
+possible. The curves are not simulated: they are the proven Hellinger
+guarantee for this exact genome, ACGTACGA, with reads of length 3.
+Failure of strict maximum likelihood is at most the sum, over all 8,229
+other circular genomes of the same length, of rho^n, where rho is the
+Hellinger affinity of the two noisy read laws. The plotted curve is one
+minus that bound, a guaranteed lower bound on success (zero where the
+bound is vacuous). With no noise the guarantee reaches 99% at 24 reads;
+at 20% randomization it takes 80, at 50% about 530, and at 90% about
+360,000. The actual success probability can only be higher.
 The previous noisy sequencing slide provides the model context.
 -->
 

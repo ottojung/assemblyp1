@@ -1,41 +1,40 @@
 <script setup>
 import {computed,ref} from 'vue'
-import {illustrativeCleanExponent,illustrativeExponent} from '../lib/bio-noise-decay-model.mjs'
+import {guaranteedSuccess,readsForGuarantee} from '../lib/bio-noise-bound-model.mjs'
 
-// A schematic of the exponential *failure-probability* guarantee, NOT a
-// simulation or an estimated ML error rate for this particular genome.
-// The precise decay constant depends on the genome/read model and noise.
-// This illustrative rate stays positive for q<1 and vanishes at q=1.
+// The curves are the proven Hellinger-affinity guarantee for this exact
+// genome and read length: 1 - sum over all competing genomes of rho^n.
+// They are theoretical lower bounds on the probability that maximum
+// likelihood is uniquely correct, not simulations.
 const rate=ref(0)
 const view=ref('expanded')
-const cleanExponent=illustrativeCleanExponent
-const exponent=computed(()=>illustrativeExponent(rate.value))
-const success=(n,k)=>-Math.expm1(-k*n)
-// Two ways to view the SAME exponential curves: a fixed read budget, or
-// an automatically expanding scale that exposes the slow tail at high noise.
-// Expanded view: the axis is scaled exactly with the rate (5 / exponent reads), so the
-// noisy curve keeps one fixed shape and only the numbers on the axis change.
-const maxReads=computed(()=>view.value==='fixed'?200:rate.value===1?2_000_000:5/exponent.value)
+// Fixed view: 0-200 reads. Expanded view: the axis stretches to where the
+// guarantee for the current randomization reaches 99%.
+const maxReads=computed(()=>{
+ if(view.value==='fixed')return 200
+ const n=readsForGuarantee(rate.value,.99)
+ return n===null?2_000_000:Math.ceil(n*1.15)
+})
 const left=70,top=12,plotWidth=735,plotHeight=98
 const x=n=>left+plotWidth*n/maxReads.value
 const y=p=>top+plotHeight*(1-p)
-const path=k=>Array.from({length:121},(_,i)=>{
+const path=q=>Array.from({length:121},(_,i)=>{
  const n=maxReads.value*i/120
- return (i===0?'M':'L')+x(n).toFixed(2)+' '+y(success(n,k)).toFixed(2)
+ return (i===0?'M':'L')+x(n).toFixed(2)+' '+y(guaranteedSuccess(n,q)).toFixed(2)
 }).join(' ')
-const cleanPath=computed(()=>path(cleanExponent))
-const noisyPath=computed(()=>path(exponent.value))
+const cleanPath=computed(()=>path(0))
+const noisyPath=computed(()=>path(rate.value))
 const xTicks=computed(()=>Array.from({length:5},(_,i)=>({n:maxReads.value*i/4,x:x(maxReads.value*i/4)})))
 const yTicks=Array.from({length:5},(_,i)=>({p:i/4,y:top+plotHeight*(1-i/4)}))
 const integer=n=>Math.round(n).toLocaleString('en-US')
 </script>
 <template>
-<section class="noise-exponential" :data-randomization-rate="rate" :data-exponent="exponent" :data-view="view" :data-max-reads="maxReads">
+<section class="noise-exponential" :data-randomization-rate="rate" :data-view="view" :data-max-reads="maxReads">
  <div class="graph-head">
-   <strong>Probability of correct reconstruction</strong>
+   <strong>Guaranteed probability of correct reconstruction</strong>
    <div class="legend"><span class="clean-key"/>Error-free <span class="noisy-key"/>With randomization</div>
  </div>
- <svg viewBox="0 0 850 160" class="probability-plot" role="img" :aria-label="'Illustrative probability of unique correct maximum-likelihood reconstruction as read count increases, at '+Math.round(rate*100)+' percent randomization'">
+ <svg viewBox="0 0 850 160" class="probability-plot" role="img" :aria-label="'Guaranteed probability of unique correct maximum-likelihood reconstruction as read count increases, at '+Math.round(rate*100)+' percent randomization'">
    <g v-for="tick in yTicks" :key="'y'+tick.p">
      <line :x1="left" :x2="left+plotWidth" :y1="tick.y" :y2="tick.y" stroke="#405568" stroke-width="1"/>
      <text :x="left-12" :y="tick.y+5" class="axis-tick" text-anchor="end">{{Math.round(tick.p*100)}}%</text>
