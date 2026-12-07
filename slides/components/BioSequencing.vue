@@ -157,7 +157,7 @@ watch([()=>pending.value,()=>useManim.value],async ([record,manim])=>{
     lens.clearMisread()
   }
   // The read travels right while the lens is simultaneously exiting left.
-  const lensExit=lens.moveTo(-65,330,.58)
+  const lensExit=lens.moveTo(-300,700,.9)
   const handoff=transferObserved(record)
   await Promise.all([lensExit,handoff])
   if(!current())return

@@ -53,7 +53,7 @@ async function scanRead(token){
    if(!reducedMotion())await pause((pacing.extraction/3+pacing.magnifierHold)*1000)
    if(!valid())return
   }
-  await lens.moveTo(-85,375,reducedMotion()?.001:pacing.magnifierExit)
+  await lens.moveTo(-300,700,reducedMotion()?.001:pacing.magnifierExit*1.6)
   if(!valid())return
   land(token)
  }catch(error){
