@@ -117,6 +117,8 @@ const seed=props.noisy?25:17
 let next=rng(seed), timer=null, serial=0, nextCycleAt=0
 const records=ref([]), count=ref(0), running=ref(false), errorRate=ref(.20)
 const manimReady=ref(false), useManim=ref(false)
+// The larger SVG fallback must not flash before the animated scene has loaded.
+const rendererChecked=ref(false)
 const latest=ref(null), pending=ref(null), choices=ref([]), fallbackScanned=ref(0)
 watch([()=>pending.value,()=>useManim.value],async ([record,manim])=>{
   const generation=++lensGeneration
@@ -181,6 +183,7 @@ function arrived(id){
   if(props.likelihood&&count.value===likelihoodStarts.length)nextCycleAt=performance.now()+8500
 }
 function rendererStatus(ready){
+  rendererChecked.value=true
   manimReady.value=ready
   // Keep a transfer on one renderer. On failure, finish it visibly in SVG.
   if(!ready||!pending.value&&!latest.value)useManim.value=ready
@@ -221,9 +224,19 @@ function sample(manual=false){
   pending.value=record
   latest.value=record
 }
-function stop(){if(timer!==null)clearInterval(timer);timer=null;running.value=false}
+let stopWaiting=null
+function stop(){stopWaiting?.();stopWaiting=null;if(timer!==null)clearInterval(timer);timer=null;running.value=false}
 function start(){stop();running.value=true;timer=setInterval(sample,props.likelihood?pacing.likelihoodSampling:pacing.sampling);sample()}
-const cancelIntro=useBioAutoplay(start,stop)
+// Begin only once the animated renderer is ready (or has failed), so the first
+// read is not drawn by the larger SVG fallback and then replaced by a smaller genome.
+function startWhenRendererChecked(){
+  if(rendererChecked.value){start();return}
+  let unwatch=null
+  const giveUp=setTimeout(()=>{stopWaiting?.();start()},6000)
+  stopWaiting=()=>{clearTimeout(giveUp);unwatch?.();stopWaiting=null}
+  unwatch=watch(rendererChecked,checked=>{if(checked){stopWaiting?.();start()}})
+}
+const cancelIntro=useBioAutoplay(startWhenRendererChecked,stop)
 function play(){const wasRunning=running.value;cancelIntro();if(!wasRunning)start()}
 function manualSample(){cancelIntro();sample(true)}
 function reset(){cancelIntro();stop();clearObservations()}
@@ -245,10 +258,10 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
         :class="{filled:i<fallbackScanned}"
         :style="i<fallbackScanned?{background:colors[base]}:{}">{{i<fallbackScanned?base:''}}</span>
     </div>
-    <div class="fallback" :class="{hiddenVisual:useManim}">
+    <div class="fallback" :class="{hiddenVisual:useManim||(!rendererChecked&&!pending)}">
   <div class="source">
     <div class="source-circle">
-      <BioCircle :genome="genome" :start="-1" :length="length" :matching="choices"/>
+      <BioCircle :genome="genome" :start="-1" :length="length" :matching="choices" :show-label="false"/>
       <div ref="fallbackLensHost" class="fallback-lens-host" aria-hidden="true"/>
     </div>
   </div>

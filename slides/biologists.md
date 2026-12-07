@@ -56,6 +56,11 @@ Every draw is uniform with replacement. Starting positions are not observed. Pap
 Real sequencing has coverage bias, indels, paired-end information,
 mixtures and linear genomes. We do not model these here. Throughout this
 talk, genome length is supplied as part of the model.
+
+Typical genome size is around 10,000 bases, but the genomes in this
+presentation are only 8 bases long.
+Typical read length is 150 bases, but in this presentation a typical
+read is 3 bases long.
 -->
 
 ---
@@ -100,10 +105,14 @@ from greedy joining to graph-based assembly.
 <BioBridge />
 
 <!--
-The same read cloud contains AAC, TAC, two copies of ACG, CGT and CGA.
-Both local pairings match those six reads exactly. Do not claim both
-extend to one complete circular genome. A read that spans the whole ACG
-repeat and its two flanks can distinguish the local pairings.
+The genome ACGTACGA contains the repeat ACG twice. In the read cloud, six
+reads (AAC, TAC, two ACG, CGT, CGA) sit on the repeat. None is long enough
+to span a repeat and both flanks, so the reads fit two different pairings
+of left and right flanks. The two stackings shown, AACGT and AACGA, share
+the left flank AAC and differ in the right flank. AACGT is in the genome;
+AACGA is not (the true genome ACGTACGA is the only length-8 circle that
+fits all the reads), but overlaps alone cannot tell them apart. A read that spans the whole
+ACG repeat and its two flanks would decide between them.
 -->
 
 ---
@@ -154,6 +163,20 @@ Illustrative draws from the known candidate ACGTACGA. ACG has two
 possible starts; CGT and AAC each have one. The white capsule starts with three empty circles, fills one base at a time as the lens scans, and flies intact into the probability column after the lens exits. Then highlight all matching read spans before recording the probability factor. The likelihood of the ordered observations is the product of their probabilities under this candidate,
 not the probability that the candidate itself is true. For an unordered
 sample the multinomial factor is candidate-independent.
+-->
+
+---
+
+# The best story wins, on average
+
+A theorem says that maximum likelihood is the **best possible algorithm on average**.
+
+No other method, however clever, is right more often.
+
+<!--
+If every genome is equally likely before we sequence, the genome that
+best fits the reads is the one most likely to be right, so no other
+algorithm beats it on average (paper, Bayesian section).
 -->
 
 ---
@@ -369,27 +392,6 @@ Likelihood is exactly this: how well the story fits, as a number.
 <!--
 Keep it intuitive. Like grading homework: does the work make sense
 given what we were handed?
--->
-
----
-
-# The best story wins, on average
-
-Imagine a huge number of genomes, each sequenced once. For each, we guess a story from the reads.
-
-<section class="bio-split">
-  <section><h3>Over the whole crowd</h3><p>Picking the story that fits the reads best is right more often than any other rule.</p></section>
-  <section><h3>On one sample</h3><p>It can still be fooled, like the 2× example. A good forecaster still has bad days.</p></section>
-</section>
-
-That is why we call it the best story: the best bet, not a sure thing.
-
-<!--
-There is a theorem behind this: if every genome is equally likely before
-we sequence, the genome that best fits the reads is the one most likely
-to be right, so no other rule beats it on average (paper, Bayesian
-section). A simpler method, like Not-So-Greedy, can still win on a
-particular sample.
 -->
 
 ---
