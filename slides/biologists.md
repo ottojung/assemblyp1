@@ -411,20 +411,21 @@ Checking an answer is easy; searching for the best one is the hard part.
 
 ---
 
-# Where Ivanka fits
+# What we are building
 
-Ivanka is our lab's new assembler, still being built.
+We are developing a new assembler.
 
 <section class="bio-split">
-  <section><h3>A benchmark site</h3><p>We test Ivanka against other assemblers, again and again as it develops.</p></section>
-  <section><h3>A compass</h3><p>Likelihood tells us how far Ivanka is from the best possible story, even on real samples with no answer key.</p></section>
+  <section><h3>A benchmark</h3><p>We test it against other assemblers, again and again as it develops.</p></section>
+  <section><h3>A compass</h3><p>Maximum likelihood is the principled way to score assemblers. It tells us how far each one is from the best possible story, even on real samples with no answer key.</p></section>
 </section>
 
-Each improvement should bring Ivanka closer to that best story.
+Each improvement should bring it closer to that best story.
 
 <!--
-Ivanka is in development, so there are no results to show yet. This is
-where the benchmark results will go once there are some.
+The assembler is in development, so there are no results to show yet. This
+is where the benchmark results will go once there are some. Do not name the
+assembler in the talk for now.
 -->
 
 ---
