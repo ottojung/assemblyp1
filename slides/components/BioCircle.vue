@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { colors } from '../lib/assembly-model.mjs'
-const props=defineProps({genome:{type:String,required:true},start:{type:Number,default:-1},length:{type:Number,default:0},label:{type:String,default:'Circular genome'},matching:{type:Array,default:()=>[]}})
+const props=defineProps({genome:{type:String,required:true},start:{type:Number,default:-1},length:{type:Number,default:0},label:{type:String,default:'Circular genome'},showLabel:{type:Boolean,default:true},matching:{type:Array,default:()=>[]}})
 const points=computed(()=>[...props.genome].map((base,i)=>{
   const angle=2*Math.PI*i/props.genome.length-Math.PI/2
   return {base,x:145+104*Math.cos(angle),y:145+104*Math.sin(angle),selected:props.start>=0&&(i-props.start+props.genome.length)%props.genome.length<props.length,matchingStart:props.matching.includes(i),matchingBase:props.matching.some(start=>(i-start+props.genome.length)%props.genome.length<props.length)}
@@ -22,8 +22,8 @@ const links=computed(()=>props.matching.flatMap(start=>Array.from({length:Math.m
     <circle r="19" :fill="colors[p.base]"/>
     <text y="6" text-anchor="middle" style="font-size:19px;font-family:Arial,sans-serif" font-weight="750" fill="#102334">{{p.base}}</text>
   </g>
-  <text x="145" y="139" text-anchor="middle" fill="#eaf1f8" style="font-size:14px;font-family:Arial,sans-serif" font-weight="600">{{label}}</text>
-  <text x="145" y="158" text-anchor="middle" fill="#a9bed0" style="font-size:13px;font-family:Arial,sans-serif">{{genome.length}} bases</text>
+  <text v-if="showLabel" x="145" y="139" text-anchor="middle" fill="#eaf1f8" style="font-size:14px;font-family:Arial,sans-serif" font-weight="600">{{label}}</text>
+  <text v-if="showLabel" x="145" y="158" text-anchor="middle" fill="#a9bed0" style="font-size:13px;font-family:Arial,sans-serif">{{genome.length}} bases</text>
 </svg>
 </template>
 <style scoped>.bio-circle{width:100%;max-height:310px;overflow:visible}.halo{transition:stroke .7s}</style>

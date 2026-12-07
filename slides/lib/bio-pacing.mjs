@@ -17,7 +17,7 @@ export const pacing = Object.freeze({
   alignment: 1.8,
   assembledReveal: .8,
   overlap: { entry: 150, delays: [450, 1550, 2200, 2400], interval: 3400, endHold: 9000 },
-  bridge: { entry: 150, delays: [550, 2100, 3000], interval: 3000, endHold: 10000 },
+  bridge: { entry: 150, delays: [2200, 2600, 2400, 2600, 3200], interval: 3000, endHold: 10000 },
   likelihood: { interval: 2400, endHold: 8500 },
   frequencies: { interval: 2400, endHold: 7500 },
   overfit: { interval: 4000, endHold: 9000 },

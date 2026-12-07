@@ -24,8 +24,9 @@ for(const preset of ['overlap','bridge','likelihood','frequencies','overfit','sp
  const timing=pacing[preset]
  assert.ok(timing.interval>=2000)
  assert.ok(timing.endHold>=6500&&timing.endHold>timing.interval)
- assert.equal(stepDelay(0,3,timing),timing.interval)
- assert.equal(stepDelay(3,3,timing),timing.endHold)
+ const last=preset==='bridge'?5:3
+ assert.equal(stepDelay(0,last,timing),timing.interval)
+ assert.equal(stepDelay(last,last,timing),timing.endHold)
 }
 assert.deepEqual([0,1,2,3].map(x=>nextStep(x,3)),[1,2,3,0])
 assert.equal(nextStep(3,3,false),3)

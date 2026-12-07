@@ -16,6 +16,9 @@ const paths={
  'GAA-AAC':'M75 195 Q79 235 96 258',
  'AAC-ACG':'M138 277 Q171 233 201 181'
 }
+// Reads form a loose cloud (x%, y px, tilt), as on the sequencing slides.
+const cloudPoses=[[30,6,-9],[72,20,7],[26,50,8],[70,76,-8],[34,104,-6],[74,132,9],[28,158,7],[66,186,-7]]
+const readStyle=i=>{const [x,y,a]=cloudPoses[i%cloudPoses.length];return {left:x+'%',top:y+'px',transform:'translate(-50%,0) rotate('+a+'deg)'}}
 const nodes=graphNodes.map(word=>({word,x:positions[word][0],y:positions[word][1]}))
 const edges=graphEdges.map(({from,to})=>({
  from,to,path:paths[from+'-'+to],left:['CGA','GAA','AAC'].includes(to)
@@ -28,7 +31,7 @@ const edges=graphEdges.map(({from,to})=>({
   <div class="stage reads-stage">
    <h3>Sequencing reads</h3>
    <div class="read-grid">
-    <div v-for="(word,i) in graphReads" :key="i" class="read">
+    <div v-for="(word,i) in graphReads" :key="i" class="read" :style="readStyle(i)">
      <span v-for="(base,j) in word" :key="j" class="base" :style="{background:colors[base]}">{{base}}</span>
     </div>
    </div>
@@ -81,7 +84,8 @@ const edges=graphEdges.map(({from,to})=>({
 .stage{min-width:0;height:340px;padding:9px 7px;background:#1c3548;border:1px solid #3a5369;border-top:3px solid #48d3ae;border-radius:10px}
 .stage h3{font:700 18px Arial,sans-serif;color:#eaf1f8;margin:0 0 9px}
 .arrow{font-size:27px;color:#48d3ae}
-.read-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 5px;justify-items:center;margin:39px 0 44px}
+.read-grid{position:relative;height:222px;margin:18px 0 20px}
+.read-grid .read{position:absolute}
 .read{display:flex;gap:2px;padding:4px 5px;background:#f7fbff;
  border:1.5px solid #d2dfe7;border-radius:9px;box-shadow:0 2px 3px #091b2b55}
 .base{width:25px;height:25px;border-radius:50%;color:#102334;display:grid;place-items:center;font:750 17px Arial,sans-serif}
