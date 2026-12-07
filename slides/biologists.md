@@ -221,21 +221,11 @@ one of each truth type. The final two AAA reads tilt the result. The final
 ratio is exactly 2. All truth read types are observed; historical matched-string
 coverage and bridging hold. The competitor has an unobserved ACA window.
 The exact ratio and historical predicate are kernel-checked.
--->
 
----
-
-# The wrong genome wins
-
-<section class="bio-hero">2×</section>
-
-The competing genome assigns twice as much probability to these reads.
-
-Yet the reads satisfy the overlap-and-bridging conditions that guarantee reconstruction.
-
-**A structural reconstruction guarantee is not a likelihood guarantee.**
-
-<!--
+The wrong genome wins: the competing genome assigns twice as much
+probability to these reads (2x), yet the reads satisfy the
+overlap-and-bridging conditions that guarantee reconstruction. A structural
+reconstruction guarantee is not a likelihood guarantee.
 Negative answer to the ordinary unconditional interpretation of the 2016
 question. Requiring exact equality of candidate and observed read support
 would exclude this decoy; that is an additional restriction.
@@ -252,8 +242,9 @@ The source genome is unchanged from the previous counterexample.
 Every read comes from a uniform random circular start. The right-hand
 genome is the exact ML winner among all 8,230 rotation classes, including
 the true genome; ties are displayed without implying unique recovery.
-The default sample is seeded at 760532. The displayed MLE changes at
-reads 2 and 24, then becomes uniquely the true genome at read 70. The
+The sample is fixed (seed 12513), so the slide plays identically every time; it
+draws AAA a little more often than average. The first read is AAA (most likely genome: all A's). The competitor AAAACACC then keeps retaking
+the lead, and the true genome becomes the unique winner for good at read 56. The
 display never pretends that the empirical frequencies must already
 match the population frequencies at that moment. Sequencing then
 continues individually through 192 reads. After read one and read two,
@@ -321,13 +312,19 @@ comparable as noise changes. The “Expanded view” button stretches
 the horizontal axis to reveal the exponential rise at high noise,
 without changing either underlying probability function.
 At q=1 all genomes have identical read laws, so no unique decision is
-possible. This is a deliberate schematic, not a fitted exact failure
-probability or a measured simulation. For legibility, the sample
-positive exponent is 0.025*(1-q)^2 per read; actual exponents depend
-on genome structure and read length. A rigorous exponential upper
-bound on strict maximum-likelihood failure is established for
-identifiable genomes at any fixed q<1; the exact finite-sample success
-curve need not be a perfect exponential or monotone at each read count.
+possible. The curves are not simulated. They are the proven Hellinger
+guarantee, averaged over all circular genomes of length 8 with reads of
+length 3 (each rotation class weighted by its number of strings). For a
+true genome S, failure of strict maximum likelihood is at most the sum,
+over every other circular genome D of the same length, of rho^n, where
+rho is the Hellinger affinity of the two noisy read laws; the plotted
+curve is one minus that bound, averaged, and is a guaranteed lower bound
+on success. About 11% of these genomes have a twin with identical read
+statistics, so no number of reads identifies them and the average tops
+out near 89%. Without noise the average guarantee passes 80% by 24 reads;
+at 20% randomization the guarantee is near its ceiling around 115 reads,
+at 50% around 670, and at 90% it needs roughly 750,000.
+The script scripts/gen-noise-bound-table.mjs regenerates the table.
 The previous noisy sequencing slide provides the model context.
 -->
 
@@ -414,8 +411,8 @@ assembler in the talk for now.
 - **Overlap algorithms:** powerful when reads connect the genome well enough.
 - **Grading:** we can score any assembly against the best possible story, without finding it.
 - **Maximum likelihood:** our theoretical benchmark—but finite reads can fool it.
-- **Information limits:** more reads help only if the genomes are distinguishable.
-- **Sequencing errors:** change how much evidence we need, not always what is possible.
+- **Information limits:** more reads generally help.
+- **Sequencing errors:** don't change the asymptotics, but they make sequencing harder.
 
 <!--
 Close the narrative loop: practical overlaps, an ideal statistical method,

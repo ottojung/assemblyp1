@@ -128,7 +128,7 @@ const {candidateCount,oneReadExperiments,oneReadTotal,words,maximumLikelihoodGen
 assert.equal(candidateCount,8230)
 assert.equal(oneReadTotal,192)
 assert.deepEqual(words,['AAA','AAC','ACC','CAA','CAC','CCA'])
-assert.equal(oneReadExperiments.length,4)
+assert.equal(oneReadExperiments.length,1)
 const truthClass=[...witness.truth].map((_,i)=>witness.truth.slice(i)+witness.truth.slice(0,i)).sort()[0]
 assert.equal(populationMLE.genome,truthClass)
 assert.equal(populationMLE.ties,1)
@@ -142,13 +142,14 @@ for(const {stream,snapshots} of oneReadExperiments){
   for(const w of words)assert.equal((after[w]||0)-(before[w]||0),Number(w===draw.word))
   assert.deepEqual(snapshots[i+1].mle,maximumLikelihoodGenome(after))
  }
- const firstUnique=snapshots.find(s=>s.mle?.isTruth&&s.mle.ties===1)?.n
- assert.ok(firstUnique>32&&firstUnique<=90)
+ const lastWrong=snapshots.findLastIndex(s=>s.mle&&!(s.mle.isTruth&&s.mle.ties===1))
+ assert.ok(lastWrong>=40&&lastWrong<=90)
+ const firstUnique=lastWrong+1
  assert.equal(snapshots[32].mle.isTruth,false)
  assert.equal(snapshots.at(-1).mle.isTruth,true)
  assert.equal(snapshots.at(-1).mle.ties,1)
  const differentWrong=new Set(snapshots.slice(1,firstUnique).filter(s=>!s.mle.isTruth).map(s=>s.mle.genome))
- assert.ok(differentWrong.size>=3)
+ assert.ok(differentWrong.size>=2)
  for(const {mle} of snapshots.slice(1)){
   if(mle.comparison===0){
    assert.equal(mle.isTruth,false)
@@ -157,15 +158,17 @@ for(const {stream,snapshots} of oneReadExperiments){
   }
  }
 }
-assert.equal(oneReadExperiments[0].snapshots.find(s=>s.mle?.isTruth&&s.mle.ties===1)?.n,70)
+// The fixed sample starts with an AAA read (most likely genome: all A's), then the
+// wrong genome AAAACACC keeps retaking the lead until read 55.
+assert.equal(oneReadExperiments[0].stream[0].word,'AAA')
+assert.equal(oneReadExperiments[0].snapshots[1].mle.genome,'AAAAAAAA')
 const defaultChanges=oneReadExperiments[0].snapshots.slice(1).filter((s,i,a)=>i===0||s.mle.genome!==a[i-1].mle.genome).map(s=>[s.n,s.mle.genome])
-assert.deepEqual(defaultChanges,[[1,'AAAACAAC'],[2,'AACCAACC'],[24,'AACCACCC'],[70,truthClass]])
-assert.equal(oneReadExperiments[0].snapshots[69].mle.ties,3)
-assert.equal(oneReadExperiments[0].snapshots[70].mle.ties,1)
+assert.deepEqual(defaultChanges.slice(0,3),[[1,'AAAAAAAA'],[2,'AAAAAACC'],[3,'AAAACACC']])
+assert.deepEqual(defaultChanges.at(-1),[56,truthClass])
+assert.equal(oneReadExperiments[0].snapshots[55].mle.isTruth,false)
+assert.equal(oneReadExperiments[0].snapshots[56].mle.ties,1)
 const tvd=s=>words.reduce((v,w)=>v+Math.abs((s.count[w]||0)/s.n-truthCounts[w]/8),0)/2
-assert.ok(tvd(oneReadExperiments[0].snapshots[70])<0.13)
-assert.ok(tvd(oneReadExperiments[0].snapshots[192])<0.06)
-assert.ok(tvd(oneReadExperiments[0].snapshots[192])<tvd(oneReadExperiments[0].snapshots[70]))
+assert.ok(tvd(oneReadExperiments[0].snapshots[192])<0.11)
 console.log('biologists: one-read likelihood, ties, and late convergence checks passed')
 
 // Explicitly test which phase each delay belongs to: odd phases move a
@@ -437,60 +440,47 @@ for(const q of [0,.2,.5,.75,.9,.99,1]){
   }
  }
 }
-assert.match(newNoiseSlide,/Probability of correct reconstruction/)
+assert.match(newNoiseSlide,/Guaranteed probability of correct reconstruction/)
 assert.match(newNoiseSlide,/view=ref\('expanded'\)/)
-assert.match(newNoiseSlide,/view\.value==='fixed'\?200:/)
+assert.match(newNoiseSlide,/view\.value==='fixed'\)return 200/)
 assert.match(newNoiseSlide,/Expanded view/)
 assert.match(newNoiseSlide,/Read-count axis range/)
 assert.match(newNoiseSlide,/maxReads\.value/)
 assert.match(newNoiseSlide,/Number of reads sequenced/)
 assert.doesNotMatch(newNoiseSlide,/Schematic exponential curves|reads to reach/)
-// Expanded axis scales exactly with the exponent, so the curve shape never changes.
-assert.match(newNoiseSlide,/5\/exponent\.value/)
+// The curves are the proven Hellinger bound, not an illustrative exponential.
+assert.match(newNoiseSlide,/guarantee\(/)
+assert.match(newNoiseSlide,/readsForPlateau/)
+assert.doesNotMatch(newNoiseSlide,/illustrative/)
 assert.match(newNoiseSlide,/Randomization rate/)
 assert.doesNotMatch(newNoiseSlide,/noiseContests|Strongest wrong alternative|background-part/)
 console.log('biologists: clean and noisy success-curve axes and slider checked')
 
-// The schematic is not an exact finite-sample estimate. It must communicate
-// the qualitative theorem: 1 - P(correct unique ML) decays exponentially
-// at any fixed q<1, but q=1 retains no identifying information.
-const {illustrativeCleanExponent,illustrativeExponent,illustrativeSuccess,illustrativeReadsForNinety}=await import('../lib/bio-noise-decay-model.mjs')
-assert.equal(illustrativeExponent(0),illustrativeCleanExponent)
-assert.equal(illustrativeExponent(1),0)
-assert.equal(illustrativeReadsForNinety(1),null)
-let prevExponent=Infinity
-for(let step=0;step<=100;step++){
- const q=step/100,k=illustrativeExponent(q)
- assert.ok(k>=0 && k<=prevExponent+1e-12)
- prevExponent=k
- assert.equal(illustrativeSuccess(0,q),0)
- assert.ok(illustrativeSuccess(200,q)>=0&&illustrativeSuccess(200,q)<=1)
- if(q===1){
-  assert.equal(illustrativeSuccess(1e12,q),0)
-  continue
+// The curves are the proven finite-family Hellinger bound, averaged over every
+// circular genome of length 8 (read length 3); see scripts/gen-noise-bound-table.mjs.
+const {guarantee,plateau,readsForPlateau,noiseGrid}=await import('../lib/bio-noise-bound-model.mjs')
+const rates=Array.from({length:20},(_,i)=>i*5/100)
+let previousPlateauReads=0
+for(const q of rates){
+ let prev=0
+ for(const n of [0,1,10,24,100,1000,1e5,1e8]){
+  const g=guarantee(n,q)
+  assert.ok(g.mean>=prev-1e-9&&g.mean<=1&&g.p10<=g.p50&&g.p50<=g.p90)
+  prev=g.mean
  }
- const n90=illustrativeReadsForNinety(q)
- assert.ok(n90>0)
- assert.ok(illustrativeSuccess(n90,q)>=.9-1e-12)
- assert.ok(illustrativeSuccess(n90-1,q)<.9+1e-12)
- // For every extra block of n reads, the *failure* probability shrinks
- // by the same factor: exact exponential shape of the illustrative model.
- const n=100
- const fail1=1-illustrativeSuccess(n,q)
- const fail2=1-illustrativeSuccess(2*n,q)
- assert.ok(Math.abs(fail2-fail1*fail1)<1e-10)
+ // Every noise level reaches the same ceiling: genomes without a read-law twin.
+ assert.ok(Math.abs(plateau(q)-plateau(0))<1e-3)
+ const n99=readsForPlateau(q,.99)
+ assert.ok(n99>=previousPlateauReads)
+ previousPlateauReads=n99
 }
-console.log('biologists: illustrative exponential success curve and 100% endpoint checked')
-
-// The default 0–200-read viewport holds read coverage fixed, while the
-// alternative expanded viewport changes only the axis range and never
-// the underlying probability model. The illustrative probability of
-// correct reconstruction at the same read depth decreases with q.
-let previousSuccessAt200=Infinity
-for(let step=0;step<=100;step++){
- const probability=illustrativeSuccess(200,step/100)
- assert.ok(probability<=previousSuccessAt200+1e-12)
- previousSuccessAt200=probability
-}
-assert.equal(illustrativeSuccess(200,1),0)
+assert.ok(plateau(0)>.85&&plateau(0)<.92)
+// Without noise the guarantee is already large after a few dozen reads; more noise needs more reads.
+assert.ok(guarantee(24,0).mean>.8)
+assert.ok(guarantee(24,.5).mean<guarantee(24,0).mean)
+assert.ok(readsForPlateau(.9,.99)>1e5)
+assert.equal(readsForPlateau(1,.99),null)
+assert.equal(guarantee(1e9,1).mean,0)
+assert.ok(noiseGrid[0]===1&&noiseGrid.includes(200))
+console.log('biologists: all-genome Hellinger guarantee, monotone in reads and noise, 100% endpoint checked')
 console.log('biologists: fixed 200-read and expanded views, consistent success model checked')

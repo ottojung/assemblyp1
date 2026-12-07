@@ -1,13 +1,13 @@
 <script setup>
-import {computed,ref,watch} from 'vue'
+import {computed,ref} from 'vue'
 import {useBioSteps} from '../lib/bio-autoplay.mjs'
 import {frequencyFlightMs,frequencyStepDelays,frequencyLimitingHoldMs} from '../lib/bio-frequency-timing.mjs'
 import {colors,witness} from '../lib/assembly-model.mjs'
 import {truthCounts,words,oneReadExperiments,oneReadTotal,populationMLE} from '../lib/bio-infinite-model.mjs'
 
 const phase=ref(0)
-const sample=ref(0)
-const experiment=computed(()=>oneReadExperiments[sample.value])
+// One fixed, reproducible sample: the slide plays the same sequencing every time.
+const experiment=computed(()=>oneReadExperiments[0])
 const last=2*oneReadTotal+1
 const limit=computed(()=>phase.value===last)
 const n=computed(()=>Math.min(Math.floor(phase.value/2),oneReadTotal))
@@ -36,10 +36,6 @@ const winner=computed(()=>{
  if(reconstruction.value.ties>1)return 'Several genomes fit equally well'
  return reconstruction.value.isTruth?'True genome leads':'Wrong genome leads'
 })
-watch(phase,(nextPhase,previousPhase)=>{
- if(previousPhase===last&&nextPhase===0&&playing.value)sample.value=(sample.value+1)%oneReadExperiments.length
-})
-function newSample(){reset();sample.value=(sample.value+1)%oneReadExperiments.length}
 // Match BioLikelihood's sequencing metaphor: copy each of the three
 // highlighted genomic bases and fly it to its matching read-type row.
 function flight(baseIndex,read){
@@ -104,7 +100,7 @@ function flight(baseIndex,read){
    <text x="335" y="289" class="muted">{{limit?'Green = exact frequency':'Blue = sample frequency'}}</text><text x="558" y="289" class="muted">Gold mark = true frequency</text>
  </svg>
  <div class="anim-dock">
- <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===last">Next step</button><button @click="reset">Reset</button><button @click="newSample">New sample</button><span class="sample-label">Sample {{sample+1}} / {{oneReadExperiments.length}}</span></div>
+ <div class="actions"><button @click="toggle">{{playing?'Pause animation':'Play animation'}}</button><button @click="next" :disabled="phase===last">Next step</button><button @click="reset">Reset</button></div>
  </div>
 </section>
 </template>
