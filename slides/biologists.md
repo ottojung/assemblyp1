@@ -373,6 +373,27 @@ given what we were handed?
 
 ---
 
+# The best story wins, on average
+
+Imagine a huge number of genomes, each sequenced once. For each, we guess a story from the reads.
+
+<section class="bio-split">
+  <section><h3>Over the whole crowd</h3><p>Picking the story that fits the reads best is right more often than any other rule.</p></section>
+  <section><h3>On one sample</h3><p>It can still be fooled, like the 2× example. A good forecaster still has bad days.</p></section>
+</section>
+
+That is why we call it the best story: the best bet, not a sure thing.
+
+<!--
+There is a theorem behind this: if every genome is equally likely before
+we sequence, the genome that best fits the reads is the one most likely
+to be right, so no other rule beats it on average (paper, Bayesian
+section). A simpler method, like Not-So-Greedy, can still win on a
+particular sample.
+-->
+
+---
+
 # Grading is easy. Finding the best story is hard.
 
 <section class="bio-split">
