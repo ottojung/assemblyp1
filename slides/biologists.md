@@ -221,21 +221,11 @@ one of each truth type. The final two AAA reads tilt the result. The final
 ratio is exactly 2. All truth read types are observed; historical matched-string
 coverage and bridging hold. The competitor has an unobserved ACA window.
 The exact ratio and historical predicate are kernel-checked.
--->
 
----
-
-# The wrong genome wins
-
-<section class="bio-hero">2×</section>
-
-The competing genome assigns twice as much probability to these reads.
-
-Yet the reads satisfy the overlap-and-bridging conditions that guarantee reconstruction.
-
-**A structural reconstruction guarantee is not a likelihood guarantee.**
-
-<!--
+The wrong genome wins: the competing genome assigns twice as much
+probability to these reads (2x), yet the reads satisfy the
+overlap-and-bridging conditions that guarantee reconstruction. A structural
+reconstruction guarantee is not a likelihood guarantee.
 Negative answer to the ordinary unconditional interpretation of the 2016
 question. Requiring exact equality of candidate and observed read support
 would exclude this decoy; that is an additional restriction.
