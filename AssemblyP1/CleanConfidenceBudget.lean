@@ -4,6 +4,10 @@ import AssemblyP1.CleanGenomeSelection
 Constants are conservative and not research optimization targets. -/
 namespace AssemblyP1.CleanConfidenceBudget
 open CleanGenomeSelection
+open Finset SourceFaithfulIs ResearchQuestions ExactReadLikelihood
+open FiniteReadRecovery FiniteReadRecoveryGenome CleanAllLengthsStructure
+open CleanGenomeSeparation CleanCandidateKeys CleanPenaltyScore
+open scoped Classical BigOperators
 
 theorem scale_ge_gr (G L : ℕ) (hL : 0<L) (hLG : L≤G) :
     (G:ℝ)*((G-L:ℕ):ℝ)≤ scale G L := by
@@ -127,6 +131,37 @@ theorem diff_selection_budget (G L n : ℕ) (hL : 0<L) (hLG : L<G)
       have hm2 := mul_le_mul_of_nonneg_right hr (show 0≤t by linarith)
       nlinarith
 
+theorem selector_confidence_bound (S : DNAGenome) (L n : ℕ) (hL : 2≤L) (hLG : L<S.len)
+    (hprim : S.IsPrimitive) (hfibre : GenomeSpectrumFibre.spectrumFibreCard S L=1)
+    (hcard : L+1≤(supportEdges S L).card)
+    (C : Finset DNAGenome) (u : DNARead L) (T : DNAGenome)
+    (hT : T∈C) (hTrot : IsRotation T S)
+    (hlen : ∀ D∈C,L≤D.len ∧ D.len≤2*S.len)
+    (hanchor : ∀ D∈C,0<readCount D L u)
+    (hclose : ∀ D∈C,supportEdges S L=supportEdges D L →
+      (0.89:ℝ)*S.len≤D.len ∧ (D.len:ℝ)≤(1.12:ℝ)*S.len ∧
+      ∀ w, |circularReadPMF S L w-circularReadPMF D L w|≤(0.061:ℝ)/S.len)
+    (hcorrect : ∀ D∈C,supportEdges S L=supportEdges D L → D.len=S.len → IsRotation D S)
+    (hunique : ∀ D∈C,∀ E∈C,supportEdges S L=supportEdges D L →
+      supportEdges S L=supportEdges E L → D.len=E.len →
+      circularReadPMF D L=circularReadPMF E L)
+    (t : ℝ) (ht : 1≤t) (hn : 10000*scale S.len L*t≤n)
+    (A : (Fin n → DNARead L) → DNAGenome)
+    (approx : DNAGenome → (Fin n → DNARead L) → ℝ)
+    (hvalid : ∀ r, tupleLikelihood (circularReadPMF S L) n r≠0 →
+      A r∈C ∧ tupleLikelihood (circularReadPMF (A r) L) n r≠0 ∧
+      approx T r≤approx (A r) r)
+    (happrox : ∀ D∈C,∀ r, tupleLikelihood (circularReadPMF D L) n r≠0 →
+      |approx D r-score (circularReadPMF D L) n r D.len|≤1/8) :
+    eventProb (circularReadPMF S L) n (fun r => ¬IsRotation (A r) S) ≤
+      2*Real.exp (-t) := by
+  have hs := same_selection_budget S.len L n (by omega) hLG t ht hn
+  have hd := diff_selection_budget S.len L n (by omega) hLG t ht hn
+  have h := selector_error_bound S L n hL hLG hprim hfibre hcard C u T hT hTrot
+    hlen hanchor hclose hcorrect hunique hs.1 A approx hvalid happrox
+  linarith [hs.2]
+
+#print axioms selector_confidence_bound
 #print axioms scale_ge_gr
 #print axioms scale_far
 #print axioms two_exp_budget
