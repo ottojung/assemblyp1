@@ -417,3 +417,45 @@ annihilator results require fresh independent audit. General
 variable-L noisy minimax, all-middle-noise competitiveness, and
 uniform-L efficient reconstruction remain open. No new Lean
 or manuscript statement is promoted in this integration.
+
+
+## Round-7 reconciliation (2026-12-08 UTC)
+
+Independent cactus audit: no fatal flaw; clarified compressed
+cycle incidence, terminal count-one invariant and general
+BEST adapter. Stronger Fine--Wilf packing gives m(L+1)<=G and
+(b+1)(L+2)<=3G, with equality examples at L=2. Do not adopt
+the review's forced-path edge-disjoint claim.
+Independent recurrence audit: conditional binary separation
+proof sound on the specified structural domain, not a uniform
+noisy result. Independent rational six-moment audit: core
+algebra sound; bit-complexity accounting and larger raw-moment
+tests remain implementation obligations. Independent exact
+minimax audit: clarified the min-Lipschitz argument on common
+support; the review's concern about different minimizing
+coordinates is not a counterexample. Other audited steps
+were found sound conditional on structural lemmas.
+
+New round-7 proof candidates:
+- singular-ray-exponent-506.md: fixed-L ordered singular limit
+  with effectively computable r_L,J_L, rank and ILP reduction,
+  r_2=r_3=2 and 2<=r_L<=L-1 for L>=3. Audit confirmed core
+  algebra, requested parametrization clarification, now added.
+- odd-four-moment-reconstruction-506.md: odd proposed lengths
+  h<4L/3, with constructive four-moment phases, 398 bounded tests.
+  This does not expand uniform all-length competitiveness.
+- periodic-mixture-generator-506.md: bounded number M of
+  expanded periodic cycles of periods <=L, using unbordered
+  rotation filtering, moment matrices and exact rational
+  orbit reconstruction. O_{epsilon,M}(G² log(GL/delta))
+  generation, no common-period assumption; 5 exact cases.
+- partial-periodic-mixture-filter-506.md: one distinct long
+  period group with explicit placement condition; 13,181
+  exact summand checks. This is a restricted truth-specific
+  generator, not a growing-L uniform result.
+- Exact L=2 ray search at epsilon=3/5 completed: minimum
+  36/125 at the two-run family, 989,273 representatives.
+
+No new Lean or manuscript statements. All newer generator
+results require independent audit, and general uniform noisy
+minimax/competitiveness remains open.

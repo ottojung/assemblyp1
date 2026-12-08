@@ -129,3 +129,10 @@ proved graph characterization and representative bound,
 not kernel-checked results. No floating approximation is
 used in either minimization. The script's decimal
 Hellinger-limit checks are separate numerical sanity tests.
+
+
+The additional exact search at epsilon=3/5 completed: R=27,
+989,273 bounded representatives were checked, and the minimum
+was 36/125, attained by AAACCC with increment AA+CC. This
+establishes the two-run transition in the finite optimization
+at this rate, conditional on the analytical reduction.

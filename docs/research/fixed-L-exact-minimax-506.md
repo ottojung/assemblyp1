@@ -158,6 +158,16 @@ valid competitors with \(B^{a/2}H(q,q')\le x\) is bounded by
 \]
 uniformly in B.
 
+For any two vectors on a common nonempty finite support,
+their minimum values differ by at most their sup-norm distance:
+if each coordinate differs by at most e, each vector is
+coordinatewise at least the other minus e, and taking minima
+in both directions proves the claim. Their minimizing coordinates
+need not coincide. The same fact applies to the vectors of
+coordinatewise square roots. This is why the following
+length-closeness argument does not assume that the two spectra
+have the same count-one edge.
+
 For a=4 and x<c B (a suitably small fixed c), support
 coincides: an absent clean type with positive probability
 in the other law would differ by >=1/(2B). By count-one,
@@ -557,3 +567,25 @@ rate; the finite optimization's dimension and constants
 can grow very rapidly with L. Nor does it address the
 full-length boundary when L grows together with B.
 No manuscript claim or novelty certificate is made.
+
+
+## Independent audit response (round 7)
+
+The reviewer checked the eligible-ray construction, finite
+representative search, lattice likelihood expansion, Gaussian
+lower bound and length-blind estimator. Their stated blocking
+objection to comparing minima on different edge types is resolved
+by the explicit elementary min-Lipschitz inequality in Section 3:
+the support is already common, so the minima can be compared
+even at different coordinates. A pair of matching coordinates
+with counts 1 and 2 does not refute that inequality. Section 4
+only aligns individual count-one edges after establishing that
+the length ratio tends to one. The single-cycle gap argument
+uses the two periodic extensions obtained from successive
+unwrapped copies of the same run: their period-p blocks are
+cyclic shifts and hence have the same nucleotide multiset.
+Agreement on p-1 positions forces the remaining letter equal,
+so their extensions coincide; their union covers the gap
+windows. These clarifications respond to the review without
+assuming a shared count-one coordinate in advance. The revised
+note is still analytical, not kernel-checked.

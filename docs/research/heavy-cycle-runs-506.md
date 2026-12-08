@@ -196,3 +196,18 @@ general noisy minimax theorem.
 The lemma also makes the heavy-cycle increment census stronger:
 it can check singleton membership of *every* positive lap edit,
 not just clean Hellinger separation. See companion verifier.
+
+
+## Sharper packing from independent audit
+
+Apply Fine--Wilf to adjacent distinct heavy cycles with periods
+p_i,p_next: agreement on p_i+p_next-gcd(p_i,p_next) consecutive
+positions would make their periodic extensions identical. Thus
+the number s_i of intervening starts satisfies
+s_i>=L-p_i-p_next+gcd(p_i,p_next). With t_i>=2p_i,
+for m>=2 this gives G>=m L+sum_i gcd(p_i,p_next)>=m(L+1).
+For m=1, a heavy edge implies repeated length-(L-1) windows,
+which cannot occur in a primitive full-length read (G=L).
+Hence always m<=floor(G/(L+1)). GGGTTT at L=2 attains
+the bound. The independent audit checked the improved inequalities
+on its extended bounded census. These are analytical results.

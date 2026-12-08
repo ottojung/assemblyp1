@@ -206,3 +206,19 @@ a hypothesis. The verifier checks this identity for every
 expanded cycle. This response has not yet been independently
 re-reviewed; the packing result remains an analytical
 candidate rather than a kernel theorem.
+
+
+## Stronger Fine--Wilf bound (round 7 independent audit)
+
+For adjacent selected starts with periods p_i,p_next, their
+periodic extensions cannot agree on p_i+p_next-gcd(p_i,p_next)
+positions by Fine--Wilf. Therefore
+s_i+p_i+p_next>=L+1+gcd(p_i,p_next).
+Summing gives C(L+1)+sum_i gcd(p_i,p_next)<=G+2 sum_i p_i<=3G.
+In particular C(L+2)<=3G, where C=b+1. This is also true
+for b=0 since G>=L>=2. The refinement with heavy cycle count m
+subtracts 2m from the RHS, because each heavy compressed
+self-loop has at least one extra traversal of positive length.
+AACC at L=2 attains C(L+2)=3G. The audit checked the sharper
+bounds over 24,991 branching instances. The earlier headline
+is valid but weaker; use the new bound in future arguments.

@@ -235,3 +235,28 @@ characterization itself solves noisy minimax or that it is
 novel relative to every existing Eulerian uniqueness theorem.
 
 The exact bounded census passed 114,595 fibres (106,324 primitive singletons and 8,271 rejected spectra), including binary lengths through 16 and DNA lengths through 7. It checked 7,716 heavy runs and 30,864 lap edits, of which 994 were independently checked using the determinant formula.
+
+
+## Independent audit clarifications (round 7)
+
+The necessity proof uses the uniqueness of the simple cycle
+containing each arc. If two distinct cycles share two vertices,
+their directed paths between those vertices differ in at least
+one direction; in fact shared arcs are already excluded by the
+unique-cycle property. In the incidence-cycle contradiction,
+the constructed closed trail uses a proper directed subpath of
+each listed simple cycle. Any simple cycle in its decomposition
+must equal the unique cycle containing any one of its arcs;
+that is impossible since not all arcs of that cycle occur in the
+trail. The terminal reduction retains the invariant that each
+remaining vertex has an outgoing arc of count one, since the
+merged arc replaces a count-one nonloop by a count-one arc.
+For formalization the BEST adapter for arc copies in a general
+compressed multigraph is needed, not just the specialized spectrum
+theorem. The graph-theoretic cactus/unique-cycle partition core
+is established prior art (Cooper and Okur, arXiv:2504.08083;
+Obscura Acosta and Tomescu, arXiv:2208.08522).
+The independent reviewer found no fatal flaw and reran the
+114,595-fibre census. We do not adopt their suggested claim
+that forced paths are edge-disjoint: shared suffixes are
+explicitly permitted by the actual compression definition.
