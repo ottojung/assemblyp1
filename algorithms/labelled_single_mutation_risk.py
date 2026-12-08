@@ -158,3 +158,31 @@ def single_family_bounds(G: int,L: int,n: int,distance: int,e: F,
     high=min(F(1),G*site.tie_upper+bad)
     assert low<=high
     return SingleFamilyBounds(low,high,site,inter,a,bad)
+
+
+def exact_labelled_family(G: int,L: int,n: int,e: F) -> tuple[F,F]:
+    """Exact strict and tie-or-win probabilities in the labelled experiment.
+
+    Enumerates start histograms, not read outcomes. Intended for small
+    instances only: there are binom(n+G-1,G-1) histograms.
+    """
+    if not 1<=L<=G or n<1:
+        raise ValueError("invalid experiment")
+    f,t=site_given_coverage(n,e)
+    success=[F(0),F(0)]
+    def visit(xs: list[int],remaining: int,weight: int) -> None:
+        if len(xs)==G-1:
+            counts=xs+[remaining]
+            coverage=sum(counts[(-j)%G] for j in range(L))
+            a=b=F(1)
+            for i in range(G):
+                a*=1-f[coverage]
+                b*=1-t[coverage]
+                coverage+=counts[(i+1)%G]-counts[(i+1-L)%G]
+            success[0]+=weight*a
+            success[1]+=weight*b
+            return
+        for v in range(remaining+1):
+            visit(xs+[v],remaining-v,weight*comb(remaining,v))
+    visit([],n,1)
+    return 1-success[0]/G**n,1-success[1]/G**n

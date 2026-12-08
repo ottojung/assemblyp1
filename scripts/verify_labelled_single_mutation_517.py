@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"algorithms"))
 from labelled_single_mutation_risk import (site_given_coverage,site_probability,
-    single_family_bounds,alignment_error_bound)
+    single_family_bounds,alignment_error_bound,exact_labelled_family)
 from noisy_separated_read_exponent import channel_affinity
 
 def main():
@@ -67,6 +67,23 @@ def main():
                     assert b.tie_lower<=exact.tie_lower<=b.tie_upper
                     checks+=1
     print("Certified coverage truncation census",checks,"PASS",flush=True)
+    checks=0
+    for G,L,n in [(3,1,2),(3,2,2),(3,3,2),(4,2,2),(4,3,2)]:
+        e=F(1,10)
+        lo=hi=F(0)
+        for starts in product(range(G),repeat=n):
+            for reads in product(range(4),repeat=n*L):
+                counts=[[0]*4 for _ in range(G)]
+                for j,a in enumerate(starts):
+                    for k in range(L):
+                        counts[(a+k)%G][reads[j*L+k]]+=1
+                err=sum(x!=0 for x in reads)
+                mass=(1-e)**(n*L-err)*(e/3)**err/G**n
+                if any(max(c[1:])>c[0] for c in counts): lo+=mass
+                if any(max(c[1:])>=c[0] for c in counts): hi+=mass
+        assert (lo,hi)==exact_labelled_family(G,L,n,e)
+        checks+=1
+    print("Exact labelled family versus noisy-read census",checks,"PASS",flush=True)
     for n in [500,1000,1500,2000,5000]:
         b=single_family_bounds(10000,150,n,83,F(1,100),cap=120)
         print("n",n,"marginal single-mutation family",
