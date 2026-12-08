@@ -35,4 +35,16 @@ def branching : DNAGenome := ⟨4,by decide,fun i => if i.val=3 then 1 else 0⟩
        (ix.representatives.contains (ix.ids ⟨2,by decide⟩).val) &&
        !(ix.representatives.contains (ix.ids ⟨3,by decide⟩).val)
 
+/-- All two-vertex complete directed supports with equal cross-edge
+weights and small positive self-loop weights. -/
+def checkTwoVertex (a b c : ℕ) : Bool :=
+  let g := egraph (fun i : Fin 4 => (⟨i.val / 2, by omega⟩ : Fin 2))
+    (fun i => (⟨i.val % 2, by omega⟩ : Fin 2))
+    (fun i => if i.val=0 then a else if i.val=3 then c else b)
+  checkTour g (denseTour g (by decide)) 0
+
+#guard (List.range 5).all fun a =>
+  (List.range 5).all fun b =>
+    (List.range 5).all fun c => checkTwoVertex (a+1) (b+1) (c+1)
+
 end AssemblyP1.CleanConcreteSmoke
