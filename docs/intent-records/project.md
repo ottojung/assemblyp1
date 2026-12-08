@@ -558,7 +558,7 @@ source: @ottojung
 kind: requirement
 
 The main computational research goal is to efficiently reconstruct every
-primitive genome with a singleton complete-spectrum fibre at a fixed read
+primitive genome with a singleton complete-spectrum fibre at a common read
 length L>=2, without knowing its genome length, while attaining statistically
 optimal sequencing requirements. This class may have branching support and is the class
 selected by the geometric length-prior recovery criterion. The algorithm
@@ -569,9 +569,14 @@ scaffolds, not substitutes for the primary goal. Track the exact benchmark
 and research progress in GitHub issue #506. Preserve the approved abstract
 and existing formal results; separate research proofs from final verified
 claims.
-The owner explicitly dropped variable read length as a goal on December 8 UTC.
-Constants may depend on fixed L and the known channel; growing-L asymptotics
-and uniform-in-L statistical or runtime guarantees are out of scope. Finish
-the fixed-L exact minimax limit, finite-confidence reconstruction guarantees,
-implementation, and formal verification. Preserve earlier variable-L research
-as historical work, not as outstanding obligations.
+The fixed-L result was preserved in commit 5e58795. The owner subsequently
+refocused the research on total input size nL rather than n alone, while
+retaining statistical optimality. All reads in a dataset still have the same
+length L; heterogeneous read lengths remain out of scope. The former exclusion
+of uniform-in-L complexity is superseded. Target O_epsilon(nL) time, with
+no hidden L dependence; seek constant-factor unrestricted minimax sample
+competitiveness uniformly in B, L and confidence, and sharp optimality where
+possible. Distinguish the owner's explicit total-input-size objective from
+the proposed stronger uniform statistical target. Retain fixed-L findings
+and their verification status as a milestone. See the current goal in
+docs/research/joint-input-linear-goal-506.md.

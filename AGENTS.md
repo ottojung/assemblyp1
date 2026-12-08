@@ -17,15 +17,22 @@ The clean and general Bayes proofs belong in Bayesian reconstruction,
 and the noisy proof follows the definition of the noisy read model.
 This is the primary statistical motivation, not a novelty claim. The
 independent 2016 question remains the central research contribution.
-The primary computational research goal (owner direction, 2026-12-07,
-narrowed 2026-12-08 UTC) is efficient, statistically optimal reconstruction
-of primitive singleton-spectrum-fibre genomes at a FIXED read length L>=2,
-without supplied genome length or length ceiling, including branching support
-and known informative substitution noise. Constants may depend on fixed L and
-the channel. Variable-read-length/growing-L results and uniform-in-L
-competitiveness are no longer research goals; retain older notes as history.
-Prioritize the exact fixed-L minimax limit, finite-sample competitiveness,
-input-linear implementation and Lean verification.
+The primary computational research goal (owner refocus, 2026-12-08 UTC)
+is statistically optimal reconstruction of primitive singleton-spectrum-fibre
+genomes without supplied genome length or length ceiling, including branching
+support and known informative substitution noise, with total input size nL.
+Each experiment still has n reads of the SAME length L>=2; mixed read lengths
+are not a goal. Unlike the previous fixed-parameter milestone, L is now a
+complexity parameter. Target O_epsilon(nL) word-RAM time uniformly in L and n,
+with the confidence-input encoding accounted for. Seek uniform constant-factor
+minimax sample competitiveness (factor depending only on the fixed channel),
+and exact statistical optimality where achievable. Polynomial-in-L time and
+L-dependent statistical competitiveness are useful intermediate results, not
+substitutes for the full target. Separate impossibility results from failures
+of particular constructions. Preserve the fixed-L milestone at
+docs/research/fixed-L-computational-milestone-506.md, commit 5e58795.
+It remains an important result, not a reason to retain exponential-in-L costs.
+See docs/research/joint-input-linear-goal-506.md for the new benchmark.
 Issue #506 is the controlling frontier; #483/#505 known-length results are
 secondary benchmarks. Compare against computationally unrestricted
 length-blind minimax reconstruction (even allowing the comparator an
