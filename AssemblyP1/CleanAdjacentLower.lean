@@ -344,9 +344,158 @@ theorem adjacent_support (g L : ℕ) (_hL : 2 ≤ L) (hg : L ≤ g) (w : DNARead
         circularReadPMF_eq_count _ _ _
     _ > 0 := div_pos hTpos hTlen
 
-#print axioms runGenome_readCount_allA
-#print axioms runGenome_readCount_oneC
-#print axioms runGenome_readCount_other
-#print axioms adjacent_support
+/-! ## The chi-square between adjacent one-C laws -/
+
+/-- Splitting a sum over all read words into the all-A word and the single-C words. -/
+theorem sum_allA_oneC (L : ℕ) (f : DNARead L → ℝ)
+    (hzero : ∀ w, w ≠ allA L → (∀ k : Fin L, w ≠ oneC L k) → f w = 0) :
+    ∑ w, f w = f (allA L) + ∑ k : Fin L, f (oneC L k) := by
+  have hnot : allA L ∉ Finset.univ.image (oneC L) := by
+    simp only [Finset.mem_image, Finset.mem_univ, true_and]
+    rintro ⟨k, hk⟩
+    exact allA_ne_oneC L k hk.symm
+  have hset : ∑ w, f w =
+      (insert (allA L) (Finset.univ.image (oneC L))).sum f := by
+    exact (Finset.sum_subset (Finset.subset_univ _) (by
+      intro w _ hw
+      apply hzero w
+      · intro h
+        apply hw
+        rw [h]
+        exact Finset.mem_insert_self _ _
+      · intro k h
+        apply hw
+        rw [h]
+        exact Finset.mem_insert_of_mem
+          (Finset.mem_image.mpr ⟨k, Finset.mem_univ _, rfl⟩))).symm
+  rw [hset, Finset.sum_insert hnot]
+  congr 1
+  exact Finset.sum_image (f := f) (g := oneC L) (s := Finset.univ)
+    (fun a _ b _ h => oneC_injective L h)
+
+/-- The chi-square contribution of the all-A word. -/
+theorem allA_chi_term (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g) :
+    (((g - L : ℕ) : ℝ) / (g : ℝ) -
+        ((g + 1 - L : ℕ) : ℝ) / ((g + 1 : ℕ) : ℝ)) ^ 2 /
+      (((g + 1 - L : ℕ) : ℝ) / ((g + 1 : ℕ) : ℝ))
+    = (L : ℝ) ^ 2 /
+      ((g : ℝ) ^ 2 * ((g + 1 : ℕ) : ℝ) * ((g + 1 - L : ℕ) : ℝ)) := by
+  have hg0 : (0 : ℝ) < g := by exact_mod_cast (by omega : 0 < g)
+  have hg1 : (0 : ℝ) < ((g + 1 : ℕ) : ℝ) := by
+    have : 0 < g + 1 := by omega
+    exact_mod_cast this
+  have hq : (0 : ℝ) < ((g + 1 - L : ℕ) : ℝ) := by
+    have : 0 < g + 1 - L := by omega
+    exact_mod_cast this
+  have hsub : ((g - L : ℕ) : ℝ) = (g : ℝ) - L := Nat.cast_sub hg
+  have hsub2 : ((g + 1 - L : ℕ) : ℝ) = ((g + 1 : ℕ) : ℝ) - L :=
+    Nat.cast_sub (by omega : L ≤ g + 1)
+  rw [hsub, hsub2]
+  push_cast
+  field_simp
+  ring
+
+/-- The chi-square contribution of each single-C word. -/
+theorem oneC_chi_term (g : ℕ) (hg : 0 < g) :
+    ((1 : ℝ) / (g : ℝ) - 1 / ((g + 1 : ℕ) : ℝ)) ^ 2 /
+      (1 / ((g + 1 : ℕ) : ℝ)) =
+    1 / ((g : ℝ) ^ 2 * ((g + 1 : ℕ) : ℝ)) := by
+  have hg0 : (0 : ℝ) < g := by exact_mod_cast hg
+  have hg1 : (0 : ℝ) < ((g + 1 : ℕ) : ℝ) := by
+    have : 0 < g + 1 := by omega
+    exact_mod_cast this
+  push_cast
+  field_simp
+  ring
+
+/-- The two-word chi-square total. -/
+theorem chi_total (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g) :
+    (L : ℝ) ^ 2 /
+        ((g : ℝ) ^ 2 * ((g + 1 : ℕ) : ℝ) * ((g + 1 - L : ℕ) : ℝ)) +
+      (L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 : ℕ) : ℝ)) =
+    (L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) := by
+  have hg0 : (0 : ℝ) < g := by exact_mod_cast (by omega : 0 < g)
+  have hg1 : (0 : ℝ) < ((g + 1 : ℕ) : ℝ) := by
+    have : 0 < g + 1 := by omega
+    exact_mod_cast this
+  have hq : (0 : ℝ) < ((g + 1 - L : ℕ) : ℝ) := by
+    have : 0 < g + 1 - L := by omega
+    exact_mod_cast this
+  have hqeq : ((g + 1 - L : ℕ) : ℝ) = ((g + 1 : ℕ) : ℝ) - (L : ℝ) :=
+    Nat.cast_sub (by omega : L ≤ g + 1)
+  have hq' : ((g + 1 : ℕ) : ℝ) - (L : ℝ) ≠ 0 := by
+    rw [← hqeq]
+    exact ne_of_gt hq
+  rw [hqeq]
+  field_simp
+  ring
+
+/-- Exact chi-square between the adjacent one-C read laws: `L/(g²(B-L))`
+with `B = g+1`. -/
+theorem chiSq_adjacent (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g) :
+    ∑ w : DNARead L,
+      (readLaw (runGenome (g - 1)) L w - readLaw (runGenome g) L w) ^ 2 /
+        readLaw (runGenome g) L w
+    = (L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) := by
+  have hLS : L ≤ (g - 1) + 1 := by omega
+  have hLT : L ≤ g + 1 := by omega
+  have hzero : ∀ w, w ≠ allA L → (∀ k : Fin L, w ≠ oneC L k) →
+      (readLaw (runGenome (g - 1)) L w - readLaw (runGenome g) L w) ^ 2 /
+        readLaw (runGenome g) L w = 0 := by
+    intro w h1 h2
+    have hpw := runGenome_readLaw_other (g - 1) L hLS w h1 h2
+    have hqw := runGenome_readLaw_other g L hLT w h1 h2
+    rw [hpw, hqw]
+    simp
+  rw [sum_allA_oneC L _ hzero]
+  have hSp : readLaw (runGenome (g - 1)) L (allA L) =
+      ((g - L : ℕ) : ℝ) / (g : ℝ) := by
+    have h := runGenome_readLaw_allA (g - 1) L hLS
+    have hg1 : (g - 1) + 1 = g := by omega
+    rw [hg1] at h
+    exact h
+  have hTp : readLaw (runGenome g) L (allA L) =
+      ((g + 1 - L : ℕ) : ℝ) / ((g + 1 : ℕ) : ℝ) :=
+    runGenome_readLaw_allA g L hLT
+  have hSq : ∀ k : Fin L, readLaw (runGenome (g - 1)) L (oneC L k) = 1 / (g : ℝ) := by
+    intro k
+    have h := runGenome_readLaw_oneC (g - 1) L hLS k
+    have hg1 : (g - 1) + 1 = g := by omega
+    rw [hg1] at h
+    exact h
+  have hTq : ∀ k : Fin L, readLaw (runGenome g) L (oneC L k) =
+      1 / ((g + 1 : ℕ) : ℝ) := fun k => runGenome_readLaw_oneC g L hLT k
+  rw [hSp, hTp]
+  have hsum : ∑ k : Fin L,
+      (readLaw (runGenome (g - 1)) L (oneC L k) -
+        readLaw (runGenome g) L (oneC L k)) ^ 2 /
+        readLaw (runGenome g) L (oneC L k)
+      = (L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 : ℕ) : ℝ)) := by
+    have hconst : ∀ k : Fin L,
+        (readLaw (runGenome (g - 1)) L (oneC L k) -
+          readLaw (runGenome g) L (oneC L k)) ^ 2 /
+          readLaw (runGenome g) L (oneC L k)
+        = 1 / ((g : ℝ) ^ 2 * ((g + 1 : ℕ) : ℝ)) := by
+      intro k
+      rw [hSq k, hTq k]
+      exact oneC_chi_term g (by omega)
+    rw [Finset.sum_congr rfl (fun k _ => hconst k), Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one_div]
+  rw [hsum, allA_chi_term g L hL hg]
+  exact chi_total g L hL hg
+
+/-- KL between the adjacent one-C read laws is at most `L/(g²(B-L))`,
+`B = g+1`. -/
+theorem adjacent_kl (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g) :
+    divergence (readLaw (runGenome (g - 1)) L) (readLaw (runGenome g) L) ≤
+      (L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) := by
+  have h := kl_le_chiSq (readLaw (runGenome (g - 1)) L) (readLaw (runGenome g) L)
+    (circularReadPMF_isPmf _ _) (circularReadPMF_isPmf _ _)
+    (fun w hw => adjacent_support g L hL hg w hw)
+  rwa [chiSq_adjacent g L hL hg] at h
+
+#print axioms sum_allA_oneC
+#print axioms chiSq_adjacent
+#print axioms adjacent_kl
 
 end AssemblyP1.CleanAdjacentLower
