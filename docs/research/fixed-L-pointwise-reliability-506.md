@@ -299,6 +299,7 @@ The exclusion-channel cases split into 4,441 isolated and 2,584 accumulating
 truths. AssemblyP1/ConfidenceFreeObstruction.lean verifies the generic
 iid domination obstruction; AssemblyP1/SingleExceptionalEdge.lean verifies
 rotation uniqueness and free rotations under the one-exception hypotheses.
-Both files passed direct Lean 4.34.0 checks against compatible cached
-imports, with only standard axioms. The genome-level characterization and
+Both files passed direct Lean 4.34.0 checks and the targeted Lake build
+of both modules (8,930 jobs), with only standard axioms. The full repository
+build has not been verified in this round. The genome-level characterization and
 minimax limit are still analytical proofs, not fully kernel-checked.
