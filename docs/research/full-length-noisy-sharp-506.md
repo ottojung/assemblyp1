@@ -359,3 +359,11 @@ implementation. Exact rational enumeration also verifies unbiased
 noisy cyclic moments through degree nine at L=3 and the two-defect
 orthogonality identity at L=5,6,7. No end-to-end statistical
 sample-depth guarantee is inferred from these finite checks.
+
+## Subsequent exact rational reconstruction
+
+The companion [rational-six-moment-reconstruction-506.md](rational-six-moment-reconstruction-506.md)
+gives a fully rational six-moment reconstruction using projected
+feature spaces and multiplication operators, replacing the numerical
+phase/CRT root implementation obligation. It has its own exact
+bounded verifier and awaits independent proof audit.

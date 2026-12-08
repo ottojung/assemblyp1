@@ -354,3 +354,66 @@ rejection, Hellinger convention, concentration event bounds and total
 failure budget are now explicit. The imported statistical results
 remain analytical dependencies; the suffix-tree implementation and
 full Lean verification are not completed.
+
+
+## Round-6 reconciliation (2026-12-08 UTC)
+
+New proof candidates (all analytical, not Lean-verified):
+- rational-six-moment-reconstruction-506.md: exact rational projected
+  feature-space multiplication matrices and exact mixed-correlation
+  shift alignment replace numerical phase roots. Six raw cyclic-moment
+  reconstructions and 23 projected-oracle cases passed. Odd h uses
+  degree five; a full-rank color-shift class uses degree-three
+  color-indexed moments. The uniform all-genome near-full cap is
+  unchanged (5B<6L).
+- fixed-L-exact-minimax-506.md: exact minimax Gaussian lattice risk
+  limit at fixed L, B->infinity: scale B^3 and information L in the
+  clean case, scale B^4 and finite positive ray-information minimum
+  at every fixed rational informative positive rate, including 1.
+  A length-blind deterministic input-linear (fixed-L) estimator
+  attains the same limit, with neither B, G nor delta as input.
+  This is a sharp leading-constant result, not just a sample order.
+- fixed-L-information-examples-506.md: exact L=2 ray optimization
+  at epsilon=1/4 and 1/2; at the singular rate approached from
+  either side, I_{2,epsilon}~256 lambda^4, with the two-run ray
+  minimizing for sufficiently small |lambda|. This contradicts
+  extrapolating the one-defect coefficient to all noise rates.
+  The census checked 7,442 ray increments, and the L=2 exhaustive
+  finite computations use the analytical representative bound.
+- annihilating-recurrence-noisy-506.md: a quadratic residual
+  statistic separates close length pairs without a common short
+  period, whenever the sum of distinct changed periods P<L.
+  For bounded G/L and Delta<=L/2 it attains the target inverse
+  Hellinger order G^4/(L Delta²), without a log G restriction.
+
+The round-6 practical-runtime worker independently confirmed the
+previous fixed-L order-optimal inverse estimator and the high cost
+of synthetic relative-risk selection. Its result does not give a
+uniform-in-L near-linear selector. The exact minimax limit above
+is a stronger new proof candidate, not a claim that the worker
+independently audited it.
+
+The maximal-noise worker found that the six-moment near-full
+generator costs O(B² log(B/delta)) at epsilon=1, so for B>L
+and 5B<6L it is at most logarithmically competitive, and is
+constant-factor competitive at delta<=1/L. This is a simple
+consequence of the existing uniform B³/L lower bound. The
+worker's wording about absorbing log B into a constant at
+ordinary confidence must not be used. At B=L the log L gap
+at constant confidence remains open.
+
+The middle-noise worker exhibited exact two-coordinate contrasts
+at epsilon=0.53 for special active patterns (00 versus 11, and
+00 versus 11 and 22). This is evidence that a multi-coordinate
+isolation scheme can help when patterns differ in multiple sites.
+It is not a uniform block-peeling theorem: arbitrary active sets
+may differ at only one coordinate, and a cardinality potential
+needs a group-size-aware selection rule and strict exponent slack
+to absorb the logarithmic query factor. Do not infer general
+middle-noise competitiveness from those certificates.
+
+The full fixed-L exact limit, rational reconstruction, and
+annihilator results require fresh independent audit. General
+variable-L noisy minimax, all-middle-noise competitiveness, and
+uniform-L efficient reconstruction remain open. No new Lean
+or manuscript statement is promoted in this integration.

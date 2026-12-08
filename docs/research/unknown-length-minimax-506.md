@@ -177,3 +177,12 @@ estimator uses two-read support generation, chain representative
 concentration and penalized finite-list likelihood. The present
 note remains the input-linear construction for B>=2L and the
 fixed-L noisy result. Formal verification remains pending.
+
+## Subsequent fixed-L leading constant
+
+The [fixed-L-exact-minimax-506.md](fixed-L-exact-minimax-506.md)
+proof candidate gives the exact limiting minimax risk and sample
+coefficient as B grows at fixed L, including epsilon=1, and a
+deterministic length-blind fixed-L input-linear estimator attaining
+that limit. Its variable-L scope is strictly weaker than the
+general competitiveness target.

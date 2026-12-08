@@ -158,3 +158,12 @@ the entire large-Δ range. No general explicit noisy minimax
 formula follows. The test uses independent halves of the *same*
 read, which is legitimate only for the independent substitution
 model, not arbitrary correlated sequencing errors.
+
+## Subsequent recurrence test
+
+[annihilating-recurrence-noisy-506.md](annihilating-recurrence-noisy-506.md)
+uses a degree-two unbiased residual square to handle multiple
+periods whenever their distinct-period sum P<L. It needs no
+common short lag or logarithmic template-separation condition,
+at the cost of a coefficient-dependent constant. Its close-count
+scope is unchanged.
