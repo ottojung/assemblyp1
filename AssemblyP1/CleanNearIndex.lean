@@ -21,8 +21,9 @@ def MinValid (start : MinStart) : Prop :=
 
 def junctionIndices (D : DNAGenome) (nodes : Fin D.len → Fin K)
     (edges : Fin D.len → Fin E) : List ℕ :=
-  let flags := junctionFlags D nodes edges
-  ((List.finRange D.len).filter (fun r => flags (nodes r))).map (fun r => (edges r).val)
+  let out := flags nodes edges
+  let inc := flags (fun r => nodes (nextStart D r)) edges
+  ((List.finRange D.len).filter (fun r => out[(nodes r).val]! || inc[(nodes r).val]!)).map (fun r => (edges r).val)
 
 theorem junctionIndices_length (D : DNAGenome) (nodes : Fin D.len → Fin K)
     (edges : Fin D.len → Fin E) : (junctionIndices D nodes edges).length≤ D.len := by
@@ -135,8 +136,11 @@ def indexer (start : MinStart) : Indexer := fun L D =>
   letI : NeZero (2*xs.length+1) := ⟨by omega⟩
   let b := build xs
   let hb := (build_valid xs).1
-  let nodes := positions b hb (L-1) D.len
-  let edges := positions b hb L D.len
+  letI : NeZero b.live := ⟨Nat.ne_of_gt hb.1.n_pos⟩
+  let nodeTable := labels b hb (L-1)
+  let edgeTable := labels b hb L
+  let nodes := fun r : Fin D.len => nodeTable[(lastAt b hb (r.val+(L-1))).val]!
+  let edges := fun r : Fin D.len => edgeTable[(lastAt b hb (r.val+L)).val]!
   ⟨b.live,edges,repIndices start L D nodes edges⟩
 
 def SuffixValid : Prop :=
@@ -174,6 +178,7 @@ theorem nearList_length_gt (L n t : ℕ) (x : Fin (n/3) → DNARead L)
     (D : DNAGenome) (hD : D∈nearList L n t x) : L< D.len := by
   classical
   unfold nearList at hD
+  simp only [CleanPlacementScan.nearCandidatesScan_eq] at hD
   split_ifs at hD with hg
   · obtain ⟨p,_,hp⟩ := List.mem_flatMap.mp hD
     obtain ⟨w,hw,hwD⟩ := List.mem_filterMap.mp hp

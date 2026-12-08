@@ -80,6 +80,18 @@ theorem placement_scan_budget (L h d : ℕ) (hh : h≤3*L/2) :
   simp
   omega
 
+/-- Use the explicit overlap scan for every attempted placement. -/
+def nearCandidatesScan (L rmax : ℕ) (u v : Fin L → A) :
+    List (Σ h : ℕ, Fin h → A) :=
+  (nearPairList L rmax).filterMap fun p =>
+    (placeScan? L p.1 p.2 u v).map fun w => ⟨p.1, w⟩
+
+theorem nearCandidatesScan_eq (L rmax : ℕ) (u v : Fin L → A) :
+    nearCandidatesScan L rmax u v = nearCandidates L rmax u v := by
+  unfold nearCandidatesScan nearCandidates
+  simp only [placeScan_eq]
+
+#print axioms nearCandidatesScan_eq
 #print axioms agreeScan_iff
 #print axioms placeScan_eq
 #print axioms materialize_size

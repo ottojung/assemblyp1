@@ -123,6 +123,7 @@ theorem flatMap_length_le {A B : Type} (xs : List A) (f : A → List B) (k : ℕ
 theorem nearList_length_le (L n t : ℕ) (x : Fin (n/3) → DNARead L) :
     (nearList L n t x).length≤ nearAttempts L n t := by
   unfold nearList nearAttempts
+  simp only [CleanPlacementScan.nearCandidatesScan_eq]
   by_cases h : nearQ t*2≤ n/3
   · rw [dite_eq_left h,ite_eq_left (by omega : 2*nearQ t≤ n/3)]
     apply le_trans (flatMap_length_le _ _ (nearPairList L (nearRmax L n t)).length _)

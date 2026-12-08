@@ -30,7 +30,9 @@ def run (L K n t : ℕ) (es : List (Arc L K)) (observed : Arc L K → ℕ)
     (isRep : Arc L K → Bool) : Option (ℕ × ℤ) :=
   match cap? L n t es isRep with
   | none => none
-  | some h => bestLength L K n h es observed isRep (tableLookup n L h)
+  | some h =>
+    let logArray := CleanLogArray.build n L h
+    bestLength L K n h es observed isRep (fun j => logArray[j]!)
 
 theorem scan_congr {X : Type*} (f g : X → Option ℤ) (xs : List X)
     (he : ∀ x∈xs,f x=g x) :

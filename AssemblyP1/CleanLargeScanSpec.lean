@@ -119,7 +119,9 @@ theorem runAccepted_spec (L n t : ℕ) (hL : 2≤ L) (hn : 0 < n/3)
     | some cap =>
       rw [hcap] at hg
       dsimp only at hg ⊢
-      rw [bestLength_capped_eq]
+      have htable := bestLength_capped_eq L (vertexDictionary (source x y z)).next n cap (arcList (source x y z)) observed isRep
+      simp only [tableLookup] at htable
+      rw [htable]
       have he : ((source x y z).map Prod.fst).toFinset=observedSupport L (n/3) x := by
         unfold source
         exact CleanObservedIndex.sample_edges_finset x y z

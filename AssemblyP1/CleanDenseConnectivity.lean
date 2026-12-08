@@ -68,7 +68,9 @@ theorem reach_upath (tail head : Fin E → Fin m) {u v : Fin m} :
 def connected (tail head : Fin E → Fin m) : Bool :=
   if h : 0< E then
     let start := tail ⟨0,h⟩
-    let ns := neighbors tail head
+    let out := rows tail
+    let inc := rows head
+    let ns := fun v => (row out v).map head ++ (row inc v).map tail
     let result := visit ns 8 start
     (List.finRange E).all (fun e => seen result (tail e) && seen result (head e))
   else true

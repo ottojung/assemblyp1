@@ -75,8 +75,10 @@ theorem allIncident_iff (tail head : Fin E → Fin m) (s : State m) :
 def strongCheck (tail head : Fin E → Fin m) : Bool :=
   if he : 0< E then
     let root := tail ⟨0,he⟩
-    allIncident tail head (visit (dirNeighbors tail head) 4 root) &&
-    allIncident tail head (visit (dirNeighbors head tail) 4 root)
+    let out := rows tail
+    let inc := rows head
+    allIncident tail head (visit (fun v => (row out v).map head) 4 root) &&
+    allIncident tail head (visit (fun v => (row inc v).map tail) 4 root)
   else false
 
 theorem strongCheck_iff (tail head : Fin E → Fin m) (he : 0< E)

@@ -50,7 +50,8 @@ theorem prepared_eq (L K n t : ℕ) (es : List (Arc L K)) (observed : Arc L K �
     | some h =>
       dsimp only
       have hh : h ≤ sharedCap L n t (some h) := le_max_right _ _
-      rw [bestLength_shared_eq hh,bestLength_capped_eq]
+      rw [bestLength_shared_eq hh]
+      exact (bestLength_capped_eq L K n h es observed isRep).symm
 
 theorem nearCap_le (L n t : ℕ) (large : Option ℕ) :
     L+nearRmax L n t ≤ sharedCap L n t large :=

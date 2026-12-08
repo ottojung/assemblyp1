@@ -25,14 +25,13 @@ theorem realize_len_le (L K h : ℕ) (xs : Weighted L K)
     (hL : 1≤L) (ht : total xs=h) :
     (realize L K h xs).len ≤ max L h := by
   unfold realize realizeDense
-  split_ifs with he
-  · dsimp only
-    split_ifs with hc
-    · have hs := checkTour_length (graph xs) _ _ hc
-      rw [graph_total,ht] at hs
-      unfold spell
-      split_ifs <;> simp_all [spellNonempty,fallback_len]
-    · rw [fallback_len L hL]; exact le_max_left _ _
+  dsimp only
+  split_ifs with he hc
+  · have hs := checkTour_length (graph xs) _ _ hc
+    rw [graph_total,ht] at hs
+    unfold spell
+    split_ifs <;> simp_all [spellNonempty,fallback_len]
+  · rw [fallback_len L hL]; exact le_max_left _ _
   · rw [fallback_len L hL]; exact le_max_left _ _
 
 theorem near_winner_len (index : Indexer) (L n t : ℕ)

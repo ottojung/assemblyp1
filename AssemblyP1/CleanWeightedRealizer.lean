@@ -25,14 +25,17 @@ theorem weightedAt_get (xs : Weighted L K) (i : Fin xs.length) :
   rfl
 
 def graph (xs : Weighted L K) : EGraph K xs.length :=
-  let a := weightedAt xs
-  egraph (fun i => (a i).1.tail) (fun i => (a i).1.head) (fun i => (a i).2)
+  let a := xs.toArray
+  let get := fun i : Fin xs.length => a[i.val]'(by simp [a])
+  egraph (fun i => (get i).1.tail) (fun i => (get i).1.head) (fun i => (get i).2)
 
 def word (xs : Weighted L K) : Fin xs.length → DNARead L :=
   let a := weightedAt xs
   fun i => (a i).1.word
 
-def realize : Realizer := fun _ _ _ xs => realizeDense (graph xs) (word xs)
+def realize : Realizer := fun _ _ _ xs =>
+  let a := xs.toArray
+  realizeDense (graph xs) (fun i => (a[i.val]'(by simp [a])).1.word)
 
 theorem graph_tail (xs : Weighted L K) (i : Fin xs.length) :
     (graph xs).tail i=(weightedAt xs i).1.tail := rfl

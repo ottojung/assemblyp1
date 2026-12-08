@@ -1,4 +1,5 @@
 import AssemblyP1.CleanNearEvaluation
+import AssemblyP1.CleanPlacementScan
 import AssemblyP1.CleanGuardedLengthScan
 import AssemblyP1.CleanCanonicalRepresentatives
 
@@ -10,7 +11,7 @@ open Finset SourceFaithfulIs ResearchQuestions ExactReadLikelihood
 open FiniteReadRecovery FiniteReadRecoveryGenome CleanAllLengthsStructure
 open CleanFixedTrie CleanReadDictionary CleanCircularMatcher CleanDictionaryMatcher
 open CleanCandidateLocalScore CleanCandidateFilter CleanNearEvaluation
-open CleanNearEnumerator CleanNearGuarded CleanPairFlatten CleanLinearRuntime
+open CleanNearEnumerator CleanPlacementScan CleanNearGuarded CleanPairFlatten CleanLinearRuntime
 open CleanStreamSelection CleanCappedScore CleanObservedIndex CleanCertifiedScore
 
 structure LocalIndex (D : DNAGenome) where
@@ -29,13 +30,14 @@ def nearList (L n t : ℕ) (x : Fin (n/3) → DNARead L) : List DNAGenome :=
   if h : nearQ t*2≤n/3 then
     let rs := pairs (fun i => x (Fin.castLE h i))
     (List.ofFn rs).flatMap (fun p =>
-      (nearCandidates L (nearRmax L n t) p.1 p.2).filterMap asGenome)
+      (nearCandidatesScan L (nearRmax L n t) p.1 p.2).filterMap asGenome)
   else []
 
 theorem nearList_mem (L n t : ℕ) (x : Fin (n/3) → DNARead L) (D : DNAGenome) :
     D∈nearList L n t x ↔ D∈CleanNearGuarded.guarded L n t x := by
   classical
   unfold nearList CleanNearGuarded.guarded
+  simp only [nearCandidatesScan_eq]
   split_ifs with h
   · rw [List.mem_flatMap]
     unfold candidates

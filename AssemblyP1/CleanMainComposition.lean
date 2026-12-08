@@ -51,7 +51,8 @@ def prepared (index : Indexer) (spell : Realizer) (L n t : ℕ)
     (info : LargeInfo L (vertexDictionary es).next) (anchor : Entry) : DNAGenome :=
   let arcs := arcList es
   let cap := capForLarge n t arcs info.isRep info.accepted
-  let logs := tableLookup n L (sharedCap L n t cap)
+  let logArray := CleanLogArray.build n L (sharedCap L n t cap)
+  let logs := fun j : ℕ => logArray[j]!
   let near := CleanNearLengthScan.run index L n t x (fromDictionary d) anchor.id logs
   let large := runPrepared L _ n arcs info.observed info.isRep cap logs
   CleanDeferredWinner.choose (CleanStatisticalTheorem.fallback L)
