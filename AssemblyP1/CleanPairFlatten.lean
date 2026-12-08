@@ -67,6 +67,26 @@ theorem prefix_event (p : W → ℝ) (hp : IsPmf p) (n m : ℕ)
   intro r _
   by_cases hr : E r <;> simp [hr]
 
+open SourceFaithfulIs ResearchQuestions FiniteReadRecoveryGenome
+open CleanPairObservation CleanNearPair
+
+/-- The concrete first q disjoint pairs of a longer first block,
+with the unused trailing reads marginalized exactly. -/
+theorem prefix_pair_failure (S : DNAGenome) (L q m : ℕ)
+    (hL : L<S.len) (hnear : 2*S.len≤3*L)
+    (t : ℝ) (hq : 3*t≤q) (E : (Fin q → DNARead L × DNARead L) → Prop)
+    (hE : ∀ a : Fin q → Fin S.len × Fin S.len,
+      E (fun i => observePair S L (a i)) →
+      ∀ i, ¬ coversNear S.len_pos L (a i).1 (a i).2) :
+    eventProb (circularReadPMF S L) (q*2+m)
+      (fun r => E (pairs (fun i => r (Fin.castAdd m i)))) ≤ Real.exp (-t) := by
+  classical
+  let p := circularReadPMF S L
+  rw [prefix_event p (circularReadPMF_isPmf S L) (q*2) m (fun r => E (pairs r))]
+  rw [pairs_event]
+  exact observed_pair_failure S L q hL hnear t hq E hE
+
+#print axioms prefix_pair_failure
 #print axioms pairs_weight
 #print axioms pairs_event
 #print axioms prefix_event
