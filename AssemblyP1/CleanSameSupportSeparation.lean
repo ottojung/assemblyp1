@@ -339,6 +339,48 @@ theorem small_excess_separation (a b : W → ℕ) (G g h L : ℕ)
     hG hLr hLG' hr hΔ hg hh hglo hghi hhhi ((A:ℝ)/g) ((B:ℝ)/h) (M:ℝ)
     hpK.symm hqK.symm hMpos hM hgap hsum
 
+/-- Both regimes with one constant. The assumptions are support
+cardinality, a unit true count, and the actual integer-count filter. -/
+theorem count_separation (a b : W → ℕ) (G g h L : ℕ)
+    (hL : 2≤L) (hLG : L<G) (hgh : g<h)
+    (hglo : (0.89:ℝ)*G≤g) (hhhi : (h:ℝ)≤(1.12:ℝ)*G)
+    (ha : ∑ w,a w=g) (hb : ∑ w,b w=h)
+    (hsupp : ∀ w,0<a w ↔ 0<b w)
+    (hclose : ∀ w, |(a w:ℝ)/g-(b w:ℝ)/h|≤(0.061:ℝ)/G)
+    (hcard : L+1≤(positiveSupport a).card)
+    (htruth : (G=g ∧ (∑ w ∈ positiveSupport a, (a w-1))≤G-L ∧ ∃ w,a w=1) ∨
+        (G=h ∧ (∑ w ∈ positiveSupport b, (b w-1))≤G-L ∧ ∃ w,b w=1))
+    (hp : IsPmf (fun w => (a w:ℝ)/g)) (hq : IsPmf (fun w => (b w:ℝ)/h)) :
+    (1/500:ℝ)*((h-g:ℕ):ℝ)/((G:ℝ)^2*((G-L:ℕ):ℝ)/L)
+      ≤ 1-hellinger (fun w => (a w:ℝ)/g) (fun w => (b w:ℝ)/h) := by
+  have hG : (0:ℝ)<G := by exact_mod_cast (show 0<G by omega)
+  have hgl : (0:ℝ)<g := lt_of_lt_of_le (by positivity) hglo
+  have hglN : 0<g := by exact_mod_cast hgl
+  have hghR : (g:ℝ)≤h := by exact_mod_cast hgh.le
+  obtain ⟨hmono,hheavy⟩ := changed_heavy a b (G:ℝ) (g:ℝ) (h:ℝ)
+    hG hglo hghR hhhi hsupp hclose
+  have hu : ∃ w,a w=1 ∧ b w=1 := by
+    rcases htruth with ⟨_,_,w,hw⟩|⟨_,_,w,hw⟩
+    · refine ⟨w,hw,?_⟩
+      have hb' := hmono w
+      by_contra h
+      have hh := hheavy w (by omega)
+      omega
+    · refine ⟨w,?_,hw⟩
+      have ha' := (hsupp w).mpr (by omega)
+      have hb' := hmono w
+      omega
+  by_cases hl : G≤4*(G-L)
+  · exact large_excess_separation a b G g h L hL hLG hl hglN hgh hhhi ha hb hmono hcard hu hp hq
+  · have ht : (G=g ∧ (∑ w ∈ positiveSupport a, (a w-1))≤G-L) ∨
+        (G=h ∧ (∑ w ∈ positiveSupport b, (b w-1))≤G-L) := by
+      rcases htruth with h|h
+      · exact Or.inl ⟨h.1,h.2.1⟩
+      · exact Or.inr ⟨h.1,h.2.1⟩
+    exact small_excess_separation a b G g h L hL hLG (by omega)
+      hglo hgh hhhi ha hb hmono hheavy ht hp hq
+
+#print axioms count_separation
 #print axioms small_excess_separation
 #print axioms large_excess_separation
 #print axioms changed_card_le
