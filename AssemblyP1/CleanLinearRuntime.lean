@@ -719,4 +719,57 @@ theorem counters_fit (n L : ℕ) (hn : 1 ≤ n) (hL : 2 ≤ L) :
 #print axioms outputLen_le_of_minCount
 #print axioms wordSize_sufficient
 
+/-! ## Guard audit
+
+Each guard of the cost model is checked against the condition it is supposed
+to encode. Guards are decided before the work they gate, so a failing guard
+turns the gated work into `O(1)`. -/
+
+/-- Audit: the statistical large guard is exactly the block-size condition
+`min n1 n2 ≥ K L² t` (both first blocks hold `n/3` reads). -/
+theorem largeStatGuard_iff_blocks (n L t K : ℕ) :
+    largeStatGuard n L t K ↔
+      K * L ^ 2 * t ≤ min (splitBlocks n).1 (splitBlocks n).2.1 := by
+  unfold largeStatGuard splitBlocks
+  rw [min_self]
+
+/-- Audit: the near pair budget `2q` is taken from the first block, so its
+guard is `64 t ≤ n/3`. -/
+theorem nearPairGuard_iff (n t : ℕ) :
+    2 * nearQ t ≤ (splitBlocks n).1 ↔ 64 * t ≤ n / 3 := by
+  unfold nearQ splitBlocks
+  constructor <;> intro h <;> omega
+
+/-- Audit: the work guard is decided before enumeration; when it fails the
+large branch costs exactly one guard evaluation. -/
+theorem largeBranchCost_eq_one_of_not_guard {hmax Ecard n L K' C₁ : ℕ}
+    (h : ¬ largeWorkGuard hmax Ecard (Nat.log 2 (n + L + 2) + 1) n L K') :
+    largeBranchCost hmax Ecard n L K' C₁ = 1 := by
+  unfold largeBranchCost
+  rw [ite_eq_right h]
+
+/-- Audit: when the work guard passes, the large branch costs exactly the
+enumeration plus the log table. -/
+theorem largeBranchCost_eq_of_guard {hmax Ecard n L K' C₁ : ℕ}
+    (h : largeWorkGuard hmax Ecard (Nat.log 2 (n + L + 2) + 1) n L K') :
+    largeBranchCost hmax Ecard n L K' C₁ =
+      largeCost hmax Ecard (Nat.log 2 (n + L + 2) + 1) +
+        largeLogTableCost hmax n L C₁ := by
+  unfold largeBranchCost
+  rw [ite_eq_left h]
+
+/-- Audit: the confidence decoder is not run on the shortcut branch. -/
+theorem decodeStageCost_shortcut (n : ℕ) (sBits : List Bool) :
+    decodeStageCost n sBits .shortcut = 0 := rfl
+
+/-- Audit: the confidence decoder is charged on the fallback and main
+branches. -/
+theorem decodeStageCost_fallback (n : ℕ) (sBits : List Bool) :
+    decodeStageCost n sBits .fallback = (decodeCapped n sBits).2 := rfl
+
+#print axioms largeStatGuard_iff_blocks
+#print axioms nearPairGuard_iff
+#print axioms largeBranchCost_eq_one_of_not_guard
+#print axioms largeBranchCost_eq_of_guard
+
 end AssemblyP1.CleanLinearRuntime
