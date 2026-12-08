@@ -247,6 +247,99 @@ theorem large_excess_separation (a b : W → ℕ) (G g h L : ℕ)
     nlinarith
   exact h3.trans (h2.trans (h1.trans hH))
 
+/-- Near-full regime: the changed group has small total heavy mass.
+The truth is one of the two laws, not an independent third spectrum. -/
+theorem small_excess_separation (a b : W → ℕ) (G g h L : ℕ)
+    (hL : 2≤L) (hLG : L<G) (hsmall : 4*(G-L)≤G)
+    (hglo : (0.89:ℝ)*G≤g) (hgh : g<h) (hhhi : (h:ℝ)≤(1.12:ℝ)*G)
+    (ha : ∑ w,a w=g) (hb : ∑ w,b w=h)
+    (hmono : ∀ w,a w≤b w)
+    (hheavy : ∀ w,a w≠b w → 2≤a w ∧ 2≤b w)
+    (htruth : (G=g ∧ (∑ w ∈ positiveSupport a, (a w-1))≤G-L) ∨
+        (G=h ∧ (∑ w ∈ positiveSupport b, (b w-1))≤G-L))
+    (hp : IsPmf (fun w => (a w:ℝ)/g)) (hq : IsPmf (fun w => (b w:ℝ)/h)) :
+    (1/500:ℝ)*((h-g:ℕ):ℝ)/((G:ℝ)^2*((G-L:ℕ):ℝ)/L)
+      ≤ 1-hellinger (fun w => (a w:ℝ)/g) (fun w => (b w:ℝ)/h) := by
+  classical
+  let K := changed a b
+  let A : ℕ := ∑ w ∈ K,a w
+  let B : ℕ := ∑ w ∈ K,b w
+  let M : ℕ := ∑ w ∈ Kᶜ,a w
+  let Δ : ℕ := h-g
+  let r : ℕ := G-L
+  have hΔ : 1≤Δ := by dsimp [Δ]; omega
+  have hr : 1≤r := by dsimp [r]; omega
+  have hG : (0:ℝ)<G := by exact_mod_cast (show 0<G by omega)
+  have hg : (0:ℝ)<g := lt_of_lt_of_le (by positivity) hglo
+  have hghR : (g:ℝ)<h := by exact_mod_cast hgh
+  have hh : (0:ℝ)<h := hg.trans hghR
+  have hD : (0:ℝ)<Δ := by exact_mod_cast (show 0<Δ by omega)
+  have hBA : B=A+Δ := ((changed_sum a b g h ha hb).resolve_right (by omega)).1
+  have hMA : M+A=g := by
+    dsimp [M,A,K]
+    rw [Finset.sum_compl_add_sum,ha]
+  have hexc : (∑ w ∈ positiveSupport a, (a w-1))≤r ∨
+      (∑ w ∈ positiveSupport b, (b w-1))≤r := by
+    rcases htruth with h|h
+    · exact Or.inl h.2
+    · exact Or.inr h.2
+  have hA : A≤2*r := changed_mass_le a b r hmono hheavy hexc
+  have hMR : (M:ℝ)+(A:ℝ)=g := by exact_mod_cast hMA
+  have hAR : (A:ℝ)≤2*(r:ℝ) := by exact_mod_cast hA
+  have hsmallR : 4*(r:ℝ)≤G := by exact_mod_cast hsmall
+  have hM : (0.39:ℝ)*G≤M := by linarith
+  have hMpos : 0<(M:ℝ) := lt_of_lt_of_le (by positivity) hM
+  have hBAR : (B:ℝ)=(A:ℝ)+(Δ:ℝ) := by exact_mod_cast hBA
+  have hdiff : (h:ℝ)=(g:ℝ)+(Δ:ℝ) := by
+    have hnat : h=g+Δ := by dsimp [Δ];omega
+    exact_mod_cast hnat
+  have hpK : (∑ w ∈ K,(a w:ℝ)/g)=(A:ℝ)/g := by
+    rw [←Finset.sum_div]; dsimp [A]; push_cast; rfl
+  have hqK : (∑ w ∈ K,(b w:ℝ)/h)=(B:ℝ)/h := by
+    rw [←Finset.sum_div]; dsimp [B]; push_cast; rfl
+  have hmassgap : (B:ℝ)/h-(A:ℝ)/g = (Δ:ℝ)*(M:ℝ)/((g:ℝ)*h) := by
+    field_simp
+    rw [hBAR,hdiff,←hMR]
+    ring
+  have hsum : (A:ℝ)/g+(B:ℝ)/h≤4*((r:ℝ)+Δ)/(G:ℝ) := by
+    rcases htruth with ⟨hGg,_⟩|⟨hGh,hBex⟩
+    · have hgg : (G:ℝ)=g := by exact_mod_cast hGg
+      have h1 : (A:ℝ)/g≤2*(r:ℝ)/G := by rw [←hgg]; exact div_le_div_of_nonneg_right hAR hG.le
+      have h2 : (B:ℝ)/h≤(2*(r:ℝ)+Δ)/G := by
+        calc
+          _ ≤ (B:ℝ)/G := div_le_div_of_nonneg_left (by positivity) hG (by linarith)
+          _ ≤ _ := div_le_div_of_nonneg_right (by linarith) hG.le
+      have h3 : 2*(r:ℝ)/G+(2*(r:ℝ)+Δ)/G≤4*((r:ℝ)+Δ)/G := by
+        rw [←add_div]
+        exact div_le_div_of_nonneg_right (by linarith) hG.le
+      linarith
+    · have hsub : K ⊆ (positiveSupport b).filter (fun w => 2≤b w) := by
+        intro w hw
+        have hb := (hheavy w (Finset.mem_filter.mp hw).2).2
+        exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,by omega⟩,hb⟩
+      have hB : B≤2*r := by
+        have he := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun w _ _ => Nat.zero_le (b w))
+        exact he.trans ((heavy_mass_le_excess b).trans (by dsimp [r];omega))
+      have hBR : (B:ℝ)≤2*(r:ℝ) := by exact_mod_cast hB
+      have hGG : (G:ℝ)=h := by exact_mod_cast hGh
+      have h1 : (B:ℝ)/h≤2*(r:ℝ)/G := by rw [←hGG];exact div_le_div_of_nonneg_right hBR hG.le
+      have h2 : (A:ℝ)/g≤(B:ℝ)/h := by
+        have hn : 0≤(Δ:ℝ)*(M:ℝ)/((g:ℝ)*h) := by positivity
+        linarith
+      have h3 : 2*(2*(r:ℝ)/G)≤4*((r:ℝ)+Δ)/G := by
+        rw [show 2*(2*(r:ℝ)/G)=4*(r:ℝ)/G by ring]
+        exact div_le_div_of_nonneg_right (by linarith) hG.le
+      linarith
+  have hgap : (Δ:ℝ)*(M:ℝ)/((g:ℝ)*h)≤|(B:ℝ)/h-(A:ℝ)/g| := by
+    rw [←hmassgap];exact le_abs_self _
+  have hLr : (2:ℝ)≤L := by exact_mod_cast hL
+  have hLG' : (L:ℝ)≤G := by exact_mod_cast hLG.le
+  have hghi : (g:ℝ)≤(1.12:ℝ)*G := hghR.le.trans hhhi
+  exact same_support_separation_of_group _ _ hp hq K (G:ℝ) (g:ℝ) (h:ℝ) r Δ (L:ℝ)
+    hG hLr hLG' hr hΔ hg hh hglo hghi hhhi ((A:ℝ)/g) ((B:ℝ)/h) (M:ℝ)
+    hpK.symm hqK.symm hMpos hM hgap hsum
+
+#print axioms small_excess_separation
 #print axioms large_excess_separation
 #print axioms changed_card_le
 #print axioms unchanged_mass_card
