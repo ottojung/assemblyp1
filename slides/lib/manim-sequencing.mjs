@@ -2,7 +2,7 @@
 import { Scene, Circle, Line, Text, Shift, FadeIn, FadeOut, Create, Arrow } from 'manim-web'
 import { colors, matchingStarts } from './assembly-model.mjs'
 import { pacing } from './bio-pacing.mjs'
-import { createGenomeLens } from './bio-genome-lens.mjs'
+import { createGenomeLens,mountSourceGenome } from './bio-genome-lens.mjs'
 import { mountMatchHighlight,matchColor } from './bio-match-highlight.mjs'
 
 const BG='#102334', muted='#a9bed0', white='#eaf1f8', gold='#f4bf66'
@@ -13,14 +13,12 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
     return [-2.7+1.75*Math.cos(angle),.46+1.75*Math.sin(angle),0]
   }
   const label=(text,x,y,fontSize=18,color=white)=>new Text({text,fontSize,fontFamily:'Arial, sans-serif',fontWeight:'bold',color}).moveTo([x,y,0])
-  const tile=(base,p,r=.34)=>[
-    new Circle({radius:r,color:colors[base],fillOpacity:1,strokeWidth:1}).moveTo(p),
-    label(base,p[0],p[1],23,BG),
-  ]
-  const ring=new Circle({radius:1.75,color:'#486177',strokeWidth:3}).moveTo([-2.7,.46,0])
-  const dots=[...genome].flatMap((b,i)=>tile(b,point(i),.39))
-  // Shared DOM headings align the three columns in both WebGL and fallback.
-  scene.add(ring,...dots)
+  const pixels=p=>[280+p[0]*50,155-p[1]*50]
+  const geometry={width:560,height:310,center:[145,132],radius:87.5,
+    positions:[...genome].map((_,i)=>pixels(point(i))),baseRadius:19.5}
+  // The static source is SVG, not a rasterized WebGL circle/text mesh.
+  // Manim remains responsible for the timing and likelihood caption.
+  const sourceGenome=mountSourceGenome(container,genome,geometry)
   scene.render()
   let transient=[],lensView=null,matchHighlight=null,generation=0,disposed=false,busy=false
   function clear(){
@@ -48,11 +46,8 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
       // column already records exactly which nucleotides were sampled.
       // A lens over a magnified copy of the full genome. Its content stays
       // visible during travel, including between nucleotide centers.
-      const pixels=p=>[280+p[0]*50,155-p[1]*50]
       lensView=createGenomeLens(container,genome,{
-        width:560,height:310,center:[145,132],radius:87.5,
-        positions:[...genome].map((_,i)=>pixels(point(i))),
-        baseRadius:19.5,lensRadius:40,zoom:1.85
+        ...geometry,lensRadius:40,zoom:1.85
       })
       lensView.setPosition(600,-45)
       // A mistaken base already looks wrong in the lens while it travels there.
@@ -107,7 +102,7 @@ export function makeSequencingScene(container, genome, {reducedMotion=false, onC
       return valid()
     }finally{busy=false}
   }
-  return {show,clear,dispose(){disposed=true;generation++;lensView?.dispose();lensView=null;matchHighlight?.remove();matchHighlight=null;scene.dispose()}}
+  return {show,clear,dispose(){disposed=true;generation++;lensView?.dispose();lensView=null;matchHighlight?.remove();matchHighlight=null;sourceGenome.remove();scene.dispose()}}
 }
 
 

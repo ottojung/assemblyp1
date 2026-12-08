@@ -12,7 +12,7 @@ export function matchArc(cx,cy,r,n,start,length){
 }
 
 let overlayId=0
-// The WebGL genome is already drawn. Mask its nucleotide discs so the SVG
+// The source genome is already drawn. Mask its nucleotide discs so the SVG
 // band has the same appearance as a background path behind SVG nucleotides.
 export function mountMatchHighlight(host,starts,length,n){
   const ns='http://www.w3.org/2000/svg'
