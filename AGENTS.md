@@ -29,7 +29,12 @@ minimax sample competitiveness (factor depending only on the fixed channel),
 and exact statistical optimality where achievable. Polynomial-in-L time and
 L-dependent statistical competitiveness are useful intermediate results, not
 substitutes for the full target. Separate impossibility results from failures
-of particular constructions. Preserve the fixed-L milestone at
+of particular constructions. If a rigorous lower bound rules out linear time
+under the same statistical guarantee and computational model, target the
+fastest achievable superlinear algorithm, seeking matching upper and lower
+time bounds. A conditional obstruction must name its assumptions and does
+not establish unconditional impossibility. Do not relax statistical
+optimality merely to obtain linear runtime. Preserve the fixed-L milestone at
 docs/research/fixed-L-computational-milestone-506.md, commit 5e58795.
 It remains an important result, not a reason to retain exponential-in-L costs.
 See docs/research/joint-input-linear-goal-506.md for the new benchmark.

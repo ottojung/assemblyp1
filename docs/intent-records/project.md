@@ -577,6 +577,9 @@ of uniform-in-L complexity is superseded. Target O_epsilon(nL) time, with
 no hidden L dependence; seek constant-factor unrestricted minimax sample
 competitiveness uniformly in B, L and confidence, and sharp optimality where
 possible. Distinguish the owner's explicit total-input-size objective from
-the proposed stronger uniform statistical target. Retain fixed-L findings
+the proposed stronger uniform statistical target. Owner clarification: if linear time is impossible under the statistical
+target, pursue the fastest achievable superlinear runtime, ideally with
+matching lower and upper bounds. Preserve the statistical target; do not
+infer impossibility from a failed construction. Retain fixed-L findings
 and their verification status as a milestone. See the current goal in
 docs/research/joint-input-linear-goal-506.md.

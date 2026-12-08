@@ -39,6 +39,21 @@ factors; and matching lower bounds or computational barriers. Do not mistake
 these for the full joint target. Avoid mixing the statistical approximation
 of sample requirements with approximation of ML objective values.
 
+## Runtime fallback: fastest achievable superlinear time
+
+Owner clarification, December 8, 2026: if linear time is impossible,
+aim for the fastest superlinear algorithm while retaining statistical
+optimality. The primary goal is still O_epsilon(nL). Establish any
+impossibility for the stated input, promise class, computational model,
+and statistical guarantee, rather than for a particular algorithm or exact
+ML optimization. Distinguish unconditional lower bounds from conditional
+ones (state the assumption and quantifiers). If a lower bound rules out
+linear time, seek the smallest achievable asymptotic worst-case running
+time, ideally matching it with an upper bound. When no matching bound is
+known, maintain the best proved upper/lower bounds and their gap; do not
+declare the fastest known algorithm optimal. Statistical competitiveness
+is not to be sacrificed simply to make an algorithm linear.
+
 ## Continuity and limits
 
 The previous fixed-L milestone is preserved in
