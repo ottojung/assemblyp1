@@ -8,7 +8,7 @@ from random import Random
 import subprocess
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"algorithms"))
-from noisy_separated_read_exponent import localized_cluster_base_bounds
+from noisy_separated_read_exponent import localized_cluster_base_bounds, single_mutation_certificate
 from clean_long_read_error import shortest_unique_k
 
 def run(exe,s,L,w):
@@ -40,6 +40,11 @@ def main(exe):
     L=150; k=shortest_unique_k(s)
     for w in [50,60,70,75,80]:
         d,z=run(exe,s,L,w)
+        if w==75:
+            c=single_mutation_certificate(len(s),L,k,d,z,w,F(1,100))
+            assert c.dominant_only and c.exclusion_margin>F(24,10**7)
+            assert c.base_upper-c.base_lower<F(24,10**24)
+            print("Single mutation dominance and base width <2.4e-23 PASS")
         for e in [F(1,100),F(1,20),F(1,10)]:
             b=localized_cluster_base_bounds(len(s),L,k,d,z,w,e)
             elo=-log(float(b.upper)); ehi=-log(float(b.lower))

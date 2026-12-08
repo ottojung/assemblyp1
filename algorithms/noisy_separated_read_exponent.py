@@ -172,3 +172,49 @@ def localized_cluster_base_bounds(G: int,L: int,k: int,distance: int,
     upper=1-gap
     assert lower<=upper
     return ExponentBaseBounds(lower,upper,k,distance,L,a,b,leak,gap)
+
+
+@dataclass(frozen=True)
+class SingleMutationCertificate:
+    dominant_only: bool
+    base_lower: F
+    base_upper: F
+    non_single_base_upper: F
+    single_leakage: F
+    general_leakage: F
+    exclusion_margin: F
+
+
+def single_mutation_certificate(G: int,L: int,k: int,distance: int,
+                                deleted_distance: int,w: int,e: F,
+                                *,bits: int=160) -> SingleMutationCertificate:
+    """If dominant_only, every maximizing competitor is a one-base mutant.
+
+    Same certified geometric premises as localized_cluster_base_bounds;
+    requires L<G. Compare an all-non-single Hellinger upper to the labelled
+    single-mutation Chernoff lower. The resulting base_upper is valid only
+    if dominant_only, else use the ordinary localized bound.
+    """
+    e=F(e)
+    loc=localized_cluster_base_bounds(G,L,k,distance,deleted_distance,w,e,bits=bits)
+    if L>=G:
+        raise ValueError("requires L<G for the two-site separation bound")
+    rho_lo,rho_hi=channel_affinity(e,bits)
+    eta=1-max(sqrt_interval(F(2),bits)[1]-1,rho_hi)
+    h0=min(2*(L-k),L+w,G)
+    # Two different changed sites affect two sets of L starts, intersection <=L-1.
+    two_cost=(L-1)*(1-rho_hi*rho_hi)+2*(1-rho_hi)
+    raw=min(two_cost/G,eta*F(h0,G))
+    non_single=1-max(F(0),raw-loc.leakage)
+    # Directly truncate aligned single-mutant components in disjoint balls
+    # of maximum radius a. Their distance from true centers is <=1.
+    a=(distance-1)//2
+    leak=(sqrt_interval(binomial_tail(L,e,a),bits)[1]+
+          sqrt_interval(binomial_tail(L,e,a-1),bits)[1])
+    single_lo=1-F(L,G)*(1-rho_lo)
+    single_hi=min(F(1),1-F(L,G)*(1-rho_hi)+leak)
+    margin=single_lo-non_single
+    only=margin>0
+    hi=min(loc.upper,single_hi) if only else loc.upper
+    assert single_lo<=hi
+    return SingleMutationCertificate(only,single_lo,hi,non_single,leak,loc.leakage,margin)

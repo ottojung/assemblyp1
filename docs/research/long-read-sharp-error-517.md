@@ -212,3 +212,111 @@ within it. Sliding-window maxima via a monotone deque give O(G) per
 offset; offsets j and G-j are redundant. Brute-force verifier supplied.
 Synthetic G=10000, L=150, w=75 gives d=83,d_w=33. This lets b=32,
 a=16, and H0=225, with a much smaller exponent bracket at eps=.01.
+
+## Refinement 2: certified single-mutation dominance
+
+For the preceding localization certificate let H0=min(2(L-k),L+w,G).
+Call D non-single if it is neither the truth nor at Hamming distance one
+from any rotation of the truth. In the close class h<H0 the aligned D
+differs at at least two distinct sites. The two sets of length-L read
+starts covering them each have size L; when L<G their intersection
+v is at most L-1. Every localized assignment has the correct index,
+and a component at Hamming distance m contributes at most r^m to
+its affinity. The sum of affinity deficits of the G aligned components
+is therefore at least
+    2(L-v)(1-r)+v(1-r^2)
+ >= (L-1)(1-r^2)+2(1-r) = C2.
+Additional changed positions cannot reduce the deficit. The far class
+h>=H0 has the earlier deficit eta H0. Thus every non-single has
+    b_D <= 1-max(0,min(C2,eta H0)/G-leak).
+If this upper bound is strictly smaller than b0=1-L(1-r)/G, no
+non-single can maximize the exact error base, because every single
+mutation has b_D>=b0 by labelled marginalization. This is a finite,
+checkable all-candidate dominance certificate.
+
+Moreover, a single mutant's aligned components are within distance
+one of their true centers. Use disjoint radius-a balls about the
+true reads, a=floor((d-1)/2); truncate both mixtures at the corresponding
+balls. The discarded total masses are at most Pr(Bin(L,eps)>a) and
+Pr(Bin(L,eps)>a-1), respectively. The same sqrt-subadditivity argument
+bounds the observed affinity by the labelled affinity plus the sum
+of square roots of these tails. Hence once dominance is certified,
+    b0 <= b* <= b0+sqrt(Pr(Bin>a))+sqrt(Pr(Bin>a-1)).
+There is no need to approximate the 4^L read alphabet or enumerate
+all 4^G genomes. These statements are analytical, not yet Lean-checked.
+
+Synthetic G=10000,L=150,k=13,d=83, eps=1/100,w=75,d_w=33:
+exact rational exclusion margin >2.45638e-6 (w=80 also works);
+single-mutant leakage <=2.341516e-23. With 160-bit dyadic square-root
+enclosures the exact exponent lies, to displayed decimal rounding,
+between 0.01326421321904827321546326816245 and
+0.01326421321904827321548699597422. The rational base interval
+implies log width <2.4e-23 by the derivative bound on -log x.
+The relative width is <2e-21. All maximizing competitors are within
+one substitution up to rotation; there can be fewer than 3G distinct
+such rotation classes. This is a certificate for this synthetic
+genome, not a universal dominance assertion. The deleted-distance
+oracle agrees with brute force in 230 cases.
+
+## Finite-sample single-mutation comparison
+
+Restrict to 0<eps<3/4 and put K=3(1-eps)/eps>1. In the experiment
+that also reveals starts, a single mutant's per-read likelihood ratio
+is in {1,K,K^-1}. At a covered site the mutant wins strictly iff
+its reported-base count exceeds the true-base count, and ties or wins
+iff it is at least that count.
+
+If an observed read y comes from true index i and has <=a substitutions,
+then its posterior mass under S on other starts is at most
+    u=(G-1) K^(-(d-2a)).
+Indeed each other center is at distance >=d-a while y is at distance
+<=a from its own center. The marginal single-mutant ratio is the
+posterior-weighted average of the labelled ratios, each in [K^-1,K].
+Relative to the true labelled ratio its multiplicative error is in
+[1-u,1+u K^2]. Sufficient exact rational inequalities
+    K(1-nu)>1 and 1/(1-nu K^2)<K, nu K^2<1
+guarantee that every nonzero labelled log-score sum keeps its sign in
+the marginal experiment, simultaneously for all single mutants. These
+use Bernoulli and (1+x)^n<=1/(1-nx). The probability of a bad read tuple
+is at most B=n Pr(Bin(L,eps)>a), clipped to one. Therefore the marginal
+single-mutant union probability lies between
+  P_labelled(any strict win)-B
+  and P_labelled(any tie or win)+B.
+Labelled ties cannot simply be treated as marginal ties.
+
+At a given site coverage c is Bin(n,L/G). Conditional on c, the
+multinomial true count t has base probability 1-eps and the three
+other counts have eps/3 each. Count exact alternatives with all three
+counts <=t (strict-success) or <=t-1 (tie-success) using binomial
+partial sums. The finite c sum can be truncated with a certified
+omitted-risk upper of min(tail,3*r^(cap+1)*tail), from the conditional
+Hellinger union bound. Let f_strict,f_tie be the per-site probabilities.
+
+For a distinct site pair with covering-start intersection v, the
+joint half-moment of any two specified mutant-base scores is
+    b_v=1-2L(1-r)/G+v(1-r)^2/G.
+Under this joint tilt, conditional on the covering categories, each
+coordinate score is symmetric (the true and chosen mutant masses
+both become sqrt((1-eps)*eps/3)); substitution outcomes at distinct
+sites are independent. The joint tilted distribution is invariant
+under either coordinate sign flip. Therefore the probability of
+both strictly positive sums is <=1/4, and on that event the
+change-of-measure weight is <=1/K. Consequently the strict event
+intersection bound for two sites, union over 9 choices, is
+    9*b_v^n/(4K).
+Sum this over unordered site pairs grouped by circular distance;
+v=max(0,L-d)+max(0,L-(G-d)). Bonferroni gives a lower bound on the
+labelled union, also at least the single-site strict probability.
+Upper bound by G*f_tie, then subtract/add the alignment error B.
+These give the following certified marginal SINGLE-MUTATION-family
+intervals for the synthetic example, eps=.01:
+n=1000: [0.00033283059525,0.01140068311672]
+n=1500: [6.87722990024e-7,1.46224612797e-5]
+n=2000: [9.37717903672e-10,1.82927338647e-8].
+The lower endpoints also lower-bound the full ML error. The upper
+endpoints do NOT upper-bound full ML error unless all remaining
+competitor probabilities are accounted for, e.g. with the valid but
+potentially enormous cardinality times the non-single base to power n.
+Even an exact asymptotic dominance result is not a finite-sample
+dominance result. The main open problem is to narrow ties and bound
+the remaining finite-n contribution without exponential enumeration.
