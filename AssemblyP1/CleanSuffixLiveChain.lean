@@ -95,7 +95,7 @@ theorem chain_image_live
   apply hnext u v z hr
   rw [←hz]
   exact rep_longest _ _ ht _
-  
+
 #print axioms embed_iter
 #print axioms live_of_chain
 #print axioms chain_image_live
