@@ -107,7 +107,12 @@ common letter multiset, hence equal full rotations. The support
 is contained in a directed simple cycle; a nonempty balanced
 circulation on it must use the entire cycle with equal counts.
 Primitivity then forces G=L. If G=L initially, the shortcut is
-always correct, without conditioning.
+always correct, without conditioning. Any wrong shortcut at G>L
+therefore lies in the complement of this same good event, already
+charged in the error bound. Alternatively, each primitive L-word
+rotation class omits at least one of the G starts when G>L, so
+the probability of a wrong shortcut is at most D exp(-n/G) by
+a union bound. This alternative bound can also be charged explicitly.
 
 For n>=C B^a log(1/delta) (a=3 clean, a=4 noisy), take C large
 enough that G<=L+ceil sqrt n, the good-event failure <=delta/4,
@@ -161,7 +166,8 @@ Pr[d_i>=v]<=2 exp(-nv). A union bound proves (A).
 No type-counting factor depending on n is required.
 
 On the good event truth is retained. If a wrong candidate
-is selected, score slack implies
+is selected, total log-likelihood score slack is 2/n. Dividing
+by n to obtain per-read empirical KL gives
 D(hat q||q')<=D0+2/n².
 The Hellinger triangle inequality and D>=2H² imply
 \[
@@ -239,3 +245,13 @@ validate normalized forward and inverse channel arithmetic and recover
 algebraic tests, not finite-sample simulations or performance benchmarks. The comparison
 uses fixed-L constants; it does not imply practical speed
 when L=150, since the full histogram has 4^L coordinates.
+
+## Reference implementation mapping
+
+The clean confidence-free implementation in algorithms/length_blind_fixed_L.py
+uses all coordinates, cap L+floor(n^(2/5)), and exact observed-support
+validation. Its guarantee is the alternative clean analysis in section 5.4
+of fixed-L-pointwise-reliability-506.md, not literally the interval generator
+in section 2 above. Both have input-linear fixed-L runtime and the same
+statistical order. The noisy confidence-aware path implements the interval
+generator.

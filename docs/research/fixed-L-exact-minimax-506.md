@@ -226,7 +226,9 @@ and h_m/g_m->1.
 
 Orient the pair from the smaller length to the larger.
 Writing their counts c,d and lengths g,h, let Delta=h-g.
-The coordinate difference is o(1/B). If any d_e<c_e,
+The coordinate difference is o(1/B). In particular, if c_e=0<d_e,
+then d_e/h>=1/h>=1/(2B), a contradiction (this also follows
+from support coincidence above). If any d_e<c_e,
 then c_e/g-d_e/h>=1/h, contradiction. If either count
 equals one and the other exceeds one, their probabilities
 differ by at least a fixed positive multiple of 1/B for
@@ -446,6 +448,18 @@ Place the uniform prior on those 2J0+1 candidates.
 Its Bayes decision rule is ML restricted to the interval.
 Under each true lattice index j, the local log likelihoods
 relative to j satisfy (9) with the same limiting information.
+Explicitly, re-center at index j_0, writing g'=g+j_0 Delta_0.
+The ray invariant w=g k_0-Delta_0 c is unchanged. The
+next-point difference is wK/[g'(g'+Delta_0)], instead of
+wK/[g(g+Delta_0)]. Their ratio tends to one for each fixed
+j_0. On the common support the mass ratio q_{j_0}/q_0
+tends uniformly to one because max |r_m|->0, including
+the rare clean coordinates. Thus the re-centered one-step
+information has the same limit and its maximum relative
+increment still tends to zero. Applying the triangular-array
+calculation of section 5 with offsets j-j_0 proves (9)
+under the new truth. This is valid simultaneously for the
+finitely many prior points.
 At interior j both neighbors exist, so the error limit is
 exactly \(2\Phi(-\sqrt{tJ_{\min}}/2)\); further lattice
 points cannot beat truth without one of those two

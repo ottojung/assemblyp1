@@ -209,7 +209,10 @@ bound (A) of fixed-L-unified-estimator-506.md implies
 for large n, allowing the vanishing numerical score slack.
 This tends to zero since H_n=o(sqrt n).
 The clean shortcut, when all observed types are present,
-is correct by the full-length rotation argument.
+is correct by the full-length rotation argument. Any wrong shortcut
+is contained in the exact-support failure event already included in
+the first term. Independently, its probability for G>L is bounded
+by D exp(-n/G); for G=L and n>0 it is correct.
 
 ### 5.2 Exponential reliability at nonaccumulation truths
 
@@ -272,7 +275,9 @@ of lengths <=2B have H²>=c/B³ as in the unified note.
 Thus the empirical divergence argument gives error
 <=delta once n>=C_L B³ log(1/delta) for B>L.
 The cap includes G and all support/rounding events
-have the required probabilities at that sample count.
+have the required probabilities at that sample count. A wrong shortcut
+can occur only on support failure, already charged above; even charging
+it separately by D exp(-n/G) preserves the bound after increasing C_L.
 At B=L the shortcut is exact with one read.
 This is confidence-free finite-sample competitiveness
 for clean reads, not for positive noise.
