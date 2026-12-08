@@ -186,7 +186,7 @@ theorem output_size {n L : ℕ} (bs : List Bool) (r : Input n L)
 
 def explicitGenome (D : DNAGenome) : DNAGenome :=
   let a := Array.ofFn D.sym
-  ⟨D.len,D.len_pos,fun i=>a[i.val]'(by simpa [a] using i.isLt)⟩
+  ⟨D.len,D.len_pos,fun i=>a[i.val]'(by simp [a])⟩
 
 theorem explicitGenome_eq (D : DNAGenome) : explicitGenome D=D := by
   cases D

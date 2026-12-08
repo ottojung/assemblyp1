@@ -56,7 +56,7 @@ theorem redirectVisits_le (a : Arr N) (cl q : Fin N) (c : Fin 4) (f : ℕ) (p : 
 
 /-- The redirect recursion is called only in the actual clone branch.
 A unit is charged for the fixed finish branch decision itself. -/
-def finishVisits (a : Arr N) (p : Fin N) (n m : ℕ) (cur cl : Fin N)
+def finishVisits (a : Arr N) (p : Fin N) (_n m : ℕ) (cur cl : Fin N)
     (c : Fin 4) (rf : ℕ) : ℕ :=
   match (a.get p).next c with
   | none => 1
@@ -135,7 +135,7 @@ def buildVisits (xs : List (Fin 4)) : ℕ :=
 
 theorem buildVisits_le (xs : List (Fin 4)) :
     buildVisits xs≤11*xs.length+2 := by
-  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  let : NeZero (2*xs.length+1) := ⟨by omega⟩
   have h := foldVisits_le (start : Build (2*xs.length+1)) xs
   change foldVisits start xs+0≤(build xs).writes+5*xs.length at h
   have hw := writes_le xs
@@ -168,7 +168,7 @@ threshold batches. Subsequent junction and scoring passes are separate. -/
 theorem indexVisits_le (D : DNAGenome) (L : ℕ) (hL : L≤D.len) :
     indexVisits D L≤64*D.len+14 := by
   let xs := circularText D L
-  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  let : NeZero (2*xs.length+1) := ⟨by omega⟩
   let b := build xs
   let hb := (build_valid xs).1
   have hcap : b.live≤2*xs.length+1 := hb.1.n_le
