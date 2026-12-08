@@ -14,7 +14,14 @@ be correct at both `A^(L-1)C` and `A^(L-1)G`, two genuinely distinct
 primitive singleton classes at length `L`.
 
 The class is `InClass B L S` (primitive, `L ≤ S.len ≤ B`, singleton
-`L`-spectrum fibre). Both one-symbol genomes are proved to meet it. -/
+`L`-spectrum fibre). Both one-symbol genomes are proved to meet it.
+
+Randomized estimators are probability masses over genomes supported in a
+finite set (the output type is infinite, but every run is finitely supported).
+At `B = L` with zero reads every such estimator has maximal error at least
+`1/2` on the two classes. For `B > L`, any estimator whose error mass is at
+most `δ` on every genome of the class needs
+`B^2 (B-L)/L * log(1/δ) / 24` reads. -/
 
 namespace AssemblyP1.CleanBoundaryL
 
@@ -466,4 +473,281 @@ theorem runGenomeSym_mem_class (L : ℕ) (hL : 2 ≤ L) :
 #print axioms runGenome_mem_class
 #print axioms runGenomeSym_mem_class
 
+/-! ## Randomized estimators: mass of the output event
+
+A randomized estimator is a probability mass over genomes, finitely
+supported in a finite set `C`. This covers every algorithmic estimator
+(the output space is infinite, but each run has finite support). -/
+
+/-- Mass a randomized estimator puts on rotation classes of `S`. -/
+noncomputable def outputMass {L n : ℕ} (A : (Fin n → DNARead L) → DNAGenome → ℝ)
+    (C : Finset DNAGenome) (r : Fin n → DNARead L) (S : DNAGenome) : ℝ :=
+  ∑ D ∈ C, A r D * (if IsRotation D S then 1 else 0)
+
+/-- Error mass of a randomized estimator against `S`. -/
+noncomputable def errorMass {L n : ℕ} (A : (Fin n → DNARead L) → DNAGenome → ℝ)
+    (C : Finset DNAGenome) (r : Fin n → DNARead L) (S : DNAGenome) : ℝ :=
+  ∑ D ∈ C, A r D * (if IsRotation D S then 0 else 1)
+
+theorem outputMass_nonneg {L n : ℕ} (A : (Fin n → DNARead L) → DNAGenome → ℝ)
+    (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1)
+    (r : Fin n → DNARead L) (S : DNAGenome) : 0 ≤ outputMass A C r S :=
+  Finset.sum_nonneg fun D _ =>
+    mul_nonneg ((hA r).1 D) (by split_ifs <;> norm_num)
+
+theorem errorMass_nonneg {L n : ℕ} (A : (Fin n → DNARead L) → DNAGenome → ℝ)
+    (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1)
+    (r : Fin n → DNARead L) (S : DNAGenome) : 0 ≤ errorMass A C r S :=
+  Finset.sum_nonneg fun D _ =>
+    mul_nonneg ((hA r).1 D) (by split_ifs <;> norm_num)
+
+theorem outputMass_add_error {L n : ℕ} (A : (Fin n → DNARead L) → DNAGenome → ℝ)
+    (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1)
+    (r : Fin n → DNARead L) (S : DNAGenome) :
+    outputMass A C r S + errorMass A C r S = 1 := by
+  unfold outputMass errorMass
+  rw [← Finset.sum_add_distrib]
+  calc ∑ D ∈ C, (A r D * (if IsRotation D S then 1 else 0) +
+        A r D * (if IsRotation D S then 0 else 1))
+      = ∑ D ∈ C, A r D := by
+        apply Finset.sum_congr rfl
+        intro D _
+        by_cases h : IsRotation D S <;> simp [h]
+    _ = 1 := (hA r).2
+
+theorem errorMass_eq_one_sub {L n : ℕ} (A : (Fin n → DNARead L) → DNAGenome → ℝ)
+    (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1)
+    (r : Fin n → DNARead L) (S : DNAGenome) :
+    errorMass A C r S = 1 - outputMass A C r S := by
+  have := outputMass_add_error A C hA r S
+  linarith
+
+/-- For two classes with different read laws, the rotation masses of any
+randomized output sum to at most one. -/
+theorem outputMass_add_le_one {L n : ℕ} (A : (Fin n → DNARead L) → DNAGenome → ℝ)
+    (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1)
+    (r : Fin n → DNARead L) (S T : DNAGenome)
+    (hlaw : readLaw S L ≠ readLaw T L) :
+    outputMass A C r S + outputMass A C r T ≤ 1 := by
+  unfold outputMass
+  rw [← Finset.sum_add_distrib]
+  calc ∑ D ∈ C, (A r D * (if IsRotation D S then 1 else 0) +
+        A r D * (if IsRotation D T then 1 else 0))
+      ≤ ∑ D ∈ C, A r D := by
+        apply Finset.sum_le_sum
+        intro D _
+        have hpt : (if IsRotation D S then (1 : ℝ) else 0) +
+            (if IsRotation D T then (1 : ℝ) else 0) ≤ 1 := by
+          by_cases h1 : IsRotation D S
+          · have h2 : ¬ IsRotation D T := by
+              intro h2
+              apply hlaw
+              exact (readLaw_eq_of_isRotation h1 L).symm.trans
+                (readLaw_eq_of_isRotation h2 L)
+            simp [h1, h2]
+          · by_cases h2 : IsRotation D T <;> simp [h1, h2]
+        calc A r D * (if IsRotation D S then 1 else 0) +
+              A r D * (if IsRotation D T then 1 else 0)
+            = A r D * ((if IsRotation D S then 1 else 0) +
+                (if IsRotation D T then 1 else 0)) := by ring
+          _ ≤ A r D * 1 := mul_le_mul_of_nonneg_left hpt ((hA r).1 D)
+          _ = A r D := mul_one _
+    _ = 1 := (hA r).2
+
+theorem readLaw_ne_runGenome_runGenomeSym (L : ℕ) (hL : 2 ≤ L) :
+    readLaw (runGenome (L - 1)) L ≠ readLaw (runGenomeSym 2 (L - 1)) L := by
+  intro he
+  have h1 := congrFun he (oneC L ⟨0, by omega⟩)
+  rw [runGenome_readLaw_oneC_pos L hL ⟨0, by omega⟩,
+    runGenomeSym_readLaw_oneC_zero L ⟨0, by omega⟩] at h1
+  have hL0 : (L : ℝ) ≠ 0 := by exact_mod_cast (by omega : L ≠ 0)
+  exact absurd h1 (div_ne_zero one_ne_zero hL0)
+
+/-- At `B = L` and zero reads, every finitely supported randomized estimator
+has maximal error at least `1/2` on the two one-symbol classes. -/
+theorem zero_read_randomized_lower (L : ℕ) (hL : 2 ≤ L)
+    (A : (Fin 0 → DNARead L) → DNAGenome → ℝ) (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1) :
+    (1 / 2 : ℝ) ≤
+      max (errorMass A C (fun i => i.elim0) (runGenome (L - 1)))
+        (errorMass A C (fun i => i.elim0) (runGenomeSym 2 (L - 1))) := by
+  let r0 : Fin 0 → DNARead L := fun i => i.elim0
+  let S := runGenome (L - 1)
+  let T := runGenomeSym 2 (L - 1)
+  have hlaw : readLaw S L ≠ readLaw T L := by
+    dsimp [S, T]
+    exact readLaw_ne_runGenome_runGenomeSym L hL
+  have h := outputMass_add_le_one A C hA r0 S T hlaw
+  have e1 := errorMass_eq_one_sub A C hA r0 S
+  have e2 := errorMass_eq_one_sub A C hA r0 T
+  have a1 := outputMass_nonneg A C hA r0 S
+  have a2 := outputMass_nonneg A C hA r0 T
+  have hmax : ((1 - outputMass A C r0 S) + (1 - outputMass A C r0 T)) / 2 ≤
+      max (1 - outputMass A C r0 S) (1 - outputMass A C r0 T) := by
+    rcases le_total (1 - outputMass A C r0 S) (1 - outputMass A C r0 T) with hc | hc
+    · rw [max_eq_right hc]
+      linarith
+    · rw [max_eq_left hc]
+      linarith
+  rw [e1, e2]
+  nlinarith
+
+/-- Hence no randomized estimator has maximal error at most `δ ≤ 1/8` at
+`B = L` with zero reads. -/
+theorem zero_read_randomized_impossible (L : ℕ) (hL : 2 ≤ L)
+    (δ : ℝ) (hδ : δ ≤ 1 / 8)
+    (A : (Fin 0 → DNARead L) → DNAGenome → ℝ) (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1) :
+    ¬ (max (errorMass A C (fun i => i.elim0) (runGenome (L - 1)))
+        (errorMass A C (fun i => i.elim0) (runGenomeSym 2 (L - 1))) ≤ δ) := by
+  have h := zero_read_randomized_lower L hL A C hA
+  linarith
+
+/-! ## Randomized comparator lower bound for `B > L` -/
+
+/-- `A^(g-1)C` meets the class with ceiling `g+1`. -/
+theorem runGenome_mem_class_of_le (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g) :
+    InClass (g + 1) L (runGenome (g - 1)) := by
+  refine ⟨run_primitive _, ?_, ?_, fibre_one_positive _ L (by omega)⟩
+  · show L ≤ (g - 1) + 1
+    omega
+  · show (g - 1) + 1 ≤ g + 1
+    omega
+
+/-- `A^gC` meets the class with ceiling `g+1`. -/
+theorem runGenome_mem_class_of_le' (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g) :
+    InClass (g + 1) L (runGenome g) := by
+  refine ⟨run_primitive _, ?_, ?_, fibre_one_positive _ L (by omega)⟩
+  · show L ≤ g + 1
+    omega
+  · show g + 1 ≤ g + 1
+    omega
+
+/-- Exact randomized comparator lower bound: any finitely supported randomized
+estimator whose error mass is at most `δ` on every genome of the class
+`InClass (g+1) L` needs `log(1/(4δ)) g^2 (g+1-L)/(2L)` reads. -/
+theorem clean_randomized_testing_lower (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g)
+    (δ : ℝ) (hδ0 : 0 < δ) (n : ℕ)
+    (A : (Fin n → DNARead L) → DNAGenome → ℝ) (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1)
+    (hsup : ∀ S, InClass (g + 1) L S →
+      ∑ r, tupleLikelihood (readLaw S L) n r * errorMass A C r S ≤ δ) :
+    Real.log (1 / (4 * δ)) * ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) /
+      (2 * (L : ℝ)) ≤ (n : ℝ) := by
+  let S0 := runGenome (g - 1)
+  let T0 := runGenome g
+  let f : (Fin n → DNARead L) → ℝ := fun r => outputMass A C r S0
+  have hf : ∀ r, 0 ≤ f r ∧ f r ≤ 1 := by
+    intro r
+    refine ⟨outputMass_nonneg A C hA r S0, ?_⟩
+    have h1 := outputMass_add_error A C hA r S0
+    have h2 := errorMass_nonneg A C hA r S0
+    linarith
+  have hmain : max
+      (∑ r, tupleLikelihood (readLaw S0 L) n r * (1 - f r))
+      (∑ r, tupleLikelihood (readLaw T0 L) n r * f r) ≤ δ := by
+    have h1 : ∑ r, tupleLikelihood (readLaw S0 L) n r * (1 - f r) =
+        ∑ r, tupleLikelihood (readLaw S0 L) n r * errorMass A C r S0 := by
+      apply Finset.sum_congr rfl
+      intro r _
+      have h := outputMass_add_error A C hA r S0
+      have hf' : f r = outputMass A C r S0 := rfl
+      rw [hf']
+      have : 1 - outputMass A C r S0 = errorMass A C r S0 := by linarith
+      rw [this]
+    have h2 : ∑ r, tupleLikelihood (readLaw T0 L) n r * f r ≤
+        ∑ r, tupleLikelihood (readLaw T0 L) n r * errorMass A C r T0 := by
+      apply Finset.sum_le_sum
+      intro r _
+      apply mul_le_mul_of_nonneg_left _
+        (tupleLikelihood_nonneg _ _ _ (circularReadPMF_isPmf _ _).1)
+      have hlaw : readLaw S0 L ≠ readLaw T0 L := by
+        intro he
+        have hrot := SingletonLengthSeparation.equal_law_rotation S0 T0 L hL
+          (run_primitive _) (fibre_one_positive _ L (by omega))
+          (run_primitive _) (fibre_one_positive _ L (by omega)) he.symm
+        have h1 := hrot.1
+        have h2 : (runGenome g).len = g + 1 := rfl
+        have h3 : (runGenome (g - 1)).len = g := by
+          show (g - 1) + 1 = g
+          omega
+        dsimp [S0, T0] at h1
+        omega
+      have h := outputMass_add_le_one A C hA r S0 T0 hlaw
+      have e := outputMass_add_error A C hA r T0
+      have a := outputMass_nonneg A C hA r S0
+      linarith
+    rw [h1]
+    exact max_le (hsup S0 (runGenome_mem_class_of_le g L hL hg))
+      (h2.trans (hsup T0 (runGenome_mem_class_of_le' g L hL hg)))
+  exact adjacent_testing_lower g L hL hg δ hδ0 n f hf hmain
+
+/-- Packaged randomized comparator bound `B^2(B-L)/L log(1/δ)/24 ≤ n`,
+`B = g+1`, `δ ≤ 1/8`. -/
+theorem clean_randomized_minimax_lower (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g)
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 8) (n : ℕ)
+    (A : (Fin n → DNARead L) → DNAGenome → ℝ) (C : Finset DNAGenome)
+    (hA : ∀ r, (∀ D, 0 ≤ A r D) ∧ ∑ D ∈ C, A r D = 1)
+    (hsup : ∀ S, InClass (g + 1) L S →
+      ∑ r, tupleLikelihood (readLaw S L) n r * errorMass A C r S ≤ δ) :
+    ((g + 1 : ℕ) : ℝ) ^ 2 * (((g + 1) - L : ℕ) : ℝ) / (L : ℝ) *
+      Real.log (1 / δ) / 24 ≤ (n : ℝ) := by
+  have hexact := clean_randomized_testing_lower g L hL hg δ hδ0 n A C hA hsup
+  have hlog : Real.log (1 / δ) / 3 ≤ Real.log (1 / (4 * δ)) := by
+    have h4δ : Real.log (4 * δ) = Real.log 4 + Real.log δ :=
+      Real.log_mul (by norm_num) hδ0.ne'
+    have hinv : Real.log (1 / (4 * δ)) = -Real.log (4 * δ) := by
+      rw [one_div, Real.log_inv]
+    have hinvδ : Real.log (1 / δ) = -Real.log δ := by
+      rw [one_div, Real.log_inv]
+    have h8 : (8 : ℝ) ≤ 1 / δ := by
+      rw [le_div_iff₀ hδ0]
+      nlinarith
+    have hlog8 : Real.log 8 ≤ Real.log (1 / δ) := Real.log_le_log (by norm_num) h8
+    have hlog8' : Real.log 8 = 3 * Real.log 2 := by
+      rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
+      push_cast
+      ring
+    have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+      push_cast
+      ring
+    rw [hinv, hinvδ, h4δ, hlog4]
+    nlinarith [hlog8, hlog8']
+  have hg2 : ((g + 1 : ℕ) : ℝ) ^ 2 / 4 ≤ (g : ℝ) ^ 2 := by
+    have hcast : ((g + 1 : ℕ) : ℝ) = (g : ℝ) + 1 := by push_cast; ring
+    rw [hcast]
+    have hg1 : (1 : ℝ) ≤ g := by exact_mod_cast (by omega : 1 ≤ g)
+    nlinarith [sq_nonneg ((g : ℝ) - 1)]
+  have htarget : ((g + 1 : ℕ) : ℝ) ^ 2 * (((g + 1) - L : ℕ) : ℝ) / (L : ℝ) *
+      Real.log (1 / δ) / 24
+      = ((((g + 1 : ℕ) : ℝ) ^ 2 / 4) * (((g + 1) - L : ℕ) : ℝ) *
+          (Real.log (1 / δ) / 3)) / (2 * (L : ℝ)) := by ring
+  rw [htarget]
+  have hstep : ((((g + 1 : ℕ) : ℝ) ^ 2 / 4) * (((g + 1) - L : ℕ) : ℝ) *
+        (Real.log (1 / δ) / 3)) / (2 * (L : ℝ))
+      ≤ ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ) * Real.log (1 / (4 * δ))) /
+        (2 * (L : ℝ)) := by
+    have hlog0 : (0 : ℝ) ≤ Real.log (1 / δ) / 3 := by
+      apply div_nonneg _ (by norm_num)
+      apply Real.log_nonneg
+      rw [le_div_iff₀ hδ0]
+      linarith
+    have hq0 : (0 : ℝ) ≤ ((g + 1 - L : ℕ) : ℝ) := by positivity
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    gcongr
+  refine hstep.trans ?_
+  convert hexact using 1
+  ring
+
+#print axioms outputMass_add_le_one
+#print axioms zero_read_randomized_lower
+#print axioms zero_read_randomized_impossible
+#print axioms clean_randomized_testing_lower
+#print axioms clean_randomized_minimax_lower
 end AssemblyP1.CleanBoundaryL
