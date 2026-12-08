@@ -617,3 +617,23 @@ This is kernel-checked (targeted Lake build passed). Transporting
 singleton validity along the subtraction remains the separate
 structural lap-invariance obligation; the arithmetic theorem makes
 no such assumption or claim.
+
+### Round 15 coercive information certificate
+
+FixedLRayInformation.information_coercive proves, for an informative
+symmetric substitution channel and a supported transformed signed
+perturbation, that its information dominates every squared clean
+coordinate times the squared channel signal to power L. In particular,
+positive_integer_information gives the explicit positive gap
+(1-4 epsilon/3)^(2L) for a nonzero integer invariant. An information
+upper bound I therefore gives an integer coordinate radius R whenever
+I <= (1-4 epsilon/3)^(2L) R^2. This avoids using an unspecified
+inverse-channel matrix norm in the finite representative argument.
+Both this coercivity and the bounded representative reduction have
+been Lean checked; the lap-validity and limiting-experiment arguments
+remain separate obligations.
+
+CleanFullLength.first_read_zero_error also proves the clean G=L
+boundary exactly: the first read interpreted as a circular genome is
+a rotation almost surely. It does not assert that returning the first
+read is safe when G>L.

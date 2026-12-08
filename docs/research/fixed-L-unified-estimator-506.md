@@ -68,7 +68,7 @@ Enumerate all integers h in
 For each h, round h hat p_w to an integer on E, set other counts
 to zero, and retain only positive-on-E integer spectra of total h
 with balanced strongly connected support and primitive singleton
-fibre. Use the compressed cactus recognition; invalid spectra are
+fibre. Use the direct BEST validator described below; invalid spectra are
 discarded. One candidate per h. The exact channel gives its noisy
 law q_h.
 
