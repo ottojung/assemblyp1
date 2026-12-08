@@ -261,6 +261,21 @@ theorem noisy_ceiling_gap (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
   norm_num at hab2
   linarith
 
+/-- A Hellinger gap gives a finite-read likelihood comparison guarantee. -/
+theorem pairwise_exp_of_gap {W : Type} [Fintype W] (p q : W → ℝ)
+    (hp : IsPmf p) (hq : IsPmf q) (t : ℝ) (ht : t ≤ 1-hellinger p q)
+    (n : ℕ) :
+    eventProb p n (fun x => tupleLikelihood q n x ≥ tupleLikelihood p n x)
+      ≤ Real.exp (-(n:ℝ)*t) := by
+  have hρ : hellinger p q ≤ 1-t := by linarith
+  have hnn := hellinger_nonneg p q
+  have hbase := hρ.trans (Real.one_sub_le_exp_neg t)
+  calc
+    _ ≤ (hellinger p q)^n := eventProb_pairwise p q n hp hq
+    _ ≤ Real.exp (-t)^n := pow_le_pow_left₀ hnn hbase n
+    _ = _ := by rw [← Real.exp_nat_mul]; congr 1; ring
+
+#print axioms pairwise_exp_of_gap
 #print axioms clean_ceiling_gap
 #print axioms noisy_ceiling_gap
 #print axioms clean_different_length_gap
