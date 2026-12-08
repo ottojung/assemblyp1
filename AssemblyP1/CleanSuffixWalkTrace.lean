@@ -217,6 +217,149 @@ theorem runC_stop_ancestor (S : Store N) (t : Fin N) (e : Option (Fin N))
       exact ⟨k+1,by rw [Function.iterate_succ_apply]; exact hk⟩
     · exact ⟨0,rfl⟩
 
+/-- An old live chain is unaffected by changes to links in fresh slots. -/
+theorem iterate_agree_below (f g : Fin N → Fin N) (n : ℕ)
+    (hbelow : ∀ v, v.val<n → (f v).val<n)
+    (heq : ∀ v, v.val<n → g v=f v) (k : ℕ) (p : Fin N)
+    (hp : p.val<n) :
+    g^[k] p=f^[k] p ∧ (f^[k] p).val<n := by
+  induction k generalizing p with
+  | zero => exact ⟨rfl,hp⟩
+  | succ k ih =>
+    rw [Function.iterate_succ_apply,Function.iterate_succ_apply,heq p hp]
+    exact ih (f p) (hbelow p hp)
+
+/-- If the start is an ancestor of the old terminal state and all its
+old links agree, every state in the update trace is an old ancestor. -/
+theorem trace_old_ancestor (S S' : Store N) (n : ℕ)
+    (t : Fin N) (e : Option (Fin N)) (c : Fin 4) (f : ℕ)
+    (last p v : Fin N)
+    (hbelow : ∀ u, u.val<n → (S u).link.val<n)
+    (heq : ∀ u, u.val<n → (S' u).link=(S u).link)
+    (hlast : last.val<n)
+    (hp : ∃ k, (fun u => (S u).link)^[k] last=p)
+    (hv : v ∈ traceC S' t e c f p) :
+    v.val<n ∧ ∃ k, (fun u => (S u).link)^[k] last=v := by
+  obtain ⟨a,ha⟩ := hp
+  have hpl : p.val<n := by
+    rw [←ha]
+    exact (iterate_agree_below (fun u => (S u).link)
+      (fun u => (S u).link) n hbelow (fun _ _ => rfl) a last hlast).2
+  obtain ⟨b,hb⟩ := trace_ancestor S' t e c f p v hv
+  have hagree := iterate_agree_below (fun u => (S u).link)
+    (fun u => (S' u).link) n hbelow heq b p hpl
+  rw [hb] at hagree
+  refine ⟨hagree.1 ▸ hagree.2,b+a,?_⟩
+  rw [Function.iterate_add_apply,ha,←hagree.1]
+
+/-- The update sets for missing transitions and clone redirections are
+disjoint. The second trace tests for the old target, not the fresh last
+state installed by the first. -/
+theorem walk_redirect_disjoint (S : Store N) (cur clone q : Fin N)
+    (c : Fin 4) (wf rf : ℕ) (p stop : Fin N) (newLen : ℕ)
+    (hd : Descending
+      (cloneState (runC S cur none c wf p).1 clone q newLen))
+    (hcur : cur ≠ q)
+    (hfresh : ∀ v ∈ traceC S cur none c wf p, v ≠ clone) :
+    Disjoint (traceC S cur none c wf p).toFinset
+      (traceC (cloneState (runC S cur none c wf p).1 clone q newLen)
+        clone (some q) c rf stop).toFinset := by
+  classical
+  rw [Finset.disjoint_left]
+  intro v hw hr
+  rw [List.mem_toFinset] at hw hr
+  have ht := trace_original_test _ _ _ _ _ _ _ hd hr
+  rw [cloneState_of_ne _ _ _ _ (hfresh v hw),runC_next] at ht
+  simp [hw] at ht
+  exact hcur ht
+
+/-- The finite set of states on a terminal suffix-link chain. This set
+is used only in proofs, not in the execution of an extension. -/
+noncomputable def ancestors (S : Store N) (last : Fin N) : Finset (Fin N) := by
+  classical
+  exact Finset.univ.filter (fun v => ∃ k, (fun u => (S u).link)^[k] last=v)
+
+theorem mem_ancestors (S : Store N) (last v : Fin N) :
+    v ∈ ancestors S last ↔ ∃ k, (fun u => (S u).link)^[k] last=v := by
+  classical
+  simp [ancestors]
+
+/-- Both counted walks in a clone extension consist of disjoint subsets
+of the old terminal chain, with cardinalities equal to the counters.
+The only clone-specific hypothesis is well-formed descending links
+after allocation, already covered by the structural clone invariant. -/
+theorem clone_extension_traces (S : Store N) (n m : ℕ)
+    (last cur clone q : Fin N) (c : Fin 4) (wf rf newLen : ℕ)
+    (hi : Inv S n m last) (hc : cur.val=n) (hcl : clone.val=n+1)
+    (hcap : n+2≤N) (hq : q≠cur) :
+    let S₀ := push S cur m
+    let r := walkC S₀ cur c wf last
+    let S₂ := cloneState r.1 clone q newLen
+    let W := (traceC S₀ cur none c wf last).toFinset
+    let R := (traceC S₂ clone (some q) c rf r.2.1).toFinset
+    Descending S₂ →
+      W ⊆ ancestors S last ∧ R ⊆ ancestors S last ∧
+      Disjoint W R ∧ W.card=r.2.2 ∧
+      R.card=(redirectC S₂ clone q c rf r.2.1).2.2 := by
+  classical
+  dsimp only
+  intro hd₂
+  let S₀ := push S cur m
+  let r := walkC S₀ cur c wf last
+  let S₂ := cloneState r.1 clone q newLen
+  let W := (traceC S₀ cur none c wf last).toFinset
+  let R := (traceC S₂ clone (some q) c rf r.2.1).toFinset
+  have hlink₀ : ∀ u : Fin N, u.val<n → (S₀ u).link=(S u).link := by
+    intro u hu
+    unfold S₀
+    rw [push_of_ne (by intro he; rw [he,hc] at hu; omega)]
+  have hlinkr : ∀ u : Fin N, (r.1 u).link=(S₀ u).link := by
+    intro u
+    unfold r
+    rw [←runC_walk,runC_link]
+  have hlink₂ : ∀ u : Fin N, u.val<n → (S₂ u).link=(S u).link := by
+    intro u hu
+    unfold S₂
+    rw [cloneState_of_ne _ _ _ _ (by intro he; rw [he,hcl] at hu; omega),
+      hlinkr,hlink₀ u hu]
+  have hstop : ∃ k, (fun u => (S u).link)^[k] last=r.2.1 := by
+    obtain ⟨k,hk⟩ := runC_stop_ancestor S₀ cur none c wf last
+    rw [runC_walk] at hk
+    have hagree := iterate_agree_below (fun u => (S u).link)
+      (fun u => (S₀ u).link) n (fun u _ => hi.link_lt_n u)
+      hlink₀ k last hi.last_lt
+    exact ⟨k,hagree.1.symm.trans hk⟩
+  have hW : ∀ v ∈ W, v.val<n ∧ v∈ancestors S last := by
+    intro v hv
+    rw [List.mem_toFinset] at hv
+    have h := trace_old_ancestor S S₀ n cur none c wf last last v
+      (fun u _ => hi.link_lt_n u) hlink₀ hi.last_lt ⟨0,rfl⟩ hv
+    exact ⟨h.1,(mem_ancestors S last v).mpr h.2⟩
+  have hR : ∀ v ∈ R, v.val<n ∧ v∈ancestors S last := by
+    intro v hv
+    rw [List.mem_toFinset] at hv
+    have h := trace_old_ancestor S S₂ n clone (some q) c rf last r.2.1 v
+      (fun u _ => hi.link_lt_n u) hlink₂ hi.last_lt hstop hv
+    exact ⟨h.1,(mem_ancestors S last v).mpr h.2⟩
+  have hdis : Disjoint W R := by
+    unfold W R S₂ r
+    rw [←runC_walk]
+    apply walk_redirect_disjoint
+    · simpa only [runC_walk] using hd₂
+    · exact Ne.symm hq
+    · intro v hv he
+      have hl := (hW v (List.mem_toFinset.mpr hv)).1
+      rw [he,hcl] at hl
+      omega
+  have hd₀ : Descending S₀ := (push_inv hi hc (by omega)).link_lt
+  refine ⟨fun v hv => (hW v hv).2,fun v hv => (hR v hv).2,hdis,?_,?_⟩
+  · change W.card = r.2.2
+    unfold W r
+    rw [List.toFinset_card_of_nodup (trace_nodup _ _ _ _ _ _ hd₀),trace_walk_length]
+  · change R.card = (redirectC S₂ clone q c rf r.2.1).2.2
+    unfold R
+    rw [List.toFinset_card_of_nodup (trace_nodup _ _ _ _ _ _ hd₂),trace_redirect_length]
+
 #print axioms trace_walk_length
 #print axioms trace_redirect_length
 #print axioms trace_nodup
@@ -225,5 +368,8 @@ theorem runC_stop_ancestor (S : Store N) (t : Fin N) (e : Option (Fin N))
 #print axioms runC_next
 #print axioms runC_link
 #print axioms runC_stop_ancestor
+#print axioms trace_old_ancestor
+#print axioms walk_redirect_disjoint
+#print axioms clone_extension_traces
 
 end AssemblyP1.CleanSuffixWalkTrace
