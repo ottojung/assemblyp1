@@ -114,48 +114,44 @@ theorem strongInv_semantic {b : Build N} {hb : Valid b} {xs : List (Fin 4)}
 /-- Empty-build base case: constant-`[]` labels satisfy the full strong
 invariant. The start store has no transitions, so spelling is vacuous in
 both directions. -/
-theorem strongInv_nil :
-    letI : NeZero (2 * ([] : List (Fin 4)).length + 1) := ⟨by simp⟩
-    StrongInv (build []) (build_valid []).1 [] (fun _ => ([] : List (Fin 4))) := by
-  letI : NeZero (2 * ([] : List (Fin 4)).length + 1) := ⟨by simp⟩
-  have hb := (build_valid []).1
-  have hlen : (build []).len = 0 := (build_valid []).2
-  have hlenv : ∀ v : Fin (build []).live,
-      (liveForest (build []) hb).len v = 0 := by
+theorem strongInv_empty (b : Build N) (hb : Valid b) (hlen : b.len = 0) :
+    StrongInv b hb [] (fun _ => ([] : List (Fin 4))) := by
+  have hlenv : ∀ v : Fin b.live,
+      (liveForest b hb).len v = 0 := by
     intro v
     have hle := live_len_bound _ hb v
     rw [hlen] at hle
     exact Nat.le_zero.mp hle
-  have hroot : ∀ v : Fin (build []).live, v = (liveForest (build []) hb).root := by
+  have hroot : ∀ v : Fin b.live, v = (liveForest b hb).root := by
     intro v
     have hv : v.val = 0 := by have := v.isLt; have h2 := hb.2.1; rw [hlen] at h2; omega
-    have hr : ((liveForest (build []) hb).root).val = 0 := by
-      have := ((liveForest (build []) hb).root).isLt
+    have hr : ((liveForest b hb).root).val = 0 := by
+      have := ((liveForest b hb).root).isLt
       have h2 := hb.2.1
       rw [hlen] at h2
       omega
     exact Fin.ext (by omega)
-  have hlong : ∀ v : Fin (build []).live, (fun _ => ([] : List (Fin 4))) v = [] :=
+  have hlong : ∀ v : Fin b.live, (fun _ => ([] : List (Fin 4))) v = [] :=
     fun _ => rfl
-  have hnone : ∀ v : Fin (build []).live,
-      ((build []).store.toFun (Fin.castLE hb.1.n_le v)).next = fun _ => none := by
+  have hnone : ∀ v : Fin b.live,
+      (b.store.toFun (Fin.castLE hb.1.n_le v)).next = fun _ => none := by
     intro v
     funext c
-    have hu : (Fin.castLE hb.1.n_le v).val < (build []).live :=
-      (Fin.castLE hb.1.n_le v).isLt
-    cases hq : ((build []).store.toFun (Fin.castLE hb.1.n_le v)).next c with
+    have hu : (Fin.castLE hb.1.n_le v).val < b.live :=
+      v.isLt
+    cases hq : (b.store.toFun (Fin.castLE hb.1.n_le v)).next c with
     | none => rfl
     | some q =>
       exfalso
       have hqlt := hb.1.next_lt _ c q hu hq
-      let q' : Fin (build []).live := ⟨q.val, hqlt⟩
-      have h1 : (liveForest (build []) hb).len v <
-          (liveForest (build []) hb).len q' :=
+      let q' : Fin b.live := ⟨q.val, hqlt⟩
+      have h1 : (liveForest b hb).len v <
+          (liveForest b hb).len q' :=
         hb.1.next_len _ c q hu hq
-      have h2 : (liveForest (build []) hb).len v = 0 := hlenv v
-      have h3 : (liveForest (build []) hb).len q' = 0 := hlenv q'
+      have h2 : (liveForest b hb).len v = 0 := hlenv v
+      have h3 : (liveForest b hb).len q' = 0 := hlenv q'
       omega
-  have hidx : IsSubstringIndex (liveForest (build []) hb)
+  have hidx : IsSubstringIndex (liveForest b hb)
       (fun _ => ([] : List (Fin 4))) := by
     refine ⟨?_, ?_, ?_⟩
     · intro v
@@ -168,8 +164,8 @@ theorem strongInv_nil :
         have hu0 : u.val = 0 := by have := u.isLt; have h2 := hb.2.1; rw [hlen] at h2; omega
         omega)
   have hrep : ∀ i, i ≤ ([] : List (Fin 4)).length →
-      Rep (liveForest (build []) hb) (fun _ => ([] : List (Fin 4)))
-        (lastAt (build []) hb i) (([] : List (Fin 4)).take i) := by
+      Rep (liveForest b hb) (fun _ => ([] : List (Fin 4)))
+        (lastAt b hb i) (([] : List (Fin 4)).take i) := by
     intro i hi
     have hi0 : i = 0 := by simpa using hi
     subst hi0
@@ -177,11 +173,12 @@ theorem strongInv_nil :
     refine ⟨List.suffix_refl _, ?_, ?_⟩
     · simp [hlenv]
     · intro hne
-      have hlt := live_link_len_lt (build []) hb _ hne
+      have hlt := live_link_len_lt b hb _ hne
       rw [hlenv] at hlt
-      exact absurd hlt (Nat.not_lt_zero _)
+      have hz := hlenv (lastAt b hb 0)
+      omega
   have hmem : ∀ v w,
-      Rep (liveForest (build []) hb) (fun _ => ([] : List (Fin 4))) v w →
+      Rep (liveForest b hb) (fun _ => ([] : List (Fin 4))) v w →
         IsSubstring w ([] : List (Fin 4)) := by
     intro v w hr
     obtain ⟨p, hp⟩ := hr.1
@@ -194,9 +191,9 @@ theorem strongInv_nil :
     subst hw0
     exact ⟨[], [], by simp⟩
   have hclass : ∀ v w,
-      Rep (liveForest (build []) hb) (fun _ => ([] : List (Fin 4))) v w ↔
+      Rep (liveForest b hb) (fun _ => ([] : List (Fin 4))) v w ↔
         w <:+ (fun _ => ([] : List (Fin 4))) v ∧
-          w.length ≤ (liveForest (build []) hb).len v ∧
+          w.length ≤ (liveForest b hb).len v ∧
             EndposEq ([] : List (Fin 4)) w ((fun _ => ([] : List (Fin 4))) v) := by
     intro v w
     constructor
@@ -222,17 +219,17 @@ theorem strongInv_nil :
       subst hw0
       refine ⟨List.suffix_refl _, hlen', ?_⟩
       intro hne
-      have hlt := live_link_len_lt (build []) hb v hne
+      have hlt := live_link_len_lt b hb v hne
       have h0 := hlenv v
       omega
-  have hlink : ∀ v : Fin (build []).live,
-      v ≠ (liveForest (build []) hb).root →
+  have hlink : ∀ v : Fin b.live,
+      v ≠ (liveForest b hb).root →
         ¬ EndposEq ([] : List (Fin 4))
-          ((fun _ => ([] : List (Fin 4))) ((liveForest (build []) hb).link v))
+          ((fun _ => ([] : List (Fin 4))) ((liveForest b hb).link v))
           ((fun _ => ([] : List (Fin 4))) v) := by
     intro v hne
     exact absurd (hroot v) hne
-  have hspell : SpellsLive (build []) hb [] (fun _ => ([] : List (Fin 4))) := by
+  have hspell : SpellsLive b hb [] (fun _ => ([] : List (Fin 4))) := by
     intro v z c hr
     have hz : z = [] := by
       obtain ⟨p, hp⟩ := hr.1
@@ -258,6 +255,17 @@ theorem strongInv_nil :
       simp [hnone v] at hq
   exact ⟨hlen, hidx, hrep, hmem, hclass, hlink, hspell⟩
 
+/-- The initial store is a semantic base at every allocated capacity. -/
+theorem strongInv_start :
+    StrongInv (start : Build N) start_valid [] (fun _ => ([] : List (Fin 4))) :=
+  strongInv_empty start start_valid rfl
+
+theorem strongInv_nil :
+    letI : NeZero (2 * ([] : List (Fin 4)).length + 1) := ⟨by simp⟩
+    StrongInv (build []) (build_valid []).1 [] (fun _ => ([] : List (Fin 4))) :=
+  strongInv_empty (build []) (build_valid []).1 (build_valid []).2
+
+#print axioms strongInv_start
 #print axioms class_interval
 #print axioms strongInv_semantic
 #print axioms strongInv_nil
