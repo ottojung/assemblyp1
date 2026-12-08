@@ -139,7 +139,7 @@ theorem execute_cost_le (L n : ℕ) (bs : List Bool) (r : Input n L) :
 
 theorem execute_linear (L n : ℕ) (bs : List Bool) (r : Input n L)
     (hL : 2≤L) (hbs : bs=[] ∨ ∃ rest,bs=true::rest) :
-    (execute L n bs r).visits≤20096*(n*L+L) := by
+    (execute L n bs r).visits≤20496*(n*L+L) := by
   have h := totalVisits_le L n bs r hL hbs
   exact (execute_cost_le _ _ _ _).trans h
 

@@ -32,21 +32,24 @@ theorem cleanWorkWR_le (g : EGraph m E) (start : Fin m)
   omega
 
 /-- Include both conversions of the selected list to indexed arrays,
-the tour word-map pass, and the final guard. This overcharges spelling
+the tour word-map pass, and the final guard. The extra six passes
+on each of the input and output lists cover repeated length/sum scans
+(including checkTour), range construction, and spelling materialization.
+This overcharges spelling
 if the checker returns false. -/
 def realizeVisits {L K : ℕ} (xs : Weighted L K) : ℕ :=
   let g := graph xs
-  2*xs.length+1+
+  8*xs.length+1+
     if hE : 0<xs.length then
-      cleanWorkWR g (g.tail ⟨0,hE⟩)+(denseTour g hE).length+2
+      cleanWorkWR g (g.tail ⟨0,hE⟩)+7*(denseTour g hE).length+2
     else 0
 
 theorem realizeVisits_le {L : ℕ} (es : List (DNARead L × Entry))
     (weight : Arc L (vertexDictionary es).next → ℕ)
     (hn : (es.map Prod.fst).Nodup) (hL : 0<L) :
     realizeVisits (ws es weight)≤
-      (vertexDictionary es).next+12*(ws es weight).length+
-        38*CleanLargeCountVector.total (ws es weight)+20 := by
+      (vertexDictionary es).next+18*(ws es weight).length+
+        44*CleanLargeCountVector.total (ws es weight)+20 := by
   unfold realizeVisits
   dsimp only
   split_ifs with hE

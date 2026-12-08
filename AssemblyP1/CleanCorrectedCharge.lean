@@ -69,7 +69,7 @@ theorem totalCharge_le (L n : ℕ) (bs : List Bool) (r : Input n L) :
 
 theorem totalCharge_linear (L n : ℕ) (bs : List Bool) (r : Input n L)
     (hL : 2≤L) (hbs : bs=[] ∨ ∃ rest,bs=true::rest) :
-    totalCharge L n bs r≤60288*(n*L+L) := by
+    totalCharge L n bs r≤61488*(n*L+L) := by
   have h := totalCharge_le L n bs r
   have h' := totalVisits_le L n bs r hL hbs
   unfold workK at h'

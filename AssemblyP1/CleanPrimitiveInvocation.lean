@@ -27,7 +27,7 @@ Small integration step. Concrete work counts replace abstract
   per height in `List.range (hmax+1)`. The scan is therefore charged at all
   `hmax+1` heights (`largeGuard_scan_le`), and under the actual work guard -
   with `K ≤ 2E`, `E ≤ n`, `hmax ≤ n`, `2 ≤ L ≤ n` - it is absorbed into
-  `(18K' + 90) * n * L`, i.e. `O(nL)`.
+  `(24K' + 128) * n * L`, i.e. `O(nL)`.
 
 No noise model, no manuscript.
 -/
@@ -175,20 +175,20 @@ initialization of the balance check:
   in the final `all`: `2*E + 3*K`
 * holdout map: `E`
 * representative filter plus map: at most `2*E`
-* minimum fold plus final check: at most `E + 1`
+* minimum fold plus final check: at most `2*E + 1`
 * sparse accumulate fold plus final arithmetic: `E + 4`
 
-Total `12*E + 3*K + 5`. Each term is the length of a list actually traversed
-(or an array actually allocated/scanned) by `evaluateLength`; no abstract
-per-arc constant is assumed. -/
-def evalWork (E K : ℕ) : ℕ := 12 * E + 3 * K + 5
+These passes need at most `13*E + 3*K + 5` visits. Also include
+range/list construction and fixed guards: charge `14*E + 4*K + 10`.
+The units are fixed-size list or array visits, not native instructions. -/
+def evalWork (E K : ℕ) : ℕ := 14 * E + 4 * K + 10
 
 /-- The combined per-height list and array traversals fit in `evalWork`. -/
 theorem evalLists_le {K : ℕ} (xs : Weighted L K)
     (_isRep : Arc L K → Bool) :
     xs.length + 2 * xs.length + xs.length + xs.length +
       (K + 2 * xs.length + 2 * K) + xs.length + 2 * xs.length +
-      (xs.length + 1) + (xs.length + 4) ≤ evalWork xs.length K := by
+      (2 * xs.length + 1) + (xs.length + 4) ≤ evalWork xs.length K := by
   unfold evalWork
   omega
 
@@ -257,12 +257,12 @@ theorem log_succ_le_three_mul (n L : ℕ) (hn : 2 ≤ n) (hLn : L ≤ n) :
 `bestLength` evaluates all `hmax+1` heights (not `hmax`), and one height
 costs `evalWork E K + 2` by the concrete list and array traversals. Under the
 work guard, with `K ≤ 2E`, `E ≤ n`, `hmax ≤ n` and `2 ≤ L ≤ n`, the whole scan is
-at most `(18K' + 90) * n * L`, i.e. input-linear in `nL`. -/
+at most `(24K' + 128) * n * L`, i.e. input-linear in `nL`. -/
 theorem largeGuard_scan_le (hmax E K n L K' : ℕ)
     (hguard : largeWorkGuard hmax E (Nat.log 2 (n + L + 2) + 1) n L K')
     (hK : K ≤ 2 * E) (hE : E ≤ n) (hhmax : hmax ≤ n)
     (hL : 2 ≤ L) (hLn : L ≤ n) :
-    bestLengthWork hmax E K ≤ (18 * K' + 90) * (n * L) := by
+    bestLengthWork hmax E K ≤ (24 * K' + 128) * (n * L) := by
   have hn : 2 ≤ n := by omega
   have hlog := log_succ_le_three_mul n L hn hLn
   have hguard' : hmax * (E + (Nat.log 2 (n + L + 2) + 1)) ≤ K' * n * L := by
@@ -270,28 +270,28 @@ theorem largeGuard_scan_le (hmax E K n L K' : ℕ)
     omega
   have hEL : E + (Nat.log 2 (n + L + 2) + 1) ≤ 4 * n := by omega
   have hstep : bestLengthWork hmax E K ≤
-      (hmax + 1) * (18 * (E + (Nat.log 2 (n + L + 2) + 1)) + 9) := by
+      (hmax + 1) * (24 * (E + (Nat.log 2 (n + L + 2) + 1)) + 16) := by
     rw [bestLengthWork_eq]
     unfold evalWork
-    have h1 : 12 * E + 3 * K + 5 + 2 ≤
-        18 * (E + (Nat.log 2 (n + L + 2) + 1)) + 9 := by
+    have h1 : 14 * E + 4 * K + 10 + 2 ≤
+        24 * (E + (Nat.log 2 (n + L + 2) + 1)) + 16 := by
       omega
     exact Nat.mul_le_mul_left _ h1
-  have hsplit : (hmax + 1) * (18 * (E + (Nat.log 2 (n + L + 2) + 1)) + 9) =
-      18 * (hmax * (E + (Nat.log 2 (n + L + 2) + 1))) +
-        18 * (E + (Nat.log 2 (n + L + 2) + 1)) + 9 * (hmax + 1) := by ring
-  have h1 : 18 * (hmax * (E + (Nat.log 2 (n + L + 2) + 1))) ≤ 18 * (K' * n * L) :=
-    Nat.mul_le_mul_left 18 hguard'
-  have h2 : 18 * (E + (Nat.log 2 (n + L + 2) + 1)) ≤ 18 * (4 * n) :=
-    Nat.mul_le_mul_left 18 hEL
-  have h3 : 9 * (hmax + 1) ≤ 9 * (n + 1) :=
-    Nat.mul_le_mul_left 9 (by omega)
-  have hmid : (hmax + 1) * (18 * (E + (Nat.log 2 (n + L + 2) + 1)) + 9) ≤
-      18 * (K' * n * L) + 18 * (4 * n) + 9 * (n + 1) := by
+  have hsplit : (hmax + 1) * (24 * (E + (Nat.log 2 (n + L + 2) + 1)) + 16) =
+      24 * (hmax * (E + (Nat.log 2 (n + L + 2) + 1))) +
+        24 * (E + (Nat.log 2 (n + L + 2) + 1)) + 16 * (hmax + 1) := by ring
+  have h1 : 24 * (hmax * (E + (Nat.log 2 (n + L + 2) + 1))) ≤ 24 * (K' * n * L) :=
+    Nat.mul_le_mul_left 24 hguard'
+  have h2 : 24 * (E + (Nat.log 2 (n + L + 2) + 1)) ≤ 24 * (4 * n) :=
+    Nat.mul_le_mul_left 24 hEL
+  have h3 : 16 * (hmax + 1) ≤ 16 * (n + 1) :=
+    Nat.mul_le_mul_left 16 (by omega)
+  have hmid : (hmax + 1) * (24 * (E + (Nat.log 2 (n + L + 2) + 1)) + 16) ≤
+      24 * (K' * n * L) + 24 * (4 * n) + 16 * (n + 1) := by
     rw [hsplit]
     omega
-  have hfinal : 18 * (K' * n * L) + 18 * (4 * n) + 9 * (n + 1) ≤
-      (18 * K' + 90) * (n * L) := by
+  have hfinal : 24 * (K' * n * L) + 24 * (4 * n) + 16 * (n + 1) ≤
+      (24 * K' + 128) * (n * L) := by
     have hn1 : 1 ≤ n := by omega
     have hL1 : 1 ≤ L := by omega
     nlinarith

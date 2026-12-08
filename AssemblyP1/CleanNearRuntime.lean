@@ -136,15 +136,15 @@ theorem candidates_work_le (L n t : ℕ) (x : Fin (n/3) → DNARead L)
 The bound also includes the outer pair scan when rmax=0. In the
 successful pair guard it has at most n/6 iterations. -/
 def generationVisits (L n t : ℕ) : ℕ :=
-  1+(if 2*nearQ t≤n/3 then nearQ t else 0)+
-    nearAttempts L n t*(L+6)
+  1+4*(if 2*nearQ t≤n/3 then nearQ t else 0)+
+    nearAttempts L n t*(2*L+12)
 
 theorem generationVisits_le (L n t : ℕ) (hL : 2≤L) :
-    generationVisits L n t≤1+n+4*L*nearAttempts L n t := by
+    generationVisits L n t≤1+4*n+8*L*nearAttempts L n t := by
   unfold generationVisits
   have hq : (if 2*nearQ t≤n/3 then nearQ t else 0)≤n := by
     split_ifs <;> omega
-  have h := Nat.mul_le_mul_left (nearAttempts L n t) (by omega : L+6≤4*L)
+  have h := Nat.mul_le_mul_left (nearAttempts L n t) (by omega : 2*L+12≤8*L)
   nlinarith
 
 theorem attempt_scaled_le (L n t : ℕ) :
@@ -168,7 +168,7 @@ def nearVisits (L n t : ℕ) (x : Fin (n/3) → DNARead L) (m : Matcher) : ℕ :
 
 theorem nearVisits_le (L n t : ℕ) (x : Fin (n/3) → DNARead L) (m : Matcher)
     (hL : 2≤L) :
-    nearVisits L n t x m≤7361*n*L+1 := by
+    nearVisits L n t x m≤7500*n*L+1 := by
   have ha := attempt_scaled_le L n t
   have hg := generationVisits_le L n t hL
   have hs := candidates_work_le L n t x m hL
@@ -179,9 +179,9 @@ theorem nearVisits_le (L n t : ℕ) (x : Fin (n/3) → DNARead L) (m : Matcher)
     simpa using Nat.mul_le_mul_left n (show 1≤L by omega)
   unfold nearVisits
   have ha' : L*nearAttempts L n t≤32*(n*L) := by simpa [Nat.mul_assoc] using ha
-  have hg' : generationVisits L n t≤1+n+4*(L*nearAttempts L n t) := by simpa [Nat.mul_assoc] using hg
+  have hg' : generationVisits L n t≤1+4*n+8*(L*nearAttempts L n t) := by simpa [Nat.mul_assoc] using hg
   have hs' : ((nearList L n t x).map (fun D => candidateVisits D L m)).sum≤225*(L*nearAttempts L n t) := by simpa [Nat.mul_assoc] using hs
-  change generationVisits L n t + ((nearList L n t x).map (fun D => candidateVisits D L m)).sum + (nearList L n t x).length ≤ 7361*n*L+1
+  change generationVisits L n t + ((nearList L n t x).map (fun D => candidateVisits D L m)).sum + (nearList L n t x).length ≤ 7500*n*L+1
   rw [Nat.mul_assoc]
   omega
 

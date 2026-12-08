@@ -49,7 +49,7 @@ theorem certificate (B L n : ℕ) (δ : ℝ) (bs : List Bool)
     (hbs : bs=[] ∨ ∃ rest,bs=true::rest)
     (hn : 10000000000*Nstar B L δ (feasible_exists B L δ hL hδ0 hδ)≤n) :
     (∀ r : Input n L,
-      (output bs r).size≤n+L ∧ totalCharge L n bs r≤60288*(n*L+L)) ∧
+      (output bs r).size≤n+L ∧ totalCharge L n bs r≤61488*(n*L+L)) ∧
     ∀ S,InClass B L S →
       eventProb (circularReadPMF S L) n
         (fun r=>¬IsRotation (decodeOutput L (output bs (materialize r))) S)≤δ := by

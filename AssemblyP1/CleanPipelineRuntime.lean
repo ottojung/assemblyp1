@@ -26,8 +26,9 @@ open CleanDictionaryMatcher
 variable {L K : ℕ}
 
 /-- Count the original records, dictionary insertion, first-block lookup,
-ID table initialization/scans, and anchor lookup. Include both vertex
-dictionary builds and arc-list passes in main and prepared. -/
+ID table initialization/scans, and anchor lookup. Include four vertex dictionary builds (the explicit size and the
+arc-list constructor in each of main and prepared), all four record
+materializations, and both arc-list lookup passes. -/
 def dictionaryVisits {a b c : ℕ}
     (x : Fin a → DNARead L) (y : Fin b → DNARead L)
     (z : Fin c → DNARead L) : ℕ :=
@@ -35,13 +36,14 @@ def dictionaryVisits {a b c : ℕ}
   let d := build rs
   let es := edges d x
   4*rs.length*(L+1)+buildVisits rs+4*a*(L+1)+4*d.next+
-    2*(L+1)+2*buildVisits (vertexRecords es)+12*es.length*(L+1)+
+    2*(L+1)+4*buildVisits (vertexRecords es)+20*es.length*(L+1)+
     matcherVisits d+8
 
+set_option maxHeartbeats 1000000 in
 theorem dictionaryVisits_le {a b c : ℕ}
     (x : Fin a → DNARead L) (y : Fin b → DNARead L)
     (z : Fin c → DNARead L) (hL : 2≤L) :
-    dictionaryVisits x y z≤200*(a+b+c)*L+4*L+14 := by
+    dictionaryVisits x y z≤220*(a+b+c)*L+4*L+14 := by
   let d := build (sampleRecords x y z)
   let es := edges d x
   have he : es.length≤a+b+c := source_edges_le x y z
@@ -55,8 +57,8 @@ theorem dictionaryVisits_le {a b c : ℕ}
   dsimp only
   rw [sampleRecords_length,dictBuild_visits]
   change 4*(a+b+c)*(L+1)+2*(a+b+c)*(L+1)+4*a*(L+1)+
-    4*d.next+2*(L+1)+2*buildVisits (vertexRecords es)+
-    12*es.length*(L+1)+matcherVisits d+8≤_
+    4*d.next+2*(L+1)+4*buildVisits (vertexRecords es)+
+    20*es.length*(L+1)+matcherVisits d+8≤_
   have h1 := Nat.mul_le_mul_right (L+1) he
   have h2 : a≤a+b+c := by omega
   have h3 := Nat.mul_le_mul_right (L+1) h2
@@ -118,7 +120,7 @@ def largeVisits (n t : ℕ) (es : List (Arc L K))
 theorem largeVisits_le (n t : ℕ) (es : List (Arc L K))
     (info : LargeInfo L K) (hL : 2≤L) (hn : L≤n)
     (hE : es.length≤n) (hK : K≤2*es.length) :
-    largeVisits n t es info≤(18*workK+90)*(n*L) := by
+    largeVisits n t es info≤(24*workK+128)*(n*L) := by
   unfold largeVisits
   cases hh : capForLarge n t es info.isRep info.accepted with
   | none => simp
@@ -139,7 +141,7 @@ def winnerVisits (n t : ℕ) (es : List (DNARead L × Entry))
 theorem winnerVisits_le (n t : ℕ) (es : List (DNARead L × Entry))
     (info : LargeInfo L (vertexDictionary es).next) (logs : ℕ → ℕ)
     (hL : 2≤L) (hE : es.length≤n) (hn : (es.map Prod.fst).Nodup) :
-    winnerVisits n t es info logs≤53*n+21 := by
+    winnerVisits n t es info logs≤65*n+21 := by
   unfold winnerVisits
   dsimp only
   cases hh : runPrepared L (vertexDictionary es).next n (arcList es) info.observed
@@ -152,8 +154,8 @@ theorem winnerVisits_le (n t : ℕ) (es : List (DNARead L × Entry))
       CleanIntegerArithmetic.roundDiv (h*info.observed e) (n/3)
     have hv := realizeVisits_le es w hn (by omega)
     change realizeVisits (vector (n/3) h (arcList es) info.observed)≤
-      (vertexDictionary es).next+12*(vector (n/3) h (arcList es) info.observed).length+
-      38*CleanLargeCountVector.total (vector (n/3) h (arcList es) info.observed)+20 at hv
+      (vertexDictionary es).next+18*(vector (n/3) h (arcList es) info.observed).length+
+      44*CleanLargeCountVector.total (vector (n/3) h (arcList es) info.observed)+20 at hv
     rw [vector_length,arcList_length,ht] at hv
     have hk := vertex_count_bound es
     simp only

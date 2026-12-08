@@ -33,7 +33,7 @@ def mainVisits (L n t : ℕ) (x y : Fin (n/3) → DNARead L)
 
 theorem mainVisits_le (L n t : ℕ) (x y : Fin (n/3) → DNARead L)
     (z : Fin (n-2*(n/3)) → DNARead L) (hL : 2≤L) (hn : L≤n) :
-    mainVisits L n t x y z≤(11200+531*workK)*(n*L) := by
+    mainVisits L n t x y z≤(11600+531*workK)*(n*L) := by
   let d := build (sampleRecords x y z)
   let es := edges d x
   let arcs := arcList es
@@ -94,7 +94,7 @@ def totalVisits (L n : ℕ) (bs : List Bool) (r : Input n L) : ℕ :=
 including the empty read sample and arbitrary malformed supports. -/
 theorem totalVisits_le (L n : ℕ) (bs : List Bool) (r : Input n L)
     (hL : 2≤L) (hbs : bs=[] ∨ ∃ rest,bs=true::rest) :
-    totalVisits L n bs r≤(11600+531*workK)*(n*L+L) := by
+    totalVisits L n bs r≤(12000+531*workK)*(n*L+L) := by
   have hs := shortcutVisits_le L n (readAt r) hL
   have ho := output_size bs r (by omega : 1≤L)
   have hc : (if 0<n then (decodeCapped n bs).2 else 0)≤n+2 := by
@@ -104,7 +104,7 @@ theorem totalVisits_le (L n : ℕ) (bs : List Bool) (r : Input n L)
   let s := (decodeCapped n bs).1
   let rr := resize (splitLen_eq n) (readAt r)
   have hm : (if MainGuard L n s then mainVisits L n (s+4) (block1 rr) (block2 rr) (block3 rr) else 0)≤
-      (11200+531*workK)*(n*L) := by
+      (11600+531*workK)*(n*L) := by
     split_ifs with hg
     · exact mainVisits_le _ _ _ _ _ _ hL (by unfold MainGuard at hg; omega)
     · omega
