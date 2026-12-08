@@ -36,3 +36,7 @@ Noisy nonmonotonicity: G=L=2,S=AC, 0<epsilon<3/4. Define f=2epsilon-10epsilon^2/
 ## 4. Verification boundary
 
 New standalone Lean module ExactMLFiniteRisk.lean checked successfully against existing library imports; printed axiom dependencies propext, Classical.choice, Quot.sound only. It proves the iid all-in-set formula, pairwise and family support reduction, two-set union identity, favorable-support bounds, score-envelope bounds, and same-length unit-count genome adapters. Full repository build and end-to-end exact algorithm formalization not yet done. No change to MainResults, manuscript or active #506 computational benchmark. Independent reference implementation and extended tests were developed in a separate working environment; this note records the mathematical results, not a claim that all those files are already in this branch.
+
+## 5. All-later confidence thresholds
+
+For AAAAC, the exact all-n expression shows first crossing versus eventual safe threshold differs. For delta=0.55, first crossing is n=2, all-later threshold is 4; for delta=0.01, 28 versus 30; for delta=0.001, 49 versus 53; for delta=0.0001, 72 versus 76. These thresholds are certified by exact evaluation up to a monotone tail envelope (3/5)^n+(913/1000)^n, from the half-moment of the two-event representation. The latter envelope alone guarantees the four targets from n=8,51,76,102 respectively.
