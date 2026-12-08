@@ -134,7 +134,189 @@ theorem clone_cost (S T : Store N) (n m : ℕ) (last cur clone q : Fin N)
   rw [hWcard,hRcard] at h
   exact h
 
+/-- The actual extension satisfies the per-symbol amortized inequality
+provided the semantic chain-image coverage holds for that extension. -/
+theorem extendC_cost (S : Store N) (n m : ℕ) (last cur clone : Fin N)
+    (c : Fin 4) (wf rf : ℕ) (hi : Inv S n m last)
+    (hc : cur.val=n) (hcl : clone.val=n+1) (hcap : n+2≤N)
+    (hwf : m<wf) :
+    let e := extendC S last n m cur clone c wf rf
+    ChainImageCover S e.1 last cur c →
+      (ancestors e.1 cur).card+e.2.2.2.1+e.2.2.2.2 ≤
+        (ancestors S last).card+3 := by
+  let S₀ := push S cur m
+  let r := walkC S₀ cur c wf last
+  let T := (extendFinish r.1 r.2.1 n m cur clone c rf r.2.2).1
+  let f := extendFinish r.1 r.2.1 n m cur clone c rf r.2.2
+  change ChainImageCover S T last cur c →
+    (ancestors T cur).card+r.2.2+f.2.2 ≤ (ancestors S last).card+3
+  intro hcover
+  have h₀ : Inv S₀ (n+1) (m+1) cur := push_inv hi hc (by omega)
+  have hne : last≠cur := by
+    intro he
+    have h := hi.last_lt
+    rw [he,hc] at h
+    omega
+  have hlen : (S₀ last).len=m := by
+    unfold S₀
+    rw [push_of_ne hne,hi.last_len]
+  have hB : LinksBelow S₀ n := push_linksBelow hi hi.link_lt_n hc
+  have hcurlen : (S₀ cur).len=m+1 := by simp [S₀,push_self]
+  have hcurmiss : ∀ a,(S₀ cur).next a=none := by
+    intro a
+    simp [S₀,push_self]
+  obtain ⟨hInv,_,_,hstop,_⟩ := walkC_ok (c:=c) wf S₀ last h₀ hB
+    (by omega) (by omega) hi.last_lt hcurlen hcurmiss hc
+  change Inv r.1 (n+1) (m+1) cur at hInv
+  change r.2.1.val<n at hstop
+  have direct : ∀ T' : Store N,
+      ChainImageCover S T' last cur c →
+      (∀ u,(T' u).next c=(r.1 u).next c) →
+      (ancestors T' cur).card+r.2.2 ≤ (ancestors S last).card+3 := by
+    intro T' hv hf
+    exact direct_cost S T' n m last cur c wf hi hc (by omega) hv hf
+  revert hcover
+  unfold T f
+  unfold extendFinish
+  cases hq : (r.1 r.2.1).next c with
+  | none =>
+    dsimp only
+    split_ifs with hroot <;> intro hcover
+    · simpa only [Nat.add_zero] using
+        direct (setLink r.1 cur 0) hcover (fun u => setLink_next _ _ _ _ _)
+    · simpa only [Nat.add_zero] using direct r.1 hcover (fun _ => rfl)
+  | some q =>
+    dsimp only
+    split_ifs with hqc heq hc1 hc2 <;> intro hcover
+    · simpa only [Nat.add_zero] using
+        direct (setLink r.1 cur 0) hcover (fun u => setLink_next _ _ _ _ _)
+    · simpa only [Nat.add_zero] using
+        direct (setLink r.1 cur q) hcover (fun u => setLink_next _ _ _ _ _)
+    · have hq_lt := hInv.next_lt r.2.1 c q (by omega) hq
+      have hlt := hInv.next_len r.2.1 c q (by omega) hq
+      have hcllen : (r.1 r.2.1).len+1 < (r.1 q).len := by omega
+      have hcloneInv := CleanSuffixExtend.Inv.cloneState hInv hcl hcap hq_lt hcllen hc1
+      let S₂ := cloneState r.1 clone q ((r.1 r.2.1).len+1)
+      let rd := redirectC S₂ clone q c rf r.2.1
+      exact clone_cost S (setLink (setLink rd.1 q clone) cur clone)
+        n m last cur clone q c wf rf ((r.1 r.2.1).len+1)
+        hi hc hcl hcap hqc hcover hcloneInv.link_lt
+        (fun u => by rw [setLink_next,setLink_next])
+    · simpa only [Nat.add_zero] using
+        direct (setLink r.1 cur q) hcover (fun u => setLink_next _ _ _ _ _)
+    · simpa only [Nat.add_zero] using
+        direct (setLink r.1 cur q) hcover (fun u => setLink_next _ _ _ _ _)
+
+open CleanSuffixArrayBuild CleanSuffixArrayStep
+
+/-- Only reachable builder states need semantic image coverage. Structural
+well-formedness alone is not enough to imply the suffix semantics. -/
+def Reachable (b : Build N) : Prop :=
+  ∃ xs : List (Fin 4), buildAux start xs=b
+
+theorem reachable_step (b : Build N) (c : Fin 4) (hb : Reachable b) :
+    Reachable (step b c) := by
+  obtain ⟨xs,rfl⟩ := hb
+  exact ⟨xs++[c],by simp [buildAux,List.foldl_append]⟩
+
+/-- The semantic image condition for successful reachable extensions. -/
+def BuildChainCover (N : ℕ) [NeZero N] : Prop :=
+  ∀ (b : Build N) (c : Fin 4), Reachable b → b.live+2≤N →
+    ChainImageCover b.store.toFun (step b c).store.toFun
+      b.last (step b c).last c
+
+theorem step_cost (b : Build N) (c : Fin 4) (hb : Valid b)
+    (hr : Reachable b) (hcover : BuildChainCover N) :
+    (step b c).writes + (ancestors (step b c).store.toFun (step b c).last).card ≤
+      b.writes + (ancestors b.store.toFun b.last).card + 3 := by
+  by_cases hcap : b.live+2≤N
+  · have hcv := hcover b c hr hcap
+    let cur : Fin N := ⟨b.live,by omega⟩
+    let clone : Fin N := ⟨b.live+1,by omega⟩
+    let e := extendA b.store b.last b.live b.len cur clone c (b.len+1) (b.len+1)
+    have he := extendA_refine b.store b.last b.live b.len cur clone c
+      (b.len+1) (b.len+1)
+    dsimp only at he
+    change (e.1.toFun,e.2) =
+      extendC b.store.toFun b.last b.live b.len cur clone c (b.len+1) (b.len+1) at he
+    have hl : e.2.1=cur := rfl
+    unfold step at hcv ⊢
+    rw [dite_eq_left hcap] at hcv ⊢
+    dsimp only at hcv ⊢
+    change ChainImageCover b.store.toFun e.1.toFun b.last e.2.1 c at hcv
+    rw [hl] at hcv
+    have he1 := congrArg Prod.fst he
+    have he2 := congrArg Prod.snd he
+    dsimp only at he1 he2
+    rw [he1] at hcv
+    have h := extendC_cost b.store.toFun b.live b.len b.last cur clone c
+      (b.len+1) (b.len+1) hb.1 rfl rfl hcap (by omega) hcv
+    rw [←he1,←he2] at h
+    change b.writes+e.2.2.2.1+e.2.2.2.2+
+      (ancestors e.1.toFun e.2.1).card ≤ _
+    rw [hl]
+    omega
+  · simp only [step,dite_eq_right hcap]
+    omega
+
+theorem fold_cost (b : Build N) (xs : List (Fin 4)) (hb : Valid b)
+    (hr : Reachable b) (hc : BuildChainCover N) :
+    (buildAux b xs).writes +
+      (ancestors (buildAux b xs).store.toFun (buildAux b xs).last).card ≤
+      b.writes+(ancestors b.store.toFun b.last).card+3*xs.length := by
+  induction xs generalizing b with
+  | nil => simp [buildAux]
+  | cons c cs ih =>
+    have h₁ := step_cost b c hb hr hc
+    have h₂ := ih (step b c) (step_valid b c hb) (reachable_step b c hr)
+    change (buildAux (step b c) cs).writes+
+      (ancestors (buildAux (step b c) cs).store.toFun (buildAux (step b c) cs).last).card ≤
+      b.writes+(ancestors b.store.toFun b.last).card+3*(c::cs).length
+    simp only [List.length_cons]
+    omega
+
+/-- The initial terminal chain consists only of the root. -/
+theorem start_potential : (ancestors (start : Build N).store.toFun
+    (start : Build N).last).card = 1 := by
+  classical
+  have hroot : ((start : Build N).store.toFun 0).link=0 := by
+    exact (start_valid (N:=N)).1.root_link
+  have hi : ∀ k : ℕ,
+      (fun v => ((start : Build N).store.toFun v).link)^[k] 0=0 := by
+    intro k
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [Function.iterate_succ_apply,hroot,ih]
+  have hs : ancestors (start : Build N).store.toFun (start : Build N).last = {0} := by
+    ext v
+    rw [mem_ancestors,Finset.mem_singleton]
+    change (∃ k,(fun u => ((start : Build N).store.toFun u).link)^[k] 0=v) ↔ v=0
+    constructor
+    · rintro ⟨k,hk⟩
+      rw [hi k] at hk
+      exact hk.symm
+    · intro hv
+      exact ⟨0,hv.symm⟩
+  rw [hs,Finset.card_singleton]
+
+/-- Whole-builder transition-write bound, conditional on the concrete
+chain-image coverage property (not yet the final semantic theorem). -/
+theorem build_writes_le (xs : List (Fin 4))
+    (hc : letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+      BuildChainCover (2*xs.length+1)) :
+    (build xs).writes≤3*xs.length+1 := by
+  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  have h := fold_cost (start : Build (2*xs.length+1)) xs start_valid ⟨[],rfl⟩ hc
+  have hpot := start_potential (N:=2*xs.length+1)
+  change (build xs).writes+_ ≤ 0+_+3*xs.length at h
+  rw [hpot] at h
+  omega
+
 #print axioms chain_cost_of_updates
 #print axioms direct_cost
 #print axioms clone_cost
+#print axioms extendC_cost
+#print axioms step_cost
+#print axioms fold_cost
+#print axioms build_writes_le
 end AssemblyP1.CleanSuffixChainCost
