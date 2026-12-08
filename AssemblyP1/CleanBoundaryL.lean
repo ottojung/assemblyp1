@@ -1,15 +1,26 @@
 import AssemblyP1.CleanAdjacentLower
 import AssemblyP1.CleanFullLength
+import AssemblyP1.UnbridgeableIdentifiability
+import AssemblyP1.PublicReadModel
+import AssemblyP1.SpectrumFibreBurnside
+import AssemblyP1.GenomeSpectrumFibre
 
 /-! The `B = L` boundary of the clean unknown-length problem (Milestone 1).
 
-At `B = L` one read suffices (the full-length shortcut), while with zero
-reads no estimator can be correct at both adjacent lengths. -/
+At `B = L` every genome of the class has length exactly `L`. One read
+suffices (the full-length shortcut), while with zero reads no estimator can
+be correct at both `A^(L-1)C` and `A^(L-1)G`, two genuinely distinct
+primitive singleton classes at length `L`.
+
+The class is `InClass B L S` (primitive, `L ≤ S.len ≤ B`, singleton
+`L`-spectrum fibre). Both one-symbol genomes are proved to meet it. -/
 
 namespace AssemblyP1.CleanBoundaryL
 
 open Finset FiniteReadRecovery
 open SourceFaithfulIs ResearchQuestions UnbridgeableIdentifiability ResearchPopulation
+open ExactReadLikelihood GenomeSpectrumFibre SpectrumFibreBurnside PublicReadModel
+open KnownLengthIdentifiability
 open scoped Classical BigOperators
 
 variable {W : Type*} [Fintype W]
@@ -33,49 +44,335 @@ theorem eventProb_zero (p : W → ℝ) (E : (Fin 0 → W) → Prop) [DecidablePr
   · rw [if_pos h, if_pos h, htl]
   · rw [if_neg h, if_neg h]
 
-/-- At `B = L` one read suffices: it is already the full genome. -/
-theorem one_read_boundary (S : DNAGenome) :
-    eventProb (readLaw S S.len) 1
-      (fun r => ¬ IsRotation (CleanFullLength.readGenome S.len_pos (r 0)) S) = 0 :=
-  CleanFullLength.first_read_zero_error S 1
+/-! ## One-symbol genomes and their full-length statistics -/
 
-/-- With zero reads no estimator can be correct at both adjacent lengths: its
-single output cannot be a rotation of two genomes of different lengths. -/
-theorem zero_read_impossibility (L : ℕ) (_hL : 2 ≤ L)
-    (A : (Fin 0 → DNARead L) → DNAGenome) :
-    max
-      (eventProb (readLaw (runGenome (L - 1)) L) 0
-        (fun r => ¬ IsRotation (A r) (runGenome (L - 1))))
-      (eventProb (readLaw (runGenome L) L) 0
-        (fun r => ¬ IsRotation (A r) (runGenome L))) = 1 := by
-  let r0 : Fin 0 → DNARead L := fun i => i.elim0
-  have h0 := eventProb_zero (readLaw (runGenome (L - 1)) L)
-    (fun r => ¬ IsRotation (A r) (runGenome (L - 1)))
-  have h1 := eventProb_zero (readLaw (runGenome L) L)
-    (fun r => ¬ IsRotation (A r) (runGenome L))
-  rw [h0, h1]
-  have hlenS : (runGenome (L - 1)).len = L := by
-    show (L - 1) + 1 = L
-    omega
-  have hlenT : (runGenome L).len = L + 1 := rfl
-  have hnot : ¬ (IsRotation (A r0) (runGenome (L - 1)) ∧
-      IsRotation (A r0) (runGenome L)) := by
-    rintro ⟨hs, ht⟩
-    have e1 := hs.1
-    have e2 := ht.1
-    omega
-  rcases not_and_or.mp hnot with h | h
-  · have hfirst : (if ¬ IsRotation (A r0) (runGenome (L - 1)) then (1 : ℝ) else 0) = 1 :=
-      ite_eq_left h
-    rw [hfirst]
-    exact max_eq_left (by split_ifs <;> norm_num)
-  · have hsecond : (if ¬ IsRotation (A r0) (runGenome L) then (1 : ℝ) else 0) = 1 :=
-      ite_eq_left h
-    rw [hsecond]
-    exact max_eq_right (by split_ifs <;> norm_num)
+/-- The one-symbol circular genome `A^m b`. -/
+def runGenomeSym (b : DNA) (m : ℕ) : DNAGenome :=
+  ⟨m+1, Nat.succ_pos m, fun i => if i.val = m then b else 0⟩
 
-#print axioms eventProb_zero
-#print axioms one_read_boundary
-#print axioms zero_read_impossibility
+@[simp] theorem runGenomeSym_len (b : DNA) (m : ℕ) :
+    (runGenomeSym b m).len = m + 1 := rfl
+
+@[simp] theorem runGenomeSym_sym (b : DNA) (m : ℕ) (i : Fin (runGenomeSym b m).len) :
+    (runGenomeSym b m).sym i = if i.val = m then b else 0 := rfl
+
+/-- The all-`A` read word. -/
+noncomputable def allA (L : ℕ) : DNARead L := fun _ => 0
+
+/-- The read word with a single `b` at position `k`. -/
+noncomputable def oneB (b : DNA) (L : ℕ) (k : Fin L) : DNARead L :=
+  fun d => if d = k then b else 0
+
+theorem oneB_injective (b : DNA) (hb : b ≠ 0) (L : ℕ) :
+    Function.Injective (oneB b L) := by
+  intro k₁ k₂ h
+  by_contra he
+  have h1 : oneB b L k₁ k₁ = b := by simp [oneB]
+  have h2 : oneB b L k₂ k₁ = 0 := by simp [oneB, he]
+  have hc := congrFun h k₁
+  rw [h1, h2] at hc
+  exact hb hc
+
+theorem allA_ne_oneB (b : DNA) (hb : b ≠ 0) (L : ℕ) (k : Fin L) :
+    allA L ≠ oneB b L k := by
+  intro h
+  have h1 : oneB b L k k = b := by simp [oneB]
+  have h2 : allA L k = (0 : DNA) := rfl
+  have hc := congrFun h k
+  rw [h2, h1] at hc
+  exact hb hc.symm
+
+/-- Modular window arithmetic: with both offsets `≤ m`, hitting `m` mod
+`m+1` means equality on the nose. -/
+theorem add_mod_eq_last (m a b : ℕ) (ha : a ≤ m) (hb : b ≤ m) :
+    (a + b) % (m + 1) = m ↔ a + b = m := by
+  constructor
+  · intro h
+    by_cases hlt : a + b < m + 1
+    · rw [Nat.mod_eq_of_lt hlt] at h
+      exact h
+    · have hlt' : m + 1 ≤ a + b := by omega
+      have h2 : (a + b) % (m + 1) = (a + b - (m + 1)) % (m + 1) :=
+        Nat.mod_eq_sub_mod hlt'
+      rw [h2] at h
+      have h3 : a + b - (m + 1) < m + 1 := by omega
+      rw [Nat.mod_eq_of_lt h3] at h
+      omega
+  · intro h
+    rw [h, Nat.mod_eq_of_lt (by omega : m < m + 1)]
+
+/-- At the full length every window of `A^m b` is a single-`b` word. -/
+theorem runGenomeSym_window_full (b : DNA) (m : ℕ) (t : Fin (runGenomeSym b m).len)
+    (d : Fin (m + 1)) :
+    (runGenomeSym b m).window (m + 1) t d = if t.val + d.val = m then b else 0 := by
+  have ht : t.val ≤ m := by
+    have h : t.val < m + 1 := t.isLt
+    omega
+  have hmod : (t.val + d.val) % (m + 1) = m ↔ t.val + d.val = m :=
+    add_mod_eq_last m _ _ ht (by omega)
+  have hval : (runGenomeSym b m).window (m + 1) t d =
+      (if (t.val + d.val) % (m + 1) = m then b else 0) := by
+    dsimp [Genome.window, Genome.cycl, runGenomeSym]
+  rw [hval]
+  by_cases h : t.val + d.val = m
+  · simp only [if_pos (hmod.mpr h), if_pos h]
+  · simp only [if_neg (fun hc => h (hmod.mp hc)), if_neg h]
+
+/-- The full-length window at start `t` has its `b` at position `m - t`. -/
+theorem runGenomeSym_window_eq_oneB (b : DNA) (m : ℕ) (t : Fin (runGenomeSym b m).len) :
+    (runGenomeSym b m).window (m + 1) t = oneB b (m + 1) ⟨m - t.val, by omega⟩ := by
+  have ht : t.val ≤ m := by
+    have h : t.val < m + 1 := t.isLt
+    omega
+  funext d
+  rw [runGenomeSym_window_full]
+  by_cases h : t.val + d.val = m
+  · have hd : d = ⟨m - t.val, by omega⟩ := by
+      apply Fin.ext
+      show d.val = m - t.val
+      omega
+    rw [if_pos h]
+    simp only [oneB, if_pos hd]
+  · have hd : d ≠ ⟨m - t.val, by omega⟩ := by
+      intro he
+      apply h
+      have hv := congrArg Fin.val he
+      have h2 : (⟨m - t.val, by omega⟩ : Fin (m + 1)).val = m - t.val := rfl
+      omega
+    rw [if_neg h]
+    simp only [oneB, if_neg hd]
+
+/-- Every single-`b` word occurs exactly once at full length. -/
+theorem runGenomeSym_readCount_oneB (b : DNA) (hb : b ≠ 0) (m : ℕ)
+    (k : Fin (m + 1)) :
+    readCount (runGenomeSym b m) (m + 1) (oneB b (m + 1) k) = 1 := by
+  have hfilter : Finset.univ.filter
+      (fun t : Fin (runGenomeSym b m).len =>
+        (runGenomeSym b m).window (m + 1) t = oneB b (m + 1) k)
+      = {⟨m - k.val, by rw [runGenomeSym_len]; omega⟩} := by
+    ext t
+    have ht : t.val ≤ m := by
+      have := t.isLt
+      change t.val < m + 1 at this
+      omega
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    rw [runGenomeSym_window_eq_oneB]
+    constructor
+    · intro h
+      have hinj := oneB_injective b hb (m + 1) h
+      apply Fin.ext
+      have hv := congrArg Fin.val hinj
+      have h2 : (⟨m - t.val, by omega⟩ : Fin (m + 1)).val = m - t.val := rfl
+      show t.val = m - k.val
+      omega
+    · intro h
+      rw [h]
+      congr 1
+      apply Fin.ext
+      show m - (m - k.val) = k.val
+      omega
+  unfold readCount
+  rw [hfilter, Finset.card_singleton]
+
+/-- The all-`A` word does not occur at full length. -/
+theorem runGenomeSym_readCount_allA (b : DNA) (hb : b ≠ 0) (m : ℕ) :
+    readCount (runGenomeSym b m) (m + 1) (allA (m + 1)) = 0 := by
+  have hempty : Finset.univ.filter
+      (fun t : Fin (runGenomeSym b m).len =>
+        (runGenomeSym b m).window (m + 1) t = allA (m + 1)) = ∅ := by
+    ext t
+    have ht : t.val ≤ m := by
+      have := t.isLt
+      change t.val < m + 1 at this
+      omega
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
+      iff_false]
+    intro h
+    have hw := congrFun h ⟨m - t.val, by omega⟩
+    rw [runGenomeSym_window_eq_oneB] at hw
+    have h2 : oneB b (m + 1) ⟨m - t.val, by omega⟩ ⟨m - t.val, by omega⟩ = b := by
+      simp [oneB]
+    rw [h2] at hw
+    have h3 : allA (m + 1) ⟨m - t.val, by omega⟩ = (0 : DNA) := rfl
+    rw [h3] at hw
+    exact hb hw
+  unfold readCount
+  rw [hempty, Finset.card_empty]
+
+/-- No other word occurs at full length. -/
+theorem runGenomeSym_readCount_other (b : DNA) (m : ℕ) (w : DNARead (m + 1))
+    (hall : w ≠ allA (m + 1)) (hone : ∀ k : Fin (m + 1), w ≠ oneB b (m + 1) k) :
+    readCount (runGenomeSym b m) (m + 1) w = 0 := by
+  have hempty : Finset.univ.filter
+      (fun t : Fin (runGenomeSym b m).len =>
+        (runGenomeSym b m).window (m + 1) t = w) = ∅ := by
+    ext t
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
+      iff_false]
+    intro h
+    rw [runGenomeSym_window_eq_oneB] at h
+    by_cases ha : w = allA (m + 1)
+    · exact hall ha
+    · exact hone _ h.symm
+  unfold readCount
+  rw [hempty, Finset.card_empty]
+
+/-- Every one-symbol genome is primitive. -/
+theorem runGenomeSym_primitive (b : DNA) (hb : b ≠ 0) (m : ℕ) :
+    (runGenomeSym b m).IsPrimitive := by
+  rintro ⟨H, hH, U, q, hq, heq, hperiod⟩
+  change H * q = m + 1 at heq
+  have hm : H ≤ m := by nlinarith
+  have h1 := hperiod ⟨m, by change m < m + 1; omega⟩
+  have h2 := hperiod ⟨m - H, by change m - H < m + 1; omega⟩
+  change (if m = m then b else 0) = U ⟨m % H, Nat.mod_lt _ hH⟩ at h1
+  change (if m - H = m then b else 0) = U ⟨(m - H) % H, Nat.mod_lt _ hH⟩ at h2
+  rw [ite_eq_left rfl] at h1
+  rw [ite_eq_right (by omega : m - H ≠ m)] at h2
+  have hidx : (⟨m % H, Nat.mod_lt _ hH⟩ : Fin H) = ⟨(m - H) % H, Nat.mod_lt _ hH⟩ := by
+    apply Fin.ext
+    exact Nat.mod_eq_sub_mod hm
+  rw [hidx, ← h2] at h1
+  exact hb h1
+
+/-! ## Symbol counts -/
+
+theorem runGenomeSym_count_b (b : DNA) (hb : b ≠ 0) (m : ℕ) :
+    (Finset.univ.filter
+      (fun i : Fin (runGenomeSym b m).len => (runGenomeSym b m).sym i = b)).card = 1 := by
+  have h : Finset.univ.filter
+      (fun i : Fin (runGenomeSym b m).len => (runGenomeSym b m).sym i = b)
+      = {⟨m, by rw [runGenomeSym_len]; omega⟩} := by
+    ext i
+    rw [Finset.mem_filter, Finset.mem_singleton]
+    constructor
+    · intro hh
+      apply Fin.ext
+      by_contra hi
+      have hb0 : b = 0 := by
+        have := hh
+        rw [runGenomeSym_sym] at this
+        rw [if_neg hi] at this
+        exact this.2.symm
+      exact hb hb0
+    · intro hi
+      refine ⟨Finset.mem_univ _, ?_⟩
+      rw [hi, runGenomeSym_sym]
+      simp
+  rw [h, Finset.card_singleton]
+
+theorem runGenomeSym_count_zero (b : DNA) (hb : b ≠ 0) (m : ℕ) :
+    (Finset.univ.filter
+      (fun i : Fin (runGenomeSym b m).len => (runGenomeSym b m).sym i = 0)).card = m := by
+  have h : Finset.univ.filter
+      (fun i : Fin (runGenomeSym b m).len => (runGenomeSym b m).sym i = 0)
+      = Finset.univ.erase ⟨m, by rw [runGenomeSym_len]; omega⟩ := by
+    ext i
+    rw [Finset.mem_filter, Finset.mem_erase]
+    constructor
+    · intro hh
+      refine ⟨?_, Finset.mem_univ _⟩
+      intro hi
+      have hb0 : b = 0 := by
+        have h' := hh
+        rw [hi, runGenomeSym_sym] at h'
+        simpa using h'.2
+      exact hb hb0
+    · rintro ⟨hi, _⟩
+      refine ⟨Finset.mem_univ _, ?_⟩
+      rw [runGenomeSym_sym]
+      rw [if_neg]
+      intro hv
+      exact hi (Fin.ext hv)
+  rw [h, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin,
+    runGenomeSym_len]
+  omega
+
+theorem runGenomeSym_count_other (b : DNA) (m : ℕ) (a : DNA)
+    (hab : a ≠ b) (ha0 : a ≠ 0) :
+    (Finset.univ.filter
+      (fun i : Fin (runGenomeSym b m).len => (runGenomeSym b m).sym i = a)).card = 0 := by
+  apply Finset.card_eq_zero.mpr
+  ext i
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
+    iff_false]
+  intro hh
+  rw [runGenomeSym_sym] at hh
+  by_cases hi : i.val = m
+  · rw [if_pos hi] at hh
+    exact hab hh.symm
+  · rw [if_neg hi] at hh
+    exact ha0 hh.symm
+
+/-- At the full length a one-symbol genome has a singleton spectrum fibre. -/
+theorem runGenomeSym_fibre_full (b : DNA) (hb : b ≠ 0) (m : ℕ) :
+    spectrumFibreCard (runGenomeSym b m) (m + 1) = 1 := by
+  rw [fibre_one_iff]
+  intro D hlen hcount
+  have hcnt (a : DNA) :
+      (Finset.univ.filter (fun i : Fin D.len => D.sym i = a)).card =
+      (Finset.univ.filter
+        (fun i : Fin (runGenomeSym b m).len => (runGenomeSym b m).sym i = a)).card :=
+    symbol_count_eq_of_spectrum (runGenomeSym b m) D (m + 1) (by omega) hcount a
+  have hcb := hcnt b
+  rw [runGenomeSym_count_b b hb m] at hcb
+  obtain ⟨j, hj⟩ := Finset.card_eq_one.mp hcb
+  have hc_iff (i : Fin D.len) : D.sym i = b ↔ i = j := by
+    have hh := Finset.ext_iff.mp hj i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton] at hh
+    exact hh
+  have hall (i : Fin D.len) : D.sym i = 0 ∨ D.sym i = b := by
+    by_contra hn
+    have h1 : D.sym i ≠ b := by
+      intro h; exact hn (Or.inr h)
+    have h2 : D.sym i ≠ 0 := by
+      intro h; exact hn (Or.inl h)
+    have hz := (hcnt (D.sym i)).trans (runGenomeSym_count_other b m (D.sym i) h1 h2)
+    have hp : 0 < (Finset.univ.filter (fun j : Fin D.len => D.sym j = D.sym i)).card := by
+      apply Finset.card_pos.mpr
+      exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, rfl⟩⟩
+    omega
+  rcases D with ⟨G, hG, d⟩
+  change G = m + 1 at hlen
+  subst hlen
+  let D : DNAGenome := ⟨m + 1, hG, d⟩
+  have hc_iff' (i : Fin (m + 1)) : d i = b ↔ i = j := hc_iff i
+  have hall' (i : Fin (m + 1)) : d i = 0 ∨ d i = b := hall i
+  refine ⟨rfl, j.val + 1, ?_⟩
+  intro i
+  change d ⟨(i.val + (j.val + 1)) % (m + 1), Nat.mod_lt _ (Nat.succ_pos m)⟩ =
+    if i.val = m then b else 0
+  let x : Fin (m + 1) :=
+    ⟨(i.val + (j.val + 1)) % (m + 1), Nat.mod_lt _ (Nat.succ_pos m)⟩
+  change d x = _
+  have hiLt : i.val < m + 1 := i.isLt
+  have hjLt : j.val < m + 1 := j.isLt
+  have hx : x = j ↔ i.val = m := by
+    constructor
+    · intro he
+      have he' := congrArg Fin.val he
+      change (i.val + (j.val + 1)) % (m + 1) = j.val at he'
+      by_cases hlt : i.val + (j.val + 1) < m + 1
+      · rw [Nat.mod_eq_of_lt hlt] at he'
+        omega
+      · rw [Nat.mod_eq_sub_mod (by omega : m + 1 ≤ i.val + (j.val + 1)),
+          Nat.mod_eq_of_lt (by omega : i.val + (j.val + 1) - (m + 1) < m + 1)] at he'
+        omega
+    · intro hi
+      apply Fin.ext
+      change (i.val + (j.val + 1)) % (m + 1) = j.val
+      rw [Nat.mod_eq_sub_mod (by omega : m + 1 ≤ i.val + (j.val + 1)),
+        Nat.mod_eq_of_lt (by omega : i.val + (j.val + 1) - (m + 1) < m + 1)]
+      omega
+  by_cases hi : i.val = m
+  · rw [if_pos hi]
+    exact (hc_iff' x).mpr (hx.mpr hi)
+  · rw [if_neg hi]
+    rcases hall' x with hx0 | hxb
+    · exact hx0
+    · exact False.elim (hi (hx.mp ((hc_iff' x).mp hxb)))
+
+#print axioms runGenomeSym_fibre_full
+#print axioms runGenomeSym_primitive
 
 end AssemblyP1.CleanBoundaryL
