@@ -8,6 +8,30 @@ namespace AssemblyP1.CleanSuffixArrayWalk
 open CleanSuffixAutomaton CleanSuffixExtend
 variable {N : ℕ} [NeZero N]
 
+def pushA (a : Arr N) (cur : Fin N) (m : ℕ) : Arr N :=
+  a.set cur ⟨m+1,0,fun _ => none⟩
+
+theorem pushA_refine (a : Arr N) (cur : Fin N) (m : ℕ) :
+    (pushA a cur m).toFun=push a.toFun cur m := by
+  unfold pushA push setState
+  exact Arr.toFun_set _ _ _
+
+def setLinkA (a : Arr N) (u w : Fin N) : Arr N :=
+  a.set u {a.get u with link := w}
+
+theorem setLinkA_refine (a : Arr N) (u w : Fin N) :
+    (setLinkA a u w).toFun=setLink a.toFun u w := by
+  unfold setLinkA setLink setState
+  exact Arr.toFun_set _ _ _
+
+def cloneA (a : Arr N) (clone q : Fin N) (newLen : ℕ) : Arr N :=
+  a.set clone {a.get q with len := newLen}
+
+theorem cloneA_refine (a : Arr N) (clone q : Fin N) (newLen : ℕ) :
+    (cloneA a clone q newLen).toFun=cloneState a.toFun clone q newLen := by
+  unfold cloneA cloneState setState
+  exact Arr.toFun_set _ _ _
+
 def setTransA (a : Arr N) (p : Fin N) (c : Fin 4) (t : Fin N) : Arr N :=
   let old := a.get p
   let row := Vector.ofFn (Function.update old.next c (some t))
@@ -127,6 +151,9 @@ theorem redirectA_preserves {n m : ℕ} (a : Arr N) (clone q last : Fin N) (c : 
   rw [hr]
   exact hh
 
+#print axioms pushA_refine
+#print axioms setLinkA_refine
+#print axioms cloneA_refine
 #print axioms walkA_preserves
 #print axioms redirectA_preserves
 #print axioms setTransA_refine
