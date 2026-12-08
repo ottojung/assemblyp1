@@ -256,11 +256,14 @@ $0<\varepsilon<1$ with $\varepsilon\ne 3/4$, all competitors
 have distinct-from-truth, full-support noisy read laws. Hence the
 sharp fixed-truth order is $\Theta(b_*^n/\sqrt n)$ by
 Proposition~\ref{prop:sharp-prefactor}, where $b_*$ is the exact
-failure base. The upper bound
-$C b_*^n/\sqrt{n+1}$ is kernel-checked for the complete same-length
-competitor family in \LeanProof{ExactMLSharpUpper}{noisy_failure_sharp_upper}.
-The matching lower bound is an analytical result; its local normal
-approximation is not yet formalized. At
+failure base. Both bounds are now kernel-checked for the complete same-length
+competitor family in \LeanProof{Headlines}{noisy_sharp_error_order}:
+there exist fixed $c,C>0$ such that for all sufficiently large $n$,
+\[
+   c\frac{b_*^n}{\sqrt{n+1}}\le F_n\le C\frac{b_*^n}{\sqrt{n+1}}.
+\]
+The formal proof uses a two-symbol fair-coin decomposition and
+central multinomial mass bounds, not an assumed local limit theorem. At
 $\varepsilon=1$ the support-sensitive cases of the proposition
 must be used instead.
 

@@ -308,16 +308,32 @@ The positive-drift boundary matching bounds are checked in
 The existence of a positive centered minimizing tilt for distinct
 full-support laws is checked in
 \LeanProof{ExactMLInteriorTilt}{full_support_interior}.
-For full-support laws, the square-root upper bound is independently
-kernel-checked without Berry--Esseen: a two-symbol fair-coin component
-gives an interval concentration bound of order $1/\sqrt{n+1}$,
-and the tilted geometric sum transfers it to the original law.
-See \LeanProof{ExactMLIntervalUpper}{finite_iid_interval_upper},
-\LeanProof{ExactMLSharpUpper}{full_support_pair_upper}, and
-\LeanProof{ExactMLSharpUpper}{full_support_family_upper}.
-The matching lower bound and the remaining support-sensitive
-asymptotic claims still use the analytical Berry--Esseen argument,
-not a completed end-to-end Lean proof.
+The sharp interior lower bound is independently kernel-checked
+without Berry--Esseen. Split the centered tilted categorical law
+into a fair coin on two distinct scores of positive mass and a
+residual law. Conditional on the marks, the total score is an
+affine function of the number of heads among active coins.
+Hoeffding's bound gives a set of marks of probability at least
+one half where the number of active coins is linear in $n$ and
+the conditional mean is within a constant times $\sqrt n$ of zero.
+Rounding the count that makes this affine score zero upward
+puts the score in a fixed positive interval, and the resulting
+head count is within a constant times the square root of the
+number of coins from its mean. The central binomial mass lower
+bound (from Stirling) is at least a constant over $\sqrt{n+1}$.
+Averaging over the good marks proves the local interval lower
+bound. The same fair-coin decomposition proves the upper
+interval bound by bounding the maximal binomial atom.
+See \LeanProof{ExactMLIntervalLower}{finite_iid_interval_lower},
+\LeanProof{ExactMLIntervalUpper}{finite_iid_interval_upper}, and
+\LeanProof{ExactMLSharpLower}{interior_pair_lower}.
+Combining the two bounds over the complete finite family of
+distinct full-support laws is kernel-checked in
+\LeanProof{ExactMLSharpLower}{full_support_family_order}.
+The support-sensitive boundary asymptotic claims and full
+support-sensitive family dichotomy still have the paper proof
+above; not every part of that general classification is yet
+kernel-checked.
 
 \begin{remark}[Exact finite-$n$ sample size for one explicit family]
 \label{rem:minimax-sample-size}

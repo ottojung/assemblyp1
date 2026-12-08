@@ -451,6 +451,34 @@ and the finite-sample correction for overlapping error events.
 The general identity is kernel-checked; this displayed example
 is independently checked by exact finite arithmetic.
 
+\begin{proposition}[Strict error can increase at fixed known length]
+\label{prop:clean-known-nonmonotone}
+Let the circular truth be $\texttt{AAAAC}$, with $G=5$ and $L=2$.
+Its spectrum fibre is a singleton, yet the strict ML failure
+probabilities against all wrong same-length rotation classes are
+\[
+ F_2=\frac{13}{25},\qquad F_3=\frac{71}{125}>F_2.
+\]
+\end{proposition}
+\begin{proof}
+The true projected counts on $\texttt{AA},\texttt{AC},\texttt{CA}$
+are $(3,1,1)$. A finite exact certificate at $n=2,3$ checks every
+length-five spelling other than a rotation of the truth. On a
+positive-probability sample with $K$ copies of $\texttt{AA}$,
+failure can occur only if all reads are $\texttt{AA}$ or
+$6^K\le 2^n$. Conversely the first event is witnessed by
+$\texttt{AAAAA}$ and the second by $\texttt{AACAC}$, so their union
+is exactly the strict failure event. The events are disjoint
+at both sample sizes. Since $K\sim\operatorname{Bin}(n,3/5)$,
+their probabilities sum to $13/25$ at two reads and $71/125$
+at three. The finite certificates, their connection to the actual
+exact likelihood comparison, the probabilities, and the singleton
+fibre are kernel-checked in
+\LeanProof{CleanAAAACExactRisk517}{identifiable},
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_two}, and
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_three}.
+\end{proof}
+
 \subsection{The exact criterion with a length ceiling}
 \label{sec:bounded-exact}
 

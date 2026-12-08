@@ -676,17 +676,39 @@ Sharp polynomial factors for fixed finite competitor families
 (Proposition~\ref{prop:sharp-prefactor}); interior informative
 substitution noise has order $b_*^n/\sqrt n$.
 & \LedgerStatus{prop-sharp-prefactor}{partial}; Berry--Esseen not
-formalized. The exact tilted transfer and interior minimizer are
-kernel-checked:\par
+formalized, but the sharp full-support order and interior local
+lower bound are now kernel-checked:\par
 \LeanProof{OneSidedExactRate}{boundary_exact}\par
 \LeanProof{ExactMLSharpUpper}{full_support_pair_upper}\par
 \LeanProof{ExactMLSharpUpper}{full_support_family_upper}\par
 \LeanProof{ExactMLSharpUpper}{noisy_failure_sharp_upper}\par
 \LeanProof{ExactMLIntervalUpper}{finite_iid_interval_upper}\par
+\LeanProof{ExactMLIntervalLower}{finite_iid_interval_lower}\par
+\LeanProof{ExactMLSharpLower}{interior_pair_lower}\par
+\LeanProof{ExactMLSharpLower}{full_support_family_order}\par
 \LeanProof{ExactMLPrefactorTransfer}{lower_from_interval}\par
 \LeanProof{ExactMLPrefactorTransfer}{upper_from_intervals}\par
 \LeanProof{ExactMLBoundaryTilt}{positive_drift_boundary_bounds}\par
 \LeanProof{ExactMLInteriorTilt}{full_support_interior}\\
+
+\addlinespace
+The identifiable clean truth $\texttt{AAAAC}$ has strict ML
+failure $13/25$ at two reads and $71/125$ at three, against the
+complete same-length family (Proposition~\ref{prop:clean-known-nonmonotone}).
+& \LedgerStatus{prop-clean-known-nonmonotone}{kernel}; actual
+genome likelihood and all same-length nonrotations.\par
+\LeanProof{CleanAAAACExactRisk517}{identifiable}\par
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_two}\par
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_three}\par
+\LeanProof{CleanAAAACExactRisk517}{nonmonotone}\\
+
+\addlinespace
+For identifiable truths and informative interior substitution noise,
+the strict ML error has sharp order $b_*^n/\sqrt{n+1}$.
+& \LedgerStatus{noisy-sharp-error-order}{kernel}; matching bounds
+on the actual complete known-length family.\par
+\LeanProof{Headlines}{noisy_sharp_error_order}\par
+\LeanProof{ExactMLSharpLower}{noisy_failure_sharp_order}\\
 
 \addlinespace
 The identifiable noisy truth $\texttt{AC}$ has strict ML error

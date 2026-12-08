@@ -1,5 +1,6 @@
 import AssemblyP1.GenomeAverageOptimality
 import AssemblyP1.NoisyRecovery
+import AssemblyP1.ExactMLSharpLower
 import AssemblyP1.ExactMLSupportUnion
 import AssemblyP1.StructuralLengthIdentifiability
 import AssemblyP1.ExactLengthCriteria
@@ -1848,5 +1849,20 @@ theorem noisy_decay_rate :
       exact le_min (NoisyReadModel.failureProbability_le_one ε h0 h1 S L R n)
         (NoisyRecovery.failure_le ε h0 h1 he S L (by omega) R hi n)
     · exact NoisyRecovery.failure_eq_one ε h0 h1 S L R
+
+/-- Matching sharp prefactors for the actual known-length noisy strict-ML
+error at a fixed informative interior substitution rate. -/
+theorem noisy_sharp_error_order (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 < ε) (h1 : ε < 1)
+    (hne : ε ≠ 3/4) (hf : spectrumFibreCard S L = 1) :
+    ∃ q₀ ∈ NoisyRecovery.alternatives ε S L,
+      (∀ q ∈ NoisyRecovery.alternatives ε S L,
+        optimalMoment (noisyLaw ε S L) q ≤ optimalMoment (noisyLaw ε S L) q₀) ∧
+      ∃ c C : ℝ, 0 < c ∧ 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+        c * (optimalMoment (noisyLaw ε S L) q₀)^n / Real.sqrt ((n:ℝ)+1) ≤
+          R.failureProbability n ∧
+        R.failureProbability n ≤ C * (optimalMoment (noisyLaw ε S L) q₀)^n /
+          Real.sqrt ((n:ℝ)+1) :=
+  ExactMLSharpLower.noisy_failure_sharp_order ε h0 h1 hne S L R hf
 
 end AssemblyP1.Headlines
