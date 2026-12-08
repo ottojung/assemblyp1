@@ -1524,7 +1524,7 @@ theorem succWalk_bound
     {j i : Fin arcs.size} {n : Nat}
     (hseed : wordAt arcs j ∈ seedF L E)
     (hs : succWalkArr arcs n (some j) = some i) :
-    n < arcs.size + 1 := by
+    n < arcs.size := by
   have hcard : E.card = arcs.size := by
     rw [hE, List.toFinset_card_of_nodup hnodup, List.length_map,
       Array.length_toList]
