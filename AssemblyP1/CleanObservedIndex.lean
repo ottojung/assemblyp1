@@ -139,6 +139,62 @@ theorem sample_edges_support (x : Fin a → DNARead L) (y : Fin b → DNARead L)
     obtain ⟨e,he⟩ := first_present x y z i
     exact ⟨e,(edges_mem _ (build_valid _) x _ e).mpr ⟨⟨i,rfl⟩,he⟩⟩
 
+/-- Even different payloads cannot produce duplicate word types.
+The unique terminal ID forces both occurrences to the same array cell. -/
+theorem edges_pairwise (d : Dictionary) (hd : d.Valid)
+    (x : Fin a → DNARead L) :
+    (edges d x).Pairwise (fun p q => p.1≠q.1) := by
+  unfold edges
+  rw [List.pairwise_filterMap,List.pairwise_iff_getElem]
+  intro i j hi hj hij p hp q hq heq
+  obtain ⟨w,e⟩ := p
+  obtain ⟨v,f⟩ := q
+  change w=v at heq
+  subst v
+  change (edgeCells d x).toList[i]=some (w,e) at hp
+  change (edgeCells d x).toList[j]=some (w,f) at hq
+  have hi' : i < d.next := by simpa [edgeCells] using hi
+  have hj' : j < d.next := by simpa [edgeCells] using hj
+  have hgeti : (edgeCells d x)[i]! = some (w,e) := by
+    rw [getElem!_pos (edgeCells d x) i (by simpa using hi),←Array.getElem_toList]
+    exact hp
+  have hgetj : (edgeCells d x)[j]! = some (w,f) := by
+    rw [getElem!_pos (edgeCells d x) j (by simpa using hj),←Array.getElem_toList]
+    exact hq
+  obtain ⟨_,he,hei⟩ := (edgeCells_at d hd x i hi' w e).mp hgeti
+  obtain ⟨_,hf,hfj⟩ := (edgeCells_at d hd x j hj' w f).mp hgetj
+  have hh := Option.some.inj (he.symm.trans hf)
+  subst f
+  omega
+
+theorem edge_words_nodup (d : Dictionary) (hd : d.Valid)
+    (x : Fin a → DNARead L) :
+    ((edges d x).map Prod.fst).Nodup := by
+  rw [List.nodup_iff_pairwise_ne,List.pairwise_map]
+  exact edges_pairwise d hd x
+
+theorem sample_edges_finset (x : Fin a → DNARead L) (y : Fin b → DNARead L)
+    (z : Fin c → DNARead L) :
+    ((edges (build (sampleRecords x y z)) x).map Prod.fst).toFinset =
+      observedSupport L a x := by
+  classical
+  ext w
+  rw [List.mem_toFinset,List.mem_map,←sample_edges_support x y z w]
+  constructor
+  · rintro ⟨⟨v,e⟩,hm,rfl⟩
+    exact ⟨e,hm⟩
+  · rintro ⟨e,he⟩
+    exact ⟨(w,e),he,rfl⟩
+
+theorem sample_edges_card (x : Fin a → DNARead L) (y : Fin b → DNARead L)
+    (z : Fin c → DNARead L) :
+    (edges (build (sampleRecords x y z)) x).length=(observedSupport L a x).card := by
+  classical
+  rw [←sample_edges_finset x y z,List.toFinset_card_of_nodup
+    (edge_words_nodup _ (build_valid _) x),List.length_map]
+
+#print axioms edge_words_nodup
+#print axioms sample_edges_card
 #print axioms edgeRecords_consistent
 #print axioms edgeCells_at
 #print axioms edges_mem
