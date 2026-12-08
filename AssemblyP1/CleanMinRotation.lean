@@ -16,7 +16,8 @@ length-`L` circular window, not an arbitrary classical choice and not an
 This module implements Booth's two-candidate elimination over the actual
 indexed genome (`Fin h → DNA`, i.e. `D.sym`) with fuel `3 * h`:
 
-* one letter comparison per step, so at most `3 * h` comparisons (`booth_done`);
+* at most two letter comparisons per step, at most `3 * h` steps
+  (`booth_done`), and at most `6 * h` comparisons (`booth_comps_linear`);
 * the returned index is the least rotation (`booth_minimal`);
 * when `L ≤ h` its first `L` letters are the least circular `L`-window
   (`booth_window_least`), hence a linear-time canonical no-junction choice.
@@ -90,7 +91,8 @@ instance {h : ℕ} (st : State) : Decidable (done (h := h) st) := by
   unfold done
   infer_instance
 
-/-- One Booth step: a single letter comparison decides. On a full match
+/-- One Booth step: equality and, only if unequal, a strict letter comparison.
+On a full match
 (`k + 1 = h`) the larger index is discarded beyond `h` (same minimal value
 kept), so termination is always via `i ≥ h ∨ j ≥ h`; `k` never reaches `h`. -/
 def next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State) : State :=
@@ -194,10 +196,64 @@ theorem booth_done {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) :
       have h0 : measure init = 1 := rfl
       omega
 
-/-- Explicit linear comparison count. -/
-def boothComps (h : ℕ) : ℕ := 3 * h
+/-- The equality test in `next` is always evaluated, and its strict
+comparison is evaluated exactly when the two letters differ. -/
+def stepComparisons {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
+    (st : State) : ℕ :=
+  if get s hpos st.i st.k = get s hpos st.j st.k then 1 else 2
 
-theorem booth_comps_linear (h : ℕ) : boothComps h = 3 * h := rfl
+theorem stepComparisons_le {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
+    (st : State) : stepComparisons s hpos st ≤ 2 := by
+  unfold stepComparisons
+  split <;> omega
+
+/-- Instrument the actual loop with a comparison count. In particular,
+this counts no comparisons for an already terminated state. -/
+def loopCounted {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) :
+    ℕ → State → State × ℕ
+  | 0, st => (st, 0)
+  | fuel + 1, st =>
+    if _ : done (h := h) st then (st, 0)
+    else
+      let r := loopCounted s hpos fuel (next s hpos st)
+      (r.1, stepComparisons s hpos st + r.2)
+
+theorem loopCounted_state {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
+    (fuel : ℕ) (st : State) :
+    (loopCounted s hpos fuel st).1 = loop s hpos fuel st := by
+  induction fuel generalizing st with
+  | zero => rfl
+  | succ k ih =>
+    simp only [loopCounted, loop]
+    split_ifs <;> simp [ih]
+
+theorem loopCounted_le {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
+    (fuel : ℕ) (st : State) :
+    (loopCounted s hpos fuel st).2 ≤ 2 * fuel := by
+  induction fuel generalizing st with
+  | zero => simp [loopCounted]
+  | succ k ih =>
+    simp only [loopCounted]
+    split_ifs
+    · simp
+    · have hstep := stepComparisons_le s hpos st
+      have hrest := ih (next s hpos st)
+      dsimp only
+      omega
+
+/-- The comparison count follows the concrete run, not a postulated
+linear cost function. Each comparison requires at most two letter accesses. -/
+def boothComps {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) : ℕ :=
+  (loopCounted s hpos (3 * h) init).2
+
+theorem booth_comps_linear {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) :
+    boothComps s hpos ≤ 6 * h := by
+  unfold boothComps
+  have hbound := loopCounted_le s hpos (3 * h) init
+  omega
+
+#print axioms loopCounted_state
+#print axioms booth_comps_linear
 
 /-! ## Lex helpers: `take` preserves `≤` -/
 
