@@ -38,9 +38,41 @@
 .bio-deck button:focus-visible { outline:2px solid #48d3ae; outline-offset:3px; }
 .bio-deck .bio-hero { margin:22px 0; }
 .bio-deck h1 { font-weight:650; }
-.bio-deck.cover h1 { font-size:54px; max-width:780px; }
+/* Keep the long noise-reliability question on one line on this slide only. */
+.bio-deck:has(.noise-exponential) h1 { font-size:32px; white-space:nowrap; }
+/* Opening slide only: a quiet, centered title with a clear type hierarchy. */
+.slidev-layout.bio-deck.cover {
+  text-align:center;
+  background:radial-gradient(ellipse at 50% 43%, #18364b 0%, #102334 70%);
+}
+.bio-deck.cover h1 {
+  font-size:48px; line-height:1.16; font-weight:650;
+  max-width:none; white-space:nowrap; margin:0 auto 18px;
+  letter-spacing:-.025em;
+}
+.bio-deck.cover h1::before {
+  content:""; display:block; width:48px; height:3px;
+  border-radius:2px; background:#48d3ae; margin:0 auto 28px;
+}
+.bio-deck.cover h3 {
+  font-size:21px; line-height:1.4; font-weight:400;
+  color:#b8cbd9; margin:0 auto;
+}
+.bio-deck.cover .bio-cover-date {
+  font-size:15px; line-height:1.4; font-weight:400;
+  color:#a9bed0; margin:25px auto 0;
+}
 
 /* Animation buttons (and their caption) sit at the bottom of the slide. */
 .slidev-layout.bio-deck { position:relative; }
 .bio-deck .anim-dock { position:absolute; left:0; right:0; bottom:14px; text-align:center; }
 .bio-deck .anim-dock > p, .bio-deck .anim-dock > .caption, .bio-deck .anim-dock > .explanation, .bio-deck .anim-dock > .message { margin:0 0 8px!important; min-height:0; }
+
+
+/* Animation controls are presenter tools, not the audience-facing content. */
+.bio-deck .anim-dock button {
+  font-size:7.5px; line-height:1.1; min-height:13px;
+  padding:2px 5px; border-radius:3px;
+}
+.bio-deck .anim-dock .actions, .bio-deck .controls.anim-dock { gap:4px; }
+.bio-deck .anim-dock button:focus-visible { outline-offset:2px; }

@@ -19,7 +19,7 @@ layout: cover
 
 ### From joining reads to the limits of reconstruction
 
-AssemblyP1 · December 6, 2026
+<p class="bio-cover-date">December 6, 2026</p>
 
 <HomeLink label="Choose another audience" />
 
@@ -111,49 +111,28 @@ to span a repeat and both flanks, so the reads fit two different pairings
 of left and right flanks. The two stackings shown, AACGT and AACGA, share
 the left flank AAC and differ in the right flank. AACGT is in the genome;
 AACGA is not (the true genome ACGTACGA is the only length-8 circle that
-fits all the reads), but overlaps alone cannot tell them apart. A read that spans the whole
-ACG repeat and its two flanks would decide between them.
--->
+fits all the reads), but the selected local overlaps cannot tell them apart.
+A read that spans the whole ACG repeat and its two flanks would decide
+between these local pairings.
 
----
-
-# Is the problem the algorithm—or the reads?
-
-<section class="bio-split">
-  <section>
-    <BioCircle genome="ACGTTGCA" label="One genome" :length="2" />
-  </section>
-  <section>
-    <h3>When the evidence is sufficient…</h3>
-    <p>Cover the sequence.</p>
-    <p>Connect the overlaps.</p>
-    <p>Bridge the repeats that might confuse us.</p>
-    <p><strong>Then overlap assembly can reconstruct the genome.</strong></p>
-  </section>
-</section>
-
-**But if reads cannot resolve a repeat, could *any* method reconstruct the truth?**
-
-<!--
-The circle on the left illustrates the simple unique-overlap case:
-its circular length-two windows are distinct, and complete length-three
-reads force its spelling. Not-So-Greedy's 2016 sufficient guarantee
-requires specific coverage and repeat-bridging conditions.
-Do not claim every repeated region makes assembly impossible:
-some repeats are bridged, while an unresolved repeat can produce
-multiple candidate spellings. This question motivates looking beyond
-one efficient algorithm to the best statistical decision rule.
+Explain aloud: with sufficient coverage and the required repeat bridging,
+Not-So-Greedy has a reconstruction guarantee under its stated conditions.
+Not every unbridged repeat makes the entire genome ambiguous: other reads
+or the known genome length can sometimes rule out a local alternative,
+as in this example. Ask whether a method using all the reads together
+can do better when the local overlaps are inconclusive. This motivates
+the maximum-likelihood benchmark on the next slide.
 -->
 
 ---
 
 # The theoretical benchmark: maximum likelihood
 
-Imagine considering **every possible genome** and choosing the one that best explains the reads. This is our theoretical benchmark.
-
 <BioSequencing likelihood />
 
 <!--
+Imagine considering every possible genome and choosing the one that best explains the reads. This is our theoretical benchmark.
+
 This is the statistical benchmark, not a claim that exhaustive search
 is a practical lab assembler. With a uniform prior on fixed-length
 rotation classes and zero-one reconstruction loss, an ML maximizer
@@ -211,11 +190,11 @@ genome has higher finite-sample likelihood.
 
 # Let's test that prediction
 
-Both candidates have eight bases. Every read has length three.
-
 <BioLikelihood />
 
 <!--
+Both candidates have eight bases. Every read has length three.
+
 Paper §3 same-length oriented historical counterexample. Draw six reads into the center,
 one of each truth type. The final two AAA reads tilt the result. The final
 ratio is exactly 2. All truth read types are observed; historical matched-string
@@ -300,32 +279,41 @@ reads; not indels, platform-specific errors, or unknown error rates.
 <BioNoiseSignal />
 
 <!--
-The x-axis is reads sequenced. The y-axis is the probability that the
-maximum-likelihood reconstruction is uniquely the correct genome,
-across repeated independent sequencing experiments.
-Begin at 0%: success rises toward 100%, meaning error probability
-decays exponentially. Increase the uniform-randomization slider:
-at every q<1 the curve still approaches 100% exponentially, but
-more slowly, requiring more reads. The default 0–200 read view
-makes the chance of success at the same sequencing coverage directly
-comparable as noise changes. The “Expanded view” button stretches
-the horizontal axis to reveal the exponential rise at high noise,
-without changing either underlying probability function.
-At q=1 all genomes have identical read laws, so no unique decision is
-possible. The curves are not simulated. They are the proven Hellinger
-guarantee, averaged over all circular genomes of length 8 with reads of
-length 3 (each rotation class weighted by its number of strings). For a
-true genome S, failure of strict maximum likelihood is at most the sum,
-over every other circular genome D of the same length, of rho^n, where
-rho is the Hellinger affinity of the two noisy read laws; the plotted
-curve is one minus that bound, averaged, and is a guaranteed lower bound
-on success. About 11% of these genomes have a twin with identical read
-statistics, so no number of reads identifies them and the average tops
-out near 89%. Without noise the average guarantee passes 80% by 24 reads;
-at 20% randomization the guarantee is near its ceiling around 115 reads,
-at 50% around 670, and at 90% it needs roughly 750,000.
-The script scripts/gen-noise-bound-table.mjs regenerates the table.
-The previous noisy sequencing slide provides the model context.
+The x-axis is reads sequenced. The vertical axis is the logarithmic
+upper bound on reconstruction error, averaged over all length-eight
+genomes. The error event is a distinguishable candidate tying or beating
+the true genome; genomes with the same clean read law are valid ties.
+Every downward grid step means a tenfold reduction in the error bound.
+A straight descending line on this scale is exponential decay. The
+finite-family average is a mixture of rates and is not exactly a single
+exponential; the eventual tail is governed by the hardest alternatives.
+Start with 20% randomization to compare it with the clean curve.
+The bound reaches 1% at 42 reads without noise, 115 at 20%, 670 at 50%,
+and about 670,000 at 90%. Exponential convergence does not imply a
+large exponent; very high noise can make the convergence extremely slow.
+The plotted values are bounds, not observed error rates.
+
+For q<1, independent uniform randomization preserves the distinctness of
+clean read laws. For each truth law p, sum rho(p_q,d_q)^n over the other
+distinct clean read laws d, using their noisy Hellinger affinities rho.
+The union bound gives success >= max(0,1-sum). This is the finite-family
+Hellinger likelihood bound applied to one representative per read law.
+The curves average over all 4^8 length-eight genome strings (read length 3),
+weighting rotation classes by orbit size. The 8,230 rotation classes
+have 7,756 distinct read laws. The guarantee tends to 100% for every
+q<1, with a slower convergence at higher randomization.
+At q=1 every noisy law is identical: all clean-law classes tie, so
+the strict correct-class guarantee is zero. This is not a claim that
+random guessing has zero probability of success.
+The fixed view compares equal coverage over 238 reads, the clean
+curve’s first tabulated 0.01% error threshold; expanded view extends the
+axis exactly to the first tabulated count with an error bound at or
+below 0.01% for the selected noise level. At 100% randomization no
+such count exists, so the expanded axis uses a fallback range.
+Curves stop at the visible floor; this is
+not a plateau. The table is theoretical numerical evaluation, not
+simulation; plotted lines connect tabulated upper bounds as a visual
+guide, and do not assert interpolated guarantees. See scripts/gen-noise-bound-table.mjs.
 -->
 
 ---
