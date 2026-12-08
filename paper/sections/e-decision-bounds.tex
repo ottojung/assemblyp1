@@ -308,8 +308,16 @@ The positive-drift boundary matching bounds are checked in
 The existence of a positive centered minimizing tilt for distinct
 full-support laws is checked in
 \LeanProof{ExactMLInteriorTilt}{full_support_interior}.
-The Berry--Esseen estimate and its asymptotic consequences here
-are a paper proof, not a completed end-to-end Lean proof.
+For full-support laws, the square-root upper bound is independently
+kernel-checked without Berry--Esseen: a two-symbol fair-coin component
+gives an interval concentration bound of order $1/\sqrt{n+1}$,
+and the tilted geometric sum transfers it to the original law.
+See \LeanProof{ExactMLIntervalUpper}{finite_iid_interval_upper},
+\LeanProof{ExactMLSharpUpper}{full_support_pair_upper}, and
+\LeanProof{ExactMLSharpUpper}{full_support_family_upper}.
+The matching lower bound and the remaining support-sensitive
+asymptotic claims still use the analytical Berry--Esseen argument,
+not a completed end-to-end Lean proof.
 
 \begin{remark}[Exact finite-$n$ sample size for one explicit family]
 \label{rem:minimax-sample-size}

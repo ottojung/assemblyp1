@@ -256,9 +256,11 @@ $0<\varepsilon<1$ with $\varepsilon\ne 3/4$, all competitors
 have distinct-from-truth, full-support noisy read laws. Hence the
 sharp fixed-truth order is $\Theta(b_*^n/\sqrt n)$ by
 Proposition~\ref{prop:sharp-prefactor}, where $b_*$ is the exact
-failure base. This refinement is presently an analytical result;
-its tilted-law identities and transfer bounds are verified in Lean,
-but the local normal approximation is not yet formalized. At
+failure base. The upper bound
+$C b_*^n/\sqrt{n+1}$ is kernel-checked for the complete same-length
+competitor family in \LeanProof{ExactMLSharpUpper}{noisy_failure_sharp_upper}.
+The matching lower bound is an analytical result; its local normal
+approximation is not yet formalized. At
 $\varepsilon=1$ the support-sensitive cases of the proposition
 must be used instead.
 
