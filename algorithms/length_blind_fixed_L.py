@@ -19,7 +19,7 @@ from collections import defaultdict, deque
 from fractions import Fraction
 from functools import lru_cache
 from itertools import product
-from math import isqrt
+from math import gcd, isqrt
 
 DNA = "ACGT"
 
@@ -242,6 +242,60 @@ def compressed_singleton(c: tuple[int, ...], L: int) -> bool:
             q.append(u)
     v = next(iter(out))
     return len(out[v]) == 2 and out[v] == inc[v] and min(arcs[i][2] for i in out[v]) == 1
+
+
+def best_singleton(c: tuple[int, ...], L: int) -> bool:
+    """Exact fixed-L factorial-free BEST validator.
+
+    The integer comparison is the weighted type-arborescence sum
+    versus the product of capacities at forced vertices, as in
+    SingletonBESTValidation.lean. Enumerating type choices costs a
+    constant depending on L, not on genome length. In particular
+    we never enumerate copies of a repeated read type.
+    """
+    if len(c) != 4**L or not is_positive_balanced_connected(c, L):
+        return False
+    if gcd(*c) != 1:
+        return False
+    ep = endpoints(L)
+    outs = defaultdict(list)
+    for i, k in enumerate(c):
+        if k:
+            outs[ep[i][0]].append(i)
+    if any(len(es) > 2 or (len(es) == 2 and min(c[e] for e in es) != 1)
+           for es in outs.values()):
+        return False
+    root = min(outs)
+    vertices = tuple(sorted(v for v in outs if v != root))
+    forced = 1
+    for es in outs.values():
+        if len(es) == 1:
+            forced *= c[es[0]]
+    total = 0
+    for edges in product(*(outs[v] for v in vertices)):
+        succ = {v: ep[e][1] for v, e in zip(vertices, edges)}
+        # Each selected path must reach the root, excluding cycles.
+        reached = {root}
+        good = True
+        for v in vertices:
+            path = set()
+            while v not in reached:
+                if v in path:
+                    good = False
+                    break
+                path.add(v)
+                v = succ[v]
+            if not good:
+                break
+            reached.update(path)
+        if good:
+            weight = 1
+            for e in edges:
+                weight *= c[e]
+            total += weight
+            if total > forced:
+                return False
+    return total == forced
 
 
 @lru_cache(maxsize=32)
@@ -506,7 +560,7 @@ def assemble_histogram(counts, L: int, epsilon, confidence_bits: int | None = No
         c = tuple(_round(h*x) if i in E else 0 for i,x in enumerate(phat))
         if sum(c)!=h or min(c)<0 or (aware and any(c[i]==0 for i in E)):
             continue
-        if not compressed_singleton(c,L):
+        if not best_singleton(c,L):
             continue
         nums = candidate_numerators(c,L,e)
         if not aware and {i for i,x in enumerate(nums) if x} != observed:

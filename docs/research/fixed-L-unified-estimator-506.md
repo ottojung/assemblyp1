@@ -255,3 +255,40 @@ of fixed-L-pointwise-reliability-506.md, not literally the interval generator
 in section 2 above. Both have input-linear fixed-L runtime and the same
 statistical order. The noisy confidence-aware path implements the interval
 generator.
+
+### Clean implementation mapping
+
+The reference implementation deliberately uses the clean branch of the
+pointwise-reliability construction: all coordinates are rounded, the cap
+is L+floor(n^(2/5)), and candidates must match observed support.
+Its finite-sample and exact asymptotic guarantees are justified by
+fixed-L-pointwise-reliability-506.md. The alternative clean interval
+algorithm above has the same stated guarantees but is not the exact code.
+The verified clean_same_support_gap and clean_support_selection_bound
+in SingletonLengthSeparation and UnknownLengthSelection require no
+candidate length ceiling on the exact-support event.
+
+### Direct factorial-free validation (round 13)
+
+The reference estimator now uses best_singleton rather than compressed_singleton.
+The direct BEST criterion has a kernel-checked equivalence on actual genome
+spectra in SingletonBESTValidation.primitive_singleton_iff_validator:
+gcd one, at most two outgoing positive types with one light when two,
+and treeCount equal to the product of capacities of vertices with exactly
+one outgoing type. This follows by cancelling factorials in the existing
+BEST formula. The weighted type-tree sum enumerates at most two choices
+per nonroot active vertex, tests that all paths reach the root, and sums
+products of selected capacities. For fixed L the number of choices is a
+constant independent of genome length. All integer products have O_L(log G)
+bits. Even elementary Euclidean gcd costs O_L(log G) word operations per
+candidate, so the previous O(n+1) word-RAM bound survives the change.
+Balance and weak connectivity of the active graph give realizability by
+a circular Euler spelling. The implementation of this graph check and
+tree enumeration has not been transported into Lean.
+
+The direct validator agrees with the complete circular fibre census and
+the old compressed validator on 11,116 bounded spectra, and accepts nine
+valid spectra with counts up to 10^100 without factorial evaluation.
+All 50 existing population-histogram estimator cases pass after switching.
+The compressed-cactus result remains important for the asymptotic ray
+classification, but is no longer a dependency of finite-sample validation.
