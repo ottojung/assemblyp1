@@ -168,6 +168,59 @@ theorem same_composition_tail (S : Genome α) (L m : ℕ)
     simp only [hr,ite_false]
     split_ifs <;> linarith
 
+/-- Unconditional iid shortcut error bound, using the first read
+as anchor and the remaining m independent reads as comparisons. -/
+theorem rotation_shortcut_tail (S : Genome α) (L m : ℕ)
+    (hL : 0<L) (hLG : L<S.len) (hp : PopulationReduction.IsPrimitive S.sym) :
+    eventProb (circularReadPMF S L) (1+m)
+      (fun r => ∀ i : Fin m, RotEquiv hL (r (Fin.natAdd 1 i)) (r (Fin.castAdd m 0)))
+      ≤ (1-1/(S.len:ℝ))^m := by
+  classical
+  let p := circularReadPMF S L
+  let b := (1-1/(S.len:ℝ))^m
+  have hbound (u : Fin L → α) :
+      eventProb p m (fun r => ∀ i, RotEquiv hL (r i) u) ≤ b := by
+    have hm := same_composition_tail S L m hL hLG hp u
+    refine le_trans ?_ hm
+    unfold eventProb
+    apply Finset.sum_le_sum
+    intro r _
+    by_cases hr : ∀ i, RotEquiv hL (r i) u
+    · have hh : ∀ i, ∀ a, composition (r i) a=composition u a :=
+        fun i a => rot_preserves_composition hL _ _ (hr i) a
+      rw [ite_eq_left hr,ite_eq_left hh]
+    · rw [ite_eq_right hr]
+      split_ifs
+      · exact tupleLikelihood_nonneg p m r (circularReadPMF_isPmf S L).1
+      · exact le_refl _
+  have hs := CleanSplitProbability.eventProb_split p 1 m
+    (fun a r => ∀ i, RotEquiv hL (r i) (a 0))
+  have hsplit : eventProb p (1+m)
+      (fun r => ∀ i : Fin m, RotEquiv hL (r (Fin.natAdd 1 i)) (r (Fin.castAdd m 0))) =
+      ∑ a : Fin 1 → (Fin L → α), tupleLikelihood p 1 a *
+        eventProb p m (fun r => ∀ i, RotEquiv hL (r i) (a 0)) := by
+    convert hs using 1
+    · unfold eventProb
+      apply Finset.sum_congr rfl
+      intro r _
+      split_ifs <;> rfl
+    · apply Finset.sum_congr rfl
+      intro a _
+      congr 1
+      unfold eventProb
+      apply Finset.sum_congr rfl
+      intro r _
+      split_ifs <;> rfl
+  change eventProb p (1+m) _ ≤ b
+  rw [hsplit]
+  calc
+    _ ≤ ∑ a : Fin 1 → (Fin L → α), tupleLikelihood p 1 a * b :=
+      Finset.sum_le_sum (fun a _ => mul_le_mul_of_nonneg_left
+        (hbound (a 0)) (tupleLikelihood_nonneg p 1 a (circularReadPMF_isPmf S L).1))
+    _ = b := by rw [← Finset.sum_mul, sum_tupleLikelihood,
+      (circularReadPMF_isPmf S L).2, one_pow, one_mul]
+
+#print axioms rotation_shortcut_tail
 #print axioms rot_preserves_composition
 #print axioms consecutive_comp
 #print axioms distinct_window_compositions
