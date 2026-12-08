@@ -138,3 +138,37 @@ composition of the verified component inequalities, not the
 sharp Gaussian minimax constant. Deterministic implementation
 certification of generation, validation, score intervals and
 spelling remains distinct from the probability argument.
+
+## Round 13: composed exact interval selector
+
+The candidate-certificate worker's FixedLUnifiedCandidate.lean passes the
+targeted build. For a histogram within u<=1/(10G) of the clean law, it
+verifies the threshold support, min-mass perturbation, the length interval
+containing G and contained in lengths below 2G, and exact nearest-integer
+rounding at G.
+
+FixedLSelector.lean now defines an exact mathematical selector. Each
+finite candidate length has one chosen spelling of the rounded masked
+spectrum, if such a primitive singleton spelling exists and gives positive
+mass to every observed type. A finite argmax of their log scores selects
+the result. At any given length all candidate spellings have the same
+law, so their choice does not affect the comparison. On the inverse-good
+event the truth belongs to this class and all selected candidates have
+length <2G. For cap H>=G, theorem intervalML_bound proves
+
+    P(error) <= 2D exp(-2 n lambda^(2L) u^2)
+        + 2D exp(-n lambda^(2L)/(64 D B^4)).
+
+Here D=4^L, G<=B, u>0, u<=1/(10G), and epsilon!=3/4.
+The bound uses no candidate-output certificate as a hypothesis.
+The selector receives H, not the analysis ceiling B; H can be computed
+from n and L as in the reference code. The choice of H and u under
+explicit sample-size conditions still needs a formal corollary.
+
+This mathematical selector uses classical choice and exact real
+logarithms. The word-RAM algorithm and its numerical-score error
+guarantee are distinct implementation obligations. On the good event
+the exact interval generator agrees at the truth and has the same
+length cap as the reference; the mathematical specification need not
+enforce every additional early rejection used in Python. No claim of
+an executable Lean runtime is made.
