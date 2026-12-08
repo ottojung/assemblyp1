@@ -282,4 +282,73 @@ theorem pairwise_exp_of_gap {W : Type} [Fintype W] (p q : W → ℝ)
 #print axioms minimum_positive_mass
 #print axioms equal_law_rotation
 #print axioms noisy_pair_separation
+
+/-- Far longer same-support competitors are separated at the stronger
+linear-inverse scale. Unlike a false uniform unknown-length gap, this
+uses the exact support restriction of the clean estimator. -/
+theorem clean_far_same_support_gap (S D : DNAGenome) (L : ℕ)
+    (hL : 2 ≤ L) (hpD : D.IsPrimitive) (hfD : spectrumFibreCard D L=1)
+    (hfar : 2*S.len ≤ D.len)
+    (hsupp : ∀ w, 0 < readLaw D L w → 0 < readLaw S L w) :
+    1/(32*(S.len:ℝ)) ≤ 1-hellinger (readLaw S L) (readLaw D L) := by
+  obtain ⟨⟨w,hw,he⟩,_⟩ := minimum_positive_mass D L hL hpD hfD
+  have hps := positive_mass_lower S L w (hsupp w hw)
+  have hs := Real.sqrt_le_sqrt hps
+  have hfarR : (2:ℝ)*(S.len:ℝ) ≤ D.len := by exact_mod_cast hfar
+  have hb : 1/(D.len:ℝ) ≤ (1/2:ℝ)*(1/(S.len:ℝ)) := by
+    rw [show (1/2:ℝ)*(1/(S.len:ℝ))=1/(2*(S.len:ℝ)) by ring]
+    exact (div_le_div_iff_of_pos_left (by norm_num) (len_pos D)
+      (mul_pos (by norm_num) (len_pos S))).mpr hfarR
+  let a := Real.sqrt (1/(S.len:ℝ))
+  let b := Real.sqrt (1/(D.len:ℝ))
+  have ha : 0≤a := Real.sqrt_nonneg _
+  have hb0 : 0≤b := Real.sqrt_nonneg _
+  have ha2 : a^2=1/(S.len:ℝ) := Real.sq_sqrt (by positivity)
+  have hb2 : b^2=1/(D.len:ℝ) := Real.sq_sqrt (by positivity)
+  have hab : b≤(3/4:ℝ)*a := by
+    apply le_of_sq_le_sq _ (by positivity)
+    nlinarith [show (0:ℝ)≤1/(S.len:ℝ) by positivity]
+  have hd : (1/4:ℝ)*a ≤ Real.sqrt (readLaw S L w)-b := by
+    change a≤Real.sqrt (readLaw S L w) at hs
+    linarith
+  have hsq := pow_le_pow_left₀ (show (0:ℝ)≤(1/4:ℝ)*a by positivity) hd 2
+  have hh := coordinate_hellinger (readLaw S L) (readLaw D L)
+    (circularReadPMF_isPmf S L) (circularReadPMF_isPmf D L) w
+  rw [he] at hh
+  change (1/2:ℝ)*(Real.sqrt (readLaw S L w)-b)^2≤_ at hh
+  have harg : (1/2:ℝ)*((1/4:ℝ)*a)^2=1/(32*(S.len:ℝ)) := by
+    rw [mul_pow,ha2]
+    ring
+  rw [← harg]
+  exact (mul_le_mul_of_nonneg_left hsq (by norm_num)).trans hh
+
+/-- The clean promise class with the truth's support admits a uniform
+cubic separation against competitors of arbitrary genome length.
+Only the truth length is bounded. -/
+theorem clean_same_support_gap (S D : DNAGenome) (L B : ℕ) (hL : 2≤L)
+    (hpS : S.IsPrimitive) (hfS : spectrumFibreCard S L=1)
+    (hpD : D.IsPrimitive) (hfD : spectrumFibreCard D L=1)
+    (hS : S.len≤B) (hr : ¬IsRotation D S)
+    (hsupp : ∀ w, 0<readLaw D L w → 0<readLaw S L w) :
+    1/(64*(B:ℝ)^3) ≤ 1-hellinger (readLaw S L) (readLaw D L) := by
+  by_cases hb : D.len≤2*B
+  · have h := clean_ceiling_gap S D L (2*B) hL hpS hfS hpD hfD (by omega) hb hr
+    push_cast at h
+    convert h using 1
+    ring
+  · have hfar : 2*S.len≤D.len := by omega
+    have hh := clean_far_same_support_gap S D L hL hpD hfD hfar hsupp
+    have hBR : (S.len:ℝ)≤B := by exact_mod_cast hS
+    have hB1 : (1:ℝ)≤B := by exact_mod_cast (show 1≤B by have := S.len_pos; omega)
+    have hBpos : (0:ℝ)<B := lt_of_lt_of_le (len_pos S) hBR
+    apply le_trans _ hh
+    apply div_le_div_of_nonneg_left (by norm_num) (by have := len_pos S; positivity)
+    have hB2 : (B:ℝ)≤(B:ℝ)^2 := by nlinarith
+    have hB3 : (B:ℝ)^2≤(B:ℝ)^3 := by
+      nlinarith [mul_nonneg (sq_nonneg (B:ℝ)) (sub_nonneg.mpr hB1)]
+    linarith
+
+#print axioms clean_far_same_support_gap
+#print axioms clean_same_support_gap
+
 end AssemblyP1.SingletonLengthSeparation
