@@ -1,37 +1,34 @@
 \section{Introduction}
 \label{sec:intro}
 
-\subsection{Why maximum likelihood?}
+\subsection{Reconstruction as a statistical problem}
 
 Genome assembly aims to reconstruct a DNA sequence from shorter
 fragments, called reads. Many assembly algorithms look for overlaps
-between reads to infer how they fit together. Maximum likelihood (ML)
-approaches the problem differently: among the candidate genomes, it
-chooses one under which the observed reads are most probable.
+between reads to infer how they fit together. But even in the absence
+of sequencing errors, the observed reads may not uniquely determine
+the original genome. Rather than asking for a method that always
+reconstructs the genome correctly, we may therefore ask for one that
+maximizes the probability of doing so.
 
-Why study this method? Imagine an experiment in which one of finitely
-many equally likely genomes is selected, reads are generated from it,
-and an assembler attempts to recover the original genome. If we repeat
-this experiment, no reconstruction algorithm can achieve a higher
-average probability of recovering the entire genome correctly than
-exact maximum likelihood. The guarantee holds for any number of reads,
-even with sequencing errors, provided the likelihood uses the correct
-model of how the reads were generated. It also holds against randomized
-algorithms and algorithms with unlimited computing resources.
+Suppose the genome length is known and all genomes of that length are
+equally likely. An optimal reconstruction method is then maximum
+likelihood (ML): among the candidate genomes, it chooses one under
+which the observed reads are most probable. No other algorithm can
+achieve a higher average probability of reconstructing the entire
+genome correctly.
 
-This is a classical consequence of Bayesian decision theory
-\parencite{berger1985,lehmann1998}, not a claim of statistical novelty.
-We formalize it for circular genomes in
-Section~\ref{sec:bayes-rationale} and extend the result to the substitution
-model in Section~\ref{sec:noisy-reads}. It is an average guarantee over
-the possible truths and their reads, not a guarantee of success on every
-individual genome or sample. Nor does it say that finding the most likely
-genome is computationally easy.
+When the genome length is unknown, there is no uniform probability
+distribution over all possible genomes. Instead, we may specify a
+prior distribution and choose the genome that is most probable given
+the observed reads. This method is known as maximum a posteriori
+(MAP) estimation and generalizes maximum likelihood.
 
-This makes maximum likelihood a natural benchmark for assembly.
-Even the best possible method may fail when the reads contain too
-little information. We want to understand when maximum likelihood
-succeeds, why it fails, and what its success has to do with the
+These classical results from Bayesian decision theory
+\parencite{berger1985,lehmann1998} make ML and MAP natural benchmarks
+for genome assembly. Even these optimal methods may fail when the
+reads contain too little information. We want to understand when they
+succeed, why they fail, and what their success has to do with the
 structure of the genome.
 
 \subsection{The 2016 question}
