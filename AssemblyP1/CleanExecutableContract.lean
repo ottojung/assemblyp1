@@ -1,5 +1,6 @@
 import AssemblyP1.CleanEncodedSelection
 import AssemblyP1.CleanMinimaxResult
+import AssemblyP1.CleanCanonicalRepresentatives
 
 /-! Statistical interface for the executable main branch. The only
 implementation contracts are key-equivalent candidate generation and
@@ -18,8 +19,8 @@ open scoped Classical BigOperators
 
 abbrev MainRule := (L n t : ℕ) → Rule L (n/3) (n/3) (n-2*(n/3))
 
-noncomputable abbrev R (L : ℕ) := CleanSupportRepresentatives.RepFamily L
-noncomputable abbrev rep (L : ℕ) := CleanSupportRepresentatives.RepMap L
+noncomputable abbrev R (L : ℕ) := CleanCanonicalRepresentatives.family L
+noncomputable abbrev rep (L : ℕ) := CleanCanonicalRepresentatives.representative L
 
 def Contract (A : MainRule) : Prop :=
   ∀ L n t (ha : 0<n/3), 2≤L →
@@ -39,12 +40,12 @@ theorem main_error (A : MainRule) (hA : Contract A)
       (fun r => ¬IsRotation (runMain A L n t r) S)≤5*Real.exp (-(t:ℝ)) := by
   classical
   obtain ⟨near,large,hnr,hlr,hrule⟩ := hA L n t ha hL
-  have hbudget := CleanSupportRepresentatives.RepFamily_sum_le L _ S rfl hp hL hLG
+  have hbudget := CleanCanonicalRepresentatives.family_sum L S hp hL hLG
   have hh := guarded_key_rule_confidence S L n t ha hL hLG hp hf
     (CleanJunctionRepresentatives.card_edges_ge S L hp hLG) (R L) (rep L)
-    (CleanSupportRepresentatives.RepFamily_sub L _)
-    (CleanSupportRepresentatives.RepMap_count_one L _ S rfl hL hp hf)
-    (CleanSupportRepresentatives.RepMap_cover' L) (hbudget.trans (by omega))
+    (CleanCanonicalRepresentatives.family_sub L _)
+    (CleanCanonicalRepresentatives.family_count_one L S hL hp hf)
+    (CleanCanonicalRepresentatives.representative_cover L) (hbudget.trans (by omega))
     ht hn near large hnr hlr (provider L n) (A L n t) hrule (by
       intro x y D hD z hz
       apply provider_certified L n x y D z _ hz
