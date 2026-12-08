@@ -211,3 +211,19 @@ which cannot occur in a primitive full-length read (G=L).
 Hence always m<=floor(G/(L+1)). GGGTTT at L=2 attains
 the bound. The independent audit checked the improved inequalities
 on its extended bounded census. These are analytical results.
+
+## Round 15 verification update
+
+HeavyCycleExit.genome_unique_exit proves existence and uniqueness of
+a count-one non-cycle departure from every simple heavy cycle of an
+actual primitive singleton DNA spectrum. This permits a shorter proof
+of contiguity that does not require reversal: whenever a cycle window
+is followed by a non-cycle window, the latter is the unique exit.
+Cutting at its sole occurrence gives a terminal interval of cycle
+starts. HeavyCycleRun.genome_single_run verifies this interval, its
+exact length (the sum of the cycle edge multiplicities), its lower
+bound of two laps, and the periodic letter formula on the entire
+overlapping interval, including the last L-1 letters. The proof
+uses the additive ZMod model and transports the actual spectrum
+through mult_zWord, preserving all edge types. The incoming dual,
+packing bound, and lap modification invariance are separate obligations.
