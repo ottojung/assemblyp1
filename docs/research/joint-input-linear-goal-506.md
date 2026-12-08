@@ -1,73 +1,55 @@
-# Research refocus: total-input-linear, statistically optimal assembly
+# Controlling research plan: verified input-linear assembly at 0% and 5% noise
 
-Owner direction, December 8, 2026: "refocus the research on algorithms that
-have n*L as the input size, not just n. still, look for statistical optimality."
+Owner directive, December 8, 2026. Supersedes the earlier broad computational
+research agenda. Protect against scope creep.
 
-## Model and objectives
+## Four milestones (in order)
 
-Use the established issue #506 model: an oriented primitive circular DNA genome
-of unknown length G>=L>=2 with a singleton own-length complete-spectrum fibre.
-Branching is allowed. Observe n independent uniform-start reads, all of the
-same length L, under a known fixed rational symmetric substitution rate
-epsilon in [0,1], excluding the singular rate 3/4. Clean reads are included.
-The algorithm receives reads, L, the channel and, if necessary, confidence
-delta; it receives neither G nor a length ceiling.
+- [ ] Formalize the existing clean input-linear statistically optimal
+  reconstruction algorithm in Lean, including statistical upper and lower
+  bounds and worst-case runtime.
+- [ ] Discover and independently audit an input-linear statistically optimal
+  reconstruction algorithm for exactly 5% symmetric substitution noise.
+- [ ] Formalize the 5% algorithm and its runtime and statistical guarantees
+  in Lean.
+- [ ] Integrate both verified results into Section 8 of the paper, including
+  formal endpoints, epistemic ledger, proof links and relevant documentation.
 
-Treat L as an input parameter, not as a constant hidden in the running time.
-The primary computational target is O_epsilon(nL) word-RAM operations,
-including preprocessing and output. Account separately for the representation
-of the confidence input (e.g. a bounded confidence exponent, or additive
-cost for reading its encoding). Define behavior on insufficient data so
-runtime is bounded on all inputs. Do not assume an unbounded integer
-operation has unit cost.
+## Unchanged benchmark
 
-For each B>=L and 0<delta<=1/8 define N*(B,L,epsilon,delta) as the
-unrestricted minimax sample size for the class with L<=G<=B. The comparator
-may know B and have unlimited computation; the algorithm may not know B.
-Define N_A using uniform worst-case error at most delta for all sufficiently
-large n. Proposed strong statistical target: N_A <= C_epsilon N* for all
-B,L,delta, with no hidden dependence on L, B or delta. Exact asymptotic
-optimality (ratio tending to one in clearly specified regimes) remains a
-desirable stronger result. This uniform statistical factor is a proposed
-research ambition, not an already established theorem or a claim that the
-owner explicitly specified that quantifier.
+Primitive circular DNA genomes of unknown length G>=L>=2, singleton
+own-length spectrum fibre, branching permitted. Observe n oriented iid
+uniform-start reads of common variable length L. The estimator receives
+neither G nor B. The two channels are epsilon=0 and epsilon=1/20 only.
 
-Intermediate achievements worth pursuing independently: polynomial dependence
-on L with linear or near-linear dependence on n; O(nL) time while retaining
-fixed-L statistical competitiveness; explicit uniform sample approximation
-factors; and matching lower bounds or computational barriers. Do not mistake
-these for the full joint target. Avoid mixing the statistical approximation
-of sample requirements with approximation of ML objective values.
+For each B>=L and 0<delta<=1/8, N* is the unrestricted minimax sample
+requirement over this class with length at most B, allowing a randomized
+competitor that knows B. Seek a single length-blind algorithm at each rate
+with N_A <= C_epsilon N* uniformly in B,L,delta, for all sufficiently large
+sample sizes. Exact leading constants are not required.
 
-## Runtime fallback: fastest achievable superlinear time
+Worst-case word-RAM time O(nL) for n>=1 (O(nL+L) including empty inputs),
+including preprocessing, bounded-word arithmetic and explicit output.
+Account for confidence encoding. Runtime must hold on undersampled inputs
+as well. Formalize actual algorithmic complexity, not only an abstract
+statistical selector. If a rigorous lower bound excludes linear time at
+the same statistical target, preserve the owner's prior fallback:
+seek the fastest achievable superlinear algorithm, and state the precise
+obstruction. Failed constructions are not impossibility proofs.
 
-Owner clarification, December 8, 2026: if linear time is impossible,
-aim for the fastest superlinear algorithm while retaining statistical
-optimality. The primary goal is still O_epsilon(nL). Establish any
-impossibility for the stated input, promise class, computational model,
-and statistical guarantee, rather than for a particular algorithm or exact
-ML optimization. Distinguish unconditional lower bounds from conditional
-ones (state the assumption and quantifiers). If a lower bound rules out
-linear time, seek the smallest achievable asymptotic worst-case running
-time, ideally matching it with an upper bound. When no matching bound is
-known, maintain the best proved upper/lower bounds and their gap; do not
-declare the fastest known algorithm optimal. Statistical competitiveness
-is not to be sacrificed simply to make an algorithm linear.
+## Scope lock
 
-## Continuity and limits
+No other noise rates or rate intervals, fixed-L extensions, known-length-only
+algorithms, heterogeneous read lengths, practical engineering, performance
+benchmarks, exact leading constants or unrelated auxiliary research.
+Supporting lemmas, computations and tests are allowed only to close a named
+milestone obligation. Agent allocation follows these milestones, not a quota
+of new research problems. Preserve all existing results and evidence levels.
+Do not introduce sorry, admit or axioms or promote unverified claims.
 
-The previous fixed-L milestone is preserved in
-fixed-L-computational-milestone-506.md (commit 5e58795), and the corresponding
-theorems and proof notes must not be discarded. Earlier uniform-in-L research
-notes are again relevant where they address this model. Mixed read lengths
-within an experiment are still outside the goal. Dense 4^L histogram,
-16^L channel matrices and exponential type-tree enumeration cannot be used
-as unconditional preprocessing for a total-input-linear claim. Research
-should examine sparse recovery, candidate validation and likelihood scoring
-with explicit joint complexity; exponential computations may be allowable
-only if rigorously amortized by the actual input size, with bounded runtime
-even on undersampled inputs.
-
-Maintain the distinction between analytical, tested and kernel-verified
-results. Do not promote unverified claims to the manuscript. Issue #506 and
-PR #507 remain the active record; the fixed-L milestone remains durable.
+The fixed-L milestone at commit 5e58795 and PR #507 remain preserved.
+PR #507 contains the clean all-length analytical algorithm; PR #518 is
+relevant only insofar as it advances the 5% target. Issues #483/#505 are
+deferred independent computational fronts. Issue #517 is a separate
+owner-directed statistical question; this plan does not amend it.
+Issue #506 tracks the four milestones. Historical policy is in Git history.
