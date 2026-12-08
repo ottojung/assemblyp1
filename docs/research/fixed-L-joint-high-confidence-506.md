@@ -221,3 +221,36 @@ cases (up to length 10^16) and 90 joint confidence scales, with
 180-digit decimal arithmetic, including the exclusion endpoint.
 All pass. These are bounded numerical checks, not formal evidence
 for a universal asymptotic statement.
+
+## 7. Round 9 kernel-checked dependencies
+
+The following Lean results now verify major dependencies for the entire
+primitive singleton-spectrum promise, not just nonbranching genomes:
+
+* BESTLocalFactors.lean: strict local factorial inequality for two heavy
+  outgoing edges or three distinct positive outgoing edges, and multiplication
+  of these inequalities with the positive arborescence term.
+* SingletonBESTDegree.lean: transports the BEST weight-one constraint
+  to actual circular genomes. At most one outgoing type is heavy,
+  at most two outgoing types are positive, and some read count is one
+  (exists_count_one). This replaces the excursion-reordering approach
+  for these local conclusions.
+* SingletonLengthSeparation.lean: minimum positive clean read mass
+  equals 1/G; equal read laws on the promise class imply rotation
+  even without supplied length; clean and noisy Hellinger gaps are
+  at least 1/(8 B^3) and (1-4 epsilon/3)^(2L)/(2 B^4), respectively.
+  The different-length clean gap is at least (h-g)^2/(8h^3) for g<h,
+  even without common support. The square-root arithmetic proof uses
+  the round-8 formal-length worker's independently checked lemma.
+* IidTiltedBinaryRisk.lean: the tilted experiment factorizes over iid
+  reads, and its mean/variance correction gives the finite lower bound
+  rho^n exp(-(n |mu| + sqrt(n V))/2)/2 for arbitrary randomized tests.
+  Zero-probability coordinates are handled on the common support.
+
+Targeted Lake build of SingletonLengthSeparation, SingletonBESTDegree,
+and IidTiltedBinaryRisk completed successfully (9136 jobs). Printed
+endpoint axiom dependencies are only propext, Classical.choice and
+Quot.sound. The local-compactness/ray classification, sharp limiting
+information, shell count, Taylor limits and implementation-runtime
+argument still require end-to-end formalization. This is not a claim
+that the entire minimax theorem or the full repository build is checked.
