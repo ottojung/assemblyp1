@@ -207,3 +207,86 @@ reconstruction cases, for L=2,3,4 and epsilon=0.1,0.5,0.7,0.9,1.
 It also verifies that long reads with insufficient n do not allocate
 a dense table. These checks are not a Monte Carlo risk certificate
 or a formal verification of the bounded-word complexity.
+
+## Variance refinement: a smaller exponential base
+
+A stronger analytical version of (1) replaces |lambda|^(-2L) by V^L,
+where
+
+    V = max(1+epsilon(1-epsilon)/lambda^2,
+            (epsilon/3)(1-epsilon/3)/lambda^2).
+
+In particular V=2 at epsilon=1, versus |lambda|^-2=9; at epsilon=1/2
+V=13/4, versus 9. V<=|lambda|^-2 because the unnormalized
+inverse statistic has absolute value at most one. V>=1.
+The updated sufficient sample bound is
+
+    n >= C_epsilon t [G^4 V^L
+                       + 4^L G (1+log_2(G+1)/L)].             (4)
+
+The 4^L term remains: the claim is not that exclusion noise has
+uniform sample upper O(G^4 2^L t) on every parameter pair. For example,
+(4) reduces to that bound if 2^L(1+log_2(G+1)/L)<=G^3.
+If V>=4 the dense runtime term is always absorbed.
+
+### Checked second-moment separation
+
+For a fixed clean coordinate x, put f_x(y)=inverseRead(epsilon,y,x)/
+lambda^L, so E_q f_x=p(x). The conditional second moment of the
+single-base normalized inverse statistic is v=1+epsilon(1-epsilon)/
+lambda^2 when the latent letter equals x and u=(epsilon/3)(1-epsilon/3)/
+lambda^2 otherwise. Independent substitutions give E_q f_x^2<=V^L
+for every latent law. For any two noisy laws q,q',
+
+    (E_q f_x-E_q' f_x)^2
+      <= [sum (sqrt(q)-sqrt(q'))^2] *
+         [sum f_x^2 (sqrt(q)+sqrt(q'))^2]
+      <= 4 H^2(q,q') [E_q f_x^2+E_q' f_x^2]
+      <= 8 V^L H^2(q,q').
+
+This is Cauchy-Schwarz and (a+b)^2<=2(a^2+b^2), including
+probability zeros. JointNoisySecondMoment.lean checks the conditional
+factorization, marginal second-moment bound, general statistic
+Hellinger inequality and normalized coordinate separation; the
+direct Lean check passes with only propext, Classical.choice and
+Quot.sound. This lemma is uniform in L, not a fixed-L theorem.
+
+The same-support minimum-probability argument now yields
+H^2(q,q_h)>=Delta^2/(32 V^L G^4), for h<=2G. The independent
+second-block likelihood selector requires only C G^4 V^L t reads.
+
+### Blockwise tensor inverse estimates
+
+Use k odd, k=2(t+2L+5)+1, and split the first n1 reads into k
+independent equal blocks of size m=floor(n1/k), discarding trailing
+reads. Guard kD<=n and n1>=2k before allocating. Invert each block's
+histogram by the same O(LD) tensor algorithm. At each coordinate take
+the median of the k inverse estimates. They share the same denominator
+m b^L, so deterministic linear-time integer median selection suffices
+without a rational order oracle. Let u be four times a dyadic upper
+square root of V^L/m.
+
+Each block estimate has variance <=V^L/m and expectation p(x).
+Chebyshev gives block failure probability <=1/16 for radius u.
+A bad median requires at least half the blocks to be bad; independence
+and the union bound over subsets give probability <=2^k*(1/16)^(k/2)
+=2^-k. Across D=4^L coordinates this is <=delta/4. Under (4),
+m>=C G^2 V^L for a sufficiently large absolute constant, because
+k=O(t+L), G>=L>=2 and t>=3. Hence u<=1/(100G).
+The old good-event proof then applies without requiring the
+coordinatewise medians to sum to one.
+
+The new preprocessing guard passes in the sufficient-sample regime:
+kD=O((t+L)D)<=C t DG since G>=L. The J term pays this,
+and the first term pays n1>=2k. All block histograms use O(kD)
+space, tensor applications O(kDL) time and medians O(kD) time.
+Under D<=n, the exact common denominators and numerators remain
+bounded-word integers. The same candidate guard and output routine
+preserve worst-case O_epsilon(nL+L) time. The logarithm of the
+sufficient-sample threshold still has O_epsilon(L+log G+log(t+1))
+size, so the previous guard argument remains valid.
+
+The variance argument proves an intermediate uniform-runtime upper
+bound. It does not show that V^L (or the dense table overhead) is
+necessary, nor that the resulting sample factor is uniformly
+competitive with the unrestricted minimax benchmark.

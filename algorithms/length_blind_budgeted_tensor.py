@@ -131,6 +131,12 @@ def assemble_histograms(m1, m2, L, epsilon, t):
     phat = inverse_histogram(m1, L, e)
     lam = abs(1 - 4 * e / 3)
     u = lam**(-L) * _dyadic_sqrt_upper(Fraction(t + 2*L + 5, n1))
+    return select_from_estimate(phat,u,m2,L,e,n)
+
+
+def select_from_estimate(phat,u,m2,L,e,n):
+    D = len(phat)
+    fallback = "A" * L
     E = [i for i, p in enumerate(phat) if p > 2*u]
     if not E:
         return fallback
@@ -154,7 +160,7 @@ def assemble_histograms(m1, m2, L, epsilon, t):
     return fallback if best is None else (spell(best,L) or fallback)
 
 
-def assemble(reads, L, epsilon, t):
+def assemble_range(reads, L, epsilon, t):
     """Explicit input, guarded before allocating dense storage."""
     e = validate_L_epsilon(L,epsilon)
     n = len(reads)
@@ -176,3 +182,75 @@ def assemble(reads, L, epsilon, t):
             i = 4*i + DNA.index(a)
         (m1 if j < n//2 else m2)[i] += 1
     return assemble_histograms(m1,m2,L,e,t)
+
+def variance_base(e):
+    lam = 1-4*e/3
+    return max(1+e*(1-e)/lam**2,(e/3)*(1-e/3)/lam**2)
+
+
+def block_count(t,L):
+    return 2*(t+2*L+5)+1
+
+
+def assemble_block_histograms(blocks,m2,L,epsilon,t,total_n=None):
+    """Median-of-means inverse estimates, with the joint runtime guards.
+
+    The reference sorts median columns; a bounded-word implementation
+    uses linear selection instead. Equal block sizes are required.
+    """
+    e=validate_L_epsilon(L,epsilon)
+    if not e or t<1:
+        raise ValueError("positive informative noise and confidence exponent required")
+    k=block_count(t,L)
+    if len(blocks)!=k:
+        raise ValueError("incorrect block count")
+    m=sum(blocks[0])
+    n=k*m+sum(m2) if total_n is None else total_n
+    if n<4 or t>n or not m:
+        return "A"*L
+    D=1
+    for _ in range(L):
+        if D>n//4:
+            return "A"*L
+        D*=4
+    if k*D>n or n//2<2*k:
+        return "A"*L
+    if len(m2)!=D or any(len(b)!=D or sum(b)!=m for b in blocks):
+        raise ValueError("invalid equal-size blocks")
+    estimates=[inverse_histogram(b,L,e) for b in blocks]
+    phat=[sorted(col)[k//2] for col in zip(*estimates)]
+    u=4*_dyadic_sqrt_upper(variance_base(e)**L/m)
+    return select_from_estimate(phat,u,m2,L,e,n)
+
+
+def assemble(reads,L,epsilon,t):
+    """Variance-aware explicit read entry point, with no dense allocation
+    unless all block histograms fit within the input budget."""
+    e=validate_L_epsilon(L,epsilon)
+    if not e or t<1:
+        raise ValueError("positive informative noise and confidence exponent required")
+    n=len(reads)
+    k=block_count(t,L)
+    if n<4 or t>n or n//2<2*k:
+        return "A"*L
+    D=1
+    for _ in range(L):
+        if D>n//4:
+            return "A"*L
+        D*=4
+    if k*D>n:
+        return "A"*L
+    blocks=[[0]*D for _ in range(k)]
+    m2=[0]*D
+    m=(n//2)//k
+    for j,read in enumerate(reads):
+        if len(read)!=L:
+            raise ValueError("inconsistent read length")
+        i=0
+        for a in read:
+            i=4*i+DNA.index(a)
+        if j<k*m:
+            blocks[j//m][i]+=1
+        elif j>=n//2:
+            m2[i]+=1
+    return assemble_block_histograms(blocks,m2,L,e,t,n)
