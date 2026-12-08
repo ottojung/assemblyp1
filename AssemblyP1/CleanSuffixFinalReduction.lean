@@ -1,5 +1,4 @@
 import AssemblyP1.CleanSuffixMissingMembership
-import AssemblyP1.CleanConcreteComposition
 set_option autoImplicit false
 namespace AssemblyP1.CleanSuffixFinalReduction
 open CleanSuffixAutomaton CleanSuffixExtend CleanSuffixArrayBuild
