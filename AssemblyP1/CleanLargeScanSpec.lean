@@ -6,7 +6,7 @@ with a maximum certified score. Disconnected support yields no candidate
 at any length. The final realization remains deferred. -/
 namespace AssemblyP1.CleanLargeScanSpec
 open Finset SourceFaithfulIs ResearchQuestions ExactReadLikelihood
-open FiniteReadRecovery FiniteReadRecoveryGenome PopulationReduction OrientedRigidity
+open FiniteReadRecovery FiniteReadRecoveryGenome PopulationReduction OrientedRigidity CleanAllLengthsStructure
 open CleanCandidateFilter CleanLargeGuarded CleanLargeGenerator
 open CleanObservedGraph CleanLargeScore CleanGuardedLengthScan CleanLargeLengthSelection
 open CleanFixedTrie CleanVertexIndex CleanCappedScore CleanLogPrecision CleanCertifiedScore
@@ -55,6 +55,21 @@ theorem disconnected_empty (L n t : ℕ) (R : RepFamily L) (rep : RepMap L)
     exact hc (atLength_spec _ _ _ _ _ _ D hh).2.2.2.2.2.1
   · exact Finset.notMem_empty _ hd
 
+/-- Rejecting a support which has no genome realization cannot lose any
+candidate, even if the underlying undirected graph is connected. -/
+theorem unrealizable_empty (L n t : ℕ) (R : RepFamily L) (rep : RepMap L)
+    (x y : Fin (n/3) → DNARead L)
+    (hc : ¬ ∃ D : DNAGenome,supportEdges D L=observedSupport L (n/3) x) :
+    CleanLargeGuarded.guarded L n t R rep x y=∅ := by
+  classical
+  apply Finset.eq_empty_iff_forall_notMem.mpr
+  intro D hd
+  unfold CleanLargeGuarded.guarded at hd
+  dsimp only at hd
+  split_ifs at hd
+  · exact hc ⟨D,generate_support _ _ _ _ _ _ D hd⟩
+  · exact Finset.notMem_empty _ hd
+
 def runConnected (L K n t : ℕ) (es : List (Arc L K))
     (observed : Arc L K → ℕ) (isRep : Arc L K → Bool) (connected : Bool) :
     Option (ℕ × ℤ) :=
@@ -70,16 +85,17 @@ def Eligible (L n t : ℕ) (hn : 0 < n/3)
 
 /-- The selected length satisfies the exact count-vector equations, so
 the final realizer has a precise specification independent of the reads. -/
-theorem runConnected_spec (L n t : ℕ) (hL : 2≤ L) (hn : 0 < n/3)
+theorem runAccepted_spec (L n t : ℕ) (hL : 2≤ L) (hn : 0 < n/3)
     (x y : Fin (n/3) → DNARead L) (z : Fin (n-2*(n/3)) → DNARead L)
     (R : RepFamily L) (rep : RepMap L)
     (observed : Arc L (vertexDictionary (source x y z)).next → ℕ)
     (isRep : Arc L (vertexDictionary (source x y z)).next → Bool)
     (connected : Bool)
-    (hconn : connected=true ↔ WeakConn winPrefix winSuffix (observedSupport L (n/3) x))
+    (hconn : connected=true → WeakConn winPrefix winSuffix (observedSupport L (n/3) x))
+    (hreject : connected≠true → CleanLargeGuarded.guarded L n t R rep x y=∅)
     (hR : R (observedSupport L (n/3) x) ⊆ observedSupport L (n/3) x)
-    (hr : ∀ e∈arcList (source x y z),isRep e=true ↔ e.word∈R (observedSupport L (n/3) x))
-    (ho : ∀ e∈arcList (source x y z),observed e=CleanHistogramScore.multiplicity y
+    (hr : connected=true → ∀ e∈arcList (source x y z),isRep e=true ↔ e.word∈R (observedSupport L (n/3) x))
+    (ho : connected=true → ∀ e∈arcList (source x y z),observed e=CleanHistogramScore.multiplicity y
       (rep (observedSupport L (n/3) x) e.word)) :
     let eligible := Eligible L n t hn x y z R rep
     (match runConnected L _ n t (arcList (source x y z)) observed isRep connected with
@@ -93,7 +109,7 @@ theorem runConnected_spec (L n t : ℕ) (hL : 2≤ L) (hn : 0 < n/3)
   by_cases hc : connected=true
   · rw [ite_eq_left hc]
     unfold CleanGuardedLengthScan.run
-    have hg := guarded_cap_cases L n t hn x y z R rep isRep hR hr
+    have hg := guarded_cap_cases L n t hn x y z R rep isRep hR (hr hc)
     cases hcap : cap? L n t (arcList (source x y z)) isRep with
     | none =>
       rw [hcap] at hg
@@ -108,7 +124,7 @@ theorem runConnected_spec (L n t : ℕ) (hL : 2≤ L) (hn : 0 < n/3)
         unfold source
         exact CleanObservedIndex.sample_edges_finset x y z
       have hbest := bestLength_candidates L n cap hL hn x y z R rep observed isRep
-        (observedSupport L (n/3) x) he hR hr ho (hconn.mp hc)
+        (observedSupport L (n/3) x) he hR (hr hc) (ho hc) (hconn hc)
       rw [←freq_eq y] at hbest
       cases hs : bestLength L (vertexDictionary (source x y z)).next n cap
         (arcList (source x y z)) observed isRep (logTable (n+L)) with
@@ -134,10 +150,11 @@ theorem runConnected_spec (L n t : ℕ) (hL : 2≤ L) (hn : 0 < n/3)
           exact hmax j (by have := Finset.mem_range.mp hj; omega) T ⟨ht',ht.2⟩
   · rw [ite_eq_right hc]
     intro D hd
-    have he := disconnected_empty L n t R rep x y (fun h => hc (hconn.mpr h))
+    have he := hreject hc
     exact Finset.notMem_empty _ (he ▸ hd.1)
 
 #print axioms guarded_cap_cases
 #print axioms disconnected_empty
-#print axioms runConnected_spec
+#print axioms unrealizable_empty
+#print axioms runAccepted_spec
 end AssemblyP1.CleanLargeScanSpec
