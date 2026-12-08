@@ -79,6 +79,31 @@ mirror it (uniqueness is support-determined; count equality is balance
 in `D`), so the same `rep` works for all genomes sharing the support.
 Axioms are again only `propext`, `Classical.choice`, `Quot.sound`.
 
+## New in this pass (linear traversal over indexed edges)
+
+`AssemblyP1/CleanLinearTraversal.lean` implements the forward traversal:
+`succ E w` is the unique edge starting at `winSuffix w` when that vertex is
+not a junction, `pred` its inverse, seeds are the junction-tail edges
+`seedF E`. Chains propagate forward from seeds and never revisit an edge.
+
+| Lean name | Note obligation |
+|---|---|
+| `pred_succ` / `succ_pred` | the indexed steps are inverse |
+| `predIt_succIt` / `succIt_predIt` | iterated round trips |
+| `chain_inj` | two chain points with the same edge agree on seed and depth |
+| `chain_hits_none` | every chain terminates (finite edge set) |
+| `segLen` / `segSet` | segment length and the set of chain points |
+| `visits_eq_card` | `∑_s segLen s = E.card`: exactly `|E|` edge visits |
+| `succ_count` / `succIt_count` | representatives preserve counts for all genomes on the same support |
+| `repAssign` / `repAssign_mem` / `repAssign_count` | common map into `RepFamily E` with the count contract |
+
+The visit bound is the segment bijection `(seed, depth) ↦ succIt depth seed`
+onto `E` (injectivity by `chain_inj`, surjectivity by the backward walk to a
+seed), so no edge is visited twice. This is an explicit executable
+indexed-graph contract; it does not claim a complete primitive-string
+verification on its own. All axiom prints are again only `propext`,
+`Classical.choice`, `Quot.sound`.
+
 ## Remaining gaps (not yet formalized)
 
 1. **Statistical concentration** (Bernstein on representatives with
