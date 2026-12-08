@@ -581,7 +581,66 @@ theorem adjacent_estimator_lower (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g)
     convert hT using 1
     exact event_dec_eq _ _ _ _ _
 
+/-- Packaged uniform lower bound with `B = g+1`: an absolute constant times
+`B^2 (B-L)/L * log(1/delta)` is a necessary sample size. -/
+theorem adjacent_minimax_lower (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g)
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 8) (n : ℕ)
+    (A : (Fin n → DNARead L) → DNAGenome)
+    (hS : eventProb (readLaw (runGenome (g - 1)) L) n
+      (fun r => ¬ IsRotation (A r) (runGenome (g - 1))) ≤ δ)
+    (hT : eventProb (readLaw (runGenome g) L) n
+      (fun r => ¬ IsRotation (A r) (runGenome g)) ≤ δ) :
+    ((g + 1 : ℕ) : ℝ) ^ 2 * (((g + 1) - L : ℕ) : ℝ) / (L : ℝ) *
+      Real.log (1 / δ) / 24 ≤ (n : ℝ) := by
+  have hexact := adjacent_estimator_lower g L hL hg δ hδ0 n A hS hT
+  have hlog : Real.log (1 / δ) / 3 ≤ Real.log (1 / (4 * δ)) := by
+    have h4δ : Real.log (4 * δ) = Real.log 4 + Real.log δ :=
+      Real.log_mul (by norm_num) hδ0.ne'
+    have hinv : Real.log (1 / (4 * δ)) = -Real.log (4 * δ) := by
+      rw [one_div, Real.log_inv]
+    have hinvδ : Real.log (1 / δ) = -Real.log δ := by
+      rw [one_div, Real.log_inv]
+    have h8 : (8 : ℝ) ≤ 1 / δ := by
+      rw [le_div_iff₀ hδ0]
+      nlinarith
+    have hlog8 : Real.log 8 ≤ Real.log (1 / δ) := Real.log_le_log (by norm_num) h8
+    have hlog8' : Real.log 8 = 3 * Real.log 2 := by
+      rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
+      push_cast
+      ring
+    have hlog4 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+      push_cast
+      ring
+    rw [hinv, hinvδ, h4δ, hlog4]
+    nlinarith [hlog8, hlog8']
+  have hg2 : ((g + 1 : ℕ) : ℝ) ^ 2 / 4 ≤ (g : ℝ) ^ 2 := by
+    have hcast : ((g + 1 : ℕ) : ℝ) = (g : ℝ) + 1 := by push_cast; ring
+    rw [hcast]
+    have hg1 : (1 : ℝ) ≤ g := by exact_mod_cast (by omega : 1 ≤ g)
+    nlinarith [sq_nonneg ((g : ℝ) - 1)]
+  have hlog0 : (0 : ℝ) ≤ Real.log (1 / δ) / 3 := by
+    apply div_nonneg _ (by norm_num)
+    apply Real.log_nonneg
+    rw [le_div_iff₀ hδ0]
+    linarith
+  have htarget : ((g + 1 : ℕ) : ℝ) ^ 2 * (((g + 1) - L : ℕ) : ℝ) / (L : ℝ) *
+      Real.log (1 / δ) / 24
+      = ((((g + 1 : ℕ) : ℝ) ^ 2 / 4) * (((g + 1) - L : ℕ) : ℝ) *
+          (Real.log (1 / δ) / 3)) / (2 * (L : ℝ)) := by ring
+  rw [htarget]
+  have hstep : ((((g + 1 : ℕ) : ℝ) ^ 2 / 4) * (((g + 1) - L : ℕ) : ℝ) *
+        (Real.log (1 / δ) / 3)) / (2 * (L : ℝ))
+      ≤ ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ) * Real.log (1 / (4 * δ))) /
+        (2 * (L : ℝ)) := by
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    gcongr
+  refine hstep.trans ?_
+  convert hexact using 1
+  ring
+
 #print axioms adjacent_testing_lower
 #print axioms adjacent_estimator_lower
+#print axioms adjacent_minimax_lower
 
 end AssemblyP1.CleanAdjacentLower
