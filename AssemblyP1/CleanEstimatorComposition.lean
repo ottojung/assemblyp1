@@ -37,6 +37,7 @@ theorem three_block_confidence (S : DNAGenome) (L a b c : ℕ) (ha : 0<a)
     (near large : Generator L a b)
     (G1 : Block L a → Prop) (G2 : Block L b → Prop)
     (hgood : ∀ x y,G1 x→G2 y→
+      Accurate S L (R (supportEdges S L)) (fun w => freq w b y) →
       tupleLikelihood (circularReadPMF S L) a x≠0 →
       (∃ T∈near x y∪large x y,IsRotation T S) ∧
       (∀ D∈near x y,D.len≤2*S.len) ∧
@@ -85,7 +86,7 @@ theorem three_block_confidence (S : DNAGenome) (L a b c : ℕ) (ha : 0<a)
   have hsel (x : Block L a) (y : Block L b) (hx : P1 x) (hy : P2 y) :
       eventProb p c (fun z => ¬IsRotation (estimator L a b c ha near large R approx fallback x y z) S)
       ≤2*Real.exp (-t) := by
-    obtain ⟨⟨T,hT,hrot⟩,hnear,hlarge⟩ := hgood x y hx.1 hy.1 hx.2
+    obtain ⟨⟨T,hT,hrot⟩,hnear,hlarge⟩ := hgood x y hx.1 hy.1 hy.2 hx.2
     have hu := (pmf_pos_iff_count S L (x ⟨0,ha⟩)).mp
       (positive_observations p hp a x hx.2 ⟨0,ha⟩)
     exact retained_confidence S L c hL hLG hprim hfibre hcard
