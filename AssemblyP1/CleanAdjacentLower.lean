@@ -10,9 +10,22 @@ For `L ≤ g`, `S = runGenome (g-1)` (length `g`) and `T = runGenome g`
 (length `g+1`) are primitive singleton one-C genomes whose clean read laws
 satisfy `KL ≤ L / (g² (g+1-L))`. Combined with the information-theoretic core
 in `CleanSharpLower`, every (randomized) binary test with maximal error
-`≤ δ ≤ 1/8` needs `n ≥ B²(B-L)/(24L) · log(1/δ)` reads, and the same holds
-for any deterministic genome estimator on the two-point class.
+`≤ δ` needs `n ≥ log(1/(4δ)) g²(g+1-L)/(2L)` reads, and no deterministic
+genome estimator can have error `≤ δ` on both genomes below that size.
+With `B = g+1`, `δ ≤ 1/8`, this gives `B²(B-L)/L · log(1/δ)/24 ≤ n`.
+
 No noisy work.
+
+## Exact gaps
+
+* No Lean definition of the minimax risk `N*` (infimum over estimators,
+  supremum over the class): the two-point estimator statement above is the
+  standard sufficient form of the lower bound, and its reduction to `N*`
+  is carried out only on paper.
+* The own-length singleton-fibre promise of the class `C(B,L)` is not
+  instantiated for the two witnesses; the lower-bound computation uses
+  only primitivity and the one-C window structure.
+* The matching upper bound is not part of this file.
 -/
 
 namespace AssemblyP1.CleanAdjacentLower
