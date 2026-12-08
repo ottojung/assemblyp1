@@ -652,6 +652,37 @@ bound, uniform bound, support comparison and exact rates.\par
 \LeanProof{Headlines}{pairwise_exact_error_rate}\par
 \LeanProof{Headlines}{finite_family_exact_error_rate}\\
 
+\addlinespace
+For unit-count clean spectra, the exact strict-ML failure probability
+is the inclusion--exclusion sum of competitor-support intersection
+masses to the $n$th power, with matching maximum-and-sum exponential
+bounds (Proposition~\ref{prop:clean-unit-exact-error}).
+& \LedgerStatus{prop-clean-unit-exact-error}{kernel}; complete
+same-length candidate set, not a shortlist.\par
+\LeanProof{Headlines}{clean_unit_spectrum_exact_error}\par
+\LeanProof{ExactMLSupportUnion}{all_in_union_probability}\par
+\LeanProof{ExactMLSupportUnion}{clean_known_length_bounds}\\
+\addlinespace
+The one-sided finite-sample likelihood-ratio tail equals the
+tilted expectation times the moment power
+(Remark~\ref{rem:exact-tilt-formula}).
+& \LedgerStatus{rem-exact-tilt-formula}{kernel}; general common support
+and actual noisy read laws.\par
+\LeanProof{ExactMLTiltFormula}{pair_error_tilt_exact}\par
+\LeanProof{ExactMLTiltFormula}{noisy_pair_error_tilt_exact}\\
+
+\addlinespace
+Sharp polynomial factors for fixed finite competitor families
+(Proposition~\ref{prop:sharp-prefactor}); interior informative
+substitution noise has order $b_*^n/\sqrt n$.
+& \LedgerStatus{prop-sharp-prefactor}{paper}; Berry--Esseen not
+formalized. The exact tilted transfer and interior minimizer are
+kernel-checked:\par
+\LeanProof{ExactMLPrefactorTransfer}{lower_from_interval}\par
+\LeanProof{ExactMLPrefactorTransfer}{upper_from_intervals}\par
+\LeanProof{ExactMLBoundaryTilt}{positive_drift_boundary_bounds}\par
+\LeanProof{ExactMLInteriorTilt}{full_support_interior}\\
+
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Unrestricted length, optimality certificates and priors}}\\
 \addlinespace[2pt]

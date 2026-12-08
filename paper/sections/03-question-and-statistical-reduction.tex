@@ -375,6 +375,82 @@ The quotient-cardinality and probability statements are kernel-checked in:\par\n
 \LeanProof{MainResults}{same_length_nonidentifiability_persists}.
 \end{proof}
 
+\subsection{Exact finite-read error for unit spectrum counts}
+\label{sec:clean-exact-error}
+
+The exponential rate is not the error probability itself.
+In the error-free model there is a particularly transparent case in
+which the latter has an exact expression, with no asymptotic approximation.
+
+\begin{proposition}[Exact error when all true read types are distinct]
+\label{prop:clean-unit-exact-error}
+Let $S$ be a circular genome of length $G$ whose length-$L$ spectrum
+has every positive count equal to one. Let $\mathcal C_S$ be the
+finite family of incorrect same-length rotation classes. For each
+$D\in\mathcal C_S$, set
+\[
+  T_D=\supp p_S\cap\supp p_D.
+\]
+Write $F_n$ for the event that at least one incorrect candidate
+ties or beats $S$ in exact likelihood. For every $n\ge1$,
+\[
+ \Pr_S(F_n)=
+  \sum_{\varnothing\ne J\subseteq\mathcal C_S}
+    (-1)^{|J|+1}
+    \left(\frac{|\bigcap_{D\in J}T_D|}{G}\right)^n.
+\]
+Repeated sets $T_D$, and those contained in another such set,
+may be discarded before applying inclusion--exclusion.
+If $b=\max_D |T_D|/G$ and $m$ is the number of distinct
+competitor read laws, then
+\[
+                  b^n\le \Pr_S(F_n)\le \min\{1,\,m b^n\}.
+\]
+For an identifiable truth, $b<1$; if $b=0$, failure is impossible
+at every positive sample size.
+\end{proposition}
+\begin{proof}
+Under $S$, each observed read has probability $1/G$. If $D$ can
+generate that read, its probability under $D$ is at least $1/G$,
+because the two genomes have the same length and every positive
+spectrum count is an integer. Thus $D$ ties or beats $S$ exactly
+when all $n$ sampled reads lie in $T_D$. The probability that all
+draws lie in an intersection of these sets is the $n$th power of
+its mass under $p_S$. Inclusion--exclusion gives the formula;
+the largest individual probability and the sum over distinct
+laws give the bounds. If $T_D$ contains all $G$ true read types,
+$D$ must assign each of them probability exactly $1/G$, so its
+read law equals that of $S$. Identifiability excludes this.
+
+The finite-family inclusion--exclusion identity and its application
+to the complete set of wrong same-length circular DNA genomes
+(including ties) are kernel-checked in
+\LeanProof{ExactMLSupportUnion}{all_in_union_probability} and
+\LeanProof{Headlines}{clean_unit_spectrum_exact_error}.
+The proof uses the sum of true read masses, which equals the
+intersection cardinality divided by $G$ in this unit-count case.
+The maximum-and-sum bounds are checked in
+\LeanProof{ExactMLSupportUnion}{clean_known_length_bounds}.
+The Lean formula may index position-indexed nonrotations instead of
+their rotation classes; copies have identical support events and do
+not change the union probability.
+\end{proof}
+
+For example, for the circle $\texttt{ACGT}$ and $L=2$, the four
+maximal possible intersections are the adjacent edge pairs of the
+cycle $\texttt{AC},\texttt{CG},\texttt{GT},\texttt{TA}$.
+No wrong length-four circle can contain three of these edges,
+since three force the fourth; each adjacent pair is realizable by
+a different circle. Inclusion--exclusion therefore gives
+\[
+              \Pr_S(F_n)=4\,2^{-n}-4\,4^{-n}.
+\]
+At eight reads the exact failure probability is about $1.56\%$.
+This simple example illustrates both the sharp exponential base
+and the finite-sample correction for overlapping error events.
+The general identity is kernel-checked; this displayed example
+is independently checked by exact finite arithmetic.
+
 \subsection{The exact criterion with a length ceiling}
 \label{sec:bounded-exact}
 

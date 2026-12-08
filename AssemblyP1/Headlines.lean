@@ -1,5 +1,6 @@
 import AssemblyP1.GenomeAverageOptimality
 import AssemblyP1.NoisyRecovery
+import AssemblyP1.ExactMLSupportUnion
 import AssemblyP1.StructuralLengthIdentifiability
 import AssemblyP1.ExactLengthCriteria
 import AssemblyP1.SameLengthPopulationExample
@@ -794,6 +795,18 @@ theorem finite_family_error_bound (S : DNAGenome) (alternatives : Finset DNAGeno
       ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
       ∑ q ∈ readLawFamily alternatives L, hellinger (readLaw S L) q ^ n :=
   ResearchRecovery.finite_family_error_bound S alternatives L n
+
+/-- Exact probability of wrong ties or wins against all nonrotations at
+the known length, when each true read type occurs at most once. -/
+theorem clean_unit_spectrum_exact_error (S : DNAGenome) (L n : ℕ)
+    (hunit : ∀ w : DNARead L, ExactReadLikelihood.readCount S L w ≤ 1) :
+    probability S L n (fun r => ∃ D : DNAGenome, D.len = S.len ∧
+      ¬ IsRotation D S ∧ readLikelihood S r ≤ readLikelihood D r) =
+      ∑ J : (KnownLengthIdentifiability.alternatives S).powerset.filter Finset.Nonempty,
+        (-1 : ℤ) ^ (J.val.card + 1) •
+          (∑ w : DNARead L, if ∀ D ∈ J.val, 0 < readLaw D L w then
+              readLaw S L w else 0)^n :=
+  ExactMLSupportUnion.clean_known_length_exact S L n hunit
 
 /-- Conditional on an externally correct deterministic read-only decoder,
 historical bridging certificates for the same observations identify one

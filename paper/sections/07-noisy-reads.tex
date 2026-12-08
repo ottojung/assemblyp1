@@ -247,7 +247,20 @@ For every fixed informative rate, the exponential recovery guarantee
 survives under the same structural condition. The exact asymptotic
 failure exponent is characterized by the moment base in
 \LeanProof{NoisyRecovery}{exact_failure_base}
-(Appendix~\ref{app:noisy-exponent}).
+(Appendix~\ref{app:noisy-exponent}). The exact tilted identity in
+Remark~\ref{rem:exact-tilt-formula} gives the finite-sample pairwise
+probability itself, rather than only its exponential rate.
+
+For an identifiable fixed truth and known length, at
+$0<\varepsilon<1$ with $\varepsilon\ne 3/4$, all competitors
+have distinct-from-truth, full-support noisy read laws. Hence the
+sharp fixed-truth order is $\Theta(b_*^n/\sqrt n)$ by
+Proposition~\ref{prop:sharp-prefactor}, where $b_*$ is the exact
+failure base. This refinement is presently an analytical result;
+its tilted-law identities and transfer bounds are verified in Lean,
+but the local normal approximation is not yet formalized. At
+$\varepsilon=1$ the support-sensitive cases of the proposition
+must be used instead.
 
 \subsection{How much information does noise destroy?}
 \label{sec:noisy-local-information}
