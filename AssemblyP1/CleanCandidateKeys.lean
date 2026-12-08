@@ -95,6 +95,55 @@ theorem anchored_keys_card (L j : ℕ) (hL : 0<L) (C : Finset DNAGenome)
   have h := Fintype.card_le_of_injective f hf
   simpa only [Fintype.card_coe,Fintype.card_fun,Fintype.card_fin] using h
 
+/-- Each key has a generating candidate. -/
+theorem mem_keys {L : ℕ} {C : Finset DNAGenome} {k : Key L} (hk : k∈keys L C) :
+    ∃ D∈C, key L D=k := by
+  classical
+  exact Finset.mem_image.mp hk
+
+/-- If at each length there is only one passing law on this support,
+then at each positive length distance there are at most two keys. -/
+theorem distance_keys_card (L G j : ℕ) (C : Finset DNAGenome)
+    (hneq : ∀ D∈C,D.len≠G)
+    (hunique : ∀ D∈C,∀ E∈C,D.len=E.len→circularReadPMF D L=circularReadPMF E L) :
+    ((keys L C).filter (fun k => Nat.dist G k.1-1=j)).card≤2 := by
+  classical
+  let K := (keys L C).filter (fun k => Nat.dist G k.1-1=j)
+  let f : {k : Key L // k∈K} → Bool := fun k => decide (k.1.1<G)
+  have hf : Function.Injective f := by
+    intro x y he
+    obtain ⟨hx,hxd⟩ := Finset.mem_filter.mp x.2
+    obtain ⟨hy,hyd⟩ := Finset.mem_filter.mp y.2
+    obtain ⟨D,hD,hDx⟩ := mem_keys hx
+    obtain ⟨E,hE,hEy⟩ := mem_keys hy
+    have hxl : D.len=x.1.1 := congrArg Prod.fst hDx
+    have hyl : E.len=y.1.1 := congrArg Prod.fst hEy
+    have hxn : x.1.1≠G := by rw [←hxl];exact hneq D hD
+    have hyn : y.1.1≠G := by rw [←hyl];exact hneq E hE
+    have hlen : x.1.1=y.1.1 := by
+      change decide (x.1.1<G)=decide (y.1.1<G) at he
+      by_cases hxlt : x.1.1<G
+      · have hylt : y.1.1<G := by
+          by_contra hn
+          simp [hxlt,hn] at he
+        simp [Nat.dist,Nat.sub_eq_zero_of_le hxlt.le] at hxd
+        simp [Nat.dist,Nat.sub_eq_zero_of_le hylt.le] at hyd
+        omega
+      · have hylt : ¬ y.1.1<G := by
+          intro hn
+          simp [hxlt,hn] at he
+        simp [Nat.dist,Nat.sub_eq_zero_of_le (show G≤x.1.1 by omega)] at hxd
+        simp [Nat.dist,Nat.sub_eq_zero_of_le (show G≤y.1.1 by omega)] at hyd
+        omega
+    have hde : D.len=E.len := hxl.trans (hlen.trans hyl.symm)
+    have hlaw := hunique D hD E hE hde
+    apply Subtype.ext
+    rw [←hDx,←hEy]
+    exact Prod.ext hde hlaw
+  have h := Fintype.card_le_of_injective f hf
+  simpa using h
+
+#print axioms distance_keys_card
 #print axioms rotation_law
 #print axioms anchored_word
 #print axioms anchored_keys_card
