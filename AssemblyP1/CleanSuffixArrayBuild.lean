@@ -1,4 +1,5 @@
 import AssemblyP1.CleanSuffixArrayStep
+import AssemblyP1.CleanSuffixAmortized
 
 /-! Actual whole-text construction with a linear-sized state array.
 The structural invariant, allocation cap, and preserved prefix-state
@@ -85,15 +86,16 @@ structure Build (N : ℕ) where
   len : ℕ
   ends : Array (Fin N)
   writes : ℕ
+  walks : ℕ
 
-def start : Build N := ⟨Arr.ofFun (initial N),0,1,0,#[0],0⟩
+def start : Build N := ⟨Arr.ofFun (initial N),0,1,0,#[0],0,0⟩
 
 def step (b : Build N) (c : Fin 4) : Build N :=
   if h : b.live+2≤ N then
     let cur : Fin N := ⟨b.live,by omega⟩
     let clone : Fin N := ⟨b.live+1,by omega⟩
     let r := extendA b.store b.last b.live b.len cur clone c (b.len+1) (b.len+1)
-    ⟨r.1,r.2.1,r.2.2.1,b.len+1,b.ends.push r.2.1,b.writes+r.2.2.2.1+r.2.2.2.2⟩
+    ⟨r.1,r.2.1,r.2.2.1,b.len+1,b.ends.push r.2.1,b.writes+r.2.2.2.1+r.2.2.2.2,b.walks+r.2.2.2.1⟩
   else b
 
 def Valid (b : Build N) : Prop :=
@@ -124,7 +126,7 @@ theorem step_valid (b : Build N) (c : Fin 4) (hb : Valid b) :
       hb.1 rfl rfl h (by omega) (by omega)
     have hc := extendA_count b.store b.last b.live b.len cur clone c (b.len+1) (b.len+1)
     have hr : r.2.1=cur := rfl
-    change Valid ⟨r.1,r.2.1,r.2.2.1,b.len+1,b.ends.push r.2.1,_⟩
+    change Valid ⟨r.1,r.2.1,r.2.2.1,b.len+1,b.ends.push r.2.1,_,_⟩
     refine ⟨hi,?_,?_,?_⟩
     · change r.2.2.1≤ 2*(b.len+1)+1
       change r.2.2.1=b.live+1 ∨ r.2.2.1=b.live+2 at hc
@@ -197,5 +199,55 @@ theorem build_valid (xs : List (Fin 4)) :
   have h := buildAux_len (start : Build (2*xs.length+1)) xs start_valid (by simp [start])
   simpa only [build,start,Nat.zero_add] using h
 
+open CleanSuffixAmortized
+
+/-- New transition slots are charged at most once over the whole actual
+array build, regardless of its input. Redirections are a separate cost. -/
+theorem step_walk_bound (b : Build N) (c : Fin 4) (hb : Valid b) :
+    (step b c).walks + (presentTrans b.store.toFun b.live).card ≤
+      b.walks + (presentTrans (step b c).store.toFun (step b c).live).card := by
+  unfold step
+  split_ifs with hc
+  · let cur : Fin N := ⟨b.live,by omega⟩
+    let clone : Fin N := ⟨b.live+1,by omega⟩
+    let r := extendA b.store b.last b.live b.len cur clone c (b.len+1) (b.len+1)
+    have h := extendC_card_ge (c := c) b.store.toFun b.last (b.len+1) (b.len+1)
+      hb.1 (cur := cur) (clone := clone) rfl rfl
+    have he := extendA_refine b.store b.last b.live b.len cur clone c (b.len+1) (b.len+1)
+    dsimp only at he
+    rw [←he] at h
+    change (presentTrans b.store.toFun b.live).card+r.2.2.2.1 ≤
+      (presentTrans r.1.toFun r.2.2.1).card at h
+    change b.walks+r.2.2.2.1+(presentTrans b.store.toFun b.live).card ≤
+      b.walks+(presentTrans r.1.toFun r.2.2.1).card
+    omega
+  · exact le_rfl
+
+theorem fold_walk_bound (b : Build N) (xs : List (Fin 4)) (hb : Valid b) :
+    (buildAux b xs).walks + (presentTrans b.store.toFun b.live).card ≤
+      b.walks + (presentTrans (buildAux b xs).store.toFun (buildAux b xs).live).card := by
+  induction xs generalizing b with
+  | nil => exact le_rfl
+  | cons c cs ih =>
+    have h := step_walk_bound b c hb
+    have hh := ih (step b c) (step_valid b c hb)
+    change (buildAux (step b c) cs).walks + (presentTrans b.store.toFun b.live).card ≤
+      b.walks + (presentTrans (buildAux (step b c) cs).store.toFun (buildAux (step b c) cs).live).card
+    omega
+
+theorem build_walk_bound (xs : List (Fin 4)) :
+    (build xs).walks ≤ 4*(2*xs.length+1) := by
+  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  have h := fold_walk_bound (start : Build (2*xs.length+1)) xs start_valid
+  have hv := (build_valid xs).1
+  have hl := hv.2.1
+  have hlen := (build_valid xs).2
+  rw [hlen] at hl
+  have hc := card_presentTrans_le (build xs).store.toFun (build xs).live hv.1.n_le
+  change (build xs).walks+(presentTrans (start : Build (2*xs.length+1)).store.toFun 1).card ≤
+    0+(presentTrans (build xs).store.toFun (build xs).live).card at h
+  omega
+
+#print axioms build_walk_bound
 #print axioms build_valid
 end AssemblyP1.CleanSuffixArrayBuild
