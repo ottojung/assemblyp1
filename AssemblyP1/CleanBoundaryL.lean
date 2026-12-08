@@ -4,6 +4,7 @@ import AssemblyP1.UnbridgeableIdentifiability
 import AssemblyP1.PublicReadModel
 import AssemblyP1.SpectrumFibreBurnside
 import AssemblyP1.GenomeSpectrumFibre
+import AssemblyP1.ExactLengthCriteria
 
 /-! The `B = L` boundary of the clean unknown-length problem (Milestone 1).
 
@@ -18,9 +19,10 @@ The class is `InClass B L S` (primitive, `L ≤ S.len ≤ B`, singleton
 namespace AssemblyP1.CleanBoundaryL
 
 open Finset FiniteReadRecovery
+open FiniteReadRecoveryGenome
 open SourceFaithfulIs ResearchQuestions UnbridgeableIdentifiability ResearchPopulation
 open ExactReadLikelihood GenomeSpectrumFibre SpectrumFibreBurnside PublicReadModel
-open KnownLengthIdentifiability
+open KnownLengthIdentifiability ExactLengthCriteria DNAReadModel CleanAdjacentLower
 open scoped Classical BigOperators
 
 variable {W : Type*} [Fintype W]
@@ -374,5 +376,94 @@ theorem runGenomeSym_fibre_full (b : DNA) (hb : b ≠ 0) (m : ℕ) :
 
 #print axioms runGenomeSym_fibre_full
 #print axioms runGenomeSym_primitive
+
+/-- Rotations have the same uniform-start read law. -/
+theorem readLaw_eq_of_isRotation {D S : DNAGenome} (h : IsRotation D S) (L : ℕ) :
+    readLaw D L = readLaw S L := by
+  have hc : rotationClass D = rotationClass S := (rotationClass_eq_iff D S).mpr h
+  have h1 := rotationClass_readLaw D L
+  have h2 := rotationClass_readLaw S L
+  rw [hc] at h1
+  exact h1.symm.trans h2
+
+/-- `A^(L-1)G` has no `C` symbol, so no cyclic position equals `C`. -/
+theorem runGenomeSym_cycl_ne_one (L : ℕ) (i : ℕ) :
+    (runGenomeSym 2 (L - 1)).cycl i ≠ (1 : DNA) := by
+  have h : (runGenomeSym 2 (L - 1)).cycl i =
+      (if i % ((L - 1) + 1) = L - 1 then (2 : DNA) else 0) := rfl
+  rw [h]
+  by_cases hc : i % ((L - 1) + 1) = L - 1
+  · rw [if_pos hc]
+    decide
+  · rw [if_neg hc]
+    decide
+
+/-- The single-`C` word has zero mass under `A^(L-1)G`, for every read length. -/
+theorem runGenomeSym_readLaw_oneC_zero (L : ℕ) (k : Fin L) :
+    readLaw (runGenomeSym 2 (L - 1)) L (oneC L k) = 0 := by
+  have hcount : readCount (runGenomeSym 2 (L - 1)) L (oneC L k) = 0 := by
+    apply Finset.card_eq_zero.mpr
+    ext t
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty,
+      iff_false]
+    intro h
+    have hh := congrFun h k
+    have hw : (runGenomeSym 2 (L - 1)).window L t k =
+        (runGenomeSym 2 (L - 1)).cycl (t.val + k.val) := rfl
+    rw [hw] at hh
+    have h1 : oneC L k k = (1 : DNA) := by simp [oneC]
+    rw [h1] at hh
+    exact runGenomeSym_cycl_ne_one L _ hh
+  calc readLaw (runGenomeSym 2 (L - 1)) L (oneC L k)
+      = ((readCount (runGenomeSym 2 (L - 1)) L (oneC L k) : ℕ) : ℝ) /
+          ((runGenomeSym 2 (L - 1)).len : ℝ) := circularReadPMF_eq_count _ _ _
+    _ = 0 := by rw [hcount]; simp
+
+/-- The single-`C` word has mass exactly `1/L` under `A^(L-1)C`. -/
+theorem runGenome_readLaw_oneC_pos (L : ℕ) (hL : 2 ≤ L) (k : Fin L) :
+    readLaw (runGenome (L - 1)) L (oneC L k) = 1 / (L : ℝ) := by
+  have h := runGenome_readLaw_oneC (L - 1) L (by omega) k
+  have hg1 : (L - 1) + 1 = L := by omega
+  rwa [hg1] at h
+
+/-- The two one-symbol genomes `A^(L-1)C` and `A^(L-1)G` are not rotations. -/
+theorem not_rotation_runGenome_runGenomeSym (L : ℕ) (hL : 2 ≤ L) :
+    ¬ IsRotation (runGenome (L - 1)) (runGenomeSym 2 (L - 1)) := by
+  have hne : readLaw (runGenome (L - 1)) L ≠ readLaw (runGenomeSym 2 (L - 1)) L := by
+    intro he
+    have h1 := congrFun he (oneC L ⟨0, by omega⟩)
+    rw [runGenome_readLaw_oneC_pos L hL ⟨0, by omega⟩,
+      runGenomeSym_readLaw_oneC_zero L ⟨0, by omega⟩] at h1
+    have hL0 : (L : ℝ) ≠ 0 := by exact_mod_cast (by omega : L ≠ 0)
+    exact absurd h1 (div_ne_zero one_ne_zero hL0)
+  intro h
+  exact hne (readLaw_eq_of_isRotation h L)
+
+/-- The class of genomes at lengths `L..B`: primitive, and the `L`-spectrum
+fibre is a singleton rotation class. -/
+def InClass (B L : ℕ) (S : DNAGenome) : Prop :=
+  S.IsPrimitive ∧ L ≤ S.len ∧ S.len ≤ B ∧ spectrumFibreCard S L = 1
+
+/-- `A^(L-1)C` meets the class at `B = L`. -/
+theorem runGenome_mem_class (L : ℕ) (hL : 2 ≤ L) :
+    InClass L L (runGenome (L - 1)) := by
+  refine ⟨run_primitive _, ?_, ?_, ?_⟩
+  · show L ≤ (L - 1) + 1
+    omega
+  · show (L - 1) + 1 ≤ L
+    omega
+  · exact fibre_one_positive _ L (by omega)
+
+/-- `A^(L-1)G` meets the class at `B = L`. -/
+theorem runGenomeSym_mem_class (L : ℕ) (hL : 2 ≤ L) :
+    InClass L L (runGenomeSym 2 (L - 1)) := by
+  refine ⟨runGenomeSym_primitive 2 (by decide) (L - 1), by rw [runGenomeSym_len]; omega,
+    by rw [runGenomeSym_len]; omega, ?_⟩
+  have h := runGenomeSym_fibre_full 2 (by decide) (L - 1)
+  rwa [show (L - 1) + 1 = L by omega] at h
+
+#print axioms not_rotation_runGenome_runGenomeSym
+#print axioms runGenome_mem_class
+#print axioms runGenomeSym_mem_class
 
 end AssemblyP1.CleanBoundaryL
