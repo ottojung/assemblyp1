@@ -494,8 +494,94 @@ theorem adjacent_kl (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g) :
     (fun w hw => adjacent_support g L hL hg w hw)
   rwa [chiSq_adjacent g L hL hg] at h
 
-#print axioms sum_allA_oneC
-#print axioms chiSq_adjacent
-#print axioms adjacent_kl
+/-- Exact sample lower bound for a randomized binary test on the adjacent
+one-C pair. -/
+theorem adjacent_testing_lower (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g)
+    (δ : ℝ) (hδ0 : 0 < δ) (n : ℕ)
+    (f : (Fin n → DNARead L) → ℝ) (hf : ∀ t, 0 ≤ f t ∧ f t ≤ 1)
+    (herr : max
+      (∑ t, tupleLikelihood (readLaw (runGenome (g - 1)) L) n t * (1 - f t))
+      (∑ t, tupleLikelihood (readLaw (runGenome g) L) n t * f t) ≤ δ) :
+    Real.log (1 / (4 * δ)) * ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) / (2 * (L : ℝ)) ≤
+      (n : ℝ) := by
+  have hg0 : (0 : ℝ) < g := by exact_mod_cast (by omega : 0 < g)
+  have hq0 : (0 : ℝ) < ((g + 1 - L : ℕ) : ℝ) := by
+    have : 0 < g + 1 - L := by omega
+    exact_mod_cast this
+  have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+  have hc0 : (0 : ℝ) < (L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) :=
+    div_pos hL0 (by positivity)
+  have hc1 : (L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    have hgR : (L : ℝ) ≤ g := by exact_mod_cast hg
+    have hq1 : (1 : ℝ) ≤ ((g + 1 - L : ℕ) : ℝ) := by
+      have : 1 ≤ g + 1 - L := by omega
+      exact_mod_cast this
+    have hg1 : (1 : ℝ) ≤ g := by exact_mod_cast (by omega : 1 ≤ g)
+    have hsq : (g : ℝ) ≤ (g : ℝ) ^ 2 := by nlinarith
+    have hmul : (g : ℝ) ^ 2 ≤ (g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ) := by
+      nlinarith [sq_nonneg (g : ℝ)]
+    linarith
+  have h := kl_testing_lower (readLaw (runGenome (g - 1)) L) (readLaw (runGenome g) L)
+    (circularReadPMF_isPmf _ _) (circularReadPMF_isPmf _ _)
+    (fun w hw => adjacent_support g L hL hg w hw)
+    ((L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ))) hc0 hc1
+    (adjacent_kl g L hL hg) n f hf δ hδ0 herr
+  have heq : Real.log (1 / (4 * δ)) /
+        (2 * ((L : ℝ) / ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)))) =
+      Real.log (1 / (4 * δ)) * ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) /
+        (2 * (L : ℝ)) := by
+    field_simp
+  rwa [heq] at h
+
+/-- No deterministic genome estimator can have error at most `δ` on both
+adjacent one-C genomes with fewer than the stated number of reads. -/
+theorem adjacent_estimator_lower (g L : ℕ) (hL : 2 ≤ L) (hg : L ≤ g)
+    (δ : ℝ) (hδ0 : 0 < δ) (n : ℕ)
+    (A : (Fin n → DNARead L) → DNAGenome)
+    (hS : eventProb (readLaw (runGenome (g - 1)) L) n
+      (fun r => ¬ IsRotation (A r) (runGenome (g - 1))) ≤ δ)
+    (hT : eventProb (readLaw (runGenome g) L) n
+      (fun r => ¬ IsRotation (A r) (runGenome g)) ≤ δ) :
+    Real.log (1 / (4 * δ)) * ((g : ℝ) ^ 2 * ((g + 1 - L : ℕ) : ℝ)) / (2 * (L : ℝ)) ≤
+      (n : ℝ) := by
+  let f : (Fin n → DNARead L) → ℝ :=
+    fun r => if IsRotation (A r) (runGenome (g - 1)) then 1 else 0
+  apply adjacent_testing_lower g L hL hg δ hδ0 n f
+  · intro t
+    dsimp [f]
+    split_ifs <;> norm_num
+  · have h1 : ∑ t, tupleLikelihood (readLaw (runGenome (g - 1)) L) n t * (1 - f t)
+        = eventProb (readLaw (runGenome (g - 1)) L) n
+            (fun r => ¬ IsRotation (A r) (runGenome (g - 1))) := by
+      unfold eventProb
+      apply Finset.sum_congr rfl
+      intro t _
+      by_cases hh : IsRotation (A t) (runGenome (g - 1)) <;> simp [f, hh]
+    have h2 : ∑ t, tupleLikelihood (readLaw (runGenome g) L) n t * f t
+        = eventProb (readLaw (runGenome g) L) n
+            (fun r => IsRotation (A r) (runGenome (g - 1))) := by
+      unfold eventProb
+      apply Finset.sum_congr rfl
+      intro t _
+      by_cases hh : IsRotation (A t) (runGenome (g - 1)) <;> simp [f, hh]
+    rw [h1, h2]
+    apply max_le hS
+    have hle := DirectSpectrumRecovery.eventProb_mono (readLaw (runGenome g) L)
+      (circularReadPMF_isPmf _ _) n (fun r => IsRotation (A r) (runGenome (g - 1)))
+      (fun r => ¬ IsRotation (A r) (runGenome g)) (by
+        intro r hr hTrot
+        have e1 : (A r).len = g := by
+          rw [hr.1]
+          show (g - 1) + 1 = g
+          omega
+        have e2 : (A r).len = g + 1 := hTrot.1
+        omega)
+    refine hle.trans ?_
+    convert hT using 1
+    exact event_dec_eq _ _ _ _ _
+
+#print axioms adjacent_testing_lower
+#print axioms adjacent_estimator_lower
 
 end AssemblyP1.CleanAdjacentLower
