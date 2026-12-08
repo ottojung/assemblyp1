@@ -47,8 +47,9 @@ The full library build started in session 11 with --wfail terminated with
 338 warnings across 65 modules (including pre-existing selection-branch
 proofs); its only error line is the final build failure. The log contains
 no sorryAx. Do not suppress warnings globally to claim strict CI.
-A normal full build at the new head was started for comparison; a
-successful result must be checked before reporting it as passed.
+The normal full build completed successfully at 22:38:18 UTC (9639 jobs,
+exit code 0). This includes all nine new modules. The strict warning gate
+remains outstanding.
 
 Verified code checkpoint: 0ecbb51, pushed to
 research/506-clean-formal-selection-20261208.
