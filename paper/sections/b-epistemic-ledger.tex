@@ -688,6 +688,17 @@ kernel-checked:\par
 \LeanProof{ExactMLBoundaryTilt}{positive_drift_boundary_bounds}\par
 \LeanProof{ExactMLInteriorTilt}{full_support_interior}\\
 
+\addlinespace
+The identifiable noisy truth $\texttt{AC}$ has strict ML error
+$17/90$ at one read and $2771/8100$ at two reads, against all
+wrong same-length genomes (Proposition~\ref{prop:noisy-nonmonotone}).
+& \LedgerStatus{prop-noisy-nonmonotone}{kernel}; actual noisy genome
+law and exhaustive candidate family.\par
+\LeanProof{NoisyACExactRisk517}{identifiable}\par
+\LeanProof{NoisyACExactRisk517}{error_one}\par
+\LeanProof{NoisyACExactRisk517}{error_two}\par
+\LeanProof{NoisyACExactRisk517}{nonmonotone}\\
+
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Unrestricted length, optimality certificates and priors}}\\
 \addlinespace[2pt]

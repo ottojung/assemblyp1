@@ -264,6 +264,38 @@ approximation is not yet formalized. At
 $\varepsilon=1$ the support-sensitive cases of the proposition
 must be used instead.
 
+\begin{proposition}[Strict error can increase with an additional noisy read]
+\label{prop:noisy-nonmonotone}
+For the circular truth $\texttt{AC}$, known length $G=2$, read length
+$L=2$, and substitution probability $\varepsilon=1/10$,
+the clean spectrum fibre is a singleton. Nevertheless, against the
+complete same-length family, the strict ML failure probabilities are
+\[
+  F_1=\frac{17}{90},\qquad
+  F_2=\frac{2771}{8100}>F_1.
+\]
+\end{proposition}
+\begin{proof}
+At this noise rate, each single-position channel probability is
+$27/30$ or $1/30$. The probability of each length-two read is
+therefore an integer divided by $1800$, obtained by summing the
+two products of channel numerators over the two possible starts.
+For an ordered sample, exact likelihood ranking is ranking of
+products of these integers; the multinomial factor cancels.
+Enumerating the $16$ possible length-two DNA spellings, excluding
+the two rotations of $\texttt{AC}$, and the $16^n$ possible
+ordered samples gives the failure numerators $340$ and $1108400$
+at $n=1,2$, with respective denominators $1800$ and $1800^2$.
+The enumeration, its completeness in the actual genome model,
+and the singleton fibre are kernel-checked in
+\LeanProof{NoisyACExactRisk517}{error_one},
+\LeanProof{NoisyACExactRisk517}{error_two}, and
+\LeanProof{NoisyACExactRisk517}{identifiable}.
+\end{proof}
+This is a per-truth strict error statement, including ties; it
+does not contradict monotonicity of optimal prior-averaged
+success.
+
 \subsection{How much information does noise destroy?}
 \label{sec:noisy-local-information}
 
