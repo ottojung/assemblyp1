@@ -1,6 +1,8 @@
 # Clean all-lengths structural formalization (Milestone 1, #506)
 
-2026-12-08. Lean module: `AssemblyP1/CleanAllLengthsStructure.lean`.
+2026-12-08. Lean modules: `AssemblyP1/CleanAllLengthsStructure.lean`,
+`AssemblyP1/PrimitiveWindowGrowth.lean`,
+`AssemblyP1/CleanJunctionRepresentatives.lean`.
 Scope: the clean model only, structural obligations of
 [clean-sharp-all-lengths-506.md](clean-sharp-all-lengths-506.md) §§1,3,4 and
 [clean-linear-all-lengths-506.md](clean-linear-all-lengths-506.md) §§3–5.
@@ -29,21 +31,44 @@ spectrum/BEST machinery; every `#print axioms` shows only
 The last two are conditional on the §4 grouping data (`pK`, `qK`, `M`,
 coordinate-closeness windows `0.89G ≤ g ≤ 1.12G`, `h ≤ 1.12G`).
 
+## New in this pass (simplified junction-tail scheme)
+
+`AssemblyP1/PrimitiveWindowGrowth.lean` proves `P(k) ≥ min (k+1) G` for
+primitive circular words (`primitive_card_support_ge`), closing gap 1
+below: `|E| ≥ L+1` (`card_edges_ge`) and `|V| ≥ L` (`card_verts_ge`
+via `L ≥ 1`) now hold unconditionally on a primitive genome.
+
+`AssemblyP1/CleanJunctionRepresentatives.lean` supersedes gaps 2–3 with
+the simpler scheme: representatives are all edges whose tail is a
+junction (in- or out-degree `≠ 1`), or one arbitrary edge when there
+is no junction. Key results, all on actual `DNAGenome`s with existing
+balance machinery:
+
+| Lean name | Note obligation |
+|---|---|
+| `card_junctions_le` | junctions `≤ 2(E-V)` from both degree sums |
+| `card_jReps_le` | junction-tail edges `≤ 3(E-V)` |
+| `walk_step_count` | backward step across a non-junction tail preserves counts |
+| `jrep_cover` | every edge shares its count with a representative |
+| `sum_jReps_le` | total representative multiplicity `≤ 4r` (hence `≤ 9r`) |
+| `jrep_count_one` | a count-one representative exists |
+| `unchanged_mass_ge` | unchanged mass `≥ L+1-Δ` from support size and changed-type cap, no periodicity input |
+
+No degree-`≤2` bound, no in-degree mirror, and no chain partition are
+needed. Every `#print axioms` shows only `propext`,
+`Classical.choice`, `Quot.sound`.
+
 ## Remaining gaps (not yet formalized)
 
-1. **Window growth** `P(k) ≥ min (k+1) G` for primitive circular words, hence
-   `|E| ≥ L+1` and `|V| ≥ L`. This is the only missing input for the
-   unconditional excess cap; `excess_cap_of_card_lower` already consumes it.
-2. **In-degree mirror** of `not_three_out` / heavy uniqueness for
-   `winSuffix` (needed for the `2r` in-junction cap and total junction count
-   `≤ 8r`).
-3. **Chain partition** of `E` between junctions (existence, covering,
-   partition), which together with `unique_inout_counts_eq` yields the
-   `hcover` hypothesis of `count_one_rep_of_cover` and the `l`, `a` data of
-   `rep_sum_le_nine_mul`.
-4. **Statistical concentration** (Bernstein on representatives with
+1. **Statistical concentration** (Bernstein on representatives with
    `∑ 1/x_e ≤ 1`, coupon collector, global sup-norm via bounded
    differences) and the **runtime guards** of the input-linear algorithm.
+2. **Grouped separation inputs**: the §4 grouping data (`pK`, `qK`, `M`,
+   coordinate-closeness) that `same_support_separation_of_group`
+   consumes remain analytical; `unchanged_mass_ge` now supplies the
+   `M ≥ L+1-Δ` piece, and `sum_jReps_le` supplies the `≤ 4r`
+   representative-count piece.
 
-Items 1–3 are structural and belong to the next formalization pass;
-item 4 is the statistical layer.
+The superseded gaps — window growth (now `primitive_card_support_ge`),
+in-degree mirror, and chain partition — are preserved in git history;
+the junction-tail scheme above replaces them.
