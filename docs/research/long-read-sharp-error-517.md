@@ -320,3 +320,31 @@ potentially enormous cardinality times the non-single base to power n.
 Even an exact asymptotic dominance result is not a finite-sample
 dominance result. The main open problem is to narrow ties and bound
 the remaining finite-n contribution without exponential enumeration.
+
+### Exact labelled-family identity and a route to tighter finite-n bounds
+
+Condition on the complete vector of read starts. Let C_i count reads
+covering site i, and let f_>(c), f_>=(c) be the exact conditional site
+probabilities computed above. Given the starts, substitutions at distinct
+sites are independent, even when two sites occur in the same read.
+Consequently, for either comparison convention independently,
+    P_labelled(any site error) = 1-E[prod_i (1-f(C_i))].
+This exact identity replaces a sum over all wrong genomes or noisy reads
+by a sum over start histograms alone. In detail, if x_j is the number of
+reads starting at j, sum over x_j>=0, sum_j x_j=n, with weight
+n!/(G^n prod_j x_j!), and C_i=sum_{j=i-L+1}^i x_j (cyclic indices).
+It does not assume unconditional independence of the site events.
+It also yields an exact two-site intersection E[f(C_i) f(C_j)],
+where (C_i,C_j)=(U+W,V+W) with (U,V,W,R) multinomial with probabilities
+((L-v)/G,(L-v)/G,v/G,(G-2L+v)/G). This offers an alternative to the
+tilted intersection estimate: truncate the coverage pair at a cap and
+bound the omitted contribution by the binomial tail at each site.
+For marginal likelihood the same alignment error B and strict/tie
+sandwich apply; this does not resolve ties or exclude non-single
+competitors at finite n.
+
+The strict-intersection certificate was additionally tested by exact
+two-coordinate score convolution in 495 parameter cases, and the
+coverage-tail truncation enclosure by 324 comparisons to untruncated
+exact site probabilities. All passed. The strict site census (21 cases)
+and synthetic bounds also run in verify_labelled_single_mutation_517.py.
