@@ -603,3 +603,17 @@ so their extensions coincide; their union covers the gap
 windows. These clarifications respond to the review without
 assuming a shared count-one coordinate in advance. The revised
 note is still analytical, not kernel-checked.
+
+### Round 15 formalization of finite representative reduction
+
+FixedLRayReduction.bounded_representative verifies the arithmetic
+part of the finite search above for arbitrary finite integer count
+vectors. For an increment k with positive total, all its positive
+coordinates heavy in c, a count-one coordinate outside k, and
+absolute invariant coordinates at most R, it constructs a maximal
+subtraction d=c-m k with length in [L,max(L+R,3R)], preserving
+support, heaviness of changed coordinates, and the invariant.
+This is kernel-checked (targeted Lake build passed). Transporting
+singleton validity along the subtraction remains the separate
+structural lap-invariance obligation; the arithmetic theorem makes
+no such assumption or claim.
