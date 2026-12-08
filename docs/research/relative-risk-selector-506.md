@@ -60,7 +60,7 @@ prior \(\pi_{t,i}=w_i/\sum_j w_j\),
 with fixed deterministic tie-breaking. Its true weighted risk
 is at most the minimax value V at m observations: any minimax
 rule has weighted risk <=V, and MAP is the Bayes best response.
-Draw independent synthetic m-read datasets from each hypothesis
+Draw fresh independent synthetic m-read datasets from each hypothesis, independent of prior training history and of held-out real observations,
 and estimate its error \(r_{t,i}\), obtaining \(\widehat r_{t,i}\).
 Update
 \[
@@ -123,8 +123,7 @@ Until lo>=k*, hi>=k* always holds, since no prefix <=k*
 can be rejected. Hence termination gives a certified lo>=k*.
 The certificates may behave nonmonotonically above k*; the
 argument does not assume otherwise. Store the trained priors
-of the best certified prefix. If no prefix certifies outside
-the guarantee regime, return fallback.
+of the best certified prefix. If no prefix certifies, return A^L in the genome application (or a fixed label for a nonempty generic list). Under the theorem hypothesis this can occur only on the budgeted bad training event.
 At most ceil(log2(M+1)) prefix queries are required.
 
 ## 4. Deterministic plurality decision

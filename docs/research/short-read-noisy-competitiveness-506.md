@@ -161,7 +161,19 @@ Indeed the generation bound is monotone in h and
 The constant 1 on the RHS may be replaced by any fixed
 constant (change C_epsilon accordingly).
 The selector needs no B and applies to the prefix of
-retained candidates through B. Thus the **same algorithm**
+retained candidates through B. The candidate laws satisfy its
+interface: an explicit h-letter circle has a rational noisy read law
+evaluated at a given word by summing h products of L known channel
+entries divided by h, and can be sampled by a uniform start followed
+by independent substitutions. Since h<=n for the peeling list and
+h<6L/5 for the moment list, exact likelihood products and bounded
+rational sampling have polynomial bit cost, with the same truncation
+coupling budget as the selector proof. Keep only primitive singleton
+candidates by the validated membership criterion and sort by length.
+A fixed rational alpha with the required inequalities can be found
+before any data by enumerating positive rationals and checking the
+equivalent integer-power inequalities exactly; for the parameter
+regions with strict slack choose it below the stated exponent cap. Thus the **same algorithm**
 is constant-factor competitive in every parameter pair
 satisfying (P); the algorithm does not test (P) using
 the unknown B. One can union its candidate list with the

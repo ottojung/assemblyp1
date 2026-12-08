@@ -328,3 +328,10 @@ New round-5 research proof candidates and checks:
 The new claims await independent review and Lean verification.
 The explicit general noisy minimax formula and general high-noise
 competitiveness remain open. No manuscript claim promoted.
+
+
+The round-5 independent selector/short-read audit found no blocking
+arithmetic error in the relative-risk proof or the optimized contrasts.
+Its interface, freshness and fallback clarifications are incorporated.
+The generator's older exact-parent machinery and the information
+lower bounds remain explicit dependencies of that proof.
