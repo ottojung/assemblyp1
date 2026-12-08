@@ -36,6 +36,7 @@ variable {α : Type} [Fintype α] [DecidableEq α]
 
 /-! ## Support vertices of the read spectrum -/
 
+omit [Fintype α] in
 theorem exists_window_of_readCount_pos {S : Genome α} {L : ℕ} {w : Fin L → α}
     (hw : 0 < readCount S L w) : ∃ t : Fin S.len, S.window L t = w := by
   have hc : 0 < (Finset.univ.filter (fun t : Fin S.len => S.window L t = w)).card := hw

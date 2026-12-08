@@ -100,3 +100,16 @@ Items 1-3 are finite-set and arithmetic glue over statements already
 checked here and in `SingletonLengthSeparation`; the analytical inequalities
 that were the substance of (5) are kernel-checked in the abstract form. No
 main-branch file is edited and no subagent is used.
+
+## Round 15 integration
+
+FixedLGenomeShell.lean now performs the concrete instantiation. Its
+finite set spectra L B is the image of all admissible genomes of length
+at most 2B under readCount; equal spectra identify the same rotation
+class by isRotation_of_readCount_eq. The set therefore counts the
+distinct admissible spectra, with no multiplicity from rotated spellings.
+Both clean_genome_shell and noisy_genome_shell pass direct Lean checking
+with only standard axioms. They give the full polynomial local-ball
+bound with scale B sqrt(B) and B^2 respectively and explicit constants.
+No asymptotic normality or sharp information minimum is claimed by
+these finite packing results.

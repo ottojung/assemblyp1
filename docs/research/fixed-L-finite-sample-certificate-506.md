@@ -172,3 +172,21 @@ the exact interval generator agrees at the truth and has the same
 length cap as the reference; the mathematical specification need not
 enforce every additional early rejection used in Python. No claim of
 an executable Lean runtime is made.
+
+## Round 15: clean selector and explicit confidence
+
+FixedLSelector.cleanML_bound composes full-rounding candidate inclusion
+and exact observed-support filtering with the clean support-restricted
+selection bound. FixedLConfidence.clean_confidence and noisy_confidence
+prove, with D=4^L and k=log(4D/delta), error at most delta whenever
+
+    clean: n >= 128 D B^3 k,
+    noisy: n lambda^(2L) >= 64 D B^4 k.
+
+The genome length lies in [L,B], and 0<delta<=1. The selectors use cap
+L+floor(sqrt(n)); its inclusion of G is proved from the stated sample
+budget (not supplied separately). The clean estimator sees neither B
+nor delta, the noisy estimator sees delta but not B. These statements
+refer to the noncomputable exact-score mathematical selectors, not a
+formal executable implementation or the clean one-read boundary
+shortcut. The asymptotic optimal constants are separate obligations.
