@@ -1758,4 +1758,83 @@ theorem prepChain_isRep
     rw [hw]
     exact hmem
 
+/-! ## Actual linear assignment: one shared array, each arc written once -/
+
+/-- Assigned-entry count of a representative array. -/
+def cntSome (a : Array (Option (Fin arcs.size))) : Nat :=
+  ((List.finRange a.size).filter (fun i => (a.getD i none).isSome)).length
+
+/-- One chain walk from `x` labelled `s`, writing only unassigned arcs.
+Returns the array and the number of fresh writes. -/
+def markChain (succ : Array (Option (Fin arcs.size))) :
+    Nat → Option (Fin arcs.size) → Fin arcs.size →
+    Array (Option (Fin arcs.size)) → Array (Option (Fin arcs.size)) × Nat
+  | 0, _, _, r => (r, 0)
+  | _ + 1, none, _, r => (r, 0)
+  | k + 1, some i, s, r =>
+    match r.getD i.val none with
+    | some _ => (r, 0)
+    | none =>
+      let rest := markChain succ k (succ.getD i.val none) s
+        (r.setIfInBounds i.val (some s))
+      ⟨rest.1, rest.2 + 1⟩
+
+/-- Single pass over the arc array: every arc is written at most once.
+The arrays are built once at the call site and passed in; the counter
+records the total number of updates. -/
+def assignReps (succ : Array (Option (Fin arcs.size))) (seed : Array Bool) :
+    Array (Option (Fin arcs.size)) × Nat :=
+  (List.finRange arcs.size).foldl
+    (fun acc i =>
+      if seed.getD i.val false then
+        let w := markChain arcs succ arcs.size (some i) i acc.1
+        ⟨w.1, acc.2 + w.2⟩
+      else acc)
+    (Array.replicate arcs.size none, 0)
+
+theorem markChain_size (succ : Array (Option (Fin arcs.size))) :
+    ∀ (fuel : Nat) (x : Option (Fin arcs.size)) (s : Fin arcs.size)
+    (r : Array (Option (Fin arcs.size))),
+    (markChain arcs succ fuel x s r).1.size = r.size := by
+  intro fuel
+  induction fuel with
+  | zero => intro x s r; rfl
+  | succ k ih =>
+    intro x s r
+    cases x with
+    | none => rfl
+    | some i =>
+      unfold markChain
+      split
+      · rfl
+      · show (markChain arcs succ k (succ.getD i.val none) s
+          (r.setIfInBounds i.val (some s))).1.size = r.size
+        rw [ih, Array.size_setIfInBounds]
+
+theorem assignReps_size (succ : Array (Option (Fin arcs.size))) (seed : Array Bool) :
+    (assignReps arcs succ seed).1.size = arcs.size := by
+  have h : ∀ (l : List (Fin arcs.size)) (st : Array (Option (Fin arcs.size)) × Nat),
+      st.1.size = arcs.size →
+      ((l.foldl (fun acc i =>
+        if seed.getD i.val false then
+          let w := markChain arcs succ arcs.size (some i) i acc.1
+          ⟨w.1, acc.2 + w.2⟩
+        else acc) st).1.size) = arcs.size := by
+    intro l
+    induction l with
+    | nil => intro st hst; exact hst
+    | cons x xs ih =>
+      intro st hst
+      rw [List.foldl_cons]
+      apply ih
+      by_cases hx : seed.getD x.val false
+      · rw [if_pos hx]
+        exact markChain_size arcs succ arcs.size (some x) x st.1 ▸ hst
+      · rw [if_neg hx]
+        exact hst
+  unfold assignReps
+  exact h _ ⟨Array.replicate arcs.size none, 0⟩
+    (Array.size_replicate (n := arcs.size) (v := none))
+
+
 end AssemblyP1.CleanArrayPropagation
