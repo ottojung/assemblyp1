@@ -346,3 +346,11 @@ actual graph edge leaves that cycle. This does not require L
 consecutive graph edges on the cycle. The response awaits
 independent re-review; do not describe the theorem as fully
 audited or Lean-verified.
+
+The independent clean-linear reviewer found no blocking runtime or
+likelihood-independence contradiction. The exact imported statistical
+lemmas, split sizes, shortcut and confidence guard, rounded-balance
+rejection, Hellinger convention, concentration event bounds and total
+failure budget are now explicit. The imported statistical results
+remain analytical dependencies; the suffix-tree implementation and
+full Lean verification are not completed.
