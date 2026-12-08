@@ -252,3 +252,36 @@ New round-3 proof candidates:
   multiple short changed cycles without requiring a short lcm;
 * fixed-L-maximal-noise-506.md: fixed-L sharp order at ε=1.
 These are not yet independently audited or Lean-verified.
+
+
+## Round-4 reconciliation (2026-12-08 UTC)
+
+The independent round-3 full-length audit found the Fano lower bound,
+moment estimator, phase identities and CRT alignment sound as analytical
+arguments. Certified numerical precision remains an implementation
+obligation. The earlier parity/stretch, cross-validated periodic test
+and near-full estimator were also independently audited, with no
+load-bearing mathematical contradiction found under their dependencies.
+The new round-4 proofs still require independent review.
+
+New analytical candidates:
+- branch-compressed-singleton-506.md: exact graph criterion and linear-time validation;
+- heavy-cycle-runs-506.md: periodic run packing and lap-edit bijection;
+- six-moment-near-full-506.md: degree-six phase recovery, competitiveness
+  for 5B<6L at every fixed informative 0<epsilon<1;
+- high-noise-second-interval-506.md: all-B competitiveness at fixed
+  rational epsilon in [39/40,1);
+- maximal-noise-endpoint-506.md: corrected uniform B^3/L lower bound
+  and restricted near-full competitive regime at epsilon=1.
+
+The formal-structure worker produced partial Lean lemmas for the
+nonbranching case and a conditional heavy-degree consequence, but did
+not establish the singleton heavy-degree lemma end-to-end. We have
+not imported its partial file or promoted it to a headline.
+
+Do not adopt the prior high-noise worker's claimed exact
+one-coordinate threshold or its erroneous linear-in-query-count
+Fourier sample factor. The explicit new contrasts suffice for the
+stated interval. The prior endpoint worker's one-A support condition
+and mass are corrected by the exact enumeration in the endpoint note.
+No general explicit noisy rate or all-noise competitiveness is claimed.
