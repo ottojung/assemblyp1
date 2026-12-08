@@ -116,3 +116,65 @@ theorem good_generators (S : DNAGenome) (L n t : ℕ) (hL : 2≤L)
 #print axioms prefix_budget
 #print axioms good_generators
 end AssemblyP1.CleanGuardedComposition
+
+namespace AssemblyP1.CleanGuardedComposition
+open Finset SourceFaithfulIs ResearchQuestions ExactReadLikelihood
+open FiniteReadRecovery FiniteReadRecoveryGenome CleanAllLengthsStructure
+open CleanGenomeFilter GenomeSpectrumFibre CleanGenomeSelection CleanPenaltyScore
+open CleanCandidateFilter CleanEstimatorComposition CleanTripleSplit
+open EmpiricalDivergence CleanConfidenceBudget CleanGuardSuccess CleanLinearRuntime
+open scoped Classical BigOperators
+
+noncomputable def guardedEstimator (L n t : ℕ) (ha : 0<n/3)
+    (R : RepFamily L) (rep : RepMap L)
+    (approx : Score L (n/3) (n/3) (n-2*(n/3))) (fallback : DNAGenome)
+    (r : Fin (n/3+(n/3+(n-2*(n/3)))) → DNARead L) : DNAGenome :=
+  estimator L (n/3) (n/3) (n-2*(n/3)) ha
+    (fun x _ => CleanNearGuarded.guarded L n t x)
+    (CleanLargeGuarded.guarded L n t R rep) R approx fallback
+    (block1 r) (block2 r) (block3 r)
+
+/-- The actual guarded candidate generators achieve the target sample
+scale, with only the support-representative and score obligations open.
+The split length equals n by elementary natural-number arithmetic. -/
+theorem guarded_confidence (S : DNAGenome) (L n t : ℕ) (ha : 0<n/3)
+    (hL : 2≤L) (hLG : L<S.len) (hprim : S.IsPrimitive)
+    (hfibre : spectrumFibreCard S L=1)
+    (hcard : L+1≤(supportEdges S L).card)
+    (R : RepFamily L) (rep : RepMap L)
+    (hR : R (supportEdges S L)⊆supportEdges S L)
+    (hunit : ∃ w∈R (supportEdges S L),readCount S L w=1)
+    (hrep : ∀ D : DNAGenome,∀ w∈supportEdges D L,
+      rep (supportEdges D L) w∈R (supportEdges D L) ∧
+      readCount D L w=readCount D L (rep (supportEdges D L) w))
+    (hbudget : ∑ w∈R (supportEdges S L),readCount S L w≤9*(S.len-L))
+    (ht : 1≤t) (hn : sampleK*scale S.len L*(t:ℝ)≤n)
+    (approx : Score L (n/3) (n/3) (n-2*(n/3))) (fallback : DNAGenome)
+    (happrox : ∀ x y,∀ D∈retain L R (fun w => freq w (n/3) y)
+      (x ⟨0,ha⟩) (CleanNearGuarded.guarded L n t x∪CleanLargeGuarded.guarded L n t R rep x y),∀ z,
+      tupleLikelihood (circularReadPMF D L) (n-2*(n/3)) z≠0 →
+      |approx x y D z-score (circularReadPMF D L) (n-2*(n/3)) z D.len|≤1/8) :
+    eventProb (circularReadPMF S L) (n/3+(n/3+(n-2*(n/3))))
+      (fun r => ¬IsRotation (guardedEstimator L n t ha R rep approx fallback r) S)
+      ≤5*Real.exp (-(t:ℝ)) := by
+  classical
+  have hF : 0≤ scale S.len L*(t:ℝ) := by unfold scale; positivity
+  obtain ⟨hb,hc⟩ := block_budget S.len L n t hL hLG ht hn
+  have htR : (1:ℝ)≤t := by exact_mod_cast ht
+  have h1 := prefix_budget S L n t hL hLG ht hn
+  have h2 : @eventProb (DNARead L) _ (circularReadPMF S L) (n/3)
+      (fun _ => ¬True) (fun _ => @instDecidableNot True (Classical.propDecidable True))≤(0:ℝ) := by unfold eventProb; simp
+  have hh := three_block_confidence S L (n/3) (n/3) (n-2*(n/3)) ha
+    hL hLG hprim hfibre hcard R rep hR hunit hrep
+    (fun x _ => CleanNearGuarded.guarded L n t x)
+    (CleanLargeGuarded.guarded L n t R rep)
+    (GoodPrefix S L n t) (fun _ => True)
+    (by
+      intro x y hx _ hy hxpos
+      exact good_generators S L n t hL hLG hfibre ht hn R rep hR hunit (hrep S) x y hx hy hxpos)
+    (t:ℝ) htR (by nlinarith) (by nlinarith) hbudget
+    (2*Real.exp (-(t:ℝ))) 0 h1 h2 approx fallback happrox
+  convert hh using 1 <;> first | apply event_dec_eq | ring
+
+#print axioms guarded_confidence
+end AssemblyP1.CleanGuardedComposition
