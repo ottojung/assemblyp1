@@ -75,7 +75,7 @@ noncomputable def supFallback (E : Finset (DNARead L)) : DNARead L :=
 theorem supFallback_mem {E : Finset (DNARead L)} (hNe : E.Nonempty) :
     supFallback L E ∈ E := by
   unfold supFallback
-  rw [dif_pos hNe]
+  rw [dite_eq_left hNe]
   exact Classical.choose_spec hNe
 
 /-- Common representative family: junction-tail edges of `E`, plus the
@@ -195,11 +195,11 @@ theorem supStep_mem (E : Finset (DNARead L)) (w : DNARead L) (hw : w ∈ E) :
     supStep L E w ∈ E := by
   unfold supStep
   by_cases hJ : winPrefix w ∈ supJunctions L E
-  · rw [if_pos hJ]
+  · rw [ite_eq_left hJ]
     exact hw
-  · rw [if_neg hJ]
+  · rw [ite_eq_right hJ]
     by_cases h1 : ((E.filter (fun u => winSuffix u = winPrefix w)).card = 1)
-    · rw [dif_pos h1]
+    · rw [dite_eq_left h1]
       have hspec := Classical.choose_spec (Finset.card_eq_one.mp h1)
       have hself : Classical.choose (Finset.card_eq_one.mp h1)
           ∈ {Classical.choose (Finset.card_eq_one.mp h1)} :=
@@ -208,7 +208,7 @@ theorem supStep_mem (E : Finset (DNARead L)) (w : DNARead L) (hw : w ∈ E) :
           ∈ E.filter (fun u => winSuffix u = winPrefix w) := by
         rwa [← hspec] at hself
       exact (Finset.mem_filter.mp hmem).1
-    · rw [dif_neg h1]
+    · rw [dite_eq_right h1]
       exact hw
 
 /-- The chosen step equals any edge with the matching suffix. -/
@@ -218,7 +218,7 @@ theorem supStep_eq (E : Finset (DNARead L)) (w u : DNARead L)
     (h1 : ((E.filter (fun x => winSuffix x = winPrefix w)).card = 1)) :
     supStep L E w = u := by
   unfold supStep
-  rw [if_neg hJ, dif_pos h1]
+  rw [ite_eq_right hJ, dite_eq_left h1]
   have hspec := Classical.choose_spec (Finset.card_eq_one.mp h1)
   have hmem : u ∈ E.filter (fun x => winSuffix x = winPrefix w) :=
     Finset.mem_filter.mpr ⟨hu, hsuf⟩
@@ -466,7 +466,7 @@ theorem RepMap_cover (E : Finset (DNARead L)) (D : DNAGenome)
       rw [ht₀e] at h
       exact h
     unfold RepMap
-    rw [if_pos hJ]
+    rw [ite_eq_left hJ]
     refine ⟨?_, hcount.symm⟩
     unfold RepFamily
     rw [Finset.mem_filter]
@@ -497,7 +497,7 @@ theorem RepMap_cover (E : Finset (DNARead L)) (D : DNAGenome)
       rw [ht₀e] at h
       exact h.symm
     unfold RepMap
-    rw [if_neg hJ, dif_pos hex]
+    rw [ite_eq_right hJ, dite_eq_left hex]
     refine ⟨?_, hcount⟩
     unfold RepFamily
     rw [Finset.mem_filter]

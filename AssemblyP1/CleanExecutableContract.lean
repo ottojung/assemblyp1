@@ -92,7 +92,7 @@ theorem baseRule_error (A : MainRule) (hA : Contract A) (S : DNAGenome) (L n s :
       rw [ite_eq_left hr,ite_eq_left hr']
     · have hr' : ¬E (resize (splitLen_eq n) r) := by unfold E; rw [←hb]; exact hr
       rw [ite_eq_right hr,ite_eq_right hr']
-  · convert hh using 1 <;> apply event_dec_eq
+  · convert hh using 1 ; apply event_dec_eq
 
 theorem fullRule_error (A : MainRule) (S : DNAGenome) (L n s : ℕ) (hL : 2≤L) (hfull : L=S.len)
     (hn : 0<n) :
@@ -156,12 +156,12 @@ theorem farRule_error (A : MainRule) (hA : Contract A) (S : DNAGenome) (L n s : 
   have hbound : eventProb (circularReadPMF S L) (1+m) E≤ dyadic s := by
     have h := composeSucc_budget S L m hLpos hLG hprim base ((s+4:ℕ):ℝ)
       (5*Real.exp (-((s+4:ℕ):ℝ))) (dyadic s) hm
-      (by convert hbase using 1 <;> apply event_dec_eq)
+      (by convert hbase using 1 ; apply event_dec_eq)
       (by
         have h := dyadic_budget s
         unfold dyadic
         linarith)
-    convert h using 1 <;> apply event_dec_eq
+    convert h using 1 ; apply event_dec_eq
   have htransport : eventProb (circularReadPMF S L) n (fun r => E (resize hnm r))≤ dyadic s := by
     have h := resize_event (circularReadPMF S L) hnm E
     have he : eventProb (circularReadPMF S L) n (fun r => E (resize hnm r)) =

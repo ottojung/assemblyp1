@@ -8,6 +8,7 @@ open scoped Classical BigOperators
 variable {α : Type} [Fintype α] [DecidableEq α]
 variable {G L : ℕ} [NeZero G]
 
+omit [Fintype α] in
 /-- An edge of multiplicity one has a unique start in each spelling. -/
 theorem unique_start (S : ZMod G → α) (e : Fin L → α)
     (he : mult S e = 1) :
@@ -34,6 +35,7 @@ omit [Fintype α] [DecidableEq α] [NeZero G] in theorem prefix_next (S : ZMod G
   congr 1
   abel
 
+omit [Fintype α] in
 /-- A complete spectrum with one exceptional edge used once, and a
 functional graph after removing that edge, has a singleton cyclic fibre.
 The proof cuts at the exceptional edge and follows forced successors. -/
@@ -77,7 +79,7 @@ theorem rotation_of_one_exception (S T : ZMod G → α)
   refine ⟨t-s, funext fun z => ?_⟩
   let j : ZMod G := z-s
   have h := congrFun (hagree j.val j.val_lt) (⟨0,hL⟩ : Fin L)
-  simp only [window, Fin.val_mk, Nat.cast_zero, add_zero,
+  simp only [window, Nat.cast_zero, add_zero,
     ZMod.natCast_zmod_val] at h
   have hs' : s+j = z := by dsimp [j]; abel
   have ht' : t+j = z+(t-s) := by dsimp [j]; abel
@@ -85,6 +87,7 @@ theorem rotation_of_one_exception (S T : ZMod G → α)
   exact h
 
 
+omit [Fintype α] in
 /-- A count-one edge implies that no nonidentity rotation fixes the word. -/
 theorem free_rotations_of_one_exception
     (S : ZMod G → α) (e : Fin L → α) (he : mult S e = 1)

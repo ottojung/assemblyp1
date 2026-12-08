@@ -27,7 +27,7 @@ theorem foldUpdates_size (m : ℕ) :
     ∀ (l : List (Fin m × Fin m × ℤ)) (a : Array ℤ) (hm : a.size = m),
       (foldUpdates m l a hm).size = m
   | [], _, hm => hm
-  | (i, j, w) :: rest, a, hm => foldUpdates_size m rest _ _
+  | (_i, _j, _w) :: rest, _a, _hm => foldUpdates_size m rest _ _
 
 /-- Total-sum invariant of the multiplicity fold: every edge update cancels. -/
 theorem foldUpdates_sum (m : ℕ) :

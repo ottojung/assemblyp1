@@ -317,10 +317,10 @@ theorem scalar_empirical_tail (p : W → ℝ) (hp : IsPmf p) (w : W)
           exact div_le_div_of_nonneg_right (by exact_mod_cast hh) hnR.le)
       have hb : Real.exp (-(n:ℝ)*scalarKL ((k:ℝ)/n) (p w)) ≤ Real.exp (-(n:ℝ)*a) :=
         Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hku.2 (by linarith))
-      convert hm.trans (ht.trans hb) using 1 <;> apply event_dec_eq
+      convert hm.trans (ht.trans hb) using 1 ; apply event_dec_eq
     · have h0 : eventProb p n (fun r => hits w n r ∈ U)=0 :=
         by
-          convert zero_mass_event p n (fun r => hits w n r ∈ U) (fun r hr => False.elim (hU ⟨_,hr⟩)) using 1 <;> apply event_dec_eq
+          convert zero_mass_event p n (fun r => hits w n r ∈ U) (fun r hr => False.elim (hU ⟨_,hr⟩)) using 1 ; apply event_dec_eq
       rw [h0]
       positivity
   have hd : eventProb p n (fun r => hits w n r ∈ D) ≤ Real.exp (-(n:ℝ)*a) := by
@@ -338,8 +338,8 @@ theorem scalar_empirical_tail (p : W → ℝ) (hp : IsPmf p) (w : W)
           Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hh (by linarith))
         have ht : @eventProb W _ p n (fun r => hits w n r=0)
             (fun _ => Classical.propDecidable _) ≤ Real.exp (-(n:ℝ)*scalarKL 0 (p w)) := by
-          convert zero_hits_kl p hp w n using 1 <;> apply event_dec_eq
-        convert hm.trans (ht.trans hb) using 1 <;> apply event_dec_eq
+          convert zero_hits_kl p hp w n using 1 ; apply event_dec_eq
+        convert hm.trans (ht.trans hb) using 1 ; apply event_dec_eq
       · have hx : 0<(k:ℝ)/n := div_pos (by exact_mod_cast Nat.pos_of_ne_zero hk0) hnR
         have ht := hits_kl_lower_pos p hp w n hn ((k:ℝ)/n) hx hpw hkd.1
         have hm := eventProb_mono p hp n (fun r => hits w n r ∈ D)
@@ -348,10 +348,10 @@ theorem scalar_empirical_tail (p : W → ℝ) (hp : IsPmf p) (w : W)
             exact div_le_div_of_nonneg_right (by exact_mod_cast hh) hnR.le)
         have hb : Real.exp (-(n:ℝ)*scalarKL ((k:ℝ)/n) (p w)) ≤ Real.exp (-(n:ℝ)*a) :=
           Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left hkd.2 (by linarith))
-        convert hm.trans (ht.trans hb) using 1 <;> apply event_dec_eq
+        convert hm.trans (ht.trans hb) using 1 ; apply event_dec_eq
     · have h0 : eventProb p n (fun r => hits w n r ∈ D)=0 :=
         by
-          convert zero_mass_event p n (fun r => hits w n r ∈ D) (fun r hr => False.elim (hD ⟨_,hr⟩)) using 1 <;> apply event_dec_eq
+          convert zero_mass_event p n (fun r => hits w n r ∈ D) (fun r hr => False.elim (hD ⟨_,hr⟩)) using 1 ; apply event_dec_eq
       rw [h0]
       positivity
   have hm := eventProb_mono p hp n (fun r => a≤ scalarKL (freq w n r) (p w))
@@ -402,7 +402,7 @@ theorem empirical_divergence_tail (p : W → ℝ) (hp : IsPmf p)
   refine hm.trans ?_
   calc
     _ ≤ ∑ w : W, eventProb p n (fun r => b ≤ scalarKL (freq w n r) (p w)) := by
-      convert eventProb_exists_le p hp n (fun w r => b ≤ scalarKL (freq w n r) (p w)) using 1 <;> apply event_dec_eq
+      convert eventProb_exists_le p hp n (fun w r => b ≤ scalarKL (freq w n r) (p w)) using 1 ; apply event_dec_eq
     _ ≤ ∑ _ : W, 2*Real.exp (-(n:ℝ)*b) :=
       Finset.sum_le_sum (fun w _ => scalar_empirical_tail p hp w n hn b hb)
     _ = _ := by

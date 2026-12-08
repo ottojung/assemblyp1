@@ -165,17 +165,20 @@ theorem push_old_row (S : Store N) (cur v : Fin N) (m : ℕ) (d : Fin 4)
     (h : v ≠ cur) : ((push S cur m) v).next d = (S v).next d := by
   rw [push_of_ne h]
 
+omit [NeZero N] in
 /-- `cloneState` copies the `q` row into the fresh clone slot. -/
 theorem cloneState_row_copy (S₁ : Store N) (clone q : Fin N) (newLen : ℕ)
     (d : Fin 4) : ((cloneState S₁ clone q newLen) clone).next d = (S₁ q).next d := by
   rw [cloneState_self]
 
+omit [NeZero N] in
 /-- `cloneState` does not change other rows. -/
 theorem cloneState_old_row (S₁ : Store N) (clone q v : Fin N) (newLen : ℕ)
     (d : Fin 4) (h : v ≠ clone) :
     ((cloneState S₁ clone q newLen) v).next d = (S₁ v).next d := by
   rw [cloneState_of_ne _ _ _ _ h]
 
+omit [NeZero N] in
 /-- `setLink` never changes transitions (final link step is transition-safe). -/
 theorem setLink_row (S : Store N) (u w v : Fin N) (d : Fin 4) :
     ((setLink S u w) v).next d = (S v).next d :=

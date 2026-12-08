@@ -111,7 +111,7 @@ theorem actual_stop (xs : Word) (ls : Fin b.live → Word)
   rcases hf with ⟨hW,hstop,hroot,hmem⟩|⟨rest,he,hfail,hnot⟩
   · left
     constructor
-    · rw [walk_next,hstop,if_pos ⟨hmem,rfl⟩]
+    · rw [walk_next,hstop,ite_eq_left ⟨hmem,rfl⟩]
     · apply all_missing_repeated _ _ H.index (terminal b hb) xs c hlast hclass
       intro u hu
       have hmem' := (chain_push_iff b hb hcap _).mpr ((mem_chain_iff b hb u).mpr hu)
@@ -133,7 +133,7 @@ theorem actual_stop (xs : Word) (ls : Fin b.live → Word)
     have hqn : liveNext b hb p c=some q := (liveNext_some_iff b hb p q c).mpr (by rwa [hq])
     have hrep := next_target_rep H hNext p q c hqn
     refine ⟨p,q,hp.symm,?_,?_,hrep,hqn,hpAnc⟩
-    · rw [walk_next,if_neg (by simp [hnot]),←hp,S0_old b hb hcap p,hqN,hq]
+    · rw [walk_next,ite_eq_right (by simp [hnot]),←hp,S0_old b hb hcap p,hqN,hq]
     · apply first_existing_repeated _ _ H.index (terminal b hb) p xs c hlast hclass hpAnc
         ((next_exists_iff H hNext p c).mp ⟨q,hqn⟩)
       intro u hu hlen

@@ -19,6 +19,7 @@ theorem pushA_refine (a : Arr N) (cur : Fin N) (m : ℕ) :
 def setLinkA (a : Arr N) (u w : Fin N) : Arr N :=
   a.set u {a.get u with link := w}
 
+omit [NeZero N] in
 theorem setLinkA_refine (a : Arr N) (u w : Fin N) :
     (setLinkA a u w).toFun=setLink a.toFun u w := by
   unfold setLinkA setLink setState
@@ -27,6 +28,7 @@ theorem setLinkA_refine (a : Arr N) (u w : Fin N) :
 def cloneA (a : Arr N) (clone q : Fin N) (newLen : ℕ) : Arr N :=
   a.set clone {a.get q with len := newLen}
 
+omit [NeZero N] in
 theorem cloneA_refine (a : Arr N) (clone q : Fin N) (newLen : ℕ) :
     (cloneA a clone q newLen).toFun=cloneState a.toFun clone q newLen := by
   unfold cloneA cloneState setState
@@ -37,6 +39,7 @@ def setTransA (a : Arr N) (p : Fin N) (c : Fin 4) (t : Fin N) : Arr N :=
   let row := Vector.ofFn (Function.update old.next c (some t))
   a.set p {old with next := fun i => row.get i}
 
+omit [NeZero N] in
 theorem setTransA_refine (a : Arr N) (p : Fin N) (c : Fin 4) (t : Fin N) :
     (setTransA a p c t).toFun=setTrans a.toFun p c t := by
   unfold setTransA setTrans

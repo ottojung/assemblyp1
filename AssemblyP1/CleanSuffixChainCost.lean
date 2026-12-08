@@ -305,7 +305,7 @@ theorem build_writes_le (xs : List (Fin 4))
     (hc : letI : NeZero (2*xs.length+1) := ⟨by omega⟩
       BuildChainCover (2*xs.length+1)) :
     (build xs).writes≤3*xs.length+1 := by
-  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  let : NeZero (2*xs.length+1) := ⟨by omega⟩
   have h := fold_cost (start : Build (2*xs.length+1)) xs start_valid ⟨[],rfl⟩ hc
   have hpot := start_potential (N:=2*xs.length+1)
   change (build xs).writes+_ ≤ 0+_+3*xs.length at h

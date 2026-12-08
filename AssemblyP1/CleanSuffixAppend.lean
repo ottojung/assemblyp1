@@ -65,8 +65,10 @@ def delta (S : Store N) (v : Fin N) : List (Fin 4) → Option (Fin N)
     | none => none
     | some u => delta S u cs
 
+omit [NeZero N] in
 @[simp] theorem delta_nil (S : Store N) (v : Fin N) : delta S v [] = some v := rfl
 
+omit [NeZero N] in
 theorem delta_cons (S : Store N) (v : Fin N) (c : Fin 4) (cs : List (Fin 4)) :
     delta S v (c :: cs) =
       match (S v).next c with
@@ -77,9 +79,11 @@ theorem delta_cons (S : Store N) (v : Fin N) (c : Fin 4) (cs : List (Fin 4)) :
 def SpellsRoot (S : Store N) (root : Fin N) (w : List (Fin 4)) : Prop :=
   ∃ v : Fin N, delta S root w = some v
 
+omit [NeZero N] in
 theorem spellsRoot_nil (S : Store N) (root : Fin N) : SpellsRoot S root [] :=
   ⟨root, rfl⟩
 
+omit [NeZero N] in
 /-- Link assignment never changes transitions, hence never changes `delta`. -/
 theorem delta_setLink (S : Store N) (u w : Fin N) (v : Fin N) (xs : List (Fin 4)) :
     delta (setLink S u w) v xs = delta S v xs := by
@@ -93,6 +97,7 @@ theorem delta_setLink (S : Store N) (u w : Fin N) (v : Fin N) (xs : List (Fin 4)
     | none => rfl
     | some u' => exact ih u'
 
+omit [NeZero N] in
 theorem spellsRoot_setLink (S : Store N) (root u w : Fin N) (xs : List (Fin 4)) :
     SpellsRoot (setLink S u w) root xs ↔ SpellsRoot S root xs := by
   constructor
@@ -270,7 +275,7 @@ with a single live state, the constant-`[]` longest strings work. -/
 theorem semantic_nil :
     letI : NeZero (2 * ([] : List (Fin 4)).length + 1) := ⟨by simp⟩
     Semantic (build []) (build_valid []).1 [] := by
-  letI : NeZero (2 * ([] : List (Fin 4)).length + 1) := ⟨by simp⟩
+  let : NeZero (2 * ([] : List (Fin 4)).length + 1) := ⟨by simp⟩
   have hb := (build_valid []).1
   have hlen : (build []).len = 0 := (build_valid []).2
   refine ⟨fun _ => [], ?_, ?_⟩
@@ -306,7 +311,7 @@ theorem semantic_nil :
           (build []).len :=
         live_len_bound _ hb _
       rw [hlen] at hle
-      simpa using hle
+      simp at hle ⊢
     · intro hne
       have hlt := live_link_len_lt (build []) hb _ hne
       have hle : (liveForest (build []) hb).len (lastAt (build []) hb 0) ≤

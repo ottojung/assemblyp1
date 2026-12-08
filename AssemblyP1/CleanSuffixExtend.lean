@@ -80,6 +80,7 @@ def Arr.set (a : Arr N) (v : Fin N) (st : State N) : Arr N :=
   have h : v.val < a.data.size := by rw [a.size_eq]; exact v.isLt
   ⟨a.data.set v.val st h, by rw [Array.size_set h, a.size_eq]⟩
 
+omit [NeZero N] in
 theorem Arr.get_set_eq (a : Arr N) (v : Fin N) (st : State N) :
     (a.set v st).get v = st := by
   have hv : v.val < a.data.size := by rw [a.size_eq]; exact v.isLt
@@ -87,6 +88,7 @@ theorem Arr.get_set_eq (a : Arr N) (v : Fin N) (st : State N) :
   rw [Array.getElem_set hv]
   simp
 
+omit [NeZero N] in
 theorem Arr.get_set_ne (a : Arr N) (u v : Fin N) (st : State N) (h : u ≠ v) :
     (a.set v st).get u = a.get u := by
   have huv : v.val ≠ u.val := fun he => h (Fin.ext he.symm)
@@ -95,12 +97,14 @@ theorem Arr.get_set_ne (a : Arr N) (u v : Fin N) (st : State N) (h : u ≠ v) :
   simp only [Arr.get, Arr.set]
   rw [Array.getElem_set_ne hv hu huv]
 
+omit [NeZero N] in
 theorem Arr.set_size (a : Arr N) (v : Fin N) (st : State N) :
     (a.set v st).data.size = N := (a.set v st).size_eq
 
 /-- Embedding into the function store. -/
 def Arr.toFun (a : Arr N) : Store N := fun v => a.get v
 
+omit [NeZero N] in
 theorem Arr.toFun_set (a : Arr N) (v : Fin N) (st : State N) :
     (a.set v st).toFun = Function.update a.toFun v st := by
   funext u
@@ -113,6 +117,7 @@ theorem Arr.toFun_set (a : Arr N) (v : Fin N) (st : State N) :
 def Arr.ofFun (S : Store N) : Arr N :=
   ⟨Array.ofFn S, by rw [Array.size_ofFn]⟩
 
+omit [NeZero N] in
 theorem Arr.get_ofFun (S : Store N) (v : Fin N) : (Arr.ofFun S).get v = S v := by
   have hv : v.val < (Array.ofFn S).size := by rw [Array.size_ofFn]; exact v.isLt
   simp only [Arr.get, Arr.ofFun]
@@ -127,7 +132,8 @@ theorem LinksBelow.of_inv {S : Store N} {n m : ℕ} {last : Fin N}
     (h : Inv S n m last) : LinksBelow S n :=
   h.link_lt_n
 
-theorem setTrans_linksBelow {S : Store N} {p : Fin N} {c : Fin 4} {t : Fin N}
+omit [NeZero N] in
+theorem setTrans_linksBelow {S : Store N} {_p : Fin N} {_c : Fin 4} {_t : Fin N}
     {b : ℕ} (h : LinksBelow S b) (S' : Store N)
     (heq : ∀ v, (S' v).link = (S v).link) : LinksBelow S' b := by
   intro v
@@ -140,6 +146,7 @@ theorem setTrans_linksBelow {S : Store N} {p : Fin N} {c : Fin 4} {t : Fin N}
 def setTrans (S : Store N) (p : Fin N) (c : Fin 4) (t : Fin N) : Store N :=
   setState S p { S p with next := Function.update (S p).next c (some t) }
 
+omit [NeZero N] in
 theorem setTrans_len (S : Store N) (p : Fin N) (c : Fin 4) (t r : Fin N) :
     (setTrans S p c t r).len = (S r).len := by
   unfold setTrans
@@ -148,6 +155,7 @@ theorem setTrans_len (S : Store N) (p : Fin N) (c : Fin 4) (t r : Fin N) :
     rw [setState_self]
   · rw [setState_of_ne h]
 
+omit [NeZero N] in
 theorem setTrans_link (S : Store N) (p : Fin N) (c : Fin 4) (t r : Fin N) :
     (setTrans S p c t r).link = (S r).link := by
   unfold setTrans
@@ -156,12 +164,14 @@ theorem setTrans_link (S : Store N) (p : Fin N) (c : Fin 4) (t r : Fin N) :
     rw [setState_self]
   · rw [setState_of_ne h]
 
+omit [NeZero N] in
 theorem setTrans_next_self (S : Store N) (p : Fin N) (c : Fin 4) (t : Fin N) :
     (setTrans S p c t p).next c = some t := by
   unfold setTrans
   rw [setState_self]
   simp
 
+omit [NeZero N] in
 theorem setTrans_next_other (S : Store N) (p : Fin N) (c : Fin 4) (t : Fin N)
     (v : Fin N) (a : Fin 4) (h : (v, a) ≠ (p, c)) :
     (setTrans S p c t v).next a = (S v).next a := by
@@ -219,6 +229,7 @@ theorem Inv.setTrans {S : Store N} {n m : ℕ} {last : Fin N}
 def setLink (S : Store N) (u w : Fin N) : Store N :=
   setState S u { S u with link := w }
 
+omit [NeZero N] in
 theorem setLink_len (S : Store N) (u w r : Fin N) :
     (setLink S u w r).len = (S r).len := by
   unfold setLink
@@ -227,6 +238,7 @@ theorem setLink_len (S : Store N) (u w r : Fin N) :
     rw [setState_self]
   · rw [setState_of_ne h]
 
+omit [NeZero N] in
 theorem setLink_next (S : Store N) (u w : Fin N) (v : Fin N) (a : Fin 4) :
     (setLink S u w v).next a = (S v).next a := by
   unfold setLink
@@ -235,16 +247,19 @@ theorem setLink_next (S : Store N) (u w : Fin N) (v : Fin N) (a : Fin 4) :
     rw [setState_self]
   · rw [setState_of_ne h]
 
+omit [NeZero N] in
 theorem setLink_link_self (S : Store N) (u w : Fin N) :
     (setLink S u w u).link = w := by
   unfold setLink
   rw [setState_self]
 
+omit [NeZero N] in
 theorem setLink_link_other (S : Store N) (u w : Fin N) {r : Fin N} (h : r ≠ u) :
     (setLink S u w r).link = (S r).link := by
   unfold setLink
   rw [setState_of_ne h]
 
+omit [NeZero N] in
 theorem setLink_of_ne (S : Store N) (u w : Fin N) {r : Fin N} (h : r ≠ u) :
     setLink S u w r = S r :=
   setState_of_ne h _
@@ -302,15 +317,18 @@ transitions). -/
 def cloneState (S : Store N) (clone q : Fin N) (newLen : ℕ) : Store N :=
   setState S clone ⟨newLen, (S q).link, (S q).next⟩
 
+omit [NeZero N] in
 theorem cloneState_of_ne (S : Store N) (clone q : Fin N) (newLen : ℕ)
     {r : Fin N} (h : r ≠ clone) : cloneState S clone q newLen r = S r :=
   setState_of_ne h _
 
+omit [NeZero N] in
 theorem cloneState_self (S : Store N) (clone q : Fin N) (newLen : ℕ) :
     cloneState S clone q newLen clone =
       ⟨newLen, (S q).link, (S q).next⟩ :=
   setState_self _ _ _
 
+omit [NeZero N] in
 theorem cloneState_len_of_ne (S : Store N) (clone q : Fin N) (newLen : ℕ)
     {r : Fin N} (h : r ≠ clone) :
     (cloneState S clone q newLen r).len = (S r).len := by
@@ -448,7 +466,7 @@ stop state, and the number of transition writes. -/
 def walkC (S : Store N) (cur : Fin N) (c : Fin 4) : ℕ → Fin N → Store N × Fin N × ℕ
   | 0, p => (S, p, 0)
   | fuel + 1, p =>
-    if h : (S p).next c = none then
+    if _h : (S p).next c = none then
       if p = 0 then (setTrans S p c cur, 0, 1)
       else
         let r := walkC (setTrans S p c cur) cur c fuel (S p).link
@@ -558,7 +576,7 @@ def redirectC (S : Store N) (clone q : Fin N) (c : Fin 4) :
     ℕ → Fin N → Store N × Fin N × ℕ
   | 0, p => (S, p, 0)
   | fuel + 1, p =>
-    if h : (S p).next c = some q then
+    if _h : (S p).next c = some q then
       if p = 0 then (setTrans S p c clone, 0, 1)
       else
         let r := redirectC (setTrans S p c clone) clone q c fuel (S p).link

@@ -47,7 +47,7 @@ theorem fold_count (a : Array Cell) (xs : List Item) (i : ℕ) (hi : i < a.size)
   | nil => simp
   | cons e xs ih =>
     rw [List.foldl_cons,ih _ (by simpa using hi),update_at _ _ _ hi,List.countP_cons]
-    by_cases he : e.1=i <;> simp [he] <;> omega
+    by_cases he : e.1=i <;> simp [he] ; omega
 
 theorem aggregate_count (K : ℕ) (xs : List Item) (i : ℕ) (hi : i < K) :
     ((aggregate K xs)[i]!).count=xs.countP (fun e => e.1=i) := by

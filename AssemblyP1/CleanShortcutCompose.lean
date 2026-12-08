@@ -135,7 +135,7 @@ theorem composeSucc_error_bound (S : DNAGenome) (L m : ℕ) (hL : 0 < L)
       intro hcorr
       apply hr
       unfold composeSucc
-      rw [if_neg hfire]
+      rw [ite_eq_right hfire]
       exact hcorr
   have hmono : eventProb (readLaw S L) (1 + m)
       (fun r => ¬ IsRotation (composeSucc hL m base r) S) ≤
@@ -174,7 +174,7 @@ theorem composeSucc_error_bound (S : DNAGenome) (L m : ℕ) (hL : 0 < L)
           (circularReadPMF_isPmf S L).1]
       · have hFn : ¬ (fun r => ¬ IsRotation (base r) S) r := hF
         rw [ite_eq_right (fun h => h.elim hE hFn)]
-        simp only [hFn, if_false]
+        simp only [hFn, ite_false]
         positivity
   exact hmono.trans (hor.trans (add_le_add hshort hbase))
 

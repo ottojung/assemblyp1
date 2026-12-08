@@ -127,7 +127,7 @@ theorem base_error (S : DNAGenome) (L n s : ℕ)
         rw [←hb]
         exact hr
       rw [ite_eq_right hr,ite_eq_right hr']
-  · convert hh using 1 <;> apply event_dec_eq
+  · convert hh using 1 ; apply event_dec_eq
 
 /-- At the full read length, the shortcut recovers the true rotation on
 every positive-likelihood tuple, so no main-branch hypotheses are needed. -/
@@ -209,12 +209,12 @@ theorem far_error (S : DNAGenome) (L n s : ℕ)
   have hbound : eventProb (circularReadPMF S L) (1+m) E≤ dyadic s := by
     have h := composeSucc_budget S L m hLpos hLG hprim A ((s+4:ℕ):ℝ)
       (5*Real.exp (-((s+4:ℕ):ℝ))) (dyadic s) hm
-      (by convert hbase using 1 <;> apply event_dec_eq)
+      (by convert hbase using 1 ; apply event_dec_eq)
       (by
         have h := dyadic_budget s
         unfold dyadic
         linarith)
-    convert h using 1 <;> apply event_dec_eq
+    convert h using 1 ; apply event_dec_eq
   have htransport : eventProb (circularReadPMF S L) n (fun r => E (resize hnm r))≤ dyadic s := by
     have h := resize_event (circularReadPMF S L) hnm E
     have he : eventProb (circularReadPMF S L) n (fun r => E (resize hnm r)) =

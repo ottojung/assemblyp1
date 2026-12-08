@@ -66,7 +66,7 @@ def path (xs : List (Trace A)) (i : ℕ) : List Letter :=
     match xs[i]? with
     | none => []
     | some e =>
-      if h : e.job.parent < i then path xs e.job.parent++[e.job.last] else []
+      if _h : e.job.parent < i then path xs e.job.parent++[e.job.last] else []
 termination_by i
 
 @[simp] theorem path_zero (xs : List (Trace A)) : path xs 0=[] := by

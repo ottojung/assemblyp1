@@ -92,7 +92,7 @@ theorem vertexId_some (d : Dictionary) (hd : d.Valid) (v : DNARead L)
     vertexId d v=some i ↔ ∃ e,lookup d.root (readWord v)=some e ∧ e.id=i.val := by
   unfold vertexId
   cases he : lookup d.root (readWord v) with
-  | none => simp [he]
+  | none => simp
   | some e =>
     simp [hd.1 _ _ he,Fin.ext_iff]
 
@@ -115,7 +115,7 @@ theorem vertexId_exists (es : List (DNARead L × Entry)) (v : DNARead (L-1)) :
   | some e =>
     constructor
     · intro _
-      simp [d,he]
+      simp
     · intro _
       exact ⟨⟨e.id,hd.1 _ _ he⟩,(vertexId_some d hd v _).mpr ⟨e,he,rfl⟩⟩
 

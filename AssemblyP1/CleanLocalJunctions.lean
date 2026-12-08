@@ -45,7 +45,7 @@ theorem flags_at (node : Fin G → Fin K) (edge : Fin G → Fin E) (v : Fin K) :
   have hi : v.val < (buckets (fun r => (node r).val) K).size := by
     simp only [buckets_size]; omega
   unfold flags
-  rw [getElem!_pos _ _ (by simpa using hi),Array.getElem_map]
+  rw [getElem!_pos _ _ (by simpa only [Array.size_map] using hi),Array.getElem_map]
   rw [←getElem!_pos (buckets (fun r => (node r).val) K) v.val hi,varies_iff]
   simp only [mem_bucket _ K _ v.isLt.le,Fin.val_inj]
 
@@ -90,7 +90,7 @@ theorem card_ne_one_iff {A : Type} [DecidableEq A] (S : Finset A) (h : S.Nonempt
   · intro hn
     obtain ⟨a,ha⟩ := h
     by_contra hh
-    push_neg at hh
+    push Not at hh
     have hs : S={a} := by
       ext b
       simp only [Finset.mem_singleton]

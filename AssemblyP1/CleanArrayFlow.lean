@@ -53,7 +53,7 @@ theorem fold_at (m : ℕ) (es : List (Fin m × Fin m × ℤ))
 theorem zero_fold_at (m : ℕ) (es : List (Fin m × Fin m × ℤ)) (v : Fin m) :
     (foldUpdates m es (Array.replicate m 0) (by simp))[v.val]! = flow v es := by
   rw [fold_at]
-  rw [getElem!_pos _ _ (by simpa using v.isLt)]
+  rw [getElem!_pos _ _ (by simpa only [Array.size_replicate] using v.isLt)]
   simp
 
 /-- The actual balance decision scans only the indexed vertex array. -/

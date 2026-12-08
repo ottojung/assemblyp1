@@ -43,7 +43,7 @@ theorem assigned_replicate_none :
   simp
 
 theorem assigned_setIfInBounds {a : Table arcs} (hsize : a.size = arcs.size)
-    (i : Idx arcs) (hi : a.getD i.val none = none) (s : Idx arcs) :
+    (i : Idx arcs) (_hi : a.getD i.val none = none) (s : Idx arcs) :
     assigned arcs (a.setIfInBounds i.val (some s))
       = insert i (assigned arcs a) := by
   ext j
@@ -53,9 +53,9 @@ theorem assigned_setIfInBounds {a : Table arcs} (hsize : a.size = arcs.size)
   by_cases h : i.val = j.val
   · have hji : j = i := (Fin.ext h).symm
     subst j
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     simp
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     constructor
     · intro hsome; exact Or.inr hsome
     · rintro (heq | hsome)
@@ -148,17 +148,17 @@ theorem fold_assigned_card (succ : Array (Option (Idx arcs)))
     apply ih
     · unfold assignStep
       by_cases hx : seed.getD x.val false
-      · rw [if_pos hx]
+      · rw [ite_eq_left hx]
         exact markChain_size arcs succ arcs.size (some x) x acc.1 ▸ hsize
-      · rw [if_neg hx]
+      · rw [ite_eq_right hx]
         exact hsize
     · unfold assignStep
       by_cases hx : seed.getD x.val false
-      · rw [if_pos hx]
+      · rw [ite_eq_left hx]
         have hm := markChain_assigned_card arcs succ arcs.size (some x) x acc.1 hsize
         dsimp only
         omega
-      · rw [if_neg hx]
+      · rw [ite_eq_right hx]
         exact hcard
 
 /-- The returned write counter is exactly the assigned-entry count of the

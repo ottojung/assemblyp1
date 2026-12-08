@@ -64,7 +64,7 @@ theorem same_selection_budget (G L n : ℕ) (hL : 0<L) (hLG : L<G)
     linarith
   let a := 8*Real.exp (-(n:ℝ)*sep G L)
   have h8 : (64:ℝ)≤Real.exp 6 := by
-    convert exp_nat_ge_pow_two 6 using 1 <;> norm_num
+    convert exp_nat_ge_pow_two 6 using 1 ; norm_num
   have ha : a≤Real.exp (-t)/8 := by
     dsimp [a]
     apply (le_div_iff₀ (by norm_num : 0<(8:ℝ))).mpr

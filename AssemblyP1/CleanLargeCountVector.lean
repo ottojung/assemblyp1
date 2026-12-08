@@ -94,15 +94,14 @@ theorem validate_iff (es : List (DNARead L × Entry)) (h : ℕ)
   have he : (arcList es).isEmpty=false ↔ ((es.map Prod.fst).toFinset).Nonempty := by
     rw [List.isEmpty_eq_false_iff,Finset.nonempty_iff_ne_empty]
     cases h : es with
-    | nil => simp [arcList,vertexDictionary,h]
+    | nil => simp [arcList,vertexDictionary]
     | cons e xs =>
       have hlen := arcList_length (e::xs)
       simp only [List.length_cons] at hlen
       constructor
       · intro _
-        simp [h]
-      · intro _
-        intro hn
+        simp
+      · intro _ hn
         rw [hn] at hlen
         simp at hlen
   have he' : (!(arcList es).isEmpty)=true ↔ ((es.map Prod.fst).toFinset).Nonempty := by

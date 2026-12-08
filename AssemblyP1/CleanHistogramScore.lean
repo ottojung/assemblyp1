@@ -81,7 +81,7 @@ theorem vectorScore_eq (L n : ℕ) (D : DNAGenome)
 
 /-- Executable sparse score over consecutive dictionary IDs. Reject
 zero-count entries only when they are actually observed. -/
-def optionScore (L n h : ℕ) (obs cnt : Array ℕ) (logs : Array ℕ) : Option ℤ :=
+def optionScore (_L n h : ℕ) (obs cnt : Array ℕ) (logs : Array ℕ) : Option ℤ :=
   if obs.size≠cnt.size then none
   else
     let r := (List.range obs.size).foldl (fun (s : Option ℤ) i =>

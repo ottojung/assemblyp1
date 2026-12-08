@@ -51,7 +51,7 @@ def labels (b : Build N) (hb : Valid b) (ell : ℕ) : Array (Fin b.live) :=
 theorem labels_correct (b : Build N) (hb : Valid b) (ell : ℕ) (v : Fin b.live) :
     letI : NeZero b.live := ⟨by have := hb.1.n_pos; omega⟩
     (labels b hb ell)[v.val]! = (liveForest b hb).threshold v ell := by
-  letI : NeZero b.live := ⟨by have := hb.1.n_pos; omega⟩
+  let : NeZero b.live := ⟨by have := hb.1.n_pos; omega⟩
   exact batch_correct _ _ _ (live_len_bound b hb) v
 
 def positions (b : Build N) (hb : Valid b) (ell : ℕ) (G : ℕ) :

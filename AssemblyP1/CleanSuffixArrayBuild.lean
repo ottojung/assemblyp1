@@ -144,8 +144,7 @@ theorem step_valid (b : Build N) (c : Fin 4) (hb : Valid b) :
         constructor
         · change r.2.2.1=b.live+1 ∨ r.2.2.1=b.live+2 at hc
           omega
-        · change (r.1.get (b.ends[i.val]'hp)).len=i.val
-          rw [extendA_old_len _ _ _ _ _ _ _ _ _ _ (by intro hh; have := congrArg Fin.val hh; simp [cur] at this; omega)
+        · rw [extendA_old_len _ _ _ _ _ _ _ _ _ _ (by intro hh; have := congrArg Fin.val hh; simp [cur] at this; omega)
             (by intro hh; have := congrArg Fin.val hh; simp [clone] at this; omega)]
           exact he.2
       · have hv : i.val=b.ends.size := by
@@ -194,7 +193,7 @@ def build (xs : List (Fin 4)) : Build (2*xs.length+1) := by
 theorem build_valid (xs : List (Fin 4)) :
     letI : NeZero (2*xs.length+1) := ⟨by omega⟩
     Valid (build xs) ∧ (build xs).len=xs.length := by
-  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  let : NeZero (2*xs.length+1) := ⟨by omega⟩
   refine ⟨buildAux_valid _ _ start_valid,?_⟩
   have h := buildAux_len (start : Build (2*xs.length+1)) xs start_valid (by simp [start])
   simpa only [build,start,Nat.zero_add] using h
@@ -237,7 +236,7 @@ theorem fold_walk_bound (b : Build N) (xs : List (Fin 4)) (hb : Valid b) :
 
 theorem build_walk_bound (xs : List (Fin 4)) :
     (build xs).walks ≤ 4*(2*xs.length+1) := by
-  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  let : NeZero (2*xs.length+1) := ⟨by omega⟩
   have h := fold_walk_bound (start : Build (2*xs.length+1)) xs start_valid
   have hv := (build_valid xs).1
   have hl := hv.2.1

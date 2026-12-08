@@ -160,7 +160,7 @@ theorem lengthCap_eq_floor (n c : ℕ) (hn : 0 < n) (hc : 0 < c) :
 
 /-- The cap lies between the true length and twice it, from the integer
 forms of `0.99 ≤ m G` and `m G ≤ 1.01`. -/
-theorem lengthCap_bounds (G n c : ℕ) (hn : 0 < n) (hc : 0 < c)
+theorem lengthCap_bounds (G n c : ℕ) (_hn : 0 < n) (hc : 0 < c)
     (hlo : 99 * n ≤ 100 * c * G) (hhi : 100 * c * G ≤ 101 * n) :
     G ≤ lengthCap n c ∧ lengthCap n c ≤ 2 * G := by
   have hcap : lengthCap n c = (11 * n) / (10 * c) := rfl

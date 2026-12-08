@@ -77,7 +77,7 @@ theorem prefix_budget (S : DNAGenome) (L n t : ℕ) (hL : 2≤L)
       eventProb p (n/3) A+eventProb p (n/3) B := by
     convert ho using 1 <;> first | apply event_dec_eq | congr 1 <;> apply event_dec_eq
   have hh := hm.trans (hu.trans (add_le_add ha hb))
-  convert hh using 1 <;> first | apply event_dec_eq | ring
+  convert hh using 1 ; first | apply event_dec_eq | ring
 
 theorem good_generators (S : DNAGenome) (L n t : ℕ) (hL : 2≤L)
     (hLG : L<S.len) (hfibre : spectrumFibreCard S L=1) (ht : 1≤t)

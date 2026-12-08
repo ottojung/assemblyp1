@@ -416,7 +416,7 @@ theorem rotWord_eq_of_get_eq {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
 
 /-- Period from a full match. -/
 theorem full_period {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
-    (i j : ℕ) (hi : i < h) (hj : j < h) (hij : i < j)
+    (i j : ℕ) (_hi : i < h) (hj : j < h) (hij : i < j)
     (hfull : ∀ p, p < h → get s hpos i p = get s hpos j p) :
     ∀ u : Fin h, s u = s ⟨(u.val + (j - i)) % h, Nat.mod_lt _ hpos⟩ := by
   intro u
@@ -458,7 +458,7 @@ theorem full_period {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
 theorem rotWord_shift_period {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
     (i j : ℕ) (hi : i < h) (hj : j < h) (hij : i < j)
     (hfull : ∀ p, p < h → get s hpos i p = get s hpos j p)
-    (t : ℕ) (ht_ge : j - i ≤ t) (ht_lt : t < h) :
+    (t : ℕ) (ht_ge : j - i ≤ t) (_ht_lt : t < h) :
     rotWord s hpos (t - (j - i)) = rotWord s hpos t := by
   have hper := full_period s hpos i j hi hj hij hfull
   apply List.ext_getElem
@@ -537,7 +537,7 @@ theorem ne_mStar_of_elim {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h)
     (i j k d t : ℕ) (hk : k < h)
     (heq : ∀ p, p < k → get s hpos i p = get s hpos j p)
     (hlt : get s hpos i k < get s hpos j k)
-    (hd : d ≤ k) (ht : t = j + d) (hth : t < h) (hne_ti : t ≠ i) :
+    (hd : d ≤ k) (ht : t = j + d) (hth : t < h) (_hne_ti : t ≠ i) :
     t ≠ mStar s hpos := by
   intro htm
   obtain ⟨u, hu_lt, hu_lt_rot⟩ := elim_nonmin s hpos i j k d t hk heq hlt hd ht hth
@@ -554,7 +554,7 @@ theorem pref_init {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) : Pref s hpos ini
   simp [init] at hp
 
 theorem pref_next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State)
-    (hnd : ¬ done (h := h) st) (hpref : Pref s hpos st) :
+    (_hnd : ¬ done (h := h) st) (hpref : Pref s hpos st) :
     Pref s hpos (next s hpos st) := by
   unfold next
   by_cases heq : get s hpos st.i st.k = get s hpos st.j st.k
@@ -659,7 +659,7 @@ theorem mem_next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State)
         have hm_lt := mStar_lt s hpos
         have hne2 : mStar s hpos ≠ st.j + h := by omega
         have hle_false : ¬ (st.j + h ≤ mStar s hpos) := by omega
-        simp only [hne2, hle_false, false_or, or_false]
+        simp only [hne2, hle_false, or_false]
         -- goal: mStar = i. From old hmem.
         unfold Mem at hmem
         rcases hmem with hmi | hmj | hge
@@ -673,7 +673,7 @@ theorem mem_next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State)
           have hle := mStar_least s hpos st.i hmi_pred
           omega
         · -- mStar ≥ maxOld = j (since i<j): if mStar = j, previous case; else mStar>j, then mStar ∈ (j,h) ⊆ elim interval → contradiction via ne_mStar_of_elim.
-          have hmax_old : max st.i st.j = st.j := by simp [max_def, hij.le]
+          have hmax_old : max st.i st.j = st.j := by simp [hij.le]
           rw [hmax_old] at hge
           by_cases hmj : mStar s hpos = st.j
           · exfalso
@@ -794,7 +794,7 @@ theorem mem_next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State)
             -- If j < i (since j+k+1 ≤ i implies j < i), maxOld = i, so i ≤ mStar.
             -- If mStar ≠ i, then i < mStar (since i ≤ mStar and ≠), so i+1 ≤ mStar. Good!
             have hji : st.j < st.i := by omega
-            have hmax_old_eq : max st.i st.j = st.i := by simp [max_def, hji.le]
+            have hmax_old_eq : max st.i st.j = st.i := by simp [hji.le]
             rw [hmax_old_eq] at hmax_old_le
             have : st.i < mStar s hpos := lt_of_le_of_ne hmax_old_le (Ne.symm hmi)
             omega
@@ -880,7 +880,7 @@ theorem mem_next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State)
           · right
             have hmax_old_le : max st.i st.j ≤ mStar s hpos := hge
             have hji : st.i < st.j := by omega
-            have hmax_old_eq : max st.i st.j = st.j := by simp [max_def, hji.le]
+            have hmax_old_eq : max st.i st.j = st.j := by simp [hji.le]
             rw [hmax_old_eq] at hmax_old_le
             have : st.j < mStar s hpos := lt_of_le_of_ne hmax_old_le (Ne.symm hmj)
             omega
@@ -959,7 +959,7 @@ theorem ne_next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State)
 
 /-- `k` stays below `h` (so `done` is always via `i`/`j`). -/
 theorem k_lt_next {h : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (st : State)
-    (hnd : ¬ done (h := h) st) :
+    (_hnd : ¬ done (h := h) st) :
     (next s hpos st).k < h := by
   unfold next
   by_cases heq : get s hpos st.i st.k = get s hpos st.j st.k
@@ -1123,7 +1123,7 @@ theorem take_le_of_le' {α : Type} [LinearOrder α] (a b : List α) (h : a ≤ b
   take_le_of_le a b h L
 
 /-- The first `L` letters of the minimal rotation are the least `L`-window when `L ≤ h`. -/
-theorem booth_window_least {h L : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (hL : L ≤ h)
+theorem booth_window_least {h L : ℕ} (s : Fin h → DNA) (hpos : 0 < h) (_hL : L ≤ h)
     (t : ℕ) (ht : t < h) :
     (rotWord s hpos (boothMin s hpos)).take L ≤ (rotWord s hpos t).take L := by
   apply take_le_of_le _ _ (booth_minimal s hpos t ht)

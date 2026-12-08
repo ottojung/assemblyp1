@@ -109,7 +109,7 @@ theorem layout_of_frame (b : Build N) (c : Fin 4) (hb : Valid b)
   · rfl
   · intro u
     unfold appendLabels
-    rw [dif_pos (by exact u.isLt)]
+    rw [dite_eq_left (by exact u.isLt)]
     rfl
   · intro u
     apply Fin.ext
@@ -123,7 +123,7 @@ theorem layout_of_frame (b : Build N) (c : Fin 4) (hb : Valid b)
       · simp [he,cl,cloneOpt,ho]
     · simp [he,oldEmbed,liveForest,embed,Arr.toFun]
   · unfold appendLabels
-    rw [dif_neg (by change ¬cur.val<b.live; omega),if_pos hcur]
+    rw [dite_eq_right (by change ¬cur.val<b.live; omega),ite_eq_left hcur]
   · change (liveForest b' hb').len cur=(xs++[c]).length
     rw [terminal_len,step_len b c hc,hLen]
     simp
@@ -139,7 +139,7 @@ theorem layout_of_frame (b : Build N) (c : Fin 4) (hb : Valid b)
   · intro j hj
     have hv := (hcl j hj).2
     unfold appendLabels
-    rw [dif_neg (by omega),if_neg (by omega)]
+    rw [dite_eq_right (by omega),ite_eq_right (by omega)]
   · intro j hj
     change (b'.store.toFun (embed b' hb' j)).len=z.length
     rw [hcval j hj]
@@ -184,7 +184,7 @@ theorem layout_of_frame (b : Build N) (c : Fin 4) (hb : Valid b)
             omega
           · rfl
         unfold cloneOpt
-        rw [dif_pos hOn]
+        rw [dite_eq_left hOn]
         exact congrArg some (Fin.ext hv'.symm)
 
 #print axioms step_last_val

@@ -44,7 +44,7 @@ variable {n m : ℕ} {cur clone q last : Fin N} {c : Fin 4}
 state links to the root). -/
 theorem push_linksBelow {S : Store N} {last : Fin N}
     (h : Inv S n m last) (hlb : LinksBelow S n) {cur : Fin N}
-    (hcur : cur.val = n) :
+    (_hcur : cur.val = n) :
     LinksBelow (push S cur m) n := by
   intro v
   by_cases hvc : v = cur
@@ -80,8 +80,8 @@ theorem redirectC_len (S : Store N) (clone q : Fin N) (c : Fin 4) :
 `pstop` the stop state, `k` the walk write count.  Returns the final
 store, the new live count and the redirect write count. -/
 def extendFinish (S1 : Store N) (pstop : Fin N) (n m : ℕ) (cur clone : Fin N)
-    (c : Fin 4) (rfuel k : ℕ) : Store N × ℕ × ℕ :=
-  match hq : (S1 pstop).next c with
+    (c : Fin 4) (rfuel _k : ℕ) : Store N × ℕ × ℕ :=
+  match _hq : (S1 pstop).next c with
   | some q =>
     if _hqc : q = cur then (setLink S1 cur 0, n + 1, 0)
     else if _heq : (S1 pstop).len + 1 = (S1 q).len then

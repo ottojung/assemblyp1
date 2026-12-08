@@ -260,7 +260,7 @@ theorem finNext_reaches_val (i j : Fin p) :
   rw [finNext_iterate]
   have h : ((j - i).val : Fin p) = j - i := by
     apply Fin.ext
-    simp [Nat.mod_eq_of_lt (j - i).isLt]
+    simp
   rw [h]
   exact add_sub_cancel i j
 
@@ -371,6 +371,7 @@ def ReachesCycle (C : HeavyCycle c p) : Prop :=
   ∀ v, 0 < SpectrumBEST.capacityDegree c v →
     ∃ w, OnCycle C w ∧ Nonempty (EdgePath c v w)
 
+omit [Fintype α] [DecidableEq α] in
 theorem exists_length (C : HeavyCycle c p) {v : Fin (L-1) → α}
     (h : ∃ w, OnCycle C w ∧ Nonempty (EdgePath c v w)) :
     ∃ n, ∃ w, OnCycle C w ∧ ∃ q : EdgePath c v w, q.length = n := by
@@ -378,7 +379,7 @@ theorem exists_length (C : HeavyCycle c p) {v : Fin (L-1) → α}
   exact ⟨q.length, w, hw, q, rfl⟩
 
 /-- Shortest positive-path length from `v` to the cycle, when one exists. -/
-noncomputable def distToCycle (C : HeavyCycle c p) (hreach : ReachesCycle (c:=c) C)
+noncomputable def distToCycle (C : HeavyCycle c p) (_hreach : ReachesCycle (c:=c) C)
     (v : Fin (L-1) → α) : ℕ :=
   if h : ∃ w, OnCycle C w ∧ Nonempty (EdgePath c v w) then
     Nat.find (exists_length C h)
@@ -418,6 +419,7 @@ theorem exists_decreasing_edge (C : HeavyCycle c p) (hreach : ReachesCycle (c:=c
     have hlen : q'.length + 1 = distToCycle C hreach v := hq
     omega
 
+omit [Fintype α] [DecidableEq α] in
 theorem not_onCycle_iff (C : HeavyCycle c p) (v : Fin (L-1) → α) :
     ¬ OnCycle C v ↔ ∀ i, v ≠ C.vert i := by
   constructor
@@ -486,6 +488,7 @@ section Reach
 
 variable {c : (Fin L → α) → ℕ} {p : ℕ} [NeZero p]
 
+omit [DecidableEq α] in
 /-- A directed reachable path in the positive support yields a positive `EdgePath`. -/
 theorem nonempty_edgePath_of_reachable {u v : Fin (L-1) → α}
     (h : OrientedRigidity.Reachable OrientedRigidity.winPrefix OrientedRigidity.winSuffix
@@ -545,6 +548,7 @@ theorem active_of_capacityDegree_pos {r v : Fin (L-1) → α} (hvr : v ≠ r)
 noncomputable def cycleIndex (C : HeavyCycle c p) (v : Fin (L-1) → α) : Option (Fin p) :=
   if h : ∃ i, C.vert i = v then some (Classical.choose h) else none
 
+omit [Fintype α] in
 theorem cycleIndex_vert (C : HeavyCycle c p) (i : Fin p) :
     cycleIndex C (C.vert i) = some i := by
   unfold cycleIndex
@@ -552,6 +556,7 @@ theorem cycleIndex_vert (C : HeavyCycle c p) (i : Fin p) :
   congr 1
   exact C.vert_inj (Classical.choose_spec (show ∃ k, C.vert k = C.vert i from ⟨i, rfl⟩))
 
+omit [Fintype α] in
 theorem cycleIndex_none (C : HeavyCycle c p) {v : Fin (L-1) → α}
     (h : ∀ i, v ≠ C.vert i) : cycleIndex C v = none := by
   unfold cycleIndex
@@ -741,11 +746,11 @@ theorem two_mul_prod_local_le_treeWeight (C : HeavyCycle c p) (O : OutsideTree C
           C.vert_inj (Classical.choose_spec (show ∃ i, C.vert i = (C.vert j) from ⟨j, rfl⟩))
         change (cycleChoice C O root jj).val = C.edge j
         rw [h, hidx]
-      rw [if_pos rfl, hch, localDegree_of_branching hbranch]
+      rw [ite_eq_left rfl, hch, localDegree_of_branching hbranch]
       simpa using C.heavy j
     · by_cases hbr : Branching c v.val
       · have hpos : 0 < c (t.val v).val := (t.val v).property.2
-        rw [if_neg hvj, one_mul, localDegree_of_branching hbr]
+        rw [ite_eq_right hvj, one_mul, localDegree_of_branching hbr]
         omega
       · have hd : 0 < SpectrumBEST.capacityDegree c v.val :=
           capacityDegree_pos_of_active v.property
@@ -770,7 +775,7 @@ theorem two_mul_prod_local_le_treeWeight (C : HeavyCycle c p) (O : OutsideTree C
           unfold SpectrumBEST.capacityDegree
           change (∑ w ∈ s, c w) = c (t.val v).val
           rw [sum_filter_support, hsupp, Finset.sum_singleton]
-        rw [if_neg hvj, one_mul, localDegree_of_not_branching hbr hd]
+        rw [ite_eq_right hvj, one_mul, localDegree_of_not_branching hbr hd]
         omega
   have hprod := Finset.prod_le_prod (s := Finset.univ) (fun v _ => hstep v)
   rw [Finset.prod_mul_distrib] at hprod

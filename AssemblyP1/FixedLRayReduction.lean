@@ -20,6 +20,7 @@ def reduced (c k : ι → ℕ) (m : ℕ) (i : ι) : ℕ := c i-m*k i
 def feasible (L : ℕ) (c k : ι → ℕ) (m : ℕ) : Prop :=
   L+m*countLen k≤countLen c ∧ ∀ i, 0<k i → 2+m*k i≤c i
 
+omit [DecidableEq ι] in
 theorem reduced_add (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m) (i : ι) :
     reduced c k m i+m*k i=c i := by
   unfold reduced
@@ -29,12 +30,14 @@ theorem reduced_add (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m) (i : �
   · have := h.2 i (Nat.pos_of_ne_zero hz)
     omega
 
+omit [DecidableEq ι] in
 theorem reduced_total (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m) :
     countLen (reduced c k m)+m*countLen k=countLen c := by
   unfold countLen
   rw [Finset.mul_sum,← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl (fun i _ => reduced_add c k L m h i)
 
+omit [DecidableEq ι] in
 theorem reduced_invariant (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m) :
     invariant (reduced c k m) k=invariant c k := by
   funext i
@@ -45,12 +48,14 @@ theorem reduced_invariant (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m) 
   unfold invariant
   linear_combination (k i:ℤ)*ht-(countLen k:ℤ)*hi
 
+omit [DecidableEq ι] in
 theorem reduced_heavy (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m)
     (i : ι) (hi : 0<k i) : 2≤reduced c k m i := by
   have ha := reduced_add c k L m h i
   have hh := h.2 i hi
   omega
 
+omit [DecidableEq ι] in
 theorem reduced_support (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m)
     (i : ι) : reduced c k m i=0 ↔ c i=0 := by
   by_cases hz : k i=0
@@ -59,6 +64,7 @@ theorem reduced_support (c k : ι → ℕ) (L m : ℕ) (h : feasible L c k m)
     have hc := h.2 i (Nat.pos_of_ne_zero hz)
     omega
 
+omit [DecidableEq ι] in
 /-- A count-one coordinate outside k proves that the ray step Δ
 is bounded by the invariant-coordinate bound R. -/
 theorem step_le_bound (c k : ι → ℕ) (R : ℕ)
@@ -70,6 +76,7 @@ theorem step_le_bound (c k : ι → ℕ) (R : ℕ)
   simp [invariant,hi,hki] at h
   exact_mod_cast h
 
+omit [DecidableEq ι] in
 /-- There is a maximal feasible lap subtraction. -/
 theorem exists_max_feasible (L : ℕ) (c k : ι → ℕ)
     (h0 : feasible L c k 0) (hk : 0<countLen k) :
@@ -91,6 +98,7 @@ theorem exists_max_feasible (L : ℕ) (c k : ι → ℕ)
   have hh := Finset.le_max' F _ hmem
   omega
 
+omit [DecidableEq ι] in
 /-- Maximality means either the length floor binds, or one changed
 coordinate has multiplicity at most k_i+1. -/
 theorem maximal_binds (L : ℕ) (c k : ι → ℕ) (m : ℕ)
@@ -109,6 +117,7 @@ theorem maximal_binds (L : ℕ) (c k : ι → ℕ) (m : ℕ)
     rw [Nat.add_mul]
     omega
 
+omit [DecidableEq ι] in
 /-- If a changed coordinate binds, the representative total length
 is at most 3R. The proof keeps the arithmetic in integers. -/
 theorem bound_at_coordinate (d k : ι → ℕ) (R : ℕ) (i : ι)
@@ -131,6 +140,7 @@ theorem bound_at_coordinate (d k : ι → ℕ) (R : ℕ) (i : ι)
   have h5 : countLen d*k i≤3*R*k i := by exact_mod_cast h4
   exact Nat.le_of_mul_le_mul_right h5 hi
 
+omit [DecidableEq ι] in
 /-- Bounded representative theorem used by finite noisy information
 minimization. All changed counts remain heavy and all positive types
 are preserved. A structural lap-edit theorem may now transport the

@@ -50,8 +50,8 @@ theorem eventProb_zero (p : W → ℝ) (E : (Fin 0 → W) → Prop) [DecidablePr
     unfold tupleLikelihood
     rw [Finset.univ_eq_empty, Finset.prod_empty]
   by_cases h : E (fun i => i.elim0)
-  · rw [if_pos h, if_pos h, htl]
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_left h, ite_eq_left h, htl]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 /-! ## One-symbol genomes and their full-length statistics -/
 
@@ -124,8 +124,8 @@ theorem runGenomeSym_window_full (b : DNA) (m : ℕ) (t : Fin (runGenomeSym b m)
     dsimp [Genome.window, Genome.cycl, runGenomeSym]
   rw [hval]
   by_cases h : t.val + d.val = m
-  · simp only [if_pos (hmod.mpr h), if_pos h]
-  · simp only [if_neg (fun hc => h (hmod.mp hc)), if_neg h]
+  · simp only [ite_eq_left (hmod.mpr h), ite_eq_left h]
+  · simp only [ite_eq_right (fun hc => h (hmod.mp hc)), ite_eq_right h]
 
 /-- The full-length window at start `t` has its `b` at position `m - t`. -/
 theorem runGenomeSym_window_eq_oneB (b : DNA) (m : ℕ) (t : Fin (runGenomeSym b m).len) :
@@ -140,16 +140,16 @@ theorem runGenomeSym_window_eq_oneB (b : DNA) (m : ℕ) (t : Fin (runGenomeSym b
       apply Fin.ext
       show d.val = m - t.val
       omega
-    rw [if_pos h]
-    simp only [oneB, if_pos hd]
+    rw [ite_eq_left h]
+    simp only [oneB, ite_eq_left hd]
   · have hd : d ≠ ⟨m - t.val, by omega⟩ := by
       intro he
       apply h
       have hv := congrArg Fin.val he
       have h2 : (⟨m - t.val, by omega⟩ : Fin (m + 1)).val = m - t.val := rfl
       omega
-    rw [if_neg h]
-    simp only [oneB, if_neg hd]
+    rw [ite_eq_right h]
+    simp only [oneB, ite_eq_right hd]
 
 /-- Every single-`b` word occurs exactly once at full length. -/
 theorem runGenomeSym_readCount_oneB (b : DNA) (hb : b ≠ 0) (m : ℕ)
@@ -261,7 +261,7 @@ theorem runGenomeSym_count_b (b : DNA) (hb : b ≠ 0) (m : ℕ) :
       have hb0 : b = 0 := by
         have := hh
         rw [runGenomeSym_sym] at this
-        rw [if_neg hi] at this
+        rw [ite_eq_right hi] at this
         exact this.2.symm
       exact hb hb0
     · intro hi
@@ -290,7 +290,7 @@ theorem runGenomeSym_count_zero (b : DNA) (hb : b ≠ 0) (m : ℕ) :
     · rintro ⟨hi, _⟩
       refine ⟨Finset.mem_univ _, ?_⟩
       rw [runGenomeSym_sym]
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hv
       exact hi (Fin.ext hv)
   rw [h, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin,
@@ -308,9 +308,9 @@ theorem runGenomeSym_count_other (b : DNA) (m : ℕ) (a : DNA)
   intro hh
   rw [runGenomeSym_sym] at hh
   by_cases hi : i.val = m
-  · rw [if_pos hi] at hh
+  · rw [ite_eq_left hi] at hh
     exact hab hh.symm
-  · rw [if_neg hi] at hh
+  · rw [ite_eq_right hi] at hh
     exact ha0 hh.symm
 
 /-- At the full length a one-symbol genome has a singleton spectrum fibre. -/
@@ -374,9 +374,9 @@ theorem runGenomeSym_fibre_full (b : DNA) (hb : b ≠ 0) (m : ℕ) :
         Nat.mod_eq_of_lt (by omega : i.val + (j.val + 1) - (m + 1) < m + 1)]
       omega
   by_cases hi : i.val = m
-  · rw [if_pos hi]
+  · rw [ite_eq_left hi]
     exact (hc_iff' x).mpr (hx.mpr hi)
-  · rw [if_neg hi]
+  · rw [ite_eq_right hi]
     rcases hall' x with hx0 | hxb
     · exact hx0
     · exact False.elim (hi (hx.mp ((hc_iff' x).mp hxb)))
@@ -400,9 +400,9 @@ theorem runGenomeSym_cycl_ne_one (L : ℕ) (i : ℕ) :
       (if i % ((L - 1) + 1) = L - 1 then (2 : DNA) else 0) := rfl
   rw [h]
   by_cases hc : i % ((L - 1) + 1) = L - 1
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     decide
-  · rw [if_neg hc]
+  · rw [ite_eq_right hc]
     decide
 
 /-- The single-`C` word has zero mass under `A^(L-1)G`, for every read length. -/

@@ -129,7 +129,7 @@ theorem pred_succ {w u : DNARead L} (h : succ L E w = some u) (hw : w ∈ E) :
     intro hJ
     have hnone : succ L E w = none := by
       unfold succ
-      rw [if_pos (hpu ▸ hJ)]
+      rw [ite_eq_left (hpu ▸ hJ)]
     rw [hnone] at h
     exact absurd h (by simp)
   have hcard : (E.filter (fun x => winSuffix x = winPrefix u)).card = 1 := by
@@ -143,7 +143,7 @@ theorem pred_succ {w u : DNARead L} (h : succ L E w = some u) (hw : w ∈ E) :
   by_cases hc : (E.filter (fun x => winSuffix x = winPrefix u)).card = 1
   · have hval : pred L E u = some (Classical.choose (Finset.card_eq_one.mp hc)) := by
       unfold pred
-      rw [if_neg hnotJ, dif_pos hc]
+      rw [ite_eq_right hnotJ, dite_eq_left hc]
     rw [hval]
     congr 1
     have hwF : w ∈ E.filter (fun y => winSuffix y = winPrefix u) :=
@@ -161,7 +161,7 @@ theorem succ_pred {w p : DNARead L} (h : pred L E w = some p) (hw : w ∈ E) :
     intro hJ
     have hnone : pred L E w = none := by
       unfold pred
-      rw [if_pos (hsp ▸ hJ)]
+      rw [ite_eq_left (hsp ▸ hJ)]
     rw [hnone] at h
     exact absurd h (by simp)
   have hcard : (E.filter (fun x => winPrefix x = winSuffix p)).card = 1 := by
@@ -174,7 +174,7 @@ theorem succ_pred {w p : DNARead L} (h : pred L E w = some p) (hw : w ∈ E) :
   by_cases hc : (E.filter (fun x => winPrefix x = winSuffix p)).card = 1
   · have hval : succ L E p = some (Classical.choose (Finset.card_eq_one.mp hc)) := by
       unfold succ
-      rw [if_neg hnotJ, dif_pos hc]
+      rw [ite_eq_right hnotJ, dite_eq_left hc]
     rw [hval]
     congr 1
     have hwF : w ∈ E.filter (fun y => winPrefix y = winSuffix p) :=
@@ -364,7 +364,7 @@ theorem seed_pred_none {s : DNARead L} (hs : s ∈ seedF L E) :
     pred L E s = none := by
   have hJ : winPrefix s ∈ supJunctions L E := (Finset.mem_filter.mp hs).2
   unfold pred
-  rw [if_pos hJ]
+  rw [ite_eq_left hJ]
 
 /-! ## Chain injectivity -/
 
@@ -406,7 +406,7 @@ finite edge set). -/
 theorem chain_hits_none {s : DNARead L} (hs : s ∈ seedF L E) :
     ∃ n, succIt L E n s = none := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   set f : ℕ → DNARead L := fun n => (succIt L E n s).getD s with hf
   have hfs : ∀ n, succIt L E n s = some (f n) := by
     intro n
@@ -439,14 +439,14 @@ noncomputable def segLen (s : DNARead L) : ℕ :=
 theorem segLen_spec {s : DNARead L} (hs : s ∈ seedF L E) :
     succIt L E (segLen L E s) s = none := by
   unfold segLen
-  rw [dif_pos hs]
+  rw [dite_eq_left hs]
   exact Nat.find_spec (chain_hits_none L E hs)
 
 theorem segLen_min {s : DNARead L} (hs : s ∈ seedF L E) :
     ∀ j, j < segLen L E s → succIt L E j s ≠ none := by
   intro j hj hnone
   unfold segLen at hj
-  rw [dif_pos hs] at hj
+  rw [dite_eq_left hs] at hj
   have hle := Nat.find_min' (chain_hits_none L E hs) hnone
   omega
 
@@ -497,7 +497,7 @@ theorem pred_eq_genome (hE : E = supportEdges D L) (t : Fin D.len)
     omega
   obtain ⟨x, hx⟩ : ∃ x, pred L E (CleanJunctionRepresentatives.eAt D L t) = some x := by
     unfold pred
-    rw [if_neg hnt, dif_pos hcard]
+    rw [ite_eq_right hnt, dite_eq_left hcard]
     exact ⟨_, rfl⟩
   have hxspec := pred_spec L E hx
   have hP : CleanJunctionRepresentatives.eAt D L
@@ -641,7 +641,7 @@ theorem segPt_surj (hE : E = supportEdges D L) (hJ : supJunctions L E ≠ ∅)
   obtain ⟨s, hs, n, hn⟩ := exists_seed_pred L E hE hJ hw
   have hlt : n < segLen L E s := by
     by_contra hge
-    push_neg at hge
+    push Not at hge
     have hnone := succIt_none_above L E (segLen_spec L E hs) n hge
     have hrt := succIt_predIt L E n w s hw hn
     rw [hrt] at hnone
@@ -703,7 +703,7 @@ theorem succ_count (hE : E = supportEdges D L) {w u : DNARead L}
   have hnotJ : winSuffix w ∉ supJunctions L E := by
     intro hJ
     unfold succ at h
-    rw [if_pos hJ] at h
+    rw [ite_eq_left hJ] at h
     exact absurd h (by simp)
   have hnotJU : winPrefix u ∉ supJunctions L E := by
     rwa [← hpu] at hnotJ
@@ -797,7 +797,7 @@ theorem repAssign_spec {w : DNARead L} (h : ∃ n, ∃ s,
   obtain ⟨s, hpred, hs⟩ := Nat.find_spec h
   refine ⟨s, hs, ?_, hpred⟩
   unfold repAssign
-  rw [dif_pos h, hpred]
+  rw [dite_eq_left h, hpred]
   rfl
 
 /-- The assigned representative is a seed, hence lies in the family. -/

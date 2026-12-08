@@ -127,7 +127,7 @@ theorem guarded_key_rule_confidence (S : DNAGenome) (L n t : ℕ) (ha : 0<n/3)
         (good_generators S L n t hL hLG hfibre ht hn R rep hR hunit (hrep S) x y hx hy hp))
     (t:ℝ) (by exact_mod_cast ht) (by nlinarith) (by nlinarith) hbudget
     (2*Real.exp (-(t:ℝ))) 0 h1 h2 approx A hA happrox
-  convert hh using 1 <;> first | apply event_dec_eq | ring
+  convert hh using 1 ; first | apply event_dec_eq | ring
 
 #print axioms key_counts
 #print axioms key_keep

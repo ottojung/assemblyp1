@@ -31,7 +31,7 @@ theorem arc?_eq (d : Dictionary) (p : DNARead L × Entry) (e : Arc L d.next) :
   unfold arc?
   cases hi : vertexId d (winPrefix w) <;>
     cases hj : vertexId d (winSuffix w) <;>
-    simp [hi,hj,Arc.mk.injEq,and_assoc,and_left_comm,and_comm,eq_comm]
+    simp [Arc.mk.injEq,and_assoc,and_comm,eq_comm]
 
 def arcList (es : List (DNARead L × Entry)) : List (Arc L (vertexDictionary es).next) :=
   es.filterMap (arc? (vertexDictionary es))
@@ -67,7 +67,7 @@ theorem map_filterMap_full {A B : Type} (f : A → Option B) (g : B → A)
   | nil => rfl
   | cons x xs ih =>
     obtain ⟨y,hy,hg⟩ := h x List.mem_cons_self
-    simp [List.filterMap_cons,hy,hg,ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
+    simp [hy,hg,ih (fun x hx => h x (List.mem_cons_of_mem _ hx))]
 
 theorem arcList_labels (es : List (DNARead L × Entry)) :
     (arcList es).map (fun e => (e.word,e.entry))=es := by

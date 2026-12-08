@@ -155,7 +155,7 @@ theorem step_last_len (b : Build N) (hb : Valid b) (c : Fin 4)
     (h : b.live + 2 ≤ N) :
     ((step b c).store.toFun (step b c).last).len = (step b c).len := by
   unfold step
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   simp only
   have hi := extendA_inv b.store b.last b.live b.len
     (⟨b.live, by omega⟩ : Fin N) (⟨b.live + 1, by omega⟩ : Fin N)
@@ -190,7 +190,7 @@ theorem buildAux_last_len (b : Build N) (xs : List (Fin 4)) (hb : Valid b)
 theorem build_last_len (xs : List (Fin 4)) :
     letI : NeZero (2 * xs.length + 1) := ⟨by omega⟩
     ((build xs).store.toFun (build xs).last).len = (build xs).len := by
-  letI : NeZero (2 * xs.length + 1) := ⟨by omega⟩
+  let : NeZero (2 * xs.length + 1) := ⟨by omega⟩
   have hb := (build_valid xs).1
   have h := buildAux_last_len (start : Build (2 * xs.length + 1)) xs start_valid
     (by simp [start])

@@ -58,7 +58,7 @@ theorem buildAux_ends_old (b : Build N) (xs : List (Fin 4)) (i : ℕ)
   | cons c cs ih =>
     have h' : i<(step b c).ends.size := by
       unfold step
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> simp_all ; omega
     change (buildAux (step b c) cs).ends[i]?=b.ends[i]?
     rw [ih _ h',step_ends_old b c i hi]
 

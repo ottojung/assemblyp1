@@ -104,9 +104,9 @@ theorem evaluate_spec (D : DNAGenome) (L K n : ℕ) (hL : 0<L) (hn : 0<n/3)
     exact integerKeep_iff D L (n/3) hn R (CleanHistogramScore.multiplicity y) u
   rw [local_score D L K n hL ids hids x y z]
   by_cases hg : keep L R (fun w => EmpiricalDivergence.freq w (n/3) y) u D
-  · rw [if_pos (hguard.mpr hg)]
+  · rw [ite_eq_left (hguard.mpr hg)]
     simp [hg]
-  · rw [if_neg (fun h => hg (hguard.mp h))]
+  · rw [ite_eq_right (fun h => hg (hguard.mp h))]
     simp [hg]
 
 #print axioms containsAnchor_iff

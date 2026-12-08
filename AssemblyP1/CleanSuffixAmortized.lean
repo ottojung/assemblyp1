@@ -55,10 +55,12 @@ variable {n m : ℕ} {cur clone q last : Fin N} {c : Fin 4}
 def presentTrans (S : Store N) (n : ℕ) : Finset (Fin N × Fin 4) :=
   Finset.univ.filter (fun x => x.1.val < n && ((S x.1).next x.2).isSome)
 
+omit [NeZero N] in
 theorem mem_presentTrans (S : Store N) (n : ℕ) (x : Fin N × Fin 4) :
     x ∈ presentTrans S n ↔ x.1.val < n ∧ (((S x.1).next x.2).isSome = true) := by
   simp [presentTrans, Bool.and_eq_true]
 
+omit [NeZero N] in
 /-- States below `n` are exactly `n` in number. -/
 theorem card_liveVals (hn : n ≤ N) :
     (Finset.univ.filter (fun v : Fin N => v.val < n)).card = n := by
@@ -78,6 +80,7 @@ theorem card_liveVals (hn : n ≤ N) :
     simp only [Fin.mk.injEq] at hab
     exact Fin.ext hab
 
+omit [NeZero N] in
 /-- At most four present pairs per live state. -/
 theorem card_presentTrans_le (S : Store N) (n : ℕ) (hn : n ≤ N) :
     (presentTrans S n).card ≤ 4 * n := by
@@ -94,6 +97,7 @@ theorem card_presentTrans_le (S : Store N) (n : ℕ) (hn : n ≤ N) :
         rw [Finset.card_product, card_liveVals hn, Finset.card_univ, Fintype.card_fin]
         ring
 
+omit [NeZero N] in
 /-- Writing a missing transition adds exactly one present pair. -/
 theorem presentTrans_setTrans_add (S : Store N) (p : Fin N) (c : Fin 4) (t : Fin N)
     (n : ℕ) (hmiss : (S p).next c = none) (hp : p.val < n) :
@@ -121,6 +125,7 @@ theorem presentTrans_setTrans_add (S : Store N) (p : Fin N) (c : Fin 4) (t : Fin
   rw [mem_presentTrans]
   simp [hmiss]
 
+omit [NeZero N] in
 /-- Retargeting an existing transition preserves the present set. -/
 theorem presentTrans_setTrans_same (S : Store N) (p : Fin N) (c : Fin 4) (t q : Fin N)
     (n : ℕ) (hq : (S p).next c = some q) :
@@ -142,7 +147,7 @@ theorem push_present_eq (S : Store N) (cur : Fin N) (m n : ℕ)
   by_cases hvc : v = cur
   · subst v
     rw [push_self]
-    simp only [Option.isSome_none, and_false]
+    simp only [Option.isSome_none]
     have : ¬ (↑cur < n) := by rw [hcur]; exact Nat.lt_irrefl _
     simp [this]
   · rw [push_of_ne hvc]
@@ -154,6 +159,7 @@ theorem push_present_eq (S : Store N) (cur : Fin N) (m n : ℕ)
     · intro ⟨hlt, hs⟩
       exact ⟨by omega, hs⟩
 
+omit [NeZero N] in
 /-- Cloning only adds present pairs. -/
 theorem clone_present_sub (S : Store N) (clone q : Fin N) (newLen n : ℕ)
     (hclone : clone.val = n) :
@@ -169,6 +175,7 @@ theorem clone_present_sub (S : Store N) (clone q : Fin N) (newLen n : ℕ)
   rw [cloneState_of_ne _ _ _ _ hne]
   exact ⟨by omega, hs⟩
 
+omit [NeZero N] in
 /-- Link assignment preserves the present set. -/
 theorem setLink_present_eq (S : Store N) (u w : Fin N) (n : ℕ) :
     presentTrans (setLink S u w) n = presentTrans S n := by

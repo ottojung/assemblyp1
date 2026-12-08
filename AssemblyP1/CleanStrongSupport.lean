@@ -16,6 +16,7 @@ section Generic
 variable {A V : Type} [DecidableEq A] [DecidableEq V] [Fintype A]
 variable (tail head : A → V) (S : Finset A)
 
+omit [DecidableEq A] [DecidableEq V] [Fintype A] in
 theorem reach_trail {u v : V} (h : Reachable tail head S u v) :
     ∃ T,TrailEnds tail head T u v ∧ ∀ e∈T,e∈S := by
   induction h with
@@ -32,6 +33,7 @@ theorem reach_trail {u v : V} (h : Reachable tail head S u v) :
 
 def IncidentS (v : V) : Prop := ∃ e∈S,tail e=v ∨ head e=v
 
+omit [DecidableEq A] [DecidableEq V] [Fintype A] in
 theorem covering_walk (root : V)
     (hr : IncidentS tail head S root)
     (hs : ∀ u v, IncidentS tail head S u → IncidentS tail head S v →
@@ -92,6 +94,7 @@ variable (ht : ∀ e,vert (tail e)=tail' (edge e)) (hh : ∀ e,vert (head e)=hea
 variable (he : ∀ w,w∈S ↔ ∃ e,edge e=w) (hv : Function.Injective vert)
 
 include ht hh he in
+omit [DecidableEq A] [DecidableEq V] [DecidableEq F] [DecidableEq W] in
 theorem mapReach {u v : V} (h : Reachable tail head Finset.univ u v) :
     Reachable tail' head' S (vert u) (vert v) := by
   induction h with
@@ -100,6 +103,7 @@ theorem mapReach {u v : V} (h : Reachable tail head Finset.univ u v) :
     exact Reachable.step _ ih ((he _).mpr ⟨e,rfl⟩) (by rw [←ht,hte]) (by rw [←hh,hhe])
 
 include ht hh he hv in
+omit [DecidableEq A] [DecidableEq V] [DecidableEq F] [DecidableEq W] in
 theorem liftReach {u v : W} (h : Reachable tail' head' S u v) :
     ∀ a : V,vert a=u → ∃ b,vert b=v ∧ Reachable tail head Finset.univ a b := by
   induction h with

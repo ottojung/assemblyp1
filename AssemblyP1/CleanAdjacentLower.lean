@@ -90,8 +90,8 @@ theorem runGenome_window_apply (m L : ℕ) (t : Fin (runGenome m).len) (d : Fin 
     dsimp [Genome.window, Genome.cycl, runGenome]
   rw [hval]
   by_cases h2 : t.val + d.val = m
-  · simp only [if_pos (hmod.mpr h2), if_pos h2]
-  · simp only [if_neg (fun hc => h2 (hmod.mp hc)), if_neg h2]
+  · simp only [ite_eq_left (hmod.mpr h2), ite_eq_left h2]
+  · simp only [ite_eq_right (fun hc => h2 (hmod.mp hc)), ite_eq_right h2]
 
 /-- The all-`A` window occurs exactly at starts avoiding `m`. -/
 theorem runGenome_allA_iff (m L : ℕ) (t : Fin (runGenome m).len) :
@@ -110,8 +110,7 @@ theorem runGenome_allA_iff (m L : ℕ) (t : Fin (runGenome m).len) :
     have hw := congrFun h d
     rw [runGenome_window_apply m L t d ht hd_le] at hw
     have htd : t.val + d.val = m := by omega
-    have hw1 : (1 : DNA) = 0 := by simpa [htd, allA] using hw
-    exact (by decide : (1 : DNA) ≠ 0) hw1
+    simp [htd, allA] at hw
   · intro h
     funext d
     have hd_le : d.val ≤ m := by
@@ -142,7 +141,7 @@ theorem runGenome_oneC_iff (m L : ℕ) (hL : L ≤ m + 1) (k : Fin L)
     rw [h1] at hw
     by_cases he : t.val + k.val = m
     · exact he
-    · rw [if_neg he] at hw
+    · rw [ite_eq_right he] at hw
       exact absurd hw.symm (by decide : (1 : DNA) ≠ 0)
   · intro h
     funext d
@@ -153,14 +152,14 @@ theorem runGenome_oneC_iff (m L : ℕ) (hL : L ≤ m + 1) (k : Fin L)
     rw [hwd]
     by_cases he : d = k
     · subst he
-      rw [if_pos h]
+      rw [ite_eq_left h]
       simp [oneC]
     · have htd : t.val + d.val ≠ m := by
         intro hc
         apply he
         have hde : d.val = k.val := by omega
         exact Fin.ext hde
-      rw [if_neg htd]
+      rw [ite_eq_right htd]
       simp [oneC, he]
 
 /-- Every window is all-`A` or one-`C`. -/
@@ -187,7 +186,7 @@ theorem runGenome_window_classify (m L : ℕ) (hL : L ≤ m + 1)
     rw [hd0, runGenome_window_apply m L t d ht hd_le] at hd
     have htd : t.val + d.val = m := by
       by_contra hc
-      rw [if_neg hc] at hd
+      rw [ite_eq_right hc] at hd
       exact hd rfl
     refine Or.inr ⟨d, ?_⟩
     funext e
@@ -198,14 +197,14 @@ theorem runGenome_window_classify (m L : ℕ) (hL : L ≤ m + 1)
     rw [hwe]
     by_cases he : e = d
     · subst he
-      rw [if_pos htd]
+      rw [ite_eq_left htd]
       simp [oneC]
     · have hte : t.val + e.val ≠ m := by
         intro hc
         apply he
         have hee : e.val = d.val := by omega
         exact Fin.ext hee
-      rw [if_neg hte]
+      rw [ite_eq_right hte]
       simp [oneC, he]
 
 /-- Count of the all-`A` word: starts avoiding `m`. -/

@@ -37,14 +37,14 @@ theorem rep_accuracy_budget (S : DNAGenome) (L n : ℕ) (hL : 0<L) (hLG : L<S.le
   have hx : 2*t≤(n:ℝ)/(90000*(S.len:ℝ)*(R:ℝ)) :=
     (le_div_iff₀ (by positivity)).mpr hnr
   refine le_trans ?_ (htail.trans (by
-    convert two_exp_budget t ((n:ℝ)/(90000*(S.len:ℝ)*(R:ℝ))) ht hx using 1 <;> ring))
+    convert two_exp_budget t ((n:ℝ)/(90000*(S.len:ℝ)*(R:ℝ))) ht hx using 1 ; ring))
   unfold eventProb
   apply Finset.sum_le_sum
   intro r _
   by_cases he : ¬Accurate S L C (fun w => freq w n r)
   · have he' : ∃ w∈C,1/(100*(S.len:ℝ))≤|freq w n r-circularReadPMF S L w| := by
       unfold Accurate at he
-      push_neg at he
+      push Not at he
       obtain ⟨w,hw,herr⟩ := he
       refine ⟨w,hw,?_⟩
       rw [abs_sub_comm]
@@ -78,7 +78,7 @@ theorem global_accuracy_budget (S : DNAGenome) (L n : ℕ) (hL : 0<L)
   have hx : 2*t≤(n:ℝ)/(90000*(S.len:ℝ)^2) :=
     (le_div_iff₀ (by positivity)).mpr hnr
   refine (global_accuracy_tail S L n hnpos hnR).trans ?_
-  convert two_exp_budget t ((n:ℝ)/(90000*(S.len:ℝ)^2)) ht hx using 1 <;> ring
+  convert two_exp_budget t ((n:ℝ)/(90000*(S.len:ℝ)^2)) ht hx using 1 ; ring
 
 #print axioms rep_accuracy_budget
 #print axioms global_accuracy_budget

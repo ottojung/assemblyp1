@@ -80,10 +80,12 @@ structure Inv (S : Store N) (n m : ℕ) (last : Fin N) : Prop where
 def setState (S : Store N) (v : Fin N) (st : State N) : Store N :=
   Function.update S v st
 
+omit [NeZero N] in
 @[simp] theorem setState_self (S : Store N) (v : Fin N) (st : State N) :
     setState S v st v = st := by
   simp [setState]
 
+omit [NeZero N] in
 theorem setState_of_ne {S : Store N} {v u : Fin N} (h : u ≠ v) (st : State N) :
     setState S v st u = S u := by
   simp [setState, Function.update_of_ne h]
@@ -207,13 +209,14 @@ structure WalkInv (F : LinkForest N) (S : Store N) (n m : ℕ) (last cur p : Fin
 def walk (S : Store N) (cur : Fin N) (c : Fin 4) : ℕ → Fin N → Store N × Fin N
   | 0, p => (S, p)
   | fuel + 1, p =>
-    match h : (S p).next c with
+    match _h : (S p).next c with
     | some _ => (S, p)
     | none =>
       let S' := setState S p { S p with next := Function.update (S p).next c (some cur) }
-      if hp : p = 0 then (S', 0)
+      if _hp : p = 0 then (S', 0)
       else walk S' cur c fuel (S p).link
 
+omit [NeZero N] in
 theorem setNext_len (S : Store N) (p : Fin N) (c : Fin 4) (cur r : Fin N) :
     (setState S p { S p with next := Function.update (S p).next c (some cur) } r).len
       = (S r).len := by
@@ -222,6 +225,7 @@ theorem setNext_len (S : Store N) (p : Fin N) (c : Fin 4) (cur r : Fin N) :
     rw [setState_self]
   · rw [setState_of_ne h]
 
+omit [NeZero N] in
 theorem setNext_link (S : Store N) (p : Fin N) (c : Fin 4) (cur r : Fin N) :
     (setState S p { S p with next := Function.update (S p).next c (some cur) } r).link
       = (S r).link := by

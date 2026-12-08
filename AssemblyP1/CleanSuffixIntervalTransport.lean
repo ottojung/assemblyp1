@@ -42,7 +42,7 @@ theorem rep_long_portion (H : CompleteClasses F ls xs)
   · rintro ⟨⟨hs,hle,_⟩,hw⟩
     exact ⟨hs,hle,fun _ => hw⟩
 
-theorem rep_short_portion (H : CompleteClasses F ls xs)
+theorem rep_short_portion (_H : CompleteClasses F ls xs)
     {q : Fin M} {u : Fin P} (hq : Rep F ls q z)
     (hl : lt u=z) (hlen : T.len u=z.length)
     (hlink : T.len (T.link u)=F.len (F.link q))

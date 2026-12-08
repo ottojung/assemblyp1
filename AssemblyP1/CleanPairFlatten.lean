@@ -22,7 +22,7 @@ def pairsEquiv (q : ℕ) : (Fin (q*2) → W) ≃ (Fin q → W × W) where
         rw [←he, Equiv.apply_symm_apply]
       change (if (finProdFinEquiv.symm j).2=0 then _ else _) = _
       rw [he, ←hj]
-      simp only [Equiv.symm_apply_apply]
+      simp only
       fin_cases k <;> simp [pairs]
   right_inv a := by
     funext i

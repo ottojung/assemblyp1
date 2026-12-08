@@ -84,7 +84,7 @@ theorem link_label_suffix (H : CompleteClasses F ls xs)
         rw [old_link_unchanged A q (Or.inr hcl),A.old_label]
         exact H.index.longest_link_suffix q
       | some j =>
-        rw [A.old_link,if_pos rfl,hcl,Option.getD_some,A.clone_label j hcl]
+        rw [A.old_link,ite_eq_left rfl,hcl,Option.getD_some,A.clone_label j hcl]
         exact hq.1
     · rw [old_link_unchanged A u (Or.inl he),A.old_label]
       exact H.index.longest_link_suffix u
@@ -121,7 +121,7 @@ theorem rep_class (H : CompleteClasses F ls xs)
         exact (direct_class H hz (A.direct hcl) w).symm
       | some j =>
         have hlink : T.len (T.link (emb q))=z.length := by
-          rw [A.old_link,if_pos rfl,hcl,Option.getD_some,A.clone_len j hcl]
+          rw [A.old_link,ite_eq_left rfl,hcl,Option.getD_some,A.clone_len j hcl]
         have hroot : emb q≠T.root := by
           intro h
           have he := (old_root_iff A q).mp h

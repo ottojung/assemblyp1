@@ -51,6 +51,7 @@ theorem old_ne_clone (u : Fin b.live) : embed b hb u≠clone b hcap := by
   have := u.isLt
   omega
 
+omit [NeZero N] in
 theorem clone_ne_cur : clone b hcap≠cur b hcap := by
   intro h
   have he := congrArg (fun i : Fin N => i.val) h

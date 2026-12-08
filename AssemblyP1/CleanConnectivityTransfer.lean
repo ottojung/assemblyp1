@@ -12,6 +12,7 @@ variable (ht : ∀ e, vert (t e)=t' (edge e)) (hh : ∀ e, vert (h e)=h' (edge e
 variable (he : ∀ f, f∈S ↔ ∃ e,edge e=f) (hv : Function.Injective vert)
 
 include ht hh he in
+omit [DecidableEq E] [DecidableEq F] [Fintype F] in
 theorem mapPath {P : List E} {u v : V} (p : UPath t h Finset.univ P u v) :
     UPath t' h' S (P.map edge) (vert u) (vert v) := by
   induction p with
@@ -22,6 +23,7 @@ theorem mapPath {P : List E} {u v : V} (p : UPath t h Finset.univ P u v) :
     exact UPath.bwd _ _ _ _ ((he _).mpr ⟨f,rfl⟩) (by rw [←hh,hu]) (by rwa [←ht])
 
 include ht hh he hv in
+omit [DecidableEq E] [DecidableEq F] [Fintype F] in
 theorem liftPath {P : List F} {u v : W} (p : UPath t' h' S P u v) :
     ∀ a b : V, vert a=u → vert b=v → ∃ Q, UPath t h Finset.univ Q a b := by
   induction p with
@@ -44,6 +46,7 @@ theorem liftPath {P : List F} {u v : W} (p : UPath t' h' S P u v) :
     exact ⟨e::Q,UPath.bwd _ _ _ _ (Finset.mem_univ _) hha hQ⟩
 
 include ht hh he hv in
+omit [DecidableEq E] [DecidableEq F] [Fintype F] in
 theorem weakConn_iff :
     WeakConn t h Finset.univ ↔ WeakConn t' h' S := by
   constructor

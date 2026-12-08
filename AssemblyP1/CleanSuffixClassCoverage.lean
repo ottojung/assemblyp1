@@ -16,8 +16,8 @@ theorem seen_iff_substring (xs w : Word) : Seen xs w ↔ IsSubstring w xs := by
     rw [←hp,List.take_append_drop]
   · rintro ⟨p,s,rfl⟩
     refine ⟨(p++w).length,?_,p,?_⟩
-    · simp [←List.append_assoc]
-    · simp [←List.append_assoc]
+    · simp
+    · exact List.take_left
 
 /-- Prefix coverage already implies coverage of every substring,
 without an additional reachability or totality assumption. -/

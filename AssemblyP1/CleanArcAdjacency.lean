@@ -78,9 +78,9 @@ theorem getD_set {α : Type} (l : List α) (i : ℕ) (a d : α) (hlen : i < l.le
     (j : ℕ) : (l.set i a).getD j d = if i = j then a else l.getD j d := by
   rw [List.getD, List.getD, List.getElem?_set]
   by_cases h : i = j
-  · rw [if_pos h, if_pos h, if_pos hlen]
+  · rw [ite_eq_left h, ite_eq_left h, ite_eq_left hlen]
     rfl
-  · rw [if_neg h, if_neg h]
+  · rw [ite_eq_right h, ite_eq_right h]
 
 theorem getD_replicate_nil {α : Type} (n i : ℕ) :
     (List.replicate n ([] : List α)).getD i [] = [] := by
@@ -149,18 +149,18 @@ theorem inv_step (hL : 0 < L) {tbl : List (List (Fin (arcArray es).size))}
     unfold adjStep
     rw [getD_set _ _ _ _ hlt c]
     by_cases hc : slot es hL (arcAt es j) = c
-    · rw [if_pos hc, List.nodup_cons]
+    · rw [ite_eq_left hc, List.nodup_cons]
       refine ⟨?_, hn _⟩
       intro hmem
       obtain ⟨k, hkP, hke, _⟩ := (hm j _).mp hmem
       exact hj (hke ▸ hkP)
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       exact hn c
   · intro i c
     unfold adjStep
     rw [getD_set _ _ _ _ hlt c]
     by_cases hc : slot es hL (arcAt es j) = c
-    · rw [if_pos hc, List.mem_cons]
+    · rw [ite_eq_left hc, List.mem_cons]
       constructor
       · rintro (hij | hmem)
         · exact ⟨j, Finset.mem_insert_self _ _, hij.symm, hc⟩
@@ -173,7 +173,7 @@ theorem inv_step (hL : 0 < L) {tbl : List (List (Fin (arcArray es).size))}
           exact hke.symm.trans hk
         · right
           exact (hm i _).mpr ⟨k, hkP, hke, (hc.symm) ▸ hks⟩
-    · rw [if_neg hc]
+    · rw [ite_eq_right hc]
       constructor
       · intro hmem
         obtain ⟨k, hkP, hke, hks⟩ := (hm i c).mp hmem
@@ -205,8 +205,7 @@ theorem fold_inv (hL : 0 < L) :
     apply ih
     · exact inv_step es hL h (hfresh x (List.mem_cons_self ..))
     · exact (List.nodup_cons.mp hnd).2
-    · intro j hj
-      intro hj'
+    · intro j hj hj'
       rw [Finset.mem_insert] at hj'
       rcases hj' with h | h
       · subst h
@@ -358,7 +357,7 @@ theorem succArc_spec (hL : 0 < L) (i j : Fin (arcArray es).size) :
     succArc es hL i = some j ↔ rowOf es hL (arcAt es i).head = [j] := by
   unfold succArc
   by_cases h1 : (rowOf es hL (arcAt es i).head).length = 1
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     obtain ⟨x, hx⟩ := List.length_eq_one_iff.mp h1
     rw [hx] at ⊢
     rw [List.head?_cons, Option.some.injEq]
@@ -367,7 +366,7 @@ theorem succArc_spec (hL : 0 < L) (i j : Fin (arcArray es).size) :
       rw [h]
     · intro h
       simpa using h
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     constructor
     · intro h
       cases h
@@ -381,7 +380,7 @@ theorem succArc_none_iff (hL : 0 < L) (i : Fin (arcArray es).size) :
     succArc es hL i = none ↔ (rowOf es hL (arcAt es i).head).length ≠ 1 := by
   unfold succArc
   by_cases h1 : (rowOf es hL (arcAt es i).head).length = 1
-  · rw [if_pos h1]
+  · rw [ite_eq_left h1]
     obtain ⟨x, hx⟩ := List.length_eq_one_iff.mp h1
     rw [hx] at ⊢
     constructor
@@ -389,7 +388,7 @@ theorem succArc_none_iff (hL : 0 < L) (i : Fin (arcArray es).size) :
       simp at h
     · intro h
       exact absurd rfl h
-  · rw [if_neg h1]
+  · rw [ite_eq_right h1]
     exact ⟨fun _ => h1, fun _ => rfl⟩
 
 /-! ## Propagation and connectivity -/
@@ -428,7 +427,7 @@ theorem succIter_connect (hL : 0 < L) (i : Fin (arcArray es).size) :
       succIter es hL n i = none
         ∨ ∃ m < n, succIter es hL m i = succIter es hL n i := by
   by_contra hcon
-  push_neg at hcon
+  push Not at hcon
   have h1 : ∀ n ≤ (arcArray es).size, succIter es hL n i ≠ none :=
     fun n hn => (hcon n hn).1
   have h2 : ∀ n ≤ (arcArray es).size, ∀ m < n,

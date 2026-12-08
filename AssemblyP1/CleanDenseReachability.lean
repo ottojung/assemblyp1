@@ -113,7 +113,7 @@ def Inv (ns : Fin m → List (Fin m)) (start : Fin m) (s : State m) : Prop :=
 
 theorem seen_init (start v : Fin m) : seen (init start) v=false := by
   unfold seen init
-  rw [getElem!_pos _ _ (by simpa using v.isLt)]
+  rw [getElem!_pos _ _ (by simpa only [Array.size_replicate] using v.isLt)]
   simp
 
 theorem init_inv (ns : Fin m → List (Fin m)) (start : Fin m) : Inv ns start (init start) := by

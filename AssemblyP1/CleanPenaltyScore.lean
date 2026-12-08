@@ -47,6 +47,7 @@ theorem penaltyRoot_sq (G h : ℕ) :
   unfold penaltyRoot
   rw [div_pow, mul_pow, he, hp G, hp h]
 
+omit [Fintype W] in
 /-- A comparison of approximate log scores with certified additive error
 at most 1/8 implies a weighted likelihood comparison. -/
 theorem approximate_implies_weighted (p q : W → ℝ) (n G h : ℕ) (r : Fin n → W)

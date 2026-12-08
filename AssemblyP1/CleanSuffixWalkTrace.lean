@@ -217,6 +217,7 @@ theorem runC_stop_ancestor (S : Store N) (t : Fin N) (e : Option (Fin N))
       exact ⟨k+1,by rw [Function.iterate_succ_apply]; exact hk⟩
     · exact ⟨0,rfl⟩
 
+omit [NeZero N] in
 /-- An old live chain is unaffected by changes to links in fresh slots. -/
 theorem iterate_agree_below (f g : Fin N → Fin N) (n : ℕ)
     (hbelow : ∀ v, v.val<n → (f v).val<n)
@@ -279,6 +280,7 @@ noncomputable def ancestors (S : Store N) (last : Fin N) : Finset (Fin N) := by
   classical
   exact Finset.univ.filter (fun v => ∃ k, (fun u => (S u).link)^[k] last=v)
 
+omit [NeZero N] in
 theorem mem_ancestors (S : Store N) (last v : Fin N) :
     v ∈ ancestors S last ↔ ∃ k, (fun u => (S u).link)^[k] last=v := by
   classical
@@ -291,7 +293,7 @@ after allocation, already covered by the structural clone invariant. -/
 theorem clone_extension_traces (S : Store N) (n m : ℕ)
     (last cur clone q : Fin N) (c : Fin 4) (wf rf newLen : ℕ)
     (hi : Inv S n m last) (hc : cur.val=n) (hcl : clone.val=n+1)
-    (hcap : n+2≤N) (hq : q≠cur) :
+    (_hcap : n+2≤N) (hq : q≠cur) :
     let S₀ := push S cur m
     let r := walkC S₀ cur c wf last
     let S₂ := cloneState r.1 clone q newLen

@@ -129,6 +129,7 @@ theorem old_row_correct (v : Fin M) (w : Word) (d : Fin 4)
       rw [A.old_label]
       exact (other_class H hz hq hu _).mpr hrep
 
+omit B old in
 /-- Every represented word of an old state after append was represented
 by that same state before append. -/
 theorem old_rep_of_new (v : Fin M) (w : Word)
@@ -137,6 +138,7 @@ theorem old_rep_of_new (v : Fin M) (w : Word)
   rw [A.old_label] at he
   exact (rep_iff_class H v w).mpr ((endpos_split_iff xs c w _).mp he).1
 
+omit B old in
 /-- Every word represented by a clone belonged to the old split class. -/
 theorem clone_rep_of_new (j : Fin P) (hj : cl=some j) (w : Word)
     (hw : Rep T lt j w) : Rep F ls q w := by
@@ -144,6 +146,7 @@ theorem clone_rep_of_new (j : Fin P) (hj : cl=some j) (w : Word)
   rw [A.clone_label j hj] at he
   exact ((clone_class H hz hq w).mp he).1
 
+omit B old in
 /-- Words in the fresh current class have no right extension in the
 new text. -/
 theorem current_no_extension (w : Word) (d : Fin 4)
@@ -167,16 +170,16 @@ operational row update laws. -/
 theorem new_correct : TransitionCorrect T lt (xs++[c]) newNext := by
   intro v w d hw
   rcases A.cover v with rfl|⟨u,rfl⟩|hj
-  · have h := current_no_extension A B H hz hq old w d hw
+  · have h := current_no_extension A H hz hq w d hw
     rw [B.current_empty]
     refine ⟨?_,?_⟩
     · simp [h]
     · simp
   · exact old_row_correct A B H hz hq old u w d
-      (old_rep_of_new A B H hz hq old u w hw)
+      (old_rep_of_new A H hz hq u w hw)
   · rw [B.clone_copy v hj]
     exact old_row_correct A B H hz hq old q w d
-      (clone_rep_of_new A B H hz hq old v hj w hw)
+      (clone_rep_of_new A H hz hq v hj w hw)
 
 theorem cross_append (u : Fin M) (v : Fin P) (w : Word)
     (hu : Rep F ls u w) (hv : Rep T lt v (w++[c])) :

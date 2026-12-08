@@ -43,13 +43,16 @@ length.  For a genuine circular genome this is its uniform-start read law. -/
 noncomputable def countLaw (c : ι → ℕ) : ι → ℝ :=
   fun i => (c i : ℝ) / (countLen c : ℝ)
 
+omit [DecidableEq ι] in
 @[simp] theorem countLen_apply (c : ι → ℕ) : countLen c = ∑ i, c i := rfl
 
+omit [DecidableEq ι] in
 theorem countLen_pos {c : ι → ℕ} (h : ∃ i, 0 < c i) : 0 < countLen c := by
   unfold countLen
   exact Finset.sum_pos' (fun i _ => Nat.zero_le _)
     (by obtain ⟨i, hi⟩ := h; exact ⟨i, Finset.mem_univ i, hi⟩)
 
+omit [DecidableEq ι] in
 theorem countLen_eq_zero_iff {c : ι → ℕ} : countLen c = 0 ↔ ∀ i, c i = 0 := by
   constructor
   · intro h i
@@ -62,6 +65,7 @@ theorem countLen_eq_zero_iff {c : ι → ℕ} : countLen c = 0 ↔ ∀ i, c i = 
     unfold countLen
     simp [h]
 
+omit [DecidableEq ι] in
 theorem countLaw_eq_zero_iff {c : ι → ℕ} (hc : 0 < countLen c) (i : ι) :
     countLaw c i = 0 ↔ c i = 0 := by
   constructor
@@ -78,16 +82,19 @@ theorem countLaw_eq_zero_iff {c : ι → ℕ} (hc : 0 < countLen c) (i : ι) :
     rw [h]
     simp
 
+omit [DecidableEq ι] in
 theorem countLaw_pos_iff {c : ι → ℕ} (hc : 0 < countLen c) (i : ι) :
     0 < countLaw c i ↔ 0 < c i := by
   unfold countLaw
   rw [div_pos_iff_of_pos_right (by exact_mod_cast hc)]
   exact Nat.cast_pos
 
+omit [DecidableEq ι] in
 theorem countLaw_nonneg (c : ι → ℕ) (i : ι) : 0 ≤ countLaw c i := by
   unfold countLaw
   positivity
 
+omit [DecidableEq ι] in
 theorem sum_countLaw {c : ι → ℕ} (hc : 0 < countLen c) :
     ∑ i, countLaw c i = 1 := by
   unfold countLaw
@@ -96,16 +103,19 @@ theorem sum_countLaw {c : ι → ℕ} (hc : 0 < countLen c) :
   rw [← hsum]
   exact div_self (by exact_mod_cast hc.ne')
 
+omit [DecidableEq ι] in
 theorem countLaw_isPmf {c : ι → ℕ} (hc : 0 < countLen c) :
     IsPmf (countLaw c) :=
   ⟨countLaw_nonneg c, sum_countLaw hc⟩
 
+omit [DecidableEq ι] in
 theorem countLaw_eq_inv_len {c : ι → ℕ} {j : ι} (hj : c j = 1) :
     countLaw c j = 1 / (countLen c : ℝ) := by
   unfold countLaw
   rw [hj]
   norm_num
 
+omit [DecidableEq ι] in
 theorem countLaw_lower {c : ι → ℕ} (hc : 0 < countLen c) {i : ι}
     (hi : 0 < c i) : 1 / (countLen c : ℝ) ≤ countLaw c i := by
   unfold countLaw
@@ -120,7 +130,7 @@ theorem countLaw_lower {c : ι → ℕ} (hc : 0 < countLen c) {i : ι}
 /-- On a common support, two count laws with minimum positive masses `1/g`
 and `1/h` differ in those masses by at most the sup-norm distance. -/
 theorem abs_inv_len_sub_le {W : Type*} [Fintype W]
-    {p q : W → ℝ} {g h : ℕ} (hg : 0 < g) (hh : 0 < h)
+    {p q : W → ℝ} {g h : ℕ} (_hg : 0 < g) (_hh : 0 < h)
     (hp : IsPmf p) (hq : IsPmf q)
     (hpm : ∃ w, 0 < p w ∧ p w = 1 / (g : ℝ))
     (hpn : ∀ w, 0 < p w → 1 / (g : ℝ) ≤ p w)
@@ -158,7 +168,7 @@ theorem abs_inv_len_sub_le {W : Type*} [Fintype W]
 /-- On a common support, the square-root minimum masses `1/sqrt g` and
 `1/sqrt h` differ by at most `sqrt 2` times the Hellinger radius. -/
 theorem abs_inv_sqrt_len_sub_le {W : Type*} [Fintype W]
-    {p q : W → ℝ} {g h : ℕ} (hg : 0 < g) (hh : 0 < h)
+    {p q : W → ℝ} {g h : ℕ} (_hg : 0 < g) (_hh : 0 < h)
     (hp : IsPmf p) (hq : IsPmf q)
     (hpm : ∃ w, 0 < p w ∧ p w = 1 / (g : ℝ))
     (hpn : ∀ w, 0 < p w → 1 / (g : ℝ) ≤ p w)
@@ -358,12 +368,13 @@ private theorem C_mul_x_div_scale_lt {C B x scale : ℝ} (hC : 0 < C)
     x * (2 * C * B) / (2 * B) < scale / (2 * B) := by gcongr
     _ = 1 / (2 * B) * scale := by ring
 
+omit [DecidableEq ι] in
 /-- Two candidates of the same length whose count laws are both within the
 same scaled sup-norm band have the same count vector, provided the band is
 narrower than one lattice spacing. -/
 theorem count_eq_of_same_length {B : ℕ} (hB : 0 < B)
-    {c d S : ι → ℕ} (hc : 0 < countLen c) (hd : 0 < countLen d)
-    (hcB : countLen c ≤ 2 * B) (hdB : countLen d ≤ 2 * B)
+    {c d S : ι → ℕ} (hc : 0 < countLen c) (_hd : 0 < countLen d)
+    (hcB : countLen c ≤ 2 * B) (_hdB : countLen d ≤ 2 * B)
     (hlen : countLen c = countLen d)
     {C Hc Hd x scale : ℝ} (hC : 0 < C) (hscale : 0 < scale)
     (hsupc : ∀ i, |countLaw c i - countLaw S i| ≤ C * Hc)
@@ -441,6 +452,7 @@ theorem count_eq_of_same_length {B : ℕ} (hB : 0 < B)
     simpa [mul_assoc] using this
   linarith
 
+omit [DecidableEq ι] in
 /-- Small radius forces the supports of the truth and a candidate count law
 to coincide. -/
 theorem support_eq_of_small {B : ℕ} (hB : 0 < B) {c S : ι → ℕ}
@@ -513,10 +525,11 @@ theorem support_eq_of_small {B : ℕ} (hB : 0 < B) {c S : ι → ℕ}
 
 /-! ## Counting the ball: fine shells and the coarse ceiling -/
 
+omit [DecidableEq ι] in
 /-- In the fine radius regime, a length bound and uniqueness at each length
 leave at most `2 * ceil (K x) + 1` candidates. -/
 theorem fine_card_le {C : Finset (ι → ℕ)} {S : ι → ℕ}
-    {H : (ι → ℕ) → ℝ} {scale K x : ℝ} (hK : 0 ≤ K) (hx : 0 ≤ x)
+    {H : (ι → ℕ) → ℝ} {scale K x : ℝ} (_hK : 0 ≤ K) (_hx : 0 ≤ x)
     (hlen_diff : ∀ c ∈ C, scale * H c ≤ x →
       |(countLen c : ℝ) - (countLen S : ℝ)| ≤ K * x)
     (hsame : ∀ c ∈ C, ∀ d ∈ C, scale * H c ≤ x → scale * H d ≤ x →
@@ -587,7 +600,7 @@ theorem coarse_card_le {C : Finset (ι → ℕ)} {B D : ℕ}
   have hmaps : Set.MapsTo f ↑C.attach
       ↑(Finset.univ : Finset (ι → Fin (2 * B + 1))) := by
     intro c hc
-    simpa using Finset.mem_univ (f c)
+    simp
   have hinj : (↑C.attach : Set {c // c ∈ C}).InjOn f := by
     intro a ha b hb h
     apply Subtype.ext

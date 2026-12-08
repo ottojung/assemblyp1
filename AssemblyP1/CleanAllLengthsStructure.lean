@@ -582,11 +582,11 @@ theorem same_support_separation_of_group
     (hG : 0 < G) (hL : 2 ≤ L) (hLG : L ≤ G)
     (rpos : 1 ≤ r) (dpos : 1 ≤ Δ)
     (hg : 0 < g) (hh : 0 < h)
-    (hglo : 0.89 * G ≤ g) (hghi : g ≤ 1.12 * G)
+    (_hglo : 0.89 * G ≤ g) (hghi : g ≤ 1.12 * G)
     (hhhi : h ≤ 1.12 * G)
     (pK qK M : ℝ)
     (hpK : pK = ∑ w ∈ K, p w) (hqK : qK = ∑ w ∈ K, q w)
-    (hM : 0 < M) (hMlo : 0.39 * G ≤ M)
+    (_hM : 0 < M) (hMlo : 0.39 * G ≤ M)
     (hgap : (Δ : ℝ) * M / (g * h) ≤ |qK - pK|)
     (hsum : pK + qK ≤ 4 * ((r : ℝ) + Δ) / G) :
     (1 / 500 : ℝ) * (Δ : ℝ) / ((G : ℝ) ^ 2 * (r : ℝ) / L)

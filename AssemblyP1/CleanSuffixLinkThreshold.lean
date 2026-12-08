@@ -330,7 +330,7 @@ theorem thresholdFuel_spec (F : LinkForest N) {v : Fin N} {ell : ℕ}
     · subst hroot
       have hval : thresholdFuel F F.root ell (fuel + 1) = F.root := by
         unfold thresholdFuel
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
       rw [hval]
       refine ⟨F.ancestor_refl _, ?_, Or.inl rfl⟩
       rw [F.len_root] at hle ⊢
@@ -338,16 +338,16 @@ theorem thresholdFuel_spec (F : LinkForest N) {v : Fin N} {ell : ℕ}
     · have hval : thresholdFuel F v ell (fuel + 1) =
           if ell ≤ F.len (F.link v) then thresholdFuel F (F.link v) ell fuel else v := by
         conv_lhs => rw [thresholdFuel]
-        rw [if_neg hroot]
+        rw [ite_eq_right hroot]
       rw [hval]
       by_cases hstep : ell ≤ F.len (F.link v)
-      · rw [if_pos hstep]
+      · rw [ite_eq_left hstep]
         have hv' : F.len (F.link v) ≤ fuel := by
           have := F.len_link_lt v hroot
           omega
         obtain ⟨hanc, hrest⟩ := ih (F.link v) hv' hstep
         exact ⟨F.ancestor_trans hanc (F.ancestor_link v), hrest⟩
-      · rw [if_neg hstep]
+      · rw [ite_eq_right hstep]
         exact ⟨F.ancestor_refl _, hle, Or.inr (Nat.lt_of_not_le hstep)⟩
 
 /-- The executable walk agrees with the specification. -/

@@ -34,7 +34,7 @@ theorem step_prefix_id (b : Build N) (c : Fin 4) (hb : Valid b)
   have ha : i<b.ends.size := by rw [hb.2.2.1]; omega
   have hn : i<(step b c).ends.size := by
     unfold step
-    split_ifs <;> simp_all <;> omega
+    split_ifs <;> simp_all ; omega
   have h := step_ends_old b c i ha
   rw [Array.getElem?_eq_getElem hn,Array.getElem?_eq_getElem ha] at h
   unfold lastAt
@@ -129,7 +129,7 @@ theorem chainCover_of_layouts (hc : StepLayouts N) : BuildChainCover N := by
 theorem suffixValid_of_layouts
     (hc : ∀ N [NeZero N], StepLayouts N) : SuffixValid := by
   intro xs
-  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  let : NeZero (2*xs.length+1) := ⟨by omega⟩
   obtain ⟨lt,ht⟩ := fold_strong (hc (2*xs.length+1)) start start_valid [] xs
     (fun _=>[]) start_lastStored strongInv_start (by simp [start])
   have h := strongInv_semantic ht

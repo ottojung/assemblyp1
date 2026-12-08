@@ -78,7 +78,7 @@ theorem current_empty (d : Fin 4) :
     ((step b c).store.toFun (cur b hcap)).next d=none := by
   have hW : cur b hcap∉W b c hcap := fun h=>Nat.lt_irrefl _ (W_old b hb c hcap _ h)
   have hS1 : (S1 b c hcap (cur b hcap)).next d=none := by
-    rw [walk_next,if_neg (by simp [hW]),S0,push_self]
+    rw [walk_next,ite_eq_right (by simp [hW]),S0,push_self]
   cases ho : on
   · rw [step_store b c hcap,C.direct_finish ho,setLink_next]
     exact hS1
@@ -89,7 +89,7 @@ theorem current_empty (d : Fin 4) :
     unfold redirected
     rw [←runC_redirect,runC_next]
     change (if cur b hcap∈R b hb c hcap q ∧ d=c then _ else _)=none
-    rw [if_neg (by simp [hR]),cloned,cloneState_of_ne _ _ _ _
+    rw [ite_eq_right (by simp [hR]),cloned,cloneState_of_ne _ _ _ _
       (Ne.symm (clone_ne_cur b hcap))]
     exact hS1
 
@@ -108,12 +108,12 @@ theorem clone_row_copy (ho : on=true) (hR : RedirectExact b hb c hcap q)
     have he := (hR q).mp h
     have ht := (liveNext_some_iff b hb q q c).mp he.2
     exact (Nat.lt_irrefl _) (hb.1.next_len _ _ _ q.isLt ht)
-  rw [old_row_clone b hb c hcap C ho q d,if_neg (by simp [hq])]
+  rw [old_row_clone b hb c hcap C ho q d,ite_eq_right (by simp [hq])]
   rw [step_store b c hcap,C.clone_finish ho,setLink_next,setLink_next]
   unfold redirected
   rw [←runC_redirect,runC_next]
   change (if clone b hcap∈R b hb c hcap q ∧ d=c then _ else _)=_
-  rw [if_neg (by simp [hn]),cloned,cloneState_self]
+  rw [ite_eq_right (by simp [hn]),cloned,cloneState_self]
 
 theorem actual_rows (hl : LastStored b) (hs : StrongInv b hb xs ls)
     (hW : MissingExact b hb c hcap)
@@ -174,9 +174,9 @@ theorem actual_rows (hl : LastStored b) (hs : StrongInv b hb xs ls)
     rw [oldEmbed_id b c hb,ht]
     have hw := (hFresh u d hn).mpr hfr
     cases ho : on
-    · rw [old_row_direct b hb c hcap C ho,hS1,if_pos hw]
-    · rw [old_row_clone b hb c hcap C ho,hS1,if_pos hw]
-      rw [if_neg]
+    · rw [old_row_direct b hb c hcap C ho,hS1,ite_eq_left hw]
+    · rw [old_row_clone b hb c hcap C ho,hS1,ite_eq_left hw]
+      rw [ite_eq_right]
       intro hr
       have hr' := (hRedirect ho u d).mp hr
       rw [hn] at hr'
@@ -187,24 +187,24 @@ theorem actual_rows (hl : LastStored b) (hs : StrongInv b hb xs ls)
     have hw : ¬(embed b hb u∈W b c hcap ∧ d=c) := fun h=>hfr ((hFresh u d hn).mp h)
     have hn' := (liveNext_none_iff b hb u d).mp hn
     cases ho : on
-    · rw [old_row_direct b hb c hcap C ho,hS1,if_neg hw,hn']
-    · rw [old_row_clone b hb c hcap C ho,hS1,if_neg hw,hn']
-      rw [if_neg]
+    · rw [old_row_direct b hb c hcap C ho,hS1,ite_eq_right hw,hn']
+    · rw [old_row_clone b hb c hcap C ho,hS1,ite_eq_right hw,hn']
+      rw [ite_eq_right]
       intro hr
       exact hfr ((hRedirect ho u d).mp hr).1
   · intro u d j hn hj hfr
     obtain ⟨ho,he⟩ := hcl j hj
     apply (liveNext_some_iff b' hb' (oldEmbed b c u) j d).mpr
-    rw [oldEmbed_id b c hb,he,old_row_clone b hb c hcap C ho,if_pos ((hRedirect ho u d).mpr ⟨hfr,hn⟩)]
+    rw [oldEmbed_id b c hb,he,old_row_clone b hb c hcap C ho,ite_eq_left ((hRedirect ho u d).mpr ⟨hfr,hn⟩)]
   · intro u d v hn hnot
     apply (liveNext_some_iff b' hb' (oldEmbed b c u) (oldEmbed b c v) d).mpr
     rw [oldEmbed_id b c hb,oldEmbed_id b c hb]
     have hn' := (liveNext_some_iff b hb u v d).mp hn
     have hw := hOld u d v hn
     cases ho : on
-    · rw [old_row_direct b hb c hcap C ho,hS1,if_neg hw,hn']
-    · rw [old_row_clone b hb c hcap C ho,hS1,if_neg hw,hn']
-      rw [if_neg]
+    · rw [old_row_direct b hb c hcap C ho,hS1,ite_eq_right hw,hn']
+    · rw [old_row_clone b hb c hcap C ho,hS1,ite_eq_right hw,hn']
+      rw [ite_eq_right]
       intro hr
       obtain ⟨hf',he⟩ := (hRedirect ho u d).mp hr
       have hv := Option.some.inj (hn.symm.trans he)

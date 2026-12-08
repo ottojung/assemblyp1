@@ -31,7 +31,7 @@ theorem get_updateTwo_left (a : Array ℤ) (i j : Fin a.size) (w : ℤ)
     (updateTwo a i j w)[i.val]'(by rw [size_updateTwo]; exact i.isLt) = a[i.val] + w := by
   unfold updateTwo
   rw [Array.getElem_set]
-  rw [if_neg (by intro h; exact hij (Fin.ext h.symm))]
+  rw [ite_eq_right (by intro h; exact hij (Fin.ext h.symm))]
   rw [Array.getElem_set_self]
 
 theorem get_updateTwo_right (a : Array ℤ) (i j : Fin a.size) (w : ℤ)
@@ -40,16 +40,16 @@ theorem get_updateTwo_right (a : Array ℤ) (i j : Fin a.size) (w : ℤ)
   unfold updateTwo
   rw [Array.getElem_set_self]
   rw [Array.getElem_set]
-  rw [if_neg (by intro h; exact hij (Fin.ext h))]
+  rw [ite_eq_right (by intro h; exact hij (Fin.ext h))]
 
 theorem get_updateTwo_other (a : Array ℤ) (i j k : Fin a.size) (w : ℤ)
     (hki : k ≠ i) (hkj : k ≠ j) :
     (updateTwo a i j w)[k.val]'(by rw [size_updateTwo]; exact k.isLt) = a[k.val] := by
   unfold updateTwo
   rw [Array.getElem_set]
-  rw [if_neg (by intro h; exact hkj (Fin.ext h).symm)]
+  rw [ite_eq_right (by intro h; exact hkj (Fin.ext h).symm)]
   rw [Array.getElem_set]
-  rw [if_neg (by intro h; exact hki (Fin.ext h).symm)]
+  rw [ite_eq_right (by intro h; exact hki (Fin.ext h).symm)]
 
 /-- Sum of a list after setting one entry. -/
 theorem List.sum_set (l : List ℤ) (i : ℕ) (x : ℤ) (h : i < l.length) :
@@ -86,7 +86,7 @@ theorem sum_updateTwo (a : Array ℤ) (i j : Fin a.size) (w : ℤ) :
     rw [Array.sum_set]
     ring
   · rw [Array.getElem_set]
-    rw [if_neg (by intro h; exact hij (Fin.ext h))]
+    rw [ite_eq_right (by intro h; exact hij (Fin.ext h))]
     rw [Array.sum_set]
     ring
 

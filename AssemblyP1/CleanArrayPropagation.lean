@@ -176,8 +176,8 @@ theorem getD_setIfInBounds {α : Type} (d : Array α) (i v : Nat) (a : α) {x : 
   rw [getD_eq_getElem, getD_eq_getElem, Array.getElem?_setIfInBounds]
   by_cases h : i = v
   · subst h
-    simp only [if_true, if_pos hi, Option.getD_some]
-  · simp only [if_false h, if_neg h]
+    simp only [ite_true, ite_eq_left hi, Option.getD_some]
+  · simp only [ite_eq_right h]
 
 theorem getD_replicate_zero (n v : Nat) :
     (Array.replicate n (0 : Nat)).getD v 0 = 0 := by
@@ -195,9 +195,9 @@ theorem outStep_getD (d : Array Nat) (i : Fin arcs.size) (v : Fin K)
   rw [getD_setIfInBounds _ _ _ _ hlt]
   by_cases h : (tailAt arcs i).val = v.val
   · have heq : tailAt arcs i = v := Fin.ext h
-    rw [if_pos h, if_pos heq, heq]
+    rw [ite_eq_left h, ite_eq_left heq, heq]
   · have hne : tailAt arcs i ≠ v := fun he => h (congrArg Fin.val he)
-    rw [if_neg h, if_neg hne]
+    rw [ite_eq_right h, ite_eq_right hne]
     omega
 
 theorem inStep_getD (d : Array Nat) (i : Fin arcs.size) (v : Fin K)
@@ -211,9 +211,9 @@ theorem inStep_getD (d : Array Nat) (i : Fin arcs.size) (v : Fin K)
   rw [getD_setIfInBounds _ _ _ _ hlt]
   by_cases h : (headAt arcs i).val = v.val
   · have heq : headAt arcs i = v := Fin.ext h
-    rw [if_pos h, if_pos heq, heq]
+    rw [ite_eq_left h, ite_eq_left heq, heq]
   · have hne : headAt arcs i ≠ v := fun he => h (congrArg Fin.val he)
-    rw [if_neg h, if_neg hne]
+    rw [ite_eq_right h, ite_eq_right hne]
     omega
 
 /-- Count of processed arcs with tail `v`. -/
@@ -365,7 +365,7 @@ theorem firstArr_step (f : Fin arcs.size → Fin K)
       = (((P ++ [x]).filter (fun i => decide (f i = v))).head?) := by
   intro v
   by_cases ho : o.getD ((f x).val) none = none
-  · rw [if_pos ho]
+  · rw [ite_eq_left ho]
     have hP : (P.filter (fun i => decide (f i = f x))) = [] := by
       have h1 := hbase (f x)
       rw [ho] at h1
@@ -377,40 +377,40 @@ theorem firstArr_step (f : Fin arcs.size → Fin K)
       rw [getD_setIfInBounds _ _ _ _ hlt]
       by_cases hw : decide (f x = w) = true
       · have heq : (f x).val = w.val := congrArg Fin.val (of_decide_eq_true hw)
-        rw [if_pos hw, if_pos heq]
+        rw [ite_eq_left hw, ite_eq_left heq]
       · have hne : (f x).val ≠ w.val := fun he => hw (decide_eq_true (Fin.ext he))
-        rw [if_neg hne, if_neg hw]
+        rw [ite_eq_right hne, ite_eq_right hw]
     rw [hget]
     by_cases hv : f x = v
     · subst hv
       have h3 : ((P ++ [x]).filter (fun i => decide (f i = f x))) = [x] := by
         rw [List.filter_append, hP, List.nil_append, List.filter_cons,
-          if_pos (decide_eq_true rfl), List.filter_nil]
-      rw [if_pos (decide_eq_true rfl), h3, List.head?_cons]
+          ite_eq_left (decide_eq_true rfl), List.filter_nil]
+      rw [ite_eq_left (decide_eq_true rfl), h3, List.head?_cons]
     · have h3 : ((P ++ [x]).filter (fun i => decide (f i = v)))
         = P.filter (fun i => decide (f i = v)) := by
         rw [List.filter_append]
         have h4 : ([x].filter (fun i => decide (f i = v))) = [] := by
           rw [List.filter_cons,
-            if_neg (fun h : decide (f x = v) = true => hv (of_decide_eq_true h)),
+            ite_eq_right (fun h : decide (f x = v) = true => hv (of_decide_eq_true h)),
             List.filter_nil]
         rw [h4, List.append_nil]
-      rw [h3, if_neg (fun h : decide (f x = v) = true => hv (of_decide_eq_true h))]
+      rw [h3, ite_eq_right (fun h : decide (f x = v) = true => hv (of_decide_eq_true h))]
       exact hbase v
-  · rw [if_neg ho]
+  · rw [ite_eq_right ho]
     have h2 : ((P ++ [x]).filter (fun i => decide (f i = v)))
         = (P.filter (fun i => decide (f i = v)))
           ++ (if f x = v then [x] else []) := by
       rw [List.filter_append]
       by_cases hxv : f x = v
-      · rw [if_pos hxv, List.filter_cons, if_pos (decide_eq_true hxv),
+      · rw [ite_eq_left hxv, List.filter_cons, ite_eq_left (decide_eq_true hxv),
           List.filter_nil]
-      · rw [if_neg hxv, List.filter_cons,
-          if_neg (fun h : decide (f x = v) = true => hxv (of_decide_eq_true h)),
+      · rw [ite_eq_right hxv, List.filter_cons,
+          ite_eq_right (fun h : decide (f x = v) = true => hxv (of_decide_eq_true h)),
           List.filter_nil]
     rw [h2]
     by_cases hxv : f x = v
-    · rw [if_pos hxv]
+    · rw [ite_eq_left hxv]
       obtain ⟨u, hu⟩ : ∃ u, o.getD ((f x).val) none = some u := by
         cases h : o.getD ((f x).val) none with
         | none => exact absurd h ho
@@ -431,7 +431,7 @@ theorem firstArr_step (f : Fin arcs.size → Fin K)
         rw [hl] at h3
         simp only [List.head?_cons] at h3 ⊢
         exact h3
-    · rw [if_neg hxv, List.append_nil]
+    · rw [ite_eq_right hxv, List.append_nil]
       exact hbase v
 
 theorem firstArr_aux (f : Fin arcs.size → Fin K)
@@ -456,9 +456,9 @@ theorem firstArr_aux (f : Fin arcs.size → Fin K)
     have hsz' : (if o.getD ((f x).val) none = none
         then o.setIfInBounds ((f x).val) (some x) else o).size = K := by
       by_cases ho : o.getD ((f x).val) none = none
-      · rw [if_pos ho, Array.size_setIfInBounds]
+      · rw [ite_eq_left ho, Array.size_setIfInBounds]
         exact hsz
-      · rw [if_neg ho]
+      · rw [ite_eq_right ho]
         exact hsz
     have hstep := firstArr_step arcs f P o hbase hsz x
     have hP : P ++ x :: xs = (P ++ [x]) ++ xs := by simp [List.append_assoc]
@@ -671,12 +671,12 @@ theorem succArr_word
         ∨ (inDegArr arcs).getD v.val 0 ≠ 1) := isJuncArr_getD arcs v
   rw [succArr_step]
   by_cases hj : (isJuncArr arcs).getD v.val false = false
-  · rw [if_pos hj]
+  · rw [ite_eq_left hj]
     have hdeg1 : (outDegArr arcs).getD v.val 0 = 1
         ∧ (inDegArr arcs).getD v.val 0 = 1 := by
       rw [hflag] at hj
       have h := of_decide_eq_false hj
-      push_neg at h
+      push Not at h
       exact h
     have ho1 : supOutDeg L E (vdec v) = 1 := hout.symm.trans hdeg1.1
     have hi1 : supInDeg L E (vdec v) = 1 := hin.symm.trans hdeg1.2
@@ -696,7 +696,7 @@ theorem succArr_word
       exact ho1
     have hsucc : succ L E w = some (Classical.choose (Finset.card_eq_one.mp hcard)) := by
       unfold succ
-      rw [if_neg hmem, dif_pos hcard]
+      rw [ite_eq_right hmem, dite_eq_left hcard]
     rw [hsucc]
     -- the out-index filter has length one
     have hlen : (((List.finRange arcs.size).filter
@@ -732,7 +732,7 @@ theorem succArr_word
       rw [hspec] at hjmem
       exact (Finset.mem_singleton.mp hjmem).symm
     rw [hch]
-  · rw [if_neg hj]
+  · rw [ite_eq_right hj]
     have hdeg : (outDegArr arcs).getD v.val 0 ≠ 1
         ∨ (inDegArr arcs).getD v.val 0 ≠ 1 := by
       have hdec : decide ((outDegArr arcs).getD v.val 0 ≠ 1
@@ -740,14 +740,14 @@ theorem succArr_word
         by_contra hc
         have hc' : decide ((outDegArr arcs).getD v.val 0 ≠ 1
             ∨ (inDegArr arcs).getD v.val 0 ≠ 1) = false :=
-          eq_false_of_ne_true hc
+          Bool.eq_false_of_ne_true hc
         exact hj (by rw [hflag, hc'])
       exact of_decide_eq_true hdec
     have hnone : succ L E w = none := by
       unfold succ
       by_cases hJ : winSuffix w ∈ supJunctions L E
-      · rw [if_pos hJ]
-      · rw [if_neg hJ]
+      · rw [ite_eq_left hJ]
+      · rw [ite_eq_right hJ]
         have hcard : (E.filter (fun u => winPrefix u = winSuffix w)).card
             = (outDegArr arcs).getD v.val 0 := by
           have heq : (E.filter (fun u => winPrefix u = winSuffix w))
@@ -784,7 +784,7 @@ theorem succArr_word
           unfold supJunctions
           rw [Finset.mem_filter]
           exact ⟨hsuf ▸ hsup, hsuf ▸ hcond⟩
-        · rw [dif_neg (by rw [hcard]; exact ho)]
+        · rw [dite_eq_right (by rw [hcard]; exact ho)]
     rw [hnone]
     rfl
 
@@ -814,12 +814,12 @@ theorem predArr_word
         ∨ (inDegArr arcs).getD v.val 0 ≠ 1) := isJuncArr_getD arcs v
   rw [predArr_step]
   by_cases hj : (isJuncArr arcs).getD v.val false = false
-  · rw [if_pos hj]
+  · rw [ite_eq_left hj]
     have hdeg1 : (outDegArr arcs).getD v.val 0 = 1
         ∧ (inDegArr arcs).getD v.val 0 = 1 := by
       rw [hflag] at hj
       have h := of_decide_eq_false hj
-      push_neg at h
+      push Not at h
       exact h
     have ho1 : supOutDeg L E (vdec v) = 1 := hout.symm.trans hdeg1.1
     have hi1 : supInDeg L E (vdec v) = 1 := hin.symm.trans hdeg1.2
@@ -839,7 +839,7 @@ theorem predArr_word
       exact hi1
     have hpred : pred L E w = some (Classical.choose (Finset.card_eq_one.mp hcard)) := by
       unfold pred
-      rw [if_neg hmem, dif_pos hcard]
+      rw [ite_eq_right hmem, dite_eq_left hcard]
     rw [hpred]
     have hlen : (((List.finRange arcs.size).filter
         (fun j => decide (headAt arcs j = v))).length) = 1 := by
@@ -873,7 +873,7 @@ theorem predArr_word
       rw [hspec] at hjmem
       exact (Finset.mem_singleton.mp hjmem).symm
     rw [hch]
-  · rw [if_neg hj]
+  · rw [ite_eq_right hj]
     have hdeg : (outDegArr arcs).getD v.val 0 ≠ 1
         ∨ (inDegArr arcs).getD v.val 0 ≠ 1 := by
       have hdec : decide ((outDegArr arcs).getD v.val 0 ≠ 1
@@ -881,14 +881,14 @@ theorem predArr_word
         by_contra hc
         have hc' : decide ((outDegArr arcs).getD v.val 0 ≠ 1
             ∨ (inDegArr arcs).getD v.val 0 ≠ 1) = false :=
-          eq_false_of_ne_true hc
+          Bool.eq_false_of_ne_true hc
         exact hj (by rw [hflag, hc'])
       exact of_decide_eq_true hdec
     have hnone : pred L E w = none := by
       unfold pred
       by_cases hJ : winPrefix w ∈ supJunctions L E
-      · rw [if_pos hJ]
-      · rw [if_neg hJ]
+      · rw [ite_eq_left hJ]
+      · rw [ite_eq_right hJ]
         have hcard : (E.filter (fun u => winSuffix u = winPrefix w)).card
             = (inDegArr arcs).getD v.val 0 := by
           have heq : (E.filter (fun u => winSuffix u = winPrefix w))
@@ -917,7 +917,7 @@ theorem predArr_word
           unfold supJunctions
           rw [Finset.mem_filter]
           exact ⟨hpre ▸ hsup, hpre ▸ hcond⟩
-        · rw [dif_neg (by rw [hcard]; exact ho)]
+        · rw [dite_eq_right (by rw [hcard]; exact ho)]
     rw [hnone]
     rfl
 
@@ -1130,7 +1130,7 @@ theorem seedHit_bound
   -- pigeonhole: n + 1 distinct edges fit in E
   have hle : n + 1 ≤ E.card := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have hlt : E.card < (Finset.univ : Finset (Fin (n + 1))).card := by
       rw [Finset.card_univ, Fintype.card_fin]
       exact hc
@@ -1271,9 +1271,9 @@ theorem step_min_le (j x : Fin arcs.size) :
       (if readWord (wordAt arcs x) < readWord (wordAt arcs j) then x else j))
       ≤ readWord (wordAt arcs j) := by
   by_cases h : readWord (wordAt arcs x) < readWord (wordAt arcs j)
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     exact LT.lt.le h
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
 
 /-- Fold invariant: the accumulator is `readWord`-minimal among processed indices. -/
 theorem foldl_min_le :
@@ -1295,7 +1295,7 @@ theorem foldl_min_le :
     have hxx : x ∈ x :: xs := List.mem_cons.mpr (Or.inl rfl)
     by_cases h : readWord (wordAt arcs x) < readWord (wordAt arcs j)
     · have hj' : (if readWord (wordAt arcs x) < readWord (wordAt arcs j)
-          then x else j) = x := if_pos h
+          then x else j) = x := ite_eq_left h
       rw [hj']
       simp only [List.mem_cons] at hk
       rcases hk with hjk | hxk | hmem
@@ -1305,7 +1305,7 @@ theorem foldl_min_le :
         exact ih x x (List.mem_cons.mpr (Or.inl rfl))
       · exact ih x k (List.mem_cons.mpr (Or.inr hmem))
     · have hj' : (if readWord (wordAt arcs x) < readWord (wordAt arcs j)
-          then x else j) = j := if_neg h
+          then x else j) = j := ite_eq_right h
       rw [hj']
       simp only [List.mem_cons] at hk
       rcases hk with hjk | hxk | hmem
@@ -1327,8 +1327,8 @@ theorem fallbackIdx_min (hne : 0 < arcs.size) (k : Fin arcs.size) :
 /-- The fallback index reads the support fallback (junction-free case). -/
 theorem fallbackIdx_word
     (hE : E = (arcs.toList.map Arc.word).toFinset)
-    (hne : 0 < arcs.size) (hneE : E.Nonempty)
-    (hJ : supJunctions L E = ∅) :
+    (hne : 0 < arcs.size) (_hneE : E.Nonempty)
+    (_hJ : supJunctions L E = ∅) :
     wordAt arcs (fallbackIdx arcs hne) = fallback L E := by
   apply fallback_unique
   · exact wordAt_mem arcs E hE (fallbackIdx arcs hne)
@@ -1558,7 +1558,7 @@ theorem succWalk_bound
     exact Fin.ext hcc.1
   have hle : n + 1 ≤ E.card := by
     by_contra hc
-    push_neg at hc
+    push Not at hc
     have hlt : E.card < (Finset.univ : Finset (Fin (n + 1))).card := by
       rw [Finset.card_univ, Fintype.card_fin]
       exact hc
@@ -1655,13 +1655,13 @@ theorem isRepArr_iff
     have hseed0 : ∀ k : Fin arcs.size, (isSeedArr arcs).getD k.val false = false := by
       intro k
       by_contra hc
-      have htrue := eq_true_of_ne_false hc
+      have htrue := Bool.eq_true_of_ne_false hc
       have hj := (isSeedArr_iff arcs E vdec hE hnodup htail hhead hvdec k).mp htrue
       rw [hJ] at hj
       exact absurd hj (by simp)
     have hany0 : anySeedArr arcs = false := by
       by_contra hc
-      have htrue := eq_true_of_ne_false hc
+      have htrue := Bool.eq_true_of_ne_false hc
       unfold anySeedArr at htrue
       rw [List.any_eq_true] at htrue
       obtain ⟨k, _, hk⟩ := htrue
@@ -1687,7 +1687,7 @@ theorem isRepArr_iff
       exact decide_eq_true h2
   · have hfam : family L E = RepFamily L E := by
       unfold family
-      rw [if_neg hJ]
+      rw [ite_eq_right hJ]
     have hany : anySeedArr arcs = true :=
       (anySeedArr_iff arcs E vdec hE hnodup htail hhead hvdec).mpr hJ
     rw [hany]
@@ -1828,9 +1828,9 @@ theorem assignReps_size (succ : Array (Option (Fin arcs.size))) (seed : Array Bo
       rw [List.foldl_cons]
       apply ih
       by_cases hx : seed.getD x.val false
-      · rw [if_pos hx]
+      · rw [ite_eq_left hx]
         exact markChain_size arcs succ arcs.size (some x) x st.1 ▸ hst
-      · rw [if_neg hx]
+      · rw [ite_eq_right hx]
         exact hst
   unfold assignReps
   exact h _ ⟨Array.replicate arcs.size none, 0⟩

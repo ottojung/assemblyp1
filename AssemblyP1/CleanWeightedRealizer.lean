@@ -16,7 +16,7 @@ variable {L K : ℕ}
 
 def weightedAt (xs : Weighted L K) : Fin xs.length → Arc L K × ℕ :=
   let a := xs.toArray
-  fun i => a[i.val]'(by simpa [a] using i.isLt)
+  fun i => a[i.val]'(by simp [a])
 
 theorem weightedAt_get (xs : Weighted L K) (i : Fin xs.length) :
     weightedAt xs i=xs.get i := by

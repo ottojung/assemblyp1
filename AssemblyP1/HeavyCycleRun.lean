@@ -33,6 +33,7 @@ theorem next_outside_is_exit (e : Fin L → α)
   · intro i hi
     exact hn ⟨i,hi⟩
 
+omit [Fintype α] in
 /-- Cutting the circle at the count-one exit turns cycle membership into
 a terminal interval: once a cycle edge has appeared, every subsequent
 start before the exit is also on the cycle. -/
@@ -139,6 +140,7 @@ theorem terminal_interval_card (z : ZMod G) (a : ℕ)
     refine ⟨z+(j:ZMod G),Finset.mem_filter.mpr ⟨Finset.mem_univ _,(h j hG).mpr ha⟩,?_⟩
     rw [show z+(j:ZMod G)-z=(j:ZMod G) by abel,ZMod.val_natCast,Nat.mod_eq_of_lt hG]
 
+omit [Fintype α] in
 /-- The run length is exactly the sum of all cycle multiplicities,
 and in particular at least two full laps. -/
 theorem terminal_interval_length (z : ZMod G) (a : ℕ)
@@ -204,6 +206,7 @@ theorem cycle_letter (hL : 0<L) (i : Fin p) (d : ℕ) (hd : d<L) :
     push_cast
     abel
 
+omit [Fintype α] in
 /-- The whole overlapping letter interval is periodic, including the
 last L-1 letters beyond the last start. -/
 theorem run_letters (hL : 0<L) (z : ZMod G) (a : ℕ) (ha : a<G)
@@ -232,6 +235,7 @@ theorem run_letters (hL : 0<L) (z : ZMod G) (a : ℕ) (ha : a<G)
     abel
   rwa [h1,h2] at hw
 
+omit [Fintype α] in
 /-- Periodicity written directly as a letter equality between starts
 separated by one full cycle period. -/
 theorem run_periodic (hL : 0<L) (z : ZMod G) (a : ℕ) (ha : a<G)

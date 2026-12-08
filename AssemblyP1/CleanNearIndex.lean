@@ -58,7 +58,7 @@ theorem junctionIndices_nil (D : DNAGenome) (L : ℕ)
     obtain ⟨r,hr⟩ := (support_range D L w).mp hw
     have hh : (edges r).val∈junctionIndices D nodes edges :=
       (mem_junctionIndices D L nodes edges hn he _).mpr ⟨r,rfl,by rw [hr,hwv]; exact hv⟩
-    simpa [h] using hh
+    simp [h] at hh
   · intro h
     cases heq : junctionIndices D nodes edges with
     | nil => rfl
@@ -148,7 +148,7 @@ theorem indexer_valid (start : MinStart) (hs : MinValid start) (hsem : SuffixVal
     (L : ℕ) (D : DNAGenome) (hL : 2≤ L) (hLG : L≤ D.len) :
     IndexValid L D (indexer start L D) := by
   let xs := circularText D L
-  letI : NeZero (2*xs.length+1) := ⟨by omega⟩
+  let : NeZero (2*xs.length+1) := ⟨by omega⟩
   let b := build xs
   let hb := (build_valid xs).1
   let nodes := positions b hb (L-1) D.len

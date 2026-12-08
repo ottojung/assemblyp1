@@ -68,10 +68,10 @@ theorem three_block_confidence (S : DNAGenome) (L a b c : ℕ) (ha : 0<a)
     have h := DirectSpectrumRecovery.eventProb_or_le p hp b (fun y => ¬G2 y) (fun y => ¬A y)
     have h2' : @eventProb (DNARead L) _ p b (fun y => ¬G2 y)
         (fun y => Classical.propDecidable (¬G2 y))≤b2 := by
-      convert h2 using 1 <;> apply event_dec_eq
+      convert h2 using 1 ; apply event_dec_eq
     have hA' : @eventProb (DNARead L) _ p b (fun y => ¬A y)
         (fun y => Classical.propDecidable (¬A y))≤Real.exp (-t) := by
-      convert hA using 1 <;> apply event_dec_eq
+      convert hA using 1 ; apply event_dec_eq
     refine le_trans ?_ (h.trans (add_le_add h2' hA'))
     unfold eventProb
     apply Finset.sum_le_sum
@@ -103,10 +103,10 @@ theorem three_block_confidence (S : DNAGenome) (L a b c : ℕ) (ha : 0<a)
       split_ifs <;> rfl)
   have hP1' : @eventProb (DNARead L) _ p a (fun x => ¬P1 x)
       (fun x => @instDecidableNot (P1 x) (Classical.propDecidable (P1 x)))≤b1 := by
-    convert hP1 using 1 <;> apply event_dec_eq
+    convert hP1 using 1 ; apply event_dec_eq
   have hP2' : @eventProb (DNARead L) _ p b (fun y => ¬P2 y)
       (fun y => @instDecidableNot (P2 y) (Classical.propDecidable (P2 y)))≤b2+Real.exp (-t) := by
-    convert hP2 using 1 <;> apply event_dec_eq
+    convert hP2 using 1 ; apply event_dec_eq
   have hout := h.trans (add_le_add_left (add_le_add hP1' hP2') (2*Real.exp (-t)))
   convert hout using 1
   · apply event_dec_eq

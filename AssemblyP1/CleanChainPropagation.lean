@@ -105,7 +105,7 @@ theorem chainRep_spec {w : DNARead L}
     (h : ∃ p ∈ segSet L E, segPt_get L E p = w) :
     ∃ p ∈ segSet L E, segPt_get L E p = w ∧ chainRep L E w = p.1 := by
   have hspec := Classical.choose_spec h
-  exact ⟨_, hspec.1, hspec.2, by unfold chainRep; rw [dif_pos h]⟩
+  exact ⟨_, hspec.1, hspec.2, by unfold chainRep; rw [dite_eq_left h]⟩
 
 /-- With a junction, the representative is a junction-tail seed. -/
 theorem chainRep_mem_repFamily (hE : E = supportEdges D L)
@@ -130,7 +130,7 @@ theorem chainRep_mem_family (hE : E = supportEdges D L) {w : DNARead L}
       exact Finset.notMem_empty _ hmem
     have hrep : chainRep L E w = fallback L E := by
       unfold chainRep
-      rw [dif_neg hfalse]
+      rw [dite_eq_right hfalse]
     rw [hrep]
     rw [family_empty_junction L E hJ ⟨w, hw⟩]
     exact Finset.mem_singleton_self _
@@ -162,12 +162,12 @@ theorem chainRep_noJunction (hJ : supJunctions L E = ∅) (w : DNARead L) :
     rw [hJ] at hmem
     exact Finset.notMem_empty _ hmem
   unfold chainRep
-  rw [dif_neg hfalse]
+  rw [dite_eq_right hfalse]
 
 /-- Without a junction the assigned representative is lexicographically
 least in the support. -/
 theorem chainRep_noJunction_least (hJ : supJunctions L E = ∅) (w : DNARead L)
-    (hw : w ∈ E) (v : DNARead L) (hv : v ∈ E) :
+    (_hw : w ∈ E) (v : DNARead L) (hv : v ∈ E) :
     readWord (chainRep L E w) ≤ readWord v := by
   rw [chainRep_noJunction L E hJ w]
   exact fallback_le L E v hv
@@ -197,7 +197,7 @@ theorem succ_tail_not_junction {w u : DNARead L} (h : succ L E w = some u) :
   obtain ⟨huE, hpu⟩ := succ_spec L E h
   intro hJ
   unfold succ at h
-  rw [if_pos (hpu ▸ hJ)] at h
+  rw [ite_eq_left (hpu ▸ hJ)] at h
   exact absurd h (by simp)
 
 /-- The backward walk in the chain form: `predIt` follows the genome while
@@ -270,7 +270,7 @@ theorem chainRep_eq_representative (hE : E = supportEdges D L)
   -- RepMap value
   have hrepM : RepMap L E w = repIter L E w M := by
     unfold RepMap
-    rw [ite_eq_right hJ, dif_pos hhit]
+    rw [ite_eq_right hJ, dite_eq_left hhit]
   have hMval : RepMap L E w = CleanJunctionRepresentatives.eAt D L
       (CleanJunctionRepresentatives.walkBack D t₀ M) := by
     rw [hrepM, hwalk M le_rfl]
