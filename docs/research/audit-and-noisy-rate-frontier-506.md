@@ -335,3 +335,14 @@ arithmetic error in the relative-risk proof or the optimized contrasts.
 Its interface, freshness and fallback clarifications are incorporated.
 The generator's older exact-parent machinery and the information
 lower bounds remain explicit dependencies of that proof.
+
+
+The independent packing reviewer accepted the expansion and
+summation but raised a substantive window-realization objection.
+The response is now explicit: one de Bruijn edge is a full
+L-nucleotide word, and overlap implies its coordinates equal
+the corresponding periodic cycle restriction even if the next
+actual graph edge leaves that cycle. This does not require L
+consecutive graph edges on the cycle. The response awaits
+independent re-review; do not describe the theorem as fully
+audited or Lean-verified.

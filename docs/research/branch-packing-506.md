@@ -98,6 +98,19 @@ outgoing original branching edge). Select one occurrence
 of each such L-mer in S. The chosen starts are now distinct
 without any short-cycle assumption. Each selected L-mer
 is a length-L restriction of its cycle's periodic sequence.
+Explicitly, write the expanded cycle's edges in order as
+w_0,...,w_{p-1}, each a word of length L, with consecutive
+suffix/prefix equality. For 0<=t<L, overlap gives
+w_j[t]=w_{(j+t) mod p}[0], by t consecutive applications
+of the equality. The bi-infinite sequence x[t]=w_{t mod p}[0]
+therefore has w_j as its length-L restriction at phase j.
+If the actual genome traverses edge w_j at start i, by
+the definition of its spectrum S[(i+t) mod G]=w_j[t]
+for every 0<=t<L. This establishes agreement on the whole
+length-L nucleotide interval, even if the actual Euler tour
+takes a different branch at its *next* edge. We are not
+assuming L consecutive graph-edge traversals along the cycle.
+Indeed one graph edge already fixes L nucleotide positions.
 
 Order these C starts cyclically and renumber cycles accordingly.
 Let \(s_i\ge1\) be the forward cyclic distance from chosen
@@ -127,8 +140,12 @@ Summing around the C>=2 distinct cycles gives
 \]
 This even strengthens the announced bound to
 \((b+1)(L+1)\le3G\) in the branching case.
-The stronger bound also holds for b=0 because L+1<=3G; thus it holds uniformly. At G=L branching is impossible: distinct (G-1)-windows follow from
-primitivity and total composition, so b=0 there.
+The stronger bound also holds for b=0 because L+1<=3G; thus it holds uniformly. At G=L branching is impossible: if two length-(G-1)
+windows agreed, the missing final letters must agree too,
+because every length-G window has the same nucleotide
+multiset. The two entire rotations would then agree,
+contrary to primitivity for distinct starts. Thus all
+length-(G-1) windows are distinct and b=0.
 
 ## 3. Consequences for statistical reconstruction
 
@@ -173,3 +190,19 @@ instances and 16,705 expanded cycles. All periodic-spelling,
 distinct-start, per-gap and global packing inequalities passed.
 The maximum observed (b+1)(L+1)/G in the branching cases was 2.25.
 This is finite evidence, not a claim that 2.25 is a sharp constant.
+
+
+## Independent review response
+
+The round-5 reviewer verified the compressed-cycle expansion,
+period agreement lemma and summation, but objected that a
+genome occurrence of a selected edge might not follow the
+same cycle for L consecutive graph edges. This would matter
+if the comparison required a run of L edges. It requires
+only one length-L nucleotide word, already the label of
+the selected edge. The explicit overlap-coordinate identity
+added in Section 2 addresses that objection without adding
+a hypothesis. The verifier checks this identity for every
+expanded cycle. This response has not yet been independently
+re-reviewed; the packing result remains an analytical
+candidate rather than a kernel theorem.
