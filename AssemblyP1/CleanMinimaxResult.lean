@@ -60,6 +60,19 @@ theorem minimax_lower (B L : ℕ) (δ : ℝ) (hL : 2≤L) (hBL : L<B)
   rw [heq] at hh
   exact hh
 
+theorem minimax_upper (B L : ℕ) (δ : ℝ) (hL : 2≤L)
+    (hδ0 : 0<δ) (hδ : δ≤1/8) (he : ∃ n,Feasible B L n δ) :
+    Nstar B L δ he≤⌈360000000*scale B L*Real.log (1/δ)⌉₊+1 := by
+  apply Nstar_le
+  apply feasible_upper B L _ δ hL hδ0 hδ (by omega)
+  have hs := (exponent_bounds δ hδ0 hδ).2.2
+  have hscale : 0 ≤ scale B L := by unfold scale; positivity
+  have h := mul_le_mul_of_nonneg_left hs (show 0 ≤ sampleK*scale B L by unfold sampleK; positivity)
+  have hc := Nat.le_ceil (360000000*scale B L*Real.log (1/δ))
+  unfold sampleK at h ⊢
+  push_cast at h ⊢
+  nlinarith
+
 theorem competitive_minimum (B L : ℕ) (δ : ℝ) (hL : 2≤L) (hLB : L≤B)
     (hδ0 : 0<δ) (hδ : δ≤1/8) (he : ∃ n,Feasible B L n δ)
     (n : ℕ) (hn : 10000000000*Nstar B L δ he≤n) :
@@ -72,5 +85,6 @@ theorem competitive_minimum (B L : ℕ) (δ : ℝ) (hL : 2≤L) (hLB : L≤B)
 #print axioms feasible_exists
 #print axioms boundary_one
 #print axioms minimax_lower
+#print axioms minimax_upper
 #print axioms competitive_minimum
 end AssemblyP1.CleanMinimaxResult
