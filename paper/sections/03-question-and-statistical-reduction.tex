@@ -375,12 +375,62 @@ The quotient-cardinality and probability statements are kernel-checked in:\par\n
 \LeanProof{MainResults}{same_length_nonidentifiability_persists}.
 \end{proof}
 
+\subsection{Sharp asymptotic error at known length}
+\label{sec:clean-sharp-error}
+
+Let $e_n=\Pr_S(F_n)$, where $F_n$ is the event that any incorrect
+same-length rotation class ties or beats the true genome in likelihood.
+For the true read law $p=p_S$ and a competitor law $q=p_D$, define
+the positive common support $A_q=\{w:p(w)q(w)>0\}$,
+the log likelihood ratio $X_q(w)=\log(q(w)/p(w))$ on $A_q$,
+and the one-sided moment base
+\[
+ b_q=\inf_{t>0}\sum_{w\in A_q}p(w)e^{tX_q(w)},
+ \qquad b_*=\max_{[D]\ne[S],\ |D|=|S|} b_{p_D}.
+\]
+The infimum is over all positive tilts, not just the conventional
+Chernoff interval $[0,1]$. A competitor is called \emph{interior}
+if some word of positive true mass favors it and
+$\sum_{w\in A_q}p(w)X_q(w)<0$; otherwise it is called \emph{boundary}.
+A competitor is dominant when its base equals $b_*$.
+
+\begin{theorem}[Sharp known-length strict ML error]
+\label{thm:clean-sharp-error}
+For a fixed circular truth and read length, with known genome length,
+$b_*$ is the exact exponential failure base:
+$\lim_{n\to\infty}e_n^{1/n}=b_*$.
+If the spectrum fibre is a singleton then $0\le b_*<1$;
+otherwise $e_n=1$ for every positive $n$. The sharp order is
+\[
+ e_n=
+ \begin{cases}
+  0 & b_*=0,\\
+  \Theta(b_*^n) & b_*>0\text{ and some dominant competitor is boundary},\\
+  \Theta(b_*^n/\sqrt n) & b_*>0\text{ and all dominant competitors are interior}.
+ \end{cases}
+\]
+The zero case holds at every positive sample size; the other two
+statements are asymptotic as $n\to\infty$, with the genome and read
+length fixed. No primitivity or bridging assumption is necessary.
+\end{theorem}
+\begin{proof}
+The support-sensitive finite-family classification is proved in
+Proposition~\ref{prop:sharp-prefactor}. Applying it to the complete
+known-length competitor family, with the actual clean read law,
+gives the asserted orders and hence the root limit.
+The base is below one under identifiability by the affinity bound,
+and Theorem~\ref{thm:known-length-identifiability} gives the persistent
+tie otherwise.
+The classification and strict bound on the base are kernel-checked
+in \LeanProof{MainResults}{clean_decay_rate} and
+\LeanProof{MainResults}{clean_failure_base_lt_one}.
+\end{proof}
+
 \subsection{Exact finite-read error for unit spectrum counts}
 \label{sec:clean-exact-error}
 
-The exponential rate is not the error probability itself.
-In the error-free model there is a particularly transparent case in
-which the latter has an exact expression, with no asymptotic approximation.
+The sharp asymptotic order does not specify the error at a particular
+sample size. For unit spectrum counts we can give an exact expression.
 
 \begin{proposition}[Exact error when all true read types are distinct]
 \label{prop:clean-unit-exact-error}

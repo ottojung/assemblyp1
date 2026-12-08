@@ -433,7 +433,7 @@ theorem eventProb_E0_two :
   have haa : readLaw S 2 ![0,0] = 3/5 := lawS_aa
   have hac : readLaw S 2 ![0,1] = 1/5 := lawS_ac
   have hca : readLaw S 2 ![1,0] = 1/5 := lawS_ca
-  simp [enc2, E0, words, aa, ac, ca, haa, hac, hca,
+  simp [enc2, E0, words, aa, ac, ca, haa,
     Fin.sum_univ_succ, Fin.prod_univ_succ]
   norm_num
 
@@ -448,7 +448,7 @@ theorem eventProb_E0_three :
   have haa : readLaw S 2 ![0,0] = 3/5 := lawS_aa
   have hac : readLaw S 2 ![0,1] = 1/5 := lawS_ac
   have hca : readLaw S 2 ![1,0] = 1/5 := lawS_ca
-  simp [enc3, E0, words, aa, ac, ca, haa, hac, hca,
+  simp [enc3, E0, words, aa, ac, ca, haa,
     Fin.sum_univ_succ, Fin.prod_univ_succ, Fin.forall_fin_succ]
   norm_num
 
@@ -460,8 +460,8 @@ theorem eventProb_E2_two : eventProb (readLaw S 2) 2 (fun r => E2 r) = 4/25 := b
   rw [hu, Finset.sum_image (fun _ _ _ _ h => enc2_injective h), Fintype.sum_prod_type]
   have hac : readLaw S 2 ![0,1] = 1/5 := lawS_ac
   have hca : readLaw S 2 ![1,0] = 1/5 := lawS_ca
-  simp [enc2, E2, mult_eq_sum, words, aa, ac, ca, lawS_aa, hac, hca,
-    words_injective.eq_iff, Fin.sum_univ_succ, Fin.prod_univ_succ]
+  simp [enc2, E2, mult_eq_sum, words, aa, ac, ca, hac, hca,
+    Fin.sum_univ_succ, Fin.prod_univ_succ]
   norm_num
 
 /-- Probability of the `n = 3` event `6 ^ (#AA) ≤ 2 ^ n`. -/
@@ -625,7 +625,8 @@ theorem eventProb_union_le {W : Type*} [Fintype W] (p : W → ℝ) (n : ℕ)
   intro t _
   have hlike := tupleLikelihood_nonneg p n t hp
   by_cases hA : A t
-  · by_cases hB : B t <;> simp [hA, hB] <;> linarith
+  · by_cases hB : B t <;> simp [hA, hB]
+    linarith
   · by_cases hB : B t <;> simp [hA, hB]
 
 /-- The two events `E0` and `E2` are disjoint at `n = 2,3`. -/

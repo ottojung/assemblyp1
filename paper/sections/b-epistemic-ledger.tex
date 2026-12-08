@@ -672,6 +672,18 @@ and actual noisy read laws.\par
 \LeanProof{ExactMLTiltFormula}{noisy_pair_error_tilt_exact}\\
 
 \addlinespace
+The exact known-length clean error base and sharp order, with
+boundary and interior dominant-competitor cases
+(Theorem~\ref{thm:clean-sharp-error}).
+& \LedgerStatus{thm-clean-sharp-error}{kernel}; actual clean risk
+and complete same-length family.\par
+\LeanProof{MainResults}{clean_decay_rate}\par
+\LeanProof{Headlines}{clean_decay_rate}\par
+\LeanProof{MainResults}{clean_failure_base_lt_one}\par
+\LeanProof{Headlines}{clean_failure_base_lt_one}\par
+\LeanProof{AsymptoticReadModel}{clean_classification}\\
+
+\addlinespace
 Sharp polynomial factors for fixed finite competitor families
 (Proposition~\ref{prop:sharp-prefactor}); interior informative
 substitution noise has order $b_*^n/\sqrt n$.
@@ -712,10 +724,11 @@ genome likelihood and all same-length nonrotations.\par
 
 \addlinespace
 For identifiable truths and informative interior substitution noise,
-the strict ML error has sharp order $b_*^n/\sqrt{n+1}$.
+the strict ML error has sharp order $b_*^n/\sqrt n$.
 & \LedgerStatus{noisy-sharp-error-order}{kernel}; matching bounds
 on the actual complete known-length family.\par
-\LeanProof{Headlines}{noisy_sharp_error_order}\par
+\LeanProof{MainResults}{noisy_decay_rate}\par
+\LeanProof{Headlines}{noisy_decay_rate}\par
 \LeanProof{ExactMLSharpLower}{noisy_failure_sharp_order}\\
 
 \addlinespace
@@ -870,18 +883,30 @@ are uniform (Theorem~\ref{thm:noisy-population-unique}).
 \LeanProof{NoisyReadModel}{noisyLaw_eq_iff}\par
 \LeanProof{NoisyReadModel}{transform_singular}\\
 \addlinespace
-For every identifiable truth at fixed nonsingular rate, the
-simultaneous strict ML failure probability is at most
-$4^G\exp(-n(1-4\varepsilon/3)^{2L}/(2G^2))$; otherwise
-failure is certain (Theorem~\ref{thm:noisy-decay}).
+For identifiable truths at informative interior noise rates,
+strict ML error has order $b_*^n/\sqrt n$; at the endpoints
+the support-sensitive regimes apply, and in the nonidentifiable
+cases failure is certain (Theorem~\ref{thm:noisy-decay}).
 & \LedgerStatus{thm-noisy-decay}{kernel}.\par
 \LeanProof{MainResults}{noisy_decay_rate}\par
-\LeanProof{Headlines}{noisy_decay_rate}\par
+\LeanProof{MainResults}{noisy_failure_base_lt_one}\par
+\LeanProof{Headlines}{noisy_failure_base_lt_one}\par
+\LeanProof{MainResults}{noisy_error_classification}\par
+\LeanProof{Headlines}{noisy_error_classification}\par
+\LeanProof{AsymptoticReadModel}{noisy_theta}\par
+\LeanProof{AsymptoticReadModel}{noisy_classification}\par
+\LeanProof{NoisyRecovery}{failure_eq_one}\\
+\addlinespace
+An explicit finite-sample upper bound independent of the exact
+base and prefactor is
+$4^G\exp(-n(1-4\varepsilon/3)^{2L}/(2G^2))$
+(Proposition~\ref{prop:noisy-explicit-bound}).
+& \LedgerStatus{prop-noisy-explicit-bound}{kernel}.\par
+\LeanProof{Headlines}{noisy_explicit_failure_bound}\par
 \LeanProof{NoisyRecovery}{coordinate_gap_bound}\par
 \LeanProof{NoisyRecovery}{noiseExponent_pos}\par
 \LeanProof{NoisyRecovery}{failure_le}\par
-\LeanProof{NoisyReadModel}{failureProbability_le_one}\par
-\LeanProof{NoisyRecovery}{failure_eq_one}\\
+\LeanProof{NoisyReadModel}{failureProbability_le_one}\\
 \addlinespace
 The exact noisy strict-ML failure root limit is the largest
 one-sided moment base over same-length nonrotations; all read

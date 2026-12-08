@@ -695,10 +695,15 @@ is compared with the ordered product using the positive shared
 multinomial factor; the event is over iid noisy observations, not
 latent read starts. All same-length nonrotations are included.
 
-The three public theorems in MainResults.lean are
-noisy_population_version, noisy_population_unique_iff and noisy_decay_rate.
-They include the singular and ambiguous cases; the bound is simultaneous
-and counts ties as failure. The paper's degree-dependent pairwise
+The public theorems in MainResults.lean include
+noisy_population_version, noisy_population_unique_iff, noisy_decay_rate,
+noisy_failure_base_lt_one and noisy_error_classification. The sharp interior
+order is expressed in Mathlib Theta notation via
+[AsymptoticReadModel.lean](../AssemblyP1/AsymptoticReadModel.lean);
+the classification includes endpoints. The clean counterpart is
+clean_decay_rate. The explicit finite-sample noisy bound remains
+Headlines.noisy_explicit_failure_bound. All error events are simultaneous
+and count ties as failure. The paper's degree-dependent pairwise
 near-singular asymptotics, marginal affinity refinement and monotone
 exact asymptotic exponent at fixed interior noise rates are analytical
 derivations, separately marked as paper proofs. Channel injectivity

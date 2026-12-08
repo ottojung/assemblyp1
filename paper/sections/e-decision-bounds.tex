@@ -393,19 +393,32 @@ a switch to Question~A's restricted posterior, and it becomes informative
 only after bounding the denominator and the pairwise affinities.
 
 
-\subsection{Quantitative proof of noisy exponential recovery}
+\subsection{An explicit finite-sample noisy error bound}
 \label{app:noisy-bound-proof}
 
-For Theorem~\ref{thm:noisy-decay}, write $\lambda=1-4\varepsilon/3$,
-$J$ for the all-ones nucleotide matrix, and $c_\varepsilon(G,L)$
-for the exponent defined in Section~\ref{sec:noisy-reads}.
+The following conservative guarantee is useful when the exact
+base is unavailable. Unlike the sharp fixed-truth order, it has
+fully explicit constants.
+
+\begin{proposition}[Explicit finite-sample noisy error bound]
+\label{prop:noisy-explicit-bound}
+Let $2\le L\le G=|S|$, $0\le\varepsilon\le1$,
+$\varepsilon\ne3/4$, and $N(\spec_L(S))=1$. Set
+\[
+ c_\varepsilon(G,L)=\frac{(1-4\varepsilon/3)^{2L}}{2G^2}.
+\]
+For every $n\ge1$, $e_n\le\min\{1,4^G e^{-nc_\varepsilon(G,L)}\}$.
+If identifiability fails or $\varepsilon=3/4$, then $e_n=1$.
+\end{proposition}
+Write $\lambda=1-4\varepsilon/3$ and $J$ for the all-ones
+nucleotide matrix.
 The signed inverse of the single-nucleotide channel has the
 symmetric-channel parameter $\eta=-\varepsilon/\lambda$:
 composition has parameter $\varepsilon+\eta-4\varepsilon\eta/3=0$.
 This is a linear inverse on signed masses, not a probabilistic
 sequencing experiment.
 
-\begin{proof}[Quantitative proof of Theorem~\ref{thm:noisy-decay}]
+\begin{proof}
 Let $P=q_{S,\varepsilon}$ and $Q=q_{D,\varepsilon}$, and let
 $\rho(P,Q)=\sum_y\sqrt{P(y)Q(y)}$ denote their Hellinger
 affinity. The inverse channel admits a bounded coordinate
@@ -452,7 +465,7 @@ multiset likelihood.
 In the singular or nonsingleton case a fixed nonrotation
 has the same noisy law as the truth. It ties on every
 possible sample. The quantitative estimate and this converse
-are kernel-checked in \LeanProof{MainResults}{noisy_decay_rate}.
+are kernel-checked in \LeanProof{Headlines}{noisy_explicit_failure_bound}.
 The inverse-statistic inequality is verified in
 \LeanProof{NoisyRecovery}{coordinate_gap_bound}.
 \end{proof}
@@ -460,7 +473,7 @@ The inverse-statistic inequality is verified in
 \subsection{Auxiliary noisy-read rate refinements}
 \label{app:noisy-exponent}
 
-We retain quantitative refinements of the three principal noisy-read
+We give additional quantitative refinements of the principal noisy-read
 theorems in Section~\ref{sec:noisy-reads}. Here $F_n$ is the wrong tie-or-win
 event at known length, $G=|S|$, $\lambda=1-4\varepsilon/3$, and
 $c_\varepsilon(G,L)=\lambda^{2L}/(2G^2)$.
@@ -573,7 +586,7 @@ stays bounded, the affinity of the sample laws stays bounded
 away from zero, precluding simultaneous vanishing error
 under both hypotheses. This is a pairwise statement, not a
 growing-genome coverage threshold. The derivation is an
-analytical refinement of Theorem~\ref{thm:noisy-decay};
+analytical refinement of Proposition~\ref{prop:noisy-explicit-bound};
 the general degree-dependent asymptotics have not been
 formalized in Lean.
 \statusline{\ClaimStatus{noisy-degree-rate}.}

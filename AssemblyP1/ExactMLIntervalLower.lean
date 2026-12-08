@@ -192,7 +192,8 @@ theorem mask_score_sum (X : W → ℝ) (a b : W) {n : ℕ} (m : Fin n → Option
   classical
   have he (i : Fin n) : maskScore X a b (m i) =
       X (emit a b (m i) false) + (if m i=none then (X a-X b)/2 else 0) := by
-    cases hm : m i <;> simp [maskScore,emit] <;> ring
+    cases hm : m i <;> simp [maskScore,emit]
+    ring
   simp_rw [he,sum_add_distrib]
   congr 1
   rw [← sum_filter,sum_const]
@@ -261,7 +262,8 @@ theorem good_masks (p X : W → ℝ) (hp : IsPmf p)
       apply sum_le_sum
       intro m _
       have hw := tupleLikelihood_nonneg q n m hq.1
-      by_cases ha : A m <;> by_cases hb : B m <;> simp [ha,hb] <;> linarith
+      by_cases ha : A m <;> by_cases hb : B m <;> simp [ha,hb]
+      linarith
     linarith
   refine hboth.trans ?_
   apply ExactMLFiniteRisk.positive_event_mono _ _ _ _ hq.1
