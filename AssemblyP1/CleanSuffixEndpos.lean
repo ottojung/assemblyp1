@@ -196,6 +196,43 @@ theorem build_last_len (xs : List (Fin 4)) :
     (by simp [start])
   simpa only [build] using h
 
+/-! ## New-end class identification -/
+
+/-- The fresh end sees exactly the suffixes of the extended text. This
+identifies the new endpos class for the append induction: a word gains
+the new end iff it is a suffix of the extension. Both the direct-link
+and clone branches must place exactly these words; the clone case
+splits them off the longest repeated suffix class
+(`CleanSuffixPotential.split_class_is_longest_repeated_suffix`). -/
+theorem endsAt_new_iff_suffix (xs : List (Fin 4)) (c : Fin 4) (w : List (Fin 4)) :
+    EndsAt (xs ++ [c]) (xs.length + 1) w ↔
+      CleanSuffixAppend.IsSuffix w (xs ++ [c]) := by
+  have htake : (xs ++ [c]).take (xs.length + 1) = xs ++ [c] := by simp
+  constructor
+  · rintro ⟨_, pre, hpre⟩
+    rw [htake] at hpre
+    exact ⟨pre, hpre⟩
+  · rintro ⟨pre, hpre⟩
+    refine ⟨by simp, pre, ?_⟩
+    rw [htake]
+    exact hpre
+
+/-- The full extended text ends at the fresh end. -/
+theorem endsAt_new_full (xs : List (Fin 4)) (c : Fin 4) :
+    EndsAt (xs ++ [c]) (xs.length + 1) (xs ++ [c]) :=
+  (endsAt_new_iff_suffix xs c _).mpr ⟨[], by simp⟩
+
+/-- Words at the fresh end fit in the extended text. Together with
+`prefix_chain_cover`, this bounds the new-end class inside the
+threshold interval of the new `last` state. -/
+theorem endsAt_new_length_le (xs : List (Fin 4)) (c : Fin 4) (w : List (Fin 4))
+    (h : EndsAt (xs ++ [c]) (xs.length + 1) w) : w.length ≤ xs.length + 1 := by
+  rw [endsAt_new_iff_suffix] at h
+  obtain ⟨pre, hpre⟩ := h
+  have hl := congrArg List.length hpre
+  simp at hl
+  omega
+
 #print axioms take_append_old
 #print axioms endpos_append_split
 #print axioms endposEq_equiv
@@ -204,5 +241,8 @@ theorem build_last_len (xs : List (Fin 4)) :
 #print axioms step_last_len
 #print axioms buildAux_last_len
 #print axioms build_last_len
+#print axioms endsAt_new_iff_suffix
+#print axioms endsAt_new_full
+#print axioms endsAt_new_length_le
 
 end AssemblyP1.CleanSuffixEndpos
