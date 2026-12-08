@@ -27,7 +27,6 @@ theorem cap_some (n t : ℕ) (es : List (Arc L K))
       simp only [Bool.and_eq_true,decide_eq_true_eq] at hb
       refine ⟨?_,(largeWorkGuardB_eq_true_iff _ _ _ _ _ _).mp hb.2⟩
       exact largeHmax_split_le n _ (by omega)
-  all_goals contradiction
 
 theorem arc_length_le {a b c : ℕ} (x : Fin a → DNARead L) (y : Fin b → DNARead L)
     (z : Fin c → DNARead L) : (arcList (source x y z)).length≤ a := by
