@@ -178,3 +178,23 @@ theorem guarded_confidence (S : DNAGenome) (L n t : ℕ) (ha : 0<n/3)
 
 #print axioms guarded_confidence
 end AssemblyP1.CleanGuardedComposition
+
+namespace AssemblyP1.CleanGuardedComposition
+open CleanConfidenceBudget
+/-- The confidence parameter t=s+4 pays both the five-term guarded
+estimator bound and one additional shortcut error. -/
+theorem dyadic_budget (s : ℕ) :
+    6*Real.exp (-((s+4:ℕ):ℝ)) ≤ 1/(2:ℝ)^s := by
+  have h := exp_nat_ge_pow_two (s+4)
+  rw [pow_add] at h
+  norm_num at h
+  rw [Real.exp_neg]
+  have hp : 0<(2:ℝ)^s := by positivity
+  have he := Real.exp_pos ((s+4:ℕ):ℝ)
+  change 6 / Real.exp ((s+4:ℕ):ℝ) ≤ 1/(2:ℝ)^s
+  rw [div_le_div_iff₀ he hp]
+  push_cast
+  nlinarith
+
+#print axioms dyadic_budget
+end AssemblyP1.CleanGuardedComposition
