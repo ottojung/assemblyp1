@@ -78,4 +78,12 @@ theorem balanced_iff (m : ℕ) (es : List (Fin m × Fin m × ℤ)) :
 #print axioms updateTwo_at
 #print axioms fold_at
 #print axioms zero_fold_at
+-- Executable regressions for parallel weights, loops, empty supports and cycles.
+#guard balanced 2 [(0, 1, 3), (1, 0, 3)]
+#guard !(balanced 2 [(0, 1, 3), (1, 0, 2)])
+#guard balanced 1 [(0, 0, 900)]
+#guard balanced 0 []
+#guard balanced 3 [(0, 1, 7), (1, 2, 7), (2, 0, 7)]
+#guard !(balanced 3 [(0, 1, 7), (1, 2, 7)])
+
 end AssemblyP1.CleanArrayFlow
