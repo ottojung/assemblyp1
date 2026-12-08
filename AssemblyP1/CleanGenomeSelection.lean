@@ -160,6 +160,92 @@ theorem same_family_bound (S : DNAGenome) (L n : ℕ) (hL : 2≤L) (hLG : L<S.le
   unfold keyBad
   exact h
 
+/-- All observed coordinates of a nonzero likelihood are positive. -/
+theorem positive_observations {W : Type*} [Fintype W] (p : W → ℝ)
+    (hp : IsPmf p) (n : ℕ) (r : Fin n → W)
+    (hr : tupleLikelihood p n r≠0) : ∀ i,0<p (r i) := by
+  intro i
+  by_contra! h
+  have hz : p (r i)=0 := le_antisymm h (hp.1 _)
+  exact hr (Finset.prod_eq_zero (Finset.mem_univ i) hz)
+
+/-- An approximate maximizer's error on a good candidate family is
+bounded by the same- and different-support weighted likelihood events. -/
+theorem selector_error_bound (S : DNAGenome) (L n : ℕ) (hL : 2≤L) (hLG : L<S.len)
+    (hprim : S.IsPrimitive) (hfibre : GenomeSpectrumFibre.spectrumFibreCard S L=1)
+    (hcard : L+1≤(supportEdges S L).card)
+    (C : Finset DNAGenome) (u : DNARead L) (T : DNAGenome)
+    (hT : T∈C) (hTrot : IsRotation T S)
+    (hlen : ∀ D∈C,L≤D.len ∧ D.len≤2*S.len)
+    (hanchor : ∀ D∈C,0<readCount D L u)
+    (hclose : ∀ D∈C,supportEdges S L=supportEdges D L →
+      (0.89:ℝ)*S.len≤D.len ∧ (D.len:ℝ)≤(1.12:ℝ)*S.len ∧
+      ∀ w, |circularReadPMF S L w-circularReadPMF D L w|≤(0.061:ℝ)/S.len)
+    (hcorrect : ∀ D∈C,supportEdges S L=supportEdges D L → D.len=S.len → IsRotation D S)
+    (hunique : ∀ D∈C,∀ E∈C,supportEdges S L=supportEdges D L →
+      supportEdges S L=supportEdges E L → D.len=E.len →
+      circularReadPMF D L=circularReadPMF E L)
+    (ha : 8*Real.exp (-(n:ℝ)*sep S.len L)<1)
+    (A : (Fin n → DNARead L) → DNAGenome)
+    (approx : DNAGenome → (Fin n → DNARead L) → ℝ)
+    (hvalid : ∀ r, tupleLikelihood (circularReadPMF S L) n r≠0 →
+      A r∈C ∧ tupleLikelihood (circularReadPMF (A r) L) n r≠0 ∧
+      approx T r≤approx (A r) r)
+    (happrox : ∀ D∈C,∀ r, tupleLikelihood (circularReadPMF D L) n r≠0 →
+      |approx D r-score (circularReadPMF D L) n r D.len|≤1/8) :
+    eventProb (circularReadPMF S L) n (fun r => ¬IsRotation (A r) S)≤
+      2*Real.exp (1/8)*(8:ℝ)^(S.len-L)*Real.exp (-(n:ℝ)/(4*(S.len:ℝ)))+
+      2*Real.exp (1/8)*(8*Real.exp (-(n:ℝ)*sep S.len L))/
+        (1-8*Real.exp (-(n:ℝ)*sep S.len L)) := by
+  classical
+  let p := circularReadPMF S L
+  let Cdiff := C.filter (fun D => supportEdges S L≠supportEdges D L)
+  let Csame := C.filter (fun D => supportEdges S L=supportEdges D L ∧ ¬IsRotation D S)
+  have hp := circularReadPMF_isPmf S L
+  have hd := diff_family_bound S L n (by omega) hLG.le Cdiff u
+    (fun D hD => hlen D (Finset.mem_filter.mp hD).1)
+    (fun D hD => hanchor D (Finset.mem_filter.mp hD).1)
+    (fun D hD => (Finset.mem_filter.mp hD).2)
+  have hs := same_family_bound S L n hL hLG hprim hfibre hcard Csame
+    (fun D hD => by
+      obtain ⟨hm,he,hn⟩ := Finset.mem_filter.mp hD
+      obtain ⟨hlo,hhi,_⟩ := hclose D hm he
+      exact ⟨fun h => hn (hcorrect D hm he h),hlo,hhi⟩)
+    (fun D hD => (Finset.mem_filter.mp hD).2.1)
+    (fun D hD => (hclose D (Finset.mem_filter.mp hD).1 (Finset.mem_filter.mp hD).2.1).2.2)
+    (fun D hD E hE he => hunique D (Finset.mem_filter.mp hD).1 E (Finset.mem_filter.mp hE).1
+      (Finset.mem_filter.mp hD).2.1 (Finset.mem_filter.mp hE).2.1 he) ha
+  have hsub : eventProb p n (fun r => ¬IsRotation (A r) S)≤
+      eventProb p n (fun r => familyBad S L n Cdiff r ∨ familyBad S L n Csame r) := by
+    unfold eventProb
+    apply Finset.sum_le_sum
+    intro r _
+    by_cases hr : tupleLikelihood p n r=0
+    · simp [hr]
+    · by_cases hwrong : ¬IsRotation (A r) S
+      · obtain ⟨hAm,hAr,hmax⟩ := hvalid r hr
+        have hTlaw := rotation_law S T L hTrot
+        have hTpos : tupleLikelihood (circularReadPMF T L) n r≠0 := by rw [hTlaw]; exact hr
+        have hTa := happrox T hT r hTpos
+        rw [hTlaw,hTrot.1] at hTa
+        have hAa := happrox (A r) hAm r hAr
+        have hcmp := approximate_implies_weighted p (circularReadPMF (A r) L) n S.len (A r).len r
+          (positive_observations p hp n r hr)
+          (positive_observations _ (circularReadPMF_isPmf (A r) L) n r hAr)
+          (approx T r) (approx (A r) r) hTa hAa hmax
+        have hbad : familyBad S L n Cdiff r ∨ familyBad S L n Csame r := by
+          by_cases he : supportEdges S L=supportEdges (A r) L
+          · exact Or.inr ⟨A r,Finset.mem_filter.mpr ⟨hAm,he,hwrong⟩,hcmp⟩
+          · exact Or.inl ⟨A r,Finset.mem_filter.mpr ⟨hAm,he⟩,hcmp⟩
+        rw [ite_eq_left hwrong,ite_eq_left hbad]
+      · rw [ite_eq_right hwrong]
+        split_ifs
+        · exact tupleLikelihood_nonneg p n r hp.1
+        · rfl
+  exact hsub.trans ((eventProb_or_le p hp n (familyBad S L n Cdiff)
+    (familyBad S L n Csame)).trans (add_le_add hd hs))
+
+#print axioms selector_error_bound
 #print axioms diff_family_bound
 #print axioms same_family_bound
 end AssemblyP1.CleanGenomeSelection
