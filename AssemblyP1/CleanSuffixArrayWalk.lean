@@ -30,7 +30,9 @@ def walkA (a : Arr N) (cur : Fin N) (c : Fin 4) :
     if (a.get p).next c=none then
       if p=0 then (setTransA a p c cur,0,1)
       else
-        let r := walkA (setTransA a p c cur) cur c fuel (a.get p).link
+        let link := (a.get p).link
+        let a' := setTransA a p c cur
+        let r := walkA a' cur c fuel link
         (r.1,r.2.1,r.2.2+1)
     else (a,p,0)
 
@@ -59,7 +61,9 @@ def redirectA (a : Arr N) (clone q : Fin N) (c : Fin 4) :
     if (a.get p).next c=some q then
       if p=0 then (setTransA a p c clone,0,1)
       else
-        let r := redirectA (setTransA a p c clone) clone q c fuel (a.get p).link
+        let link := (a.get p).link
+        let a' := setTransA a p c clone
+        let r := redirectA a' clone q c fuel link
         (r.1,r.2.1,r.2.2+1)
     else (a,p,0)
 
@@ -78,6 +82,53 @@ theorem redirectA_refine (a : Arr N) (clone q : Fin N) (c : Fin 4) (fuel : ℕ) 
       exact congrArg (fun r : Store N × Fin N × ℕ => (r.1,r.2.1,r.2.2+1)) he
     · simp [h,project]
 
+theorem walkA_count_le (a : Arr N) (cur : Fin N) (c : Fin 4) (fuel : ℕ) (p : Fin N) :
+    (walkA a cur c fuel p).2.2 ≤ fuel := by
+  induction fuel generalizing a p with
+  | zero => simp [walkA]
+  | succ f ih =>
+    simp only [walkA]
+    split_ifs
+    · simp
+    · have h := ih (setTransA a p c cur) (a.get p).link
+      exact Nat.succ_le_succ h
+    · simp
+
+theorem redirectA_count_le (a : Arr N) (clone q : Fin N) (c : Fin 4) (fuel : ℕ) (p : Fin N) :
+    (redirectA a clone q c fuel p).2.2 ≤ fuel := by
+  induction fuel generalizing a p with
+  | zero => simp [redirectA]
+  | succ f ih =>
+    simp only [redirectA]
+    split_ifs
+    · simp
+    · have h := ih (setTransA a p c clone) (a.get p).link
+      exact Nat.succ_le_succ h
+    · simp
+
+theorem walkA_preserves {n m : ℕ} (a : Arr N) (cur : Fin N) (c : Fin 4) (fuel : ℕ) (p : Fin N)
+    (hi : Inv a.toFun (n+1) (m+1) cur) (hb : LinksBelow a.toFun n)
+    (hl : (a.get p).len ≤ m) (hf : (a.get p).len < fuel) (hp : p.val < n)
+    (hcur : (a.get cur).len = m+1) (he : ∀ d,(a.get cur).next d=none) (hc : cur.val=n) :
+    Inv (walkA a cur c fuel p).1.toFun (n+1) (m+1) cur := by
+  have hh := walkC_ok (cur := cur) (c := c) fuel a.toFun p hi hb hl hf hp hcur he hc
+  have hr := congrArg Prod.fst (walkA_refine a cur c fuel p)
+  change (walkA a cur c fuel p).1.toFun=(walkC a.toFun cur c fuel p).1 at hr
+  rw [hr]
+  exact hh.1
+
+theorem redirectA_preserves {n m : ℕ} (a : Arr N) (clone q last : Fin N) (c : Fin 4) (fuel : ℕ) (p : Fin N)
+    (hi : Inv a.toFun n m last) (hl : (a.get p).len < (a.get clone).len)
+    (hp : p.val < n) (hc : clone.val < n) (hf : (a.get p).len < fuel) :
+    Inv (redirectA a clone q c fuel p).1.toFun n m last := by
+  have hh := redirectC_inv (clone := clone) (q := q) (c := c) fuel a.toFun p hi hl hp hc hf
+  have hr := congrArg Prod.fst (redirectA_refine a clone q c fuel p)
+  change (redirectA a clone q c fuel p).1.toFun=(redirectC a.toFun clone q c fuel p).1 at hr
+  rw [hr]
+  exact hh
+
+#print axioms walkA_preserves
+#print axioms redirectA_preserves
 #print axioms setTransA_refine
 #print axioms walkA_refine
 #print axioms redirectA_refine
