@@ -43,3 +43,12 @@ assert variance_base(F(1))==2 and variance_base(F(1,2))==F(13,4)
 assert assemble(["A"*150]*4,150,F(1,4),3)=="A"*150
 assert assemble(["A"*200000],200000,F(1,4),3)=="A"*200000
 print(f"PASS: {checks} exact tensor/inverse checks, {cases} primitive singleton population-histogram recoveries, long-read budget guards")
+
+# Direct certification must bypass a scoring budget that cannot pay
+# even for a single candidate. This is an exact-estimate unit test.
+from length_blind_budgeted_tensor import select_from_estimate
+s="AACCGGTT"; L=len(s); D=4**L; n=2*D
+p=[F(c,L) for c in spectrum(s,L)]
+assert D*(L+(n+1).bit_length())>n*L
+assert rot(select_from_estimate(p,F(1,10000),[0]*D,L,F(1,4),n),s)
+print("PASS: direct-length fast path bypasses scoring guard")
