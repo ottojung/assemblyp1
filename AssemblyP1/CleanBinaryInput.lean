@@ -60,6 +60,26 @@ theorem confidence_reads_le (n : ℕ) (hn : 0< n) (bs : List Bool)
     (hbs : bs=[] ∨ ∃ rest,bs=true::rest) :
     (decodeCapped n bs).2≤ n+2 := capped_decode_linear n hn bs hbs
 
+open CleanMainComposition CleanNearLengthScan
+
+open scoped Classical in
+/-- End-to-end statistical theorem for the actual composed rule. The
+three outstanding primitive contracts are visible in the statement;
+there is no assumption about the estimator's candidate set or score
+maximization left over. This is not yet a runtime theorem. -/
+theorem competitive_composed (index : Indexer) (prep : GraphPrep) (spell : Realizer)
+    (hi : ∀ L n t (x : Fin (n/3) → DNARead L),2≤ L → 0< n/3 →
+      ∀ D∈nearList L n t x,IndexValid L D (index L D))
+    (hg : GraphValid prep) (hs : RealizerValid spell)
+    (B L m n : ℕ) (δ : ℝ) (bs : List Bool) (hbits : bitsVal bs=exponent δ)
+    (hL : 2≤ L) (hLB : L≤ B) (hδ0 : 0<δ) (hδ : δ≤ 1/8)
+    (hm : Feasible B L m δ) (hn : 10000000000*m≤ n) :
+    ∀ S,InClass B L S →
+      eventProb (circularReadPMF S L) n
+        (fun r => ¬IsRotation (completeBits (main index prep spell) L n bs r) S)≤δ :=
+  competitive_bits _ (main_contract index prep spell hi hg hs) B L m n δ bs hbits hL hLB hδ0 hδ hm hn
+
+#print axioms competitive_composed
 #print axioms baseBits_eq
 #print axioms completeBits_eq
 #print axioms competitive_bits
