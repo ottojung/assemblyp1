@@ -56,6 +56,25 @@ theorem zero_fold_at (m : ℕ) (es : List (Fin m × Fin m × ℤ)) (v : Fin m) :
   rw [getElem!_pos _ _ (by simpa using v.isLt)]
   simp
 
+/-- The actual balance decision scans only the indexed vertex array. -/
+def balanced (m : ℕ) (es : List (Fin m × Fin m × ℤ)) : Bool :=
+  let a := foldUpdates m es (Array.replicate m 0) (by simp)
+  (List.ofFn (fun v : Fin m => a[v.val]!)).all (fun w => w == 0)
+
+theorem balanced_iff (m : ℕ) (es : List (Fin m × Fin m × ℤ)) :
+    balanced m es=true ↔ ∀ v : Fin m,flow v es=0 := by
+  unfold balanced
+  dsimp only
+  rw [List.all_eq_true]
+  constructor
+  · intro h v
+    have hh := h _ (List.mem_ofFn.mpr ⟨v,rfl⟩)
+    simpa only [beq_iff_eq,zero_fold_at] using hh
+  · intro h w hw
+    obtain ⟨v,rfl⟩ := List.mem_ofFn.mp hw
+    simpa only [beq_iff_eq,zero_fold_at] using h v
+
+#print axioms balanced_iff
 #print axioms updateTwo_at
 #print axioms fold_at
 #print axioms zero_fold_at
