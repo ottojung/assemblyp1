@@ -675,9 +675,9 @@ and actual noisy read laws.\par
 Sharp polynomial factors for fixed finite competitor families
 (Proposition~\ref{prop:sharp-prefactor}); interior informative
 substitution noise has order $b_*^n/\sqrt n$.
-& \LedgerStatus{prop-sharp-prefactor}{partial}; Berry--Esseen not
-formalized, but the sharp full-support order and interior local
-lower bound are now kernel-checked:\par
+& \LedgerStatus{prop-sharp-prefactor}{kernel}; complete
+support-sensitive classification using the fair-coin local bounds
+and the ordinary central limit theorem:\par
 \LeanProof{OneSidedExactRate}{boundary_exact}\par
 \LeanProof{ExactMLSharpUpper}{full_support_pair_upper}\par
 \LeanProof{ExactMLSharpUpper}{full_support_family_upper}\par
@@ -689,7 +689,14 @@ lower bound are now kernel-checked:\par
 \LeanProof{ExactMLPrefactorTransfer}{lower_from_interval}\par
 \LeanProof{ExactMLPrefactorTransfer}{upper_from_intervals}\par
 \LeanProof{ExactMLBoundaryTilt}{positive_drift_boundary_bounds}\par
-\LeanProof{ExactMLInteriorTilt}{full_support_interior}\\
+\LeanProof{ExactMLInteriorTilt}{full_support_interior}\par
+\LeanProof{ExactMLSharpSupport}{negative_drift_pair_order}\par
+\LeanProof{ExactMLBoundaryLimit}{zero_drift_limit}\par
+\LeanProof{ExactMLBoundaryLimit}{positive_drift_limit}\par
+\LeanProof{ExactMLFamilySharp}{family_zero}\par
+\LeanProof{ExactMLFamilySharp}{family_boundary_order}\par
+\LeanProof{ExactMLFamilySharp}{family_interior_order}\par
+\LeanProof{ExactMLFamilySharp}{noisy_failure_classification}\\
 
 \addlinespace
 The identifiable clean truth $\texttt{AAAAC}$ has strict ML

@@ -330,10 +330,21 @@ See \LeanProof{ExactMLIntervalLower}{finite_iid_interval_lower},
 Combining the two bounds over the complete finite family of
 distinct full-support laws is kernel-checked in
 \LeanProof{ExactMLSharpLower}{full_support_family_order}.
-The support-sensitive boundary asymptotic claims and full
-support-sensitive family dichotomy still have the paper proof
-above; not every part of that general classification is yet
-kernel-checked.
+The support-sensitive classification is also fully kernel-checked:
+\LeanProof{ExactMLSharpSupport}{negative_drift_pair_order}
+covers the interior case with arbitrary zero masses, and
+\LeanProof{ExactMLBoundaryLimit}{zero_drift_limit} and
+\LeanProof{ExactMLBoundaryLimit}{positive_drift_limit}
+give the two boundary limits. The finite-family alternatives are
+\LeanProof{ExactMLFamilySharp}{family_zero},
+\LeanProof{ExactMLFamilySharp}{family_boundary_order}, and
+\LeanProof{ExactMLFamilySharp}{family_interior_order}.
+The direct known-length genome specialization, valid at all
+substitution probabilities $0\le\varepsilon\le1$ (including
+the clean model at zero), is
+\LeanProof{ExactMLFamilySharp}{noisy_failure_classification}.
+The formal proof uses the ordinary central limit theorem only for the
+zero-drift limit, not a Berry--Esseen assumption.
 
 \begin{remark}[Exact finite-$n$ sample size for one explicit family]
 \label{rem:minimax-sample-size}
