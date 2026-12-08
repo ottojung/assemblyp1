@@ -1,4 +1,4 @@
-import AssemblyP1.CleanGuardedComposition
+import AssemblyP1.CleanGuardedBounds
 import AssemblyP1.CleanShortcutCompose
 import AssemblyP1.CleanMinimaxBridge
 
@@ -94,7 +94,7 @@ theorem base_error (S : DNAGenome) (L n s : ℕ)
     (hbudget : ∑ w∈R (supportEdges S L),readCount S L w≤9*(S.len-L))
     (hn : sampleK*scale S.len L*((s+4:ℕ):ℝ)≤n)
     (approx : ScoreProvider L) (fallback : DNAGenome)
-    (happrox : ∀ x y D z,
+    (happrox : ∀ x y D z,D.len≤n+L →
       tupleLikelihood (circularReadPMF D L) (n-2*(n/3)) z≠0 →
       |approx n x y D z-score (circularReadPMF D L) (n-2*(n/3)) z D.len|≤1/8) :
     eventProb (circularReadPMF S L) n
@@ -103,7 +103,8 @@ theorem base_error (S : DNAGenome) (L n s : ℕ)
   classical
   have hg := (main_guard_success S.len L n s hL hLG hn).1
   have hh := guarded_confidence S L n (s+4) hg.1 hL hLG hprim hfibre hcard R rep
-    hR hunit hrep hbudget (by omega) hn (approx n) fallback (fun x y D _ z hz => happrox x y D z hz)
+    hR hunit hrep hbudget (by omega) hn (approx n) fallback (fun x y D hD z hz => happrox x y D z
+      (CleanGuardedBounds.retain_len_cap L n (s+4) hg.1 R rep x y D hD) hz)
   let E := fun r : Fin (splitLen n) → DNARead L =>
     ¬IsRotation (guardedEstimator L n (s+4) hg.1 R rep (approx n) fallback r) S
   have he := resize_event (circularReadPMF S L) (splitLen_eq n) E
@@ -187,7 +188,7 @@ theorem far_error (S : DNAGenome) (L n s : ℕ)
     (hbudget : ∑ w∈R (supportEdges S L),readCount S L w≤9*(S.len-L))
     (hn : sampleK*scale S.len L*((s+4:ℕ):ℝ)≤n)
     (approx : ScoreProvider L) (fallback : DNAGenome)
-    (happrox : ∀ k x y D z,
+    (happrox : ∀ k x y D z,D.len≤k+L →
       tupleLikelihood (circularReadPMF D L) (k-2*(k/3)) z≠0 →
       |approx k x y D z-score (circularReadPMF D L) (k-2*(k/3)) z D.len|≤1/8) :
     eventProb (circularReadPMF S L) n
@@ -232,6 +233,40 @@ theorem far_error (S : DNAGenome) (L n s : ℕ)
       simpa only [complete,dite_eq_left hLpos,dite_eq_left hnpos,E,A,m] using hr
     rw [ite_eq_right hr,ite_eq_right hr']
 
+/-- Every selected output, even from arbitrary input or a fallback path,
+has length at most n+L, provided the explicit fallback does. -/
+theorem base_len (L n s : ℕ) (R : RepFamily L) (rep : RepMap L)
+    (approx : ScoreProvider L) (fallback : DNAGenome) (hf : fallback.len≤n+L)
+    (r : Fin n → DNARead L) :
+    (base L n s R rep approx fallback r).len≤n+L := by
+  classical
+  unfold base
+  split_ifs with h
+  · exact CleanGuardedBounds.guarded_output_len L n (s+4) h.1 R rep (approx n)
+      fallback hf (resize (splitLen_eq n) r)
+  · exact hf
+
+theorem complete_len (L n s : ℕ) (R : RepFamily L) (rep : RepMap L)
+    (approx : ScoreProvider L) (fallback : DNAGenome) (hf : fallback.len≤n+L)
+    (r : Fin n → DNARead L) :
+    (complete L n s R rep approx fallback r).len≤n+L := by
+  classical
+  unfold complete
+  split_ifs with hL hn
+  · unfold composeSucc
+    split_ifs
+    · change L≤n+L
+      omega
+    · have hN : 1+(n-1)=n := by omega
+      have hf' : fallback.len≤1+(n-1)+L := by omega
+      have h := base_len L (1+(n-1)) s R rep approx fallback hf'
+        (resize hN r)
+      omega
+  · exact hf
+  · exact hf
+
+#print axioms base_len
+#print axioms complete_len
 #print axioms far_error
 #print axioms resize_event
 #print axioms main_guard_success
