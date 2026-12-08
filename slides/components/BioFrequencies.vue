@@ -57,7 +57,6 @@ function flight(baseIndex,read){
      <circle :cx="p.x" :cy="p.y" r="15" :fill="colors[p.base]" :stroke="highlighted.includes(i)?'#fff':'none'" :stroke-width="highlighted.includes(i)?3:0"/>
      <text :x="p.x" :y="p.y+5" class="base">{{p.base}}</text>
    </g>
-   <text x="110" y="101" text-anchor="middle" class="muted">8 bases</text>
    <text x="110" y="186" text-anchor="middle" class="heading">{{limit?'Exact read distribution':collecting?'Sequencing read '+(n+1):n+' read'+(n===1?'':'s')+' collected'}}</text>
    <g v-if="!collecting&&!limit&&latestRead" transform="translate(72 208)">
      <rect x="-5" y="-5" width="58" height="27" rx="7" fill="#f7fbff" stroke="#d2dfe7" stroke-width="1.2"/>
@@ -86,7 +85,6 @@ function flight(baseIndex,read){
      <circle :cx="p.x" :cy="p.y" r="15" :fill="colors[p.base]"/>
      <text :x="p.x" :y="p.y+5" class="base">{{p.base}}</text>
     </g>
-    <text x="710" y="101" text-anchor="middle" class="muted">8 bases</text>
     <text x="710" y="186" text-anchor="middle" class="heading">{{reconstruction.genome}}</text>
     <text x="710" y="207" text-anchor="middle" class="muted">{{reconstruction.ties>1?'One of '+reconstruction.ties+' tied winners':reconstruction.isTruth?'Unique likelihood winner':'Wrong reconstruction'}}</text>
    </g>

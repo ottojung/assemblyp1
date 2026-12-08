@@ -277,7 +277,7 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
   </div>
   <div class="flow">
     <div v-if="latest && !useManim && likelihood" :key="latest.id" class="flight">
-      <div v-if="choices.length" class="matching-hold" :style="{'--hold':pacing.matchingStartsHold+'s'}" @animationend.self="fallbackChoicesDone(latest.id)"><strong>{{choices.length}} matching read{{choices.length===1?'':'s'}}</strong><small>All matching bases highlighted</small></div>
+      <div v-if="choices.length" class="matching-hold" :style="{'--hold':pacing.matchingStartsHold+'s'}" @animationend.self="fallbackChoicesDone(latest.id)"><strong>{{choices.length}} matching read{{choices.length===1?'':'s'}}</strong></div>
     </div>
     <div v-else-if="!latest" class="minor">Waiting for the first sample</div>
   </div>
@@ -348,14 +348,15 @@ onBeforeUnmount(()=>{stop();lensGeneration++;fallbackLens?.dispose();fallbackLen
 .cloud-pill{position:static;left:auto;top:auto;transform:none;z-index:auto}
 .cloud-pill .sample-slot{animation:none}
 .cloud-hint{font:500 16px Arial,sans-serif;fill:#a9bed0;text-anchor:middle}
-.likelihood-rows{height:166px;margin:12px 0 8px;display:grid;align-content:start;gap:7px}
+/* Reserve four complete 40px capsules plus three 7px gaps. Allow taller rows to expand. */
+.likelihood-rows{min-height:188px;margin:12px 0 10px;display:grid;align-content:start;gap:7px}
 .factor{display:grid;grid-template-columns:102px 15px 49px 1fr;gap:5px;align-items:center;text-align:left;animation:factor-appear .6s ease-out}
 /* Use the same backing and base geometry before and after the handoff. */
 .factor :deep(.bio-bases){box-sizing:border-box;width:93px;height:40px;padding:0;gap:0;justify-content:space-evenly}
 .factor :deep(.bio-bases > span){font:700 16px/1 ui-monospace,monospace}
 .factor.awaiting :deep(.bio-bases){visibility:hidden}
 .factor.pending > :not(:first-child){visibility:hidden}
-.matching-hold{display:grid;gap:4px;color:#f4bf66;animation:hold var(--hold) linear}.matching-hold small{font-size:12px;color:#a9bed0}@keyframes hold{from{opacity:.99}to{opacity:1}}
+.matching-hold{display:grid;gap:4px;color:#b6df72;animation:hold var(--hold) linear}@keyframes hold{from{opacity:.99}to{opacity:1}}
 .factor-sign{color:#a9bed0}.factor strong{font-size:17px;color:#f4bf66;white-space:nowrap}.factor small{font-size:12px;color:#a9bed0;white-space:nowrap}
 .joint{border-top:1px solid #526d82;padding:10px 0 5px;display:grid;gap:5px}
 .joint span{font-size:12px;font-weight:700;letter-spacing:.05em;color:#a9bed0}

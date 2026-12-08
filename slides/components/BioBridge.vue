@@ -14,7 +14,7 @@ const captions=[
   'Sequencing will cut this genome into short reads.',
   'Sequencing gives us a cloud of short reads from it.',
   'Only these six reads sit on the repeat. None is long enough to reach across it.',
-  'Both fit the overlaps, but only one is in the genome. Overlaps alone cannot tell which.'
+  'Both fit these local overlaps, but only one is in the genome.'
 ]
 // Genome as a ring of bases; the repeat ACG covers bases 0-2 and 4-6.
 // Drawn like the genome on 'Our controlled experiment' (BioCircle), then moved into place.

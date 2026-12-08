@@ -40,7 +40,7 @@ assert.equal(readAt(sequencingGenome,3,7),'AAC')
 const {readFileSync}=await import('node:fs')
 const bioDeck=readFileSync(new URL('../biologists.md',import.meta.url),'utf8')
 assert.doesNotMatch(bioDeck,/unrestricted|unknown.length|length ceiling|geometric.prior|NP.hard|BioOverfit|BioSpelling|mode="round"|mode="powers"/i)
-const inOrder=['<BioSequencing />','<BioOverlap />','<BioNotSoGreedy />','<BioBridge />','Is the problem the algorithm','<BioSequencing likelihood />','A question from 2016','<BioLikelihood />','<BioFrequencies />','<BioInfiniteAmbiguity />','<BioSequencing noisy />','<BioNoiseSignal />']
+const inOrder=['<BioSequencing />','<BioOverlap />','<BioNotSoGreedy />','<BioBridge />','<BioSequencing likelihood />','A question from 2016','<BioLikelihood />','<BioFrequencies />','<BioInfiniteAmbiguity />','<BioSequencing noisy />','<BioNoiseSignal />']
 let previous=-1
 for(const marker of inOrder){
  const index=bioDeck.indexOf(marker)
@@ -48,6 +48,8 @@ for(const marker of inOrder){
  previous=index
 }
 assert.match(bioDeck,/Not-So-Greedy[\s\S]*information-optimal/i)
+assert.match(bioDeck,/<BioBridge \/>\s*<!--[\s\S]*?-->\s*---\s*# The theoretical benchmark: maximum likelihood/)
+assert.doesNotMatch(bioDeck,/# Is the problem the algorithm/)
 console.log('biologists: narrative order, known-length scope and source checks passed')
 
 // The Not-So-Greedy concept slide is a static, directed read-overlap graph.
@@ -354,6 +356,9 @@ assert.match(repeatRead,/class="read-back"/)
 assert.match(repeatRead,/v-for="id in repeatSelected"[^]*<circle :cx=/)
 const otherRead=readComponents.find(([name])=>name==='BioLikelihood.vue')[1]
 assert.match(otherRead,/class="observed-read"[^]*fill="#f7fbff"/)
+assert.match(otherRead,/weightedCloudPose\(cloudPoses,i\)/)
+assert.match(otherRead,/class="observed-read"[^]*:transform="cloudTransform\(i\)"/)
+assert.match(otherRead,/rotate\(var\(--angle\)\)/)
 const frequencyRead=readComponents.find(([name])=>name==='BioFrequencies.vue')[1]
 assert.match(frequencyRead,/transform="translate\(259 -11\)"[^]*<circle v-for=/)
 const infiniteRead=readComponents.find(([name])=>name==='BioInfiniteAmbiguity.vue')[1]
@@ -420,6 +425,11 @@ const newNoiseSlide=readFileSync(new URL('../components/BioNoiseSignal.vue',impo
 const genomeNoiseSlide=readFileSync(new URL('../components/BioSequencing.vue',import.meta.url),'utf8')
 assert.match(bioDeck,/<BioNoiseSignal \/>/)
 assert.match(newNoiseSlide,/Randomization rate/)
+assert.match(newNoiseSlide,/Math\.log10/)
+assert.match(newNoiseSlide,/10× smaller error bound/)
+assert.match(newNoiseSlide,/const errorFloor=1e-4/)
+assert.match(newNoiseSlide,/return n===null\?2_000_000:n/)
+assert.match(newNoiseSlide,/if\(p<=errorFloor\)break/)
 assert.match(genomeNoiseSlide,/Randomization rate/)
 assert.match(genomeNoiseSlide,/return alphabet\[Math.floor\(next\(\)\*alphabet.length\)\]/)
 console.log('biologists: uniform replacement is monotone and loses identifiability only at 100% randomization')
@@ -440,10 +450,12 @@ for(const q of [0,.2,.5,.75,.9,.99,1]){
   }
  }
 }
-assert.match(newNoiseSlide,/Guaranteed probability of correct reconstruction/)
-assert.match(newNoiseSlide,/view=ref\('expanded'\)/)
-assert.match(newNoiseSlide,/view\.value==='fixed'\)return 200/)
+assert.match(newNoiseSlide,/Upper bound on reconstruction error/)
+assert.match(newNoiseSlide,/view=ref\('fixed'\)/)
+assert.match(newNoiseSlide,/view\.value==='fixed'\)return 238/)
 assert.match(newNoiseSlide,/Expanded view/)
+assert.match(newNoiseSlide,/>Fixed view<\/button>/)
+assert.doesNotMatch(newNoiseSlide,/>0–200 reads<\/button>/)
 assert.match(newNoiseSlide,/Read-count axis range/)
 assert.match(newNoiseSlide,/maxReads\.value/)
 assert.match(newNoiseSlide,/Number of reads sequenced/)
@@ -453,6 +465,11 @@ assert.match(newNoiseSlide,/guarantee\(/)
 assert.match(newNoiseSlide,/readsForPlateau/)
 assert.doesNotMatch(newNoiseSlide,/illustrative/)
 assert.match(newNoiseSlide,/Randomization rate/)
+assert.match(newNoiseSlide,/Math\.log10/)
+assert.match(newNoiseSlide,/10× smaller error bound/)
+assert.match(newNoiseSlide,/const errorFloor=1e-4/)
+assert.match(newNoiseSlide,/return n===null\?2_000_000:n/)
+assert.match(newNoiseSlide,/if\(p<=errorFloor\)break/)
 assert.doesNotMatch(newNoiseSlide,/noiseContests|Strongest wrong alternative|background-part/)
 console.log('biologists: clean and noisy success-curve axes and slider checked')
 
@@ -468,19 +485,26 @@ for(const q of rates){
   assert.ok(g.mean>=prev-1e-9&&g.mean<=1&&g.p10<=g.p50&&g.p50<=g.p90)
   prev=g.mean
  }
- // Every noise level reaches the same ceiling: genomes without a read-law twin.
+ // Every q<1 recovers the true read-law class asymptotically.
  assert.ok(Math.abs(plateau(q)-plateau(0))<1e-3)
  const n99=readsForPlateau(q,.99)
  assert.ok(n99>=previousPlateauReads)
  previousPlateauReads=n99
+ const endpoint=readsForPlateau(q,.9999)
+ assert.ok(Number.isInteger(endpoint))
+ assert.ok(guarantee(endpoint,q).mean>=.9999)
+ assert.ok(guarantee(endpoint-1,q).mean<.9999)
 }
-assert.ok(plateau(0)>.85&&plateau(0)<.92)
+assert.equal(plateau(0),1)
+assert.ok(guarantee(1e8,0).mean>.9999)
+assert.equal(plateau(1),0)
 // Without noise the guarantee is already large after a few dozen reads; more noise needs more reads.
-assert.ok(guarantee(24,0).mean>.8)
+assert.ok(guarantee(24,0).mean>.95)
 assert.ok(guarantee(24,.5).mean<guarantee(24,0).mean)
 assert.ok(readsForPlateau(.9,.99)>1e5)
 assert.equal(readsForPlateau(1,.99),null)
 assert.equal(guarantee(1e9,1).mean,0)
 assert.ok(noiseGrid[0]===1&&noiseGrid.includes(200))
+assert.equal(readsForPlateau(0,.9999),238)
 console.log('biologists: all-genome Hellinger guarantee, monotone in reads and noise, 100% endpoint checked')
-console.log('biologists: fixed 200-read and expanded views, consistent success model checked')
+console.log('biologists: fixed 238-read and expanded views, consistent success model checked')

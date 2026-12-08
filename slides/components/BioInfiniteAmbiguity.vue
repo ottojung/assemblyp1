@@ -24,15 +24,11 @@ function flight(side,j){
 <section class="infinite-ambiguity" :data-phase="phase" :data-completed="completed">
  <svg viewBox="0 0 830 300" role="img" aria-label="Two different circular genomes produce exactly the same inventory of two-base reads.">
   <g v-for="(g,side) in ambiguous" :key="g">
-   <text :x="207+side*415" y="19" class="heading" text-anchor="middle">Genome {{side===0?'A':'B'}} · {{g}}</text>
    <circle :cx="207+side*415" cy="105" r="57" fill="none" stroke="#486177" stroke-width="2" stroke-dasharray="4 4"/>
    <g v-for="(base,i) in g" :key="i" :transform="'translate('+point(side,i).x+' '+point(side,i).y+')'">
     <circle r="22" fill="none" :stroke="selected(i)?'#f4bf66':'transparent'" stroke-width="3" class="halo"/>
     <circle r="17" :fill="colors[base]"/><text y="5" class="base">{{base}}</text>
    </g>
-   <text :x="207+side*415" y="100" class="small" text-anchor="middle">5 starts</text>
-   <text :x="207+side*415" y="117" class="small" text-anchor="middle">equally likely</text>
-   <text :x="207+side*415" y="193" class="heading" :opacity="extracting?.25:1" text-anchor="middle">Read types and probabilities</text>
    <g v-for="w in sorted" :key="w" :transform="'translate('+destination(side,w).x+' 218)'">
     <rect x="-4" y="-4" width="58" height="34" rx="8" fill="#f7fbff" stroke="#d2dfe7" stroke-width="1.3" :opacity="landed(side,w)?1:.25"/>
     <g class="landed" :opacity="landed(side,w)?1:0">

@@ -1,10 +1,13 @@
-// Generates lib/bio-noise-bound-table.json: the proven Hellinger guarantee
+// Generates lib/bio-noise-bound-table.mjs: the proven Hellinger guarantee
 // (paper, Corollary "Exponential exact-ML recovery") evaluated for EVERY
 // circular genome of length 8 (read length 3, uniform randomization q).
-// For a true genome S:   success(n) >= 1 - sum_{D != S} rho(p_S, p_D)^n
+// For a true genome S:   success(n) >= 1 - sum_{p_D != p_S} rho(p_S, p_D)^n
 // where rho is the Hellinger affinity of the noisy read laws and D runs over
-// all other circular genomes of the same length (up to rotation).
-// Usage: node gen-noise-bound-table.mjs q1 q2 ...   (prints JSON to stdout)
+// distinct clean read laws other than the truth (one representative each).
+// Success means every distinguishable candidate scores strictly below truth.
+// Alphabet relabeling preserves all affinities; exploit this symmetry for truth weights.
+// Usage: node scripts/gen-noise-bound-table.mjs --module > lib/bio-noise-bound-table.mjs
+// Or pass q1 q2 ... for JSON on stdout.
 import {alphabet,spectrum} from '../lib/assembly-model.mjs'
 
 const LENGTH=8,READ=3
@@ -19,7 +22,20 @@ const orbit=new Map()
 const classes=[...orbit.keys()]
 const weights=classes.map(c=>orbit.get(c))          // strings per rotation class
 const totalWeight=weights.reduce((a,b)=>a+b,0)
-const sparse=classes.map(c=>Object.entries(spectrum(c,READ)).map(([w,k])=>[wordIndex.get(w),k/LENGTH]))
+const lawKey=g=>Object.entries(spectrum(g,READ)).sort(([a],[b])=>a.localeCompare(b)).map(([w,k])=>w+':'+k).join(',')
+const laws=new Map()
+for(const c of classes){const key=lawKey(c);if(!laws.has(key))laws.set(key,laws.size)}
+const sparse=[...laws.keys()].map(key=>key.split(',').map(pair=>{const [w,k]=pair.split(':');return [wordIndex.get(w),Number(k)/LENGTH]}))
+const rename=g=>{const mapping=new Map();return [...g].map(b=>{if(!mapping.has(b))mapping.set(b,alphabet[mapping.size]);return mapping.get(b)}).join('')}
+const symmetryKey=g=>[...g].map((_,i)=>rename(g.slice(i)+g.slice(0,i))).sort()[0]
+const truthGroups=new Map()
+for(let i=0;i<classes.length;i++){
+ const c=classes[i],key=symmetryKey(c)
+ if(!truthGroups.has(key))truthGroups.set(key,{law:laws.get(lawKey(c)),weight:0})
+ truthGroups.get(key).weight+=weights[i]
+}
+const truths=[...truthGroups.values()]
+console.error('Rotation classes:',classes.length,'distinct laws:',laws.size,'truth symmetry groups:',truths.length)
 const W=words.length
 
 // n grid: every integer up to 200, then 40 points per decade up to 1e9.
@@ -35,39 +51,46 @@ function curves(q){
   for(let y=0;y<W;y++)out[y]=Math.sqrt(out[y])
   return out
  })
- const N=classes.length,G=grid.length
- const success=Array.from({length:G},()=>new Float64Array(N))
+ const N=sparse.length,G=grid.length,T=truths.length
+ const success=Array.from({length:G},()=>new Float64Array(T))
  const logRho=new Float64Array(N-1)
- for(let s=0;s<N;s++){
+ for(let t=0;t<T;t++){
+  const s=truths[t].law
   let k=0
   for(let d=0;d<N;d++){
    if(d===s)continue
    let rho=0
    for(let y=0;y<W;y++)rho+=root[s][y]*root[d][y]
-   logRho[k++]=Math.log(Math.min(rho,1))
+   logRho[k++]=Math.log(Math.min(rho+2e-15,1))
   }
   const sorted=Float64Array.from(logRho).sort().reverse()   // largest rho first
   for(let i=0;i<G;i++){
    const n=grid[i];let total=0
    for(let j=0;j<sorted.length;j++){
     const t=n*sorted[j]
-    if(t<-34)break
+    if(t<-34){total+=(sorted.length-j)*Math.exp(-34);break}
     total+=Math.exp(t)
     if(total>=1)break
    }
-   success[i][s]=Math.max(0,1-total)
+   success[i][t]=Math.max(0,1-total)
   }
  }
- const order=Array.from({length:N},(_,i)=>i)
+ const order=Array.from({length:T},(_,i)=>i)
  const stat=(vals)=>{
-  const mean=order.reduce((a,i)=>a+vals[i]*weights[i],0)/totalWeight
+  const mean=order.reduce((a,i)=>a+vals[i]*truths[i].weight,0)/totalWeight
   const idx=[...order].sort((a,b)=>vals[a]-vals[b])
-  const quant=f=>{let acc=0;for(const i of idx){acc+=weights[i];if(acc>=f*totalWeight)return vals[i]}return vals[idx.at(-1)]}
+  const quant=f=>{let acc=0;for(const i of idx){acc+=truths[i].weight;if(acc>=f*totalWeight)return vals[i]}return vals[idx.at(-1)]}
   return [mean,quant(.1),quant(.5),quant(.9)]
  }
  const rows=success.map(stat)
- const r=x=>Math.round(x*1e5)/1e5
+ const r=x=>Math.floor(Math.max(0,x)*1e5)/1e5
  return {q,mean:rows.map(v=>r(v[0])),p10:rows.map(v=>r(v[1])),p50:rows.map(v=>r(v[2])),p90:rows.map(v=>r(v[3]))}
 }
-const qs=process.argv.slice(2).map(Number)
-console.log(JSON.stringify({grid,classes:classes.length,results:qs.map(curves)}))
+const moduleOutput=process.argv.includes("--module")
+const qs=moduleOutput?Array.from({length:20},(_,i)=>i/20):process.argv.slice(2).map(Number)
+const results=[]
+for(const q of qs){console.error('Calculating q='+q);results.push(curves(q));console.error('Finished q='+q)}
+if(moduleOutput){
+ const curves=Object.fromEntries(results.map(({q,...curve})=>[Math.round(q*100),curve]))
+ console.log('// Generated by scripts/gen-noise-bound-table.mjs. Do not edit.\nexport default '+JSON.stringify({grid,classes:classes.length,distinctLaws:laws.size,curves}))
+}else console.log(JSON.stringify({grid,classes:classes.length,distinctLaws:laws.size,results}))
