@@ -1,5 +1,6 @@
 import AssemblyP1.CleanLogPrecision
 import AssemblyP1.CleanLinearRuntime
+import AssemblyP1.CleanScoreFixed
 
 /-!
 # Log-table word size and work cost (Milestone 1, #506)
@@ -33,15 +34,37 @@ set_option autoImplicit false
 
 namespace AssemblyP1.CleanTableCost
 
-open Finset CleanLogPrecision CleanLinearRuntime CleanLogLoop CleanIntegerLog
+open Finset CleanLogPrecision CleanLinearRuntime CleanLogLoop CleanIntegerLog CleanScoreFixed
 open scoped BigOperators
 
 /-! ## Work model: normalization plus two atanh loops -/
 
-/-- Work per table entry: two `ratioFixed` calls with `M = 4b` terms at
-O(8) bounded-word operations per term (`*`, `/`, `+` for the power step and
-the series step). -/
-def entryWork (H : ℕ) : ℕ := 64 * bits H
+/-- Bounded-word operations per fused term of `seriesPair`: one product
+`t*q`, two divisions (by `D` and by `2k+1`), one doubling `2*t` and one
+addition to the accumulator. -/
+def fusedTermOps : ℕ := 5
+
+/-- Work of the fused loop with `M` terms. The loop is fused: the power and
+the partial sum are updated in the same pass, so this is `M` iterations. -/
+def fusedLoopWork (M : ℕ) : ℕ := M * fusedTermOps
+
+/-- Work per table entry, charged from the actual fused loop: normalization
+(`k = log₂ j`, `p = 2^k`, two ratio numerators/denominators: 4 operations)
+plus two `ratioFixed` calls with `M = 4b` terms each. -/
+def entryWork (H : ℕ) : ℕ := 4 + 2 * fusedLoopWork (4 * bits H)
+
+theorem entryWork_eq (H : ℕ) : entryWork H = 4 + 40 * bits H := by
+  unfold entryWork fusedLoopWork fusedTermOps
+  ring
+
+theorem entryWork_mono {A B : ℕ} (h : bits A ≤ bits B) : entryWork A ≤ entryWork B := by
+  rw [entryWork_eq, entryWork_eq]
+  omega
+
+theorem entryWork_le_sixtyfour (H : ℕ) : entryWork H ≤ 64 * bits H := by
+  rw [entryWork_eq]
+  have hb : 8 ≤ bits H := by unfold bits; omega
+  nlinarith
 
 /-- Work to build the whole table once: one entry per `j ∈ [1, H]`. -/
 def tableBuildWork (H : ℕ) : ℕ := H * entryWork H
@@ -56,8 +79,8 @@ theorem bits_mono {A B : ℕ} (h : A ≤ B) : bits A ≤ bits B := by
 
 theorem tableBuild_mono {A B : ℕ} (h : A ≤ B) :
     tableBuildWork A ≤ tableBuildWork B := by
-  unfold tableBuildWork entryWork
-  exact Nat.mul_le_mul h (by have := bits_mono h; omega)
+  unfold tableBuildWork
+  exact Nat.mul_le_mul h (entryWork_mono (bits_mono h))
 
 /-- Building once for `max A B` costs no more than building both tables. -/
 theorem tableBuild_shared (A B : ℕ) :
@@ -244,21 +267,276 @@ theorem bits_le_8_mul (n L H : ℕ) (hH : H ≤ n + L + 2) :
 
 theorem concrete_near_le_abstract (n L : ℕ) (hH : 3 * L / 2 ≤ n + L + 2) :
     tableBuildWork (3 * L / 2) ≤ nearLogTableCost L n 512 := by
-  unfold tableBuildWork entryWork nearLogTableCost
   have hb := bits_le_8_mul n L (3 * L / 2) hH
-  calc 3 * L / 2 * (64 * bits (3 * L / 2))
-      ≤ 3 * L / 2 * (64 * (8 * (Nat.log 2 (n + L + 2) + 1))) :=
+  have h64 := entryWork_le_sixtyfour (3 * L / 2)
+  unfold tableBuildWork nearLogTableCost
+  calc 3 * L / 2 * entryWork (3 * L / 2)
+      ≤ 3 * L / 2 * (64 * bits (3 * L / 2)) := Nat.mul_le_mul_left _ h64
+    _ ≤ 3 * L / 2 * (64 * (8 * (Nat.log 2 (n + L + 2) + 1))) :=
         Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hb)
     _ = 3 * L / 2 * (512 * (Nat.log 2 (n + L + 2) + 1)) := by ring_nf
 
 theorem concrete_large_le_abstract (n L hmax : ℕ) (hH : hmax ≤ n + L + 2) :
     tableBuildWork hmax ≤ largeLogTableCost hmax n L 512 := by
-  unfold tableBuildWork entryWork largeLogTableCost
   have hb := bits_le_8_mul n L hmax hH
-  calc hmax * (64 * bits hmax)
-      ≤ hmax * (64 * (8 * (Nat.log 2 (n + L + 2) + 1))) :=
+  have h64 := entryWork_le_sixtyfour hmax
+  unfold tableBuildWork largeLogTableCost
+  calc hmax * entryWork hmax
+      ≤ hmax * (64 * bits hmax) := Nat.mul_le_mul_left _ h64
+    _ ≤ hmax * (64 * (8 * (Nat.log 2 (n + L + 2) + 1))) :=
         Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hb)
     _ = hmax * (512 * (Nat.log 2 (n + L + 2) + 1)) := by ring_nf
+
+/-! ## Precision versus cap
+
+`CleanCertifiedScore.intScore` builds the table with precision parameter
+`H = n+L` (`logTable (n+L) j`), while the number of entries is bounded by the
+near or large cap `Hcap`. These are different roles: precision fixes the
+scale, term count and error; the cap only says which indices are queried.
+-/
+
+/-- Precision parameter: `n+L` (as in `CleanCertifiedScore`). -/
+def precisionParam (n L : ℕ) : ℕ := n + L
+
+/-- Word width in bits at the precision actually used. -/
+def wordBits (n L : ℕ) : ℕ := Nat.log 2 (n * L + L + 2) + 8
+
+/-- Capped table lookup: precision from `n+L`; the cap is the caller's. -/
+def logTableCapped (n L j : ℕ) : ℕ := logTable (precisionParam n L) j
+
+/-- A capped table entry is within `2^-bits(n+L)` of `log j`, for every
+index up to the cap (the cap only needs to be within the precision). -/
+theorem logTableCapped_error (n L Hcap j : ℕ) (hj : 0 < j) (hjH : j ≤ max 2 Hcap)
+    (hHcap : Hcap ≤ precisionParam n L) :
+    |(logTableCapped n L j : ℝ) / scaleInt (precisionParam n L) - Real.log j|
+      ≤ (1/2:ℝ) ^ bits (precisionParam n L) := by
+  unfold logTableCapped
+  exact logTable_error (precisionParam n L) j hj
+    (le_trans hjH (max_le_max (le_refl 2) hHcap))
+
+theorem bits_precision_le_word (n L : ℕ) (hn : 1 ≤ n) (hL : 2 ≤ L) :
+    bits (precisionParam n L) ≤ wordBits n L := by
+  have h := bits_le_word n L (precisionParam n L) hn hL
+    (by unfold precisionParam; omega)
+  simpa [wordBits] using h
+
+/-- Every table entry the algorithm queries fits in `7·wordBits` bits. -/
+theorem capped_entry_fit (n L Hcap j : ℕ) (hn : 1 ≤ n) (hL : 2 ≤ L)
+    (hHcap : Hcap ≤ precisionParam n L) (hj : 1 ≤ j) (hjH : j ≤ max 2 Hcap) :
+    logTableCapped n L j < 2 ^ (7 * wordBits n L) := by
+  have hH : precisionParam n L ≤ n + L + 2 := by unfold precisionParam; omega
+  have hj' : j ≤ max 2 (precisionParam n L) :=
+    le_trans hjH (max_le_max (le_refl 2) hHcap)
+  have h := (table_words_fit n L (precisionParam n L) j hn hL hH hj hj').1
+  simpa [logTableCapped, wordBits] using h
+
+/-! ## Intermediate products
+
+The arithmetic inside one table entry uses products of two (or three) table
+values: the fused-loop product `t*q` and the initialization numerator
+`D*a^2` of the atanh coordinate. `D = scaleInt (n+L)` and every argument
+`a ≤ n+L` satisfies `a ≤ 2^bits(n+L)` (from `precision_budget`).
+-/
+
+/-- An admissible argument is below one power of the scale:
+`a ≤ n+L → a ≤ 2^bits(n+L)` and `scaleInt = (2^bits)^4`. -/
+theorem arg_le_pow (n L a : ℕ) (ha : a ≤ precisionParam n L) :
+    a ≤ 2 ^ bits (precisionParam n L) := by
+  have h := precision_budget (precisionParam n L)
+  omega
+
+theorem scaleInt_eq_pow (n L : ℕ) :
+    scaleInt (precisionParam n L) = (2 ^ bits (precisionParam n L)) ^ 4 := by
+  unfold scaleInt
+  rw [show 4 * bits (precisionParam n L) = bits (precisionParam n L) * 4 by ring,
+    Nat.pow_mul]
+
+/-- `8·(n+L) ≤ 2^wordBits`, so the signed score's coefficient fits in one word. -/
+theorem eight_mul_le_word (n L : ℕ) (hL : 2 ≤ L) :
+    8 * (n + L) ≤ 2 ^ wordBits n L := by
+  have h1 : n + L ≤ n * L + L + 2 := by nlinarith
+  have h2 : 8 * (n * L + L + 2) < 2 ^ (Nat.log 2 (n * L + L + 2) + 4) := by
+    have h4 : n * L + L + 2 < 2 ^ (Nat.log 2 (n * L + L + 2) + 1) :=
+      Nat.lt_pow_succ_log_self (by omega : 1 < 2) _
+    have h3 : 8 * (n * L + L + 2) < 8 * 2 ^ (Nat.log 2 (n * L + L + 2) + 1) := by
+      nlinarith
+    have h5 : (8:ℕ) = 2 ^ 3 := by norm_num
+    rw [h5, ← pow_add] at h3
+    have he : 3 + (Nat.log 2 (n * L + L + 2) + 1) = Nat.log 2 (n * L + L + 2) + 4 := by
+      omega
+    rwa [he] at h3
+  have h6 : 2 ^ (Nat.log 2 (n * L + L + 2) + 4) ≤ 2 ^ wordBits n L :=
+    Nat.pow_le_pow_right (by omega) (by unfold wordBits; omega)
+  have h7 : 8 * (n + L) ≤ 8 * (n * L + L + 2) := Nat.mul_le_mul_left 8 h1
+  linarith
+
+/-- The fixed-point scale fits in `4·W + 1` bits (at most 5 words). -/
+theorem scale_fit (n L : ℕ) (hn : 1 ≤ n) (hL : 2 ≤ L) :
+    scaleInt (precisionParam n L) < 2 ^ (4 * wordBits n L + 1) := by
+  have hb : bits (precisionParam n L) ≤ wordBits n L := bits_precision_le_word n L hn hL
+  have hD : scaleInt (precisionParam n L) = 2 ^ (4 * bits (precisionParam n L)) := rfl
+  rw [hD]
+  apply Nat.pow_lt_pow_right (by omega)
+  omega
+
+/-- The fused-loop product `t*q` fits in `8·W + 1` bits (at most 9 words). -/
+theorem loop_product_fit (n L : ℕ) (hn : 1 ≤ n) (hL : 2 ≤ L) :
+    scaleInt (precisionParam n L) ^ 2 < 2 ^ (8 * wordBits n L + 1) := by
+  have hb : bits (precisionParam n L) ≤ wordBits n L := bits_precision_le_word n L hn hL
+  have hD : scaleInt (precisionParam n L) = 2 ^ (4 * bits (precisionParam n L)) := rfl
+  rw [hD]
+  conv_lhs => rw [← pow_mul]
+  apply Nat.pow_lt_pow_right (by omega)
+  omega
+
+/-- The initialization numerator `D*a^2` fits in `6·W + 1` bits (at most 7
+words), because `a ≤ 2^b` and `D = (2^b)^4`. -/
+theorem init_numerator_fit (n L a : ℕ) (hn : 1 ≤ n) (hL : 2 ≤ L)
+    (ha : a ≤ precisionParam n L) :
+    scaleInt (precisionParam n L) * a ^ 2 < 2 ^ (6 * wordBits n L + 1) := by
+  set b := bits (precisionParam n L) with hb
+  have hbW : b ≤ wordBits n L := bits_precision_le_word n L hn hL
+  have ha' : a ≤ 2 ^ b := arg_le_pow n L a ha
+  have hD : scaleInt (precisionParam n L) = 2 ^ (4 * b) := rfl
+  have hsq : a ^ 2 ≤ (2 ^ b) ^ 2 := Nat.pow_le_pow_left ha' 2
+  have h2 : (2 ^ b) ^ 2 = 2 ^ (2 * b) := by
+    conv_lhs => rw [← pow_mul]
+    rw [show b * 2 = 2 * b by omega]
+  have hprod : scaleInt (precisionParam n L) * a ^ 2 ≤ 2 ^ (6 * b) := by
+    rw [hD]
+    calc 2 ^ (4 * b) * a ^ 2 ≤ 2 ^ (4 * b) * 2 ^ (2 * b) :=
+          Nat.mul_le_mul_left _ (by rw [← h2]; exact hsq)
+      _ = 2 ^ (6 * b) := by
+          rw [← pow_add, show 4 * b + 2 * b = 6 * b by omega]
+  have h6 : 2 ^ (6 * b) ≤ 2 ^ (6 * wordBits n L) :=
+    Nat.pow_le_pow_right (by omega) (by omega)
+  have hfin : 2 ^ (6 * wordBits n L) < 2 ^ (6 * wordBits n L + 1) :=
+    Nat.pow_lt_pow_right (by omega) (by omega)
+  linarith
+
+/-! ## Total signed score width
+
+The integer score of `CleanScoreFixed` is a signed sum of at most
+`n3 + n3 + 6(h-L)` table entries times counts. With each entry `< 2^(7W)`
+and `2n3 + 6(h-L) ≤ 8(n+L) ≤ 2^W`, the score fits in `8W` bits.
+-/
+
+/-- Width of the total signed score: `|approxScore| < 2^(9·W)` (at most 9
+words), for the concrete table `ℓ j = logTable (n+L) j` and any positive
+candidate with `n3 ≤ n`, `h ≤ n+L+2`. -/
+theorem approxScore_width {ι : Type} [DecidableEq ι]
+    (E : Finset ι) (N3 a : ι → ℕ) (n L n3 h Lc : ℕ)
+    (hn : 1 ≤ n) (hL : 2 ≤ L)
+    (hN3sum : ∑ e ∈ E, N3 e = n3)
+    (ha : ∀ e ∈ E, 1 ≤ a e) (hacap : ∀ e ∈ E, a e ≤ precisionParam n L)
+    (hh : 1 ≤ h) (hH : h ≤ precisionParam n L)
+    (hn3 : n3 ≤ n) (hLc : Lc ≤ h) :
+    |((approxScore E N3 a (fun j => (logTableCapped n L j : ℤ)) n3 h Lc : ℤ) : ℝ)|
+      < 2 ^ (9 * wordBits n L) := by
+  have hP : (0:ℝ) < 2 ^ (7 * wordBits n L) := by positivity
+  have h3 : 2 ≤ precisionParam n L := by unfold precisionParam; omega
+  have hentry : ∀ j, 1 ≤ j → j ≤ precisionParam n L →
+      (logTableCapped n L j : ℝ) < 2 ^ (7 * wordBits n L) := by
+    intro j hj hjH
+    have hlt : logTableCapped n L j < 2 ^ (7 * wordBits n L) :=
+      capped_entry_fit n L (precisionParam n L) j hn hL le_rfl hj
+        (le_trans hjH (le_max_right _ _))
+    exact_mod_cast hlt
+  have hcast : ((approxScore E N3 a (fun j => (logTableCapped n L j : ℤ)) n3 h Lc : ℤ) : ℝ)
+      = (∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+        - n3 * (logTableCapped n L h : ℝ)
+        - 6 * (h - Lc) * (logTableCapped n L 2 : ℝ) := by
+    unfold approxScore
+    push_cast
+    ring
+  rw [hcast]
+  have hN3sumR : (∑ e ∈ E, (N3 e : ℝ)) = (n3 : ℝ) := by
+    have := congrArg (fun x : ℕ => (x : ℝ)) hN3sum
+    push_cast at this
+    exact this
+  have hsum : |∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ)| ≤ (n3 : ℝ) * 2 ^ (7 * wordBits n L) := by
+    calc |∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ)|
+        ≤ ∑ e ∈ E, |N3 e * (logTableCapped n L (a e) : ℝ)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ e ∈ E, (N3 e : ℝ) * 2 ^ (7 * wordBits n L) := by
+        apply Finset.sum_le_sum
+        intro e he
+        rw [abs_of_nonneg (by positivity)]
+        exact mul_le_mul_of_nonneg_left
+          (le_of_lt (hentry (a e) (ha e he) (by have := hacap e he; omega))) (by positivity)
+      _ = (n3 : ℝ) * 2 ^ (7 * wordBits n L) := by
+        rw [← Finset.sum_mul, hN3sumR]
+  have hheight : |n3 * (logTableCapped n L h : ℝ)| ≤ (n3 : ℝ) * 2 ^ (7 * wordBits n L) := by
+    rw [abs_of_nonneg (by positivity)]
+    exact mul_le_mul_of_nonneg_left (le_of_lt (hentry h hh hH)) (by positivity)
+  have htwo : |6 * (h - Lc) * (logTableCapped n L 2 : ℝ)|
+      ≤ 6 * ((h:ℝ) - Lc) * 2 ^ (7 * wordBits n L) := by
+    have hnonneg : (0:ℝ) ≤ 6 * ((h:ℝ) - Lc) := by
+      have : (Lc:ℝ) ≤ h := by exact_mod_cast hLc
+      nlinarith
+    have hle : (logTableCapped n L 2 : ℝ) ≤ 2 ^ (7 * wordBits n L) :=
+      le_of_lt (hentry 2 (by omega) (by omega))
+    calc |6 * (h - Lc) * (logTableCapped n L 2 : ℝ)|
+        = 6 * ((h:ℝ) - Lc) * (logTableCapped n L 2 : ℝ) := by
+          rw [abs_of_nonneg (by positivity)]
+      _ ≤ 6 * ((h:ℝ) - Lc) * 2 ^ (7 * wordBits n L) :=
+          mul_le_mul_of_nonneg_left hle hnonneg
+  have htri : |(∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+        - n3 * (logTableCapped n L h : ℝ)
+        - 6 * (h - Lc) * (logTableCapped n L 2 : ℝ)|
+      ≤ |∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ)|
+        + |n3 * (logTableCapped n L h : ℝ)|
+        + |6 * (h - Lc) * (logTableCapped n L 2 : ℝ)| := by
+    have heq : (∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+          - n3 * (logTableCapped n L h : ℝ)
+          - 6 * (h - Lc) * (logTableCapped n L 2 : ℝ)
+        = (∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+          + (-(n3 * (logTableCapped n L h : ℝ)))
+          + (-(6 * (h - Lc) * (logTableCapped n L 2 : ℝ))) := by ring
+    rw [heq]
+    have a1 := abs_add_le
+      ((∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+        + (-(n3 * (logTableCapped n L h : ℝ))))
+      (-(6 * (h - Lc) * (logTableCapped n L 2 : ℝ)))
+    rw [abs_neg] at a1
+    have a2 := abs_add_le
+      (∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+      (-(n3 * (logTableCapped n L h : ℝ)))
+    rw [abs_neg] at a2
+    linarith
+  have hcoef : 2 * (n3 : ℝ) + 6 * ((h:ℝ) - Lc) ≤ 8 * ((n:ℝ) + L) := by
+    have h1 : (n3 : ℝ) ≤ n := by exact_mod_cast hn3
+    have h2 : (h : ℝ) ≤ n + L := by
+      have := hH
+      unfold precisionParam at this
+      exact_mod_cast this
+    have h3 : (Lc : ℝ) ≤ h := by exact_mod_cast hLc
+    nlinarith
+  have hmain : |(∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+        - n3 * (logTableCapped n L h : ℝ)
+        - 6 * (h - Lc) * (logTableCapped n L 2 : ℝ)|
+      ≤ 8 * ((n:ℝ) + L) * 2 ^ (7 * wordBits n L) := by
+    calc _ ≤ _ + _ + _ := htri
+      _ ≤ (n3 : ℝ) * 2 ^ (7 * wordBits n L) + (n3 : ℝ) * 2 ^ (7 * wordBits n L)
+            + 6 * ((h:ℝ) - Lc) * 2 ^ (7 * wordBits n L) := by
+          gcongr
+      _ = (2 * (n3 : ℝ) + 6 * ((h:ℝ) - Lc)) * 2 ^ (7 * wordBits n L) := by ring
+      _ ≤ 8 * ((n:ℝ) + L) * 2 ^ (7 * wordBits n L) := by
+          apply mul_le_mul_of_nonneg_right hcoef (by positivity)
+  have h8 : 8 * ((n:ℝ) + L) ≤ 2 ^ wordBits n L := by exact_mod_cast eight_mul_le_word n L hL
+  calc |(∑ e ∈ E, N3 e * (logTableCapped n L (a e) : ℝ))
+        - n3 * (logTableCapped n L h : ℝ)
+        - 6 * (h - Lc) * (logTableCapped n L 2 : ℝ)|
+      ≤ 8 * ((n:ℝ) + L) * 2 ^ (7 * wordBits n L) := hmain
+    _ ≤ 2 ^ wordBits n L * 2 ^ (7 * wordBits n L) := by
+        apply mul_le_mul_of_nonneg_right h8 (by positivity)
+    _ = 2 ^ (8 * wordBits n L) := by
+        rw [← pow_add, show wordBits n L + 7 * wordBits n L = 8 * wordBits n L by ring]
+    _ < 2 ^ (9 * wordBits n L) := by
+        apply pow_lt_pow_right₀
+        · norm_num
+        · have : 0 < wordBits n L := by unfold wordBits; omega
+          omega
 
 #print axioms bits_mono
 #print axioms tableBuild_shared
