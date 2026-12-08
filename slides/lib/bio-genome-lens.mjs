@@ -11,6 +11,30 @@ function el(name,attrs={},parent){
   if(parent)parent.appendChild(node)
   return node
 }
+// Reuse the same vector artwork in the unmagnified source and optical view.
+// SVG edges and letters remain sharp at any slide scale or device pixel ratio.
+function drawGenome(parent,genome,{center,radius,positions,baseRadius}){
+  el('circle',{cx:center[0],cy:center[1],r:radius,
+    stroke:'#486177','stroke-width':2,fill:'none'},parent)
+  positions.forEach(([x,y],i)=>{
+    el('circle',{cx:x,cy:y,r:baseRadius,fill:colors[genome[i]]},parent)
+    const letter=el('text',{x,y:y+baseRadius*.40,'text-anchor':'middle',
+      'font-family':'Arial, sans-serif','font-weight':'750',
+      'font-size':baseRadius*1.08,fill:'#102334'},parent)
+    letter.textContent=genome[i]
+  })
+}
+
+export function mountSourceGenome(host,genome,geometry){
+  const {width,height}=geometry
+  const svg=el('svg',{viewBox:`0 0 ${width} ${height}`,'aria-hidden':'true',
+    'data-bio-source-genome':'true'},host)
+  Object.assign(svg.style,{position:'absolute',inset:'0',width:'100%',
+    height:'100%',pointerEvents:'none'})
+  drawGenome(svg,genome,geometry)
+  return svg
+}
+
 export function createGenomeLens(host,genome,{
   width,height,center,radius,positions,baseRadius,lensRadius,zoom=2.15
 }){
@@ -27,15 +51,7 @@ export function createGenomeLens(host,genome,{
   const revealed=el('g',{'clip-path':`url(#${clipId})`},svg)
   el('rect',{x:0,y:0,width,height,fill:'#102334'},revealed)
   const magnified=el('g',{},revealed)
-  el('circle',{cx:center[0],cy:center[1],r:radius,
-    stroke:'#486177','stroke-width':2,fill:'none'},magnified)
-  positions.forEach(([x,y],i)=>{
-    el('circle',{cx:x,cy:y,r:baseRadius,fill:colors[genome[i]]},magnified)
-    const letter=el('text',{x,y:y+baseRadius*.40,'text-anchor':'middle',
-      'font-family':'Arial, sans-serif','font-weight':'750',
-      'font-size':baseRadius*1.08,fill:'#102334'},magnified)
-    letter.textContent=genome[i]
-  })
+  drawGenome(magnified,genome,{center,radius,positions,baseRadius})
   // Perceived substitutions exist only in the optical view. The true
   // genome beneath the lens stays unchanged. This is the sequencer reading
   // the wrong nucleotide, not a mutation of the source DNA.
