@@ -198,4 +198,108 @@ theorem intervalML_bound (ε : ℝ) (h0 : 0≤ε) (h1 : ε≤1)
 #print axioms intervalML_good
 #print axioms intervalML_bound
 
+
+/-- Clean full-rounding candidate with observed support equality.
+The enumeration cap is imposed by select, not by this predicate. -/
+def cleanCandidate (L n : ℕ) (r : Fin n → DNARead L)
+    (D : DNAGenome) : Prop :=
+  L≤D.len ∧ D.IsPrimitive ∧ spectrumFibreCard D L=1 ∧
+  (∀ w, (readCount D L w:ℤ)=roundedSpectrum (D.len:ℝ) (fun x => freq x n r) w) ∧
+  ∀ w, 0 < freq w n r ↔ 0 < readLaw D L w
+
+noncomputable def cleanScore (L n : ℕ)
+    (r : Fin n → DNARead L) (D : DNAGenome) : ℝ :=
+  ∑ i, Real.log (readLaw D L (r i))
+
+noncomputable def cleanML (L n H : ℕ)
+    (fallback : DNAGenome) (r : Fin n → DNARead L) : DNAGenome :=
+  select (cleanCandidate L n r) H (cleanScore L n r) fallback
+
+theorem cleanML_good (S : DNAGenome) (L n H : ℕ)
+    (hLS : L≤S.len) (hp : S.IsPrimitive) (hf : spectrumFibreCard S L=1)
+    (hH : S.len≤H) (u : ℝ) (hsmall : u≤1/(10*(S.len:ℝ)))
+    (fallback : DNAGenome) (r : Fin n → DNARead L)
+    (hg : ∀ w, |freq w n r-readLaw S L w|<u)
+    (hpos : tupleLikelihood (readLaw S L) n r ≠ 0) :
+    let D := cleanML L n H fallback r
+    D.IsPrimitive ∧ spectrumFibreCard D L=1 ∧
+      (∀ w, 0 < readLaw D L w → 0 < readLaw S L w) ∧
+      (∀ w, 0 < freq w n r → 0 < readLaw D L w) ∧
+      cleanScore L n r S ≤ cleanScore L n r D := by
+  have hs : ∀ w, 0 < freq w n r ↔ 0 < readLaw S L w := by
+    apply clean_support_exact S L S.len n le_rfl r hpos
+    intro w
+    apply (hg w).trans_le
+    apply hsmall.trans
+    have hG : (0:ℝ)<S.len := by exact_mod_cast S.len_pos
+    apply div_le_div_of_nonneg_left (by norm_num) (by positivity)
+    linarith
+  have hr := roundedSpectrum_eq_readCount S L hsmall (fun w => freq w n r)
+    (fun w => (hg w).le)
+  have ht : cleanCandidate L n r S :=
+    ⟨hLS,hp,hf,fun w => (congrFun hr w).symm,hs⟩
+  have hscore (D E : DNAGenome) (hd : cleanCandidate L n r D)
+      (he : cleanCandidate L n r E) (hlen : D.len=E.len) :
+      cleanScore L n r D=cleanScore L n r E := by
+    have hl : readLaw D L=readLaw E L := by
+      apply (KnownLengthIdentifiability.law_eq_iff_count_eq E D L hlen).mpr
+      funext w
+      have hd' := hd.2.2.2.1 w
+      have he' := he.2.2.2.1 w
+      rw [hlen] at hd'
+      exact_mod_cast hd'.trans he'.symm
+    unfold cleanScore
+    rw [hl]
+  obtain ⟨hd,_,hsc⟩ := select_spec (cleanCandidate L n r) H
+    (cleanScore L n r) fallback S ht hH hscore
+  change (select _ _ _ _).IsPrimitive ∧ _
+  exact ⟨hd.2.1,hd.2.2.1,fun w hw => (hs w).mp ((hd.2.2.2.2 w).mpr hw),
+    fun w => (hd.2.2.2.2 w).mp,hsc⟩
+
+set_option maxHeartbeats 2000000 in
+/-- Unconditional clean statistical bound for the full-rounding selector,
+with the error radius u only an analysis parameter. -/
+theorem cleanML_bound (S : DNAGenome) (L B n H : ℕ) (hL : 2≤L)
+    (hLS : L≤S.len) (hn : 0<n) (hp : S.IsPrimitive)
+    (hf : spectrumFibreCard S L=1) (hB : S.len≤B) (hH : S.len≤H)
+    (u : ℝ) (hu : 0<u) (hsmall : u≤1/(10*(S.len:ℝ)))
+    (fallback : DNAGenome) :
+    eventProb (readLaw S L) n
+      (fun r => ¬ IsRotation (cleanML L n H fallback r) S) ≤
+    2*(4:ℝ)^L*Real.exp (-2*(n:ℝ)*u^2) +
+      2*(4:ℝ)^L*Real.exp (-(n:ℝ)*(1/(64*(B:ℝ)^3))/(2*(4:ℝ)^L)) := by
+  let good := fun r : Fin n → DNARead L =>
+    ∀ w, |freq w n r-readLaw S L w|<u
+  have hBpos : 0<B := S.len_pos.trans_le hB
+  have hgap : 0<1/(64*(B:ℝ)^3) := by positivity
+  have h := UnknownLengthSelection.clean_support_selection_bound S L B n hL hn hp hf hB
+    (cleanML L n H fallback) good 0 (by simpa using hgap)
+    (fun r hg _ hpos => by
+      obtain ⟨hpa,hfa,hsup,hobs,hsc⟩ :=
+        cleanML_good S L n H hLS hp hf hH u hsmall fallback r hg hpos
+      exact ⟨hpa,hfa,hsup,hobs,by simpa [cleanScore] using hsc⟩)
+  have hbad := clean_histogram_failure S L n (by omega) hn u hu
+  have hm := DirectSpectrumRecovery.eventProb_mono (readLaw S L)
+    (circularReadPMF_isPmf S L) n (fun r => ¬good r)
+    (fun r => ∃ w, u≤|freq w n r-readLaw S L w|) (by
+      intro r hr
+      simpa only [good,not_forall,not_lt] using hr)
+  have hbad' : @eventProb (DNARead L) _ (readLaw S L) n
+      (fun r => ∃ w, u≤|freq w n r-readLaw S L w|)
+      (fun r => Classical.propDecidable _) ≤
+      2*(4:ℝ)^L*Real.exp (-2*(n:ℝ)*u^2) := by
+    convert hbad using 1
+    apply event_dec_eq
+  have hb := hm.trans hbad'
+  have he : @eventProb (DNARead L) _ (readLaw S L) n (fun r => ¬good r)
+      (fun r => @instDecidableNot (good r) (Classical.propDecidable _)) ≤
+      2*(4:ℝ)^L*Real.exp (-2*(n:ℝ)*u^2) := by
+    convert hb using 1
+    apply event_dec_eq
+  have hh := h.trans (add_le_add_left he _)
+  simpa only [Nat.cast_zero, zero_div, sub_zero] using hh
+
+#print axioms cleanML_good
+#print axioms cleanML_bound
+
 end AssemblyP1.FixedLSelector
