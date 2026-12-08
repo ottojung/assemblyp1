@@ -3,6 +3,7 @@ import AssemblyP1.CleanNearIndex
 import AssemblyP1.CleanRealizableGuard
 import AssemblyP1.CleanWeightedRealizer
 import AssemblyP1.CleanMinRotation
+import AssemblyP1.CleanGraphAssignmentProof
 
 /-! The concrete clean estimator, with only the residual primitive
 obligations exposed. In particular the graph guard and the weighted
@@ -68,6 +69,33 @@ theorem competitiveIndexed (prep : GraphPrep)
   competitive minStart prep minStart_valid hsem hp run_valid
     B L m n δ bs hbits hL hLB hδ0 hδ hm hn
 
+/-- The complete executable graph preprocessor, with no representative
+or histogram oracle. -/
+def graphPrep : GraphPrep :=
+  CleanGraphPayload.payloadPrep CleanGraphAssignment.assignment
+
+theorem graphPrep_valid : RealizablePrepValid graphPrep :=
+  CleanGraphPayload.payloadPrep_valid _ (CleanGraphAssignment.assignment_valid
+    CleanGraphAssignmentProof.coverage)
+
+/-- Fully concrete clean estimator. The suffix-array semantic theorem
+is the only remaining correctness obligation, not an algorithm parameter. -/
+def concreteClean (L n : ℕ) (bs : List Bool) (r : Fin n → DNARead L) : DNAGenome :=
+  concreteIndexed graphPrep L n bs r
+
+open scoped Classical in
+theorem competitiveClean (hsem : SuffixValid)
+    (B L m n : ℕ) (δ : ℝ) (bs : List Bool) (hbits : bitsVal bs=exponent δ)
+    (hL : 2≤ L) (hLB : L≤ B) (hδ0 : 0<δ) (hδ : δ≤ 1/8)
+    (hm : Feasible B L m δ) (hn : 10000000000*m≤ n) :
+    ∀ S,InClass B L S →
+      eventProb (circularReadPMF S L) n
+        (fun r => ¬IsRotation (concreteClean L n bs r) S)≤δ :=
+  competitiveIndexed graphPrep hsem graphPrep_valid
+    B L m n δ bs hbits hL hLB hδ0 hδ hm hn
+
+#print axioms graphPrep_valid
+#print axioms competitiveClean
 #print axioms minStart_valid
 #print axioms run_valid
 #print axioms competitiveIndexed
