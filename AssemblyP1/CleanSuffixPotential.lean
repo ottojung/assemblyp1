@@ -79,6 +79,59 @@ theorem endpos_split_iff (xs : List (Fin 4)) (c : Fin 4)
       · have hn : ¬ i ≤ (xs++[c]).length := by simp; omega
         simp only [EndsAt,hn,false_and]
 
+/-- An end position of a word is also an end position of every suffix. -/
+theorem endsAt_of_suffix {xs w v : List (Fin 4)} {i : ℕ}
+    (hv : EndsAt xs i v) (h : w <:+ v) : EndsAt xs i w := by
+  obtain ⟨hi,pre,hpre⟩ := hv
+  obtain ⟨p,hp⟩ := h
+  refine ⟨hi,pre++p,?_⟩
+  rw [hpre,←hp,List.append_assoc]
+
+/-- Two words ending at the same position are comparable as suffixes. -/
+theorem suffix_of_common_end {xs w v : List (Fin 4)} {i : ℕ}
+    (hw : EndsAt xs i w) (hv : EndsAt xs i v)
+    (hle : w.length ≤ v.length) : w <:+ v := by
+  apply List.suffix_of_suffix_length_le (l₃ := xs.take i) _ _ hle
+  · obtain ⟨_,p,hp⟩ := hw
+    exact ⟨p,hp.symm⟩
+  · obtain ⟨_,p,hp⟩ := hv
+    exact ⟨p,hp.symm⟩
+
+/-- End-position classes are intervals along a suffix chain. -/
+theorem endpos_between {xs w z v : List (Fin 4)}
+    (h₁ : w <:+ z) (h₂ : z <:+ v) (he : EndposEq xs w v) :
+    EndposEq xs w z := by
+  intro i
+  exact ⟨fun hw => endsAt_of_suffix ((he i).mp hw) h₂,
+    fun hz => endsAt_of_suffix hz h₁⟩
+
+/-- A split old class must be the class of the longest suffix of the
+extension which already occurred in the old text. Thus two distinct
+old classes cannot both split when a single symbol is appended.
+This isolates the mathematical reason only one clone is necessary. -/
+theorem split_class_is_longest_repeated_suffix
+    (xs : List (Fin 4)) (c : Fin 4) (w v z : List (Fin 4))
+    (he : EndposEq xs w v)
+    (hwOld : ∃ i, EndsAt xs i w)
+    (hwNew : EndsAt (xs++[c]) (xs.length+1) w)
+    (hvNotNew : ¬ EndsAt (xs++[c]) (xs.length+1) v)
+    (hzOld : ∃ i, EndsAt xs i z)
+    (hzNew : EndsAt (xs++[c]) (xs.length+1) z)
+    (hzMax : ∀ u, (∃ i, EndsAt xs i u) →
+      EndsAt (xs++[c]) (xs.length+1) u → u.length ≤ z.length) :
+    EndposEq xs w z ∧ w.length ≤ z.length ∧ z.length < v.length := by
+  have hwz := hzMax w hwOld hwNew
+  have hws : w <:+ z := suffix_of_common_end hwNew hzNew hwz
+  obtain ⟨i,hi⟩ := hzOld
+  have hwi := endsAt_of_suffix hi hws
+  have hvi := (he i).mp hwi
+  have hlt : z.length < v.length := by
+    by_contra hn
+    have hs : v <:+ z := suffix_of_common_end hvi hi (by omega)
+    exact hvNotNew (endsAt_of_suffix hzNew hs)
+  have hzv : z <:+ v := suffix_of_common_end hi hvi (by omega)
+  exact ⟨endpos_between hws hzv he, hwz, hlt⟩
+
 /-- If a function identifies every element of each of two disjoint
 subsets, the image loses at least their total size minus two.
 For the suffix-chain potential the subsets are the missing-transition
@@ -118,6 +171,7 @@ theorem image_two_fibres_le {A B : Type} [DecidableEq A] [DecidableEq B]
 #print axioms endsAt_snoc_iff
 #print axioms endpos_append_letter
 #print axioms endpos_split_iff
+#print axioms split_class_is_longest_repeated_suffix
 #print axioms image_two_fibres_le
 
 end AssemblyP1.CleanSuffixPotential
