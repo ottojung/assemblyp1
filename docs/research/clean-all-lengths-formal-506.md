@@ -58,6 +58,27 @@ No degree-`≤2` bound, no in-degree mirror, and no chain partition are
 needed. Every `#print axioms` shows only `propext`,
 `Classical.choice`, `Quot.sound`.
 
+## New in this pass (common support-only family and map)
+
+`AssemblyP1/CleanSupportRepresentatives.lean` promotes the construction
+to functions of the edge set `E` alone — no genome or count input:
+
+| Lean name | Note obligation |
+|---|---|
+| `RepFamily E` | junction-tail edges of `E`, plus fixed support-only fallback `supFallback E` |
+| `RepMap E w` | first junction-tail iterate of the support-only backward step (fallback if none) |
+| `RepMap_cover` / `RepMap_cover'` | `∀ D w ∈ supportEdges D L`, with `E = supportEdges D L`: `rep E w ∈ R E ∧ readCount D L w = readCount D L (rep E w)` |
+| `supJunctions_card_le` | junctions `≤ 2(E-V)` |
+| `RepFamily_card_le` | representatives `≤ 3(E-V)` |
+| `RepFamily_sum_le` | total representative multiplicity `≤ 4(G-L)` |
+| `RepMap_count_one` | a count-one common representative exists |
+
+The proof follows the backward unique-in/out walk in any witness genome
+`D` with `supportEdges D L = E` and shows the support-only graph steps
+mirror it (uniqueness is support-determined; count equality is balance
+in `D`), so the same `rep` works for all genomes sharing the support.
+Axioms are again only `propext`, `Classical.choice`, `Quot.sound`.
+
 ## Remaining gaps (not yet formalized)
 
 1. **Statistical concentration** (Bernstein on representatives with
