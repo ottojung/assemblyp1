@@ -553,14 +553,14 @@ the approved abstract, and all formal verification links.
 
 $id-8126071217305064
 title: Primary computational goal is length-blind statistically optimal assembly
-date: 2026/12/07
+date: 2026/12/08
 source: @ottojung
 kind: requirement
 
 The main computational research goal is to efficiently reconstruct every
-primitive genome with a singleton complete-spectrum fibre without knowing
-its genome length, while attaining statistically optimal sequencing
-requirements. This class may have branching support and is the class
+primitive genome with a singleton complete-spectrum fibre at a fixed read
+length L>=2, without knowing its genome length, while attaining statistically
+optimal sequencing requirements. This class may have branching support and is the class
 selected by the geometric length-prior recovery criterion. The algorithm
 need not optimize geometric MAP. Study genuine statistical competitiveness
 with computationally unrestricted reconstruction, including noisy reads.
@@ -569,3 +569,9 @@ scaffolds, not substitutes for the primary goal. Track the exact benchmark
 and research progress in GitHub issue #506. Preserve the approved abstract
 and existing formal results; separate research proofs from final verified
 claims.
+The owner explicitly dropped variable read length as a goal on December 8 UTC.
+Constants may depend on fixed L and the known channel; growing-L asymptotics
+and uniform-in-L statistical or runtime guarantees are out of scope. Finish
+the fixed-L exact minimax limit, finite-confidence reconstruction guarantees,
+implementation, and formal verification. Preserve earlier variable-L research
+as historical work, not as outstanding obligations.
