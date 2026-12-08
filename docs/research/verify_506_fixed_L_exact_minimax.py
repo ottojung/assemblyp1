@@ -199,6 +199,10 @@ def exact_L2(e,configs):
     c0=counts("AAAC",2);k0=Counter({"AA":1})
     best=info(c0,k0,words,M,den)
     assert best is not None
+    c2=counts("AAACCC",2);k2=Counter({"AA":1,"CC":1})
+    i2=info(c2,k2,words,M,den)
+    assert i2 is not None
+    if i2<best:c0,k0,best=c2,k2,i2
     # ||K^{-1}||_infty for tensor symmetric channel.
     p=e/3;lam=1-4*p
     C=((1+2*p)/abs(lam))**2
@@ -242,5 +246,6 @@ if __name__=="__main__":
     elif "--l2" in sys.argv:
         cs=support_configs()
         print("CONFIGS",len(cs),flush=True)
-        exact_L2(F(1,4),cs);exact_L2(F(1,2),cs)
+        for e in ([F(x) for x in sys.argv[sys.argv.index("--l2")+1:]] or [F(1,4),F(1,2)]):
+            exact_L2(e,cs)
     else:asymptotic_checks()
