@@ -285,3 +285,46 @@ Fourier sample factor. The explicit new contrasts suffice for the
 stated interval. The prior endpoint worker's one-A support condition
 and mass are corrected by the exact enumeration in the endpoint note.
 No general explicit noisy rate or all-noise competitiveness is claimed.
+
+
+## Round-5 reconciliation (2026-12-08 UTC)
+
+The independent audit of commit 2913031 checked branch compression,
+heavy-cycle runs, six-moment phase reconstruction and maximal-noise
+endpoint laws. It found no blocking counterexample in its reviewed
+proof arguments or bounded tests. It requested explicit BEST
+conventions and clearer directed-cycle reasoning; numerical
+phase precision is still an implementation obligation. A separate
+partial census checked 10,745 fibres and 4,536 lap edits; an extra
+targeted lap deletion scan passed 834 deletions. These are not
+kernel proofs. The endpoint, lower-bound and beyond-near-full
+workers did not close the remaining general noisy frontier.
+Do not adopt the beyond-near-full worker's single-largest-gap
+placement count as an equality (multiple gaps may admit placements);
+the union-bound placement inequality used in the six-moment proof
+is valid. Do not adopt the lower-bound worker's clean B³/L
+claim near B=L: the correct clean all-length formula is
+B²(B−L)/L; noisy positive-entry B⁴/L is valid.
+
+New round-5 research proof candidates and checks:
+* clean-linear-all-lengths-506.md: deterministic uniform
+  input-linear clean reconstruction at the sharp minimax order
+  across every B>=L; eight end-to-end reference cases, incomplete
+  first support case and 177 bounded log checks passed.
+* branch-packing-506.md: (b+1)(L+1)<=3G for the number b of
+  out-branching vertices; 26,176 singleton spectra and 16,705
+  expanded cycles checked.
+* relative-risk-selector-506.md: replace additive δ^-4 dependence
+  of simulation count in moderate-confidence MW selector with
+  δ^-2 (up to logs), binary-search prefixes and deterministic
+  final plurality. Exact-risk toy check passed.
+* short-read-noisy-competitiveness-506.md: optimized symmetric
+  active-letter contrasts and dual depth/cardinality potential.
+  Explicit additional competitive read-length regimes at every
+  fixed positive informative rate; second all-length interval
+  improved to eps>0.9739646377 (defined by exact root).
+  4,389 exact rational contrast checks passed.
+
+The new claims await independent review and Lean verification.
+The explicit general noisy minimax formula and general high-noise
+competitiveness remain open. No manuscript claim promoted.

@@ -94,7 +94,7 @@ nonrotational spellings. Thus singleton spelling forces outdegree
 two and counts a,1 at every branching vertex. In particular the
 compressed counts have gcd one (indeed one count is one).
 
-The gcd-one BEST orbit formula on the compressed graph is
+The gcd-one BEST orbit formula on the compressed graph (the multigraph spelling form of the existing SpectrumBEST.weightedCount_best and GenomeSpectrumFibre.gcd_one_weightedCount identities) is
 \[
  N_H(c)=\tau_r(c)\prod_v
         \frac{(d_v-1)!}{\prod_{a:\mathrm{tail}(a)=v}c_a!},
@@ -117,16 +117,13 @@ u to r, with parallel arc identities distinguished. For each nonloop
 arc u->v, its simple return path v->u exists and is unique, so the
 arc belongs to exactly one simple directed cycle. A loop itself
 has exactly one simple cycle. Distinct cycles are arc-disjoint;
-if two shared distinct vertices, they would give two distinct
-simple directed paths between a pair of common vertices.
+if two shared distinct vertices x,y, the directed x-to-y path along each cycle would be a different simple directed path.
 
 The vertex/cycle incidence graph is connected. If it had a simple
 cycle, list its alternating distinct cycle nodes and vertex nodes.
 In each listed directed cycle follow the proper directed path
 from the preceding shared vertex to the next shared vertex.
-Concatenation is a nonempty closed directed walk. Every closed
-walk decomposes into simple directed cycles, but no such cycle
-can be present: the listed paths contain only a proper subset
+Concatenation is a nonempty closed directed walk with no repeated arcs, because the listed cycles are arc-disjoint. Every closed walk decomposes into simple directed cycles, but no such cycle can be present: the listed paths contain only a proper subset
 of the arcs of each listed cycle, and arcs of distinct cycles
 are disjoint. Contradiction. Thus the incidence graph is a tree.
 
