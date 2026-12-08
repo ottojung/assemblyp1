@@ -1858,6 +1858,13 @@ theorem noisy_decay_rate (ε : ℝ) (S : DNAGenome) (L : ℕ)
       in Θ (R.failureBase^n / Real.sqrt n) :=
   AsymptoticReadModel.noisy_theta ε S L R h0 h1 hne hf
 
+/-- The exact exponential base at every valid substitution rate. -/
+theorem noisy_failure_root (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
+    Filter.Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ)))
+      Filter.atTop (nhds R.failureBase) :=
+  AsymptoticReadModel.noisy_root ε S L R h0 h1
+
 /-- The exact base is strictly below one under identifiability. -/
 theorem noisy_failure_base_lt_one (ε : ℝ) (S : DNAGenome) (L : ℕ)
     (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
@@ -1874,6 +1881,12 @@ theorem clean_decay_rate (S : DNAGenome) (L : ℕ) (R : Population S L) :
       asymptotically of n function R.failureProbability n in Θ (R.failureBase^n / Real.sqrt n)) :=
   AsymptoticReadModel.clean_classification S L R
 
+/-- The clean strict error has this exact exponential base. -/
+theorem clean_failure_root (S : DNAGenome) (L : ℕ) (R : Population S L) :
+    Filter.Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ)))
+      Filter.atTop (nhds R.failureBase) :=
+  AsymptoticReadModel.clean_root S L R
+
 /-- An identifiable clean truth has a strictly subunit failure base. -/
 theorem clean_failure_base_lt_one (S : DNAGenome) (L : ℕ) (R : Population S L)
     (hf : spectrumFibreCard S L = 1) :
@@ -1889,5 +1902,12 @@ theorem noisy_error_classification (ε : ℝ) (S : DNAGenome) (L : ℕ)
     (0 < R.failureBase → ¬ R.HasDominantBoundary →
       asymptotically of n function R.failureProbability n in Θ (R.failureBase^n / Real.sqrt n)) :=
   AsymptoticReadModel.noisy_classification ε S L R h0 h1
+
+/-- Uninformative noise or an ambiguous clean spectrum forces a wrong tie. -/
+theorem noisy_nonidentifiability (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (h : ¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1)) :
+    ∀ n : ℕ, R.failureProbability n = 1 :=
+  NoisyRecovery.failure_eq_one ε h0 h1 S L R h
 
 end AssemblyP1.Headlines

@@ -214,6 +214,17 @@ theorem clean_classification (S : DNAGenome) (L : ℕ) (R : Population S L) :
   simpa only [ExactMLFamilySharp.clean_failure_eq, Population.failureProbability,
     Population.failureBase, Population.HasDominantBoundary] using h
 
+/-- The exact clean root limit uses the original strict failure probability. -/
+theorem clean_root (S : DNAGenome) (L : ℕ) (R : Population S L) :
+    Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ))) atTop (nhds R.failureBase) := by
+  simpa only [ExactMLFamilySharp.clean_failure_eq, Population.failureProbability,
+    Population.failureBase] using noisy_root 0 S L NoisyPopulation.generated le_rfl (by norm_num)
+
+/-- Both forms are genuine Mathlib asymptotic relations on natural sample sizes. -/
+example (f g : ℕ → ℝ)
+    (h : asymptotically of n function f n in Θ (g n)) :
+    asymptotically of n function f n in O (g n) := h.1
+
 theorem clean_base_lt_one (S : DNAGenome) (L : ℕ) (R : Population S L)
     (hf : GenomeSpectrumFibre.spectrumFibreCard S L = 1) :
     R.failureBase < 1 :=
@@ -223,6 +234,7 @@ theorem clean_base_lt_one (S : DNAGenome) (L : ℕ) (R : Population S L)
 #print axioms noisy_theta
 #print axioms noisy_classification
 #print axioms clean_classification
+#print axioms clean_root
 
 end AsymptoticReadModel
 end AssemblyP1

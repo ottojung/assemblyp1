@@ -422,7 +422,8 @@ The base is below one under identifiability by the affinity bound,
 and Theorem~\ref{thm:known-length-identifiability} gives the persistent
 tie otherwise.
 The classification and strict bound on the base are kernel-checked
-in \LeanProof{MainResults}{clean_decay_rate} and
+in \LeanProof{MainResults}{clean_decay_rate},
+\LeanProof{MainResults}{clean_failure_root}, and
 \LeanProof{MainResults}{clean_failure_base_lt_one}.
 \end{proof}
 
@@ -498,8 +499,7 @@ a different circle. Inclusion--exclusion therefore gives
 At eight reads the exact failure probability is about $1.56\%$.
 This simple example illustrates both the sharp exponential base
 and the finite-sample correction for overlapping error events.
-The general identity is kernel-checked; this displayed example
-is independently checked by exact finite arithmetic.
+The formula for every positive sample size, including completeness of the competitor family, is kernel-checked in \LeanProof{CleanACGTExactRisk517}{exact_failure}.
 
 \begin{proposition}[Strict error can increase at fixed known length]
 \label{prop:clean-known-nonmonotone}
