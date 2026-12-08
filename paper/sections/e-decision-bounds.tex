@@ -342,7 +342,9 @@ give the two boundary limits. The finite-family alternatives are
 The direct known-length genome specialization, valid at all
 substitution probabilities $0\le\varepsilon\le1$ (including
 the clean model at zero), is
-\LeanProof{ExactMLFamilySharp}{noisy_failure_classification}.
+\LeanProof{ExactMLFamilySharp}{noisy_failure_classification};
+\LeanProof{ExactMLFamilySharp}{clean_failure_eq} identifies its
+zero-noise error with the original clean strict-ML probability.
 The formal proof uses the ordinary central limit theorem only for the
 zero-drift limit, not a Berry--Esseen assumption.
 

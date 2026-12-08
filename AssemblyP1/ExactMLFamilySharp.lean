@@ -170,8 +170,21 @@ theorem noisy_failure_classification (ε : ℝ) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
     obtain ⟨c,C,hc,hC,h⟩ := family_interior_order p hp A hA q₀ hq₀ hmax hb hi
     exact ⟨c,C,hc,hC,h.mono (fun n hn => by rw [failure_eq]; exact hn)⟩
 
+/-- The zero-noise specialization is exactly the pre-existing clean
+strict failure probability, including ties. -/
+theorem clean_failure_eq (S : DNAGenome) (L n : ℕ) :
+    (NoisyPopulation.generated : NoisyPopulation 0 S L).failureProbability n =
+      ResearchStatistics.probability S L n (ResearchStatistics.KnownLengthError S L n) := by
+  unfold NoisyPopulation.failureProbability
+  rw [probability_zero]
+  apply ResearchStatistics.probability_congr
+  intro r
+  unfold ResearchStatistics.KnownLengthError
+  simp only [noisyMultinomialLikelihood_zero, Rat.cast_le]
+
 end DNA
 
+#print axioms clean_failure_eq
 #print axioms noisy_failure_classification
 #print axioms family_zero
 #print axioms family_boundary_order
