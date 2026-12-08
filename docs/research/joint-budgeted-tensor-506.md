@@ -290,3 +290,36 @@ The variance argument proves an intermediate uniform-runtime upper
 bound. It does not show that V^L (or the dense table overhead) is
 necessary, nor that the resulting sample factor is uniformly
 competitive with the unrestricted minimax benchmark.
+
+### Direct certified-length fast path
+
+After support estimation, let m be the smallest estimated mass on E.
+When m > u, intersect the reciprocal interval
+[1/(m+u), 1/(m-u)] with the integer lengths [L,n].
+If it contains exactly one integer h and h*u < 1/2, round h times
+each estimated mass, validate the resulting spectrum (positive
+minimum 1, total h, balanced and connected) and spell it directly.
+Otherwise use the existing budgeted likelihood selector.
+
+On the same good event used above, whenever u <= 1/(10G) the support
+is exact and |m-1/G| <= u. Thus any direct accepted candidate has
+h=G and exactly the true counts; in particular adding this path
+does not worsen the previous sufficient-sample theorem. We do not
+claim that this certificate guarantees success on arbitrary
+undersampled input where E may omit true types.
+
+Moreover, if u <= 1/(10G^2), then each endpoint of the reciprocal
+interval differs from G by less than 1/2: each denominator differs
+from 1/G by at most 2u <= 1/(5G^2), so inversion changes G by at
+most (1/5)/(1-1/(5G)) < 1/2. The interval contains precisely G,
+and G*u < 1/2. The median-block estimate achieves this stronger
+accuracy at n >= C_epsilon (L+t) G^4 V^L. The only dense allocation
+guard remaining on this path is k*4^L <= n, where k=O(L+t);
+there is no candidate-scoring guard. Consequently the hybrid
+also succeeds at
+    n >= C_epsilon (L+t) [G^4 V^L + 4^L].
+Taking the smaller of this sufficient bound and the prior
+t [G^4 V^L + 4^L G (1+log_2(G+1)/L)] bound preserves the same
+worst-case O_epsilon(nL+L) runtime. The fast path has O(D+h) work
+and is checked before the scoring guard. This is not a claim of
+uniform minimax sample competitiveness.

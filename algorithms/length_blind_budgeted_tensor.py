@@ -141,6 +141,17 @@ def select_from_estimate(phat,u,m2,L,e,n):
     if not E:
         return fallback
     m = min(phat[i] for i in E)
+    # Direct certified-length fast path: on the sufficient-sample good
+    # event E is the true support and |m - 1/G| <= u.
+    if m > u:
+        a = max(L, _ceil(1/(m+u)))
+        b = min(n, int(1/(m-u)))
+        if a == b and a*u < Fraction(1, 2):
+            c = [0] * D
+            for i in E:
+                c[i] = _round(a*phat[i])
+            if min(c[i] for i in E) == 1 and sum(c) == a and balanced_connected(c,L):
+                return spell(c,L) or fallback
     lo = max(L, _ceil(Fraction(9, 10)/m))
     hi = min(n, int(Fraction(11, 10)/m))
     if hi < lo:

@@ -159,3 +159,29 @@ spectra for one, two and five background laps. The computed
 chi-square values range from 0.944444... at L=2 to 0.554601...
 at L=9, below the proved bound 4. These numerical values are not
 used in the theorem.
+
+## Lean certificates and improved constant
+
+JointExclusionBackground.lean now checks (uniformly for all L>=2):
+* background_prefix_injective: all overlap vertices of W are distinct.
+* background_mass_lower: at least L-1 distinct compatible starts exist
+  for every output y avoiding A. In addition to the L-2 interior
+  starts choose one of CA^(L-1), A^(L-1)G, GA^(L-2)C according
+  to whether the first output letter differs from C, the last
+  differs from G, or neither does.
+* loop_dominated: q1 <= 3 q0, improving 5 to 3.
+* dominated_mixture_affinity: for 0<=a<=1, 0<=b<1,
+  the affinity of (1-a)p+aq and (1-b)p+bq is at least
+  1-(a-b)^2/(1-b) whenever q<=3p.
+* exclusion_mixture_binary_risk: with n iid samples, arbitrary
+  randomized binary tests of these explicit mixtures have worst
+  error at least [1-(a-b)^2/(1-b)]^(2n)/4, provided the bracket
+  is nonnegative.
+
+The proof uses no full-support assumption and has only standard
+Lean axioms. The stronger domination yields chi-square <=2 and
+halves the KL constant above. The analytical genome realization
+(inserting one A into the longer A run of m laps of W), exact
+spectrum identity for arbitrary m, and complete genome-minimax
+instantiation are not yet connected in Lean. Do not confuse
+the checked mixture testing theorem with that final endpoint.
