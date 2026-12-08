@@ -101,3 +101,40 @@ singleton/cactus validation and score approximation/runtime transport.
 The above is a verified conditional finite-sample selection theorem,
 not an end-to-end machine proof of the Python implementation or of the
 exact asymptotic minimax constants.
+
+## Explicit confidence budget (composition)
+
+Write D=4^L and lambda=1-4epsilon/3. Suppose the generated
+noisy output on the uniform inverse-estimate good event
+(||hat p-p||_infty<u) is a primitive singleton of length <=2B,
+has positive mass at every observed read, and its total
+log-likelihood is at least the truth score minus s. Only the
+wrong-output case requires these hypotheses. Then the checked
+histogram and selection inequalities combine to give
+
+P(error) <= 2D exp(-2n lambda^(2L) u^2)
+          + 2D exp(-n(lambda^(2L)/(32 B^4)-s/n)/(2D)).
+
+Thus for s/n <= lambda^(2L)/(64 B^4), the second term is
+<=delta/2 whenever n >= (128 D B^4/lambda^(2L)) log(4D/delta).
+The first term is <=delta/2 if
+n u^2 >= log(4D/delta)/(2 lambda^(2L)).
+Candidate generation additionally needs u <=1/(10B).
+These are simultaneous sufficient conditions, not a prescription
+to supply B to the algorithm; the dyadic confidence threshold
+and cap in the unified estimator meet them after enlarging the
+fixed-L constant.
+
+The clean support-restricted analogue (no output length cap)
+has gap 1/(64B^3) and histogram term 2D exp(-2nu^2).
+For s/n <=1/(128B^3), the second term is <=delta/2 at
+n >=256 D B^3 log(4D/delta). Choosing the analysis radius
+u=1/(10B) gives the first term <=delta/2 at
+n >=50 B^2 log(4D/delta). No knowledge of this analysis radius
+or B is needed by the clean confidence-free implementation.
+
+The constants here are intentionally conservative. This is the
+composition of the verified component inequalities, not the
+sharp Gaussian minimax constant. Deterministic implementation
+certification of generation, validation, score intervals and
+spelling remains distinct from the probability argument.
