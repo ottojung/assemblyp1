@@ -189,6 +189,165 @@ exponential rates agree. The Chernoff verification script listed
 there also checks the support-mismatch witness.
 \end{remark}
 
+\begin{remark}[An exact finite-sample tilted identity]
+\label{rem:exact-tilt-formula}
+For any finite read alphabet and true and competitor laws $p,q$,
+let $A=\{w:p(w)>0,\ q(w)>0\}$ and
+\[
+  X(w)=\log(q(w)/p(w)),\qquad
+  M(t)=\sum_{w\in A}p(w)e^{tX(w)},\qquad
+  r_t(w)=\frac{p(w)e^{tX(w)}}{M(t)}\quad(w\in A).
+\]
+Here $r_t$ vanishes outside $A$. If $M(t)>0$, under $n$ independent
+draws from $r_t$ put $Z_n=\sum_{i=1}^n X(R_i)$. The exact identity
+\[
+ \Pr_p\{L_q\ge L_p\}
+   =M(t)^n\,\mathbb E_{r_t}
+                  [e^{-tZ_n}\mathbf 1_{\{Z_n\ge0\}}]
+\]
+holds for every real $t$ and every $n$. In particular, choosing
+$t$ at a finite interior moment minimum exposes the factor discarded
+by the optimized exponential upper bound. This is a finite-sample
+identity, not a normal approximation. On a tuple in common support
+the likelihood comparison is exactly $Z_n\ge0$, and the ratio of its
+true mass to tilted mass is $M(t)^n e^{-tZ_n}$. Every other tuple
+contributes zero to both sums. The identity and its direct noisy
+multinomial-likelihood specialization, including rate zero, are
+kernel-checked in \LeanProof{ExactMLTiltFormula}{pair_error_tilt_exact}
+and \LeanProof{ExactMLTiltFormula}{noisy_pair_error_tilt_exact}.
+If common support is empty, the pairwise failure event has probability
+zero for $n\ge1$.
+\end{remark}
+
+
+\begin{proposition}[Sharp fixed-truth order of the strict-ML error]
+\label{prop:sharp-prefactor}
+Fix two finite read laws $p,q$, and retain $A,X,M,r_t$ from
+Remark~\ref{rem:exact-tilt-formula}. Write $b=\inf_{t>0}M(t)$
+and $\alpha=p(A)$. If no word of positive true mass favors $q$,
+the pairwise error is exactly $p\{w:p(w)=q(w)\}^n=b^n$.
+Otherwise put $\mu_0=\mathbb E_{p(\cdot\mid A)}X$.
+If $\mu_0>0$ the error is asymptotic to $\alpha^n$;
+if $\mu_0=0$ it is asymptotic to $\alpha^n/2$.
+In both cases $b=\alpha$.
+If $\mu_0<0$, the moment has a positive finite minimizing
+$t$ and the error has order
+\[
+  \Pr_p\{L_q\ge L_p\}=\Theta(b^n/\sqrt n).
+\]
+All constants are for fixed laws. In particular, the last case
+holds for distinct laws of full support.
+
+For a nonempty finite family of competitors put $b_*=\max_q b_q$.
+When $b_*>0$, the strict failure probability has order
+$\Theta(b_*^n)$ if a competitor attaining $b_*$ is in one of
+the first three cases, and $\Theta(b_*^n/\sqrt n)$ otherwise.
+When $b_*=0$ failure is impossible for positive $n$.
+\end{proposition}
+\begin{proof}
+The no-positive-score case is the exact boundary identity
+\LeanProof{OneSidedExactRate}{boundary_exact}. Otherwise
+$\alpha>0$ and $M$ is strictly convex, with
+$M'(0)=\alpha\mu_0$ and $M(t)\to\infty$ as $t\to\infty$.
+For nonnegative $\mu_0$ the minimum over $[0,\infty)$ is at zero.
+The tilted identity at $t=0$ reduces to $\alpha^n$ times the
+probability of a nonnegative score sum under $p(\cdot\mid A)$.
+For positive mean this probability tends to one by the law of
+large numbers; for zero mean it tends to one half by the central
+limit theorem. The latter variance is positive because there is
+a positive score and the mean is zero. Ties do not affect the limit,
+as convergence to a continuous normal law implies that the mass
+at zero tends to zero.
+
+For negative $\mu_0$, strict convexity yields an interior
+minimum $t>0$ with $M'(t)=0$ and $b=M(t)>0$.
+Under $r_t$, the score has mean zero, positive variance
+$\sigma^2$, and finite third absolute moment. The classical
+Berry--Esseen theorem \parencite{berry1941} gives a constant
+$K$ such that the distribution function of
+$Z_n/(\sigma\sqrt n)$ differs from the standard normal distribution
+function by at most $K/\sqrt n$, uniformly in its argument.
+Let $\phi$ be the standard normal density and choose
+$h>2K\sigma/\phi(1)$. For $n\ge (h/\sigma)^2$,
+\[
+ \Pr_{r_t}(0<Z_n\le h)
+ \ge \frac{h\phi(1)/\sigma-2K}{\sqrt n}.
+\]
+On this interval $e^{-tZ_n}\ge e^{-th}$. Conversely, for each
+nonnegative integer $k$,
+\[
+ \Pr_{r_t}(k\le Z_n<k+1)
+ \le \frac{1/(\sigma\sqrt{2\pi})+2K}{\sqrt n}.
+\]
+The same distribution-function bound holds for left limits, so
+these estimates include possible atoms at interval boundaries.
+The exponential weight on this interval is at most $e^{-tk}$.
+Inserting the lower estimate and summing the upper estimates
+with the geometric series gives positive constants $c,C$ with
+\[
+ c\frac{b^n}{\sqrt n}\le \Pr_p\{L_q\ge L_p\}
+ \le C\frac{b^n}{\sqrt n}
+\]
+for all sufficiently large $n$. For distinct full-support laws,
+$\mu_0=-D_{\mathrm{KL}}(p\Vert q)<0$; a positive score
+must exist by normalization.
+
+For the finite family the failure probability is at least the
+largest individual error and at most their sum. Terms with
+$b_q<b_*$ are exponentially smaller even after multiplication
+by $\sqrt n$, proving the stated dichotomy. If every base is
+zero the exact exponential upper bound is zero at positive $n$.
+\end{proof}
+The tilted identity and the deterministic transfer of interval
+probability bounds to the two likelihood-error bounds are
+kernel-checked in
+\LeanProof{ExactMLPrefactorTransfer}{lower_from_interval} and
+\LeanProof{ExactMLPrefactorTransfer}{upper_from_intervals}.
+The positive-drift boundary matching bounds are checked in
+\LeanProof{ExactMLBoundaryTilt}{positive_drift_boundary_bounds}.
+The existence of a positive centered minimizing tilt for distinct
+full-support laws is checked in
+\LeanProof{ExactMLInteriorTilt}{full_support_interior}.
+The sharp interior lower bound is independently kernel-checked
+without Berry--Esseen. Split the centered tilted categorical law
+into a fair coin on two distinct scores of positive mass and a
+residual law. Conditional on the marks, the total score is an
+affine function of the number of heads among active coins.
+Hoeffding's bound gives a set of marks of probability at least
+one half where the number of active coins is linear in $n$ and
+the conditional mean is within a constant times $\sqrt n$ of zero.
+Rounding the count that makes this affine score zero upward
+puts the score in a fixed positive interval, and the resulting
+head count is within a constant times the square root of the
+number of coins from its mean. The central binomial mass lower
+bound (from Stirling) is at least a constant over $\sqrt{n+1}$.
+Averaging over the good marks proves the local interval lower
+bound. The same fair-coin decomposition proves the upper
+interval bound by bounding the maximal binomial atom.
+See \LeanProof{ExactMLIntervalLower}{finite_iid_interval_lower},
+\LeanProof{ExactMLIntervalUpper}{finite_iid_interval_upper}, and
+\LeanProof{ExactMLSharpLower}{interior_pair_lower}.
+Combining the two bounds over the complete finite family of
+distinct full-support laws is kernel-checked in
+\LeanProof{ExactMLSharpLower}{full_support_family_order}.
+The support-sensitive classification is also fully kernel-checked:
+\LeanProof{ExactMLSharpSupport}{negative_drift_pair_order}
+covers the interior case with arbitrary zero masses, and
+\LeanProof{ExactMLBoundaryLimit}{zero_drift_limit} and
+\LeanProof{ExactMLBoundaryLimit}{positive_drift_limit}
+give the two boundary limits. The finite-family alternatives are
+\LeanProof{ExactMLFamilySharp}{family_zero},
+\LeanProof{ExactMLFamilySharp}{family_boundary_order}, and
+\LeanProof{ExactMLFamilySharp}{family_interior_order}.
+The direct known-length genome specialization, valid at all
+substitution probabilities $0\le\varepsilon\le1$ (including
+the clean model at zero), is
+\LeanProof{ExactMLFamilySharp}{noisy_failure_classification};
+\LeanProof{ExactMLFamilySharp}{clean_failure_eq} identifies its
+zero-noise error with the original clean strict-ML probability.
+The formal proof uses the ordinary central limit theorem only for the
+zero-drift limit, not a Berry--Esseen assumption.
+
 \begin{remark}[Exact finite-$n$ sample size for one explicit family]
 \label{rem:minimax-sample-size}
 The union bounds above are sufficient, not tight. For the single explicit
@@ -234,19 +393,32 @@ a switch to Question~A's restricted posterior, and it becomes informative
 only after bounding the denominator and the pairwise affinities.
 
 
-\subsection{Quantitative proof of noisy exponential recovery}
+\subsection{An explicit finite-sample noisy error bound}
 \label{app:noisy-bound-proof}
 
-For Theorem~\ref{thm:noisy-decay}, write $\lambda=1-4\varepsilon/3$,
-$J$ for the all-ones nucleotide matrix, and $c_\varepsilon(G,L)$
-for the exponent defined in Section~\ref{sec:noisy-reads}.
+The following conservative guarantee is useful when the exact
+base is unavailable. Unlike the sharp fixed-truth order, it has
+fully explicit constants.
+
+\begin{proposition}[Explicit finite-sample noisy error bound]
+\label{prop:noisy-explicit-bound}
+Let $2\le L\le G=|S|$, $0\le\varepsilon\le1$,
+$\varepsilon\ne3/4$, and $N(\spec_L(S))=1$. Set
+\[
+ c_\varepsilon(G,L)=\frac{(1-4\varepsilon/3)^{2L}}{2G^2}.
+\]
+For every $n\ge1$, $e_n\le\min\{1,4^G e^{-nc_\varepsilon(G,L)}\}$.
+If identifiability fails or $\varepsilon=3/4$, then $e_n=1$.
+\end{proposition}
+Write $\lambda=1-4\varepsilon/3$ and $J$ for the all-ones
+nucleotide matrix.
 The signed inverse of the single-nucleotide channel has the
 symmetric-channel parameter $\eta=-\varepsilon/\lambda$:
 composition has parameter $\varepsilon+\eta-4\varepsilon\eta/3=0$.
 This is a linear inverse on signed masses, not a probabilistic
 sequencing experiment.
 
-\begin{proof}[Quantitative proof of Theorem~\ref{thm:noisy-decay}]
+\begin{proof}
 Let $P=q_{S,\varepsilon}$ and $Q=q_{D,\varepsilon}$, and let
 $\rho(P,Q)=\sum_y\sqrt{P(y)Q(y)}$ denote their Hellinger
 affinity. The inverse channel admits a bounded coordinate
@@ -293,7 +465,7 @@ multiset likelihood.
 In the singular or nonsingleton case a fixed nonrotation
 has the same noisy law as the truth. It ties on every
 possible sample. The quantitative estimate and this converse
-are kernel-checked in \LeanProof{MainResults}{noisy_decay_rate}.
+are kernel-checked in \LeanProof{Headlines}{noisy_explicit_failure_bound}.
 The inverse-statistic inequality is verified in
 \LeanProof{NoisyRecovery}{coordinate_gap_bound}.
 \end{proof}
@@ -301,7 +473,7 @@ The inverse-statistic inequality is verified in
 \subsection{Auxiliary noisy-read rate refinements}
 \label{app:noisy-exponent}
 
-We retain quantitative refinements of the three principal noisy-read
+We give additional quantitative refinements of the principal noisy-read
 theorems in Section~\ref{sec:noisy-reads}. Here $F_n$ is the wrong tie-or-win
 event at known length, $G=|S|$, $\lambda=1-4\varepsilon/3$, and
 $c_\varepsilon(G,L)=\lambda^{2L}/(2G^2)$.
@@ -414,7 +586,7 @@ stays bounded, the affinity of the sample laws stays bounded
 away from zero, precluding simultaneous vanishing error
 under both hypotheses. This is a pairwise statement, not a
 growing-genome coverage threshold. The derivation is an
-analytical refinement of Theorem~\ref{thm:noisy-decay};
+analytical refinement of Proposition~\ref{prop:noisy-explicit-bound};
 the general degree-dependent asymptotics have not been
 formalized in Lean.
 \statusline{\ClaimStatus{noisy-degree-rate}.}

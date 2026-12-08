@@ -201,53 +201,86 @@ nonattainment results do not follow by injectivity alone; in particular,
 for $0<\varepsilon<1$ all candidate read laws have full support, so the
 error-free support and unseen-read arguments no longer apply.
 
-\subsection{How quickly do additional noisy reads help?}
+\subsection{Sharp asymptotic error under substitution noise}
 
-Write $F_n$ for the event that at least one same-length
-nonrotation ties or beats the truth in exact ML after
-$n$ independent noisy reads. Define
-\[
- c_\varepsilon(G,L)=
-    \frac{(1-4\varepsilon/3)^{2L}}{2G^2}.
-\]
-This is a conservative uniform exponent, based on distinguishing
-a complete length-$L$ read. The next result bounds failure against
-the entire known-length candidate class; it does not assert that the
-actual error exponent decreases with read length.
+Let $e_n=\Pr_{S,\varepsilon}(F_n)$ be strict ML failure against all
+incorrect same-length rotation classes, with ties counted as failure.
+Define $b_*$ exactly as in Section~\ref{sec:clean-sharp-error}, now
+using the noisy true and competitor read laws. At interior substitution
+rates every read has positive probability, so distinct laws fall into
+the interior case of the support-sensitive classification.
 
-\begin{theorem}[Noise-dependent exponential ML recovery]
+\begin{theorem}[Sharp noisy maximum-likelihood recovery]
 \label{thm:noisy-decay}
-Fix $S$, $2\le L\le G=|S|$, and $0\le\varepsilon\le1$.
-If $\varepsilon\ne3/4$ and $N(\spec_L(S))=1$, then for every
-$n\ge1$,
+Fix the circular genome $S$ of known length $G$, read length $L$,
+and substitution probability $0\le\varepsilon\le1$.
+If $\varepsilon\ne3/4$ and $N(\spec_L(S))=1$, then
+$0\le b_*<1$ and $\lim_{n\to\infty}e_n^{1/n}=b_*$.
+For $0<\varepsilon<1$ under these conditions,
 \[
- \Pr_{S,\varepsilon}(F_n)
-       \le \min\{1,\,4^G\exp(-n c_\varepsilon(G,L))\}.
+                  \boxed{e_n=\Theta\!\left(\frac{b_*^n}{\sqrt n}\right)}.
 \]
-The exponent is strictly positive for every fixed nonsingular
-rate. If either condition fails, $\Pr_{S,\varepsilon}(F_n)=1$
-for every $n$. Hence the two conditions are also necessary
-and sufficient for exponentially reliable strict ML recovery.
+The constants may depend on $S,L,\varepsilon$, but not on $n$.
+At $\varepsilon=0$ or $1$ the three support-sensitive regimes of
+Theorem~\ref{thm:clean-sharp-error} apply, using the corresponding read
+laws. If the fibre is not a singleton or $\varepsilon=3/4$, then
+$e_n=1$ for every positive $n$.
 \end{theorem}
 \begin{proof}
-By Theorem~\ref{thm:noisy-population-unique}, every incorrect
-rotation class has a different noisy read distribution whenever
-the two conditions hold. There are finitely many candidates of
-the known length, so the finite-family likelihood bound
-(Theorem~\ref{thm:finite-recovery}) gives exponential recovery.
-The explicit exponent follows from a quantitative bound on
-the separation of those distributions, proved in
-Appendix~\ref{app:noisy-bound-proof}. If either condition fails,
-a nonrotational candidate has the same read law and hence ties
-the truth on every sample.
-See \LeanProof{MainResults}{noisy_decay_rate}.
+By Theorem~\ref{thm:noisy-population-unique}, the informative
+channel preserves identifiability. Full support at interior rates
+and the strict negativity of the mean log likelihood ratio for
+distinct normalized laws imply that every competitor is interior.
+Proposition~\ref{prop:sharp-prefactor} gives the matching bounds.
+At the endpoints its general support-sensitive classification
+applies without a full-support assumption.
+A nonrotation of equal noisy law ties on every sample in the
+nonidentifiable cases. The principal statements are kernel-checked in
+\LeanProof{MainResults}{noisy_decay_rate},
+\LeanProof{MainResults}{noisy_failure_base_lt_one},
+\LeanProof{MainResults}{noisy_error_classification},
+\LeanProof{MainResults}{noisy_failure_root}, and
+\LeanProof{MainResults}{noisy_nonidentifiability}.
 \end{proof}
 
-For every fixed informative rate, the exponential recovery guarantee
-survives under the same structural condition. The exact asymptotic
-failure exponent is characterized by the moment base in
-\LeanProof{NoisyRecovery}{exact_failure_base}
-(Appendix~\ref{app:noisy-exponent}).
+For an explicit finite-sample guarantee that does not require
+computing $b_*$ or its prefactor, see
+Proposition~\ref{prop:noisy-explicit-bound} in
+Appendix~\ref{app:noisy-bound-proof}. The exact tilted identity
+(Remark~\ref{rem:exact-tilt-formula}) gives a finite-sample pairwise
+probability, not just its asymptotic order.
+
+\begin{proposition}[Strict error can increase with an additional noisy read]
+\label{prop:noisy-nonmonotone}
+For the circular truth $\texttt{AC}$, known length $G=2$, read length
+$L=2$, and substitution probability $\varepsilon=1/10$,
+the clean spectrum fibre is a singleton. Nevertheless, against the
+complete same-length family, the strict ML failure probabilities are
+\[
+  F_1=\frac{17}{90},\qquad
+  F_2=\frac{2771}{8100}>F_1.
+\]
+\end{proposition}
+\begin{proof}
+At this noise rate, each single-position channel probability is
+$27/30$ or $1/30$. The probability of each length-two read is
+therefore an integer divided by $1800$, obtained by summing the
+two products of channel numerators over the two possible starts.
+For an ordered sample, exact likelihood ranking is ranking of
+products of these integers; the multinomial factor cancels.
+Enumerating the $16$ possible length-two DNA spellings, excluding
+the two rotations of $\texttt{AC}$, and the $16^n$ possible
+ordered samples gives the failure numerators $340$ and $1108400$
+at $n=1,2$, with respective denominators $1800$ and $1800^2$.
+The enumeration, its completeness in the actual genome model,
+and the singleton fibre are kernel-checked in
+\LeanProof{NoisyACExactRisk517}{error_one},
+\LeanProof{NoisyACExactRisk517}{error_two}, and
+\LeanProof{NoisyACExactRisk517}{identifiable}.
+\end{proof}
+This is a per-truth strict error statement, including ties; it
+does not contradict monotonicity of optimal prior-averaged
+success.
 
 \subsection{How much information does noise destroy?}
 \label{sec:noisy-local-information}
@@ -296,7 +329,7 @@ affinity, gives
        \ge \frac{|\lambda|^{2d}}{2G^2}.
 \]
 Thus for an identifiable truth the uniform failure bound of
-Theorem~\ref{thm:noisy-decay} also holds with $L$ in the exponent
+Proposition~\ref{prop:noisy-explicit-bound} also holds with $L$ in the exponent
 replaced by $d_*=\max_{D\not\sim S,\ |D|=G}d(S,D;L)$.
 This is a paper-level consequence of the existing bound;
 the original length-$L$ guarantee is the kernel-checked one.
