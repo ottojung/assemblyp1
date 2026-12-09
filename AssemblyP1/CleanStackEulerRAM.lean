@@ -178,5 +178,102 @@ theorem push_runs {w : ℕ} (s : State w) (base sp value : ℕ)
     exact huBits
   exact ⟨t, hrun, hinc, hmem, hframe, ht0, ht2, ht6, hbits⟩
 
+/-- Fixed pop block: `sp := sp - 1`, compute `base + sp`, then load that
+cell into register 2. Registers: 0=base, 1=sp/index, 2=loaded value,
+5=address scratch, 6=constant 1. Register 31 (driver scratch base) is
+never written. -/
+def popCode : List Instr :=
+  [.bin .sub 1 1 6] ++ CleanRAMArrayWrite.addrCode ++ [.load 2 5]
+
+/-- One genuine pop step: the block runs in 7 machine steps, decrements the
+stack pointer, loads the cell it now points at, leaves memory unchanged, and
+preserves the base, constant and register 31. -/
+theorem pop_runs {w : ℕ} (s : State w) (base sp : ℕ)
+    (_hsp : 0 < sp)
+    (hwAddr : base + (sp - 1) < 2 ^ w)
+    (h0 : regVal s 0 = base) (h1 : regVal s 1 = sp)
+    (h6 : regVal s 6 = 1) :
+    ∃ t, Runs (block popCode) s t 7 ∧
+      regVal t 1 = sp - 1 ∧
+      regVal t 2 = (s.mem (encode w (base + (sp - 1)))).val ∧
+      t.mem = s.mem ∧
+      regVal t 0 = base ∧ regVal t 6 = 1 ∧
+      regVal t 31 = regVal s 31 ∧
+      t.bits = s.bits := by
+  let u0 := execBlock [.bin .sub 1 1 6] s
+  let u := execBlock CleanRAMArrayWrite.addrCode u0
+  let t := execBlock popCode s
+  have hrun : Runs (block popCode) s t 7 := by
+    simpa [t, popCode, CleanRAMArrayWrite.addrCode] using (block_runs popCode s)
+  have hu0_1 : regVal u0 1 = sp - 1 := by
+    change (CleanRAMArithmetic.sub (s.get 1) (s.get 6)).val = sp - 1
+    rw [sub_exact]
+    change regVal s 1 - regVal s 6 = sp - 1
+    rw [h1, h6]
+  have hu0_0 : regVal u0 0 = base := by
+    change regVal (s.put 1 (Bin.sub.eval (s.get 1) (s.get 6))) 0 = base
+    rw [at_put_other _ _ _ _ (by decide)]
+    exact h0
+  have hu0_6 : regVal u0 6 = 1 := by
+    change regVal (s.put 1 (Bin.sub.eval (s.get 1) (s.get 6))) 6 = 1
+    rw [at_put_other _ _ _ _ (by decide)]
+    exact h6
+  have hu_1 : regVal u 1 = sp - 1 := by
+    change regVal (u0.put 5 (Bin.add.eval (u0.get 0) (u0.get 1))) 1 = sp - 1
+    rw [at_put_other _ _ _ _ (by decide)]
+    exact hu0_1
+  have hu_5 : regVal u 5 = base + (sp - 1) := by
+    change (CleanRAMArithmetic.add (u0.get 0) (u0.get 1)).val = _
+    rw [add_exact _ _ (by
+      change regVal u0 0 + regVal u0 1 < 2 ^ w
+      rw [hu0_0, hu0_1]
+      exact hwAddr)]
+    change regVal u0 0 + regVal u0 1 = _
+    rw [hu0_0, hu0_1]
+  have haddr : u.get 5 = encode w (base + (sp - 1)) :=
+    Fin.ext (hu_5.trans (encode_exact _ _ hwAddr).symm)
+  have ht_eq : t = (Instr.load 2 5).exec u := by
+    simp [t, u, u0, popCode, execBlock, List.foldl_append]
+  have hval : regVal t 2 = (s.mem (encode w (base + (sp - 1)))).val := by
+    rw [ht_eq]
+    change (u.mem (u.get 5)).val = _
+    rw [haddr]
+    rfl
+  have hmem : t.mem = s.mem := by
+    rw [ht_eq]
+    rfl
+  have hsp1 : regVal t 1 = sp - 1 := by
+    rw [ht_eq]
+    change regVal (u.put 2 (u.mem (u.get 5))) 1 = sp - 1
+    rw [at_put_other _ _ _ _ (by decide)]
+    exact hu_1
+  have ht0 : regVal t 0 = base := by
+    rw [ht_eq]
+    change regVal (u.put 2 (u.mem (u.get 5))) 0 = base
+    rw [at_put_other _ _ _ _ (by decide)]
+    change regVal (u0.put 5 (Bin.add.eval (u0.get 0) (u0.get 1))) 0 = base
+    rw [at_put_other _ _ _ _ (by decide)]
+    exact hu0_0
+  have ht6 : regVal t 6 = 1 := by
+    rw [ht_eq]
+    change regVal (u.put 2 (u.mem (u.get 5))) 6 = 1
+    rw [at_put_other _ _ _ _ (by decide)]
+    change regVal (u0.put 5 (Bin.add.eval (u0.get 0) (u0.get 1))) 6 = 1
+    rw [at_put_other _ _ _ _ (by decide)]
+    exact hu0_6
+  have h31 : regVal t 31 = regVal s 31 := by
+    rw [ht_eq]
+    change regVal (u.put 2 (u.mem (u.get 5))) 31 = regVal s 31
+    rw [at_put_other _ _ _ _ (by decide)]
+    change regVal (u0.put 5 (Bin.add.eval (u0.get 0) (u0.get 1))) 31 = regVal s 31
+    rw [at_put_other _ _ _ _ (by decide)]
+    change regVal (s.put 1 (Bin.sub.eval (s.get 1) (s.get 6))) 31 = regVal s 31
+    rw [at_put_other _ _ _ _ (by decide)]
+  have hbits : t.bits = s.bits := by
+    rw [ht_eq]
+    rfl
+  exact ⟨t, hrun, hsp1, hval, hmem, ht0, ht6, h31, hbits⟩
+
 #print axioms push_runs
+#print axioms pop_runs
 end AssemblyP1.CleanStackEulerRAM
