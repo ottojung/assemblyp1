@@ -115,6 +115,36 @@ theorem pair_budget_linear (L n t budget c : ℕ) (hL : 2≤L)
     _ ≤ 32*n*((67+c)*L)+16*(32*n)+18*n+1 := by omega
     _ ≤ (32*(67+c)+530)*n*L+1 := by nlinarith
 
+/-- The entire pair controller on the actual input prefix, with the
+source-level nearList fold and the linear aggregate budget. The driver
+must supply the initialized guard registers and a genuine evaluator. -/
+theorem near_source_runs {w L : ℕ} {A : Type} (P : State w → A → Prop)
+    (n t dst : ℕ) (step : A → DNAGenome → A) (eval : Code) (budget c : ℕ)
+    (hP : PairStable P) (hplace : CleanRAMNearAttempt.PlacementStable P dst L)
+    (heval : EvalAll (L:=L) P (nearRmax L n t) dst (sigmaStep step) eval budget)
+    (hL : 2≤L) (hw : 4≤2^w) (hf : 2*L+1<2^w) (hdst : dst+2*L<2^w)
+    (hg : nearQ t*2≤n/3) (hb : budget≤c*L)
+    (s : State w) (a : A) (base : ℕ) (x : Fin (n/3) → DNARead L)
+    (hfit : base+2*L*nearQ t+L<2^w)
+    (hsep : base+2*L*nearQ t ≤ dst ∨ dst+2*L ≤ base)
+    (hr : PairReady s base dst L (nearRmax L n t) (nearQ t))
+    (hmem : ∀ i : Fin (n/3), ReadAt s (base+i.val*L) (x i))
+    (hI : P s a) :
+    ∃ u k,Runs (pairsCode eval) s u k ∧
+      P u ((nearList L n t x).foldl step a) ∧
+      k≤(32*(67+c)+530)*n*L+1 := by
+  let ps := pairList L (n/3) (nearQ t) x hg
+  have hlen : ps.length=nearQ t := pairList_length _ _ _ _ _
+  have hcap : nearRmax L n t≤L := (Nat.min_le_left _ _).trans (Nat.div_le_self _ _)
+  obtain ⟨u,k,hu,hout,_,hk⟩ := pairs_runs P (nearRmax L n t) dst
+    (sigmaStep step) eval budget hP hplace heval hw hf hdst hcap s a base ps
+    (by rwa [hlen]) (by rwa [hlen]) (by rwa [hlen])
+    (input_pairs s base x hg hmem) hI
+  rw [hlen] at hk
+  refine ⟨u,k,hu,?_,hk.trans (pair_budget_linear L n t budget c hL hg hb)⟩
+  exact (nearList_fold L n t x hg step a) ▸ hout
+
+#print axioms near_source_runs
 #print axioms input_pairs
 #print axioms nearList_fold
 #print axioms pair_budget_linear
