@@ -131,6 +131,51 @@ theorem signedSub_exact {w : ℕ} (a b : Signed w)
   rw [negate_exact,←sub_eq_add_neg]
   exact h
 
+/-- Signed multiplication uses a sign test and one word product. -/
+def signedMul {w : ℕ} (a b : Signed w) : Signed w :=
+  ⟨a.negative != b.negative,mul a.magnitude b.magnitude⟩
+
+theorem signedMul_exact {w : ℕ} (a b : Signed w)
+    (h : |value a*value b|<(2^w:ℕ)) :
+    value (signedMul a b)=value a*value b := by
+  rcases a with ⟨sa,a⟩
+  rcases b with ⟨sb,b⟩
+  have hv : |value (⟨sa,a⟩ : Signed w)|=(a.val:ℤ) := by
+    cases sa <;> simp [value,abs_of_nonneg (by positivity : (0:ℤ)≤a.val)]
+  have hw : |value (⟨sb,b⟩ : Signed w)|=(b.val:ℤ) := by
+    cases sb <;> simp [value,abs_of_nonneg (by positivity : (0:ℤ)≤b.val)]
+  rw [abs_mul,hv,hw] at h
+  have hab : a.val*b.val<2^w := by exact_mod_cast h
+  cases sa <;> cases sb <;> simp [signedMul,value,mul_exact _ _ hab]
+
+/-- A sign-magnitude comparison treats either encoding of zero as zero. -/
+def signedLT {w : ℕ} (a b : Signed w) : Bool :=
+  if a.negative then
+    if b.negative then decide (b.magnitude.val<a.magnitude.val)
+    else decide ((0:ℕ)<a.magnitude.val ∨ (0:ℕ)<b.magnitude.val)
+  else
+    if b.negative then false
+    else decide (a.magnitude.val<b.magnitude.val)
+
+theorem signedLT_exact {w : ℕ} (a b : Signed w) :
+    signedLT a b=true ↔ value a<value b := by
+  rcases a with ⟨sa,a⟩
+  rcases b with ⟨sb,b⟩
+  cases sa <;> cases sb
+  · change decide (a.val<b.val)=true ↔ (a.val:ℤ)<b.val
+    simp only [decide_eq_true_eq]
+    omega
+  · change false=true ↔ (a.val:ℤ)< -(b.val:ℤ)
+    constructor
+    · intro h; contradiction
+    · intro h; omega
+  · change decide ((0:ℕ)<a.val ∨ (0:ℕ)<b.val)=true ↔ -(a.val:ℤ)<b.val
+    simp only [decide_eq_true_eq]
+    omega
+  · change decide (b.val<a.val)=true ↔ -(a.val:ℤ)< -(b.val:ℤ)
+    simp only [decide_eq_true_eq]
+    omega
+
 /-- A magnitude bound suffices for representation, including zero. -/
 def encodeSigned (w : ℕ) (z : ℤ) : Signed w :=
   ⟨decide (z<0),encode w z.natAbs⟩
@@ -196,6 +241,8 @@ theorem filter_bound_fit (n L : ℕ) (hL : 2≤L) :
 #print axioms mul_exact
 #print axioms signedAdd_exact
 #print axioms signedSub_exact
+#print axioms signedMul_exact
+#print axioms signedLT_exact
 #print axioms encodeSigned_exact
 #print axioms table_products_fit
 #print axioms filter_bound_fit
