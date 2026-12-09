@@ -1,4 +1,5 @@
 import AssemblyP1.CleanRAMGraphBalance
+import AssemblyP1.CleanArrayFlow
 
 /-!
 # Shifted natural encoding for the signed graph balance update
@@ -22,7 +23,7 @@ set_option maxHeartbeats 800000
 namespace AssemblyP1.CleanSignedBalanceOffset
 
 open CleanRAMMachine CleanRAMArithmetic CleanRAMGraphBalance CleanArrayBalance
-open CleanRAMSparseAccum
+open CleanRAMSparseAccum CleanArrayFold CleanArrayFlow
 
 /-! ## Shifted encoding -/
 
@@ -181,6 +182,92 @@ theorem shift_actual_fits (n L h : ℕ) (hL : 2 ≤ L) (hh : h ≤ n) (vi : ℤ)
       omega
     rw [← hshift] at h1
     exact_mod_cast h1
+
+/-- Shifted memory relation at both endpoints and a frame determine the
+shifted relation for the whole array after one `updateTwo`. -/
+theorem shift_mem_updateTwo {w M : ℕ} (s t : State w) (a : Array ℤ)
+    (i j : Fin a.size) (wt : ℤ) (hsize : a.size ≤ 2^w)
+    (hmem : ∀ v : Fin a.size,
+      s.mem (encode w v.val) = encode w (shift M a[v.val]!))
+    (hti : t.mem (encode w i.val) =
+      encode w (shift M ((updateTwo a i j wt)[i.val]!)))
+    (htj : t.mem (encode w j.val) =
+      encode w (shift M ((updateTwo a i j wt)[j.val]!)))
+    (hframe : ∀ addr, addr ≠ encode w i.val → addr ≠ encode w j.val →
+      t.mem addr = s.mem addr) :
+    ∀ v : Fin a.size,
+      t.mem (encode w v.val) =
+        encode w (shift M ((updateTwo a i j wt)[v.val]!)) := by
+  intro v
+  by_cases hvi : v = i
+  · subst v; exact hti
+  · by_cases hvj : v = j
+    · subst v; exact htj
+    · have hnei : encode w v.val ≠ encode w i.val := by
+        intro hc
+        exact hvi (Fin.ext (by
+          have := congrArg Fin.val hc
+          rwa [encode_exact _ _ (lt_of_lt_of_le v.isLt hsize),
+            encode_exact _ _ (lt_of_lt_of_le i.isLt hsize)] at this))
+      have hnej : encode w v.val ≠ encode w j.val := by
+        intro hc
+        exact hvj (Fin.ext (by
+          have := congrArg Fin.val hc
+          rwa [encode_exact _ _ (lt_of_lt_of_le v.isLt hsize),
+            encode_exact _ _ (lt_of_lt_of_le j.isLt hsize)] at this))
+      rw [hframe _ hnei hnej, hmem v]
+      congr 1
+      rw [getElem!_pos (updateTwo a i j wt) v.val (by rw [size_updateTwo]; exact v.isLt),
+        getElem!_pos a v.val v.isLt]
+      exact congrArg (shift M) (get_updateTwo_other a i j v wt hvi hvj).symm
+
+/-- One fold step: endpoint invariants plus the prefix and weight bounds
+give the invariant, the strengthened prefix bound and the frame for the
+`updateTwo` result. -/
+theorem step_invariant {w : ℕ} (s t : State w) (a : Array ℤ)
+    (i j : Fin a.size) (wt : ℤ) (M k h : ℕ) (hsize : a.size ≤ 2^w)
+    (hmem : ∀ v : Fin a.size,
+      s.mem (encode w v.val) = encode w (shift M a[v.val]!))
+    (hti : t.mem (encode w i.val) =
+      encode w (shift M ((updateTwo a i j wt)[i.val]!)))
+    (htj : t.mem (encode w j.val) =
+      encode w (shift M ((updateTwo a i j wt)[j.val]!)))
+    (hframe : ∀ addr, addr ≠ encode w i.val → addr ≠ encode w j.val →
+      t.mem addr = s.mem addr)
+    (hbound : ∀ v : Fin a.size, |a[v.val]!| ≤ ((k*h : ℕ) : ℤ))
+    (hwt : wt ≤ (h : ℤ)) (hwt0 : 0 ≤ wt) :
+    (∀ v : Fin a.size, t.mem (encode w v.val) =
+      encode w (shift M ((updateTwo a i j wt)[v.val]!))) ∧
+    (∀ v : Fin a.size, |(updateTwo a i j wt)[v.val]!| ≤ (((k+1)*h : ℕ) : ℤ)) ∧
+    (∀ addr, addr ≠ encode w i.val → addr ≠ encode w j.val →
+      t.mem addr = s.mem addr) := by
+  refine ⟨shift_mem_updateTwo s t a i j wt hsize hmem hti htj hframe, ?_, hframe⟩
+  intro v
+  have hvw := updateTwo_at a i j v wt
+  have hv := hbound v
+  have hnonneg : (0 : ℤ) ≤ (h : ℤ) := by exact_mod_cast Nat.zero_le h
+  have habs : |wt| ≤ (h : ℤ) := abs_le.mpr ⟨by linarith, hwt⟩
+  have hterm : |(if i = v then wt else 0) - (if j = v then wt else 0)| ≤ (h : ℤ) := by
+    by_cases hi : i = v <;> by_cases hj : j = v
+    · simp only [hi, hj, ite_true, sub_self, abs_zero]
+      exact_mod_cast Nat.zero_le h
+    · simp only [hi, hj, ite_true, ite_false, sub_zero]
+      exact habs
+    · simp only [hi, hj, ite_true, ite_false, zero_sub]
+      rw [abs_neg]
+      exact habs
+    · simp only [hi, hj, ite_false, sub_self, abs_zero]
+      exact_mod_cast Nat.zero_le h
+  have hcast : (((k+1)*h : ℕ) : ℤ) = ((k*h : ℕ) : ℤ) + (h : ℤ) := by
+    push_cast; ring
+  have hgroup : a[v.val]! + (if i = v then wt else 0) - (if j = v then wt else 0)
+      = a[v.val]! + ((if i = v then wt else 0) - (if j = v then wt else 0)) := by
+    ring
+  rw [hvw, hgroup, hcast]
+  exact (abs_add_le _ _).trans (add_le_add hv hterm)
+
+#print axioms shift_mem_updateTwo
+#print axioms step_invariant
 
 #print axioms shift_eq
 #print axioms shift_add
