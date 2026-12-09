@@ -59,3 +59,8 @@ which have not been accepted unless independently checked and integrated.
 
 No noisy model work, estimator or objective changes, manuscript work,
 or merge into main. Keep the clean operational gate open.
+
+Final addition: CleanSuffixRAMWalk proves the encoded row read and exact
+single-store refinement of setTransA, with unchanged other fields/rows.
+The full suffix walk/redirect loop is still open. The strict build now
+passes 9655 jobs with standard axioms only.
