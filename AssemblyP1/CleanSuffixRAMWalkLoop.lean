@@ -268,7 +268,7 @@ theorem body_stop (s : CleanRAMMachine.State w) (a : Arr N) (p _cur : Fin N) (c 
     (htwo : regVal s rTwo = 2) :
     ∃ t k, Runs body s t k ∧ t.mem = memOf a ∧ regVal t rP = p.val ∧
       regVal t rCnt = cnt ∧ regVal t rFuel = 0 ∧
-      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ k ≤ 14 := by
+      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ t.bits = s.bits ∧ k ≤ 14 := by
   let t1 := execBlock readNext s
   have hspec := readNext_spec (w:=w) (N:=N) s a p c hN hmem hp hc hstride htwo
   have htmp : regVal t1 rTmp = optVal ((a.get p).next c) := hspec.2.2.1
@@ -289,7 +289,7 @@ theorem body_stop (s : CleanRAMMachine.State w) (a : Arr N) (p _cur : Fin N) (c 
   have hbody : Runs body s t2 12 := by
     change Runs (.seq (block readNext) (.branch rTmp stopCase (.branch rP stepCase zeroCase))) s t2 (1 + 9 + 2)
     exact Runs.seq hread hbranch
-  refine ⟨t2, 12, hbody, ?_, ?_, ?_, ?_, ?_, by decide⟩
+  refine ⟨t2, 12, hbody, ?_, ?_, ?_, ?_, ?_, ?_, by decide⟩
   · rw [show t2.mem = t1.mem from rfl, hmem1, hmem]
   · simpa [t2, Instr.exec, at_put_other] using hp1
   · rw [show regVal t2 rCnt = regVal t1 rCnt from at_put_other _ _ _ _ (by decide)]
@@ -303,6 +303,7 @@ theorem body_stop (s : CleanRAMMachine.State w) (a : Arr N) (p _cur : Fin N) (c 
     rw [show regVal t1 (31 : Reg) = regVal s (31 : Reg) from by
       simp only [t1, readNext, execBlock, List.foldl, Instr.exec]
       repeat rw [at_put_other _ _ _ _ (by decide)]]
+  · exact rfl
 
 
 /-! ## What is checked / what remains

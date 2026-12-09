@@ -49,7 +49,7 @@ theorem body_zero (s : CleanRAMMachine.State w) (a : Arr N) (p : Fin N) (cur : F
     (hstride : regVal s rStride = rowStride) :
     ∃ t k, Runs body s t k ∧ t.mem = memOf (setTransA a p c cur) ∧
       regVal t rP = 0 ∧ regVal t rCnt = cnt + 1 ∧ regVal t rFuel = 0 ∧
-      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ k = 19 := by
+      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ t.bits = s.bits ∧ k = 19 := by
   subst hp
   have hcur_lt : cur.val + 1 < 2 ^ w := by
     have h1 := N_lt hN
@@ -125,7 +125,7 @@ theorem body_zero (s : CleanRAMMachine.State w) (a : Arr N) (p : Fin N) (cur : F
     rw [hmem2, hmem1', htmp2_enc, hcur1_enc,
       show rowStride * 0 + 2 + c.val = rowStride * (0 : Fin N).val + (2 + c.val) by simp]
     exact memOf_write_next a 0 c cur hN
-  exact ⟨t2, 19, hbody, hmem_final, hP2, hcnt2, hfuel2, h31, rfl⟩
+  exact ⟨t2, 19, hbody, hmem_final, hP2, hcnt2, hfuel2, h31, rfl, rfl⟩
 
 #print axioms body_zero
 #print axioms readNext_r31

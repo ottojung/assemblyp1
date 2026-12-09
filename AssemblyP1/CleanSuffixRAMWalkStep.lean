@@ -45,7 +45,7 @@ theorem body_step (s : CleanRAMMachine.State w) (a : Arr N) (p cur : Fin N)
       regVal t rFuel = f ∧ regVal t rCur = cur.val ∧
       regVal t rCur1 = cur.val + 1 ∧ regVal t rC = c.val ∧
       regVal t rOne = 1 ∧ regVal t rTwo = 2 ∧ regVal t rStride = rowStride ∧
-      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ k = 25 := by
+      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ t.bits = s.bits ∧ k = 25 := by
   have hNlt := N_lt hN
   have hpv : p.val ≠ 0 := fun h => hp (Fin.ext (by rw [h]; rfl))
   have hcur_lt : cur.val + 1 < 2 ^ w := by
@@ -179,14 +179,15 @@ theorem body_step (s : CleanRAMMachine.State w) (a : Arr N) (p cur : Fin N)
       show rowStride * p.val + 2 + c.val = rowStride * p.val + (2 + c.val) by omega]
     exact memOf_write_next a p c cur hN
   exact ⟨t2, 25, hbody, hmem_final, hP2, hcnt2, hfuel2, hcur2, hcur1_2, hc2,
-    hone2, htwo2, hstride2, h31, rfl⟩
+    hone2, htwo2, hstride2, h31, rfl, rfl⟩
 
 /-! ## Fuel-indexed loop refinement -/
 
 /-- Complete walk loop. From a state satisfying the walk invariant, the fixed
 loop reaches a state whose memory is the final array, whose `p` and write
 count agree with `walkA`, with the fuel cleared. The charged time is bounded
-by `26*f + 1`, and register 31 (driver scratch base) is preserved. -/
+by `26*(K-cnt+1)+1` (writes remaining plus one), not by the fuel, and the bit
+tape is preserved. Register 31 (driver scratch base) is preserved. -/
 theorem walk_loop_runs (a : Arr N) (cur p : Fin N) (c : Fin 4) (f K cnt : ℕ)
     (s : CleanRAMMachine.State w) (aF : Arr N) (pF : Fin N)
     (hN : rowStride * N ≤ 2 ^ w)
@@ -200,7 +201,8 @@ theorem walk_loop_runs (a : Arr N) (cur p : Fin N) (c : Fin 4) (f K cnt : ℕ)
     (hwalk : walkA a cur c f p = (aF, pF, K - cnt)) :
     ∃ t k, Runs (.loop rFuel body) s t k ∧ t.mem = memOf aF ∧
       regVal t rP = pF.val ∧ regVal t rCnt = K ∧ regVal t rFuel = 0 ∧
-      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ k ≤ 26 * f + 1 := by
+      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ t.bits = s.bits ∧
+      k ≤ 26 * (K - cnt + 1) + 1 := by
   induction f generalizing a p cnt s with
   | zero =>
     simp only [walkA] at hwalk
@@ -208,7 +210,7 @@ theorem walk_loop_runs (a : Arr N) (cur p : Fin N) (c : Fin 4) (f K cnt : ℕ)
     have h2 : p = pF := congrArg (fun x : Arr N × Fin N × ℕ => x.2.1) hwalk
     have h3 : 0 = K - cnt := congrArg (fun x : Arr N × Fin N × ℕ => x.2.2) hwalk
     have hcntK : cnt = K := by omega
-    refine ⟨s, 1, Runs.done hfuel, ?_, ?_, ?_, hfuel, rfl, by omega⟩
+    refine ⟨s, 1, Runs.done hfuel, ?_, ?_, ?_, hfuel, rfl, rfl, by omega⟩
     · rw [← h1]; exact hmem
     · rw [← h2]; exact hp
     · rw [hcnt, hcntK]
@@ -226,14 +228,15 @@ theorem walk_loop_runs (a : Arr N) (cur p : Fin N) (c : Fin 4) (f K cnt : ℕ)
       have h2 : p = pF := congrArg (fun x : Arr N × Fin N × ℕ => x.2.1) hwalk
       have h3 : 0 = K - cnt := congrArg (fun x : Arr N × Fin N × ℕ => x.2.2) hwalk
       have hcntK : cnt = K := by omega
-      obtain ⟨t, k, hruns, hmem', hp', hcnt', hfuel', h31, hk⟩ :=
+      obtain ⟨t, k, hruns, hmem', hp', hcnt', hfuel', h31, hbits, hk⟩ :=
         body_stop s a p cur c cnt hN hnext_ne hmem hp hc hcnt hstride htwo
       refine ⟨t, 1 + k + 1, Runs.more hfuelne hruns (Runs.done hfuel'),
-        ?_, ?_, ?_, hfuel', ?_, ?_⟩
+        ?_, ?_, ?_, hfuel', ?_, ?_, ?_⟩
       · rw [← h1]; exact hmem'
       · rw [← h2]; exact hp'
       · rw [hcnt', hcntK]
       · exact h31
+      · exact hbits
       · omega
     | none =>
       by_cases hp0 : p = 0
@@ -246,15 +249,16 @@ theorem walk_loop_runs (a : Arr N) (cur p : Fin N) (c : Fin 4) (f K cnt : ℕ)
           congrArg (fun x : Arr N × Fin N × ℕ => x.2.2) hwalk
         have hcntK : cnt + 1 = K := by omega
         have hcnt_lt : cnt + 1 < 2 ^ w := by omega
-        obtain ⟨t, k, hruns, hmem', hp', hcnt', hfuel', h31, hk⟩ :=
+        obtain ⟨t, k, hruns, hmem', hp', hcnt', hfuel', h31, hbits, hk⟩ :=
           body_zero s a p cur c cnt hN hnext hp0 hmem hp hc hcur1 hcnt hcnt_lt
             hone htwo hstride
         refine ⟨t, 1 + k + 1, Runs.more hfuelne hruns (Runs.done hfuel'),
-          ?_, ?_, ?_, hfuel', ?_, ?_⟩
+          ?_, ?_, ?_, hfuel', ?_, ?_, ?_⟩
         · rw [← h1]; exact hmem'
         · rw [← h2]; exact hp'
         · rw [hcnt', hcntK]
         · exact h31
+        · exact hbits
         · omega
       · have hpne : p ≠ 0 := hp0
         rw [walkA_succ_of a cur p c f hnext hpne] at hwalk
@@ -266,7 +270,7 @@ theorem walk_loop_runs (a : Arr N) (cur p : Fin N) (c : Fin 4) (f K cnt : ℕ)
           simpa using this
         have hlt : cnt < K := by omega
         have hcnt_lt : cnt + 1 < 2 ^ w := by omega
-        obtain ⟨t2, k2, hruns2, hmem2, hP2, hcnt2, hfuel2, hcur2, hcur1_2, hC2, hOne2, hTwo2, hStride2, h31_2, hk2⟩ :=
+        obtain ⟨t2, k2, hruns2, hmem2, hP2, hcnt2, hfuel2, hcur2, hcur1_2, hC2, hOne2, hTwo2, hStride2, h31_2, hbits2, hk2⟩ :=
           body_step s a p cur c cnt f hN hnext hpne hmem hp hc hcur hcur1 hcnt
             hcnt_lt hfuel hone htwo hstride
         have htail : r = (aF, pF, K - cnt - 1) := walkA_tail r hwalkr
@@ -274,15 +278,18 @@ theorem walk_loop_runs (a : Arr N) (cur p : Fin N) (c : Fin 4) (f K cnt : ℕ)
             (aF, pF, K - (cnt + 1)) := by
           rw [← hr, htail]
           rw [show K - cnt - 1 = K - (cnt + 1) from by omega]
-        obtain ⟨t, k, hloop, hmemt, hPt, hcntt, hfuelt, h31t, hkt⟩ :=
+        obtain ⟨t, k, hloop, hmemt, hPt, hcntt, hfuelt, h31t, hbitst, hkt⟩ :=
           ih (setTransA a p c cur) (a.get p).link (cnt + 1) t2 hmem2 hP2 hC2
             hcur2 hcur1_2 hfuel2 hcnt2 hOne2 hTwo2 hStride2 (by omega) hwalk2
+        have hsub : K - (cnt + 1) + 1 = K - cnt := by omega
+        rw [hsub] at hkt
         refine ⟨t, 1 + k2 + k, Runs.more hfuelne hruns2 hloop,
-          ?_, ?_, ?_, hfuelt, ?_, ?_⟩
+          ?_, ?_, ?_, hfuelt, ?_, ?_, ?_⟩
         · exact hmemt
         · exact hPt
         · exact hcntt
         · rw [h31t, h31_2]
+        · rw [hbitst, hbits2]
         · omega
 
 #print axioms walk_loop_runs
