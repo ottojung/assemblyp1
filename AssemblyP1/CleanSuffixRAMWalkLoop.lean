@@ -1,7 +1,9 @@
 import AssemblyP1.CleanSuffixRAMWalk
 
 /-! Fixed suffix-walk code, with checked row read and existing-transition
-stop branch. Missing-transition writes and full loop refinement remain open.
+stop branch. The missing-transition writes are checked in
+`CleanSuffixRAMWalkRoot`/`CleanSuffixRAMWalkStep`, which also prove the
+fuel-indexed loop refinement `walk_loop_runs`.
 -/
 
 set_option autoImplicit false
@@ -265,7 +267,8 @@ theorem body_stop (s : CleanRAMMachine.State w) (a : Arr N) (p _cur : Fin N) (c 
     (hcnt : regVal s rCnt = cnt) (hstride : regVal s rStride = rowStride)
     (htwo : regVal s rTwo = 2) :
     ∃ t k, Runs body s t k ∧ t.mem = memOf a ∧ regVal t rP = p.val ∧
-      regVal t rCnt = cnt ∧ regVal t rFuel = 0 ∧ k ≤ 14 := by
+      regVal t rCnt = cnt ∧ regVal t rFuel = 0 ∧
+      regVal t (31 : Reg) = regVal s (31 : Reg) ∧ k ≤ 14 := by
   let t1 := execBlock readNext s
   have hspec := readNext_spec (w:=w) (N:=N) s a p c hN hmem hp hc hstride htwo
   have htmp : regVal t1 rTmp = optVal ((a.get p).next c) := hspec.2.2.1
@@ -286,7 +289,7 @@ theorem body_stop (s : CleanRAMMachine.State w) (a : Arr N) (p _cur : Fin N) (c 
   have hbody : Runs body s t2 12 := by
     change Runs (.seq (block readNext) (.branch rTmp stopCase (.branch rP stepCase zeroCase))) s t2 (1 + 9 + 2)
     exact Runs.seq hread hbranch
-  refine ⟨t2, 12, hbody, ?_, ?_, ?_, ?_, by decide⟩
+  refine ⟨t2, 12, hbody, ?_, ?_, ?_, ?_, ?_, by decide⟩
   · rw [show t2.mem = t1.mem from rfl, hmem1, hmem]
   · simpa [t2, Instr.exec, at_put_other] using hp1
   · rw [show regVal t2 rCnt = regVal t1 rCnt from at_put_other _ _ _ _ (by decide)]
@@ -295,6 +298,11 @@ theorem body_stop (s : CleanRAMMachine.State w) (a : Arr N) (p _cur : Fin N) (c 
     apply encode_exact
     have := eight_le hN
     omega
+  · rw [show regVal t2 (31 : Reg) = regVal t1 (31 : Reg) from
+      at_put_other _ _ _ _ (by decide)]
+    rw [show regVal t1 (31 : Reg) = regVal s (31 : Reg) from by
+      simp only [t1, readNext, execBlock, List.foldl, Instr.exec]
+      repeat rw [at_put_other _ _ _ _ (by decide)]]
 
 
 /-! ## What is checked / what remains
@@ -308,12 +316,11 @@ Checked here (no `sorryAx`):
 * `memOf_write_next` (imported from CleanSuffixRAMWalk.lean): one RAM
   store at the encoded transition slot equals `memOf (setTransA a p c cur)`.
 
-Remaining for a complete walkA loop (not claimed here): the missing-branch
-cases (store transition, count++, then either clear fuel at `p=0` or load
-link / update p / decrement fuel) and a fuel-indexed `Runs` induction over
-`body` / `.loop rFuel body` aligning the register+memory invariant with the
-actual `walkA` / `walkVisits` recursion.  Redirect is the same shape with an
-equality test on the loaded next slot.
+Remaining for the full suffix-walk family (not claimed here): redirect is
+the same shape with an equality test on the loaded next slot, and the
+relocation/frame, clone, append/threshold and circular-indexing steps are
+separate obligations. The driver composition around `code` (the `init`
+block) is also not yet combined with `walk_loop_runs`.
 -/
 
 #print axioms readNext_spec
