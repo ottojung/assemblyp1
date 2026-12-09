@@ -70,6 +70,9 @@ unbounded compositions. No arbitrary precision real logarithm is
 evaluated by the estimator. The actual log-loop numerators fit the
 word-width chosen above; the prefix and score bounds include rejected
 candidates. Allocation may be charged to the same bounded-record visits.
+CleanRAMCallSites.addresses_fit proves that even a schedule reserving
+64 words per charged visit plus one null address fits the chosen width;
+this is a width result, not an allocator simulation.
 
 Under this source-level schedule, each charged visit is at most a fixed
 number of RAM operations. This supplies the conventional algorithmic
@@ -94,3 +97,6 @@ The strict library build and targeted code-generation regression must
 pass before advancing. If a complete machine operational refinement is
 required for acceptance, that remains open; do not silently substitute
 the source charge for that theorem.
+
+Final strict local build: 9643 jobs, exit 0, no warning, error or sorryAx
+lines; all nine generated-C sharing checks pass.

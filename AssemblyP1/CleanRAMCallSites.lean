@@ -140,8 +140,32 @@ theorem balance_step_fits (n L h : ℕ) (a b : ℤ)
       _ < (2^width n L:ℕ) := hbound
   exact ⟨(abs_add_le a b).trans_lt hsum,(abs_sub a b).trans_lt hsum⟩
 
+/-- Address width for a bounded-record schedule using up to 64 allocated
+words per charged visit, plus the null address. This bounds address
+arithmetic; it is not a theorem about the native Lean allocator. -/
+theorem addresses_fit (n L charge : ℕ) (hL : 2≤L)
+    (hc : charge≤61488*(n*L+L)) :
+    64*charge+1<2^width n L := by
+  let P := 2^W n L
+  have hdim : n*L+L+2<P := nL_le_word n L
+  have hP : 256≤P := (power_bound n L hL).2
+  have hc' : 64*61488+1≤P^3 :=
+    (by norm_num : 64*61488+1≤(256:ℕ)^3).trans (Nat.pow_le_pow_left hP 3)
+  have hm := Nat.mul_le_mul hc' (show n*L+L+1≤P by omega)
+  have hbudget : 64*charge+1≤P^4 := by
+    calc 64*charge+1 ≤ (64*61488+1)*(n*L+L+1) := by nlinarith
+      _ ≤ P^3*P := hm
+      _ = P^4 := by ring
+  apply hbudget.trans_lt
+  dsimp [P,width]
+  rw [←pow_mul]
+  apply Nat.pow_lt_pow_right (by decide)
+  have hw : 1≤W n L := by unfold W wordBits; omega
+  omega
+
 #print axioms actual_guard_fit
 #print axioms near_call_fits
 #print axioms large_call_fits
 #print axioms balance_step_fits
+#print axioms addresses_fit
 end AssemblyP1.CleanRAMCallSites
