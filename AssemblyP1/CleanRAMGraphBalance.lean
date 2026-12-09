@@ -17,8 +17,7 @@ This is an operational refinement statement for the clean RAM model only.
 It proves one fixed 6-instruction body performs the two-endpoint update on
 flat addressed memory, with an exact frame (all other addresses unchanged).
 It also records the signed magnitude bounds for rejected candidates.
-A signed-offset encoding relation, equal-endpoint specialization, and
-full scan are still required.
+A signed-offset encoding relation, and full scan are still required.
 
 It does not claim a compiler correctness theorem for Lean, a full graph
 balance loop, or a full end-to-end graph-prep proof, and it does not touch the
@@ -116,6 +115,27 @@ theorem update_runs_distinct {w : ℕ} (s : State w) (i j wt vi vj : ℕ)
   · intro addr hAi hAj
     rw [hmem, Function.update_of_ne hAj, Function.update_of_ne hAi]
 
+/-- A self-loop adds and subtracts the same weight at one cell. The
+intermediate addition must fit; the final memory is exactly unchanged. -/
+theorem update_runs_same {w : ℕ} (s : State w) (i wt vi : ℕ)
+    (hiw : i < 2^w) (hwt : wt < 2^w) (hvi : vi < 2^w)
+    (hi : regVal s rI = i) (hj : regVal s rJ = i)
+    (hw : regVal s rW = wt) (hm : s.mem (encode w i) = encode w vi)
+    (hadd : vi + wt < 2^w) :
+    ∃ t, Runs updateCode s t (2 * updateInstrs.length + 1) ∧ t.mem = s.mem := by
+  have hI := get_of_regVal s rI i hi hiw
+  have hJ := get_of_regVal s rJ i hj hiw
+  have hW := get_of_regVal s rW wt hw hwt
+  refine ⟨execBlock updateInstrs s,block_runs updateInstrs s,?_⟩
+  rw [exec_update_mem,hI,hJ,hW,hm,encode_exact _ _ hvi,encode_exact _ _ hwt]
+  rw [Function.update_self,encode_exact _ _ hadd]
+  rw [Nat.add_sub_cancel]
+  funext a
+  by_cases he : a=encode w i
+  · subst a
+    rw [Function.update_self,hm]
+  · rw [Function.update_of_ne he,Function.update_of_ne he]
+
 /-- Actual word-fit for one graph balance update at an actual (possibly
 rejected) candidate.  The bound comes from
 `CleanRAMCallSites.balance_step_fits`, which is stated to include rejected
@@ -134,6 +154,7 @@ theorem actual_update_fits (L n h : ℕ) (vi : ℤ)
     exact this
 
 #print axioms update_runs_distinct
+#print axioms update_runs_same
 #print axioms actual_update_fits
 
 end AssemblyP1.CleanRAMGraphBalance
