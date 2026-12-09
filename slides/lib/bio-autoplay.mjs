@@ -24,7 +24,7 @@ export function useBioAutoplay(start, stop, {entry=pacing.entry}={}) {
 // Repeat from the initial state only after a generous final-state hold.
 // Pause and manual steps cancel the pending tick, rather than competing with it.
 export function useBioSteps(step, last, {
-  interval=2400, endHold=7500, auto=true, loop=true, blocked=()=>false, entry=pacing.entry, delays=[]
+  interval=2400, endHold=7500, auto=true, loop=true, restartOnPlay=true, blocked=()=>false, entry=pacing.entry, delays=[]
 }={}) {
   let timer
   const playing=ref(false)
@@ -39,9 +39,9 @@ export function useBioSteps(step, last, {
     schedule()
   }
   function schedule(){timer=setTimeout(tick,(step.value<last&&delays[step.value]!=null?delays[step.value]:stepDelay(step.value,last,{interval,endHold})))}
-  function start(){stop();playing.value=true;schedule()}
+  function start(){stop();if(!loop&&step.value>=last)return;playing.value=true;schedule()}
   const cancel=useBioAutoplay(()=>{if(auto)start()},stop,{entry})
-  function toggle(){const was=playing.value;cancel();if(!was){if(!loop&&step.value>=last)step.value=0;start()}}
+  function toggle(){const was=playing.value;cancel();if(!was){if(!loop&&step.value>=last){if(!restartOnPlay)return;step.value=0}start()}}
   function next(){cancel();if(!blocked())step.value=Math.min(last,step.value+1)}
   function reset(){cancel();if(!blocked())step.value=0}
   function finish(){cancel();if(!blocked())step.value=last}

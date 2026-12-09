@@ -76,3 +76,37 @@
 }
 .bio-deck .anim-dock .actions, .bio-deck .controls.anim-dock { gap:4px; }
 .bio-deck .anim-dock button:focus-visible { outline-offset:2px; }
+
+/* The obstacles slide is a comparison, not three unrelated callouts. */
+.bio-deck .assembly-obstacles { margin-top:30px; }
+.bio-deck .obstacle-head,.bio-deck .obstacle-row {
+  display:grid; grid-template-columns:1fr 1.25fr 1fr;
+  gap:22px; align-items:center;
+}
+.bio-deck .obstacle-head {
+  padding:0 16px 9px; color:#a9bed0; font-size:15px;
+  font-weight:650; letter-spacing:.015em;
+}
+.bio-deck .obstacle-row {
+  padding:15px 16px; border-top:1px solid #395367;
+  font-size:20px; line-height:1.32; min-height:78px;
+}
+.bio-deck .obstacle-row strong { color:#eaf1f8; font-size:21px; }
+.bio-deck .obstacle-row.computational {
+  background:#1c3548; border-top:1px solid #48d3ae;
+}
+.bio-deck .obstacle-row.computational strong { color:#48d3ae; }
+.bio-deck .obstacle-question {
+  margin-top:26px; font-size:23px; font-weight:600; color:#f0f6fc;
+}
+
+/* Exact reconstruction versus reference-free likelihood grading. */
+.bio-deck .ml-cost-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:46px; }
+.bio-deck .ml-cost-panel { min-width:0; min-height:234px; padding:24px; border-top:3px solid #48d3ae; border-radius:8px; background:#1c3548; }
+.bio-deck .ml-cost-panel.ml-hard { border-top-color:#f4bf66; }
+.bio-deck .ml-use-status { display:block; font-size:34px; font-weight:700; line-height:1.15; margin-bottom:19px; color:#48d3ae; }
+.bio-deck .ml-hard .ml-use-status { color:#f4bf66; }
+.bio-deck .ml-cost-panel h3 { font-size:24px; margin:0 0 12px; color:#f0f6fc; }
+.bio-deck .ml-cost-panel p { font-size:22px; line-height:1.35; margin:0 0 14px; }
+.bio-deck .ml-use-detail { display:block; font-size:17px; color:#a9bed0; line-height:1.35; }
+.bio-deck .ml-grade-complexity { margin-top:34px; font-size:26px; line-height:1.4; font-weight:600; color:#f0f6fc; }

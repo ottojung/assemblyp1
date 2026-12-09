@@ -225,13 +225,30 @@ The sample is fixed (seed 12513), so the slide plays identically every time; it
 draws AAA a little more often than average. The first read is AAA (most likely genome: all A's). The competitor AAAACACC then keeps retaking
 the lead, and the true genome becomes the unique winner for good at read 56. The
 display never pretends that the empirical frequencies must already
-match the population frequencies at that moment. Sequencing then
-continues individually through 192 reads. After read one and read two,
+match the population frequencies at that moment. The signed meter is
+log2(likelihood of truth / likelihood of strongest nonrotation), not
+the score difference between the two top candidates if neither is true.
+The display translates the signed logarithm into an ordinary likelihood
+ratio, naming the favored genome: 2× as likely means that candidate
+assigns twice the probability to the observed reads. The center is a tie.
+It updates only when a read lands. The fixed signed scale maps the
+log2 likelihood ratio a to a/(4+|a|), approaching ±1 only at infinite
+evidence. A 16-fold ratio is halfway from the tie to its favored edge;
+the printed likelihood ratio remains uncompressed. In this
+fixed sample the advantage is -3 bits after one read, 0 at read 55,
++1 at read 56, and +40 at read 192. These are log-likelihood ratios,
+not posterior probabilities. For the unique true read law in this
+example, the normalized log-likelihood margin converges almost surely
+to a positive minimum KL divergence over the finite competitor family
+(here 3/8 bits per read). Thus the cumulative margin diverges to positive
+infinity, which the exact-distribution limit labels “Unbounded advantage.”
+Sequencing then continues individually through 192 reads. After read one and read two,
 there is a two-second pause each. Starting with read three, the read
 flights and between-read pauses gradually accelerate into a montage.
 Once all 192 reads have landed and the sample bars are close to the gold
 expectations, the sample distribution holds for two more seconds before
-changing to the exact limiting distribution. The zero-frequency ACA row
+changing to the exact limiting distribution, which remains visible until
+Reset is pressed. The zero-frequency ACA row
 is omitted because it cannot be sampled from the true genome.
 -->
 
@@ -242,13 +259,21 @@ is omitted because it cannot be sampled from the true genome.
 <BioInfiniteAmbiguity />
 
 <!--
-AACAG and AAGAC are not rotations. Both have AA, AC, CA, AG, GA once each.
-This animation enumerates all five possible starts in each circle rather
-than claiming the five reads were independently sampled without replacement.
-Their exact distributions are equal, hence the distribution of every
-finite or infinite sequence of independent reads is equal. A precise
-criterion characterizing when genomes are distinguishable exists, but
-we do not need to present it here. Paper §4.
+Reuse the preceding read-by-read animation, now with
+two nonrotational eight-base genomes AAACAACC and AAACCAAC and the same
+read length of three. Their circular three-read multiplicities are
+identical: AAC and CAA occur twice; AAA, ACA, ACC and CCA occur once.
+The exact limiting frequencies are therefore identical for both genomes.
+Both maximize population likelihood (by the nonnegativity of KL divergence),
+and every finite sample has the same likelihood under these two genomes.
+The true genome and its indistinguishable twin always tie, but early
+finite samples can favor some other genome even more. The displayed
+winner and margin are computed over all 8,230 rotation classes.
+The meter can go negative but never positive; it reaches zero in the
+exact limit. The same 192 independent draws are generated with seed
+12513, but the initial two-second holds are skipped. The final distribution
+remains visible until Reset is pressed. More sequencing
+cannot distinguish these two genomes. Paper §4.
 -->
 
 ---
@@ -318,13 +343,40 @@ guide, and do not assert interpolated guarantees. See scripts/gen-noise-bound-ta
 
 ---
 
-# Noise changes difficulty, not possibility
+# Three obstacles to genome assembly
 
-Under independent uniform random replacement, distinguishable genomes remain distinguishable at every randomization rate below 100%.
+<section class="assembly-obstacles">
+  <section class="obstacle-head"><span>Obstacle</span><span>What is the problem?</span><span>What can help?</span></section>
+  <section class="obstacle-row">
+    <strong>Information limits</strong>
+    <span>Different genomes produce identical read distributions.</span>
+    <span>Longer reads or new information.</span>
+  </section>
+  <section class="obstacle-row">
+    <strong>Statistical uncertainty</strong>
+    <span>Too few reads, or too much noise.</span>
+    <span>More reads or less noise.</span>
+  </section>
+  <section class="obstacle-row computational">
+    <strong>Computational difficulty</strong>
+    <span>Finding the best reconstruction can be too expensive.</span>
+    <span>Better algorithms.</span>
+  </section>
+</section>
 
-<section class="bio-callout">More noise makes reconstruction harder. At 100% randomization, all genomic information disappears.</section>
+<section class="obstacle-question">Can we reconstruct reliably without finding the most likely genome?</section>
 
 <!--
+The first two obstacles were the subject of the preceding experiments.
+For identical read distributions, no amount of the same kind of data
+can distinguish the genomes; longer reads or independent information
+may change that. For distinguishable candidates, collecting more
+independent reads reduces statistical uncertainty. Even if
+the data contain enough information, optimizing likelihood exactly
+can be computationally difficult. This third obstacle motivates the
+next part of the talk; do not confuse statistical reliability with
+exact finite-sample optimization.
+
 For a single nucleotide the channel is K_q = (1-q)I + (q/4)J.
 Its eigenvalues are 1 (uniform component) and 1-q (three contrast
 components). For q<1 it is invertible, as is its tensor power on
@@ -340,37 +392,45 @@ covers arbitrary error channels or platform-specific errors.
 
 ---
 
-# A good assembly tells a good story
+# What can we use maximum likelihood for?
 
-Pretend the assembly is the real genome. **How surprised would you be by the reads we got?**
-
-<section class="bio-split">
-  <section><h3>Little surprise</h3><p>The story fits the reads.</p></section>
-  <section><h3>Big surprise</h3><p>The story is probably wrong.</p></section>
+<section class="ml-cost-grid">
+  <section class="ml-cost-panel ml-hard">
+    <span class="ml-use-status">NP-hard</span>
+    <h3>Reconstructing the genome</h3>
+    <p>Finding the genome with the highest likelihood.</p>
+    <span class="ml-use-detail">No efficient general solution unless P = NP.</span>
+  </section>
+  <section class="ml-cost-panel ml-easy">
+    <span class="ml-use-status">Efficient</span>
+    <h3>Grading an assembly</h3>
+    <p>Calculating the likelihood of a given genome.</p>
+    <span class="ml-use-detail">Only one candidate to evaluate.</span>
+  </section>
 </section>
 
-Likelihood is exactly this: how well the story fits, as a number.
-
-<section class="bio-callout">The best story anyone could tell from these reads is our yardstick.</section>
+<section class="ml-grade-complexity">We can compare assemblies even when the true genome is unknown.</section>
 
 <!--
-Keep it intuitive. Like grading homework: does the work make sense
-given what we were handed?
--->
+Distinguish exact maximum-likelihood optimization from evaluation of
+the likelihood objective. The algorithmic-hardness theorem establishes
+worst-case NP-hardness in the known-length circular model with
+equal-length reads and variable read length, even without sequencing
+errors. Unless P=NP there is no polynomial-time algorithm that always
+returns an exact maximizer. Heuristic likelihood-based assemblers and
+efficient solutions on restricted instances remain possible.
+The reduction is a paper proof with partially kernel-checked components.
 
----
-
-# Grading is easy. Finding the best story is hard.
-
-<section class="bio-split">
-  <section><h3>Checking one story</h3><p>Compare it with the reads. Quick.</p></section>
-  <section><h3>Finding the best story</h3><p>Try every possible genome. Like trying every arrangement of a huge jigsaw.</p></section>
-</section>
-
-So we can grade any assembler against the best story without ever having to find it.
-
-<!--
-Checking an answer is easy; searching for the best one is the hard part.
+For a given genome, count possible circular start positions of each
+observed read, divide by genome length and multiply the probabilities.
+With substitution noise, sum conditional probabilities over possible
+starts instead. This takes polynomial time under our model and needs
+neither the true genome nor the maximizing genome. In practice one can
+work in log-likelihoods. Compare candidates using the same data and
+sampling/error model. Higher likelihood is a better fit under that
+model, not a guarantee of correctness or a distance from the optimum.
+The earlier uniform-prior Bayes-optimality theorem motivates using
+this objective as a grade.
 -->
 
 ---
@@ -381,10 +441,10 @@ We are developing a new assembler.
 
 <section class="bio-split">
   <section><h3>A benchmark</h3><p>We test it against other assemblers, again and again as it develops.</p></section>
-  <section><h3>A compass</h3><p>Maximum likelihood is the principled way to score assemblers. It tells us how far each one is from the best possible story, even on real samples with no answer key.</p></section>
+  <section><h3>A compass</h3><p>Likelihood gives us a principled way to compare candidate assemblies, even on real samples with no answer key.</p></section>
 </section>
 
-Each improvement should bring it closer to that best story.
+A higher likelihood is useful evidence, not proof of a correct assembly.
 
 <!--
 The assembler is in development, so there are no results to show yet. This
@@ -397,7 +457,7 @@ assembler in the talk for now.
 # What did we discover?
 
 - **Overlap algorithms:** powerful when reads connect the genome well enough.
-- **Grading:** we can score any assembly against the best possible story, without finding it.
+- **Likelihood:** we can compare candidate assemblies without finding the optimum.
 - **Maximum likelihood:** our theoretical benchmark—but finite reads can fool it.
 - **Information limits:** more reads generally help.
 - **Sequencing errors:** don't change the asymptotics, but they make sequencing harder.

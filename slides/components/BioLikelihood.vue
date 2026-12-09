@@ -36,10 +36,10 @@ async function scanRead(token){
  const valid=()=>token===serial&&phase.value==='flight'
  const originStart=origin.value
  if(!stage.value||originStart<0){land(token);return}
- // Match the base SVG's coordinate system exactly (830 × 310).
+ // Match the base SVG's coordinate system exactly (830 × 340).
  // The lens remains a live magnified view of the *whole* circular genome.
  const lens=createGenomeLens(stage.value,truth,{
-  width:830,height:310,center:[133,137],radius:89,
+  width:830,height:340,center:[133,137],radius:89,
   positions:[...truth].map((_,i)=>[point(i).x,point(i).y]),
   baseRadius:18,lensRadius:40,zoom:1.85
  })
@@ -104,7 +104,7 @@ const flightStyle=(j)=>{
 <template>
 <section class="likelihood-panel" :data-count="step" :data-phase="phase" :data-scanned-bases="scanned" :data-ratio="relative">
  <div ref="stage" class="likelihood-stage">
- <svg viewBox="0 0 830 310" role="img" aria-label="Reads from the true genome are scanned one nucleotide at a time, then compared against both genomes">
+ <svg viewBox="0 0 830 340" role="img" aria-label="Reads from the true genome are scanned one nucleotide at a time, then compared against both genomes">
   <g v-for="(g,side) in [truth,other]" :key="g" :transform="'translate('+(side*564)+' 0)'">
    <circle cx="133" cy="137" r="89" fill="none" stroke="#486177" stroke-dasharray="4 5" stroke-width="2"/>
    <g v-if="phase==='compare'" class="matched-span" :opacity="matchOpacity" :stroke="matchColor" stroke-width="56" stroke-linecap="round" fill="none">
@@ -116,8 +116,8 @@ const flightStyle=(j)=>{
    </g>
    <text x="133" y="137" dominant-baseline="middle" text-anchor="middle" class="small">{{side===0?'True genome':'Competitor'}}</text>
    <g v-if="phase==='compare'">
-    <text x="133" y="266" text-anchor="middle" class="factor">{{(side===0?matchingA:matchingB).length}} / 8</text>
-    <text x="133" y="286" text-anchor="middle" class="small">{{(side===0?matchingA:matchingB).length}} matching reads</text>
+    <text x="133" y="290" text-anchor="middle" class="factor">{{(side===0?matchingA:matchingB).length}} / 8</text>
+    <text x="133" y="312" text-anchor="middle" class="small">{{(side===0?matchingA:matchingB).length}} matching reads</text>
    </g>
   </g>
   <path class="cloud-shape" transform="translate(247 46) scale(.8 .72)" d="M64 76 C68 36 117 22 158 37 C193 13 242 14 273 33 C324 23 372 50 375 92 C410 113 410 165 381 188 C388 230 346 257 297 246 C262 269 226 273 190 254 C148 271 107 264 77 230 C35 228 20 196 43 163 C16 133 27 92 64 76 Z"/>
@@ -131,7 +131,7 @@ const flightStyle=(j)=>{
   <g v-if="phase==='flight'" v-for="(b,j) in current.slice(0,scanned)" :key="step+'-'+j" class="flight" :style="flightStyle(j)">
    <circle r="11" :fill="colors[b]"/><text y="5" class="tile-base">{{b}}</text>
   </g>
-  <text x="415" y="280" text-anchor="middle" class="small">{{phase==='flight'?'Drawing from the true genome…':phase==='compare'?'Compare this read in both genomes.':step===reads.length?'The wrong genome wins.':'Collect reads one at a time.'}}</text>
+  <text x="415" y="301" text-anchor="middle" class="small">{{phase==='flight'?'Drawing from the true genome…':phase==='compare'?'Compare this read in both genomes.':step===reads.length?'The wrong genome wins.':'Collect reads one at a time.'}}</text>
  </svg>
  </div>
  <div class="relative"><span>True genome</span><div class="track"><div class="bar true" :style="{width:(100/maxBar)+'%'}"/></div><strong>1×</strong><span>Competitor</span><div class="track"><div class="bar decoy" :style="{width:(100*relative/maxBar)+'%'}"/></div><strong>{{Number(relative.toFixed(4))}}×</strong></div>
@@ -141,7 +141,7 @@ const flightStyle=(j)=>{
 </section>
 </template>
 <style scoped>
-.likelihood-stage{height:310px;position:relative}.likelihood-stage>svg{width:100%;height:310px;display:block}.heading{font:700 19px Arial,sans-serif;fill:#eaf1f8}.small{font:500 14px Arial,sans-serif;fill:#a9bed0}.base{font:700 20px ui-monospace,monospace;text-anchor:middle;fill:#102334}.tile-base{font:700 15px ui-monospace,monospace;text-anchor:middle;fill:#102334}.factor{font:700 24px Arial,sans-serif;fill:#f4bf66}.cloud-shape{fill:#204258;stroke:#6d98ad;stroke-width:2;stroke-dasharray:6 7;opacity:.72}.flight{animation:fly .32s ease-out both;transform-origin:0 0}.observed-read{animation:appear .3s ease-out}.matched-span{animation:match-appear .4s ease-out}@keyframes match-appear{from{opacity:0}}
+.likelihood-stage{height:340px;position:relative}.likelihood-stage>svg{width:100%;height:340px;display:block}.heading{font:700 19px Arial,sans-serif;fill:#eaf1f8}.small{font:500 14px Arial,sans-serif;fill:#a9bed0}.base{font:700 20px ui-monospace,monospace;text-anchor:middle;fill:#102334}.tile-base{font:700 15px ui-monospace,monospace;text-anchor:middle;fill:#102334}.factor{font:700 24px Arial,sans-serif;fill:#f4bf66}.cloud-shape{fill:#204258;stroke:#6d98ad;stroke-width:2;stroke-dasharray:6 7;opacity:.72}.flight{animation:fly .32s ease-out both;transform-origin:0 0}.observed-read{animation:appear .3s ease-out}.matched-span{animation:match-appear .4s ease-out}@keyframes match-appear{from{opacity:0}}
 @keyframes fly{0%{transform:translate(var(--sx),var(--sy))}100%{transform:translate(var(--tx),var(--ty)) rotate(var(--angle)) scale(var(--capsule-scale))}}@keyframes appear{from{opacity:0}to{opacity:1}}
 .caption{font-size:15px;color:#a9bed0}.relative{display:grid;grid-template-columns:auto 1fr 56px auto 1fr 56px;gap:8px;align-items:center;margin:10px 0}.track{height:13px;background:#294255;border-radius:8px;overflow:hidden}.bar{height:100%;transition:width 1.1s ease;border-radius:8px}.true{background:#48d3ae}.decoy{background:#f4bf66}.actions{display:flex;gap:9px;justify-content:center;align-items:center}button{background:#20394e;color:#f0f6fc;border:1px solid #526d82;border-radius:7px;padding:6px 12px;font-size:14px}button:disabled{opacity:.45}
 @media(prefers-reduced-motion:reduce){.bar{transition:none}.flight,.observed-read,.matched-span{animation:none}.flight{transform:translate(var(--tx),var(--ty)) rotate(var(--angle)) scale(var(--capsule-scale))}}
