@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Create a self-contained, minimal arXiv LaTeX source archive.
 
-Packaging freezes the Lean source links from the Git checkout.
-Compile the extracted archive with pdfLaTeX + Biber; no Git, Python,
-Guix, Lean, or generated metadata step is required after extraction.
+Packaging freezes the manuscript and Lean source links at the checked-out
+Git commit. Compile the extracted archive with pdfLaTeX + Biber.
 """
 from __future__ import annotations
 
@@ -12,62 +11,99 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 PAPER = Path(__file__).resolve().parent
-EXPECTED = (
-    [Path("main.tex"), Path("preamble.tex"), Path("references.bib"), Path("lean-proof-links.tex")]
-    + sorted(p.relative_to(PAPER) for p in (PAPER / "sections").glob("*.tex"))
-)
+ROOT = PAPER.parent
+MAIN = Path("main.tex")
+MAIN_INPUTS = (MAIN, Path("preamble.tex"), Path("references.bib"))
+LINKS = Path("lean-proof-links.tex")
 INPUT = re.compile(r"\\(?:input|include|addbibresource)\s*\{([^}]+)\}")
-# Frozen metadata is allowed: it is ordinary TeX input, not a build dependency.
-FORBIDDEN = ("build-identity.tex",)
 
 
-def validate() -> None:
-    names = set(EXPECTED)
-    if not EXPECTED[4:]:
-        raise ValueError("No manuscript sections found")
-    for relative in EXPECTED:
+def git(*args: str) -> bytes:
+    return subprocess.check_output(["git", "-C", str(ROOT), *args])
+
+
+def read_manuscript(revision: str) -> dict[Path, bytes]:
+    names = git("ls-tree", "--name-only", "-z", revision, "--", "paper/sections/").decode()
+    committed_sections = {
+        Path(name).relative_to("paper")
+        for name in names.split("\0") if name.endswith(".tex")
+    }
+    if not committed_sections:
+        raise ValueError("No manuscript sections found in the checked-out commit")
+    local_sections = {path.relative_to(PAPER) for path in (PAPER / "sections").glob("*.tex")}
+    if additions := local_sections - committed_sections:
+        raise ValueError("Uncommitted manuscript sections: " + ", ".join(map(str, sorted(additions))))
+
+    inputs = {}
+    for relative in (*MAIN_INPUTS, *sorted(committed_sections)):
         source = PAPER / relative
         if not source.is_file() or source.is_symlink():
             raise ValueError(f"Missing or invalid source: {relative}")
-        text = source.read_text(encoding="utf-8")
-        for token in FORBIDDEN:
-            if token in text:
-                raise ValueError(f"Generated/commit-specific text in {relative}: {token}")
+        committed = git("cat-file", "blob", f"{revision}:paper/{relative.as_posix()}")
+        if source.read_bytes() != committed:
+            raise ValueError(f"Uncommitted manuscript input: {relative}")
+        inputs[relative] = committed
+    return inputs
+
+
+def validate(inputs: dict[Path, bytes]) -> None:
+    for relative, contents in inputs.items():
+        text = contents.decode("utf-8")
+        if "build-identity.tex" in text:
+            raise ValueError(f"Generated/commit-specific text in {relative}: build-identity.tex")
         for match in INPUT.finditer(text):
             path = Path(match.group(1))
             if not path.suffix:
                 path = path.with_suffix(".tex")
-            if path not in names:
+            if path not in inputs:
                 raise ValueError(f"Unpacked source missing {path} referenced by {relative}")
-    main = (PAPER / "main.tex").read_text(encoding="utf-8")
+    main = inputs[MAIN].decode("utf-8")
     if r"\begin{document}" not in main or r"\end{document}" not in main:
         raise ValueError("main.tex is not a complete manuscript")
+
+
+def write_archive(target: Path, inputs: dict[Path, bytes]) -> None:
+    sections = sorted(path for path in inputs if path.parent == Path("sections"))
+    with ZipFile(target, "w") as out:
+        for relative in (*MAIN_INPUTS, LINKS, *sections):
+            # Stable ZIP metadata makes repeated runs byte-identical.
+            member = ZipInfo(relative.as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
+            member.compress_type = ZIP_DEFLATED
+            member.external_attr = 0o644 << 16
+            out.writestr(member, inputs[relative], compress_type=ZIP_DEFLATED)
+    with ZipFile(target) as check:
+        if check.testzip() is not None:
+            raise ValueError("Corrupt arXiv source ZIP")
+        if set(check.namelist()) != {path.as_posix() for path in inputs}:
+            raise ValueError("Unexpected arXiv ZIP members")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=PAPER / "assemblyp1-arxiv-source.zip")
     options = parser.parse_args()
-    subprocess.run([sys.executable, str(PAPER / "generate-proof-links.py")], check=True)
-    validate()
+    revision = git("rev-parse", "HEAD").decode().strip()
     target = options.output.resolve()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with ZipFile(target, "w") as out:
-        for relative in EXPECTED:
-            # Stable ZIP metadata makes repeated runs byte-identical.
-            member = ZipInfo(relative.as_posix(), date_time=(2026, 1, 1, 0, 0, 0))
-            member.compress_type = ZIP_DEFLATED
-            member.external_attr = 0o644 << 16
-            out.writestr(member, (PAPER / relative).read_bytes(), compress_type=ZIP_DEFLATED)
-    with ZipFile(target) as check:
-        if check.testzip() is not None:
-            raise ValueError("Corrupt arXiv source ZIP")
-        if set(check.namelist()) != {p.as_posix() for p in EXPECTED}:
-            raise ValueError("Unexpected arXiv ZIP members")
-    print(f"arXiv source: {target} ({len(EXPECTED)} inputs, {target.stat().st_size} bytes)")
+    try:
+        inputs = read_manuscript(revision)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".arxiv-", dir=target.parent) as directory:
+            generated = Path(directory) / LINKS
+            subprocess.run([sys.executable, str(PAPER / "generate-proof-links.py"),
+                            "--revision", revision, "--output", str(generated)], check=True)
+            inputs[LINKS] = generated.read_bytes()
+            validate(inputs)
+            archive = Path(directory) / "manuscript.zip"
+            write_archive(archive, inputs)
+            (PAPER / LINKS).write_bytes(inputs[LINKS])
+            archive.replace(target)
+    except ValueError as error:
+        parser.exit(1, f"{error}\n")
+    print(f"arXiv source: {target} ({len(inputs)} inputs, {target.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

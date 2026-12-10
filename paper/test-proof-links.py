@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Regression tests for the narrowly scoped Lean declaration locator."""
+"""Regression tests for proof links and source-archive provenance."""
 import importlib.util
+import shutil
+import subprocess
+import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 spec = importlib.util.spec_from_file_location("generator", Path(__file__).with_name("generate-proof-links.py"))
 generator = importlib.util.module_from_spec(spec)
@@ -64,6 +69,97 @@ class StatusTests(unittest.TestCase):
                         text + self.row("one", "open")):
             with self.assertRaises(ValueError):
                 generator.claim_statuses(invalid)
+
+
+class ArchiveTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.repo = Path(temporary.name)
+        self.paper = self.repo / "paper"
+        self.section = self.paper / "sections" / "b-epistemic-ledger.tex"
+        self.archive = self.repo / "result.zip"
+        self.section.parent.mkdir(parents=True)
+        (self.repo / "AssemblyP1").mkdir()
+        for script in ("generate-proof-links.py", "package-arxiv.py"):
+            shutil.copyfile(Path(__file__).with_name(script), self.paper / script)
+        (self.repo / "lean-toolchain").write_text("leanprover/lean4:v4.34.0\n")
+        (self.repo / "lake-manifest.json").write_text(
+            '{"packages":[{"name":"mathlib","rev":"' + "a" * 40 + '"}]}\n')
+        (self.repo / "AssemblyP1/Example.lean").write_text("theorem demo : True := by trivial\n")
+        (self.paper / "main.tex").write_text(
+            "\\begin{document}\n\\input{sections/b-epistemic-ledger}\n\\end{document}\n")
+        (self.paper / "preamble.tex").touch()
+        (self.paper / "references.bib").touch()
+        self.section.write_text(
+            "\\addlinespace\nExample.\n& \\LedgerStatus{example}{kernel} "
+            "\\LeanProof{Example}{demo}\\\\\n")
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture source")
+        self.revision = self.git("rev-parse", "HEAD").strip()
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.repo, text=True)
+
+    def package(self):
+        return subprocess.run([sys.executable, str(self.paper / "package-arxiv.py"),
+                               "--output", str(self.archive)],
+                              cwd=self.repo, capture_output=True, text=True)
+
+    def test_clean_archive_matches_revision_and_repeats(self):
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        old_bytes = self.archive.read_bytes()
+        with ZipFile(self.archive) as archive:
+            self.assertEqual(archive.read("sections/b-epistemic-ledger.tex"), self.section.read_bytes())
+            frozen = archive.read("lean-proof-links.tex")
+            self.assertEqual(frozen, (self.paper / "lean-proof-links.tex").read_bytes())
+            self.assertIn((self.revision + "/AssemblyP1/Example.lean\\#L1").encode(), frozen)
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.archive.read_bytes(), old_bytes)
+
+    def test_changed_sources_do_not_replace_existing_outputs(self):
+        self.archive.write_bytes(b"existing zip")
+        links = self.paper / "lean-proof-links.tex"
+        links.write_bytes(b"existing links")
+        self.section.write_bytes(self.section.read_bytes() + b"% Draft edit\n")
+        for stage in (False, True):
+            with self.subTest(staged=stage):
+                if stage:
+                    self.git("add", "paper/sections")
+                result = self.package()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Uncommitted manuscript input: sections/b-epistemic-ledger.tex", result.stderr)
+                self.assertEqual(self.archive.read_bytes(), b"existing zip")
+                self.assertEqual(links.read_bytes(), b"existing links")
+
+    def test_section_inventory_matches_revision(self):
+        added = self.section.with_name("draft.tex")
+        added.touch()
+        result = self.package()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Uncommitted manuscript sections: sections/draft.tex", result.stderr)
+        added.unlink()
+        self.section.unlink()
+        result = self.package()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Missing or invalid source: sections/b-epistemic-ledger.tex", result.stderr)
+        self.assertFalse(self.archive.exists())
+
+    def test_local_and_pinned_generators_use_their_respective_source(self):
+        with self.section.open("a") as ledger:
+            ledger.write("\\addlinespace\nDraft.\n& \\LedgerStatus{draft}{open}\\\\\n")
+        script = str(self.paper / "generate-proof-links.py")
+        for args, expected in (([], True), (["--revision", self.revision], False)):
+            with self.subTest(args=args):
+                result = subprocess.run([sys.executable, script, *args], cwd=self.repo,
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual("claimstatus:draft" in (self.paper / "lean-proof-links.tex").read_text(),
+                                 expected)
 
 
 if __name__ == "__main__":

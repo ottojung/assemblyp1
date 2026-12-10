@@ -137,14 +137,24 @@ def claim_statuses(table: str) -> dict[str, str]:
     return result
 
 
-def generate() -> tuple[str, str]:
-    commit = git("rev-parse", "HEAD").strip()
+def section_sources(revision: str | None) -> dict[Path, str]:
+    if revision is None:
+        return {path: path.read_text(encoding="utf-8")
+                for path in (PAPER / "sections").glob("*.tex")}
+    names = git("ls-tree", "--name-only", "-z", revision, "--", "paper/sections/")
+    return {ROOT / name: git("show", f"{revision}:{name}")
+            for name in names.split("\0") if name.endswith(".tex")}
+
+
+def generate(revision: str | None = None) -> tuple[str, str]:
+    commit = revision if revision is not None else git("rev-parse", "HEAD").strip()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError(f"Unexpected Git commit: {commit}")
-    table = TABLE.read_text(encoding="utf-8")
+    sections = section_sources(revision)
+    table = sections[TABLE]
     statuses = claim_statuses(table)
-    for section in (PAPER / "sections").glob("*.tex"):
-        for key in STATUS_REF.findall(section.read_text(encoding="utf-8")):
+    for section, contents in sections.items():
+        for key in STATUS_REF.findall(contents):
             if key not in statuses:
                 raise ValueError(f"Unknown claim status in {section}: {key}")
     refs = sorted(set(REF.findall(table)))
@@ -196,8 +206,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--lean-checks", type=Path, help="also emit a Lean file checking every linked name")
+    parser.add_argument("--revision", help="read manuscript sections from this exact Git commit")
     args = parser.parse_args()
-    tex, checks = generate()
+    tex, checks = generate(args.revision)
     args.output.write_text(tex, encoding="utf-8")
     if args.lean_checks:
         args.lean_checks.write_text(checks, encoding="utf-8")

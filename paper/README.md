@@ -64,6 +64,10 @@ checkout, prepare the ZIP (including frozen revision date, commit URL, dependenc
 
     python3 paper/package-arxiv.py
 
+The archive contains the exact manuscript inputs and proof links for the
+checked-out commit. Commit manuscript edits before packaging. The local
+PDF build below also works with manuscript drafts.
+
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.
 arXiv handles the bibliography with Biber directly from references.bib;
 do not upload a generated PDF, auxiliary files, or a local Biber .bbl.
