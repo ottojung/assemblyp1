@@ -252,6 +252,7 @@ async function browserChecks(base) {
     const { sessionId } = await call('POST', '/session', {
       capabilities: {
         alwaysMatch: {
+          'goog:loggingPrefs': { browser: 'SEVERE' },
           'goog:chromeOptions': {
             binary: process.env.CHROME_BIN ?? execSync('which chromium').toString().trim(),
             args: ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900'],
@@ -285,13 +286,9 @@ async function browserChecks(base) {
     return JSON.parse(entries ?? '[]')
   }
 
-  async function pageErrors() {
-    const errs = await sh(`return JSON.stringify(window.__ap1Errors ?? [])`)
-    return JSON.parse(errs ?? '[]')
-  }
-
-  async function instrument() {
-    await sh(`window.__ap1Errors = []; window.addEventListener('error', e => window.__ap1Errors.push(String(e.message))); true`)
+  async function javascriptErrors() {
+    const messages = await call('POST', `/session/${sid}/se/log`, { type: 'browser' })
+    return messages.filter(({ source }) => source === 'javascript').map(({ message }) => message)
   }
 
   try {
@@ -308,7 +305,8 @@ async function browserChecks(base) {
     check('root: left link to programmers', hrefs[0] === './programmers/', hrefs[0])
     check('root: right link to biologists', hrefs[1] === './biologists/', hrefs[1])
     check('root: no failed resources', (await failedResources()).length === 0, JSON.stringify(await failedResources()))
-    check('root: no JS errors', (await pageErrors()).length === 0, JSON.stringify(await pageErrors()))
+    const rootErrors = await javascriptErrors()
+    check('root: no JS errors', rootErrors.length === 0, JSON.stringify(rootErrors))
     await shot('01-root-desktop')
 
     // left click
@@ -369,7 +367,6 @@ async function browserChecks(base) {
       check(`hard reload ${label}: title survives`, (await sh('return document.title')) === title)
       const failed = await failedResources()
       check(`hard reload ${label}: no failed resources`, failed.length === 0, JSON.stringify(failed.slice(0, 4)))
-      await instrument()
     }
 
     // ---------- back-to-root from each deck
@@ -434,9 +431,17 @@ async function browserChecks(base) {
       JSON.stringify(boxes),
     )
     check('mobile: paths stacked (left above right)', boxes[0].y < boxes[1].y, JSON.stringify(boxes))
+    const rightPath = await sh(`
+      const link = document.querySelector('a.path.right')
+      link.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const rect = link.getBoundingClientRect()
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+      return { top: rect.top, bottom: rect.bottom, height: window.innerHeight, clickable: link.contains(hit) }
+    `)
     check(
       'mobile: right path reachable by scrolling',
-      (await sh(`document.querySelector('a.path.right').scrollIntoView(); const r = document.querySelector('a.path.right').getBoundingClientRect(); return JSON.stringify({ y: r.y, h: r.height, vh: window.innerHeight })`)).length > 2,
+      rightPath.top >= -1 && rightPath.bottom <= rightPath.height + 1 && rightPath.clickable,
+      JSON.stringify(rightPath),
     )
     check('mobile: no horizontal overflow', (await sh('return document.documentElement.scrollWidth')) <= 390)
     const labels = await sh(`return JSON.stringify(Array.from(document.querySelectorAll('.dir')).map(d => d.textContent.trim()))`)
