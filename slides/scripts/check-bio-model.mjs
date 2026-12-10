@@ -473,7 +473,7 @@ assert.match(obstacles,/Can we reconstruct reliably without finding the most lik
 
 assert.match(bioDeck,/# How does sequencing work\?\s*\n\s*<BioSequencing \/>/)
 assert.doesNotMatch(bioDeck,/# What exactly did we observe\?/)
-assert.match(bioDeck,/DETAILS:\s*\nWe sequence fragments\. The genome itself is hidden\./)
+assert.match(bioDeck,/\nWe sequence fragments\. The genome itself is hidden\./)
 assert.doesNotMatch(sequencingView,/>SAMPLED READ<|>SAMPLED READ\s*</)
 console.log('biologists: read capsules unified across presentation; opening text moved to notes')
 assert.match(manimView,/onHandoff:record=>new Promise/)

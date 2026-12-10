@@ -24,13 +24,20 @@ layout: cover
 <HomeLink label="Choose another audience" />
 
 <!--
-SAY:
-Hi, I'm Vitalik. I work with [team names] on everything around MiSeq and assembly: MiCall, the proviral pipeline, CFEIntact and the lab's research tools. (One line each: Ukrainian, thanks for the support; pickleball; Go.)
-To really learn genome assembly, I read the literature and wrote proofs for open questions I found there.
-Today's question is the title: how good can genome assembly be?
-This talk is mostly theory, with idealized models, but there is one practical use, and I'll show it at the end.
+Hi everyone. My name is Vitalik, and today I'd like to share something I've been studying for a while.
 
-DETAILS:
+First, a few words about me. I'm a software developer, and I work with Dawn, Richard, Scotty, David and Matt. My specialty is everything around MiSeq data and genome assembly: I develop MiCall, the proviral pipeline, CFEIntact, and a number of our research tools.
+
+I'm Ukrainian, and I'm very grateful that so many of you support my country during the war. Outside of work, I play pickleball, and I love board games. My favorite is Go.
+
+So, what is this talk about? I wanted to really understand genome assembly, not just use it. So I read a lot of the literature, and along the way I found some open questions, and I wrote proofs for several of them.
+
+The question I want to explore today is the one in the title: how good can genome assembly be? What can we learn from reads, and what can we never learn, no matter how clever the algorithm is?
+
+I'll warn you up front: this talk is mostly theory. We'll work with small, idealized models that don't exist in the real world. But there is one very practical application, for the assembler we're building here, and I'll get to it at the end.
+
+**Background (don't read aloud)**
+
 15–25 minutes, depending on interaction. Audience: biologists and genomicists.
 Let the audience make predictions. The single circular genome, oriented,
 uniform-start, known-length model is deliberate, not the complete HIV sequencing pipeline.
@@ -43,11 +50,20 @@ uniform-start, known-length model is deliberate, not the complete HIV sequencing
 <BioSequencing />
 
 <!--
-SAY:
-Sequencing copies many short fragments, called reads, from random places in the genome.
-The key point: we get the reads, but not where they came from. Assembly means putting them back together.
+Let's start with sequencing.
 
-DETAILS:
+On the left is a genome. It's hidden: we never get to look at it directly.
+
+What the sequencer does is copy short pieces from random places in the genome. You can see the magnifying glass picking a spot and reading three bases. These short pieces are called reads.
+
+Each read flies over to the right and joins the pile of data. *[Let a few reads land.]*
+
+Notice two things. First, the reads land in a random jumble. We know what each read says, but we have no idea where in the genome it came from. Second, the same piece can be read many times, and a read can even wrap around from the end of the circle back to the start.
+
+So all we have is this pile of reads. Assembly is the problem of putting the genome back together from it.
+
+**Background (don't read aloud)**
+
 We sequence fragments. The genome itself is hidden.
 Watch the eight-base genome being sampled. The sampled read's circular
 bases fly into the observed-data pile when the magnifier exits; they
@@ -65,12 +81,20 @@ Every draw is uniform with replacement. Starting positions are not observed. Pap
 <BioModelIntro />
 
 <!--
-SAY:
-A toy model, so we can see everything at once.
-One circular genome: rotations are the same genome. All reads have the same length, forward strand only, start positions uniformly random. No sequencing errors until later.
-Real genomes are about 10,000 bases and reads about 150. Here: 8 bases and 3.
+To think clearly about this, I'll use a simple, controlled model for the rest of the talk.
 
-DETAILS:
+One: there's a single circular genome. A circle has no natural starting point, so if we rotate it, it's still the same genome. And we know how long the genome is.
+
+Two: every read has the same length, and we always read the same strand. So, no reverse complements.
+
+Three: every read starts at a random position, all positions are equally likely, and each read is independent of the others.
+
+Four: for now, the sequencer makes no mistakes. We'll add errors later in the talk.
+
+And to keep things small enough to fit on a slide: a real genome, like HIV, is around ten thousand bases, and our reads are about a hundred and fifty. Here, the genomes will be eight bases long, and the reads three bases long.
+
+**Background (don't read aloud)**
+
 Real sequencing has coverage bias, indels, paired-end information,
 mixtures and linear genomes. We do not model these here. Throughout this
 talk, genome length is supplied as part of the model.
@@ -88,10 +112,16 @@ read is 3 bases long.
 <BioOverlap />
 
 <!--
-SAY:
-The standard approach: find reads whose ends overlap, assume they sit next to each other, and keep chaining them until we run out of reads.
+So how do we usually put reads back together? With overlaps.
 
-DETAILS:
+We start with our reads, in no particular order. We pick a few of them and bring them together. Then we slide them until their ends match. Here, the C-G at the end of one read matches the C-G at the start of the next one, and G-T matches G-T.
+
+When two reads overlap like this, we assume they sat next to each other in the genome. So these three reads join into one longer fragment.
+
+If we keep doing that, chaining reads together by their overlaps, we eventually rebuild the genome. That's the basic idea behind most assemblers.
+
+**Background (don't read aloud)**
+
 The cloud is a sample of actual three-base reads of the eight-base
 source introduced earlier. Three selected reads move out of the cloud
 and align by matching two-base ends. The result is a possible fragment,
@@ -105,11 +135,18 @@ not a claim that the complete genome is determined.
 <BioNotSoGreedy />
 
 <!--
-SAY:
-Not-So-Greedy (Shomorony et al., 2016) turns this into a graph: reads are nodes, overlaps are arrows. Walk the arrows and spell the genome along the way.
-It is "information-optimal": in their model it reconstructs the genome whenever the reads would let any algorithm do so. (Check this one-sentence wording against the paper; otherwise just say "provably optimal under its conditions".)
+There's a well-known algorithm that does this very carefully. It's called Not-So-Greedy, and it comes from a 2016 paper by Shomorony and colleagues.
 
-DETAILS:
+The idea is to turn assembly into a graph problem. Each kind of read becomes a node, and we draw an arrow from one read to another whenever the end of the first matches the start of the second.
+
+Then, to reconstruct the genome, we just walk along the arrows and write down the bases as we go.
+
+And the nice thing is that it comes with a proof. For a given genome, Not-So-Greedy needs essentially no more reads, and no longer reads, than any algorithm would need. That's why the authors call it information-optimal.
+
+**Background (don't read aloud)**
+
+Check the one-sentence "information-optimal" wording against Shomorony et al. 2016 before presenting.
+
 Shomorony, Kim, Courtade, Tse, Bioinformatics 2016,
 "Information-optimal genome assembly via sparse read-overlap graphs,"
 DOI 10.1093/bioinformatics/btw450. Not-So-Greedy postpones
@@ -132,12 +169,20 @@ from greedy joining to graph-based assembly.
 <BioBridge />
 
 <!--
-SAY:
-ACG appears twice. No read spans a whole copy plus both sides, so the overlaps fit two stackings: AACGT, which is in the genome, and AACGA, which is not.
-Overlaps alone cannot tell them apart. But all the reads together, plus knowing the genome has 8 bases, can: ACGTACGA is the only 8-base circle that fits.
-So is there a method that uses all of that evidence?
+But every overlap method runs into the same problem, and that problem is repeats.
 
-DETAILS:
+Here's our genome. Let's look for a stretch that appears twice. Here it is: A-C-G appears twice, in different surroundings.
+
+Now we sequence it, and we get our cloud of reads.
+
+These six reads are the ones that sit on the repeat. And here's the problem: none of them is long enough to reach all the way across it.
+
+So when we stack them by their overlaps, we can build two different stories. One spells A-A-C-G-T, which really is in the genome. The other spells A-A-C-G-A, which is not. The local overlaps fit both equally well. Overlaps alone simply cannot tell them apart.
+
+Now, here's something interesting. If we use all the reads together, and we remember that the genome has exactly eight bases, then only one circle fits everything, and it's the right one. So the information is there. The question is: is there a method that uses all of it?
+
+**Background (don't read aloud)**
+
 The genome ACGTACGA contains the repeat ACG twice. In the read cloud, six
 reads (AAC, TAC, two ACG, CGT, CGA) sit on the repeat. None is long enough
 to span a repeat and both flanks, so the reads fit two different pairings
@@ -164,12 +209,20 @@ the maximum-likelihood benchmark on the next slide.
 <BioSequencing likelihood />
 
 <!--
-SAY:
-Imagine scoring every possible genome by how well it explains the reads.
-For one candidate: a read's probability is the number of places it can start, out of 8. ACG fits two places, so 2/8; CGT fits one, so 1/8.
-Multiply across all reads. The genome with the highest product wins. That is maximum likelihood.
+There is. It's called maximum likelihood.
 
-DETAILS:
+The idea is simple. Imagine we could consider every possible genome. For each candidate, we ask: if this were the real genome, how likely would it be to produce exactly the reads we got? Then we pick the candidate that explains the reads best.
+
+Let me show you how to score one candidate.
+
+Here's a candidate genome, and the magnifier draws reads from it. For each read, we count how many places in the genome it could have started. Look at A-C-G: it appears in two places, so its probability is two out of eight. C-G-T appears only once, so its probability is one out of eight. Half as likely.
+
+Since the reads are independent, we multiply these probabilities together. That product is the likelihood of the candidate.
+
+The candidate with the highest likelihood wins. That's maximum likelihood, and in this talk it's our theoretical benchmark.
+
+**Background (don't read aloud)**
+
 Imagine considering every possible genome and choosing the one that best explains the reads. This is our theoretical benchmark.
 
 This is the statistical benchmark, not a claim that exhaustive search
@@ -192,11 +245,14 @@ A theorem says that maximum likelihood is the **best possible algorithm on avera
 No other method, however clever, is right more often.
 
 <!--
-SAY:
-There's a theorem: if every genome is equally likely before we sequence, maximum likelihood is right more often than any other method.
-On average, not on every sample. Keep that in mind for the next few slides.
+And there's a good reason to treat it as the benchmark.
 
-DETAILS:
+There's a theorem that says: if, before we sequence, every genome is equally likely, then maximum likelihood is the best possible method on average. No other algorithm, however clever, gets the right answer more often.
+
+But notice the words "on average." Best on average doesn't mean right every single time. Keep that in mind, because it'll matter in a minute.
+
+**Background (don't read aloud)**
+
 If every genome is equally likely before we sequence, the genome that
 best fits the reads is the one most likely to be right, so no other
 algorithm beats it on average (paper, Bayesian section).
@@ -220,11 +276,18 @@ algorithm beats it on average (paper, Bayesian section).
 </section>
 
 <!--
-SAY:
-The Not-So-Greedy authors asked: whenever Not-So-Greedy is guaranteed to succeed, meaning every repeat is bridged, must maximum likelihood pick the true genome too?
-Ask the room: who thinks yes? Hands up. Then show the answer.
+So now we have two good methods. Not-So-Greedy, with its guarantee. And maximum likelihood, which is the best on average.
 
-DETAILS:
+In that same 2016 paper, the authors asked a natural question. Suppose the reads satisfy Not-So-Greedy's conditions: every repeat is bridged, and Not-So-Greedy is guaranteed to reconstruct the true genome. Does maximum likelihood also pick the true genome?
+
+It sounds like it should. Maximum likelihood is the stronger method, after all.
+
+Let me ask you. Who thinks the answer is yes? Raise your hand. *[Pause.]* And who thinks no? *[Pause.]*
+
+This is one of the questions I set out to answer. Let's find out.
+
+**Background (don't read aloud)**
+
 Historical question raised by Shomorony, Kim, Courtade and Tse in
 "Information-optimal genome assembly via sparse read-overlap graphs",
 Bioinformatics 2016, DOI 10.1093/bioinformatics/btw450, Discussion.
@@ -242,12 +305,22 @@ genome has higher finite-sample likelihood.
 <BioLikelihood />
 
 <!--
-SAY:
-True genome on the left, a competitor on the right. Both 8 bases, reads of length 3. These reads satisfy Not-So-Greedy's conditions.
-The true genome leads, until the AAA reads arrive. AAA fits two places in the competitor but only one in the truth, so each AAA doubles the competitor's odds. It ends 2 to 1 for the wrong genome.
-So the answer is no. This doesn't contradict "best on average": this particular sample just happened to over-represent AAA.
+Here's the true genome on the left, and a competitor on the right. Both are eight bases long, and the reads are three bases long. The reads we're about to draw satisfy all of Not-So-Greedy's conditions, so Not-So-Greedy reconstructs the true genome correctly.
 
-DETAILS:
+We draw reads from the true genome, one at a time. For each read, we count how many places it matches in each genome. The bars at the bottom show which genome the reads favor so far.
+
+For the first reads, the true genome is ahead.
+
+But watch the read A-A-A. In the true genome, A-A-A fits in only one place. In the competitor, it fits in two places. So every time we see A-A-A, the competitor becomes twice as likely, compared to the truth.
+
+*[Toward the end.]* After the seventh read, it's a tie. And after the last A-A-A, the competitor is twice as likely as the true genome. The wrong genome wins.
+
+So the answer to the 2016 question is no. Not-So-Greedy gets this genome right, and maximum likelihood gets it wrong.
+
+Does this contradict "best on average"? No. This particular sample just happened to contain a lot of A-A-A. On average, maximum likelihood still wins. Just not on this sample.
+
+**Background (don't read aloud)**
+
 Both candidates have eight bases. Every read has length three.
 
 Paper §3 same-length oriented historical counterexample. Draw six reads into the center,
@@ -272,13 +345,20 @@ would exclude this decoy; that is an additional restriction.
 <BioFrequencies />
 
 <!--
-SAY:
-Was it just too few reads? Here we keep sequencing the same genome.
-Left: observed read frequencies against the expected ones (gold marks). Right: the current most likely genome.
-The first read is AAA, so the best guess is all A's. The wrong genome keeps retaking the lead for a while, then the true genome wins for good.
-As the number of reads grows, the chance that maximum likelihood is right goes to 100%, whenever the genome can be told apart from every other one.
+So was the problem just that we had too few reads? Let's keep sequencing the same true genome and see.
 
-DETAILS:
+On the left is the true genome, and the bars show how often we've seen each kind of read. The blue bars are what we've observed so far. The gold marks are the frequencies we'd expect with unlimited reads. On the right is the genome that maximum likelihood currently picks, and the meter underneath shows how strongly the evidence favors the truth or its best competitor.
+
+The first read is A-A-A. With only that read, the most likely genome is all A's. That makes sense: if all you've seen is A-A-A, a genome made only of A's explains it best.
+
+As more reads arrive, the pick changes. The wrong genome from the previous slide keeps grabbing the lead for a while. But around read fifty-six, the true genome takes over, and it never gives the lead back. *[Let the montage run.]*
+
+As we collect more and more reads, the blue bars line up with the gold marks, and the true genome's advantage keeps growing without limit.
+
+And this is true in general. For a genome like this one, as we collect more reads, the chance that maximum likelihood picks the right genome goes to a hundred percent. So the counterexample really was about not having enough data.
+
+**Background (don't read aloud)**
+
 The source genome is unchanged from the previous counterexample.
 Every read comes from a uniform random circular start. The right-hand
 genome is the exact ML winner among all 8,230 rotation classes, including
@@ -321,11 +401,18 @@ is omitted because it cannot be sampled from the true genome.
 <BioInfiniteAmbiguity />
 
 <!--
-SAY:
-But not always. Here reads are 2 bases long. AACAG and AAGAC are different genomes: the C and the G swap places. Yet they produce exactly the same reads, with the same frequencies.
-No number of reads separates them, for any method. The reads only carry local information, and the difference is global.
+But that's not the whole story. For some genomes, no amount of sequencing is enough.
 
-DETAILS:
+Here are two different genomes, again eight bases long, read in pieces of three. If you write out every read each of them can produce, you get exactly the same collection, with exactly the same counts.
+
+Let's sequence one of them, just like before. Watch the meter. Early on it can lean toward some other genome, but it never moves to the truth's side. At best, it reaches a tie.
+
+Even with unlimited reads, the true genome and its twin stay exactly tied. And this isn't a weakness of maximum likelihood. Their reads look identical, so no method can separate them.
+
+The reason is that reads only carry local information, a few bases at a time, while the difference between these two genomes is in how the pieces are arranged around the whole circle.
+
+**Background (don't read aloud)**
+
 Reuse the preceding read-by-read animation, now with
 two nonrotational eight-base genomes AAACAACC and AAACCAAC and the same
 read length of three. Their circular three-read multiplicities are
@@ -350,11 +437,16 @@ cannot distinguish these two genomes. Paper §4.
 <BioSequencing noisy />
 
 <!--
-SAY:
-Now add errors: each base has some chance of being replaced by a random letter.
-The magnifier shows what the sequencer perceives. The genome itself never changes. Everything else stays the same.
+So far the sequencer has been perfect. Real sequencers make mistakes, so let's add errors.
 
-DETAILS:
+In our model, every base the sequencer reads has some chance of being replaced by a random letter. The slider at the bottom sets that chance. We call it the randomization rate.
+
+Look at the magnifying glass. Outside the glass is the real genome, and it never changes. Inside the glass is what the sequencer perceives. When the sequencer misreads a base, you see the wrong letter inside the glass, with a little warning sign, and that wrong letter goes into the read.
+
+Everything else stays the same. We still get a pile of reads, and we still don't know where they came from.
+
+**Background (don't read aloud)**
+
 Use the uniform-random-replacement model. At rate q, each base is left
 as it was with probability 1-q, otherwise randomly drawn from all four
 letters, including the original. So the actual mismatch rate is 3q/4.
@@ -376,13 +468,20 @@ reads; not indels, platform-specific errors, or unknown error rates.
 <BioNoiseSignal />
 
 <!--
-SAY:
-Across: number of reads. Down the side: a guaranteed upper bound on the chance that maximum likelihood picks a wrong genome, averaged over all 8-base genomes. Log scale: each step down is ten times less error.
-With no noise the error falls exponentially: each extra read cuts it by about the same factor, which is a straight line on this scale.
-Ask: what happens at 20% noise? Still exponential, just slower: about 115 reads to reach 1% instead of 42. At 50%, about 670. At 90%, hundreds of thousands.
-So noise changes how many reads you need, not whether you eventually succeed, until 100%, where every read is pure noise and no amount of data helps.
+So how reliable is maximum likelihood once we add noise?
 
-DETAILS:
+This plot answers that. Across the bottom is the number of reads. Going down is the chance that maximum likelihood picks a wrong genome. More precisely, it's a proven upper bound on that chance, averaged over all genomes of length eight. The scale is logarithmic: each step down means the error is ten times smaller.
+
+The dashed line is the case with no noise. It goes down almost in a straight line, and on this kind of scale, a straight line means exponential decay. Every extra read cuts the chance of error by roughly the same factor. That's a very fast improvement.
+
+Now, what do you think happens when we add noise? Say, twenty percent. *[Set 20%.]*
+
+The curve still heads down in a straight line, just less steeply. Without noise, the bound drops below one percent after about forty reads. With twenty percent noise, it takes about a hundred and fifteen. *[Try 50%, then 90%.]* At fifty percent, around six hundred and seventy. At ninety percent, you need hundreds of thousands of reads. But it still goes down.
+
+So noise changes how many reads you need. It doesn't change whether you eventually get the right answer. The only exception is a hundred percent, *[set 100%]* where every base is pure random noise. Then the reads carry no information at all, and no amount of data helps.
+
+**Background (don't read aloud)**
+
 The x-axis is reads sequenced. The vertical axis is the logarithmic
 upper bound on reconstruction error, averaged over all length-eight
 genomes. The error event is a distinguishable candidate tying or beating
@@ -446,14 +545,18 @@ guide, and do not assert interpolated guarantees. See scripts/gen-noise-bound-ta
 <section class="obstacle-question">Can we reconstruct reliably without finding the most likely genome?</section>
 
 <!--
-SAY:
-So far we've met two obstacles, and there's a third.
-Information limits: different genomes give identical reads, so more of the same reads won't help. You need longer reads or other information.
-Statistical uncertainty: too few reads or too much noise. More reads fix it.
-Computational difficulty: even with enough information, finding the best genome can be too expensive.
-Which raises the question at the bottom: can we use likelihood without finding the best genome?
+Let's step back and collect what we've seen. There are three obstacles to genome assembly.
 
-DETAILS:
+The first is information limits. Sometimes different genomes produce exactly the same reads, like our twins. More of the same reads won't help there. We need something new: longer reads, or other kinds of information.
+
+The second is statistical uncertainty. We may have too few reads, or too much noise. That's what fooled maximum likelihood in the 2016 example. Here, more reads, or cleaner reads, do help.
+
+The third obstacle, which we haven't talked about yet, is computational difficulty. Even if the reads contain enough information, actually finding the best reconstruction might take far too long.
+
+That brings us to the question at the bottom: can we get something useful out of likelihood without ever finding the most likely genome?
+
+**Background (don't read aloud)**
+
 The first two obstacles were the subject of the preceding experiments.
 For identical read distributions, no amount of the same kind of data
 can distinguish the genomes; longer reads or independent information
@@ -499,12 +602,14 @@ covers arbitrary error channels or platform-specific errors.
 <section class="ml-grade-complexity">We can compare assemblies even when the true genome is unknown.</section>
 
 <!--
-SAY:
-Finding the genome with the highest likelihood is NP-hard: no efficient method always does it, unless P = NP.
-But computing the likelihood of one given genome is easy.
-So we can't easily find the best answer, but we can grade any answer, even when the true genome is unknown.
+Here's the situation. On the left: finding the genome with the highest likelihood is NP-hard. That means there's no efficient method that always finds it, unless P equals NP, which almost nobody believes. So we can't simply run maximum likelihood as our assembler.
 
-DETAILS:
+But on the right: if someone hands us one genome, computing its likelihood is easy. It's exactly what we did a few slides ago. Count where each read fits, and multiply.
+
+So finding the best answer is hard, but grading an answer is easy. And that means we can compare assemblies even when we don't know the true genome.
+
+**Background (don't read aloud)**
+
 Distinguish exact maximum-likelihood optimization from evaluation of
 the likelihood objective. The algorithmic-hardness theorem establishes
 worst-case NP-hardness in the known-length circular model with
@@ -540,13 +645,18 @@ We are developing a new assembler.
 A higher likelihood is useful evidence, not proof of a correct assembly.
 
 <!--
-SAY:
-This is where it meets our lab work. We're developing a new assembler, and to benchmark it we need to grade assemblies without an answer key.
-We run several assemblers on the same reads, compute the likelihood of each result under the same model, and compare.
-A higher likelihood is good evidence, not proof of a correct assembly.
-If asked: the model has to capture real effects (sequencing errors, coverage bias), every candidate must be scored under the same model, and assemblies of different lengths need care, because likelihood can favour a wrong length (see the paper's length-window results).
+And this is where it comes back to our work in the lab. We're developing a new assembler.
 
-DETAILS:
+When you develop an assembler, you need to benchmark it, again and again, as it changes. The hard part is that for real samples, we don't have an answer key. We don't know the true genome. The best we can do is assemble it, and then our confidence is only as good as the assembler we used.
+
+Likelihood gives us a way out. We run several assemblers on the same reads, compute the likelihood of each result under the same model, and compare. The assembly that explains the reads best gets the best grade.
+
+I want to be careful here: a higher likelihood is good evidence, not proof that an assembly is correct. But it's a principled way to compare assemblers when there's no answer key, and that's exactly what we need.
+
+**Background (don't read aloud)**
+
+If asked: the model has to capture real effects such as sequencing errors and coverage bias; every candidate must be scored under the same model; and assemblies of different lengths need care, because likelihood can favour a wrong length (see the paper's length-window results).
+
 The assembler is in development, so there are no results to show yet. This
 is where the benchmark results will go once there are some. Do not name the
 assembler in the talk for now.
@@ -562,11 +672,20 @@ assembler in the talk for now.
 - **Sequencing errors:** don't change the asymptotics, but they make sequencing harder.
 
 <!--
-SAY:
-Back to the title question, how good can assembly be:
-overlap methods work when reads connect the genome; likelihood grades any assembly, and its maximum is the ideal benchmark, though a finite sample can fool it; more reads help, but some genomes can never be told apart; and noise makes assembly slower, not impossible.
+So, back to the question in the title: how good can genome assembly be?
 
-DETAILS:
+Overlap methods are powerful, as long as the reads connect the genome well enough.
+
+Likelihood lets us grade any assembly without finding the best one. Its maximum is the ideal benchmark, but a small sample can still fool it.
+
+More reads generally help, but some genomes can never be told apart from their reads alone.
+
+And sequencing errors make assembly harder, in the sense that we need more reads, but they don't make it impossible.
+
+So my answer is: assembly can be as good as the information in the reads allows, and likelihood gives us a principled way to judge any assembly against that information.
+
+**Background (don't read aloud)**
+
 Close the narrative loop: practical overlaps, an ideal statistical method,
 the 2016 counterexample, recovery with more reads, irreducible ambiguity,
 and noise. These are guarantees in an idealized known-length circular
@@ -588,7 +707,7 @@ What assumptions would you change first for your sequencing experiments?
 <HomeLink label="Choose another audience" />
 
 <!--
-SAY:
-Thank you. The paper and the proofs are at the link. I'm happy to take questions.
-If the room is quiet, use the question on the slide: which assumption would you change first for your own sequencing experiments?
+Thank you for listening. The paper and all the proofs are at the link on the slide, and I'm happy to take any questions.
+
+*[If the room is quiet:]* Here's a question for you. If you could change one assumption from today's model to match your own sequencing experiments, which one would you change first?
 -->
