@@ -6,8 +6,12 @@ Lean still checks every declaration and the paper's exact links.
 """
 from pathlib import Path
 import re
+import sys
 
 root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / "paper"))
+from tex_source import ledger_rows, strip_comments
+
 source = (root / "AssemblyP1/Headlines.lean").read_text()
 # The headline file uses ordinary non-nested documentation comments.
 code = re.sub(r"/-.*?-/", "", source, flags=re.S)
@@ -52,9 +56,11 @@ for m in decls:
         f"{name}: whole-proposition alias in type"
     if name.endswith("conjecture_false"):
         assert re.search(r"¬\s*\(?\s*∀", signature), f"{name}: expose negated universal proposition"
+
+
 # Every public theorem is a reader entry point in the manuscript. The
 # declaration-level and PDF-link checks run independently later in CI.
-ledger = (root / "paper/sections/b-epistemic-ledger.tex").read_text()
+ledger = strip_comments((root / "paper/sections/b-epistemic-ledger.tex").read_text())
 linked = set(re.findall(r"\\LeanProof\{Headlines\}\{([^}]+)\}", ledger))
 assert names == linked, (
     f"Missing manuscript headline links: {sorted(names - linked)}; "
@@ -62,15 +68,27 @@ assert names == linked, (
 )
 # Every numbered theorem-like statement has a ledger entry; source theorems
 # and conditional results are still labelled honestly rather than declared proved.
-numbered = set()
-for section in (root / "paper/sections").glob("*.tex"):
+statement_begin = re.compile(r"\\begin\{(theorem|proposition|lemma|corollary)\}")
+statement_label = re.compile(r"\s*(?:\[[^\]]*\]\s*)?\\label\{([^}]+)\}")
+numbered: dict[str, str] = {}
+for section in sorted((root / "paper/sections").glob("*.tex")):
     if section.name == "b-epistemic-ledger.tex":
         continue
-    numbered.update(re.findall(
-        r"\\begin\{(?:theorem|proposition|lemma|corollary)\}(?:\[[^\]]*\])?\s*\\label\{([^}]+)\}",
-        section.read_text()))
-referenced = set(re.findall(r"\\ref\{([^}]+)\}", ledger))
-assert numbered <= referenced, f"Missing statement ledger entries: {sorted(numbered - referenced)}"
+    source = strip_comments(section.read_text())
+    for statement in statement_begin.finditer(source):
+        line_number = source.count("\n", 0, statement.start()) + 1
+        location = f"{section.name}:{line_number}"
+        label = statement_label.match(source, statement.end())
+        assert label, f"{location}: numbered {statement[1]} needs a ledger label"
+        assert label[1] not in numbered, (
+            f"{location}: duplicate statement label {label[1]} first used at {numbered[label[1]]}"
+        )
+        numbered[label[1]] = location
+referenced = {label for statement, _ in ledger_rows(ledger)
+              for label in re.findall(r"\\ref\{([^}]+)\}", statement)}
+missing = numbered.keys() - referenced
+assert not missing, f"Missing statement ledger entries: {sorted(missing)}"
+print(f"Manuscript ledger covers all {len(numbered)} numbered results.")
 print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports, all linked in the manuscript.")
 
 
