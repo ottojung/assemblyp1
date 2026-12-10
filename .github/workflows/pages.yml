@@ -45,16 +45,6 @@ jobs:
         working-directory: slides
         run: npm run build
 
-      - name: Run browser acceptance against the built site
-        timeout-minutes: 5
-        shell: bash
-        run: |
-          # The Ubuntu 24.04 image provides Chrome and its matching driver.
-          export PATH="$CHROMEWEBDRIVER:$PATH"
-          CHROME_BIN="$(command -v google-chrome)"
-          export CHROME_BIN
-          node scripts/acceptance-pages.mjs --shots "$RUNNER_TEMP/assemblyp1-pages-acceptance"
-
       # The caller has already built and verified this exact commit's PDF.
       - name: Download the verified paper
         if: github.event_name != 'pull_request'
@@ -71,6 +61,22 @@ jobs:
           test "$(head -c 5 downloaded-paper/main.pdf)" = '%PDF-'
           cp downloaded-paper/main.pdf slides/dist/assemblyp1-white-paper.pdf
           test -s slides/dist/assemblyp1-white-paper.pdf
+
+      - name: Run browser acceptance against the built site
+        timeout-minutes: 5
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          # The Ubuntu 24.04 image provides Chrome and its matching driver.
+          export PATH="$CHROMEWEBDRIVER:$PATH"
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          args=(--shots "$RUNNER_TEMP/assemblyp1-pages-acceptance")
+          if [[ "$EVENT_NAME" != pull_request ]]; then
+            args+=(--require-paper)
+          fi
+          node scripts/acceptance-pages.mjs "${args[@]}"
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'

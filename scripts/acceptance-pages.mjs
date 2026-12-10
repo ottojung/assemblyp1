@@ -2,11 +2,12 @@
 // Acceptance tests for the AssemblyP1 GitHub Pages portal and decks (board #252).
 //
 // Usage:
-//   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url https://ottojung.github.io/assemblyp1/] [--shots DIR]
+//   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url https://ottojung.github.io/assemblyp1/] [--shots DIR] [--require-paper]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
-// With --url the same browser checks run against a live deployment.
+// Live checks require the portal's PDF. For a local full-site check, copy the
+// built PDF into dist/ and pass --require-paper.
 //
 // Requires chromedriver and chromium on PATH (started automatically if down).
 
@@ -35,6 +36,7 @@ function argValue(flag) {
 }
 const distDir = resolve(argValue('--dist') ?? join(here, '..', 'slides', 'dist'))
 const liveUrl = argValue('--url')?.replace(/\/+$/, '')
+const requirePaper = Boolean(liveUrl) || args.includes('--require-paper')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
 const deckTitles = {
@@ -71,6 +73,7 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.pdf': 'application/pdf',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -307,6 +310,27 @@ async function browserChecks(base) {
     check('root: no failed resources', (await failedResources()).length === 0, JSON.stringify(await failedResources()))
     const rootErrors = await javascriptErrors()
     check('root: no JS errors', rootErrors.length === 0, JSON.stringify(rootErrors))
+    const paperUrl = await sh(`return document.querySelector('a[href="./assemblyp1-white-paper.pdf"]')?.href`)
+    const paperLinkOk = paperUrl === `${base}/assemblyp1-white-paper.pdf`
+    check('root: white paper links to the project PDF', paperLinkOk, paperUrl ?? 'missing link')
+    if (requirePaper && paperLinkOk) {
+      try {
+        const response = await fetch(paperUrl, {
+          redirect: 'manual',
+          signal: AbortSignal.timeout(15000),
+        })
+        const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+        const isPdf = response.status === 200 && type === 'application/pdf'
+        const body = isPdf ? Buffer.from(await response.arrayBuffer()) : null
+        if (!isPdf) await response.body?.cancel()
+        const validFile = body?.subarray(0, 5).toString() === '%PDF-'
+          && /%%EOF\s*$/.test(body.subarray(-1024).toString())
+        check('root: white paper URL serves a complete PDF', isPdf && validFile,
+          `HTTP ${response.status}, ${type ?? 'missing Content-Type'}, ${body?.length ?? 0} bytes`)
+      } catch (error) {
+        check('root: white paper URL serves a complete PDF', false, error.message)
+      }
+    }
     await shot('01-root-desktop')
 
     // left click

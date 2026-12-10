@@ -157,14 +157,16 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 - the same-run PDF artifact is copied to `slides/dist/assemblyp1-white-paper.pdf`
   so the portal opens it in the browser. GitHub Release downloads remain available.
 
-Before it uploads the Pages artifact, CI runs the same Chromium acceptance
-suite as pull requests. The suite opens the biologists' presenter route and
-checks that the first speaker note is visible. To run it locally after the
-slide build, install Chromium and its matching ChromeDriver, then run
-`node scripts/acceptance-pages.mjs` from the repository root.
+CI runs Chromium acceptance before uploading the assembled Pages artifact.
+The suite checks that the first biologists' speaker note is visible in presenter
+mode. It also resolves the portal's white paper link and, on deployment builds,
+checks that the target serves a PDF. Pull requests build only the portal and decks.
 
-For local preview of the PDF link, build the paper and copy
-`paper/main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` after the slide build.
+To run the suite after the slide build, install Chromium and matching
+ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
+root. To check local PDF delivery too, copy the built `paper/main.pdf` to
+`slides/dist/assemblyp1-white-paper.pdf` and pass `--require-paper`.
+The `--url` mode checks PDF delivery on the live site.
 
 GitHub Pages must use **GitHub Actions** as its source (Settings → Pages →
 Build and deployment → Source). The workflow asks `configure-pages` to enable
