@@ -34,9 +34,13 @@ function argValue(flag) {
   return i >= 0 ? args[i + 1] : undefined
 }
 const distDir = resolve(argValue('--dist') ?? join(here, '..', 'slides', 'dist'))
-const liveUrl = argValue('--url')
+const liveUrl = argValue('--url')?.replace(/\/+$/, '')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
+const deckTitles = {
+  programmers: 'The Most Likely Genome - Slidev',
+  biologists: 'How good can genome assembly be? - Slidev',
+}
 
 // WebDriver key code points (PUA range per the WebDriver spec).
 const ARROW_RIGHT = '\uE014'
@@ -112,14 +116,11 @@ function staticChecks() {
   check('portal declares dark color-scheme', /color-scheme:\s*dark/.test(html))
   check(
     'portal loads no external resources',
-    !/(src|href)="https?:\/\//.test(html.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '')),
-    'no http(s) src/href (no CDNs/trackers)',
+    !/<(?!a\b)[a-z][^>]*\s(?:src|href)=["']https?:\/\//i.test(html),
+    'no external assets; navigation links may point to GitHub',
   )
 
-  for (const [name, title] of [
-    ['programmers', 'AssemblyP1 for Programmers - Slidev'],
-    ['biologists', 'AssemblyP1 for Biologists - Slidev'],
-  ]) {
+  for (const [name, title] of Object.entries(deckTitles)) {
     const entry = join(distDir, name, 'index.html')
     check(`${name}/index.html exists`, existsSync(entry))
     if (!existsSync(entry)) continue
@@ -222,7 +223,6 @@ async function browserChecks(base) {
   mkdirSync(shotsDir, { recursive: true })
 
   let sid = null
-  const notFound = new Set()
   const call = async (method, path, body) => {
     const res = await fetch(`http://127.0.0.1:9515${path}`, {
       method,
@@ -315,14 +315,14 @@ async function browserChecks(base) {
     await sh(`document.querySelector('a.path.left').click(); true`)
     await sleep(1800)
     check('root: left click navigates to programmers deck', (await sh('return location.href')).includes('/programmers/'))
-    check('root: programmers deck title', (await sh('return document.title')) === 'AssemblyP1 for Programmers - Slidev')
+    check('root: programmers deck title', (await sh('return document.title')) === deckTitles.programmers)
 
     // back to root, right click
     await goto(`${base}/`)
     await sh(`document.querySelector('a.path.right').click(); true`)
     await sleep(1800)
     check('root: right click navigates to biologists deck', (await sh('return location.href')).includes('/biologists/'))
-    check('root: biologists deck title', (await sh('return document.title')) === 'AssemblyP1 for Biologists - Slidev')
+    check('root: biologists deck title', (await sh('return document.title')) === deckTitles.biologists)
 
     // ---------- keyboard: arrows move between paths, Enter activates
     await goto(`${base}/`)
@@ -338,7 +338,7 @@ async function browserChecks(base) {
     await key(ENTER)
     await sleep(1800)
     check('keyboard: Enter on left path activates it', (await sh('return location.href')).includes('/programmers/'))
-    check('keyboard: programmers deck reached via keyboard', (await sh('return document.title')) === 'AssemblyP1 for Programmers - Slidev')
+    check('keyboard: programmers deck reached via keyboard', (await sh('return document.title')) === deckTitles.programmers)
 
     // ---------- tab order + visible focus
     await goto(`${base}/`)
@@ -360,8 +360,8 @@ async function browserChecks(base) {
     // ---------- hard reload (direct entry) on each deck + root
     for (const [label, path, title] of [
       ['root', '/', 'AssemblyP1 — choose your path'],
-      ['programmers', '/programmers/', 'AssemblyP1 for Programmers - Slidev'],
-      ['biologists', '/biologists/', 'AssemblyP1 for Biologists - Slidev'],
+      ['programmers', '/programmers/', deckTitles.programmers],
+      ['biologists', '/biologists/', deckTitles.biologists],
     ]) {
       await goto(`${base}${path}`, 2600)
       await sh(`location.reload(); true`)
@@ -369,8 +369,6 @@ async function browserChecks(base) {
       check(`hard reload ${label}: title survives`, (await sh('return document.title')) === title)
       const failed = await failedResources()
       check(`hard reload ${label}: no failed resources`, failed.length === 0, JSON.stringify(failed.slice(0, 4)))
-      const notFoundHere = [...notFound]
-      check(`hard reload ${label}: no 404s`, notFoundHere.length === 0, notFoundHere.join(', '))
       await instrument()
     }
 
@@ -408,6 +406,12 @@ async function browserChecks(base) {
       await goto(`${base}${path}#/presenter/1`, 2600)
       const ptitle = await sh('return document.title')
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
+      if (label === 'biologists') {
+        const speakerNoteVisible = await sh(
+          "const note = document.querySelector('.slidev-note'); return Boolean(note?.getClientRects().length) && note.innerText.includes('Hi everyone. My name is Vitalik')",
+        )
+        check('deck biologists: first speaker note is visible in presenter mode', speakerNoteVisible)
+      }
       const pfailed = await failedResources()
       check(`deck ${label}: presenter mode no failed resources`, pfailed.length === 0, JSON.stringify(pfailed.slice(0, 4)))
       await shot(`04-deck-${label}-presenter`)
@@ -436,7 +440,7 @@ async function browserChecks(base) {
     check('mobile: explicit Left/Right labels', labels.includes('Left') && labels.includes('Right'), labels)
     await shot('05-root-mobile')
     await goto(`${base}/programmers/`, 2400)
-    check('mobile: deck loads', (await sh('return document.title')) === 'AssemblyP1 for Programmers - Slidev')
+    check('mobile: deck loads', (await sh('return document.title')) === deckTitles.programmers)
     check('mobile: deck no horizontal overflow', (await sh('return document.documentElement.scrollWidth')) <= 390)
     await shot('06-deck-mobile')
 
@@ -502,15 +506,14 @@ function startLocalServer() {
 }
 
 // ---------------------------------------------------------------- main
-staticChecks()
-if (failures > 0) {
-  console.log(`\nstatic checks failed: ${failures}`)
-  process.exit(1)
-}
-
 if (liveUrl) {
   await withChromedriver(() => browserChecks(liveUrl))
 } else {
+  staticChecks()
+  if (failures > 0) {
+    console.log(`\nstatic checks failed: ${failures}`)
+    process.exit(1)
+  }
   const { server, url } = await startLocalServer()
   try {
     await withChromedriver(() => browserChecks(url))
