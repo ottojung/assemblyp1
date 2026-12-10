@@ -73,8 +73,8 @@ for (const deck of decks) {
     }
   }
 
-  // The public biologists' presenter must retain the read-aloud script.
-  // Slidev embeds it in the static entry bundle as slide note metadata.
+  // Detect stripped notes in the Slidev entry bundle. Browser acceptance
+  // checks that presenter mode actually displays the first note.
   if (deck.name === 'biologists') {
     const entryScript = html.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1]
     if (!entryScript?.startsWith(deck.base)) {
@@ -83,11 +83,8 @@ for (const deck of decks) {
       const bundle = join(dir, entryScript.slice(deck.base.length))
       if (existsSync(bundle)) {
         const js = readFileSync(bundle, 'utf8')
-        for (const line of [
-          'Hi everyone. My name is Vitalik',
-          'What the sequencer does is copy short pieces',
-        ]) {
-          if (!js.includes(line)) fail(`biologists: missing speaker-note text: ${line}`)
+        if (!/\bnoteHTML\s*:\s*["'`]<[a-z]/i.test(js)) {
+          fail('biologists: no rendered speaker notes in the entry script')
         }
       }
     }
