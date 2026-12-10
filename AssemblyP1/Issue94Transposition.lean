@@ -216,8 +216,10 @@ end Basic
 
 /-! ## §2–§3. Kernel checks
 
-All of these are `decide`d over **all** listings at the stated size, so they are
-complete for that size, not samples.  The `hinv` hypothesis is the `AltF_sq`
+The individual support and sign checks range over **all** listings at
+the stated size, so they are complete for that size, not samples.
+The pairwise obstructions follow arithmetically from the individual
+modulo-four checks; no enumeration of ordered pairs is needed.  The `hinv` hypothesis is the `AltF_sq`
 content, i.e. the genuine slice; see the caveat in the module docstring, §4. -/
 
 section Kernel
@@ -273,7 +275,10 @@ theorem no_single_factor_step_5 :
       ¬ ((Support (AltF hG5 σ')).card = (Support (AltF hG5 σ)).card + 2 ∨
          (Support (AltF hG5 σ)).card ≥ 2 ∧
            (Support (AltF hG5 σ)).card = (Support (AltF hG5 σ')).card + 2) := by
-  decide
+  intro σ σ' hσ hσ'
+  have h1 := involution_support_mod_four_5 σ hσ
+  have h2 := involution_support_mod_four_5 σ' hσ'
+  omega
 
 /-- **The obstruction of §3, at `G = 6`.** -/
 theorem no_single_factor_step_6 :
@@ -285,7 +290,10 @@ theorem no_single_factor_step_6 :
          (Support (AltF (hG := by decide) σ)).card ≥ 2 ∧
            (Support (AltF (hG := by decide) σ)).card =
              (Support (AltF (hG := by decide) σ')).card + 2) := by
-  decide
+  intro σ σ' hσ hσ'
+  have h1 := involution_support_mod_four_6 σ hσ
+  have h2 := involution_support_mod_four_6 σ' hσ'
+  omega
 
 end Kernel
 
