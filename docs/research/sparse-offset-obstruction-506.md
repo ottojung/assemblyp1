@@ -43,6 +43,7 @@ repetition factor would divide the number of `C`'s (two), and a repeated
 two-copy word would have antipodal defects, excluded by `d < L/2`. At
 read length `L` the own-length spectrum fibre is singleton up to
 rotation. Thus these are legitimate truths in the `B = L` benchmark.
+The estimator outputs one circular word up to rotation.
 
 The clean symbols are read at a uniform cyclic shift and each coordinate
 independently passes through the 5% symmetric substitution channel.
@@ -412,6 +413,10 @@ The same path-likelihood argument as in Section 4 justifies these
 conditional laws under adaptive/interleaved access; both now come from
 genuine independent per-read laws on full words. In particular
 `p_d >= rho K_A` by posterior predictive mixture.
+For the chain rule, pad a stopped transcript to `nL` distinct-probe slots
+with a deterministic stop symbol. It contributes zero conditional
+relative entropy, and the seed determines the next probe or stop from
+the observed prefix.
 
 Let `U = 2+2 Zmax`. Because `s <= L-1` before any new query,
 `|2+H_*| <= U`. Using `KL <= chi^2`,
@@ -574,7 +579,7 @@ all-`L` statements.
 | --- | --- | --- |
 | [`verify_506_sparse_offsets.py`](verify_506_sparse_offsets.py) | Marginal/chi-square identities, pair orthogonality, and generic exact-moment replies | 686 marginal/chi-square identities; 686 moment identities |
 | [`verify_506_adaptive_offsets.py`](verify_506_adaptive_offsets.py) | Artificial-reference conditional laws, posterior predictives, and per-query chi-square bound | 7,133 local transcripts; 25,266 posterior predictive laws |
-| [`verify_506_full_access.py`](verify_506_full_access.py) | Genuine-reference predictives and summed conditional and fixed-mask bounds, including even antipodal pairs | 1,885 local transcripts; 5,866 true posterior-predictive laws; 25 forward chi-square comparisons |
+| [`verify_506_full_access.py`](verify_506_full_access.py) | Genuine-reference predictives, adaptive two-read interleaving with early stopping, and fixed-mask bounds including even antipodal pairs | 1,885 local transcripts; 5,866 true posterior-predictive laws; 207 interleaved transitions (`L=5`); 25 forward chi-square comparisons |
 
 All three run with the Python standard library only. The adaptive
 checker's first version used floating division for an empty sum; every

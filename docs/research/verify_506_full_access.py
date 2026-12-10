@@ -54,15 +54,70 @@ def check_fixed_masks(length, truths, reference):
     return len(masks)
 
 
+def check_interleaving(truths, reference):
+    """Compare adaptive transcript probabilities to direct two-read enumeration."""
+    def next_probe(trace):
+        if len(trace) == 0:
+            return 0, 0
+        if len(trace) == 1:
+            return 1, (1 if trace[-1][2] == 0 else 3)
+        if len(trace) == 2:
+            return 0, (2 if trace[-1][2] < 2 else 3)
+        if len(trace) == 3 and trace[-1][2] < 3:
+            return 1, 4
+        return None
+
+    checked = 0
+    for spacing, mixture in [(None, reference), *truths.items()]:
+        latent_pairs = list(product(mixture, repeat=2))
+
+        def joint(trace):
+            return sum(
+                prod(K[int(i in latent[read])][y] for read, i, y in trace)
+                for latent in latent_pairs
+            ) / F(len(latent_pairs))
+
+        def coefficient(i, j):
+            return F(1, 2) if spacing is None else F(dist(i, j, 5) == spacing)
+
+        agenda = [()]
+        leaf_mass = F(0)
+        while agenda:
+            trace = agenda.pop()
+            mass = joint(trace)
+            probe = next_probe(trace)
+            if probe is None:
+                leaf_mass += mass
+                continue
+            read, position = probe
+            observed = {i: Z[y] for index, i, y in trace if index == read}
+            pair_sum = sum(coefficient(i, j) * observed[i] * observed[j]
+                           for i, j in combinations(observed, 2))
+            density = 1 + F(2, 5) * sum(observed.values()) + F(1, 5) * pair_sum
+            new_pairs = sum(coefficient(position, i) * value
+                            for i, value in observed.items())
+            for y in range(4):
+                child = trace + ((read, position, y),)
+                prediction = K[0][y] * (1 + (2 + new_pairs) * Z[y] / (5 * density))
+                assert joint(child) / mass == prediction
+                agenda.append(child)
+            checked += 1
+        assert leaf_mass == 1
+    return checked
+
+
 rng=Random(506)
 count=0
 conds=0
 fixed_masks = 0
+interleaved = 0
 for L in range(5,10):
     ds=range(1,(L-1)//2+1)
     allpairs=list(combinations(range(L),2))
     truth={d: [frozenset((x,(x+d)%L)) for x in range(L)] for d in ds}
     fixed_masks += check_fixed_masks(L, truth, allpairs)
+    if L == 5:
+        interleaved = check_interleaving(truth, allpairs)
     cases=[]
     for s in range(min(2,L-1)+1):
         for T in combinations(range(1,L),s):
@@ -101,4 +156,5 @@ for L in range(5,10):
         count+=1
 print(f"exact full-access checks: {count} local transcripts; {conds} true posterior-predictive laws")
 print(f"exact fixed-mask checks: {fixed_masks} forward chi-square comparisons")
+print(f"exact interleaved checks: {interleaved} adaptive transcript transitions")
 print(f"C_full={C}")
