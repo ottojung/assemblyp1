@@ -1,14 +1,16 @@
 # Dense split-sample count-one certification at exactly 5% noise (#506)
 
-Status: **analytical candidate** for issue #506, milestone 2, at exactly
-epsilon = 1/20 (5% symmetric substitutions), 2026-12-10. This is a draft
-note for independent mathematical audit. It is based on the session-43
-packet `dense-split-certificate/derivation.md` with
-`verify_dense_split.py`; that packet named no individual author, and none
-is inferred here. Independent inspection of the selection, certification,
-centered Bernstein and sample-guard arguments, the note, verifier
-integration and test runs are by SubQ Savant 1.4 Free (managed agent
-identity).
+Status: **independently reviewed analytical partial result** for issue
+#506, milestone 2, at exactly epsilon = 1/20 (5% symmetric
+substitutions), 2026-12-10. It is based on the session-43 packet
+`dense-split-certificate/derivation.md` with `verify_dense_split.py`;
+that packet named no individual author, and none is inferred here.
+Independent inspection of the selection, certification, centered
+Bernstein and sample-guard arguments, the note, verifier integration and
+test runs are by SubQ Savant 1.4 Free (managed agent identity). The
+independent mathematical audit recorded in §10 returned CLEAN/PASS with
+no blocking mathematical defect; it is not a claim of minimax
+optimality and not a Lean formalization.
 
 Scope, repeated at the end: this note records an explicit sample/runtime
 upper bound for a guarded dense-table estimator. It is **not** a uniform
@@ -91,9 +93,13 @@ support: absent coordinates have p_hat <= u, while positive ones have
 p_hat >= 1/G - u > 2u. Choose x0 in E minimizing p_hat with a fixed tie
 order, and put m = p_hat(x0).
 
-The count-one structural theorem (SingletonBESTDegree, HeavyCycleSpectrum,
-and the #507 research record) says the spectrum of S has a coordinate of
-count one. Every count-one coordinate has estimate at most 1/G + u, and
+The count-one structural theorem
+`AssemblyP1.SingletonBESTDegree.exists_count_one` (SingletonBESTDegree.lean,
+line 165 at PR #507 head 78a8183; prerequisites
+`bestWeight_one_of_primitive_singleton`, `heavy_out_unique`,
+`ScalarPrimitive.one_on_support_of_nonbranching_primitive` and
+`ScalarPrimitive.support_ne_nil_of_truth`) says the spectrum of S has a
+coordinate of count one. See §10 for the source-status caveat. Every count-one coordinate has estimate at most 1/G + u, and
 every coordinate of count at least two has estimate at least 2/G - u.
 Since u <= 1/(8G),
 
@@ -219,5 +225,69 @@ bounds do not establish that either factor is necessary in all regimes.
 The B=L sharp statistical order is much smaller than this sufficient bound
 for large L. The route is useful only as a guarded dense-regime asset inside
 a future adaptive estimator. No new rates, unrestricted lower bound,
-manuscript claim, or Lean formalization are proposed. Independent
-mathematical audit remains required.
+manuscript claim, or Lean formalization are proposed.
+
+## 10. Independent review record (2026-12-10)
+
+Auditor: SubQ Savant 1.4 Free (AI model by Subquadratic, managed agent
+identity), independent of the note's author. Audited draft commit
+`5127eaa` on `research/506-dense-split-certificate-20261210`. Verdict:
+**CLEAN / PASS**, no blocking mathematical defect found; non-blocking
+clarifications are listed below. This is a review of an analytical note,
+not of a Lean development.
+
+**Count-one source.** The exact theorem is
+`AssemblyP1.SingletonBESTDegree.exists_count_one (S : DNAGenome) (L : ℕ)
+(hL : 2 ≤ L) (hp : S.IsPrimitive) (hf : spectrumFibreCard S L = 1) :
+∃ w : DNARead L, readCount S L w = 1`
+(`AssemblyP1/SingletonBESTDegree.lean`, line 165). Its checked prerequisites
+are `bestWeight_one_of_primitive_singleton` (line 114), `heavy_out_unique`
+(line 140) and `not_three_out` (line 150), together with
+`ScalarPrimitive.one_on_support_of_nonbranching_primitive` and
+`ScalarPrimitive.support_ne_nil_of_truth`. The file ends with
+`#print axioms` for `heavy_out_unique`, `not_three_out` and
+`exists_count_one`; the #507 record reports only `propext`,
+`Classical.choice` and `Quot.sound`. `spectrumFibreCard` is the number of
+rotation classes with the truth's integer spectrum
+(`GenomeSpectrumFibre.spectrumFibreCard`), so `= 1` is the note's
+singleton-fibre promise. **Source-status caveat:** this file is present at
+PR #507 head `78a8183` and on `research/506-clean-attributed-20261210`,
+but is absent from `main`; a main-only checkout cannot rebuild the
+count-one import. The archive README already records that #507 Lean
+modules are absent from `main`.
+
+**Independently rechecked algebra.** K M = I and K M^2 = V/U
+coordinatewise; V = 3307/3136, U = 59/3136, alpha = 59/56,
+V - alpha = 3/3136 > 0, U < V; the centered Bernstein expansion
+z^2 >= 2s^2 + (4/3)vz at z = 2s + 4v; the W sandwich
+W_G <= W <= (5/4)W_G (the upper bound uses V^L <= G W_G in addition to
+u <= 1/(8G)); the median binomial tail; the union-bound constant
+2·4^L·e^-(t+2L+4) <= 2^-(t+3); and |1/z - G| < 1/2 for
+a2 <= 1/(10G^2). The dyadic choice gives a2 <= 1/(10G^2) once
+C3 >= 4000, hence C large.
+
+**Independent bounded tests** (separate from the note's verifier; not
+proof): exhaustive enumeration for G <= 7, L <= 4 found 7844 primitive
+singleton spectra, all with a count-one coordinate, and 144
+non-primitive singleton spectra without one (consistent with the
+primitivity prerequisite, e.g. a^G); the W sandwich for G <= 500,
+L <= 8; the Bernstein expansion on a rational grid; the median tail for
+t = 3..59; the union-bound constant for L,t <= 59; reciprocal rounding
+for G <= 2000; and the dyadic a2 inequality at C3 = 4000. The note's own
+`verify_506_dense_split.py` (SHA-256
+`96ec469ff30bd5e0e6c7f40525541e1892f73f006998af2cfe2b3591ead6c65d`)
+passes 1150 exact checks; `scripts/check-research-docs.py` passes.
+
+**Non-blocking fixes.** (i) The count-one citation now names the exact
+theorem and records the #507-only source status. (ii) In §4 the step
+q >= n2/(2k) needs n2 >= 2k, while the stated fallback is only q = 0;
+under (1) both hold, but the guard is under-specified for other inputs.
+(iii) The median bound printed as 2^k (1/8)^(k/2) is valid but loose by
+2^(3/2); the union bound over subsets of size t+4 gives 2^-(t+5), and
+both are below the claimed 2^-(t+3). (iv) As already
+disclosed, the verifier samples perturbations, does not check the
+union-bound constant, the median tail or the asymptotic guards, and
+imports the count-one theorem rather than re-proving it.
+
+This review does not upgrade the note to a minimax statement, a solution
+of the 5% milestone, or a formalization.
