@@ -250,11 +250,14 @@ are `bestWeight_one_of_primitive_singleton` (line 114), `heavy_out_unique`
 `Classical.choice` and `Quot.sound`. `spectrumFibreCard` is the number of
 rotation classes with the truth's integer spectrum
 (`GenomeSpectrumFibre.spectrumFibreCard`), so `= 1` is the note's
-singleton-fibre promise. **Source-status caveat:** this file is present at
-PR #507 head `78a8183` and on `research/506-clean-attributed-20261210`,
-but is absent from `main`; a main-only checkout cannot rebuild the
-count-one import. The archive README already records that #507 Lean
-modules are absent from `main`.
+singleton-fibre promise. **Source-status caveat:** when the audit began,
+this file was present at PR #507 head `78a8183` and on
+`research/506-clean-attributed-20261210` but absent from `main`, so a
+main-only checkout could not rebuild the count-one import (the archive
+README recorded that #507 Lean modules were absent from `main`).
+`main` has since advanced to `d9a1547`, which includes the module, and
+that main was merged into this branch after the audit; the theorem was
+not re-elaborated during this review.
 
 **Independently rechecked algebra.** K M = I and K M^2 = V/U
 coordinatewise; V = 3307/3136, U = 59/3136, alpha = 59/56,
