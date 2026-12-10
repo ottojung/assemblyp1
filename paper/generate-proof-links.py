@@ -115,7 +115,9 @@ STATUS_LABELS = {
     "conjecture": "Conjecture",
     "computation": "Verified computation",
 }
-ROW = re.compile(r"(^\\addlinespace(?:\[[^\n]*\])?[ \t]*\n)(.*?)(^& )(.*?)(\\\\[ \t]*\n)", re.M | re.S)
+ROW_START = re.compile(r"^\\addlinespace(?:\[[^\n]*\])?[ \t]*(?:\n|$)", re.M)
+ROW_END = re.compile(r"\\\\[ \t]*$", re.M)
+STATUS_CELL = re.compile(r"^&[ \t]+", re.M)
 STATUS = re.compile(r"\\LedgerStatus\{([a-zA-Z0-9-]+)\}\{([a-z]+)\}")
 STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
 
@@ -123,11 +125,20 @@ STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
 def claim_statuses(table: str) -> dict[str, str]:
     """The table owns status labels; the body consumes the same generated values."""
     result = {}
-    for row in ROW.finditer(table):
-        cell = row.group(4)
+    # Match each marked result independently so malformed rows cannot
+    # disappear into an adjacent result or the table footer.
+    for block in ROW_START.split(table)[1:]:
+        end = ROW_END.search(block)
+        if end is None:
+            raise ValueError(f"Unterminated verification-table row: {block[:100]}")
+        row = block[:end.start()]
+        separator = STATUS_CELL.search(row)
+        if separator is None:
+            raise ValueError(f"Missing status cell in verification-table row: {row[:100]}")
+        cell = row[separator.end():]
         statuses = STATUS.findall(cell)
         if len(statuses) != 1:
-            raise ValueError(f"Each result row needs one status: {row.group(2)[:100]}")
+            raise ValueError(f"Each result row needs one status: {row[:100]}")
         key, kind = statuses[0]
         if key in result or kind not in STATUS_LABELS:
             raise ValueError(f"Duplicate claim or unknown status: {key}, {kind}")

@@ -90,6 +90,19 @@ class StatusTests(unittest.TestCase):
                 generator.claim_statuses(invalid)
 
 
+    def test_unclassified_rows_cannot_borrow_a_later_status(self):
+        valid = self.row("one", "paper")
+        for malformed in (
+            "\\addlinespace\nUnclassified result. & Paper proof.\\\\\n",
+            "\\addlinespace\nUnclassified result.\\\\\n",
+            "\\addlinespace\nUnclassified result.\n",
+        ):
+            for table in (malformed + valid, valid + malformed):
+                with self.subTest(table=table):
+                    with self.assertRaises(ValueError):
+                        generator.claim_statuses(table)
+
+
 class ArchiveTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
