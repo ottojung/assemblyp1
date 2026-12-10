@@ -17,33 +17,22 @@ The clean and general Bayes proofs belong in Bayesian reconstruction,
 and the noisy proof follows the definition of the noisy read model.
 This is the primary statistical motivation, not a novelty claim. The
 independent 2016 question remains the central research contribution.
-The primary computational research goal (owner refocus, 2026-12-08 UTC)
-is statistically optimal reconstruction of primitive singleton-spectrum-fibre
-genomes without supplied genome length or length ceiling, including branching
-support and known informative substitution noise, with total input size nL.
-Each experiment still has n reads of the SAME length L>=2; mixed read lengths
-are not a goal. Unlike the previous fixed-parameter milestone, L is now a
-complexity parameter. Target O_epsilon(nL) word-RAM time uniformly in L and n,
-with the confidence-input encoding accounted for. Seek uniform constant-factor
-minimax sample competitiveness (factor depending only on the fixed channel),
-and exact statistical optimality where achievable. Polynomial-in-L time and
-L-dependent statistical competitiveness are useful intermediate results, not
-substitutes for the full target. Separate impossibility results from failures
-of particular constructions. If a rigorous lower bound rules out linear time
-under the same statistical guarantee and computational model, target the
-fastest achievable superlinear algorithm, seeking matching upper and lower
-time bounds. A conditional obstruction must name its assumptions and does
-not establish unconditional impossibility. Do not relax statistical
-optimality merely to obtain linear runtime. Preserve the fixed-L milestone at
-research commit 5e58795 (fixed-L-computational-milestone-506.md).
-It remains an important result, not a reason to retain exponential-in-L costs.
-See docs/research/joint-input-linear-goal-506.md for the new benchmark.
-Issue #506 is the controlling frontier; #483/#505 known-length results are
-secondary benchmarks. Compare against computationally unrestricted
-length-blind minimax reconstruction (even allowing the comparator an
-evaluation-only ceiling), not exact ML optimization or a known-length
-oracle. Keep analytical research claims separate from kernel-checked
-statements; do not promote incomplete findings into the manuscript.
+The controlling computational research plan (owner directive, 2026-12-08)
+is the four-milestone plan in docs/research/joint-input-linear-goal-506.md
+and issue #506: (1) formalize the existing error-free input-linear
+minimax-competitive algorithm in Lean; (2) discover the corresponding
+algorithm at exactly 5% symmetric substitution noise; (3) formalize it
+in Lean; (4) integrate both verified results into the manuscript.
+The prior general-in-noise research agenda is superseded. Retain the
+unknown-length primitive singleton-fibre class, branching, common variable
+read length L, O(nL) worst-case word-RAM target and uniform constant-factor
+minimax sample competitiveness. Exact leading constants and other noise
+rates are not active goals. Preserve old results; only work directly
+needed for a named milestone is in scope. Do not fill agent slots with
+unrelated work. The prior rigorous-impossibility fallback remains in force.
+#483/#505 are deferred as independent computational fronts. #517 is a
+separate owner-directed statistical research question, not part of #506.
+A statistical selector proof alone does not establish runtime.
 The approved abstract remains unchanged. Historical notes and experiments
 are under archive/ and may be superseded; current operational documents
 and intent records remain under docs/. Do not turn open research directions
