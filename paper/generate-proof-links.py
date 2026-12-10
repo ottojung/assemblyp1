@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import datetime
+from itertools import groupby
 import re
 import subprocess
 from pathlib import Path
@@ -93,8 +94,8 @@ def declarations(text: str):
             yield full, number
 
 
-def resolve(text: str, name: str) -> tuple[str, int]:
-    matches = [(full, line) for full, line in declarations(text)
+def resolve(index: list[tuple[str, int]], name: str) -> tuple[str, int]:
+    matches = [(full, line) for full, line in index
                if full == name or full.endswith("." + name)]
     if len(matches) != 1:
         raise ValueError(f"{name}: expected exactly one public declaration, found {matches}")
@@ -184,21 +185,23 @@ def generate(revision: str | None = None) -> tuple[str, str]:
         lines.append(r"\expandafter\def\csname claimstatus:" + key +
                      r"\endcsname{" + label + "}")
     checks = []
-    modules = set()
-    for module, name in refs:
+    imports = []
+    for module, group in groupby(refs, key=lambda ref: ref[0]):
         path = f"AssemblyP1/{module.replace('.', '/')}.lean"
         source = git("show", f"{commit}:{path}")
         if (ROOT / path).read_text(encoding="utf-8") != source:
             raise ValueError(f"Uncommitted Lean source at {path}; cannot pin exact lines")
-        full, line = resolve(source, name)
-        url = f"{BASE}{commit}/{path}\\#L{line}"
-        key = f"leanproof:{module}:{name}"
-        # The escaped hash is expanded by hyperref into the URI fragment.
-        lines.append(r"\expandafter\def\csname " + key + r"\endcsname{%"
-                     + "\n  " + r"\href{" + url + "}{" + r"\nolinkurl{" + name + "}}}")
-        modules.add("AssemblyP1." + module)
-        checks.append(f"#check _root_.{full}")
-    checks = [f"import {module}" for module in sorted(modules)] + [""] + checks
+        index = list(declarations(source))
+        imports.append(f"import AssemblyP1.{module}")
+        for _, name in group:
+            full, line = resolve(index, name)
+            url = f"{BASE}{commit}/{path}\\#L{line}"
+            key = f"leanproof:{module}:{name}"
+            # The escaped hash is expanded by hyperref into the URI fragment.
+            lines.append(r"\expandafter\def\csname " + key + r"\endcsname{%"
+                         + "\n  " + r"\href{" + url + "}{" + r"\nolinkurl{" + name + "}}}")
+            checks.append(f"#check _root_.{full}")
+    checks = sorted(imports) + [""] + checks
     return "\n".join(lines) + "\n", "\n".join(checks) + "\n"
 
 

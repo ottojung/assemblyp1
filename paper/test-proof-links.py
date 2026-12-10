@@ -33,12 +33,13 @@ end Second
 def quoted := "theorem fake3"
 end AssemblyP1.Example
 """
-        self.assertEqual(generator.resolve(source, "real"), ("AssemblyP1.Example.real", 6))
-        self.assertEqual(generator.resolve(source, "First.witness"), ("AssemblyP1.Example.First.witness", 9))
-        self.assertEqual(generator.resolve(source, "Second.witness"), ("AssemblyP1.Example.Second.witness", 12))
+        index = list(generator.declarations(source))
+        self.assertEqual(generator.resolve(index, "real"), ("AssemblyP1.Example.real", 6))
+        self.assertEqual(generator.resolve(index, "First.witness"), ("AssemblyP1.Example.First.witness", 9))
+        self.assertEqual(generator.resolve(index, "Second.witness"), ("AssemblyP1.Example.Second.witness", 12))
         for name in ("witness", "fake", "fake2", "fake3", "missing"):
             with self.assertRaises(ValueError):
-                generator.resolve(source, name)
+                generator.resolve(index, name)
 
     def test_root_and_dotted_declarations(self):
         source = """namespace AssemblyP1.Example
@@ -47,10 +48,11 @@ theorem _root_.Other.name : True := by trivial
 private theorem hidden : True := by trivial
 end AssemblyP1.Example
 """
-        self.assertEqual(generator.resolve(source, "Object.member"), ("AssemblyP1.Example.Object.member", 2))
-        self.assertEqual(generator.resolve(source, "Other.name"), ("Other.name", 3))
+        index = list(generator.declarations(source))
+        self.assertEqual(generator.resolve(index, "Object.member"), ("AssemblyP1.Example.Object.member", 2))
+        self.assertEqual(generator.resolve(index, "Other.name"), ("Other.name", 3))
         with self.assertRaises(ValueError):
-            generator.resolve(source, "hidden")
+            generator.resolve(index, "hidden")
 
 
 class StatusTests(unittest.TestCase):
