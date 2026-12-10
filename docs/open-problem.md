@@ -77,6 +77,22 @@ ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
 with identical complete spectra. The spectrum-fibre enumeration and
 graph-factorial criterion in the paper make this distinction exact.
 
+## Sharp fixed-truth error rates
+
+At known length, let eₙ be the probability that any incorrect rotation
+class ties or exceeds the truth's likelihood after n reads. For a fixed
+truth and read length, the limit of eₙ^(1/n) gives an exact exponential
+base b. For identifiable truths, b < 1. If b = 0, strict failure is
+impossible for every positive n. Otherwise the sharp order is either
+Θ(bⁿ) or Θ(bⁿ/√n), depending on the read laws of the competitors attaining
+the base. The root limit and both orders are kernel-checked.
+
+Strict failure can increase when a read is added, even for an
+identifiable truth. The paper gives exact examples in both models.
+Optimal prior-averaged accuracy is nondecreasing because an estimator
+can ignore the additional observation. Its success probability averages
+over truths and permits an optimal choice among tied candidates.
+
 ## Independent substitution noise
 
 The focused noisy extension uses a known symmetric mismatch probability
@@ -86,14 +102,19 @@ The truth maximizes population likelihood at all valid rates. At
 known length, unique population and exponentially reliable strict
 ML recovery hold iff ε≠3/4 and the error-free fibre is a singleton.
 The explicit failure exponent (1−4ε/3)^(2L)/(2G²), with prefactor
-4^G, is kernel-checked. This exponent is a safe worst-case bound.
+4^G, is a kernel-checked worst-case bound. For an identifiable truth
+and 0 < ε < 1 with ε ≠ 3/4, the strict failure probability has sharp order
+Θ(bⁿ/√n) with the exact noisy base b. At ε = 0 or ε = 1, the three
+support-dependent cases above apply to the corresponding read laws.
 A distinguishing joint marginal on d positions gives the sharper
 pairwise affinity deficit bound |1−4ε/3|^(2d)/(2G²), and near the
 singular rate its exact asymptotic order is |1−4ε/3|^(2d).
 Prefix marginalization implies a nondecreasing exact asymptotic
 failure exponent with read length at fixed interior error rate.
-These refinements are paper proofs. If either condition fails, one wrong class
-ties at every sample size. Channel injectivity preserves the bounded
+The paper proves the marginal refinement, near-singular order, and
+read-length monotonicity. If the channel is uninformative or the fibre
+has multiple classes, a wrong class ties at every sample size. Channel
+injectivity preserves the bounded
 ML and geometric-prior criteria, by the general statistical arguments.
 The historical bridging question and unrestricted-length overfitting
 results still concern error-free reads.
@@ -201,7 +222,10 @@ identifiability even at known length without bridging. The exact endpoints are
 bounded_length_population_unique_iff_identifiable,
 bounded_length_decay_iff_identifiable,
 bounded_length_recovery_iff_identifiable and
-geometric_prior_recovery_iff_identifiable. The known- and
+geometric_prior_recovery_iff_identifiable. The fixed-truth failure base
+is checked in `clean_failure_root` and `noisy_failure_root`, with the
+sharp orders in `clean_decay_rate`, `noisy_decay_rate` and
+`noisy_error_classification`. The known- and
 bounded-length statistical recovery results lead into the unified recovery theorem and its
 unrestricted-length and geometric-prior contrasts. The technical indexed
 representation remains losslessly accessible.
