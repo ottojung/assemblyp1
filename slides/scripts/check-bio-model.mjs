@@ -39,7 +39,7 @@ assert.equal(Object.values(spectrum(sequencingGenome,3)).reduce((a,b)=>a+b,0),8)
 assert.equal(readAt(sequencingGenome,3,7),'AAC')
 const {readFileSync}=await import('node:fs')
 const bioDeck=readFileSync(new URL('../biologists.md',import.meta.url),'utf8')
-assert.doesNotMatch(bioDeck,/unrestricted|unknown.length|length ceiling|geometric.prior|NP.hard|BioOverfit|BioSpelling|mode="round"|mode="powers"/i)
+assert.doesNotMatch(bioDeck,/unrestricted|unknown.length|length ceiling|geometric.prior|BioOverfit|BioSpelling|mode="round"|mode="powers"/i)
 const inOrder=['<BioSequencing />','<BioOverlap />','<BioNotSoGreedy />','<BioBridge />','<BioSequencing likelihood />','A question from 2016','<BioLikelihood />','<BioFrequencies />','<BioInfiniteAmbiguity />','<BioSequencing noisy />','<BioNoiseSignal />']
 let previous=-1
 for(const marker of inOrder){
@@ -50,6 +50,12 @@ for(const marker of inOrder){
 assert.match(bioDeck,/Not-So-Greedy[\s\S]*information-optimal/i)
 assert.match(bioDeck,/<BioBridge \/>\s*<!--[\s\S]*?-->\s*---\s*# The theoretical benchmark: maximum likelihood/)
 assert.doesNotMatch(bioDeck,/# Is the problem the algorithm/)
+assert.match(bioDeck,/Three obstacles to genome assembly[\s\S]*?# What can we use maximum likelihood for\?/);
+assert.match(bioDeck,/ml-use-status">NP-hard<\/span>[\s\S]*?Finding the genome with the highest likelihood/);
+assert.doesNotMatch(bioDeck,/against the best possible story|how far each one is from the best possible story/i);
+const scoringReads=['ACG','CGT','ACG','AAC'];
+assert.equal(ratio(scoringReads,'ACGTACAA','ACGTACGA',3),4);
+assert.match(bioDeck,/ml-use-status">Efficient<\/span>[\s\S]*?Calculating the likelihood of a given genome/);
 console.log('biologists: narrative order, known-length scope and source checks passed')
 
 // The Not-So-Greedy concept slide is a static, directed read-overlap graph.
@@ -92,6 +98,8 @@ for(const pairing of repeatAlignments){
 assert.deepEqual(arrangements,[['AACGT','TACGA'],['AACGA','TACGT']])
 assert.equal(Object.keys(spectrum('ACGTTGCA',2)).length,8)
 const {likelihoodStarts,likelihoodOfReads}=await import('../lib/assembly-model.mjs')
+assert.deepEqual(likelihoodOfReads('ACGTACGA',3,scoringReads),[1,1024])
+assert.deepEqual(likelihoodOfReads('ACGTACAA',3,scoringReads),[1,4096])
 const exampleReads=likelihoodStarts.map(i=>readAt(sequencingGenome,3,i))
 assert.deepEqual(exampleReads,['ACG','CGT','ACG','AAC'])
 assert.deepEqual(exampleReads.map((_,i)=>likelihoodOfReads(sequencingGenome,3,exampleReads.slice(0,i+1))),[[1,4],[1,32],[1,128],[1,1024]])
@@ -169,6 +177,18 @@ assert.deepEqual(defaultChanges.slice(0,3),[[1,'AAAAAAAA'],[2,'AAAAAACC'],[3,'AA
 assert.deepEqual(defaultChanges.at(-1),[56,truthClass])
 assert.equal(oneReadExperiments[0].snapshots[55].mle.isTruth,false)
 assert.equal(oneReadExperiments[0].snapshots[56].mle.ties,1)
+const margins=oneReadExperiments[0].snapshots.slice(1).map(s=>s.mle.log2TruthAdvantage)
+assert.equal(margins[0],-3)
+assert.equal(margins[54],0)
+assert.equal(margins[55],1)
+assert.equal(margins.at(-1),40)
+assert.ok(margins.some((v,i)=>i>0&&v<margins[i-1]))
+assert.ok(margins.some((v,i)=>i>0&&v>margins[i-1]))
+assert.equal(populationMLE.log2TruthAdvantage/8,3/8)
+for(const s of oneReadExperiments[0].snapshots.slice(1)){
+ assert.equal(Math.sign(s.mle.log2TruthAdvantage),s.mle.comparison)
+}
+
 const tvd=s=>words.reduce((v,w)=>v+Math.abs((s.count[w]||0)/s.n-truthCounts[w]/8),0)/2
 assert.ok(tvd(oneReadExperiments[0].snapshots[192])<0.11)
 console.log('biologists: one-read likelihood, ties, and late convergence checks passed')
@@ -346,8 +366,7 @@ const readComponents=[
   'BioBridge.vue',
   'BioNotSoGreedy.vue',
   'BioLikelihood.vue',
-  'BioFrequencies.vue',
-  'BioInfiniteAmbiguity.vue'
+  'BioFrequencies.vue'
 ].map(name=>[name,readFileSync(new URL('../components/'+name,import.meta.url),'utf8')])
 for(const [name,component] of readComponents){
  assert.match(component,/#f7fbff/,name+' lacks white read backing')
@@ -364,14 +383,97 @@ assert.match(otherRead,/class="observed-read"[^]*fill="#f7fbff"/)
 assert.match(otherRead,/weightedCloudPose\(cloudPoses,i\)/)
 assert.match(otherRead,/class="observed-read"[^]*:transform="cloudTransform\(i\)"/)
 assert.match(otherRead,/rotate\(var\(--angle\)\)/)
+// Leave space below even the lowest highlighted match (137 + 89 + 28).
+assert.match(otherRead,/y="290"[^>]*class="factor"/)
+assert.match(otherRead,/y="312"[^>]*class="small"/)
+assert.match(otherRead,/viewBox="0 0 830 340"/)
+assert.match(otherRead,/width:830,height:340,center:/)
+assert.match(otherRead,/\.likelihood-stage\{height:340px/)
+
 const frequencyRead=readComponents.find(([name])=>name==='BioFrequencies.vue')[1]
+assert.match(frequencyRead,/current\.value\.mle\?\.log2TruthAdvantage/)
+assert.match(frequencyRead,/limit\.value\?\(props\.ambiguousCase\?0:Infinity\)/)
+assert.match(frequencyRead,/class="advantage-meter"/)
+assert.doesNotMatch(frequencyRead,/Wrong reconstruction|One read added at a time|\{\{reconstruction\.genome\}\}/)
+assert.match(frequencyRead,/data-log2-advantage="advantage"/)
+assert.match(frequencyRead,/92\*evidencePosition\(advantage\.value\)/)
+assert.doesNotMatch(frequencyRead,/advantageRange/)
+const {evidencePosition}=await import('../lib/bio-infinite-model.mjs')
+assert.equal(evidencePosition(0),0)
+assert.equal(evidencePosition(4),.5)
+assert.equal(evidencePosition(-4),-.5)
+assert.equal(evidencePosition(Infinity),1)
+assert.equal(evidencePosition(-Infinity),-1)
+for(const a of [1,2,4,8,16,40,100,1e9,Number.MAX_VALUE]){
+ assert.ok(evidencePosition(a)<1&&evidencePosition(a)>0)
+ assert.equal(evidencePosition(-a),-evidencePosition(a))
+}
+assert.ok(evidencePosition(2)-evidencePosition(1)>evidencePosition(40)-evidencePosition(39))
+assert.match(frequencyRead,/ratioFormat\.format\(2\*\*Math\.abs\(a\)\)/)
+assert.match(frequencyRead,/Equally likely/)
+assert.match(frequencyRead,/Unbounded advantage/)
+assert.match(frequencyRead,/as likely/)
+assert.doesNotMatch(frequencyRead,/\+∞ bits|log₂ advantage/)
+
+
 assert.match(frequencyRead,/transform="translate\(259 -11\)"[^]*<circle v-for=/)
-const infiniteRead=readComponents.find(([name])=>name==='BioInfiniteAmbiguity.vue')[1]
-assert.match(infiniteRead,/fill="#f7fbff"[^]*<circle v-for=/)
+const infiniteRead=readFileSync(new URL('../components/BioInfiniteAmbiguity.vue',import.meta.url),'utf8')
+assert.match(infiniteRead,/<BioFrequencies ambiguous-case \/>/)
+const {ambiguousFrequencyCase,ambiguousFrequencyCounts,canonical}=await import('../lib/bio-infinite-model.mjs')
+const {truth:ambTruth,other:ambOther,length:ambLength}=ambiguousFrequencyCase
+assert.equal(ambTruth.length,8)
+assert.equal(ambOther.length,8)
+assert.equal(ambLength,3)
+assert.notEqual(canonical(ambTruth),canonical(ambOther))
+assert.deepEqual(ambiguousFrequencyCounts,spectrum(ambOther,ambLength))
+assert.deepEqual(ambiguousFrequencyCounts,{AAA:1,AAC:2,ACA:1,CAA:2,ACC:1,CCA:1})
+const ambiguousClasses=new Set()
+function checkAmbiguousClass(prefix){
+ if(prefix.length===8){
+  if(prefix===canonical(prefix)&&Object.keys(spectrum(prefix,3)).sort().join()===Object.keys(ambiguousFrequencyCounts).sort().join()
+    &&Object.entries(ambiguousFrequencyCounts).every(([w,c])=>spectrum(prefix,3)[w]===c))ambiguousClasses.add(prefix)
+  return
+ }
+ for(const b of 'ACGT')checkAmbiguousClass(prefix+b)
+}
+checkAmbiguousClass('')
+assert.deepEqual([...ambiguousClasses].sort(),[ambTruth,ambOther].sort())
+const {ambiguousReadExperiment,ambiguousPopulationMLE}=await import('../lib/bio-infinite-model.mjs')
+assert.equal(ambiguousPopulationMLE.genome,ambOther)
+assert.equal(ambiguousPopulationMLE.ties,2)
+assert.equal(ambiguousPopulationMLE.log2TruthAdvantage,0)
+for(const [i,s] of ambiguousReadExperiment.snapshots.entries()){
+ if(i===0)continue
+ assert.equal(ambiguousReadExperiment.stream[i-1].word,readAt(ambTruth,3,ambiguousReadExperiment.stream[i-1].start))
+ assert.deepEqual(s.mle,maximumLikelihoodGenome(s.count,ambiguousFrequencyCase))
+ assert.ok(s.mle.log2TruthAdvantage<=0)
+}
+assert.equal(ambiguousReadExperiment.snapshots.at(-1).mle.log2TruthAdvantage,0)
+const fastDelays=frequencyStepDelays(oneReadTotal,true)
+assert.equal(fastDelays[2],600)
+assert.ok(fastDelays[4]<fastDelays[2])
+assert.equal(fastDelays[384],frequencyFinalHoldMs)
+assert.match(frequencyRead,/frequencyStepDelays\(oneReadTotal,props\.ambiguousCase\)/)
+assert.match(frequencyRead,/ambiguousReadExperiment:oneReadExperiments/)
+assert.match(frequencyRead,/class="anim-dock"/)
+assert.match(frequencyRead,/loop:false,restartOnPlay:false/)
+assert.match(frequencyRead,/<button @click="toggle" :disabled="phase===last"/)
+const autoplaySource=readFileSync(new URL('../lib/bio-autoplay.mjs',import.meta.url),'utf8')
+assert.match(autoplaySource,/if\(!loop&&step\.value>=last\)\{stop\(\);return\}/)
+assert.match(autoplaySource,/if\(!restartOnPlay\)return;step\.value=0/)
+
+
+
 assert.doesNotMatch(bioDeck,/# Are longer noisy reads worse\?/)
+assert.match(bioDeck,/<BioNoiseSignal \/>[^]*# Three obstacles to genome assembly/)
+const obstacles=bioDeck.split('# Three obstacles to genome assembly')[1].split('\n---\n')[0]
+assert.match(obstacles,/Information limits[^]*Statistical uncertainty[^]*Computational difficulty/)
+assert.match(obstacles,/Longer reads or new information[^]*More reads or less noise[^]*Better algorithms/)
+assert.match(obstacles,/Can we reconstruct reliably without finding the most likely genome/)
+
 assert.match(bioDeck,/# How does sequencing work\?\s*\n\s*<BioSequencing \/>/)
 assert.doesNotMatch(bioDeck,/# What exactly did we observe\?/)
-assert.match(bioDeck,/<!--\s*\nWe sequence fragments\. The genome itself is hidden\./)
+assert.match(bioDeck,/\nWe sequence fragments\. The genome itself is hidden\./)
 assert.doesNotMatch(sequencingView,/>SAMPLED READ<|>SAMPLED READ\s*</)
 console.log('biologists: read capsules unified across presentation; opening text moved to notes')
 assert.match(manimView,/onHandoff:record=>new Promise/)
