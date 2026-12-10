@@ -14,7 +14,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from tex_source import strip_comments
+from tex_source import ledger_rows, strip_comments
 
 PAPER = Path(__file__).resolve().parent
 ROOT = PAPER.parent
@@ -115,9 +115,6 @@ STATUS_LABELS = {
     "conjecture": "Conjecture",
     "computation": "Verified computation",
 }
-ROW_START = re.compile(r"^\\addlinespace(?:\[[^\n]*\])?[ \t]*(?:\n|$)", re.M)
-ROW_END = re.compile(r"\\\\[ \t]*$", re.M)
-STATUS_CELL = re.compile(r"^&[ \t]+", re.M)
 STATUS = re.compile(r"\\LedgerStatus\{([a-zA-Z0-9-]+)\}\{([a-z]+)\}")
 STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
 
@@ -125,20 +122,10 @@ STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
 def claim_statuses(table: str) -> dict[str, str]:
     """The table owns status labels; the body consumes the same generated values."""
     result = {}
-    # Match each marked result independently so malformed rows cannot
-    # disappear into an adjacent result or the table footer.
-    for block in ROW_START.split(table)[1:]:
-        end = ROW_END.search(block)
-        if end is None:
-            raise ValueError(f"Unterminated verification-table row: {block[:100]}")
-        row = block[:end.start()]
-        separator = STATUS_CELL.search(row)
-        if separator is None:
-            raise ValueError(f"Missing status cell in verification-table row: {row[:100]}")
-        cell = row[separator.end():]
+    for statement, cell in ledger_rows(table):
         statuses = STATUS.findall(cell)
         if len(statuses) != 1:
-            raise ValueError(f"Each result row needs one status: {row[:100]}")
+            raise ValueError(f"Each result row needs one status: {statement[:100]}")
         key, kind = statuses[0]
         if key in result or kind not in STATUS_LABELS:
             raise ValueError(f"Duplicate claim or unknown status: {key}, {kind}")

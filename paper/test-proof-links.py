@@ -220,21 +220,54 @@ class ArchiveTests(unittest.TestCase):
 
 
 class StatementLedgerTests(unittest.TestCase):
-    def test_unlabelled_numbered_statement_is_rejected(self):
+    def fixture(self):
         repository = Path(__file__).resolve().parents[1]
-        with TemporaryDirectory() as fixture:
-            root = Path(fixture)
-            for filename in ("scripts/check-headlines.py", "AssemblyP1/Headlines.lean",
-                             "AssemblyP1/MainResults.lean", "paper/sections/b-epistemic-ledger.tex"):
-                destination = root / filename
-                destination.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(repository / filename, destination)
-            (root / "paper/sections/example.tex").write_text(
-                "\\begin{theorem}[Regression probe]\nEvery object equals itself.\n\\end{theorem}\n")
-            result = subprocess.run([sys.executable, str(root / "scripts/check-headlines.py")],
-                                    capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("example.tex:1: numbered theorem needs a ledger label", result.stderr)
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        for filename in ("scripts/check-headlines.py", "AssemblyP1/Headlines.lean",
+                         "AssemblyP1/MainResults.lean", "paper/tex_source.py",
+                         "paper/sections/b-epistemic-ledger.tex"):
+            destination = root / filename
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repository / filename, destination)
+        return root
+
+    def check_headlines(self, root):
+        return subprocess.run([sys.executable, str(root / "scripts/check-headlines.py")],
+                              capture_output=True, text=True)
+
+    def test_unlabelled_numbered_statement_is_rejected(self):
+        root = self.fixture()
+        (root / "paper/sections/example.tex").write_text(
+            "\\begin{theorem}[Regression probe]\nEvery object equals itself.\n\\end{theorem}\n")
+        result = self.check_headlines(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("example.tex:1: numbered theorem needs a ledger label", result.stderr)
+
+    def test_only_statement_cells_count_toward_coverage(self):
+        root = self.fixture()
+        (root / "paper/sections/example.tex").write_text(
+            "\\begin{theorem}\\label{thm:probe}\nEvery object equals itself.\n\\end{theorem}\n")
+        ledger = root / "paper/sections/b-epistemic-ledger.tex"
+        reference = r"\ref{thm:probe}"
+        source = ledger.read_text()
+        introduction = source.replace(r"Table~\ref{tab:ledger}", "See " + reference + r". Table~\ref{tab:ledger}", 1)
+        status = source.replace(r"& \LedgerStatus{lem-full-support-bridging-p2}{kernel}",
+                                r"& \LedgerStatus{lem-full-support-bridging-p2}{kernel} See " + reference, 1)
+        statement = source.replace(r"(Lemma~\ref{lem:full-support-bridging-p2}).",
+                                   r"(Lemma~\ref{lem:full-support-bridging-p2}). See " + reference, 1)
+        for location, contents in (("introduction", introduction), ("status cell", status)):
+            with self.subTest(location=location):
+                self.assertIn(reference, contents)
+                ledger.write_text(contents)
+                result = self.check_headlines(root)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Missing statement ledger entries: ['thm:probe']", result.stderr)
+        self.assertIn(reference, statement)
+        ledger.write_text(statement)
+        result = self.check_headlines(root)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":
