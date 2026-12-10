@@ -3,33 +3,39 @@
 Issue #506, milestone 2. Analytical candidate note, 2026-12-10. No Lean
 formalization accompanies this note.
 
-**Status.** This is a draft analytical note, not an independently audited
-proof. It studies two deliberately restricted access models and one
-raw-coordinate accounting model. It does **not** solve the 5% noisy
-assembly milestone, does **not** prove a superlinear-time impossibility,
-and does **not** establish an optimal estimator. Its purpose is to
-discriminate sparse low-order moment schemes from genuinely simultaneous
-processing of a full noisy read.
+**Status.** This is a draft analytical note. Every section has now been
+reviewed as itemized under "Review status by section" below (with the
+remaining gaps stated there); it is not a Lean-formalized proof. It studies
+deliberately restricted access models and one raw-coordinate accounting
+model. It does **not** solve the 5% noisy assembly milestone, does **not**
+prove a superlinear-time impossibility, and does **not** establish an
+optimal estimator. Its purpose is to discriminate sparse low-order moment
+schemes from genuinely simultaneous processing of a full noisy read.
 
 ## What is bounded, and what is not
 
-Three different quantities must not be conflated.
+Five different quantities must not be conflated.
 
 | Model | What the algorithm receives | Bound proved here |
 | --- | --- | --- |
-| Exact clean moment oracle (Section 1) | Exact noiseless cyclic moments of degree at most `r` | `Omega(L)` individual queries for constant `r` and confidence |
-| Noisy coordinate access with a per-read cap (Sections 2--4) | Arbitrary adaptive subsets of at most `r <= L/2` coordinates of each noisy read | `n = Omega(L^3 log(1/delta)/r^2)` samples |
-| Full-access noisy coordinates (Section 5) | Arbitrary adaptive coordinates, with no per-read cap | `Omega(L^2 log(1/delta))` distinct raw input symbols inspected in the worst case over inputs |
-| Fixed coordinate masks (Section 6) | All read masks chosen before any read values are observed | `Omega(L^2 log(L/delta))` distinct raw input symbols inspected |
+| Exact clean moment oracle (Section 1) | Exact noiseless cyclic moments of degree at most `r` | `Omega(L)` individual queries for constant `r >= 2` and `delta <= 1/8` |
+| Noisy coordinate access with a per-read cap (Sections 2--4) | Sections 2--3: at most `r <= L/2` coordinates of each read chosen before inspecting that read (adaptively across reads); Section 4: adaptive within-read and interleaved inspection, still at most `r <= floor(L/2)` distinct coordinates per read, adaptive stopping allowed | `n = Omega(L^3 log(1/delta)/r^2)` samples (Section 4 has a worse fixed constant) |
+| Full-access noisy coordinates (Section 5) | Arbitrary adaptive coordinates, with no per-read cap, adaptive stopping allowed | `Omega(L^2 log(1/delta))` distinct raw input symbols inspected in the worst case over inputs |
+| Fixed coordinate masks, fixed sample size (Section 6) | A fixed number `n` of reads; all masks `T_1,...,T_n` preselected by internal randomness before any read value is observed — no adaptive mask choice and no data-dependent stopping | `E[sum_j binom(|T_j|,2)] = Omega(L^3 log(L/delta))`, hence `Omega(L^2 log(L/delta))` distinct raw input symbols inspected |
+| Exact read alignment with the word supplied (Section 7) | The exact word `S_d` in canonical coordinates, plus one noisy read (other reads are independent of its latent shift) | Bayes-optimal exact latent-placement success `Theta(1/L)`, at most `min(1, 57^2/L)` per read — a placement bound when the word is already known, **not** a genome-recovery bound |
 
 The first row is an **exact oracle** statement: the oracle returns exact
-clean moments, with no noise and no coordinate values. The second and
-third rows are **raw coordinate** statements about 5% noisy reads. The
-third row counts distinct input symbols inspected; it is not a statement
-about machine words containing many packed symbols, and it is not a
-computational lower bound on an algorithm that may read the whole input.
+clean moments, with no noise and no coordinate values. Rows two to four
+are **raw coordinate** statements about 5% noisy reads. Rows three and
+four count distinct input symbols inspected; they are not statements
+about machine words containing many packed symbols, and they are not
+computational lower bounds on an algorithm that may read the whole input.
+Row five is neither a sample-count nor an inspection bound: it bounds
+recovering one read's latent shift when the word is supplied, and does
+not bound genome reconstruction, which can aggregate statistics over
+placements instead of placing each read exactly.
 
-None of the three rows excludes batched moments, simultaneous
+None of these rows excludes batched moments, simultaneous
 convolutions over all offsets, approximate alignment, or a full-read
 `O(nL)` word-RAM algorithm. The target word-RAM problem is unrestricted
 and can inspect every coordinate of every read.
@@ -143,11 +149,11 @@ P_*^T/P_A = 1 + (2/L) sum_{i in T} Z_i.
 
 It is a genuine probability law for `|T| <= L/2`: it is the mixture
 with weight `1-2|T|/L` on all-`A` and weight `2/L` on each single-`C`
-signal on `T`. The reference need not come from one common latent
-circle; it defines a valid sequential oracle by giving independent
-replies conditional on the queried sets. No consistency across
-different queries to one read is required because the model forbids
-them.
+signal on `T`. In fact it is the `T`-marginal, for every `T`, of the
+single-read mixture `(1-2/L) K_A^{tensor L} + (2/L) sum_i` (one `C`
+signal at coordinate `i`, `K_A` elsewhere), so it is globally consistent
+as well as a valid sequential oracle. No consistency across different
+queries to one read is required here because the model forbids them.
 
 For every `y`, `P_d^T(y) >= rho^2 P_A(y)` because each latent shift
 contains at most two `C` coordinates and all ratios are `>= rho`. The
@@ -513,11 +519,16 @@ does not construct the matching upper-bound algorithm.
 
 ## 6. The log L factor for fixed coordinate masks
 
-Suppose the internal randomness fixes all masks `T_1,...,T_n` before
-the algorithm observes any read values, and the algorithm receives each
-specified vector. The masks may vary across reads. At `L >= 9` and
-`delta <= 1/8`, a uniform error bound of `delta` on the same family
-requires
+Fix the sample size `n` in advance. Suppose the internal randomness
+fixes all masks `T_1,...,T_n` before the algorithm observes any read
+values, and the algorithm receives each specified vector. The masks may
+vary across reads, but they are preselected: there is no adaptive mask
+choice from observed values and no data-dependent (adaptive) stopping.
+Both restrictions are essential to the argument below — in particular
+the reverse-relative-entropy `log(1/delta)` term is proved for this
+fixed-`n`, input-independent-mask expectation, and is not claimed for
+adaptive stopping. At `L >= 9` and `delta <= 1/8`, a uniform error bound
+of `delta` on the same family requires
 
 ```
 E[sum_j binom(|T_j|,2)] = Omega(L^3 log(L/delta)).
@@ -564,9 +575,17 @@ mask distribution is input-independent. Taking the maximum yields the
 stated order. The symbol bound follows from
 `binom(|T_j|,2) <= (L-1)|T_j|/2`.
 
-This proof uses input-independent masks when adding the forward
-relative entropies under a common mask budget. Sections 4 and 5
-provide the bounds for probes chosen from observed values.
+This proof uses input-independent, preselected masks and a fixed `n`
+when adding the forward relative entropies under a common mask budget,
+and when identifying the reference expectation of the (seed-measurable)
+pair budget with the actual expectation for the reverse term. Sections
+4 and 5 provide the bounds for probes chosen from observed values,
+including adaptive within-read inspection and adaptive stopping, under
+their own (different) conclusions. The forward/mutual-information half
+above would survive a data-dependent stopping time, but the reverse
+half giving `log(1/delta)` bounds the reference expectation and does
+not, without an additional argument, give the actual expected cost
+under adaptive stopping; that variant is not claimed here.
 
 ## 7. Exact read alignment with the word supplied
 
@@ -616,6 +635,64 @@ All three run with the Python standard library only. The adaptive
 checker's first version used floating division for an empty sum; every
 final check uses `Fraction`.
 
+## Review status by section
+
+Reviews were read-only audits of exact revisions; a PASS below means no
+counterexample or mathematical flaw was found within the stated scope,
+not that the finite verifiers prove the all-`L` claims.
+
+* **Family/notation, Section 1, Sections 2--3.** Independently reviewed
+  (session-42 sparse-offset review, 2026-12-10, managed identity
+  `ObbytZJHVABTb3zAm2gnSQ-quite`): both restricted-oracle bounds accepted,
+  constants and density coefficients verified. The single-output
+  convention used there (one circular word up to rotation) is the family
+  convention above. The genuinely consistent single-`C` reference noted
+  in Section 2 is that review's strengthening.
+* **Section 4 (adaptive within-read, capped `r <= floor(L/2)`).**
+  Reviewed during this reconciliation (2026-12-10, managed identity
+  `8FvEG50PkDPFMGRFrZYvWR-sanctuary`): predictive laws, artificial-
+  reference positivity under the cap, bracket identity, degree/pair
+  bounds, the constant `C` (using `s^2/L^2 <= 1/4`), stop-padding chain
+  rule, and the output-event step were re-derived, and the predictive
+  formulas were brute-force checked exactly for `L = 5,6,7` (9,068
+  predictive laws, no violation of the summed bound) in addition to the
+  bundled verifier. No concrete flaw found. Caveats: the reference is a
+  sequential (decision-tree) law valid only because queries never cross
+  the cap; `E_*` is a reference expectation, converted to a sample bound
+  only via the universal per-read cap; no separate third-party audit
+  packet devoted solely to Section 4 exists (the session-42 review had
+  checked its adaptive-addendum precursor formula and bound and flagged
+  it for separate audit, which this reconciliation review supplies).
+* **Section 5.** Independently audited at `9f93b31d` (managed identity
+  `9zWr6bP5mfzrF588FCKTMT-alley`; same managed identity/model lineage as
+  the note's consolidator, so independence is of derivation and code, not
+  of lineage — as disclosed in that audit): PASS for the genuine
+  reference, adaptive interleaving/stop-padding, constants, and the
+  worst-case raw-inspection consequence. Limitations recorded there
+  travel with the claim: enormous explicit constant, raw symbols only
+  (nothing about packed-word RAM), non-benchmark reference mixture, and
+  the `Omega_K(nL)` form only in the stated high-confidence regime.
+* **Section 6.** Independently audited at `169acaa4` (managed identity
+  `DG1WmFHjpMBMvCBjY25wLz-monstrous`): PASS, the Section 6 body being
+  unchanged at `9f93b31d`. Its one caveat — that fixed sample size was
+  not stated explicitly, and the `log(1/delta)` reverse term does not
+  cover adaptive stopping — is addressed by the fixed-`n`,
+  preselected-mask scope stated in Section 6 above.
+* **Section 7.** Same audit as Section 5: PASS for the Bayes MAP
+  expression, the matching bound for every allowed spacing including
+  composite `L`, and the supplied-word independence step. Limitations:
+  vacuous for `L <= 57^2`, and the two-read independence step is an
+  analytic information argument, not an enumeration. Section 7 bounds
+  latent placement, not genome recovery.
+* **Evidence verifiers.** All three bundled exact verifiers were rerun
+  for this reconciliation at `9f93b31d` (counts in the table below
+  reproduced exactly). They remain bounded evidence, not all-`L` proofs.
+
+Remaining gaps: no Lean formalization accompanies any section; Section 4
+has the reconciliation review above rather than a separate third-party
+packet; the Section 5/7 audit's lineage disclosure applies; and the
+adaptive-stopping variant of Section 6's `log(L/delta)` bound is open.
+
 ## Limitations and open work
 
 * The exact-oracle bound (Section 1) concerns exact clean moments only.
@@ -627,10 +704,11 @@ final check uses `Fraction`.
 * No section rules out batched moments, approximate alignment, or
   simultaneous convolutions over all offsets, and none proves an optimal
   algorithm at 5%. The 5% noisy milestone remains open.
-* The derivation is analytical and has **not** been independently
-  audited. The genuine reference predictive laws under adaptive
-  interleaving and the two summed bounds especially need independent
-  review before this note is promoted beyond candidate status.
+* The derivation is analytical and has no Lean formalization. It has
+  been reviewed section-by-section as itemized above; the gaps there
+  (notably the absence of a separate third-party packet for Section 4
+  and any formalization) remain before promotion beyond candidate
+  status.
 
 The two-defect sample lower bound and proposed matching polynomial-time
 upper bound are discussed in [PR #507, full-length noisy note](https://github.com/ottojung/assemblyp1/blob/78a81831415ed3a4021d0148a54d0d577c13a56f/docs/research/full-length-noisy-sharp-506.md).
@@ -642,5 +720,10 @@ unrestricted minimax-competitive linear-time 5% estimator.
 The mathematical derivation and the initial draft were led by
 ChatGPT-based agents from the session-42 source packet. This candidate
 note was consolidated and edited, and the three exact verifiers were run,
-by SubQ Savant 1.4 Free (managed agent identity). Independent audit has
-not been performed.
+by SubQ Savant 1.4 Free (managed agent identity). Independent reviews
+incorporated above: Sections 1--3, managed identity
+`ObbytZJHVABTb3zAm2gnSQ-quite`; Section 4, managed identity
+`8FvEG50PkDPFMGRFrZYvWR-sanctuary` (this reconciliation); Section 5 and
+Section 7, managed identity `9zWr6bP5mfzrF588FCKTMT-alley` (with the
+lineage disclosure above); Section 6, managed identity
+`DG1WmFHjpMBMvCBjY25wLz-monstrous`.
