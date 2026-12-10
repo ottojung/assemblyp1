@@ -141,8 +141,14 @@ in MainResults.lean. The structural endpoints include
 `spectrum_fibre_graph_count`, `spectrum_fibre_graph_singleton`,
 `shortest_same_law_length`, `bounded_length_structural_criterion`,
 `geometric_prior_structural_criterion` and
-`geometric_prior_iff_bounded_at_truth`. The exponential statements use the
-`ProbabilityOf` binder over actual nonempty samples. The known- and bounded-length recovery
+`geometric_prior_iff_bounded_at_truth`. The sharp known-length error statements are `clean_decay_rate` and
+`noisy_decay_rate`, with endpoint classification in `noisy_error_classification`.
+They use the readable `asymptotically of n function ... in Θ (...)`
+notation defined in [AsymptoticReadModel.lean](AssemblyP1/AsymptoticReadModel.lean)
+over Mathlib's asymptotic relations. The failure base is the maximum
+optimized one-sided moment over wrong same-length read laws.
+The older exponential criteria use the `ProbabilityOf` binder over actual
+nonempty samples; the explicit finite-sample bounds remain in the extended index. The known- and bounded-length recovery
 theorems connect finite and population observations before the unified recovery theorem
 extends the analysis to all four candidate universes. Both `ReadSample S L` and `Population S L` expose
 `R.likelihood D`; nonempty finite samples store their size as `R.size`

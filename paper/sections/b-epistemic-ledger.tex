@@ -652,6 +652,99 @@ bound, uniform bound, support comparison and exact rates.\par
 \LeanProof{Headlines}{pairwise_exact_error_rate}\par
 \LeanProof{Headlines}{finite_family_exact_error_rate}\\
 
+\addlinespace
+For unit-count clean spectra, the exact strict-ML failure probability
+is the inclusion--exclusion sum of competitor-support intersection
+masses to the $n$th power, with matching maximum-and-sum exponential
+bounds (Proposition~\ref{prop:clean-unit-exact-error}).
+& \LedgerStatus{prop-clean-unit-exact-error}{kernel}; complete
+same-length candidate set, not a shortlist.\par
+\LeanProof{Headlines}{clean_unit_spectrum_exact_error}\par
+\LeanProof{ExactMLSupportUnion}{all_in_union_probability}\par
+\LeanProof{ExactMLSupportUnion}{clean_known_length_bounds}\par
+\LeanProof{CleanACGTExactRisk517}{exact_failure}\\
+\addlinespace
+The one-sided finite-sample likelihood-ratio tail equals the
+tilted expectation times the moment power
+(Remark~\ref{rem:exact-tilt-formula}).
+& \LedgerStatus{rem-exact-tilt-formula}{kernel}; general common support
+and actual noisy read laws.\par
+\LeanProof{ExactMLTiltFormula}{pair_error_tilt_exact}\par
+\LeanProof{ExactMLTiltFormula}{noisy_pair_error_tilt_exact}\\
+
+\addlinespace
+The exact known-length clean error base and sharp order, with
+boundary and interior dominant-competitor cases
+(Theorem~\ref{thm:clean-sharp-error}).
+& \LedgerStatus{thm-clean-sharp-error}{kernel}; actual clean risk
+and complete same-length family.\par
+\LeanProof{MainResults}{clean_decay_rate}\par
+\LeanProof{Headlines}{clean_decay_rate}\par
+\LeanProof{MainResults}{clean_failure_root}\par
+\LeanProof{Headlines}{clean_failure_root}\par
+\LeanProof{MainResults}{clean_failure_base_lt_one}\par
+\LeanProof{Headlines}{clean_failure_base_lt_one}\par
+\LeanProof{AsymptoticReadModel}{clean_classification}\\
+
+\addlinespace
+Sharp polynomial factors for fixed finite competitor families
+(Proposition~\ref{prop:sharp-prefactor}); interior informative
+substitution noise has order $b_*^n/\sqrt n$.
+& \LedgerStatus{prop-sharp-prefactor}{kernel}; complete
+support-sensitive classification using the fair-coin local bounds
+and the ordinary central limit theorem:\par
+\LeanProof{OneSidedExactRate}{boundary_exact}\par
+\LeanProof{ExactMLSharpUpper}{full_support_pair_upper}\par
+\LeanProof{ExactMLSharpUpper}{full_support_family_upper}\par
+\LeanProof{ExactMLSharpUpper}{noisy_failure_sharp_upper}\par
+\LeanProof{ExactMLIntervalUpper}{finite_iid_interval_upper}\par
+\LeanProof{ExactMLIntervalLower}{finite_iid_interval_lower}\par
+\LeanProof{ExactMLSharpLower}{interior_pair_lower}\par
+\LeanProof{ExactMLSharpLower}{full_support_family_order}\par
+\LeanProof{ExactMLPrefactorTransfer}{lower_from_interval}\par
+\LeanProof{ExactMLPrefactorTransfer}{upper_from_intervals}\par
+\LeanProof{ExactMLBoundaryTilt}{positive_drift_boundary_bounds}\par
+\LeanProof{ExactMLInteriorTilt}{full_support_interior}\par
+\LeanProof{ExactMLSharpSupport}{negative_drift_pair_order}\par
+\LeanProof{ExactMLBoundaryLimit}{zero_drift_limit}\par
+\LeanProof{ExactMLBoundaryLimit}{positive_drift_limit}\par
+\LeanProof{ExactMLFamilySharp}{family_zero}\par
+\LeanProof{ExactMLFamilySharp}{family_boundary_order}\par
+\LeanProof{ExactMLFamilySharp}{family_interior_order}\par
+\LeanProof{ExactMLFamilySharp}{noisy_failure_classification}\par
+\LeanProof{ExactMLFamilySharp}{clean_failure_eq}\\
+
+\addlinespace
+The identifiable clean truth $\texttt{AAAAC}$ has strict ML
+failure $13/25$ at two reads and $71/125$ at three, against the
+complete same-length family (Proposition~\ref{prop:clean-known-nonmonotone}).
+& \LedgerStatus{prop-clean-known-nonmonotone}{kernel}; actual
+genome likelihood and all same-length nonrotations.\par
+\LeanProof{CleanAAAACExactRisk517}{identifiable}\par
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_two}\par
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_three}\par
+\LeanProof{CleanAAAACExactRisk517}{nonmonotone}\\
+
+\addlinespace
+For identifiable truths and informative interior substitution noise,
+the strict ML error has sharp order $b_*^n/\sqrt n$.
+& \LedgerStatus{noisy-sharp-error-order}{kernel}; matching bounds
+on the actual complete known-length family.\par
+\LeanProof{MainResults}{noisy_decay_rate}\par
+\LeanProof{Headlines}{noisy_decay_rate}\par
+\LeanProof{ExactMLSharpLower}{noisy_failure_sharp_order}\\
+
+\addlinespace
+The identifiable noisy truth $\texttt{AC}$ has strict ML error
+$17/90$ at one read and $2771/8100$ at two reads, against all
+wrong same-length genomes (Proposition~\ref{prop:noisy-nonmonotone}).
+& \LedgerStatus{prop-noisy-nonmonotone}{kernel}; actual noisy genome
+law and exhaustive candidate family.\par
+\LeanProof{NoisyACExactRisk517}{identifiable}\par
+\LeanProof{NoisyACExactRisk517}{error_one}\par
+\LeanProof{NoisyACExactRisk517}{error_two}\par
+\LeanProof{NoisyACExactRisk517}{nonmonotone}\\
+
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Unrestricted length, optimality certificates and priors}}\\
 \addlinespace[2pt]
@@ -793,18 +886,34 @@ are uniform (Theorem~\ref{thm:noisy-population-unique}).
 \LeanProof{NoisyReadModel}{noisyLaw_eq_iff}\par
 \LeanProof{NoisyReadModel}{transform_singular}\\
 \addlinespace
-For every identifiable truth at fixed nonsingular rate, the
-simultaneous strict ML failure probability is at most
-$4^G\exp(-n(1-4\varepsilon/3)^{2L}/(2G^2))$; otherwise
-failure is certain (Theorem~\ref{thm:noisy-decay}).
+For identifiable truths at informative interior noise rates,
+strict ML error has order $b_*^n/\sqrt n$; at the endpoints
+the support-sensitive regimes apply, and in the nonidentifiable
+cases failure is certain (Theorem~\ref{thm:noisy-decay}).
 & \LedgerStatus{thm-noisy-decay}{kernel}.\par
 \LeanProof{MainResults}{noisy_decay_rate}\par
-\LeanProof{Headlines}{noisy_decay_rate}\par
+\LeanProof{MainResults}{noisy_failure_base_lt_one}\par
+\LeanProof{Headlines}{noisy_failure_base_lt_one}\par
+\LeanProof{MainResults}{noisy_error_classification}\par
+\LeanProof{Headlines}{noisy_error_classification}\par
+\LeanProof{MainResults}{noisy_failure_root}\par
+\LeanProof{Headlines}{noisy_failure_root}\par
+\LeanProof{MainResults}{noisy_nonidentifiability}\par
+\LeanProof{Headlines}{noisy_nonidentifiability}\par
+\LeanProof{AsymptoticReadModel}{noisy_theta}\par
+\LeanProof{AsymptoticReadModel}{noisy_classification}\par
+\LeanProof{NoisyRecovery}{failure_eq_one}\\
+\addlinespace
+An explicit finite-sample upper bound independent of the exact
+base and prefactor is
+$4^G\exp(-n(1-4\varepsilon/3)^{2L}/(2G^2))$
+(Proposition~\ref{prop:noisy-explicit-bound}).
+& \LedgerStatus{prop-noisy-explicit-bound}{kernel}.\par
+\LeanProof{Headlines}{noisy_explicit_failure_bound}\par
 \LeanProof{NoisyRecovery}{coordinate_gap_bound}\par
 \LeanProof{NoisyRecovery}{noiseExponent_pos}\par
 \LeanProof{NoisyRecovery}{failure_le}\par
-\LeanProof{NoisyReadModel}{failureProbability_le_one}\par
-\LeanProof{NoisyRecovery}{failure_eq_one}\\
+\LeanProof{NoisyReadModel}{failureProbability_le_one}\\
 \addlinespace
 The exact noisy strict-ML failure root limit is the largest
 one-sided moment base over same-length nonrotations; all read

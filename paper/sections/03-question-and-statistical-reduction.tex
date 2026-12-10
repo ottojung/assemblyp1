@@ -375,6 +375,160 @@ The quotient-cardinality and probability statements are kernel-checked in:\par\n
 \LeanProof{MainResults}{same_length_nonidentifiability_persists}.
 \end{proof}
 
+\subsection{Sharp asymptotic error at known length}
+\label{sec:clean-sharp-error}
+
+Let $e_n=\Pr_S(F_n)$, where $F_n$ is the event that any incorrect
+same-length rotation class ties or beats the true genome in likelihood.
+For the true read law $p=p_S$ and a competitor law $q=p_D$, define
+the positive common support $A_q=\{w:p(w)q(w)>0\}$,
+the log likelihood ratio $X_q(w)=\log(q(w)/p(w))$ on $A_q$,
+and the one-sided moment base
+\[
+ b_q=\inf_{t>0}\sum_{w\in A_q}p(w)e^{tX_q(w)},
+ \qquad b_*=\max_{[D]\ne[S],\ |D|=|S|} b_{p_D}.
+\]
+The infimum is over all positive tilts, not just the conventional
+Chernoff interval $[0,1]$. A competitor is called \emph{interior}
+if some word of positive true mass favors it and
+$\sum_{w\in A_q}p(w)X_q(w)<0$; otherwise it is called \emph{boundary}.
+A competitor is dominant when its base equals $b_*$.
+
+\begin{theorem}[Sharp known-length strict ML error]
+\label{thm:clean-sharp-error}
+For a fixed circular truth and read length, with known genome length,
+$b_*$ is the exact exponential failure base:
+$\lim_{n\to\infty}e_n^{1/n}=b_*$.
+If the spectrum fibre is a singleton then $0\le b_*<1$;
+otherwise $e_n=1$ for every positive $n$. The sharp order is
+\[
+ e_n=
+ \begin{cases}
+  0 & b_*=0,\\
+  \Theta(b_*^n) & b_*>0\text{ and some dominant competitor is boundary},\\
+  \Theta(b_*^n/\sqrt n) & b_*>0\text{ and all dominant competitors are interior}.
+ \end{cases}
+\]
+The zero case holds at every positive sample size; the other two
+statements are asymptotic as $n\to\infty$, with the genome and read
+length fixed. No primitivity or bridging assumption is necessary.
+\end{theorem}
+\begin{proof}
+The support-sensitive finite-family classification is proved in
+Proposition~\ref{prop:sharp-prefactor}. Applying it to the complete
+known-length competitor family, with the actual clean read law,
+gives the asserted orders and hence the root limit.
+The base is below one under identifiability by the affinity bound,
+and Theorem~\ref{thm:known-length-identifiability} gives the persistent
+tie otherwise.
+The classification and strict bound on the base are kernel-checked
+in \LeanProof{MainResults}{clean_decay_rate},
+\LeanProof{MainResults}{clean_failure_root}, and
+\LeanProof{MainResults}{clean_failure_base_lt_one}.
+\end{proof}
+
+\subsection{Exact finite-read error for unit spectrum counts}
+\label{sec:clean-exact-error}
+
+The sharp asymptotic order does not specify the error at a particular
+sample size. For unit spectrum counts we can give an exact expression.
+
+\begin{proposition}[Exact error when all true read types are distinct]
+\label{prop:clean-unit-exact-error}
+Let $S$ be a circular genome of length $G$ whose length-$L$ spectrum
+has every positive count equal to one. Let $\mathcal C_S$ be the
+finite family of incorrect same-length rotation classes. For each
+$D\in\mathcal C_S$, set
+\[
+  T_D=\supp p_S\cap\supp p_D.
+\]
+Write $F_n$ for the event that at least one incorrect candidate
+ties or beats $S$ in exact likelihood. For every $n\ge1$,
+\[
+ \Pr_S(F_n)=
+  \sum_{\varnothing\ne J\subseteq\mathcal C_S}
+    (-1)^{|J|+1}
+    \left(\frac{|\bigcap_{D\in J}T_D|}{G}\right)^n.
+\]
+Repeated sets $T_D$, and those contained in another such set,
+may be discarded before applying inclusion--exclusion.
+If $b=\max_D |T_D|/G$ and $m$ is the number of distinct
+competitor read laws, then
+\[
+                  b^n\le \Pr_S(F_n)\le \min\{1,\,m b^n\}.
+\]
+For an identifiable truth, $b<1$; if $b=0$, failure is impossible
+at every positive sample size.
+\end{proposition}
+\begin{proof}
+Under $S$, each observed read has probability $1/G$. If $D$ can
+generate that read, its probability under $D$ is at least $1/G$,
+because the two genomes have the same length and every positive
+spectrum count is an integer. Thus $D$ ties or beats $S$ exactly
+when all $n$ sampled reads lie in $T_D$. The probability that all
+draws lie in an intersection of these sets is the $n$th power of
+its mass under $p_S$. Inclusion--exclusion gives the formula;
+the largest individual probability and the sum over distinct
+laws give the bounds. If $T_D$ contains all $G$ true read types,
+$D$ must assign each of them probability exactly $1/G$, so its
+read law equals that of $S$. Identifiability excludes this.
+
+The finite-family inclusion--exclusion identity and its application
+to the complete set of wrong same-length circular DNA genomes
+(including ties) are kernel-checked in
+\LeanProof{ExactMLSupportUnion}{all_in_union_probability} and
+\LeanProof{Headlines}{clean_unit_spectrum_exact_error}.
+The proof uses the sum of true read masses, which equals the
+intersection cardinality divided by $G$ in this unit-count case.
+The maximum-and-sum bounds are checked in
+\LeanProof{ExactMLSupportUnion}{clean_known_length_bounds}.
+The Lean formula may index position-indexed nonrotations instead of
+their rotation classes; copies have identical support events and do
+not change the union probability.
+\end{proof}
+
+For example, for the circle $\texttt{ACGT}$ and $L=2$, the four
+maximal possible intersections are the adjacent edge pairs of the
+cycle $\texttt{AC},\texttt{CG},\texttt{GT},\texttt{TA}$.
+No wrong length-four circle can contain three of these edges,
+since three force the fourth; each adjacent pair is realizable by
+a different circle. Inclusion--exclusion therefore gives
+\[
+              \Pr_S(F_n)=4\,2^{-n}-4\,4^{-n}.
+\]
+At eight reads the exact failure probability is about $1.56\%$.
+This simple example illustrates both the sharp exponential base
+and the finite-sample correction for overlapping error events.
+The formula for every positive sample size, including completeness of the competitor family, is kernel-checked in \LeanProof{CleanACGTExactRisk517}{exact_failure}.
+
+\begin{proposition}[Strict error can increase at fixed known length]
+\label{prop:clean-known-nonmonotone}
+Let the circular truth be $\texttt{AAAAC}$, with $G=5$ and $L=2$.
+Its spectrum fibre is a singleton, yet the strict ML failure
+probabilities against all wrong same-length rotation classes are
+\[
+ F_2=\frac{13}{25},\qquad F_3=\frac{71}{125}>F_2.
+\]
+\end{proposition}
+\begin{proof}
+The true projected counts on $\texttt{AA},\texttt{AC},\texttt{CA}$
+are $(3,1,1)$. A finite exact certificate at $n=2,3$ checks every
+length-five spelling other than a rotation of the truth. On a
+positive-probability sample with $K$ copies of $\texttt{AA}$,
+failure can occur only if all reads are $\texttt{AA}$ or
+$6^K\le 2^n$. Conversely the first event is witnessed by
+$\texttt{AAAAA}$ and the second by $\texttt{AACAC}$, so their union
+is exactly the strict failure event. The events are disjoint
+at both sample sizes. Since $K\sim\operatorname{Bin}(n,3/5)$,
+their probabilities sum to $13/25$ at two reads and $71/125$
+at three. The finite certificates, their connection to the actual
+exact likelihood comparison, the probabilities, and the singleton
+fibre are kernel-checked in
+\LeanProof{CleanAAAACExactRisk517}{identifiable},
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_two}, and
+\LeanProof{CleanAAAACExactRisk517}{exact_failure_three}.
+\end{proof}
+
 \subsection{The exact criterion with a length ceiling}
 \label{sec:bounded-exact}
 

@@ -90,6 +90,9 @@ principal = [
     "population_version_unique_iff_identifiable",
     "decay_rate",
     "decay_rate_iff_identifiable",
+    "clean_decay_rate",
+    "clean_failure_root",
+    "clean_failure_base_lt_one",
     "same_length_nonidentifiability_persists",
     "same_length_population_nonidentifiability",
     "same_length_population_identifiability_without_bridging",
@@ -122,6 +125,10 @@ principal = [
     "noisy_population_version",
     "noisy_population_unique_iff",
     "noisy_decay_rate",
+    "noisy_failure_root",
+    "noisy_failure_base_lt_one",
+    "noisy_error_classification",
+    "noisy_nonidentifiability",
 ]
 front = (root / "AssemblyP1/MainResults.lean").read_text()
 front_code = re.sub(r"/-.*?-/", "", front, flags=re.S)
