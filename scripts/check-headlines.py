@@ -52,9 +52,16 @@ for m in decls:
         f"{name}: whole-proposition alias in type"
     if name.endswith("conjecture_false"):
         assert re.search(r"¬\s*\(?\s*∀", signature), f"{name}: expose negated universal proposition"
+
+
+def tex_source(path: Path) -> str:
+    """Remove TeX line comments while preserving line numbers and escaped percent signs."""
+    return re.sub(r"(?<!\\)((?:\\\\)*)%[^\n]*", r"\1", path.read_text())
+
+
 # Every public theorem is a reader entry point in the manuscript. The
 # declaration-level and PDF-link checks run independently later in CI.
-ledger = (root / "paper/sections/b-epistemic-ledger.tex").read_text()
+ledger = tex_source(root / "paper/sections/b-epistemic-ledger.tex")
 linked = set(re.findall(r"\\LeanProof\{Headlines\}\{([^}]+)\}", ledger))
 assert names == linked, (
     f"Missing manuscript headline links: {sorted(names - linked)}; "
@@ -62,15 +69,26 @@ assert names == linked, (
 )
 # Every numbered theorem-like statement has a ledger entry; source theorems
 # and conditional results are still labelled honestly rather than declared proved.
-numbered = set()
-for section in (root / "paper/sections").glob("*.tex"):
+statement_begin = re.compile(r"\\begin\{(theorem|proposition|lemma|corollary)\}")
+statement_label = re.compile(r"\s*(?:\[[^\]]*\]\s*)?\\label\{([^}]+)\}")
+numbered: dict[str, str] = {}
+for section in sorted((root / "paper/sections").glob("*.tex")):
     if section.name == "b-epistemic-ledger.tex":
         continue
-    numbered.update(re.findall(
-        r"\\begin\{(?:theorem|proposition|lemma|corollary)\}(?:\[[^\]]*\])?\s*\\label\{([^}]+)\}",
-        section.read_text()))
+    source = tex_source(section)
+    for statement in statement_begin.finditer(source):
+        line_number = source.count("\n", 0, statement.start()) + 1
+        location = f"{section.name}:{line_number}"
+        label = statement_label.match(source, statement.end())
+        assert label, f"{location}: numbered {statement[1]} needs a ledger label"
+        assert label[1] not in numbered, (
+            f"{location}: duplicate statement label {label[1]} first used at {numbered[label[1]]}"
+        )
+        numbered[label[1]] = location
 referenced = set(re.findall(r"\\ref\{([^}]+)\}", ledger))
-assert numbered <= referenced, f"Missing statement ledger entries: {sorted(numbered - referenced)}"
+missing = numbered.keys() - referenced
+assert not missing, f"Missing statement ledger entries: {sorted(missing)}"
+print(f"Manuscript ledger covers all {len(numbered)} numbered results.")
 print(f"Headlines interface: {len(names)} explicit theorem statements, no witness exports, all linked in the manuscript.")
 
 

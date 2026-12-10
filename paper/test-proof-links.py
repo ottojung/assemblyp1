@@ -164,5 +164,23 @@ class ArchiveTests(unittest.TestCase):
                                  expected)
 
 
+class StatementLedgerTests(unittest.TestCase):
+    def test_unlabelled_numbered_statement_is_rejected(self):
+        repository = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as fixture:
+            root = Path(fixture)
+            for filename in ("scripts/check-headlines.py", "AssemblyP1/Headlines.lean",
+                             "AssemblyP1/MainResults.lean", "paper/sections/b-epistemic-ledger.tex"):
+                destination = root / filename
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(repository / filename, destination)
+            (root / "paper/sections/example.tex").write_text(
+                "\\begin{theorem}[Regression probe]\nEvery object equals itself.\n\\end{theorem}\n")
+            result = subprocess.run([sys.executable, str(root / "scripts/check-headlines.py")],
+                                    capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("example.tex:1: numbered theorem needs a ledger label", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
