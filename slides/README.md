@@ -125,7 +125,9 @@ Individual steps are available as `npm run build:programmers`,
 Both decks use regular Markdown rather than raw HTML layout containers, so
 emphasis and KaTeX render correctly.
 
-Speaker notes are excluded from the public build with Slidev's
+The biologists' production deck includes its speaker notes, available in
+Slidev presenter mode (`#/presenter/1`). These notes are public build
+content, not access-controlled. The programmers' deck retains Slidev's
 `--without-notes` flag.
 
 ## Preview the built site
