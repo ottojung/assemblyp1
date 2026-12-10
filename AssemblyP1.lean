@@ -1,3 +1,4 @@
+import AssemblyP1.CleanRAMResults
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1383,3 +1384,7 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Section62SpellChainWindowTransport.chainStrands_subset_strandsOf
 #print axioms AssemblyP1.Section62SpellChainWindowTransport.chain_visited_dominated
 #print axioms AssemblyP1.Section62SpellChainWindowTransport.genuineChain_visited_dominated
+
+-- #506 operational clean estimator.
+#print axioms AssemblyP1.CleanRAMMinimax.uniform_clean_machine
+#print axioms AssemblyP1.CleanRAMMinimax.minimax_bounds
