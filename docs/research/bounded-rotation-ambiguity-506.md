@@ -6,6 +6,11 @@ symmetric substitutions), 2026-12-10. This note consolidates the session-44
 source packet `derivation.md` and `verify_bounded_ambiguity.py` from
 `session44-packets/bounded-ambiguity-generator/`.
 
+The near-full extension is
+[partial-rotation-ambiguity-506.md](partial-rotation-ambiguity-506.md)
+(a separate guarded candidate-list result; the full-length result here
+is unchanged).
+
 This is a partial full-length result, **not** the complete uniform 5%
 theorem and **not** a uniform solved milestone. It covers only circular
 words satisfying the bounded-ambiguity hypothesis (A) below, with Q fixed
