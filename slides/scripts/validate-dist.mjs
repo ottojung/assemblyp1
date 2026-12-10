@@ -73,6 +73,26 @@ for (const deck of decks) {
     }
   }
 
+  // The public biologists' presenter must retain the read-aloud script.
+  // Slidev embeds it in the static entry bundle as slide note metadata.
+  if (deck.name === 'biologists') {
+    const entryScript = html.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1]
+    if (!entryScript?.startsWith(deck.base)) {
+      fail('biologists: no base-prefixed entry script for speaker-note validation')
+    } else {
+      const bundle = join(dir, entryScript.slice(deck.base.length))
+      if (existsSync(bundle)) {
+        const js = readFileSync(bundle, 'utf8')
+        for (const line of [
+          'Hi everyone. My name is Vitalik',
+          'What the sequencer does is copy short pieces',
+        ]) {
+          if (!js.includes(line)) fail(`biologists: missing speaker-note text: ${line}`)
+        }
+      }
+    }
+  }
+
   if (refs.size === 0) {
     fail(`${deck.name}: no base-prefixed assets found; build may be malformed`)
   }
