@@ -20,6 +20,7 @@ Three different quantities must not be conflated.
 | Exact clean moment oracle (Section 1) | Exact noiseless cyclic moments of degree at most `r` | `Omega(L)` individual queries for constant `r` and confidence |
 | Noisy coordinate access with a per-read cap (Sections 2--4) | Arbitrary adaptive subsets of at most `r <= L/2` coordinates of each noisy read | `n = Omega(L^3 log(1/delta)/r^2)` samples |
 | Full-access noisy coordinates (Section 5) | Arbitrary adaptive coordinates, with no per-read cap | `Omega(L^2 log(1/delta))` distinct raw input symbols inspected in the worst case over inputs |
+| Fixed coordinate masks (Section 6) | All read masks chosen before any read values are observed | `Omega(L^2 log(L/delta))` distinct raw input symbols inspected |
 
 The first row is an **exact oracle** statement: the oracle returns exact
 clean moments, with no noise and no coordinate values. The second and
@@ -505,6 +506,63 @@ This is consistent with, and would match, the desired `O(nL)` bound. It
 is **not** a proof of a superlinear computational obstruction, and it
 does not construct the matching upper-bound algorithm.
 
+## 6. The log L factor for fixed coordinate masks
+
+Suppose the internal randomness fixes all masks `T_1,...,T_n` before
+the algorithm observes any read values, and the algorithm receives each
+specified vector. The masks may vary across reads. At `L >= 9` and
+`delta <= 1/8`, a uniform error bound of `delta` on the same family
+requires
+
+```
+E[sum_j binom(|T_j|,2)] = Omega(L^3 log(L/delta)).
+```
+
+The expectation here is over the mask randomization. In particular,
+a per-read cap `r >= 2` requires `Omega(L^3 log(L/delta)/r^2)`
+reads, and the number of symbols inspected is
+`Omega(L^2 log(L/delta))` in expectation and in the worst case.
+
+Use the genuine reference from Section 5 and a fixed mask `T`. Put
+`c = 2/(L-1)`. In the difference of the two marginal densities against
+`P_A = K_A^T`, the coefficient of `Z_i Z_j/L` is
+`a_d(i,j) = 1_{dist(i,j)=d} - c`. If the pair has a represented
+distance, `sum_d a_d(i,j)^2 = 1-2c+M c^2 <= 1` because `M c <= 1`.
+An antipodal pair contributes only `M c^2 <= 1`. The pair monomials
+are orthogonal under `P_A` and each has squared norm `v^2`.
+The reference density is at least `rho^2`, so forward relative
+entropy satisfies
+
+```
+sum_d KL(P_d^T || P_*^T)
+  <= v^2/(rho^2 L^2) sum_{i<j in T} sum_d a_d(i,j)^2
+  <= v^2/(rho^2 L^2) binom(|T|,2).
+```
+
+Draw `D` uniformly from the `M` spacings. Conditional on the
+random seed, the transcript laws are products over the fixed masks,
+so the displayed forward bounds add over all reads. Averaging over
+the independent seed and comparing to the common reference transcript
+law bounds the mutual information by
+
+```
+I(D; transcript) <= v^2/(rho^2 L^2 M) E[sum_j binom(|T_j|,2)].
+```
+
+The output identifies `D` with error at most `delta` under the uniform
+prior. Fano's inequality yields
+`I(D; transcript) >= (1-delta) ln M - ln 2 >= (3/8) ln M`
+for `M >= 4`. This proves the `Omega(L^3 log L)` term. The reverse
+relative entropy argument of Section 5 gives the
+`Omega(L^3 log(1/delta))` term for the same mask budget because the
+mask distribution is input-independent. Taking the maximum yields the
+stated order. The symbol bound follows from
+`binom(|T_j|,2) <= (L-1)|T_j|/2`.
+
+This proof uses input-independent masks when adding the forward
+relative entropies under a common mask budget. Sections 4 and 5
+provide the bounds for probes chosen from observed values.
+
 ## Evidence: bounded exact-Fraction verifiers
 
 Three small verifiers accompany this note. They use exact rational
@@ -516,7 +574,7 @@ all-`L` statements.
 | --- | --- | --- |
 | [`verify_506_sparse_offsets.py`](verify_506_sparse_offsets.py) | Marginal/chi-square identities, pair orthogonality, and generic exact-moment replies | 686 marginal/chi-square identities; 686 moment identities |
 | [`verify_506_adaptive_offsets.py`](verify_506_adaptive_offsets.py) | Artificial-reference conditional laws, posterior predictives, and per-query chi-square bound | 7,133 local transcripts; 25,266 posterior predictive laws |
-| [`verify_506_full_access.py`](verify_506_full_access.py) | Genuine-reference predictives, true posterior predictives, and summed bounds for sizes up to `L-1` | 1,885 local transcripts; 5,866 true posterior-predictive laws |
+| [`verify_506_full_access.py`](verify_506_full_access.py) | Genuine-reference predictives and summed conditional and fixed-mask bounds, including even antipodal pairs | 1,885 local transcripts; 5,866 true posterior-predictive laws; 25 forward chi-square comparisons |
 
 All three run with the Python standard library only. The adaptive
 checker's first version used floating division for an empty sum; every

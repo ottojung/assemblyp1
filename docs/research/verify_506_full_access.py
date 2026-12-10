@@ -2,6 +2,7 @@
 """Exact bounded checks for the genuine-reference adaptive probe bound."""
 from fractions import Fraction as F
 from itertools import combinations, product
+from math import prod
 from random import Random
 K=tuple(tuple(F(19,20) if x==y else F(1,60) for y in range(4)) for x in range(4))
 R=tuple(K[1][y]/K[0][y] for y in range(4))
@@ -13,22 +14,55 @@ U=2+2*zmax
 C=v/rho*(4*U**2*zmax**4/rho**8+16*zmax**2/rho**4)
 
 def dist(i,j,L): return min((i-j)%L,(j-i)%L)
-def prod(xs):
-    p=F(1)
-    for x in xs: p*=x
-    return p
 def predictive(T,ys,defects):
     w=[prod(K[int(i in p)][y] for i,y in zip(T,ys)) for p in defects]
     return tuple(sum(weight*K[int(0 in p)][y] for p,weight in zip(defects,w))/sum(w)
                  for y in range(4))
 
+
+def marginal_density(mask, values, defects):
+    return sum(
+        prod(R[y] for i, y in zip(mask, values) if i in pair)
+        for pair in defects
+    ) / F(len(defects))
+
+
+def check_fixed_masks(length, truths, reference):
+    middle = length // 2
+    masks = ((), (0,), (0, middle), (0, 1, middle), (0, 1, middle, length - 1))
+    pair_weight = F(2, length - 1)
+    for mask in masks:
+        pairs = list(combinations(mask, 2))
+        norm = F(0)
+        chi_squared = F(0)
+        for values in product(range(4), repeat=len(mask)):
+            base_mass = prod(K[0][y] for y in values)
+            reference_density = marginal_density(mask, values, reference)
+            squared_difference = sum(
+                (marginal_density(mask, values, defects) - reference_density)**2
+                for defects in truths.values()
+            )
+            norm += base_mass * squared_difference
+            chi_squared += base_mass * squared_difference / reference_density
+        coefficient_norm = sum(
+            (int(dist(i, j, length) == d) - pair_weight)**2
+            for i, j in pairs
+            for d in truths
+        )
+        assert norm == v**2 * coefficient_norm / length**2
+        assert chi_squared <= v**2 * len(pairs) / (rho**2 * length**2)
+    return len(masks)
+
+
 rng=Random(506)
 count=0
 conds=0
+fixed_masks = 0
 for L in range(5,10):
     ds=range(1,(L-1)//2+1)
     allpairs=list(combinations(range(L),2))
     truth={d: [frozenset((x,(x+d)%L)) for x in range(L)] for d in ds}
+    fixed_masks += check_fixed_masks(L, truth, allpairs)
     cases=[]
     for s in range(min(2,L-1)+1):
         for T in combinations(range(1,L),s):
@@ -66,4 +100,5 @@ for L in range(5,10):
         assert chi<=C*s/L**2
         count+=1
 print(f"exact full-access checks: {count} local transcripts; {conds} true posterior-predictive laws")
+print(f"exact fixed-mask checks: {fixed_masks} forward chi-square comparisons")
 print(f"C_full={C}")
