@@ -79,13 +79,24 @@ graph-factorial criterion in the paper make this distinction exact.
 
 ## Sharp fixed-truth error rates
 
-At known length, let eₙ be the probability that any incorrect rotation
-class ties or exceeds the truth's likelihood after n reads. For a fixed
-truth and read length, the limit of eₙ^(1/n) gives an exact exponential
-base b. For identifiable truths, b < 1. If b = 0, strict failure is
-impossible for every positive n. Otherwise the sharp order is either
-Θ(bⁿ) or Θ(bⁿ/√n), depending on the read laws of the competitors attaining
-the base. The root limit and both orders are kernel-checked.
+With the candidate length fixed to the true length, let eₙ be the
+probability that any incorrect rotation class ties or beats the truth
+after n reads. The limit of eₙ^(1/n) is the exact exponential base b.
+It is the largest of the individual competitors' bases. For an
+identifiable truth, b < 1.
+
+- If b = 0, strict failure is impossible at every positive sample size.
+- If b > 0 and every competitor attaining b satisfies the conditions
+  below, the sharp order is Θ(bⁿ/√n).
+- If b > 0 and at least one competitor attaining b fails either
+  condition, the sharp order is Θ(bⁿ).
+
+The two conditions are that some read of positive true probability
+favors the competitor, and that the sum of log likelihood ratios over
+the shared support, weighted by their true probabilities, is negative.
+The [manuscript](../paper/sections/03-question-and-statistical-reduction.tex)
+defines the individual bases. The root limit and the sharp orders are
+kernel-checked for each fixed truth and read length.
 
 Strict failure can increase when a read is added, even for an
 identifiable truth. The paper gives exact examples in both models.
@@ -114,8 +125,8 @@ failure exponent with read length at fixed interior error rate.
 The paper proves the marginal refinement, near-singular order, and
 read-length monotonicity. If the channel is uninformative or the fibre
 has multiple classes, a wrong class ties at every sample size. Channel
-injectivity preserves the bounded
-ML and geometric-prior criteria, by the general statistical arguments.
+injectivity preserves the bounded ML and geometric-prior criteria, by
+the general statistical arguments.
 The historical bridging question and unrestricted-length overfitting
 results still concern error-free reads.
 
