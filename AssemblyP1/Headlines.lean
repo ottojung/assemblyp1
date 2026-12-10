@@ -1,5 +1,7 @@
 import AssemblyP1.GenomeAverageOptimality
 import AssemblyP1.NoisyRecovery
+import AssemblyP1.AsymptoticReadModel
+import AssemblyP1.ExactMLSupportUnion
 import AssemblyP1.StructuralLengthIdentifiability
 import AssemblyP1.ExactLengthCriteria
 import AssemblyP1.SameLengthPopulationExample
@@ -794,6 +796,18 @@ theorem finite_family_error_bound (S : DNAGenome) (alternatives : Finset DNAGeno
       ∃ D ∈ alternatives, readLikelihood S r ≤ readLikelihood D r) ≤
       ∑ q ∈ readLawFamily alternatives L, hellinger (readLaw S L) q ^ n :=
   ResearchRecovery.finite_family_error_bound S alternatives L n
+
+/-- Exact probability of wrong ties or wins against all nonrotations at
+the known length, when each true read type occurs at most once. -/
+theorem clean_unit_spectrum_exact_error (S : DNAGenome) (L n : ℕ)
+    (hunit : ∀ w : DNARead L, ExactReadLikelihood.readCount S L w ≤ 1) :
+    probability S L n (fun r => ∃ D : DNAGenome, D.len = S.len ∧
+      ¬ IsRotation D S ∧ readLikelihood S r ≤ readLikelihood D r) =
+      ∑ J : (KnownLengthIdentifiability.alternatives S).powerset.filter Finset.Nonempty,
+        (-1 : ℤ) ^ (J.val.card + 1) •
+          (∑ w : DNARead L, if ∀ D ∈ J.val, 0 < readLaw D L w then
+              readLaw S L w else 0)^n :=
+  ExactMLSupportUnion.clean_known_length_exact S L n hunit
 
 /-- Conditional on an externally correct deterministic read-only decoder,
 historical bridging certificates for the same observations identify one
@@ -1819,7 +1833,7 @@ theorem noisy_population_unique_iff :
 at least one nonrotation ties or beats the truth in exact ML.
 At every fixed nonsingular rate with a singleton spectrum fibre the
 explicit exponent is positive; otherwise failure is certain. -/
-theorem noisy_decay_rate :
+theorem noisy_explicit_failure_bound :
     ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
       0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
       ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
@@ -1835,5 +1849,65 @@ theorem noisy_decay_rate :
       exact le_min (NoisyReadModel.failureProbability_le_one ε h0 h1 S L R n)
         (NoisyRecovery.failure_le ε h0 h1 he S L (by omega) R hi n)
     · exact NoisyRecovery.failure_eq_one ε h0 h1 S L R
+
+/-- The sharp known-length strict-ML error at informative interior noise. -/
+theorem noisy_decay_rate (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 < ε) (h1 : ε < 1)
+    (hne : ε ≠ 3/4) (hf : spectrumFibreCard S L = 1) :
+    asymptotically of n function R.failureProbability n
+      in Θ (R.failureBase^n / Real.sqrt n) :=
+  AsymptoticReadModel.noisy_theta ε S L R h0 h1 hne hf
+
+/-- The exact exponential base at every valid substitution rate. -/
+theorem noisy_failure_root (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
+    Filter.Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ)))
+      Filter.atTop (nhds R.failureBase) :=
+  AsymptoticReadModel.noisy_root ε S L R h0 h1
+
+/-- The exact base is strictly below one under identifiability. -/
+theorem noisy_failure_base_lt_one (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (hne : ε ≠ 3/4) (hf : spectrumFibreCard S L = 1) :
+    R.failureBase < 1 :=
+  R.failureBase_lt_one h0 h1 hne hf
+
+/-- The complete support-sensitive classification of the clean error. -/
+theorem clean_decay_rate (S : DNAGenome) (L : ℕ) (R : Population S L) :
+    (R.failureBase = 0 → ∀ n : ℕ, 0 < n → R.failureProbability n = 0) ∧
+    (R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n)) ∧
+    (0 < R.failureBase → ¬ R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n / Real.sqrt n)) :=
+  AsymptoticReadModel.clean_classification S L R
+
+/-- The clean strict error has this exact exponential base. -/
+theorem clean_failure_root (S : DNAGenome) (L : ℕ) (R : Population S L) :
+    Filter.Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ)))
+      Filter.atTop (nhds R.failureBase) :=
+  AsymptoticReadModel.clean_root S L R
+
+/-- An identifiable clean truth has a strictly subunit failure base. -/
+theorem clean_failure_base_lt_one (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hf : spectrumFibreCard S L = 1) :
+    R.failureBase < 1 :=
+  AsymptoticReadModel.clean_base_lt_one S L R hf
+
+/-- The classification also covers the endpoints of the substitution model. -/
+theorem noisy_error_classification (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
+    (R.failureBase = 0 → ∀ n : ℕ, 0 < n → R.failureProbability n = 0) ∧
+    (R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n)) ∧
+    (0 < R.failureBase → ¬ R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n / Real.sqrt n)) :=
+  AsymptoticReadModel.noisy_classification ε S L R h0 h1
+
+/-- Uninformative noise or an ambiguous clean spectrum forces a wrong tie. -/
+theorem noisy_nonidentifiability (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (h : ¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1)) :
+    ∀ n : ℕ, R.failureProbability n = 1 :=
+  NoisyRecovery.failure_eq_one ε h0 h1 S L R h
 
 end AssemblyP1.Headlines

@@ -160,6 +160,27 @@ theorem decay_rate_iff_identifiable :
             r.likelihood D < r.likelihood S ∨ IsRotation D S).TendsToOneExponentially) :=
   Headlines.decay_rate_iff_identifiable
 
+/-- The sharp strict-ML error order at known length, including ties. -/
+theorem clean_decay_rate (S : DNAGenome) (L : ℕ) (R : Population S L) :
+    (R.failureBase = 0 → ∀ n : ℕ, 0 < n → R.failureProbability n = 0) ∧
+    (R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n)) ∧
+    (0 < R.failureBase → ¬ R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n / Real.sqrt n)) :=
+  Headlines.clean_decay_rate S L R
+
+/-- The clean strict error has this exact exponential base. -/
+theorem clean_failure_root (S : DNAGenome) (L : ℕ) (R : Population S L) :
+    Filter.Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ)))
+      Filter.atTop (nhds R.failureBase) :=
+  Headlines.clean_failure_root S L R
+
+/-- An identifiable clean truth has a strictly subunit failure base. -/
+theorem clean_failure_base_lt_one (S : DNAGenome) (L : ℕ) (R : Population S L)
+    (hf : spectrumFibreCard S L = 1) :
+    R.failureBase < 1 :=
+  Headlines.clean_failure_base_lt_one S L R hf
+
 /-- If the known-length spectrum fibre is ambiguous, a single fixed
 nonrotation ties the truth for every possible nonempty finite sample. -/
 theorem same_length_nonidentifiability_persists :
@@ -486,19 +507,43 @@ theorem noisy_population_unique_iff :
           R.likelihood D < R.likelihood S ∨ IsRotation D S) :=
   Headlines.noisy_population_unique_iff
 
-/-- Exact finite-sample dichotomy at known length. Failure means that
-at least one nonrotation ties or beats the truth in exact ML.
-At every fixed nonsingular rate with a singleton spectrum fibre the
-explicit exponent is positive; otherwise failure is certain. -/
-theorem noisy_decay_rate :
-    ∀ (ε : ℝ) (S : DNAGenome) (L : ℕ) (R : NoisyPopulation ε S L),
-      0 ≤ ε → ε ≤ 1 → 2 ≤ L → L ≤ S.len →
-      ((ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
-        ∀ n : ℕ, R.failureProbability n ≤
-          min 1 ((4:ℝ)^S.len * Real.exp (-(n:ℝ) *
-            ((1-4*ε/3)^(2*L)/(2*(S.len:ℝ)^2))))) ∧
-      (¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1) →
-        ∀ n : ℕ, R.failureProbability n = 1) :=
-  Headlines.noisy_decay_rate
+/-- The sharp strict-ML error at informative interior substitution noise. -/
+theorem noisy_decay_rate (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 < ε) (h1 : ε < 1)
+    (hne : ε ≠ 3/4) (hf : spectrumFibreCard S L = 1) :
+    asymptotically of n function R.failureProbability n
+      in Θ (R.failureBase^n / Real.sqrt n) :=
+  Headlines.noisy_decay_rate ε S L R h0 h1 hne hf
+
+/-- The exact exponential base at every valid substitution rate. -/
+theorem noisy_failure_root (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
+    Filter.Tendsto (fun n : ℕ => (R.failureProbability n)^(1/(n:ℝ)))
+      Filter.atTop (nhds R.failureBase) :=
+  Headlines.noisy_failure_root ε S L R h0 h1
+
+/-- The exact failure base of an identifiable truth is below one. -/
+theorem noisy_failure_base_lt_one (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (hne : ε ≠ 3/4) (hf : spectrumFibreCard S L = 1) :
+    R.failureBase < 1 :=
+  Headlines.noisy_failure_base_lt_one ε S L R h0 h1 hne hf
+
+/-- The complete sharp-error classification, including noise endpoints. -/
+theorem noisy_error_classification (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1) :
+    (R.failureBase = 0 → ∀ n : ℕ, 0 < n → R.failureProbability n = 0) ∧
+    (R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n)) ∧
+    (0 < R.failureBase → ¬ R.HasDominantBoundary →
+      asymptotically of n function R.failureProbability n in Θ (R.failureBase^n / Real.sqrt n)) :=
+  Headlines.noisy_error_classification ε S L R h0 h1
+
+/-- Uninformative noise or an ambiguous clean spectrum forces a wrong tie. -/
+theorem noisy_nonidentifiability (ε : ℝ) (S : DNAGenome) (L : ℕ)
+    (R : NoisyPopulation ε S L) (h0 : 0 ≤ ε) (h1 : ε ≤ 1)
+    (h : ¬ (ε ≠ 3/4 ∧ spectrumFibreCard S L = 1)) :
+    ∀ n : ℕ, R.failureProbability n = 1 :=
+  Headlines.noisy_nonidentifiability ε S L R h0 h1 h
 
 end AssemblyP1.MainResults

@@ -21,7 +21,20 @@ export const otherCounts=spectrum(witness.other,witness.length)
 // Show only read types that can actually be observed from the truth.
 export const words=Object.keys(truthCounts).sort()
 export const log2TruthAdvantage=c=>(c.ACC||0)+(c.CCA||0)-(c.AAA||0)
+// Fixed, symmetric hyperbolic compression of the signed log2 likelihood
+// margin. Four bits (a 16-fold ratio) are halfway to either endpoint.
+// The endpoints represent infinite evidence, not any finite sample.
+export function evidencePosition(a){
+ if(!Number.isFinite(a))return Math.sign(a)
+ return Math.sign(a)*Math.min(1-Number.EPSILON,Math.abs(a)/(4+Math.abs(a)))
+}
+
 export const ambiguous=['AACAG','AAGAC']
+// Same genome and read lengths as the preceding frequency demonstration.
+// Both distinct rotation classes have exactly the same 3-read distribution.
+export const ambiguousFrequencyCase={truth:'AAACAACC',other:'AAACCAAC',length:3}
+export const ambiguousFrequencyCounts=spectrum(ambiguousFrequencyCase.truth,ambiguousFrequencyCase.length)
+
 export const unique='AACGT'
 export const windows=g=>Array.from({length:g.length},(_,i)=>readAt(g,2,i))
 export const inventory=g=>windows(g).sort()
@@ -40,11 +53,11 @@ export function matchingCircles(g){
 
 // Exact ML over every same-length oriented circular rotation class.
 // All candidates have the same denominator 8^n, so compare integer products.
-function enumerateCompetitors(){
+function enumerateCandidates(){
  const out=[]
  function visit(g){
   if(g.length===witness.truth.length){
-   if(g===canonical(g)&&g!==canonical(witness.truth))out.push({genome:g,counts:spectrum(g,witness.length)})
+   if(g===canonical(g))out.push({genome:g,counts:spectrum(g,witness.length)})
    return
   }
   for(const base of alphabet)visit(g+base)
@@ -52,23 +65,26 @@ function enumerateCompetitors(){
  visit('')
  return out
 }
-const competitors=enumerateCompetitors()
-export const candidateCount=competitors.length+1
-export function bestCompetitor(count){
+const candidates=enumerateCandidates()
+export const candidateCount=candidates.length
+export function bestCompetitor(count,genomeCase=witness){
+ const trueClass=canonical(genomeCase.truth)
+ const sourceCounts=genomeCase===witness?truthCounts:ambiguousFrequencyCounts
  const observed=Object.entries(count).filter(([,n])=>n>0)
  const score=s=>observed.reduce((p,[w,n])=>p*BigInt(s[w]||0)**BigInt(n),1n)
  const logScore=s=>observed.reduce((p,[w,n])=>p+n*Math.log2(s[w]||0),0)
  let best=0n, chosen=null, ties=0
- for(const c of competitors){
+ for(const c of candidates){
+  if(c.genome===trueClass)continue
   if(observed.some(([w])=>!c.counts[w]))continue
   const value=score(c.counts)
   if(value>best){best=value;chosen=c;ties=1}
   else if(value===best)ties++
  }
  if(!chosen)return {genome:null,ties:0,comparison:1,log2Advantage:Infinity}
- const truth=score(truthCounts)
+ const truth=score(sourceCounts)
  return {genome:chosen.genome,ties,comparison:truth>best?1:truth<best?-1:0,
-  log2Advantage:logScore(truthCounts)-logScore(chosen.counts)}
+  log2Advantage:truth===best?0:logScore(sourceCounts)-logScore(chosen.counts)}
 }
 export const populationCompetitor=bestCompetitor(truthCounts)
 export const sampleCompetitors=sampleBatches.map(series=>series.map(b=>bestCompetitor(b.count)))
@@ -77,12 +93,12 @@ export const sampleCompetitors=sampleBatches.map(series=>series.map(b=>bestCompe
 // including the true genome. On a tie involving the truth, draw a *different*
 // maximizer so the image does not falsely suggest unique reconstruction.
 // The example is still an exact MLE; it is not a fabricated competitor.
-export function maximumLikelihoodGenome(count){
- const strongestOther=bestCompetitor(count)
+export function maximumLikelihoodGenome(count,genomeCase=witness){
+ const strongestOther=bestCompetitor(count,genomeCase)
  const comparison=strongestOther.comparison
  const uniquelyTrue=comparison>0
  return {
-  genome:uniquelyTrue?canonical(witness.truth):strongestOther.genome,
+  genome:uniquelyTrue?canonical(genomeCase.truth):strongestOther.genome,
   isTruth:uniquelyTrue,
   truthAmongTies:comparison===0,
   ties:uniquelyTrue?1:comparison===0?strongestOther.ties+1:strongestOther.ties,
@@ -92,6 +108,7 @@ export function maximumLikelihoodGenome(count){
 }
 export const sampleMLEs=sampleBatches.map(series=>series.map(b=>maximumLikelihoodGenome(b.count)))
 export const populationMLE=maximumLikelihoodGenome(truthCounts)
+export const ambiguousPopulationMLE=maximumLikelihoodGenome(ambiguousFrequencyCounts,ambiguousFrequencyCase)
 
 // Each trial is a complete, reproducible sequence of *individual* uniformly
 // sampled circular start positions. The seeds were selected for a pedagogically
@@ -100,19 +117,20 @@ export const populationMLE=maximumLikelihoodGenome(truthCounts)
 // more often than average, so the wrong genome from the previous slide leads for a while.
 export const oneReadSeeds=[12513]
 export const oneReadTotal=192
-function oneReadExperiment(seed){
+function oneReadExperiment(seed,genomeCase=witness){
  const next=rng(seed), stream=[]
  for(let i=0;i<oneReadTotal;i++){
-  const start=Math.floor(next()*witness.truth.length)
-  stream.push({start,word:readAt(witness.truth,witness.length,start)})
+  const start=Math.floor(next()*genomeCase.truth.length)
+  stream.push({start,word:readAt(genomeCase.truth,genomeCase.length,start)})
  }
  const snapshots=[{n:0,count:{},mle:null}]
  const observed={}
  for(let i=0;i<stream.length;i++){
   const w=stream[i].word
   observed[w]=(observed[w]||0)+1
-  snapshots.push({n:i+1,count:{...observed},mle:maximumLikelihoodGenome(observed)})
+  snapshots.push({n:i+1,count:{...observed},mle:maximumLikelihoodGenome(observed,genomeCase)})
  }
  return {seed,stream,snapshots}
 }
-export const oneReadExperiments=oneReadSeeds.map(oneReadExperiment)
+export const oneReadExperiments=oneReadSeeds.map(seed=>oneReadExperiment(seed))
+export const ambiguousReadExperiment=oneReadExperiment(12513,ambiguousFrequencyCase)
