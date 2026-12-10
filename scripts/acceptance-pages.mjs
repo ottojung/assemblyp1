@@ -2,11 +2,12 @@
 // Acceptance tests for the AssemblyP1 GitHub Pages portal and decks (board #252).
 //
 // Usage:
-//   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url https://ottojung.github.io/assemblyp1/] [--shots DIR]
+//   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url https://ottojung.github.io/assemblyp1/] [--shots DIR] [--require-paper]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
-// With --url the same browser checks run against a live deployment.
+// Live checks require the portal's PDF. For a local full-site check, copy the
+// built PDF into dist/ and pass --require-paper.
 //
 // Requires chromedriver and chromium on PATH (started automatically if down).
 
@@ -34,9 +35,14 @@ function argValue(flag) {
   return i >= 0 ? args[i + 1] : undefined
 }
 const distDir = resolve(argValue('--dist') ?? join(here, '..', 'slides', 'dist'))
-const liveUrl = argValue('--url')
+const liveUrl = argValue('--url')?.replace(/\/+$/, '')
+const requirePaper = Boolean(liveUrl) || args.includes('--require-paper')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
+const deckTitles = {
+  programmers: 'The Most Likely Genome - Slidev',
+  biologists: 'How good can genome assembly be? - Slidev',
+}
 
 // WebDriver key code points (PUA range per the WebDriver spec).
 const ARROW_RIGHT = '\uE014'
@@ -67,6 +73,7 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.pdf': 'application/pdf',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -112,14 +119,11 @@ function staticChecks() {
   check('portal declares dark color-scheme', /color-scheme:\s*dark/.test(html))
   check(
     'portal loads no external resources',
-    !/(src|href)="https?:\/\//.test(html.replace(/xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g, '')),
-    'no http(s) src/href (no CDNs/trackers)',
+    !/<(?!a\b)[a-z][^>]*\s(?:src|href)=["']https?:\/\//i.test(html),
+    'no external assets; navigation links may point to GitHub',
   )
 
-  for (const [name, title] of [
-    ['programmers', 'AssemblyP1 for Programmers - Slidev'],
-    ['biologists', 'AssemblyP1 for Biologists - Slidev'],
-  ]) {
+  for (const [name, title] of Object.entries(deckTitles)) {
     const entry = join(distDir, name, 'index.html')
     check(`${name}/index.html exists`, existsSync(entry))
     if (!existsSync(entry)) continue
@@ -222,7 +226,6 @@ async function browserChecks(base) {
   mkdirSync(shotsDir, { recursive: true })
 
   let sid = null
-  const notFound = new Set()
   const call = async (method, path, body) => {
     const res = await fetch(`http://127.0.0.1:9515${path}`, {
       method,
@@ -252,6 +255,7 @@ async function browserChecks(base) {
     const { sessionId } = await call('POST', '/session', {
       capabilities: {
         alwaysMatch: {
+          'goog:loggingPrefs': { browser: 'SEVERE' },
           'goog:chromeOptions': {
             binary: process.env.CHROME_BIN ?? execSync('which chromium').toString().trim(),
             args: ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900'],
@@ -285,13 +289,9 @@ async function browserChecks(base) {
     return JSON.parse(entries ?? '[]')
   }
 
-  async function pageErrors() {
-    const errs = await sh(`return JSON.stringify(window.__ap1Errors ?? [])`)
-    return JSON.parse(errs ?? '[]')
-  }
-
-  async function instrument() {
-    await sh(`window.__ap1Errors = []; window.addEventListener('error', e => window.__ap1Errors.push(String(e.message))); true`)
+  async function javascriptErrors() {
+    const messages = await call('POST', `/session/${sid}/se/log`, { type: 'browser' })
+    return messages.filter(({ source }) => source === 'javascript').map(({ message }) => message)
   }
 
   try {
@@ -308,21 +308,43 @@ async function browserChecks(base) {
     check('root: left link to programmers', hrefs[0] === './programmers/', hrefs[0])
     check('root: right link to biologists', hrefs[1] === './biologists/', hrefs[1])
     check('root: no failed resources', (await failedResources()).length === 0, JSON.stringify(await failedResources()))
-    check('root: no JS errors', (await pageErrors()).length === 0, JSON.stringify(await pageErrors()))
+    const rootErrors = await javascriptErrors()
+    check('root: no JS errors', rootErrors.length === 0, JSON.stringify(rootErrors))
+    const paperUrl = await sh(`return document.querySelector('a[href="./assemblyp1-white-paper.pdf"]')?.href`)
+    const paperLinkOk = paperUrl === `${base}/assemblyp1-white-paper.pdf`
+    check('root: white paper links to the project PDF', paperLinkOk, paperUrl ?? 'missing link')
+    if (requirePaper && paperLinkOk) {
+      try {
+        const response = await fetch(paperUrl, {
+          redirect: 'manual',
+          signal: AbortSignal.timeout(15000),
+        })
+        const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+        const isPdf = response.status === 200 && type === 'application/pdf'
+        const body = isPdf ? Buffer.from(await response.arrayBuffer()) : null
+        if (!isPdf) await response.body?.cancel()
+        const validFile = body?.subarray(0, 5).toString() === '%PDF-'
+          && /%%EOF\s*$/.test(body.subarray(-1024).toString())
+        check('root: white paper URL serves a complete PDF', isPdf && validFile,
+          `HTTP ${response.status}, ${type ?? 'missing Content-Type'}, ${body?.length ?? 0} bytes`)
+      } catch (error) {
+        check('root: white paper URL serves a complete PDF', false, error.message)
+      }
+    }
     await shot('01-root-desktop')
 
     // left click
     await sh(`document.querySelector('a.path.left').click(); true`)
     await sleep(1800)
     check('root: left click navigates to programmers deck', (await sh('return location.href')).includes('/programmers/'))
-    check('root: programmers deck title', (await sh('return document.title')) === 'AssemblyP1 for Programmers - Slidev')
+    check('root: programmers deck title', (await sh('return document.title')) === deckTitles.programmers)
 
     // back to root, right click
     await goto(`${base}/`)
     await sh(`document.querySelector('a.path.right').click(); true`)
     await sleep(1800)
     check('root: right click navigates to biologists deck', (await sh('return location.href')).includes('/biologists/'))
-    check('root: biologists deck title', (await sh('return document.title')) === 'AssemblyP1 for Biologists - Slidev')
+    check('root: biologists deck title', (await sh('return document.title')) === deckTitles.biologists)
 
     // ---------- keyboard: arrows move between paths, Enter activates
     await goto(`${base}/`)
@@ -338,7 +360,7 @@ async function browserChecks(base) {
     await key(ENTER)
     await sleep(1800)
     check('keyboard: Enter on left path activates it', (await sh('return location.href')).includes('/programmers/'))
-    check('keyboard: programmers deck reached via keyboard', (await sh('return document.title')) === 'AssemblyP1 for Programmers - Slidev')
+    check('keyboard: programmers deck reached via keyboard', (await sh('return document.title')) === deckTitles.programmers)
 
     // ---------- tab order + visible focus
     await goto(`${base}/`)
@@ -360,8 +382,8 @@ async function browserChecks(base) {
     // ---------- hard reload (direct entry) on each deck + root
     for (const [label, path, title] of [
       ['root', '/', 'AssemblyP1 — choose your path'],
-      ['programmers', '/programmers/', 'AssemblyP1 for Programmers - Slidev'],
-      ['biologists', '/biologists/', 'AssemblyP1 for Biologists - Slidev'],
+      ['programmers', '/programmers/', deckTitles.programmers],
+      ['biologists', '/biologists/', deckTitles.biologists],
     ]) {
       await goto(`${base}${path}`, 2600)
       await sh(`location.reload(); true`)
@@ -369,9 +391,6 @@ async function browserChecks(base) {
       check(`hard reload ${label}: title survives`, (await sh('return document.title')) === title)
       const failed = await failedResources()
       check(`hard reload ${label}: no failed resources`, failed.length === 0, JSON.stringify(failed.slice(0, 4)))
-      const notFoundHere = [...notFound]
-      check(`hard reload ${label}: no 404s`, notFoundHere.length === 0, notFoundHere.join(', '))
-      await instrument()
     }
 
     // ---------- back-to-root from each deck
@@ -408,6 +427,15 @@ async function browserChecks(base) {
       await goto(`${base}${path}#/presenter/1`, 2600)
       const ptitle = await sh('return document.title')
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
+      if (label === 'biologists') {
+        const speakerNoteVisible = await sh(
+          `const note = document.querySelector('.slidev-note')
+          const content = note?.innerText.trim()
+          return Boolean(note?.getClientRects().length && content
+            && content !== 'No notes for this slide' && content !== 'No notes.')`,
+        )
+        check('deck biologists: first speaker note is visible in presenter mode', speakerNoteVisible)
+      }
       const pfailed = await failedResources()
       check(`deck ${label}: presenter mode no failed resources`, pfailed.length === 0, JSON.stringify(pfailed.slice(0, 4)))
       await shot(`04-deck-${label}-presenter`)
@@ -427,16 +455,24 @@ async function browserChecks(base) {
       JSON.stringify(boxes),
     )
     check('mobile: paths stacked (left above right)', boxes[0].y < boxes[1].y, JSON.stringify(boxes))
+    const rightPath = await sh(`
+      const link = document.querySelector('a.path.right')
+      link.scrollIntoView({ block: 'center', behavior: 'instant' })
+      const rect = link.getBoundingClientRect()
+      const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+      return { top: rect.top, bottom: rect.bottom, height: window.innerHeight, clickable: link.contains(hit) }
+    `)
     check(
       'mobile: right path reachable by scrolling',
-      (await sh(`document.querySelector('a.path.right').scrollIntoView(); const r = document.querySelector('a.path.right').getBoundingClientRect(); return JSON.stringify({ y: r.y, h: r.height, vh: window.innerHeight })`)).length > 2,
+      rightPath.top >= -1 && rightPath.bottom <= rightPath.height + 1 && rightPath.clickable,
+      JSON.stringify(rightPath),
     )
     check('mobile: no horizontal overflow', (await sh('return document.documentElement.scrollWidth')) <= 390)
     const labels = await sh(`return JSON.stringify(Array.from(document.querySelectorAll('.dir')).map(d => d.textContent.trim()))`)
     check('mobile: explicit Left/Right labels', labels.includes('Left') && labels.includes('Right'), labels)
     await shot('05-root-mobile')
     await goto(`${base}/programmers/`, 2400)
-    check('mobile: deck loads', (await sh('return document.title')) === 'AssemblyP1 for Programmers - Slidev')
+    check('mobile: deck loads', (await sh('return document.title')) === deckTitles.programmers)
     check('mobile: deck no horizontal overflow', (await sh('return document.documentElement.scrollWidth')) <= 390)
     await shot('06-deck-mobile')
 
@@ -502,15 +538,14 @@ function startLocalServer() {
 }
 
 // ---------------------------------------------------------------- main
-staticChecks()
-if (failures > 0) {
-  console.log(`\nstatic checks failed: ${failures}`)
-  process.exit(1)
-}
-
 if (liveUrl) {
   await withChromedriver(() => browserChecks(liveUrl))
 } else {
+  staticChecks()
+  if (failures > 0) {
+    console.log(`\nstatic checks failed: ${failures}`)
+    process.exit(1)
+  }
   const { server, url } = await startLocalServer()
   try {
     await withChromedriver(() => browserChecks(url))

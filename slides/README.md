@@ -125,8 +125,9 @@ Individual steps are available as `npm run build:programmers`,
 Both decks use regular Markdown rather than raw HTML layout containers, so
 emphasis and KaTeX render correctly.
 
-Speaker notes are excluded from the public build with Slidev's
-`--without-notes` flag.
+The biologists' production deck includes speaker notes in
+[public presenter mode](https://ottojung.github.io/assemblyp1/biologists/#/presenter/1).
+The programmers' deck uses Slidev's `--without-notes` flag.
 
 ## Preview the built site
 
@@ -150,14 +151,22 @@ server rewrite.
 `.github/workflows/pages.yml` builds the site and deploys `slides/dist` with the
 official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 
-- pull requests build and validate the static site but do not deploy;
+- pull requests build and browser-test the static site without deploying;
 - pushes to `main` and manual runs of the **Documents** workflow on `main`
   deploy to GitHub Pages after the verified paper build and release publication;
 - the same-run PDF artifact is copied to `slides/dist/assemblyp1-white-paper.pdf`
   so the portal opens it in the browser. GitHub Release downloads remain available.
 
-For local preview of the PDF link, build the paper and copy
-`paper/main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` after the slide build.
+CI runs Chromium acceptance before uploading the assembled Pages artifact.
+The suite checks that the first biologists' speaker note is visible in presenter
+mode. It also resolves the portal's white paper link and, on deployment builds,
+checks that the target serves a PDF. Pull requests build only the portal and decks.
+
+To run the suite after the slide build, install Chromium and matching
+ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
+root. To check local PDF delivery too, copy the built `paper/main.pdf` to
+`slides/dist/assemblyp1-white-paper.pdf` and pass `--require-paper`.
+The `--url` mode checks PDF delivery on the live site.
 
 GitHub Pages must use **GitHub Actions** as its source (Settings → Pages →
 Build and deployment → Source). The workflow asks `configure-pages` to enable

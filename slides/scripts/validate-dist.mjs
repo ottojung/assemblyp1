@@ -73,6 +73,23 @@ for (const deck of decks) {
     }
   }
 
+  // Detect stripped notes in the Slidev entry bundle. Browser acceptance
+  // checks that presenter mode actually displays the first note.
+  if (deck.name === 'biologists') {
+    const entryScript = html.match(/<script[^>]+src="([^"]+\.js)"/i)?.[1]
+    if (!entryScript?.startsWith(deck.base)) {
+      fail('biologists: no base-prefixed entry script for speaker-note validation')
+    } else {
+      const bundle = join(dir, entryScript.slice(deck.base.length))
+      if (existsSync(bundle)) {
+        const js = readFileSync(bundle, 'utf8')
+        if (!/\bnoteHTML\s*:\s*["'`]<[a-z]/i.test(js)) {
+          fail('biologists: no rendered speaker notes in the entry script')
+        }
+      }
+    }
+  }
+
   if (refs.size === 0) {
     fail(`${deck.name}: no base-prefixed assets found; build may be malformed`)
   }

@@ -3,7 +3,7 @@ name: Slides and Pages
 # Builds the two Slidev decks (programmers, biologists) and the portal, then
 # publishes the combined static site to GitHub Pages.
 #
-# - pull_request: build + validate the static site only (no deployment).
+# - pull_request: build and browser-test the static site (no deployment).
 # - called by Documents on main: include the verified PDF, build + deploy.
 #
 # Deployment requires GitHub Pages to be enabled with "GitHub Actions" as the
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -61,6 +61,22 @@ jobs:
           test "$(head -c 5 downloaded-paper/main.pdf)" = '%PDF-'
           cp downloaded-paper/main.pdf slides/dist/assemblyp1-white-paper.pdf
           test -s slides/dist/assemblyp1-white-paper.pdf
+
+      - name: Run browser acceptance against the built site
+        timeout-minutes: 5
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          # The Ubuntu 24.04 image provides Chrome and its matching driver.
+          export PATH="$CHROMEWEBDRIVER:$PATH"
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          args=(--shots "$RUNNER_TEMP/assemblyp1-pages-acceptance")
+          if [[ "$EVENT_NAME" != pull_request ]]; then
+            args+=(--require-paper)
+          fi
+          node scripts/acceptance-pages.mjs "${args[@]}"
 
       - name: Configure Pages
         if: github.event_name != 'pull_request'
