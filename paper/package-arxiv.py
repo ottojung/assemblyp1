@@ -14,6 +14,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from tex_source import strip_comments
+
 PAPER = Path(__file__).resolve().parent
 ROOT = PAPER.parent
 MAIN = Path("main.tex")
@@ -52,7 +54,7 @@ def read_manuscript(revision: str) -> dict[Path, bytes]:
 
 def validate(inputs: dict[Path, bytes]) -> None:
     for relative, contents in inputs.items():
-        text = contents.decode("utf-8")
+        text = strip_comments(contents.decode("utf-8"))
         if "build-identity.tex" in text:
             raise ValueError(f"Generated/commit-specific text in {relative}: build-identity.tex")
         for match in INPUT.finditer(text):
@@ -61,7 +63,7 @@ def validate(inputs: dict[Path, bytes]) -> None:
                 path = path.with_suffix(".tex")
             if path not in inputs:
                 raise ValueError(f"Unpacked source missing {path} referenced by {relative}")
-    main = inputs[MAIN].decode("utf-8")
+    main = strip_comments(inputs[MAIN].decode("utf-8"))
     if r"\begin{document}" not in main or r"\end{document}" not in main:
         raise ValueError("main.tex is not a complete manuscript")
 

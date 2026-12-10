@@ -9,6 +9,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from tex_source import strip_comments
+
 spec = importlib.util.spec_from_file_location("generator", Path(__file__).with_name("generate-proof-links.py"))
 generator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generator)
@@ -55,6 +57,21 @@ end AssemblyP1.Example
             generator.resolve(index, "hidden")
 
 
+class TexCommentTests(unittest.TestCase):
+    def test_percent_escaping_preserves_commands_and_line_numbers(self):
+        source = "\n".join((
+            r"100\% \ref{keep} % \ref{drop}",
+            r"row ended\\% trailing comment",
+            r"escaped\\\% still visible",
+        ))
+        expected = "\n".join((
+            r"100\% \ref{keep} ",
+            r"row ended\\",
+            r"escaped\\\% still visible",
+        ))
+        self.assertEqual(strip_comments(source), expected)
+
+
 class StatusTests(unittest.TestCase):
     def row(self, key, kind, links=""):
         return ("\\addlinespace\nA claim.\n& \\LedgerStatus{" + key + "}{" + kind + "}"
@@ -83,7 +100,7 @@ class ArchiveTests(unittest.TestCase):
         self.archive = self.repo / "result.zip"
         self.section.parent.mkdir(parents=True)
         (self.repo / "AssemblyP1").mkdir()
-        for script in ("generate-proof-links.py", "package-arxiv.py"):
+        for script in ("generate-proof-links.py", "package-arxiv.py", "tex_source.py"):
             shutil.copyfile(Path(__file__).with_name(script), self.paper / script)
         (self.repo / "lean-toolchain").write_text("leanprover/lean4:v4.34.0\n")
         (self.repo / "lake-manifest.json").write_text(
@@ -162,6 +179,31 @@ class ArchiveTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual("claimstatus:draft" in (self.paper / "lean-proof-links.tex").read_text(),
                                  expected)
+
+    def test_commented_tex_does_not_add_dependencies_or_proof_links(self):
+        main = self.paper / "main.tex"
+        main.write_text(main.read_text().replace(
+            r"\begin{document}",
+            "% \\input{removed-section}\n% build-identity.tex\n" + r"\begin{document}",
+        ))
+        self.section.write_text(self.section.read_text().replace(
+            "\\addlinespace\n",
+            "\\addlinespace % \\LeanProof{Example}{removed}\n"
+            "% \\ClaimStatus{removed}\n",
+        ).replace("\\\\\n", "\\\\ % \\LeanProof{Example}{removed}\n"))
+        self.git("add", "paper/main.tex", "paper/sections")
+        self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Commented manuscript references")
+
+        local = subprocess.run([sys.executable, str(self.paper / "generate-proof-links.py")],
+                               cwd=self.repo, capture_output=True, text=True)
+        result = self.package()
+        self.assertEqual(local.returncode, 0, local.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with ZipFile(self.archive) as archive:
+            self.assertEqual(archive.read("main.tex"), main.read_bytes())
+            self.assertEqual(archive.read("sections/b-epistemic-ledger.tex"), self.section.read_bytes())
+            self.assertNotIn(b"removed", archive.read("lean-proof-links.tex"))
 
 
 class StatementLedgerTests(unittest.TestCase):

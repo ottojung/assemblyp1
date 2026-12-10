@@ -14,6 +14,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from tex_source import strip_comments
+
 PAPER = Path(__file__).resolve().parent
 ROOT = PAPER.parent
 TABLE = PAPER / "sections/b-epistemic-ledger.tex"
@@ -113,7 +115,7 @@ STATUS_LABELS = {
     "conjecture": "Conjecture",
     "computation": "Verified computation",
 }
-ROW = re.compile(r"(^\\addlinespace(?:\[[^\n]*\])?\n)(.*?)(^& )(.*?)(\\\\\n)", re.M | re.S)
+ROW = re.compile(r"(^\\addlinespace(?:\[[^\n]*\])?[ \t]*\n)(.*?)(^& )(.*?)(\\\\[ \t]*\n)", re.M | re.S)
 STATUS = re.compile(r"\\LedgerStatus\{([a-zA-Z0-9-]+)\}\{([a-z]+)\}")
 STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
 
@@ -152,10 +154,10 @@ def generate(revision: str | None = None) -> tuple[str, str]:
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError(f"Unexpected Git commit: {commit}")
     sections = section_sources(revision)
-    table = sections[TABLE]
+    table = strip_comments(sections[TABLE])
     statuses = claim_statuses(table)
     for section, contents in sections.items():
-        for key in STATUS_REF.findall(contents):
+        for key in STATUS_REF.findall(strip_comments(contents)):
             if key not in statuses:
                 raise ValueError(f"Unknown claim status in {section}: {key}")
     refs = sorted(set(REF.findall(table)))
