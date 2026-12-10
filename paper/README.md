@@ -16,6 +16,10 @@ To investigate whether likelihood failures persist without sampling
 fluctuations, the paper replaces empirical frequencies by the exact read
 law. Population identifiability characterizes when different genomes tie,
 and separation of read laws leads to finite-read recovery bounds.
+At known length, the paper gives the exact exponential base and sharp
+polynomial factor for fixed-truth strict ML failure, counting wrong ties.
+It also gives exact clean and noisy examples where one additional read
+increases that probability.
 Unrestricted candidate lengths can cause asymptotic failure and
 non-attainment even when the estimated read law is consistent. For a fixed
 branching truth with bridgeable full support, bridging and strict ML failure

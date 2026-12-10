@@ -77,6 +77,33 @@ ML. In contrast, AACAG and AAGAC at L=2 are different rotation classes
 with identical complete spectra. The spectrum-fibre enumeration and
 graph-factorial criterion in the paper make this distinction exact.
 
+## Sharp fixed-truth error rates
+
+With the candidate length fixed to the true length, let eₙ be the
+probability that any incorrect rotation class ties or beats the truth
+after n reads. The limit of eₙ^(1/n) is the exact exponential base b.
+It is the largest of the individual competitors' bases. For an
+identifiable truth, b < 1.
+
+- If b = 0, strict failure is impossible at every positive sample size.
+- If b > 0 and every competitor attaining b satisfies the conditions
+  below, the sharp order is Θ(bⁿ/√n).
+- If b > 0 and at least one competitor attaining b fails either
+  condition, the sharp order is Θ(bⁿ).
+
+The two conditions are that some read of positive true probability
+favors the competitor, and that the sum of log likelihood ratios over
+the shared support, weighted by their true probabilities, is negative.
+The [manuscript](../paper/sections/03-question-and-statistical-reduction.tex)
+defines the individual bases. The root limit and the sharp orders are
+kernel-checked for each fixed truth and read length.
+
+Strict failure can increase when a read is added, even for an
+identifiable truth. The paper gives exact examples in both models.
+Optimal prior-averaged accuracy is nondecreasing because an estimator
+can ignore the additional observation. Its success probability averages
+over truths and permits an optimal choice among tied candidates.
+
 ## Independent substitution noise
 
 The focused noisy extension uses a known symmetric mismatch probability
@@ -86,15 +113,20 @@ The truth maximizes population likelihood at all valid rates. At
 known length, unique population and exponentially reliable strict
 ML recovery hold iff ε≠3/4 and the error-free fibre is a singleton.
 The explicit failure exponent (1−4ε/3)^(2L)/(2G²), with prefactor
-4^G, is kernel-checked. This exponent is a safe worst-case bound.
+4^G, is a kernel-checked worst-case bound. For an identifiable truth
+and 0 < ε < 1 with ε ≠ 3/4, the strict failure probability has sharp order
+Θ(bⁿ/√n) with the exact noisy base b. At ε = 0 or ε = 1, the three
+support-dependent cases above apply to the corresponding read laws.
 A distinguishing joint marginal on d positions gives the sharper
 pairwise affinity deficit bound |1−4ε/3|^(2d)/(2G²), and near the
 singular rate its exact asymptotic order is |1−4ε/3|^(2d).
 Prefix marginalization implies a nondecreasing exact asymptotic
 failure exponent with read length at fixed interior error rate.
-These refinements are paper proofs. If either condition fails, one wrong class
-ties at every sample size. Channel injectivity preserves the bounded
-ML and geometric-prior criteria, by the general statistical arguments.
+The paper proves the marginal refinement, near-singular order, and
+read-length monotonicity. If the channel is uninformative or the fibre
+has multiple classes, a wrong class ties at every sample size. Channel
+injectivity preserves the bounded ML and geometric-prior criteria, by
+the general statistical arguments.
 The historical bridging question and unrestricted-length overfitting
 results still concern error-free reads.
 
@@ -201,7 +233,10 @@ identifiability even at known length without bridging. The exact endpoints are
 bounded_length_population_unique_iff_identifiable,
 bounded_length_decay_iff_identifiable,
 bounded_length_recovery_iff_identifiable and
-geometric_prior_recovery_iff_identifiable. The known- and
+geometric_prior_recovery_iff_identifiable. The fixed-truth failure base
+is checked in `clean_failure_root` and `noisy_failure_root`, with the
+sharp orders in `clean_decay_rate`, `noisy_decay_rate` and
+`noisy_error_classification`. The known- and
 bounded-length statistical recovery results lead into the unified recovery theorem and its
 unrestricted-length and geometric-prior contrasts. The technical indexed
 representation remains losslessly accessible.
