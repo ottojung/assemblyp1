@@ -3,9 +3,10 @@
 Issue #506, milestone 2. Analytical candidate note, 2026-12-10. No Lean
 formalization accompanies this note.
 
-**Status.** This is a draft analytical note. Every section has now been
-reviewed as itemized under "Review status by section" below (with the
-remaining gaps stated there); it is not a Lean-formalized proof. It studies
+**Status.** This is a reviewed analytical partial result. Every section has
+now been reviewed as itemized under "Review status by section" below (with
+the remaining gaps stated there); it is not a Lean-formalized proof and no
+independent formal proof is claimed. It studies
 deliberately restricted access models and one raw-coordinate accounting
 model. It does **not** solve the 5% noisy assembly milestone, does **not**
 prove a superlinear-time impossibility, and does **not** establish an
