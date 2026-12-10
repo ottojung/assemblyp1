@@ -568,6 +568,37 @@ This proof uses input-independent masks when adding the forward
 relative entropies under a common mask budget. Sections 4 and 5
 provide the bounds for probes chosen from observed values.
 
+## 7. Exact read alignment with the word supplied
+
+The same family gives a separate limitation for methods that require
+correct placement of each individual noisy read. Supply the estimator
+with the exact word `S_d` in canonical coordinates. Label each latent
+shift by the position `x` of its first defect. The read law has likelihood ratio
+`R(y_x) R(y_{x+d})` against the all-`A` product law `P_A` on
+`L` coordinates. Since the shift is uniform, the optimal probability
+of recovering it from one read is
+
+```
+(1/L) E_{P_A}[max_x R(Y_x) R(Y_{x+d})] <= min(1, 57^2/L).
+```
+
+The upper bound uses `max_y R(y) = 57`. The circular graph with
+edges `{x,x+d}` is a union of cycles of length at least three, so it
+has a matching of at least `floor(L/3)` edges. Under `P_A`, each
+matched pair has two observed `C` symbols independently with
+probability `1/3600`. On the event that at least one pair does,
+the maximum in the display equals `57^2`. This gives the matching
+asymptotic order `Theta(1/L)`, uniformly in the allowed spacings.
+
+Additional reads and their latent placements are independent of the
+target read and its shift once `S_d` is supplied. The bound therefore
+also applies to that shift in a joint estimator and to relative
+placement of two reads, by revealing the second read's shift.
+For `n` predicted placements the expected number of correct ones
+is at most `n min(1, 57^2/L)`. The result concerns latent placement
+accuracy. Genome reconstruction can instead use statistics that
+aggregate observations over placements.
+
 ## Evidence: bounded exact-Fraction verifiers
 
 Three small verifiers accompany this note. They use exact rational
