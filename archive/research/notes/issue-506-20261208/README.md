@@ -19,9 +19,17 @@ are preserved in the pinned commits; contents were not edited.
 - PR #518 tip: `e947f36b1fdd67405b15623cac59282962c6fa55`
   (stacked on #507 head), 2 incremental notes from `docs/research/`.
 
-Every source commit on `49adde2..e947f36` is authored by Otto Jung
-`<otto.jung@vauplace.com>`; there are no other historical co-authors to
-preserve (checked with `git log`). All 40 notes were absent from `main`
+Every source commit on `49adde2..e947f36` (40 commits) is authored and
+committed by Otto Jung `<otto.jung@vauplace.com>`. Two of those commits
+also carry the existing trailer
+`Co-authored-by: SubQ Savant 1.4 Free <subq-savant@opencode.local>`, and
+both touch an archived note path, so that attribution is preserved here:
+`28a340daa3f3f48ccd8ff6220d4aaff46f02f014` added
+`docs/research/research-shell-count.md`, and
+`a0fd8f6119ebf6e9e8cec768a5aca26537135090` added
+`docs/research/research-heavy-rank.md`. No other source commit in the
+range carries a co-author trailer (checked with `git log` trailers and
+note-path diffs). All 40 notes were absent from `main`
 at `1745f374357c4d965c10b1e14403d93ebd9b6ecd` when archived.
 
 ## Epistemic labels
@@ -50,9 +58,20 @@ or uniform minimax competitiveness unless it says so itself.
   (originally `docs/research/audits/fixed-L-independent-audit-round9.md`;
   flattened into this directory, content unchanged)
 - [research-heavy-rank.md](research-heavy-rank.md)
+  (source commit `a0fd8f6119ebf6e9e8cec768a5aca26537135090` carrying
+  `Co-authored-by: SubQ Savant 1.4 Free <subq-savant@opencode.local>`;
+  see Provenance)
 - [research-shell-count.md](research-shell-count.md)
+  (source commit `28a340daa3f3f48ccd8ff6220d4aaff46f02f014` carrying
+  `Co-authored-by: SubQ Savant 1.4 Free <subq-savant@opencode.local>`;
+  see Provenance)
 
-### B. Clean all-lengths notes — superseded by the clean formalization on `main`
+### B. Clean all-lengths notes — historical; clean formalization is in open PR #531, not on `main`
+
+These notes are historical analytical candidates. Related clean
+formalization work is in PR #531, which is still open and not merged to
+`main` as of this archival snapshot; do not read this grouping as
+superseded-by-`main` or as a solved milestone on `main`.
 
 - [clean-all-lengths-competitiveness-506.md](clean-all-lengths-competitiveness-506.md)
 - [clean-linear-all-lengths-506.md](clean-linear-all-lengths-506.md)
