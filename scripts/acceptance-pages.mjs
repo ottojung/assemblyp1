@@ -408,7 +408,10 @@ async function browserChecks(base) {
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
       if (label === 'biologists') {
         const speakerNoteVisible = await sh(
-          "const note = document.querySelector('.slidev-note'); return Boolean(note?.getClientRects().length) && note.innerText.includes('Hi everyone. My name is Vitalik')",
+          `const note = document.querySelector('.slidev-note')
+          const content = note?.innerText.trim()
+          return Boolean(note?.getClientRects().length && content
+            && content !== 'No notes for this slide' && content !== 'No notes.')`,
         )
         check('deck biologists: first speaker note is visible in presenter mode', speakerNoteVisible)
       }

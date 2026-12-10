@@ -151,11 +151,17 @@ server rewrite.
 `.github/workflows/pages.yml` builds the site and deploys `slides/dist` with the
 official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 
-- pull requests build and validate the static site but do not deploy;
+- pull requests build and browser-test the static site without deploying;
 - pushes to `main` and manual runs of the **Documents** workflow on `main`
   deploy to GitHub Pages after the verified paper build and release publication;
 - the same-run PDF artifact is copied to `slides/dist/assemblyp1-white-paper.pdf`
   so the portal opens it in the browser. GitHub Release downloads remain available.
+
+Before it uploads the Pages artifact, CI runs the same Chromium acceptance
+suite as pull requests. The suite opens the biologists' presenter route and
+checks that the first speaker note is visible. To run it locally after the
+slide build, install Chromium and its matching ChromeDriver, then run
+`node scripts/acceptance-pages.mjs` from the repository root.
 
 For local preview of the PDF link, build the paper and copy
 `paper/main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` after the slide build.
