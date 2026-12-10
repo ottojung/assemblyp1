@@ -552,34 +552,28 @@ the approved abstract, and all formal verification links.
 ---
 
 $id-8126071217305064
-title: Primary computational goal is length-blind statistically optimal assembly
+title: Four milestones for verified statistically optimal length-blind assembly
 date: 2026/12/08
 source: @ottojung
 kind: requirement
 
-The main computational research goal is to efficiently reconstruct every
-primitive genome with a singleton complete-spectrum fibre at a common read
-length L>=2, without knowing its genome length, while attaining statistically
-optimal sequencing requirements. This class may have branching support and is the class
-selected by the geometric length-prior recovery criterion. The algorithm
-need not optimize geometric MAP. Study genuine statistical competitiveness
-with computationally unrestricted reconstruction, including noisy reads.
-Known-length results and nonbranching-only algorithms are now secondary
-scaffolds, not substitutes for the primary goal. Track the exact benchmark
-and research progress in GitHub issue #506. Preserve the approved abstract
-and existing formal results; separate research proofs from final verified
-claims.
-The fixed-L result was preserved in commit 5e58795. The owner subsequently
-refocused the research on total input size nL rather than n alone, while
-retaining statistical optimality. All reads in a dataset still have the same
-length L; heterogeneous read lengths remain out of scope. The former exclusion
-of uniform-in-L complexity is superseded. Target O_epsilon(nL) time, with
-no hidden L dependence; seek constant-factor unrestricted minimax sample
-competitiveness uniformly in B, L and confidence, and sharp optimality where
-possible. Distinguish the owner's explicit total-input-size objective from
-the proposed stronger uniform statistical target. Owner clarification: if linear time is impossible under the statistical
-target, pursue the fastest achievable superlinear runtime, ideally with
-matching lower and upper bounds. Preserve the statistical target; do not
-infer impossibility from a failed construction. Retain fixed-L findings
-and their verification status as a milestone. See the current goal in
-docs/research/joint-input-linear-goal-506.md.
+The owner specified this research plan, with explicit protection against
+scope creep:
+1. Lean formalize the linear-time statistically optimal algorithm for the
+   error-free model.
+2. Find a linear-time statistically optimal algorithm for the 5% noisy model.
+3. Lean formalize the linear-time statistically optimal algorithm for the
+   5% noisy model.
+4. Update the paper.
+
+Retain the existing #506 model and benchmark: primitive circular genomes
+with singleton own-length spectrum fibres, including branching; common
+variable L>=2; oriented iid uniform-start reads; neither G nor B given.
+Target total-input-linear time and statistical optimality in the established
+uniform constant-factor minimax sense. The positive noise target is exactly
+epsilon=1/20, not an interval. Do not pursue unrelated extensions, other
+noise rates or stronger optional optimality notions as independent goals.
+Preserve earlier results and the prior fallback if linear time is rigorously
+ruled out without changing the statistical target. Track completion and
+verification in #506; integrate verified claims in the paper and ledger.
+See docs/research/joint-input-linear-goal-506.md.
