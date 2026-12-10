@@ -1,8 +1,15 @@
 #!/usr/bin/env python3
-"""Regression tests for the narrowly scoped Lean declaration locator."""
+"""Regression tests for proof links and source-archive provenance."""
 import importlib.util
+import shutil
+import subprocess
+import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+from tex_source import strip_comments
 
 spec = importlib.util.spec_from_file_location("generator", Path(__file__).with_name("generate-proof-links.py"))
 generator = importlib.util.module_from_spec(spec)
@@ -28,12 +35,13 @@ end Second
 def quoted := "theorem fake3"
 end AssemblyP1.Example
 """
-        self.assertEqual(generator.resolve(source, "real"), ("AssemblyP1.Example.real", 6))
-        self.assertEqual(generator.resolve(source, "First.witness"), ("AssemblyP1.Example.First.witness", 9))
-        self.assertEqual(generator.resolve(source, "Second.witness"), ("AssemblyP1.Example.Second.witness", 12))
+        index = list(generator.declarations(source))
+        self.assertEqual(generator.resolve(index, "real"), ("AssemblyP1.Example.real", 6))
+        self.assertEqual(generator.resolve(index, "First.witness"), ("AssemblyP1.Example.First.witness", 9))
+        self.assertEqual(generator.resolve(index, "Second.witness"), ("AssemblyP1.Example.Second.witness", 12))
         for name in ("witness", "fake", "fake2", "fake3", "missing"):
             with self.assertRaises(ValueError):
-                generator.resolve(source, name)
+                generator.resolve(index, name)
 
     def test_root_and_dotted_declarations(self):
         source = """namespace AssemblyP1.Example
@@ -42,10 +50,26 @@ theorem _root_.Other.name : True := by trivial
 private theorem hidden : True := by trivial
 end AssemblyP1.Example
 """
-        self.assertEqual(generator.resolve(source, "Object.member"), ("AssemblyP1.Example.Object.member", 2))
-        self.assertEqual(generator.resolve(source, "Other.name"), ("Other.name", 3))
+        index = list(generator.declarations(source))
+        self.assertEqual(generator.resolve(index, "Object.member"), ("AssemblyP1.Example.Object.member", 2))
+        self.assertEqual(generator.resolve(index, "Other.name"), ("Other.name", 3))
         with self.assertRaises(ValueError):
-            generator.resolve(source, "hidden")
+            generator.resolve(index, "hidden")
+
+
+class TexCommentTests(unittest.TestCase):
+    def test_percent_escaping_preserves_commands_and_line_numbers(self):
+        source = "\n".join((
+            r"100\% \ref{keep} % \ref{drop}",
+            r"row ended\\% trailing comment",
+            r"escaped\\\% still visible",
+        ))
+        expected = "\n".join((
+            r"100\% \ref{keep} ",
+            r"row ended\\",
+            r"escaped\\\% still visible",
+        ))
+        self.assertEqual(strip_comments(source), expected)
 
 
 class StatusTests(unittest.TestCase):
@@ -64,6 +88,186 @@ class StatusTests(unittest.TestCase):
                         text + self.row("one", "open")):
             with self.assertRaises(ValueError):
                 generator.claim_statuses(invalid)
+
+
+    def test_unclassified_rows_cannot_borrow_a_later_status(self):
+        valid = self.row("one", "paper")
+        for malformed in (
+            "\\addlinespace\nUnclassified result. & Paper proof.\\\\\n",
+            "\\addlinespace\nUnclassified result.\\\\\n",
+            "\\addlinespace\nUnclassified result.\n",
+        ):
+            for table in (malformed + valid, valid + malformed):
+                with self.subTest(table=table):
+                    with self.assertRaises(ValueError):
+                        generator.claim_statuses(table)
+
+
+class ArchiveTests(unittest.TestCase):
+    def setUp(self):
+        temporary = TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.repo = Path(temporary.name)
+        self.paper = self.repo / "paper"
+        self.section = self.paper / "sections" / "b-epistemic-ledger.tex"
+        self.archive = self.repo / "result.zip"
+        self.section.parent.mkdir(parents=True)
+        (self.repo / "AssemblyP1").mkdir()
+        for script in ("generate-proof-links.py", "package-arxiv.py", "tex_source.py"):
+            shutil.copyfile(Path(__file__).with_name(script), self.paper / script)
+        (self.repo / "lean-toolchain").write_text("leanprover/lean4:v4.34.0\n")
+        (self.repo / "lake-manifest.json").write_text(
+            '{"packages":[{"name":"mathlib","rev":"' + "a" * 40 + '"}]}\n')
+        (self.repo / "AssemblyP1/Example.lean").write_text("theorem demo : True := by trivial\n")
+        (self.paper / "main.tex").write_text(
+            "\\begin{document}\n\\input{sections/b-epistemic-ledger}\n\\end{document}\n")
+        (self.paper / "preamble.tex").touch()
+        (self.paper / "references.bib").touch()
+        self.section.write_text(
+            "\\addlinespace\nExample.\n& \\LedgerStatus{example}{kernel} "
+            "\\LeanProof{Example}{demo}\\\\\n")
+        self.git("init", "-q")
+        self.git("add", ".")
+        self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Fixture source")
+        self.revision = self.git("rev-parse", "HEAD").strip()
+
+    def git(self, *args):
+        return subprocess.check_output(["git", *args], cwd=self.repo, text=True)
+
+    def package(self):
+        return subprocess.run([sys.executable, str(self.paper / "package-arxiv.py"),
+                               "--output", str(self.archive)],
+                              cwd=self.repo, capture_output=True, text=True)
+
+    def test_clean_archive_matches_revision_and_repeats(self):
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        old_bytes = self.archive.read_bytes()
+        with ZipFile(self.archive) as archive:
+            self.assertEqual(archive.read("sections/b-epistemic-ledger.tex"), self.section.read_bytes())
+            frozen = archive.read("lean-proof-links.tex")
+            self.assertEqual(frozen, (self.paper / "lean-proof-links.tex").read_bytes())
+            self.assertIn((self.revision + "/AssemblyP1/Example.lean\\#L1").encode(), frozen)
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.archive.read_bytes(), old_bytes)
+
+    def test_changed_sources_do_not_replace_existing_outputs(self):
+        self.archive.write_bytes(b"existing zip")
+        links = self.paper / "lean-proof-links.tex"
+        links.write_bytes(b"existing links")
+        self.section.write_bytes(self.section.read_bytes() + b"% Draft edit\n")
+        for stage in (False, True):
+            with self.subTest(staged=stage):
+                if stage:
+                    self.git("add", "paper/sections")
+                result = self.package()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Uncommitted manuscript input: sections/b-epistemic-ledger.tex", result.stderr)
+                self.assertEqual(self.archive.read_bytes(), b"existing zip")
+                self.assertEqual(links.read_bytes(), b"existing links")
+
+    def test_section_inventory_matches_revision(self):
+        added = self.section.with_name("draft.tex")
+        added.touch()
+        result = self.package()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Uncommitted manuscript sections: sections/draft.tex", result.stderr)
+        added.unlink()
+        self.section.unlink()
+        result = self.package()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Missing or invalid source: sections/b-epistemic-ledger.tex", result.stderr)
+        self.assertFalse(self.archive.exists())
+
+    def test_local_and_pinned_generators_use_their_respective_source(self):
+        with self.section.open("a") as ledger:
+            ledger.write("\\addlinespace\nDraft.\n& \\LedgerStatus{draft}{open}\\\\\n")
+        script = str(self.paper / "generate-proof-links.py")
+        for args, expected in (([], True), (["--revision", self.revision], False)):
+            with self.subTest(args=args):
+                result = subprocess.run([sys.executable, script, *args], cwd=self.repo,
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual("claimstatus:draft" in (self.paper / "lean-proof-links.tex").read_text(),
+                                 expected)
+
+    def test_commented_tex_does_not_add_dependencies_or_proof_links(self):
+        main = self.paper / "main.tex"
+        main.write_text(main.read_text().replace(
+            r"\begin{document}",
+            "% \\input{removed-section}\n% build-identity.tex\n" + r"\begin{document}",
+        ))
+        self.section.write_text(self.section.read_text().replace(
+            "\\addlinespace\n",
+            "\\addlinespace % \\LeanProof{Example}{removed}\n"
+            "% \\ClaimStatus{removed}\n",
+        ).replace("\\\\\n", "\\\\ % \\LeanProof{Example}{removed}\n"))
+        self.git("add", "paper/main.tex", "paper/sections")
+        self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Commented manuscript references")
+
+        local = subprocess.run([sys.executable, str(self.paper / "generate-proof-links.py")],
+                               cwd=self.repo, capture_output=True, text=True)
+        result = self.package()
+        self.assertEqual(local.returncode, 0, local.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with ZipFile(self.archive) as archive:
+            self.assertEqual(archive.read("main.tex"), main.read_bytes())
+            self.assertEqual(archive.read("sections/b-epistemic-ledger.tex"), self.section.read_bytes())
+            self.assertNotIn(b"removed", archive.read("lean-proof-links.tex"))
+
+
+class StatementLedgerTests(unittest.TestCase):
+    def fixture(self):
+        repository = Path(__file__).resolve().parents[1]
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        for filename in ("scripts/check-headlines.py", "AssemblyP1/Headlines.lean",
+                         "AssemblyP1/MainResults.lean", "paper/tex_source.py",
+                         "paper/sections/b-epistemic-ledger.tex"):
+            destination = root / filename
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repository / filename, destination)
+        return root
+
+    def check_headlines(self, root):
+        return subprocess.run([sys.executable, str(root / "scripts/check-headlines.py")],
+                              capture_output=True, text=True)
+
+    def test_unlabelled_numbered_statement_is_rejected(self):
+        root = self.fixture()
+        (root / "paper/sections/example.tex").write_text(
+            "\\begin{theorem}[Regression probe]\nEvery object equals itself.\n\\end{theorem}\n")
+        result = self.check_headlines(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("example.tex:1: numbered theorem needs a ledger label", result.stderr)
+
+    def test_only_statement_cells_count_toward_coverage(self):
+        root = self.fixture()
+        (root / "paper/sections/example.tex").write_text(
+            "\\begin{theorem}\\label{thm:probe}\nEvery object equals itself.\n\\end{theorem}\n")
+        ledger = root / "paper/sections/b-epistemic-ledger.tex"
+        reference = r"\ref{thm:probe}"
+        source = ledger.read_text()
+        introduction = source.replace(r"Table~\ref{tab:ledger}", "See " + reference + r". Table~\ref{tab:ledger}", 1)
+        status = source.replace(r"& \LedgerStatus{lem-full-support-bridging-p2}{kernel}",
+                                r"& \LedgerStatus{lem-full-support-bridging-p2}{kernel} See " + reference, 1)
+        statement = source.replace(r"(Lemma~\ref{lem:full-support-bridging-p2}).",
+                                   r"(Lemma~\ref{lem:full-support-bridging-p2}). See " + reference, 1)
+        for location, contents in (("introduction", introduction), ("status cell", status)):
+            with self.subTest(location=location):
+                self.assertIn(reference, contents)
+                ledger.write_text(contents)
+                result = self.check_headlines(root)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Missing statement ledger entries: ['thm:probe']", result.stderr)
+        self.assertIn(reference, statement)
+        ledger.write_text(statement)
+        result = self.check_headlines(root)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

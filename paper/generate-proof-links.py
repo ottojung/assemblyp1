@@ -9,9 +9,12 @@ from __future__ import annotations
 import argparse
 import json
 from datetime import datetime
+from itertools import groupby
 import re
 import subprocess
 from pathlib import Path
+
+from tex_source import ledger_rows, strip_comments
 
 PAPER = Path(__file__).resolve().parent
 ROOT = PAPER.parent
@@ -93,8 +96,8 @@ def declarations(text: str):
             yield full, number
 
 
-def resolve(text: str, name: str) -> tuple[str, int]:
-    matches = [(full, line) for full, line in declarations(text)
+def resolve(index: list[tuple[str, int]], name: str) -> tuple[str, int]:
+    matches = [(full, line) for full, line in index
                if full == name or full.endswith("." + name)]
     if len(matches) != 1:
         raise ValueError(f"{name}: expected exactly one public declaration, found {matches}")
@@ -112,7 +115,6 @@ STATUS_LABELS = {
     "conjecture": "Conjecture",
     "computation": "Verified computation",
 }
-ROW = re.compile(r"(^\\addlinespace(?:\[[^\n]*\])?\n)(.*?)(^& )(.*?)(\\\\\n)", re.M | re.S)
 STATUS = re.compile(r"\\LedgerStatus\{([a-zA-Z0-9-]+)\}\{([a-z]+)\}")
 STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
 
@@ -120,11 +122,10 @@ STATUS_REF = re.compile(r"\\ClaimStatus\{([a-zA-Z0-9-]+)\}")
 def claim_statuses(table: str) -> dict[str, str]:
     """The table owns status labels; the body consumes the same generated values."""
     result = {}
-    for row in ROW.finditer(table):
-        cell = row.group(4)
+    for statement, cell in ledger_rows(table):
         statuses = STATUS.findall(cell)
         if len(statuses) != 1:
-            raise ValueError(f"Each result row needs one status: {row.group(2)[:100]}")
+            raise ValueError(f"Each result row needs one status: {statement[:100]}")
         key, kind = statuses[0]
         if key in result or kind not in STATUS_LABELS:
             raise ValueError(f"Duplicate claim or unknown status: {key}, {kind}")
@@ -137,14 +138,24 @@ def claim_statuses(table: str) -> dict[str, str]:
     return result
 
 
-def generate() -> tuple[str, str]:
-    commit = git("rev-parse", "HEAD").strip()
+def section_sources(revision: str | None) -> dict[Path, str]:
+    if revision is None:
+        return {path: path.read_text(encoding="utf-8")
+                for path in (PAPER / "sections").glob("*.tex")}
+    names = git("ls-tree", "--name-only", "-z", revision, "--", "paper/sections/")
+    return {ROOT / name: git("show", f"{revision}:{name}")
+            for name in names.split("\0") if name.endswith(".tex")}
+
+
+def generate(revision: str | None = None) -> tuple[str, str]:
+    commit = revision if revision is not None else git("rev-parse", "HEAD").strip()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
         raise ValueError(f"Unexpected Git commit: {commit}")
-    table = TABLE.read_text(encoding="utf-8")
+    sections = section_sources(revision)
+    table = strip_comments(sections[TABLE])
     statuses = claim_statuses(table)
-    for section in (PAPER / "sections").glob("*.tex"):
-        for key in STATUS_REF.findall(section.read_text(encoding="utf-8")):
+    for section, contents in sections.items():
+        for key in STATUS_REF.findall(strip_comments(contents)):
             if key not in statuses:
                 raise ValueError(f"Unknown claim status in {section}: {key}")
     refs = sorted(set(REF.findall(table)))
@@ -174,21 +185,23 @@ def generate() -> tuple[str, str]:
         lines.append(r"\expandafter\def\csname claimstatus:" + key +
                      r"\endcsname{" + label + "}")
     checks = []
-    modules = set()
-    for module, name in refs:
+    imports = []
+    for module, group in groupby(refs, key=lambda ref: ref[0]):
         path = f"AssemblyP1/{module.replace('.', '/')}.lean"
         source = git("show", f"{commit}:{path}")
         if (ROOT / path).read_text(encoding="utf-8") != source:
             raise ValueError(f"Uncommitted Lean source at {path}; cannot pin exact lines")
-        full, line = resolve(source, name)
-        url = f"{BASE}{commit}/{path}\\#L{line}"
-        key = f"leanproof:{module}:{name}"
-        # The escaped hash is expanded by hyperref into the URI fragment.
-        lines.append(r"\expandafter\def\csname " + key + r"\endcsname{%"
-                     + "\n  " + r"\href{" + url + "}{" + r"\nolinkurl{" + name + "}}}")
-        modules.add("AssemblyP1." + module)
-        checks.append(f"#check _root_.{full}")
-    checks = [f"import {module}" for module in sorted(modules)] + [""] + checks
+        index = list(declarations(source))
+        imports.append(f"import AssemblyP1.{module}")
+        for _, name in group:
+            full, line = resolve(index, name)
+            url = f"{BASE}{commit}/{path}\\#L{line}"
+            key = f"leanproof:{module}:{name}"
+            # The escaped hash is expanded by hyperref into the URI fragment.
+            lines.append(r"\expandafter\def\csname " + key + r"\endcsname{%"
+                         + "\n  " + r"\href{" + url + "}{" + r"\nolinkurl{" + name + "}}}")
+            checks.append(f"#check _root_.{full}")
+    checks = sorted(imports) + [""] + checks
     return "\n".join(lines) + "\n", "\n".join(checks) + "\n"
 
 
@@ -196,8 +209,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--lean-checks", type=Path, help="also emit a Lean file checking every linked name")
+    parser.add_argument("--revision", help="read manuscript sections from this exact Git commit")
     args = parser.parse_args()
-    tex, checks = generate()
+    tex, checks = generate(args.revision)
     args.output.write_text(tex, encoding="utf-8")
     if args.lean_checks:
         args.lean_checks.write_text(checks, encoding="utf-8")
