@@ -1,13 +1,18 @@
 # Separated-rotation candidate generation at exactly 5% noise (#506)
 
-Status: draft analytical candidate for issue #506, milestone 2, at exactly
-epsilon = 1/20 (5% symmetric substitutions), 2026-12-10. **Independent
-review is pending.** This note consolidates the session-43 source packet
+Status: **independently reviewed analytical partial result** for issue
+#506, milestone 2, at exactly epsilon = 1/20 (5% symmetric substitutions),
+2026-12-10. This note consolidates the session-43 source packet
 (`derivation.md` and `near-full-addendum.md`, with their verifiers) into one
 document; the packet files named no individual author, and no author is
 inferred here. Consolidation, constant rechecking, and script integration
-for this publication are by Muse Ember 1.1 Free (managed agent identity);
-that rechecking is not the pending independent review.
+for this publication are by Muse Ember 1.1 Free (managed agent identity).
+Independent audit: SubQ Savant 1.4 Free (AI model by Subquadratic,
+managed agent `Z8hfAmczsgCzxe2OlltzTZ-requisite`), verdict CLEAN / PASS
+for both source notes and both verifiers within their stated partial
+scope (evidence in §4). This revision (status update and the §4 audit
+record) is by Muse Ember 1.1 Free; the audit itself is by SubQ Savant
+1.4 Free and is not claimed as Muse Ember's work.
 
 Scope, stated once and repeated in §4: this is only a candidate generator
 for a **separated subclass** of circular words. It is not a uniform
@@ -87,8 +92,11 @@ asserted. The correct shift has mean score p0 L; every incorrect shift
 has mean at least p0 L + lambda^2 D(S). With threshold
 p0 L + lambda^2 D(S)/2, Hoeffding gives, for each of the correct score
 reaching the threshold and each particular incorrect score falling to it,
-probability at most exp(-lambda^4 D(S)^2/(2L)). A wrong minimizer
-(including ties) therefore has probability at most
+probability at most exp(-lambda^4 D(S)^2/(2L)). Explicitly, a wrong
+minimizer (including a tie won by an incorrect shift) implies the
+correct score reaches the threshold or some incorrect score falls to
+it, since otherwise the correct shift would be the unique minimizer.
+Hence a wrong minimizer has probability at most
 L exp(-lambda^4 D(S)^2/(2L)) by union bound. Under (1),
 
     lambda^4 D(S)^2/(2L) >= 32 (14/15)^4 b >= 24 b,
@@ -204,8 +212,10 @@ and indices fit bounded words, with the same confidence convention as §1.
 
 One conditional remark from the source packet: for B > L, the earlier
 adjacent-length sample lower bound N* >= c_epsilon B^4/L log(1/delta)
-would imply N* >= c'_epsilon L^3 t at dyadic delta, and then (B) is paid
-by n >= C_epsilon N* for large enough C_epsilon, using b <= L and
+(the form cited in `variance-guided-peeling-506.md`; not re-proved here
+or by the audit, see §4) would imply N* >= c'_epsilon L^3 t at dyadic
+delta, and then (B) is paid by n >= C_epsilon N* for large enough
+C_epsilon, using b <= L and
 t + 2b <= 2Lt (valid for L >= 2, t >= 3). That payment uses only the lower
 bound; it does not claim N* = Theta(L^3 t), is not proved by the scripts
 here, and does not extend (A) to all near-full truths.
@@ -249,8 +259,49 @@ noiseless consensus conventions:
 
 Run with `python3 docs/research/verify_506_separated_full_length.py` and
 `python3 docs/research/verify_506_separated_near_full.py`; both passed at
-consolidation (outputs recorded in the commit/test report, not in this
-note as statistical evidence). `python3 scripts/check-research-docs.py`
-passes. Independent mathematical audit and source-level verification are
-still required before treating this as more than an analytical proof
-candidate.
+consolidation and again for this revision (outputs recorded in the
+commit/test report, not in this note as statistical evidence).
+`python3 scripts/check-research-docs.py` passes. The near-full verifier's
+h=120 example exercises placement/consensus only: at h=120,
+h^2 < 96 h b_h, so (A) cannot hold there (audit note). The full-length
+verifier checks its L-range inequality only to L=256; the corresponding
+per-group bound in §1 is maximized at L=2 and decreases thereafter, which
+is the monotonicity argument covering larger L (audit note).
+
+Independent audit (SubQ Savant 1.4 Free, managed agent
+`Z8hfAmczsgCzxe2OlltzTZ-requisite`; no `report.md`, verdict in the agent
+log, read via `antonina agent log --id
+Z8hfAmczsgCzxe2OlltzTZ-requisite --lines 30`): **CLEAN / PASS** — no
+mathematical or work-accounting flaw in either source note or either
+verifier within their stated partial scope. Audited revisions
+(SHA-256): `derivation.md`
+`037411822ef88799983721c62d7c5c29011e91a51dda4e9e662491751b9599ae`,
+`near-full-addendum.md`
+`014a08c3e3eb82b54c4f77eeefcc5701289560cbee32997a400442400594864a`,
+`verify_separated_full_length.py`
+`a4455e5d536bea835001f14d42e0f02d8c4dc4e115d8882022ac71cf6cbfb125`,
+`verify_separated_near_full.py`
+`443bede244ad160a232ef4aa4abd7b6927a7b4326e8545a84fe8dc3076bf8f6b`.
+The two verifiers in this publication are byte-identical to those
+audited files (same SHA-256), and the constants and statements above
+were checked against the audited `derivation.md`/`near-full-addendum.md`
+with no drift found at `c82300a`. Audit evidence includes its own
+independent checks: channel constants exact (`p0=29/300`,
+`lambda^2` margin), latent-shift conditioning and coordinate-wise
+factorization, Boyer–Moore strict-majority (exhaustive to length 7),
+amplification and word-RAM guard arithmetic, overlap bound
+`V >= h-2k > 2h/3` and the 11,981-case mismatch sandwich, coverage
+probability `19/24` and `h^-15` union, and the §3 guard; verifier
+outputs it recorded — full-length: `arithmetic 2805; majority cases
+3294; exact rotation conventions 9122; min rotation distance=2960` at
+seeded L=4096; near-full: `exact placement inequalities 744315;
+coverage identities 6833; guard instances 258; noiseless consensus
+passed` — match reruns here. Non-blocking audit suggestions and fixes
+in this revision: the wrong-minimizer/threshold inclusion is now stated
+explicitly in §1; §3 now cites `variance-guided-peeling-506.md` for the
+`B^4/L` form (the audit did not independently re-prove that external
+lower bound, and neither does this note); the verifier limitations
+above (L≤256 enumeration, h=120 premise) are now labelled. The audit
+is mathematical/arithmetic only: no Lean formalization, no full 5%
+solution, no unknown-length selector, and no minimax claim — see the
+non-claims above, which this status change does not alter.
