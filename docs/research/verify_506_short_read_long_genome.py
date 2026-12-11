@@ -114,7 +114,7 @@ def C0_of(L: int, K: int, K4: int, kap: Fraction) -> int:
         ceil_frac(Fraction(C_U * 3 * K4 * 60 ** L, CB * L ** 3)),
         ceil_frac(Fraction(C_U * 3 * K4 * 60 ** L, L) * 10 ** 8),
         ceil_frac(Fraction((1 << 27) * 3 * K4 * D, 1) / kap),
-        ceil_frac(Fraction(52 * D, 3 * kap) * (K + Fraction(19, 15))),
+        ceil_frac(Fraction(52 * D, 3 * kap) * (K + Fraction(3, 2))),
     ]
     return max(terms)
 
@@ -148,7 +148,7 @@ def check_constants() -> list[str]:
             L, "s >= A, B=L")
         # case X >= 2(As+A^2)
         assert C0 * kap >= (1 << 27) * 3 * K4 * D, (L, "X >= 128 A s")
-        assert C0 * kap * 3 >= 52 * D * (K + Fraction(19, 15)), (
+        assert C0 * kap * 3 >= 52 * D * (K + Fraction(3, 2)), (
             L, "Bernstein exponent")
         # verifier completeness: A^2/2 >= (u+1) ln2 + ln(2D) at u = 3,
         # ln2 < 7/10 and ln(2D) = ln2 + L ln4 < 7/10 + 2L.

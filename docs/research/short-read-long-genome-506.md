@@ -406,7 +406,7 @@ C0(L) = max( 573440000, 36, 16384, 23334,
              ceil(2^13 3 K4 60^L / (c_B L^3)),
              ceil(2^13 3 K4 60^L / (10^{-8} L)),
              ceil(2^27 3 K4 D / kappa),
-             ceil((52 D/(3 kappa)) (K + 19/15)) ).
+             ceil((52 D/(3 kappa)) (K + 3/2)) ).
 ```
 
 `573440000 = 2^13 4/(3 c_B)`. The companion script checks every defining
@@ -448,12 +448,14 @@ For a wrong candidate `g` (not a rotation of `S`), let
 Lemma 5.1 gives `K_0 >= c_L/(4h^4)`. With `n >= C0 N*` and
 `X5(2)` (`B > L` because `h >= K4 > L`),
 `n K_0 >= C0 (c_B B^4 u/L) c_L/(4h^4) >= C0 c_B c_L u/(4L) >= C0 kappa u`.
-By the choice of `C0` (the `2^27` and `52/3` entries) and Lemma 5.2(2),
-`Pr[VERIFY_u accepts g] <= 2^{-u}/(2M)` for every wrong `g` in the list.
+By the choice of `C0` (the `2^27` and `52/3` entries; the latter is used
+as `C0 kappa 3/(52D) >= K+3/2 >= [(u+2) ln 2 + ln(4M)]/u`) and
+Lemma 5.2(2), `Pr[VERIFY_u accepts g] <= 2^{-u-3}/M` for every wrong `g`
+in the list.
 
 Independently, Lemma 5.2(1) gives
 `Pr[VERIFY_u rejects h] <= 2^{-u-1}`. Therefore
-`Pr[no verified rotation] <= 2^{-u-7} + 2^{-u-1} <= 2^-u`. `[]`
+`Pr[no verified rotation] <= 2^{-u-7} + 2^{-u-1} + 2^{-u-3} <= 2^-u`. `[]`
 
 ### 6.3 `(P-sound)` for every truth
 
@@ -477,9 +479,9 @@ For a wrong `g` in the list, bound `K_0 = KL(q_S||q_g)` by `kappa`:
   `K_0 >= c_L/(L^2(L+2K)^2)`, while `n >= C0 10^{-8} L u`, so
   `n K_0 >= C0 10^{-8} c_L u/(L(L+2K)^2) >= C0 kappa u`.
 
-The choice of `C0` then gives `Pr[VERIFY_u accepts g] <= 2^{-u}/(2M)` by
+The choice of `C0` then gives `Pr[VERIFY_u accepts g] <= 2^{-u-3}/M` by
 Lemma 5.2(2). The union bound over the at most `M` wrong candidates gives
-`2^{-u-1}`. Together with `2^{-u-7}`, the total is at most `2^-u`. `[]`
+`2^{-u-3}`. Together with `2^{-u-7}`, the total is at most `2^-u`. `[]`
 
 **Corollary 6.4 (`X6'` at fixed `L`).** For every fixed `L >= 2`
 (finite checks for `L < 400`), the branch `F*` is promise-certified with
