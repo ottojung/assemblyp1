@@ -42,6 +42,12 @@ and by `L` for `b>=L`, and write `g_L(b)=min(b^2,h_L(b))`.
    and `O(L^2 t)` reads with adaptive maps. Both bounds count all reads.
    Thus the nonadaptive `log L` term can genuinely disappear under
    adaptation in this restricted sample-count problem.
+4. **Sublinear adaptive messages at constant confidence.** With `b`
+   bits per read, batching the tests gives an adaptive upper bound
+   `O(L[(L/b)t+log(b+1)])` for `1<=b<=M`. At fixed confidence this
+   attains the benchmark `O(L log L)` samples with `b=O(L/log L)`.
+   For uniform `b`, the adaptive lower bound at this sample scale
+   requires `b=Omega(L/(log L log log L))` as `L` grows.
 
 Here `c>0` is an absolute constant for the fixed channel. With fixed
 nonadaptive budgets and `n=O(L(t+log L))`, their arithmetic mean must
@@ -293,8 +299,40 @@ bounds over rounds gives at most `sum_r 3p_r=3delta/4`. The size after
 is running this is `O(M/2^r)`. The total sample count is consequently
 `O(L M sum_(r>=0) 2^(-r)(t+r+1))=O(L^2 t)`.
 
-The two protocols prove the one-bit sample orders on this family,
-with no claims about threshold preprocessing or word-RAM time.
+These protocols prove the one-bit sample orders on this family.
+
+**Grouping tests into a multi-bit message.** If `b` bits are available,
+group up to `b` distinct candidate lags and test that group on the same
+fresh reads. Each read contributes one bit for each group member, using
+its separate clipped lag statistic and a fresh coin. The bits inside a
+message may be correlated because they share the read. The bits testing
+a fixed lag are independent across reads, which is the only independence
+needed by Hoeffding. Fresh batches for different groups fit the original
+protocol. The adaptive proof still bounds the expected number of false
+acceptances without assuming independence among tests.
+
+Run the halving rounds until at most `b` lags remain, with the same
+`p_r` as above. The worst-case sizes are `m_r=ceil(M/2^r)` and the cost
+per halving round is at most `C L ceil(m_r/b)(t+r+1)` reads. In those
+rounds `m_r>b`, so `ceil(m_r/b)<=2m_r/b`; the sum is
+`O(L (M/b)t)`. On the remaining group test all lags using one batch
+with individual error at most `delta/(4b)`, at cost `O(L(t+log(b+1)))`.
+This adds at most `delta/4` error. For one remaining lag no final test
+is needed. Since `b<=M`, the resulting bound is
+`O(L[(L/b)t+log(b+1)])`.
+
+For fixed `t`, choose `b=ceil(L/log L)` (or `M` if smaller). The
+grouped adaptive protocol uses `O(L log L)` reads, whereas the fixed-map
+lower bound requires average budget `Omega(L)` at this sample scale.
+Conversely, in an adaptive protocol with uniform budget `b<=M` and
+`n<=C L log L` at fixed `t`, part 2 implies
+`b log(eL/b) >= c' L/log L`. For any fixed small `a>0`, setting
+`b_0=a L/(log L log log L)` gives
+`b_0 log(eL/b_0)=(a+o(1)) L/log L` as `L` tends to infinity.
+Monotonicity of `h_L` for `b<=L` gives the asserted lower order
+by choosing `a<c'`. These comparisons concern bit and sample budgets.
+No threshold preprocessing or word-RAM guarantee is required for the
+test encoders.
 
 ## 7. Scope
 
