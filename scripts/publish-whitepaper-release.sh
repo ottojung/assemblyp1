@@ -28,13 +28,13 @@ if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
   if gh release view "$tag" --json assets --jq '.assets[].name' --repo "$GITHUB_REPOSITORY" | grep -Fxq main.pdf; then
     gh release delete-asset "$tag" main.pdf --yes --repo "$GITHUB_REPOSITORY"
   fi
-  # Keep the source archive synchronized with the asset for this rolling tag.
-  gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${tag}" \
-    -f sha="$GITHUB_SHA" -F force=true >/dev/null
 else
   gh release create "$tag" "$asset_path" "$source_zip" "$build_record" \
     --target "$GITHUB_SHA" --title "$title" --notes "$notes" \
     --latest=false --repo "$GITHUB_REPOSITORY"
 fi
+# Align the tag even when it existed before the Release was created.
+gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${tag}" \
+  -f sha="$GITHUB_SHA" -F force=true >/dev/null
 gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" \
   --jq '.assets[] | select(.name == "assemblyp1-white-paper.pdf") | .browser_download_url'
