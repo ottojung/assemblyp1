@@ -157,7 +157,7 @@ for L in range(2, 51):
 # ============================================================ J: pairwise context
 for u in range(3, 101):
     check(3 * (u - 2) >= u, f"3(u-2) >= u at u={u}")
-    check(192 * (u + 2) <= 256 * (u + 1), f"192(u+2) <= 256(u+1) at u={u}")
+    check(192 * (u + 1) <= 256 * u, f"192(u+1) <= 256u at u={u}")
 for u in range(3, 51):
     d = Fraction(2) ** (1 - u)
     check(1 - (1 - d) ** 2 == Fraction(2) ** (2 - u) * (1 - Fraction(2) ** (-u)),
