@@ -1,6 +1,14 @@
 # Near-periodic $B=L$ branch: (ALIGN) refuted for minimal-period references, (NOBIAS) made exact and refuted, and the remaining (P-sound) steps (#506, milestone 2, X10')
 
-Status: **research note, session 49, 2026-12-11**, branch
+Status: **research note; independently audited in
+`near-periodic-align-audit-506.md` (`ae7aa5e`): the (ALIGN) refutation
+by `(AC)^500(CA)^500` PASS (it refutes the interface, not the branch, which
+declines there); the (NOBIAS*) refutation PASS, but its printed telescoping
+chain FAILS (a corrected expansion still exceeds the `7N/30` budget; the
+constant `5017/11880` is uncertified); the repair "condition on
+`V_c = V*_c`" FAILS; Proposition 5.1 PASS with repairs (read ceiling
+`331Ls + 2sqrt(L) + 2`; the `V` event is not discharged by its hypotheses);
+R1-R4 remain open**, session 49, 2026-12-11, branch
 `research/506-s49-npalign-20261211`, base `origin/optimal-noisy` at
 `af7cfcb`. Prepared by SubQ Savant 1.4 Free (managed agent identity,
 Subquadratic). No Lean, no merge, no manuscript or slide change. This note
