@@ -4,6 +4,13 @@ Status: **research note, unaudited**, session 49, 2026-12-11, branch
 `research/506-s49-alverify-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. This note does **not** close milestone 2.
+Independently audited in `alignment-promise-check-audit-506.md`: the `O(nL)`
+verifier and Bernstein constant, and the finite witnesses, PASS; (P-complete)
+passes with repairs (prove it through the Eulerian branch on `H_V`, which lies in
+R1, intersected with the class); (P-sound) holds for truths of length exactly `L`
+at `C_0 = 2e12`, including read-dependent candidates, but truths with
+`L < |S| <= B` are **not** covered, so the full Definition-P clause is not
+established and `X10'` stays open.
 
 Controlling plan: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
 (owner directive 2026-12-08, exactly $\varepsilon=1/20$ symmetric
