@@ -1,6 +1,9 @@
 # #506 milestone 3: full-length 5%-noise lower bound, `t` term formalized
 
-Status: **kernel-checked Lean formalization of the `t` term** plus a precise
+Status: **kernel-checked Lean formalization of the `t` term, independently
+reviewed** in `noisy5-full-length-lower-review-506.md` (PASS: targeted build,
+no placeholder, standard axioms only, statement matches (A) of
+`full-read-nstar-sharp-506.md` section 3.2), plus a precise
 plan for the `ln L` term. This packet does not complete the `B = L` lower
 bound and does not claim milestone completion.
 
