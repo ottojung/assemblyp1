@@ -1154,4 +1154,202 @@ theorem feasible5_full_length_log_term (L n : ℕ) (hL5 : 5 ≤ L)
   exact fano_of_pairwise_kl hM (fun j => noisy5Law_isPmf (S j) L)
     (fun j w => noisy5Law_pos (S j) L w) n hat (hPe.trans hδ) hKL
 
+/-! ## Combined `B = L` bound -/
+
+/-- `h(1/8) <= (7/16) ln 4`, equivalently `2^17 <= 7^7` after taking
+exponentials (`8^8 < 14^7` in the source note). -/
+theorem binEntropy_one_eighth_le :
+    Real.binEntropy (1 / 8) ≤ (7 / 16) * Real.log 4 := by
+  have hnat : (17 : ℝ) * Real.log 2 ≤ 7 * Real.log 7 := by
+    have hle : ((2 ^ 17 : ℕ) : ℝ) ≤ ((7 ^ 7 : ℕ) : ℝ) := by norm_num
+    have hlog := Real.log_le_log (by positivity) hle
+    rw [Nat.cast_pow, Nat.cast_pow, Real.log_pow, Real.log_pow] at hlog
+    push_cast at hlog
+    exact hlog
+  have hlog8 : Real.log (8 : ℝ) = 3 * Real.log 2 := by
+    rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
+    push_cast
+    ring
+  have hexpr : Real.binEntropy (1 / 8) = 3 * Real.log 2 - (7 / 8) * Real.log 7 := by
+    rw [Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub,
+      show (1 - (1 / 8 : ℝ)) = 7 / 8 by norm_num, Real.negMulLog, Real.negMulLog]
+    have h18 : Real.log (1 / 8 : ℝ) = -3 * Real.log 2 := by
+      rw [show (1 / 8 : ℝ) = (8 : ℝ)⁻¹ by norm_num, Real.log_inv, hlog8]
+      ring
+    have h78 : Real.log (7 / 8 : ℝ) = Real.log 7 - 3 * Real.log 2 := by
+      rw [Real.log_div (by norm_num) (by norm_num), hlog8]
+    rw [h18, h78]
+    ring
+  have hlog4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+    push_cast
+    ring
+  rw [hexpr, hlog4]
+  linarith
+
+/-- The combined `B = L` lower bound for every `Feasible5` comparator:
+`10^-8 * L * (t + ln L) <= n` with `t = log_2(1/delta)`. -/
+theorem feasible5_full_length_combined (L n : ℕ) (hL : 2 ≤ L)
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 8) (h : Feasible5 L L n δ) :
+    (1 / 100000000 : ℝ) * (L : ℝ) *
+        (Real.log (1 / δ) / Real.log 2 + Real.log (L : ℝ)) ≤ (n : ℝ) := by
+  classical
+  set t : ℝ := Real.log (1 / δ) / Real.log 2 with htdef
+  have hlog2pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have ht3 : 3 ≤ t := by
+    have h8 : (8 : ℝ) ≤ 1 / δ := by
+      rw [le_div_iff₀ hδ0]
+      nlinarith
+    have hlog8 : Real.log 8 ≤ Real.log (1 / δ) :=
+      Real.log_le_log (by norm_num) h8
+    have hlog8' : Real.log (8 : ℝ) = 3 * Real.log 2 := by
+      rw [show (8 : ℝ) = 2 ^ 3 by norm_num, Real.log_pow]
+      push_cast
+      ring
+    rw [htdef, le_div_iff₀ hlog2pos, ← hlog8']
+    exact hlog8
+  have htterm : (Real.log 2 / (3 * K1_5)) * (L : ℝ) * t ≤ (n : ℝ) :=
+    feasible5_full_length_two_point_L L n hL δ hδ0 hδ h
+  have hK1 : K1_5 = 29792 / 5 := by unfold K1_5 w5; norm_num
+  have ha1 : (24 / 1000000000 : ℝ) ≤ Real.log 2 / (3 * K1_5) := by
+    rw [hK1, le_div_iff₀ (by norm_num : (0 : ℝ) < 3 * (29792 / 5))]
+    have hgt : (0.69 : ℝ) < Real.log 2 := by
+      have h := Real.log_two_gt_d9
+      linarith
+    norm_num at hgt ⊢
+    linarith
+  have hLpos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast (by omega : 0 < L)
+  by_cases hL64 : L ≤ 64
+  · have hln : Real.log (L : ℝ) ≤ (7 / 5) * t := by
+      have h1 : Real.log (L : ℝ) ≤ Real.log 64 :=
+        Real.log_le_log hLpos (by exact_mod_cast hL64)
+      have h64 : Real.log (64 : ℝ) = 6 * Real.log 2 := by
+        rw [show (64 : ℝ) = 2 ^ 6 by norm_num, Real.log_pow]
+        push_cast
+        ring
+      have hlt : Real.log 2 < (0.7 : ℝ) := by
+        have h := Real.log_two_lt_d9
+        linarith
+      linarith
+    calc (1 / 100000000 : ℝ) * (L : ℝ) * (t + Real.log (L : ℝ))
+        ≤ (1 / 100000000 : ℝ) * (L : ℝ) * ((12 / 5) * t) := by
+          apply mul_le_mul_of_nonneg_left _ (by positivity)
+          linarith
+      _ = ((1 / 100000000 : ℝ) * (12 / 5)) * ((L : ℝ) * t) := by ring
+      _ ≤ (Real.log 2 / (3 * K1_5)) * ((L : ℝ) * t) :=
+          mul_le_mul_of_nonneg_right (by linarith [ha1]) (by positivity)
+      _ = (Real.log 2 / (3 * K1_5)) * (L : ℝ) * t := by ring
+      _ ≤ (n : ℝ) := htterm
+  · push Not at hL64
+    have hL5 : 5 ≤ L := by omega
+    by_cases htln : Real.log (L : ℝ) ≤ t
+    · calc (1 / 100000000 : ℝ) * (L : ℝ) * (t + Real.log (L : ℝ))
+          ≤ (1 / 100000000 : ℝ) * (L : ℝ) * (2 * t) := by
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            linarith
+        _ = ((1 / 100000000 : ℝ) * 2) * ((L : ℝ) * t) := by ring
+        _ ≤ (Real.log 2 / (3 * K1_5)) * ((L : ℝ) * t) :=
+            mul_le_mul_of_nonneg_right (by linarith [ha1]) (by positivity)
+        _ = (Real.log 2 / (3 * K1_5)) * (L : ℝ) * t := by ring
+        _ ≤ (n : ℝ) := htterm
+    · push Not at htln
+      -- absorption case: ln L dominates t
+      have hlogterm := feasible5_full_length_log_term L n hL5 δ hδ0 hδ h
+      have hMge : Real.log (L : ℝ) - Real.log 4 ≤
+          Real.log (((L - 1) / 2 : ℕ) : ℝ) := by
+        have hnat : L ≤ 4 * ((L - 1) / 2) := by omega
+        have hle : (L : ℝ) / 4 ≤ (((L - 1) / 2 : ℕ) : ℝ) := by
+          have hcast : (L : ℝ) ≤ 4 * (((L - 1) / 2 : ℕ) : ℝ) := by
+            exact_mod_cast hnat
+          linarith
+        have h1 := Real.log_le_log (by positivity : (0 : ℝ) < (L : ℝ) / 4) hle
+        rwa [Real.log_div hLpos.ne' (by norm_num)] at h1
+      set Kex : ℝ := (57 : ℝ) ^ 2 * 2 * v5 ^ 2 with hKdef
+      have hKpos : 0 < Kex := by
+        rw [hKdef]
+        unfold v5
+        positivity
+      have hKlt : Kex < 21875000 := by
+        rw [hKdef]
+        unfold v5
+        norm_num
+      have hh4 : (7 / 8) * Real.log 4 + Real.binEntropy (1 / 8) ≤
+          (7 / 16) * Real.log (L : ℝ) := by
+        have h64 : Real.log (64 : ℝ) = 3 * Real.log 4 := by
+          have e64 : Real.log (64 : ℝ) = 6 * Real.log 2 := by
+            rw [show (64 : ℝ) = 2 ^ 6 by norm_num, Real.log_pow]
+            push_cast
+            ring
+          have e4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
+            rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+            push_cast
+            ring
+          linarith [e64, e4]
+        have hle64 : Real.log (64 : ℝ) ≤ Real.log (L : ℝ) :=
+          Real.log_le_log (by norm_num) (by exact_mod_cast (by omega : 64 ≤ L))
+        have hb := binEntropy_one_eighth_le
+        linarith
+      have hge : (7 / 8) * (Real.log (L : ℝ) - Real.log 4) -
+            Real.binEntropy (1 / 8) ≤ (n : ℝ) * (Kex / (L : ℝ)) := by
+        have hstep : (7 / 8) * (Real.log (L : ℝ) - Real.log 4) -
+              Real.binEntropy (1 / 8) ≤
+            (7 / 8) * Real.log (((L - 1) / 2 : ℕ) : ℝ) -
+              Real.binEntropy (1 / 8) := by
+          have := mul_le_mul_of_nonneg_left hMge (by norm_num : (0 : ℝ) ≤ 7 / 8)
+          linarith
+        exact hstep.trans hlogterm
+      have hn1 : (7 / 16) * Real.log (L : ℝ) * (L : ℝ) / Kex ≤ (n : ℝ) := by
+        have hmul := mul_le_mul_of_nonneg_right hge
+          (show (0 : ℝ) ≤ (L : ℝ) / Kex by positivity)
+        have hfield : (n : ℝ) * (Kex / (L : ℝ)) * ((L : ℝ) / Kex) = (n : ℝ) := by
+          field_simp
+        rw [hfield] at hmul
+        have hle2 : (7 / 16) * Real.log (L : ℝ) ≤
+            (7 / 8) * (Real.log (L : ℝ) - Real.log 4) - Real.binEntropy (1 / 8) := by
+          linarith [hh4]
+        have hmul2 := mul_le_mul_of_nonneg_right hle2
+          (show (0 : ℝ) ≤ (L : ℝ) / Kex by positivity)
+        apply le_trans _ hmul
+        convert hmul2 using 1 <;> field_simp <;> ring
+      have hb4 : (1 / 100000000 : ℝ) ≤ 7 / (32 * Kex) := by
+        rw [le_div_iff₀ (by positivity : (0 : ℝ) < 32 * Kex)]
+        have h1 : (1 / 100000000 : ℝ) * (32 * Kex) ≤ 7 := by
+          have := hKlt
+          norm_num at this ⊢
+          linarith
+        exact h1
+      calc (1 / 100000000 : ℝ) * (L : ℝ) * (t + Real.log (L : ℝ))
+          ≤ (1 / 100000000 : ℝ) * (L : ℝ) * (2 * Real.log (L : ℝ)) := by
+            apply mul_le_mul_of_nonneg_left _ (by positivity)
+            linarith [htln.le]
+        _ = ((1 / 100000000 : ℝ) * 2) * ((L : ℝ) * Real.log (L : ℝ)) := by ring
+        _ ≤ (7 / (16 * Kex)) * ((L : ℝ) * Real.log (L : ℝ)) := by
+            apply mul_le_mul_of_nonneg_right _ (by positivity)
+            have h2 : (1 / 100000000 : ℝ) * 2 ≤ 7 / (32 * Kex) * 2 := by
+              have := hb4
+              linarith
+            have h3 : (7 : ℝ) / (16 * Kex) = 7 / (32 * Kex) * 2 := by
+              field_simp
+              ring
+            rw [h3]
+            exact h2
+        _ = (7 / 16) * Real.log (L : ℝ) * (L : ℝ) / Kex := by
+            field_simp
+        _ ≤ (n : ℝ) := hn1
+
+/-- The combined `B = L` bound for every `Feasible5U` comparator. -/
+theorem feasible5U_full_length_combined (L n : ℕ) (hL : 2 ≤ L)
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 8) (h : Feasible5U L L n δ) :
+    (1 / 100000000 : ℝ) * (L : ℝ) *
+        (Real.log (1 / δ) / Real.log 2 + Real.log (L : ℝ)) ≤ (n : ℝ) :=
+  feasible5_full_length_combined L n hL δ hδ0 hδ
+    ((feasible5U_iff L L n δ).mp h)
+
+#print axioms twoDefect_primitive
+#print axioms twoDefect_mem_class
+#print axioms twoDefect_kl_le
+#print axioms feasible5_full_length_log_term
+#print axioms feasible5_full_length_combined
+#print axioms feasible5U_full_length_combined
+
 end AssemblyP1.Noisy5TwoDefectLower
