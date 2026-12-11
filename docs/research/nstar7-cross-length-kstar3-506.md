@@ -1,6 +1,10 @@
 # Proportional cross-length pairs with k* >= 3 at 5% noise: the k*-level bound, the g = 3 structure, and the exact missed class (#506)
 
-Status: **research note, partial result**, session 49, branch
+Status: **research note, partial result, independently audited** in
+`nstar7-audit-506.md` (Lemma 3.1 and Theorem 1 pass; Theorem 2 passes with
+three repairs: it needs equal 2-marginals and `L >= 3`, and the divisibility
+is `a | c1(S)` and `b | c1(T)`; the Azuma and random-sign prose is heuristic;
+the uniform question stays open), session 49, branch
 `research/506-s49-nstar7-20261211`. The uniform separation
 `KL(q_S || q_T) >= c L / B^4` for proportional cross-length pairs with
 `k* >= 3` is **not decided**: no valid proof uniform in `L` and no
