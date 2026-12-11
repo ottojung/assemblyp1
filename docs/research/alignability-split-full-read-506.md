@@ -1,6 +1,16 @@
 # The alignability split for the full-read linear-time decoder at 5% noise (#506)
 
-Status: **research note**, session 49, 2026-12-11, branch
+Status: **research note, independently audited** in
+`alignability-split-audit-506.md` (Theorem A passes with repairs: its tail
+bound as derived uses the sum hypothesis; with the max hypothesis alone the
+union over shifts still gives at most 1/20; the reference read needs separate
+handling; the majority gap is 1003/1200. Proposition B passes. Proposition C's
+invariants pass but its O(nL) recovery is a sketch and fails as a proved
+claim. **The dispatch fails as stated**: it tests out-degree 1, not rigidity,
+and A^(L-1)C is 9-mer rigid yet sent to the flat alignment branch; the
+uncovered set is {W_max > L/10} intersected with {out-degree != 1}. The
+O(t + ln L) read count under (H) does not conflict with the B = L lower bound,
+since (H) is a promise subclass), session 49, 2026-12-11, branch
 `research/506-s49-bldecode4-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. This note does **not** solve the packet's full $O(nL)$ target
