@@ -7,7 +7,18 @@
 - [Main Lean results](../AssemblyP1/MainResults.lean) — short explicit signatures.
 - [Paper](../paper/) and [presentations](../slides/).
 
-## Algorithmic research (issue #483; not yet in the main paper)
+## Current algorithmic research
+
+- The [four-milestone plan](research/joint-input-linear-goal-506.md) and
+  [issue #506](https://github.com/ottojung/assemblyp1/issues/506) track
+  input-linear, minimax-competitive reconstruction for clean reads and
+  for reads with 5% substitution noise.
+- The [clean milestone verification](research/clean-operational-minimax-506.md)
+  records the Lean theorems for the completed clean case. The 5% algorithm,
+  its Lean formalization, and integration of both results into the
+  manuscript remain open.
+
+## Earlier algorithmic research
 
 - [Uniform assembly complexity](uniform-assembly.md) — fixed-rate hardness, input-linear estimators and statistical guarantees.
 - [Parameterized exact ML](fixed-length-algorithms.md) — secondary fixed-L algorithm and explicit parameter dependence.
