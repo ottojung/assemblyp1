@@ -185,8 +185,9 @@ algorithm. Define
 
 This is the set relevant to the milestone, because the milestone asks for
 **one** algorithm whose constants do not depend on `h`, `B`, `L`, `delta` or
-`n`. Every published family is parameterized by a fixed `Q` (or `P,Q`), and
-none is uniform over the parameters:
+`n`. Every published family that covers a subclass is either parameterized by
+a fixed `Q` (or `P,Q`) or restricted to a regime (`h=L`, a band, a dense
+range, or an explicit sparse family), and none is uniform over them:
 
     for every fixed kappa, U(kappa) is nonempty.
 
