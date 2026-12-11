@@ -212,8 +212,8 @@ def main():
 
     # [J] spike threshold NUMERIC grid (float, evidence only; monotonicity in text)
     def spike_ok(L):
-        return math.exp(-0.049 * L) < 3 / (4 * L)
-    ok(all(spike_ok(L) for L in (300, 1000, 5000, 50000)), "NUMERIC exp(-0.049L)<3/(4L) at L=300..50000 (float, evidence only)")
+        return math.exp(-0.049 * L) < 1 / (4 * L)
+    ok(all(spike_ok(L) for L in (300, 1000, 5000, 50000)), "NUMERIC exp(-0.049L)<1/(4L) at L=300..50000 (float, evidence only)")
     ok(Fraction(49, 1000) > Fraction(1, 21), "spike coeff > 1/21, threshold function eventually increasing (exact)")
 
     print(f"OK: {CHECKS} full-read-length-guard checks passed")
