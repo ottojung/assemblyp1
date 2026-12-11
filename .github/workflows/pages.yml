@@ -35,6 +35,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       pages_artifact: ${{ steps.pages-artifact.outputs.name }}
+      site_checksums: ${{ steps.pages-artifact.outputs.site_checksums }}
     steps:
       - uses: actions/checkout@v4
 
@@ -91,11 +92,18 @@ jobs:
         with:
           enablement: true
 
-      - name: Name the Pages artifact
+      - name: Record the Pages artifact name and HTML checksums
         if: github.event_name != 'pull_request'
         id: pages-artifact
         shell: bash
-        run: printf 'name=github-pages-attempt-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+        working-directory: slides/dist
+        run: |
+          set -euo pipefail
+          checksums=$(sha256sum index.html programmers/index.html biologists/index.html)
+          {
+            printf 'name=github-pages-attempt-%s\n' "$GITHUB_RUN_ATTEMPT"
+            printf 'site_checksums<<EOF\n%s\nEOF\n' "$checksums"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Upload combined Pages artifact
         if: github.event_name != 'pull_request'
@@ -140,17 +148,19 @@ jobs:
         with:
           artifact_name: ${{ needs.build.outputs.pages_artifact }}
 
-      - name: Verify the public paper files
+      - name: Verify the public site and paper files
         timeout-minutes: 6
         shell: bash
         env:
           PAGES_URL: ${{ steps.deployment.outputs.page_url }}
+          SITE_CHECKSUMS: ${{ needs.build.outputs.site_checksums }}
         run: |
           set -euo pipefail
           for attempt in {1..6}; do
             if node scripts/acceptance-pages.mjs --url "$PAGES_URL" --paper-only \
               --expected-commit "$GITHUB_SHA" \
-              --expected-build-record downloaded-paper/assemblyp1-white-paper.json; then
+              --expected-build-record downloaded-paper/assemblyp1-white-paper.json \
+              --expected-site-checksums "$SITE_CHECKSUMS"; then
               exit 0
             fi
             if (( attempt < 6 )); then
