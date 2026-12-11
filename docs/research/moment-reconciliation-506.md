@@ -76,9 +76,9 @@ length-scanning accounting are kept with their scopes corrected. The
 rare-heavy packet contributes one sound counterexample to a specific pilot
 design (`V-D` pair-threshold saturation) and one free combinatorial step
 (the empty-band argument survives `V-D`), but it produces **no algorithm**:
-its multiplicity lemma, band population, pattern-degree claim, two repair
-directions, and coverage gap are **sketches or open**, and every
-`mu_T h^4` cost statement is conditional on the unproved multiplicity lemma.
+its band population, pattern-degree claim, two repair directions, and
+coverage gap are **sketches or open**. Section 5.5 gives an analytical
+proof of the proposed window-multiplicity bound.
 
 ## 2. The m-sequence counterexample
 
@@ -404,14 +404,6 @@ for `h <= 10`, four merged-leaf spurious reciprocal hits (all
 The following are **unproved**. They must not be quoted as results, and any
 downstream numerical consequence inherits the condition.
 
-- **Multiplicity lemma (§6).** Claim: under `V-D(Q)` at radius `tau_h`,
-  every length-`L` window of multiplicity `m` satisfies
-  `m/h <= (Q+2)/min(L, tau_h)` (up to the stated `-1` adjustments), hence
-  `mu_T = O_Q(1/min(L, tau_h))` for a cluster of at most `Q` distinct
-  windows. The proof sketch (minimal gap, periodic template, boundary run)
-  is plausible, but the cyclic run-boundary bookkeeping is incomplete and
-  the tightness question is open. **Every `mu_T h^4` cost ratio below is
-  conditional on this lemma.**
 - **Band population under `V-M`/`V-Dgrow` (§5.3).** Claim: for
   `A^{h-t} C^t` the means `p0 L + lambda^2 i + O(lambda a)` populate every
   band at spacing `8a`, so no stable pair exists. The counting core (mass
@@ -429,7 +421,7 @@ downstream numerical consequence inherits the condition.
   `m1 = Theta(R^2 mu_T U^2 (Q log L + log U))` are arithmetically
   consistent with the source's blocks, but were not re-derived line by
   line. The conclusion that runtime is not the `V-D` obstruction is
-  conditional on the guards and the multiplicity lemma.
+  conditional on the guards. Section 5.5 bounds the cluster mass `mu_T`.
 - **Pilot repair (§7.2).** A guarded scale-doubling certificate (trial
   scales, leaf/degree guards, reciprocal rounding, integer mass rounding,
   Euler self-consistency). The needed lemma -- no wrong-scale merged
@@ -471,6 +463,40 @@ downstream numerical consequence inherits the condition.
   `L = O(log h)`; optimizing them is out of scope and would not change the
   `sqrt(L log h)` scaling of `tau`.
 
+### 5.5 Multiplicity bound under `V-D(Q)`
+
+**Analytical proof, independent review pending.** Consider a primitive
+circular word of length `h >= L`. At radius `tau > 0`, assume that every
+length-`L` window has at most `Q` distinct spectrum words at Hamming
+distance strictly less than `tau`, counting itself. If `w` has
+multiplicity `m`, then
+
+    m / h <= Q / min(L, tau).
+
+For a repeated `w`, take any consecutive occurrence gap `p`. Suppose
+`Qp < min(L, tau)`. The two copies overlap, making `p` a period of `w`.
+Start at the first copy and compare the right-infinite lift of the circle
+to the template formed by repeating the first `p` letters of `w`.
+There is a first mismatch at `T >= L`: agreement at every index
+would make the circle invariant under shift by `p < h`, contradicting
+primitivity. The lift permits `T` to fall beyond one lap of the circle.
+
+Let `j0` be the first nonnegative integer such that `T - j0 p < L`.
+For `j = j0, ..., j0+Q-1`, the length-`L` window beginning at `jp`
+first differs from `w` at `T-jp`. The index lies between `L-Qp`
+and `L-1`. All earlier indices agree by the choice of `T` and the
+template's invariance under shifts by multiples of `p`. Each window
+is at distance at most `Qp < tau` from `w`, and the first mismatch
+at a different index distinguishes each one. Together with `w`
+these give `Q+1` distinct close words, a contradiction. Thus each
+gap is at least `min(L,tau)/Q`. Sum the `m` gaps to obtain the bound.
+For `m=1`, it holds directly since `h >= L` and `Q >= 1`.
+
+Any cluster of at most `Q` distinct windows therefore has total mass at
+most `Q^2 / min(L,tau)`. This supplies the mass bound used in the
+variance comparison. Tightness within the singleton-fibre promise,
+scale selection, and benchmark-competitive fine recovery remain open.
+
 ## 6. Claim-status ledger
 
 | Claim | Status |
@@ -491,7 +517,7 @@ downstream numerical consequence inherits the condition.
 | Family table (`F1/F2/F3/Block`) | **verified finite for in-regime examples**; `F3` third example out of regime |
 | Leaf counts `L+1, L, 2L` | **verified finite** |
 | `(C*)` implies `V-M`, `V-Dgrow` | **only for** `h >= Q/mu`, `K >= Q/L` |
-| Multiplicity lemma `mu_T = O_Q(1/min(L,tau_h))` | **sketch**; tightness open |
+| Multiplicity lemma `mu_T = O_Q(1/min(L,tau_h))` | **analytical proof** in §5.5; independent review and tightness open |
 | Band population under `V-M`/`V-Dgrow` | **sketch** |
 | Pattern degree `Theta(L)`, two-half genome | **analytic / unchecked** |
 | Variance inflation `Theta(mu_T U^2 polylog)` | **derivation**, not independently re-derived |
@@ -512,11 +538,12 @@ Reusable results for the next session, in decreasing dependability:
    for `V-D`.
 
 What must be closed before any of the rare-heavy material is cited beyond
-a sketch: the multiplicity lemma (including tightness), the band-population
+a sketch: the band-population
 concentration, the pattern-degree claim or an explicit analytic label, the
 wrong-scale Euler certificate lemma, the sparse isolating-pattern lemma, and
-the `V-Avg` coverage construction. All `mu_T h^4` statements are conditional
-until then.
+the `V-Avg` coverage construction. Section 5.5 bounds `mu_T`. The
+`mu_T h^4` comparisons still depend on the sampling and guard assumptions
+of the corresponding procedures.
 
 Explicit non-claims: no uniform 5% algorithm, no length selector, no
 minimax optimality or impossibility, no Lean statement, and no solved
@@ -539,7 +566,8 @@ pattern 7) with dependency `1 + alpha^3 + alpha^7 = 0`; AP counts `{3,4}`;
 consecutive six-offset zero pattern count 1; `S_d` primitive and singleton
 for `h = 8,10,12,14` and all `d < h/2`; `F2` singleton at `(10,3)` and
 `(12,5)`; all four necklace census rows in §4.3; three representative
-collisions, all reversal up to rotation;
+collisions, all reversal up to rotation; the multiplicity inequality
+over small primitive binary and ternary circles and a boundary that wraps;
 signed distance count 22 with half-range count 11 for an explicit
 six-offset set; anchor constant `1233.6`; `F3` in-regime formula `1+L+d`
 verified and the `L=10,h=100,d=9` example out of regime (12 vs 20).

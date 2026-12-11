@@ -14,6 +14,7 @@ facts that the reconciliation report keeps, including the audit corrections:
     h=8,10,12,14 and every d<h/2;
   * F2 (h=L, two C's): singleton at h=L=10,d=3 and h=L=12,d=5;
   * the finite necklace collision census and representative reversal pairs;
+  * the window-multiplicity bound under the distinct-neighbor condition;
   * exact-oracle lower-bound bookkeeping: |D(T)| is at most 30 signed
     distances but at most 15 in the half-range [1,(h-1)/2];
   * the corrected sample constant and the F3 regime boundary.
@@ -361,6 +362,40 @@ check("F3 out-of-regime example does not match 1+L+d",
       not (d < L / 2) and distinct_windows(f3(L, h, d), L) != 1 + L + d,
       f"distinct {distinct_windows(f3(L, h, d), L)} vs formula {1 + L + d}")
 
+
+def check_multiplicity_bound():
+    cases = 0
+    for alphabet, max_length in (("AB", 11), ("ABC", 7)):
+        for h in range(2, max_length + 1):
+            words = map("".join, product(alphabet, repeat=h))
+            for word in words:
+                if word != rotmin(word) or not primitive(word):
+                    continue
+                for L in range(2, h + 1):
+                    spectrum = Counter(windows(word, L))
+                    largest_multiplicity = max(spectrum.values())
+                    distances = [
+                        [sum(a != b for a, b in zip(x, y)) for y in spectrum]
+                        for x in spectrum
+                    ]
+                    for radius in range(1, L + 2):
+                        Q = max(sum(distance < radius for distance in row) for row in distances)
+                        if largest_multiplicity * min(L, radius) > Q * h:
+                            return False, f"word={word}, L={L}, radius={radius}, Q={Q}"
+                        cases += 1
+    return True, f"{cases} word, length, radius cases"
+
+
+print("\n== distinct-neighbor multiplicity bound ==")
+holds, detail = check_multiplicity_bound()
+check("multiplicity inequality on primitive necklaces", holds, detail)
+
+word = "ABABA"
+w = word[:3]
+p = 2
+first_mismatch = next(i for i in range(len(word) + p) if word[i % len(word)] != w[i % p])
+check("first template mismatch may occur after wrapping",
+      (word + word)[p:p + len(w)] == w and first_mismatch == len(word))
 
 print()
 if FAIL:
