@@ -6,13 +6,17 @@ at exactly 5% symmetric substitution noise.
 
 This note is complementary to the near-full coverage and dense-prefix
 audits: it studies the general branching regime `B > L` well outside the
-near-full band, where neither a bounded number of close rotations nor a
-dense `4^L` table is available. It does **not** assume a short-marker
-existence premise. It proves a precise sufficient criterion for a
-low-variance count-one witness and gives a de Bruijn obstruction showing
-that the criterion cannot be made uniform from the benchmark promises
-alone. It is **not** a uniform minimax theorem, **not** a solution of the
-5% milestone, and includes **no Lean formalization**.
+near-full band. A dense `4^L` table is affordable there once `4^L <= n`;
+the dense-table certificate's sample bound still carries `V^L`, but the
+de Bruijn truth of Theorem 2 does satisfy the dense conditions of the
+dense-prefix candidate for `L >= 6` (Section 5). This note therefore
+studies the count-one witness route, not the claim that no other route
+applies. It does **not** assume a short-marker existence premise. It
+proves a precise sufficient criterion for a low-variance count-one
+witness and gives a de Bruijn obstruction showing that the criterion
+cannot be made uniform from the benchmark promises alone. It is **not** a
+uniform minimax theorem, **not** a solution of the 5% milestone, and
+includes **no Lean formalization**.
 
 ## 1. Summary
 
@@ -103,22 +107,29 @@ adds the variance of the conditional mean, giving (1). `square`
 **Theorem 1 (low-variance witness implies benchmark-scale length).**
 Suppose an independent block fixes a pattern `P` with `c(P)=1`, degree
 `r <= R`, and placement count `m >= eta L`, where `R` and `eta > 0` are
-fixed design constants. Suppose a ceiling `U >= G` is supplied (for
-example `U = B`). Then there is a deterministic guarded estimator with
+fixed design constants. Let `U` be the largest integer in `[L, n]` with
+`C0 U^4 t <= nL`, where `C0` is a fixed sufficiently large constant
+depending only on `R`, `eta` and the fixed channel (this is computable
+from `n, L, t`, as in
+[bounded-defect-all-lengths-506.md](bounded-defect-all-lengths-506.md) §2).
+Then there is a deterministic guarded length-blind estimator with
 `O(nL)` bounded-word work on every input that returns `G` with
 probability at least `1 - 2^(-t)` whenever
 
-    n >= C_R,eta  U^4 t / L                                        (2)
+    n >= C_R,eta  G^4 t / L,                                        (2)
 
-for a constant depending only on `R`, `eta` and the fixed channel.
+and in particular under the benchmark scale `n >= C B^4 t / L` when
+`B >= G`. No length ceiling is supplied to the estimator: `U >= G`
+follows from (2) once `C_R,eta >= C0`.
 
 *Proof sketch.* By (1),
 `Var(Z_P) <= W/L` with `W = R^2 alpha^(2R)/eta + 1/eta^2`.
-Use `g = t+4` disjoint groups of
-`N = 2^14 W U^4 / L` reads. Chebyshev at tolerance
+Choose `C0 >= (t+4) 2^14 W / t`, so `g = t+4` disjoint groups of
+`N = 2^14 W U^4 / L` reads fit in `n` by the definition of `U`; if no
+such `U >= L` exists, return `A^L`. Chebyshev at tolerance
 `1/(16U^2)` gives per-group failure at most `1/64`, because
 `Var(Z_P)/(N/(256U^4)) <= 256 W/(2^14 W) = 1/64`. On a successful group,
-`|z - 1/G| < 1/(16U^2) <= 1/(16G^2)`, so
+`|z - 1/G| < 1/(16U^2) <= 1/(16G^2)` (using `U >= G`), so
 
     |1/z - G| = G^2 |z-1/G| / (|z| G)
              <= (1/16) / (1 - 1/(16G)) < 1/8 < 1/2.
@@ -153,12 +164,25 @@ At degree `r` and span cap `s = floor((1-eta)L)` there are at most
 
     K_r <= sum_{j<=r} binom(L,j) 4^j <= (4eL/r)^r
 
-patterns. Estimating all masses on shared reads and selecting the minimum
-positive one costs `K_r` statistic evaluations per read plus the
-selection/certification blocks of
-[gap-elimination-markers-506.md](gap-elimination-markers-506.md) §2.
-Once a candidate is selected, Theorem 1 certifies it on fresh reads.
-Thus the route is complete but its work is exponential in the profile:
+patterns. To select one without knowing `G`, take `U` as in Theorem 1
+(so `U >= G` under (2)) and scan the scales `V = L (5/4)^j <= U`
+downward from the largest, using fresh reads at each scale. At scale `V`
+run one halving round of
+[gap-elimination-markers-506.md](gap-elimination-markers-506.md) §2 with
+`u = 1/(16V)` and test an empirical mass `z` by
+`11/(16V) <= z <= 5/(4V)`; at the first scale with a passer, keep the
+passers (capped at `ceil(k/2)` in a fixed order) and finish the remaining
+halving rounds there. A count-one arm has mass `1/G` and passes exactly
+for `V` in `[11G/16, 5G/4]`; an arm of count `c >= 2` has mass `c/G` and
+passes only for `V` in `[11G/(16c), 5G/(4c)]`, which lies below `5G/8`;
+a zero arm never passes. The grid has a point in `[G, 5G/4]`, and nothing
+passes above `5G/4`, so the first passer scale is in `[G, 5G/4]`, where
+every passer is count-one. The scan costs `O(R^2 U^2 t)` reads in total
+(a geometric sum) and `K_r R^2 U^2 t` statistic evaluations, which is
+`O(nL)` whenever `K_r R^2 <= U^2` (for example the degree-two family
+`K_r = O(L^2)`); larger profiles pay the exponential search cost. Once a
+candidate is selected, Theorem 1 certifies it on fresh reads. Thus the
+route is complete but its work is exponential in the profile:
 `K_{r_eta}` can be as large as `L^(L-1)`.
 
 No short-marker existence is assumed anywhere. The profile is an exact
@@ -225,10 +249,19 @@ it equals `k`, giving `m = L-k = 1`. `square`
 
 The truth is balanced, so the bounded-defect route
 ([bounded-defect-all-lengths-506.md](bounded-defect-all-lengths-506.md))
-does not apply. It is far outside the near-full band, so the filtered
-window results do not apply. Its dense-table cost contains `4^L` and
-`V^L`, both exponentially worse than `G^4` for this `G`. This is exactly
-the sparse, branching, non-near-full regime the note targets.
+does not apply. It is far outside the near-full band, and the all-length
+filtered route's separation condition fails (every one-letter variant of
+a window is again a window of a de Bruijn sequence). The dense-table
+certificate of [dense-split-certificate-506.md](dense-split-certificate-506.md)
+does apply, but its sample bound is `C[4^L + t G^4 V^L]`: the `4^L`
+table term is negligible for this `G`, while the `V^L` factor is
+exponentially worse than `G^4`. However, this truth is in the dense
+regime of the dense-prefix candidate: with `K = ceil(L sqrt(V^L))` one
+has `G >= 64K` for every `L >= 6` and `G^4 >= 4^L K^2` (indeed
+`G^4 >= 4^L K L`) for every `L >= 2`, because `G = 4^(L-1)` and
+`K <= L V^(L/2) + 1`. That route therefore covers this truth at
+benchmark scale. The de Bruijn obstruction rules out the count-one
+witness route, not every dense route.
 
 ## 6. Accounting against the `B^4 t/L` benchmark
 
@@ -294,7 +327,55 @@ selection lemma, or any asymptotic guard; those are analytical steps in
 this note and in the cited gap-elimination note. It is finite evidence,
 not an independent proof and not an end-to-end noisy simulation.
 
-## 8. Limitations and open work
+## 8. Independent audit record
+
+Auditor: SubQ Savant 1.4 Free (managed agent identity), independent of the
+note's author. Audited head `50036d6` on
+`research/506-count-one-witness-profiles-20261211`, 2026-12-11 UTC.
+
+**Re-derived.** Lemma 1 (the conditional mean lies in `{0,1/m}`, at most
+`r^2` overlapping placements per summand, each covariance at most
+`alpha^(2r)`, law of total variance); the Chebyshev constant
+`256/2^14 = 1/64`; the reciprocal rounding margin
+`(1/16)/(1-1/(16G)) < 1/2`; the majority bound `2^(-2(t+4))`; and all
+parts of Theorem 2 (primitivity from uniqueness of the `k`-mers, the
+single Hamiltonian de Bruijn cycle and its unique Euler circuit,
+balancedness, `c(P)=sigma^(k-r)` for span below `k`, and the resulting
+`m=1` conclusion).
+
+**Corrections applied.**
+
+1. Theorem 1 assumed a supplied ceiling `U >= G` (for example `U = B`),
+   which contradicts the length-blind benchmark (the estimator receives
+   neither `G` nor `B`). It now derives `U` from `n, L, t` as in
+   [bounded-defect-all-lengths-506.md](bounded-defect-all-lengths-506.md)
+   §2.
+2. Section 4's "minimum positive mass" selection was not well defined
+   without a mass scale: a true zero arm has a positive empirical mean.
+   It is replaced by a downward scale scan that finds a count-one arm
+   without knowing `G`.
+3. Section 5 said the dense-table cost is exponentially worse than
+   `G^4` in both `4^L` and `V^L`; `4^L` is in fact exponentially smaller
+   than `G^4 = 4^(4L-4)`, only `V^L` is worse. It also implied no dense
+   route applies to the de Bruijn truth; that truth satisfies the
+   dense-prefix conditions for `L >= 6` (Section 5).
+
+**Independent finite checks.**
+`verify_506_count_one_witness_audit.py` rechecks, with independently
+written code and exact arithmetic: the channel constants; the placement
+variance bound on small full noisy enumerations; de Bruijn structure and
+pattern counts on independently constructed cycles (including cases not
+in the note's verifier); exhaustive singleton spectra; the dense-prefix
+inequalities for `L <= 120`; the scale-scan separation; finite evidence
+for degree-2 count-one pairs in the near-full sparse Bernoulli family;
+and reciprocal rounding. The note's own
+`verify_506_count_one_witness.py` passes unchanged.
+
+**Not checked.** The Chebyshev union constants are re-derived by hand,
+not machine-checked; the scale-scan work accounting is asymptotic; and
+the note certifies only the length `G`, not the genome.
+
+## 9. Limitations and open work
 
 * This note is not independently reviewed. It proves analytical statements
   with finite exact supplements, not Lean theorems.
@@ -302,16 +383,18 @@ not an independent proof and not an end-to-end noisy simulation.
   bounded-degree, linear-placement count-one witness from the benchmark
   promises. It does not classify all singleton-fibre truths, and it does
   not show that every such truth has a bad witness profile.
-* The profile search of §4 is fully specified only at the level of its
-  pattern family and cost; its selection constants and word-RAM guards are
-  inherited from the gap-elimination schedule but are not re-derived here.
+* The profile search of §4 is specified at the level of its pattern
+  family, scale scan and cost; its detailed selection constants and
+  word-RAM guards are inherited from the gap-elimination schedule.
 * No lower bound on `N*` beyond the cited `B^4 t/L` is claimed. Whether the
   de Bruijn family is actually harder than that bound, or whether another
   witness (not a partial pattern) achieves `1/L` averaging, remains open.
+* Theorem 1 certifies the length `G` only; genome recovery at general
+  `B > L` is not supplied by this note.
 * No Lean result, manuscript claim, or uniform 5% competitiveness theorem
   is proposed.
 
-## 9. Related records
+## 10. Related records
 
 * [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) --
   controlling benchmark and scope lock.
