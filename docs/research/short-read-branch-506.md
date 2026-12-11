@@ -1,6 +1,13 @@
 # Short reads at fixed `L`: the finite window-count home class, an `O(nL)` branch with a coordinate certificate, and absolute constants (#506)
 
-Status: **research note, partial result, not yet independently audited**,
+Status: **research note, partial result; independently audited in
+`short-read-branch-audit-506.md` (`0a4720e`): (P-sound) holds with
+`C0 = 2^4096` for every truth of length `<= B`, including `R4`; (P-complete)
+on the home class is true but the written proof is invalid (the decoder is
+`argmin R_g`, not ML, and the stated Chernoff bound is false), and the audit
+gives a valid proof from the coordinate certificate; `c_q <= 2^4140`, not
+`2^4096`; `K4(399)` is of order `2^207.6`; the fixed `C0` is proved only for
+`L < 400`, not for all `L >= 2`**,
 session 49, 2026-12-11, branch `research/506-s49-smallL-20261211`, base
 `origin/optimal-noisy` at `0e88b676`. No Lean formalization, no manuscript
 claim, no milestone completion. Milestone 2 remains open. This note does
