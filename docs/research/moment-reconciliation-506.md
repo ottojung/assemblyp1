@@ -56,7 +56,7 @@ Two session-45 findings are dependable and are kept in corrected form:
    hypothesis (`H-anchor`) is false: no pattern on five distinct offsets has
    count 1, for any five offsets. The word is primitive and has a singleton
    length-`L` spectrum for every `L` with `5h < 6L`. Corrected wording: the
-   five-offset pattern counts are **never 1 or 2** (`>= 3`); they are exactly
+   five-offset pattern counts are **never 1 or 2** (positive counts are `>= 3`); they are exactly
    3 or 4 when the five offset functionals are independent, in particular for
    arithmetic-progression offsets. Six-offset unique markers do exist; only
    their one-lag extension at degree 6 fails. This does **not** rule out all
@@ -115,15 +115,15 @@ matches the Lean `spectrumFibreCard` definition.
 
     y  |->  (Tr(alpha^{t_1} y), ..., Tr(alpha^{t_5} y))
 
-on `GF(128)` is `GF(2)`-linear of rank `r <= 5`. Its fibres have size
+on `GF(128)` is `GF(2)`-linear of rank `r <= 5`. Its nonempty fibres have size
 `2^{7-r}`. Starts `x ∈ Z_127` correspond bijectively to `y = alpha^x` in
 `GF(128)^*`. The zero pattern's fibre loses `y = 0`, so its count is
-`2^{7-r} - 1 >= 3`; every nonzero pattern's fibre avoids `y = 0`, so its
-count is `2^{7-r} >= 4`. Hence every five-offset pattern count is at least
-3: **never 1 or 2**. If `r = 5` the counts are exactly 3 (zero pattern) or
+`2^{7-r} - 1 >= 3`; every nonzero pattern in the image has a fibre avoiding `y = 0`,
+so its count is `2^{7-r} >= 4`; patterns outside the image have count zero.
+Hence every positive five-offset pattern count is at least 3: **never 1 or 2**. If `r = 5` the counts are exactly 3 (zero pattern) or
 4 (nonzero patterns).
 
-For arithmetic-progression offsets `{0,s,2s,3s,4s}` the rank is 5: a
+For arithmetic-progression offsets `{0,s,2s,3s,4s}` with nonzero step modulo 127 the rank is 5: a
 nontrivial dependence would give `sum c_i alpha^{is} = 0`, a nonzero
 polynomial in `alpha^s` of degree at most 4, contradicting that `alpha^s`
 has degree 7 over `GF(2)`. So AP offsets always have counts `{3,4}`.
@@ -131,7 +131,7 @@ has degree 7 over `GF(2)`. So AP offsets always have counts `{3,4}`.
 ### 2.3 Corrections to the session-45 wording
 
 1. **"Every pattern count is 3 or 4" is false for arbitrary five
-   offsets.** When the functionals are dependent, counts are larger. The
+   offsets.** When the functionals are dependent, positive counts are larger and unattained patterns have count zero. The
    verifier confirms the rank-4 example `T = {0,1,7,2,3}`: counts are
    `{7,8}` and the zero pattern has count 7. The correct statement is
    "never 1 or 2; exactly 3 or 4 at full rank, in particular for AP
@@ -211,7 +211,7 @@ Hence for every query the answer is one common generic value for all `d`
 outside `D(T) = {±(t_i - t_j)}`, the set of pair distances. As a subset of
 `Z_h`, `|D(T)| <= 2 binom(6,2) = 30`. The averaging argument only uses
 `D(T) ∩ [1,(h-1)/2]`, whose size is at most `binom(6,2) = 15`: for each
-unordered pair exactly one of `±(t_i - t_j)` lies in the half-range.
+unordered pair at most one of `±(t_i - t_j)` lies in the half-range.
 (The verifier's explicit six-offset set hits 22 signed values and 11
 half-range values.)
 
@@ -239,7 +239,7 @@ so `Q = Omega(h)`. ∎
   functionals that combine many raw moments, length-shared processing, or
   the minimax sample requirement `N*`. It does rule out `O(1)`/`O(log h)`
   adaptive exact-oracle shortcuts.
-- The two-defect family is highly ambiguous (rotation distance 2), yet the
+- The two-defect family is highly ambiguous (nontrivial rotation distances at most 4), yet the
   anchor of §4 solves it easily (the pair pattern `(C,C)` at distance
   `d != h/2` is unique). Ambiguity alone is not the obstruction;
   algebraic repetition is (§2).
@@ -328,9 +328,10 @@ report says so too). Up to translation the full scalar tensor has
 `sum_{r<=6} h^{r-1} = Theta(h^5)` entries; under per-query scanning that
 costs `Theta(h^7(t+b_h))` against `O(nL) ~ Theta(h^3(t+b_h))` at `n = m_h`,
 a factor `Theta(h^4)`. This is an arithmetic comparison, not a theorem that
-no batched decoder exists. Batched alternatives (for example all triple
-correlations per read by FFT in `O(h log h)`) exceed `O(nL)` by a log factor
-and still owe an exact rounding/sample analysis; no claim is made for them.
+no batched decoder exists. Batched alternatives still owe an exact rounding/sample and work analysis.
+A single fixed-offset triple-correlation slice can be evaluated by convolution,
+but the complete triple-correlation tensor has quadratic output size. No
+claim is made for a batched decoder.
 
 ## 5. Rare-heavy reconciliation
 
