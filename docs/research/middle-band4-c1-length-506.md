@@ -1,6 +1,11 @@
 # Middle band IV: length narrowing for the (C1)/(A1) subclass in the polynomial sub-band (#506)
 
-Status: **unreviewed analytical note with finite exact checks**, OpenCode
+Status: **analytical note with finite exact checks, independently audited**
+in `middle-band4-audit-506.md` (Theorem 2.1 and Lemmas 1.3 and 6.1 pass;
+Lemma 4.1 passes with `119/320` corrected to `123/320`; the `L < 2^40` gap
+is a finite set of pairs that `(C1)` emptiness explains only for
+`L <= 361151`; the `Q >= 2` covering threshold is `rL/(r-1)`, not `3L/2`;
+the deep-band deviation is heuristic), OpenCode
 managed agent (Muse Ember 1.1 Free), 2026-12-11 UTC. Issue #506,
 milestone 2, exactly `eps = 1/20` symmetric substitution noise, under the
 scope lock in [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
