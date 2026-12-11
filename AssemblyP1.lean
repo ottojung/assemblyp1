@@ -1,6 +1,7 @@
 import AssemblyP1.CleanRAMResults
 import AssemblyP1.Noisy5ChannelAlgebra
 import AssemblyP1.Noisy5AdjacentLower
+import AssemblyP1.Noisy5UnrestrictedComparator
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1397,3 +1398,5 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5ChannelAlgebra.chanExp5_debias_sq
 #print axioms AssemblyP1.Noisy5AdjacentLower.noisy5_adjacent_kl
 #print axioms AssemblyP1.Noisy5AdjacentLower.Nstar5_lower
+#print axioms AssemblyP1.Noisy5UnrestrictedComparator.feasible5U_iff
+#print axioms AssemblyP1.Noisy5UnrestrictedComparator.deterministic_feasible5
