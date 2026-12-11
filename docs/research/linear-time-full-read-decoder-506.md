@@ -46,7 +46,8 @@ $c\in\Sigma^k$.
 
 - **Theorem A (proved here): an $O(nL)$ decoder on the $k$-mer-rigid
   subclass.** Put $k=\min(9,L)$ and $n=\lceil14000\,L\,(t+\ln L)\rceil$.
-  There is a deterministic estimator, given only $L,\delta$ and the reads,
+  There is a deterministic estimator, given only $L,\delta$ and the reads
+  (never $B$ or $G$),
   that runs in worst-case $O(nL)$ word-RAM time and $O(L)$ words of space
   and, with probability $\ge1-\delta$, recovers every exact cyclic
   $k$-mer count $D_c(S)$. If the multiset $\{D_c\}$ has a unique
@@ -200,7 +201,7 @@ on the truth, sufficient conditions in Definition 1.1.
 ### 3.3 Theorem A2
 
 **Theorem A2.** Under the event of Theorem A1, the estimator of §3.1
-($L\le9$) or §3.2 ($L\ge9$) outputs a representative of $[S]$ whenever $S$
+($L\le9$) or §3.2 ($L>9$) outputs a representative of $[S]$ whenever $S$
 is $k$-mer rigid with $k=\min(9,L)$. Its additional time is $O(L+4^9)$.
 In particular, for every $L\le9$ and every primitive truth, one
 $O(nL)$-time estimator succeeds at $n=\lceil14000L(t+\ln L)\rceil$ with
@@ -339,8 +340,9 @@ proof is non-constructive. The natural inversion costs are:
   $O(L^3)$, and all $L^2$ products cost $O(L^4)$.
 - The yardstick uniqueness proof uses products of length up to $9$ (unit
   representations and cocycles). Extracting one order-$9$ product costs
-  $L^8$ naively; the $O(L)$ products of the cocycle step would cost
-  $O(L^9)$.
+  $L^8$ naively; there are $\Omega(L)$ cocycle products (at least one per
+  divisor step, $\sigma(L)$ in total), so even the product extraction alone
+  costs $\Omega(L^9)$ by this route.
 - Sequential letter-by-letter reconstruction makes $L$ decisions, each
   requiring at least one fresh moment query over all reads: $O(nL)$ per
   decision, $O(nL^2)=O(L^3(t+\ln L))$ total.
