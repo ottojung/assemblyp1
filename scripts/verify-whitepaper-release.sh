@@ -12,14 +12,14 @@ temporary=$(mktemp -d)
 trap 'rm -rf -- "$temporary"' EXIT
 
 verify_release() {
-  local attempt=$1 name expected actual
+  local nonce=$1 name expected actual
   for name in assemblyp1-white-paper.pdf assemblyp1-arxiv-source.zip assemblyp1-white-paper.json; do
     expected="$directory/$name"
     if [[ "$name" == assemblyp1-white-paper.pdf ]]; then
       expected="$directory/main.pdf"
     fi
     if ! curl --fail --location --silent --show-error --max-time 15 \
-      --output "$temporary/$name" "$base/$name?verify=$GITHUB_SHA-$attempt"; then
+      --output "$temporary/$name" "$base/$name?verify=$GITHUB_SHA-$nonce"; then
       return 1
     fi
     if ! cmp -s "$expected" "$temporary/$name"; then
@@ -38,8 +38,9 @@ verify_release() {
   fi
 }
 
+started=$(date +%s)
 for attempt in {1..5}; do
-  if verify_release "$attempt"; then
+  if verify_release "$started-$attempt"; then
     printf 'Verified public PDF, LaTeX ZIP, build record and tag %s at %s.\n' "$tag" "$GITHUB_SHA"
     exit 0
   fi
