@@ -36,7 +36,7 @@ def check_small():
         ws={canonical(w) for w in map(''.join,product('01',repeat=h))}
         for L in range(2,h+1):
             fs=defaultdict(list)
-            for w in ws:fs[tuple(sorted(spectrum(w,L).items()))].append(w)
+            for w in sorted(ws):fs[tuple(sorted(spectrum(w,L).items()))].append(w)
             for words in fs.values():
                 if len(words)!=1 or not primitive(words[0]):continue
                 c=spectrum(words[0],L); U=h+3
@@ -92,6 +92,7 @@ def check_dense_band():
         assert min(true_counts.values()) == 1 and fibre_count(true_counts) == 1
         if L == 2:
             assert true_counts["11"] == 1 and true_counts["01"] == true_counts["10"] >= 2
+        noisy_laws = {}
         for U in (h, h + 10, h + 30):
             u = F(K, U**2)
             for _ in range(30):
@@ -99,12 +100,20 @@ def check_dense_band():
                 lengths = eligible(z, L, U, K)
                 assert h in lengths and counts(z, h) == true_counts
                 assert len(lengths) <= 5 * K
+                candidate_laws = []
                 for H in lengths:
                     assert abs(H - h) <= 2 * K
                     rounded_counts = counts(z, H)
                     assert min(rounded_counts.values()) == 1 and fibre_count(rounded_counts) == 1
+                    assert all(F(3, 7) * z[w] <= F(c, H) <= F(11, 7) * z[w]
+                               for w, c in rounded_counts.items())
+                    key = tuple(sorted(rounded_counts.items()))
+                    if key not in noisy_laws:
+                        noisy_laws[key] = forward(rounded_counts, L)
+                    candidate_laws.append(noisy_laws[key])
                     accepted += 1
                     alternatives += H != h
+                assert all(max(masses) <= 4 * min(masses) for masses in zip(*candidate_laws))
     assert alternatives > 0
     return accepted, alternatives
 

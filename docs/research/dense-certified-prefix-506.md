@@ -70,8 +70,10 @@ outside. Require total H, balanced graph, and now the tighter band
 The true h is eligible on E and c_h=c. All eligible H have
 all A counts positive, and every true count-one edge remains
 count one because 1-K/U <= H z_w <= 1+3K/U <3/2
-for those edges. As |H/h-1|<=2K/U, all eligible H differ
-from h by at most 2K. There are M<=4K+1<=5K candidates
+for those edges. On E, the training error and eligibility give
+`|H/h-1| <= H |z_min-1/h| + |H z_min-1| <= 2K/U`.
+Since h<=U, all eligible H differ from h by at most 2K.
+There are M<=4K+1<=5K candidates
 on E. Guard M<=5K also on bad data; an empty list falls back.
 The event sweep uses <=3U increment events in O(U+D) work,
 not O(U) dense inverse transforms.
