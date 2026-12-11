@@ -1,6 +1,12 @@
 # The `B = L` guard gap (BL-GAP): repaired reduction, a uniform fixed-span barrier with one explicit family, and what remains open (#506)
 
-Status: **research note, route (b) of the packet, session 49, 2026-12-11,
+Status: **research note, route (b) of the packet; independently audited in
+`full-read-bl-gap-audit-506.md` (`d5536005`): PASS with repairs. Theorem A
+and Theorem C PASS; Theorem B PASS with one repair (in form (ii) a wrapping
+shift can lift a span-`b` shape to span above `b`, so the per-summand appeal
+to Lemma 4.2 needs the audit's four-case argument, which holds for
+`L > 2b + 2`); the route-(c) reduction and the honesty of the conclusions
+PASS; the verifier PASS with minor repairs**, session 49, 2026-12-11,
 branch `research/506-s49-blgap-20261211`, base `origin/optimal-noisy` at
 `914a27ed` (newest tip, pulled first; worktree created directly at this
 tip).** This note proves (BL-GAP) false uniformly for every admissible
