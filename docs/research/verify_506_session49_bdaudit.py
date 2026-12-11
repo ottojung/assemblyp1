@@ -38,7 +38,7 @@ import math
 import os
 import time
 from fractions import Fraction
-from itertools import combinations, product
+from itertools import product
 
 FAILS: list[str] = []
 _TIMING = bool(os.environ.get("AUDIT_TIMING"))
@@ -146,8 +146,6 @@ def _reduce_mod(coeffs, phi):
     """Reduce a polynomial (list, low->high) modulo monic phi; coeffs may be
     Fraction or int.  Returns a list of length deg(phi)."""
     deg = len(phi) - 1
-    p = list(coeffs) + [type(phi[0])(0)] * max(0, deg - len(coeffs))
-    # work with a mutable copy long enough for the input
     p = list(coeffs)
     if len(p) < deg:
         p += [p[0] * 0] * (deg - len(p))
@@ -755,10 +753,8 @@ def census_binary(L):
         # canonical rotation code and primitivity in one rotation sweep
         is_prim = True
         can = mask
-        m = mask
         for r in range(1, L):
-            m = ((m >> 1) | ((m & 1) << (L - 1))) & full if r == 1 else \
-                (((mask >> r) | (mask << (L - r))) & full)
+            m = ((mask >> r) | (mask << (L - r))) & full
             if m == mask:
                 is_prim = False
             if m < can:
@@ -1248,7 +1244,6 @@ def check_noisy_covariance():
         kpi = [sum(K_MAT[a][s] * pi[s] for s in range(4)) for a in range(4)]
         sigma = [[(kpi[a] if a == b else Fraction(0)) - kpi[a] * kpi[b]
                   for b in range(4)] for a in range(4)]
-        covg = clean_cov_matrix(S, 2, alpha=4, gamma=gamma)  # placeholder shape check below
         for L in range(2, min(len(S), 3) + 1):
             covg = clean_cov_matrix(S, L, alpha=4, gamma=gamma)
             lhs = noisy_cov_direct(S, L)
@@ -1267,15 +1262,13 @@ def check_noisy_covariance():
     kpi = [sum(K_MAT[a][s] * pi[s] for s in range(4)) for a in range(4)]
     sigma_aa = kpi[0] * (1 - kpi[0])
     gamma0_aa = pi[0] * (1 - pi[0])
-    cov_single = sigma_aa  # Bernoulli((K pi)_0) variance, by direct enumeration below
-    # direct: Y_0 distribution is (K pi) over the 4 letters
-    mean = sum(K_MAT[0][s] * pi[s] for s in range(4))
-    var = sum(K_MAT[0][s] * pi[s] * (1 if Y == 0 else 0) for s in range(4) for Y in (0,))
-    direct = Fraction(0)
+    # Direct enumeration: Y_0 has law (K pi) over the 4 letters, so its
+    # indicator variance for letter 0 is kpi[0] (1 - kpi[0]) = Sigma_AA.
+    mean = kpi[0]
+    var = Fraction(0)
     for y in range(4):
         p = sum(K_MAT[y][s] * pi[s] for s in range(4))
-        direct += p * ((1 if y == 0 else 0) - mean) ** 2
-    var = direct
+        var += p * ((1 if y == 0 else 0) - mean) ** 2
     check("single-position covariance witness: Cov = Sigma_K (not Sigma_K - "
           "lambda^2 gamma(0)); final Lemma 2.3 formula survives after correct summation",
           var == sigma_aa and var != sigma_aa - LAM * LAM * gamma0_aa,
