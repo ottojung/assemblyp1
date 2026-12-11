@@ -1,6 +1,14 @@
 # The uncovered $B=L$ block family: exact remainder, an $O(nL)$ decoder for balanced four-block words, a self-check, and a lag-query obstruction (#506)
 
-Status: **research note, not independently audited**, session 49, 2026-12-11,
+Status: **research note, independently audited** in
+`full-read-blocks-audit-506.md`: every claim passes, some with bookkeeping
+repairs (pin the near-periodic selection to the folding range and inherit
+Theorem C's range; state the `|S| = L` soundness wording separately; fix the
+averaging sentence in the obstruction). The excursion obstruction is about
+exact statistics and this method only; "hence not from noisy reads" is a
+scope remark, not proved. Full (P-sound) for `|S| > L` stays open, and `X10'`
+is not discharged. Earlier status: **research note, not independently
+audited**, session 49, 2026-12-11,
 branch `research/506-s49-blblock-20261211`, prepared by Muse Ember 1.1 Free
 (managed agent identity). No Lean, no merge, no manuscript or slide change.
 This note works only on the $B=L$ branch ($h=L$) at exactly
