@@ -1,6 +1,6 @@
 # Moment-deck and rare-heavy reconciliation at exactly 5% (#506)
 
-**Status.** Reconciled discovery record, 2026-12-11. This is an analytical
+**Status.** Independently audited reconciliation record, 2026-12-11. This is an analytical
 research note for issue #506, milestone 2, at exactly `eps = 1/20` symmetric
 substitution noise. It contains **no Lean formalization**, **no uniform
 minimax theorem**, **no length selector**, and **no completed milestone**.
@@ -303,6 +303,7 @@ The session-45 verifier reproduces the table (collision groups):
 | 16 | 4116 | 4080 | 1574 | 118 | 14 | 0 |
 | 18 | 14602 | 14532 | 5579 | 321 | 49 | 2 |
 
+The table counts collision groups over all necklaces, including periodic ones.
 Inside the singleton class, P+Tline collisions are 13, 37, 118, 319. All
 primitive binary words tested are singleton at the smallest admissible `L`
 (`singleton = primitive` for `h = 12,14,16,18`), so these collisions lie
@@ -542,3 +543,16 @@ verified and the `L=10,h=100,d=9` example out of regime (12 vs 20).
 The session-45 verifiers, rerun unchanged, also reproduce their recorded
 tables; this reconciliation reports their surviving content but does not
 copy them into the repository.
+
+## Independent reconciliation audit
+
+Independent audit of exact PR #546 head
+`28c69565113743686440a2ef4ac5af34b3c4a86e` returned PASS for the
+corrected analytic claims, explicit restricted scopes, and committed
+verifier. The independent worker reproduced the m-sequence rank and
+correlation checks, collision table and exact-oracle argument.
+Some older session-45 finite family experiments were not independently
+reproducible from the repository alone: their original verifiers are
+external session artifacts. Those entries retain their finite evidence
+labels and are not imported as general theorems. The audit does not
+establish any of the explicitly open rare-heavy repairs.
