@@ -45,8 +45,9 @@ gives the exact source commit and SHA-256 checksums of both downloads.
 Compare `sha256` with the PDF's checksum and `source_zip_sha256` with the
 LaTeX ZIP's checksum.
 After each successful main build, the Documents workflow updates all three
-assets in the whitepaper-latest GitHub Release. Pull requests build and
-validate without publishing.
+assets in the whitepaper-latest GitHub Release and deploys the same assets
+to the [project website](https://ottojung.github.io/assemblyp1/). Pull requests
+build and validate without publishing.
 
 ## Citation and archival revisions
 
