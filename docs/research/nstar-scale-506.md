@@ -191,6 +191,34 @@ neither prove (a) nor exclude a logarithmic improvement (b). That is the
 exact gap. The conjecture is not proved here; the finite values above are
 evidence only.
 
+### 4.4 A frequency pre-filter for the length (route, not a completed bound)
+
+The read letter law is K pi with pi = c/h, independent of h and of the
+start distribution, because each read coordinate is a uniform genome
+position passed through K. M = K^{-1} has entries 59/56 and -1/56, so
+from n reads pi is estimable in l_inf to O(sqrt(t/(nL))) with probability
+>= 1 - 2^-t. At n = C B^4 t/L this is at most 1/(100 B^2) for C large.
+
+**Pre-filter lemma.** Suppose |pi_hat - pi|_inf <= 1/(100 B^2) and
+h' in [L,B] admits a nonnegative integer composition c' with
+|c'/h' - pi_hat|_inf <= 1/(100 B^2). Then c' h = c h'. Hence h' is a
+multiple of d = h/gcd(c), and there are at most B/d <= B/2 surviving
+lengths.
+
+**Proof.** |c'/h' - c/h|_inf <= 1/(50 B^2), so |c'_a h - c_a h'| <= 1/50
+for every a. The left side is an integer, hence zero. []
+
+Thus with O(B^4 t/L) samples the candidate lengths collapse from [L,B]
+to the O(B/d) multiples of d, and d >= 2 for primitive words. All surviving
+lengths have exactly proportional compositions, so the degree-one term of
+Lemma B vanishes identically on every surviving pair. Their leading
+chi-square is degree two. Bounded exact checks at L=2 (h=6..8 against
+2h) give KL about 26 to 70 times L/h^4, i.e. these pairs are far from
+hard, but no all-parameter lower bound is proved. If every surviving pair
+has KL >= c L/B^4, a tournament over the survivors costs at most
+O(B^4 t log B/L); a 1-D parametric estimate of the multiplier m (h = m d)
+would remove the logarithm. Neither is carried out here.
+
 ## 5. Regime ledger
 
 All statements at epsilon = 1/20, t = log2(1/delta) >= 3. "Recorded" means
@@ -227,10 +255,11 @@ Q get O_Q(h^4 t/L), the match of the benchmark order on that subclass
 * The honest summary is therefore: **(b) is not established and appears
   false; (a) holds pointwise in L and is open uniformly.** The decisive
   missing step for (a) is an estimator that resolves the class down to
-  scale L/B^4 without paying V^L or 4^L; the at-most-two-candidates
-  structure (same-length pairs are far, adjacent lengths are the only
-  close ones) suggests this should be possible, but no such estimator is
-  given here.
+  scale L/B^4 without paying V^L or 4^L. The frequency pre-filter (4.4)
+  reduces the candidate lengths to multiples of d at the target cost, and
+  the at-most-two-candidates structure (same-length pairs are far,
+  adjacent lengths are the only close ones) suggests the rest should be
+  possible, but no such estimator is given here.
 
 ## 7. Evidence
 
@@ -290,7 +319,8 @@ all-L statements and not an end-to-end noisy simulation.
   bound on main.
 * **Failed approaches:** dense table, all-candidate tournament, direct
   p-estimation, Fano families, degree-one cancellation.
-* **Recommended next packet:** prove or refute the same-length separation
-  KL(q_S||q_T) >= c/h^2 for distinct primitive S,T of one length, or
-  construct an estimator that resolves to scale L/B^4 in the regime
-  B >= L^2 via low-degree moments with variance V^r, r = O(log L).
+* **Recommended next packet:** (i) prove or refute the same-length
+  separation KL(q_S||q_T) >= c/h for distinct primitive S,T of one
+  length; (ii) for the proportional-composition survivors of 4.4, prove
+  KL >= c L/B^4 and estimate the multiplier m (h = m d) at the parametric
+  rate, which would give the uniform upper bound O(B^4 t/L).
