@@ -335,11 +335,12 @@ C0 = F(331, 1) / F(1, 10 ** 8)
 assert C0 == 33100000000
 assert 14000 ** 2 <= 314 ** 2 * 2000       # 14000 sqrt(L) <= 314 L at L=2000
 assert 89 * 7000 <= 314 * 2000
-# selection 314 L s + seeds (s+1) + consensus (16 L s + 1) = 331 L s + 2,
-# which fits once the branch guard n >= 350 L s is active.
-assert 2 <= 19 * 2000 * 3
+# selection 314 L s + seeds (s+1) + consensus (16 L s + 1), i.e.
+# 331 L s + D' + 2 <= 331 L s + 2 sqrt(L) + 2, which fits once the branch
+# guard n >= 350 L s is active: 2 sqrt(2000)+2 < 92 <= 19*2000*3.
+assert 45 * 45 > 2000 and 92 <= 19 * 2000 * 3
 ok("[E] C0 = 331/10^8 = 33100000000; 14000 sqrt(L) <= 314 L at L=2000; "
-   "314Ls+(s+1)+(16Ls+1) = 331Ls+2 <= 350Ls (guard range)")
+   "331Ls+D'+2 <= 331Ls+2sqrt(L)+2 <= 350Ls (guard range)")
 
 
 # ------------------------------------------------------------------ [F]
