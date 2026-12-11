@@ -1,8 +1,11 @@
 # Bounded rotation ambiguity at exactly 5% noise (#506)
 
-Status: **draft analytical partial result**, not independently reviewed
-(review pending). Issue #506 milestone 2, exactly epsilon = 1/20 (5%
-symmetric substitutions), 2026-12-10. This note consolidates the session-44
+Status: **draft analytical partial result**, independently audited with
+no concrete correctness flaw found; two minor non-fatal accounting
+issues were raised and are corrected in this revision (audit record in
+§7). Not a reviewed publication. Issue #506 milestone 2, exactly
+epsilon = 1/20 (5% symmetric substitutions), 2026-12-10. This note
+consolidates the session-44
 source packet `derivation.md` and `verify_bounded_ambiguity.py` from
 `session44-packets/bounded-ambiguity-generator/`.
 
@@ -16,7 +19,8 @@ theorem and **not** a uniform solved milestone. It covers only circular
 words satisfying the bounded-ambiguity hypothesis (A) below, with Q fixed
 once as an algorithm-design constant and never grown with L, n or t. There
 is **no selector** for unknown lengths. There is **no Lean formalization**
-and no policy change. Independent review is pending.
+and no policy change. The full-length component has an independent audit
+record in §7; no reviewed-publication status is claimed.
 
 Provenance: the derivation was led by ChatGPT; that contribution is
 acknowledged here and no email address is asserted or invented for it.
@@ -273,12 +277,20 @@ event, the group output is still a length-L word.
 Use g=ceil(t/b) disjoint groups of m+1 reads. Before accessing
 them, test (m+1)g L<=n; otherwise return A^L. This follows
 from n>=(C_Q+1)L(t+b), since m+1<= (C_Q+1)b.
+The extra factor L in this guard is deliberate: it pays for the
+quadratic per-group alignment work O((m+1)L^2), so that
+g(m+1)L^2 <= nL. The purely statistical read-count requirement
+would only be (m+1)g<=n; the sample premise is correspondingly
+stronger than necessary, which weakens the theorem but does not
+invalidate it.
 The group computation is deterministic given its reads and groups
 are independent. By the same strict-majority argument as #533,
 P(at least half the groups wrong) <= 2^g (1/(16L^2))^(g/2)
 <= (1/(2L))^g <= 2^(-bg) <=delta.
 Apply Boyer-Moore cancellation to the canonical group words,
-using O(L) comparisons and storing one candidate plus counter.
+using O(g) length-L word comparisons, i.e. O(gL) word operations,
+and storing one candidate plus counter. The guard gives gL<=n, so
+this fits the O_Q(nL) bound.
 No majority verification is necessary for correctness on the good event.
 
 On any explicit input, guard ensures total O_Q(g(m+1)L^2)
@@ -307,11 +319,41 @@ ambiguity group and remains a hard case. The constants grow rapidly
 with Q (query pattern count and variance), so allowing Q to grow
 with L is not justified. The algorithm can identify H adaptively,
 but only the bounded-order condition above guarantees success.
-It has no unknown-length selector. No independent review yet;
-bounded arithmetic/reconstruction checks will be attached.
+It has no unknown-length selector. The independent audit record for the
+full-length component is in §7; the near-full companion has no audit
+report yet.
 
 Bounded arithmetic/reconstruction checks are attached as
 `docs/research/verify_506_bounded_ambiguity.py`; their recorded output
-is in §0. They are finite evidence only. Independent review of the
-analytical argument remains pending, and no uniform 5% milestone is
-claimed.
+is in §0. They are finite evidence only. The audit in §7 is not a Lean
+formalization and does not replace a full proof; no uniform 5%
+milestone is claimed.
+
+## 7. Audit record
+
+Independent audit of the full-length component: **SubQ Savant 1.4
+Free** (provider `opencode-go`), an AI agent running in OpenCode. The
+audit report is `session44-packets/bounded-ambiguity-audit/report.md`
+(outside this repository). Verdict: **no concrete correctness flaw** in
+the derivation under its stated assumptions, with two minor non-fatal
+accounting issues, both addressed in this revision (§5). The audit
+checked the near-min-set inference, shared-anchor concentration, the
+uniform oracle-query event, inverse-query invariance, stabilizer-based
+reconstruction, confidence amplification and the O_Q(nL+L) work
+accounting, supplementing the verifier with independent exact checks:
+222 feasible alignment configurations / 55,308 score vectors; the union
+arithmetic at every L=2..4000 for Q=1..6; 8,868 query cases /
+2,475,552 noisy vectors; 52,330 reconstruction cases; 16,986 confidence
+cases; and 119,970 work-accounting cases.
+
+Audited source packet files (SHA-256): `derivation.md`
+`ae66593f4048cd1e930f5edcad096024f83bc6fd09ff996c0a69c91ecf4e3459`
+and `verify_bounded_ambiguity.py`
+`e9c1197a0a85e1b8c217f47f4e05011f58456f61e404776acc9717f28d1c9efb`.
+The verifier published here is byte-identical to the audited verifier
+(same SHA-256). This audit covers only the full-length component; the
+near-full companion
+[partial-rotation-ambiguity-506.md](partial-rotation-ambiguity-506.md)
+has no audit report yet and is not covered by this verdict. The audit
+is mathematical/arithmetic only: no Lean formalization, no uniform 5%
+solution, no unknown-length selector and no minimax claim.
