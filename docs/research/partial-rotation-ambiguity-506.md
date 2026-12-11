@@ -120,7 +120,8 @@ h - 2k <= V <= h, so V > 2h/3. Choose the least minimizer u_j and retain
 N_j, the placements whose fraction is at most minimum + 2a_h/h.
 
 Conditional on the anchor and additional read's latent starts, the mean
-correct fraction is p0 = 29/300. The mean wrong fraction at relative
+mismatch fraction at correct alignment is p0 = 29/300. The mean
+mismatch fraction at relative
 shift s is at least p0 + lambda^2 max(D_s - 2k, 0)/h, with lambda = 14/15.
 At any fixed placement, distinct positions of the two reads are compared,
 and their noise is independent under this conditioning. For every score,

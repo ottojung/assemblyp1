@@ -3,7 +3,7 @@
 Status: **independently reviewed analytical partial result**, independently audited with
 no concrete correctness flaw found; two minor non-fatal accounting
 issues were raised and are corrected in this revision (audit record in
-§7). Not a reviewed publication. Issue #506 milestone 2, exactly
+§7). Not a peer-reviewed publication. Issue #506 milestone 2, exactly
 epsilon = 1/20 (5% symmetric substitutions), 2026-12-10. This note
 consolidates the session-44
 source packet `derivation.md` and `verify_bounded_ambiguity.py` from
@@ -20,7 +20,7 @@ words satisfying the bounded-ambiguity hypothesis (A) below, with Q fixed
 once as an algorithm-design constant and never grown with L, n or t. There
 is **no selector** for unknown lengths. There is **no Lean formalization**
 and no policy change. The full-length component has an independent audit
-record in §7; no reviewed-publication status is claimed.
+record in §7; no peer-reviewed-publication status is claimed.
 
 Provenance: the derivation was led by ChatGPT; that contribution is
 acknowledged here and no email address is asserted or invented for it.
@@ -321,8 +321,8 @@ with Q (query pattern count and variance), so allowing Q to grow
 with L is not justified. The algorithm can identify H adaptively,
 but only the bounded-order condition above guarantees success.
 It has no unknown-length selector. The independent audit record for the
-full-length component is in §7; the near-full companion has no audit
-report yet.
+full-length component is in §7; session-45 audit of both components
+is in §8.
 
 Bounded arithmetic/reconstruction checks are attached as
 `docs/research/verify_506_bounded_ambiguity.py`; their recorded output
@@ -355,7 +355,7 @@ The verifier published here is byte-identical to the audited verifier
 (same SHA-256). This audit covers only the full-length component; the
 near-full companion
 [partial-rotation-ambiguity-506.md](partial-rotation-ambiguity-506.md)
-has no audit report yet and is not covered by this verdict. The audit
+is not covered by this earlier verdict; see the session-45 audit in §8. The audit
 is mathematical/arithmetic only: no Lean formalization, no uniform 5%
 solution, no unknown-length selector and no minimax claim.
 
