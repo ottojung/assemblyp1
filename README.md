@@ -188,6 +188,8 @@ and the [paper releases](https://github.com/ottojung/assemblyp1/releases).
 The [rolling PDF](https://ottojung.github.io/assemblyp1/assemblyp1-white-paper.pdf)
 and [standalone LaTeX source](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-arxiv-source.zip)
 track successful builds of main; use an immutable release for a specific revision.
+The [Pages build record](https://ottojung.github.io/assemblyp1/assemblyp1-white-paper.json)
+gives the exact source commit and SHA-256 checksum of the PDF served by Pages.
 
 Code: [GNU GPL v3 or later](LICENSE). Current original paper and presentations:
 [CC BY-SA 4.0](LICENSE.paper). Earlier grants and third-party rights remain valid.
