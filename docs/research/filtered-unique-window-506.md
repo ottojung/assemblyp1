@@ -39,6 +39,15 @@ previous Q<=6 restriction arose from trying to infer the denominator of
 a single unknown numerator fraction c/h. Here we identify a count-one
 window and estimate its mass instead; no rational numerator ambiguity.
 
+The separation condition can also be stated directly: for every anchor
+start a0, at most Q starts s have Hamming(W_a0,W_s)<12(Q+1)a.
+This condition follows from (A) by deleting at most k coordinates.
+The proof below only needs this cardinality bound, not subgroup closure.
+The companion [filtered-spectrum-506.md](filtered-spectrum-506.md)
+uses this observation to avoid the candidate-generator dependency
+and derive a stronger, self-contained subclass result. Both notes
+remain unreviewed analytical candidates.
+
 ## 2. Many unique windows (no singleton-fibre lemma needed)
 
 For a primitive circle of length h, let p(j) count distinct cyclic
@@ -268,6 +277,7 @@ The script checks finite primitive binary circles for the count-one
 window lemma, exact filtered inverse-pattern bias under small finite
 noisy distributions, and leaf-refinement / minimum mass selection
 with bounded rational perturbations, together with arithmetic guards.
+Recorded checks: 36,278 unique-window cases; 7,975 leaf-refinement cases;
+88 exact filtered inverse-bias cases; 72,044 constant/rounding cases.
 These are bounded tests only. An independent mathematical review
 is needed before this proof candidate can be treated as reviewed.
-

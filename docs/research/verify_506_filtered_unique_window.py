@@ -39,8 +39,16 @@ def verify_unique_windows():
 
 def refine(cluster, length, h, q, rng):
     """Test guarded leaf refinement with exact weights and adversarial errors."""
+    # Cache exact set intersections; cross-check final leaf weights by enumeration.
+    masks = {(i, a): sum(1 << j for j, w in enumerate(cluster) if w[i] == a)
+             for i in range(length) for a in range(4)}
+    cache = {(): (1 << len(cluster)) - 1}
+
     def weight(p):
-        return F(sum(all(w[i] == a for i, a in p) for w in cluster), h)
+        if p not in cache:
+            weight(p[:-1])
+            cache[p] = cache[p[:-1]] & masks[p[-1]]
+        return F(cache[p].bit_count(), h)
 
     def estimate(p):
         return weight(p) + F(rng.choice((-1, 0, 1)), 9 * length)
@@ -59,6 +67,8 @@ def refine(cluster, length, h, q, rng):
         assert all(len(p) <= q - 1 for p in leaves)
         assert sum(weight(p) for p in leaves) == F(len(cluster), h)
     assert len(leaves) == len(set(cluster))
+    for p in leaves:
+        assert weight(p) == F(sum(all(w[i] == a for i, a in p) for w in cluster), h)
     choice = min(leaves, key=estimate)
     assert weight(choice) == min(weight(p) for p in leaves)
     if any(c == 1 for c in Counter(cluster).values()):
@@ -76,7 +86,8 @@ def verify_refinement():
                 word = tuple(rng.randrange(4) for _ in range(h))
                 q = rng.randrange(1, min(h, 31) + 1)
                 starts = rng.sample(range(h), q)
-                cluster = [windows(word, length)[i] for i in starts]
+                all_windows = windows(word, length)
+                cluster = [all_windows[i] for i in starts]
                 # Deliberately introduce duplicate latent windows as well.
                 if q >= 3 and rng.randrange(2):
                     cluster[-1] = cluster[0]
@@ -153,4 +164,3 @@ if __name__ == "__main__":
     print("leaf refinement cases:", verify_refinement())
     print("filtered inverse-bias cases:", verify_filter_bias())
     print("constant/rounding cases:", verify_constants())
-
