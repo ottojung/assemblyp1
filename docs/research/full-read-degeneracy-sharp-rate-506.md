@@ -1,6 +1,10 @@
 # The spectral-floor condition at the full-read boundary h=L (#506)
 
-Status: **research note**, session 49, 2026-12-11, branch
+Status: **research note, independently audited** (`full-read-degeneracy-audit-506.md`,
+commit `26b2431`, 2026-12-11): Defects A and B, the zero-set characterization,
+the `L=6` collision and Theorem 4.1 at `h=L` are confirmed; the `h>L` clause of
+Theorem 4.1 and the deterministic `h=L` versus `h>L` length test are **not**
+observable and do not hold as stated (see the audit). Session 49, branch
 `research/506-s49-fulllength-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. It is a milestone-2 exploration result; it does **not** solve

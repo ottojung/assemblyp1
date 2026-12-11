@@ -1,6 +1,12 @@
 # Count-one witness profiles at exactly 5% noise: a placement criterion and a de Bruijn obstruction (#506)
 
-Status: **unreviewed analytical note with finite exact checks**, SubQ Savant
+Status: **independently audited analytical note with finite exact checks**
+(audit of `50036d6`, report and repairs in commit `c43083c`, 2026-12-11:
+Lemma 1, Theorem 1's accounting and Theorem 2 confirmed; Theorem 1 made
+length-blind, the profile search replaced by a scale scan, and the dense
+remark corrected: the de Bruijn truth is dense-covered for `L >= 6`. Theorem 1
+certifies the length only; genome recovery for general `B > L` is not
+supplied). SubQ Savant
 1.4 Free (managed agent identity), 2026-12-11 UTC. Issue #506, milestone 2,
 at exactly 5% symmetric substitution noise.
 
