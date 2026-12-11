@@ -79,7 +79,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.pdf': 'application/pdf',
-  '.zip': 'application/zip',
+  '.zip': 'application/x-zip-compressed', // GitHub Pages serves ZIP archives with this type.
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -570,7 +570,7 @@ async function checkPaperDownloads(base, browserEval) {
     },
     {
       filename: zipName,
-      contentTypes: ['application/zip', 'application/octet-stream'],
+      contentTypes: ['application/zip', 'application/x-zip-compressed', 'application/octet-stream'],
       valid: (body) => body.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])),
       formatCheck: 'LaTeX source URL serves a ZIP archive',
       checksumCheck: 'LaTeX source matches its published build record',
