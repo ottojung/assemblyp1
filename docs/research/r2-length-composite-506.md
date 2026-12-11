@@ -1,6 +1,11 @@
 # Closing (LEN) and (COMP) for the R2 branch by a purity certificate (#506)
 
-Status: **research note, partial result, not audited**, session 49,
+Status: **research note, partial result, independently audited** (see
+`r2-length-composite-audit-506.md`: the length caps, the gap lemma for every
+rival length, the `O(nL)` test and branch `B*` pass with stated repairs, among
+them a Hoeffding exponent in Lemma 5.2(a) that is too strong by a factor 4 and a
+corrected factor-5 paragraph; `B*` is promise-certified on `W_band`, and `X8'`
+stays open on the rest of R2), session 49,
 2026-12-11, branch `research/506-s49-r2len-20261211`, base
 `origin/optimal-noisy`. No Lean formalization, no manuscript claim, no
 milestone completion. Milestone 2 remains open.
