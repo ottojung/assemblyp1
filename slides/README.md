@@ -154,22 +154,23 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 - pull requests build and browser-test the static site without deploying;
 - pushes to `main` and manual runs of the **Documents** workflow on `main`
   deploy to GitHub Pages after the verified paper build and release publication;
-- the same-run PDF artifact is copied to `slides/dist/assemblyp1-white-paper.pdf`
-  so the portal opens it in the browser. GitHub Release downloads remain available.
+- the same-run paper PDF, LaTeX source ZIP, and build record are deployed
+  together and linked from the portal. GitHub Release downloads remain available.
 
 CI runs Chromium acceptance before uploading the assembled Pages artifact.
 The suite follows the portal link to the biologists’ presenter view and checks
 that every slide shows speaker notes. It also checks that the first two notes
 are distinct and that the second note survives reloading its direct presenter
-URL. On deployment builds it checks the served PDF against the Documents job's
-checksum and verifies that the record names the commit being deployed. Pull
+URL. On deployment builds it checks the served PDF and ZIP against the Documents
+job's checksums and verifies that the record names the commit being deployed. Pull
 requests build only the portal and decks.
 
 To run the suite after the slide build, install Chromium and matching
 ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
 root. For a local full-site check, unpack the Documents workflow artifact,
 copy `main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` and copy
-`assemblyp1-white-paper.json` into `slides/dist/`. Pass `--require-paper`.
+`assemblyp1-arxiv-source.zip` and `assemblyp1-white-paper.json` into
+`slides/dist/`. Pass `--require-paper`.
 Use `--url` to check the deployed site and `--expected-commit` to pin the
 expected source revision.
 

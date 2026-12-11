@@ -6,8 +6,8 @@
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
-// Live checks require the portal's PDF and its build record. For a local
-// full-site check, put both in dist/ and pass --require-paper.
+// Live checks require the PDF, LaTeX ZIP, and build record. For a local
+// full-site check, put all three in dist/ and pass --require-paper.
 //
 // Requires chromedriver and chromium on PATH (started automatically if down).
 
@@ -79,6 +79,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.pdf': 'application/pdf',
+  '.zip': 'application/zip',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
@@ -315,30 +316,7 @@ async function browserChecks(base) {
     check('root: no failed resources', (await failedResources()).length === 0, JSON.stringify(await failedResources()))
     const rootErrors = await javascriptErrors()
     check('root: no JS errors', rootErrors.length === 0, JSON.stringify(rootErrors))
-    const paperUrl = await sh(`return document.querySelector('a[href="./assemblyp1-white-paper.pdf"]')?.href`)
-    const paperLinkOk = paperUrl === `${base}/assemblyp1-white-paper.pdf`
-    check('root: white paper links to the project PDF', paperLinkOk, paperUrl ?? 'missing link')
-    if (requirePaper && paperLinkOk) {
-      try {
-        const response = await fetch(paperUrl, {
-          redirect: 'manual',
-          signal: AbortSignal.timeout(15000),
-        })
-        const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
-        const isPdf = response.status === 200 && type === 'application/pdf'
-        const body = isPdf ? Buffer.from(await response.arrayBuffer()) : null
-        if (!isPdf) await response.body?.cancel()
-        const validFile = body?.subarray(0, 5).toString() === '%PDF-'
-          && /%%EOF\s*$/.test(body.subarray(-1024).toString())
-        check('root: white paper URL serves a complete PDF', isPdf && validFile,
-          `HTTP ${response.status}, ${type ?? 'missing Content-Type'}, ${body?.length ?? 0} bytes`)
-        if (isPdf && validFile) {
-          await checkPaperBuildRecord(base, body)
-        }
-      } catch (error) {
-        check('root: white paper URL serves a complete PDF', false, error.message)
-      }
-    }
+    await checkPaperDownloads(base, sh)
     await shot('01-root-desktop')
 
     // left click
@@ -539,30 +517,78 @@ async function browserChecks(base) {
   }
 }
 
-async function checkPaperBuildRecord(base, pdf) {
-  const description = 'root: white paper matches its published build record'
+async function fetchPaperFile(url, acceptedTypes) {
+  const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) })
+  const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+  if (response.status !== 200 || !acceptedTypes.includes(type)) {
+    await response.body?.cancel()
+    throw new Error(`HTTP ${response.status}, ${type ?? 'missing Content-Type'}`)
+  }
+  return Buffer.from(await response.arrayBuffer())
+}
+
+async function checkPaperDownloads(base, browserEval) {
+  const pdfName = 'assemblyp1-white-paper.pdf'
+  const zipName = 'assemblyp1-arxiv-source.zip'
+  const recordName = 'assemblyp1-white-paper.json'
+  for (const [label, filename] of [
+    ['white paper links to the project PDF', pdfName],
+    ['LaTeX source links to the project ZIP', zipName],
+    ['paper build record links to the project JSON', recordName],
+  ]) {
+    const url = await browserEval(`return document.querySelector('a[href="./${filename}"]')?.href`)
+    check(`root: ${label}`, url === `${base}/${filename}`, url ?? 'missing link')
+  }
+  if (!requirePaper) return
+
+  let record
+  const recordCheck = 'root: paper build record identifies the revision and both checksums'
   try {
-    const response = await fetch(`${base}/assemblyp1-white-paper.json`, {
-      redirect: 'error',
-      signal: AbortSignal.timeout(15000),
-    })
-    if (!response.ok) {
-      await response.body?.cancel()
-      throw new Error(`build record returned HTTP ${response.status}`)
+    const data = await fetchPaperFile(`${base}/${recordName}`, ['application/json'])
+    const parsed = JSON.parse(data.toString('utf8'))
+    if (typeof parsed?.commit !== 'string' || !/^[0-9a-f]{40}$/.test(parsed.commit)
+      || typeof parsed.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(parsed.sha256)
+      || typeof parsed.source_zip_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(parsed.source_zip_sha256)) {
+      throw new Error('build record must contain a full Git commit and two SHA-256 checksums')
     }
-    const record = await response.json()
-    if (typeof record?.commit !== 'string' || !/^[0-9a-f]{40}$/.test(record.commit)
-      || typeof record.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.sha256)) {
-      throw new Error('build record must contain a full Git commit and SHA-256 checksum')
-    }
-    if (expectedCommit && record.commit !== expectedCommit) {
-      throw new Error(`source commit ${record.commit}, expected ${expectedCommit}`)
-    }
-    const actualChecksum = createHash('sha256').update(pdf).digest('hex')
-    check(description, actualChecksum === record.sha256,
-      `commit ${record.commit}, PDF ${actualChecksum}, record ${record.sha256}`)
+    record = parsed
+    check(recordCheck, !expectedCommit || record.commit === expectedCommit,
+      expectedCommit ? `commit ${record.commit}, expected ${expectedCommit}` : record.commit)
   } catch (error) {
-    check(description, false, error.message)
+    check(recordCheck, false, error.message)
+  }
+
+  const downloads = [
+    {
+      filename: pdfName,
+      contentTypes: ['application/pdf'],
+      valid: (body) => body.subarray(0, 5).toString() === '%PDF-'
+        && /%%EOF\s*$/.test(body.subarray(-1024).toString()),
+      formatCheck: 'white paper URL serves a complete PDF',
+      checksumCheck: 'white paper matches its published build record',
+      checksum: record?.sha256,
+    },
+    {
+      filename: zipName,
+      contentTypes: ['application/zip', 'application/octet-stream'],
+      valid: (body) => body.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])),
+      formatCheck: 'LaTeX source URL serves a ZIP archive',
+      checksumCheck: 'LaTeX source matches its published build record',
+      checksum: record?.source_zip_sha256,
+    },
+  ]
+  for (const { filename, contentTypes, valid, formatCheck, checksumCheck, checksum } of downloads) {
+    try {
+      const body = await fetchPaperFile(`${base}/${filename}`, contentTypes)
+      const validFile = valid(body)
+      check(`root: ${formatCheck}`, validFile, `${body.length} bytes`)
+      if (validFile && checksum) {
+        const actual = createHash('sha256').update(body).digest('hex')
+        check(`root: ${checksumCheck}`, actual === checksum, `download ${actual}, record ${checksum}`)
+      }
+    } catch (error) {
+      check(`root: ${formatCheck}`, false, error.message)
+    }
   }
 }
 
