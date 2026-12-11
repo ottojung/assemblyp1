@@ -51,7 +51,7 @@ computation, evidence only), **numeric** (floating point, evidence only),
 | 2d | (ALIGN) as a statement | **exact; OPEN** |
 | 2e | (NOBIAS) as a statement | **FAIL as an exact statement**: it is an informal interface, not a quantified event; **OPEN** |
 | 2f | Reduction (ALIGN)+(NOBIAS) $\Rightarrow$ (P-sound) on $|S|=L$ | **PASS only in outline with stated repairs** (union over $h^*$, $V$ event, explicit $C_0$ are missing) |
-| 2g | Proposition 3.3: flat-score family defeats (ALIGN) | **FAIL** (§3.6: $T=A^h$ has minimal period $1$, not $h$; the flatness computation itself is correct) |
+| 2g | Proposition 3.3: flat-score family defeats (ALIGN) | **FAIL as a failure of (ALIGN)**; the subclaims membership in $\mathcal C_{506}$, length $L\ge2000$ and the flatness computation **PASS** (§3.6: $T=A^h$ has minimal period $1$, not $h$) |
 | 2h | (P-sound) outside $H_q$ remains open | **PASS** (honestly open) |
 | 3a | Proposition 4.1 (profile indistinguishability) | **PASS** |
 | 3b | Proposition 4.3 (lag-query obstruction) | **PASS** (for the stated restricted model) |
@@ -193,10 +193,10 @@ $B$ plus the audited sharp $B=L$ lower bound).
 
 The amplified branch returns a **majority rotation class**, while
 Definition V requires a pair $(g,C)$. To meet the interface it should
-canonicalise both the word and $c_0$ (if the word is rotated by a shift
-$\sigma$, set $c_0:=c_0+\sigma\bmod h^*$) and return the certificate of one
-successful run in the majority class. The note does not say this; it is a
-specification gap, not a mathematical one.
+canonicalise both the word and $c_0$ (the defect residue moves by the
+rotation offset, with the sign fixed by the rotation convention) and return
+the certificate of one successful run in the majority class. The note does
+not say this; it is a specification gap, not a mathematical one.
 
 ### 2.7 Verdict
 
@@ -357,8 +357,9 @@ degenerate reference that the algorithm never uses. It does not show that
 empirical maximisers are non-congruent; the note's sentence "if the
 tie-breaking spreads the shifts uniformly" is an assumption, not a proof.
 
-**Verdict: FAIL as a failure of (ALIGN).** The flatness formula is a correct
-finite identity for $T=A^h$, but the reference hypothesis is violated.
+**Verdict: FAIL as a failure of (ALIGN); PASS for membership, length and
+the flatness computation.** The flatness formula is a correct finite
+identity for $T=A^h$, but the reference hypothesis is violated.
 
 ### 3.7 (P-sound) status
 
