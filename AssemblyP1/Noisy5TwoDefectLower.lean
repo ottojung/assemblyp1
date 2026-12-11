@@ -497,4 +497,123 @@ theorem quadZ5_expect {L : ℕ} {a b c w : Fin L} (hab : a ≠ b) (hcw : c ≠ w
                   prod_expect_quad5 _ hp inc5 inc5 inc5 inc5 hab hac had hbc hbw hcw
               _ = 0 := by rw [inc5_mean]; simp
 
+/-! ## Pair-sum second moments -/
+
+/-- The pair sum `U_d(y) = ∑_i Z_i Z_{i+d}` of centred increments. -/
+noncomputable def pairZ5 {L : ℕ} (hL : 0 < L) (d : ℕ) (y : DNARead L) : ℝ :=
+  ∑ i : Fin L, inc5 (y i) * inc5 (y (shiftFin hL d i))
+
+/-- The transposed pair equality would force `d + e ≡ 0`, impossible for
+`0 < d + e < L`. -/
+theorem shift_transpose_false {L d e : ℕ} (hL : 0 < L) (hpos : 0 < d + e)
+    (hlt : d + e < L) {i j : Fin L}
+    (h1 : i = shiftFin hL e j) (h2 : shiftFin hL d i = j) : False := by
+  have hv1 : i.val = (j.val + e) % L := congrArg Fin.val h1
+  have hv2 : j.val = (i.val + d) % L := (congrArg Fin.val h2).symm
+  have hmod : (i.val + (d + e)) % L = i.val := by
+    calc (i.val + (d + e)) % L = ((i.val + d) % L + e) % L := by
+            rw [show i.val + (d + e) = (i.val + d) + e by ring, Nat.add_mod,
+              Nat.mod_eq_of_lt (show e < L by omega)]
+      _ = (j.val + e) % L := by rw [← hv2]
+      _ = i.val := hv1.symm
+  have hme : i.val + (d + e) ≡ i.val + 0 [MOD L] := by
+    unfold Nat.ModEq
+    rw [Nat.add_zero, Nat.mod_eq_of_lt i.isLt]
+    exact hmod
+  have hcan := Nat.ModEq.add_left_cancel' i.val hme
+  have hdvd : L ∣ (d + e) := Nat.modEq_zero_iff_dvd.mp hcan
+  have hle := Nat.le_of_dvd hpos hdvd
+  omega
+
+/-- Cross moment of two pair sums, as a double sum of fourth moments. -/
+theorem pairZ5_mul_expect {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (he0 : e ≠ 0) (heL : e < L) :
+    (∑ y : DNARead L, base5 L y * (pairZ5 hL d y * pairZ5 hL e y)) =
+      ∑ i : Fin L, ∑ j : Fin L,
+        (if (i = j ∧ shiftFin hL d i = shiftFin hL e j) ∨
+            (i = shiftFin hL e j ∧ shiftFin hL d i = j) then v5 ^ 2 else 0) := by
+  classical
+  have hterm : ∀ y : DNARead L,
+      base5 L y * (pairZ5 hL d y * pairZ5 hL e y) =
+        ∑ i : Fin L, ∑ j : Fin L, base5 L y *
+          (inc5 (y i) * inc5 (y (shiftFin hL d i)) * inc5 (y j) *
+            inc5 (y (shiftFin hL e j))) := by
+    intro y
+    unfold pairZ5
+    rw [Finset.sum_mul_sum]
+    simp_rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  calc (∑ y : DNARead L, base5 L y * (pairZ5 hL d y * pairZ5 hL e y))
+      = ∑ i : Fin L, ∑ j : Fin L, ∑ y : DNARead L, base5 L y *
+          (inc5 (y i) * inc5 (y (shiftFin hL d i)) * inc5 (y j) *
+            inc5 (y (shiftFin hL e j))) := by
+        rw [Finset.sum_congr rfl (fun y _ => hterm y), Finset.sum_comm]
+        apply Finset.sum_congr rfl
+        intro i _
+        exact Finset.sum_comm
+    _ = ∑ i : Fin L, ∑ j : Fin L,
+          (if (i = j ∧ shiftFin hL d i = shiftFin hL e j) ∨
+              (i = shiftFin hL e j ∧ shiftFin hL d i = j) then v5 ^ 2 else 0) := by
+        apply Finset.sum_congr rfl
+        intro i _
+        apply Finset.sum_congr rfl
+        intro j _
+        exact quadZ5_expect (Ne.symm (shiftFin_ne_self hL hd0 hdL i))
+          (Ne.symm (shiftFin_ne_self hL he0 heL j))
+/-- `E[(U_d)^2] = L v5^2`. -/
+theorem pairZ5_sq_expect {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (h2d : 2 * d < L) :
+    (∑ y : DNARead L, base5 L y * (pairZ5 hL d y) ^ 2) = (L : ℝ) * v5 ^ 2 := by
+  classical
+  have hmul := pairZ5_mul_expect hL hd0 hdL hd0 hdL (e := d)
+  have hterm : ∀ i j : Fin L,
+      (if (i = j ∧ shiftFin hL d i = shiftFin hL d j) ∨
+          (i = shiftFin hL d j ∧ shiftFin hL d i = j) then v5 ^ 2 else 0) =
+        if j = i then v5 ^ 2 else 0 := by
+    intro i j
+    by_cases hji : j = i
+    · subst hji
+      rw [if_pos (Or.inl ⟨rfl, rfl⟩), if_pos rfl]
+    · rw [if_neg hji, if_neg]
+      rintro (⟨hij, -⟩ | ⟨h1, h2⟩)
+      · exact hji hij.symm
+      · exact shift_transpose_false hL (by omega : 0 < d + d)
+          (by omega : d + d < L) h1 h2
+  calc (∑ y : DNARead L, base5 L y * (pairZ5 hL d y) ^ 2)
+      = ∑ i : Fin L, ∑ j : Fin L,
+          (if (i = j ∧ shiftFin hL d i = shiftFin hL d j) ∨
+              (i = shiftFin hL d j ∧ shiftFin hL d i = j) then v5 ^ 2 else 0) := by
+        rw [← hmul]
+        apply Finset.sum_congr rfl
+        intro y _
+        rw [sq]
+    _ = ∑ _i : Fin L, v5 ^ 2 := by
+        apply Finset.sum_congr rfl
+        intro i _
+        rw [Finset.sum_congr rfl (fun j _ => hterm i j)]
+        simp
+    _ = (L : ℝ) * v5 ^ 2 := by
+        simp [Finset.sum_const, nsmul_eq_mul]
+
+/-- `E[U_d U_e] = 0` for `d != e` (pair sets for distinct spacings in
+`1..(L-1)/2` are disjoint; the transposed case would force `d + e ≡ 0`). -/
+theorem pairZ5_cross_expect {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (he0 : e ≠ 0) (heL : e < L) (hne : d ≠ e) (hsum : d + e < L) :
+    (∑ y : DNARead L, base5 L y * (pairZ5 hL d y * pairZ5 hL e y)) = 0 := by
+  classical
+  rw [pairZ5_mul_expect hL hd0 hdL he0 heL]
+  apply Finset.sum_eq_zero
+  intro i _
+  apply Finset.sum_eq_zero
+  intro j _
+  rw [if_neg]
+  rintro (⟨hij, hsh⟩ | ⟨h1, h2⟩)
+  · subst hij
+    exact hne (eq_of_shiftFin_eq hL hdL heL hsh)
+  · exact shift_transpose_false hL (by omega) hsum h1 h2
+
 end AssemblyP1.Noisy5TwoDefectLower
