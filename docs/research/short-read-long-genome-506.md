@@ -1,6 +1,12 @@
 # `R4` at fixed read length: a finite-candidate branch from the dense chain plus a coordinate certificate (#506)
 
-Status: **research note, partial result** (`X6'` at each fixed `L`), session
+Status: **research note, partial result** (`X6'` at each fixed `L`);
+**independently audited in `short-read-long-genome-audit-506.md` (`a8bb59b`):
+imports PASS with repairs; the 5K-candidate claim PASS; the union bound PASS
+only with the holdout repair (run the certificate on the ceil(n/2) reads not
+used for training, doubling `C0`); the verifier PASS with qualifications; the
+audit reads `C0(L)` as unbounded in `L`, so uniformity over `L < 400` (a
+finite range) is checked in a follow-up note**, session
 49, 2026-12-11, branch `research/506-s49-r4short-20261211`, base
 `origin/optimal-noisy` at `0e88b676`. No Lean formalization, no manuscript
 claim, no milestone completion. Milestone 2 remains open, because `X7'`-`X10'`
