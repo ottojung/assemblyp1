@@ -308,6 +308,8 @@ are primitive and in different rotation classes. Hence:
   `L <= 7`);
 - the **smallest separating order** for this pair is 4 (order 3 fails, order
   4 works);
+- this pair also has non-integral phase ratios (at `k = 3, 9`), so the two
+  refutations of §2 and §4 are not independent phenomena;
 - up to `L = 12` every triple collision in the binary census is already
   separated by order 4; a pair surviving order 4 was not found.
 
@@ -420,6 +422,7 @@ exact arithmetic). Recorded output 2026-12-11:
 [ok] L=12: the pair is a pair collision, primitive, not rotations
 [ok] L=12: the pair has identical triple counts for every offsets/pattern
 [ok] L=12: the pair is separated by the quadruple moment at offsets (1,2,4): pattern 0000: 1 vs 0
+[ok] L=12: the triple-collision pair also has non-integral phase ratios: k in [3, 9]
 [ok] binary census L=6..12: first pair-class triple collision at L=12
 [ok] binary census L=6..12: every triple collision is separated by order 4
 [ok] DNA census L=4..7: no pair-class triple collision

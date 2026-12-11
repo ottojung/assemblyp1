@@ -310,6 +310,13 @@ q2 = quad_counts(S12b, (1, 2, 4))
 check("L=12: the pair is separated by the quadruple moment at offsets (1,2,4)",
       q1 != q2,
       f"pattern 0000: {q1.get((0, 0, 0, 0), 0)} vs {q2.get((0, 0, 0, 0), 0)}")
+nonint12 = []
+for k in range(1, 12):
+    e = phase(S12, S12b, 12, k, 2)
+    if e is not None and not is_integral(e):
+        nonint12.append(k)
+check("L=12: the triple-collision pair also has non-integral phase ratios",
+      nonint12 != [], f"k in {nonint12}")
 
 # first binary triple collision; no binary quadruple collision through L=12
 first_triple = None
