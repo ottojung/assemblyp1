@@ -2,16 +2,17 @@
 // Acceptance tests for the AssemblyP1 GitHub Pages portal and decks (board #252).
 //
 // Usage:
-//   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url https://ottojung.github.io/assemblyp1/] [--shots DIR] [--require-paper]
+//   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
-// Live checks require the portal's PDF. For a local full-site check, copy the
-// built PDF into dist/ and pass --require-paper.
+// Live checks require the portal's PDF and its build record. For a local
+// full-site check, put both in dist/ and pass --require-paper.
 //
 // Requires chromedriver and chromium on PATH (started automatically if down).
 
 import { execSync, spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
   existsSync,
   mkdirSync,
@@ -36,7 +37,11 @@ function argValue(flag) {
 }
 const distDir = resolve(argValue('--dist') ?? join(here, '..', 'slides', 'dist'))
 const liveUrl = argValue('--url')?.replace(/\/+$/, '')
-const requirePaper = Boolean(liveUrl) || args.includes('--require-paper')
+const expectedCommit = argValue('--expected-commit')
+if (args.includes('--expected-commit') && !/^[0-9a-f]{40}$/.test(expectedCommit ?? '')) {
+  throw new Error('--expected-commit requires a full lowercase Git commit SHA')
+}
+const requirePaper = Boolean(liveUrl || expectedCommit) || args.includes('--require-paper')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
 const deckTitles = {
@@ -327,6 +332,9 @@ async function browserChecks(base) {
           && /%%EOF\s*$/.test(body.subarray(-1024).toString())
         check('root: white paper URL serves a complete PDF', isPdf && validFile,
           `HTTP ${response.status}, ${type ?? 'missing Content-Type'}, ${body?.length ?? 0} bytes`)
+        if (isPdf && validFile) {
+          await checkPaperBuildRecord(base, body)
+        }
       } catch (error) {
         check('root: white paper URL serves a complete PDF', false, error.message)
       }
@@ -510,6 +518,33 @@ async function browserChecks(base) {
         /* ignore */
       }
     }
+  }
+}
+
+async function checkPaperBuildRecord(base, pdf) {
+  const description = 'root: white paper matches its published build record'
+  try {
+    const response = await fetch(`${base}/assemblyp1-white-paper.json`, {
+      redirect: 'error',
+      signal: AbortSignal.timeout(15000),
+    })
+    if (!response.ok) {
+      await response.body?.cancel()
+      throw new Error(`build record returned HTTP ${response.status}`)
+    }
+    const record = await response.json()
+    if (typeof record?.commit !== 'string' || !/^[0-9a-f]{40}$/.test(record.commit)
+      || typeof record.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.sha256)) {
+      throw new Error('build record must contain a full Git commit and SHA-256 checksum')
+    }
+    if (expectedCommit && record.commit !== expectedCommit) {
+      throw new Error(`source commit ${record.commit}, expected ${expectedCommit}`)
+    }
+    const actualChecksum = createHash('sha256').update(pdf).digest('hex')
+    check(description, actualChecksum === record.sha256,
+      `commit ${record.commit}, PDF ${actualChecksum}, record ${record.sha256}`)
+  } catch (error) {
+    check(description, false, error.message)
   }
 }
 

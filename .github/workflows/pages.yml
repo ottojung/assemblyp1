@@ -60,6 +60,7 @@ jobs:
           set -euo pipefail
           test "$(head -c 5 downloaded-paper/main.pdf)" = '%PDF-'
           cp downloaded-paper/main.pdf slides/dist/assemblyp1-white-paper.pdf
+          cp downloaded-paper/assemblyp1-white-paper.json slides/dist/
           test -s slides/dist/assemblyp1-white-paper.pdf
 
       - name: Run browser acceptance against the built site
@@ -74,7 +75,7 @@ jobs:
           export CHROME_BIN
           args=(--shots "$RUNNER_TEMP/assemblyp1-pages-acceptance")
           if [[ "$EVENT_NAME" != pull_request ]]; then
-            args+=(--require-paper)
+            args+=(--require-paper --expected-commit "$GITHUB_SHA")
           fi
           node scripts/acceptance-pages.mjs "${args[@]}"
 
