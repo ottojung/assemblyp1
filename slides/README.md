@@ -103,6 +103,16 @@ npm run dev:biologists
 `npm ci` (not `npm install`) for reproducible installs; only run
 `npm install` when you intentionally change `package.json`.
 
+To run the pull request check for the rehearsal subpath, start an isolated
+biologists' preview and run browser acceptance against it. Use matching
+Chromium and ChromeDriver versions.
+
+```sh
+# From the repository root, in separate terminals:
+(cd slides && ./node_modules/.bin/slidev biologists.md --base /dev/assembly/ --port 3030)
+node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/
+```
+
 ## Build
 
 ```sh

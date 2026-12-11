@@ -4,6 +4,7 @@
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
 //   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE] [--expected-site-checksums CHECKSUMS]
+//   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
@@ -38,6 +39,10 @@ function argValue(flag) {
 }
 const distDir = resolve(argValue('--dist') ?? join(here, '..', 'slides', 'dist'))
 const liveUrl = argValue('--url')?.replace(/\/+$/, '')
+const previewUrl = argValue('--preview-url')?.replace(/\/+$/, '')
+if (args.includes('--preview-url') && (!previewUrl || liveUrl || args.includes('--paper-only'))) {
+  throw new Error('--preview-url requires a Slidev development URL and runs on its own')
+}
 const expectedCommit = argValue('--expected-commit')
 if (args.includes('--expected-commit') && !/^[0-9a-f]{40}$/.test(expectedCommit ?? '')) {
   throw new Error('--expected-commit requires a full lowercase Git commit SHA')
@@ -239,7 +244,6 @@ async function withChromedriver(fn) {
 // ---------------------------------------------------------------- browser checks
 async function browserChecks(base, driverUrl) {
   console.log(`\n== browser acceptance (${base}) ==`)
-  mkdirSync(shotsDir, { recursive: true })
 
   let sid = null
   const call = async (method, path, body) => {
@@ -310,8 +314,80 @@ async function browserChecks(base, driverUrl) {
     return messages.filter(({ source }) => source === 'javascript').map(({ message }) => message)
   }
 
+  const visibleNote = () => sh(
+    `const note = document.querySelector('.slidev-note')
+    if (!note?.getClientRects().length) return null
+    const content = note.innerText.trim()
+    return content && !/^No notes\\b/.test(content) ? content : null`,
+  )
+
+  async function waitFor(read, timeoutMs) {
+    const deadline = performance.now() + timeoutMs
+    do {
+      const value = await read()
+      if (value) return value
+      await sleep(200)
+    } while (performance.now() < deadline)
+    return null
+  }
+
+  async function checkPreview() {
+    const basePath = new URL(base).pathname
+    if (basePath === '/') throw new Error('Slidev preview must run under a non-root base path')
+
+    const presenter = await call('GET', `/session/${sid}/window`)
+    const { handle: viewer } = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
+    const switchTo = (handle) => call('POST', `/session/${sid}/window`, { handle })
+    const currentSlide = (slide) => sh(`return window.__slidev__?.nav.currentSlideNo === ${slide}`)
+
+    await switchTo(viewer)
+    await goto(`${base}/#/1`, 0)
+    const viewerReady = await waitFor(() => currentSlide(1), 30000)
+    check('preview: audience tab starts on slide one', Boolean(viewerReady))
+    if (!viewerReady) return
+
+    await switchTo(presenter)
+    await goto(`${base}/#/presenter/1`, 0)
+    const firstNote = await waitFor(visibleNote, 30000)
+    check('preview: first presenter note is visible', Boolean(firstNote))
+    if (!firstNote) return
+
+    await sh('performance.clearResourceTimings()')
+    await key(ARROW_RIGHT)
+    const secondNote = await waitFor(async () => {
+      const note = await visibleNote()
+      return note !== firstNote && note
+    }, 10000)
+    check('preview: advancing reveals the next presenter note', Boolean(secondNote))
+
+    const navRequests = () => sh(String.raw`
+      return performance.getEntriesByType('resource')
+        .filter((entry) => entry.initiatorType === 'fetch')
+        .map((entry) => ({ path: new URL(entry.name).pathname, status: entry.responseStatus }))
+        .filter(({ path }) => /\/@server-(reactive|ref)\/nav$/.test(path))
+    `)
+    const expectedPaths = [`${basePath}/@server-reactive/nav`, `${basePath}/@server-ref/nav`]
+    const sync = await waitFor(async () => {
+      const requests = await navRequests()
+      return requests.some(({ path, status }) => expectedPaths.includes(path) && status === 200)
+    }, 10000)
+    const requests = await navRequests()
+    check('preview: navigation sync succeeds under the preview base',
+      Boolean(sync) && requests.every(({ path }) => expectedPaths.includes(path)),
+      JSON.stringify(requests))
+
+    await switchTo(viewer)
+    const audienceAdvanced = await waitFor(() => currentSlide(2), 10000)
+    check('preview: audience tab follows presenter to slide two', Boolean(audienceAdvanced))
+  }
+
   try {
     await newSession()
+    if (previewUrl) {
+      await checkPreview()
+      return
+    }
+    mkdirSync(shotsDir, { recursive: true })
 
     // ---------- root: structure, metadata, click/tap paths
     await goto(`${base}/`)
@@ -433,12 +509,6 @@ async function browserChecks(base, driverUrl) {
       const ptitle = await sh('return document.title')
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
       if (label === 'biologists') {
-        const visibleNote = () => sh(
-          `const note = document.querySelector('.slidev-note')
-          if (!note?.getClientRects().length) return null
-          const content = note.innerText.trim()
-          return content && !/^No notes\\b/.test(content) ? content : null`,
-        )
         const firstNote = await visibleNote()
         check('deck biologists: first speaker note is visible in presenter mode', Boolean(firstNote))
         await goto(`${base}${path}#/presenter/2`, 1600)
@@ -705,8 +775,8 @@ if (paperOnly) {
     checkPaperDownloads(liveUrl, query),
     expectedSiteChecksums && checkPublishedSite(liveUrl, query),
   ])
-} else if (liveUrl) {
-  await withChromedriver((driverUrl) => browserChecks(liveUrl, driverUrl))
+} else if (liveUrl || previewUrl) {
+  await withChromedriver((driverUrl) => browserChecks(liveUrl ?? previewUrl, driverUrl))
 } else {
   staticChecks()
   if (failures > 0) {

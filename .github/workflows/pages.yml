@@ -49,6 +49,30 @@ jobs:
         working-directory: slides
         run: npm ci
 
+      - name: Check presenter navigation under the development base path
+        if: github.event_name == 'pull_request'
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$CHROMEWEBDRIVER:$PATH"
+          CHROME_BIN="$(command -v google-chrome)"
+          export CHROME_BIN
+          preview_url=http://localhost:3030/dev/assembly/
+          preview_log="$RUNNER_TEMP/assemblyp1-slidev-preview.log"
+          (cd slides && exec ./node_modules/.bin/slidev biologists.md --port 3030 --base /dev/assembly/) >"$preview_log" 2>&1 &
+          preview_pid=$!
+          cleanup() {
+            local status=$?
+            kill "$preview_pid" 2>/dev/null || true
+            wait "$preview_pid" 2>/dev/null || true
+            if (( status != 0 )); then cat "$preview_log"; fi
+          }
+          trap cleanup EXIT
+          curl --fail --silent --output /dev/null --retry 30 \
+            --retry-connrefused --retry-delay 1 --max-time 5 "$preview_url"
+          node scripts/acceptance-pages.mjs --preview-url "$preview_url"
+
       - name: Build both decks and the portal, then validate the output
         working-directory: slides
         run: npm run build
