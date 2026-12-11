@@ -46,14 +46,25 @@ def U_ceiling(n: int, L: int, t: int, G: int) -> int:
     return lo
 
 
-def regime(h: int, L: int, K: int) -> int:
+def K4_exact(L: int, K: int) -> int:
+    """max(64K, least h with h^4 >= 4^L * K * L): the dense-prefix threshold."""
+    target = 4**L * K * L
+    h = math.isqrt(math.isqrt(target))
+    while h**4 < target:
+        h += 1
+    while h > 1 and (h - 1) ** 4 >= target:
+        h -= 1
+    return max(64 * K, h)
+
+
+def regime(h: int, L: int, K: int, K4: int) -> int:
     if h == L:
         return 0
     if 5 * h < 6 * L:
         return 1
     if h < K:
         return 2
-    if h < 64 * K:
+    if h < K4:
         return 3
     return 4
 
@@ -62,40 +73,49 @@ def main() -> int:
     # ---- 1. ordering of the regime thresholds --------------------------------
     print("[1] regime thresholds")
     Ks = {}
+    K4s = {}
     for L in range(2, 401):
         K = K_exact(L)
         Ks[L] = K
+        K4 = K4_exact(L, K)
+        K4s[L] = K4
         check(K > L, f"K>L at L={L}")
         check(5 * K >= 6 * L, f"5K>=6L at L={L}")
         check(5 * L < 6 * L, f"L<6L/5 at L={L}")
         check(64 * K > K, f"64K>K at L={L}")
+        check(K < K4, f"K<K4 at L={L}")
+        check(K4 >= 64 * K, f"K4>=64K at L={L}")
+        check(K4**4 >= 4**L * K * L, f"K4^4>=DKL at L={L}")
+        check(K4 == 64 * K or (K4 - 1) ** 4 < 4**L * K * L,
+              f"K4 minimal at L={L}")
         # exact minimality of K: (K-1)^2 3136^L < L^2 3307^L <= K^2 3136^L
         target = L * L * pow(3307, L)
         den = pow(3136, L)
         check((K - 1) * (K - 1) * den < target <= K * K * den,
               f"K minimal at L={L}")
-    print(f"    L=2..400: L < 6L/5 <= K < 64K, K exact")
+    print(f"    L=2..400: L < 6L/5 <= K < K4=max(64K,ceil((DKL)^(1/4))), exact")
 
     # ---- 2. partition and boundary assignments ------------------------------
     print("[2] regime partition and boundaries")
     for L in range(2, 401):
         K = Ks[L]
+        K4 = K4s[L]
         boundary_floor = (6 * L) // 5
         points = set()
         for h in range(L, L + 7):
             points.add(h)
-        for centre in (boundary_floor, K, 64 * K):
+        for centre in (boundary_floor, K, K4):
             for h in range(max(L, centre - 2), centre + 3):
                 points.add(h)
         for h in points:
-            r = regime(h, L, K)
+            r = regime(h, L, K, K4)
             # independent predicate count (R0 and R1 are disjoint by h>L)
             preds = [
                 h == L,
                 h > L and 5 * h < 6 * L,
                 5 * h >= 6 * L and h < K,
-                K <= h < 64 * K,
-                h >= 64 * K,
+                K <= h < K4,
+                h >= K4,
             ]
             check(sum(preds) == 1, f"unique regime at L={L},h={h}")
             check(preds[r], f"regime function agrees at L={L},h={h}")
@@ -110,11 +130,12 @@ def main() -> int:
                 expected = 2
             else:
                 expected = 3
-            check(regime(h, L, K) == expected, f"6L/5 boundary at L={L}")
+            check(regime(h, L, K, K4) == expected, f"6L/5 boundary at L={L}")
             check((h == K) == (6 * L // 5 == K and 5 * h == 6 * L),
                   f"6L/5=K coincidence at L={L}")
-        check(regime(K, L, K) == 3, f"K boundary at L={L}")
-        check(regime(64 * K, L, K) == 4, f"64K boundary at L={L}")
+        check(regime(K, L, K, K4) == 3, f"K boundary at L={L}")
+        check(regime(K4, L, K, K4) == 4, f"K4 boundary at L={L}")
+        check(regime(K4 - 1, L, K, K4) == 3, f"K4-1 boundary at L={L}")
     print("    every boundary point assigned exactly once")
 
     # ---- 3. dispatch --------------------------------------------------------
@@ -188,6 +209,7 @@ def main() -> int:
                   f"#550 (D2) at L={L}")
         else:
             check(h >= 64 * K, f"de Bruijn >=64K at L={L}")
+            check(h >= K4s[L], f"de Bruijn >=K4 at L={L}")
             check(h**4 >= D * K * K, f"h^4>=D K^2 at L={L}")
             check(h**4 >= D * K * L, f"h^4>=D K L at L={L}")
         check(5 * h >= 6 * L, f"de Bruijn not near-full at L={L}")
@@ -203,6 +225,7 @@ def main() -> int:
     print("[7] regime width counts")
     for L in (30, 100):
         K = Ks[L]
+        K4 = K4s[L]
         n0 = 1
         n1 = 0
         h = L + 1
@@ -214,13 +237,13 @@ def main() -> int:
         while h < K:
             n2 += 1
             h += 1
-        n3 = 64 * K - K
-        print(f"    L={L}, K={K}: R0={n0}, R1={n1}, R2={n2}, R3={n3}, R4=infinite")
+        n3 = K4 - K
+        print(f"    L={L}, K={K}, K4={K4}: R0={n0}, R1={n1}, R2={n2}, R3={n3}, R4=infinite")
         check(n1 == len([x for x in range(L + 1, 6 * L) if 5 * x < 6 * L]),
               f"R1 count at L={L}")
         check(n2 == len([x for x in range(max(L, (6 * L + 4) // 5), K)]),
               f"R2 count at L={L}")
-        check(n3 == len(range(K, 64 * K)), f"R3 count at L={L}")
+        check(n3 == len(range(K, K4)), f"R3 count at L={L}")
 
     print(f"OK: {CHECKS} composition checks passed")
     return 0
