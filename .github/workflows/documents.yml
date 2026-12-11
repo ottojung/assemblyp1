@@ -25,12 +25,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set the PDF build timestamp from the source revision
-        shell: bash
-        run: |
-          source_epoch="$(git show -s --format=%ct HEAD)"
-          printf 'SOURCE_DATE_EPOCH=%s\n' "$source_epoch" >> "$GITHUB_ENV"
-
       # The archived guix-install-action@v1 downloaded a floating nightly from
       # ci.guix.gnu.org/search/latest, which repeatedly returned HTTP 502.
       # The version and checksum below are independently pinned; the matching
@@ -41,6 +35,16 @@ jobs:
 
       - name: Test Lean source-link locator
         run: python3 paper/test-proof-links.py
+
+      - name: Set the PDF build timestamp and paper edition
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_epoch="$(git show -s --format=%ct HEAD)"
+          printf 'SOURCE_DATE_EPOCH=%s\n' "$source_epoch" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF" == refs/tags/paper-v* ]]; then
+            printf 'ASSEMBLYP1_PAPER_TAG=%s\n' "$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+          fi
 
       - name: Package standalone arXiv LaTeX sources
         run: python3 paper/package-arxiv.py

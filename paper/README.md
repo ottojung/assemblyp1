@@ -83,6 +83,12 @@ The archive contains the exact manuscript inputs and proof links for the
 checked-out commit. Commit manuscript edits before packaging. The local
 PDF build below also works with manuscript drafts.
 
+Local builds use the label “Development revision” by default. To reproduce a
+versioned edition from a checkout, fetch the edition tag and set
+`ASSEMBLYP1_PAPER_TAG` to its name when packaging or building. The Documents
+workflow sets this variable for versioned tag builds. The tag must point to
+the commit being built.
+
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.
 arXiv handles the bibliography with Biber directly from references.bib;
 do not upload a generated PDF, auxiliary files, or a local Biber .bbl.

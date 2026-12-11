@@ -10,6 +10,7 @@ import argparse
 import json
 from datetime import datetime
 from itertools import groupby
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -147,6 +148,21 @@ def section_sources(revision: str | None) -> dict[Path, str]:
             for name in names.split("\0") if name.endswith(".tex")}
 
 
+def paper_edition(commit: str) -> str:
+    tag = os.environ.get("ASSEMBLYP1_PAPER_TAG")
+    if not tag:
+        return "Development revision"
+    if not re.fullmatch(r"paper-v[0-9]+\.[0-9]+\.[0-9]+", tag):
+        raise ValueError(f"Unexpected paper edition tag: {tag}")
+    try:
+        target = git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}").strip()
+    except subprocess.CalledProcessError as error:
+        raise ValueError(f"Paper edition tag {tag} is unavailable; fetch the tag before building") from error
+    if target != commit:
+        raise ValueError(f"Paper edition tag {tag} must name the manuscript revision {commit}; found {target}")
+    return tag
+
+
 def generate(revision: str | None = None) -> tuple[str, str]:
     commit = revision if revision is not None else git("rev-parse", "HEAD").strip()
     if not re.fullmatch(r"[0-9a-f]{40}", commit):
@@ -173,10 +189,7 @@ def generate(revision: str | None = None) -> tuple[str, str]:
     mathlib = next(p["rev"] for p in manifest["packages"] if p["name"] == "mathlib")
     if not re.fullmatch(r"[0-9a-f]{40}", mathlib) or not re.fullmatch(r"[A-Za-z0-9.\-]+", lean):
         raise ValueError("Unexpected dependency metadata")
-    tags = [tag for tag in git("tag", "--points-at", commit).splitlines()
-            if re.fullmatch(r"paper-v[0-9]+\.[0-9]+\.[0-9]+", tag)]
-    version = ", ".join(tags) if tags else "Development revision"
-    lines += [r"\newcommand{\AssemblyPaperTag}{" + version + "}",
+    lines += [r"\newcommand{\AssemblyPaperTag}{" + paper_edition(commit) + "}",
               r"\newcommand{\AssemblyRevisionDate}{" + revision_date + "}",
               r"\newcommand{\AssemblyCommitURL}{https://github.com/ottojung/assemblyp1/commit/" + commit + "}",
               r"\newcommand{\AssemblyLeanToolchain}{" + lean + "}",
