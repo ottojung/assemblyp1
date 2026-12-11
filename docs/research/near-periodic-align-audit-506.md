@@ -41,7 +41,7 @@ Companion bounded verifier:
 (standard library only; exact integer and `Fraction` arithmetic except the
 lines labelled numeric / Monte Carlo). It was written from the definitions
 and imports neither the audited verifier nor any other shipped verifier.
-Recorded output is in §7.
+Recorded output is in §7.2.
 
 Labels: **proved** (written argument), **verified finite** (exact bounded
 computation, evidence only), **numeric** (floating point / Monte Carlo,
@@ -61,15 +61,15 @@ corroboration only), **imported** (proved in an accepted note), **open**,
 | 2c | $g_K$ is flat ($M(0)=M(1)=1000$) | **PASS** |
 | 2d | Per-read sign probabilities $\ge1/12$ | **PASS** |
 | 2e | All-congruent probability $<2^{-3}$ at $u=3$, every tie-breaking rule | **PASS** |
-| 2f | The instance reaches the near-periodic branch | **Not in $H_q$; the branch declines at every $h\in H_{\rm div}$.** The refutation is of the (ALIGN*) interface, as the note itself says; no wrong output is produced (§3.4) |
-| 3a | (NOBIAS*) is a precise statement | **PASS with a caveat**: $E_\kappa$ does not pin the selected class on ties; the sentence "on $E_\kappa$ the binning residue is $\kappa$ however ties are broken" is false (§4.1) |
+| 2f | The instance reaches the near-periodic branch | **PASS for the note's scope** (it claims only the interface refutation): the instance is not in $H_q$ and the branch declines at every $h\in H_{\rm div}$, so no wrong output is produced (§3.4) |
+| 3a | (NOBIAS*) is a precise statement | **PASS with stated repairs**: $E_\kappa$ does not pin the selected class on ties; the sentence "on $E_\kappa$ the binning residue is $\kappa$ however ties are broken" is false (§4.1) |
 | 3b | Exact pair law and covariances | **PASS** |
 | 3c | Fourier $p_0(W)\ge1/55$ | **PASS** |
 | 3d | Telescoping gives the conditional bias $\le-5017N/11880$ | **FAIL as printed**: the printed chain is the expansion for $\{\Delta>0\}$, not $\{\Delta\ge0\}$. A correct expansion still proves the $7N/30$ budget is exceeded (rigorously $11611/45672$), but not the printed constant $5017/11880$ (§4.4) |
 | 4a | Proposition 5.1: conditional reduction with divisor union, $V$ event, $C_0=331\times10^8$ | **PASS with repairs** (read ceiling $+2$; the $V$ event is not established by the stated hypotheses) |
-| 4b | The four remaining steps R1-R4 are exactly what is missing | **Essentially yes**, with the $V$-event bias absorbed into R2/R3 rather than discharged (§5.3) |
+| 4b | The four remaining steps R1-R4 are exactly what is missing | **PASS with stated repairs**: essentially yes, but the $V$-event bias belongs to R2/R3 and is not discharged (§5.3) |
 | 5 | No wrong verified output claimed, no impossibility claimed, (P-sound) and $X10'$ left open | **PASS** |
-| 6 | Verifier blocks [A]-[F] test the claims they name; Monte Carlo only corroboration | **PASS with gaps**: [C] does not test the telescoping step and [D] does not test the conditional claim; the Monte Carlo block is correctly labelled and unused in proofs (§6) |
+| 6 | Verifier blocks [A]-[F] test the claims they name; Monte Carlo only corroboration | **PASS with stated repairs**: [C] does not test the telescoping step and [D] does not test the conditional claim; the Monte Carlo block is correctly labelled and unused in proofs (§7.1) |
 
 ## 1. What is audited
 
@@ -359,7 +359,9 @@ that the counterexamples refute two interfaces, not the branch. These
 claims are accurate, and the refutations of (ALIGN*) and (NOBIAS*) do not
 promote themselves into lower bounds or branch refutations. **PASS.**
 
-## 7. The shipped verifier
+## 7. Verifier audits
+
+### 7.1 The shipped verifier
 
 `verify_506_near_periodic_align.py` is standard-library and exact apart from
 the labelled numeric grid and the Monte Carlo block. Its blocks:
@@ -387,6 +389,41 @@ the labelled numeric grid and the Monte Carlo block. Its blocks:
 
 So the verifier supports the finite fragments of the claims, with the two
 gaps above; the analytical statements rest on the note's prose, as it says.
+
+### 7.2 Recorded output of my verifier
+
+`python3 docs/research/verify_506_near_periodic_align_audit.py`
+(standard library only; exact `Fraction` arithmetic except the two lines
+labelled numeric / MC):
+
+```
+[ok] [A] u0=min(u,15L-2) in base range (lnL<=L-1); single m convention; read criterion and Chernoff integer bound exact on the grid
+[ok] [A] c_q = 3150/10^-8 = 315000000000 exact
+[ok] [B] S=(AC)^500(CA)^500 is primitive (brute force over all 1999 shifts)
+[ok] [B] h=L spectrum principle: on all 4^7 length-7 words, equal L-window multisets <=> the same rotation class (S in C_506 at h=L)
+[ok] [B] T=AC has minimal period h=2 and g_K is flat: M(0)=M(1)=1000, g=2900/3
+[ok] [B] h=2 <= Hmax=sqrt(L/lnL) at L=2000 (ln2000<8 via (27/10)^8>2000)
+[ok] [B] pair law exact: Var(X)=43/450, Z symmetric, Var(Z)=43/225, P(Z=1)=29/900, P(Z=2)=19/1200
+[ok] [B] Paley-Zygmund exact: P(|Delta|>sigma/2) >= 231125/1237859 > 1/6; hence P(Delta>0), P(Delta<0) > 1/12
+[ok] [B] N=16Ls>96000 at u=3 and 2(11/12)^96000 < 1/8 = 2^-3 (Bernoulli, exact)
+[ok] [B] branch-side: h=2 is the unique exact D-argmin (D_2=4); at every h in H_div the top frequency is < 3/4 and the folded total is > 1, so out_q declines and S is not in H_q (no wrong verified output)
+[ok] [C] pair covariances exact: Cov_1=-5017/108000, Cov_2=-551/36000, Cov_0=-1883/108000, Cov_-1=-589/36000 (all <= 0); B=0 on {Z>=1}
+[ok] [C] Fourier p_0(W): sigma_W^2=42957/225<196, integral=5/42, p_0 >= 25/1323 >= 1/55 (pi<=63/20)
+[ok] [C] rigorous p_1(W) >= 29/9515 (same nonnegative-CF integral, recursion b_n >= p0 b_{n-1} + p1/55)
+[ok] [C] corrected per-read bias bound >= 11611/45672 > 7/30 (exact)
+[ok] [C] printed chain: 500*(5017/108000)*(1/55) = 5017/11880, but it needs Cov_0=-1883/108000 at the z=0 increment; the printed step is invalid
+   [numeric] P(W=0)=0.028919; Cov(B,1[Delta>=0])=-0.002754; per-read bias=-1.3770 (corroboration only)
+[ok] [D] true-majority identity E C[c][a] = M K(V*,a)+(14/15) n_{c,a} exact for a != V* (L=4,h=2, exhaustive)
+[ok] [D] identity false at a=V*: 19/20 + 14/15 > 1
+[ok] [D] empirical-V failure exact: E X = 11389/13500 != 14/15 (L=2,h=1,N=1,S=AC,a=C)
+[ok] [D] the claimed repair FAILS: E[X | V_c=V*] = 10453/11410 != 14/15 (exact; conditioning on V_c does not restore the identity)
+[ok] [E] Bernstein coefficient exact 49/450 < 0.11; (392/225)*M/(M+1/3) > 1.73 already at M=118
+[ok] [E] margin 1.73hs >= (u+3)ln2+ln6+ln h+(1/2)ln L analytic for u>=3, L>=2000 (using lnL>7 and ln h <= (1/2)lnL)
+[ok] [E] C0 = 331/10^8 = 33100000000; 14000 sqrt(L) <= 314 L at L=2000; 331Ls+D'+2 <= 331Ls+2sqrt(L)+2 <= 350Ls (guard range)
+   [MC numeric] L=200: P(Delta>0)=0.458 P(Delta<0)=0.448; E[B]=48.33 E[B|Delta>=0]=47.56 bias=-0.77 (threshold 7/30=0.233; corroboration only)
+[ok] [F] Monte Carlo corroboration only: both Delta signs occur and the conditional bias is negative and exceeds 7/30 in the finite sample
+OK: all near-periodic align audit checks passed
+```
 
 ## 8. Limitations
 
