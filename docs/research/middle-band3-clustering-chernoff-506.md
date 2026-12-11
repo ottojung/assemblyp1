@@ -430,17 +430,19 @@ and letting `N -> infinity` gives the claim. ∎
 
 ### 5.2 The separation
 
-**Theorem 5.3** (Chernoff separation from `(MIX)`; proved here). Let `S`
-be an m-sequence truth of length `h <= B`, and `T` a primitive circular
-word of length `h' <= B`, not a rotation of `S`, with
-`pi_T != pi_S` and `(MIX_T)` at constant `C_T >= 1`. Then, with
-`C = max(2, C_T)`,
+**Theorem 5.3** (Chernoff separation from `(MIX)`; proved here). Let
+`S, T` be circular words of lengths `h, h' <= B` with `pi_T != pi_S`, and
+suppose `(MIX_S)` and `(MIX_T)` hold with constants `C_S, C_T >= 1`. Put
+`C = max(C_S, C_T)`. Then
 
     C(q_S,q_T) >= 49 L / ( (7200 + 8640 C) B^4 ).
 
-*Proof.* By Lemma 6.2 of `three-stage-middle-band-506.md` (`98b4829` on
-`research/506-s49-midband2-20261211`, audited PASS), `(MIX)` holds for the
-m-sequence read law with `C_S <= 2`. Take `delta = pi_S - pi_T`,
+In particular, for an m-sequence truth `S` (`C_S <= 2` by Lemma 6.2 of
+`three-stage-middle-band-506.md`, `98b4829` on
+`research/506-s49-midband2-20261211`, audited PASS) and `T` with
+`(MIX_T)` at `C_T`, the constant is `49/(7200+8640 max(2,C_T))`.
+
+*Proof.* Take `delta = pi_S - pi_T`,
 `u = K delta / ||K delta||_inf`. Then
 `||K delta||_1 >= lambda ||delta||_2 >= lambda ||delta||_1/2 >= lambda/B^2`
 (since `||delta||_1 >= 2/(hh') >= 2/B^2` for distinct compositions), and
