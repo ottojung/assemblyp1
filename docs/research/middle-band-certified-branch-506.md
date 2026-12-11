@@ -198,7 +198,8 @@ Take the family of Lemma 3.1 with `k` so large that `h_k >= 8 l n 2^t`. For
 For `t >= 3` the right-hand side is at least `11/16`, which exceeds `2^-t`
 (at `t = 3`, `11/16 > 1/8`). On the event `A` the branch returns a verified
 certificate for a rotation of `g`, and `S_k` is not a rotation of `g` because
-`h_k != h_g` for `k >= 2`. So clause 1 fails at `S_k`. ∎
+`h_k > h_g` for every `k >= 1` (`h_k = k h_g + l - 1` and `l >= 2`). So
+clause 1 fails at `S_k`. ∎
 
 **Corollary 3.4 (`X8` as stated has no certified branch, modulo the graph
 step).** `W_band` is nonempty and every truth in it has a simple spectrum.
@@ -309,8 +310,9 @@ at most `L log 60`. Hoeffding gives, for any one-read law `q`,
 Under `q_g` this is the two-sided error. Under `q_S` the assumed shift gives
 `P_qS[T >= E_qg s_g - 1/8] <= P_qS[T >= E_qS s_g + 1/8]`, bounded by the same
 exponential. Finally `n >= C c_B B^4 t/L >= L^3 t` (because `B >= |S| >= L`),
-so the exponent is at least `t L/(32 (log 60)^2) >= t` for
-`L >= 32 (log 60)^2 ~ 538`. ∎
+so the exponent is at least `t L/(32 (ln 60)^2)`. For
+`L >= 128 (ln 60)^2 ~ 2150` it is at least `4t`, and the total error
+`3 exp(-4t) <= 2^-t`. ∎
 
 **Remark 5.5 (what remains).**
 
