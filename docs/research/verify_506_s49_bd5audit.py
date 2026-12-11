@@ -130,7 +130,9 @@ def check_period_inequalities():
     """Exhaustive binary small L, plus ternary small L, all p|L, r<=M/4."""
     checked = 0
     fold_checked = 0
+    ranges = []
     for alphabet, maxL in (("AC", 12), ("ACG", 7)):
+        ranges.append(f"{'binary' if alphabet == 'AC' else 'ternary'} L<={maxL}")
         for L in range(2, maxL + 1):
             for p in [d for d in range(1, L // 2 + 1) if L % d == 0]:
                 M = L // p
@@ -176,7 +178,7 @@ def check_period_inequalities():
                                 fold_checked += 1
                             checked += 1
     print(f"[ok] period inequalities (i)-(iii) and folding (iv): {checked} "
-          f"exact words checked (binary L<=14, ternary L<=8), "
+          f"exact words checked ({', '.join(ranges)}), "
           f"{fold_checked} folding instances")
 
 
@@ -212,8 +214,8 @@ def check_period_counterexamples():
     recon[9] = "A"  # the single defect: class 0 is CCC A, minority letter A
     assert "".join(recon) in rotations(S), ("".join(recon), S)
     print("[ok] p=1 representation non-uniqueness: L=12, C at 0,3,6 has "
-          "p=1,r=3 and p=3,r=1; the selection rule chooses h=3 (r_hat=1<3), "
-          "but the h=3 representation still reconstructs [S]")
+          "p=1,r=3 and p=3,r=1; the h=3 representation still reconstructs [S] "
+          "(h=3 is outside the range at L=12; the L=36 case below is in range)")
 
 
 def check_folding_formula():
@@ -310,22 +312,32 @@ def check_selection():
     assert not p_ge_2
 
     # Explicit in-range counterexample to 'the chosen candidate is p':
-    # L=400, p=2, W=AC, h=8, 49 defects in residue 1 mod 8 of letter A.
-    L, p, h = 400, 2, 8
+    # L=2000, p=2, W=AC, h=8, 249 defects in residue 1 mod 8 of letter A.
+    L, p, h = 2000, 2, 8
     W = "AC"
-    E = [1 + 8 * j for j in range(49)]
+    E = [1 + 8 * j for j in range(L // h - 1)]
     S = "".join("A" if x in E else W[x % p] for x in range(L))
     assert primitive_cyclic(S)
     assert len(E) <= L // (4 * p)
     cand, D = candidates_of(S)
-    assert h in cand and D[h] == 2 and D[p] == 98
+    assert h in cand and D[h] == 2 and D[p] == 498
     ok, rh, maj, per = validates(S, h)
     assert ok and rh == 1 and maj == "AAACACAC"
     assert h <= math.sqrt(L / math.log(L))
-    print(f"[ok] selection counterexample in range: L=400, p=2, r=49; "
-          f"h=8 is a candidate (D_8=2) and validates with r_hat=1 < 49, "
+    print(f"[ok] selection counterexample in range: L=2000, p=2, r=249; "
+          f"h=8 is a candidate (D_8=2) and validates with r_hat=1 < 249, "
           f"so the rule selects h=8, not p=2 (the h=8 representation still "
           f"determines [S] because r_hat=1)")
+    # Same construction with two leftover positions: r_hat=2, no [S].
+    E2 = [1 + 8 * j for j in range(L // h - 2)]
+    S2 = "".join("A" if x in E2 else W[x % p] for x in range(L))
+    assert primitive_cyclic(S2)
+    cand2, D2 = candidates_of(S2)
+    assert h in cand2 and D2[h] == 2
+    ok2, rh2, maj2, per2 = validates(S2, h)
+    assert ok2 and rh2 == 2
+    print(f"[ok] variant with r_hat=2: L=2000, p=2, r=248; h=8 validates "
+          f"with r_hat=2, so the selected residues do not determine [S]")
 
     # p=1 variant: L=36, W=A, h=3, nine C defects.
     L, p, h = 36, 1, 3
@@ -335,8 +347,9 @@ def check_selection():
     assert h in cand
     ok, rh, maj, per = validates(S, h)
     assert ok and rh == 3 and maj == "CAA"
-    print(f"[ok] p=1 variant: L=36, h=3 is a candidate and validates with "
-          f"r_hat=3 < r=9; the chosen word CAA is not a rotation of W=A")
+    print(f"[ok] p=1 variant (below L=2000): L=36, h=3 is a candidate and "
+          f"validates with r_hat=3 < r=9; the chosen word CAA is not a "
+          f"rotation of W=A")
 
 
 # ---------------------------------------------------------------- candidates
@@ -544,14 +557,16 @@ def check_folding_constants():
     v = Fraction(2)
     align_exp = m * m / (2 * (v + m / 3))
     assert align_exp == Fraction(1681, 4420)
-    # Lemma 3.3: with log 57 <= 81/20 the exponent is at least (rational) n/M.
+    # Lemma 3.3: with log 57 > 4 and log 57 <= 81/20, the exponent is at
+    # least (rational) n/M.
     lg = Fraction(81, 20)
-    s = Fraction(37, 10)  # 3.7 n, a lower bound on the mean
+    s = Fraction(56, 15)  # (14/15)*4, a lower bound on the mean
     v3 = lg * lg        # per observation variance bound / (n M)
     b3 = 2 * lg
     l3 = s * s / (2 * (v3 + b3 * s / 3))
     print(f"[ok] Bernstein exponents exact: bin {bin_exp} > 1/8; alignment "
-          f"{align_exp} > 0; defect LLR >= {float(l3):.4f} n/M")
+          f"{align_exp} > 0; defect LLR >= {float(l3):.4f} n/M "
+          f"(using log57>4 and log57<=81/20)")
 
     # Numeric (float): the single-bin majority bound p e^{-M/8} over the range.
     worst = (0.0, None)
