@@ -41,7 +41,8 @@ The current white paper is available as a
 The corresponding [arXiv-ready LaTeX source ZIP](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-arxiv-source.zip)
 contains only manuscript inputs, with main.tex at the archive root.
 The [release build record](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-white-paper.json)
-gives the exact source commit and SHA-256 checksums of both downloads.
+gives the exact source commit, PDF build timestamp, pdfTeX version, and
+SHA-256 checksums of both downloads.
 Compare `sha256` with the PDF's checksum and `source_zip_sha256` with the
 LaTeX ZIP's checksum.
 After each successful main build, the Documents workflow updates all three
@@ -87,8 +88,38 @@ arXiv handles the bibliography with Biber directly from references.bib;
 do not upload a generated PDF, auxiliary files, or a local Biber .bbl.
 Appendix C declares CC BY-SA 4.0.
 
-To compile a downloaded ZIP locally, extract it into a directory and run
-latexmk -pdf main.tex there (with pdfLaTeX and Biber installed).
+To compile a downloaded ZIP locally, extract it into a fresh directory and
+run `latexmk -pdf main.tex` there with pdfLaTeX and Biber installed.
+
+To reproduce the published bytes, download the ZIP and its corresponding build
+record into the same directory, then run the commands below with the TeX
+environment used for that release. The [Documents workflow](../.github/workflows/documents.yml)
+at the recorded commit pins the Guix binary by checksum and builds the
+[TeX manifest](manifest.scm). Use that Guix revision and a fresh profile.
+The commands check the pdfTeX version, the downloaded ZIP, and the rebuilt PDF.
+
+~~~sh
+set -eu
+record=assemblyp1-white-paper.json
+epoch=$(jq -er '.source_date_epoch | numbers' "$record")
+expected_pdftex=$(jq -er '.pdftex_version | strings' "$record")
+actual_pdftex=$(pdflatex --version | sed -n '1p')
+if [ "$actual_pdftex" != "$expected_pdftex" ]; then
+  printf 'Expected %s\nFound %s\n' "$expected_pdftex" "$actual_pdftex" >&2
+  exit 1
+fi
+zip_sha=$(jq -er '.source_zip_sha256 | strings' "$record")
+pdf_sha=$(jq -er '.sha256 | strings' "$record")
+printf '%s  %s\n' "$zip_sha" assemblyp1-arxiv-source.zip | sha256sum -c -
+source_dir=$(mktemp -d)
+unzip -q assemblyp1-arxiv-source.zip -d "$source_dir"
+(cd "$source_dir" && SOURCE_DATE_EPOCH="$epoch" latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
+printf '%s  %s\n' "$pdf_sha" "$source_dir/main.pdf" | sha256sum -c -
+~~~
+
+The `source_date_epoch` field is the source commit's committer timestamp in Unix
+seconds. For older records, obtain the timestamp with `git show -s --format=%ct COMMIT`
+and identify the toolchain in the Documents log.
 
 ## Local repository build
 
