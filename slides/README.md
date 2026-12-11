@@ -159,12 +159,11 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 
 CI runs Chromium acceptance before uploading the assembled Pages artifact.
 The suite follows the portal link to the biologists’ presenter view and checks
-that the first two slides show distinct speaker notes. It reloads the second
-presenter slide to check that the note survives a direct entry. It also resolves
-the portal's white paper link. On deployment builds it also checks that the
-served PDF matches the checksum recorded by the Documents job and that the
-record names the commit being deployed. Pull requests build only the portal
-and decks.
+that every slide shows speaker notes. It also checks that the first two notes
+are distinct and that the second note survives reloading its direct presenter
+URL. On deployment builds it checks the served PDF against the Documents job's
+checksum and verifies that the record names the commit being deployed. Pull
+requests build only the portal and decks.
 
 To run the suite after the slide build, install Chromium and matching
 ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository

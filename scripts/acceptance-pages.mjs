@@ -458,6 +458,24 @@ async function browserChecks(base) {
         await sh(`location.reload(); true`)
         await sleep(2600)
         check('deck biologists: presenter deep link retains its note after reload', Boolean(secondNote && await visibleNote() === secondNote))
+
+        const slideNumber = () => sh(String.raw`
+          const counter = document.querySelector('[aria-label="Slide number"]')
+          const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
+          return match ? { current: Number(match[1]), total: Number(match[2]) } : null
+        `)
+        const counter = await slideNumber()
+        const validCounter = counter?.current === 2 && counter.total >= 2
+        check('deck biologists: presenter exposes the deck length', validCounter, JSON.stringify(counter))
+        const missingNotes = []
+        for (let slide = 3; validCounter && slide <= counter.total; slide += 1) {
+          await goto(`${base}${path}#/presenter/${slide}`, 1600)
+          const position = await slideNumber()
+          if (position?.current !== slide || !await visibleNote()) missingNotes.push(slide)
+        }
+        check('deck biologists: remaining slides have visible speaker notes',
+          validCounter && missingNotes.length === 0,
+          missingNotes.length ? `slides ${missingNotes.join(', ')}` : '')
       }
       const pfailed = await failedResources()
       check(`deck ${label}: presenter mode no failed resources`, pfailed.length === 0, JSON.stringify(pfailed.slice(0, 4)))
