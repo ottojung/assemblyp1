@@ -1,6 +1,6 @@
 # Cross-length pair-correlation collision families at 5% (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11 UTC.
+Status: **independently reviewed analytical result (restricted scope)**, ChatGPT, 2026-12-11 UTC.
 This refutes a proposed pair-moment-only length certificate inside the
 exact primitive singleton-fibre benchmark. It is NOT a general
 computational lower bound, a uniform 5% impossibility result, or a
@@ -229,4 +229,9 @@ matrices arose in the session-46 structured-peeling packet after
 a census through length seven found no collisions. The present
 construction resolves that particular question negatively, not the
 milestone. A viable uniform length certificate must use additional
-information beyond pair marginals. Independent review is requested.
+information beyond pair marginals. Independent review of commit `532ef66` passed: base singleton DNA fibres,
+including the branching case, the stretching lemma, marginal equality, and
+the adaptive transcript argument were independently checked. The auditor
+also reran the verifier, confirmed the degree-three distinction, and
+checked the general stretching identity for marginal tuples. This is
+analytical review, not Lean verification or uniform milestone completion.
