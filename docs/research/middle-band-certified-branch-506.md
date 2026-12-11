@@ -13,7 +13,7 @@ negative form the packet allows. The audited middle-band estimator
 [middle-band4-c1-length-506.md](middle-band4-c1-length-506.md)) is correct on
 `WinSep(2/5-1/L)` truths and narrows the length on the `(C1)` sub-band, but the
 certified-branch interface of Definition 3.1 of the composition note requires
-something stronger: *all-input soundness for truths of any length*. Theorem 3.1
+something stronger: *all-input soundness for truths of any length*. Theorem 3.3
 below proves that this clause is **incompatible with completeness on any
 `WinSep` truth**, for every branch and every sample size, with unbounded
 computation. The obstruction is a pair of truths `g` and `S_k` whose read laws
@@ -104,12 +104,12 @@ Two quantifier remarks.
   below.
 * `C_506` has no length ceiling in the interface: `S` ranges over all
   primitive singleton-fibre words, in particular over all lengths. This is the
-  quantifier Theorem 3.1 exploits.
+  quantifier Theorem 3.3 exploits.
 
 ## 3. The obstruction
 
-The construction only needs one home-class truth with a simple spectrum and one
-short path in the de Bruijn graph.
+The construction only needs one home-class truth with a simple spectrum and a
+path in the de Bruijn graph.
 
 **Lemma 3.1 (near-collision family).** Let `L >= 2` and let `g` be a circular
 word with a simple spectrum and length `h_g`. Let `v` be a support vertex, `e`
@@ -149,7 +149,8 @@ sequence, and there is exactly one cyclic Euler ordering. A cyclic ordering of
 edge types determines one circular word, so the word fibre has exactly one
 rotation class.
 
-The spectrum has a count-one edge (every edge of `E` has multiplicity one).
+The spectrum has a count-one edge (every edge of `A` has multiplicity one,
+and `A` is nonempty).
 If the spelled word were `U^r` with `r >= 2`, every window count would be
 divisible by `r`, since the windows of `U^r` are `r` copies of the windows of one
 period. Contradiction. So `S_k` is primitive.
