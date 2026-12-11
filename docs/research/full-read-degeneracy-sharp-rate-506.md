@@ -474,5 +474,5 @@ checked symbolically/by hand; the rest are finite evidence.
   `2^L`-phase orbit), with the goal of proving `O(nL)` for all primitive
   truths; alternatively a sharp-rate parity deinterleaving algorithm for the
   balanced case.
-- **Branch and commit.** `research/506-s49-fulllength-20261211`; verifier
-  commit `6a91cd5`, note commit is the branch tip.
+- **Branch and commit.** `research/506-s49-fulllength-20261211` (branch tip
+  contains this note and the companion verifier).

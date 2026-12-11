@@ -389,6 +389,25 @@ for L in range(5, 11):
 check("two-defect spacing is the unique pair lag with one (C,C) pair", readout_ok)
 
 
+# ------------------- 9. pair statistics are strictly coarser than rotation
+def pair_signature(S):
+    L = len(S)
+    return tuple(
+        tuple(sum(1 for x in range(L) if S[x] == a and S[(x + d) % L] == b) for a in (0, 1) for b in (0, 1))
+        for d in range(L)
+    )
+
+
+groups = {}
+for S in product((0, 1), repeat=6):
+    groups.setdefault(pair_signature(S), set()).add(min(
+        tuple(S[(i + r) % 6] for i in range(6)) for r in range(6)))
+collisions = [v for v in groups.values() if len(v) > 1]
+check("L=6 binary: some pair-statistics class contains two rotation classes",
+      len(collisions) >= 1,
+      str(sorted(collisions[0])) if collisions else "")
+
+
 print()
 if FAIL:
     print(f"FAILED: {len(FAIL)} checks: {FAIL}")
