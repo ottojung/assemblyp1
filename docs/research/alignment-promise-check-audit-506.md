@@ -198,8 +198,9 @@ is a realization of $D(S)$; by rigidity $g\in[S]$, contrary to the
 hypothesis. Therefore
 $\{\text{accept a wrong }g\}\subseteq\{\widehat D\ne D(S)\}$, whose
 probability is at most $2^{-(u+1)}$ at $n_2$ and hence at
-$n\ge C_0N^*$ because $C_0N^*\ge1.75\cdot10^{12}\cdot10^{-8}L(u+\ln L)
-\ge n_2$ and the Bernstein tails decrease in $n$.
+$n\ge C_0N^*$: since $C_0N^*\ge2\cdot10^{12}\cdot10^{-8}L(u+\ln L)
+=20000L(u+\ln L)\ge14000L(u+1+\ln L)=n_2$ (using $u+\ln L\ge7/3$, true
+for $u\ge5$), and the Bernstein tails decrease in $n$.
 
 The read-dependence argument is correct. The containment is a pointwise
 statement on read outcomes: whatever function produced $g$ (the reads, the
@@ -220,9 +221,9 @@ $(S,B)$. The audited front end is explicitly $h=L$: `linear-time-full-read-decod
 §1.1 uses "because the read length equals the truth length, every read is a
 full noisy rotation of $S$; this is the only structural fact used below and
 it is special to the $B=L$ branch", and §2.1 circularizes each read on that
-basis. For $h>L$ the circularized-read estimator does not estimate the
-$h$-edge spectrum $D(S)$, so the exact-spectrum event used in the proof is
-not even the right target. `full-read-blocks-506.md` states the same
+basis. For $h>L$ the circularized-read estimator has total mass $L$ while
+$D(S)$ has mass $h$, so it is not the $h$-edge spectrum $D(S)$; the
+exact-spectrum event used in the proof is not even the right target. `full-read-blocks-506.md` states the same
 boundary explicitly: "Full (P-sound) over $C_{506}$ (including
 $\lvert S\rvert>L$) is open and is not claimed".
 
@@ -261,10 +262,10 @@ abstain. The note claims only the exhibited instance; that is correct.
 For $S=A^9BA^9CA^9D$ and $S'=A^9BA^9DA^9C$ ($L=30$), I recomputed:
 both primitive, $S'$ not a rotation of $S$, and the cyclic $9$-mer
 multisets are identical (this is Theorem B of the audited bldecode3 note,
-re-derived here). At $k_a=4$ both have maximum $W=18.428\ldots>3=L/10$, and
-neither is R1. Hence the rule "accept $g$ iff $D(g)=\widehat D$" would accept
-the wrong class $[S']$ on exact reads from $S$, while $V$'s R1 step prevents
-it. The $20$-class count also reproduces exactly.
+re-derived here). At $k_a=4$ both have maximum $W=4994/271=18.428\ldots>3=L/10$,
+and neither is R1. Hence the rule "accept $g$ iff $D(g)=\widehat D$" would
+accept the wrong class $[S']$ on exact reads from $S$, while $V$'s R1 step
+prevents it. The $20$-class count also reproduces exactly.
 
 ### 5.3 $A^{L-1}C$ and cross-batch stability
 
