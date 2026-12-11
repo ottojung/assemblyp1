@@ -185,4 +185,197 @@ theorem not_isRotation_twoDefect {L d e : ℕ} (hL : 0 < L)
     rw [hform] at hdk
     omega
 
+/-! ## Cyclic shifts on read positions -/
+
+/-- Cyclic shift of a read position by `d`. -/
+def shiftFin {L : ℕ} (hL : 0 < L) (d : ℕ) (i : Fin L) : Fin L :=
+  ⟨(i.val + d) % L, Nat.mod_lt _ hL⟩
+
+@[simp] theorem shiftFin_val {L : ℕ} (hL : 0 < L) (d : ℕ) (i : Fin L) :
+    (shiftFin hL d i).val = (i.val + d) % L := rfl
+
+/-- Modular negation of a read position (`i ↦ -i`). -/
+def negFin {L : ℕ} (hL : 0 < L) (t : Fin L) : Fin L :=
+  ⟨(L - t.val) % L, Nat.mod_lt _ hL⟩
+
+@[simp] theorem negFin_val {L : ℕ} (hL : 0 < L) (t : Fin L) :
+    (negFin hL t).val = (L - t.val) % L := rfl
+
+theorem negFin_involutive {L : ℕ} (hL : 0 < L) :
+    Function.Involutive (negFin hL) := by
+  intro t
+  apply Fin.ext
+  show (L - ((L - t.val) % L)) % L = t.val
+  have htL := t.isLt
+  by_cases ht : t.val = 0
+  · rw [ht]
+    simp [Nat.mod_self]
+  · have h1 : (L - t.val) % L = L - t.val := Nat.mod_eq_of_lt (by omega)
+    rw [h1]
+    have h2 : L - (L - t.val) = t.val := by omega
+    rw [h2]
+    exact Nat.mod_eq_of_lt htL
+
+/-- Shifting by a nonzero `d < L` moves every position. -/
+theorem shiftFin_ne_self {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (i : Fin L) : shiftFin hL d i ≠ i := by
+  intro h
+  have hval : (i.val + d) % L = i.val := congrArg Fin.val h
+  have hmod : i.val + d ≡ i.val [MOD L] := by
+    unfold Nat.ModEq
+    rw [Nat.mod_eq_of_lt i.isLt]
+    exact hval
+  have hmod2 : i.val + d ≡ i.val + 0 [MOD L] := by
+    rw [Nat.add_zero]
+    exact hmod
+  have hcan := Nat.ModEq.add_left_cancel' i.val hmod2
+  have hd0' : d % L = 0 := by
+    have htmp := hcan
+    unfold Nat.ModEq at htmp
+    simpa using htmp
+  rw [Nat.mod_eq_of_lt hdL] at hd0'
+  exact hd0 hd0'
+
+/-- A shift determines its amount (for amounts `< L`). -/
+theorem eq_of_shiftFin_eq {L d e : ℕ} (hL : 0 < L) (hdL : d < L) (heL : e < L)
+    {i : Fin L} (h : shiftFin hL d i = shiftFin hL e i) : d = e := by
+  have hval : (i.val + d) % L = (i.val + e) % L := congrArg Fin.val h
+  have hmod : i.val + d ≡ i.val + e [MOD L] := hval
+  have hcan := Nat.ModEq.add_left_cancel' i.val hmod
+  have : d % L = e % L := hcan
+  rwa [Nat.mod_eq_of_lt hdL, Nat.mod_eq_of_lt heL] at this
+
+theorem shiftFin_injective {L : ℕ} (hL : 0 < L) (d : ℕ) :
+    Function.Injective (shiftFin hL d) := by
+  intro a b h
+  have hval : (a.val + d) % L = (b.val + d) % L := congrArg Fin.val h
+  have hmod : a.val + d ≡ b.val + d [MOD L] := hval
+  have hcan := Nat.ModEq.add_right_cancel' d hmod
+  apply Fin.ext
+  have hle : a.val % L = b.val % L := hcan
+  rwa [Nat.mod_eq_of_lt a.isLt, Nat.mod_eq_of_lt b.isLt] at hle
+
+theorem shiftFin_bijective {L : ℕ} (hL : 0 < L) (d : ℕ) :
+    Function.Bijective (shiftFin hL d) :=
+  (shiftFin_injective hL d).bijective_of_finite
+
+theorem sum_shiftFin {L : ℕ} (hL : 0 < L) (d : ℕ) (f : Fin L → ℝ) :
+    ∑ i : Fin L, f (shiftFin hL d i) = ∑ i : Fin L, f i :=
+  Fintype.sum_bijective _ (shiftFin_bijective hL d) _ _ (fun _ => rfl)
+
+theorem sum_negFin {L : ℕ} (hL : 0 < L) (f : Fin L → ℝ) :
+    ∑ t : Fin L, f (negFin hL t) = ∑ i : Fin L, f i :=
+  Fintype.sum_bijective _ (negFin_involutive hL).bijective _ _ (fun _ => rfl)
+
+/-- Solving `(t + k) % L = d` for `k < L`. -/
+theorem add_mod_eq_iff {L t k d : ℕ} (hL : 0 < L) (ht : t < L) (hk : k < L)
+    (hd : d < L) : (t + k) % L = d ↔ k = (d + L - t) % L := by
+  by_cases htd : t ≤ d
+  · have hR : (d + L - t) % L = d - t := by
+      have heq : d + L - t = (d - t) + L := by omega
+      rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+    by_cases htk : t + k < L
+    · rw [Nat.mod_eq_of_lt htk, hR]
+      omega
+    · have hLHS : (t + k) % L = t + k - L := by
+        rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      rw [hLHS, hR]
+      omega
+  · have hR : (d + L - t) % L = d + L - t :=
+      Nat.mod_eq_of_lt (by omega)
+    by_cases htk : t + k < L
+    · rw [Nat.mod_eq_of_lt htk, hR]
+      omega
+    · have hLHS : (t + k) % L = t + k - L := by
+        rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      rw [hLHS, hR]
+      omega
+
+/-! ## Product expectations at three and four distinct coordinates -/
+
+theorem prod_expect_triple5 {L : ℕ} (p : DNA → ℝ) (hp : ∑ a : DNA, p a = 1)
+    (f g h : DNA → ℝ) {a b c : Fin L} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    ∑ y : DNARead L, (∏ i : Fin L, p (y i)) * f (y a) * g (y b) * h (y c) =
+      (∑ x : DNA, p x * f x) * (∑ x : DNA, p x * g x) * (∑ x : DNA, p x * h x) := by
+  classical
+  have hfactor : ∀ y : DNARead L,
+      (∏ i : Fin L, p (y i)) * f (y a) * g (y b) * h (y c) =
+        ∏ i : Fin L, (p (y i) *
+          ((if i = a then f (y i) else 1) * (if i = b then g (y i) else 1) *
+            (if i = c then h (y i) else 1))) := by
+    intro y
+    simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ,
+      ite_true]
+    ring
+  rw [Finset.sum_congr rfl (fun y _ => hfactor y),
+    sum_product (fun i x => p x *
+      ((if i = a then f x else 1) * (if i = b then g x else 1) *
+        (if i = c then h x else 1)))]
+  have hsum : ∀ i : Fin L,
+      (∑ x : DNA, p x * ((if i = a then f x else 1) * (if i = b then g x else 1) *
+        (if i = c then h x else 1))) =
+        (if i = a then ∑ x : DNA, p x * f x else 1) *
+          (if i = b then ∑ x : DNA, p x * g x else 1) *
+          (if i = c then ∑ x : DNA, p x * h x else 1) := by
+    intro i
+    by_cases hia : i = a
+    · subst hia
+      simp [hab, hac, hp]
+    · by_cases hib : i = b
+      · subst hib
+        simp [Ne.symm hab, hbc, hp]
+      · by_cases hic : i = c
+        · subst hic
+          simp [Ne.symm hac, Ne.symm hbc, hp]
+        · simp [hia, hib, hic, hp]
+  rw [Finset.prod_congr rfl (fun i _ => hsum i)]
+  simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ,
+    ite_true]
+
+theorem prod_expect_quad5 {L : ℕ} (p : DNA → ℝ) (hp : ∑ a : DNA, p a = 1)
+    (f g h j : DNA → ℝ) {a b c d : Fin L} (hab : a ≠ b) (hac : a ≠ c)
+    (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
+    ∑ y : DNARead L, (∏ i : Fin L, p (y i)) * f (y a) * g (y b) * h (y c) *
+        j (y d) =
+      (∑ x : DNA, p x * f x) * (∑ x : DNA, p x * g x) *
+        (∑ x : DNA, p x * h x) * (∑ x : DNA, p x * j x) := by
+  classical
+  have hfactor : ∀ y : DNARead L,
+      (∏ i : Fin L, p (y i)) * f (y a) * g (y b) * h (y c) * j (y d) =
+        ∏ i : Fin L, (p (y i) *
+          ((if i = a then f (y i) else 1) * (if i = b then g (y i) else 1) *
+            (if i = c then h (y i) else 1) * (if i = d then j (y i) else 1))) := by
+    intro y
+    simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ,
+      ite_true]
+    ring
+  rw [Finset.sum_congr rfl (fun y _ => hfactor y),
+    sum_product (fun i x => p x *
+      ((if i = a then f x else 1) * (if i = b then g x else 1) *
+        (if i = c then h x else 1) * (if i = d then j x else 1)))]
+  have hsum : ∀ i : Fin L,
+      (∑ x : DNA, p x * ((if i = a then f x else 1) * (if i = b then g x else 1) *
+        (if i = c then h x else 1) * (if i = d then j x else 1))) =
+        (if i = a then ∑ x : DNA, p x * f x else 1) *
+          (if i = b then ∑ x : DNA, p x * g x else 1) *
+          (if i = c then ∑ x : DNA, p x * h x else 1) *
+          (if i = d then ∑ x : DNA, p x * j x else 1) := by
+    intro i
+    by_cases hia : i = a
+    · subst hia
+      simp [hab, hac, had, hp]
+    · by_cases hib : i = b
+      · subst hib
+        simp [Ne.symm hab, hbc, hbd, hp]
+      · by_cases hic : i = c
+        · subst hic
+          simp [Ne.symm hac, Ne.symm hbc, hcd, hp]
+        · by_cases hid : i = d
+          · subst hid
+            simp [Ne.symm had, Ne.symm hbd, Ne.symm hcd, hp]
+          · simp [hia, hib, hic, hid, hp]
+  rw [Finset.prod_congr rfl (fun i _ => hsum i)]
+  simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ,
+    ite_true]
+
 end AssemblyP1.Noisy5TwoDefectLower
