@@ -333,8 +333,8 @@ C0* < 2^2599 < 2^4096.
 ```
 
 In particular the `R4` soundness constant is far below the short-read
-branch's `2^4096`. The exact value of `C0*` is printed by the companion
-script; only the bound is stated here.
+branch's `2^4096`. The script computes the exact value of `C0*`; only the
+bound is recorded here.
 
 *Proof.* Exact integer computation of `C0(L)` for `L = 2..399` with the
 definitions of Sec. 2.5, in `verify_506_short_read_long_genome_final.py`
