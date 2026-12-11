@@ -2,7 +2,15 @@
 structural lemma, the strongest proved bound, the exact missed class, and
 the composition question
 
-Status: **research note, partial result**, session 49, branch
+Status: **research note, partial result, independently audited** in
+`nstar8-audit-506.md` (Lemma A passes with one repair: an out-branching vertex
+is the tail of at least one multiplicity-1 segment, exactly one iff its total
+outdegree is at least 3, two iff it is 2; Theorems 2 and 3 pass; Theorem 4
+passes with repairs and stays conditional on the spread hypothesis; the
+composition claim passes with a qualification: Theorem 3.1' of
+`composition2-promise-506.md` uses only `X5` items 1-4 and does not need
+cross-length (US), but "equivalent" overstates the length-first remark),
+session 49, branch
 `research/506-s49-nstar8-20261211` (base `origin/optimal-noisy` at `6d8e091`).
 The uniform cross-length separation
 `KL(q_S || q_T) >= c L / B^4` is **not decided**: no uniform proof and no
