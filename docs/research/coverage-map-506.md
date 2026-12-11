@@ -1,6 +1,11 @@
 # Exact coverage map for the 5% milestone (#506)
 
-Status: **reconciliation record**, 2026-12-11. It collects what the accepted
+Status: **reconciliation record, independently audited**
+(`coverage-selector-audit-506.md`, commit `9b879db`: all 32 rows match their
+cited notes; regime boundaries and the uncovered set hold; the de Bruijn
+claim passes with a monotonicity repair; section 0.4's claim that the
+count-one branch is unreadable is wrong, the branch is readable at `50036d6`),
+2026-12-11. It collects what the accepted
 notes on `main` and the open results on the #550/#551/#553 branches actually
 cover at exactly 5% symmetric substitution noise, and what they do not. It
 proves no new estimator theorem and completes no milestone. It is not a Lean

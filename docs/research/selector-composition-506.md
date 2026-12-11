@@ -1,6 +1,11 @@
 # Budget dispatch and the selector interface for the 5% branches (#506)
 
-Status: **analytical note**, 2026-12-11. It proves a budget-dispatch
+Status: **analytical note, independently audited**
+(`coverage-selector-audit-506.md`, commit `9b879db`: the dispatch core
+`U < L` implies `B = L` is sound and needs neither `C` nor the lower-bound
+constant; Theorem 3.2(1) is overbroad for dense `C N*` branches and Theorem 4.2
+needs its scale at exponent `t+s`, as repaired in the audit; Corollary 3.3 and
+Theorem 4.3 pass), 2026-12-11. It proves a budget-dispatch
 lemma that resolves the `B=L` versus `B>L` guard conflict of the coverage
 map, a union-bound selector theorem under an explicit *certified-branch*
 interface, and a black-box impossibility showing that hypothesis
