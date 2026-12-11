@@ -20,7 +20,7 @@ can restore reliable recovery.
 
 - **[Paper (PDF)](https://ottojung.github.io/assemblyp1/assemblyp1-white-paper.pdf)** — *The Most Likely Genome*, by Vitaliy Mysak.
 - [Problem and answer](docs/open-problem.md) — the original question, precise model and main theorem.
-- [Programmer presentation](https://ottojung.github.io/assemblyp1/programmers/) and [biologist presentation](https://ottojung.github.io/assemblyp1/biologists/).
+- [Programmer presentation](https://ottojung.github.io/assemblyp1/programmers/) and [biologist presentation](https://ottojung.github.io/assemblyp1/biologists/) ([presenter view with notes](https://ottojung.github.io/assemblyp1/biologists/#/presenter/1)).
 - [Main Lean results](AssemblyP1/MainResults.lean) and [verification index](docs/verification.md).
 
 ## A small counterexample
