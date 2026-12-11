@@ -295,10 +295,13 @@ repairs are needed so that method costs are not read as lower bounds:
 
 1. **§5.3, $\Omega(L^9)$.** The number of cocycle products is
    $\sum_{d\ \text{supported}} d$, not $\Omega(L)$: unsupported divisor
-   steps contribute nothing, and e.g. $L=12$ with supported orders $3,4$
-   gives $7$ products. The guaranteed extraction cost is
-   $L^8\sum_{d\ \text{supported}}d$ (at most $L^8\sigma(L)$), and
-   $\Omega(L^9)$ only if the supported orders sum to $\Omega(L)$.
+   steps contribute nothing. The sum can be as small as $\max d$; for
+   instance if only orders $3$ and $4$ are supported at $L=12$ it is $7$.
+   The naive extraction cost is $\sum_{\text{products}}L^{\ell-1}$ with
+   product length $\ell\le9$, hence at most
+   $L^8\sum_{d\ \text{supported}}d\le L^8\sigma(L)$; an $\Omega(L^9)$
+   bound needs the supported orders to sum to $\Omega(L)$ and the
+   products to have length of order $9$, which is not proved.
 2. **§5.3, integral-phase lister.** The proved
    $2^{\tau(L)}L^{\tau(L)/2}$ is a bound on the candidate/class count,
    not on the backtracking node count $V$; the lister's per-candidate cost
@@ -373,9 +376,9 @@ all-parameter statements are the proofs.
   the $d=0$ pair statistic is biased (handle it separately), the pair
   union-bound failure budget needs $2^{-(t+5+\log_2L)}$ (the displayed
   sample count already suffices), the $2.001$ standard-error figure is an
-  upper bound rather than the exact sharp-count value (the exact interval
-  at $L=10^6$ is $[0.471,2.001]$, actual $\approx0.476$, all above
-  $1/4$), and the convolution-conjecture obstruction is one-way (no
+  upper bound rather than the exact sharp-count value (the rigorous
+  enclosure at $L=10^6$ is $[0.471,2.001]$, actual $\approx0.476$, all
+  above $1/4$), and the convolution-conjecture obstruction is one-way (no
   reduction from convolution to the indicator correlation problem). Two
   §5.3 cost statements also need the repairs of §5.
 - **Epistemic class.** Analytical audit of a research note (proof
@@ -387,11 +390,12 @@ all-parameter statements are the proofs.
   Bernstein/Fano/CRT named.
 - **Evidence.** Re-derived proofs in §§2–5; exact constants; the
   companion verifier's exact checks and bounded searches in §7.
-- **Failed approaches.** No claimed proof in the audited note failed. The
-  audit's own first reading of the $d=0$ pair statistic accepted the
-  printed variance formula; the exact read-law enumeration refuted it
-  and produced the repair. The $2.001$ figure was first read as exact;
-  the verifier's $n=4\cdot14000L$ stand-in shows it is an upper bound.
+- **Failed approaches.** The audited note's $d=0$ pair claim fails as
+  printed (repaired above); no other claimed proof failed. The audit's
+  own first reading of the $d=0$ statistic accepted the printed variance
+  formula; the exact read-law enumeration refuted it. The $2.001$ figure
+  was first read as exact; the verifier's $n=4\cdot14000L$ stand-in shows
+  it is an upper bound.
 - **Recommended next packet.** Either (i) an $O(L)$-time all-lag
   correlation algorithm for four-letter indicator sequences (or a proof
   that the restricted problem is as hard as convolution), or (ii) a
