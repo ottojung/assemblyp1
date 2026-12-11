@@ -279,16 +279,26 @@ def main():
        "9-spectrum of T has the single Euler class [T], L=19 (exact)")
 
     # ---------- [K] front-end mean: cyclic convention vs placement average ----------
-    # exact counterexample to the general-h unbiasedness of the cyclic-index form
+    # Exact counterexample to the general-h unbiasedness of the cyclic-index
+    # form, with S itself in C_506(20): primitive and singleton 20-fibre.
     L = 20
     S = 'ACCCCCAACACACCAACCCCCAACCAACCCCCACCAACAA'
     c = 'CAACCCAAC'
     h = len(S)
+    clS = euler_classes(S, L)
     D = sum(1 for st in range(h) if all(S[(st + i) % h] == c[i] for i in range(9)))
     cyc = cyclic_front_mean(S, L, c)
     lin = linear_front_mean(S, L, c)
+    ok(is_primitive(S) and len(clS) == 1 and next(iter(clS)) == min_rotation(S),
+       "counterexample S is in C_506(20): primitive, singleton 20-fibre (exact finite)")
     ok(cyc != Fraction(D, h) and lin == Fraction(D, h),
        f"L=20>=2k: cyclic mean {cyc} != D/h {Fraction(D,h)}, placement mean = D/h (exact)")
+    c2 = 'AACCCCCAA'
+    D2 = sum(1 for st in range(h) if all(S[(st + i) % h] == c2[i] for i in range(9)))
+    cyc2 = cyclic_front_mean(S, L, c2)
+    lin2 = linear_front_mean(S, L, c2)
+    ok(abs(cyc2 - Fraction(D2, h)) > Fraction(1, 4 * L) and lin2 == Fraction(D2, h),
+       f"same S: |cyclic mean {cyc2} - D/h {Fraction(D2,h)}| = {abs(cyc2-Fraction(D2,h))} > 1/(4L) (exact)")
 
     # on the doubled family at k=9 the cyclic mean vector equals f(S) for all
     # A/C patterns (patterns with G/T have zero counts); exhaustive finite check
