@@ -162,7 +162,10 @@ The suite follows the portal link to the biologists’ presenter view and checks
 that every slide shows speaker notes. It also checks that the first two notes
 are distinct and that the second note survives reloading its direct presenter
 URL. On deployment builds it checks the served PDF and ZIP against the Documents
-job's checksums and verifies that the record names the commit being deployed. Pull
+job's checksums and verifies that the record names the commit being deployed.
+After deployment, CI repeats the revision and checksum checks against the
+public Pages endpoint and compares the public record to the exact build
+artifact from that run. It retries while the deployment propagates. Pull
 requests build only the portal and decks.
 
 To run the suite after the slide build, install Chromium and matching
@@ -172,7 +175,8 @@ copy `main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` and copy
 `assemblyp1-arxiv-source.zip` and `assemblyp1-white-paper.json` into
 `slides/dist/`. Pass `--require-paper`.
 Use `--url` to check the deployed site and `--expected-commit` to pin the
-expected source revision.
+expected source revision. Add `--paper-only` with `--url` to check the PDF,
+LaTeX ZIP, and build record without running Chromium.
 
 GitHub Pages must use **GitHub Actions** as its source (Settings → Pages →
 Build and deployment → Source). The workflow asks `configure-pages` to enable
