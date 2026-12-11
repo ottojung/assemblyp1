@@ -1,6 +1,6 @@
 # Block-histogram compression barrier at full read length and 5% noise (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11.
+Status: **independently audited analytical result (restricted scope)**, ChatGPT, 2026-12-11.
 A restricted statistical/computational-model obstruction, not a lower
 bound on general word-RAM time, not a refutation of the uniform target,
 and not a Lean or manuscript result.
@@ -51,7 +51,7 @@ adaptation across reads. At n=O(L(t+log L)), it requires a linear
 number of blocks on average under a uniform truth. In particular,
 a uniform o(L)-bin folding scheme cannot meet the sharp full-read
 minimax sample scale. The comparison uses the full-read upper
-bound in the archived full-length-noisy-sharp-506.md candidate,
+bound in the [archived full-length upper-bound candidate](../../archive/research/notes/issue-506-20261208/full-length-noisy-sharp-506.md),
 or just the benchmark-scale two-defect estimator in the sparse
 correlation note. The lower bound (1) itself needs neither upper
 bound.
@@ -261,4 +261,13 @@ linear sketches, learning a useful partition from the current
 read, arbitrary offline algorithms, or any other general
 linear-time reconstruction. The strict O(nL) full-read
 two-defect algorithm remains open. Milestone 2 is not solved.
-Independent review is required.
+Independent audit at exact PR #548 head
+`f6eea5b66981736d79680c40074e00dc571c08f4` passed. The auditor
+re-derived the likelihood expansion, orthogonal projection,
+degree bound, adaptive KL chain rule, Fano/Bretagnolle--Huber
+bounds and fold collisions. The bundled verifier reproduced all
+26,439 partition cases, 100,169 lag cases and 33,537 histogram
+cells. Independent checks included 10,496 direct latent-shift
+likelihood identities and a finite adaptive two-read experiment.
+These are a mathematical audit and finite checks, not a Lean
+proof or an unrestricted computational impossibility theorem.
