@@ -45,6 +45,9 @@ jobs:
           cache: npm
           cache-dependency-path: slides/package-lock.json
 
+      - name: Test publication acceptance against a fixture server
+        run: node --test scripts/test-acceptance-pages.mjs
+
       - name: Install Slidev dependencies (npm ci)
         working-directory: slides
         run: npm ci
@@ -116,14 +119,18 @@ jobs:
         with:
           enablement: true
 
-      - name: Record the Pages artifact name and HTML checksums
+      - name: Record the Pages artifact name and site checksums
         if: github.event_name != 'pull_request'
         id: pages-artifact
         shell: bash
         working-directory: slides/dist
         run: |
           set -euo pipefail
-          checksums=$(sha256sum index.html programmers/index.html biologists/index.html)
+          checksums=$(
+            sha256sum index.html programmers/index.html biologists/index.html
+            find programmers/assets biologists/assets -type f \( -name '*.js' -o -name '*.css' \) -print0 \
+              | sort -z | xargs -0 -r sha256sum
+          )
           {
             printf 'name=github-pages-attempt-%s\n' "$GITHUB_RUN_ATTEMPT"
             printf 'site_checksums<<EOF\n%s\nEOF\n' "$checksums"
