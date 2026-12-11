@@ -1,9 +1,15 @@
 # Uniform separation at 5% noise: same-length pairs at 1/h², and a k* = L family with only 1/L divergence (#506)
 
-Status: **research note, partial result**, session 49,
-branch `research/506-s49-nstar4-20261211`. The same-length case of the
-uniform separation is **proved** (Theorem A); the different-length case is
-not decided. The note also proves the exact form of the k* = L read-law
+Status: **research note, partial result, independently audited** in
+`nstar4-audit-506.md`, session 49, branch `research/506-s49-nstar4-20261211`.
+**The audit found Theorem A's proof invalid**: the step that bounds the KL of
+a mixture below by the weighted sum of per-component terms uses convexity in
+the wrong direction. Theorem A is proved only for `k* <= 2` (same constant);
+the same-length case with `k* >= 3` is **open**, and Proposition E's
+cross-length bound has the same gap. Lemma B and Proposition C pass; the
+upper bound of Theorem D passes and its lower bound is conditional on
+Theorem A. The text below is the original note; read it with the audit.
+The different-length case is not decided. The note also proves the exact form of the k* = L read-law
 difference (Lemma B) and exhibits an explicit primitive singleton-fibre
 family with k* = L whose divergence is only polynomial (Proposition C,
 Theorem D), so that family is **not** a counterexample to the target.
