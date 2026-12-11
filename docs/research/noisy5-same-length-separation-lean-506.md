@@ -1,7 +1,10 @@
 # Lean formalization of the same-length separation at 5% noise (#506 milestone 3)
 
 Status: **kernel-checked Lean formalization of the audited analytical
-note**, session 49, branch `research/506-s49-leansep-20261211`, based on
+note; independently reviewed in
+`noisy5-same-length-separation-lean-review-506.md` (`980ef2e`): build,
+axioms, statement fidelity, the order-1 hypothesis and merge safety all
+PASS; the `k* = 1` case is not formalized and not claimed**, session 49, branch `research/506-s49-leansep-20261211`, based on
 `origin/optimal-noisy` at `13743a1`. This note records exactly what the
 Lean statements cover, what they assume, and how each maps to
 [nstar6-same-length-support-506.md](nstar6-same-length-support-506.md)
