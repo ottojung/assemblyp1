@@ -1,6 +1,11 @@
 # Linear-time full-read decoding at $B=L$: the $k$-mer spectrum decoder, its exact obstruction, and the correlation bottleneck (#506)
 
-Status: **research note**, session 49, 2026-12-11, branch
+Status: **research note, independently audited** in
+`linear-time-full-read-decoder-audit-506.md` (the `O(nL)` k-mer decoder,
+its constant and `L <= 9` coverage pass; the fixed-k block obstruction passes
+as an obstruction to fixed-width-spectrum estimators only; the pair front end
+passes after four repairs, including separate handling of lag `d = 0`; no
+`O(nL)` decoder for all primitive truths is proved), session 49, 2026-12-11, branch
 `research/506-s49-bldecode3-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. This note does **not** solve the packet's full $O(nL)$ target
