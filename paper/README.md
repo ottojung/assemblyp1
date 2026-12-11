@@ -40,7 +40,9 @@ The current white paper is available as a
 [PDF download](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-white-paper.pdf).
 The corresponding [arXiv-ready LaTeX source ZIP](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-arxiv-source.zip)
 contains only manuscript inputs, with main.tex at the archive root.
-After each successful main build, the Documents workflow updates both
+The [release build record](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-white-paper.json)
+gives the exact source commit and SHA-256 checksum of the release PDF.
+After each successful main build, the Documents workflow updates all three
 assets in the whitepaper-latest GitHub Release. Pull requests build and
 validate without publishing.
 
@@ -51,9 +53,9 @@ Current manuscript and presentation revisions are offered under
 irrevocable for material previously released under them; see LICENSE.paper.
 Code and build scripts remain [GPL-3.0-or-later](../LICENSE). Metadata for citation is in
 [CITATION.cff](../CITATION.cff). The moving whitepaper-latest release is
-not an immutable citation. Each signed paper-vX.Y.Z tag builds and
-publishes its own versioned PDF with the complete corresponding source
-available from that Git tag.
+not an immutable citation. New builds from signed paper-vX.Y.Z tags publish
+a versioned PDF, standalone LaTeX source, and build record. The complete
+repository source is available from each signed tag.
 
 The main manuscript keeps the proofs and principal theorem statements.
 Lengthy provenance notes are preserved under paper/technical-notes/
