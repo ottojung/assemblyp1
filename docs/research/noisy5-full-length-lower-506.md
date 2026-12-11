@@ -1,6 +1,11 @@
 # #506 milestone 3: full-length 5%-noise lower bound, `t` term formalized
 
-Status: **kernel-checked Lean formalization of the `t` term, independently
+Status: **update: the `ln L` term and the combined `B = L` bound
+`10^-8 L (t + ln L) <= n` are now kernel-checked** in
+`AssemblyP1/StatisticalFano.lean` and `AssemblyP1/Noisy5TwoDefectLower.lean`,
+independently reviewed in `noisy5-statistical-fano-review-506.md` and
+`noisy5-two-defect-lower-review-506.md`. Earlier status:
+**kernel-checked Lean formalization of the `t` term, independently
 reviewed** in `noisy5-full-length-lower-review-506.md` (PASS: targeted build,
 no placeholder, standard axioms only, statement matches (A) of
 `full-read-nstar-sharp-506.md` section 3.2), plus a precise

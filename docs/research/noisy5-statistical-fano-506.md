@@ -1,6 +1,11 @@
 # #506 milestone 3: generic Fano/mutual-information lemmas for the `ln L` term
 
-Status: **kernel-checked generic statistics for the `ln L` term** (items 1-4
+Status: **update: items 5 and 6 below (the two-defect `KL` computation and the
+combined `B = L` bound) are now kernel-checked in
+`AssemblyP1/Noisy5TwoDefectLower.lean`, reviewed in
+`noisy5-two-defect-lower-review-506.md`; this note and its review cover the
+generic layer only.** Earlier status:
+**kernel-checked generic statistics for the `ln L` term** (items 1-4
 of the plan in `noisy5-full-length-lower-506.md` §4), plus the Fano packaging
 step. The two-defect `KL` computation (item 5) and the final combined
 `B = L` bound (item 6) are **not** formalized and are stated precisely at the
