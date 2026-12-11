@@ -85,13 +85,16 @@ jobs:
           python3 paper/verify-proof-links.py paper/lean-proof-links.tex paper/main.pdf
           python3 paper/verify-proof-links.py "$extracted/lean-proof-links.tex" "$extracted/main.pdf"
 
-      - name: Record the verified PDF's source revision and checksum
+      - name: Record the source revision and verified document checksums
         shell: bash
         run: |
           set -euo pipefail
-          checksum="$(sha256sum < paper/main.pdf)"
-          printf '{\n  "commit": "%s",\n  "sha256": "%s"\n}\n' \
-            "$GITHUB_SHA" "${checksum%% *}" > paper/assemblyp1-white-paper.json
+          pdf_checksum="$(sha256sum < paper/main.pdf)"
+          source_checksum="$(sha256sum < paper/assemblyp1-arxiv-source.zip)"
+          jq -n --arg commit "$GITHUB_SHA" \
+            --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" \
+            '{commit: $commit, sha256: $pdf, source_zip_sha256: $source}' \
+            > paper/assemblyp1-white-paper.json
 
       - name: Upload paper and standalone LaTeX sources
         uses: actions/upload-artifact@v4
@@ -118,15 +121,20 @@ jobs:
           name: assemblyp1-white-paper-${{ github.sha }}
           path: downloaded-paper
 
-      - name: Verify the release PDF against its build record
+      - name: Verify release assets against the build record
         shell: bash
         run: |
           set -euo pipefail
           test "$(head -c 5 downloaded-paper/main.pdf)" = '%PDF-'
-          checksum="$(sha256sum < downloaded-paper/main.pdf)"
-          jq -es --arg commit "$GITHUB_SHA" --arg checksum "${checksum%% *}" \
-            'length == 1 and (.[0] | .commit == $commit and .sha256 == $checksum)' \
-            downloaded-paper/assemblyp1-white-paper.json >/dev/null
+          pdf_checksum="$(sha256sum < downloaded-paper/main.pdf)"
+          source_checksum="$(sha256sum < downloaded-paper/assemblyp1-arxiv-source.zip)"
+          if ! jq -es --arg commit "$GITHUB_SHA" \
+            --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" \
+            'length == 1 and (.[0] | .commit == $commit and .sha256 == $pdf and .source_zip_sha256 == $source)' \
+            downloaded-paper/assemblyp1-white-paper.json >/dev/null; then
+            echo 'Release build record must match the source commit, PDF, and LaTeX ZIP.' >&2
+            exit 1
+          fi
 
       - name: Update rolling GitHub Release assets
         if: github.ref == 'refs/heads/main'
@@ -152,7 +160,7 @@ jobs:
             downloaded-paper/assemblyp1-white-paper.json \
             --verify-tag \
             --title "The Most Likely Genome ($GITHUB_REF_NAME)" \
-            --notes "Versioned manuscript with standalone LaTeX source and a build record containing the source commit and PDF checksum. For assumptions and theorem evidence, see docs/verification.md."
+            --notes "Versioned manuscript with standalone LaTeX source and a build record containing the source commit and checksums of both assets. For assumptions and theorem evidence, see docs/verification.md."
 
 
   pages:

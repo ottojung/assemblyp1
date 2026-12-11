@@ -41,7 +41,9 @@ The current white paper is available as a
 The corresponding [arXiv-ready LaTeX source ZIP](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-arxiv-source.zip)
 contains only manuscript inputs, with main.tex at the archive root.
 The [release build record](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-white-paper.json)
-gives the exact source commit and SHA-256 checksum of the release PDF.
+gives the exact source commit and SHA-256 checksums of both downloads.
+Compare `sha256` with the PDF's checksum and `source_zip_sha256` with the
+LaTeX ZIP's checksum.
 After each successful main build, the Documents workflow updates all three
 assets in the whitepaper-latest GitHub Release. Pull requests build and
 validate without publishing.

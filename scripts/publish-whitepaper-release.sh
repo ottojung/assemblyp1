@@ -20,7 +20,7 @@ title="AssemblyP1 white paper (current main)"
 # GitHub uses the actual basename as the URL; hash suffixes are labels only.
 asset_path="$(dirname "$pdf")/$asset_name"
 cp "$pdf" "$asset_path"
-notes="Automatically compiled from main and updated after successful document builds. The build record gives the source commit and SHA-256 checksum of the PDF. Repository: https://github.com/${GITHUB_REPOSITORY}"
+notes="Automatically compiled from main and updated after successful document builds. The build record gives the source commit and SHA-256 checksums of the PDF and LaTeX source ZIP. Repository: https://github.com/${GITHUB_REPOSITORY}"
 if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
   gh release upload "$tag" "$asset_path" "$source_zip" "$build_record" --clobber --repo "$GITHUB_REPOSITORY"
   gh release edit "$tag" --title "$title" --notes "$notes" --repo "$GITHUB_REPOSITORY"
