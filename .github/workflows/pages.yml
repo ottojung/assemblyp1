@@ -104,6 +104,12 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Download the expected paper build record
+        uses: actions/download-artifact@v4
+        with:
+          name: assemblyp1-white-paper-${{ github.sha }}
+          path: downloaded-paper
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
@@ -117,7 +123,8 @@ jobs:
           set -euo pipefail
           for attempt in {1..6}; do
             if node scripts/acceptance-pages.mjs --url "$PAGES_URL" --paper-only \
-              --expected-commit "$GITHUB_SHA"; then
+              --expected-commit "$GITHUB_SHA" \
+              --expected-build-record downloaded-paper/assemblyp1-white-paper.json; then
               exit 0
             fi
             if (( attempt < 6 )); then
