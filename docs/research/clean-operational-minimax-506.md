@@ -1,9 +1,9 @@
 # Issue #506: clean operational minimax milestone
 
-Status: theorem-level Lean verification of the listed endpoints was
-completed in the 2026-12-10 session-40 research snapshot. Repository-wide
-integration validation is a separate gate.
-This note is not a manuscript update and does not assert any 5% noise result.
+The clean milestone was verified in Lean and merged to `main` on December 10,
+2026 in [PR #531](https://github.com/ottojung/assemblyp1/pull/531). The 5% noise
+and joint manuscript integration milestones are tracked in the
+[research plan](joint-input-linear-goal-506.md#four-milestones-in-order).
 
 ## Exact statement
 
@@ -131,16 +131,15 @@ warnings treated as errors, and their axiom reports contained only
 `propext`, `Classical.choice`, and `Quot.sound`. Session 41 additionally
 replayed six final modules through the Lean kernel on the source-equivalent
 research checkout and audited the clean imported environment (26,026
-AssemblyP1 declarations, no disallowed axioms). These are not substitutes
-for the final full-library build and its own review gates.
-The dedicated research-results module keeps the manuscript-linked
-`Headlines` and `MainResults` interfaces unchanged until milestone 4.
+AssemblyP1 declarations, no disallowed axioms).
 
-The integration candidate is based on main and adds the dependency closure
-of the clean endpoint; it does not merge the separate noisy research
-branch. The independent proof-only repair in `Issue94Transposition`
-(replacing two expensive enumeration proofs by their already-proved
-congruences and arithmetic) preserves both statements and belongs in a
-separate build-repair commit.
+For integration, [PR #531](https://github.com/ottojung/assemblyp1/pull/531)
+records a successful strict full-library build (`lake build --wfail`, 10,013
+jobs), an independent axiom audit of 34,202 AssemblyP1 declarations, and a
+kernel replay of the public endpoints. The public endpoints are in
+`CleanRAMResults`. Manuscript integration is milestone 4.
 
-No assertion about the 5% noise milestone is made here.
+The integration also included a proof-only repair in
+[`Issue94Transposition`](../../AssemblyP1/Issue94Transposition.lean) that
+replaced two expensive enumeration proofs with congruence and arithmetic
+arguments while preserving their statements.
