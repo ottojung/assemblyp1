@@ -282,6 +282,12 @@ and $40\ln L\ge\ln(3L)$ for $L\ge2$.
 This is the claimed error probability; the reference read is one of the $n$
 and needs no special treatment. ∎
 
+**Remark 2.0 (reference selection).** No certification of the reference read is
+needed. The match probability $\mu^k$ already accounts for *both* copies being
+noisy, and the proof conditions on the latent rotations and is uniform in them,
+so an arbitrary read (even a heavily corrupted one) is a valid reference; a
+read fails to align only through the explicit tail events of (2.2).
+
 **Remark 2.1.** The constant $500$ is crude and not optimized; the point of
 Theorem A is that alignment needs $O(t+\ln L)$ reads, not the sharp
 $O(L(t+\ln L))$. The dependency on $L$ in the exponent is the usual
