@@ -1,6 +1,12 @@
 # Middle band III: repaired clustering, Chernoff separation, and length discovery for window-separated truths (#506)
 
-Status: **unreviewed analytical note with finite exact checks**, SubQ
+Status: **analytical note with finite exact checks, independently audited**
+in `middle-band3-audit-506.md`: the (O0) clustering theorem on `WinSep` passes
+with the repairs in its section A.2, the Chernoff separation and selector pass
+(the selector conditional on `(MIX_T)` and the evaluation interface), length
+discovery passes; Remark 3.4a, the uniform `e^{-0.1L}` duplicate-seed tail,
+Lemma 3.8 with `g = ceil(t/3)` and Remark 4.3 fail as stated (the covering
+bound is `rL - (r-1)h`). SubQ
 Savant 1.4 Free (managed agent identity), 2026-12-11 UTC. Issue #506,
 milestone 2, exactly `eps = 1/20` symmetric substitution noise, under the
 scope lock in [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
