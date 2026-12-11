@@ -3,6 +3,7 @@
 //
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
+//   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
@@ -41,6 +42,8 @@ const expectedCommit = argValue('--expected-commit')
 if (args.includes('--expected-commit') && !/^[0-9a-f]{40}$/.test(expectedCommit ?? '')) {
   throw new Error('--expected-commit requires a full lowercase Git commit SHA')
 }
+const paperOnly = args.includes('--paper-only')
+if (paperOnly && !liveUrl) throw new Error('--paper-only requires --url')
 const requirePaper = Boolean(liveUrl || expectedCommit) || args.includes('--require-paper')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
@@ -316,7 +319,8 @@ async function browserChecks(base) {
     check('root: no failed resources', (await failedResources()).length === 0, JSON.stringify(await failedResources()))
     const rootErrors = await javascriptErrors()
     check('root: no JS errors', rootErrors.length === 0, JSON.stringify(rootErrors))
-    await checkPaperDownloads(base, sh)
+    await checkPaperLinks(base, sh)
+    if (requirePaper) await checkPaperDownloads(base)
     await shot('01-root-desktop')
 
     // left click
@@ -527,10 +531,11 @@ async function fetchPaperFile(url, acceptedTypes) {
   return Buffer.from(await response.arrayBuffer())
 }
 
-async function checkPaperDownloads(base, browserEval) {
-  const pdfName = 'assemblyp1-white-paper.pdf'
-  const zipName = 'assemblyp1-arxiv-source.zip'
-  const recordName = 'assemblyp1-white-paper.json'
+const pdfName = 'assemblyp1-white-paper.pdf'
+const zipName = 'assemblyp1-arxiv-source.zip'
+const recordName = 'assemblyp1-white-paper.json'
+
+async function checkPaperLinks(base, browserEval) {
   for (const [label, filename] of [
     ['white paper links to the project PDF', pdfName],
     ['LaTeX source links to the project ZIP', zipName],
@@ -539,12 +544,16 @@ async function checkPaperDownloads(base, browserEval) {
     const url = await browserEval(`return document.querySelector('a[href="./${filename}"]')?.href`)
     check(`root: ${label}`, url === `${base}/${filename}`, url ?? 'missing link')
   }
-  if (!requirePaper) return
+}
 
+async function checkPaperDownloads(base) {
+  // A fresh query per post-deployment attempt bypasses cached previous releases
+  // and cached 404s while Pages propagates the new deployment.
+  const query = paperOnly ? `?verify=${Date.now()}` : ''
   let record
   const recordCheck = 'root: paper build record identifies the revision and both checksums'
   try {
-    const data = await fetchPaperFile(`${base}/${recordName}`, ['application/json'])
+    const data = await fetchPaperFile(`${base}/${recordName}${query}`, ['application/json'])
     const parsed = JSON.parse(data.toString('utf8'))
     if (typeof parsed?.commit !== 'string' || !/^[0-9a-f]{40}$/.test(parsed.commit)
       || typeof parsed.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(parsed.sha256)
@@ -579,7 +588,7 @@ async function checkPaperDownloads(base, browserEval) {
   ]
   for (const { filename, contentTypes, valid, formatCheck, checksumCheck, checksum } of downloads) {
     try {
-      const body = await fetchPaperFile(`${base}/${filename}`, contentTypes)
+      const body = await fetchPaperFile(`${base}/${filename}${query}`, contentTypes)
       const validFile = valid(body)
       check(`root: ${formatCheck}`, validFile, `${body.length} bytes`)
       if (validFile && checksum) {
@@ -632,7 +641,10 @@ function startLocalServer() {
 }
 
 // ---------------------------------------------------------------- main
-if (liveUrl) {
+if (paperOnly) {
+  console.log(`\n== paper acceptance (${liveUrl}) ==`)
+  await checkPaperDownloads(liveUrl)
+} else if (liveUrl) {
   await withChromedriver(() => browserChecks(liveUrl))
 } else {
   staticChecks()
