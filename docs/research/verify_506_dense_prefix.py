@@ -2,7 +2,7 @@
 from collections import Counter, defaultdict
 from fractions import Fraction as F
 from itertools import product
-from math import log,log2
+from math import isqrt,log,log2
 from random import Random
 from verify_506_monotone_laps import (spectrum,canonical,primitive,counts,
                                       eligible_direct,cycles,rounded)
@@ -79,6 +79,35 @@ def check_laps():
                 pairs+=1
     return cases,pairs
 
+def check_dense_band():
+    rng = Random(551)
+    accepted = alternatives = 0
+    for word, L in (("01" * 120 + "1", 2), ("0" * 299 + "1", 3), ("0" * 399 + "1", 4)):
+        h = len(word)
+        square = L**2 * F(3307, 3136)**L
+        root = isqrt(floor(square))
+        K = root if root**2 == square else root + 1
+        assert h >= 64 * K and h**4 >= 4**L * K**2
+        true_counts = spectrum(word, L)
+        assert min(true_counts.values()) == 1 and fibre_count(true_counts) == 1
+        if L == 2:
+            assert true_counts["11"] == 1 and true_counts["01"] == true_counts["10"] >= 2
+        for U in (h, h + 10, h + 30):
+            u = F(K, U**2)
+            for _ in range(30):
+                z = {w: F(c, h) + rng.choice((-1, 0, 1)) * u / 4 for w, c in true_counts.items()}
+                lengths = eligible(z, L, U, K)
+                assert h in lengths and counts(z, h) == true_counts
+                assert len(lengths) <= 5 * K
+                for H in lengths:
+                    assert abs(H - h) <= 2 * K
+                    rounded_counts = counts(z, H)
+                    assert min(rounded_counts.values()) == 1 and fibre_count(rounded_counts) == 1
+                    accepted += 1
+                    alternatives += H != h
+    assert alternatives > 0
+    return accepted, alternatives
+
 def bits(x):return max(0,(x-1).bit_length())
 def floor(x):return x.numerator//x.denominator
 def toward(x,scale):
@@ -138,5 +167,6 @@ def check_certificate():
 if __name__=='__main__':
     print('small singleton and alternative closure cases:',check_small(),flush=True)
     print('long lap candidates and noisy-law pairs:',check_laps(),flush=True)
+    print('tight-band dense candidates and alternatives:',check_dense_band(),flush=True)
     print('bounded log checks (float reference):',check_log(),flush=True)
     print('prefix exponent and exact dyadic checks:',check_certificate(),flush=True)
