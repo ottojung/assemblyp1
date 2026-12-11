@@ -21,11 +21,26 @@ title="AssemblyP1 white paper (current main)"
 asset_path="$(dirname "$pdf")/$asset_name"
 cp "$pdf" "$asset_path"
 notes="Automatically compiled from main and updated after successful document builds. The build record gives the source commit and SHA-256 checksums of the PDF and LaTeX source ZIP. Repository: https://github.com/${GITHUB_REPOSITORY}"
+release_endpoint="repos/${GITHUB_REPOSITORY}/releases/tags/${tag}"
 if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-  gh release upload "$tag" "$asset_path" "$source_zip" "$build_record" --clobber --repo "$GITHUB_REPOSITORY"
+  existing_assets=$(gh api "$release_endpoint" --jq '.assets')
+  upload=()
+  for asset in "$asset_path" "$source_zip" "$build_record"; do
+    checksum=$(sha256sum < "$asset")
+    digest="sha256:${checksum%% *}"
+    if ! jq -e --arg name "${asset##*/}" --arg digest "$digest" \
+      'any(.[]; .name == $name and .state == "uploaded" and .digest == $digest)' \
+      <<<"$existing_assets" >/dev/null; then
+      upload+=("$asset")
+    fi
+  done
+  # --clobber deletes a named asset before uploading its replacement.
+  if (( ${#upload[@]} )); then
+    gh release upload "$tag" "${upload[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+  fi
   gh release edit "$tag" --title "$title" --notes "$notes" --repo "$GITHUB_REPOSITORY"
   # Remove the old main.pdf asset from the initial rollout, if present.
-  if gh release view "$tag" --json assets --jq '.assets[].name' --repo "$GITHUB_REPOSITORY" | grep -Fxq main.pdf; then
+  if jq -e 'any(.[]; .name == "main.pdf")' <<<"$existing_assets" >/dev/null; then
     gh release delete-asset "$tag" main.pdf --yes --repo "$GITHUB_REPOSITORY"
   fi
 else
@@ -36,5 +51,5 @@ fi
 # Align the tag even when it existed before the Release was created.
 gh api --method PATCH "repos/${GITHUB_REPOSITORY}/git/refs/tags/${tag}" \
   -f sha="$GITHUB_SHA" -F force=true >/dev/null
-gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${tag}" \
+gh api "$release_endpoint" \
   --jq '.assets[] | select(.name == "assemblyp1-white-paper.pdf") | .browser_download_url'
