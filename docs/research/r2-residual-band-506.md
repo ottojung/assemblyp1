@@ -1,6 +1,12 @@
 # The R2 residual band `R2 \ W_band`: exact decomposition, an explicit family where `B*` fails, a `gamma`-gap lemma, and the bounded-`L` decoder ratio (#506)
 
-Status: **research note, partial result, not yet independently audited**,
+Status: **research note, partial result, independently audited** (see
+`r2-residual-band-audit-506.md`: the decomposition, the `F_L` family and the
+`gamma = 7/20` gap lemma pass, with repairs to the length argument (needs the
+`L >= 400` margin), the TV exponent (`-(19/75)L + 2`) and the guard margin
+(`|S| >= 130`); the finite `Clust` obstruction at `gamma = 0.35` FAILS as an
+obstruction, since the audited seed inequalities hold for `k = 85..94`; the
+bounded-`L` result is a decoder ratio only, not a Definition-P branch),
 session 49, 2026-12-11, branch `research/506-s49-r2resid-20261211`, base
 `origin/optimal-noisy` at `5438375f`. No Lean formalization, no manuscript
 claim, no milestone completion. Milestone 2 remains open; `X8'` on the full
