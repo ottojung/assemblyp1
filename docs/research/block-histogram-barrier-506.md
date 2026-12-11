@@ -243,6 +243,46 @@ when multiple spacings have the same folded distance. Varying
 partitions can avoid this particular exact collision, but the
 adaptive bound (1) still applies if they are all small histograms.
 
+### Uniformly randomized positions incur a stronger loss
+
+**Analytical corollary, independent review pending.** If each partition is
+uniformly shuffled conditional on the past and its chosen block sizes,
+with at most `b` blocks, then `n = Omega(L^3(t + log L)/b^2)`. The shuffle
+is fresh before each read. A single uniformly shuffled partition
+drawn independently of the truth and reused for all reads satisfies the
+same bound when the error probability includes the partition draw.
+This rules out a smaller class than (1), including exchangeable random
+hashing of positions into a fixed number of bins.
+
+Fix distinct half-range lags `d,e` and write `a_u` for the coefficient of
+unordered pair `u` in the contrast `F_d-F_e`. The lag graphs are disjoint
+and each is 2-regular. Thus `S = sum_u a_u^2 = 2L`, every vertex has signed
+degree zero, and `sum_u a_u = 0`. Summing over *ordered* distinct pairs of
+edges sharing a vertex gives `-2S`: expand the square of the signed degree
+at each vertex and subtract its diagonal. Summing over ordered disjoint
+pairs gives `S`, since the sum over all ordered distinct pairs is `-S`.
+
+For one block-pair cell of size `N>0`, let `p = N/binom(L,2)` be the
+probability that a given edge lands in the cell. Under a uniform shuffle,
+the joint probabilities that two distinct edges both land in the cell
+depend only on whether they share a vertex. Write these probabilities as
+`q_shared` and `q_disjoint`. The expected square of the lag-count contrast
+in that cell is exactly `S(p - 2q_shared + q_disjoint)`, at most `2Sp`
+because `0 <= q_disjoint <= p` and `q_shared >= 0`. Divide by `N` and sum
+over the at most `b(b+1)/2` nonempty cells in (3). The expected normalized
+projection energy (dividing out `v^2`) is at most
+`4b(b+1)/(L-1)`. By (2) the conditional KL of the partition and histogram
+is therefore at most `C' b^2/L^3`: the partition itself has the same law
+under either truth given the observed history and sizes. Chain this bound
+over reads and apply the same Fano and binary testing arguments as in §5.
+For one pre-drawn partition used throughout, condition on that partition,
+apply (2) to the `n` iid histograms, then average once over the partition.
+
+The shuffle condition is on the entire position assignment, not merely
+on random labels for fixed blocks. Structured or history-selected position
+assignments need only satisfy (1). The corollary gives no restriction on
+position-sensitive sketches outside the histogram model.
+
 ## 7. Bounded evidence and remaining gap
 
 Run `python3 docs/research/verify_506_block_histogram_barrier.py`.
@@ -250,7 +290,9 @@ The verifier exhaustively checks the combinatorial projection
 bound for all partitions of small lengths, checks the exact
 conditional-expectation identity and chi-square bound by
 enumerating all noisy reads in several tiny examples, and
-checks residue-fold equality of the compressed distributions.
+checks residue-fold equality of the compressed distributions. It also
+checks the exact average projection formula over all set partitions
+for 129 combinations of block sizes and lag pairs at `5 <= L <= 8`.
 These are finite arithmetic checks, not a proof of the general
 result or an end-to-end assembly test.
 

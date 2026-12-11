@@ -128,6 +128,47 @@ def check_exact_small():
         cells+=count;cases+=1
     return cases,cells,folds
 
+
+def check_uniform_shuffle():
+    """Average within each block-size profile over every set partition."""
+    cases = 0
+    for L in range(5, 9):
+        probe_sums = defaultdict(Counter)
+        contrast_sums = defaultdict(Counter)
+        lag_pairs = list(combinations(range((L - 1) // 2), 2))
+        for P in partitions(L):
+            sizes = tuple(sorted(Counter(P).values()))
+            cell_sizes, lag_counts = norms(L, P)
+            # Sum the probes weighted by the reciprocal size of their cell.
+            # Summing over cells avoids assigning labels to equal-size blocks.
+            first_cell = pair_key(P[0], P[1])
+            cell_weight = F(1, cell_sizes[first_cell])
+            probes = probe_sums[sizes]
+            probes['partitions'] += 1
+            probes['same'] += cell_weight
+            if first_cell == pair_key(P[0], P[2]):
+                probes['shared'] += cell_weight
+            if first_cell == pair_key(P[2], P[3]):
+                probes['disjoint'] += cell_weight
+            for d, e in lag_pairs:
+                contrast_sums[sizes][d, e] += sum(
+                    F((lag_counts[d][key] - lag_counts[e][key]) ** 2, size)
+                    for key, size in cell_sizes.items()
+                )
+
+        for sizes, probes in probe_sums.items():
+            blocks = len(sizes)
+            nonempty_cells = blocks * (blocks - 1) // 2 + sum(size >= 2 for size in sizes)
+            assert probes['same'] == F(nonempty_cells * probes['partitions'], L * (L - 1) // 2)
+            expected_sum = 2 * L * (probes['same'] - 2 * probes['shared'] + probes['disjoint'])
+            for contrast in contrast_sums[sizes].values():
+                assert contrast == expected_sum
+                assert contrast / probes['partitions'] <= F(4 * blocks * (blocks + 1), L - 1)
+                cases += 1
+    return cases
+
+
 if __name__=='__main__':
     print('all small partitions and lag counts:',check_partitions(),flush=True)
     print('exact noisy partitions, histogram cells, fold collisions:',check_exact_small(),flush=True)
+    print('uniform shuffle, exact size profile and lag-pair cases:', check_uniform_shuffle())
