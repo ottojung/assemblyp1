@@ -1,9 +1,10 @@
 """Check finite likelihood projections and adaptive reference bookkeeping."""
 
 from collections import defaultdict
+from cmath import exp
 from fractions import Fraction
 from itertools import product
-from math import isclose, isqrt, log, prod
+from math import isclose, isqrt, log, pi, prod
 
 
 def verify_sketches(length, sketches):
@@ -140,6 +141,32 @@ def verify_clipped_lag_margin(length):
                 assert clipped_covariance[j, j] - clipped_covariance[j, d] >= diagonal / 2
 
 
+def verify_conditional_parseval(length):
+    """Reconstruct the projected lag vector from conditional Fourier powers."""
+    roots = [exp(2j * pi * i / length) for i in range(length)]
+    weight_by_message = defaultdict(int)
+    power_by_message = defaultdict(float)
+    lag_by_message = defaultdict(float)
+    variance = float(Fraction(45472, 855))
+    for symbols in product((0, 1, 2), repeat=length):
+        message = sum((i + 1) * (letter == 1) for i, letter in enumerate(symbols)) % 3
+        weight = prod((57, 1, 2)[symbol] for symbol in symbols)
+        centered = [(-56 / 57, 56, 0)[symbol] for symbol in symbols]
+        weight_by_message[message] += weight
+        for k in range(length):
+            power = abs(sum(value * roots[(i * k) % length] for i, value in enumerate(centered))) ** 2
+            power_by_message[message, k] += weight * (power / length - variance)
+            lag = sum(value * centered[(i + k) % length] for i, value in enumerate(centered))
+            lag_by_message[message, k] += weight * (lag - (length * variance if k == 0 else 0))
+    for message, weight in weight_by_message.items():
+        powers = [power_by_message[message, k] / weight for k in range(length)]
+        lags = [lag_by_message[message, d] / weight for d in range(length)]
+        for d, lag in enumerate(lags):
+            reconstructed = sum(value * roots[(k * d) % length] for k, value in enumerate(powers))
+            assert abs(reconstructed - lag) <= 1e-8
+        assert isclose(sum(value**2 for value in lags), length * sum(value**2 for value in powers))
+
+
 def main():
     sketches = (
         lambda read: int(read[0] == read[1] == 1),
@@ -150,7 +177,8 @@ def main():
         laws = verify_sketches(length, sketches)
         verify_adaptive_chain(laws)
         verify_clipped_lag_margin(length)
-    print("Verified likelihood projections, adaptive KL, and clipped lag separation at L=5, 6, 7, 9")
+        verify_conditional_parseval(length)
+    print("Verified projections, adaptive KL, clipping, and conditional Parseval at L=5, 6, 7, 9")
 
 
 if __name__ == "__main__":

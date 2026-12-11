@@ -25,15 +25,18 @@ it, is part of the transmitted value.
 
 If the maximum rotation error is at most `delta=2^-t`, `t>=3`, then:
 
+Write `h_L(b)=b log(eL/b)` for `0<b<=L`, extend it by `0` at zero
+and by `L` for `b>=L`, and write `g_L(b)=min(b^2,h_L(b))`.
+
 1. **Nonadaptive maps with fixed budgets.** If the maps and bit budgets
    `b_j` are chosen before any observations, then
-   `sum_j b_j^2 >= c L^2 (t + log L)`. A uniform budget `b` therefore
-   requires `n >= c L^2(t+log L)/b^2`. This holds for randomized maps.
+   `sum_j g_L(b_j) >= c L^2 (t + log L)`. A uniform budget `b` therefore
+   requires `n >= c L^2(t+log L)/g_L(b)`. This holds for randomized maps.
 2. **Adaptive maps.** Run the same protocol on independent reads from
    the reference law that redraws a uniform spacing `d` for each read.
-   Then `E_ref[sum_j b_j^2] >= c L^2 t`, with `b_j` predictable from
+   Then `E_ref[sum_j g_L(b_j)] >= c L^2 t`, with `b_j` predictable from
    the public seed and prior transcript. In particular a uniform budget
-   `b` requires `n >= c L^2 t/b^2`.
+   `b` requires `n >= c L^2 t/g_L(b)`.
 3. **Matching one-bit upper bounds on the two-defect family.** There are
    one-bit protocols using `O(L^2(t+log L))` reads with nonadaptive maps
    and `O(L^2 t)` reads with adaptive maps. Both bounds count all reads.
@@ -41,11 +44,13 @@ If the maximum rotation error is at most `delta=2^-t`, `t>=3`, then:
    adaptation in this restricted sample-count problem.
 
 Here `c>0` is an absolute constant for the fixed channel. With fixed
-nonadaptive budgets and `n=O(L(t+log L))`, the per-read bit budgets must
-have root-mean-square size `Omega(sqrt(L))`. The adaptive result gives the
-same uniform-budget obstruction when `t>=log L`. An output alphabet of
-polynomial size in `L` therefore cannot carry each read's contribution
-at the sharp two-defect sample scale with fixed nonadaptive encoders.
+nonadaptive budgets and `n=O(L(t+log L))`, their arithmetic mean must
+be `Omega(L)`. Indeed `g_L<=h_L`, `h_L` is concave, and
+`h_L(b)/L` tends to zero as `b/L` tends to zero. The adaptive result
+gives the same mean lower bound under the reference law when
+`t>=log L`, by Jensen over reads and reference transcripts. Thus the
+sharp-scale obstruction excludes even sublinear-bit per-read summaries
+in those settings, regardless of how they are computed.
 The bounds also apply to successful decoders on a wider truth class
 containing these circles. They concern the cardinality of a mandatory
 per-read message, so they give no superlinear word-RAM lower bound.
@@ -105,7 +110,81 @@ When `b=0` the output is constant and `f=E_0 F=0`; when `b>=1` use
 
     E_0 ||f(X)||_2^2 <= C L b^2.                             (2)
 
-## 3. Pairwise and reference information after one sketch
+## 3. A sharper bound via the Fourier basis
+
+Use the unitary discrete Fourier transform `U` on the length-`L` circle,
+and put `Y_k=|(UZ)_k|^2-v`, where `v=E_0[Z_i^2]` and `Z` denotes the
+vector of centered likelihood ratios. All `E_0 Y_k=0`. The cyclic
+autocorrelation identity gives, for `d!=0`,
+
+    F_d = sum_k Y_k exp(2 pi i k d/L).
+
+The sign convention for the transform does not affect this formula
+since `Z` is real and `Y_k=Y_(L-k)`. With `u_k(x)=E_0[Y_k|X=x]`,
+Parseval and restriction to the `M` lags give
+`||f(x)||_2^2 <= L sum_k u_k(x)^2`.
+
+For any real `lambda` with `||lambda||_infty<=1`, we use the bound
+
+    log E_0 exp(s sum_k lambda_k Y_k) <= C s^2 ||lambda||_2^2
+    for |s|<=c.                                            (3)
+
+The constants here and in the rest of this section depend only on the
+fixed channel. To obtain (3), write the sum as `Z^T A Z-v tr(A)`, where
+`A=Re(U^* diag(lambda) U)` is real symmetric,
+`||A||_op<=||lambda||_infty` and `||A||_F<=||lambda||_2`. The norm
+inequalities follow from the unitary similarity and taking the real
+part. Here is the needed bounded-variable form of the
+[Hanson–Wright moment bound][rv]. The centered diagonal part has
+log moment generating function at most `C K^4 s^2 ||A||_F^2` by
+Hoeffding's lemma. For the off-diagonal part, the same random split
+as in (1) and Jensen bound its moment generating function by the
+average over splits of `E exp(4s Z_I^T B Z_J)`, where `B=A[I,J]`.
+Condition on `Z_J` and apply Hoeffding's lemma to obtain
+`E exp(C K^2 s^2 ||B Z_J||_2^2)`. A standard Gaussian vector `G`
+on the `I` coordinates writes that expression as an iterated
+expectation of the exponential of a linear form in `Z_J`. A second
+application of Hoeffding's lemma bounds it by
+`E_G exp(C' K^4 s^2 ||B^T G||_2^2)`. In the singular value basis of
+`B`, the log of this last expectation is a sum of
+`-log(1-2C'K^4 s^2 sigma_i^2)/2`, at most
+`C'' K^4 s^2 ||B||_F^2` if `|s|<=c/(K^2 ||B||_op)`. This condition
+holds for sufficiently small absolute `|s|` since `||B||_op<=1`.
+Cauchy–Schwarz combines the diagonal and off-diagonal bounds with
+doubled `s`, proving (3) for the stated fixed range.
+
+Condition on an output `x` of probability `s_x>0`. By Jensen and
+then (3), for fixed small `s>0`,
+
+    s sum_k lambda_k u_k(x) <= log(1/s_x) + C s^2 ||lambda||_2^2.
+
+Choose `lambda_k` to be `u_k(x)` clipped to `[-1,1]`. The left inner
+product equals `sum_k min(u_k(x)^2,|u_k(x)|)` and is at least
+`||lambda||_2^2`. Taking `s` small enough to absorb the quadratic term
+therefore gives
+
+    sum_k min(u_k(x)^2,|u_k(x)|) <= C log(1/s_x).            (4)
+
+For `R>=1`, the terms with `|u_k(x)|<=R` contribute at most `R` times
+the sum in (4) to the squared norm. When `|u_k(x)|>R`, their square
+is at most `4(|u_k(x)|-R/2)_+^2`. The convexity of
+`y -> (|y|-R/2)_+^2` bounds the expectation of the latter terms by
+`4 sum_k E_0[(|Y_k|-R/2)_+^2]`. Each `Y_k` has an exponential tail
+with absolute constants, by (3) with `lambda` a signed coordinate
+vector. Integrating the tail makes the sum at most `C L exp(-c R)`.
+As `E_0[log(1/s_X)]<=b log 2`, we obtain
+
+    E_0 sum_k u_k(X)^2 <= C (Rb + L exp(-c R)).
+
+For `1<=b<=L`, choose `R=C_0 log(eL/b)` with a sufficiently large
+absolute `C_0`. The second term is at most `b`, giving an energy
+bound `C h_L(b)`. For `b>=L`, use Jensen and the bounded second
+moments of `Y_k` to bound the energy by `C L`. At `b=0` it is zero.
+Combining this with Parseval and (2) yields
+
+    E_0 ||f(X)||_2^2 <= C L g_L(b).                         (5)
+
+## 4. Pairwise and reference information after one sketch
 
 Let `Q_d`, `Q0` be the output laws under `P_d`, `P0`, and let
 `Qbar=(1/M)sum_d Q_d`. Write `fbar=(1/M)sum_d f_d`. The differences
@@ -116,24 +195,24 @@ chi-square and using `M>=L/3` for `L>=9` gives
 
     (1/M^2) sum_(d,e) KL(Q_d||Q_e)
       <= (2 rho^(-2)/(M L^2)) E_0 sum_d (f_d-fbar)^2
-      <= C b^2/L^2;
+      <= C g_L(b)/L^2;
 
-    (1/M) sum_d KL(Qbar||Q_d) <= C b^2/L^2.                   (3)
+    (1/M) sum_d KL(Qbar||Q_d) <= C g_L(b)/L^2.               (6)
 
 The pairwise factor two follows by expanding the squared differences.
-The second bound uses the centered sum once. Both use (2); neither is a
-uniform bound for an individual pair of spacings chosen after seeing the
-encoder. A short sketch can preserve information about a preferred lag.
+The second bound uses the centered sum once. Both use (5). The bound
+averages over all spacings because a short sketch can preserve
+information about a preferred lag.
 
-## 4. Transcript and minimax consequences
+## 5. Transcript and minimax consequences
 
 For nonadaptive maps, condition on the public seed and use independence
 to add the one-read KL bounds for each fixed pair. Integrating the seed
 and averaging pairs gives
 
-    (1/M^2) sum_(d,e) KL(T_d||T_e) <= (C/L^2) sum_j b_j^2.
+    (1/M^2) sum_(d,e) KL(T_d||T_e) <= (C/L^2) sum_j g_L(b_j).
 
-The same bound with `E_seed[sum_j b_j^2]` applies if the budgets are
+The same bound with `E_seed[sum_j g_L(b_j)]` applies if the budgets are
 selected from the public seed before seeing the data. By convexity of
 KL in its second argument the left side bounds the mutual information
 between the uniform spacing and the transcript from above. Fano gives
@@ -148,9 +227,9 @@ iid from `Pbar=(1/M)sum_d P_d`. Under the fixed-spacing experiment raw
 input is iid from `P_d`. Conditional on the same transcript and seed
 both protocols choose the same current encoder, and the next raw read is
 independent of the past. The directed chain rule with reference first
-uses a single history distribution for every spacing. Thus (3) gives
+uses a single history distribution for every spacing. Thus (6) gives
 
-    (1/M) sum_d KL(T_ref||T_d) <= (C/L^2) E_ref[sum_j b_j^2].
+    (1/M) sum_d KL(T_ref||T_d) <= (C/L^2) E_ref[sum_j g_L(b_j)].
 
 Map any out-of-family answer to a fixed spacing, so that the decision
 `Dhat` takes values in `{1,...,M}` and retains the error guarantee.
@@ -165,7 +244,7 @@ can be padded with constant outputs at zero bit cost. An adaptive
 chain rule. A mixture with one spacing drawn once for the whole input
 would also be a different reference experiment.
 
-## 5. One-bit upper bounds on the two-defect family
+## 6. One-bit upper bounds on the two-defect family
 
 Set `v=E_0 Z^2>0`, and normalize the lag statistic to
 `U_j=F_j/(v sqrt(L))`. The `U_j` have zero mean and are orthonormal in
@@ -184,7 +263,7 @@ of the likelihood cancels, giving for `d!=j`
 
     mu_j(j)-mu_j(d)
       = (v/(2A sqrt(L))) E_0[V_j(U_j-U_d)]
-      >= v/(4A sqrt(L)).                                    (4)
+      >= v/(4A sqrt(L)).                                    (7)
 
 Indeed `E_0[V_j U_j]>=3/4` and `|E_0[V_j U_d]|<=1/4` by
 Cauchy–Schwarz. A threshold halfway between `mu_j(j)` and the greatest
@@ -192,7 +271,7 @@ Cauchy–Schwarz. A threshold halfway between `mu_j(j)` and the greatest
 probability at most `p` with `O(L log(1/p))` fresh encoded observations
 of this lag, by Hoeffding. In this model thresholds can be precomputed
 by finite enumeration of the laws. Alternatively approximate the
-means to a fixed fraction of the known separation in (4). The bounds
+means to a fixed fraction of the known separation in (7). The bounds
 allow fresh independent encoder coins.
 
 **Nonadaptive.** Test all `M` lags with disjoint read batches at
@@ -217,7 +296,7 @@ is running this is `O(M/2^r)`. The total sample count is consequently
 The two protocols prove the one-bit sample orders on this family,
 with no claims about threshold preprocessing or word-RAM time.
 
-## 6. Scope
+## 7. Scope
 
 This extends the range of compressors considered relative to the
 block-histogram model, which can give stronger bounds for its own
@@ -233,8 +312,10 @@ milestone or Lean proof is claimed.
 Run `python3 docs/research/verify_506_short_sketch.py` for finite checks
 of the projected likelihood identity for position-sensitive nonlinear
 sketches, the averaged chi-square bounds, the adaptive chain rule
-with the reference experiment specified in section 4, and separation
-under clipping in the one-bit lag test. These are finite checks.
+with the reference experiment specified in section 5, separation
+under clipping in the one-bit lag test, and the conditional Fourier
+identity and Parseval scaling. These are finite checks.
 
 [blais-tan]: https://theoryofcomputing.org/articles/v009a029/
+[rv]: https://doi.org/10.1214/ECP.v18-2865
 [full-read]: ../../archive/research/notes/issue-506-20261208/full-length-noisy-sharp-506.md
