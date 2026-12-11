@@ -1,4 +1,6 @@
 import AssemblyP1.CleanRAMResults
+import AssemblyP1.Noisy5ChannelAlgebra
+import AssemblyP1.Noisy5AdjacentLower
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1388,3 +1390,10 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 -- #506 operational clean estimator.
 #print axioms AssemblyP1.CleanRAMMinimax.uniform_clean_machine
 #print axioms AssemblyP1.CleanRAMMinimax.minimax_bounds
+
+-- #506 milestone 3 (algorithm-independent part): exact 5% channel algebra
+-- and the adjacent one-C lower bound at 5% noise.
+#print axioms AssemblyP1.Noisy5ChannelAlgebra.K5_mul_M5
+#print axioms AssemblyP1.Noisy5ChannelAlgebra.chanExp5_debias_sq
+#print axioms AssemblyP1.Noisy5AdjacentLower.noisy5_adjacent_kl
+#print axioms AssemblyP1.Noisy5AdjacentLower.Nstar5_lower
