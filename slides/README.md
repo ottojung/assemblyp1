@@ -23,8 +23,8 @@ agreed with the owner on December 6, 2026. The development preview is
 separate from the canonical GitHub Pages production site.
 
 - Development host: `marceline-dev` (Remote Desktop Commander).
-- Shared source checkout: `/workspace/assemblyp1-live`, branch
-  `live-preview`.
+- Shared source checkout: `/workspace/assemblyp1-live`. Check the current
+  branch before editing.
 - Live biologists' deck: <https://vau.place/dev/assembly/>.
 - Services directory: <https://vau.place/dev/>.
 - Access: existing Gunter Nginx HTTPS and Basic authentication; never put
@@ -56,26 +56,28 @@ see edits automatically without a production build or manual refresh.
 
 ### Restoring the preview
 
-The deployment configuration is maintained separately in
-`git@vau.place:config-server.git`. On Marceline the existing checkout is
-`/workspace/config-server-assembly-preview`. As the development user:
+Marceline runs the Slidev server, gateway, and reconnecting SSH tunnel as
+s6 services. Check the supervised processes and the local HTTP endpoints.
 
 ```sh
-cd /workspace/config-server-assembly-preview
-sh scripts/dev-gateway/client.sh status
-sh scripts/dev-gateway/client.sh start-server
-sh scripts/dev-gateway/client.sh start
+for service in assembly-preview-server dev-gateway dev-gateway-tunnel; do
+  s6-svstat "/run/service/$service"
+done
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3030/dev/assembly/
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3031/dev/assembly/
 ```
 
-These commands are idempotent and start the biologists' Slidev server,
-the common gateway, and the reconnecting SSH tunnel as needed.
-The local Slidev address is `http://127.0.0.1:3030/dev/assembly/`.
-An unauthenticated public request should receive an HTTP 401 challenge.
-An authenticated 502 indicates an unavailable upstream; check the process
-status and logs in `~/.local/state/assembly-preview/`.
-A Marceline reboot requires restarting the processes; boot supervision
-is not yet configured. If Gunter's gateway configuration needs deployment,
-coordinate with the owner rather than changing production independently.
+Port 3030 serves Slidev directly. Port 3031 serves the local gateway route.
+An unauthenticated request to the public URL should receive HTTP 401.
+Use the local HTTP checks to verify upstream health. If a service is down,
+bring it up with `s6-svc -u` and its `/run/service/` path.
+
+The services run the gateway scripts in
+`/workspace/config-server-assembly-preview`, a checkout of
+`git@vau.place:config-server.git`. The scripts' `status` command reports
+processes launched by the standalone launcher. Use `s6-svstat` to check
+the supervised services on Marceline. Coordinate with the owner before
+deploying changes to Gunter's gateway configuration.
 
 The existing gateway route currently serves **biologists.md**. For
 programmer-deck live review, arrange an additional named service in the
