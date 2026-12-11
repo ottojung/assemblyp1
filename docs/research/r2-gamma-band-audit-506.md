@@ -63,8 +63,9 @@ arithmetic with series brackets for `e` and `ln 2`; 96 checks, ends
 Headline: **the `gamma = 7/20` band result stands after the repairs above.**
 The two-binomial capture law, the three tail bounds, the misassignment mgf,
 the `Bcap = 4000` repair and the Definition-P branch on `W_band^(7/20)` are
-correct. The new proof of `Clust` at `t0 = 3` is sound, but three of its
-budget lines are stated with the wrong witness quantity and one is not
+correct. The new proof of `Clust` at `t0 = 3` is sound, but two budget
+lines use the wrong witness quantity (the first-pass `M` tail and the
+majority cluster size) and one inherited budget (`R_j <= 2jh`) is not
 charged; each repair stays inside the same `1/1000` allowances. The coverage
 set identity is exact; the `61/240` sentence must be reworded. Full `X8'`
 and milestone 2 remain open, as the audited note says.
