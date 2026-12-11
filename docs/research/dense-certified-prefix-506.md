@@ -96,39 +96,40 @@ and let C be a simple heavy cycle. Changing its multiplicities
 by a common integer (possibly negative), leaving every edge in
 the support positive and all other counts unchanged, preserves
 the number of cyclic Euler edge-type orderings, provided the
-cycle's unique exit has multiplicity one. In the setting here,
-the exit condition follows from the imported structural facts.
+unique alternative outgoing edge at the branching vertex has
+multiplicity one. The imported structural facts ensure that
+condition here.
 
 Proof: the strongly connected support cannot consist solely of C,
 as c has a count-one edge and C is heavy. Hence C has an
 out-branching vertex v, unique by the theorem. The local facts
 give exactly two outgoing types there: the heavy cycle edge e
-and a unique external edge f, of count one. At every other
-cycle vertex the only outgoing edge type is the cycle successor.
-Any cyclic Euler edge-type sequence may be anchored at its
-unique f. Every departure from v on e follows a full cycle
-back to v; f is the only way to leave this cycle and occurs
-once. Therefore all full laps from v form one consecutive run
-immediately before f in the cyclic order. An entry into the
-cycle away from v, if present, contributes only a forced initial
-path to v. Removing or inserting the prescribed number of
-full laps immediately before f gives inverse maps between
-Euler orderings, since the number of such laps is exactly
-the multiplicity of e. In the decreasing direction the new
-positive counts ensure enough full laps exist. Other edge
-types and the unique anchor f are unchanged. This is a
-bijection of cyclic edge-type orderings, not of labelled
-edge-copy permutations.
+and a unique alternative edge f, of count one. Its head may
+lie on C, including at v. At every other cycle vertex the only
+outgoing edge type is the cycle successor. Anchor an Euler
+ordering at its unique f. When the walk next reaches v, any
+departure from v must take e because f was already used.
+Every such departure follows a full cycle back to v. This
+puts all copies of e into one consecutive run of full laps at
+the end of the anchored ordering. A return to C away from v
+first follows the forced path to v. Removing or inserting
+the prescribed number of laps at the end of the anchored
+ordering gives inverse maps. The positive new counts ensure
+enough full laps exist in the decreasing direction. All other
+edge types and the anchor f keep their ordering. The bijection
+acts on cyclic edge-type orderings.
 
 For multiple disjoint cycles apply the bijection successively.
-Support and exit counts do not change; the argument depends
-only on their support and exit multiplicity, not on any new
-heavy-cycle theorem for the modified graph. Every eligible
+The support and anchor counts persist. The same argument
+then applies to the next cycle using those two properties.
+Every eligible
 spectrum is obtained from c by such integer lap changes,
 using monotonicity relative to h. It has the same positive
 connected support, balanced counts, a count-one word and a
-unique cyclic Euler ordering. Consequently its Euler spelling
-is primitive and has singleton own-length L-spectrum fibre
+unique cyclic Euler ordering. Its count-one word implies that
+the spelling is primitive, since every read count of a proper
+power is divisible by its repetition factor. The unique cyclic
+Euler ordering implies singleton own-length L-spectrum fibre
 among all DNA words of that length. The correspondence of
 Euler orderings with spellings uses L>=2 and cyclic overlap.
 This is a mathematical argument using existing Lean endpoints;
@@ -331,4 +332,13 @@ Run `python3 docs/research/verify_506_dense_prefix.py`.
 It checks small singleton-fibre lap closures and monotone
 rounded chains, comparable noisy likelihood ratios, dyadic
 distance/score certificates and fixed-point log arithmetic.
-These are finite checks only, not risk or runtime proofs.
+It also checks tight bands on examples in the actual dense
+regime, including a self-loop anchor. These are finite checks
+only, not risk or runtime proofs.
+
+An independent audit at `121d82e` confirmed the selector and
+word bounds, and identified the need to cover anchor edges
+whose heads lie on the cycle, to attribute primitivity to the
+count-one edge, and to exercise the actual tight band in the
+verifier. These corrections are incorporated above. The
+result retains its dependency on #550 and remains analytical.
