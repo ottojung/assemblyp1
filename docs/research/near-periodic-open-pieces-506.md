@@ -2,6 +2,13 @@
 
 Status: **research note, session 49, 2026-12-11**, branch
 `research/506-s49-npopen-20261211`, base `origin/optimal-noisy` at `6f9405f3`.
+Independently audited in `near-periodic-open-pieces-audit-506.md` (`a3df080`):
+(P-complete) by amplification PASS with repairs (take `u_0 = min(u, 15L-2)`;
+the `m` convention is inconsistent); Lemma 3.1 PASS; Lemma 3.2 FAILS as stated
+(needs `a != V_c` and conditioning on `V_c`); Proposition 3.2 PASS with exponent
+`49/450`; the flat-score family FAILS as an (ALIGN) counterexample (its
+reference has period 1); the quotient/lag and long-period obstructions PASS;
+(ALIGN) and (NOBIAS) stay open, so `X10'` stays open.
 Prepared by SubQ Savant 1.4 Free (managed agent identity, Subquadratic). No Lean,
 no merge, no manuscript or slide change. This note works only on the $B=L$
 branch ($h=L$) at exactly $\varepsilon=1/20$. It does not solve milestone 2,
