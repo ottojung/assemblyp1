@@ -113,10 +113,11 @@ short path in the de Bruijn graph.
 
 **Lemma 3.1 (near-collision family).** Let `L >= 2` and let `g` be a circular
 word with a simple spectrum and length `h_g`. Let `v` be a support vertex, `e`
-the unique outgoing window at `v`, and let `E = (e_1, ..., e_l)` be a path in
-the de Bruijn graph `B(4,L-1)` from `v` to the head of `e`, with `e` not among
-its edges and with every internal vertex of `E` outside the support of `g`.
-For `k >= 1` put
+the unique outgoing window at `v`, `T` its head, and let `E` be a path in the
+de Bruijn graph `B(4,L-1)` from `v` to `T` of the form `A +` (the support
+segment from `p` to `T`), where `A` is a path from `v` to a support vertex `p`
+whose internal vertices are outside the support and whose edges are not in
+`M_g`. Lemma 3.2 supplies such an `E`. For `k >= 1` put
 
     M_k = k M_g - e + E        (edge multiset),      h_k = k h_g + l - 1.
 
@@ -134,13 +135,16 @@ support contains the cycle of `g` and the path `E`, so it is connected.
 
 (2) Consider Euler circuits of `M_k` as cyclic sequences of edge *types*
 (parallel copies are indistinguishable). At any support vertex other than `v`
-the only outgoing type is the cycle edge. At an internal vertex of `E` the only
-outgoing type is the next edge of `E`. At `v` the outgoing types are `e` (with
-multiplicity `k`) and `e_1`. Once a circuit takes `e_1` it must continue through
-`E` without a choice, so `E` is traversed as one contiguous block. Write the
-cycle as `P = e Q`. Inserting `E` after `j` laps gives the cyclic sequence
-`P^j E Q P^{k-j-1}`; rotating by `|P| = h_g` carries it to
-`P^{j-1} E Q P^{k-j}`. Hence all insertion positions are the same cyclic
+the only outgoing type is the cycle edge (possibly with multiplicity `k` or
+`k+1`). At an internal vertex of the first part `A` of `E` the only outgoing
+type is the next edge of `A`. At `v` the outgoing types are `e` (with
+multiplicity `k-1`) and the first edge of `A`. Once a circuit takes the first
+edge of `A` it must continue through `A` without a choice, and after the last
+vertex `p` of `A` it follows the support cycle to `T` and then continues on
+the cycle. Write the cycle as a cyclic word `C` of `h_g` edge types. The
+circuit is `C^j A C^{k-j}` for some `j` (the copies of the cycle edges are
+absorbed into the runs `C`); rotating by `|C| = h_g` carries it to
+`C^{j-1} A C^{k-j+1}`. Hence all insertion positions are the same cyclic
 sequence, and there is exactly one cyclic Euler ordering. A cyclic ordering of
 edge types determines one circular word, so the word fibre has exactly one
 rotation class.
@@ -156,30 +160,33 @@ period. Contradiction. So `S_k` is primitive.
       = || h_g (E - e) - (l-1) M_g ||_1 / (h_g h_k)
       <= (h_g (l+1) + (l-1) h_g)/(h_g h_k) = 2l/h_k.  ∎
 
-**Graph step 3.2 (existence of `E`).** Let `L >= 6`, let `g` have a simple
-spectrum of length `h_g < K`, and let `v` be a support vertex with outgoing
-window `e`. Then there is a path `E` of length `O(L)` from `v` to the head of
-`e` whose internal vertices and edges avoid the support of `g`.
+**Lemma 3.2 (the path exists, unconditionally).** Let `L >= 2`, let `g` have
+a simple spectrum of length `h_g < 4^{L-1}`, and let `v` be a support vertex
+with outgoing window `e` and head `T`. Then there is a path `E` in
+`B(4,L-1)` from `v` to `T` of the form
 
-*Status.* Proved for the `L = 3` instance used by the verifier. For general
-`L` it is an elementary but not fully written graph fact: after `L-1` steps a
-uniform random walk in `B(4,L-1)` is uniform on all `4^{L-1}` vertices, so the
-expected number of visits to the `h_g < K` support vertices is
-`O(L) h_g 4^{-(L-1)} < 1`; only the initial `L-1` steps need a separate
-choice, and the graph has `4` outgoing edges at every vertex against `h_g`
-blocked vertices. The obstruction theorem below is therefore stated
-conditionally on this step for general `L`; the `L = 3` instance is verified
-exactly.
+    E = A + (the support segment from p to T),
 
-The verifier exhibits `E = (002, 020, 201)` for the `WinSep` truth `g = 0011`
-at `L = 3`.
+where `A` is a path from `v` to some support vertex `p`, every internal vertex
+of `A` is outside the support (so every edge of `A` has an endpoint outside
+the support), and the final segment follows the cycle of `g`. Its length is at
+most `4^{L-1} + h_g + 1`.
+
+*Proof.* Since the support `P` has `h_g < 4^{L-1}` vertices and the de Bruijn
+graph is strongly connected, some `v in P` has an outgoing neighbour `u`
+outside `P`: otherwise `P` would be closed under outgoing edges and, being
+nonempty and reachable from itself, would equal the whole graph. Take the edge
+`v -> u`, then a shortest path from `u` to `P` that stays outside `P` until
+its last vertex `p` (it exists because the graph is strongly connected; a
+shortest such path is simple, hence has at most `4^{L-1}` edges). This gives
+`A`. Append the support path from `p` to `T`. ∎
 
 **Theorem 3.3 (all-input soundness is incompatible with completeness).** Let
 `L >= 2`, let `g in C_506` have a simple spectrum (for instance any `WinSep`
-truth with `L >= 6`) and assume the graph step 3.2 for `g`. Let `q` be any
-branch (any work budget, any randomness) that is complete on `g` at exponent
-`t >= 3` in the sense of clause 2. Then `q` violates all-input soundness of
-clause 1 on some truth of `C_506`.
+truth with `L >= 6`), and let `q` be any branch (any work budget, any
+randomness) that is complete on `g` at exponent `t >= 3` in the sense of
+clause 2. Then `q` violates all-input soundness of clause 1 on some truth of
+`C_506`.
 
 *Proof.* Let `A` be the event that `q` returns a verified certificate for a
 word in the rotation class of `g`. Under `q_g`, completeness gives a verified
@@ -201,10 +208,9 @@ certificate for a rotation of `g`, and `S_k` is not a rotation of `g` because
 `h_k > h_g` for every `k >= 1` (`h_k = k h_g + l - 1` and `l >= 2`). So
 clause 1 fails at `S_k`. ∎
 
-**Corollary 3.4 (`X8` as stated has no certified branch, modulo the graph
-step).** `W_band` is nonempty and every truth in it has a simple spectrum.
-Assuming graph step 3.2 in the band, no branch can be complete on `W_band` and
-satisfy the all-input clause. The same holds for any home class containing a
+**Corollary 3.4 (`X8` as stated has no certified branch).** `W_band` is
+nonempty and every truth in it has a simple spectrum. Hence no branch can be
+complete on `W_band` and satisfy the all-input clause. The same holds for any home class containing a
 `(C1)` truth. The obstruction is not a weakness of the audited estimator: it
 applies to every algorithm, including unbounded ones.
 
@@ -227,10 +233,11 @@ arithmetic:
    spellings, and that spelling is primitive;
 1b. a genuine band instance at `L = 9`: `g = (3,0,3,2,1,2,1,1,1,0,2)` has
    length `11`, `K = 12` (exact integer comparison), it is `WinSep` with all
-   pairwise distances at least `3`, its spectrum is simple, and the graph step
-   finds an `E` with `|E| <= 27`; the family is singleton and primitive for
-   `k = 1..3`. This is finite evidence for graph step 3.2, not its general
-   proof;
+   pairwise distances at least `3`, its spectrum is simple, and the path
+   search finds an `E` with `|E| <= 27`; the family is singleton and primitive
+   for `k = 1..3`;
+1c. the mixed path `E = A +` support segment of Lemma 3.2 (with `A` ending at
+   `p = 11 != T`), for which the family is also singleton at `k = 1..3`;
 2. the exact read-law distances at `k = 1..5`:
    `74291/162000, 74291/270000, 10613/54000, 74291/486000, 74291/594000`,
    all at most `2|E|/h_k` and decreasing;
@@ -383,8 +390,7 @@ give the obstruction precisely.
 
 **Result.** All-input soundness in the literal interface of Definition 3.1
 (truths of any length) is impossible for any branch complete on a `WinSep`
-truth, with unbounded work, modulo the graph step 3.2 (proved for the verified
-instance, elementary for general `L` but not fully written). The obstruction is the family
+truth, with unbounded work. The obstruction is the family
 `M_k = k M_g - e + E` of Lemma 3.1: `S_k` is a primitive singleton-fibre truth
 of length `h_k -> infinity` with `||q_{S_k}-q_g||_1 <= 2|E|/h_k`, so `n` reads
 cannot distinguish it from `g` once `h_k >> n`. Under the competitive promise

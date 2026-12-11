@@ -264,6 +264,36 @@ def main():
     assert len(Eb) <= 3 * Lb
     checked += 1
 
+    # ---------- block 1c: E with a support segment at the end ----------
+    # A: off-support path 00 -> p, then the support segment p -> head(001).
+    support = {w[:-1] for w in Mg} | {w[1:] for w in Mg}
+    ev = next(w for w in Mg if w[:-1] == (0, 0))
+    pvert = (1, 1)
+    A = path_off_support(L, 4, support, (0, 0), pvert,
+                         forbidden_edges=frozenset(Mg))
+    assert A is not None and len(A) >= 1
+    # follow the cycle from pvert to the head of ev
+    cycle_edges = []
+    cur = pvert
+    for _ in range(hg):
+        w = next(x for x in Mg if x[:-1] == cur)
+        cycle_edges.append(w)
+        cur = w[1:]
+        if cur == ev[1:]:
+            break
+    assert cur == ev[1:]
+    Emix = A + cycle_edges
+    for k in range(1, 4):
+        Mk = Counter({w: k * m for w, m in Mg.items()})
+        Mk[ev] -= 1
+        if Mk[ev] == 0:
+            del Mk[ev]
+        for w in Emix:
+            Mk[w] += 1
+        assert sum(Mk.values()) == k * hg - 1 + len(Emix)
+        assert len(euler_spellings(Mk)) == 1, k
+    checked += 1
+
     # ---------- block 2: exact read-law distance ----------
     qg = read_law(g, L)
     distances = []
