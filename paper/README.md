@@ -49,6 +49,11 @@ assets in the whitepaper-latest GitHub Release and deploys the same assets
 to the [project website](https://ottojung.github.io/assemblyp1/). Pull requests
 build and validate without publishing.
 
+Before uploading, the workflow rebuilds the PDF from the standalone ZIP
+in a separate directory and compares the bytes with the repository build.
+Both builds use the same TeX environment and the source commit's Unix
+timestamp as `SOURCE_DATE_EPOCH`.
+
 ## Citation and archival revisions
 
 Current manuscript and presentation revisions are offered under

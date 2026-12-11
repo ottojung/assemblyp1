@@ -23,6 +23,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set the PDF build timestamp from the source revision
+        shell: bash
+        run: |
+          source_epoch="$(git show -s --format=%ct HEAD)"
+          printf 'SOURCE_DATE_EPOCH=%s\n' "$source_epoch" >> "$GITHUB_ENV"
+
       # The archived guix-install-action@v1 downloaded a floating nightly from
       # ci.guix.gnu.org/search/latest, which repeatedly returned HTTP 502.
       # The version and checksum below are independently pinned; the matching
@@ -65,7 +71,7 @@ jobs:
           export PATH="/usr/local/bin:/var/guix/profiles/per-user/root/current-guix/bin:${PATH}"
           bash ./paper/build.sh
 
-      - name: Verify the arXiv source compiles in isolation
+      - name: Verify the arXiv source reproduces the PDF in isolation
         shell: bash
         run: |
           set -euo pipefail
@@ -76,8 +82,8 @@ jobs:
           source "$GUIX_PROFILE/etc/profile"
           set -u
           (cd "$extracted" && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
-          test -s "$extracted/main.pdf"
           cmp paper/lean-proof-links.tex "$extracted/lean-proof-links.tex"
+          cmp paper/main.pdf "$extracted/main.pdf"
           # Poppler's URL extractor checks the actual PDF annotations, not
           # just the generated LaTeX source.
           if ! command -v pdfinfo >/dev/null; then
@@ -85,7 +91,6 @@ jobs:
             sudo apt-get install -y poppler-utils
           fi
           python3 paper/verify-proof-links.py paper/lean-proof-links.tex paper/main.pdf
-          python3 paper/verify-proof-links.py "$extracted/lean-proof-links.tex" "$extracted/main.pdf"
 
       - name: Record the source revision and verified document checksums
         shell: bash
