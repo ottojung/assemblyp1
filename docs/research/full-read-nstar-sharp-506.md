@@ -6,7 +6,10 @@ Status: **research note**, session 49, 2026-12-11, branch
 slide change. This note settles only the computationally unrestricted
 sample threshold at $B=L$. It does **not** give an $O(nL)$ algorithm,
 does not solve milestone 2, is not length-blind, and does not claim
-milestone completion.
+milestone completion. An independent audit of this note (2026-12-11)
+found no fatal gap; its minor §4 repairs (support transitivity,
+supported-class wording, multiset representations, sign of $R$) are
+incorporated below.
 
 Controlling plan: [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md)
 (owner directive 2026-12-08, exactly $\varepsilon=1/20$ symmetric
@@ -306,8 +309,9 @@ Union bounding, all $\widehat{D}_{t,c}:=L\cdot\overline{T}_{t,c}$
 round to the exact integers $D_{t,c}(S)$ with probability
 $\ge1-\delta$ provided $n\ge C_BL\big(\ln(2Q)+t\ln2\big)$.
 Now $\ln(2Q)\le\ln18+9\ln4+8\ln L$ and, using the standard bounds
-$\ln2<0.7$, $\ln3<1.1$ (so $\ln18+9\ln4<15.4$),
-$\ln(2Q)+t\ln2\le8(t+\ln L)$ for $t\ge3$. Finally
+$\ln2<0.7$, $\ln3<1.1$ (so $\ln18+9\ln4<0.7+2.2+12.6=15.5$),
+$\ln(2Q)+t\ln2<15.5+0.7t+8\ln L\le8(t+\ln L)$ for $t\ge3$
+(since $15.5\le7.3t$). Finally
 $8C_B=64\cdot81\alpha^{18}+\frac{64}{3}\alpha^9\le14000$ by exact
 rational arithmetic ($\alpha=59/56$; verifier). Hence
 
@@ -356,9 +360,14 @@ numerical phase extraction is needed because only existence of the
 reconstruction is used (§4.4 searches by integer counts).
 
 *Support.* $\sigma_u(F(a))=F(ua)$ for $u\in(\mathbf Z/L)^\times$,
-$\sigma_u(\zeta)=\zeta^u$; $F(a)\in\mathbf Z[\zeta]$, so the support
-is a union of full order classes $A_d=\{a:\operatorname{ord}(a)=d\}$,
-$d\mid L$, plus $0$.
+$\sigma_u(\zeta)=\zeta^u$; $F(a)\in\mathbf Z[\zeta]$, so
+$F(ua)=0$ iff $F(a)=0$. As $u$ ranges over $(\mathbf Z/L)^\times$,
+$ua$ ranges over all elements of the same order as $a$ (the map
+$(\mathbf Z/L)^\times\to(\mathbf Z/d)^\times$ is surjective by CRT
+over prime powers, where $d=\operatorname{ord}(a)$). Hence the support
+is a union of full order classes; write
+$A_d=\{a\in\operatorname{supp}F:\operatorname{ord}(a)=d\}$ ($d\mid L$),
+plus $0$.
 
 *Unit sums.* **Lemma.** Every $\xi\in\mathbf Z_d$ ($d\ge2$) is a sum
 of at most $3$ units of $\mathbf Z_d$. *Proof.* We find $2$ units
@@ -372,16 +381,23 @@ $U\equiv u_p(p)$ for odd $p\mid d$ as above; then $U$ and $\xi-U$
 (the latter odd, and nonzero mod odd $p$) are units. For even $d$
 and odd $\xi$: $\xi-1$ is even, so $\xi=1+U+V$. ∎
 
-*Local phases.* Fix $d>1$ with $A_d\ne\emptyset$,
+*Local phases.* Fix $d>1$ with $A_d\ne\emptyset$ (in the sense just
+defined, i.e. $d$ occurs in $\operatorname{supp}F$),
 $e_d=L/d$, $H_d=\{je_d\}$. For $x\in H_d$ choose, once from the common
-support, a representation $R_d(x)$ as a sum of elements of $A_d$:
-empty if $x=0$, $\{x\}$ if $x\in A_d$, else the Lemma's $\le3$ units
-(transported to $H_d$).
+support, a representation $R_d(x)$ — an ordered tuple (multiset)
+of elements of $A_d$ summing to $x$, repetitions allowed (e.g. $1+1$
+in $\mathbf Z_4$): empty if $x=0$, $\{x\}$ if $x\in A_d$, else the
+Lemma's $\le3$ units (transported to $H_d$). All choices
+($R_d$, orderings, roots below, and the $s_d$ in Alignment) are fixed
+once from common data before the proof is applied to $S$ or $S'$;
+only the phases $z_a$ vs $z'_a$ differ.
 Put $w_d(x)=\prod_{a\in R_d(x)}z_a$, $z_a=F(a)/|F(a)|$. The cocycle
 $C_d(x,y)=w_d(x)w_d(y)/w_d(x+y)$ equals the phase of the zero-sum
 product over $R_d(x),R_d(y),-R_d(x+y)$ (length $\le9$,
 $F(-a)=\overline{F(a)}$), hence is determined by Lemma 4.2 — the
-same values for $S$ and $S'$. Fix, from these common values, any
+same values for $S$ and $S'$. The product is nonzero, as every
+frequency occurring lies in the supported class $A_d$ (negatives of
+$A_d$-elements are again in $A_d$). Fix, from these common values, any
 $d$-th root $\tilde\zeta$ of $\prod_{j=0}^{d-1}C_d(je_d,e_d)
 =w_d(e_d)^d$ and define $\tilde w_d$ by
 $\tilde w_d(0)=1$, $\tilde w_d((j{+}1)e_d)
@@ -416,9 +432,11 @@ supported orders with $T\equiv T_d\ (d)$. Correcting
 $\tilde z_a$ by $e^{-2\pi is_da/L}$ ($a\in A_d$) gives, for $S$
 resp. $S'$, $z_a$ resp. $z'_a$ times $e^{2\pi iTa/L}$ resp.
 $e^{2\pi iT'a/L}$ for a common global $T,T'$. Hence
-$F'(a)=F(a)e^{2\pi iRa/L}$ for $R=T'-T$ on the support, and $0=0$
+$z'_a=z_ae^{2\pi i(T-T')a/L}$, i.e.
+$F'(a)=F(a)e^{2\pi iRa/L}$ for $R:=T-T'$ on the support, and $0=0$
 off it. Inverse DFT gives $f'_x=f_{x-R}$: $S'$ is the rotation of $S$
-by $R$. ∎
+by $R$. (If no $d>1$ is supported, $F=F'(0)>0$ at $0$ and $0$
+elsewhere, and $R=0$ works.) ∎
 
 ### 4.4 Assembly
 
