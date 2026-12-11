@@ -41,6 +41,7 @@ for Q in range(1,7):
         vals=sorted((F(c,h),c,h) for c in range(1,Q+1) for h in hlist)
         assert all(v2-v1>F(1,4*L*L) for (v1,_,_),(v2,_,_) in zip(vals,vals[1:]))
         for h in hlist:
+            assert eta<=F(1,h)
             bh=(h-1).bit_length()
             assert ceil_sqrt(A*h*bh)>=a
         for _ in range(10):

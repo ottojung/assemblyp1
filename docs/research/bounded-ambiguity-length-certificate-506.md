@@ -55,7 +55,7 @@ by the session-45 independent audit script, not by this shipped verifier.
 ## 1. Statement
 
 Fix an algorithm-design constant 1 <= Q <= 6. True length h is unknown,
-L <= h, 5h < 6L, k = h-L, b = ceil(log2 L),
+2 <= L <= h, 5h < 6L, k = h-L, b = ceil(log2 L),
 a = ceil(sqrt(16 L b)). Use A_Q and
 a_h = ceil(sqrt(A_Q h ceil(log2 h))) from the partial-rotation-ambiguity
 generator of PR #536 (merged at `bbd6359`). Suppose there exists a subgroup
