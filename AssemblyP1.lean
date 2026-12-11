@@ -6,6 +6,7 @@ import AssemblyP1.Noisy5FullLengthLower
 import AssemblyP1.StatisticalFano
 import AssemblyP1.Noisy5TwoDefectLower
 import AssemblyP1.Noisy5SameLengthSeparation
+import AssemblyP1.Noisy5LowerBoundAssembly
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1421,3 +1422,15 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5SameLengthSeparation.marginalAlong_transform
 #print axioms AssemblyP1.Noisy5SameLengthSeparation.kl_ge_of_first_marginal
 #print axioms AssemblyP1.Noisy5SameLengthSeparation.same_length_class_kl_ge
+
+-- #506 milestone 3 (lower-bound side): uniform assembly of the 5%
+-- read-count lower bound, X5(2) with c_B = 1/52500 and the B = L bound.
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.inClass_mono
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.feasible5U_mono
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.feasible5_mono
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.sample_constant_le
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.feasible5U_NstarLB_le
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.feasible5_NstarLB_le
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.Nstar5_NstarLB_le
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.deterministic_NstarLB_le
+#print axioms AssemblyP1.Noisy5LowerBoundAssembly.lengthBlind_NstarLB_le
