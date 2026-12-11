@@ -230,11 +230,11 @@ So Theorem 4.1 is a correct and complete proof of the $B=L$ slice, and it
 covers length-$L$ truths even when the ceiling $B$ is larger (the threshold
 $C_0N^*(B,L,2^{-u})$ is only larger). It is not the Definition-P (P-sound)
 clause in full. I found no proof of the longer-truth case in the note or in
-the other audited $B=L$ notes; I also found no counterexample to it (my
-finite search for a primitive $S$ with $\lvert S\rvert>L$ whose
-circularized clean-read spectrum is an integer spectrum of a length-$L$
-candidate found none in the small binary cases, which is not a proof of
-impossibility).
+the other audited $B=L$ notes; I also found no counterexample to it: a
+finite search over primitive $S$ with $\lvert S\rvert>L$ ($L=2,3$,
+$\lvert S\rvert\le6$, $10620$ words) found no case where the circularized
+clean-read spectrum equals an integer spectrum of a non-rotation candidate
+(verifier [H]). That is evidence, not a proof of impossibility.
 
 ## 5. Claim 4: the finite witnesses
 
@@ -346,7 +346,11 @@ $W_d\ge L-2k$ for $d\ne0$ and a profile flat within a factor $2$;
 [F] the $L=200$ witness is primitive, satisfies (H), is not R1, and has
 exactly two Eulerian classes, both in (H); [G] an independent seeded
 alignment run on $A^{59}C$ in which $10/20$ seeds return the wrong
-consensus $A^{60}$ (evidence only). Recorded output 2026-12-11:
+consensus $A^{60}$ (evidence only); [H] a finite negative search for a
+longer truth $S$ ($L=2,3$, $\lvert S\rvert\le6$) whose circularized
+clean-read spectrum is an integer spectrum of a non-rotation candidate
+($10620$ words, none found; evidence for the unproved longer-truth case).
+Recorded output 2026-12-11:
 
 ```
 [ok] [A] channel mu=271/300, p0=29/300, p_ne=29/900, beta=29/813, lambda^2=196/225 (exact); 8C_B=18283461915912414355314396727815547/1375073038641477528782616133632 = 13296.3569 <= 14000 (exact); 14000/1e-8=1400000000000; 14000*(5/4)*1e8=1.750e+12 <= 2e12
@@ -356,6 +360,7 @@ consensus $A^{60}$ (evidence only). Recorded output 2026-12-11:
 [ok] [E] A^(L-1)C: R1, fails (H), W_d >= L-2k for d != 0; at L=200: R1=True, H=False, min W=188.428, max W=193.078, flat within factor 2=True (L>=4k)
 [ok] [F] L=200 witness: primitive=True, max_d W_d = 1490197704446196904/288764149252633209 < 20 at k_a=6 (exact), not R1=True, 2 Eulerian 9-mer classes (exact=True), both in (H) and neither R1: V abstains on both correct outputs
 [ok] [G] independent seeded run: on A^59C with 500 reads, 10/20 seeds return the wrong consensus A^60 (seeds [3, 4, 5, 6, 12]); A^60 is not a rotation of A^59C: cross-batch stability can agree on the wrong consensus (evidence)
+[ok] [H] longer truths: no primitive S with |S| > L (L=2,3; |S|<=6) has a circularized clean-read spectrum equal to an integer spectrum of a non-rotation g (10620 words scanned); this is evidence for the unproved |S| > L case, not a proof
 OK: all alignment-check audit verifications passed
 ```
 

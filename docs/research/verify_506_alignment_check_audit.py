@@ -352,7 +352,45 @@ def check_G():
                 f"cross-batch stability can agree on the wrong consensus (evidence)")
 
 
-CHECKS = [check_A, check_B, check_C, check_D, check_E, check_F, check_G]
+def _mu_clean(S, L):
+    """Clean-read expected cyclic spectrum when each read is circularized."""
+    h = len(S)
+    tot = Counter()
+    for r in range(h):
+        W = "".join(S[(r + i) % h] for i in range(L))
+        for c, m in cyc(W, min(9, L)).items():
+            tot[c] += Fraction(m, h)
+    return tot
+
+
+def check_H():
+    """Longer truths: a finite negative search, evidence only."""
+    found = []
+    scanned = 0
+    for L in range(2, 4):
+        gs = ["".join(t) for t in itertools.product("ACGT", repeat=L)]
+        gspec = {g: cyc(g, min(9, L)) for g in gs}
+        for h in range(L + 1, 7):
+            for tup in itertools.product("ACGT", repeat=h):
+                S = "".join(tup)
+                if not primitive(S):
+                    continue
+                scanned += 1
+                mu = _mu_clean(S, L)
+                if any(v.denominator != 1 for v in mu.values()):
+                    continue
+                rots = rotations(S)
+                for g in gs:
+                    if gspec[g] == mu and g not in rots:
+                        found.append((S, g))
+    return not found, (f"[H] longer truths: no primitive S with |S| > L "
+                       f"(L=2,3; |S|<=6) has a circularized clean-read spectrum equal "
+                       f"to an integer spectrum of a non-rotation g "
+                       f"({scanned} words scanned); this is evidence for the "
+                       f"unproved |S| > L case, not a proof")
+
+
+CHECKS = [check_A, check_B, check_C, check_D, check_E, check_F, check_G, check_H]
 
 
 def main():
