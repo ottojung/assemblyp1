@@ -1,6 +1,10 @@
 # The minimax sample scale N*(B,L,1/20,delta) for B>L (#506)
 
-Status: **partial analytical answer**, session 49, branch
+Status: **partial analytical answer, independently audited**. Independently audited in `nstar-audit-506.md` (commit `855561a`, 2026-12-11). 
+The sharpened one-C bound passes with repairs (the corollary needs the
+`(B-1,B)` pair at `h=B`). The frequency pre-filter's integer lemma passes, but
+its `O(B^4 t/L)` rate **fails**: the honest letter-frequency cost is `O(B^4 t)`.
+Session 49, branch
 `research/506-s49-nstar-20261211`. No Lean formalization, no manuscript
 claim, and no claim that milestone 2 is complete.
 

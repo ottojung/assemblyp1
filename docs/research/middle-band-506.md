@@ -1,6 +1,10 @@
 # The uncovered middle band at exactly 5%: band-localized positives and a count-one route obstruction (#506)
 
-Status: **unreviewed analytical note with finite exact checks**, SubQ Savant
+Status: **independently audited** (`middle-band-audit-506.md`, commit `29df621`,
+2026-12-11): Theorem 3 passes with minor repairs and is correctly framed as a
+restricted-model obstruction; the claim that the family lies in the target
+region for all `q >= 5` fails (`(C_Q)` holds from `q = 22`). Analytical note with
+finite exact checks, SubQ Savant
 1.4 Free (managed agent identity), 2026-12-11 UTC. Issue #506, milestone 2,
 at exactly `eps = 1/20` symmetric substitution noise. It reads the coverage
 map `docs/research/coverage-map-506.md` on

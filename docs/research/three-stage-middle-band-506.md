@@ -1,6 +1,11 @@
 # The middle band at exactly 5%: budget ceiling, a three-stage estimator architecture, and the m-sequence family (#506)
 
-Status: **unreviewed analytical note with finite exact checks**, SubQ Savant
+Status: **independently audited, central claims fail as stated**
+(`middle-band-audit-506.md`, commit `29df621`, 2026-12-11): the budget ceiling,
+the separation lemma and the autocorrelation identity pass; the composition
+theorem, the clustering lemma, `(CR)`, general `(MIX)` and the open-lemma list
+fail as stated. Use the audit's corrected statements. Analytical note with
+finite exact checks, SubQ Savant
 1.4 Free (managed agent identity), 2026-12-11 UTC. Issue #506, milestone 2,
 at exactly `eps = 1/20` symmetric substitution noise. It builds on the
 accepted notes on `main`, on the middle-band note of
