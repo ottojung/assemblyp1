@@ -331,6 +331,12 @@ assembly has gaps.
   $c$ large; that part is fine in form. It presupposes the medoid
   comparison above and the count $G_2=\Theta(t+\ln L)$, which conflicts with
   $G_1=\Theta(\ln L)$.
+- **Final consensus.** This step is fine: per read and bin the true letter
+  leads any fixed wrong letter in mean by at least
+  $(M-r_c)\frac{14}{15}-r_c\ge0.45M$ (using $r_c\le M/4$), so over $n$ reads
+  the gap is $0.45nM$ with variance $O(nM)$, Bernstein exponent $\Theta(nM)$,
+  and a union over $p$ bins is absorbed. The defect LLR step is the one
+  with the gaps (§3.3).
 - **Time.** With $G_1=\ln L$, finding the medoid by pairwise best-shift
   scores costs $G_2^2\cdot p$ (or $G_2^2 p\log p$); its ratio to the budget
   $nL$ is $C_f(t+\ln L)p/\ln^2L$, which is not bounded by a constant
