@@ -439,14 +439,20 @@ length-$L$ convolution is known; this is exactly the barrier recorded in
 bldecode3 §5.2 under the standard convolution conjecture. Fixed-placement pair
 statistics are $O(nL)$ time but need $O(L^2(t+\log L))$ reads to round all
 $16L$ values (bldecode3 Proposition C), a factor $L$ above the sharp count.
-No lower bound is claimed.
+No lower bound is claimed. A further route, not developed here, is to
+assemble $S$ from its *unique* $9$-mers: a unique $9$-mer $c$ at read position
+$x$ anchors the read offset up to the unknown position of $c$ in $S$, and reads
+containing two unique $9$-mers link those positions. For $A^{L-1}C$ the nine
+unique $9$-mers are $A^jCA^{8-j}$ and their relative positions are known from
+their form, so the anchoring needs no assembly step; a rigorous false-anchor
+and connectivity analysis for general $S$ is left open.
 
 ## 5. Dispatch
 
 Algorithm D, at $n=14000L(t+\ln L)$ reads (the sharp count), $O(nL)$ time:
 
 1. Compute the exact cyclic $9$-mer multiplicities with the bldecode3 front
-   end (Theorem A1 there; cost $O(nL)$ per read by sliding windows, $O(k4^k)$
+   end (Theorem A1 there; cost $O(L)$ per read by sliding windows, $O(k4^k)$
    inversion with $k=9$).
 2. Build $G_9(S)$. If every vertex has out-degree $1$, run Hierholzer and
    output the Eulerian word (bldecode3 Theorem A2): correct for $9$-mer-rigid
@@ -535,7 +541,7 @@ all-parameter statements are the proofs above.
   ones, uniformly in $L\ge2$, $0<\delta\le1/8$?
 - **Result.** The alignment branch is proved for the class (H) with
   $n=O(t+\ln L)$ reads (Theorem A) and $O(nL)$ time under the sum hypothesis
-  (Corollary A′); the excluded class is characterized exactly (Propositions
+  (Corollary A′); the classes excluded by (H) are described (Propositions
   B1–B4); the low-complexity branch is reduced to folding, which decodes
   one-defect periodic words given the period (Proposition C), with the
   $r\ge2$ residue differences reduced to the known all-lag correlation
