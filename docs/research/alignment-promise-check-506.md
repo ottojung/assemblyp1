@@ -218,7 +218,8 @@ certifies *any* candidate, which is why rejection is always safe.
 
 **Theorem 4.1 ((P-sound)).** For every $L\ge2$, every primitive length-$L$
 $S$, every integer $u\ge3$, every $n\ge C_0N^\ast(L,L,2^{-u})$ with
-$C_0=2\times10^{12}$, and every fixed $g\notin[S]$:
+$C_0=2\times10^{12}$, and every $g$ (possibly a function of the reads and
+of the verifier's coins) with $g\notin[S]$:
 $\Pr[V(g,\text{reads})=\text{ACCEPT}]\le2^{-u}$.
 
 *Proof.* $V$ accepts only if $D(g)=\widehat D$ and R1$(\widehat D)$ holds.
@@ -229,7 +230,10 @@ $\{\text{accept wrong}\}\subseteq\{\widehat D\ne D(S)\}$.
 At $n\ge C_0N^\ast\ge n_2$ (since $n_2\le2\times10^{12}N^\ast=C_0N^\ast$),
 (C) at error $2^{-(u+1)}$ bounds the spectrum-error event by
 $2^{-(u+1)}\le2^{-u}$; the Bernstein tails decrease in $n$, so the bound
-holds for every larger $n$. ∎
+holds for every larger $n$. The containment does not use that $g$ is
+fixed: whatever rule produced $g$, acceptance on the exact event forces
+$g\in[S]$. This is exactly the read-dependent form Definition P's
+(P-sound) quantifies over. ∎
 
 Together, Theorems 3.2+4.1 say $V$ wrapped around the decoder is a
 Definition-P branch with home class $H_V$, constants
