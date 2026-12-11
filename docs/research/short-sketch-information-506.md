@@ -1,8 +1,9 @@
 # Information loss from short per-read sketches at 5% noise (#506)
 
-Status: analytical proof candidate, pending independent review. This is a
-restricted access-model result for the full-read boundary of
-[#506](joint-input-linear-goal-506.md).
+Status: analytical result for a restricted access model at the full-read
+boundary of [#506](joint-input-linear-goal-506.md). The fixed-budget lower
+bounds and one-bit upper bounds were independently audited at `5276dbf`.
+The grouped and variable-length extensions are also included below.
 
 ## 1. Statement
 
@@ -103,8 +104,10 @@ For a sketch output `x`, write `s_x=P0(X=x)>0` and
 
     ||f(x)||_2 <= C p sqrt(L) s_x^(-1/p).
 
-For a randomized encoder the probability and expectation here are over
-its joint input-output law under `P0`, so the same Hölder step applies.
+For a randomized encoder, fix any independent public seed first. The
+probability and expectation include the raw input under `P0` and any
+fresh private encoder coin, with the message alphabet still fixed.
+The same Hölder step applies to that conditional experiment.
 Choosing `p=max(2,log(1/s_x))` gives `s_x^(-1/p)<=e` and
 `||f(x)||_2 <= C sqrt(L)(1+log(1/s_x))`.
 
@@ -226,7 +229,9 @@ a lower bound `(1-delta) log M - log 2 >= (3/8) log M` for `M>=4`.
 For every `d!=e`, the two disjoint correct output sets give a binary
 test with both errors at most `delta`. Bretagnolle–Huber yields
 `KL(T_d||T_e)>=(t-2)log 2`; averaging over distinct pairs contributes
-a factor `(M-1)/M`. Combining the two lower bounds proves part 1.
+a factor `(M-1)/M`. The same averaged divergence bounds both terms
+from above, and the maximum of the two lower bounds is at least half
+their sum. This proves part 1.
 
 For adaptive maps use `T_ref`, the transcript law when the raw input is
 iid from `Pbar=(1/M)sum_d P_d`. Under the fixed-spacing experiment raw
