@@ -84,10 +84,14 @@ def main():
     assert 1 - mu == Fraction(29, 300)
     print("[ok] channel constants: mu=271/300, p0=29/300, p_ne=29/900, beta=29/813 (exact)")
 
-    # ---- 2. e < 2.7183 from the series ---------------------------------------
+    # ---- 2. e < 2.7183 and the rational bounds used for ceil(ln L) -----------
     # e = sum 1/j! < 1+1+1/2+1/6+1/24+1/120 + (1/720)*(1/(1-1/7)) = 1957/720
     assert Fraction(1957, 720) < E
-    print("[ok] e < 2.7183 (from the exponential series, exact)")
+    partial = sum(Fraction(1, __import__("math").factorial(j)) for j in range(14))
+    remainder = Fraction(14, 13 * __import__("math").factorial(13))
+    assert Fraction(2718281828, 10 ** 9) < partial
+    assert partial + remainder < Fraction(2718281829, 10 ** 9)
+    print("[ok] e < 2.7183 and 2.718281828 < e < 2.718281829 (exponential series, exact)")
 
     # ---- 3. convexity of beta^h ----------------------------------------------
     for h in range(1, 12):
@@ -117,12 +121,12 @@ def main():
 
     # monotonicity for L >= 400: m0 >= (271/300) L^(89728/100000)
     # >= (271/300) L^(22/25) >= 96, and the bound is decreasing in m0.
-    assert 400 ** 22 * 271 ** 25 >= 96 ** 25 * 300 ** 25
-    m0_lb = Fraction(96)
-    theta = 48
+    assert 400 ** 22 * 271 ** 25 >= 110 ** 25 * 300 ** 25
+    m0_lb = Fraction(110)
+    theta = 55
     x = (m0_lb - theta) ** 2 / (2 * m0_lb)
-    assert upper_exp_neg(x) + (E * (m0_lb / 10) / theta) ** theta <= Fraction(1, 2)
-    print("[ok] for L>=400: m0 >= (271/300) L^(22/25) >= 96 and the bound is decreasing (exact)")
+    assert upper_exp_neg(x) + (E * (m0_lb / 10) / theta) ** theta <= Fraction(1, 20)
+    print("[ok] for L>=400: m0 >= (271/300) L^(22/25) >= 110 and the bound is decreasing (exact)")
 
     # ---- 6. flat profile of A^(L-1)C ------------------------------------------
     for L in range(4, 61):

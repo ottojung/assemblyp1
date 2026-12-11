@@ -242,7 +242,7 @@ $$
 
 The verifier checks, for $100\le L\le400$ exactly with $e<2.7183$ and
 $e^{-x}$ bounded by $\min\{(1+x/2)^{-2},\,1-x+x^2/2\}$, and for $L\ge400$ by
-monotonicity from $m_0\ge(271/300)L^{22/25}\ge96$, that (2.2) is at most
+monotonicity from $m_0\ge(271/300)L^{22/25}\ge110$, that (2.2) is at most
 $1/20$. In particular $p_0<1/2$.
 
 Now condition on the offsets: each read $j$ is either correctly placed
@@ -496,7 +496,7 @@ $p_\ne=29/900$, $\beta=29/813$; $e<2.7183$ from the exponential series; the
 convexity second difference of $\beta^h$; the exact rational bound
 $(29/813)^7\cdot10^{10}<813^7$ used for $1-\varphi\le0.7/k$; the tail bound
 of (2.2) for $L\in[100,400]$ with exact `Fraction` arithmetic and the
-monotonicity reduction for $L>400$ via $m_0\ge(271/300)L^{22/25}\ge96$; the flat profile of
+monotonicity reduction for $L>400$ via $m_0\ge(271/300)L^{22/25}\ge110$; the flat profile of
 $A^{L-1}C$ for $L\le60$; the repeat/$d$-periodic bounds on small examples; the
 run-word spectrum ambiguity ($(r-1)!$ classes) for small instances; the folding
 invariant for $r=1$ by exhaustive rotation matching; that the $k$-mer multiset
@@ -505,11 +505,11 @@ end-to-end noisy simulation at $L=200$. Recorded output 2026-12-11:
 
 ```
 [ok] channel constants: mu=271/300, p0=29/300, p_ne=29/900, beta=29/813 (exact)
-[ok] e < 2.7183 (from the exponential series, exact)
+[ok] e < 2.7183 and 2.718281828 < e < 2.718281829 (exponential series, exact)
 [ok] beta^h strictly convex: second difference = beta^(h-1)(beta-1)^2 > 0
 [ok] beta^(7/10) < 1/10  (29^7 * 10^10 < 813^7, exact integers)
 [ok] tail bound (2.2) <= 1/20 for L=100..400 (exact Fractions; worst 0.0487 at L=100)
-[ok] for L>=400: m0 >= (271/300) L^(22/25) >= 96 and the bound is decreasing (exact)
+[ok] for L>=400: m0 >= (271/300) L^(22/25) >= 110 and the bound is decreasing (exact)
 [ok] A^(L-1)C: W_d >= L-2k for every d, L=4..60 (exact)
 [ok] repeat bound W_d >= m and period bound W_d >= L-2kr on examples (exact)
 [ok] run words: 6 permutations share one k-mer spectrum and lie in (r-1)!=2 rotation classes
