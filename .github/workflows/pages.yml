@@ -110,6 +110,10 @@ jobs:
           name: assemblyp1-white-paper-${{ github.sha }}
           path: downloaded-paper
 
+      # A deploy-only rerun can retain an earlier successful publish job.
+      - name: Ensure Pages matches the current rolling release
+        run: bash scripts/verify-whitepaper-tag.sh whitepaper-latest
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

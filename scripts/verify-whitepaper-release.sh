@@ -7,12 +7,12 @@ directory="${2:?usage: verify-whitepaper-release.sh TAG DIRECTORY}"
 : "${GITHUB_REPOSITORY:?}"
 : "${GITHUB_SHA:?}"
 base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag"
-tag_ref="refs/tags/$tag"
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 temporary=$(mktemp -d)
 trap 'rm -rf -- "$temporary"' EXIT
 
 verify_release() {
-  local nonce=$1 name expected actual
+  local nonce=$1 name expected
   for name in assemblyp1-white-paper.pdf assemblyp1-arxiv-source.zip assemblyp1-white-paper.json; do
     expected="$directory/$name"
     if [[ "$name" == assemblyp1-white-paper.pdf ]]; then
@@ -27,15 +27,7 @@ verify_release() {
       return 1
     fi
   done
-  actual=$(git ls-remote origin "$tag_ref" "${tag_ref}^{}" | awk -v ref="$tag_ref" '
-    $2 == ref      { tag = $1 }
-    $2 == ref"^{}" { peeled = $1 }
-    END             { print (peeled == "" ? tag : peeled) }
-  ') || return 1
-  if [[ "$actual" != "$GITHUB_SHA" ]]; then
-    printf 'Release tag %s resolves to %s. Expected %s.\n' "$tag" "${actual:-no commit}" "$GITHUB_SHA" >&2
-    return 1
-  fi
+  bash "$script_dir/verify-whitepaper-tag.sh" "$tag"
 }
 
 started=$(date +%s)
