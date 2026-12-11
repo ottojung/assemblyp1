@@ -164,7 +164,8 @@ are distinct and that the second note survives reloading its direct presenter
 URL. On deployment builds it checks the served PDF and ZIP against the Documents
 job's checksums and verifies that the record names the commit being deployed.
 After deployment, CI repeats the revision and checksum checks against the
-public Pages endpoint, with retries while the deployment propagates. Pull
+public Pages endpoint and compares the public record to the exact build
+artifact from that run. It retries while the deployment propagates. Pull
 requests build only the portal and decks.
 
 To run the suite after the slide build, install Chromium and matching

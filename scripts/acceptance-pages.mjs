@@ -3,7 +3,7 @@
 //
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
-//   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA]
+//   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
@@ -44,6 +44,10 @@ if (args.includes('--expected-commit') && !/^[0-9a-f]{40}$/.test(expectedCommit 
 }
 const paperOnly = args.includes('--paper-only')
 if (paperOnly && !liveUrl) throw new Error('--paper-only requires --url')
+const expectedRecordPath = argValue('--expected-build-record')
+if (args.includes('--expected-build-record') && (!paperOnly || !expectedRecordPath || expectedRecordPath.startsWith('--'))) {
+  throw new Error('--expected-build-record requires --paper-only and a build record path')
+}
 const requirePaper = Boolean(liveUrl || expectedCommit) || args.includes('--require-paper')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
@@ -546,7 +550,18 @@ async function checkPaperLinks(base, browserEval) {
   }
 }
 
+function parsePaperBuildRecord(data) {
+  const record = JSON.parse(data.toString('utf8'))
+  if (typeof record?.commit !== 'string' || !/^[0-9a-f]{40}$/.test(record.commit)
+    || typeof record.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.sha256)
+    || typeof record.source_zip_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.source_zip_sha256)) {
+    throw new Error('build record must contain a full Git commit and two SHA-256 checksums')
+  }
+  return record
+}
+
 async function checkPaperDownloads(base) {
+  const expectedRecord = expectedRecordPath ? parsePaperBuildRecord(readFileSync(expectedRecordPath)) : null
   // A fresh query per post-deployment attempt bypasses cached previous releases
   // and cached 404s while Pages propagates the new deployment.
   const query = paperOnly ? `?verify=${Date.now()}` : ''
@@ -554,17 +569,18 @@ async function checkPaperDownloads(base) {
   const recordCheck = 'root: paper build record identifies the revision and both checksums'
   try {
     const data = await fetchPaperFile(`${base}/${recordName}${query}`, ['application/json'])
-    const parsed = JSON.parse(data.toString('utf8'))
-    if (typeof parsed?.commit !== 'string' || !/^[0-9a-f]{40}$/.test(parsed.commit)
-      || typeof parsed.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(parsed.sha256)
-      || typeof parsed.source_zip_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(parsed.source_zip_sha256)) {
-      throw new Error('build record must contain a full Git commit and two SHA-256 checksums')
-    }
-    record = parsed
+    record = parsePaperBuildRecord(data)
     check(recordCheck, !expectedCommit || record.commit === expectedCommit,
       expectedCommit ? `commit ${record.commit}, expected ${expectedCommit}` : record.commit)
   } catch (error) {
     check(recordCheck, false, error.message)
+  }
+
+  if (expectedRecord) {
+    const sameBuild = record?.commit === expectedRecord.commit
+      && record.sha256 === expectedRecord.sha256
+      && record.source_zip_sha256 === expectedRecord.source_zip_sha256
+    check('root: public build record matches the workflow artifact', sameBuild)
   }
 
   const downloads = [
