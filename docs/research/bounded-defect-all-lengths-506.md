@@ -1,6 +1,7 @@
 # Bounded-defect reconstruction at arbitrary unknown length and 5% noise (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11 UTC.
+Status: **independently audited analytical partial result**, ChatGPT, 2026-12-11 UTC.
+Session-46 independent audit of PR #544; see audit record below.
 This is a complementary subclass result to the rare-filter and short-marker
 approaches. It needs neither a separation condition nor a count-one pattern
 of small degree. It does not solve milestone 2 or the B=L boundary.
@@ -25,8 +26,11 @@ unrestricted benchmark sample threshold N*(B,L,1/20,2^-t) on this
 subclass for every B>L, using the known adjacent-length lower bound
 Omega(B^4 t/L). This is not a minimax theorem restricted to the subclass
 and not a uniform theorem on all promised genomes. In particular when
-B=L the sufficient count L^3 t in (1) is too large; the required
-benchmark scale there is L(t+log L). No full-length fast branch is supplied.
+B=L the sufficient count L^3 t in (1) is too large; the full-read two-defect lower bound and the polynomial-time upper-bound
+candidate in archived full-length-noisy-sharp-506.md give the benchmark
+scale L(t+log L); see sparse-offset-obstruction-506.md for the two-defect
+family and the reviewed full-access bound. The archived upper bound is
+not re-proved here. No full-length fast branch is supplied.
 
 The proof exploits sparsity of *non-background positions*, not sparsity of
 nearby rotations. Thus e.g. the two identical sparse-defect family that
@@ -195,8 +199,8 @@ so the smallest passing H is exactly h.
 
 This also handles cases with no count-one non-background moment.
 Example: two identical defects with gaps L and L+1 at h=2L+1
-have all non-background window counts even and the all-background
-window count one. The rational mass 2/h and the integer full-window
+have all non-background window-word spectrum multiplicities even and the
+all-background window-word multiplicity one. The rational mass 2/h and the integer full-window
 condition recover h; no uniquely occurring defect marker is needed.
 The theorem does not say that arbitrary genomes have a count-one
 short pattern. It uses the precise singleton-fibre promise.
@@ -322,8 +326,25 @@ simulation or an independent proof.
 Fixed Q is essential: candidate enumeration and inverse-statistic
 constants grow with Q. There is no claim for growing defect counts,
 for arbitrary background structure, or for the full-length
-benchmark sample budget. An independent review must check the
-integer-consistency argument against the exact Lean count-one
-hypotheses, sample splitting and all bad-input guards before
-this is treated as a reviewed partial result. No Lean or paper
+benchmark sample budget. The independent audit checked integer consistency against the exact
+Lean count-one statement at source level, sample splitting and the
+bad-input guards; no new Lean build or formalization was performed. No Lean or paper
 promotion, and no uniform milestone completion.
+
+## 10. Independent audit record
+
+A separate managed agent (SubQ Savant 1.4 Free) reviewed exact PR #544
+head `84fa26379e25acfdaa9205f5ef24fc0e1c883374` and found no blocking
+mathematical defect in either this note or the sparse-lag-change companion.
+Both shipped verifiers were rerun successfully. Independent finite checks
+included 231,590 bounded-defect instances and 15,705 lag-change
+word/lag/length cases with 334,417 joint prefix/mark instances, including
+small genomes with arbitrary selected background and larger genomes with
+plurality background. The audit checked the exact count-one theorem's
+hypotheses against its Lean source, but did not rebuild the library.
+Non-blocking remarks clarified the full-read benchmark citation, the
+meaning of a mark-event multiplicity, and the distinction between a
+window-word multiplicity and its internal number of defects. The shipped
+verifier now sends the reconstructed spectrum itself to the Euler
+routine. These are independently audited paper arguments and bounded
+checks, not kernel-checked new results or a uniform solution.

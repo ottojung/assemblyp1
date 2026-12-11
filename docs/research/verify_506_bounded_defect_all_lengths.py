@@ -76,8 +76,9 @@ def check_word(w,L,b,D,rng):
         for P in subsets(defect): truth_shapes.add(normalize(P))
     counts={P:count(w,P) for P in shapes}
     assert {P for P,c in counts.items() if c}==truth_shapes
-    assert invert(counts,L,h,b)==dict(actual)
-    euler(actual)
+    reconstructed=invert(counts,L,h,b)
+    assert reconstructed==dict(actual)
+    euler(reconstructed)
     single=next(P for P in shapes if len(P)==1 and counts[P])
     p0=F(counts[single],h)
     estimates={P:F(c,h)+F(rng.choice((-1,0,1)),32*D*U)

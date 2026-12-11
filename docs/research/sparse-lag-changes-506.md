@@ -1,6 +1,7 @@
 # Sparse lag-change encoding at arbitrary unknown length and 5% noise (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11 UTC.
+Status: **independently audited analytical partial result**, ChatGPT, 2026-12-11 UTC.
+Session-46 independent audit of PR #544; see the companion audit record.
 This generalizes [bounded-defect-all-lengths-506.md](bounded-defect-all-lengths-506.md)
 using a different sparse representation of each clean window. It remains
 a subclass result and does not solve the B=L boundary or milestone 2.
@@ -123,7 +124,8 @@ We do NOT assume mark probabilities alone determine prefix phase.
 
 ## 4. Estimate one rare mark mass finely and certify the denominator
 
-Let the selected label a from Sec. 3 have global multiplicity c0,
+Let the selected label a from Sec. 3 have global mark-event multiplicity
+c0=#{i : S[i+p]=a and S[i]!=a},
 and let p0=c0/h. On fresh reads average its inverse statistic over
 all q=L-p observed placements:
 
@@ -238,6 +240,6 @@ Run `python3 docs/research/verify_506_sparse_lag_changes.py`.
 It tests the encoding, normalized support, joint prefix/mark
 inversion, rational integer selection and exact channel inversion
 at overlapping coordinates on small examples, plus guard arithmetic.
-These are finite checks only. Independent review of this proof
-candidate is required. No B=L competitive branch, no growing-P/Q
+These are finite checks only. Independent audit found no blocking defect under the stated hypotheses;
+see the companion audit record. No B=L competitive branch, no growing-P/Q
 claim, no uniform result, no Lean or manuscript promotion.
