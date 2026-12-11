@@ -347,6 +347,36 @@ from raw reads, aggregates across reads before compressing, or uses
 messages above the stated threshold. No result for the full computational
 milestone or Lean proof is claimed.
 
+### Variable-length messages
+
+The Fourier argument in section 3 also bounds variable-length
+prefix-free messages. Use `b_0=H_0(X)/log 2`, the entropy in bits of
+one encoder output when its current raw input has law `P0`. Equation
+(4) is pointwise in the message. Its expected right side is exactly
+`C H_0(X)`. The same choice `R=C_0 log(eL/b_0)` works for any real
+`0<b_0<=L`, including `b_0<1`, and Jensen still gives the `C L` bound
+for larger entropy. A zero-entropy message has zero projection.
+Thus the bound (5) holds with `h_L(b_0)` in place of `g_L(b)`.
+Equation (6) and the transcript lower bounds follow with the same
+replacement, even if some of these encoders have very large output
+alphabets.
+
+If `ell(X)` denotes the length of a prefix-free binary code for the
+encoder output, the entropy bound for prefix codes gives
+`E_0 ell(X)>=b_0`. For every truth and for the reference input law,
+the current read density relative to `P0` is at least `rho^2`.
+It follows that `E_d ell(X)>=rho^2 E_0 ell(X)` and similarly under
+the reference. For fixed maps at the optimal sample scale, Jensen
+applied to the `h_L(b_0)` lower bound forces the average baseline
+entropy to be `Omega(L)`, including averaging over independent seeds.
+The expected transmitted length per read, averaged across the reads,
+is therefore `Omega(L)` under every fixed two-defect truth. The same
+conclusion applies under the reference experiment for adaptive maps
+at `t>=log L`, by conditioning on the chosen encoder at each history.
+This uses a self-delimiting code or an equivalent accounting for
+message length. The bound leaves room for arbitrary rare long messages
+while charging their expected cost.
+
 Run `python3 docs/research/verify_506_short_sketch.py` for finite checks
 of the projected likelihood identity for position-sensitive nonlinear
 sketches, the averaged chi-square bounds, the adaptive chain rule
