@@ -1,6 +1,16 @@
 # Near-periodic B = L final: read-based period selection, repaired Theorem B, and exact coverage (#506)
 
-Status: **research note, session 49, 2026-12-11**, branch
+Status: **research note, independently audited** in
+`near-periodic-final-audit-506.md`: Theorem F passes with repairs (the `s_0`
+tolerance sentence is reversed; the proved tolerance `M/4` suffices);
+Limitation L1 passes and has an in-range `L = 2000` analogue; Theorem B given
+`h*` passes with repairs, but the alignment-fraction bias inequality fails as
+written (`7/16` is not below `(7/15)/2`) and is repaired in the audit with
+`K_* = ceil(hs)`; Theorem C passes with repairs; (P-complete) fails as a
+Definition-P statement (it holds only for `s <= 16L - 3`); (P-sound) outside
+the home class is open; end-to-end `O(nL)` passes with repairs on exactly the
+restricted home class. Earlier status: **research note, session 49,
+2026-12-11**, branch
 `research/506-s49-bldecode7-20261211`, base `origin/optimal-noisy` at
 `e5df7d2e`. Prepared by SubQ Savant 1.4 Free (managed agent identity,
 Subquadratic). No Lean, no merge, no manuscript or slide change. This note
