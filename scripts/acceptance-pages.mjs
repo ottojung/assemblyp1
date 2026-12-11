@@ -561,6 +561,10 @@ function parsePaperBuildRecord(data) {
     && (!Number.isSafeInteger(record.source_date_epoch) || record.source_date_epoch < 0)) {
     throw new Error('source_date_epoch must be a nonnegative integer')
   }
+  if (Object.hasOwn(record, 'pdftex_version')
+    && (typeof record.pdftex_version !== 'string' || !record.pdftex_version.startsWith('pdfTeX '))) {
+    throw new Error('pdftex_version must identify the pdfTeX version')
+  }
   return record
 }
 
