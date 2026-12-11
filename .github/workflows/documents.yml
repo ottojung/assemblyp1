@@ -197,6 +197,16 @@ jobs:
             --title "The Most Likely Genome ($GITHUB_REF_NAME)" \
             --notes "Versioned manuscript with standalone LaTeX source and a build record containing the source commit and checksums of both assets. For assumptions and theorem evidence, see docs/verification.md."
 
+      - name: Verify the public Release assets
+        if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            tag=whitepaper-latest
+          fi
+          bash scripts/verify-whitepaper-release.sh "$tag" downloaded-paper
 
   pages:
     name: Publish slides and inline white paper
