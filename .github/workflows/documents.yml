@@ -69,12 +69,13 @@ jobs:
       - name: Prepare the Guix TeX profile
         shell: bash
         working-directory: paper
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: |
           set -euo pipefail
           export PATH="/usr/local/bin:/var/guix/profiles/per-user/root/current-guix/bin:${PATH}"
           for attempt in 1 2 3; do
-            if guix package -m manifest.scm -p "$PWD/.guix-profile"; then
+            if timeout --kill-after=15s 6m guix package -m manifest.scm -p "$PWD/.guix-profile" \
+              --substitute-urls='https://ci.guix.gnu.org https://bordeaux.guix.gnu.org'; then
               exit 0
             fi
             if (( attempt < 3 )); then
