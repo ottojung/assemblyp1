@@ -1,6 +1,12 @@
 # Composition of the 5% algorithm: one conditional theorem with every open piece named (#506)
 
-Status: **research composition note**, session 49, 2026-12-11, branch
+Status: **research composition note, independently audited** in
+`composition-audit-506.md` (the reduction `X1`-`X10 => T` passes with
+repairs: the comparator knows `B`, not `h`; the dispatch with
+`ti = ceil(t)` costs a `4/3` factor in `C`; the full-read gate is an
+`X5(4)` condition, not `X1`; the constant of Theorem 3.1 must also carry
+`G/c_B` and `4G_=/c_=`; `k <= 16` is asserted, not derived; `X10` omits
+the audited `O(nL)` k-mer decoder for `L <= 9` and rigid truths), session 49, 2026-12-11, branch
 `research/506-s49-compose-20261211`. It proves no new estimator and no lower
 bound. It re-derives the composition steps that no audited note covers (the
 dispatch at the real-confidence conversion, the union bound across branches,
