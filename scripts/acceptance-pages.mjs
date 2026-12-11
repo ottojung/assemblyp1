@@ -10,14 +10,13 @@
 // Live checks require the PDF, LaTeX ZIP, and build record. For a local
 // full-site check, put all three in dist/ and pass --require-paper.
 //
-// Requires chromedriver and chromium on PATH (started automatically if down).
+// Requires chromedriver and chromium on PATH. Each browser run starts its own driver.
 
 import { execSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import {
   existsSync,
   mkdirSync,
-  openSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -26,6 +25,7 @@ import {
 import { createServer } from 'node:http'
 import { createReadStream } from 'node:fs'
 import { dirname, extname, join, normalize, resolve } from 'node:path'
+import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -203,44 +203,39 @@ function staticChecks() {
 
 // ---------------------------------------------------------------- chromedriver
 async function withChromedriver(fn) {
-  async function running() {
-    try {
-      const r = await fetch('http://127.0.0.1:9515/status')
-      return r.ok
-    } catch {
-      return false
-    }
-  }
-  const wasRunning = await running()
-  let child = null
-  if (!wasRunning) {
-    mkdirSync(join(here, '..', '.tmp-acceptance'), { recursive: true })
-    const log = openSync(join(here, '..', '.tmp-acceptance', 'chromedriver.log'), 'w')
-    child = spawn('chromedriver', ['--port=9515', '--allowed-ips=127.0.0.1', '--allowed-origins=*'], {
-      stdio: ['ignore', log, log],
-    })
-    child.unref()
-    for (let i = 0; i < 60; i += 1) {
-      await sleep(250)
-      if (await running()) break
-    }
-    if (!(await running())) throw new Error('chromedriver did not start')
-  }
+  // Port 0 lets ChromeDriver bind a free port without a probe-and-bind race.
+  const child = spawn('chromedriver', ['--port=0'], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  const lines = createInterface({ input: child.stdout })
+  let startupTimer
   try {
-    await fn()
+    const port = await new Promise((resolvePort, reject) => {
+      startupTimer = setTimeout(() => reject(new Error('ChromeDriver did not start within 15 seconds')), 15000)
+      child.once('error', reject)
+      child.once('close', (code, signal) => {
+        reject(new Error(`ChromeDriver exited during startup (${signal ?? code})`))
+      })
+      lines.on('line', (line) => {
+        const match = line.match(/^ChromeDriver was started successfully on port ([1-9]\d*)\.$/)
+        if (match) resolvePort(match[1])
+      })
+    }).finally(() => clearTimeout(startupTimer))
+    await fn(`http://127.0.0.1:${port}`)
   } finally {
-    if (child) child.kill('SIGTERM')
+    lines.close()
+    child.kill('SIGTERM')
   }
 }
 
 // ---------------------------------------------------------------- browser checks
-async function browserChecks(base) {
+async function browserChecks(base, driverUrl) {
   console.log(`\n== browser acceptance (${base}) ==`)
   mkdirSync(shotsDir, { recursive: true })
 
   let sid = null
   const call = async (method, path, body) => {
-    const res = await fetch(`http://127.0.0.1:9515${path}`, {
+    const res = await fetch(`${driverUrl}${path}`, {
       method,
       headers: { 'content-type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -669,7 +664,7 @@ if (paperOnly) {
   console.log(`\n== paper acceptance (${liveUrl}) ==`)
   await checkPaperDownloads(liveUrl)
 } else if (liveUrl) {
-  await withChromedriver(() => browserChecks(liveUrl))
+  await withChromedriver((driverUrl) => browserChecks(liveUrl, driverUrl))
 } else {
   staticChecks()
   if (failures > 0) {
@@ -678,7 +673,7 @@ if (paperOnly) {
   }
   const { server, url } = await startLocalServer()
   try {
-    await withChromedriver(() => browserChecks(url))
+    await withChromedriver((driverUrl) => browserChecks(url, driverUrl))
   } finally {
     server.close()
   }
