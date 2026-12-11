@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression tests for proof links and source-archive provenance."""
 import importlib.util
+import os
 import shutil
 import subprocess
 import sys
@@ -135,10 +136,11 @@ class ArchiveTests(unittest.TestCase):
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.repo, text=True)
 
-    def package(self):
+    def package(self, tag=""):
         return subprocess.run([sys.executable, str(self.paper / "package-arxiv.py"),
                                "--output", str(self.archive)],
-                              cwd=self.repo, capture_output=True, text=True)
+                              cwd=self.repo, capture_output=True, text=True,
+                              env={**os.environ, "ASSEMBLYP1_PAPER_TAG": tag})
 
     def test_clean_archive_matches_revision_and_repeats(self):
         result = self.package()
@@ -152,6 +154,33 @@ class ArchiveTests(unittest.TestCase):
         result = self.package()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.archive.read_bytes(), old_bytes)
+
+    def test_archive_edition_is_explicit_and_independent_of_local_tags(self):
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rolling_bytes = self.archive.read_bytes()
+        self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                 "-c", "tag.gpgSign=false", "tag", "-a", "paper-v1.0.0", "-m", "Fixture edition")
+        self.git("tag", "paper-v1.0.1")
+        result = self.package()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.archive.read_bytes(), rolling_bytes)
+
+        result = self.package(tag="paper-v1.0.0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with ZipFile(self.archive) as archive:
+            links = archive.read("lean-proof-links.tex")
+        self.assertIn(rb"\newcommand{\AssemblyPaperTag}{paper-v1.0.0}", links)
+        self.assertNotIn(b"paper-v1.0.1", links)
+
+    def test_requested_edition_must_name_the_built_commit(self):
+        self.git("tag", "paper-v1.0.0")
+        self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "Later source")
+        result = self.package(tag="paper-v1.0.0")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must name the manuscript revision", result.stderr)
+        self.assertFalse(self.archive.exists())
 
     def test_changed_sources_do_not_replace_existing_outputs(self):
         self.archive.write_bytes(b"existing zip")
