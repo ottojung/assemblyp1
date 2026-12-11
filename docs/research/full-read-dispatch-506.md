@@ -73,9 +73,9 @@ of the audited bldecode4 note). The two structural certificates are
 - **Theorem A (R1 is a rigidity certificate; proved here, §3).** If $S$
   satisfies R1 then $S$ is $k_s$-mer rigid. R1 is decidable from the exact
   $k_s$-mer spectrum in $O(L)$ time. R1 strictly contains R0, and
-  $A^{L-1}C$ satisfies R1 (and not R0) for every $L\ge10$; so do
-  $A^{L-2}C^2$. R1 is not necessary for rigidity ($AAAAACAC$ at $k_s=3$ is
-  rigid but not R1).
+  $A^{L-1}C$ satisfies R1 (and not R0) for every $L\ge10$; $A^{L-2}C^2$
+  also satisfies R1 for $L=12,\dots,40$ (verifier). R1 is not necessary for
+  rigidity ($AAAAACAC$ at $k_s=3$ is rigid but not R1).
 - **Theorem B (dispatch and coverage; proved here, §6, from imported
   audited branches).** Let $u=t+2$ and
   $n=\lceil14000\,L\,(u+\ln L)\rceil$. There is a deterministic dispatch
