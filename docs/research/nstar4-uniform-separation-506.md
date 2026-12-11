@@ -1,6 +1,9 @@
 # Uniform separation at 5% noise: same-length pairs at 1/h², and a k* = L family with only 1/L divergence (#506)
 
-Status: **research note, partial result, independently audited** in
+Status: **update: the same-length case for every `k*` is now proved, with a
+different argument, in `nstar6-same-length-support-506.md` (audited in
+`nstar6-audit-506.md`): `KL >= 8 lambda^4/h^2 >= 8 lambda^4 L/B^4`.** Earlier
+status: **research note, partial result, independently audited** in
 `nstar4-audit-506.md`, session 49, branch `research/506-s49-nstar4-20261211`.
 **The audit found Theorem A's proof invalid**: the step that bounds the KL of
 a mixture below by the weighted sum of per-component terms uses convexity in

@@ -1,6 +1,11 @@
 # Same-length separation at 5% noise for k* >= 3: a support bound on the first non-vanishing marginal (#506)
 
-Status: **research note, proved analytical result with finite checks**, session 49,
+Status: **research note, proved analytical result with finite checks,
+independently audited** in `nstar6-audit-506.md` (no FAIL: the support lemma,
+with its one-slice repair, the collapse, the mass bound and the theorem all
+pass; `k* >= 2` suffices for `m >= 2`; the comparison with the `k* = L` family
+is reversed in the text: its upper bound is larger, not smaller, than the
+proved bound, which does not change the conclusion), session 49,
 branch `research/506-s49-nstar6-20261211`. It answers the same-length
 `k* >= 3` question left open by the fourth N* separation note
 ([nstar4-uniform-separation-506.md](nstar4-uniform-separation-506.md)) and its
