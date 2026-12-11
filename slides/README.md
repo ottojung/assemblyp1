@@ -158,9 +158,11 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
   so the portal opens it in the browser. GitHub Release downloads remain available.
 
 CI runs Chromium acceptance before uploading the assembled Pages artifact.
-The suite checks that the first biologists' speaker note is visible in presenter
-mode. It also resolves the portal's white paper link and, on deployment builds,
-checks that the target serves a PDF. Pull requests build only the portal and decks.
+The suite follows the portal link to the biologists’ presenter view and checks
+that the first two slides show distinct speaker notes. It reloads the second
+presenter slide to check that the note survives a direct entry. It also resolves
+the portal's white paper link and, on deployment builds, checks that the target
+serves a PDF. Pull requests build only the portal and decks.
 
 To run the suite after the slide build, install Chromium and matching
 ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
