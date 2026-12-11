@@ -1,21 +1,22 @@
 import { defineConfig } from 'vite'
 
-// When the dev server runs under a base path behind a proxy (the live preview
-// at /dev/assembly/), the presenter fetches speaker notes from the root path
-// /__slidev/slides/N.json, which the proxy never forwards. setup/main.ts makes
-// the client ask for <base>__slidev/..., and this middleware maps that back
-// to the path Slidev's own handler expects. Dev server only.
+// Slidev registers its notes and server-ref handlers before Vite strips the
+// base. Strip it for the prefixed API requests emitted by setup/main.ts.
 const slidevApiUnderBase = {
   name: 'assemblyp1:slidev-api-under-base',
   configureServer(server: any) {
     const base: string = server.config.base || '/'
     if (base === '/') return
-    const prefix = base + '__slidev/'
+    const notesPrefix = base + '__slidev/'
+    const syncPrefixes = [base + '@server-reactive/', base + '@server-ref/']
     // Put it first, so it runs before Slidev's loader and the SPA fallback.
     server.middlewares.stack.unshift({
       route: '',
       handle(req: any, _res: any, next: () => void) {
-        if (req.url?.startsWith(prefix)) req.url = req.url.slice(base.length - 1)
+        const { url } = req
+        if (url?.startsWith(notesPrefix)
+          || (url && req.method === 'POST' && syncPrefixes.some(prefix => url.startsWith(prefix))))
+          req.url = url.slice(base.length - 1)
         next()
       },
     })
