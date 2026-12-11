@@ -5,6 +5,7 @@ import AssemblyP1.Noisy5UnrestrictedComparator
 import AssemblyP1.Noisy5FullLengthLower
 import AssemblyP1.StatisticalFano
 import AssemblyP1.Noisy5TwoDefectLower
+import AssemblyP1.Noisy5SameLengthSeparation
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1412,3 +1413,11 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5TwoDefectLower.feasible5_full_length_log_term
 #print axioms AssemblyP1.Noisy5TwoDefectLower.feasible5_full_length_combined
 #print axioms AssemblyP1.Noisy5TwoDefectLower.feasible5U_full_length_combined
+
+-- #506 milestone 3 (algorithm-independent part): same-length separation
+-- at 5% noise (support lemma, marginal collapse, mass bound, KL bound).
+#print axioms AssemblyP1.Noisy5SameLengthSeparation.support_ge_pow
+#print axioms AssemblyP1.Noisy5SameLengthSeparation.tensorK_collapse
+#print axioms AssemblyP1.Noisy5SameLengthSeparation.marginalAlong_transform
+#print axioms AssemblyP1.Noisy5SameLengthSeparation.kl_ge_of_first_marginal
+#print axioms AssemblyP1.Noisy5SameLengthSeparation.same_length_class_kl_ge
