@@ -13,17 +13,36 @@ lam=F(14,15)
 rng=Random(506)
 pairs=0
 arithmetic=0
+
+def ceil_sqrt(x):
+    return isqrt(x-1)+1
+
+def ceil_log2(x):
+    return (x-1).bit_length()
+
+def A_partial(Q):
+    # Near-full A_Q from PR #536 (partial-rotation-ambiguity-506.md).
+    r=Q.bit_length()
+    R=6*2**r
+    C=8*Q*Q*R*R*(r+10+ceil_log2(128*Q*r*4**r))
+    return 32+ceil_log2(C+1)
+
 for Q in range(1,7):
     assert 12*(Q+1)*lam**2-lam>8*Q+7
     C=2**28*(Q+1)**2
     assert F(2**17*(Q+1)**2,C)<=F(1,64)
+    A=A_partial(Q)
     for L in range(2,180):
         b=(L-1).bit_length()
         e=F(1,256*L*L); eta=F(1,2**(32*b))
-        assert eta<=e and 4*L*eta<=F(1,64)
+        assert eta<=e and eta<=F(1,L) and 4*L*eta<=F(1,64)
+        a=ceil_sqrt(16*L*b)
         hlist=[h for h in range(L,2*L) if 5*h<6*L]
         vals=sorted((F(c,h),c,h) for c in range(1,Q+1) for h in hlist)
         assert all(v2-v1>F(1,4*L*L) for (v1,_,_),(v2,_,_) in zip(vals,vals[1:]))
+        for h in hlist:
+            bh=(h-1).bit_length()
+            assert ceil_sqrt(A*h*bh)>=a
         for _ in range(10):
             true,c,h=rng.choice(vals)
             z=true+rng.choice((-8,0,8))*e

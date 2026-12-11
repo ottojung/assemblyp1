@@ -1,9 +1,11 @@
 # Separated near-full length certificate at exactly 5% noise (#506)
 
-Status: **draft analytical partial result**, not independently reviewed
-(review pending). Issue #506 milestone 2, exactly epsilon = 1/20 (5%
-symmetric substitutions), 2026-12-10. This note consolidates the session-44
-source packet `derivation.md` and `verify_separated_length.py` from
+Status: **independently audited analytical partial result** (session-45
+audit of PR #538: no mathematical or accounting defect found; approved as a
+draft partial result, not a peer-reviewed publication). Issue #506 milestone 2,
+exactly epsilon = 1/20 (5% symmetric substitutions), 2026-12-10. This note
+consolidates the session-44 source packet `derivation.md` and
+`verify_separated_length.py` from
 `session44-packets/separated-length-certificate/`.
 
 The result extends the separated candidate generator in
@@ -14,7 +16,8 @@ reviewed, PR #533) from a near-full candidate list to a length-blind
 milestone, and **no Lean theorem or formalization** is included or
 claimed. There is no selector outside (A), no minimax-competitiveness
 claim over the whole benchmark, and no conditional minimax claim within
-the separated subclass. Independent review is pending.
+the separated subclass. The audit reconciliation is recorded in
+[audit-reconciliation-538-20261211.md](audit-reconciliation-538-20261211.md).
 
 Provenance: the derivation was led by ChatGPT; that contribution is
 acknowledged here and no email address is asserted or invented for it.
@@ -97,13 +100,17 @@ sufficient budgets:
 - B > L and h in the band above: n >= C_2 L^3 t.
 
 The constants are absolute at exactly 5% and deliberately generous. The
-second sample budget is paid by the established analytical adjacent-length
-lower bound N*(B,L,1/20,delta) >= c B^4/L * t for B > L (cited from the
-separated-alignment note, not re-proved here). The first is paid by the
-full-read two-defect lower bound in the reviewed #532 note (fixed
-all-coordinate masks, hence unrestricted full-read observations) for
-L >= 9; finitely many smaller L can be absorbed into constants using the
-binary-testing confidence bound, or the separation class there is vacuous.
+second sample budget is paid by the cited adjacent-length lower bound
+N*(B,L,1/20,delta) >= c B^4/L * t for B > L (from
+[separated-alignment-506.md](separated-alignment-506.md), ultimately the
+archived analytical proof candidate `variance-guided-peeling-506.md`; not
+re-proved here). The first is paid by the full-read two-defect lower bound
+cited through the reviewed #532 sparse-offset note (fixed all-coordinate
+masks, hence unrestricted full-read observations) for L >= 9; its archived
+source note `full-length-noisy-sharp-506.md` is an analytical proof
+candidate, not re-proved here. Finitely many smaller L can be absorbed into
+constants using the binary-testing confidence bound, or the separation class
+there is vacuous.
 Thus this gives benchmark-scale sufficient samples on the stated separated
 truths. It is **not** a competitiveness theorem over the entire benchmark;
 close rotations are not covered. No conditional claim about the minimax
@@ -262,9 +269,12 @@ Non-claims:
   no minimax-competitiveness statement over the benchmark are claimed.
 - No Lean theorem or formalization is included; the verifier is finite
   bounded arithmetic evidence, not the analytical proof.
-- Independent review is pending. The constants, premise implications and
-  sample/work guards above were rechecked during consolidation, but the
-  analytical argument has not been independently audited.
+- The session-45 independent audit of PR #538 found no mathematical or
+  accounting defect and approved this as a draft partial result. It is not a
+  peer-reviewed publication. The constants, premise implications and
+  sample/work guards above were rechecked during consolidation. The shipped
+  verifier is finite bounded evidence, not the analytical proof; its exact
+  coverage is listed in §0.
 
 A possible next step is a robust version that identifies the number of
 close starts (rather than assumes it is one), but it requires additional
