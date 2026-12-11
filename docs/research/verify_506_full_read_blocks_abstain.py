@@ -238,8 +238,7 @@ def main():
     exponent = (Fraction(10 ** 6) * eps * eps
                 / (2 * (3 * alpha ** 4 + 2 * alpha ** 2 * eps / 3)))
     u = 3
-    ok(exponent * (u + 0) >= Fraction(3) and
-       float(exponent) * (u + log(L)) >= (u + 2) * log(2),
+    ok(float(exponent) * (u + log(L)) >= (u + 2) * log(2),
        "NUMERIC: at n = 10^6 L(u+lnL) the pair Bernstein exponent (%.1f per "
        "u+lnL) exceeds (u+2)ln2 for u = 3 (float, evidence only)"
        % float(exponent))

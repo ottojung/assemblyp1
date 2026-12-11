@@ -309,7 +309,7 @@ $\lambda$, from the nearest half-integer are at least $333/3202>1/10$
 (exact; the minimum is at $C^9$). Note also the exact error identity
 $$
 e_{407}+e_{967}+e_{195}
-=\frac{32}{1601}
+=-\frac{32}{1601}
 =-\frac{32(1601-1600)}{1601}.
 $$
 
@@ -380,10 +380,10 @@ representative's constants replaced by the family minimum, still positive).
 **Remark 3.5 (the $n$ is free).** Theorem A uses that (P-sound) quantifies
 over *all* $n\ge C_0N^*$: at fixed $L$ one may take $n$ as large as the
 concentration needs. If one wants an $n$ tied to the polynomial yardstick,
-the imported upper bound $N^*(L+1,L,1/8)\le36L^5$ of
+the imported bound $N^*(L+1,L,1/8)\le36L^5$ of
 [full-read-length-guard-506.md](full-read-length-guard-506.md) Theorem 2
-(with the monotone $u$-dependence of the same ML argument, $O(L^4u/L)$)
-shows that $n$ of order $C_0L^4u$ is available, far above the concentration
+together with its remark $N^*(B,L,2^{-u})=O(B^4(B+u))$ shows that
+$n=O\big(C_0(L^5+L^4u)\big)$ is available, far above the concentration
 threshold. No upper bound on $N^*$ is needed for the refutation.
 
 ## 4. The three families named in the packet
