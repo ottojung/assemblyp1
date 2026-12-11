@@ -1,6 +1,6 @@
 # Bounded rotation ambiguity at exactly 5% noise (#506)
 
-Status: **draft analytical partial result**, independently audited with
+Status: **independently reviewed analytical partial result**, independently audited with
 no concrete correctness flaw found; two minor non-fatal accounting
 issues were raised and are corrected in this revision (audit record in
 §7). Not a reviewed publication. Issue #506 milestone 2, exactly
@@ -47,9 +47,10 @@ letters the mean is p0 + lambda^2 with lambda = 14/15, since
 
     p0 + lambda^2 = 29/300 + 196/225 = 871/900.
 
-These values are checked exactly by the verifier's `exact channel
-expectations` block, using `Fraction` arithmetic and full enumeration of
-the noisy vectors for small configurations. The proof constants are
+The inverse-channel identity is checked exactly by the verifier's `exact
+channel expectations` block, using `Fraction` arithmetic and full enumeration
+of noisy vectors for small configurations. The Hamming constants follow
+by exact arithmetic from K. The proof constants are
 
     R_Q = 2^(Q^2),
     C_Q = 8 Q^2 R_Q^2 * (Q + 10 + ceil(log2(128 Q^2 4^(Q^2)))),
@@ -357,3 +358,21 @@ near-full companion
 has no audit report yet and is not covered by this verdict. The audit
 is mathematical/arithmetic only: no Lean formalization, no uniform 5%
 solution, no unknown-length selector and no minimax claim.
+
+## 8. Session-45 independent audit
+
+Auditor SubQ Savant 1.4 Free (managed agent
+`a0VwZj49OwaQNb0RKVFqYN-drifted`) reviewed exact PR #536 head
+`ec6682b3351bfaed7465c49c1d2bb2ec3151d42e` on 2026-12-11.
+Verdict: no concrete correctness flaw under the stated hypotheses;
+both full-length and near-full analytical partial results approved.
+Reproduced both shipped verifiers and research documentation checks.
+Independent exact checks included 127,126 coverage, 36,224 overlap,
+7,304 full and 4,088 partial reconstruction, 979,902 amplification,
+and 371,814 guard cases. These are finite evidence, not Lean proofs.
+The earlier audit's two accounting issues were fixed; a third item
+concerned verifier coverage, supplemented by independent checks.
+The session-45 audit identified only documentation clarifications,
+including Hamming constant evidence attribution and scope wording.
+The full report and independent script are preserved in the session-45
+workspace. No uniform noisy theorem or selector is claimed.

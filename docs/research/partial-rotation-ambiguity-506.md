@@ -1,7 +1,7 @@
 # Near-full rotation ambiguity at exactly 5% noise (#506)
 
-Status: **draft analytical partial result**, not independently reviewed
-(review pending). Issue #506 milestone 2, exactly epsilon = 1/20 (5%
+Status: **independently reviewed analytical partial result**
+(session-45 audit; see §7). Issue #506 milestone 2, exactly epsilon = 1/20 (5%
 symmetric substitutions), 2026-12-10. This note consolidates the session-44
 source packet `derivation.md` and `verify_partial_ambiguity.py` from
 `session44-packets/partial-bounded-ambiguity/`.
@@ -20,7 +20,7 @@ with L, n or t. The length-blind path outputs a **guarded candidate list**,
 one candidate per proposed h; there is **no selector** and no guarantee
 that the true length's entry can be identified. There is **no general
 minimax claim** over this subclass and **no Lean formalization**. No policy
-change is made. Independent review is pending.
+change is made. Independent review found no concrete correctness flaw under the stated assumptions.
 
 Provenance: the source packet named no individual author, and no author is
 inferred here. Consolidation, exact-constant rechecking, verifier
@@ -96,8 +96,9 @@ It also gives a length-blind scan over all h in the band, outputting one
 candidate per h. Under the explicit global guard
 n >= C''_Q L^2 (t + 2 ceil(log2 L)) with C''_Q = 4(C_Q + 1), the scan
 has the same O_Q(nL + L) worst-case work. This guard is affordable at a
-sufficiently large constant multiple of the established adjacent-length
-sample lower bound Omega(L^3 t) for B > L. The claim is **candidate
+sufficiently large constant multiple of the cited adjacent-length
+sample lower bound Omega(L^3 t) for B > L (archived
+variance-guided-peeling-506.md; not re-proved here). The claim is **candidate
 inclusion only**: it does not select the correct genome from the list,
 and it makes no minimax claim over this subclass. The full-length path in
 the companion note can be included separately at its smaller sample
@@ -279,10 +280,13 @@ the sum of group work units satisfies
 Use the global guard n >= 4(C_Q + 1) L^2 (t + 2b). It guarantees the work
 budget nL and enough reads for every proposed h. Prefixes may be reused
 across different h; only the true h's internally disjoint groups need
-independence. Explicit candidate output O(L^2) is covered by the guard.
+independence. The candidate inclusion guarantee is that the entry at the
+true h is correct with probability at least 1-2^(-t); there is no
+correctness promise for entries at wrong lengths and no simultaneous
+claim about distinct truths on the same sample. Explicit candidate output O(L^2) is covered by the guard.
 If the guard fails, skip the scan and run the separately guarded
 full-length component or a bounded fallback. The threshold is affordable
-relative to the established adjacent-length minimax lower bound
+relative to the cited adjacent-length minimax lower bound
 Omega(L^3 t) for B > L, since t + 2b <= 2Lt for t >= 3. This does **not**
 assert that the lower bound is the true minimax order. At B = L use the
 single-proposed-length path.
@@ -307,11 +311,25 @@ full-length construction or exact read latent placements.
 It says nothing about unbounded ambiguity, provides no general selector,
 and makes no uniform minimax claim. It does not require primitivity, and
 it does not address the two-defect family with a large ambiguity group.
-No Lean formalization is included or claimed. Independent audit and
-bounded checks are required before publication as a reviewed analytical
-result; the bounded checks attached here are finite evidence only.
+No Lean formalization is included or claimed. The independent audit
+in §7 approves this partial analytical result; the bounded checks
+attached here are finite evidence only.
 
 The verifier is
 [verify_506_partial_ambiguity.py](verify_506_partial_ambiguity.py); its
 recorded output is in §0. The full-length companion is
 [bounded-rotation-ambiguity-506.md](bounded-rotation-ambiguity-506.md).
+
+## 7. Independent audit (session 45)
+
+Auditor SubQ Savant 1.4 Free (managed agent
+`a0VwZj49OwaQNb0RKVFqYN-drifted`) independently reviewed the exact
+PR #536 head `ec6682b3351bfaed7465c49c1d2bb2ec3151d42e` on
+2026-12-11. Verdict: no concrete correctness flaw under the stated
+assumptions; both components approved as analytical partial results.
+Both shipped verifiers and documentation integrity checks passed.
+The independent arithmetic and combinatorial checks are summarized
+in the full-length companion §8. The documentation-only findings
+(mismatch terminology, lower-bound provenance, and true-length
+candidate inclusion probability) are clarified in this revision.
+No selector, uniform minimax theorem, or Lean result is claimed.
