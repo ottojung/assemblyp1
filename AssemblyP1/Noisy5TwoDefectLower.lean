@@ -616,4 +616,111 @@ theorem pairZ5_cross_expect {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d 
     exact hne (eq_of_shiftFin_eq hL hdL heL hsh)
   · exact shift_transpose_false hL (by omega) hsum h1 h2
 
+/-! ## Density of the two-defect law -/
+
+theorem twoDefect_window_apply {L d : ℕ} (hL : 0 < L) (t k : Fin L) :
+    (twoDefect L d hL).window L t k =
+      if (t.val + k.val) % L = 0 ∨ (t.val + k.val) % L = d then (1 : DNA) else 0 :=
+  rfl
+
+/-- In the length-`L` window starting at `t`, the two defects sit at read
+positions `negFin t` and its `d`-shift. -/
+theorem twoDefect_window_eq_one_iff {L d : ℕ} (hL : 0 < L) (hdL : d < L)
+    (t k : Fin L) :
+    (twoDefect L d hL).window L t k = 1 ↔
+      k = negFin hL t ∨ k = shiftFin hL d (negFin hL t) := by
+  have htL := t.isLt
+  have hkL := k.isLt
+  have hshiftval : ((L - t.val) % L + d) % L = (d + L - t.val) % L := by
+    rw [Nat.mod_add_mod]
+    congr 1
+    omega
+  have h0 : (t.val + k.val) % L = 0 ↔ k.val = (L - t.val) % L := by
+    simpa using add_mod_eq_iff hL htL hkL hL (d := 0)
+  have hd := add_mod_eq_iff hL htL hkL hdL (d := d)
+  rw [twoDefect_window_apply]
+  simp only [Fin.ext_iff, negFin_val, shiftFin_val, hshiftval]
+  constructor
+  · intro h
+    by_cases hc : (t.val + k.val) % L = 0 ∨ (t.val + k.val) % L = d
+    · rw [if_pos hc] at h
+      rcases hc with hc | hc
+      · exact Or.inl (h0.mp hc)
+      · exact Or.inr (hd.mp hc)
+    · rw [if_neg hc] at h
+      exact absurd h (by decide)
+  · rintro (h | h)
+    · rw [if_pos (Or.inl (h0.mpr h))]
+    · rw [if_pos (Or.inr (hd.mpr h))]
+
+/-- The channel factor of a two-defect window: ratios at the two defect
+positions. -/
+theorem readChannel_twoDefect_window {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0)
+    (hdL : d < L) (t : Fin L) (y : DNARead L) :
+    readChannel (1 / 20) ((twoDefect L d hL).window L t) y =
+      base5 L y * (ratio5 (y (negFin hL t)) *
+        ratio5 (y (shiftFin hL d (negFin hL t)))) := by
+  classical
+  have hAB : negFin hL t ≠ shiftFin hL d (negFin hL t) :=
+    Ne.symm (shiftFin_ne_self hL hd0 hdL (negFin hL t))
+  have hfac : ∀ i : Fin L,
+      baseChannel (1 / 20) ((twoDefect L d hL).window L t i) (y i) =
+        baseChannel (1 / 20) (0 : DNA) (y i) *
+          (if (twoDefect L d hL).window L t i = 1 then ratio5 (y i) else 1) := by
+    intro i
+    by_cases hi : (twoDefect L d hL).window L t i = 1
+    · rw [if_pos hi, hi]
+      exact baseChannel_oneC_ratio (y i)
+    · rw [if_neg hi, mul_one]
+      have h0 : (twoDefect L d hL).window L t i = 0 := by
+        rw [twoDefect_window_apply]
+        split_ifs with hc
+        · exfalso
+          apply hi
+          rw [twoDefect_window_apply, if_pos hc]
+        · rfl
+      rw [h0]
+  have hprod2 : (∏ i : Fin L,
+        (if (twoDefect L d hL).window L t i = 1 then ratio5 (y i) else 1)) =
+      ratio5 (y (negFin hL t)) * ratio5 (y (shiftFin hL d (negFin hL t))) := by
+    have hterm : ∀ i : Fin L,
+        (if (twoDefect L d hL).window L t i = 1 then ratio5 (y i) else 1) =
+          if i = negFin hL t ∨ i = shiftFin hL d (negFin hL t) then ratio5 (y i)
+            else 1 := by
+      intro i
+      by_cases hi : (twoDefect L d hL).window L t i = 1
+      · rw [if_pos hi,
+          if_pos ((twoDefect_window_eq_one_iff hL hdL t i).mp hi)]
+      · rw [if_neg hi,
+          if_neg (fun h => hi ((twoDefect_window_eq_one_iff hL hdL t i).mpr h))]
+    rw [Finset.prod_congr rfl (fun i _ => hterm i)]
+    calc (∏ i : Fin L, (if i = negFin hL t ∨
+            i = shiftFin hL d (negFin hL t) then ratio5 (y i) else 1))
+        = ∏ i ∈ ({negFin hL t, shiftFin hL d (negFin hL t)} : Finset (Fin L)),
+            (if i = negFin hL t ∨ i = shiftFin hL d (negFin hL t)
+              then ratio5 (y i) else 1) := by
+          symm
+          apply Finset.prod_subset (Finset.subset_univ _)
+          intro i _ hi
+          rw [if_neg]
+          intro h
+          rcases h with rfl | rfl <;> simp at hi
+      _ = ∏ i ∈ ({negFin hL t, shiftFin hL d (negFin hL t)} : Finset (Fin L)),
+            ratio5 (y i) := by
+          apply Finset.prod_congr rfl
+          intro i hi
+          rw [if_pos]
+          simpa using hi
+      _ = ratio5 (y (negFin hL t)) *
+            ratio5 (y (shiftFin hL d (negFin hL t))) :=
+          Finset.prod_pair hAB
+  unfold readChannel base5
+  calc ∏ i : Fin L, baseChannel (1 / 20) ((twoDefect L d hL).window L t i) (y i)
+      = ∏ i : Fin L, (baseChannel (1 / 20) (0 : DNA) (y i) *
+          (if (twoDefect L d hL).window L t i = 1 then ratio5 (y i) else 1)) :=
+        Finset.prod_congr rfl (fun i _ => hfac i)
+    _ = _ := by
+        rw [Finset.prod_mul_distrib, hprod2]
+        congr 1
+
 end AssemblyP1.Noisy5TwoDefectLower
