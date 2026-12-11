@@ -1,6 +1,10 @@
 # Pair classes at the full-read boundary: non-integral phases, a triple-moment collision, and the conditional decoder (#506)
 
-Status: **research note**, session 49, 2026-12-11, branch
+Status: **research note, independently audited** in
+`session49-decoder-pinning-audit-506.md` (`L = 7` and `L = 12` examples and
+the order-`r` variance bound pass; the Bernstein coefficients must be
+replaced by 101.591/197.608 and the integral-phase lister needs a supplied
+base lift, see the audit's section 6), session 49, 2026-12-11, branch
 `research/506-s49-bldecode2-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. It is a milestone-2 exploration result at `h = L`: it does

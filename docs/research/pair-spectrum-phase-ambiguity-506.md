@@ -1,6 +1,10 @@
 # Pair spectra, phase ambiguity and the limits of second-order decoding at the full-read boundary (#506)
 
-Status: **research note**, session 49, 2026-12-11, branch
+Status: **research note, independently audited** in
+`session49-decoder-pinning-audit-506.md` (Fourier pair characterisation,
+Galois phases, `L = 6` collision and two-defect rigidity pass; the odd-order
+root bound and its length-blind extension fail as printed, see the audit's
+section 6), session 49, 2026-12-11, branch
 `research/506-s49-bldecode-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. It is a milestone-2 exploration result at `h = L`: it does

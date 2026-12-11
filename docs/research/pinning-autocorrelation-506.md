@@ -1,6 +1,10 @@
 # Pinning the letter law at the honest scale B^4 t/L (#506)
 
-Status: **partial analytical result**, session 49, branch
+Status: **partial analytical result, independently audited** in
+`session49-decoder-pinning-audit-506.md` (covariance identity, block variance
+and block pair-window pinning at `O(B^4 t/L)` pass; the Cramer-Rao floor for
+arbitrary letter-only estimators and the survivor converse fail as printed,
+see the audit's section 6), session 49, branch
 `research/506-s49-pinning-20261211`. This note starts from the session-49
 N* notes and their independent audit (branches
 `research/506-s49-nstar2-20261211` at `ceeb21a` and
