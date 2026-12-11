@@ -1,6 +1,13 @@
 # Low-separation R2 at `L >= 400`: a `gamma`-band extension, the `61/240` boundary, and the close-window certificate problem (#506)
 
-Status: **research note, partial result, not independently audited**,
+Status: **research note, partial result; independently audited in
+`r2-low-distance-audit-506.md` (`031ea8dc`): all seven items PASS, four with
+repairs. The core result (B_gamma2 on `dmin >= (8/25)L - 1`, its constants,
+the `61/240` boundary, F_L, the (C1) arithmetic, O(nL) work) holds; repairs:
+the Clust pruning step needs the exact `q1` tail (or nearest-seed
+assignment) and the `R_j <= 2jh` budget, `(gamma - 2theta)L - 1 = 43.8` (not
+`>= 44`), one `192` should be `384`, and (LOW-ML) as stated presumes `B` and
+needs a tie convention**,
 session 49, 2026-12-11, branch
 `research/506-s49-r2low-20261211`, base `origin/optimal-noisy` at
 `914a27ed`. No Lean formalization, no manuscript or slide change, no
