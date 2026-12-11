@@ -5,9 +5,10 @@ research agenda. Protect against scope creep.
 
 ## Four milestones (in order)
 
-- [ ] Formalize the existing clean input-linear statistically optimal
+- [x] Formalize the existing clean input-linear statistically optimal
   reconstruction algorithm in Lean, including statistical upper and lower
-  bounds and worst-case runtime.
+  bounds and worst-case runtime. Merged in [PR #531](https://github.com/ottojung/assemblyp1/pull/531).
+  See the [verification record](clean-operational-minimax-506.md#lean-endpoints).
 - [ ] Discover and independently audit an input-linear statistically optimal
   reconstruction algorithm for exactly 5% symmetric substitution noise.
 - [ ] Formalize the 5% algorithm and its runtime and statistical guarantees
