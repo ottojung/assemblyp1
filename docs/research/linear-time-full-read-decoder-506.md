@@ -123,8 +123,11 @@ including preprocessing; the estimator is deterministic given its reads.
 
 ### 2.1 Raw cyclic $k$-mer counts
 
-Fix $k=\min(9,L)$ and encode $\Sigma$ in base $4$. For one read, regard it as
-circular and slide a length-$k$ window: the first window costs $O(k)$, and
+Fix $k=\min(9,L)$ and encode $\Sigma$ in base $4$. Because the branch has
+$h=L$, a read is a rotation of the whole circular truth, so it is correct
+to treat each read as circular; this is the only place where the branch
+assumption enters the algorithm. For one read, slide a length-$k$ window:
+the first window costs $O(k)$, and
 each next window is $O(1)$ by
 ${\rm code}_{x+1}=4\,({\rm code}_x-d_x4^{k-1})+d_{x+k}$ with precomputed
 $4^{k-1}$. Incrementing the counter of the current window gives, in $O(L)$
