@@ -2,7 +2,12 @@
 
 Status: **research note, refutation of the proposed guard forms, session 49,
 2026-12-11, branch `research/506-s49-blsound-20261211`, base
-`origin/optimal-noisy` at `66928c18` (pulled first).** No Lean, no merge, no
+`origin/optimal-noisy` at `66928c18` (pulled first); independently audited in
+`full-read-length-guard-audit-506.md`: the spike lemma, the exact-match and
+order-`L` refutations and the doubled family PASS; the Euler-branch item passes
+with a repair (the cyclic-index front end is biased for `h > L`, so use the
+placement average, which keeps the audited constant); `(GUARD)` is stated
+faithfully but is sufficient, not necessary, at `B = L`.** No Lean, no merge, no
 manuscript or slide change. This note does not solve milestone 2, does not
 discharge `X10'` of the promise composition, and claims no general lower
 bound. It **refutes** the guard mechanisms proposed in the packet (exact
