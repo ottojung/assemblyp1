@@ -161,14 +161,18 @@ CI runs Chromium acceptance before uploading the assembled Pages artifact.
 The suite follows the portal link to the biologists’ presenter view and checks
 that the first two slides show distinct speaker notes. It reloads the second
 presenter slide to check that the note survives a direct entry. It also resolves
-the portal's white paper link and, on deployment builds, checks that the target
-serves a PDF. Pull requests build only the portal and decks.
+the portal's white paper link. On deployment builds it also checks that the
+served PDF matches the checksum recorded by the Documents job and that the
+record names the commit being deployed. Pull requests build only the portal
+and decks.
 
 To run the suite after the slide build, install Chromium and matching
 ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
-root. To check local PDF delivery too, copy the built `paper/main.pdf` to
-`slides/dist/assemblyp1-white-paper.pdf` and pass `--require-paper`.
-The `--url` mode checks PDF delivery on the live site.
+root. For a local full-site check, unpack the Documents workflow artifact,
+copy `main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` and copy
+`assemblyp1-white-paper.json` into `slides/dist/`. Pass `--require-paper`.
+Use `--url` to check the deployed site and `--expected-commit` to pin the
+expected source revision.
 
 GitHub Pages must use **GitHub Actions** as its source (Settings → Pages →
 Build and deployment → Source). The workflow asks `configure-pages` to enable
