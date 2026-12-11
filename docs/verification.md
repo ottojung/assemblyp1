@@ -29,11 +29,19 @@ and [Headlines.lean](../AssemblyP1/Headlines.lean):
   stream. `AlmostSurelyValidAndEventually` also requires estimator
   validity at every prefix, including positive predictive mass for MAP.
 
-The principal file begins with `known_length_conjecture_false`:
-historical bridging does not guarantee likelihood maximality even at
-the supplied correct length. `finite_version_true` is the positive
-observed-only theorem (likelihood equality and rotation when a
-same-length candidate exists).
+The principal file begins with four finite-sample average-optimality
+theorems. For clean and noisy reads, exact ML maximizes the probability
+of exact reconstruction averaged over a uniform prior on a nonempty
+finite family of rotation classes. The results cover both deterministic
+and randomized algorithms.
+
+The original-question section begins with `known_length_conjecture_false`.
+Historical bridging does not guarantee likelihood maximality even at
+the supplied correct length. The refutation also holds for primitive
+truths when every true read type is observed
+(`primitive_complete_support_conjecture_false`). `finite_version_true`
+is the positive observed-only theorem (likelihood equality and rotation
+when a same-length candidate exists).
 
 The population section distinguishes maximality from two uniqueness regimes:
 `population_version_true` answers the bridged formulation;
@@ -326,8 +334,8 @@ Click the source to inspect the exact hypotheses.
 
 | Claim | Exact Lean endpoint or source | Independent check / caveat |
 | --- | --- | --- |
-| Genome-specific clean ML dominates every deterministic and randomized algorithm | [MainResults.lean](../AssemblyP1/MainResults.lean): **maximum_likelihood_optimal**, **maximum_likelihood_optimal_randomized** | Uniform prior on any nonempty finite family of actual DNA rotation classes; any finite read count; exact reconstruction loss; ML attains the exact multiset likelihood. |
-| Genome-specific noisy ML dominates every deterministic and randomized algorithm | [MainResults.lean](../AssemblyP1/MainResults.lean): **noisy_maximum_likelihood_optimal**, **noisy_maximum_likelihood_optimal_randomized** | Same assumptions, with known symmetric mismatch rate in [0,1], even 3/4. [GenomeAverageOptimality.lean](../AssemblyP1/GenomeAverageOptimality.lean) verifies class-law normalization, the joint probability mass, the clean/noisy likelihood adapters, and dominance for every exact maximizer. Classical specialization; not a new decision theorem. |
+| Clean-read ML maximizes uniform-prior average exact reconstruction success | [MainResults.lean](../AssemblyP1/MainResults.lean): **maximum_likelihood_optimal**, **maximum_likelihood_optimal_randomized** | Uniform prior on any nonempty finite family of actual DNA rotation classes; any finite read count; exact reconstruction loss; ML attains the exact multiset likelihood. |
+| Noisy-read ML maximizes uniform-prior average exact reconstruction success | [MainResults.lean](../AssemblyP1/MainResults.lean): **noisy_maximum_likelihood_optimal**, **noisy_maximum_likelihood_optimal_randomized** | Same assumptions, with known symmetric mismatch rate in [0,1], even 3/4. [GenomeAverageOptimality.lean](../AssemblyP1/GenomeAverageOptimality.lean) verifies class-law normalization, the joint probability mass, the clean/noisy likelihood adapters, and dominance for every exact maximizer. Classical specialization; not a new decision theorem. |
 | MAP maximizes prior-average exact reconstruction success, deterministic and randomized | [FiniteBayesDecision.lean](../AssemblyP1/FiniteBayesDecision.lean): **chooseMAP_optimal**, **chooseMAP_optimal_randomized**, **finite_iid_MAP_optimal** | Standard finite-model Bayes theorem, not per-truth ML optimality |
 | Uniform-prior ML average success at least that of a certified overlap decoder | [ConceptualRecovery.lean](../AssemblyP1/ConceptualRecovery.lean): **uniform_likelihood_certificate**, **uniform_likelihood_randomized_certificate** | Conditional kernel-checked: decoder correctness on the certificate is an external premise. Uniform weight on the hypothesis classes, not literal strings. |
 | Fixed-length historical bridging and wrong-candidate likelihood probability | [ResearchStatistics.lean](../AssemblyP1/ResearchStatistics.lean): **known_length_bridging_error_bound**, **conditional_known_length_bridging_error_bound** | Kernel-checked exact multinomial joint and conditional bounds, including exponential simplification; ties included. Conditioning requires positive bridging probability. [Exact finite example](../scripts/verify_conceptual_fixed_length.py). |
