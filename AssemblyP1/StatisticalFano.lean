@@ -755,7 +755,7 @@ theorem fano_of_pairwise_kl {M : ℕ} (hM : 0 < M) {q : Fin M → W → ℝ}
     (hq : ∀ d, IsPmf (q d)) (hqpos : ∀ d w, 0 < q d w) (n : ℕ)
     (hat : (Fin n → W) → Fin M)
     (hPe : errorProb (fun d t => tupleLikelihood (q d) n t) hat ≤ 1 / 8)
-    {K : ℝ} (hK0 : 0 ≤ K) (hKL : ∀ d e, divergence (q d) (q e) ≤ K) :
+    {K : ℝ} (hKL : ∀ d e, divergence (q d) (q e) ≤ K) :
     (7 / 8) * Real.log M - Real.binEntropy (1 / 8) ≤ (n : ℝ) * K := by
   have h := fano_average_pairwise_kl hM hq hqpos n hat hPe
   have hsum : ∑ d : Fin M, ∑ e : Fin M,
