@@ -1,6 +1,11 @@
 # R1 length guard and composite check, by porting the audited R2 branch B* (#506)
 
-Status: **research note, partial result, not independently audited**, session 49,
+Status: **research note, partial result, independently audited** (see
+`r1-length-composite-audit-506.md`: all five items PASS with display-level
+repairs only: take `z0` as a maximiser of `delta_z` in the Lemma 5.1(iii) bad
+case, the simulated-read variance is `L + 1 + L/2000`, and `B*` repair 8 is only
+partly applied, which is harmless; `B_R1*` is promise-certified on `W_R1`, and
+full `X9'` stays open), session 49,
 2026-12-11, branch `research/506-s49-r1len-20261211`, base
 `origin/optimal-noisy` at `ccda070`. No Lean formalization, no manuscript
 claim, no milestone completion. Issue #506, milestone 2, exactly
