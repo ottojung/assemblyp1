@@ -93,6 +93,7 @@ statement.
     alpha    = 59/56                (max |M(a,Y)|)
     D        = 4^L
     K        = ceil(L sqrt(V^L))      (dense threshold)
+    K4       = max(64K, ceil((D K L)^(1/4)))  (dense-prefix threshold, X6)
     U        = max{u in [0,n+L+1] : G u^4 ti <= nL}   (dispatch ceiling; U = 0 if none)
     G        = an absolute constant at least every (N1) branch constant
     G_=      = an absolute constant at least every B=L branch constant
@@ -230,7 +231,7 @@ A(reads Y_1..Y_n; L, delta):
   if U >= L:
       F += BOUNDEDDEFECT(...)                      # sparse classes, any h, X9-type
       F += SPARSELAG(...)                          # sparse classes, any h, X9-type
-      if U >= 64K:
+      if U >= K4:
           F += DENSEPREFIX(...)                    # P16/P17, X6
       elif U >= K:
           F += MONOTONELAP(...)                    # #550, X7
@@ -246,13 +247,13 @@ A(reads Y_1..Y_n; L, delta):
 
 Notes on the schedule:
 
-* `FULLREAD` is always run when affordable; it is the only family at
-  `B = L` and it also covers `h = L` when `B > L`.
+* `FULLREAD` is always run when affordable; it is the only family needed
+  at `B = L`, and it also covers `h = L` when `B > L`.
 * Every `B > L` branch is run when `U >= L`. By `X1` (dispatch), under the
   competitive promise `U >= B >= h`, so this loses nothing; by the same
   lemma, `U < L` certifies `B = L`, so the `B > L` branches are not needed in
   that case.
-* `DENSEPREFIX` is gated by `U >= 64K`; if `h >= 64K` then `U >= h >= 64K`,
+* `DENSEPREFIX` is gated by `U >= K4`; if `h >= K4` then `U >= h >= K4`,
   so no dense truth is skipped. `MONOTONELAP` is gated by `U >= K`; if
   `h >= K` then `U >= K`.
 * `NEARFULL` and `MIDDLEBAND` are called whenever `U >= L`; their internal
@@ -267,7 +268,7 @@ the composition needs.
 
 | Branch | Truth class it is proved on | Sample scale | Work | Interface today |
 |---|---|---|---|---|
-| `DENSEPREFIX` P16/P17 | `h >= 64K`, `B > L` | `C N*` | `O(nL)` | `h`-correct; checkable prefix certificate sound on the dense subclass |
+| `DENSEPREFIX` P16/P17 | `h >= K4`, `B > L` | `C N*` | `O(nL)` | `h`-correct; checkable prefix certificate sound on the dense subclass |
 | `MONOTONELAP` P15 (#550) | `(D)` and `(A)`/`(B)`/`(C)`/`(E)` | `C_Q h^4 t/L` | `O_Q(nL)` | `h`-correct; no selector certificate |
 | `MIDDLEBAND` (III Thm 6.1) | `L >= 400`, `6L/5 <= h < K`, `WinSep(2/5-1/L)` | `192 B^4 t/L` | `O(nL)` | `h`-correct; no selector certificate |
 | `NEARFULL` P9/P10/P12/P14 | `5h < 6L` subclasses `(A)`, separated, `(C)`, `r<=3` marker | `O(L(t+b))` / `O(L^3 t)` | `O(nL)` | `h`-correct (P12 unaudited); no selector |
@@ -333,8 +334,8 @@ The ten lemmas are stated exactly in §4. Their statuses:
 | `X3` | certified selector | **PROVED** (from the interface) |
 | `X4` | regime partition of `h >= L` | **PROVED** |
 | `X5` | `N*` yardstick | **PROVED** for the two-sided `B=L` scale and the `B>L` lower bound; the uniform `B>L` upper bound is **OPEN** and is not needed |
-| `X6` | certified dense branch, `h >= 64K` | correctness **PROVED ON A SUBCLASS**; all-input certification **OPEN** |
-| `X7` | certified dense-intermediate branch, `K <= h < 64K` | **PROVED ON A SUBCLASS** `(D)+(A)-(E)`; general and certification **OPEN** |
+| `X6` | certified dense branch, `h >= K4` | correctness **PROVED ON A SUBCLASS**; all-input certification **OPEN** |
+| `X7` | certified dense-intermediate branch, `K <= h < K4` | **PROVED ON A SUBCLASS** `(D)+(A)-(E)`; general and certification **OPEN** |
 | `X8` | certified middle-band branch, `6L/5 <= h < K` | **PROVED ON A SUBCLASS** `W_band`; residual and certification **OPEN** |
 | `X9` | certified near-full branch, `L < h < 6L/5` | **PROVED ON SUBCLASSES**; general and selector **OPEN** |
 | `X10` | certified full-read branch, `h = L` | **PROVED ON SUBCLASSES**; general and certification **OPEN** |
@@ -359,7 +360,7 @@ absolute `C` therefore exists.
 
 Fix `S` with `h <= B` and `n >= C N*(B,L,delta)`. By `X4`, `h` lies in
 exactly one of `R0 = {h=L}`, `R1 = (L,6L/5)`, `R2 = [6L/5,K)`,
-`R3 = [K,64K)`, `R4 = [64K,infinity)`. The corresponding `Xi` (`X10, X9,
+`R3 = [K,K4)`, `R4 = [K4,infinity)`. The corresponding `Xi` (`X10, X9,
 X8, X7, X6` respectively) supplies a certified branch `q` with `S in H_q`.
 By the choice of `C`, `N_q <= n`. By `X1`, the branch is scheduled:
 at `B = L` the full-read family always runs; at `B > L`, `U >= B` and
@@ -469,17 +470,17 @@ branch.
     R0 = {h : h = L}
     R1 = {h : L < h < 6L/5}
     R2 = {h : 6L/5 <= h < K}
-    R3 = {h : K <= h < 64K}
-    R4 = {h : 64K <= h}
+    R3 = {h : K <= h < K4}
+    R4 = {h : K4 <= h}
 
 partition `{h : h >= L}`. Boundary conventions: `h = 6L/5` (when an
 integer) is in `R2` if `6L/5 < K`, and in `R3` if `6L/5 = K` (this happens
-at `L = 5`, where `K = 6`); `h = K` is in `R3`; `h = 64K` is in `R4`. Also
-`L < 6L/5 <= K < 64K`.
+at `L = 5`, where `K = 6`); `h = K` is in `R3`; `h = K4` is in `R4`. Also
+`L < 6L/5 <= K < K4`, with `K4 >= 64K` since `K4 = max(64K, ceil((DKL)^(1/4)))`.
 
 **Status: PROVED.** `K >= 6L/5 > L` is
 [selector-composition-506.md](selector-composition-506.md) Lemma 3.1
-(audited); `64K > K` is immediate. The partition is immediate from the
+(audited); `K < K4` is immediate from `K4 >= 64K > K`. The partition is immediate from the
 ordering. Finite check: `verify_506_composition.py` checks the ordering and
 the boundary assignments for `L = 2..400`.
 
@@ -514,7 +515,7 @@ branch at `c B^4 t/L` is competitive against the *lower* bound.
 ### X6. Certified dense branch (`R4`)
 
 **Statement.** There is a certified branch `q` with
-`H_q = {S in C_506 : |S| >= 64K}`, `N_q(B,L,t) <= c_6 N*(B,L,t)` for
+`H_q = {S in C_506 : |S| >= K4}`, `N_q(B,L,t) <= c_6 N*(B,L,t)` for
 `B > L`, `out_q` in `O(nL)` worst-case word-RAM, complete on `H_q`.
 
 **Status: PROVED ON A SUBCLASS.** Correctness on `H_q` (with a checkable
@@ -528,7 +529,10 @@ prefix certificate sound and complete on the dense subclass) is proved:
   `9dcdd1f` conditional on the audited `#550`/`#551` results (coverage map
   P17).
 
-The all-input soundness clause of Definition 3.1 is **OPEN**: the prefix
+Together the randomized `#553` condition gives correctness exactly for
+`h >= K4 = max(64K, ceil((DKL)^(1/4)))` (the deterministic `#551` needs the
+stronger `h^4 >= D K^2`). The all-input soundness clause of Definition 3.1
+is **OPEN**: the prefix
 certificate controls error only when the true law is in the certified
 prefix, and no argument is recorded that a spurious certificate cannot
 verify on a non-dense truth. Completeness on `H_q` and the scale are proved.
@@ -538,7 +542,7 @@ verify on a non-dense truth. Completeness on `H_q` and the scale are proved.
 ### X7. Certified dense-intermediate branch (`R3`)
 
 **Statement.** There is a certified branch `q` with
-`H_q = {S in C_506 : K <= |S| < 64K}` and `N_q(B,L,t) <= c_7 N*(B,L,t)`.
+`H_q = {S in C_506 : K <= |S| < K4}` and `N_q(B,L,t) <= c_7 N*(B,L,t)`.
 
 **Status: PROVED ON A SUBCLASS** `(D)+(A)-(E)`; general `H_q` and
 certification **OPEN**. On the subclass,
@@ -653,7 +657,8 @@ What is proved at `h = L` (all length-blind, `O_Q(nL)` unless noted):
   no polynomial lister is known);
 * pinning of block words `A^a C^{h-a}` at `n >= 16 B^4 t/L` with `O(nL)`
   work ([pinning-autocorrelation-506.md](pinning-autocorrelation-506.md)
-  Theorem 3.3, audited); the letter route pins only truths with bounded
+  Theorem 3.3, audited; for the block words that are benchmark truths);
+  the letter route pins only truths with bounded
   autocorrelation `Lambda(S) = O(1)`, and the Cramer-Rao floor for arbitrary
   letter-only estimators was **rejected** by the audit.
 
@@ -686,7 +691,11 @@ partition is independent of `B` and `delta`; `B` enters only through
   at this boundary.
 * `h = K`: `R3` starts here; `R2` is `h < K`. `K = ceil(L sqrt(V^L))` is
   computed exactly by integer comparison; the dense notes use `h >= K`.
-* `h = 64K`: `R4` starts here; `R3` is `h < 64K`.
+* `h = K4`: `R4` starts here; `R3` is `h < K4`. Here
+  `K4 = max(64K, ceil((DKL)^(1/4)))`: the dense-prefix branches need both
+  `h >= 64K` and a fourth-power condition (`h^4 >= D K L` for `#553`,
+  stronger `h^4 >= D K^2` for the deterministic `#551`), so `64K` alone
+  would overclaim `R4`.
 * `B = L`: only `h = L` is possible; `X10` applies. `B > L`: all five
   regimes are possible, and `U >= B` by `X1`.
 * `delta = 1/8`: `t = 3`, the smallest exponent used by every note.
@@ -741,22 +750,23 @@ not truths or hardness, and it says nothing about `N*`. A second column
 records the gap that remains even without the certification requirement
 (i.e. if a selector could magically know the regime).
 
-For `L = 30` (`K = 67`) and `L = 100` (`K = 1423`):
+For `L = 30` (`K = 67`, `K4 = 219407`) and `L = 100` (`K = 1423`,
+`K4 = 21867594310230391`):
 
 | Regime | integer `h` (L=30) | integer `h` (L=100) | certified now | correct-but-uncertified | open even without certification |
 |---|---:|---:|---|---|---|
 | `R0` `h=L` | 1 | 1 | none | subclasses of `X10` | all primitive `L`-words outside them |
 | `R1` `L<h<6L/5` | 5 | 19 | none | subclasses of `X9` | general near-full |
 | `R2` `6L/5<=h<K` | 31 | 1303 | none | `W_band` | residual `R` (and `(C)`/`(A)` in band) |
-| `R3` `K<=h<64K` | 4221 | 89649 | none | `(D)+(A)-(E)` | complement of `(D)+(A)-(E)` |
-| `R4` `h>=64K` | infinite | infinite | `DENSEPREFIX` (on subclass) | -- | all-input soundness |
+| `R3` `K<=h<K4` | 219340 | 21867594310228968 | none | `(D)+(A)-(E)` | complement of `(D)+(A)-(E)` |
+| `R4` `h>=K4` | infinite | infinite | `DENSEPREFIX` (on subclass) | -- | all-input soundness |
 
 (The script computes these counts exactly.)
 
 ### 6.2 Ranking
 
 1. **`X7` (dense-intermediate, `R3`).** Blocks the widest interval,
-   `~63K` lengths at each `L`, and has no certified branch at all; even
+   `K4-K ~ (DKL)^(1/4)` lengths at each `L`, and has no certified branch at all; even
    without certification only `(D)+(A)-(E)` is correct. This is the largest
    uncovered part of the benchmark by the width proxy.
 2. **`X8` (middle band, `R2`).** Blocks `~K` lengths. Correctness is proved
@@ -826,10 +836,10 @@ For `L = 30` (`K = 67`) and `L = 100` (`K = 1423`):
 `python3 docs/research/verify_506_composition.py` checks, with exact
 integer/rational arithmetic:
 
-1. `K = ceil(L sqrt(V^L))` by exact integer comparison, `K > L` and
-   `5K >= 6L` for `L = 2..400`;
+1. `K = ceil(L sqrt(V^L))` and `K4 = max(64K, ceil((DKL)^(1/4)))` by exact
+   integer comparison, `K > L`, `5K >= 6L` and `K < K4` for `L = 2..400`;
 2. the regime ordering and partition, including every boundary
-   `h in {L-1,L,L+1}`, around `ceil(6L/5)`, `K`, `64K` for the same range;
+   `h in {L-1,L,L+1}`, around `ceil(6L/5)`, `K`, `K4` for the same range;
 3. the dispatch: `G B^4 t <= nL` implies `U >= B` for a grid of
    `(L,t,G,B)`; `U < L` implies no `B > L` at that budget; and the audit's
    toy counterexample showing that `(N1)` is not derivable from the lower
@@ -857,8 +867,8 @@ algorithm with a single dispatch, and exactly which lemmas are open?
 `X1-X10`. `X1` (dispatch), `X2` (confidence conversion and union bound),
 `X3` (certified selector), `X4` (regime partition) and `X5` (the `N*`
 yardstick, including the now-proved sharp `B=L` scale) are proved. `X6-X10`
-are the five regime branches: dense `h>=64K` (correct on the subclass,
-certification open), dense-intermediate `K<=h<64K` (proved only under
+are the five regime branches: dense `h>=K4` (correct on the subclass,
+certification open), dense-intermediate `K<=h<K4` (proved only under
 `(D)+(A)-(E)`), middle band `6L/5<=h<K` (proved only on `W_band`), near-full
 `L<h<6L/5` (proved on subclasses), and full-read `h=L` (proved on
 subclasses, no `O(nL)` decoder for all primitive words). No branch is
@@ -898,7 +908,7 @@ branch for the high-ambiguity core at `O(L(t+b))` would settle the sharp
 boundary, and the `WinSep` middle-band branch is the only regime with a
 proved `O(nL)` positive that lacks a selector certificate. In parallel,
 `X7` needs either a certificate for the `#550` chain or an argument covering
-`[K,64K)` outside `(D)+(A)-(E)`. The cross-regime hazard (§5.4) is a
+`[K,K4)` outside `(D)+(A)-(E)`. The cross-regime hazard (§5.4) is a
 distinct, possibly cheaper target: prove all-input soundness for one branch.
 
 **Branch and commit.** `research/506-s49-compose-20261211`; the note and
