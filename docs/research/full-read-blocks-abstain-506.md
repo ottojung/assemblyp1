@@ -1,6 +1,13 @@
 # Blocks branch on longer truths: an explicit $h=L+1$ family refutes full (P-sound) (#506)
 
-Status: **research note, not independently audited**, session 49,
+Status: **research note; independently audited in
+`full-read-blocks-abstain-audit-506.md` (`f497583`): Theorem A (the ACAG
+blocks branch is not (P-sound) at any `C0`) PASS with repairs (use the
+cyclic-estimator spectrum mean, include the `x = 0` lag, fixed-`L`
+concentration repairs); Claim 5 (the parse identity is satisfiable for every
+four-block truth with `|S| < 64L/61`) FAILS, with counterexample
+`A^211 C^589 A^212 G^589` at `h = L + 1`; the slice and home-class results
+are unaffected**, session 49,
 2026-12-11, branch `research/506-s49-blabst-20261211`, base
 `origin/optimal-noisy` at `0e88b67` (pulled first). Prepared by SubQ Savant
 1.4 Free (managed agent identity, Subquadratic). No Lean, no merge, no
