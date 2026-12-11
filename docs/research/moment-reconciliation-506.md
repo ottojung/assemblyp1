@@ -463,7 +463,7 @@ downstream numerical consequence inherits the condition.
 
 ### 5.5 Multiplicity bound under `V-D(Q)`
 
-**Analytical proof, independent review pending.** Consider a primitive
+**Independently audited analytical proof.** Consider a primitive
 circular word of length `h >= L`. At radius `tau > 0`, assume that every
 length-`L` window has at most `Q` distinct spectrum words at Hamming
 distance strictly less than `tau`, counting itself. If `w` has
@@ -490,14 +490,14 @@ these give `Q+1` distinct close words, a contradiction. Thus each
 gap is at least `min(L,tau)/Q`. Sum the `m` gaps to obtain the bound.
 For `m=1`, it holds directly since `h >= L` and `Q >= 1`.
 
-Any cluster of at most `Q` distinct windows therefore has total mass at
+Any cluster of at most `Q` distinct windows therefore has normalized mass at
 most `Q^2 / min(L,tau)`. This supplies the mass bound used in the
 variance comparison. Tightness within the singleton-fibre promise,
 scale selection, and benchmark-competitive fine recovery remain open.
 
 ### 5.6 Conditional fine-stage estimate from one pattern
 
-**Analytical proof, independent review pending.** Suppose a supplied
+**Independently audited analytical proof.** Suppose a supplied
 pattern has `q >= 1` distinct offsets, the first at zero and the last
 at span `s < L`, and exactly one match on the true circle. For fixed
 `q`, its count-one promise allows recovery of the unknown length `h`
@@ -559,12 +559,12 @@ supplies the conditional fine step only.
 | Family table (`F1/F2/F3/Block`) | **verified finite for in-regime examples**; `F3` third example out of regime |
 | Leaf counts `L+1, L, 2L` | **verified finite** |
 | `(C*)` implies `V-M`, `V-Dgrow` | **only for** `h >= Q/mu`, `K >= Q/L` |
-| Multiplicity lemma `mu_T = O_Q(1/min(L,tau_h))` | **analytical proof** in §5.5; independent review and tightness open |
+| Multiplicity lemma `mu_T = O_Q(1/min(L,tau_h))` | **independently audited** in §5.5; tightness open |
 | Band population under `V-M`/`V-Dgrow` | **sketch** |
 | Pattern degree `Theta(L)`, two-half genome | **analytic / unchecked** |
 | Variance inflation `Theta(mu_T U^2 polylog)` | **derivation**, not independently re-derived |
 | Scale-doubling certificate, count-one pattern discovery | **open candidate repairs** |
-| Length from a supplied count-one pattern | **conditional analytical proof** in §5.6; independent review pending |
+| Length from a supplied count-one pattern | **independently audited conditional proof** in §5.6 |
 | `V-Avg` coverage | **open gap** |
 
 ## 7. Handoff and non-claims
@@ -631,3 +631,12 @@ reproducible from the repository alone: their original verifiers are
 external session artifacts. Those entries retain their finite evidence
 labels and are not imported as general theorems. The audit does not
 establish any of the explicitly open rare-heavy repairs.
+
+An independent audit of §§5.5–5.6 at exact head
+`eb38accfb480870330ff91d3f7fa80a6d3743cdf` also passed. The reviewer
+re-derived the cyclic gap argument including the wrap, the overlap
+variance and Bernstein bounds, reciprocal rounding, and word accounting.
+The committed verifier reproduced 39,680 multiplicity cases and the
+count-one score checks. Independent checks covered 106,650 cyclic gaps
+and exact moments of both degree-two and degree-three patterns.
+The estimator still requires a supplied count-one pattern.
