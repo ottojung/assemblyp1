@@ -956,4 +956,202 @@ theorem twoDefect_kl_le {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
     (fun _w _ => noisy5Law_pos _ _ _)).trans
     (twoDefect_chiSq_le hL hd0 hdL he0 heL hne h2d h2e hsum)
 
+theorem divergence_self5 {W : Type*} [Fintype W] {p : W → ℝ} :
+    divergence p p = 0 := by
+  simp [divergence, scalarKL]
+
+/-- The `ln L` (Fano) term at `B = L` for every `Feasible5` comparator:
+with `M = (L-1)/2`, `(7/8) log M - h(1/8) <= n * (57^2 * 2 v5^2 / L)`. -/
+theorem feasible5_full_length_log_term (L n : ℕ) (hL5 : 5 ≤ L)
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 8) (h : Feasible5 L L n δ) :
+    (7 / 8) * Real.log (((L - 1) / 2 : ℕ) : ℝ) - Real.binEntropy (1 / 8) ≤
+      (n : ℝ) * ((57 : ℝ) ^ 2 * 2 * v5 ^ 2 / (L : ℝ)) := by
+  classical
+  obtain ⟨Cfin, A, hA, herr⟩ := h
+  have hL : 0 < L := by omega
+  set M : ℕ := (L - 1) / 2 with hMdef
+  have hM : 0 < M := by omega
+  set S : Fin M → DNAGenome := fun j => twoDefect L (j.val + 1) hL with hSdef
+  have hspace : ∀ j : Fin M, 1 ≤ j.val + 1 ∧ j.val + 1 ≤ (L - 1) / 2 := by
+    intro j
+    have hj := j.isLt
+    omega
+  have hSclass : ∀ j : Fin M, InClass L L (S j) := by
+    intro j
+    have hj := j.isLt
+    apply twoDefect_mem_class hL (by omega) (by omega) (by omega)
+  have hnonrot : ∀ {a b : Fin M}, a ≠ b → ¬ IsRotation (S b) (S a) := by
+    intro a b hab
+    have ha := hspace a
+    have hb := hspace b
+    have hne : a.val + 1 ≠ b.val + 1 := by
+      intro hvv
+      apply hab
+      apply Fin.ext
+      omega
+    exact not_isRotation_twoDefect hL ha.1 ha.2 hb.1 hb.2 hne
+  -- the one-read laws and their tuple laws
+  set q : Fin M → DNARead L → ℝ := fun j => noisy5Law (S j) L with hqdef
+  have hexists : ∀ r : Fin n → DNARead L, ∃ j : Fin M,
+      ∀ j' : Fin M, tupleLikelihood (q j') n r ≤ tupleLikelihood (q j) n r := by
+    intro r
+    obtain ⟨j, -, hj⟩ := Finset.exists_max_image Finset.univ
+      (fun j => tupleLikelihood (q j) n r) ⟨⟨0, hM⟩, Finset.mem_univ _⟩
+    exact ⟨j, fun j' => hj j' (Finset.mem_univ _)⟩
+  set hat : (Fin n → DNARead L) → Fin M :=
+    fun r => Classical.choose (hexists r) with hhatdef
+  have hatspec : ∀ r j, tupleLikelihood (q j) n r ≤
+      tupleLikelihood (q (hat r)) n r :=
+    fun r j => Classical.choose_spec (hexists r) j
+  -- sum of output masses over the spacing classes is at most 1
+  have hsumout : ∀ r : Fin n → DNARead L,
+      (∑ j : Fin M, outputMass A Cfin r (S j)) ≤ 1 := by
+    intro r
+    have hinner : ∀ D : DNAGenome,
+        (∑ j : Fin M, (if IsRotation D (S j) then (1 : ℝ) else 0)) ≤ 1 := by
+      intro D
+      have hcard : (Finset.univ.filter (fun j : Fin M => IsRotation D (S j))).card ≤ 1 := by
+        rw [Finset.card_le_one_iff]
+        intro a b ha hb
+        by_contra habne
+        have ha' : IsRotation D (S a) := by
+          simpa using (Finset.mem_filter.mp ha).2
+        have hb' : IsRotation D (S b) := by
+          simpa using (Finset.mem_filter.mp hb).2
+        have hlaw : AssemblyP1.ResearchPopulation.readLaw (S b) L = AssemblyP1.ResearchPopulation.readLaw (S a) L :=
+          (readLaw_eq_of_isRotation hb' L).symm.trans (readLaw_eq_of_isRotation ha' L)
+        have hrot : IsRotation (S b) (S a) := by
+          have hf := (KnownLengthIdentifiability.fibre_one_iff_law (S a) L).mp
+            (twoDefect_fibre_card hL) (S b) rfl hlaw
+          exact hf
+        exact hnonrot habne hrot
+      have hsumcard : (∑ j : Fin M, (if IsRotation D (S j) then (1 : ℝ) else 0)) =
+          ((Finset.univ.filter (fun j : Fin M => IsRotation D (S j))).card : ℝ) := by
+        calc (∑ j : Fin M, (if IsRotation D (S j) then (1 : ℝ) else 0))
+            = ∑ _j ∈ Finset.univ.filter (fun j : Fin M => IsRotation D (S j)), (1 : ℝ) :=
+              (Finset.sum_filter _ _).symm
+          _ = ((Finset.univ.filter (fun j : Fin M => IsRotation D (S j))).card : ℝ) := by
+              simp
+      rw [hsumcard]
+      exact_mod_cast hcard
+    calc (∑ j : Fin M, outputMass A Cfin r (S j))
+        = ∑ D ∈ Cfin, A r D *
+            (∑ j : Fin M, (if IsRotation D (S j) then (1 : ℝ) else 0)) := by
+          unfold outputMass
+          rw [Finset.sum_comm]
+          apply Finset.sum_congr rfl
+          intro D _
+          rw [Finset.mul_sum]
+      _ ≤ ∑ D ∈ Cfin, A r D * 1 := by
+          apply Finset.sum_le_sum
+          intro D _
+          exact mul_le_mul_of_nonneg_left (hinner D) ((hA r).1 D)
+      _ = 1 := by simp [(hA r).2]
+  -- per-observation MAP error <= randomized error
+  have hper : ∀ r : Fin n → DNARead L,
+      (∑ j : Fin M, tupleLikelihood (q j) n r *
+          (if hat r = j then (0 : ℝ) else 1)) ≤
+        ∑ j : Fin M, tupleLikelihood (q j) n r * errorMass A Cfin r (S j) := by
+    intro r
+    have hLHS : (∑ j : Fin M, tupleLikelihood (q j) n r *
+          (if hat r = j then (0 : ℝ) else 1)) =
+        (∑ j : Fin M, tupleLikelihood (q j) n r) -
+          tupleLikelihood (q (hat r)) n r := by
+      have hterm : ∀ j : Fin M, tupleLikelihood (q j) n r *
+            (if hat r = j then (0 : ℝ) else 1) =
+          tupleLikelihood (q j) n r -
+            (if hat r = j then tupleLikelihood (q j) n r else 0) := by
+        intro j
+        by_cases hj : hat r = j <;> simp [hj]
+      rw [Finset.sum_congr rfl (fun j _ => hterm j), Finset.sum_sub_distrib]
+      congr 1
+      rw [Finset.sum_eq_single (hat r)]
+      · simp
+      · intro j _ hj
+        rw [if_neg (Ne.symm hj)]
+      · intro hcon
+        simp at hcon
+    have hRHS : (∑ j : Fin M, tupleLikelihood (q j) n r * errorMass A Cfin r (S j)) =
+        (∑ j : Fin M, tupleLikelihood (q j) n r) -
+          ∑ j : Fin M, tupleLikelihood (q j) n r * outputMass A Cfin r (S j) := by
+      rw [← Finset.sum_sub_distrib]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [errorMass_eq_one_sub A Cfin hA r (S j)]
+      ring
+    rw [hLHS, hRHS]
+    have hle1 : (∑ j : Fin M, tupleLikelihood (q j) n r *
+          outputMass A Cfin r (S j)) ≤ tupleLikelihood (q (hat r)) n r := by
+      calc (∑ j : Fin M, tupleLikelihood (q j) n r * outputMass A Cfin r (S j))
+          ≤ ∑ j : Fin M, tupleLikelihood (q (hat r)) n r *
+              outputMass A Cfin r (S j) := by
+            apply Finset.sum_le_sum
+            intro j _
+            exact mul_le_mul_of_nonneg_right (hatspec r j)
+              (outputMass_nonneg A Cfin hA r (S j))
+        _ = tupleLikelihood (q (hat r)) n r *
+              (∑ j : Fin M, outputMass A Cfin r (S j)) := by
+            rw [Finset.mul_sum]
+        _ ≤ tupleLikelihood (q (hat r)) n r * 1 :=
+            mul_le_mul_of_nonneg_left (hsumout r)
+              (tupleLikelihood_nonneg _ _ _ (noisy5Law_isPmf _ _).1)
+        _ = tupleLikelihood (q (hat r)) n r := mul_one _
+    linarith
+  -- average error bound
+  have hPe : errorProb (fun j t => tupleLikelihood (q j) n t) hat ≤ δ := by
+    have hMne : (M : ℝ) ≠ 0 := by exact_mod_cast hM.ne'
+    have herrEq : errorProb (fun j t => tupleLikelihood (q j) n t) hat =
+        (1 / (M : ℝ)) * ∑ r : Fin n → DNARead L, ∑ j : Fin M,
+          tupleLikelihood (q j) n r * (if hat r = j then (0 : ℝ) else 1) := by
+      unfold errorProb
+      rw [Finset.sum_comm, Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro r _
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      ring
+    rw [herrEq]
+    have hstep : (1 / (M : ℝ)) * ∑ r : Fin n → DNARead L, ∑ j : Fin M,
+          tupleLikelihood (q j) n r * (if hat r = j then (0 : ℝ) else 1) ≤
+        (1 / (M : ℝ)) * ∑ j : Fin M, δ := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      calc (∑ r : Fin n → DNARead L, ∑ j : Fin M,
+            tupleLikelihood (q j) n r * (if hat r = j then (0 : ℝ) else 1))
+          ≤ ∑ r : Fin n → DNARead L, ∑ j : Fin M,
+              tupleLikelihood (q j) n r * errorMass A Cfin r (S j) :=
+            Finset.sum_le_sum (fun r _ => hper r)
+        _ = ∑ j : Fin M, ∑ r : Fin n → DNARead L,
+              tupleLikelihood (q j) n r * errorMass A Cfin r (S j) :=
+            Finset.sum_comm
+        _ ≤ ∑ _j : Fin M, δ :=
+            Finset.sum_le_sum (fun j _ => herr (S j) (hSclass j))
+    have hfinal : (1 / (M : ℝ)) * ∑ _j : Fin M, δ = δ := by
+      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp
+    exact hstep.trans_eq hfinal
+  -- pairwise KL bound
+  have hKL : ∀ j k : Fin M, divergence (q j) (q k) ≤
+      (57 : ℝ) ^ 2 * 2 * v5 ^ 2 / (L : ℝ) := by
+    intro j k
+    by_cases hjk : j = k
+    · subst hjk
+      rw [divergence_self5]
+      have hpos : (0 : ℝ) ≤ (57 : ℝ) ^ 2 * 2 * v5 ^ 2 / (L : ℝ) := by
+        apply div_nonneg _ (by positivity)
+        have hv : 0 ≤ v5 := v5_pos.le
+        positivity
+      exact hpos
+    · have hj := hspace j
+      have hk := hspace k
+      have hne : j.val + 1 ≠ k.val + 1 := by
+        intro hvv
+        apply hjk
+        apply Fin.ext
+        omega
+      exact twoDefect_kl_le hL (by omega) (by omega) (by omega) (by omega) hne
+        (by omega) (by omega) (by omega)
+  exact fano_of_pairwise_kl hM (fun j => noisy5Law_isPmf (S j) L)
+    (fun j w => noisy5Law_pos (S j) L w) n hat (hPe.trans hδ) hKL
+
 end AssemblyP1.Noisy5TwoDefectLower
