@@ -309,7 +309,10 @@ $ git log origin/optimal-noisy..origin/research/506-s49-blgap-20261211 | grep -c
 ```
 
 The branch adds only two new files under `docs/research/`, so the clean
-merge is expected; the check is recorded, not assumed.
+merge is expected; the check is recorded, not assumed. A later fetch
+showed the tip advanced to `dd03972a`; the same `merge-tree` check there
+is also clean (exit 0, tree `32f52797`), and the merge-pull count stays
+`0`.
 
 ## 7. Corrected statements collected
 
