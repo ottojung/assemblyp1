@@ -431,10 +431,8 @@ downstream numerical consequence inherits the condition.
   `S = ACACAA` (`h=6,L=2`) has all multiplicities divisible by 2 but
   all-orbit fibre 2 (the non-primitive `AACAAC`), so it is outside the
   benchmark class.
-- **Fine-stage repair (§7.3).** A placement-averaged sparse-pattern
-  statistic `Z_P`, with mean `occ_P(S)(L-span)/(hL)` and variance
-  `O_Q(1/L)` (sketch). If `occ_P(S) = 1`, accuracy `1/h^2` costs
-  `Theta(h^4/L)` reads, exactly the lower-bound scale. **Key open lemma:**
+- **Fine-stage repair (§7.3).** Section 5.6 gives the length estimate and
+  its sample bound when a count-one pattern is supplied. **Key open lemma:**
   under `V-D` with `mu_T >> 1/L`, some count-one window has a globally
   isolating pattern of degree `O_Q(1)` with `occ_P(S) = 1`. This is neither
   proved nor refuted.
@@ -497,6 +495,50 @@ most `Q^2 / min(L,tau)`. This supplies the mass bound used in the
 variance comparison. Tightness within the singleton-fibre promise,
 scale selection, and benchmark-competitive fine recovery remain open.
 
+### 5.6 Conditional fine-stage estimate from one pattern
+
+**Analytical proof, independent review pending.** Suppose a supplied
+pattern has `q >= 1` distinct offsets, the first at zero and the last
+at span `s < L`, and exactly one match on the true circle. For fixed
+`q`, its count-one promise allows recovery of the unknown length `h`
+from `O_q(h^4/(L-s) log(1/delta))` independent noisy reads in `O_q(nL)`
+word-RAM time. With `L-s = Omega(L)` the sufficient sample count is
+`O_q(h^4/L log(1/delta))`.
+
+Write `m = L-s`. At placement `a` inside a read, form the product of
+the `q` single-letter inverse-channel scores for the prescribed letters.
+At 5% noise each score is `59/56` on the prescribed letter and `-1/56`
+on any other letter. Given the clean read, the product has expectation
+equal to the pattern indicator at `a` and absolute value bounded by
+`R=(59/56)^q`. Let `Z` be the sum of these products over the `m`
+placements. Conditioned on the read start, the expectation of `Z` is
+zero or one, since the pattern occurs only once and `m <= h`. Uniform
+starts give `E Z = m/h`.
+
+Conditioned on the start, two products are independent when their offset
+sets are disjoint. For each placement, at most `q(q-1)` other placements
+overlap, since an overlap difference must be the difference of two
+distinct pattern offsets. Each conditional variance and each absolute
+conditional covariance is at most `R^2). Thus
+`Var(Z | start) <= m(1+q(q-1))R^2` and
+`Var(E[Z | start]) <= 1`. The total variance is `O_q(m)` and the
+centered score is bounded by `2mR`.
+
+Bernstein's inequality at error tolerance `m/(4h^2)` now gives failure
+at most `delta` at the stated sample count. In detail, the required
+sample size is bounded by a constant times
+`(m + m^2/h^2) h^4/m^2 log(1/delta)`, and `m <= h`.
+For the sample mean `Zbar`, return the nearest integer to `m/Zbar` when
+`Zbar > 0` (and a fallback otherwise). On the concentration event,
+`|m/Zbar-h| <= (1/4)/(1-1/(4h)) < 1/2`, so the estimator does not
+need `h` to set a precision parameter. The score sum has denominator
+`56^q` and an integer numerator of magnitude `O_q(nL)`. A fixed number
+of words suffice for the sum and the final exact reciprocal rounding.
+
+Finding and certifying a suitable bounded-degree pattern with
+`L-s = Omega(L)` within the same budget remains open. This estimate
+supplies the conditional fine step only.
+
 ## 6. Claim-status ledger
 
 | Claim | Status |
@@ -521,7 +563,8 @@ scale selection, and benchmark-competitive fine recovery remain open.
 | Band population under `V-M`/`V-Dgrow` | **sketch** |
 | Pattern degree `Theta(L)`, two-half genome | **analytic / unchecked** |
 | Variance inflation `Theta(mu_T U^2 polylog)` | **derivation**, not independently re-derived |
-| Scale-doubling certificate, averaged pattern | **open candidate repairs** |
+| Scale-doubling certificate, count-one pattern discovery | **open candidate repairs** |
+| Length from a supplied count-one pattern | **conditional analytical proof** in §5.6; independent review pending |
 | `V-Avg` coverage | **open gap** |
 
 ## 7. Handoff and non-claims

@@ -15,6 +15,7 @@ facts that the reconciliation report keeps, including the audit corrections:
   * F2 (h=L, two C's): singleton at h=L=10,d=3 and h=L=12,d=5;
   * the finite necklace collision census and representative reversal pairs;
   * the window-multiplicity bound under the distinct-neighbor condition;
+  * the conditional count-one pattern score's mean and variance bound;
   * exact-oracle lower-bound bookkeeping: |D(T)| is at most 30 signed
     distances but at most 15 in the half-range [1,(h-1)/2];
   * the corrected sample constant and the F3 regime boundary.
@@ -23,7 +24,9 @@ Standard library only. Exits nonzero on any failed assertion.
 """
 
 from collections import Counter, defaultdict
+from fractions import Fraction
 from itertools import combinations, product
+from math import prod
 import random
 
 FAIL = []
@@ -396,6 +399,34 @@ p = 2
 first_mismatch = next(i for i in range(len(word) + p) if word[i % len(word)] != w[i % p])
 check("first template mismatch may occur after wrapping",
       (word + word)[p:p + len(w)] == w and first_mismatch == len(word))
+
+
+print("\n== supplied count-one pattern ==")
+# The pair of A's at lag 2 occurs once in this circle.
+circle = "ABABBB"
+for L in (3, 5, 6):
+    placements = L - 2
+    first_moments = []
+    second_moments = []
+    for clean in windows(circle, L):
+        mean_numerator = second_numerator = 0
+        for noisy in product("ABCD", repeat=L):
+            weight = prod(57 if actual == observed else 1
+                          for actual, observed in zip(clean, noisy))
+            scores = [59 if observed == "A" else -1 for observed in noisy]
+            numerator = sum(scores[i] * scores[i + 2] for i in range(placements))
+            mean_numerator += weight * numerator
+            second_numerator += weight * numerator ** 2
+        first_moments.append(Fraction(mean_numerator, 60 ** L * 56 ** 2))
+        second_moments.append(Fraction(second_numerator, 60 ** L * 56 ** 4))
+    expected_matches = [sum(read[i] == read[i + 2] == "A" for i in range(placements))
+                        for read in windows(circle, L)]
+    mean = sum(first_moments) / len(circle)
+    variance = sum(second_moments) / len(circle) - mean ** 2
+    check(f"count-one pattern score marginals and variance at L={L}",
+          first_moments == expected_matches
+          and mean == Fraction(placements, len(circle))
+          and variance <= 3 * placements * Fraction(59, 56) ** 4 + 1)
 
 print()
 if FAIL:
