@@ -155,7 +155,7 @@ def check_constants() -> list[str]:
         assert 2 ** 12 * (3 + K4 + L + 1) >= Fraction(7, 10) * 4 + Fraction(7, 10) + 2 * L, (
             L, "verifier completeness")
         # the s^2 <= X exponent at u = 3, using ln(4M) < 20K.
-        assert Fraction(3 * 2 ** 13 * (3 + K4 + L + 1), 26) >= Fraction(7, 10) * 4 + 20 * K, (
+        assert Fraction(3 * 2 ** 13 * (3 + K4 + L + 1), 26) >= Fraction(7, 10) * 5 + 20 * K, (
             L, "3A^2/26 exponent")
         if C0 > max_C0:
             max_C0, max_C0_L = C0, L
