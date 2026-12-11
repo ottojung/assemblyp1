@@ -48,18 +48,14 @@ def pair_average_check(L, v):
         Fd = [sum(z[x]*z[(x+d) % L] for x in range(L)) for d in range(L)]
         B1 = 1 + lin + Fd[1]/L
         e1 += w * (B1 - 1)**2
-        acc = F(0)
-        for a in range(L):
-            for b in range(a+1, L):
-                acc += (B1 - (1 + lin + Fd[(b-a) % L]/L))**2
-        est += w * acc / npair
+        Bstar = 1 + lin + sum(z[a]*z[b] for a in range(L) for b in range(a+1,L))/npair
+        est += w * (B1-Bstar)**2
     assert e1 == (4*v + v*v)/L, (L, e1)
-    # parity: the antipodal offset doubles Var(F_x) for even L
-    exact = (2*v*v*(L-3)/(L*(L-1)) if L % 2 else v*v*(2*L-5)/(L*(L-1)))
+    exact = v*v*(L-3)/(L*(L-1))
     assert est == exact, (L, est, exact)
     assert est <= 2*v*v/L
     print(f"L={L}: E[(B_d-1)^2]=(4v+v^2)/L exact; "
-          f"E[(B_d-B_*)^2]={float(est):.6f} = exact parity value <= 2v^2/L")
+          f"E[(B_d-B_*)^2]={float(est):.6f} = exact mixture value <= 2v^2/L")
 
 def enum_checks(L, v):
     M = (L-1)//2

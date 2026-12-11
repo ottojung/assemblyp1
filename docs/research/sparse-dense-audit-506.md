@@ -42,7 +42,7 @@ by SubQ Savant 1.4 Free (managed agent identity).
    $\mathbb E_A[(B_d-B_*)^2]\le v^4/L\cdot(\dots)$ and
    $\mathbb E_A[(B_d-1)^2]=(4v+v^4)/L$. Both are dimensionally wrong: the
    pair statistic already has second moment $v^2$. The correct statements
-   are $\mathbb E_A[(B_d-B_*)^2]\le2v^2/L$ (exact parity-dependent values
+   are $\mathbb E_A[(B_d-B_*)^2]\le2v^2/L$ (exact mixture values
    in §3) and $\mathbb E_A[(B_d-1)^2]=(4v+v^2)/L$ (§4). The per-pair second
    moment $v^2$ and the $\rho^{-2}$ chi-square factor follow
    [sparse-offset-obstruction-506.md](sparse-offset-obstruction-506.md)
@@ -149,7 +149,7 @@ $\operatorname{Var}_d(a_e)\le3249\,v^2/L$.
 $(\sum_jZ_jZ_{j+e})^2$ the cross terms vanish unless the pairs coincide
 as multisets, which for $e<L/2$ forces equality of indices. Finally
 $\mathbb E_d[a_e^2]=\mathbb E_A[a_e^2B_d]\le57^2\mathbb E_A[a_e^2]$
-because $B_d:=q_d/P_A-1$ is an average of products $R_xR_{x+d}\le57^2$.
+because $B_d:=q_d/P_A$ is an average of products $R_xR_{x+d}\le57^2$.
 $\square$
 
 ### 2.3 Correctness
@@ -208,7 +208,7 @@ constants are not optimized). The following corrects the session-45
 draft's $v^4$ constant.
 
 Let $P_*$ be the reference law of a uniform random unordered defect pair
-and $B_*=q_*/P_A-1$. Write $F_d=\sum_xZ_xZ_{x+d}$, so
+and $B_*=q_*/P_A$. Write $F_d=\sum_xZ_xZ_{x+d}$, so
 $B_d-B_*=(F_d-F_*)/L$ (the linear parts coincide). Distinct pair
 products are orthogonal under $P_A$, hence
 
@@ -223,10 +223,12 @@ $$
 \mathbb E_A[(B_d-B_*)^2]\le\frac{2v^2}{L},
 $$
 
-with exact value $\frac{2v^2(L-3)}{L(L-1)}$ for odd $L$ and
-$\frac{v^2(2L-5)}{L(L-1)}$ for even $L$ (the antipodal offset doubles
-$\operatorname{Var}(F_x)$ when $L$ is even). The exact values are checked
-for $L=5,6,7$ (§7). Since $q_*/P_A\ge\rho^2$ pointwise,
+with exact value $v^2(L-3)/(L(L-1))$ for either parity. Indeed the
+mixture's $F_*=(2/(L-1))\sum_{i<j}Z_iZ_j$ has squared norm
+$2Lv^2/(L-1)$ and inner product with $F_d$ equal to that same norm.
+The previous parity-dependent calculation averaged squared differences
+before mixing, rather than squaring the difference from the mixture.
+The mixture identity is checked for $L=5,6,7$ (§7). Since $q_*/P_A\ge\rho^2$ pointwise,
 
 $$
 \mathrm{KL}(P_d\|P_*)\le\chi^2(P_d\|P_*)
@@ -600,7 +602,7 @@ only), not proofs and not risk bounds.
   $K\le11$ and $64/K>5$; $\mathbb E_A[a_e]=0$ and
   $\mathbb E_A[a_e^2]=v^2/L$ for $L=5$--$8$ (all $4^L$ reads);
   $\mathbb E_d[a_e]=\frac{v^2}{L}\mathbf 1[e=d]$; the corrected identities
-  $\mathbb E_A[(B_d-1)^2]=(4v+v^2)/L$ and the parity-dependent exact
+  $\mathbb E_A[(B_d-1)^2]=(4v+v^2)/L$ and the exact mixture
   values of $\mathbb E_A[(B_d-B_*)^2]\le2v^2/L$ for $L=5,6,7$; the
   convolution/wrap identity on 200 seeded trials; and three Monte Carlo
   argmax runs (evidence only).
