@@ -24,9 +24,13 @@ Clean milestone endpoints and model conventions reused here:
   (`AssemblyP1/NoisyReadModel.lean`) is reused, not duplicated.
 - Randomized comparator: finite-output kernels `outputMass`/`errorMass`
   from `CleanBoundaryL`, and the noisy analogue `Feasible5` of
-  `CleanMinimaxDefinition.Feasible` (same shape, noisy law). `Nstar5`
-  mirrors `CleanMinimaxDefinition.Nstar` and, like it, takes an existence
-  proof of feasibility at some sample size as an argument (see §4).
+  `CleanMinimaxDefinition.Feasible` (same shape, noisy law). `Feasible5`
+  is the finite-output analogue, exactly as milestone 1's `Feasible` is; a
+  noisy unrestricted-kernel equivalence (cf. the clean
+  `CleanUnrestrictedComparator.feasible_iff`) is not formalized here.
+  `Nstar5` mirrors `CleanMinimaxDefinition.Nstar` and, like it, takes an
+  existence proof of feasibility at some sample size as an argument
+  (see §4).
 - Information core reused: `CleanSharpLower.kl_le_chiSq` (KL ≤ chi-square)
   and `AssemblyMinimax.iid_binary_risk` (affinity form of binary risk).
 
@@ -89,7 +93,9 @@ fibres in the clean tree (`run_primitive`, `fibre_one_positive`, and the
   the clean `kl_testing_lower`, whose `C ≤ 1` side condition fails here:
   the chi-square bound above exceeds `1` for small parameters (e.g.
   `L = g = 2` gives `22736/135`), so the clean lemma cannot be applied
-  directly. The Jensen form needs no side condition.
+  directly. The Jensen form needs no `C ≤ 1` side condition (both laws
+  everywhere positive and `0 < δ` are still hypotheses, discharged for
+  `noisy5Law` by `noisy5Law_pos`).
 - `noisy5_randomized_testing_lower` (line 477) and
   `noisy5_randomized_minimax_lower` (line 542): every finitely supported
   randomized comparator with error `≤ δ ≤ 1/8` on `InClass (g+1) L` needs
@@ -110,7 +116,12 @@ unrestricted lower bound was found: the scale `L(t + log L)` appears as a
 sufficient budget for subclasses (e.g.
 [filtered-spectrum-506.md](filtered-spectrum-506.md),
 [sparse-dense-audit-506.md](sparse-dense-audit-506.md) §2) and as a
-benchmark expectation, not as a proved minimax lower bound. The clean
+benchmark expectation, not as a proved minimax lower bound. The
+restricted-access coordinate bounds in
+[sparse-offset-obstruction-506.md](sparse-offset-obstruction-506.md)
+§§2–6 (reviewed in #532) bound partial-coordinate access models, not
+unrestricted sample counts, so they do not supply the missing statement.
+The clean
 `B = L` threshold (exactly one read) does not transfer to 5% noise.
 This piece is therefore recorded as **open**, not formalized from a
 conjecture.

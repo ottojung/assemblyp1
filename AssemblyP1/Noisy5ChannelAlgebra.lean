@@ -134,7 +134,7 @@ theorem read_debias_unbiased {L : ℕ} (x w : DNARead L) :
       (∑ a : DNA, K5 (x i) a * M5 (w i) a) = if x i = w i then 1 else 0 := by
     intro i
     have h := K5_mul_M5 (x i) (w i)
-    simp_rw [M5_symm (w i)] 
+    simp_rw [M5_symm (w i)]
     exact h
   rw [Finset.prod_congr rfl (fun i _ => hfac i)]
   by_cases h : x = w
