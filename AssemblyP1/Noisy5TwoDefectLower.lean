@@ -378,4 +378,123 @@ theorem prod_expect_quad5 {L : ℕ} (p : DNA → ℝ) (hp : ∑ a : DNA, p a = 1
   simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ,
     ite_true]
 
+/-! ## The fourth moment of the centred increments -/
+
+/-- Fourth moment under the all-`A` product law: `E[Z_a Z_b Z_c Z_w]` with
+`a != b`, `c != w` is `v5^2` exactly when the unordered pairs `{a,b}` and
+`{c,w}` agree, and `0` otherwise (some centred coordinate occurs to the
+first power otherwise). -/
+theorem quadZ5_expect {L : ℕ} {a b c w : Fin L} (hab : a ≠ b) (hcw : c ≠ w) :
+    (∑ y : DNARead L, base5 L y *
+        (inc5 (y a) * inc5 (y b) * inc5 (y c) * inc5 (y w))) =
+      if (a = c ∧ b = w) ∨ (a = w ∧ b = c) then v5 ^ 2 else 0 := by
+  classical
+  have hp : ∑ x : DNA, baseChannel (1 / 20) 0 x = 1 := baseChannel_sum (1 / 20) 0
+  by_cases hdir : (a = c ∧ b = w) ∨ (a = w ∧ b = c)
+  · rw [if_pos hdir]
+    rcases hdir with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · calc (∑ y : DNARead L, base5 L y *
+            (inc5 (y a) * inc5 (y b) * inc5 (y a) * inc5 (y b)))
+          = ∑ y : DNARead L, (∏ i : Fin L, baseChannel (1 / 20) 0 (y i)) *
+              (fun x => (inc5 x) ^ 2) (y a) * (fun x => (inc5 x) ^ 2) (y b) := by
+            apply Finset.sum_congr rfl
+            intro y _
+            rw [base5_eq_prod]
+            ring
+        _ = (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) *
+              (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) :=
+            prod_expect_pair _ hp (fun x => (inc5 x) ^ 2) (fun x => (inc5 x) ^ 2) hab
+        _ = v5 ^ 2 := by rw [inc5_second, pow_two]
+    · calc (∑ y : DNARead L, base5 L y *
+            (inc5 (y a) * inc5 (y b) * inc5 (y b) * inc5 (y a)))
+          = ∑ y : DNARead L, (∏ i : Fin L, baseChannel (1 / 20) 0 (y i)) *
+              (fun x => (inc5 x) ^ 2) (y a) * (fun x => (inc5 x) ^ 2) (y b) := by
+            apply Finset.sum_congr rfl
+            intro y _
+            rw [base5_eq_prod]
+            ring
+        _ = (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) *
+              (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) :=
+            prod_expect_pair _ hp (fun x => (inc5 x) ^ 2) (fun x => (inc5 x) ^ 2) hab
+        _ = v5 ^ 2 := by rw [inc5_second, pow_two]
+  · rw [if_neg hdir]
+    by_cases hac : a = c
+    · have hbw : b ≠ w := fun hb => hdir (Or.inl ⟨hac, hb⟩)
+      subst hac
+      calc (∑ y : DNARead L, base5 L y *
+              (inc5 (y a) * inc5 (y b) * inc5 (y a) * inc5 (y w)))
+          = ∑ y : DNARead L, (∏ i : Fin L, baseChannel (1 / 20) 0 (y i)) *
+              (fun x => (inc5 x) ^ 2) (y a) * inc5 (y b) * inc5 (y w) := by
+            apply Finset.sum_congr rfl
+            intro y _
+            rw [base5_eq_prod]
+            ring
+        _ = (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) *
+              (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) *
+              (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) :=
+            prod_expect_triple5 _ hp (fun x => (inc5 x) ^ 2) inc5 inc5 hab hcw hbw
+        _ = 0 := by rw [inc5_second, inc5_mean]; simp
+    · by_cases had : a = w
+      · have hbc : b ≠ c := fun hb => hdir (Or.inr ⟨had, hb⟩)
+        subst had
+        calc (∑ y : DNARead L, base5 L y *
+                (inc5 (y a) * inc5 (y b) * inc5 (y c) * inc5 (y a)))
+            = ∑ y : DNARead L, (∏ i : Fin L, baseChannel (1 / 20) 0 (y i)) *
+                (fun x => (inc5 x) ^ 2) (y a) * inc5 (y b) * inc5 (y c) := by
+              apply Finset.sum_congr rfl
+              intro y _
+              rw [base5_eq_prod]
+              ring
+          _ = (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) *
+                (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) *
+                (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) :=
+              prod_expect_triple5 _ hp (fun x => (inc5 x) ^ 2) inc5 inc5 hab (Ne.symm hcw) hbc
+          _ = 0 := by rw [inc5_second, inc5_mean]; simp
+      · by_cases hbc : b = c
+        · have haw : a ≠ w := had
+          subst hbc
+          calc (∑ y : DNARead L, base5 L y *
+                  (inc5 (y a) * inc5 (y b) * inc5 (y b) * inc5 (y w)))
+              = ∑ y : DNARead L, (∏ i : Fin L, baseChannel (1 / 20) 0 (y i)) *
+                  inc5 (y a) * (fun x => (inc5 x) ^ 2) (y b) * inc5 (y w) := by
+                apply Finset.sum_congr rfl
+                intro y _
+                rw [base5_eq_prod]
+                ring
+            _ = (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) *
+                  (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) *
+                  (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) :=
+                prod_expect_triple5 _ hp inc5 (fun x => (inc5 x) ^ 2) inc5 hab haw hcw
+            _ = 0 := by rw [inc5_second, inc5_mean]; simp
+        · by_cases hbw : b = w
+          · have hac2 : a ≠ c := hac
+            subst hbw
+            calc (∑ y : DNARead L, base5 L y *
+                    (inc5 (y a) * inc5 (y b) * inc5 (y c) * inc5 (y b)))
+                = ∑ y : DNARead L, (∏ i : Fin L, baseChannel (1 / 20) 0 (y i)) *
+                    inc5 (y a) * (fun x => (inc5 x) ^ 2) (y b) * inc5 (y c) := by
+                  apply Finset.sum_congr rfl
+                  intro y _
+                  rw [base5_eq_prod]
+                  ring
+              _ = (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) *
+                    (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) *
+                    (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) :=
+                  prod_expect_triple5 _ hp inc5 (fun x => (inc5 x) ^ 2) inc5 hab hac2 (Ne.symm hcw)
+              _ = 0 := by rw [inc5_second, inc5_mean]; simp
+          · calc (∑ y : DNARead L, base5 L y *
+                    (inc5 (y a) * inc5 (y b) * inc5 (y c) * inc5 (y w)))
+                = ∑ y : DNARead L, (∏ i : Fin L, baseChannel (1 / 20) 0 (y i)) *
+                    inc5 (y a) * inc5 (y b) * inc5 (y c) * inc5 (y w) := by
+                  apply Finset.sum_congr rfl
+                  intro y _
+                  rw [base5_eq_prod]
+                  ring
+              _ = (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) *
+                    (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) *
+                    (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) *
+                    (∑ x : DNA, baseChannel (1 / 20) 0 x * inc5 x) :=
+                  prod_expect_quad5 _ hp inc5 inc5 inc5 inc5 hab hac had hbc hbw hcw
+              _ = 0 := by rw [inc5_mean]; simp
+
 end AssemblyP1.Noisy5TwoDefectLower
