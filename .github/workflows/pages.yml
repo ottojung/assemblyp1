@@ -118,15 +118,21 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Download the expected paper build record
+      - name: Download the verified paper assets
         uses: actions/download-artifact@v4
         with:
           name: ${{ inputs.paper_artifact }}
           path: downloaded-paper
 
       # A deploy-only rerun can retain an earlier successful publish job.
-      - name: Ensure Pages matches the current rolling release
-        run: bash scripts/verify-whitepaper-tag.sh whitepaper-latest
+      # The rolling Release assets can change even when the tag still points
+      # to the same commit (for example, after a partial replacement).
+      - name: Verify the rolling release matches the Pages paper artifact
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          bash scripts/verify-whitepaper-tag.sh whitepaper-latest
+          bash scripts/verify-whitepaper-release.sh whitepaper-latest downloaded-paper
 
       - name: Deploy to GitHub Pages
         id: deployment
