@@ -2,7 +2,12 @@
 
 Status: **research note, refutation of the proposed adaptation, session 49,
 2026-12-11, branch `research/506-s49-blguard-20261211`, base
-`origin/optimal-noisy` at `0cc38c2b`.** No Lean, no merge, no manuscript or
+`origin/optimal-noisy` at `0cc38c2b`. Independently audited in
+`full-read-coupled-guard-audit-506.md` (`bd1ae63`): no FAIL; the two
+refutation families PASS; the McDiarmid step needs a deconditioning term
+(repaired there, conclusions unchanged); the `C0 = 10^9` arithmetic holds
+only at `B > L`; the `WinSep` check is `O(L^2)` (cyclic autocorrelation),
+not unavailable; `(GUARD)` stays open.** No Lean, no merge, no manuscript or
 slide change. This note does not close milestone 2, does not discharge
 `X10'` of the promise composition, and claims no general lower bound and no
 impossibility for other statistics. It settles the packet question for the
