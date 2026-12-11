@@ -1,6 +1,12 @@
 # Certifying the middle band: the all-input soundness clause is unsatisfiable, and the promise-restricted repair (#506)
 
-Status: **analytical note with exact finite checks**, session 49, 2026-12-11,
+Status: **analytical note with exact finite checks, independently audited** in
+`middle-band-certified-audit-506.md` (Theorem 3.3 passes with repairs, so
+Definition 3.1 is unusable in every regime; Lemmas 5.2 and 5.3 pass with
+repairs; Proposition 5.4 fails as an interface: its range bound is false,
+`c_B` is dropped, it fails at `B = L`, and constant score separation is
+false; Remark 5.5 has a scaling error. The audit proposes a corrected promise
+interface, its Definition P), session 49, 2026-12-11,
 branch `research/506-s49-mbsound-20261211`. Issue #506, milestone 2, exactly
 `eps = 1/20` symmetric substitution, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). It contains

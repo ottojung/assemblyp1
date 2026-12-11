@@ -1,6 +1,11 @@
 # Composition of the 5% algorithm: one conditional theorem with every open piece named (#506)
 
-Status: **research composition note, independently audited** in
+Status: **correction (middle-band-certified-audit-506.md): the certified-branch
+interface of Definition 3.1 is unsatisfiable together with completeness in
+every regime, so the reduction below must be restated with the promise
+interface (Definition P of that audit); the audit finds the composition
+survives under it, with a selector X3' with larger constants.** Earlier
+status: **research composition note, independently audited** in
 `composition-audit-506.md` (the reduction `X1`-`X10 => T` passes with
 repairs: the comparator knows `B`, not `h`; the dispatch with
 `ti = ceil(t)` costs a `4/3` factor in `C`; the full-read gate is an
