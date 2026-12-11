@@ -185,7 +185,7 @@ with CRT or splitting; the accumulators $\Sigma_e$ have $O(\log(nL))$
 bits, one word in the clean-milestone word model).
 
 Under this subroutine the else-branch costs $O(nL\log L)$ operations and
-the guard branch $O(L)$, hence worst-case $O(nL\log L)$ on all inputs.
+the guard branch $O(L)$, hence worst-case $O(nL\log L+L)$ including empty inputs.
 **This does not meet the strict $O(nL)$ target**: the excess is exactly
 the per-read convolution log-factor. Direct evaluation of the same lag
 sums costs $\Theta(nL^2)$.
@@ -436,7 +436,7 @@ tightness of $N_{\text{low}}$ against $N^*$ is proved.
    is exponential in $L$.
 6. **The $B=L$ boundary is not certifiable.** For two length-$L$ genomes
    differing at one position, convexity of KL over the uniform rotation
-   mixture gives $D\le D(K_A\|K_C)=\frac9{10}\ln57=:d_5$, so
+   mixture gives $D\le D(K_A\|K_C)=\frac{14}{15}\ln57=:d_5$, so
    $N^*(L,L,\delta)\ge\ln(1/(4\delta))/d_5$, while
    $n_d(L,L,t)=C[4^L+tL^4V^L(c+1/L)]$ is exponential in $L$.
 
@@ -594,8 +594,8 @@ claim exponential-in-$L$ necessity for the minimax problem.
 
 ## 7. Verifiers
 
-Both are finite exact checks with `fractions.Fraction` (standard library
-only), not proofs and not risk bounds.
+Both use standard-library exact rational checks, together with explicitly
+labelled floating-point limit and Monte Carlo evidence, not proofs or risk bounds.
 
 * [verify_506_sparse_full.py](verify_506_sparse_full.py) checks the
   moments $\mu_1,\dots,\mu_8$ and $v=45472/855$; the Bernstein constant
@@ -653,3 +653,16 @@ checks, not Lean-verified: Lemmas 1--2.2, Theorem 1 (conditional on the
 convolution subroutine), §3, Lemmas 4.1, Propositions 1--3 (with §5.5
 corrected). The direct-scan barrier is an incomplete outline and is not
 a result. Nothing here is a solution of the 5% milestone.
+
+## 9. Exact-head independent re-audit
+
+The session-48 independent audit (SubQ Savant 1.4 Free) of
+`34d347a02d97183c1c033f0156ceaf2745c356d0` confirmed the corrected
+mixture identity, the conditional convolution accounting, the dense
+comparison and the withdrawn necessity claim, with one numerical
+correction required: the single-letter KL is
+(19/20-1/60) ln 57 = (14/15) ln 57, not (9/10) ln 57.
+The other two letters contribute zero. The qualitative conclusions are
+unchanged. The zero-read runtime and verifier wording are also clarified.
+Both bundled verifiers passed at the audited head and were rerun after
+these corrections. No new Lean result or unrestricted lower bound.
