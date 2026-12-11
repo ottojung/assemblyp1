@@ -3,7 +3,16 @@
 Status: **research note, partial result**, session 49, 2026-12-11,
 branch `research/506-s49-r2next-20261211`, base `origin/optimal-noisy`
 at `b186095`. No Lean formalization, no manuscript change, no milestone
-completion. Milestone 2 and full `X8'` remain open.
+completion. Milestone 2 and full `X8'` remain open. Independent audit
+(`r2-low-distance-next-audit-506.md`, `02af1ee`): repaired `B_gamma2`,
+tiered `B_gamma3`, `(LOW-ML')` (conditional on `(LOW-D)`), the
+algorithmic cost and the remaining-`R2` statement PASS, four with
+display-level repairs (two budget constants need
+`log2 Kguard = L/25 + log2 L + log2 3`; the tier-endpoint remark is
+false as worded; a Holder direction is displayed backwards; the
+verifier checks `f10` at the wrong exponent). No theorem was found
+false. `(LOW-D)`, `(LOW-D-FL)`, `(LOW-D-C1)` and `(LOW-ML'-ALG)`
+remain open.
 
 This note answers, in order, the packet on the `R2` truths at
 `L >= 400` with `dmin < (8/25)L - 1` not covered by the audited branch
