@@ -103,4 +103,86 @@ theorem twoDefect_primitive {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdl : d < 
     omega
   exact h2d (by rw [← hHd, ← hL2])
 
+/-! ## Own-length spectrum fibre and class membership -/
+
+/-- At its own length, an equal spectrum forces a rotation: the word
+itself occurs among the rotations of any genome with the same spectrum
+on the nose (the length-`L` spectrum of a length-`L` word is the multiset
+of its rotations). -/
+theorem isRotation_of_readCount_eq_ownLength {S D : DNAGenome}
+    (hlen : D.len = S.len)
+    (h : ExactReadLikelihood.readCount D S.len = ExactReadLikelihood.readCount S S.len) :
+    IsRotation D S := by
+  rcases S with ⟨G, hG, s⟩
+  rcases D with ⟨K, hK, d⟩
+  change K = G at hlen
+  subst hlen
+  have hwin0 : (⟨K, hK, d⟩ : DNAGenome).window K ⟨0, hK⟩ = d := by
+    funext i
+    dsimp [SourceFaithfulIs.Genome.window, SourceFaithfulIs.Genome.cycl]
+    congr 1
+    exact Fin.ext (by simp [Nat.mod_eq_of_lt i.isLt])
+  have hposD : 0 < ExactReadLikelihood.readCount ⟨K, hK, d⟩ K d := by
+    unfold ExactReadLikelihood.readCount
+    apply Finset.card_pos.mpr
+    exact ⟨⟨0, hK⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hwin0⟩⟩
+  have hposS : 0 < ExactReadLikelihood.readCount ⟨K, hG, s⟩ K d := by
+    rw [← h]
+    exact hposD
+  obtain ⟨t, ht⟩ := Finset.card_pos.mp hposS
+  have ht' : (⟨K, hG, s⟩ : DNAGenome).window K t = d := by
+    simpa [ExactReadLikelihood.readCount] using ht
+  have hrot := CleanFullLength.full_window_rotation ⟨K, hG, s⟩ t
+  rw [ht'] at hrot
+  exact hrot
+
+/-- Every two-defect genome has singleton own-length `L`-spectrum fibre
+(and in fact every length-`L` word does). -/
+theorem twoDefect_fibre_card {L d : ℕ} (hL : 0 < L) :
+    GenomeSpectrumFibre.spectrumFibreCard (twoDefect L d hL) L = 1 := by
+  rw [KnownLengthIdentifiability.fibre_one_iff]
+  intro D hlen hcount
+  exact isRotation_of_readCount_eq_ownLength hlen hcount
+
+/-- A primitive two-defect genome with `1 <= d`, `d < L`, `2 d != L` lies
+in `InClass L L` at its own length. -/
+theorem twoDefect_mem_class {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0)
+    (hdl : d < L) (h2d : 2 * d ≠ L) :
+    InClass L L (twoDefect L d hL) :=
+  ⟨twoDefect_primitive hL hd0 hdl h2d, le_rfl, le_rfl, twoDefect_fibre_card hL⟩
+
+/-- Distinct two-defect spacings in `1..(L-1)/2` are not rotations of one
+another: the cyclic gap `min d (L-d) = d` is rotation invariant. -/
+theorem not_isRotation_twoDefect {L d e : ℕ} (hL : 0 < L)
+    (hd1 : 1 ≤ d) (hd2 : d ≤ (L - 1) / 2) (he1 : 1 ≤ e) (he2 : e ≤ (L - 1) / 2)
+    (hne : d ≠ e) :
+    ¬ IsRotation (twoDefect L e hL) (twoDefect L d hL) := by
+  rintro ⟨hlen, k, hk⟩
+  have hdL : d < L := by omega
+  have heL : e < L := by omega
+  have hsum : d + e < L := by omega
+  have hR0 : (twoDefect L d hL).sym ⟨0, hL⟩ = (1 : DNA) := by
+    simp [twoDefect]
+  have hRd : (twoDefect L d hL).sym ⟨d, hdL⟩ = (1 : DNA) := by
+    simp [twoDefect]
+  have h0 := hk ⟨0, hL⟩
+  rw [hR0] at h0
+  have hk0raw := (twoDefect_sym_eq_one_iff hL _).mp h0
+  have hk0 : (k % L = 0) ∨ (k % L = e) := by
+    simpa using hk0raw
+  have hd := hk ⟨d, hdL⟩
+  rw [hRd] at hd
+  have hdk : ((d + k) % L = 0) ∨ ((d + k) % L = e) :=
+    (twoDefect_sym_eq_one_iff hL _).mp hd
+  rcases hk0 with hk0 | hk0
+  · have hform : (d + k) % L = d := by
+      rw [Nat.add_mod, hk0, Nat.mod_eq_of_lt hdL]
+      simp [Nat.mod_eq_of_lt hdL]
+    rw [hform] at hdk
+    omega
+  · have hform : (d + k) % L = d + e := by
+      rw [Nat.add_mod, hk0, Nat.mod_eq_of_lt hdL, Nat.mod_eq_of_lt hsum]
+    rw [hform] at hdk
+    omega
+
 end AssemblyP1.Noisy5TwoDefectLower
