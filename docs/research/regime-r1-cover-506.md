@@ -1,6 +1,12 @@
 # Regime R1 (`L < h < 6L/5`) decoder coverage, with a self-check (#506)
 
-Status: **analytical note with exact finite checks, not audited**, session 49,
+Status: **analytical note with exact finite checks, independently audited** (see
+`regime-r1-cover-audit-506.md`: the coverage inventory, `WIN_R1`, `MARKext`,
+(P-complete) on `W_R1`, the `6N*` bound and the Definition-3.1 refutation stand,
+with repairs: amplification must be `g = t`, the `MARKext` span cap is `9L/10`,
+and `Rem_R1` is already nonempty (`h = 127`, `L = 106..126`); the exact-window-count
+"not (P-sound)" conclusion FAILS as stated, since `n >= C_0 N*` there needs the
+open `X5(5)`; (P-sound) stays reduced to `(LEN_R1) + (COMP_R1)`), session 49,
 2026-12-11, branch `research/506-s49-r1cover-20261211`, base
 `origin/optimal-noisy` at `e5df7d2`. No Lean formalization, no milestone
 completion. Issue #506, milestone 2, exactly `eps = 1/20` symmetric
