@@ -1,6 +1,6 @@
 # Linear-degree cross-length marginal collisions at exactly 5% noise (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11.
+Status: **independently audited analytical result (restricted scope)**, ChatGPT, 2026-12-11.
 An information-theoretic obstruction to a specified moment-only or
 coordinate-capped observation model, not a lower bound against all
 word-RAM algorithms, not a solution or refutation of milestone 2.
@@ -213,5 +213,12 @@ does not construct the exponential-size genomes at k>=128.
 This is a new restricted obstruction with an explicit growing
 degree, not a general word-RAM or sample lower bound. It
 does not solve the full-read B=L bottleneck or rule out the
-uniform 5% algorithm. Independent mathematical review
-is required. No Lean or manuscript promotion.
+uniform 5% algorithm. Independent mathematical audit of exact PR #549 head
+`63bd0fdd9e3c65a390a61d66b6fb6f5b3fdd9453` passed within the
+stated scope. The auditor independently checked primitive-element
+counting, trace nondegeneracy, the parity parametrization, distinct
+length-(L-1) windows, all claimed marginal equalities and the
+adaptive coordinate-capped transcript argument. The committed
+verifier and independent finite-field checks (including all five
+explicit field examples and counting checks through k=4096) passed.
+No Lean or manuscript promotion; no uniform impossibility claim.
