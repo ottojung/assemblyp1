@@ -557,19 +557,25 @@ function parsePaperBuildRecord(data) {
     || typeof record.source_zip_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.source_zip_sha256)) {
     throw new Error('build record must contain a full Git commit and two SHA-256 checksums')
   }
+  if (Object.hasOwn(record, 'source_date_epoch')
+    && (!Number.isSafeInteger(record.source_date_epoch) || record.source_date_epoch < 0)) {
+    throw new Error('source_date_epoch must be a nonnegative integer')
+  }
   return record
 }
 
 async function checkPaperDownloads(base) {
-  const expectedRecord = expectedRecordPath ? parsePaperBuildRecord(readFileSync(expectedRecordPath)) : null
+  const expectedRecord = expectedRecordPath ? readFileSync(expectedRecordPath) : null
+  if (expectedRecord) parsePaperBuildRecord(expectedRecord)
   // A fresh query per post-deployment attempt bypasses cached previous releases
   // and cached 404s while Pages propagates the new deployment.
   const query = paperOnly ? `?verify=${Date.now()}` : ''
   let record
+  let recordBytes
   const recordCheck = 'root: paper build record identifies the revision and both checksums'
   try {
-    const data = await fetchPaperFile(`${base}/${recordName}${query}`, ['application/json'])
-    record = parsePaperBuildRecord(data)
+    recordBytes = await fetchPaperFile(`${base}/${recordName}${query}`, ['application/json'])
+    record = parsePaperBuildRecord(recordBytes)
     check(recordCheck, !expectedCommit || record.commit === expectedCommit,
       expectedCommit ? `commit ${record.commit}, expected ${expectedCommit}` : record.commit)
   } catch (error) {
@@ -577,10 +583,8 @@ async function checkPaperDownloads(base) {
   }
 
   if (expectedRecord) {
-    const sameBuild = record?.commit === expectedRecord.commit
-      && record.sha256 === expectedRecord.sha256
-      && record.source_zip_sha256 === expectedRecord.source_zip_sha256
-    check('root: public build record matches the workflow artifact', sameBuild)
+    check('root: public build record matches the workflow artifact byte for byte',
+      Boolean(record && expectedRecord.equals(recordBytes)))
   }
 
   const downloads = [

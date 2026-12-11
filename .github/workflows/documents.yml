@@ -98,9 +98,9 @@ jobs:
           set -euo pipefail
           pdf_checksum="$(sha256sum < paper/main.pdf)"
           source_checksum="$(sha256sum < paper/assemblyp1-arxiv-source.zip)"
-          jq -n --arg commit "$GITHUB_SHA" \
+          jq -n --arg commit "$GITHUB_SHA" --argjson epoch "$SOURCE_DATE_EPOCH" \
             --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" \
-            '{commit: $commit, sha256: $pdf, source_zip_sha256: $source}' \
+            '{commit: $commit, source_date_epoch: $epoch, sha256: $pdf, source_zip_sha256: $source}' \
             > paper/assemblyp1-white-paper.json
 
       - name: Upload paper and standalone LaTeX sources
@@ -163,11 +163,13 @@ jobs:
           test "$(head -c 5 downloaded-paper/main.pdf)" = '%PDF-'
           pdf_checksum="$(sha256sum < downloaded-paper/main.pdf)"
           source_checksum="$(sha256sum < downloaded-paper/assemblyp1-arxiv-source.zip)"
-          if ! jq -es --arg commit "$GITHUB_SHA" \
+          source_epoch="$(git show -s --format=%ct HEAD)"
+          if ! jq -es --arg commit "$GITHUB_SHA" --argjson epoch "$source_epoch" \
             --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" \
-            'length == 1 and (.[0] | .commit == $commit and .sha256 == $pdf and .source_zip_sha256 == $source)' \
+            'length == 1 and (.[0] | .commit == $commit and .source_date_epoch == $epoch
+              and .sha256 == $pdf and .source_zip_sha256 == $source)' \
             downloaded-paper/assemblyp1-white-paper.json >/dev/null; then
-            echo 'Release build record must match the source commit, PDF, and LaTeX ZIP.' >&2
+            echo 'Release build record must match the source commit, build timestamp, PDF, and LaTeX ZIP.' >&2
             exit 1
           fi
 
