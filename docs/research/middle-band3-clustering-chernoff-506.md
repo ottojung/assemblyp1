@@ -510,10 +510,11 @@ circular DNA word `S` of length `h` with `L >= L0`, `6L/5 <= h < K`,
 `2^-t` in worst-case word-RAM `O(nL)` including preprocessing and
 output. Its sample count is `C B^4 t/L = O(N*(B,L,2^-t))` on this class.
 
-The class handled is exactly the `WinSep(2/5 - 1/L)` part of the band
-(for `L >= L0`); it contains the m-sequence family of Lemma 1.3. No claim
-is made for the rest of the band: the `(C)`/`(A)` branches are not
-extended here.
+The class for which this note proves the guarantee is the
+`WinSep(2/5 - 1/L)` part of the band (for `L >= L0`); it contains the
+m-sequence family of Lemma 1.3. No claim is made for the rest of the
+band: the `(C)`/`(A)` branches are not extended here, and the estimator
+may or may not handle other truths.
 
 *Proof.* Theorem 3.7 with the amplification paragraph after Lemma 3.8
 gives the window spectrum; Lemma 1.4 and Corollary 4.2 give `h` and `S`
