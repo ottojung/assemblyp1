@@ -3,7 +3,7 @@
 //
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
-//   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE]
+//   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE] [--expected-site-checksums CHECKSUMS]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
@@ -51,6 +51,14 @@ if (args.includes('--expected-build-record') && (!paperOnly || !expectedRecordPa
 const requirePaper = Boolean(liveUrl || expectedCommit) || args.includes('--require-paper')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
+const siteEntries = {
+  'index.html': '/',
+  'programmers/index.html': '/programmers/',
+  'biologists/index.html': '/biologists/',
+}
+const expectedSiteChecksums = args.includes('--expected-site-checksums')
+  ? parseSiteChecksums(argValue('--expected-site-checksums'))
+  : null
 const deckTitles = {
   programmers: 'The Most Likely Genome - Slidev',
   biologists: 'How good can genome assembly be? - Slidev',
@@ -520,7 +528,7 @@ async function browserChecks(base, driverUrl) {
   }
 }
 
-async function fetchPaperFile(url, acceptedTypes) {
+async function fetchPublishedFile(url, acceptedTypes) {
   const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) })
   const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
   if (response.status !== 200 || !acceptedTypes.includes(type)) {
@@ -563,17 +571,46 @@ function parsePaperBuildRecord(data) {
   return record
 }
 
-async function checkPaperDownloads(base) {
+function parseSiteChecksums(manifest) {
+  if (!paperOnly || !manifest) {
+    throw new Error('--expected-site-checksums requires --paper-only and sha256sum output')
+  }
+  const checksums = new Map()
+  for (const line of manifest.trim().split('\n')) {
+    const match = /^([0-9a-f]{64})  (\S+)$/.exec(line)
+    if (!match || !Object.hasOwn(siteEntries, match[2]) || checksums.has(match[2])) {
+      throw new Error('expected one SHA-256 checksum for each built HTML entry page')
+    }
+    checksums.set(match[2], match[1])
+  }
+  if (checksums.size !== Object.keys(siteEntries).length) {
+    throw new Error('expected one SHA-256 checksum for each built HTML entry page')
+  }
+  return checksums
+}
+
+async function checkPublishedSite(base, query) {
+  await Promise.all(Object.entries(siteEntries).map(async ([file, route]) => {
+    const label = `public HTML matches the Pages artifact at ${route}`
+    try {
+      const html = await fetchPublishedFile(`${base}${route}${query}`, ['text/html'])
+      const actual = createHash('sha256').update(html).digest('hex')
+      const expected = expectedSiteChecksums.get(file)
+      check(label, actual === expected, `download ${actual}, artifact ${expected}`)
+    } catch (error) {
+      check(label, false, error.message)
+    }
+  }))
+}
+
+async function checkPaperDownloads(base, query = '') {
   const expectedRecord = expectedRecordPath ? readFileSync(expectedRecordPath) : null
   if (expectedRecord) parsePaperBuildRecord(expectedRecord)
-  // A fresh query per post-deployment attempt bypasses cached previous releases
-  // and cached 404s while Pages propagates the new deployment.
-  const query = paperOnly ? `?verify=${Date.now()}` : ''
   let record
   let recordBytes
   const recordCheck = 'root: paper build record identifies the revision and both checksums'
   try {
-    recordBytes = await fetchPaperFile(`${base}/${recordName}${query}`, ['application/json'])
+    recordBytes = await fetchPublishedFile(`${base}/${recordName}${query}`, ['application/json'])
     record = parsePaperBuildRecord(recordBytes)
     check(recordCheck, !expectedCommit || record.commit === expectedCommit,
       expectedCommit ? `commit ${record.commit}, expected ${expectedCommit}` : record.commit)
@@ -607,7 +644,7 @@ async function checkPaperDownloads(base) {
   ]
   for (const { filename, contentTypes, valid, formatCheck, checksumCheck, checksum } of downloads) {
     try {
-      const body = await fetchPaperFile(`${base}/${filename}${query}`, contentTypes)
+      const body = await fetchPublishedFile(`${base}/${filename}${query}`, contentTypes)
       const validFile = valid(body)
       check(`root: ${formatCheck}`, validFile, `${body.length} bytes`)
       if (validFile && checksum) {
@@ -661,8 +698,13 @@ function startLocalServer() {
 
 // ---------------------------------------------------------------- main
 if (paperOnly) {
-  console.log(`\n== paper acceptance (${liveUrl}) ==`)
-  await checkPaperDownloads(liveUrl)
+  console.log(`\n== publication acceptance (${liveUrl}) ==`)
+  // A fresh query bypasses cached previous deployments and cached 404s.
+  const query = `?verify=${Date.now()}`
+  await Promise.all([
+    checkPaperDownloads(liveUrl, query),
+    expectedSiteChecksums && checkPublishedSite(liveUrl, query),
+  ])
 } else if (liveUrl) {
   await withChromedriver((driverUrl) => browserChecks(liveUrl, driverUrl))
 } else {
