@@ -40,7 +40,7 @@ agree, `m >= 2`, and `4 lambda^2 = 784/225 > 1`, hence
     KL(q_S || q_T) >= 8 lambda^4 / h^2 = (307328/50625) / h^2
                     >= 8 lambda^4 L / B^4 = (307328/50625) L / B^4.
 
-So `c = 8 lambda^4 = 307328/50625 = 6.070675...` works. No convexity step is
+So `c = 8 lambda^4 = 307328/50625 = 6.070677...` works. No convexity step is
 used; the lossy bridge of the nstar4 Theorem A proof is replaced by an exact
 marginal collapse plus a support lower bound.
 
@@ -103,8 +103,12 @@ trivial `psi` vanish (they are coefficients of `f` of order `m-1 < m`).
 * If at least two slices `f_a` are non-zero, each has support at least
   `2^{m-1}` by induction, so `|supp f| >= 2^m`.
 * If exactly one slice `f_{a_0}` is non-zero, the trivial-`psi` equations at
-  `|S| = m-1` show that all its degree-`(m-1)` coefficients vanish, so it has
-  degree at least `m`; induction gives `|supp f| >= 2^m`.
+  `|S| = m-1` say that the sum over `a` of the degree-`(m-1)` coefficients of
+  `f_a` vanishes; with only one non-zero slice, all degree-`(m-1)`
+  coefficients of `f_{a_0}` vanish. Together with degree at least `m-1` in the
+  `m-1` remaining coordinates, every Fourier coefficient of `f_{a_0}` vanishes,
+  so `f_{a_0} = 0`, a contradiction. Hence this case cannot occur for a
+  non-zero `f`.
 * If all slices vanish then `f = 0`, excluded. `[]`
 
 **Lemma 2 (marginal collapse).** Let `D` be a signed measure on `Sigma^L`
@@ -140,7 +144,7 @@ In particular, if the one-letter compositions agree (equivalently
 `P_S^{(1)} = P_T^{(1)}`, which holds when `k* >= 2`), then `m >= 2` and
 
     KL(q_S || q_T) >= 8 lambda^4 / h^2
-                    = (307328/50625) / h^2 = 6.070675... / h^2.
+                    = (307328/50625) / h^2 = 6.070677... / h^2.
 
 *Proof.* Choose `J` of size `m` with `D_J != 0`. By data processing for the
 marginal on `J`,
