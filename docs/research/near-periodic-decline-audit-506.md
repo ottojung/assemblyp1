@@ -299,16 +299,20 @@ expansion check to [C]).
 
 ## 7. Item 6: merge safety
 
-`c7294279` is a single commit whose parent is the current
-`origin/optimal-noisy` tip `914a27e`:
+`c7294279` is a single commit whose parent is `origin/optimal-noisy` at
+`914a27e`:
 `git log origin/optimal-noisy..c7294279` has one commit and
 `git log origin/optimal-noisy..c7294279 | grep -c 'Merge pull request'`
 is $0$. A `--no-ff` merge of the branch into a scratch worktree at the tip
 reports "Automatic merge went well", adds only
 `docs/research/near-periodic-decline-506.md` and its verifier, and
 `scripts/check-research-docs.py` plus the audited verifier pass on the
-merged tree. The commit is signed (`%G?` is `U`, a good signature whose
-key validity is not certified locally). No main merge. **Verdict: PASS.**
+merged tree. The tip moved to `3eadd9f` while this audit was being written
+(`914a27e` is its ancestor); I repeated the `--no-ff` merge there with the
+same clean result, and the `Merge pull request` count over
+`3eadd9f..c7294279` is still $0$. The commit is signed (`%G?` is `U`, a
+good signature whose key validity is not certified locally). No main
+merge. **Verdict: PASS.**
 
 ## 8. Limitations
 
@@ -373,8 +377,8 @@ lines are corroboration only.
   list is honest. (5) The verifier runs and its exact blocks are
   meaningful, with two repairs: [F] is not exact as labelled, and no
   block tests the expansion identity. (6) The branch is one signed commit
-  on the current tip, with zero `Merge pull request` commits and a clean
-  merge.
+  based on `914a27e`, with zero `Merge pull request` commits and a clean
+  merge both at `914a27e` and at the later tip `3eadd9f`.
 * **Epistemic class.** Independent audit of an analytical research note:
   re-derived proofs, exact finite arithmetic, interface/quantifier
   reconciliation. No Lean, no estimator, no lower bound, no milestone.
