@@ -1,7 +1,10 @@
 # Same-length and survivor separation at 5% noise: one refutation, one partial proof (#506)
 
 Status: **partial analytical result, independently audited**. Independently audited in `nstar-audit-506.md` (commit `855561a`, 2026-12-11). 
-The refutation of same-length `c/h` separation and Theorem B pass with
+A later audit, `nstar3-audit-506.md`, finds that the proof of Theorem B
+holds only for `k* = 2`: for `k* >= 3` equal contiguous marginals do not
+make every partial sum vanish (counterexample `0000101`/`0001001` at
+`L = 3`). The refutation of same-length `c/h` separation and Theorem B pass with
 repairs (`2 lambda^4 = 1.518`; the shipped tilted check used a wrong weight).
 Session 49, branch
 `research/506-s49-nstar2-20261211`, built on

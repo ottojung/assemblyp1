@@ -1,6 +1,11 @@
 # Separation at 5% noise: the transposition scale, the k*-marginal theorem, and the uniform-survivor question (#506)
 
-Status: **partial analytical result**, session 49, branch
+Status: **partial analytical result, independently audited** in
+`nstar3-audit-506.md` (transposition scale and `c_L = (L-1)(v5^2 - beta^2)`
+for every `L` pass; the `k* = 2` constant is `2 lambda^4 = 1.5177`; the
+corrected all-`k*` bound is not proved (its `l1` step is false) and stays
+open; the defect-window count must read `L+1` windows, `L-1` containing
+both), session 49, branch
 `research/506-s49-nstar3-20261211`. It builds on notes that are not on
 `main` and were fetched for this packet: `nstar-scale-506.md`
 (`847c9bd`), `nstar2-separation-506.md` (`ceeb21a`), and

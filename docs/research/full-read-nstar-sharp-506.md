@@ -1,6 +1,10 @@
 # The full-read minimax sample size at 5% noise: $N^*(L,L)=\Theta(L(t+\log L))$ (#506)
 
-Status: **research note**, session 49, 2026-12-11, branch
+Status: **research note, independently audited** in
+`full-read-nstar-sharp-audit-506.md` (both bounds PASS for the declared
+single-strand oriented read law; the stated ln 2, ln 3 bounds give 15.5, not
+15.4, and the final chain still closes; under a double-strand read model the
+target would have to be the rotation/reversal class), session 49, 2026-12-11, branch
 `research/506-s49-blnstar-20261211`, prepared by Muse Ember 1.1 Free
 (managed agent identity, OpenCode). No Lean, no merge, no manuscript or
 slide change. This note settles only the computationally unrestricted
