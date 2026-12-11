@@ -130,6 +130,16 @@ conjecture recorded in `nstar-scale-506.md` Sec. 4.3 (which conjectured
 `c/h`).  The constant `lambda^2` is not optimized; the proof only uses
 `h = h'` through the integrality `l1 >= 2`.
 
+**Remark 3.2 (relation to the sharp `B = L` note).**  The sharp `B = L`
+note (`docs/research/full-read-nstar-sharp-506.md` on
+`origin/research/506-s49-blnstar-20261211`, `793e29c`, unaudited) proves
+`N*(L,L,delta) = Theta(L(t + log L))`; its upper bound needs a per-read
+separation between rotation classes.  Theorem A supplies such a
+separation uniformly for all same-length pairs, `lambda^2/h^2` (at
+`h = L`: `lambda^2/L^2`).  It also shows that at `B = L` the target
+`B^4 t/L = L^3 t` is far above `N* = Theta(L(t + log L))`, so the
+`B = L` boundary is not where the `B^4 t/L` scale is sharp.
+
 ## 4. The exact form of the `k* = L` difference
 
 **Lemma B.** Let `S, T` be truths with `P_S^{(L-1)} = P_T^{(L-1)}` (in
@@ -361,8 +371,8 @@ statements rest on the proofs of Secs. 3-7.
   for same-length pairs.
 * **The chi-square route at `k* = L`.**  `chi^2(q_S||q_T)` is not
   controlled by `||D||_2` alone, because `A` spreads mass to reads where
-  `q_T` is small.  In the family `chi^2` is about `31/L`, so it does not
-  give exponential decay either.
+  `q_T` is small.  In the family the computed `chi^2` is about `31/L` for
+  `L = 4,...,12`, so it does not give exponential decay either.
 * **Cross-length affinity.**  The lattice gap `2g/h'` is attained by the
   one-`C` pair, so no improvement of Proposition E can reach the target
   without new structure.
