@@ -833,4 +833,127 @@ theorem twoDefectFactor5_ge {L d : ℕ} (hL : 0 < L) (y : DNARead L) :
     le_div_iff₀ (show (0 : ℝ) < (L : ℝ) by exact_mod_cast hL)]
   linarith
 
+/-! ## Chi-square and KL bounds for two-defect spacings -/
+
+/-- `E[(U_d - U_e)^2] = 2 L v5^2`. -/
+theorem pairZ5_sub_sq_expect {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (he0 : e ≠ 0) (heL : e < L) (hne : d ≠ e) (h2d : 2 * d < L) (h2e : 2 * e < L)
+    (hsum : d + e < L) :
+    (∑ y : DNARead L, base5 L y * (pairZ5 hL d y - pairZ5 hL e y) ^ 2) =
+      2 * (L : ℝ) * v5 ^ 2 := by
+  classical
+  have hsqd := pairZ5_sq_expect hL hd0 hdL h2d
+  have hsqe := pairZ5_sq_expect hL he0 heL h2e
+  have hcross := pairZ5_cross_expect hL hd0 hdL he0 heL hne hsum
+  calc (∑ y : DNARead L, base5 L y * (pairZ5 hL d y - pairZ5 hL e y) ^ 2)
+      = ∑ y : DNARead L, (base5 L y * (pairZ5 hL d y) ^ 2 -
+          2 * (base5 L y * (pairZ5 hL d y * pairZ5 hL e y)) +
+          base5 L y * (pairZ5 hL e y) ^ 2) := by
+        apply Finset.sum_congr rfl
+        intro y _
+        ring
+    _ = (∑ y : DNARead L, base5 L y * (pairZ5 hL d y) ^ 2) -
+          2 * (∑ y : DNARead L, base5 L y * (pairZ5 hL d y * pairZ5 hL e y)) +
+          (∑ y : DNARead L, base5 L y * (pairZ5 hL e y) ^ 2) := by
+        rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    _ = 2 * (L : ℝ) * v5 ^ 2 := by rw [hsqd, hsqe, hcross]; ring
+
+/-- `E[(f_d - f_e)^2] = 2 v5^2 / L` for the density factors. -/
+theorem twoDefectFactor_sub_sq_expect {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0)
+    (hdL : d < L) (he0 : e ≠ 0) (heL : e < L) (hne : d ≠ e) (h2d : 2 * d < L)
+    (h2e : 2 * e < L) (hsum : d + e < L) :
+    (∑ y : DNARead L, base5 L y *
+        (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2) =
+      2 * v5 ^ 2 / (L : ℝ) := by
+  classical
+  have hsub := pairZ5_sub_sq_expect hL hd0 hdL he0 heL hne h2d h2e hsum
+  have hLne : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
+  calc (∑ y : DNARead L, base5 L y *
+        (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2)
+      = ∑ y : DNARead L, (1 / (L : ℝ) ^ 2) *
+          (base5 L y * (pairZ5 hL d y - pairZ5 hL e y) ^ 2) := by
+        apply Finset.sum_congr rfl
+        intro y _
+        unfold twoDefectFactor5
+        field_simp
+        ring
+    _ = (1 / (L : ℝ) ^ 2) * (2 * (L : ℝ) * v5 ^ 2) := by
+        rw [← Finset.mul_sum, hsub]
+    _ = 2 * v5 ^ 2 / (L : ℝ) := by
+        field_simp
+
+/-- Chi-square bound for distinct two-defect spacings:
+`chi^2(q_d, q_e) <= 57^2 * 2 v5^2 / L`. -/
+theorem twoDefect_chiSq_le {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (he0 : e ≠ 0) (heL : e < L) (hne : d ≠ e) (h2d : 2 * d < L) (h2e : 2 * e < L)
+    (hsum : d + e < L) :
+    (∑ y : DNARead L,
+        (noisy5Law (twoDefect L d hL) L y - noisy5Law (twoDefect L e hL) L y) ^ 2 /
+          noisy5Law (twoDefect L e hL) L y) ≤
+      (57 : ℝ) ^ 2 * 2 * v5 ^ 2 / (L : ℝ) := by
+  classical
+  have hf1 : ∀ y : DNARead L,
+      noisy5Law (twoDefect L d hL) L y = base5 L y * twoDefectFactor5 hL d y :=
+    fun y => noisy5Law_twoDefect hL hd0 hdL y
+  have hf2 : ∀ y : DNARead L,
+      noisy5Law (twoDefect L e hL) L y = base5 L y * twoDefectFactor5 hL e y :=
+    fun y => noisy5Law_twoDefect hL he0 heL y
+  have hterm : ∀ y : DNARead L,
+      (noisy5Law (twoDefect L d hL) L y - noisy5Law (twoDefect L e hL) L y) ^ 2 /
+          noisy5Law (twoDefect L e hL) L y ≤
+        57 ^ 2 * (base5 L y *
+          (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2) := by
+    intro y
+    have hB : 0 < base5 L y := base5_pos L y
+    have hu : (1 : ℝ) / 57 ^ 2 ≤ twoDefectFactor5 hL e y := by
+      have h := twoDefectFactor5_ge hL y (d := e)
+      have h57 : (1 / 57 : ℝ) ^ 2 = 1 / 57 ^ 2 := by norm_num
+      rwa [h57] at h
+    have hu0 : (0 : ℝ) < twoDefectFactor5 hL e y :=
+      (by norm_num : (0 : ℝ) < 1 / 57 ^ 2).trans_le hu
+    have hinv : (1 : ℝ) / twoDefectFactor5 hL e y ≤ 57 ^ 2 := by
+      have h := one_div_le_one_div_of_le (by norm_num : (0 : ℝ) < 1 / 57 ^ 2) hu
+      simpa using h
+    have heq : (noisy5Law (twoDefect L d hL) L y -
+          noisy5Law (twoDefect L e hL) L y) ^ 2 /
+        noisy5Law (twoDefect L e hL) L y =
+      (base5 L y * (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2) *
+        (1 / twoDefectFactor5 hL e y) := by
+      rw [hf1 y, hf2 y]
+      have hBne : base5 L y ≠ 0 := hB.ne'
+      have hune : twoDefectFactor5 hL e y ≠ 0 := hu0.ne'
+      field_simp
+    rw [heq]
+    have hnn : 0 ≤ base5 L y *
+        (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2 := by positivity
+    calc (base5 L y * (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2) *
+          (1 / twoDefectFactor5 hL e y)
+        ≤ (base5 L y * (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2) *
+            57 ^ 2 :=
+          mul_le_mul_of_nonneg_left hinv hnn
+      _ = 57 ^ 2 * (base5 L y *
+            (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2) := by ring
+  calc (∑ y : DNARead L,
+        (noisy5Law (twoDefect L d hL) L y - noisy5Law (twoDefect L e hL) L y) ^ 2 /
+          noisy5Law (twoDefect L e hL) L y)
+      ≤ ∑ y : DNARead L, 57 ^ 2 * (base5 L y *
+          (twoDefectFactor5 hL d y - twoDefectFactor5 hL e y) ^ 2) :=
+        Finset.sum_le_sum (fun y _ => hterm y)
+    _ = 57 ^ 2 * (2 * v5 ^ 2 / (L : ℝ)) := by
+        rw [← Finset.mul_sum,
+          twoDefectFactor_sub_sq_expect hL hd0 hdL he0 heL hne h2d h2e hsum]
+    _ = (57 : ℝ) ^ 2 * 2 * v5 ^ 2 / (L : ℝ) := by ring
+
+/-- Per-read KL bound for distinct two-defect spacings:
+`KL(q_d ‖ q_e) <= (57^2 * 2 v5^2) / L`, with `57^2 * 2 v5^2 =
+4135405568/225`. -/
+theorem twoDefect_kl_le {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (he0 : e ≠ 0) (heL : e < L) (hne : d ≠ e) (h2d : 2 * d < L) (h2e : 2 * e < L)
+    (hsum : d + e < L) :
+    divergence (noisy5Law (twoDefect L d hL) L) (noisy5Law (twoDefect L e hL) L) ≤
+      (57 : ℝ) ^ 2 * 2 * v5 ^ 2 / (L : ℝ) :=
+  (CleanSharpLower.kl_le_chiSq _ _ (noisy5Law_isPmf _ _) (noisy5Law_isPmf _ _)
+    (fun _w _ => noisy5Law_pos _ _ _)).trans
+    (twoDefect_chiSq_le hL hd0 hdL he0 heL hne h2d h2e hsum)
+
 end AssemblyP1.Noisy5TwoDefectLower
