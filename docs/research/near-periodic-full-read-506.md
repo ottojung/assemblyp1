@@ -1,6 +1,15 @@
 # Near-periodic full-read decoding at 5%: period selection, folding at the sharp count, and the residual-correlation boundary (#506)
 
-Status: **research note, not independently audited**, session 49, 2026-12-11,
+Status: **research note, independently audited** in
+`near-periodic-full-read-audit-506.md`: the period-candidate inequalities pass
+with hypothesis repairs; **the minimal-period selection lemma fails as stated**
+(in-range counterexample `L = 2000`, `p = 2`, `r = 249`, `h = 8`); the folding
+core passes with repairs; **defect extraction fails as stated** (the sign rule
+has constant false positives and multi-defect bins lose letters); the `O(nL)`
+work accounting fails as written but looks repairable; the residual identity
+passes and the `r = 2` spike passes with a repair; the quotient-step labels
+(`O(nL log L)` proved, `O(nL)` open, obstruction a conjecture) are correct.
+Earlier status: **research note, not independently audited**, session 49, 2026-12-11,
 branch `research/506-s49-bldecode5-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. This note does **not** solve milestone 2 and does **not** give an
