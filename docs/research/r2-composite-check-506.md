@@ -1,6 +1,16 @@
 # A composite self-check for the R2 branch relative to `N*` (#506)
 
-Status: **research note, partial result, not audited**, session 49,
+Status: **research note, partial result, independently audited** in
+[r2-composite-check-audit-506.md](r2-composite-check-audit-506.md): the
+two-point Bhattacharyya bound (Theorem 2.6, `C0 = 6`), the `O(nL)` membership
+check, the length-cap obstruction and Theorems 4.1/4.2 pass (some with small
+repairs: Lemma 2.2 states its test with `P`/`Q` interchanged; `2u/(u-2)` is
+not the sharp threshold). **Failures and repairs:** the exact-window-count
+refutation fails as stated, because `n_q >= C0 N*` is not shown (it needs an
+upper bound on `N*`); Prop. 4.3 needs a factor `5` in `N*` for the `u -> u+1`
+shift, reconciliation of the internal exponent with `VERIFY_u`, and an
+ABSTAIN guard for `L < 400`. Earlier status: **research note, partial
+result, not audited**, session 49,
 2026-12-11, branch `research/506-s49-compchk-20261211`
 (base `origin/optimal-noisy` at `f259ed25`). No Lean formalization, no
 manuscript claim, no milestone completion. Milestone 2 remains open.
