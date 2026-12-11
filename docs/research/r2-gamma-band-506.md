@@ -1,6 +1,11 @@
 # Extending the R2 certified branch from `W_band` to the `gamma = 7/20` band (#506)
 
-Status: **research note, partial result, unaudited**, session 49, 2026-12-11,
+Status: **research note, partial result; independently audited in
+`r2-gamma-band-audit-506.md` (`360e4e0`): all five items hold after repairs
+(the first-pass `M` tail must use `q1`; the majority step needs the
+second-pass `M2 = 0` event; the `R_j <= 2jh` budget must be charged; the
+`61/240` sentence is inverted as written; the `Bcap` ratio is
+`384 C^3 (u/(u+1))^3`), conclusions unchanged**, session 49, 2026-12-11,
 branch `research/506-s49-clust735-20261211`, base `origin/optimal-noisy` at
 `0e88b67` (which includes [r2-residual-band-506.md](r2-residual-band-506.md)
 at `5d915f6` and [r2-residual-band-audit-506.md](r2-residual-band-audit-506.md)
