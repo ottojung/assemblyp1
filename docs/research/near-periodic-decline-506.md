@@ -1,6 +1,14 @@
 # Near-periodic decline: realised-parameter decline on uniform-gap folds (R3 closed, R1 far-field closed), and certification of `5017/11880` (#506, milestone 2, B = L slice, h = L)
 
-Status: **research note, session 49, 2026-12-11**, branch
+Status: **research note; independently audited in
+`near-periodic-decline-audit-506.md` (`319fe38`): PASS with repairs (no
+FAIL). The constant `5017/11880` is certified; Theorem 3.1 (decline under
+(H-GAP)) is correct with no hidden ALIGN/NOBIAS/selection/V assumption; ties
+are closed in the decline direction and R1 only in the far field; the repairs
+are textual and bookkeeping (the kept `j = -1` term, the finite-max lemma's
+range, the general-gamma target phrasing, the inherited read-ceiling case
+split, a floating-point block labelled exact). The marginal band, total >= 2,
+R2, R4 and X10' stay open**, session 49, 2026-12-11, branch
 `research/506-s49-npsteps-20261211`, base `origin/optimal-noisy` at
 `914a27ed`. Prepared by SubQ Savant 1.4 Free (managed agent identity,
 Subquadratic). No Lean, no merge, no manuscript or slide change. This note
