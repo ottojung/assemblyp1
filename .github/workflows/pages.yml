@@ -15,6 +15,11 @@ on:
   pull_request:
     branches: ["main"]
   workflow_call:
+    inputs:
+      paper_artifact:
+        description: Name exported by the verified paper build
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -28,6 +33,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    outputs:
+      pages_artifact: ${{ steps.pages-artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,7 +57,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/download-artifact@v4
         with:
-          name: assemblyp1-white-paper-${{ github.sha }}
+          name: ${{ inputs.paper_artifact }}
           path: downloaded-paper
 
       - name: Include the verified paper assets in the static site
@@ -84,10 +91,17 @@ jobs:
         with:
           enablement: true
 
+      - name: Name the Pages artifact
+        if: github.event_name != 'pull_request'
+        id: pages-artifact
+        shell: bash
+        run: printf 'name=github-pages-attempt-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
       - name: Upload combined Pages artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ steps.pages-artifact.outputs.name }}
           path: slides/dist
 
   deploy:
@@ -107,7 +121,7 @@ jobs:
       - name: Download the expected paper build record
         uses: actions/download-artifact@v4
         with:
-          name: assemblyp1-white-paper-${{ github.sha }}
+          name: ${{ inputs.paper_artifact }}
           path: downloaded-paper
 
       # A deploy-only rerun can retain an earlier successful publish job.
@@ -117,6 +131,8 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: ${{ needs.build.outputs.pages_artifact }}
 
       - name: Verify the public paper files
         timeout-minutes: 6

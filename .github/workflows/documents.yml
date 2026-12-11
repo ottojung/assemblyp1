@@ -20,6 +20,8 @@ concurrency:
 jobs:
   pdfs:
     runs-on: ubuntu-24.04
+    outputs:
+      paper_artifact: ${{ steps.paper-artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -105,10 +107,17 @@ jobs:
               sha256: $pdf, source_zip_sha256: $source}' \
             > paper/assemblyp1-white-paper.json
 
+      # A full rerun uploads a new artifact. A publisher-only rerun reuses
+      # the name exported by the successful build, including its attempt.
+      - name: Name the paper artifact
+        id: paper-artifact
+        shell: bash
+        run: printf 'name=assemblyp1-white-paper-%s-attempt-%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
       - name: Upload paper and standalone LaTeX sources
         uses: actions/upload-artifact@v4
         with:
-          name: assemblyp1-white-paper-${{ github.sha }}
+          name: ${{ steps.paper-artifact.outputs.name }}
           path: |
             paper/main.pdf
             paper/assemblyp1-white-paper.json
@@ -154,7 +163,7 @@ jobs:
         if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
         uses: actions/download-artifact@v4
         with:
-          name: assemblyp1-white-paper-${{ github.sha }}
+          name: ${{ needs.pdfs.outputs.paper_artifact }}
           path: downloaded-paper
 
       - name: Verify release assets against the build record
@@ -194,13 +203,18 @@ jobs:
         run: |
           set -euo pipefail
           cp downloaded-paper/main.pdf downloaded-paper/assemblyp1-white-paper.pdf
-          gh release create "$GITHUB_REF_NAME" \
-            downloaded-paper/assemblyp1-white-paper.pdf \
-            downloaded-paper/assemblyp1-arxiv-source.zip \
-            downloaded-paper/assemblyp1-white-paper.json \
-            --verify-tag \
-            --title "The Most Likely Genome ($GITHUB_REF_NAME)" \
-            --notes "Versioned manuscript with standalone LaTeX source and a build record containing the source commit and checksums of both assets. For assumptions and theorem evidence, see docs/verification.md."
+          if ! gh release create "$GITHUB_REF_NAME" \
+              downloaded-paper/assemblyp1-white-paper.pdf \
+              downloaded-paper/assemblyp1-arxiv-source.zip \
+              downloaded-paper/assemblyp1-white-paper.json \
+              --verify-tag \
+              --title "The Most Likely Genome ($GITHUB_REF_NAME)" \
+              --notes "Versioned manuscript with standalone LaTeX source and a build record containing the source commit and checksums of both assets. For assumptions and theorem evidence, see docs/verification.md."; then
+            # A previous attempt may have published this immutable release.
+            # The public verification step must still check all three assets
+            # and the tag before this job can succeed.
+            printf 'Creation of %s did not complete. Checking the public release.\n' "$GITHUB_REF_NAME" >&2
+          fi
 
       - name: Verify the public Release assets
         if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
@@ -222,3 +236,5 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    with:
+      paper_artifact: ${{ needs.pdfs.outputs.paper_artifact }}
