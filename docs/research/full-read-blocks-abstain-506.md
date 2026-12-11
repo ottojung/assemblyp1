@@ -561,6 +561,7 @@ Theorem A. The NUMERIC line is evidence only.
   $(GUARD)$ route of [full-read-length-guard-506.md](full-read-length-guard-506.md)
   §6 remains the separate open path.
 - **Branch and commit.** `research/506-s49-blabst-20261211`; this note and
-  `verify_506_full_read_blocks_abstain.py` at the tip commit shown by
-  `git log -1` on the branch (the ledger commit is recorded below after the
-  first push).
+  `verify_506_full_read_blocks_abstain.py` were committed at `9f99593`
+  ("#506: refute full (P-sound) for the balanced four-block branch on
+  longer truths"). The branch tip may be one ledger-only commit later; the
+  content is at `9f99593`.
