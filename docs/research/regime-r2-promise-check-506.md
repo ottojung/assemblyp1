@@ -1,6 +1,17 @@
 # R2 promise self-check: the B-scaled certificate and the composite Chernoff gap (#506)
 
-Status: **research note, partial result, not audited**, session 49, 2026-12-11,
+Status: **research note, partial result, independently audited** in
+[regime-r2-promise-check-audit-506.md](regime-r2-promise-check-audit-506.md):
+the (P-complete) R2 branch on `W_band`, the Chernoff benchmark and the
+exact-window bounds pass with repairs, and the exact refutation `(0011, 01)`
+passes. **Failures and gaps:** the balanced second-moment condition is a
+hypothesis, not established (`a = 4` fails on the exact class pair
+`q_01, q_0011`, ratio about `5.27` at `s = 1`); Lemma 4.1 needs
+`Z = log(Q'/Q)`; the composite statement (6.1) is necessary but not
+sufficient, quantifies `g` only over `W_band`, and its `kappa` is dangling;
+a KL bound such as `(US)` does not lower-bound the Chernoff information.
+Earlier status: **research note, partial result, not audited**, session 49,
+2026-12-11,
 branch `research/506-s49-mbcheck-20261211`. No Lean formalization, no
 manuscript claim, no milestone completion. It builds on
 [middle-band-certified-branch-506.md](middle-band-certified-branch-506.md)
