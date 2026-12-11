@@ -1,6 +1,11 @@
 # Cross-length separation at 5% noise: the gcd constraint, the k* = 2 lattice, and the uniform frontier (#506)
 
-Status: **research note, partial result**, session 49, branch
+Status: **research note, partial result, independently audited** in
+`nstar5-audit-506.md` (the witness refuting the unqualified `k* = 2` bound,
+`g >= 2`, `|A| >= 2`, the non-proportional bound and the proportional `k* = 2`
+bound pass; the general-`k*` bound fails as proved, because the four-nonzero-
+entries step is false for tensors, and is repaired to
+`2(28/31)^(2L) g^2/(h^2 h'^2)`), session 49, branch
 `research/506-s49-nstar5-20261211`. The uniform cross-length separation
 `KL >= c L/B^4` is **not decided**. This note records what survives for
 cross-length pairs after the accepted audit

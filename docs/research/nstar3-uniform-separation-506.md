@@ -1,6 +1,10 @@
 # Separation at 5% noise: the transposition scale, the k*-marginal theorem, and the uniform-survivor question (#506)
 
-Status: **partial analytical result, independently audited** in
+Status: **correction (nstar5-audit-506.md): the `k* = 2` bound
+`2 lambda^4/h'^2` holds only when `h` divides `h'`; for other cross-length
+pairs it is false (S = 000111, T = 00001111, L = 2) and the proved form is
+`8 lambda^4 g^2/(h^2 h'^2)` with `g = gcd(h, h')`.** Earlier status: **partial
+analytical result, independently audited** in
 `nstar3-audit-506.md` (transposition scale and `c_L = (L-1)(v5^2 - beta^2)`
 for every `L` pass; the `k* = 2` constant is `2 lambda^4 = 1.5177`; the
 corrected all-`k*` bound is not proved (its `l1` step is false) and stays
