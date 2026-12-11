@@ -1,6 +1,7 @@
 # Gap elimination and short count-one markers at 5% noise (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11 UTC.
+Status: **independently reviewed analytical partial result**, ChatGPT,
+2026-12-11 UTC (session-46 audit of PR #543; see Sec. 8).
 This is a complementary partial route to the separated / rare-filter
 generators, not a solution of milestone 2. No Lean or manuscript claim.
 
@@ -33,8 +34,10 @@ except for one, two or three positions with non-background letters. Choose
 the arc containing those positions by cutting the largest cyclic gap
 (at least h/r); its span is <=(r-1)h/r <=2h/3<8L/9<9L/10.
 A labelled pattern consisting of all those positions occurs once:
-any matching shift maps the entire defect set to itself, preserving each
-letter, so is a period; primitivity forces the zero shift. This includes
+any matching shift maps the entire defect set injectively into itself,
+so it permutes that finite set and preserves each defect letter. Its
+complement consists entirely of the background letter and is preserved
+as well. The shift is therefore a period; primitivity forces the zero shift. This includes
 the hard nonantipodal two-C family, irrespective of local ambiguity.
 The result does not claim the subclass is exhaustive.
 
@@ -243,3 +246,22 @@ unique low-degree patterns); the search grows as L^(r-1) for
 larger degree, and the B=L budget is not met. This is a distinct
 subclass route covering sparse defects at B>L, not a uniform
 solution, not an impossibility statement, and not a Lean theorem.
+
+## 8. Independent audit and finite evidence
+
+A separate session-46 worker audited exact PR #543 head
+`7c4a3475a382e7d2222bf8b0b392f40b8b717d58`.
+Verdict: no blocking mathematical or accounting defect; approved as an
+analytical partial result under its explicit hypotheses, not a Lean theorem.
+The audit re-derived the concentration and conditional union bounds,
+deterministic shared-block survivor argument, rare-marker variance,
+reciprocal rounding, four-coordinate placement, sample/work guard,
+and adjacent-length benchmark lower bound. Its independent bounded
+checks included 62,328 full-alphabet sparse words (h<=9), 3,365,977
+placement cases, and exact conditional variance checks on four tiny
+instances. The original shipped verifier passed; the present revision
+extends its sparse sweep to all three non-background letters (other
+backgrounds are obtained by alphabet relabelling). Constants are
+intentionally non-practical, as allowed by the fixed-constant
+benchmark. The audit does not remove the marker hypothesis, the
+near-full band, or the B=L limitation.

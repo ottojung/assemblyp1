@@ -67,11 +67,11 @@ def check_sparse_and_oracle():
     for h in range(2,11):
         for L in range(2,h+1):
             if 3*h>=4*L: continue
-            # Test all binary words and all ternary sparse words (<=3 defects).
+            # Test all binary words and all quaternary sparse words (<=3 defects).
             words=set(product(range(2),repeat=h))
             for r in range(1,min(3,h)+1):
                 for idx in combinations(range(h),r):
-                    for a in product((1,2),repeat=r):
+                    for a in product((1,2,3),repeat=r):
                         w=[0]*h
                         for i,x in zip(idx,a): w[i]=x
                         words.add(tuple(w))
