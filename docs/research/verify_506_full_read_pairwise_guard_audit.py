@@ -157,7 +157,7 @@ def main():
     for Lr in (100, 200, 300):
         ub = Fraction(392, 225) * Fraction(59, 60) ** (Lr - 2)
         ok(0 < gap2(Lr) <= ub and gap2(Lr) < Fraction(1, 8),
-           f"doubled b=8: 0<gap<={ub.numerator}/{ub.denominator}<1/8, L={Lr} (exact)")
+           f"doubled b=8: 0<gap2<=(392/225)(59/60)^(L-2)<1/8, L={Lr} (exact)")
     Lr = 1500
     ub = Fraction(392, 225) * Fraction(59, 60) ** (Lr - 2)
     need = Fraction(400 * Lr, 1) / (ub * ub)
