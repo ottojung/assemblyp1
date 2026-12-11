@@ -10,8 +10,9 @@ result, or completed milestone is claimed.
 ## 1. Claim
 
 Fix an algorithm-design constant Q >= 1. Let S be a primitive oriented
-circular DNA word of unknown length h, with L <= h and 5h < 6L, observed
-through iid uniform starts and independent 5% substitutions. Define
+circular DNA word of unknown length h, with 2 <= L <= h and 5h < 6L,
+observed through iid uniform starts and independent 5% substitutions.
+Define
 k = h-L, b = ceil(log2 L), b_h = ceil(log2 h), R = 2^Q,
 A = max(Q+32, A_gen), a = ceil(sqrt(A L b)),
 a_h = ceil(sqrt(A h b_h)). Here A_gen is any fixed alignment constant
@@ -232,7 +233,10 @@ Before processing groups check g M0<=n (or <=floor(n/2) in a
 two-block composition). Saturate products against the sample count
 to avoid overflow. On failure return L (or take the separate guarded
 full-length path below). The confidence tape is canonical binary t
-and can be saturated at n; t>n cannot pass the guard.
+and is saturated as a `>n` sentinel: a value t>n can never pass a
+sample guard. The sufficient
+budgets force t<n (g M0<=n with g=64(t+2) and M0>=1),
+so the sentinel never fires on the correctness path.
 Arithmetic is exact rational: a query of degree r has common
 denominator 56^r, integer numerator products, and sums of at most
 m1 or m2 terms. Threshold comparisons are integer cross-products
@@ -244,9 +248,15 @@ Computing a by integer square root takes O_Q(log(nL+L+2)) steps;
 all scratch indices and output lengths are bounded on bad inputs.
 Hence worst-case O_Q(nL+L), and for n>=gM0 the stated sample bound.
 
-For conditional composition, take A_gen from #536 and increase C2
+For conditional composition only -- this paragraph is conditional on
+#536, which is not assumed merged, and must not be quoted as a
+standalone result -- take A_gen from #536 and increase C2
 if necessary by a fixed constant depending on its single-proposed-
-length guard. Split reads in half; if gM0>floor(n/2), use its
+length guard. That guard is O_Q(h(t+2+b_h)) samples; since h<2L
+and b_h<=h, it is at most K_Q L^3(t+2) for a fixed K_Q (L>=2), so
+C2>K_Q (and a fixed multiple of K_Q in the overall sample
+constant) dominates it. Split reads in half; if gM0>floor(n/2),
+use its
 full-length bounded-ambiguity generator at t+2 on all reads; else
 estimate h on the first half and reconstruct at the estimated length
 on the independent second half. By (A), both applicable generator
@@ -273,10 +283,13 @@ entire primitive singleton-spectrum-fibre class, or the uniform
 ## 7. Reproducible bounded checks
 
 Run `python3 docs/research/verify_506_filtered_unique_window.py`.
-The script checks finite primitive binary circles for the count-one
-window lemma, exact filtered inverse-pattern bias under small finite
-noisy distributions, and leaf-refinement / minimum mass selection
-with bounded rational perturbations, together with arithmetic guards.
+The script checks finite primitive circles over the BINARY alphabet
+only for the count-one window lemma, exact filtered inverse-pattern
+bias under small finite noisy distributions, leaf-refinement /
+minimum mass selection with bounded rational perturbations, and
+constant/rounding arithmetic. It does NOT assert the C1 discovery
+union bound or any concentration event; those are supplied by the
+analytical argument, not by the script.
 Recorded checks: 36,278 unique-window cases; 7,975 leaf-refinement cases;
 88 exact filtered inverse-bias cases; 72,044 constant/rounding cases.
 These are bounded tests only. An independent mathematical review

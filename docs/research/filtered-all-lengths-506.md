@@ -29,7 +29,11 @@ under sufficient sample budgets
     n >= C_Q L(t+ceil(log2 L))   if h=L,
     n >= C_Q h^3 t              if h>L,
 
-where constants depend only on fixed Q and the fixed channel. Neither
+where constants depend only on fixed Q and the fixed channel. The
+group budget is M=O_Q(U^3) with U<=32Qh, so M<=K_Q h^3 for a fixed
+K_Q (b^2<=4U), and the pilot costs O(h^3 t) reads in the first half;
+since (t+2)/t<=5/3 for t>=3, a fixed C_Q>2(t+2)/t K_Q(32Q)^3
+dominates both. Neither
 h nor B is supplied. The first branch has the full-length benchmark
 scale, and the second fits the existing analytical lower bound
 Omega(B^4 t/L) for B>L (B>=h>=L). This is a statement on (C*) only,
@@ -45,7 +49,10 @@ it needs no lower bound on the fraction of such windows.
 ## 2. A guarded coarse scale pilot
 
 We use independent PAIRS of noisy reads for this pilot; no shared
-anchor. At trial H=L,2L,4L,..., let p_H be the probability that the
+anchor. Each pair costs 2 reads, and trials consume the
+floor(n/2)-read first half cumulatively; on an odd n the parity
+read is unused. At trial H=L,2L,4L,..., let p_H be the probability
+that the
 unshifted Hamming comparison of the pair is <=p0 L+2a(H),
 where p0=29/300 and lambda=14/15. Conditional on the two starts the
 comparisons are independent and have mean p0 L+lambda^2 d, with d
@@ -219,8 +226,10 @@ e_f=1/(1024 R U^2). Use m_f=C_f U^3 reads with
 
     C_f=128(Q+1)V(1024R)^2.
 
-Conditional on all coarse data on the good event, the chosen
-anchor is good and the training reads are independent.
+Conditional on the full coarse probability space, the bound below
+is uniform over good coarse outcomes (including latent anchor
+starts); on the good event the chosen anchor is good and the
+training reads are independent.
 Chebyshev at tolerance e_f and a union over 2(Q+1) endpoints
 give failure <=1/64. The empty band in the upper grid guarantees
 a stable pair exists. The new filter mismatch probability from
@@ -259,7 +268,10 @@ rounding is exact because h<=U and the mass error <1/(8U).
 Validate positive counts, total h, balanced connected support
 of the directed de Bruijn graph, and spell an Euler circuit.
 This is ordinary trie/graph construction O(hL+h) with explicit
-edge counts, no enumeration of all words or determinant.
+edge counts, no enumeration of all words or determinant. Under a
+passed group guard M<=n, hence U^3<=M<=n and U<=n; the support cap
+U, decoded length <=U and O(U^2) canonicalization fit the
+input-size caps and the paid O_Q(ML) budget.
 The singleton-fibre promise guarantees the correct spelling
 up to rotation. Canonicalize via least cyclic rotation; even
 O(h^2) direct enumeration fits the paid group budget.
@@ -309,7 +321,10 @@ for every affordable trial up to the first H>=h. If budget stops
 earlier, either a prior acceptance was in the valid scale interval
 or the fallback is taken. Union bound gives total failure <=2^-t.
 
-For all inputs, canonical confidence t is saturated at n;
+For all inputs, canonical confidence t is saturated as a `>n`
+sentinel (a value t>n can never pass a sample guard); the
+sufficient budgets force t<n, so it never fires on the
+correctness path.
 the pilot consumes only guarded prefix pairs; before doubling
 H and computing U or budgets, saturate against n. If U>n,
 the long branch is unaffordable and fallback is taken.
@@ -330,10 +345,16 @@ and no random bits beyond the actual iid reads.
 ### Statistical comparison (including B=L+1)
 
 For completeness, the all-length adjacent-one-defect lower bound
-from archived unknown-length-competitiveness-506.md, Section 1,
-can be seen directly at this noise rate. Write g=B-1, h=B, so
-g>=L. The two primitive singleton-fibre truths A^(g-1)C and
-A^(h-1)C have noisy read laws
+from the archived companion
+[unknown-length-competitiveness-506.md](../../archive/research/notes/issue-506-20261208/unknown-length-competitiveness-506.md),
+Section 1, can be seen directly at this noise rate. Write g=B-1,
+h=B, so g>=L. The two primitive singleton-fibre truths A^(g-1)C and
+A^(h-1)C (a word with exactly one C is primitive, and its own-length
+L-spectrum fibre is a singleton: in the de Bruijn graph of the
+spectrum the L C-containing edges form one forced directed cycle
+through the all-A vertex and the L-1 C-vertices, the remaining h-L
+edges are A^L loops, and every Euler circuit spells A^(h-1)C up to
+rotation; the same argument applies to A^(g-1)C) have noisy read laws
 
     q_j=P0(1+Z/j),   Z=sum_(i=1)^L (P_i/P0-1),
 
@@ -365,10 +386,14 @@ Run `python3 docs/research/verify_506_filtered_all_lengths.py`.
 Recorded counts: 60,914 pilot scale cases; 1,859,746 two-grid
 containment cases; 11,622 variance/guard cases; 6,504 oracle spectrum
 cases.
-The tests check pilot scale/guard arithmetic, exact filter-grid
-containment (including the selected count-one word), variance
-and amplification constants, and oracle-level assembly count
-recovery on small arbitrary-length examples. They do not
+The tests check pilot scale/guard arithmetic on sampled scales,
+two-grid containment on randomly sampled means (not an exhaustive
+grid), variance and amplification scale inequalities, and
+oracle-level assembly count recovery with clean-Hamming proxy
+clusters on small examples. They do NOT assert the pilot
+Bernstein/Chernoff tail exponents, the K0/K1 union bounds, or the
+coverage union; those are supplied by the analytical argument, not
+by the script. They do not
 establish concentration or theorem validity independently.
 The algorithm is an unreviewed analytical candidate. Independent
 review must check its conditional sample splitting, early pilot

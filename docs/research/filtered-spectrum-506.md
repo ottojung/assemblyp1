@@ -228,19 +228,27 @@ lemma holds throughout the band. Choose the fixed constants of
 its sample guard larger if necessary (e.g. increase C2) so that
 when the certificate's guard passes on floor(n/2), the second half
 can afford the Section 4 candidate guard for every proposed H in
-the band. This is possible since the latter is bounded by a fixed
-Q-dependent multiple of L^3(t+2).
+the band. The Section 4 guard is (t+2)J(1+m0+m1) with J=16Hb_H,
+m0=C0Hb_H and m1=C1Hb_H, hence at most K_Q H^2 b_H^2(t+2)
+<=4K_Q H^3(t+2)<=32K_Q L^3(t+2) for a fixed K_Q (b_H^2<=4H and
+H<2L). The certificate guard is 64(t+2)(C2+O_Q(1))L^3. Since
+(t+2)/t<=5/3 for t>=3, C2>32K_Q and a sample constant C>2^13K_Q
+make both guards pass from n>=C L^3 t.
 
 Split into two halves. If the length certificate guard fails,
 use the full-length branch of Section 3 on all reads. If it
 passes, estimate H on the first half, then run Section 4 on the
 independent second half. Conditional on the first half being
-correct the second half remains iid at the true length. Add
-the two failure bounds 2^(-t-2) by union bound. When B=L,
+correct the second half remains iid at the true length. The three
+failure terms are the fallback branch 2^(-t-2), the certificate
+2^(-t-2) and the second-half reconstruction 2^(-t-2); their union
+bound is 3*2^(-t-2)<2^(-t). When B=L,
 n>=C L(t+b) suffices whichever guarded branch is taken.
 When B>L and true h in the band, n>=C' L^3 t suffices to
 ensure the certificate guard passes. The confidence input is
-canonical binary t=ceil(log2(1/delta)), saturated at n.
+canonical binary t=ceil(log2(1/delta)), saturated as a `>n`
+sentinel: t>n can never pass a sample guard, and the sufficient
+budgets force t<n, so it never fires on the correctness path.
 All fixed Q constants, cross-products, sums of signed inverse
 numerators with denominator 56^r, and explicit indices fit a
 fixed Q-dependent multiple of log(nL+L+2) bits; confidence and
@@ -262,9 +270,11 @@ genomes. In particular Q cannot grow with L under these bounds,
 and the near-full window-count uniqueness argument does not
 establish a useful unique-anchor probability at arbitrary h/L.
 The proof is analytical and has not been independently audited.
-The bounded verifier checks exact arithmetic in the concentration
-budgets, the global multiplicity property of threshold clusters,
-and the exact reconstruction logic on small circles. It does not
+The bounded verifier checks the arithmetic of the concentration
+budgets and the exact reconstruction logic on small circles using
+clean-Hamming proxy clusters with q=len(cluster) (not the designed
+fixed Q, and no noisy filter). It checks the global multiplicity
+property only in that proxy sense. It does not
 simulate the enormous sufficient sample constants or substitute
 for mathematical review.
 
