@@ -107,9 +107,10 @@ At n = C B^4 t/L this is
 The integer step of the pre-filter needs |pi_hat - pi|_inf < 1/(2B^2)
 (this is what forces c' h = c h'; the constant 1/100 in the notes is
 slack). The bound is below 1/(2B^2) whenever
-L <= C t / (0.85 (t+5)); in particular for L <= 0.4 C, independent of
-t (with C = 16, L <= 6). It fails for large L because of the sqrt(L)
-factor; the worst case is attained on block words (Section 3).
+L <= 0.59 C t/(t+5); in particular for L <= 0.2 C, independent of t
+(with C = 16, L <= 3 at t = 3 and L <= 9 for large t). It fails for
+large L because of the sqrt(L) factor; the worst case is attained on
+block words (Section 3).
 
 Using the variance of Lemma 2.3 instead of Hoeffding (Bernstein) replaces
 L in the threshold by the autocorrelation budget: the bound is below
@@ -259,7 +260,9 @@ of r c/h have denominator dividing h/gcd(r,h), so each error is a
 multiple of gcd(r,h)/h; if one is nonzero then z(r) is a positive
 multiple of gcd(r,h). []
 
-At the target with Corollary 2.4, K = O(sqrt(L/(C t))). So:
+At the target with Corollary 2.4, K = O(sqrt(L/C)) (the t-dependent
+form is K = 2 (62/56) sqrt((t+5) ln2/(2C)) sqrt(L/t), with
+(t+5)/t <= 8/3 for t >= 3). So:
 
 * for Lambda(S) = O(C) (in particular all L with V_S = O(1/L), and block
   words with L = O(C)) the pre-filter's conclusion (survivors are
