@@ -240,7 +240,10 @@ Both sides are rational. The comparison is decided exactly: if
 `|N_y - n q_g(y)| <= A^2` accept that coordinate; otherwise square once,
 `(|N_y - n q_g(y)| - A^2)^2 <= A^2 n q_g(y)`, and cross-multiply integers.
 The verifier is deterministic and uses
-`O(nL + D L + |g| L) = O(nL)` word-RAM work at fixed `L`. It deliberately
+`O(nL + D^2 L + |g| L) = O(nL)` word-RAM work at fixed `L` (`q_g` is
+obtained from the `O(|g|L)` window counts of `g` by the `D`-by-`D` channel
+tensor, or evaluated directly in `O(D |g| L)`; both are `O(nL)` because
+`D` and `L` are constants). It deliberately
 does not check that `g` is in `C_506`: `(P-sound)` is proved for the branch,
 not for arbitrary certificates (Definition V assumes no soundness).
 
