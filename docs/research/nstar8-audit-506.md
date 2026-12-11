@@ -243,10 +243,11 @@ and the `L < 2D0+2` case follows from `(M)`. Hence
 
 * R2: `Tsel = {0, D0+1, ...} intersect [0, L-1-diam(J)]` assumes
   `min J = 0`. If `min J = j_0 > 0`, the translate `J + t` leaves the read at
-  the top end. Repair: replace `J` by `J - j_0` (same size, same diameter,
-  same marginal up to relabelling) or use
-  `Tsel = {t : J+t subseteq [0,L-1]}`; the count bound
-  `n >= L/(2(D0+1))` is unchanged.
+  the top end. Repair: use `Tsel = {t in Z : J+t subseteq [0,L-1]}`
+  (enumerated as `t = -j_0 + i(D0+1)`); its size is at least
+  `(L-diam(J))/(D0+1) - 1 >= L/(2(D0+1))` for `L >= 2(D0+1)`, so every use of
+  `n` is unchanged. (Simply shifting to `J - j_0` is not a repair: that
+  marginal need not be non-zero.)
 * R3: `(S)` writes `Var_{X uniform on T}`. It is used as the variance of
   `E[F1|X]` when `X` is uniform on the `h'` positions of `T` (law of total
   variance for the `T`-read). Stating the law explicitly removes the
@@ -333,7 +334,7 @@ now exists on `origin/optimal-noisy`) and in any case does not rely on it:
 | # | Location | Repair |
 | --- | --- | --- |
 | R1 | Lemma A(3) | "exactly one multiplicity-1 segment" -> "at least one; exactly one iff total outdegree `>= 3`, two if outdegree `= 2`"; counterexample `001`, `L = 2` |
-| R2 | Theorem 4 | shift `J` so that `min J = 0`, or define `Tsel = {t : J+t subseteq [0,L-1]}` |
+| R2 | Theorem 4 | define `Tsel = {t : J+t subseteq [0,L-1]}` (the displayed set assumes `min J = 0`) |
 | R3 | Theorem 4 | state `(S)` for `X` uniform on the `h'` positions of `T` |
 | R4 | Sec. 8, part 3 | "equivalent" -> "necessary at its first step; sufficiency needs a union bound over lengths and truths" |
 | R5 | Sec. 8, part 1 | `X5(1)` and `X5(4)` are also used by Theorem 3.1'; the point is that none is pair separation, not that item 2 is the only yardstick use |
@@ -400,5 +401,5 @@ None of R1--R5 changes a proved bound or a conclusion of the audited note.
   shared open obligation of the composition (and is where `(US)` would be
   consumed).
 * **Branch and commit.** `research/506-s49-ns8audit-20261211`; this note
-  and `verify_506_nstar8_audit.py` are committed on it (see the branch
-  history).
+  and `verify_506_nstar8_audit.py` are committed on it (first commit
+  `1bd6fa1`, with the R2 wording repair in the following commit).
