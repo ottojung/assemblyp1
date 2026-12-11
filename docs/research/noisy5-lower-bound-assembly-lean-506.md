@@ -1,7 +1,10 @@
 # #506 milestone 3: Lean assembly of the 5% read-count lower bound
 
-Status: **research note plus kernel-checked Lean module, not yet independently
-reviewed.** Session 49, 2026-12-11, branch `research/506-s49-leanlb-20261211`,
+Status: **research note plus kernel-checked Lean module, independently
+reviewed in `noisy5-lower-bound-assembly-lean-review-506.md` (`da15e24`):
+build and axioms PASS (only `propext`, `Classical.choice`, `Quot.sound`);
+statement fidelity PASS; it is exactly the lower-bound half of the #506
+target; merge safety PASS. Two prose nits are recorded in the review.** Session 49, 2026-12-11, branch `research/506-s49-leanlb-20261211`,
 base `origin/optimal-noisy` at `29da67d`. It formalizes the lower-bound side of
 the #506 yardstick `N*`: the `X5(2)` adjacent bound with the sample constant
 `c_B = 1/52500` and the `B = L` bound `10^-8 L(t + ln L)`, assembled into one
