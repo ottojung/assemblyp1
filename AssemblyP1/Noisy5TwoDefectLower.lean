@@ -723,4 +723,114 @@ theorem readChannel_twoDefect_window {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0)
         rw [Finset.prod_mul_distrib, hprod2]
         congr 1
 
+/-- The noisy two-defect law as an average over read starts. -/
+theorem noisy5Law_twoDefect_start_sum {L d : ℕ} (hL : 0 < L) (y : DNARead L) :
+    noisy5Law (twoDefect L d hL) L y =
+      ∑ t : Fin L, (1 / (L : ℝ)) *
+        readChannel (1 / 20) ((twoDefect L d hL).window L t) y := by
+  classical
+  unfold AssemblyP1.Noisy5AdjacentLower.noisy5Law
+    AssemblyP1.NoisyReadModel.noisyLaw AssemblyP1.NoisyReadModel.transform
+    AssemblyP1.ResearchPopulation.readLaw
+    AssemblyP1.FiniteReadRecoveryGenome.circularReadPMF
+  simp_rw [Finset.sum_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro t _
+  have hterm : ∀ w : DNARead L,
+      (if (twoDefect L d hL).window L t = w then 1 / ((twoDefect L d hL).len : ℝ)
+        else 0) * readChannel (1 / 20) w y =
+        if w = (twoDefect L d hL).window L t then
+          (1 / ((twoDefect L d hL).len : ℝ)) * readChannel (1 / 20) w y else 0 := by
+    intro w
+    by_cases hw : (twoDefect L d hL).window L t = w
+    · rw [if_pos hw, if_pos hw.symm]
+    · rw [if_neg hw, if_neg (fun h => hw h.symm)]
+      simp
+  rw [Finset.sum_congr rfl (fun w _ => hterm w), Finset.sum_ite_eq']
+  simp
+
+/-- Sum of two-point ratio products over read positions. -/
+noncomputable def pairRatio5 {L : ℕ} (hL : 0 < L) (d : ℕ) (y : DNARead L) : ℝ :=
+  ∑ i : Fin L, ratio5 (y i) * ratio5 (y (shiftFin hL d i))
+
+/-- The two-defect density factor relative to `base5`. -/
+noncomputable def twoDefectFactor5 {L : ℕ} (hL : 0 < L) (d : ℕ) (y : DNARead L) : ℝ :=
+  1 + 2 * (Z5 y) / (L : ℝ) + pairZ5 hL d y / (L : ℝ)
+
+theorem twoDefectFactor5_eq {L d : ℕ} (hL : 0 < L) (y : DNARead L) :
+    twoDefectFactor5 hL d y = pairRatio5 hL d y / (L : ℝ) := by
+  classical
+  have hLne : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
+  have hexp : pairRatio5 hL d y =
+      (L : ℝ) + (∑ i : Fin L, inc5 (y i)) + (∑ i : Fin L, inc5 (y i)) +
+        (∑ i : Fin L, inc5 (y i) * inc5 (y (shiftFin hL d i))) := by
+    have hterm : ∀ i : Fin L,
+        ratio5 (y i) * ratio5 (y (shiftFin hL d i)) =
+          1 + inc5 (y i) + inc5 (y (shiftFin hL d i)) +
+            inc5 (y i) * inc5 (y (shiftFin hL d i)) := by
+      intro i
+      simp only [inc5]
+      ring
+    unfold pairRatio5
+    rw [Finset.sum_congr rfl (fun i _ => hterm i)]
+    simp_rw [Finset.sum_add_distrib]
+    have hsh := sum_shiftFin hL d (fun i => inc5 (y i))
+    rw [hsh]
+    simp
+  unfold twoDefectFactor5
+  rw [hexp]
+  simp only [Z5, pairZ5]
+  field_simp
+  ring
+
+/-- Density of the two-defect law: `q_d = P0 * (1 + 2Z/L + U_d/L)`. -/
+theorem noisy5Law_twoDefect {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
+    (y : DNARead L) :
+    noisy5Law (twoDefect L d hL) L y = base5 L y * twoDefectFactor5 hL d y := by
+  classical
+  calc noisy5Law (twoDefect L d hL) L y
+      = ∑ t : Fin L, (1 / (L : ℝ)) * (base5 L y *
+          (ratio5 (y (negFin hL t)) *
+            ratio5 (y (shiftFin hL d (negFin hL t))))) := by
+        rw [noisy5Law_twoDefect_start_sum hL y]
+        apply Finset.sum_congr rfl
+        intro t _
+        rw [readChannel_twoDefect_window hL hd0 hdL t y]
+    _ = base5 L y * ((1 / (L : ℝ)) * ∑ t : Fin L,
+          (ratio5 (y (negFin hL t)) *
+            ratio5 (y (shiftFin hL d (negFin hL t))))) := by
+        rw [Finset.mul_sum, Finset.mul_sum]
+        apply Finset.sum_congr rfl
+        intro t _
+        ring
+    _ = base5 L y * twoDefectFactor5 hL d y := by
+        rw [twoDefectFactor5_eq hL y]
+        have hre := sum_negFin hL
+          (fun i => ratio5 (y i) * ratio5 (y (shiftFin hL d i)))
+        rw [hre]
+        unfold pairRatio5
+        ring
+
+/-- The density factor is at least `(1/57)^2`. -/
+theorem twoDefectFactor5_ge {L d : ℕ} (hL : 0 < L) (y : DNARead L) :
+    (1 / 57 : ℝ) ^ 2 ≤ twoDefectFactor5 hL d y := by
+  classical
+  have hterm : ∀ i : Fin L, (1 / 57 : ℝ) ^ 2 ≤
+      ratio5 (y i) * ratio5 (y (shiftFin hL d i)) := by
+    intro i
+    rw [pow_two]
+    exact mul_le_mul (ratio5_ge _) (ratio5_ge _) (by norm_num)
+      ((by norm_num : (0 : ℝ) ≤ 1 / 57).trans (ratio5_ge _))
+  have hsum : (L : ℝ) * (1 / 57 : ℝ) ^ 2 ≤ pairRatio5 hL d y := by
+    have h1 : (L : ℝ) * (1 / 57 : ℝ) ^ 2 =
+        ∑ _i : Fin L, (1 / 57 : ℝ) ^ 2 := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+    rw [h1]
+    unfold pairRatio5
+    exact Finset.sum_le_sum (fun i _ => hterm i)
+  rw [twoDefectFactor5_eq hL y,
+    le_div_iff₀ (show (0 : ℝ) < (L : ℝ) by exact_mod_cast hL)]
+  linarith
+
 end AssemblyP1.Noisy5TwoDefectLower
