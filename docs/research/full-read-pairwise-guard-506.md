@@ -1,6 +1,11 @@
 # `B = L` candidates against longer truths via the pairwise route: pairwise Bhattacharyya separation transfers, the composite `O(nL)` candidate-only gap does not (#506)
 
-Status: **research note, reduction to one exact open separation statement,
+Status: **independently audited in `full-read-pairwise-guard-audit-506.md`
+(`f86a21d`): the transfer (Theorem 1) PASS; the composite negative findings
+PASS with repairs; the reduction to (BL-GAP) PASS with repairs (the displayed
+threshold needs `C0` unbounded in `u`; use `t = sqrt(2/m')` with
+`C0 = 128/c_*`, add an `n < L` guard, and fix the quantifier order); the
+verifier PASS with minor repairs**. Research note, reduction to one exact open separation statement,
 session 49, 2026-12-11, branch `research/506-s49-blpair-20261211`, base
 `origin/optimal-noisy` at `8bb17e9` (pulled first; worktree initially created at `b0f7976`, rebased onto the raised tip before committing).** No Lean, no merge, no
 manuscript or slide change. This note does not solve milestone 2, does not
