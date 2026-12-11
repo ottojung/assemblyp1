@@ -1,6 +1,17 @@
 # Near-periodic full-read repair at 5%: canonical period selection, a provable reference step, and the residual quotient (#506)
 
-Status: **research note, not independently audited**, session 49, 2026-12-11,
+Status: **research note, independently audited** in
+`near-periodic-repair-audit-506.md`: the subgroup period selection passes
+(exact-word, with a wording repair); the folding statistics pass with stated
+repairs given the period (metric medoid proof, alignment-fraction argument in
+Lemma 3.4, disjoint seeds, explicit normalisation); the `[S]` case and the
+`L = 2000` family pass conditional on obtaining `h*`. **Failures:** the
+end-to-end `O(nL)` claim of Theorem B fails as stated (read-based selection is
+`O(nL log L)` known, `O(nL)` open, and its correctness at the sharp count is
+unproved); the defect anchoring of Sec. 4.2 fails as stated; no stage is
+promise-certified under Definition P (completeness range and the self-check
+outside the home class are missing). Earlier status: **research note, not
+independently audited**, session 49, 2026-12-11,
 branch `research/506-s49-bldecode6-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. This note repairs the near-periodic $B=L$ note (the bldecode5
