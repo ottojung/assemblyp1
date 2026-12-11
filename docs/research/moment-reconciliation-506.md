@@ -519,7 +519,7 @@ Conditioned on the start, two products are independent when their offset
 sets are disjoint. For each placement, at most `q(q-1)` other placements
 overlap, since an overlap difference must be the difference of two
 distinct pattern offsets. Each conditional variance and each absolute
-conditional covariance is at most `R^2). Thus
+conditional covariance is at most `R^2`. Thus
 `Var(Z | start) <= m(1+q(q-1))R^2` and
 `Var(E[Z | start]) <= 1`. The total variance is `O_q(m)` and the
 centered score is bounded by `2mR`.
@@ -580,13 +580,12 @@ Reusable results for the next session, in decreasing dependability:
 4. The `V-D` pilot-saturation counterexample and the empty-band observation
    for `V-D`.
 
-What must be closed before any of the rare-heavy material is cited beyond
-a sketch: the band-population
-concentration, the pattern-degree claim or an explicit analytic label, the
-wrong-scale Euler certificate lemma, the sparse isolating-pattern lemma, and
-the `V-Avg` coverage construction. Section 5.5 bounds `mu_T`. The
-`mu_T h^4` comparisons still depend on the sampling and guard assumptions
-of the corresponding procedures.
+The rare-heavy work still needs band-population concentration, a proof
+of the pattern-degree claim, a wrong-scale Euler certificate, discovery
+of a short count-one pattern, and resolution of the `V-Avg` coverage
+gap. Section 5.5 bounds `mu_T`, and §5.6 gives length recovery when a
+pattern is supplied. The `mu_T h^4` comparisons still depend on the
+sampling and guard assumptions of the corresponding procedures.
 
 Explicit non-claims: no uniform 5% algorithm, no length selector, no
 minimax optimality or impossibility, no Lean statement, and no solved
@@ -610,7 +609,8 @@ consecutive six-offset zero pattern count 1; `S_d` primitive and singleton
 for `h = 8,10,12,14` and all `d < h/2`; `F2` singleton at `(10,3)` and
 `(12,5)`; all four necklace census rows in §4.3; three representative
 collisions, all reversal up to rotation; the multiplicity inequality
-over small primitive binary and ternary circles and a boundary that wraps;
+over 39,680 primitive binary and ternary cases, a boundary that wraps,
+and exact conditional moments for a supplied count-one pattern;
 signed distance count 22 with half-range count 11 for an explicit
 six-offset set; anchor constant `1233.6`; `F3` in-regime formula `1+L+d`
 verified and the `L=10,h=100,d=9` example out of regime (12 vs 20).
