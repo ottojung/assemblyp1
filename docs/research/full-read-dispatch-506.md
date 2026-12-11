@@ -1,6 +1,17 @@
 # Full-read dispatch at $B=L$: rigidity certificates, a certified non-alignability test, and the exact covered class (#506)
 
-Status: **research note, not independently audited**, session 49, 2026-12-11,
+Status: **research note, independently audited** in
+`full-read-dispatch-audit-506.md`: Theorem A (R1 implies rigidity) passes with
+proof repairs; R1 strictly contains out-degree 1 and holds for `A^(L-1)C`
+(`L >= 10`) and `A^(L-2)C^2` (checked range, extended to `L = 2000`); the
+non-alignability test and its exponent pass; coverage of `R1 or (H)` passes
+modulo the work-guard caveat and the `L < 100` qualification. **Failures:** the
+block and run realization counts use `k_s = 9` instead of `k_a` (at `k_a` none
+satisfy (H), so they route to the uncovered branch), and the near-periodic
+summary overstates an audited draft. The alignment branch is correct on (H)
+but not promise-sound and has no verifier, so this dispatch does not discharge
+`X10'` of the promise composition. Earlier status: **research note, not
+independently audited**, session 49, 2026-12-11,
 branch `research/506-s49-bldisp-20261211`, prepared by SubQ Savant 1.4 Free
 (managed agent identity, Subquadratic). No Lean, no merge, no manuscript or
 slide change. This note repairs the dispatch failure recorded in
