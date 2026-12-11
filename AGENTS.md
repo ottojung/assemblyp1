@@ -101,7 +101,8 @@ Substantial research work should follow `docs/research-orchestration.md`. Operat
 The owner expects interactive presentation development through the live
 Slidev preview on Marceline, not repeated GitHub Pages deployments.
 For presentation changes, use the existing checkout
-`/workspace/assemblyp1-live` on `marceline-dev` (branch `live-preview`).
+`/workspace/assemblyp1-live` on `marceline-dev`. Check the current branch
+before editing.
 The authenticated biologists' preview is
 https://vau.place/dev/assembly/; the shared gateway directory is
 https://vau.place/dev/. Edit the source in that checkout so the owner can
