@@ -424,17 +424,32 @@ async function browserChecks(base) {
       check(`deck ${label}: ArrowLeft goes back`, (await sh('return location.hash')) === before)
       await shot(`03-deck-${label}`)
 
-      await goto(`${base}${path}#/presenter/1`, 2600)
+      if (label === 'biologists') {
+        await goto(`${base}/`)
+        const href = await sh(`return document.querySelector('a.presenter-link')?.href`)
+        check('root: presenter link targets the biologists’ presenter view', href === `${base}${path}#/presenter/1`, String(href))
+        await sh(`document.querySelector('a.presenter-link')?.click()`)
+        await sleep(2600)
+      } else {
+        await goto(`${base}${path}#/presenter/1`, 2600)
+      }
       const ptitle = await sh('return document.title')
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
       if (label === 'biologists') {
-        const speakerNoteVisible = await sh(
+        const visibleNote = () => sh(
           `const note = document.querySelector('.slidev-note')
-          const content = note?.innerText.trim()
-          return Boolean(note?.getClientRects().length && content
-            && content !== 'No notes for this slide' && content !== 'No notes.')`,
+          if (!note?.getClientRects().length) return null
+          const content = note.innerText.trim()
+          return content && !/^No notes\\b/.test(content) ? content : null`,
         )
-        check('deck biologists: first speaker note is visible in presenter mode', speakerNoteVisible)
+        const firstNote = await visibleNote()
+        check('deck biologists: first speaker note is visible in presenter mode', Boolean(firstNote))
+        await goto(`${base}${path}#/presenter/2`, 1600)
+        const secondNote = await visibleNote()
+        check('deck biologists: second speaker note is visible and distinct', Boolean(secondNote && secondNote !== firstNote))
+        await sh(`location.reload(); true`)
+        await sleep(2600)
+        check('deck biologists: presenter deep link retains its note after reload', Boolean(secondNote && await visibleNote() === secondNote))
       }
       const pfailed = await failedResources()
       check(`deck ${label}: presenter mode no failed resources`, pfailed.length === 0, JSON.stringify(pfailed.slice(0, 4)))
