@@ -20,6 +20,8 @@ concurrency:
 jobs:
   pdfs:
     runs-on: ubuntu-24.04
+    outputs:
+      paper_artifact: ${{ steps.paper-artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -105,10 +107,17 @@ jobs:
               sha256: $pdf, source_zip_sha256: $source}' \
             > paper/assemblyp1-white-paper.json
 
+      # A full rerun uploads a new artifact. A publisher-only rerun reuses
+      # the name exported by the successful build, including its attempt.
+      - name: Name the paper artifact
+        id: paper-artifact
+        shell: bash
+        run: printf 'name=assemblyp1-white-paper-%s-attempt-%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
       - name: Upload paper and standalone LaTeX sources
         uses: actions/upload-artifact@v4
         with:
-          name: assemblyp1-white-paper-${{ github.sha }}
+          name: ${{ steps.paper-artifact.outputs.name }}
           path: |
             paper/main.pdf
             paper/assemblyp1-white-paper.json
@@ -154,7 +163,7 @@ jobs:
         if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
         uses: actions/download-artifact@v4
         with:
-          name: assemblyp1-white-paper-${{ github.sha }}
+          name: ${{ needs.pdfs.outputs.paper_artifact }}
           path: downloaded-paper
 
       - name: Verify release assets against the build record
@@ -227,3 +236,5 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml
+    with:
+      paper_artifact: ${{ needs.pdfs.outputs.paper_artifact }}
