@@ -251,6 +251,12 @@ $r_h\le M_h/4$. Write $V\in\Sigma^h$ for the folded majority word and
 $r_{c,a}$ for the number of defect positions in residue $c$ carrying letter
 $a\ne V_c$.
 
+**Normalisation.** If the reference $T_1$ has minimal period $q<h$, replace
+$h$ by $q$ and re-fold. Since $q\mid h$ and $S$ agrees with $T_1$ off $r_h$
+positions, $S$ agrees with the $q$-periodic word $T_1$ off at most $r_h$
+positions, so $r_q\le r_h\le M_h/4\le M_q/4$ and every bound below improves.
+We may therefore assume the reference has minimal period exactly $h$.
+
 ### 3.1 Algorithm
 
 1. **Seed templates.** Take $K=\lceil c_1(t+\ln L)\rceil$ reads, $c_1$ an
@@ -343,7 +349,7 @@ seed templates, for which the comparison argument is correct.
 **Lemma 3.4 (thresholded per-letter test; repairs audit B3).** Suppose the
 reference is exact and $r_h\le M_h/4$. With $n=\lceil16\,L(t+\ln L)\rceil$, the
 following hold simultaneously with probability at least $1-2\delta/3$:
-(a) $V=W$ up to rotation; (b) for all $c$ and $a\ne V_c$,
+(a) if $h=p$, $V=W$ up to rotation; (b) for all $c$ and $a\ne V_c$,
 $\widehat r_{c,a}=r_{c,a}$.
 
 *Proof.* After correct alignment, bin $c$ contains $M_h-r_c$ clean $V_c$,
