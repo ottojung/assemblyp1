@@ -1,7 +1,12 @@
 # `R4` at `L < 400`, final: the holdout repair, one absolute constant, and the combined short-read picture (#506)
 
 Status: **research note, finalization of one promise branch** (`X6'` on `R4`
-for `L < 400`), session 49, 2026-12-11, branch
+for `L < 400`); **independently audited in
+`short-read-long-genome-final-audit-506.md` (`5e6419f`): the holdout repair
+PASS with repairs (one missing length line; read Theorem 2.5 at `L < 400`);
+the uniform constant `C0* < 2^2599` PASS; F* on R4 at every `L < 400` PASS
+with repairs (the R0-R4 family is an interface statement, not a rebuilt
+selector); R4 at `L >= 400` OPEN (the dense prefix's (P-sound) is open)**, session 49, 2026-12-11, branch
 `research/506-s49-r4fix-20261211`, base `origin/optimal-noisy` at `b9eb267`.
 No Lean formalization, no manuscript claim, no milestone completion. This
 note repairs and finalizes `short-read-long-genome-506.md` (the `R4` branch
