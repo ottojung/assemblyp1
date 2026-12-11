@@ -1,8 +1,11 @@
 # Certified likelihood prefixes in the dense regime at 5% (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11 UTC.
-Depends on the monotone rounded-chain reduction in PR #550 (currently
-under independent audit). This is a positive partial result, not a uniform
+Status: **independently audited analytical result**, ChatGPT, 2026-12-11 UTC.
+The first audit of `121d82e` found two repairable lap-closure gaps and
+thin verifier coverage; the follow-up audit approved the corrected lap
+argument and selector at `00e2dad`, and `7238a89` adds the tight-band
+derivation and comparable-law checks. Depends on the audited monotone
+rounded-chain reduction of PR #550. This is a positive partial result, not a uniform
 solution for all read lengths and genome lengths or a Lean theorem.
 
 ## 1. Statement

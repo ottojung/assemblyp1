@@ -1,6 +1,8 @@
 # Monotone rounded spectra and periodic-lap length certification (#506)
 
-Status: **unreviewed analytical proof candidate**, ChatGPT, 2026-12-11 UTC.
+Status: **independently audited analytical result** (two independent
+audits of `631eacf`, 2026-12-11, both PASS within the stated scope;
+non-blocking notation and exposition points only), ChatGPT, 2026-12-11 UTC.
 A positive subclass result at exactly 5% noise, plus a general structural
 reduction in the dense regime. Not a uniform minimax theorem, not a
 Lean formalization, and not a milestone completion.

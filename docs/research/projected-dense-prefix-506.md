@@ -1,6 +1,8 @@
 # Projected likelihood distances for the dense 5% estimator (#506)
 
-Status: analytical proof candidate, pending independent review. This
+Status: analytical result, independently audited at `9dcdd1f`
+(2026-12-11: PASS for the new projected-distance claims, conditional on
+the audited #550 and #551 results). This
 extension uses the rounded-chain construction from [PR #550][550] and
 the comparable-law likelihood prefix from [PR #551][551]. It changes
 the work needed for the pair-distance certificate. It is a partial
