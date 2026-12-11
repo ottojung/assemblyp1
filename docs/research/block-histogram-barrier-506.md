@@ -245,7 +245,7 @@ adaptive bound (1) still applies if they are all small histograms.
 
 ### Uniformly randomized positions incur a stronger loss
 
-**Analytical corollary, independent review pending.** If each partition is
+**Independently audited analytical corollary.** If each partition is
 uniformly shuffled conditional on the past and its chosen block sizes,
 with at most `b` blocks, then `n = Omega(L^3(t + log L)/b^2)`. The shuffle
 is fresh before each read. A single uniformly shuffled partition
@@ -313,3 +313,11 @@ cells. Independent checks included 10,496 direct latent-shift
 likelihood identities and a finite adaptive two-read experiment.
 These are a mathematical audit and finite checks, not a Lean
 proof or an unrestricted computational impossibility theorem.
+
+Independent audit of the uniform-shuffle corollary at exact head
+`8e60f865da9933df4c3c92c42e7b69f540513ae9` passed. The reviewer
+re-derived the signed edge-pair cancellations, the average projection
+bound, the KL chain rule for fresh conditional shuffles, and the
+joint-transcript bound for a reused partition. All 129 exact shuffle
+cases reproduced. The reused-partition result averages the error over
+the partition draw.
