@@ -3,6 +3,7 @@ import AssemblyP1.Noisy5ChannelAlgebra
 import AssemblyP1.Noisy5AdjacentLower
 import AssemblyP1.Noisy5UnrestrictedComparator
 import AssemblyP1.Noisy5FullLengthLower
+import AssemblyP1.StatisticalFano
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
