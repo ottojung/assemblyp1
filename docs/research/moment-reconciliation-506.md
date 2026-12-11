@@ -294,7 +294,8 @@ phrase "log-factor obstruction" must carry that qualifier.
 
 ### 4.3 Finite enumeration and representative collisions (verified finite)
 
-The session-45 verifier reproduces the table (collision groups):
+The companion verifier enumerates binary necklaces at each listed length and
+reproduces the session-45 collision-group counts:
 
 | h | classes | primitive | P | P+Tline | P+Split3 | FullSplit |
 |--:|--:|--:|--:|--:|--:|--:|
@@ -305,9 +306,11 @@ The session-45 verifier reproduces the table (collision groups):
 
 The table counts collision groups over all necklaces, including periodic ones.
 Inside the singleton class, P+Tline collisions are 13, 37, 118, 319. All
-primitive binary words tested are singleton at the smallest admissible `L`
-(`singleton = primitive` for `h = 12,14,16,18`), so these collisions lie
-inside the full promise. The representative pairs
+primitive binary words tested are singleton at the smallest admissible
+`L = floor(5h/6) + 1`. The check compares complete cyclic spectra over all
+necklaces, including periodic alternatives. A matching spectrum cannot
+introduce a third letter, so this also checks singleton fibres over the
+four-letter alphabet for these binary words. The representative pairs
 
 - P+Tline, `h=12`: `AAAAAABAABAB` vs `AAAAAABABAAB`,
 - P+Split3, `h=12`: `AAAABAAABAAB` vs `AAAABAABAAAB`,
@@ -535,7 +538,8 @@ directed 127-cycle; rank-4 example `{0,1,7,2,3}` counts `{7,8}` (zero
 pattern 7) with dependency `1 + alpha^3 + alpha^7 = 0`; AP counts `{3,4}`;
 consecutive six-offset zero pattern count 1; `S_d` primitive and singleton
 for `h = 8,10,12,14` and all `d < h/2`; `F2` singleton at `(10,3)` and
-`(12,5)`; three representative collisions, all reversal up to rotation;
+`(12,5)`; all four necklace census rows in §4.3; three representative
+collisions, all reversal up to rotation;
 signed distance count 22 with half-range count 11 for an explicit
 six-offset set; anchor constant `1233.6`; `F3` in-regime formula `1+L+d`
 verified and the `L=10,h=100,d=9` example out of regime (12 vs 20).

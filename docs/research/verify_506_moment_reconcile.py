@@ -13,7 +13,7 @@ facts that the reconciliation report keeps, including the audit corrections:
   * two-defect S_d: primitive and singleton in the near-full band for
     h=8,10,12,14 and every d<h/2;
   * F2 (h=L, two C's): singleton at h=L=10,d=3 and h=L=12,d=5;
-  * representative collision pairs, including reversal up to rotation;
+  * the finite necklace collision census and representative reversal pairs;
   * exact-oracle lower-bound bookkeeping: |D(T)| is at most 30 signed
     distances but at most 15 in the half-range [1,(h-1)/2];
   * the corrected sample constant and the F3 regime boundary.
@@ -21,8 +21,8 @@ facts that the reconciliation report keeps, including the audit corrections:
 Standard library only. Exits nonzero on any failed assertion.
 """
 
-from collections import Counter
-from itertools import combinations
+from collections import Counter, defaultdict
+from itertools import combinations, product
 import random
 
 FAIL = []
@@ -206,7 +206,7 @@ for LL, d in ((10, 3), (12, 5)):
           str(sorted(fb)))
 
 
-# ------------------------------------------------ representative collisions
+# ------------------------------------------------- finite collision census
 def bits(s):
     return [1 if c == "B" else 0 for c in s]
 
@@ -259,6 +259,40 @@ def sig_fullsplit(b):
                 c[A * (1 << kk) + B] += 1
             out.extend(c)
     return tuple(out)
+
+
+def collision_groups(words, signature):
+    groups = defaultdict(list)
+    for word in words:
+        groups[signature(bits(word))].append(word)
+    return [group for group in groups.values() if len(group) > 1]
+
+
+print("\n== binary necklace collision census ==")
+for h, expected in {
+    12: (352, 335, 125, 13, 2, 0, 13),
+    14: (1182, 1161, 435, 37, 4, 0, 37),
+    16: (4116, 4080, 1574, 118, 14, 0, 118),
+    18: (14602, 14532, 5579, 321, 49, 2, 319),
+}.items():
+    words = map("".join, product("AB", repeat=h))
+    necklaces = [word for word in words if word == rotmin(word)]
+    primitive_words = {word for word in necklaces if primitive(word)}
+    L = 5 * h // 6 + 1
+    shared_spectra = collision_groups(necklaces, lambda b: tuple(sorted(windows(bytes(b), L))))
+    check(f"all primitive necklaces at h={h}, L={L} have singleton spectra",
+          all(primitive_words.isdisjoint(group) for group in shared_spectra))
+
+    pair_groups = collision_groups(necklaces, sig_pair)
+    # A finer signature only needs to be evaluated within a group that
+    # already collides on the coarser one. FullSplit contains the 3+3 split.
+    line_groups = [group for bucket in pair_groups for group in collision_groups(bucket, sig_tline)]
+    split_groups = [group for bucket in pair_groups for group in collision_groups(bucket, sig_split3)]
+    full_groups = [group for bucket in split_groups for group in collision_groups(bucket, sig_fullsplit)]
+    primitive_line = sum(len(primitive_words.intersection(group)) > 1 for group in line_groups)
+    row = (len(necklaces), len(primitive_words), len(pair_groups), len(line_groups),
+           len(split_groups), len(full_groups), primitive_line)
+    check(f"necklace census at h={h}", row == expected, str(row))
 
 
 def gaps(s):
