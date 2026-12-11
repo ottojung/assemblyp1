@@ -1,6 +1,16 @@
 # Promise composition of the 5% algorithm: `X1'`-`X10'` => `T` after the certified-branch obstruction (#506)
 
-Status: **research composition note**, session 49, 2026-12-11, branch
+Status: **research composition note, independently audited** in
+`composition2-audit-506.md`: the implication holds with stated repairs (the
+scheduled BOUNDEDDEFECT and SPARSELAG branches need obligations or removal;
+VERIFY must be defined and run at exponent `u`; guard-inactivity and
+output-length lines are missing). Promise-soundness suffices only once every
+branch obligation is proved on its full home class; **with the present
+subclass branches a truth outside every proved class can be mis-decoded
+silently.** Two status rows are out of date: same-length separation is proved
+for all `k*` in `nstar6-same-length-support-506.md`, and the cross-length
+bound is superseded by `nstar7-cross-length-kstar3-506.md` Theorem 1 (with
+its audit repairs); cross-length (US) stays open. Session 49, 2026-12-11, branch
 `research/506-s49-compose2-20261211`. It restates the reduction
 `X1-X10 => T` of [composition-506.md](composition-506.md) with the promise
 interface **Definition P** of
