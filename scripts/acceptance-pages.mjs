@@ -61,6 +61,12 @@ const siteEntries = {
   'programmers/index.html': '/programmers/',
   'biologists/index.html': '/biologists/',
 }
+const deckBundlePath = /^(programmers|biologists)\/assets\/(?:[\w-]+\/)*[\w.-]+\.(js|css)$/
+const siteContentTypes = {
+  html: ['text/html'],
+  js: ['text/javascript', 'application/javascript'],
+  css: ['text/css'],
+}
 const expectedSiteChecksums = args.includes('--expected-site-checksums')
   ? parseSiteChecksums(argValue('--expected-site-checksums'))
   : null
@@ -598,8 +604,10 @@ async function browserChecks(base, driverUrl) {
   }
 }
 
-async function fetchPublishedFile(url, acceptedTypes) {
-  const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(15000) })
+async function fetchPublishedFile(url, acceptedTypes, deadline) {
+  const requestTimeout = AbortSignal.timeout(15000)
+  const signal = deadline ? AbortSignal.any([requestTimeout, deadline]) : requestTimeout
+  const response = await fetch(url, { redirect: 'manual', signal })
   const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
   if (response.status !== 200 || !acceptedTypes.includes(type)) {
     await response.body?.cancel()
@@ -646,31 +654,48 @@ function parseSiteChecksums(manifest) {
     throw new Error('--expected-site-checksums requires --paper-only and sha256sum output')
   }
   const checksums = new Map()
+  const bundleTypes = new Set()
   for (const line of manifest.trim().split('\n')) {
     const match = /^([0-9a-f]{64})  (\S+)$/.exec(line)
-    if (!match || !Object.hasOwn(siteEntries, match[2]) || checksums.has(match[2])) {
-      throw new Error('expected one SHA-256 checksum for each built HTML entry page')
+    const bundle = match && deckBundlePath.exec(match[2])
+    if (!match || (!Object.hasOwn(siteEntries, match[2]) && !bundle) || checksums.has(match[2])) {
+      throw new Error(`invalid or duplicate Pages checksum entry: ${line}`)
     }
     checksums.set(match[2], match[1])
+    if (bundle) bundleTypes.add(`${bundle[1]}/${bundle[2]}`)
   }
-  if (checksums.size !== Object.keys(siteEntries).length) {
-    throw new Error('expected one SHA-256 checksum for each built HTML entry page')
+  if (!Object.keys(siteEntries).every((file) => checksums.has(file)) || bundleTypes.size !== 4) {
+    throw new Error('expected SHA-256 checksums for all three HTML pages and JavaScript and CSS for both decks')
   }
   return checksums
 }
 
 async function checkPublishedSite(base, query) {
-  await Promise.all(Object.entries(siteEntries).map(async ([file, route]) => {
-    const label = `public HTML matches the Pages artifact at ${route}`
-    try {
-      const html = await fetchPublishedFile(`${base}${route}${query}`, ['text/html'])
-      const actual = createHash('sha256').update(html).digest('hex')
-      const expected = expectedSiteChecksums.get(file)
-      check(label, actual === expected, `download ${actual}, artifact ${expected}`)
-    } catch (error) {
-      check(label, false, error.message)
+  const files = [...expectedSiteChecksums]
+  const errors = []
+  // Limit outstanding downloads even when Slidev emits many lazy chunks.
+  const parallelDownloads = 8
+  const deadline = AbortSignal.timeout(30000)
+  for (let start = 0; start < files.length; start += parallelDownloads) {
+    if (deadline.aborted) {
+      errors.push(`timed out before checking ${files.length - start} files`)
+      break
     }
-  }))
+    const batch = files.slice(start, start + parallelDownloads)
+    await Promise.all(batch.map(async ([file, expected]) => {
+      const route = siteEntries[file] ?? `/${file}`
+      const extension = extname(file).slice(1)
+      try {
+        const body = await fetchPublishedFile(`${base}${route}${query}`, siteContentTypes[extension], deadline)
+        const actual = createHash('sha256').update(body).digest('hex')
+        if (actual !== expected) errors.push(`${route}: download ${actual}, artifact ${expected}`)
+      } catch (error) {
+        errors.push(`${route}: ${error.message}`)
+      }
+    }))
+  }
+  check(`public HTML and deck bundles match the Pages artifact (${files.length} files)`, errors.length === 0,
+    errors.length ? `${errors.length} errors\n  ${errors.sort().slice(0, 8).join('\n  ')}` : '')
 }
 
 async function checkPaperDownloads(base, query = '') {
