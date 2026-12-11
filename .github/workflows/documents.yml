@@ -13,7 +13,9 @@ permissions:
 
 concurrency:
   group: documents-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # A Release update and its corresponding Pages deployment must finish
+  # together before a newer publication run starts.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   pdfs:
@@ -113,15 +115,43 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      publish_rolling: ${{ steps.rolling-revision.outputs.publish }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check the revision against the rolling release tag
+        id: rolling-revision
+        if: github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish=true
+          ref=refs/tags/whitepaper-latest
+          if git show-ref --verify --quiet "$ref"; then
+            previous=$(git rev-parse "${ref}^{commit}")
+            if ! git merge-base --is-ancestor "$previous" "$GITHUB_SHA"; then
+              if ! git merge-base --is-ancestor "$GITHUB_SHA" "$previous"; then
+                printf 'Rolling release revision %s and build revision %s have diverged.\n' "$previous" "$GITHUB_SHA" >&2
+                exit 1
+              fi
+              printf 'Rolling release revision %s is newer than build %s. Skipping publication.\n' "$previous" "$GITHUB_SHA"
+              publish=false
+            fi
+          fi
+          printf 'publish=%s\n' "$publish" >> "$GITHUB_OUTPUT"
+
       - name: Download verified PDF build
+        if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
         uses: actions/download-artifact@v4
         with:
           name: assemblyp1-white-paper-${{ github.sha }}
           path: downloaded-paper
 
       - name: Verify release assets against the build record
+        if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -137,7 +167,7 @@ jobs:
           fi
 
       - name: Update rolling GitHub Release assets
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.rolling-revision.outputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -166,7 +196,7 @@ jobs:
   pages:
     name: Publish slides and inline white paper
     needs: [pdfs, publish]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && needs.publish.outputs.publish_rolling == 'true'
     permissions:
       contents: read
       pages: write
