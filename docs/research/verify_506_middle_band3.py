@@ -329,7 +329,8 @@ def block_race() -> str:
     q1 = capture_tail(L, d, 0.25)
     J = 10 * L * t
     assert J * q1 <= 1
-    logprod = lgamma(J + 1) + J * log(q1)
+    h = K_of(L)
+    logprod = lgamma(J + 1) + J * log(2 * h * q1)
     logh = 0.02655 * L + log(L)
     assert logprod < -logh - 100, (logprod, logh)
     # monotonicity margin: the exponent per read (0.2L) exceeds ln m / L
@@ -343,11 +344,20 @@ def block_chernoff() -> str:
     Kc = Fraction(1, 2) + Fraction(3 * C_T, 5)
     cprime = Fraction(49, 900) / (16 * Kc)
     assert cprime == Fraction(49, 24480)
-    mult_M1 = (3 * math.log(2) + math.log(3)) / (float(cprime) * 3)
-    a = 2
-    mult_at = (math.log(2) + a + math.log(3) / 3) / float(cprime)
-    assert mult_M1 > 400 and mult_at > 400
-    return f"K={float(Kc):.2f};cprime={float(cprime):.6f};mult_M1_t3={mult_M1:.1f};mult_2^(at)={mult_at:.1f}"
+    ln2 = math.log(2)
+
+    def csel(a: int, t: int) -> float:
+        return float(Fraction(14400) * Kc / 49) * (
+            ln2 + (math.log(6) + a * t * ln2) / t
+        )
+
+    m1 = csel(0, 3)
+    m2 = csel(2, 3)
+    assert m1 > 400 and m2 > m1
+    return (
+        f"K={float(Kc):.2f};cprime={float(cprime):.6f};"
+        f"selector_const_M1_t3={m1:.1f};selector_const_2^(2t)_t3={m2:.1f}"
+    )
 
 
 def block_covering() -> str:
