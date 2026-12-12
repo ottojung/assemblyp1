@@ -29,13 +29,16 @@ PASS; Theorem 5.1 `(P-sound)` and the `F*` comparison PASS with repairs
 `N* >= 1`; make the `B = L` singleton case of `#553` explicit; pass `c`
 sparsely so `VERIFY_u` is `O(nL)` on every input; the work-divergence
 witness and Remark 8.2's reason are imprecise as written). No fatal
-error; `X6'` holds at every `L` modulo these repairs.
+error; `X6'` holds at every `L` modulo these repairs. All six repairs are
+applied in this revision; the companion verifier's blocks H-J check the
+mesh exponent, the `N* >= 1` / `B = L` finite cases and the corrected work
+inequality.
 
 ## 0. Verdicts
 
 | # | Item | Verdict |
 |---|---|---|
-| 1 | `X6'` at every `L >= 400`: (P-complete) on `R4`, (P-sound) for every truth, absolute `C0`, absolute-constant `O(nL)` | **PROVED here** (Theorems 5.1, 6.1), conditional on the audited `#550`/`#551`/`#553` imports |
+| 1 | `X6'` at every `L >= 2`: (P-complete) on `R4`, (P-sound) for every truth, absolute `C0`, absolute-constant `O(nL)` | **PROVED here** (Theorems 5.1, 6.1), conditional on the audited `#550`/`#551`/`#553` imports |
 | 2 | `L`-uniformity of the promise constant for this branch | **PROVED here**: `C0 = 2^42` (Sec. 5.2); the `L`-dependent quantities enter only logs and budget-checked work |
 | 3 | The coordinate-certificate route `F*` at `L >= 400` | **DIVERGES** (source fact, Prop. 7.1): `C0(L) >= c L^2 (961/196)^L`; this is a statement about that proof, not a lower bound |
 | 4 | Deterministic variant | **PROVED** on `{h^4 >= D K^2} ⊊ R4` by the same argument with `#551`'s exact distances (Remark 8.1) |
@@ -77,7 +80,7 @@ from the audited `#553` work accounting). On reads `Y_1..Y_n`:
    saturated at `n/4 + 1` (`O(L)` capped doublings); if `D > n/4`,
    `ABSTAIN`. Compute `U`; if `U < L` or `U < 64K` (with `K` computed
    by capped binary search; under `D <= n/4` one has
-   `L = O(log(n+2))`, so all powers have `O(L log n)` bits, a fixed
+   `L = O(log(n+2))`, so all powers have `O(L)` bits, a fixed
    number of benchmark words, `#551` Sec. 5), `ABSTAIN`.
 2. **Training.** `n1 = floor(n/2)`, `n2 = n - n1 = ceil(n/2)`
    holdout. From the first `n1` reads compute `z_w` by the inverse
@@ -97,11 +100,17 @@ from the audited `#553` work accounting). On reads `Y_1..Y_n`:
    the noisy laws `q_H(y) = (K^{tensor L}(c_H/H))(y) =
    a_H(y)/(H 60^L)`. Compute `#553` Secs. 2-3 projected distances:
    reference `q_1`, `x_i(y) = q_i(y)/sqrt(q_1(y))`,
-   `d_ij = ||x_i - x_j||^2`, dyadic rounding at `2^{-a}` with
-   `2^a >= 10^4 n2 D`, `k = ceil(C1 (u + log2(2M+2) + 10))`
+   `d_ij = ||x_i - x_j||^2`, dyadic rounding at `2^{-a0}` with the
+   **separate mesh exponent** `a0 = ceil(log2(10^4 n2 D))` (not the
+   Bernstein exponent `a = u + 2L + 8`),
+   `k = ceil(C1 (u + log2(2M+2) + 10))`
    Rademacher rows (`C1` the absolute Johnson-Lindenstrauss
    constant of `#553`), `dlow_ij`, `e_ij = floor(n2 dlow_ij / 72)`.
-   The sign bits are counted as operations (as in `#553`).
+   The sign bits are counted as operations (as in `#553`). Since
+   `D <= n/4` on guard-passing inputs, `a0 = O(log n)` and the mesh
+   costs no more than the other `O(log n)`-bit quantities; the
+   rounding error `sqrt(D) 2^{-a0} <= 1/(10^4 n2) <= eps` with
+   `eps = 1/(100 n2)`, which is the bound `#553` uses.
 5. **Certified prefix and holdout ML.** With `b = ceil(log2(16(M+1)))`
    and `#551`'s sentinel weights `W_ij` built from `e_ij`, take the
    longest length-ordered prefix all of whose row sums (over the
@@ -114,12 +123,17 @@ from the audited `#553` work accounting). On reads `Y_1..Y_n`:
 **Verifier (Definition V).** `VERIFY_u((g,c), Y_1..Y_n, L)` accepts
 iff `L <= |g| <= n+L+1`, `c` is a nonnegative integer vector over
 `4^L` words summing to `|g|`, and `c` equals the recomputed
-length-`L` window multiset of `g`. It is deterministic, touches the
-reads only through `n`, and costs `O(|g| L) = O(nL)`. No soundness
-is assumed of it (Definition V). On every input the branch emits,
-`g_H` spells `c_H`, so `VERIFY_u` accepts exactly the emitted pairs;
-`(P-sound)`/`(P-complete)` are properties of the emission event, as
-Definition P intends.
+length-`L` window multiset of `g`. The vector `c` is passed
+**sparsely**, as a list of `(word, count)` pairs with support at most
+`|g|`: no dense `4^L`-vector is materialised, so the comparison with
+the window multiset of `g` costs `O(|g| L)` and the verifier is
+`O(nL)` on **every** input, including `D >> n`. It is deterministic
+and touches the reads only through `n`. No soundness is assumed of it
+(Definition V). On every input the branch emits, `g_H` spells `c_H`,
+so `VERIFY_u` accepts every emitted pair; it also accepts other pairs
+whose `c` is the window multiset of `g` (it is not an "exactly"
+characterisation), and `(P-sound)`/`(P-complete)` are properties of
+the emission event, as Definition P intends.
 
 ## 3. The training chain (imported, with new guard arithmetic)
 
@@ -224,11 +238,20 @@ failure probability regardless of output), the projection event
 (failure `<= 2^{-u-4}` for every fixed training), and the holdout.
 On `E` the truth `h` is eligible and `q_h = q_S` is a candidate law.
 The reconstructible prefix (lengths `<= B`) contains `h`
-(`h <= B`). With `n2 >= n/2 >= C0 N*/2` and `s <= N* + 1 <= 2 N*`
-(`N* >= 1`), `C0 >= 2^22` gives `n2 >= 2^20 s`; by Sec. 4 the
-reconstructible prefix is certified on the projection event, the
-longest certified prefix contains it and hence `h`, and the
-approximate-ML error under `q_h` (hence under `q_S`) is at most
+(`h <= B`). First, `N* >= 1`: with no reads no estimator can have
+error `<= 1/8` over `C_506`, since at every `L >= 2` there are at
+least two rotation classes in `C_506` (e.g. `A^{L-1}C` and
+`A^{L-1}G`, both primitive with singleton `L`-spectrum fibre), which
+a read-free estimator cannot distinguish. Hence
+`s = N* <= N* + 1 <= 2 N*`. With `n2 >= n/2 >= C0 N*/2` and
+`C0 >= 2^22`, `n2 >= 2^20 s`. At `B = L` the reconstructible prefix
+is the singleton `{h}` (`h = L`): `#553` is stated for `B > L`, its
+per-pair bound (2) is vacuous there, and a singleton is certified by
+definition, so the row-sum certificate is trivial; the projection
+and comparability parts of Sec. 4 do not need `B > L`. For `B > L`,
+by Sec. 4 the reconstructible prefix is certified on the projection
+event, the longest certified prefix contains it and hence `h`, and
+the approximate-ML error under `q_h` (hence under `q_S`) is at most
 `2^{-u}/4` by the certificate property — which bounds *every*
 candidate law in the prefix, including candidates of length
 `> B`, with no hypothesis on them beyond comparability on `E`.
@@ -304,8 +327,22 @@ on undersampled inputs with `n ≪ 4^L` as the benchmark requires.
 coordinate-certificate branch of `short-read-long-genome-final-506.md`
 has promise constant `C0'(L) = 2 C0(L)` with
 `C0(L) >= c L^2 (961/196)^L → ∞` (its Prop. 3.3, audited). Its work
-constant likewise diverges (`4^L/(C_U 64^4 K^4 u) >=
-(4/V^2)^L / (...)`, `4/V^2 > 3`).
+constant likewise diverges: the `D = 4^L`-window verifier evaluates
+the `D`-by-`D` channel tensor, costing `O(D^2 L)` (`short-read-long-genome-506.md`
+Sec. 3.3), so at `n = 4D` the ratio `work/(nL)` is at least
+`D^2 L/(4 D L) = D/4 → ∞`. At `n = 4D` the guard `D <= n/4` holds with
+equality and `U >= 64K` for all large `L`, since
+`U^4 ~ 4^{L+1} L/(C_U u)` grows like `4^L` while `(64K)^4` grows like
+`V^{2L}` with `4 > V^2`; on a dense truth `h <= U` the verifier is
+reached, so this is a guard-passing input. The earlier displayed chain
+`4^L/(C_U 64^4 K^4 u) >= (4/V^2)^L/(C_U 64^4 L^4 u)` is not a valid
+lower bound on `D/(nL)`: `K >= L V^{L/2}` is a *lower* bound, the
+valid upper bound is `K <= 2L V^{L/2}` (since `K = ceil(L V^{L/2})`),
+which gives `4^L/K^4 >= (4/V^2)^L/(16 L^4)` (the factor `16`), and
+`nL >= C_U 64^4 K^4 u` gives the *opposite* direction
+`D/(nL) <= D/(C_U 64^4 K^4 u)`; at `n = 4D` one has
+`D/(nL) = 1/(4L)`. The divergence conclusion rests on the `D^2 L`
+verifier term, not on `D/(nL)`.
 
 *Why.* `F*` unions over all `D = 4^L` window coordinates and needs
 a per-coordinate Bernstein exponent `min(3A^2/26, 3 n K_0/(52 D))`
@@ -332,9 +369,15 @@ randomized `#553` certificate is currently the covering one.
 
 **Remark 8.2 (Definition 3.1).** The "REFUTED for large `L`" row
 for `X6'` in composition3 is under the old Definition 3.1 (no
-verifier), via Theorem 3.3'. Under Definition P it does not apply:
-the branch emits only prefix-certified candidates, and
-`(P-sound)` is a statement about that emission. (This is the
+verifier), via Theorem 3.3'. Under Definition P it does not apply
+for the precise reason recorded by the final audit: Definition P's
+soundness threshold is per-truth, `C_0 N*(B,L,2^{-u})`, while the
+coupling in the proof of Theorem 3.3' needs the *same* `n` at the
+truth `g` and at the close truth `S_k`. Since `N*(B,L,2^{-u})` grows
+quartically in `B`, at the soundness scale for `S_k` the
+total-variation distance `n * O(L)/|S_k|` is not small, so the
+coupling does not run at the Definition-P scale. (The conclusion
+that the old refutation does not apply is correct; this is the
 final audit's Sec. 6 observation, now discharged constructively.)
 
 **Remark 8.3 (shared verifier).** `G*`'s `VERIFY_u` (spectrum
@@ -402,7 +445,7 @@ closure) are imported audited results or proved above.
 
 ## Ledger
 
-* **Question.** At `L >= 400`, is the dense branch (`#553` P17)
+* **Question.** At every `L >= 2`, is the dense branch (`#553` P17)
   `(P-complete)` on `R4` and `(P-sound)` for every truth with one
   absolute `C0` (independent of `L, B, delta, h`) in worst-case
   `O(nL)` word-RAM with an absolute constant — e.g. by keeping the

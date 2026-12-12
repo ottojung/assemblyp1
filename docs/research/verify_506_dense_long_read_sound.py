@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Finite exact checks for dense-long-read-sound-506.md (#506, X6' at L>=400).
+"""Finite exact checks for dense-long-read-sound-506.md (#506, X6' at L>=2).
 
 Standard library only. Exact integers and Fractions except block G, which is
 seeded Monte Carlo labelled corroboration only (load-bearing for nothing).
-Blocks A-F are exact finite arithmetic / exhaustive small cases.
+Blocks A-F and H-K are exact finite arithmetic / exhaustive small cases.
 """
 import itertools
 import random
@@ -69,6 +69,17 @@ def blockA():
         if L >= 2:
             check(K >= 3 or L == 2, f"K>=3 L={L}")
     check(kval(2) == 3, "K(2)=3")
+    # K >= 6L/5: direct for L <= 6, monotonicity V^7 >= (6/5)^2 for L >= 7
+    V = Fraction(3307, 3136)
+    for L in range(2, 7):
+        check(5 * kval(L) >= 6 * L, f"K>=6L/5 direct L={L}")
+    check(V ** 7 >= Fraction(6, 5) ** 2, "V^7 >= (6/5)^2")
+    # K <= 2L V^{L/2} (upper bound used in the F* work witness), exactly:
+    # K^2 * 3136^L <= 4 L^2 * 3307^L
+    for L in range(2, 201):
+        K = kval(L)
+        check(K * K * pow(3136, L) <= 4 * L * L * pow(3307, L),
+              f"K<=2L V^(L/2) L={L}")
     print("block A passed")
 
 
@@ -139,6 +150,72 @@ def blockE():
     check(4 / (V * V) == Fraction(39337984, 10936249), "4/V^2 exact value")
     check(Fraction(961, 196) > 1, "961/196>1")
     print("block E passed")
+
+
+def blockH():
+    # Separate dyadic mesh exponent a0 = ceil(log2(10^4 n2 D)).
+    # Counterexample to reusing the Bernstein exponent a = u+2L+8:
+    u, L, n2 = 3, 2, 10 ** 6
+    D = 4 ** L
+    a = u + 2 * L + 8
+    check(2 ** a < 10 ** 4 * n2 * D, "Bernstein exponent is not a mesh (counterexample)")
+    for L in range(2, 25):
+        D = 4 ** L
+        for n2 in (1, 2, 7, 100, 10 ** 4, 10 ** 6):
+            # a0 = ceil(log2(10^4 n2 D))
+            target = 10 ** 4 * n2 * D
+            a0 = (target - 1).bit_length()
+            check(2 ** a0 >= target, f"a0 definition L={L} n2={n2}")
+            check(a0 == 0 or 2 ** (a0 - 1) < target, f"a0 minimal L={L} n2={n2}")
+            # sqrt(D) 2^{-a0} <= 1/(10^4 n2) <= 1/(100 n2) = eps, i.e.
+            # 2^{2 a0} >= D (10^4 n2)^2
+            check(2 ** (2 * a0) >= D * (10 ** 4 * n2) ** 2, f"mesh rounding L={L} n2={n2}")
+            check(Fraction(1, 10 ** 4 * n2) <= Fraction(1, 100 * n2), f"mesh <= eps L={L} n2={n2}")
+    print("block H passed")
+
+
+def blockI():
+    # N* >= 1 evidence: A^{L-1}C and A^{L-1}G are primitive singleton-fibre
+    # truths with distinct rotation classes; for h = L the L-spectrum
+    # determines the rotation class for every primitive word (finite check).
+    for L in range(2, 7):
+        s1 = [0] * (L - 1) + [1]   # A...AC
+        s2 = [0] * (L - 1) + [2]   # A...AG
+        check(is_primitive(s1) and is_primitive(s2), f"N*: primitive L={L}")
+        check(canon(s1) != canon(s2), f"N*: distinct classes L={L}")
+        groups = {}
+        for w in itertools.product(range(4), repeat=L):
+            groups.setdefault(tuple(sorted(spectrum(list(w), L).items())), set()).add(canon(w))
+        check(len(groups[tuple(sorted(spectrum(s1, L).items()))]) == 1, f"N*: singleton s1 L={L}")
+        check(len(groups[tuple(sorted(spectrum(s2, L).items()))]) == 1, f"N*: singleton s2 L={L}")
+        # B = L singleton prefix: every primitive h=L truth has a unique class
+        for rep in itertools.product(range(4), repeat=L):
+            if is_primitive(list(rep)):
+                check(len(groups[tuple(sorted(spectrum(list(rep), L).items()))]) == 1,
+                      f"B=L singleton prefix L={L}")
+    print("block I passed")
+
+
+def blockJ():
+    # F* work witness: K <= 2L V^{L/2} gives 4^L/K^4 >= (4/V^2)^L/(16 L^4);
+    # the direction of D/(nL) at n = 4D is 1/(4L), not the displayed ratio.
+    V = Fraction(3307, 3136)
+    CU = 2 ** 13
+    for L in range(2, 80):
+        K = kval(L)
+        D = 4 ** L
+        check(Fraction(D, K ** 4) >= Fraction(4, V * V) ** L / (16 * L ** 4),
+              f"4^L/K^4 >= (4/V^2)^L/(16L^4) L={L}")
+        # n = 4D is guard-admissible in the D guard (D <= n/4 tight)
+        n = 4 * D
+        check(D <= n // 4, f"D<=n/4 at n=4D L={L}")
+        # direction: nL >= C_U 64^4 K^4 u  =>  D/(nL) <= D/(C_U 64^4 K^4 u)
+        for u in (3, 5):
+            if n * L >= CU * 64 ** 4 * K ** 4 * u:
+                check(Fraction(D, n * L) <= Fraction(D, CU * 64 ** 4 * K ** 4 * u),
+                      f"direction D/(nL) L={L}")
+                check(Fraction(D, n * L) == Fraction(1, 4 * L), f"D/(nL)=1/(4L) L={L}")
+    print("block J passed")
 
 
 # ---------- block F: exhaustive small cases ----------
@@ -281,6 +358,7 @@ def blockG():
 
 def main():
     blockA(); blockB(); blockC(); blockD(); blockE(); blockF(); blockG()
+    blockH(); blockI(); blockJ()
     print(f"dense-long-read soundness checks passed ({CHECKS} checks)")
 
 
