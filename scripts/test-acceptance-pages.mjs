@@ -54,12 +54,13 @@ after(async () => {
 async function withSite(t, change) {
   const files = new Map([...Object.values(site), ...downloads].map(([path, type, body]) => [path, { type, body }]))
   change?.(files)
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     const file = files.get(new URL(req.url, 'http://localhost').pathname)
     if (!file) {
       res.writeHead(404).end()
       return
     }
+    await file.beforeSend?.()
     res.writeHead(200, { 'Content-Type': file.type }).end(file.body)
   })
   await new Promise((resolve, reject) => {
@@ -79,6 +80,32 @@ test('accepts the published paper, entry pages and deck assets from the build', 
   const result = await checkSite(await withSite(t))
   assert.match(result.stdout, /deck assets match the Pages artifact.*10 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
+})
+
+test('checks later assets while an earlier download is still pending', async (t) => {
+  const lateAsset = Promise.withResolvers()
+  let rootSent = false
+  let lateAssetRequestedBeforeRoot = false
+  const base = await withSite(t, files => {
+    files.get('/assemblyp1/').beforeSend = async () => {
+      // A fallback lets a checker with a batch barrier finish so the assertion
+      // below reports the ordering error instead of waiting for a global timeout.
+      let timer
+      try {
+        await Promise.race([lateAsset.promise, new Promise(resolve => { timer = setTimeout(resolve, 4000) })])
+      } finally {
+        clearTimeout(timer)
+      }
+      rootSent = true
+    }
+    files.get('/assemblyp1/programmers/assets/math/KaTeX.woff2').beforeSend = () => {
+      lateAssetRequestedBeforeRoot = !rootSent
+      lateAsset.resolve()
+    }
+  })
+  const result = await checkSite(base)
+  assert.match(result.stdout, /acceptance: ALL PASS/)
+  assert.ok(lateAssetRequestedBeforeRoot, 'a slow first request held up later assets')
 })
 
 test('rejects an outdated lazy presenter bundle even when every entry page matches', async (t) => {
