@@ -1,7 +1,7 @@
 # The `B = L` length guard for `L < h < 2L`: a conditional weak guard off an explicit exceptional class, that class is realisable, the small-`L` case repaired unconditionally (#506 milestone 2) — repaired after audit `b6abac8c`
 
 Status: **research note, repaired after the independent audit at `b6abac8c`
-(audit branch `research/506-s49-g3audit-20261212`).** Session 49, 2026-12-12,
+(audit branch `research/506-s49-g3audit-20261212`); the repair was independently re-audited at `94d9b6d6` (branch `research/506-s49-g3reaudit-20261212`): sound as a conditional restatement, with two true proof omissions repaired there (Proposition 3.3's non-primitive `g` case; Proposition 5.1's `u=3` union step via the pair's exact variance); `(GUARD)` for `L < h < 2L` stays OPEN.** Session 49, 2026-12-12,
 branch `research/506-s49-g3fix-20261212`, based on
 `origin/research/506-s49-guard3-20261212` at `09539502` (which is based on
 `origin/optimal-noisy` at `f5e762c6`); history is not rewritten. Exactly
