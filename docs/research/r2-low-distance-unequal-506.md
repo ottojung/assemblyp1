@@ -1,6 +1,11 @@
 # R2 low-distance band, unequal lengths: a counterexample family to uniform `(LOW-D)`, and the sharp `1/(Lh^2)` order for `F_L` mismatch (#506 milestone 2, `L >= 400`)
 
-Status: **research note, partial result**, session 49, 2026-12-12, branch
+Status: **research note, partial result**; independently audited in
+[r2-low-distance-unequal-audit-506.md](r2-low-distance-unequal-audit-506.md)
+(all items pass; one proof repair: the displayed step `(3/10)Vt^2` in
+Lemma 4.3 is wrong, the exact factor is `3/5`, but the lemma's constant
+`1/8` holds by the audit's unrestricted optimisation, and Theorem 4.4's
+`49/43200` stands). Session 49, 2026-12-12, branch
 `research/506-s49-lowdun-20261212`, based on `origin/optimal-noisy` at
 `d930849` (newest tip pulled; it already contains the closure note, its
 audit, and the tier-B retune merged by PR #587). No Lean formalization, no
