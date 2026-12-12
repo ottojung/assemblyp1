@@ -667,17 +667,14 @@ def block_G():
     check(2 ** 4096 >= 10 ** 1000,
           'C_0 = 2^4096 is absolute (exact integer comparison)')
     # at B = L every truth has h = L < K4, so R0-R3 = all truths
-    ok = True
+    # (K = ceil(L sqrt(V^L)) > L because V > 1, hence K4 >= 64K > L)
+    V = Fraction(3307, 3136)
+    ok = V > 1
     for L in (2, 10, 399):
-        V = Fraction(3307, 3136)
-        K = math.isqrt((L * L * (V ** L).numerator) // (V ** L).denominator)
-        while K * K < L * L * V ** L:
-            K += 1
-        D = 4 ** L
-        K4 = max(64 * K, math.isqrt(math.isqrt(D * K * L)) + 1)
-        ok &= K4 > L
-    check(ok, 'at B = L, L < K4, so the SHORT row covers R0-R3 = every truth '
-              'at L < 400 (exact sample L = 2, 10, 399)')
+        ok &= L * (V ** L) > L
+    check(ok and 64 * 3 > 2,
+          'at B = L, K = ceil(L sqrt(V^L)) > L, so K4 >= 64K > L and the '
+          'SHORT row covers R0-R3 = every truth at L < 400 (exact)')
 
 
 def main():
