@@ -172,8 +172,8 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 CI runs Chromium acceptance before uploading the assembled Pages artifact.
 The suite follows the portal link to the biologists’ presenter view and checks
 that each slide visibly renders the complete speaker note from its source
-Markdown. It checks that the arrow keys advance to the second note and return
-to the first, and that the second note survives reloading its presenter URL.
+Markdown while navigating through the whole deck in both directions. It also
+checks that the second note survives reloading its presenter URL.
 On deployment builds it checks the served PDF and ZIP against the Documents
 job's checksums and verifies that the record names the commit being deployed.
 After deployment, CI repeats the revision and checksum checks against the
