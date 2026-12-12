@@ -266,7 +266,7 @@ async function browserChecks(base, driverUrl) {
     }
     return json.value
   }
-  const sh = (script) => call('POST', `/session/${sid}/execute/sync`, { script, args: [] })
+  const sh = (script, args = []) => call('POST', `/session/${sid}/execute/sync`, { script, args })
   const key = async (value) => {
     await call('POST', `/session/${sid}/actions`, {
       actions: [{ type: 'key', id: 'kb', actions: [{ type: 'keyDown', value }, { type: 'keyUp', value }] }],
@@ -333,23 +333,19 @@ async function browserChecks(base, driverUrl) {
     return null
   }
 
-  function presenterNote() {
-    return sh(String.raw`
+  function waitForPresenterNote(slide, notes) {
+    return waitFor(() => sh(String.raw`
+      const [slide, total, expected] = arguments
       const counter = document.querySelector('[aria-label="Slide number"]')
       const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
       const note = document.querySelector('.slidev-note')
-      if (!match || !note?.getClientRects().length) return null
-      const text = note.innerText.trim()
-      if (!text || /^No notes\b/.test(text)) return null
-      return { current: Number(match[1]), total: Number(match[2]), text }
-    `)
-  }
-
-  function waitForPresenterNote(slide, acceptsText) {
-    return waitFor(async () => {
-      const note = await presenterNote()
-      return note?.current === slide && acceptsText(note.text) ? note : null
-    }, 5000)
+      // Slidev omits the counter on the cover.
+      const normalize = text => text.replace(/\s+/g, ' ').trim()
+      if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) return false
+      if (!note?.getClientRects().length || !note.innerText.trim()) return false
+      const expectedNote = new DOMParser().parseFromString(expected, 'text/html')
+      return normalize(note.textContent) === normalize(expectedNote.body.textContent)
+    `, [slide, notes.length, notes[slide - 1]]), 5000)
   }
 
   async function checkPreview() {
@@ -530,30 +526,24 @@ async function browserChecks(base, driverUrl) {
       const ptitle = await sh('return document.title')
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
       if (label === 'biologists') {
-        // Slidev renders no slide counter on the cover.
-        const firstNote = await waitFor(visibleNote, 5000)
-        check('deck biologists: first speaker note is visible in presenter mode', Boolean(firstNote))
+        const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
+        const notes = loadBiologistsNotes()
+        check('deck biologists: first speaker note matches the deck source',
+          Boolean(await waitForPresenterNote(1, notes)))
         await goto(`${base}${path}#/presenter/2`, 0)
-        const secondNote = await waitForPresenterNote(2, text => text !== firstNote)
-        check('deck biologists: second speaker note is visible and distinct', Boolean(secondNote))
+        check('deck biologists: second speaker note matches the deck source',
+          Boolean(await waitForPresenterNote(2, notes)))
         await call('POST', `/session/${sid}/refresh`, {})
         check('deck biologists: presenter deep link retains its note after reload',
-          Boolean(secondNote && await waitForPresenterNote(2, text => text === secondNote.text)))
+          Boolean(await waitForPresenterNote(2, notes)))
 
-        const total = secondNote?.total
-        const validCounter = Number.isSafeInteger(total) && total >= 2
-        check('deck biologists: presenter exposes the deck length', validCounter, String(total))
-        const missingNotes = []
-        let previousNote = secondNote?.text
-        for (let slide = 3; validCounter && slide <= total; slide += 1) {
+        const unmatchedNotes = []
+        for (let slide = 3; slide <= notes.length; slide += 1) {
           await goto(`${base}${path}#/presenter/${slide}`, 0)
-          const note = await waitForPresenterNote(slide, text => text !== previousNote)
-          if (note) previousNote = note.text
-          else missingNotes.push(slide)
+          if (!await waitForPresenterNote(slide, notes)) unmatchedNotes.push(slide)
         }
-        check('deck biologists: remaining slides show a changed speaker note',
-          validCounter && missingNotes.length === 0,
-          missingNotes.length ? `slides ${missingNotes.join(', ')}` : '')
+        check('deck biologists: remaining speaker notes match the deck source',
+          unmatchedNotes.length === 0, unmatchedNotes.length ? `slides ${unmatchedNotes.join(', ')}` : '')
       }
       const pfailed = await failedResources()
       check(`deck ${label}: presenter mode no failed resources`, pfailed.length === 0, JSON.stringify(pfailed.slice(0, 4)))
