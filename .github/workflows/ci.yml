@@ -11,13 +11,12 @@ permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   research-docs:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-research-docs-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - name: Preserve the owner-approved abstract
@@ -110,10 +109,24 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.ref }}
+      # Let kernel replay finish on main while newer revisions queue.
+      cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
     env:
       LEAN_NUM_THREADS: 1
     steps:
       - uses: actions/checkout@v4
+
+      - name: Fingerprint the Lean build inputs
+        id: lean-inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Include file names and module layout as well as source contents.
+          digest=$(git ls-tree -z --full-tree HEAD -- \
+            AssemblyP1 AssemblyP1.lean lakefile.lean lake-manifest.json lean-toolchain | sha256sum)
+          printf 'digest=%s\n' "${digest%% *}" >> "$GITHUB_OUTPUT"
 
       # Reuse the Mathlib sources and its downloaded binary cache between runs.
       - name: Restore Mathlib packages and cache
@@ -130,7 +143,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .lake/build
-          key: lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-full-${{ github.sha }}
+          key: lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-full-inputs-${{ steps.lean-inputs.outputs.digest }}
           restore-keys: |
             lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-full-
             lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-seed-
@@ -156,7 +169,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .lake/build
-          key: lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-seed-${{ github.sha }}
+          key: lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-seed-inputs-${{ steps.lean-inputs.outputs.digest }}
 
       - name: Runner diagnostics and swap
         run: |
@@ -222,10 +235,11 @@ jobs:
           lake env lean -DautoImplicit=false -DwarningAsError=true "$RUNNER_TEMP/manuscript-proof-links.lean"
 
       - name: Save full compiled Lean cache
+        if: steps.compiled-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: .lake/build
-          key: lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-full-${{ github.sha }}
+          key: ${{ steps.compiled-cache.outputs.cache-primary-key }}
 
       # Lean 4.34 infers "Assemblyp1" from the lower-case package name
       # when no argument is passed; our actual module prefix is "AssemblyP1".
