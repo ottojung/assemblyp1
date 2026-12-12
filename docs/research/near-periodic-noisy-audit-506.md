@@ -296,8 +296,10 @@ Theorem C (a different route) unchanged. The residual classes stay open.
 **Composition change.** The only change is the consensus block
 $16Ls\to64Ls$. The total reads are
 $314Ls$ (selection, $14000\sqrt L\,s\le314Ls$ for $L\ge2000$) $+s$
-(seeds) $+64Ls\le379Ls\le384Ls$, so $384$ is a valid bound (the old total
-$350$ came from the same selection budget plus $16Ls$). $c_q$:
+(seeds) $+64Ls\le379Ls\le384Ls$, so $384$ is a valid bound. (The old
+budget was $350Ls$ with a $16Ls$ consensus block; the naive replacement
+$350-16+64=398$ is avoided because the selection bound $314Ls$ is tighter
+than the old $334Ls$ allowance.) $c_q$:
 $384/10^{-8}=3.84\times10^{10}$ (old $350/10^{-8}=3.5\times10^{10}$).
 `VERIFY_u`, tag 6 and $O(nL)$ are unchanged: the certificate is the same
 tag-6 structural one ($V$ repeated with one position changed), accepted
