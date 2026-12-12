@@ -91,7 +91,8 @@ def check_A():
         assert all(S[i] == S[(i + L) % h] for i in range(h))
         assert not prim(S) and not prim(g)
     print("[ok] [A] triangular identity exhaustive binary N=8 L=5; periodic "
-          "all-zero instances Delta=0, W=0, S_{i+L}=S_i, period d (exact)")
+          "all-zero instances Delta=0, same-lag entry (0,0) checked directly, "
+          "W=0, S_{i+L}=S_i, period d (exact)")
 
 
 def check_B():
@@ -150,6 +151,31 @@ def check_C():
     assert window_K(S0, 4) == 4
     assert sum(1 for i in range(8) if S0[i] != S0[(i + 4) % 8]) == 6
     assert (4 * S0.count(0)) % 8 != 0
+    # Audit R-S3 run-count diagnostic: S=00001111, L=4, mu=(2,2) (integer).
+    # Cyclic window-count runs are 8 with #mu-runs=2, #nonmu-runs=6 and
+    # adjacent non-mu runs, refuting the old "strictly alternate" sentence;
+    # the refined #mu-runs <= #nonmu-runs gives b=8 <= K_def=24.
+    S1 = [0, 0, 0, 0, 1, 1, 1, 1]
+    assert (4 * S1.count(0)) % 8 == 0 and (4 * S1.count(1)) % 8 == 0
+    vecs1 = []
+    for R in range(8):
+        c0 = sum(1 for i in range(R, R + 4) if S1[i % 8] == 0)
+        vecs1.append((c0, 4 - c0))
+    runs1 = []
+    for v in vecs1:
+        if not runs1 or runs1[-1] != v:
+            runs1.append(v)
+    if len(runs1) > 1 and runs1[0] == runs1[-1]:
+        runs1.pop()
+    n_mu1 = runs1.count((2, 2))
+    n_nonmu1 = len(runs1) - n_mu1
+    assert (n_mu1, n_nonmu1) == (2, 6) and n_mu1 <= n_nonmu1
+    assert any(runs1[i] != (2, 2) and runs1[(i + 1) % len(runs1)] != (2, 2)
+               for i in range(len(runs1)))
+    b1 = sum(1 for i in range(8) if S1[i] != S1[(i + 4) % 8])
+    K1 = window_K(S1, 4)
+    assert b1 == 8 and K1 == 24 and b1 <= int(K1)
+    assert b1 == len(runs1) <= 2 * n_nonmu1
     total = 0
     for (h, L) in [(8, 4), (6, 4), (9, 6), (8, 6)]:
         d = gcd(L, h)
@@ -171,6 +197,9 @@ def check_C():
     print(f"[ok] [C] defect bound b<=K_def (mu integer), K_def even, b!=1, "
           f"orbit transitions 0-or->=2 on filtered exhaustive binary words "
           f"({total} words; exact); fractional-mu counterexample b=6>K=4 recorded")
+    print(f"    NUMERIC-INT run-count diagnostic: S=00001111 L=4 mu=(2,2) runs={runs1} "
+          f"#mu-runs=2 #nonmu-runs=6 (adjacent non-mu runs; 'strictly alternate' "
+          f"false, refined #mu<=#nonmu gives b=8<=Kdef=24) (exact)")
 
 
 def check_D():
@@ -239,8 +268,8 @@ def check_D():
     assert Fraction(Gb[10], L1b) == 5 - ub[9] == 4
     assert Fraction(Tb[10], h1b) == 4
     print("[ok] [D] grouped total sums under PER + e=1 M_d=0/K_d=diag on "
-          "periodic instances; nontrivial e=1 matrix instance of "
-          "K^g_d=diag(k)-Sum_{r<d}M_r (exact)")
+          "periodic instances; nontrivial e=1 matrix instance (tracked "
+          "(0,0) entry) of K^g_d=diag(k)-Sum_{r<d}M_r (exact)")
 
 
 def check_E():
@@ -248,10 +277,31 @@ def check_E():
     # D_int <= b/h1 bound needs 9*sqrt(L)/(980*h1) <= 1  <=> 81*L <= 960400*h1^2.
     # BND threshold: T <= floor(960400*10^9/(27*588490)) using (1+1/L1)^4>1.
     coeff = Fraction(960400 * 10**9, 27 * 588490)
+    assert coeff == Fraction(1960000000000, 32427)
     Tstar = coeff.numerator // coeff.denominator
     print(f"    NUMERIC-INT e1 BND-T coefficient floor T*={Tstar} "
           f"(coeff={coeff}) (exact)")
     assert Tstar > 60000000
+    assert Tstar == 60443457 and Fraction(0) <= coeff - Tstar < 1
+    # Audit R-S4a: exact T -> C -> L conversion, exponent arithmetic only.
+    # T_B^max=(7+C)/3 with C=ceil(log2(16L)); T>Tstar iff C>=3*Tstar-6.
+    C0 = 3 * Tstar - 7 + 1
+    assert C0 == 181330365
+    for C in range(C0 - 3, C0 + 4):
+        assert (Fraction(7 + C, 3) > Tstar) == (C >= C0)
+    # L=2^k => C=k+4 exactly (16L=2^(k+4)); no huge integer constructed.
+    def T_le(k):
+        return Fraction(7 + k + 4, 3) <= Tstar
+    assert T_le(181330360) and not T_le(181330361)
+    assert T_le(181330300) and 181330300 > 181330260  # diagnostic vs old exponent
+    # Boundary: L=2^k (k=181330360) gives C=k+4, T=Tstar (closed);
+    # L=2^k+1 gives 2^(k+4) < 16L <= 2^(k+5) (since 16<=2^(k+4)), C=k+5, T>Tstar.
+    k_b = 181330360
+    assert Fraction(7 + (k_b + 4), 3) == Tstar
+    assert k_b + 4 >= 4 and Fraction(7 + (k_b + 5), 3) > Tstar
+    print(f"    NUMERIC-INT conversion diagnostic: T>{Tstar} iff C>={C0} iff "
+          f"L>2^181330360 (exponent arithmetic); L=2^181330300 (>2^181330260) "
+          f"has C=181330304, T=60443437<={Tstar} (exact)")
     # 81*L <= 960400*h1^2  <=>  d <= 960400*(L1+1)^2/(81*L1) for e=1; sample checks.
     for (d, L1) in [(10, 4001), (100, 60), (10**7, 100)]:
         h1 = L1 + 1
@@ -262,8 +312,9 @@ def check_E():
     # gamma bound squared form: K_def < 9*sqrt(L)/980  <=>  K_def^2 < 81*L/960400.
     for L in [11857, 2000010]:
         assert (Fraction(9, 980) ** 2 * L) == Fraction(81 * L, 960400)
-    print("[ok] [E] e=1 thresholds: 81L<=960400 h1^2 form, BND T* floor, "
-          "gamma squared form (exact Fractions)")
+    print("[ok] [E] e=1 thresholds: 81L<=960400 h1^2 form, BND T* floor "
+          "60443457 asserted, conversion T>60443457 iff C>=181330365 iff "
+          "L>2^181330360, gamma squared form (exact Fractions)")
 
 
 def Wclass(L, g0, r):
@@ -387,6 +438,41 @@ def check_F():
     bnd_lhs = mmax * mmax * d * h1 * h1 * 10**9
     bnd_rhs = Fraction(588490, 3) * TBmax * L1 ** 3
     assert bnd_lhs < bnd_rhs
+    assert TBmax == Fraction(32, 3) and c == 25
+    # Audit R-S5 diagnostics (expected failures of unlisted word identities).
+    # (i) DEF(a) even-integrality is word-level: matrix-level Kdef is not an
+    # integer (DEF(e) squared form does hold at matrix level).
+    assert Kdef == Fraction(400000, 66667) and Kdef.denominator != 1
+    assert Kdef * Kdef < Fraction(81 * L, 960400)
+    # (ii) Exact Phi ratios vs kappa*cap (cap=6125L/h^4 modulo (I-ln2)).
+    # Phi_BND at |Delta|=mmax/(L1*h): (g/2)^2/[8+(2/3)g] = g^2/[32+(8/3)g].
+    cap = Fraction(6125 * L, h ** 4)
+    kappa = Fraction(1, 10 ** 9)
+    gamma_gap = Fraction(mmax, L1 * h)
+    PhiBND_exact = gamma_gap * gamma_gap / (32 + Fraction(8, 3) * gamma_gap)
+    ratio_bnd_exact = (PhiBND_exact / TBmax) / (kappa * cap)
+    assert ratio_bnd_exact == Fraction(50002250033750168750000,
+                                       522682346823685099956541)
+    assert ratio_bnd_exact < 1
+    # Actual-gamma untruncated letter ratio (distinct from (LET) inequality,
+    # which uses the lower bound gamma_Let>=98/(225L) via (I-W)).
+    PhiLet_untr = gamma * gamma / (L * L * (1 + 3 * gamma))
+    ratio_let_untr = PhiLet_untr / (kappa * cap)
+    assert ratio_let_untr == Fraction(
+        1284563403619045615206400000000000,
+        576027556290320357390857951622427)
+    assert ratio_let_untr > 1
+    # (iii) Word symmetry / SL transpose fails under rho-extension at t=10:
+    # rho(L-10)=20, Cg_20 != Cg_10 (Cg_10 symmetric), eps_10(0,0) != 0.
+    assert ((L - 10 - 1) % g0) + 1 == 20
+    assert G[20] != G[10]
+    assert all(Kg_mats[10][a][b] == Kg_mats[10][b][a]
+               for a in range(4) for b in range(4))
+    assert Kg_mats[20] != Kg_mats[10]
+    eps10_00 = Fraction(T[10], h) - Fraction(G[10], L)
+    delta_Lm10_00 = Fraction(T[20], h) - Fraction(G[20], L)
+    assert eps10_00 == Fraction(1, 200004000015) and delta_Lm10_00 == 0
+    assert eps10_00 != delta_Lm10_00
     # Lag-period primitivity shadow: no shift 1..19 fixes K^S sequence (cyclic
     # mod g0), and K^S_20 != diag(k).
     seq = [Ks_mats[r] for r in range(1, 21)]  # index r-1
@@ -398,9 +484,18 @@ def check_F():
     print(f"    NUMERIC-INT matrix instance: d={d} L1={L1} h1={h1} L={L} h={h} "
           f"mmax={mmax} Sw={Sw} Kdef={Kdef} P=Qb=2 gamma^2<1/(62500L) (exact)")
     print(f"    NUMERIC-INT LET ratio<1 and BND fail (m=2, TBmax={TBmax}) (exact)")
+    print(f"    NUMERIC-INT exact ratios vs kappa*cap: Phi_BND(exact)/TBmax "
+          f"ratio={ratio_bnd_exact} <1; Phi_Let^untr(actual gamma) "
+          f"ratio={ratio_let_untr} >1 (diagnostic: (LET) inequality uses "
+          f"gamma lower bound)")
+    print(f"    NUMERIC-INT scope diagnostics: symmetry/SL under rho-extension "
+          f"fails at t=10 (Cg_20!=Cg_10, eps_10(0,0)={eps10_00} != "
+          f"delta_{{L-10}}(0,0)={delta_Lm10_00}); matrix Kdef={Kdef} "
+          f"non-integer (DEF(a) word-level)")
     print("[ok] [F] matrix-level obstruction instance: PER/grouped/S1/margins/"
           "nonneg, mmax=2 tiny, u=0 for r<=8, gamma-small (Var), defect "
-          "b=2<=Kdef, LET+BND fail, lag-period shadow primitive (exact finite)")
+          "b=2<=Kdef at matrix level (DEF(b)(e)(f)), LET inequality+BND fail, "
+          "lag-period shadow primitive, scope diagnostics recorded (exact finite)")
 
 
 def check_G():
