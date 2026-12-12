@@ -79,6 +79,11 @@ def constants():
     require(125 * 2 ** 200 <= 2 ** 208, "[B] 125*2^200 <= 2^208 (exact)")
     require(2 ** 29 * 10 ** 8 <= 2 ** 56,
             "[B] guard completeness constant: 2^29*10^8 <= 2^56 (exact)")
+    require(Fraction(4, 3) * 2 ** 29 * 10 ** 8 <= 2 ** 56,
+            "[B] guard completeness with (4/3) shift: (4/3)*2^29*10^8 <= 2^56 (exact)")
+    require(2 ** 208 >= 37334 * 10 ** 8,
+            "[B] composite slice threshold: 2^208*10^-8 >= 37334 (exact)")
+    require(2 ** 8 >= 5, "[B] 2^208 >= 5*2^200 exponent-shift absorption (exact)")
     require(125 * 3 * 10 ** 13 <= 4 * 10 ** 15,
             "[B] slice selector: 125*3e13 <= 4e15 (exact)")
     require(4 * 10 ** 5 * 10 ** 8 <= 4 * 10 ** 15,
