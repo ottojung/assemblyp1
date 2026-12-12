@@ -207,8 +207,9 @@ log2(2h^2 q1/(27L)) <= -(183/2000)L + log2 L + (273/40 + 1 - log2 3) <= -11,
 log2(m h p_ma/(27L)) <= -(29/125)L + 2 log2 L + (6 + 8/5 - log2 3) <= -11,
 ```
 
-for `L>=400`, matching the audit's constants `6.24` and `6.34`
-(`273/40+1-log2 3 = 6.24...`, `6+8/5-log2 3 = 6.34...`); the endpoints
+for `L>=400`, matching the audit's constants `6.24` and `6.015`
+(`273/40+1-log2 3 = 6.24...`, `6+8/5-log2 3 = 6.015...`; the `6.34`
+printed earlier is loose but still valid); the endpoints
 at `L=400` still hold with the old displayed constants
 (`-20.8 <= -11`, `-68.2 <= -11`), so no conclusion moves. The verifier
 now checks the exact integer forms
@@ -280,7 +281,7 @@ Fix tier-B parameters: `k_L = ceil(23L/100)`, `p = 29/300`,
 `L >= 410`, `m(L) q2(L) <= 2^{-9}`.
 
 *Proof.* Let `k' = k_L+1` (first index of the tail), `alpha' = k'/L`.
-Then `alpha' > 23/100 + 1/L` (since `ceil(x)>x`) and, for `L>=410`,
+Then `alpha' >= 23/100 + 1/L` (since `ceil(x)>=x`; equality is possible when `23L/100` is an integer) and, for `L>=410`,
 `alpha' <= 23/100 + 2/L <= 23/100+2/410 < 24/100`; also
 `alpha'(1-alpha') > (23/100)(76/100) = 437/2500`.
 
@@ -696,12 +697,13 @@ checking all `L-1` lags naively costs `Theta(nL^2)`. Summing over all
 lags with weight `1` collapses to `(#C choose 2)`-type statistics,
 computable in `O(nL)` but with variance `Theta(L^3)` (noise alone puts
 `~L/60` letters `C` in a read, `Theta(L^2)` pairs), so the
-`Theta(1/h)` mean signal at a single lag is drowned (signal-to-noise
-per read `Theta(1/(L^3 h^2))`); enumerating the pairs of a read costs
+`Theta(1/h)` mean signal at a single lag is drowned (the heuristic
+signal-to-noise figure per read is `Theta(1/(L^3 h^2))`; it is a
+heuristic, not an exact computation); enumerating the pairs of a read costs
 expected `Theta(L^2)` under `F_L` itself, so a budgeted `O(nL)`
 pair-enumeration verifier abstains with probability `->1` as
-`L->infinity` (by Chernoff `#C>=L/30` w.h.p., giving `>=L^2/1800` pairs
-per read). FFT autocorrelation computes all lags in `O(L log L)` per
+`L->infinity` (by the Chernoff lower tail `#C>=L/100` w.h.p. under
+`F_L`, where `E #C = L/60 + 14/15`, giving `Theta(L^2)` pairs per read). FFT autocorrelation computes all lags in `O(L log L)` per
 read, which is not `O(nL)` (the `log L` factor is unbounded). No
 `O(nL)` all-lag verifier is known; a randomized sketch would have to
 be formalised as a Definition-V verifier with completeness/soundness

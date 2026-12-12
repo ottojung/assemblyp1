@@ -186,10 +186,8 @@ for L in (27, 50, 400):
             d, pair = a + 1, ("T", "C")
         else:
             d, pair = b + 2, ("C", "G")
-        check(lagcount(S, pair[0], pair[1], d) != lagcount(T, pair[0], pair[1], d)
-              or lagcount(S, pair[0], pair[1], d) * 2 != lagcount(T, pair[0], pair[1], d),
+        check(lagcount(S, pair[0], pair[1], d) != lagcount(T, pair[0], pair[1], d),
               f"m=1 lag separation L={L} a={a}")
-    check(True, f"m=1 loop done L={L}")
 
 
 def blockm(aa, bb):
@@ -276,4 +274,5 @@ for L, N in ((20, 600), (30, 600)):
     print(f"  MC L={L} run-swap: KL~{kl:.4f}, Chat~{best:.5f} (C*L^2~{best*L*L:.2f})")
     check(kl > 0 and best > 0, f"MC sanity L={L}")
 
-print(f"r2-low-distance-final checks passed ({CHECKS} exact checks + labelled Monte Carlo)")
+print(f"r2-low-distance-final checks passed ({CHECKS - 2} exact checks"
+      f" + 2 labelled Monte Carlo sanity checks)")

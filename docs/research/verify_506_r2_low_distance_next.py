@@ -128,7 +128,7 @@ budget(F(1, 10), 2, F(8), 400, 10, "A mq2")
 # log2(m h p_ma/(27L)) <= -(29/125)L + 2log2 L + (6 + 8/5 - log2 3)
 # Endpoint at L=400, raised to clear denominators (exact integers):
 check(F(800, 3) ** 40 * 2 ** 273 <= 2 ** 1024, "A preseed/(27L) endpoint (sharp Kguard)")
-check((20 * 400 ** 2) ** 5 * 2 ** 8 <= 2 ** 409, "A mis/(27L) endpoint (sharp Kguard)")
+check(400 ** 10 <= 3 ** 5 * 2 ** 371, "A mis/(27L) endpoint (sharp Kguard, exact form)")
 budget(F(29, 125), 3, F(58, 5), 400, 10, "A M2")
 budget(F(263, 2000), 1, F(353, 40), 400, 1, "A hq1")
 budget(F(1868, 175), 1, F(2), 400, 10, "A J union")
