@@ -7,6 +7,7 @@ import AssemblyP1.StatisticalFano
 import AssemblyP1.Noisy5TwoDefectLower
 import AssemblyP1.Noisy5SameLengthSeparation
 import AssemblyP1.Noisy5LowerBoundAssembly
+import AssemblyP1.Noisy5BLUpperConcentration
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1434,3 +1435,17 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5LowerBoundAssembly.Nstar5_NstarLB_le
 #print axioms AssemblyP1.Noisy5LowerBoundAssembly.deterministic_NstarLB_le
 #print axioms AssemblyP1.Noisy5LowerBoundAssembly.lengthBlind_NstarLB_le
+
+-- #506 milestone 3 (upper-bound side, concentration assembly): B = L
+-- Bernstein numeric core, query count, threshold, rounding, union bound.
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.channel_expect_score
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.channel_expect_score_sq
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.M5R_abs_le
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.eight_bernCB_le
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.Qcnt_le
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.log_twoQ_le
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.threshold_suffices
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.frontEst_correct
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.ceil_14000_le
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.eventProb_exists_le
+#print axioms AssemblyP1.Noisy5BLUpperConcentration.simultaneous_success_of_per_query
