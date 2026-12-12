@@ -75,8 +75,9 @@ class PublishTests(unittest.TestCase):
         for filename in ("main.pdf", SOURCE, RECORD):
             (self.build / filename).write_text(f"Fixture {filename}\n")
         self.git("init", "-q")
-        self.git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                 "-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "Build")
+        self.git("config", "user.name", "Fixture")
+        self.git("config", "user.email", "fixture@example.invalid")
+        self.git("-c", "commit.gpgsign=false", "commit", "--allow-empty", "-qm", "Build")
         self.git("-c", "tag.gpgSign=false", "tag", "-a", TAG, "-m", "Edition")
         self.git("remote", "add", "origin", str(self.root))
         self.commit = self.git("rev-parse", "HEAD").strip()
