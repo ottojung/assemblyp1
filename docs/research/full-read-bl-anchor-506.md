@@ -102,9 +102,10 @@ through `K`. `N*(L,L,delta)` satisfies
   non-default outputs; full `(P-sound)` against `|S| > L` is open.
 - **Theorem V (§4, proved here).** The tag `ANCHOR = 11` extends the shared
   `VERIFY_u` (precedent: the `SHORT` tag) and is fixed, deterministic and
-  worst-case `O(nL)` on every input. The anchor branch emits tag-11
-  certificates accepted under its promise, so its `(P-complete)` clause is a
-  verified-certificate clause on the slice `|S| = L`.
+  worst-case `O(nL)` on every input. The anchor branch's `(P-complete)` clause
+  holds on the slice `|S| = L`. Tag 11 is **not** `(P-sound)`, even on that
+  slice: verifier acceptance is not soundness (`VERIFY_u` assumes none), and
+  slice `(P-sound)` is explicitly open.
 - **Map and fastest methods (§5, assembled).** The exact remaining open
   class of `X10'` at `B = L` is formula (O): `H_10` minus the union of the
   `SHORT` range, `H_V union H_ACAG^bal`, `NP1-home`, the pair-list classes,
@@ -333,17 +334,25 @@ headers first:
    `gap = 2891/6000` (exact compare).
 
 **Theorem V (proved here).** *`check_ANCHOR` is fixed, deterministic and
-worst-case `O(nL)` on every input; the anchor branch emits tag-11 pairs
-accepted under its promise; hence its `(P-complete)` clause of Theorem A is
-a verified-certificate clause on the slice `|S| = L`.*
+worst-case `O(nL)` on every input. On the promise `A_dag` with `|S| = L`,
+the anchor branch emits tag-11 pairs accepted by `check_ANCHOR` with
+probability `>= 1 - 2^-u` (the `(P-complete)` clause). It is **not**
+`(P-sound)`: acceptance certifies only the checks of items 1-4, not that
+`g` is a rotation of `S`. `(P-sound)` on the slice `|S| = L` is **open**;
+so is full `(P-sound)` against `|S| > L`.*
 
 *Proof.* Work: steps 1-3 are `O(L)`; step 4 is one deterministic pass
 `O(nL)`; `|g| L <= 3nL` under the envelope `n >= L` as in shared-verify
 Theorem 2.2 (exact §6). Acceptance on the promise follows Theorem A: on the
 good event the recompute matches and margins concentrate above `n*gap/2`
-(Hoeffding, absorbed in the vote budget). Slice transfer is the
-multiplexer argument of shared-verify Corollary 3.2 (fixed tag, same run
-event). Full `(P-sound)` against `|S| > L` is open (window-law expectations
+(the `gap^2/8` bound of §3). Slice transfer is the multiplexer argument of
+shared-verify Corollary 3.2 (fixed tag, same run event).
+
+Acceptance is not soundness: Definition V assumes no soundness of
+`VERIFY_u`, and item 3 checks `a` against `g`, not against `S`; the
+deterministic recompute from `(a, reads)` can agree with a wrong `g` on a
+bad event. No slice `(P-sound)` argument is claimed here. Full `(P-sound)`
+against `|S| > L` is open for the same reason (window-law expectations
 differ), as for every other `B = L` branch. []
 
 ## 5. Coverage map at `B = L`, fastest methods, and the exact open class
