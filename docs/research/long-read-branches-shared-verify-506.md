@@ -160,8 +160,10 @@ W_R1       = {S in C_506 : L >= 400, L < |S| < 6L/5, Hamming >= 2L/5-1}
 ([r2-low-distance-next-506.md](r2-low-distance-next-506.md) Sec. 3.1,
 audited PASS with display repairs applied there; the `L >= 410`
 tier-B improvement of [r2-low-distance-final-506.md](r2-low-distance-final-506.md)
-Thm. 3.4 is **not** in the shipped tag 5 and is recorded as a remark in
-Sec. 5.3, not used in the unconditional set).
+Thm. 3.4 is recorded as a remark in Sec. 5.3 and was outside this note's
+original tag-5 home class).
+The [subsequent tag-5 retune](r2-tier-b-shared-retune-506.md) transfers that
+improvement to this selector and gives the updated home class and residual.
 
 ## 2. `X8'` on `W_band`: already fitted by `B*` (tag 2)
 
