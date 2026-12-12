@@ -194,6 +194,10 @@ assert coeff == Fr(2, 21), coeff
 assert coeff * Fr(1000 ** 2, 1280) >= 70
 # floor: 20 Lw/n <= 20 gap/1000 = gap/50 <= gap/8
 assert Fr(20, 1000) <= Fr(1, 8)
+# failure allocation: Lw>=u+9 (Bw>=1); 2exp(-200Lw)<=2^{-(u+2)} and
+# exp(-70Lw)<=2^{-(u+2)}: linear forms 200Lw-1-(u+2), 70Lw-(u+2) at Lw=u+9
+# are 199u+1797 and 69u+628, both >0 for u>=3 (coeffs positive).
+assert 199 * 3 + 1797 > 0 and 69 * 3 + 628 > 0
 ok("[D] STU soundness: A1 exponent>=200*Lw, A2 exponent>=70*Lw, "
    "threshold<=gap/8+gap/50<gap/2 on A1+A2 (exact)")
 
@@ -245,9 +249,10 @@ assert 813 * 21 >= 16800
 # polynomial 4(L-8)^2-2916L = 4L^2-2980L+256; at L=980 positive, vertex at 2980/8<980.
 assert 4 * 980 * 980 - 2980 * 980 + 256 > 0
 assert 2980 < 8 * 980
-# full mean: Var<= (7/2)^2/M^2 <= 1/L for L>=980: 49L <= 4(L-8)^2? use loose:
-# (49/4)/M^2 <= 1/L iff 49L <= 4(L-8)^2; poly 4L^2-81L+256 at 980 >0, vertex 81/8<980.
-assert 4 * 980 * 980 - 81 * 980 + 256 > 0
+# full mean: (49/4)/M^2 <= 1/L iff 49L <= 4(L-8)^2
+# iff 4L^2-113L+256 >= 0; at L=980 positive, vertex 113/8 < 980.
+assert 4 * 980 * 980 - 113 * 980 + 256 > 0
+assert 113 < 8 * 980
 # arc of 498 starts meets <=3 blocks of length 490: 4 blocks need >=3*490+... >=982>498
 assert 2 * 490 + 2 > 498
 # m0 >= (L-8)/9 used above: m0=ceil((L-8)/9) by definition; (L-8) in [0,L-8) step 9.
