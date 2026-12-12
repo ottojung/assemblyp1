@@ -576,6 +576,21 @@ def section_completeness_scaling():
     print("    NUMERIC sigma_W^2 = %.6f, (tau sqrt(n)/sigma_W)^2 = %.2f, ratio = %.2f"
           % (float(sigW2), float(ratio2), float(ratio2) ** 0.5))
     check(ratio2 > 100, "(tau sqrt(n)/sigma_W)^2 > 100 (finite CLT ratio)")
+    # Repair tau_{n,u} = 6L sqrt(0.05 L u/n): u cancels in the soundness
+    # bound, leaving tau <= 0.0188 L^2/h^2 (not 0.0109), deviation
+    # coefficient k' = 7/90 - 47/5000, centred/split coefficients >= 4/3, 1/3.
+    check(Fraction(94, 5000) ** 2 >= Fraction(18, 10) / (C_0 * C_B),
+          "repair: tau_{n,u} <= 0.0188 L^2/h^2 at C_0 = 2^28 (u cancels)")
+    kp = Fraction(7, 90) - Fraction(47, 5000)
+    check(kp == Fraction(3077, 45000), "repair deviation coefficient k' = 3077/45000")
+    Dp = 8 * (Fraction(22, 10) + Fraction(227, 200) * kp / 12)
+    check(Fraction(2 ** 28, 52500) * kp * kp / Dp >= Fraction(4, 3),
+          "repair centred coefficient >= 4/3 (exponent >= 16u/3)")
+    Dp2 = 8 * (Fraction(22, 10) + Fraction(227, 200) * kp / 24)
+    check(Fraction(2 ** 28, 52500) * (kp / 2) ** 2 / Dp2 >= Fraction(1, 3),
+          "repair split coefficient >= 1/3 (exponent >= 4u/3)")
+    check(Fraction(82, 10 ** 6) ** 2 >= Fraction(18, 10) / 2 ** 28,
+          "repair completeness: tau_{n,u}/L <= 8.2e-5 at C_G = 2^28")
 
 
 # ------------------------------------------------------------------ [I]
