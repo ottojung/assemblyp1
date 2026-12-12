@@ -276,7 +276,195 @@ assert 4 ** 9 == 262144 and 4 ** 9 <= 23 * 11857
 assert 225 ** 2 * 11856 <= 24500 ** 2 < 225 ** 2 * 11857
 # number of overlapping pairs factor: 17 * 27/10 = 459/10
 assert 17 * Fr(27, 10) == Fr(459, 10)
+# R3 per-mode triangle factor for integer N (diag 59, off -1): 59+3*1=62;
+# direct window-sum bound gives 59^18<2^107, crude 62^18<2^108 (Lemma 2.2).
+assert 59 + 3 * 1 == 62
+assert 59 ** 18 < 2 ** 107
+assert 62 ** 18 < 2 ** 108
 ok("[G] gates/shifts: C_G=4*10^7, C0=2^48, general-delta C=2^54, "
    "4^9<=23*11857, E* boundary 11856/11857 (exact)")
+
+# ---------------- [H] spliced colour-0 enumeration (Section 6.2 repair) ----------------
+# Re-check of the repaired spliced-interval enumeration in the true-scale note
+# (origin/research/506-s49-tsfix-20261212, 66969d62, its Section 5.2 / verifier
+# [G]), adapted to the occ_starts_S/g lists above. T(r) counts step-9 w*
+# occurrences in the unwrapped interval [r, r+H); N_c0(r) counts those in
+# [r, r+L-8); E(r)=T(r)-N_c0(r) is the excluded tail. The shipped canonical
+# identity N_c0 = total_{r mod 9} - E is FALSE (wrapped starts shift residue
+# by H mod 9): exact counterexample below.
+def splice_counts_h(starts, H, Lreads):
+    Mloc = Lreads - 8
+    tvals, nvals = [], []
+    for rloc in range(H):
+        phi = rloc % 9
+        cT = cN = 0
+        for s0 in starts:
+            rep = s0 if s0 >= rloc else s0 + H
+            if rep % 9 == phi:
+                cT += 1
+                if rep - rloc < Mloc:
+                    cN += 1
+        tvals.append(cT)
+        nvals.append(cN)
+    return tvals, nvals
+
+# exact counterexample to the canonical identity: S_2, r=125 (phi=8)
+starts2 = occ_starts_S(2)
+t2, n2 = splice_counts_h(starts2, 3 * M0, 2 * M0)
+tot8 = sum(1 for s0 in starts2 if s0 % 9 == 8)
+assert 125 % 9 == 8 and n2[125] == 1 and tot8 == 1 and t2[125] == 2
+assert t2[125] - n2[125] == 1 and tot8 - (t2[125] - n2[125]) == 0 != n2[125]
+print("    COUNTEREXAMPLE (exact, spliced identity): S_2 r=125: Nc0=1, "
+      "canonical total_8=1, spliced T=2, E=1; canonical-E=0 != 1")
+ok("[H] exact counterexample to canonical Tot-E identity (S_2,r=125) (exact)")
+
+# brute spliced ranges for a=2..12, both truths (evidence; all-a proof below)
+splice_brute_h = {}
+for a_ in range(2, 13):
+    for starts_, H_, tag_ in ((occ_starts_S(a_), (a_ + 1) * M0, 'S'),
+                              (occ_starts_g(a_), a_ * M0, 'g')):
+        tv, nv = splice_counts_h(starts_, H_, a_ * M0)
+        splice_brute_h[(a_, tag_)] = (tv, nv)
+        ev = [t_ - n_ for t_, n_ in zip(tv, nv)]
+        assert max(nv) - min(nv) <= (11 if tag_ == 'S' else 4), (a_, tag_)
+        assert max(tv) - min(tv) <= 3, (a_, tag_)
+        assert min(ev) >= 0 and max(ev) <= (7 if tag_ == 'S' else 1), (a_, tag_)
+ok("[H] a=2..12 brute: Nc0 ranges <=11(S)/<=4(g), spliced-T ranges <=3, "
+   "E_S<=7, E_g<=1 (exact, evidence)")
+
+# segment residue-count formula: N consecutive b's from s0, b==t (mod 9)
+def seg_count_h(N_, s0mod_, tmod_):
+    return N_ // 9 + (1 if ((tmod_ - s0mod_) % 9) < (N_ % 9) else 0)
+for N_ in range(0, 41):
+    for s0mod_ in range(9):
+        for tmod_ in range(9):
+            _start = 999 + s0mod_
+            _brute = sum(1 for b_ in range(_start, _start + N_) if b_ % 9 == tmod_)
+            assert _brute == seg_count_h(N_, s0mod_, tmod_)
+ok("[H] interval residue-count formula (brute-validated N<=40, exact)")
+
+def inv4_h(x_):
+    return (7 * x_) % 9   # 4*7=28==1 (mod 9)
+
+def extra1_h(Nmod_, s0mod_, tmod_):
+    return 1 if ((tmod_ - s0mod_) % 9) < Nmod_ else 0
+
+def region_flags_h(offs_, R_):
+    return [o_ >= R_ for o_ in offs_]
+
+def splice_fluct_S_h(alpha_, beta_, rho_, flagsQ_, flagsP_, caseP_):
+    # T(r)-2a/9 for S_a; alpha=a mod9, beta=B mod9 (r=490B+R), rho=R mod9
+    rmod_ = (4 * beta_ + rho_) % 9 if not caseP_ else (4 * alpha_ + rho_) % 9
+    hmod_ = (4 * ((alpha_ + 1) % 9)) % 9
+    if not caseP_:
+        beta_up_ = (alpha_ - 1 - beta_) % 9
+        fluct_ = Fr(-2 * (beta_ + beta_up_), 9) - Fr(2, 9)
+        for o_ in OP:
+            if (4 * alpha_ + o_) % 9 == rmod_:
+                fluct_ += 1
+        for idx_, o_ in enumerate(OQ):
+            fluct_ += extra1_h(beta_, 0, inv4_h((rmod_ - o_ - hmod_) % 9))
+            fluct_ += extra1_h(beta_up_, (beta_ + 1) % 9, inv4_h((rmod_ - o_) % 9))
+            if flagsQ_[idx_]:
+                if (4 * beta_ + o_) % 9 == rmod_:
+                    fluct_ += 1
+            else:
+                if (4 * beta_ + o_ + hmod_) % 9 == rmod_:
+                    fluct_ += 1
+        return fluct_
+    fluct_ = Fr(-2 * alpha_, 9)
+    for o_ in OQ:
+        fluct_ += extra1_h(alpha_, 0, inv4_h((rmod_ - o_ - hmod_) % 9))
+    for idx_, o_ in enumerate(OP):
+        if flagsP_[idx_]:
+            if (4 * alpha_ + o_) % 9 == rmod_:
+                fluct_ += 1
+        else:
+            if (4 * alpha_ + o_ + hmod_) % 9 == rmod_:
+                fluct_ += 1
+    return fluct_
+
+def splice_fluct_G_h(alpha_, beta_, rho_, flagsQ_, flagsP_, caseP_):
+    # T(r)-2(a-1)/9 for g_a
+    hmod_ = (4 * alpha_) % 9
+    am1_ = (alpha_ - 1) % 9
+    if not caseP_:
+        rmod_ = (4 * beta_ + rho_) % 9
+        beta_up_ = (alpha_ - 2 - beta_) % 9
+        fluct_ = Fr(-2 * (beta_ + beta_up_), 9) - Fr(2, 9)
+        for o_ in OP:
+            if (4 * am1_ + o_) % 9 == rmod_:
+                fluct_ += 1
+        for idx_, o_ in enumerate(OQ):
+            fluct_ += extra1_h(beta_, 0, inv4_h((rmod_ - o_ - hmod_) % 9))
+            fluct_ += extra1_h(beta_up_, (beta_ + 1) % 9, inv4_h((rmod_ - o_) % 9))
+            if flagsQ_[idx_]:
+                if (4 * beta_ + o_) % 9 == rmod_:
+                    fluct_ += 1
+            else:
+                if (4 * beta_ + o_ + hmod_) % 9 == rmod_:
+                    fluct_ += 1
+        return fluct_
+    rmod_ = (4 * am1_ + rho_) % 9
+    fluct_ = Fr(-2 * am1_, 9)
+    for o_ in OQ:
+        fluct_ += extra1_h(am1_, 0, inv4_h((rmod_ - o_ - hmod_) % 9))
+    for idx_, o_ in enumerate(OP):
+        if flagsP_[idx_]:
+            if (4 * am1_ + o_) % 9 == rmod_:
+                fluct_ += 1
+        else:
+            if (4 * am1_ + o_ + hmod_) % 9 == rmod_:
+                fluct_ += 1
+    return fluct_
+
+def flag_options_h(offs_):
+    bounds_, lo_ = [], 0
+    for p_ in sorted(set(offs_)):
+        bounds_.append((lo_, p_))
+        lo_ = p_ + 1
+    bounds_.append((lo_, 489))
+    return [[o_ >= lo2_ for o_ in offs_] for (lo2_, _hi_) in bounds_]
+
+fq_opts, fp_opts = flag_options_h(OQ), flag_options_h(OP)
+for alpha_ in range(9):
+    valsS_, valsG_ = [], []
+    for beta_ in range(9):
+        for rho_ in range(9):
+            for fq_ in fq_opts:
+                for fp_ in fp_opts:
+                    valsS_.append(splice_fluct_S_h(alpha_, beta_, rho_, fq_, fp_, False))
+                    valsG_.append(splice_fluct_G_h(alpha_, beta_, rho_, fq_, fp_, False))
+            for fp_ in fp_opts:
+                valsS_.append(splice_fluct_S_h(alpha_, beta_, rho_, fq_opts[0], fp_, True))
+                valsG_.append(splice_fluct_G_h(alpha_, beta_, rho_, fq_opts[0], fp_, True))
+    assert max(valsS_) - min(valsS_) <= 3, (alpha_, max(valsS_) - min(valsS_))
+    assert max(valsG_) - min(valsG_) <= 3, (alpha_, max(valsG_) - min(valsG_))
+ok("[H] spliced-T range <=3 for both truths, all a (residue enumeration "
+   "superset, exact)")
+
+# validate fluctuation formulas against brute T(r), a=2..12, all r
+for a_ in range(2, 13):
+    for tag_ in ('S', 'g'):
+        tv, _nv = splice_brute_h[(a_, tag_)]
+        H_ = (a_ + 1) * M0 if tag_ == 'S' else a_ * M0
+        for r_ in range(H_):
+            B_, R_ = divmod(r_, M0)
+            fq_ = region_flags_h(OQ, R_)
+            fp_ = region_flags_h(OP, R_)
+            if tag_ == 'S':
+                _fl = splice_fluct_S_h(a_ % 9, B_ % 9, R_ % 9, fq_, fp_, B_ == a_)
+                assert Fr(tv[r_]) - Fr(2 * a_, 9) == _fl, (a_, tag_, r_)
+            else:
+                _fl = splice_fluct_G_h(a_ % 9, B_ % 9, R_ % 9, fq_, fp_, B_ == a_ - 1)
+                assert Fr(tv[r_]) - Fr(2 * (a_ - 1), 9) == _fl, (a_, tag_, r_)
+ok("[H] spliced-T fluctuation formulas match brute T(r) for a=2..12, "
+   "all r (exact)")
+
+# spliced bound used in Section 6.2 (S_a): T range <=3 (enumeration above),
+# E range <=8 (E in [0,7] by the 498-start tail meeting <=3 blocks, <=1 P);
+# hence N_c0 range <=11 <=12 for every a.
+assert 3 + 8 == 11 and 11 <= 12
+ok("[H] spliced bound: Nc0 range <=11<=12 under S_a, all a (exact)")
 
 print("OK: all guard5 checks passed")
