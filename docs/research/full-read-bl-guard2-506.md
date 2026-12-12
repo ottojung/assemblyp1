@@ -1,6 +1,6 @@
 # The `B = L` length guard at the `N*` scale: no pairwise obstruction, the exact dominant-run information, and a partial guard (#506 milestone 2)
 
-Status: **research note, new information theorem, exact finite read-law computations, one partial guard, and the open composite test.** Session 49, 2026-12-12, branch `research/506-s49-guard2-20261212`, based on `origin/optimal-noisy` at `f5e762c6` (pulled first). Exactly `epsilon = 1/20` symmetric substitution; no other noise rate is considered. No Lean, no manuscript or slide change, no merge, no GitHub post. It does **not** solve milestone 2, does not discharge `X10'`, and claims no general lower bound.
+Status: **research note, repaired after its independent audit at `11209b18`** (audit note `full-read-bl-guard2-audit-506.md` on `origin/research/506-s49-g2audit-20261212`; findings F1-F9 addressed): new information theorem, exact finite read-law computations, one partial guard, and the open composite test. Session 49, 2026-12-12, branch `research/506-s49-g2fix-20261212`, based on `origin/research/506-s49-guard2-20261212` at `2b72b616` (itself based on `origin/optimal-noisy` at `f5e762c6`). Exactly `epsilon = 1/20` symmetric substitution; no other noise rate is considered. No Lean, no manuscript or slide change, no merge, no GitHub post. It does **not** solve milestone 2, does not discharge `X10'`, and claims no general lower bound.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506, milestone 2: exactly `eps = 1/20` symmetric substitution; primitive circular singleton own-length `L`-spectrum fibre truths of unknown length `h >= L >= 2`; branching allowed; `n` iid uniform-start oriented reads of common length `L`; the estimator gets neither `h` nor `B`; target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`; worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output).
@@ -58,16 +58,22 @@ comparator knows `B` but not `h`.
 
 - **Theorem A (pairwise information is always within a constant of `N*`;
   proved here, Section 2).** For every `L >= 2`, every `B >= L`, every
-  `0 < delta < 1/2` and every `S, T in C_506` with `|S|, |T| <= B`:
+  `0 < delta < 1/2` and every distinct `S, T in C_506` with `|S|, |T| <= B`
+  (distinct, so `q_S != q_T` and `D_B > 0`):
 
   ```
-  pairwise requirement at delta   <=  ln(1/delta) / D_B(q_S,q_T),
+  pairwise requirement at delta   <=  ln(1/(2 delta)) / D_B(q_S,q_T)
+                                  <=  ln(1/delta) / D_B(q_S,q_T),
   minimax requirement  N*(B,L,delta) >=  ln(1/(1-(1-2 delta)^2)) / (2 D_B(q_S,q_T)),
   ```
 
-  so the pairwise requirement is at most `C(delta) N*` with
-  `C(delta) = 2 ln(1/delta) / ln(1/(1-(1-2 delta)^2))`; at `delta = 1/8`
-  (i.e. `u = 3`), `C = 6 ln 2 / ln(16/7) = 5.0308...`. **Consequently no pair
+  so the pairwise requirement is at most `C_s(delta) N*` with
+  `C_s(delta) = 2 ln(1/(2 delta)) / ln(1/(1-(1-2 delta)^2))`, and at most
+  `C_ML(delta) N*` with `C_ML(delta) = 2 ln(1/delta) / ln(1/(1-(1-2 delta)^2))`;
+  at `delta = 1/8` (i.e. `u = 3`), `C_s = 4 ln 2 / ln(16/7) = 3.3539...` and
+  `C_ML = 6 ln 2 / ln(16/7) = 5.0308...` (the value displayed before the
+  repair: the ML argument proves `C_ML`, while `C_s` needs the extra
+  `TV >= 1 - rho^n` step of Section 2). **Consequently no pair
   of class truths can force a `(P-sound)` branch to abstain at `n >= C_0 N*`,
   and the `B = L` slice `(P-complete)` is not threatened by pair closeness.**
   Any obstruction to `(GUARD)` is composite (all `4^L` length-`L` candidates
@@ -86,20 +92,22 @@ comparator knows `B` but not `h`.
   0.552694` (NUMERIC values of exact rational sums); at `L = 400` the exact
   letter-count marginal KL is `4.159531e-05` for the anchor pair
   (`L^2 KL = 6.655`).
-- **Proposition C (partial guard for `h >= 2L`; proved, Section 4).** With
+- **Proposition C (partial guard for `h >= 2L`; proved, Section 3.1).** With
   `lambda' = 6`, `C_G = C_0 = 2^28`, the letter-count variance test (accept
   `g` iff `Var_hat_a <= V_a(g) + tau(n)` for every letter `a`, with
   `tau(n) = 6 L sqrt(0.05 L/n)` and `V_a(g)` the exact noisy variance under
   `g`) satisfies the `(GUARD)` completeness clause and the `(GUARD)`
   soundness clause for every truth with `|S| >= 2L`, in `O(nL)` work.
-- **`(GUARD)` for `L < |S| < 2L`: OPEN (Section 5).** The exact missing step
+- **`(GUARD)` for `L < |S| < 2L`: OPEN (Section 3.2).** The exact missing step
   is stated. The known obstructions (fixed-order cyclic spectrum, linear
   `k`-window law at `h = 2L`, exact-match, order-`L` law, fixed-span) are
   imported; by Theorem A no pairwise-statistical obstruction can exist.
-- **Composition (Section 6).** `U_aud'''` and `C = 2^4149` are unchanged.
+- **Composition (Section 5).** `U_aud'''` and `C = 2^4149` are unchanged.
   Conditional on `(GUARD)` at constants `(C_G, C_0^g)`, tags 7, 8 and 11
   become `(P-sound)` at the imported conditional constants
-  `C_0 = 5 max(C_0^{slice}, C_0^g)` (anchor `5 max(3 x 10^13, C_0^g)`), each
+  `C_0 = 5 max(C_0^{slice}, C_0^g)`, where `C_0^{slice}` is `2.4 x 10^12`
+  (tag 7), `max(c_8, 1.4 x 10^12)` (tag 8, `c_8 ~ 2.4 x 10^12`) or
+  `3 x 10^13` (tag 11), each
   keeping its `(P-complete)` home class; `X10'` still needs the union of the
   home classes to cover `R0`, so it is not discharged by the guard alone.
 
@@ -158,17 +166,23 @@ consequence if separation needed `n >> C N*`. The comparison is settled for
 *every* pair at once by the two-point lower bound that defines a minimax
 requirement, so no pair can need more than a constant times `N*`.
 
-**Lemma 2.1 (two-point bounds; proved here).** Let `P = q_S`, `Q = q_T`,
-`rho = sum_y sqrt(P(y) Q(y))` and `D_B = -ln rho`. For `n` reads and any test
-with errors at most `delta` under both `P^{tensor n}` and `Q^{tensor n}`:
+**Lemma 2.1 (two-point bounds; proved here).** Let `P = q_S`, `Q = q_T` be
+distinct (`rho < 1`), `rho = sum_y sqrt(P(y) Q(y))` and `D_B = -ln rho`. For
+`n` reads and any test with errors at most `delta` under both `P^{tensor n}`
+and `Q^{tensor n}`:
 
 ```
 (1 - 2 delta) <= TV(P^n, Q^n) <= sqrt(1 - rho^{2n}).
 ```
 
-Hence `n >= ln(1/(1-(1-2 delta)^2)) / (2 D_B)`. Conversely the maximum-
-likelihood test has error at most `rho^n` under each hypothesis, so
-`n <= ln(1/delta)/D_B` suffices.
+Hence `n >= ln(1/(1-(1-2 delta)^2)) / (2 D_B)`. Conversely:
+
+- the maximum-likelihood test has error at most `rho^n` under each
+  hypothesis, so `n >= ln(1/delta)/D_B` suffices;
+- since `TV >= 1 - rho` (as `1 - rho = (1/2) sum_y (sqrt p - sqrt q)^2
+  <= (1/2) sum_y |p-q| = TV`), `rho^n <= 2 delta` gives `TV >= 1 - 2 delta`,
+  and the optimal test has maximum error `(1 - TV)/2 <= delta`; so
+  `n >= ln(1/(2 delta))/D_B` suffices too.
 
 *Proof.* The first inequality is the standard two-point bound
 `max(err_P, err_Q) >= (1 - TV)/2`. For the second, `TV = (1/2) sum |p-q| =
@@ -177,23 +191,31 @@ sqrt q)^2)(sum (sqrt p + sqrt q)^2) )` by Cauchy-Schwarz, and
 `sum (sqrt p - sqrt q)^2 = 2(1-rho)`, `sum (sqrt p + sqrt q)^2 = 2(1+rho)`,
 so `TV <= sqrt(1-rho^2)`. For product measures `rho(P^n,Q^n) = rho^n`. The
 ML error under `P` is `P(q >= p) <= sum_{q >= p} p <= sum sqrt(pq) = rho`, and
-symmetrically under `Q`. `[]`
+symmetrically under `Q`. For the sharper upper bound, `1 - rho = (1/2) sum
+(sqrt p - sqrt q)^2 <= (1/2) sum |p - q| = TV`; if `rho^n <= 2 delta` then
+`TV >= 1 - rho^n >= 1 - 2 delta`, and the optimal test has both errors
+`(1 - TV)/2 <= delta`. `[]`
 
 **Theorem A (proved here).** *For every `L >= 2`, `B >= L`, `0 < delta < 1/2`
-and `S, T in C_506` with `|S|, |T| <= B`:*
+and distinct `S, T in C_506` with `|S|, |T| <= B`:*
 
 ```
-ln(1/(2 delta)) / D_B(q_S,q_T)  <=  C(delta) N*(B,L,delta),
-C(delta) = 2 ln(1/(2 delta)) / ln(1/(1-(1-2 delta)^2)).
+ln(1/(2 delta)) / D_B(q_S,q_T)  <=  C_s(delta) N*(B,L,delta),
+C_s(delta) = 2 ln(1/(2 delta)) / ln(1/(1-(1-2 delta)^2)),
+ln(1/delta) / D_B(q_S,q_T)      <=  C_ML(delta) N*(B,L,delta),
+C_ML(delta) = 2 ln(1/delta) / ln(1/(1-(1-2 delta)^2)).
 ```
 
-*At `delta = 1/8`: `C = 6 ln 2 / ln(16/7) = 5.0308...`. In particular at
-`n >= C_0 N*` with `C_0 >= C(delta)` the optimal pairwise test for `(S,T)`
-has error at most `delta`, for every pair simultaneously.*
+*At `delta = 1/8`: `C_s = 4 ln 2 / ln(16/7) = 3.3539...` and
+`C_ML = 6 ln 2 / ln(16/7) = 5.0308...`. In particular at `n >= C_0 N*` with
+`C_0 >= C_ML(delta)` the optimal pairwise test for `(S,T)` has error at most
+`delta`, for every pair simultaneously; `C_0 >= C_s(delta)` suffices.*
 
 *Proof.* Both `S` and `T` lie in the finite class over which `N*` is the
 minimax requirement, so `N*` is at least the two-point requirement of
-Lemma 2.1. Divide the upper bound by the lower bound. `[]`
+Lemma 2.1. Divide the upper bound by the lower bound. For `S = T` the
+statement is vacuous (`D_B = 0`), which is why the pair is required to be
+distinct. `[]`
 
 **Consequences (proved here).**
 
@@ -219,7 +241,10 @@ The dominant-run collision is now the **repaired** statement of
 `full-read-bl-guard-audit-506.md`: a truth
 `S` of length `h = L+g` with a run of length `R >= h-9` (or the general bound
 `((h-R+g)/h) 2(g+8)`) presents the length-`L` cyclic-spectrum branches with
-`D(T)` for `T = S` minus `g` letters of the run whenever `8(g+8)^2 <= h`.
+`D(T)` for `T = S` minus `g` letters of the run whenever `8(g+8)^2 <= h` and
+`n >= n0(L) = max(10^14, 2^27 L^2 alpha^18)` (the concentration hypothesis of
+Theorem 2.3 of `full-read-bl-guard-506.md`; the collision is only a
+high-probability statement at `n0`).
 For such a pair the *full* read laws are nevertheless different, and their
 exact KL is computed here at small `L`.
 
@@ -270,7 +295,10 @@ letter-count marginal KL is `4.159531e-05` for the letter `A` and
 `L^2 KL = 6.655` and `2.071`). By data processing it is a lower bound on the
 full `KL(q_S||q_T)`, which is therefore at least `4.159531e-05` at that
 instance. The count-based pairwise test at that instance needs at most
-`(u + ln 2)/4.159531e-05 <= 2.4 x 10^4 u` reads, which is at most
+`(u + ln 2)/4.159531e-05 <= 2.96 x 10^4 u` reads for `u >= 3` (the asymptotic
+coefficient is `1/4.159531e-05 = 2.404 x 10^4`; at `u = 3` the value is
+`2.9596 x 10^4 u`, and the earlier display `2.4 x 10^4 u` is false for every
+finite `u`), which is at most
 `25 N*` at `B = 401` by `N* >= c_B B^4 u/L >= 3690` at `u = 3`. The table's
 `L^2 KL(q_S||q_T)` column is finite evidence for an `L^{-2}` scaling, not a
 general bound.
@@ -324,27 +352,57 @@ Psi: accept g  iff  Var_hat_a <= V_a(g) + tau(n) for every letter a,
 where `Var_hat_a = (1/n) sum_i (X_{i,a} - bar X_a)^2` is the empirical variance
 of the count `X_{i,a}` of `a` in read `i`.
 
-**Lemma 3.1 (facts; proved here).** *Let `h >= L`, `p_a = c_a(S)/h` and let
-`J_a` be the count of `a` in the missed block (length `h-L`).*
+**Lemma 3.1 (facts; proved here; parts (2) and (4) restated after the audit).**
+*Let `h >= L` and `p_a = c_a(S)/h`.*
 
-1. *`Var(clean count of a) = L p_a (1-p_a) (h-L)/(h-1)` exactly
-   (hypergeometric), and for `h >= 2L` this is at least
-   `L p_a (1-p_a)/2`.*
-2. *`max_a p_a (1-p_a) >= 3/16`.*
+1. *`Var(C_a) = L p_a (1-p_a) (h-L)/(h-1)` exactly (hypergeometric), and for
+   `h >= 2L` this is at least `L p_a (1-p_a)/2`.*
+2. *(restated) Some letter has `p_a >= 1/4`; for every such letter
+   `1-p_a >= 1/h` (primitivity), and for `h >= 2L`*
+   `Var(X_a) - 19L/400 >= (7/90) L/h.`
+   *(The former claim `max_a p_a(1-p_a) >= 3/16` is false, e.g. for
+   `S = A^{h-1} C`, and is not used.)*
 3. *Under a length-`L` truth `g`, `Var(X_a) = V_a(g) <= 19L/400`.*
-4. *Under any truth `S`, `Var(X_a) >= Var(clean count of a)`, and the fourth
-   central moment of `X_a` is at most `2 L^3`.*
+4. *(restated) For `h >= 2L`, the fourth central moment of `X_a` is at most
+   `2.2 L^3`, and `Var(X_a) <= 0.27 L`. (The former claims
+   `Var(X) >= Var(clean)` and `mu_4 <= 2L^3` are false: at `L = 2` the
+   displayed bound gives `16.9766 > 16`.)*
 
 *Proof.* (1) is sampling `L` of `h` positions without replacement;
-`(h-L)/(h-1) >= 1/2` is `h >= 2L-1`. (2) `sum p_a = 1`, so some `p_a >= 1/4`,
-and `p(1-p) >= 3/16` on `[1/4,3/4]`, `>= 1/4` outside. (3) is the
-Poisson-binomial variance at `h = L`, maximized at `c_a = L`. (4) is the law
-of total variance `Var(X) = E Var(X|W) + Var(E[X|W]) >= Var(clean)`; for the
-fourth moment, given the window `W` the count is a sum of `L` independent
-Bernoullis, so `mu_4(W) <= 3 V(W)^2 + V(W)`, and with
-`X - mu = (X - E[X|W]) + (E[X|W] - mu)`,
-`mu_4 <= 8(3(0.0475L)^2 + 0.0475L + L^2 Var(clean)) <= 2L^3` using
-`Var(clean) <= L/4`. `[]`
+`(h-L)/(h-1) >= 1/2` is `h >= 2L-1`. (2) `sum p_a = 1` gives some
+`p_a >= 1/4`; a primitive circular `S` has `c_a(S) <= h-1`, so
+`1-p_a >= 1/h`. Condition on the clean count `C_a`:
+
+```
+E[X_a | C_a] = L/60 + (14/15) C_a,
+Var(X_a | C_a) = 59L/3600 + 112 C_a/3600,
+Var(X_a) = 59L/3600 + (112/3600) L p_a + (196/225) Var(C_a),
+```
+
+so with `Var(C_a) = L p_a(1-p_a)(h-L)/(h-1)`,
+
+```
+Var(X_a) - 19L/400
+  = L(1-p_a)[ -112/3600 + (196/225) p_a (h-L)/(h-1) ]
+  >= L(1-p_a)(7/90) >= (7/90) L/h,
+```
+
+because `p_a >= 1/4` and `(h-L)/(h-1) >= 1/2` give
+`-112/3600 + (196/225)(1/4)(1/2) = 7/90`. (3) is the Poisson-binomial
+variance at `h = L`, maximized at `c_a = L`. (4) Given the window `W`,
+`X_a` is a sum of `L` independent Bernoullis with `V(W) <= 19L/400` and
+fourth central moment `<= 3V(W)^2 + V(W)`. With
+`X - mu = (X - E[X|W]) + (E[X|W] - mu)` and `(u+v)^4 <= 8(u^4+v^4)`,
+
+```
+mu_4 <= 8( 3(19L/400)^2 + 19L/400 + E[(E[X|W]-mu)^4] ).
+```
+
+`E[(E[X|W]-mu)^4] = (14/15)^4 E[(C_a - E C_a)^4] <= L^2 Var(C_a) <= L^3/4`
+since `|C_a - E C_a| <= L`; hence
+`mu_4 <= 8(3(19L/400)^2 + 19L/400 + L^3/4) <= 2.2 L^3` for `L >= 2`.
+Finally `Var(X_a) = E Var(X_a|W) + (196/225) Var(C_a) <= 19L/400 + 49L/225
+= 191L/720 <= 0.27 L`. `[]`
 
 **Proposition 3.2 (partial `(GUARD)`: the `h >= 2L` half; proved here).**
 *`Psi` is deterministic, `O(nL)` word-RAM, and with `C_G = C_0 = 2^28` it
@@ -357,24 +415,34 @@ satisfies:*
   `Pr[exists length-L g : Psi accepts g] <= 2^-u`.*
 
 *Proof.* Work is `O(nL)` (count letter occurrences; `V_a(g)` in `O(L)`).
-Completeness: `X_{i,a}` is a sum of independent Bernoullis; by Lemma 3.1(3)
-and the standard fourth-moment bound `mu_4 <= 3V^2 + V`, Bernstein gives for
-the second central moment
-`Pr[|Var_hat_a - V_a| >= tau/2] <= 2 exp(-n tau^2 / (8(3V_a^2 + V_a)))`,
-and `n tau^2 = 36 * 0.05 L^3`, `V_a <= 0.0475 L`, so the exponent is at least
-`14` for every `L >= 2` (verifier block [F]; at `L = 2` it is `14.75`, and it
-grows). The mean-centering correction
-`Pr[|bar X_a - c_a| >= sqrt(tau/2)]` is bounded by Bernstein with exponent at
-least `18` at `L = 2` (verifier block [F]); union over at most `4` letters.
-Soundness: let `a*` maximize `p_a(1-p_a)`. By Lemma 3.1, `Var(X_{a*}) >=
-3L/32` and the threshold for every `g` is at most `19L/400 + tau` because
-`V_{a*}(g) <= 19L/400`. Since `37L/800 - tau > 0` (at `n >= C_0 N* >=
-C_0 * 16 c_B L^3 u`, `tau^2 = 36 * 0.05 / (C_0 * 16 c_B u) <= (37/800)^2`;
-verifier block [F]), the one-sided Bernstein bound with deviation
-`tau'' = 37L/800 - tau >= 37L/1600` and `mu_4 <= 2L^3` gives failure at most
-`2 exp(-n tau''^2/(2(2L^3 + L^2 tau''/3)))`, whose exponent is at least
-`100` at `C_0 = 2^28` (verifier block [F]). So `Var_hat_{a*} > 19L/400 +
-tau`, and no `g` is accepted. `[]`
+Completeness: fix `a`. With `W_i = (X_{i,a} - mu_a)^2 - V_a`,
+`Var_hat_a - V_a = (1/n) sum_i W_i - (bar X_a - mu_a)^2`, `E W_i = 0`,
+`Var(W_i) <= 3V_a^2 + V_a` and `|W_i| <= L^2 + V_a`; Bernstein gives
+
+```
+Pr[Var_hat_a - V_a >= tau]
+  <= 2 exp(-n tau^2 / (8(3V_a^2 + V_a + (L^2+V_a) tau/6))),
+```
+
+(the range term `L^2 tau/6` was missing from the earlier display). Since
+`n tau^2 = 36 * 0.05 L^3 = 1.8 L^3` and `V_a <= 0.0475 L`, the exponent is at
+least `14` for every `L >= 2` at `n >= C_G L(u + ln L)` (at `L = 2` it is
+`14.74`, and it increases). The mean-centering term
+`Pr[|bar X_a - mu_a| >= sqrt(tau/2)]` has Bernstein exponent at least
+`10^4` at `L = 2` (verifier block [F]). The union over at most four letters,
+using `n >= (u/3) C_G L*3` for `u >= 3` (`ln L <= L`), gives failure at most
+`8 e^{-14u/3} <= 2^-u`.
+Soundness: let `a` maximize `p_a`, so `p_a >= 1/4`. By Lemma 3.1(2),
+`Var(X_a) >= 19L/400 + (7/90)L/h`, while every threshold is at most
+`19L/400 + tau` because `V_a(g) <= 19L/400`. At `n >= C_0 N*` with `B >= h > L`,
+`N* >= c_B h^4 u/L`, so `tau <= 0.0109 L^2/h^2`; with `h >= 2L` this gives
+`tau <= 0.00545 L/h` and the deviation
+`tau'' = (7/90)L/h - tau >= (7/90 - 109/20000)L/h >= L/28` (at `h = 2L`).
+The one-sided Bernstein bound with `mu_4 <= 2.2L^3` and `Var(X_a) <= 0.27L`
+has exponent at least `70` at `u = 3` (the minimum is at `L = 2`, `h = 2L`;
+verifier block [F]), hence at least `23u` for every `u >= 3`, far above
+`u ln 2 + ln 2`. So `Var_hat_a > 19L/400 + tau` with probability at least
+`1 - 2^-u`, and no `g` is accepted. `[]`
 
 **What this does and does not give.** It is a proved `(GUARD)`-type test on the sub-regime
 `h >= 2L` with explicit absolute constants (so the composite union over `g`
@@ -385,7 +453,7 @@ is handled). It is **not** `(GUARD)`: the regime `L < h < 2L` is untouched.
 For `h = L+g` with `1 <= g < L`, the hypergeometric factor is
 `(h-L)/(h-1) = g/(h-1)`, so the clean count variance is at most
 `L p(1-p) g/h <= g p(1-p)`, of order `g`, of order `p(1-p)` at `g = 1` (and
-`max_a p(1-p) >= 3/16`). The variance gap of the test of Proposition 3.2 is
+some `p_a >= 1/4`). The variance gap of the test of Proposition 3.2 is
 therefore at most of order `g`, against a noise variance `0.0475 L`: for
 `g = O(1)` the gap is a constant while the noise is `Theta(L)`, so that test
 has no margin there. The dominant-run collision lives exactly in this
@@ -422,13 +490,18 @@ length-guard and anchor-soundness notes.
 | Tag | Branch | `(P-complete)` home class kept | `(P-sound)` after composing with `(GUARD)` |
 |---|---|---|---|
 | 7 | ACAG blocks | `H_ACAG^bal`, `L >= 1600`, `N_7 = 24000 L(u+ln L)`, `c_7 = 2.4 x 10^12` | full, at `C_0 = 5 max(2.4 x 10^12, C_0^g)` |
-| 8 | Euler (`R1`) | `R1`, `N_8 ~ 14000 L(u+2+ln L)`, `c_8 ~ 2.4 x 10^12` | full, at `C_0 = 5 max(c_8, C_0^g)` |
+| 8 | Euler (`R1`) | `R1`, `N_8 ~ 14000 L(u+2+ln L)`, `c_8 ~ 2.4 x 10^12`, `C_0^{slice} >= 1.4 x 10^12` | full, at `C_0 = 5 max(max(c_8, C_0^{slice}), C_0^g)` |
 | 11 | Anchor | `A_dag`, `N_10 = 14000 L(u+14)`, `c_10 = 3 x 10^13` | full, at `C_0 = 5 max(3 x 10^13, C_0^g)` |
 
 The factor `5` is the `u -> u+1` exponent shift via `X2'(c)`; the anchor row is
 [full-read-bl-anchor-soundness-506.md](full-read-bl-anchor-soundness-506.md)
 Section 5.4, the blocks/Euler rows are [full-read-length-guard-506.md](full-read-length-guard-506.md)
-Section 5. Without `(GUARD)`, tags 7, 8 and 11 have their full `(P-sound)`
+Section 5. The Euler slice constant `C_0^{slice} >= 1.4 x 10^12` is the
+dispatch table entry (`14000/10^{-8}`) of
+[shared-verify-composition-506.md](shared-verify-composition-506.md), and
+`c_8 ~ 2.4 x 10^12` is the Euler branch's scale constant: the earlier display
+`5 max(c_8, C_0^g)` used the scale constant alone and is conservative but not
+the exact source. Without `(GUARD)`, tags 7, 8 and 11 have their full `(P-sound)`
 **refuted** (imported: tags 11 and 8 in the anchor soundness note and its
 audit, tag 7 in [full-read-blocks-abstain-506.md](full-read-blocks-abstain-506.md)
 Theorem A, reconfirmed by the guard note's `L = 1600` witness).
@@ -449,18 +522,22 @@ not close `X10'`. No constant of the composition changes.
 only; exact `Fraction`/integer arithmetic; no randomness; decisions exact,
 decimal values labelled NUMERIC). It checks, among others: [A] the channel
 and inverse-channel constants; [B] the two-point arithmetic `1-(1-2 delta)^2
-= 7/16` at `delta = 1/8` and `C(1/8) < 5.032` with a rigorous `ln 2` bracket
+= 7/16` at `delta = 1/8` and both constants `C_s(1/8) < 3.354` and
+`C_ML(1/8) < 5.032` with a rigorous `ln 2` bracket
 from the `atanh` series; [C] the exact full read-law KL of the two-run pairs
 at `L = 4..8` (exact rational weights `57^m/60^L` summed over all `4^L` reads)
 and the exact letter-count marginal, with `KL(count) <= KL(full)`; [D] the
 exact letter-count marginal KL at `L = 400` for the anchor pair, with the
-exact support inclusion (so positivity is exact); [E] the rotation-offset
+exact support inclusion (so positivity is exact) and the repaired count-based
+requirement `<= 2.96 x 10^4 u` (the old `2.4 x 10^4 u` display is checked to
+be false); [E] the rotation-offset
 decomposition of Proposition 2.2 exactly, and the rotation invariance of the
-cyclic spectrum; [F] the Proposition 3.2 constants
-`3/32 - 19/400 = 37/800`, `(h-L)/(h-1) >= 1/2` at `h >= 2L`,
-`max p(1-p) >= 3/16`, the `tau` bounds at `C_G = C_0 = 2^28`, and the
-Bernstein exponents; [G] the composition bookkeeping `2^4148 < 2^4149`,
-`125 * 1.4e13 < 2^4148`.
+cyclic spectrum; [F] the repaired Proposition 3.2 constants: the margin
+`(7/90)L/h`, `(h-L)/(h-1) >= 1/2` at `h >= 2L`, `tau <= 0.0109 L^2/h^2` at
+`C_0 = 2^28`, `tau'' >= L/28`, `mu_4 <= 2.2L^3`, the range term
+`L^2 tau/6`, and the Bernstein exponents (completeness `>= 14`,
+centering `>= 10^4`, soundness `>= 70`); [G] the composition bookkeeping
+`2^4148 < 2^4149`, `125 * 1.4e12 < 2^4148`.
 
 Recorded output 2026-12-12:
 
@@ -473,8 +550,10 @@ Recorded output 2026-12-12:
 == [B] two-point information constants ==
 [ok] 1-(1-2 delta)^2 = 7/16 at delta = 1/8
 [ok] rigorous ln 2 bracket inside (0.693147, 0.693148)
-[ok] C(1/8) = 6 ln2 / ln(16/7) < 5.032
-    NUMERIC C(1/8) in [5.030834, 5.030834]
+[ok] C_ML(1/8) = 6 ln2 / ln(16/7) < 5.032
+    NUMERIC C_ML(1/8) in [5.030834, 5.030834]
+[ok] C_s(1/8) = 4 ln2 / ln(16/7) < 3.354
+    NUMERIC C_s(1/8) in [3.353890, 3.353890]
 [ok] Pinsker two-point constant 2(1-2delta)^2 = 9/8 at delta=1/8
 == [C] exact full read-law KL, two-run pairs, L = 4..8 ==
 [ok] L=4: |S| = L+1, |T| = L
@@ -535,6 +614,8 @@ Recorded output 2026-12-12:
 [ok] C: count support inclusion
     NUMERIC L=400 KL_C = 1.29464952e-05   L^2 KL_C = 2.0714
     NUMERIC count-based pairwise requirement <= (u+ln2)/KL_A = 2.9596e+04 u
+[ok] pairwise requirement per u <= 2.96e4 at u = 3 (repaired)
+[ok] the old 2.4e4 display is false at u = 3
 [ok] pairwise requirement at L=400 is <= 25 N* (N* >= 3690)
 == [E] rotation-offset decomposition and cyclic-spectrum blindness ==
 [ok] L=5 a=2: window multiset of S = C-start rotations of T + all U-rotations
@@ -556,23 +637,30 @@ Recorded output 2026-12-12:
 [ok] L=7 a=5: window multiset of S = C-start rotations of T + all U-rotations
 [ok] L=7 a=5: p_S != p_T exactly (=> q_S != q_T)
 [ok] cyclic k-spectrum invariant under rotation (all words L<=5)
-== [F] partial guard constants (h >= 2L) ==
-[ok] 3/32 - 19/400 = 37/800
+== [F] partial guard constants (h >= 2L), repaired ==
+[ok] margin coefficient -112/3600 + (196/225)(1/4)(1/2) = 7/90
 [ok] (h-L)/(h-1) >= 1/2 for 2L <= h, L <= 199 (algebra: 2(h-L) >= h-1 iff h >= 2L-1)
-[ok] p(1-p) >= 3/16 on [1/4,3/4] (checked at the corners of the two monotone pieces)
-[ok] tau^2 <= (37/800)^2 at C_0 = 2^28 (soundness gap half)
-[ok] L=2: completeness Bernstein exponent 1.8L^3/(8 mu4) = 14.75 >= 14
-[ok] L=3: completeness Bernstein exponent 1.8L^3/(8 mu4) = 29.86 >= 14
-[ok] L=10: completeness Bernstein exponent 1.8L^3/(8 mu4) = 195.33 >= 14
-[ok] L=100: completeness Bernstein exponent 1.8L^3/(8 mu4) = 3106.13 >= 14
-[ok] sqrt(tau/2) <= 1/400 at L=2, n >= C_G L(u+ln L)
-[ok] centering Bernstein exponent 18.6 >= 18 at L=2
-[ok] L=2: soundness Bernstein exponent 131 >= 100
-[ok] L=10: soundness Bernstein exponent 3.27e+03 >= 100
-[ok] L=100: soundness Bernstein exponent 3.27e+05 >= 100
+[ok] tau <= 0.0109 L^2/h^2 at C_0 = 2^28, c_B = 1/52500, u = 3
+[ok] tau <= 0.00545 L/h for h >= 2L (L/h <= 1/2)
+[ok] 7/90 - 0.00545 = 13019/180000
+[ok] tau'' >= (13019/360000)L >= L/28
+[ok] mu4 <= 2.2 L^3 for L = 2..199
+[ok] f(2) > 0
+[ok] f'(2) > 0 and f''(L) = 1.2L - 0.1083 > 0 for L >= 2
+[ok] 48e-6 >= sqrt(tcoef)
+[ok] completeness variance exponent >= 7L >= 14 for L >= 2
+[ok] tau/2 >= 945/2e7 at L=2
+[ok] sqrt(tau/2) <= 0.00688 at L=2
+[ok] centering Bernstein exponent 3.82e+05 >= 1e4 at L=2
+[ok] L=2: soundness Bernstein exponent at u=3 = 70.93 >= 70
+[ok] L=3: soundness Bernstein exponent at u=3 = 159.61 >= 70
+[ok] L=10: soundness Bernstein exponent at u=3 = 1773.73 >= 70
+[ok] L=100: soundness Bernstein exponent at u=3 = 177384.83 >= 70
+[ok] L=1000: soundness Bernstein exponent at u=3 = 17738598.88 >= 70
+[ok] (A/denom_const) L^2 >= 17.5 L^2 >= 70
 == [G] composition bookkeeping ==
 [ok] 2^4148 < 2^4149
-[ok] 125 * 1.4e13 < 2^4148
+[ok] 125 * 1.4e12 < 2^4148
 [ok] 125 * 2.4e12 < 2^4148
 [ok] 125 * 3e13 < 2^4148
 
@@ -607,8 +695,10 @@ all-parameter statements are the proofs in Sections 2-4.
   (3) If the guard exists, state how tags 7, 8, 11 become `(P-sound)` and
   what `(P-complete)` home class each keeps, with constants, and what
   changes in the composition (`U_aud'''`, `C = 2^4149`).
-- **Result.** (1) **Resolved.** Theorem A: for every pair of class truths the
-  pairwise requirement is at most `C(delta) N*` with `C(1/8) = 5.0308...`;
+- **Result.** (1) **Resolved.** Theorem A: for every distinct pair of class
+  truths the pairwise requirement is at most `C_s(delta) N*` with
+  `C_s(1/8) = 3.3539...`, and at most `C_ML(delta) N*` with
+  `C_ML(1/8) = 5.0308...` (the ML-proved constant; both are valid);
   no pair forces abstention, the `B = L` slice is safe, and any obstruction
   must be composite or computational. Exact full read-law KL at `L = 4..8`
   and the exact `L = 400` letter-count marginal (`4.159531e-05`) are
@@ -616,25 +706,29 @@ all-parameter statements are the proofs in Sections 2-4.
   and wrap-position histogram, which the cyclic spectrum is invariant to
   (Lemma 2.3). (2) **Partially solved; `(GUARD)` OPEN.** Proposition 3.2
   proves the variance test with `C_G = C_0 = 2^28` for `h >= 2L` (both
-  `(GUARD)` clauses, strong form). For `L < h < 2L` the exact missing step is
-  Section 4; the imported obstructions cover the named forms; by Theorem A no
+  `(GUARD)` clauses, strong form), with the repaired margin
+  `Var(X_a) - 19L/400 >= (7/90)L/h`. For `L < h < 2L` the exact missing step is
+  Section 3.2; the imported obstructions cover the named forms; by Theorem A no
   pair obstruction can exist. (3) **Conditional.** With `(GUARD)` at
   `(C_G, C_0^g)`, tags 7, 8, 11 become fully `(P-sound)` at
-  `C_0 = 5 max(C_0^{slice}, C_0^g)` (`2.4 x 10^12`, `~2.4 x 10^12`,
-  `3 x 10^13` respectively), keeping `H_ACAG^bal`, `R1`, `A_dag`;
+  `C_0 = 5 max(C_0^{slice}, C_0^g)`, where `C_0^{slice}` is `2.4 x 10^12`
+  (tag 7), `max(c_8, 1.4 x 10^12)` (tag 8, `c_8 ~ 2.4 x 10^12`) or
+  `3 x 10^13` (tag 11), keeping `H_ACAG^bal`, `R1`, `A_dag`;
   `U_aud'''` and `C = 2^4149` are unchanged, and `X10'` remains open because
   the home classes do not cover `H_10`.
 - **Epistemic class.** New analytical theorem (Theorem A, Lemma 2.1) and a
   partial guard (Proposition 3.2), with exact finite computations; the guard
-  for `L < h < 2L` is explicitly open. Not an audit, no Lean, no milestone
-  claim.
+  for `L < h < 2L` is explicitly open. Repaired after the independent audit
+  at `11209b18` (displayed constants, Lemma 3.1(2)/(4), range term, tag-8
+  source constant); not an audit itself, no Lean, no milestone claim.
 - **Assumptions.** The `#506` scope lock; exactly `eps = 1/20`;
   single-strand oriented uniform-start common-length reads; `N*` comparator
   knows `B` not `h`; Definition P with Definition V; the repaired
   dominant-run hypothesis `R >= h-9` from the guard-note audit; audited `X5`
   items 1-4; the branch definitions at their stated scopes.
 - **Evidence.** Proofs in Sections 2-4 and 5; `verify_506_full_read_bl_guard2.py`
-  recorded in Section 6; the exact KL tables.
+  recorded in Section 6; the exact KL tables; the independent audit
+  `full-read-bl-guard2-audit-506.md` at `11209b18` (findings F1-F9).
 - **Failed approaches.** Seeking a "pair with too small chi^2" as the guard
   obstruction: Theorem A rules it out, since both members of any pair are in
   the minimax class and `N*` is at least the two-point requirement. Hoping the
@@ -643,15 +737,22 @@ all-parameter statements are the proofs in Sections 2-4.
   required `n` is `Omega(L^3/g^2)`, at the `N*` boundary; hence the split at
   `h = 2L`. Treating the dominant-run collision as general for any run: the
   audited counterexample `S = A^100 C^600` shows the hypothesis must be
-  `R >= h-9`.
+  `R >= h-9`. Also failed (audit): reading the ML bound as proving the
+  `ln(1/(2 delta))` display without the `TV >= 1 - rho^n` step; using
+  `max p(1-p) >= 3/16` (false for `A^{h-1}C`); using `Var(X) >= Var(clean)`
+  (the noise channel shrinks the variance by `(14/15)^2`); using the fixed
+  `mu_4 <= 2L^3` (false at `L = 2`: `16.9766`); omitting the range term
+  `L^2 tau/6`; and treating `tau` as independent of `h` (the `N*` lower bound
+  grows as `h^4`, so `tau` shrinks as `L^2/h^2`).
 - **Recommended next packet.** (i) The regime `L < h < 2L` of `(GUARD)`:
   either an `O(nL)` composite test with uniform separation over the `4^L`
   candidates (e.g. an exact `O(nL)` per-candidate likelihood for the
   wrap-position statistic), or a word-RAM lower bound, or a branch-specific
-  abstention proof. (ii) Independent audit of Theorem A's use of `N*` (it
-  only uses the definition) and of Proposition 3.2's Bernstein constants.
-  (iii) Decide tag 9 (its exact missing step is unchanged).
-- **Branch and commit.** `research/506-s49-guard2-20261212`, based on
-  `origin/optimal-noisy` at `f5e762c6`; this note and
+  abstention proof. (ii) Independent re-audit of the repaired Proposition 3.2
+  (the margin `(7/90)L/h`, `tau'' >= L/28`, `mu_4 <= 2.2L^3` and the exponents
+  `14`, `10^4`, `70`). (iii) Decide tag 9 (its exact missing step is
+  unchanged).
+- **Branch and commit.** `research/506-s49-g2fix-20261212`, based on
+  `origin/research/506-s49-guard2-20261212` at `2b72b616`; this note and
   `verify_506_full_read_bl_guard2.py` are committed on it (signed) and pushed
   to origin. Not merged.
