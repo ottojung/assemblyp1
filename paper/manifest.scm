@@ -1,4 +1,4 @@
-;; Minimal, pinned TeX dependency set for the AssemblyP1 white paper.
+;; Pinned build and verification tools for the AssemblyP1 white paper.
 ;; Build with: guix shell -m manifest.scm -- latexmk -pdf main.tex
 ;; (or simply run paper/build.sh)
 (specifications->manifest
@@ -17,4 +17,5 @@
    "texlive-enumitem"       ; list customization
    "texlive-xcolor"         ; color
    "texlive-pgf"            ; TikZ figures
-   "texlive-lm"))           ; scalable Latin Modern fonts
+   "texlive-lm"             ; scalable Latin Modern fonts
+   "poppler"))              ; pdfinfo and pdftotext for PDF verification
