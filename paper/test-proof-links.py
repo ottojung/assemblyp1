@@ -22,42 +22,89 @@ verifier = importlib.util.module_from_spec(verifier_spec)
 verifier_spec.loader.exec_module(verifier)
 
 
-class VisibleEditionTests(unittest.TestCase):
-    def test_wrapped_revision_block_identifies_the_edition(self):
-        verifier.verify_visible_edition(
-            "Revision date: 11 December 2026.\nVersion: Development\nrevision. Lean: v4.34.0.",
-            "11 December 2026", "Development revision")
-        verifier.verify_visible_edition(
-            "Revision date: 11 December 2026. Version: paper-v1.2.3. Lean: v4.34.0.",
-            "11 December 2026", "paper-v1.2.3")
+class VisibleRevisionTests(unittest.TestCase):
+    date = "11 December 2026"
+    lean = "v4.34.0"
+    mathlib = "0123456789abcdef" * 2 + "01234567"
+
+    def verify(self, text, edition="Development revision"):
+        verifier.verify_visible_revision(text, self.date, edition, self.lean, self.mathlib)
+
+    def test_wrapped_revision_block_identifies_the_toolchain(self):
+        self.verify(
+            f"Revision date: {self.date}.\nVersion: Development\nrevision. Lean: {self.lean}.\n"
+            f"Mathlib commit: {self.mathlib[:19]}\n{self.mathlib[19:]}."
+        )
+        self.verify(
+            f"Revision date: {self.date}. Version: paper-v1.2.3. Lean: {self.lean}. "
+            f"Mathlib commit: {self.mathlib}.",
+            edition="paper-v1.2.3",
+        )
 
     def test_a_different_or_missing_edition_fails(self):
         for edition in ("paper-v1.2.30", "Development revision", ""):
-            with self.subTest(edition=edition):
-                with self.assertRaisesRegex(ValueError, "does not show the expected edition"):
-                    verifier.verify_visible_edition(
-                        f"See paper-v1.2.3.\nRevision date: 11 December 2026. Version: {edition}. Lean:",
-                        "11 December 2026", "paper-v1.2.3")
+            with self.subTest(edition=edition), self.assertRaisesRegex(ValueError, "expected edition"):
+                self.verify(
+                    f"See paper-v1.2.3.\nRevision date: {self.date}. Version: {edition}. "
+                    f"Lean: {self.lean}. Mathlib commit: {self.mathlib}.",
+                    edition="paper-v1.2.3",
+                )
+
+    def test_stale_or_missing_dependencies_fail(self):
+        for lean, mathlib, failure in (
+            ("v4.33.0", self.mathlib, "Lean toolchain"),
+            ("v4.34.0-rc1", self.mathlib, "Lean toolchain"),
+            ("", self.mathlib, "Lean toolchain"),
+            (self.lean, "a" * 40, "Mathlib commit"),
+            (self.lean, self.mathlib + "a", "Mathlib commit"),
+            (self.lean, "", "Mathlib commit"),
+        ):
+            with self.subTest(lean=lean, mathlib=mathlib), self.assertRaisesRegex(ValueError, failure):
+                self.verify(
+                    f"Tools cited elsewhere: {self.lean}, {self.mathlib}.\n"
+                    f"Revision date: {self.date}. Version: Development revision. "
+                    f"Lean: {lean}. Mathlib commit: {mathlib}."
+                )
+
+    def verify_frozen(self, revision, expected_revision, dependencies):
+        with TemporaryDirectory() as directory:
+            frozen = Path(directory) / "lean-proof-links.tex"
+            frozen.write_text(
+                f"\\newcommand{{\\AssemblyCommitURL}}{{{verifier.COMMIT_PREFIX}{revision}}}\n"
+                f"\\newcommand{{\\AssemblyRevisionDate}}{{{self.date}}}\n"
+                "\\newcommand{\\AssemblyPaperTag}{Development revision}\n"
+                f"\\href{{{verifier.PREFIX}{revision}/AssemblyP1/MainResults.lean\\#L1}}{{proof}}\n"
+                + dependencies,
+                encoding="utf-8",
+            )
+            return subprocess.run(
+                [sys.executable, str(Path(verifier.__file__)), str(frozen),
+                 str(Path(directory) / "paper.pdf"), "--expected-revision", expected_revision],
+                capture_output=True, text=True,
+            )
 
     def test_consistent_but_stale_proof_links_fail_before_pdf_inspection(self):
         old = "a" * 40
         current = "b" * 40
-        with TemporaryDirectory() as directory:
-            frozen = Path(directory) / "lean-proof-links.tex"
-            frozen.write_text(
-                f"\\newcommand{{\\AssemblyCommitURL}}{{{verifier.COMMIT_PREFIX}{old}}}\n"
-                "\\newcommand{\\AssemblyRevisionDate}{11 December 2026}\n"
-                "\\newcommand{\\AssemblyPaperTag}{Development revision}\n"
-                f"\\href{{{verifier.PREFIX}{old}/AssemblyP1/MainResults.lean\\#L1}}{{proof}}\n",
-                encoding="utf-8",
-            )
-            result = subprocess.run(
-                [sys.executable, str(Path(verifier.__file__)), str(frozen),
-                 str(Path(directory) / "paper.pdf"), "--expected-revision", current],
-                capture_output=True, text=True,
-            )
-            self.assertEqual(result.returncode, 1)
-            self.assertIn(f"Frozen revision {old} differs from requested revision {current}", result.stderr)
+        result = self.verify_frozen(
+            old, current,
+            f"\\newcommand{{\\AssemblyLeanToolchain}}{{{self.lean}}}\n"
+            f"\\newcommand{{\\AssemblyMathlibRevision}}{{{self.mathlib}}}\n",
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"Frozen revision {old} differs from requested revision {current}", result.stderr)
+
+    def test_invalid_frozen_dependencies_fail_before_pdf_inspection(self):
+        revision = "a" * 40
+        for lean, mathlib in (("", self.mathlib), (self.lean, self.mathlib[:-1])):
+            with self.subTest(lean=lean, mathlib=mathlib):
+                result = self.verify_frozen(
+                    revision, revision,
+                    f"\\newcommand{{\\AssemblyLeanToolchain}}{{{lean}}}\n"
+                    f"\\newcommand{{\\AssemblyMathlibRevision}}{{{mathlib}}}\n",
+                )
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Invalid or absent frozen Lean and Mathlib metadata", result.stderr)
 
 
 class DeclarationTests(unittest.TestCase):
