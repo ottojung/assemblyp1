@@ -85,7 +85,7 @@ theorem DscalZ_eq_Dscal [NeZero L] (w : Fin L → DNA) {r : ℕ} (t : Fin r → 
   exact zword_add w x (t i)
 
 
-theorem cons_add_eq (x0 : ZMod L) (t : Fin r → ZMod L) :
+theorem cons_add_eq {r : ℕ} (x0 : ZMod L) (t : Fin r → ZMod L) :
     Fin.cons x0 (fun j => x0 + t j) = fun i => x0 + (Fin.cons (0 : ZMod L) t : Fin (r + 1) → ZMod L) i := by
   funext i
   refine Fin.cases ?_ ?_ i

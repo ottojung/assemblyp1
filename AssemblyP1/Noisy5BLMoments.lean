@@ -43,7 +43,7 @@ def DcountI {ι : Type*} [Fintype ι] (w : Fin L → DNA) (c : ι → DNA)
   (univ.filter (fun x => ∀ i, w (x + t i) = c i)).card
 
 /-- Reindexing a one-hot count along an equivalence. -/
-theorem DcountI_eq_DcountW {ι : Type*} [Fintype ι] (e : ι ≃ Fin r)
+theorem DcountI_eq_DcountW {ι : Type*} {r : ℕ} [Fintype ι] (e : ι ≃ Fin r)
     (w : Fin L → DNA) (c : ι → DNA) (t : ι → Fin L) :
     DcountI w c t = DcountW w (fun j => c (e.symm j)) (fun j => t (e.symm j)) := by
   classical
