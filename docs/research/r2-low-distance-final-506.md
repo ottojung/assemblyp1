@@ -6,7 +6,15 @@ at `4bd54f36` (newest tip at start; the four Task-1 repairs are the first
 commit on this branch, rebased onto that tip). No Lean formalization, no
 manuscript change, no milestone completion. Milestone 2 and full `X8'`
 remain open. Exactly `epsilon = 1/20` throughout; no other noise rate is
-considered.
+considered. Independent audit (`r2-low-distance-final-audit-506.md`,
+`7b4b333`/`9052b99`): no mathematical error in the proved statements.
+The sharp tail and tier B at `L >= 410`, `(LOW-D-FL)` with `c_D = 3/16`,
+the partial `(LOW-D)`/`(LOW-D-C1)` results and merge safety PASS; the
+repairs and `(LOW-ML'-ALG)` PASS with minor repairs (the Holder direction
+here is the correct one, `BC_fine <= BC_coarse`; the heuristic
+`#C >= L/30` must read `#C >= L/100`; the verifier's `m = 1` lag disjunct
+is too weak). `(LOW-D)`, `(LOW-D-C1)` residuals and `(LOW-ML'-ALG)` stay
+open.
 
 Short answers, in packet order:
 
