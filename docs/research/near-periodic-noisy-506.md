@@ -1,6 +1,17 @@
 # Noisy-count transfer for the near-periodic band decision (#506 milestone 2, $B=L$ slice)
 
-Status: **research note, new result; not audited; no Lean; no manuscript
+Status: **research note, new result, independently audited** in
+`near-periodic-noisy-audit-506.md` (`64fac0f`): Theorem T (under premise P1),
+Lemma REPRO, the restricted (P-sound) scope and the SC2/SC3 repairs pass; no
+claimed result fails. Display repairs from the audit: Corollary (a) proves
+only `Pr[wrong output] <= 3 delta/4`, not that no wrong-output cell exists;
+the refutation cell's Berry-Esseen line drops the `Phi(x) - 1/2` term, and
+with it the mismatch bound is about `0.4574 >= 2/5` (not `0.4686`); the cell
+is not uniform in `N` (the claim that it "strengthens with N" is reversed;
+at `N = 1.28e8` the bound is `0.385 < 2/5`), so the refutation is of the
+verified instance only; `c_q = 3.84e10` is exact at `delta = 2^-u`, and
+general `delta` needs `4.224e10`. No Lean; no manuscript change. Earlier
+status: **research note, new result; not audited; no Lean; no manuscript
 change.** Session 49, 2026-12-12, branch
 `research/506-s49-npnoisy-20261212`, based on `origin/optimal-noisy` at
 `208f4e8`. Works only on the $B=L$ branch at exactly $\varepsilon=1/20$.
