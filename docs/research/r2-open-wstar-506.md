@@ -1,14 +1,17 @@
 # `R2_open'` at `L >= 400`: the worst-case separation `W*`, the variance ledger beyond `S_h`, and the candidate-list obligation (#506 milestone 2, `X8'`)
 
 Status: **research note, partial result; repaired after independent audit,
-and the repair independently re-audited** in `r2-open-wstar-reaudit-506.md`
-(`a80efda`): all ten audit findings are repaired and no theorem has a new
-error. One scope slip stands: Sec. 5.1's reduction is correct for `F_L`, but
-for general letter-matching pairs the proved bound `2 lambda^4 / lcm^2` forces
-comparable reduced lengths, not bounded ones. Two older nits: the Prop. 6.1
-union bound does not quotient rotations, and Block G's "l1 = 4/lcm" is only
-the C+G+T part (full l1 is 8/lcm). Earlier status: **research note, partial
-result; repaired after independent audit.**
+the repair independently re-audited** in `r2-open-wstar-reaudit-506.md`
+(`a80efda`), and the re-audit's residual findings folded into the body in the
+`r2-open-wspec-506.md` packet: all ten audit findings are repaired and no
+theorem has a new error. The three residual items are now repaired in the
+body: Sec. 5.1 is requalified to **comparable** reduced lengths (the general
+bound forces `max(a,b)/min(a,b) = O(1)`, not bounded `a,b`; `F_L` is the case
+`a = 1` where comparable is bounded), Proposition 6.1 is stated on rotation
+classes so the union bound does not charge rotations, Block G carries the
+full letter `l1 = 8/lcm` (split `4/lcm` for `A` and `4/lcm` for `C+G+T`), and
+Remark 4.1 is restricted to non-rotation pairs. Earlier status: **research
+note, partial result; repaired after independent audit.**
 Session 49, 2026-12-12, branch `research/506-s49-r2wfix-20261212`, based on
 `research/506-s49-r2wstar-20261212` at `b6daa59a`; the independent audit of the
 original note is `research/506-s49-r2waudit-20261212` at `6235ee6`
@@ -38,9 +41,10 @@ checklist:
 5. Block J is recomputed with the true read law, and every ratio quoted from
    it (including `0.70`) is corrected; the verifier now also checks the read
    law exactly on the audit's counterexample.
-6. A reduction for letter-matching rivals with `h_T = Theta(L)` is recorded
-   in Sec. 5.1 (an lcm-scale pair would need bounded reduced lengths); the
-   question is not decided.
+6. A reduction for letter-matching rivals is recorded in Sec. 5.1 (an
+   lcm-scale pair would need comparable reduced lengths; for `F_L`, where
+   `a = 1`, this is the bounded-index regime `g = Omega(L)`); the question is
+   not decided.
 
 This note continues [r2-open-rivals-506.md](r2-open-rivals-506.md) (audited in
 [r2-open-rivals-audit-506.md](r2-open-rivals-audit-506.md)), which reduced the
@@ -324,7 +328,8 @@ every truth has length `L`, so `h_S = h_T = L`, `g = L`, and the lcm scale is
 `g^2/h^4 = 1/L^2` while `L g^2/h^4 = 1/L`. The audited full-read sandwich
 `N*(L,L,delta) <= 15000 L(t+ln L)` (`X5(3)`) and the two-point bound
 `N*(B,L,delta) >= c t/C(S,T)` (with `c = ln 2/6` at `delta <= 1/8`) give, for
-**every** pair of length-`L` truths,
+every **non-rotation** pair of length-`L` truths (for a rotation pair
+`q_T = q_S`, `C = 0`, and the two-point bound is vacuous),
 `C(S,T) >= (ln 2/6) t/(15000 L(t+ln L)) >= (ln 2/30000)/(L(3+ln L))` for
 `t >= 3`. So the `L` factor is real in the equal-length full-read regime up
 to a `ln L`. This does not transfer to unequal lengths, where no upper bound
@@ -357,19 +362,31 @@ law, is superseded: its ratios (`285, 447, 650`; `5.9, 12.9, 24.0`;
 
 ### 5.1 Letter-matching rivals with `h_T = Theta(L)`: a reduction
 
-For letter-matching pairs, `m >= 2` and the closure bound is
-`C >= 2lambda^4/h_T^2` (closure Sec. 4.2; for `F_L` letter matching forces
-`2L | h_T`). If `h_T = Theta(L)`, then `H = Theta(L)` and the ratio of this
-lower bound to the lcm scale `g^2/H^4` is at least
-`2lambda^4 H^2/g^2`. Hence when `g = o(H)` the proved lower bound is a
-growing factor above the lcm scale: an lcm-scale pair could only have
-`g = Omega(H)`, i.e. bounded reduced lengths `h_S/g, h_T/g = O(1)`. For
-`F_L` this means `g = Omega(L)` and `h_T = O(L)`. This reduces the search
-but does **not** decide it: in the bounded-index regime the proved lower
-bound is only a constant (`>= 2lambda^4`) times the lcm scale, and the `L`
-factor is unproved. The equal-frequency row of the float table above is in
-this regime (`h_T = 4L`, `g = 2L`); its ratios stay near `13.7`, but that is
-evidence only. The lcm-scale question stays **open**.
+For a general letter-matching pair (`p_a(S) = p_a(T)` for every letter,
+`m >= 2`), write `a = h_S/g`, `b = h_T/g` (coprime), so `H = g max(a,b)` and
+`lcm = g a b`. The audited closure bound is `C >= 2lambda^4/lcm^2`
+(closure Theorem 3.1 at `m >= 2`), and its ratio to the lcm scale
+`g^2/H^4` is
+
+```
+(2lambda^4/lcm^2)/(g^2/H^4) = 2lambda^4 max(a,b)^4/(a^2 b^2)
+                            = 2lambda^4 (max(a,b)/min(a,b))^2.
+```
+
+Hence an lcm-scale pair needs **comparable** reduced lengths
+`max(a,b)/min(a,b) = O(1)`, not bounded `a,b`. The `F_L`-specific
+`C >= 2lambda^4/h_T^2` of closure Sec. 4.2 is the case `a = 1` (for `F_L`
+letter matching forces `2L | h_T`): there comparable is bounded, so an
+lcm-scale pair for `F_L` needs `g = Omega(L)` and `h_T = O(L)`. The
+distinction is real: the two-block family of Sec. 5 has `a = L`,
+`b = 2L-1`, `g = 2`, coprime and comparable reduced lengths, and the ratio
+of the proved bound to the lcm scale tends to `8lambda^4`, a constant. This
+reduces the search but does **not** decide it: for comparable reduced
+lengths the proved lower bound is only a constant (`>= 2lambda^4`) times
+the lcm scale, and the `L` factor is unproved. The equal-frequency row of
+the float table above is in this regime (`h_T = 4L`, `g = 2L`); its ratios
+stay near `13.7`, but that is evidence only. The lcm-scale question stays
+**open**.
 
 ## 6. The candidate list on the `F_L` slice
 
@@ -381,34 +398,36 @@ here with the `F_L` constants. Only the lower bound
 `Theta` is asserted for all `h_T`.
 
 **Proposition 6.1 (conditional statistical reduction on `{F_L}`; proved
-here).** Fix `L >= 400`, `B >= 2L`, `u >= 3`, and `tau = c_tau/(L B^2)` with
-an absolute `c_tau > 0`. Suppose an `O(nL)` procedure on reads `Y` outputs a
-list `List(Y) subset C_506 cap R2_open' cap {T : |T| <= B}` with
+here, on rotation classes).** Fix `L >= 400`, `B >= 2L`, `u >= 3`, and
+`tau = c_tau/(L B^2)` with an absolute `c_tau > 0`. Suppose an `O(nL)`
+procedure on reads `Y` outputs a set `List(Y)` of rotation classes in
+`C_506 cap R2_open' cap {|T| <= B}` with
 
-1. `F_L in List(Y)`;
-2. every `T in C_506 cap R2_open'` with `|T| <= B` and
+1. `[F_L] in List(Y)`;
+2. every rotation class `[T]` with `|T| <= B` and
    `C(q_{F_L},q_T) <= tau` lies in `List(Y)`;
 3. `|List(Y)| <= 2^{c' u}`.
 
-Then for the truth `F_L`, maximum likelihood on `List(Y)` errs with
-probability at most `2^{c'u} e^{-n c_W/(L B^2)}`; at
+Then for the truth `F_L`, maximum likelihood over the classes in `List(Y)`
+errs with probability at most `2^{c'u} e^{-n c_W/(L B^2)}`; at
 `n >= (c'+1) (ln 2) u L B^2/c_W` the error is at most `2^{-u}`.
 
-*Proof.* Let the truth be `F_L` and let `T != F_L` be a list member. If
-`|T| != 2L`, then `|T| <= B` by the list definition. If `T` is a
-letter-mismatch rival, `C(q_{F_L},q_T) >= W*({F_L}; {|T| <= B}) >=
-c_W/(L B^2)` by the definition of `W*` and the audited `F_L` lower bound
-(unequal Theorem 4.4 with `h_T <= B`); if `T` is letter-matching, the
-closure bound `2lambda^4/h_T^2 >= 2lambda^4/B^2` is also at least
-`c_W/(L B^2)` (as `2lambda^4 L >= c_W`). If `|T| = 2L`, the equal-length
-lcm theorem (closure Corollary 3.2) gives
-`C(q_{F_L},q_T) >= 98/(225 (2L)^2)`, which is at least `c_W/(L B^2)` because
-`B >= 2L` and `c_W = 49/43200`. The ML error is at
+*Proof.* Let the truth be `F_L` and let `T` be a class in the list with
+`T != F_L` (not a rotation of `F_L`, by the quotient). If `|T| != 2L`, then
+`|T| <= B` by the list definition. If `T` is a letter-mismatch rival,
+`C(q_{F_L},q_T) >= W*({F_L}; {|T| <= B}) >= c_W/(L B^2)` by the definition
+of `W*` and the audited `F_L` lower bound (unequal Theorem 4.4 with
+`h_T <= B`); if `T` is letter-matching, the closure bound
+`2lambda^4/h_T^2 >= 2lambda^4/B^2` is also at least `c_W/(L B^2)` (as
+`2lambda^4 L >= c_W`). If `|T| = 2L`, the equal-length lcm theorem
+(closure Corollary 3.2) applies **because `T` is not a rotation of `F_L`**,
+and gives `C(q_{F_L},q_T) >= 98/(225 (2L)^2)`, which is at least
+`c_W/(L B^2)` because `B >= 2L` and `c_W = 49/43200`. The ML error is at
 most the probability that some rival has likelihood at least the truth's,
-and a union bound over the list plus the Chernoff bound
-`Pr[log(q_T/q_{F_L}) >= 0] <= e^{-n C(q_{F_L},q_T)}` gives at most
-`|List| e^{-n c_W/(LB^2)} <= 2^{c'u} e^{-n c_W/(LB^2)}`, which is `<= 2^{-u}`
-for `n` as displayed. `[]`
+and a union bound over the at most `2^{c'u}-1` non-truth classes plus the
+Chernoff bound `Pr[log(q_T/q_{F_L}) >= 0] <= e^{-n C(q_{F_L},q_T)}` gives at
+most `|List| e^{-n c_W/(LB^2)} <= 2^{c'u} e^{-n c_W/(LB^2)}`, which is
+`<= 2^{-u}` for `n` as displayed. `[]`
 
 This is conditional and it is **not** Definition P. It proves a statistical
 statement for the single home-class element `F_L`; it proves no `(P-sound)`
@@ -489,8 +508,10 @@ exact checks:
   overlapping pairs `<= 30L` at `L = 400`, `30 * 55^3 = 4991250`, the
   `1/115` minimum, and the equal-length domination
   `98/(225(2L)^2) >= c_W/(L B^2)` used in Proposition 6.1.
-* **G** the lcm quantisation on `F_L`/`T_L`: `G`-quantum `= 1/lcm`, letter
-  `l1` distance `= 4/lcm`.
+* **G** the lcm quantisation on `F_L`/`T_L`: `G`-quantum `= 1/lcm`, full
+  letter `l1` distance `= 8/lcm`, split `4/lcm` for `A` and `4/lcm` for
+  `C+G+T` (the old label `4/lcm` was the `C+G+T` part only; the exact check
+  was correct but the label understated the distance).
 * **H** the two-block proportional pair: lengths, `gcd = 2`, coprime reduced
   lengths, proportional compositions `c_S = a d`, `c_T = b d` with
   `sum d = g`, and a nonzero lag-`(L-1)` pair-frequency difference that is a
@@ -581,10 +602,11 @@ ratios are at least `13.64 L g^2/H^4`, far above the lcm scale.
 * **Recommended next packet.** (i) Prove or refute `Var_X(N_a(X)) = O(L)`
   for every near-minimal pair by a stability argument (a close pair forces a
   structured truth), or find a clustered pair with `C = o(L g^2/H^4)`; the
-  letter-matching class with `h_T = Theta(L)` is the first target. (ii) Look
-  for the lcm-scale pair among letter-matching pairs in the bounded-index
-  regime `g = Omega(H)` identified in Sec. 5.1, where the proved lower bound
-  is only a constant times the lcm scale. (iii) For the list, use the full
+  letter-matching class is the first target. (ii) Look for the lcm-scale pair
+  among letter-matching pairs with comparable reduced lengths
+  (`max(a,b)/min(a,b) = O(1)`) identified in Sec. 5.1, where the proved lower
+  bound is only a constant times the lcm scale; the two-block family is the
+  natural first test. (iii) For the list, use the full
   read likelihood rather than count matching, or prove a size bound using
   the structure of near rivals at `tau = Theta(W*)`.
 * **Branch and commit.** `research/506-s49-r2wfix-20261212`, based on

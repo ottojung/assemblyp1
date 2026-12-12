@@ -3,28 +3,28 @@
 Status: **research note, partial result, independently audited** in
 `r2-open-wlist-audit-506.md` (`7dab4db`): the repairs R1-R4, the lag-pair
 projection lemma, the two-block consequence and the exhaustive `L = 2..7`
-ratios pass; nothing open is called proved. Wording repair from the audit:
-"every true window is observed Omega(B^3) times" should read "is the
+ratios pass; nothing open is called proved. The audit's wording repair is
+applied: "every true window is observed Omega(B^3) times" now reads "is the
 underlying window of Omega(B^3) reads" (exact-window observation is not
-proved; noise correction is the missing step). The repairs R1-R4 live only in
-this note; the body of `r2-open-wstar-506.md` still carries the unrepaired
-sentences. Its premise that the repaired `W*` note is not on
-`origin/optimal-noisy` is out of date: both are on it now. Earlier status:
-**research note, partial result**. Session 49, 2026-12-12, branch
-`research/506-s49-r2wlist-20261212`, based on `origin/optimal-noisy` at
-`55a9e051`. Exactly `epsilon = 1/20` throughout; no other noise rate is
-considered. No Lean formalization, no manuscript change, no milestone
-completion. **Full `X8'` and milestone 2 remain open.** This note is not
-independently audited.
+proved; noise correction is the missing step). The repairs R1-R4 have since
+been folded into the body of `r2-open-wstar-506.md` as well (this branch),
+so both notes carry the repaired sentences; the `W*` note and its re-audit
+are on `origin/optimal-noisy` now, and the earlier premise saying they were
+not is superseded. Earlier status: **research note, partial result**.
+Session 49, 2026-12-12, branch `research/506-s49-r2wlist-20261212`, based on
+`origin/optimal-noisy` at `55a9e051`. Exactly `epsilon = 1/20` throughout;
+no other noise rate is considered. No Lean formalization, no manuscript
+change, no milestone completion. **Full `X8'` and milestone 2 remain
+open.**
 
-This packet continues the repaired `W*` note. That note and its re-audit are
-not on `origin/optimal-noisy` at `55a9e051` (the packet's premise): the
-repaired note is `docs/research/r2-open-wstar-506.md` at `a17d8102` on
-`research/506-s49-r2wfix-20261212`, and the re-audit is
-`docs/research/r2-open-wstar-reaudit-506.md` at `a80efda` on
-`research/506-s49-r2wreaudit-20261212`. I read both in full and did not
-merge either branch. The four repairs below are the re-audit's residual
-findings ([re-audit] Sec. 4.1-4.3 and Sec. 6).
+This packet continues the repaired `W*` note. At the packet's base
+`55a9e051` that note and its re-audit were not yet on `origin/optimal-noisy`;
+they are on the newest tip now (`docs/research/r2-open-wstar-506.md`,
+`docs/research/r2-open-wstar-reaudit-506.md`). I read both in full (the
+originals at `a17d8102` on `research/506-s49-r2wfix-20261212` and `a80efda`
+on `research/506-s49-r2wreaudit-20261212`) and did not merge either branch.
+The four repairs below are the re-audit's residual findings ([re-audit]
+Sec. 4.1-4.3 and Sec. 6).
 
 Short answers, in packet order:
 
@@ -57,10 +57,10 @@ Short answers, in packet order:
   construction is recorded: if the exact `L`-spectrum of the truth were
   known, the list is a **singleton**, because the spectrum determines
   `h` and the truth is the unique rotation class in its fibre. With
-  `n >= C N*` every true window is observed `Omega(B^3)` times, so the
-  spectrum is statistically recoverable; what is missing is a scale-free
-  estimator of the multiplicity vector (`h` is not observed), a proved
-  noise-correction step, and a `(P-sound)` certificate accepted by
+  `n >= C N*` every true window is the underlying window of `Omega(B^3)`
+  reads, so the spectrum has abundant signal; what is missing is a
+  scale-free estimator of the multiplicity vector (`h` is not observed), a
+  proved noise-correction step, and a `(P-sound)` certificate accepted by
   `VERIFY_u` (Sec. 5).
 
 ## 0. Verdicts
@@ -443,11 +443,11 @@ remaining problem is to obtain `M_S` from the reads.
 
 For `B = L` we have `h = L` and the spectrum is the `L` rotations of the
 single read length, so the scale is known; assume `B > L`. With
-`n >= C N*` and `N* >= c_B B^4 t/L` (`X5(2)`), a truth of length
-`h <= B` has each of its `h` windows observed `nL/h >= C c_B B^3 t`
-times in expectation (each read contains `L` windows). So the support and
-the relative multiplicities are statistically easy. The exact missing
-steps are:
+`n >= C N*` and `N* >= c_B B^4 t/L` (`X5(2)`), each of the `h <= B` windows
+of a truth is the underlying window of `n m_w/h >= n/h >= C c_B B^3 t`
+reads in expectation (each read is one window and `m_w >= 1`). So the
+support and the relative multiplicities have abundant signal. The exact
+missing steps are:
 
 1. **The scale.** The observed multiplicity vector is `(nL/h) m`, not
    `m`; `h` is not observed. Recovering integer `m` and `h` needs a
