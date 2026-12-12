@@ -297,13 +297,13 @@ def check_periodic_background():
     return accepted, rejected, unequal_gaps
 
 
-def binary_de_bruijn(order):
-    """Spell an Euler circuit of the binary de Bruijn graph."""
+def de_bruijn(alphabet, order):
+    """Spell an Euler circuit of the de Bruijn graph."""
     graph = {
-        "".join(vertex): ["T", "A"]
-        for vertex in product("AT", repeat=order - 1)
+        "".join(vertex): list(reversed(alphabet))
+        for vertex in product(alphabet, repeat=order - 1)
     }
-    start = "A" * (order - 1)
+    start = alphabet[0] * (order - 1)
     stack = [(start, "")]
     labels = []
     while stack:
@@ -321,7 +321,7 @@ def binary_de_bruijn(order):
 def check_coverage_examples():
     checks = 0
     for order in (8, 9, 10):
-        block = binary_de_bruijn(order)
+        block = de_bruijn("AT", order)
         assert len(block) == 2**order
         assert len({
             local_word(block, offset, range(order))
@@ -345,6 +345,79 @@ def check_coverage_examples():
     return checks
 
 
+def check_full_read_wrapper():
+    checks = 0
+    mass_constant = 729 * 2**18 + 1
+    assert 52500 * 2**44 < 2**61
+    assert 10**8 * 2**25 < 2**61
+    for length in range(2, 1001):
+        logarithm = (2 * length - 1).bit_length()
+        for degree in range(1, min(9, length) + 1):
+            assert 9 * (length - degree + 1) >= length
+        for confidence in (3, 4, 8, 16):
+            exponent = confidence + 4
+            groups = exponent + 2
+            threshold = 2**24 * length * (confidence + logarithm)
+            assert threshold // 3 >= 14000 * length * (exponent + 14)
+            assert threshold // 3 >= 14000 * length * (exponent + logarithm)
+            assert threshold // 3 >= groups
+            for truth_length in (length, length + 1, 2 * length, 10 * length):
+                sufficient = 2**44 * truth_length**4 // length * confidence
+                assert sufficient >= threshold
+                block = sufficient // 3
+                assert block // groups >= 512 * mass_constant * truth_length**2 * length
+                assert block >= 2**23 * truth_length**2 * (exponent + logarithm + 4)
+                checks += 1
+
+    length = 400
+    anchor = "A" * 9 + "C" * 391
+    offsets = tuple(range(9))
+    assert eligible(anchor, length, offsets, "A" * 9) == anchor
+    longer = anchor + "C"
+    starts = sum(
+        local_word(longer, start, offsets) == "A" * 9
+        for start in range(len(longer))
+    )
+    assert Fraction(starts, len(longer)) == Fraction(1, 401) != Fraction(1, length)
+
+    one_marker = "C" + "A" * 24
+    doubled = "C" + "A" * 9 + "C" + "A" * 39
+    assert eligible(one_marker, 25, (0,), "C") == one_marker
+    assert Fraction(doubled.count("C"), len(doubled)) == Fraction(1, len(one_marker))
+    assert doubled[10] != one_marker[10]
+
+    # One exact specimen for each case of the R1 coverage proof.
+    short_runs = de_bruijn("ACG", 8)
+    short_following = "A" * 199 + "C" + "G" * 200
+    long_following = "A" * 200 + "C" * 200
+    for circle, anchor_start in ((short_following, 199), (long_following, 199)):
+        counts = window_spectrum(circle, 9)
+        departures = Counter()
+        for word, multiplicity in counts.items():
+            if word[:-1] != word[1:]:
+                departures[word[:-1]] += multiplicity
+        assert max(departures.values()) == 1
+        letters = local_word(circle, anchor_start, offsets)
+        assert eligible(circle, len(circle), offsets, letters) is not None
+
+    assert len(short_runs) > 400
+    assert all(count == 1 for count in window_spectrum(short_runs, 8).values())
+    mismatch_sets = [
+        {j for j, letter in enumerate(short_runs)
+         if letter != short_runs[(j + lag) % len(short_runs)]}
+        for lag in range(1, 9)
+    ]
+    good_phases = 0
+    for start in range(len(short_runs)):
+        if all(
+            mismatches - {(start + j) % len(short_runs) for j in range(9 - lag)}
+            for lag, mismatches in enumerate(mismatch_sets, 1)
+        ):
+            good_phases += 1
+    assert good_phases >= len(short_runs) - 36
+    return checks + 5
+
+
 def main():
     print(f"Exact noisy marker checks: {check_noisy_moments()}")
     print(f"Exact noisy endpoint checks: {check_endpoint_inverse()}")
@@ -353,6 +426,7 @@ def main():
     print(f"Exact noisy lag checks: {check_lag_inverse()}")
     print(f"Periodic backgrounds (accepted, rejected, unequal gaps): {check_periodic_background()}")
     print(f"Examples outside the scheduled coverage: {check_coverage_examples()}")
+    print(f"Full-read wrapper arithmetic and witnesses: {check_full_read_wrapper()}")
 
 
 if __name__ == "__main__":
