@@ -265,12 +265,12 @@ def main():
                   f"lcm dominates target at k={k}")
         else:
             check(k * k <= (k + 1) * Lbig, f"k^2 <= (k+1)L at k={k}")
-            check(Lbig / 4 + k * k <= (k + 2) * Lbig, f"V_S line at k={k}")
-    check(Lbig / 4 + 401 ** 2 <= 403 * Lbig, "k=401 V_S holds")
-    check(Lbig / 4 + 402 ** 2 > 404 * Lbig, "k=402 V_S fails")
+            check(Lbig // 4 + k * k <= (k + 2) * Lbig, f"V_S line at k={k}")
+    check(Lbig // 4 + 401 ** 2 <= 403 * Lbig, "k=401 V_S holds")
+    check(Lbig // 4 + 402 ** 2 > 404 * Lbig, "k=402 V_S fails")
     check(Fraction(98, 225) >= LAM * LAM * Lbig / (96 * 402), "lcm covers k=402")
     check(Fraction(98, 225) >= LAM * LAM * Lbig / (96 * 1002), "lcm covers k=1000")
-    check(400 / 48 > 8 and 400 / 48 < 9, "split threshold between k=6 and 7")
+    check(Fraction(400, 48) > 8 and Fraction(400, 48) < 9, "split threshold between k=6 and 7")
 
     # ---------------- D: F_L / T_L membership data ----------------
     L = 400
@@ -290,7 +290,7 @@ def main():
     check(sum(a != b for a, b in zip(w1, w2)) == 2, "F dmin witness 2")
     w3, w4 = "A" * L, "A" * (L - 1) + "C"
     check(sum(a != b for a, b in zip(w3, w4)) == 1, "T dmin witness 1")
-    check(2 < 8 * L / 25 - 1 and 2 < 29 * L / 100 - 1 and 2 < 13 * L / 50 - 1,
+    check(2 * 25 < 8 * L - 25 and 2 * 100 < 29 * L - 100 and 2 * 50 < 13 * L - 50,
           "dmin 2 below every R2_open' threshold at L=400")
 
     # ---------------- E: the true read law ----------------
