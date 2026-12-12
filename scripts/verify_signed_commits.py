@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enforce signed commits on an incoming change range.
+"""Verify an incoming commit range or a versioned paper tag.
 
 For every commit in ``git rev-list BASE..HEAD`` (exactly the newly introduced
 commits, never ancestors of BASE), require a cryptographically valid GPG/PGP
@@ -21,12 +21,16 @@ The offline trusted keyring is assembled in a throwaway GNUPGHOME from
 checked-in, PUBLIC, single-primary GitHub web-flow and maintainer key files.
 Only the explicitly pinned primary fingerprints are authorized. No runtime
 network requests are required.
+
+For a versioned paper release, verify a signed annotated tag that names
+the exact manuscript commit and carries the requested edition name.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -197,11 +201,28 @@ def verify_range(repo: str, base: str, head: str, keydir: str) -> int:
     return 0
 
 
+def verify_paper_tag(repo: str, tag: str, head: str, keydir: str) -> int:
+    if not re.fullmatch(r"paper-v[0-9]+\.[0-9]+\.[0-9]+", tag):
+        raise AuditError(f"invalid paper edition tag: {tag}")
+    ref = f"refs/tags/{tag}"
+    if git(repo, "cat-file", "-t", ref).stdout.strip() != "tag":
+        raise AuditError(f"{tag} must be an annotated tag")
+    target = git(repo, "rev-parse", "--verify", "--end-of-options", f"{head}^{{commit}}").stdout.strip()
+    headers = git(repo, "cat-file", "tag", ref).stdout.splitlines()[:3]
+    if headers != [f"object {target}", "type commit", f"tag {tag}"]:
+        raise AuditError(f"{tag} must name commit {target} directly and carry its own edition name")
+    env = dict(os.environ, GNUPGHOME=keydir)
+    git(repo, "verify-tag", ref, env=env)
+    print(f"signed paper tag verified: {tag} at {target}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", default=".", help="path to the git repository")
-    ap.add_argument("--base", required=True,
-                    help="base ref; only merge-base(base, head)..head is checked")
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--base", help="base ref; only merge-base(base, head)..head is checked")
+    mode.add_argument("--paper-tag", help="edition tag to verify instead of a commit range")
     ap.add_argument("--head", required=True, help="head ref to verify")
     ap.add_argument("--extra-key", action="append", default=[], metavar="FILE",
                     help="additional trusted public key file (selftest hook)")
@@ -212,7 +233,12 @@ def main() -> int:
         fingerprints = fetch_keyring(keydir, extra_keys=args.extra_key)
         for label, fp in fingerprints.items():
             print(f"trusted key: {label} {fp}")
+        if args.paper_tag is not None:
+            return verify_paper_tag(args.repo, args.paper_tag, args.head, keydir)
         return verify_range(args.repo, args.base, args.head, keydir)
+    except AuditError as error:
+        print(error, file=sys.stderr)
+        return 1
     finally:
         shutil.rmtree(keydir, ignore_errors=True)
 

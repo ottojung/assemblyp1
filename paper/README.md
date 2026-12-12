@@ -63,9 +63,11 @@ Current manuscript and presentation revisions are offered under
 irrevocable for material previously released under them; see LICENSE.paper.
 Code and build scripts remain [GPL-3.0-or-later](../LICENSE). Metadata for citation is in
 [CITATION.cff](../CITATION.cff). The moving whitepaper-latest release is
-not an immutable citation. New builds from signed paper-vX.Y.Z tags publish
-a versioned PDF, standalone LaTeX source, and build record. The complete
-repository source is available from each signed tag.
+not an immutable citation. New builds from signed `paper-vX.Y.Z` tags
+publish a versioned PDF, standalone LaTeX source, and build record. Before
+publication, the workflow verifies the annotated edition tag against the
+repository's pinned signing keys and checks that it names the built commit.
+The complete repository source is available from each signed tag.
 
 The main manuscript keeps the proofs and principal theorem statements.
 Lengthy provenance notes are preserved under paper/technical-notes/
