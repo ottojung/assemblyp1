@@ -20,7 +20,7 @@ residual bands remain open (Sec. 5).
 | 2 | One shared `VERIFY_u`, fixed deterministic, worst-case `O(nL)` on every input | **PROVED here** (Theorem 2.2, from the audited per-tag work bounds) |
 | 3 | Every audited branch emits a certificate that the shared verifier accepts under its promise, and malformed certificates are rejected | **PROVED here for the fitting tags** (Sec. 3); two branches do **not** fit (Theorem 3.3) |
 | 4 | Branches whose certificate does not fit | **`F*`** and the **short-read branch**: their verifier evaluates `q_g` on all `4^L` words, `Omega(D)` work, not `O(nL)`; the alignment decoder without `V` and every `h`-correct-only route emit no certificate at all |
-| 5 | Selector composition on the audited union | **PROVED with `C = 2 x 10^15`** (Theorem 4.4) on `R4 u W_R1 u H_gamma3` |
+| 5 | Selector composition on the audited union | **PROVED with `C = 2 x 10^15`** (Theorem 4.4) on `R4 u W_R1 u H_gamma3`, and `C_BL = 3 x 10^14` on `H_V u H_ACAG^bal` at `B = L` (Corollary 4.5) |
 | 6 | Selector composition on all truths | **CONDITIONAL** on `X7'`-`X10'`, the `R2` band below the audited tiers, and the near-periodic marginal band and total `>= 2` (Theorem 4.6); none is claimed |
 | 7 | Milestone 2 / Lean / manuscript | **NOT CLAIMED / NOT DONE / NOT CHANGED** |
 
@@ -356,8 +356,8 @@ The `V`-branch of tag 9 and the `B = L` branches of tags 7-8 are not
 scheduled in Theorem 4.4: their `(P-sound)` is proved only on the slice
 `|S| = L`, while the selector's union bound charges every scheduled branch
 at the actual truth, including truths with `|S| > L`. They are usable only
-in a composition restricted to `|S| = L`, which is the `B = L` problem
-(`X10'`, open).
+in a composition restricted to `|S| = L`, which is Corollary 4.5 (and the
+full `B = L` problem is `X10'`, open).
 
 The numerical envelope used for `C` (satisfied by every audited branch):
 
