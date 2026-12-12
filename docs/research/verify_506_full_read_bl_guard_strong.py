@@ -8,6 +8,7 @@ its labelled imports.  The rational bound ln2 < 7/10 used in the note is
 re-checked here in block [A] by the atanh(1/3) series with a geometric tail
 (the same imported bracket as the rw/wholeread verifiers).
 """
+from collections import defaultdict
 from fractions import Fraction as F
 from itertools import product
 
@@ -63,8 +64,10 @@ coeff_corr = F(3 * 18 * 3, 43 * 105000 * 16960)
 ok(coeff_corr * C0 > F(42, 10), "[C] Q-correction Bernstein exponent > 42/10 > ln64 (coeff*C0)")
 
 # UM uniform exponent: >= (19200/41)(u+3); need >= (u+5)*ln2, ln2<=7/10.
-ok(F(19200, 41) > LN2_HI and F(19200, 41) * 3 >= LN2_HI * 8,
-   "[C] UM exponent (19200/41)(u+3) >= (u+5)ln2 (slope + u=3 value)")
+# The u=3 value is (19200/41)*6 >= 8*ln2 (R-6: the earlier *3 checked a
+# smaller left-hand side and did not test the claimed boundary).
+ok(F(19200, 41) > LN2_HI and F(19200, 41) * 6 >= LN2_HI * 8,
+   "[C] UM exponent (19200/41)(u+3) >= (u+5)ln2 (slope + u=3 value *6)")
 # tau_B <= 1/500 above the gate
 ok(F(128, 10 ** 7 * 18) < F(1, 250000), "[C] tau_B^2 <= 128/(10^7*18) < 1/500^2 (exact)")
 ok(F(64, 9) > LN2_HI, "[C] 64/9 > ln2 upper bound 7/10 (BND exponent)")
@@ -125,6 +128,8 @@ def rmat(w):
 pairs = 0
 tiny_bad = 0
 quantum_bad = 0
+split_bad = 0
+um_bad = 0
 for L in range(2, 7):
     gs = [w for w in product((0, 1), repeat=L) if primitive(w)]
     gdata = []
@@ -161,9 +166,23 @@ for L in range(2, 7):
                                if pS[a] != pg[a])
                     if mind < F(1, L * h):
                         quantum_bad += 1
-print(f"    NUMERIC-INT binary pairs checked={pairs} tiny_bad={tiny_bad} quantum_bad={quantum_bad}")
+                # Lemma SPLIT in the repaired (R-1) case form:
+                # (BND) or (UM) or (Q), the only residual being the tiny one.
+                wlet = LAM2 * WB
+                gammas = [LAM2 * (pS[a] - pg[a]) ** 2 for a in range(4)]
+                bnd = dmax >= F(1, 50 * h)
+                um = any(x >= F(49, 225 * L ** 4) or x >= F(1, 2000 * L ** 3)
+                         for x in gammas)
+                qcase = wlet * wlet * 250000 * L >= 1  # Wlet >= 1/(500 sqrt L)
+                if not bnd and not um and not qcase and not (peq and gamma_small):
+                    split_bad += 1
+                if not peq and not um:
+                    um_bad += 1
+print(f"    NUMERIC-INT binary pairs checked={pairs} tiny_bad={tiny_bad} quantum_bad={quantum_bad} split_bad={split_bad} um_bad={um_bad}")
 ok(tiny_bad == 0, "[D] finite binary: no p-equal gamma-small Dmax<1/(50h) pair (tiny instance)")
 ok(quantum_bad == 0, "[D] finite binary: nonzero p-gap >= 1/(Lh) (quantum)")
+ok(split_bad == 0, "[D] finite binary: Lemma SPLIT alternatives (BND) or (UM) or (Q) outside the tiny residual (R-1 case form)")
+ok(um_bad == 0, "[D] finite binary: p differs implies the UM-small quantum (R-1)")
 ok(pairs > 30000, "[D] finite binary pair count is the full enumerated range")
 
 # [E] Group partition finite instance: sizes differ by at most 1 and
@@ -177,6 +196,59 @@ for n in range(0, 301):
         if n >= 2 * G and min(sizes) * (2 * G) < n:
             part_ok = False
 ok(part_ok, "[E] group partition finite grid: balanced sizes, min >= n/(2G) for n>=2G")
+
+# [F] Lemma Q0 at the general centre muS (R-4): exact enumeration of every
+# read window of the real 4-letter substitution channel on binary S, L=2..4.
+# Checks E[Z*] = 29L/300 + Wlet and Var(Z*) <= L^2 (1 + 3 Wlet) exactly.
+def krow(w):
+    q = [F(1, 60)] * 4
+    q[w] = F(19, 20)
+    return q
+
+def read_dist(qs):
+    d = {(0, 0, 0, 0): F(1)}
+    for q in qs:
+        nd = defaultdict(F)
+        for x, p in d.items():
+            for a in range(4):
+                if q[a]:
+                    y = list(x)
+                    y[a] += 1
+                    nd[tuple(y)] += p * q[a]
+        d = nd
+    return d
+
+q0_ok = True
+q0_checked = 0
+for L in range(2, 5):
+    for h in range(L, 2 * L):
+        for S in product((0, 1), repeat=h):
+            cs = counts4(S)
+            pS = [F(cs[a], h) for a in range(4)]
+            muS = [F(14, 15) * L * pS[a] + F(L, 60) for a in range(4)]
+            Wb = F(0)
+            EZ = F(0)
+            VZ = F(0)
+            for r in range(h):
+                wc = [0] * 4
+                for i in range(L):
+                    wc[S[(r + i) % h]] += 1
+                Wb += sum((F(wc[a]) - L * pS[a]) ** 2 for a in range(4))
+                dist = read_dist([krow(S[(r + i) % h]) for i in range(L)])
+                ez = sum(p * sum((x[a] - muS[a]) ** 2 for a in range(4))
+                         for x, p in dist.items())
+                ez2 = sum(p * sum((x[a] - muS[a]) ** 2 for a in range(4)) ** 2
+                          for x, p in dist.items())
+                EZ += ez
+                VZ += ez2 - ez * ez
+            Wb /= h
+            EZ /= h
+            VZ /= h
+            Wlet = LAM2 * Wb  # LAM2 = lambda^2 = 196/225
+            q0_checked += 1
+            if EZ != F(29 * L, 300) + Wlet or VZ > L * L * (1 + 3 * Wlet):
+                q0_ok = False
+ok(q0_ok, f"[F] Lemma Q0 exact at the general centre on {q0_checked} binary instances: E[Z*]=29L/300+Wlet, Var<=L^2(1+3Wlet)")
 
 if fails:
     print(f"FAILED: {len(fails)} check(s)")
