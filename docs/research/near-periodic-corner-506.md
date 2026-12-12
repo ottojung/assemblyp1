@@ -1,6 +1,6 @@
 # Near-periodic corner: R2-tie closed under score margin, R2-amb existence with a max-mean decline, and the exact remainder (#506 milestone 2, B = L slice, h = L)
 
-Status: **research note, new result, session 49, 2026-12-12, branch
+Status: **research note, new result; audited PASS (near-periodic-corner-audit-506.md, ba7ba4b) with minor repairs: Theorem E's displayed step must apply Lemma N's argument to E mu_sel, Lemma M needs gamma = 10 for strictness, and one recorded verifier line is stale; no (P-complete) class is discharged. Session 49, 2026-12-12, branch
 `research/506-s49-npcorner-20261212`, base `origin/optimal-noisy`.**
 No Lean, no merge, no manuscript or slide change. This note works only on
 the $B=L$ branch ($h=L$) at exactly $\varepsilon=1/20$. It does not solve
