@@ -59,7 +59,8 @@ def block_a() -> None:
     # Hard assignment between two windows at Hamming distance one, by the
     # single differing coordinate: wrong if the noise flips to the other
     # window's letter (1/60), tie if it flips to either of the other two
-    # letters (1/60 each, half assigned wrong under any fixed tie-break).
+    # letters (1/60 each, half assigned wrong under symmetric tie-breaking;
+    # a fixed tie-break gives errors 1/60 and 1/20 for the two windows).
     hard_err = switch + Fraction(1, 2) * (2 * switch)
     check(hard_err == Fraction(1, 30), "A: distance-one hard-assignment error 1/30")
 
