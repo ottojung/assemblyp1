@@ -9,7 +9,11 @@ set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$here"
 
-python3 generate-proof-links.py
+if [ -n "${ASSEMBLYP1_PAPER_TAG:-}" ]; then
+  python3 package-arxiv.py --links-only
+else
+  python3 generate-proof-links.py
+fi
 
 profile="$here/.guix-profile"
 if [ ! -x "$profile/bin/latexmk" ]; then

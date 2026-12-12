@@ -96,7 +96,8 @@ Local builds use the label “Development revision” by default. To reproduce a
 versioned edition from a checkout, fetch the edition tag and set
 `ASSEMBLYP1_PAPER_TAG` to its name when packaging or building. The Documents
 workflow sets this variable for versioned tag builds. The tag must point to
-the commit being built.
+the commit being built, and the PDF build checks that the manuscript inputs
+match that commit before running LaTeX.
 
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.
 arXiv handles the bibliography with Biber directly from references.bib;

@@ -86,7 +86,10 @@ def write_archive(target: Path, inputs: dict[Path, bytes]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=PAPER / "assemblyp1-arxiv-source.zip")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--output", type=Path, default=PAPER / "assemblyp1-arxiv-source.zip")
+    mode.add_argument("--links-only", action="store_true",
+                      help="verify committed manuscript inputs and write only the frozen TeX links")
     options = parser.parse_args()
     revision = git("rev-parse", "HEAD").decode().strip()
     target = options.output.resolve()
@@ -99,6 +102,9 @@ def main() -> None:
                             "--revision", revision, "--output", str(generated)], check=True)
             inputs[LINKS] = generated.read_bytes()
             validate(inputs)
+            if options.links_only:
+                generated.replace(PAPER / LINKS)
+                return
             archive = Path(directory) / "manuscript.zip"
             write_archive(archive, inputs)
             (PAPER / LINKS).write_bytes(inputs[LINKS])
