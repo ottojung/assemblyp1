@@ -54,6 +54,11 @@ def blockA():
     check(4 * Geq / cE == 4 * 10 ** 13, "B=L term exact")
     check(4 * Geq / cE <= C, "4G_=/c_= <= C")
     check(10 ** 8 <= C and 1 <= C, "trivial terms")
+    # B = L corollary: C_BL = 3e14 covers 125 * 2.4e12 and 4 G_= / c_=
+    CBL = 3 * 10 ** 14
+    check(125 * 24 * 10 ** 11 == CBL, "125 * 2.4e12 = 3e14")
+    check(125 * 2 * 10 ** 12 <= CBL, "125 * 2e12 <= 3e14")
+    check(4 * 10 ** 5 * 10 ** 8 <= CBL, "4 G_= / c_= <= 3e14")
     print("block A passed")
 
 

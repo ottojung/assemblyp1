@@ -21,7 +21,7 @@ residual bands remain open (Sec. 5).
 | 3 | Every audited branch emits a certificate that the shared verifier accepts under its promise, and malformed certificates are rejected | **PROVED here for the fitting tags** (Sec. 3); two branches do **not** fit (Theorem 3.3) |
 | 4 | Branches whose certificate does not fit | **`F*`** and the **short-read branch**: their verifier evaluates `q_g` on all `4^L` words, `Omega(D)` work, not `O(nL)`; the alignment decoder without `V` and every `h`-correct-only route emit no certificate at all |
 | 5 | Selector composition on the audited union | **PROVED with `C = 2 x 10^15`** (Theorem 4.4) on `R4 u W_R1 u H_gamma3` |
-| 6 | Selector composition on all truths | **CONDITIONAL** on `X7'`-`X10'`, the `R2` band below the audited tiers, and the near-periodic marginal band and total `>= 2` (Theorem 4.5); none is claimed |
+| 6 | Selector composition on all truths | **CONDITIONAL** on `X7'`-`X10'`, the `R2` band below the audited tiers, and the near-periodic marginal band and total `>= 2` (Theorem 4.6); none is claimed |
 | 7 | Milestone 2 / Lean / manuscript | **NOT CLAIMED / NOT DONE / NOT CHANGED** |
 
 ## 1. Dense `R4` repairs (part 1 of the packet)
@@ -427,9 +427,31 @@ wrong verified word or `q*` fails to return a verified rotation. By
 `(k+1)2^-u = 4 * 2^-u = 2^{-(u-2)} = 2^-ti <= 2^-t = delta`. Work is
 `k` branches plus `k` verifications, `O(nL)` by Theorem 2.2. `[]`
 
-### 4.5 The composition on all truths, conditional
+### 4.5 The `B = L` slice
 
-**Theorem 4.5 (conditional completion).** Assume the following obligations
+At `B = L` every truth has `h = L`, so a branch whose `(P-sound)` is proved
+on the slice `{|S| = L}` is fully sound for this composition. The fitting
+ones are the `V`-branch (full `B=L` class) and the ACAG branch (slice).
+
+**Corollary 4.5 (`B = L`).** Let `B = L`, `0 < delta <= 1/8`, and
+`S in H_V u H_ACAG^bal`. At `n >= C_BL N*(L,L,delta)` with
+`C_BL = 3 x 10^14`, the selector of Sec. 4.1 with the two branches
+`{V, ACAG}` returns a rotation of `S` with probability at least
+`1 - delta`, in `O(nL)` work.
+
+*Proof.* `k = 2`, `s = 2`, `u = ti+2`. `G_= = 10^5` and
+`4 G_= / c_= = 4 x 10^13 <= 3 x 10^14`; `125 * 2.4 x 10^12 = 3 x 10^14`;
+`(4/3) G / c_B` does not arise at `B = L`. Each branch's `(P-sound)` on the
+slice applies to every truth of the composition (`h = L`), and `(P-complete)`
+supplies a verified rotation for `q*`. The union bound is
+`(k+1)2^-u <= 2^-t` as in Theorem 4.4. `[]`
+
+This is a partial result on `R0`, not `X10'`: `H_V u H_ACAG^bal` is a
+proper subset of `R0`.
+
+### 4.6 The composition on all truths, conditional
+
+**Theorem 4.6 (conditional completion).** Assume the following obligations
 are supplied by branches fitting the shared verifier, with constants in the
 envelope of Sec. 4.2:
 
@@ -455,7 +477,7 @@ class. `k <= 9`, `s = ceil(log2 10) = 4`, `u = ti+4 <= t+5`,
 `2^4 = 16 >= 10`. Lemmas 4.1-4.2 hold with `s = 4` (the `125` factor is
 unchanged), and the proof of Theorem 4.4 repeats. `[]`
 
-No obligation in Theorem 4.5 is proved here; it is a conditional
+No obligation in Theorem 4.6 is proved here; it is a conditional
 implication, exactly as `Theorem 3.1''` of
 [composition3-promise-506.md](composition3-promise-506.md).
 
