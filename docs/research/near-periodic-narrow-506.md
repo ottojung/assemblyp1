@@ -250,9 +250,8 @@ $$
 =\frac{67725}{1254400000}=:\varepsilon_{\max}^2,
 $$
 and $\varepsilon_{\max}^2\le(1/28)^2$ ($67725\cdot784=53096400
-\le1254400000$). The envelope uses $L\ge2000$, $u\ge3$, $h^*\ge2$
-(through $M=L/h^*\ge118$ only for the branch range, not for the formula)
-and $\ln L\ge7$.
+\le1254400000$). The envelope uses only $L\ge2000$, $u\ge3$ and
+$\ln L\ge7$.
 
 ### 3.2 Tie corollaries
 
@@ -310,7 +309,7 @@ $D<0.4433M$ band.
 
 **Proposition O (proved arithmetic; verified finite).** Let $h^*=3$,
 $M\ge5$, and let $S$ be the length-$3M$ circular word whose residue class
-$0$ mod $3$ is $A^{M-2}C^2$ and whose other two classes are $A^M$. Then
+$0$ mod $3$ is $A^3C^2A^{M-5}$ and whose other two classes are $A^M$. Then
 $S$ is primitive, $D=2$, and for the shift mixture
 $p=(3/5,1/5,1/5)$ the mixture fold is
 $$
@@ -323,13 +322,15 @@ so $V=A^3$ and the rounded total is $\mathrm{round}(6/5)=1$ while
 $D=2$. Every cap is at most $6/5\le M/4$ for $M\ge5$. Since $V$ has
 minimal period $1\ne h^*=3$, the $V$-period gate declines.
 
-*Proof.* $S$ has exactly two $C$'s, both in class $0$, so it is
-primitive. At class $\kappa$ the fold is the class-$0$ fold shifted by
-$\kappa$ (Lemma S), so the two $C$'s sit in bin $\kappa$; the mixture
-gives bin $c$ the defect mass $2p_c$, i.e. $(6/5,2/5,2/5)$. The $A$ counts
-are $M$ minus that mass. Each bin's $A$ count exceeds its $C$ count
-($M-6/5>6/5$ for $M\ge3$), so $V=A^3$. Rounding half to even, the total
-is $1+0+0=1$; the caps are the same three numbers, at most
+*Proof.* $S$ is primitive: every period $p$ maps the two $C$'s (all in class
+$0$) to $C$'s, so $p\equiv0\pmod3$; then $p/3$ is a period of the
+class-$0$ word $A^3C^2A^{M-5}$, whose two adjacent $C$'s force
+$p/3\equiv0\pmod M$. At class $\kappa$ the fold is the class-$0$ fold
+shifted by $\kappa$ (Lemma S), so the two $C$'s sit in bin $\kappa$; the
+mixture gives bin $c$ the defect mass $2p_c$, i.e. $(6/5,2/5,2/5)$. The
+$A$ counts are $M$ minus that mass. Each bin's $A$ count exceeds its $C$
+count ($M-6/5>6/5$ for $M\ge3$), so $V=A^3$. Rounding half to even, the
+total is $1+0+0=1$; the caps are the same three numbers, at most
 $6/5\le M/4$ for $M\ge5$. $\square$
 
 **Consequence (proved for the displayed instance).** A "mixture-centre
@@ -436,6 +437,7 @@ Recorded output:
 [ok] [C] tie table h*>=5 impossible: 1 < 15/14
 [ok] [C] residual envelope: 3/14 + eps_max <= 22165/100000
 [ok] [C] tie table bound eps_max <= 1/126: 67725/1254400000 <= 1/15876
+[ok] [C] N/N* envelope: 16*(11/10)*1e8 = 1.76e9 <= 3e9
 [D] Proposition O (mixture rounding does not track D)
 [ok] [D] S = A^9 C A A C A A primitive (minimal period 3M)
 [ok] [D] fold at class 0 = [A^3 C^2, A^5, A^5], D = 2

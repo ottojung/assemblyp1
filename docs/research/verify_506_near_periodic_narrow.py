@@ -138,6 +138,10 @@ check(Fraction(3, 14) <= Fraction(21429, 100000)
       "[C] residual envelope: 3/14 + eps_max <= 22165/100000")
 check(eps_max_sq <= Fraction(1, 126) ** 2,
       "[C] tie table bound eps_max <= 1/126: 67725/1254400000 <= 1/15876")
+# N = 16 L s, s = u + lnL <= t + 1 + lnL <= (11/10)(t + lnL), and
+# N* >= 10^-8 L (t + lnL): N/N* <= 16*(11/10)*10^8 <= 3*10^9.
+check(16 * Fraction(11, 10) * 10 ** 8 <= 3 * 10 ** 9,
+      "[C] N/N* envelope: 16*(11/10)*1e8 = 1.76e9 <= 3e9")
 
 # ------------------------------------- [D] Proposition O: mixture rounding
 print("[D] Proposition O (mixture rounding does not track D)")
