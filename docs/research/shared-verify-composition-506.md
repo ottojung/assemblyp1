@@ -1,6 +1,15 @@
 # One shared certificate verifier and the rebuilt selector composition at 5% (#506, milestone 2)
 
-Status: **research note, new result, not yet independently audited.** Session
+Status: **research note, new result; independently audited in
+`shared-verify-composition-audit-506.md` (`ccfa6fa`): central claims stand,
+no fatal error. `VERIFY_u` is `O(nL)` per tag and for the core; the
+`(P-complete)`/`(P-sound)` transfer is correct; `C = 2 x 10^15` and
+`C_BL = 3 x 10^14` recompute exactly; `t >= 3` follows from `delta <= 1/8`.
+Open points: the dense repair-5 `D^2 L` witness is not established (at
+`n = 4D`, `K4 > U`); the `+1` integer ceiling in `N_A <= C N*`; a loose `5/4`
+step; the near-periodic `R2` concentration/bias item is missing from Theorem
+4.6's inline list (present in Sec. 5). `R0`-`R3` below `L = 400` stay
+conditional.** Session
 49, 2026-12-12, branch `research/506-s49-vshared-20261212`, based on
 `origin/optimal-noisy` at `b4810fe`. It (i) applies the audit repairs to
 [dense-long-read-sound-506.md](dense-long-read-sound-506.md) and its verifier,
