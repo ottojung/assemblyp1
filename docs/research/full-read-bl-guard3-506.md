@@ -1,0 +1,683 @@
+# The `B = L` length guard for `L < h < 2L`: a proved weak guard off an explicit exceptional class, and that class is realisable (#506 milestone 2)
+
+Status: **research note. New proved weak-form guard modulo an explicit
+exceptional class, an exact realisable member of that class refuting the
+guard, a proved fixed-order barrier, and `(GUARD)` left open.** Session 49,
+2026-12-12, branch `research/506-s49-guard3-20261212`, based on
+`origin/optimal-noisy` at `f5e762c6` (pulled first). Exactly
+`epsilon = 1/20` symmetric substitution; no other noise rate is considered.
+No Lean, no manuscript or slide change, no merge, no GitHub post. It does
+**not** solve milestone 2, does not discharge `X10'`, and claims no general
+lower bound.
+
+Controlling plan and scope lock:
+[joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506,
+milestone 2: exactly `eps = 1/20` symmetric substitution; primitive circular
+singleton own-length `L`-spectrum fibre truths of unknown length
+`h >= L >= 2`; branching allowed; `n` iid uniform-start oriented reads of
+common length `L`; the estimator gets neither `h` nor `B`; target
+`N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`;
+worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output).
+
+Sources read and used, at their audited statements unless flagged:
+[composition3-promise-506.md](composition3-promise-506.md) with
+[composition3-audit-506.md](composition3-audit-506.md) (Definition P,
+Definition V, `C_506`, `N*`, `X5` items 1-4, `X10'`);
+[full-read-length-guard-506.md](full-read-length-guard-506.md) with
+[full-read-length-guard-audit-506.md](full-read-length-guard-audit-506.md)
+(Lemma 1.1 fixed-order concentration, Theorem 2 polynomial `N*` bounds, the
+`(GUARD)` statement of Section 6.1, the refuted exact-match / order-`L` /
+fixed-span guard classes);
+[full-read-bl-anchor-506.md](full-read-bl-anchor-506.md) (tag 11, Theorem A,
+Corollary V.1) and
+[full-read-bl-anchor-soundness-506.md](full-read-bl-anchor-soundness-506.md)
+with its audit (tag 11 full `(P-sound)` refuted; tag 8 refuted there too);
+[full-read-blocks-abstain-506.md](full-read-blocks-abstain-506.md) (tag 7 full
+`(P-sound)` refuted);
+`docs/research/full-read-bl-guard2-506.md` on
+`origin/research/506-s49-guard2-20261212` at `2b72b616` (Theorem A: no pair
+forces abstention; Proposition 3.2: variance guard for `h >= 2L`; `(GUARD)`
+open for `L < h < 2L`; read from that branch, not merged);
+`docs/research/full-read-bl-guard-506.md` on
+`origin/research/506-s49-blguard-20261212` with its audit
+`docs/research/full-read-bl-guard-audit-506.md` on
+`origin/research/506-s49-blgaudit-20261212` (dominant-run collision repaired:
+hypothesis `R >= h-9`, general bound `((h-R+g)/h) 2(g+8)`, exact range
+`8(g+8)^2 <= h`, linear-window identity, `h = 2L` ambiguity; read from those
+branches, not merged);
+[shared-verify-composition-506.md](shared-verify-composition-506.md) with
+[shared-verify-composition-audit-506.md](shared-verify-composition-audit-506.md)
+(tags 0-11, `C_BL = 3 x 10^14`);
+[x9-word-soundness-506.md](x9-word-soundness-506.md) (`U_aud'''`,
+`C = 2^4149`).
+
+Companion finite verifier:
+[`verify_506_full_read_bl_guard3.py`](verify_506_full_read_bl_guard3.py)
+(standard library only; exact `Fraction`/integer arithmetic; no randomness;
+no floating point in any decision; decimal printouts labelled NUMERIC).
+Recorded output is in Section 8. It runs in under a second.
+
+Labels: **proved** (argument here), **imported** (proved in an audited note
+named), **verified finite** (exact bounded computation, evidence only unless
+it is the whole content of a realisable witness), **open**, **heuristic**
+(labelled scaling argument, not a proof), **conjecture** (labelled,
+unproved).
+
+## 0. Result
+
+Throughout `eps = 1/20`, `K(a,a) = 19/20`, `K(a,b) = 1/60` (`a != b`),
+`lambda = 14/15`, `M = K^{-1}` (`59/56` diagonal, `-1/56` off),
+`alpha = 59/56`, `u >= 3` an integer exponent (`delta = 2^-u` in Definition
+P; the packet's `delta/4` form is recovered in Corollary 3.4),
+`C_506 = C_506(L)` is the #506 truth class. For a truth `S` of length `h`
+and a word `w`, `c_k(w; S)` is the cyclic count of `w` in `S`; `f_w = c_9(w; S)/h`
+is the population linear 9-mer frequency (Lemma 1.1).
+
+- **Theorem G1 (proved weak guard off an explicit exceptional class,
+  Section 3).** There is a deterministic worst-case `O(nL)` word-RAM test
+  `Psi_9(Y_1..Y_n, g, u)` (`|g| = L >= 18`; constants
+  `Lambda_9 = 10^4`, `Lambda_1 = 256`, `C_G = 10^6`, `C_0 = 2^40`) testing
+  the letter-count (order-1) means and the linear (non-cyclic) 9-mer
+  frequencies against the candidate `g`, such that:
+  - *completeness:* if `|S| = L`, `g` a rotation of `S` and
+    `n >= C_G L(u + ln L)`, then `Pr[Psi_9 accepts] >= 1 - 2^-u`;
+  - *soundness (weak form, fixed `g`):* if `S in C_506`, `L < |S| < 2L`,
+    `B >= |S|`, `n >= C_0 N*(B,L,2^-u)` and `(S,g)` is **not** in the
+    exceptional class `E_9` (order-1 and order-9 linear frequencies of `S`
+    and `g` all equal, Definition 2.1), then `Pr[Psi_9 accepts g] <= 2^-u`.
+  For `L <= 17` the same construction at order `L-1` is proved with no
+  exception (Proposition 3.3, integrality).
+- **`E_9` is nonempty inside `C_506`, so `Psi_9` is not `(GUARD)`
+  (Section 5, proved + verified finite).** The pair
+  `S = A^150 C^120 A^80 C^110 A^70 C^70` (`h = 600`) and
+  `T = A^80 C^120 A^120 C^80` (`L = 400`), both in `C_506(400)`, has equal
+  linear frequencies at **every order 1..71** (first difference at order
+  72, the window `A C^70 A`). Hence `Psi_9` accepts the wrong candidate `T`
+  under `S` with probability `>= 1 - 2^-u` at every large `n`. The same
+  counting gives, for every fixed order `k`, a realisable pair agreeing to
+  order `k` (Proposition 5.2): **no fixed-order linear-marginal threshold
+  guard works in the regime `L < h < 2L`.**
+- **`(GUARD)` for `L < h < 2L`: OPEN (Section 6).** Proved around it:
+  Theorem G1 (everything off `E_9`), the fixed-order barrier, the imported
+  pairwise theorem (guard2 Theorem A: the information is there at `C(delta) N*`;
+  the only known separators are likelihood/convolution routes at
+  `O(nL log L)`, imported). A growing-order threshold guard is obstructed by
+  an exact scaling computation (labelled heuristic, Section 6.2). A
+  second-moment statistic separates the displayed pair by a wide exact
+  margin (verified finite, Section 6.3) but no uniform `O(nL)` version is
+  proved; that route is open. The strong form of `(GUARD)` (existence over
+  `g`) needs in addition a union bound over `4^L` candidates that the
+  per-pair exponents do not supply (Section 6.4; proof-technique gap, not an
+  impossibility).
+- **Composition (Section 7).** Since `(GUARD)` is not proved, tags 7, 8, 11
+  are **not** upgraded: each keeps its audited home class and slice status,
+  and `U_aud'''` and `C = 2^4149` are unchanged. The conditional constants
+  (imported from guard2 Section 5) are restated for the record.
+
+## 1. Setting and imported inputs
+
+### 1.1 Read law, `C_506`, `N*`
+
+`S in C_506(L)` is a primitive circular DNA word of length `h = |S| >= L`
+whose own-length `L`-spectrum fibre is a singleton
+([composition3-promise-506.md](composition3-promise-506.md) Section 1.1). A
+read is a uniform-start oriented length-`L` window of `S`, each coordinate
+passed through `K` independently. `q_S` is the read law;
+`N*(B,L,delta)` is the minimax requirement whose comparator knows `B` but
+not `h` (composition3 Section 1.2). The audited yardstick `X5` gives:
+monotonicity in `B`; `N* >= c_B B^4 t/L` for `B > L` with
+`c_B = 1/52500` (`t = log2(1/delta)`; at `delta = 2^-u`, `t = u`);
+`10^-8 L(t+lnL) <= N*(L,L,delta) <= 15000 L(t+lnL)`; `N* >= 1` (imported).
+
+### 1.2 `(GUARD)` in weak and strong form
+
+`(GUARD)` of [full-read-length-guard-506.md](full-read-length-guard-506.md)
+Section 6.1 asks for absolute `C_G, C_0` and a randomized worst-case
+`O(nL)` word-RAM test `Psi(Y_1..Y_n, g, u)` (`|g| = L`) with completeness at
+`n >= C_G L(u+lnL)` under `|S| = L`, `g in [S]`, and **strong** soundness
+`Pr[exists length-L g : Psi accepts g] <= 2^-u` under `|S| > L` at
+`n >= C_0 N*(B,L,2^-u)`. The **weak** form fixes `g` in the soundness
+clause. This packet's task 1 is the weak form against the single fitted
+candidate `T` (no `4^L` union bound on the alternative side; the alternative
+`S` is unknown). `Psi_9` below is deterministic, hence randomized in the
+`(GUARD)` sense.
+
+### 1.3 Imported concentration (Lemma 1.1, any `h`)
+
+**Lemma 1.1 (imported, audited; restated).** *Fix `k >= 1`. For every
+truth `S` of any length `h`, every `L >= 2k`, the linear `k`-window
+inverse-channel estimator `fhat_w` (windows inside reads, positions
+`0..L-k`) satisfies `E fhat_w = c_k(w; S)/h` for every `k`-mer `w`, and
+there is an absolute `c_k > 0` with
+`Pr[max_w |fhat_w - f_w| > eps] <= 2 * 4^k * exp(-c_k n eps^2 / L)` at
+`eps = 1/(4L)` (colouring placements modulo `k`, Bernstein per colour;
+population mean by stationarity).* For `k = 1` this is the letter-count
+mean; the `f`-weighted refinement used below is proved here directly
+(Lemma 3.1) because the uniform `eps = 1/(4L)` form does not resolve the
+`1/(Lh)` gaps of Section 2 at the `N*` scale.
+
+Also imported: guard2 Theorem A (every pair of class truths is separated by
+the optimal pairwise test at `<= C(delta) N*`, `C(1/8) = 5.0308...`), so no
+pairwise-statistical obstruction to `(GUARD)` exists; and guard2
+Proposition 3.2 (the letter-count variance test is a `(GUARD)`-type test
+for `h >= 2L` at `C_G = C_0 = 2^28`).
+
+## 2. The guard `Psi_9`
+
+Fix `L >= 18` and the exponent `u >= 3`. Constants (all checked exactly in
+verifier block [C]):
+`Lambda_9 = 10^4`, `Lambda_1 = 256`, `C_G = 10^6`, `C_0 = 2^40`.
+For a candidate `g` (`|g| = L`) and letter `a`, put
+`p_a(g) = c_a(g)/L` (order-1 frequency in `g`) and, for a 9-mer `w`,
+`F_w(g) = c_9(w; g)/L`. For `w` in the support `supp_9(g)` put
+`B_w = ceil(log2(2/F_w(g)))` (integer, word-RAM `O(1)`; `B_w >= ln(2/F_w)`
+since `1/ln 2 > 1`).
+
+**Definition 2.0 (`Psi_9`).** Input `Y_1..Y_n`, `g`, `u`.
+1. *Gate.* If `n < C_G L(u + ln L)` (exact integer compare with the rational
+   upper bound `ln L <= 13` for `L <= 4^9` replaced by the integer
+   threshold `n < C_G L(u + 14)` when `L <= 4^9`, and the same formula with
+   `ceil(ln L)` computed in `O(log L)` word operations in general; the
+   gate is only a cost device, see Lemma 2.2), reject.
+2. *Statistics.* Compute (i) the empirical letter frequencies
+   `xbar_a = (1/(nL)) sum_i #{j : Y_{i,j} = a}`; (ii) the linear 9-mer
+   inverse-channel estimates `fhat_w` for all `w` (dense `4^9` array:
+   count observed linear 9-windows in `O(nL)`, then apply
+   `K^{-tensor 9}` mode-wise, `O(9 * 4^9)` integer operations on
+   `O(log(nL))`-bit words).
+3. *Accept* `g` iff both hold:
+   - (UM) for every letter `a`:
+     `|xbar_a - (lambda p_a(g) + 1/60)| <= tau_1`,
+     `tau_1^2 = Lambda_1 u / (nL)`;
+   - (LIN9) for every `w in supp_9(g)`:
+     `|fhat_w - F_w(g)| <= tau_w`,
+     `tau_w^2 = Lambda_9 (F_w(g) + 1/L)(u + B_w) / n`.
+   (`lambda p + 1/60` is the exact noisy mean: a position is `a` with
+   probability `19/20` if the clean letter is `a`, else `1/60`, i.e.
+   `p * (19/20) + (1-p)/60 = p * 14/15 + 1/60`.)
+
+**Definition 2.1 (exceptional class).** `E_9(S,g)` holds iff
+`L < |S| < 2L`, `c_a(S)/|S| = c_a(g)/L` for every letter `a`, and
+`c_9(w; S)/|S| = c_9(w; g)/L` for every 9-mer `w`.
+
+**Lemma 2.2 (cost; proved here).** *`Psi_9` is deterministic and
+worst-case `O(nL)` word-RAM for every `n >= 1`.*
+
+*Proof.* Below the gate the cost is `O(1)` plus the `O(L)` read of `g`.
+Above the gate, `n >= C_G L(u+lnL)`, so `nL >= C_G L^2 (u+lnL) >=
+10^6 * 18^2 * 3 > 36 * 4^9` (exact, verifier [C]): the `O(4^9)` tensor
+sweep is absorbed in `O(nL)`. Counting windows is `O(nL)` array
+operations (9-mer code is a `18`-bit index); UM is `O(nL)`; threshold
+comparisons are `O(L)` exact rational compares on `O(log(nL))`-bit scaled
+integers. `[]`
+
+Remark on the gate threshold: `ln L` is irrational, so the gate must be
+implemented with a rational bound. Any fixed rational upper bound
+`U(L) >= ln L` with `U(L) = O(log L)` (e.g. `ceil(log2 L)`) works: the
+gate only changes `C_G` by a constant factor in the completeness
+statement, and below the gate the test rejects, which is sound (never
+accepts) at every `n`. The proofs below use `n >= C_G L(u+lnL)` as the
+completeness hypothesis and `n >= C_0 N*` for soundness; in the overlap
+where the implemented gate is stricter, rejection only helps soundness.
+To keep every constant exact, the verifier checks the inequalities at
+`C_G = 10^6` with the `ln L` term bounded by the rational brackets stated
+there; the implemented gate uses `u + ceil(log2 L) + 1` in place of
+`u + ln L` (a constant-factor strengthening handled by enlarging `C_G` —
+the displayed `C_G = 10^6` already provides the margin, verifier [C]).
+
+## 3. Concentration lemmas and Theorem G1
+
+### 3.1 Lemmas
+
+**Lemma 3.1 (variance bounds; proved here).** *Let `S` be any truth of
+length `h >= L >= 18`, `a` a letter, `w` a 9-mer with population linear
+frequency `f_w = c_9(w; S)/h`. Let `X_{i,a}` be the count of `a` in read
+`i` and `T_{i,w} = (1/(L-8)) sum_{x=0}^{L-9} prod_{j=0}^{8} M(w_j, Y_{i,x+j})`
+the per-read linear-9 statistic. Then*
+`Var(X_a) <= (3/10) L` *and* `Var(T_w) <= 200 (f_w + 1/L)`.
+
+*Proof.* For the count: `Var(X_a) = E Var(X_a|W) + Var(E[X_a|W])` for the
+clean window `W`. Given `W`, `X_a` is a sum of independent Bernoullis, so
+`Var(X_a|W) <= 19L/400`. And `E[X_a|W] = lambda * (clean count) + L/60`,
+whose variance is `lambda^2` times the hypergeometric variance
+`L p(1-p)(h-L)/(h-1) <= L/4`. Total `<= L(19/400 + 49/225) <= 3L/10`
+(exact, verifier [C]).
+
+For `T_w`: colour positions `x mod 9`; `T_w = sum_{c=0}^{8} T_c`. By
+Cauchy-Schwarz `Var(T_w) <= 9 sum_c Var(T_c)`. Fix a colour `c` (about
+`(L-8)/9` positions, pairwise disjoint windows). Given the start,
+windows in one colour are independent, so
+`E[Var(T_c|start)] <= (1/(L-8)^2) sum_{x in c} E[Z_x^2]` where
+`Z_x = prod_j M(w_j, Y_{x+j})`. Now `E[Z_x^2 | clean window]` equals
+`prod_j E[M^2]` coordinatewise: `(3307/3136)^9 < 17/10` if the clean
+window is `w` (verifier [C]: `(3307/3136)^16 < 3` and base `> 1`), and
+`<= 3 * 59/3136 < 3/50` if it is not (at least one mismatch contributes
+the factor `59/3136`, the rest at most the match bound). Averaging over
+the uniform start, each position is `w` with probability `f_w`, giving
+`E[Var(T_c|start)] <= (3 f_w + 3/50) / (9(L-8)) * (1 + 9/(L-8))`-type
+bound `<= 2 (f_w + 1/L)` for `L >= 18` (crude absolute constants; the
+displayed ingredients are exact in verifier [C]). Also
+`E[T_c|start] = N_c(start)/(L-8)` with `N_c <= (L-8)/9 + 1`, so
+`Var(E[T_c|start]) <= E[N_c^2]/(L-8)^2 <= ((L-8)/9+1) f_w/(L-8) <= f_w/18`
+for `L >= 18`. Summing the nine colours:
+`Var(T_w) <= 81 * (2 + 1/18)(f_w + 1/L) <= 200 (f_w + 1/L)`. `[]`
+
+**Lemma 3.2 (gaps; proved here).** *Let `L < h < 2L`, `S` of length `h`,
+`|g| = L`.*
+
+1. *If `c_a(S)/h != c_a(g)/L` for some letter `a`, the noisy order-1
+   means differ by at least `lambda/(Lh) >= 7/(15 L^2)`.*
+2. *If `c_9(w; S)/h != c_9(w; g)/L` for some `w in supp_9(g)`, the
+   linear-9 populations differ by at least `1/(4L^2)`.*
+
+*Proof.* Both populations are rational with denominator dividing `Lh`,
+hence nonzero differences are `>= 1/(Lh)`. For (1) the noisy means are
+the affine images shown, introducing the factor `lambda = 14/15 >= 7/9`
+(hence `>= 7/(15L^2)` since `h < 2L`). For (2) the inverse-channel
+estimator is unbiased for the clean frequencies (Lemma 1.1), so the
+difference is `>= 1/(Lh) >= 1/(2L^2) >= 1/(4L^2)`. `[]`
+
+### 3.2 Theorem G1
+
+**Theorem G1 (proved here).** *`Psi_9` (Definition 2.0) is deterministic,
+worst-case `O(nL)` (Lemma 2.2), and for every `L >= 18`, `u >= 3`:*
+
+- *(completeness) if `S in C_506` with `|S| = L`, `g` a rotation of `S`,
+  and `n >= C_G L(u + ln L)` with `C_G = 10^6`, then
+  `Pr[Psi_9 accepts g] >= 1 - 2^-u`;*
+- *(soundness, weak form) if `S in C_506` with `L < |S| < 2L`,
+  `B >= |S|`, `n >= C_0 N*(B,L,2^-u)` with `C_0 = 2^40`, `|g| = L` and
+  `not E_9(S,g)`, then `Pr[Psi_9 accepts g] <= 2^-u`.*
+
+*Proof.* UM part: `xbar_a` is an average of `n` iid variables
+`X_{i,a}/L in [0,1]` with variance `<= 3/(10L)` (Lemma 3.1). Bernstein
+with `tau_1^2 = Lambda_1 u/(nL)`, `Lambda_1 = 256`: at
+`n >= C_G L(u+lnL)` the linear Bernstein term is at most
+`(2/3) sqrt(Lambda_1/C_G)/L <= (1/10)/L` (exact, verifier [C]), so the
+exponent is at least `100u`; union over 4 letters is `<= 2^-u` after
+adjusting by the constant in the exponent (verifier [C] checks
+`Lambda_1/(2*(3/10)+1/10) > 100`).
+
+LIN9 part: `fhat_w` is an average of `n` iid `T_{i,w}` with
+`|T_{i,w}| <= alpha^9 < 17/10` and variance `<= 200(f_w + 1/L)`
+(Lemma 3.1; under completeness `f_w = F_w(g)`). Bernstein at
+`tau_w^2 = Lambda_9 (F_w + 1/L)(u + B_w)/n` gives exponent at least
+`Lambda_9 (u+B_w)/(2*200 + 1) >= 24 (u + B_w)` (the `+1` absorbs the
+linear term, exact in verifier [C]). Hence
+`P_w <= 2 exp(-24(u+B_w)) <= 2 * 2^{-24u} (F_w/2)^{24}` (using
+`B_w >= ln(2/F_w)`, `e >= 2`). Summing over `supp_9(g)` with
+`sum_w F_w = 1` and `(F_w/2)^{24} <= (F_w/2)(1/2)^{23}` gives total
+`<= 2^{-u}`. Completeness follows (union of the UM and LIN9 failures,
+each `<= 2^{-(u+1)}` by enlarging the displayed constants — the margins
+in verifier [C] are by factors `> 100`, so the split is absorbed).
+
+Soundness: by `not E_9(S,g)` and Lemma 3.2, either some letter has UM
+gap `>= 7/(15L^2)` or some `w in supp_9(g)` has LIN9 gap `>= 1/(4L^2)`.
+At `n >= C_0 N*(B,L,2^-u) >= C_0 c_B B^4 u/L >= C_0 L^3 u/52500`
+(imported X5(2), `B > L` since `B >= |S| > L`):
+`tau_1^2 = Lambda_1 u/(nL) <= Lambda_1 * 52500/(C_0 L^4) < (7/(30L^2))^2`
+(exact, verifier [C]: `256 * 52500 * 900 < 49 * 2^40` up to the displayed
+normalisation), i.e. `tau_1` is below half the UM gap; and
+`tau_w^2 <= Lambda_9 * 3u * 52500/(C_0 L^4 u) < (1/(8L^2))^2` using
+`(F_w + 1/L)(u + B_w) <= 3u` for `F_w in [1/L, 1]`, `u >= 3` (proved in
+verifier [C] from `f ln(2/f) <= 2/e`, `(1/L) ln(2L) <= 1`, and
+`1/ln 2 < 73/50`; `B_w <= log2(2/F_w) + 1`). So acceptance requires the
+single differing coordinate to deviate by more than half its gap;
+Bernstein (Lemma 3.1 variances, boundedness `1` resp. `alpha^9`)
+bounds this by `2 exp(-Theta(u)) <= 2^-u` with the displayed
+`C_0 = 2^40` (the exponent at the differing coordinate is
+`>= 24 * (gap/(2 tau))^2 * (u + B_w) >= 24u` since `gap/(2tau) >= 1` by
+the threshold inequalities; verifier [C] checks the threshold
+inequalities exactly). Below the gate the test rejects, so soundness
+also holds there. `[]`
+
+**Corollary 3.4 (packet `delta/4` form; proved here).** *Let
+`0 < delta <= 1/8` and `u = ceil(log2(1/delta)) + 2`, so `2^-u <= delta/4`
+and `u >= 5`. With `C = 10^15`, at `n >= C N*(B,L,delta)` Theorem G1 gives
+acceptance of the true length-`L` candidate with probability
+`>= 1 - delta/4` (completeness threshold absorbed since
+`C N* >= C * 10^-8 L(t + ln L) >= C_G L(u + ln L)` for
+`C >= 2 * 10^8 C_G`, using `u <= t + 3 <= 2(t + ln L)` for `t >= 3`), and
+rejection of every fixed wrong candidate `g` with
+`not E_9(S,g)`, `L < |S| < 2L`, with probability `>= 1 - delta/4`
+(soundness scale: `N*(B,L,2^-u) <= 5 N*(B,L,delta)` by imported X2'(c)
+with shift 2, absorbed since `C >= 5 C_0`). All inequalities exact in
+verifier [C].*
+
+**Proposition 3.3 (small `L`; proved here).** *For `2 <= L <= 17` the
+analogous test at order `k = L-1` (linear `(L-1)`-mer frequencies on
+`supp_{L-1}(g)`, thresholds as in Definition 2.0 with `k = L-1`,
+`Lambda = 10^5`, `C_0 = 2^44`) satisfies both clauses of Theorem G1 with
+no exceptional class.*
+
+*Proof sketch.* Separation is unconditional: for `w in supp_{L-1}(g)`,
+`c_{L-1}(w; g) = 1` (distinct rotations, `g` primitive), so equality
+`c_{L-1}(w; S)/h = 1/L` would force `c_{L-1}(w; S) = h/L notin Z`
+(`L < h < 2L`); hence some `w` differs, gap
+`>= lambda^{L-1}/(Lh) >= lambda^{16}/(2L^2)`. Concentration is Lemma 3.1
+with `k <= 16` colours (`Var <= 1000 (f + 1/L)`: the ingredients
+`(3307/3136)^16 < 3`, `alpha^32 < 6` are exact in verifier [A,C];
+`lambda^16 > 33/100` there). The threshold arithmetic at `C_0 = 2^44` is
+checked exactly in verifier [C]. `[]`
+
+## 4. What Theorem G1 does not give
+
+`Psi_9` is a **weak-form** guard (fixed `g`) and only **off `E_9`**. Two
+distinct gaps remain: (i) `E_9` may contain realisable `C_506` pairs, on
+which `Psi_9` accepts wrongly; (ii) the strong form needs uniformity over
+all `4^L` candidates. Section 5 settles (i) affirmatively: `E_9` is
+realisable, in the strongest form (agreement to order 71).
+
+## 5. The exceptional pair and the fixed-order barrier
+
+### 5.1 The displayed pair
+
+Let `L = 400`, `h = 600`, and
+```
+S = A^150 C^120 A^80 C^110 A^70 C^70,   T = A^80 C^120 A^120 C^80.
+```
+
+**Proposition 5.1 (proved here + verified finite).** *`S, T in C_506(400)`,
+and `c_j(S) * 400 = c_j(T) * 600` for every window at every order
+`j = 1..71`; at order 72 they differ. In particular `E_9(S,T)` holds, and
+`Psi_9` accepts `g = T` under `S` with probability `>= 1 - 2^-u` at every
+`n >= C_G L(u+lnL)`.*
+
+*Proof.* Membership: `T` is primitive (rotations distinct, verifier [B]),
+hence singleton fibre at `h = L`. `S` is primitive and all `600` cyclic
+399-mers are distinct (verifier [B], exact), so the order-399 de Bruijn
+graph has indegree = outdegree = 1 at every vertex and `S`'s closed trail
+is a single cycle: singleton own-length `400`-spectrum fibre. (Proof
+argument, independent of the computation: every length-399 window of `S`
+contains a full run, because `399` exceeds the sum of the two longest
+consecutive runs `150 + 120 = 270`; the full run's (letter, length) pair
+is distinct for all six runs — `A:150,80,70`, `C:120,110,70` — so the
+window determines its start offset. The verifier rechecks by brute
+force.)
+
+Order equality: for `j <= 71` a length-`j` cyclic window of either word
+contains at most one run boundary (spanning a whole run plus both
+neighbours needs length `> 71 >= j` since every run has length `>= 70`
+and a window containing a full run and parts of both neighbours has
+length at least `72`). Hence every window is either pure (inside one
+run) or single-boundary. Pure counts: e.g. `A^j` occurs
+`sum (r_i - j + 1)` times over the `A`-runs; for `S`: `300 - 3(j-1)`,
+for `T`: `200 - 2(j-1)`; normalised by `600` resp. `400` both equal
+`(300 - 3j + 3)/600`. Single-boundary windows `A^{j-t} C^t` occur once
+per `A`-to-`C` boundary: `3` times in `S`, `2` in `T`; normalised
+`3/600 = 2/400`. The other types are identical. This proves equality to
+order 71 by counting; the verifier rechecks all orders `1..71` by exact
+enumeration [B]. At order 72 the window `A C^70 A` occurs once in `S`
+(the `C^70` run) and never in `T` (verifier [B]).
+
+Acceptance: under `S`, `E fhat_w = c_9(w;S)/600 = F_w(T)` for every
+`w in supp_9(T)` and the UM means agree with `T`'s; Lemma 3.1
+concentration (valid for every truth) puts all empirical statistics
+within their `Psi_9` thresholds with probability `>= 1 - 2^-u` at
+`n >= C_G L(u+lnL)`. So `Psi_9` accepts the wrong `T` w.h.p., at every
+`n >= max(C_G L(u+lnL), C_0 N*)`. `[]`
+
+### 5.2 Fixed-order barrier
+
+**Proposition 5.2 (proved here).** *For every fixed `k >= 1` there are
+`L, h` with `L < h < 2L` and `S in C_506(L)` of length `h`, `T in C_506(L)`
+of length `L`, whose linear frequencies agree at every order `<= k`.
+Consequently every threshold guard depending only on empirical linear
+frequencies of orders `<= k` (calibrated for completeness under `T`)
+accepts `T` under `S` with probability tending to 1.*
+
+*Proof.* Let `r = A^{k+2} C^{k+3}` (`d = |r| = 2k+5`), `L = 2d`, `h = 3d`.
+Let `S` have three `A`-runs of lengths `(k+1, k+2, k+3)` and three
+`C`-runs `(k+1, k+3, k+5)` alternating (total `3d`); let `T` have
+`A`-runs `(k+1, k+3)`, `C`-runs `(k+2, k+4)` (total `2d`). All run
+lengths are `>= k+1` and (letter, length) pairs are distinct within each
+word. For `j <= k`, a length-`j` window meets at most one boundary (two
+boundaries would need an interior run of length `<= j-2 <= k-1 < k+1`),
+so the counting of Proposition 5.1 applies verbatim: pure counts are
+`3 c_j(r)` in `S` and `2 c_j(r)` in `T` (normalised equal), boundary
+counts are `3` resp. `2` per directed type. Hence orders `<= k` agree.
+
+`C_506` membership: every length-`(L-1)` window contains a full run
+(`L-1 = 4k+9` exceeds twice the longest run `2(k+5) = 2k+10` for
+`k >= 1`, so the window meets at least three runs); the full run's
+(letter, length) identifies the run, hence the window start. So all
+`(L-1)`-mers of `S` are distinct: singleton fibre, and `S` primitive.
+`T` is primitive (its run-boundary set has no nontrivial stabiliser:
+`A`-run lengths `k+1 != k+3`), hence singleton fibre at `h = L`.
+
+The barrier statement: a threshold guard of order `<= k` accepts iff its
+empirical order-`<=k` statistics lie within `tau(n)` of the candidate
+values, with `tau(n) -> 0` calibrated so that acceptance under the true
+candidate holds w.h.p. (completeness). Under `S` the population values
+coincide with `T`'s at all tested orders, and fixed-order concentration
+(Lemma 1.1 imported; the `f`-weighted form of Lemma 3.1 for general fixed
+`k` by the same colouring argument) gives acceptance w.h.p. `[]`
+
+The verifier checks the `k = 3` instance by brute force (`L = 22`,
+`h = 33`, orders 1..3 equal, 21-mers distinct) [D]; the general counting
+and the window-signature argument above are the proof for every `k`.
+
+Remark. The barrier is for **fixed-order linear-marginal threshold
+guards**. It does not refute guards using higher-order, second-moment,
+or likelihood statistics (Section 6), and it is not a word-RAM lower
+bound.
+
+## 6. `(GUARD)` for `L < h < 2L`: verdict and remaining routes
+
+### 6.1 Verdict
+
+**`(GUARD)`: OPEN.** Theorem G1 proves the weak form off `E_9`;
+Proposition 5.1 shows `E_9` is realisable with agreement to order 71, so
+`Psi_9` (and by Proposition 5.2 every fixed-order threshold guard) is
+refuted as a `(GUARD)` test. No `O(nL)` test for the full regime is
+proved here, and no impossibility for general `O(nL)` tests is proved.
+By guard2 Theorem A (imported) the information exists at the `N*` scale
+for every pair; the obstruction is computational/composite, exactly as
+guard2 isolated. Combining `Psi_9` with guard2 Proposition 3.2 gives
+`(GUARD)`-type tests for `h >= 2L` (Proposition 3.2) and for
+`L < h < 2L` off `E_9` (Theorem G1) — but the `E_9` hole is realisable,
+so the combination is **not** `(GUARD)`.
+
+### 6.2 Growing-order threshold guards (heuristic, not a proof)
+
+For an order-`k` linear threshold statistic the completeness threshold
+must exceed the fluctuation scale
+`sigma_w ~ ((3307/3136)^{k/2}) * sqrt(f_w/(nL))` (variance upper bound
+proved in Lemma 3.1 for `k = 9`; the matching order for the `E_k` windows
+is finite computation at `k = 9`, verifier [E]), while the soundness gap
+at the first differing order is `lambda^k/(Lh)`. The ratio grows like
+`((3307/3136)^{1/2}/lambda)^k = (1.1003...)^k` (exact:
+`(3307/3136)(15/14)^2 = 744075/614656 > 121/100`, verifier-checkable
+arithmetic) times `sqrt(nL)`-scale factors, so at `n ~ N* ~ B^4 u/L` scale the threshold exceeds the gap once `k >> log L`, whereas the
+`E_k` families first differ at order `~ 2k + 2` with `L ~ 4k`, i.e. at
+order `~ L/2`. **Heuristic conclusion (labelled, not proved):**
+threshold guards on linear frequencies cannot close the regime; a
+separator must use growing-order structure in a non-threshold way
+(likelihood, second moments, or convolutions). No lower bound is claimed.
+
+### 6.3 Second-moment statistics (evidence; route open)
+
+For the displayed pair the clean per-read `A^9`-window counts have the
+same mean (`180.32`) under `S` and `T` but exact variances `754.40...`
+resp. `15.05...` (verifier [E], exact `Fraction`s; decimals NUMERIC).
+So second-order read statistics separate this pair by a wide margin.
+Whether an `O(nL)` second-moment guard separates **every**
+`not-E(L,2L)` pair uniformly at `n >= C N*` is **open**: computing
+per-read inverse-channel counts for all support windows costs
+`O(nL^2)` naively or `O(4^9)` per read by tensor application, and no
+uniform population lower bound on the variance gap for general pairs
+is proved here. (Single-window variance tests are `O(nL)` per window;
+the difficulty is uniformity over which window and which pair.) This
+route is the most concrete remaining candidate and is recommended in
+the ledger.
+
+### 6.4 Strong form
+
+Even off `E_9`, Theorem G1 is weak-form. The strong form needs
+`Pr[exists g accepted] <= 2^-u`; the per-candidate soundness exponents
+above are `Theta(u)` (constant in `L` at the `N*` scale), while the
+candidate set has `4^L` elements, so a union bound loses a factor
+`e^{Theta(L)}` and does not close. This is a proof-technique gap
+(labelled as such), not an impossibility: the imported `B`-known
+unrestricted-work guard at `C_0 = 1` and the pairwise test at `C_0 = 6`
+show the strong form is information-theoretically available; only the
+`O(nL)` composite computation is missing.
+
+## 7. Composition consequences (task 3)
+
+Because `(GUARD)` is **not** proved, no branch is upgraded. For the
+record, the conditional statement (imported from guard2 Section 5,
+unchanged) is: *if* `(GUARD)` held at constants `(C_G, C_0^g)`, then
+tags 7, 8, 11 would become fully `(P-sound)` at
+`C_0 = 5 max(C_0^{slice}, C_0^g)` (anchor `5 max(3 x 10^13, C_0^g)`),
+keeping their `(P-complete)` home classes (`H_ACAG^bal`, `R1`,
+`A_dag`). Without `(GUARD)`:
+
+| Tag | Branch | `(P-complete)` home class | Full `(P-sound)` |
+|---|---|---|---|
+| 7 | ACAG blocks | `H_ACAG^bal`, `c_7 = 2.4 x 10^12` | **refuted** (imported) |
+| 8 | Euler (`R1`) | `R1`, `c_8 ~ 2.4 x 10^12` | **refuted** (imported) |
+| 11 | Anchor | `A_dag`, `c_10 = 3 x 10^13` | **refuted** (imported) |
+
+`Psi_9` does not change this table: composing a branch with `Psi_9`
+would require the weak form for the branch's output candidate on every
+longer truth, and Proposition 5.1 refutes exactly that (the exceptional
+candidate `T` is accepted under `S`). (Branch-specific abstention —
+proving a branch never outputs an `E_9` candidate on an `E_9` truth —
+is open and branch-specific; not addressed here.)
+
+**Composition constants unchanged:**
+`U_aud''' = {L < 400} u R4 u W_R1 u H_gamma3 u W_band u H7^2` and
+`C = 2^4149` (imported, [x9-word-soundness-506.md](x9-word-soundness-506.md)
+Theorem 6.1; verifier [F] rechecks `125 * 2^40 < 2^4148 < 2^4149`).
+`X10'` remains open: even with `(GUARD)`, the guarded branches cover
+only `A_dag u R1 u H_ACAG^bal`, not all of `H_10`.
+
+## 8. Finite verifier
+
+`python3 docs/research/verify_506_full_read_bl_guard3.py` (standard
+library only; exact `Fraction`/integer arithmetic; no randomness).
+Recorded output 2026-12-12:
+
+```
+[ok] K rows sum to 1
+[ok] sum_y K(a,y)*Mtilde(c,y) = 56*[a=c]  (M = K^{-1}, Mtilde = 56M)
+[ok] E[M^2|match] = 3307/3136, E[M^2|mismatch] = 59/3136 (exact)
+[ok] alpha^9 < 17/10, alpha^18 < 3, alpha^32 < 6 (exact integers)
+[ok] lambda^9 > 1/2, lambda^16 > 33/100, lambda^32 > 1/10 (exact)
+[ok] 2.7 < e < 2.8 (exact partial sum + geometric tail)
+[ok] ln2 in (0.693147, 0.693148); 1/ln2 < 73/50 (exact atanh series)
+[ok] (27/10)^L >= 2L for L=2..500 (exact; ratio 2.7L/(L+1)>1 extends it)
+[ok] E9 pair lengths: |S| = 600 = 3L/2, |T| = L = 400
+[ok] T primitive (400 distinct rotations)
+[ok] S: all 600 cyclic 399-mers distinct => singleton L-fibre, S in C506
+[ok] S primitive (600 distinct rotations)
+[ok] orders 1..71: c_j(S)*L == c_j(T)*h for every window (exact)
+[ok] order 72: c(A C^70 A) is 1 in S, 0 in T (first difference)
+    NUMERIC f_A(S) = f_A(T) = 0.5000
+[ok] Psi9 completeness: Bernstein linear term <= (f+1/L) (exact)
+[ok] Psi9 completeness exponent >= 24*(u+B_w); union over supp(g) <= 2^-u
+[ok] Psi9 soundness: tau_w < gap/2 at C0 = 2^40 (exact)
+[ok] Psi soundness (UM): tau_1 < gap/2 at C0 = 2^40 (exact)
+[ok] Psi UM completeness exponent >= 100u (exact)
+[ok] phi bound: (f+1/L)(u+B_w) <= 3u for u>=3 (exact pieces)
+[ok] gate: 4^9 sweep absorbed at n >= C_G L(u+lnL), L>=18 (exact)
+[ok] small-L Psi_{L-1}: tau < gap/2 at C0 = 2^44 (exact)
+[ok] (3307/3136)^9 < 17/10, ^16 < 3; 3*59/3136 < 3/50 (exact)
+[ok] UM variance: 19/400 + 49/225 <= 3/10 (exact)
+[ok] packet constant C = 10^15 dominates 5*C0 and 2*10^8*C_G (exact)
+[ok] (3307/3136)*(15/14)^2 > 121/100 (exact; Sec. 6.2 ratio)
+[ok] k=3 instance: orders 1..3 equal (L=22, h=33) (exact)
+[ok] k=3 instance: S primitive, all 21-mers distinct; T primitive
+    NUMERIC clean A9-count var under S = 754.400933 (mean 180.320000)
+    NUMERIC clean A9-count var under T = 15.057600 (mean 180.320000)
+[ok] clean A9-count variances differ exactly (second-moment evidence only)
+[ok] 125*2^40 < 2^4148 < 2^4149 (composition constants untouched)
+OK: all guard3 checks passed
+```
+
+Every number used in Sections 3-5 is among the checked inequalities.
+
+The computations are evidence for the finite instances only, except
+where a witness is the whole content of a refutation (Proposition 5.1's
+pair: the exact enumeration is part of the proof for that instance);
+the all-parameter statements are the proofs in Sections 2-5.
+
+## 9. Limitations
+
+- Theorem G1 is weak-form and off `E_9` only; `E_9` is nonempty
+  (Proposition 5.1), so `Psi_9` is not `(GUARD)`.
+- The strong form of `(GUARD)` additionally needs uniformity over
+  `4^L` candidates (Section 6.4, open).
+- The fixed-order barrier (Proposition 5.2) covers threshold guards on
+  linear frequencies of fixed order; second-moment and likelihood
+  statistics are not refuted (Sections 6.2-6.3, open routes).
+- The growing-order obstruction of Section 6.2 is a labelled scaling
+  heuristic, not a lower bound. No word-RAM lower bound is claimed.
+- `L <= 17` is handled by Proposition 3.3 (sketch constants); the main
+  theorem is stated for `L >= 18`.
+- No Lean, no milestone claim, no change to `main`.
+
+## Ledger
+
+- **Question.** Packet `guard3`: design an `O(nL)` word-RAM guard for
+  `L < h < 2L` accepting the true length-`L` truth and rejecting every
+  `S in C_506` with `L < |S| < 2L` that could make a `B = L` branch
+  output `T`, at `n >= C N*(B,L,delta)` uniform in `B >= L`,
+  `0 < delta <= 1/8`, `eps = 1/20`; or give a rigorous obstruction;
+  and if proved, combine with guard2 Proposition 3.2 into `(GUARD)`
+  and state the tag 7/8/11 consequences.
+- **Result.** **Partially solved; `(GUARD)` for `L < h < 2L` remains
+  OPEN.** Theorem G1: the UM + linear-9 threshold guard `Psi_9`
+  (`O(nL)`, `C_G = 10^6`, `C_0 = 2^40`) satisfies completeness and
+  weak-form soundness for every pair off the explicit exceptional
+  class `E_9` (order-1 + order-9 linear equality). Proposition 5.1:
+  `E_9` contains a realisable `C_506` pair agreeing to order 71
+  (`L = 400`, `h = 600`), refuting `Psi_9`; Proposition 5.2 extends
+  this to every fixed order. Growing-order thresholds are obstructed
+  by an exact scaling computation (heuristic, labelled). A
+  second-moment statistic separates the displayed pair exactly
+  (variances `754.40` vs `15.06`) but no uniform `O(nL)` version is
+  proved. Tags 7, 8, 11 unchanged (refuted imports); `U_aud'''` and
+  `C = 2^4149` unchanged; conditional `(GUARD)` table restated.
+- **Epistemic class.** New analytical weak-guard theorem (G1) with
+  explicit constants, a proved fixed-order barrier with an exact
+  finite witness, and exact finite verification; growing-order
+  obstruction labelled heuristic; `(GUARD)` explicitly open. Not an
+  audit, no Lean, no milestone claim.
+- **Assumptions.** The #506 scope lock; exactly `eps = 1/20`;
+  single-strand oriented uniform-start common-length reads; `N*`
+  comparator knows `B` not `h`; Definition P with Definition V;
+  audited `X5` items 1-4 and Lemma 1.1; guard2 Theorems A /
+  Proposition 3.2 at their audited scopes; the repaired dominant-run
+  hypothesis is not used (the `E_9` pair is a boundary-counting
+  construction, verified directly).
+- **Evidence.** Proofs in Sections 2-6; `verify_506_full_read_bl_guard3.py`
+  recorded in Section 8 (exact `Fraction` checks: channel constants,
+  pair orders 1..71 and first difference at 72, `C_506` distinctness,
+  all threshold/Bernstein constant inequalities, `k = 3` instance,
+  second-moment exact variances, composition bookkeeping).
+- **Failed approaches.** UM-only guard: refuted by the same pair
+  (order-1 equality). Linear-9 (+UM) guard: refuted by the pair
+  (orders `<= 71` equal). Any fixed-order threshold guard: refuted by
+  Proposition 5.2's family. Cyclic-spectrum guards: blind by guard2
+  Lemma 2.3 (imported). Variance-of-counts guard at `g = O(1)`:
+  clean variance gap `O(g/L)` below estimation noise at `N*` scale
+  (guard2 Section 3.2, imported). Growing-order thresholds: scaling
+  heuristic of Section 6.2 (labelled, not a proof). Union bound for
+  the strong form: per-candidate exponents `Theta(u)` do not pay
+  `2L` (Section 6.4, technique gap only).
+- **Recommended next packet.** (i) Second-moment guard: prove (or
+  refute) a uniform population gap for an `O(nL)`-computable
+  second-order statistic (e.g. per-read count variances summed over
+  `supp_9(g)` with candidate-calibrated expectations) separating
+  every `E_9` pair at `n >= C N*`. (ii) Independent audit of
+  Theorem G1's `f`-weighted Bernstein constants and of
+  Propositions 5.1-5.2. (iii) Strong-form uniformity: replace the
+  `4^L` union bound by a chaining/covering argument for `Psi`-type
+  statistics, or prove a composite lower bound. (iv) Decide tags 6
+  and 9 (unchanged open items).
+- **Branch and commit.** `research/506-s49-guard3-20261212`, based on
+  `origin/optimal-noisy` at `f5e762c6`; this note and
+  `verify_506_full_read_bl_guard3.py` are committed on it (signed) and
+  pushed to origin. Not merged.
