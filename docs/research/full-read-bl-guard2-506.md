@@ -1,6 +1,6 @@
 # The `B = L` length guard at the `N*` scale: no pairwise obstruction, the exact dominant-run information, and a partial guard (#506 milestone 2)
 
-Status: **research note, repaired after its independent audit at `11209b18`** (audit note `full-read-bl-guard2-audit-506.md` on `origin/research/506-s49-g2audit-20261212`; findings F1-F9 addressed): new information theorem, exact finite read-law computations, one partial guard, and the open composite test. Session 49, 2026-12-12, branch `research/506-s49-g2fix-20261212`, based on `origin/research/506-s49-guard2-20261212` at `2b72b616` (itself based on `origin/optimal-noisy` at `f5e762c6`). Exactly `epsilon = 1/20` symmetric substitution; no other noise rate is considered. No Lean, no manuscript or slide change, no merge, no GitHub post. It does **not** solve milestone 2, does not discharge `X10'`, and claims no general lower bound.
+Status: **research note, repaired after its independent audit at `11209b18`, re-audited at `b68bf2b`, and repaired again** (audit note `full-read-bl-guard2-audit-506.md` on `origin/research/506-s49-g2audit-20261212`, findings F1-F9; re-audit note `full-read-bl-guard2-reaudit-506.md` on `origin/research/506-s49-g2reaudit-20261212`, F9 further and N1-N3): new information theorem, exact finite read-law computations, one partial guard, and the open composite test. This second repair changed: Theorem A now hypothesises `q_S != q_T` (F9); the variance threshold is `tau_{n,u} = 6 L sqrt(0.05 L u/n)` and completeness is re-proved with an exponent scaling as `u` (N1); the soundness deviation is `(3077/45000)(L/h)` with the centring and `h`-monotonicity steps (N2/N3), and the displayed `tau'' >= L/28` is removed and refuted; the shipped verifier's block [F] checks the corrected constants. Session 49, 2026-12-12, branch `research/506-s49-g2fix2-20261212`, based on `origin/research/506-s49-g2fix-20261212` at `f040a20` (itself based on `origin/research/506-s49-guard2-20261212` at `2b72b616`, itself based on `origin/optimal-noisy` at `f5e762c6`). Exactly `epsilon = 1/20` symmetric substitution; no other noise rate is considered. No Lean, no manuscript or slide change, no merge, no GitHub post. It does **not** solve milestone 2, does not discharge `X10'`, and claims no general lower bound.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506, milestone 2: exactly `eps = 1/20` symmetric substitution; primitive circular singleton own-length `L`-spectrum fibre truths of unknown length `h >= L >= 2`; branching allowed; `n` iid uniform-start oriented reads of common length `L`; the estimator gets neither `h` nor `B`; target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`; worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output).
@@ -58,8 +58,8 @@ comparator knows `B` but not `h`.
 
 - **Theorem A (pairwise information is always within a constant of `N*`;
   proved here, Section 2).** For every `L >= 2`, every `B >= L`, every
-  `0 < delta < 1/2` and every distinct `S, T in C_506` with `|S|, |T| <= B`
-  (distinct, so `q_S != q_T` and `D_B > 0`):
+  `0 < delta < 1/2` and every `S, T in C_506` with `q_S != q_T`
+  (equivalently `rho < 1`, so `D_B > 0`) and `|S|, |T| <= B`:
 
   ```
   pairwise requirement at delta   <=  ln(1/(2 delta)) / D_B(q_S,q_T)
@@ -94,9 +94,9 @@ comparator knows `B` but not `h`.
   (`L^2 KL = 6.655`).
 - **Proposition C (partial guard for `h >= 2L`; proved, Section 3.1).** With
   `lambda' = 6`, `C_G = C_0 = 2^28`, the letter-count variance test (accept
-  `g` iff `Var_hat_a <= V_a(g) + tau(n)` for every letter `a`, with
-  `tau(n) = 6 L sqrt(0.05 L/n)` and `V_a(g)` the exact noisy variance under
-  `g`) satisfies the `(GUARD)` completeness clause and the `(GUARD)`
+  `g` iff `Var_hat_a <= V_a(g) + tau(n,u)` for every letter `a`, with
+  `tau(n,u) = 6 L sqrt(0.05 L u/n)` and `V_a(g)` the exact noisy variance
+  under `g`) satisfies the `(GUARD)` completeness clause and the `(GUARD)`
   soundness clause for every truth with `|S| >= 2L`, in `O(nL)` work.
 - **`(GUARD)` for `L < |S| < 2L`: OPEN (Section 3.2).** The exact missing step
   is stated. The known obstructions (fixed-order cyclic spectrum, linear
@@ -166,8 +166,8 @@ consequence if separation needed `n >> C N*`. The comparison is settled for
 *every* pair at once by the two-point lower bound that defines a minimax
 requirement, so no pair can need more than a constant times `N*`.
 
-**Lemma 2.1 (two-point bounds; proved here).** Let `P = q_S`, `Q = q_T` be
-distinct (`rho < 1`), `rho = sum_y sqrt(P(y) Q(y))` and `D_B = -ln rho`. For
+**Lemma 2.1 (two-point bounds; proved here).** Let `P = q_S`, `Q = q_T` with
+`q_S != q_T`, i.e. `rho < 1`, `rho = sum_y sqrt(P(y) Q(y))` and `D_B = -ln rho`. For
 `n` reads and any test with errors at most `delta` under both `P^{tensor n}`
 and `Q^{tensor n}`:
 
@@ -197,7 +197,7 @@ symmetrically under `Q`. For the sharper upper bound, `1 - rho = (1/2) sum
 `(1 - TV)/2 <= delta`. `[]`
 
 **Theorem A (proved here).** *For every `L >= 2`, `B >= L`, `0 < delta < 1/2`
-and distinct `S, T in C_506` with `|S|, |T| <= B`:*
+and `S, T in C_506` with `q_S != q_T` and `|S|, |T| <= B`:*
 
 ```
 ln(1/(2 delta)) / D_B(q_S,q_T)  <=  C_s(delta) N*(B,L,delta),
@@ -213,9 +213,10 @@ C_ML(delta) = 2 ln(1/delta) / ln(1/(1-(1-2 delta)^2)).
 
 *Proof.* Both `S` and `T` lie in the finite class over which `N*` is the
 minimax requirement, so `N*` is at least the two-point requirement of
-Lemma 2.1. Divide the upper bound by the lower bound. For `S = T` the
-statement is vacuous (`D_B = 0`), which is why the pair is required to be
-distinct. `[]`
+Lemma 2.1. Divide the upper bound by the lower bound. The hypothesis
+`q_S != q_T` is exactly `rho < 1`; distinct words alone do not imply it in
+general (F9), though it holds for the pairs of Section 2.1 by Proposition 2.2
+and invertibility of `K^{tensor L}`. `S = T` would give `D_B = 0`. `[]`
 
 **Consequences (proved here).**
 
@@ -345,12 +346,15 @@ For a length-`L` candidate `g` and letter `a` put
 ```
 V_a(g) = c_a(g) (19/20)(1/20) + (L - c_a(g)) (1/60)(59/60)
        = 19 c_a(g)/400 + 59(L - c_a(g))/3600,
-tau(n) = 6 L sqrt(0.05 L / n),
-Psi: accept g  iff  Var_hat_a <= V_a(g) + tau(n) for every letter a,
+tau(n,u) = 6 L sqrt(0.05 L u / n),
+Psi: accept g  iff  Var_hat_a <= V_a(g) + tau(n,u) for every letter a,
 ```
 
 where `Var_hat_a = (1/n) sum_i (X_{i,a} - bar X_a)^2` is the empirical variance
-of the count `X_{i,a}` of `a` in read `i`.
+of the count `X_{i,a}` of `a` in read `i`. The test receives `u` as an
+argument (the `(GUARD)` statement is `Psi(Y_1..Y_n, g, u)`), so the threshold
+may depend on it; with a `u`-free threshold `n tau^2` is constant in `n` and
+the completeness exponent does not scale with `u` (N1).
 
 **Lemma 3.1 (facts; proved here; parts (2) and (4) restated after the audit).**
 *Let `h >= L` and `p_a = c_a(S)/h`.*
@@ -424,25 +428,46 @@ Pr[Var_hat_a - V_a >= tau]
   <= 2 exp(-n tau^2 / (8(3V_a^2 + V_a + (L^2+V_a) tau/6))),
 ```
 
-(the range term `L^2 tau/6` was missing from the earlier display). Since
-`n tau^2 = 36 * 0.05 L^3 = 1.8 L^3` and `V_a <= 0.0475 L`, the exponent is at
-least `14` for every `L >= 2` at `n >= C_G L(u + ln L)` (at `L = 2` it is
-`14.74`, and it increases). The mean-centering term
+(the range term `L^2 tau/6` is part of the display). Here
+`n tau^2 = 1.8 L^3 u` (this is where the `u` in the threshold enters) and
+`V_a <= 0.0475 L`. At `n >= C_G L(u + ln L)`,
+`tau^2 <= 1.8 L^2 u/(C_G(u + ln L)) <= 1.8 L^2/C_G`, so `tau/L <= 8.2e-5`;
+the exponent is then at least `1.8 L^2 u/(8(C L^2 + D L + E))` with
+`C = 8.2e-5/6`, `D = 3(19/400)^2 + (19/400)8.2e-5/6`, `E = 19/400`, which
+is increasing in `L` and equals `14.73u` at `L = 2`, hence at least `14u`
+for every `L >= 2` (N1; verifier block [F]). The mean-centering term
 `Pr[|bar X_a - mu_a| >= sqrt(tau/2)]` has Bernstein exponent at least
-`10^4` at `L = 2` (verifier block [F]). The union over at most four letters,
-using `n >= (u/3) C_G L*3` for `u >= 3` (`ln L <= L`), gives failure at most
-`8 e^{-14u/3} <= 2^-u`.
+`10^4 u` (verifier block [F]). The union over at most four letters gives
+failure at most `8 e^{-14u} <= 2^-u` for `u >= 3`.
+
 Soundness: let `a` maximize `p_a`, so `p_a >= 1/4`. By Lemma 3.1(2),
-`Var(X_a) >= 19L/400 + (7/90)L/h`, while every threshold is at most
-`19L/400 + tau` because `V_a(g) <= 19L/400`. At `n >= C_0 N*` with `B >= h > L`,
-`N* >= c_B h^4 u/L`, so `tau <= 0.0109 L^2/h^2`; with `h >= 2L` this gives
-`tau <= 0.00545 L/h` and the deviation
-`tau'' = (7/90)L/h - tau >= (7/90 - 109/20000)L/h >= L/28` (at `h = 2L`).
-The one-sided Bernstein bound with `mu_4 <= 2.2L^3` and `Var(X_a) <= 0.27L`
-has exponent at least `70` at `u = 3` (the minimum is at `L = 2`, `h = 2L`;
-verifier block [F]), hence at least `23u` for every `u >= 3`, far above
-`u ln 2 + ln 2`. So `Var_hat_a > 19L/400 + tau` with probability at least
-`1 - 2^-u`, and no `g` is accepted. `[]`
+`sigma^2 = Var(X_a) >= 19L/400 + (7/90)L/h`, while every threshold is at
+most `19L/400 + tau` because `V_a(g) <= 19L/400`. At `n >= C_0 N*` with
+`B >= h > L`, `N* >= c_B h^4 u/L`, so
+`tau^2 = 1.8 L^3 u/n <= 1.8 L^4/(C_0 c_B h^4)` (the `u` cancels) and
+`tau <= 0.0188 L^2/h^2`; with `h >= 2L` this gives `tau <= 0.0094 L/h` and
+the deviation `tau'' = (7/90)L/h - tau >= (3077/45000) L/h` (N2). The
+displayed `tau'' >= L/28` of the previous repair is **false**: at `L = 10`,
+`h = 20` the truth `S = A^19 C in C_506` (its spectrum has exactly `L`
+windows containing a `C` with total `C`-incidence `L`, so `c_C = 1`, and
+`A^10` occurs `h - L` times, forcing `h = 20`) has exact margin
+`Var(X_A) - 19L/400 = 91/450 < 10/28 = L/28` (verifier block [F]).
+(With the `u`-free threshold the same chain gives
+`tau'' >= (13019/180000)L/h` and the re-audit's exponents `>= 6u` centred /
+`>= 3u/2` split, but that threshold is not used: its completeness clause is
+false for large `u`, as re-proved above; N1.)
+Since `Var_hat_a = S_2 - (bar X_a - mu_a)^2 <= S_2` with
+`S_2 = (1/n) sum_i (X_{i,a} - mu_a)^2`, a one-sided Bernstein bound on `S_2`
+with `mu_4 <= 2.2L^3` and `Var(X_a) <= 0.27L` bounds the bad event: with
+deviation `tau''` its exponent is at least `(4/3) u (h/L)^2 >= 16u/3`
+(the `(h/L)^2` is kept, so no "minimum at `h = 2L`" is asserted without proof;
+N3). The valid two-term split `S_2 > sigma^2 - 3tau''/2` or
+`(bar X_a - mu_a)^2 > tau''/2` has exponents `>= 3u(h/L)^2 >= 12u` and
+`>= 260u h^3/L >= 8320u` (verifier block [F]); the re-audit's split with
+`tau''/2` on both sides is not a valid implication and is not used. All
+these exponents are far above `u ln 2 + ln 2`; e.g.
+`exp(-16u/3) <= 2^{-u-1}` for `u >= 3`. So `Var_hat_a > 19L/400 + tau` with
+probability at least `1 - 2^-u`, and no `g` is accepted. `[]`
 
 **What this does and does not give.** It is a proved `(GUARD)`-type test on the sub-regime
 `h >= 2L` with explicit absolute constants (so the composite union over `g`
@@ -532,11 +557,17 @@ exact support inclusion (so positivity is exact) and the repaired count-based
 requirement `<= 2.96 x 10^4 u` (the old `2.4 x 10^4 u` display is checked to
 be false); [E] the rotation-offset
 decomposition of Proposition 2.2 exactly, and the rotation invariance of the
-cyclic spectrum; [F] the repaired Proposition 3.2 constants: the margin
-`(7/90)L/h`, `(h-L)/(h-1) >= 1/2` at `h >= 2L`, `tau <= 0.0109 L^2/h^2` at
-`C_0 = 2^28`, `tau'' >= L/28`, `mu_4 <= 2.2L^3`, the range term
-`L^2 tau/6`, and the Bernstein exponents (completeness `>= 14`,
-centering `>= 10^4`, soundness `>= 70`); [G] the composition bookkeeping
+cyclic spectrum; [F] the re-repaired Proposition 3.2 constants: the margin
+`(7/90)L/h`, `(h-L)/(h-1) >= 1/2` at `h >= 2L`, `tau <= 0.0188 L^2/h^2` at
+`C_0 = 2^28` (the `u` cancels), `tau <= 0.0094 L/h`, `tau'' >= (3077/45000)L/h`
+(and `3077/90000 < 1/28`: the old `L/28` is false), the exact `A^19 C` margin
+`91/450 < L/28` at `L = 10, h = 20`, `mu_4 <= 2.2L^3`, `Var <= 0.27L`, the
+centred/split/mean exponent coefficients (`>= 4/3`, `>= 1/3`, `>= 260`) with
+the `h`-monotonicity `(h/L)^2 >= 4`, the completeness exponent `>= 14u` with
+the range term `L^2 tau/6` and its monotonicity in `L`, the centering
+exponent `>= 10^4`, and the `u`-free threshold's non-scaling (`n tau^2 =
+1.8L^3`, asymptote `14.745 < 24` at `L = 2`, `sigma_W^2 = 0.056903`,
+`sqrt(14.4/sigma_W^2) = 15.91`); [G] the composition bookkeeping
 `2^4148 < 2^4149`, `125 * 1.4e12 < 2^4148`.
 
 Recorded output 2026-12-12:
@@ -637,27 +668,48 @@ Recorded output 2026-12-12:
 [ok] L=7 a=5: window multiset of S = C-start rotations of T + all U-rotations
 [ok] L=7 a=5: p_S != p_T exactly (=> q_S != q_T)
 [ok] cyclic k-spectrum invariant under rotation (all words L<=5)
-== [F] partial guard constants (h >= 2L), repaired ==
+== [F] partial guard constants (h >= 2L), re-repaired after b68bf2b ==
 [ok] margin coefficient -112/3600 + (196/225)(1/4)(1/2) = 7/90
 [ok] (h-L)/(h-1) >= 1/2 for 2L <= h, L <= 199 (algebra: 2(h-L) >= h-1 iff h >= 2L-1)
-[ok] tau <= 0.0109 L^2/h^2 at C_0 = 2^28, c_B = 1/52500, u = 3
-[ok] tau <= 0.00545 L/h for h >= 2L (L/h <= 1/2)
-[ok] 7/90 - 0.00545 = 13019/180000
-[ok] tau'' >= (13019/360000)L >= L/28
+[ok] tau <= 0.0188 L^2/h^2 at C_0 = 2^28, c_B = 1/52500 (u cancels)
+[ok] tau <= 0.0094 L/h for h >= 2L (L/h <= 1/2)
+[ok] 7/90 - 0.0094 = 3077/45000
+[ok] k'/2 = 3077/90000 < 1/28: the old tau'' >= L/28 is false at h = 2L
+[ok] L=10,h=20,S=A^19C: exact margin Var(X_A) - 19L/400 = 91/450
+[ok] 91/450 < L/28 = 10/28: the old deviation display is refuted
+[ok] A^19 C: exactly L = 10 windows contain a C
+[ok] A^19 C: C-incidence 10 = L c_C forces c_C = 1
+[ok] A^19 C: A^10 has multiplicity 10 = h - L, forcing h' = h
 [ok] mu4 <= 2.2 L^3 for L = 2..199
 [ok] f(2) > 0
 [ok] f'(2) > 0 and f''(L) = 1.2L - 0.1083 > 0 for L >= 2
-[ok] 48e-6 >= sqrt(tcoef)
-[ok] completeness variance exponent >= 7L >= 14 for L >= 2
-[ok] tau/2 >= 945/2e7 at L=2
-[ok] sqrt(tau/2) <= 0.00688 at L=2
-[ok] centering Bernstein exponent 3.82e+05 >= 1e4 at L=2
-[ok] L=2: soundness Bernstein exponent at u=3 = 70.93 >= 70
-[ok] L=3: soundness Bernstein exponent at u=3 = 159.61 >= 70
-[ok] L=10: soundness Bernstein exponent at u=3 = 1773.73 >= 70
-[ok] L=100: soundness Bernstein exponent at u=3 = 177384.83 >= 70
-[ok] L=1000: soundness Bernstein exponent at u=3 = 17738598.88 >= 70
-[ok] (A/denom_const) L^2 >= 17.5 L^2 >= 70
+[ok] Var(X_a) <= 191L/720 <= 0.27 L
+[ok] centred coefficient C_0 c_B k'^2/(8(2.2 + 1.135 k'/12)) >= 4/3
+[ok] centred exponent >= (4/3)u(h/L)^2 >= 16u/3 (h-monotonicity: h >= 2L)
+[ok] split coefficient (deviation tau''/2) >= 1/3
+[ok] split exponent >= (1/3)u(h/L)^2 >= 4u/3
+[ok] valid split (deviation 3tau''/2): >= (9/4)(4/3)u(h/L)^2 = 3u(h/L)^2 >= 12u
+[ok] sqrt(tau''/2) <= sqrt(7/180) <= 0.198
+[ok] mean-term coefficient >= 260
+[ok] mean exponent >= 260u h^3/L >= 260*8uL^2 >= 8320u
+[ok] e >= 2.7 > 2
+[ok] 16u/3 >= u+1 at u >= 3: exp(-16u/3) <= 2^(-u-1)
+[ok] 8320u >= u+2 at u >= 3: 2exp(-8320u) <= 2^(-u-1)
+[ok] 8.2e-5 >= sqrt(1.8/C_G): tau/L <= 8.2e-5
+[ok] completeness exponent >= 1.8L^2u/(8(C L^2 + D L + E)) >= 14.732u >= 14u
+[ok] completeness exponent ratio increasing in L (D L^2 + 2 E L > 0)
+[ok] 14u >= u+3 at u >= 3: 8 exp(-14u) <= 2^-u
+[ok] 3663 <= sqrt(0.05 C_G)
+[ok] 3 sqrt(0.05)/sqrt(C_G) <= sqrt(4.1e-5)
+[ok] 0.00641 >= sqrt(4.1e-5)
+[ok] centering exponent >= 10989 L u/(0.095 + 0.0042734 L) >= 2.12e+05u >= 1e4
+[ok] u-free tau: Bernstein asymptote at L=2 is 14.745 < 24 (no u-scaling)
+[ok] u-free tau: 7/90 - 0.00545 = 13019/180000
+[ok] u-free tau: centred coefficient >= 3/2 (exponent >= 6u)
+[ok] u-free tau: split coefficient >= 3/8 (exponent >= 3u/2)
+[ok] L=2, S=AC: sigma_W^2 = 0.056903...
+[ok] 14.4/sigma_W^2 = 253.06 in [253, 254]
+    NUMERIC sigma_W^2 = 0.056903  sqrt(14.4/sigma_W^2) = 15.91
 == [G] composition bookkeeping ==
 [ok] 2^4148 < 2^4149
 [ok] 125 * 1.4e12 < 2^4148
@@ -695,8 +747,8 @@ all-parameter statements are the proofs in Sections 2-4.
   (3) If the guard exists, state how tags 7, 8, 11 become `(P-sound)` and
   what `(P-complete)` home class each keeps, with constants, and what
   changes in the composition (`U_aud'''`, `C = 2^4149`).
-- **Result.** (1) **Resolved.** Theorem A: for every distinct pair of class
-  truths the pairwise requirement is at most `C_s(delta) N*` with
+- **Result.** (1) **Resolved.** Theorem A: for every pair of class truths
+  with `q_S != q_T` the pairwise requirement is at most `C_s(delta) N*` with
   `C_s(1/8) = 3.3539...`, and at most `C_ML(delta) N*` with
   `C_ML(1/8) = 5.0308...` (the ML-proved constant; both are valid);
   no pair forces abstention, the `B = L` slice is safe, and any obstruction
@@ -705,9 +757,12 @@ all-parameter statements are the proofs in Sections 2-4.
   recorded; the informative statistic is the linear run-length/letter-count
   and wrap-position histogram, which the cyclic spectrum is invariant to
   (Lemma 2.3). (2) **Partially solved; `(GUARD)` OPEN.** Proposition 3.2
-  proves the variance test with `C_G = C_0 = 2^28` for `h >= 2L` (both
-  `(GUARD)` clauses, strong form), with the repaired margin
-  `Var(X_a) - 19L/400 >= (7/90)L/h`. For `L < h < 2L` the exact missing step is
+  proves the variance test with `C_G = C_0 = 2^28` and
+  `tau_{n,u} = 6L sqrt(0.05 L u/n)` for `h >= 2L` (both `(GUARD)` clauses,
+  strong form), with the margin `Var(X_a) - 19L/400 >= (7/90)L/h`, the
+  deviation `tau'' >= (3077/45000)L/h` and exponents `>= 16u/3` (centred) /
+  `>= 4u/3` (split); the old `tau'' >= L/28` and the exponent `>= 70`
+  derived from it are removed. For `L < h < 2L` the exact missing step is
   Section 3.2; the imported obstructions cover the named forms; by Theorem A no
   pair obstruction can exist. (3) **Conditional.** With `(GUARD)` at
   `(C_G, C_0^g)`, tags 7, 8, 11 become fully `(P-sound)` at
@@ -720,15 +775,20 @@ all-parameter statements are the proofs in Sections 2-4.
   partial guard (Proposition 3.2), with exact finite computations; the guard
   for `L < h < 2L` is explicitly open. Repaired after the independent audit
   at `11209b18` (displayed constants, Lemma 3.1(2)/(4), range term, tag-8
-  source constant); not an audit itself, no Lean, no milestone claim.
+  source constant), re-audited at `b68bf2b` (findings N1-N3 and the F9
+  further repair) and repaired again (the `u`-scaling threshold, the
+  `3077/45000` deviation, the `h`-monotonicity, the corrected verifier
+  grid); not an audit itself, no Lean, no milestone claim.
 - **Assumptions.** The `#506` scope lock; exactly `eps = 1/20`;
   single-strand oriented uniform-start common-length reads; `N*` comparator
   knows `B` not `h`; Definition P with Definition V; the repaired
   dominant-run hypothesis `R >= h-9` from the guard-note audit; audited `X5`
   items 1-4; the branch definitions at their stated scopes.
 - **Evidence.** Proofs in Sections 2-4 and 5; `verify_506_full_read_bl_guard2.py`
-  recorded in Section 6; the exact KL tables; the independent audit
-  `full-read-bl-guard2-audit-506.md` at `11209b18` (findings F1-F9).
+  recorded in Section 6 (`119 [ok]`, no `[FAIL]`); the exact KL tables; the
+  independent audit `full-read-bl-guard2-audit-506.md` at `11209b18`
+  (findings F1-F9) and the independent re-audit
+  `full-read-bl-guard2-reaudit-506.md` at `b68bf2b` (N1-N3, F9 further).
 - **Failed approaches.** Seeking a "pair with too small chi^2" as the guard
   obstruction: Theorem A rules it out, since both members of any pair are in
   the minimax class and `N*` is at least the two-point requirement. Hoping the
@@ -743,16 +803,23 @@ all-parameter statements are the proofs in Sections 2-4.
   (the noise channel shrinks the variance by `(14/15)^2`); using the fixed
   `mu_4 <= 2L^3` (false at `L = 2`: `16.9766`); omitting the range term
   `L^2 tau/6`; and treating `tau` as independent of `h` (the `N*` lower bound
-  grows as `h^4`, so `tau` shrinks as `L^2/h^2`).
+  grows as `h^4`, so `tau` shrinks as `L^2/h^2`). Also failed (re-audit): the
+  deviation `tau'' >= L/28` (false: the exact `A^19 C` margin is `91/450 <
+  10/28` at `L = 10, h = 20`); a `u`-free threshold (then `n tau^2 = 1.8L^3`
+  is constant in `n`, so the completeness exponent cannot scale with `u`; at
+  `L = 2, S = AC` the CLT gives a positive rejection limit); and the
+  two-term split with `tau''/2` on both sides (both alternatives can fail
+  while `Var_hat > sigma^2 - tau''`; the valid split uses `3tau''/2`).
 - **Recommended next packet.** (i) The regime `L < h < 2L` of `(GUARD)`:
   either an `O(nL)` composite test with uniform separation over the `4^L`
   candidates (e.g. an exact `O(nL)` per-candidate likelihood for the
   wrap-position statistic), or a word-RAM lower bound, or a branch-specific
-  abstention proof. (ii) Independent re-audit of the repaired Proposition 3.2
-  (the margin `(7/90)L/h`, `tau'' >= L/28`, `mu_4 <= 2.2L^3` and the exponents
-  `14`, `10^4`, `70`). (iii) Decide tag 9 (its exact missing step is
-  unchanged).
-- **Branch and commit.** `research/506-s49-g2fix-20261212`, based on
-  `origin/research/506-s49-guard2-20261212` at `2b72b616`; this note and
+  abstention proof. (ii) Third independent audit of Proposition 3.2 after
+  this second repair (the `u`-scaling threshold, `tau'' >= (3077/45000)L/h`,
+  the `h`-monotonicity step and the corrected verifier grid). (iii) Decide
+  tag 9 (its exact missing step is unchanged).
+- **Branch and commit.** `research/506-s49-g2fix2-20261212`, based on
+  `origin/research/506-s49-g2fix-20261212` at `f040a20` (which is based on
+  `origin/research/506-s49-guard2-20261212` at `2b72b616`); this note and
   `verify_506_full_read_bl_guard2.py` are committed on it (signed) and pushed
   to origin. Not merged.
