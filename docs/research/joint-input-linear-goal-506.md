@@ -16,6 +16,23 @@ research agenda. Protect against scope creep.
 - [ ] Integrate both verified results into Section 8 of the paper, including
   formal endpoints, epistemic ledger, proof links and relevant documentation.
 
+## 5% research handoff
+
+The [optimal-noisy branch](https://github.com/ottojung/assemblyp1/tree/optimal-noisy)
+holds ongoing work for milestones 2–4. These links pin the reviewed evidence
+at `5bb7580`.
+
+- The [shared verifier and selector audit](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/shared-verify-composition-audit-506.md)
+  verifies the input-linear composition on the union of covered classes.
+  The [long-read coverage ledger](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/long-read-branches-shared-verify-506.md#53-exact-conditional-completion-and-remaining-opens)
+  specifies the remaining coverage and certification obligations for
+  `L >= 400`. The [tier-B extension](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/r2-tier-b-shared-retune-506.md)
+  expands the covered middle band from `L = 410` onward.
+- The [minimax lower bound](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/noisy5-lower-bound-assembly-lean-506.md)
+  is kernel-checked uniformly in `B`, `L`, and the target error.
+  The [full-read concentration lemma](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/noisy5-bl-upper-bound-lean-506.md)
+  is kernel-checked conditional on its per-query tail hypothesis.
+
 ## Unchanged benchmark
 
 Primitive circular DNA genomes of unknown length G>=L>=2, singleton
