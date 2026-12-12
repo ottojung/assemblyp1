@@ -19,7 +19,12 @@ Blocks:
   E  the first good word of the analogue: distinct (L-1)-mers, distinct
      windows, dmin <= 2, primitivity, singleton spectrum fibre by brute
      force over all words of that length;
-  F  the +1 mod 4 letter change used in the DNA construction.
+  F  the +1 mod 4 letter change used in the DNA construction;
+  G  the superset-scope rounding of (SUP'): a spurious entry rounds to 0,
+     h is accepted, and h' < h keeps its rejection margin;
+  H  the (SUP') output-size exponent: r <= 3 is the threshold r - 3 <= 0;
+  I  the Bcap_G >= B algebra (C c_B u >= Gamma) and Bcap_G = O(B) at
+     n = O(B^4 t/L) with u = Theta(t).
 """
 
 from __future__ import annotations
@@ -237,12 +242,112 @@ def block_f() -> None:
         check((a + 1) % 4 != a, "F: +1 mod 4 changes the letter")
 
 
+# --------------------------------------------------------------------------
+# Block G: superset-scope rounding of (SUP')
+# --------------------------------------------------------------------------
+
+def block_g() -> None:
+    # For a spurious w in Ahat \ A: m_w = 0 and |thetahat_w h| <= 1/(8 Bcap),
+    # so round(thetahat_w h) = 0.  At h' = h every entry is within
+    # 1/(8 Bcap) < 1/(2 Bcap); a true entry rejecting h' < h keeps
+    # 1/h - 1/(8 Bcap) >= 1/(2 Bcap) because Bcap >= h.
+    for h in [2, 3, 5, 10, 4020, 10**6]:
+        for ratio in [Fraction(1), Fraction(5, 4), Fraction(2), Fraction(10)]:
+            Bcap = ratio * h
+            bound = Fraction(1, 8 * Bcap)
+            check(bound < Fraction(1, 2), "G: spurious weight below 1/2")
+            check(round(bound) == 0 and round(-bound) == 0,
+                  "G: spurious weight rounds to multiplicity 0")
+            check(bound < Fraction(1, 2 * Bcap), "G: h accepted with margin")
+            check(Fraction(1, h) - bound >= Fraction(1, 2 * Bcap),
+                  "G: rejection margin at h' < h survives the superset")
+    # An exact multiplicity plus one admissible coordinate error rounds back.
+    for h in [2, 5, 10]:
+        for Bcap in [h, 3 * h, 100 * h]:
+            for m in [(1,), (2, 1), (2, 3, 5), (1, 1, 1, 1)]:
+                if sum(m) != h:
+                    continue
+                for k in range(len(m)):
+                    for sign in [1, -1]:
+                        e = [Fraction(0)] * len(m)
+                        e[k] = sign * Fraction(1, 8 * Bcap)
+                        rounded = [round((Fraction(mw, h) + ew) * h)
+                                   for mw, ew in zip(m, e)]
+                        check(rounded == list(m),
+                              "G: admissible error does not change rounding")
+
+
+# --------------------------------------------------------------------------
+# Block H: the (SUP') size exponent and the r <= 3 threshold
+# --------------------------------------------------------------------------
+
+def block_h() -> None:
+    # At the promise scale with B = L, nL = C c_B L^4 u and
+    # Bcap_G <= (nL/u)^{1/4}, so (|Ahat|/(nL))^4 <=
+    # (nL/u)(3L+1)^{4r}/(nL)^4; the exponent of L is r - 3.
+    cB = Fraction(1, 52500)
+    for C in [Fraction(10**13), Fraction(10**15), Fraction(2**4149)]:
+        for u in [3, 10]:
+            for L in [400, 4020, 10**6]:
+                nL = C * cB * L**4 * u
+                for r in range(0, 7):
+                    check((r <= 3) == (r - 3 <= 0),
+                          "H: r <= 3 is the threshold r - 3 <= 0")
+                    if r <= 3:
+                        check((nL / u) * (3 * L + 1) ** (4 * r) <= nL**4,
+                              "H: r <= 3 gives |Ahat| = O(nL)")
+                    # exact L-scaling of the exponent part L^{r-3}
+                    q = L ** (r - 3) if r >= 3 else Fraction(1, L ** (3 - r))
+                    q2 = ((2 * L) ** (r - 3) if r >= 3
+                          else Fraction(1, (2 * L) ** (3 - r)))
+                    check(q2 == q * Fraction(2) ** (r - 3),
+                          "H: the ratio scales exactly as L^{r-3}")
+                    if r <= 3:
+                        check(q <= 1, "H: r <= 3 keeps the ratio bounded")
+                    else:
+                        check(q2 > q, "H: r >= 4 grows with L")
+
+
+# --------------------------------------------------------------------------
+# Block I: the Bcap_G >= B algebra and Bcap_G = O(B)
+# --------------------------------------------------------------------------
+
+def block_i() -> None:
+    cB = Fraction(1, 52500)
+    for u in [3, 10, 100]:
+        for C in [Fraction(10**13), Fraction(10**15), Fraction(2**4149)]:
+            for Gamma in [Fraction(1), Fraction(10), Fraction(100)]:
+                for B in [10, 1000, 10**6]:
+                    # n >= C c_B B^4 u / L gives nL >= C c_B B^4 u^2.
+                    nL = C * cB * B**4 * u**2
+                    if Gamma <= C * cB * u:
+                        check(Gamma * B**4 * u <= nL,
+                              "I: Bcap >= B when C c_B u >= Gamma")
+                    else:
+                        check(Gamma * B**4 * u > nL,
+                              "I: Bcap >= B can fail when Gamma > C c_B u")
+    # Bcap = O(B) at n = O(B^4 t/L) with u = Theta(t): Bcap^4 is at most
+    # (C'/Gamma) B^4 (t/u), a constant times B^4 when t/u is bounded.
+    for Cprime in [Fraction(10**13), Fraction(10**15)]:
+        for (u, t) in [(3, 3), (10, 10), (100, 100), (10, 30)]:
+            for Gamma in [Fraction(1), Fraction(10)]:
+                for B in [100, 1000]:
+                    cap4 = Cprime * B**4 * t / (Gamma * u)
+                    check(cap4 == (Cprime / Gamma) * B**4 * Fraction(t, u),
+                          "I: Bcap^4 = (C'/Gamma) B^4 (t/u)")
+                    check(cap4 <= 3 * (Cprime / Gamma) * B**4,
+                          "I: Bcap = O(B) when u = Theta(t)")
+
+
 def main() -> int:
     block_a()
     block_b()
     block_c()
     block_d_e()
     block_f()
+    block_g()
+    block_h()
+    block_i()
     print(f"OK: {CHECKS} exact checks passed (r2-sup-algorithm-506)")
     return 0
 

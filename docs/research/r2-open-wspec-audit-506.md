@@ -13,6 +13,8 @@ verifier. Audited objects: `docs/research/r2-open-wspec-506.md` and
 considered. No Lean, no manuscript change, no milestone completion. **Full
 `X8'` and milestone 2 remain open.**
 
+Erratum (2026-12-12): `(SUP)` as stated is now known to be false and `(SUP')` is open; see [r2-sup-algorithm-506.md](r2-sup-algorithm-506.md) (independently audited on `research/506-s50-supaudit-20261212`).
+
 ## 0. Verdicts
 
 | # | Packet item | Verdict |
