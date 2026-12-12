@@ -4,9 +4,11 @@ Status: **research note, partial result, independently audited** in
 `r2-open-wlist-audit-506.md` (`7dab4db`): the repairs R1-R4, the lag-pair
 projection lemma, the two-block consequence and the exhaustive `L = 2..7`
 ratios pass; nothing open is called proved. The audit's wording repair is
-applied: "every true window is observed Omega(B^3) times" now reads "is the
-underlying window of Omega(B^3) reads" (exact-window observation is not
-proved; noise correction is the missing step). The repairs R1-R4 have since
+applied and corrected after the `X8'` audit at `4967171e`: "every true
+window is observed Omega(B^3) times" now reads "is the underlying window of
+Omega(B^3/L) reads" (Omega(B^3) is the coverage nL/h of a position, not the
+per-window count; exact-window observation is not proved; noise correction
+is the missing step). The repairs R1-R4 have since
 been folded into the body of `r2-open-wstar-506.md` as well (this branch),
 so both notes carry the repaired sentences; the `W*` note and its re-audit
 are on `origin/optimal-noisy` now, and the earlier premise saying they were
@@ -57,8 +59,9 @@ Short answers, in packet order:
   construction is recorded: if the exact `L`-spectrum of the truth were
   known, the list is a **singleton**, because the spectrum determines
   `h` and the truth is the unique rotation class in its fibre. With
-  `n >= C N*` every true window is the underlying window of `Omega(B^3)`
-  reads, so the spectrum has abundant signal; what is missing is a
+  `n >= C N*` every true window is the underlying window of `Omega(B^3/L)`
+  reads (the coverage of a position is `Omega(B^3)`), so the spectrum has
+  abundant signal; what is missing is a
   scale-free estimator of the multiplicity vector (`h` is not observed), a
   proved noise-correction step, and a `(P-sound)` certificate accepted by
   `VERIFY_u` (Sec. 5).
@@ -444,12 +447,13 @@ remaining problem is to obtain `M_S` from the reads.
 For `B = L` we have `h = L` and the spectrum is the `L` rotations of the
 single read length, so the scale is known; assume `B > L`. With
 `n >= C N*` and `N* >= c_B B^4 t/L` (`X5(2)`), each of the `h <= B` windows
-of a truth is the underlying window of `n m_w/h >= n/h >= C c_B B^3 t`
-reads in expectation (each read is one window and `m_w >= 1`). So the
+of a truth is the underlying window of `n m_w/h >= n/h >= C c_B t B^3/L`
+reads in expectation (each read is one window and `m_w >= 1`), and a
+position is covered `nL/h >= C c_B B^3 t` times. So the
 support and the relative multiplicities have abundant signal. The exact
 missing steps are:
 
-1. **The scale.** The observed multiplicity vector is `(nL/h) m`, not
+1. **The scale.** The observed multiplicity vector is `(n/h) m`, not
    `m`; `h` is not observed. Recovering integer `m` and `h` needs a
    scale-free estimator and a proof that the primitive scale is selected.
    A scaled spectrum `c m` corresponds to the imprimitive `S^c`, but
