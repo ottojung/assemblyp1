@@ -41,7 +41,7 @@ The current white paper is available as a
 The corresponding [arXiv-ready LaTeX source ZIP](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-arxiv-source.zip)
 contains only manuscript inputs, with main.tex at the archive root.
 The [release build record](https://github.com/ottojung/assemblyp1/releases/download/whitepaper-latest/assemblyp1-white-paper.json)
-gives the exact source commit, PDF build timestamp, pdfTeX version, and
+gives the exact source commit, manuscript edition, PDF build timestamp, pdfTeX version, and
 SHA-256 checksums of both downloads.
 Compare `sha256` with the PDF's checksum and `source_zip_sha256` with the
 LaTeX ZIP's checksum.
@@ -53,7 +53,8 @@ build and validate without publishing.
 Before uploading, the workflow rebuilds the PDF from the standalone ZIP
 in a separate directory and compares the bytes with the repository build.
 Both builds use the same TeX environment and the source commit's Unix
-timestamp as `SOURCE_DATE_EPOCH`.
+timestamp as `SOURCE_DATE_EPOCH`. The workflow checks that the edition
+printed in the PDF matches the requested edition before publication.
 
 ## Citation and archival revisions
 

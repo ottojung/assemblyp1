@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that every frozen Lean source link actually occurs in a built PDF."""
+"""Verify the frozen Lean links and revision metadata in a built PDF."""
 from __future__ import annotations
 
 import argparse
@@ -11,6 +11,7 @@ from pathlib import Path
 PREFIX = "https://github.com/ottojung/assemblyp1/blob/"
 COMMIT_PREFIX = "https://github.com/ottojung/assemblyp1/commit/"
 PATTERN = re.compile(re.escape(PREFIX) + r"[0-9a-f]{40}/AssemblyP1/[A-Za-z0-9_/]+\.lean#L[1-9][0-9]*")
+EDITION_PATTERN = re.compile(r"Development revision|paper-v[0-9]+\.[0-9]+\.[0-9]+")
 
 
 def pdf_urls(path: Path) -> set[str]:
@@ -24,10 +25,17 @@ def pdf_urls(path: Path) -> set[str]:
                 if link.get("uri", "").startswith((PREFIX, COMMIT_PREFIX))}
 
 
+def verify_visible_edition(text: str, date: str, edition: str) -> None:
+    revision = f"Revision date: {date}. Version: {edition}. Lean:"
+    if revision not in " ".join(text.split()):
+        raise ValueError(f"PDF revision block does not show the expected edition: {edition}")
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", type=Path)
     p.add_argument("pdf", type=Path)
+    p.add_argument("--expected-edition", help="require the frozen metadata to name this edition")
     args = p.parse_args()
     frozen = args.source.read_text(encoding="utf-8")
     expected = {url.replace(r"\#", "#") for url in re.findall(r"\\href\{([^}]+)\}", frozen)}
@@ -35,8 +43,13 @@ def main() -> None:
         raise ValueError("Invalid or absent frozen source links")
     commit = re.search(r"\\newcommand\{\\AssemblyCommitURL\}\{([^}]+)\}", frozen)
     date = re.search(r"\\newcommand\{\\AssemblyRevisionDate\}\{([^}]+)\}", frozen)
+    edition = re.search(r"\\newcommand\{\\AssemblyPaperTag\}\{([^}]+)\}", frozen)
     if commit is None or not re.fullmatch(re.escape(COMMIT_PREFIX) + r"[0-9a-f]{40}", commit[1]) or date is None:
         raise ValueError("Missing frozen revision metadata")
+    if edition is None or not EDITION_PATTERN.fullmatch(edition[1]):
+        raise ValueError("Invalid or absent frozen paper edition")
+    if args.expected_edition is not None and edition[1] != args.expected_edition:
+        raise ValueError(f"Frozen edition {edition[1]} differs from requested edition {args.expected_edition}")
     sha = commit[1].rsplit("/", 1)[1]
     if any(not url.startswith(PREFIX + sha + "/") for url in expected):
         raise ValueError("Declaration links disagree with manuscript revision")
@@ -57,9 +70,10 @@ def main() -> None:
         raise ValueError("Full source URL is not visibly printed")
     if "Exact source revision:" not in all_text:
         raise ValueError("Missing source revision caption")
+    verify_visible_edition(all_text, date[1], edition[1])
     if expected != actual:
         raise ValueError(f"Missing links: {sorted(expected-actual)}; unexpected links: {sorted(actual-expected)}")
-    print(f"{args.pdf}: all {len(expected)-1} declaration links, visible commit URL, and full date verified")
+    print(f"{args.pdf}: verified {len(expected)-1} declaration links, visible commit URL, date, and edition {edition[1]}")
 
 
 if __name__ == "__main__":
