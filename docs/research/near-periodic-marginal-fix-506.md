@@ -1,6 +1,6 @@
 # Near-periodic marginal note, repaired: realised-class score margin, variance-corrected rounding concentration, closed tie hole, and a certified (P-mean) refutation cell in the ambiguous corner (#506, milestone 2, B = L slice, h = L)
 
-Status: **repair note, supersedes the statements of
+Status: **audited PASS (near-periodic-marginal-fix-audit-506.md, 7e34ab6): the section 8 cell refutes (P-mean) but is a tie cell covered by case (i), not in R2-amb; R2-tie and R2-amb stay open. Repair note, supersedes the statements of
 `near-periodic-marginal-506.md` (which is not edited; its status line
 already records the audit verdict).** Session 49, 2026-12-12, branch
 `research/506-s49-npfix-20261212`, base `origin/optimal-noisy` at
