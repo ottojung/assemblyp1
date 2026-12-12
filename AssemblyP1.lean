@@ -11,6 +11,7 @@ import AssemblyP1.Noisy5BLUpperConcentration
 import AssemblyP1.Noisy5BLTail
 import AssemblyP1.Noisy5BLStatistic
 import AssemblyP1.Noisy5BLUniqueness
+import AssemblyP1.Noisy5BLMoments
 import AssemblyP1.Noisy5BLDecoder
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
@@ -1477,6 +1478,9 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLUniqueness.DcountW_shift
 #print axioms AssemblyP1.Noisy5BLUniqueness.profileEq_of_profileEq0
 #print axioms AssemblyP1.Noisy5BLUniqueness.uniqueProfile_of_le_nine
+#print axioms AssemblyP1.Noisy5BLMoments.gDNA_injective
+#print axioms AssemblyP1.Noisy5BLMoments.Dscal_eq_sum_image
+#print axioms AssemblyP1.Noisy5BLMoments.profileEq_imp_Dscal
 #print axioms AssemblyP1.Noisy5BLDecoder.card_Q0_le
 #print axioms AssemblyP1.Noisy5BLDecoder.simultaneous_success_of_query0
 #print axioms AssemblyP1.Noisy5BLDecoder.goodEvent_imp_matches
