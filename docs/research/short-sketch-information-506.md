@@ -352,6 +352,9 @@ from raw reads, aggregates across reads before compressing, or uses
 messages above the stated threshold. No result for the full computational
 milestone or Lean proof is claimed.
 
+The [bounded-block extension](block-sketch-information-506.md) covers
+arbitrary compression after processing a small disjoint block of reads.
+
 ### Variable-length messages
 
 The Fourier argument in section 3 also bounds variable-length
