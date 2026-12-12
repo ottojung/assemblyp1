@@ -254,6 +254,31 @@ def main():
     assert nmatch >= 1
     ok(f"exhaustive binary-balanced (16,20): {nmatch} matching S-words, every match non-primitive on both sides (exact)")
 
+    # [I] finite primitive member of R at (L,h)=(40,44), d=4 (found by local
+    # search during exploration; every property below is checked exactly here).
+    # Both words are binary balanced; lag profiles are constant 1/4.
+    g40 = 'AACAACCACCCCCCCAAACCACAAACACACCACAAACCAA'
+    S44 = 'CCACACAACACCACCAAACCCACAACACACACCCACACCAAAAA'
+    L, h = len(g40), len(S44); g0 = h - L; d = gcd(L, h)
+    assert (L, h, d, g0) == (40, 44, 4, 4)
+    assert not is_periodic(g40) and not is_periodic(S44)
+    # S in C506(40): all 44 cyclic 39-mers distinct => singleton own-length fibre
+    mers39 = {S44[i:i+39] if i+39 <= h else S44[i:] + S44[:i+39-h] for i in range(h)}
+    assert len(mers39) == h
+    for a in 'ACGT':
+        assert Fr(g40.count(a), L) == Fr(S44.count(a), h)
+    for s in range(1, 9):
+        lg = lag_counts(g40, s, 'ACGT'); lS = lag_counts(S44, g0 + s, 'ACGT')
+        for a in 'ACGT':
+            for b in 'ACGT':
+                assert Fr(lS.get((b, a), 0), h) == Fr(lg.get((b, a), 0), L), (s, a, b)
+    res = mi_ratios(S44, g40, u=3)
+    assert res
+    for (w, cg, cs, Bw, ratio, expo) in res:
+        assert ratio < 1 and expo > 4
+    print(f"    NUMERIC-INT finite R pair (40,44): differing 9-mers {len(res)}, all MI-9 hold at certified scale, u=3")
+    ok("finite primitive R pair (40,44): Delta=0 all s,a,b; S distinct 39-mers; MI-9 holds for every differing w (exact)")
+
     # [H] composition bookkeeping (unchanged imports)
     assert 125 * C0 < (1 << 4148) < (1 << 4149)
     ok("125*2^40 < 2^4148 < 2^4149 (U_aud''' and C=2^4149 unchanged)")
