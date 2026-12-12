@@ -39,6 +39,26 @@ class VisibleEditionTests(unittest.TestCase):
                         f"See paper-v1.2.3.\nRevision date: 11 December 2026. Version: {edition}. Lean:",
                         "11 December 2026", "paper-v1.2.3")
 
+    def test_consistent_but_stale_proof_links_fail_before_pdf_inspection(self):
+        old = "a" * 40
+        current = "b" * 40
+        with TemporaryDirectory() as directory:
+            frozen = Path(directory) / "lean-proof-links.tex"
+            frozen.write_text(
+                f"\\newcommand{{\\AssemblyCommitURL}}{{{verifier.COMMIT_PREFIX}{old}}}\n"
+                "\\newcommand{\\AssemblyRevisionDate}{11 December 2026}\n"
+                "\\newcommand{\\AssemblyPaperTag}{Development revision}\n"
+                f"\\href{{{verifier.PREFIX}{old}/AssemblyP1/MainResults.lean\\#L1}}{{proof}}\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, str(Path(verifier.__file__)), str(frozen),
+                 str(Path(directory) / "paper.pdf"), "--expected-revision", current],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(f"Frozen revision {old} differs from requested revision {current}", result.stderr)
+
 
 class DeclarationTests(unittest.TestCase):
     def test_scopes_and_comments(self):
