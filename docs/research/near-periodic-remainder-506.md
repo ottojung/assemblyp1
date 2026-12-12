@@ -1,6 +1,6 @@
 # The last near-periodic remainder: corner-audit repairs, a class-invariant mixture guard for the high-fold cell, a realisable $D=1$ R2-amb cell with certified correct output, and the restated Theorem D$''$ (#506 milestone 2, B = L slice, h = L)
 
-Status: **research note, new result, session 49, 2026-12-12, branch
+Status: **research note, new result; audited PASS (near-periodic-remainder-audit-506.md, c15ce3f) with minor observations: Lemma CI's proof needs the stated uniformity step u_i = r_i + s_i; the residual R2-tie-amb-narrow'' u R2-amb-narrow'' stays open and no (P-complete) class is discharged. Session 49, 2026-12-12, branch
 `research/506-s49-nprem-20261212`, base `origin/optimal-noisy` at
 `e9922c3`.** No Lean, no merge, no manuscript or slide change. This note
 works only on the $B=L$ branch ($h=L$) at exactly $\varepsilon=1/20$. It
