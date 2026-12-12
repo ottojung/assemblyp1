@@ -57,8 +57,18 @@ def block_a():
     # P(letter a) = alpha*19/20 + (1-alpha)*1/60; gap to 1/60 is alpha*14/15
     ok(Fr(19, 20) - Fr(1, 60) == Fr(14, 15), "A: minority gap coefficient 14/15")
     # minority letter at alpha=1/3: 1/60 + (1/3)(14/15) = 59/180; gap to 1/10 is 41/180
+    # (pre-repair context: alpha=1/3 does not follow from the count event, R1)
     ok(Fr(1, 60) + Fr(1, 3) * Fr(14, 15) == Fr(59, 180), "A: minority freq at alpha=1/3")
     ok(Fr(59, 180) - Fr(1, 10) == Fr(41, 180), "A: minority gap to threshold 41/180")
+    # audit R1: J_w in [m/(2h), 2m/h] gives only alpha >= 1/5 (exact
+    # counterexample J_w1 = m/(2h), J_w2 = 2m/h), never alpha >= 1/3.
+    ok(Fr(1, 2) / (Fr(1, 2) + 2) == Fr(1, 5), "A: alpha >= 1/5 from the count event")
+    ok(Fr(1, 5) < Fr(1, 3), "A: 1/5 < 1/3 (the alpha>=1/3 step is false)")
+    # repaired minority mean at alpha=1/5: 1/60 + (1/5)(14/15) = 61/300,
+    # gap to 1/10 is 31/300; at J >= 60L the exponent is 961/750.
+    ok(Fr(1, 60) + Fr(1, 5) * Fr(14, 15) == Fr(61, 300), "A: minority freq at alpha=1/5")
+    ok(Fr(61, 300) - Fr(1, 10) == Fr(31, 300), "A: minority gap to threshold 31/300")
+    ok(2 * 60 * Fr(31, 300) ** 2 == Fr(961, 750), "A: repaired exponent 961/750")
 
 
 # ----------------------------------------------------------------------
@@ -171,7 +181,15 @@ def block_d(Ue, Ud, F2):
     ok((3 * H * L * 1000) ** 12 <= 2 ** (5 * L), "D: common-second endpoint")
     # T8c2 (differing coord, minority < 1/10): 4H 2^{-1681L/270} <= 1/1000
     # (Hoeffding: 2*J*(41/180)^2 with J>=60L gives exp(-1681L/270) <= 2^{-1681L/270})
+    # (pre-repair context: alpha=1/3 is not available, R1)
     ok((4 * H * 1000) ** 270 <= 2 ** (1681 * L), "D: differing-minority endpoint")
+    # audit R1 repair: alpha >= 1/5, gap 31/300, exponent 961/750 at
+    # J >= 60L; the conservative gap 1/30 gives 2L/15 (also sufficient).
+    ok(2 * 60 * Fr(1, 30) ** 2 == Fr(2, 15), "D: conservative repaired exponent 2/15")
+    ok(Fr(2, 15) < Fr(961, 750), "D: 2/15 is the conservative choice")
+    ok((4 * H * 1000) ** 15 <= 2 ** (2 * L), "D: repaired T8c2 endpoint (2L/15)")
+    ok((4 * H * 1000) ** 750 <= 2 ** (961 * L), "D: repaired T8c2 endpoint (961/750)")
+    ok(Fr(3, 2 * 400) + Fr(1, 25) < Fr(2, 15), "D: repaired T8c2 coefficient")
     # T8d (orientation): H exp(-(196/225)^2 * 30L) <= H 2^{-38416*30L/50625}
     coef = Fr(38416, 50625) * 30
     ok((H * 1000) ** coef.denominator <= 2 ** (coef.numerator * L),
@@ -279,13 +297,44 @@ def block_f():
 # (L-1)-mer collision union: 4 L^2 4^{-(L-1)/6} <= 1/10 at L=400.
 # ----------------------------------------------------------------------
 def block_g():
+    # pre-repair context: the shipped exponent 1849/22500 is twice the
+    # derivable crude one (audit R2); these two checks are retained.
     ok(Fr(1849 * 400, 22500) >= 32, "G: exponent at L=400 >= 32")
     ok(60 * 400**2 <= 2**32, "G: separation endpoint")
     ok(401**45000 <= 2**1849 * 400**45000, "G: separation step (L=400 worst case)")
+    # audit R2: with 3 colour classes and deviation 43L/300 per class the
+    # derivable crude exponent is 2*(43/300)^2 = 1849/45000.  The corrected
+    # endpoint 6L^2 exp(-1849L/45000) <= 1/10 and step still hold at L=400
+    # with e >= 27/10 (exact integer forms).
+    ok(2 * Fr(43, 300) ** 2 == Fr(1849, 45000), "G: corrected E3 exponent 1849/45000")
+    ok(Fr(1849, 22500) == 2 * Fr(1849, 45000),
+       "G: shipped exponent was twice the derivable one")
+    ok(Fr(1849 * 400, 45000) < 32, "G: corrected exponent at L=400 is below 32")
+    ok((60 * 400**2) ** 225 * 10**3698 <= 27**3698, "G: corrected E3 endpoint L=400")
+    ok(401**90000 * 10**1849 <= 27**1849 * 400**90000, "G: corrected E3 step L=400")
     ok(4 * 400**2 * 10 <= 2**133, "G: (L-1)-mer collision endpoint")
     # step for collision bound: ((L+1)/L)^2 <= 4^{1/6} at L=400 via
     # ((401/400)^{12} <= 4) (raise to 6th power: (401/400)^2 <= 4^{1/6})
     ok(401**12 <= 4 * 400**12, "G: collision step")
+
+
+# ----------------------------------------------------------------------
+# Block H: membership logic (audit R4).  tau = 8L/25 - 1 has slope 8/25,
+# above tier-B 29/100 and tier-C 13/50 (equal to tier A), below W_band
+# 2/5.  A pair component forces dmin <= 2, below every threshold, so the
+# paired part lies in R2_open.  The all-singleton part has dmin >= tau and
+# lies in H_gamma3, not R2_open: R2_pair is not a subset of R2_open.
+# ----------------------------------------------------------------------
+def block_h():
+    ok(Fr(8, 25) > Fr(29, 100), "H: tau slope > tier B slope")
+    ok(Fr(8, 25) > Fr(13, 50), "H: tau slope > tier C slope")
+    ok(Fr(8, 25) < Fr(2, 5), "H: tau slope < W_band slope")
+    ok(8 * 1000 // 25 - 1 == 319 and 29 * 1000 // 100 - 1 == 289,
+       "H: tau(1000)=319 > tier B(1000)=289")
+    ok(8 * 4000 // 25 - 1 == 1279 and 13 * 4000 // 50 - 1 == 1039,
+       "H: tau(4000)=1279 > tier C(4000)=1039")
+    ok(8 * 400 // 25 - 1 == 127 and 2 < 127, "H: pair dmin=2 below tier A at 400")
+    ok(2 * 400 // 5 - 1 == 159 and 2 < 159, "H: pair dmin=2 below W_band at 400")
 
 
 def main():
@@ -303,6 +352,8 @@ def main():
     print("Block F (finite F_L data + rounding illustration): OK")
     block_g()
     print("Block G (existence tails): OK")
+    block_h()
+    print("Block H (membership logic): OK")
     print(f"ALL BLOCKS PASS ({CHECKS} exact checks)")
 
 
