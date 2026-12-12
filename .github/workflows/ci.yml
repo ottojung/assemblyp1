@@ -227,7 +227,7 @@ jobs:
           # job level) is the supported way to limit its worker threads.
           lake build --wfail
 
-      - name: Check every manuscript Lean declaration link
+      - name: Check the defining module and line of every manuscript Lean link
         shell: bash
         run: |
           set -euo pipefail

@@ -27,6 +27,27 @@ REF = re.compile(r"\\LeanProof\{(" + IDENT + r")\}\{(" + IDENT + r")\}")
 DECL = re.compile(r"^\s*(?:(?:protected|noncomputable|unsafe|private)\s+)*(?:theorem|lemma|def|abbrev)\s+(" + IDENT + r")(?![\w'.])")
 SCOPE = re.compile(r"^\s*(namespace|section|end)(?:\s+(" + IDENT + r"))?\s*$")
 
+LEAN_CHECKS = """\
+open Lean Elab Command
+
+private def proofLinks : Array (Name × Name × Nat) := #[
+{links}
+]
+
+run_cmd do
+  let env ← getEnv
+  for (moduleName, declaration, line) in proofLinks do
+    let some moduleIndex := env.getModuleIdx? moduleName
+      | throwError m!"Proof link module {{moduleName}} is missing"
+    unless env.getModuleIdxFor? declaration == some moduleIndex do
+      throwError m!"Proof link {{moduleName}}:{{line}} names {{declaration}}, which is not declared in that module"
+    let some ranges ← findDeclarationRanges? declaration
+      | throwError m!"No source location for proof link {{declaration}}"
+    let actualLine := ranges.selectionRange.pos.line
+    unless actualLine == line do
+      throwError m!"Proof link {{moduleName}}:{{line}} names {{declaration}} at line {{actualLine}}"
+"""
+
 
 def git(*args: str) -> str:
     return subprocess.check_output(["git", "-C", str(ROOT), *args], text=True)
@@ -198,7 +219,7 @@ def generate(revision: str | None = None) -> tuple[str, str]:
         lines.append(r"\expandafter\def\csname claimstatus:" + key +
                      r"\endcsname{" + label + "}")
     checks = []
-    imports = []
+    imports = ["import Lean"]
     for module, group in groupby(refs, key=lambda ref: ref[0]):
         path = f"AssemblyP1/{module.replace('.', '/')}.lean"
         source = git("show", f"{commit}:{path}")
@@ -213,15 +234,15 @@ def generate(revision: str | None = None) -> tuple[str, str]:
             # The escaped hash is expanded by hyperref into the URI fragment.
             lines.append(r"\expandafter\def\csname " + key + r"\endcsname{%"
                          + "\n  " + r"\href{" + url + "}{" + r"\nolinkurl{" + name + "}}}")
-            checks.append(f"#check _root_.{full}")
-    checks = sorted(imports) + [""] + checks
-    return "\n".join(lines) + "\n", "\n".join(checks) + "\n"
+            checks.append(f"  (`AssemblyP1.{module}, `{full}, {line})")
+    lean_checks = "\n".join(imports) + "\n\n" + LEAN_CHECKS.format(links=",\n".join(checks))
+    return "\n".join(lines) + "\n", lean_checks
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    parser.add_argument("--lean-checks", type=Path, help="also emit a Lean file checking every linked name")
+    parser.add_argument("--lean-checks", type=Path, help="also check each linked declaration's module and line in Lean")
     parser.add_argument("--revision", help="read manuscript sections from this exact Git commit")
     args = parser.parse_args()
     tex, checks = generate(args.revision)

@@ -59,6 +59,8 @@ Both builds use the same TeX environment and the source commit's Unix
 timestamp as `SOURCE_DATE_EPOCH`. Before publication, the workflow checks
 that the PDF shows the requested edition, names the pinned Lean toolchain
 and Mathlib commit, and links to the exact build commit.
+The Lean CI job also compares each manuscript proof link with the defining
+module and source line recorded by Lean.
 
 ## Citation and archival revisions
 
