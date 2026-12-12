@@ -1,0 +1,74 @@
+# Held-out gap-marker certificates at 5% noise
+
+Analytical result for [milestone 2 of #506](https://github.com/ottojung/assemblyp1/issues/506). A fresh sample rules out approximate marker-mass aliases at the benchmark sample scale. For candidates with a count-one marker whose overlapping neighborhoods distinguish short gaps, an additional check rules out exact aliases. This gives a restricted gap-marker branch with global soundness and a sufficient sample bound on its home class.
+
+Use the [gap-marker model and inverse](gap-elimination-markers-506.md). A primitive circular truth $S$ of length $h\ge L\ge2$ produces iid length-$L$ reads from uniform oriented starts with 5% independent symmetric substitutions. Write $g$ for a proposed circular word of length $L\le H<4L/3$ and $u\ge3$ for the integer confidence exponent. The estimator sees neither $h$ nor the benchmark ceiling $B$. Both checks condition on the training data, which fix the candidate and its chosen marker.
+
+## 1. Compare exact marker masses
+
+Let $P$ specify letters at $1\le r\le3$ distinct offsets starting at zero, with span $d\le\lfloor9L/10\rfloor$. Let $c$ be its true cyclic count. For one fresh read, compute the average $Z$ of the inverse-channel product over the $q=L-d$ ordinary translations. Uniform starts and unbiased inversion give $\mu=\mathbb E Z=c/h$.
+
+Each product has absolute value at most 8. Given the start, two products are independent unless their read coordinates intersect. Each product intersects at most $r^2$ products including itself. Thus the conditional variance of $Z$ is at most $576/q\le5760/L$. Its conditional mean is the fraction of the $q$ clean translations that match the marker and lies in $[0,1]$. The variance of that fraction is at most its mean $\mu$. The law of total variance gives
+
+$$
+\operatorname{Var}(Z)\le 5760/L+\mu .
+$$
+
+This bound allows arbitrarily many marker occurrences per read.
+
+Put $W=5761$. Divide the held-out sample into $k=u+2$ groups of $m$ reads. Let a group pass if its mean $z$ satisfies $Lm(z-1/H)^2\le64W$. Require a strict majority of passing groups. When $\mu=1/H$, Chebyshev bounds the failure probability of each group by $1/64$ for every $m\ge1$.
+
+For $\mu\ne1/H$, the integer numerator of $c/h-1/H$ gives $\Delta=|\mu-1/H|\ge1/(hH)$. The variance is at most $W/L+\Delta$. If $m\ge512W h^2H^2/L$, the acceptance radius is at most $\Delta/2$. Chebyshev bounds group acceptance by
+
+$$
+\frac{4W}{mL\Delta^2}+\frac{4}{m\Delta}
+\le\frac1{128}+\frac{L}{128W hH}\le\frac1{64}.
+$$
+
+In either case, a wrong majority outcome needs at least $k/2$ bad groups. Independence bounds its probability by $2^k(1/64)^{k/2}=2^{-2k}$. The algorithm uses the available group size from a fixed sample split. Since $H<4L/3$ and $h\ge L$, the sufficient total is $O(h^4u/L)$. The [kernel-checked noisy minimax lower bound](noisy5-lower-bound-assembly-lean-506.md) pays for this at $B>L$ and $h\le B$. On the gap-marker home class, appending this test to a count-one proposal preserves its original sample order. The remaining population equality is precisely $h=cH$.
+
+## 2. Check the neighborhoods around the marker
+
+Anchor the proposed word $g$ at its unique occurrence of $P$. Use cyclic indexing for $g$. Write $p=L-1-d$ and $b=L-1$. For each $j\in[-p,b]$ outside the marker offsets, test the clean event
+$\{P\text{ matches at }s,\ S[s+j]\ne g[j]\}$.
+For $j\ge0$, place the marker at the first legal translation in a read and query $j$. For $j<0$, place it at the last legal translation, with first coordinate $p$, and query $p+j$. In each case all coordinates lie in the read. Multiply the marker's inverse factors by $1-M(g[j],Y[\text{query coordinate}])$, where $M$ is the source inverse-channel entry. Distinct queried positions give the desired mean, a nonnegative integer multiple of $1/h$. The statistic has absolute value at most 16. The two marker products can be reused across all queries in a read.
+
+On $m_{\rm win}$ fresh reads, set $A=u+\lceil\log_2(2L)\rceil+4$ and $e^2=512A/m_{\rm win}$. Accept if every empirical mean is at most $e$. If every population mean is zero, Hoeffding and the union bound over fewer than $2L$ queries bound rejection by $2^{-u-4}$. If a population mean is positive and $m_{\rm win}\ge2048h^2A$, then $e\le1/(2h)$. Hoeffding on that query alone bounds acceptance by $2^{-A}\le2^{-u-4}$. This sufficient size is $O(h^4u/L)$ since $A=O(Lu)$ and $h\ge L$.
+
+### When exact agreement forces the correct word
+
+Call an anchored marker eligible if it satisfies all of these checks.
+
+- The candidate contains the marker exactly once.
+- The two observed endpoint placements jointly cover at least one candidate period, so $H\le b+p+1$.
+- For each proposed gap $D\in[p+1,H-1]$, there is a coordinate $j\in[D-p,b]$ such that $g[j]\ne g[j-D]$, with both indices interpreted modulo $H$.
+
+The last condition directly compares the overlapping predictions from two marker occurrences spaced $D$ apart. For a one-letter marker it is vacuous at $H=L$. For $L<H<4L/3$ it holds for a one-letter marker if a second symbol occurs exactly once at a phase in $[H-L+1,L-1]$. That phase lies in every overlap for $L\le D<H$, and shifting it by $H-D$ gives a different phase.
+
+**Claim.** If an eligible candidate has exact marker mass and all its neighborhood mismatch means vanish, then the primitive truth is a rotation of the candidate.
+
+**Proof.** Exact marker mass gives $c\ge1$ and mean cyclic gap $h/c=H$ between the true marker starts. Every true occurrence has the prescribed letters at relative positions $[-p,b]$, including the marker offsets. If a consecutive gap satisfies $1\le D\le p$, the whole second marker is visible at offsets $D$ through $D+d$ in the first occurrence's prescribed neighborhood. This would put a second marker at the distinct phase $D$ in the candidate. If $p<D<H$, both neighborhoods prescribe the truth at every coordinate in $[D-p,b]$ relative to the first start. The overlap check supplies a disagreement between those prescriptions. Thus every gap is at least $H$ and their mean forces every gap to be $H$. Since $H\le b+p+1$, the neighborhoods cover every site between consecutive occurrences and prescribe the same period at each occurrence. The truth is a concatenation of $c$ copies of the candidate up to rotation. Primitivity forces $c=1$. The singleton-spectrum-fibre condition is not needed for this implication.
+
+## 3. A branch that can abstain
+
+Use a fixed three-way split into training, a mass check and a neighborhood check. On the training sample, run the [abstaining gap-marker branch](x9-branch-repair-506.md) at exponent $v=u+4$. Use the source discovery, denominator and recovery stages and abstain on their fallback paths. For the proposed word, enumerate marker patterns with at most three positions and span at most $\lfloor9L/10\rfloor$, in a fixed order. Use the first eligible marker, rotating the candidate to its sole occurrence. The validation marker may differ from the marker used to generate the proposal. Abstain if no marker is eligible or either held-out check at exponent $v$ fails. Otherwise emit the candidate with its literal sparse spectrum for the structural tag.
+
+**Soundness.** For every primitive truth, a wrong candidate fails at least one population check by the claim. Conditional on training, the corresponding held-out check rejects it with probability at least $1-2^{-u}$ at the stated sample sizes. If $h>L$, the noisy lower bound pays these sizes when $n\ge C N^*(B,L,2^{-u})$ for a universal $C$. Require $n\ge2^{34}L^3u$ before running the branch. For $h=L$ this ensures the sufficient held-out sizes whenever the branch runs, including when $B=L$.
+
+**Completeness.** The home class consists of benchmark truths with $L<h<4L/3$ that have at least one eligible marker. The source gap-marker stages recover the truth with probability at least $1-2^{-v}$ at their count-one sample bound. Candidate enumeration then finds an eligible marker, even when the generator selected another marker. Both population checks hold for the true word. The source error and the two validation errors sum to less than $2^{-u}$. The branch guard and all stage sizes are paid by the noisy minimax lower bound because $B\ge h>L$.
+
+For explicit sample accounting, $n\ge 2^{34}h^4u/L$ suffices. Take the first two blocks of size $\lfloor n/3\rfloor$ and give the remaining reads to the third. Each block contains at least $n/4$ reads under this bound. The room required by the source training stages is at most $2^{30}L^3v$ by [the source sample envelope](long-read-branches-shared-verify-506.md#44-gap-elimination-markers-p-complete-only), with $v=u+4\le7u/3$. This bound uses the source block sizes even if discovery stops early. The mass block has $k=v+2\le3u$ groups, so each contains at least $n/(24u)$ reads. This is at least $512W h^2H^2/L$. For the last block, $A=v+\lceil\log_2(2L)\rceil+4\le4Lu$ for $u\ge3$ and $L\ge2$, so $n/4$ also exceeds $2048h^2A$. For $B>L$, one sufficient competitiveness factor is therefore $C=52500\cdot 2^{34}$.
+
+**Work.** Each validation read costs $O(L)$ operations. There are $O(L^2)$ patterns of degree at most three. For each, scanning the proposed word determines its occurrence count in $O(L)$, and the direct overlap check costs at most $O(L^2)$. The total deterministic candidate-check cost is $O(L^4)$, paid by the guard $n\ge2^{34}L^3u$. A fixed-alphabet trie forms the sparse literal spectrum in $O(HL)$. All comparisons can clear denominators and compare squares, checking the sign first for the one-sided neighborhood test. Inverse products have fixed denominators and the averaging adds only $q$ and the relevant sample size. The resulting integers require a fixed multiple of the input word width. As in the source, sample and confidence checks can saturate against $n$ before allocation. Overall work is $O(nL)$ on every input with $n\ge1$.
+
+## 4. A family outside the current selector's covered union
+
+Let $X$ be a binary de Bruijn circle of order $t\ge8$ over $A,T$, cut at any phase, and put $g=CXGX$, $H=2(2^t+1)$, $L=H-1$. The two unique letters are opposite one another. The one-letter marker $C$ is eligible because $G$ is unique at phase $H/2\in[H-L+1,L-1]$. The word is primitive, and its own-length spectrum fibre is singleton. The spectrum specifies the count of $C$ and its two endpoint windows, whose union covers the circle. In particular this is a family of truths in the branch's home class.
+
+This family lies in $L<h<6L/5$ with $L\ge400$. Of the [currently scheduled home classes](x9-word-soundness-506.md#62-unconditional-composition), only $W_{R1}$ can apply in this band. Opposite-phase windows have Hamming distance at most two, since the shift by $H/2$ exchanges only $C$ and $G$ in the full circle. This violates the $W_{R1}$ threshold $2L/5-1$. The new home class therefore reaches outside that union.
+
+The example also has unbounded defects relative to every choice of background symbol. It escapes any fixed sparse-lag budget: for each $1\le p<t$, the cyclic shifts of $X$ by $p$ disagree at exactly $2^{t-1}$ positions, since the two binary coordinates are uniform on the set of length-$t$ windows. At most $p$ comparisons are lost to the cut in each copy, so the full word's distance at lag $p$ is at least $2(2^{t-1}-p)$. This grows without bound uniformly over any fixed finite lag range.
+
+The branch leaves exact aliases of candidates without an eligible marker unresolved. Its sample guard leaves completeness at $B=L$ to another branch. The proof and its proposed selector extension still need independent review.
+
+Run [the finite verifier](verify_506_gap_marker_exact_mass.py) with Python 3. It checks the arithmetic and exhaustively tests the structural implication on small circular words. The general claims above are analytical.
