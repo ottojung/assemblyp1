@@ -205,9 +205,9 @@ proved scope.
   (`W_1 >= L - 6k_a > L/10`), no singleton, not `H_ACAG^bal` (`G` count `0`),
   and not in the near-periodic home: at `L = 2000` and `L = 2048` every fold
   `h | L` with `h <= H_max` has majority `A^h` and total defect `3`
-  (verified finite here). The note's text "`> 6` positions" is loose for the
-  six-marker case but the actual class size `>= sqrt(L ln L) >= 123` makes
-  the majority argument valid.
+  (verified finite here). The note's "`> 6` positions" is sufficient here:
+  with `3` markers, a residue class of size `M >= sqrt(L ln L) >= 123` has
+  `M - 3 > 3` non-marker positions, so `A` is the strict majority.
 - **(v).** Triple moment at `(0,9,19)/CCC` is `1` in `S` and `0` in `S'`
   (direct count for every checked `L`).
 - **`L = 38`.** The theorem excludes it, but its conclusion actually holds
@@ -325,8 +325,11 @@ safety is not correctness: see §0.
 9. **F9 (minor).** The `L != 38` exclusion in Theorem R is unnecessary for
    the stated conclusion (the conclusion holds at `L = 38`); it is needed
    only for the proof's distinctness sentence.
-10. **F10 (framing).** "(P-complete) half of `X10'`" is partial: `U2` is
-    nonempty and the note supplies no `VERIFY_u`-accepted certificate. The
+10. **F10 (framing).** "(P-complete) half of `X10'`" is partial: Definition P's
+    `(P-complete)` also asks for `O(nL)` work and a fixed `VERIFY_u`-accepted
+    certificate, while the note proves correctness at sharp samples only on
+    a proper subclass union (and an exponential-time estimator for all
+    truths), `U2` is nonempty, and no verified certificate is supplied. The
     body says it does not discharge `X10'`, so this is a framing mismatch,
     not a body overclaim.
 
