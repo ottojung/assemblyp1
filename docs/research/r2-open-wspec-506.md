@@ -197,7 +197,9 @@ equal to `c`, and `Dhat_c` the front end's estimate from `n` iid noisy reads.
 ```
 
 In particular the cyclic front end is exact, `E[Dhat_c] = D_c(S)`, at
-`h = L` (for every `k`), and the linear one is exact only for `k = 1` at
+`h = L` (for every `k`); conversely, summing the cyclic formula over `c`
+gives `L` on the left and `h` on the right, so exactness for every `c`
+forces `h = L`. The linear one is exact only for `k = 1` at
 `h = L` (its factor is `(L-k+1)/h`).
 
 *Proof.* By linearity over reads and over window positions, and the exact
