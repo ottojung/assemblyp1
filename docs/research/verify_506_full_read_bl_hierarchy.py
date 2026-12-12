@@ -17,7 +17,9 @@ Checks:
   [E] bounded-linear-guard (G_k) acceptance constants: B*, threshold
       coefficient, component-count bound N_k <= 2^(2k+3);
   [F] the (L-1)-mer decoder of Section 4 recovers every start r on
-      sample instances; guard4/guard3 run family lag-1 finite remark.
+      sample instances (a >= 3); the a=2 diagnostic of Section 4
+      Remark (decoder fails exactly at r=prev+1 for k=1..6);
+      guard4/guard3 run family lag-1 finite remark.
 The all-k statements are the parametric proofs in the note; [B]-[F]
 are exact finite evidence / finite template content.
 """
@@ -262,6 +264,28 @@ for (k, aval) in ((1, 3), (2, 3), (3, 3), (3, 4), (8, 3), (20, 3)):
         W = (S + S)[r:r + L - 1]
         assert decode(W, k, aval, M, q1, q2) == r, (k, aval, r)
 ok("[F] (L-1)-mer decoder (Sec.4 branches) recovers every start r on sample instances (exact)")
+
+# a=2 boundary diagnostic (Section 4 Remark; audit d8d2ea50): the stated
+# decoder fails at exactly one start r=prev+1 for k=1..6 at a=2 (e.g.
+# k=1, M=12, prev=16, r=17 decodes to 31 != 17), while the (L-1)-mers
+# remain distinct in those samples.  This confirms a>=3 is essential
+# for this decoder; no a=2 membership claim is made.
+for k in range(1, 7):
+    d, q1, q2, M, Q, P = params(k)
+    aval = 2
+    S = Q * aval + P
+    L, h = aval * M, (aval + 1) * M
+    prev = (aval - 1) * M + q2
+    fails = [r for r in range(h)
+             if decode((S + S)[r:r + L - 1], k, aval, M, q1, q2) != r]
+    assert fails == [prev + 1], (k, fails)
+    mers = {(S + S)[i:i + L - 1] for i in range(h)}
+    assert len(mers) == h, (k, len(mers))
+    if k == 1:
+        assert decode((S + S)[17:17 + L - 1], k, aval, M, q1, q2) == 31
+print("    NUMERIC-INT a=2 diagnostic k=1: r=17 (prev+1) decodes to 31 != 17 (exact, finite remark)")
+ok("[F] a=2 diagnostic: stated decoder fails exactly at r=prev+1 for k=1..6 "
+   "(distinctness still holds in those samples); a>=3 essential for this decoder (exact)")
 
 # Guard3 run family (Prop. 5.2): orders<=k agree but lag 1 does not (finite remark).
 def runword(runs):
