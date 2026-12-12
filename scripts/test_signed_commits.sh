@@ -201,6 +201,17 @@ expect_exit "lightweight edition rejected" 1 \
 expect_exit "signed tag object used under a different edition name rejected" 1 \
   python3 "$SCRIPT" --repo "$TREPO" --paper-tag paper-v1.0.3 --head "$SIGNED" --extra-key "$WORK/selftest.pub"
 
+remote="$WORK/paper-origin.git"
+git init -q --bare "$remote"
+git -C "$TREPO" remote add origin "$remote"
+git -C "$TREPO" push -q origin refs/tags/paper-v1.0.0 refs/tags/paper-v1.0.1
+verify_public_tag() {
+  (cd "$TREPO" && GITHUB_SHA="$SIGNED" bash "$REPO_ROOT/scripts/verify-whitepaper-tag.sh" paper-v1.0.0)
+}
+expect_exit "public edition matches the verified tag object" 0 verify_public_tag
+git -C "$remote" update-ref refs/tags/paper-v1.0.0 refs/tags/paper-v1.0.1
+expect_exit "public tag replacement at the same commit rejected" 1 verify_public_tag
+
 echo
 echo "selftest summary: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
