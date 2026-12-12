@@ -1,6 +1,6 @@
 # Short-read home classes under one shared verifier, and the composition repairs (#506, milestone 2)
 
-Status: **research note, new results; not independently audited**. Session
+Status: **research note, audited PASS with local repairs (short-read-shared-verify-audit-506.md, 8708d12): at B = L the line n >= 2^4096 c_B L^3 u is false and the separate 10^-8 bound gives s >= A; tag 10 extends the ten-tag VERIFY_u as Definition V allows; u-uniformity holds for O(log n)-bit u**. Session
 49, 2026-12-12, branch `research/506-s49-srfit-20261212`, based on
 `origin/optimal-noisy` at `0921f1da` (which already contains
 [shared-verify-composition-506.md](shared-verify-composition-506.md) and
