@@ -10,6 +10,8 @@ import AssemblyP1.Noisy5LowerBoundAssembly
 import AssemblyP1.Noisy5BLUpperConcentration
 import AssemblyP1.Noisy5BLTail
 import AssemblyP1.Noisy5BLStatistic
+import AssemblyP1.Noisy5BLUniqueness
+import AssemblyP1.Noisy5BLDecoder
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1472,3 +1474,18 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_statistic
 #print axioms AssemblyP1.Noisy5BLStatistic.card_QueryIdx_le
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_query_index
+#print axioms AssemblyP1.Noisy5BLUniqueness.DcountW_shift
+#print axioms AssemblyP1.Noisy5BLUniqueness.profileEq_of_profileEq0
+#print axioms AssemblyP1.Noisy5BLUniqueness.uniqueProfile_of_le_nine
+#print axioms AssemblyP1.Noisy5BLDecoder.card_Q0_le
+#print axioms AssemblyP1.Noisy5BLDecoder.simultaneous_success_of_query0
+#print axioms AssemblyP1.Noisy5BLDecoder.goodEvent_imp_matches
+#print axioms AssemblyP1.Noisy5BLDecoder.matches_imp_counts
+#print axioms AssemblyP1.Noisy5BLDecoder.isRot_estimator_of_good
+#print axioms AssemblyP1.Noisy5BLDecoder.isRotation_estimator_of_good
+#print axioms AssemblyP1.Noisy5BLDecoder.estimator_success_prob
+#print axioms AssemblyP1.Noisy5BLDecoder.eventProb_not_isRotation_le
+#print axioms AssemblyP1.Noisy5BLDecoder.deterministic_feasible5
+#print axioms AssemblyP1.Noisy5BLDecoder.feasible5_estimator
+#print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le
+#print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le_of_le_nine
