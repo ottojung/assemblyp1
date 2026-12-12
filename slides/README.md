@@ -116,6 +116,8 @@ node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assemb
 Run this from the checkout that serves the preview. The browser checks the
 first two presenter notes against that checkout's slide source as it steps
 forward and back, and verifies that the audience tab follows in both directions.
+The test sets the audience tab to receive only, matching the gateway's
+behavior when the presenter is controlling the rehearsal.
 
 ## Build
 

@@ -372,6 +372,11 @@ async function browserChecks(base, driverUrl) {
 
     await switchTo(viewer)
     await goto(`${base}/#/1`, 0)
+    // On loopback URLs Slidev also lets the audience send navigation updates.
+    // Give the audience its gateway role so it cannot echo a stale slide back
+    // to the presenter between the forward and backward steps.
+    await sh(`localStorage.setItem('slidev-sync-directions', JSON.stringify({ viewerSend: false }))`)
+    await call('POST', `/session/${sid}/refresh`, {})
     const viewerReady = await waitFor(() => currentSlide(1), 30000)
     check('preview: audience tab starts on slide one', Boolean(viewerReady))
     if (!viewerReady) return
