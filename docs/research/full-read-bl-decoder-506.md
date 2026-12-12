@@ -1,6 +1,6 @@
 # An `O(nL)` decoder at `B = L` for every primitive truth: exact coverage map, a unique-letter decoder at `O(nL log L)`, a spectrum+pair counterexample at `L = 15`, and the conditional pair-list decoder (#506)
 
-Status: **research note, not independently audited**, session 49, 2026-12-12, branch
+Status: **research note, audited (full-read-bl-decoder-audit-506.md, 94b42a5): Theorem R PASS; Theorem U FAIL as written (step 2) and Theorem C's union bound needs repair, both repaired in full-read-bl-decoder-fix-506.md; the title overclaims O(nL) for every primitive truth**, session 49, 2026-12-12, branch
 `research/506-s49-bldec-20261212`, based on `origin/optimal-noisy` at
 `4bd54f3` (newest tip, pulled first). It works only on the `B = L` slice at
 exactly `eps = 1/20`. It does **not** solve milestone 2, does not discharge

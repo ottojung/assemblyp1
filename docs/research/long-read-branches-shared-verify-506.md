@@ -1,7 +1,7 @@
 # Long-read branches through the shared check: `X7'`, `X8'`, `X9'` at `L >= 400` (#506, milestone 2)
 
 Status: **research note, new fits proved here conditional on the audited imports
-named below; not independently audited.** Session 49, 2026-12-12, branch
+named below; audited PASS (long-read-branches-shared-verify-audit-506.md, ca49154), with one display repair: the Section 3.4 numeral should be 59637760/3, and C_Q = 2^25 still holds.** Session 49, 2026-12-12, branch
 `research/506-s49-x789cert-20261212`, based on `origin/optimal-noisy` at
 `aae3480` (newest tip pulled at start, including the R2-residual audit
 integration). Exactly `epsilon = 1/20` symmetric substitution; no other noise

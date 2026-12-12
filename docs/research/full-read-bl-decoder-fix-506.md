@@ -1,6 +1,6 @@
 # Repair note for the `B = L` decoder: Theorem U step 2, the `U2` remainder, Theorem C's test union bound, the title, and the `X10'` coverage map (#506)
 
-Status: **research repair note, not independently audited**, session 49,
+Status: **research repair note, re-audited (full-read-bl-decoder-fix-audit-506.md, 615cf5d): Theorem U, Theorem C, the title and the X10' map PASS; the U2 values FAIL because the census R1 test is wrong (true U2 is 12, 156, 324, 2460, 8712 at L = 10..14, nonempty from L = 10)**, session 49,
 2026-12-12, branch `research/506-s49-bldfix-20261212`. It is based on
 `origin/optimal-noisy` at `e18cebb` and merges
 `origin/research/506-s49-bldec-20261212` at `9bcdedd` with a plain

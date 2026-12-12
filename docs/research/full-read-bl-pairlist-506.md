@@ -1,6 +1,6 @@
 # Pair-class listing at the full-read boundary: the kernel reduction, multiplicity ≤ 3, and the honest status of (H-List) (#506)
 
-Status: **research note, not independently audited**, session 49, 2026-12-12,
+Status: **research note, audited (full-read-bl-pairlist-audit-506.md, 248f5cf): the kernel reduction and the convolution reduction PASS one-way (the convolution symmetry step needs a second run on reversed vectors); the multiplicity <= 3 bounds PASS with repairs (per-orbit proof garbled); the O(nL log L) runtime claims of Theorem 5.2 and Corollary 5.4 FAIL (they omit T_sep); the verifier's count-2 kernel block is wrong; (H-List) is open**, session 49, 2026-12-12,
 branch `research/506-s49-hlist-20261212`, based on `origin/optimal-noisy` at
 `e18cebb` (newest tip, pulled first). It works only on the `B = L` slice at
 exactly `eps = 1/20`. It does **not** solve milestone 2, does not discharge
