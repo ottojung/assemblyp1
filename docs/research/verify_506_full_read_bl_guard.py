@@ -184,7 +184,7 @@ check(cyc_counts(S_pair, 9) == Counter({w: 2 * v for w, v in cyc_counts(T_block,
 print("== [C] dominant-run deletion mixtures ==")
 # S = A^9 C^(h-9), T = A^9 C^(L-9); the rounded mixture is D(T).
 anchor_rounds = []
-for g in [1, 2, 3, 4, 6, 8, 10, 12]:
+for g in range(1, 13):
     S = "A" * 9 + "C" * (L_A + g - 9)
     E = mixture_spectrum(S, g)
     ok = rounded(E) == cyc_counts(T_anchor, 9)
@@ -250,9 +250,10 @@ DA = cyc_counts(T_anchor, 9)
 check(DA["A" * 9] == 1, "anchor candidate T has exactly one A^9")
 
 
-def Wweight(a):
+def Wweight(a, D=None):
+    D = DA if D is None else D
     return sum(Fraction(v, 60 ** sum(1 for i in range(9) if w[i] != a[i]))
-               for w, v in DA.items() if w != a)
+               for w, v in D.items() if w != a)
 
 
 W0 = Wweight("A" * 9)
@@ -270,17 +271,44 @@ check(gap == Fraction(2891, 6000), "gap = 2891/6000")
 EZ = f * pT * Fraction(14, 15) - 2 * W0
 check(EZ >= gap / 2 + Fraction(1, 4),
       "vote mean E[Z] = %.10f >= gap/2 + 1/4" % float(EZ))
+check(all(8 * (g + 8) ** 2 > 401 + g for g in range(1, 100))
+      and all(4 * (g + 8) ** 2 < 401 + g for g in (1, 2))
+      and all(4 * (g + 8) ** 2 >= 401 + g for g in range(3, 100)),
+      "anchor extension: Theorems 2.2-2.3 cover only g=1,2 for rounding and no g "
+      "for concentration at L=400 (it is a finite computation)")
+
+
+def Wfalse(S, g):
+    """Average W(A^9) over the deletion mixture, exact (cached by rotation)."""
+    h = len(S)
+    cache = {}
+    tot = Fraction(0)
+    for d in range(h):
+        R = delete_block(S, d, g)
+        key = rotation_class(R)
+        if key not in cache:
+            cache[key] = Wweight("A" * 9, cyc_counts(R, 9))
+        tot += cache[key]
+    return tot / h
+
+
+n0_A = max(Fraction(10 ** 14), Fraction(2 ** 27) * L_A * L_A * alpha ** 18)
 EZmin = None
 for g in range(1, 9):
     Sg = "A" * 9 + "C" * (391 + g)
-    if not (primitive(Sg) and singleton_fibre(Sg, L_A)):
-        check(False, "g=%d: S_g not in C_506" % g)
+    check(primitive(Sg) and singleton_fibre(Sg, L_A), "g=%d: S_g in C_506" % g)
+    Eg = mixture_spectrum(Sg, g)
+    mg = margin_to_boundary(Eg.values())
+    cheb = Fraction(2 ** 18) * L_A * L_A * alpha ** 18 / (n0_A * mg * mg)
+    check(rounded(Eg) == DA and cheb <= Fraction(1, 32),
+          "g=%d finite computation: rounds to D(T), exact margin %.4f, Chebyshev union %.5f <= 1/32"
+          % (g, float(mg), float(cheb)))
     fg = Fraction(L_A - 8, L_A + g)
-    EZg = fg * pT * Fraction(14, 15) - 2 * W0
-    if EZmin is None or EZg < EZmin:
-        EZmin = EZg
-check(EZmin > gap / 2,
-      "anchor extension g=1..8: S_g in C_506 and min E[Z]_g = %.10f > gap/2" % float(EZmin))
+    EZg = fg * pT * Fraction(14, 15) - 2 * Wfalse(Sg, g)
+    EZmin = EZg if EZmin is None else min(EZmin, EZg)
+check(EZmin >= Fraction(499686, 1000000),
+      "g=1..8 finite computation: min vote mean (exact W_false) = %.6f >= 0.499686 "
+      "> gap/2 + 1/4 = 0.49092" % float(EZmin))
 check(all(not singleton_fibre("A" * 9 + "C" * (391 + g), L_A) for g in (9, 10, 11, 12)),
       "anchor extension stops at g=8: for g=9..12 the 399-mer C^399 repeats and S_g is not in C_506")
 
