@@ -7,13 +7,23 @@ in full-read-bl-rw-tiny2-506.md.  The all-parameter statements proved here
 in the note are: (i) if d<=9 and (S,g) is in E9 then g (and S) have
 period V0<=d, via the Eulerian circuit of the common 9-mer template and
 absence of branching for d<=9; (ii) a single-P block-template pair with all-zero Delta and
-e>=2 forces P=Q, via D_A(0)=-sum_o d_o d_o^T.  The exhaustive searches
+e>=2 forces P=Q, via D_A(0)=-sum_o d_o d_o^T (main case L1>=3, extended
+to L1=2 by the r=0 edge patch).  The exhaustive searches
 below are finite evidence for the listed small parameters only and are
 not used as proofs of all-parameter statements.
+Audit repairs (audited at 5c6a704b, applied here): [G] the L1=1
+out-of-scope pair g=(0,1), S=(0,1,0,1); [H] window-8 graph connectivity
+for d<=9 with the disconnected d=10 example, and the Eulerian B-word
+correspondence including d<9 wrapping; [I] the BT r=0 patch identities
+(including L1=2) and an equal-count sample search; [J] Lemma TS
+two-case parameter identities (with the (3,1,5) beta=0 trap) and the
+binary C11 determination formula.  Every pre-existing check [A]-[F] is
+kept unchanged.
 """
+from collections import Counter, defaultdict
 from fractions import Fraction
 from math import comb, gcd
-from itertools import combinations
+from itertools import combinations, product
 
 # --------------------------------------------------------------------------
 # Helpers (alphabet encoded 0..A-1, words as tuples).
@@ -407,5 +417,248 @@ print(f"    NUMERIC-INT d=10 figure-eight (3,5): block orders U=20 V=252, "
       f"non-primitive (exact exhaustive for this template)")
 print("[ok] [F] d=10 branching template (loop+9-cycle): exhaustive block "
       "orders, all-zero+E9 only alternating/period-10 (finite evidence)")
+
+# --------------------------------------------------------------------------
+# [G] Audit repair (scope for Theorem D9): the L1=1 edge pair
+# g=(0,1), S=(0,1,0,1) (L=2, h=4, d=2) is order-1 equal, E9-equal and
+# all-zero, with g primitive and V0=2=L.  It is outside L<h<2L
+# (h=2L), so it confirms L1>=2 is essential in Theorem D9; it is not a
+# counterexample in scope.
+g_edge = (0, 1)
+S_edge = (0, 1, 0, 1)
+assert len(g_edge) == 2 and len(S_edge) == 4 and gcd(len(g_edge), len(S_edge)) == 2
+assert not (len(g_edge) < len(S_edge) < 2 * len(g_edge))
+for a in range(4):
+    assert Fraction(g_edge.count(a), len(g_edge)) == Fraction(S_edge.count(a), len(S_edge))
+cg_e, cS_e = ngmer_counts(g_edge, 9), ngmer_counts(S_edge, 9)
+assert all(Fraction(cg_e.get(x, 0), len(g_edge)) == Fraction(cS_e.get(x, 0), len(S_edge))
+           for x in set(cg_e) | set(cS_e))
+assert delta_all_zero(S_edge, g_edge)
+assert is_primitive(g_edge) is True
+assert len(ngmer_counts(g_edge, 8)) == 2  # V0 = 2 = L
+print("    NUMERIC-INT edge L1=1: L=2 h=4 d=2 g=(0, 1) primitive, S=(0, 1, 0, 1), "
+      "order-1 equal, E9 equal, Delta all-zero, V0=2=L; h=2L outside L<h<2L (exact)")
+print("[ok] [G] L1=1 edge pair: unqualified 'E9 => non-primitive' is false "
+      "outside L<h<2L; Theorem D9 needs L1>=2 (exact finite instance)")
+
+# --------------------------------------------------------------------------
+# [H] Audit repairs R-D9a/R-D9b (finite instances): (1) window-8 graph
+# connectivity on Z_d for all d<=9, every s!=0, every i (edges x~x+s for
+# x in W={i,...,i+7} connect i+8 to i+8+s), with the disconnected d=10
+# example s=1, i=0; (2) Eulerian B-word correspondence including d<9
+# wrapping, on all binary templates d<=9 and ternary templates d<=5
+# (balance, weak connectivity, no distinct-continuation branching,
+# own Hierholzer circuit windows equal circuit vertices/edges).
+def window_reachable(d, s, i):
+    W = {(i + t) % d for t in range(8)}
+    adj = {x: set() for x in range(d)}
+    for x in W:
+        y = (x + s) % d
+        adj[x].add(y); adj[y].add(x)
+    start = (i + 8) % d
+    seen = {start}; stack = [start]
+    while stack:
+        x = stack.pop()
+        for y in adj[x]:
+            if y not in seen:
+                seen.add(y); stack.append(y)
+    return seen
+
+for d_w in range(1, 10):
+    for s_w in range(1, d_w):
+        for i_w in range(d_w):
+            assert (i_w + s_w + 8) % d_w in window_reachable(d_w, s_w, i_w), (d_w, s_w, i_w)
+seen10 = window_reachable(10, 1, 0)
+assert sorted(seen10) == list(range(9)) and 9 not in seen10
+print("    NUMERIC-INT window-graph: connected for all d<=9, all s!=0, all i; "
+      "d=10 disconnected example s=1 i=0 reachable=[0, 1, 2, 3, 4, 5, 6, 7, 8] "
+      "target=9 not reachable (exact)")
+print("[ok] [H1] window-8 connectivity on Z_d for d<=9; d=10 disconnected "
+      "example (exact finite check of the bounded-d argument)")
+
+def hierholzer(K):
+    edges = []
+    for w, c in sorted(K.items()):
+        for _ in range(c):
+            edges.append((w[:8], w[1:], w))
+    adj = defaultdict(list)
+    for idx, e in enumerate(edges):
+        adj[e[0]].append(idx)
+    start = edges[0][0]
+    used = [False] * len(edges)
+    vstack = [start]; estack = []
+    circuit_v = []; circuit_w = []
+    while vstack:
+        v = vstack[-1]
+        nxt = None
+        while adj[v]:
+            ei = adj[v].pop()
+            if not used[ei]:
+                nxt = ei; break
+        if nxt is None:
+            circuit_v.append(vstack.pop())
+            if estack:
+                circuit_w.append(estack.pop())
+        else:
+            used[nxt] = True
+            estack.append(edges[nxt][2])
+            vstack.append(edges[nxt][1])
+    circuit_v.reverse(); circuit_w.reverse()
+    return circuit_v, circuit_w
+
+def cyclic_windows(w, m):
+    n = len(w)
+    return [tuple(w[(i + j) % n] for j in range(m)) for i in range(n)]
+
+def check_template(B):
+    d_t = len(B)
+    K = ngmer_counts(B, 9)
+    assert sum(K.values()) == d_t
+    out_deg = Counter(); in_deg = Counter(); cont = defaultdict(set)
+    und = defaultdict(set); support = set()
+    for w, c in K.items():
+        u, v = w[:8], w[1:]
+        out_deg[u] += c; in_deg[v] += c
+        cont[u].add(w[8])
+        und[u].add(v); und[v].add(u)
+        support.add(u); support.add(v)
+    assert all(out_deg[v] == in_deg[v] for v in support)
+    root = next(iter(support))
+    seen = {root}; stack = [root]
+    while stack:
+        x = stack.pop()
+        for y in und[x]:
+            if y not in seen:
+                seen.add(y); stack.append(y)
+    assert seen == support
+    assert all(len(s_) <= 1 for s_ in cont.values()), (B, cont)
+    cv, cw = hierholzer(K)
+    assert len(cv) == d_t + 1 and cv[0] == cv[-1]
+    Bp = tuple(v[0] for v in cv[:-1])
+    assert cyclic_windows(Bp, 8) == cv[:-1]
+    assert cyclic_windows(Bp, 9) == cw
+    assert ngmer_counts(Bp, 9) == K
+    return True
+
+n_bin = 0
+for d_t in range(1, 10):
+    for B_t in product((0, 1), repeat=d_t):
+        assert check_template(B_t)
+        n_bin += 1
+n_ter = 0
+for d_t in range(1, 6):
+    for B_t in product((0, 1, 2), repeat=d_t):
+        assert check_template(B_t)
+        n_ter += 1
+assert (n_bin, n_ter) == (1022, 363), (n_bin, n_ter)
+print(f"    NUMERIC-INT Eulerian templates: binary d<=9 tested={n_bin}, "
+      f"ternary d<=5 tested={n_ter}; balance+connectivity+no-branching+"
+      f"B'-window correspondence all hold, including d<9 wrapping (exact)")
+print("[ok] [H2] Eulerian circuit / B-word correspondence for d<=9 "
+      "templates incl. d<9 wrapping (own Hierholzer; finite instances)")
+
+# --------------------------------------------------------------------------
+# [I] Audit repair R-BT (finite part): r=0 patch identities for the
+# L1=2 extension, and no all-zero equal-count sample pair with P!=Q
+# (Theorem BT main case L1>=3 is proved in the note; the L1=2 patch is
+# the two-sentence edge argument there, checked here on samples).
+def bt_r0_defects(Q, P):
+    Aqq, Bqq = pair_AB(Q, Q, 0); App, Bpp = pair_AB(P, P, 0)
+    Aqp, Bqp = pair_AB(Q, P, 0); Apq, Bpq = pair_AB(P, Q, 0)
+    a_star = mat_add(mat_sub(Aqp, Aqq), mat_sub(Apq, Aqq))
+    b_star = mat_add(mat_sub(Bqp, Bqq), mat_sub(Bpq, Bqq))
+    a0 = mat_sub(App, Aqq); b0 = mat_sub(Bpp, Bqq)
+    Sp_edge0 = mat_add(a_star, b0); Sp_g00 = mat_add(a0, b_star)
+    DA0 = mat_sub(mat_add(Aqp, Apq), mat_add(App, Aqq))
+    return Sp_edge0, Sp_g00, DA0, a_star, a0, b0
+
+bt_pairs = []
+for M_t in (2, 3, 4):
+    for ones_t in range(M_t + 1):
+        Ws = []
+        for pos_t in combinations(range(M_t), ones_t):
+            w_t = [0] * M_t
+            for p_t in pos_t:
+                w_t[p_t] = 1
+            Ws.append(tuple(w_t))
+        for Q_t in Ws:
+            for P_t in Ws:
+                if Q_t != P_t:
+                    bt_pairs.append((Q_t, P_t))
+for Q_t in product((0, 1, 2), repeat=2):
+    for P_t in product((0, 1, 2), repeat=2):
+        if Q_t != P_t and all(Q_t.count(a) == P_t.count(a) for a in range(4)):
+            bt_pairs.append((Q_t, P_t))
+for (Q_t, P_t) in bt_pairs:
+    Sp_edge0, Sp_g00, DA0, a_star0, a00, b00 = bt_r0_defects(Q_t, P_t)
+    assert Sp_edge0 == a_star0  # b0(0)=0 since B=0 at r=0
+    assert Sp_g00 == a00        # b_*(0)=0
+    assert mat_sub(Sp_edge0, Sp_g00) == DA0
+    exp_diag = [[0] * 4 for _ in range(4)]
+    for a_t in range(4):
+        exp_diag[a_t][a_t] = P_t.count(a_t) - Q_t.count(a_t)
+    assert Sp_g00 == exp_diag
+    assert all(exp_diag[a_t][a_t] == 0 for a_t in range(4))  # equal counts
+    tr_da = sum(DA0[a_t][a_t] for a_t in range(4))
+    ndiff_t = sum(1 for o_t in range(len(Q_t)) if P_t[o_t] != Q_t[o_t])
+    assert tr_da == -2 * ndiff_t
+bt_tests = 0; bt_found = []
+for (Q_t, P_t) in bt_pairs:
+    for (L1_t, e_t) in [(2, 2), (2, 3), (2, 5), (3, 2)]:
+        h1_t = L1_t + e_t
+        if gcd(L1_t, h1_t) != 1:
+            continue
+        bt_tests += 1
+        g_t = Q_t * (L1_t - 1) + P_t
+        S_t = Q_t * (h1_t - 1) + P_t
+        if delta_all_zero(S_t, g_t):
+            bt_found.append((Q_t, P_t, L1_t, e_t))
+assert not bt_found, bt_found[:3]
+print(f"    NUMERIC-INT BT r=0 patch: equal-count Q!=P pairs={len(bt_pairs)}, "
+      f"all-zero search tests={bt_tests} at (L1,e) in [(2,3),(2,5),(3,2)] coprime, "
+      f"all-zero found=0; Sp_edge(0)=a_*(0), Sp_g0(0)=diag(c(P)-c(Q))=0, "
+      f"Sp_edge(0)-Sp_g0(0)=D_A(0) (exact)")
+print("[ok] [I] single-P BT r=0 patch identities and no all-zero sample "
+      "pair with P!=Q incl. L1=2 (finite evidence; proof in note)")
+
+# --------------------------------------------------------------------------
+# [J] Audit repairs R-T2-2/R-C11 (finite parts): Lemma TS two-case
+# parameter identities on a sample range with the (3,1,5) beta=0 trap
+# exhibited, and the binary C11 determination formula (full lag matrix
+# from C11(t) and fixed letter counts via row/column sums) on all
+# binary words of length 8.
+for L1_j in range(2, 21):
+    for e_j in range(1, L1_j):
+        if gcd(L1_j, e_j) != 1:
+            continue
+        alpha_j, beta_j = divmod(L1_j, e_j)
+        for d_j in (1, 3, 5):
+            QL_j, RL_j = divmod(d_j * L1_j - 1, d_j * e_j)
+            if beta_j >= 1:
+                assert QL_j == alpha_j and RL_j == d_j * beta_j - 1, (L1_j, e_j, d_j)
+            else:
+                assert QL_j == alpha_j - 1 and RL_j == d_j * e_j - 1, (L1_j, e_j, d_j)
+QL_trap, RL_trap = divmod(3 * 5 - 1, 5 * 1)
+alpha_trap, beta_trap = divmod(3, 1)
+assert (QL_trap, RL_trap, alpha_trap, beta_trap) == (2, 4, 3, 0)
+assert QL_trap * 1 + beta_trap == 2 != 3 and QL_trap * 1 + 1 == 3
+print("    NUMERIC-INT TS parameters: Q_L,R_L two-case identities hold on sample "
+      "range; trap (L1,e,d)=(3,1,5): Q_L*e+beta=2!=3 (correct beta=0 form: "
+      "Q_L*e+e=3) (exact)")
+n_c11 = 0
+for w_j in product((0, 1), repeat=8):
+    c1_j = sum(w_j); c0_j = 8 - c1_j
+    for s_j in range(8):
+        m_j = lag_matrix(w_j, s_j, A=2)
+        c11_j = m_j[1][1]
+        assert m_j[1][0] == c1_j - c11_j and m_j[0][1] == c1_j - c11_j
+        assert m_j[0][0] == c0_j - (c1_j - c11_j)
+    n_c11 += 1
+assert n_c11 == 256
+print(f"    NUMERIC-INT C11 determination: all {n_c11} binary words length 8, "
+      f"every lag: full matrix determined by C11 and letter counts via "
+      f"row/column sums (exact)")
+print("[ok] [J] TS two-case identities, (3,1,5) trap, and binary C11 "
+      "determination formula (exact finite checks)")
 
 print("OK: all tiny2 checks passed")
