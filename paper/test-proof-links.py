@@ -16,6 +16,29 @@ spec = importlib.util.spec_from_file_location("generator", Path(__file__).with_n
 generator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generator)
 
+verifier_spec = importlib.util.spec_from_file_location(
+    "verifier", Path(__file__).with_name("verify-proof-links.py"))
+verifier = importlib.util.module_from_spec(verifier_spec)
+verifier_spec.loader.exec_module(verifier)
+
+
+class VisibleEditionTests(unittest.TestCase):
+    def test_wrapped_revision_block_identifies_the_edition(self):
+        verifier.verify_visible_edition(
+            "Revision date: 11 December 2026.\nVersion: Development\nrevision. Lean: v4.34.0.",
+            "11 December 2026", "Development revision")
+        verifier.verify_visible_edition(
+            "Revision date: 11 December 2026. Version: paper-v1.2.3. Lean: v4.34.0.",
+            "11 December 2026", "paper-v1.2.3")
+
+    def test_a_different_or_missing_edition_fails(self):
+        for edition in ("paper-v1.2.30", "Development revision", ""):
+            with self.subTest(edition=edition):
+                with self.assertRaisesRegex(ValueError, "does not show the expected edition"):
+                    verifier.verify_visible_edition(
+                        f"See paper-v1.2.3.\nRevision date: 11 December 2026. Version: {edition}. Lean:",
+                        "11 December 2026", "paper-v1.2.3")
+
 
 class DeclarationTests(unittest.TestCase):
     def test_scopes_and_comments(self):
