@@ -11,8 +11,11 @@ display-level repairs (two budget constants need
 `log2 Kguard = L/25 + log2 L + log2 3`; the tier-endpoint remark is
 false as worded; a Holder direction is displayed backwards; the
 verifier checks `f10` at the wrong exponent). No theorem was found
-false. `(LOW-D)`, `(LOW-D-FL)`, `(LOW-D-C1)` and `(LOW-ML'-ALG)`
-remain open.
+false. The four display repairs are applied in this revision
+(Secs. 2.1, 3.2, 5.3 and the verifier). `(LOW-D)`, `(LOW-D-FL)`,
+`(LOW-D-C1)` and `(LOW-ML'-ALG)` remain open; the final note
+`r2-low-distance-final-506.md` proves `(LOW-D-FL)` for the
+`m >= 2` block alternatives and records the precise remaining cases.
 
 This note answers, in order, the packet on the `R2` truths at
 `L >= 400` with `dmin < (8/25)L - 1` not covered by the audited branch
@@ -298,9 +301,13 @@ P(some x has losses_x > 27L) <= P(D^c)
     + [2 h^2 q1 + m h p_ma] / (27L)  <=  1/1000 + 1/2000 + 1/2000,
 ```
 
-since `log2(2h^2q1/(27L)) <= -(183/2000)L + log2 L + 273/40 <= -11`
-and `log2(mh·p_ma/(27L)) <= -(29/125)L + 2 log2 L + 33/5 <= -11`
-for `L >= 400` (block C). On the complementary event every counter
+since, with the sharper `log2 Kguard = L/25 + log2 L + log2 3`
+(valid for `L >= 25`: `Kguard <= 3L 2^{L/25}`),
+`log2(2h^2q1/(27L)) <= -(183/2000)L + log2 L + (273/40 + 1 - log2 3) <= -11`
+and `log2(mh·p_ma/(27L)) <= -(29/125)L + 2 log2 L + (6 + 8/5 - log2 3) <= -11`
+for `L >= 400` (block C; the endpoint checks are the exact integer
+inequalities `(2·400/3)^{40}·2^{273} <= 2^{1024}` and
+`(20·400^2)^5·2^8 <= 2^{409}`). On the complementary event every counter
 is `>= J_x - 27L >= 3L`, so no true seed is pruned. (This is
 the sharpened-`q1` repair the audit asked for, in nearest-seed
 form: the per-window bound uses `q1`, not `p_ma`, and it is also
@@ -543,14 +550,24 @@ per-window bound above is what closes it with margin), majority
 and aggregation steps are verbatim Sec. 2.1. `[]`
 
 Remark (why `L0 = 1000/4000`). At `L = 400`, `gamma = 29/100`,
-`tau = 23/100` the exact duplicate tail satisfies
-`m q2 <= 2^{-10.17}` (two-binomial convolution; gamma-audit
-method), but the Chernoff bound `3^{-k}(179/150)^L` proves only
-`log2(m q2) ≈ -0.07` there — the usual `O(1/sqrt L)` prefactor
-loss. Closing `400 <= L < 1000` at `gamma = 29/100` would need
-exact-tail checks over that range or a prefactor-sharp tail
-lemma; neither is carried out here. The tier thresholds are
-exactly where the Chernoff budgets above close with margin.
+`tau = 23/100` the exact duplicate tail `m q2`, with
+`m = 60L·Kguard` and `q2 = P(Bin(L,29/300) > k_L)` (a single
+binomial: `q2` concerns two reads of the same window; the
+two-binomial law is `q1`), is `2^{-10.174}`, but the Chernoff
+bound `3^{-k}(179/150)^L` proves only `log2(m q2) ≈ -0.07`
+there — the usual `O(1/sqrt L)` prefactor loss. Closing
+`400 <= L < 1000` at `gamma = 29/100` would need exact-tail
+checks over that range or a prefactor-sharp tail lemma;
+neither is carried out here. The tier thresholds are **not**
+exactly where the Chernoff budgets close: the tier-B duplicate
+line `-(317/5000)L + 2 log2 L + 8 <= -10` first holds at
+`L = 573` (exact integer form `L^{10000}·2^{90000} <= 2^{317L}`),
+the tier-B gap endpoint `(6L^2)^{20}·2^{29} <= 2^{20ML}` first
+holds at `L = 410`, and the exact duplicate tail
+`m q2` is `2^{-10.174}` at `L = 400`, exceeds `2^{-10}` at
+`L = 403, 404`, and is below it again at `L = 405`. Thus
+`L0 = 1000` (and `4000`) are safe but conservative; the branch
+theorem is stated and proved at those `L0`.
 
 ### 3.3 Gap at tiers B/C (`s = 5/4`)
 
@@ -818,7 +835,8 @@ By the Chernoff-exponent argument of
 Lemma 5.2 (audited form: both mgfs `<= exp(As^2)` gives
 `C >= Delta^2/(16A)` for the statistic's laws, and Chernoff
 information does not increase under coarse-graining by Holder,
-`BC_s(fine) <= BC_s(coarse)`), with `A = L^2/4`:
+`BC_s(fine) >= BC_s(coarse)`, i.e. `C(coarse) <= C(fine)`), with
+`A = L^2/4`:
 
 ```
 C(q_S,q_T) >= Delta^2/(4L^2),   Delta = |E_S cnt_P - E_T cnt_P|.
@@ -1048,7 +1066,7 @@ uniform Chernoff bound `(LOW-D)` (resp. `(LOW-D-FL)` /
 ## 7. Finite verifier
 
 `python3 docs/research/verify_506_r2_low_distance_next.py`
-(2169 exact checks + labelled Monte Carlo) checks, with exact
+(171 exact checks + labelled Monte Carlo) checks, with exact
 integer/`Fraction` arithmetic:
 
 1. A: `e` and `e^{5/4}` series brackets with tails, `ln 2`
@@ -1144,7 +1162,7 @@ monotonicity.
 * **Epistemic class.** Proved analytical results in Secs. 2-3
   (conditional on audited imports at repaired scopes) and
   Sec. 5.2/5.3 (conditional resp. partial, as labelled);
-  exact finite computations (verifier, 2169 exact checks);
+  exact finite computations (verifier, 171 exact checks);
   labelled Monte Carlo corroboration (block I only);
   explicit open statements (`(LOW-D)`, `(LOW-D-FL)`,
   `(LOW-D-C1)`, `(LOW-ML'-ALG)`, `(C1)`-word, `R2_open`
@@ -1159,7 +1177,7 @@ monotonicity.
   short-read branch at `L < 400` (audited with repairs) for
   the boundary statement only.
 * **Evidence.** Proofs in Secs. 2-6;
-  `verify_506_r2_low_distance_next.py` (2169 exact checks +
+  `verify_506_r2_low_distance_next.py` (171 exact checks +
   labelled Monte Carlo, deterministic seed); audited notes
   cited at section level in the header.
 * **Failed approaches.** The low-distance note's `p_ma`
