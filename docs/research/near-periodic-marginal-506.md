@@ -1,6 +1,14 @@
 # Near-periodic marginal band and high-frequency total >= 2: single-shift closure, score-margin two-sided rounding, and the exact remainder (#506, milestone 2, B = L slice, h = L)
 
-Status: **research note; not yet independently audited**, session 49,
+Status: **research note; independently audited in
+`near-periodic-marginal-audit-506.md` (`eba95cf`): Theorem A PASS; Theorem C,
+Lemma R and Lemma 4.1 FAIL as printed (the printed `(P-Delta)` is
+unsatisfiable for every `h* >= 2`, and on `M1` its value is `-1600`; Lemma
+4.1's mean identity is at the wrong class; Lemma R's `G` bound assumes
+independent indicators); Theorem D PASS with repairs (tie hole, vacuous
+(iii), larger R2); imports, verifier and merge safety PASS with minor
+repairs. A repair packet is under way. Read Theorems C and D and Lemma R
+as not established.** Session 49,
 2026-12-12, branch `research/506-s49-npmarg-20261211`, base
 `origin/optimal-noisy` at `dd03972`. No Lean, no merge, no manuscript or
 slide change. This note works only on the $B=L$ branch ($h=L$) at exactly
