@@ -23,8 +23,8 @@ The encoder can use the seed, preceding messages, current block and fresh
 independent private randomness. The seed and message history are its only
 state between blocks, and any decision to stop precedes the next block.
 The decoder sees the seed and transcript and may use fresh randomness.
-Let $1\le k_j\le c_0L$ on active blocks for a sufficiently small
-channel-dependent constant $c_0$.
+For any fixed constant $C_0>0$, let $1\le k_j\le C_0 L$ on active
+blocks. Constants in the bounds may also depend on $C_0$.
 
 For $1\le b\le L$, let
 $H(L,k,b)=\min\{L,b[1+\min\{b,\ln(eL/b)\}/k]\}$.
@@ -69,7 +69,7 @@ subsets are orthogonal by independence and centering. Hence
     D_d - 1 = sum_i Delta_(d,i) + W_d,
     E_R W_d^2 = (1+a_d)^k - 1 - k*a_d <= C k(k-1)/L^2.
 
-The last bound uses the binomial expansion and $ka_d\le Cc_0$.
+The last bound uses the binomial expansion and $ka_d\le CC_0$.
 Conditional expectation given the message is an $L^2$ contraction.
 
 Let $U$ be the unitary discrete Fourier transform and set
@@ -148,16 +148,22 @@ the $\ln L$ term.
 For the confidence term, use squared Hellinger distance defined as one
 minus affinity. The one-row bound and product affinity give squared
 distance at most $Ck/L$ between $P_d^{\otimes k}$ and $R^{\otimes k}$.
-The triangle inequality and data processing therefore give pairwise
-message squared distance at most $Ck/L$. Choose $c_0$ so this is at
-most $1/2$. Negative log affinity is then at most a constant times the
+The one-row pairwise affinity is bounded below by a positive channel
+constant, since both densities relative to $P_0$ are. Its deficit is
+$O(1/L)$ by the triangle inequality. Hence one-row negative log affinity
+is $O(1/L)$, and data processing bounds the pairwise message affinity
+below by $\exp(-Ck/L)\ge\exp(-CC_0)$. For affinities above this constant,
+negative log affinity is at most a constant times squared Hellinger
+distance. The triangle inequality bounds it by a constant times the
 sum of the two forward chi-squared divergences to $Q_{\rm ref}$.
 Negative log affinity adds over independent blocks. With the public
 seed included in the transcript, affinity is the seed average of the
 conditional affinities, so Jensen bounds its negative log by the
 expectation of that sum. A decision with both errors at most $2^{-t}$
 has affinity at most $2\cdot 2^{-t/2}$ by Cauchy–Schwarz on the two
-decision events. Average over distinct spacings. Together these give
+decision events. Data processing transfers this upper bound to the
+transcript, including for randomized decoding. Average over
+distinct spacings. Together these give
 a lower bound proportional to $t+\ln L$.
 
 ### Adaptive blocks
@@ -201,6 +207,134 @@ most $k_{\max}n$. The function $h(b)=b\ln(eL/b)$, extended by zero at
 zero and by $L$ above $L$, is concave and $H(L,k,b)\le 2h(b)$.
 Apply Jensen with weights $k_j/n$ and then over the seed or reference.
 Give unused rows zero-budget weight when $n$ is a cap.
+
+## A bound that also applies to linear-size blocks
+
+The quadratic remainder can dominate the preceding estimate when
+$k$ is proportional to $L$. In that range a directional moment bound
+on the entire block likelihood gives a different useful consequence.
+Fix any even $m\ge4$. Define $A_j=2^{2b_j/m}$ for $b_j>0$ and $A_j=0$
+for zero-budget or stopped blocks. Under the same upper bound
+$k_j\le C_0L$ and error guarantee as above:
+
+- Nonadaptive protocols satisfy
+  $\mathbb E_{\rm seed}\sum_j k_j A_j\ge c_m L^2(t+\ln L)$.
+- Adaptive protocols satisfy
+  $\mathbb E_{\rm ref}\sum_j k_j A_j\ge c_m L^{3/2}t$.
+
+At $n=O(L(t+\ln L))$ these moment bounds imply a maximum budget of
+$\Omega((\ln L)^2)$ even with adaptive choices. The row-weighted
+mean budget is $\Omega((\ln L)^2)$ for nonadaptive protocols and
+$\Omega((\ln L)^2t/(t+\ln L))$ under the adaptive reference.
+These statements permit different block sizes.
+
+### Directional moments of the product likelihood
+
+For any deterministic vector $\lambda$ on the $M$ lags, the degree-two
+bound gives $\|\lambda\cdot\Delta\|_{m,R}
+\le C_m\|\lambda\|_2/\sqrt L$. Indeed
+$\sum_d\lambda_d(F_d-\bar F)$ uses distinct pair coefficients
+$\lambda_d-\bar\lambda$, with total squared coefficient norm at most
+$L\|\lambda\|_2^2$. The bounded factors from $r$ preserve the estimate.
+For $D_{d,j}=\prod_{i=1}^j(1+\Delta_{d,i})$, Taylor expansion on the
+bounded range of the positive one-row density gives
+
+    E_R (1+Delta_d)^m <= 1+C_m/L,
+    E_R (1+Delta_d)^(-2) <= 1+C/L.
+
+Here the linear term vanishes and the second moment is $O(1/L)$.
+Independence then gives $\|D_{d,j}\|_m\le C_m'$ and
+$\mathbb E_R D_{d,j}^{-2}\le C'$ uniformly for $j\le C_0L$.
+
+For $\|\lambda\|_2=1$, $S_j=\sum_d\lambda_d(D_{d,j}-1)$ is a martingale
+over the rows. Conditional on the preceding rows the increment is
+the next $\Delta$ dotted with $(\lambda_d D_{d,j-1})_d$. The directional
+bound and Minkowski in $L^{m/2}$ give
+$\|S_j-S_{j-1}\|_m\le B_m/\sqrt L$, since
+$\|(\sum_d\lambda_d^2D_{d,j-1}^2)^{1/2}\|_m\le C_m'$.
+
+For clarity, if all increments have $m$-norm at most $B$, then
+$\|S_j\|_m\le K_mB\sqrt j$. To prove it for even $m$, expand the
+$m$-th power and drop the first-order term by conditional centering.
+Hölder bounds the remaining terms by
+$\sum_{r=2}^m{m\choose r}\|S_{j-1}\|_m^{m-r}B^r$.
+For $j\ge2$, this is at most
+$2^m K_m^{m-2}B^m(j-1)^{(m-2)/2}$ under the inductive bound with
+$K_m\ge1$. The difference between the proposed bounds at $j$ and
+$j-1$ is at least $K_m^m B^m(j-1)^{(m-2)/2}$.
+Choose $K_m^2\ge2^m$ and use the single increment at $j=1$.
+Thus $\|S_k\|_m\le C_m\sqrt{k/L}$.
+
+### Projected moments and transcript bounds
+
+Fix a message $x$ of reference probability $s_x>0$ and let
+$u(x)=(G_d(x)-1)_d$. Conditional Hölder applied in the direction
+$u/\|u\|_2$ gives $\|u(x)\|_2\le C_m\sqrt{k/L}\,s_x^{-1/m}$.
+For $q=2$ or $4$, the alphabet bound gives
+$\sum_x s_x^{1-q/m}\le 2^{qb/m}$. Thus
+
+    avg_d E_R |G_d-1|^q <= (C_m/M)(k/L)^(q/2) 2^(qb/m).
+
+We used $\sum_d |u_d|^q\le\|u\|_2^q$.
+At $q=2$ this is the requisite forward chi-squared bound. For reverse
+KL use the reverse chi-squared bound
+$E_R[(G_d-1)^2/G_d]$. Conditional Jensen gives
+$E_R G_d^{-2}\le E_R D_d^{-2}\le C'$.
+Cauchy–Schwarz in the reference output and uniform lag gives
+$C_m k/(L\sqrt M)\,2^{2b/m}$ using the fourth moment above.
+A constant message again has zero divergence. The nonadaptive
+affinity and Fano arguments and the adaptive reference-first
+argument now apply with these two bounds, yielding the stated orders.
+
+### Quantitative bit budgets
+
+The degree-two estimate gives $\|\lambda\cdot\Delta\|_{m,R}
+\le Cm\|\lambda\|_2/\sqrt L$ with $C$ independent of the moment order.
+For one coordinate, expand $\mathbb E_R e^{m\Delta_d}$, whose linear
+term vanishes. For term order $r\ge2$, use
+$\|\Delta_d\|_{r,R}\le Cr/\sqrt L$ and $r!\ge(r/e)^r$. If
+$m\le c\sqrt L$, the series after the constant term is bounded by a
+geometric sum $Cm^2/L$. Since $1+\Delta_d\le e^{\Delta_d}$, this yields
+$\mathbb E_R(1+\Delta_d)^m\le 1+Cm^2/L$ and
+$\|D_{d,j}\|_m\le\exp(Cmj/L)$.
+The increment bound therefore has $B_m\le Cm\exp(CmC_0)$.
+With the explicit $K_m=2^{m/2}$ above, both projected divergence
+estimates hold with their prefactors $C_m\le \exp(C_*m)$ for
+some fixed $C_*$.
+
+Choose an even $m$ of order $\eta\ln L$ for small fixed $\eta>0$.
+For blocks with $b_j\le a(\ln L)^2$, choose $a>0$ small enough that
+both $\exp(C_*m)$ and $2^{2b_j/m}$ are bounded by $L^{1/8}$.
+With at most $n=O(L(t+\ln L))$ rows, the contribution of these
+blocks to forward information and pairwise negative log affinity
+is $o(t+\ln L)$. Their contribution to the adaptive reverse divergence
+is $o(t)$, uniformly for $t\ge3$.
+
+On blocks above this budget threshold, data processing gives the
+coarser upper bound $Ck/L$ for forward or reverse KL and for
+pairwise negative log affinity. The KL statements follow by adding
+the one-row bounds $C/L$, using the positive bounded densities
+and $\mathbb E_R\Delta_d^2=O(1/L)$. The affinity statement follows
+from the raw product bound above. Therefore the seed-mean number
+of rows in high-budget blocks is at least $cL(t+\ln L)$ in the
+nonadaptive protocol. In the adaptive reference it is at least $cLt$.
+Multiplying by the budget threshold and dividing by $n$ proves
+the row-weighted claims. In particular a bound below the threshold
+on every block would contradict either requirement.
+
+The same quantitative argument allows a deterministic block cap
+$K=o(L\ln L)$, including superlinear blocks. Set $\gamma=1+K/L$.
+The martingale norm, inverse moment and affinity conversion used here
+give prefactors at most $\exp(C_*m\gamma)$ in the information bounds.
+This follows from the displayed product moment bounds, the factor
+$K_m=2^{m/2}$, and the factor $\exp(Ck/L)$ for converting affinity
+deficit to negative log affinity. Choose the even $m$ of order
+$\eta\ln L/\gamma$, which tends to infinity and stays within the
+moment range. The preceding low-budget argument then applies with
+threshold $a(\ln L)^2/\gamma$. The raw bounds on high-budget blocks
+have the same $Ck/L$ coefficient. Thus the maximum and nonadaptive
+row-mean bounds are $\Omega((\ln L)^2/\gamma)$, and the adaptive
+row-mean bound is $\Omega((\ln L)^2t/[\gamma(t+\ln L)])$.
 
 ## Achieving the bit bound on this family
 
@@ -248,7 +382,7 @@ $2^{-t}/(4b)$. The total loss probability is at most $2^{-t}$.
 While $m_r>b$, there are at most $2m_r/b$ groups. The geometric sum
 over rounds, including the final group, uses
 $O((L/k)[(L/b)t+\ln(b+1)])$ blocks for $1\le b\le M$.
-The ceilings fit this bound because $k\le c_0L$ and $t\ge3$.
+The ceilings fit this bound because $k\le C_0L$ and $t\ge3$.
 Thus at fixed $t$ one can use $O(L\ln L)$ rows and
 $b=O(L/\ln L)$ bits per block.
 
@@ -271,9 +405,10 @@ $o(L/\ln L)$.
 
 Run [the finite verifier](verify_506_block_sketch.py) with Python 3.
 It enumerates binary-channel likelihoods from the cyclic shifts and checks
-the lag means, product expansion, orthogonality, and contraction through
-a nonlinear stochastic message with exact rational arithmetic. It covers
-five length and block-size combinations through $L=9$ and $k=3$.
+the lag means, product expansion, orthogonality, and forward and reverse
+projection inequalities for a nonlinear stochastic message with exact
+rational arithmetic. It covers five length and block-size combinations
+through $L=9$ and $k=3$.
 
 ## Scope
 

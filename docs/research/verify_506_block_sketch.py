@@ -95,13 +95,25 @@ def check_block(true_law, reference, size):
     assert projected_chi_square <= (1 + second_moment)**size - 1
     assert sum(rem**2 / ref for ref, _, _, rem in messages) <= remainder_energy
 
+    reverse_chi_square = sum((truth - ref)**2 / truth for ref, truth, _, _ in messages)
+    projected_fourth = sum((truth - ref)**4 / ref**3 for ref, truth, _, _ in messages)
+    inverse_second = sum(ref**3 / truth**2 for ref, truth, _, _ in messages)
+    raw_inverse_second = sum(
+        weight**3 / prob**2 for prob, weight in zip(true_law, reference)
+    )**size
+    assert inverse_second <= raw_inverse_second
+    return reverse_chi_square, projected_fourth, inverse_second
+
 
 def main():
     for length, sizes in ((5, (1, 2, 3)), (7, (2,)), (9, (1,))):
         truth, reference = row_laws(length)
         for size in sizes:
-            for true_law in truth:
-                check_block(true_law, reference, size)
+            moments = [check_block(true_law, reference, size) for true_law in truth]
+            reverse_chi_square, projected_fourth, inverse_second = [
+                sum(values) / len(truth) for values in zip(*moments)
+            ]
+            assert reverse_chi_square**2 <= projected_fourth * inverse_second
             print(f"L={length}, k={size}: all {len(truth)} lags passed exact checks")
 
 
