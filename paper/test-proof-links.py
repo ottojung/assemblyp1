@@ -204,7 +204,7 @@ class ArchiveTests(unittest.TestCase):
         self.archive = self.repo / "result.zip"
         self.section.parent.mkdir(parents=True)
         (self.repo / "AssemblyP1").mkdir()
-        for script in ("generate-proof-links.py", "package-arxiv.py", "tex_source.py"):
+        for script in ("build.sh", "generate-proof-links.py", "package-arxiv.py", "tex_source.py"):
             shutil.copyfile(Path(__file__).with_name(script), self.paper / script)
         (self.repo / "lean-toolchain").write_text("leanprover/lean4:v4.34.0\n")
         (self.repo / "lake-manifest.json").write_text(
@@ -271,6 +271,42 @@ class ArchiveTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("must name the manuscript revision", result.stderr)
         self.assertFalse(self.archive.exists())
+
+    def test_versioned_pdf_build_requires_committed_manuscript_inputs(self):
+        self.git("tag", "paper-v1.0.0")
+        profile = self.paper / ".guix-profile"
+        (profile / "etc").mkdir(parents=True)
+        (profile / "bin").mkdir()
+        (profile / "etc/profile").write_text('export PATH="$GUIX_PROFILE/bin:$PATH"\n')
+        latexmk = profile / "bin/latexmk"
+        latexmk.write_text("#!/bin/sh\nprintf 'built\\n' >> main.pdf\n")
+        latexmk.chmod(0o755)
+        pdf = self.paper / "main.pdf"
+        links = self.paper / "lean-proof-links.tex"
+
+        def build(tag):
+            return subprocess.run(["sh", str(self.paper / "build.sh")], cwd=self.repo,
+                                  capture_output=True, text=True,
+                                  env={**os.environ, "ASSEMBLYP1_PAPER_TAG": tag})
+
+        first = build("paper-v1.0.0")
+        self.assertEqual(first.returncode, 0, first.stderr)
+        frozen = links.read_bytes()
+        self.assertIn(rb"\AssemblyPaperTag}{paper-v1.0.0}", frozen)
+
+        with (self.paper / "main.tex").open("a") as draft:
+            draft.write("% Local manuscript draft\n")
+        rejected = build("paper-v1.0.0")
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("Uncommitted manuscript input: main.tex", rejected.stderr)
+        self.assertEqual(pdf.read_text(), "built\n")
+        self.assertEqual(links.read_bytes(), frozen)
+
+        preview = build("")
+        self.assertEqual(preview.returncode, 0, preview.stderr)
+        self.assertEqual(pdf.read_text(), "built\nbuilt\n")
+        self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
+        self.assertFalse((self.paper / "assemblyp1-arxiv-source.zip").exists())
 
     def test_changed_sources_do_not_replace_existing_outputs(self):
         self.archive.write_bytes(b"existing zip")
