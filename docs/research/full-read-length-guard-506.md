@@ -15,7 +15,9 @@ window counts, empirical order-`L` window-law consistency, fixed-order
 spectrum integrality, and fixed-span marginal tests) on explicit class
 families, refutes full (P-sound) for the dispatch Euler branch as defined,
 and states the exact remaining open statement for a general `O(nL)`
-length-blind guard.
+length-blind guard. Update: weak `(GUARD)` for `L < h < 2L` is proved by
+[full-read-bl-guard-close-506.md](full-read-bl-guard-close-506.md) (audited,
+with repairs); the strong form is open.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506,
