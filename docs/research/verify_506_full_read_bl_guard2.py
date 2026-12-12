@@ -343,7 +343,7 @@ Eq = Fraction(19, 400)
 g2 = Fraction(18, 10) * 4 / (8 * (4 * Cq + 2 * Dq + Eq))
 ok(g2 >= 14, f"completeness exponent >= 1.8L^2u/(8(C L^2 + D L + E)) >= {float(g2):.3f}u >= 14u")
 ok(Dq * 4 + 2 * Eq * 2 > 0, "completeness exponent ratio increasing in L (D L^2 + 2 E L > 0)")
-ok(14 * 3 >= 3 + 3, "14u >= u+3 at u >= 3: 8 exp(-14u) <= 2^-u")
+ok(14 * 3 >= 3 + 4, "14u >= u+4 at u >= 3: 16 exp(-14u) <= 2^-u")
 # centering: n tau >= 6 L^2 u sqrt(0.05 C_G), sqrt(tau/2) <= sqrt(4.1e-5 L) <= 0.00641 L
 ok(Fraction(3663) ** 2 <= Fraction(5, 100) * C_G, "3663 <= sqrt(0.05 C_G)")
 ok(Fraction(45, 100) / C_G <= Fraction(41, 1000000) ** 2, "3 sqrt(0.05)/sqrt(C_G) <= sqrt(4.1e-5)")

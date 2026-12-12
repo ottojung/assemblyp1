@@ -437,8 +437,8 @@ the exponent is then at least `1.8 L^2 u/(8(C L^2 + D L + E))` with
 is increasing in `L` and equals `14.73u` at `L = 2`, hence at least `14u`
 for every `L >= 2` (N1; verifier block [F]). The mean-centering term
 `Pr[|bar X_a - mu_a| >= sqrt(tau/2)]` has Bernstein exponent at least
-`10^4 u` (verifier block [F]). The union over at most four letters gives
-failure at most `8 e^{-14u} <= 2^-u` for `u >= 3`.
+`10^4 u` (verifier block [F]). The union over at most four letters and the
+two terms gives failure at most `16 e^{-14u} <= 2^-u` for `u >= 3`.
 
 Soundness: let `a` maximize `p_a`, so `p_a >= 1/4`. By Lemma 3.1(2),
 `sigma^2 = Var(X_a) >= 19L/400 + (7/90)L/h`, while every threshold is at
@@ -698,7 +698,7 @@ Recorded output 2026-12-12:
 [ok] 8.2e-5 >= sqrt(1.8/C_G): tau/L <= 8.2e-5
 [ok] completeness exponent >= 1.8L^2u/(8(C L^2 + D L + E)) >= 14.732u >= 14u
 [ok] completeness exponent ratio increasing in L (D L^2 + 2 E L > 0)
-[ok] 14u >= u+3 at u >= 3: 8 exp(-14u) <= 2^-u
+[ok] 14u >= u+4 at u >= 3: 16 exp(-14u) <= 2^-u
 [ok] 3663 <= sqrt(0.05 C_G)
 [ok] 3 sqrt(0.05)/sqrt(C_G) <= sqrt(4.1e-5)
 [ok] 0.00641 >= sqrt(4.1e-5)
