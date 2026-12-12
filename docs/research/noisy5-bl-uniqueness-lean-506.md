@@ -1,10 +1,13 @@
-# #506 milestone 3: §4.3 uniqueness and the §4.4 estimator in Lean (packets 4–6)
+# #506 milestone 3: §4.3 uniqueness and the §4.4 estimator in Lean (packets 4–6, 9)
 
 Status: **research note plus kernel-checked Lean modules**. Session 49,
 2026-12-12, branch `research/506-s49-leanbl6-20261212`, based on
 `origin/research/506-s49-leanbl5-20261212` (commit `5af30243`), which is based on
 `origin/research/506-s49-leanbl4-20261212` (commit `797c4fa6`) and, through it,
-on `origin/optimal-noisy`.
+on `origin/optimal-noisy`. Packet 9 (continuation of the interrupted packet 6)
+first merged the then-newest `origin/optimal-noisy` (`1bfe210f`, signed merge
+`3d4cfddf`), then built and repaired the saved packet-6 draft; see the
+packet-9 paragraph below and the build evidence in §0.
 Packet 4 formalized (a) the §4.3 uniqueness statement for `L ≤ 9` with the
 general statement as an explicit hypothesis and (b) the §4.4 search estimator.
 Packet 5 formalized the §4.2 lemmas used by §4.3 (Lemma 4.1, Lemma 4.2),
@@ -19,6 +22,20 @@ review of leanbl5 flagged this. Packet 6 adds
 `PhaseReconstruction` for every `L ≥ 2`, so the `B = L` decoder theorems are
 now unconditional for all `L ≥ 2`. No runtime claim is made: the estimator
 searches all `4^L` words, as in the audited note.
+**Packet 9 (this continuation):** the packet-6 commit (`6f898ab1`) was an
+unbuilt save of the previous worker's draft: its compile had been stopped
+before reaching these files. Packet 9 merged `origin/optimal-noisy`, then
+built module by module under the committed settings. The draft did not
+elaborate as saved (about 35 errors in `Noisy5BLCharacter.lean`, mostly
+Mathlib-name/API mismatches and dependent-subtype rewrite failures; two
+unbound-`r` binders in the packet-5 `Noisy5BLMoments`/`Noisy5BLFourier`).
+Those are repaired in place (commits `fcda08cb`, `966f47e8`; no statement
+changed except binder renames), and every module and the `AssemblyP1` root
+now pass `lake build --wfail` (§0). The packet-6 mathematical claims below
+therefore now hold as kernel-checked statements, not merely as a draft
+argument. The exact remaining-goal fallback of the packet instruction was
+not needed: no step failed to go through after the API/proof-internal
+repairs.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
@@ -187,25 +204,62 @@ may know `B`); it is not length-blind.
 
 ### Build and axiom evidence
 
-`AssemblyP1/Noisy5BLDecoder.lean` now carries the previously implicit `(n : ℕ)`
-in `goodEvent_imp_matches` and `matches_imp_counts`, so it elaborates under the
-package setting `autoImplicit = false`. The command
+`AssemblyP1/Noisy5BLDecoder.lean` carries the previously implicit `(n : ℕ)` in
+`goodEvent_imp_matches` and `matches_imp_counts`, so it elaborates under the
+package setting `autoImplicit = false`.
+
+Packet 9 build evidence (billy-dev, `LEAN_NUM_THREADS=2`, one module target
+at a time; Mathlib and packages hard-linked from the shared cache, project
+`lib` copied from the check tree, no Mathlib build from source). After the
+signed merge `3d4cfddf` of `origin/optimal-noisy`, the first full build of
+`AssemblyP1.Noisy5BLCharacter` failed at the packet-5 module
+`Noisy5BLMoments` (unbound `r` at line 46 under `autoImplicit = false`).
+After the binder repairs (`fcda08cb`), each module was built in dependency
+order with the default facet and `--wfail`:
 
 ```
-lake build --old AssemblyP1.Noisy5BLDecoder:olean
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1.Noisy5BLMoments
+  Build completed successfully (9154 jobs).
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1.Noisy5BLFourier
+  Build completed successfully (9155 jobs).
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1.Noisy5BLPhase
+  Build completed successfully (9156 jobs).
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1.Noisy5BLSupport
+  Build completed successfully (9157 jobs).
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1.Noisy5BLCharacter
+  Build completed successfully (9158 jobs).
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1.Noisy5BLDecoder
+  Build completed successfully (9159 jobs).
 ```
 
-completed with `Build completed successfully (9154 jobs).` (The `:olean` facet
-is used because the default facet additionally emits the C IR and this machine
-has very little free disk; the Lean elaboration is the part that failed
-before.)
+```
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1
+  Build completed successfully (10031 jobs).
+```
 
-Under the committed settings, all 15 endpoints listed for the decoder packet in
-`AssemblyP1.lean` were checked with `lake env lean` on a file importing
-`AssemblyP1.Noisy5BLDecoder` with `set_option autoImplicit false`; each reports
-only `propext`, `Classical.choice`, `Quot.sound`. The new endpoints of this
-packet were checked the same way. There is no `sorry`, `admit`, `axiom`,
-`native_decide`, `opaque` or `unsafe` in these modules.
+The root build first rebuilt the cascade of modules depending on the four
+upstream warning-fix files (copied `lib` traces from the check tree did not
+match). One heavy module, `AssemblyP1.Issue94WitnessPair`, was OOM-killed
+(Lean exit 137) when built in parallel with another heavy module on this
+15 GB/no-swap machine; it was then built alone
+(`LEAN_NUM_THREADS=1 lake build --wfail AssemblyP1.Issue94WitnessPair`,
+520 s, 8937 jobs) and the root build resumed from cache to completion.
+The root log's own `#print axioms` lines for the packet-6/9 endpoints in
+`AssemblyP1.lean` (lines 1501–1507, 1520–1521) report only the three
+standard axioms, as does the independent check below; there is no
+`sorryAx` anywhere in the root log.
+
+Under the committed settings, the endpoints listed for this packet in
+`AssemblyP1.lean` (`unit_sum_le_three`, `exists_modEq_finset`,
+`phase_ratio_eq_of_sum_eq`, `exists_phase_exponent`,
+`phaseReconstruction_of_two_le`, `uniqueProfile_of_phaseReconstruction`,
+`uniqueProfile_all`, `feasible5_estimator_unconditional`,
+`Nstar5_full_length_le_unconditional`) were checked with `lake env lean` on
+a file importing `AssemblyP1.Noisy5BLDecoder` with
+`set_option autoImplicit false`; each of the nine reports only `propext`,
+`Classical.choice`, `Quot.sound` (exit 0). There is no
+`sorry`, `admit`, `axiom`, `native_decide`, `opaque` or `unsafe` in these
+modules (word-boundary scan).
 
 ## 1. Fidelity mapping to the audited note
 
@@ -273,7 +327,7 @@ arithmetic: the Lean sum `Qcnt L = ∑_{r=1..9} 4^r L^{r-1}` equals its closed f
 `∑_r 4^r · (L−1)!/(L−r)!` is at most `Qcnt L`. These are finite instances of
 the general statements proved in Lean, not their proofs.
 
-## 4. Ledger (packet 6)
+## 4. Ledger (packet 6, continued as packet 9)
 
 - **Question.** Can `PhaseReconstruction` be defined and proved in Lean for
   every `L ≥ 2`, discharging `UniqueProfile`, so that the `B = L` decoder
@@ -298,7 +352,7 @@ the general statements proved in Lean, not their proofs.
   5% channel (`epsilon = 1/20` exactly), `noisy5Law` and `eventProb` model.
   No new modelling assumption.
 - **Evidence.** The Lean modules listed above (build commands and axiom
-  checks in §0 below); verifiers: 1973021 exact checks (packet 4–5 script)
+  checks in §0 above); verifiers: 1973021 exact checks (packet 4–5 script)
   and 227431 checks (packet-6 script).
 - **Failed approaches / obstacles.** (i) The packet-5 note's citation of
   nonexistent Lean names (above). (ii) The note's per-order construction
@@ -316,3 +370,44 @@ the general statements proved in Lean, not their proofs.
 - **Branch and commit.** `research/506-s49-leanbl6-20261212`, based on
   `origin/research/506-s49-leanbl5-20261212` (`5af30243`); see branch history
   for the signed commits (no merge into `main` or `optimal-noisy`).
+  Packet 9 adds, on top of `6f898ab1`: the signed merge `3d4cfddf` of
+  `origin/optimal-noisy` (`1bfe210f`), the binder repairs `fcda08cb` and the
+  draft repair `966f47e8`.
+
+## 5. Ledger (packet 9)
+
+- **Question.** Does the saved packet-6 draft (PhaseReconstruction for every
+  `L ≥ 2` with exactly `epsilon = 1/20`) actually build under the committed
+  settings, and does the branch tip build?
+- **Result.** Yes. After merging `origin/optimal-noisy` (`3d4cfddf`), fixing
+  two unbound-`r` binders in the packet-5 modules (`fcda08cb`) and repairing
+  the saved draft's API/proof-internal errors (`966f47e8`, no statement
+  changes except binder renames), `PhaseReconstruction` is defined and
+  proved for every `L ≥ 2`, `uniqueProfile_all` holds unconditionally, and
+  `feasible5_estimator_unconditional` /
+  `Nstar5_full_length_le_unconditional` give the unconditional `B = L`
+  decoder bound for every `L ≥ 2` at exactly `epsilon = 1/20`. No runtime
+  claim (the estimator enumerates `4^L` words), no `B > L` claim, and no
+  milestone-completion claim beyond this `B = L` uniqueness/decoder step.
+- **Epistemic class.** Kernel-checked Lean; the mathematical argument is
+  the audited note's §4.3; the finite verifiers are supplements, not proofs.
+- **Assumptions.** As the packet-6 ledger above; no new modelling
+  assumption. `B = L`, `L ≥ 2`, `0 < δ ≤ 1/8`.
+- **Evidence.** `LEAN_NUM_THREADS=2 lake build --wfail` on each BL module in
+  dependency order (9154–9159 jobs, §0), `LEAN_NUM_THREADS=2 lake build
+  --wfail AssemblyP1` (10031 jobs, exit 0), `#print axioms` on all nine new
+  endpoints (only `propext`, `Classical.choice`, `Quot.sound`), both verifier
+  scripts reproduced (1973021 and 227431 checks), and
+  `scripts/check-research-docs.py` passes.
+- **Failed approaches / obstacles.** The draft as saved did not elaborate
+  (~35 errors, mostly API/name mismatches and dependent-subtype rewrites);
+  `Issue94WitnessPair` is an unusually heavy module that was OOM-killed when
+  built in parallel with another heavy module (15 GB RAM, no swap), so it was
+  built alone first. The packet-5 modules `Noisy5BLMoments`/`Noisy5BLFourier`
+  also had unbound `r` binders.
+- **Recommended next packet.** As packet 6: runtime of the `4^L` search
+  estimator (no `O(nL)` claim), or manuscript integration of the
+  unconditional `B = L` sample bound.
+- **Branch and commit.** `research/506-s49-leanbl6-20261212`; packet-9
+  commits `3d4cfddf` (merge), `fcda08cb`, `966f47e8`.
+
