@@ -3,8 +3,9 @@
 
 Standard library only. Exact `Fraction` arithmetic except where a check is
 explicitly labelled numeric (float). These checks support the constants and
-the exponent identity in `AssemblyP1/Noisy5BLTail.lean`; they do not replace
-the Lean proofs.
+the exponent identity in `AssemblyP1/Noisy5BLTail.lean` and the statistic
+bounds in `AssemblyP1/Noisy5BLStatistic.lean`; they do not replace the Lean
+proofs.
 
 Run: python3 docs/research/verify_506_noisy5_bl_upper_tail.py
 """
@@ -44,6 +45,13 @@ for L in (2, 3, 5, 8, 9, 16, 100):
         ok(lhs == rhs, f"exponent identity at L={L}, n={n}")
 print("[ok] per-query exponent identity "
       "n*eps^2/(2*sig2+2*M*eps/3) = n/(C_B*L) on finite grid (exact)")
+
+# --- Statistic bounds (exact): |T| <= alpha^r <= B1 and r^2*alpha^(2r) <= V9
+# for every order 1 <= r <= 9.
+for r in range(1, 10):
+    ok(alpha ** r <= B1, f"alpha^{r} <= B1")
+    ok(Fraction(r * r) * alpha ** (2 * r) <= V9, f"r^2*alpha^(2r) <= V9 at r={r}")
+print("[ok] statistic bounds alpha^r <= B1 and r^2*alpha^(2r) <= V9 for r=1..9 (exact)")
 
 # --- Bennett auxiliary inequality (numeric spot checks, labelled):
 # (1+x)*ln(1+x) - x >= x^2/(2+2x/3) for x > 0.

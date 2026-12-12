@@ -1,20 +1,24 @@
-# #506 milestone 3: per-query Bernstein tail for the `B = L` upper bound at 5% noise
+# #506 milestone 3: per-query Bernstein tail and concrete statistic for the `B = L` upper bound at 5% noise
 
-Status: **research note plus kernel-checked Lean module**
-(`AssemblyP1/Noisy5BLTail.lean`: generic finite Bernstein inequality plus
-the conditional discharge `per_query_tail_of_bound_var`; the concrete
-variance assembly `Var(T) ≤ V₉/L`, the mean identity and uniform bound for
-the concrete `T_{t,c}` statistic, the formal query type, the §4.3
-uniqueness theorem, and the §4.4 estimator all remain open). Session 49,
-2026-12-12, branch `research/506-s49-leanbl2-20261212`, base
-`origin/optimal-noisy` at `acea661d`. It formalizes the Bernstein tail core
-of the audited full-read upper bound in `full-read-nstar-sharp-506.md`
-§4.1 — the mgf bound, Bennett auxiliary inequality, Chernoff step, and
-one-/two-sided tails — and instantiates it conditionally at exactly the
-audited `B = L` constants. It supplies **no estimator, no uniqueness
-theorem, no runtime statement and no milestone completion**; milestone 2
-remains open, and the full `B = L` upper bound
-`N* ≤ 15000·L·(t + ln L)` is **not** proved here.
+Status: **research note plus kernel-checked Lean modules**
+(`AssemblyP1/Noisy5BLTail.lean` and `AssemblyP1/Noisy5BLStatistic.lean`).
+Session 49, 2026-12-12, branch `research/506-s49-leanbl3-20261212`, base
+`origin/optimal-noisy` at `e9922c3d`, merged with
+`origin/research/506-s49-leanbl2-20261212` at `b8459457`. The tail module
+formalizes the finite Bernstein inequality of `full-read-nstar-sharp-506.md`
+§4.1 and the conditional discharge `per_query_tail_of_bound_var`. The
+statistic module now proves, for the concrete
+`T_{t,c}(Y) = (1/L)∑_x ∏_i M(c_i, Y_{x+t_i})` in the repository's exact 5%
+noisy read law `noisy5Law S L` at `S.len = L`, the three analytic inputs that
+were still open: the mean identity, the uniform bound, and the variance
+assembly `Var(T) ≤ V₉/L`. Consequently the per-query tail `hper` is
+discharged for this statistic (`per_query_tail_noisy`) and the
+simultaneous-success theorem is available without an `hper` hypothesis
+(`simultaneous_success_of_statistic`; the query-cardinality bound
+`|Q| ≤ Qcnt L` is still an explicit hypothesis of that statement). It
+supplies **no estimator, no uniqueness theorem, no runtime statement and no
+milestone completion**; milestone 2 remains open, and the full `B = L`
+upper bound `N* ≤ 15000·L·(t + ln L)` is **not** proved here.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
@@ -25,116 +29,167 @@ uniform-start oriented reads of common length `L`; the estimator gets neither
 `h` nor `B`; target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and
 `0 < delta <= 1/8`; worst-case word-RAM `O(nL)`). This packet does not change
 the goal, considers no other noise rate, and claims no general lower bound.
+The `B = L` case has genome length `h = L`, which is exactly the setting of
+the statistic identities below.
 
-Module: `AssemblyP1/Noisy5BLTail.lean`, namespace
-`AssemblyP1.Noisy5BLTail`, registered in `AssemblyP1.lean`
-(import plus five `#print axioms` lines). Finite verifier:
+Modules:
+
+* `AssemblyP1/Noisy5BLTail.lean`, namespace `AssemblyP1.Noisy5BLTail`;
+* `AssemblyP1/Noisy5BLStatistic.lean`, namespace
+  `AssemblyP1.Noisy5BLStatistic`;
+
+both registered in `AssemblyP1.lean`. Finite verifier:
 [verify_506_noisy5_bl_upper_tail.py](verify_506_noisy5_bl_upper_tail.py)
 (exact `Fraction` arithmetic except where labelled numeric; it checks the
-constants, the exponent identity, and finite grids — not the general
-proofs).
+constants, the exponent identity, the statistic bounds and finite grids — not
+the general proofs).
 
 ## 0. Result
 
-**Theorem `bernstein_one_sided` (kernel-checked).** Let `p` be a pmf on a
-finite type, `Y` centred (`∑ p·Y = 0`) with `|Y| ≤ M`, `M > 0`, and
-`∑ p·Y² ≤ σ2`. Then for `ε > 0`,
+**Tail module (kernel-checked).**
 
-```
-eventProb p n (fun r => n·ε ≤ ∑ i, Y (r i))
-  ≤ exp(−n·ε² / (2·σ2 + 2·M·ε/3)).
-```
+* `bernstein_one_sided`: for a pmf `p`, a centred `Y` (`∑ p·Y = 0`) with
+  `|Y| ≤ M`, `M > 0`, and `∑ p·Y² ≤ σ2`, for `ε > 0`,
+  `eventProb p n (n·ε ≤ ∑ Y) ≤ exp(−n·ε²/(2σ2 + 2Mε/3))`.
+* `bernstein_two_sided`: the same with `|∑ Y|` and the factor `2`.
+* `per_query_tail_of_bound_var`: with `L ≥ 2`, `|Y| ≤ 2·B₁`,
+  `∑ p·Y² ≤ V₉/L`, the two-sided tail at `ε = 1/(2L)` is exactly
+  `2·exp(−n/(C_B·L))`, the `hper` form of
+  `simultaneous_success_of_per_query`.
 
-The degenerate case `σ2 = 0` is handled directly (`Y` vanishes on the
-support, so the bad event is empty unless `n = 0`, where the bound is `1`).
+**Statistic module (kernel-checked).** Let `S` be a circular genome, `L =
+S.len ≥ 2`, `c : Fin r → DNA`, and `t : Fin r → Fin L` injective; put
+`T(Y) = (1/L)∑_x ∏_i M(c_i, Y_{x+t_i})` and
+`D = #{x : S_{x+t_i} = c_i ∀ i}`.
 
-**Theorem `bernstein_two_sided` (kernel-checked).** Under the same
-hypotheses,
+* `expect_T_noisy_self`: `∑_Y noisy5Law S L Y · T(Y) = D/L`
+  (mean identity; the clean mean is rotation-independent).
+* `abs_Tstat_le_bernB1`: `|T| ≤ α^r ≤ B₁ = α⁹` for `r ≤ 9`.
+* `abs_centered_Tstat_le`: `|T − D/L| ≤ 2·B₁`.
+* `var_Tstat_noisy_le`: `∑_Y noisy5Law S L Y · (T(Y) − D/L)² ≤ V₉/L`
+  for `r ≤ 9` (variance assembly).
+* `per_query_tail_noisy`: the per-query Bernstein tail of the deviation
+  event of `T`, i.e. `hper` discharged for this statistic.
+* `simultaneous_success_of_statistic`: the simultaneous all-query success
+  `1 − δ ≤ eventProb ... (∀ q, GoodEvent q)` at
+  `n ≥ 14000·L·(t + ln L)`, with no `hper` hypothesis (the hypotheses are
+  the query map into the `Query` structure, `|Q| ≤ Qcnt L`, and the
+  threshold).
 
-```
-eventProb p n (fun r => n·ε ≤ |∑ i, Y (r i)|)
-  ≤ 2·exp(−n·ε² / (2·σ2 + 2·M·ε/3)),
-```
+The 5% rate enters only through the audited constants `α = 59/56`,
+`B₁ = α⁹`, `V₉ = 81·α¹⁸`, `C_B = 8V₉ + (8/3)B₁`, coming from the exact
+channel moments `channel_expect_score`, `channel_expect_score_sq`,
+`M5R_abs_le` at exactly `epsilon = 1/20`.
 
-from the one-sided tail applied to `Y` and `-Y` plus the finite union
-bound `eventProb_union_le`.
+Every `#print axioms` line reports only `propext`, `Classical.choice`,
+`Quot.sound`. There is no `sorry`, `admit` or `axiom` in either module.
 
-**Theorem `per_query_tail_of_bound_var` (kernel-checked, conditional
-discharge).** Let `L ≥ 2` and let `Y` be centred with `|Y| ≤ 2·B₁` and
-`∑ p·Y² ≤ V₉/L`, where `B₁ = α⁹`, `V₉ = 81·α¹⁸`, `α = 59/56`
-(from `Noisy5BLUpperConcentration`). Then
+## 1. Proof outline of the statistic identities
 
-```
-eventProb p n (fun r => n/(2·L) ≤ |∑ i, Y (r i)|)
-  ≤ 2·exp(−n/(C_B·L)),  C_B = 8·V₉ + (8/3)·B₁,
-```
+Write `Z_x(Y) = ∏_i M(c_i, Y_{x+t_i})`, so `T = (1/L)∑_x Z_x`.
 
-exactly the `hper` form required by
-`Noisy5BLUpperConcentration.simultaneous_success_of_per_query`.
-The proof instantiates the two-sided tail at `ε = 1/(2L)`,
-`M = 2·B₁`, `σ2 = V₉/L` and checks the exponent identity
+**Mean.** At a fixed start `ρ`, the noisy read is the product channel with
+clean window `u = S.window L ρ`. The product-expectation lemma
+`sum_readChannel_mul_prod` (a finite Fubini over `Fin L → DNA`) gives
+`E[Z_x] = ∏_i (if u(x+t_i) = c_i then 1 else 0)` from
+`channel_expect_score`. Summing over `x` and reindexing `x ↦ x + ρ` on
+`Fin L` gives `D/L`, independently of `ρ`; averaging over the uniform start
+yields `expect_T_noisy_self`.
 
-```
-n·ε²/(2·σ2 + 2·M·ε/3) = n/(C_B·L)
-```
+**Uniform bound.** `|Z_x| ≤ α^r`, hence `|T| ≤ α^r`; the centred bound adds
+`|D/L| ≤ 1` and `1 ≤ B₁`.
 
-by `field_simp` + `ring` (the verifier checks it in exact arithmetic on
-finite grids).
+**Variance.** For a fixed clean read, expand
+`Var(T) = (1/L²)∑_{x,x'} Cov(Z_x, Z_{x'})`.
 
-Supporting kernel-checked pieces: `exp_eq_tsum_real`,
-`tuple_mgf_fin`, `moment_pow_abs_le`, `mgf_bernstein_bound`,
-`bennett_aux` (via `aux_g_nonneg`/`aux_f_nonneg` monotonicity),
-`chernoff_of_mgf`, `bernstein_exponent_opt`, `eventProb_le_one`,
-`eventProb_union_le`, `bernB1_pos`, `bernV9_pos`.
+* If the coordinate sets `{x+t_i}` and `{x'+t_i}` are disjoint,
+  `Cov(Z_x, Z_{x'}) = 0`: the product-expectation lemma factorizes
+  `E[Z_x Z_{x'}] = E[Z_x] E[Z_{x'}]`.
+* Otherwise `|Cov(Z_x, Z_{x'})| ≤ α^{2r}` by weighted Cauchy–Schwarz
+  (`abs_weighted_sum_mul_le`) and `Var(Z_x) ≤ E[Z_x²] ≤ α^{2r}`.
+* The pairs whose coordinate sets meet are contained in
+  `{x' − x = t_i − t_j}`, a union of at most `r²` graphs of `L` pairs each.
+  Hence `Var(T) ≤ r²α^{2r}/L`.
 
-Every `#print axioms` line reports only `propext`,
-`Classical.choice`, `Quot.sound`. There is no `sorry`, `admit`, or
-`axiom` in the module.
+Since `r ≤ 9`, `r²α^{2r} ≤ 81α^{18} = V₉`. For the mixture read law, the
+mean is rotation-independent, so
+`Var(noisy5Law) = (1/L)∑_ρ Var(rotation ρ) ≤ V₉/L`
+(`var_Tstat_noisy_le`).
 
-## 1. Fidelity mapping to the audited note (§4.1)
+## 2. Fidelity mapping to the audited note (§4.1)
 
 | Note object (§4.1) | Lean object here | Status |
 |---|---|---|
-| Centred mgf bound `E[e^{tY}] ≤ exp(σ²(e^{tM}−1−tM)/M²)` | `mgf_bernstein_bound` | **proved** |
-| Bennett `(1+x)ln(1+x)−x ≥ x²/(2+2x/3)` | `bennett_aux` | **proved** |
+| Centred mgf bound | `mgf_bernstein_bound` | **proved** |
+| Bennett auxiliary inequality | `bennett_aux` | **proved** |
 | Chernoff + `t`-optimization | `chernoff_of_mgf`, `bernstein_exponent_opt` | **proved** |
 | One-/two-sided Bernstein tails | `bernstein_one_sided`, `bernstein_two_sided` | **proved** |
-| Per-query radius `ε = 1/(2L)`, bound `2B₁`, variance `≤ V₉/L` | hypotheses of `per_query_tail_of_bound_var` | **assumed (conditional)** |
-| Per-query tail `2·exp(−n/(C_B·L))` | conclusion of `per_query_tail_of_bound_var` | **proved (conditionally)** |
-| Variance assembly `Var(T) ≤ V₉/L` | — | **remaining** |
-| Mean identity / uniform bound for concrete `T_{t,c}` | — | **remaining** |
-| Formal query type, `\|Q\| ≤ Qcnt L` (assembly side) | `Noisy5BLUpperConcentration.Qcnt_le` | **proved (assembly module)** |
-| §4.3 uniqueness, §4.4 estimator | — | **remaining** |
+| `E[T] = D_{t,c}(S)/L` | `expect_T_noisy_self` | **proved** |
+| `|T| ≤ α^r ≤ B₁` | `abs_Tstat_le_bernB1` | **proved** |
+| `Var(T) ≤ V₉/L` | `var_Tstat_noisy_le` | **proved** |
+| Per-query tail `2·exp(−n/(C_B·L))` | `per_query_tail_noisy` | **proved** |
+| Simultaneous success without `hper` | `simultaneous_success_of_statistic` | **proved** (with `|Q| ≤ Qcnt L` as hypothesis) |
+| Concrete query type and `|Q| ≤ Qcnt L` | `Query` structure, `Qcnt_le` (assembly) | **partial**: card bound for the concrete query type not formalized |
+| §4.3 uniqueness | — | **remaining** |
+| §4.4 estimator | — | **remaining** |
 
-The 5% noise rate enters only through the audited constants
-`α = 59/56`, `B₁ = α⁹`, `V₉ = 81·α¹⁸` (from the exact channel moments
-`channel_expect_score`, `channel_expect_score_sq`, `M5R_abs_le` in the
-assembly module at exactly `epsilon = 1/20`). This packet changes no
-noise rate and no goal.
+## 3. What remains (exact)
 
-## 2. What remains (exact)
+1. **Concrete query cardinality.** `Query L` is defined (`r`, `c`, injective
+   `t`, `1 ≤ r ≤ 9`), and `simultaneous_success_of_statistic` takes
+   `|Q| ≤ Qcnt L` as a hypothesis. The counting proof
+   `Fintype.card (Query L) ≤ Qcnt L` (patterns `4^r`, offsets at most
+   `L^{r-1}` after fixing `t 0 = 0`) is not yet formalized.
+2. **§4.3 uniqueness.** Order-`≤ 9` one-hot counts determine a length-`L`
+   word up to rotation. Not formalized; this is the largest remaining
+   mathematical formalization.
+3. **§4.4 estimator assembly.** Define the search estimator, prove
+   `Feasible5 L L n δ` for `n ≥ ⌈14000·L·(t + ln L)⌉` via §4.3 and
+   `simultaneous_success_of_statistic`, then `Nstar5 L L δ ≤ n`.
+4. **Runtime.** Any `O(nL)` claim needs a new fast decoder (milestone 2);
+   the audited search decoder is exponential.
 
-1. **Concrete statistic.** Define `T_{t,c}` in the `noisy5Law` model and
-   prove the mean identity `E[T] = D_{t,c}(S)/L`, the uniform bound
-   `|T − E[T]| ≤ 2·B₁`, and the second-moment bound `Var(T) ≤ V₉/L`
-   (covariance counting over overlapping windows plus Cauchy–Schwarz).
-   Only then does `per_query_tail_of_bound_var` discharge `hper` for a
-   concrete query.
-2. **Formal query type** with `|Q| ≤ Qcnt L` wired to `G q r`
-   (the assembly side already has `Qcnt_le`).
-3. **§4.3 uniqueness** (order-`≤ 9` moments determine the word up to
-   rotation) and **§4.4 estimator** with runtime. A selector proof alone
-   does not establish runtime.
+No part of (1)–(4) is claimed proved. In particular this packet does not
+establish feasibility existence, does not evaluate `N*`, and does not
+complete milestone 2 or 3.
 
-## 3. Evidence
+## 4. Evidence
 
-* `lake build AssemblyP1.Noisy5BLTail` — builds cleanly (targeted build
-  only; no new axioms).
-* `lake env lean` `#print axioms` checks for `mgf_bernstein_bound`,
-  `bennett_aux`, `bernstein_one_sided`, `bernstein_two_sided`,
-  `per_query_tail_of_bound_var` — all `[propext, Classical.choice,
+* `lake build AssemblyP1.Noisy5BLTail` and
+  `lake build AssemblyP1.Noisy5BLStatistic` build cleanly (targeted builds
+  only; shared disk nearly full, no full build attempted).
+* `#print axioms` for `expect_T_noisy_self`, `abs_centered_Tstat_le`,
+  `var_Tstat_noisy_le`, `per_query_tail_noisy`,
+  `simultaneous_success_of_statistic`, `mgf_bernstein_bound`, `bennett_aux`,
+  `bernstein_one_sided`, `bernstein_two_sided`,
+  `per_query_tail_of_bound_var`: all `[propext, Classical.choice,
   Quot.sound]`.
-* `python3 docs/research/verify_506_noisy5_bl_upper_tail.py` — exact
-  constant, exponent-identity, and Padé-identity checks pass.
-* `python3 scripts/check-research-docs.py` — documentation integrity
-  checks pass.
+* `python3 docs/research/verify_506_noisy5_bl_upper_tail.py` — 64 exact or
+  labelled-numeric checks pass.
+* `python3 scripts/check-research-docs.py` — documentation integrity checks
+  pass.
+
+## 5. Ledger
+
+- **Question.** Can the three analytic inputs of the `B = L` 5%-noise upper
+  bound for the concrete `T_{t,c}` (mean identity, uniform bound, variance
+  assembly) be kernel-checked, discharging `hper`?
+- **Result.** Yes: `expect_T_noisy_self`, `abs_Tstat_le_bernB1`,
+  `abs_centered_Tstat_le`, `var_Tstat_noisy_le`, `per_query_tail_noisy`, and
+  `simultaneous_success_of_statistic` without `hper`. The concrete query
+  cardinality, §4.3 uniqueness, §4.4 estimator and runtime remain open.
+- **Epistemic class.** Kernel-checked Lean; audited mathematical note for
+  the surrounding argument; exact finite verifier as supplement.
+- **Assumptions.** `B = L` (genome length equals read length), `L ≥ 2`,
+  `0 < δ ≤ 1/8`, `t = log₂(1/δ)`, `r ≤ 9`, distinct offsets; the existing
+  repository 5% channel and `eventProb` model.
+- **Evidence.** The two Lean modules and their `#print axioms` lines; the
+  verifier's 64 checks; the targeted builds.
+- **Failed approaches.** Full dependent-type rewriting of `noisy5Law` at an
+  arbitrary length `L` failed; the mixture identity was stated and proved at
+  the genome's own length (`noisy5Law_eq_avg_self`) and the mean/variance
+  reductions were carried out there instead.
+- **Recommended next packet.** Formalize `Fintype.card (Query L) ≤ Qcnt L`,
+  then §4.3 uniqueness; §4.4 estimator and runtime follow.
+- **Branch and commit.** `research/506-s49-leanbl3-20261212`; see branch
+  history (signed commits, pushed; no merge into `main` or `optimal-noisy`).
