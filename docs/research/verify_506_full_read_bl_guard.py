@@ -114,6 +114,16 @@ def max_frac_dist(E):
     return max(abs(v - round_frac(v)) for v in E.values())
 
 
+def margin_to_boundary(vals):
+    """Minimum distance of a nonnegative value from the nearest half-integer."""
+    out = None
+    for v in vals:
+        f = v - math.floor(v)
+        d = min(abs(f - Fraction(1, 2)), abs(f + Fraction(1, 2)))
+        out = d if out is None else min(out, d)
+    return out
+
+
 def frac_of(s):
     return Fraction(s)
 
@@ -284,20 +294,35 @@ for letter, ln in runs:
     classes.append((pos, ln))
     pos += ln
 E_acag = Counter()
-Qexp = None
 W_grid = L_C // 16
 xjs = [j * W_grid for j in range(L_C) if j * W_grid < L_C - m8]
 lags = [m8 + x for x in xjs]
 Qexp = [Fraction(0) for _ in lags]
+Qdist = [Counter() for _ in lags]
 for d0, mult in classes:
     R = delete_block(S_acag, d0, 1)
     for w, v in cyc_counts(R, 9).items():
         E_acag[w] += Fraction(mult * v, hC)
     for j, d in enumerate(lags):
-        Qexp[j] += Fraction(mult, hC) * pair_count(R, d, "G", "C")
+        q = pair_count(R, d, "G", "C")
+        Qexp[j] += Fraction(mult, hC) * q
+        Qdist[j][q] += Fraction(mult, hC)
 DT = cyc_counts(T_acag, 9)
 check(rounded(E_acag) == DT,
       "ACAG: rounded deletion mixture is D(T) (max frac dist %.4f)" % float(max_frac_dist(E_acag)))
+n0_C = max(Fraction(10 ** 14), Fraction(2 ** 27) * L_C * L_C * alpha ** 18)
+spec_margin = margin_to_boundary(E_acag.values())
+spec_cheb = Fraction(2 ** 18) * L_C * L_C * alpha ** 18 / (n0_C * spec_margin * spec_margin)
+check(spec_margin == Fraction(801, 3202)
+      and spec_cheb == Fraction(2563201, 82124928) and spec_cheb <= Fraction(1, 32),
+      "ACAG spectrum concentration by Chebyshev, not Theorem 2.3: exact margin %s = %.5f, "
+      "union %.6f <= 1/32" % (spec_margin, float(spec_margin), float(spec_cheb)))
+dev_acag = max(abs(E_acag[w] - DT[w]) for w in set(E_acag) | set(DT))
+check(dev_acag > Fraction(162, hC),
+      "Theorem 2.2 is FALSE on the ACAG witness: max deviation %.5f > 162/1601 = %.5f"
+      % (float(dev_acag), float(Fraction(162, hC))))
+check(1001 < hC - 9,
+      "ACAG witness run R=1001 is outside the repaired hypothesis R >= h-9 = 1592")
 Dhat = rounded(E_acag)
 m2 = Dhat["C" * 9] + 8
 m4 = Dhat["G" * 9] + 8
@@ -330,6 +355,30 @@ check(all(b >= m8 for b in (m2, m4)) and m8 <= a_run <= SA - m8,
 best = min((sum(abs(x - y) for x, y in zip(Vsplit(s), Qround)), s)
            for s in range(m8, SA - m8 + 1) if s != a_run)
 check(best[0] > 0, "nearest competing split s=%d has L1 distance %d" % (best[1], best[0]))
+
+# Pair concentration at the TRUE margins, with the exact variance of E[T|R].
+pair_margins = [margin_to_boundary([v]) for v in Qexp]
+pair_margin = min(pair_margins)
+check(pair_margin == Fraction(401, 3202),
+      "ACAG pair: true minimum margin %s = %.5f < 1/2 (the written 1/2 step is too coarse)"
+      % (pair_margin, float(pair_margin)))
+varf = [sum(cnt * (q - Qexp[j]) ** 2 for q, cnt in Qdist[j].items())
+        for j in range(len(lags))]
+max_varf = max(varf)
+check(max_varf == Fraction(600600, 2563201) and max_varf <= Fraction(2344, 10000),
+      "E[T|R] is NOT constant at h = L+1: max_lag Var(E[T|R]) = %s = %.5f <= 0.2344"
+      % (max_varf, float(max_varf)))
+bb = 2 * L_C * alpha ** 2
+expos = []
+for j in range(len(lags)):
+    v = 3 * L_C * alpha ** 4 + varf[j]
+    eps = pair_margins[j]
+    expos.append(n0_C * eps * eps / (2 * v + Fraction(2, 3) * bb * eps))
+min_expo = min(expos)
+check(min_expo >= Fraction(11, 10) * 10 ** 9,
+      "ACAG pair Bernstein exponent at n >= n0 is >= 1.1e9 (exact min %.1f)" % float(min_expo))
+check(min_expo >= 100 and 34 * Fraction(1, 2) ** 100 <= Fraction(1, 32),
+      "ACAG pair union bound 34 exp(-exponent) <= 34 2^-100 <= 1/32")
 
 # ---------------------------------------------------------------- [F]
 print("== [F] concentration and tail arithmetic ==")
