@@ -329,9 +329,12 @@ has promise constant `C0'(L) = 2 C0(L)` with
 `C0(L) >= c L^2 (961/196)^L → ∞` (its Prop. 3.3, audited). Its work
 constant likewise diverges: the `D = 4^L`-window verifier evaluates
 the `D`-by-`D` channel tensor, costing `O(D^2 L)` (`short-read-long-genome-506.md`
-Sec. 3.3), so at `n = 4D` (where `D <= n/4` is tight and the guard
-`U >= 64K` holds for large `L`) the ratio `work/(nL)` is at least
-`D^2 L/(4 D L) = D/4 → ∞`. The earlier displayed chain
+Sec. 3.3), so at `n = 4D` the ratio `work/(nL)` is at least
+`D^2 L/(4 D L) = D/4 → ∞`. At `n = 4D` the guard `D <= n/4` holds with
+equality and `U >= 64K` for all large `L`, since
+`U^4 ~ 4^{L+1} L/(C_U u)` grows like `4^L` while `(64K)^4` grows like
+`V^{2L}` with `4 > V^2`; on a dense truth `h <= U` the verifier is
+reached, so this is a guard-passing input. The earlier displayed chain
 `4^L/(C_U 64^4 K^4 u) >= (4/V^2)^L/(C_U 64^4 L^4 u)` is not a valid
 lower bound on `D/(nL)`: `K >= L V^{L/2}` is a *lower* bound, the
 valid upper bound is `K <= 2L V^{L/2}` (since `K = ceil(L V^{L/2})`),

@@ -83,6 +83,14 @@ it carries. The `(g,c)` part is the **shared core** and every tag carries it.
 short-read branch) is deliberately **not** in the set; Sec. 3.3 proves why
 it cannot be.
 
+Payloads (source facts, from the cited notes): `R1`/`R2-A`-`R2-D` carry the
+block index `b*`, `J`, `m_A`, `m'`, the majorities `M_1..M_J`, the cluster
+assignment of the first `m_A` `A`-reads, and the `m'` simulated reads;
+`ACAG` carries `(L, m_2, m_4, S_A, s*, (qhat_j))`; `ALIGN` carries the
+estimated `k_s`-mer spectrum `D_hat`; `NP` carries `(h*, V, c_0, a)`;
+`EULER` carries the estimated `k_s`-mer spectrum; `STRUCT` carries `(g,c)`
+only.
+
 ### 2.2 Definition of `VERIFY_u`
 
 `VERIFY_u(C, Y_1..Y_n, L)`, for an integer `u >= 3`, is the following fixed
