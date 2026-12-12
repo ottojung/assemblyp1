@@ -427,11 +427,12 @@ def check_full_read_wrapper():
 def check_failed_overlap_lag_test():
     alternating = "AC" * 200 + "A"
     examples = (
-        ("AC" + "A" * 398, 3, 1),
-        (alternating[-2:] + alternating[:-2], 4, 2),
+        ("AC" + "A" * 398, 3, 1, 1),
+        (alternating[-2:] + alternating[:-2], 4, 2, 2),
+        ("AAC" + "A" * 397, 5, 2, 1),
     )
     checks = 0
-    for candidate, degree, failed_shift in examples:
+    for candidate, degree, failed_shift, expected_lag in examples:
         length = len(candidate)
         marker = candidate[:degree]
         offsets = tuple(range(degree))
@@ -447,6 +448,7 @@ def check_failed_overlap_lag_test():
             t for t in range(1, len(suffix) + 1)
             if len(suffix) % t == 0 and suffix == suffix[:t] * (len(suffix) // t)
         )
+        assert lag == expected_lag
         motif = suffix[:lag]
         short = length - lag
         long = length + lag
