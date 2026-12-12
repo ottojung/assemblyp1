@@ -4,9 +4,10 @@ Status: **research note, new result, not an audit; repaired after independent
 audit.** Re-audited at `37e84131`
 (`docs/research/full-read-bl-anchor-reaudit-506.md`): all four repairs and
 Corollary V.1 (the tag-11 slice (P-sound)) are correct, and `B > L` stays open.
-The §5.2 decomposition `OPEN = A_dag u SUPERLIN u RES` is false as an equality
-and holds only as an inclusion; the exact identity is
-`OPEN = RES u (A_dag \ COVER) u (SUPERLIN \ COVER)`. Full (P-sound) at
+It found the §5.2 decomposition `OPEN = A_dag u SUPERLIN u RES` false as an
+equality (it holds only as an inclusion); §5.2 and the summaries now state the
+exact identity `OPEN = RES u (A_dag \ COVER) u (SUPERLIN \ COVER)` and the
+inclusion. Full (P-sound) at
 `|S| > L` and `O(nL)` on `RES` remain open. Session 49, 2026-12-12, branch `research/506-s49-anchfix-20261212`,
 based on `origin/optimal-noisy` at `bb8baed`; this revision repairs the audit
 at `2ad6943d` (`docs/research/full-read-bl-anchor-audit-506.md`) of the note at
@@ -115,8 +116,9 @@ through `K`. `N*(L,L,delta)` satisfies
   Corollary V.1 (`C_0 = 3x10^13`). Verifier acceptance is not soundness
   (`VERIFY_u` assumes none); full `(P-sound)` for truths `|S| > L` is open.
 - **Map and fastest methods (§5, assembled).** The `O(nL)`-open class is
-  `OPEN_{O(nL)} = H_10 \ [(H_V union H_ACAG^bal) union NP1-home]`, decomposed
-  as `A_dag union SUPERLIN union RES` (not disjoint): `A_dag` is slice-only,
+  `OPEN_{O(nL)} = H_10 \ [(H_V union H_ACAG^bal) union NP1-home]`, which is
+  exactly `RES union (A_dag \ COVER) union (SUPERLIN \ COVER)` and is
+  contained in (not equal to) `A_dag union SUPERLIN union RES`: `A_dag` is slice-only,
   `SUPERLIN = SING union C2odd union C3neq union REFL` is decoded only at
   `O(nL log L)` or `O(nL log L + L^9)`, and `RES` is the
   uncovered-by-any-proved-decoder residual (the old formula (O)). Fastest
@@ -410,13 +412,18 @@ RES(L)           = H_10 \ [ COVER_{O(nL)}(L) u SUPERLIN(L) u A_dag(L) ].
 `SING` = {a letter of multiplicity 1}, `C2odd`/`C3neq` the pair-list count
 classes, `REFL` the reflection-mate family, `A_dag` of §2. `RES(L)` is the
 **uncovered-by-any-proved-decoder residual** (the old formula (O)), not the
-exact remaining open class of `X10'`. Set algebra gives the union
+exact remaining open class of `X10'`. Since `A_dag` and `SUPERLIN` are
+subsets of `H_10`, set algebra gives the exact identity and the cover
 
 ```
-OPEN_{O(nL)}(L) = A_dag(L) u SUPERLIN(L) u RES(L)        (not claimed disjoint)
+OPEN_{O(nL)}(L) = RES(L) u (A_dag(L) \ COVER_{O(nL)}(L)) u (SUPERLIN(L) \ COVER_{O(nL)}(L)),
+OPEN_{O(nL)}(L) subseteq A_dag(L) u SUPERLIN(L) u RES(L).
 ```
 
-which separates the pieces:
+The cover is not an equality: `A_dag` and `SUPERLIN` are not disjoint from
+`COVER_{O(nL)}` (the re-audit `full-read-bl-anchor-reaudit-506.md` §3.2
+gives an `L = 400` word in `A_dag cap H_V`). An earlier revision stated the
+cover as an equality; that was wrong. The pieces separate as follows:
 
 - `SUPERLIN(L)` is decoded only in `O(nL log L)`, or
   `O(nL log L + L^9)` for `REFL` (pair-list rows, `h`-correct, no verified
@@ -579,7 +586,8 @@ default `A^L` is an abstention).
   admission, primitivity loss subtracted), an explicit `U2(400)` member
   (first `O(nL)` step inside `U2`), empty past `4^9`. Anchor-less routing
   proved: total-1 near-periodic (folding) and reflection mates (pair-list
-  (d)); the rest is `OPEN_{O(nL)} = A_dag union SUPERLIN union RES`.
+  (d)); the rest is `OPEN_{O(nL)} = RES union (A_dag \ COVER) union
+  (SUPERLIN \ COVER)`, contained in `A_dag union SUPERLIN union RES`.
   Fastest general proved: exponential yardstick (unconditional) / Theorem C
   (conditional on `(H-List)`).
 - **Epistemic class.** Analytical research note with finite exact
