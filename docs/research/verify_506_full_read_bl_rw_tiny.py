@@ -14,8 +14,11 @@ from itertools import combinations
 
 # --------------------------------------------------------------------------
 # [A] Parameter identities for the total-sum argument (finite sample range;
-# the identities Q_S=Q_L+1, R_S=R_L and L1=Q_L*e+beta are proved in the note
-# for all parameters, checked here for a sample range by exact integers).
+# the identities Q_S=Q_L+1, R_S=R_L and the two-case identity
+# L1-Q_L*e = beta if beta>=1, = e if beta=0 are proved in the note for all
+# parameters, checked here for a sample range by exact integers.  Audit
+# repair R-A: the shipped print claimed "L1=Q_L*e+beta" unconditionally,
+# which is false at beta=0 (see [A0] below).
 for L1 in range(2, 41):
     for e in range(1, L1):
         h1 = L1 + e
@@ -27,14 +30,36 @@ for L1 in range(2, 41):
             QS, RS = divmod(h - 1, g0)
             assert QS == QL + 1 and RS == RL, (L1, e, d, QL, RL, QS, RS)
             alpha, beta = divmod(L1, e)
-            # beta = L1 mod e; RL = d*beta-1 if beta>=1, else g0-1.
+            # beta = L1 mod e; RL = d*beta-1 if beta>=1, else g0-1=d*e-1.
             if beta >= 1:
                 assert (QL, RL) == (alpha, d * beta - 1), (L1, e, d)
-                assert QL * e + beta == L1
+                assert L1 - QL * e == beta  # equivalently QL*e+beta == L1
             else:
-                assert e == 1 and RL == g0 - 1  # beta=0 iff e=1 (gcd(L1,e)=1)
-print("[ok] [A] total-sum parameter identities Q_S=Q_L+1, R_S=R_L, "
-      "L1=Q_L*e+beta (sample range L1<=40; all-parameter proof in note)")
+                # beta=0 iff e=1 (gcd(L1,e)=gcd(L1,h1)=1); then
+                # Q_L=alpha-1, R_L=d*e-1 and the correct coefficient is e,
+                # i.e. L1-Q_L*e=e (repair R-A; was not asserted before).
+                assert e == 1 and QL == alpha - 1 and RL == g0 - 1, (L1, e, d)
+                assert L1 - QL * e == e
+print("[ok] [A] total-sum parameter identities Q_S=Q_L+1, R_S=R_L; "
+      "beta>=1: Q_L=alpha, R_L=d*beta-1, L1-Q_L*e=beta; "
+      "beta=0 (iff e=1): Q_L=alpha-1, R_L=d*e-1, L1-Q_L*e=e "
+      "(sample range L1<=40; all-parameter proof in note)")
+
+# [A0] Repair R-A counterexample to the shipped unconditional label
+# "L1=Q_L*e+beta": (L1,e,d)=(3,1,5) gives Q_L=2, beta=0, so
+# Q_L*e+beta=2 != 3=L1, while Q_L*e+e=3 (exact integers).
+_L1, _e, _d = 3, 1, 5
+_L, _g0 = _d * _L1, _d * _e
+_QL, _RL = divmod(_L - 1, _g0)
+_alpha, _beta = divmod(_L1, _e)
+assert (_L, _g0, _QL, _RL, _alpha, _beta) == (15, 5, 2, 4, 3, 0)
+assert _QL * _e + _beta != _L1 and _L1 - _QL * _e == _e
+print(f"    NUMERIC-INT shipped-[A] label counterexample: L1=3 e=1 d=5 gives "
+      f"L=15 g0=5 Q_L=2 R_L=4 alpha=3 beta=0, Q_L*e+beta=2 != L1=3 "
+      f"(correct: Q_L*e+e=3) (exact)")
+print("[ok] [A0] shipped [A] print identity 'L1=Q_L*e+beta' is false for "
+      "beta=0; the note's Lemma TS proof itself uses the correct "
+      "coefficient beta resp. e (repair R-A)")
 
 # e=1 deduction, as exact matrix algebra on a concrete k vector:
 # S1 = e*k k^T and sum_{1}^{R} B_r = beta*k k^T - diag(k) with R=d-1, beta=0
@@ -121,6 +146,43 @@ for (B, L1, h1) in [((0, 1, 2, 3), 3, 5), ((0, 0, 1, 2), 2, 3), ((0, 1, 1, 2, 3)
           f"Delta=0 all s, same-lag equal, period-g0 holds, period d (exact)")
 print("[ok] [B] periodic pairs satisfy all-zero/same-lag/period-g0 and are "
       "non-primitive (exact finite instances)")
+
+# [B-edge] Repair R-E1: without the scope hypothesis L<h<2L (hence L1>=2),
+# "e=1 & all-zero => g non-primitive" is false at L1=1: L=2, h=4 (h=2L),
+# d=2, e=1, g=(0,1) primitive, S=(0,1,0,1) of period 2, order-1 equal,
+# Delta all-zero (only s=1).  Theorem E1 must state L<h<2L explicitly.
+_ge, _Se = (0, 1), (0, 1, 0, 1)
+assert (len(_ge), len(_Se)) == (2, 4) and gcd(len(_ge), len(_Se)) == 2
+assert period_of(_ge) is None and period_of(_Se) == 2
+assert delta_all_zero(_Se, _ge) and same_lag_equal(_Se, _ge)
+for _a in range(4):
+    assert Fraction(_Se.count(_a), len(_Se)) == Fraction(_ge.count(_a), len(_ge))
+print(f"    NUMERIC-INT edge L1=1: L=2 h=4 d=2 e=1 g={_ge} primitive, "
+      f"S={_Se} period 2, order-1 equal, Delta all-zero (exact)")
+print("[ok] [B-edge] unqualified 'e=1 => g non-primitive' is false at L1=1 "
+      "(h=2L, outside L<h<2L); Theorem E1 needs the explicit hypothesis "
+      "L<h<2L (hence L1>=2) -- repair R-E1")
+
+# [QP] Repair R-QP: a Q^aP template pair need not have primitive g, so the
+# block-template corollary must cite Theorem E1's period-M intermediate
+# conclusion (plus order-1 equality derived from all-zero Delta by
+# same-lag row sums), not only its primitivity contradiction.
+# Example: M=3, a=2, Q=(0,1,0), P=(1,0,1) != Q, g=Q^(a-1)P=(0,1,0,1,0,1)
+# has smallest period 2 (non-primitive); S=Q^aP is primitive.  Parameters
+# are d=M=3, L1=a=2, h1=a+1=3, e=1, so period-M would force P=Q.
+_Qb, _Pb, _ab, _Mb = (0, 1, 0), (1, 0, 1), 2, 3
+_gq = _Qb * (_ab - 1) + _Pb
+_Sq = _Qb * _ab + _Pb
+assert _Pb != _Qb and len(_Qb) == _Mb
+assert (len(_gq), len(_Sq)) == (6, 9) and gcd(len(_gq), len(_Sq)) == _Mb
+assert period_of(_gq) == 2 and period_of(_Sq) is None
+print(f"    NUMERIC-INT block-template example: M=3 a=2 Q={_Qb} P={_Pb} "
+      f"g={_gq} smallest period 2 (non-primitive), S={_Sq} primitive; "
+      f"period-M conclusion would force P=Q (exact)")
+print("[ok] [QP] a Q^aP template pair need not have primitive g (parameters "
+      "d=M, L1=a, h1=a+1, e=1); the corollary must cite Theorem E1's "
+      "period-M intermediate conclusion (plus order-1 derived from "
+      "all-zero via same-lag row sums), not only primitivity -- repair R-QP")
 
 # --------------------------------------------------------------------------
 # [C] Binary exhaustive filter: g alone, lag counts divisible by L1 for all
@@ -249,5 +311,21 @@ assert feat_sufficient(4, 5, 20) is True
 assert feat_sufficient(4, 100000, 400000) is False
 print("[ok] [E] (iii) constants: 35*6125=214375, T_Bmax formula, sufficient "
       "condition d/(214375*T_B*L1)>=1e-9 exact on samples (proof in note)")
+
+# --------------------------------------------------------------------------
+# [F] Repair R-F1: the interval [98/(225L), 1/(250 sqrt L)) supplied by
+# (I-W) and R_W is Omega(1/L) and O(1/sqrt L), not Theta(1/L).  Exact
+# family: L=t^2, value 1/(300t) lies in the interval and its ratio to
+# 1/L is t/300, unbounded as t grows (checked exactly for t below).
+for _t in (20000, 30000):
+    _L = _t * _t
+    _lo, _hi, _val = Fraction(98, 225 * _L), Fraction(1, 250 * _t), Fraction(1, 300 * _t)
+    assert _lo < _val < _hi
+    assert _val / Fraction(1, _L) == Fraction(_t, 300)
+    print(f"    NUMERIC-INT F1 interval: L={_L} (t={_t}) 1/(300t) in "
+          f"[98/(225L),1/(250t)), ratio to 1/L = {_t}/300 (exact Fraction)")
+print("[ok] [F] interval [98/(225L),1/(250 sqrt L)) is not Theta(1/L): "
+      "1/(300 sqrt L) lies in it for large L with ratio sqrt(L)/300 "
+      "unbounded -- repair R-F1 (only Omega(1/L) and O(1/sqrt L) proved)")
 
 print("OK: all R_W^tiny checks passed")
