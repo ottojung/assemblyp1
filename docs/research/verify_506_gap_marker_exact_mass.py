@@ -359,7 +359,7 @@ def check_full_read_wrapper():
             groups = exponent + 2
             threshold = 2**24 * length * (confidence + logarithm)
             assert threshold // 3 >= 14000 * length * (exponent + 14)
-            assert threshold // 3 >= 14000 * length * (exponent + logarithm)
+            assert threshold // 3 >= 24000 * length * (exponent + logarithm)
             assert threshold // 3 >= groups
             for truth_length in (length, length + 1, 2 * length, 10 * length):
                 sufficient = 2**44 * truth_length**4 // length * confidence
@@ -385,6 +385,12 @@ def check_full_read_wrapper():
     assert eligible(one_marker, 25, (0,), "C") == one_marker
     assert Fraction(doubled.count("C"), len(doubled)) == Fraction(1, len(one_marker))
     assert doubled[10] != one_marker[10]
+
+    block_candidate = "A" * 1000 + "C" * 200 + "A" * 200 + "G" * 200
+    block_truth = "A" + block_candidate
+    assert window_spectrum(block_candidate, 2)["AC"] == 1
+    assert window_spectrum(block_truth, 2)["AC"] == 1
+    assert Fraction(1, len(block_truth)) != Fraction(1, len(block_candidate))
 
     # One exact specimen for each case of the R1 coverage proof.
     short_runs = de_bruijn("ACG", 8)
@@ -415,7 +421,7 @@ def check_full_read_wrapper():
         ):
             good_phases += 1
     assert good_phases >= len(short_runs) - 36
-    return checks + 5
+    return checks + 6
 
 
 def check_failed_overlap_lag_test():
