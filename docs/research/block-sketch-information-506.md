@@ -229,6 +229,44 @@ largest mean under any alternative. Hoeffding and a union bound
 over lags give error at most $2^{-t}$ with
 $O((L/k)(t+\ln L))$ blocks.
 
+### Adaptive bit budgets at fixed confidence
+
+The same bit construction lets a block test any group of at most $b$
+lags. Apply the [halving schedule](short-sketch-information-506.md#6-one-bit-upper-bounds-on-the-two-defect-family)
+until at most $b$ candidates remain. In round $r$, partition the remaining
+$m_r=\lceil M/2^r\rceil$ candidates into groups of size at most $b$.
+Test each group on $\lceil C(L/k)(t+r+1)\rceil$ fresh blocks, using one
+bit per lag in that group. Each individual test has error at most
+$p_r=2^{-t}/(8\cdot2^r)$. Conditional on survival of the true lag into
+the round, it is rejected with probability at most $p_r$. Markov's
+inequality bounds the chance that at least $\lceil m_r/2\rceil$ false
+lags are accepted by $2p_r$. This needs no independence among lag
+tests within a group. Keep $\lceil m_r/2\rceil$ candidates, preferring
+accepted lags. In the final group test with per-lag error
+$2^{-t}/(4b)$. The total loss probability is at most $2^{-t}$.
+
+While $m_r>b$, there are at most $2m_r/b$ groups. The geometric sum
+over rounds, including the final group, uses
+$O((L/k)[(L/b)t+\ln(b+1)])$ blocks for $1\le b\le M$.
+The ceilings fit this bound because $k\le c_0L$ and $t\ge3$.
+Thus at fixed $t$ one can use $O(L\ln L)$ rows and
+$b=O(L/\ln L)$ bits per block.
+
+For the converse at fixed $t$ and row cap $n=O(L\ln L)$, take equal
+block sizes $k=o(L/\ln L)$. Put
+$\bar b=\mathbb E_{\rm ref}\sum_j k b_j/n$, including unused rows with
+zero budget. The remainder $kn$ is $o(L^2)$, and the adaptive
+lower bound gives $\mathbb E_{\rm ref}\sum_j k H(L,k,b_j)/n
+\ge cL/\ln L$. Since $H(L,k,b)\le b+h(b)/k$, concavity gives
+$\bar b+h(\bar b)/k\ge cL/\ln L$. For sufficiently small fixed $a>0$,
+substituting $b_0=a(L/\ln L)\min\{1,k/\ln\ln L\}$ in the left side
+gives a value below $cL/\ln L$: indeed
+$\ln(eL/b_0)=O(\ln\ln L)$ uniformly for $k\ge1$, and the resulting
+bound has coefficient $O(a)$ for large $L$. The left side is increasing,
+so $\bar b\ge b_0$. This matches the adaptive bit order
+$L/\ln L$ when $k$ is at least a fixed multiple of $\ln\ln L$ and still
+$o(L/\ln L)$.
+
 ## Reproducible checks
 
 Run [the finite verifier](verify_506_block_sketch.py) with Python 3.
