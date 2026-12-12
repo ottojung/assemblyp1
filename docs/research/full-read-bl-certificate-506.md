@@ -3,7 +3,15 @@
 Status: **research note, attempted discharge of `X10'`, session 49,
 2026-12-12, branch `research/506-s49-blcert-20261212`, base
 `origin/optimal-noisy` at `4bd54f36` (newest tip, pulled first).** It is
-**not independently audited**. It proves the **soundness half** of `X10'`
+**independently audited in `full-read-bl-certificate-audit-506.md`
+(`1e9d129`): PASS with repairs, no central claim false.** The
+`(P-sound)` half via `G*` (absolute `C0 = 2^42`), the per-truth TV
+separation and the `G*`-only completeness obstruction PASS; the
+`(GUARD_BL)` equivalence needs repairs (`C_G` comes from the `X5(3)` upper
+side; direction (b) has a fixed-candidate gap for the data-dependent
+candidate); the verifier's block-D `ln` bracket reverses below 1 (claims
+still hold); Theorem 7.1's short-read `C0 = 2^4096` is proved only for
+`L < 400`. It proves the **soundness half** of `X10'`
 for the dense certificate branch `G*` with absolute `C0 = 2^42`
 (Theorem 3.3), proves that the per-truth `N*` threshold defeats the
 total-variation coupling that refutes the older Definition-3.1 interface
