@@ -333,6 +333,25 @@ async function browserChecks(base, driverUrl) {
     return null
   }
 
+  function presenterNote() {
+    return sh(String.raw`
+      const counter = document.querySelector('[aria-label="Slide number"]')
+      const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
+      const note = document.querySelector('.slidev-note')
+      if (!match || !note?.getClientRects().length) return null
+      const text = note.innerText.trim()
+      if (!text || /^No notes\b/.test(text)) return null
+      return { current: Number(match[1]), total: Number(match[2]), text }
+    `)
+  }
+
+  function waitForPresenterNote(slide, acceptsText) {
+    return waitFor(async () => {
+      const note = await presenterNote()
+      return note?.current === slide && acceptsText(note.text) ? note : null
+    }, 5000)
+  }
+
   async function checkPreview() {
     const basePath = new URL(base).pathname
     if (basePath === '/') throw new Error('Slidev preview must run under a non-root base path')
@@ -511,30 +530,28 @@ async function browserChecks(base, driverUrl) {
       const ptitle = await sh('return document.title')
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
       if (label === 'biologists') {
-        const firstNote = await visibleNote()
+        // Slidev renders no slide counter on the cover.
+        const firstNote = await waitFor(visibleNote, 5000)
         check('deck biologists: first speaker note is visible in presenter mode', Boolean(firstNote))
-        await goto(`${base}${path}#/presenter/2`, 1600)
-        const secondNote = await visibleNote()
-        check('deck biologists: second speaker note is visible and distinct', Boolean(secondNote && secondNote !== firstNote))
-        await sh(`location.reload(); true`)
-        await sleep(2600)
-        check('deck biologists: presenter deep link retains its note after reload', Boolean(secondNote && await visibleNote() === secondNote))
+        await goto(`${base}${path}#/presenter/2`, 0)
+        const secondNote = await waitForPresenterNote(2, text => text !== firstNote)
+        check('deck biologists: second speaker note is visible and distinct', Boolean(secondNote))
+        await call('POST', `/session/${sid}/refresh`, {})
+        check('deck biologists: presenter deep link retains its note after reload',
+          Boolean(secondNote && await waitForPresenterNote(2, text => text === secondNote.text)))
 
-        const slideNumber = () => sh(String.raw`
-          const counter = document.querySelector('[aria-label="Slide number"]')
-          const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
-          return match ? { current: Number(match[1]), total: Number(match[2]) } : null
-        `)
-        const counter = await slideNumber()
-        const validCounter = counter?.current === 2 && counter.total >= 2
-        check('deck biologists: presenter exposes the deck length', validCounter, JSON.stringify(counter))
+        const total = secondNote?.total
+        const validCounter = Number.isSafeInteger(total) && total >= 2
+        check('deck biologists: presenter exposes the deck length', validCounter, String(total))
         const missingNotes = []
-        for (let slide = 3; validCounter && slide <= counter.total; slide += 1) {
-          await goto(`${base}${path}#/presenter/${slide}`, 1600)
-          const position = await slideNumber()
-          if (position?.current !== slide || !await visibleNote()) missingNotes.push(slide)
+        let previousNote = secondNote?.text
+        for (let slide = 3; validCounter && slide <= total; slide += 1) {
+          await goto(`${base}${path}#/presenter/${slide}`, 0)
+          const note = await waitForPresenterNote(slide, text => text !== previousNote)
+          if (note) previousNote = note.text
+          else missingNotes.push(slide)
         }
-        check('deck biologists: remaining slides have visible speaker notes',
+        check('deck biologists: remaining slides show a changed speaker note',
           validCounter && missingNotes.length === 0,
           missingNotes.length ? `slides ${missingNotes.join(', ')}` : '')
       }
