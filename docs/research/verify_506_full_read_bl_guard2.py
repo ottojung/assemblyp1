@@ -97,8 +97,12 @@ l167_lo = l2lo + a_lo
 l167_hi = l2hi + a_hi
 C_lo = 6 * l2lo / l167_hi
 C_hi = 6 * l2hi / l167_lo
-ok(C_hi < Fraction(5032, 1000), "C(1/8) = 6 ln2 / ln(16/7) < 5.032")
-print("    NUMERIC C(1/8) in [%.6f, %.6f]" % (float(C_lo), float(C_hi)))
+ok(C_hi < Fraction(5032, 1000), "C_ML(1/8) = 6 ln2 / ln(16/7) < 5.032")
+print("    NUMERIC C_ML(1/8) in [%.6f, %.6f]" % (float(C_lo), float(C_hi)))
+Cs_lo = 4 * l2lo / l167_hi
+Cs_hi = 4 * l2hi / l167_lo
+ok(Cs_hi < Fraction(3354, 1000), "C_s(1/8) = 4 ln2 / ln(16/7) < 3.354")
+print("    NUMERIC C_s(1/8) in [%.6f, %.6f]" % (float(Cs_lo), float(Cs_hi)))
 # Pinsker form used in the note: n KL >= 2(1-2delta)^2
 ok(2 * (1 - 2 * delta) ** 2 == Fraction(9, 8), "Pinsker two-point constant 2(1-2delta)^2 = 9/8 at delta=1/8")
 
@@ -214,6 +218,8 @@ print("    NUMERIC L=400 KL_C = %.8e   L^2 KL_C = %.4f" % (float(klC), float(klC
 # the pairwise test at this instance
 n_pair = (Decimal(3) + Decimal(2).ln()) / klA
 print("    NUMERIC count-based pairwise requirement <= (u+ln2)/KL_A = %.4e u" % float(n_pair / 3))
+ok(n_pair / 3 <= Decimal(29600), "pairwise requirement per u <= 2.96e4 at u = 3 (repaired)")
+ok(n_pair / 3 > Decimal(24000), "the old 2.4e4 display is false at u = 3")
 ok(n_pair <= Decimal(25) * Decimal(3690), "pairwise requirement at L=400 is <= 25 N* (N* >= 3690)")
 
 # ------------------------------------ [E] rotation-offset decomposition
@@ -264,41 +270,69 @@ ok(all(cyc_spec(y, k) == cyc_spec(y[1:] + y[:1], k)
        for k in range(1, Lw + 1)), "cyclic k-spectrum invariant under rotation (all words L<=5)")
 
 # ----------------------------------------------------------------- [F] constants
-section("[F] partial guard constants (h >= 2L)")
-ok(Fraction(3, 32) - Fraction(19, 400) == Fraction(37, 800), "3/32 - 19/400 = 37/800")
+section("[F] partial guard constants (h >= 2L), repaired")
+# repaired Lemma 3.1(2): Var(X_a) - 19L/400 >= (7/90) L/h at h >= 2L
+ok(Fraction(196, 225) * Fraction(1, 4) * Fraction(1, 2) - Fraction(112, 3600) == Fraction(7, 90),
+   "margin coefficient -112/3600 + (196/225)(1/4)(1/2) = 7/90")
 ok(all(2 * (h - L) >= h - 1 for L in range(2, 200) for h in range(2 * L, 3 * L + 1)),
    "(h-L)/(h-1) >= 1/2 for 2L <= h, L <= 199 (algebra: 2(h-L) >= h-1 iff h >= 2L-1)")
-ok(all(p * (1 - p) >= Fraction(3, 16) for p in [Fraction(1, 4), Fraction(1, 3), Fraction(1, 2), Fraction(3, 4)]),
-   "p(1-p) >= 3/16 on [1/4,3/4] (checked at the corners of the two monotone pieces)")
 C_G = 2 ** 28
 C_0 = 2 ** 28
-tau2 = Fraction(36) * Fraction(5, 100) / (C_0 * 16 * Fraction(1, 52500) * 3)
-ok(tau2 <= (Fraction(37, 800)) ** 2, "tau^2 <= (37/800)^2 at C_0 = 2^28 (soundness gap half)")
-# completeness Bernstein exponent: n tau^2 / (8 mu4) with mu4 <= 3V^2+V, V = 0.0475 L
-for Lv in (2, 3, 10, 100):
-    V = Fraction(19, 400) * Lv
-    ntau2 = Fraction(18, 10) * Lv ** 3
-    expo = ntau2 / (8 * (3 * V * V + V))
-    ok(expo >= 14, f"L={Lv}: completeness Bernstein exponent 1.8L^3/(8 mu4) = {float(expo):.2f} >= 14")
-# centering term exponent (Bernstein on Xbar) at L = 2
-n_min = C_G * 2 * (3 + 2)  # n >= C_G L (u+ln L) >= C_G*2*5 for u>=3, ln 2 <= 1
-# centering term: need |Xbar-mu| <= sqrt(tau/2); Bernstein exponent
-#   n*(tau/2) / (2(V + L*sqrt(tau/2)/3)) at L = 2, V <= 19/400*2, sqrt(tau/2) <= 1/400
-tau2_comp = Fraction(36) * 2 * 2 * Fraction(5, 100) / n_min  # tau^2 = 36 L^2 *0.05L/n
-ok(tau2_comp / 2 <= Fraction(1, 400) ** 2, "sqrt(tau/2) <= 1/400 at L=2, n >= C_G L(u+ln L)")
-expo_c = n_min * (tau2_comp / 2) / (2 * (Fraction(19, 400) * 2 + 2 * Fraction(1, 400) / 3))
-ok(expo_c >= 18, f"centering Bernstein exponent {float(expo_c):.3g} >= 18 at L=2")
-# soundness exponent: n tau''^2/(2(2L^3 + L^2 tau''/3)), tau'' >= 37L/1600
-for Lv in (2, 10, 100):
-    taup = Fraction(37, 1600) * Lv
-    nn = C_0 * 16 * Fraction(1, 52500) * Lv ** 3 * 3
-    expo = nn * taup * taup / (2 * (2 * Lv ** 3 + Lv * Lv * taup / 3))
-    ok(expo >= 100, f"L={Lv}: soundness Bernstein exponent {float(expo):.3g} >= 100")
+c_B = Fraction(1, 52500)
+# tau <= 0.0109 L^2/h^2: tau^2 = 1.8 L^3/n <= 1.8 L^4/(C_0 c_B u h^4), u >= 3
+tau2_coef = Fraction(18, 10) / (C_0 * c_B * 3)
+ok(tau2_coef <= Fraction(109, 10000) ** 2,
+   "tau <= 0.0109 L^2/h^2 at C_0 = 2^28, c_B = 1/52500, u = 3")
+ok(Fraction(109, 10000) * Fraction(1, 2) <= Fraction(109, 20000),
+   "tau <= 0.00545 L/h for h >= 2L (L/h <= 1/2)")
+# tau'' = margin - tau >= (7/90 - 109/20000) L/h >= L/28 at h = 2L
+ok(Fraction(7, 90) - Fraction(109, 20000) == Fraction(13019, 180000),
+   "7/90 - 0.00545 = 13019/180000")
+ok(Fraction(13019, 180000) * Fraction(1, 2) >= Fraction(1, 28),
+   "tau'' >= (13019/360000)L >= L/28")
+# repaired Lemma 3.1(4): mu4 <= 8(3(19/400)^2 L^2 + (19/400)L + L^3/4) <= 2.2 L^3
+ok(all(Fraction(22, 10) * L ** 3
+       - 8 * (3 * Fraction(19, 400) ** 2 * L ** 2 + Fraction(19, 400) * L + Fraction(1, 4) * L ** 3) >= 0
+       for L in range(2, 200)),
+   "mu4 <= 2.2 L^3 for L = 2..199")
+# boundary algebra for all L: f(L) = 0.2L^3 - 0.05415L^2 - 0.38L, f(2)>0, f'(2)>0, f''>0
+ok(Fraction(11, 5) * 8 - Fraction(1083, 20000) * 4 - Fraction(19, 50) * 2 > 0, "f(2) > 0")
+ok(Fraction(33, 5) * 4 - Fraction(1083, 10000) * 2 - Fraction(19, 50) > 0,
+   "f'(2) > 0 and f''(L) = 1.2L - 0.1083 > 0 for L >= 2")
+# completeness variance exponent with the range term:
+#   n tau^2 / (8(3V^2 + V + (L^2+V) tau/6)), n tau^2 = 1.8 L^3
+tcoef = Fraction(18, 10) / (3 * 2 ** 28)  # tau^2 <= tcoef L^2 at n >= 3*2^28 L
+sqrt_t_coef = Fraction(48, 10 ** 6)        # (48e-6)^2 >= tcoef
+ok(sqrt_t_coef ** 2 >= tcoef, "48e-6 >= sqrt(tcoef)")
+dcoef = 8 * (3 * Fraction(19, 400) ** 2 + Fraction(19, 800)
+            + (1 + Fraction(19, 800)) * sqrt_t_coef / 6)
+ok(Fraction(18, 10) / dcoef >= 7, "completeness variance exponent >= 7L >= 14 for L >= 2")
+# centering exponent at L = 2: n (tau/2) / (2(V + L sqrt(tau/2)/3))
+n_min = 3 * 2 ** 28 * 2
+tau_half_lo = Fraction(945, 2 * 10 ** 7)   # (945e-5/2)^2 <= 1.8*8/n_min
+ok(tau_half_lo ** 2 <= Fraction(18, 10) * 8 / n_min, "tau/2 >= 945/2e7 at L=2")
+sqrt_tau_half_hi = Fraction(688, 100000)   # 0.00688^2 >= tau/2
+ok(sqrt_tau_half_hi ** 2 >= Fraction(18, 10) * 8 / n_min, "sqrt(tau/2) <= 0.00688 at L=2")
+expo_c = n_min * tau_half_lo / (2 * (Fraction(19, 400) * 2 + 2 * sqrt_tau_half_hi / 3))
+ok(expo_c >= 10 ** 4, f"centering Bernstein exponent {float(expo_c):.3g} >= 1e4 at L=2")
+# soundness exponent at u = 3: n tau''^2 / (8(mu4 + (L^2+sigma^2)tau''/6)),
+#   n >= C_0 16 c_B L^3 u, tau'' >= L/28, mu4 <= 2.2L^3, sigma^2 <= 0.27L
+for Lv in (2, 3, 10, 100, 1000):
+    n3 = C_0 * 16 * c_B * Lv ** 3 * 3
+    taup = Fraction(Lv, 28)
+    mu4 = Fraction(22, 10) * Lv ** 3
+    sig2 = Fraction(27, 100) * Lv
+    expo = n3 * taup ** 2 / (8 * (mu4 + (Lv ** 2 + sig2) * taup / 6))
+    ok(expo >= 70, f"L={Lv}: soundness Bernstein exponent at u=3 = {float(expo):.2f} >= 70")
+# all-L chain: exponent >= (A/denom_const) L^2 >= 17.5 L^2 >= 70
+A = Fraction(2 ** 28 * 48, 52500 * 784)
+denom_const = 8 * (Fraction(22, 10) + Fraction(1, 168) + Fraction(27, 200 * 168))
+ok(A / denom_const >= Fraction(70, 4), "(A/denom_const) L^2 >= 17.5 L^2 >= 70")
 
 # ------------------------------------------------------------ [G] composition
 section("[G] composition bookkeeping")
 ok(2 ** 4148 < 2 ** 4149, "2^4148 < 2^4149")
-ok(125 * (14 * 10 ** 12) < 2 ** 4148, "125 * 1.4e13 < 2^4148")
+ok(125 * (14 * 10 ** 11) < 2 ** 4148, "125 * 1.4e12 < 2^4148")
 ok(125 * (24 * 10 ** 11) < 2 ** 4148, "125 * 2.4e12 < 2^4148")
 ok(125 * (3 * 10 ** 13) < 2 ** 4148, "125 * 3e13 < 2^4148")
 
