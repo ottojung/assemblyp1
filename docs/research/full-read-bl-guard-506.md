@@ -17,20 +17,20 @@ Labels: **proved** (argument here), **imported** (proved in an audited note name
 
 Throughout `eps = 1/20`, `K(a,a) = 19/20`, `K(a,b) = 1/60` (`a != b`), `alpha = 59/56`, `t = log2(1/delta) >= 3`, `u >= 3` an integer exponent, `L >= 2`, `h = |S|`, and `C_506 = C_506(L)` is the #506 truth class. `Dhat` is the rounded cyclic `9`-mer front-end estimate, of total `L` (every read contributes exactly `L` cyclic `9`-windows).
 
-- **Theorem 2.3 (dominant-run length collision; proved here).** Let `h = L+g`, `g >= 1`, and let `S` be a circular word with a run of length `R >= g`. Let `T` be `S` with `g` consecutive letters deleted from that run (`|T| = L`). For every `9`-mer `c`,
+- **Theorem 2.3 (dominant-run length collision; proved here, repaired after the audit).** Let `h = L+g`, `g >= 1`, and let `S` be a circular word with a run of length `R >= h-9` (the general bound holds for every `R >= g`). Let `T` be `S` with `g` consecutive letters deleted from that run (`|T| = L`). For every `9`-mer `c`,
   ```
-  |E[Dhat_c] - D_c(T)| <= 2(g+8)^2/h .
+  |E[Dhat_c] - D_c(T)| <= ((h-R+g)/h) 2(g+8) <= 2(g+8)^2/h .
   ```
-  If `4(g+8)^2 < h` this is `< 1/2` and the nearest-integer rounding of `E[Dhat]` is exactly `D(T)`; if `8(g+8)^2 <= h` the rounding margin is at least `1/4` and, at `n >= n0 = max(10^14, 2^27 L^2 alpha^18)`, `Pr[Dhat = D(T)] >= 1 - 1/32`. Hence every dominant-run truth with `g = O(sqrt h)` (in particular every `h = L + o(sqrt L)`) presents the cyclic-spectrum branches with the exact spectrum of a length-`L` word. This extends the audited `h = L+1` anchor mixture to `h in (L, L + o(sqrt L))`.
+  If `4(g+8)^2 < h` this is `< 1/2` and the nearest-integer rounding of `E[Dhat]` is exactly `D(T)`; if `8(g+8)^2 <= h` (the exact range is `g <= sqrt(h/8) - 8`) the rounding margin is at least `1/4` and, at `n >= n0 = max(10^14, 2^27 L^2 alpha^18)`, `Pr[Dhat = D(T)] >= 1 - 1/32`. Hence every dominant-run truth with `g = o(sqrt L)` (in particular every `h = L + o(sqrt L)`) presents the cyclic-spectrum branches with the exact spectrum of a length-`L` word. This extends the audited `h = L+1` anchor mixture to `h in (L, L + o(sqrt L))`. The hypothesis `R >= h-9` is necessary: `S = A^200 C^200` (`g = 1`) and `S = A^100 C^600` (`g = 1`, with `8(g+8)^2 <= h`) violate the unrepaired statements (Section 2.3).
 - **Branch verdicts at `h = L+1` (and nearby `h`), Section 3.**
-  - tag 11 `ANCHOR`: **REFUTED** (imported audited note), and the spectrum mechanism extends by Theorem 2.3 to all `h = L + o(sqrt L)` dominant-run truths; the `L = 400` vote/margin side is checked for `g = 1..8` (verified finite).
+  - tag 11 `ANCHOR`: **REFUTED** (imported audited note), and the spectrum mechanism extends by Theorem 2.3 to all `h = L + o(sqrt L)` dominant-run truths; the `L = 400` vote/margin side for `g = 1..8` is a separate finite computation (verified finite), not a consequence of Theorems 2.2-2.3: at `L = 400` the range `8(g+8)^2 <= 401+g` is empty and `4(g+8)^2 < 401+g` holds only for `g = 1,2`.
   - tag 8 `EULER`: **REFUTED** (imported: the same `L = 400` witness in the anchor audit; independently the doubled family at `h = 2L` in the length-guard note).
-  - tag 7 `ACAG`: **REFUTED (new)**, Section 3.3. At `L = 1600`, `S = A^1001 C^200 A^200 G^200` (`h = 1601`) is in `C_506`; at `n >= max(C_0 N*(1601,1600,1/8), 24000 L(3+ln L), n0)` the ACAG branch returns the tag-7-verified `T = A^1000 C^200 A^200 G^200`, which is not a rotation of `S`, with probability `>= 15/16 > 1/8`, for every finite `C_0`. `T` is itself a balanced four-block word of the branch's home class.
+  - tag 7 `ACAG`: **REFUTED (imported; second witness)**, Section 3.3. Full `(P-sound)` was already refuted by [full-read-blocks-abstain-506.md](full-read-blocks-abstain-506.md) Theorem A (audited); this note adds an independent witness. At `L = 1600`, `S = A^1001 C^200 A^200 G^200` (`h = 1601`) is in `C_506`; at `n >= max(C_0 N*(1601,1600,1/8), 24000 L(3+ln L), n0)` the ACAG branch returns the tag-7-verified `T = A^1000 C^200 A^200 G^200`, which is not a rotation of `S`, with probability `>= 15/16 > 1/8`, for every finite `C_0`. `T` is itself a balanced four-block word of the branch's home class.
   - tag 9 `ALIGN`: **OPEN**, Section 3.4. The tag check accepts the anchor witness (`D(S')` is R1), but the only spectrum-consistent candidate `S'` fails `(H)` (max `W_d = 388.4 > 40`), so the expected vote profile is flat to within a factor `2` and the audited `(P-complete)` proof gives no output bound. No witness that the decoder emits `S'` is exhibited. Exact missing step stated.
   - tag 6 `NP`: **OPEN**, Section 3.5. Its front end is folding, not the cyclic spectrum; it is not refuted here and its full `(P-sound)` stays unproved, as its own note says.
   - the untagged `k`-mer decoder: affected at word level, but it emits no certificate, so `(P-sound)` is vacuous.
   - tags 0-5: not `FULLREAD` sub-branches; their `(P-sound)` is `OPEN` in the composition, and no new verdict at `h = L+1` is claimed here.
-- **(GUARD): OPEN, Section 4.** It is equivalent (strong form) to deciding `h = L` against `h > L` at `n >= C_0 N*` with error `2^-u`, uniformly over `C_506`. Fixed-order guard forms are obstructed: the cyclic `k`-spectrum guard is fooled by every dominant-run truth (Theorem 2.3 with `k` in place of 9); the linear `k`-window guard estimates exactly `c_k(w)/h` (proved), and at `h = 2L` its population value coincides exactly with that of a length-`L` truth (exact ambiguity below); exact-match and threshold order-`L` law forms are refuted in the length-guard note. The exact missing step is an `O(nL)` statistic with uniform separation over all `4^L` length-`L` candidates at the `N*` scale. The weakest proved abstention is the slice restriction `B = L`; what it loses is the `B > L` part of `X10'`, i.e. the uniform-in-`B` target on `R0`.
+- **(GUARD): OPEN, Section 4.** It is equivalent (strong form) to deciding `h = L` against `h > L` at `n >= C_0 N*` with error `2^-u`, uniformly over `C_506`. Fixed-order guard forms are obstructed: the cyclic `k`-spectrum guard is fooled by every dominant-run truth (Theorem 2.2 with `k` in place of 9, under `R >= h-9`; the concentration is the analogue of Theorem 2.3); the linear `k`-window guard estimates exactly `c_k(w)/h` (proved), and at `h = 2L` its population value coincides exactly with that of a length-`L` truth (exact ambiguity below); exact-match and threshold order-`L` law forms are refuted in the length-guard note. The exact missing step is an `O(nL)` statistic with uniform separation over all `4^L` length-`L` candidates at the `N*` scale. The weakest proved abstention is the slice restriction `B = L`; what it loses is the `B > L` part of `X10'`, i.e. the uniform-in-`B` target on `R0`.
 - **Composition, Section 6.** `U_aud'''` and `C = 2^4149` are unchanged. `X10'` stays open; as a set of truths nothing new is covered, and the set of branches that could discharge it shrinks (tags 7, 8, 11 are removed; tags 6 and 9 remain open).
 
 ## 1. Setting, interface and the FULLREAD family
@@ -71,9 +71,13 @@ where `D_c` is the cyclic `9`-mer count. This is Lemma 3.1 of [full-read-bl-anch
 
 *Proof.* Rotate so the two blocks are `B_1`, `B_2`. Outside `B_1 u B_2` the two words read the same letters in the same order. More precisely, `R_1` is obtained from the common word `X = S \ (B_1 u B_2)` by inserting the `g - |B_1 cap B_2|` letters of `B_2 \ B_1` at the place of `B_1`, and `R_2` by inserting the letters of `B_1 \ B_2` at the place of `B_2`. Hence `R_1` and `R_2` differ exactly on `B_1 u B_2`, a set of at most `2g` positions (in two intervals of length at most `g` each). A length-`k` window is equal in the two words unless it meets `B_1 u B_2`; at most `2(g+k-1)` starts do. For a fixed `c`, the count difference is the sum over those starts of `(1[R_1-window = c] - 1[R_2-window = c])`, each term in `{-1,0,1}`, so its absolute value is at most the number of starts. `[]`
 
-### 2.3 The rounding theorem
+### 2.3 The rounding theorem (repaired after the audit at 4426b851)
 
 **Theorem 2.2 (proved here).** *Let `h = L+g`, `g >= 1`, let `S` be circular with a run of length `R >= g`, and let `T` be `S` with `g` consecutive letters deleted from that run (`|T| = L`; all choices give the same circular word `T`). Then for every `9`-mer `c`,*
+```
+|E[Dhat_c] - D_c(T)| <= ((h-R+g)/h) 2(g+8).
+```
+*Under the dominant-run hypothesis `R >= h-9`,*
 ```
 |E[Dhat_c] - D_c(T)| <= 2(g+8)^2/h.
 ```
@@ -81,13 +85,19 @@ where `D_c` is the cyclic `9`-mer count. This is Lemma 3.1 of [full-read-bl-anch
 
 *Proof.* Deleting a block from inside the run gives `T` (a rotation does not change the cyclic spectrum). There are `R-g+1` such starts. Every other start `d` has, by Lemma 2.1 with `k = 9` and `B_1` inside the run, `|D_c(R_d) - D_c(T)| <= 2(g+8)`. Therefore
 ```
-|E[Dhat_c] - D_c(T)| <= (h - (R-g+1))/h * 2(g+8) <= (g+8)/h * 2(g+8) = 2(g+8)^2/h,
+|E[Dhat_c] - D_c(T)| <= (h - (R-g+1))/h * 2(g+8) <= ((h-R+g)/h) 2(g+8),
 ```
-using `R >= g` only to make `R-g+1 >= 1` and `h - (R-g+1) <= h`. If `4(g+8)^2 < h` the bound is `< 1/2`, and `D_c(T)` is an integer, so each coordinate rounds to it. `[]`
+and if `R >= h-9` then `h - (R-g+1) <= g+8`, so
+```
+|E[Dhat_c] - D_c(T)| <= (g+8)/h * 2(g+8) = 2(g+8)^2/h.
+```
+The hypothesis `R >= g` alone gives only `h - (R-g+1) <= h`. If `4(g+8)^2 < h` the bound is `< 1/2`, and `D_c(T)` is an integer, so each coordinate rounds to it. `[]`
+
+**The hypothesis `R >= h-9` is necessary (audit counterexamples).** Take `S = A^R C^c`, `g = 1`, and `T = A^{R-1} C^c` (delete one `A` from the `A`-run; `R >= g`). For the `9`-mer `A^9`, `E[Dhat_{A^9}] = R - (9R+8c)/h` and `D_{A^9}(T) = R-9`, so the deviation is exactly `c/h`, while `2(g+8)^2/h = 162/h`. With `(R,c) = (200,200)` (`h = 400`) the deviation is `1/2 > 81/200`. With `(R,c) = (100,600)` (`h = 700`) it is `6/7 > 81/350`, and `8(g+8)^2 = 648 <= 700`, so Theorem 2.3's range condition holds while the mixture rounds to `92` at `A^9`, not to `D_{A^9}(T) = 91`: Theorem 2.3 is false without `R >= h-9` as well. The note's own ACAG witness is a further violation of the unrepaired bound (`R = 1001`, `h = 1601`, `g = 1`: maximum deviation `0.24984 > 162/1601 = 0.10119`), but it is outside the repaired hypothesis (`R = 1001 < 1592 = h-9`), so its rounding is checked directly in Section 3.3. All three are checked exactly in the verifier.
 
 ### 2.4 Concentration
 
-**Theorem 2.3 (proved here from Theorem 2.2).** *If `8(g+8)^2 <= h`, then at `n >= n0(L) = max(10^14, 2^27 L^2 alpha^18)`,*
+**Theorem 2.3 (proved here from Theorem 2.2).** *Let `h = L+g`, `g >= 1`, `R >= h-9`, and `8(g+8)^2 <= h` (the exact range is `g <= sqrt(h/8) - 8`; it is empty at `h = 401` and gives `g <= 6` at `h = 1601`). Then at `n >= n0(L) = max(10^14, 2^27 L^2 alpha^18)`,*
 ```
 Pr[Dhat != D(T)] <= 1/32.
 ```
@@ -98,7 +108,7 @@ Pr[Dhat != D(T)] <= 2^18 L^2 alpha^18 / (n (1/4)^2) = 2^22 L^2 alpha^18/n <= 1/3
 ```
 for `n >= 2^27 L^2 alpha^18`; `n0 >= 10^14` covers the display of the anchor note. `[]`
 
-**Corollary 2.4.** For `h = L+g` with `g = o(sqrt L)` (e.g. `g <= sqrt(h)/3`), every dominant-run truth with `R = h - O(1)` has `Pr[Dhat = D(T)] >= 1 - 1/32` at `n >= n0`. In particular the `h = L+1` anchor mixture is the `g = 1` instance. (Proved: Theorems 2.2-2.3.)
+**Corollary 2.4.** For `h = L+g` with `g = o(sqrt L)` (hence `g = o(sqrt h)`, eventually inside the exact range `8(g+8)^2 <= h`), every dominant-run truth with `R >= h-9` has `Pr[Dhat = D(T)] >= 1 - 1/32` at `n >= n0`. In particular the `h = L+1` anchor mixture is the `g = 1` instance. The shorthand `g <= sqrt(h)/3` implies the range condition only for `h >= 156537` (for `h > 4608` the implication is equivalent to `h^2 - 156672 h + 21233664 >= 0`, which is negative at `h = 401`). (Proved: Theorems 2.2-2.3.)
 
 ## 3. Branch-by-branch verdicts at `h = L+1`
 

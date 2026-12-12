@@ -195,6 +195,45 @@ for L in [100, 200, 400]:
 # g outside the proved range is not claimed either way: the inequality is
 # sufficient, not sharp (e.g. L=400, g=20 already fails to round).
 
+# Exact range of the concentration condition 8(g+8)^2 <= h.
+gmax = max(g for g in range(1, 100) if 8 * (g + 8) ** 2 <= 1601)
+check(gmax == 6, "Theorem 2.3 exact range at h=1601: 8(g+8)^2 <= h iff g <= 6")
+check(all(8 * (g + 8) ** 2 > 401 for g in range(1, 100)),
+      "Theorem 2.3 exact range at h=401 (L=400) is empty")
+poly = lambda h: h * h - 156672 * h + 21233664
+check(poly(156536) < 0 <= poly(156537) and poly(401) < 0,
+      "Corollary 2.4: g <= sqrt(h)/3 implies 8(g+8)^2 <= h only for h >= 156537")
+
+# Audit counterexamples to Theorems 2.2-2.3 as stated: R >= g is not enough.
+for (R, c) in ((200, 200), (100, 600)):
+    h = R + c
+    S = "A" * R + "C" * c
+    T = "A" * (R - 1) + "C" * c
+    E = mixture_spectrum(S, 1)
+    DT = cyc_counts(T, 9)
+    dev = abs(E["A" * 9] - DT["A" * 9])
+    check(dev == Fraction(c, h) and dev > Fraction(162, h),
+          "Theorem 2.2 is FALSE as stated: h=%d, S=A^%d C^%d, g=1: deviation %s > %s = 2(g+8)^2/h"
+          % (h, R, c, dev, Fraction(162, h)))
+    if 8 * 81 <= h:
+        check(rounded(E) != DT and round_frac(E["A" * 9]) == 92 and DT["A" * 9] == 91,
+              "Theorem 2.3 is FALSE as stated: h=%d, S=A^%d C^%d, g=1 satisfies "
+              "8(g+8)^2 <= h but rounds to 92 at A^9, not to D_{A^9}(T) = 91" % (h, R, c))
+    check(dev <= Fraction(h - R + 1, h) * 18,
+          "general bound ((h-R+g)/h) 2(g+8) holds on the counterexample (h=%d)" % h)
+
+# The repaired hypothesis R >= h-9 holds on the anchor word for g = 1..12.
+okfix = True
+for g in range(1, 13):
+    S = "A" * 9 + "C" * (391 + g)
+    h = len(S)
+    E = mixture_spectrum(S, g)
+    DT = cyc_counts(T_anchor, 9)
+    dev = max(abs(E[w] - DT[w]) for w in set(E) | set(DT))
+    if dev > Fraction(2 * (g + 8) ** 2, h):
+        okfix = False
+check(okfix, "repaired Theorem 2.2 (R >= h-9) holds on the anchor word for g=1..12")
+
 # ---------------------------------------------------------------- [D]
 print("== [D] anchor (tag 11) static checks ==")
 DA = cyc_counts(T_anchor, 9)
