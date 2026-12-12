@@ -49,6 +49,9 @@ After each successful main build, the Documents workflow updates all three
 assets in the whitepaper-latest GitHub Release and deploys the same assets
 to the [project website](https://ottojung.github.io/assemblyp1/). Pull requests
 build and validate without publishing.
+The publisher checks GitHub's asset digests and downloads all three files
+before moving the existing rolling tag. Pages verifies the tag and downloads
+again before deploying.
 
 Before uploading, the workflow rebuilds the PDF from the standalone ZIP
 in a separate directory and compares the bytes with the repository build.
