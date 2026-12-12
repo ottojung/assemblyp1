@@ -1,6 +1,16 @@
 # The anchor branch is not `(P-sound)` for `B > L`: an exact `h = L+1` spectrum collision certifies a length-`L` word (#506)
 
-Status: **research note, new refutation, not an audit.** Session 49, 2026-12-12,
+Status: **research note, new refutation, independently audited** in
+`full-read-bl-anchor-soundness-audit-506.md` (`c646f2e`): the witness, the
+mixture, admission, tag 11, plurality and the scope all pass. Non-blocking
+findings: the exact average false-match weight is `W0 + 9/(401*60^9)`, not
+`W0` (margin unaffected); the zero-match discard convention in step 4 is
+needed but unstated; "not scheduled for `B > L`" should read "not the
+designated covering branch"; `0.65001` should be `0.650002`. The audit also
+found that the same witness refutes full `(P-sound)` of the dispatch Euler
+tag-8 branch; alignment tag 9 is exposed but unproved either way; blocks tag 7
+abstains on it. `(GUARD)` stays open. Earlier status: **research note, new
+refutation, not an audit.** Session 49, 2026-12-12,
 branch `research/506-s49-anchsound-20261212`, based on `origin/optimal-noisy`
 at `208f4e8`. Exactly `epsilon = 1/20` symmetric substitution; no other noise
 rate is considered. It refutes the full `(P-sound)` clause of the tag-11
