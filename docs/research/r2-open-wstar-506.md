@@ -1,6 +1,14 @@
 # `R2_open'` at `L >= 400`: the worst-case separation `W*`, the variance ledger beyond `S_h`, and the candidate-list obligation (#506 milestone 2, `X8'`)
 
-Status: **research note, partial result; repaired after independent audit.**
+Status: **research note, partial result; repaired after independent audit,
+and the repair independently re-audited** in `r2-open-wstar-reaudit-506.md`
+(`a80efda`): all ten audit findings are repaired and no theorem has a new
+error. One scope slip stands: Sec. 5.1's reduction is correct for `F_L`, but
+for general letter-matching pairs the proved bound `2 lambda^4 / lcm^2` forces
+comparable reduced lengths, not bounded ones. Two older nits: the Prop. 6.1
+union bound does not quotient rotations, and Block G's "l1 = 4/lcm" is only
+the C+G+T part (full l1 is 8/lcm). Earlier status: **research note, partial
+result; repaired after independent audit.**
 Session 49, 2026-12-12, branch `research/506-s49-r2wfix-20261212`, based on
 `research/506-s49-r2wstar-20261212` at `b6daa59a`; the independent audit of the
 original note is `research/506-s49-r2waudit-20261212` at `6235ee6`
