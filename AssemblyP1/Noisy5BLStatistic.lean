@@ -1003,6 +1003,107 @@ theorem simultaneous_success_of_statistic {Q : Type*} [Fintype Q]
       (query q).hr9 n
   · exact hn
 
+/-- Concrete query index for the `B = L` order-`≤ 9` one-hot family:
+order `r = i+1`, a pattern and injective offsets with `t 0 = 0`. -/
+def QueryIdx (L : ℕ) (hL : 0 < L) : Type :=
+  Σ i : Fin 9,
+    { p : (Fin (i.val + 1) → Fin L) × (Fin (i.val + 1) → DNA) //
+      Function.Injective p.1 ∧ p.1 ⟨0, Nat.succ_pos _⟩ = ⟨0, hL⟩ }
+
+instance (L : ℕ) (hL : 0 < L) : Fintype (QueryIdx L hL) := by
+  classical
+  unfold QueryIdx
+  infer_instance
+
+/-- The query index as a `Query`. -/
+noncomputable def queryOf (L : ℕ) (hL : 0 < L) (q : QueryIdx L hL) : Query L :=
+  { r := q.1.val + 1
+    c := q.2.1.2
+    t := q.2.1.1
+    hr1 := Nat.succ_le_succ (Nat.zero_le _)
+    hr9 := by have h := q.1.isLt; omega
+    ht := q.2.2.1 }
+
+/-- `Qcnt` is the sum over `Fin 9` of the order-`r` terms. -/
+theorem Qcnt_eq_fin (L : ℕ) :
+    Qcnt L = ∑ i : Fin 9, 4 ^ (i.val + 1) * L ^ i.val := by
+  unfold Qcnt
+  symm
+  refine Finset.sum_bij (fun i _ => i.val + 1) ?_ ?_ ?_ ?_
+  · intro i _
+    exact Finset.mem_Icc.mpr ⟨by omega, by have := i.isLt; omega⟩
+  · intro i _ j _ h
+    exact Fin.ext (by omega)
+  · intro r hr
+    have hr1 : 1 ≤ r := (Finset.mem_Icc.mp hr).1
+    have hr9 : r ≤ 9 := (Finset.mem_Icc.mp hr).2
+    refine ⟨⟨r - 1, by omega⟩, Finset.mem_univ _, ?_⟩
+    simp only [Fin.val_mk]
+    omega
+  · intro i _
+    have h : i.val + 1 - 1 = i.val := by omega
+    rw [h]
+
+/-- The concrete query index has at most `Qcnt L` elements. -/
+theorem card_QueryIdx_le (L : ℕ) (hL : 0 < L) :
+    Fintype.card (QueryIdx L hL) ≤ Qcnt L := by
+  classical
+  change Fintype.card (Σ i : Fin 9,
+      { p : (Fin (i.val + 1) → Fin L) × (Fin (i.val + 1) → DNA) //
+        Function.Injective p.1 ∧ p.1 ⟨0, Nat.succ_pos _⟩ = ⟨0, hL⟩ }) ≤ Qcnt L
+  rw [Fintype.card_sigma]
+  have hfib : ∀ i : Fin 9,
+      Fintype.card { p : (Fin (i.val + 1) → Fin L) × (Fin (i.val + 1) → DNA) //
+        Function.Injective p.1 ∧ p.1 ⟨0, Nat.succ_pos _⟩ = ⟨0, hL⟩ }
+      ≤ 4 ^ (i.val + 1) * L ^ i.val := by
+    intro i
+    have hcard : Fintype.card
+        { p : (Fin (i.val + 1) → Fin L) × (Fin (i.val + 1) → DNA) //
+          Function.Injective p.1 ∧ p.1 ⟨0, Nat.succ_pos _⟩ = ⟨0, hL⟩ }
+        ≤ Fintype.card ((Fin i.val → Fin L) × (Fin (i.val + 1) → DNA)) := by
+      apply Fintype.card_le_of_injective
+        (fun q : { p : (Fin (i.val + 1) → Fin L) × (Fin (i.val + 1) → DNA) //
+          Function.Injective p.1 ∧ p.1 ⟨0, Nat.succ_pos _⟩ = ⟨0, hL⟩ } =>
+          (fun j => q.1.1 j.succ, q.1.2))
+      intro q1 q2 h
+      apply Subtype.ext
+      apply Prod.ext
+      · funext k
+        by_cases hk : k = 0
+        · subst hk
+          exact q1.2.2.trans q2.2.2.symm
+        · obtain ⟨j, hj⟩ := Fin.eq_succ_of_ne_zero hk
+          have hjk : q1.1.1 j.succ = q2.1.1 j.succ :=
+            congrFun (congrArg Prod.fst h) j
+          rw [hj]
+          exact hjk
+      · have hpair : q1.1.2 = q2.1.2 := by
+          simpa using congrArg Prod.snd h
+        exact hpair
+    refine hcard.trans_eq ?_
+    rw [Fintype.card_prod, Fintype.card_fun, Fintype.card_fun]
+    simp
+    ring
+  calc (∑ i : Fin 9, Fintype.card
+        { p : (Fin (i.val + 1) → Fin L) × (Fin (i.val + 1) → DNA) //
+          Function.Injective p.1 ∧ p.1 ⟨0, Nat.succ_pos _⟩ = ⟨0, hL⟩ })
+      ≤ ∑ i : Fin 9, 4 ^ (i.val + 1) * L ^ i.val :=
+        Finset.sum_le_sum (fun i _ => hfib i)
+    _ = Qcnt L := (Qcnt_eq_fin L).symm
+
+/-- **Simultaneous success for the concrete query index, without `hper`.**
+This is `simultaneous_success_of_per_query` with the per-query Bernstein tail
+discharged from the concrete statistic and the query count proved for
+`QueryIdx`. -/
+theorem simultaneous_success_of_query_index (S : DNAGenome) (hL : 2 ≤ S.len)
+    (δ : ℝ) (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 8) (n : ℕ)
+    (hn : 14000 * (S.len : ℝ) *
+      (Real.log (1 / δ) / Real.log 2 + Real.log (S.len : ℝ)) ≤ (n : ℝ)) :
+    1 - δ ≤ eventProb (noisy5Law S S.len) n
+      (fun R => ∀ q : QueryIdx S.len S.len_pos, GoodEvent S n (queryOf S.len S.len_pos q) R) :=
+  simultaneous_success_of_statistic S hL δ hδ0 hδ (queryOf S.len S.len_pos)
+    (card_QueryIdx_le S.len S.len_pos) n hn
+
 end AssemblyP1.Noisy5BLStatistic
 
 #print axioms AssemblyP1.Noisy5BLStatistic.expect_T_noisy_self
@@ -1010,3 +1111,5 @@ end AssemblyP1.Noisy5BLStatistic
 #print axioms AssemblyP1.Noisy5BLStatistic.var_Tstat_noisy_le
 #print axioms AssemblyP1.Noisy5BLStatistic.per_query_tail_noisy
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_statistic
+#print axioms AssemblyP1.Noisy5BLStatistic.card_QueryIdx_le
+#print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_query_index

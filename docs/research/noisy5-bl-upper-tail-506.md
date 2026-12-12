@@ -13,9 +13,10 @@ noisy read law `noisy5Law S L` at `S.len = L`, the three analytic inputs that
 were still open: the mean identity, the uniform bound, and the variance
 assembly `Var(T) ≤ V₉/L`. Consequently the per-query tail `hper` is
 discharged for this statistic (`per_query_tail_noisy`) and the
-simultaneous-success theorem is available without an `hper` hypothesis
-(`simultaneous_success_of_statistic`; the query-cardinality bound
-`|Q| ≤ Qcnt L` is still an explicit hypothesis of that statement). It
+simultaneous-success theorem is available without an `hper` hypothesis,
+both for an abstract query family (`simultaneous_success_of_statistic`) and
+for the concrete query index with `|Q| ≤ Qcnt L` proved
+(`simultaneous_success_of_query_index`). It
 supplies **no estimator, no uniqueness theorem, no runtime statement and no
 milestone completion**; milestone 2 remains open, and the full `B = L`
 upper bound `N* ≤ 15000·L·(t + ln L)` is **not** proved here.
@@ -75,6 +76,10 @@ S.len ≥ 2`, `c : Fin r → DNA`, and `t : Fin r → Fin L` injective; put
   `n ≥ 14000·L·(t + ln L)`, with no `hper` hypothesis (the hypotheses are
   the query map into the `Query` structure, `|Q| ≤ Qcnt L`, and the
   threshold).
+* `QueryIdx`, `card_QueryIdx_le`, `simultaneous_success_of_query_index`:
+  the concrete query index (order `r = i+1`, pattern, injective offsets with
+  `t 0 = 0`) has `|Q| ≤ Qcnt L`, and the simultaneous-success theorem is
+  instantiated on it with no `hper` and no query-count hypothesis.
 
 The 5% rate enters only through the audited constants `α = 59/56`,
 `B₁ = α⁹`, `V₉ = 81·α¹⁸`, `C_B = 8V₉ + (8/3)B₁`, coming from the exact
@@ -128,28 +133,23 @@ mean is rotation-independent, so
 | `|T| ≤ α^r ≤ B₁` | `abs_Tstat_le_bernB1` | **proved** |
 | `Var(T) ≤ V₉/L` | `var_Tstat_noisy_le` | **proved** |
 | Per-query tail `2·exp(−n/(C_B·L))` | `per_query_tail_noisy` | **proved** |
-| Simultaneous success without `hper` | `simultaneous_success_of_statistic` | **proved** (with `|Q| ≤ Qcnt L` as hypothesis) |
-| Concrete query type and `|Q| ≤ Qcnt L` | `Query` structure, `Qcnt_le` (assembly) | **partial**: card bound for the concrete query type not formalized |
+| Simultaneous success without `hper` | `simultaneous_success_of_statistic`, `simultaneous_success_of_query_index` | **proved** |
+| Concrete query type and `|Q| ≤ Qcnt L` | `Query`, `QueryIdx`, `card_QueryIdx_le`, `Qcnt_le` | **proved** |
 | §4.3 uniqueness | — | **remaining** |
 | §4.4 estimator | — | **remaining** |
 
 ## 3. What remains (exact)
 
-1. **Concrete query cardinality.** `Query L` is defined (`r`, `c`, injective
-   `t`, `1 ≤ r ≤ 9`), and `simultaneous_success_of_statistic` takes
-   `|Q| ≤ Qcnt L` as a hypothesis. The counting proof
-   `Fintype.card (Query L) ≤ Qcnt L` (patterns `4^r`, offsets at most
-   `L^{r-1}` after fixing `t 0 = 0`) is not yet formalized.
-2. **§4.3 uniqueness.** Order-`≤ 9` one-hot counts determine a length-`L`
+1. **§4.3 uniqueness.** Order-`≤ 9` one-hot counts determine a length-`L`
    word up to rotation. Not formalized; this is the largest remaining
    mathematical formalization.
-3. **§4.4 estimator assembly.** Define the search estimator, prove
+2. **§4.4 estimator assembly.** Define the search estimator, prove
    `Feasible5 L L n δ` for `n ≥ ⌈14000·L·(t + ln L)⌉` via §4.3 and
-   `simultaneous_success_of_statistic`, then `Nstar5 L L δ ≤ n`.
-4. **Runtime.** Any `O(nL)` claim needs a new fast decoder (milestone 2);
+   `simultaneous_success_of_query_index`, then `Nstar5 L L δ ≤ n`.
+3. **Runtime.** Any `O(nL)` claim needs a new fast decoder (milestone 2);
    the audited search decoder is exponential.
 
-No part of (1)–(4) is claimed proved. In particular this packet does not
+No part of (1)–(3) is claimed proved. In particular this packet does not
 establish feasibility existence, does not evaluate `N*`, and does not
 complete milestone 2 or 3.
 
@@ -164,7 +164,7 @@ complete milestone 2 or 3.
   `bernstein_one_sided`, `bernstein_two_sided`,
   `per_query_tail_of_bound_var`: all `[propext, Classical.choice,
   Quot.sound]`.
-* `python3 docs/research/verify_506_noisy5_bl_upper_tail.py` — 64 exact or
+* `python3 docs/research/verify_506_noisy5_bl_upper_tail.py` — 70 exact or
   labelled-numeric checks pass.
 * `python3 scripts/check-research-docs.py` — documentation integrity checks
   pass.
@@ -175,9 +175,10 @@ complete milestone 2 or 3.
   bound for the concrete `T_{t,c}` (mean identity, uniform bound, variance
   assembly) be kernel-checked, discharging `hper`?
 - **Result.** Yes: `expect_T_noisy_self`, `abs_Tstat_le_bernB1`,
-  `abs_centered_Tstat_le`, `var_Tstat_noisy_le`, `per_query_tail_noisy`, and
-  `simultaneous_success_of_statistic` without `hper`. The concrete query
-  cardinality, §4.3 uniqueness, §4.4 estimator and runtime remain open.
+  `abs_centered_Tstat_le`, `var_Tstat_noisy_le`, `per_query_tail_noisy`,
+  `simultaneous_success_of_statistic`, and the concrete
+  `card_QueryIdx_le`/`simultaneous_success_of_query_index` without `hper`.
+  §4.3 uniqueness, §4.4 estimator and runtime remain open.
 - **Epistemic class.** Kernel-checked Lean; audited mathematical note for
   the surrounding argument; exact finite verifier as supplement.
 - **Assumptions.** `B = L` (genome length equals read length), `L ≥ 2`,
@@ -189,7 +190,7 @@ complete milestone 2 or 3.
   arbitrary length `L` failed; the mixture identity was stated and proved at
   the genome's own length (`noisy5Law_eq_avg_self`) and the mean/variance
   reductions were carried out there instead.
-- **Recommended next packet.** Formalize `Fintype.card (Query L) ≤ Qcnt L`,
-  then §4.3 uniqueness; §4.4 estimator and runtime follow.
+- **Recommended next packet.** Formalize §4.3 uniqueness; §4.4 estimator and
+  runtime follow.
 - **Branch and commit.** `research/506-s49-leanbl3-20261212`; see branch
   history (signed commits, pushed; no merge into `main` or `optimal-noisy`).

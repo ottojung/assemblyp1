@@ -53,6 +53,21 @@ for r in range(1, 10):
     ok(Fraction(r * r) * alpha ** (2 * r) <= V9, f"r^2*alpha^(2r) <= V9 at r={r}")
 print("[ok] statistic bounds alpha^r <= B1 and r^2*alpha^(2r) <= V9 for r=1..9 (exact)")
 
+# --- Query index cardinality (exact integers): for order R, offsets are
+# injective with t0 = 0, so there are 4^R * (L-1)(L-2)...(L-R+1) queries;
+# this is at most 4^R * L^(R-1), and summing R=1..9 gives Qcnt L.
+def falling(n, k):
+    out = 1
+    for j in range(k):
+        out *= n - j
+    return out
+
+for L in range(1, 7):
+    actual = sum(4 ** R * falling(L - 1, R - 1) for R in range(1, 10))
+    bound = sum(4 ** R * L ** (R - 1) for R in range(1, 10))
+    ok(actual <= bound, f"query index count <= Qcnt at L={L}")
+print("[ok] query index count <= Qcnt L for L=1..6 (exact integers)")
+
 # --- Bennett auxiliary inequality (numeric spot checks, labelled):
 # (1+x)*ln(1+x) - x >= x^2/(2+2x/3) for x > 0.
 for x in (0.001, 0.01, 0.05, 0.1, 0.5, 1.0, 2.0, 5.0):

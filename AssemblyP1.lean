@@ -1470,3 +1470,5 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLStatistic.var_Tstat_noisy_le
 #print axioms AssemblyP1.Noisy5BLStatistic.per_query_tail_noisy
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_statistic
+#print axioms AssemblyP1.Noisy5BLStatistic.card_QueryIdx_le
+#print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_query_index
