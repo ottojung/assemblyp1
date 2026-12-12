@@ -1,6 +1,10 @@
 # Second repair note for the `B = L` decoder and pair-list notes: the corrected `U2` census, the pair-list proof and runtime repairs, and the `X10'` map at `B = L` (#506)
 
-Status: **research repair note**, not an audit. Session 49, 2026-12-12,
+Status: **research repair note**, not an audit; independently audited in
+[full-read-bl-repairs2-audit-506.md](full-read-bl-repairs2-audit-506.md)
+(no fatal error; minor remarks: the parenthetical that `R1` forces `h > L`
+is false, one recorded-output suffix differs, the phase block's letters are
+`C,G`, and the `T_sep` display is an upper bound only). Session 49, 2026-12-12,
 branch `research/506-s49-bldrep2-20261212`, based on `origin/optimal-noisy`
 at `e9922c3`. It applies exactly the repairs listed by the independent
 audits [full-read-bl-decoder-fix-audit-506.md](full-read-bl-decoder-fix-audit-506.md)
