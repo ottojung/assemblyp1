@@ -451,7 +451,7 @@ Status of the *promise* obligation first; the status under the old Definition 3.
 | `X7'` | `K <= h < K4` | `c_7 N*` | `O(nL)` | `h`-correct on `(D)+(A)-(E)`; verified form OPEN; general `H_7` OPEN | OPEN | REFUTED mod. R2 |
 | `X8'` | `6L/5 <= h < K` | `c_8 N*` | `O(nL)` | `h`-correct on `W_band`; verified form OPEN; residual OPEN | OPEN | REFUTED (`L >= 400`) |
 | `X9'` | `L < h < 6L/5` | `c_9 N*` | `O(nL)` | `h`-correct on subclasses; verified form OPEN; all of `R1` OPEN | OPEN | REFUTED mod. R2 |
-| `X10'` | `h = L` | `c_10 N*` | `O(nL)` | `h`-correct on subclasses; verified form OPEN† | OPEN | REFUTED |
+| `X10'` | `h = L` | `c_10 N*` | `O(nL)` | `h`-correct on subclasses; verified form OPEN† | guard half PROVED (Theorem SG); slice half OPEN | REFUTED |
 
 "REFUTED mod. R2" means: Theorem 3.3' applies once a simple truth exists in the interval; the existence is a sketched union bound in [middle-band-certified-audit-506.md](middle-band-certified-audit-506.md) §3 (repair R2), not a full proof. "REFUTED" for `R0`/`R2`/`R4` is unconditional in that audit; the `R2` refutation is at `L >= 400`, where `W_band` is nonempty, which suffices to refute the universal statement.
 
@@ -513,7 +513,7 @@ These rows update `(F1)`/`(F2)` of [composition2-promise-506.md](composition2-pr
 * the alignability split under `(H)` and the sum hypothesis at `O(nL)` (the `bldecode4` route, `(F3)`), not a certified branch;
 * the two-defect family in `O(nL log L)` (runtime misses), pair-class decoding conditional on a polynomial pair lister, and pinning for block words ([sparse-dense-audit-506.md](sparse-dense-audit-506.md) §2, [pair-class-decoder-506.md](pair-class-decoder-506.md) Theorem 6.1, [pinning-autocorrelation-506.md](pinning-autocorrelation-506.md) Theorem 3.3, all audited); these are supporting results, not `O(nL)` `X10'` branches.
 
-Every one of these is `h`-correct without an `O(nL)` certificate accepted by a fixed `VERIFY_u`, so the verified form is **OPEN** even on the listed subclasses. Several scales are `O(L(t+b))` at `B = L`, which is `<= c N*` only via `X5(4)` (`t+b <= 3(t+ln L)`). No `O(nL)` decoder is known for all primitive length-`L` words; the target at `B=L` is sharp, so the missing piece is an `O(nL)` algorithm at that scale, not a better sample scale. (P-sound) is **OPEN**. Under Definition 3.1: **REFUTED unconditionally** by the simple truth `A^{L-1}C`.
+Every one of these is `h`-correct without an `O(nL)` certificate accepted by a fixed `VERIFY_u`, so the verified form is **OPEN** even on the listed subclasses. Several scales are `O(L(t+b))` at `B = L`, which is `<= c N*` only via `X5(4)` (`t+b <= 3(t+ln L)`). No `O(nL)` decoder is known for all primitive length-`L` words; the target at `B=L` is sharp, so the missing piece is an `O(nL)` algorithm at that scale, not a better sample scale. (P-sound) is **OPEN** on the slice `B = L`; its guard half (the `|S| > L` truths) is supplied by [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) Theorem SG (audited, with repairs), so `X10'` still needs its decoder half: `(P-complete)` on the full `H_10` plus `(P-sound)` on the slice (a slice-sound certificate verifier is sufficient, not necessary). Under Definition 3.1: **REFUTED unconditionally** by the simple truth `A^{L-1}C`.
 
 † **UNAUDITED context for `X10'`:** `full-read-dispatch-506.md` on `research/506-s49-bldisp-20261211` at `6ff8e42` proposes a `B=L` dispatch with an R1 rigidity certificate and alignment coverage of `(H)` for `L >= 100`, claiming the exact covered class `{R1} ∪ {L >= 100, (H)}` and a promise-certified Euler branch. It is not audited; it is not counted in any status above, and its alignment branch is not (P-sound).
 
@@ -539,7 +539,7 @@ Ordered by the recommended work order (interface repairs are already done here).
 |---|---|---|---|
 | 0 | interface | this note | nothing further for the interface itself; audits of this note |
 | 1 | shared (P-sound) | nothing | an `O(nL)` certificate self-check with a proved `B`-scaled separation lemma (e.g. spectrum-count goodness-of-fit at the candidate length, or a two-sided comparison against a computable reference law); dispose of `(O3)` and `|g| <= B` |
-| 2 | `X10'` (`R0`) | `h`-correct on the subclasses of §6.4 | an `O(nL)` decoder for all primitive length-`L` words at `n = Theta(L(t+ln L))`, an `O(nL)` certificate for it accepted by `VERIFY_u`, and (P-sound) |
+| 2 | `X10'` (`R0`) | `h`-correct on the subclasses of §6.4 | an `O(nL)` decoder for all primitive length-`L` words at `n = Theta(L(t+ln L))`, an `O(nL)` certificate for it accepted by `VERIFY_u`, and (P-sound) on the slice `B = L` (the `|S| > L` guard half is Theorem SG) |
 | 3 | `X8'` (`R2`) | `h`-correct on `W_band`, `L >= 400` | a correct `O(nL)` branch on the residual `{not WinSep, not (C), not (A)}`, a certificate, and (P-sound) |
 | 4 | `X7'` (`R3`) | `h`-correct on `(D)+(A)-(E)` | a correct general `R3` branch first (none exists for all of `H_7`), then a certificate and (P-sound) |
 | 5 | `X9'` (`R1`) | `h`-correct on several subclasses | a branch covering all of `R1` (none exists), a certificate, and (P-sound) |
