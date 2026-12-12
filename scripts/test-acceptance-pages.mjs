@@ -1,13 +1,17 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { test } from 'node:test'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 
 const run = promisify(execFile)
 const acceptance = fileURLToPath(new URL('./acceptance-pages.mjs', import.meta.url))
+const siteChecksums = fileURLToPath(new URL('./pages-site-checksums.sh', import.meta.url))
 const sha256 = (body) => createHash('sha256').update(body).digest('hex')
 const site = {
   'index.html': ['/assemblyp1/', 'text/html', '<h1>Portal</h1>'],
@@ -18,6 +22,8 @@ const site = {
   'biologists/assets/index.js': ['/assemblyp1/biologists/assets/index.js', 'application/javascript', 'export const deck = 2'],
   'biologists/assets/index.css': ['/assemblyp1/biologists/assets/index.css', 'text/css', 'body { color: blue }'],
   'biologists/assets/lazy-slide.js': ['/assemblyp1/biologists/assets/lazy-slide.js', 'text/javascript', 'export const note = "Updated"'],
+  'programmers/assets/math/KaTeX.woff2': ['/assemblyp1/programmers/assets/math/KaTeX.woff2', 'font/woff2', Buffer.from([0x77, 0x4f, 0x46, 0x32])],
+  'biologists/assets/logo.png': ['/assemblyp1/biologists/assets/logo.png', 'image/png', Buffer.from([0x89, 0x50, 0x4e, 0x47])],
 }
 const pdf = Buffer.from('%PDF-1.7\n%%EOF\n')
 const zip = Buffer.from([0x50, 0x4b, 0x03, 0x04])
@@ -28,7 +34,22 @@ const downloads = [
     commit: 'a'.repeat(40), sha256: sha256(pdf), source_zip_sha256: sha256(zip),
   })],
 ]
-const manifest = Object.entries(site).map(([file, [, , body]]) => `${sha256(body)}  ${file}`).join('\n')
+let dist
+let manifest
+before(async () => {
+  dist = await mkdtemp(join(tmpdir(), 'assemblyp1-pages-fixture-'))
+  for (const [file, [, , body]] of Object.entries(site)) {
+    const target = join(dist, file)
+    await mkdir(dirname(target), { recursive: true })
+    await writeFile(target, body)
+  }
+  const { stdout } = await run('bash', [siteChecksums], { cwd: dist })
+  manifest = stdout.trim()
+})
+
+after(async () => {
+  if (dist) await rm(dist, { recursive: true, force: true })
+})
 
 async function withSite(t, change) {
   const files = new Map([...Object.values(site), ...downloads].map(([path, type, body]) => [path, { type, body }]))
@@ -54,9 +75,9 @@ function checkSite(base, checksums = manifest) {
     { timeout: 10000 })
 }
 
-test('accepts the published paper, entry pages and deck bundles from the build', async (t) => {
+test('accepts the published paper, entry pages and deck assets from the build', async (t) => {
   const result = await checkSite(await withSite(t))
-  assert.match(result.stdout, /deck bundles match the Pages artifact.*8 files/)
+  assert.match(result.stdout, /deck assets match the Pages artifact.*10 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
 })
 
@@ -89,6 +110,28 @@ test('rejects a manifest missing the programmers stylesheet', async (t) => {
   await assert.rejects(checkSite(await withSite(t), incomplete), error => {
     assert.equal(error.code, 1)
     assert.match(error.stderr, /for all three HTML pages and JavaScript and CSS for both decks/)
+    return true
+  })
+})
+
+test('rejects an absent font and a changed image even when all code bundles match', async (t) => {
+  const base = await withSite(t, files => {
+    files.delete('/assemblyp1/programmers/assets/math/KaTeX.woff2')
+    files.get('/assemblyp1/biologists/assets/logo.png').body = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00])
+  })
+  await assert.rejects(checkSite(base), error => {
+    assert.equal(error.code, 1)
+    assert.match(error.stdout, /math\/KaTeX\.woff2: HTTP 404/)
+    assert.match(error.stdout, /logo\.png: download [0-9a-f]{64}, artifact [0-9a-f]{64}/)
+    return true
+  })
+})
+
+test('rejects dot segments in asset paths before making a request', async (t) => {
+  const invalid = `${manifest}\n${'0'.repeat(64)}  programmers/assets/../index.html`
+  await assert.rejects(checkSite(await withSite(t), invalid), error => {
+    assert.equal(error.code, 1)
+    assert.match(error.stderr, /invalid or duplicate Pages checksum entry/)
     return true
   })
 })
