@@ -835,7 +835,9 @@ By the Chernoff-exponent argument of
 Lemma 5.2 (audited form: both mgfs `<= exp(As^2)` gives
 `C >= Delta^2/(16A)` for the statistic's laws, and Chernoff
 information does not increase under coarse-graining by Holder,
-`BC_s(fine) >= BC_s(coarse)`, i.e. `C(coarse) <= C(fine)`), with
+`BC_s(fine) <= BC_s(coarse)` — Holder per group: coarse-graining
+increases `sum P^{1-s} Q^s`, equivalently `C(coarse) <= C(fine)`;
+counterexample to the reverse display in the final verifier)), with
 `A = L^2/4`:
 
 ```
