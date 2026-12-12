@@ -1,7 +1,9 @@
 # #506 milestone 3: Lean concentration assembly for the audited `B = L` upper bound
 
-Status: **research note plus kernel-checked Lean module** (not independently
-reviewed). Session 49, 2026-12-11, branch
+Status: **research note plus kernel-checked Lean module** (independently
+reviewed: PASS on build, axioms, fidelity and merge safety in
+`noisy5-bl-upper-bound-lean-review-506.md`, `825bf84`; the per-query
+tail `hper` stays an explicit hypothesis). Session 49, 2026-12-11, branch
 `research/506-s49-leanblub-20261211`, base `origin/optimal-noisy` at
 `914a27ed`. It formalizes the numeric concentration assembly of the audited
 full-read upper bound in `full-read-nstar-sharp-506.md` §4.1 — the exact
