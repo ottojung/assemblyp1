@@ -2,7 +2,7 @@
 """Independent re-audit verifier for the repaired true-scale note (#506, eps=1/20).
 
 Standard library and fractions.Fraction only; exact integer/Fraction
-arithmetic in every assert (float() is used only for two diagnostic
+arithmetic in every assert (float() is used only for diagnostic
 magnitudes printed to the terminal, never in a decision).
 
 Blocks:
