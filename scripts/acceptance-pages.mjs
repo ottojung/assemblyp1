@@ -61,12 +61,7 @@ const siteEntries = {
   'programmers/index.html': '/programmers/',
   'biologists/index.html': '/biologists/',
 }
-const deckBundlePath = /^(programmers|biologists)\/assets\/(?:[\w-]+\/)*[\w.-]+\.(js|css)$/
-const siteContentTypes = {
-  html: ['text/html'],
-  js: ['text/javascript', 'application/javascript'],
-  css: ['text/css'],
-}
+const deckAssetPath = /^(programmers|biologists)\/assets\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/
 const expectedSiteChecksums = args.includes('--expected-site-checksums')
   ? parseSiteChecksums(argValue('--expected-site-checksums'))
   : null
@@ -110,6 +105,7 @@ const MIME = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.ttf': 'font/ttf',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
@@ -609,7 +605,7 @@ async function fetchPublishedFile(url, acceptedTypes, deadline) {
   const signal = deadline ? AbortSignal.any([requestTimeout, deadline]) : requestTimeout
   const response = await fetch(url, { redirect: 'manual', signal })
   const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
-  if (response.status !== 200 || !acceptedTypes.includes(type)) {
+  if (response.status !== 200 || (acceptedTypes && !acceptedTypes.includes(type))) {
     await response.body?.cancel()
     throw new Error(`HTTP ${response.status}, ${type ?? 'missing Content-Type'}`)
   }
@@ -657,12 +653,13 @@ function parseSiteChecksums(manifest) {
   const bundleTypes = new Set()
   for (const line of manifest.trim().split('\n')) {
     const match = /^([0-9a-f]{64})  (\S+)$/.exec(line)
-    const bundle = match && deckBundlePath.exec(match[2])
-    if (!match || (!Object.hasOwn(siteEntries, match[2]) && !bundle) || checksums.has(match[2])) {
+    const asset = match && deckAssetPath.exec(match[2])
+    if (!match || (!Object.hasOwn(siteEntries, match[2]) && !asset) || checksums.has(match[2])) {
       throw new Error(`invalid or duplicate Pages checksum entry: ${line}`)
     }
     checksums.set(match[2], match[1])
-    if (bundle) bundleTypes.add(`${bundle[1]}/${bundle[2]}`)
+    const ext = extname(match[2])
+    if (asset && (ext === '.js' || ext === '.css')) bundleTypes.add(`${asset[1]}/${ext}`)
   }
   if (!Object.keys(siteEntries).every((file) => checksums.has(file)) || bundleTypes.size !== 4) {
     throw new Error('expected SHA-256 checksums for all three HTML pages and JavaScript and CSS for both decks')
@@ -684,9 +681,13 @@ async function checkPublishedSite(base, query) {
     const batch = files.slice(start, start + parallelDownloads)
     await Promise.all(batch.map(async ([file, expected]) => {
       const route = siteEntries[file] ?? `/${file}`
-      const extension = extname(file).slice(1)
+      const extension = extname(file).toLowerCase()
+      const mime = MIME[extension]?.split(';')[0]
+      const acceptedTypes = extension === '.js'
+        ? [mime, 'application/javascript']
+        : mime && [mime]
       try {
-        const body = await fetchPublishedFile(`${base}${route}${query}`, siteContentTypes[extension], deadline)
+        const body = await fetchPublishedFile(`${base}${route}${query}`, acceptedTypes, deadline)
         const actual = createHash('sha256').update(body).digest('hex')
         if (actual !== expected) errors.push(`${route}: download ${actual}, artifact ${expected}`)
       } catch (error) {
@@ -694,7 +695,7 @@ async function checkPublishedSite(base, query) {
       }
     }))
   }
-  check(`public HTML and deck bundles match the Pages artifact (${files.length} files)`, errors.length === 0,
+  check(`public HTML and deck assets match the Pages artifact (${files.length} files)`, errors.length === 0,
     errors.length ? `${errors.length} errors\n  ${errors.sort().slice(0, 8).join('\n  ')}` : '')
 }
 

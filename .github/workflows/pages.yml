@@ -126,11 +126,7 @@ jobs:
         working-directory: slides/dist
         run: |
           set -euo pipefail
-          checksums=$(
-            sha256sum index.html programmers/index.html biologists/index.html
-            find programmers/assets biologists/assets -type f \( -name '*.js' -o -name '*.css' \) -print0 \
-              | sort -z | xargs -0 -r sha256sum
-          )
+          checksums=$(bash "$GITHUB_WORKSPACE/scripts/pages-site-checksums.sh")
           {
             printf 'name=github-pages-attempt-%s\n' "$GITHUB_RUN_ATTEMPT"
             printf 'site_checksums<<EOF\n%s\nEOF\n' "$checksums"

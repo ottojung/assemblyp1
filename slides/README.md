@@ -177,9 +177,9 @@ URL. On deployment builds it checks the served PDF and ZIP against the Documents
 job's checksums and verifies that the record names the commit being deployed.
 After deployment, CI repeats the revision and checksum checks against the
 public Pages endpoint and compares the public record, all three HTML entry
-pages, and both decks’ JavaScript and CSS bundles to the exact build artifacts
-from that run. It retries while the deployment propagates. Pull
-requests build only the portal and decks.
+pages, and every file under both decks’ `assets/` directories to the exact
+build artifacts from that run. This includes JavaScript, CSS, fonts, and
+images. It retries while the deployment propagates.
 
 To run the suite after the slide build, install Chromium and matching
 ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
