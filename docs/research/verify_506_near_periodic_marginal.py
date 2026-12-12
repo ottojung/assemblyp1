@@ -81,10 +81,13 @@ check("[C] ThmA base 512>=311",
       F(128, 25) * 10 >= F(7, 10) * 3 + 29, "256/5=51.2>=31.1")
 # Slope: 128/25 >= 7/10.
 check("[C] ThmA slope", F(128, 25) >= F(7, 10), "5.12>=0.7")
-# Top-gate room at M>=123: M/5 - 14/15 > 41/100 needs M > 403/60.
-check("[C] top-gate M>403/60", 123 * 60 > 403, "7380>403")
+# Top-gate room: M/5 - 14/15 > 41/100 needs M > 403/60. Only M>=118 is
+# available (M>=sqrt(L lnL)>=sqrt(2000*7)>118 since 118^2=13924<=14000);
+# it already suffices (the old "M>=123" was unproved and unnecessary).
+check("[C] M>=118 from imports", 118 * 118 <= 14000, "13924<=14000<=2000*7")
+check("[C] top-gate M>403/60", 118 * 60 > 403, "7080>403")
 # Caps: M/4 >= 1 needs M >= 4.
-check("[C] caps M>=4", 123 >= 4, "M>=123 in range")
+check("[C] caps M>=4", 118 >= 4, "M>=118 in range")
 # Rounding at tilt 0: (2/5)/(14/15) = 3/7 < 1/2.
 check("[C] h1-rounding 3/7<1/2", F(2, 5) * F(15, 14) == F(3, 7)
       and F(3, 7) < F(1, 2), "3/7<1/2")
@@ -100,22 +103,22 @@ def ln8h_upper(h):
     return k
 
 
-for u in range(3, 9):
-    for h in range(2, 17):
-        s = u + 7  # lnL >= 7
-        lhs = F(128, 25) * s * h
-        rhs = F(7, 10) * u + 26 + ln8h_upper(h)
-        if not lhs >= rhs:
-            raise SystemExit(f"FAIL: ThmC small-h grid u={u} h={h}: {lhs} < {rhs}")
-check("[D] ThmC small-h grid", True, "u=3..8,h=2..16 exact")
-# Large-h base: u=3, h=17, s >= 3+2+2*3 = 11 (ln7>=2, ln17>=3):
-# (128/25)*17*11 >= (7/10)*3 + 27 + (1/2)*8 + 1  [ln(8h)<=1+lnL/2 form:
-# use ln(8*17)=ln136<=5 via e^5>=136: 27^5/10^5=143.4>=136].
+# Repaired Theorem C' (see near-periodic-marginal-fix-506.md): under
+# concentration the G exponent is (192/59) s h* (Bernstein, Var<=13M/50),
+# not (128/25) s h* (independent-indicator Hoeffding, unavailable under
+# data-selected shifts for h*>=2). Budget: (192/59) s h* >= (7/10)u+26+ln(8h*).
+# Small h*<=16: ln(8h*)<=3+ln h*<=3+4ln2<=29/5, s>=u+7, h*>=2.
+check("[D] ThmC' small-h base+slope",
+      F(192, 59) * 2 * 10 >= F(7, 10) * 3 + 26 + F(29, 5)
+      and F(384, 59) >= F(7, 10),
+      "3840/59>=339/10=33.9; slope 384/59>=0.7")
+# Large h*>=17: L>=7h*^2 (h*<=sqrt(L/lnL), lnL>=7) gives s>=u+2+2w, w=lnh*>=3;
+# ln(8h*)<=3+w. Base u=3, w=3, h*=17.
 check("[D] large-h e^5>=136", pow_int(27, 5) >= 136 * pow_int(10, 5),
       "143.4>=136")
-lhs = F(128, 25) * 17 * 11
-rhs = F(7, 10) * 3 + 26 + 5
-check("[D] ThmC large-h base", lhs >= rhs, f"{lhs}>=33.1")
+lhs = F(192, 59) * 17 * 11
+rhs = F(7, 10) * 3 + 26 + 3 + 3
+check("[D] ThmC' large-h base", lhs >= rhs, f"{lhs}>=34.1")
 
 # ---------- [E] exact instances ----------
 def divisors(n):
@@ -162,11 +165,18 @@ check("[E] M1 total 400>=2", (M - 600) + (M - 1000) == 400, "total=400")
 check("[E] M1 V*=AC period 2", min_period([0, 1]) == 2, "min-period 2")
 check("[E] M1 margins>=1", (600 - 400) >= 1 and 1000 >= 1, "200, 1000")
 # Delta-tilde for T=AC: M(0)=matches(S,AC)=1600, M(1)=matches(S,CA)=0.
+# BOTH directions of the printed minimum (repair of the audit finding):
+# printed tilde-Delta = min(M(0)-M(1), M(1)-M(0)) = -1600, so the printed
+# (P-Delta) FAILS on M1; the repaired realised-class margin Delta* = 1600.
 MT0 = sum(1 for x in range(L) if S[x] == (0 if x % 2 == 0 else 1))
 MT1 = sum(1 for x in range(L) if S[x] == (1 if x % 2 == 0 else 0))
 check("[E] M1 MT 1600/0", MT0 == 1600 and MT1 == 0, f"{MT0}/{MT1}")
-# Premise (5/2)sqrt(L lnL) <= 1600: suffices 25*L*8/4 <= 1600^2 (ln2000<=8).
-check("[E] M1 Delta-tilde premise", 25 * L * 8 // 4 <= 1600 * 1600,
+check("[E] M1 printed tilde-Delta=-1600 (both directions)",
+      min(MT0 - MT1, MT1 - MT0) == -1600,
+      "min(1600, -1600)=-1600: printed (P-Delta) FAILS on M1")
+# Repaired premise (5/2)sqrt(L lnL) <= Delta*=1600 at u*=0:
+# suffices 25*L*8/4 <= 1600^2 (ln2000<=8).
+check("[E] M1 repaired Delta* premise", 25 * L * 8 // 4 <= 1600 * 1600,
       f"{25 * L * 8 // 4}<=2560000")
 # h*=1 instances: A^1999C (total 1) and A^1200C^800 (marginal, total 800).
 S1 = [0] * 1999 + [1]
@@ -209,15 +219,17 @@ def score_best(Y, T, h):
     return bests
 
 
-# MC1: misalign count on M1 (T=AC, h*=2): expect 0 by Lemma 4.1 (e^-446).
+# MC1: misalign count on M1 (T=AC, h*=2): folding class u=(r+s)%h != 0.
+# The old event {s != r} was automatic at h=2 (s=-r=r mod 2) and carried
+# no information; the folding class is what Lemma 4.1' bounds. Expect 0.
 rng = random.Random(20261212)
 T = [0, 1]
 mis = 0
 for _ in range(400):
     Y, r = gen_read(S, rng)
-    if score_best(Y, T, h) != r % h:
+    if (r + score_best(Y, T, h)) % h != 0:
         mis += 1
-print(f"    [MC] misalign count on M1: {mis}/400 reads (corroboration only)")
+print(f"    [MC] misalign (folding class u!=0) count on M1: {mis}/400 reads (corroboration only)")
 assert mis <= 2, "MC1 surprising"
 PASS.append("[ok] [MC] misalign 0/400 on M1 (fixed seed; corroboration only)")
 
