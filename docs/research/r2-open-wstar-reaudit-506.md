@@ -208,7 +208,7 @@ and the nine float ratios above. Block F is float evidence only.
 | `origin/research/506-s49-r2wstar-20261212` (`b6daa59a`) | `5e477498` | 0 | exit 0, tree `6e771cc887e0d39c18134e0db430a508e512f477` |
 | `origin/research/506-s49-r2waudit-20261212` (`6235ee6`) | `208f4e8` | 0 | exit 0, tree `c61ae578960e338100e49da7b1914662f0589d33` |
 | `origin/research/506-s49-r2wfix-20261212` (`a17d8102`) | `5e477498` | 0 | exit 0, tree `df0732e870ade4b95de8ccf47a364feec20d540e` |
-| this branch | `7d4c4d4e` (direct base) | 0 | exit 0 (single non-merge commit on the tip) |
+| this branch | `7d4c4d4e` (direct base) | 0 | exit 0 (linear non-merge commits on the tip) |
 
 The three audited branches only add or edit `docs/research` files and do not
 conflict with the tip. All commits are signed by the repository key
