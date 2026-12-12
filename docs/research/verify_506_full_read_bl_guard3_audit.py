@@ -228,4 +228,63 @@ assert 125 * C0 < 2 ** 4148 < 2 ** 4149
 assert C0s < 2 ** 4148
 ok("125*2^40 < 2^4148 < 2^4149 (U_aud''' and C = 2^4149 untouched)")
 
+# ---------------- [G] bounded structured search (evidence only) ----------------
+# At L = 18, over two-letter words with at most two runs of each letter and
+# exact order-1 equality, the largest 4*tau_w^2/gap_w^2 at the N* lower-bound
+# scale is far below 1: the universal gap 1/(4L^2) is not attained.
+from math import gcd as _gcd
+
+def _comps(total, parts):
+    if parts == 1:
+        yield (total,)
+        return
+    for a in range(1, total - parts + 2):
+        for rest in _comps(total - a, parts - 1):
+            yield (a,) + rest
+
+def _gen(cA, cC, maxr=2):
+    out, n = set(), cA + cC
+    for rA in range(1, maxr + 1):
+        for rC in (rA - 1, rA, rA + 1):
+            if not 1 <= rC <= maxr:
+                continue
+            for ca in _comps(cA, rA):
+                for cc in _comps(cC, rC):
+                    w = ''.join('A' * ca[i] + 'C' * cc[i] for i in range(min(rA, rC)))
+                    if rA > rC:
+                        w += 'A' * ca[-1]
+                    if rC > rA:
+                        w += 'C' * cc[-1]
+                    out.add(min(w[i:] + w[:i] for i in range(n)))
+    return out
+
+def _tau2(F, Lv, nv):
+    b = 0
+    while Fraction(2 ** b) * F < 2:
+        b += 1
+    return Fraction(LAM9) * (F + Fraction(1, Lv)) * (3 + b) / nv
+
+Lv = 18
+best = Fraction(0)
+for hh in range(Lv + 1, 2 * Lv):
+    for aa in range(1, Lv):
+        if (hh * aa) % Lv:
+            continue
+        gg = 'A' * aa + 'C' * (Lv - aa)
+        cg = cyclic_kmers(gg, 9)
+        nv = C0 * CB * Fraction(hh ** 4) * 3 / Lv
+        for SS in _gen(hh * aa // Lv, hh - hh * aa // Lv):
+            cs = cyclic_kmers(SS, 9)
+            for ww, cc in cg.items():
+                if not cc:
+                    continue
+                FF = Fraction(cc, Lv)
+                ff = Fraction(cs.get(ww, 0), hh)
+                if ff == FF:
+                    continue
+                best = max(best, 4 * _tau2(FF, Lv, nv) / (ff - FF) ** 2)
+assert best < Fraction(1, 100)
+print("    NUMERIC L=%d structured max 4*tau^2/gap^2 = %.6f" % (Lv, float(best)))
+ok("bounded structured search at L = 18: max 4*tau^2/gap^2 < 1/100")
+
 print("OK: all independent guard3-audit checks passed")
