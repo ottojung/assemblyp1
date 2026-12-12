@@ -45,7 +45,7 @@ Companion finite check:
 (standard library only; exact integers and `Fraction`s; no floating point in
 any assertion; no randomness; it imports nothing from the audited verifiers
 or any shipped verifier). It prints
-`OK: 76017 exact checks passed (separated arms enumerated: 2393461, count-2 patterns: 1458)`.
+`OK: 76018 exact checks passed (separated arms enumerated: 2393461, count-2 patterns: 1458)`.
 
 ## 0. Verdicts
 
@@ -58,7 +58,7 @@ or any shipped verifier). It prints
 | 2 | `x9fin2` Theorem 2.2 (separated branch refuted) | **PASS with repair**: all load-bearing steps check; the displayed total-failure union bound needs the sharper non-counterpart bound (F4). The truth is supplied by a random construction, and that is enough: positive probability gives a fixed word, which is what (P-sound) needs |
 | 3 | `x9fin2` Theorem 3.3 (gap branch refuted) | **PASS with repair**: the word, its fibre, the count-2 classification and the `903/1024` probability check (the classification is reproduced by complete enumeration at `L = 400`); the displayed C-offset table is incomplete for `u >= 300` (F5) |
 | 4 | Scope: each refutation defeats exactly full (P-sound); composition unchanged; nothing open called proved | **PASS** |
-| 5 | Both shipped verifiers run; independent verifier; merge safety | **PASS**: shipped `OK: 522398` and `OK: 143`; mine `OK: 76017`; `git merge-tree` exits 0 at `f5e762c6` and there is no merge commit in the range |
+| 5 | Both shipped verifiers run; independent verifier; merge safety | **PASS**: shipped `OK: 522398` and `OK: 143`; mine `OK: 76018`; `git merge-tree` exits 0 at `f5e762c6` and there is no merge commit in the range |
 
 No fatal error and no FAIL was found. F1 and F3 are proof-level defects in
 the first note (both repairable, neither changes a conclusion); F2, F4 and
@@ -228,7 +228,7 @@ one-read success probability therefore satisfies
 ### 3.3 The length stage certifies `hhat = 110000`
 
 Chebyshev at deviation `p/(4h)` with `p = 2/h` gives failure
-`16h^3/m = 0.00065 < 1/1000` for `m = 2^18 L^3`. With `p` in
+`8h^3/m = 0.000325 < 1/1000` for `m = 2^18 L^3`. With `p` in
 `[2/h - 3 2^-500, 2/h + 3 2^-500]`, the exact endpoint check gives
 `|1/z - hhat| < 1/2`, hence `round(1/z) = 110000`, which lies in
 `[L+1, 6L/5) = [100001, 120000)`. All five groups succeed with probability
@@ -348,7 +348,7 @@ equal-pair conclusion used by the proof is nevertheless correct.
   integers/Fractions in their assertions. The second uses a float only to seed
   an integer square root, which is then corrected by exact loops.
 * My independent verifier prints
-  `OK: 76017 exact checks passed (separated arms enumerated: 2393461, count-2 patterns: 1458)`.
+  `OK: 76018 exact checks passed (separated arms enumerated: 2393461, count-2 patterns: 1458)`.
   It imports nothing from the audited scripts.
 * Merge safety at `f5e762c6`:
   `git merge-tree --write-tree origin/optimal-noisy 88518585` exits `0`
@@ -409,7 +409,7 @@ equal-pair conclusion used by the proof is nevertheless correct.
   probability is `903/1024`. Item 4: both refutations target exactly full
   (P-sound); the composition `U_aud'''`, `C = 2^4149` is unchanged and
   nothing open is called proved. Item 5: shipped verifiers pass
-  (`522398`, `143`), my verifier passes (`76017`), and `x9fin2` merges
+  (`522398`, `143`), my verifier passes (`76018`), and `x9fin2` merges
   cleanly into the newest `origin/optimal-noisy` with no merge commits.
 * **Epistemic class.** Independent audit of someone else's research notes;
   my own exact finite computations, complete enumerations at `L = 400` and

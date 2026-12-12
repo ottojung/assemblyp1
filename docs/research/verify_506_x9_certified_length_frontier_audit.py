@@ -234,7 +234,8 @@ ok(hs * hs * (1 << 49963) < 4**Tmin,
    "sharpened: h^2 4^-(L-1)/4 < 2^-49963, which is what the 1/2 total needs")
 
 m_len = 2**18 * Ls**3
-ok(16000 * hs**3 < m_len, "Chebyshev failure 16h^3/m < 1/1000")
+ok(16000 * hs**3 < m_len, "Chebyshev failure 16h^3/m < 1/1000 (a fortiori)")
+ok(8000 * hs**3 < m_len, "exact Chebyshev failure 8h^3/m < 1/1000")
 
 bias = 3 * F(1, 2**500)
 p_lo, p_hi = F(2, hs) - bias, F(2, hs) + bias
