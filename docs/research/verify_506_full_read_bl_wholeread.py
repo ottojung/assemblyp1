@@ -33,6 +33,10 @@ Checks:
       lag-1 gaps Delta_1(A,A)=Delta_1(C,C)=1/h, distinct (L-1)-mers.
   [I] Small-L and delta-conversion bookkeeping: 2^44 <= 2^60,
       25*2^60 <= 2^65, 6*10^15 < 2^65.
+  [J] Dominant-run difference (audit R3): for a deletion pair deleting
+      g0 letters from a run of letter X with S-count c_run, the exact
+      difference is g0*(h-c_run)/(L*h) != 0; it equals g0/(L*h) only
+      if c_run = h-1 (exact word examples).
 
 The all-parameter statements are the proofs in the note; [F]-[H] are
 exact finite evidence for the parametric formulas.
@@ -376,5 +380,25 @@ assert 25 * CW <= (1 << 65)
 assert 6 * 10 ** 15 < (1 << 65)
 assert 3 * 10 ** 7 >= 10 ** 6
 ok("[I] small-L/delta bookkeeping: 2^44<=2^60, 25*2^60<=2^65, 2^65>6*10^15 (exact)")
+
+# ---------------------------------------------------------------- [J]
+# Dominant-run difference (audit repair R3). For a deletion pair (T,S)
+# obtained by deleting g0=h-L letters from a run of letter X with
+# c_run = count_X(S), count_X(T) = c_run-g0, hence exactly
+#   p_X(S)-p_X(T) = c_run/h - (c_run-g0)/L = g0*(h-c_run)/(L*h),
+# nonzero iff c_run<h, and equal to g0/(L*h) iff c_run=h-1.
+for S, T, X in [('AAAAACG', 'AAACG', 'A'),   # c_run=5, h=7: diff 4/35 != 2/35
+                ('AAAAAC', 'AAAAC', 'A')]:    # c_run=5=h-1, h=6: diff 1/30 = g0/(Lh)
+    h, L = len(S), len(T)
+    g0 = h - L
+    c_run = S.count(X)
+    assert T.count(X) == c_run - g0
+    diff = Fr(c_run, h) - Fr(T.count(X), L)
+    assert diff == Fr(g0 * (h - c_run), L * h) != 0
+    assert (diff == Fr(g0, L * h)) == (c_run == h - 1), (S, T, X)
+    print(f"    NUMERIC-INT dominant-run S={S} T={T} X={X}: h={h} L={L} g0={g0} "
+          f"c_run={c_run} diff={diff} g0*(h-c_run)/(Lh)={Fr(g0 * (h - c_run), L * h)} "
+          f"g0/(Lh)={Fr(g0, L * h)} (exact)")
+ok("[J] dominant-run difference g0*(h-c_run)/(Lh)!=0, equals g0/(Lh) only if c_run=h-1 (exact)")
 
 print("OK: all whole-read guard checks passed")
