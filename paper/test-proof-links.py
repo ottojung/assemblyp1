@@ -37,7 +37,7 @@ class VisibleRevisionTests(unittest.TestCase):
         )
         self.verify(
             f"Revision date: {self.date}. Version: paper-v1.2.3. Lean: {self.lean}. "
-            f"Mathlib commit: {self.mathlib}.",
+            f"Mathlib com-\nmit: {self.mathlib}.",
             edition="paper-v1.2.3",
         )
 

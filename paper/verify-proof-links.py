@@ -33,9 +33,9 @@ def verify_visible_revision(text: str, date: str, edition: str, lean: str, mathl
     lean_field = f" Lean: {lean}."
     if not dependencies.startswith(lean_field):
         raise ValueError(f"PDF revision block does not show the expected Lean toolchain: {lean}")
-    # PyMuPDF can retain the line-break hyphen in "Mathlib". Text extraction
-    # can also insert spaces inside a wrapped commit hash.
-    match = re.match(r" Math(?:- )?lib commit: ([0-9a-f ]+)\.", dependencies[len(lean_field):])
+    # PyMuPDF can retain the line-break hyphens in "Mathlib commit".
+    # Text extraction can also insert spaces inside a wrapped hash.
+    match = re.match(r" Math(?:- )?lib com(?:- )?mit: ([0-9a-f ]+)\.", dependencies[len(lean_field):])
     if match is None or match[1].replace(" ", "") != mathlib:
         raise ValueError(f"PDF revision block does not show the expected Mathlib commit: {mathlib}")
 
