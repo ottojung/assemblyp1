@@ -222,6 +222,13 @@ def main():
     assert ratio > 1
     print(f"    NUMERIC-INT Bw at m=2^3200: {Bw}; ratio>1 certified exact (ratio numerator/denominator digits: {len(str(ratio.numerator))}/{len(str(ratio.denominator))})")
     ok("run family parametric m=2^3200: boundary-w MI threshold ratio > 1 at certified scale (exact big-int)")
+    # Parametric Delta_1(A,A) for the same family, from the run counts:
+    # lag-1 AA count in g (=A^mC^m) is m-1; lag-(g0+1)=lag-3 AA count in
+    # S (=A^{m+1}C^{m+1}) is (m+1)-3=m-2 (starts in the A-run whose +3
+    # position is still in the A-run).  Cross-multiplying, the difference
+    # is nonzero iff (m-2)*(2m) != (m-1)*(2m+2), checked at m=2^3200.
+    assert (m - 2) * (2 * m) != (m - 1) * (2 * m + 2)
+    ok("run family parametric m=2^3200: Delta_1(A,A)!=0 from run counts (exact big-int)")
 
     # [G] exhaustive binary-balanced (L,h)=(16,20), d=4: every Delta-matching
     # pair (via AA profiles; binary marginals make AA determine R(s)) is non-primitive.
@@ -276,12 +283,133 @@ def main():
     assert res
     for (w, cg, cs, Bw, ratio, expo) in res:
         assert ratio < 1 and expo > 4
-    print(f"    NUMERIC-INT finite R pair (40,44): differing 9-mers {len(res)}, all MI-9 hold at certified scale, u=3")
+    assert max(r[4] for r in res) < Fr(1, 100000)
+    print(f"    NUMERIC-INT finite R pair (40,44): differing 9-mers {len(res)}, all MI-9 hold at certified scale, u=3; max threshold ratio < 1/100000 (exact)")
     ok("finite primitive R pair (40,44): Delta=0 all s,a,b; S distinct 39-mers; MI-9 holds for every differing w (exact)")
 
     # [H] composition bookkeeping (unchanged imports)
     assert 125 * C0 < (1 << 4148) < (1 << 4149)
     ok("125*2^40 < 2^4148 < 2^4149 (U_aud''' and C=2^4149 unchanged)")
+
+    # [J] Template for the certified-scale counterexample family in R
+    # (note Section 6.3).  Q is an explicit binary block of length M=490;
+    # P is Q with the symbols at the two sites q1=20, q2=37 swapped
+    # (Q: A,C; P: C,A).  The segment starting at 87 is a dictionary segment
+    # containing every pattern w with delta_w != 0 below (checked directly
+    # as fq[w]>=1).  The marker K is Q[54:78].
+    QSTR = ('CCACCCCCCAACAAACAAAAACCCCACCCCCCACCCCCAAAACAAAAACACAACCACCCACCCAAACACCACAAAAA'
+            'CAACCACCACAAAAACAAAACAAAAACCCCACAAAACCCCAACAAAACCCCCACAAACAAAAAACAAACAAAACAC'
+            'AAACCCCACACAAACCCCCAACAACAAAAACACAACAAAACCACAACCCCACCACAACCCCCACACACAAAAACCA'
+            'CACAAAACCCACACCCCAAAAACACCCCACCCACACCCCCAAAACACCCCCACCACCAAAAACAAACCAAAAACCC'
+            'ACCAAAACAAAACCAAAACCCCACCACCCCAAAACCACCCCCAAACCCAAAAACAACCCAAAACAAACCCACCCC'
+            'AAACCCACCCCCAACCCCAAAAACACCCCAAAACAACCCCACCCCAACCCCACCCCCACCCCCAAAAAACCCCCAA'
+            'AACACCCCCCAAAAACCCCCCACCCACCACCACA')
+    Mblk = len(QSTR); q1, q2 = 20, 37
+    assert Mblk == 490 and QSTR[q1] == 'A' and QSTR[q2] == 'C'
+    Plist = list(QSTR); Plist[q1] = 'C'; Plist[q2] = 'A'; PSTR = ''.join(Plist)
+    # site spacing: >=9 from block ends (so sites +-8 lie inside the block),
+    # the two sites >=17 apart, and the gap from q2 to the next block's q1 >=17.
+    assert q1 >= 9 and q2 - q1 >= 17 and Mblk - q2 >= 9 and Mblk - (q2 - q1) >= 17
+    ok("template [J]: M=490, sites q1=20 (A->C), q2=37 (C->A), spacing >=17 and >=9 from ends (exact)")
+    # Lag-variation cancellation: for each site and lag s=1..8 compute
+    # dV = e_{(L_s,v)}+e_{(v,R_s)}-e_{(L_s,t)}-e_{(t,R_s)}; the two sites sum to 0.
+    def site_dv(q, t, v):
+        out = {}
+        for s in range(1, 9):
+            Ls, Rs = QSTR[q - s], QSTR[q + s]
+            for key, sign in [((Ls, v), 1), ((v, Rs), 1), ((Ls, t), -1), ((t, Rs), -1)]:
+                out[(s,) + key] = out.get((s,) + key, 0) + sign
+        return out
+    dv1 = site_dv(q1, 'A', 'C'); dv2 = site_dv(q2, 'C', 'A')
+    for s in range(1, 9):
+        assert QSTR[q1 - s] != QSTR[q1 + s]                      # site-1 neighbours mixed
+        assert QSTR[q2 - s] == QSTR[q1 + s] and QSTR[q2 + s] == QSTR[q1 - s]  # site-2 swapped
+        for a_ in 'AC':
+            for b_ in 'AC':
+                assert dv1.get((s, a_, b_), 0) + dv2.get((s, a_, b_), 0) == 0, (s, a_, b_)
+    ok("template [J]: mixed/swapped site neighbours; lag variations of the two sites cancel for s=1..8 (exact)")
+    # Marker K occurrences in QQ and QPQ (every length-24 window of any
+    # S_a=Q^a P lies in one of these two words; note Section 6.3).
+    Kmark = QSTR[54:78]
+    assert len(Kmark) == 24 and PSTR[54:78] == Kmark
+    def occ_list(word, pat):
+        return [i for i in range(len(word) - len(pat) + 1) if word[i:i+len(pat)] == pat]
+    assert occ_list(QSTR + QSTR, Kmark) == [54, 54 + Mblk]
+    assert occ_list(QSTR + PSTR + QSTR, Kmark) == [54, 54 + Mblk, 54 + 2 * Mblk]
+    ok("template [J]: marker K=Q[54:78] occurs in QQ and QPQ exactly at aligned starts (exact)")
+    # Per-block 9-mer contributions by starting block, and delta_w=P-Q.
+    def block9(block, nxt):
+        WW = block + nxt
+        return Counter(WW[i:i+9] for i in range(Mblk))
+    fq9 = block9(QSTR, QSTR); fp9 = block9(PSTR, QSTR)
+    delta9 = {w: fp9.get(w, 0) - fq9.get(w, 0) for w in set(fq9) | set(fp9)}
+    delta9 = {w: v for w, v in delta9.items() if v != 0}
+    Dmax = max(abs(v) for v in delta9.values())
+    assert delta9 and Dmax == 1 and all(fq9[w] >= 1 for w in delta9)
+    print(f"    NUMERIC-INT template: M={Mblk}, differing-per-block patterns={len(delta9)}, Dmax={Dmax}, min fq on delta patterns={min(fq9[w] for w in delta9)}")
+    ok("template [J]: delta_w patterns nonempty, |delta_w|<=1, fq[w]>=1 on every delta pattern (dictionary segment, exact)")
+
+    # [K] Small instances a=2,3 of the family g_a=Q^{a-1}P, S_a=Q^a P:
+    # Delta=0, 9-mer count formulas cg=a*fq+delta, cs=(a+1)*fq+delta,
+    # distinct (L-1)-mers of S_a (hence S_a in C_506 and primitive),
+    # marker occurrences, P-block uniqueness, and W_block(S_a)=68/h.
+    for a_ in (2, 3):
+        gg = QSTR * (a_ - 1) + PSTR; SS = QSTR * a_ + PSTR
+        LL, hh = len(gg), len(SS); gg0 = hh - LL
+        assert (LL, hh, gg0) == (a_ * Mblk, (a_ + 1) * Mblk, Mblk) and gcd(LL, hh) == Mblk
+        for ch in 'ACGT':
+            assert Fr(gg.count(ch), LL) == Fr(SS.count(ch), hh)
+        for s in range(1, 9):
+            lg = lag_counts(gg, s, 'ACGT'); lS = lag_counts(SS, gg0 + s, 'ACGT')
+            for aa in 'ACGT':
+                for bb in 'ACGT':
+                    assert Fr(lS.get((bb, aa), 0), hh) == Fr(lg.get((bb, aa), 0), LL), (s, aa, bb)
+        cg9 = kcounts(gg, 9); cs9 = kcounts(SS, 9)
+        for w in set(cg9) | set(cs9):
+            assert cg9.get(w, 0) == a_ * fq9.get(w, 0) + delta9.get(w, 0), w
+            assert cs9.get(w, 0) == (a_ + 1) * fq9.get(w, 0) + delta9.get(w, 0), w
+        assert sum(1 for w in cg9 if delta9.get(w, 0) != 0) == len(delta9)
+        mersL1 = {(SS + SS)[i:i + LL - 1] for i in range(hh)}
+        assert len(mersL1) == hh and not is_periodic(SS)
+        assert [i for i in range(hh) if (SS + SS)[i:i+24] == Kmark] == [54 + i * Mblk for i in range(a_ + 1)]
+        assert [i for i in range(hh) if (SS + SS)[i:i+Mblk] == PSTR] == [a_ * Mblk]
+        # W_block: B_r = letter-count vector of the length-Mblk window at r.
+        SS2 = SS + SS
+        Bvecs = []
+        for i in range(hh):
+            win = SS2[i:i+Mblk]
+            Bvecs.append((win.count('A'), win.count('C')))
+        meanA = Fr(sum(v[0] for v in Bvecs), hh); meanC = Fr(sum(v[1] for v in Bvecs), hh)
+        Wblock = sum((Fr(v[0]) - meanA) ** 2 + (Fr(v[1]) - meanC) ** 2 for v in Bvecs) / hh
+        assert Wblock == Fr(68, hh), (a_, Wblock)
+    ok("small instances a=2,3 [K]: Delta=0, 9-mer formulas, distinct (L-1)-mers, marker/P uniqueness, W_block=68/h (exact)")
+
+    # [L] Parametric certified-scale failure for all block counts a>=A1
+    # (note Section 6.3).  For a delta pattern w: cg=a*fq[w]+delta_w>=a-1,
+    # Nred=-delta_w, d=M, L=a*M, h=(a+1)*M.  The exact threshold ratio at
+    # exponent u is ratio_lower*(u+Bw)/u with
+    # ratio_lower = 4*LAM9*52500*(cg+1)*L^2/(C0*d^2*h^2*delta_w^2)
+    # and (u+Bw)/u>=1 for all u>=1, so ratio_lower>1 implies threshold
+    # failure at n0 for every u>=3 (and every B>=h at the minimal B=h
+    # certified scale).  Both factors (cg+1) and (L/h)^2 increase in a.
+    A1 = (C0 * Mblk * Mblk * Dmax * Dmax) // (LAM9 * 52500) + Dmax + 2
+    LLp, hhp = A1 * Mblk, (A1 + 1) * Mblk
+    assert gcd(LLp, hhp) == Mblk and A1 >= 2
+    minratio = None
+    for w, dw_ in delta9.items():
+        cgp = A1 * fq9[w] + dw_
+        assert cgp > 1000, w
+        rl = Fr(4 * LAM9 * 52500 * (cgp + 1) * LLp * LLp, C0 * Mblk * Mblk * hhp * hhp * dw_ * dw_)
+        assert rl > 1, w
+        if minratio is None or rl < minratio: minratio = rl
+    Bmaxp = ceil_log2(2 * LLp)
+    # (LARGE) fails at A1, hence for all larger a (RHS increases with L).
+    assert Mblk * Mblk * 3 * C0 <= 4 * LAM9 * 52500 * (LLp + 1) * (3 + Bmaxp)
+    # Letter gap lambda^2*W_block = (196/225)*(68/h) is below 1/(250*sqrt(L))
+    # at A1 (integer form), hence for all larger a (ratio decreases in a).
+    assert (13328 * 250) ** 2 * LLp < (225 * hhp) ** 2
+    print(f"    NUMERIC-INT parametric family: A1={A1}, L(A1) digits={len(str(LLp))}, min ratio_lower numerator/denominator digits={len(str(minratio.numerator))}/{len(str(minratio.denominator))}, ratio_lower>1 exact")
+    ok("parametric a>=A1 [L]: every differing w has cg>1000, uniform-in-u certified threshold ratio>1; (LARGE) fails; letter gap below 1/(250 sqrt L) (exact)")
 
     print("OK: all MI checks passed")
 
