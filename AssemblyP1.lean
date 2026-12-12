@@ -8,6 +8,7 @@ import AssemblyP1.Noisy5TwoDefectLower
 import AssemblyP1.Noisy5SameLengthSeparation
 import AssemblyP1.Noisy5LowerBoundAssembly
 import AssemblyP1.Noisy5BLUpperConcentration
+import AssemblyP1.Noisy5BLTail
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1449,3 +1450,12 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLUpperConcentration.ceil_14000_le
 #print axioms AssemblyP1.Noisy5BLUpperConcentration.eventProb_exists_le
 #print axioms AssemblyP1.Noisy5BLUpperConcentration.simultaneous_success_of_per_query
+
+-- #506 milestone 3 (upper-bound side, per-query Bernstein tail): B = L at 5% noise.
+-- Generic finite Bernstein inequality (mgf/Bennett/Chernoff/two-sided tails)
+-- plus the conditional discharge of `hper` from bound + second moment.
+#print axioms AssemblyP1.Noisy5BLTail.mgf_bernstein_bound
+#print axioms AssemblyP1.Noisy5BLTail.bennett_aux
+#print axioms AssemblyP1.Noisy5BLTail.bernstein_one_sided
+#print axioms AssemblyP1.Noisy5BLTail.bernstein_two_sided
+#print axioms AssemblyP1.Noisy5BLTail.per_query_tail_of_bound_var
