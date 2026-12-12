@@ -1,6 +1,6 @@
 # Near-periodic $B=L$ band: literal selection, tag 6 against longer genomes, and (P-complete) without reproduction (#506 milestone 2, $\varepsilon=1/20$)
 
-Status: **research note, new results; not audited.** Session 49, 2026-12-12,
+Status: **research note, independently audited** in `near-periodic-literal-audit-506.md` (`3859a19`): no verdict overturned (literal selection (LIT) OPEN; tag 6 (P-sound) REFUTED for every finite `C_0` at `h = L+1` and `h = 2L`; (P-complete) on `H_q` PROVED modulo the imported Theorems F and B; composition unchanged), with repairs R1-R6 to read alongside this note: (R1) the `439/1260` tilt is a fixed-centre tilt, not a mixture tilt; (R2) condition (i) is per-bin (bin 1 has `f* = 7/10`), so the Sec. 2.4 family lies in the residual gates only for `m <= 200`, not for all `m >= 100`; (R3) (LIT)(b) needs uniform `eta` margins; (R4) witness A's membership needs the `A`-count as well as the `C`-count; (R5) the choice of `n` needs the header term; (R6) the alignment tail at `64Ls` grows by `4^{K_*}` but stays `<= 2^{-47hs}`. Earlier status: **research note, new results; not audited.** Session 49, 2026-12-12,
 branch `research/506-s49-npnext-20261212`, based on `origin/optimal-noisy`
 newest tip `6bbc3546` (pulled first). Exactly $\varepsilon=1/20$. No Lean, no
 manuscript change, no milestone claim, no general lower bound.
