@@ -2,7 +2,9 @@
 
 Status: **independent audit**, not the author's note. Session 49, 2026-12-12,
 branch `research/506-s49-bldaudit-20261212`, based on `origin/optimal-noisy`
-at `4bd54f3` (newest tip, pulled first). Audited: `full-read-bl-decoder-506.md`
+at `4bd54f3` (the tip when the audit started; the tip advanced to `e18cebb`
+while the audit ran, and the merge check is repeated against it in §7).
+Audited: `full-read-bl-decoder-506.md`
 at `9bcdedd` and `verify_506_full_read_bl_decoder.py` at `0703917` on
 `origin/research/506-s49-bldec-20261212`. The audited branch was not edited.
 No Lean, no manuscript or slide change, no merge, no GitHub post. Exactly
@@ -40,10 +42,12 @@ with [alignability-split-audit-506.md](alignability-split-audit-506.md);
 [composition3-audit-506.md](composition3-audit-506.md);
 [alignment-promise-check-506.md](alignment-promise-check-506.md) with
 [alignment-promise-check-audit-506.md](alignment-promise-check-audit-506.md).
-`shared-verify-composition-506.md` is not on `origin/optimal-noisy`; I fetched
-`origin/research/506-s49-vshared-20261212` read-only and checked its
-`H_V`, `C_BL` and `B = L` claims at the cited lines. The blcert note was not
-fetched (it is cited as unaudited context only).
+`shared-verify-composition-506.md` was not on `origin/optimal-noisy` at
+`4bd54f3`; I fetched `origin/research/506-s49-vshared-20261212` read-only and
+checked its `H_V`, `C_BL` and `B = L` claims at the cited lines. It and its
+audit are integrated at the newer tip `e18cebb`. The blcert note and its audit
+are also at the newer tip; I did not use them beyond the audited note's own
+citation of the certificate note as unaudited context.
 
 Companion bounded verifier:
 [verify_506_full_read_bl_decoder_audit.py](verify_506_full_read_bl_decoder_audit.py)
@@ -293,10 +297,13 @@ proved scope.
 
 ## 7. Merge safety
 
-**PASS.** `git merge-base --is-ancestor origin/optimal-noisy 9bcdedd` holds
-(`9bcdedd` descends from `4bd54f3`, the current `optimal-noisy` tip);
-`git log --merges origin/optimal-noisy..9bcdedd` is empty (the range is
-`0703917`, `9bcdedd`, linear); `git diff --stat origin/optimal-noisy 9bcdedd`
+**PASS.** At audit start `origin/optimal-noisy` was `4bd54f3`, a direct
+ancestor of `9bcdedd`; the tip then advanced to `e18cebb`, which still
+descends from `4bd54f3`. `git merge-base --is-ancestor 4bd54f3
+origin/optimal-noisy` holds; `git log --merges origin/optimal-noisy..9bcdedd`
+is empty against both tips (the range is `0703917`, `9bcdedd`, linear);
+`git merge-tree --write-tree origin/optimal-noisy 9bcdedd` exits `0` with a
+clean merged tree against `e18cebb`; and `git diff --stat 4bd54f3 9bcdedd`
 adds only the note and its verifier. The merge is trivially clean. Merge
 safety is not correctness: see §0.
 
@@ -425,7 +432,8 @@ OK: all B=L decoder audit checks passed
   claims. The `(H-List)` attack remains the main open front (`O(nL)` for
   `U2` is not proved and not refuted).
 - **Branch and commit.** `research/506-s49-bldaudit-20261212`, based on
-  `origin/optimal-noisy` at `4bd54f3`; this note and
+  `origin/optimal-noisy` at `4bd54f3` (the tip later advanced to `e18cebb`;
+  the merge is checked against it in §7); this note and
   `verify_506_full_read_bl_decoder_audit.py` are committed there (signed),
   pushed to origin, not merged into `main` or `optimal-noisy`, and the
   audited branch was not modified.
