@@ -29,7 +29,10 @@ PASS; Theorem 5.1 `(P-sound)` and the `F*` comparison PASS with repairs
 `N* >= 1`; make the `B = L` singleton case of `#553` explicit; pass `c`
 sparsely so `VERIFY_u` is `O(nL)` on every input; the work-divergence
 witness and Remark 8.2's reason are imprecise as written). No fatal
-error; `X6'` holds at every `L` modulo these repairs.
+error; `X6'` holds at every `L` modulo these repairs. All six repairs are
+applied in this revision; the companion verifier's blocks H-J check the
+mesh exponent, the `N* >= 1` / `B = L` finite cases and the corrected work
+inequality.
 
 ## 0. Verdicts
 
