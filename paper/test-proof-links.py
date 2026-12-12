@@ -33,7 +33,7 @@ class VisibleRevisionTests(unittest.TestCase):
     def test_wrapped_revision_block_identifies_the_toolchain(self):
         self.verify(
             f"Revision date: {self.date}.\nVersion: Development\nrevision. Lean: {self.lean}.\n"
-            f"Mathlib commit: {self.mathlib[:19]}\n{self.mathlib[19:]}."
+            f"Math-\nlib commit: {self.mathlib[:19]}\n{self.mathlib[19:]}."
         )
         self.verify(
             f"Revision date: {self.date}. Version: paper-v1.2.3. Lean: {self.lean}. "
