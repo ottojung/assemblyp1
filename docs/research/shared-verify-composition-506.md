@@ -175,6 +175,13 @@ under a tag that the branch's own code fixes, so that `(P-complete)` and
 the shared `(g,c)` core are checked once for all of them. It is one fixed
 deterministic predicate, as Definition V requires.
 
+A single non-multiplexed check that would replace all tags is exactly the
+open shared self-check of [composition3-promise-506.md](composition3-promise-506.md)
+Sec. 7.2 item 1: it needs a proved `B`-scaled separation lemma (the score
+route fails, [middle-band-certified-audit-506.md](middle-band-certified-audit-506.md)
+Sec. 6). This note does not supply it; that is why the multiplexer keeps the
+per-branch audited checks instead.
+
 ## 3. Branch certificates
 
 ### 3.0 The home classes (source facts)
@@ -225,6 +232,12 @@ at exactly `epsilon = 1/20`, audited on `origin/optimal-noisy`.
 ([r2-low-distance-next-506.md](r2-low-distance-next-506.md) Sec. 3), so one
 `R2` branch (`B_gamma3`) covers the three lower tiers; they remain valid
 separate branches.
+
+Every row is from a note that is independently audited on
+`origin/optimal-noisy` (the note's status line names its audit; several
+audits record repairs, which are at the statements quoted here). The
+`N_q`, `C_0`, `c_q` entries are quoted from those notes, not recomputed
+here except in the finite checks of Sec. 6.
 
 ### 3.2 Acceptance
 
