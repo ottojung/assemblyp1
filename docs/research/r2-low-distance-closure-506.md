@@ -1,6 +1,6 @@
 # R2 low-distance band, closure packet: repairs, equal-length separation, the `F_L` mismatch bound, and `(LOW-ML'-ALG)` blockers (#506 milestone 2, `L >= 400`)
 
-Status: **research note, partial result; not independently audited**, session 49,
+Status: **research note, partial result; audited PASS (r2-low-distance-closure-audit-506.md, 5cc97c1) with non-blocking remarks: the (C1)-length union bound closes with C = 2^18; H' is a Definition-P branch but tag 5 does not yet schedule it; one float check remains; unequal-length (LOW-D) and full X8' stay open**, session 49,
 2026-12-12, branch `research/506-s49-r2low5-20261212`, based on
 `origin/optimal-noisy` at `aae3480c`. Exactly `epsilon = 1/20` throughout; no
 other noise rate is considered. No Lean formalization, no manuscript change,
