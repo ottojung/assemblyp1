@@ -5,7 +5,7 @@ branch `research/506-s49-x10anchor-20261212`, based on `origin/optimal-noisy`
 at `d930849` (newest tip, pulled first). It works only on the `B = L` slice at
 exactly `eps = 1/20`. It does **not** solve milestone 2, does not discharge
 `X10'`, and claims no general lower bound. New proved items: (i) the anchor
-class `A_dag` (unique 9-mer with total false-match weight `<= 1/20`, §2) with
+class `A_dag` (some unique 9-mer with total false-match weight `<= 1/20`, §2) with
 an `O(nL)` decoder at the sharp sample scale and absolute `C0 = 3x10^13`
 (Theorem A, §3); (ii) exact coverage: `A_dag(L)` is nonempty for every
 `400 <= L <= 4^9` (explicit primitive family, Proposition F), has density
@@ -155,9 +155,16 @@ W(a) = sum_{j : w_j != a} 60^{-d(w_j, a)}      (d Hamming distance).
 ```
 
 **Definition.** For `400 <= L <= 4^9`, `A_dag(L)` is the set of primitive
-circular length-`L` words with a 9-mer occurring exactly once cyclically and
-`W(a) <= 1/20` for the least such 9-mer in lexicographic order (the
-*admission check*; exact rational arithmetic, `O(L)`).
+circular length-`L` words possessing a 9-mer `a` that occurs exactly once
+cyclically and has `W(a) <= 1/20` (*existence-based admission*; no ordering is
+involved). The decoder selects the lexicographically least 9-mer among the
+unique 9-mers with `W <= 1/20`; this is a choice of witness, not part of the
+class definition.
+
+Admission is decidable from the exact cyclic 9-mer counts without the truth:
+enumerate the at most `L` 9-mers of count 1, evaluate `W` on each (`O(L)` per
+candidate), and keep those with `W <= 1/20`; total `O(L^2)`, absorbed at the
+spectrum threshold exactly as the previous selection was.
 
 The bound `60^{-d}` is the per-window false-match bound: if window `w_j`
 has distance `d >= 1` from `a`, then
@@ -179,18 +186,26 @@ have `d >= 1` with sum `<= 2 sum_{j>=1} 60^{-j} = 2/59`; far windows are
 rotation. Fibre automatic at `h = L`. []
 
 **Proposition D (density at `L = 400`; proved).** *A uniform random
-length-400 word lies in `A_dag(400)` with probability `>= 0.7`.*
+length-400 word is primitive and lies in `A_dag(400)` with probability
+`>= 0.7`.*
+
 Proof: let `W_0` be the window at 0. `P[W_0` not unique `] <= L/4^9`
 (union over the other windows, `P[w_j = W_0] = 4^{-9}`). Let "close" mean
-`d <= 2`; `P[d(w_j,W_0) <= 2] = q3 = 11/8192` exactly (agreements `>= 7`:
-`(C(9,7) 3^2 + C(9,8) 3 + 1)/4^9 = 352/262144`, exact §6). If at most one
-other window is close and none is equal, then
-`W(W_0) <= 1/60 + 2L/216000 <= 1/20` at `L = 400`
-(`1/60 + 800/216000 = 0.0204 <= 0.05`). Hence failure implies at least two
-close windows or non-uniqueness:
-`P[fail] <= E[#{close}]/2 + L/4^9 = L q3/2 + L/4^9` (Markov), which at
-`L = 400` is `2200/8192 + 400/262144 <= 0.271`, so density `>= 0.729 >= 0.7`
-(exact §6). The least-unique-9-mer rule then admits the word. []
+`d <= 2`; `P[d(w_j,W_0) <= 2] = q3 = 11/8192` exactly (the comparison graph
+`{(i, i+j mod L) : i = 0..8}` is a forest for every `j` at `L = 400`, so the
+nine agreement indicators are independent `Bernoulli(1/4)`; agreements
+`>= 7`: `(C(9,7) 3^2 + C(9,8) 3 + 1)/4^9 = 352/262144`, exact §6). If `W_0` is
+unique and at most one other window is close, then
+`W(W_0) <= 1/60 + (L-2)/216000 <= 1/20` at `L = 400`
+(`1/60 + 398/216000 = 0.01851 <= 0.05`). Hence, on the uniqueness event,
+failure implies at least two close windows:
+`P[fail and W_0 unique] <= E[#{close}]/2 = (L-1) q3/2` (Markov). Finally a
+non-primitive word of length 400 has a proper period `d | 400`, `d <= 200`,
+so `P[not primitive] <= sum_{d|400, d<400} 4^d / 4^400 < 4^-190`. Therefore
+`P[S primitive and S in A_dag(400)] >= 1 - L/4^9 - L q3/2 - 4^-190
+= 0.729919... - 4^-190 >= 0.7` (exact §6). Admission is existence-based:
+on the good event `W_0` itself is a unique 9-mer with `W <= 1/20`, so no
+least-unique comparison is needed. []
 
 **Proposition E (pigeonhole cap; proved).** *`A_dag(L) = emptyset` for
 `L > 4^9`.* Proof: `L` cyclic 9-windows over `4^9` types; two coincide, so
@@ -217,12 +232,14 @@ pair-list row (d) (imported). []
 **Proposition U (first `O(nL)` step inside `U2`; proved).** *The word
 `S = A^9 C^{190} G C^{99} G C^{100}` of length 400 lies in
 `A_dag(400) cap U2(400)`.* Proof (each item exact in §6): anchor `A^9`
-unique with `W <= 2/59 + 400=:small <= 1/20`; primitive (single `A`-interval
-of length 9); not `R1` (vertex `C^8` has the loop plus two `G` exits,
-multiplicity 2); no singleton letter (`A:9, C:389, G:2`); not `(H)`
-(`k_a = 6`, at least `400 - 11*6 = 334` agreeing starts, `W_1 >= 334 > 40`);
-not `NP1-home` (every fold `h | 400`, `h <= 8` has majority `C` with total
-defects `11 != 1`); not `H_ACAG^bal` (`T`-count 0). []
+unique with `W <= 2/59 + 400*60^{-9} <= 1/20`; primitive (single
+`A`-interval of length 9); not `R1` (vertex `C^8` has the loop plus two `G`
+exits and one `A` exit, i.e. three non-loop out-edges with multiplicity); no
+singleton letter (`A:9, C:389, G:2`); not `(H)` (`k_a = 6`,
+`W_1 = 247588048/660969 > 374 > 40 = L/10`); not `NP1-home` (every fold
+`h | 400`, `h <= 8` has majority `C` with total defects `11 != 1`; also this
+class is empty at `L = 400 < 2000`); not `H_ACAG^bal` (empty at
+`L = 400 < 1600`; directly `G`-count `2 < L/8 = 50`). []
 
 ## 3. The anchor decoder (Theorem A)
 
