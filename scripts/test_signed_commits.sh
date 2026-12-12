@@ -12,6 +12,7 @@
 #   5. known signed commits from the real repository (U + web-flow merge) -> PASS
 #   6. real PR #189 merge topology (signed merge head, unsigned second-parent
 #      commits) -> gate must FAIL, proving the merge-commit gap is closed
+#   7. versioned paper tags must be signed annotations for the exact commit
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -183,6 +184,22 @@ if git -C "$REAL" cat-file -e "$PR189_HEAD" 2>/dev/null && \
 else
   echo "SKIP: PR #189 commits absent from $REAL (shallow clone?)"
 fi
+
+echo "== 7. versioned paper tag verification =="
+git -C "$TREPO" tag -s -m "Signed paper edition" paper-v1.0.0 "$SIGNED"
+git -C "$TREPO" -c tag.gpgSign=false tag -a -m "Unsigned paper edition" paper-v1.0.1 "$SIGNED"
+git -C "$TREPO" -c tag.gpgSign=false tag paper-v1.0.2 "$SIGNED"
+git -C "$TREPO" update-ref refs/tags/paper-v1.0.3 refs/tags/paper-v1.0.0
+expect_exit "signed edition at its own revision accepted" 0 \
+  python3 "$SCRIPT" --repo "$TREPO" --paper-tag paper-v1.0.0 --head "$SIGNED" --extra-key "$WORK/selftest.pub"
+expect_exit "signed edition at a different revision rejected" 1 \
+  python3 "$SCRIPT" --repo "$TREPO" --paper-tag paper-v1.0.0 --head "$UNSIGNED" --extra-key "$WORK/selftest.pub"
+expect_exit "unsigned annotated edition rejected" 1 \
+  python3 "$SCRIPT" --repo "$TREPO" --paper-tag paper-v1.0.1 --head "$SIGNED" --extra-key "$WORK/selftest.pub"
+expect_exit "lightweight edition rejected" 1 \
+  python3 "$SCRIPT" --repo "$TREPO" --paper-tag paper-v1.0.2 --head "$SIGNED" --extra-key "$WORK/selftest.pub"
+expect_exit "signed tag object used under a different edition name rejected" 1 \
+  python3 "$SCRIPT" --repo "$TREPO" --paper-tag paper-v1.0.3 --head "$SIGNED" --extra-key "$WORK/selftest.pub"
 
 echo
 echo "selftest summary: $pass passed, $fail failed"
