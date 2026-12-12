@@ -1,7 +1,10 @@
 # The near-periodic narrow residual at 5%: class-shift structure, a selection-free defect-mass decline, and the exact remaining classes (#506 milestone 2, B = L slice, h = L)
 
-Status: **research note, new result; not audited; no Lean; no manuscript
-change.** Session 49, 2026-12-12, branch
+Status: **research note, new result; independently audited in
+[near-periodic-narrow-audit-506.md](near-periodic-narrow-audit-506.md)
+(all items pass; minor: one reversed parenthetical in Theorem G, the
+`(4, >= 9)` tie entry is vacuous, and one tie-table check used a binary
+float, redone exactly in the audit); no Lean; no manuscript change.** Session 49, 2026-12-12, branch
 `research/506-s49-npnarrow-20261212`, base `origin/optimal-noisy` at
 `070d02ed`. This note works only on the $B=L$ branch ($h=L$) at exactly
 $\varepsilon=1/20$. It does not solve milestone 2, does not discharge
