@@ -14,8 +14,9 @@ verifier checks `f10` at the wrong exponent). No theorem was found
 false. The four display repairs are applied in this revision
 (Secs. 2.1, 3.2, 5.3 and the verifier). `(LOW-D)`, `(LOW-D-FL)`,
 `(LOW-D-C1)` and `(LOW-ML'-ALG)` remain open; the final note
-`r2-low-distance-final-506.md` proves `(LOW-D-FL)` for the
-`m >= 2` block alternatives and records the precise remaining cases.
+`r2-low-distance-final-506.md` proves `(LOW-D-FL)` for all block
+alternatives of Lemma 5.5 (`m = 1` included) and records the precise
+remaining cases.
 
 This note answers, in order, the packet on the `R2` truths at
 `L >= 400` with `dmin < (8/25)L - 1` not covered by the audited branch
@@ -307,7 +308,7 @@ since, with the sharper `log2 Kguard = L/25 + log2 L + log2 3`
 and `log2(mh·p_ma/(27L)) <= -(29/125)L + 2 log2 L + (6 + 8/5 - log2 3) <= -11`
 for `L >= 400` (block C; the endpoint checks are the exact integer
 inequalities `(2·400/3)^{40}·2^{273} <= 2^{1024}` and
-`(20·400^2)^5·2^8 <= 2^{409}`). On the complementary event every counter
+`400^{10} <= 3^5·2^{371}`). On the complementary event every counter
 is `>= J_x - 27L >= 3L`, so no true seed is pruned. (This is
 the sharpened-`q1` repair the audit asked for, in nearest-seed
 form: the per-window bound uses `q1`, not `p_ma`, and it is also
@@ -837,7 +838,7 @@ Lemma 5.2 (audited form: both mgfs `<= exp(As^2)` gives
 information does not increase under coarse-graining by Holder,
 `BC_s(fine) <= BC_s(coarse)` — Holder per group: coarse-graining
 increases `sum P^{1-s} Q^s`, equivalently `C(coarse) <= C(fine)`;
-counterexample to the reverse display in the final verifier)), with
+counterexample to the reverse display in the earlier audit)), with
 `A = L^2/4`:
 
 ```
