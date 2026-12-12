@@ -15,6 +15,7 @@ import AssemblyP1.Noisy5BLMoments
 import AssemblyP1.Noisy5BLFourier
 import AssemblyP1.Noisy5BLPhase
 import AssemblyP1.Noisy5BLSupport
+import AssemblyP1.Noisy5BLCharacter
 import AssemblyP1.Noisy5BLDecoder
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
@@ -1497,6 +1498,13 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLSupport.aeval_pow_of_coprime
 #print axioms AssemblyP1.Noisy5BLSupport.Four_eq_eval
 #print axioms AssemblyP1.Noisy5BLSupport.Four_eq_zero_iff_unit_mul
+#print axioms AssemblyP1.Noisy5BLCharacter.unit_sum_le_three
+#print axioms AssemblyP1.Noisy5BLCharacter.exists_modEq_finset
+#print axioms AssemblyP1.Noisy5BLCharacter.phase_ratio_eq_of_sum_eq
+#print axioms AssemblyP1.Noisy5BLCharacter.exists_phase_exponent
+#print axioms AssemblyP1.Noisy5BLCharacter.phaseReconstruction_of_two_le
+#print axioms AssemblyP1.Noisy5BLCharacter.uniqueProfile_of_phaseReconstruction
+#print axioms AssemblyP1.Noisy5BLCharacter.uniqueProfile_all
 #print axioms AssemblyP1.Noisy5BLDecoder.card_Q0_le
 #print axioms AssemblyP1.Noisy5BLDecoder.simultaneous_success_of_query0
 #print axioms AssemblyP1.Noisy5BLDecoder.goodEvent_imp_matches
@@ -1509,3 +1517,5 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLDecoder.feasible5_estimator
 #print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le
 #print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le_of_le_nine
+#print axioms AssemblyP1.Noisy5BLDecoder.feasible5_estimator_unconditional
+#print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le_unconditional

@@ -1,16 +1,24 @@
-# #506 milestone 3: §4.3 uniqueness and the §4.4 estimator in Lean (packets 4–5)
+# #506 milestone 3: §4.3 uniqueness and the §4.4 estimator in Lean (packets 4–6)
 
 Status: **research note plus kernel-checked Lean modules**. Session 49,
-2026-12-12, branch `research/506-s49-leanbl5-20261212`, based on
-`origin/research/506-s49-leanbl4-20261212` (commit `797c4fa6`), which is based on
-`origin/optimal-noisy` and merged `origin/research/506-s49-leanbl3-20261212`.
+2026-12-12, branch `research/506-s49-leanbl6-20261212`, based on
+`origin/research/506-s49-leanbl5-20261212` (commit `5af30243`), which is based on
+`origin/research/506-s49-leanbl4-20261212` (commit `797c4fa6`) and, through it,
+on `origin/optimal-noisy`.
 Packet 4 formalized (a) the §4.3 uniqueness statement for `L ≤ 9` with the
 general statement as an explicit hypothesis and (b) the §4.4 search estimator.
-This packet (5) formalizes the §4.2 lemmas used by §4.3 (Lemma 4.1, Lemma 4.2),
-the inverse-Fourier endgame, and support invariance under the Galois action, and
-leaves the remaining phase reconstruction as one precise hypothesis
-(`PhaseReconstruction`). No runtime claim is made: the estimator searches all
-`4^L` words, as in the audited note.
+Packet 5 formalized the §4.2 lemmas used by §4.3 (Lemma 4.1, Lemma 4.2),
+the inverse-Fourier endgame, and support invariance under the Galois action.
+**Correction (packet 6):** the packet-5 text of this note named
+`PhaseReconstruction` and `uniqueProfile_of_phaseReconstruction` as Lean
+objects, but neither existed in any committed Lean file on the leanbl5 branch
+(they were only in the previous worker's uncommitted draft); the independent
+review of leanbl5 flagged this. Packet 6 adds
+`AssemblyP1/Noisy5BLCharacter.lean`, which *defines* `PhaseReconstruction`,
+*proves* `uniqueProfile_of_phaseReconstruction`, and *proves*
+`PhaseReconstruction` for every `L ≥ 2`, so the `B = L` decoder theorems are
+now unconditional for all `L ≥ 2`. No runtime claim is made: the estimator
+searches all `4^L` words, as in the audited note.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
@@ -38,12 +46,19 @@ Modules (all registered in `AssemblyP1.lean`):
   Fourier inversion (a global character gives a rotation);
 * `AssemblyP1/Noisy5BLSupport.lean`, namespace
   `AssemblyP1.Noisy5BLSupport` — `ω` primitive, cyclotomic conjugates, and
-  support invariance under multiplication by a unit.
+  support invariance under multiplication by a unit;
+* `AssemblyP1/Noisy5BLCharacter.lean`, namespace
+  `AssemblyP1.Noisy5BLCharacter` (packet 6) — the unit-sum lemma, the
+  generalized CRT, the per-order phase homomorphism, `PhaseReconstruction`
+  (defined and proved for every `L ≥ 2`), and `uniqueProfile_all`.
 
-Finite verifier:
-[verify_506_s49_bl_uniqueness.py](verify_506_s49_bl_uniqueness.py) (exact
-integer/rational checks; it supplements, and does not replace, the Lean
-proofs).
+Finite verifiers:
+[verify_506_s49_bl_uniqueness.py](verify_506_s49_bl_uniqueness.py) (packets
+4–5; exact integer/rational checks) and
+[verify_506_s49_bl_character.py](verify_506_s49_bl_character.py) (packet 6:
+unit-sum instances, the gcd–lcm identity, generalized-CRT instances, and the
+per-order rotation exponent, labelled numeric). They supplement, and do not
+replace, the Lean proofs.
 
 ## 0. Result
 
@@ -65,7 +80,7 @@ Kernel-checked in packet 4:
   part of the profile, and its count for pattern `w` is positive, so any
   `w'` with the same profile has a rotation equal to `w`.
 
-Kernel-checked in this packet:
+Kernel-checked in packet 5:
 
 * `profileEq_imp_Dscal` (Lemma 4.1): equal order-`≤ 9` one-hot profiles imply
   equal scalar moments `D_r^scal(t) = ∑_x ∏_i g(S_{x+t_i})` of order `≤ 9` at
@@ -82,13 +97,47 @@ Kernel-checked in this packet:
 * `isRot_of_Four_character`: if `F'(a) = F(a) ω^{Ra}` for all frequencies and
   one global `R`, then `w'` is the rotation of `w` by `R` (Fourier inversion).
 
-The general-`L` statement `UniqueProfile` is still **proved only for `L ≤ 9`**.
-What remains is exactly the note's phase reconstruction, now isolated as
-`PhaseReconstruction L`: equal profiles force one global `R` with
-`F'(a) = F(a) ω^{Ra}` for all `a`. `uniqueProfile_of_phaseReconstruction`
-derives `UniqueProfile` from it and the inverse-Fourier theorem above. No gap or
-error was found in the audited §4.3 argument; the remaining work is
-formalization, not repair.
+Kernel-checked in this packet (6), in `AssemblyP1/Noisy5BLCharacter.lean`:
+
+* `PhaseReconstruction L hL` is **defined**: equal profiles force one global
+  `R` with `F'(a) = F(a) ω^{Ra}` for all `a`;
+  `uniqueProfile_of_phaseReconstruction` derives `UniqueProfile` from it via
+  `isRot_of_Four_character` (both now exist as compiled Lean objects);
+* `unit_sum_le_three`: every residue in `ZMod d` (`d ≥ 2`) is a sum of at most
+  three units (CRT over the prime divisors; the even-`d`/odd-residue case is
+  reduced to the even case by peeling off the unit `1`);
+* `exists_coprime_congr_mod_dvd`: a residue class modulo `d ∣ L` contains a
+  natural coprime to `L` (hence units lift `ZMod L → ZMod d`, and the whole
+  order-`d` class `A_d` is supported iff its generator is);
+* `phase_ratio_eq_of_sum_eq` (the cocycle equality): two representations by
+  supported frequencies of the same sum, of total length `≤ 9`, have the same
+  phase ratio between the two words — this is Lemma 4.2 applied to the
+  zero-sum tuple `f ++ (−g)`, divided by the (profile-determined) magnitudes;
+* `exists_phase_exponent` (per-order phase): for each supported order `d`
+  there is one exponent `s` with every `A_d`-representation of `j·(L/d)` of
+  length `≤ 6` having phase ratio `ζ_d^{s·j}`, where `ζ_d = ω^{L/d}` — the
+  ratio is a homomorphism `H_d → ℂˣ` because the cocycles of the two words
+  agree (zero-sum products), and a homomorphism of the cyclic group `H_d` is
+  a power of `ζ_d`;
+* `exists_modEq_finset` (generalized CRT): pairwise-compatible congruences
+  `x ≡ t_d (mod d)` over a finite set are solvable, via the two-modulus CRT
+  and `gcd (lcm of the moduli) e = lcm of the gcds` (proved by prime
+  factorization);
+* `phaseReconstruction_of_two_le`: `PhaseReconstruction L` for every
+  `L ≥ 2`. The per-order exponents are compatible modulo `gcd d e` because
+  both ratios at the common generator `L/gcd d e` equal the same
+  cross-representation ratio (total length `≤ 6`); generalized CRT then
+  gives one global `R ≡ s_d (mod d)` for all supported `d`, and
+  `F'(a) = F(a) ω^{Ra}` on the support and `0 = 0` off it;
+* `uniqueProfile_all`: `UniqueProfile L` for every `L ≥ 2`, unconditionally.
+
+No gap or error was found in the audited §4.3 argument. One simplification
+relative to the note's text: the note builds, for each word separately, a
+reconstructed homomorphism `w̃_d` from the common cocycle by choosing a
+`d`-th root and recursing; the Lean proof instead forms the *ratio*
+`Φ_d = w'_d / w_d` directly, whose multiplicativity is exactly the equality
+of the two cocycles, so no root choice or recursion is needed. The remaining
+finite-CRT and cross-order compatibility steps are formalized as stated above.
 
 ### §4.4 estimator (`Noisy5BLDecoder`)
 
@@ -125,7 +174,11 @@ Kernel-checked:
 * `Nstar5_full_length_le`: for every `hex : ∃ n, Feasible5 L L n δ`,
   `(Nstar5 L L δ hex : ℝ) ≤ 15000·L·(t + ln L)`;
 * `Nstar5_full_length_le_of_le_nine`: the same with **no uniqueness
-  hypothesis** for `2 ≤ L ≤ 9`.
+  hypothesis** for `2 ≤ L ≤ 9`;
+* `feasible5_estimator_unconditional` and
+  `Nstar5_full_length_le_unconditional` (packet 6): the same with **no
+  uniqueness hypothesis for every `L ≥ 2`**, discharging `UniqueProfile`
+  through `uniqueProfile_all`.
 
 This is the §4.4 assembly of the audited note: on the exact-count event the
 truth matches, so a match exists, and by Theorem 4.3 every match is a rotation
@@ -162,15 +215,16 @@ packet were checked the same way. There is no `sorry`, `admit`, `axiom`,
 | §4.2 Lemma 4.1 | counts imply scalar moments | `profileEq_imp_Dscal` | **proved** |
 | §4.2 Lemma 4.2 | moments imply zero-sum Fourier products | `prod_Four_eq_sum_DscalZ` | **proved** |
 | §4.3 support | `σ_u(F(a)) = F(ua)` | `Four_eq_zero_iff_unit_mul` | **proved** |
-| §4.3 Theorem 4.3 | `S'` is a rotation of `S` | `UniqueProfile` | **proved for `L ≤ 9`**; general case reduced to `PhaseReconstruction` |
+| §4.3 Theorem 4.3 | `S'` is a rotation of `S` | `UniqueProfile` | **proved for all `L ≥ 2`** (`uniqueProfile_all`, packet 6) |
 | §4.3 endgame | inverse DFT | `isRot_of_Four_character` | **proved** |
-| §4.3 phase reconstruction | cocycle + CRT give one global `R` | `PhaseReconstruction` | **hypothesis** |
+| §4.3 phase reconstruction | cocycle + CRT give one global `R` | `PhaseReconstruction` | **proved for all `L ≥ 2`** (`phaseReconstruction_of_two_le`, packet 6); the reduction `uniqueProfile_of_phaseReconstruction` is also proved |
+| §4.3 unit sums | `≤ 3` units per residue mod `d` | `unit_sum_le_three` | **proved** (packet 6) |
 | §4.1 query count | `Q = ∑_{r≤9} 4^r L^{r-1}` | `Q0`, `card_Q0_le` | **proved** |
 | §4.1 all counts exact w.p. `≥ 1−δ` | event (C) | `simultaneous_success_of_query0` | **proved** |
 | §4.4 decoder | enumerate `4^L` words, output any match | `estimator`, `candidateSet` | **defined** |
-| §4.4 correctness | on (C) every match is a rotation | `isRotation_estimator_of_good` | **proved** from `UniqueProfile` |
-| §4.4 error | `≤ δ` | `eventProb_not_isRotation_le` | **proved** from `UniqueProfile` |
-| §4.4 sample bound | `N* ≤ ⌈14000X⌉ ≤ 15000X` | `Nstar5_full_length_le` | **proved** from `UniqueProfile`; unconditional `L ≤ 9` |
+| §4.4 correctness | on (C) every match is a rotation | `isRotation_estimator_of_good` | **proved** from `UniqueProfile`; unconditional via packet 6 |
+| §4.4 error | `≤ δ` | `eventProb_not_isRotation_le` | **proved** from `UniqueProfile`; unconditional via packet 6 |
+| §4.4 sample bound | `N* ≤ ⌈14000X⌉ ≤ 15000X` | `Nstar5_full_length_le` | **proved** from `UniqueProfile`; unconditional for all `L ≥ 2` (`Nstar5_full_length_le_unconditional`) |
 | Runtime | unrestricted `4^L` search; no `O(nL)` claim | — | not claimed |
 
 Constants are exactly the audited ones: `ε = 1/20`, `α = 59/56`,
@@ -179,25 +233,36 @@ Constants are exactly the audited ones: `ε = 1/20`, `α = 59/56`,
 
 ## 2. What remains (exact)
 
-`PhaseReconstruction L` for general `L`:
+Nothing in the §4.3 uniqueness chain: `PhaseReconstruction` is proved for
+every `L ≥ 2` (packet 6), `uniqueProfile_of_phaseReconstruction` is proved,
+and `uniqueProfile_all` discharges `UniqueProfile` in the decoder theorems
+(`feasible5_estimator_unconditional`,
+`Nstar5_full_length_le_unconditional`).
 
-> for all words `w, w'` with equal order-`≤ 9` one-hot profiles, there is
-> `R ∈ Z_L` with `F_{w'}(a) = F_w(a) ω^{Ra}` for every `a ∈ Z_L`.
+What remains open in the wider programme is unchanged and out of scope here:
+runtime of the estimator (it searches all `4^L` words; no `O(nL)` worst-case
+word-RAM claim is made), the `B > L` cases, and milestone completion in
+general.
 
-This is the conclusion of the audited §4.3 phase reconstruction; its ingredients
-in the note are: support invariance under the Galois action (now proved), the
-unit-sum lemma, the cocycle on each order-`d` frequency class determined by
-zero-sum products (Lemma 4.2 is now proved), and generalized-CRT alignment of
-the per-order characters. Once `PhaseReconstruction` is proved,
-`uniqueProfile_of_phaseReconstruction` gives `UniqueProfile` and the decoder
-theorems become unconditional.
-
-## 3. Finite verifier
+## 3. Finite verifiers
 
 ```
 python3 docs/research/verify_506_s49_bl_uniqueness.py
 OK: 1973021 exact checks passed
+
+python3 docs/research/verify_506_s49_bl_character.py
+OK: 227431 checks passed
 ```
+
+Packet-6 checks (exact integer arithmetic, except the last group which is
+labelled numeric with tolerance `10⁻⁷`): the unit-sum lemma for every residue
+modulo `d ≤ 60`; the identity `gcd(lcm(a,b),e) = lcm(gcd(a,e),gcd(b,e))` for
+`a,b,e ≤ 60`; generalized-CRT solver instances on the divisor systems of
+every `L ≤ 120` from five true solutions each; and, numerically, the
+per-order rotation exponent `s_d ≡ k (mod d)` for binary words of length
+`L ≤ 8` and every rotation by `k` (Lean rotation convention
+`w'[x] = w[x−k]`). These are finite instances of the general statements
+proved in Lean, not their proofs.
 
 Exact checks: shift invariance of `D_{t,c}` (all small words, offsets,
 patterns, shifts); order-`≤ 9` profile uniqueness by grouping at small `L`
@@ -208,47 +273,46 @@ arithmetic: the Lean sum `Qcnt L = ∑_{r=1..9} 4^r L^{r-1}` equals its closed f
 `∑_r 4^r · (L−1)!/(L−r)!` is at most `Qcnt L`. These are finite instances of
 the general statements proved in Lean, not their proofs.
 
-## 4. Ledger
+## 4. Ledger (packet 6)
 
-- **Question.** Can the §4.3 uniqueness theorem and the §4.4 estimator of the
-  audited `B = L` upper bound be formalized, and where exactly is the boundary?
-- **Result.** Kernel-checked: the §4.3 profile machinery and Theorem 4.3 for
-  `L ≤ 9`; the §4.2 count-to-moment and moment-to-Fourier-product lemmas; the
-  inverse-Fourier endgame; support invariance under unit multiplication; the
-  normalized query family with `|Q0| ≤ Qcnt L`; simultaneous success without
-  `hper`; the `4^L` search estimator; its correctness up to rotation on the
-  good event; `Feasible5` and `Nstar5 ≤ 15000·L·(t + ln L)` at the audited
-  threshold, unconditionally for `L ≤ 9` and conditionally on `UniqueProfile`
-  otherwise. Not proved: `PhaseReconstruction` for general `L`, i.e. the
-  cocycle/CRT construction of the global phase from the zero-sum products.
-- **Epistemic class.** Kernel-checked Lean (the general-`L` phase reconstruction
-  is an explicit hypothesis, not a proved theorem); audited mathematical note
-  for the surrounding argument; exact finite verifier as supplement.
+- **Question.** Can `PhaseReconstruction` be defined and proved in Lean for
+  every `L ≥ 2`, discharging `UniqueProfile`, so that the `B = L` decoder
+  theorem is unconditional?
+- **Result.** Kernel-checked in `AssemblyP1/Noisy5BLCharacter.lean` (new):
+  `PhaseReconstruction` defined; `uniqueProfile_of_phaseReconstruction`
+  proved; `unit_sum_le_three`, `exists_coprime_congr_mod_dvd` (unit lifting),
+  `phase_ratio_eq_of_sum_eq` (cocycle equality), `exists_phase_exponent`
+  (per-order homomorphism), `exists_modEq_finset` (generalized CRT), and
+  `phaseReconstruction_of_two_le` + `uniqueProfile_all` for every `L ≥ 2`.
+  In `Noisy5BLDecoder`: `feasible5_estimator_unconditional` and
+  `Nstar5_full_length_le_unconditional` for every `L ≥ 2`. Correction to the
+  packet-5 note: it cited `PhaseReconstruction` and
+  `uniqueProfile_of_phaseReconstruction` as Lean objects when neither existed
+  in committed Lean (independent-review finding); both now exist and build.
+  Not claimed: any runtime bound (the estimator enumerates `4^L` words).
+- **Epistemic class.** Kernel-checked Lean; audited mathematical note
+  (`full-read-nstar-sharp-506.md` §4.3) for the surrounding argument; exact
+  finite verifiers as supplements.
 - **Assumptions.** `B = L` (`h = L`), `L ≥ 2`, `0 < δ ≤ 1/8`,
   `t = log₂(1/δ)`, order `r ≤ 9`, injective offsets; the existing repository
-  5% channel, `noisy5Law` and `eventProb` model. No new modelling assumption.
-- **Evidence.** The Lean modules listed above; `lake build --old
-  AssemblyP1.Noisy5BLDecoder:olean` completed successfully under
-  `autoImplicit = false`; the 15 decoder endpoints and the new endpoints were
-  checked under the committed settings, all only
-  `propext, Classical.choice, Quot.sound`; the verifier's 1973021 exact checks.
-- **Failed approaches / obstacles.** (i) Giving `Q0` the index
-  `{r : ℕ // 1 ≤ r ∧ r ≤ 9}` failed `Fintype` synthesis for the dependent sigma;
-  indexing by `Finset.Icc 1 9` supplies the instance. (ii) The direct
-  monotonicity step on two independently elaborated `eventProb` terms caused a
-  `whnf` heartbeat timeout; the step is inlined on the unfolded sums. (iii) A
-  dependent `rw [hlen]` under the estimator failed its motive check; the genome
-  is destructured instead. (iv) The decoder used an unbound `n` and did not
-  elaborate under `autoImplicit = false`; the two signatures now bind it. (v)
-  The query-count verifier check compared a sum with itself; it now checks a
-  closed form and the exact query count. (vi) The general-`L` phase
-  reconstruction is not yet formalized; it is recorded as the remaining gap.
-- **Recommended next packet.** Prove `PhaseReconstruction`: formalize the
-  unit-sum lemma, define the phase ratio on the support and extend it to a
-  character of the subgroup generated by the support (well-definedness and
-  multiplicativity use the now-proved zero-sum product equality), then solve
-  the per-order congruences by generalized CRT. This discharges `UniqueProfile`
-  and makes `Nstar5_full_length_le` unconditional via `feasible5_estimator`.
-- **Branch and commit.** `research/506-s49-leanbl5-20261212`, based on
-  `origin/research/506-s49-leanbl4-20261212` (`797c4fa6`); see branch history
+  5% channel (`epsilon = 1/20` exactly), `noisy5Law` and `eventProb` model.
+  No new modelling assumption.
+- **Evidence.** The Lean modules listed above (build commands and axiom
+  checks in §0 below); verifiers: 1973021 exact checks (packet 4–5 script)
+  and 227431 checks (packet-6 script).
+- **Failed approaches / obstacles.** (i) The packet-5 note's citation of
+  nonexistent Lean names (above). (ii) The note's per-order construction
+  (choose a `d`-th root of the cocycle product and recurse) was replaced by
+  the ratio homomorphism `Φ_d = w'_d/w_d`, whose multiplicativity is the
+  cocycle equality directly — this avoids root extraction entirely; no
+  mathematical gap was found in the note's argument. (iii) Carried over from
+  packets 4–5: the `Finset.Icc`-indexed query family, the inlined
+  `eventProb` monotonicity step, and the explicit `(n : ℕ)` binders under
+  `autoImplicit = false`.
+- **Recommended next packet.** Runtime for the `B = L` estimator: replace the
+  `4^L` enumeration by an `O(nL)` worst-case word-RAM decoder (the remaining
+  milestone-3/milestone-2 gap), or integrate the now-unconditional sample
+  bound into the manuscript. No further uniqueness hypothesis remains.
+- **Branch and commit.** `research/506-s49-leanbl6-20261212`, based on
+  `origin/research/506-s49-leanbl5-20261212` (`5af30243`); see branch history
   for the signed commits (no merge into `main` or `optimal-noisy`).

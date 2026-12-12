@@ -1,4 +1,5 @@
 import AssemblyP1.Noisy5BLUniqueness
+import AssemblyP1.Noisy5BLCharacter
 
 /-!
 # The §4.4 estimator for the `B = L` upper bound (#506)
@@ -23,7 +24,10 @@ Main results:
 * `feasible5_estimator` and `Nstar5_full_length_le`: the corresponding
   `Feasible5` and `Nstar5` statements;
 * the same without the uniqueness hypothesis for `L ≤ 9`
-  (`Nstar5_full_length_le_of_le_nine`, via `uniqueProfile_of_le_nine`).
+  (`Nstar5_full_length_le_of_le_nine`, via `uniqueProfile_of_le_nine`), and
+  for every `L ≥ 2` (`feasible5_estimator_unconditional`,
+  `Nstar5_full_length_le_unconditional`, via the phase reconstruction in
+  `AssemblyP1.Noisy5BLCharacter`).
 
 No runtime claim is made: the search is over `4^L` words, as in the audited
 note.
@@ -476,6 +480,25 @@ theorem Nstar5_full_length_le (hL : 2 ≤ L) (δ : ℝ) (hδ0 : 0 < δ) (hδ : �
     _ ≤ 15000 * X := hcast
     _ = 15000 * (L : ℝ) *
         (Real.log (1 / δ) / Real.log 2 + Real.log (L : ℝ)) := by ring
+
+/-- At the audited threshold the estimator is a feasible comparator for
+every `L ≥ 2` (uniqueness is discharged by the phase reconstruction). -/
+theorem feasible5_estimator_unconditional (hL : 2 ≤ L) (δ : ℝ) (hδ0 : 0 < δ)
+    (hδ : δ ≤ 1 / 8) (n : ℕ)
+    (hn : 14000 * (L : ℝ) *
+      (Real.log (1 / δ) / Real.log 2 + Real.log (L : ℝ)) ≤ (n : ℝ)) :
+    Feasible5 L L n δ :=
+  feasible5_estimator hL δ hδ0 hδ n hn (Noisy5BLCharacter.uniqueProfile_all hL)
+
+/-- The `B = L` upper bound for every `L ≥ 2`, with no uniqueness
+hypothesis. -/
+theorem Nstar5_full_length_le_unconditional (hL : 2 ≤ L) (δ : ℝ)
+    (hδ0 : 0 < δ) (hδ : δ ≤ 1 / 8)
+    (hex : ∃ n, Feasible5 L L n δ) :
+    (Nstar5 L L δ hex : ℝ) ≤
+      15000 * (L : ℝ) * (Real.log (1 / δ) / Real.log 2 + Real.log (L : ℝ)) :=
+  Nstar5_full_length_le hL δ hδ0 hδ
+    (Noisy5BLCharacter.uniqueProfile_all hL) hex
 
 /-- The same upper bound unconditionally for `L ≤ 9`. -/
 theorem Nstar5_full_length_le_of_le_nine (hL : 2 ≤ L) (h9 : L ≤ 9)
