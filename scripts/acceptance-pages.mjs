@@ -73,6 +73,8 @@ const deckTitles = {
 // WebDriver key code points (PUA range per the WebDriver spec).
 const ARROW_RIGHT = '\uE014'
 const ARROW_LEFT = '\uE012'
+const ARROW_DOWN = '\uE015'
+const ARROW_UP = '\uE013'
 const ENTER = '\uE007'
 const TAB = '\uE004'
 
@@ -316,12 +318,25 @@ async function browserChecks(base, driverUrl) {
     return messages.filter(({ source }) => source === 'javascript').map(({ message }) => message)
   }
 
-  const visibleNote = () => sh(
-    `const note = document.querySelector('.slidev-note')
-    if (!note?.getClientRects().length) return null
-    const content = note.innerText.trim()
-    return content && !/^No notes\\b/.test(content) ? content : null`,
-  )
+  function readPresenterNote(slide, notes) {
+    return sh(String.raw`
+      const note = document.querySelector('.slidev-note')
+      if (!note?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null
+      const content = note.innerText.trim()
+      if (!content || /^No notes\b/.test(content)) return null
+
+      const [slide, total, expected] = arguments
+      if (slide === undefined) return content
+      if (location.hash.split('?')[0] !== '#/presenter/' + slide) return false
+      // Slidev omits the counter on the cover.
+      const counter = document.querySelector('[aria-label="Slide number"]')
+      const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
+      if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) return false
+      const normalize = text => text.replace(/\s+/g, ' ').trim()
+      const expectedNote = new DOMParser().parseFromString(expected, 'text/html')
+      return normalize(content) === normalize(expectedNote.body.textContent)
+    `, notes ? [slide, notes.length, notes[slide - 1]] : [])
+  }
 
   async function waitFor(read, timeoutMs) {
     const deadline = performance.now() + timeoutMs
@@ -334,19 +349,17 @@ async function browserChecks(base, driverUrl) {
   }
 
   function waitForPresenterNote(slide, notes) {
-    return waitFor(() => sh(String.raw`
-      const [slide, total, expected] = arguments
-      const counter = document.querySelector('[aria-label="Slide number"]')
-      const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
-      const note = document.querySelector('.slidev-note')
-      // Slidev omits the counter on the cover.
-      const normalize = text => text.replace(/\s+/g, ' ').trim()
-      if (location.hash.split('?')[0] !== '#/presenter/' + slide) return false
-      if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) return false
-      if (!note?.getClientRects().length) return false
-      const expectedNote = new DOMParser().parseFromString(expected, 'text/html')
-      return normalize(note.innerText) === normalize(expectedNote.body.textContent)
-    `, [slide, notes.length, notes[slide - 1]]), 5000)
+    return waitFor(() => readPresenterNote(slide, notes), 5000)
+  }
+
+  async function checkPresenterTraversal(notes, from, to, shortcut, step) {
+    for (let slide = from; slide !== to; slide += step) {
+      await key(shortcut)
+      if (!await waitForPresenterNote(slide + step, notes)) {
+        return `slide ${slide} → ${slide + step}`
+      }
+    }
+    return null
   }
 
   async function checkPreview() {
@@ -366,14 +379,14 @@ async function browserChecks(base, driverUrl) {
 
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)
-    const firstNote = await waitFor(visibleNote, 30000)
+    const firstNote = await waitFor(readPresenterNote, 30000)
     check('preview: first presenter note is visible', Boolean(firstNote))
     if (!firstNote) return
 
     await sh('performance.clearResourceTimings()')
     await key(ARROW_RIGHT)
     const secondNote = await waitFor(async () => {
-      const note = await visibleNote()
+      const note = await readPresenterNote()
       return note !== firstNote && note
     }, 10000)
     check('preview: advancing reveals the next presenter note', Boolean(secondNote))
@@ -546,13 +559,13 @@ async function browserChecks(base, driverUrl) {
         check('deck biologists: presenter back restores the first source note',
           Boolean(await waitForPresenterNote(1, notes)))
 
-        const unmatchedNotes = []
-        for (let slide = 3; slide <= notes.length; slide += 1) {
-          await goto(`${base}${path}#/presenter/${slide}`, 0)
-          if (!await waitForPresenterNote(slide, notes)) unmatchedNotes.push(slide)
+        // Up and down change slides even when the current slide has click reveals.
+        const forwardFailure = await checkPresenterTraversal(notes, 1, notes.length, ARROW_DOWN, 1)
+        check('deck biologists: forward navigation shows every source note', !forwardFailure, forwardFailure)
+        if (!forwardFailure) {
+          const backwardFailure = await checkPresenterTraversal(notes, notes.length, 1, ARROW_UP, -1)
+          check('deck biologists: backward navigation restores every source note', !backwardFailure, backwardFailure)
         }
-        check('deck biologists: remaining speaker notes match the deck source',
-          unmatchedNotes.length === 0, unmatchedNotes.length ? `slides ${unmatchedNotes.join(', ')}` : '')
       }
       const pfailed = await failedResources()
       check(`deck ${label}: presenter mode no failed resources`, pfailed.length === 0, JSON.stringify(pfailed.slice(0, 4)))
