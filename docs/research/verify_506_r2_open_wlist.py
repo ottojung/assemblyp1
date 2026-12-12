@@ -333,6 +333,7 @@ def bigram_variance_two_block(L):
 
 for L in (4, 8, 16, 32, 64):
     v = window_variance_two_block(L)
+    check(v == Fraction(L * L + 2, 12), f"two-block window variance = (L^2+2)/12 at L={L}")
     check(v >= Fraction(L * L, 24), f"two-block window variance >= L^2/24 at L={L}")
     check(v <= L * L, f"two-block window variance <= L^2 at L={L}")
     vb = bigram_variance_two_block(L)

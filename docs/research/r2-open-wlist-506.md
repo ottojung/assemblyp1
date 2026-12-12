@@ -107,7 +107,7 @@ and independence across read positions for `q0`-products.
 Finite verifier: [verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py)
 (standard library only; exact `int`/`Fraction` in Blocks A-F and H; Block G
 is an exhaustive enumeration over all `4^L` reads with exact rational window
-sums and a 60-digit `Decimal` Chernoff exponent, no sampling; 160 checks,
+sums and a 60-digit `Decimal` Chernoff exponent, no sampling; 165 checks,
 under a minute).
 
 ## 2. The four repairs
@@ -294,8 +294,8 @@ same bound for `C(q_S,q_T)`. Taking the worse of the two regimes
 
 **Obstruction for the two-block truth.** For `S = A^L C^L`, the exact
 window-variance identity gives
-`Var_X(N_A(X)) >= L^2/24` (verifier Block H; the exact value is
-`~L^2/12`), and the read law adds only `O(L)` from the noise. Hence
+`Var_X(N_A(X)) = (L^2+2)/12` (verifier Block H), and the read law adds
+only `O(L)` from the noise. Hence
 `V = Theta(L)` for the bigram count, and Lemma 3.1 yields only the bare
 lcm scale `c/lcm^2`, not `L/lcm^2`. So the *summed* bigram count does not
 decide the two-block family; the single lag-pair projection of Sec. 3.3
@@ -468,7 +468,7 @@ impossibility proof.
 
 ## 6. The finite verifier
 
-[verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) runs 160 checks
+[verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) runs 165 checks
 in under a minute:
 
 * **A** channel constants: row sums, `K = lambda I + (1-lambda)J/4`,
@@ -513,7 +513,7 @@ the Bernstein/Chernoff lemmas; the `F_L` slice bounds; the family upper
 bound; the cross-length quantisation; Definition P/V, `X5(2)`-`X5(3)`; the
 shared `VERIFY_u`.
 
-**Finite computations (evidence only):** the 160 checks of the verifier,
+**Finite computations (evidence only):** the 165 checks of the verifier,
 including the exhaustive two-block and equal-frequency Chernoff exponents
 at `L <= 6`/`5` and the `L = 7` two-block value quoted in Sec. 3.
 
@@ -553,8 +553,9 @@ the exact ratio to `L/lcm^2` grows with `L`.
   noise correction and `(P-sound)` certificate are missing. `X8'` and
   milestone 2 remain **open**.
 * **Epistemic class.** Proved analytic statements (R1-R4, Prop. 6.1',
-  Lemmas 3.1 and 5.1) conditional on audited imports; exact finite
-  computations (Blocks A-F, H); exhaustive numeric Chernoff evaluations
+  Lemmas 3.1, 3.2, Corollary 3.3 and Lemma 5.1) conditional on audited
+  imports; exact finite computations (Blocks A-F, H and I); exhaustive
+  numeric Chernoff evaluations
   (Block G, clearly labelled); explicit open statements. No Lean, no
   impossibility proof, no milestone completion.
 * **Assumptions.** The `#506` scope lock; exactly `eps = 1/20`; `C_506`,
@@ -562,7 +563,7 @@ the exact ratio to `L/lcm^2` grows with `L`.
   the audited lcm, Bernstein/Chernoff, `F_L` and quantisation lemmas;
   `X5(2)` with `c_B = 1/52500` and `X5(3)`.
 * **Evidence.** Secs. 2-5;
-  [verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) (160 checks);
+  [verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) (165 checks);
   the repaired `W*` note at `a17d8102` and its re-audit at `a80efda`.
 * **Failed approaches.** As listed in Sec. 7.
 * **Recommended next packet.** (i) Decide the lcm-scale question on the
