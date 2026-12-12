@@ -4,7 +4,13 @@ Status: **research note, partial result; independently audited at
 `4967171e` (the audit note `r2-open-wspec-audit-506.md` on
 `research/506-s49-r2wsaudit-20261212`) and
 repaired after that audit; the open verdicts `(SUP)` and `(PSOUND)` are
-unchanged.** Session 49, 2026-12-12, branch
+unchanged; the repair independently re-audited in
+`r2-open-wspec-reaudit-506.md` (`589036d`): Lemma 4.1 re-derives exactly
+(per-window `B^3/L`, coverage `B^3`), downstream uses hold, and the
+Lemma 4.3 / `h = 2L` / (W3) / Lemma 3.2 repairs pass, with two notes to
+read alongside this note: `Bcap = O(B)` holds only at the sample size
+`n = O(B^4 t/L)` used for `N_A`, and the guard construction's range
+`8 <= b < (L-2)/2` first admits `b` at `L = 19`.** Session 49, 2026-12-12, branch
 `research/506-s49-r2wsfix-20261212`, based on
 `research/506-s49-r2wspec-20261212` (itself based on `origin/optimal-noisy`
 at `75298f68`). Exactly `epsilon = 1/20` symmetric
