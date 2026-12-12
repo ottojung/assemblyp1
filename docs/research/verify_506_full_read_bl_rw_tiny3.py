@@ -134,9 +134,10 @@ def check_D():
     # |Sp_g0|<=4t, tiny |K|<a/50, D!=0 somewhere => a*49/50 < 4t <= 4d => a/d < 200/49.
     assert Fraction(200, 49) == Fraction(4 * 50, 49)
     dden = Fraction(2402, 75)
-    # Overlap of a/d<200/49 with BND-open range needs (4/9)*1e9/(Dden*6125*T_Bmax) < 200/49
-    # (a>=2 => a^2/(a+1)^2>=4/9).  Threshold T* = (4/9)*1e9*49/(200*Dden*6125).
-    tstar = Fraction(4, 9) * (10 ** 9) * 49 / (200 * dden * 6125)
+    # BND-open (m_max>=1) gives a/d > (h1/a)^2 * 1e9/(Dden*6125*T_Bmax) > 1e9/(Dden*6125*T_Bmax).
+    # Overlap with a/d<200/49 needs 1e9/(Dden*6125*T_Bmax) < 200/49, i.e.
+    # T_Bmax > T* := 49*1e9/(200*Dden*6125).
+    tstar = Fraction(49 * (10 ** 9), 200) / (dden * 6125)
     print(f"    NUMERIC-INT block threshold T_Bmax > {tstar} (exact Fraction; floor={tstar.numerator//tstar.denominator})")
     # T_Bmax=(7+C)/3 > T*  <=>  C > 3*T*-7 ; minimal integer C:
     cmin = (3 * tstar - 7).numerator // (3 * tstar - 7).denominator + 1
