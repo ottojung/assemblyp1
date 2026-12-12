@@ -178,7 +178,7 @@ KL_C = 1.29464952e-05,  L^2 KL_C = 2.0714,
 reproducing the note. Data processing gives `KL_A <= KL(full)`. The count-based
 test needs `(u + ln 2)/KL_A` reads. At `u = 3` this is `8.8788e4`, i.e.
 `2.9596e4 u` (as the note's own verifier prints), **not** `2.4e4 u` as the text
-says: `2.4e4 = lim_{u->infty} (u+ln2)/(u KL_A)` is the asymptotic coefficient,
+says: the asymptotic coefficient is `1/KL_A = 2.404e4`,
 and the displayed inequality `(u+ln2)/KL_A <= 2.4e4 u` is false for every
 finite `u`. The conclusion survives: `8.8788e4 <= 25 N*` because
 `N* >= c_B B^4 u/L >= 3693` at `B = 401`, `u = 3`.
@@ -247,7 +247,7 @@ tau^2 = 36(1/20)L^3/n <= (9/5)L^4/(C_0 c_B u h^4),
 ```
 
 i.e. `tau <= 0.0109 L^2/h^2` at `C_0 = 2^28`, `c_B = 1/52500`, `u = 3`.
-The margin `(7/90)L/h` exceeds `tau` by a factor at least `14 h/L >= 28`.
+The margin `(7/90)L/h` exceeds `tau` by a factor at least `7 h/L >= 14`.
 Bernstein on `Var_hat_a` with the exact fourth-moment bound gives an exponent
 at least `70` on the checked grid (the minimum is at `L = 2`, `h = 2L`), far
 above the `ln(2^u * 2) = 2.77` needed at `u = 3`. Hence no length-`L` candidate
