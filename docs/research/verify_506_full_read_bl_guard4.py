@@ -7,6 +7,7 @@ Run from the repository root:  python3 docs/research/verify_506_full_read_bl_gua
 """
 from fractions import Fraction
 from collections import Counter
+from math import factorial
 import itertools
 
 
@@ -183,6 +184,17 @@ for b in (22, 40, 80):
     dlag3 = letter_eq(S, b + 3) - letter_eq(S, 3)
     assert dlag1 == Fraction(2, 3 * b) and dlag2 == Fraction(4, 3 * b) and dlag3 == Fraction(-2, 3 * b)
     ok(f"b={b}: lag letter-equality gaps Delta_1={dlag1}=4/(3L), Delta_2={dlag2}, Delta_3={dlag3} (exact)")
+    # per-letter split of Delta_1: A-A and C-C each 1/(3b), summing to 2/(3b) = 4/(3L)
+    def lag_pair(word, t, a):
+        n = len(word)
+        return Fraction(sum(1 for i in range(n) if word[i] == a and word[(i + t) % n] == a), n)
+    dAA = lag_pair(S, b + 1, 0) - lag_pair(T, 1, 0)
+    dCC = lag_pair(S, b + 1, 1) - lag_pair(T, 1, 1)
+    assert dAA == dCC == Fraction(1, 3 * b) and dAA + dCC == dlag1
+    ok(f"b={b}: per-letter Delta_1 is {dAA} for A and {dCC} for C = 1/(3b) each (sum 2/(3b))")
+    # pure-pattern Var(T_w) difference: 1/(3b(b-4)^2) = (8/(3L^3))*(L/(L-8))^2
+    assert Fraction(1, 3 * b * (b - 4) ** 2) == Fraction(8, 3 * L ** 3) * Fraction(L, L - 8) ** 2
+    ok(f"b={b}: pure-pattern Var(T_w) difference = 1/(3b(b-4)^2) = (8/(3L^3))(L/(L-8))^2")
 
 # ---------- [C] Psi_2 constants ----------
 print("== [C] Psi_2 gate, completeness and soundness constants ==")
@@ -190,6 +202,21 @@ assert 36 * 4 ** 9 < 10 ** 7 * 18 ** 2 * 3
 ok("gate: 36*4^9 tensor sweep absorbed (nL >= 10^7*18^2*3 at L>=18, u>=3)")
 assert 9 * 10 ** 6 * 3 - 2 * 10 ** 6 > 0
 ok("gate: 10^7*L*(u+lnL) >= 10^6*L*(u+2+lnL) for Psi_9 at exponent u+2")
+# Theorem C: the old displayed threshold is false; exact counterexample L=18, u=3, n=1619999999
+gate18 = 10 ** 7 * 18 * (3 + 5 + 1)
+assert gate18 == 1620000000
+n_bad = gate18 - 1
+assert n_bad == 1619999999
+# ln 18 < 29/10 because e^(29/10) > sum_{k=0}^{8} (29/10)^k/k! > 18 (all Taylor terms positive)
+x = Fraction(29, 10)
+exp_partial = sum(x ** k / factorial(k) for k in range(9))
+assert exp_partial > 18
+assert n_bad > 10 ** 7 * 18 * (3 + x)
+assert n_bad < gate18
+ok("Theorem C counterexample: L=18,u=3,n=1619999999 >= 10^7*18*(3+ln18) (ln18<29/10) but n < gate=1620000000")
+# C_G = 3*10^7: gate <= 3*10^7 L(u+lnL), using ceil(log2 L)+1 <= log2 L+2 <= 2lnL+2u
+assert 2 * lo > 1
+ok("C_G = 3*10^7: gate <= 3*10^7 L(u+lnL) (ceil(log2 L)+1 <= log2 L+2 <= 2lnL+2u; ln2 > 1/2)")
 # lag completeness: tau <= 1/500, exponent >= 64u/9
 assert Fraction(64, 10 ** 7 * 18) <= Fraction(1, 250000)
 ok("lag completeness: tau_lag^2 = 64u/n <= 1/250000, so tau_lag <= 1/500")
@@ -216,6 +243,23 @@ assert 514500 * 250000 <= 2 ** 40
 ok("letter rejection (i): tau_L <= 1/(500 sqrt(L)) at n >= 5*2^40*N*, so gap >= 1/(250 sqrt(L)) implies gap >= 2*tau_L")
 assert 5497558138880 - 637560000000 > 0 and 4859998138880 * 3 - 1381380000000 > 0
 ok("letter rejection (ii): n >= 32*G*L^2*(1+3gap)/gap^2 whenever gap >= 1/(250 sqrt(L)) (exact integer check)")
+# E* emptiness range from Lemma 4.1: 98/(225L) >= 1/(250 sqrt L) iff 225^2 L <= 24500^2
+assert 225 ** 2 * 11856 == 600210000 <= 24500 ** 2 == 600250000
+assert 225 ** 2 * 11857 == 600260625 > 24500 ** 2
+ok("E* empty for L <= 11856: 225^2*11856 = 600210000 <= 24500^2 = 600250000 < 600260625 = 225^2*11857")
+# generalized letter lemma in the unconditional range: n >= 5*2^40 L^3 u/52500 >= 2024000 G L^3
+assert 32 * 62500 * 253 == 250 * 2024000
+A40 = 5 * 2 ** 40
+rhs = 52500 * 2024000
+assert A40 * 3 - rhs * 31 > 0 and A40 - 6 * rhs > 0
+ok("letter route for L<=11856: 5*2^40*u >= 106260000000*(6u+13) for u>=3")
+# Proposition 7.1 repaired constants: G = 31, tau_L/SD_g = sqrt(11907000/18073)
+assert 6 * 3 + 13 == 31
+ok("Proposition 7.1: G = 6u+13 = 31 at u=3 (the note previously printed 25)")
+c2 = Fraction(583, 81000)
+ratio2 = Fraction(147, 31 * c2)
+assert ratio2 == Fraction(11907000, 18073) and ratio2 > 1
+ok(f"Proposition 7.1: tau_L/SD_g = sqrt({ratio2}) ≈ {float(ratio2) ** 0.5:.3f} (NUMERIC) > 1")
 assert 3 * Fraction(1, 4) <= 1
 ok("completeness allocation: 3 components each <= 2^{-(u+2)} give total <= 2^-u")
 
