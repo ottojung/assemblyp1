@@ -1,6 +1,16 @@
 # `R2_open'` at `L >= 400`: the `W*` list packet (#506 milestone 2, `X8'`)
 
-Status: **research note, partial result**. Session 49, 2026-12-12, branch
+Status: **research note, partial result, independently audited** in
+`r2-open-wlist-audit-506.md` (`7dab4db`): the repairs R1-R4, the lag-pair
+projection lemma, the two-block consequence and the exhaustive `L = 2..7`
+ratios pass; nothing open is called proved. Wording repair from the audit:
+"every true window is observed Omega(B^3) times" should read "is the
+underlying window of Omega(B^3) reads" (exact-window observation is not
+proved; noise correction is the missing step). The repairs R1-R4 live only in
+this note; the body of `r2-open-wstar-506.md` still carries the unrepaired
+sentences. Its premise that the repaired `W*` note is not on
+`origin/optimal-noisy` is out of date: both are on it now. Earlier status:
+**research note, partial result**. Session 49, 2026-12-12, branch
 `research/506-s49-r2wlist-20261212`, based on `origin/optimal-noisy` at
 `55a9e051`. Exactly `epsilon = 1/20` throughout; no other noise rate is
 considered. No Lean formalization, no manuscript change, no milestone
