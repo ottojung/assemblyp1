@@ -33,7 +33,7 @@ variable {L : ℕ}
 /-! ## Pure number-theoretic helpers -/
 
 /-- Coprimality tested on prime divisors. -/
-theorem coprime_iff_forall_prime {m d : ℕ} (hd : d ≠ 0) :
+theorem coprime_iff_forall_prime {m d : ℕ} (_hd : d ≠ 0) :
     Nat.Coprime m d ↔ ∀ p : ℕ, p.Prime → p ∣ d → ¬p ∣ m := by
   constructor
   · intro h p hp hpd hpm
@@ -88,7 +88,8 @@ theorem gcd_lcm_distrib {a b e : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) (he : e ≠ 
     (Nat.lcm_ne_zero h2 h3)
   intro p
   rw [Nat.factorization_gcd h1 he, Nat.factorization_lcm ha hb,
-    Nat.factorization_gcd ha he, Nat.factorization_gcd hb he]
+    Nat.factorization_lcm h2 h3, Nat.factorization_gcd ha he,
+    Nat.factorization_gcd hb he]
   simp only [Finsupp.sup_apply, Finsupp.inf_apply]
   omega
 
@@ -100,10 +101,12 @@ theorem finset_gcd_lcm {s : Finset ℕ} {e : ℕ} (he : e ≠ 0)
   | empty => simp
   | insert a s ha ih =>
     have hs' : ∀ d ∈ s, d ≠ 0 := fun d hd => hs d (Finset.mem_insert_of_mem hd)
-    rw [Finset.lcm_insert,
-      gcd_lcm_distrib (hs a (Finset.mem_insert_self a s))
+    rw [Finset.lcm_insert]
+    show Nat.gcd (Nat.lcm a (s.lcm id)) e = _
+    rw [gcd_lcm_distrib (hs a (Finset.mem_insert_self a s))
         (finset_lcm_ne_zero hs') he, ih hs', Finset.image_insert,
-      Finset.lcm_insert]
+      Finset.lcm_insert, lcm_eq_nat_lcm]
+    simp only [id_eq]
 
 /-- Generalized CRT: a pairwise-compatible finite system of congruences has
 a solution. -/
@@ -133,7 +136,7 @@ theorem exists_modEq_finset {s : Finset ℕ} {t : ℕ → ℕ}
     refine ⟨R, fun d hd => ?_⟩
     rcases Finset.mem_insert.mp hd with rfl | hd
     · exact hRa
-    · exact (hRM.of_dvd (Finset.dvd_lcm id hd)).trans (hR0 d hd)
+    · exact (hRM.of_dvd (Finset.dvd_lcm hd)).trans (hR0 d hd)
 
 /-! ## The unit-sum lemma in `ZMod d` -/
 
@@ -141,6 +144,7 @@ theorem exists_modEq_finset {s : Finset ℕ} {t : ℕ → ℕ}
 from any prescribed residue. -/
 theorem exists_prime_residue_ne {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     ∃ r : ℕ, ¬p ∣ r ∧ ¬r ≡ x [MOD p] := by
+  have hp2le := hp.two_le
   have hp3 : 3 ≤ p := by omega
   by_cases hx : x ≡ 1 [MOD p]
   · refine ⟨p - 1, ?_, ?_⟩
@@ -207,7 +211,7 @@ theorem unit_sum_two_of_even {d : ℕ} (hd : 2 ≤ d) {ξ : ZMod d}
     (hξ : Even ξ.val) :
     ∃ u : Fin 2 → ZMod d, (∀ i, IsUnit (u i)) ∧ ∑ i, u i = ξ := by
   have hd0 : 0 < d := by omega
-  haveI : NeZero d := ⟨hd0.ne'⟩
+  have : NeZero d := ⟨hd0.ne'⟩
   obtain ⟨U, hU1, hU2⟩ := exists_unit_pair (d := d) (x := ξ.val) hd0
     (fun _ => hξ)
   have hcop : ∀ y : ZMod d, (∀ p : ℕ, p.Prime → p ∣ d → ¬p ∣ y.val) →
@@ -219,7 +223,7 @@ theorem unit_sum_two_of_even {d : ℕ} (hd : 2 ≤ d) {ξ : ZMod d}
     apply hcop
     intro p hp hpd hpdvd
     have hmod : (U : ZMod d).val ≡ U [MOD p] := by
-      have h1 : (U : ZMod d).val = U % d := ZMod.val_natCast U
+      have h1 : (U : ZMod d).val = U % d := ZMod.val_natCast d U
       rw [h1]
       exact (Nat.mod_modEq U d).of_dvd hpd
     have h2 : U ≡ 0 [MOD p] :=
@@ -230,20 +234,27 @@ theorem unit_sum_two_of_even {d : ℕ} (hd : 2 ≤ d) {ξ : ZMod d}
     intro p hp hpd hpdvd
     have hEq : ((ξ - (U : ZMod d)).val : ZMod d) = ξ - (U : ZMod d) :=
       ZMod.natCast_zmod_val _
+    have e1 : ξ = (((ξ.val : ℤ)) : ZMod d) := by
+      rw [Int.cast_natCast]
+      exact (ZMod.natCast_zmod_val ξ).symm
     have hEq2 : ((ξ - (U : ZMod d)).val : ZMod d) =
         (((ξ.val : ℤ) - (U : ℤ)) : ZMod d) := by
-      rw [hEq, ← ZMod.natCast_zmod_val ξ]
-      simp only [Int.cast_sub, Int.cast_natCast]
+      rw [hEq]
+      conv_lhs => rw [e1]
+      simp only [Int.cast_natCast]
+    have hEq2' : ((((ξ - (U : ZMod d)).val : ℤ)) : ZMod d) =
+        (((ξ.val : ℤ) - (U : ℤ) : ℤ) : ZMod d) := by
+      simpa only [Int.cast_natCast, Int.cast_sub] using hEq2
     have hdvd : (d : ℤ) ∣ ((ξ.val : ℤ) - (U : ℤ)) -
         ((ξ - (U : ZMod d)).val : ℤ) := by
       have hmodeq : ((ξ - (U : ZMod d)).val : ℤ) ≡ (ξ.val : ℤ) - (U : ℤ)
-          [ZMOD d] := (ZMod.intCast_eq_intCast_iff).mp hEq2
+          [ZMOD d] := (ZMod.intCast_eq_intCast_iff _ _ _).mp hEq2'
       exact (Int.modEq_iff_dvd).mp hmodeq
-    have hpdvd : (p : ℤ) ∣ (d : ℤ) := Int.ofNat_dvd.mpr hpd
+    have hpd_int : (p : ℤ) ∣ (d : ℤ) := Int.ofNat_dvd.mpr hpd
     have hpval : (p : ℤ) ∣ ((ξ - (U : ZMod d)).val : ℤ) :=
       Int.ofNat_dvd.mpr hpdvd
     exact hU2 p hp hpd (by
-      have h := (dvd_add hpdvd.trans hdvd hpval)
+      have h := dvd_add (dvd_trans hpd_int hdvd) hpval
       simpa using h)
   refine ⟨![(U : ZMod d), ξ - (U : ZMod d)], ?_, ?_⟩
   · intro i
@@ -251,7 +262,7 @@ theorem unit_sum_two_of_even {d : ℕ} (hd : 2 ≤ d) {ξ : ZMod d}
     · simpa using hU'
     · simpa using hV'
   · rw [Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
     abel
 
 /-- The unit-sum lemma: every residue in `ZMod d` (`d ≥ 2`) is a sum of at
@@ -260,7 +271,7 @@ theorem unit_sum_le_three {d : ℕ} (hd : 2 ≤ d) (ξ : ZMod d) :
     ∃ (r : ℕ) (u : Fin r → ZMod d), r ≤ 3 ∧ (∀ i, IsUnit (u i)) ∧
       ∑ i, u i = ξ := by
   have hd0 : 0 < d := by omega
-  haveI : NeZero d := ⟨hd0.ne'⟩
+  have : NeZero d := ⟨hd0.ne'⟩
   rcases Nat.even_or_odd ξ.val with hEven | hOdd
   · obtain ⟨u, hu, hsum⟩ := unit_sum_two_of_even hd hEven
     exact ⟨2, u, by norm_num, hu, hsum⟩
@@ -273,17 +284,18 @@ theorem unit_sum_le_three {d : ℕ} (hd : 2 ≤ d) (ξ : ZMod d) :
       rw [hξ1, ZMod.val_natCast, Nat.mod_eq_of_lt]
       · obtain ⟨k, hk⟩ := hOdd
         exact ⟨k, by omega⟩
-      · exact lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt ξ hd0)
+      · exact lt_of_le_of_lt (Nat.sub_le _ _) (ZMod.val_lt ξ)
     obtain ⟨u, hu, hsum⟩ := unit_sum_two_of_even hd hEven1
     refine ⟨3, ![1, u 0, u 1], by norm_num, ?_, ?_⟩
     · intro i
       fin_cases i
-      · simpa using isUnit_one
+      · simp
       · simpa using hu 0
       · simpa using hu 1
     · rw [Fin.sum_univ_two] at hsum
       rw [Fin.sum_univ_three]
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+        Matrix.head_cons, Matrix.tail_cons]
       rw [show (1 : ZMod d) + u 0 + u 1 = 1 + (u 0 + u 1) from by abel, hsum]
       abel
 
@@ -291,8 +303,8 @@ theorem unit_sum_le_three {d : ℕ} (hd : 2 ≤ d) (ξ : ZMod d) :
 
 /-- A residue class modulo `d` (for `d ∣ L`) contains a natural coprime to
 `L`. -/
-theorem exists_coprime_congr_mod_dvd {L d u0 : ℕ} (hL : 0 < L) (hd : 0 < d)
-    (hdiv : d ∣ L) (hu : Nat.Coprime u0 d) :
+theorem exists_coprime_congr_mod_dvd {L d u0 : ℕ} (hL : 0 < L) (_hd : 0 < d)
+    (_hdiv : d ∣ L) (hu : Nat.Coprime u0 d) :
     ∃ U : ℕ, Nat.Coprime U L ∧ U ≡ u0 [MOD d] := by
   classical
   set P := L.primeFactors.filter (fun p => ¬p ∣ d) with hP
@@ -304,24 +316,27 @@ theorem exists_coprime_congr_mod_dvd {L d u0 : ℕ} (hL : 0 < L) (hd : 0 < d)
       (Nat.mem_primeFactors.mp (Finset.mem_filter.mp p.2).1).2.1
     have hpnd : ¬(p : ℕ) ∣ d := (Finset.mem_filter.mp p.2).2
     by_contra hcon
-    push_neg at hcon
+    push Not at hcon
     have h0 := hcon 0
     have h1 := hcon 1
-    simp only [mul_zero, add_zero] at h0
+    simp only [zero_mul, add_zero] at h0
     simp only [one_mul] at h1
     exact hpnd (by
-      have h := Nat.dvd_sub' h1 h0
+      have h := Nat.dvd_sub h1 h0
       rwa [add_tsub_cancel_left] at h)
   choose r hr using hchoice
   obtain ⟨K, hK⟩ := Nat.chineseRemainderOfFinset r (fun p : P => (p : ℕ))
-    (Finset.univ) (fun p _ => (Nat.mem_primeFactors.mp p.2).1.ne_zero)
+    (Finset.univ) (fun p _ =>
+      (Nat.mem_primeFactors.mp (Finset.mem_filter.mp p.2).1).1.ne_zero)
     (by
       intro p _ q _ hpq
       have hpq' : (p : ℕ) ≠ q := fun h => hpq (Subtype.ext h)
       exact (Nat.Prime.coprime_iff_not_dvd
-        (Nat.mem_primeFactors.mp p.2).1).mpr
-        (fun h => (Nat.dvd_prime (Nat.mem_primeFactors.mp q.2).1).mp h |>.elim
-          (fun h1 => (Nat.mem_primeFactors.mp p.2).1.ne_one h1)
+        (Nat.mem_primeFactors.mp (Finset.mem_filter.mp p.2).1).1).mpr
+        (fun h => (Nat.dvd_prime
+          (Nat.mem_primeFactors.mp (Finset.mem_filter.mp q.2).1).1).mp h |>.elim
+          (fun h1 =>
+            (Nat.mem_primeFactors.mp (Finset.mem_filter.mp p.2).1).1.ne_one h1)
           (fun h1 => hpq' h1)))
   refine ⟨u0 + K * d, ?_, ?_⟩
   · refine (coprime_iff_forall_prime hL.ne').mpr ?_
@@ -329,8 +344,8 @@ theorem exists_coprime_congr_mod_dvd {L d u0 : ℕ} (hL : 0 < L) (hd : 0 < d)
     by_cases hpd : p ∣ d
     · have hpu : p ∣ u0 := by
         have hKd : p ∣ K * d := hpd.trans (dvd_mul_left d K)
-        have h := Nat.dvd_sub' hpU hKd
-        rwa [add_tsub_cancel_left] at h
+        have h := Nat.dvd_sub hpU hKd
+        rwa [Nat.add_sub_cancel] at h
       exact hp.not_dvd_one (hu ▸ Nat.dvd_gcd hpu hpd)
     · have hpP : p ∈ P :=
         Finset.mem_filter.mpr
@@ -343,7 +358,8 @@ theorem exists_coprime_congr_mod_dvd {L d u0 : ℕ} (hL : 0 < L) (hd : 0 < d)
   · have h1 : K * d ≡ 0 [MOD d] :=
       Nat.modEq_zero_iff_dvd.mpr (dvd_mul_left d K)
     have h2 := (Nat.ModEq.refl u0).add h1
-    simpa using h2.symm
+    simp only [add_zero] at h2
+    exact h2
 
 /-! ## Fourier preliminaries -/
 
@@ -361,9 +377,9 @@ theorem star_stdAddChar [NeZero L] (y : ZMod L) :
   have hnorm : ‖ZMod.stdAddChar y‖ = 1 := by
     simp [ZMod.stdAddChar_apply]
   have h1 : (ZMod.stdAddChar y) * star (ZMod.stdAddChar y) = 1 := by
-    rw [Complex.star_def, Complex.mul_conj', Complex.normSq_eq_norm_sq, hnorm]
+    rw [Complex.star_def, Complex.mul_conj', hnorm]
     simp
-  exact eq_inv_of_mul_eq_one_left h1
+  exact eq_inv_of_mul_eq_one_right h1
 
 /-- `F(-a)` is the complex conjugate of `F(a)`. -/
 theorem Four_neg [NeZero L] (w : Fin L → DNA) (a : ZMod L) :
@@ -383,7 +399,7 @@ theorem norm_eq_of_profileEq [NeZero L] {w w' : Fin L → DNA}
   have hm := prod_Four_eq_of_profileEq' h (m := 2) (by norm_num) (by norm_num)
     ![a, -a] (by simp [Fin.sum_univ_two])
   rw [Fin.prod_univ_two, Fin.prod_univ_two] at hm
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons] at hm
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hm
   have hnorm := congrArg norm hm
   rw [norm_mul, norm_mul, Four_neg, Four_neg, norm_star, norm_star] at hnorm
   have hsq : ‖Four w a‖ ^ 2 = ‖Four w' a‖ ^ 2 := by
@@ -422,7 +438,7 @@ theorem phase_norm [NeZero L] {w : Fin L → DNA} {a : ZMod L}
   unfold phase
   rw [norm_div]
   have h1 : ‖(‖Four w a‖ : ℂ)‖ = ‖Four w a‖ := by
-    simp [Complex.norm_ofReal, abs_of_nonneg (norm_nonneg _)]
+    simp [Complex.norm_real]
   rw [h1]
   exact div_self (norm_pos_iff.mpr ha).ne'
 
@@ -446,14 +462,14 @@ theorem prod_phase_mul_star [NeZero L] {w : Fin L → DNA} {r : ℕ}
     (f : Fin r → ZMod L) (hf : ∀ i, Four w (f i) ≠ 0) :
     (∏ i, phase w (f i)) * star (∏ i, phase w (f i)) = 1 := by
   have hn := prod_phase_norm f hf
-  rw [Complex.star_def, Complex.mul_conj', Complex.normSq_eq_norm_sq, hn]
+  rw [Complex.star_def, Complex.mul_conj', hn]
   simp
 
 /-- The remaining step of the audited §4.3 phase reconstruction, stated
 precisely: equal order-`≤ 9` profiles force the Fourier values of one word to
 be those of the other multiplied by one global additive character. -/
 def PhaseReconstruction (L : ℕ) (hL : 0 < L) : Prop :=
-  letI : NeZero L := ⟨hL.ne'⟩
+  let : NeZero L := ⟨hL.ne'⟩
   ∀ w w' : Fin L → DNA, ProfileEq w w' →
     ∃ R : ZMod L, ∀ a : ZMod L,
       Four w' a = Four w a * ZMod.stdAddChar (R * a)
@@ -463,7 +479,7 @@ inverse Fourier step is `isRot_of_Four_character`). -/
 theorem uniqueProfile_of_phaseReconstruction (hL : 0 < L)
     (h : PhaseReconstruction L hL) : UniqueProfile L hL := by
   intro w w' hp
-  letI : NeZero L := ⟨hL.ne'⟩
+  have : NeZero L := ⟨hL.ne'⟩
   obtain ⟨R, hR⟩ := h w w' hp
   exact isRot_of_Four_character R hR
 
@@ -485,7 +501,7 @@ theorem phase_ratio_eq_of_sum_eq [NeZero L] {w w' : Fin L → DNA}
   have hg' : ∀ i, Four w' (g i) ≠ 0 :=
     fun i hi => hg i ((Four_eq_zero_iff_of_profileEq h (g i)).mpr hi)
   rcases eq_or_ne (r + s) 0 with h0 | h0
-  · obtain ⟨rfl, rfl⟩ := Nat.add_eq_zero.mp h0
+  · obtain ⟨rfl, rfl⟩ := Nat.add_eq_zero_iff.mp h0
     simp
   · have hzero : (∏ i, Four w (f i)) * star (∏ i, Four w (g i)) =
         (∏ i, Four w' (f i)) * star (∏ i, Four w' (g i)) := by
@@ -493,9 +509,8 @@ theorem phase_ratio_eq_of_sum_eq [NeZero L] {w w' : Fin L → DNA}
         (Fin.append f (fun j => -(g j))) (by
           rw [Fin.sum_univ_add]
           simp only [Fin.append_left, Fin.append_right]
-          rw [Finset.sum_neg_distrib, hsum, sub_self])
-      rw [Fin.prod_univ_add] at hprod
-      simp only [Fin.append_left, Fin.append_right] at hprod
+          rw [Finset.sum_neg_distrib, hsum, add_neg_cancel])
+      simp only [Fin.prod_univ_add, Fin.append_left, Fin.append_right] at hprod
       have hneg : ∀ (v : Fin L → DNA),
           (∏ j, Four v (-(g j))) = star (∏ j, Four v (g j)) := by
         intro v
@@ -504,15 +519,15 @@ theorem phase_ratio_eq_of_sum_eq [NeZero L] {w w' : Fin L → DNA}
       rwa [hneg w, hneg w'] at hprod
     have hAnorm : ‖∏ i, Four w' (f i)‖ = ‖∏ i, Four w (f i)‖ := by
       rw [norm_prod, norm_prod]
-      exact Finset.prod_congr rfl (fun i _ => norm_eq_of_profileEq h (f i))
+      exact Finset.prod_congr rfl (fun i _ => (norm_eq_of_profileEq h (f i)).symm)
     have hBnorm : ‖∏ i, Four w' (g i)‖ = ‖∏ i, Four w (g i)‖ := by
       rw [norm_prod, norm_prod]
-      exact Finset.prod_congr rfl (fun i _ => norm_eq_of_profileEq h (g i))
+      exact Finset.prod_congr rfl (fun i _ => (norm_eq_of_profileEq h (g i)).symm)
     have hphase_eq : (∏ i, phase w (f i)) * star (∏ i, phase w (g i)) =
         (∏ i, phase w' (f i)) * star (∏ i, phase w' (g i)) := by
       rw [prod_phase_eq_div, prod_phase_eq_div, prod_phase_eq_div,
         prod_phase_eq_div]
-      rw [star_div, star_div]
+      rw [star_div₀, star_div₀]
       have hstar1 : star ((‖∏ i, Four w (g i)‖ : ℝ) : ℂ) =
           ((‖∏ i, Four w (g i)‖ : ℝ) : ℂ) := by simp
       have hstar2 : star ((‖∏ i, Four w' (g i)‖ : ℝ) : ℂ) =
@@ -529,19 +544,10 @@ theorem phase_ratio_eq_of_sum_eq [NeZero L] {w w' : Fin L → DNA}
     have hne2 : (∏ i, phase w (g i)) ≠ 0 :=
       Finset.prod_ne_zero_iff.mpr (fun i _ => phase_ne_zero (hg i))
     apply (div_eq_div_iff hne1 hne2).mpr
-    calc (∏ i, phase w' (f i)) * (∏ i, phase w (g i))
-        = (∏ i, phase w' (f i)) * (∏ i, phase w (g i)) *
-            ((∏ i, phase w' (g i)) * star (∏ i, phase w' (g i))) := by
-          rw [hB1']; ring
-      _ = ((∏ i, phase w (f i)) * star (∏ i, phase w (g i))) *
-            (∏ i, phase w (g i)) * (∏ i, phase w' (g i)) := by
-          rw [← hphase_eq]; ring
-      _ = (∏ i, phase w' (g i)) * (∏ i, phase w (f i)) := by
-          have hrw : ((∏ i, phase w (f i)) * star (∏ i, phase w (g i))) *
-              (∏ i, phase w (g i)) * (∏ i, phase w' (g i)) =
-              (∏ i, phase w' (g i)) * (∏ i, phase w (f i)) *
-                ((∏ i, phase w (g i)) * star (∏ i, phase w (g i))) := by ring
-          rw [hrw, hB1']; ring
+    linear_combination
+      (-((∏ i, phase w' (f i)) * (∏ i, phase w (g i)))) * hB1'
+        - ((∏ i, phase w (g i)) * (∏ i, phase w' (g i))) * hphase_eq
+        + ((∏ i, phase w (f i)) * (∏ i, phase w' (g i))) * hB1
 
 /-! ## Order-`d` classes -/
 
@@ -562,7 +568,7 @@ theorem nsmul_genOf_eq_cast (L d n : ℕ) :
   unfold genOf
   rw [nsmul_eq_mul, Nat.cast_mul]
 
-theorem genOf_nsmul_congr {L d : ℕ} (hdL : d ∣ L) (hd : 0 < d) {m n : ℕ}
+theorem genOf_nsmul_congr {L d : ℕ} (hdL : d ∣ L) (_hd : 0 < d) {m n : ℕ}
     (h : m ≡ n [MOD d]) : m • genOf L d = n • genOf L d := by
   rw [nsmul_genOf_eq_cast, nsmul_genOf_eq_cast, ZMod.natCast_eq_natCast_iff]
   have hL : d * (L / d) = L := Nat.mul_div_cancel' hdL
@@ -600,7 +606,7 @@ theorem exists_rep_of_InH {L d : ℕ} (hdL : d ∣ L) (hd : 2 ≤ d) {x : ZMod L
     ∃ (r : ℕ) (f : Fin r → ZMod L), r ≤ 3 ∧ (∀ i, InA L d (f i)) ∧
       ∑ i, f i = x := by
   have hd0 : 0 < d := by omega
-  haveI : NeZero d := ⟨hd0.ne'⟩
+  have : NeZero d := ⟨hd0.ne'⟩
   obtain ⟨j, rfl⟩ := hx
   obtain ⟨r, u, hr, hu, hsum⟩ := unit_sum_le_three hd ((j : ZMod d))
   refine ⟨r, fun i => (u i).val • genOf L d, hr, ?_, ?_⟩
@@ -613,7 +619,7 @@ theorem exists_rep_of_InH {L d : ℕ} (hdL : d ∣ L) (hd : 2 ≤ d) {x : ZMod L
     exact hcop
   · have hsum_nsmul : (∑ i, (u i).val • genOf L d) =
         (∑ i, (u i).val) • genOf L d := by
-      rw [Finset.sum_nsmul]
+      rw [Finset.sum_nsmul_assoc]
     rw [hsum_nsmul]
     have hmod : (∑ i, (u i).val) ≡ j [MOD d] := by
       rw [← ZMod.natCast_eq_natCast_iff]
@@ -646,7 +652,7 @@ theorem InA_supported [NeZero L] {w : Fin L → DNA} {d : ℕ} (hdL : d ∣ L)
     (ZMod.unitOfCoprime U hUcop)).mp h0)
 
 /-- `stdAddChar (genOf L d)` is `ω^(L/d)`. -/
-theorem stdAddChar_genOf_eq [NeZero L] {d : ℕ} (hd : 0 < d) (hd1 : 1 < d) :
+theorem stdAddChar_genOf_eq [NeZero L] {d : ℕ} (_hd : 0 < d) (hd1 : 1 < d) :
     ZMod.stdAddChar (genOf L d) = (omega (L := L)) ^ (L / d) := by
   unfold genOf
   rw [stdAddChar_eq_omega_pow, ZMod.val_natCast_of_lt]
@@ -658,18 +664,14 @@ theorem stdAddChar_genOf_primitive [NeZero L] {d : ℕ} (hd : 0 < d)
     IsPrimitiveRoot (ZMod.stdAddChar (genOf L d)) d := by
   rw [stdAddChar_genOf_eq hd hd1]
   obtain ⟨q, hq⟩ := hdL
-  have hq0 : 0 < q := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · subst h
-      simp at hq
-      omega
-    · exact h
+  have hq0 : 0 < q := Nat.pos_of_ne_zero (fun h =>
+    (NeZero.ne L) (by rw [hq, h, mul_zero]))
   have h1 : L / d = q := by
     rw [hq]
     exact Nat.mul_div_cancel_left q hd
   have h2 : L / q = d := by
-    rw [hq]
-    exact Nat.mul_div_cancel_right d hq0
+    rw [hq, mul_comm d q]
+    exact Nat.mul_div_cancel_left d hq0
   have hdvd_q : L / d ∣ L := by
     rw [h1, hq]
     exact dvd_mul_left q d
@@ -715,7 +717,7 @@ theorem exists_phase_exponent [NeZero L] {w w' : Fin L → DNA}
         (ZMod.stdAddChar (genOf L d)) ^ (s * j) := by
   classical
   have hd0 : 0 < d := by omega
-  haveI : NeZero d := ⟨hd0.ne'⟩
+  have : NeZero d := ⟨hd0.ne'⟩
   have hsuppA : ∀ a : ZMod L, InA L d a → Four w a ≠ 0 :=
     fun a ha => InA_supported hdL hd0 hsupp ha
   have hsuppA' : ∀ a : ZMod L, InA L d a → Four w' a ≠ 0 :=
@@ -777,21 +779,23 @@ theorem exists_phase_exponent [NeZero L] {w w' : Fin L → DNA}
     induction n with
     | zero =>
       intro hn
-      simp only [zero_nsmul, pow_zero]
-      have hEq : (⟨(0 : ZMod L), hn⟩ : Hd) = ⟨0, zero_mem_InH L d⟩ :=
-        Subtype.ext rfl
-      rw [hEq]
+      have hEq : (⟨(0 : ℕ) • genOf L d, hn⟩ : Hd) = ⟨0, zero_mem_InH L d⟩ :=
+        Subtype.ext (zero_nsmul _)
+      rw [hEq, pow_zero]
       exact hΦ0
     | succ n ih =>
       intro hn
       have hn' : InH L d (n • genOf L d) := ⟨n, rfl⟩
       have hstep : Φ ⟨n • genOf L d + genOf L d, add_mem_InH hn' (genOf_mem_InH L d)⟩ =
           (Φ ⟨genOf L d, genOf_mem_InH L d⟩) ^ n * Φ ⟨genOf L d, genOf_mem_InH L d⟩ := by
-        rw [hΦadd, ih hn']
+        have h := hΦadd ⟨n • genOf L d, hn'⟩ ⟨genOf L d, genOf_mem_InH L d⟩
+        rw [ih hn'] at h
+        exact h
       have hEq : (⟨(n + 1) • genOf L d, hn⟩ : Hd) =
-          ⟨n • genOf L d + genOf L d, add_mem_InH hn' (genOf_mem_InH L d)⟩ := by
-        apply Subtype.ext
-        rw [add_nsmul, one_nsmul]
+          ⟨n • genOf L d + genOf L d, add_mem_InH hn' (genOf_mem_InH L d)⟩ :=
+        Subtype.ext (by
+          show (n + 1) • genOf L d = n • genOf L d + genOf L d
+          rw [add_nsmul, one_nsmul])
       rw [hEq, hstep, pow_succ]
   have hζ : IsPrimitiveRoot (ZMod.stdAddChar (genOf L d)) d :=
     stdAddChar_genOf_primitive hd0 (by omega) hdL
@@ -801,7 +805,7 @@ theorem exists_phase_exponent [NeZero L] {w w' : Fin L → DNA}
         ⟨0, zero_mem_InH L d⟩ := Subtype.ext (d_nsmul_genOf hdL)
     rw [hEq, hΦ0] at h1
     exact h1.symm
-  obtain ⟨s, hslt, hs⟩ := hζ.eq_pow_of_pow_eq_one hpow_d
+  obtain ⟨s, _hslt, hs⟩ := hζ.eq_pow_of_pow_eq_one hpow_d
   refine ⟨s, fun j r f hr6 hfA hfSum => ?_⟩
   have hjH : InH L d (j • genOf L d) := ⟨j, rfl⟩
   have hlen : repLen ⟨j • genOf L d, hjH⟩ + r ≤ 9 := by
@@ -825,7 +829,7 @@ theorem phaseReconstruction_of_two_le {L : ℕ} (hL : 2 ≤ L) :
     PhaseReconstruction L (by omega) := by
   classical
   have hL0 : 0 < L := by omega
-  haveI : NeZero L := ⟨hL0.ne'⟩
+  have : NeZero L := ⟨hL0.ne'⟩
   intro w w' hp
   -- The supported orders and a chosen exponent for each.
   set Dset := L.divisors.filter
@@ -838,9 +842,10 @@ theorem phaseReconstruction_of_two_le {L : ℕ} (hL : 2 ≤ L) :
       (∏ i, phase w' (f i)) / (∏ i, phase w (f i)) =
         (ZMod.stdAddChar (genOf L d)) ^ (s d * j) := by
     intro d hdL hd2 hsupp
+    have hP : d ∣ L ∧ 2 ≤ d ∧ Four w (genOf L d) ≠ 0 := ⟨hdL, hd2, hsupp⟩
     have hsd : s d = Classical.choose
         (exists_phase_exponent hp hdL hd2 hsupp) := by
-      simp only [hs_def, dif_pos ⟨hdL, hd2, hsupp⟩]
+      simp only [hs_def, dite_eq_left hP]
     rw [hsd]
     exact Classical.choose_spec (exists_phase_exponent hp hdL hd2 hsupp)
   have hmem : ∀ d ∈ Dset, d ∣ L ∧ 2 ≤ d ∧ Four w (genOf L d) ≠ 0 := by
@@ -977,14 +982,16 @@ theorem phaseReconstruction_of_two_le {L : ℕ} (hL : 2 ≤ L) :
       simp
     have hd1 : d ≠ 1 := by
       intro hd1
-      obtain ⟨q, hq⟩ := hg0L
-      have hLq : L = g0 * d := by rw [hd_def]; exact (Nat.mul_div_cancel' hg0L).symm
+      have hLq : L = g0 * d := by
+        rw [hd_def]
+        exact (Nat.mul_div_cancel' (Nat.gcd_dvd_left L a.val)).symm
       rw [hd1, mul_one] at hLq
       have hle : g0 ≤ a.val := Nat.le_of_dvd (Nat.pos_of_ne_zero hval0) hg0a
-      have hlt : a.val < L := ZMod.val_lt a hL0
+      have hlt : a.val < L := ZMod.val_lt a
       omega
     have hd2 : 2 ≤ d := by
-      have hdpos : 0 < d := Nat.div_pos (Nat.gcd_le_left L a.val) hg0pos
+      have hgcdle : g0 ≤ L := Nat.gcd_le_left a.val hL0
+      have hdpos : 0 < d := Nat.div_pos hgcdle hg0pos
       omega
     have hLd : L / d = g0 := by
       obtain ⟨q, hq⟩ := hg0L
@@ -992,15 +999,15 @@ theorem phaseReconstruction_of_two_le {L : ℕ} (hL : 2 ≤ L) :
         rw [hd_def, hq]
         exact Nat.mul_div_cancel_left q hg0pos
       have hqpos : 0 < q := by omega
-      rw [hdq, hq]
-      exact Nat.mul_div_cancel_right g0 hqpos
+      rw [hdq, hq, mul_comm g0 q]
+      exact Nat.mul_div_cancel_left g0 hqpos
     have hau : a = u • genOf L d := by
       rw [nsmul_genOf_eq_cast, hLd, ← ZMod.natCast_zmod_val a]
       congr 1
       rw [hu_def]
       exact (Nat.div_mul_cancel hg0a).symm
     have hucop : Nat.Coprime u d :=
-      Nat.coprime_div_gcd_div_gcd hg0pos
+      (Nat.coprime_div_gcd_div_gcd hg0pos).symm
     have hsupp_e : Four w (genOf L d) ≠ 0 := by
       obtain ⟨U, hUcop, hUmod⟩ := exists_coprime_congr_mod_dvd
         hL0 (by omega) hdL hucop
@@ -1025,7 +1032,7 @@ theorem phaseReconstruction_of_two_le {L : ℕ} (hL : 2 ≤ L) :
     have haA : InA L d a := ⟨u, hucop, hau⟩
     have hratio1 := hs_spec d hdL hd2 hsupp_e u 1 (fun _ => a) (by norm_num)
       (fun _ => haA) (by simp [hau])
-    simp only [Fin.prod_univ_one, Fin.sum_univ_one] at hratio1
+    simp only [Fin.prod_univ_one] at hratio1
     have hζd : IsPrimitiveRoot (ZMod.stdAddChar (genOf L d)) d :=
       stdAddChar_genOf_primitive (by omega) (by omega) hdL
     have hchar : ZMod.stdAddChar ((Rnat : ZMod L) * a) =
@@ -1051,7 +1058,7 @@ theorem phaseReconstruction_of_two_le {L : ℕ} (hL : 2 ≤ L) :
     have hphw' : phase w' a * (‖Four w' a‖ : ℂ) = Four w' a := by
       unfold phase
       exact div_mul_cancel₀ _ hnormw'
-    have hnormeq : ‖Four w' a‖ = ‖Four w a‖ := norm_eq_of_profileEq hp a
+    have hnormeq : ‖Four w' a‖ = ‖Four w a‖ := (norm_eq_of_profileEq hp a).symm
     calc Four w' a = phase w' a * (‖Four w' a‖ : ℂ) := hphw'.symm
       _ = (phase w a * ZMod.stdAddChar ((Rnat : ZMod L) * a)) *
           (‖Four w a‖ : ℂ) := by rw [hphase_eq, hnormeq]
