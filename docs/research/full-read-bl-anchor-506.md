@@ -95,10 +95,11 @@ through `K`. `N*(L,L,delta)` satisfies
   mates provably lie outside `A_dag` (Propositions N, R).
 - **Theorem A (§3, proved here from the imported spectrum front end).**
   On `A_dag`, the anchor-align-plus-plurality estimator returns `[S]` with
-  probability `>= 1 - 2^-u` at `n >= 14000 L(u+1+ln L)`, i.e. in packet form
-  `C0 = 3x10^13`, `n >= C0 N*(L,L,delta)`, success `>= 1 - delta/C0`, in
-  worst-case `O(nL)` word-RAM time for every `n >= 1`. Slice-sound on
-  `|S| = L`; full `(P-sound)` against `|S| > L` is open.
+  probability `>= 1 - 2^-u` at `n >= 14000 L(u+14)` for integer
+  `u = ceil(t)+45`, i.e. in packet form `C0 = 3x10^13`,
+  `n >= C0 N*(L,L,delta)`, success `>= 1 - delta/C0`, in worst-case `O(nL)`
+  word-RAM time for every `n >= 1`. Slice-sound on `|S| = L` for
+  non-default outputs; full `(P-sound)` against `|S| > L` is open.
 - **Theorem V (§4, proved here).** The tag `ANCHOR = 11` extends the shared
   `VERIFY_u` (precedent: the `SHORT` tag) and is fixed, deterministic and
   worst-case `O(nL)` on every input. The anchor branch emits tag-11
@@ -244,11 +245,13 @@ class is empty at `L = 400 < 2000`); not `H_ACAG^bal` (empty at
 ## 3. The anchor decoder (Theorem A)
 
 **Estimator** (parameters `L`, reads `Y_1..Y_n`, exponent `u`).
-1. If `n < 14000 L(u+1+ln L)` (exact integer/rational compare): output `A^L`.
+1. If `n < 14000 L(u+14)` (exact integer compare; `13 >= ln L` for
+   `400 <= L <= 4^9`, so this dominates `14000 L(u+1+ln L)`): output `A^L`.
 2. Run the imported spectrum front end at exponent `u+1`; on failure output
    `A^L`. Else exact cyclic 9-mer counts are known.
-3. Anchor selection: least unique 9-mer `a` in lex order; compute `W(a)`
-   exactly; if none or `W(a) > 1/20`, output `A^L`. Cost `O(L^2)`.
+3. Anchor selection: enumerate the unique 9-mers, compute `W` exactly for
+   each, and let `a` be the lexicographically least one with `W(a) <= 1/20`;
+   if none, output `A^L`. Cost `O(L^2)`.
 4. Per read: exact search of `a` over the `L` linear windows of `Y+Y`
    (naive `O(L)`); if the matches are not all congruent mod `L`, discard the
    read; else rotate so `a` starts at 0.
@@ -259,13 +262,15 @@ class is empty at `L = 400 < 2000`); not `H_ACAG^bal` (empty at
 
 **Theorem A (proved here from the imported front end).** *For
 `400 <= L <= 4^9` and `S in A_dag(L)`, at
-`n >= 14000 L(u+1+ln L)` the estimator outputs `[S]` with probability
-`>= 1 - 2^-u`. For every primitive length-`L` truth, a wrong output has
-probability `<= 2^-u` (slice-soundness). Worst-case time `O(nL)` for every
-`n >= 1`.*
+`n >= 14000 L(u+14)` the estimator outputs `[S]` with probability
+`>= 1 - 2^-u`. For every primitive length-`L` truth, a wrong **non-default**
+output has probability `<= 2^-u` (slice-soundness; the default `A^L` is an
+abstention). Worst-case time `O(nL)` for every `n >= 1`.*
 
 *Proof.* Let `G` be the spectrum-good event (`P >= 1 - 2^{-(u+1)}`,
-imported). On `G` the anchor is the true admitted `a`. Per read, with
+imported). On `G` the exact counts are known, so the selected `a` is a true
+unique 9-mer of `S` with `W(a) <= 1/20` (existence is the definition of
+`A_dag`; the least admitted witness is one of them). Per read, with
 `pT = (19/20)^9 >= 0.63` and `pF <= W(a) <= 1/20` (union bound, §2):
 for `j >= 9`, `P[vote correct] >= pT(19/20) - pF >= 1097/2000` (write
 `{correct} supset {anchor exact} cap {pos-`j` exact} \\ {any false}`,
@@ -274,23 +279,36 @@ wrong letter `P[vote] <= pF + 1/60 <= 1/15`. With
 `gap = 1097/2000 - 1/15 = 2891/6000`, Hoeffding on
 `C_j - W_{j,ell} = sum Z_r in {-1,0,1}^n` gives
 `P[plurality wrong at j] <= exp(-n gap^2/2)` per `(j,ell)`; union over
-`3L` pairs. At the threshold,
-`n gap^2/2 >= 14000 L(u+1+lnL) gap^2/2 >= (u+1) + ln(3L)` with room
-(exact §6: slope `14000*400*gap^2/2 >= 650000 >= 1` and value `>= 30` at
-minimum), so vote error `<= 2^{-(u+1)}`. Total `2^-u`. Slice-soundness: on
-`G` intersected with the vote-good event the deterministic steps 3-5
-reconstruct `[S]` when admitted (unique anchor frame), and abstain
-(`A^L` default is not counted as wrong-output here; any emitted non-`[S]`
-word requires the bad event) — precisely, a wrong rotation-class output
-implies `G^c` union vote-bad, probability `<= 2^-u`. Time: step 1 `O(1)`;
-front end `O(nL)` (imported); selection `O(L^2) <= O(nL)` since
-`n >= 42000 L > 9L` at threshold (exact §6); per-read `O(L)`; votes `O(nL)`.
-Below threshold, `O(1)` plus `O(L)` default output. []
+`3L` pairs.
 
-*Packet form.* With `u = t+45` (`2^45 >= 3x10^13`, exact §6),
-`t+46+lnL <= 17(t+lnL)` (since `t+lnL >= 3`), and `N* >= 10^-8 L(t+lnL)`:
-`n >= 3x10^13 N*` implies the threshold
-(`14000*17/10^-8 = 2.38 x 10^13 <= 3x10^13`, exact §6).
+For the margins `m_j = C_j - max_ell W_{j,ell}` the verifier asks
+`m_j >= n gap/2`. Hoeffding with deviation `gap/2` gives
+`P[m_j < n gap/2] <= 3 exp(-n gap^2/8)` per `j`, hence at most
+`3L exp(-n gap^2/8)` over the voted positions.
+
+At the threshold `n >= 14000 L(u+14)`, using `L >= 400`,
+`n gap^2/2 >= 14000*400*(u+14) gap^2/2 >= 650000 (u+14)` and
+`n gap^2/8 >= 14000*400*(u+14) gap^2/8 >= 160000 (u+14)`. Since
+`ln 2 < 0.7` and `ln(3L) <= ln(3*4^9) < 8`, both
+`0.7(u+2)+8` bounds are dominated for `u >= 3`; hence vote error and margin
+error are each `<= 2^{-(u+2)}` (exact §6). Together with `G^c`, total error
+`2^{-(u+1)} + 2^{-(u+2)} + 2^{-(u+2)} = 2^-u`.
+
+Slice-soundness: on `G` intersected with the vote- and margin-good events,
+the deterministic steps 3-5 reconstruct `[S]` when an admitted anchor exists
+(unique anchor frame), and otherwise abstain; any emitted non-default wrong
+rotation class requires one of the three bad events, probability `<= 2^-u`.
+Time: step 1 `O(1)`; front end `O(nL)` (imported); selection `O(L^2) <= O(nL)`
+since `n >= 14000*17 L > 9L` at threshold for `u >= 3` (exact §6); per-read
+`O(L)`; votes `O(nL)`. Below threshold, `O(1)` plus `O(L)` default output. []
+
+*Packet form.* With `u = ceil(t)+45` an integer
+(`2^45 >= 3x10^13`, exact §6), `u+14 <= t+60`, and
+`t+60 <= 17(t+lnL)` because `t+lnL >= 8` (`t >= 3`, `ln L > 5` for
+`L >= 400`) and `17(t+lnL)-(t+60) = 16t+17lnL-60 >= 16*3+17*5-60 = 73`.
+With `N* >= 10^-8 L(t+lnL)`, `n >= 3x10^13 N*` implies the threshold
+(`14000*17/10^-8 = 2.38 x 10^13 <= 3x10^13`, exact §6), and
+`2^{-u} <= 2^{-t-45} = delta/2^45 <= delta/(3x10^13)`.
 
 *Remark.* Anchor positions need no vote (exact on alignment); positions
 `9..L-1` use plurality, not majority, tolerating discards. Misaligned reads
