@@ -203,7 +203,7 @@ cycle through all of them), so it has exactly one Eulerian circuit up to
 rotation: the `L`-spectrum fibre is a singleton. A word with a period would
 repeat a `(L-1)`-mer, so both are primitive. `R2` membership: `480 =
 ceil(6·400/5)` and `480^2·3136^{400} < 400^2·3307^{400}` (exact integers),
-similarly for `488`; both are far below `K`.
+so both are far below `K`.
 
 *Why the spectra differ.* If `M_400(U) = M_400(V)` then the singleton fibre
 applied to both gives `V` a rotation of `U`, which it is not (their first
@@ -216,10 +216,11 @@ window multisets are different, checked exactly.
 `p_U = p_V`, i.e. `M_400(U) = M_400(V)`, a contradiction.
 
 **Remark 3.3.** The pair answers the marginal question negatively; it does
-**not** refute `(LOW-D)`. Indeed the small-`L` analogue of this pair (at
-`L = 4`, `h = 6`, the pairs `AACACC`/`AACCAC` etc.) has exact Chernoff
-information `C` with `C h^2 = 16.08...`, far above `1`
-(finite computation in the verifier's block E, evidence only).
+**not** refute `(LOW-D)`. The exhaustive small-`L` computation in the
+verifier's block E gives `min TV·max(h_S,h_T) = 413/225` at `L = 2` and
+`24241/13500` at `L = 3`; by Proposition 7.1 below this yields
+`C·max(h_S,h_T)^2 >= 3/2` for every pair in those ranges. This is finite
+evidence only, not a proof for `L >= 400`.
 
 ## 4. The lcm quantisation, unequal lengths, and `F_L`
 
@@ -294,7 +295,7 @@ are not rotations (different lengths). `[]`
 
 The first possibly differing pattern size is at least `4`, so Corollary 4.2
 does not apply at size `<=3`; for size `4` it would give
-`lambda^8/(4 lcm^2) ~ 8.5·10^{-11}` against `1/h_T^2 ~ 4.2·10^{-6}`. This is
+`lambda^8/(4 lcm^2) ~ 1.7·10^{-10}` against `1/h_T^2 ~ 4.2·10^{-6}`. This is
 exactly the lcm loss; whether `(LOW-D)` itself holds for this pair is
 **open**, and no upper bound on `C(q_U,q_V)` is proved.
 
@@ -492,7 +493,8 @@ library only; exact `int`/`Fraction` arithmetic; no Monte Carlo) checks:
   check, and `R2` membership by exact integer powers;
 * **C** the unequal-length witness of Proposition 4.3: `3`-mer frequency
   equality, `M_1,M_2` equality, distinct `399`-mers, primitivity, `gcd`,
-  `h_S/gcd = 60`, `lcm`, and `R2` membership;
+  `h_S/gcd = 60`, `lcm`, `R2` membership, and the Lemma 4.1 lower bound
+  `1/29280` for every non-zero `k`-mer frequency difference at `k = 4,5,6`;
 * **D** lcm quantisation instances
   (`|c/h_S - c'/h_T| >= gcd/(h_S h_T) = 1/lcm`) and the Corollary 4.2
   constant arithmetic;
@@ -515,8 +517,9 @@ arguments in the text.
    non-empty, and removes the `L^{-2}` loss for letter-matching `F_L`
    rivals.
 2. `F_L` against `T` with different letter frequencies: only
-   `1/(1000L^2h^2)` (Lemma 5.4), or `1/(100(Q^2+L)h^2)` for bounded-defect
-   `T`; the `1/h^2` target is open there.
+   `1/(1000L^2h^2)` (Lemma 5.4), or `1/(100(Q'^2+L)h^2)` with
+   `Q' = max(Q,4)` for `T` with at most `Q` non-`A` letters; the `1/h^2`
+   target is open there.
 3. `(LOW-D-C1)` residual (all `<=3` frequencies equal, `(C1)` truth).
 4. The TV route hypothesis `TV >= c/h` (Proposition 7.1 only transfers it).
 5. `(LOW-ML'-ALG)`: an `O(nL)` certificate for the P3 `F_L` decoder with

@@ -139,6 +139,13 @@ for k in (1, 2, 3):
     check(all(F(cu[p], len(U2)) == F(cv[p], len(V2)) for p in keys),
           f"unequal witness freq_{k} equal")
 check(Counter(windows(U2, L)) != Counter(windows(V2, L)), "unequal witness spectra differ")
+# lemma 4.1 on the witness for k = 4,5,6: every non-zero frequency
+# difference is a multiple of 1/lcm(480,488) = 1/29280.
+for k in (4, 5, 6):
+    cu, cv = kmers(U2, k), kmers(V2, k)
+    for p in set(cu) | set(cv):
+        dd = abs(F(cu[p], len(U2)) - F(cv[p], len(V2)))
+        check(dd == 0 or dd >= F(1, 29280), f"lcm lower bound k={k} p={p}")
 check(primitive(U2) and primitive(V2), "unequal witness primitive")
 for W, name in ((U2, "U2"), (V2, "V2")):
     ms = windows(W, L - 1)
@@ -246,6 +253,9 @@ check(n2 == 20 and m2 == F(413, 225), "L=2 exhaustive min TV*maxh = 413/225")
 n3, m3 = exhaustive_min_tv(3, 5)
 print(f"  [finite evidence] L=3: {n3} rotation classes, min TV*maxh = {m3} ({float(m3):.6f})")
 check(n3 > 0 and m3 >= F(3, 2), "L=3 exhaustive min TV*maxh >= 3/2")
+# consequent exact lower bounds on C*maxh^2 via C >= TV^2/2:
+check(m2 * m2 / 2 >= F(3, 2), "L=2: C*maxh^2 >= (413/225)^2/2 >= 3/2")
+check(m3 * m3 / 2 >= F(3, 2), "L=3: C*maxh^2 >= 3/2")
 
 # ---------------------------- F: enumeration arithmetic and defects
 for Bcap in range(1, 60):
