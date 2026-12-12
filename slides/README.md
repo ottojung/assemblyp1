@@ -171,7 +171,7 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 
 CI runs Chromium acceptance before uploading the assembled Pages artifact.
 The suite follows the portal link to the biologists’ presenter view and checks
-that each slide shows a note and that the note changes as the slide advances.
+that each slide shows the speaker note from its source Markdown.
 It also checks that the second note survives reloading its direct presenter URL.
 On deployment builds it checks the served PDF and ZIP against the Documents
 job's checksums and verifies that the record names the commit being deployed.
@@ -187,9 +187,10 @@ root. For a local full-site check, unpack the Documents workflow artifact,
 copy `main.pdf` to `slides/dist/assemblyp1-white-paper.pdf` and copy
 `assemblyp1-arxiv-source.zip` and `assemblyp1-white-paper.json` into
 `slides/dist/`. Pass `--require-paper`.
-Use `--url` to check the deployed site and `--expected-commit` to pin the
-expected source revision. Add `--paper-only` with `--url` to check the PDF,
-LaTeX ZIP, and build record without running Chromium.
+Use `--url` from a checkout of the deployed revision to check the live site
+and `--expected-commit` to pin the expected source revision. Add `--paper-only`
+with `--url` to check the PDF, LaTeX ZIP, and build record without running
+Chromium.
 
 GitHub Pages must use **GitHub Actions** as its source (Settings → Pages →
 Build and deployment → Source). The workflow asks `configure-pages` to enable
