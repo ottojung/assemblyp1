@@ -317,10 +317,24 @@ def window_variance_two_block(L):
     return var
 
 
+def bigram_variance_two_block(L):
+    """Var_X(# of AA adjacent pairs in a length-L clean window of A^L C^L)."""
+    W = "A" * L + "C" * L
+    h = len(W)
+    vals = []
+    for X in range(h):
+        cnt = sum(1 for i in range(L - 1) if W[(X + i) % h] == "A" and W[(X + i + 1) % h] == "A")
+        vals.append(cnt)
+    mean = Fraction(sum(vals), h)
+    return sum((Fraction(v) - mean) ** 2 for v in vals) / h
+
+
 for L in (4, 8, 16, 32, 64):
     v = window_variance_two_block(L)
     check(v >= Fraction(L * L, 24), f"two-block window variance >= L^2/24 at L={L}")
     check(v <= L * L, f"two-block window variance <= L^2 at L={L}")
+    vb = bigram_variance_two_block(L)
+    check(vb >= Fraction(L * L, 24), f"two-block AA-pair variance >= L^2/24 at L={L}")
 
 
 print(f"OK: {CHECKS} exact checks passed (A-F, H exact; G exhaustive reads with "
