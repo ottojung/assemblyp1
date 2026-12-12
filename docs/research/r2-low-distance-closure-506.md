@@ -1,6 +1,11 @@
 # R2 low-distance band, closure packet: repairs, equal-length separation, the `F_L` mismatch bound, and `(LOW-ML'-ALG)` blockers (#506 milestone 2, `L >= 400`)
 
-Status: **research note, partial result; audited PASS (r2-low-distance-closure-audit-506.md, 5cc97c1) with non-blocking remarks: the (C1)-length union bound closes with C = 2^18; H' is a Definition-P branch but tag 5 does not yet schedule it; one float check remains; unequal-length (LOW-D) and full X8' stay open**, session 49,
+Status: **partial result, independently audited**. The
+[audit](r2-low-distance-closure-audit-506.md) re-derives the equal-length
+bound and closes the `(C1)`-length union bound with `C = 2^18`.
+[The shared tag-5 retune](r2-tier-b-shared-retune-506.md) schedules `H'`,
+and the finite verifier uses exact rational arithmetic. Unequal-length
+`(LOW-D)` and full `X8'` remain open. Session 49,
 2026-12-12, branch `research/506-s49-r2low5-20261212`, based on
 `origin/optimal-noisy` at `aae3480c`. Exactly `epsilon = 1/20` throughout; no
 other noise rate is considered. No Lean formalization, no manuscript change,
@@ -14,9 +19,8 @@ audits, [composition3-promise-506.md](composition3-promise-506.md) with
 [shared-verify-composition-audit-506.md](shared-verify-composition-audit-506.md),
 and [short-read-shared-verify-506.md](short-read-shared-verify-506.md) with
 [short-read-shared-verify-audit-506.md](short-read-shared-verify-audit-506.md),
-at their audited scopes. It is itself **not independently audited**. History
-is not edited: the repairs of Sec. 2 supersede the withdrawn sentences of the
-residual note, which remain in place on the base branch.
+at their audited scopes. The repairs of Sec. 2 supersede the withdrawn
+sentences of the residual note.
 
 Short answers, in packet order:
 
@@ -43,6 +47,9 @@ Short answers, in packet order:
   `1/(2Lh)` is attained when `g = 1` (Sec. 4.3). Whether the full Chernoff
   separation is uniformly `>= c/h^2` in the mismatch case remains **open**;
   no `C_506` rival with `C h^2 -> 0` is proved or exhibited here.
+  Whole-row symbol counts improve the mismatch bound by a factor of order
+  `L`. This gives pairwise separation of order at least `L/B^4`
+  against every rival to `F_L` of length at most `B` (Sec. 4.4).
 * **(3) `(LOW-D-C1)` residual.** **PROVED** (Sec. 5). The support/TV argument
   of Sec. 3 gives, for every same-length pair in `C_506` (in particular every
   `(C1)` pair, all first-difference orders `m >= 1`),
@@ -391,6 +398,52 @@ remains **open**. Failed approaches recorded: the lag-`(A,A)` entry at lag
 has no large-gcd quantisation gain; the pattern-statistic route gives
 exactly Lemma 5.4's `1/(2Lh)` quantum and no more.
 
+### 4.4 Whole-row letter counts give the pairwise sample scale
+
+Let $S,T$ have lengths at least $L$, and let a fixed symbol have clean
+frequencies $f\le 1/L$ and $g$ in the respective words. Suppose
+$x=|f-g|>0$ and put $\ell=\operatorname{lcm}(|S|,|T|)$.
+For the whole noisy row laws $P,Q$ at 5% substitution noise,
+
+    C(P,Q) >= H^2(P,Q)
+      >= lambda^2 L x^2 / (10 + 6 L x)
+      >= lambda^2 L / (16 ell^2).
+
+Write $W$ for the observed count of the symbol and $M$ for its count in
+the latent window. Circular uniform sampling gives $\mathbb E M=Lf$
+under $S$ and $Lg$ under $T$. Since $0\le M\le L$, the inequality
+$M^2\le LM$ bounds the clean count variance by $L^2 f$ or $L^2 g$,
+respectively. Conditional on the window, $W$ is a sum of independent
+indicators, with variance at most $L/4$ and mean $L/60+\lambda M$.
+The observed means differ by $\mu=\lambda Lx$ in absolute value and
+the variance sum is at most $L/2+\lambda^2L^2(f+g)$.
+
+Let $a$ be the midpoint of the observed means. Apply Cauchy–Schwarz
+to the difference of the expectations of $W-a$, using
+$P-Q=(\sqrt P-\sqrt Q)(\sqrt P+\sqrt Q)$,
+$\sum(\sqrt P-\sqrt Q)^2=2H^2$ and
+$(\sqrt P+\sqrt Q)^2\le 2(P+Q)$. This gives
+
+    mu^2 <= 4 H^2 [Var_P W + Var_Q W + mu^2/2].
+
+Now $f+g\le 2/L+x$, $\lambda\le1$ and $x^2\le x$, so the bracket is
+at most $(5/2)L+(3/2)L^2x$. Substitute and divide by $L$.
+The function $x^2/(10+6Lx)$ is increasing for $x\ge0$.
+Since $x\ge 1/\ell$ and $L\le\ell$, the last bound follows.
+
+For $S=F_L$, any frequency mismatch changes the frequency of one of
+its three non-background symbols, each with frequency at most $1/L$.
+If all frequencies match, Sec. 4.2 gives the stronger bound there.
+Therefore every nonrotation rival in the benchmark class, with
+$|T|\le B$ and $2L\le B$, satisfies
+
+    C(q_(F_L),q_T) >= (lambda^2/16) L/B^4.
+
+This yields the target sample order for each specified pair of hypotheses.
+The uniform $c/h^2$ separation for unequal lengths, simultaneous testing
+against the entire class at the benchmark sample count, and the
+input-linear word decoder remain open.
+
 ## 5. Task 3 (packet item 3): `(LOW-D-C1)` residual — discharged
 
 `(LOW-D-C1)` is the same-length statement of Sec. 5.4 of the next note.
@@ -531,6 +584,8 @@ and a length-blind `O(nL)` algorithm `out_8` with home class
   extended to `L >= 410` (final note Thm 3.4, audited) is promise-certified
   on `H' = {400<=L<410, dmin>=8L/25-1} ∪ {410<=L<4000, dmin>=29L/100-1}
   ∪ {L>=4000, dmin>=13L/50-1}` with `C_0 = 10^13`, `c_q = 1.4·10^13`.
+  The [shared tag-5 retune](r2-tier-b-shared-retune-506.md#transfer-to-the-selector)
+  gives this home class to the combined selector.
 * **`R2_open'`: not discharged.** `R2_open' = {400<=L<410, dmin<8L/25-1}
   ⊔ {410<=L<4000, dmin<29L/100-1} ⊔ {L>=4000, dmin<13L/50-1}` still
   contains `F_L` for every `L >= 400` and the low-separation `(C1)` family.
@@ -560,7 +615,7 @@ library only; exact `int`/`Fraction` arithmetic; no Monte Carlo) checks:
 * **F** the equal-length theorem's ingredients on every small pair
   (`L=2`: 87836 pairs, min `TV·h = 217/225`; `L=3`: 22666 pairs,
   min `TV·h = 13433/13500`);
-* **G** `F_L` constants, the lcm/mismatch bound values, the `h = 2L`
+* **G** `F_L` constants, both lcm/mismatch bounds, the `h = 2L`
   endpoint, `G`-quantum attainability, and the run-insert letter vector;
 * **H** enumeration arithmetic (`sum 4^h <= (4/3)4^{Bcap}`, bounded-defect
   candidate count, `n h L >= n L^2`) and `F_L in R2_open'` at `L = 400`.

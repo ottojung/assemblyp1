@@ -181,11 +181,12 @@ check(LAM ** 2 / 2 == F(98, 225), "lambda^2/2 = 98/225")
 for m in range(1, 60):
     check(F(4 * LAM ** 2) ** m >= 4 * LAM ** 2, f"(4L^2)^m >= 4L^2 at m={m}")
     check(F(4 * LAM ** 2) ** m / 8 >= F(98, 225), f"constant >= 98/225 at m={m}")
-# TV^2 <= 2 H^2 and -log(1-x) >= x on exact rational instances.
+# Check the first two terms of the positive series for -log(1-x).
 for tv in (F(1, 3), F(2, 5), F(9, 10)):
     h2 = tv * tv / 2
     check(tv * tv <= 2 * h2, f"TV^2 <= 2 H^2 at TV={tv}")
-    check(-math.log(1 - float(h2)) >= float(h2), f"-log(1-x)>=x at {h2}")
+    lower_bound = h2 + h2 * h2 / 2
+    check(0 < h2 < 1 and lower_bound > h2, f"-log(1-x)>x at {h2}")
 
 # ------------------------------------------- B: support lemma finite instances
 # Lemma: a non-zero f on Sigma^m with all marginals of order < m zero has
@@ -349,6 +350,20 @@ for (Lv, h) in ((400, 480), (400, 800), (400, 401), (401, 1000), (400, 801)):
     check(val >= F(49, 450) / (Lv * Lv * h * h), f"F_L bound >= 49/(450 L^2 h^2) at L={Lv}, h={h}")
     if h == 2 * Lv:
         check(val == F(98, 225) / h ** 2, f"h=2L gives 98/(225 h^2) at L={Lv}")
+    for target_count in (0, 1, h // 2, h):
+        f, target = F(1, 2 * Lv), F(target_count, h)
+        gap = abs(f - target)
+        if gap == 0:
+            continue
+        check(gap >= F(1, lcm), f"scarce count gap at L={Lv}, h={h}, count={target_count}")
+        variance_sum = F(Lv, 2) + LAM**2 * Lv**2 * (f + target)
+        midpoint = variance_sum + LAM**2 * Lv**2 * gap**2 / 2
+        count_bound = LAM**2 * Lv**2 * gap**2 / (4 * midpoint)
+        check(count_bound >= LAM**2 * Lv / (16 * lcm**2),
+              f"whole-row mismatch bound at L={Lv}, h={h}, count={target_count}")
+        ceiling = max(2 * Lv, h)
+        check(LAM**2 * Lv / (16 * lcm**2) >= LAM**2 * Lv / (16 * ceiling**4),
+              f"pairwise sample scale at L={Lv}, h={h}")
 # Letter-matching endpoint (m>=2): C >= 2 lambda^4/lcm^2, lcm=h when 2L|h.
 check(2 * LAM ** 4 == F(76832, 50625), "2 lambda^4 = 76832/50625")
 # G-frequency attainability of the 1/lcm quantum when g=1:
