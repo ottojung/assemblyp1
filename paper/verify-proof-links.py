@@ -36,6 +36,7 @@ def main() -> None:
     p.add_argument("source", type=Path)
     p.add_argument("pdf", type=Path)
     p.add_argument("--expected-edition", help="require the frozen metadata to name this edition")
+    p.add_argument("--expected-revision", help="require the frozen metadata to name this full commit SHA")
     args = p.parse_args()
     frozen = args.source.read_text(encoding="utf-8")
     expected = {url.replace(r"\#", "#") for url in re.findall(r"\\href\{([^}]+)\}", frozen)}
@@ -51,6 +52,8 @@ def main() -> None:
     if args.expected_edition is not None and edition[1] != args.expected_edition:
         raise ValueError(f"Frozen edition {edition[1]} differs from requested edition {args.expected_edition}")
     sha = commit[1].rsplit("/", 1)[1]
+    if args.expected_revision is not None and sha != args.expected_revision:
+        raise ValueError(f"Frozen revision {sha} differs from requested revision {args.expected_revision}")
     if any(not url.startswith(PREFIX + sha + "/") for url in expected):
         raise ValueError("Declaration links disagree with manuscript revision")
     expected.add(commit[1])
