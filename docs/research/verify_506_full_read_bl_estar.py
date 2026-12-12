@@ -168,6 +168,8 @@ def blockk(block, nxt, k):
 
 
 assert blockk(PSTR, QSTR, 10) == blockk(QSTR, QSTR, 10)
+assert blockk(QSTR, PSTR, 10) == blockk(QSTR, QSTR, 10)
+assert blockk(PSTR, PSTR, 10) == blockk(QSTR, QSTR, 10)
 assert blockk(PSTR, QSTR, 11) != blockk(QSTR, QSTR, 11)
 ok("[B] per-block 9-mer (and 10-mer) contributions Q==P for every following block (exact)")
 # Lag site variations: Site_s(v) = sum_j e_(Q[q_j-s],v_j)+e_(v_j,Q[q_j+s]).

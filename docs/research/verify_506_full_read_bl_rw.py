@@ -6,6 +6,12 @@ any decision.  Checks the finite template inputs and the exact rational
 inequalities used in full-read-bl-rw-506.md.  The all-a statements are the
 proofs in that note; brute-force instances at a=3,4 are finite evidence
 that the block-attribution formulas and decoder hypotheses hold.
+Sections [I]-[L] are the finite exact checks added for the independent
+audit's repairs R1a/R1b, R4a/R4b, R3/R6a and R6c (audit at 5ab9a0df):
+the length-9 marginal at s=8 and the non-E_9 a=3 zero-gap pair, the
+mod-h decoder run and gamma minimality over all a<A0, the restated
+Phi_Let/Phi_UM/Phi_LIN9 zero values and the R3 scope inputs, and the
+MI 490-template lag-17 datum D(17)=E, Sp_g0(17)=0 via block case J=0.
 """
 from fractions import Fraction
 from math import gcd
@@ -244,4 +250,203 @@ assert 25 * 2 ** 60 <= 2 ** 65
 assert A0 > 2 and L0 > 11856
 assert maxabs["Sp_int"] < A0 and maxabs["Sp_edge"] < A0 and maxabs["Sp_g0"] < A0
 print("[ok] [H] 25*2^60<=2^65; A0>max|Sp|; L0>11856 (exact)")
+
+# --------------------------------------------------------------------------
+# [I] Audit repairs R1a/R1b: length-9 marginal wording and (1/h)Z scope.
+# R1a: a lag-s pair frequency (s<=8) is the marginal of the cyclic order-9
+# frequencies obtained by summing over the other seven positions of a
+# length-9 window (the positions other than offsets 0 and s).  The old
+# phrase "middle 7-s letters" would be -1 letters at s=8.
+assert 7 - 8 == -1 and 9 - 2 == 7
+for s in range(1, 9):
+    assert len([o for o in range(9) if o not in (0, s)]) == 7
+def cyc9_counts(X):
+    XX = X + X
+    counts = {}
+    for i in range(len(X)):
+        w = tuple(XX[i:i + 9])
+        counts[w] = counts.get(w, 0) + 1
+    return counts
+def lag_pair_count(X, s, u, v):
+    n = len(X)
+    return sum(1 for i in range(n) if X[i] == u and X[(i + s) % n] == v)
+a3S = Q * 3 + P
+a3g = Q * 2 + P
+for X in (a3S, a3g):
+    nine3 = cyc9_counts(X)
+    for s in range(1, 9):
+        for u in range(4):
+            for v in range(4):
+                marg = sum(c for w, c in nine3.items() if w[0] == u and w[s] == v)
+                assert marg == lag_pair_count(X, s, u, v), (s, u, v)
+# R1b: the (1/h)Z guarantee of Lemma 4.3 holds under E_9 for s<=8; outside
+# that scope it can fail, and individual gaps may still lie in (1/h)Z.
+# At a=3 the template pair is not E_9 (order-9 frequencies differ), yet
+# 3792 of 4592 gap entries are 0 (hence in (1/h)Z).
+nineS3 = cyc9_counts(a3S)
+nineg3 = cyc9_counts(a3g)
+assert any(Fraction(nineS3.get(w, 0), len(a3S)) != Fraction(nineg3.get(w, 0), len(a3g))
+           for w in set(nineS3) | set(nineg3))                    # not E_9 at a=3
+zero_entries = 0
+total_entries = 0
+for s in range(1, 3 * M):
+    K = predicted_K(3, s)
+    for i in range(4):
+        for j in range(4):
+            total_entries += 1
+            if K[i][j] == 0:
+                zero_entries += 1
+assert (zero_entries, total_entries) == (3792, 4592)
+assert zero_entries * 2 > total_entries                         # most gaps are 0
+# Delta_{2,A,A}=(a-1)/(a h) at a=3,4 is not in (1/h)Z (L1=a): the failure
+# of general (1/h)Z integrality, via K at lag 2 (Delta=K/(a h)).
+for a in (3, 4):
+    hh = (a + 1) * M
+    kk = brute_K(a, 2)[0][0]
+    assert kk == a - 1
+    delta2 = Fraction(kk, a * hh)
+    assert delta2 == Fraction(a - 1, a * hh)
+    assert (delta2 * hh).denominator != 1                        # not in (1/h)Z
+    assert delta2 * (a * hh) == a - 1                            # in (1/(L1 h))Z
+# Whenever L1=1, Lemma Q alone gives every gap in (1/h)Z.
+for m in range(-5, 6):
+    assert (Fraction(m, 1 * h0) * h0).denominator == 1
+print(f"[ok] [I] R1a/R1b: marginal over the other seven positions of a "
+      f"length-9 window holds at s=1..8 incl. s=8 (old '7-s' count is -1); "
+      f"a=3 pair is not E_9 yet {zero_entries}/{total_entries} gaps are 0; "
+      f"Delta_2AA=(a-1)/(a h) at a=3,4 not in (1/h)Z; L1=1 gives (1/h)Z "
+      f"by Lemma Q (exact)")
+
+# --------------------------------------------------------------------------
+# [J] Audit repairs R4a/R4b: mod-h decoder recovery and gamma minimality.
+MARKER96 = Q[:24]
+def decoder_modh(W, p1, p2, Lv, hh):
+    d0 = None
+    for o in range(len(W) - 23):
+        if list(W[o:o + 24]) == MARKER96:
+            d0 = o
+            break
+    assert d0 is not None
+    rmod = (-d0) % M
+    c49 = [o for o in range(len(W)) if (rmod + o) % M == 49 and W[o] == 1]
+    if c49:
+        assert len(c49) == 1
+        return (p1 - c49[0]) % hh, "b1"      # r = p1-offset (mod h)
+    a51 = [o for o in range(len(W)) if (rmod + o) % M == 51 and W[o] == 0]
+    if a51:
+        assert len(a51) == 1
+        return (p2 - a51[0]) % hh, "b2"      # r = p2-offset (mod h)
+    cand = [c for c in range(p2 - M, p1 + 1) if c % M == (rmod - 1) % M]
+    assert len(cand) == 1
+    return (cand[0] - (Lv - 1)) % hh, "c"
+for a in (2, 3, 4):
+    S = Q * a + P
+    hh, Lv = len(S), a * M
+    p1, p2 = a * M + 49, a * M + 51
+    SS = S + S
+    cases = {}
+    for r in range(hh):
+        rec, case = decoder_modh(tuple(SS[r:r + Lv - 1]), p1, p2, Lv, hh)
+        assert rec == r, (a, r, rec)
+        cases[case] = cases.get(case, 0) + 1
+    assert set(cases) == {"b1", "b2", "c"}, cases
+    print(f"    NUMERIC-INT decoder a={a}: recovers all {hh} starts, "
+          f"cases {dict(sorted(cases.items()))} (exact, mod-h case (b))")
+# R4b: A0 is the least a>=2 with gamma_at(a)<1/(250 sqrt(aM)).  Squared
+# ratio gamma_at(a)^2*62500*aM is proportional to a/(a+1)^2, strictly
+# decreasing for a>=1 since (a+1)^3<a(a+2)^2 iff a^2+a-1>0; checked by
+# the exact integer loop over every 2<=a<A0 as well.
+def gamma_small_int(a):
+    # gamma_at(a)=1568/(225(a+1)M); squared inequality cross-multiplied.
+    return 1568 ** 2 * 62500 * a < 225 ** 2 * (a + 1) ** 2 * M
+for a in (2, 3, 100, A0 - 1, A0):
+    assert gamma_small_int(a) == (gamma_at(a) ** 2 < Fraction(1, 62500 * a * M))
+assert gamma_small_int(A0)
+for a in range(2, A0):
+    assert not gamma_small_int(a), a
+for a in range(1, A0):
+    assert (a + 1) ** 3 < a * (a + 2) ** 2                       # a/(a+1)^2 decreasing
+print("[ok] [J] R4a/R4b: Section 4.4 decoder in mod-h form recovers every "
+      "start at a=2,3,4 (cases b1/b2/c all occur); gamma minimality at "
+      "A0 by exact loop over all 2<=a<A0 and a/(a+1)^2 monotonicity (exact)")
+
+# --------------------------------------------------------------------------
+# [K] Audit repairs R3/R6a: B50 corollary scope, M=0 clause, Phi_Let restated.
+# R3: every pair in R_W has L>11856 by Section 2 (modulo (I-W)), hence L>=18.
+assert 11856 >= 18 and L0 > 11856
+# If M=0 the B50 conclusion Phi_BND/T_B>=kappa*M reduces to >=0.
+for gamma_b in (Fraction(0), Fraction(1, 100), Fraction(1, 2)):
+    phi_b = (gamma_b / 2) ** 2 / (8 + Fraction(2, 3) * gamma_b)
+    assert phi_b >= 0 and Fraction(1, 10 ** 9) * 0 == 0 and phi_b >= Fraction(1, 10 ** 9) * 0
+# R6a: Phi_Let (wholeread Section 5.2, restated in rw Section 1) is defined
+# to be 0 below the letter threshold; Phi_UM/Phi_LIN9 vanish at zero gap.
+def phi_let(gamma_let, Lv):
+    if gamma_let * gamma_let >= Fraction(1, 62500 * Lv):
+        return gamma_let * gamma_let / (Lv * Lv * (1 + 3 * gamma_let))
+    return Fraction(0)
+assert phi_let(gamma_at(A0), L0) == 0                            # below threshold at A0
+assert phi_let(Fraction(1, 10), 100) == Fraction(1, 100) / (100 * 100 * Fraction(13, 10))
+def phi_um(gamma_a, sigma2):
+    return (gamma_a / 2) ** 2 / (2 * sigma2 + gamma_a / 3)
+def phi_lin9(gamma_w, fw, Lv):
+    return (gamma_w / 2) ** 2 / (400 * (fw + Fraction(1, Lv)) + Fraction(17, 30) * gamma_w)
+for sigma2 in (Fraction(1, 20), Fraction(59, 3600 * 18)):
+    assert phi_um(Fraction(0), sigma2) == 0
+assert phi_lin9(Fraction(0), Fraction(1, 384), 384) == 0
+print("[ok] [K] R3/R6a: R_W pairs have L>11856>=18 (B50 corollary scope); "
+      "M=0 clause is >=0=kappa*0; Phi_Let:=0 below threshold (0 at A0), "
+      "Phi_UM=Phi_LIN9=0 at zero gap (exact)")
+
+# --------------------------------------------------------------------------
+# [L] Audit repair R6c: MI 490-template lag-17 datum (block case J=0).
+# Template string from the MI verifier (verify_506_full_read_bl_mi.py [J],
+# on origin/optimal-noisy): sites 20 (A->C) and 37 (C->A), spacing 17.
+MIQ = ('CCACCCCCCAACAAACAAAAACCCCACCCCCCACCCCCAAAACAAAAACACAACCACCCACCCAAACACC'
+       'ACAAAAACAACCACCACAAAAACAAAACAAAAACCCCACAAAACCCCAACAAAACCCCCACAAACAAAAA'
+       'ACAAACAAAACACAAACCCCACACAAACCCCCAACAACAAAAACACAACAAAACCACAACCCCACCACAA'
+       'CCCCCACACACAAAAACCACACAAAACCCACACCCCAAAAACACCCCACCCACACCCCCAAAACACCCCC'
+       'ACCACCAAAAACAAACCAAAAACCCACCAAAACAAAACCAAAACCCCACCACCCCAAAACCACCCCCAAA'
+       'CCCAAAAACAACCCAAAACAAACCCACCCCAAACCCACCCCCAACCCCAAAAACACCCCAAAACAACCCC'
+       'ACCCCAACCCCACCCCCACCCCCAAAAAACCCCCAAAACACCCCCCAAAAACCCCCCACCCACCACCACA')
+assert len(MIQ) == 490 and MIQ[20] == 'A' and MIQ[37] == 'C'
+MIP = list(MIQ)
+MIP[20] = 'C'
+MIP[37] = 'A'
+MIP = ''.join(MIP)
+mp4 = {'A': 0, 'C': 1, 'G': 2, 'T': 3}
+def ABgen(X, Y, r, MM):
+    A = zmat()
+    B = zmat()
+    for o in range(MM - r):
+        A[mp4[X[o]]][mp4[Y[o + r]]] += 1
+    for o in range(MM - r, MM):
+        B[mp4[X[o]]][mp4[Y[o + r - MM]]] += 1
+    return A, B
+def mi_D_Spg0(r):
+    Aqq, Bqq = ABgen(MIQ, MIQ, r, 490)
+    App, Bpp = ABgen(MIP, MIP, r, 490)
+    Aqp, Bqp = ABgen(MIQ, MIP, r, 490)
+    Apq, Bpq = ABgen(MIP, MIQ, r, 490)
+    sp_g0_mi = madd(msub(App, Aqq), msub(madd(Bqp, Bpq), mscale(2, Bqq)))
+    dmat_mi = msub(madd(Aqp, Apq), madd(App, Aqq))
+    return dmat_mi, sp_g0_mi
+for s in range(1, 9):
+    dmat_mi, sp_mi = mi_D_Spg0(s)
+    assert dmat_mi == zmat() and sp_mi == zmat(), s             # K_s=0 for s<=8
+d17, sp17 = mi_D_Spg0(17)
+assert d17 == Emat and sp17 == zmat()                           # K_17=a*E
+for a in (2, 3, 4):
+    Sstr = MIQ * a + MIP
+    gstr = MIQ * (a - 1) + MIP
+    hh, Lv = len(Sstr), len(gstr)
+    g0m = hh - Lv
+    def cntCC(X, t):
+        n = len(X)
+        return sum(1 for i, ch in enumerate(X) if ch == 'C' and X[(i + t) % n] == 'C')
+    for s in range(1, 9):
+        assert Fraction(cntCC(Sstr, g0m + s), hh) - Fraction(cntCC(gstr, s), Lv) == 0
+    assert Fraction(cntCC(Sstr, g0m + 17), hh) - Fraction(cntCC(gstr, 17), Lv) == Fraction(1, hh)
+print("[ok] [L] R6c: MI template D(s)=Sp_g0(s)=0 (s=1..8), D(17)=E, "
+      "Sp_g0(17)=0, hence by block case J=0 Delta_s=0 (s<=8) and "
+      "Delta_17=1/h for every a (brute CC entry a=2,3,4; exact)")
 print("OK: all R_W residual checks passed")
