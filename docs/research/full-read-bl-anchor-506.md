@@ -1,7 +1,13 @@
 # Anchor alignment at `B = L`: an `O(nL)` `(P-complete)` decoder on the well-separated unique-9-mer class for `400 <= L <= 4^9`, with a new shared-verifier tag (#506)
 
 Status: **research note, new result, not an audit; repaired after independent
-audit.** Session 49, 2026-12-12, branch `research/506-s49-anchfix-20261212`,
+audit.** Re-audited at `37e84131`
+(`docs/research/full-read-bl-anchor-reaudit-506.md`): all four repairs and
+Corollary V.1 (the tag-11 slice (P-sound)) are correct, and `B > L` stays open.
+The §5.2 decomposition `OPEN = A_dag u SUPERLIN u RES` is false as an equality
+and holds only as an inclusion; the exact identity is
+`OPEN = RES u (A_dag \ COVER) u (SUPERLIN \ COVER)`. Full (P-sound) at
+`|S| > L` and `O(nL)` on `RES` remain open. Session 49, 2026-12-12, branch `research/506-s49-anchfix-20261212`,
 based on `origin/optimal-noisy` at `bb8baed`; this revision repairs the audit
 at `2ad6943d` (`docs/research/full-read-bl-anchor-audit-506.md`) of the note at
 `5e29ba4` (§8 lists the repairs). It works only on the `B = L` slice at
