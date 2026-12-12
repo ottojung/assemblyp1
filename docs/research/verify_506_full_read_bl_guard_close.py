@@ -209,6 +209,29 @@ def main():
     good = all((1 << L) >= 16 * L for L in range(8, 5001))
     check(good, "[F] 16L <= 2^L on L=8..5000 (the induction proof is in the notes)")
 
+    # ---------- [G] repaired constant labels (R-A, R-B) ----------
+    check(2**60 <= 2**65,
+          "[G] C_{0,10}=2^65 is conservative: the integer-exponent value 2^60 is no larger")
+    check(2**65 * F(1, 10**8) >= 2 * 3 * 10**7,
+          "[G] C_{0,10}=2^65 dominates twice the verifier constant 3*10^7 in N* units")
+
+    # ---------- [H] the 2074 comparison is bookkeeping, not the failure point ----------
+    check(all(4**L == 2**(2 * L) for L in range(0, 64)), "[H] 4^L = 2^(2L)")
+    check(4**2074 == 2**4148 < 2**4149 < 2**4150 == 4**2075,
+          "[H] 2074 bookkeeping: 4^2074 = 2^4148 < 2^4149 < 2^4150 = 4^2075")
+    # A = 2^60*10^-9*ln2/6 > 10^8; ln2 > 2/3 from ln2 = 2*atanh(1/3) > 2/3.
+    check(2**60 * F(2, 3) * F(1, 10**9) / 6 > 10**8,
+          "[H] per-candidate coefficient A = 2^60*10^-9*ln2/6 > 10^8 (ln2 > 2/3), L-independent")
+
+    # ---------- [I] conjunction completeness union bound (R-C) ----------
+    check(2 * F(10, 27)**14 < 1,
+          "[I] 2*(10/27)^14 < 1 (the slack improves with u, using e >= 27/10)")
+    check(F(16) * F(10, 27)**42 <= F(1, 4) * F(1, 2**3),
+          "[I] 16*(10/27)^42 <= (1/4)*2^-3 (guard2 failure at u=3)")
+    check(all(F(3, 4) * F(1, 2**u) + F(1, 4) * F(1, 2**u) == F(1, 2**u)
+              for u in range(3, 200)),
+          "[I] (3/4)2^-u + (1/4)2^-u = 2^-u, so the conjunction completeness holds")
+
     print()
     if OK:
         print("OK: all guard-close checks passed")
