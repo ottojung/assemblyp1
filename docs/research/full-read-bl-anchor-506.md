@@ -1,8 +1,10 @@
 # Anchor alignment at `B = L`: an `O(nL)` `(P-complete)` decoder on the well-separated unique-9-mer class for `400 <= L <= 4^9`, with a new shared-verifier tag (#506)
 
-Status: **research note, new result, not an audit.** Session 49, 2026-12-12,
-branch `research/506-s49-x10anchor-20261212`, based on `origin/optimal-noisy`
-at `d930849` (newest tip, pulled first). It works only on the `B = L` slice at
+Status: **research note, new result, not an audit; repaired after independent
+audit.** Session 49, 2026-12-12, branch `research/506-s49-anchfix-20261212`,
+based on `origin/optimal-noisy` at `bb8baed`; this revision repairs the audit
+at `2ad6943d` (`docs/research/full-read-bl-anchor-audit-506.md`) of the note at
+`5e29ba4` (§8 lists the repairs). It works only on the `B = L` slice at
 exactly `eps = 1/20`. It does **not** solve milestone 2, does not discharge
 `X10'`, and claims no general lower bound. New proved items: (i) the anchor
 class `A_dag` (some unique 9-mer with total false-match weight `<= 1/20`, §2) with
@@ -15,9 +17,9 @@ progress proved inside `U2`), and is empty for `L > 4^9` (pigeonhole,
 Proposition E); (iii) exact routing: total-1 near-periodic words and the
 reflection mates provably lack an admissible anchor (Propositions N, R) and
 are routed to the folding branch and the pair-list branch; (iv) one new fixed
-shared-verifier tag `ANCHOR = 11` (Theorem V, §4); (v) the exact remaining
-open class of `X10'` at `B = L` (formula (O), §5). No Lean, no manuscript or
-slide change.
+shared-verifier tag `ANCHOR = 11` (Theorem V, §4); (v) the `O(nL)`-open class
+of `X10'` at `B = L` and its uncovered residual (`OPEN_{O(nL)}` and `RES`,
+§5). No Lean, no manuscript or slide change.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue
@@ -103,9 +105,9 @@ through `K`. `N*(L,L,delta)` satisfies
 - **Theorem V (§4, proved here).** The tag `ANCHOR = 11` extends the shared
   `VERIFY_u` (precedent: the `SHORT` tag) and is fixed, deterministic and
   worst-case `O(nL)` on every input. The anchor branch's `(P-complete)` clause
-  holds on the slice `|S| = L`. Tag 11 is **not** `(P-sound)`, even on that
-  slice: verifier acceptance is not soundness (`VERIFY_u` assumes none), and
-  slice `(P-sound)` is explicitly open.
+  holds on the slice `|S| = L`, and its slice `(P-sound)` is proved in
+  Corollary V.1 (`C_0 = 3x10^13`). Verifier acceptance is not soundness
+  (`VERIFY_u` assumes none); full `(P-sound)` for truths `|S| > L` is open.
 - **Map and fastest methods (§5, assembled).** The `O(nL)`-open class is
   `OPEN_{O(nL)} = H_10 \ [(H_V union H_ACAG^bal) union NP1-home]`, decomposed
   as `A_dag union SUPERLIN union RES` (not disjoint): `A_dag` is slice-only,
@@ -292,8 +294,8 @@ For the margins `m_j = C_j - max_ell W_{j,ell}` the verifier asks
 At the threshold `n >= 14000 L(u+14)`, using `L >= 400`,
 `n gap^2/2 >= 14000*400*(u+14) gap^2/2 >= 650000 (u+14)` and
 `n gap^2/8 >= 14000*400*(u+14) gap^2/8 >= 160000 (u+14)`. Since
-`ln 2 < 0.7` and `ln(3L) <= ln(3*4^9) < 8`, both
-`0.7(u+2)+8` bounds are dominated for `u >= 3`; hence vote error and margin
+`ln 2 < 0.7` and `ln(3L) <= ln(3*4^9) < 14`, both
+`0.7(u+2)+14` bounds are dominated for `u >= 3`; hence vote error and margin
 error are each `<= 2^{-(u+2)}` (exact §6). Together with `G^c`, total error
 `2^{-(u+1)} + 2^{-(u+2)} + 2^{-(u+2)} = 2^-u`.
 
@@ -338,10 +340,10 @@ headers first:
 **Theorem V (proved here).** *`check_ANCHOR` is fixed, deterministic and
 worst-case `O(nL)` on every input. On the promise `A_dag` with `|S| = L`,
 the anchor branch emits tag-11 pairs accepted by `check_ANCHOR` with
-probability `>= 1 - 2^-u` (the `(P-complete)` clause). It is **not**
-`(P-sound)`: acceptance certifies only the checks of items 1-4, not that
-`g` is a rotation of `S`. `(P-sound)` on the slice `|S| = L` is **open**;
-so is full `(P-sound)` against `|S| > L`.*
+probability `>= 1 - 2^-u` (the `(P-complete)` clause). Verifier acceptance
+is not soundness: it certifies only the checks of items 1-4, not that
+`g` is a rotation of `S`. The branch's `(P-sound)` on the slice `B = L` is
+Corollary V.1; full `(P-sound)` for `B > L` is open.*
 
 *Proof.* Work: steps 1-3 are `O(L)`; step 4 is one deterministic pass
 `O(nL)`; `|g| L <= 3nL` under the envelope `n >= L` as in shared-verify
@@ -353,11 +355,26 @@ shared-verify Corollary 3.2 (fixed tag, same run event).
 Acceptance is not soundness: Definition V assumes no soundness of
 `VERIFY_u`, and item 3 checks `a` against `g`, not against `S`; the
 deterministic recompute from `(a, reads)` can agree with a wrong `g` on a
-bad event. No slice `(P-sound)` argument is claimed here. Full `(P-sound)`
-against `|S| > L` is open for the same reason (window-law expectations
-differ), as for every other `B = L` branch. []
+bad event.
 
-## 5. Coverage map at `B = L`, fastest methods, and the exact open class
+**Corollary V.1 (slice `(P-sound)` of the branch; proved).** *On the slice
+`B = L`, the anchor branch is `(P-sound)` with `C_0 = 3x10^13`: for every
+integer `u >= 3`, every primitive `S` of length `L`, and every
+`n >= 3x10^13 N*(L,L,2^-u)`,
+`Pr[ out returns a verified (g,C) with g not a rotation of S ] <= 2^-u`.*
+
+*Proof.* A verified wrong output is a wrong non-default output (the default
+`A^L` carries no certificate). By Theorem A with the same `u`, its
+probability is at most `2^-u` once `n >= 14000 L(u+14)`. And
+`3x10^13 N* >= 3x10^5 L(u+lnL) >= 14000 L(u+14)` because `ln L > 5`
+(`3x10^5(u+5) >= 14000(u+14)` for `u >= 3`, exact §6). For `L < 400` or
+`L > 4^9` the `L`-cap rejects every certificate, so the bound is trivial.
+[]
+
+Full `(P-sound)` for `B > L` (truths `|S| > L`) is **open** (window-law
+expectations differ), as for every other `B = L` branch.
+
+## 5. Coverage map at `B = L`, fastest methods, and the open/residual classes
 
 ### 5.1 Rows (each at its cited status)
 
@@ -369,7 +386,7 @@ differ), as for every other `B = L` branch. []
 | unique letter, any `L` | pair read-off ([full-read-bl-decoder-fix-506.md](full-read-bl-decoder-fix-506.md) §2.2, repaired) | `O(nL log L)` | `C0 = 10^13` | no | imported (`h`-correct) |
 | count-2 odd / count-3 non-equilateral | pair-list rows (a),(b),(d) (repairs2 §2.4) | `O(nL log L)` (`+L^9` for (d)) | `C0 = 10^13` | no | imported (`h`-correct) |
 | reflection mates | pair-list row (d) (repairs2 §2.4) | `O(nL log L + L^9)` | `C0 = 10^13` | no | imported (`h`-correct) |
-| **anchor class `A_dag`, `400 <= L <= 4^9`** | **anchor align + plurality (Theorem A)** | **`O(nL)`** | **`C0 = 3x10^13`** | **slice (P-complete); `(P-sound)` open** | **proved here** |
+| **anchor class `A_dag`, `400 <= L <= 4^9`** | **anchor align + plurality (Theorem A)** | **`O(nL)`** | **`C0 = 3x10^13`** | **slice cert verified; branch (P-sound) Cor. V.1; `B > L` open** | **proved here** |
 | all of `H_10` | yardstick enumerate-all-words (decoder note §8(a)) | `O(nL Q_L + 4^L Q_L L)` | sharp | no | imported (fastest unconditional general) |
 | all of `H_10` | Theorem C under `(H-List)` (decoder-fix §4) | `O(nL log L + T_A + T_sep + MnL)` | `C0(k,R) N*` | no | conditional on `(H-List)` |
 
@@ -398,8 +415,9 @@ which separates the pieces:
 - `SUPERLIN(L)` is decoded only in `O(nL log L)`, or
   `O(nL log L + L^9)` for `REFL` (pair-list rows, `h`-correct, no verified
   certificate). It does not close `O(nL)` `X10'`.
-- `A_dag(L)` has an `O(nL)` decoder but only a **slice** `(P-complete)`
-  certificate (tag 11); `(P-sound)` is open even on `|S| = L` (§4).
+- `A_dag(L)` has an `O(nL)` decoder with a **slice** certificate (tag 11):
+  `(P-complete)` and branch `(P-sound)` on `B = L` (Corollary V.1), but
+  `(P-sound)` for `B > L` is open (§4).
 - `NP1-home` is in `COVER_{O(nL)}` as an `O(nL)` folding row, but only
   partially `(P-sound)`.
 - `RES(L)` contains `U2(L)` members with no admissible anchor (e.g. words
@@ -408,9 +426,10 @@ which separates the pieces:
   `O(nL)` decoder is proved on it.
 
 `X10'` at `O(nL)` is therefore open on all of `OPEN_{O(nL)}(L)` as displayed:
-`(P-complete)` is missing on `RES`, and full `(P-sound)` is missing on every
-row (including `A_dag` and the imported verified rows at their own audited
-scope). No general lower bound is claimed.
+`(P-complete)` is missing on `RES`, and full `(P-sound)` (`B > L`) is missing
+on every row, including `A_dag` (whose slice case is Corollary V.1) and the
+imported verified rows at their own audited scope. No general lower bound is
+claimed.
 
 ### 5.3 Fastest proved method for truths not covered
 
@@ -426,31 +445,47 @@ a lower bound. A failed construction is not an impossibility proof.
 
 `python3 docs/research/verify_506_full_read_bl_anchor.py` (standard library
 only; exact `Fraction`/integer arithmetic; no Monte Carlo, no floating
-point). It checks: `q3 = 11/8192`; the density bound `>= 0.7` at `L = 400`;
+point). It checks: `q3 = 11/8192`; the density bound `>= 0.7` at `L = 400`
+including the primitivity loss and the existence-based admission witness;
 `pT >= 0.63`; the vote gap `>= 2891/6000`; the packet constant
-`2.38 x 10^13 <= 3x10^13`; the Hoeffding slope/value; the admission bound for
-the family and Proposition U instance (primitive, unique anchor,
-`W <= 1/20`, not-`R1` vertex, counts, `(H)`-failure count, fold totals);
-the reflection-mate no-unique-9-mer instance; the `|g|L <= 3nL` envelope;
-`2^45 >= 3x10^13`; `k_a = 6` brackets at `L = 400`.
+`2.38 x 10^13 <= 3x10^13`; `u = ceil(t)+45` with the rational `ln L`
+threshold; both Hoeffding slopes (`gap^2/2` for votes, `gap^2/8` for
+margins); the admission bound for the family and Proposition U instance
+(primitive, unique anchor, `W <= 1/20`, not-`R1` with three non-loop exits,
+counts, exact `W_1`, fold totals); the reflection-mate no-unique-9-mer
+instance; the `|g|L <= 3nL` envelope; `2^45 >= 3x10^13`; `k_a = 6` brackets
+at `L = 400`.
 
-Recorded output 2026-12-12:
+Recorded output 2026-12-12 (after the audit repairs):
 
 ```
+[ok] e bounds: 2.718 < e < 2.72 (exact partial sum + geometric tail)
 [ok] q3 = P[Bin(9,1/4)>=7] = 11/8192 (exact)
-[ok] density: P[S in A_dag(400)] >= 0.7299 >= 0.7 (exact Fraction)
-       density bound = 0.7299
+[ok] density: 1/60 + (L-2)/60^3 <= 1/20 at L=400 (exact)
+[ok] density: comparison graphs are forests for every j at L=400
+[ok] density: P[S primitive in A_dag(400)] >= 0.7299 - 4^-190 >= 0.7
+       density bound = 0.7299 (primitivity loss < 4^-190)
+[ok] existence repair: audit witness primitive, W_0 unique <= 1/20, least unique > 1/20, some unique <= 1/20
+       witness: W(window 0) ~ 4.785e-06; W(least unique) ~ 0.483898; min unique W ~ 2.327e-07
 [ok] pT = (19/20)^9 >= 0.63 (exact integers)
 [ok] vote gap = 1097/2000 - 1/15 = 2891/6000 (exact)
 [ok] C0: 14000*17/1e-8 = 2.38e13 <= 3e13 (exact integers)
 [ok] 2^45 >= 3e13 (exact)
-[ok] Hoeffding slope 14000*400*gap^2/2 >= 650000 >= 1 and value >= 30 (exact)
-       slope = 650057.4
+[ok] u=ceil(t)+45: u+14 <= t+60 and 17(t+lnL) >= t+60 for t>=3, lnL>=5
+[ok] slice (P-sound): 3e5(u+lnL) >= 14000(u+14) at u=3, lnL=5 (exact)
+[ok] rational ln bounds: 5 < ln 400, ln(4^9) < 13, ln(3*4^9) < 14
+[ok] vote slope 14000*400*gap^2/2 >= 650000 (exact)
+[ok] margin slope 14000*400*gap^2/8 >= 160000 (exact)
+[ok] union bounds at u=3: slope*(u+14) >= 0.7(u+2)+14 (exact)
+       slopes: vote 650057.4, margin 162514.4
 [ok] family S_L: primitive, anchor A^9 unique, W <= 1/20 at L=400,1600 (exact)
 [ok] U2 member L=400: primitive, anchor unique, W <= 1/20 (exact)
-[ok] U2 member: not R1 (C^8 has loop + 2 G-exits), no singleton (exact)
-[ok] U2 member: W_1 >= 334 > 40 = L/10, so not (H) (exact count)
-[ok] U2 member: all folds h in {1,2,4,5,8} majority-C total 11 != 1 (exact)
+[ok] U2 member: not R1 (C^8 has loop + 2 G + 1 A exits; 3 non-loop)
+[ok] U2 member: no singleton (counts A,C,G,T = 9,389,2,0)
+[ok] U2 member: W_1 = 247588048/660969 > 40 = L/10, so not (H)
+[ok] U2 member: all folds h in {1,2,4,5,8} strict majority, total 11 != 1
+[ok] U2 member: H_ACAG vacuous at L=400 (<1600), directly G-count 2 < 50
+[ok] U2 member: NP1-home vacuous at L=400 (<2000)
 [ok] reflection mates L=30: every 9-mer count >= 3, none unique (exact)
 [ok] envelope |g|L <= 3nL for n >= L (exact)
 [ok] k_a(400) = 6 via 2.718^6 > 400 > 2.718^5 (exact integers)
@@ -464,17 +499,59 @@ facts.
 ## 7. Limitations
 
 - Theorem A is `(P-complete)` on `A_dag` only, with slice certificate
-  (tag 11); full `(P-sound)` against `|S| > L` is open, so the branch cannot
-  yet be scheduled unconditionally in the shared selector.
+  (tag 11); the branch's slice `(P-sound)` is Corollary V.1, but full
+  `(P-sound)` against `|S| > L` is open, so the branch cannot yet be
+  scheduled unconditionally in the shared selector.
 - `A_dag(L) = emptyset` for `L > 4^9` (proved); density `>= 0.7` is proved
   only at `L = 400` (formula `1 - L q3/2 - L/4^9` goes negative past
   `L ~ 1100`); nonemptiness for all `400 <= L <= 4^9` is the explicit family.
 - The `O(L^2)` selection is absorbed only because the spectrum threshold
-  has `n >= 42000 L`; the argument uses `h = L` through the front end.
+  has `n >= 14000*17 L = 238000 L`; the argument uses `h = L` through the
+  front end.
 - Near-periodic total `>= 2`, marginal band, `R2` bias/concentration, and
   `(H-List)` stay at their imported open scopes. No Lean, no manuscript
   change, no milestone completion, no general lower bound. Exactly
   `eps = 1/20`.
+
+## 8. Repairs after the independent audit
+
+The independent audit at `2ad6943d` found four substantive items; this
+revision fixes them as follows (all other claims stay at their stated
+status).
+
+1. **Density/admission (Proposition D).** `A_dag` now uses existence-based
+   admission: some unique 9-mer with `W <= 1/20` (the decoder picks the
+   lexicographically least admitted witness). The audit's `L = 400` witness
+   is admitted under this rule but not under the old least-unique rule; the
+   witness is checked exactly in §6. Discovery without the truth is
+   `O(L^2)` from the exact spectrum counts (at most `L` unique candidates),
+   absorbed at the threshold. The Markov proof now bounds `W(W_0)` directly
+   and subtracts the primitivity loss `< 4^-190`, giving
+   `>= 0.7299 - 4^-190 >= 0.7`.
+2. **Margins and exponent.** The margin check `m_j >= n gap/2` is charged to
+   Hoeffding with deviation `gap/2`, exponent `gap^2/8` (not the vote
+   exponent `gap^2/2`); the vote and margin unions are each bounded by
+   `2^{-(u+2)}`. `u = ceil(t)+45` is an integer. The threshold is the
+   rational `14000 L(u+14)` (since `ln L <= 13` on the range and
+   `ln L > 5` for `L >= 400`), avoiding an exact comparison against the
+   irrational `ln L`. `C0 = 3x10^13` is rechecked and remains conservative
+   (`2.38x10^13` suffices; the audit notes `10^13` would already work at
+   `L >= 400`).
+3. **Tag 11.** Theorem V now claims `(P-complete)` on the slice; the
+   branch's slice `(P-sound)` is written as Corollary V.1 (it is not a
+   verifier-soundness claim: `VERIFY_u` has none by Definition V). Full
+   `(P-sound)` for `B > L` stays explicitly open.
+4. **Formula (O).** Replaced by the `O(nL)`-open class
+   `OPEN_{O(nL)} = H_10 \ [(H_V union H_ACAG^bal) union NP1-home]` and the
+   uncovered-by-any-proved-decoder residual `RES`; the superlinear rows
+   `SING union C2odd union C3neq union REFL` and the slice-only `A_dag` are
+   separated from `RES` in §5.2.
+
+Minor audit corrections applied in the same pass: the `U2(400)` member's
+`R1` failure has three non-loop out-edges (two `G`, one `A`), exact
+`W_1 = 247588048/660969 > 40`, and the `H_ACAG`/`NP1-home` classes are
+vacuous at `L = 400`; Theorem A now says "wrong non-default output" (the
+default `A^L` is an abstention).
 
 ## Ledger
 
@@ -486,32 +563,36 @@ facts.
   have such an anchor, how is it found, what is the 5%-noise error, where
   do anchor-less (near-periodic, repeat-rich) truths go, what is fastest
   elsewhere, and what stays open?
-- **Result.** Yes on `A_dag` (unique 9-mer, `W <= 1/20`): `O(nL)`,
-  `C0 = 3x10^13`, tag-11 verified certificate on the slice (Theorems A, V).
-  Anchor found from the exact 9-mer spectrum (imported front end) without
-  the truth; per-read location by exact search (`pT >= 0.63`,
+- **Result.** Yes on `A_dag` (some unique 9-mer, `W <= 1/20`): `O(nL)`,
+  `C0 = 3x10^13`, tag-11 `(P-complete)` and branch `(P-sound)` on the slice
+  (Theorems A, V, Corollary V.1); `(P-sound)` for `B > L` is open. Anchor
+  found from the exact 9-mer spectrum (imported front
+  end) without the truth; per-read location by exact search (`pT >= 0.63`,
   false `<= W <= 1/20`); plurality gap `2891/6000`. Coverage: nonempty for
-  all `400 <= L <= 4^9` (family), density `>= 0.7` at `L = 400`, an explicit
-  `U2(400)` member (first `O(nL)` step inside `U2`), empty past `4^9`.
-  Anchor-less routing proved: total-1 near-periodic (folding) and reflection
-  mates (pair-list (d)); rest in `H_V`/ACAG verified rows or formula (O).
+  all `400 <= L <= 4^9` (family), density `>= 0.7` at `L = 400` (existence
+  admission, primitivity loss subtracted), an explicit `U2(400)` member
+  (first `O(nL)` step inside `U2`), empty past `4^9`. Anchor-less routing
+  proved: total-1 near-periodic (folding) and reflection mates (pair-list
+  (d)); the rest is `OPEN_{O(nL)} = A_dag union SUPERLIN union RES`.
   Fastest general proved: exponential yardstick (unconditional) / Theorem C
   (conditional on `(H-List)`).
 - **Epistemic class.** Analytical research note with finite exact
-  verification. Proved here: Definition admissibility, Propositions F, D,
-  E, N, R, U, Theorems A, V and the gap/C0 arithmetic. Imported at audited
-  statements: spectrum front end, `N*` sandwich, `U2` formula/census,
-  pair-list rows, `G*` soundness, shared verifier. Verified finite: §6
-  instances. Labelled conjecture: `(H-List)` polynomial bound. Open: `O(nL)`
-  on `OPEN(L)`, full `(P-sound)`, `O(nL)` all-lag correlation. Not an
-  independent audit, no Lean, no milestone claim.
+  verification, repaired after an independent audit. Proved here:
+  existence-based admissibility, Propositions F, D, E, N, R, U,
+  Theorems A, V, the `gap^2/8` margin bound and the `C0`/`u` arithmetic.
+  Imported at audited statements: spectrum front end, `N*` sandwich, `U2`
+  formula/census, pair-list rows, `G*` soundness, shared verifier. Verified
+  finite: §6 instances. Labelled conjecture: `(H-List)` polynomial bound.
+  Open: `O(nL)` on `RES(L)`, `(P-sound)` at `|S| > L`, `O(nL)` all-lag
+  correlation. Not an independent audit, no Lean, no milestone claim.
 - **Assumptions.** Exactly `eps = 1/20`; `B = L` slice with slice promise;
   primitive circular singleton-fibre truths (`h = L`); `n` iid uniform-start
   oriented reads; word-RAM with `Omega(log n)`-bit words; imported fronts
   at audited scope.
 - **Evidence.** Proofs in §§2-5; verifier output in §6 (exact
-  `Fraction`/integer checks; family/`U2`/reflection instances; envelope,
-  `k_a`, constant arithmetic).
+  `Fraction`/integer checks; density with primitivity loss and the
+  existence-admission witness; both Hoeffding slopes; family/`U2`/reflection
+  instances; envelope, `k_a`, constant arithmetic); repair list in §8.
 - **Failed approaches.** Approximate-match anchors with fixed separation
   from *all* windows (impossible: adjacent windows are within distance 2;
   repaired by the weight `W` with no exemption needed). Long anchors
@@ -519,13 +600,20 @@ facts.
   spectrum+`o(L)` lags refuted for excursions). Unique Anchor without
   weight cap (far-window false matches diverge with `L`; repaired by the
   `1/20` admission). Single structural certificate (loses branch soundness;
-  repaired by tag multiplexer, following the `SHORT` precedent).
-- **Recommended next packet.** (i) Independent audit of Theorems A/V and
-  Propositions D/U/N. (ii) Longer anchors (`k ~ c log L`) with an `O(nL)`
-  discovery front end to cover `L > 4^9` and raise large-`L` density.
-  (iii) `(P-sound)` for the anchor branch (window-law analysis at
-  `|S| > L`). (iv) `O(L log L)` separator search to restore `O(nL log L)`
-  pair-list times. (v) Attack `(H-List)` gaps.
-- **Branch and commit.** `research/506-s49-x10anchor-20261212`, based on
-  `origin/optimal-noisy` at `d930849`; this note and its verifier committed
-  on it (signed commits). Not merged.
+  repaired by tag multiplexer, following the `SHORT` precedent). Treating
+  the Markov bound on `W_0` as a bound on the least unique 9-mer (false; the
+  §6 witness; repaired by existence admission). Treating `VERIFY_u`
+  acceptance as soundness (Definition V assumes none; the branch's slice
+  `(P-sound)` is Corollary V.1, not a property of the verifier). Treating
+  the `O(nL log L)` pair-list rows as closing
+  `O(nL)` `X10'` (they are separated in `OPEN_{O(nL)}`).
+- **Recommended next packet.** (i) Independent re-audit of this repair
+  (existence admission and density, `gap^2/8` margins, integer `u`, tag-11
+  status, `OPEN_{O(nL)}`/`RES`). (ii) Longer anchors (`k ~ c log L`) with an
+  `O(nL)` discovery front end to cover `L > 4^9` and raise large-`L`
+  density. (iii) `(P-sound)` for the anchor branch at `|S| > L` (the slice
+  case is Corollary V.1). (iv) `O(L log L)` separator search to restore
+  `O(nL log L)` pair-list times. (v) Attack `(H-List)` gaps.
+- **Branch and commit.** `research/506-s49-anchfix-20261212`, based on
+  `origin/optimal-noisy` at `bb8baed`; this note and its verifier committed
+  on it (signed commits, no merge commits). Not merged.
