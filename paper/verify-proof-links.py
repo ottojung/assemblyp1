@@ -25,10 +25,19 @@ def pdf_urls(path: Path) -> set[str]:
                 if link.get("uri", "").startswith((PREFIX, COMMIT_PREFIX))}
 
 
-def verify_visible_edition(text: str, date: str, edition: str) -> None:
-    revision = f"Revision date: {date}. Version: {edition}. Lean:"
-    if revision not in " ".join(text.split()):
+def verify_visible_revision(text: str, date: str, edition: str, lean: str, mathlib: str) -> None:
+    revision = f"Revision date: {date}. Version: {edition}."
+    _, found, dependencies = " ".join(text.split()).partition(revision)
+    if not found:
         raise ValueError(f"PDF revision block does not show the expected edition: {edition}")
+    lean_field = f" Lean: {lean}."
+    if not dependencies.startswith(lean_field):
+        raise ValueError(f"PDF revision block does not show the expected Lean toolchain: {lean}")
+    # PyMuPDF can retain the line-break hyphens in "Mathlib commit".
+    # Text extraction can also insert spaces inside a wrapped hash.
+    match = re.match(r" Math(?:- )?lib com(?:- )?mit: ([0-9a-f ]+)\.", dependencies[len(lean_field):])
+    if match is None or match[1].replace(" ", "") != mathlib:
+        raise ValueError(f"PDF revision block does not show the expected Mathlib commit: {mathlib}")
 
 
 def main() -> None:
@@ -56,6 +65,10 @@ def main() -> None:
         raise ValueError(f"Frozen revision {sha} differs from requested revision {args.expected_revision}")
     if any(not url.startswith(PREFIX + sha + "/") for url in expected):
         raise ValueError("Declaration links disagree with manuscript revision")
+    lean = re.search(r"\\newcommand\{\\AssemblyLeanToolchain\}\{([A-Za-z0-9.\-]+)\}", frozen)
+    mathlib = re.search(r"\\newcommand\{\\AssemblyMathlibRevision\}\{([0-9a-f]{40})\}", frozen)
+    if lean is None or mathlib is None:
+        raise ValueError("Invalid or absent frozen Lean and Mathlib metadata")
     expected.add(commit[1])
     actual = pdf_urls(args.pdf)
     # Verify visible source URL and date, not merely a hidden PDF annotation.
@@ -73,10 +86,10 @@ def main() -> None:
         raise ValueError("Full source URL is not visibly printed")
     if "Exact source revision:" not in all_text:
         raise ValueError("Missing source revision caption")
-    verify_visible_edition(all_text, date[1], edition[1])
+    verify_visible_revision(all_text, date[1], edition[1], lean[1], mathlib[1])
     if expected != actual:
         raise ValueError(f"Missing links: {sorted(expected-actual)}; unexpected links: {sorted(actual-expected)}")
-    print(f"{args.pdf}: verified {len(expected)-1} declaration links, visible commit URL, date, and edition {edition[1]}")
+    print(f"{args.pdf}: verified {len(expected)-1} declaration links, visible revision and toolchain for {edition[1]}")
 
 
 if __name__ == "__main__":
