@@ -22,7 +22,14 @@ the `S_a` family at `C0 < 15` and against the doubled pair at
 `C0 = 10`). No general `O(nL)` lower bound is proved, no
 `(GUARD_BL)` refutation is claimed, milestone 2 and `X10'` are
 unchanged. Exactly `epsilon = 1/20`; no other noise rate. No Lean, no
-merge, no manuscript or slide change.
+merge, no manuscript or slide change. Independent audit
+(`full-read-global-guard-audit-506.md`, `904a1e9`): PASS with repairs.
+Theorem P holds for row-mean fixed-alignment tables ("every
+fixed-alignment table" must be restricted to those); the negative
+findings and the insertion-LR gaps and `O(nL^2)` sharing check exactly;
+Lemma N is correct; Theorem S holds with `C0 = 10 + log2 M` for finite
+rivals only once `u >= 3`, `|R_j| = O(L)` and a bracketing lemma are
+added; verifier labelling needs minor repairs. `X10'` remains open.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue
