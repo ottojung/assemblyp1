@@ -294,6 +294,50 @@ def check_G():
     print("[ok] [G] fig8 finite instances: E9, primitive, max|m|>m_need at listed (L1,pattern) (finite evidence only)")
 
 
+def check_H():
+    # Audit repairs R1-R3 finite parts (exact; text imports are not checked here).
+    # R1 parameter witness to the BT2 m_max=0 proof gap: a=4, block length d=1000,
+    # L=a*d=4000 gives a/d=1/250<=4 and T_Bmax=23/3<=1500000/1201, while m=0 is
+    # BND-open trivially; so the old premises alone do not force T_Bmax>tstar.
+    a, d_block = 4, 1000
+    L = a * d_block
+    t_b = t_b_max(L)
+    tstar = Fraction(1500000, 1201)
+    assert t_b == Fraction(23, 3), t_b
+    assert Fraction(a, d_block) == Fraction(1, 250)
+    assert Fraction(a, d_block) <= 4 and Fraction(a, d_block) < Fraction(200, 49)
+    assert t_b <= tstar
+    assert 0 < Fraction(588490, 3) * t_b * a ** 3
+    print(f"    NUMERIC-INT R1 witness (parameters only, not a pair): a={a} d={d_block} L={L} "
+          f"a/d={Fraction(a, d_block)} T_Bmax={t_b}<={tstar}, m=0 BND-open (exact)")
+    # R3 witness: (d,L1,h1,m)=(1,1000,1001,2) satisfies (BND) at m=2 (not m=1) but
+    # fails the tiny-note condition; the implication factor is >1 for m>=1, h1>L1.
+    d, L1, h1, m = 1, 1000, 1001, 2
+    L = d * L1
+    tiny_rhs = 214375 * t_b_max(L) * L1
+    assert tiny_rhs == 1500625000, tiny_rhs
+    assert d * 10 ** 9 < tiny_rhs
+    for mm, expect in [(1, False), (2, True)]:
+        lhs = mm * mm * d * h1 * h1 * (10 ** 9)
+        rhs = Fraction(588490, 3) * t_b_max(L) * L1 ** 3
+        assert (lhs >= rhs) == expect, (mm, lhs, rhs)
+    factor = Fraction(m * m) * Fraction(h1, L1) ** 2 * Fraction(214375, 1) / Fraction(588490, 3)
+    assert factor > 1, factor
+    print(f"    NUMERIC-INT R3 witness (d,L1,h1,m)=({d},{L1},{h1},{m}): BND true at m=2, false at m=1; "
+          f"tiny-note {d * 10 ** 9} < {tiny_rhs} (exact)")
+    # R2 gate arithmetic used in Theorem R(i): G=6u+19<=37u/3 for u>=3,
+    # (6u+19)/8>=(7/10)(u+1), and 1568<2^60*kappa*(69/100) with kappa=10^-9.
+    for u in range(3, 1000):
+        assert 6 * u + 19 <= Fraction(37 * u, 3)
+        assert Fraction(6 * u + 19, 8) >= Fraction(7, 10) * (u + 1)
+    assert Fraction(1568, 1) < Fraction(2 ** 60) * Fraction(1, 10 ** 9) * Fraction(69, 100)
+    print("    NUMERIC-INT R2 gate arithmetic: G=6u+19<=37u/3 (u>=3), (6u+19)/8>=(7/10)(u+1) "
+          "checked u<1000, 1568<2^60*kappa*69/100 (exact)")
+    print("[ok] [H] audit repairs: R1 m_max=0 parameter witness (old premises insufficient; "
+          "tiny Thm E1 block corollary excludes case in text), R3 BND implication strictness witness, "
+          "R2 (I4) gate arithmetic (exact)")
+
+
 def main():
     check_A()
     check_B()
@@ -302,6 +346,7 @@ def main():
     check_E()
     check_F()
     check_G()
+    check_H()
     print("OK: all tiny3 checks passed")
 
 
