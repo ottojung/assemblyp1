@@ -2,8 +2,9 @@
 """Exact verifier for docs/research/r2-open-wstar-506.md (#506 milestone 2).
 
 Standard library only.  Blocks A-I are exact integer / Fraction arithmetic.
-Block J is a clearly labelled floating-point EVIDENCE block (Chernoff
-exponents at small L); it is corroboration only and proves nothing.
+Block J first checks the true read law exactly, then prints a clearly
+labelled floating-point EVIDENCE block (Chernoff exponents at small L); the
+float ratios are corroboration only and prove nothing.
 
 What is NOT checked here: the analytical arguments of the note (the sparse
 variance ledger, the lcm quantisation, the de Bruijn singleton-fibre
@@ -124,16 +125,28 @@ def bareiss_det(M):
     return sign * A[n - 1][n - 1]
 
 
-def read_sums(w, L):
-    """Integers S_W(y) = sum_x 57^{matches(y, W_x)} for every y in ALPH^L."""
+def read_weights(w, L):
+    """Integers 57^L * S_W(y) for every y in ALPH^L, where
+
+        S_W(y) = sum_x R_{W_x}(y),
+        R_w(y) = prod_{i: w_i != A} K(y_i|w_i)/K(y_i|A).
+
+    For a non-A position of w the residual factor is 57 on a match, 1 when
+    y_i is a different non-A letter, and 1/57 when y_i = A.  Hence
+    57^L R_w(y) = 57^{L + eq(w,y) - nA(w,y)} is a nonnegative integer
+    (eq = matches on non-A positions, nA = non-A positions with y_i = A),
+    and the common factor 57^L cancels after normalization.
+    """
     wins = windows(w, L)
-    L1, L2 = L // 2, L - L // 2
-    head, tail = [], []
-    for p in product(ALPH, repeat=L1):
-        head.append([57 ** sum(1 for i in range(L1) if p[i] == win[i]) for win in wins])
-    for p in product(ALPH, repeat=L2):
-        tail.append([57 ** sum(1 for i in range(L2) if p[i] == win[L1 + i]) for win in wins])
-    return [sum(a * b for a, b in zip(rh, rt)) for rh in head for rt in tail]
+    out = []
+    for y in product(ALPH, repeat=L):
+        tot = 0
+        for win in wins:
+            eq = sum(1 for i in range(L) if win[i] != "A" and y[i] == win[i])
+            nA = sum(1 for i in range(L) if win[i] != "A" and y[i] == "A")
+            tot += 57 ** (L + eq - nA)
+        out.append(tot)
+    return out
 
 
 def chernoff_ratio(P, Q):
@@ -208,6 +221,20 @@ def main():
         # case 2: lambda^2 d/24 >= lambda^2 L g^2/(48 H^4) because Lg <= H^2
         check(Fraction(1, 48) >= Fraction(1, 96 * (k + 2)), "case-2 dominates")
     check(LAMBDA * LAMBDA / (96 * 6) == Fraction(49, 32400), "k=4 constant 49/32400")
+    # The V_S <= L/4 + k^2 <= (k+2)L step needs k = O(L); otherwise the
+    # audited lcm bound (98/225) g^2/H^4 dominates the theorem's target.
+    check((Fraction(98, 225)) / (LAMBDA * LAMBDA / 96) == 48, "lcm/target ratio = 48")
+    Lbig = 400
+    for k in range(1, 2001):
+        if k * k <= (k + 1) * Lbig:
+            check(Lbig // 4 + k * k <= (k + 2) * Lbig, f"V_S line at k={k}")
+        else:
+            check(Fraction(98, 225) >= LAMBDA * LAMBDA * Lbig / (96 * (k + 2)),
+                  f"lcm bound dominates at k={k}")
+    check(Lbig // 4 + 401 ** 2 <= 403 * Lbig, "audit boundary k=401 holds")
+    check(Lbig // 4 + 402 ** 2 > 404 * Lbig, "audit boundary k=402 fails")
+    check(Fraction(98, 225) >= LAMBDA * LAMBDA * Lbig / (96 * 1002),
+          "lcm bound dominates at k=1000")
 
     # ---------------- D: F_L / T_L membership data ----------------
     L = 400
@@ -269,6 +296,10 @@ def main():
     check(overlap_pairs <= 30 * Lf, "ordered overlapping pairs <= 30L")
     check(30 * 166375 == 4991250, "30*55^3")
     check(45600 <= 115 * 398, "1/115 minimum")
+    # equal-length lcm bound 98/(225(2L)^2) dominates c_W/(L B^2) for B >= 2L
+    check(98 * 172800 >= 49 * 900, "equal-length lcm covers c_W")
+    # letter-matching closure 2lambda^4/h_T^2 covers c_W/(L B^2) for h_T <= B
+    check(Fraction(76832, 50625) >= Fraction(49, 43200), "letter-matching covers c_W")
 
     # ---------------- G: lcm quantisation on F_L / T_L ----------------
     h1, h2 = 2 * L, 2 * L + 1
@@ -326,6 +357,26 @@ def main():
     check(val == 1, "survivor singleton fibre (BEST)")
 
     # ---------------- J: labelled float EVIDENCE (not proof) ----------------
+    # Exact read-law checks first (the audit's counterexample and
+    # normalization), then the float Chernoff ratios.
+    w0, L0 = "AC", 2
+    ys0 = ["".join(t) for t in product(ALPH, repeat=L0)]
+    sums0 = dict(zip(ys0, read_weights(w0, L0)))
+    check(sums0["AA"] == 114, "57^L * S_w(AA) = 114")
+    check(Fraction(sums0["AA"], 57 ** L0) == Fraction(2, 57), "S_w(AA) = 2/57")
+    old0 = sum(57 ** sum(1 for i in range(L0) if yy[i] == win[i])
+               for yy in ("AA",) for win in windows(w0, L0))
+    check(old0 == 114, "the audited formula returns 114, not 2/57")
+    for w0 in ("AC", "AAC", "ACGT"):
+        L0 = len(w0)
+        tot = Fraction(0)
+        for y, s in zip(product(ALPH, repeat=L0), read_weights(w0, L0)):
+            qq = Fraction(1)
+            for c in y:
+                qq *= KDIAG if c == "A" else KOFF
+            tot += qq * s
+        check(tot == len(w0) * 57 ** L0, f"read law normalizes for {w0}")
+
     # q_W(y) = q0(y) S_W(y) / h_W with q0(y) = prod_i K(y_i|A); the Chernoff
     # exponent at the optimal s is the float value reported.
     def q0(y):
@@ -335,7 +386,7 @@ def main():
         return p
 
     def readlaw(w, L):
-        sums = read_sums(w, L)
+        sums = read_weights(w, L)
         ys = ["".join(t) for t in product(ALPH, repeat=L)]
         vals = [q0(y) * s / len(w) for y, s in zip(ys, sums)]
         tot = sum(vals)
@@ -358,7 +409,7 @@ def main():
             hm = max(len(S), len(T))
             print(f"    {name:18s} L={Lt}: C={C:.6g}  C/(L g^2/h^4)={C / (Lt * g * g / hm ** 4):.4g}")
 
-    print(f"OK: {CHECKS} exact checks passed (blocks A-I), block J is float evidence")
+    print(f"OK: {CHECKS} exact checks passed (blocks A-I and the read-law checks in J), block J ratios are float evidence")
 
 
 if __name__ == "__main__":
