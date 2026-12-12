@@ -26,7 +26,8 @@ Checks:
   [G] The two 490-templates (estar Q and MI Q): sites, Q[3]=Q[54]=C,
       marker occurrences in QQ/QP/PQ, lag-17 gap = 1/h at (C,C) for
       a=2,3, lag<=8 gaps zero, W_block=68/h by brute force, distinct
-      (L-1)-mers and primitivity at a=2,3; estar letter threshold
+      (L-1)-mers and primitivity at a=2,3, estar orders 1,9 agree;
+      estar letter threshold
       a0=447556 minimality by exact squaring.
   [H] Guard4 defect family finite re-check at b=22,40: boundary
       lag-1 gaps Delta_1(A,A)=Delta_1(C,C)=1/h, distinct (L-1)-mers.
@@ -317,11 +318,17 @@ for name, Q in [('estar', ESTAR_Q), ('mi', MI_Q)]:
         assert cg17 == a * Fcc + a and cs17 == (a + 1) * Fcc + a + 2, (name, a)
         assert is_primitive(S) and is_primitive(g)
         assert distinct_kmers(S, L - 1), (name, a)
+        if name == 'estar':
+            for m in (1, 9):
+                assert {w: Fr(c, h) for w, c in kmer_counts(S, m).items()} == \
+                       {w: Fr(c, L) for w, c in kmer_counts(g, m).items()}, (name, a, m)
         assert W_block_brute(S, L) == Fr(68, h), (name, a)
         print(f"    NUMERIC-INT {name} a={a}: L={L} h={h} F_CC={Fcc} "
               f"C_g(17;CC)={cg17} C_S={cs17} Delta17=1/{h} (exact)")
     ok(f"[G] {name} template: sites/offsets, marker in QQ/QP/PQ, lag-17 gap 1/h, "
        "lags<=8 zero, W_block=68/h, distinct (L-1)-mers at a=2,3 (exact)")
+if True:
+    ok("[G] estar orders 1 and 9 agree at a=2,3 (exact)")
 
 # estar radius-8 identical neighbourhoods (E9 attribution input, finite).
 for t in range(-8, 9):
