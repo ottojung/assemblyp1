@@ -1,7 +1,12 @@
 # The `B = L` `(H-List)` gaps: the homometric reduction, the equilateral and count-2 structure, and corrected `U2` at `L = 15,16` (#506)
 
-Status: **research note, partial result, not an audit and not yet independently
-audited.** Session 49, 2026-12-12, branch `research/506-s49-hlist2-20261212`,
+Status: **research note, partial result, not an audit; independently audited in
+[hlist-gaps-audit-506.md](hlist-gaps-audit-506.md)** (the count-2 swap
+equality is false as stated: the audit gives an `L = 6` counterexample and
+replaces it by a filtered inclusion with the `2^{m-1}` bound, its Theorem 3.4';
+the homometric reduction is a size equivalence, not the lister Theorem C needs;
+the equilateral reduction and `U2(15) = 43932`, `U2(16) = 168156` are
+confirmed). Session 49, 2026-12-12, branch `research/506-s49-hlist2-20261212`,
 based on `origin/optimal-noisy` at `d930849`. Exactly `eps = 1/20` symmetric
 substitution, `B = L` slice. **`(H-List)` is not proved, no counterexample to it
 is found, and Theorem C remains conditional.** What is new here: an exact
