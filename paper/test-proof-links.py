@@ -245,6 +245,21 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.archive.read_bytes(), old_bytes)
 
+    def test_generated_lean_check_carries_the_exact_module_name_and_line(self):
+        source = self.repo / "AssemblyP1/Example.lean"
+        source.write_text("namespace Public\n/-- Documentation. -/\n"
+                          "theorem demo : True := by trivial\nend Public\n")
+        self.git("add", "AssemblyP1/Example.lean")
+        self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                 "-c", "commit.gpgsign=false", "commit", "-qm", "Documented fixture theorem")
+        checks = self.repo / "proof-links.lean"
+        result = subprocess.run([sys.executable, str(self.paper / "generate-proof-links.py"),
+                                 "--lean-checks", str(checks)], cwd=self.repo,
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("(`AssemblyP1.Example, `Public.demo, 3)", checks.read_text())
+        self.assertIn(r"/AssemblyP1/Example.lean\#L3", (self.paper / "lean-proof-links.tex").read_text())
+
     def test_archive_edition_is_explicit_and_independent_of_local_tags(self):
         result = self.package()
         self.assertEqual(result.returncode, 0, result.stderr)
