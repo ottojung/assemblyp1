@@ -1,7 +1,11 @@
 # Closing the near-periodic residual band at 5%: the $h^*=2$ undercount in full, and mixture-centre soundness for general $h^*$ (#506 milestone 2, $B=L$ slice)
 
-Status: **research note, new result; not audited; no Lean; no manuscript
-change.** Session 49, 2026-12-12, branch
+Status: **research note, new result; independently audited at `adb7fd6`
+(`near-periodic-band2-audit-506.md`): PASS. Repairs R1-R3, Theorem H2-close
+and Theorem BN hold at the mixture centre; the 224488-case exhaustion is
+reproduced. Two one-line gaps in the `M >= 9` shape split: SC2 drops
+`a_3, b_3`, and SC3's stated symmetry maps to the already-excluded crossed
+case. The noisy-count transfer is open. No Lean; no manuscript change.** Session 49, 2026-12-12, branch
 `research/506-s49-npband2-20261212`, based on
 `origin/research/506-s49-npband-20261212` at `021ff06`. This note works
 only on the $B=L$ branch ($h=L$) at exactly $\varepsilon=1/20$. It does
