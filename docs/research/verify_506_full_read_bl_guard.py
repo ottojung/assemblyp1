@@ -114,6 +114,16 @@ def max_frac_dist(E):
     return max(abs(v - round_frac(v)) for v in E.values())
 
 
+def margin_to_boundary(vals):
+    """Minimum distance of a nonnegative value from the nearest half-integer."""
+    out = None
+    for v in vals:
+        f = v - math.floor(v)
+        d = min(abs(f - Fraction(1, 2)), abs(f + Fraction(1, 2)))
+        out = d if out is None else min(out, d)
+    return out
+
+
 def frac_of(s):
     return Fraction(s)
 
@@ -174,7 +184,7 @@ check(cyc_counts(S_pair, 9) == Counter({w: 2 * v for w, v in cyc_counts(T_block,
 print("== [C] dominant-run deletion mixtures ==")
 # S = A^9 C^(h-9), T = A^9 C^(L-9); the rounded mixture is D(T).
 anchor_rounds = []
-for g in [1, 2, 3, 4, 6, 8, 10, 12]:
+for g in range(1, 13):
     S = "A" * 9 + "C" * (L_A + g - 9)
     E = mixture_spectrum(S, g)
     ok = rounded(E) == cyc_counts(T_anchor, 9)
@@ -195,15 +205,55 @@ for L in [100, 200, 400]:
 # g outside the proved range is not claimed either way: the inequality is
 # sufficient, not sharp (e.g. L=400, g=20 already fails to round).
 
+# Exact range of the concentration condition 8(g+8)^2 <= h.
+gmax = max(g for g in range(1, 100) if 8 * (g + 8) ** 2 <= 1601)
+check(gmax == 6, "Theorem 2.3 exact range at h=1601: 8(g+8)^2 <= h iff g <= 6")
+check(all(8 * (g + 8) ** 2 > 401 for g in range(1, 100)),
+      "Theorem 2.3 exact range at h=401 (L=400) is empty")
+poly = lambda h: h * h - 156672 * h + 21233664
+check(poly(156536) < 0 <= poly(156537) and poly(401) < 0,
+      "Corollary 2.4: g <= sqrt(h)/3 implies 8(g+8)^2 <= h only for h >= 156537")
+
+# Audit counterexamples to Theorems 2.2-2.3 as stated: R >= g is not enough.
+for (R, c) in ((200, 200), (100, 600)):
+    h = R + c
+    S = "A" * R + "C" * c
+    T = "A" * (R - 1) + "C" * c
+    E = mixture_spectrum(S, 1)
+    DT = cyc_counts(T, 9)
+    dev = abs(E["A" * 9] - DT["A" * 9])
+    check(dev == Fraction(c, h) and dev > Fraction(162, h),
+          "Theorem 2.2 is FALSE as stated: h=%d, S=A^%d C^%d, g=1: deviation %s > %s = 2(g+8)^2/h"
+          % (h, R, c, dev, Fraction(162, h)))
+    if 8 * 81 <= h:
+        check(rounded(E) != DT and round_frac(E["A" * 9]) == 92 and DT["A" * 9] == 91,
+              "Theorem 2.3 is FALSE as stated: h=%d, S=A^%d C^%d, g=1 satisfies "
+              "8(g+8)^2 <= h but rounds to 92 at A^9, not to D_{A^9}(T) = 91" % (h, R, c))
+    check(dev <= Fraction(h - R + 1, h) * 18,
+          "general bound ((h-R+g)/h) 2(g+8) holds on the counterexample (h=%d)" % h)
+
+# The repaired hypothesis R >= h-9 holds on the anchor word for g = 1..12.
+okfix = True
+for g in range(1, 13):
+    S = "A" * 9 + "C" * (391 + g)
+    h = len(S)
+    E = mixture_spectrum(S, g)
+    DT = cyc_counts(T_anchor, 9)
+    dev = max(abs(E[w] - DT[w]) for w in set(E) | set(DT))
+    if dev > Fraction(2 * (g + 8) ** 2, h):
+        okfix = False
+check(okfix, "repaired Theorem 2.2 (R >= h-9) holds on the anchor word for g=1..12")
+
 # ---------------------------------------------------------------- [D]
 print("== [D] anchor (tag 11) static checks ==")
 DA = cyc_counts(T_anchor, 9)
 check(DA["A" * 9] == 1, "anchor candidate T has exactly one A^9")
 
 
-def Wweight(a):
+def Wweight(a, D=None):
+    D = DA if D is None else D
     return sum(Fraction(v, 60 ** sum(1 for i in range(9) if w[i] != a[i]))
-               for w, v in DA.items() if w != a)
+               for w, v in D.items() if w != a)
 
 
 W0 = Wweight("A" * 9)
@@ -221,17 +271,44 @@ check(gap == Fraction(2891, 6000), "gap = 2891/6000")
 EZ = f * pT * Fraction(14, 15) - 2 * W0
 check(EZ >= gap / 2 + Fraction(1, 4),
       "vote mean E[Z] = %.10f >= gap/2 + 1/4" % float(EZ))
+check(all(8 * (g + 8) ** 2 > 401 + g for g in range(1, 100))
+      and all(4 * (g + 8) ** 2 < 401 + g for g in (1, 2))
+      and all(4 * (g + 8) ** 2 >= 401 + g for g in range(3, 100)),
+      "anchor extension: Theorems 2.2-2.3 cover only g=1,2 for rounding and no g "
+      "for concentration at L=400 (it is a finite computation)")
+
+
+def Wfalse(S, g):
+    """Average W(A^9) over the deletion mixture, exact (cached by rotation)."""
+    h = len(S)
+    cache = {}
+    tot = Fraction(0)
+    for d in range(h):
+        R = delete_block(S, d, g)
+        key = rotation_class(R)
+        if key not in cache:
+            cache[key] = Wweight("A" * 9, cyc_counts(R, 9))
+        tot += cache[key]
+    return tot / h
+
+
+n0_A = max(Fraction(10 ** 14), Fraction(2 ** 27) * L_A * L_A * alpha ** 18)
 EZmin = None
 for g in range(1, 9):
     Sg = "A" * 9 + "C" * (391 + g)
-    if not (primitive(Sg) and singleton_fibre(Sg, L_A)):
-        check(False, "g=%d: S_g not in C_506" % g)
+    check(primitive(Sg) and singleton_fibre(Sg, L_A), "g=%d: S_g in C_506" % g)
+    Eg = mixture_spectrum(Sg, g)
+    mg = margin_to_boundary(Eg.values())
+    cheb = Fraction(2 ** 18) * L_A * L_A * alpha ** 18 / (n0_A * mg * mg)
+    check(rounded(Eg) == DA and cheb <= Fraction(1, 32),
+          "g=%d finite computation: rounds to D(T), exact margin %.4f, Chebyshev union %.5f <= 1/32"
+          % (g, float(mg), float(cheb)))
     fg = Fraction(L_A - 8, L_A + g)
-    EZg = fg * pT * Fraction(14, 15) - 2 * W0
-    if EZmin is None or EZg < EZmin:
-        EZmin = EZg
-check(EZmin > gap / 2,
-      "anchor extension g=1..8: S_g in C_506 and min E[Z]_g = %.10f > gap/2" % float(EZmin))
+    EZg = fg * pT * Fraction(14, 15) - 2 * Wfalse(Sg, g)
+    EZmin = EZg if EZmin is None else min(EZmin, EZg)
+check(EZmin >= Fraction(499686, 1000000),
+      "g=1..8 finite computation: min vote mean (exact W_false) = %.6f >= 0.499686 "
+      "> gap/2 + 1/4 = 0.49092" % float(EZmin))
 check(all(not singleton_fibre("A" * 9 + "C" * (391 + g), L_A) for g in (9, 10, 11, 12)),
       "anchor extension stops at g=8: for g=9..12 the 399-mer C^399 repeats and S_g is not in C_506")
 
@@ -245,20 +322,35 @@ for letter, ln in runs:
     classes.append((pos, ln))
     pos += ln
 E_acag = Counter()
-Qexp = None
 W_grid = L_C // 16
 xjs = [j * W_grid for j in range(L_C) if j * W_grid < L_C - m8]
 lags = [m8 + x for x in xjs]
 Qexp = [Fraction(0) for _ in lags]
+Qdist = [Counter() for _ in lags]
 for d0, mult in classes:
     R = delete_block(S_acag, d0, 1)
     for w, v in cyc_counts(R, 9).items():
         E_acag[w] += Fraction(mult * v, hC)
     for j, d in enumerate(lags):
-        Qexp[j] += Fraction(mult, hC) * pair_count(R, d, "G", "C")
+        q = pair_count(R, d, "G", "C")
+        Qexp[j] += Fraction(mult, hC) * q
+        Qdist[j][q] += Fraction(mult, hC)
 DT = cyc_counts(T_acag, 9)
 check(rounded(E_acag) == DT,
       "ACAG: rounded deletion mixture is D(T) (max frac dist %.4f)" % float(max_frac_dist(E_acag)))
+n0_C = max(Fraction(10 ** 14), Fraction(2 ** 27) * L_C * L_C * alpha ** 18)
+spec_margin = margin_to_boundary(E_acag.values())
+spec_cheb = Fraction(2 ** 18) * L_C * L_C * alpha ** 18 / (n0_C * spec_margin * spec_margin)
+check(spec_margin == Fraction(801, 3202)
+      and spec_cheb == Fraction(2563201, 82124928) and spec_cheb <= Fraction(1, 32),
+      "ACAG spectrum concentration by Chebyshev, not Theorem 2.3: exact margin %s = %.5f, "
+      "union %.6f <= 1/32" % (spec_margin, float(spec_margin), float(spec_cheb)))
+dev_acag = max(abs(E_acag[w] - DT[w]) for w in set(E_acag) | set(DT))
+check(dev_acag > Fraction(162, hC),
+      "Theorem 2.2 is FALSE on the ACAG witness: max deviation %.5f > 162/1601 = %.5f"
+      % (float(dev_acag), float(Fraction(162, hC))))
+check(1001 < hC - 9,
+      "ACAG witness run R=1001 is outside the repaired hypothesis R >= h-9 = 1592")
 Dhat = rounded(E_acag)
 m2 = Dhat["C" * 9] + 8
 m4 = Dhat["G" * 9] + 8
@@ -291,6 +383,30 @@ check(all(b >= m8 for b in (m2, m4)) and m8 <= a_run <= SA - m8,
 best = min((sum(abs(x - y) for x, y in zip(Vsplit(s), Qround)), s)
            for s in range(m8, SA - m8 + 1) if s != a_run)
 check(best[0] > 0, "nearest competing split s=%d has L1 distance %d" % (best[1], best[0]))
+
+# Pair concentration at the TRUE margins, with the exact variance of E[T|R].
+pair_margins = [margin_to_boundary([v]) for v in Qexp]
+pair_margin = min(pair_margins)
+check(pair_margin == Fraction(401, 3202),
+      "ACAG pair: true minimum margin %s = %.5f < 1/2 (the written 1/2 step is too coarse)"
+      % (pair_margin, float(pair_margin)))
+varf = [sum(cnt * (q - Qexp[j]) ** 2 for q, cnt in Qdist[j].items())
+        for j in range(len(lags))]
+max_varf = max(varf)
+check(max_varf == Fraction(600600, 2563201) and max_varf <= Fraction(2344, 10000),
+      "E[T|R] is NOT constant at h = L+1: max_lag Var(E[T|R]) = %s = %.5f <= 0.2344"
+      % (max_varf, float(max_varf)))
+bb = 2 * L_C * alpha ** 2
+expos = []
+for j in range(len(lags)):
+    v = 3 * L_C * alpha ** 4 + varf[j]
+    eps = pair_margins[j]
+    expos.append(n0_C * eps * eps / (2 * v + Fraction(2, 3) * bb * eps))
+min_expo = min(expos)
+check(min_expo >= Fraction(11, 10) * 10 ** 9,
+      "ACAG pair Bernstein exponent at n >= n0 is >= 1.1e9 (exact min %.1f)" % float(min_expo))
+check(min_expo >= 100 and 34 * Fraction(1, 2) ** 100 <= Fraction(1, 32),
+      "ACAG pair union bound 34 exp(-exponent) <= 34 2^-100 <= 1/32")
 
 # ---------------------------------------------------------------- [F]
 print("== [F] concentration and tail arithmetic ==")
