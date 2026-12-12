@@ -155,13 +155,13 @@ theorem sum_readChannel_mul_prod {ι : Type*} [Fintype ι] [DecidableEq ι] (u :
           obtain ⟨i, hi⟩ := h
           exact (Finset.mem_sdiff.mp hj).2
             (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hi⟩)
-        rw [dif_neg hnot]
+        rw [dite_eq_right hnot]
       rw [hcomp, one_mul]
       rw [Finset.prod_image (fun x _ y _ hxy => hk hxy)]
       apply Finset.prod_congr rfl
       intro i _
       have hex : ∃ i', k i' = k i := ⟨i, rfl⟩
-      rw [dif_pos hex, show Classical.choose hex = i from hk (Classical.choose_spec hex)]
+      rw [dite_eq_left hex, show Classical.choose hex = i from hk (Classical.choose_spec hex)]
     rw [h1, h2, readChannel]
   rw [Finset.sum_congr rfl (fun Y _ => hInt Y), NoisyReadModel.sum_product]
   have hsubset : Finset.univ.image k ⊆ (Finset.univ : Finset (Fin L)) :=
@@ -187,7 +187,7 @@ theorem sum_readChannel_mul_prod {ι : Type*} [Fintype ι] [DecidableEq ι] (u :
       intro i _
       have hex : ∃ i', k i' = k i := ⟨i, rfl⟩
       have hc : Classical.choose hex = i := hk (Classical.choose_spec hex)
-      simp only [hG, dif_pos hex, hc]
+      simp only [hG, dite_eq_left hex, hc]
     rw [h3]
     have h4 : (∏ j ∈ (Finset.univ \ Finset.univ.image k),
         ∑ a : DNA, G j a) =
@@ -200,7 +200,7 @@ theorem sum_readChannel_mul_prod {ι : Type*} [Fintype ι] [DecidableEq ι] (u :
         intro h
         obtain ⟨i, hi⟩ := h
         exact hji (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, hi⟩)
-      simp only [hG, dif_neg hnot, mul_one]
+      simp only [hG, dite_eq_right hnot, mul_one]
     rw [h4, mul_comm]
   rw [hsplit]
   have h5 : (∏ j ∈ (Finset.univ \ Finset.univ.image k),
@@ -296,7 +296,7 @@ theorem noisy5Law_eq_avg_self (S : DNAGenome) (Y : DNARead S.len) :
         rw [Finset.sum_eq_single (S.window S.len ρ)]
         · simp
         · intro X _ hX
-          rw [if_neg (fun h => hX h.symm), zero_mul]
+          rw [ite_eq_right (fun h => hX h.symm), zero_mul]
         · intro h; exact absurd (Finset.mem_univ (S.window S.len ρ)) h
     _ = (1 / (S.len : ℝ)) *
         ∑ ρ : Fin S.len, readChannel (1 / 20) (S.window S.len ρ) Y := by
@@ -308,7 +308,7 @@ theorem cycl_add_mod (S : DNAGenome) (a b : ℕ) :
   unfold Genome.cycl
   congr 1
   apply Fin.ext
-  simp [Nat.add_mod, Nat.mod_mod]
+  simp [Nat.add_mod]
 
 /-- `cycl` only sees its argument modulo the genome length (left form). -/
 theorem cycl_mod_add (S : DNAGenome) (a b : ℕ) :
@@ -316,21 +316,21 @@ theorem cycl_mod_add (S : DNAGenome) (a b : ℕ) :
   unfold Genome.cycl
   congr 1
   apply Fin.ext
-  simp [Nat.add_mod, Nat.mod_mod]
+  simp [Nat.add_mod]
 
 /-- A product of `0/1` indicators is the indicator of the conjunction. -/
 theorem prod_ite_one_eq {ι : Type*} [Fintype ι] (p : ι → Prop) [DecidablePred p] :
     (∏ i : ι, (if p i then (1 : ℝ) else 0)) = if ∀ i, p i then 1 else 0 := by
   classical
   by_cases h : ∀ i, p i
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     apply Finset.prod_eq_one
     intro i _
-    rw [if_pos (h i)]
-  · rw [if_neg h]
-    push_neg at h
+    rw [ite_eq_left (h i)]
+  · rw [ite_eq_right h]
+    push Not at h
     obtain ⟨i, hi⟩ := h
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [if_neg hi])
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (by rw [ite_eq_right hi])
 
 /-- The one-hot count as a real sum of indicator products. -/
 theorem Dcount_cast_eq_sum (S : DNAGenome) {r : ℕ} (c : Fin r → DNA)
@@ -377,7 +377,7 @@ theorem expect_T_noisy_self (S : DNAGenome) {r : ℕ} (c : Fin r → DNA)
       = ∑ y : Fin S.len, ∏ i : Fin r,
         (if S.cycl (y.val + (t i).val) = c i then (1 : ℝ) else 0) := by
     intro x
-    haveI : NeZero S.len := ⟨S.len_pos.ne'⟩
+    have : NeZero S.len := ⟨S.len_pos.ne'⟩
     rw [← Equiv.sum_comp (Equiv.addRight x)
       (fun y : Fin S.len => ∏ i : Fin r,
         (if S.cycl (y.val + (t i).val) = c i then (1 : ℝ) else 0))]
@@ -749,7 +749,7 @@ theorem var_Tstat_channel_le {r : ℕ} (c : Fin r → DNA) (t : Fin r → Fin L)
         (Tstat c t Y - mT c t (readChannel (1 / 20) u)) ^ 2)
       ≤ bernV9 / (L : ℝ) := by
   classical
-  haveI : NeZero L := ⟨by omega⟩
+  have : NeZero L := ⟨by omega⟩
   have hLpos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast (by omega : 0 < L)
   set p : DNARead L → ℝ := readChannel (1 / 20) u with hpdef
   have hp : IsPmf p := readChannel_isPmf u
@@ -854,7 +854,7 @@ theorem sum_indicator_window_eq_Dcount (S : DNAGenome) {r : ℕ} (c : Fin r → 
         (if S.window S.len ρ (x + t i) = c i then (1 : ℝ) else 0))
       = (Dcount S c t : ℝ) := by
   classical
-  haveI : NeZero S.len := ⟨S.len_pos.ne'⟩
+  have : NeZero S.len := ⟨S.len_pos.ne'⟩
   rw [Dcount_cast_eq_sum S c t]
   rw [← Equiv.sum_comp (Equiv.addRight ρ)
     (fun y : Fin S.len => ∏ i : Fin r,
@@ -1038,7 +1038,7 @@ theorem Qcnt_eq_fin (L : ℕ) :
     have hr1 : 1 ≤ r := (Finset.mem_Icc.mp hr).1
     have hr9 : r ≤ 9 := (Finset.mem_Icc.mp hr).2
     refine ⟨⟨r - 1, by omega⟩, Finset.mem_univ _, ?_⟩
-    simp only [Fin.val_mk]
+    simp only []
     omega
   · intro i _
     have h : i.val + 1 - 1 = i.val := by omega

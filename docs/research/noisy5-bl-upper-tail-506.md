@@ -1,6 +1,10 @@
 # #506 milestone 3: per-query Bernstein tail and concrete statistic for the `B = L` upper bound at 5% noise
 
 Status: **research note plus kernel-checked Lean modules**
+(independently reviewed: PASS on build, axioms, fidelity and merge safety in
+[noisy5-bl-tail-lean-review-506.md](noisy5-bl-tail-lean-review-506.md);
+the ledger's "64 checks" should read 70; section 4.3 uniqueness, section 4.4
+estimator assembly and runtime are not yet formalized)
 (`AssemblyP1/Noisy5BLTail.lean` and `AssemblyP1/Noisy5BLStatistic.lean`).
 Session 49, 2026-12-12, branch `research/506-s49-leanbl3-20261212`, base
 `origin/optimal-noisy` at `e9922c3d`, merged with
