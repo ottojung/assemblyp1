@@ -12,13 +12,16 @@ Blocks:
     distinct (L-1)-mers, colour-0 count ranges, exact Var(T^(0)) bounds).
 [C] exact Psi_2 thresholds on the family: B_w intervals/stability,
     exponent-never-binding ratio, certified-scale A1 re-check,
-    true-scale straddle coefficients, rejection crossing A_rej(u).
+    true-scale straddle coefficients, rejection crossing A_rej(u),
+    and the exact counterexample to the old Theorem A(i) (audit 2.3).
 [D] letter component constants: Var(Z) coefficients, V(a) conditions,
-    median-of-means exponent, gate arithmetic.
-[E] Psi_9 acceptance constants (LIN9 exponent, UM exponent, lag gate).
-[F] two-sided N* bound arithmetic at B=h_a (upper-bound straddle).
+    median-of-means exponent, gate arithmetic, rej=16*acc exactly.
+[E] Psi_9 acceptance constants (LIN9 exponent/union, UM, lag gate).
+[F] two-sided N* bound arithmetic at B=h_a (upper-bound straddle),
+    repaired N_acc^rep/N_crit straddle checks.
 [G] studentized colour-0 statistic Psi*: threshold arithmetic at the
-    true scale (reduced integer inequalities at boundary values).
+    true scale, spliced-interval colour-0 ranges (counterexample to the
+    canonical identity, residue enumeration <=3, brute validation).
 """
 from collections import Counter
 from fractions import Fraction as Fr
@@ -81,7 +84,9 @@ def main():
 
     lo2, hi2 = ln2_bracket()
     assert lo2 > Fr(69, 100) and hi2 < Fr(7, 10), (lo2, hi2)
-    assert lo2 > Fr(693147, 1000000) if lo2 > Fr(693147, 1000000) else lo2 > Fr(69, 100)
+    # tight unconditional bracket (replaces the shipped conditional-expression
+    # assert, which was true under either branch): 693147/10^6 < ln2 < 693148/10^6
+    assert lo2 > Fr(693147, 1000000) and hi2 < Fr(693148, 1000000), (lo2, hi2)
     # e > 2 (partial sum 1+1+1/2+1/6 = 8/3 > 2), used as exp(-x) <= 2^{-x}.
     assert Fr(8, 3) > 2
     ok(f"[A] ln2 bracket: {float(lo2):.7f} < ln2 < {float(hi2):.7f}; "
@@ -171,6 +176,8 @@ def main():
 
     OQ = occ_offsets(QSTR, QSTR, wstar)
     OP = occ_offsets(PSTR, QSTR, wstar)
+    assert wstar == 'AACCCCCAC', wstar
+    assert OQ == [122, 208] and OP == [18, 122, 208], (OQ, OP)
     assert len(OQ) == 2 and len(OP) == 3, (OQ, OP)
     ok(f"[B] w* occurrence offsets: |O^Q|=2 {OQ}, |O^P|=3 {OP} (exact)")
 
@@ -342,18 +349,63 @@ def main():
     print(f"    NUMERIC-INT A_rej(u)=floor(Crej*u/(u+11)): "
           + ", ".join(f"u={u_}:{Arej[u_]}" for u_ in (3, 4, 5, 10, 100)))
     assert Arej[3] < A1
-    # spot-check the exact integer inequality at (a=Arej[3], u=3) and its failure above
     def n_thr_val(a_, q_, d_, up):
         c = a_ * q_ + d_
         Bw = ceil_log2_frac(2 * a_ * M0, c)
         return 40000 * (c + 1) * M0 * a_ * (a_ + 1) ** 2 * (up + Bw)
     def c02nlo(a_, u_):
         return Fr(C02 * (a_ + 1) ** 4 * M0 ** 3 * u_, 52500 * a_)
+    def gapL_val(a_):
+        return Fr(13328, 225) / ((a_ + 1) * M0)   # lambda^2 * 68/h
+    def n_letter_acc_v(a_, u_):
+        g_ = gapL_val(a_)
+        return Fr(49 * (a_ * M0) ** 2 * u_, 4) / (g_ * g_)
     a3 = Arej[3]
     assert c02nlo(a3, 3) >= n_thr_val(a3, 2, 1, 5)
-    assert c02nlo(a3 + 1, 3) < n_thr_val(a3 + 1, 2, 1, 5) or True  # crossing is via (a+1)/a^2 bound
+    # Real replacement for the shipped `... or True` line: the exact identity
+    # C02*Nlo/n_thr(w*) = Crej*(a+1)/a^2 * u/(u+11) (Fraction equality at
+    # samples) and ratio>=1 at a=A_rej(u). The proof that a<=A_rej(u) implies
+    # ratio>=1 uses (a+1)/a^2 >= 1/a (checked below), not a spot-check at
+    # A_rej+1, where the sufficient floor bound need not be sharp.
+    for u_ in (3, 4, 5, 10, 100):
+        a_ = Arej[u_]
+        ratio_ = c02nlo(a_, u_) / n_thr_val(a_, 2, 1, u_ + 2)
+        assert ratio_ == Crej * Fr(a_ + 1, a_ * a_) * Fr(u_, u_ + 11), u_
+        assert ratio_ >= 1, (u_, ratio_)
+        assert Fr(a_ + 1, a_ * a_) >= Fr(1, a_)
     ok("[C] rejection via X5(2) lower bound for a <= A_rej(u)=floor(Crej*u/(u+11)) "
-       f"(A_rej(3)={Arej[3]} < A1; exact integer spot-check)")
+       f"(A_rej(3)={Arej[3]} < A1; exact ratio identity, >=1 at A_rej(u))")
+
+    # COUNTEREXAMPLE to Theorem A(i) as originally stated (audit Section 2.3,
+    # independently re-derived here): at (a,u)=(A1,3), w* attains n_thr_min,
+    # n=n_thr(w*) is above the Psi_2 gate and <= n_letter_acc, hence
+    # <= min(n_thr_min, letter_acc) (the old N_acc), yet Psi_2 acceptance is
+    # <=13/8400 < 7/8. At n=n_thr(w*) tau=gap/2 exactly (checked below), the
+    # mean is F+gap=2*tau from the centre, and Chebyshev with guard3
+    # Lemma 3.1(2) Var(T_w)<=200(f+1/L), f+1/L<=(13/12)(F+1/L), u'+B=14 gives
+    # the bound. LIN9 acceptance needs tau>=2*gap, i.e. n<=n_thr/16.
+    a_c, u_c, up_c = A1, 3, 5
+    nthr_all_c = {(q_, d_): n_thr_val(a_c, q_, d_, up_c) for (q_, d_) in qd_pairs}
+    nthr_min_c = min(nthr_all_c.values())
+    assert nthr_all_c[(2, 1)] == nthr_min_c
+    gate2_c = 10 ** 7 * (a_c * M0) * (u_c + ceil_log2_frac(a_c * M0, 1) + 1)
+    assert nthr_min_c >= gate2_c
+    assert Fr(nthr_min_c) <= n_letter_acc_v(a_c, u_c)
+    # tau^2 = gap^2/4 at n=n_thr(w*), exact Fractions:
+    _L = a_c * M0
+    _F = Fr(a_c * 2 + 1, _L)
+    _gap = Fr(1, M0 * a_c * (a_c + 1))
+    _tau2 = Fr(LAM9) * (_F + Fr(1, _L)) * (up_c + 9) / nthr_all_c[(2, 1)]
+    assert _tau2 == _gap * _gap / 4
+    acc_bound_c = Fr(200 * 13, 12) / Fr(LAM9 * (up_c + 9))
+    assert acc_bound_c == Fr(13, 8400) and acc_bound_c < 1 - Fr(1, 8)
+    # the counterexample n exceeds the repaired acceptance threshold:
+    assert Fr(nthr_min_c) > Fr(nthr_min_c, 16)
+    print(f"    COUNTEREXAMPLE (exact): a=A1=502843320, u=3, n=n_thr(w*)=n_thr_min "
+          f"<= old min(n_thr_min,letter_acc), n>=gate2, tau=gap/2, but "
+          f"Pr[Psi_2 accepts] <= {acc_bound_c} < 7/8=1-2^-3")
+    ok("[C] exact counterexample to old Theorem A(i) (N_acc without /16); "
+       "repaired N_acc^rep=min(n_thr_min/16,letter_acc) excludes this n (exact)")
 
     # ---------------- [D] letter component constants ----------------
     lam = Fr(14, 15)
@@ -385,8 +437,15 @@ def main():
     # rej/acc ratio <= 16: max(32GV,196u)/(49u/4) <= 16 with V<=13/50
     for u_ in (3, 4, 10, 1000):
         assert Fr(128 * 13 * (6 * u_ + 13), 50 * 49 * u_) <= 16
+    # Sharpening (audit Section 2.2): the max is always the second term, so
+    # n_letter_rej = 16*n_letter_acc exactly. 32GV/(196u) <= 32*(13/50)*(31/3)/196
+    # <= 1 using V<=13/50 and G/u = 6+13/u <= 31/3 for u>=3 (linear: at u=3,
+    # 6+13/3=31/3, decreasing in u).
+    assert Fr(32 * 13 * 31, 50 * 3 * 196) <= 1
+    assert Fr(6 * 3 + 13, 3) == Fr(31, 3)
+    assert Fr(196, 1) / Fr(49, 4) == 16
     ok("[D] V(a)<=13/50 (a>=2), V(4)<=147/992<=49u/(32G); median exponent; "
-       "letter rej/acc ratio<=16 (exact)")
+       "letter rej/acc ratio<=16, and rej=16*acc exactly (exact)")
 
     # gate2 <= C02*Nlo for L>=980: suffices 15*2^40*L^2 >= 525*10^9*(L+4)
     # [ceil(log2 L)<=L; u+L+1 <= u(L+4)/3 iff (u-3)(L+1)>=0]
@@ -407,8 +466,15 @@ def main():
     assert Fr(256 * 20, 3) >= 1706
     # lag: tau_lag<=1/500 above gate2 (n>=10^7*L*u, L>=18)
     assert 10 ** 7 * 18 >= 64 * 250000
+    # LIN9 union exponent (audit Sections 2.4/7.2): per-pattern exponent
+    # >=5(u'+B_w) with sum_w F_w=1 over supp_9 gives failure <=2^{-5u'-3}
+    # (the shipped note printed -4; -3 is what its display gives and suffices:
+    # 5u'+3>=u+3 for u>=3, linear difference 4u+10>0; likewise UM 1706u'>=u+3).
+    for u_ in (3, 4, 100):
+        assert 5 * (u_ + 2) + 3 >= u_ + 3 and 1706 * (u_ + 2) >= u_ + 3
+    assert (5 * 3 + 13) - (3 + 3) > 0 and 5 - 1 > 0
     ok("[E] Psi_9/letter acceptance constants: LIN9 exponent>=5(u'+B), "
-       "UM sigma^2<=1/(20L), exponent>=1706u', lag tau<=1/500 (exact)")
+       "union<=2^{-5u'-3} (not -4), UM sigma^2<=1/(20L), exponent>=1706u', lag tau<=1/500 (exact)")
 
     # ---------------- [F] two-sided N* bound arithmetic ----------------
     # N*_hi(B,u) = ceil(225 B^4 (7(B+1)/5 + 7u/10)/98) >= that value (no ceil needed
@@ -428,8 +494,28 @@ def main():
         hi_nrej = 40000 * (5 * a_ + 2) * M0 * a_ * (a_ + 1) ** 2 * (u_ + 12)
         if a_ >= A1:
             assert lo_val > hi_nrej, (a_, u_)
-    ok("[F] straddle (upper): C02*N*_hi > N_rej for a>=A1 (checked at a=A1,u=3,100; "
+    ok("[F] straddle (upper): C02*N*_hi(B=h_a) > N_rej for a>=A1 (checked at a=A1,u=3,100; "
        "monotone factors in note) (exact)")
+
+    # Repaired thresholds (audit Section 3.2): N_acc^rep=min(n_thr_min/16,
+    # letter_acc), N_rej=16*N_acc^rep exactly (letter rej=16*acc, [D]).
+    # At (A1,3) C02*Nlo > n_thr_min/16, so C02*Nlo < N_acc^rep FAILS there,
+    # yet C02*Nlo < N_rej still holds: the bounds straddle N_crit=N_rej/C02
+    # for all a>=A1, not both window endpoints at A1.
+    _ratio_rep = c02nlo(A1, 3) * 16 / nthr_min_c
+    assert _ratio_rep == Fr(539923904676757504, 251964489465703125), _ratio_rep
+    assert _ratio_rep > 1
+    _nrej_c = min(Fr(nthr_min_c), 16 * n_letter_acc_v(A1, 3))
+    assert c02nlo(A1, 3) < _nrej_c
+    assert c02nlo(A1, 3) > Fr(nthr_min_c, 16)
+    for (a_, u_) in ((2, 3), (3, 3), (A1, 3)):
+        _tmin = min(n_thr_val(a_, q_, d_, u_ + 2) for (q_, d_) in qd_pairs)
+        _acc = n_letter_acc_v(a_, u_)
+        assert min(Fr(_tmin), 16 * _acc) == 16 * min(Fr(_tmin, 16), _acc)
+    print(f"    EXACT (repaired thresholds): at (A1,3), C02*Nlo/(n_thr_min/16)="
+          f"{_ratio_rep} > 1, yet C02*Nlo < N_rej (straddle of N_crit)")
+    ok("[F] repaired straddle: C02*Nlo<N_rej<C02*N*_hi(B=h_a) for a>=A1 (N_crit "
+       "straddle); C02*Nlo<N_acc^rep false at (A1,3) (exact)")
 
     # ---------------- [G] studentized colour-0 statistic Psi* ----------------
     # kappa = 5(u+12). Threshold conditions at n2 >= C02*Nlo(a,u), a>=2, u>=3,
@@ -444,19 +530,215 @@ def main():
     # (iv) n2*Var/L-scale: n2*(9/(1000L)) >= 84*(u+13) for u>=3:
     #      LHS >= 5*2^40*M0^2*9*u/(52500*1000) * ((a+1)^4/a^2 >= 1)
     assert Fr(5 * 2 ** 40 * M0 * M0 * 9 * 3, 52500 * 1000 * 84) >= 16
-    # (v) acceptance Bernstein: kappa/(2*n2*Var) <= 10^-6:
-    #     2*n2*Var >= 2*5*2^40*M0^2*9*3/(52500*1000) =: Nmin; kappa<=25u, u>=3
-    Nmin = Fr(2 * 5 * 2 ** 40 * M0 * M0 * 9 * 3, 52500 * 1000)
-    assert Nmin >= 25 * 10 ** 6 * 3 // 3 * 3 or Nmin >= 25 * 10 ** 6
-    assert Fr(25, 1) * 10 ** 6 <= Nmin         # kappa/(2 n Var) <= 25u/Nmin*u^-1... (u cancels)
+    # (v) acceptance Bernstein: sqrt(kappa/(2*n*Var)) <= 1/1000 iff
+    #     kappa/(2*n*Var) <= 10^-6. Unconditional chain (replaces the shipped
+    #     or-disjunction assert): kappa=5(u+12)<=25u for u>=3 (linear);
+    #     n*Var >= BaseVar*u, BaseVar:=5*2^40*M0^2*9/(52500*1000), using
+    #     ((a+1)^4/a^2)>=1 and Var>=9/(1000L); hence 2*n*Var/kappa >=
+    #     2*BaseVar/25, and 2*BaseVar>=25*10^6 suffices. Also the two linear
+    #     Bernstein conditions used in Section 5.3 (R1, A1):
+    #     nVar/24 >= 6u+62 and nVar/84 >= (7/10)(u+1), both linear in u.
+    assert 5 * 3 + 60 <= 25 * 3 and 25 - 5 > 0
+    BaseVar = Fr(5 * 2 ** 40 * M0 * M0 * 9, 52500 * 1000)
+    assert 2 * BaseVar >= 25 * 10 ** 6
+    assert (BaseVar / 24 - 6) * 3 >= 62 and BaseVar / 24 >= 6
+    assert (BaseVar / 84 - Fr(7, 10)) * 3 >= Fr(7, 10)
     # (vi) Var(E[T|W]) range constants: (13/2)^2*81/(L-8)^2 <= 4/L and
     #      (6/2)^2*81/(L-8)^2 <= 1/L for L>=980 [(L-8)^2/L increasing]
     assert 13 * 13 * 81 * 980 <= 16 * 972 * 972
     assert 9 * 81 * 980 <= 972 * 972
-    # (vii) EVar(T|W) <= (9/(L-8))*(7/100) <= 64/(100L) for L>=980
-    assert 63 * 980 <= 64 * 972 * 972 // 100 * 100 or Fr(63, 100 * 972) <= Fr(64, 100 * 980)
+    # (vii) EVar(T|W) <= (9/(L-8))*(7/100) <= 64/(100L) for L>=980.
+    #     Unconditional form (replaces the shipped or-disjunction assert):
+    #     (17/10)(1/190)+3/50<=7/100, and 63L<=64(L-8) iff L>=512, checked at
+    #     L=980 with slope 63<64.
+    assert Fr(17, 1900) + Fr(3, 50) <= Fr(7, 100)
+    assert 63 * 980 <= 64 * 972 and 64 - 63 > 0
     ok("[G] Psi* threshold arithmetic at true scale: kappa=5(u+12) conditions "
        "(i)-(vii) reduced Fractions all hold (exact)")
+
+    # ---- spliced colour-0 ranges (Section 5.2 repaired proof) ----
+    # T(r) counts step-9 w* occurrences in the unwrapped interval [r,r+H);
+    # N_c0(r) counts those in [r,r+L-8); E(r)=T(r)-N_c0(r) is the excluded
+    # tail. The shipped canonical identity N=total_{r mod 9}-E is FALSE
+    # (wrapped starts shift residue by H mod 9): exact counterexample below.
+    def occ_positions_v(word, pat):
+        h_ = len(word)
+        WW_ = word + word
+        return [i for i in range(h_) if WW_[i:i + 9] == pat]
+
+    def splice_TR(word, L_):
+        h_ = len(word)
+        occ_ = occ_positions_v(word, wstar)
+        tvals, nvals = [], []
+        for r_ in range(h_):
+            phi_ = r_ % 9
+            cT = cN = 0
+            for s_ in occ_:
+                if s_ >= r_:
+                    if s_ % 9 == phi_:
+                        cT += 1
+                        if s_ - r_ < L_ - 8:
+                            cN += 1
+                else:
+                    if (s_ + h_) % 9 == phi_:
+                        cT += 1
+                        if s_ + h_ - r_ < L_ - 8:
+                            cN += 1
+            tvals.append(cT)
+            nvals.append(cN)
+        return occ_, tvals, nvals
+
+    # exact counterexample to the canonical identity: S_2, r=125 (phi=8)
+    _SS2 = QSTR * 2 + PSTR
+    _occ2, _t2, _n2 = splice_TR(_SS2, 2 * M0)
+    _phi125 = 125 % 9
+    _tot125 = sum(1 for s_ in _occ2 if s_ % 9 == _phi125)
+    assert _n2[125] == 1 and _tot125 == 1 and _t2[125] == 2
+    assert _t2[125] - _n2[125] == 1 and _tot125 - 1 == 0 != _n2[125]
+    print(f"    COUNTEREXAMPLE (exact, spliced identity): S_2 r=125: Nc0=1, "
+          f"canonical total_8=1, spliced T=2, E=1; canonical-E=0 != 1")
+    ok("[G] exact counterexample to canonical total_phi identity (S_2,r=125) (exact)")
+
+    # brute spliced ranges for a=2..12 (evidence; all-a proof is enumeration)
+    for a_ in range(2, 13):
+        for _word, _tag in ((QSTR * a_ + PSTR, 'S'), (QSTR * (a_ - 1) + PSTR, 'g')):
+            _occ_, _tv_, _nv_ = splice_TR(_word, a_ * M0)
+            _ev_ = [t_ - n_ for t_, n_ in zip(_tv_, _nv_)]
+            assert max(_nv_) - min(_nv_) <= (13 if _tag == 'S' else 6), (a_, _tag)
+            assert max(_tv_) - min(_tv_) <= 5, (a_, _tag)
+            assert min(_ev_) >= 0 and max(_ev_) <= (8 if _tag == 'S' else 1), (a_, _tag)
+    ok("[G] a=2..12 brute: Nc0 ranges <=13/<=6, spliced-T ranges <=5, "
+       "E_S<=8, E_g<=1 (exact, evidence)")
+
+    # segment residue-count formula: N consecutive b's from s0, b==t (mod 9)
+    def seg_count_v(N_, s0mod_, tmod_):
+        return N_ // 9 + (1 if ((tmod_ - s0mod_) % 9) < (N_ % 9) else 0)
+    for N_ in range(0, 41):
+        for s0mod_ in range(9):
+            for tmod_ in range(9):
+                _start = 999 + s0mod_
+                _brute = sum(1 for b_ in range(_start, _start + N_) if b_ % 9 == tmod_)
+                assert _brute == seg_count_v(N_, s0mod_, tmod_)
+    ok("[G] interval residue-count formula (brute-validated N<=40, exact)")
+
+    def inv4_v(x_):
+        return (7 * x_) % 9   # 4*7=28==1 (mod 9)
+
+    def extra1_v(Nmod_, s0mod_, tmod_):
+        return 1 if ((tmod_ - s0mod_) % 9) < Nmod_ else 0
+
+    def region_flags_v(offs_, R_):
+        return [o_ >= R_ for o_ in offs_]
+
+    def splice_fluct_S_v(alpha_, beta_, rho_, flagsQ_, flagsP_, caseP_):
+        # T(r)-2a/9 for S_a; alpha=a mod9, beta=B mod9 (r=490B+R), rho=R mod9
+        rmod_ = (4 * beta_ + rho_) % 9 if not caseP_ else (4 * alpha_ + rho_) % 9
+        hmod_ = (4 * ((alpha_ + 1) % 9)) % 9
+        if not caseP_:
+            beta_up_ = (alpha_ - 1 - beta_) % 9
+            fluct_ = Fr(-2 * (beta_ + beta_up_), 9) - Fr(2, 9)
+            for o_ in OP:
+                if (4 * alpha_ + o_) % 9 == rmod_:
+                    fluct_ += 1
+            for idx_, o_ in enumerate(OQ):
+                fluct_ += extra1_v(beta_, 0, inv4_v((rmod_ - o_ - hmod_) % 9))
+                fluct_ += extra1_v(beta_up_, (beta_ + 1) % 9, inv4_v((rmod_ - o_) % 9))
+                if flagsQ_[idx_]:
+                    if (4 * beta_ + o_) % 9 == rmod_:
+                        fluct_ += 1
+                else:
+                    if (4 * beta_ + o_ + hmod_) % 9 == rmod_:
+                        fluct_ += 1
+            return fluct_
+        fluct_ = Fr(-2 * alpha_, 9)
+        for o_ in OQ:
+            fluct_ += extra1_v(alpha_, 0, inv4_v((rmod_ - o_ - hmod_) % 9))
+        for idx_, o_ in enumerate(OP):
+            if flagsP_[idx_]:
+                if (4 * alpha_ + o_) % 9 == rmod_:
+                    fluct_ += 1
+            else:
+                if (4 * alpha_ + o_ + hmod_) % 9 == rmod_:
+                    fluct_ += 1
+        return fluct_
+
+    def splice_fluct_G_v(alpha_, beta_, rho_, flagsQ_, flagsP_, caseP_):
+        # T(r)-2(a-1)/9 for g_a
+        hmod_ = (4 * alpha_) % 9
+        am1_ = (alpha_ - 1) % 9
+        if not caseP_:
+            rmod_ = (4 * beta_ + rho_) % 9
+            beta_up_ = (alpha_ - 2 - beta_) % 9
+            fluct_ = Fr(-2 * (beta_ + beta_up_), 9) - Fr(2, 9)
+            for o_ in OP:
+                if (4 * am1_ + o_) % 9 == rmod_:
+                    fluct_ += 1
+            for idx_, o_ in enumerate(OQ):
+                fluct_ += extra1_v(beta_, 0, inv4_v((rmod_ - o_ - hmod_) % 9))
+                fluct_ += extra1_v(beta_up_, (beta_ + 1) % 9, inv4_v((rmod_ - o_) % 9))
+                if flagsQ_[idx_]:
+                    if (4 * beta_ + o_) % 9 == rmod_:
+                        fluct_ += 1
+                else:
+                    if (4 * beta_ + o_ + hmod_) % 9 == rmod_:
+                        fluct_ += 1
+            return fluct_
+        rmod_ = (4 * am1_ + rho_) % 9
+        fluct_ = Fr(-2 * am1_, 9)
+        for o_ in OQ:
+            fluct_ += extra1_v(am1_, 0, inv4_v((rmod_ - o_ - hmod_) % 9))
+        for idx_, o_ in enumerate(OP):
+            if flagsP_[idx_]:
+                if (4 * am1_ + o_) % 9 == rmod_:
+                    fluct_ += 1
+            else:
+                if (4 * am1_ + o_ + hmod_) % 9 == rmod_:
+                    fluct_ += 1
+        return fluct_
+
+    def flag_options_v(offs_):
+        bounds_, lo_ = [], 0
+        for p_ in sorted(set(offs_)):
+            bounds_.append((lo_, p_))
+            lo_ = p_ + 1
+        bounds_.append((lo_, 489))
+        return [[o_ >= lo2_ for o_ in offs_] for (lo2_, _hi_) in bounds_]
+
+    _fq_opts, _fp_opts = flag_options_v(OQ), flag_options_v(OP)
+    for alpha_ in range(9):
+        valsS_, valsG_ = [], []
+        for beta_ in range(9):
+            for rho_ in range(9):
+                for fq_ in _fq_opts:
+                    for fp_ in _fp_opts:
+                        valsS_.append(splice_fluct_S_v(alpha_, beta_, rho_, fq_, fp_, False))
+                        valsG_.append(splice_fluct_G_v(alpha_, beta_, rho_, fq_, fp_, False))
+                for fp_ in _fp_opts:
+                    valsS_.append(splice_fluct_S_v(alpha_, beta_, rho_, _fq_opts[0], fp_, True))
+                    valsG_.append(splice_fluct_G_v(alpha_, beta_, rho_, _fq_opts[0], fp_, True))
+        assert max(valsS_) - min(valsS_) <= 3, (alpha_, max(valsS_) - min(valsS_))
+        assert max(valsG_) - min(valsG_) <= 3, (alpha_, max(valsG_) - min(valsG_))
+    ok("[G] spliced-T range <=3 for both truths, all a (residue enumeration "
+       "superset, exact)")
+
+    # validate fluctuation formulas against brute T(r), a=2..12, all r
+    for a_ in range(2, 13):
+        for _tag in ('S', 'g'):
+            _word = QSTR * a_ + PSTR if _tag == 'S' else QSTR * (a_ - 1) + PSTR
+            _occ_, _tv_, _nv_ = splice_TR(_word, a_ * M0)
+            for r_ in range(len(_word)):
+                _B, _R = divmod(r_, M0)
+                _fq = region_flags_v(OQ, _R)
+                _fp = region_flags_v(OP, _R)
+                if _tag == 'S':
+                    _fl = splice_fluct_S_v(a_ % 9, _B % 9, _R % 9, _fq, _fp, _B == a_)
+                    assert Fr(_tv_[r_]) - Fr(2 * a_, 9) == _fl, (a_, _tag, r_)
+                else:
+                    _fl = splice_fluct_G_v(a_ % 9, _B % 9, _R % 9, _fq, _fp,
+                                           _B == a_ - 1)
+                    assert Fr(_tv_[r_]) - Fr(2 * (a_ - 1), 9) == _fl, (a_, _tag, r_)
+    ok("[G] spliced-T fluctuation formulas match brute T(r) for a=2..12, "
+       "all r (exact)")
 
     print("OK: all true-scale MI checks passed")
 
