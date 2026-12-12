@@ -673,13 +673,10 @@ async function checkPublishedSite(base, query) {
   // Limit outstanding downloads even when Slidev emits many lazy chunks.
   const parallelDownloads = 8
   const deadline = AbortSignal.timeout(30000)
-  for (let start = 0; start < files.length; start += parallelDownloads) {
-    if (deadline.aborted) {
-      errors.push(`timed out before checking ${files.length - start} files`)
-      break
-    }
-    const batch = files.slice(start, start + parallelDownloads)
-    await Promise.all(batch.map(async ([file, expected]) => {
+  let next = 0
+  async function checkNextFiles() {
+    while (!deadline.aborted && next < files.length) {
+      const [file, expected] = files[next++]
       const route = siteEntries[file] ?? `/${file}`
       const extension = extname(file).toLowerCase()
       const mime = MIME[extension]?.split(';')[0]
@@ -693,8 +690,10 @@ async function checkPublishedSite(base, query) {
       } catch (error) {
         errors.push(`${route}: ${error.message}`)
       }
-    }))
+    }
   }
+  await Promise.all(Array.from({ length: Math.min(parallelDownloads, files.length) }, checkNextFiles))
+  if (next < files.length) errors.push(`timed out before checking ${files.length - next} files`)
   check(`public HTML and deck assets match the Pages artifact (${files.length} files)`, errors.length === 0,
     errors.length ? `${errors.length} errors\n  ${errors.sort().slice(0, 8).join('\n  ')}` : '')
 }
