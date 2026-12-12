@@ -98,6 +98,8 @@ def verify_unconditional_query():
                       if window[0] == window[300] == "C"]
     assert truth_hits == [candidate, candidate]
     assert candidate_hits == [candidate]
+    assert not any(window[0] == window[100] == "C"
+                   for window in circular_windows(truth, height))
     assert Fraction(candidate.count("C"), height) - Fraction(
         truth.count("C"), len(truth)
     ) == Fraction(1, len(truth))
