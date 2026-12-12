@@ -314,7 +314,7 @@ def main():
     # (vii) 63L <= 64(L-8) for L>=980: difference = L-512 = 468+(L-980).
     assert 64 * 972 - 63 * 980 == 468
     assert Fr(17, 1900) + Fr(3, 50) <= Fr(7, 100)
-    ok("[D] replacements for shipped [G](v)/(vii) are unconditional chains")
+    ok("[D] replacements for shipped [G]-(v)/(vii) are unconditional chains")
 
     # ---------------- [E] Spliced colour-0 ranges and Var ----------------
     # Segment formula: N consecutive integers from start residue s0 contain
