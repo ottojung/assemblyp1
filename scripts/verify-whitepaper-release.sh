@@ -1,8 +1,14 @@
 #!/usr/bin/env bash
 # Verify what readers receive from GitHub Releases before deploying Pages.
 set -euo pipefail
-tag="${1:?usage: verify-whitepaper-release.sh TAG DIRECTORY}"
-directory="${2:?usage: verify-whitepaper-release.sh TAG DIRECTORY}"
+usage='usage: verify-whitepaper-release.sh TAG DIRECTORY [--assets-only]'
+tag="${1:?$usage}"
+directory="${2:?$usage}"
+mode="${3:-}"
+if [[ -n "$mode" && "$mode" != --assets-only ]]; then
+  printf '%s\n' "$usage" >&2
+  exit 2
+fi
 : "${GITHUB_SERVER_URL:?}"
 : "${GITHUB_REPOSITORY:?}"
 : "${GITHUB_SHA:?}"
@@ -27,13 +33,19 @@ verify_release() {
       return 1
     fi
   done
-  bash "$script_dir/verify-whitepaper-tag.sh" "$tag"
+  if [[ "$mode" != --assets-only ]]; then
+    bash "$script_dir/verify-whitepaper-tag.sh" "$tag"
+  fi
 }
 
 started=$(date +%s)
 for attempt in {1..5}; do
   if verify_release "$started-$attempt"; then
-    printf 'Verified public PDF, LaTeX ZIP, build record and tag %s at %s.\n' "$tag" "$GITHUB_SHA"
+    if [[ "$mode" == --assets-only ]]; then
+      printf 'Verified public PDF, LaTeX ZIP and build record for %s at %s.\n' "$tag" "$GITHUB_SHA"
+    else
+      printf 'Verified public PDF, LaTeX ZIP, build record and tag %s at %s.\n' "$tag" "$GITHUB_SHA"
+    fi
     exit 0
   fi
   if (( attempt < 5 )); then

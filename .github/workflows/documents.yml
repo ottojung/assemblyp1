@@ -39,8 +39,10 @@ jobs:
       - name: Test Lean source-link locator
         run: python3 paper/test-proof-links.py
 
-      - name: Test interrupted versioned paper publication
-        run: python3 scripts/test-versioned-whitepaper.py
+      - name: Test rolling and versioned paper publication
+        run: |
+          python3 scripts/test-rolling-whitepaper.py
+          python3 scripts/test-versioned-whitepaper.py
 
       - name: Set the PDF build timestamp and paper edition
         shell: bash
@@ -218,13 +220,10 @@ jobs:
 
       - name: Update rolling GitHub Release assets
         if: github.ref == 'refs/heads/main' && steps.rolling-revision.outputs.publish == 'true'
+        timeout-minutes: 8
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          bash scripts/publish-whitepaper-release.sh \
-            downloaded-paper/main.pdf \
-            downloaded-paper/assemblyp1-arxiv-source.zip \
-            downloaded-paper/assemblyp1-white-paper.json
+        run: bash scripts/publish-whitepaper-release.sh downloaded-paper
 
       - name: Publish immutable versioned PDF
         if: startsWith(github.ref, 'refs/tags/paper-v')
@@ -234,16 +233,11 @@ jobs:
         run: |
           bash scripts/publish-versioned-whitepaper.sh "$GITHUB_REF_NAME" downloaded-paper
 
-      - name: Verify the public Release assets
-        if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
+      - name: Verify the public versioned Release assets and tag
+        if: startsWith(github.ref, 'refs/tags/paper-v')
         timeout-minutes: 5
         shell: bash
-        run: |
-          tag="$GITHUB_REF_NAME"
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            tag=whitepaper-latest
-          fi
-          bash scripts/verify-whitepaper-release.sh "$tag" downloaded-paper
+        run: bash scripts/verify-whitepaper-release.sh "$GITHUB_REF_NAME" downloaded-paper
 
   pages:
     name: Publish slides and inline white paper
