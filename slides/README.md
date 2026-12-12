@@ -113,6 +113,10 @@ Chromium and ChromeDriver versions.
 node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/
 ```
 
+Run this from the checkout that serves the preview. The browser checks the
+first two presenter notes against that checkout's slide source as it steps
+forward and back, and verifies that the audience tab follows in both directions.
+
 ## Build
 
 ```sh

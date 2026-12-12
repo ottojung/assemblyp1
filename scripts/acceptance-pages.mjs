@@ -326,7 +326,6 @@ async function browserChecks(base, driverUrl) {
       if (!content || /^No notes\b/.test(content)) return null
 
       const [slide, total, expected] = arguments
-      if (slide === undefined) return content
       if (location.hash.split('?')[0] !== '#/presenter/' + slide) return false
       // Slidev omits the counter on the cover.
       const counter = document.querySelector('[aria-label="Slide number"]')
@@ -335,7 +334,7 @@ async function browserChecks(base, driverUrl) {
       const normalize = text => text.replace(/\s+/g, ' ').trim()
       const expectedNote = new DOMParser().parseFromString(expected, 'text/html')
       return normalize(content) === normalize(expectedNote.body.textContent)
-    `, notes ? [slide, notes.length, notes[slide - 1]] : [])
+    `, [slide, notes.length, notes[slide - 1]])
   }
 
   async function waitFor(read, timeoutMs) {
@@ -379,17 +378,11 @@ async function browserChecks(base, driverUrl) {
 
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)
-    const firstNote = await waitFor(readPresenterNote, 30000)
-    check('preview: first presenter note is visible', Boolean(firstNote))
+    const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
+    const notes = loadBiologistsNotes()
+    const firstNote = await waitFor(() => readPresenterNote(1, notes), 30000)
+    check('preview: first presenter note matches the deck source', Boolean(firstNote))
     if (!firstNote) return
-
-    await sh('performance.clearResourceTimings()')
-    await key(ARROW_RIGHT)
-    const secondNote = await waitFor(async () => {
-      const note = await readPresenterNote()
-      return note !== firstNote && note
-    }, 10000)
-    check('preview: advancing reveals the next presenter note', Boolean(secondNote))
 
     const navRequests = () => sh(String.raw`
       return performance.getEntriesByType('resource')
@@ -398,18 +391,31 @@ async function browserChecks(base, driverUrl) {
         .filter(({ path }) => /\/@server-(reactive|ref)\/nav$/.test(path))
     `)
     const expectedPaths = [`${basePath}/@server-reactive/nav`, `${basePath}/@server-ref/nav`]
-    const sync = await waitFor(async () => {
-      const requests = await navRequests()
-      return requests.some(({ path, status }) => expectedPaths.includes(path) && status === 200)
-    }, 10000)
-    const requests = await navRequests()
-    check('preview: navigation sync succeeds under the preview base',
-      Boolean(sync) && requests.every(({ path }) => expectedPaths.includes(path)),
-      JSON.stringify(requests))
 
-    await switchTo(viewer)
-    const audienceAdvanced = await waitFor(() => currentSlide(2), 10000)
-    check('preview: audience tab follows presenter to slide two', Boolean(audienceAdvanced))
+    for (const [direction, shortcut, slide] of [
+      ['forward', ARROW_RIGHT, 2],
+      ['backward', ARROW_LEFT, 1],
+    ]) {
+      await sh('performance.clearResourceTimings()')
+      await key(shortcut)
+      const note = await waitForPresenterNote(slide, notes)
+      check(`preview: ${direction} navigation shows the source note for slide ${slide}`, Boolean(note))
+      if (!note) return
+
+      const sync = await waitFor(async () => {
+        const requests = await navRequests()
+        return requests.some(({ path, status }) => expectedPaths.includes(path) && status === 200)
+      }, 10000)
+      const requests = await navRequests()
+      check(`preview: ${direction} sync succeeds under the preview base`,
+        Boolean(sync) && requests.every(({ path }) => expectedPaths.includes(path)),
+        JSON.stringify(requests))
+
+      await switchTo(viewer)
+      const audienceMoved = await waitFor(() => currentSlide(slide), 10000)
+      check(`preview: audience follows the presenter to slide ${slide}`, Boolean(audienceMoved))
+      await switchTo(presenter)
+    }
   }
 
   try {
