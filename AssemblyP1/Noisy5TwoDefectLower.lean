@@ -54,7 +54,7 @@ theorem twoDefect_sym_eq_one_iff {L d : ℕ} (hL : 0 < L) (i : Fin L) :
 /-- A two-defect genome with `d != 0`, `d < L` and `2 d != L` is primitive:
 a repetition factor would divide the two `C`s, hence be `2`, forcing the
 two `C`s antipodal. -/
-theorem twoDefect_primitive {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdl : d < L)
+theorem twoDefect_primitive {L d : ℕ} (hL : 0 < L) (_hd0 : d ≠ 0) (_hdl : d < L)
     (h2d : 2 * d ≠ L) : (twoDefect L d hL).IsPrimitive := by
   rintro ⟨H, hH, U, q, hq, hlen0, hrep⟩
   have hlen : H * q = L := by simpa using hlen0
@@ -268,7 +268,7 @@ theorem sum_negFin {L : ℕ} (hL : 0 < L) (f : Fin L → ℝ) :
   Fintype.sum_bijective _ (negFin_involutive hL).bijective _ _ (fun _ => rfl)
 
 /-- Solving `(t + k) % L = d` for `k < L`. -/
-theorem add_mod_eq_iff {L t k d : ℕ} (hL : 0 < L) (ht : t < L) (hk : k < L)
+theorem add_mod_eq_iff {L t k d : ℕ} (_hL : 0 < L) (ht : t < L) (hk : k < L)
     (hd : d < L) : (t + k) % L = d ↔ k = (d + L - t) % L := by
   by_cases htd : t ≤ d
   · have hR : (d + L - t) % L = d - t := by
@@ -320,13 +320,13 @@ theorem prod_expect_triple5 {L : ℕ} (p : DNA → ℝ) (hp : ∑ a : DNA, p a =
     intro i
     by_cases hia : i = a
     · subst hia
-      simp [hab, hac, hp]
+      simp [hab, hac]
     · by_cases hib : i = b
       · subst hib
-        simp [Ne.symm hab, hbc, hp]
+        simp [Ne.symm hab, hbc]
       · by_cases hic : i = c
         · subst hic
-          simp [Ne.symm hac, Ne.symm hbc, hp]
+          simp [Ne.symm hac, Ne.symm hbc]
         · simp [hia, hib, hic, hp]
   rw [Finset.prod_congr rfl (fun i _ => hsum i)]
   simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ,
@@ -363,16 +363,16 @@ theorem prod_expect_quad5 {L : ℕ} (p : DNA → ℝ) (hp : ∑ a : DNA, p a = 1
     intro i
     by_cases hia : i = a
     · subst hia
-      simp [hab, hac, had, hp]
+      simp [hab, hac, had]
     · by_cases hib : i = b
       · subst hib
-        simp [Ne.symm hab, hbc, hbd, hp]
+        simp [Ne.symm hab, hbc, hbd]
       · by_cases hic : i = c
         · subst hic
-          simp [Ne.symm hac, Ne.symm hbc, hcd, hp]
+          simp [Ne.symm hac, Ne.symm hbc, hcd]
         · by_cases hid : i = d
           · subst hid
-            simp [Ne.symm had, Ne.symm hbd, Ne.symm hcd, hp]
+            simp [Ne.symm had, Ne.symm hbd, Ne.symm hcd]
           · simp [hia, hib, hic, hid, hp]
   rw [Finset.prod_congr rfl (fun i _ => hsum i)]
   simp only [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.mem_univ,
@@ -391,7 +391,7 @@ theorem quadZ5_expect {L : ℕ} {a b c w : Fin L} (hab : a ≠ b) (hcw : c ≠ w
   classical
   have hp : ∑ x : DNA, baseChannel (1 / 20) 0 x = 1 := baseChannel_sum (1 / 20) 0
   by_cases hdir : (a = c ∧ b = w) ∨ (a = w ∧ b = c)
-  · rw [if_pos hdir]
+  · rw [ite_eq_left hdir]
     rcases hdir with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · calc (∑ y : DNARead L, base5 L y *
             (inc5 (y a) * inc5 (y b) * inc5 (y a) * inc5 (y b)))
@@ -417,7 +417,7 @@ theorem quadZ5_expect {L : ℕ} {a b c w : Fin L} (hab : a ≠ b) (hcw : c ≠ w
               (∑ x : DNA, baseChannel (1 / 20) 0 x * (inc5 x) ^ 2) :=
             prod_expect_pair _ hp (fun x => (inc5 x) ^ 2) (fun x => (inc5 x) ^ 2) hab
         _ = v5 ^ 2 := by rw [inc5_second, pow_two]
-  · rw [if_neg hdir]
+  · rw [ite_eq_right hdir]
     by_cases hac : a = c
     · have hbw : b ≠ w := fun hb => hdir (Or.inl ⟨hac, hb⟩)
       subst hac
@@ -577,8 +577,8 @@ theorem pairZ5_sq_expect {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d < L)
     intro i j
     by_cases hji : j = i
     · subst hji
-      rw [if_pos (Or.inl ⟨rfl, rfl⟩), if_pos rfl]
-    · rw [if_neg hji, if_neg]
+      rw [ite_eq_left (Or.inl ⟨rfl, rfl⟩), ite_eq_left rfl]
+    · rw [ite_eq_right hji, ite_eq_right]
       rintro (⟨hij, -⟩ | ⟨h1, h2⟩)
       · exact hji hij.symm
       · exact shift_transpose_false hL (by omega : 0 < d + d)
@@ -610,7 +610,7 @@ theorem pairZ5_cross_expect {L d e : ℕ} (hL : 0 < L) (hd0 : d ≠ 0) (hdL : d 
   intro i _
   apply Finset.sum_eq_zero
   intro j _
-  rw [if_neg]
+  rw [ite_eq_right]
   rintro (⟨hij, hsh⟩ | ⟨h1, h2⟩)
   · subst hij
     exact hne (eq_of_shiftFin_eq hL hdL heL hsh)
@@ -643,15 +643,15 @@ theorem twoDefect_window_eq_one_iff {L d : ℕ} (hL : 0 < L) (hdL : d < L)
   constructor
   · intro h
     by_cases hc : (t.val + k.val) % L = 0 ∨ (t.val + k.val) % L = d
-    · rw [if_pos hc] at h
+    · rw [ite_eq_left hc] at h
       rcases hc with hc | hc
       · exact Or.inl (h0.mp hc)
       · exact Or.inr (hd.mp hc)
-    · rw [if_neg hc] at h
+    · rw [ite_eq_right hc] at h
       exact absurd h (by decide)
   · rintro (h | h)
-    · rw [if_pos (Or.inl (h0.mpr h))]
-    · rw [if_pos (Or.inr (hd.mpr h))]
+    · rw [ite_eq_left (Or.inl (h0.mpr h))]
+    · rw [ite_eq_left (Or.inr (hd.mpr h))]
 
 /-- The channel factor of a two-defect window: ratios at the two defect
 positions. -/
@@ -669,15 +669,15 @@ theorem readChannel_twoDefect_window {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0)
           (if (twoDefect L d hL).window L t i = 1 then ratio5 (y i) else 1) := by
     intro i
     by_cases hi : (twoDefect L d hL).window L t i = 1
-    · rw [if_pos hi, hi]
+    · rw [ite_eq_left hi, hi]
       exact baseChannel_oneC_ratio (y i)
-    · rw [if_neg hi, mul_one]
+    · rw [ite_eq_right hi, mul_one]
       have h0 : (twoDefect L d hL).window L t i = 0 := by
         rw [twoDefect_window_apply]
         split_ifs with hc
         · exfalso
           apply hi
-          rw [twoDefect_window_apply, if_pos hc]
+          rw [twoDefect_window_apply, ite_eq_left hc]
         · rfl
       rw [h0]
   have hprod2 : (∏ i : Fin L,
@@ -689,10 +689,10 @@ theorem readChannel_twoDefect_window {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0)
             else 1 := by
       intro i
       by_cases hi : (twoDefect L d hL).window L t i = 1
-      · rw [if_pos hi,
-          if_pos ((twoDefect_window_eq_one_iff hL hdL t i).mp hi)]
-      · rw [if_neg hi,
-          if_neg (fun h => hi ((twoDefect_window_eq_one_iff hL hdL t i).mpr h))]
+      · rw [ite_eq_left hi,
+          ite_eq_left ((twoDefect_window_eq_one_iff hL hdL t i).mp hi)]
+      · rw [ite_eq_right hi,
+          ite_eq_right (fun h => hi ((twoDefect_window_eq_one_iff hL hdL t i).mpr h))]
     rw [Finset.prod_congr rfl (fun i _ => hterm i)]
     calc (∏ i : Fin L, (if i = negFin hL t ∨
             i = shiftFin hL d (negFin hL t) then ratio5 (y i) else 1))
@@ -702,14 +702,14 @@ theorem readChannel_twoDefect_window {L d : ℕ} (hL : 0 < L) (hd0 : d ≠ 0)
           symm
           apply Finset.prod_subset (Finset.subset_univ _)
           intro i _ hi
-          rw [if_neg]
+          rw [ite_eq_right]
           intro h
           rcases h with rfl | rfl <;> simp at hi
       _ = ∏ i ∈ ({negFin hL t, shiftFin hL d (negFin hL t)} : Finset (Fin L)),
             ratio5 (y i) := by
           apply Finset.prod_congr rfl
           intro i hi
-          rw [if_pos]
+          rw [ite_eq_left]
           simpa using hi
       _ = ratio5 (y (negFin hL t)) *
             ratio5 (y (shiftFin hL d (negFin hL t))) :=
@@ -744,8 +744,8 @@ theorem noisy5Law_twoDefect_start_sum {L d : ℕ} (hL : 0 < L) (y : DNARead L) :
           (1 / ((twoDefect L d hL).len : ℝ)) * readChannel (1 / 20) w y else 0 := by
     intro w
     by_cases hw : (twoDefect L d hL).window L t = w
-    · rw [if_pos hw, if_pos hw.symm]
-    · rw [if_neg hw, if_neg (fun h => hw h.symm)]
+    · rw [ite_eq_left hw, ite_eq_left hw.symm]
+    · rw [ite_eq_right hw, ite_eq_right (fun h => hw h.symm)]
       simp
   rw [Finset.sum_congr rfl (fun w _ => hterm w), Finset.sum_ite_eq']
   simp
@@ -1068,7 +1068,7 @@ theorem feasible5_full_length_log_term (L n : ℕ) (hL5 : 5 ≤ L)
       rw [Finset.sum_eq_single (hat r)]
       · simp
       · intro j _ hj
-        rw [if_neg (Ne.symm hj)]
+        rw [ite_eq_right (Ne.symm hj)]
       · intro hcon
         simp at hcon
     have hRHS : (∑ j : Fin M, tupleLikelihood (q j) n r * errorMass A Cfin r (S j)) =
@@ -1310,7 +1310,8 @@ theorem feasible5_full_length_combined (L n : ℕ) (hL : 2 ≤ L)
         have hmul2 := mul_le_mul_of_nonneg_right hle2
           (show (0 : ℝ) ≤ (L : ℝ) / Kex by positivity)
         apply le_trans _ hmul
-        convert hmul2 using 1 <;> field_simp <;> ring
+        convert hmul2 using 1
+        field_simp
       have hb4 : (1 / 100000000 : ℝ) ≤ 7 / (32 * Kex) := by
         rw [le_div_iff₀ (by positivity : (0 : ℝ) < 32 * Kex)]
         have h1 : (1 / 100000000 : ℝ) * (32 * Kex) ≤ 7 := by

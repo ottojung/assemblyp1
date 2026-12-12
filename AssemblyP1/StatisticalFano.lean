@@ -77,7 +77,7 @@ theorem entropy_le_log_card {ι : Type*} [Fintype ι]
     entropy p ≤ Real.log (Fintype.card ι) := by
   classical
   rcases isEmpty_or_nonempty ι with hι | hι
-  · haveI := hι
+  · have := hι
     simp [entropy]
   set s : Finset ι := Finset.univ.filter (fun i => p i ≠ 0) with hs
   have hmem : ∀ i ∈ s, (p i)⁻¹ ∈ Set.Ioi (0 : ℝ) := by
@@ -381,6 +381,7 @@ theorem mixture_nonneg {Q : Fin M → Ω → ℝ} (hQ : ∀ d, IsPmf (Q d)) (y :
   unfold mixture
   exact Finset.sum_nonneg (fun d _ => mul_nonneg (by positivity) ((hQ d).1 y))
 
+omit [Fintype Ω] in
 theorem mixture_pos {Q : Fin M → Ω → ℝ} (hM : 0 < M)
     (hQpos : ∀ d y, 0 < Q d y) (y : Ω) : 0 < mixture Q y := by
   unfold mixture
@@ -403,6 +404,7 @@ theorem mixture_isPmf {Q : Fin M → Ω → ℝ} (hM : 0 < M)
     (hQ : ∀ d, IsPmf (Q d)) : IsPmf (mixture Q) :=
   ⟨mixture_nonneg hQ, mixture_sum hM hQ⟩
 
+omit [Fintype Ω] in
 theorem posterior_nonneg {Q : Fin M → Ω → ℝ} (hM : 0 < M)
     (hQpos : ∀ d y, 0 < Q d y) (y : Ω) (d : Fin M) :
     0 ≤ posterior Q y d := by
@@ -410,6 +412,7 @@ theorem posterior_nonneg {Q : Fin M → Ω → ℝ} (hM : 0 < M)
   exact div_nonneg (mul_nonneg (by positivity) (hQpos d y).le)
     (mixture_pos hM hQpos y).le
 
+omit [Fintype Ω] in
 theorem posterior_sum_one {Q : Fin M → Ω → ℝ} (hM : 0 < M)
     (hQpos : ∀ d y, 0 < Q d y) (y : Ω) :
     ∑ d, posterior Q y d = 1 := by
@@ -419,6 +422,7 @@ theorem posterior_sum_one {Q : Fin M → Ω → ℝ} (hM : 0 < M)
   rw [hmix]
   exact div_self (mixture_pos hM hQpos y).ne'
 
+omit [Fintype Ω] in
 theorem posterior_isPmf {Q : Fin M → Ω → ℝ} (hM : 0 < M)
     (hQpos : ∀ d y, 0 < Q d y) (y : Ω) : IsPmf (posterior Q y) :=
   ⟨posterior_nonneg hM hQpos y, posterior_sum_one hM hQpos y⟩
