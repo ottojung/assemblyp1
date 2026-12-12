@@ -341,10 +341,11 @@ async function browserChecks(base, driverUrl) {
       const note = document.querySelector('.slidev-note')
       // Slidev omits the counter on the cover.
       const normalize = text => text.replace(/\s+/g, ' ').trim()
+      if (location.hash.split('?')[0] !== '#/presenter/' + slide) return false
       if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) return false
-      if (!note?.getClientRects().length || !note.innerText.trim()) return false
+      if (!note?.getClientRects().length) return false
       const expectedNote = new DOMParser().parseFromString(expected, 'text/html')
-      return normalize(note.textContent) === normalize(expectedNote.body.textContent)
+      return normalize(note.innerText) === normalize(expectedNote.body.textContent)
     `, [slide, notes.length, notes[slide - 1]]), 5000)
   }
 
@@ -530,12 +531,20 @@ async function browserChecks(base, driverUrl) {
         const notes = loadBiologistsNotes()
         check('deck biologists: first speaker note matches the deck source',
           Boolean(await waitForPresenterNote(1, notes)))
+
+        await key(ARROW_RIGHT)
+        check('deck biologists: presenter advance shows the second source note',
+          Boolean(await waitForPresenterNote(2, notes)))
+
         await goto(`${base}${path}#/presenter/2`, 0)
         check('deck biologists: second speaker note matches the deck source',
           Boolean(await waitForPresenterNote(2, notes)))
         await call('POST', `/session/${sid}/refresh`, {})
         check('deck biologists: presenter deep link retains its note after reload',
           Boolean(await waitForPresenterNote(2, notes)))
+        await key(ARROW_LEFT)
+        check('deck biologists: presenter back restores the first source note',
+          Boolean(await waitForPresenterNote(1, notes)))
 
         const unmatchedNotes = []
         for (let slide = 3; slide <= notes.length; slide += 1) {
