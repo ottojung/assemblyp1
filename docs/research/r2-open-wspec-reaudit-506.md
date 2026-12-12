@@ -14,6 +14,8 @@ are re-audited here; the original `research/506-s49-r2wspec-20261212` at
 considered. No Lean, no manuscript change, no milestone completion.
 **`X8'` and milestone 2 remain open.**
 
+Erratum (2026-12-12): Sec. 4.5's `(SUP)` is now known to be false as stated and `(SUP')` is open; see [r2-sup-algorithm-506.md](r2-sup-algorithm-506.md) (independently audited on `research/506-s50-supaudit-20261212`).
+
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
 directive 2026-12-08; issue #506; milestone 2; exactly `epsilon = 1/20`;
