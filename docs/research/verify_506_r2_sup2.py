@@ -155,6 +155,9 @@ def block_d(Ue, Ud, F2):
     # T4 (duplicates): M * 2^{-7L/50} * (1321/537)^2 <= 1/1024
     lhs = Fr(M) * Fr(1321, 537) ** 2 * 1024
     ok(lhs <= 2 ** (7 * L // 50), "D: duplicates endpoint")
+    # F_L capture (Lemma 7.1(3): clean distance <= 6):
+    #   m * 2^{-7L/50} * (1321/537)^6 <= 1/64
+    ok(Fr(M) * Fr(1321, 537) ** 6 * 64 <= 2 ** (7 * L // 50), "D: F_L capture endpoint")
     # T6/T5 (M2 and pruning misassignment):
     #   m h Ue^{L-d0} Ud^{d0-2} F2^2 <= 1/1000 (M2) resp. /(27L) (pruning)
     d0 = ceil_div(8 * L, 25) - 1
@@ -162,10 +165,10 @@ def block_d(Ue, Ud, F2):
     pma = Ue ** (L - d0) * Ud ** (d0 - 2) * F2 ** 2
     ok(Fr(M * H) * pma * 1000 <= 1, "D: M2 endpoint")
     ok(Fr(M * H) * pma * 1000 <= 27 * L, "D: pruning-mis endpoint")
-    # T8a (common-coordinate plurality): 4 H L 2^{-196L/15} <= 1/1000
-    ok((4 * H * L * 1000) ** 15 <= 2 ** (196 * L), "D: plurality endpoint")
-    # T8c1 (common coord, second letter > 1/10): 2 H L 2^{-5L/12} <= 1/1000
-    ok((2 * H * L * 1000) ** 12 <= 2 ** (5 * L), "D: common-second endpoint")
+    # T8a (common-coordinate plurality): 6 H L 2^{-196L/15} <= 1/1000
+    ok((6 * H * L * 1000) ** 15 <= 2 ** (196 * L), "D: plurality endpoint")
+    # T8c1 (any mean-1/60 letter > 1/10): 3 H L 2^{-5L/12} <= 1/1000
+    ok((3 * H * L * 1000) ** 12 <= 2 ** (5 * L), "D: common-second endpoint")
     # T8c2 (differing coord, minority < 1/10): 4H 2^{-1681L/270} <= 1/1000
     # (Hoeffding: 2*J*(41/180)^2 with J>=60L gives exp(-1681L/270) <= 2^{-1681L/270})
     ok((4 * H * 1000) ** 270 <= 2 ** (1681 * L), "D: differing-minority endpoint")
