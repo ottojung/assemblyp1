@@ -345,7 +345,8 @@ def block_A_B():
           'ceil(ln 100) = 5 exactly (e > 2.7183, e < 2.72)')
     check(w100 is not None and is_primitive(w100) and R1_true(w100)
           and satisfies_H(w100, ka100),
-          'explicit primitive L=100 truth with R1 and (H): H_V is not '
+          'explicit primitive L=100 truth with R1 and (H) (h=L gives the '
+          'singleton spectrum fibre, so it is in C_506): H_V is not '
           'confined to the L<=9 part at B=L ("R1 forces h > L" is false) '
           '(exact finite)')
 
