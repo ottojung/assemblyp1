@@ -106,14 +106,16 @@ through `K`. `N*(L,L,delta)` satisfies
   holds on the slice `|S| = L`. Tag 11 is **not** `(P-sound)`, even on that
   slice: verifier acceptance is not soundness (`VERIFY_u` assumes none), and
   slice `(P-sound)` is explicitly open.
-- **Map and fastest methods (§5, assembled).** The exact remaining open
-  class of `X10'` at `B = L` is formula (O): `H_10` minus the union of the
-  `SHORT` range, `H_V union H_ACAG^bal`, `NP1-home`, the pair-list classes,
-  and `A_dag`. Fastest unconditional general method proved: the exponential
-  yardstick decoder `O(nL Q_L + 4^L Q_L L)` at sharp samples (imported);
-  conditional: Theorem C under `(H-List)` (imported, repaired).
-  No `O(nL)` decoder for all of `H_10` is proved, and no general lower bound
-  is claimed.
+- **Map and fastest methods (§5, assembled).** The `O(nL)`-open class is
+  `OPEN_{O(nL)} = H_10 \ [(H_V union H_ACAG^bal) union NP1-home]`, decomposed
+  as `A_dag union SUPERLIN union RES` (not disjoint): `A_dag` is slice-only,
+  `SUPERLIN = SING union C2odd union C3neq union REFL` is decoded only at
+  `O(nL log L)` or `O(nL log L + L^9)`, and `RES` is the
+  uncovered-by-any-proved-decoder residual (the old formula (O)). Fastest
+  unconditional general method proved: the exponential yardstick decoder
+  `O(nL Q_L + 4^L Q_L L)` at sharp samples (imported); conditional:
+  Theorem C under `(H-List)` (imported, repaired). No `O(nL)` decoder for
+  all of `H_10` is proved, and no general lower bound is claimed.
 
 ## 1. Setting and imported interfaces
 
@@ -367,33 +369,56 @@ differ), as for every other `B = L` branch. []
 | unique letter, any `L` | pair read-off ([full-read-bl-decoder-fix-506.md](full-read-bl-decoder-fix-506.md) §2.2, repaired) | `O(nL log L)` | `C0 = 10^13` | no | imported (`h`-correct) |
 | count-2 odd / count-3 non-equilateral | pair-list rows (a),(b),(d) (repairs2 §2.4) | `O(nL log L)` (`+L^9` for (d)) | `C0 = 10^13` | no | imported (`h`-correct) |
 | reflection mates | pair-list row (d) (repairs2 §2.4) | `O(nL log L + L^9)` | `C0 = 10^13` | no | imported (`h`-correct) |
-| **anchor class `A_dag`, `400 <= L <= 4^9`** | **anchor align + plurality (Theorem A)** | **`O(nL)`** | **`C0 = 3x10^13`** | **slice (tag 11)** | **proved here** |
+| **anchor class `A_dag`, `400 <= L <= 4^9`** | **anchor align + plurality (Theorem A)** | **`O(nL)`** | **`C0 = 3x10^13`** | **slice (P-complete); `(P-sound)` open** | **proved here** |
 | all of `H_10` | yardstick enumerate-all-words (decoder note §8(a)) | `O(nL Q_L + 4^L Q_L L)` | sharp | no | imported (fastest unconditional general) |
 | all of `H_10` | Theorem C under `(H-List)` (decoder-fix §4) | `O(nL log L + T_A + T_sep + MnL)` | `C0(k,R) N*` | no | conditional on `(H-List)` |
 
-### 5.2 The exact remaining open class
+### 5.2 The `O(nL)`-open class and the uncovered residual
 
-With `H_10 = {S in C_506 : |S| = L}` and `L >= 400`:
+With `H_10 = {S in C_506 : |S| = L}` and `L >= 400`, let
 
 ```
-(O)  OPEN(L) = H_10 \ [ (H_V u H_ACAG^bal) u NP1-home u SING
-                        u C2odd u C3neq u REFL u A_dag ],
+COVER_{O(nL)}(L) = (H_V u H_ACAG^bal) u NP1-home,
+OPEN_{O(nL)}(L)  = H_10 \ COVER_{O(nL)}(L),
+SUPERLIN(L)      = SING u C2odd u C3neq u REFL,
+RES(L)           = H_10 \ [ COVER_{O(nL)}(L) u SUPERLIN(L) u A_dag(L) ].
 ```
 
-`SING` = {a letter of multiplicity 1}, `C2odd`/`C3neq` the pair-list
-count classes, `REFL` the reflection-mate family, `A_dag` of §2.
-`OPEN(L)` contains `U2(L)` members with no admissible anchor (e.g. words
-whose every unique 9-mer has `W > 1/20`, and all of `A_dag`-empty range
-structure), the equilateral count-3 and large-`g` count-2 cases, and every
-pair class needing `(H-List)`. `X10'` `(P-complete)` on `OPEN(L)` at `O(nL)`
-is open; `(P-sound)` outside the `G*` clause is open.
+`SING` = {a letter of multiplicity 1}, `C2odd`/`C3neq` the pair-list count
+classes, `REFL` the reflection-mate family, `A_dag` of §2. `RES(L)` is the
+**uncovered-by-any-proved-decoder residual** (the old formula (O)), not the
+exact remaining open class of `X10'`. Set algebra gives the union
+
+```
+OPEN_{O(nL)}(L) = A_dag(L) u SUPERLIN(L) u RES(L)        (not claimed disjoint)
+```
+
+which separates the pieces:
+
+- `SUPERLIN(L)` is decoded only in `O(nL log L)`, or
+  `O(nL log L + L^9)` for `REFL` (pair-list rows, `h`-correct, no verified
+  certificate). It does not close `O(nL)` `X10'`.
+- `A_dag(L)` has an `O(nL)` decoder but only a **slice** `(P-complete)`
+  certificate (tag 11); `(P-sound)` is open even on `|S| = L` (§4).
+- `NP1-home` is in `COVER_{O(nL)}` as an `O(nL)` folding row, but only
+  partially `(P-sound)`.
+- `RES(L)` contains `U2(L)` members with no admissible anchor (e.g. words
+  whose every unique 9-mer has `W > 1/20`), the equilateral count-3 and
+  large-`g` count-2 cases, and every pair class needing `(H-List)`; no
+  `O(nL)` decoder is proved on it.
+
+`X10'` at `O(nL)` is therefore open on all of `OPEN_{O(nL)}(L)` as displayed:
+`(P-complete)` is missing on `RES`, and full `(P-sound)` is missing on every
+row (including `A_dag` and the imported verified rows at their own audited
+scope). No general lower bound is claimed.
 
 ### 5.3 Fastest proved method for truths not covered
 
 Unconditional, sharp samples, every primitive truth: the yardstick decoder
 `O(nL Q_L + 4^L Q_L L)` with `Q_L <= 9*4^9 L^8` (imported decoder note
 §8(a)). Conditional on `(H-List)`: Theorem C (imported, repaired). No `O(nL)`
-method is proved on `OPEN(L)`; Theorem 6.1 of the pairlist note (one-way
+method is proved on `RES(L)`; on `OPEN_{O(nL)}(L)` the only `O(nL)` decoder is
+`A_dag`'s slice certificate. Theorem 6.1 of the pairlist note (one-way
 convolution reduction, repaired by the second run in repairs2 §2.6) is not
 a lower bound. A failed construction is not an impossibility proof.
 
