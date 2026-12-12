@@ -1,6 +1,12 @@
 # R2_open rivals at `L >= 400`: the unequal-length worst case in the adjacent same-`gcd` slice, and the `X8'` residual (#506 milestone 2)
 
-Status: **research note, partial result**, session 49, 2026-12-12, branch
+Status: **research note, partial result**; independently audited in
+[r2-open-rivals-audit-506.md](r2-open-rivals-audit-506.md) (all items pass;
+minor findings: the displayed `chi2` has `Rbar^2` where the exact identity has
+`Rbar`, the `R2_open'` threshold numeral `127` is wrong for the middle tier,
+the lcm step needs `p_S != p_T` from `nstar8-cross-length-us-506.md`
+Prop. 4.1, and one parenthetical in Reduction 6.1 swaps its two sides).
+Session 49, 2026-12-12, branch
 `research/506-s49-r2open-20261212`, based on `origin/optimal-noisy` at
 `704ed1f` (newest tip; it already contains the unequal-length low-distance
 note, its independent audit, the closure note and audit, and the tag-5
