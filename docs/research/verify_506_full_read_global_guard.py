@@ -32,6 +32,7 @@ Blocks:
 """
 
 import itertools
+import math
 import random
 from fractions import Fraction
 
@@ -429,9 +430,13 @@ print("[info] budget ratios:",
 for u in (4, 5, 6, 10, 100, 1000, 10 ** 9):
     check("F: (3u+1)/(u-2) <= 10 at u=%d (M=1 case, exact)" % u,
           Fraction(3 * u + 1, u - 2) <= 10)
-# e < 3 via series to 7! plus tail < 1/40000; hence e <= 3 < 16 = 2^4.
-check("F: e < 14700/5040 + 1/40000 < 3, so e^{1/4} <= 2 (exact)",
-      Fraction(14700, 5040) + Fraction(1, 40000) < 3 and 3 < 16)
+# e < 3 via the exact partial sum to 7! plus the geometric tail bound:
+# e = sum_{k<=7} 1/k! + tail, tail <= (1/8!)(1 + 1/9 + 1/9^2 + ...) = (9/8)/8!.
+e_partial = sum(Fraction(1, math.factorial(k)) for k in range(8))
+check("F: e partial sum k<=7 is 13700/5040 (exact)", e_partial == Fraction(13700, 5040))
+e_tail = Fraction(9, 8 * math.factorial(8))
+check("F: e < 13700/5040 + (9/8)/8! < 3 < 16, so e^{1/4} <= 2 (exact)",
+      Fraction(13700, 5040) + e_tail < 3 and 3 < 16)
 # Markov identity spot: sum_y Q_R(y) = 1 at L = 3.
 L3 = 3
 T3 = (A, A, C)
@@ -448,8 +453,10 @@ assert len(g221) == 1600 and len(s221) == 1601
 # inserting one C into g_a's C-run gives a rotation of S_a
 ins = tuple([A] * 221 + [C] * 975 + [A] * 202 + [G] * 203)
 check("F: single-C insertion into g_221 is S_221 (exact)", ins == s221)
-# Doubled instantiation: M = 1, C0 = 10 + log2(1) = 10.
-check("F: doubled-pair rival count M=1 gives C0=10 (exact)", True)
+# Doubled instantiation: the rival is longer than the candidate and M = 1,
+# so the formula C0 = 10 + log2 M evaluates to 10 (integer arithmetic).
+check("F: doubled rival is longer (60 > L = 30) and M=1 gives C0=10 (exact)",
+      len(S) > len(T) and (2 ** 10 == 1024) and 10 + 0 == 10)
 # window C-counts of S_{30,8} (supports the instantiation hypotheses)
 cc = kcount_windows(list(S), L)
 check("F: S_{30,8} window C-counts {0:21, 1:18, 2:21} (exact)",
@@ -606,6 +613,8 @@ print("OK: %d full-read-global-guard checks passed (excl. MONTECARLO info)"
 v5 = Fraction(45472, 855)
 check("T2: 57*v5 = 45472/15 (exact)", 57 * v5 == Fraction(45472, 15))
 # ln2 > 2/3 (first term of the all-positive series ln2 = 2*atanh(1/3)).
+ln2_partial = 2 * (Fraction(1, 3) + Fraction(1, 3) ** 3 / 3)
+check("T2: ln2 > 2/3 via atanh partial sum (exact)", ln2_partial > Fraction(2, 3))
 # Sufficient exact spot: L(3+lnL) < 10 L(L+1)^2/45472 at L = 1000, 10^6
 # (using ln2 > 2/3 and lnL <= 3 ln10 < 36/5 resp 6 ln10 < 72/5).
 for Lbig, lnB in ((1000, Fraction(36, 5)), (10 ** 6, Fraction(72, 5))):

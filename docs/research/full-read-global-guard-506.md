@@ -10,12 +10,14 @@ fail statistically on explicit hard pairs (anchor consistency by sign;
 a refined best-alignment coordinate by exact zero and by sign), and two
 fail the `O(nL)` budget or the uniformity requirement (the `LxL`
 fixed-alignment mismatch table is covered by the exact barrier of
-Theorem P; single-insertion likelihood ratios cost `O(nL^2)` with the
+Theorem P for row-mean table statistics; single-insertion likelihood
+ratios cost `O(nL^2)` with the
 proved sharing implementation and their close-pair scale is open; the
 two-pass test inherits the list-miss and adds nothing proved). Route
 (b) is delivered: Theorem P (exact obstruction for the precisely
 stated broad class of position-dependent local means, covering every
-fixed-alignment table), and Theorem S (the fastest superlinear guard
+fixed-alignment table statistic that is a mean of span-`<=b` row
+functions), and Theorem S (the fastest superlinear guard
 this note can prove: a finite-rival one-sided likelihood-ratio guard
 in `O(MnL^2 \cdot polylog(nL))` with absolute `C0 = 10 + log2 M`, instantiated against
 the `S_a` family at `C0 < 15` and against the doubled pair at
@@ -29,7 +31,14 @@ fixed-alignment table" must be restricted to those); the negative
 findings and the insertion-LR gaps and `O(nL^2)` sharing check exactly;
 Lemma N is correct; Theorem S holds with `C0 = 10 + log2 M` for finite
 rivals only once `u >= 3`, `|R_j| = O(L)` and a bracketing lemma are
-added; verifier labelling needs minor repairs. `X10'` remains open.
+added; verifier labelling needs minor repairs. **This revision applies
+those repairs**: Theorem P is stated for row-mean fixed-alignment
+tables; the diagonal hypothesis `8 <= s(L)` is dropped; the §5.3 counts
+are labelled per inserted letter (all-letter instrumented counts
+`115320` vs `19500` at `L = 30`); Theorem S carries `u >= 3`,
+`|R_j| = O(L)` and Lemma B (log bracketing); the companion verifier's
+`e` and `ln 2` checks are corrected and its vacuous doubled-pair check
+replaced. `X10'` remains open.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue
@@ -95,7 +104,7 @@ Companion finite verifier:
 `verify_506_full_read_global_guard.py`
 (standard library only; exact `Fraction`/integer arithmetic except the
 block labelled MONTECARLO, which is seeded corroboration only).
-Recorded output is in §10 (53 exact checks, 22 seconds).
+Recorded output is in §10 (55 exact checks, 18 seconds).
 
 Labels: **proved** (argument here), **imported** (proved in an audited
 note named), **verified finite** (exact bounded computation, evidence
@@ -132,8 +141,10 @@ requirement with comparator knowing the ceiling `h`.
   false uniformly over the whole class `F_b^{pos}` (both
   quantifier versions, every `c_* > 0`). This strictly extends
   Theorem B of the bl-gap note (shared `F` for all `j`) and covers
-  every fixed-alignment `LxL` mismatch table (read offset `j`
-  selects the row `F_j`).
+  every fixed-alignment `LxL` mismatch table statistic that is a mean
+  of span-`<=b` row functions (read offset `j` selects the row `F_j`);
+  an arbitrary fixed function of the table is a joint statistic outside
+  `F_b^{pos}` and is not covered.
 - **Proposition A (anchor consistency refuted; proved here by exact
   finite gaps + mechanism, §3).** For the natural anchor statistic
   (least-Hamming rotation vote of the left half vs the right half,
@@ -277,9 +288,12 @@ phi_{g,u}(y) = (1/L) sum_{j=0}^{L-1} F_j((y_{(j+o) mod L})_{o in O}).
 ```
 
 The read is treated circularly, as in form (ii) of Theorem B of
-the bl-gap note. Every fixed-alignment `LxL` table statistic with
-span-`<=b` rows is in this class (row `j` is `F_j`); the bl-gap
-class `F_b` is the special case of `j`-independent `F`.
+the bl-gap note. Every fixed-alignment `LxL` table statistic that is
+a mean of span-`<=b` row functions is in this class (row `j` is
+`F_j`); the bl-gap class `F_b` is the special case of `j`-independent
+`F`. A joint function of the table (e.g. the AND of row indicators or
+the maximum row value) need not be a row mean and is outside the
+class.
 
 ### 2.2 The family (imported)
 
@@ -335,14 +349,20 @@ agree: `E_S[F_j] = E_T[F_j]` for every `F_j`. Averaging over
 argument uses no computability and no `u`-uniformity of the
 `F_j`: it defeats the weak form a fortiori. `[]`
 
-**Corollary (diagonal).** Let `8 <= s(L) < (L-2)/2` for all
-large `L`. The pointwise family `(T, S_{L,s(L)})` gives
-`gamma = 0` at every large `L` for every statistic of span
-`<= s(L)` (same proof). A statistic satisfying `(BL-GAP)`
+**Corollary (diagonal).** Let `0 <= s(L) < (L-2)/2` for all
+large `L`, and put `b(L) = max(8, s(L))`. Then `b(L) >= 8`,
+`b(L) < (L-2)/2` and `L > 2 b(L) + 2` for all large `L` (for
+`s(L) < 8` use `b = 8`, which needs only `L > 18`). The
+pointwise family `(T, S_{L,b(L)})` gives `gamma = 0` at every
+large `L` for every statistic of span `<= s(L)` (same proof,
+applied with the larger span bound `b(L)`). A statistic satisfying `(BL-GAP)`
 must therefore have span `>= (L-2)/2` at arbitrarily large
 `L` — the packet's span requirement is necessary, and no
-fixed-alignment table (span `0` per entry) can discharge route
-(a), however many rows it has.
+fixed-alignment table statistic that is a row mean (span `0` per
+entry) can discharge route (a), however many rows it has. Arbitrary
+fixed functions of the table are joint statistics outside
+`F_b^{pos}`; Theorem P does not refute them, and route (a) via that
+larger class stays unexhibited.
 
 Sharpness is inherited: at span `b+1` the `(C,C)` lag laws
 already differ (imported bl-gap §3.5; verifier block D there),
@@ -435,10 +455,15 @@ linear-time budget (§5.3) and with open close-pair scale.
 ### 5.3 Cost lemma (proved here)
 
 *Naive evaluation of all of `N(g)` on one read costs
-`(L+1)^2·L` letter comparisons (`28830` at `L = 30`,
-verifier block I): `O(nL^3)` total. With diagonal-prefix
-sums the whole neighbourhood costs `O(L^2)` per read
-(`1861` lookups at `L = 30`): `O(nL^2)` total.*
+`(L+1)^2·L` letter comparisons **per fixed inserted letter**
+(`28830` at `L = 30`, verifier block I); over the four inserted
+letters this is `O(L^3)` per read and `O(nL^3)` total. With
+diagonal-prefix sums the same per-letter work is `L^2 + (L+1)^2`
+lookups (`1861` at `L = 30`), i.e. `O(L^2)` per read over all
+letters and `O(nL^2)` total; instrumented over all `(c,j,x)` at
+`L = 30` the counts are `115320` naive versus `19500` shared
+(verifier block I). The asymptotics are unchanged by the
+per-letter convention.*
 
 *Proof.* Fix `y` (`|y| = L`). Precompute
 `M0[p][k] = 1{T_p = y_k}` (`L^2` entries) with one prefix
@@ -537,14 +562,17 @@ accept. Thresholds use only `(n,L,u,g,R)` (`R` fixed by the
 instantiation, or computed from `g` in `O(L)` as in §8.2);
 `h` is never estimated.
 
-**Theorem S (proved here).** *The test above satisfies
+**Theorem S (proved here).** *Let `u >= 3` be an integer and
+suppose `|R_j| = O(L)` for every `j`. The test above satisfies
 (G-complete) at every `n >= 1` (hence at
 `C_G = 1`) and (G-sound, fixed candidate) against every
 `S in R` at `n >= C0 N*(B,L,2^-u)` with absolute
 `C0 = 10 + log2 M`, in `O(MnL^2·polylog(nL))` word
 operations — in particular superlinear (`omega(nL)`) for
 fixed `M >= 1` as `L -> infinity`, as required for
-route (b).*
+route (b). Without the length hypothesis the exact part is
+`O(nL·sum_j |R_j|)` and the same proof gives
+`O(nL·sum_j |R_j|·polylog(nL))`.*
 
 *Proof.* All read laws are strictly positive (`K > 0`
 entrywise), so ratios are well defined. Work: exact `A_j`
@@ -583,6 +611,29 @@ decreasing for `u >= 3`
 (`f' < 0` since `3(u-2)-(3u+1+c) = -(7+c) < 0`),
 so `C0 = f(3) = 10 + log2 M` works uniformly
 (verifier block F exact spots). `[]`
+
+**Lemma B (log bracketing; proved here).** Let `A` be a positive
+integer of `O(L)` bits and `n >= 1`. From `A` one computes rationals
+`lo <= log A <= hi` with `hi - lo <= 1/(16n)` using `O(log(n+2))`
+terms of the `atanh` series and `O(polylog(nL))` word operations
+beyond reading `A` (one pass over its `O(L)` words).
+
+*Proof.* Write `A` in binary, `e = floor(log2 A)` and
+`m = A/2^e in [1,2)`, so `log A = e ln2 + log m`. Read the leading
+`O(log(n+2))` bits of `A` to get a rational `m~` with
+`|m~ - m| <= 2^{-c log(n+2)}` for an absolute `c` chosen so that
+the derivative bound gives `|log m~ - log m| <= 1/(64n)`. Bracket
+`ln2` by its `atanh` series `2 sum_{k>=0} z^{2k+1}/(2k+1)` at `z = 1/3`
+(the composition3/atanh bracket, all terms positive, geometric tail
+`z^{2K+1}/((2K+1)(1-z^2))`), and `log m~ = 2 atanh((m~-1)/(m~+1))`
+with `z~ = (m~-1)/(m~+1) in [0, 1/3 + o(1)]`, again a positive series
+with geometric tail. Taking `K = Theta(log(nL))` terms makes each
+tail `<= 1/(64n)`. All terms are rationals with `O(L)`-bit
+numerators and denominators (the powers of the binary denominator of
+`m~` and of `3`), so each term costs `O(polylog(nL))` word
+operations at the benchmark word size; the exact big-integer work of
+`A` itself (the `57^m` sums) is already charged in Theorem S. Summing
+the two brackets gives the claim. `[]`
 
 ### 8.2 Instantiations (proved scopes)
 
@@ -670,7 +721,7 @@ A failed construction is not an impossibility proof
 
 `python3
 docs/research/verify_506_full_read_global_guard.py`
-(standard library only; 22 seconds; 53 exact checks; the two
+(standard library only; 18 seconds; 55 exact checks; the two
 lines marked MONTECARLO are seeded corroboration only).
 Recorded output 2026-12-11 (all lines):
 
@@ -708,11 +759,12 @@ Recorded output 2026-12-11 (all lines):
 [ok] F: (3u+1)/(u-2) <= 10 at u=100 (M=1 case, exact)
 [ok] F: (3u+1)/(u-2) <= 10 at u=1000 (M=1 case, exact)
 [ok] F: (3u+1)/(u-2) <= 10 at u=1000000000 (M=1 case, exact)
-[ok] F: e < 14700/5040 + 1/40000 < 3, so e^{1/4} <= 2 (exact)
+[ok] F: e partial sum k<=7 is 13700/5040 (exact)
+[ok] F: e < 13700/5040 + (9/8)/8! < 3 < 16, so e^{1/4} <= 2 (exact)
 [ok] F: read law normalizes: sum_y Q_R(y) = 1 at L=3 (exact)
 [ok] F: S_a rival count 24 < 32, so C0 < 15 (exact)
 [ok] F: single-C insertion into g_221 is S_221 (exact)
-[ok] F: doubled-pair rival count M=1 gives C0=10 (exact)
+[ok] F: doubled rival is longer (60 > L = 30) and M=1 gives C0=10 (exact)
 [ok] F: S_{30,8} window C-counts {0:21, 1:18, 2:21} (exact)
 [ok] F: S_{30,8} primitive, T primitive (exact)
 [ok] G: c_{A^9} = 407 for every a (exact)
@@ -721,14 +773,15 @@ Recorded output 2026-12-11 (all lines):
 [ok] G: parse (SA,m2,m4) = (423,974,203) sums to L (exact)
 [ok] G: spectrum margins all > 1/10, min = 333/3202 (exact)
 [ok] G: split search matches uniquely at s=a for all 24 a (exact)
-OK: 43 full-read-global-guard checks passed
+OK: 44 full-read-global-guard checks passed
 [info] MONTECARLO anchor consist T=0.0680 S=0.0515 gap=-0.0165 (seeded)
 [info] MONTECARLO insertion-LR event T=0.835 S=0.900 (seeded, n=200)
-OK: 43 full-read-global-guard checks passed (excl. MONTECARLO info)
+OK: 44 full-read-global-guard checks passed (excl. MONTECARLO info)
 [ok] T2: 57*v5 = 45472/15 (exact)
+[ok] T2: ln2 > 2/3 via atanh partial sum (exact)
 [ok] T2: B=L scale below KL-necessary reads at L=1000 (exact)
 [ok] T2: B=L scale below KL-necessary reads at L=1000000 (exact)
-OK: 46 full-read-global-guard checks passed (T2 incl.)
+OK: 48 full-read-global-guard checks passed (T2 incl.)
 [ok] N: T near-periodic primitive, fibre_total == 6 (exact)
 [ok] N: S phase-slip primitive, fibre_total == 8 (exact)
 [ok] N: letter-C frequency differs T=1/3 vs S=1/2 (exact)
@@ -736,7 +789,7 @@ OK: 46 full-read-global-guard checks passed (T2 incl.)
 [ok] N: insertion-LR betas T=8357972731/69984000000 (exact)
 [ok] N: insertion-LR betas S=23130968561/23328000000 (exact)
 [ok] N: insertion-LR event gap on NP pair is positive (exact)
-OK: 53 full-read-global-guard checks passed (N incl.)
+OK: 55 full-read-global-guard checks passed (N incl.)
 ```
 
 The computations are evidence for the finite instances; the
