@@ -22,6 +22,14 @@ the audited dense branch
 states exactly why, and why the dense-prefix certificate does not.
 No Lean formalization, no manuscript change, no milestone-2
 completion (only `X6'` is discharged here; `X7'`-`X10'` are untouched).
+Independent audit (`dense-long-read-sound-audit-506.md`, `cd48a4b`):
+imports, Theorem 6.1 `(P-complete)` with `C0 = 2^42`, work and honesty
+PASS; Theorem 5.1 `(P-sound)` and the `F*` comparison PASS with repairs
+(separate dyadic mesh exponent `a0 = ceil(log2(10^4 n2 D))`; state
+`N* >= 1`; make the `B = L` singleton case of `#553` explicit; pass `c`
+sparsely so `VERIFY_u` is `O(nL)` on every input; the work-divergence
+witness and Remark 8.2's reason are imprecise as written). No fatal
+error; `X6'` holds at every `L` modulo these repairs.
 
 ## 0. Verdicts
 
