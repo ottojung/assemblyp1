@@ -308,10 +308,13 @@ def main():
     check(g == 1 and lcm == h1 * h2, "lcm")
     dG = Fraction(1, h1) - Fraction(1, h2)
     check(dG == Fraction(1, lcm), "G-frequency quantum = 1/lcm")
-    d1 = (Fraction(2, h1) - Fraction(2, h2)) + dG  # C and G deltas (signed l1)
-    check(abs(Fraction(2, h1) - Fraction(2, h2)) + abs(Fraction(1, h1) - Fraction(1, h2))
-          + abs(Fraction(1, h1) - Fraction(1, h2))
-          == Fraction(4, lcm), "letter l1 = 4/lcm")
+    dA = Fraction(2 * L - 4, h1) - Fraction(2 * L - 3, h2)
+    dC = Fraction(2, h1) - Fraction(2, h2)
+    dG = Fraction(1, h1) - Fraction(1, h2)
+    check(abs(dA) == Fraction(4, lcm)
+          and abs(dC) + abs(dG) + abs(dG) == Fraction(4, lcm)
+          and abs(dA) + abs(dC) + abs(dG) + abs(dG) == Fraction(8, lcm),
+          "letter l1 = 8/lcm (A 4/lcm + C+G+T 4/lcm)")
 
     # ---------------- H: proportional two-block pair ----------------
     # S = A^L C^L (h = 2L); T = A^L C^L A^{L-1} C^{L-1} (h' = 4L-2).
