@@ -14,6 +14,7 @@ import AssemblyP1.Noisy5BLUniqueness
 import AssemblyP1.Noisy5BLMoments
 import AssemblyP1.Noisy5BLFourier
 import AssemblyP1.Noisy5BLPhase
+import AssemblyP1.Noisy5BLSupport
 import AssemblyP1.Noisy5BLDecoder
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
@@ -1491,6 +1492,11 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLPhase.Four_mul_stdAddChar
 #print axioms AssemblyP1.Noisy5BLPhase.zword_eq_of_Four_character
 #print axioms AssemblyP1.Noisy5BLPhase.isRot_of_Four_character
+#print axioms AssemblyP1.Noisy5BLSupport.stdAddChar_eq_omega_pow
+#print axioms AssemblyP1.Noisy5BLSupport.omega_primitive
+#print axioms AssemblyP1.Noisy5BLSupport.aeval_pow_of_coprime
+#print axioms AssemblyP1.Noisy5BLSupport.Four_eq_eval
+#print axioms AssemblyP1.Noisy5BLSupport.Four_eq_zero_iff_unit_mul
 #print axioms AssemblyP1.Noisy5BLDecoder.card_Q0_le
 #print axioms AssemblyP1.Noisy5BLDecoder.simultaneous_success_of_query0
 #print axioms AssemblyP1.Noisy5BLDecoder.goodEvent_imp_matches

@@ -173,7 +173,7 @@ theorem Dcount_eq_DcountW (hL : 0 < L) (w : Fin L → DNA) {r : ℕ}
 /-! ## Correctness on the simultaneous-success event -/
 
 /-- On the good event, the truth matches the observed averages. -/
-theorem goodEvent_imp_matches (S : DNAGenome) (hn : 0 < n)
+theorem goodEvent_imp_matches (S : DNAGenome) (n : ℕ) (hn : 0 < n)
     (R : Fin n → DNARead S.len)
     (hgood : ∀ q : Q0 S.len S.len_pos,
       GoodEvent S n (queryOf0 S.len S.len_pos q) R) :
@@ -247,7 +247,7 @@ theorem nat_eq_of_abs_sub_lt_one (m k : ℕ) (h : |(m : ℝ) - (k : ℝ)| < 1) :
 
 /-- Every matching word has the truth's one-hot counts at every normalized
 query. -/
-theorem matches_imp_counts (S : DNAGenome) (hn : 0 < n)
+theorem matches_imp_counts (S : DNAGenome) (n : ℕ) (hn : 0 < n)
     (R : Fin n → DNARead S.len)
     (hgood : ∀ q : Q0 S.len S.len_pos,
       GoodEvent S n (queryOf0 S.len S.len_pos q) R)
@@ -257,7 +257,7 @@ theorem matches_imp_counts (S : DNAGenome) (hn : 0 < n)
       DcountW S.sym (queryOf0 S.len S.len_pos q).c (queryOf0 S.len S.len_pos q).t := by
   intro q
   have h1 := hw q
-  have h2 := goodEvent_imp_matches S hn R hgood q
+  have h2 := goodEvent_imp_matches S n hn R hgood q
   have h3 : |(DcountW w (queryOf0 S.len S.len_pos q).c
         (queryOf0 S.len S.len_pos q).t : ℝ) -
         (DcountW S.sym (queryOf0 S.len S.len_pos q).c
@@ -320,12 +320,12 @@ theorem isRot_estimator_of_good (S : DNAGenome) (huniq : UniqueProfile S.len S.l
       GoodEvent S n (queryOf0 S.len S.len_pos q) R) :
     IsRot S.len_pos (estimatorWord S.len_pos n R) S.sym := by
   have hex : ∃ w : Fin S.len → DNA, Matches S.len_pos n R w :=
-    ⟨S.sym, goodEvent_imp_matches S hn R hgood⟩
+    ⟨S.sym, goodEvent_imp_matches S n hn R hgood⟩
   have hm : Matches S.len_pos n R (estimatorWord S.len_pos n R) := by
     unfold estimatorWord
     rw [dite_eq_left hex]
     exact Classical.choose_spec hex
-  have hq := matches_imp_counts S hn R hgood hm
+  have hq := matches_imp_counts S n hn R hgood hm
   have hp : ProfileEq S.sym (estimatorWord S.len_pos n R) :=
     profileEq_of_profileEq0 S.len_pos
       ((queryProfileEq0_iff_profileEq0 S.len_pos _ _).mp (fun q => (hq q).symm))

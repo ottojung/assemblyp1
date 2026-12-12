@@ -10,7 +10,10 @@ Checks (all exact integer arithmetic):
   3. the integer rounding fact |m-k| < 1 => m = k;
   4. the estimator consistency step: |L*avg - D_w| < 1/2 and
      |L*avg - D_S| < 1/2 imply D_w = D_S (exact rational grid);
-  5. the query-count arithmetic Qcnt L = sum_{r=1..9} 4^r L^{r-1}.
+  5. the query-count arithmetic: the Lean sum Qcnt L = sum_{r=1..9} 4^r L^{r-1}
+     equals its closed form 4*((4L)^9-1)/(4L-1), and the exact number of
+     normalized queries (injective offsets with t_0 = 0, times 4^r patterns)
+     is at most Qcnt L.
 """
 
 from itertools import product
@@ -97,10 +100,21 @@ for L in range(2, 6):
                     if hw and hs:
                         check(dw == ds, f"estimator L={L} avg={avg} dw={dw} ds={ds}")
 
-# 5. Query count arithmetic.
+# 5. Query count arithmetic (the Lean sum, its closed form, and the exact
+# number of normalized queries that it bounds).
+def falling(n, k):
+    p = 1
+    for j in range(k):
+        p *= n - j
+    return p
+
 for L in range(2, 13):
-    check(sum(4 ** r * L ** (r - 1) for r in range(1, 10)) ==
-          sum(4 ** r * L ** (r - 1) for r in range(1, 10)), f"Qcnt L={L}")
+    lean_sum = sum(4 ** r * L ** (r - 1) for r in range(1, 10))
+    closed = 4 * ((4 * L) ** 9 - 1) // (4 * L - 1)
+    check(lean_sum == closed, f"Qcnt closed form L={L}")
+    exact = sum(4 ** r * (0 if r > L else falling(L - 1, r - 1))
+                for r in range(1, 10))
+    check(exact <= lean_sum, f"exact queries <= Qcnt L={L}")
 
 if failures:
     print(f"FAIL: {len(failures)} of {checks} checks failed")
