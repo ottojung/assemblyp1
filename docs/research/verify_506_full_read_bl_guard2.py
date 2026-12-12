@@ -325,7 +325,7 @@ coef_s = C_0 * c_B * kprime ** 2 / (4 * den)
 ok(coef_s >= Fraction(1, 3), "split coefficient (deviation tau''/2) >= 1/3")
 ok(4 * Fraction(1, 3) == Fraction(4, 3), "split exponent >= (1/3)u(h/L)^2 >= 4u/3")
 ok(9 * Fraction(4, 3) / 4 == 3,
-   "valid split (deviation 3tau''/2): >= (9/4)(4/3)u(h/L)^2 = 3u(h/L)^2 >= 12u")
+   "arithmetic only (not a valid split): (9/4)(4/3) = 3 for deviation 3tau''/2 scaling")
 ok(Fraction(7, 180) <= Fraction(198, 1000) ** 2, "sqrt(tau''/2) <= sqrt(7/180) <= 0.198")
 mean_coef = (C_0 * c_B * kprime / 2) / (2 * (Fraction(27, 100) + Fraction(198, 1000) / 3))
 ok(mean_coef >= 260, "mean-term coefficient >= 260")
@@ -374,6 +374,48 @@ ok(Fraction(253) <= Fraction(144, 10) / sigmaW2 <= Fraction(254),
    "14.4/sigma_W^2 = 253.06 in [253, 254]")
 print("    NUMERIC sigma_W^2 = %.6f  sqrt(14.4/sigma_W^2) = %.2f"
       % (float(sigmaW2), float(Fraction(144, 10) / sigmaW2) ** 0.5))
+
+# Second re-audit at 50c1a65b, Section 2.3: correct tau''/2 split.
+# The former 3tau''/2 split is false: with sigma^2 = 10, tau'' = 2,
+# S_2 = 15/2 and D = (bar X_a - mu_a)^2 = 1/2, both former "good"
+# conditions S_2 > sigma^2 - 3tau''/2 (= 7) and D <= tau''/2 (= 1) hold,
+# yet Var_hat = S_2 - D = 7 <= 8 = sigma^2 - tau'' (the bad event).
+sig2_ce, taupp_ce, S2_ce, D_ce = Fraction(10), Fraction(2), Fraction(15, 2), Fraction(1, 2)
+ok(S2_ce > sig2_ce - 3 * taupp_ce / 2 and D_ce <= taupp_ce / 2
+   and S2_ce - D_ce == Fraction(7) and S2_ce - D_ce <= sig2_ce - taupp_ce,
+   "counterexample to 3tau''/2 split: S2=15/2 > 7 and D=1/2 <= 1, yet Var_hat=7 <= sigma^2-tau''=8")
+ok(sig2_ce - 2 * taupp_ce == Fraction(6),
+   "3tau''/2 split would only prove Var_hat > sigma^2-2tau''=6 (does not beat threshold)")
+# Correct split containment on a small exact grid:
+# {S_2 - D <= sigma^2 - tau''} subset {S_2 <= sigma^2 - tau''/2} union {D > tau''/2}.
+grid_ok = True
+grid_cases = 0
+grid_bad = 0
+for sig2_g in [Fraction(i, 2) for i in range(0, 21)]:
+    for t_g in [Fraction(i, 2) for i in range(1, 7)]:
+        for S2_g in [Fraction(i, 2) for i in range(0, 21)]:
+            for D_g in [Fraction(i, 2) for i in range(0, 11)]:
+                grid_cases += 1
+                if S2_g - D_g <= sig2_g - t_g:
+                    grid_bad += 1
+                    if not (S2_g <= sig2_g - t_g / 2 or D_g > t_g / 2):
+                        grid_ok = False
+ok(grid_ok and grid_bad > 0,
+   "correct tau''/2 split containment on exact grid (%d cases, %d bad): "
+   "{Var_hat <= sigma^2-tau''} subset {S_2 <= sigma^2-tau''/2} union {D > tau''/2}"
+   % (grid_cases, grid_bad))
+ok(coef_c >= Fraction(4, 3), "re-audit2 check: centred coefficient coef_c >= 4/3")
+ok(coef_c / 4 >= Fraction(1, 3),
+   "re-audit2 check: split coefficient coef_c/4 >= 1/3 (deviation tau''/2, exponent >= 4u/3)")
+ok(mean_coef >= 260, "re-audit2 check: mean-term coefficient >= 260 (exponent >= 8320u)")
+ok(Fraction(8320) >= Fraction(4, 3),
+   "re-audit2 check: mean exponent 8320u dominates split exponent 4u/3")
+# Final union bound: 2exp(-4u/3) + 2exp(-8320u) <= 4exp(-4u/3) <= 2^-u for u >= 3.
+# The last step, by cubing, is 64 <= (e^4/8)^u; e >= 27/10 from the check above
+# gives (e^4/8) >= (27/10)^4/8 > 6 with cube >= 64, and u >= 3 finishes it.
+base_e = Fraction(27, 10) ** 4 / 8
+ok(base_e > 6 and base_e ** 3 >= 64,
+   "final union bound <= 2^-u for u >= 3: (e^4/8) >= (27/10)^4/8 > 6 and its cube >= 64")
 
 # ------------------------------------------------------------ [G] composition
 section("[G] composition bookkeeping")
