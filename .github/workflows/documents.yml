@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  PAPER_EDITION: ${{ startsWith(github.ref, 'refs/tags/paper-v') && github.ref_name || 'Development revision' }}
+
 concurrency:
   group: documents-${{ github.workflow }}-${{ github.ref }}
   # A Release update and its corresponding Pages deployment must finish
@@ -111,7 +114,8 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y poppler-utils
           fi
-          python3 paper/verify-proof-links.py paper/lean-proof-links.tex paper/main.pdf
+          python3 paper/verify-proof-links.py paper/lean-proof-links.tex paper/main.pdf \
+            --expected-edition "$PAPER_EDITION"
 
       - name: Record the source revision and verified document checksums
         shell: bash
@@ -120,9 +124,9 @@ jobs:
           pdf_checksum="$(sha256sum < paper/main.pdf)"
           source_checksum="$(sha256sum < paper/assemblyp1-arxiv-source.zip)"
           pdftex_version="$(paper/.guix-profile/bin/pdflatex --version | sed -n '1p')"
-          jq -n --arg commit "$GITHUB_SHA" --argjson epoch "$SOURCE_DATE_EPOCH" \
+          jq -n --arg commit "$GITHUB_SHA" --arg edition "$PAPER_EDITION" --argjson epoch "$SOURCE_DATE_EPOCH" \
             --arg pdftex "$pdftex_version" --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" \
-            '{commit: $commit, source_date_epoch: $epoch, pdftex_version: $pdftex,
+            '{commit: $commit, edition: $edition, source_date_epoch: $epoch, pdftex_version: $pdftex,
               sha256: $pdf, source_zip_sha256: $source}' \
             > paper/assemblyp1-white-paper.json
 
@@ -202,13 +206,13 @@ jobs:
           pdf_checksum="$(sha256sum < downloaded-paper/main.pdf)"
           source_checksum="$(sha256sum < downloaded-paper/assemblyp1-arxiv-source.zip)"
           source_epoch="$(git show -s --format=%ct HEAD)"
-          if ! jq -es --arg commit "$GITHUB_SHA" --argjson epoch "$source_epoch" \
+          if ! jq -es --arg commit "$GITHUB_SHA" --arg edition "$PAPER_EDITION" --argjson epoch "$source_epoch" \
             --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" \
-            'length == 1 and (.[0] | .commit == $commit and .source_date_epoch == $epoch
+            'length == 1 and (.[0] | .commit == $commit and .edition == $edition and .source_date_epoch == $epoch
               and (.pdftex_version | strings | startswith("pdfTeX "))
               and .sha256 == $pdf and .source_zip_sha256 == $source)' \
             downloaded-paper/assemblyp1-white-paper.json >/dev/null; then
-            echo 'Release build record must match the source commit, build timestamp, PDF, and LaTeX ZIP and identify pdfTeX.' >&2
+            echo 'Release build record must match the source commit, edition, build timestamp, PDF, and LaTeX ZIP and identify pdfTeX.' >&2
             exit 1
           fi
 
