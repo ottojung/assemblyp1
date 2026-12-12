@@ -321,6 +321,10 @@ def main():
     # ratio >= Coeff * a^3/(a+1)^2 * (u+10)/u,  Coeff=40000*2*52500/(5*2^40*M0^2)
     Coeff = Fr(40000 * 2 * 52500, 5 * 2 ** 40 * M0 * M0)
     assert Coeff * (A1 - 2) > 1, (Coeff, float(Coeff * (A1 - 2)))
+    # letter component: n_letter_acc/(C02*Nlo) = Cltr * a^3/(a+1)^2,
+    # Cltr = 49*50625*52500*M0/(4*13328^2*5*2^40); a^3/(a+1)^2 >= a-2
+    Cltr = Fr(49 * 50625 * 52500 * M0, 4 * 13328 ** 2 * 5 * 2 ** 40)
+    assert Cltr * (A1 - 2) > 1, float(Cltr * (A1 - 2))
     # a^3/(a+1)^2 >= a-2 for a>=2  [a^3-(a-2)(a+1)^2 = 3a+2 >= 0]
     ok(f"[C] straddle (lower): C02*N*_lo < n_thr_min for all a>=A1, all u>=3 "
        f"(coeff*(A1-2)={float(Coeff * (A1 - 2)):.4f}>1; exact)")
@@ -398,7 +402,7 @@ def main():
     assert Fr(100 * 20, 69 * 29) < 1           # 2000 < 2001
     assert Fr(121, 1000) ** 2 >= Fr(10000 * 29, 20 * 10 ** 6)
     # UM: sigma^2 <= 1/(20L) for L>=980; tau1<=3/(40L) from gate; exponent>=1706u'
-    assert Fr(19, 400) + Fr(17, 980 * 980) <= Fr(1, 20)
+    assert Fr(19, 400) + Fr(34, 980 * 980) <= Fr(1, 20)
     assert 10 ** 6 * 9 >= 256 * 1600           # gate9 implies tau1<=3/(40L)
     assert Fr(256 * 20, 3) >= 1706
     # lag: tau_lag<=1/500 above gate2 (n>=10^7*L*u, L>=18)
@@ -412,6 +416,9 @@ def main():
     # via N_rej <= 40000*(5a+2)*M0*a*(a+1)^2*(u+12) and
     # 7(B+1)/5+7u/10 = (7/10)(u+2B+2) >= (7/10)(u+12) for B>=5.
     Cup = Fr(5 * 2 ** 40 * 225 * 7 * M0 ** 3, 98 * 10 * 40000)
+    # ratio C02*N*_hi/N_rej >= Cup * (a+1)^2/((5a+2)*a) >= Cup/7 for all a>=1, u>=3
+    # [(a+1)^2>=a^2; 5a+2<=7a for a>=1; (u+12) cancels]
+    assert Cup / 7 > 1
     # ratio >= Cup * (a+1)^2/((5a+2)*a) * [490^4/490^4 folded]; check >=1 at A1
     # using (a+1)^2>=a^2 and (5a+2)<=7a (a>=1): ratio >= Cup*M0^3/(490*7) form below.
     # Direct exact check: C02 * 225*B^4*(7/10)*(u+12)/98  vs  40000*(5a+2)*M0*a*(a+1)^2*(u+12)
