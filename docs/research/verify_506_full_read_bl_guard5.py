@@ -41,6 +41,7 @@ q1, q2 = 20, 37
 assert QSTR[q1] == 'A' and QSTR[q2] == 'C'
 Pl = list(QSTR); Pl[q1] = 'C'; Pl[q2] = 'A'; PSTR = ''.join(Pl)
 assert q1 >= 9 and q2 - q1 == 17 and M0 - q2 >= 9 and M0 - (q2 - q1) == 473
+assert PSTR[:8] == QSTR[:8]  # common length-8 prefix: boundary windows next-block-free
 
 def occ_list(word, pat):
     return [i for i in range(len(word) - len(pat) + 1) if word[i:i + len(pat)] == pat]
