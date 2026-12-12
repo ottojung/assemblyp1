@@ -418,6 +418,69 @@ def check_full_read_wrapper():
     return checks + 5
 
 
+def check_failed_overlap_lag_test():
+    alternating = "AC" * 200 + "A"
+    examples = (
+        ("AC" + "A" * 398, 3, 1),
+        (alternating[-2:] + alternating[:-2], 4, 2),
+    )
+    checks = 0
+    for candidate, degree, failed_shift in examples:
+        length = len(candidate)
+        marker = candidate[:degree]
+        offsets = tuple(range(degree))
+        assert window_spectrum(candidate, degree)[marker] == 1
+        assert eligible(candidate, length, offsets, marker) is None
+        prefix_length = degree - failed_shift
+        assert all(
+            candidate[j] == candidate[(j + failed_shift) % length]
+            for j in range(prefix_length, length)
+        )
+        suffix = candidate[prefix_length:degree]
+        lag = next(
+            t for t in range(1, len(suffix) + 1)
+            if len(suffix) % t == 0 and suffix == suffix[:t] * (len(suffix) // t)
+        )
+        motif = suffix[:lag]
+        short = length - lag
+        long = length + lag
+        truth = "".join(
+            candidate[:prefix_length]
+            + (motif * length)[:gap - prefix_length]
+            for gap in (short, long)
+        )
+        starts = [
+            j for j in range(len(truth))
+            if local_word(truth, j, offsets) == marker
+        ]
+        assert starts == [0, short]
+        neighborhood = range(-(length - degree), length)
+        expected = local_word(candidate, 0, neighborhood)
+        assert all(local_word(truth, start, neighborhood) == expected for start in starts)
+        assert lag_mismatch(truth, failed_shift) == 2 * lag_mismatch(candidate, failed_shift)
+
+        phases = [
+            j for j in range(length)
+            if candidate[j] != candidate[(j + lag) % length]
+        ]
+        first, last = min(phases), max(phases)
+        distance = short - (last - first)
+        assert 0 < lag < distance < distance + lag < length
+
+        def pair_count(word):
+            return sum(
+                word[j] != word[(j + lag) % len(word)]
+                and word[(j + distance) % len(word)]
+                != word[(j + distance + lag) % len(word)]
+                for j in range(len(word))
+            )
+
+        assert pair_count(candidate) == 0
+        assert pair_count(truth) >= 1
+        checks += 1
+    return checks
+
+
 def main():
     print(f"Exact noisy marker checks: {check_noisy_moments()}")
     print(f"Exact noisy endpoint checks: {check_endpoint_inverse()}")
@@ -427,6 +490,7 @@ def main():
     print(f"Periodic backgrounds (accepted, rejected, unequal gaps): {check_periodic_background()}")
     print(f"Examples outside the scheduled coverage: {check_coverage_examples()}")
     print(f"Full-read wrapper arithmetic and witnesses: {check_full_read_wrapper()}")
+    print(f"Failed-overlap lag witnesses: {check_failed_overlap_lag_test()}")
 
 
 if __name__ == "__main__":
