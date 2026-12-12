@@ -104,19 +104,19 @@ follow from `R >= g`. The proof as written establishes only
 
 ### 1.3 Counterexample (exact)
 
-Take `L = 400`, `S = A C^400` (`h = 401`), `g = 1`, `R = 400 >= g`, and
-`T = C^400`. For `c = C^9` the exact mixture is
+Take `S = A^R C^c`, `g = 1`, and `T = A^{R-1} C^c` (delete one `A` from the
+`A`-run, so `R >= g`). For the `9`-mer `A^9`:
 
 ```
-E[Dhat_{C^9}] = (400 + 400*391)/401 = 391 + 9/401,
-D_{C^9}(T) = 400,      deviation = 9*400/401 = 3600/401 = 8.977...,
-2(g+8)^2/h = 162/401 = 0.4039....
+E[Dhat_{A^9}] = R - (9R+8c)/h,    D_{A^9}(T) = R-9,
+deviation = c/h,                 2(g+8)^2/h = 162/h.
 ```
 
-So Theorem 2.2 is false. At `L = 1000` the same word has deviation
-`9000/1001 > 162/1001`, and `8(g+8)^2 = 648 <= 1001 = h`, so Theorem 2.3's
-hypothesis holds while the mixture rounds to `991` at `C^9`, not to
-`D_{C^9}(T) = 1000`: Theorem 2.3 is false as well.
+With `(R,c) = (200,200)`, `h = 400`: deviation `1/2 > 81/200`. With
+`(R,c) = (100,600)`, `h = 700`: deviation `6/7 > 81/350`, and
+`8(g+8)^2 = 648 <= 700 = h`, so Theorem 2.3's hypothesis holds while the
+mixture rounds to `92` at `A^9`, not to `D_{A^9}(T) = 91`: Theorem 2.3 is
+false as well.
 
 The note's *own* ACAG witness is a further counterexample to the stated
 Theorem 2.2: its maximum deviation is `0.24984 > 2*81/1601 = 0.10119`
@@ -170,8 +170,8 @@ confirmed.**
 
 Step 4 of the proof says "The spectrum estimate is exact apart from
 probability `<= 1/32` by Theorem 2.3 (the margin is `0.2502 >= 1/4`)". By
-Section 1, Theorem 2.3 is false at this witness (`R = 1001`, not `h-O(1)`),
-so the citation is invalid. The conclusion is nevertheless true:
+Section 1, Theorem 2.3 is false as stated and its proof does not apply to
+this witness (`R = 1001`, not `h-O(1)`), so the citation is invalid. The conclusion is nevertheless true:
 Chebyshev with the exact margin gives
 `2^18 L^2 alpha^18/(n0 * 0.25016^2) = 0.031211 <= 1/32`, and independently the
 blocks branch's imported front end at exponent `u+2 = 5` gives error
@@ -187,7 +187,7 @@ it is not constant: the read is `S` minus one letter, and
 `Var(E[T|R])` is up to `0.2344` at the computed lags (exact). The correct
 conclusion is `Var(T) <= 3L alpha^4 + Var(E[T|R])`; the extra term is
 harmless (even the crude bound `Var(E[T|R]) <= L^2` leaves a Bernstein
-exponent about `19` at `n >= n0`, far above `ln(34*32)`).
+exponent above `19` at `n >= 24000 L(3+ln L)`, far above `ln(34*32)`).
 
 Second, the note uses a deviation of `1/2`. But two of the pair means have
 fractional part `0.62523`, so the rounding margin is `0.12523 < 1/2`: a
@@ -263,7 +263,7 @@ emits `T`; it states the exact missing step. **No overclaim.**
 Tag 6: **OPEN** is consistent with `near-periodic-final-506.md`, which proves
 `(P-complete)` on `H_q` only within its audited range and leaves `(P-sound)`
 outside `H_q` unproved. The guard note omits the audited range caveat
-`(P-complete)` holds for `s <= 16L-3`); non-blocking.
+(`(P-complete)` holds for `s <= 16L-3`); non-blocking.
 
 `(GUARD)`: the statement quoted in Section 4.1 is verbatim the strong form of
 `full-read-length-guard-506.md` Section 6.1, and the verdict **OPEN** with
@@ -321,7 +321,7 @@ numbers: anchor margins and vote mean, ACAG parse `(200,200,1200)`, mixture
 margin `0.24984`, unique split `1000` with competitor distance `4`, flat
 profile `372.148 .. 388.428`, `h = 2L` spectrum equality, composition
 bookkeeping, and it records the Theorem 2.2/2.3 counterexample
-`S = A C^L`.
+`S = A^R C^c` (deviation `c/h`).
 
 ### 5.3 Merge
 
@@ -372,9 +372,9 @@ merge commits in range.
 [ok] Theorem 2.3 range at h=1601: 8(g+8)^2 <= h iff g <= 6 (got 6)
 [ok] Theorem 2.3 range at h=401 (L=400) is empty
 [ok] Corollary 2.4 parenthetical g <= sqrt(h)/3 gives 8(g+8)^2 <= h only for h >= 156537 (it fails at h = 401)
-[ok] Theorem 2.2 is FALSE as stated: L=400, S=A C^L, R=L, g=1: |E[Dhat_{C^9}]-D_{C^9}(T)| = 3600/401 > 162/401 = 2(g+8)^2/h
-[ok] Theorem 2.2 is FALSE as stated: L=1000, S=A C^L, R=L, g=1: |E[Dhat_{C^9}]-D_{C^9}(T)| = 9000/1001 > 162/1001 = 2(g+8)^2/h
-[ok] Theorem 2.3 is FALSE as stated: L=1000, S=A C^L, g=1 satisfies 8(g+8)^2 <= h, but the mixture rounds to 991 at C^9, not D_{C^9}(T) = 1000
+[ok] Theorem 2.2 is FALSE as stated: h=400, S=A^200 C^200, R=200, g=1: |E[Dhat_{A^9}]-D_{A^9}(T)| = 1/2 > 81/200 = 2(g+8)^2/h
+[ok] Theorem 2.2 is FALSE as stated: h=700, S=A^100 C^600, R=100, g=1: |E[Dhat_{A^9}]-D_{A^9}(T)| = 6/7 > 81/350 = 2(g+8)^2/h
+[ok] Theorem 2.3 is FALSE as stated: h=700, S=A^100 C^600, g=1 satisfies 8(g+8)^2 <= h, but the mixture rounds to 92 at A^9, not D_{A^9}(T) = 91
 [ok] repaired Theorem 2.2 (run R >= h-9) holds on the anchor word for g=1..12
 [ok] Theorem 2.2 is FALSE on the note's ACAG witness: max deviation 0.24984 > 0.10119
 [ok] ACAG direct mixture rounds to D(T) (max frac dist 0.2498)
@@ -453,7 +453,7 @@ all-parameter statements are the re-derivations in Sections 1-4.
 
 | # | Finding | Severity |
 |---|---|---|
-| F1 | Theorem 2.2 is false for `R = 1` (counterexample `S = A C^L`, `g = 1`, `T = C^L`: deviation `9L/(L+1) > 2(g+8)^2/h`), and Theorem 2.3 is false as stated (`L = 1000` rounds to `991`, not `1000`, at `C^9`). The proof needs `R >= h-9`; with that repair both hold. | blocking for the stated theorems; repaired form passes |
+| F1 | Theorem 2.2 is false with `R = 200`, `h = 400` (counterexample `S = A^200 C^200`, `g = 1`, `T = A^199 C^200`: deviation `1/2 > 81/200`), and Theorem 2.3 is false as stated (`S = A^100 C^600`, `h = 700`, `g = 1` satisfies `8(g+8)^2 <= h` but rounds to `92`, not `91`, at `A^9`). The proof needs `R >= h-9`; with that repair both hold. | blocking for the stated theorems; repaired form passes |
 | F2 | Theorem 3.1 step 4 cites Theorem 2.3, which is invalid at `R = 1001`; the exact margin `0.25016` (Chebyshev `0.031211 <= 1/32`) or the imported front end gives the same bound. | blocking step; repaired |
 | F3 | The pair Bernstein argument uses a `1/2` deviation (the minimum margin is `0.12523`) and assumes `E[T|R]` constant (it is not at `h = L+1`; `Var(E[T|R]) <= 0.2344`). With exact variances and margins the exponent is `>= 1.1e9`. | blocking step; repaired |
 | F4 | Tag 7's full `(P-sound)` was already refuted in the audited `full-read-blocks-abstain-506.md` Theorem A; "REFUTED (new)" is wrong and the source is not cited. The new witness is valid. | non-blocking (novelty) |
@@ -493,7 +493,7 @@ all-parameter statements are the re-derivations in Sections 1-4.
   shipped verifier run, does an independent verifier reproduce the numbers,
   and does the branch merge cleanly?
 - **Result.** F1: **FAIL as stated** - Theorems 2.2 and 2.3 are false with the
-  exact counterexample `S = A C^L`, `g = 1` (deviation `9L/(L+1)`), repaired
+  exact counterexample `S = A^R C^c`, `g = 1` (deviation `c/h`), repaired
   by the hypothesis `R >= h-9`; the exact range is `8(g+8)^2 <= h` and
   `g <= sqrt(h)/3` needs `h >= 156537`. F2-F3: the ACAG witness, parse
   `(200,200,1200)`, unique split `1000` and rounding margin `0.24984` all

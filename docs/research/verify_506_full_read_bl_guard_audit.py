@@ -231,22 +231,26 @@ check(poly(156536) < 0 <= poly(156537) and poly(401) < 0,
       "Corollary 2.4 parenthetical g <= sqrt(h)/3 gives 8(g+8)^2 <= h only for "
       "h >= 156537 (it fails at h = 401)")
 
-# Counterexample to Theorems 2.2-2.3 as stated: S = A C^L, g = 1, R = L >= g.
-for L in (400, 1000):
-    S = "A" + "C" * L
+# Counterexample to Theorems 2.2-2.3 as stated: S = A^R C^c, g = 1,
+# T = A^(R-1) C^c (delete from the A-run).  E[Dhat_{A^9}] = R - (9R+8c)/h,
+# D_{A^9}(T) = R-9, so the deviation is exactly c/h.
+for (R, c) in ((200, 200), (100, 600)):
+    h = R + c
+    S = "A" * R + "C" * c
+    T = "A" * (R - 1) + "C" * c
     E = mixture(S, 1)
-    DT = cyc("C" * L, 9)
-    dev = abs(E["C" * 9] - DT["C" * 9])
-    bound = Fraction(2 * 81, L + 1)
-    check(dev > bound,
-          "Theorem 2.2 is FALSE as stated: L=%d, S=A C^L, R=L, g=1: "
-          "|E[Dhat_{C^9}]-D_{C^9}(T)| = %s > %s = 2(g+8)^2/h"
-          % (L, dev, bound))
-    if 8 * 81 <= L + 1:
+    DT = cyc(T, 9)
+    dev = abs(E["A" * 9] - DT["A" * 9])
+    bound = Fraction(2 * 81, h)
+    check(dev == Fraction(c, h) and dev > bound,
+          "Theorem 2.2 is FALSE as stated: h=%d, S=A^%d C^%d, R=%d, g=1: "
+          "|E[Dhat_{A^9}]-D_{A^9}(T)| = %s > %s = 2(g+8)^2/h"
+          % (h, R, c, R, dev, bound))
+    if 8 * 81 <= h:
         check(rounded(E) != DT,
-              "Theorem 2.3 is FALSE as stated: L=%d, S=A C^L, g=1 satisfies "
-              "8(g+8)^2 <= h, but the mixture rounds to %d at C^9, not D_{C^9}(T) = %d"
-              % (L, round_frac(E["C" * 9]), DT["C" * 9]))
+              "Theorem 2.3 is FALSE as stated: h=%d, S=A^%d C^%d, g=1 satisfies "
+              "8(g+8)^2 <= h, but the mixture rounds to %d at A^9, not D_{A^9}(T) = %d"
+              % (h, R, c, round_frac(E["A" * 9]), DT["A" * 9]))
 
 # The repaired statement (R >= h-9) holds on the anchor word for g=1..12.
 okfix = True
