@@ -58,7 +58,7 @@ with its audit (tag 11 full `(P-sound)` refuted; tag 8 refuted there too);
 `(P-sound)` refuted);
 `docs/research/full-read-bl-guard2-506.md` on
 `origin/research/506-s49-guard2-20261212` at `2b72b616` (Theorem A: no pair
-forces abstention; Proposition 3.2: variance guard for `h >= 2L`; `(GUARD)`
+with `q_S != q_T` forces abstention; Proposition 3.2: variance guard for `h >= 2L`; `(GUARD)`
 open for `L < h < 2L`; read from that branch, not merged; its repair after
 the guard2 audit is now committed at `f040a206` on
 `research/506-s49-g2fix-20261212` — audit finding F4 noted that at audit
@@ -140,7 +140,7 @@ is the population linear 9-mer frequency (Lemma 1.1).
   on MI, Section 3.2, with the two suggested unconditional repairs shown to
   fail as stated in Section 3.4), Proposition 3.3 (`L <= 17`
   unconditional), the fixed-order barrier, the imported pairwise theorem
-  (guard2 Theorem A: the information is there at `C(delta) N*`; the only
+  (guard2 Theorem A, for pairs with `q_S != q_T`: the information is there at `C(delta) N*`; the only
   known separators are likelihood/convolution routes at `O(nL log L)`,
   imported). A growing-order threshold guard is obstructed by an exact
   scaling computation (labelled heuristic, Section 6.2). A second-moment
@@ -196,9 +196,9 @@ mean; the `f`-weighted refinement used below is proved here directly
 (Lemma 3.1) because the uniform `eps = 1/(4L)` form does not resolve the
 `1/(Lh)` gaps of Section 2 at the `N*` scale.
 
-Also imported: guard2 Theorem A (every pair of class truths is separated by
+Also imported: guard2 Theorem A (every pair of class truths with `q_S != q_T` is separated by
 the optimal pairwise test at `<= C(delta) N*`, `C(1/8) = 5.0308...`), so no
-pairwise-statistical obstruction to `(GUARD)` exists; and guard2
+pairwise-statistical obstruction to `(GUARD)` for such pairs exists; and guard2
 Proposition 3.2 (the letter-count variance test is a `(GUARD)`-type test
 for `h >= 2L` at `C_G = C_0 = 2^28`).
 
@@ -670,7 +670,7 @@ so `Psi_9` (and by Proposition 5.2 every fixed-order threshold guard)
 is refuted as a `(GUARD)` test. No `O(nL)` test for the full regime is
 proved here, and no impossibility for general `O(nL)` tests is proved.
 By guard2 Theorem A (imported) the information exists at the `N*` scale
-for every pair; the obstruction is computational/composite, exactly as
+for every pair with `q_S != q_T`; the obstruction is computational/composite, exactly as
 guard2 isolated. Combining `Psi_9` with guard2 Proposition 3.2 gives
 `(GUARD)`-type tests for `h >= 2L` (Proposition 3.2) and for
 `L < h < 2L` off `E_9` conditional on MI (Theorem G1c) — but the `E_9`
