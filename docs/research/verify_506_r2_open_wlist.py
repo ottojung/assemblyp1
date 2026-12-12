@@ -18,9 +18,11 @@ Checks, in order:
      equal-frequency family at L = 2..5;
   H. the window-variance obstruction for the two-block truth: the
      adjacency-count variance is Theta(L^2), so the bigram statistic
-     cannot give the L/lcm^2 scale on it.
+     cannot give the L/lcm^2 scale on it;
+  I. the lag-pair projection and the two-block pair-frequency difference
+     d/lcm, which gives C = Omega(L^2/lcm^2) (Corollary 3.3).
 
-Standard library only.  Exact int/Fraction in A-F and H; the Chernoff
+Standard library only.  Exact int/Fraction in A-F, H and I; the Chernoff
 exponents in G are high-precision Decimal evaluations of an exhaustive
 enumeration (no sampling) and are labelled numeric evidence, not proofs.
 """
@@ -337,5 +339,40 @@ for L in (4, 8, 16, 32, 64):
     check(vb >= Fraction(L * L, 24), f"two-block AA-pair variance >= L^2/24 at L={L}")
 
 
-print(f"OK: {CHECKS} exact checks passed (A-F, H exact; G exhaustive reads with "
-      f"60-digit Decimal Chernoff exponents, no sampling)")
+# --------------------------------------------------------------------------
+# I. lag-pair projection on the two-block family (Corollary 3.3)
+# --------------------------------------------------------------------------
+def pair_freq(W, d, a):
+    h = len(W)
+    return Fraction(sum(1 for x in range(h) if W[x] == a and W[(x + d) % h] == a), h)
+
+
+LAM4 = LAM ** 4
+# exact projection identity on a small instance: Pr_{q_W}(y0=a, yd=a)
+# = 1/3600 + 2 lambda freq_a(W)/60 + lambda^2 p_d(a,a)
+for L in (3,):
+    S, T = two_block(L)
+    d = 1
+    for W in (S, T):
+        direct = sum(read_law(W, y) for y in all_reads(L) if y[0] == "A" and y[d] == "A")
+        formula = (Fraction(1, 3600)
+                   + 2 * LAM * Fraction(W.count("A"), len(W)) / 60
+                   + LAM ** 2 * pair_freq(W, d, "A"))
+        check(direct == formula, f"pair projection identity for {W}")
+
+for L in (3, 4, 5, 6, 8, 12):
+    S, T = two_block(L)
+    g = math.gcd(len(S), len(T))
+    lcm = len(S) * len(T) // g
+    for d in (1, L // 2, L - 1):
+        D = pair_freq(S, d, "A") - pair_freq(T, d, "A")
+        check(D == Fraction(d, lcm), f"two-block pair difference = d/lcm at L={L}, d={d}")
+    d = L // 2
+    lb = LAM4 * d * d / (8 * lcm * lcm)
+    check(lb >= LAM4 * Fraction(L * L, 72 * lcm * lcm),
+          f"d >= L/3 lower bound at L={L}")
+check(LAM4 * 400 / 72 >= 1, "lambda^4 L/72 >= 1 at L=400")
+
+
+print(f"OK: {CHECKS} exact checks passed (A-F, H and I exact; G exhaustive reads "
+      f"with 60-digit Decimal Chernoff exponents, no sampling)")

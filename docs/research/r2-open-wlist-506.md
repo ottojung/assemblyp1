@@ -26,15 +26,15 @@ Short answers, in packet order:
   `4/lcm` is `C+G+T`, and `A` contributes the other `4/lcm`); Remark 4.1
   is requalified to non-rotation pairs. Each is an exact statement below,
   checked in the verifier.
-* **(2) The lcm-scale pair question: NOT DECIDED.** Exact exhaustive
-  search at `L = 2..7` on the two-block family `a = L`, `b = 2L-1` finds
-  no pair at or below `L/lcm^2` for `L >= 3`: the ratio `C/(L/lcm^2)`
-  grows (`0.84, 2.87, 6.07, 10.48, 16.08, 22.88` at `L = 2..7`; only the
-  non-asymptotic `L = 2` value is below one). The
-  equal-frequency family `a = 1`, `b = 2` is the closest tested family at
-  a roughly constant `3.4 L/lcm^2`. No proof either way; the exact
-  missing step is an asymptotic bound on `C` for one comparable family
-  (Sec. 3).
+* **(2) The lcm-scale pair question: two-block family DECIDED (not at the
+  lcm scale), general case NOT DECIDED.** Exact exhaustive search at
+  `L = 2..7` on the two-block family `a = L`, `b = 2L-1` gives a growing
+  ratio `C/(L/lcm^2)` (`0.84, 2.87, 6.07, 10.48, 16.08, 22.88` at
+  `L = 2..7`), and Corollary 3.3 proves `C >= (lambda^4 L/72) L/lcm^2`, so
+  this family is not at the lcm scale. The equal-frequency family
+  `a = 1`, `b = 2` is at a roughly constant `3.4 L/lcm^2`. For a general
+  comparable-length pair the exact missing step is an asymptotic bound on
+  `C` (Sec. 3).
 * **(3) A general matching upper bound for `W*` / an estimator: NOT
   PROVED.** The precise obstruction: the only general upper-bound
   construction is insertion in a long `A`-run, and its `chi2` is a factor
@@ -58,7 +58,7 @@ Short answers, in packet order:
 | # | Packet item | Verdict |
 |---|---|---|
 | 1 | Four small repairs requested by the re-audit | **REPAIRED** (R1-R4 in Sec. 2; exact checks in the verifier) |
-| 2 | lcm-scale pair for letter-matching pairs with comparable reduced lengths (two-block `a=L`, `b=2L-1` first) | **NOT DECIDED**: exact search at `L = 2..7` finds no pair at or below `L/lcm^2` for `L >= 3`; one conditional lemma and the exact missing step in Sec. 3 |
+| 2 | lcm-scale pair for letter-matching pairs with comparable reduced lengths (two-block `a=L`, `b=2L-1` first) | **TWO-BLOCK DECIDED, GENERAL OPEN**: Corollary 3.3 proves `C = Omega(L^2/lcm^2)` (so not `O(L/lcm^2)`) for the two-block family; exact search at `L = 2..7` agrees; the general comparable-length case and its exact missing step are in Sec. 3 |
 | 3 | General matching upper bound for `W*` / estimator reaching `C N*` on all of `X8'` | **NOT PROVED**: precise `chi2`/variance obstruction in Sec. 4; count matching replaced by the full spectrum or likelihood, no estimator constructed |
 | 4 | `H-List` of `poly(L)` candidates in `O(nL)` containing the truth w.p. `1-delta/4` at `n >= C N*`, then `(P-sound)`/`(P-complete)` with a `VERIFY_u` certificate | **NOT CONSTRUCTED**: conditional singleton-list construction from the exact spectrum; the missing pieces are the scale `h`, noise correction and `(P-sound)` (Sec. 5) |
 | 5 | `X8'` / milestone 2 | **OPEN** |
@@ -107,8 +107,8 @@ and independence across read positions for `q0`-products.
 Finite verifier: [verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py)
 (standard library only; exact `int`/`Fraction` in Blocks A-F and H; Block G
 is an exhaustive enumeration over all `4^L` reads with exact rational window
-sums and a 60-digit `Decimal` Chernoff exponent, no sampling; 133 checks,
-about 20 seconds).
+sums and a 60-digit `Decimal` Chernoff exponent, no sampling; 160 checks,
+under a minute).
 
 ## 2. The four repairs
 
@@ -240,9 +240,9 @@ This is an exhaustive numerical evaluation, not a proof and not a sample.
 
 The values at `L = 2..6` are recomputed by the verifier; `L = 7` uses the
 same exhaustive script (slower, not in the fast verifier). The ratio to
-`L/lcm^2` **grows** with `L` (roughly like `L^2`), so this family does not
-exhibit separation at the `L/lcm^2` scale in the tested range; the data is
-consistent with `C = Theta(1/L)`.
+`L/lcm^2` **grows** with `L` (roughly like `L^2`). Corollary 3.3 below proves
+this is not a small-`L` accident: `C = Omega(L^2/lcm^2)` for this family. The
+data is consistent with `C = Theta(1/L)`.
 
 **Equal-frequency family `a = 1`, `b = 2`:**
 
@@ -297,16 +297,66 @@ window-variance identity gives
 `Var_X(N_A(X)) >= L^2/24` (verifier Block H; the exact value is
 `~L^2/12`), and the read law adds only `O(L)` from the noise. Hence
 `V = Theta(L)` for the bigram count, and Lemma 3.1 yields only the bare
-lcm scale `c/lcm^2`, not `L/lcm^2`. This is why the bigram route does not
-decide the two-block family; the exact search shows its true separation is
-far above what the statistic proves.
+lcm scale `c/lcm^2`, not `L/lcm^2`. So the *summed* bigram count does not
+decide the two-block family; the single lag-pair projection of Sec. 3.3
+does, and the exact search shows the true separation is far above what the
+summed statistic proves.
 
-**Verdict (item 2): OPEN.** The exact missing step is an asymptotic lower
-bound for `C` on one comparable family (to prove separation cannot be as
-small as `L/lcm^2`), or a matching upper bound (to prove it can). A
-statistic with `Delta = Omega(1/L)` and `V = O(1)` would give the lower
-bound by Lemma 3.1; the window-variance obstruction above shows the bigram
-statistic is not one. No counterexample family at the lcm scale was found.
+### 3.3 A decided family: the two-block separation is not at `L/lcm^2`
+
+**Lemma 3.2 (lag-pair projection; proved here).** Let `S,T` be
+letter-matching, `1 <= d <= L-1`, `a` a letter,
+`p_d^W(a,a) = Pr_{x uniform}(W_x = W_{x+d} = a)` and
+`D_d(a) = p_d^S(a,a) - p_d^T(a,a)`. Then
+
+```
+Pr_{q_S}(y_0 = a, y_d = a) - Pr_{q_T}(y_0 = a, y_d = a) = lambda^2 D_d(a),
+C(q_S,q_T) >= lambda^4 D_d(a)^2 / 8.
+```
+
+*Proof.* `K(a|c) = 1/60 + lambda 1[c=a]`, and both row and column sums of
+`p_d^S - p_d^T` vanish because the letter frequencies agree. Expanding the
+product gives the first display (the cross terms cancel). The two events
+are Bernoulli variables with parameters `p,q`; at `s = 1/2`,
+`-log BC_{1/2} >= H^2/2` and
+`H^2 >= (sqrt p - sqrt q)^2 = (p-q)^2/(sqrt p + sqrt q)^2 >= (p-q)^2/4`,
+so `C >= H^2/2 >= (p-q)^2/8`. `[]`
+
+**Corollary 3.3 (the two-block family is not at the lcm scale; proved
+here).** For `S_L = A^L C^L`, `T_L = A^L C^L A^{L-1} C^{L-1}`, `g = 2`,
+`lcm = 2L(2L-1)`, and every `1 <= d <= L-1`,
+
+```
+p_d^S(A,A) - p_d^T(A,A) = d/lcm,
+C(q_S,q_T) >= lambda^4 d^2/(8 lcm^2).
+```
+
+At `d = floor(L/2) >= L/3` this is
+`C >= (lambda^4 L/72) (L/lcm^2)`, so the separation is a factor
+`Omega(L)` above `L/lcm^2`; since `L/lcm^2 >= L g^2/H^4`, it is also
+`C = Omega(L g^2/H^4)`. In particular the separation of this family
+**cannot be as small as order `L/lcm^2`** for `L >= 400`.
+
+*Proof.* The pair-frequency difference is the displayed exact value
+(verifier Block I; it follows from the run structure of the two words).
+Plug into Lemma 3.2 with `d = floor(L/2)` and `d^2 >= L^2/9`. Finally
+`L/lcm^2 = ((2L-1)/L)^2 L g^2/H^4 >= L g^2/H^4`. `[]`
+
+This supplies the "proof" half of the packet's "exact search plus a proof or
+a counterexample family" for the two-block family only. The general
+comparable-length question stays open: Lemma 3.2 needs a pair-frequency
+difference at the `Omega(L/lcm)` scale, and nothing in the accepted notes
+forces that for an arbitrary letter-matching pair.
+
+**Verdict (item 2): two-block family DECIDED (not at the lcm scale);
+general question OPEN.** For the two-block family the separation is at
+least `Omega(L^2/lcm^2) = Omega(L g^2/H^4)`, so it is not `O(L/lcm^2)`;
+the exact search is consistent with this. For a general letter-matching
+pair with comparable reduced lengths the exact missing step is an
+asymptotic lower bound `C = Omega(L/lcm^2)` (a statistic with
+`Delta = Omega(1/L)` and `V = O(1)` would give it by Lemma 3.1, but the
+window-variance obstruction above blocks the bigram sum on clustered
+truths) or a counterexample family with `C = O(L/lcm^2)`.
 
 ## 4. A general matching upper bound for `W*` and an estimator
 
@@ -418,8 +468,8 @@ impossibility proof.
 
 ## 6. The finite verifier
 
-[verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) runs 133 checks
-in about 20 seconds:
+[verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) runs 160 checks
+in under a minute:
 
 * **A** channel constants: row sums, `K = lambda I + (1-lambda)J/4`,
   `E_{q0} r^a = 1`, `E_{q0} (r^a)^2 = 46327/855 <= 55` for `a != A`.
@@ -440,25 +490,30 @@ in about 20 seconds:
   monotonicity of the two-block ratio are recomputed.
 * **H** the two-block window variance `Var_X(N_A(X)) >= L^2/24` and the
   `AA`-pair variance `>= L^2/24` at `L = 4..64`.
+* **I** the lag-pair projection: the exact identity
+  `Pr_{q_W}(y_0=a,y_d=a) = 1/3600 + 2lambda freq_a(W)/60 + lambda^2 p_d(a,a)`
+  on a small instance, the two-block difference `p_d(A,A) = d/lcm` for
+  several `L,d`, and `lambda^4 L/72 >= 1` at `L = 400`.
 
 Block G is exhaustive but numeric (the exponent is a transcendental
 function of exact rationals); it is evidence for the finite instances, not
-a proof of any asymptotic statement. Blocks A-F and H are exact.
+a proof of any asymptotic statement. Blocks A-F, H and I are exact.
 
 ## 7. What is proved, imported, finite, open
 
 **Proved here:** R1 (the ratio formula and the comparable-length
 conclusion), Proposition 6.1' (rotation-quotiented conditional reduction),
 R3 (the `8/lcm` letter decomposition), R4 (the non-rotation quantifier),
-Lemma 3.1 (bigram statistic), and Lemma 5.1 (exact spectrum gives a
-singleton).
+Lemma 3.1 (bigram statistic), Lemma 3.2 (lag-pair projection), Corollary
+3.3 (the two-block family is not at the lcm scale), and Lemma 5.1 (exact
+spectrum gives a singleton).
 
 **Imported (audited):** the lcm theorem and equal-length Corollary 3.2;
 the Bernstein/Chernoff lemmas; the `F_L` slice bounds; the family upper
 bound; the cross-length quantisation; Definition P/V, `X5(2)`-`X5(3)`; the
 shared `VERIFY_u`.
 
-**Finite computations (evidence only):** the 133 checks of the verifier,
+**Finite computations (evidence only):** the 160 checks of the verifier,
 including the exhaustive two-block and equal-frequency Chernoff exponents
 at `L <= 6`/`5` and the `L = 7` two-block value quoted in Sec. 3.
 
@@ -487,12 +542,11 @@ the exact ratio to `L/lcm^2` grows with `L`.
   `(P-sound)`/`(P-complete)` and a `VERIFY_u` certificate.
 * **Result.** (1) **Repaired**: comparable reduced lengths (ratio
   `2lambda^4 (max/min)^2`), rotation-quotiented Proposition 6.1',
-  full `l1 = 8/lcm`, non-rotation Remark 4.1. (2) **Not decided**: exact
-  search at `L = 2..7` finds no pair at or below `L/lcm^2` for `L >= 3`;
-  the two-block
-  ratio grows, the equal-frequency family is at a constant
-  `~3.4 L/lcm^2`; the bigram statistic is blocked by `Theta(L^2)`
-  variance. (3) **Not proved**: the insertion rival is a factor `L` short
+  full `l1 = 8/lcm`, non-rotation Remark 4.1. (2) **Two-block decided, general open**:
+  Corollary 3.3 proves `C = Omega(L^2/lcm^2)` for the two-block family, so
+  it is not at the lcm scale; the exact search at `L = 2..7` agrees; the
+  equal-frequency family is at a constant `~3.4 L/lcm^2`; for a general
+  pair the bigram statistic is blocked by `Theta(L^2)` variance. (3) **Not proved**: the insertion rival is a factor `L` short
   on clustered truths; count matching is replaced by the full spectrum or
   likelihood but neither has a size bound. (4) **Not constructed**: the
   exact spectrum would give a singleton list (Lemma 5.1); the scale `h`,
@@ -508,7 +562,7 @@ the exact ratio to `L/lcm^2` grows with `L`.
   the audited lcm, Bernstein/Chernoff, `F_L` and quantisation lemmas;
   `X5(2)` with `c_B = 1/52500` and `X5(3)`.
 * **Evidence.** Secs. 2-5;
-  [verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) (133 checks);
+  [verify_506_r2_open_wlist.py](verify_506_r2_open_wlist.py) (160 checks);
   the repaired `W*` note at `a17d8102` and its re-audit at `a80efda`.
 * **Failed approaches.** As listed in Sec. 7.
 * **Recommended next packet.** (i) Decide the lcm-scale question on the
