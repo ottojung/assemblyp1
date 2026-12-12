@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Finite exact checks for the held-out gap-marker certificate."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from fractions import Fraction
 from itertools import combinations, product
 from math import prod
@@ -209,6 +209,94 @@ def check_structure():
     return checks
 
 
+def check_lag_inverse():
+    checks = 0
+    for left, right in product(ALPHABET, repeat=2):
+        total = 0
+        for observed_left, observed_right in product(ALPHABET, repeat=2):
+            numerator = 56**2 - sum(
+                inverse_numerator(letter, observed_left)
+                * inverse_numerator(letter, observed_right)
+                for letter in ALPHABET
+            )
+            assert abs(numerator) <= 16 * 56**2
+            total += (
+                numerator
+                * observation_weight(left, observed_left)
+                * observation_weight(right, observed_right)
+            )
+        assert total == (left != right) * 56**2 * 60**2
+        checks += 1
+    return checks
+
+
+def lag_mismatch(word, lag):
+    return sum(letter != word[(j + lag) % len(word)] for j, letter in enumerate(word))
+
+
+def window_spectrum(word, length):
+    return Counter(local_word(word, j, range(length)) for j in range(len(word)))
+
+
+def matching_backgrounds(candidate, length, gaps):
+    """Enumerate truth circles compatible with the marker endpoint observations."""
+    prescribed = [None] * sum(gaps)
+    start = 0
+    for gap in gaps:
+        for distance in range(1 - length, length):
+            phase = (start + distance) % len(prescribed)
+            letter = candidate[distance % len(candidate)]
+            if prescribed[phase] not in (None, letter):
+                return
+            prescribed[phase] = letter
+        start += gap
+
+    remaining = [j for j, letter in enumerate(prescribed) if letter is None]
+    for letters in product("AT", repeat=len(remaining)):
+        for j, letter in zip(remaining, letters):
+            prescribed[j] = letter
+        yield "".join(prescribed)
+
+
+def check_periodic_background():
+    accepted = rejected = unequal_gaps = 0
+    for length, proposed in ((4, 5), (5, 6), (6, 7), (7, 9)):
+        for background in map("".join, product("AT", repeat=proposed - 1)):
+            lag = next((
+                p for p in range(1, length)
+                if all(background[j] == background[j - p]
+                       for j in range(p, len(background)))
+            ), None)
+            if lag is None:
+                continue
+            candidate = "C" + background
+            pairs = [
+                (gap, 2 * proposed - gap)
+                for gap in range(length, 2 * proposed - length + 1)
+            ]
+            # The long gap can contain sites that neither endpoint observes.
+            gaps_to_check = pairs + [(length,) * 4 + (5 * proposed - 4 * length,)]
+            for gaps in gaps_to_check:
+                count = len(gaps)
+                scaled_lag = count * lag_mismatch(candidate, lag)
+                for truth in matching_backgrounds(candidate, length, gaps):
+                    observed_lag = lag_mismatch(truth, lag)
+                    assert observed_lag >= scaled_lag
+                    if observed_lag > scaled_lag:
+                        rejected += 1
+                        continue
+                    assert all((gap - proposed) % lag == 0 for gap in gaps)
+                    assert window_spectrum(truth, length) == window_spectrum(
+                        candidate * count, length
+                    )
+                    accepted += 1
+                    if any(gap != proposed for gap in gaps):
+                        assert truth != candidate * count
+                        unequal_gaps += 1
+    assert accepted and rejected and unequal_gaps
+    return accepted, rejected, unequal_gaps
+
+
 def binary_de_bruijn(order):
     """Spell an Euler circuit of the binary de Bruijn graph."""
     graph = {
@@ -262,6 +350,8 @@ def main():
     print(f"Exact noisy endpoint checks: {check_endpoint_inverse()}")
     print(f"Sample and probability arithmetic checks: {check_arithmetic()}")
     print(f"Exact finite structural agreements: {check_structure()}")
+    print(f"Exact noisy lag checks: {check_lag_inverse()}")
+    print(f"Periodic backgrounds (accepted, rejected, unequal gaps): {check_periodic_background()}")
     print(f"Examples outside the scheduled coverage: {check_coverage_examples()}")
 
 
