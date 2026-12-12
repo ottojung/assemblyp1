@@ -88,8 +88,27 @@ def check_a():
     ]
     for w, L in samples:
         assert w_block(w, L, (0, 1, 2, 3)) == w_triangular(w, L, (0, 1, 2, 3))
-    print("[ok] [A] triangular W_block identity: exhaustive binary N=8 L=5 "
-          "and listed alphabet-4 samples (exact Fractions)")
+    # Cyclic windows are essential (audit R-W1 / packet): with linear
+    # (non-wrapping) starts only, (*) fails on this finite word.
+    w_lin = (0, 0, 0, 0, 0, 0, 0, 1)
+    linear_counts = [
+        sum(1 for j in range(5) if w_lin[r + j] == 1)
+        for r in range(len(w_lin) - 5 + 1)
+    ]
+    assert linear_counts == [0, 0, 0, 1], linear_counts
+    e_lin_sq = Fraction(sum(c * c for c in linear_counts), len(linear_counts))
+    assert e_lin_sq == Fraction(1, 4), e_lin_sq
+    cyclic_rhs = 5 * lag_prob(w_lin, 0, 1, 1) + 2 * sum(
+        (5 - t) * lag_prob(w_lin, t, 1, 1) for t in range(1, 5)
+    )
+    assert cyclic_rhs == Fraction(5, 8), cyclic_rhs
+    assert e_lin_sq != cyclic_rhs
+    print(f"    NUMERIC-INT linear-window diagnostic: w={w_lin} L=5 a=1 "
+          f"linear starts counts={linear_counts} E_lin[count^2]={e_lin_sq} "
+          f"!= cyclic-triangular RHS={cyclic_rhs} (exact; cyclic essential)")
+    print("[ok] [A] triangular W_block identity (cyclic windows): exhaustive "
+          "binary N=8 L=5 and listed alphabet-4 samples; linear-window "
+          "diagnostic 1/4 != 5/8 (exact Fractions)")
 
 
 def check_b():
@@ -149,7 +168,23 @@ def check_d():
         d = gcd(L, h)
         ks = [k for k in range(h) if (k * L) % h == d]
         assert ks
-    print("[ok] [D] Bezout: k*L=d mod h solvable on samples "
+    # Positive form (repair R-W1b): k is the inverse of L1 mod h1,
+    # 1 <= k < h1, and k*L == d (mod h); checked on the samples above
+    # and for all 2 <= L < h <= 300 (finite check of the displayed
+    # modular-inverse construction, not a substitute for the proof).
+    for L, h in ((12, 18), (20, 35), (3035232, 3035328), (30, 42)):
+        d = gcd(L, h)
+        L1, h1 = L // d, h // d
+        k = pow(L1, -1, h1)
+        assert 1 <= k < h1 and (k * L) % h == d, (L, h, k)
+    for L in range(2, 301):
+        for h in range(L + 1, 301):
+            d = gcd(L, h)
+            L1, h1 = L // d, h // d
+            k = pow(L1, -1, h1)
+            assert 1 <= k < h1 and (k * L) % h == d, (L, h, k)
+    print("[ok] [D] Bezout (positive form): k = inverse of L1 mod h1, "
+          "1<=k<h1, k*L=d mod h, on samples and all 2<=L<h<=300 "
           "(shift-by-L invariance implies shift-by-d invariance)")
 
 
@@ -166,19 +201,39 @@ def check_e():
 
     assert let_holds(30605, 30605)
     assert not let_holds(30606, 30606)
-    # Uniform over all h in (L,2L): worst case h=L (integer h>=L+1 gives a
-    # slightly larger threshold, but the uniform-over-h guarantee using only
-    # h>=L is exactly L<=30605).  With h<2L, (LET) is impossible once
-    # 16/L < 1/thresh, i.e. L > 16*thresh.
+    # Repair R-W4: the unqualified shorthand "uniform only for L<=30605"
+    # is refuted for integer h>L by L=30606, h=30607 (and, (LET) being
+    # increasing in h, by every integer h with 30606<h<61212).  Via
+    # h>=L alone the guarantee stops at L<=30605 (floor(theta)); the
+    # exact uniform integer threshold for h>=L+1 is 30609: at h=L+1 the
+    # ratio theta*(L+1)^4/L^5 = (theta/L)*(1+1/L)^4 is a product of two
+    # decreasing positive factors, hence decreasing in L, and it is
+    # >=1 at L=30609 and <1 at L=30610 (exact endpoints checked here).
+    assert let_holds(30606, 30607)
+    assert let_holds(30606, 61211)
+    assert let_holds(30609, 30610)
+    assert not let_holds(30610, 30611)
+    ratio_30609 = thresh * Fraction(30610, 1) ** 4 / Fraction(30609, 1) ** 5
+    ratio_30610 = thresh * Fraction(30611, 1) ** 4 / Fraction(30610, 1) ** 5
+    assert ratio_30609 >= 1 and ratio_30610 < 1, (ratio_30609, ratio_30610)
+    # Integer-sharp existence edge at maximal h=2L-1 (audit [I]):
+    # holds at L=489687, fails at L=489688; the proved sufficient bound
+    # L>=489690 below (from the real estimate h<2L) is not sharp.
+    assert let_holds(489687, 2 * 489687 - 1)
+    assert not let_holds(489688, 2 * 489688 - 1)
+    # With h<2L, (LET) is impossible once 16/L < 1/thresh, i.e. L > 16*thresh.
     bound = 16 * thresh
     L0 = bound.numerator // bound.denominator + 1
     assert Fraction(L0 - 1) <= bound < Fraction(L0)
     assert not let_holds(L0, 2 * L0 - 1)
     print(f"    NUMERIC-INT LET coeff thresh(h=L)={thresh} floor=30605; "
+          f"integer h>L case L=30606 h=30607 holds; exact uniform integer "
+          f"threshold 30609 (holds at 30609,h=30610; fails at 30610,h=30611); "
           f"16*thresh floor={bound.numerator // bound.denominator} L0={L0} "
           f"(exact)")
-    print("[ok] [E] LET ceiling: uniform-over-h threshold 30605; "
-          "impossible for any h<2L beyond 16*thresh (exact Fractions)")
+    print("[ok] [E] LET ceiling: L<=30605 via h>=L alone; exact integer "
+          "h>=L+1 uniform threshold 30609 (30606/30607 holds); impossible "
+          "for any h<2L beyond 16*thresh (exact Fractions)")
 
 
 def check_f():
