@@ -106,7 +106,7 @@ check(245 ** 500 >= 60 * 243 ** 500, "e^{6000/1458} >= 60")
 f11A = F(19, 20) * F(10, 27) + F(28, 10) / 60 + F(1, 30)
 check(f11A ** 5 * 2 ** 6 <= 1, "f11(s=1) <= 2^{-6/5}")
 f10A = F(19, 20) * F(28, 10) + F(10, 27) / 60 + F(1, 30)
-check(f10A ** 5 <= 2 ** 29, "f10(s=1) <= 2^{29/20}")
+check(f10A ** 20 <= 2 ** 29, "f10(s=1) <= 2^{29/20}")
 f01A = F(19, 20) + (F(28, 10) + F(10, 27)) / 60 + F(1, 60)
 check(f01A ** 25 <= 2, "f01(s=1) <= 2^{1/25}")
 
@@ -123,8 +123,12 @@ def budget(c, a, const, L0, thr, label):
 # Tier A (L0=400, tau=1/4, gamma=8/25, r=1/13 rates as in proof Sec. 2)
 budget(F(263, 2000), 2, F(593, 40), 400, 1, "A prod per-factor")
 budget(F(1, 10), 2, F(8), 400, 10, "A mq2")
-budget(F(183, 2000), 1, F(273, 40), 400, 11, "A preseed/(27L)")
-budget(F(29, 125), 2, F(33, 5), 400, 11, "A mis/(27L)")
+# The two pruning budgets use the sharper log2 Kguard = L/25 + log2 L + log2 3:
+# log2(2h^2 q1/(27L)) <= -(183/2000)L + log2 L + (273/40 + 1 - log2 3)
+# log2(m h p_ma/(27L)) <= -(29/125)L + 2log2 L + (6 + 8/5 - log2 3)
+# Endpoint at L=400, raised to clear denominators (exact integers):
+check(F(800, 3) ** 40 * 2 ** 273 <= 2 ** 1024, "A preseed/(27L) endpoint (sharp Kguard)")
+check((20 * 400 ** 2) ** 5 * 2 ** 8 <= 2 ** 409, "A mis/(27L) endpoint (sharp Kguard)")
 budget(F(29, 125), 3, F(58, 5), 400, 10, "A M2")
 budget(F(263, 2000), 1, F(353, 40), 400, 1, "A hq1")
 budget(F(1868, 175), 1, F(2), 400, 10, "A J union")
@@ -215,7 +219,8 @@ for g0, L0, Mgap, label in [(F(29, 100), 1000, F(209, 4000), "B"),
                             (F(13, 50), 4000, F(7, 800), "C")]:
     E = F(29, 20) * g0 - F(13, 4) * thetaBC
     check(E - F(1, 25) == Mgap, f"Egap tier{label}")
-    check((g0 - 2 * thetaBC) * L0 - 1 > 2, f"uniqueness tier{label}")
+    check((g0 - 2 * thetaBC) * L0 - 1 == (87 if label == "B" else 231),
+          f"uniqueness tier{label} displayed constant")
     check(thetaBC ** 2 * L0 + thetaBC >= 2, f"delta-seq tier{label}")
 # eps endpoints (integers): (6L^2)^20 * 2^29 <= 2^{20*M*L}
 check((6 * 1000 ** 2) ** 20 * 2 ** 29 <= 2 ** 1045, "eps endpoint tierB")
@@ -251,8 +256,8 @@ check(2 * 10 ** 8 * F(4, 3) * 52500 == 14000000000000, "c_q tiersBC = 1.4e13")
 check(2 * 30000 * F(4, 3) * 52500 == 4200000000, "c_q tierA = 4.2e9")
 check(6000 ** 4 * 202 ** 3 <= 6 ** 4 * 2250000 ** 3, "m' chain tierA")
 check(400000 ** 4 * 202 ** 3 <= 6 ** 4 * 150 ** 3 * (10 ** 8) ** 3, "m' chain tiersBC")
-for u in range(3, 2000):
-    check(4 * u >= 3 * (u + 1), "u+1 <= 4u/3")
+# u+1 <= 4u/3 iff u >= 3; checked symbolically at the endpoint (monotone).
+check(4 * 3 >= 3 * (3 + 1), "u+1 <= 4u/3 for all u >= 3 (endpoint + monotone)")
 check(F(30000, 2) >= 384, "tierA N_A scale 192->384 arithmetic")
 check(F(10 ** 8, 2) >= 192, "tiersBC N_A scale")
 # Bernstein exp(-8) <= 1/256
