@@ -11,13 +11,12 @@ permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   research-docs:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ci-research-docs-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - name: Preserve the owner-approved abstract
@@ -110,6 +109,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 360
+    concurrency:
+      group: ci-${{ github.workflow }}-${{ github.ref }}
+      # Let kernel replay finish on main while newer revisions queue.
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     env:
       LEAN_NUM_THREADS: 1
     steps:
