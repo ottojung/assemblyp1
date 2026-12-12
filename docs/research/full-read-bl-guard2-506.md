@@ -67,7 +67,7 @@ comparator knows `B` but not `h`.
 
   so the pairwise requirement is at most `C(delta) N*` with
   `C(delta) = 2 ln(1/delta) / ln(1/(1-(1-2 delta)^2))`; at `delta = 1/8`
-  (i.e. `u = 3`), `C = 6 ln 2 / ln(16/7) = 5.031...`. **Consequently no pair
+  (i.e. `u = 3`), `C = 6 ln 2 / ln(16/7) = 5.0308...`. **Consequently no pair
   of class truths can force a `(P-sound)` branch to abstain at `n >= C_0 N*`,
   and the `B = L` slice `(P-complete)` is not threatened by pair closeness.**
   Any obstruction to `(GUARD)` is composite (all `4^L` length-`L` candidates
@@ -187,7 +187,7 @@ ln(1/(2 delta)) / D_B(q_S,q_T)  <=  C(delta) N*(B,L,delta),
 C(delta) = 2 ln(1/(2 delta)) / ln(1/(1-(1-2 delta)^2)).
 ```
 
-*At `delta = 1/8`: `C = 6 ln 2 / ln(16/7) = 5.031...`. In particular at
+*At `delta = 1/8`: `C = 6 ln 2 / ln(16/7) = 5.0308...`. In particular at
 `n >= C_0 N*` with `C_0 >= C(delta)` the optimal pairwise test for `(S,T)`
 has error at most `delta`, for every pair simultaneously.*
 
@@ -439,7 +439,7 @@ Theorem 6.1; `ceil(2^4148 N*) <= 2^4149 N*` since `N* >= 1`). Even with
 `(GUARD)`, `X10'` is not discharged: it asks for `H_10 = {S in C_506 :
 |S| = L}` at every `B >= |S|`, and the guarded branches cover only the union
 of their home classes `A_dag u R1 u H_ACAG^bal`, which is not all of `H_10`
-(the anchor soundness audit also records `H_V u H_ACAG^bal` as the slice
+(the guard-note audit also records `H_V u H_ACAG^bal` as the slice
 covered by the audited selector). The guard would upgrade three branches,
 not close `X10'`. No constant of the composition changes.
 
@@ -608,7 +608,7 @@ all-parameter statements are the proofs in Sections 2-4.
   what `(P-complete)` home class each keeps, with constants, and what
   changes in the composition (`U_aud'''`, `C = 2^4149`).
 - **Result.** (1) **Resolved.** Theorem A: for every pair of class truths the
-  pairwise requirement is at most `C(delta) N*` with `C(1/8) = 5.031...`;
+  pairwise requirement is at most `C(delta) N*` with `C(1/8) = 5.0308...`;
   no pair forces abstention, the `B = L` slice is safe, and any obstruction
   must be composite or computational. Exact full read-law KL at `L = 4..8`
   and the exact `L = 400` letter-count marginal (`4.159531e-05`) are
