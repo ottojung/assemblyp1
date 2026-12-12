@@ -1,7 +1,13 @@
 # The near-periodic residual band at 5%: mixture-defect concavity, a rounding budget, and the $h^*=2$ undercount reduction (#506 milestone 2, B = L slice)
 
-Status: **research note, new result; not audited; no Lean; no manuscript
-change.** Session 49, 2026-12-12, branch
+Status: **research note, new result; independently audited at `9a30a31`
+(`near-periodic-band-audit-506.md`): PASS. Lemma MC, Lemma RB (with
+`V = argmax(bar n)`) and the settled cases of Theorem H2 hold; the all-real-`p`
+exhaustion is complete. Two proof errata, conclusions unchanged: the
+`V_0 = V_1` proof uses a false equality `D = 2M - s_V`, and the `V_0 != V_1`
+proof has a round-half-to-even boundary slip; both are repaired in the audit.
+The step "`V` is a rotation of `V*`" in §5 is not yet proved. No Lean; no
+manuscript change.** Session 49, 2026-12-12, branch
 `research/506-s49-npband-20261212`, base `origin/optimal-noisy` at
 `bb8baed`. This note works only on the $B=L$ branch ($h=L$) at exactly
 $\varepsilon=1/20$. It does not solve milestone 2, does not discharge
