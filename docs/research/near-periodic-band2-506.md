@@ -12,21 +12,31 @@ lower bound. A decline is not a completeness result.
 [near-periodic-band-506.md](near-periodic-band-506.md) (`021ff06`) proves
 Lemma MC ($\bar D\ge D$), Lemma RB ($R=1\Rightarrow D\le1+\frac32 h^*$),
 and Theorem H2 at $h^*=2$ except the case $V_0\ne V_1$, rounding error
-$E\le-1$, $D\in\{3,4\}$. An independent audit of that note is running in
-parallel; this note takes Lemma MC, Lemma RB and Theorem H2(a),(b) as
-**proved there** (§1, imported), and adds exactly the missing cases: the
-$h^*=2$ remainder (§2) and the general-$h^*$ residual decision step (§3).
-Its finite check [C] independently recomputes the $M\le8$,
-$D\in\{2,3,4\}$ all-real-$p$ census; it neither edits nor replaces the
-base note's claims, and if the parallel audit were to revise Theorem
-H2(a) or (b), the corresponding steps here would need re-examination.
-The narrow note (Lemma S, Theorem G, Proposition O) is
+$E\le-1$, $D\in\{3,4\}$. Its independent audit is now available:
+`docs/research/near-periodic-band-audit-506.md` on
+`research/506-s49-npbaudit-20261212` at `9a30a31`, verdict **PASS with
+two repairable proof errata and one missing step** (no FAIL of a
+claimed result; Lemma RB is correct with $V=\arg\max\bar n$ as defined,
+not $\arg\max X$). This note takes Lemma MC and Lemma RB as **proved
+there**, **repairs the two Theorem H2 errata and supplies the missing
+$V$-rotation step in §2.0** (stating explicitly that these repair the
+audited note at `021ff06` per the audit at `9a30a31`), and adds
+exactly the missing cases: the $h^*=2$ remainder (§2) and the
+general-$h^*$ residual decision step (§3). Its finite check [C]
+independently recomputes the $M\le8$, $D\in\{2,3,4\}$ all-real-$p$
+census; it neither edits nor replaces the base note's claims. The
+narrow note (Lemma S, Theorem G, Proposition O) is
 `docs/research/near-periodic-narrow-506.md` on
 `origin/research/506-s49-npnarrow-20261212`, cited at its audited
 statements by path (not on this base, hence not linked).
 
-**Headline results.** (1) **Theorem H2-close (proved, modulo imported
-H2(a),(b) and Lemma RB): at $h^*=2$, $R=1$ implies $D=1$, for all $M$ and
+**Headline results.** (0) **Audit repairs (§2.0):** the two Theorem H2
+proof errata of the audit at `9a30a31` are repaired (the false equality
+$D=2M-s_V$ is replaced by $D\le2M-s_V$ with the completed argument, and
+the half-to-even boundary is split at $>1/2$ with $X_k$ used at
+equality), and the missing step "$V$ is a rotation of $V^*$" is proved.
+(1) **Theorem H2-close (proved, modulo Lemma RB and the repaired
+H2(a),(b) of §2.0): at $h^*=2$, $R=1$ implies $D=1$, for all $M$ and
 all real $p$.** The remaining case $V_0\ne V_1$, $D\in\{3,4\}$ is closed
 by the $A+B=2M-3$ / $2M-4$ shape split for $M\ge9$ (§2) and an exact
 all-real-$p$ exhaustion for $M\le8$ (224488 cases, verifier [C]); no
@@ -62,7 +72,8 @@ preprocessing and output).
 
 Sources used on this base, at their audited statements:
 [near-periodic-band-506.md](near-periodic-band-506.md) (Lemma MC, Lemma
-RB, Theorem H2(a),(b), the $E\le-1$ reduction, §5 framing);
+RB, Theorem H2(a),(b) as repaired in §2.0 per the audit at `9a30a31`,
+the $E\le-1$ reduction, §5 framing);
 [near-periodic-remainder-506.md](near-periodic-remainder-506.md)
 (Theorem D$'''$; residual classes R2-tie-amb-narrow$''$ and
 R2-amb-narrow$''$; Lemma CI; Lemma 4.1$''$);
@@ -98,7 +109,8 @@ computation, evidence only), **imported** (proved in an accepted note),
 | Pair lemma $\mathrm{round}(x)+\mathrm{round}(s-x)\ge f(s)$ | **proved** (§2.1) |
 | $h^*=2$, $D\in\{3,4\}$, $M\ge9$: $R=1$ impossible (shape split) | **proved** (§2.2) |
 | $h^*=2$, $M\le8$, $D\in\{2,3,4\}$, all real $p$: no $R=1$ | **verified finite** (§2.3) |
-| $h^*=2$ conjecture: $R=1\Rightarrow D=1$ in full | **proved** mod. imported H2/RB (§2.3) |
+| $h^*=2$ conjecture: $R=1\Rightarrow D=1$ in full | **proved** mod. repaired H2/RB (§2.3) |
+| Audit repairs R1-R3 at `9a30a31` (H2(a) inequality, H2(b) boundary, $V$ rot. $V^*$) | **repaired** (§2.0, §3.2) |
 | Penalty identity $\bar D=D+\sum p_\kappa P_\kappa$ | **proved** (§3.1) |
 | General $h^*$: $R=1$, $V$ primitive, $M\ge7h^*$ $\Rightarrow$ $D=1$, correct entry | **proved** at mixture centre (§3) |
 | General-$h^*$ sweeps ($h^*=3,4,5$): hits all $D=1$, output $=[S]$ | **verified finite** (§4) |
@@ -170,6 +182,62 @@ after writing $A=M-t_1$, $B=M-t_2$ ($t_1+t_2=D$); if a row maximum is
 tied, $\alpha$ is the tie-broken maximiser and $t_1$ is still
 $M-A=\sum_{i\ne\alpha}a_i$.
 
+### 2.0 Audit repairs (repairing the audited note at `021ff06` per the audit at `9a30a31`)
+
+The audit of the base note is PASS with two repairable proof errata in
+Theorem H2 and one missing step. The repairs, stated here explicitly so
+that no audited claim is silently revised:
+
+**Repair R1 (Theorem H2(a), the $V_0=V_1$ case).** The audited proof
+displays $D=2M-s_V=\sum_{i\ne V}s_i$, which is not an identity:
+$A\ge a_V$ and $B\ge b_V$ give only
+$$
+D=2M-A-B\ \le\ 2M-a_V-b_V\ =\ 2M-s_V\ =\ \sum_{i\ne V}s_i .
+$$
+The audit's counterexample: $M=10$, $a=(10,0,0,0)$, $b=(0,9,1,0)$,
+$p=1/2$ has $V=(A,A)$, $s_V=10$, $D=1$ but $2M-s_V=10$
+(verifier [H]). The audited proof's first step is unchanged: if some
+$i\ne V$ has $s_i\ge2$, then $X_i+Y_i\ge s_i-1\ge1$, and in fact
+$X_i+Y_i\ge2$ (for $s_i=2$: $\mathrm{round}(x)+\mathrm{round}(2-x)=2$;
+$s_i=3$: $\ge2$; $s_i\ge4$: $\ge s_i-1\ge3$), so $R\ge2$; hence
+$s_i\le1$ for all $i\ne V$. If $D\ge2$ then
+$\sum_{i\ne V}s_i\ge D\ge2$ with every $s_i\le1$ integer, so at least
+two indices have $s_i=1$. For such an index $X_i+Y_i\in\{0,1\}$
+(both round up would need $x_i>1/2$ and $y_i>1/2$). Since $R=1$, at
+most one has $X_i+Y_i=1$; for another, $X_i+Y_i=0$ with $x_i+y_i=1$
+forces $x_i=y_i=1/2$, hence $p=1/2$ ($a_i,b_i$ integers with
+$a_i+b_i=1$, so $a_i\in\{0,1\}$ and $p a_i+(1-p)(1-a_i)=1/2$ has the
+unique solution $p=1/2$); then $x=y$ and $R=2\sum_{i\ne V}X_i$ is
+even, contradicting $R=1$. Hence $D\le1$, and $D\ge1$ by primitivity.
+
+**Repair R2 (Theorem H2(b), half-to-even boundary).** The audited
+$D=2$ split uses conditions of the form "$Y_\alpha\ge1$ when
+$(1-p)(M-1)\ge1/2$". With half-to-even, $\mathrm{round}(1/2)=0$, so the
+correct threshold is $>1/2$; at equality the remaining off-max entries
+still force $R\ge2$. The audit's boundary cell: $M=3$,
+$a=(2,1,0,0)$, $b=(0,0,2,1)$, $p=3/4$ has
+$y_\alpha=(1-p)(M-1)=1/2$ (so $Y_\alpha=0$), $V_0\ne V_1$, $D=2$, and
+$R=X_j+Y_k=\mathrm{round}(p)+\mathrm{round}(p)=2$ (verifier [H]). The
+same strictness caveat applies to every case that splits at $1/2$.
+The conclusion "$D=2$ is impossible when $V_0\ne V_1$" is unchanged;
+$M=2$ remains covered only by the exact exhaustion, which is moot in
+the branch ($h^*=2$ gives $M=L/2\ge1000$).
+
+**Repair R3 (missing step: $V$ is a rotation of $V^*$).** At $D=1$,
+$R=1$, the base note's §5 concludes "$S$ is $V$ off one position", but
+$D=1$ gives that $S$ is $V^*$ off one position, where $V^*=W$ is the
+exact folded majority $\arg\max_a n_{c,a}(0)$; the step $V=\text{rotation
+of }V^*$ is needed. It is supplied by the entry-correctness part (iii)
+of Theorem BN in §3.2 below (in the branch $M\ge7h^*$): at $D=1$, $R=1$
+and $V$ primitive, the case $V\ne\text{shift}_{\kappa_0}(W)$ is
+impossible, so $V=\text{shift}_{\kappa_0}(W)$ is a rotation of $V^*$.
+The audit verifier checked the same step for every $R=1$, $D=1$,
+$V_0\ne V_1$ case at $M\le5$; here it is proved, not sampled.
+
+With R1-R3, Theorem H2(a),(b) stand as repaired statements, and §2.2
+below uses only their conclusions ($V_0=V_1\Rightarrow D=1$; $D=2$
+impossible for $V_0\ne V_1$).
+
 ### 2.1 Pair lemma
 
 **Lemma P (proved).** For integer $s\ge0$ and real $x$,
@@ -235,10 +303,11 @@ with $D\in\{2,3,4\}$ and **all real $p$** (exact breakpoints where some
 $x_i$ is a half-integer or some argmax changes, plus one interior
 point per interval; the reflected breakpoints for $y_i(p)=x_i(1-p)$
 coincide with those for $x_i$): 224488 exact cases, no rounded total
-$1$. Combined with §2.2, the imported H2(a),(b), Lemma RB and
+$1$. Combined with §2.2, the repaired H2(a),(b) (§2.0), Lemma RB and
 primitivity ($D\ge1$):
 
-**Theorem H2-close (proved modulo the imported statements above).**
+**Theorem H2-close (proved modulo the repaired H2(a),(b) and Lemma
+RB).**
 *At $h^*=2$, for every $M$ and every real $p$, $R=1$ implies $D=1$.*
 The $h^*=2$ no-undercount conjecture of the narrow note is thereby
 settled (as a mixture-centre statement; see §5 for the transfer
@@ -318,7 +387,8 @@ $M-2D\ge4h^*-2\ge2>0$).
 
 Hence $D\ge2$ is impossible in all cases.
 
-*Entry correctness at $D=1$.* Now the unique defect is
+*Entry correctness at $D=1$ (this also supplies the audit's missing
+step R3 of §2.0).* Now the unique defect is
 $r_{c',a}=1$. Case B is impossible as above
 ($(M-1)/h^*\ge7-1/h^*>3/2$). In Case A, Lemma PEN gives
 $\sum_{\kappa\ne\kappa_0}p_\kappa P_\kappa=\bar D-1\le\frac32h^*$
@@ -330,6 +400,10 @@ to $\ge1$; since $R=1$ it is the unique rounded-$1$ entry. The
 $V$-periodic word is the $\kappa_0$-rotation of the $W$-periodic
 word and the defect residue shifts from $c'$ to $c'+\kappa_0$, so by
 Lemma 3.5 (imported) applied to $V$ the output class is $[S]$.
+Summarising the three conclusions: (i) $D=1$; (ii) the unique
+rounded-$1$ entry is the true defect entry in $V$-coordinates;
+(iii) $V=\text{shift}_{\kappa_0}(W)$, i.e. $V$ is a rotation of the
+exact folded majority $V^*=W$ (Case B is impossible at $D=1$).
 $\square$
 
 **Corollaries (proved at the centre).** (i) No tuple
@@ -361,7 +435,10 @@ $h^*=3,4,5$, $M\in\{7h^*,7h^*+3\}$, primitive and constant $W$,
 $D\in\{1,2,3\}$ defect placements, two-shift mixtures
 $p=(1-q)e_0+qe_k$ at all exact breakpoints and interval midpoints:
 252848 trials, 3430 hits ($R=1$, $V$ primitive), in every hit
-$D=1$ and the output word is a rotation of the constructed truth.
+$D=1$, $V$ is a rotation of the exact majority $V^*$, and the output
+word is a rotation of the constructed truth; [H] the two audit-repair
+cells (the H2(a) inequality with equality false, and the H2(b)
+half-to-even boundary cell with $R=2$).
 These are finite evidence for the displayed instances; the
 all-parameter statements are the arguments of §§2–3.
 
@@ -420,7 +497,10 @@ Recorded output:
 [G] h*=3 done: trials=41948 hits=748 fails=0
 [G] h*=4 done: trials=118728 hits=1894 fails=0
 [G] h*=5 done: trials=252848 hits=3430 fails=0
-[ok] [G] sweeps: 252848 exact trials, 3430 hits (R=1, V primitive), 0 failures: every hit has D=1 and output=[S]
+[ok] [G] sweeps: 252848 exact trials, 3430 hits (R=1, V primitive), 0 failures: every hit has D=1, V a rotation of V*, and output=[S]
+[H] audit repairs: H2(a) inequality and H2(b) half-to-even boundary
+[ok] [H] H2(a) cell M=10: D=1 <= 2M-s_V=10, equality false
+[ok] [H] H2(b) boundary cell M=3: y_alpha=1/2 rounds to 0, V=0!=2, D=2, R=2 via X_j=Y_k=1
 
 OK: all near-periodic band2 checks passed
 ```
@@ -430,9 +510,11 @@ OK: all near-periodic band2 checks passed
 * Theorems H2-close and BN are mixture-centre statements. The
   noisy-count transfer (Theorem B events under ambiguous alignment),
   full (P-sound) over $\mathcal C_{506}$, and every (P-complete)
-  clause remain open; see §5. Theorem H2-close additionally depends
-  on imported H2(a),(b) of the base note, whose parallel audit may
-  still revise them.
+  clause remain open; see §5. Theorem H2-close depends on H2(a),(b) of
+  the base note, here used as repaired in §2.0 per the audit at
+  `9a30a31`; the audit's verdict is PASS with no FAIL of a claimed
+  result, but the repairs are this note's restatement, not a new
+  independent audit.
 * $M\ge7h^*$ is used for general $h^*$ (it holds throughout the
   branch, §1); soundness for $M<7h^*$ at the centre is not claimed
   (outside $H_{\rm div}$ geometry / $L<2000$).
@@ -448,9 +530,11 @@ OK: all near-periodic band2 checks passed
   (2) General-$h^*$ residual on $D<h^*M(3/14+\varepsilon)$: prove the
   band decision step sound (truth or decline) at sample need within a
   constant of $N^*$, or exhibit a certified wrong-output cell.
-* **Result.** (1) Proved (modulo imported H2(a),(b), Lemma RB): the
-  $A+B=2M-3$/$2M-4$ shape split $M\ge9$ plus exact exhaustion $M\le8$
-  (224488 cases) close the case; no counterexample exists.
+* **Result.** (1) Proved (modulo the repaired H2(a),(b) of §2.0 and
+  Lemma RB): the $A+B=2M-3$/$2M-4$ shape split $M\ge9$ plus exact
+  exhaustion $M\le8$ (224488 cases) close the case; no counterexample
+  exists. The two H2 proof errata and the missing $V$-rotation step
+  reported by the audit at `9a30a31` are repaired in §2.0.
   (2) Proved at the mixture centre (Theorem BN): $M\ge7h^*$, $R=1$,
   $V$ primitive $\Rightarrow$ $D=1$ with the true defect entry, for
   every $p$ and every fold — hence no wrong-output cell at the centre
@@ -458,11 +542,12 @@ OK: all near-periodic band2 checks passed
   not needed. Composition/interface/constants unchanged; noisy
   transfer and (P-complete)/$X10'$ remain open.
 * **Epistemic class.** Analytical research note with exact finite
-  verification. Lemma P, the §2.2 shape split, Lemma PEN and
-  Theorem BN are proved here (Theorem H2-close modulo the imported
-  H2(a),(b)); sweeps/exhaustions are verified finite. Lemma S, MC,
-  RB, H2, Theorem G, Proposition O, Lemma 3.5, Theorem B events and
-  the $N^*$ envelope are imported at their audited statements.
+  verification. Lemma P, the §2.2 shape split, Lemma PEN, the §2.0
+  repairs and Theorem BN are proved here (Theorem H2-close modulo the
+  repaired H2(a),(b)); sweeps/exhaustions are verified finite.
+  Lemma S, MC, RB, Theorem G, Proposition O, Lemma 3.5, Theorem B
+  events and the $N^*$ envelope are imported at their audited
+  statements.
 * **Assumptions.** Exactly $\varepsilon=1/20$; primitive circular
   singleton-fibre truths; $B=L$ slice, $L\ge2000$, $u\ge3$; realised
   $h^*\in H_{\rm div}$ (hence $M\ge7h^*$); Definition P/V; mixture-

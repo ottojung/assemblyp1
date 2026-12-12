@@ -17,8 +17,11 @@ Sections
   [F] Proposition O control (declined by the V-period gate) and a D=1
       positive control with verified correct output
   [G] general-h* sweeps (2-shift mixtures, exact breakpoints):
-      whenever R = 1 and V has minimal period h*, then D = 1 and the
-      output word is a rotation of the constructed truth
+      whenever R = 1 and V has minimal period h*, then D = 1,
+      V is a rotation of V*, and the output word is a rotation of
+      the constructed truth
+  [H] audit repairs at 9a30a31: H2(a)'s D <= 2M - s_V (equality false
+      on the audit's cell) and H2(b)'s half-to-even boundary cell
 """
 
 from fractions import Fraction
@@ -317,7 +320,7 @@ def profile(W, M, defects, h):
     return n0
 
 
-def test_cell(n0, p, h, st):
+def test_cell(n0, p, h, st, W):
     M = sum(n0[0])
     R, D, V, X, ident, entry, P = evaluate(n0, p, h)
     st[0] += 1
@@ -330,6 +333,11 @@ def test_cell(n0, p, h, st):
         if D != 1:
             st[2] += 1
             print("[FAIL] [G] R=1 primitive with D=%d (h=%d M=%d)" % (D, h, M))
+            return
+        # audit repair R3: V must be a rotation of the exact majority W
+        if not any(all(V[c] == W[(c - k) % h] for c in range(h)) for k in range(h)):
+            st[2] += 1
+            print("[FAIL] [G] V is not a rotation of V* (h=%d M=%d)" % (h, M))
             return
         S = canonical_S(n0, h, M)
         g = output_word(V, entry, h, M)
@@ -365,13 +373,49 @@ for h in (3, 4, 5):
                             p = [Fraction(0)] * h
                             p[0] = 1 - q
                             p[k] = q
-                            test_cell(n0, p, h, st)
+                            test_cell(n0, p, h, st, W)
     print("[G] h*=%d done: trials=%d hits=%d fails=%d" % (h, st[0], st[1], st[2]))
     sys.stdout.flush()
 
 check("G", st[2] == 0,
       "sweeps: %d exact trials, %d hits (R=1, V primitive), %d failures: "
-      "every hit has D=1 and output=[S]" % (st[0], st[1], st[2]))
+      "every hit has D=1, V a rotation of V*, and output=[S]"
+      % (st[0], st[1], st[2]))
+
+# ------------------------------------------------ [H] audit repairs (9a30a31)
+print("[H] audit repairs: H2(a) inequality and H2(b) half-to-even boundary")
+
+# H2(a): D = 2M - A - B <= 2M - s_V, and the inequality is strict here
+M = 10
+a = (10, 0, 0, 0)
+b = (0, 9, 1, 0)
+p = Fraction(1, 2)
+x = [p * a[i] + (1 - p) * b[i] for i in range(4)]
+y = [(1 - p) * a[i] + p * b[i] for i in range(4)]
+V0 = max(range(4), key=lambda i: (x[i], -i))
+V1 = max(range(4), key=lambda i: (y[i], -i))
+sV = a[V0] + b[V0]
+Dv = 2 * M - max(a) - max(b)
+check("H", V0 == V1 and Dv <= 2 * M - sV and Dv != 2 * M - sV,
+      "H2(a) cell M=10: D=%d <= 2M-s_V=%d, equality false" % (Dv, 2 * M - sV))
+
+# H2(b): boundary cell where y_alpha = 1/2 rounds to 0
+M = 3
+a = (2, 1, 0, 0)
+b = (0, 0, 2, 1)
+p = Fraction(3, 4)
+x = [p * a[i] + (1 - p) * b[i] for i in range(4)]
+y = [(1 - p) * a[i] + p * b[i] for i in range(4)]
+V0 = max(range(4), key=lambda i: (x[i], -i))
+V1 = max(range(4), key=lambda i: (y[i], -i))
+X = [rnd(v) for v in x]
+Y = [rnd(v) for v in y]
+R = sum(X[i] for i in range(4) if i != V0) + sum(Y[i] for i in range(4) if i != V1)
+Dv = 2 * M - max(a) - max(b)
+check("H", rnd(Fraction(1, 2)) == 0 and y[0] == Fraction(1, 2) and Y[0] == 0
+      and V0 != V1 and Dv == 2 and R == 2 and X[1] == 1 and Y[3] == 1,
+      "H2(b) boundary cell M=3: y_alpha=1/2 rounds to 0, V=%d!=%d, D=2, R=2 via X_j=Y_k=1"
+      % (V0, V1))
 
 # ----------------------------------------------------------------------------
 print()
