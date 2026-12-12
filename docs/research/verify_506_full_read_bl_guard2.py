@@ -270,8 +270,8 @@ ok(all(cyc_spec(y, k) == cyc_spec(y[1:] + y[:1], k)
        for k in range(1, Lw + 1)), "cyclic k-spectrum invariant under rotation (all words L<=5)")
 
 # ----------------------------------------------------------------- [F] constants
-section("[F] partial guard constants (h >= 2L), repaired")
-# repaired Lemma 3.1(2): Var(X_a) - 19L/400 >= (7/90) L/h at h >= 2L
+section("[F] partial guard constants (h >= 2L), re-repaired after b68bf2b")
+# Lemma 3.1(2): Var(X_a) - 19L/400 >= (7/90) L/h at h >= 2L
 ok(Fraction(196, 225) * Fraction(1, 4) * Fraction(1, 2) - Fraction(112, 3600) == Fraction(7, 90),
    "margin coefficient -112/3600 + (196/225)(1/4)(1/2) = 7/90")
 ok(all(2 * (h - L) >= h - 1 for L in range(2, 200) for h in range(2 * L, 3 * L + 1)),
@@ -279,55 +279,101 @@ ok(all(2 * (h - L) >= h - 1 for L in range(2, 200) for h in range(2 * L, 3 * L +
 C_G = 2 ** 28
 C_0 = 2 ** 28
 c_B = Fraction(1, 52500)
-# tau <= 0.0109 L^2/h^2: tau^2 = 1.8 L^3/n <= 1.8 L^4/(C_0 c_B u h^4), u >= 3
-tau2_coef = Fraction(18, 10) / (C_0 * c_B * 3)
-ok(tau2_coef <= Fraction(109, 10000) ** 2,
-   "tau <= 0.0109 L^2/h^2 at C_0 = 2^28, c_B = 1/52500, u = 3")
-ok(Fraction(109, 10000) * Fraction(1, 2) <= Fraction(109, 20000),
-   "tau <= 0.00545 L/h for h >= 2L (L/h <= 1/2)")
-# tau'' = margin - tau >= (7/90 - 109/20000) L/h >= L/28 at h = 2L
-ok(Fraction(7, 90) - Fraction(109, 20000) == Fraction(13019, 180000),
-   "7/90 - 0.00545 = 13019/180000")
-ok(Fraction(13019, 180000) * Fraction(1, 2) >= Fraction(1, 28),
-   "tau'' >= (13019/360000)L >= L/28")
-# repaired Lemma 3.1(4): mu4 <= 8(3(19/400)^2 L^2 + (19/400)L + L^3/4) <= 2.2 L^3
+# N1: tau_{n,u}^2 = 1.8 L^3 u/n; at n >= C_0 c_B h^4 u/L the u cancels
+tau2_coef = Fraction(18, 10) / (C_0 * c_B)
+ok(tau2_coef <= Fraction(188, 10000) ** 2,
+   "tau <= 0.0188 L^2/h^2 at C_0 = 2^28, c_B = 1/52500 (u cancels)")
+ok(Fraction(188, 10000) * Fraction(1, 2) == Fraction(94, 10000),
+   "tau <= 0.0094 L/h for h >= 2L (L/h <= 1/2)")
+# N2: the correct deviation with the u-dependent threshold
+kprime = Fraction(7, 90) - Fraction(94, 10000)
+ok(kprime == Fraction(3077, 45000), "7/90 - 0.0094 = 3077/45000")
+ok(kprime / 2 < Fraction(1, 28),
+   "k'/2 = 3077/90000 < 1/28: the old tau'' >= L/28 is false at h = 2L")
+# exact margin counterexample: L = 10, h = 20, S = A^19 C in C_506
+Lv, hv = 10, 20
+pa = Fraction(19, 20)
+Vc = Fraction(Lv) * pa * (1 - pa) * Fraction(hv - Lv, hv - 1)
+VarX = Fraction(59 * Lv, 3600) + Fraction(112, 3600) * Lv * pa + Fraction(196, 225) * Vc
+margin = VarX - Fraction(19 * Lv, 400)
+ok(margin == Fraction(91, 450),
+   "L=10,h=20,S=A^19C: exact margin Var(X_A) - 19L/400 = 91/450")
+ok(margin < Fraction(Lv, 28), "91/450 < L/28 = 10/28: the old deviation display is refuted")
+ws10 = ["".join(w) for w in windows("A" * 19 + "C", 10)]
+ok(sum(1 for w in ws10 if "C" in w) == 10, "A^19 C: exactly L = 10 windows contain a C")
+ok(sum(w.count("C") for w in ws10) == 10,
+   "A^19 C: C-incidence 10 = L c_C forces c_C = 1")
+ok(sum(1 for w in ws10 if w == "A" * 10) == 10,
+   "A^19 C: A^10 has multiplicity 10 = h - L, forcing h' = h")
+# Lemma 3.1(4)
 ok(all(Fraction(22, 10) * L ** 3
        - 8 * (3 * Fraction(19, 400) ** 2 * L ** 2 + Fraction(19, 400) * L + Fraction(1, 4) * L ** 3) >= 0
        for L in range(2, 200)),
    "mu4 <= 2.2 L^3 for L = 2..199")
-# boundary algebra for all L: f(L) = 0.2L^3 - 0.05415L^2 - 0.38L, f(2)>0, f'(2)>0, f''>0
 ok(Fraction(11, 5) * 8 - Fraction(1083, 20000) * 4 - Fraction(19, 50) * 2 > 0, "f(2) > 0")
 ok(Fraction(33, 5) * 4 - Fraction(1083, 10000) * 2 - Fraction(19, 50) > 0,
    "f'(2) > 0 and f''(L) = 1.2L - 0.1083 > 0 for L >= 2")
-# completeness variance exponent with the range term:
-#   n tau^2 / (8(3V^2 + V + (L^2+V) tau/6)), n tau^2 = 1.8 L^3
-tcoef = Fraction(18, 10) / (3 * 2 ** 28)  # tau^2 <= tcoef L^2 at n >= 3*2^28 L
-sqrt_t_coef = Fraction(48, 10 ** 6)        # (48e-6)^2 >= tcoef
-ok(sqrt_t_coef ** 2 >= tcoef, "48e-6 >= sqrt(tcoef)")
-dcoef = 8 * (3 * Fraction(19, 400) ** 2 + Fraction(19, 800)
-            + (1 + Fraction(19, 800)) * sqrt_t_coef / 6)
-ok(Fraction(18, 10) / dcoef >= 7, "completeness variance exponent >= 7L >= 14 for L >= 2")
-# centering exponent at L = 2: n (tau/2) / (2(V + L sqrt(tau/2)/3))
-n_min = 3 * 2 ** 28 * 2
-tau_half_lo = Fraction(945, 2 * 10 ** 7)   # (945e-5/2)^2 <= 1.8*8/n_min
-ok(tau_half_lo ** 2 <= Fraction(18, 10) * 8 / n_min, "tau/2 >= 945/2e7 at L=2")
-sqrt_tau_half_hi = Fraction(688, 100000)   # 0.00688^2 >= tau/2
-ok(sqrt_tau_half_hi ** 2 >= Fraction(18, 10) * 8 / n_min, "sqrt(tau/2) <= 0.00688 at L=2")
-expo_c = n_min * tau_half_lo / (2 * (Fraction(19, 400) * 2 + 2 * sqrt_tau_half_hi / 3))
-ok(expo_c >= 10 ** 4, f"centering Bernstein exponent {float(expo_c):.3g} >= 1e4 at L=2")
-# soundness exponent at u = 3: n tau''^2 / (8(mu4 + (L^2+sigma^2)tau''/6)),
-#   n >= C_0 16 c_B L^3 u, tau'' >= L/28, mu4 <= 2.2L^3, sigma^2 <= 0.27L
-for Lv in (2, 3, 10, 100, 1000):
-    n3 = C_0 * 16 * c_B * Lv ** 3 * 3
-    taup = Fraction(Lv, 28)
-    mu4 = Fraction(22, 10) * Lv ** 3
-    sig2 = Fraction(27, 100) * Lv
-    expo = n3 * taup ** 2 / (8 * (mu4 + (Lv ** 2 + sig2) * taup / 6))
-    ok(expo >= 70, f"L={Lv}: soundness Bernstein exponent at u=3 = {float(expo):.2f} >= 70")
-# all-L chain: exponent >= (A/denom_const) L^2 >= 17.5 L^2 >= 70
-A = Fraction(2 ** 28 * 48, 52500 * 784)
-denom_const = 8 * (Fraction(22, 10) + Fraction(1, 168) + Fraction(27, 200 * 168))
-ok(A / denom_const >= Fraction(70, 4), "(A/denom_const) L^2 >= 17.5 L^2 >= 70")
+ok(Fraction(191, 720) <= Fraction(27, 100), "Var(X_a) <= 191L/720 <= 0.27 L")
+# soundness: tau'' >= k' L/h; 8(mu4 + (L^2+Var)tau''/6) <= 8 L^3 (2.2 + 1.135 k'/12)
+den = 8 * (Fraction(22, 10) + Fraction(1135, 1000) * kprime / 12)
+coef_c = C_0 * c_B * kprime ** 2 / den
+ok(coef_c >= Fraction(4, 3),
+   "centred coefficient C_0 c_B k'^2/(8(2.2 + 1.135 k'/12)) >= 4/3")
+ok(4 * Fraction(4, 3) == Fraction(16, 3),
+   "centred exponent >= (4/3)u(h/L)^2 >= 16u/3 (h-monotonicity: h >= 2L)")
+coef_s = C_0 * c_B * kprime ** 2 / (4 * den)
+ok(coef_s >= Fraction(1, 3), "split coefficient (deviation tau''/2) >= 1/3")
+ok(4 * Fraction(1, 3) == Fraction(4, 3), "split exponent >= (1/3)u(h/L)^2 >= 4u/3")
+ok(9 * Fraction(4, 3) / 4 == 3,
+   "valid split (deviation 3tau''/2): >= (9/4)(4/3)u(h/L)^2 = 3u(h/L)^2 >= 12u")
+ok(Fraction(7, 180) <= Fraction(198, 1000) ** 2, "sqrt(tau''/2) <= sqrt(7/180) <= 0.198")
+mean_coef = (C_0 * c_B * kprime / 2) / (2 * (Fraction(27, 100) + Fraction(198, 1000) / 3))
+ok(mean_coef >= 260, "mean-term coefficient >= 260")
+ok(260 * 8 * 4 == 8320, "mean exponent >= 260u h^3/L >= 260*8uL^2 >= 8320u")
+# e >= 2.7 from 1 + 1 + 1/2 + 1/6 + 1/24
+ok(1 + 1 + Fraction(1, 2) + Fraction(1, 6) + Fraction(1, 24) > Fraction(27, 10), "e >= 2.7 > 2")
+ok(Fraction(16, 3) * 3 >= 3 + 1, "16u/3 >= u+1 at u >= 3: exp(-16u/3) <= 2^(-u-1)")
+ok(8320 * 3 >= 3 + 2, "8320u >= u+2 at u >= 3: 2exp(-8320u) <= 2^(-u-1)")
+# N1 completeness: tau^2 <= 1.8 L^2/C_G at n >= C_G L(u + ln L)
+sqrt_t_coef = Fraction(82, 1000000)
+ok(sqrt_t_coef ** 2 >= Fraction(18, 10) / C_G, "8.2e-5 >= sqrt(1.8/C_G): tau/L <= 8.2e-5")
+Cq = sqrt_t_coef / 6
+Dq = 3 * Fraction(19, 400) ** 2 + Fraction(19, 400) * sqrt_t_coef / 6
+Eq = Fraction(19, 400)
+g2 = Fraction(18, 10) * 4 / (8 * (4 * Cq + 2 * Dq + Eq))
+ok(g2 >= 14, f"completeness exponent >= 1.8L^2u/(8(C L^2 + D L + E)) >= {float(g2):.3f}u >= 14u")
+ok(Dq * 4 + 2 * Eq * 2 > 0, "completeness exponent ratio increasing in L (D L^2 + 2 E L > 0)")
+ok(14 * 3 >= 3 + 4, "14u >= u+4 at u >= 3: 16 exp(-14u) <= 2^-u")
+# centering: n tau >= 6 L^2 u sqrt(0.05 C_G), sqrt(tau/2) <= sqrt(4.1e-5 L) <= 0.00641 L
+ok(Fraction(3663) ** 2 <= Fraction(5, 100) * C_G, "3663 <= sqrt(0.05 C_G)")
+ok(Fraction(45, 100) / C_G <= Fraction(41, 1000000) ** 2, "3 sqrt(0.05)/sqrt(C_G) <= sqrt(4.1e-5)")
+ok(Fraction(641, 100000) ** 2 >= Fraction(41, 1000000), "0.00641 >= sqrt(4.1e-5)")
+ctr = Fraction(10989 * 2) / (Fraction(95, 1000) + Fraction(42734, 10000000) * 2)
+ok(ctr >= 10 ** 4,
+   f"centering exponent >= 10989 L u/(0.095 + 0.0042734 L) >= {float(ctr):.3g}u >= 1e4")
+# the old u-free tau: n tau^2 = 1.8 L^3 is constant in n
+V_2 = Fraction(19, 200)
+ok(Fraction(18, 10) * 8 / (8 * (3 * V_2 ** 2 + V_2)) < 24,
+   "u-free tau: Bernstein asymptote at L=2 is 14.745 < 24 (no u-scaling)")
+kold = Fraction(7, 90) - Fraction(545, 100000)
+ok(kold == Fraction(13019, 180000), "u-free tau: 7/90 - 0.00545 = 13019/180000")
+den_old = 8 * (Fraction(22, 10) + Fraction(1135, 1000) * kold / 12)
+ok(C_0 * c_B * kold ** 2 / den_old >= Fraction(3, 2),
+   "u-free tau: centred coefficient >= 3/2 (exponent >= 6u)")
+ok(C_0 * c_B * kold ** 2 / (4 * den_old) >= Fraction(3, 8),
+   "u-free tau: split coefficient >= 3/8 (exponent >= 3u/2)")
+p1, p2 = Fraction(19, 20), Fraction(1, 60)
+V1, V2 = p1 * (1 - p1), p2 * (1 - p2)
+m4_1 = p1 * (1 - p1) * (1 - 3 * p1 * (1 - p1))
+m4_2 = p2 * (1 - p2) * (1 - 3 * p2 * (1 - p2))
+Vt = V1 + V2
+sigmaW2 = m4_1 + m4_2 + 6 * V1 * V2 - Vt ** 2
+ok(Fraction(56903, 1000000) <= sigmaW2 <= Fraction(56904, 1000000),
+   "L=2, S=AC: sigma_W^2 = 0.056903...")
+ok(Fraction(253) <= Fraction(144, 10) / sigmaW2 <= Fraction(254),
+   "14.4/sigma_W^2 = 253.06 in [253, 254]")
+print("    NUMERIC sigma_W^2 = %.6f  sqrt(14.4/sigma_W^2) = %.2f"
+      % (float(sigmaW2), float(Fraction(144, 10) / sigmaW2) ** 0.5))
 
 # ------------------------------------------------------------ [G] composition
 section("[G] composition bookkeeping")
