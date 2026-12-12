@@ -228,10 +228,15 @@ def main():
     # position is still in the A-run).  Cross-multiplying, the difference
     # is nonzero iff (m-2)*(2m) != (m-1)*(2m+2), checked at m=2^3200.
     assert (m - 2) * (2 * m) != (m - 1) * (2 * m + 2)
+    delta1p = Fr(m - 2, hh) - Fr(m - 1, LL)
+    assert abs(delta1p) >= Fr(1, 2 * LL)  # direct >=1/(2L) gap (audit R3a)
     ok("run family parametric m=2^3200: Delta_1(A,A)!=0 from run counts (exact big-int)")
 
     # [G] exhaustive binary-balanced (L,h)=(16,20), d=4: every Delta-matching
     # pair (via AA profiles; binary marginals make AA determine R(s)) is non-primitive.
+    # Proper two-sided enumeration (audit repair): store *all* g-words per
+    # AA profile (not one representative), count matching words on both
+    # sides separately, and assert primitivity failure for each of them.
     def aa_profile_bits(x, n, lags):
         mask = (1 << n) - 1; ax = (~x) & mask; prof = []
         for t in lags:
@@ -245,8 +250,8 @@ def main():
         for i in comb: x |= 1 << i
         p = aa_profile_bits(x, LL, range(1, 9))
         if any(v % l1 for v in p): continue
-        gmap.setdefault(tuple(v // l1 for v in p), x)
-    nmatch = 0
+        gmap.setdefault(tuple(v // l1 for v in p), []).append(x)
+    nmatch = 0; gmatch_keys = set(); prim_s = 0; prim_g = 0
     for comb in itertools.combinations(range(hh), hh // 2):
         x = 0
         for i in comb: x |= 1 << i
@@ -254,12 +259,21 @@ def main():
         if any(v % h1 for v in p): continue
         key = tuple(v // h1 for v in p)
         if key in gmap:
-            nmatch += 1
+            nmatch += 1; gmatch_keys.add(key)
             sw = ''.join('C' if (x >> i) & 1 else 'A' for i in range(hh))
-            gw = ''.join('C' if (gmap[key] >> i) & 1 else 'A' for i in range(LL))
-            assert is_periodic(sw) and is_periodic(gw), (gw, sw)
-    assert nmatch >= 1
-    ok(f"exhaustive binary-balanced (16,20): {nmatch} matching S-words, every match non-primitive on both sides (exact)")
+            assert is_periodic(sw), sw
+            prim_s += 0 if is_periodic(sw) else 1
+    gcount = 0
+    for key in gmatch_keys:
+        for gx in gmap[key]:
+            gcount += 1
+            gw = ''.join('C' if (gx >> i) & 1 else 'A' for i in range(LL))
+            assert is_periodic(gw), gw
+            prim_g += 0 if is_periodic(gw) else 1
+    assert nmatch >= 1 and gcount >= 1
+    assert nmatch == 6 and gcount == 6 and prim_s == 0 and prim_g == 0, (nmatch, gcount, prim_s, prim_g)
+    print(f"    NUMERIC-INT (16,20): matching words g={gcount} S={nmatch}, primitive g={prim_g} S={prim_s}")
+    ok(f"exhaustive binary-balanced (16,20): {gcount}+{nmatch} matching words, every match non-primitive on both sides (proper two-sided enumeration; exact)")
 
     # [I] finite primitive member of R at (L,h)=(40,44), d=4 (found by local
     # search during exploration; every property below is checked exactly here).
