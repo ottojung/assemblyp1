@@ -18,12 +18,20 @@ full-read-bl-rw-tiny4-506.md:
     construction: g-alone survivors at (3,5) are exactly one period-11
     word per pattern (finite evidence only);
 [G] type-B gap isolation: gaps in {3,4}, C(6) = #{3,3 adjacent gap pairs},
-    C(9) = #{3,3,3 consecutive gap triples}, on listed Eulerian words.
+    C(9) = #{3,3,3 consecutive gap triples}, on listed Eulerian words;
+[I] audit repairs (R-T4-Bcorr/R-T4-Ex/R-T4-Phi/R-T4-F2 finite parts):
+    [I1] own-Hierholzer Eulerian correspondence incl. d<9 wrapping on
+    binary d<=9 and ternary d<=5 templates, with the modulo-d iteration
+    identity v_t[k]=B_{t+k} (k<=7); [I2] sole repeated 8-mer a^8 and
+    excursion data for a^{d-1}b (d=10..25) and a^{d-2}b^2 (d=11..25);
+    [I3] exact lambda/interval Phi_Let-truncation sample arithmetic.
+    ([H] comment corrected to Section 6; every [A]-[H] check is kept.)
 The all-parameter statements (Theorem D10, Lemma MG, Theorem FG) are proved
 in the note; the exhaustive searches here are finite evidence only.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
+from itertools import product
 from math import gcd
 
 # --------------------------------------------------------------------------
@@ -504,7 +512,7 @@ print("[ok] [G] type-B gap isolation identities checked on finite words "
       "(general isolation from gap valueset proved in note)")
 
 # --------------------------------------------------------------------------
-# [H] Zero-gap Phi components (formulae as restated in the note, Section 8):
+# [H] Zero-gap Phi components (formulae as restated in the note, Section 6):
 # at zero gaps every Phi component in Phi_eff is 0 (Phi_Let by threshold
 # definition in R_W).  Exact Fraction arithmetic.
 
@@ -519,5 +527,124 @@ assert phi_um(Fraction(0), Fraction(1, 100)) == 0
 assert phi_lin9(Fraction(0), Fraction(1, 50), 30) == 0
 print("    NUMERIC-INT Phi_BND=Phi_UM=Phi_LIN9=0 at zero gap (exact Fractions)")
 print("[ok] [H] zero-gap Phi components vanish (conditional FEAT arithmetic)")
+
+# --------------------------------------------------------------------------
+# [I] Audit repairs R-T4-Bcorr / R-T4-Ex / R-T4-Phi / R-T4-F2 (finite parts;
+# independently audited at 141685ce).  [A]-[H] above are unchanged.
+
+def hierholzer_circuit(K):
+    edges = []
+    for w, c in sorted(K.items()):
+        for _ in range(c):
+            edges.append((w[:8], w[1:], w))
+    adj = defaultdict(list)
+    for idx, e in enumerate(edges):
+        adj[e[0]].append(idx)
+    start = edges[0][0]
+    used = [False] * len(edges)
+    vstack = [start]; estack = []
+    circuit_v = []; circuit_w = []
+    while vstack:
+        v = vstack[-1]
+        nxt = None
+        while adj[v]:
+            ei = adj[v].pop()
+            if not used[ei]:
+                nxt = ei; break
+        if nxt is None:
+            circuit_v.append(vstack.pop())
+            if estack:
+                circuit_w.append(estack.pop())
+        else:
+            used[nxt] = True
+            estack.append(edges[nxt][2])
+            vstack.append(edges[nxt][1])
+    circuit_v.reverse(); circuit_w.reverse()
+    return circuit_v, circuit_w
+
+def check_bcorr_template(B):
+    d_t = len(B)
+    K = ngmer_counts(B, 9)
+    cv, cw = hierholzer_circuit(K)
+    Bp = tuple(v[0] for v in cv[:-1])
+    assert len(cv) == d_t + 1 and cv[0] == cv[-1]
+    assert kmers(Bp, 8) == cv[:-1] and kmers(Bp, 9) == cw
+    assert ngmer_counts(Bp, 9) == K
+    # modulo-d overlap iteration (repair R-T4-Bcorr), indices mod d_t:
+    # iterating suffix7(v_{t'})=prefix7(v_{t'+1}) through k<=7 steps
+    # gives v_t[k]=Bp_{t+k}, and seven steps give Bp_{t+8}=v_{t+1}[7].
+    for t in range(d_t):
+        for k in range(8):
+            assert cv[t][k] == Bp[(t + k) % d_t], (B, t, k)
+        assert Bp[(t + 8) % d_t] == cv[t + 1][7], (B, t)
+
+n_bin_I = 0
+for d_t in range(1, 10):
+    for B_t in product((0, 1), repeat=d_t):
+        check_bcorr_template(B_t)
+        n_bin_I += 1
+n_ter_I = 0
+for d_t in range(1, 6):
+    for B_t in product((0, 1, 2), repeat=d_t):
+        check_bcorr_template(B_t)
+        n_ter_I += 1
+assert (n_bin_I, n_ter_I) == (1022, 363), (n_bin_I, n_ter_I)
+print(f"    NUMERIC-INT Bcorr correspondence: binary d<=9 tested={n_bin_I}, "
+      f"ternary d<=5 tested={n_ter_I}; own-Hierholzer B-windows = circuit "
+      f"vertices/edges incl. d<9 wrapping, and v_t[k]=B_{{t+k}} (k<=7, mod d) (exact finite)")
+print("[ok] [I1] modulo-d Eulerian B^infty correspondence incl. wrapping "
+      "(finite instances of repair R-T4-Bcorr)")
+
+# [I2] Repair R-T4-Ex: for both families the only repeated cyclic 8-mer
+# is a^8, hence a^8 is the unique out-branching vertex.
+for d in range(10, 26):
+    B = tuple([0] * (d - 1) + [1])
+    c8 = Counter(kmers(B, 8))
+    assert [w for w, c in c8.items() if c > 1] == [(0,) * 8], (d, c8)
+    assert c8[(0,) * 8] == d - 8
+    v, exc = excursions(B)
+    assert v == (0,) * 8
+    seg_mu = {seg: mu for (seg, ln, mu, _) in exc}
+    assert seg_mu == {(0,): d - 9, (0,) * 8 + (1,): 1}, (d, seg_mu)
+for d in range(11, 26):
+    B = tuple([0] * (d - 2) + [1, 1])
+    c8 = Counter(kmers(B, 8))
+    assert [w for w, c in c8.items() if c > 1] == [(0,) * 8], (d, c8)
+    assert c8[(0,) * 8] == d - 9
+    v, exc = excursions(B)
+    assert v == (0,) * 8
+    seg_mu = {seg: mu for (seg, ln, mu, _) in exc}
+    assert seg_mu == {(0,): d - 10, (0,) * 8 + (1, 1): 1}, (d, seg_mu)
+print("    NUMERIC-INT Ex repeated 8-mers: a^{d-1}b d=10..25 and a^{d-2}b^2 "
+      "d=11..25: sole repeated 8-mer is 0^8, unique branch, excursion "
+      "segments/mult as in Section 3 (exact finite range)")
+print("[ok] [I2] sole repeated 8-mer a^8 for both FG families "
+      "(finite range of repair R-T4-Ex; all-d window counting in note)")
+
+# [I3] Repairs R-T4-Phi/R-T4-F2 finite arithmetic: lambda=14/15 gives
+# lambda^2/(2L)=98/(225L); the sample value 1/(300t) at L=t^2 lies in
+# [98/(225L), 1/(250 sqrt L)) and Phi_Let is truncated to 0 there.
+# (Sample only: the note's 'not proved Theta(1/L) in general' is a
+# proof-scope statement, not a finite consequence of this sample.)
+def phi_let(gamma, L):
+    if gamma * gamma < Fraction(1, 250 * 250 * L):
+        return Fraction(0)
+    return gamma * gamma / (L * L * (1 + 3 * gamma))
+
+lam = Fraction(14, 15)
+for L_s in (1, 225, 12345):
+    assert lam * lam / (2 * L_s) == Fraction(98, 225 * L_s)
+t_s = 20000
+L_s = t_s * t_s
+gamma_s = Fraction(1, 300 * t_s)
+assert Fraction(98, 225 * L_s) <= gamma_s < Fraction(1, 250 * t_s)
+assert gamma_s / Fraction(1, L_s) == Fraction(t_s, 300)
+assert phi_let(gamma_s, L_s) == 0
+print("    NUMERIC-INT Phi/F2 arithmetic: lambda^2/(2L)=98/(225L) for "
+      "lambda=14/15; sample t=20000, L=t^2: 98/(225L) <= 1/(300t) < "
+      "1/(250t), ratio to 1/L is t/300; Phi_Let truncated 0 at that sample "
+      "(exact Fractions)")
+print("[ok] [I3] lambda/interval/Phi_Let-truncation sample arithmetic "
+      "(finite parts of repairs R-T4-Phi/R-T4-F2)")
 
 print("OK: all tiny4 checks passed")
