@@ -1,6 +1,6 @@
 # R2 low-distance residual: 3-marginal non-determination, lcm quantisation, and the `F_L` letter case (#506 milestone 2)
 
-Status: **research note, partial result**, session 49, 2026-12-12, branch
+Status: **research note, partial result; audited (r2-low-distance-residual-audit-506.md, e999ae4): the repairs, the L = 400 pair, the lcm lemma, the 480/488 pair and the F_L theorem PASS; the sentence that the first differing pattern has size >= 4 is false (a lag-3 pair differs), the unbounded ratio is unproved, and the verifier's TV block does not enumerate C_506 (true minima 413/1125 at L = 2 and 24367/36000 at L = 3), so its C maxh^2 >= 3/2 evidence fails**, session 49, 2026-12-12, branch
 `research/506-s49-r2low4-20261212`, based on `origin/optimal-noisy` at
 `0921f1da`. Exactly `epsilon = 1/20` throughout; no other noise rate is
 considered. No Lean formalization, no manuscript change, no milestone
