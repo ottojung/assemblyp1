@@ -327,8 +327,10 @@ def block_h() -> None:
     check(lam == Fraction(14, 15), "lambda")
     check(C * cB >= 1, "C c_B >= 1")
     check(C * c_eq >= 1, "C c_eq >= 1")
-    # per-window mean at B > L: n/h >= C c_B B^3 t, checked as a coefficient
-    check(C * cB * 8 >= 1, "C c_B B^3 t >= 1 at B = 2, t = 1")
+    # per-window mean at B > L: n/h >= C c_B t B^3/L; coverage nL/h >= C c_B B^3 t
+    check(C * cB * Fraction(8 ** 3, 4) >= 1,
+          "C c_B t B^3/L >= 1 at B = 8, L = 4, t = 1")
+    check(C * cB * 8 ** 3 >= 1, "C c_B t B^3 >= 1 at B = 8, t = 1")
     # anchor numerals
     L = 400
     check(Fraction(L - 8, L + 1) == Fraction(392, 401), "anchor fraction")
@@ -337,6 +339,44 @@ def block_h() -> None:
     check(2 ** 4148 > 125 * 2 ** 4140, "SHORT dominates the envelope")
     check(2 ** 4149 == 2 * 2 ** 4148, "final constant")
     check((2 ** 4148 + 1) <= 2 ** 4149, "ceiling step")
+
+
+# --------------------------------------------------------------------------
+# I. Lemma 4.1 corrected count, the gcd remark, and the guard construction
+# --------------------------------------------------------------------------
+
+def block_i() -> None:
+    # window count vs coverage: n/h >= C cB t B^4/(L h) = (C cB t B^3/L) B/h
+    for L in range(2, 8):
+        for h in range(L, 11):
+            for B in range(h, 11):
+                factor = Fraction(B ** 4, L * h)
+                check(factor == Fraction(B ** 3, L) * Fraction(B, h),
+                      "B^4/(Lh) = (B^3/L)(B/h)")
+                check(factor >= Fraction(B ** 3, L), "h <= B: window >= B^3/L")
+                check(factor * L == Fraction(B ** 4, h), "coverage factor")
+                check(Fraction(B ** 4, h) >= B ** 3, "h <= B: coverage >= B^3")
+    # exact at h = B = 2L (an X8' instance): B^3/L per window, B^3 coverage
+    L = 400
+    B = 2 * L
+    check(Fraction(B ** 4, L * B) == Fraction(B ** 3, L), "h=B: exactly B^3/L")
+    check(Fraction(B ** 3, L) == 1_280_000, "800^3/400 = 1280000")
+    check(Fraction(B ** 3, L) * L == B ** 3, "window is a factor L below B^3")
+    # gcd 1 does not force an entry 1
+    m = (2, 3, 5)
+    check(gcd(*m) == 1, "gcd(2,3,5) = 1")
+    check(all(value != 1 for value in m), "(2,3,5) has no entry 1")
+    # guard construction at L = 400: S = A^a C A^b C with 8 <= b < (L-2)/2
+    b = 8
+    a = 2 * L - 2 - b
+    check(8 <= b < (L - 2) // 2, "guard range at L = 400")
+    check(a == 790, "guard a = 2L-2-b")
+    S = "A" * a + "C" + "A" * b + "C"
+    check(len(S) == 2 * L, "guard h = 2L")
+    check(is_primitive(S), "guard word primitive")
+    check(b + 1 != L and 2 * (b + 1) != 2 * L, "guard period obstruction")
+    check(2 * L >= 6 * L // 5, "2L in the R2 lower range")
+    check(Fraction(3307, 3136) ** L > 4, "V^L > 4 so K > 2L")
 
 
 def main() -> None:
@@ -348,6 +388,7 @@ def main() -> None:
     block_f()
     block_g()
     block_h()
+    block_i()
     print(f"OK: {CHECKS} exact checks passed (r2-open-wspec-506)")
 
 

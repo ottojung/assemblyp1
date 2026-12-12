@@ -1,8 +1,13 @@
 # `X8'` at `L >= 400`: scale-free spectrum recovery and the shared `(P-sound)` certificate (#506 milestone 2)
 
-Status: **research note, partial result; not independently audited.** Session
-49, 2026-12-12, branch `research/506-s49-r2wspec-20261212`, based on
-`origin/optimal-noisy` at `75298f68`. Exactly `epsilon = 1/20` symmetric
+Status: **research note, partial result; independently audited at
+`4967171e` (the audit note `r2-open-wspec-audit-506.md` on
+`research/506-s49-r2wsaudit-20261212`) and
+repaired after that audit; the open verdicts `(SUP)` and `(PSOUND)` are
+unchanged.** Session 49, 2026-12-12, branch
+`research/506-s49-r2wsfix-20261212`, based on
+`research/506-s49-r2wspec-20261212` (itself based on `origin/optimal-noisy`
+at `75298f68`). Exactly `epsilon = 1/20` symmetric
 substitution throughout; no other noise rate is considered. No Lean, no
 manuscript change, no milestone completion. **`X8'` and milestone 2 remain
 open.** This note also carries the merge-time repair requested by the `W*`
@@ -28,7 +33,7 @@ not check any analytical proof.
 
 | # | Packet item | Verdict |
 |---|---|---|
-| 0 | Fold R1-R4 and the wording repair into the two note bodies | **DONE** (Sec. 2): `r2-open-wstar-506.md` body (Sec. 5.1 comparable reduced lengths, Prop. 6.1 on rotation classes, Block G full `l1 = 8/lcm`, Remark 4.1 non-rotation) and `r2-open-wlist-506.md` (underlying window of reads; stale premise and status). The `W*` verifier still passes its 2138 checks and the list verifier its 165. |
+| 0 | Fold R1-R4 and the wording repair into the two note bodies | **DONE** (Sec. 2): `r2-open-wstar-506.md` body (Sec. 5.1 comparable reduced lengths, Prop. 6.1 on rotation classes, Block G full `l1 = 8/lcm`, Remark 4.1 non-rotation) and `r2-open-wlist-506.md` (underlying window of `Omega(B^3/L)` reads; stale premise and status). The `W*` verifier still passes its 2138 checks and the list verifier its 165. |
 | 1 | (a)+(b): `O(nL)` exact `L`-spectrum of the truth from reads at `n >= C N*`, `h` unknown | **NOT CONSTRUCTED (OPEN).** Proved here: the spectrum of a primitive truth is primitive (Lemma 3.1); the minimal-multiple scale-free rule recovers `h` and `m` from counts within `n/(2hB)` (Lemma 3.3); both `k`-mer front ends have exact `h`-dependent bias, exact only at `h = L` (Lemma 3.2). The missing step is exactly support recovery (Sec. 3.5); no impossibility is proved. |
 | 2 | (c): a certificate for the word accepted by `VERIFY_u` with full `(P-sound)` over all of `C_506` | **NOT CONSTRUCTED (OPEN).** Tag 0 (`STRUCT`) has no soundness of its own; spectrum-only gates cannot separate (Prop. 5.2, after the anchor refutation); the anchor witness `S = A^9 C^392` and the `h = 2L` witnesses are tested explicitly (Sec. 5.4). The exact missing step is an `O(nL)` `B`-scaled support separation (Sec. 5.5). |
 | 3 | State `X8'` as promise-certified and update the composition | **NOT APPLICABLE** (items 1-2 are not proved). Composition unchanged: `U_aud''' = U_aud''` of [long-read-branches-shared-verify-506.md](long-read-branches-shared-verify-506.md) Theorem 5.2, `C = 2^4149` (Sec. 6). |
@@ -101,8 +106,9 @@ the `W*` note Remark 4.1); `X5(2)` `N*(B,L,2^-u) >= c_B B^4 u/L` with
 `c_B = 1/52500` for `B > L`, `X5(3)` `N*(L,L,2^-u) >= 10^-8 L(u+ln L)`, and
 `X2'(c)` `N*(B,L,t+s') <= 5^{ceil(s'/2)} N*(B,L,t)` (all audited in
 composition3 `X5`/`X2'`). For `B > L` and `B >= h`, `n >= C N*` gives
-`n >= C c_B B^4 t/L >= C c_B B^3 h t/L`, and `h >= L` gives
-`n/h >= C c_B B^3 t`. At `B = L` the yardstick is `X5(3)`,
+`n >= C c_B B^4 t/L >= C c_B B^3 h t/L`, hence the per-window count
+`n m_w/h >= n/h >= C c_B t B^3/L` (sharper: `n/h >= C c_B t B^3 B/(L h)`) and
+the coverage `nL/h >= C c_B B^3 t`. At `B = L` the yardstick is `X5(3)`,
 `n >= C c_= L(t + ln L)`.
 
 ## 2. Task 0: the folded repairs
@@ -132,10 +138,13 @@ in the bodies:
    "every non-rotation pair"; a rotation pair has `C = 0` and the two-point
    bound is vacuous.
 5. **Wording repair (list note).** "Every true window is observed
-   `Omega(B^3)` times" now reads "is the underlying window of `Omega(B^3)`
-   reads" in the short answer and Sec. 5.2. The exact-window multiplicity is
+   `Omega(B^3)` times" now reads "is the underlying window of
+   `Omega(B^3/L)` reads" in the short answer and Sec. 5.2. The audit at
+   `4967171e` corrected the exponent: `Omega(B^3)` is the coverage `nL/h`
+   of a position, while the underlying-window count is `Omega(B^3/L)`
+   (Sec. 4.1 below). The exact-window multiplicity is
    what noise correction would have to recover; the underlying-window count
-   is what the sample size gives (Sec. 4.1 below). The stale premise that the
+   is what the sample size gives. The stale premise that the
    `W*` note is not on `origin/optimal-noisy`, and the stale "not
    independently audited", are updated.
 
@@ -188,7 +197,9 @@ equal to `c`, and `Dhat_c` the front end's estimate from `n` iid noisy reads.
 ```
 
 In particular the cyclic front end is exact, `E[Dhat_c] = D_c(S)`, at
-`h = L` (for every `k`), and the linear one is exact only for `k = 1` at
+`h = L` (for every `k`); conversely, summing the cyclic formula over `c`
+gives `L` on the left and `h` on the right, so exactness for every `c`
+forces `h = L`. The linear one is exact only for `k = 1` at
 `h = L` (its factor is `(L-k+1)/h`).
 
 *Proof.* By linearity over reads and over window positions, and the exact
@@ -211,11 +222,16 @@ factor of the linear part depends on `h`, and the wrapping part is a joint
 occurrence count that is not a function of `D^{(k)}(S)` alone.
 
 **What the `h = 2L` witness does show.** At `L >= 400`, `h = 2L` lies in
-`R2` (`2L >= 6L/5` and `2L < K`), and `C_506`
-contains `h = 2L` truths (random `X`, `X'` one letter from `X`,
-`S = X X'`, with probability at least `1/32`;
-[x9-branch-repair-506.md](x9-branch-repair-506.md) Lemma 3.2, proved and
-audited). For such `S`, the window at start `i+L` differs from the window at
+`R2` (`2L >= 6L/5` and `2L < K`), and `C_506` contains `h = 2L` truths for
+every `L >= 400`: `S = A^a C A^b C` with `a = 2L-2-b` and
+`8 <= b < (L-2)/2` is primitive with singleton fibre by
+[full-read-length-guard-506.md](full-read-length-guard-506.md) Lemma 4.1
+(proved; it needs only `L >= 18`). The random two-close-start construction
+(`X` uniform, `X'` one letter from `X`, `S = X X'`, success probability at
+least `1/32`) is the `L = 16000` instance of
+[x9-branch-repair-506.md](x9-branch-repair-506.md) Lemma 3.2 (proved and
+audited), where the separated-branch refutation is instantiated. For such
+`S`, the window at start `i+L` differs from the window at
 start `i` in exactly one position, so a procedure that merges windows at
 Hamming distance one halves the support and proposes a length-`L` word; the
 separated X9' length stage is of this form and is refuted
@@ -257,12 +273,21 @@ The rule is length-blind if `Bcap` is data-derived, e.g.
 `n >= C N*`, `X5(2)` gives `Bcap >= B >= h`, and
 `Bcap = O((nL/u)^{1/4}) = O(B (t/u)^{1/4})`.
 
-**How accurate must counts be?** For `h <= B`, `Bcap = O(B)` at `u = Theta(t)`,
-so `eta = O(n/B^2)` suffices, i.e. a relative accuracy of
-`eta/(n/h) = O(h/B^2) = O(1/B)` per window. This is much weaker than exact
-recovery of each count and is the quantitative form of the packet's "provable
-gap". Whether `O(nL)` read processing attains it is the support problem
-(Sec. 3.5), not a rounding problem.
+**How accurate must counts be?** The data-derived cap satisfies
+`Bcap = O((nL/u)^{1/4}) = O(B (t/u)^{1/4})`, so `Bcap = O(B)` when
+`u = Theta(t)`; `Bcap >= B` needs `C c_B t >= Gamma u`, which holds for
+`u = Theta(t)` once the estimator constant `C` is large (`Gamma` is the
+absolute constant of [r2-low-distance-next-506.md](r2-low-distance-next-506.md)
+Sec. 5.1). With `h <= B` and `Bcap = O(B)`, Lemma 3.3 accepts an error
+`eta = O(n/B^2)`, i.e. a relative accuracy `eta/(n/h) = O(h/B^2) = O(1/B)`
+per window. The corrected per-window count
+`n m_w/h >= C c_B t B^3/L` (Lemma 4.1) has relative fluctuation scale
+`O(sqrt(u L/(C c_B t B^3))) = O(1/B)` for `u = Theta(t)`, `L <= B` and
+`C c_B t` large, so the count is still ample; a concentration proof is
+part of `(SUP)`. This is much weaker than exact recovery of each count and
+is the quantitative form of the packet's "provable gap". Whether `O(nL)`
+read processing attains it is the support problem (Sec. 3.5), not a
+rounding problem.
 
 ### 3.4 The naive gcd rule is not a theorem: an exact counterexample
 
@@ -312,8 +337,10 @@ The Fisher heuristic below is recorded as a **heuristic, not a theorem**: if
 the support were known, the mixture MLE of `theta` would have covariance
 `F^{-1}/n` with `F` the Fisher matrix of the mixture; for nearly orthogonal
 `q_w` one has `F` comparable to `diag(1/theta_w)` on the sum-zero subspace
-(in the two-component case the nonzero eigenvalue is exactly
-`1/(theta(1-theta))`), so the error of `m_w` would be
+(in the two-component case the nonzero eigenvalue is
+`sum_y (q_1-q_2)^2/(theta q_1 + (1-theta) q_2)`, which equals
+`1/(theta(1-theta))` only for orthogonal components), so the error of `m_w`
+would be
 `O(sqrt(m_w h/n)) = O(h/sqrt n)`, which is below `1/2` for `h^2 < n/4`. On
 `X8'` truths `n >= C c_B B^3 h t/L >= C c_B h^3 t` (using `h <= B` and
 `h >= L`), so `h^2/n <= 1/(C c_B h t) <= 1/(C c_B L t)`, and `C` large makes
@@ -326,24 +353,47 @@ claim a rigorous concentration theorem here.
 
 ### 4.1 What the sample size gives
 
-**Lemma 4.1 (proved here).** For a truth of length `h <= B` with `B > L`, the
-number of reads whose underlying window is a fixed `w in A` has mean
-`n m_w/h >= n/h >= C c_B B^3 t` under `n >= C N*`. For `B = L` (so `h = L`),
-the mean is `n m_w/L >= C c_= (t + ln L)`.
+**Lemma 4.1 (proved here; corrected after the audit at `4967171e`).** For a
+truth of length `h <= B` with `B > L`, under `n >= C N*`:
+
+* *(window count)* the number of reads whose underlying window is a fixed
+  `w in A` has mean `n m_w/h >= n/h >= C c_B t B^3/L` (sharper:
+  `n/h >= C c_B t B^3 B/(L h)`);
+* *(coverage)* the expected number of read-window incidences covering a
+  fixed genome position is `nL/h >= C c_B B^3 t`.
+
+For `B = L` (so `h = L`), the mean is `n m_w/L >= C c_= (t + ln L)`.
 
 *Proof.* Each read start is uniform in `Z_h`, so by linearity the mean is
-`n m_w/h`. If `B > L`, `n >= C N* >= C c_B B^4 t/L >= C c_B B^3 h t/L >=
-C c_B B^3 t` since `m_w >= 1`, `h <= B` and `h >= L`. If `B = L`, then
-`h = L` and `n >= C N* >= C c_= L(t + ln L)` by `X5(3)`. `[]`
+`n m_w/h`. If `B > L`, `n >= C N* >= C c_B B^4 t/L`. Dividing by `h` gives
+`n/h >= C c_B t B^3 (B/(L h)) >= C c_B t B^3/L` since `m_w >= 1` and
+`h <= B`; multiplying by `L` gives `nL/h >= C c_B B^3 t` since `h <= B`.
+If `B = L`, then `h = L` and `n >= C N* >= C c_= L(t + ln L)` by `X5(3)`. `[]`
 
-The `B^3` form is the packet's `Omega(B^3)` count; it is available on `X8'`
-truths because `h >= 6L/5 > L` forces `B > L`. The `B = L` case is the
-full-read regime with its own `L(t + ln L)` scale.
+The `Omega(B^3)` form is the **coverage** `nL/h`, not the per-window count:
+at `h = B = 2L` (an `X8'` instance) the per-window lower bound is exactly
+`C c_B t B^3/L`, a factor `L` below `C c_B t B^3`. The per-window form is
+available on `X8'` truths because `h >= 6L/5 > L` forces `B > L`. The
+`B = L` case is the full-read regime with its own `L(t + ln L)` scale.
 
-So at the target scale there are `Omega(B^3 t)` reads per genome position in
-expectation. That is the correct statement of the packet's "every true window
-is the underlying window of `Omega(B^3)` reads"; exact-window observation is
+So at the target scale every genome position is covered `Omega(B^3 t)`
+times in expectation, and every true window is the underlying window of
+`Omega(B^3 t/L)` reads. That is the correct statement of the packet's "every
+true window is the underlying window of `Omega(B^3)` reads" (the audit at
+`4967171e` corrected the exponent); exact-window observation is
 a different (and exponentially small in `L`) event.
+
+**Downstream uses of the corrected count.** (i) Lemma 3.3 and its gap
+`n/(2hBcap)` do not use Lemma 4.1: the rounding argument only needs the
+error bound `eta`; the count lower bound affects whether the error is
+attainable, not the rounding step. (ii) The accuracy demand
+`eta/(n/h) = O(1/B)` of Sec. 3.3 is still met at the fluctuation scale:
+`sqrt(u/(n/h)) = O(sqrt(u L/(C c_B t B^3))) = O(1/B)` for `u = Theta(t)`,
+`L <= B` and `C c_B t` large. (iii) The Fisher heuristic (Sec. 3.5) uses
+`n >= C c_B B^3 h t/L >= C c_B h^3 t`, which is unchanged
+(`B >= h >= L`). (iv) The `(SUP)` target `1/(8hBcap)` is within the same
+fluctuation scale by (ii); a concentration proof remains part of `(SUP)`.
+Nothing else in the note uses the per-window exponent.
 
 ### 4.2 Unconstrained linear deconvolution is exponentially ill-conditioned
 
@@ -368,13 +418,18 @@ support-known MLE avoids the inverse (Sec. 3.5 heuristic).
 
 ### 4.3 The per-alternative exponent at `N*`
 
-**Lemma 4.3 (proved from the two-point bound).** Fix `S in C_506` and
-`g in C_506` not a rotation of `S`, `|g| = h_g <= B`. At
+**Lemma 4.3 (proved from the two-point bound).** Fix `S in C_506` with
+`|S| <= B` and `g in C_506` not a rotation of `S`, `|g| = h_g <= B`. At
 `n >= C_0 N*(B,L,2^-u)`, `n C(q_S,q_g) >= C_0 c u` with `c = ln 2/6`.
 
-*Proof.* The two-point bound gives
+*Proof.* The two-point bound ([r2-composite-check-506.md](r2-composite-check-506.md)
+Theorem 2.6, stated for both truths of length at most `B`) gives
 `N*(B,L,2^-u) >= c u / C(S,g)` (this is `N* >= c t/C` at `delta = 2^-u`,
 `t = u`; `u >= 3`). Multiply by `C_0`. `[]`
+
+The hypothesis `|S| <= B` is used by the two-point bound and is supplied by
+every use: `(PSOUND)` in Sec. 5.5 quantifies over `S in C_506` with
+`|S| <= B`.
 
 Hence a likelihood-ratio test between the truth and a *fixed* alternative `g`
 has Chernoff exponent at least `C_0 c u`, and `C_0 >= 1/c` makes it a valid
@@ -464,8 +519,9 @@ identical only if `S` has period `L`, i.e. `S` is imprimitive, which `C_506`
 excludes. So the "identical-window" aliasing for a truth in `C_506` is a
 repeated window at two non-antipodal starts (branching), not a period. The
 multiplicity vector then has an entry `m_w >= 2`, and `gcd(m) = 1` (Lemma
-3.1) forces another entry `m_{w'} = 1`; the scale test of Lemma 3.3 uses
-exactly that entry. No refutation is claimed here.
+3.1). `gcd(m) = 1` does not force an entry `m_{w'} = 1` (`m = (2,3,5)` is a
+counterexample); the scale test of Lemma 3.3 uses `gcd(m) = 1`, not an entry
+`1`. No refutation is claimed here.
 
 ### 5.5 What is missing, exactly
 
@@ -539,10 +595,17 @@ exact `int`/`Fraction`, no float in any assertion, no randomness) checks:
   rule accepts `2L` and rejects `L`, where every value is exactly `1/2`;
 * **G** the `h = 2L` two-close-start structure: the windows at distance `L`
   differ in one position and the merged support has `L` entries;
-* **H** the constants: `c_B = 1/52500`, `lambda = 14/15`, the `N*` per-window
-  mean `n/h >= C c_B B^3 t` at `C = 2^4149`, the anchor numerals `L = 400`,
+* **H** the constants: `c_B = 1/52500`, `lambda = 14/15`, the `N*`
+  per-window mean `n/h >= C c_B t B^3/L` and coverage
+  `nL/h >= C c_B B^3 t` at `C = 2^4149`, the anchor numerals `L = 400`,
   `h = 401`, margin `383/802`, and the composition bookkeeping
-  `125 * 2^4140 < 2^4148 < 2^4149`.
+  `125 * 2^4140 < 2^4148 < 2^4149`;
+* **I** the repaired statements: the exact identity
+  `B^4/(L h) = (B^3/L)(B/h)` on a grid (so `h = B` gives exactly `B^3/L`
+  and coverage `B^3`, a factor `L` apart at `h = B = 2L`), the `gcd`-one
+  vector `(2,3,5)` with no entry `1`, and the guard construction
+  `S = A^{790} C A^8 C` at `L = 400` (`h = 2L`, primitive, with the
+  `b + 1 != L` period obstruction).
 
 The script checks finite instances and arithmetic only; the universal
 statements are the arguments in the text.
@@ -551,7 +614,8 @@ statements are the arguments in the text.
 
 **Proved here:** Lemma 3.1 (primitive spectrum), Lemma 3.2 (cyclic front-end
 bias), Lemma 3.3 (minimal-multiple scale-free recovery), Proposition 3.4
-(naive rule counterexample), Lemma 4.1 (per-window read count), Lemma 4.2
+(naive rule counterexample), Lemma 4.1 (per-window and coverage read
+counts), Lemma 4.2
 (channel conditioning), Lemma 4.3 (per-alternative exponent at `N*`),
 Proposition 5.2 (spectrum-only gates), Lemma 5.1 (tag 0 structural only).
 
@@ -594,8 +658,9 @@ global Eulerian constraint must be part of the estimator.
   1. **Not constructed (open).** Proved: primitive spectrum (Lemma 3.1);
      exact `h`-dependent bias of both `k`-mer front ends (Lemma 3.2);
      minimal-multiple scale recovery under `eta < n/(2hBcap)` (Lemma 3.3);
-     naive rule refuted exactly (Prop. 3.4); per-window `Omega(B^3 t)` reads
-     (Lemma 4.1); `(15/14)^L` linear-inversion obstruction (Lemma 4.2);
+     naive rule refuted exactly (Prop. 3.4); per-window `Omega(B^3 t/L)`
+     reads, coverage `Omega(B^3 t)` (Lemma 4.1); `(15/14)^L`
+     linear-inversion obstruction (Lemma 4.2);
      per-alternative exponent at `N*` (Lemma 4.3). Missing: `(SUP)`, support
      recovery at `N*` (equiv. `(LOW-ML'-ALG)`), not refuted.
   2. **Not constructed (open).** Tag 0 has no soundness (Lemma 5.1);
@@ -626,6 +691,8 @@ global Eulerian constraint must be part of the estimator.
   simultaneous separation check (e.g. a seeded likelihood approximation with
   a worst-case work guard and an abstain rule) and test it on `A^9 C^392`
   and on `h = 2L`.
-* **Branch and commit.** `research/506-s49-r2wspec-20261212`, based on
-  `origin/optimal-noisy` at `75298f68`; this note and its verifier are
-  committed on the branch (signed), not merged.
+* **Branch and commit.** `research/506-s49-r2wsfix-20261212`, based on
+  `research/506-s49-r2wspec-20261212` (itself based on `origin/optimal-noisy`
+  at `75298f68`); this note and its verifier are committed on the branch
+  (signed), not merged. The repair is after the independent audit at
+  `4967171e`.
