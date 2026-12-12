@@ -53,8 +53,8 @@ build and validate without publishing.
 Before uploading, the workflow rebuilds the PDF from the standalone ZIP
 in a separate directory and compares the bytes with the repository build.
 Both builds use the same TeX environment and the source commit's Unix
-timestamp as `SOURCE_DATE_EPOCH`. The workflow checks that the edition
-printed in the PDF matches the requested edition before publication.
+timestamp as `SOURCE_DATE_EPOCH`. Before publication, the workflow checks
+that the PDF shows the requested edition and links to the exact build commit.
 
 ## Citation and archival revisions
 
