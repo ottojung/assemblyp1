@@ -35,7 +35,7 @@ and say what weaker form the composition could use.
 |---|---|---|
 | A | `(SUP)` on all of `R2_open`, explicit constants | **FALSE as stated** (Theorem 3.4): the clause `|Ahat| = poly(L)` is incompatible with `A subseteq Ahat` on `R2_open` truths whose support has superpolynomial size. No procedure of any runtime can satisfy the stated form. |
 | B | `(SUP)` on an explicit subclass of `R2_open` | **Not claimed.** The audited `W_band`/`H_gamma3` branches already cover their classes in `O(nL)` (imported, Sec. 1.2); inside `R2_open` no subclass proof is given here, and the size obstruction of Sec. 3 applies exactly when `|A| > P(L)` for the procedure's polynomial `P`. |
-| C | Refutation in the stated form + weaker form | **DONE.** Explicit family (Lemma 3.2): for every `m >= 134`, `L = 30m`, `h = 2^m`, a truth in `C_506` lying in `R2_open` with all `h` windows distinct and `dmin <= 2`. Weaker form `(SUP')` proposed in Sec. 4 (open). |
+| C | Refutation in the stated form + weaker form | **DONE.** Existence family (Lemma 3.2): for every `m >= 134`, `L = 30m`, `h = 2^m`, a truth in `C_506` lying in `R2_open` with all `h` windows distinct and `dmin <= 2`. Weaker form `(SUP')` proposed in Sec. 4 (open). |
 
 Nothing about the statistical or algorithmic difficulty of recovering the
 spectrum under `(SUP')` is proved or refuted here. In particular the
@@ -61,6 +61,13 @@ Here `A` is the set of distinct length-`L` windows of the truth `S`,
 `m_w >= 1` is the multiplicity of `w` in `A`, `sum_w m_w = h`, `theta_w =
 m_w/h` (with `m_w = 0` for `w notin A`), `Bcap` is the data-derived cap
 `Bcap_G(n,L,u)` of Sec. 1.2, and `N* = N*(B,L,2^-u)`.
+
+**Abstention is not success.** The contract is: output `(Ahat, thetahat)` with
+the listed properties, or abstain, with those properties holding on an event
+of probability `>= 1 - 2^-u`; an abstention counts as failure. This is the
+intended reading (otherwise a procedure that always abstains would satisfy
+the display vacuously and there would be nothing to refute), and it is the
+one used in Proposition 3.1.
 
 `poly(L)` is read in the standard uniform sense: there is one polynomial
 `P` (depending on the procedure, fixed before `L` and the truth) such that
@@ -109,9 +116,10 @@ Each import is used only at its audited scope.
   Gamma b^4 u <= nL}}`, `X5(2)` `N*(B,L,2^-u) >= c_B B^4 u/L` for `B > L`
   with `c_B = 1/52500` ([r2-low-distance-next-506.md](r2-low-distance-next-506.md)
   Sec. 5.1; [composition3-promise-506.md](composition3-promise-506.md) `X5`;
-  audited), with the re-audit qualification that `Bcap_G = O(B)` holds only
-  at `n = O(B^4 u/L)`, while for larger `n` the cap grows like `n^{1/4}` and
-  the accuracy ratio of wspec Sec. 3.3 still decreases
+  audited), with the re-audit qualification that `Bcap_G >= B >= h` under
+  `n >= C_0 N*` once `C_0 c_B u >= Gamma`, while `Bcap_G = O(B)` requires
+  `u = Theta(t)` and `n = O(B^4 t/L)`; for larger `n` the cap grows like
+  `n^{1/4}` and the accuracy ratio of wspec Sec. 3.3 still decreases
   ([r2-open-wspec-reaudit-506.md](r2-open-wspec-reaudit-506.md) Sec. 3.5,
   audited PASS with that scope repair).
 * **Window-count variance.** `Var_X(N_a(X)) = L f(1-f) + 2 sum_d (L-d)
@@ -238,10 +246,12 @@ polynomial `P` there are such truths with `|A_S| > P(L)`.
 
 The construction (Sec. 3.3) is a random modification of a uniform random
 word, analysed by the probabilistic method; the resulting `S` is explicit
-once found, but no closed-form word is claimed. "Explicit family" here
-means: one certified construction per `L = 30m`, `m >= 134`, with all
-parameters and inequalities given exactly (verifier Blocks B/C/F check the
-arithmetic; Block D/E check the collision mechanism on a finite analogue).
+once found, but no closed-form word is claimed. "Existence family" here
+means: the probabilistic method certifies that for each `L = 30m`,
+`m >= 134`, at least one word exists, with all parameters and inequalities
+given exactly (verifier Blocks B/C/F check the arithmetic; Block D/E check
+the collision mechanism on a finite analogue); no fixed word at `L = 4020`
+is exhibited.
 
 ### 3.3 Construction and the collision lemma
 
@@ -419,29 +429,42 @@ of `A` with accurate weights, and (b) total work/output `O(nL)`. The audited
 work because at the promise scale `n >= c B^4 u/L` dwarfs `h <= B`
 (imported, Sec. 1.2). We therefore propose replacing the size clause by a
 bound in terms of the data-derived cap (the exact form to be fixed by any
-future construction; `r >= 0` a fixed radius exponent if clusters are
-expanded to balls of radius `r`):
+future construction; `r` a fixed radius exponent if clusters are expanded to
+balls of radius `r`):
 
 ```
 (SUP') an O(nL) procedure that, from the reads and (n,L,u), outputs Ahat
-       with A subseteq Ahat, |Ahat| <= Bcap_G(n,L,u) * (3L+1)^r   [entries;
-       a future construction must separately enforce total output O(nL) on
-       undersampled inputs, e.g. by the usual small-n abstention guards],
-       and weights thetahat with
-       max_w |thetahat_w - m_w/h| <= 1/(8 h Bcap) (or abstains), with
+       with A subseteq Ahat, |Ahat| <= Bcap_G(n,L,u) * (3L+1)^r for a fixed
+       0 <= r <= 3 (or |Ahat| = O(nL) as its own clause), and weights
+       thetahat with
+       max_w |thetahat_w - m_w/h| <= 1/(8 h Bcap) (or abstains; abstention
+       counts as failure as in (SUP)), with
        probability >= 1 - 2^-u at n >= C_0 N*.
 ```
 
-with `Bcap_G` as in Sec. 1.2 (recall the re-audit qualification:
-`Bcap_G >= B >= h` under `n >= C_0 N*` once `C_0` is large relative to the
-cap constant `Gamma` and `u = Theta(t)`; `Bcap_G = O(B)` only at
+At the promise scale `n >= C_0 N*` and `B >= h >= L`,
+`Bcap_G <= max{L, (nL/(Gamma u))^{1/4}}`; at the worst case `B = L`,
+`nL = C c_B L^4 u` (up to the estimator constant), so
+`|Ahat|/(nL) = O(L^{r-3})`: `r <= 3` is exactly the threshold at which the
+size clause is `O(nL)`, and for `r >= 4` the total output `O(nL)` must be
+imposed as its own clause. On undersampled inputs the total output is still
+enforced separately, e.g. by the usual small-n abstention guards.
+
+With `Bcap_G` as in Sec. 1.2 (recall: `Bcap_G >= B >= h` under `n >= C_0 N*`
+once `C_0 c_B u >= Gamma`; `Bcap_G = O(B)` when `u = Theta(t)` and
 `n = O(B^4 t/L)`). Under `(SUP')`, the downstream steps of wspec Secs. 3.3/6
 — minimal-multiple scale recovery (their Lemma 3.3, imported) and singleton
 reconstruction (wlist Lemma 5.1, imported) — would give `(P-complete)` on
 `R2_open ∪ W_band ∪ H_gamma3 = R2`, *provided* the rounding step is
 re-checked at the superset scope (spurious entries of `Ahat \ A` must round
 to multiplicity `0`; Lemma 3.3 as stated assumes the exact support). That
-re-check is part of the next packet, not done here.
+re-check is now settled: for `w in Ahat \ A`, `m_w = 0` and
+`|thetahat_w h| <= 1/(8 Bcap) < 1/2`, so `round(thetahat_w h) = 0`; at
+`h' = h` every entry is within `1/(8 Bcap) < 1/(2 Bcap)`, so `h` is
+accepted, while a true entry rejecting some `h' < h` has distance
+`>= 1/h - 1/(8 Bcap) >= 1/(2 Bcap)` (using `Bcap >= h`), so the spurious
+entries never lower the minimum. Hence the rounded vector is `m` on `A`
+and `0` on `Ahat \ A`.
 
 `(SUP')` is **open**: it contains the whole close-window clustering problem
 of Sec. 2 (support discovery below the `H_gamma3` tiers, soft weight
@@ -454,7 +477,7 @@ packet should spend effort on the `poly(L)` clause.
 ## 5. Relation to `(PSOUND)`
 
 Not attempted, per the packet. For orientation only: `(SUP')` (if proved,
-with the superset rounding re-check of Sec. 4) would supply the
+with the superset rounding settled in Sec. 4) would supply the
 completeness half of a promise-certified `X8'` branch on `R2`; the
 soundness half `(PSOUND)` (wspec Sec. 5.5) — an `O(nL)` tag simultaneously
 separating the emitted word from every non-rotation truth of length
@@ -467,7 +490,7 @@ false specification it was paired with.
 
 `python3 docs/research/verify_506_r2_sup_algorithm.py` (standard library
 only; exact `int`/`Fraction`, no float in any assertion, no randomness;
-66672 checks, about 7 s) checks:
+67381 checks, about 8 s) checks:
 
 * **A** channel constants: row sum, same-window difference `29/300`,
   differing-coordinate difference `871/900`, separation `196/225`,
@@ -488,7 +511,18 @@ only; exact `int`/`Fraction`, no float in any assertion, no randomness;
   `L`-windows distinct, `dmin <= 2`, no nontrivial period, and singleton
   spectrum fibre by brute force over all `2^16` words (exactly the `16`
   rotations match);
-* **F** `+1 mod 4` changes every letter.
+* **F** `+1 mod 4` changes every letter;
+* **G** superset-scope rounding: for `Bcap >= h`, `1/(8Bcap) < 1/2` (so a
+  spurious entry rounds to `0`), `1/(8Bcap) < 1/(2Bcap)` (so `h` is
+  accepted), and `1/h - 1/(8Bcap) >= 1/(2Bcap)` (so `h' < h` keeps its
+  rejection margin); an exact multiplicity plus one admissible coordinate
+  error rounds back to the multiplicity;
+* **H** the `(SUP')` size exponent at `nL = C c_B L^4 u`: `r <= 3` is the
+  threshold `r - 3 <= 0`, the exact bound gives `|Ahat| = O(nL)` for
+  `r <= 3`, and the exponent part `L^{r-3}` scales exactly under `L -> 2L`;
+* **I** `Bcap_G >= B` exactly when `C c_B u >= Gamma` (from
+  `nL >= C c_B B^4 u^2`), and `Bcap_G = O(B)` at `n = O(B^4 t/L)` with
+  `u = Theta(t)`.
 
 The script checks finite instances and arithmetic only; the universal
 statements are the arguments in the text.
@@ -510,14 +544,15 @@ Lemma 5.1 (downstream context only); `Bcap_G`, `X5(2)` and the re-audit's
 `Bcap_G = O(B)` qualification; the `Theta(L^2)` variance identity and the
 two-block value `(L^2+2)/12`; the stopping point of `Clust_gamma`.
 
-**Finite computations (evidence only).** Blocks A-F of the verifier,
+**Finite computations (evidence only).** Blocks A-I of the verifier,
 including the exhaustive `Z2` analogue (Blocks D/E). No claim of
 milestone completion rests on them.
 
 **Open.** `(SUP')` (Sec. 4) in all its parts: close-window support discovery
-on `R2_open`, soft weight estimation at the `1/(8hBcap)` scale in `O(nL)`,
-superset-scope rounding; `(LOW-D)`/`(LOW-ML'-ALG)` as recorded in the
-low-distance note; `(PSOUND)`; full `X8'` on `R2`; milestone 2.
+on `R2_open`, soft weight estimation at the `1/(8hBcap)` scale in `O(nL)`;
+`(LOW-D)`/`(LOW-ML'-ALG)` as recorded in the low-distance note; `(PSOUND)`;
+full `X8'` on `R2`; milestone 2. (The superset-scope rounding is settled in
+Sec. 4.)
 
 **Failed approaches (recorded, not impossibility).** (i) Pairwise-Hamming
 read clustering below `dmin ~ sqrt(L)`: mean separation `196d/225` against
@@ -539,7 +574,7 @@ Lemma 4.2, imported). None of (i)-(v) refutes `(SUP')`.
   windows (`dmin` as low as `1`) and the `Theta(L^2)` variance issue.
 * **Result.** Goal C. `(SUP)` as stated is **false on `R2_open`**: its
   clause `|Ahat| = poly(L)` cannot coexist with `A subseteq Ahat` on the
-  explicit family of Lemma 3.2 (`L = 30m >= 4020`, `h = 2^m`, all windows
+  existence family of Lemma 3.2 (`L = 30m >= 4020`, `h = 2^m`, all windows
   distinct, `dmin <= 2`, in `C_506 cap R2_open`). The obstruction is pure
   cardinality (Proposition 3.1, Theorem 3.4); it is independent of runtime,
   reads, and weights, and does not touch statistical identifiability.
@@ -560,7 +595,7 @@ Lemma 4.2, imported). None of (i)-(v) refutes `(SUP')`.
   statement to use); `u >= 3`.
 * **Evidence.** Secs. 2-4 proofs;
   [verify_506_r2_sup_algorithm.py](verify_506_r2_sup_algorithm.py)
-  (66672 exact checks); the audited notes cited in Sec. 1.2 on
+  (67381 exact checks); the audited notes cited in Sec. 1.2 on
   `origin/optimal-noisy`.
 * **Failed approaches.** As listed in Sec. 7: pairwise-Hamming clustering
   at `d << sqrt(L)`, majority consensus on tied coordinates, hard-assignment
@@ -571,10 +606,11 @@ Lemma 4.2, imported). None of (i)-(v) refutes `(SUP')`.
   soft weights for close-window clusters on `R2_open` in `O(nL)` (start from
   the distance-one pair and the two-block chain, where the differing
   coordinates are detectable from cluster marginals at the
-  `Omega(B^3/L)`-reads-per-window scale), including the superset-scope
-  rounding re-check flagged in Sec. 4. (ii) In parallel, `(LOW-D)` on the
+  `Omega(B^3/L)`-reads-per-window scale); the superset-scope rounding is
+  settled in Sec. 4. (ii) In parallel, `(LOW-D)` on the
   `F_L` slice and a `(PSOUND)` tag design, as already recorded in wspec
   Sec. 8. Do not revisit the `poly(L)` clause.
 * **Branch and commit.** `research/506-s50-supalg-20261212`, based on
-  `origin/optimal-noisy`; this note and its verifier are committed on the
-  branch (signed), not merged.
+  `origin/optimal-noisy`; this note and its verifier were committed on the
+  branch (signed), not merged. Repaired after the independent audit on
+  `research/506-s50-supfix-20261212`.
