@@ -481,32 +481,37 @@ Recorded output 2026-12-12:
 [ok] L=4: S primitive with singleton L-fibre (all (L-1)-mers distinct)
 [ok] L=4: T primitive with singleton L-fibre
 [ok] L=4: support of q_S inside support of q_T
-[ok] L=4: KL(q_S||q_T) > 0
-    NUMERIC L=4 KL = 1.008913   L^2 KL = 16.143
+[ok] L=4: support of q_T inside support of q_S
+[ok] L=4: KL(q_S||q_T) > 0 and KL(q_T||q_S) > 0
+    NUMERIC L=4 KL(S||T) = 1.008913  KL(T||S) = 0.882285  L^2 KL = 16.143
 [ok] L=5: |S| = L+1, |T| = L
 [ok] L=5: S primitive with singleton L-fibre (all (L-1)-mers distinct)
 [ok] L=5: T primitive with singleton L-fibre
 [ok] L=5: support of q_S inside support of q_T
-[ok] L=5: KL(q_S||q_T) > 0
-    NUMERIC L=5 KL = 0.838722   L^2 KL = 20.968
+[ok] L=5: support of q_T inside support of q_S
+[ok] L=5: KL(q_S||q_T) > 0 and KL(q_T||q_S) > 0
+    NUMERIC L=5 KL(S||T) = 0.838722  KL(T||S) = 0.708337  L^2 KL = 20.968
 [ok] L=6: |S| = L+1, |T| = L
 [ok] L=6: S primitive with singleton L-fibre (all (L-1)-mers distinct)
 [ok] L=6: T primitive with singleton L-fibre
 [ok] L=6: support of q_S inside support of q_T
-[ok] L=6: KL(q_S||q_T) > 0
-    NUMERIC L=6 KL = 0.716454   L^2 KL = 25.792
+[ok] L=6: support of q_T inside support of q_S
+[ok] L=6: KL(q_S||q_T) > 0 and KL(q_T||q_S) > 0
+    NUMERIC L=6 KL(S||T) = 0.716454  KL(T||S) = 0.591366  L^2 KL = 25.792
 [ok] L=7: |S| = L+1, |T| = L
 [ok] L=7: S primitive with singleton L-fibre (all (L-1)-mers distinct)
 [ok] L=7: T primitive with singleton L-fibre
 [ok] L=7: support of q_S inside support of q_T
-[ok] L=7: KL(q_S||q_T) > 0
-    NUMERIC L=7 KL = 0.624429   L^2 KL = 30.597
+[ok] L=7: support of q_T inside support of q_S
+[ok] L=7: KL(q_S||q_T) > 0 and KL(q_T||q_S) > 0
+    NUMERIC L=7 KL(S||T) = 0.624429  KL(T||S) = 0.507340  L^2 KL = 30.597
 [ok] L=8: |S| = L+1, |T| = L
 [ok] L=8: S primitive with singleton L-fibre (all (L-1)-mers distinct)
 [ok] L=8: T primitive with singleton L-fibre
 [ok] L=8: support of q_S inside support of q_T
-[ok] L=8: KL(q_S||q_T) > 0
-    NUMERIC L=8 KL = 0.552694   L^2 KL = 35.372
+[ok] L=8: support of q_T inside support of q_S
+[ok] L=8: KL(q_S||q_T) > 0 and KL(q_T||q_S) > 0
+    NUMERIC L=8 KL(S||T) = 0.552694  KL(T||S) = 0.444053  L^2 KL = 35.372
 [ok] L=4: count support inclusion
 [ok] L=4: KL(count) <= KL(full) (data processing, margin > 1e-50)
     NUMERIC L=4 count KL = 0.407213  full KL = 1.008913

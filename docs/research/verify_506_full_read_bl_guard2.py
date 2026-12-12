@@ -151,10 +151,13 @@ for L in range(4, 9):
     ok(len({tuple(T[(r + j) % len(T)] for j in range(len(T) - 1)) for r in range(len(T))}) == len(T),
        f"L={L}: T primitive with singleton L-fibre")
     kl, supp = full_kl(S, T, L)
+    kl_rev, supp_rev = full_kl(T, S, L)
     small[L] = kl
     ok(supp, f"L={L}: support of q_S inside support of q_T")
-    ok(kl > 0, f"L={L}: KL(q_S||q_T) > 0")
-    print("    NUMERIC L=%d KL = %.6f   L^2 KL = %.3f" % (L, float(kl), float(kl) * L * L))
+    ok(supp_rev, f"L={L}: support of q_T inside support of q_S")
+    ok(kl > 0 and kl_rev > 0, f"L={L}: KL(q_S||q_T) > 0 and KL(q_T||q_S) > 0")
+    print("    NUMERIC L=%d KL(S||T) = %.6f  KL(T||S) = %.6f  L^2 KL = %.3f"
+          % (L, float(kl), float(kl_rev), float(kl) * L * L))
 
 # count marginal (exact Fractions) and data-processing check
 def count_law_two_run(h, R, L, letter):
