@@ -17,14 +17,17 @@ statements are the proofs in the note):
     integer sequence u, sum_r u_r W_r = (dL1/2) * sum_r n_r u_r.
 [C] the stable-note matrix shadow at (d,L1,h1)=(10,200001,200003)
     recomputed: grouped equations, Sw=300000, gamma-small, LET/BND
-    failure (listed conditions), and failure of the word symmetry
-    C_X(r*) = C_X(r)^T (16 of 20 residues, exact), plus the K_a vs
+    failure (constants modulo (I-ln2) at tiny3 audited scope; theta
+    derived from tiny3's displayed (LET) inequality), lag-period shadow,
+    and failure of the word symmetry C_X(r*) = C_X(r)^T as full 4x4
+    matrices (16 of 20 residues, both words, exact), plus the K_a vs
     Emat diagnostic (K_0 = 600000/200001 != 0 = d * sum_r n_r u_r).
 [D] periodic instances S=B^h1, g=B^L1: Delta=0, M_r=0, K_a=0,
     Emat diag 0, grouped equations, period d, non-primitive.
 [E] positive Bezout form k*L = d (mod h) on all 2<=L<h<=300.
-[F] gamma arithmetic: 98/225 > 1/250 >= 1/(250 sqrt L) for L>=1
-    (second inequality in squared exact form).
+[F] gamma arithmetic: 98/225 > 1/250 >= 1/(250 sqrt L) for all L>=1
+    (second inequality in squared exact form; the all-L statement is the
+    positive-slope linear form 98^2*62500*L-225^2, value at L=1 checked).
 [G] beta = L1 mod e: beta=0 iff e=1 under gcd(L1,h1)=1 (finite grid).
 """
 
@@ -252,6 +255,13 @@ def check_C():
 
     Kg = [None] + [Kmat(Fraction(G[r], L1)) for r in range(1, 21)]
     Ks = [None] + [Kmat(Fraction(T[r], h1)) for r in range(1, 21)]
+    # Integer lag-count matrices C^g_r = L1*K^g_r, C^S_r = h1*K^S_r.
+    CgM = [None] + [[[G[r], 5 * L1 - G[r], 0, 0],
+                     [5 * L1 - G[r], G[r], 0, 0],
+                     [0, 0, 0, 0], [0, 0, 0, 0]] for r in range(1, 21)]
+    CsM = [None] + [[[T[r], 5 * h1 - T[r], 0, 0],
+                     [5 * h1 - T[r], T[r], 0, 0],
+                     [0, 0, 0, 0], [0, 0, 0, 0]] for r in range(1, 21)]
     grouped_ok(Kg, L1, QL)
     grouped_ok(Ks, h1, QL + 1)
     # STAB-S1 entrywise
@@ -270,23 +280,41 @@ def check_C():
     assert Kdef == Fraction(400000, 66667)
     assert 2 * (5 * L1 - G[10]) == 2 and 2 * (5 * h1 - T[10]) == 2
 
-    theta = Fraction(627200000, 20493)
+    theta = Fraction(98, 225) ** 2 * 250 * 10 ** 9 / (253 * 6125)
+    assert theta == Fraction(627200000, 20493), theta
     assert theta * Fraction(h ** 4, L ** 5) < 1
     c = (16 * L - 1).bit_length()
     assert (1 << c) >= 16 * L and (1 << (c - 1)) < 16 * L
     TBmax = Fraction(7 + c, 3)
     assert mmax * mmax * d * h1 * h1 * 10 ** 9 < Fraction(588490, 3) * TBmax * L1 ** 3
 
+    # Lag-period shadow (stable Section 7 list): no cyclic shift 1..19 fixes
+    # the K^S sequence (indices mod 20), and K^S_20 != diag(k) in K units
+    # (C^S_20 != diag(c(S)) in count units).
+    for shift in range(1, 20):
+        assert any(CsM[((r + shift - 1) % 20) + 1] != CsM[r] for r in range(1, 21)), shift
+    assert CsM[20] != [[5 * h1 if a == b and a < 2 else 0 for b in range(4)] for a in range(4)]
+
     # Word symmetry failure (new here): any word pair satisfying the
-    # rho-extension must have C_X(r*) = C_X(r)^T for every r.  The shadow
-    # matrices are symmetric, so this needs xi_{r*} = xi_r entrywise.
+    # rho-extension must have C_X(r*) = C_X(r)^T for every r, as full 4x4
+    # matrices for both words (the shadow matrices are symmetric, but the
+    # check is done in full-matrix form as in the audit).
     rstar = {r: rho(L - r, g0) for r in range(1, g0 + 1)}
-    fail_g = [r for r in range(1, g0 + 1) if G[r] != G[rstar[r]]]
-    fail_s = [r for r in range(1, g0 + 1) if T[r] != T[rstar[r]]]
+
+    def transp(M):
+        return [[M[b][a] for b in range(4)] for a in range(4)]
+
+    fail_g = [r for r in range(1, g0 + 1) if CgM[rstar[r]] != transp(CgM[r])]
+    fail_s = [r for r in range(1, g0 + 1) if CsM[rstar[r]] != transp(CsM[r])]
+    expected_fail = [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 19, 20]
+    assert fail_g == expected_fail, fail_g
+    assert fail_s == expected_fail, fail_s
     assert G[1] == 5 * L1 and G[9] == 0 and rstar[1] == 9
     assert T[1] == 5 * h1 and T[9] == 0
+    fail_g_scalar = [r for r in range(1, g0 + 1) if G[r] != G[rstar[r]]]
+    fail_s_scalar = [r for r in range(1, g0 + 1) if T[r] != T[rstar[r]]]
+    assert fail_g_scalar == expected_fail and fail_s_scalar == expected_fail
     assert len(fail_g) == 16 and len(fail_s) == 16, (fail_g, fail_s)
-    assert fail_g == [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 17, 18, 19, 20]
     # K_a vs Emat diagnostic: sum_r n_r u_r = 0 so Emat(0,0)=0, but the
     # shadow Var gives K_0 = 2*Sw/L1 != 0 = d * sum_r n_r u_r.  The word
     # identity K_a = dL1*Emat(a,a) fails for the shadow precisely because
@@ -302,11 +330,13 @@ def check_C():
     Swsym = sum(usym[r] * Wclass_formula(L, g0, r) for r in range(1, 21))
     assert Swsym == 0
     assert sum(w[r] * usym[r] for r in range(1, 21)) == 0
-    print(f"    NUMERIC-INT shadow: Sw={Sw} Kdef={Kdef} TBmax={TBmax} "
-          f"symmetry failures g/S = {len(fail_g)}/20 residues {fail_g} (exact)")
+    print(f"    NUMERIC-INT shadow: Sw={Sw} Kdef={Kdef} TBmax={TBmax} theta={theta} "
+          f"symmetry failures g={fail_g} s={fail_s} (exact)")
     print("[ok] [C] shadow recomputed: listed grouped/S1/Var/LET/BND conditions "
-          "hold, but word symmetry C_X(r*)=C_X(r)^T fails at 16 residues; "
-          "K0=600000/200001 != d*sum(n_r u_r)=0; symmetrised u gives Sw=0 (exact)")
+          "hold (LET theta derived; constants modulo (I-ln2) at tiny3 audited scope), "
+          "lag-period shadow holds, but full-matrix word symmetry C_X(r*)=C_X(r)^T "
+          "fails at 16/20 residues for both words; K0=600000/200001 != d*sum(n_r u_r)=0; "
+          "symmetrised u gives Sw=0 (exact)")
 
 
 def prim(X):
@@ -373,7 +403,13 @@ def check_EFG():
     for Lv in [1, 2, 11857, 2000010]:
         # 1/(250 sqrt L) <= 1/250  iff  1/(62500 L) <= 1/62500 iff L>=1
         assert Fraction(1, 62500 * Lv) <= Fraction(1, 62500)
-    print("[ok] [F] 98/225 > 1/250 >= 1/(250 sqrt L) for L>=1 (squared exact form)")
+    # All-L form: (98/225)^2 > 1/(62500 L) for all L>=1
+    # <=> 98^2*62500*L > 225^2, linear in L with positive slope;
+    # check value+slope (all-L proof, not samples).
+    slope = 98 * 98 * 62500
+    assert slope > 0 and slope * 1 > 225 * 225
+    print("[ok] [F] 98/225 > 1/250 >= 1/(250 sqrt L) for all L>=1 "
+          "(squared: 98^2*62500*L-225^2 positive-slope linear form, value at L=1 checked) (exact)")
 
     # [G] beta = 0 iff e = 1 under gcd(L1,h1)=1 (finite grid)
     for e in range(1, 51):
