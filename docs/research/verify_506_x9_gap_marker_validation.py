@@ -88,6 +88,21 @@ def verify_translated_queries(base, edited):
     print(f"Gap holdout: {checked} exact translated moment gaps")
 
 
+def verify_unconditional_query():
+    height = 400
+    truth = "".join("C" if index in (0, 300, 600) else "A" for index in range(2 * height))
+    candidate = truth[:height]
+    truth_hits = [window for window in circular_windows(truth, height)
+                  if window[0] == window[300] == "C"]
+    candidate_hits = [window for window in circular_windows(candidate, height)
+                      if window[0] == window[300] == "C"]
+    assert truth_hits == [candidate, candidate]
+    assert candidate_hits == [candidate]
+    assert Fraction(candidate.count("C"), height) - Fraction(
+        truth.count("C"), len(truth)
+    ) == Fraction(1, len(truth))
+
+
 if __name__ == "__main__":
     unedited, swapped = gap_words()
     assert sha256(unedited.encode()).hexdigest() == (
@@ -96,3 +111,4 @@ if __name__ == "__main__":
     verify_contiguous_marginals(unedited, swapped)
     verify_binary_arms(unedited)
     verify_translated_queries(unedited, swapped)
+    verify_unconditional_query()
