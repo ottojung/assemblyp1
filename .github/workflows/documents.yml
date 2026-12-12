@@ -108,12 +108,9 @@ jobs:
           (cd "$extracted" && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
           cmp paper/lean-proof-links.tex "$extracted/lean-proof-links.tex"
           cmp paper/main.pdf "$extracted/main.pdf"
-          # Poppler's URL extractor checks the actual PDF annotations, not
-          # just the generated LaTeX source.
-          if ! command -v pdfinfo >/dev/null; then
-            sudo apt-get update
-            sudo apt-get install -y poppler-utils
-          fi
+          # The Guix profile supplies the Poppler tools for PDF verification.
+          test -x "$GUIX_PROFILE/bin/pdfinfo"
+          test -x "$GUIX_PROFILE/bin/pdftotext"
           python3 paper/verify-proof-links.py paper/lean-proof-links.tex paper/main.pdf \
             --expected-edition "$PAPER_EDITION" --expected-revision "$GITHUB_SHA"
 
