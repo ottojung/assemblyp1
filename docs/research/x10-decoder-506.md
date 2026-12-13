@@ -1,7 +1,8 @@
-# `X10'` decoder half at `B = L`: a guard-free `R1` Euler branch (tag 12) with `(P-complete)` and slice `(P-sound)` at `c = 3x10^12`, closing `R1 \ COVER` on the slice; full `(P-sound)` conditional on the unaudited strong guard (#506 milestone 2)
+# `X10'` decoder half at `B = L`: a guard-free `R1` Euler branch (tag 12) with `(P-complete)` and slice `(P-sound)` at `c = 3x10^12`, closing `R1 \ COVER` on the slice; full `(P-sound)` conditional on the independently audited strong guard (#506 milestone 2)
 
 Status: **research note, new result proved here modulo the labelled audited
-imports of Section 1; not independently audited.** Session 50,
+imports of Section 1; independently audited (PASS with repairs R-1 to R-4, no
+FAIL) at `2f7a4fd8` on `origin/research/506-s50-x10audit-20261212`.** Session 50,
 2026-12-12, branch `research/506-s50-x10dec-20261212`, based on
 `origin/optimal-noisy` at `54056275`. This is **Goal B** of the packet:
 one open part of the `X10'` decoder half is closed exactly, with
@@ -33,7 +34,8 @@ Let `G9(S)` be the de Bruijn multigraph of the cyclic `9`-mer spectrum
 of a length-`L` word (vertices: `8`-mers in the support; edges: `9`-mers
 with multiplicity, for `L >= 10`). `R1mult` is the multiplicity form of
 `R1`: every vertex has total non-loop out-edge multiplicity at most `1`.
-Put `H_R1(L) = {S in H_10 : L >= 10 and S satisfies R1mult on G9(S)}`.
+Put `H_R1(L) = {S in H_10 : L >= 10 and S satisfies R1mult on G9(S)}`. 
+**Multiplicity reading (named):** `R1mult` is the audited multiplicity reading of `R1` (dispatch audit Section 2): `R1` means every vertex has total non-loop out-edge *multiplicity* at most 1, not merely at most one distinct non-loop out-edge. Under this reading `H_R1 = R1 cap H_10`; under the literal distinct-edge reading `R1` would strictly contain `H_R1` (the reflection mates of full-read-bl-decoder Theorem R), which is not the reading used in this note.
 
 - **Theorem R12-C (proved here modulo imports; `P-complete` on `H_R1`).**
   The branch `out12` of Section 4 (deterministic spectrum front end,
@@ -58,12 +60,13 @@ Put `H_R1(L) = {S in H_10 : L >= 10 and S satisfies R1mult on G9(S)}`.
   word, which the tag-12 checks accept. Slice-soundness above is the
   correct ungated scope.
 - **Conditional full `(P-sound)` (Theorem F12).** *If* the strong guard
-  `Theorem SG` for `Psi_U` (Section 1.2, **unaudited**, audit running)
-  holds as stated there, the composite branch `out12 /\ Psi_U` (both at
-  exponent `u+1`) is promise-certified on `H_R1` in the full sense of
-  Definition P, with `C0 <= 2^208` and `c <= 2^56`, in `O(nL)` work.
-  The slice half of this implication is proved here; only `Psi_U` is
-  imported conditionally.
+  `Theorem SG` for `Psi_U` (Section 1.2, **independently audited** (PASS with
+  repairs R-1..R-6; `Theorem SG` unchanged); audit at `668e40c5` on
+  `origin/research/506-s50-gsaudit-20261212`) holds as stated there, the
+  composite branch `out12 /\ Psi_U` (both at exponent `u+1`) is
+  promise-certified on `H_R1` in the full sense of Definition P, with
+  `C0 <= 2^208` and `c <= 2^56`, in `O(nL)` work.  The slice half of this
+  implication is proved here; only `Psi_U` is imported conditionally.
 
 Consequences for the `X10'` coverage map (Section 6): with
 `COVER_anchor`, `RES`, `SUPERLIN`, `A_dag` as defined in
@@ -147,7 +150,7 @@ F12, which needs the strong form).
 
 | Import | Statement used | Source | Status |
 |---|---|---|---|
-| (I-SG) `Theorem SG` | deterministic `Psi_U(reads,g,u)`, `|g|=L`, `O(nL)` work; completeness at `|S|=L` for `n>=2^29 L(u+lnL)` w.p. `>=1-2^-u`; strong soundness for `|S|>L`: `Pr[exists g accepted]<=2^-u` at `n>=2^200 N*(B,L,2^-u)` | `full-read-bl-guard-strong-506.md` on branch `research/506-s50-gstrong-20261212` at `cdcef49d` (read from the object store; not on `origin/optimal-noisy`) | **UNAUDITED** (audit running per packet background); used only in Theorem F12, explicitly conditional |
+| (I-SG) `Theorem SG` | deterministic `Psi_U(reads,g,u)`, `|g|=L`, `O(nL)` work; completeness at `|S|=L` for `n>=2^29 L(u+lnL)` w.p. `>=1-2^-u`; strong soundness for `|S|>L`: `Pr[exists g accepted]<=2^-u` at `n>=2^200 N*(B,L,2^-u)` | `full-read-bl-guard-strong-506.md` at `cdcef49d` on `origin/research/506-s50-gstrong-20261212`, independently audited at `668e40c5` on `origin/research/506-s50-gsaudit-20261212` | **Audited with repairs** (PASS with repairs R-1..R-6; `Theorem SG` unchanged); used only in Theorem F12, explicitly conditional |
 
 Nothing unaudited other than (I-SG) is used in a proof. In particular
 the mechanism "slice-sound branch conjoined with a strong guard"
@@ -481,14 +484,15 @@ its home class and slice-`(P-sound)` for every length-`L` truth:
 (`3x10^12`). With `k=4`, `s=3`, `u=ti+3`: the exponent shift costs
 `5^{ceil((u-t)/2)} <= 25`, so designated-branch thresholds are
 `<= 3x10^12 x 25 <= n` and soundness thresholds
-`<= 3x10^13 x 25 = 7.5x10^14 <= 4x10^15 <= n` at
-`n >= 4x10^15 N*(L,L,delta)` (verifier [B]; also
+`<= 3x10^13 x 25 = 7.5x10^14 <= 4x10^15 N* <= n` at
+`n >= 4x10^15 N*(L,L,delta)` (verifier [B]; `N* >= 1` since zero reads
+  cannot separate `A^{L-1}C` from `A^{L-1}G`, both in `C_506`, so the
+  minimax error at `n = 0` exceeds `1/8`; also
 `n >= 4x10^7 L(t+lnL) >= max(L,t)`, so the shared-selector guards are
 inactive, as in shared Lemma 4.2). Error
 `<= (k+1)2^-u = 5x2^{-(ti+3)} <= 2^-ti <= delta`
 by the promise selector (composition3 Proposition X3', audited).
-Work `O(knL)=O(nL)`. For `L<400`, (I-SHORT) alone covers every slice
-truth (no new constant is introduced here). `[]`
+Work `O(knL)=O(nL)`. `[]`
 
 ### 6.2 Exact remainder
 
@@ -767,7 +771,8 @@ F12 only, the conditional import (I-SG).
   on the slice; `RES cap H_R1` is nonempty (explicit instance at
   `L=1500000`). `A_dag \ COVER` was already slice-closed by the
   re-audited anchor branch (imported, not reproved). Conditional on
-  the unaudited strong guard (I-SG), the composite `out12 /\ Psi_U`
+  the independently audited strong guard (I-SG; PASS with repairs
+  R-1..R-6, `Theorem SG` unchanged), the composite `out12 /\ Psi_U`
   is fully promise-certified on `H_R1` at `C0<=2^208`, `c<=2^56`
   (Theorem F12, mechanism re-derived). Remaining exactly:
   `(RES \ H_R1)`, `(SUPERLIN\COVER_anchor) \ (A_dag u H_R1)`, and
@@ -779,7 +784,8 @@ F12 only, the conditional import (I-SG).
   R12-C, R12-S, V12, F12 (conditional), the slice-composition
   corollary and the Section 6.3 proposition are proofs here from the
   labelled audited imports of Section 1.1; Theorem F12 additionally
-  assumes (I-SG) (unaudited) in the same sentence. Finite checks are
+  assumes (I-SG) (independently audited with repairs R-1..R-6;
+  `Theorem SG` unchanged) in the same sentence. Finite checks are
   exact computations, evidence only. No Lean result.
 - **Assumptions.** The #506 scope lock; exactly `eps=1/20`;
   single-strand oriented uniform-start common-length reads;
