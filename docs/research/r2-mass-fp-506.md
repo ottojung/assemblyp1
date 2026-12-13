@@ -356,6 +356,52 @@ randomness:
   with extent `<= L-1` blind for a sample and extent `L` (first and last
   letter) separating.
 
+## 7. Repair log from the independent audit
+
+This note was independently audited in
+[r2-mass-fp-audit-506.md](r2-mass-fp-audit-506.md) (branch
+`origin/research/506-s50-r2fpaudit-20261213`, commit `34849291`). The core
+results -- Lemma 2.1, idempotence and the fixed set, the `L = 9`, `h = 11`
+two-fixed-point witness, Proposition 4.2 -- stand. Item 2b failed. The
+following repairs were applied here as separate commits; history is not
+rewritten. Item numbers are the audit's verdict items and its Sec. 7
+repair labels.
+
+* **R1 (item 1).** Fixed-set dimension `h-r` -> `|A|-r`; the support is the
+  distinct windows (`|A| <= h`). Commit `b6dfa889`.
+* **R2 (item 1).** `r < h` -> `r < |A|`. Commit `7bf9a766`.
+* **R3 (item 1).** "Lipschitz constant exactly 1" -> "at least 1 on any set
+  containing two fixed points; exactly 1 on the fixed set". Commit
+  `489356b9`.
+* **R4 (item 1).** The quoted `2/11`, `1/11` are `theta*`; the actual `pi*`
+  is `1` at the duplicated window, `1/2` in the two-window components and
+  `1` on the singletons. Commit `2ac3ecfd`.
+* **R5 (item 1).** The merged region is stated in the mass variable `mu`;
+  its radius `1/(2h)` comes from `E_seed <= Delta/2` at the `n` of (3.1),
+  not from `(I_7)` alone. Commit `9e43bf88`.
+* **R6 (item 2a).** `Bcap(n_seed) >= h` is proved from `A L^3 >= 480000u`,
+  not `A h^2 L >= 30000u`. Commit `d9cd9789`.
+* **R7 (item 2a).** `Bcap(h^6) = 10733`, not `10723`. Commit `b951d6b3`.
+* **R8 (item 2b).** The `N*` refutation is withdrawn. At `B = h = K//2` the
+  recorded dense-split bound is `4^L`-dominated; `n_seed/N* -> infinity`
+  would need the open `X5(5)`. Commit `a835817d`.
+* **R9 (item 2b).** Status, verdict table, Sec. 5 and the ledger record that
+  `N_A <= C N*` is not refuted and that `n_seed` is a sufficient read
+  count, not a lower bound. Commit `3bd8d77e`.
+* **R10 (item 3).** Theorem 4.1 extent condition `E <= k0 - 1` ->
+  `E <= k0`. Commit `b28332b2`.
+* **R11 (item 1).** The `L = 9` witness is labelled as an illustration
+  below the `L >= 400` sup-interface regime. Commit `f641c503`.
+* **R12 (item 2a).** The linearised slope `3.3101` and exponent `0.3395`
+  are replaced by the exact `k(h) = 98` and
+  `h^{1/2} < (20/19)^{2k(h)} < h` at `h = K//2`. Commit `f1d228c4`.
+* **Verifier (all items).** `verify_506_r2_mass_fp.py` now has 81 exact
+  checks; no check asserts a withdrawn claim, and the corrected values are
+  checked exactly. Commit `1db6114c`.
+
+No merged note on `origin/optimal-noisy` cites this note (checked with
+`git grep`), so no merged note was marked.
+
 ## Ledger
 
 * **Question.** Settle the fixed-point step `(FP)` of the `R2`
