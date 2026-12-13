@@ -54,7 +54,7 @@ verifier), **gap** (claim not proved), **open**.
 | 1 | Lemma KLREF': exact `Var_0(B_S)`, orthogonality, uniform bound, `m,r,k` definitions | PASS with repairs R-P1-R-P4 |
 | 2 | Theorem LOC' from KLREF' + Fano, same quantifiers, predetermined `n1` | PASS |
 | 3 | Lemma THIN and the token-thinning variance | PASS |
-| 4 | Theorem PSK: class-selection coverage, constants `2^58`, `C_W`, not stated broader than proved | FAIL (proof gap); constant/quantifier repairs R-P5-R-P8 |
+| 4 | Theorem PSK: class-selection coverage, constants `2^58`, `C_W`, not stated broader than proved | FAIL (proof gap); constant/quantifier repairs R-P5-R-P8; **repaired 2026-12-13 as PSK\* on a sub-range (§11)** |
 | 5 | Runtime costs of the three failed approaches as method observations | PASS |
 | 6 | Consistency with merged notes (in particular `x10-r1-fast-506.md` and its audit) | PASS (no contradiction) |
 | 7 | `Q_r` token definition matches the anchored statistic of `(I-C3)` | FAIL as written; repair R-P6 |
@@ -418,3 +418,62 @@ audit; history is preserved.
   with `origin/optimal-noisy` (`e20fe384`) merged in; commits signed
   (Otto Jung, GPG `-S`); pushed to origin (verified with
   `git ls-remote`); no merge into `main`; no GitHub post.
+
+
+## 11. Repair record (2026-12-13, packet `506-s50-r1pskfix`)
+
+This section records the repair of the §4 FAIL. History above is
+preserved unchanged; the original Theorem PSK proof (Gaussian tail
+comparison) remains withdrawn. The replacement is Theorem PSK* in
+[x10-r1-pass-506.md](x10-r1-pass-506.md) §4.3, with exact verifier
+[verify_506_x10_r1_psk_fix.py](verify_506_x10_r1_psk_fix.py)
+(231 checks, integers/Fractions only). PSK* is a single-pair
+argument conditional on the reads: the spike/max-competitor pair
+difference is a sum of independent centred Bernoulli terms given
+the reads, its tail is lower-bounded by the named Berry-Esseen
+theorem (`C_BE <= 3/5`, stated as a standard fact in the note §1)
+at standardized threshold `Theta <= 1/2`, giving pair failure
+probability `2603227/12000000 > 1/8` under the explicit sub-range
+hypotheses (H-N) `n >= 22224 L b^2` (single-pair gap/scale events
+by Chebyshev from (I-VARDIFF), probability `>= 187/250`) and
+(H-MU) `p n b_min L >= 216000*10^4` (revealed pair mean
+`>= 10^4`), for the Horvitz-Thompson sketch with strict argmax
+selection. The complementary regimes (small `n`, tiny revealed
+mean, non-HT unbiased members, tie-favourable selection) are
+marked open in the note; nothing claims more.
+
+Disposition of the repairs:
+
+- **R-P5 (2^58 sentence).** Withdrawn and recomputed. At the
+  repaired constants the threshold is `L >= 2^64 C C_W/b` with
+  `ln(C C_W/b) <= 60` (verifier [H]: `2^64 > K0*(3 + 448/10 + 60)
+  + 216000`, `K0 = 170313062400000000`); `2^58` is insufficient
+  (verifier [H]). The unscaled `L >= 2^64` coverage sentence is
+  likewise withdrawn: coverage above is at the scaled threshold
+  `2^64 C C_W/b` in the (H-N)/(H-MU) sub-range.
+- **R-P6 (`Q_r` shift).** Already applied on this branch
+  (`Q_r = {q : y_{q-x} = y_q = C}`, note §4.1); retained and
+  used by PSK*.
+- **R-P7 (`t <= 3` wording).** Corrected in PSK*: for
+  `delta <= 1/8`, `t >= 3`, and `delta = 1/8` is the strongest
+  instance of the uniform target.
+- **R-P8 (constant truncation).** Superseded by exact constants:
+  `(1-p)/p <= 52565760 n/(bL)`,
+  `n >= b L^2/(11354204160000 C_W) - b L/52565760` (verifier [G]).
+- **R-P9 (§5 obstruction sentence).** Qualified in the note §5
+  (HT obstruction on the PSK* sub-range only).
+
+Two further defects found during the repair (not in §4's list),
+now fixed in the note: the original proof applied the mean gap
+`g` to realized class sums (PSK* conditions on the reads and
+controls the single realized pair gap, with the upper bound
+`gap_J <= (10/3)g` from `pairsum_J <= 12`); and §4.1's partition
+is now stated as the balanced bounded partition (sizes differ
+by at most one), which Lemma GAP and the comparability ratio
+require.
+
+Verdict update: row 4 remains FAIL for the original PSK as
+written; PSK* as restated is **proved on its stated sub-range**
+(named Berry-Esseen standard fact; hypotheses (H-N)/(H-MU)
+explicit). KLREF'/LOC'/THIN verdicts are unchanged. O3 stays
+OPEN; `ASM-COND` remains conditional.
