@@ -140,10 +140,12 @@ fixed point.
 The verifier (Block B) checks the following exactly, with `Fraction`
 arithmetic. Take `L = 9`, `h = 11`, the word `CAAAAACAAAA`. It is primitive,
 has a singleton own-length `9`-spectrum fibre, and `11 in [ceil(6L/5), K) = [11,12)`,
-so it lies in `C_506 cap R2`. Its support has `10` windows in `8`
+so it lies in `C_506 cap R2`. Its support has `10` distinct windows in `8`
 components at `tau = 47/25` (`tau < 2`, so components are Hamming-distance-1
-clusters), the window `AAAACAAAA` occurring twice, so `pi*` is not uniform
-(`pi* = 2/11` there and `1/11` elsewhere). With the full-span seed
+clusters); the window `AAAACAAAA` occurs twice, so `theta*` is not uniform
+(`theta* = 2/11` there and `1/11` elsewhere). The actual `pi*` is `1` at the
+duplicated window, `1/2` on the four windows of the two two-window
+components, and `1` on the six singleton windows. With the full-span seed
 `P = {0,...,8}` (the phenomenon is independent of the seed), `M(pi*)` is
 invertible and `mu(pi*) = mu* = (2/11,2/11,2/11,1/11,...)`. The mixture
 `pi_t = (1-t) pi* + t delta_{w1}` on a two-window component, at `t = 1/4`,
