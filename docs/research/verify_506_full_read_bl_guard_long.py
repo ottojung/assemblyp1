@@ -201,21 +201,21 @@ def main():
     ok(Fraction(157500 * 900 * 900, 49 * 49 * 4) < 2 ** 200,
        "[E] tau <= eta_KEY=(49/900)L/h (squared ratio)")
     C_s2_key = Fraction(100 * 2401, 810000 * 441 * 52500) * 4
-    ok(C_s2_key * 2 ** 200 * 3 >= Fraction(28, 5) and C_s2_key * 2 ** 200 >= Fraction(7, 10),
-       "[E] V-KEY S2 exponent >= (u+5)ln2 for u>=3")
+    ok(C_s2_key * 2 ** 200 * 3 >= Fraction(63, 10) and C_s2_key * 2 ** 200 >= Fraction(7, 10),
+       "[E] V-KEY S2 exponent >= (u+6)ln2 for u>=3")
     C_mean_key = Fraction(32 * 49, 1112 * 52500)
-    ok(C_mean_key * 2 ** 200 * 3 >= Fraction(28, 5) and C_mean_key * 2 ** 200 >= Fraction(7, 10),
-       "[E] V-KEY mean exponent >= (u+5)ln2 for u>=3")
+    ok(C_mean_key * 2 ** 200 * 3 >= Fraction(63, 10) and C_mean_key * 2 ** 200 >= Fraction(7, 10),
+       "[E] V-KEY mean exponent >= (u+6)ln2 for u>=3")
     ok(Fraction(49, 900) ** 2 * Fraction(225, 196) ** 2 / 250000 == Fraction(1, 64000000),
        "[E] eta_W^2 = 1/(64000000 L) (eta_W=(49/900)D_w)")
     ok(Fraction(157500 * 64000000 * 17, 16) < 2 ** 200,
        "[E] tau <= eta_W for L<=17 (squared ratio)")
     C_s2_w = Fraction(400, 441 * 52500 * 64000000 * 17)
-    ok(C_s2_w * 2 ** 200 * 3 >= Fraction(28, 5) and C_s2_w * 2 ** 200 >= Fraction(7, 10),
-       "[E] V-W (L<=17) S2 exponent >= (u+5)ln2 for u>=3")
+    ok(C_s2_w * 2 ** 200 * 3 >= Fraction(63, 10) and C_s2_w * 2 ** 200 >= Fraction(7, 10),
+       "[E] V-W (L<=17) S2 exponent >= (u+6)ln2 for u>=3")
     C_mean_w = Fraction(225 * 64, 278 * 40000 * 52500)
-    ok(C_mean_w * 2 ** 200 * 3 >= Fraction(28, 5) and C_mean_w * 2 ** 200 >= Fraction(7, 10),
-       "[E] V-W (L<=17) mean exponent >= (u+5)ln2 for u>=3")
+    ok(C_mean_w * 2 ** 200 * 3 >= Fraction(63, 10) and C_mean_w * 2 ** 200 >= Fraction(7, 10),
+       "[E] V-W (L<=17) mean exponent >= (u+6)ln2 for u>=3")
     ok(Fraction(139, 225) == Fraction(27, 50) + Fraction(2, 3) * Fraction(7, 60),
        "[E] mean Bernstein denominator <= (139/225)L (delta<=7/60)")
 
