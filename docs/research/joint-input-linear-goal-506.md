@@ -28,6 +28,10 @@ at `5bb7580`.
   specifies the remaining coverage and certification obligations for
   `L >= 400`. The [tier-B extension](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/r2-tier-b-shared-retune-506.md)
   expands the covered middle band from `L = 410` onward.
+- The [two-lag verifier](np1-two-lag-certificate-506.md) gives a
+  promise-certified branch for the one-defect full-read home class using
+  the audited folding decoder and strong length guard. The other full-read
+  decoder cases and the full 5% milestone remain open.
 - The [minimax lower bound](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/noisy5-lower-bound-assembly-lean-506.md)
   is kernel-checked uniformly in `B`, `L`, and the target error.
   The [full-read concentration lemma](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/noisy5-bl-upper-bound-lean-506.md)
