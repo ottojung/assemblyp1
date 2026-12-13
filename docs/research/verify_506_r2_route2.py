@@ -8,10 +8,14 @@ Blocks:
   [A] the overlapping-block defect, the one-mismatch counterexample, and
       (19/20)^(L-D1) < 2^(-L/20);
   [B] (19/20)^(L-tau) < 2^(-L/20);
-  [C] the barrier arithmetic at L = 400 and the mass-ratio comparison;
-  [D] the exact-read kernel, the cross-term bounds and the sample ratio;
-  [E] the bounded-support distance formula against brute force and the
-      work inclusion.
+  [C] the barrier arithmetic at L = 400, the contradiction a < 1-p0,
+      the corrected operator bound 1/(a+hq) > 10^5 and the variance
+      ratio (which exceeds Delta but not 1000 Delta);
+  [D] the exact-read kernel, the cross-term bounds, and the sample
+      ratios for the rigorous constant 2 and the sufficient constant 144;
+  [E] the bounded-support distance formula against brute force, the
+      work inclusion, the c = 7 inclusion, and the L = 2 failure of the
+      imported 6L+1 lemma.
 
 These are finite instances and exact rational comparisons only; the
 universal statements are the arguments in the note.
@@ -55,6 +59,12 @@ def q_exact(L, D1):
     k = -((-threshold.numerator) // threshold.denominator)  # ceil
     num = sum(comb(L, j) * 19 ** (L - j) for j in range(k, L + 1))
     return Fraction(num, 20 ** L)
+
+
+def bin_tail(L, k):
+    """P(Bin(L,1/20) >= k), exactly."""
+    return Fraction(sum(comb(L, j) * 19 ** (L - j) for j in range(k, L + 1)),
+                    20 ** L)
 
 
 # ---------------------------------------------------------------------
@@ -106,11 +116,23 @@ def block_c():
     check(a < Fraction(6, 10 ** 6), "C: a < 6e-6")
     q = q_exact(L, D1)
     check(a > q, "C: a > q")
+    p0 = bin_tail(L, D3 + 1)
+    # the two diagonal bounds are contradictory: A_GG <= a < 1-p0
+    check(a < 1 - p0, "C: a < 1-p0")
+    hq = Fraction(1, 2 ** (L // 20))
     h = 480
+    check(h * q <= hq, "C: h q <= 2^-L/20")
+    # the corrected operator bound: 1/(a+hq) > 10^5
+    check((a + hq) * 10 ** 5 < 1, "C: 1/(a+hq) > 1e5")
     B = h
     n = Fraction(30000 * h ** 4 * 3, L)
-    ratio_sq = 4 * h * h * B * B / (a * a * n)
-    check(ratio_sq > 1000 ** 2, "C: mass ratio > 1000^2")
+    # the variance lower bound exceeds Delta, but not 1000 Delta
+    sd_ratio = 4 * h * B * B / (a * n)
+    check(sd_ratio > 1, "C: sd lower bound exceeds Delta")
+    check(sd_ratio < 1000 ** 2, "C: sd lower bound does not reach 1000 Delta")
+    check(Fraction(6) < sd_ratio < Fraction(7), "C: sd ratio ~ 2.5")
+    # the diagonal perturbation is small: 3 h q < D_min = (19/20)^L
+    check(3 * h * q < Fraction(19 ** L, 20 ** L), "C: hq/D_min < 1/3")
     # the read's own block-match probability is the union bound value
     check(a == 3 * (D1 + 1) * Fraction(19, 20) ** (L - D1), "C: a definition")
 
@@ -144,17 +166,21 @@ def block_d():
     check(57 ** int(tau) > 2 ** 300, "D: (1/57)^tau < 2^-300")
     # (1/57)^tau / a < 1, i.e. 57^tau 19^L > 20^L
     check(57 ** int(tau) * 19 ** 400 > 20 ** 400, "D: cross term below a")
-    # Kguard(400) (1/57)^tau < 1
+    # Kguard(400) (1/57)^tau < 1 (the variance step needs 20 Kguard ...)
     Kguard = 400 * 2 ** ((400 + 24) // 25) + 400
-    check(57 ** int(tau) > Kguard, "D: Kguard times cross term below one")
+    check(57 ** int(tau) > 20 * Kguard, "D: 20 Kguard times cross term below one")
     # sample ratio against the X5 lower bound at L=400, t=3,
-    # Kguard = 26214800, c_B = 1/52500:  ratio > 2^20
+    # Kguard = 26214800, c_B = 1/52500:  the rigorous constant is 2 and
+    # the sufficient condition uses 144.
     L = 400
     t = 3
     Kguard = L * 2 ** ((L + 24) // 25) + L
     check(Kguard == 26214800, "D: Kguard(400)")
+    check(2 * L * 52500 * 20 ** L > 2 ** 20 * t * Kguard * 19 ** L,
+          "D: rigorous two-point sample ratio over X5 > 2^20")
     check(144 * L * 52500 * 20 ** L > 2 ** 20 * t * Kguard * 19 ** L,
-          "D: sample ratio over X5 > 2^20")
+          "D: sufficient 144 sample ratio over X5 > 2^20")
+    check(36 * 8 == 288, "D: the eta=1/8 sufficient constant is 288")
 
 
 # ---------------------------------------------------------------------
@@ -186,6 +212,21 @@ def block_e():
     H = 6 * L + 1
     n = 1575000000 * 3 * L ** 3
     check(H * H * L + H ** 3 <= n * L, "E: work inclusion")
+    # the R2_d2 inclusion needs c = 7, not c = 6
+    check(6 * L + 1 > 6 * L, "E: c=6 does not cover 6L+1")
+    check(6 * L + 1 <= 7 * L, "E: c=7 covers 6L+1")
+    # the imported 6L+1 lemma is false at L = 2: all 16 words of length
+    # two over a four-letter alphabet are pairwise within distance two
+    words = list(map("".join, product("ACGT", repeat=2)))
+    check(len(words) == 16, "E: 16 words at L=2")
+    check(all(hamming(x, y) <= 2 for x in words for y in words),
+          "E: L=2 words have diameter 2")
+    check(16 > 6 * 2 + 1, "E: the 6L+1 lemma fails at L=2")
+    # corrected count for L >= 3 (audit Sec. 5.3): a single 2-set gives
+    # at most 16 words, a star at most 3L+1
+    for L3 in range(3, 100):
+        check(16 <= 6 * L3 + 1, f"E: single 2-set count L={L3}")
+        check(3 * L3 + 1 <= 6 * L3 + 1, f"E: star count L={L3}")
 
 
 def main():

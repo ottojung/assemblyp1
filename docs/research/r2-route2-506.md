@@ -1,8 +1,13 @@
 # Two non-search interfaces in the `R2` middle band and why they miss the target: the overlapping-block defect, the separation-certificate barrier, and the exponential sample cost of exact-read counting (#506 milestone 2, exactly `epsilon = 1/20`)
 
-Status: **research note, partial result.** Session 50, 2026-12-13,
-branch `research/506-s50-r2route-20261213`, based on
-`origin/optimal-noisy` (`fb7ca8f7`). Exactly `epsilon = 1/20`
+Status: **research note, partial result, audit repairs applied.**
+Session 50, 2026-12-13, branch `research/506-s50-r2routefix-20261213`,
+based on `origin/research/506-s50-r2routeaudit-20261213` (`9584c38c`),
+which is based on this note's branch
+`research/506-s50-r2route-20261213` (`f973fd49`), itself based on
+`origin/optimal-noisy` (`fb7ca8f7`). The independent audit
+[r2-route2-audit-506.md](r2-route2-audit-506.md) (`9584c38c`) is applied
+here; each repair was rechecked first. Exactly `epsilon = 1/20`
 symmetric substitution throughout; no other noise rate is considered.
 No Lean, no manuscript change, no milestone completion. **`(SUP')` on
 all of `R2_open`, `(PSOUND)`, `X8'` and milestone 2 remain open. No
@@ -46,9 +51,9 @@ analytical proof.
 
 | # | Packet item | Verdict |
 |---|---|---|
-| i | `O(nL)` estimator avoiding per-read nearest-window search, on `R2_small` or a natural superclass of `R2_d2` in `R2`, meeting `N_A <= C N*` | **NOT DELIVERED on all of `R2_small`.** Two explicit NN-free interfaces are analysed exactly. Exact-read counting (Sec. 4) is a genuine `O(nL)` word-RAM estimator with a tiny bias, but it provably needs `n >= 144 h B^2 (20/19)^L` reads, exponentially above the `X5` lower bound for `N*`; a uniform-in-`L` upper bound for `N*` is open (`X5` item 5), so this is not turned into a proof that it exceeds `C N*`. The bounded-support scan (Sec. 5) is exact `O(L)` per read on `R2_lin(c,d)` with `c,d = O(1)` (a natural superclass of `R2_d2` inside `R2`), conditionally on support recovery, and meets the mass interface there. Neither covers `R2_small` uniformly. |
-| ii | Lower bound for a stated natural class | **PROVED for separation-certifying exact-agreement schemes** (Sec. 3): success is at most `c_G t (19/20)^{L-tau} <= c_G t 2^{-L/20}`. With `t = O(L)` certificates (the `O(nL)` budget), success is `2^{-Omega(L)}`. So such a scheme must either use exponentially many certificates or compute approximate (Hamming) matches, i.e. solve the near-neighbour search. |
-| iii | The sup4/sup5 block assignment | **REFUTED as a correct assignment** (Sec. 2): the `D1+1` overlapping blocks have a common position `D1`, so one mismatch defeats every block; the pigeonhole step of sup5 Lemma 5.2(1) is false. Its success is at most `(D1+1)(19/20)^{L-D1} = 1.991 x 10^{-6}` at `L = 400` (`5.973 x 10^{-6}` for the all-window variant), and the mass error exceeds `Delta` by more than `1000` on the x8 scale point. |
+| i | `O(nL)` estimator avoiding per-read nearest-window search, on `R2_small` or a natural superclass of `R2_d2` in `R2`, meeting `N_A <= C N*` | **NOT DELIVERED on all of `R2_small`.** Two explicit NN-free interfaces are analysed exactly. Exact-read counting (Sec. 4) is a genuine `O(nL)` word-RAM estimator (with `O(L + log n)`-bit words) with a tiny bias, but `n >= 144 h B^2 (20/19)^L` reads merely **suffice** for a `3/4` guarantee (`288` for `eta = 1/8`), and the rigorous two-point lower bound is `n = Omega(h B^2 (20/19)^L)` with constant `2`; this is exponentially above the `X5` lower bound for `N*`. A uniform-in-`L` upper bound for `N*` is open (`X5` item 5), so this is not turned into a proof that it exceeds `C N*`. The bounded-support scan (Sec. 5) is exact `O(L)` per read on `R2_lin(c,d)` with `c,d = O(1)` (a natural superclass of `R2_d2` inside `R2`), conditionally on support recovery, and meets the mass interface there. Neither covers `R2_small` uniformly. |
+| ii | Lower bound for a stated natural class | **PROVED for non-adaptive separation-certifying exact-agreement schemes** (Sec. 3): success is at most `c_G t (19/20)^{L-tau} <= c_G t 2^{-L/20}`. With `t = O(L)` certificates (the `O(nL)` budget), success is `2^{-Omega(L)}`. Adaptivity must be excluded (an adaptive agreement-set scheme violates the display; audit Sec. 3.2). So such a scheme must either use exponentially many certificates or compute approximate (Hamming) matches, i.e. solve the near-neighbour search. |
+| iii | The sup4/sup5 block assignment | **REFUTED as a correct assignment** (Sec. 2): the `D1+1` overlapping blocks have a common position `D1`, so one mismatch defeats every block; the pigeonhole step of sup5 Lemma 5.2(1) is false. Its success is at most `(D1+1)(19/20)^{L-D1} = 1.991 x 10^{-6}` at `L = 400` (`5.973 x 10^{-6}` for the all-window variant), so its diagonal mass is at most `a = 3(D1+1)(19/20)^{L-D1}`. The mass matrix is ill-conditioned: `||A^{-1}||_inf >= 1/(a+hq) > 10^5`, so the `8/3` upper bound is invalid. A variance lower bound exceeds `Delta` at the x8 scale point, but the claimed `1-eta` error lower bound and the `>1000` factor are **NOT proved** (an anti-concentration theorem is missing); both are recorded as open. |
 
 Nothing open is called proved. The lower bounds are for the stated
 classes, not for all estimators.
@@ -183,20 +188,33 @@ for every prescribed `S` is exactly Hypothesis 3.2a of
 The class below is the class of schemes that are sound by certificates,
 i.e. that require `|S| > L - tau`.
 
+The scheme is **non-adaptive** if the `t` certificate sets (and the stored
+windows they are tested against) are fixed before the read `Y` is seen
+(they may depend on the recovered support `Ahat` and on the channel, but
+not on `Y`). This hypothesis is necessary for the barrier and was missing
+in the first version of this note (audit Sec. 3.2): an **adaptive** scheme
+that takes `S = {p : Y[p] = w'[p]}` for one stored `w'` always certifies,
+has `|S| = L - d(Y,w') > L - tau` whenever `d(Y,w') < tau`, and for a truth
+`w = w'` succeeds with probability `>= 1 - P(Bin(L,1/20) >= tau)`, far above
+`c_G t (19/20)^{L-tau}`. Such a scheme computes per-position match
+information, which the prose intends to exclude, but only the formal
+non-adaptivity hypothesis excludes it. The application to the sup4/sup5
+blocks is non-adaptive, so the barrier applies there.
+
 ### 3.2 The bound
 
 **Theorem 3.1 (barrier).** Let a separation-certifying exact-agreement
-scheme use `t` certificates per read, and let `c_G <= 3` be the number of
-stored windows in the read's component on `R2_small`. Then for a read
-from `w`,
+scheme with a **non-adaptive** certificate family use `t` certificates
+per read, and let `c_G <= 3` be the number of stored windows in the
+read's component on `R2_small`. Then for a read from `w`,
 
 ```
 P(correct assignment) <= c_G t (19/20)^(L-tau) <= c_G t 2^(-L/20).
 ```
 
 *Proof.* If the scheme is correct, some certificate `(S,w')` matches the read and `w'` lies in
-`w`'s component. There are at most `c_G` choices of `w'` and `t` choices
-of `S`. For each, `P(Y|_S = w'|_S) <= (19/20)^{|S|}`: for `w'=w` this is
+`w`'s component. By non-adaptivity there are at most `c_G` choices of
+`w'` and `t` choices of `S`, all fixed before `Y`. For each, `P(Y|_S = w'|_S) <= (19/20)^{|S|}`: for `w'=w` this is
 Lemma 2.3; for `w' != w` a differing position of `S` has agreement
 probability `(1/20)(1/3) = 1/60 <= 19/20`, so the same bound holds. Since
 `|S| > L - tau`, `(19/20)^{|S|} <= (19/20)^{L-tau}`. The union bound
@@ -230,15 +248,34 @@ For a variant storing all windows of a component, the conservative
 `c_G <= 3` gives at most `5.9725... x 10^(-6)`. Both are unconditional:
 neither uses Hypothesis 3.2a.
 
-**Mass consequence.** Let `a = 3(D1+1)(19/20)^(L-D1)`. Since
-`a >> q` at `L = 400` (`a = 5.97 x 10^{-6}`, `q = 4.09 x 10^{-15}`), the
-argument of [r2-assign-506.md](r2-assign-506.md) Corollary 3.3 gives
-`||A^{-1}||_inf >= 1/a` and hence, with probability `>= 1-eta`, a mass
-error of at least `(1/a) sqrt(ln(2h/eta)/(2n))`. At
-`(L,h,u,eta) = (400,480,3,1/8)`, `n = 30000 h^4 u/L`, this exceeds
-`Delta = 1/(2hB)` by a factor whose square is at least
-`4h^2B^2/(a^2 n)`, which is `> 1000^2` (verifier [C]). So `(I_5)` cannot
-hold for this assignment.
+**Mass consequence (repaired; audit Sec. 2.4).** Let
+`a = 3(D1+1)(19/20)^(L-D1)` (the all-window diagonal bound; `a_1` for one
+representative) and let `A = D + O` be the cross-assignment matrix with
+`O_{ji} <= q` (`i != j`). The diagonal bound is `D_{jj} <= a` (not
+`>= 1-p0`), so every row sum of `A` is at most `a + hq` and
+`||A^{-1}||_inf >= 1/(a+hq)`. At `L = 400`, `a = 5.9725... x 10^{-6}` and
+`h q <= 2^{-20}`, so `1/(a+hq) > 10^5` (verifier [C]): the `8/3` upper
+bound of [r2-assign-506.md](r2-assign-506.md) Lemma 5.2 is invalid for
+this assignment.
+
+What else is proved is a variance lower bound. With
+`D_min >= (19/20)^L` and `h q/D_min < 1/3` at the tested point,
+`(A^{-1})_{GG} >= 1/(2 D_{GG})`, hence
+`Var(theta_hat_G) >= theta_G/(4 a n)` and
+`sd(theta_hat_G) >= (1/2) sqrt(theta_G/(a n))`. At `theta_G = 1/h` and
+`Delta = 1/(2hB)`, this gives `(sd/Delta)^2 >= h B^2/(a n)`, which is
+`1.55...` at `(L,h,u,eta) = (400,480,3,1/8)`, `n = 30000 h^4 u/L`
+(verifier [C]): the sd exceeds `Delta`, but only by about `1.25 Delta`
+(about `2.5 Delta` with the sharper factor), nowhere near `1000 Delta`.
+
+**Withdrawn as not proved (open).** The claim "with probability
+`>= 1-eta`, mass error at least `(1/a) sqrt(ln(2h/eta)/(2n))`" and the
+factor `> 1000` do not follow from an operator-norm lower bound: the
+operator norm does not lower-bound `A^{-1} Z` for the realised centred
+vector `Z = J/n - A theta`. A `1-eta` error lower bound needs an
+anti-concentration theorem for the weighted read sum, which is not
+supplied here. So `(I_5)` is **not** refuted for this assignment; it is
+unproved, and the mass stage is ill-conditioned.
 
 ## 4. The exact-read counting route
 
@@ -262,9 +299,15 @@ theta_hat_G = (1/(n a)) sum_i (M^{-1} n_G)_i,       a = (19/20)^L.
 
 The matrix `M` is `c_G x c_G`, `c_G <= 3` on `R2_small`, and is
 invertible with `||M^{-1}||_inf <= 1/(1 - 2/57 - 2/57^2) < 2`. Everything
-is integer arithmetic except `M^{-1}`, whose entries have denominator
-`57^2` (constant); the counts `n_G` are `O(log n)`-bit words. So the
-route is `O(nL)` word-RAM.
+is integer arithmetic except `M^{-1}`; the determinant denominator
+divides `57^6`, so every entry has constant denominator (the earlier
+"denominator `57^2`" was imprecise), and the counts `n_G` are
+`O(log n)`-bit words. The estimator divides by `a = (19/20)^L`, an
+`O(L)`-bit rational, and outputs `h` weights with `O(L)`-bit
+denominators. So the route is `O(nL)` word-RAM **with `O(L + log n)`-bit
+words**; with `O(log n)`-bit words it is `O(nL^2)` bit operations (audit
+Sec. 4.2). The whole section assumes the support `A_S` and the component
+partition are recovered; that hypothesis is repeated in Theorem 4.4.
 
 ### 4.2 The kernel
 
@@ -313,47 +356,60 @@ the `o(a theta_G)` bound on the last term (`h <= Kguard`, verifier [D]).
 
 ### 4.3 Sample cost
 
-To meet `Delta = 1/(2hBcap)` with probability `>= 1-eta` we need
-`sd(theta_hat_G) <= Delta/2` for the component with `theta_G >= 1/h`
-(there is always one such component, since masses sum to one over at
-most `h` components). With `sd < 3 sqrt(theta_G/(n a))` this needs
+To meet `Delta = 1/(2hBcap)` with probability `>= 1-eta`, Chebyshev
+(`failure <= (sd/Delta)^2`) shows that it is **enough** that
+`sd(theta_hat_G) <= Delta sqrt(eta)` for the component with
+`theta_G >= 1/h` (there is always one such component, since masses sum
+to one over at most `h` components). With
+`sd < 3 sqrt(theta_G/(n a))` this needs
 
 ```
-n a >= 9 * 16 h^2 Bcap^2 theta_G = 144 h^2 Bcap^2 theta_G >= 144 h Bcap^2.
+n a >= (9/eta) * 4 h^2 Bcap^2 theta_G = 36 h^2 Bcap^2 theta_G/eta
+    >= 36 h Bcap^2/eta.
 ```
 
-So the route needs `n >= 144 h B^2/a` reads. Compare this with the
-audited `X5` lower bound `N* >= c_B B^4 t/L` at the comparator scale
+For `eta = 1/4` (failure `1/4`) the constant is `144`; for `eta = 1/8` it
+is `288` (audit Sec. 4.2; verifier [D]). So `n >= 144 h B^2/a` reads
+**suffice for a `3/4` guarantee**, and no more: `sd > Delta/2` does not
+force failure, so `144` is not a lower-bound constant.
+
+The rigorous lower bound is the note's own two-point argument below
+(Theorem 4.4): `n = Omega(h B^2/a)` with constant `2`. Compare this with
+the audited `X5` lower bound `N* >= c_B B^4 t/L` at the comparator scale
 `B = h` (allowed, and `h < K <= Kguard`):
 
 ```
-n / (c_B h^4 t/L) >= 144 L/(a c_B h t)
-                  >= 144 L/(a c_B Kguard t) = 2^(Omega(L)),
+n / (c_B h^4 t/L) >= 2 L/(a c_B h t)
+                  >= 2 L/(a c_B Kguard t) = 2^(Omega(L)),
 ```
 
 using `h >= L`, `h <= Kguard` (the truth is in `R2`) and
 `1/a = (20/19)^L` with `Kguard <= 3L 2^{L/25}`; the exponent is
 `L(ln(20/19) - ln 2/25) - O(ln L) = Omega(L)`. At `L = 400` the ratio is
 already `> 2^20` (verifier [D] checks the integer inequality
-`144 * 400 * 52500 * 20^400 > 2^20 * 3 * 26214800 * 19^400`). What is
+`2 * 400 * 52500 * 20^400 > 2^20 * 3 * 26214800 * 19^400`). What is
 **not** proved is a comparison with `N*` itself: the audited upper bound is
 `N* <= C_L B^4 t` with `C_L` exponential in `L` (`X5` item 5, the uniform
 upper bound, is open). So the route is exponentially above the lower
 scale of `N*`, but an exponential upper scale for `N*` is not excluded.
 
-**Theorem 4.4.** The exact-read counting route is a deterministic
-`O(nL)` word-RAM estimator that never performs a nearest-window search,
-has bias at most `18(1/57)^tau`, and its standard deviation forces
-`n >= 144 h B^2 (20/19)^L`, which is `2^(Omega(L))` times the audited
-`X5` lower bound for `N*`. The same scale is forced for any estimator
-whose only information about `theta_G` is the `G`-count: for two truths
-differing by `Delta` in a component of mass `theta_G >= 1/h`, that count
-is `Bin(n,p)` versus `Bin(n,p+a Delta)` with `p >= a theta_G` and
-`p <= 1/2`, whose KL divergence is at most `n a Delta^2/theta_G`;
-indistinguishability needs it `O(1)`, so `n = Omega(h B^2/a)`. This is
-not a lower bound over all NN-free estimators. Whether the route exceeds
-`C N*` is not decided, because the uniform-in-`L` upper bound for `N*` is
-open.
+**Theorem 4.4 (repaired).** Assume the support `A_S` and the component
+partition are recovered (the hypothesis of Sec. 4.1; sup3 Theorem 4.1 on
+`R2_small` under its stated hypotheses). The exact-read counting route is
+a deterministic `O(nL)` word-RAM estimator with `O(L + log n)`-bit words
+(`O(nL^2)` bit operations with `O(log n)`-bit words) that never performs
+a nearest-window search and has bias at most `18(1/57)^tau`. It is
+**sufficient** for a `3/4` guarantee that `n >= 144 h B^2 (20/19)^L`
+(`288` for `eta = 1/8`). The rigorous lower bound for any estimator whose
+only information about `theta_G` is the `G`-count is `n = Omega(h B^2/a)`
+with constant `2`: for two truths differing by `Delta` in a component of
+mass `theta_G >= 1/h`, that count is `Bin(n,p)` versus `Bin(n,p+a Delta)`
+with `p >= a theta_G` and `1-p <= 1/2` (`a < 1/2`), whose KL divergence is
+at most `2 n a Delta^2/theta_G <= n a/(2hB^2)`; indistinguishability needs
+it `O(1)`, so `n = Omega(h B^2/a)`. This is `2^(Omega(L))` times the
+audited `X5` lower bound for `N*`. This is not a lower bound over all
+NN-free estimators. Whether the route exceeds `C N*` is not decided,
+because the uniform-in-`L` upper bound for `N*` is open.
 
 This is a fully proved no-go for the route at the lower-bound scale (and
 for the stated exact-count class), not an impossibility for all NN-free
@@ -367,12 +423,17 @@ estimators and not a target impossibility.
 R2_lin(c,d) = { S in R2 : |A_S| <= cL and diam(A_S) <= d }.
 ```
 
-It contains `R2_d2` (`c = 6, d = 2`, using the unaudited Lemma 4.1 of the
-nnsearch note; the proof is elementary). It is a natural superclass of
-`R2_d2` inside `R2`. The class `R2_small cap {h <= cL}` is *not* contained
-in `R2_lin` in general: its components have diameter at most two, but the
-global diameter can be large, and a per-component scan needs one exact
-distance per component, which is not supplied here.
+It contains `R2_d2` with `c = 7, d = 2`: the imported bound is
+`|A_S| <= 6L+1 <= 7L` (not `<= 6L`), so the earlier `c = 6` was off by one
+(audit Sec. 5.2). The bound `|A_S| <= 6L+1` comes from the unaudited
+Lemma 4.1 of the nnsearch note, whose proof needs the correction recorded
+in Sec. 5.3 of the audit: it is false at `L = 2` (all `16` words of length
+two over a four-letter alphabet are pairwise within distance two and
+`16 > 13 = 6*2+1`) and is only used here at `L >= 400`. It is a natural
+superclass of `R2_d2` inside `R2`. The class `R2_small cap {h <= cL}` is
+*not* contained in `R2_lin` in general: its components have diameter at
+most two, but the global diameter can be large, and a per-component scan
+needs one exact distance per component, which is not supplied here.
 
 **Lemma 5.2 (exact scan).** Let `Ahat` be a known window set and fix
 `w_0 in Ahat`. For a read `Y` compute `Dset(p) = [Y[p] != w_0[p]]` and
@@ -399,14 +460,15 @@ rows, is `A = D + O` with `D_{jj} >= 1-p0`, `O_{ji} <= q`, `rho <= 1/4`
 and `||A^{-1}||_inf <= 8/3`; computing and inverting it costs
 `O(H^2 L + H^3) = O(L^3)`, which is `O(nL)` at `n >= C N*` for a universal
 `C` (since `n >= c_B B^4 t/L`, `B >= L` and `L >= 400`). On `R2_d2` the
-same scan with `c = 6, d = 2` applies, and the component mass is exactly
+same scan with `c = 7, d = 2` applies, and the component mass is exactly
 one.
 
-*Proof.* Lemma 5.2 with `d = O(1)` and `H = O(L)`; the matrix facts are
-[r2-assign-506.md](r2-assign-506.md) Lemmas 5.1-5.2 and
-[r2-sup5-506.md](r2-sup5-506.md) Sec. 6 (repaired). On `R2_d2` every two
-windows are within distance two, so `G_tau` has one component and the
-mass is one. `[]`
+*Proof.* Lemma 5.2 with `d = O(1)` and `H = O(L)`; the matrix facts are the
+scan's (radius `D1`, so a read with `s <= D1` has its own window in
+`N_{D1}(Y)`), as in [r2-assign-506.md](r2-assign-506.md) Lemmas 5.1-5.2;
+they are valid here (audit Sec. 5.4) even though the sup5 block assignment
+is refuted. On `R2_d2` every two windows are within distance two, so
+`G_tau` has one component and the mass is one. `[]`
 
 **What remains.** Support recovery on `R2_d2` and on `R2_lin` is not
 proved here; sup3 covers `R2_small` only, and `R2_d2` is outside it
@@ -427,16 +489,23 @@ integers and `Fraction` only:
   `(19/20)^(L-D1) < 2^(-L/20)` at `L = 400, 401, 1000`;
 * **[B]** `(19/20)^(L-tau) < 2^(-L/20)` at the same lengths;
 * **[C]** the barrier arithmetic at `L = 400`: `3(D1+1)(19/20)^(L-D1) <
-  6 x 10^{-6}`, `a > q`, and the squared mass ratio
-  `4h^2B^2/(a^2 n) > 1000^2` at `h = B = 480`, `n = 30000 h^4 3/L`;
+  6 x 10^{-6}`, `a > q`, and `a < 1 - p0` (the two diagonal bounds are
+  contradictory); the corrected operator bound `1/(a+hq) > 10^5`; and the
+  variance ratio `4hB^2/(a n) = 6.2...` at `h = B = 480`,
+  `n = 30000 h^4 3/L`, which is `> 1` (so `sd > Delta`) but far below
+  `1000^2` (so the `1000 Delta` claim is not reached);
 * **[D]** the exact kernel identity `P(Y=w) = a(1/57)^d`, the channel
   normalisation by exhaustive summation on small alphabets and lengths,
-  `(1/57)^tau < 2^{-300}`, `Kguard (1/57)^tau < 1`, and the sample ratio
-  `144 L 52500 20^L > 2^20 t Kguard 19^L` at `L = 400, t = 3`;
+  `(1/57)^tau < 2^{-300}`, `20 Kguard (1/57)^tau < 1`, and the sample
+  ratios `2 L 52500 20^L > 2^20 t Kguard 19^L` (the rigorous constant `2`)
+  and `144 L 52500 20^L > 2^20 t Kguard 19^L` (the sufficient constant
+  `144`) at `L = 400, t = 3`;
 * **[E]** the distance formula of Lemma 5.2 against brute force on all
-  binary words for `L = 6` and all ternary words for `L = 4`, and the
+  binary words for `L = 6` and all ternary words for `L = 4`; the
   work inclusion `H^2 L + H^3 <= nL` at `H = 6L+1`, `L = 400`,
-  `n = 1575000000 * 3 * L^3`.
+  `n = 1575000000 * 3 * L^3`; the `c = 6` off-by-one (`6L+1 > 6L`,
+  `6L+1 <= 7L`); and the `L = 2` failure of the imported `6L+1` lemma
+  (`16` words, diameter `2`, `16 > 13`).
 
 The finite blocks are evidence/illustration; no universal statement rests
 on them.
@@ -445,30 +514,38 @@ on them.
 
 **Proved here.** Lemma 2.1 and Corollary 2.2 (overlapping-block defect);
 Lemma 2.3 (clean-block probability); Theorem 3.1 (separation-certificate
-barrier) and Corollary 3.2 (the `O(nL)` budget forces failure), with
-Corollary 3.3's numbers (sup4/sup5 assignment refuted, mass consequence);
-Lemma 4.1 (exact kernel), Lemma 4.2 (bias), Lemma 4.3 (variance) and
-Theorem 4.4 (exact-read sample cost); Lemma 5.2 (exact scan) and
-Theorem 5.3 (bounded-support route, conditional on support recovery).
+barrier, non-adaptive) and Corollary 3.2 (the `O(nL)` budget forces
+failure); the mass statement `||A^{-1}||_inf >= 1/(a+hq) > 10^5` and the
+variance lower bound of Sec. 3.3 (the `1-eta` error bound and the `>1000`
+factor are **withdrawn as not proved**); Lemma 4.1 (exact kernel),
+Lemma 4.2 (bias), Lemma 4.3 (variance) and Theorem 4.4 (exact-read
+sufficient condition and rigorous sample lower bound); Lemma 5.2 (exact
+scan) and Theorem 5.3 (bounded-support route, conditional on support
+recovery).
 
 **Imported (audited scopes).** Definitions; `Kguard`; `R2_small`;
-sup3 Theorem 4.1; sup5 Secs. 5-8 and sup6 Sec. 3; x8 Lemmas 4.3-4.4;
-`X5` item 2.
+sup3 Theorem 4.1; sup5 Secs. 5-8 and sup6 Sec. 3, whose block assignment
+and `8/3` bound are **refuted** (sup5 Lemma 5.2(1), Lemma 6.1(1)(3):
+[r2-route2-audit-506.md](r2-route2-audit-506.md)) while the radius-`D1`
+scan matrix facts stand; x8 Lemmas 4.3-4.4; `X5` item 2.
 
 **Imported (repaired, partial).** [r2-assign-506.md](r2-assign-506.md):
 the assignment reduction, the exact-agreement identity, Theorem 3.2 and
-the mass interface. Hypothesis 3.2a remains open and is not assumed.
+the mass interface. Hypothesis 3.2a remains open and is not assumed;
+Corollary 3.3's fixed-`8/3` mass error is withdrawn (Sec. 8).
 
 **Imported (unaudited, elementary use only).** The Morse-Hedlund floor
 `|A_S| >= L+1` on `R2` and the diameter-2 size bound `|A_S| <= 6L+1`
-from `r2-nnsearch-506.md`.
+(`L >= 3`) from `r2-nnsearch-506.md`; the lemma is false at `L = 2` and is
+used here only at `L >= 400`.
 
 **Finite computations (evidence only).** Verifier blocks [A]-[E].
 
 **Open.** An `O(nL)` estimator meeting `N_A <= C N*` on all of
 `R2_small`; `NN(D1)` in `O(L)` query time on `R2_small` or general `R2`
 (Question 4.6 of r2-assign); Hypothesis 3.2a; support recovery on
-`R2_d2`/`R2_lin`; the bounded-word mass stage; `(DET)`, `(MAR)`, `(I_5)`
+`R2_d2`/`R2_lin`; the bounded-word mass stage; anti-concentration for a
+`1-eta` mass-error lower bound; `(DET)`, `(MAR)`, `(I_5)`
 uniformity; `(SUP')` on all of `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
 
 ## Ledger
@@ -479,21 +556,25 @@ uniformity; `(SUP')` on all of `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
   `R2_d2` in `R2`), that avoids per-read nearest-window search; or prove
   a lower bound for a stated natural class.
 * **Result.** No uniform route is delivered. Exact-read counting is a
-  genuine `O(nL)` NN-free estimator with bias at most `18(1/57)^tau`, but
-  it needs `n >= 144 h B^2 (20/19)^L`, which is `2^(Omega(L))` times the
-  audited `X5` lower bound for `N*`; a comparison with `N*` itself is
-  blocked by the open uniform upper bound (`X5` item 5). The sup4/sup5
-  overlapping-block assignment is refuted: one
-  mismatch at position `D1` defeats every block, its success is at most
-  `(D1+1)(19/20)^(L-D1) = 1.99 x 10^{-6}` at `L = 400` (at most
-  `5.97 x 10^{-6}` for the all-window variant), and its mass error
-  exceeds `Delta` by more than `1000`. For separation-certifying
-  exact-agreement schemes the barrier `c_G t (19/20)^(L-tau)` is
-  unconditional; with `t = O(L)` certificates the success is
-  `2^(-Omega(L))`, so the class must solve the near-neighbour search or
-  fail. A bounded-support scan gives an exact `O(L)`-per-read assignment
-  on `R2_lin(c,d)` with `c,d = O(1)` (given support recovery), a natural
-  superclass of `R2_d2` inside `R2`, where the mass interface is met.
+  genuine `O(nL)` NN-free estimator with bias at most `18(1/57)^tau`;
+  `n >= 144 h B^2 (20/19)^L` suffices for a `3/4` guarantee (`288` for
+  `eta = 1/8`), the rigorous lower bound is `Omega(h B^2 (20/19)^L)` with
+  constant `2`, and both are `2^(Omega(L))` times the audited `X5` lower
+  bound for `N*`; a comparison with `N*` itself is blocked by the open
+  uniform upper bound (`X5` item 5). The sup4/sup5 overlapping-block
+  assignment is refuted: one mismatch at position `D1` defeats every
+  block, its success is at most `(D1+1)(19/20)^(L-D1) = 1.99 x 10^{-6}` at
+  `L = 400` (at most `5.97 x 10^{-6}` for the all-window variant), so its
+  mass matrix is ill-conditioned (`||A^{-1}|| >= 1/(a+hq) > 10^5`); a
+  variance lower bound exceeds `Delta` at the x8 point, but the `1-eta`
+  error bound and the `>1000` factor are **not proved** (anti-concentration
+  is open). For non-adaptive separation-certifying exact-agreement
+  schemes the barrier `c_G t (19/20)^(L-tau)` is unconditional; with
+  `t = O(L)` certificates the success is `2^(-Omega(L))`, so the class
+  must solve the near-neighbour search or fail. A bounded-support scan
+  gives an exact `O(L)`-per-read assignment on `R2_lin(c,d)` with
+  `c,d = O(1)` (given support recovery), a natural superclass of `R2_d2`
+  inside `R2`, where the mass interface is met.
 * **Epistemic class.** Proved analytic statements plus exact finite
   arithmetic in the companion verifier. Imports at their audited,
   repaired or marked-unaudited scopes. **Partial result**; no Lean, no
@@ -503,23 +584,28 @@ uniformity; `(SUP')` on all of `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
   word-RAM model with exact dictionaries; for Theorem 5.3, recovered
   support and `|A_S| <= cL`.
 * **Evidence.** Secs. 2-5; [verify_506_r2_route2.py](verify_506_r2_route2.py);
+  [r2-route2-audit-506.md](r2-route2-audit-506.md) and
+  `verify_506_r2_route2_audit.py` (independent audit at `9584c38c`);
   [r2-assign-506.md](r2-assign-506.md) (repaired, partial);
   [r2-sup3-506.md](r2-sup3-506.md), [r2-sup5-506.md](r2-sup5-506.md),
   [r2-sup6-506.md](r2-sup6-506.md), [x8-route-506.md](x8-route-506.md)
-  (audited); `r2-nnsearch-506.md` and
-  `r2-trie-506.md` (unaudited).
+  (with the sup5/sup6 block-assignment refutation recorded);
+  `r2-nnsearch-506.md` and `r2-trie-506.md` (unaudited).
 * **Failed approaches.** The overlapping `D1+1` exact blocks (common
   position `D1`); the pigeonhole "one clean block" without disjointness;
   exact-read counting as a constant-factor minimax estimator
   (`2^(Omega(L))` above the `X5` lower scale); certifying a component by a short exact
   agreement (`|S| <= L-tau` does not separate); the trie DFS on de Bruijn
-  truths (unaudited trie note).
+  truths (unaudited trie note); deriving a `1-eta` mass error from
+  `||A^{-1}||` alone (no anti-concentration); an adaptive certificate
+  family for the barrier; taking `144` as a lower-bound constant; taking
+  `6L+1 <= 6L`.
 * **Recommended next packet.** (i) Decide `NN(D1)` in `O(L)` query on
   `R2_small`: either a data structure exploiting `c_G <= 3` and
   `tau`-separation, or a lower bound for a broader class than Sec. 3.
   (ii) Prove support recovery on `R2_d2`, which would combine with
   Theorem 5.3. (iii) Decide Hypothesis 3.2a. (iv) The bounded-word mass
-  stage and `(I_5)` uniformity.
-* **Branch and commit.** `research/506-s50-r2route-20261213`, based on
-  `origin/optimal-noisy` (`fb7ca8f7`); this note and
-  `verify_506_r2_route2.py` are committed on it (signed), not merged.
+  stage, `(I_5)` uniformity, and anti-concentration for the mass.
+* **Branch and commit.** `research/506-s50-r2routefix-20261213`, based on
+  `origin/research/506-s50-r2routeaudit-20261213` (`9584c38c`); this note
+  and `verify_506_r2_route2.py` are committed on it (signed), not merged.
