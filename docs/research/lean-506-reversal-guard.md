@@ -89,18 +89,50 @@ primitivity, no promise class.
   would require that whole branch/obligation vocabulary, so it is left open
   here rather than restated with weaker invented definitions.
 * **Theorem B / Corollary B3 (mirror family)**: not attempted here.
-* **(2) The strong length guard** ([full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md)):
-  not formalized in this packet. Its deterministic core (`Lemma CV`,
-  `Lemma Q0`, `Lemma SPLIT`) is stated in terms of population statistics
-  (`Wlet`, `Pdiff`, `gamma_Let`, `Dmax`, the boundary statistic `R_S`) that
-  have no Lean definitions yet, and several of its inputs ((I-VAR),
-  (I-LET1), (I-TINY), (I-VTEST)) are audited analytical statements not yet
-  in Lean either; formalizing a fragment against invented placeholder
-  definitions would not be the audited statement.
+* **(2) The strong length guard** (`full-read-bl-guard-strong-506.md`):
+  its **deterministic core is kernel-checked** here, modulo the one audited
+  import (I-TINY), in `AssemblyP1/Noisy5BLGuardCore.lean`; see Section 2.1.
+  Still open: `Lemma CV`, `Lemma Q0`, the Proposition CONC concentration
+  events and the error bound of `Psi_U`.
 * **(3) The `H_R1` branch of `X10'`** ([x10-decoder-506.md](x10-decoder-506.md)):
   not formalized in this packet. Theorem A12 needs a de Bruijn multigraph of
   the cyclic 9-mer spectrum, `R1mult`, Euler circuits and 9-mer rigidity;
   none of that vocabulary exists in Lean yet.
+
+## 2.1 The strong-guard deterministic core (kernel-checked)
+
+`AssemblyP1/Noisy5BLGuardCore.lean` (namespace `AssemblyP1.Noisy5BLGuardCore`)
+defines the population statistics of Section 4 of
+[full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) on the
+repository's `DNAGenome`/`DNARead` types:
+
+* `Wblock S L = sum_a Var_W(count_a(W))` (definition `Wblock`, over the
+  uniform-start clean length-`L` window), `Wlet = lam5^2 * Wblock` with
+  `lam5 = 14/15`;
+* `Pdiff S g = lam5^2 L^2 sum_a (p_a(S) - p_a(g))^2`,
+  `gamma S g a = lam5 |p_a(S) - p_a(g)|`, `gammaLet = Wlet + Pdiff`;
+* `lagGenome R_S(t;a,b)`, `lagRead R_g(t;a,b)`,
+  `Delta S g s a b = R_S(h-L+s;b,a) - R_g(s;b,a)`,
+  `Dmax S g = max_{1<=s<=L-1, a, b} |Delta|`;
+* `TinyEmpty L`: exactly (I-TINY), the audited imported emptiness statement
+  of `full-read-bl-e9word-506.md` (Theorem EMPTY-TINY-E2 plus its Section 4.3
+  corollary), as a hypothesis.
+
+Kernel-checked:
+
+* `genomeCount_sum`, `readCount_sum`, `genomeFreq_sum`, `readFreq_sum`;
+* `freq_gap_quantum`: a nonzero letter-frequency gap is at least
+  `1/(L h)` (the note's small-letter quantum);
+* `lemma_split`: for every `S` with `L < |S| < 2L`, `L >= 18`, primitive `S`,
+  every length-`L` word `g` and `TinyEmpty L`,
+  `Dmax >= 1/(50|S|)` or some letter has `gamma_a^2 >= 49/(225 L^4)` or
+  `gamma_a^2 >= 1/(2000 L^3)`, or `Wlet >= 1/(500 sqrt L)`.
+
+This is exactly the note's deterministic case split, from (I-TINY) and the
+definitions; `#print axioms lemma_split` reports only the standard three
+axioms. The probabilistic half of the guard (Lemma CV, Lemma Q0,
+Proposition CONC, the `Psi_U` error bound, and the composition with the tag
+mechanism) is not formalized.
 
 ## 3. Build and axiom evidence
 
@@ -122,9 +154,25 @@ info: AssemblyP1/Noisy5Reversal.lean:263:0: 'AssemblyP1.Noisy5Reversal.eventProb
 info: AssemblyP1/Noisy5Reversal.lean:264:0: 'AssemblyP1.Noisy5Reversal.eventProb_revGenome_statistic' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-The four endpoints are also registered in `AssemblyP1.lean` with their
-`#print axioms` lines. The module uses no `sorry`, `admit` or `axiom`, and
-the only axioms reported are the three standard ones.
+For `AssemblyP1/Noisy5BLGuardCore.lean` (Section 2.1):
+
+```
+LEAN_NUM_THREADS=4 lake build --wfail AssemblyP1.Noisy5BLGuardCore
+Build completed successfully (9151 jobs).
+info: AssemblyP1/Noisy5BLGuardCore.lean:354:0: 'AssemblyP1.Noisy5BLGuardCore.lemma_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+```
+
+And for the root, with both modules imported:
+
+```
+LEAN_NUM_THREADS=2 lake build --wfail AssemblyP1
+Build completed successfully (10033 jobs).
+```
+
+The five endpoints are also registered in `AssemblyP1.lean` with their
+`#print axioms` lines. Neither module uses `sorry`, `admit` or `axiom`, the
+root log contains no `sorryAx`, and the only axioms reported are the three
+standard ones.
 
 ## 4. Finite verifier
 
@@ -136,13 +184,21 @@ arithmetic):
 [ok] [B] q_rev(S)(y) = q_S(rev y) for 49040 (S, y) pairs and q_S is a probability law (exact)
 [ok] [C] invariant statistic F has the same law under S and rev S for every S of length 3 (exact, n = 2, L = 2)
 [ok] [C] chiral S = ACGT: oriented law differs from rev S, invariant statistic does not (exact)
-OK: all reversal checks passed (49040 exact checks)
+[ok] [D] binary words L=2..6: 288672 pairs satisfy (BND) or (UM) or (Q) or the tiny residual; all 60 residual S are imprimitive (finite instance of (I-TINY))
+OK: all reversal and guard-core checks passed (49040 read-law checks)
 ```
 
 `[B]` enumerates all circular words `S` with `h = |S| ∈ {2,3,4}` and all reads
 `y` with `L ∈ {0,..,4}` (`h = 4` only for `L <= 3`), and `[C]` is Corollary A1
 on a toy branch at `n = 2`, `L = 2`, including a chiral truth where the
 oriented law differs but the reversal-invariant statistic's law does not.
+`[D]` is the finite binary instance of the deterministic guard core of
+Section 2.1: for every `L = 2..6`, `h = L+1..2L-1`, `S` of length `h` and `g`
+of length `L` over `{A,C}`, exact `Fraction` computation of `W_block`,
+`Pdiff`, `gamma_a` and `Dmax` shows the Lemma SPLIT alternatives hold
+outside the tiny residual (equal frequencies, `gamma_Let < 1/(250 sqrt L)`
+checked squared, `Dmax < 1/(50h)`), and every pair of that residual has
+imprimitive `S` (the finite instance of the audited import (I-TINY)).
 These are finite instances; the general statements are the Lean theorems.
 
 ## Ledger
@@ -156,7 +212,11 @@ These are finite instances; the general statements are the Lean theorems.
   `readLaw_revGenome`, the channel covariance `readChannel_revRead` /
   `transform_revRead`, and the event/statistic forms of Corollary A1
   (`eventProb_revGenome_of_invariant`, `eventProb_revGenome_statistic`), for
-  every read length and every circular genome, at exactly `1/20`.
+  every read length and every circular genome, at exactly `1/20`; and, modulo
+  the audited import (I-TINY) only, the deterministic core of the strong guard
+  (`Wblock`, `Wlet`, `Pdiff`, `gamma`, `gammaLet`, `Delta`, `Dmax`,
+  `TinyEmpty` definitions, `freq_gap_quantum` and `lemma_split`), in
+  `AssemblyP1/Noisy5BLGuardCore.lean`.
 - **Epistemic class.** Kernel-checked Lean (the mathematical argument is the
   independently audited Theorem A/Corollary A1 of the note); exact finite
   verifier as a supplement.
@@ -167,8 +227,11 @@ These are finite instances; the general statements are the Lean theorems.
   `#print axioms` lines of the module, and `verify_506_lean_rev.py`.
 - **Failed approaches / obstacles.** None for Theorem A itself. Lemma A2 was
   not formalized because it needs the note-level `(P-complete)`/branch
-  vocabulary; the mirror family and the guard/`H_R1` pieces are open as
-  described in Section 2.
+  vocabulary. For the guard, the probabilistic half (`Lemma CV`, `Lemma Q0`,
+  `Proposition CONC`, the `Psi_U` error bound) was left open: its inputs
+  ((I-VAR), (I-LET1), (I-VTEST), Bernstein) are not yet Lean objects, and only
+  the deterministic split was in reach in this packet. The mirror family and
+  the `H_R1` branch are open as described in Section 2.
 - **Recommended next packet.** Give `Wlet`, `R_S` and the boundary statistic a
   Lean definition and formalize the deterministic part of Lemma SPLIT of the
   strong-guard note; separately, formalize the `R1mult` graph core of
