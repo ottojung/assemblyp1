@@ -104,8 +104,8 @@ expectation, `mu(pi*) = mu*`.
    with `mass(theta)_G = sum_{w in G} theta_w`, a union of simplices of
    total dimension `|A| - r = sum_G (|G| - 1)` (`r` the number of components);
 4. on the fixed set `Phi` is the identity, so `||Phi(x)-Phi(y)|| = ||x-y||`
-   for fixed `x != y`, and the Lipschitz constant of `Phi` on any set
-   containing two fixed points is exactly `1`.
+   for fixed `x != y`; hence the Lipschitz constant is at least `1` on any
+   set containing two fixed points, and exactly `1` on the fixed set.
 
 *Proof.* (1) `mu(pi)_G` is the mass of `pi . mu(pi)` on `G` because
 `sum_{w in G} pi_w = 1`, and `pi(Phi(theta)) = pi(theta)` by construction.
@@ -277,7 +277,8 @@ multi-block statistic of extent `<= L-1`, and nothing at extent `L`.
 ## 5. What is proved, imported, finite, open
 
 **Proved here.** Lemma 2.1 (`M` depends only on `pi`), Proposition 2.2
-(idempotence, continuum of fixed points, Lipschitz constant `1`),
+(idempotence, continuum of fixed points, Lipschitz constant at least `1`
+on any set containing two fixed points),
 Corollary 2.3 (no contraction), the dichotomy of Sec. 2.3, the read-count
 re-derivation (3.1)-(3.2) and its comparison (Sec. 3.3), Theorem 4.1
 (multi-block blindness of extent `<= L-1`) and Proposition 4.2 (extent `L`
@@ -328,7 +329,8 @@ randomness:
   two-block statistics (#506 milestone 2, exactly `epsilon = 1/20`).
 * **Result.** `(FP)` is refuted as a contraction: `M` depends on `theta`
   only through `pi`, the map is idempotent with a continuum of fixed points,
-  and its Lipschitz constant is exactly `1`; an exact `C_506 cap R2`
+  and its Lipschitz constant is at least `1` on any set containing two fixed
+  points (exactly `1` on the fixed set); an exact `C_506 cap R2`
   instance has two fixed points within `1/(2h)` with different masses. The
   read count with `Bcap(n)` is `h^{8+Theta(1)} L/u` (uncapped) or
   `h^{4+Theta(1)} Kguard^2` (capped), and is not within `C N*` for any `C`
