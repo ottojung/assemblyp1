@@ -90,18 +90,26 @@ def main() -> None:
     mode.add_argument("--output", type=Path, default=PAPER / "assemblyp1-arxiv-source.zip")
     mode.add_argument("--links-only", action="store_true",
                       help="verify committed manuscript inputs and write only the frozen TeX links")
+    mode.add_argument("--stage", type=Path, help="write verified inputs to a clean build directory")
     options = parser.parse_args()
     revision = git("rev-parse", "HEAD").decode().strip()
     target = options.output.resolve()
     try:
         inputs = read_manuscript(revision)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with TemporaryDirectory(prefix=".arxiv-", dir=target.parent) as directory:
+        output_directory = options.stage.resolve() if options.stage else target.parent
+        output_directory.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(prefix=".arxiv-", dir=output_directory) as directory:
             generated = Path(directory) / LINKS
             subprocess.run([sys.executable, str(PAPER / "generate-proof-links.py"),
                             "--revision", revision, "--output", str(generated)], check=True)
             inputs[LINKS] = generated.read_bytes()
             validate(inputs)
+            if options.stage is not None:
+                for relative, contents in inputs.items():
+                    path = output_directory / relative
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(contents)
+                return
             if options.links_only:
                 generated.replace(PAPER / LINKS)
                 return

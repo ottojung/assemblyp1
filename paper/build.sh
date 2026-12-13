@@ -9,13 +9,15 @@ set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$here"
 
+tagged_build=
 if [ -n "${ASSEMBLYP1_PAPER_TAG:-}" ]; then
-  python3 package-arxiv.py --links-only
+  tagged_build=$(mktemp -d "$here/.tagged-build.XXXXXX")
+  trap 'rm -rf -- "$tagged_build"' EXIT
+  trap 'exit 1' HUP INT TERM
+  python3 package-arxiv.py --stage "$tagged_build"
   # Match the published build record, even when a local shell sets another epoch.
   SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
   export SOURCE_DATE_EPOCH
-  # Rebuild for the pinned timestamp and ignore machine-local latexmk settings.
-  set -- -norc -g "$@"
 else
   python3 generate-proof-links.py
 fi
@@ -33,4 +35,12 @@ set +u
 . "$profile/etc/profile"
 set -u
 
-exec latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex "$@"
+if [ -n "$tagged_build" ]; then
+  # Compile from the same input set as the source ZIP, with no preview auxiliaries.
+  (cd "$tagged_build" && latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex "$@")
+  test -s "$tagged_build/main.pdf"
+  mv -f "$tagged_build/lean-proof-links.tex" "$here/lean-proof-links.tex"
+  mv -f "$tagged_build/main.pdf" "$here/main.pdf"
+else
+  exec latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex "$@"
+fi
