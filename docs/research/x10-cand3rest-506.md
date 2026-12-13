@@ -1,15 +1,25 @@
 # Three-`C` words at `B = L`: the bounded-lag peak set determines every non-core gap triple, and every short circle is decodable by the full-lag histogram (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note, new results proved here; not audited.** Session 50,
-2026-12-13, branch `research/506-s50-cand3rest-20261213`, based on
-`origin/optimal-noisy` at `fb7ca8f7`. This packet delivers **Goal B** on a
-strictly larger subfamily than [x10-cand3-506.md](x10-cand3-506.md)
-(imported audited), plus a complete small-`L` branch, and states the exact
-remainder. **Goal A is not achieved**: the remainder (at least two "middle"
-gaps of size in `(2000, L-2000)`, `L > 5000`) is still open, and no general
-lower bound is claimed. Exactly `eps = 1/20` symmetric substitution; no
-other noise rate is considered. No Lean, no manuscript change, no milestone
-completion.
+Status: **research note, audit-repaired; the repaired theorems still need
+an independent re-audit.** Session 50, 2026-12-13, branch
+`research/506-s50-cand3restfix-20261213`, based on
+`origin/research/506-s50-cand3rest-20261213` at `b7820265` and merged with
+`origin/optimal-noisy` at `c41b4d46`. The independent audit
+`docs/research/x10-cand3rest-audit-506.md` (verifier
+`verify_506_x10_cand3rest_audit.py`) at
+`origin/research/506-s50-cand3restaudit-20261213` commit `3ec10040`
+returned **FAIL as stated** and recorded repairs R1-R5; this note applies
+them: R1 restricts the three-`C` promise classes to `{A,C}` words, R2 gates
+mode `P` on `|Pk| >= 2`, R3 adds spectrum forcing, R4 fixes proof wording,
+R5 fixes the specification. The repaired Theorems 6.1-6.3 are stated at
+their repaired scope below; **they have not been independently re-audited**.
+This packet delivers **Goal B** on the repaired subfamily, plus a complete
+small-`L` branch, and states the exact open set. **Goal A is not
+achieved**: the open set (the remainder with at least two "middle" gaps of
+size in `(2000, L-2000)`, `L > 5000`, plus the non-`{A,C}` three-`C`
+truths) is still open, and no general lower bound is claimed. Exactly
+`eps = 1/20` symmetric substitution; no other noise rate is considered. No
+Lean, no manuscript change, no milestone completion.
 
 Companion finite verifier:
 [`verify_506_x10_cand3rest.py`](verify_506_x10_cand3rest.py) (standard
@@ -33,6 +43,11 @@ in [composition3-promise-506.md](composition3-promise-506.md) Sections
 word `S`; `C_S` is its set of `C` positions. The slice is `B = L`, so
 `h = L` and `H_10(L)` is the set of primitive words of length `L`.
 
+Call a word **`A`-else** if every letter other than `C` is `A`, and write
+`C_506^AC = C_506 ∩ {A,C}^L` (repair R1). The three-`C` promise classes
+`H_A`, `H_S` and `R` below are subsets of `C_506^AC`; the excluded part is
+`N = {S in C_506 : |S| = L, exactly three C's, S not in {A,C}^L}`.
+
 **The peak set.** For a three-`C` word `S` of length `L` let
 
 ```
@@ -48,16 +63,20 @@ if at least two gaps lie in `(B0, L-B0)` then `|Pk(S)| <= 1`. Hence if
 gap in `(B0, L-B0)`, so two of its gaps lie in `A(S)` and the exhaustive
 `A x A` list has at most `288` rotation classes. Section 2 proves this.
 
-**The branch.** `out_c3` (Section 5) is deterministic, length-blind and
-`O(nL)` worst-case word-RAM. It has two modes, selected by `L` alone:
+**The branch (repaired).** `out_c3` (Section 5) is deterministic,
+length-blind and `O(nL)` worst-case word-RAM. It has two modes, selected
+by `L` alone:
 
-- **mode `S` (`L <= L1`): full-lag histogram.** Exact directed-distance
-  multiplicities are recovered from the `L-1` lag tests (signal `d0^2`
-  against deviation `2/5`), the gap multiset is enumerated exactly, and a
-  tournament of triple statistics decides the cyclic order.
+- **mode `S` (`L <= L1`): full-lag histogram plus spectrum check.** Exact
+  directed-distance multiplicities are recovered from the `L-1` lag tests
+  (signal `d0^2` against deviation `2/5`), the gap multiset is enumerated
+  exactly, and a tournament of triple statistics decides the cyclic order.
+  Repair R3 adds one exact cyclic spectrum front end (I-FE) and requires
+  `check_c3` to compare the emitted word's spectrum with `Dhat`.
 - **mode `P` (`L > L1`): bounded-lag peaks.** The `2000` lag tests of
-  [x10-cand3-506.md](x10-cand3-506.md) Section 3 give `Pk`; if `|Pk| >= 2`
-  the candidate list of Lemma A is formed; the same tournament decides.
+  [x10-cand3-506.md](x10-cand3-506.md) Section 3 give `Pk`; repair R2
+  abstains (and `check_c3` rejects) unless `|Pk| >= 2`; then the candidate
+  list of Lemma A is formed and the same tournament decides.
 
 The tournament (Section 4) compares `Fbar_g - Fbar_h` with the threshold
 `2/5` for every candidate pair, where `F_g` is the anchored triple count of
@@ -65,30 +84,34 @@ The tournament (Section 4) compares `Fbar_g - Fbar_h` with the threshold
 replaces the two-order `Z` test of x10-cand3, which is identically zero for
 equal gaps (`g = g'`) and therefore cannot certify case (i).
 
-**- Theorem 6.1 (`(P-complete)` on `H_A`; proved here).** Let
-`H_A = {S in C_506 : |S| = L > L1, S has exactly three C's, |Pk(S)| >= 2}`.
+**- Theorem 6.1 (repaired; `(P-complete)` on `H_A`; proved here).** Let
+`H_A = {S in C_506^AC : |S| = L > L1, S has exactly three C's, |Pk(S)| >= 2}`.
 For every `S in H_A`, every `B >= |S|`, every `u >= 3` and every
 `n >= N_A(L,u) := ceil(2*10^5 L(u + ln_hi L)) + 1`, `out_c3` returns a
 `check_c3`-accepted certificate for a rotation of `S` with probability at
 least `1 - 2^-u`; and `N_A(L,u) <= 4*10^13 N*(B,L,2^-u)` uniformly in
 `B >= L`.
 
-**- Theorem 6.2 (`(P-complete)` on `H_S`; proved here).** Let
-`H_S = {S in C_506 : |S| = L <= L1, S has exactly three C's}`. The same
+**- Theorem 6.2 (repaired; `(P-complete)` on `H_S`; proved here).** Let
+`H_S = {S in C_506^AC : |S| = L <= L1, S has exactly three C's}`. The same
 conclusion holds on `H_S` with the same `N_A`.
 
-**- Theorem 6.3 (slice `(P-sound)`; proved here).** On the slice `B = L`,
-with `C_0 = 4*10^13`: for every `L >= 2`, every `u >= 3` and every
-`n >= C_0 N*(L,L,2^-u)`, every `S in C_506` with `|S| = L` satisfies
+**- Theorem 6.3 (slice `(P-sound)`; proved here, proof repaired by R2 and
+R3).** On the slice `B = L`, with `C_0 = 4*10^13`: for every `L >= 2`,
+every `u >= 3` and every `n >= C_0 N*(L,L,2^-u)`, every `S in C_506` with
+`|S| = L` satisfies
 `Pr[ out_c3 returns a verified (g,C) with g not a rotation of S ] <= 2^-u`.
+The statement is unchanged from the audited version; the proof now uses
+the mode-`P` gate and the spectrum forcing.
 
-**- Corollary 6.4 (exactly what is closed).** `out_c3` is `(P-complete)` on
-`H_S u H_A` and slice `(P-sound)` at `B = L` with `c_q = C_0 = 4*10^13`.
-`H_A` contains every three-`C` word with `L > 5000` and `|Pk| >= 2`, in
-particular every word with two distinct gaps `<= 2000`, every word with a
-gap `<= 2000` and a gap `>= L - 2000`, and the whole audited subfamily
-`H_bnd` of x10-cand3 (`a < b <= 1000` gives the three distinct peaks
-`a, b, a+b`). Against the four open three-`C` cases of the packet:
+**- Corollary 6.4 (exactly what is closed; repaired).** `out_c3` is
+`(P-complete)` on `H_S u H_A` and slice `(P-sound)` at `B = L` with
+`c_q = C_0 = 4*10^13`. `H_A` contains every `A`-else three-`C` word with
+`L > 5000` and `|Pk| >= 2`, in particular every `A`-else word with two
+distinct gaps `<= 2000`, every `A`-else word with a gap `<= 2000` and a gap
+`>= L - 2000`, and the whole audited subfamily `H_bnd` of x10-cand3
+(`a < b <= 1000` gives the three distinct peaks `a, b, a+b`). Against the
+four open three-`C` cases of the packet, **inside the `A`-else class**:
 
 1. **(i) equal bounded gaps `a = b <= 1000`: closed for every `L`**
    (`a` and `2a <= 2000` are two distinct peaks), exact remainder empty.
@@ -97,25 +120,37 @@ gap `<= 2000` and a gap `>= L - 2000`, and the whole audited subfamily
    `R_ii = {S in R : some gap <= 8}`.
 3. **(iii) two or more gaps `> 1000`: closed for `L <= 5000`; for
    `L > 5000` closed unless `|Pk| <= 1`.** Exact remainder `R_iii = R`.
-4. **(iv) `L < 5000`: closed for every three-`C` word**, exact remainder
-   empty.
+4. **(iv) `L <= 5000`: closed for every `A`-else three-`C` word**, exact
+   remainder empty.
 
-The exact remainder is
+The exact remainder (R1-restricted) is
 
 ```
-R = { S in C_506 : |S| = L > L1, S has exactly three C's, |Pk(S)| <= 1 }.
+R = { S in C_506^AC : |S| = L > L1, S has exactly three C's, |Pk(S)| <= 1 },
 ```
 
-Every `S in R` has at least one gap in `(B0, L-B0)` (Lemma 2.6), and `R`
-contains every word with at least two such middle gaps; it is infinite
-(Remark 7.2). It contains the packet's one-bounded-gap/two-large-gap core and
-the multiplicity-collapse words `(x,x,L-2x)` with `1000 < x <= 2000` and
-`L > 2x+2000`.
+and the exact **open completeness set** is `R u N`, where
 
-**Not claimed:** Goal A. In mode `P` with `|Pk| <= 1` the bounded-lag
-peak set is shared by `Omega(L)` (or `Omega(L^2)`) distinct gap triples
-(Section 8), and no `O(nL)` procedure resolving them is proved here. No
-general lower bound is claimed.
+```
+N = { S in C_506 : |S| = L, S has exactly three C's, S not in {A,C}^L }.
+```
+
+`N` is exactly what R1 excludes from the completeness promise; `R` is the
+old remainder, and R2 now excludes it from every mode-`P` output
+(abstention), including the multiplicity-collapse words `(x,x,L-2x)` with
+`1000 < x <= 2000`. Every `S in R` has at least one gap in `(B0, L-B0)`
+(Lemma 2.6), and `R` contains every word with at least two such middle
+gaps; it is infinite (Remark 7.2). It contains the packet's
+one-bounded-gap/two-large-gap core and the multiplicity-collapse words
+`(x,x,L-2x)` with `1000 < x <= 2000` and `L > 2x+2000`. Slice soundness
+(Theorem 6.3) is **not** restricted: it covers every `S in C_506` at
+`B = L`, including `N`.
+
+**Not claimed:** Goal A, completeness on `N`, and any `O(nL)` resolution of
+`R`. In mode `P` with `|Pk| <= 1` the bounded-lag peak set is shared by
+`Omega(L)` (or `Omega(L^2)`) distinct gap triples (Section 8), and no
+`O(nL)` procedure resolving them is proved here. No general lower bound is
+claimed.
 
 ## 1. Scope, sources and imports
 
@@ -142,7 +177,7 @@ statement is proved in this note.
 | (I-VAR) | variance bound: for `S` of length `L` with at most three `C`'s and `g` with distinct positive offsets, `Var(F_g) <= 3(x0^6-y0^6)L <= 500 L` | [x10-asym-decoder-506.md](x10-asym-decoder-506.md) Lemma 5.1 (audited; repaired F-2) | imported audited |
 | (I-LAG) | lag mean/variance/concentration: `E[P_d] = L y0^2 + 2|C_S| y0 d0 + d0^2 N_pair(d)`, `Var(P_d) <= 3(x0^4-y0^4)L <= 3L` for `|C_S| <= 3`, `Pr[|Pbar_d - E P_d| >= 2/5] <= 2 exp(-(6/235)(n/L))` | [x10-cand3-506.md](x10-cand3-506.md) Lemmas 3.1, 3.2 (audited note) | imported audited |
 
-(I-FE) is used at `n >= 14000 L(v+ln L)`; the statement extends to every
+(I-FE) is used in both modes (R3) at `n >= 14000 L(v+ln L)`; the statement extends to every
 larger `n` by monotonicity of the Bernstein bound in `n` (as recorded in
 x10-asym-decoder Section 1). The Bernstein consequence of the audited
 Lemma 5.2 (exponent `1/44500`) is stated there for `L >= 402`; Lemma 4.4
@@ -152,6 +187,13 @@ the construction of [x10-cand3-506.md](x10-cand3-506.md) Section 4.1 step 1
 and its Lemma 4.1 (audited): `k = 2 bit_length(L) + 40`, `k+10` `atanh`
 terms, `0 <= ln_hi L - ln L <= 2^-k`, uniform in `L`. Nothing unaudited is
 used as a premise of a proof.
+
+This version is the audit-repaired note. The independent audit at commit
+`3ec10040` (`docs/research/x10-cand3rest-audit-506.md`, verifier
+`verify_506_x10_cand3rest_audit.py`, branch
+`origin/research/506-s50-cand3restaudit-20261213`) is the source of repairs
+R1-R5; it is an audit record, not an imported mathematical premise. The
+only premises used in the proofs are the table above.
 
 ## 2. The peak set and its case analysis
 
@@ -194,9 +236,12 @@ Pk = {g in {p,q,r} : g <= B0} u {L-g : g in {p,q,r}, L-g <= B0},
 `p, q, r` is `>= L - B0`.*
 
 *Proof.* `D(S) = {p,q,r,L-p,L-q,L-r}`. An element is in `[1,B0]` iff it is a
-gap `<= B0` or a complement `L-g` with `L-g <= B0` (i.e. `g >= L-B0`). If
-`g <= B0` and `L-g' <= B0` with `g = L-g'` then `g' = L-g >= L-B0 > B0` for
-`L > 2B0`, contradiction. If two gaps `g, g' >= L-B0` then
+gap `<= B0` or a complement `L-g` with `L-g <= B0` (i.e. `g >= L-B0`). The
+two displayed sets are disjoint: if `g <= B0` and `L-g' <= B0` with
+`g = L-g'` for two *different* gaps `g, g'` of the triple, then `g+g' = L`
+leaves the third gap `L-g-g' = 0`, impossible; for the same gap,
+`g = L-g` gives `g = L/2 > B0` when `L > 2B0`, so such a `g` lies in
+neither set. If two gaps `g, g' >= L-B0` then
 `L = g+g'+r >= 2(L-B0)+1`, i.e. `L <= 2B0 - 1 = 3999`. `[]`
 
 ### 2.3 Exhaustiveness of the `A x A` enumeration
@@ -241,19 +286,21 @@ Then `|Pk| <= 1`.*
 
 *Proof.* Lemma 2.2. `[]`
 
-**Lemma 2.6 (what `|Pk| <= 1` forces; proved here).** *Let `L > L1` and let
-`S` be a primitive three-`C` word with gaps `p,q,r`. If `|Pk| <= 1` then at
-least one gap is middle. If `|Pk| <= 1` and exactly one gap is middle then
-the other two gaps are equal and small: `p = q = x <= B0` with `2x > B0`
-(so the middle gap is `L-2x`). In particular `|Pk| = 1` is compatible with a
-single middle gap (multiplicity collapse, e.g. gaps `(1813, 6374, 1813)` at
-`L = 10000` give `Pk = {1813}`; verifier [S]).*
+**Lemma 2.6 (what `|Pk| <= 1` forces; proved here, under R1).** *Let
+`L > L1` and let `S` be a primitive `A`-else three-`C` word with gaps
+`p,q,r`. If `|Pk| <= 1` then at least one gap is middle. If `|Pk| <= 1` and
+exactly one gap is middle then the other two gaps are equal and small:
+`p = q = x <= B0` with `2x > B0` (so the middle gap is `L-2x`). In
+particular `|Pk| = 1` is compatible with a single middle gap
+(multiplicity collapse, e.g. gaps `(1813, 6374, 1813)` at `L = 10000` give
+`Pk = {1813}`; verifier [S]).*
 
 *Proof.* Suppose no gap is middle. Then every gap is small or huge, and at
 most one is huge (Lemma 2.1). If all three are small then `Pk` contains
 `{p,q,r}` (their complements exceed `B0`), so `|Pk| <= 1` forces
-`p = q = r = L/3`, and `S` is fixed by the rotation `L/3`, contradicting
-primitivity. If two are small `x, x'` and one is huge `y`, then
+`p = q = r = L/3`, and `S` is fixed by the rotation `L/3` (the `C`-set is
+invariant and every other letter is `A`), contradicting primitivity. If
+two are small `x, x'` and one is huge `y`, then
 `L-y in Pk`; `|Pk| <= 1` forces `x = x' = L-y`, whence `2x + y = L` gives
 `y = L`, impossible. So some gap is middle.
 
@@ -266,8 +313,16 @@ exactly when `2x > B0` and `L > 2x + B0`. `[]`
 **Remark 2.7.** Lemma 2.6 does *not* say `|Pk| <= 1` iff there are two
 middle gaps; the multiplicity-collapse example shows the "if" direction
 fails. The remainder used in the theorems is the exact set
-`R = {L > L1, |Pk| <= 1}`; it contains every two-middle-gap word by
-Lemma 2.5.
+`R = {S in C_506^AC : L > L1, |Pk| <= 1}`; it contains every
+two-middle-gap word by Lemma 2.5.
+
+**Remark 2.8 (the `A`-else hypothesis is load-bearing; audit F3).** Without
+R1, Lemma 2.6 is false: at `L = 6000` the word with `C`-set
+`{0, 2000, 4000}` and one `G` at position `1` is primitive (the letter
+breaks the `L/3` symmetry), has gaps `(2000,2000,2000)`, `|Pk| = {2000}`
+and no middle gap (verifier [X]). The audit records this instance. Under
+R1 the proof above is the audited one, with the `A`-else invariance step
+made explicit.
 
 ## 3. The full-lag histogram (mode `S`)
 
@@ -290,6 +345,12 @@ comparison), with probability at least
 nearest-integer rounding returns `N_pair(d)`, which lies in `{0,1,2,3}` for
 three `C`'s. A union bound over the `L-1` lags gives the display. `[]`
 
+Scope remark (R4): (I-LAG) is stated in the source at `L >= 5000`, while
+mode `S` uses it for every `L <= L1`. The same Bernstein bound re-derives
+verbatim for every `L >= 2` from `Var(P_d) <= 3L`, `0 <= P_d <= L` and
+`0 <= E P_d <= L`; Lemma 3.1 therefore holds at its displayed scope
+`L >= 2`.
+
 **Lemma 3.2 (rounding for an arbitrary truth; proved here).** *Let
 `2 <= L <= L1`, `n >= 1`, `S` any word of length `L` with `k = |C_S|` `C`'s,
 `bg_d = L y0^2 + 6 y0 d0`, `Nhat(d) = round((Pbar_d - bg_d)/d0^2)`. On an
@@ -299,10 +360,9 @@ for every `d`; if `k != 3` then either some `Nhat(d)` lies outside
 `{0,1,2,3}` or `sum_d Nhat(d) != 6`.*
 
 *Proof.* For any `k <= L`, `E[P_d] = L y0^2 + 2k y0 d0 + d0^2 N_pair(d)` and
-`Var(P_d) <= k(x0^4-y0^4)L <= L^2` (the second-moment proof of (I-LAG)
-Lemma 3.1 gives `E[P_d^2] <= L^2 y0^4 + k(x0^4-y0^4)L` for any `k`: the only
-`k`-dependent step is `sum_r 1[all points of T are C] <= k`; and
-`E P_d >= L y0^2`; `x0^4-y0^4 < 1`). Since `0 <= P_d <= L`, Bernstein with
+`Var(P_d) <= L^2` (trivially `0 <= P_d <= L`; the displayed general-`k`
+second-moment bound of (I-LAG) Lemma 3.1 is not needed). Since
+`0 <= P_d <= L`, Bernstein with
 `delta = 2/5` and `M = L` has exponent at least
 `(n/L) (4/25)/(2(L+2/15)) >= (n/L) (4/25)/(2(L1+2/15)) = (3/187505)(n/L)`
 for `L <= L1` (verifier [A]). On
@@ -363,23 +423,26 @@ E[F_g] = L y0^3 + 9 y0^2 d0 + y0 d0^2 P(g) + d0^3 N_3(g).
 over the `L` values of `x` and dividing by `L` gives the formula with
 `|C_S| = 3`. `[]`
 
-**Corollary 4.2 (bounded pair-sum; proved here).** *If `S in C_506` is a
-three-`C` word and `g` any three-`C` word, then `P(g) <= 6`; hence
-`|P(g) - P(h)| <= 6` for any two three-`C` words `g, h`.*
+**Corollary 4.2 (bounded pair-sum; proved here, under R1).** *If
+`S in C_506^AC` is a three-`C` word and `g` any three-`C` word, then
+`P(g) <= 6`; hence `|P(g) - P(h)| <= 6` for any two three-`C` words
+`g, h`.*
 
 *Proof.* `P(g)` is the sum, with multiplicity, of `N_pair` over the three
 pairwise differences of `O`. If the three differences are distinct, each
-`N_pair <= 2` (a value `N_pair(t) = 3` for `t != 0` means `C_S + t = C_S`,
-a nontrivial period of the primitive `S`), so `P <= 6`. If two are equal,
+`N_pair <= 2` (a value `N_pair(t) = 3` for `t != 0` means `C_S + t = C_S`;
+as `S` is primitive and `A`-else, an invariant `C`-set is an invariant
+word, so this is a nontrivial period), so `P <= 6`. If two are equal,
 `O = {0, t, 2t}` and `P = 2 N_pair(t) + N_pair(2t) <= 2*2 + 2 = 6` (`2t != 0`
 because `O` has three elements; `N_pair(2t) = 3` would again be a period).
 `[]`
 
 ### 4.2 Anchoring for arbitrary gaps
 
-**Lemma 4.3 (anchoring; proved here; distinct-gap case is (I-ZM) Lemma
-4.2).** *Let `S in C_506` (primitive) have length `L` and exactly three
-`C`'s, and let `g` be any three-`C` word. Then `N_3(g) <= 1`, and
+**Lemma 4.3 (anchoring; proved here, under R1; distinct-gap case is (I-ZM)
+Lemma 4.2).** *Let `S in C_506^AC` (primitive, `A`-else) have length `L`
+and exactly three `C`'s, and let `g` be any three-`C` word. Then
+`N_3(g) <= 1`, and
 `N_3(g) = 1` iff `g` is a rotation of `S`. In particular, if `g` is not a
 rotation of `S` then `N_3(g) = 0`.*
 
@@ -387,13 +450,19 @@ rotation of `S` then `N_3(g) = 0`.*
 three elements and one is contained in the other), so `S` is the rotation of
 `g` with gaps the cyclic gaps of `O`. If two anchors `x != x'` exist, the
 translation `tau = x'-x != 0` satisfies `tau + O = O` and `tau + C_S = C_S`;
-its orbits on the three-element set `C_S` have sizes dividing both `3` and
-`ord(tau)`, so they are `1` or `3`. A nonzero translation has no fixed
-point, so some orbit has size `3`, `3 | ord(tau)`, and `O` is a coset of the
-order-`3` subgroup, i.e. `O = {y, y+L/3, y+2L/3}` up to translation. Then
-`S` is invariant under the nontrivial rotation `tau`, contradicting
-`S in C_506` (primitive). Hence the anchor is unique, `N_3(g) <= 1`, and it
-exists iff `g` is a rotation of `S`. `[]`
+its orbits on the three-element set `C_S` all have size `ord(tau)` (a
+translation has no fixed point), so `ord(tau) | 3`; as `tau != 0`,
+`ord(tau) = 3`, and `O` is a coset of the order-`3` subgroup, i.e.
+`O = {y, y+L/3, y+2L/3}` up to translation. Then `S` is invariant under
+the nontrivial rotation `tau` (its `C`-set is, and every other letter is
+`A`), contradicting `S in C_506` (primitive). Hence the anchor is unique,
+`N_3(g) <= 1`, and it exists iff `g` is a rotation of `S`. `[]`
+
+Without the `A`-else restriction both Corollary 4.2 and Lemma 4.3 fail: at
+`L = 3000` the word with `C`-set `{0,1000,2000}` and one `G` at position
+`1` is primitive, but the equilateral candidate `g` has `P(g) = 9 > 6` and
+`N_3(g) = 3` although `g` is not a rotation of `S` (audit F3, verifier
+[X]).
 
 ### 4.3 The tournament
 
@@ -429,12 +498,16 @@ Pr <= 2 exp(-n delta^2 / (2(2000L + 4L delta/3)))
 
 since `(9/100) * 44500 = 4005 >= 4000.8`. `[]`
 
-**Lemma 4.5 (tournament error; proved here).** *Let `L >= 2`, `G` a list of
-rotation classes of three-`C` words, `m = |G|`, and `S in C_506` a
-three-`C` word of length `L`.*
+**Lemma 4.5 (tournament error; proved here; soundness hypothesis repaired
+by R4).** *Let `L >= 2`, `G` a list of rotation classes of three-`C` words,
+`m = |G|`, and `S in C_506^AC` a three-`C` word of length `L`.*
 
-1. *(soundness) If `g in W(G)` is not a rotation of `S`, then, on the event of Lemma 4.4 for the `m` pairs `(g,h)`, no such `g` exists; the failure probability of the event "some `g in W(G)` is not a rotation of `S`" is at most `m * 2 exp(-n/(44500 L))`.*
+1. *(soundness) Assume `[S] in G`. If `g in W(G)` is not a rotation of `S`, then, on the event of Lemma 4.4 for the `m` pairs `(g,h)`, no such `g` exists; the failure probability of the event "some `g in W(G)` is not a rotation of `S`" is at most `m * 2 exp(-n/(44500 L))`.*
 2. *(completeness) If `g* in G` is a rotation of `S`, then `Pr[g* not in W(G)] <= (m-1) * 2 exp(-n/(44500 L))`.*
+
+*The hypothesis `[S] in G` in item 1 is necessary: for `m = 1` the winner
+condition is vacuous, and the F1 instance below has a singleton `G` not
+containing `[S]` (verifier [X/F1]).*
 
 *Proof.* By Lemmas 4.1, 4.3 and Corollary 4.2, for any `g, h`,
 
@@ -444,7 +517,8 @@ E[Fbar_g - Fbar_h] = d0^3 (N_3(g) - N_3(h)) + y0 d0^2 (P(g) - P(h))
 ```
 
 If `g` is not a rotation then `N_3(g) = 0`, so `E <= 6 y0 d0^2 = 98/1125`
-for every `h`; and `g in W` forces `Fbar_g - Fbar_h >= 2/5`, a deviation
+for every `h`; taking `h = [S]` (which is in `G` by hypothesis), `g in W`
+forces `Fbar_g - Fbar_[S] >= 2/5`, a deviation
 `>= 2/5 - 98/1125 = 352/1125 > 3/10`. Union over the `m` possible `g`. If
 `g* = [S]` then `N_3(g*) = 1` and `N_3(h) = 0` for `h != g*`, so
 `E[Fbar_g* - Fbar_h] >= d0^3 - 6 y0 d0^2 = 2744/3375 - 98/1125 = 98/135`;
@@ -466,13 +540,14 @@ Input `n, L, reads`, integer `u >= 3`; it knows neither `h` nor `B`.
    abstain (`ln_hi` as in Section 1).
 2. **Mode `S` (`L <= L1`).**
    a. Compute `T_d` for `d = 1..L-1` (one scan of all reads over all pairs of `C` positions; `O(nL^2) = O(nL)` with the absolute constant `L1^2`).
-   b. Round `Nhat(d) = round((3600 T_d - n(L+336))/(3136 n))`; abstain if some `Nhat(d)` is outside `{0,1,2,3}` or if `Nhat(d) != Nhat(L-d)` for some `d`.
-   c. Form `E_S(Mhat)` (Lemma 3.3); if it is empty or the rotation-class list `G` has more than `72` elements, abstain.
-   d. Compute `Fbar_g` for every candidate; emit the unique element of `W(G)` with payload `Mhat` if `|W(G)| = 1`, else abstain.
+   b. Round `Nhat(d) = round((3600 T_d - n(L+336))/(3136 n))` (exact integer comparison); abstain if some `Nhat(d)` is outside `{0,1,2,3}` or if `Nhat(d) != Nhat(L-d)` for some `d`.
+   c. Form `E_S(Mhat)` (Lemma 3.3), capping the candidate count at `73` during formation (R5); if it is empty or the rotation-class list `G` has more than `72` elements, abstain.
+   d. Run (I-FE) at exponent `u+2` (R3); if it fails, abstain. Let `Dhat` be the rounded `9`-mer count vector.
+   e. Compute `Fbar_g` for every candidate; emit the unique element of `W(G)` with payload `(Mhat, Dhat)` if `|W(G)| = 1`, else abstain.
 3. **Mode `P` (`L > L1`).**
-   a. Run (I-FE) at exponent `u+2`; if it fails, abstain. Let `Dhat` be the rounded `9`-mer count vector.
+   a. Run (I-FE) at exponent `u+2`; if it fails, abstain. Let `Dhat` be the rounded `9`-mer count vector (deterministic once the reads are fixed; R5).
    b. Compute `T_d` for `d = 1..B0` and `Pk = {d : 3600 T_d >= n(L+1776)}` (the exact integer form of `Pbar_d >= (L+1776)/3600 = bg_d + 2/5`).
-   c. If `|Pk| > 6`: abstain. Form `E(Pk)` (Lemma 2.3) and its rotation-class list `G`; if `G` has more than `288` elements, abstain (cannot happen by Lemma 2.3).
+   c. **R2 gate.** If `|Pk| < 2` or `|Pk| > 6`: abstain. Form `E(Pk)` (Lemma 2.3) and its rotation-class list `G`; if `G` has more than `288` elements, abstain (cannot happen by Lemma 2.3).
    d. Compute `Fbar_g` for every candidate; emit the unique element of `W(G)` with payload `Dhat` if `|W(G)| = 1`, else abstain.
 
 Every comparison is an exact integer comparison (`3600 T_d >= n(L+1776)`,
@@ -485,17 +560,23 @@ Every comparison is an exact integer comparison (`3600 T_d >= n(L+1776)`,
 1. **Caps first.** Reject unless `L >= 2` and `|g| = L`; reject unless `g`
    has exactly three `C`'s and all other letters `A`; reject if the payload
    has more than `L` entries (an `O(1)` length test before any scan).
+   Reject at `n = 0` before any division (R5).
 2. **Mode `S` (`L <= L1`).** Recompute `Nhat` as in 5.1.2 and apply the same
-   caps; reject unless the payload is the sparse list of pairs
-   `(d, Nhat(d))` with `Nhat(d) > 0`, unless `M(g) = Mhat` as multisets, and
-   unless `g in W(G)` for the list `G` built from `Mhat` exactly as in
-   5.1.2c.
+   caps; reject unless the payload is `(Mhat, Dhat)` with `Mhat` the sparse
+   list of pairs `(d, Nhat(d))` with `Nhat(d) > 0` (counts in word-size
+   integers; R5), unless `M(g) = Mhat` as multisets, unless `g in W(G)` for
+   the list `G` built from `Mhat` exactly as in 5.1.2c, and unless
+   `D(g) = Dhat` (R3).
 3. **Mode `P` (`L > L1`).** Recompute `Dhat` by the same (I-FE) run; reject
    unless `expand(payload) = Dhat`. Compute `Pk` as in 5.1.3b; reject if
-   `|Pk| > 6`. Rebuild `G` from `E(Pk)` with the same cap; reject unless
-   `g in G`, `D(g) = Dhat` (cyclic `9`-mer spectrum of `g`), and `g in W(G)`.
+   `|Pk| < 2` (R2) or `|Pk| > 6`. Rebuild `G` from `E(Pk)` with the same
+   cap; reject unless `g in G`, `D(g) = Dhat` (cyclic `9`-mer spectrum of
+   `g`), and `g in W(G)`.
 
-Acceptance certifies only these items; soundness is Theorem 6.3.
+Acceptance certifies only these items; soundness is Theorem 6.3. For
+`L < 9` the front end has width `L`, so `D(g) = Dhat = D(S)` already forces
+`g` to be a rotation of `S` (the spectrum is the multiset of rotations);
+for `L >= 9` it forces the truth to be `A`-else (Section 6.3).
 
 ### 5.3 Work
 
@@ -506,8 +587,9 @@ worst-case `O(nL)` word-RAM for `n >= 1`, and `O(L)` at `n = 0`
 *Proof.* Mode `S`: step a is at most `L^2` pair visits per read, and `L^2`
 is at most the absolute constant `L1^2`; b is `O(L)`; c is a constant number
 of `O(1)` set operations plus at most `72` canonicalisations at `O(L)`
-each, `O(L)`; d is at most `72` scans of the reads at `O(L)` each,
-`O(nL)`. Mode `P`: a is `O(nL)` by (I-FE); b is `B0 = 2000` scans, `O(nL)`;
+each, `O(L)`; d is one (I-FE) run, `O(nL)`; e is at most `72` scans of the
+reads at `O(L)` each, `O(nL)`. Mode `P`: a is `O(nL)` by (I-FE); b is
+`B0 = 2000` scans, `O(nL)`;
 c is `O(1)` set operations plus at most `288` canonicalisations, `O(L)`;
 d is at most `288` scans, `O(nL)`. The gate is `O(log^3 L)` bit operations
 for `ln_hi` (imported construction) and `O(1)` otherwise. All arithmetic is
@@ -516,73 +598,106 @@ the work is the `O(L)` geometry of the payload and candidates. `[]`
 
 ## 6. Theorem proofs
 
-**Theorem 6.1 (mode `P` completeness).** *For `S in H_A`, `B >= |S|`,
-`u >= 3`, `n >= N_A(L,u)`, `out_c3` returns a `check_c3`-accepted
-certificate for a rotation of `S` with probability `>= 1 - 2^-u`, and
-`N_A(L,u) <= 4*10^13 N*(B,L,2^-u)`.*
+**Theorem 6.1 (mode `P` completeness; repaired scope).** *For `S in H_A`,
+`B >= |S|`, `u >= 3`, `n >= N_A(L,u)`, `out_c3` returns a
+`check_c3`-accepted certificate for a rotation of `S` with probability
+`>= 1 - 2^-u`, and `N_A(L,u) <= 4*10^13 N*(B,L,2^-u)`.*
 
-*Proof.* `n >= N_A >= 2*10^5 L(u+ln L)`. Front end:
+*Proof.* `S in H_A` is `A`-else and `|Pk(S)| >= 2`, so the R2 gate does
+not fire. `n >= N_A >= 2*10^5 L(u+ln L)`. Front end:
 `2*10^5(u+lnL) >= 14000(u+2+lnL)` (verifier [B]: linear in `u`, positive
 value at `u = 3` with `lnL >= ln L1`, positive slope), so (I-FE) at
 exponent `u+2` gives `Dhat = D(S)` with probability `>= 1 - 2^{-(u+2)}`.
 Peak event (I-LAG): the computed `Pk` equals `D(S) ∩ [1,B0] = Pk(S)` with
 probability `>= 1 - 2000*2exp(-(6/235)(n/L))` (union over `B0` lags), which
 is `<= 2^{-(u+2)}` at `n >= 2*10^5 L(u+ln L)` (verifier [B]). On both
-events the true rotation class is in `E(Pk)` (Lemma 2.3) and hence in `G`.
-Tournament: Lemma 4.5.2 with `m <= 288` gives `g* in W(G)` except with
-probability `<= 287*2exp(-n/(44500L)) <= 2^{-(u+2)}` (verifier [B]). Since
-`W` is then nonempty and `|W| <= 1`, `out_c3` emits `g*`, and `check_c3`
-recomputes the same deterministic objects and accepts. Total failure
-`<= 3*2^{-(u+2)} <= 2^-u`. Scale:
+events the true rotation class is in `E(Pk)` (Lemma 2.3; `S` is `A`-else
+three-`C`) and hence in `G`. Tournament: Lemma 4.5.2 with `m <= 288`
+gives `g* in W(G)` except with probability
+`<= 287*2exp(-n/(44500L)) <= 2^{-(u+2)}` (verifier [B]). Since `W` is then
+nonempty and `|W| <= 1`, `out_c3` emits `g*`, and `check_c3` recomputes
+the same deterministic objects and accepts (`D(g*) = D(S) = Dhat`). Total
+failure `<= 3*2^{-(u+2)} <= 2^-u`. Scale:
 `N_A <= 2*10^5 L(u+lnL) + 3 <= 4*10^5 L(u+lnL) <= 4*10^13 N*` by (I-X5)
 and (I-P). `[]`
 
-**Theorem 6.2 (mode `S` completeness).** *The same conclusion holds for
-`S in H_S` with `L <= L1`.*
+**Theorem 6.2 (mode `S` completeness; repaired scope).** *For
+`S in H_S` with `L <= L1`: the same conclusion with the same `N_A`.*
 
-*Proof.* Histogram event: Lemma 3.1 at `n >= 2*10^5 L(u+ln L)` fails with
-probability `<= 2(L-1)exp(-(6/235)(n/L)) <= 2^{-u}/2` for `L <= L1`
-(verifier [B]; worst case `L = L1`). On it, `Mhat = M(S)`, the true
-multiset is in `E_S(Mhat)` (Lemma 3.3), and `G` has at most `72` classes.
-Tournament: Lemma 4.5.2 with `m <= 72`, failure
-`<= 71*2exp(-n/(44500L)) <= 2^{-(u+1)}` (verifier [B]). The rest is as in
-Theorem 6.1. `[]`
+*Proof.* Front end (R3): (I-FE) at exponent `u+2` fails with probability
+`<= 2^{-(u+2)}`. Histogram event: Lemma 3.1 at `n >= 2*10^5 L(u+ln L)`
+fails with probability `<= 2(L-1)exp(-(6/235)(n/L)) <= 2^{-u}/2` for
+`L <= L1` (verifier [B]; worst case `L = L1`). On it, `Mhat = M(S)`, the
+true multiset is in `E_S(Mhat)` (Lemma 3.3), and `G` has at most `72`
+classes. Tournament: Lemma 4.5.2 with `m <= 72`, failure
+`<= 71*2exp(-n/(44500L)) <= 2^{-(u+1)}` (verifier [B]). Total failure
+`<= (1/8 + 1/2 + 1/4) 2^-u = 7/8 2^-u <= 2^-u`. The rest is as in
+Theorem 6.1; `check_c3` accepts because `D(g*) = D(S) = Dhat`. `[]`
 
-**Theorem 6.3 (slice soundness).** *For `L >= 2`, `u >= 3`,
-`n >= C_0 N*(L,L,2^-u)` with `C_0 = 4*10^13`, and `S in C_506` with
-`|S| = L`, `Pr[out_c3 returns a verified (g,C) with g not a rotation of S]
-<= 2^-u`.*
+**Theorem 6.3 (slice soundness; proof repaired by R2 and R3).** *For
+`L >= 2`, `u >= 3`, `n >= C_0 N*(L,L,2^-u)` with `C_0 = 4*10^13`, and
+`S in C_506` with `|S| = L`, `Pr[out_c3 returns a verified (g,C) with g
+not a rotation of S] <= 2^-u`.*
 
 *Proof.* `n >= 4*10^13 * 10^-8 L(u+ln L) = 4*10^5 L(u+ln L)` by (I-X5).
-Mode `S` (`L <= L1`): let `E` be the event of Lemma 3.2. If `check_c3`
-accepts with `M(g) = Mhat`, then `sum_d Nhat(d) = 6` (`M(g)` has six
-entries) and every `Nhat(d)` is in `{0,1,2,3}`, so `k := |C_S| = 3` by
-Lemma 3.2; on `E`, `Mhat = M(S)`. Then Lemma 4.3 gives `N_3(g) = 0` for `g`
-not a rotation, and Lemma 4.5.1 bounds the tournament failure by
-`m*2exp(-n/(44500L)) <= 2^{-(u+1)}` for `m <= 72` (verifier [B]).
-`Pr[not E] <= 2^{-u}/2` (verifier [B], exponent `3/187505`). Mode `P` (`L > L1`): on the
-front-end event `Dhat = D(S)`, and if `check_c3` accepts then
-`D(g) = D(S)`. The `9`-mer count identity
+
+*Mode `P` (`L > L1`).* Let `E_FE` be the front-end event `Dhat = D(S)`
+and `E_Pk` the peak event `Pk = Pk(S)`; each fails with probability
+`<= 2^{-(u+2)}` at this scale (verifier [B]). Suppose `check_c3` accepts
+on `E_FE ∩ E_Pk`. The R2 gate gives `|Pk| >= 2`. Acceptance gives
+`D(g) = Dhat = D(S)` and `g` is `A`-else (every candidate is), so `S` is
+`A`-else: every position lies in a `9`-window, so a non-`A` letter in `S`
+would put a non-`{A,C}` `9`-mer in `D(S)`, while `D(g)` is supported on
+`{A,C}`-mers. The `9`-mer count identity
 `sum_m count(m) #C(m) = 9|C_S|` (each position lies in exactly nine
-windows) gives `|C_S| = |C_g| = 3`. The rest is as in mode `S`. Total
-`<= 2^-u`. `[]`
+windows) applied to `D(S) = D(g)` gives `|C_S| = |C_g| = 3`. So `S` is an
+`A`-else three-`C` truth and Lemma 2.3 gives `[S] in G`. Lemma 4.5.1
+(hypothesis `[S] in G`) with `m <= 288` bounds the tournament failure by
+`m*2exp(-n/(44500L)) <= 2^{-(u+1)}` (verifier [B]). Total
+`<= 2^{-(u+2)} + 2^{-(u+2)} + 2^{-(u+1)} = 2^-u`.
 
-**Corollary 6.4 (combined).** The branch is `(P-complete)` on
+*Mode `S` (`L <= L1`).* Let `E_FE` be the front-end event and `E` the
+event of Lemma 3.2. If `check_c3` accepts, then `D(g) = Dhat` and
+`M(g) = Mhat` with `sum_d Nhat(d) = 6` and every `Nhat(d)` in
+`{0,1,2,3}`. If `L < 9` the front end has width `L`, so on `E_FE`
+`D(g) = D(S)` already forces `g` to be a rotation of `S` and there is
+nothing to prove. Let `L >= 9`. On `E_FE`, `D(g) = D(S)` forces `S` to be
+`A`-else by the support argument. On `E`, Lemma 3.2 gives `k := |C_S| = 3`
+and `Mhat = M(S)`. Then `[S] in G` by Lemma 3.3, and Lemma 4.3 gives
+`N_3(g) = 0` for `g` not a rotation; Lemma 4.5.1 bounds the tournament
+failure by `m*2exp(-n/(44500L)) <= 2^{-(u+2)}` for `m <= 72` (verifier
+[B]). `Pr[not E] <= 2^{-(u+2)}` (Lemma 3.2 exponent `3/187505`) and
+`Pr[not E_FE] <= 2^{-(u+2)}`. Total `<= (3/4) 2^-u`. `[]`
+
+**Corollary 6.4 (combined; repaired).** The branch is `(P-complete)` on
 `H_S u H_A` and slice `(P-sound)` at `B = L`, with `c_q = C_0 = 4*10^13`.
+The completeness promise is the `A`-else class only; the open completeness
+set is `R u N` (Section 7).
 
-## 7. What is closed, case by case, and the exact remainder
+## 7. What is closed, case by case, and the exact open set
 
-Let `R = {S in C_506 : |S| = L > L1, S has exactly three C's, |Pk(S)| <= 1}`.
+Let `R = {S in C_506^AC : |S| = L > L1, S has exactly three C's, |Pk(S)| <= 1}`
+and `N = {S in C_506 : |S| = L, S has exactly three C's, S not in {A,C}^L}`.
 
-**Corollary 7.1 (the four cases).**
+**Corollary 7.1 (the four cases; repaired).** Inside the `A`-else class
+`C_506^AC`:
 
 1. **(i) equal bounded gaps.** If `a = b <= 1000` then `a, 2a in Pk` and `a != 2a`, so `|Pk| >= 2`: `S` is in `H_A` (for `L > 5000`) or in `H_S` (for `L <= 5000`). Closed for every `L`; exact remainder empty.
-2. **(ii) a gap `<= 8`.** Such a gap lies in `Pk`. If `L <= 5000`: closed. If `L > 5000`: closed unless `|Pk| = 1`; then `Pk` is that gap and both other gaps lie in `(2000, L-2000)` (Lemma 2.1 and the disjointness there). Exact remainder `R_ii = {S in R : some gap <= 8}`.
+2. **(ii) a gap `<= 8`.** Such a gap lies in `Pk`. If `L <= 5000`: closed. If `L > 5000`: closed unless `|Pk| <= 1` (then `|Pk| = 1`); then `Pk` is that gap and both other gaps lie in `(2000, L-2000)` (Lemma 2.1 and the disjointness there). Exact remainder `R_ii = {S in R : some gap <= 8}`.
 3. **(iii) two or more gaps `> 1000`.** If `L <= 5000`: closed. If `L > 5000` and `|Pk| >= 2`: closed. Every `S in R` has at least one middle gap `> 2000 > 1000` (Lemma 2.6) and the other two gaps sum to more than `2000`, so one of them is `> 1000`; hence `R subseteq {(iii)}`. Exact remainder `R_iii = R`.
-4. **(iv) `L < 5000`.** Closed by mode `S` for every three-`C` word with `L <= 5000`; exact remainder empty.
+4. **(iv) `L <= 5000`.** Closed by mode `S` for every `A`-else three-`C` word with `L <= 5000`; exact remainder empty.
 
 *Proof.* Items 1, 2, 4 are Theorems 6.1/6.2 plus Lemma 2.1; item 3 is
 Lemma 2.6 as detailed. `[]`
+
+**The exact open set.** `H_S`, `H_A`, `R` and `N` are pairwise disjoint
+and cover all three-`C` truths: `H_S` is `L <= L1` `A`-else, `H_A` is
+`L > L1` with `|Pk| >= 2` `A`-else, `R` is `L > L1` with `|Pk| <= 1`
+`A`-else, and `N` is the non-`A`-else part. The repaired completeness
+promise is `H_S u H_A`, so the exact open completeness set is `R u N`. R2
+additionally means that in mode `P` the branch abstains on all of `R`, so
+no completeness claim survives there even for a collapse word whose
+singleton candidate list contains the truth.
 
 **Remark 7.2 (what `R` is).** `R` is nonempty and infinite: e.g. `L = 6001`,
 gaps `(9, 3000, 2992)`: `Pk = {9}` since `3000, 2992 > 2000` and the
@@ -591,9 +706,10 @@ complements `3001, 3009 > 2000`. For every fixed `x <= B0` and
 `R` (every member has `Pk = {x}`, since the other directed distances
 `a, L-x-a, x+a, L-a, L-x` all exceed `B0`), with `L - x - 4000 - 1` members.
 `R` also contains the multiplicity-collapse words `(x, x, L-2x)` with
-`1000 < x <= 2000` and `L > 2x + 2000` (`Pk = {x}`), which the mode-`P`
-branch in fact still resolves because the `A x A` list contains
-`(x,x,L-2x)`; no exhaustive claim is made there.
+`1000 < x <= 2000` and `L > 2x + 2000` (`Pk = {x}`); under R2 the mode-`P`
+branch abstains on them, even though the `A x A` list contains
+`(x,x,L-2x)`. For `x <= 1000` the same collapse words have `Pk = {x, 2x}`
+and lie in `H_A`.
 
 **Remark 7.3 (comparison to x10-cand3).** `H_bnd` (x10-cand3) has
 `a < b <= 1000`, so `a, b, a+b in Pk` are three distinct elements and
@@ -633,15 +749,16 @@ point in any decision; seeded pseudo-random searches are labelled evidence).
 
 It checks:
 
-- [A] the exact constants `d0^3 = 2744/3375`, `6 y0 d0^2 = 98/1125`, the two strict margins `7/270` and `29/2250`, the Bernstein coefficients `3/133340 >= 1/44500` and `3/187505` (general `k`), the rounding margins `-83/196 > -1/2` and `83/196 < 1/2`, the scale arithmetic `4*10^5 L(u+lnL) >= 2*10^5 L(u+lnL)+3` and `4*10^13 * 10^-8 = 4*10^5`;
-- [B] certified `e`/`ln` brackets and the exponent inequalities (value at `u = 3` plus positive slope, exact Fractions), including the general-`k` rounding exponent for every `L = 2..L1`;
-- [S] the structural case analysis: for every `L` in a range and every gap triple at each `Pk`, the peak-set identity of Lemma 2.1, the exhaustiveness of the `A x A` enumeration when `|Pk| >= 2` (Lemma 2.3), the bound `|A| <= 12`, the implication of Lemma 2.2, the multiplicity-collapse instance of Lemma 2.6, and seeded random instances at `L` up to `10^9` (evidence only);
-- [E] equal-gap instances: `Pk = {a, 2a}` for `a <= 1000`, the enumeration contains `(a,a,L-2a)`, and `(a,2a,L-3a)` appears exactly when `3a > 2000`;
-- [F] brute force over all `4^L` reads at `L = 5, 6`: the mean formula of Lemma 4.1 for every `g` (equal gaps included) equals the direct model sum, and `N_3(g) in {0,1}` with `N_3(g) = 1` iff `g` is a rotation of `S` (Lemma 4.3);
-- [G] the `9`-mer count identity `sum_m count(m) #C(m) = 9 |C_S|` on instances;
-- [H] mode `S` histogram reconstruction on all three-`C` words at small `L`: the exact directed-distance multiset determines the gap multiset (Lemma 3.3), and the mirror order has the same multiset.
+- [A] the exact constants `d0^3 = 2744/3375`, `6 y0 d0^2 = 98/1125`, the two strict margins `7/270` and `29/2250`, the Bernstein coefficient `3/133360 >= 1/44500` of Lemma 4.4 with its stated bound `M = 4L` (repaired; the audited note-verifier line had `3/133340` from `M = L`), the general-`k` coefficient `3/187505`, the rounding margins `-83/196 > -1/2` and `83/196 < 1/2`, the scale arithmetic `4*10^5 L(u+lnL) >= 2*10^5 L(u+lnL)+3` and `4*10^13 * 10^-8 = 4*10^5`;
+- [B] certified `e`/`ln` brackets and the exponent inequalities (value at `u = 3` plus positive slope, exact Fractions), including the general-`k` rounding exponent for every `L = 2..L1`, the repaired mode-`P` and mode-`S` soundness budgets and the repaired mode-`S` completeness budget, the peak union at the `4*10^5` scale, and the repaired mode-`S` rounding/tournament exponents at `4*10^5`;
+- [S] the structural case analysis: for every `L` in a range and every gap triple at each `Pk`, the peak-set identity of Lemma 2.1, the exhaustiveness of the `A x A` enumeration when `|Pk| >= 2` (Lemma 2.3), the bound `|A| <= 12`, the implication of Lemma 2.2, the multiplicity-collapse instance of Lemma 2.6, seeded random instances at `L` up to `10^9` (evidence only), and boundary-exhaustive plus full-range sweeps at `L = 5000, 5001, 6000, 10000` (where the middle interval is nonempty) checking Lemmas 2.2/2.3 and the `H_S`/`H_A`/`R` partition;
+- [E] equal-gap instances: `Pk = {a, 2a}` for `a <= 1000`, the enumeration contains `(a,a,L-2a)`, and `(a,2a,L-3a)` appears exactly when `3a > 2000`; plus the exhaustive `L = 6001` check that a gap `<= 8` with `|Pk| <= 1` forces two middle gaps;
+- [F] brute force over all `4^L` reads at `L = 5, 6`: the mean formula of Lemma 4.1 for every `g` (equal gaps included) equals the direct model sum, and `N_3(g) in {0,1}` with `N_3(g) = 1` iff `g` is a rotation of `S` (Lemma 4.3, `A`-else truths);
+- [G] the `9`-mer count identity `sum_m count(m) #C(m) = 9 |C_S|` on instances; exhaustively at `L = 2..8` that equal `9`-window spectra imply the same rotation class (front-end width `L`); and at `L = 9, 10` that a non-`A` letter never shares the spectrum of an `A`-else word (support forcing);
+- [H] mode `S` histogram reconstruction on all three-`C` words at small `L`: the exact directed-distance multiset determines the gap multiset (Lemma 3.3), and the mirror order has the same multiset;
+- [X] the audit counterexamples as refutations of the old statements: F1 (singleton mode-`P` list misdecodes `(1500,2500,6000)` at `L = 10000` to `(1500,1500,7000)`; R2 now abstains), F2 (a `G` letter inside the literal `H_A` at `L = 6001`; R1 excludes it), F3 (equilateral `C`-set plus `G` at `L = 3000` with `P = 9`, `N_3 = 3`; R1 excludes it), the unrestricted Lemma 2.6 instance at `L = 6000`; plus the collapse-word split under R2 and the disjointness of `N`.
 
-Recorded output 2026-12-13 (about 24 seconds):
+Recorded output 2026-12-13 (about 26 seconds, 88 checks):
 
 ```
 [ok] [A] d0 = 14/15
@@ -649,8 +766,8 @@ Recorded output 2026-12-13 (about 24 seconds):
 [ok] [A] 6 y0 d0^2 = 98/1125
 [ok] [A] soundness margin 2/5 - 6 y0 d0^2 - 3/10 = 29/2250 > 0
 [ok] [A] completeness margin d0^3 - 6 y0 d0^2 - 2/5 - 3/10 = 7/270 > 0
-[ok] [A] Bernstein coefficient = 3/133340
-[ok] [A] 3/133340 >= 1/44500
+[ok] [A] Bernstein coefficient (M=4L) = 3/133360
+[ok] [A] 3/133360 >= 1/44500
 [ok] [A] general-k rounding Bernstein coefficient = 3/187505
 [ok] [A] k>=4 rounding: 1/28 - 90/196 > -1/2
 [ok] [A] k<=2 rounding: -1/28 + 90/196 < 1/2
@@ -671,12 +788,23 @@ Recorded output 2026-12-13 (about 24 seconds):
 [ok] [B] soundness general-k rounding exponent at 4e5 for every L=2..L1 (exact ln brackets; u>=3 by slope)
 [ok] [B] soundness histogram exponent at 4e5 (value at u=3; slope)
 [ok] [B] soundness tournament exponent at 4e5 (value at u=3; slope)
+[ok] [B] repaired mode-P soundness budget 1/4 + 1/4 + 1/2 = 1
+[ok] [B] repaired mode-S soundness budget 1/4 + 1/4 + 1/4 = 3/4
+[ok] [B] repaired mode-S completeness budget 1/4 + 1/2 + 1/4 = 1
+[ok] [B] front end at 4e5 (value at u=3, lnL>=0; slope)
+[ok] [B] peak union exponent at 4e5 (value at u=3, lnL>=8; slope)
+[ok] [B] repaired mode-S rounding exponent <= 2^-(u+2) at 4e5 (value at u=3; slope)
+[ok] [B] repaired mode-S tournament exponent <= 2^-(u+2) (m<=72) at 4e5 (value at u=3; slope)
 [ok] [B] L=2: gate precision 2e5 L 2^-k < 1, k=44
 [ok] [B] L=3: gate precision 2e5 L 2^-k < 1, k=44
 [ok] [B] L=5000: gate precision 2e5 L 2^-k < 1, k=66
 [ok] [B] L=1000000: gate precision 2e5 L 2^-k < 1, k=80
 [ok] [S] L=2..120 exhaustive: |Pk|>=2 => A x A exhaustive; m>=2 => |Pk|<=1; primitive |Pk|<=1 => m>=1 (max |A|=6, max list=2)
 [ok] [S] seeded random (seed 50620261213), 2000 triples each at L in {5000,5001,6000,10^4,12345,10^6,10^9}: same implications (evidence only)
+[ok] [S] L=5000: boundary+full-range sweeps (20082 triples): Lemma 2.2/2.3 and H_S/H_A/R partition
+[ok] [S] L=5001: boundary+full-range sweeps (20086 triples): Lemma 2.2/2.3 and H_S/H_A/R partition
+[ok] [S] L=6000: boundary+full-range sweeps (24082 triples): Lemma 2.2/2.3 and H_S/H_A/R partition
+[ok] [S] L=10000: boundary+full-range sweeps (40082 triples): Lemma 2.2/2.3 and H_S/H_A/R partition
 [ok] [S] collapse instance L=10000 gaps (1813,6374,1813): Pk={1813} with one middle gap (Lemma 2.6 needs the primitive/collapse split)
 [ok] [S] family size at L=10000, x=9 is 5990
 [ok] [S] all family members have the same Pk={9} (peak-determined obstruction)
@@ -692,7 +820,8 @@ Recorded output 2026-12-13 (about 24 seconds):
 [ok] [E] a=666: (a,2a,L-3a) enumerated iff 3a>2000
 [ok] [E] a=667: (a,2a,L-3a) enumerated iff 3a>2000
 [ok] [E] a=1000: (a,2a,L-3a) enumerated iff 3a>2000
-[ok] [E] collapse a=b=1500 at L=10000: Pk={1500} and (1500,1500,7000) is enumerated
+[ok] [E] collapse a=b=1500 at L=10000: Pk={1500} and (1500,1500,7000) is enumerated (R2 then abstains)
+[ok] [E] L=6001 exhaustive over all a: gap<=8 with |Pk|<=1 => two middle gaps
 [ok] [F] brute force 4^L reads at L=5,6: mean formula (equal gaps included) and anchoring hold; max P(g) over L=6,8,10 is 6 <= 6
 [ok] [G] L=9: sum_m count(m) #C(m) = 9|C_S| for a word with 3 C's
 [ok] [G] L=9: sum_m count(m) #C(m) = 9|C_S| for a word with 3 C's
@@ -711,7 +840,16 @@ Recorded output 2026-12-13 (about 24 seconds):
 [ok] [G] L=60: sum_m count(m) #C(m) = 9|C_S| for a word with 0 C's
 [ok] [G] L=60: sum_m count(m) #C(m) = 9|C_S| for a word with 15 C's
 [ok] [H] L=4..12, all primitive three-C words: exact directed-distance multiset determines the gap multiset (max 1 <= 36 candidates), |M| = 6 directed pairs
-OK: all x10-cand3rest checks passed (67 checks)
+[ok] [G] L=2..8 exhaustive: equal 9-window spectra => same rotation class (front-end width L)
+[ok] [G] L=9,10: a non-A letter in S never shares the 9-mer spectrum of an A-else g (support forcing)
+[ok] [X/F1] old statement refuted: L=10000 S=(1500,2500,6000), Pk={1500}, singleton E={(1500,1500,7000)} not [S], same 9-mer spectrum; R2 now abstains (|Pk|=1<2)
+[ok] [X/F2] old statement refuted: L=6001 gaps (9,10,5982) plus one G lies in the literal H_A (|Pk|=3) but D(S) != D(A-else g); R1 excludes it
+[ok] [X/F3] old statement refuted: L=3000 equilateral C-set + G at 1 is primitive with P(g)=9>6 and N3(g)=3 for a non-rotation; R1 excludes it
+[ok] [X] Lemma 2.6 old statement refuted: L=6000 equilateral C-set + G: primitive, |Pk|=1, no middle gap; R1 excludes it
+[ok] [X] collapse (x,x,L-2x): 1000<x<=2000 lies in R (R2 abstains); x<=1000 has |Pk|>=2 (H_A)
+[ok] [X] N (non-A-else three-C truths) is disjoint from H_S u H_A u R by definition
+[ok] [X] F1 lower bound 1-2^{-(u+1)} > 2^-u at u=3 (15/16 > 1/8) was the pre-R2 refutation
+OK: all x10-cand3rest checks passed (88 checks)
 ```
 
 ## 10. Ledger
@@ -720,31 +858,40 @@ OK: all x10-cand3rest checks passed (67 checks)
   `O(nL)` estimator, length-blind, `(P-complete)` and slice `(P-sound)`
   with explicit constants on the remaining three-`C` cases (i) equal
   bounded gaps, (ii) a gap `<= 8`, (iii) two or more gaps `> 1000`,
-  (iv) `L < 5000`, each with its exact remainder.
-- **Result.** Goal B extended strictly beyond `H_bnd`: `(P-complete)` on
-  `H_A` (all three-`C` words with `L > 5000` and `|Pk| >= 2`) and on `H_S`
-  (all three-`C` words with `L <= 5000`), slice `(P-sound)` at `B = L`,
+  (iv) `L <= 5000`, each with its exact remainder; the note was
+  independently audited and returned FAIL as stated at `3ec10040`.
+- **Result.** The audit repairs R1-R5 are applied: `(P-complete)` on the
+  `A`-else class `H_A` (`L > 5000`, `|Pk| >= 2`) and `H_S`
+  (`L <= 5000`), slice `(P-sound)` at `B = L` for every `S in C_506`,
   `N_A = ceil(2*10^5 L(u+ln_hi L)) + 1 <= 4*10^13 N*`. Cases (i) and (iv)
-  closed for every `L`; (ii) and (iii) closed outside the exact remainder
-  `R = {L > 5000, |Pk| <= 1}`. Goal A not achieved.
+  closed for every `L` inside the `A`-else class; (ii) and (iii) closed
+  outside `R = {S in C_506^AC : L > 5000, |Pk| <= 1}`. The exact open
+  completeness set is `R u N`, where `N` is the non-`A`-else three-`C`
+  part. Goal A not achieved.
 - **Epistemic class.** Research note, proofs here from imported audited
-  lemmas; finite verifier evidence for the listed instances only; not yet
-  independently audited; no kernel check; no milestone completion.
+  lemmas; finite verifier evidence for the listed instances only; repaired
+  after an independent audit but **not yet independently re-audited**; no
+  kernel check; no milestone completion.
 - **Assumptions.** The #506 scope lock; exactly `eps = 1/20`; the
   `B = L` slice for `(P-sound)`; primitive circular singleton-fibre truths;
   `n` iid uniform-start oriented reads; `N*`, Definition P/V as in
   composition3; audited imports at their audited scopes.
-- **Evidence.** Sections 2-8; the verifier output in Section 9.
+- **Evidence.** Sections 2-8; the verifier output in Section 9 (88 exact
+  checks); the independent audit at `3ec10040`.
 - **Failed approaches.** Two-order `Z` test for equal gaps (`g = g'`,
   `Z = 0`; replaced by the tournament); single-lag windows beyond `B0`
   (do not reach the middle gaps); all-lag statistics at `L > L1`
   (`O(nL^2)` / `O(nL log L)`); block aggregation heuristic (no rigorous
-  bound).
-- **Recommended next packet.** The remainder `R`: decide whether the
-  one-parameter family `(x, a, L-x-a)` can be resolved in `O(nL)` by an
-  anchored sparse-convolution statistic, or prove a variance lower bound
-  for the block-aggregated class upgrading the heuristic to an
-  obstruction.
-- **Branch and commit.** `research/506-s50-cand3rest-20261213`, based on
-  `origin/optimal-noisy` at `fb7ca8f7`; commits signed; pushed to origin;
-  no merge into `main`; no GitHub post.
+  bound); reading "three-`C` word" as implicitly `{A,C}`-only (the audit's
+  F2/F3 show the literal class includes letters for which the lemmas
+  fail); treating the tournament as sound without truth-in-`G` (F1).
+- **Recommended next packet.** First an independent re-audit of the
+  repaired Theorems 6.1-6.3. Then the open completeness set `R u N`:
+  decide whether the one-parameter family `(x, a, L-x-a)` can be resolved
+  in `O(nL)` by an anchored sparse-convolution statistic, or prove a
+  variance lower bound for the block-aggregated class upgrading the
+  heuristic to an obstruction.
+- **Branch and commit.** `research/506-s50-cand3restfix-20261213`, based
+  on `origin/research/506-s50-cand3rest-20261213` at `b7820265` merged
+  with `origin/optimal-noisy` at `c41b4d46`; commits signed; pushed to
+  origin; no merge into `main`; no GitHub post.

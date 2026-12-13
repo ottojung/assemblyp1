@@ -1,15 +1,20 @@
 #!/usr/bin/env python3
-"""Exact finite verifier for x10-cand3rest-506.md.
+"""Exact finite verifier for x10-cand3rest-506.md (audit-repaired version).
 
 Standard library and fractions.Fraction only.  Exact integer/Fraction
 arithmetic; no floating point in any decision.  Seeded pseudo-random
 searches are labelled evidence only.
 
 Checks the finite claims listed in Section 9 of the note:
-[A] constants, [B] certified exp/ln bounds and exponent inequalities,
-[S] peak-set structure, [E] equal-gap instances, [F] brute-force mean
-formula and anchoring at small L, [G] the 9-mer C-count identity,
-[H] full-lag histogram reconstruction.
+[A] constants (including the corrected Lemma 4.4 Bernstein coefficient
+    3/133360 for the stated M = 4L), [B] certified exp/ln bounds and
+    exponent inequalities for the repaired budgets, [S] peak-set structure
+    (small-L exhaustive and large-L boundary sweeps), [E] equal-gap and
+    gap<=8 instances, [F] brute-force mean formula and anchoring at small
+    L, [G] the 9-mer C-count identity and spectrum forcing, [H] full-lag
+    histogram reconstruction, [X] the audit counterexamples F1/F2/F3 and
+    the Lemma 2.6 instance as refutations of the old statements, and the
+    R1/R2 partition/open-set checks.
 """
 from fractions import Fraction
 from itertools import product
@@ -106,9 +111,11 @@ ok(Fraction(2, 5) - six - Fraction(3, 10) == Fraction(29, 2250),
    "[A] soundness margin 2/5 - 6 y0 d0^2 - 3/10 = 29/2250 > 0")
 ok(d0 ** 3 - six - Fraction(2, 5) - Fraction(3, 10) == Fraction(7, 270),
    "[A] completeness margin d0^3 - 6 y0 d0^2 - 2/5 - 3/10 = 7/270 > 0")
-coeff = Fraction(9, 100) / (2 * (2000 + Fraction(3, 10) / 3))
-ok(coeff == Fraction(3, 133340), "[A] Bernstein coefficient = 3/133340")
-ok(coeff >= Fraction(1, 44500), "[A] 3/133340 >= 1/44500")
+# Lemma 4.4 states the bound M = 4L, so the Bernstein denominator is
+# 2*(2000 + 4*delta/3) with delta = 3/10: coefficient 3/133360.
+coeff = Fraction(9, 100) / (2 * (2000 + 4 * Fraction(3, 10) / 3))
+ok(coeff == Fraction(3, 133360), "[A] Bernstein coefficient (M=4L) = 3/133360")
+ok(coeff >= Fraction(1, 44500), "[A] 3/133360 >= 1/44500")
 coeff_general = Fraction(4, 25) / (2 * (L1 + Fraction(2, 5) / 3))
 ok(coeff_general == Fraction(3, 187505), "[A] general-k rounding Bernstein coefficient = 3/187505")
 ok(Fraction(1, 28) - Fraction(90, 196) == Fraction(-83, 196) and Fraction(-83, 196) > Fraction(-1, 2),
@@ -209,6 +216,30 @@ ok(Fraction(6, 235) * 4 * 10 ** 5 * (u + ln2_lo) >= (u + 2) * ln2_hi + ln_bounds
 ok(Fraction(4 * 10 ** 5, 44500) * (u + ln2_lo) >= (u + 1) * ln2_hi + ln_bounds(2 * 288 ** 2)[1]
    and Fraction(4 * 10 ** 5, 44500) >= ln2_hi,
    "[B] soundness tournament exponent at 4e5 (value at u=3; slope)")
+# repaired budgets (R2/R3): mode P soundness = front end + peak + tournament;
+# mode S soundness = front end + rounding + tournament; mode S completeness =
+# front end + histogram + tournament.
+ok(Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 2) == 1,
+   "[B] repaired mode-P soundness budget 1/4 + 1/4 + 1/2 = 1")
+ok(Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 4) == Fraction(3, 4),
+   "[B] repaired mode-S soundness budget 1/4 + 1/4 + 1/4 = 3/4")
+ok(Fraction(1, 4) + Fraction(1, 2) + Fraction(1, 4) == 1,
+   "[B] repaired mode-S completeness budget 1/4 + 1/2 + 1/4 = 1")
+# front end at the 4e5 soundness scale: 4e5(u+lnL) >= 14000(u+2+lnL)
+ok(4 * 10 ** 5 >= 14000 and 4 * 10 ** 5 * u >= 14000 * (u + 2),
+   "[B] front end at 4e5 (value at u=3, lnL>=0; slope)")
+# peak union at 4e5: (6/235)4e5(u+8) >= (u+2)ln2 + ln4000
+ok(Fraction(6, 235) * 4 * 10 ** 5 * (u + 8) >= (u + 2) * ln2_hi + ln_bounds(4000)[1]
+   and Fraction(6, 235) * 4 * 10 ** 5 >= ln2_hi,
+   "[B] peak union exponent at 4e5 (value at u=3, lnL>=8; slope)")
+# repaired mode-S rounding: (3/187505)4e5(u+lnL) >= (u+2)ln2 + ln(2(L1-1))
+ok(Fraction(3, 187505) * 4 * 10 ** 5 * (u + ln2_lo) >= (u + 2) * ln2_hi + ln_bounds(2 * (L1 - 1))[1]
+   and Fraction(3, 187505) * 4 * 10 ** 5 >= ln2_hi,
+   "[B] repaired mode-S rounding exponent <= 2^-(u+2) at 4e5 (value at u=3; slope)")
+# repaired mode-S tournament (m<=72): (4e5/44500)(u+lnL) >= (u+2)ln2 + ln144
+ok(Fraction(4 * 10 ** 5, 44500) * (u + ln2_lo) >= (u + 2) * ln2_hi + ln_bounds(144)[1]
+   and Fraction(4 * 10 ** 5, 44500) >= ln2_hi,
+   "[B] repaired mode-S tournament exponent <= 2^-(u+2) (m<=72) at 4e5 (value at u=3; slope)")
 # (6) gate precision: k = 2 bit_length(L)+40, 2e5 L 2^-k < 1
 for L in (2, 3, L1, 10 ** 6):
     k = 2 * L.bit_length() + 40
@@ -259,6 +290,40 @@ for L in (5000, 5001, 6000, 10000, 12345, 10 ** 6, 10 ** 9):
             require(m >= 1, (L, t))
 ok(True, "[S] seeded random (seed 50620261213), 2000 triples each at L in {5000,5001,6000,10^4,12345,10^6,10^9}: same implications (evidence only)")
 
+# boundary-exhaustive sweeps at large L: the small-L block above has an
+# empty middle interval, so these exercise the L > 4000 statements
+# (Lemma 2.2, Lemma 2.3) and the H_S/H_A/R partition.
+def check_large(t, L):
+    Pk = pk_of(t, L)
+    m = middle_count(t, L)
+    require(m < 2 or len(Pk) <= 1, (L, t, "Lemma 2.2"))
+    if len(Pk) >= 2:
+        E, A = enum_from_A(Pk, L)
+        require(len(A) <= 2 * len(Pk) <= 12, (L, t, "A bound"))
+        require(tuple(sorted(t)) in E, (L, t, "Lemma 2.3"))
+        require(len(E) <= 144, (L, t, "E bound"))
+    cls = (L <= L1) + (L > L1 and len(Pk) >= 2) + (L > L1 and len(Pk) <= 1)
+    require(cls == 1, (L, t, "partition"))
+
+
+for L in (5000, 5001, 6000, 10000):
+    bnd = sorted({1, 2, 3, 1999, 2000, 2001, 2002, L - 2002, L - 2001,
+                  L - 2000, L - 1999, L - 3, L - 2, L - 1} & set(range(1, L)))
+    nchk = 0
+    for g1 in bnd:
+        for g2 in bnd:
+            g3 = L - g1 - g2
+            if g3 >= 1:
+                check_large((g1, g2, g3), L)
+                nchk += 1
+    for g2 in (1, 2, 2000, 2001, L - 2001, L - 2000):
+        for g1 in range(1, L - g2):
+            g3 = L - g1 - g2
+            if g3 >= 1:
+                check_large((g1, g2, g3), L)
+                nchk += 1
+    ok(True, f"[S] L={L}: boundary+full-range sweeps ({nchk} triples): Lemma 2.2/2.3 and H_S/H_A/R partition")
+
 # multiplicity collapse instance of Lemma 2.6
 Lc = 10000
 tc = (1813, 6374, 1813)
@@ -294,7 +359,15 @@ for a in (1, 500, 666, 667, 1000):
        f"[E] a={a}: (a,2a,L-3a) enumerated iff 3a>2000")
 E, A = enum_from_A(frozenset({1500}), 10000)
 ok((1500, 1500, 7000) in E,
-   "[E] collapse a=b=1500 at L=10000: Pk={1500} and (1500,1500,7000) is enumerated")
+   "[E] collapse a=b=1500 at L=10000: Pk={1500} and (1500,1500,7000) is enumerated (R2 then abstains)")
+
+# case (ii) at L=6001: a gap <= 8 with |Pk| <= 1 forces both other gaps middle
+for gx in range(1, 9):
+    for a in range(1, 6001 - gx):
+        t = (gx, a, 6001 - gx - a)
+        if len(pk_of(t, 6001)) <= 1:
+            require(middle_count(t, 6001) == 2, t)
+ok(True, "[E] L=6001 exhaustive over all a: gap<=8 with |Pk|<=1 => two middle gaps")
 
 
 # ---------------------------------------------------------------- [F]
@@ -419,5 +492,123 @@ for L in range(4, 13):
         require(tuple(sorted(t)) in E, (L, t, M, E))
         require(len(M) == 6, (L, t, M))
 ok(True, f"[H] L=4..12, all primitive three-C words: exact directed-distance multiset determines the gap multiset (max {maxES} <= 36 candidates), |M| = 6 directed pairs")
+
+# ---------------------------------------------------------------- [G2]
+def spectrum9(w):
+    L = len(w)
+    return tuple(sorted("".join(w[(x + j) % L] for j in range(9)) for x in range(L)))
+
+
+# For L < 9 the 9-window spectrum is the multiset of rotations, so
+# spectrum equality forces rotation (Theorem 6.3, mode S, L < 9).
+for L in range(2, 9):
+    groups = {}
+    for tup in product('ACGT', repeat=L):
+        w = ''.join(tup)
+        groups.setdefault(spectrum9(w), set()).add(w)
+    for key, words in groups.items():
+        w0 = next(iter(words))
+        rots = {w0[i:] + w0[:i] for i in range(L)}
+        require(words == rots, (L, key))
+ok(True, "[G] L=2..8 exhaustive: equal 9-window spectra => same rotation class (front-end width L)")
+
+# Support forcing for L >= 9: an A-else g has a spectrum supported on
+# {A,C}-mers, so D(g) = D(S) forces S to be A-else.  Exact instances.
+for L in (9, 10):
+    for pos in range(L):
+        w = ['A'] * L
+        w[0] = w[1] = w[2] = 'C'
+        w[pos] = 'G'
+        S = ''.join(w)
+        for t in gap_triples(L):
+            require(spectrum9(S) != spectrum9(word_from_gaps(t)), (L, pos, t))
+ok(True, "[G] L=9,10: a non-A letter in S never shares the 9-mer spectrum of an A-else g (support forcing)")
+
+# ---------------------------------------------------------------- [X]
+def rotations_of(w):
+    return {w[i:] + w[:i] for i in range(len(w))}
+
+
+# F1: the old mode-P soundness counterexample (refuted before R2).
+L = 10000
+Sgaps = (1500, 2500, 6000)
+ggaps = (1500, 1500, 7000)
+WS = word_from_gaps(Sgaps)
+WG = word_from_gaps(ggaps)
+require(primitive(WS) and primitive(WG), "F1 primitive")
+require(pk_of(Sgaps, L) == frozenset({1500}), "F1 Pk")
+E1, A1 = enum_from_A(frozenset({1500}), L)
+require(E1 == {(1500, 1500, 7000)}, f"F1 E={E1}")
+require(spectrum9(WS) == spectrum9(WG), "F1 spectra equal")
+require(WG not in rotations_of(WS), "F1 g not a rotation")
+require(all(g >= 9 for g in Sgaps) and all(g >= 9 for g in ggaps), "F1 gaps>=9")
+require(len(pk_of(Sgaps, L)) < 2, "F1 R2 gate")
+ok(True, "[X/F1] old statement refuted: L=10000 S=(1500,2500,6000), Pk={1500}, singleton "
+         "E={(1500,1500,7000)} not [S], same 9-mer spectrum; R2 now abstains (|Pk|=1<2)")
+
+# F2: a non-A letter inside the literal H_A.
+L2 = 6001
+t2 = (9, 10, 5982)
+w2 = list(word_from_gaps(t2))
+w2[100] = 'G'
+W2 = ''.join(w2)
+require(primitive(W2), "F2 primitive")
+require(pk_of(t2, L2) == frozenset({9, 10, 19}), "F2 Pk")
+require(spectrum9(W2) != spectrum9(word_from_gaps(t2)), "F2 spectra differ")
+require(any(ch not in 'AC' for ch in W2), "F2 not A-else")
+ok(True, "[X/F2] old statement refuted: L=6001 gaps (9,10,5982) plus one G lies in the literal "
+         "H_A (|Pk|=3) but D(S) != D(A-else g); R1 excludes it")
+
+# F3: equilateral C-set plus one G.
+L3 = 3000
+CS3 = [0, 1000, 2000]
+w3 = ['A'] * L3
+for c in CS3:
+    w3[c] = 'C'
+w3[1] = 'G'
+S3 = ''.join(w3)
+g3 = word_from_gaps((1000, 1000, 1000))
+require(primitive(S3), "F3 primitive")
+require(N_pair(cset(S3), 1000, L3) == 3, "F3 N_pair(1000)=3")
+P3 = (N_pair(cset(S3), 1000, L3) + N_pair(cset(S3), 2000, L3)
+      + N_pair(cset(S3), 1000, L3))
+require(P3 == 9, "F3 P=9")
+require(N3(g3, S3) == 3, "F3 N3=3")
+require(g3 not in rotations_of(S3), "F3 g not rotation")
+M3 = M_of((1000, 1000, 1000), L3)
+require(M3 == sorted([1000, 1000, 1000, 2000, 2000, 2000]), "F3 M")
+require(enum_from_M(M3, L3) == {(1000, 1000, 1000)}, "F3 singleton E_S")
+ok(True, "[X/F3] old statement refuted: L=3000 equilateral C-set + G at 1 is primitive with "
+         "P(g)=9>6 and N3(g)=3 for a non-rotation; R1 excludes it")
+
+# Lemma 2.6 without R1.
+L6 = 6000
+w6 = ['A'] * L6
+for c in (0, 2000, 4000):
+    w6[c] = 'C'
+w6[1] = 'G'
+S6 = ''.join(w6)
+require(primitive(S6), "L2.6 primitive")
+require(pk_of((2000, 2000, 2000), L6) == frozenset({2000}), "L2.6 Pk")
+require(middle_count((2000, 2000, 2000), L6) == 0, "L2.6 no middle")
+ok(True, "[X] Lemma 2.6 old statement refuted: L=6000 equilateral C-set + G: primitive, "
+         "|Pk|=1, no middle gap; R1 excludes it")
+
+# R1/R2 open-set bookkeeping: collapse words 1000 < x <= 2000 lie in R and
+# R2 abstains on them; x <= 1000 gives two peaks and lies in H_A.
+for x in (1500, 1813, 2000):
+    Lc = 2 * x + 2001
+    require(pk_of((x, x, Lc - 2 * x), Lc) == frozenset({x}), (x, Lc))
+    require(len(pk_of((x, x, Lc - 2 * x), Lc)) < 2, (x, "R2"))
+require(pk_of((1000, 1000, 8000), 10000) == frozenset({1000, 2000}), "collapse H_A")
+ok(True, "[X] collapse (x,x,L-2x): 1000<x<=2000 lies in R (R2 abstains); x<=1000 has |Pk|>=2 (H_A)")
+
+# N: non-A-else three-C truths are disjoint from H_S u H_A u R.
+require(any(ch not in 'AC' for ch in W2) and W2.count('C') == 3, "N membership")
+ok(True, "[X] N (non-A-else three-C truths) is disjoint from H_S u H_A u R by definition")
+
+# The F1 lower bound was the pre-R2 refutation of slice soundness.
+ok(Fraction(1) - Fraction(1, 2) ** 4 > Fraction(1, 8),
+   "[X] F1 lower bound 1-2^{-(u+1)} > 2^-u at u=3 (15/16 > 1/8) was the pre-R2 refutation")
 
 print(f"OK: all x10-cand3rest checks passed ({CHECKS} checks)")
