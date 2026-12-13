@@ -54,6 +54,9 @@ word `i ↦ S.sym (Fin.rev i)` of the same length; `readLaw` and `noisy5Law`
 are the repository definitions (`ResearchPopulation.readLaw`,
 `Noisy5AdjacentLower.noisy5Law`). This is Theorem A of the note at its
 audited scope, with the corollary requested by the packet (Corollary A1).
+The Lean form of Corollary A1 is the coin-free case: `F` is a statistic of
+the read tuple only, since branch coins are not modelled in this module;
+the source corollary allows `F` to use the branch's coins as well.
 
 ## 1. Proof outline in Lean
 
@@ -65,7 +68,7 @@ audited scope, with the corollary requested by the packet (Corollary A1).
 3. `revGenome_window`: for the start permutation
    `revStart t = -(t + L) mod h`, the `t`-th window of `revGenome S` is the
    reversal of the `revStart t`-th window of `S`. The index identity is pure
-   modular arithmetic, proved by casting to `ZMod h` (`index_identity`,
+   modular arithmetic, proved by casting to `ZMod h` (`window_index`,
    `nat_eq_of_cast_eq`); `revStart` is an involution (`revStart_involutive`).
 4. `readLaw_revGenome`: `circularReadPMF` is a sum over starts of indicators of
    windows; step 3 turns the left side into the sum over the reindexed starts.
@@ -124,7 +127,7 @@ Kernel-checked:
 * `freq_gap_quantum`: a nonzero letter-frequency gap is at least
   `1/(L h)` (the note's small-letter quantum);
 * `lemma_split`: for every `S` with `L < |S| < 2L`, `L >= 18`, primitive `S`,
-  every length-`L` word `g` and `TinyEmpty L`,
+  every primitive length-`L` word `g` and `TinyEmpty L`,
   `Dmax >= 1/(50|S|)` or some letter has `gamma_a^2 >= 49/(225 L^4)` or
   `gamma_a^2 >= 1/(2000 L^3)`, or `Wlet >= 1/(500 sqrt L)`.
 
@@ -232,9 +235,10 @@ These are finite instances; the general statements are the Lean theorems.
   ((I-VAR), (I-LET1), (I-VTEST), Bernstein) are not yet Lean objects, and only
   the deterministic split was in reach in this packet. The mirror family and
   the `H_R1` branch are open as described in Section 2.
-- **Recommended next packet.** Give `Wlet`, `R_S` and the boundary statistic a
-  Lean definition and formalize the deterministic part of Lemma SPLIT of the
-  strong-guard note; separately, formalize the `R1mult` graph core of
+- **Recommended next packet.** Formalize the probabilistic half of the strong
+  guard from the audited imports: Lemma CV and Lemma Q0 (the centred letter
+  statistic and its variance) over `Wlet`, then the Bernstein events of
+  Proposition CONC; separately, formalize the `R1mult` graph core of
   Theorem A12 (loop lemma, single non-loop cycle, forced Euler traversal).
 - **Branch and commit.** `research/506-s50-leanrev-20261213`, based on
   `origin/optimal-noisy` at `0c0f8510`.

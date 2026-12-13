@@ -118,8 +118,10 @@ def guard_checks():
                              ga ** 2 >= Fraction(1, 2000 * L ** 3) for ga in gammas)
                     # Wlet >= 1/(500 sqrt L)  <=>  Wlet^2 >= 1/(250000 L)
                     qtest = Wlet >= 0 and Wlet ** 2 >= Fraction(1, 250000 * L)
+                    gamma_let = Wlet + Pdiff
+                    # gamma_Let < 1/(250 sqrt L), squared (both sides nonnegative)
                     tiny = (all(letter_freq(S, a) == letter_freq(g, a) for a in al)
-                            and Wlet + Pdiff < Fraction(1, 62500 * L) and
+                            and gamma_let ** 2 < Fraction(1, 62500 * L) and
                             Dmax < Fraction(1, 50 * h))
                     assert bnd or um or qtest or tiny, (L, h, S, g, Wlet, Pdiff, Dmax)
                     if tiny:
