@@ -238,23 +238,37 @@ cyclic type sequence that is a rotation of the type sequence of `C`. Then at
 every vertex `v` there are at most two distinct excursion contents.*
 
 *Proof.* Fix `v` and let `E_1,...,E_r` be its excursions in cyclic order,
-with contents (type sequences) `s_i`. By Lemma 2.1 every permutation of the
-blocks is reachable by adjacent swaps, and each intermediate is a circuit;
-by hypothesis each adjacent swap is a rotation, so by induction **every**
-permutation of the blocks yields a rotation of `C`. A rotation of `C` maps
-`v`-excursions to `v`-excursions and induces a cyclic shift of the block
-sequence. Hence for every permutation `sigma` the block-content sequence
-`(s_{sigma(1)},...,s_{sigma(r)})` is a cyclic shift of `(s_1,...,s_r)`.
+with contents (type sequences) `s_i`, indices mod `r`. For each `i`, let
+`C_i` be the circuit obtained from `C` by the adjacent excursion swap of
+`E_i` and `E_{i+1}`. By hypothesis the type sequence of `C_i` is a rotation
+of that of `C`. A rotation preserves tails, hence `v`-occurrences and the
+segmentation into `v`-excursions, and only shifts the cyclic order of the
+blocks. Reading the `v`-excursion contents of `C_i` therefore gives the
+cyclic word obtained from `s = (s_1,...,s_r)` by transposing `s_i` and
+`s_{i+1}`. Hence
 
-Suppose three distinct contents occur, say at positions with values
-`a, b, c` pairwise distinct. The transposition of the two blocks whose
-contents are `a` and `b` must then be a cyclic shift. But a cyclic shift is
-a permutation of the positions all of whose cycles have the same length,
-while a transposition has a cycle of length `2` and `r - 2` fixed points;
-for `r >= 3` these agree only if `r = 2`. More directly: a cyclic sequence
-whose every rearrangement is a rotation has at most two distinct entries
-(take a rearrangement placing two equal entries differently relative to a
-third distinct entry). Hence at most two distinct contents. ∎
+> for every `i`, the cyclic word `tau_i(s)` is a cyclic shift of `s`,
+> where `tau_i` transposes positions `i` and `i+1`.   (★)
+
+We prove: *a cyclic word satisfying (★) for every `i` has at most two
+distinct letters.* For `r <= 2` this is clear, so let `r >= 3` and suppose
+for contradiction that at least three distinct letters occur. Choose `i`
+with `s_i != s_{i+1}` (such an `i` exists, since otherwise all letters
+would be equal). By (★) there is `k`, not `0` mod `r`, with
+`tau_i(s)(j) = s(j-k)` for every `j` (indices mod `r`). Since
+`tau_i(s)(j) = s(tau_i(j))`, this says `s(tau_i(u+k)) = s(u)` for every
+`u`, i.e. `s` is invariant under `pi = tau_i o rho_k` (`rho_k` the rotation
+`j |-> j+k`).
+
+Let `d = gcd(k,r)`. The cycles of `rho_k` are the `d` residue classes mod
+`d`, each of length `r/d`. If `d = 1`, then `rho_k` is a single `r`-cycle;
+composing a single cycle with a transposition gives a permutation with
+exactly two cycles, so a `pi`-invariant word takes at most two values,
+contradicting the three distinct letters. If `d >= 2`, then `i` and `i+1`
+lie in different cycles of `rho_k`; the transposition `tau_i` merges
+exactly those two cycles, so `i` and `i+1` lie in one cycle of `pi`, and
+invariance forces `s_i = s_{i+1}`, contradicting the choice of `i`. In both
+cases the contradiction shows that at most two distinct contents occur. ∎
 
 *Remark.* If `r_v >= 2` and **all** excursions at `v` have the same content
 `E`, then `C = E^{r_v}` as a cyclic sequence, so `C` is imprimitive; since
