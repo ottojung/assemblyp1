@@ -84,9 +84,19 @@ theorem primitiveOk_eq_false_iff {L : ℕ} (g : DNARead L) :
 /-! ## `(V)`: the per-letter variance test -/
 
 /-- The per-letter unbiased sample variance of the read counts; `Ustat` is
-the sum of these four values. -/
+the sum of these four values.  This is the `U'` statistic's decomposition,
+not the `(V)` statistic: the guard's `(V)` conjunct uses `Varhat` below,
+which is the source note's divisor-`n` empirical variance. -/
 noncomputable def Vhat {L n : ℕ} (r : Fin n → DNARead L) (a : DNA) : ℝ :=
   (1 / ((n : ℝ) - 1)) *
+    ∑ i : Fin n, ((readCount (r i) a : ℝ) - Xbar r a) ^ 2
+
+/-- The per-letter empirical variance `(1/n) sum_i (X_{i,a} - Xbar_a)^2` of
+guard2 Section 3.1, the statistic of the `(V)` conjunct (restated in
+`docs/research/full-read-bl-guard-long-506.md` Section 3).  It differs from
+the unbiased `Vhat` above by the factor `n/(n-1)`. -/
+noncomputable def Varhat {L n : ℕ} (r : Fin n → DNARead L) (a : DNA) : ℝ :=
+  (1 / (n : ℝ)) *
     ∑ i : Fin n, ((readCount (r i) a : ℝ) - Xbar r a) ^ 2
 
 theorem Ustat_eq_sum_Vhat {L n : ℕ} (r : Fin n → DNARead L) :
@@ -160,9 +170,10 @@ theorem tauV_sq (L n u : ℕ) :
   ring
 
 /-- `(V)` at exponent `v`: every letter's empirical variance is at most
-`V_a(g) + tau(n,v)`.  The guard runs it at `v = u + 2`. -/
+`V_a(g) + tau(n,v)`, using guard2's divisor-`n` statistic `Varhat`.
+The guard runs it at `v = u + 2`. -/
 def Vconj {L n : ℕ} (v : ℕ) (g : DNARead L) (r : Fin n → DNARead L) : Prop :=
-  ∀ a : DNA, Vhat r a ≤ Va g a + tauV L n v
+  ∀ a : DNA, Varhat r a ≤ Va g a + tauV L n v
 
 /-! ## `(UM)`: the letter-mean test -/
 
@@ -591,7 +602,7 @@ theorem len_gt_of_ne {S : DNAGenome} {L : ℕ} (hL : L ≤ S.len) (hne : S.len �
 /-! ## Reject forms and per-component contradictions -/
 
 theorem not_Vconj_iff {L n : ℕ} (v : ℕ) (g : DNARead L) (r : Fin n → DNARead L) :
-    ¬ Vconj v g r ↔ ∃ a : DNA, Va g a + tauV L n v < Vhat r a := by
+    ¬ Vconj v g r ↔ ∃ a : DNA, Va g a + tauV L n v < Varhat r a := by
   unfold Vconj
   simp only [not_forall, not_le]
 

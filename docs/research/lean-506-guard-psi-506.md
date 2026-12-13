@@ -38,13 +38,17 @@ in any decision).
 
 The assembled guard now has a **candidate argument**, and every remaining
 conjunct is a Lean definition at the source note's constants, reusing the
-existing repository definitions (no restatement weaker):
+existing repository definitions where they exist (`readCount`, `genomeFreq`,
+`readFreq`, `Xbar`, `Ustat`, `Theta`, `Wblock`, `lam5`, `M5R`, `lagRead`,
+`lagGenome`, `Delta`, `Dmax`, `PopulationReduction.IsPrimitive`) and adding
+only the two per-letter variance statistics (`Vhat`, the unbiased one of
+`U'`; `Varhat`, guard2's divisor-`n` one used by `(V)`):
 
 | `Psi_U'` conjunct | Lean definition | Exact constant |
 |---|---|---|
 | gate (step 0) | `gate L u n` | reject if `n < 10^7 L (u + ceil(log2 L) + 3)` |
 | primitivity (step 1) | `primitiveOk g` | `PopulationReduction.IsPrimitive g` |
-| `(V)` at exponent `v` | `Vconj v g r` | `V_a(g) = 19 c_a(g)/400 + 59(L-c_a(g))/3600`, `tau(n,v) = 6L sqrt(0.05 L v/n)`; the guard uses `v = u+2` |
+| `(V)` at exponent `v` | `Vconj v g r` | `Varhat_a = (1/n) sum_i (X_{i,a}-Xbar_a)^2` (guard2's statistic), `V_a(g) = 19 c_a(g)/400 + 59(L-c_a(g))/3600`, `tau(n,v) = 6L sqrt(0.05 L v/n)`; the guard uses `v = u+2` |
 | `(S)` (`L <= 17`) | abstract `Sconj : (Fin n → DNARead L) → Prop` | the imported `Psi_{L-1}` at `u+34`; kept explicit |
 | `(UM)` | `UMconj u g r` | `tau_UM^2 = 256(u+3)/(nL)` |
 | `(BND)` | `BNDconj u hL g r` | `xi_{s,a,b} = M(a,Y_0) M(b,Y_{L-s})`, `tau_B^2 = 64(u+4+ceil(log2(16L)))/n` |
@@ -106,12 +110,15 @@ gate L u n       = decide (10^7 * L * (u + ceilLog2 L + 3) <= n)
 primitiveOk g    = decide (IsPrimitive g)
 ```
 
-The variance conjunct:
+The variance conjuncts (the `(V)` test uses guard2's divisor-`n` statistic;
+`Vhat` is the unbiased per-letter variance whose sum is `U'`, so it is kept
+separately):
 
 ```
-Vhat r a         = (1/(n-1)) * sum_i (X_{i,a} - Xbar_a)^2
+Varhat r a       = (1/n) * sum_i (X_{i,a} - Xbar_a)^2          -- (V) statistic
+Vhat r a         = (1/(n-1)) * sum_i (X_{i,a} - Xbar_a)^2      -- U' decomposition
 Va g a           = 19*c_a(g)/400 + 59*(L-c_a(g))/3600
-Vconj v g r      = forall a, Vhat r a <= Va g a + tauV L n v
+Vconj v g r      = forall a, Varhat r a <= Va g a + tauV L n v
 ```
 
 The letter-mean conjunct:
@@ -148,9 +155,10 @@ the weaker `2^{-u}` decision; `PsiUc_accept_strong` instantiates it.
 
 The mean identities are short uses of existing kernel facts:
 `avg_Xbar_div` from `expect_readCount_eq_mLetter` and `avg_coord`;
-`avg_Vhat` from `avg_sampleVar`; `expect_xi` from `expect_Zstat` with
-`r = 2`, offsets `(0, L-(s+1))` and letters `(a,b)`, averaged over the
-uniform windows by `noisy5Law_eq_window`.
+`avg_Vhat` from `avg_sampleVar` (this is the unbiased `Vhat` of the `U'`
+decomposition, not the `(V)` statistic `Varhat`); `expect_xi` from
+`expect_Zstat` with `r = 2`, offsets `(0, L-(s+1))` and letters `(a,b)`,
+averaged over the uniform windows by `noisy5Law_eq_window`.
 
 The deterministic consequences are the real-arithmetic steps used by the
 source proof: acceptance of `(UM)` plus the mean event gives
@@ -174,7 +182,7 @@ Build completed successfully (10041 jobs).
 ```
 
 Every new endpoint is printed with `#print axioms` in `AssemblyP1.lean`
-lines 1705-1774 (70 lines).  Each reports either no axioms or only
+lines 1705-1775 (71 lines).  Each reports either no axioms or only
 `[propext, Classical.choice, Quot.sound]`; none reports `sorryAx`,
 `Lean.ofReduceBool` or `Lean.trustCompiler`.  No `sorry`, `admit`, `axiom`,
 `native_decide`, `implemented_by`, `extern`, `unsafe` or `opaque` occurs in
@@ -189,7 +197,7 @@ exact `Fraction` arithmetic:
   the import constants (`2^29 >= 14*10^6`, `2^28*25 <= 2^200`,
   `2^44*5^17 <= 2^200`, `25*2^200 <= 2^205`, `5*2^205 <= 2^208`),
   `ceilLog2`, and `sum_a V_a(g) = 29L/300`;
-- **[B]** `Ustat = sum_a Vhat` on small read tuples;
+- **[B]** `Ustat = sum_a Vhat` and `Varhat = (n-1)/n Vhat` on small read tuples;
 - **[C]** `G_Q` odd, `G_Q/2+1 = (G_Q+1)/2`, and the consecutive groups are a
   partition with sizes differing by at most 1 and min size `>= n/(2G)` for
   `n >= G`;
@@ -205,7 +213,7 @@ Recorded output:
 
 ```
 [ok] [A] exact guard constants (Theta, CV_cond, imports, ceilLog2, sum_Va)
-[ok] [B] Ustat = sum_a Vhat on the checked tuples
+[ok] [B] Ustat = sum_a Vhat and Varhat = (n-1)/n Vhat on the checked tuples
 [ok] [C] GQ odd and the consecutive groups are a balanced partition
 [ok] [D] for odd G, median <= t iff at least (G+1)/2 groups are <= t
 [ok] [E] E[Xbar_a/L] = lambda p_a + 1/60, E[xi] = R_S(L-s;a,b) = R_S(h-L+s;b,a)
@@ -222,6 +230,10 @@ the Lean theorems.
   audited arguments of the strong note; they are not formalized.  The
   assembled guard's soundness/completeness above is therefore conditional on
   those components exactly as `PsiU_accept` is conditional on `OtherFull`.
+- `(V)` uses guard2's divisor-`n` statistic `Varhat`; `Vhat` (divisor `n-1`)
+  is only the `U'` decomposition and the subject of `avg_Vhat`.  The two
+  differ by the factor `n/(n-1)`.  (Independent review repair R-1: the first
+  version used `Vhat` in `Vconj`, which was not the source's `(V)` test.)
 - `Qconj` is the median *threshold* form, which is equivalent to the note's
   median for odd `G_Q`; a `Qmed` selection function is not defined.  The
   equivalence was checked finitely, not proved in Lean.
@@ -260,7 +272,7 @@ the Lean theorems.
   modelling assumption, no new axiom.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardPsi.lean`; the `--wfail` builds of
   the module (9157 jobs) and root (10041 jobs); `#print axioms` at
-  `AssemblyP1.lean` 1705-1774; `verify_506_guard_psi.py`.
+  `AssemblyP1.lean` 1705-1775; `verify_506_guard_psi.py`.
 - **Failed approaches.** None of the attempted Lean statements failed.  The
   remaining obstruction is not a failed proof but the absence of the
   concentration arguments in Lean; the source proof of `(V)`, `(UM)`,

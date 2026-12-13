@@ -96,7 +96,11 @@ def main():
             ustat = Fraction(1, n - 1) * sum(
                 (count_a(reads[i], a) - xbar[a]) ** 2 for i in range(n) for a in DNA)
             require(ustat == sum(vhat), f"[B] Ustat L={L} n={n}")
-    print("[ok] [B] Ustat = sum_a Vhat on the checked tuples")
+            varhat = [Fraction(1, n) * sum((count_a(reads[i], a) - xbar[a]) ** 2
+                                          for i in range(n)) for a in DNA]
+            require(all(varhat[a] == Fraction(n - 1, n) * vhat[a] for a in DNA),
+                    f"[B] Varhat = (n-1)/n Vhat L={L} n={n}")
+    print("[ok] [B] Ustat = sum_a Vhat and Varhat = (n-1)/n Vhat on the checked tuples")
 
     # [C] the balanced consecutive partition
     for u in (3, 4, 7):

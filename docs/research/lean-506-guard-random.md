@@ -261,11 +261,11 @@ items):
 | Lemma VE item 4, decision form (accept side of the `U'` conjunct) | `U_accept_correct` | kernel-checked (see [lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)) |
 | The `U'` conjunct of `Psi_U'` as a decision | `Udecide`, `Udecide_accept`, `Udecide_reject`, `U_decide_correct` | kernel-checked |
 | Assembled guard `Psi_U'` | `PsiU` (non-`U'` conjuncts as the predicate `Other`), `PsiU_sound`, `PsiU_accept` | **partially formalized**: `U'` conjunct and union-bound assembly only |
-| Gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)` as definitions with a candidate | `Noisy5BLGuardPsi.gate`, `primitiveOk`, `Vconj` (at `u+2`), `UMconj`, `BNDconj`, `Qconj`, `OtherFull`, `PsiUc`, `PsiUc_eq_true` | **kernel-checked definitions** (see [lean-506-guard-psi-506.md](lean-506-guard-psi-506.md)); the concentration of the statistical conjuncts is still the source note's imported audited input |
+| Gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)` as definitions with a candidate | `Noisy5BLGuardPsi.gate`, `primitiveOk`, `Varhat`/`Vconj` (at `u+2`), `UMconj`, `BNDconj`, `Qconj`, `OtherFull`, `PsiUc`, `PsiUc_eq_true` | **kernel-checked definitions** (see [lean-506-guard-psi-506.md](lean-506-guard-psi-506.md)); `(V)` uses guard2's divisor-`n` `Varhat`; the concentration of the statistical conjuncts is still the source note's imported audited input |
 | `(S)` (`L <= 17`) | `Sconj` parameter of `PsiUc` | **explicitly abstract** (the imported `Psi_{L-1}` test is not in Lean) |
 | Assembled soundness/completeness | `PsiUc_sound`, `PsiUc_accept`, `PsiUc_accept_strong`, `PsiUc_accept_of_other` | kernel-checked, conditional on `OtherFull`/`(S)` exactly as stated |
 | `U'` accept side at `2^{-(u+2)}` | `Udecide_accept_strong` | kernel-checked from `U_tail` |
-| `(UM)` and `(BND)` population means, `E[Vhat_a]`, `sum_a V_a` | `avg_Xbar_div`, `avg_Vhat`, `expect_xi`, `sum_Va`, `sum_Va_eq_Theta` | kernel-checked |
+| `(UM)` and `(BND)` population means, `E[Vhat_a]` (the unbiased `U'` decomposition), `sum_a V_a` | `avg_Xbar_div`, `avg_Vhat`, `expect_xi`, `sum_Va`, `sum_Va_eq_Theta` | kernel-checked |
 | Theorem SG-2L (full guard decision on `L < h < 2L`) | none | **not formalized** |
 | Proposition SP (weak-guard sample splitting) | none | **not formalized** (outside this random-half packet) |
 

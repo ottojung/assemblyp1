@@ -1710,6 +1710,7 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardPsi.primitiveOk_eq_true_iff
 #print axioms AssemblyP1.Noisy5BLGuardPsi.primitiveOk_eq_false_iff
 #print axioms AssemblyP1.Noisy5BLGuardPsi.Vhat
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Varhat
 #print axioms AssemblyP1.Noisy5BLGuardPsi.Ustat_eq_sum_Vhat
 #print axioms AssemblyP1.Noisy5BLGuardPsi.Vhat_nonneg
 #print axioms AssemblyP1.Noisy5BLGuardPsi.Va
