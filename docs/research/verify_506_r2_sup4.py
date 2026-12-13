@@ -186,10 +186,17 @@ def block_b():
         ok(2 * D1 < tau, "B: 2 D1 < tau (uniqueness) L=%d" % L)
         ok(D1 <= tau, "B: D1 <= tau L=%d" % L)
         ok(D3 == D1 - 2, "B: D3 = D1-2 L=%d" % L)
-        # the own word is a block match when s+2 <= D1 (pigeonhole over D1+1 blocks)
-        ok(D1 + 1 > D1, "B: blocks > mismatches L=%d" % L)
+        # REFUTED: the D1+1 blocks overlap at D1, so one mismatch at D1
+        # defeats every block (r2-route2-audit-506.md 9584c38c).
+        for j in range(min(D1 + 1, 50)):
+            ok(j <= D1 < j + L - D1, "B: common position L=%d j=%d" % (L, j))
         # misassignment needs s >= tau - 2 - D3 = tau - D1 >= tau/2
         ok(tau - D1 >= tau / 2, "B: misassignment needs s >= tau/2 L=%d" % L)
+    # the assignment success bound is a_1, not 1-p0
+    L = 400
+    D1 = D1_of(L)
+    a1 = Fr((D1 + 1) * 19 ** (L - D1), 20 ** (L - D1))
+    ok(p0_of(L) < a1, "B: p0 < a_1 at L=400")
     # exhaustive finite analogue (evidence): Z2 words, length 12, scaled
     # threshold 5, D1 = 2 (2*2 < 5), D3 = 0.
     Ls, tau_s, D1s, D3s = 12, 5, 2, 0
@@ -199,6 +206,14 @@ def block_b():
     fam = [(0,) * Ls, (0,) * 7 + (1,) * 5]  # distance 5
     ok(hamming(fam[0], fam[1]) >= tau_s, "B: analogue family separated")
     blocks = lambda w: [w[j:j + Ls - D1s] for j in range(D1s + 1)]
+    # the analogue counterexample: one mismatch at the common position
+    w = fam[0]
+    read = list(w)
+    read[D1s] = 1 - read[D1s]
+    read = tuple(read)
+    ok(hamming(read, w) == 1, "B: analogue one mismatch")
+    ok(all(read[j:j + Ls - D1s] != w[j:j + Ls - D1s] for j in range(D1s + 1)),
+       "B: analogue no clean block")
     for w in fam:
         bset = set(blocks(w))
         for read in words:
