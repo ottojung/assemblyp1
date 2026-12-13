@@ -252,8 +252,9 @@ neither uses Hypothesis 3.2a.
 `a = 3(D1+1)(19/20)^(L-D1)` (the all-window diagonal bound; `a_1` for one
 representative) and let `A = D + O` be the cross-assignment matrix with
 `O_{ji} <= q` (`i != j`). The diagonal bound is `D_{jj} <= a` (not
-`>= 1-p0`), so every row sum of `A` is at most `a + hq` and
-`||A^{-1}||_inf >= 1/(a+hq)`. At `L = 400`, `a = 5.9725... x 10^{-6}` and
+`>= 1-p0`); column `G` of `A` has entries at most `a` on the diagonal and
+`q` off it, so `A^{-1} A e_G = e_G` gives
+`||A^{-1}||_inf >= 1/||A e_G||_inf >= 1/(a+hq)`. At `L = 400`, `a = 5.9725... x 10^{-6}` and
 `h q <= 2^{-20}`, so `1/(a+hq) > 10^5` (verifier [C]): the `8/3` upper
 bound of [r2-assign-506.md](r2-assign-506.md) Lemma 5.2 is invalid for
 this assignment.
