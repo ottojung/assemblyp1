@@ -7,18 +7,21 @@ any assertion; no randomness.
 
 The universal statements are the arguments in the note.  This script checks:
   [A] the sup4-audit counterexamples against the block rule and the
-      Hamming-radius rule;
-  [B] the assignment arithmetic (D1, D3, tau, thresholds, tails) at
-      L in {400, 401, 1000, 4000};
+      Hamming-radius rule (with the corrected reading of [A2]) and the tails;
+  [B] the assignment arithmetic (D1, D3, tau, both thresholds, tails) at
+      L in {400, 401, 1000, 4000}, including the L = 401 ceil defect;
   [C] the exact binomial tails and the exact-agreement success identity
-      E[C(L-s,k)/C(L,k)] = (1/20)^k;
-  [D] the exact-agreement barrier (1/20)^(L-tau) and its consequences;
+      E[C(L-s,k)/C(L,k)] = (19/20)^k, and h q <= 1/8, 4 h q <= 1-p0;
+  [D] the exact-agreement barrier (19/20)^(L-tau) and its consequences;
   [E] the projection trade-off: success versus false-candidate count;
   [F] brute force on small L (block rule, Hamming-radius search, component
-      uniqueness for 2D < tau);
-  [G] the mass arithmetic (rho <= 1/4, ||A^{-1}|| <= 8/3) and the mass
-      failure under the barrier;
-  [H] the (I_6) verdicts with the old and the new correction terms.
+      uniqueness for 2D < tau, full-space trie DFS);
+  [G] the mass arithmetic (rho <= 1/4 from h q <= 1/8, ||A^{-1}|| <= 8/3,
+      c^T 1 != 1) and the mass failure under the barrier with c_G <= 3;
+  [H] the (I_6) verdicts with the old and the repaired sup6 correction
+      terms (pair and triple) and the correct sqrt(2 v Lambda / n);
+  [I] the sharp representative threshold tau-D1 on small exhaustive
+      instances.
 """
 
 from fractions import Fraction
@@ -100,15 +103,11 @@ def sqrt_bounds(a, scale=10 ** 40):
     return Fraction(r, scale), Fraction(r + 1, scale)
 
 
-def le_sum_sqrt(terms, d):
-    """Rigorously decide sum sqrt(terms) <= d when rational intervals decide."""
-    lo = sum((sqrt_bounds(a)[0] for a in terms), Fraction(0))
-    hi = sum((sqrt_bounds(a)[1] for a in terms), Fraction(0))
-    if hi <= d:
-        return True
-    if lo > d:
-        return False
-    raise AssertionError("sqrt interval inconclusive")
+def le_half_power(fr, L):
+    """Rigorously decide fr <= 2^(-L/20): fr^20 * 2^L <= 1 (fr >= 0)."""
+    fr = Fraction(fr)
+    assert fr >= 0
+    return fr ** 20 * 2 ** L <= 1
 
 
 # --------------------------------------------------------------------------
@@ -136,6 +135,11 @@ def D3_of(L):
 
 def Kguard(L):
     return L * 2 ** ((L + 24) // 25) + L
+
+
+def ceil_f(x):
+    x = Fraction(x)
+    return -((-x.numerator) // x.denominator)
 
 
 @lru_cache(maxsize=None)
@@ -176,8 +180,11 @@ check(all(j <= D1 < j + block for j in range(D1 + 1)),
       "[A1] position D1 lies in every block")
 # the Hamming-radius rule at D1 finds w0: d(Y1, w0) = 1 <= D1
 check(hamming(Y1, w0) <= D1, "[A1] the radius-D1 rule accepts Y1")
+# the sup4 certificate set has size L - D1 > L - tau (Hypothesis 3.2a holds
+# on the sup4 route).
+check(block > L - int(tau), "[A1] sup4 |S| = L-D1 = 337 > L-tau = 273")
 
-# A2: the misassignment example of the audit.
+# A2: the distances of the sup4-audit example; it is NOT a misassignment.
 w0p = "0" * 400
 Y2 = "1" * 63 + "0" * 337
 w0a = "1" * 63 + "1" * 64 + "0" * 273
@@ -189,16 +196,24 @@ check(hamming(Y2, wa) == 62, "[A2] d(Y,w) = 62")
 shares_wrong = any(Y2[j:j + block] == w0p[j:j + block] for j in range(D1 + 1))
 shares_true = any(Y2[j:j + block] == w0a[j:j + block] for j in range(D1 + 1))
 check(shares_wrong and not shares_true,
-      "[A2] Y shares a block with w0' and none with w0 (misassignment)")
-check(62 < tau / 2, "[A2] s = 62 < tau/2, so the sup4 threshold tau/2 is false")
-check(62 >= tau - 2 - D1, "[A2] s = 62 >= tau - 2 - D1 (the corrected threshold)")
+      "[A2] Y shares a block with w0' and none with w0")
+check(62 < tau / 2, "[A2] s = 62 < tau/2")
+check(62 >= tau - 2 - D1, "[A2] s = 62 >= tau - 2 - D1 (conservative threshold)")
+check(62 < tau - D1, "[A2] s = 62 < tau - D1 = 64 (sharp threshold not attained)")
+# But d(w,w0') = 125 < tau: w0' is in w's component.
+check(hamming(wa, w0p) == 125 and 125 < tau,
+      "[A2] d(w,w0') = 125 < tau: w0' lies in w's component, no misassignment")
+check(hamming(w0a, wa) == 2 and 2 < tau, "[A2] w0 lies in w's component too")
 
-# A3: the corrected tail is p0, and it is much larger than the sup4 q.
+# A3: the note's q is p0 at L = 400; the sharp tail is the sup4 q.
 p0_400 = bin_tail_ge(L, D3 + 1)
-q_old_400 = bin_tail_ge(L, (int(tau) + 1) // 2)
-q_new_400 = bin_tail_ge(L, int(tau) - 2 - D1)
-check(q_new_400 == p0_400, "[A3] corrected q equals p0 at L = 400")
-check(q_new_400 > 12 * q_old_400, "[A3] corrected q > 12 q_old")
+q_old_400 = bin_tail_ge(L, ceil_f(tau / 2))
+q_rep_400 = bin_tail_ge(L, ceil_f(tau - D1))
+q_new_400 = bin_tail_ge(L, ceil_f(tau - 2 - D1))
+check(q_rep_400 == q_old_400, "[A3] the sharp tail equals the sup4 q at L = 400")
+check(q_new_400 == p0_400, "[A3] the note's q equals p0 at L = 400")
+check(q_new_400 > 12 * q_old_400, "[A3] the note's q > 12 q_old")
+check(q_new_400 >= q_rep_400, "[A3] the note's q is conservative (>= the sharp tail)")
 
 # --------------------------------------------------------------------------
 # [B] Assignment arithmetic
@@ -213,14 +228,25 @@ for L in (400, 401, 1000, 4000):
     check(d3 == d1 - 2, f"[B] D3 = D1 - 2 at L={L}")
     # a Hamming ball of radius D1 is within one component of G_tau
     check(2 * d1 < t, f"[B] radius D1 uniqueness 2 D1 < tau at L={L}")
-    # the corrected misassignment threshold
+    # the conservative misassignment threshold
     check(t - 2 - d1 > d3, f"[B] tau - 2 - D1 > D3 at L={L}")
     # q <= p0 because ceil(tau-2-D1) >= D3+1
+    check(ceil_f(t - 2 - d1) > d3, f"[B] ceil(tau-2-D1) > D3 at L={L}")
     check(-(-int(t) // 2) > d3, f"[B] ceil(tau/2) > D3 at L={L}")
     # the uncorrected threshold is wrong
     check(t - 2 - d1 < t / 2, f"[B] tau - 2 - D1 < tau/2 at L={L}")
     check(t - 2 - d1 <= t / 2 - 1, f"[B] tau - 2 - D1 <= tau/2 - 1 at L={L}")
     check(Fraction(d1, 1) >= (t - 2) / 2, f"[B] D1 >= (tau-2)/2 at L={L}")
+    # all-window NN radius, and the sharp representative threshold
+    check(t - d1 - 1 >= d1, f"[B] all-window NN radius tau-D1-1 >= D1 at L={L}")
+    check(t - d1 >= t / 2, f"[B] sharp threshold tau-D1 >= tau/2 at L={L}")
+    check(ceil_f(t - d1) >= ceil_f(t - 2 - d1),
+          f"[B] ceil(tau-D1) >= ceil(tau-2-D1) at L={L}")
+
+# the L = 401 defect of the shipped [H]: int(tau) is not ceil(tau-2-D1)
+check(ceil_f(tau_of(401) - 2 - D1_of(401)) == 63 and
+      int(tau_of(401)) - 2 - D1_of(401) == 62,
+      "[B] at L=401 ceil(tau-2-D1)=63 but int(tau)-2-D1=62")
 
 # --------------------------------------------------------------------------
 # [C] Exact tails and the exact-agreement success identity
@@ -249,10 +275,12 @@ for Lc in (400, 1000, 4000):
     check((D3_of(Lc) + 1) >= Fraction(61, 400) * Lc,
           f"[C] a >= 61/400 at L={Lc}")
     h = Kguard(Lc)
-    q = bin_tail_ge(Lc, int(tau_of(Lc)) - 2 - D1_of(Lc))
+    q = bin_tail_ge(Lc, ceil_f(tau_of(Lc) - 2 - D1_of(Lc)))
     check(q <= p0, f"[C] q <= p0 at L={Lc}")
     check(h * q <= Fraction(1, 4), f"[C] h q <= 1/4 at L={Lc}, h=Kguard")
+    check(h * q <= Fraction(1, 8), f"[C] h q <= 1/8 at L={Lc}, h=Kguard")
     check(h * p0 <= Fraction(1, 8), f"[C] h p0 <= 1/8 at L={Lc}, h=Kguard")
+    check(4 * h * q <= 1 - p0, f"[C] 4 h q <= 1-p0 at L={Lc}, h=Kguard")
     # 3L 2^{L/25} e^{-7L/100} <= 1/8 at L = 400 (the bound is decreasing
     # afterwards: ratio (1+1/L) 2^{1/25} e^{-7/100} < 1, checked at L = 400)
     if Lc == 400:
@@ -286,7 +314,7 @@ for Lc in (400, 1000):
     check((t_attempts * 19 ** gap) ** 20 * 2 ** Lc < 2 ** (20 * 40) * rhs,
           f"[D] (D1+1) (19/20)^(L-tau) < 2^(-L/20+40) at L={Lc}")
 
-# The uniqueness threshold: k > L - tau is necessary.
+# The uniqueness threshold: k > L - tau is necessary (Hypothesis 3.2a).
 Lc = 400
 t = tau_of(Lc)
 check(int(t) == 127, "[D] tau(400) = 127")
@@ -426,6 +454,23 @@ for Y in reads:
         dfs_bad += 1
 check(dfs_bad > 0, "[F] some read is within D of a window")
 
+# Full space: all 256 binary words at L = 8, tau = 3, D = 1.  The family is
+# not separated, so this checks correctness of the DFS against brute force
+# and that a nonempty answer lies in one component, for every read.
+Wall = [format(x, f"0{Lf}b") for x in range(2 ** Lf)]
+comp_all = components_of(Wall, tauf)
+check(len(set(comp_all)) < len(Wall), "[F] the full family has a non-singleton component")
+nonempty = 0
+for Y in Wall:
+    brute = [i for i, w in enumerate(Wall) if hamming(Y, w) <= 1]
+    got = sorted(dfs_within(Wall, Y, 1))
+    check(got == sorted(brute), "[F] trie DFS equals brute force on all 256 reads")
+    if got:
+        check(len({comp_all[i] for i in got}) == 1,
+              "[F] all found windows in one component on the full family")
+        nonempty += 1
+check(nonempty > 0, "[F] some read is within D of a window on the full family")
+
 # The sup4 overlapping-block failure on a small analogue: L=12, tau=5,
 # D1=2, D3=0, block length 10.
 Lg, taug = 12, 5
@@ -447,6 +492,7 @@ found_h, visited_h = dfs_within(Wh, Yh, 1, count_visited=True)
 check(len(Wh) == 8, "[F] eight abstract windows")
 check(visited_h >= 8 + 4, "[F] DFS visits at least h + 4 nodes on the shared-prefix family")
 check(visited_h <= len(Wh) * Lh, "[F] DFS visits at most h L nodes")
+check(visited_h <= len(Wh) * (Lh + 1), "[F] DFS visits at most h (L+1) nodes")
 
 # --------------------------------------------------------------------------
 # [G] Mass arithmetic
@@ -454,19 +500,37 @@ check(visited_h <= len(Wh) * Lh, "[F] DFS visits at most h L nodes")
 
 for Lc in (400, 1000, 4000):
     p0 = bin_tail_ge(Lc, D3_of(Lc) + 1)
-    q = bin_tail_ge(Lc, int(tau_of(Lc)) - 2 - D1_of(Lc))
+    q = bin_tail_ge(Lc, ceil_f(tau_of(Lc) - 2 - D1_of(Lc)))
     h = Kguard(Lc)
     rho = h * q / (1 - p0)
     check(rho <= Fraction(1, 4), f"[G] rho <= 1/4 at L={Lc}")
     check(1 - p0 >= Fraction(1, 2), f"[G] 1 - p0 >= 1/2 at L={Lc}")
     check((Fraction(1, 1 - rho)) / (1 - p0) <= Fraction(8, 3),
           f"[G] ||A^-1|| <= 8/3 at L={Lc}")
+    check(h * q <= Fraction(1, 8), f"[G] h q <= 1/8 at L={Lc}")
+    check(4 * h * q <= 1 - p0, f"[G] 4 h q <= 1-p0 at L={Lc}")
 
-# Under the barrier, A_GG <= t (19/20)^(L-tau) and ||A^-1|| >= 1/A_GG.
+# The false identity c^T 1 = 1 in the old Lemma 5.3 proof: 1^T A = 1^T
+# gives column sums of A^{-1}, not row sums.
+A2 = [[Fraction(3, 4), Fraction(1, 8)],
+      [Fraction(1, 4), Fraction(7, 8)]]
+check(all(A2[0][j] + A2[1][j] == 1 for j in range(2)),
+      "[G] the 2x2 matrix is column-stochastic")
+det = A2[0][0] * A2[1][1] - A2[0][1] * A2[1][0]
+check(det == Fraction(5, 8), "[G] det = 5/8")
+Ainv = [[A2[1][1] / det, -A2[0][1] / det],
+        [-A2[1][0] / det, A2[0][0] / det]]
+check(sum(Ainv[0]) == Fraction(6, 5),
+      "[G] first row of A^-1 sums to 6/5, not 1 (c^T 1 = 1 is false)")
+check(Fraction(1, 4) / (1 - Fraction(1, 2)) == Fraction(1, 2),
+      "[G] hq <= 1/4 and 1-p0 >= 1/2 give only rho <= 1/2")
+check(Fraction(1, 2) > Fraction(1, 4), "[G] rho <= 1/2 is not rho <= 1/4")
+
+# Under the barrier, A_GG <= c_G t (19/20)^(L-tau) and ||A^-1|| >= 1/A_GG.
 Lc = 400
 t = tau_of(Lc)
 p0 = bin_tail_ge(Lc, D3_of(Lc) + 1)
-q = bin_tail_ge(Lc, int(t) - 2 - D1_of(Lc))
+q = bin_tail_ge(Lc, ceil_f(t - 2 - D1_of(Lc)))
 h = 480
 n0 = 30000 * h ** 4 * 3 // Lc
 eta = Fraction(1, 8)
@@ -476,16 +540,24 @@ inv_bound = 1 / A_GG
 mass_err = inv_bound * sqrt_bounds(ln_lo(2 * h / eta) / (2 * n0))[0]
 Delta = Fraction(1, 2 * h * h)
 check(mass_err > 1000 * Delta, "[G] barrier mass error > 1000 Delta at (400,480)")
+check(mass_err > 5315 * Delta, "[G] c_G = 1: mass factor > 5315")
+check(mass_err < 5316 * Delta, "[G] c_G = 1: mass factor < 5316")
+check(mass_err > Fraction(531524, 100) * Delta and mass_err < Fraction(531525, 100) * Delta,
+      "[G] c_G = 1: mass factor is 5315.24... Delta")
+check(mass_err / 3 > 1771 * Delta, "[G] c_G <= 3: factor > 1771")
+check(mass_err / 3 < 1772 * Delta, "[G] c_G <= 3: factor < 1772")
+check(mass_err / 3 > 1000 * Delta, "[G] c_G <= 3: factor still > 1000")
+check(not (mass_err / 3 > 5000 * Delta), "[G] c_G <= 3: the claimed > 5000 fails")
 # and with the Hamming-radius assignment the mass is fine
 rho_nn = h * q / (1 - p0)
 check(rho_nn <= Fraction(1, 4), "[G] NN rho <= 1/4")
 check((1 / (1 - rho_nn)) / (1 - p0) <= Fraction(8, 3), "[G] NN ||A^-1|| <= 8/3")
 
 # --------------------------------------------------------------------------
-# [H] (I_6) verdicts with the old and the new correction terms
+# [H] (I_6) verdicts with the old and the repaired sup6 correction terms
 # --------------------------------------------------------------------------
 
-def I6(Lc, h, M_G, corr):
+def I6(Lc, h, M_G, corr, triple=False):
     u = 3
     eta = eps = Fraction(1, 2 ** u) / 4
     n = 30000 * h ** 4 * u // Lc
@@ -493,38 +565,81 @@ def I6(Lc, h, M_G, corr):
     theta = Fraction(M_G, h)
     Lam = ln_hi(2 * h / eta)
     vnum = theta * (1 - theta) + corr
-    sqrt_term = sqrt_bounds(2 * vnum * Lam)[1] / n
+    sqrt_term = sqrt_bounds(2 * vnum * Lam / n)[1]
     lin = Fraction(22, 9) * Lam / n
     tP = Fraction(15, 14) * sqrt_bounds(ln_hi(4 * h * Lc / eps) * h /
                                        (n * (1 - p0) * M_G))[1]
+    tT = Fraction(15, 14) * sqrt_bounds(ln_hi(8 * h * Lc / eps) * h /
+                                       (n * (1 - p0) * M_G))[1]
+    prop = 3 * tT if triple else tP
     Delta = Fraction(1, 2 * h * h)
-    return sqrt_term + lin + theta * tP, Delta
+    return sqrt_term + lin + theta * prop, Delta
 
 
-# sup6 Table 3.1 rows (pair model).
+# sup6 Table 3.1 rows.
 rows = [(400, 480, 2), (400, 480, 3), (400, 800, 2), (400, 4000, 2),
         (401, 482, 2), (1000, 1200, 2), (1000, 10000, 2),
         (4000, 4800, 2), (4000, 40000, 2)]
 for (Lc, h, M_G) in rows:
     p0 = bin_tail_ge(Lc, D3_of(Lc) + 1)
-    q = bin_tail_ge(Lc, int(tau_of(Lc)) - 2 - D1_of(Lc))
+    q = bin_tail_ge(Lc, ceil_f(tau_of(Lc) - 2 - D1_of(Lc)))
     # 2^{-floor(L/20)} >= 2^{-L/20}: a conservative rational for the sup6
     # correction constant.
     corr_old = Fraction(1, 2 ** (Lc // 20))
-    corr_new = 2 * p0 + Fraction(32, 3) * h * q + (Fraction(16, 3) * h * q) ** 2
-    left_old, Delta = I6(Lc, h, M_G, corr_old)
-    left_new, _ = I6(Lc, h, M_G, corr_new)
-    check(left_old <= Delta, f"[H] (I_6) holds with the old correction at {Lc},{h},{M_G}")
-    check(left_new <= Delta, f"[H] (I_6) holds with the new correction at {Lc},{h},{M_G}")
-    check(corr_new <= corr_old, f"[H] new correction <= old at {Lc},{h},{M_G}")
+    corr_sup6 = 4 * p0 + 4 * q + 8 * q * q + 8 * p0 * q + 4 * p0 * p0
+    for triple in (False, True):
+        model = "triple" if triple else "pair"
+        left_old, Delta = I6(Lc, h, M_G, corr_old, triple)
+        left_sup6, _ = I6(Lc, h, M_G, corr_sup6, triple)
+        check(left_old <= Delta,
+              f"[H] (I_6_{model}) holds with the old correction at {Lc},{h},{M_G}")
+        check(left_sup6 <= Delta,
+              f"[H] (I_6_{model}) holds with the sup6 correction at {Lc},{h},{M_G}")
+    check(corr_sup6 <= corr_old, f"[H] sup6 correction <= old at {Lc},{h},{M_G}")
+    check(le_half_power(corr_sup6, Lc), f"[H] sup6 correction <= 2^(-L/20) at L={Lc}")
 
-# At the worst-case h = Kguard, L = 400, the new correction is at most
-# twice the sup6 constant (exact): it is 1.21... times it.
-Lc, h = 400, Kguard(400)
+# The shipped check computed sqrt(2 v Lambda)/n, not sqrt(2 v Lambda/n).
+Lc, h, M_G = 400, 480, 2
+eta = Fraction(1, 32)
+n = 30000 * h ** 4 * 3 // Lc
 p0 = bin_tail_ge(Lc, D3_of(Lc) + 1)
-q = bin_tail_ge(Lc, int(tau_of(Lc)) - 2 - D1_of(Lc))
-corr_new = 2 * p0 + Fraction(32, 3) * h * q + (Fraction(16, 3) * h * q) ** 2
-check(corr_new <= Fraction(121, 100) * Fraction(1, 2 ** 20),
-      "[H] corr_new <= 1.21 * 2^{-L/20} at h=Kguard, L=400")
+q = bin_tail_ge(Lc, ceil_f(tau_of(Lc) - 2 - D1_of(Lc)))
+theta = Fraction(M_G, h)
+Lam = ln_hi(Fraction(2 * h, 1) / eta)
+v = theta * (1 - theta) + 4 * p0 + 4 * q + 8 * q * q + 8 * p0 * q + 4 * p0 * p0
+wrong = sqrt_bounds(Fraction(2) * v * Lam)[1] / n
+right = sqrt_bounds(Fraction(2) * v * Lam / n)[0]
+check(wrong < right, "[H] sqrt(2vL)/n < sqrt(2vL/n): the shipped check was weaker")
+check(right > 10 ** 6 * wrong, "[H] the two differ by about sqrt(n) >= 10^6")
+
+# --------------------------------------------------------------------------
+# [I] The sharp representative threshold tau-D1 (small exhaustive instances)
+# --------------------------------------------------------------------------
+
+for (Lc, tau_i) in ((6, 3), (8, 4), (8, 5)):
+    d1 = (tau_i - 1) // 2
+    blk = Lc - d1
+    words = [format(x, f"0{Lc}b") for x in range(2 ** Lc)]
+    mn = None
+    done = False
+    for w in words:
+        if done:
+            break
+        for wp in words:
+            if done or hamming(w, wp) < tau_i:
+                continue
+            for Y in words:
+                if any(Y[j:j + blk] == wp[j:j + blk] for j in range(d1 + 1)):
+                    s = hamming(Y, w)
+                    mn = s if mn is None else min(mn, s)
+                    if mn == tau_i - d1:
+                        done = True
+                        break
+    check(mn is not None and mn >= tau_i - d1,
+          f"[I] min cross-assignment distance >= tau-D1 at L={Lc}, tau={tau_i}")
+    check(mn == tau_i - d1,
+          f"[I] min cross-assignment distance equals tau-D1 at L={Lc}, tau={tau_i}")
+    check(mn > tau_i - 2 - d1,
+          f"[I] the tau-2-D1 threshold is not attained at L={Lc}, tau={tau_i}")
 
 print(f"all checks passed: {checks}")
