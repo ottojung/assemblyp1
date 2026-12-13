@@ -1,10 +1,16 @@
 # Whole-read obstructions at `h = L`: reversal symmetry of the read law and an `L/2`-deep mirror family (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note, new results proved here; not independently audited.**
-Session 50, 2026-12-13, branch `research/506-s50-x10whole-20261213`, based on
-`origin/optimal-noisy` at `b566b9dc` with `origin/research/506-s50-x10sup-20261213`
-and `origin/research/506-s50-x10np1-20261212` merged first (two signed merge
-commits; see the branch history). This is **Goal C** of the packet, in a
+Status: **research note, new results proved here; independently audited
+(PASS with repairs R-1 to R-14) and repaired per the audit
+`docs/research/x10-wholeread-decoder-audit-506.md` at `44a200c8`
+(`origin/research/506-s50-wholeaudit-20261213`).**
+Session 50, 2026-12-13, repair branch `research/506-s50-wholefix-20261213`,
+based on `origin/research/506-s50-x10whole-20261213` (`c7d88ec3`) with
+`origin/optimal-noisy` (`43f4c811`) merged first (signed); the x10whole branch
+itself was based on `origin/optimal-noisy` at `b566b9dc` with
+`origin/research/506-s50-x10sup-20261213` and
+`origin/research/506-s50-x10np1-20261212` merged (two signed merge commits).
+This is **Goal C** of the packet, in a
 restricted but broad statistic-class form: exact certified obstructions for
 whole-read decoders on an infinite explicit family. **Goal A is not achieved**
 (no new `O(nL)` decoder with a slice certificate is proved here) and **Goal B is
@@ -38,9 +44,9 @@ The packet's state at `origin/optimal-noisy` leaves `X10'` (the `h = L` decoder
 half) open on the three pieces of the audited decomposition (Section 1). Two
 prior notes prove obstructions of this shape for restricted statistic classes on
 the middle piece: [x10-superlin-506.md](x10-superlin-506.md) (Theorem O:
-lag-statistic estimators, `L = 402`, **context, unaudited**) and
-[x10-np1-506.md](x10-np1-506.md) (spectrum-based decoders, `L = 2000`,
-audited with repairs). This note proves:
+reversal-invariant lag-type estimators, `L = 402`; repaired and independently
+audited) and [x10-np1-506.md](x10-np1-506.md) (spectrum-based decoders,
+`L = 2000`, audited with repairs). This note proves:
 
 - **Theorem A (reversal symmetry of the read law; proved here, general `h`,
   `L`).** For every circular word `S`: `q_{rev S}(y) = q_S(rev y)` for every
@@ -49,9 +55,9 @@ audited with repairs). This note proves:
   **same output distribution** under the truth `S` and under `rev S`; if
   `[S] != [rev S]` and both are in the branch's home class, the branch has worst
   case error `>= 1/2` and is **not** `(P-complete)` at any sample size (Lemma
-  A2). This covers, e.g., all unordered lag profiles at every lag, all letter
-  statistics, the unoriented read multiset, and every product statistic built
-  from the palindromic part of any window profile.
+  A2). This covers, e.g., letter statistics, the unoriented read multiset,
+  unordered lag profiles at offset sets symmetric up to translation, and every
+  product statistic built from the palindromic part of any window profile.
 
 - **Lemma A3 (symmetric offset sets; proved here).** A fixed-offset `j`-point
   statistic whose offset set `D` satisfies `D = -D (mod L)` is
@@ -60,8 +66,10 @@ audited with repairs). This note proves:
   route fails.
 
 - **Theorem B (an `L/2`-deep mirror family; proved here for every `m >= 67`).**
-  Let `S_m = C A^m C A^{3m} C A^{2m}` and `T_m = C A^{2m} C A^m C A^{3m}`
-  (cyclic, `L = 6m`; `T_m` is a rotation of `rev S_m`). Then:
+  Let `S_m = C A^{m-1} C A^{3m-1} C A^{2m-1}` and
+  `T_m = C A^{m-1} C A^{2m-1} C A^{3m-1}` (the second is read cyclically from
+  its `C` at `2m`; equivalently `S_m` has `C` at `{0, m, 4m}` and `T_m` at
+  `{2m, 3m, 5m}`, `L = 6m`; `T_m` is a rotation of `rev S_m`). Then:
   1. `S_m, T_m in H_10(L)`, both primitive, `[S_m] != [T_m]`;
   2. both lie in `H_10 \ (VC u NP1-home)` (all of `H_V`, `H_ACAG^bal`,
      `A_dag`, `H_R1`, `NP1-home` are excluded), hence in one of the two open
@@ -112,7 +120,7 @@ worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output).
 | (I-R1) | `R1mult` (multiplicity reading of `R1`), `H_R1`, `G9(D)` | x10-decoder Section 2; dispatch audit Section 2 (multiplicity reading) | imported audited |
 | (I-NP) | `NP1-home` (near-periodic total-1 home class, `L >= 2000`) | [near-periodic-open-pieces-506.md](near-periodic-open-pieces-506.md) + [audit](near-periodic-open-pieces-audit-506.md); x10-np1 Section 2 restatement | imported audited |
 | (I-FE) | exact cyclic `k_s`-mer counts (`k_s = min(9,L)`) at `n >= 14000L(v+lnL)`, `O(nL)` | [linear-time-full-read-decoder-506.md](linear-time-full-read-decoder-506.md) Thm A1 + [audit](linear-time-full-read-decoder-audit-506.md) | imported audited (used only in the discussion, Section 6) |
-| (I-HOM) | the pair `S = C A^67 C A^201 C A^134`, `T = C A^134 C A^67 C A^201` at `L = 402` | [x10-superlin-506.md](x10-superlin-506.md) (Theorem O) | **context**: the note is unaudited; every fact used here is re-derived in Section 4 for all `m >= 67` |
+| (I-HOM) | the pair `S_67 = C A^66 C A^200 C A^133`, `T_67 = C A^133 C A^66 C A^200` (cyclic; `C` at `{0, 67, 268}` and `{134, 201, 335}`) at `L = 402` | [x10-superlin-506.md](x10-superlin-506.md) (Theorem O, repaired) | **context**: the note is independently audited (PASS with repairs R1-R7); every fact used here is re-derived in Section 4 for all `m >= 67` |
 | (I-C3) | the reading `C3neq` = count-3 non-equilateral | x10-superlin Section 2 | **context, interpretation**: `SUPERLIN`'s component definitions are not spelled out in the audited sources; Section 4 states membership in the pieces independently of this reading |
 
 Nothing unaudited is used as a premise of a proof below. The definitions of
@@ -228,30 +236,42 @@ substituting `x' = L-1-x`: `= #{x' : y_{x'-d_i} = a_i} = cnt_{-D,a}(y)`. If
 `-d_i = d_{sigma(i)}` and `a_{sigma(i)} = a_i`, the constraint set
 `{(d_{sigma(i)}, a_i)}` equals `{(d_j, a_j)}`, so `cnt_{-D,a} = cnt_{D,a}`. `[]`
 
-Arithmetic progressions `{0, t, 2t}` satisfy `D = -D` iff `3t = 0 (mod L)`, and
-the naive symmetric triple `(a, b, a)` is then reversal-invariant: verifier [G]
-checks both the invariance when `3t = 0 mod L` and its failure in general. This
-is why "triple correlation at a lag" is not by itself an escape from Theorem A.
+Arithmetic progressions `{0, t, 2t}` satisfy `D = -D` iff `3t = 0` **or**
+`2t = 0 (mod L)` (at `t = L/2` the tuple is `(0, L/2, 0)`, equal to its
+negation, while `3t = 3L/2 != 0` for `L > 2`), and the naive symmetric triple
+`(a, b, a)` is then reversal-invariant: verifier [G] checks the invariance in
+both cases and its failure otherwise. This is why "triple correlation at a lag"
+is not by itself an escape from Theorem A.
 
-**What Theorem A covers.** Every statistic that is a function of the multiset
-of reads up to reversal: unordered `j`-point profiles at every offset set
-(symmetric or not, when the letters are averaged accordingly), letter counts,
-`k`-mer count multisets, the likelihood of the unoriented read model, and any
-branch that is invariant under flipping all reads. It does **not** cover
-oriented statistics (Lemma 2.2 shows the oriented law separates the pair).
+**What Theorem A covers.** Every statistic that is a function of the read
+multiset after identifying each read with its reversal: letter counts, `k`-mer
+count multisets with each `k`-mer identified with its reversal, the likelihood
+of the unoriented read model, and any branch invariant under flipping all
+reads. Unordered `j`-point profiles (letters sorted within each window) are
+reversal-invariant only when the offset set `D` equals `-D` up to translation
+(or after averaging over the dihedral orbit of `D`): for `j >= 3` a profile at
+`D` need not be invariant. The verifier checks `y = AAAAAAACACC`, `L = 11`,
+`D = {0, 1, 3}`, where the profile is `{AAA: 5, AAC: 3, ACC: 3}` and that of
+`rev y` is `{AAA: 4, AAC: 6, CCC: 1}`; it also checks that the oriented `k`-mer
+multiset is not reversal-invariant in general (`y = AABC`, `k = 2`:
+`{AA, AB, BC, CA}`, while `rev y = CBAA` gives `{AA, AC, BA, CB}`). It does
+**not** cover oriented statistics (Lemma 2.2 shows the oriented law separates
+the pair).
 
 **Relation to Theorem O ([x10-superlin-506.md](x10-superlin-506.md), context,
-unaudited).** Theorem O there shows the same `L = 402` pair is not separated by
-any function of letter counts and ordered pair counts at all lags. That
-statistic class is disjoint from the one of Theorem A in general (ordered pair
-counts are transposed by reversal, not preserved); both apply to the same pair
-because on that pair the ordered pair counts agree literally at all lags, which
-is proved here for every `m`: for binary `{A, C}` words `pc(d)[(C,C)]` is the
-number of directed `C`-pairs at lag `d`, hence a function of the C-distance
-multiset (`{m, 2m, 3m, 3m, 4m, 5m}` for both words), and `pc(d)[(C,A)] =
-pc(d)[(A,C)] = 3 - pc(d)[(C,C)]` (every `C` has one successor at lag `d`),
-`pc(d)[(A,A)] = L - 3 - pc(d)[(A,C)]` are then determined; both words have the
-same letter counts `(L-3, 3)`.
+independently audited).** Theorem O, in its repaired form, shows the same
+`L = 402` pair is not separated by any `O(nL)` estimator based on a
+reversal-invariant lag-type statistic. That class and the one of Theorem A
+neither contains the other: a transposition-symmetric function of ordered pair
+counts is both a lag statistic and reversal-invariant, while ordered pair counts
+are transposed by reversal and need not be invariant. Both apply to the same
+pair: on that pair the ordered pair counts agree literally at all lags, which is
+proved here for every `m` independently of Theorem O's scope: for binary
+`{A, C}` words `pc(d)[(C,C)]` is the number of directed `C`-pairs at lag `d`,
+hence a function of the C-distance multiset (`{m, 2m, 3m, 3m, 4m, 5m}` for both
+words), and `pc(d)[(C,A)] = pc(d)[(A,C)] = 3 - pc(d)[(C,C)]` (every `C` has one
+successor at lag `d`), `pc(d)[(A,A)] = L - 3 - pc(d)[(A,C)]` are then
+determined; both words have the same letter counts `(L-3, 3)`.
 
 ## 4. The mirror family
 
@@ -260,16 +280,20 @@ same letter counts `(L-3, 3)`.
 For an integer `m >= 1`, `L = 6m`, cyclically:
 
 ```
-S_m = C A^m C A^{3m} C A^{2m}     (C at positions {0, m, 4m})
-T_m = C A^{2m} C A^m C A^{3m}     (C at positions {2m, 3m, 5m})
+S_m = C A^{m-1} C A^{3m-1} C A^{2m-1}   (C at positions {0, m, 4m})
+T_m = C A^{m-1} C A^{2m-1} C A^{3m-1}   (cyclic from the C at 2m;
+                                        C at positions {2m, 3m, 5m})
 ```
 
-`T_m` is a rotation of `rev S_m`: `rev S_m` has `C` at `L - c mod L` for
-`c in {0, m, 4m}`, i.e. at `{0, 5m, 2m}`, and rotating by `3m` gives
-`{3m, 2m, 5m} = {2m, 3m, 5m}`. The
+Both words have length `6m` and letter counts `(L-3, 3)`. `T_m` is a rotation of
+`rev S_m`: `rev S_m` has `C` at `L - 1 - c mod L` for `c in {0, m, 4m}`, i.e. at
+`{2m-1, 5m-1, 6m-1}`, and rotating the word left by `3m-1` gives
+`{2m, 3m, 5m}` (verifier [C]). The
 pair at `m = 67` (`L = 402`) is the pair of Theorem O in
-[x10-superlin-506.md](x10-superlin-506.md) (context, unaudited); everything
-below is re-derived for every `m >= 67`.
+[x10-superlin-506.md](x10-superlin-506.md) (context, independently audited;
+repaired notation `S_67 = C A^66 C A^200 C A^133`,
+`T_67 = C A^133 C A^66 C A^200`); everything below is re-derived for every
+`m >= 67`.
 
 The C-gap cycle of `S_m` is `(m, 3m, 2m)`, that of `T_m` is `(m, 2m, 3m)`; both
 have the pairwise-distance multiset `{m, 2m, 3m, 3m, 4m, 5m}`.
@@ -278,7 +302,8 @@ have the pairwise-distance multiset `{m, 2m, 3m, 3m, 4m, 5m}`.
 
 **Theorem B1 (proved here for every `m >= 67`; instance checks in verifier
 [C]).** *For every `m >= 67`, with `L = 6m`: `S_m, T_m in H_10(L)`,
-`[S_m] != [T_m]`, and `S_m, T_m notin H_V u H_ACAG^bal u NP1-home u A_dag u H_R1`.
+`[S_m] != [T_m]`, and `S_m, T_m notin H_V u H_ACAG^bal u NP1-home u A_dag u H_R1`
+(with `H_V`'s `R1` in the multiplicity reading).
 Hence both lie in `H_10 \ (VC u NP1-home)` and, by (I-PIECE), in
 `(RES \ H_R1) u ((SUPERLIN \ COVER_anchor) \ (A_dag u H_R1))`.*
 
@@ -293,11 +318,14 @@ primitive length-`L` words lie in `C_506(L)`, so in `H_10(L)`.
 cyclic shifts are `(m,3m,2m), (3m,2m,m), (2m,m,3m)`. The gap sequence of `T_m`
 is `(m, 2m, 3m)`, which is not in that list.
 
-*(c) Not in `H_R1`, hence not in `H_V`.* In `G9(D(S_m))` the vertex `A^8` has
-the three non-loop out-edges `A^8C` (one before each of the three `C`s), so the
-non-loop out-multiplicity is `3 > 1` and `R1mult` fails. `H_V` is defined
-using `R1` in the multiplicity reading (I-R1), so `S_m notin H_V`; the same
-argument for `T_m`.
+*(c) Not in `H_R1`; not in `H_V` under the multiplicity reading.* In
+`G9(D(S_m))` the vertex `A^8` has the three non-loop out-edges `A^8C` (one
+before each of the three `C`s), so the non-loop out-multiplicity is `3 > 1` and
+`R1mult` fails. We read `H_V`'s `R1` in the multiplicity reading (`R1mult`), the
+audited reading of `H_R1` (I-R1); the sources do not spell this out for `H_V`
+separately. Under that reading `S_m notin H_V`; the same argument for `T_m`.
+(Under a distinct-edge reading, `R1mult` failure alone would not exclude
+`H_V`: the word would also have to fail `(H)`.)
 
 *(d) Not in `H_ACAG^bal`.* Both words have `G`-count `0`, while
 `H_ACAG^bal` requires a `G`-block of length `>= ceil(L/8) >= 1` (and `L >= 1600`
@@ -306,20 +334,24 @@ for the class to be nonempty).
 *(e) Not in `NP1-home`.* A word in the near-periodic total-1 class has a period
 `p | L`, `p <= H_max = sqrt(L/ln L)`, with `D_p(S) = #{i : S_i != S_{i+p}} <= 2`
 (one defect position affects exactly the two comparisons through it). For
-`L >= 402 > e^5` (verifier [C]: exact partial sum `e^5 < 402`), `ln L > 5`, so
+`L >= 402 > e^5` (verifier [C]: exact partial sum plus a geometric tail bound,
+`e^5 < 402`), `ln L > 5`, so
 `p^2 < L/5 = 6m/5 <= m^2`, i.e. `p < m`. For `q <= m`: `D_q = #{i : S_i != S_{i+q}}`; each of the three `C`s
 contributes `[S_{c+q} != C] + [S_{c-q} != C] = 2 - #(other C's at distance q)`,
 so `D_q = 6 - 2 P_q` with `P_q` the number of unordered `C`-pairs at distance
 `q`; since `q <= m` the only gap equal to `q` is `q = m` (one pair), giving
-`D_q >= 6 - 2 = 4` (checked exactly for all divisors `q <= m` in [C]). Hence no admissible `p` exists. (`NP1-home` is empty for
+`D_q >= 6 - 2 = 4` (checked exactly for all `q <= m` and both words in [C]). Hence no admissible `p` exists. (`NP1-home` is empty for
 `L < 2000`, which needs no argument.)
 
 *(f) Not in `A_dag`.* For `m >= 9` no cyclic 9-mer contains two `C`s (gaps
 `>= m >= 9`). The 9-mers containing a `C` are the 9 junction types, each
-occurring exactly 3 times (once per `C`), and `A^9` occurs `L - 9` times; no
-9-mer is unique, so no unique 9-mer `a` with `W(a) <= 1/20` exists. (For
-`L > 4^9`, `A_dag(L)` is empty by definition; for `m >= 67`, `L <= 4^9` holds
-only for `m <= 43690`, and the argument above covers those.) `[]`
+occurring exactly 3 times (once per `C`), so `27` 9-windows contain a `C` and
+`A^9` occurs `L - 27` times; no 9-mer is unique, so no unique 9-mer `a` with
+`W(a) <= 1/20` exists. (`A_dag` is defined for `400 <= L <= 4^9`; for
+`L > 4^9` it is empty by Proposition E of
+[full-read-bl-anchor-506.md](full-read-bl-anchor-506.md), not by definition.
+For `m >= 67`, `L <= 4^9` holds only for `m <= 43690`, and the argument above
+covers those; for `m > 43690`, `A_dag` is empty.) `[]`
 
 **Corollary B2 (piece refinement, conditional on the component reading).**
 *If `S_m, T_m in SUPERLIN` (e.g. under the reading `C3neq` = count-3
@@ -354,30 +386,38 @@ c a C position} cap [0, k)`. By hypothesis `|A(s)| <= 2`.
   `P_d`, the number of C-pairs at directed distance `d`, independent of `a`
   (`a in [0, k-1-d]`). The reversal is `{k-1-a-d, k-1-a} = {a', a'+d}` with
   `a' = k-1-a-d`, an involution of `[0, k-1-d]`: multiplicities match.
-- `|A| = 1`, `A = {a}`: `mu(a) = sum_i [window at c_i - a contains only C_i]`.
-  For fixed `i` the other C's are at offsets `+-(d) mod L` from `c_i` for some
-  `d`, so the condition is `(a+d) mod L >= k` and `(a-d) mod L >= k`. For
-  `x in Z_L` and integer `k`: `x mod L in [0,k)` iff `(k-1-x) mod L in [0,k)`
-  (check both ranges of `x`). Hence the condition at `a` equals the condition
-  at `k-1-a` (with `d` and `-d` interchanged), so `mu(a) = mu(k-1-a)`. `[]`
+- `|A| = 1`, `A = {a}`: let `mu(a)` be the number of windows whose only `C` is
+  at offset `a`, and `T2(a)` the number of windows with exactly two `C`s, one
+  at offset `a`. Each `C_i` is at offset `a` in exactly one window, so
+  `n_C = mu(a) + T2(a)` (the hypothesis caps windows at two `C`s), where `n_C`
+  is the number of `C`s of `X`. With `P_d` the number of ordered `C`-pairs at
+  directed distance `d`,
+  `T2(a) = sum_{d=1}^{k-1-a} P_d + sum_{d=1}^{a} P_d`, which is symmetric under
+  `a <-> k-1-a`. Hence `mu(a) = n_C - T2(a) = mu(k-1-a)`. `[]`
 
-**Theorem B2 (mirror depth; proved here; all `k` checked exactly for
-`m = 9, 30, 67` in verifier [D], palindromicity in [E]).** *For every `m >= 1`
+**Theorem B2 (mirror depth; proved here; finite checks for `m = 9, 30, 67`
+in verifier [D], palindromicity in [E]).** *For every `m >= 1`
 and every `1 <= k <= 3m`: `W_k(S_m) = W_k(T_m)`. For `k = 3m+1`:
 `W_k(S_m) != W_k(T_m)`. Hence the same holds for the oriented `k`-mer count
 functions `c_k`.*
 
 *Proof.* At `k <= 3m` a window contains at most two `C`s: a window with all
 three `C`s has a complementary arc of length `L - k >= 3m` free of `C`s, but
-every arc of `3m` consecutive positions contains a `C` (the gaps between
-consecutive `C`s are `m, 3m, 2m`, so an arc avoiding `C`s lies in an open gap
-of length at most `3m - 1`). So Lemma B1 applies: `W_k(S_m)` is
+every arc of `3m` consecutive positions contains a `C` (the open gaps between
+consecutive `C`s are `m-1`, `3m-1`, `2m-1`, so an arc avoiding `C`s lies in an
+open gap of length at most `3m-1`). So Lemma B1 applies: `W_k(S_m)` is
 reflection-palindromic. By Lemma B0, `W_k(T_m) = W_k(rev S_m)` (rotation
 classes have equal window multisets) `= rev(W_k(S_m)) = W_k(S_m)`.
-Sharpness at `k = 3m+1` is verified exactly for `m = 9, 30, 67` (verifier [D]);
-structurally, at `k = 3m+1` a window can contain all three `C`s (the
-complement of length `3m-1` fits inside the `3m` gap), so the mirror argument
-of Lemma B1 (which needs `|A(s)| <= 2`) no longer applies. `[]`
+
+At `k = 3m+1`, a window contains all three `C`s iff its complement, of length
+`3m-1`, avoids `C`s. The open `C`-gaps are `m-1`, `3m-1`, `2m-1`, so the
+complement must be exactly the open gap of length `3m-1`: there is exactly one
+such window, and its `C`-offset set is `{0, 2m, 3m}` (verifier [D]). The
+reversed pattern is `{0, m, 3m}`, which would require the adjacent gap pair
+`(m, 2m)`, but the cyclic gap cycle is `(m, 3m, 2m)`, whose adjacent pairs are
+`(m, 3m)`, `(3m, 2m)`, `(2m, m)`. So `{0, m, 3m}` is never a window, the unique
+3-`C` window has no reversed partner in `W_k(S_m)`, and `W_k(S_m)` is not
+reflection-palindromic; hence `W_k(T_m) = rev(W_k(S_m)) != W_k(S_m)`. `[]`
 
 **Corollary B3 (spectrum-statistic blindness; proved here).** *For every
 `m >= 67`: the exact cyclic `k`-mer spectra of `S_m` and `T_m` agree for every
@@ -392,9 +432,11 @@ variation at most `2^-v`, so the worst-case success is at most
 
 *Proof.* The exact spectrum is the same deterministic object under both truths
 (Theorem B2), so a function of it is identical; the error bound is Lemma A2.
-The total-variation slack: each output law is within `2^-v` (in TV) of the law
-of the common spectrum statistic, hence the success probabilities differ by at
-most `2^-v`, and `Pr[[G] = [S]] + Pr[[G] = [T]] <= 1 + 2^-v`. `[]`
+The total-variation slack: both output laws are mixtures with the same success
+component and failure weight at most `2^-v`, so their total variation distance
+is at most `2^-v` (the triangle inequality alone would only give `2^{1-v}`);
+hence the success probabilities differ by at most `2^-v`, and
+`Pr[[G] = [S]] + Pr[[G] = [T]] <= 1 + 2^-v`. `[]`
 
 *Remark (linear statistics of bounded span: equal means, not equal laws).* For
 `k <= 3m` and any linear statistic of the reads of span `<= k-1`, the
@@ -470,8 +512,8 @@ decoder: aggregate C-C distances and ordered adjacent gap pairs over reads
   rotated reversal at `h = 4, L = 3`), and the statement was corrected.
 - **Arithmetic-progression triples (recorded).** The naive "triple correlation
   at a lag" route is reversal-invariant whenever the offset set is symmetric
-  (`3t = 0 mod L`, Lemma A3), and finite checks show agreement on the family for
-  the tested lags; it cannot orient in general.
+  (`3t = 0` or `2t = 0 mod L`, Lemma A3), and finite checks show agreement on
+  the family for the tested lags; it cannot orient in general.
 - **`k`-mer profiles.** They are mirror-symmetric up to `L/2` (Theorem B2), and
   the complete profile beyond `L/2` costs `Omega(4^k)` (Section 5).
 - **Spectrum-based decoders.** Obstructed on this pair already by
@@ -483,22 +525,31 @@ decoder: aggregate C-C distances and ordered adjacent gap pairs over reads
 
 `python3 docs/research/verify_506_x10_wholeread_decoder.py` (standard library
 and `fractions.Fraction` only; exact arithmetic; no randomness; no floating
-point; about three seconds). It checks: [A] channel algebra `K M = I`,
+point; about six seconds, 176 checks). It checks: [A] channel algebra `K M = I`,
 `lambda = 14/15`, `alpha = 59/56`; [B] Theorem A by exact enumeration of all
 `4^L` reads for seven `(h, L)` pairs with the full 5% channel as `Fraction`s
 (`q_rev(S)(y) = q_S(rev y)` for every read), the failure of the unrotated
-version at `h = 4, L = 3` (recorded in Section 7), `q_S != q_rev(S)` for four
-chiral pairs, and the binary census `L = 3, 4, 5` that oriented read laws
-separate exactly the rotation classes; [C] for `m = 67, 68, 100, 200` the
-membership facts of Theorem B1 (primitivity, distinct classes, equal letter
-counts, `R1mult` failure at `A^8`, no unique 9-mer, `G`-count, `D_q >= 4` for
-all divisors `q <= m`) plus the exact `e^5 < 402` partial sum and the
-inequality `6m <= 5m^2`; [D] the window multiset equality for all
-`k = 1..3m` and inequality at `3m+1` and at `L`, for `m = 9, 30, 67`; [E]
-reflection-palindromicity at sample orders; [F] the separating `(C,C,C)`
-statistic and the agreement of AP triple profiles; [G] AP palindromicity when
-`3t = 0 mod L` and its failure otherwise; [H] the exact integer budget
-comparisons.
+reversal at `h = 4, L = 3` (recorded in Section 7), `q_S != q_rev(S)` for four
+chiral pairs, the binary census `L = 3, 4, 5` that oriented read laws
+separate exactly the rotation classes, and the profile and `k`-mer examples
+showing that unordered profiles and oriented `k`-mer multisets are not
+reversal-invariant in general; [C] the literal words (length `6m`, `C`
+positions `{0,m,4m}` and `{2m,3m,5m}`), the reversal rotation by `3m-1`, and
+for `m = 67, 68, 71, 100, 200, 334` the membership facts of Theorem B1 for
+both `S_m` and `T_m` (primitivity, distinct classes, equal letter counts,
+`R1mult` failure at `A^8`, no unique 9-mer, the `A^9` count `L-27`, `G`-count,
+`D_q >= 4` for all `q <= m`), plus the certified `e^5 < 402 < e^7` and the
+inequality `6m <= 5m^2`; [D] the window multiset equality for all `k = 1..3m`
+and inequality at `3m+1` and at `L` for `m = 9, 30, 67`, and the structural
+`3m+1` checks (unique 3-`C` window with offsets `{0,2m,3m}`, `{0,m,3m}` never a
+window, non-palindromicity) for `m = 9, 67, 334, 1000`; [E]
+reflection-palindromicity at sample orders, the exhaustive Lemma B1 check for
+binary words `L <= 10`, and the corrected `|A| = 1` count
+`mu(a) = n_C - T2(a)`; [F] the separating `(C,C,C)` statistic and the
+agreement of AP triple profiles; [G] AP palindromicity when `3t = 0` or
+`2t = 0 mod L` (including `t = L/2`) and its possible failure otherwise, and
+the 32-pattern piece-decomposition Boolean identity; [H] the exact integer
+budget comparisons.
 
 Recorded output 2026-12-13:
 
@@ -527,47 +578,107 @@ Recorded output 2026-12-13:
 [ok] [B] L=3: at h=L equality of oriented read laws iff same rotation class (binary census, exact)
 [ok] [B] L=4: at h=L equality of oriented read laws iff same rotation class (binary census, exact)
 [ok] [B] L=5: at h=L equality of oriented read laws iff same rotation class (binary census, exact)
+[ok] [B] h=4 L=3: the unrotated reversal y_0 y_{L-1}...y_1 fails (recorded in Section 7)
+[ok] [B] unordered 3-point profile at D={0,1,3} is not reversal-invariant: y=AAAAAAACACC gives {AAA:5, AAC:3, ACC:3}, rev y gives {AAA:4, AAC:6, CCC:1}
+[ok] [B] oriented 2-mer multiset is not reversal-invariant: y=AABC gives {AA,AB,BC,CA}, rev y gives {AA,AC,BA,CB}
+[ok] [C] m=1: the literal words S_m, T_m have length 6m = 6
+[ok] [C] m=1: literal S_m has C at {0, m, 4m}
+[ok] [C] m=1: literal T_m (read from its C at 2m) has C at {0, m, 3m}
+[ok] [C] m=1: placing the literal T_m back (right rotation by 2m) gives C at {2m, 3m, 5m}
+[ok] [C] m=1: T_m is a rotation of rev S_m
+[ok] [C] m=1: the rotation is by 3m-1 = 2 (rev S_m has C at L-1-c)
+[ok] [C] m=2: the literal words S_m, T_m have length 6m = 12
+[ok] [C] m=2: literal S_m has C at {0, m, 4m}
+[ok] [C] m=2: literal T_m (read from its C at 2m) has C at {0, m, 3m}
+[ok] [C] m=2: placing the literal T_m back (right rotation by 2m) gives C at {2m, 3m, 5m}
+[ok] [C] m=2: T_m is a rotation of rev S_m
+[ok] [C] m=2: the rotation is by 3m-1 = 5 (rev S_m has C at L-1-c)
+[ok] [C] m=67: the literal words S_m, T_m have length 6m = 402
+[ok] [C] m=67: literal S_m has C at {0, m, 4m}
+[ok] [C] m=67: literal T_m (read from its C at 2m) has C at {0, m, 3m}
+[ok] [C] m=67: placing the literal T_m back (right rotation by 2m) gives C at {2m, 3m, 5m}
+[ok] [C] m=67: T_m is a rotation of rev S_m
+[ok] [C] m=67: the rotation is by 3m-1 = 200 (rev S_m has C at L-1-c)
 [ok] [C] m=67: |S| = |T| = L = 6m = 402 >= 400
 [ok] [C] m=67: S and T primitive (hence in C_506 at h=L, i.e. H_10)
 [ok] [C] m=67: [S] != [T]
 [ok] [C] m=67: both are A^(L-3) C^3 (letter counts identical)
-[ok] [C] m=67: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V
-[ok] [C] m=67: no unique 9-mer (min count 3 >= 2): not A_dag
-[ok] [C] m=67: exactly 9 junction 9-mer types of count 3
+[ok] [C] m=67: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V (multiplicity reading)
+[ok] [C] m=67: no unique 9-mer in S or T (min count 3 >= 2): not A_dag
+[ok] [C] m=67: exactly 9 junction 9-mer types of count 3 in S and in T
+[ok] [C] m=67: A^9 occurs L-27 = 375 times in S and in T
 [ok] [C] m=67: G-count 0 < ceil(L/8): not H_ACAG^bal
-[ok] [C] m=67: D_q >= 4 for every divisor q <= m (all q <= sqrt(L/ln L)): not NP1-home
+[ok] [C] m=67: D_q >= 4 for every q <= m (not only divisors), for S and T: not NP1-home
+[ok] [C] m=67: D_m = 4 and D_q = 6 for q < m (S)
+[ok] [C] m=67: D_m = 4 and D_q = 6 for q < m (T)
 [ok] [C] m=67: D_1 = 6 (counts (L-3,3), not (L-1,1))
 [ok] [C] m=68: |S| = |T| = L = 6m = 408 >= 400
 [ok] [C] m=68: S and T primitive (hence in C_506 at h=L, i.e. H_10)
 [ok] [C] m=68: [S] != [T]
 [ok] [C] m=68: both are A^(L-3) C^3 (letter counts identical)
-[ok] [C] m=68: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V
-[ok] [C] m=68: no unique 9-mer (min count 3 >= 2): not A_dag
-[ok] [C] m=68: exactly 9 junction 9-mer types of count 3
+[ok] [C] m=68: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V (multiplicity reading)
+[ok] [C] m=68: no unique 9-mer in S or T (min count 3 >= 2): not A_dag
+[ok] [C] m=68: exactly 9 junction 9-mer types of count 3 in S and in T
+[ok] [C] m=68: A^9 occurs L-27 = 381 times in S and in T
 [ok] [C] m=68: G-count 0 < ceil(L/8): not H_ACAG^bal
-[ok] [C] m=68: D_q >= 4 for every divisor q <= m (all q <= sqrt(L/ln L)): not NP1-home
+[ok] [C] m=68: D_q >= 4 for every q <= m (not only divisors), for S and T: not NP1-home
+[ok] [C] m=68: D_m = 4 and D_q = 6 for q < m (S)
+[ok] [C] m=68: D_m = 4 and D_q = 6 for q < m (T)
 [ok] [C] m=68: D_1 = 6 (counts (L-3,3), not (L-1,1))
+[ok] [C] m=71: |S| = |T| = L = 6m = 426 >= 400
+[ok] [C] m=71: S and T primitive (hence in C_506 at h=L, i.e. H_10)
+[ok] [C] m=71: [S] != [T]
+[ok] [C] m=71: both are A^(L-3) C^3 (letter counts identical)
+[ok] [C] m=71: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V (multiplicity reading)
+[ok] [C] m=71: no unique 9-mer in S or T (min count 3 >= 2): not A_dag
+[ok] [C] m=71: exactly 9 junction 9-mer types of count 3 in S and in T
+[ok] [C] m=71: A^9 occurs L-27 = 399 times in S and in T
+[ok] [C] m=71: G-count 0 < ceil(L/8): not H_ACAG^bal
+[ok] [C] m=71: D_q >= 4 for every q <= m (not only divisors), for S and T: not NP1-home
+[ok] [C] m=71: D_m = 4 and D_q = 6 for q < m (S)
+[ok] [C] m=71: D_m = 4 and D_q = 6 for q < m (T)
+[ok] [C] m=71: D_1 = 6 (counts (L-3,3), not (L-1,1))
 [ok] [C] m=100: |S| = |T| = L = 6m = 600 >= 400
 [ok] [C] m=100: S and T primitive (hence in C_506 at h=L, i.e. H_10)
 [ok] [C] m=100: [S] != [T]
 [ok] [C] m=100: both are A^(L-3) C^3 (letter counts identical)
-[ok] [C] m=100: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V
-[ok] [C] m=100: no unique 9-mer (min count 3 >= 2): not A_dag
-[ok] [C] m=100: exactly 9 junction 9-mer types of count 3
+[ok] [C] m=100: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V (multiplicity reading)
+[ok] [C] m=100: no unique 9-mer in S or T (min count 3 >= 2): not A_dag
+[ok] [C] m=100: exactly 9 junction 9-mer types of count 3 in S and in T
+[ok] [C] m=100: A^9 occurs L-27 = 573 times in S and in T
 [ok] [C] m=100: G-count 0 < ceil(L/8): not H_ACAG^bal
-[ok] [C] m=100: D_q >= 4 for every divisor q <= m (all q <= sqrt(L/ln L)): not NP1-home
+[ok] [C] m=100: D_q >= 4 for every q <= m (not only divisors), for S and T: not NP1-home
+[ok] [C] m=100: D_m = 4 and D_q = 6 for q < m (S)
+[ok] [C] m=100: D_m = 4 and D_q = 6 for q < m (T)
 [ok] [C] m=100: D_1 = 6 (counts (L-3,3), not (L-1,1))
 [ok] [C] m=200: |S| = |T| = L = 6m = 1200 >= 400
 [ok] [C] m=200: S and T primitive (hence in C_506 at h=L, i.e. H_10)
 [ok] [C] m=200: [S] != [T]
 [ok] [C] m=200: both are A^(L-3) C^3 (letter counts identical)
-[ok] [C] m=200: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V
-[ok] [C] m=200: no unique 9-mer (min count 3 >= 2): not A_dag
-[ok] [C] m=200: exactly 9 junction 9-mer types of count 3
+[ok] [C] m=200: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V (multiplicity reading)
+[ok] [C] m=200: no unique 9-mer in S or T (min count 3 >= 2): not A_dag
+[ok] [C] m=200: exactly 9 junction 9-mer types of count 3 in S and in T
+[ok] [C] m=200: A^9 occurs L-27 = 1173 times in S and in T
 [ok] [C] m=200: G-count 0 < ceil(L/8): not H_ACAG^bal
-[ok] [C] m=200: D_q >= 4 for every divisor q <= m (all q <= sqrt(L/ln L)): not NP1-home
+[ok] [C] m=200: D_q >= 4 for every q <= m (not only divisors), for S and T: not NP1-home
+[ok] [C] m=200: D_m = 4 and D_q = 6 for q < m (S)
+[ok] [C] m=200: D_m = 4 and D_q = 6 for q < m (T)
 [ok] [C] m=200: D_1 = 6 (counts (L-3,3), not (L-1,1))
-[ok] [C] e^5 < 402 (exact partial sum; tail positive), so ln L > 5 for L >= 402
+[ok] [C] m=334: |S| = |T| = L = 6m = 2004 >= 400
+[ok] [C] m=334: S and T primitive (hence in C_506 at h=L, i.e. H_10)
+[ok] [C] m=334: [S] != [T]
+[ok] [C] m=334: both are A^(L-3) C^3 (letter counts identical)
+[ok] [C] m=334: R1mult fails at A^8 (non-loop out-multiplicity 3): not H_R1, not H_V (multiplicity reading)
+[ok] [C] m=334: no unique 9-mer in S or T (min count 3 >= 2): not A_dag
+[ok] [C] m=334: exactly 9 junction 9-mer types of count 3 in S and in T
+[ok] [C] m=334: A^9 occurs L-27 = 1977 times in S and in T
+[ok] [C] m=334: G-count 0 < ceil(L/8): not H_ACAG^bal
+[ok] [C] m=334: D_q >= 4 for every q <= m (not only divisors), for S and T: not NP1-home
+[ok] [C] m=334: D_m = 4 and D_q = 6 for q < m (S)
+[ok] [C] m=334: D_m = 4 and D_q = 6 for q < m (T)
+[ok] [C] m=334: D_1 = 6 (counts (L-3,3), not (L-1,1))
+[ok] [C] e^5 < 402 certified by a partial sum plus a geometric tail bound, so ln L > 5 for L >= 402
+[ok] [C] e^7 > 402 (positive partial sum), so ln L < 7
 [ok] [C] q^2 < L/5 = 6m/5 <= m^2, so q <= sqrt(L/lnL) implies q < m (exact)
 [ok] [D] m=9: cyclic window multisets agree for every k = 1..3m = 27
 [ok] [D] m=9: window multisets differ at k = 3m+1 = 28 (sharp)
@@ -578,20 +689,48 @@ Recorded output 2026-12-13:
 [ok] [D] m=67: cyclic window multisets agree for every k = 1..3m = 201
 [ok] [D] m=67: window multisets differ at k = 3m+1 = 202 (sharp)
 [ok] [D] m=67: differ at k = L (full rotation content)
+[ok] [D] m=9: at k=3m+1 exactly one window contains three C's, with offsets {0, 2m, 3m}
+[ok] [D] m=9: the reversed pattern {0, m, 3m} is not a window, so W_k(S_m) is not reflection-palindromic at k=3m+1
+[ok] [D] m=67: at k=3m+1 exactly one window contains three C's, with offsets {0, 2m, 3m}
+[ok] [D] m=67: the reversed pattern {0, m, 3m} is not a window, so W_k(S_m) is not reflection-palindromic at k=3m+1
+[ok] [D] m=334: at k=3m+1 exactly one window contains three C's, with offsets {0, 2m, 3m}
+[ok] [D] m=334: the reversed pattern {0, m, 3m} is not a window, so W_k(S_m) is not reflection-palindromic at k=3m+1
+[ok] [D] m=1000: at k=3m+1 exactly one window contains three C's, with offsets {0, 2m, 3m}
+[ok] [D] m=1000: the reversed pattern {0, m, 3m} is not a window, so W_k(S_m) is not reflection-palindromic at k=3m+1
+[ok] [D] m=334: window multisets differ at k = 3m+1 = 1003 (sharp)
+[ok] [D] m=334: W_k(S) is not reflection-palindromic at k = 3m+1
 [ok] [E] m=67 k=1: W_k(S) is reflection-palindromic, so W_k(T) = W_k(S)
 [ok] [E] m=67 k=50: W_k(S) is reflection-palindromic, so W_k(T) = W_k(S)
 [ok] [E] m=67 k=100: W_k(S) is reflection-palindromic, so W_k(T) = W_k(S)
 [ok] [E] m=67 k=201: W_k(S) is reflection-palindromic, so W_k(T) = W_k(S)
+[ok] [E] Lemma B1 statement: exhaustive binary words L<=10, every k-window at most two C's => W_k reflection-palindromic (no counterexample)
+[ok] [E] Lemma B1 |A|=1 count: X=CACAAA k=1: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CACAAA k=2: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CACAAA k=3: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CACAAA k=4: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CACAAA k=5: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CACAAA k=6: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=ACCACA k=1: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=ACCACA k=2: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=ACCACA k=3: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CCAAAA k=1: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CCAAAA k=2: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CCAAAA k=3: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CCAAAA k=4: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CCAAAA k=5: mu(a) = n_C - T2(a) for every a
+[ok] [E] Lemma B1 |A|=1 count: X=CCAAAA k=6: mu(a) = n_C - T2(a) for every a
 [ok] [F] (C,C,C) at asymmetric offsets (0, m, 4m) separates the pair: 1 vs 0
 [ok] [F] AP offsets (0, t, 2t), t=67: triple profile agrees
 [ok] [F] AP offsets (0, t, 2t), t=134: triple profile agrees
 [ok] [F] AP offsets (0, t, 2t), t=201: triple profile agrees
 [ok] [F] AP offsets (0, t, 2t), t=150: triple profile agrees
-[ok] [G] AP triple profile is reversal-palindromic when 3t = 0 mod L (offset set symmetric)
-[ok] [G] and it can fail when 3t != 0 mod L (offset set asymmetric): AP symmetry is not automatic
+[ok] [G] AP triple profile is reversal-palindromic when 3t = 0 or 2t = 0 mod L (offset set symmetric)
+[ok] [G] and it can fail when 3t != 0 and 2t != 0 mod L (offset set asymmetric): AP symmetry is not automatic
+[ok] [G] the t = L/2 case (2t = 0, 3t != 0 mod L) is reversal-invariant
+[ok] [G] H_10 \ VC = (RES \ H_R1) u ((SUPERLIN \ COVER) \ (A_dag u H_R1)) u (NP1-home \ VC) for all 32 membership patterns
 [ok] [H] 4^(3m+1) = 4^202 > 14000 L^2 (u+ln L) budget (exact integers)
 [ok] [H] 4^9 <= 14000 L^2 u at L = 402, u = 3 (the (I-FE) order fits the yardstick budget)
-OK: all x10-wholeread checks passed (88 checks)
+OK: all x10-wholeread checks passed (176 checks)
 ```
 
 The computations are evidence for the finite instances; the all-parameter
@@ -611,20 +750,22 @@ Section 1.
   `q_{rev S} = q_S o rev` exactly, so every reversal-invariant branch is
   `(P-complete)`-impossible on any home class containing a chiral pair
   (Lemma A2). Theorem B: for every `m >= 67` an explicit pair
-  `S_m = C A^m C A^{3m} C A^{2m}`, `T_m = C A^{2m} C A^m C A^{3m}` at `L = 6m`
-  in `H_10`, in distinct rotation classes, both outside `VC u NP1-home`
-  (hence in an open piece), whose cyclic `k`-window multisets agree for all
-  `k <= L/2` and differ at `L/2 + 1`. Corollary B3: no branch deciding from the
-  exact `k`-mer spectrum for `k <= L/2` is `(P-complete)` on `H_10`. Theorem C: the
-  pair *is* separated by an explicit `O(nL)` asymmetric long-range statistic,
-  so this is not a general lower bound. Goal A and Goal B are **not**
-  achieved; no general word-RAM lower bound is claimed.
+  `S_m = C A^{m-1} C A^{3m-1} C A^{2m-1}`,
+  `T_m = C A^{m-1} C A^{2m-1} C A^{3m-1}` (cyclic from the `C` at `2m`) at
+  `L = 6m` in `H_10`, in distinct rotation classes, both outside
+  `VC u NP1-home` (hence in an open piece), whose cyclic `k`-window multisets
+  agree for all `k <= L/2` and differ at `L/2 + 1`. Corollary B3: no branch
+  deciding from the exact `k`-mer spectrum for `k <= L/2` is `(P-complete)` on
+  `H_10`. Theorem C: the pair *is* separated by an explicit `O(nL)` asymmetric
+  long-range statistic, so this is not a general lower bound. Goal A and
+  Goal B are **not** achieved; no general word-RAM lower bound is claimed.
 - **Epistemic class.** Analytical research note with exact finite
-  verification. Theorems A, B1, B2, C, Lemmas A2, A3, B0, B1, 2.1, 2.2 are
-  proved here; the imports of Section 1 are used at their audited scopes only
-  (the unaudited `x10-superlin` pair is context, re-derived). Finite checks (88)
-  are exact computations, evidence for the listed instances only. No Lean
-  result.
+  verification, independently audited (PASS with repairs R-1 to R-14 at
+  `44a200c8`) and repaired accordingly. Theorems A, B1, B2, C, Lemmas A2, A3,
+  B0, B1, 2.1, 2.2 are proved here after the repairs; the imports of Section 1
+  are used at their audited scopes only (the `x10-superlin` pair is context,
+  independently audited and re-derived). Finite checks (176) are exact
+  computations, evidence for the listed instances only. No Lean result.
 - **Assumptions.** The #506 scope lock; exactly `eps = 1/20`; the `B = L`
   slice (`h = L`) where the piece decomposition is quoted; single-strand
   oriented uniform-start common-length reads; Definitions P/V and `N*` as in
@@ -633,24 +774,28 @@ Section 1.
   sources in Section 1.
 - **Failed approaches.** "Unrotated reversal" (the correct identity is with
   `rev y`, not the rotated `y_0 y_{L-1}...`: caught by the verifier). AP triple
-  correlations (reversal-invariant when `3t = 0 mod L`, and observed to agree
-  on the family at other tested `t`: no orientation). `k`-mer profiles (mirror
-  depth `L/2`; complete profile beyond costs `Omega(4^k)`). Pure lag statistics
-  (already blocked by Theorem O at the same pair). Spectrum-based decoders
-  (blocked by [x10-np1-506.md](x10-np1-506.md) at its own instance, and here by
-  the stronger window equality).
-- **Recommended next packet.** (i) Independent audit of this note. (ii) The
-  C-position histogram decoder on the family, with a full `(P-complete)` proof
-  at an explicit constant (the first concrete whole-read decoder candidate that
-  is orientation-sensitive and long-range and `O(nL)`, not proved here).
-  (iii) Extend Theorem B to other low-complexity families (e.g. `A^{L-s} C^s`
-  with `s >= 4`, or words with two rare letters) and decide whether the mirror
-  depth is always `L/2`. (iv) A spectrum-based or paired statistic beyond span
-  `L/2` with an `O(nL)` (not `O(nL log L)`) evaluation.
-- **Branch and commit.** Branch `research/506-s50-x10whole-20261213`, based on
-  `origin/optimal-noisy` at `b566b9dc`, with
+  correlations (reversal-invariant when `3t = 0` or `2t = 0 mod L`, and
+  observed to agree on the family at other tested `t`: no orientation).
+  `k`-mer profiles (mirror depth `L/2`; complete profile beyond costs
+  `Omega(4^k)`). Reversal-invariant lag statistics (blocked by Theorem O at
+  the same pair in its repaired scope; ordered lag counts are not blocked).
+  Spectrum-based decoders (blocked by [x10-np1-506.md](x10-np1-506.md) at its
+  own instance, and here by the stronger window equality).
+- **Recommended next packet.** (i) A re-audit of this repaired note at the new
+  commit. (ii) The C-position histogram decoder on the family, with a full
+  `(P-complete)` proof at an explicit constant (the first concrete whole-read
+  decoder candidate that is orientation-sensitive and long-range and `O(nL)`,
+  not proved here). (iii) Extend Theorem B to other low-complexity families
+  (e.g. `A^{L-s} C^s` with `s >= 4`, or words with two rare letters) and decide
+  whether the mirror depth is always `L/2`. (iv) A spectrum-based or paired
+  statistic beyond span `L/2` with an `O(nL)` (not `O(nL log L)`) evaluation.
+- **Branch and commit.** Branch `research/506-s50-wholefix-20261213`, based on
+  `origin/research/506-s50-x10whole-20261213` (`c7d88ec3`) with
+  `origin/optimal-noisy` (`43f4c811`) merged (signed); the x10whole branch was
+  itself based on `origin/optimal-noisy` at `b566b9dc` with
   `origin/research/506-s50-x10sup-20261213` (`876f1e6a`) and
   `origin/research/506-s50-x10np1-20261212` (`e0016114`) merged first (two
-  signed merge commits). This note and `verify_506_x10_wholeread_decoder.py`
-  are the only files added by the packet; signed commits; no merge into
-  `main`; no GitHub post.
+  signed merge commits). The audit applied here is at `44a200c8`
+  (`origin/research/506-s50-wholeaudit-20261213`). This note and
+  `verify_506_x10_wholeread_decoder.py` are the only files changed by the
+  packet; signed commits; no merge into `main`; no GitHub post.
