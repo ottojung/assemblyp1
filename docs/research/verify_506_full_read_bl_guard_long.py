@@ -218,6 +218,10 @@ def main():
        "[E] V-W (L<=17) mean exponent >= (u+6)ln2 for u>=3")
     ok(Fraction(139, 225) == Fraction(27, 50) + Fraction(2, 3) * Fraction(7, 60),
        "[E] mean Bernstein denominator <= (139/225)L (delta<=7/60)")
+    ok(Fraction(22, 5) + Fraction(2, 3) * Fraction(49, 1800) > Fraction(441, 100),
+       "[E] R-1: with centred range 2L^2 the denominator bound 441L^3/100 fails at eta=49/1800")
+    ok(Fraction(22, 5) + Fraction(1, 3) * Fraction(49, 1800) <= Fraction(441, 100),
+       "[E] R-1: with the true centred range L^2 the denominator bound 441L^3/100 holds")
 
     print("== [F] KEY-long finite instances: pairing, divisibility, periodic ==")
     for L in range(2, 201):

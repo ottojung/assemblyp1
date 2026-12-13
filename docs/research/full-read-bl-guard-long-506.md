@@ -208,7 +208,7 @@ This is the correct conditional form of guard2 Lemma 3.1(4): the unconditional b
 
 *Moreover, if `(V)` accepts some `g` and `E_V(eta)` holds with `tau_V <= eta`, then `(196/225) D(S) <= 8 eta`.*
 
-*Proof.* Write `Var_hat_a = S2_a - (Xbar_a-mu_a)^2` with `S2_a = (1/n) sum_i (X_{i,a}-mu_a)^2`, `mu_a = E X_a`. Then `|Var_hat_a - Var(X_a)| > eta` implies `|S2_a - Var(X_a)| > eta/2` or `(Xbar_a-mu_a)^2 > eta/2`. Bernstein denominators: for `S2_a`, `Var((X_a-mu_a)^2) <= mu4 <= (11/5)L^3` (Lemma MU4cond) and centred range `<= 2L^2`, deviation `eta/2`, denominator `<= 441 L^3/100` provided `eta <= 49/1800` (both regimes: `eta0 <= 49/1800` since `L/h <= 1/2`; `etaW <= 1/8000`); for the mean, `Var(X_a) <= 27L/100` (Lemma CV_cond), range `<= L`, deviation `delta = sqrt(eta/2) <= 7/60`, denominator `<= (139/225)L` (verifier [E]). Exponents: `S2` exponent `>= 25 n eta^2/(441 L^3)`; mean exponent `>= 225 n eta/(278 L)`. In the KEY regime `eta0^2 = (49/900)^2 L^2/h^2` and `n >= 2^200 h^4 u/(52500L)` give `S2` exponent `>= C 2^200 u` with `C = 100*2401/(810000*441*52500)` (using `h^2/L^2 >= 4`) and mean exponent `>= C' 2^200 u` with `C' = 32*49/(1112*52500)` (using `h^3/L >= 8L^2 >= 32`); in the W regime `etaW^2 = 1/(64000000 L)` (verifier [E]: `etaW = (49/900) D_w` with `D_w = (225/196)/(500 sqrt L)`, and `(49/900)^2 (225/196)^2 /250000 = 1/64000000`), `n >= 2^200 * 16 L^3 u/52500` (from `h >= 2L`), `L <= 17`, giving the coefficients checked in verifier [E]. In all cases both exponents are `>= (u+6) ln 2` for `u >= 3` (verifier [E]: value at `u=3` plus positive slope `C 2^200 >= 7/10`). Per letter failure `<= 2e^{-(u+6)ln2} + 2e^{-(u+6)ln2} = 4*2^{-(u+6)}`; union over 4 letters `<= 16*2^{-(u+6)} = 2^{-(u+2)}`. Threshold comparison: `tau_V^2 = 1.8 L^3 (u+2)/n <= 157500 L^4/(2^200 h^4)` (using `(u+2)/u <= 5/3`); squared ratios `tau_V^2/eta0^2 <= 157500*(900/49)^2/(4*2^200) < 1` and, for `L <= 17`, `tau_V^2/etaW^2 <= 157500*64000000*17/(16*2^200) < 1` (verifier [E]). Sum contradiction: `(V)` acceptance gives `Var_S(X_a) <= V_a(g) + tau_V` for all `a`; with `E_V(eta)`, `Var_S(X_a) <= V_a(g) + tau_V + eta`; summing over `a` and using `sum_a V_a(g) = 29L/300` (independent of `g`) and Proposition 1.2 (`sum_a Var_S(X_a) = 29L/300 + (196/225)D(S)`) gives `(196/225)D(S) <= 4(tau_V+eta) <= 8 eta`. `[]`
+*Proof.* Write `Var_hat_a = S2_a - (Xbar_a-mu_a)^2` with `S2_a = (1/n) sum_i (X_{i,a}-mu_a)^2`, `mu_a = E X_a`. Then `|Var_hat_a - Var(X_a)| > eta` implies `|S2_a - Var(X_a)| > eta/2` or `(Xbar_a-mu_a)^2 > eta/2`. Bernstein denominators: for `S2_a`, `Var((X_a-mu_a)^2) <= mu4 <= (11/5)L^3` (Lemma MU4cond) and centred range `<= L^2` (as `0 <= X_a, mu_a <= L`; with the earlier `2L^2` the `441 L^3/100` denominator would fail exactly at the boundary `eta = 49/1800`, verifier [E]), deviation `eta/2`, denominator `<= 441 L^3/100` provided `eta <= 49/1800` (both regimes: `eta0 <= 49/1800` since `L/h <= 1/2`; `etaW <= 1/8000`); for the mean, `Var(X_a) <= 27L/100` (Lemma CV_cond), range `<= L`, deviation `delta = sqrt(eta/2) <= 7/60`, denominator `<= (139/225)L` (verifier [E]). Exponents: `S2` exponent `>= 25 n eta^2/(441 L^3)`; mean exponent `>= 225 n eta/(278 L)`. In the KEY regime `eta0^2 = (49/900)^2 L^2/h^2` and `n >= 2^200 h^4 u/(52500L)` give `S2` exponent `>= C 2^200 u` with `C = 100*2401/(810000*441*52500)` (using `h^2/L^2 >= 4`) and mean exponent `>= C' 2^200 u` with `C' = 32*49/(1112*52500)` (using `h^3/L >= 8L^2 >= 32`); in the W regime `etaW^2 = 1/(64000000 L)` (verifier [E]: `etaW = (49/900) D_w` with `D_w = (225/196)/(500 sqrt L)`, and `(49/900)^2 (225/196)^2 /250000 = 1/64000000`), `n >= 2^200 * 16 L^3 u/52500` (from `h >= 2L`), `L <= 17`, giving the coefficients checked in verifier [E]. In all cases both exponents are `>= (u+6) ln 2` for `u >= 3` (verifier [E]: value at `u=3` plus positive slope `C 2^200 >= 7/10`). Per letter failure `<= 2e^{-(u+6)ln2} + 2e^{-(u+6)ln2} = 4*2^{-(u+6)}`; union over 4 letters `<= 16*2^{-(u+6)} = 2^{-(u+2)}`. Threshold comparison: `tau_V^2 = 1.8 L^3 (u+2)/n <= 157500 L^4/(2^200 h^4)` (using `(u+2)/u <= 5/3`); squared ratios `tau_V^2/eta0^2 <= 157500*(900/49)^2/(4*2^200) < 1` and, for `L <= 17`, `tau_V^2/etaW^2 <= 157500*64000000*17/(16*2^200) < 1` (verifier [E]). Sum contradiction: `(V)` acceptance gives `Var_S(X_a) <= V_a(g) + tau_V` for all `a`; with `E_V(eta)`, `Var_S(X_a) <= V_a(g) + tau_V + eta`; summing over `a` and using `sum_a V_a(g) = 29L/300` (independent of `g`) and Proposition 1.2 (`sum_a Var_S(X_a) = 29L/300 + (196/225)D(S)`) gives `(196/225)D(S) <= 4(tau_V+eta) <= 8 eta`. `[]`
 
 Applications: in case (VK), `D(S) >= L/h` gives `(196/225)D(S) >= (196/225)(L/h) = 16 eta0 > 8 eta0`, contradiction. In case (QW) at `L <= 17`, `D(S) >= D_w` gives `(196/225)D(S) >= (196/225)D_w = 16 etaW > 8 etaW`, contradiction.
 
@@ -318,6 +318,8 @@ Recorded output 2026-12-13:
 [ok] [E] V-W (L<=17) S2 exponent >= (u+6)ln2 for u>=3
 [ok] [E] V-W (L<=17) mean exponent >= (u+6)ln2 for u>=3
 [ok] [E] mean Bernstein denominator <= (139/225)L (delta<=7/60)
+[ok] [E] R-1: with centred range 2L^2 the denominator bound 441L^3/100 fails at eta=49/1800
+[ok] [E] R-1: with the true centred range L^2 the denominator bound 441L^3/100 holds
 == [F] KEY-long finite instances: pairing, divisibility, periodic ==
 [ok] [F] pairing identity sum (L-t)u_t = (L/2) sum u_t for symmetric u_t=t(L-t), L=2..200
 [ok] [F] order-1 equality => L1 | c_a(g) (grid L<=80)
@@ -351,7 +353,7 @@ Recorded output 2026-12-13:
 [ok] [H] tag mechanism 5*2^205 <= 2^208
 [ok] [H] 125*2^208 < 2^4148 (composition budget)
 [ok] [H] slice constants 3*10^13 < 2^205
-OK: all guard-long checks passed (65 assertions)
+OK: all guard-long checks passed (67 assertions)
 ```
 
 The computations are evidence for the finite instances and exact constants in the listed ranges; the all-parameter statements are the propositions of Sections 3–8.
@@ -364,6 +366,12 @@ The computations are evidence for the finite instances and exact constants in th
 - **The `(Q)` threshold alone is insufficient in case (VK) for large `h`.** `Wlet >= lambda^2 L/h` can be far below `1/(500 sqrt L)` when `h >> L^{3/2}`; case (VK) is therefore separated by the `(V)` sum-of-margins event, whose exponent scales like `h^2/L^2` and closes uniformly. At `L <= 17` case (QW) is likewise separated by `(V)` (finite-`L` event) instead of `(Q)`, avoiding any small-`L` scope question for guard4's `(Q)` machinery.
 - **Sample splitting with the weak guard is not needed** for the strong form in this packet (it remains a valid fallback for single-candidate composites on `(L,2L)`, repair Proposition SP, but `Psi_long` proves the strong form directly for all `h > L`, modulo the imports above).
 - **Milestone 2 is not complete.** `X10'` still needs its decoder half; `X6'`–`X9'` verified forms and `(P-sound)` clauses remain as in composition3 Sec. 6.4 except for the tag/`F12` guard halves noted in Section 7.4. No lower bound is claimed. Exactly `eps = 1/20`.
+
+## 11. Audit repair log
+
+This note was independently audited in [full-read-bl-guard-long-audit-506.md](full-read-bl-guard-long-audit-506.md) (PASS with repairs R-1, R-2, R-3 and verifier items V-1, V-2; no FAIL). The repairs are applied in separate commits, each citing its audit item.
+
+- **R-1 (audit Section 4).** The centred range of `(X_a-mu_a)^2` is `L^2`, not `2L^2`, since `(X_a-mu_a)^2 in [0, L^2]` for `0 <= X_a, mu_a <= L`. With `2L^2` the claimed Bernstein denominator `441L^3/100` fails at the boundary `eta = 49/1800` (the `h = 2L` case); with `L^2` it holds. No exponent or final constant changes. Applied in the commit that adds this line (note Section 7.2, verifier [E]).
 
 ## Ledger
 
