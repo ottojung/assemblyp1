@@ -724,6 +724,85 @@ theorem hInv_ne_levelFifteen :
   intro h
   exact S16_not_hInv (h.2 ⟨S16_primitive, S16_windowsDistinct⟩)
 
+/-! ## The exact level-14 characterisation (Theorem H14)
+
+`docs/research/x10-decoder-half-506.md` Theorem H14 states the equality
+`H_inv = H^(14)`, i.e. `HInv ↔ H10 ∧ WindowsDistinct 14`.  The forward
+direction is `hInv_imp_windows14Distinct` above; the converse is proved
+here.  This is *not* the refuted level-15 statement: `0^15 1` has pairwise
+distinct `15`-windows but not pairwise distinct `14`-windows. -/
+
+/-- A positive `k`-count has a cyclic window occurrence. -/
+theorem window_exists_of_pos {L : ℕ} (hL : 0 < L) (k : ℕ) (S : Fin L → DNA)
+    {w : Fin k → DNA} (hw : 0 < D hL k S w) : ∃ r : Fin L, window (L := k) hL S r = w := by
+  unfold D specCount at hw
+  obtain ⟨r, hr⟩ := Finset.card_pos.mp hw
+  exact ⟨r, (Finset.mem_filter.mp hr).2⟩
+
+/-- If the `k`-windows are pairwise distinct, every occurring `k`-mer occurs
+exactly once. -/
+theorem D_eq_one_of_windowsDistinct {L : ℕ} (hL : 0 < L) {k : ℕ} {S : Fin L → DNA}
+    (hd : WindowsDistinct hL k S) {w : Fin k → DNA} (hw : 0 < D hL k S w) :
+    D hL k S w = 1 := by
+  obtain ⟨r, hr⟩ := window_exists_of_pos hL k S hw
+  have hset : Finset.univ.filter (fun r' : Fin L => window (L := k) hL S r' = w) = {r} := by
+    ext r'
+    rw [Finset.mem_filter, Finset.mem_singleton]
+    constructor
+    · rintro ⟨-, hr'⟩
+      exact hd (hr'.trans hr.symm)
+    · intro h
+      subst h
+      exact ⟨Finset.mem_univ _, hr⟩
+  unfold D specCount
+  rw [hset]
+  simp
+
+/-- Pairwise distinct `14`-windows force the `14 -> 15` successor map: an
+occurring `14`-mer occurs once, so it has exactly one positive successor. -/
+theorem forced_of_windows14Distinct {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
+    (hd : WindowsDistinct hL 14 S) : Forced hL S := by
+  intro e he
+  obtain ⟨r, hr⟩ := window_exists_of_pos hL 14 S he
+  refine Finset.card_eq_one.mpr ⟨cyc hL S (r.val + 14), ?_⟩
+  ext z
+  rw [Finset.mem_singleton]
+  constructor
+  · intro hz
+    have hzpos : 0 < D hL 15 S (extend e z) := (Finset.mem_filter.mp hz).2
+    obtain ⟨r', hr'⟩ := window_exists_of_pos hL 15 S hzpos
+    have hpre : window (L := 14) hL S r' = window (L := 14) hL S r := by
+      have h : window (L := 14) hL S r' = e := by
+        have hw : (fun i : Fin 14 => window (L := 15) hL S r' i.castSucc) =
+            (fun i : Fin 14 => extend e z i.castSucc) := by
+          rw [hr']
+        rwa [window15_prefix, extend_prefix] at hw
+      exact h.trans hr.symm
+    have hrr' : r' = r := hd hpre
+    have hlast := congrFun hr' (Fin.last 14)
+    rw [window15_eq_extend, extend_last, hrr'] at hlast
+    exact hlast.symm
+  · intro hz
+    rw [hz]
+    have hmem := succSet_window14 hL S r
+    rw [hr] at hmem
+    exact hmem
+
+/-- The converse of `hInv_imp_windows14Distinct`: on `H_10`, pairwise
+distinct `14`-windows give `H_inv` (forcedness by `forced_of_windows14Distinct`,
+single cycle by `forced_singleCycle`). -/
+theorem hInv_of_windows14Distinct {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
+    (h10 : H10 S) (hd : WindowsDistinct hL 14 S) : HInv hL S := by
+  have hF := forced_of_windows14Distinct hL hd
+  exact ⟨h10, hF, forced_singleCycle hL h10 hF⟩
+
+/-- **Theorem H14**: `H_inv` is exactly `H_10` together with pairwise
+distinct cyclic `14`-windows. -/
+theorem HInv_iff_windows14 {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) :
+    HInv hL S ↔ H10 S ∧ WindowsDistinct hL 14 S :=
+  ⟨fun hS => ⟨hS.1, hInv_imp_windows14Distinct hL hS⟩,
+    fun h => hInv_of_windows14Distinct hL h.1 h.2⟩
+
 end
 
 end AssemblyP1.X10K14Inversion
