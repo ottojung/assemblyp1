@@ -18,6 +18,9 @@ Checks
   [F] the selector arithmetic for the five-branch slice composition;
   [G] the length-54 witness of the k14 note: k* = 14, HInv, R1mult fails,
       and every unique 9-mer has anchor weight W <= 1/20.
+
+Run with no argument for all checks; `--labels L` prints one line per
+primitive binary word of length L with its census labels.
 """
 from collections import Counter, defaultdict
 from fractions import Fraction
@@ -284,7 +287,28 @@ def part_G():
           worst <= Fraction(1, 20), f"max W = {worst}")
 
 
+def dump_labels(L):
+    """Print one line per primitive binary word of length L with its labels."""
+    for t in product((0, 1), repeat=L):
+        if not primitive(t):
+            continue
+        k, lvl, hi, h15, r1 = classify(t)
+        branch = ("out16" if k <= 13 else "out_inv" if k == 14
+                  else "out_inv16" if k == 15 else "T16-or-other")
+        print("".join(str(x) for x in t), f"k*={k}",
+              "lvl15" if lvl else "-", "HInv" if hi else "-",
+              "R1" if r1 else "-", branch)
+
+
 if __name__ == "__main__":
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "--labels":
+        try:
+            dump_labels(int(sys.argv[2]))
+        except BrokenPipeError:
+            import os
+            os._exit(0)
+        raise SystemExit(0)
     part_A()
     part_B()
     census()

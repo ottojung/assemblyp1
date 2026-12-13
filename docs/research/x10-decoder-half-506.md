@@ -525,7 +525,9 @@ reading), and the census [D] at `L = 17` finds `272` binary words with
 
 `python3 docs/research/verify_506_x10_decoder_half.py` (standard library
 and `fractions.Fraction` only; exact integer/`Fraction` arithmetic; no
-randomness; no floating point in any decision; about one minute). It checks:
+randomness; no floating point in any decision; about one to two minutes).
+`--labels L` prints one line per primitive binary word of length `L` with
+its census labels. It checks:
 
 * [A] the exact `ln 2` bracket `(69/100, 7/10)` by the `atanh(1/3)` series
   with geometric tail, and `4 ln 2 > 2`;
