@@ -490,7 +490,9 @@ hence same `Pk` and gap case), `ρS ∈ C_506`, and the renamed reads
 it returns a verified rotation of `ρS` with probability
 `>= 1 - 2^{-(u+3)}` at `n >= N_A(L,u+3) = N_ext(L,u)`. Renaming back
 by `ρ` (Lemma 3.1 applied to the candidate word) gives a rotation of
-`S`, and `check_c3ext` accepts by construction. `[]`
+`S`, and `check_c3ext` accepts by construction. In the combined branch
+`out_c3ext`, earlier variants are charged separately in Theorem C's
+completeness proof; the transfer above is for the single `ρ` run. `[]`
 
 **Theorem C (combined branch).** *Stated in Section 0.1.*
 
@@ -498,9 +500,27 @@ by `ρ` (Lemma 3.1 applied to the candidate word) gives a rotation of
 `ρ = id` if `S` is `A`-else, else `ρ = π_b` for its letter `b`
 (Lemma 3.3, Theorem B). By imported Theorems 6.1/6.2 at exponent
 `u+3` (for `H_S ∪ H_A`) or Theorem A (for `R_collapse`), the designated
-variant succeeds with probability `>= 1 - 2^{-(u+3)} >= 1 - 2^-u` at
-`n >= N_ext(L,u)`, and emits before any later variant can interfere
-(first-verified order). Scale: `ln_hi L <= ln L + 1` (imported), so
+variant succeeds with probability `>= 1 - 2^{-(u+3)}` at
+`n >= N_ext(L,u)`, and later variants cannot interfere (the procedure
+stops at the first verified output).
+
+Earlier variants can emit first, so add the interference term. If
+`ρ = id` there is none. If `ρ = π_b`, an earlier variant
+`ρ' in {id, π_G}` emits only a `check_c3`/`check_coll`-accepted output,
+which requires `D(g) = Dhat` for an `A`-else `g` (Definition V).
+On `ρ'`'s front-end event `E_FE(ρ')` (`Dhat = D(ρ'S)`, failure
+`<= 2^{-(u+5)}` at this scale since
+`2·10^5(u+3+ln L) >= 14000(u+5+ln L)`, Section 5), `Dhat` is the
+spectrum of the renamed truth `ρ'S`. Every earlier `ρ'` leaves a
+designated `π_b` truth non-`A`-else: `id` does; and for `b = T`
+(`b = G` has `π_G` designated, so only `id` is earlier) `π_G` fixes both
+letters of a `{C,T}` word. A non-`A`-else truth has a letter outside
+`{A,C}`, and every `9`-window covering that position (`L >= 9`)
+contains it, so its spectrum has a non-`{A,C}`-supported `9`-mer; every
+`A`-else word's spectrum is `{A,C}`-supported. Acceptance is therefore
+impossible on `E_FE(ρ')`. Hence interference `<= 2·2^{-(u+5)}` and total
+failure `<= 2^{-(u+3)} + 2·2^{-(u+5)} = (6/32)2^-u <= 2^-u`.
+Scale: `ln_hi L <= ln L + 1` (imported), so
 `N_ext(L,u) <= 2*10^5 L(u+4+ln L) + 2 <= 8*10^5 L(u+ln L)` because
 `u+ln L >= 3` (`u >= 3`, `ln L >= ln 2 > 0.69`, verifier [B]) gives
 `8*10^5 L + 2 <= (8*10^5/3)L(u+ln L)` with room to spare
@@ -837,7 +857,9 @@ It checks:
   the Berry–Esseen integer thresholds (`3·10^26 >=
   (32·2400·2^27)²`), the voting `σ ≥ 64` constant
   `432000·4096 = 1769472000`, the cubic monotonicity form at
-  `L = 10^5`, the combined-branch budget `3/8 + 9/32 = 21/32 <= 1`,
+  `L = 10^5`, the combined-branch soundness budget
+  `3/8 + 9/32 = 21/32 <= 1` and completeness budget
+  `1/8 + 2/32 = 6/32 <= 1`,
   and the scale ratios `15000·2/10^-8 = 3·10^12`,
   `4·10^13·3·10^12 = 1.2·10^26`, `8·10^5/10^-8 = 8·10^13`;
 - [B] certified `e`/`ln` brackets (`e^9 > 6000`, `e^4 > 32`, `ln 2`
@@ -866,12 +888,12 @@ It checks:
   on sweeps at `L = 6000, 10000`, with the collapse and `R1`
   instances named in the text.
 
-Recorded output 2026-12-13 (69 checks, all passing; run time dominated
+Recorded output 2026-12-13 (70 checks, all passing; run time dominated
 by the exhaustive `L = 3` equivariance and `L = 6` classification
 blocks):
 
 ```
-OK: all x10-cand3-remainder checks passed (69 checks)
+OK: all x10-cand3-remainder checks passed (70 checks)
 ```
 
 (Full line-by-line output is reproduced by running the verifier; the
@@ -945,3 +967,4 @@ No item changes the #506 goal, the noise rate or the scope lock.
 |---|---|---|
 | R-1 | Lemma 2.2; Theorem A soundness | Added the primitivity hypothesis `S in C_506^AC` to Lemma 2.2 (its proof invokes imported Corollary 4.2 and Lemma 4.3, both stated for primitive `A`-else truths), recorded that both applications meet it, and corrected "imported Lemmas 2.3/4.3" to "imported Corollary 4.2 and Lemma 4.3". Statement repair only; no constant changes. |
 | R-2 | Theorem A | Named the invocation exponent: `out_coll` is run at exponent `u+3` (gate `N_A(L,u+3)`, front end `u+5`, peak/`F` targets `2^{-(u+5)}`), matching Section 2.2 and the use in Section 4. Wording only; both readings close numerically (verifier [A]). |
+| R-3 | Theorem C completeness; Theorem B proof | Added the earlier-variant interference paragraph (front-end support argument): an earlier variant can only emit an `A`-else `g` with `D(g) = Dhat`, but on its front-end event `Dhat` is the spectrum of the renamed truth, which is non-`{A,C}`-supported for a designated `π_b` truth; interference `<= 2·2^{-(u+5)}`, total `(6/32)2^-u <= 2^-u`. New verifier [A] check. |

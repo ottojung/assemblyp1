@@ -126,6 +126,8 @@ ok(3 * 10 ** 26 >= (32 * 2400 * 2 ** 27) ** 2,
 ok(139968 == 2 * 69984, "[A] fourth-moment bound 139968 Ls^4 = 2 * 69984 Ls^4 (connected + pairings)")
 ok(Fraction(3, 8) + Fraction(9, 32) == Fraction(21, 32) and Fraction(21, 32) <= 1,
    "[A] combined-branch soundness budget 3*(1/8) + 3*3*(1/32) = 21/32 <= 1 (units of 2^-u)")
+ok(Fraction(1, 8) + 2 * Fraction(1, 32) == Fraction(6, 32) and Fraction(6, 32) <= 1,
+   "[A] combined-branch completeness budget 2^-(u+3) + 2*2^-(u+5) = (6/32)2^-u <= 2^-u (earlier-variant interference)")
 ok(15000 * 2 * 10 ** 8 == 3 * 10 ** 12, "[A] N* ratio bound (u+3)/u <= 2 gives 15000*2/10^-8 = 3*10^12")
 ok(4 * 10 ** 13 * 3 * 10 ** 12 == 12 * 10 ** 25, "[A] C0_ext = 4*10^13 * 3*10^12 = 1.2*10^26")
 ok(8 * 10 ** 5 * 10 ** 8 == 8 * 10 ** 13, "[A] completeness constant 8*10^5/10^-8 = 8*10^13")
