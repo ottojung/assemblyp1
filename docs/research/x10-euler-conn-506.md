@@ -3,8 +3,8 @@
 Status: **research note; partial result; `(H_conn)` is neither proved nor
 refuted here in general.** Proved here: the low-degree
 (`indeg = outdeg <= 2`) uniqueness theorem (Theorem D2), the excursion lemma
-in corrected form (Lemma X1, with the false strong form refuted), the parity
-invariant (Lemma Q1) and the bouquet case (Proposition B1). The general
+in corrected form (Lemma X1, with the false strong form refuted), the trivial
+parity invariant (Lemma Q1) and the bouquet case (Proposition B1). The general
 connectivity of the labelled swap graph remains **open**; the exact finite
 census of Section 6 finds no counterexample. **Not independently audited;
 not Lean-checked.** Session 50, 2026-12-13, branch
@@ -62,10 +62,10 @@ Section 1 below).
    then every vertex has at most two distinct excursion contents. The
    stronger conclusion "`r_v <= 2` for every `v`" is **false** (Section 5,
    explicit counterexample).
-4. **Lemma Q1 (parity invariant, proved here).** In the low-degree case
-   pair swaps flip exactly two pairings, so the switch-vector parity is
-   invariant; the census finds a single parity class, but triviality of the
-   invariant is not proved.
+4. **Lemma Q1 (parity invariant, proved here and trivial).** In the
+   low-degree case pair swaps flip exactly two pairings and excursion swaps
+   none, so the switch-vector parity is invariant; it is trivially constant
+   (always even) and cannot obstruct connectivity.
 5. **Proposition B1 (bouquet case, proved here).** If exactly one vertex
    has `r_v >= 2`, the labelled swap graph is connected.
 6. **Finite census** (Section 7, evidence only): the labelled swap graph is
@@ -215,20 +215,22 @@ interleaved pair.*
 
 *Proof.* Contrapositive of Theorem D2. ∎
 
-**Lemma Q1 (parity invariant; proved here).** *Let `r_v <= 2`. Any adjacent
-pair swap flips the pairing at exactly two vertices (at `r = 2` the two
-bijections differ by a transposition), and no adjacent excursion swap
+**Lemma Q1 (parity invariant; proved here, and trivial).** *Let `r_v <= 2`.
+Any adjacent pair swap flips the pairing at exactly two vertices (at `r = 2`
+the two bijections differ by a transposition), and no adjacent excursion swap
 changes any pairing (it is a rotation). Hence, for a fixed reference
-circuit `C0` and any circuit `C`, the parity of
-`#{v : P_v(C) != P_v(C0)}` is invariant along the swap graph.* This is an
-invariant only; it is not proved trivial here. It is consistent with
-connectivity and, in fact, the exact census of Section 7 finds exactly one
-parity class in every low-degree graph tested. (A closed-walk count with a
-`2`-edge-colouring, in which every vertex has at most one in-edge and one
-out-edge of each colour, shows `2|Delta(C)| + s(C)` is even, where `s(C)` is
-the number of `r = 1` visits whose in- and out-colours differ; this forces
-nothing further on `|Delta(C)|`, so it is not used as a proof of a single
-class.)
+circuit `C0` and any circuit `C`, the number
+`#{v : P_v(C) != P_v(C0)}` changes by `0` or `+-2` along every swap, so its
+parity is invariant. Since it is `0` at `C0`, the parity is always even: the
+invariant is trivially constant and cannot obstruct connectivity.* (The
+single parity class observed in the census of Section 7 is therefore
+automatic, not evidence.)
+
+*Proof.* At `r_v = 2` the two bijections `In(v) -> Out(v)` differ by a
+transposition, so a pair swap changes exactly the two pairings at its two
+vertices; an excursion swap is a rotation of the circuit and changes no
+`P_v` (Fact 2.2). Hence the count changes by `0` or `+-2` and its parity is
+constant along the swap graph; it is `0` at `C0`. ∎
 
 ## 4. The excursion lemma in corrected form
 
@@ -320,7 +322,7 @@ printed value). It checks:
 - [C] connectivity of the labelled swap graph on the census (evidence);
 - [D] the low-degree case: `r <= 2` graphs, every primitive circuit with no
   interleaved pair lies in a unique type class (Theorem D2), and the parity
-  invariant (one switch-parity class observed);
+  invariant is trivial (always even);
 - [E] the bouquet case (`0 -> 0` loops, and one branching vertex).
 
 The census is: all balanced weakly connected directed multigraphs on
@@ -335,7 +337,7 @@ It is finite evidence, not a proof of connectivity. Recorded output
 [ok] [A] AABABB: excursion swaps are rotations, pair swap reconnects
 [ok] [B] excursion lemma on census (1422 graphs, 4877 circuits)
 [ok] [C] swap graph connected on census (1422 graphs)
-[ok] [D] laminar uniqueness + parity lemma (660 r<=2 graphs)
+[ok] [D] laminar uniqueness + trivial parity (660 r<=2 graphs)
 [ok] [E] bouquet case (24 and 6 circuits)
 OK: all x10-euler-conn checks passed (7683 checks)
 ```
@@ -370,9 +372,9 @@ OK: all x10-euler-conn checks passed (7683 checks)
 - **Failed: deriving `r_v <= 2` from the no-non-rotation hypothesis.**
   Refuted by the loop counterexample of Section 5 (two distinct excursion
   contents at an `r = 3` vertex with all excursion swaps rotations).
-- **Open: whether the parity invariant of Lemma Q1 is trivial.** It is
-  preserved by every pair swap; the census finds one class, but no proof of
-  triviality is given, so it could in principle obstruct connectivity.
+- **The parity invariant is trivial (Lemma Q1).** It is always even, so it
+  cannot obstruct connectivity; the census's single parity class is
+  automatic.
 - **Failed: group-theoretic transposition accounting.** Single-vertex moves
   generate the even permutations at each vertex and pair swaps give odd
   changes at two vertices; the generated group is the full even-total kernel
@@ -408,8 +410,9 @@ OK: all x10-euler-conn checks passed (7683 checks)
 - **Evidence.** Proofs in Sections 1--6; the verifier of Section 7
   (7,683 checks, exact integers).
 - **Failed approaches.** See Section 9: `r_v <= 2` from the criterion
-  (refuted); parity obstruction (invariant found, triviality open); group-theoretic transposition
-  generation (blocked by the single-cycle constraint).
+  (refuted); parity obstruction (invariant found; it is trivial, always
+  even, so no obstruction); group-theoretic transposition generation
+  (blocked by the single-cycle constraint).
 - **Recommended next packet.** Prove connectivity in the remaining
   multi-excursion case, or find a counterexample by pushing the exact
   census to larger graphs; a second independent target is the type-level

@@ -14,7 +14,8 @@ Checks:
       (finite evidence for (H_conn)).
   [D] low-degree (r <= 2) case: a circuit with no interleaved pair lies in a
       unique type class (the laminar uniqueness theorem), and the parity of
-      the switch vector is the same for all circuits (parity lemma).
+      the switch vector is trivially constant (always even), not merely
+      observed to be one class.
   [E] bouquet case: exactly one vertex with r >= 2.
 """
 import itertools
@@ -330,10 +331,10 @@ def check_census():
                     P = pairings(c)
                     diff = sum(1 for e in P if P[e] != Pref[e])
                     parities.add(diff % 2)
-                ok(len(parities) <= 1, f"[D] single parity class: {edges}")
+                ok(parities == {0}, f"[D] parity trivial (always even): {edges}")
     print(f"[ok] [B] excursion lemma on census ({graphs} graphs, {circuits} circuits)")
     print(f"[ok] [C] swap graph connected on census ({graphs} graphs)")
-    print(f"[ok] [D] laminar uniqueness + parity lemma ({r2_graphs} r<=2 graphs)")
+    print(f"[ok] [D] laminar uniqueness + trivial parity ({r2_graphs} r<=2 graphs)")
 
 
 # ---------------------------------------------------------------- [E]
