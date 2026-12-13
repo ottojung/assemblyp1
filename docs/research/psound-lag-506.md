@@ -44,8 +44,8 @@ benchmark).
 | # | Item | Verdict |
 |---|---|---|
 | 1 | Aggregated lag-marginal check `Psi_lag` (§2.1): completeness for every truth, soundness under an explicit noncentrality condition, `O(nL)` worst-case time for `O(1)` lags | **PROVED here** (Theorems Lag-a/Lag-b; runtime §2.4). The check is the noisy pair-count analogue of `Psi_N` at every lag of a set `K`, all 16 cells, studentised, with the length header `m <= U` |
-| 2 | Two-run family blindness (§3): `D_k(g_L) = 2 D_k(S_L)` for **every** `1 <= k <= L-1` | **PROVED here** (Lemma Blind), strengthening the merged width-9 statement to every order below `L`. Hence every statistic of the reads depending only on marginals of order `<= L-1` -- in particular every lag-`k` pair cell with `k <= L-2`, every short pattern of width `<= L-1` -- has the same law under `S_L` and `g_L`. The minimal marginal order is exactly `L` |
-| 3 | Goal (1) as specified (lag-pair check at lags `1..L-1` must reject `g_L` for every `L >= 10`) | **OBSTRUCTED** by item 2: at lags `1..L-2` there is no separation at any `n`; only the top lag `k = L-1` can separate. Conversely the top-lag `CC` cell does reject (§4): the family is not an obstruction to a check that includes `k = L-1` |
+| 2 | Two-run family blindness (§3): `D_k(g_L) = 2 D_k(S_L)` for **every** `1 <= k <= L-1` | **PROVED here** (Lemma Blind), strengthening the merged width-9 statement to every width below `L`. Hence every statistic of the reads depending only on marginals of span `<= L-1` -- in particular every lag-`k` pair cell with `k <= L-2`, every short pattern of width `<= L-1` -- has the same law under `S_L` and `g_L`. The minimal marginal span is exactly `L`; the minimal subset-size order is `2` (the pair `{0,L-1}`), so "order" must mean span (repair in §3.2) |
+| 3 | The literal all-lags requirement (a lag-pair check with `K = {1,...,L-1}` must reject `g_L` for every `L >= 10`) | **OBSTRUCTED** by item 2: at lags `1..L-2` there is no separation at any `n`; only the top lag `k = L-1` can separate. Conversely the top-lag `CC` cell does reject (§4): the family is not an obstruction to a check that includes `k = L-1`. This is a sub-requirement, not the whole of goal (1) of [psound-wide-506.md](psound-wide-506.md) §1.1 |
 | 4 | Top-lag separation on the family (§4): exact `q_S(CC) = (L+118)/(3600(L+6))`, `q_g(CC) = (L+1686)/(3600(L+6))`, gap `98/(225(L+6))`; rejection at `n >= 2^43 N*`, and at `n >= 2^60 N*` together with completeness for `S_L` | **PROVED here** (Lemma Cell, Theorem TopLag) using (X5-2), (U-disp) and the audited family membership. Finite arithmetic VERIFIED FINITE |
 | 5 | The audited `L = 10` pair `S = A^15 C`, `g = A^22 C A^8 C` is rejected by the single lag-9 `CC` cell for **every** `n >= 1` (header below `n_hdr`, `CC` test above) | **PROVED here** (Theorem AuditedPair); exact values VERIFIED FINITE |
 | 6 | Uniform `(P-sound)` of any lag-pair check over all wrong candidates | **OBSTRUCTED** (§5, VERIFIED FINITE): at `L = 4`, `S = AACACC in C_506(4)` and primitive `g = AACAACCACACC` (m = 12) have identical lag-`k` pair marginals for all `k < L`, with minimal marginal order exactly `3`; at `L = 5` the same with `g = AACACCAACCAC`. Not an identical-read-law pair: the read laws differ at order 3 |
@@ -152,9 +152,12 @@ with probability at least `1 - eps`, simultaneously for every coordinate
 `(k,a,b)`,*
 
 ```
-s^2 <= 2 sigma^2 + 2 z/n,
+sigma^2/4 - 4 z/n <= s^2 <= 2 sigma^2 + 2 z/n,
 |qhat - q_S| <= sqrt(2 sigma^2 z/n) + (2/3) z/n.
 ```
+
+(The lower bound on `s^2` is the one used in Theorem Lag-a below; it is part
+of Lemma Z1's conclusion and was omitted from this display.)
 
 *Proof.* `X` is an average of `L-k` indicators of events whose probability
 is `q_S` for every `j` (stationarity of the read window), so `E X = q_S`,
@@ -276,13 +279,16 @@ contributes an `A^L` window; the first `C` contributes `13`), and
 
 ### 3.2 Corollary Blind
 
-**Corollary Blind (PROVED here).** *Let `L >= 2`. The normalised marginals
-of order `r` of the read laws `q_{S_L}` and `q_{g_L}` agree for every
-`1 <= r <= L-1`; the minimal order `r` at which they differ is exactly
-`L`. Consequently every statistic of the reads that depends only on
-marginals of order `<= L-1` has the same law under `S_L` and under `g_L`.
-In particular, for every lag set `K` contained in `{1,...,L-2}` and every
-`n` with `m_L = 2L+12 <= U`,*
+**Corollary Blind (PROVED here).** *Let `L >= 2`. For every coordinate set
+`J` contained in an interval of length at most `L-1` (i.e. with span
+`max J - min J + 1 <= L-1`), the normalised clean and noisy marginals of
+the read laws `q_{S_L}` and `q_{g_L}` at `J` agree; the minimal span at
+which they differ is exactly `L`. In particular the contiguous
+width-`r` marginals agree for every `1 <= r <= L-1`; consequently every
+statistic of the reads that depends only on marginals of span `<= L-1`
+has the same law under `S_L` and under `g_L`. In particular, for every
+lag set `K` contained in `{1,...,L-2}` and every `n` with
+`m_L = 2L+12 <= U`,*
 
 ```
 Pr_{S_L}[ Psi_lag accepts g_L ] = Pr_{S_L}[ Psi_lag accepts S_L ] >= 7/8
@@ -291,15 +297,23 @@ Pr_{S_L}[ Psi_lag accepts g_L ] = Pr_{S_L}[ Psi_lag accepts S_L ] >= 7/8
 *(the last by Theorem Lag-a at `u = 3`), so no such check can reject
 `g_L` under `S_L` at any `n`.*
 
-*Proof.* An order-`r` marginal of the read law is `K^{tensor r}` applied
-to the order-`r` marginal of the window law, which is determined by
-`D_r`. By Lemma Blind `D_r(g_L) = 2 D_r(S_L)`, i.e. the normalised
-marginals agree, for `r <= L-1`; and `K^{tensor r}` is invertible. At
-`r = L` the window law itself differs (Lemma Blind at `k = L`), so the
-minimal order is `L`. A lag-`k` pair statistic uses only order `k+1`;
-`K` in `{1,...,L-2}` gives `k+1 <= L-1`. Since `m_L <= U` and
-`h = L+6 < m_L`, both candidates pass the header, and the predicted
-quantities `q_g` also agree. `[]`
+In this subsection the "order" of a marginal is its **span**. Marginals of
+subset size `r <= L-1` are *not* all blind: at `L = 4` the order-2
+marginal at `{0,3}` already differs, in the `(C,C)` cell, because it is
+determined by `D_4`, not by `D_2`. (§5 uses "order" for the subset size;
+there the minimal order `3` is a statement about triples.)
+
+*Proof.* A read marginal at coordinate set `J` is `K^{tensor |J|}`
+applied to the window marginal at `J`, which is determined by
+`D_span(J)` (sum `D_span(J)` over the `span(J)`-mers extending the
+observed pattern). By Lemma Blind `D_span(g_L) = 2 D_span(S_L)`, i.e. the
+normalised marginals agree, for `span <= L-1`; and `K^{tensor |J|}` is
+invertible. At span `L` the window law itself differs (Lemma Blind at
+`k = L`), and the pair `{0,L-1}`, `(C,C)` cell, is an explicit difference
+(Lemma Cell), so the minimal span is `L`. A lag-`k` pair statistic uses
+only span `k+1`; `K` in `{1,...,L-2}` gives `k+1 <= L-1`. Since
+`m_L <= U` and `h = L+6 < m_L`, both candidates pass the header, and the
+predicted quantities `q_g` also agree. `[]`
 
 Remark. This is the exact reason goal (1) cannot be met in the literal form
 "lags `k = 1..L-1` must reject `g_L`": at lags below `L-1` the family is
@@ -511,10 +525,14 @@ acceptance event depends on the reads only through the lag-`k` pair counts
 marginals has the same acceptance probability for `S` and `g`, at every `n`
 with `m <= U`.*
 
-*Proof.* The pair marginals agree, hence every pair-count statistic has the
-same value on every read tuple for both window laws, and the predicted pair
-marginals `q_g` agree as well (they are functions of the same clean pair
-marginals). In (ii) both candidates pass `Phi_L` by Proposition 3wise. `[]`
+*Proof.* The pair marginals agree, so the predicted pair marginals agree,
+`q_g = q_S` at every coordinate. A lag-pair check's acceptance predicate is
+a function of the reads and of `(m, q_g)` only; with `q_g = q_S` and both
+headers passing (`L <= m, h <= U`), the acceptance events for candidates
+`g` and `S` coincide on every read tuple. Hence `Pr_S[accept g] =
+Pr_S[accept S] >= 1 - 2^-u` by completeness, so `(P-sound)` fails. (The
+reads are always drawn from the truth `S`; the window law of `g` is not
+involved.) In (ii) both candidates pass `Phi_L` by Proposition 3wise. `[]`
 
 ## 6. Census, and what remains open
 
