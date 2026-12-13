@@ -4,9 +4,12 @@ Status: **research note; the fixed-point hypothesis `(FP)` is refuted as a
 contraction; the read count is re-derived and its comparison with `N*` is
 open (it needs `X5(5)`); the
 single-block obstruction is extended to every multi-block statistic of
-extent at most `L-1` and is sharp at extent `L`.** Session 50, 2026-12-13,
-branch `research/506-s50-r2fp-20261213`, based on `origin/optimal-noisy`
-at `bb5ac8ab`. Exactly `epsilon = 1/20` symmetric substitution throughout;
+extent at most `L-1` and is sharp at extent `L`.** Session 50, 2026-12-13.
+The note was written on `research/506-s50-r2fp-20261213`, based on
+`origin/optimal-noisy` at `bb5ac8ab`, and is repaired here on
+`research/506-s50-r2fpfix-20261213`, based on the audit branch
+`origin/research/506-s50-r2fpaudit-20261213` at `34849291`. Exactly
+`epsilon = 1/20` symmetric substitution throughout;
 no other noise rate is considered. No Lean, no manuscript change, no
 milestone completion. **`(SUP')` on all of `R2_open`, `(PSOUND)`, `X8'`
 and milestone 2 remain open.**
@@ -53,10 +56,12 @@ X5(4)  N*(B,L,delta) >= c_= L(t+ln L).
 ```
 
 The uniform upper bound `N*(B,L,delta) <= C B^4 t/L` (`X5` item 5) is
-**OPEN**; the recorded upper bound for `B > L` is the dense-split one,
-`N*(B,L,delta) <= O(B^4 t V^L)` with an absolute constant, tabulated in
-[nstar-scale-506.md](nstar-scale-506.md) Sec. 5. This is the upper bound
-used in Sec. 3 below.
+**OPEN**. The recorded upper bound for `B > L` is the dense-split one,
+`N*(B,L,delta) <= C[4^L + t B^4 V^L]` with an absolute constant
+([dense-split-certificate-506.md](dense-split-certificate-506.md) Eq. (1)),
+tabulated in [nstar-scale-506.md](nstar-scale-506.md) Sec. 5. It is
+`O(B^4 t V^L)` only where `B^4 V^L` dominates `4^L`; Sec. 3 below is
+exactly at `B = K//2`, where it does not.
 
 ## 2. The fixed-point step: structure and refutation
 
@@ -242,13 +247,14 @@ one has `n_seed >= A h^6`: otherwise `Bcap_eff(n_seed) < h <= Kguard`, so
 hence `A L^3 < 480000u`; both contradict the displayed inequality.
 
 The recorded dense-split upper bound at `B = h` is
-`N* <= C[4^L + t h^4 V^L (1+o(1))]` with an absolute `C`
+`N* <= C[4^L + t h^4 V^L]` with an absolute `C`
 ([nstar-scale-506.md](nstar-scale-506.md) Sec. 5,
 [dense-split-certificate-506.md](dense-split-certificate-506.md) Eq. (1)).
 The `4^L` term dominates: at `L = 400`, exactly
 `4^L > 10^200 h^4 V^L` (checked as `12544^L > 10^200 h^4 3307^L`), so this
-bound gives only `n_seed/N* >= n_seed/O(4^L)`, and even the repaired
-lower bound satisfies `A h^6 < 10^{-180} 4^L` at `L = 400`. Hence
+bound gives only `n_seed/N* >= n_seed/O(4^L)`, which does not diverge;
+even the explicit factor `A_floor h^6` of the repaired lower bound
+satisfies `A_floor h^6 < 10^{-180} 4^L` at `L = 400`. Hence
 `n_seed/N* -> infinity` is **not proved** on this route.
 
 The comparison would follow from the **open** uniform bound `X5(5)`,
@@ -313,12 +319,12 @@ separates the explicit pair).
 
 **Imported (audited scopes).** Definitions and `R2`, `C_506`, `N*`;
 `X5(1)`-`X5(4)`; the recorded dense-split upper bound
-`C[4^L + t B^4 V^L(1+o(1))]`;
+`C[4^L + t B^4 V^L]`;
 [r2-mass-506.md](r2-mass-506.md) Lemma 3.1 and Theorem 3.2 (conditional on
 `(FP)`), Theorem 4.2; the read model and the `1/20` channel.
 
 **Finite computations (evidence/illustration only).** The verifier
-[verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py), 81 exact checks.
+[verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py), 82 exact checks.
 
 **Open.** `(FP)` is not proved and, as a contraction, is refuted; a positive
 resolution needs either the assignment step (outside the assignment-free
@@ -329,7 +335,7 @@ time; `(SUP')` on `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
 
 ## 6. Finite verifier
 
-`python3 docs/research/verify_506_r2_mass_fp.py` -- 81 exact checks,
+`python3 docs/research/verify_506_r2_mass_fp.py` -- 82 exact checks,
 standard library and `Fraction` only, no float in any decision, no
 randomness:
 
@@ -347,7 +353,8 @@ randomness:
 * **C** `tau = 127`; `k = 74` (and `73` with `tau-2`, `52` failing);
   `Bcap(h^6) = 10733` (and `10724` admissible); the uncapped and
   capped scales; `A L^3 >= 480000u`; `h = K//2` in `R2` with `k(h) = 98`,
-  `h^{1/2} < (20/19)^{2k(h)} < h` and `h^2 >= L^2 V^L/9`; the recorded
+  `h^{1/2} < (20/19)^{2k(h)} < h`, `h^2 >= L^2 V^L/9` and `Lambda > 11`;
+  the recorded
   dense-split bound is `4^L`-dominated (`4^L > 10^200 h^4 V^L` and
   `A_floor h^6 < 10^{-180} 4^L`).
 * **D** the small equal-`(L-1)` pair `('AACACC','AACCAC')` at `L=4,h=6`
@@ -395,7 +402,7 @@ repair labels.
 * **R12 (item 2a).** The linearised slope `3.3101` and exponent `0.3395`
   are replaced by the exact `k(h) = 98` and
   `h^{1/2} < (20/19)^{2k(h)} < h` at `h = K//2`. Commit `f1d228c4`.
-* **Verifier (all items).** `verify_506_r2_mass_fp.py` now has 81 exact
+* **Verifier (all items).** `verify_506_r2_mass_fp.py` now has 82 exact
   checks; no check asserts a withdrawn claim, and the corrected values are
   checked exactly. Commit `1db6114c`.
 
@@ -426,7 +433,7 @@ No merged note on `origin/optimal-noisy` cites this note (checked with
   `R2`/`C_506` definitions; `L >= 400` only where the sup interface is
   cited; `u >= 3`.
 * **Evidence.** Secs. 2-4; [verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py)
-  (81 exact checks); the merged citations of Sec. 1.
+  (82 exact checks); the merged citations of Sec. 1.
 * **Failed approaches.** Treating `M` as known (it is `M(pi)`); seeking a
   contraction on the ball around the truth (the fixed set fills it); using
   `X5(2)` alone for the `N*` comparison (a lower bound cannot refute);
@@ -439,5 +446,8 @@ No merged note on `origin/optimal-noisy` cites this note (checked with
   level); (ii) prove `X5(5)` or a better upper bound in the `B = K//2`
   regime, and prove or refute a lower bound on `N_A`; (iii) the bounded-word
   `O(nL)` accounting; (iv) close `(SUP')` on `R2_open`.
-* **Branch and commit.** `research/506-s50-r2fp-20261213`, based on
-  `origin/optimal-noisy` (`bb5ac8ab`); commits below.
+* **Branch and commit.** `research/506-s50-r2fpfix-20261213`, based on
+  `origin/research/506-s50-r2fpaudit-20261213` (`34849291`), which is based
+  on `origin/research/506-s50-r2fp-20261213` (`a8cabeb4`) over
+  `origin/optimal-noisy` (`bb5ac8ab`); the repair commits are listed in
+  Sec. 7.
