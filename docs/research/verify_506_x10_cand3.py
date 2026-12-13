@@ -49,11 +49,18 @@ ok(d0**3 == Fraction(2744, 3375) and d0**3 > Fraction(7, 10), "[A] d0^3 = 2744/3
 ok(d0**3 - Fraction(3, 10) > Fraction(1, 2), "[A] d0^3 - 3/10 > 1/2 (Z threshold margin)")
 ok(Fraction(196, 225) - Fraction(2, 5) == Fraction(106, 225) and Fraction(106, 225) > 0,
    "[A] lag signal margin d0^2 - 2/5 = 106/225 > 0")
-ok(10**13 * Fraction(1, 10**8) == 10**5, "[A] 10^13 * 10^-8 = 10^5 (scale conversion)")
+ok(2 * 10**13 * Fraction(1, 10**8) == 2 * 10**5 and 2 * 10**5 >= 10**5 + 1,
+   "[A] 2*10^13 * 10^-8 = 2*10^5 >= 10^5 + 1 (scale conversion with the gate slack)")
 # 10^5 (u+lnL) >= 14000 (u+2+lnL) for u>=3, lnL>=0: linear check
 diff_at_3 = 10**5 * 3 - 14000 * 5
 slope = 10**5 - 14000
 ok(diff_at_3 > 0 and slope > 0, "[A] 10^5(u+s) >= 14000(u+2+s) for u>=3, s>=0 (value at u=3, slope)")
+# A-3: work convention.  check_bnd is O(L) at n = 0 and O(nL) for n >= 1,
+# so O(nL + L) covers every input and O(nL) covers n >= 1.
+for L in (5000, 10**6):
+    require(0 * L + L == L, "n = 0 work is L")
+    require(L * L + L <= 2 * L * L, "n >= 1: nL + L <= 2nL")
+ok(True, "[A] n=0: nL+L = L; n>=1: nL+L <= 2nL, so O(nL) for n>=1 matches O(nL+L)")
 
 # ---------------------------------------------------------------- [B]
 def exp_partial(x, terms):
@@ -99,12 +106,16 @@ ln2_lo, ln2_hi = 2 * lo2, 2 * hi2
 ok(ln2_lo > Fraction(69, 100) and ln2_hi < Fraction(7, 10) and ln2_hi - ln2_lo < Fraction(1, 10**9),
    "[B] 69/100 < ln 2 < 7/10 (atanh(1/3) bracket, width < 1e-9)")
 
-def ln_bracket(L):
+def ln_bracket_terms(L, terms):
     k = L.bit_length() - 1
     r = Fraction(L, 2**k)          # in [1,2)
     x = (r - 1) / (r + 1)          # in [0,1/3]
-    alo, ahi = atanh_series_bounds(x, 30)
-    return k * ln2_lo + 2 * alo, k * ln2_hi + 2 * ahi
+    alo, ahi = atanh_series_bounds(x, terms)
+    l2lo, l2hi = atanh_series_bounds(Fraction(1, 3), terms)
+    return k * 2 * l2lo + 2 * alo, k * 2 * l2hi + 2 * ahi
+
+def ln_bracket(L):
+    return ln_bracket_terms(L, 30)
 
 def ceil_frac(f):
     return -((-f.numerator) // f.denominator)
@@ -114,11 +125,27 @@ for L in (5000, 6000, 18000):
     c_lo, c_hi = ceil_frac(10**5 * L * lo), ceil_frac(10**5 * L * hi)
     ok(c_lo == c_hi, f"[B] L={L}: ceil(10^5 L ln L) = {c_lo} determined by certified ln bracket")
 
+# A-4: fixed precision, no refinement.  k = 2*bit_length(L) + 40 and
+# t = k + 10 atanh terms give an ln upper bound at error <= 2^-k; the
+# threshold 10^5 L ln_hi L differs from the exact one by < 1, so its
+# ceiling moves by at most 1.
+for L in (5000, 6000, 18000):
+    k = 2 * L.bit_length() + 40
+    lo, hi = ln_bracket_terms(L, k + 10)
+    require(hi - lo <= Fraction(1, 2**k), f"fixed-precision ln error L={L}")
+    require(10**5 * L * Fraction(1, 2**k) < 1, f"gate slack L={L}")
+    require(ceil_frac(10**5 * L * hi) - ceil_frac(10**5 * L * lo) <= 1, f"ceiling slack L={L}")
+ok(True, "[B] fixed precision k=2 bit_length(L)+40: ln error <= 2^-k, 10^5 L 2^-k < 1, ceiling moves by <= 1")
+
 # Exponent inequalities (linear in u; check value at u=3 and slope > 0).
-# Lag union: (120000/47)(u+9) >= (7/10)(u+2) + 9   [uses lnL>8, ln4000<9, ln2<7/10]
-lhs3 = Fraction(120000, 47) * 12 - (Fraction(7, 10) * 5 + 9)
+# Lag union exactly as the proof states it: (120000/47)(u+8) >=
+# (7/10)(u+2) + 9   [uses lnL>8, ln4000<9, ln2<7/10].
+lhs3 = Fraction(120000, 47) * 11 - (Fraction(7, 10) * 5 + 9)
 slope1 = Fraction(120000, 47) - Fraction(7, 10)
-ok(lhs3 > 0 and slope1 > 0, "[B] lag-union exponent: (120000/47)(u+9) >= (u+2)ln2 + ln4000 for all u>=3 (value at 3, slope)")
+ok(lhs3 == Fraction(2638825, 94) and lhs3 > 0 and slope1 > 0,
+   "[B] lag-union exponent (stated form): (120000/47)(u+8) >= (u+2)ln2 + ln4000 for all u>=3 (value at 3, slope)")
+ok(Fraction(120000, 47) * 12 - (Fraction(7, 10) * 5 + 9) > 0,
+   "[B] the stronger u+9 form also holds")
 # Z test: (200/89)(u+8) >= (7/10)(u+3)   [uses lnL>8, ln2<7/10]
 lhs3z = Fraction(200, 89) * 11 - Fraction(7, 10) * 6
 slope2 = Fraction(200, 89) - Fraction(7, 10)
@@ -244,8 +271,10 @@ for L in (30, 60, 120):
 
 # ---------------------------------------------------------------- [E]
 L0 = 5000
+count_pairs = 0
 for a in range(9, 1000):
     for b in range(a + 1, 1001):
+        count_pairs += 1
         c = L0 - a - b
         # directed distances from offsets {0,a,a+b}: {a, a+b, b, L-a, c, L-b}
         vals = [a, b, a + b, c, L0 - b, L0 - a]
@@ -253,7 +282,9 @@ for a in range(9, 1000):
         require(a < b < a + b < c < L0 - b < L0 - a, "ordering")
         peaks = sorted(v for v in vals if v <= 2000)
         require(peaks == [a, b, a + b], "peak set recovery")
-ok(True, "[E] all 491505 pairs 9<=a<b<=1000 at L=5000: peaks <=2000 are exactly {a,b,a+b}, recovery valid")
+require(count_pairs == sum(1000 - a for a in range(9, 1000)) == 991 * 992 // 2 == 491536,
+        "pair count")
+ok(True, "[E] all 491536 pairs 9<=a<b<=1000 at L=5000: peaks <=2000 are exactly {a,b,a+b}, recovery valid")
 
 # ---------------------------------------------------------------- [F]
 def word_from_gaps(gaps):
@@ -338,6 +369,11 @@ bound_m1_num = 3 * n_upper * L * 361 * 59**2999
 bound_m1_den = 400 * 60**2999
 ok(bound_m1_num * 8 < bound_m1_den,
    "[G] M1: at L=18000, u=3, Pr[consecutive support meets true gaps] < 1/8 (exact integer bound)")
+# A-6: Section 0 and Theorem 8.1 use the same n0 = ceil(10^5 L(3+ln L)).
+lo, hi = ln_bracket(L)
+n0_lo, n0_hi = ceil_frac(10**5 * L * (3 + lo)), ceil_frac(10**5 * L * (3 + hi))
+require(n0_lo == n0_hi and n0_lo <= n_upper, "n0 agrees with the M1 sample upper bound")
+ok(True, f"[G] n0 = ceil(10^5 L(3+ln L)) = {n0_lo} <= 10^5 L*15+1 at L=18000 (Section 0 uses n0, as Theorem 8.1)")
 
 # M4: exactly-two-C reads bound at L=6000 (lnL<9 by e^9>6000), u=3
 L = 6000
@@ -347,5 +383,40 @@ sfac = 1 + Fraction(N, 59) + Fraction(N * (N - 1), 2 * 59 * 59)
 bound_m4 = Fraction(n_upper4) * Fraction(59, 60)**(N - 2) * sfac
 ok(bound_m4 < Fraction(1, 8),
    "[G] M4: at L=6000, u=3, Pr[any read has exactly 2 observed C's] < 1/8 (exact Fraction bound)")
+
+# A-5: the branch's step-3 accept set is exactly the H_bnd gap condition.
+def peaks_of(L, gaps):
+    g1, g2, g3 = gaps
+    ds = {g1, g2, g3, (g1 + g2) % L, (g2 + g3) % L, (g1 + g3) % L}
+    return sorted(d for d in ds if 1 <= d <= 2000)
+
+def step3_accepts(L, gaps):
+    Pk = peaks_of(L, gaps)
+    if len(Pk) != 3:
+        return False
+    p1, p2, p3 = Pk
+    if p3 != p1 + p2:
+        return False
+    a, b = p1, p2
+    if not (9 <= a and a < b and b <= 1000):
+        return False
+    if L - a - b <= 2000:
+        return False
+    return True
+
+def in_hbnd(gaps):
+    g = sorted(gaps)
+    return g[0] >= 9 and g[0] < g[1] and g[1] <= 1000
+
+for L in (5000, 5001):
+    tested = 0
+    for g1 in list(range(1, 151)) + list(range(950, 1051)) + list(range(1950, 2051)):
+        for g2 in range(g1, min(g1 + 2200, L - g1)):
+            gaps = (g1, g2, L - g1 - g2)
+            if gaps[2] < 1:
+                continue
+            tested += 1
+            require(step3_accepts(L, gaps) == in_hbnd(gaps), f"accept set L={L} gaps={gaps}")
+    ok(True, f"[G] L={L}: {tested} gap triples, step-3 accepts iff 9<=g1<g2<=1000 (H_bnd)")
 
 print(f"OK: all x10-cand3 checks passed ({CHECKS} checks)")
