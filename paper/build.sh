@@ -11,6 +11,11 @@ cd "$here"
 
 if [ -n "${ASSEMBLYP1_PAPER_TAG:-}" ]; then
   python3 package-arxiv.py --links-only
+  # Match the published build record, even when a local shell sets another epoch.
+  SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+  export SOURCE_DATE_EPOCH
+  # latexmk does not track changes to the timestamp environment.
+  set -- -g "$@"
 else
   python3 generate-proof-links.py
 fi
