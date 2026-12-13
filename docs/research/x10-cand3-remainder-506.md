@@ -290,9 +290,9 @@ It runs only in mode `P` (`L > L1`); for `L <= L1` it abstains.
    `216000 * Fsum >= n(L + 84120)`, i.e. `Fbar >= T(L) :=
    L/216000 + 701/1800`.
 
-**Lemma 2.2 (mean bounds; proved here).** *Let `L > L1`, `S` an
-`A`-else three-`C` word, `g_coll` as above, and
-`μ0(L) := L y0^3 + 9 y0^2 d0 + 6 y0 d0^2`. Then*
+**Lemma 2.2 (mean bounds; proved here).** *Let `L > L1`,
+`S in C_506^AC` (primitive) a three-`C` `A`-else word, `g_coll` as above,
+and `μ0(L) := L y0^3 + 9 y0^2 d0 + 6 y0 d0^2`. Then*
 
 ```
 E[F_{g_coll}] >= L y0^3 + 9 y0^2 d0 + d0^3   if g_coll is a rotation of S,
@@ -307,7 +307,9 @@ included): `E[F_g] = L y0^3 + 9 y0^2 d0 + y0 d0^2 P(g) + d0^3 N_3(g)`
 for any three-`C` truth and `g` with distinct offsets
 (`{0,x,2x}` has distinct offsets since `0 < x < 2x < L`:
 `x <= 2000 < L/2` as `L > 4000`). Imported Corollary 4.2 gives
-`P(g) <= 6` (`A`-else primitive truth), and imported Lemma 4.3 gives
+`P(g) <= 6` (it requires the primitive `S in C_506^AC` of the added
+hypothesis; only `g` being three-`C` is needed on its side), and
+imported Lemma 4.3 gives
 `N_3(g) = 1` iff `g` is a rotation of `S`, else `0`. The threshold
 identity: `μ0(L) + 3/10 = L/216000 + 7/3000 + 98/1125 + 3/10
 = L/216000 + 701/1800 = T(L)` (verifier [A]); multiplying by `216000`
@@ -465,9 +467,10 @@ x10-cand3rest Theorem 6.3: if `|C_S| != 3`, acceptance on `E_FE` is
 impossible by `9|C_S| = 9|C_g| = 27`). Suppose `check_coll` accepts on
 `E_FE ∩ E_Pk`. Then `D(g_coll) = D(S)` with `g_coll` `A`-else forces
 `S` `A`-else (imported support argument: every position lies in a
-`9`-window, `L > L1 >= 9`), and `|C_S| = 3` by the `9`-mer count
-identity; hence imported Lemmas 2.3/4.3 apply and either `S` is a
-rotation of `g_coll` (not bad) or `N_3(g_coll) = 0`, in which case
+`9`-window, `L > L1 >= 9`), so `S in C_506^AC` (primitive by the truth
+class `C_506`), and `|C_S| = 3` by the `9`-mer count
+identity; hence imported Corollary 4.2 and Lemma 4.3 apply and either
+`S` is a rotation of `g_coll` (not bad) or `N_3(g_coll) = 0`, in which case
 `E[F] <= μ0(L)` (Lemma 2.2) and acceptance `Fbar >= T(L) =
 μ0(L) + 3/10` is a deviation `>= 3/10`, probability
 `<= 2 exp(-n/(44500L)) <= 2^{-(u+5)}` at this scale (Lemma 2.3,
@@ -927,3 +930,14 @@ OK: all x10-cand3-remainder checks passed (69 checks)
   `origin/optimal-noisy` at `f2e66ae`; commits signed (Otto Jung,
   GPG `-S`, co-authored-by the managed agent identity); pushed to
   origin; no merge into `main`; no GitHub post.
+
+## 11. Repair log (independent audit of `x10-cand3-remainder-audit-506.md`)
+
+Each item of the audit's consolidated repair list is applied as its own
+commit on `research/506-s50-r3cfix-20261213` (based on the audit branch
+`research/506-s50-r3caudit-20261213` at `1deea20c`), in the order below.
+No item changes the #506 goal, the noise rate or the scope lock.
+
+| Item | Where | Change |
+|---|---|---|
+| R-1 | Lemma 2.2; Theorem A soundness | Added the primitivity hypothesis `S in C_506^AC` to Lemma 2.2 (its proof invokes imported Corollary 4.2 and Lemma 4.3, both stated for primitive `A`-else truths), recorded that both applications meet it, and corrected "imported Lemmas 2.3/4.3" to "imported Corollary 4.2 and Lemma 4.3". Statement repair only; no constant changes. |
