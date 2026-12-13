@@ -2,7 +2,7 @@
 
 Status: **research note, new result proved here modulo the labelled audited
 imports of Section 1; independently audited (PASS with repairs R-1 to R-4, no
-FAIL) at `2f7a4fd8` on `origin/research/506-s50-x10audit-20261212`.** **Update 2026-12-13:** the imported strong guard `Theorem SG` used in Theorem F12 is now **OPEN**, because its Lemma CV is refuted for the contiguous-window read model by the kernel-checked `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` ([lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); Theorem F12's `Psi_U` half is therefore conditional on an open statement. On `L < |S| < 2L` the `(L,2L)` part is restored for the modified test `Psi_U'` by [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L (after its audit repairs R-1..R-8); `h = 2L` and `h > 2L` remain open. Session 50,
+FAIL) at `2f7a4fd8` on `origin/research/506-s50-x10audit-20261212`.** **Update 2026-12-13:** the imported strong guard `Theorem SG` used in Theorem F12 is now **OPEN**, because its Lemma CV is refuted for the contiguous-window read model by the kernel-checked `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` ([lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); Theorem F12's `Psi_U` half is therefore conditional on an open statement. On `L < |S| < 2L` the `(L,2L)` part is restored for the modified test `Psi_U'` by [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L (after its audit repairs R-1..R-8); `h = 2L` and `h > 2L` were open. **Further update 2026-12-13:** they are now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new note, independently audited PASS with repairs R-1..R-3 and verifier items V-1..V-2), so with Theorem SG-2L the strong `(GUARD)` holds for all `h > L` at exactly `eps = 1/20` (contiguous circular uniform-start read model, `B >= |S|` in soundness); `X10'` still needs its decoder half. Session 50,
 2026-12-12, branch `research/506-s50-x10dec-20261212`, based on
 `origin/optimal-noisy` at `54056275`. This is **Goal B** of the packet:
 one open part of the `X10'` decoder half is closed exactly, with
@@ -64,7 +64,7 @@ Put `H_R1(L) = {S in H_10 : L >= 10 and S satisfies R1mult on G9(S)}`.
   `668e40c5` on `origin/research/506-s50-gsaudit-20261212`, but **now OPEN**:
   Lemma CV is refuted in [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md); for
   `L < |S| < 2L` the guard half holds for `Psi_U'` by [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md)
-  Theorem SG-2L, while `h = 2L` and `h > 2L` remain open)
+  Theorem SG-2L, while `h = 2L` and `h > 2L` were open. **Update 2026-12-13:** the guard half for `h >= 2L` is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, independently audited), so with Theorem SG-2L it holds for all `|S| > L`)
   holds as stated there, the
   composite branch `out12 /\ Psi_U` (both at exponent `u+1`) is
   promise-certified on `H_R1` in the full sense of Definition P, with
@@ -153,7 +153,7 @@ F12, which needs the strong form).
 
 | Import | Statement used | Source | Status |
 |---|---|---|---|
-| (I-SG) `Theorem SG` | deterministic `Psi_U(reads,g,u)`, `|g|=L`, `O(nL)` work; completeness at `|S|=L` for `n>=2^29 L(u+lnL)` w.p. `>=1-2^-u`; strong soundness for `|S|>L`: `Pr[exists g accepted]<=2^-u` at `n>=2^200 N*(B,L,2^-u)` | `full-read-bl-guard-strong-506.md` at `cdcef49d` on `origin/research/506-s50-gstrong-20261212`, independently audited at `668e40c5` on `origin/research/506-s50-gsaudit-20261212` | **OPEN** (2026-12-13): audited PASS with repairs R-1..R-6 at the time, but Lemma CV is refuted ([lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); its `(L,2L)` part is restored for `Psi_U'` by [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L; `h = 2L` and `h > 2L` remain open; used only in Theorem F12, explicitly conditional |
+| (I-SG) `Theorem SG` | deterministic `Psi_U(reads,g,u)`, `|g|=L`, `O(nL)` work; completeness at `|S|=L` for `n>=2^29 L(u+lnL)` w.p. `>=1-2^-u`; strong soundness for `|S|>L`: `Pr[exists g accepted]<=2^-u` at `n>=2^200 N*(B,L,2^-u)` | `full-read-bl-guard-strong-506.md` at `cdcef49d` on `origin/research/506-s50-gstrong-20261212`, independently audited at `668e40c5` on `origin/research/506-s50-gsaudit-20261212` | **OPEN** (2026-12-13): audited PASS with repairs R-1..R-6 at the time, but Lemma CV is refuted ([lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); its `(L,2L)` part is restored for `Psi_U'` by [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L; `h = 2L` and `h > 2L` were open; **update 2026-12-13:** the guard half is now supplied for all `|S| > L` for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, independently audited) together with Theorem SG-2L; used only in Theorem F12, explicitly conditional |
 
 Nothing unaudited other than (I-SG) is used in a proof. In particular
 the mechanism "slice-sound branch conjoined with a strong guard"
