@@ -435,6 +435,8 @@ import AssemblyP1.FiniteSideInformationDecoderEndpointAudit
 import AssemblyP1.X10K14Inversion
 import AssemblyP1.X10K14Channel
 import AssemblyP1.X10K14Sample
+import AssemblyP1.X10K16Inversion
+import AssemblyP1.X10K16Sample
 -- #217 finite-front integrations: same-length §6.2 tie uniqueness (#211); the
 -- general (non-spelled) §6.2 flow domain at o_min = 1 (#214) and the
 -- full-overlap disconnected flow optimum at o_min = L-1 (#214); the two
@@ -1516,6 +1518,24 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.X10K14Sample.C15_log_threshold_le
 #print axioms AssemblyP1.X10K14Sample.gate15_of_threshold
 #print axioms AssemblyP1.X10K14Sample.gate15_of_Tinv
+#print axioms AssemblyP1.X10K14Inversion.HInv_iff_windows14
+#print axioms AssemblyP1.X10K14Inversion.forced_of_windows14Distinct
+#print axioms AssemblyP1.X10K16Inversion.p2_of_windows15Distinct
+#print axioms AssemblyP1.X10K16Inversion.d16_determines
+#print axioms AssemblyP1.X10K16Inversion.d16_determines_of_kStar_eq
+#print axioms AssemblyP1.X10K16Sample.var_Tstat_channel_le_r16
+#print axioms AssemblyP1.X10K16Sample.var_Tstat_noisy_le_r16
+#print axioms AssemblyP1.X10K16Sample.per_query_tail16
+#print axioms AssemblyP1.X10K16Sample.card_mer16
+#print axioms AssemblyP1.X10K16Sample.bad16_le
+#print axioms AssemblyP1.X10K16Sample.est16_eq_of_good
+#print axioms AssemblyP1.X10K16Sample.gate16
+#print axioms AssemblyP1.X10K16Sample.C16_le
+#print axioms AssemblyP1.X10K16Sample.C16_log_threshold_le
+#print axioms AssemblyP1.X10K16Sample.gate16_of_threshold
+#print axioms AssemblyP1.X10K16Sample.gate16_of_T16
+#print axioms AssemblyP1.X10K16Sample.two_le_log
+#print axioms AssemblyP1.X10K16Sample.T16_le_C016_mul_scale
 #print axioms AssemblyP1.Noisy5BLUniqueness.DcountW_shift
 #print axioms AssemblyP1.Noisy5BLUniqueness.profileEq_of_profileEq0
 #print axioms AssemblyP1.Noisy5BLUniqueness.uniqueProfile_of_le_nine
