@@ -257,7 +257,8 @@ items):
 | Lemma VE item 2 (dichotomy `D > L/4`) | `U_dichotomy` | kernel-checked |
 | Lemma VE item 3 (soundness concentration) | `U_sound` (via `Ustat_boundedDifferences`) | kernel-checked |
 | Lemma VE item 3, decision form (reject correctly) | `U_reject_correct` (via `eventProb_compl`) | kernel-checked |
-| Lemma VE item 4 (completeness concentration at `h = L`) | none | **not formalized** |
+| Lemma VE item 4 (completeness concentration at `h = L`) | `U_tail` | kernel-checked (see [lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)) |
+| Lemma VE item 4, decision form (accept side of the `U'` conjunct) | `U_accept_correct` | kernel-checked (see [lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)) |
 | Theorem SG-2L (full guard decision on `L < h < 2L`) | none | **not formalized** |
 | Proposition SP (weak-guard sample splitting) | none | **not formalized** (outside this random-half packet) |
 
@@ -270,10 +271,17 @@ variance-excess conjunct rejects with probability at least
 bounded-difference constant `32 L^2 / n` (the note's proof uses a
 `4 exp(-n t^2/(128 L^4))` intermediate), `ln 2 < 7/10`, and the exact
 threshold; it proves the note's final failure probability, so no final
-constant is weakened. The note's item-4 route (the `Var(Z) <= (3/2)L^3`
-covariance count and two Bernstein tails for `V` and the linear term) is
-not formalized, so the accept side at `h = L` and the assembled guard
-theorem remain open in Lean. `Theta` and `U'` use neither `h` nor `B`.
+constant is weakened. The accept side is now formalized separately
+([lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)):
+`U_tail` proves Lemma VE item 4 (`Pr[U' > Theta] <= 2^{-(u+2)}` at
+`h = L` and `n >= 2^29 L(u + ln L)`) and `U_accept_correct` its decision
+form (`Pr[U' <= Theta] >= 1 - 2^{-u}`), with the same threshold and failure
+probability as the note. The Lean proof uses a bounded-differences variance
+bound (`Var(sum_a X_a^2) <= 4L^3`, `Var(sum_a m_a X_a) <= L^3/4`) and the
+window-mixture decomposition, not the note's `(3/2)L^3` covariance count
+verbatim; the internal `Z` constant is weaker, the final constants are not.
+The assembled guard theorem (the other conjuncts of `Psi_U'`) remains open
+in Lean. `Theta` and `U'` use neither `h` nor `B`.
 
 Build and axiom evidence (billy-dev, Lean `v4.34.0`, `LEAN_NUM_THREADS=2`,
 one build at a time, Mathlib cache copied from an already-built checkout):
