@@ -612,6 +612,25 @@ branches, `R0`/`N_rem` by any method, and `X9'` on `R1reg \ W_R1`
 (O3 proper). No leaf changes status. **O3 stays OPEN**; the exact
 remaining set is in the fast note §0.4.
 
+**Progress, not a closure (2026-12-13, R1 pass audit packet).**
+The note [x10-r1-pass-506.md](x10-r1-pass-506.md) was independently
+audited in [x10-r1-pass-audit-506.md](x10-r1-pass-audit-506.md) (mixed
+outcome; exact verifier
+[verify_506_x10_r1_pass_audit.py](verify_506_x10_r1_pass_audit.py), 46
+checks). Confirmed for the `h = L` word family `R1` (disjoint from
+`R1reg` above): Lemma KLREF' gives the exact orthogonal
+`Var_0(B_S) = (9v+(3+2r+m)v^2+kv^3)/L` for `x != a` (automatic on
+`R1`), with uniform bound `< 2^18/L` (the audited bound was
+`2^21/L`), and Theorem LOC' sharpens Theorem LOC's first-stage read
+budget to `n1 <= 2^-20 L ln L`; Lemma THIN gives the exact
+token-thinning variance `(1-p)S_J/(p n |J|^2)`. The audit found that
+Theorem PSK's Gaussian tail comparison is not proved (exact
+counterexample: `Bin(1,1/100)` at five standard deviations has tail
+`1/100 > Phi(-5)`), so the claimed obstruction of the token-thinning
+family is not established; the `2^58` sentence also needs
+`ln(C C_W/b) <= 117`. No leaf changes status. **O3 stays OPEN**; the
+remaining set is the fast note §0.4.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
