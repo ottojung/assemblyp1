@@ -336,6 +336,224 @@ theorem hInv_imp_kStar_le {L : ℕ} (hL : 0 < L) (h15 : 15 ≤ L) {S : Fin L →
   (kStar_le_fifteen_iff hL h15 (kStar_exists_of_primitive hL h15 hS.1)).2
     (hInv_imp_windowsDistinct hL hS)
 
+/-! ## The corrected characterisation: forcedness is the extra condition
+
+The audit's corrected relation is `H_inv = (H_10 cap {k* <= 15}) cap {forced}`,
+and it observes that the single-cycle clause is automatic for primitive words
+once the `14 -> 15` successor map is forced.  Proved below, with no `15 <= L`
+hypothesis: `HInv ↔ H10 ∧ WindowsDistinct 15 ∧ Forced`.  The level form
+`HInv ↔ H10 ∧ k* <= 15 ∧ Forced` follows at `15 <= L`. -/
+
+/-- A cyclic `k`-window occurs at least once. -/
+theorem window_pos {L : ℕ} (hL : 0 < L) (k : ℕ) (S : Fin L → DNA) (r : Fin L) :
+    0 < D hL k S (window (L := k) hL S r) := by
+  unfold D specCount
+  exact Finset.card_pos.mpr ⟨r, by simp⟩
+
+/-- The `15`-window is the `14`-window extended by the next letter. -/
+theorem window15_eq_extend {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) (r : Fin L) :
+    window (L := 15) hL S r = extend (window (L := 14) hL S r) (cyc hL S (r.val + 14)) :=
+  window_extend hL 14 S r
+
+/-- The next letter is a positive successor of the `14`-window. -/
+theorem succSet_window14 {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) (r : Fin L) :
+    cyc hL S (r.val + 14) ∈ succSet hL S (window (L := 14) hL S r) := by
+  refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+  rw [← window15_eq_extend]
+  exact window_pos hL 15 S r
+
+/-- Shifting the start by one drops the first letter of the `15`-window. -/
+theorem dropFirst_window15 {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) (r : Fin L) :
+    dropFirst (window (L := 15) hL S r) = window (L := 14) hL S (nextStart hL r) := by
+  funext i
+  simp only [dropFirst, window, nextStart, Fin.val_succ]
+  apply cyc_modEq hL S
+  have h2 : r.val + (i.val + 1) = r.val + 1 + i.val := by omega
+  rw [h2]
+  exact ((Nat.mod_modEq (r.val + 1) L).add (Nat.ModEq.refl i.val)).symm
+
+/-- The forced successor of the `14`-window at `r` is the `14`-window at
+`r + 1`. -/
+theorem succNode_window14 {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) (hF : Forced hL S)
+    (r : Fin L) :
+    succNode hL S hF ⟨window (L := 14) hL S r, window_pos hL 14 S r⟩ =
+      ⟨window (L := 14) hL S (nextStart hL r), window_pos hL 14 S (nextStart hL r)⟩ := by
+  apply Subtype.ext
+  have hcard : (succSet hL S (window (L := 14) hL S r)).card = 1 :=
+    hF (window (L := 14) hL S r) (window_pos hL 14 S r)
+  have hspec := Classical.choose_spec (Finset.card_eq_one.mp hcard)
+  have hzmem : cyc hL S (r.val + 14) ∈ succSet hL S (window (L := 14) hL S r) :=
+    succSet_window14 hL S r
+  have hz : cyc hL S (r.val + 14) =
+      Classical.choose (Finset.card_eq_one.mp hcard) := by
+    rw [hspec] at hzmem
+    exact Finset.mem_singleton.mp hzmem
+  show dropFirst (extend (window (L := 14) hL S r)
+      (Classical.choose (Finset.card_eq_one.mp
+        (hF (window (L := 14) hL S r) (window_pos hL 14 S r)))))
+    = window (L := 14) hL S (nextStart hL r)
+  rw [← hz, ← window15_eq_extend, dropFirst_window15]
+
+/-- `(n + 1) % L` in terms of `n % L` (the `L = 1` case is collapsed). -/
+theorem succ_mod_eq {L : ℕ} (hL : 0 < L) (n : ℕ) : (n + 1) % L = (n % L + 1) % L := by
+  rw [Nat.add_mod]
+  by_cases h1 : L = 1
+  · subst h1
+    simp
+  · rw [Nat.mod_eq_of_lt (by omega : 1 < L)]
+
+/-- `nextStart` iterated is addition of the iteration count modulo `L`. -/
+theorem nextStart_iterate {L : ℕ} (hL : 0 < L) (r : Fin L) (t : ℕ) :
+    (nextStart hL)^[t] r = ⟨(r.val + t) % L, Nat.mod_lt _ hL⟩ := by
+  induction t with
+  | zero => exact Fin.ext (by simp [Nat.mod_eq_of_lt r.isLt])
+  | succ t ih =>
+      rw [Function.iterate_succ_apply', ih]
+      apply Fin.ext
+      simp only [nextStart]
+      rw [← succ_mod_eq hL, show r.val + t + 1 = r.val + (t + 1) by omega]
+
+/-- The forced successor iterated follows `nextStart` iterated. -/
+theorem succNode_iterate {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) (hF : Forced hL S)
+    (r : Fin L) (t : ℕ) :
+    (succNode hL S hF)^[t] ⟨window (L := 14) hL S r, window_pos hL 14 S r⟩ =
+      ⟨window (L := 14) hL S ((nextStart hL)^[t] r),
+        window_pos hL 14 S ((nextStart hL)^[t] r)⟩ := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+      rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']
+      exact succNode_window14 hL S hF _
+
+/-- Equal `14`-windows stay equal one `nextStart` step later (forcedness). -/
+theorem window14_nextStart_eq {L : ℕ} (hL : 0 < L) {S : Fin L → DNA} (hF : Forced hL S)
+    {r s : Fin L} (h : window (L := 14) hL S r = window (L := 14) hL S s) :
+    window (L := 14) hL S (nextStart hL r) = window (L := 14) hL S (nextStart hL s) := by
+  have hsub : (⟨window (L := 14) hL S r, window_pos hL 14 S r⟩ :
+      {e : Fin 14 → DNA // 0 < D hL 14 S e}) =
+      ⟨window (L := 14) hL S s, window_pos hL 14 S s⟩ := Subtype.ext h
+  have h1 := succNode_window14 hL S hF r
+  have h2 := succNode_window14 hL S hF s
+  rw [hsub] at h1
+  exact congrArg Subtype.val (h1.symm.trans h2)
+
+/-- Equal `14`-windows stay equal after any number of `nextStart` steps. -/
+theorem window14_iterate_eq {L : ℕ} (hL : 0 < L) {S : Fin L → DNA} (hF : Forced hL S)
+    {r s : Fin L} (h : window (L := 14) hL S r = window (L := 14) hL S s) (t : ℕ) :
+    window (L := 14) hL S ((nextStart hL)^[t] r) =
+      window (L := 14) hL S ((nextStart hL)^[t] s) := by
+  induction t with
+  | zero => simpa using h
+  | succ t ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+      exact window14_nextStart_eq hL hF ih
+
+/-- On a primitive forced word, the `14`-window map is injective: repeated
+`14`-windows propagate (forcedness) to a period, which primitivity kills. -/
+theorem window14_injective {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
+    (hprim : H10 S) (hF : Forced hL S) :
+    Function.Injective (fun r : Fin L =>
+      (⟨window (L := 14) hL S r, window_pos hL 14 S r⟩ :
+        {e : Fin 14 → DNA // 0 < D hL 14 S e})) := by
+  intro a b hab
+  have hw : window (L := 14) hL S a = window (L := 14) hL S b := congrArg Subtype.val hab
+  have hwin : ∀ d : ℕ, cyc hL S (a.val + d) = cyc hL S (b.val + d) := by
+    intro d
+    have := congrFun (window14_iterate_eq hL hF hw d) ⟨0, by norm_num⟩
+    rw [nextStart_iterate, nextStart_iterate] at this
+    simpa [window, cyc, Nat.mod_mod] using this
+  have hper : RepeatAdapter.ShiftInvariant hL S ((b.val + L - a.val) % L) := by
+    intro i
+    have h1 : cyc hL S i = cyc hL S (a.val + (i + L - a.val)) := by
+      rw [show a.val + (i + L - a.val) = i + L by omega, cyc_add_len]
+    have h2 : cyc hL S (b.val + (i + L - a.val)) =
+        cyc hL S (i + (b.val + L - a.val) % L) := by
+      rw [show b.val + (i + L - a.val) = i + (b.val + L - a.val) by omega,
+        cyc_add_mod]
+    exact h1.trans ((hwin (i + L - a.val)).trans h2)
+  have hne : (b.val + L - a.val) % L = 0 := by
+    by_contra hne
+    have hpos : 0 < (b.val + L - a.val) % L := Nat.pos_of_ne_zero hne
+    have hlt : (b.val + L - a.val) % L < L := Nat.mod_lt _ hL
+    exact (P2Multiplicity.IsPrimitive.shiftPrimitive hL hprim) _ hpos hlt hper
+  have hba : a.val = b.val := by
+    have hb : b.val < L := b.isLt
+    have ha : a.val < L := a.isLt
+    by_cases hle : a.val ≤ b.val
+    · have hsplit : b.val + L - a.val = L + (b.val - a.val) := by omega
+      rw [hsplit, Nat.add_mod_left] at hne
+      have := Nat.mod_eq_of_lt (by omega : b.val - a.val < L)
+      omega
+    · have hlt : b.val + L - a.val < L := by omega
+      rw [Nat.mod_eq_of_lt hlt] at hne
+      omega
+  exact Fin.ext hba
+
+/-- Every occurring `14`-mer is a window. -/
+theorem window14_exists {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) {e : Fin 14 → DNA}
+    (he : 0 < D hL 14 S e) : ∃ r : Fin L, window (L := 14) hL S r = e := by
+  unfold D specCount at he
+  obtain ⟨r, hr⟩ := Finset.card_pos.mp he
+  exact ⟨r, (Finset.mem_filter.mp hr).2⟩
+
+/-- The `14`-window map is a bijection onto the `14`-mer support. -/
+theorem window14_bijective {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
+    (hprim : H10 S) (hF : Forced hL S) :
+    Function.Bijective (fun r : Fin L =>
+      (⟨window (L := 14) hL S r, window_pos hL 14 S r⟩ :
+        {e : Fin 14 → DNA // 0 < D hL 14 S e})) :=
+  ⟨window14_injective hL hprim hF, fun e => by
+    obtain ⟨r, hr⟩ := window14_exists hL S e.property
+    exact ⟨r, Subtype.ext hr⟩⟩
+
+/-- **The single-cycle clause is automatic** for a primitive word whose
+`14 -> 15` successor map is forced: the forced map is a permutation of the
+`14`-mer support and the window sequence is its orbit, which visits every
+support element once because the window map is bijective. -/
+theorem forced_singleCycle {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
+    (hprim : H10 S) (hF : Forced hL S) : SingleCycle hL S hF := by
+  refine ⟨⟨window (L := 14) hL S ⟨0, hL⟩, window_pos hL 14 S ⟨0, hL⟩⟩, ?_⟩
+  have hbij := window14_bijective hL hprim hF
+  have hfun : (fun t : Fin L =>
+      (succNode hL S hF)^[t.val]
+        ⟨window (L := 14) hL S ⟨0, hL⟩, window_pos hL 14 S ⟨0, hL⟩⟩) =
+      (fun t : Fin L =>
+        (⟨window (L := 14) hL S t, window_pos hL 14 S t⟩ :
+          {e : Fin 14 → DNA // 0 < D hL 14 S e})) := by
+    funext t
+    apply Subtype.ext
+    rw [succNode_iterate]
+    show window (L := 14) hL S ((nextStart hL)^[t.val] ⟨0, hL⟩) =
+      window (L := 14) hL S t
+    rw [nextStart_iterate]
+    congr 1
+    exact Fin.ext (by simpa using Nat.mod_eq_of_lt t.isLt)
+  rw [hfun]
+  exact hbij
+
+/-- **The corrected characterisation** (no `15 <= L` hypothesis):
+`H_inv` is exactly `H_10`, pairwise distinct `15`-windows, and forcedness of
+the `14 -> 15` successor map. The counterexample `0^15 1` is in the first two
+and not forced. -/
+theorem HInv_iff {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) :
+    HInv hL S ↔ H10 S ∧ WindowsDistinct hL 15 S ∧ Forced hL S := by
+  constructor
+  · intro hS
+    exact ⟨hS.1, hInv_imp_windowsDistinct hL hS, hS.2.1⟩
+  · rintro ⟨h10, -, hF⟩
+    exact ⟨h10, hF, forced_singleCycle hL h10 hF⟩
+
+/-- The corrected characterisation in the audit's level form, at `15 <= L`:
+`H_inv = (H_10 cap {k* <= 15}) cap {forced}`. -/
+theorem HInv_iff_kStar {L : ℕ} (hL : 0 < L) (h15 : 15 ≤ L) (S : Fin L → DNA) :
+    HInv hL S ↔ H10 S ∧ kStar hL S ≤ 15 ∧ Forced hL S := by
+  rw [HInv_iff]
+  constructor
+  · rintro ⟨h10, hd, hF⟩
+    exact ⟨h10, (kStar_le_fifteen_iff hL h15 (kStar_exists_of_primitive hL h15 h10)).2 hd, hF⟩
+  · rintro ⟨h10, hk, hF⟩
+    exact ⟨h10, (kStar_le_fifteen_iff hL h15 (kStar_exists_of_primitive hL h15 h10)).1 hk, hF⟩
+
 /-! ## `P2` from distinct `14`-windows, and `D_15` determination -/
 
 /-- Agreement of `e`-windows at two starts gives agreement of the
