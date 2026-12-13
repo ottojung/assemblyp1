@@ -287,39 +287,53 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn("must name the manuscript revision", result.stderr)
         self.assertFalse(self.archive.exists())
 
-    def test_versioned_pdf_build_requires_committed_manuscript_inputs(self):
+    def test_versioned_pdf_build_uses_committed_inputs_and_timestamp(self):
         self.git("tag", "paper-v1.0.0")
         profile = self.paper / ".guix-profile"
         (profile / "etc").mkdir(parents=True)
         (profile / "bin").mkdir()
         (profile / "etc/profile").write_text('export PATH="$GUIX_PROFILE/bin:$PATH"\n')
         latexmk = profile / "bin/latexmk"
-        latexmk.write_text("#!/bin/sh\nprintf 'built\\n' >> main.pdf\n")
+        latexmk.write_text(
+            "#!/bin/sh\n"
+            'printf "%s: %s\\n" "${SOURCE_DATE_EPOCH-unset}" "$*" >> main.pdf\n'
+        )
         latexmk.chmod(0o755)
         pdf = self.paper / "main.pdf"
         links = self.paper / "lean-proof-links.tex"
 
-        def build(tag):
-            return subprocess.run(["sh", str(self.paper / "build.sh")], cwd=self.repo,
-                                  capture_output=True, text=True,
-                                  env={**os.environ, "ASSEMBLYP1_PAPER_TAG": tag})
+        def build(tag, epoch=None):
+            env = {**os.environ, "ASSEMBLYP1_PAPER_TAG": tag}
+            env.pop("SOURCE_DATE_EPOCH", None)
+            if epoch is not None:
+                env["SOURCE_DATE_EPOCH"] = epoch
+            return subprocess.run(["sh", str(self.paper / "build.sh"), "-silent"],
+                                  cwd=self.repo, capture_output=True, text=True, env=env)
 
         first = build("paper-v1.0.0")
         self.assertEqual(first.returncode, 0, first.stderr)
+        epoch = self.git("show", "-s", "--format=%ct", self.revision).strip()
+        options = "-pdf -interaction=nonstopmode -halt-on-error main.tex"
+        tagged_build = f"{epoch}: {options} -g -silent\n"
+        self.assertEqual(pdf.read_text(), tagged_build)
         frozen = links.read_bytes()
         self.assertIn(rb"\AssemblyPaperTag}{paper-v1.0.0}", frozen)
+
+        repeated = build("paper-v1.0.0", epoch="1")
+        self.assertEqual(repeated.returncode, 0, repeated.stderr)
+        self.assertEqual(pdf.read_text(), tagged_build * 2)
 
         with (self.paper / "main.tex").open("a") as draft:
             draft.write("% Local manuscript draft\n")
         rejected = build("paper-v1.0.0")
         self.assertNotEqual(rejected.returncode, 0)
         self.assertIn("Uncommitted manuscript input: main.tex", rejected.stderr)
-        self.assertEqual(pdf.read_text(), "built\n")
+        self.assertEqual(pdf.read_text(), tagged_build * 2)
         self.assertEqual(links.read_bytes(), frozen)
 
-        preview = build("")
+        preview = build("", epoch="1")
         self.assertEqual(preview.returncode, 0, preview.stderr)
-        self.assertEqual(pdf.read_text(), "built\nbuilt\n")
+        self.assertEqual(pdf.read_text(), tagged_build * 2 + f"1: {options} -silent\n")
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
         self.assertFalse((self.paper / "assemblyp1-arxiv-source.zip").exists())
 
