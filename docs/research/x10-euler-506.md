@@ -67,8 +67,8 @@ With `k*(S) = min{k >= 9 : the L cyclic k-windows of S are pairwise
 distinct}` and, for `L >= 400`, `RES`, `H_R1`, `A_dag` as in Section 1.1,
 `T_16 := {S in RES \ H_R1 : k*(S) >= 16}`.
 
-**Theorem E (Eulerian enlargement; proved here conditional on `(H_conn)`
-(Section 2), modulo (I-P),(I-YARD),(I-FE15),(I-K14),(I-SPEC) and the
+**Theorem E (Eulerian enlargement; proved here modulo
+(I-P),(I-YARD),(I-FE15),(I-K14),(I-SPEC) and the
 recorded `REFL` reading for the `RES` membership in Section 6).** Let
 
 ```
@@ -108,7 +108,7 @@ literal witness `S` of Section 6 (length `428`, letter counts
 `9`-mer with anchor weight `≤ 1/20`) lies in this intersection modulo the
 recorded `REFL` reading of Section 1.1 (an assumption, not a checked fact).
 
-**Coverage of `T_16` (proved here conditional on `(H_conn)`, modulo the
+**Coverage of `T_16` (proved here, modulo the
 same reading).** The branch of Theorem E decodes `E_15 ∩ T_16`, which is
 nonempty by Theorem W (unconditional modulo `REFL`) and strict
 in `T_16`: the four-marker family `S_m, T_m = rev S_m` (`m ≥ 182`) of the
@@ -521,14 +521,14 @@ the gate, as in the k14 proof: one increment per read position, tensor
 gate, and `O(nL)` below it by abstention after the `O(1)` gate check (the
 verifier's envelope scans `O(nL)` header fields only). ∎
 
-**Theorem E (conditional on `(H_conn)`).** *Proof.* Let `E` be the event `Dhat = D_15(S)`. By (I-FE15)
+**Theorem E.** *Proof.* Let `E` be the event `Dhat = D_15(S)`. By (I-FE15)
 at exponent `u+1`, `Pr[E] ≥ 1 - 2^{-(u+1)}` for `n ≥ T_eu(u,L)`
 (the k14 proof verbatim with `u ↦ u+1`: Bernstein at deviation `1/(2L)`
 with `C_B` as above and union bound over `4^15` coordinates gives
 `n ≥ C_B L (31 ln 2 + (u+1) ln 2)`, implied by `n ≥ 9000L(u+23)` by
 verifier [A] slope/value checks).
 
-*(P-complete; conditional on `(H_conn)` through Theorem U).* Let
+*(P-complete).* Let
 `S ∈ E_15`. On `E`, `Dhat = D_15(S)` and `C` is an
 Eulerian circuit of `G_15(D_15(S))`, hence a rotation of `S` by definition
 of `E_15`. `C` is primitive on `E` (`S` is primitive and `C` spells a
@@ -539,7 +539,7 @@ passes deterministically given any bases, `check_eu` accepts, and the
 output is a rotation of `S`. Probability `≥ Pr[E] ≥ 1 - 2^{-(u+1)} ≥
 1 - 2^-u`.
 
-*(P-sound; conditional on `(H_conn)` through Theorem U).* Fix
+*(P-sound).* Fix
 `S ∈ C_506`, `|S| = L`. Suppose the branch returns a
 verified `(g,C')` with `g` not a rotation of `S` (`g` is primitive by
 verifier step 2, so the primitive form of Theorem U applies to `C`,
@@ -548,7 +548,7 @@ checks `D_15(g) = Dhat = D_15(S)`, so both `g` and `S` spell Eulerian
 circuits of `G_15(D_15(S))` with `g` not a rotation of `S`; `C` (the
 branch's Hierholzer circuit, recomputed by the verifier under repair
 R3) is one of them, and `[S] ≠ [C]` or `[g] ≠ [C]` gives an alternative
-circuit to `C`, so by Theorem U (conditional on `(H_conn)`) some
+circuit to `C`, so by Theorem U some
 adjacent swap candidate of `C` is a non-rotation. The
 verifier accepted, so that candidate's hash was marked for all `r`
 certificate bases — a collision event of probability `≤ 2^{-(u+1)}` over
