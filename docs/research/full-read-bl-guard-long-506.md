@@ -67,7 +67,7 @@ Var_t(C_a) = 2 sum_{k=1}^{L-1} (L-k) eps_k(a,a),   eps_k := A_S(k) - A_g(k).   (
 | (I-BNDid) boundary identity | `E_S[xi_{s,a,b}] = R_S(g0+s;b,a)`, `E_g[xi] = R_g(s;b,a)`; `Var <= 4`, centred range `< 2` | strong note Sec. 2 (I-BND), via [full-read-bl-wholeread-506.md](full-read-bl-wholeread-506.md) Sec. 5.1 (audited PASS) |
 | (I-UMid) letter means | `E_S[X_a/L] = lambda p_a(S) + 1/60` | strong note Sec. 2 (I-UM) (audited PASS) |
 | (I-LN2) | `69/100 < ln 2 < 7/10` | strong note Sec. 2 (I-LN2); recomputed in verifier [A] |
-| (I-EXACT) | Proposition 1.2, Lemma CV_cond, Proposition 1.3 above; Lemma VE items 3 (soundness under `D > L/4` at `n >= 2^200 L^3 u/52500`, failure `<= 2^{-(u+2)}`) and 4 (completeness at `h = L`, `n >= 2^29 L(u+ln L)`, failure `<= 2^{-(u+4)}`) | [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Props. 1.2–1.3, Lemmas CV_cond, VE (audited PASS with repairs R-1–R-8, integrated at `bb5ac8ab`) |
+| (I-EXACT) | Proposition 1.2, Lemma CV_cond, Proposition 1.3 above; Lemma VE items 3 (soundness under `D > L/4` at `n >= 2^200 L^3 u/52500`, failure `<= 2^{-(u+2)}`) and 4 (completeness at `h = L`, `n >= 2^29 L(u+ln L)`, failure `<= 2^{-(u+2)}`; its proof's last line writes `2^{-(u+4)}`, but each of the two Bernstein tails carries a factor 2, so the audited union is `2^{-(u+2)}`) | [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Props. 1.2–1.3, Lemmas CV_cond, VE (audited PASS with repairs R-1–R-8, integrated at `bb5ac8ab`) |
 | (I-LET1) letter conditional moments | For `Z* = sum_a (X_a - muS_a)^2`, `muS_a = lambda L p_a(S) + L/60`: `E[Z*|W] = 29L/300 + lambda^2 sum_a dev_a(W)^2`; `Var(||H||^2|W) <= L/5 + L^2/100`; covariance term abs `<= L^2/2`; `E[4 Var(Mvec.H|W)] <= (116/300) L * Wlet(S)` (general centre `p^mu = p(S)`) | strong note Sec. 2 (I-LET1): guard4 Secs. 3, 4.1–4.2 (audited PASS at `p^mu = p(g)`) plus the general-centre paragraph of strong Sec. 4 |
 | (I-LET2) median step + letter passage | Balanced groups, min size `>= n/(2G)` above the gate; per-group deviation prob `<= 1/4` implies median deviation `<= exp(-G/8)`; guard4 Theorem C letter passage at exponent `u+2` for `(Q)` completeness at `h=L` | strong note Sec. 2 (I-LET2) and Sec. 6 `(Q)` completeness (audited PASS) |
 | (I-SMALL-C) small-`L` completeness only | For `2 <= L <= 17`, guard3's `Psi_{L-1}` at exponent `v` is deterministic `O(nL)` and complete: failure `<= 2^-v` at `n >= 10^6 L(v + ln L)` | strong note Sec. 2 (I-SMALL), guard3 Proposition 3.3 (audited PASS). **The weak-soundness clause of (I-SMALL) is not used for `h >= 2L`.** |
@@ -102,13 +102,13 @@ For `L >= 18`, `Psi_long = Psi_U'` (repair note Sec. 4). For `L <= 17`, `Psi_lon
 *Proof.* Gate conversion: `ceil(log2 L) <= 2 ln L + 1` (since `log2 L = ln L / ln 2 <= 2 ln L` by `ln 2 > 1/2`, verifier [A]), so `u + ceil(log2 L) + 3 <= u + 2 ln L + 4 <= 3(u + ln L)` (as `4 <= 2u + ln L` for `u >= 3`, `ln L >= 0`); with `2^29 >= 3*10^7`, `n` is above the step-0 gate. Component failures at `h = L`:
 
 - `(V) <= 2^{-(u+2)}` by (I-VC) at `v = u+2`; the hypothesis `n >= 2^28 L(u+2+ln L)` follows from `n >= 2^29 L(u+ln L)` since `2(u+ln L) >= u+2+ln L` (as `u + ln L >= 3`).
-- `(U') <= 2^{-(u+4)}` by (I-EXACT) Lemma VE item 4.
+- `(U') <= 2^{-(u+2)}` by (I-EXACT) Lemma VE item 4 at its audited exponent (R-3; the proof there writes `2^{-(u+4)}` but each of its two Bernstein tails carries a factor 2).
 - `(UM) <= 2^{-(u+2)}`: by Proposition 1.2 at `h = L`, `sigma_a^2 = Var(X_a/L) = V_a(g)/L^2 <= 19/(400L)`. Above the gate `tau_UM^2 <= 256/(10^7 L^2)` (verifier [B]), so `tau_UM <= 1/(100L)` and the Bernstein denominator is `<= 19/(200L) + 2/(300L) = 61/(600L)`. Exponent `>= 256(u+3)/L / (61/(600L)) = (153600/61)(u+3) >= (u+5) ln 2` (verifier [C], using `ln 2 < 7/10`); per letter `<= 2^{-(u+4)}`, union over 4 letters `<= 2^{-(u+2)}`.
 - `(BND) <= 2^{-(u+3)}`: means equal `R_g` under `h = L` by (I-BNDid). Above the gate `tau_B <= 1/100`: `tau_B^2 <= 128/(10^7 L) <= 128/(2*10^7) < 1/10000` (verifier [B]; numerator `(u+4+ceil(log2(16L))) <= 2(u+ceil(log2 L)+3)` since `ceil(log2(16L)) <= ceil(log2 L)+4`). Bernstein denominator `<= 8 + (4/3)tau_B < 9`; exponent `>= (64/9)(u+4+C) >= (u+4+C) ln 2` (`C = ceil(log2(16L))`), per-coordinate failure `<= 2^{-(u+3+C)}`; union over `16(L-1) < 16L <= 2^C` coordinates gives `<= 2^{-(u+3)}`.
 - `(S)` (`L <= 17`) `<= 2^{-(u+34)}` by (I-SMALL-C): hypothesis `n >= 10^6 L(u+34+ln L)` follows since `u+34+lnL <= 14(u+lnL)` (iff `34 <= 13u + 13 ln L`, true for `u >= 3`) and `14*10^6 <= 2^29` (verifier [H]).
 - `(Q)` (`L >= 18`) `<= 2^{-(u+4)}`: under `h = L`, `Wlet = 0` and `mu(g) = muS`, so `Qhat_j <= A_j` pointwise (`A_j` = group average of `Z*`, Lemma Q0 in Section 7.1) and `Qmed <= median_j A_j`; by (I-LET2)/guard4 Theorem C letter passage at exponent `u+2` (strong Sec. 6; gate exactly step 0), `Pr[median A_j > 29L/300 + tau_Q] <= 2^{-(u+4)}`.
 
-Allocation (in units of `2^-u`, verifier [H]): for `L >= 18`, `(V) 1/4 + (U') 1/16 + (UM) 1/4 + (BND) 1/8 + (Q) 1/16 = 3/4 <= 1`; for `L <= 17`, `(V) 1/4 + (U') 1/16 + (UM) 1/4 + (BND) 1/8 + (S) 2^-34 = 11/16 + 2^-34 <= 1`. `[]`
+Allocation (in units of `2^-u`, verifier [H]; R-3: with the audited `(U')` exponent `2^{-(u+2)}`): for `L >= 18`, `(V) 1/4 + (U') 1/4 + (UM) 1/4 + (BND) 1/8 + (Q) 1/16 = 15/16 <= 1`; for `L <= 17`, `(V) 1/4 + (U') 1/4 + (UM) 1/4 + (BND) 1/8 + (S) 2^-34 = 7/8 + 2^-34 <= 1`. `[]`
 
 ## 4. Concentration events `(BND)` and `(UM)` for all `L`
 
@@ -273,7 +273,7 @@ In particular, the often-quoted summary "`h >= 2L` is handled by guard2 Proposit
 - **[E]** Lemma MU4cond (`mu4 <= (11/5)L^3` grid; divided form decreasing in `L`), `tau_V <= eta0` and `tau_V <= etaW` (squared ratios), `etaW^2 = 1/(64000000L)`, the `S2`/mean Bernstein exponents `>= (u+6)ln2` in both V regimes, and the denominator identity `139/225 = 27/50 + (2/3)(7/60)`;
 - **[F]** KEY-long finite instances: pairing identity for symmetric `u_t = t(L-t)` (`L=2..200`), order-1 divisibility grid (`L<=80`), and 885 periodic instances (`Delta=0`, `D=0`, `K_a = L*0`);
 - **[G]** guard2 re-audit instances: Lemma 3.1(3) algebra, Bernoulli `kappa4 <= kappa2`, `A^13C^14` (`34/3` vs `14/9`), `A^18C^18` (`163/6` vs `81/35`, `Var=130897/5400`, spectrum invariants, primitivity), `A^200C^201` (window multiplicities, `Var > 27`, exact `>` hypergeometric, `mu4 > (11/5)L^3`), `AAACAGGC` (primitive, distinct 3-mers, diff `-7/75 < 7/180`), `(ACGT)^2` imprimitive instance, adjacent-swap `ACGATCGT` (`p` equal, `D=1/2`, max lag gap `1/4`);
-- **[H]** completeness allocations (`3/4` and `11/16+2^-34`), `(S)` scale `14*10^6 <= 2^29`, general-`delta` shift `25*2^200 <= 2^205`, tag constants `5*2^205 <= 2^208`, `125*2^208 < 2^4148`, slice `3*10^13 < 2^205`.
+- **[H]** completeness allocations with the audited `(U')` exponent (`15/16` and `7/8+2^-34`), `(S)` scale `14*10^6 <= 2^29`, general-`delta` shift `25*2^200 <= 2^205`, tag constants `5*2^205 <= 2^208`, `125*2^208 < 2^4148`, slice `3*10^13 < 2^205`.
 
 Recorded output 2026-12-13:
 
@@ -346,8 +346,8 @@ Recorded output 2026-12-13:
 [ok] [G] adjacent swap ACGATCGT: p equal, D=1/2
 [ok] [G] adjacent swap: max lag gap = 1/4 (>= 1/(50h), BND case)
 == [H] completeness allocation and composition constants ==
-[ok] [H] completeness allocation L>=18: 1/4+1/4+1/8+1/16+1/16 <= 1
-[ok] [H] completeness allocation L<=17: 11/16 + 2^-34 <= 1
+[ok] [H] R-3: completeness allocation L>=18 with (U') at 2^-(u+2): 15/16 <= 1
+[ok] [H] R-3: completeness allocation L<=17 with (U') at 2^-(u+2): 7/8 + 2^-34 <= 1
 [ok] [H] (S) completeness scale 14*10^6 <= 2^29
 [ok] [H] general-delta shift 25*2^200 <= 2^205
 [ok] [H] tag mechanism 5*2^205 <= 2^208
@@ -373,6 +373,7 @@ This note was independently audited in [full-read-bl-guard-long-audit-506.md](fu
 
 - **R-1 (audit Section 4).** The centred range of `(X_a-mu_a)^2` is `L^2`, not `2L^2`, since `(X_a-mu_a)^2 in [0, L^2]` for `0 <= X_a, mu_a <= L`. With `2L^2` the claimed Bernstein denominator `441L^3/100` fails at the boundary `eta = 49/1800` (the `h = 2L` case); with `L^2` it holds. No exponent or final constant changes. Applied in the commit that adds this line (note Section 7.2, verifier [E]).
 - **R-2 (audit Section 7.3).** The `F12` downstream row must be restated with `Psi_long` in place of `Psi_U`, not as Corollary SG-ALL supplying `(I-SG)` for `Psi_U` unchanged: Composition3 and Theorem F12 are stated for `Psi_U`, and the same proof applies to `Psi_long`, which has completeness (Theorem COMP) and strong soundness (Corollary SG-ALL) at the same constants. No constant changes. Applied in the commit that adds this line (note Section 7.4; no verifier change).
+- **R-3 (audit Section 7.1).** `(U')` completeness is `2^{-(u+2)}` at the audited Lemma VE item 4, not `2^{-(u+4)}` (the proof's last line writes `2^{-(u+4)}`, but the two Bernstein tails each carry a factor 2). The allocations then close as `15/16` (`L >= 18`) and `7/8 + 2^-34` (`L <= 17`). The `(Q)` exponent `2^{-(u+4)}` is separately correct (median tail). Applied in the commit that adds this line (note Section 2 import table, Section 3 Theorem COMP, verifier [H]).
 
 ## Ledger
 

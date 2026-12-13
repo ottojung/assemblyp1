@@ -357,11 +357,11 @@ def main():
        "[G] adjacent swap: max lag gap = 1/4 (>= 1/(50h), BND case)")
 
     print("== [H] completeness allocation and composition constants ==")
-    ok(Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 16) + Fraction(1, 16) <= 1,
-       "[H] completeness allocation L>=18: 1/4+1/4+1/8+1/16+1/16 <= 1")
+    ok(Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 16) + Fraction(1, 4) <= 1,
+       "[H] R-3: completeness allocation L>=18 with (U') at 2^-(u+2): 15/16 <= 1")
     ok(Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 16)
        + Fraction(1, 2 ** 34) <= 1,
-       "[H] completeness allocation L<=17: 11/16 + 2^-34 <= 1")
+       "[H] R-3: completeness allocation L<=17 with (U') at 2^-(u+2): 7/8 + 2^-34 <= 1")
     ok(14 * 10 ** 6 <= 2 ** 29, "[H] (S) completeness scale 14*10^6 <= 2^29")
     ok(25 * 2 ** 200 <= 2 ** 205, "[H] general-delta shift 25*2^200 <= 2^205")
     ok(5 * 2 ** 205 <= 2 ** 208, "[H] tag mechanism 5*2^205 <= 2^208")
