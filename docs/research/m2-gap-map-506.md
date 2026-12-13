@@ -105,6 +105,8 @@ obstruction of its parent.
     - `X7'` on the `(D)+(A)-(E)` subclass [PROVED-AUDITED] (E11)
     - `X7'` at `Q = 2`: `(P-sound)` [PROVED-AUDITED] (E12)
     - `X7'` at `Q = 2`: `(P-complete)` and promise certification on `H7^2` [PROVED-AUDITED] (E28)
+    - `X7'` at every fixed `Q`: `(P-sound)` [PROVED-AUDITED] (E31)
+    - `X7'` at every fixed `Q`: `(P-complete)` and promise certification on `H7^Q` [PROVED-AUDITED] (E32)
   - `X8'` middle-band branch `R2` [OPEN] (E13)
     - `X8'` on `W_band` [PROVED-AUDITED] (E14)
     - `X8'` on `H_gamma3` (composed selector) [PROVED-AUDITED] (E15)
@@ -225,6 +227,22 @@ NOTE: [x9-word-soundness-506.md](x9-word-soundness-506.md) §0. Verdicts
 STATUS: <<**PROVED here** (Sec. 5): with `C_Q(2) = 626502316 < G = 10^9`>>
 AUDIT: [x9-word-soundness-audit-506.md](x9-word-soundness-audit-506.md) §0. Verdicts
 AUDIT-STATUS: <<with the audited (P-sound) the branch is promise-certified on `H7^2`>>
+
+ENTRY E31
+NODE: X7' at every fixed Q, (P-sound)
+LABEL: PROVED-AUDITED
+NOTE: [x7-q3-506.md](x7-q3-506.md) §3.2 Theorem
+STATUS: <<**Theorem 3.1 ((P-sound); proved here).**>>
+AUDIT: [x7-q3-audit-506.md](x7-q3-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with repairs**>>
+
+ENTRY E32
+NODE: X7' at every fixed Q, (P-complete) and promise certification on H7^Q
+LABEL: PROVED-AUDITED
+NOTE: [x7-q3-506.md](x7-q3-506.md) §4.3 Theorem
+STATUS: <<**Theorem 4.1 ((P-complete); proved here).**>>
+AUDIT: [x7-q3-audit-506.md](x7-q3-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<is correct modulo the audited imports at their stated scopes>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -367,9 +385,36 @@ and `(P-sound)` at `C_{0,7} N*(B,L,2^-u)` for every truth `|S| <= B`.
 **Already ruled out.** The monotone-lap certificate is `h`-correct only on
 `(D)+(A)-(E)` (E11). At `Q = 2` the branch is promise-certified on `H7^2`
 (E12, E28), but `Q >= 3` exceeds the `G`-envelope on the displayed sufficient
-condition (long-read-soundness §0). No correct general branch is known, and
-under the old Definition 3.1 interface the regime is refuted modulo the
-`R2` existence repair (composition3 §6.1).
+condition (long-read-soundness §0) (historical: the `G`-route sufficient
+condition only; superseded for fixed `Q` by E31/E32 below). No correct
+general branch is known, and under the old Definition 3.1 interface the
+regime is refuted modulo the `R2` existence repair (composition3 §6.1).
+
+**Audited progress, not a closure (2026-12-13, X7' fixed-Q packet).** The
+note [x7-q3-506.md](x7-q3-506.md) proves, and the independent audit
+[x7-q3-audit-506.md](x7-q3-audit-506.md) §0 passes with repairs R1-R5
+(applied in the note; audit verifier
+[verify_506_x7_q3_audit.py](verify_506_x7_q3_audit.py), 109 exact
+checks), that for every fixed `Q >= 1`, `out_7^{(Q)}` is
+promise-certified on `H7^Q` under tag 0 with
+`C_{0,7}(Q) = 52500 C_Q(Q)` (least absorption constant;
+`C_Q(2) = 626502316`, `C_Q(3) = 22548731222`, recomputed exactly) and
+`c_7(Q) = 105000 C_Q(Q)`, in worst-case `O_Q(nL)` work. Scheduling is
+by the `c_q` route (no `G` enlargement; the `C_Q < G` condition is a
+sufficient condition for the alternative `G` route only): in the
+cited selector (x9-word-soundness §6), every `Q <= 1021` (exact
+maximum) fits the unchanged final constant `C = 2^4149`, and every
+fixed `Q` fits with the explicit `C(Q)`. No shared self-check is
+needed or used (`Psi^sharp` rejects every home output, `|g| = h >= K
+> L`); O7 is unchanged. Inside the home slice `{L>=400} cap R3` the
+residual after all finite `Q` is exactly `Res400` (x7-q3 §6.1 as
+repaired): the `not (D)` part (characterized, uninstantiated) and
+the part satisfying `(D)` but failing `(A)`, `(B)`, `(E)` with some
+`p in P(S)`, `4p+2 > L` (instantiated at `L=400`, `p=201`, x7-q3
+§7.6). Constants grow like `Q^2 16^Q`, so growing `Q` through
+`(C_Q)` admits no absolute constant by this route (obstruction for
+this route only; no general lower bound). O1 as stated stays
+**OPEN** on `Res400`.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
@@ -692,8 +737,9 @@ worst-case `O(nL)` word-RAM. Theorem 3.1'' reduces it to `X1'`-`X10'`.
 needed. `X6'` is now proved on its full home class (both halves) by
 dense-long-read-sound-506.md, audited, and composed in
 shared-verify-composition-506.md. The remaining branch obligations are
-`X7'`, `X8'`, `X9'`, `X10'`, with `X7'` promise-certified only at `Q = 2`
-(`H7^2`), `X8'` only on `W_band u H_gamma3`, `X9'` only `(P-complete)` on
+`X7'`, `X8'`, `X9'`, `X10'`, with `X7'` promise-certified on `H7^Q` for
+every fixed `Q` (E31/E32) but with the exact residual `Res400` still
+open, `X8'` only on `W_band u H_gamma3`, `X9'` only `(P-complete)` on
 `W_R1`, and `X10'` only on the `H_R1` slice plus the `|S| > L` guard half.
 Every `(P-sound)` clause outside those slices is still open, and the shared
 self-check would be the highest-leverage single lemma. Twelve status-level
