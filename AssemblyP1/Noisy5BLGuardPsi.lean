@@ -40,7 +40,10 @@ open AssemblyP1.Noisy5BLGuardRandomRepair
 open AssemblyP1.Noisy5BLUpperConcentration
 open AssemblyP1.Noisy5BLStatistic
 open AssemblyP1.Noisy5AdjacentLower
+open AssemblyP1.NoisyReadModel
 open AssemblyP1.FiniteReadRecovery
+open AssemblyP1.FiniteBoundedDifferences
+open AssemblyP1.SourceFaithfulIs
 open AssemblyP1.ResearchQuestions
 open AssemblyP1.PopulationReduction
 
@@ -142,6 +145,65 @@ theorem tauUM_sq (L n u : ℕ) :
 
 theorem tauUM_nonneg (L n u : ℕ) : 0 ≤ tauUM L n u := Real.sqrt_nonneg _
 
+/-- The population mean of `Xbar_a / L` is exactly the centre used by
+`(UM)`: `lambda p_a(S) + 1/60`. -/
+theorem avg_Xbar_div (S : DNAGenome) {n : ℕ} (hn : 1 ≤ n) {L : ℕ} (hL : 0 < L) (a : DNA) :
+    avg (noisy5Law S L) n (fun r : Fin n → DNARead L => Xbar r a / (L : ℝ)) =
+      lam5 * genomeFreq S a + 1 / 60 := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hn0 : (n : ℝ) ≠ 0 := by
+    have : 0 < n := by omega
+    exact_mod_cast Nat.ne_of_gt this
+  have hL0 : (L : ℝ) ≠ 0 := by
+    exact_mod_cast Nat.ne_of_gt hL
+  have hexp : (∑ y : DNARead L, noisy5Law S L y * ((readCount y a : ℝ) / (L : ℝ))) =
+      lam5 * genomeFreq S a + 1 / 60 := by
+    have hm := expect_readCount_eq_mLetter S L a
+    unfold AssemblyP1.Noisy5BLGuardRandom.expect at hm
+    calc (∑ y : DNARead L, noisy5Law S L y * ((readCount y a : ℝ) / (L : ℝ)))
+        = (∑ y : DNARead L, noisy5Law S L y * (readCount y a : ℝ)) / (L : ℝ) := by
+          rw [Finset.sum_div]
+          apply Finset.sum_congr rfl
+          intro y _
+          ring
+      _ = mLetter S L a / (L : ℝ) := by rw [hm]
+      _ = lam5 * genomeFreq S a + 1 / 60 := by
+          unfold mLetter
+          field_simp
+          ring
+  have hpoint : ∀ r : Fin n → DNARead L,
+      Xbar r a / (L : ℝ) =
+        (1 / (n : ℝ)) * ∑ i : Fin n, ((readCount (r i) a : ℝ) / (L : ℝ)) := by
+    intro r
+    unfold Xbar
+    have hsd : (∑ i : Fin n, ((readCount (r i) a : ℝ) / (L : ℝ))) =
+        (∑ i : Fin n, (readCount (r i) a : ℝ)) / (L : ℝ) := by
+      simpa using (Finset.sum_div (Finset.univ : Finset (Fin n))
+        (fun i => (readCount (r i) a : ℝ)) (L : ℝ)).symm
+    rw [hsd]
+    ring
+  simp_rw [hpoint]
+  rw [avg_mul]
+  rw [show avg (noisy5Law S L) n
+      (fun r : Fin n → DNARead L => ∑ i : Fin n, ((readCount (r i) a : ℝ) / (L : ℝ))) =
+      ∑ i : Fin n, avg (noisy5Law S L) n
+        (fun r : Fin n → DNARead L => ((readCount (r i) a : ℝ) / (L : ℝ))) from
+    avg_sum (noisy5Law S L) hp n Finset.univ
+      (fun i (r : Fin n → DNARead L) => ((readCount (r i) a : ℝ) / (L : ℝ)))]
+  simp_rw [avg_coord (noisy5Law S L) hp n _ (fun y : DNARead L => ((readCount y a : ℝ) / (L : ℝ)))]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hexp]
+  field_simp
+
+/-- The population mean of the per-letter empirical variance `Vhat_a` is
+`Var(X_a)` under the noisy read law. -/
+theorem avg_Vhat {L n : ℕ} (S : DNAGenome) (hn : 2 ≤ n) (a : DNA) :
+    avg (noisy5Law S L) n (fun r : Fin n → DNARead L => Vhat r a) =
+      varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) := by
+  unfold Vhat Xbar
+  exact avg_sampleVar (noisy5Law S L) (noisy5Law_isPmf S L) n hn
+    (fun y => (readCount y a : ℝ))
+
+
 /-- `(UM)`: every letter's empirical mean is within `tau_UM` of the
 candidate population value `lambda p_a(g) + 1/60`. -/
 def UMconj {L n : ℕ} (u : ℕ) (g : DNARead L) (r : Fin n → DNARead L) : Prop :=
@@ -178,6 +240,97 @@ def BNDconj {L n : ℕ} (u : ℕ) (hL : 0 < L) (g : DNARead L)
     (r : Fin n → DNARead L) : Prop :=
   ∀ s : Fin (L - 1), ∀ a b : DNA,
     |xibar hL r s a b - lagRead hL g (s.val + 1) b a| ≤ tauB L n u
+/-- The population mean of the boundary score `xi_{s,a,b}` is the cyclic lag
+pair count `R_S(L-(s+1);a,b)`. -/
+theorem expect_xi (S : DNAGenome) {L : ℕ} (hL : 0 < L) (s : Fin (L - 1)) (a b : DNA) :
+    AssemblyP1.Noisy5BLGuardRandom.expect (L := L) S
+        (fun Y : DNARead L => xi hL Y s a b) =
+      lagGenome S (L - (s.val + 1)) a b := by
+  classical
+  let t : Fin 2 → Fin L := ![⟨0, hL⟩, ⟨L - (s.val + 1), by omega⟩]
+  let c : Fin 2 → DNA := ![a, b]
+  have ht : Function.Injective t := by
+    intro i j hij
+    have hval := congrArg Fin.val hij
+    have hs : s.val < L - 1 := s.isLt
+    fin_cases i <;> fin_cases j <;> simp [t] at hval ⊢ <;> omega
+  have hz : ∀ x : Fin L, (⟨0, hL⟩ + x : Fin L) = x := by
+    intro x
+    ext
+    simp [Fin.val_add, Nat.mod_eq_of_lt x.isLt]
+  have hZ : ∀ Y : DNARead L, Zstat c t ⟨0, hL⟩ Y = xi hL Y s a b := by
+    intro Y
+    simp [Zstat, xi, c, t, Fin.prod_univ_two, hz]
+  have hchan : ∀ u : DNARead L,
+      (∑ Y : DNARead L, readChannel (1 / 20) u Y * xi hL Y s a b) =
+        (if u (t 0) = c 0 then (1 : ℝ) else 0) *
+          (if u (t 1) = c 1 then (1 : ℝ) else 0) := by
+    intro u
+    have h := expect_Zstat c t ht u ⟨0, hL⟩
+    rw [Fin.prod_univ_two] at h
+    simp only [hz] at h
+    have hsum : (∑ Y : DNARead L, readChannel (1 / 20) u Y * Zstat c t ⟨0, hL⟩ Y) =
+        ∑ Y : DNARead L, readChannel (1 / 20) u Y * xi hL Y s a b := by
+      apply Finset.sum_congr rfl
+      intro Y _
+      rw [hZ Y]
+    rw [hsum] at h
+    exact h
+  unfold AssemblyP1.Noisy5BLGuardRandom.expect
+  calc (∑ Y : DNARead L, noisy5Law S L Y * xi hL Y s a b)
+      = ∑ Y : DNARead L,
+          ((1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+            readChannel (1 / 20) (S.window L t) Y) * xi hL Y s a b := by
+        simp_rw [noisy5Law_eq_window]
+    _ = ∑ Y : DNARead L, (1 / (S.len : ℝ)) *
+          ∑ t : Fin S.len, readChannel (1 / 20) (S.window L t) Y * xi hL Y s a b := by
+        apply Finset.sum_congr rfl
+        intro Y _
+        rw [mul_assoc, Finset.sum_mul]
+    _ = (1 / (S.len : ℝ)) *
+          ∑ Y : DNARead L, ∑ t : Fin S.len,
+            readChannel (1 / 20) (S.window L t) Y * xi hL Y s a b := by
+        rw [Finset.mul_sum]
+    _ = (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+          ∑ Y : DNARead L, readChannel (1 / 20) (S.window L t) Y * xi hL Y s a b := by
+        rw [Finset.sum_comm]
+    _ = (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+          (if S.window L t ⟨0, hL⟩ = a ∧
+            S.window L t ⟨L - (s.val + 1), by omega⟩ = b then (1 : ℝ) else 0) := by
+        congr 1
+        apply Finset.sum_congr rfl
+        intro st _
+        rw [hchan]
+        by_cases h1 : S.window L st ⟨0, hL⟩ = a <;>
+          by_cases h2 : S.window L st ⟨L - (s.val + 1), by omega⟩ = b <;>
+          simp [t, c, h1, h2]
+    _ = lagGenome S (L - (s.val + 1)) a b := by
+        have hsum : (∑ t : Fin S.len,
+              (if S.window L t ⟨0, hL⟩ = a ∧
+                S.window L t ⟨L - (s.val + 1), by omega⟩ = b then (1 : ℝ) else 0)) =
+            ((Finset.univ.filter (fun t : Fin S.len =>
+              S.window L t ⟨0, hL⟩ = a ∧
+                S.window L t ⟨L - (s.val + 1), by omega⟩ = b)).card : ℝ) := by
+          rw [Finset.card_filter]
+          push_cast
+          apply Finset.sum_congr rfl
+          intro t _
+          by_cases h : (S.window L t ⟨0, hL⟩ = a ∧
+              S.window L t ⟨L - (s.val + 1), by omega⟩ = b) <;> simp [h]
+        rw [hsum]
+        unfold lagGenome
+        have hcard : (Finset.univ.filter (fun t : Fin S.len =>
+            S.window L t ⟨0, hL⟩ = a ∧
+              S.window L t ⟨L - (s.val + 1), by omega⟩ = b)) =
+            (Finset.univ.filter (fun i : Fin S.len =>
+              S.sym i = a ∧
+                S.sym (cycIdx S.len S.len_pos (i.val + (L - (s.val + 1)))) = b)) := by
+          apply Finset.filter_congr
+          intro i _
+          simp [SourceFaithfulIs.Genome.window, SourceFaithfulIs.Genome.cycl, cycIdx,
+            Nat.mod_eq_of_lt i.isLt]
+        rw [hcard]
+        ring
 
 /-! ## `(Q)`: the median-of-means letter statistic -/
 
