@@ -91,6 +91,34 @@ def main():
                 raise SystemExit(f"[FAIL] exponent at u={u}, L={L}")
     ok("2401 n/(103680000 L^2) >= (u+2) 7/10 at n = 2^200 L^3 u/52500 (u<60, L<30)", True)
 
+    # --- accept side (Lemma VE item 4): U_tail and U_accept_correct ---
+    t_coef = F(49, 900)
+    ok("Theta = 29L/300 + 2t with t = 49L/900",
+       F(29, 300) + 2 * t_coef == F(29, 300) + F(49, 450))
+    ok("(2t + 29L/300)/n < t/2 at n = 8",
+       (2 * t_coef + F(29, 300)) / 8 < t_coef / 2)
+    for L in range(1, 101):
+        if F(L) * (4 * L) ** 2 / 4 != 4 * L ** 3:
+            raise SystemExit(f"[FAIL] L(4L)^2/4 = 4L^3 at L={L}")
+        if F(L) * L ** 2 / 4 != F(L ** 3, 4):
+            raise SystemExit(f"[FAIL] L L^2/4 = L^3/4 at L={L}")
+    ok("L(4L)^2/4 = 4L^3 and L L^2/4 = L^3/4 (L <= 100)", True)
+    A1 = F(2401, 1440000 * (8 + F(49, 1800)))
+    A2 = F(2401, 5760000 * (F(1, 2) + F(49, 3600)))
+    ok("2^29 A1 >= 2 and 2^29 A2 >= 2", 2 ** 29 * A1 >= 2 and 2 ** 29 * A2 >= 2)
+    for u in range(3, 200):
+        if not 2 ** 29 * A1 * u >= (u + 3) * F(7, 10):
+            raise SystemExit(f"[FAIL] A1 exponent at u={u}")
+        if not 2 ** 29 * A2 * u >= (u + 3) * F(7, 10):
+            raise SystemExit(f"[FAIL] A2 exponent at u={u}")
+    ok("2^29 A u >= (u+3) 7/10 for both A (3 <= u < 200; ln L >= 0, ln 2 < 7/10)", True)
+    for u in range(3, 200):
+        if F(1, 2) ** (u + 3) + F(1, 2) ** (u + 3) != F(1, 2) ** (u + 2):
+            raise SystemExit(f"[FAIL] two tails at u={u}")
+        if not F(1, 2) ** (u + 2) <= F(1, 2) ** u:
+            raise SystemExit(f"[FAIL] accept complement at u={u}")
+    ok("2(1/2)^(u+3) = (1/2)^(u+2) <= (1/2)^u (3 <= u < 200)", True)
+
     # --- exact instance of the note's kernel-checked counterexample ---
     L, h, count_a = 18, 27, 13
     window_counts = [13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 4, 4, 4, 4, 5, 6, 7, 8, 9,
