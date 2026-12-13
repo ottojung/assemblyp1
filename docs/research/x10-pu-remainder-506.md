@@ -155,9 +155,10 @@ at least `1 - 2^-v` under each truth, the output is the same random variable
 For `u >= 3` and `v >= 2`, `1/2 + 2^-v <= 3/4 < 7/8 <= 1 - 2^-u`, so a branch
 of exact-estimate form is not `(P-complete)` on a home class containing a
 pair `S, S'` with equal order-`k` spectrum and distinct classes. The audited
-branches of the `X10'` series are of this form at `16` or at a smaller order,
-with `Dhat_k` obtained by the inversion of (I-FE) at its gate
-(`v = u+1` there).
+spectrum branches of the `X10'` series (`out12` at order `9`,
+`out_inv16`/`out_eu16` at order `16`) are of this form, with `Dhat_k`
+obtained by the inversion of (I-FE) at its gate (`v = u+1` there); the
+alignment, `ACAG` and anchor branches are not (repair R-A7).
 
 ## 3. The `P` piece
 
@@ -183,13 +184,21 @@ minimal-period-`20` word `V`; `p = 20` divides `L`, `2p = 40 <= L`, and
 `p <= H_max = sqrt(L/ln L)`: `ln L <= L/400` for `L >= 4000` (from
 `ln 4000 < 42/5` and the decrease of `ln x / x` for `x >= e`), so
 `20^2 ln L <= 400 L/400 = L`. This gives `NP1-home`. Primitivity: the
-`C`-positions include `a` and `19`, whose difference is not a multiple of
-`20`, so the `gcd` of their differences with `L` is `gcd(20,19)=1`. The
-`15`-windows at `i` and `i+20` are equal, so `k* >= 16`.
+`C`-set is `Y u {a}`; if `p` is a period and `20` does not divide `p`, the
+disjoint `20`-coset `Y+p` of size `M` would lie in `Y u {a}`, impossible
+since `M >= 200 > 1`, so `20 | p` and then `a+p = a (mod L)`; hence the
+minimal period is `L` (repair R-A1 in Section 9: the earlier
+`gcd(20, a-19) = 1` sentence is not a proof, e.g. `a = 9` gives
+`gcd(10,20) = 10`). The `15`-windows at a suitable `i` and `i+20` are
+equal (repair R-A2), so `k* >= 16`.
 
-The vertex `A^8` of `G_9(D_9(S_a))` has the non-loop out-edge `A^8 C` at
-each of the `M+1 >= 201` letters `C`, so `R1mult` fails (`S_a notin H_R1`)
-and the distinct-edge `R1` conjunct of `H_V` fails (`L >= 100`). Every
+The vertex `A^8` of `G_9(D_9(S_a))` has the non-loop out-edge `A^8 C` with
+multiplicity at least `M-1 >= 199` (one for each `C` with eight preceding
+`A`s; repair R-A3: the defect `C` need not be counted, and the count is
+`M` for `a in {0,18}`, `M+1` for `a = 9` at `L = 4000`), so `R1mult` fails
+(`S_a notin H_R1`); under the merged named multiplicity reading
+`R1 = R1mult`, which also excludes `H_V` (`L >= 100`; repair R-A4: the
+distinct-edge reading fails for `a = 0, 18` but not for `a = 9`). Every
 `C`-run has length at most `2`, less than `ceil(L/8)`, so
 `S_a notin H_ACAG^bal`. For `A_dag`: a `9`-mer with exactly one `C` is
 `A^j C A^{8-j}` and occurs at every `C` whose two neighbouring `A`-runs are
@@ -320,8 +329,10 @@ Lemma 2.1 the exclusion. `[]`
 **Remark 4.3 (why this is not vacuous).** `D_16` is not the whole read law:
 at `h = L` the read law determines the rotation class by invertibility of
 `K^{tensor L}`, so the pair is separated by some statistic (e.g. an exact
-long `k`-mer count). The theorem says only that the order-`16` estimate
-family cannot do it, and that no gate helps.
+long `k`-mer count). Since the two classes differ, their read laws differ,
+and the truth class at `B = L` is finite, so `N*` is finite (repair R-A6).
+The theorem says only that the order-`16` estimate family cannot do it, and
+that no gate helps; a decoder using more than `D_16` is not excluded.
 
 ## 5. Pair-correlation consequences and census
 
@@ -344,9 +355,12 @@ because the involution `(x,y) -> (y,x)` identifies the pairs counted by
 `D_X(-t)` and `D_X(t)`. Finally `M_{A,A}(t)` is the remainder of `L`. `[]`
 
 Theorem A's pair therefore also has equal ordered pair matrices at every
-lag (`D_16` equality already implies this by taking marginals, and Lemma 5.1
-explains it directly for two-letter words: the `C`-sets `Y u {0}` and
-`Y u {18}` have equal difference histograms). This is an *oracle*
+lag (Lemma 5.1 explains it directly for two-letter words: the `C`-sets
+`Y u {0}` and `Y u {18}` have equal difference histograms; repair R-A5:
+`D_16` equality alone implies this only for lags at most `15`, and it is
+false for larger lags in general, e.g. `C A^18 C A^20` and `C A^21 C A^17`
+at `L = 40` have equal `D_16` but `C`-`C` pair counts `1` vs `0` at lag
+`19`). This is an *oracle*
 statement about exact pair data, not about the laws of the noisy pairwise
 data; the law statement for the reversal pair `S, rev S` is the imported
 reversal symmetry (in [x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md)
@@ -470,6 +484,47 @@ all checks passed (102 recorded checks)
   `U` witnesses, so no recorded reading is needed.
 * Exactly `eps = 1/20`; no Lean, no manuscript change, no milestone
   completion, no general lower bound.
+
+## 9. Repairs after independent audit
+
+The independent audit
+[x10-pu-remainder-audit-506.md](x10-pu-remainder-audit-506.md) (verdict
+PASS with repairs) recomputed every finite claim with its own exact
+verifier ([verify_506_x10_pu_audit.py](verify_506_x10_pu_audit.py)) and
+checked the proofs. No theorem statement changes; the following
+proof/prose repairs are applied above.
+
+- **R-A1 (Lemma 3.1, primitivity).** The sentence "the `gcd` of their
+  differences with `L` is `gcd(20,19)=1`" is not a proof:
+  `gcd(a-19, 20)` can exceed `1` (`a = 9` gives `10`). Replaced by the
+  coset argument: if `p` is a period and `20` does not divide `p`, the
+  disjoint coset `Y+p` of size `M >= 200` would be contained in
+  `Y u {a}`; hence `20 | p`, and then `a+p = a (mod L)`. The audit
+  verifies the minimal period is `L` at `L = 4000` for `a = 0, 9, 18`.
+- **R-A2 (`k*`).** "The 15-windows at `i` and `i+20` are equal" is false
+  when one of them contains the defect; it is true for any `i` with
+  neither window meeting the defect, which exists for `L >= 4000`.
+- **R-A3 (`R1mult` count).** "at each of the `M+1` letters `C`" is false;
+  the multiplicity of the non-loop out-edge `A^8 C` is `M` for
+  `a in {0,18}` and `M+1` for `a = 9` at `L = 4000`, and at least
+  `M-1 >= 199` in general.
+- **R-A4 (distinct-edge `R1`).** The merged named reading is the
+  multiplicity one (`R1 = R1mult`), which fails for every `a`; the
+  distinct-edge reading fails for `a = 0, 18` (value `2`) but not for
+  `a = 9` (value `1`) at `L = 4000`. Only the named reading is used.
+- **R-A5 (Section 5).** `D_16` equality implies equal ordered pair
+  matrices only at lags `t <= 15`. The explicit counterexample
+  `C A^18 C A^20` vs `C A^21 C A^17` (`L = 40`, equal `D_16`, `C`-`C`
+  pair count `1` vs `0` at lag `19`) is checked by the audit verifier.
+  For the `P` pair the all-lag statement follows from Lemma 5.1, not
+  from `D_16`.
+- **R-A6 (Remark 4.3).** Added: distinct classes give distinct read laws
+  (`K` invertible), the class at `B = L` is finite, hence `N*` is
+  finite; the obstruction is only against exact-estimate branches.
+- **R-A7 (Section 2).** Restricted the "audited branches" sentence to
+  the spectrum branches (`out12` order `9`, `out_inv16`/`out_eu16`
+  order `16`); the alignment, `ACAG` and anchor branches are not of
+  exact-estimate form.
 
 ## Ledger
 
