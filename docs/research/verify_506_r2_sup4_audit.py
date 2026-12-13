@@ -367,11 +367,29 @@ def block_d():
     ok(holds(480, 4415, 2, 400, **kw), "D: needed predicate holds at 4415")
     ok(not holds(480, 4414, 2, 400, **kw), "D: needed predicate fails at 4414")
 
-    # D7. (DET) fails at every table row at B = h with J <= 30 L |G|
-    for (L, h, G, k, at_h, bstar) in TABLE:
-        Jmax = 30 * L * G
-        _, ldet = ln_bounds(Fr(8 * L * h * 1000))
-        ok(Fr(Jmax, h * h) < 2 * ldet, "D: (DET) fails at L=%d h=%d G=%d" % (L, h, G))
+    # D7. (DET) and (MAR) are not evaluated anywhere in the note or its
+    # verifier.  At B = h the mean cluster count m * M_G / h gives opposite
+    # (DET) verdicts for small and all-mass components, so the rows are
+    # heterogeneous and none is certified.  (Mean computation, not a bound:
+    # no deterministic upper bound below decides the rows.)
+    L, h, u = 400, 400, 3
+    n = Fr(30000 * h ** 4 * u, L)
+    n_b = n // (u + 1)
+    U = isqrt(isqrt(int(n_b * L // 192)))
+    while Fr((U + 1) ** 4) <= n_b * L / 192:
+        U += 1
+    while Fr(U ** 4) > n_b * L / 192:
+        U -= 1
+    m = min(n_b // U, 60 * L * Kguard(L))
+    ok(m == 1094224924, "D: exact m at (L,h,B)=(400,400,400), u=3")
+    _, ldet = ln_bounds(Fr(8 * L * h * 1000))
+    rhs = 2 * ldet
+    ok(Fr(m * 2, h) / (h * h) < rhs,
+       "D: mean J gives (DET) failure for |G|=2 at B=h")
+    ok(Fr(m * h, h) / (h * h) > rhs,
+       "D: mean J gives (DET) holding for |G|=h at B=h")
+    # the deterministic bound J <= m does not decide either row
+    ok(Fr(m, h * h) > rhs, "D: J <= m does not refute (DET)")
 
     # D8. rows with h = L are outside R2 (h >= ceil(6L/5))
     outside = [(L, h) for (L, h, G, k, a, b) in TABLE if h < ceil_div(6 * L, 5)]

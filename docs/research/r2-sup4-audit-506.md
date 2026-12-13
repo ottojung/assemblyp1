@@ -13,7 +13,7 @@ open.**
 
 Audit verifier:
 [verify_506_r2_sup4_audit.py](verify_506_r2_sup4_audit.py) (standard
-library and `Fraction` only; 159 exact checks; no floating point in any
+library and `Fraction` only; 153 exact checks; no floating point in any
 assertion; no randomness). Run
 `python3 docs/research/verify_506_r2_sup4_audit.py`.
 
@@ -282,10 +282,12 @@ exact computation of that predicate.
   `u = 3` the shipped logs happen to be conservative, but the note's
   statement is for general `u`.
 * **Not the procedure's boundary.** It ignores `(DET)`, `(MAR)`, the guard
-  and `Bcap_eff = min(Bcap,Kguard)`. At `B = h`, with the guaranteed
-  `J >= 30L c_G <= 30L M_G`, `(DET)` **fails at every one of the ten rows**
-  (for the all-mass row `(400,400,400)`: `J/h^2 = 30 < 42 <
-  2 ln(8LBcap/eps)`; verifier Block D7). Five rows have `h = L`, which is not in `R2`
+  and `Bcap_eff = min(Bcap,Kguard)`; none of these is evaluated anywhere in
+  the note or its verifier. At `B = h` the mean cluster count `m M_G/h`
+  gives `(DET)` **failing** for `|G| = 2` (`J/h^2 ~ 34 < 42`) but
+  **holding** for `|G| = h` (`J/h^2 ~ 6839 > 42`), so the rows are
+  heterogeneous and none is certified (verifier Block D7); no
+  deterministic bound in the note decides them. Five rows have `h = L`, which is not in `R2`
   (needs `h >= ceil(6L/5)`; verifier Block D8) - sup3's repair R7 already
   required relabelling exactly such rows.
 * **Not an interval.** "Holds for `B >= B*`" (verdict ii and the ledger)
@@ -389,8 +391,9 @@ uniform, with the exact failing instance `(400,800,800,2)` at
 * **Directly relevant to sup4's boundary.** Sup6's `(DET)` failing
   instance `(400,800,800,2)` is a point of sup4's table row
   `(L,h,|G|) = (400,800,2)`: sup4 evaluates `(I_ass)` there without
-  checking `(DET)`, and the theorem does not apply at `B = 800`. My Block
-  D7 shows `(DET)` fails at every sup4 table row, independently.
+  checking `(DET)`, and the theorem is not certified there. My Block D7
+  shows the table does not certify `(DET)` at all: at `B = h` the mean-`J`
+  verdict is failure for `|G| = 2` but holding for `|G| = h`.
 * **Propagated repair.** Sup5 and sup6 import sup4's `q` at
   `ceil(tau/2)`; the corrected threshold `tau-2-D1` of Sec. 2.3 changes it
   (about 13 times larger at `L = 400`). I did not audit sup5/sup6, but
@@ -448,7 +451,7 @@ verifier's Block B analogue.
   `u+1` blocks. The table reproduces exactly but is not the boundary of
   the displayed predicate, of the needed predicate, or of the procedure;
   "holds for `B >= B*`" is false (`(400,10^4,2)` holds at 511011, fails
-  at `2*10^7`); five rows are outside `R2`; `(DET)` fails at all rows.
+  at `2*10^7`); five rows are outside `R2`; `(DET)`/`(MAR)` are not checked.
   Proposition 6.1 is true with constant `1/29400` (the note's `1/58800` is
   half) and a universal `p0 < 1/2`. The `theta_C` rescaling (audited x8
   Lemma 4.3) makes the diagonal predicate hold, and the cross-assignment
@@ -464,7 +467,7 @@ verifier's Block B analogue.
   the note's definitions; `u >= 3`; word-RAM with deterministic exact
   dictionaries for the work repairs.
 * **Evidence.** Secs. 2-9; [verify_506_r2_sup4_audit.py](verify_506_r2_sup4_audit.py)
-  (159 exact checks); the shipped verifier (128 checks, reproduced); the
+  (153 exact checks); the shipped verifier (128 checks, reproduced); the
   repaired sup3 note with its audit/re-audit; the audited `x8-route` note;
   sup6 as quoted in Sec. 9 (not audited).
 * **Failed approaches.** Trying to salvage the overlapping-block pigeonhole
