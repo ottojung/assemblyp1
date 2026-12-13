@@ -644,21 +644,33 @@ async function fetchPublishedFile(url, acceptedTypes, deadline) {
   const requestTimeout = AbortSignal.timeout(15000)
   const signal = deadline ? AbortSignal.any([requestTimeout, deadline]) : requestTimeout
   const options = { redirect: 'manual', signal }
-  let response = await fetch(url, options)
-  if ([502, 503, 504].includes(response.status)) {
-    // Retry a transient CDN response within the original deadline and bypass its cache entry.
+  async function download(target, allowRetry) {
+    let response
+    let type
+    try {
+      response = await fetch(target, options)
+      type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+      if (response.status === 200 && (!acceptedTypes || acceptedTypes.includes(type))) {
+        return Buffer.from(await response.arrayBuffer())
+      }
+    } catch (error) {
+      const interrupted = ['UND_ERR_SOCKET', 'ECONNRESET', 'EPIPE', 'UND_ERR_CONNECT_TIMEOUT']
+        .includes(error.cause?.code)
+      if (allowRetry && !signal.aborted && interrupted) return null
+      throw error
+    }
     await response.body?.cancel()
-    await sleep(250)
-    const retryUrl = new URL(url)
-    retryUrl.searchParams.set('retry', '1')
-    response = await fetch(retryUrl, options)
-  }
-  const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
-  if (response.status !== 200 || (acceptedTypes && !acceptedTypes.includes(type))) {
-    await response.body?.cancel()
+    if (allowRetry && !signal.aborted && [502, 503, 504].includes(response.status)) return null
     throw new Error(`HTTP ${response.status}, ${type ?? 'missing Content-Type'}`)
   }
-  return Buffer.from(await response.arrayBuffer())
+
+  const body = await download(url, true)
+  if (body !== null) return body
+  // An interrupted or transient CDN response gets one fresh request within the original deadline.
+  await sleep(250)
+  const retryUrl = new URL(url)
+  retryUrl.searchParams.set('retry', '1')
+  return download(retryUrl, false)
 }
 
 const pdfName = 'assemblyp1-white-paper.pdf'
