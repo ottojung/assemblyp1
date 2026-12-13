@@ -109,6 +109,8 @@ obstruction of its parent.
     - `X7'` at every fixed `Q`: `(P-complete)` and promise certification on `H7^Q` [PROVED-AUDITED] (E32)
     - `X7'` extended span-`p` arm: `(P-sound)` [PROVED-AUDITED] (E33)
     - `X7'` extended span-`p` arm: `(P-complete)` and promise certification on `H7''^Q` [PROVED-AUDITED] (E34)
+    - `X7'` extended strip arm: `(P-sound)` and strip `(P-complete)` [PROVED-AUDITED] (E35)
+    - `X7'` extended general single-cycle pair arm [PROVED-AUDITED] (E36)
   - `X8'` middle-band branch `R2` [OPEN] (E13)
     - `X8'` on `W_band` [PROVED-AUDITED] (E14)
     - `X8'` on `H_gamma3` (composed selector) [PROVED-AUDITED] (E15)
@@ -261,6 +263,22 @@ NOTE: [x7-residual-506.md](x7-residual-506.md) §2.3 Soundness and completeness
 STATUS: <<**Theorem 2.4 ((P-complete); proved here).**>>
 AUDIT: [x7-residual-audit-506.md](x7-residual-audit-506.md) §0. Verdicts
 AUDIT-STATUS: <<correct modulo the audited imports at their stated scopes>>
+
+ENTRY E35
+NODE: X7' extended strip arm, (P-sound) and strip (P-complete)
+LABEL: PROVED-AUDITED
+NOTE: [x7-tail-506.md](x7-tail-506.md) §0. Verdicts
+STATUS: <<**PROVED here** (Theorems 2.3-2.4)>>
+AUDIT: [x7-tail-audit-506.md](x7-tail-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS** (Sec. 2)>>
+
+ENTRY E36
+NODE: X7' extended general single-cycle pair arm
+LABEL: PROVED-AUDITED
+NOTE: [x7-tail-506.md](x7-tail-506.md) §0. Verdicts
+STATUS: <<**PROVED here conditionally** (Theorems 3.3-3.4)>>
+AUDIT: [x7-tail-audit-506.md](x7-tail-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS** (Sec. 3)>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -465,6 +483,33 @@ only (`(C_Q)` construction at `p > L/2`, the `(E)` large-gap argument
 at `p^2 < L V^L`, count-one pinning, the full-window pattern at
 `p >= L`, the deterministic-`z` interface). O1 as stated stays
 **OPEN** on that residual.
+
+**Audited progress, not a closure (2026-12-13, tail packet).** The
+unmerged note [x7-tail-506.md](x7-tail-506.md) (independently audited in
+[x7-tail-audit-506.md](x7-tail-audit-506.md) §0, PASS with repairs
+RA1-RA6 applied there; audit verifier
+[verify_506_x7_tail_audit.py](verify_506_x7_tail_audit.py), 80 exact
+checks; the note's own [verify_506_x7_tail.py](verify_506_x7_tail.py)
+passes) adds two fine methods inside the same tag-0 branch. Strip arm at
+`L0<=L-1` with runtime guard `Delta>127L/128`, selecting the nearest
+eligible mean at tolerance `d Delta/(2U^2)`: `(P-sound)` at
+`52500 C_eff` for every truth, and `(P-complete)` on strip territory, in
+particular every `P(S)={p}` with `127L/128<p<L` (instance
+`L=400, p=398, d=397`). General degree-`<=2` letter/pair arm with exact
+numerator `N_P=|p d_h-e_P h|`: `(P-sound)` for every truth and
+`(P-complete)` for single-varying-cycle truths with
+`N_P^2>=14336 L/C'` (instances `L=400, p=799` with `N_T=318801`, and
+random `L=400, p=2000` with best letter `N=46400`). Scheduling is
+unchanged (`Q<=1021`, `C=2^4149`). Part (b) (`not (D)`, `D>n/4`) is
+characterized by `h^4<4DL/(C_eff u)` (up to the integrality of `n`), the
+range above `K` is nonempty for all `L>=400` at `u=3`, and the
+`L=400, p=201` instance at `m_K=81374`, `h=16356573` has `not (D)` and
+`D>n0` at `n0=N_7(h,400,3)`; no decoder for that range is proved. What
+remains inside `{L>=400} cap R3` at `n>=N_7` with `D<=n/4`:
+`J>=2` with `lcm>=L`; `J>=2` with `L0<=L-1` and `Delta<=127L/128`;
+`J=1` with `p>=L` and all degree-`<=2` numerators sub-threshold;
+`D>n/4` at the given `n`; and `L<400` for this branch. O1 as stated
+stays **OPEN** on that residual.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
@@ -947,6 +992,41 @@ candidates (must be candidate-side; R1/fibre gates are incomplete on
 named truths), `U < L` completeness, KEY-L positivity at `|g| > L`,
 the general Chernoff conversion, and general soundness of `Psi_Z`
 beyond the spread slice. O7 remains **OPEN**; E27 keeps its label.
+
+**Noncentrality refuted; identical-read-law pairs characterised, audited
+(2026-12-13).** The note [psound-noncentral-506.md](psound-noncentral-506.md)
+(verifier `verify_506_psound_noncentral.py`) was audited in
+[psound-noncentral-audit-506.md](psound-noncentral-audit-506.md) with
+independent exact verifier `verify_506_psound_noncentral_audit.py`
+(108 exact checks, no shared code): **PASS with repairs R-1..R-4**
+(applied in the note; census corrected to `147` at `L = 2`, quantifier
+order `forall C exists B` made explicit, `N*`-finiteness argument
+completed). What is now proved: (i) at `L = 10`, `S = A^15 C` (`h = 16`,
+non-spread, in `C_506(10)`) and primitive `g = A^22 C A^8 C` (`m = 32`,
+also in `C_506(10)`, both memberships by Parikh and Euler enumeration)
+have identical normalised 9-spectra but different read laws
+(`6/16 != 13/32` at `A^10`), so for every fixed `C > 0` (choosing `B`
+large via `X5(2)`) `Psi_Z` accepts `g` under `S` with probability
+`>= 7/8` at `n >= C N*(B,10,1/8)`: Theorem Z(b)'s noncentrality condition
+fails identically (gap `0` at every width-9 coordinate) for a non-spread
+truth (**REFUTED for `Psi_Z`**; Theorem Z(b) itself and Corollary Z2 are
+unaffected); (ii) for every `L`, distinct-length words with identical read
+laws satisfy: the longer word is never in `C_506(L)`, and if the shorter
+is then `m = b h` and `D(g) = b D(S) = D(S^b)` (Theorem R); such pairs
+exist for every `L >= 2` (Theorem E, two-run scaled blocks); no
+in-class pair exists, `N*` is finite, and no merged statement is broken
+(nstar8 Prop. 4.1/(US), nstar6, X5 items 1--4, Theorem D,
+`Psi^sharp`, B3 all range over class pairs or `|g| = L`); the exact census
+(binary, `h <= 12`) has longer-in/both-in counts `0` throughout;
+(iii) consequently `Psi_Z` with the width-`L` fibre gate `Phi_L` is
+complete but unsound on the pair in (i), and every factored check
+(candidate-only complete predicate and width-9 event through `m <= U` and
+`P_g^{(9)}`) is **OBSTRUCTED** by the same pair. What remains open is
+exactly: a beyond-width-9 check with uniform `C·N*` noncentrality
+against width-9-identical class candidates (or an exact width-`L`
+obstruction), an `O(nL)` decision for `Phi_L`, `U < L` completeness
+beyond the rigid slice, KEY-L positivity at `|g| > L`, and the general
+Chernoff conversion. O7 remains **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
