@@ -404,7 +404,12 @@ repair labels.
   `h^{1/2} < (20/19)^{2k(h)} < h` at `h = K//2`. Commit `f1d228c4`.
 * **Verifier (all items).** `verify_506_r2_mass_fp.py` now has 82 exact
   checks; no check asserts a withdrawn claim, and the corrected values are
-  checked exactly. Commit `1db6114c`.
+  checked exactly. Commits `1db6114c` and `211b7521`.
+* **Provenance.** This repaired note is on
+  `research/506-s50-r2fpfix-20261213`, based on the audit branch
+  `origin/research/506-s50-r2fpaudit-20261213` (`34849291`) over the note
+  branch `origin/research/506-s50-r2fp-20261213` (`a8cabeb4`) and
+  `origin/optimal-noisy` (`bb5ac8ab`). Commit `3cdf4339`.
 
 No merged note on `origin/optimal-noisy` cites this note (checked with
 `git grep`), so no merged note was marked.
