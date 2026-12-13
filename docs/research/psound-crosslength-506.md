@@ -1,11 +1,17 @@
-# Cross-length self-check at 5% noise: the exact `1/(h|g|)` gap, the KEY-L analogue, and the two obstructions (#506, milestone 2, leaf O7)
+# Cross-length self-check at 5% noise, repaired after audit: the deconvolved spread-free check, the exact `1/(h|g|)` gap, the KEY-L analogue, and the two obstructions (#506, milestone 2, leaf O7)
 
-Status: **research note, unaudited, no Lean, no milestone completion.**
-Session 50, 2026-12-13, branch `research/506-s50-psound2-20261213`,
-based on `origin/optimal-noisy` at `7c9a8635` (merge 137, which
-integrates [psound-selfcheck-506.md](psound-selfcheck-506.md) with its
-audit [psound-selfcheck-audit-506.md](psound-selfcheck-audit-506.md)).
-It continues the audit's recommended order (audit §11) for leaf O7 of
+Status: **research note, repaired after independent audit, no Lean, no
+milestone completion.** Session 50, 2026-12-13, branch
+`research/506-s50-psound2fix-20261213`, based on
+`origin/research/506-s50-psound2audit-20261213` at `719cd31c`, which sits on
+`origin/optimal-noisy` at `7c9a8635` through `origin/research/506-s50-psound2-20261213`
+at `0ad282bd`. The independent audit is
+[psound-crosslength-audit-506.md](psound-crosslength-audit-506.md) with
+verifier `verify_506_psound_crosslength_audit.py`; the repairs applied here
+are R-1..R-7 of that audit (Section 0 of the audit, and the repair summary
+below).
+
+It continues the audit's recommended order for leaf O7 of
 [m2-gap-map-506.md](m2-gap-map-506.md) §O7: (1) exact order-`<= 9`
 recovery for `h <= B` at the `N*` scale with the `1/(h|g|)` gap,
 (2) a KEY-L analogue for candidates `|g| > L`, (3) cross-length
@@ -21,11 +27,35 @@ the estimator gets neither `h` nor `B`; target `N_A <= C N*(B,L,delta)`
 uniformly in `B >= L` and `0 < delta <= 1/8`; worst-case word-RAM
 `O(nL)` for `n >= 1`, including preprocessing and output).
 
+**Repair summary (R-1..R-7 of the audit).**
+
+* **R-1 (Remark A2, Lemma C, Theorem D).** The noisy read frequency has
+  mean `K^{tensor k}(D(S)/h)`, not `D(S)/h`. The check now uses the
+  deconvolved statistic `P_dec = (K^{-1})^{tensor k} P_hat`, which is
+  unbiased for `D(S)/h`; the variance inflation is
+  `(31/28)^{2k} < 7`. Theorem D is re-proved from scratch in §3.2.
+* **R-2 (Theorem D).** The branch hypothesis `U >= L` is stated. In the
+  `U < L` branch the check dispatches to `Psi^sharp`, whose completeness is
+  only on the rigid `R1` slice (Remark D3).
+* **R-3 (general `delta`).** Remark D4 converts `0 < delta <= 1/8` to the
+  integer exponent `u = ceil(max(3,t))` at the cost of a factor `5`
+  (`C_0 = 2^63`).
+* **R-4 (Theorem F consistency).** The pairing `n_{L-t} = n_t` needs
+  KEY-L's `Dmax < 1/(2h)` and `PER-S`, not symmetry of `g` alone; the
+  factor is `1/h`, not `L/h^2` (§4.1).
+* **R-5 (Proposition E).** `Var(P_hat) >= L/(100n)` is impossible; the
+  exact constants are `Delta = 3248/3600`, `c2 = Delta^2/16`,
+  `V_0 = L c2` (§3.3).
+* **R-6 (Proposition H).** The boundary is `L >= 2172`, not `L > 2150`
+  (§4.3).
+* **R-7 (§5.1).** The KL chain is missing a factor `1/L`.
+
 Companion finite verifier:
 [`verify_506_psound_crosslength.py`](verify_506_psound_crosslength.py)
 (standard library only; integers and `Fraction` only; no floating
 point in any decision). It checks the finite instances and constant
-arithmetic of §§2-6; it checks no analytical proof.
+arithmetic of §§2-6, including the audit's counterexample as a regression
+test; it checks no analytical proof.
 
 Labels: **PROVED here** (argument in this note from the imports of
 §1.3), **imported audited** (named note with an independent PASS audit,
@@ -41,16 +71,17 @@ exact reason; not a refutation of the goal).
 | 1 | Exact gap lemma `\|D_w(S)/h - D_w(g)/m\| = 0` or `>= 1/lcm(h,m)` | **PROVED** (Lemma A, §2), all orders `r >= 1`, all words |
 | 2 | The `1/(h\|g\|)` gap separates cross-length candidates | **REFUTED as stated**: the gap is often `0` at order 2 for `h != m` (Proposition B2, §2); separation needs the candidate's own spectrum, not the gap alone |
 | 3 | Exact order-`<= 9` recovery of `h` (or of the global spectrum) from reads alone for every truth `h <= B` | **REFUTED** (Proposition B3, §2): for `L = 2`, `S = AACC` and `g = AAACCCAC` are primitive, `h = 4 != 8 = m`, and `q_S = q_g` exactly; no read-only statistic can tell them apart. This refutes the *recovery* subgoal, not the self-check (which also sees `g`) |
-| 4 | Candidate-conditioned order-`<= 9` check on the spread slice `max_{a,b} pi_S(a,b) <= 1/L` | **PROVED** (Theorem D, §3): length-blind, `O(nL)`, complete for every truth, and sound against every candidate `\|g\| <= U` whose consecutive `k`-gram spectrum differs from the truth's (in particular against the rigid `R1` slice at `|g| = h`); constants `G' = 2^20`, `C_0 = 2^60`. Candidates with an identical consecutive `k`-gram spectrum are not separated |
-| 5 | Same, without the spread hypothesis | **OPEN**; the exact obstruction is the two-run truth `A^m C^{m+1} in C_506`, whose per-read pair-count variance is `Omega(L^2)` (Proposition E, §3), so the Bernstein exponent given only by `X5(2)` is short by a factor `Theta(L)` |
-| 6 | KEY-L analogue for `\|g\| = m > L` | **PROVED identity/integrality** (Theorem F, §4): with `p(S) = p(g)`, `Delta Var_a = (2/(hm)) sum_t (L-t) n_t(a)` with `n_t(a) in Z`; hence `Delta Var_a in (2/(hm)) Z`. **OBSTRUCTED** as a positivity lemma: a primitive instance with `Delta Var_a = 0` exists (Proposition G), unlike KEY-L; and a single quantum at `h = m = B` is not certified above the `(V)` threshold from `X5(2)` for `L > 2150` (Proposition H) |
-| 7 | Cross-length separation and the Chernoff conversion | **Partially proved**: the necessary KL condition is met at `C N*` (§5.1), and on the spread slice the direct Hellinger exponent replaces the conversion (Theorem D). The general conversion is **OPEN**; the balanced-second-moment hypothesis is not established (imported audit), and the obstruction is again `p_max` (§5.3) |
+| 4 | Candidate-conditioned order-`<= 9` check, deconvolved statistic, `U >= L` | **PROVED** (Theorem D, §3): length-blind, `O(nL)` including the deconvolution, complete for every truth, and sound against every candidate `\|g\| <= U` whose consecutive `k`-gram spectrum differs from the truth's (in particular against the rigid `R1` slice at `|g| = h`); constants `G' = 2^23`, `C_0 = 2^60` (`C_0 = 2^63` for general `delta`). No spread hypothesis is needed. Candidates with an identical consecutive `k`-gram spectrum are not separated |
+| 5 | Check on the rigid `B = L` slice without `U >= L` | **OPEN** for completeness: for `U < L` the check dispatches to `Psi^sharp`, complete only on the `R1` slice (Remark D3). The exact obstruction to the *raw* (non-deconvolved) pair statistic is Proposition E (§3.3); the deconvolved statistic has variance `<= 7/n` |
+| 6 | KEY-L analogue for `\|g\| = m > L` | **PROVED identity/integrality** (Theorem F, §4): with `p(S) = p(g)`, `Delta Var_a = (2/(hm)) sum_t (L-t) n_t(a)` with `n_t(a) in Z`; hence `Delta Var_a in (2/(hm)) Z`. **OBSTRUCTED** as a positivity lemma: a primitive instance with `Delta Var_a = 0` exists (Proposition G), unlike KEY-L; and a single quantum at `h = m = B` is not certified above the `(V)` threshold from `X5(2)` for `L >= 2172` (Proposition H). The KEY-L consistency paragraph is repaired: under `Dmax < 1/(2h)` the factor is `1/h` |
+| 7 | Cross-length separation and the Chernoff conversion | **Partially proved**: the necessary KL condition is met at `C N*` only for `L <= C_0 c_B 2 lambda^2` (§5.1), and on the spread slice the direct Hellinger exponent works with the noisy factor `(28/31)^{2k}` (§5.3). The general conversion is **OPEN**; the balanced-second-moment hypothesis is not established (imported audit), and the obstruction is `p_max` (§5.3). Theorem D bypasses the conversion with the deconvolved statistic |
 
 The honest summary: this packet proves the exact gap lemma, refutes the
 "gap alone separates" and "reads recover `h`" readings, proves a genuine
-cross-length self-check on the spread slice with explicit constants, and
-pins the two failures of the remaining programme to exact quantities
-(`Theta(L^2)` pair-count variance; the KEY-L quantum `2/(hm)`). It does
+cross-length self-check on the deconvolved statistic for every truth when
+`U >= L` with explicit constants (no spread hypothesis), and pins the two
+failures of the remaining programme to exact quantities (`Theta(L^2)`
+raw pair-count variance; the KEY-L quantum `2/(hm)`). It does
 not close O7 or any branch obligation.
 
 ## 1. Setting and imports
@@ -64,30 +95,41 @@ length `h = |S| >= L` whose own-length `L`-spectrum fibre is a singleton
 rotation). `K(a,a) = 19/20`, `K(a,b) = 1/60` (`a != b`),
 `lambda = 14/15`, and `q_S(y) = (1/h) sum_{p in Z_h} prod_i K(S_{p+i}, y_i)`.
 `N*(B,L,delta)` is the minimax requirement with a comparator that may
-know `B` but not `h` (composition3 §1.2). `t = log2(1/delta) >= 3`;
-for an integer exponent `u >= 3` we take `delta = 2^-u`, so `t = u` and
-`ti = ceil(max(3,t)) = u`.
+know `B` but not `h` (composition3 §1.2). `t = log2(1/delta) >= 3`; for an
+integer exponent `u >= 3` we take `delta = 2^-u`, so `t = u` and
+`ti = ceil(max(3,t)) = u`. The general-`delta` conversion is Remark D4.
 
 ### 1.2 The check
 
-Fix absolute integers `G' = 2^20` and `C_0 = 2^60`. For reads
+Fix absolute integers `G' = 2^23` and `C_0 = 2^60`. (The audit suggested
+`G' = 2^23`; the exact recomputation in §3.2 in fact needs only
+`G' = 2^20`, so `2^23` is a sufficient, non-tight constant.) For reads
 `Y_1..Y_n`, candidate `g` (`m = |g|`) and integer `u >= 3`, define
 
 ```
 U        = max { v in [0, n+L+1] : G' v^4 u <= nL }        (U = 0 if none)
 k        = min(9, L)
 N_w      = # {(i,j) : 1 <= i <= n, 0 <= j <= L-k, Y_i[j..j+k-1] = w}   (w in Sigma^k)
-D_w(g)   = # {x in Z_m : g[x..x+k-1] = w}
 M        = n (L-k+1)
+P_hat(w) = N_w/M
+c        = (K^{-1})^{tensor k},   K^{-1} = (15/14) I - (1/56) J
+P_dec(w) = sum_{v in Sigma^k} c(w,v) P_hat(v)
+D_w(g)   = # {x in Z_m : g[x..x+k-1] = w}
 tau      = 1/(8 U^2)
-Psi_cross(Y, g, u) accepts  iff  m <= U  and  |N_w/M - D_w(g)/m| <= tau for every w in Sigma^k.
+Psi_cross(Y, g, u) accepts  iff  m <= U  and  |P_dec(w) - D_w(g)/m| <= tau for every w in Sigma^k.
 ```
+
+`P_dec` is a signed statistic, not a probability. The deconvolution is
+exact: `K^{-1}` is the inverse of `K` (verifier block [E]), and it costs
+`O(k 4^k) <= 9 * 4^9` word operations by applying the one-letter transform
+along each of the `k` coordinates; no `4^k x 4^k` matrix is formed.
 
 If `U < L`, `Psi_cross` instead requires `m = L` and runs the merged
 `Psi^sharp_u` of [psound-selfcheck-506.md](psound-selfcheck-506.md)
 (§2 there); under the dispatch promise that is the `B = L` case
 (composition3 `X1'`(3)), which the merged note already covers. The
-note proves the `U >= L` branch.
+note proves the `U >= L` branch (Theorem D) and states what the `U < L`
+branch gives (Remark D3).
 
 `Psi_cross` is deterministic and length-blind (it sees `n, L, u`, the
 reads and `g`, never `h` or `B`).
@@ -100,10 +142,13 @@ reads and `g`, never `h` or `B`).
 | (X5-2) | `N*(B,L,2^-u) >= B^4 u/(52500 L)` for `B > L` | composition3 §X5 item 2, via [bounded-defect-all-lengths-506.md](bounded-defect-all-lengths-506.md) §7 (audited); also guard-long (I1) |
 | (X5-3) | `N*(L,L,2^-u) >= 10^{-8} L(u + ln L)` | composition3 §X5 item 3, via [full-read-nstar-sharp-506.md](full-read-nstar-sharp-506.md) §0 (audited) |
 | (U-disp) | the dispatch ceiling `U` and `X1'`(3): if `B > L` then `U >= B` at `n >= (4/3) G N*/c_B` | composition3 §X1', §X5 (audited) |
+| (X2'-c) | `N*(B,L,t+s') <= 5^{ceil(s'/2)} N*(B,L,t)` for `s' >= 0` | composition3 §X2'(c) (audited) |
 | (OB) | `S = A^m C^{m+1}` (`m >= L`) is primitive and in `C_506(L)` | [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) §2 (OB) via its repair note Theorem OB (audited) |
 | (R1) | `R1` at width `k` implies the `k`-mer spectrum has a unique rotation-class realization | [alignment-promise-check-506.md](alignment-promise-check-506.md) §1.1 (I-R1) (audited) |
 | (KL-CL) | cross-length `KL(q_S||q_g) >= 2 lambda^2/(h^2 m^2)` when compositions are not proportional, `>= 32 lambda^4/B^4` for proportional `k* = 2` | [nstar5-cross-length-separation-506.md](nstar5-cross-length-separation-506.md) §4-§5 (audited with the `k*` qualifications) |
 | (CONV) | the KL-to-Chernoff conversion needs `max_s f''(s) <= a kl`, not established; `C <= min(KL, KL')` | [regime-r2-promise-check-506.md](regime-r2-promise-check-506.md) §4, audit §3.3 (audited) |
+| (PER-S) | if `Dmax < 1/(2h)` then `C_S(L-t) = C_S(t)^T` | [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) §5 Lemma PER-S (audited) |
+| (KEY-L) | `h >= 2L`, `S` primitive, `p(S) = p(g)`, `Dmax < 1/(2h)` imply `h Var_t(C_a) = L E_a`, `E_a >= 0` | [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) §5 Lemma KEY-L (audited) |
 
 The sharp `B = L` constants of `Psi^sharp` are not used in the `U >= L`
 branch.
@@ -133,16 +178,31 @@ value is at least `1` (indeed at least `gcd(h,m)`, since
 `m D - h D' = gcd(h,m) (m' D - h' D')`), and the ratio is at most
 `max(D/h, D'/m) <= 1`. `[]`
 
-The verifier block [B] checks the lemma exactly on all binary words of
-lengths `2..6` for `r <= 2` (443712 comparisons).
+The verifier block [B] checks the lemma exactly on binary words of
+lengths `2..6` for `r <= 2`.
 
-**Remark A2 (the read meaning).** Under `q_S`, for a read offset `j` and
-pattern `w` of length `k <= L`, `Pr[Y_{j..j+k-1} = w] = D_w(S)/h`
-(the average start is uniform over `Z_h` and the clean `k`-window of `S`
-at `p+j` is a cyclic `k`-window). So the read data estimates the
-normalised spectrum `D_w(S)/h` directly, and the candidate's reference
-value is `D_w(g)/m`: the gap of Lemma A is exactly the frequency gap
-between truth and candidate.
+**Remark A2 (the read meaning; repaired, R-1).** Under `q_S` the read
+letters are substituted, so for a read offset `j` and pattern `w` of
+length `k <= L`,
+
+```
+Pr[Y_{j..j+k-1} = w] = (K^{tensor k} P_S)(w) =: Q_S(w),    P_S(w) := D_w(S)/h,
+```
+
+not `P_S(w)`: the first version's parenthetical ("the clean `k`-window is
+a cyclic `k`-window") ignored the substitution. The clean spectrum is
+recovered only after deconvolution, `(K^{-1})^{tensor k} Q_S = P_S`.
+Exact counterexample (verifier block [E], the audit's `[E]`): `S = AACC`,
+`L = k = 2`, `w = AA`. The clean pair law is uniform on `AA, AC, CC, CA`,
+so
+
+```
+E[P_hat(AA)] = (1/4)[(19/20)^2 + (1/60)(19/20) + (1/60)^2 + (19/20)(1/60)]
+             = 841/3600,    while    D_AA(S)/h = 1/4,
+```
+
+a bias of `59/3600`; the deconvolved frequency is unbiased,
+`E[P_dec(AA)] = 1/4`.
 
 ### 2.2 The gap is not a separation
 
@@ -193,33 +253,49 @@ recover a *candidate-relative* quantity, not `h`.
 
 ## 3. Candidate-conditioned separation at the `N*` scale
 
-### 3.1 Exact means and the variance bound
+### 3.1 Exact means, deconvolution and the variance bound
 
 For `k <= L` and `w in Sigma^k` let `P_hat(w) = N_w/M` be the empirical
-frequency of §1.2 and `P_S(w) = D_w(S)/h`, `P_g(w) = D_w(g)/m`.
+frequency of §1.2, `P_S(w) = D_w(S)/h`, `P_g(w) = D_w(g)/m`,
+`Q_S = K^{tensor k} P_S` the noisy `k`-window law, and
+`c = (K^{-1})^{tensor k}`.
 
-**Lemma C (PROVED here).** *`E_{q_S}[P_hat(w)] = P_S(w)` for every
-`w`, and with `Z_i = # {0 <= j <= L-k : Y_i[j..j+k-1] = w}` (so
-`Z_i in [0, L-k+1]`, iid),*
+**Lemma C (repaired, R-1; PROVED here).** *For every `w in Sigma^k`,
+with `Z_i(w) = # {0 <= j <= L-k : Y_i[j..j+k-1] = w}` (so
+`Z_i in [0, L-k+1]`, iid):*
 
 ```
-Var(P_hat(w)) = Var(Z_1) / (n (L-k+1)^2),      Var(Z_1) <= (L-k+1)^2 P_S(w).
+E[P_hat(w)] = Q_S(w),                    E[P_dec(w)] = P_S(w),
+Var(P_hat(w)) = Var(Z_1(w)) / (n (L-k+1)^2) <= Q_S(w)/n <= 1/n,
+Var(P_dec(w)) <= (31/28)^{2k} / n < 7/n.
 ```
 
-*Proof.* Each window indicator has mean `P_S(w)` by Remark A2, so
-`E Z_1 = (L-k+1) P_S(w)`. For two offsets `j, j'`,
-`Cov(1_j, 1_{j'}) = E[1_j 1_{j'}] - P_S^2 <= E[1_j] - P_S^2 <= P_S`.
-Summing over the `(L-k+1)^2` pairs gives the bound. `[]`
+*Moreover the per-read variable `X_i(w) = sum_v c(w,v) Z_i(v)/(L-k+1)`
+has range at most `(31/28)^k < 3`.*
 
-Hence if `p_max := max_{a,b} D_{ab}(S)/h <= 1/L`, then
-`Var(Z_1) <= (L-k+1)^2/L` and `Var(P_hat) <= 1/(nL)` for every `k`.
+*Proof.* Each window indicator has mean `Q_S(w)` by Remark A2, so
+`E Z_1 = (L-k+1) Q_S(w)`. For two offsets `j, j'`,
+`Cov(1_j, 1_{j'}) = E[1_j 1_{j'}] - Q_S^2 <= E[1_j] - Q_S^2 <= Q_S`.
+Summing over the `(L-k+1)^2` pairs gives `Var(Z_1) <= (L-k+1)^2 Q_S(w)`
+and the first variance bound. For the deconvolved statistic,
+`E[P_dec] = c K^{tensor k} P_S = P_S`, and
+`Var(P_dec(w)) = Var(sum_v c(w,v) P_hat(v)) <= (max_v Var(P_hat(v))) (sum_v |c(w,v)|)^2`
+by positive semidefiniteness of the covariance matrix
+(`c^T Cov c <= lambda_max(Cov) |c|_2^2 <= (max_v Var) |c|_1^2`), while
+`sum_v |c(w,v)| = (31/28)^k` (each row of `K^{-1}` has absolute sum
+`59/56 + 3/56 = 31/28`). Hence `Var(P_dec) <= (31/28)^{2k}/n`, and
+`(31/28)^18 < 7` (verifier [E]). The per-read variable has
+`|X_i| <= (31/28)^k`; over the cube `p_v in [0,1]^{4^k}` its maximum is
+the sum of the positive coefficients, `(1 + (31/28)^k)/2`, and its
+minimum the sum of the negative ones, `(1 - (31/28)^k)/2`, so its range
+is `(31/28)^k < 3` for `k <= 9` (verifier [E]). `[]`
 
 ### 3.2 The theorem
 
-**Theorem D (PROVED here from §1.3).** *Let `L >= 2`, `B >= L`,
-`S in C_506` with `h <= B`, `u >= 3`, `n >= C_0 N*(B,L,2^-u)`, and
-suppose `p_max(S) <= 1/L`. Then for every candidate `g` with
-`|g| <= U`:*
+**Theorem D (repaired, R-1 and R-2; PROVED here from §1.3).** *Let
+`L >= 2`, `B >= L`, `S in C_506` with `h <= B`, `u >= 3`,
+`n >= C_0 N*(B,L,2^-u)`, and suppose `U >= L`. Then for every candidate
+`g` with `|g| <= U`:*
 
 * *(complete) if `g` is a rotation of `S` then
   `Pr[Psi_cross accepts g] >= 1 - 2^-u`;*
@@ -228,98 +304,160 @@ suppose `p_max(S) <= 1/L`. Then for every candidate `g` with
 * *(rigid-slice sound) if `|g| = h` and the `k`-mer spectrum of `S` is
   `R1`, then `Pr[Psi_cross accepts g and g notin [S]] <= 2^-u`.*
 
+*No spread hypothesis on `S` is used.*
+
 *Proof.* Let `k = min(9,L)` and `tau = 1/(8U^2)`.
 
-*Concentration.* `P_hat` is the average of the `n` iid variables
-`Z_i/(L-k+1) in [0,1]` with variance `sigma^2/n`,
-`sigma^2 = Var(Z_1)/(L-k+1)^2 <= 1/L` (Lemma C and `p_max <= 1/L`).
-Bernstein gives, for `eta > 0`,
-`Pr[|P_hat - P_S| >= eta] <= 2 exp(- n eta^2/(2 sigma^2 + (2/3) eta))`
-`<= 2 exp(- nL eta^2/3)`, since
-`2/L + (2/3) eta <= 3/L` for `eta = tau <= 1/(8L^2)`.
-At `eta = tau` and `U^4 <= nL/(G'u)`:
-`nL tau^2/3 = nL/(3 * 64 U^4) >= G'u/192 >= (u+19) ln 2`
-(the last inequality at `u = 3` is `2^20/64 >= 22 * 0.7`, and both sides
-are linear in `u` with slopes `G'/192 > 0.7`; verifier block [F]).
-Union over `4^9 = 2^18` patterns and two tails gives failure
-`<= 2^18 * 2 * exp(-(u+19)ln2) = 2^{-u}`. For `2 <= L <= 8` we have
-`k = L`, `M = n` and `sigma^2 <= L`; the exponent is
-`>= n eta^2/(2L+1) >= G'u/(64 L(2L+1)) >= G'u/8704`, and
-`G' * 3/8704 >= 20 * 0.7` at `u = 3` (verifier block [F]; at most
-`4^8 = 2^16` patterns and two tails need `(u+17) ln 2`).
+*Preliminaries.* `B <= U`: if `B = L` this is the hypothesis; if
+`B > L`, `n >= C_0 N* >= C_0 B^4 u/(52500 L)` ((X5-2)) and
+`C_0/52500 >= G'` (`2^60/52500 >= 2^23`, verifier [F]) give
+`G' B^4 u <= nL`, so `B <= U` by the definition of `U`. Hence
+`h <= B <= U`.
+
+*Concentration.* `P_dec(w)` is the average of the `n` iid variables
+`X_i(w)` with mean `P_S(w)`, variance `sigma^2 <= 7/n` and range `< 3`
+(Lemma C). Bernstein for bounded variables,
+`Pr[|P_dec - P_S| >= eta] <= 2 exp(- n eta^2/(2 sigma^2 + M eta/3))`
+with `M = 3`, gives at `eta = tau = 1/(8U^2)`
+
+```
+Pr[|P_dec(w) - P_S(w)| >= tau] <= 2 exp(- n^2 / (16 U^2 (56 U^2 + n))).
+```
+
+Since `U^4 <= nL/(G'u)` by the definition of `U`: if `n >= 56 U^2` the
+exponent is at least
+`n/(32U^2) >= G'u U^2/(32L) >= G'u/16` (using `U >= L >= 2`); if
+`n <= 56 U^2` it is at least
+`n^2/(1792U^4) >= n G'u/(1792L) >= C_0 10^{-8} (u + ln L) G'u/1792`
+(using `U^4 <= nL/(G'u)`, then (X5-3) and (X5-1)). Both are at least
+`(u+19) ln 2` (verifier [F]: at `u = 3`, `G'*3/16 = 1572864 >= 22*(7/10)`
+using `ln 2 < 7/10`, and
+`C_0 10^{-8} (369/100) G' 3/1792 = 40841091379192947277824/68359375 >= 22*(7/10)`;
+both bounds increase in `u` and in `L`). The union bound over
+`4^k <= 4^9 = 2^18` patterns and two tails is
+`<= 2^19 2^{-(u+19)} = 2^-u`. Call the complement `E_conc`.
 
 *Spectrum-separated.* Let `w` have `P_S(w) != P_g(w)`. By Lemma A
-`|P_S(w) - P_g(w)| >= 1/(hm) >= 1/(B U) >= 1/U^2` (using `h <= B`
+`|P_S(w) - P_g(w)| >= 1/(hm) >= 1/(B U) >= 1/U^2` (using `h <= B <= U`
 and `m <= U`; if `B <= L` then `B = L` and `h = L`; if `m = h` the
 numerator is a multiple of `h`, so the gap is at least `1/h >= 1/U`).
-On the concentration event
-`|P_hat(w) - P_g(w)| >= 1/U^2 - tau > tau`, so the check rejects:
-`2 tau = 1/(4U^2) < 1/U^2`.
+On `E_conc`, `|P_dec(w) - P_g(w)| >= 1/U^2 - tau > tau`, so the check
+rejects: `2 tau = 1/(4U^2) < 1/U^2`.
 
-*Same length, rigid.* If `|g| = h` and the check accepts on the
-concentration event, then for every `w`,
-`|D_w(S)/h - D_w(g)/h| <= 2 tau < 1/h`, so `D_w(S) = D_w(g)` for every
-`w`: the `k`-spectra agree. `R1` then gives `g in [S]` by (R1).
+*Same length, rigid.* If `|g| = h` and the check accepts on `E_conc`,
+then for every `w`,
+`|D_w(S)/h - D_w(g)/h| <= 2 tau < 1/h` (as `h <= U`), so
+`D_w(S) = D_w(g)` for every `w`: the `k`-spectra agree. `R1` then gives
+`g in [S]` by (R1).
 
 *Complete.* If `g in [S]`, then `m = h` and `D_w(g) = D_w(S)` for all
-`w`, so the mean is `P_S(w)` and the concentration event accepts.
-
-`[]`
+`w`, so the mean is `P_S(w)` and `E_conc` accepts. `[]`
 
 **Remark D2 (what Theorem D gives a branch).** Wrapped around any branch,
 `Psi_cross` is `(P-sound)` against every wrong output within `U` whose
 consecutive `k`-gram spectrum differs from the truth's (this includes
 the `R1` slice at `|g| = h`, and all candidates separated at any
 consecutive order), and `(P-complete)` for every truth whenever the
-branch returns a rotation of `S`. Unlike `Psi^sharp` of the merged note,
-its completeness is not confined to `h = L`. It does not handle
-candidates whose consecutive `k`-gram spectrum agrees with the truth's
-(the `L = 2` example of §2.2 is such a candidate, with `q_S = q_g`), nor
-same-length non-`R1` truths; it needs the spread hypothesis.
+branch returns a rotation of `S` and `U >= L`. Unlike `Psi^sharp` of the
+merged note, its completeness is not confined to `h = L`. It does not
+handle candidates whose consecutive `k`-gram spectrum agrees with the
+truth's (the `L = 2` example of §2.2 is such a candidate, with
+`q_S = q_g`), nor same-length non-`R1` truths; it needs `U >= L`.
 
-### 3.3 The exact obstruction to dropping the spread hypothesis
+**Remark D3 (the `U < L` branch).** Theorem D does not cover `U < L`.
+In that branch `Psi_cross` requires `m = L` and runs `Psi^sharp`, which
+is sound for every truth `|S| <= B` but complete only on the rigid
+`B = L` `R1` slice `{h = L, S R1 at width min(9,L)}` (merged note;
+[psound-selfcheck-506.md](psound-selfcheck-506.md)). Non-`R1` primitive
+truths exist at `h = L`, so completeness fails there. The hypothesis
+`U >= L` is not redundant: at `B = L` the yardstick is only
+`10^{-8} L(t + ln L) <= N* <= 15000 L(t + ln L)` ((X5) items 3-4), and if
+`N*` were at its lower bound then at `L = 1000`, `u = 3`,
+`n = C_0 10^{-8} L(u + ln L)` one has `n < G' L^3 u`, i.e. `U < L`
+(verifier [F], certified `ln 1000` bounds by an exact atanh series with
+geometric tail). Nothing imported excludes that value of `N*`. What is
+lost relative to the first version is exactly this branch's completeness:
+Theorem D's three bullets are proved for `U >= L`, and the `U < L`
+branch keeps only the merged note's rigid-slice statement.
 
-**Proposition E (PROVED here; VERIFIED FINITE, block [E]).** Let
-`m >= L` and `S = A^m C^{m+1}` (so `h = 2m+1` and `S in C_506` by
-(OB)). Let `X` be the number of adjacent `AA` pairs in a length-`L`
-read. If `L <= m/2` then `Var(X) >= L^2/100`. Consequently
-`Var(P_hat_{AA}) >= L/(100 n)`, and the Bernstein exponent certified
-from `X5(2)` alone is only `G' u/(64 (2L/100 + 1))`, which is below
-`(u+5) ln 2` once `L` is large (at `L = 2^22` the required ceiling
-constant exceeds `2^20`, verified exactly): `X5(2)` does not certify
-the concentration.
+**Remark D4 (general `delta`, R-3).** For `0 < delta <= 1/8` put
+`t = log2(1/delta) >= 3` and `u = ceil(max(3,t)) = ceil(t)`, so
+`2^-u <= delta` and `0 <= u - t <= 1`. By (X2'-c) with `s' = u - t`,
+`N*(B,L,2^-u) <= 5 N*(B,L,delta)`. Hence with `C_0' = 2^63 = 5 * 2^60`
+the theorem holds with `delta` in place of `2^-u` and `C_0'` in place of
+`C_0`, the failure bound being `2^-u <= delta` (verifier [F]).
 
-*Proof.* Condition on the clean start `p`. `E[X|p] = sum_{j=0}^{L-2}
-f(S_{p+j}) f(S_{p+j+1})` with `f(A) = 19/20`, `f(not A) = 1/60`. If the
-window lies inside the `A`-run (`m-L+1` starts) then
-`E[X|p] = (L-1)(19/20)^2`; if it lies inside the `C`-run (`m+2-L`
-starts) then `E[X|p] = (L-1)(1/60)^2`; for `L <= m/2` both start sets
-have probability `>= 1/4` under the uniform start. Two values with
-probabilities `p_1, p_2 >= 1/4` have variance `>= p_1 p_2 Delta^2 >=
-(1/16) Delta^2`, with
-`Delta = (L-1)((19/20)^2 - (1/60)^2) = (L-1) 3249/3600`. Hence
-`Var(X) >= (L-1)^2 (3249/3600)^2/16 >= L^2/100` for `L >= 2`
-(verifier checks the constant algebra). The variance of `P_hat` is
-`Var(X)/(n(L-1)^2) >= L/(100n)`. Then `nL tau^2/(2V_0+1)` with
-`V_0 = L/100` and `U^4 <= nL/(G'u)` is
-`<= G'u/(64(2L/100+1))`, and the exact fraction at `L = 2^22`, `u = 3`
-exceeds `(u+5) ln 2`'s constant (block [E]). `[]`
+**Remark D5 (what is exact and what is not tight).** The read count is
+`n >= C_0 N*` (`C_0 = 2^63` for general `delta`); the deconvolution adds
+`O(k 4^k)` time but no reads. The worst-case time is `O(nL)`: counting
+all `k`-mers is `O(nL)`; the transform is `O(k4^k) = O(1)`; computing
+`D_w(g)` is one `O(m)` scan and `m <= U <= (nL/(G'u))^{1/4} <= nL`; the
+header is `O(1)`. The constants `G' = 2^23`, `C_0 = 2^60` are
+sufficient but not tight: the case-A bound `G'u/16` already holds with
+`G' = 2^20` (verifier [F]), and `C_0 c_B >= G'` holds with `C_0 = 2^60`.
 
-So `X5(2)` alone does not certify concentration at `C N*`: the worst-case
-per-read variance grows like `L`, and with it the necessary `G'`. The
-spread hypothesis is a sufficient condition, not an artefact of the
-proof. Closing the general case needs either a variance-efficient
-statistic or an upper bound on `N*` (gap map O8 `X5(5)`, open).
+### 3.3 The exact obstruction of the raw statistic
+
+**Proposition E (repaired, R-5; PROVED here; VERIFIED FINITE, block
+[G]).** Let `m >= L` and `S = A^m C^{m+1}` (so `h = 2m+1` and
+`S in C_506` by (OB)). Let `X` be the number of adjacent `AA` pairs in a
+length-`L` read, and
+`Delta := (19/20)^2 - (1/60)^2 = 3248/3600`. If `L <= m/2` then
+
+```
+Var(X) >= (1/16)(L-1)^2 Delta^2,   hence   sigma^2 := n Var(P_hat_{AA}) >= c2 := Delta^2/16.
+```
+
+The first version's displayed `Var(P_hat_{AA}) >= L/(100n)` is
+impossible: always `Var(P_hat_{AA}) <= 1/(4n)` (Popoviciu), which
+contradicts it for `L > 25`. With `V_0 := L sigma^2 >= L c2` and `U`
+maximal (`G'(U+1)^4 u > nL` at the `N*` scale, `(U+1)^4 <= 16U^4` for
+`U >= 1`), the raw-statistic Bernstein exponent is at most
+`n/(128 U^4 c2) < G'u/(8 V_0)`. At `L = 2^22`, `u = 3`, `G' = 2^20`
+this is `151875/82418 < 8*(69/100) < (u+5) ln 2`, and the ceiling
+constant needed to reach `(u+5) ln 2` is at least
+`3975390691328/1265625 > 2^20` (verifier [G]). This obstructs the *raw*
+pair-count statistic at `G' = 2^20`; it does not obstruct the
+deconvolved statistic, whose variance is `<= 7/n` (Lemma C).
+
+*Proof.* Condition on the clean start `p`.
+`E[X|p] = sum_{j=0}^{L-2} f(S_{p+j}) f(S_{p+j+1})` with `f(A) = 19/20`,
+`f(not A) = 1/60`. If the window lies inside the `A`-run (`m-L+1`
+starts) then `E[X|p] = (L-1)(19/20)^2`; if it lies inside the `C`-run
+(`m+2-L` starts) then `E[X|p] = (L-1)(1/60)^2`; for `L <= m/2` both start
+sets have probability `>= 1/4` under the uniform start. Two values with
+probabilities `p_1, p_2 >= 1/4` have variance
+`>= p_1 p_2 Delta^2 >= (1/16) Delta^2`, with `Delta = (L-1) 3248/3600`.
+The variance of `P_hat` is `Var(X)/(n(L-1)^2) >= c2/n`. The Bernstein
+exponent with `sigma^2 >= c2` is at most
+`n eta^2/(2 c2) = n/(128 U^4 c2)`; at the `N*` scale the cap is inactive
+(`n >= C_0 N* >= C_0 10^{-8} L(u + ln L)` gives `G'u n^3 > L`), so
+`G'(U+1)^4 u > nL` gives `n/U^4 < 16 G'u/L` and the
+bound `G'u/(8 c2 L)`. `[]`
+
+So `X5(2)` alone does not certify concentration of the raw pair
+statistic at `C N*`: the worst-case per-read variance grows like `L`,
+and with it the necessary `G'`. Closing the general case for the raw
+statistic needs either a variance-efficient statistic or an upper bound
+on `N*` (gap map O8 `X5(5)`, open); the deconvolved statistic is
+variance-efficient (§3.2).
 
 ## 4. The KEY-L analogue for `|g| = m > L`
 
 ### 4.1 The exact identity and its integrality
 
-Let `C_a^S(p) = # {a in W_p}` for the length-`L` window of a circular
-word `S` at `p in Z_h`, and
+Let `C_a^S(p) = # {i in [0,L-1] : S_{p+i} = a}` for the length-`L`
+window of a circular word `S` at `p in Z_h`, and
 `Var_t^S(C_a) = (1/h) sum_p (C_a^S(p) - L c_a(S))^2`,
 `D(S) = sum_a Var_t^S(C_a)`. Let
 `C_S(t; a, a) = # {x in Z_h : S_x = a, S_{x+t} = a}`.
+
+For `|g| != L` extend the guard-long definition of the spectrum gap by
+comparing lag-`s` pair frequencies of `S` at absolute lag `h-L+s` with
+those of `g` at lag `s`:
+`Dmax(S,g) = max_{1 <= s <= L-1} max_{a,b} |A_S(h-L+s)_{a,b} - A_g(s)_{a,b}|`,
+`A_W(t)_{a,b} = (1/|W|) # {x : W_x = a, W_{x+t} = b}` (for `|g| = L`
+this is the guard-long `Dmax` transposed, and the max is the same).
 
 **Theorem F (PROVED here).** *Let `L <= min(h,m)`, `p_a(S) = p_a(g)`
 for all `a`. For every letter `a`, with*
@@ -338,37 +476,52 @@ offsets for distance `t`, and `C_S(-t) = C_S(h-t) = C_S(t)` on the
 diagonal by cyclic symmetry). Dividing by `h` and subtracting the
 (equal) mean squares `(L c_a)^2` for `S` and `g` gives the identity. `[]`
 
-**Consistency with KEY-L.** When `m = L`, cyclic symmetry of `g` gives
-`n_{L-t} = n_t`, so `sum_t (L-t) n_t = (L/2) sum_t n_t`, and the identity
-reads `Delta Var = (L/h^2) sum_t n_t`. KEY-L ([full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md)
-§5) proves `h Var_t^S(C_a) = L E_a` with `E_a in Z_{>= 0}` and
-`sum_a E_a >= 1` when `p` is equal, `Dmax < 1/(2h)` and `S` is
-primitive. The verifier block [G] checks the identity exactly on 14296
-small instances.
+**Consistency with KEY-L (repaired, R-4).** The first version said that
+when `m = L`, "cyclic symmetry of `g` gives `n_{L-t} = n_t`". It does
+not: `n_{L-t} = L C_S(L-t) - h C_g(L-t)`, and only the `g` term is
+symmetric. Exact counterexample (verifier [J]): `S = AAACCC`,
+`g = AACC`, `L = 4`, `a = A`: `n_1 = 2`, `n_3 = -6` (and `n_2 = 4`),
+while `p` is equal. What makes the pairing true is the KEY-L
+hypothesis: for `m = L`, `h >= 2L`, `p(S) = p(g)` and `Dmax < 1/(2h)`,
+Lemma (PER-S) gives `C_S(L-t) = C_S(t)^T`, and cyclic symmetry of `g`
+gives `C_g(L-t) = C_g(t)^T`, hence `n_{L-t} = n_t` on the diagonal.
+Then `sum_t (L-t) n_t = (L/2) sum_t n_t` and the identity reads
+
+```
+Delta Var = (1/h) sum_t n_t        (since (2/(hL))(L/2) = 1/h),
+```
+
+not `(L/h^2) sum_t n_t`: exact counterexample (verifier [J]),
+`h = 10`, `L = 6`, `S = AAACACCACC`, `g = AACACC`, `a = A`,
+`Dmax = 1/30 < 1/(2h) = 1/20`: `Delta Var = 3/5 = (1/h) sum_t n_t`, but
+`(L/h^2) sum_t n_t = 9/25`. With (KEY-L)'s `sum_t n_t = L E_a` the
+repaired identity is exactly KEY-L's `Delta Var = (L/h) E_a` (at
+`m = L` the `g`-window variance vanishes). The verifier block [J]
+checks the identity exactly on a grid of small instances.
 
 ### 4.2 KEY-L positivity fails for `|g| > L`
 
-**Proposition G (PROVED here; VERIFIED FINITE, block [G]).** With
+**Proposition G (PROVED here; VERIFIED FINITE, block [K]).** With
 `L = 2`, `S = AACC` (`h = 4`), `g = AAACCCAC` (`m = 8`), both primitive
 and `p` equal, one has `Var_t^S(C_a) = Var_t^g(C_a)` for every `a`
 (hence `Delta Var_a = 0` for every `a`).
 
-*Proof.* Exact window-count distributions at `L = 2`: for `S`, the counts
-of `A` are `2,1,0,1` (mean 1), variance `1/2`; for `g` they are
+*Proof.* Exact window-count distributions at `L = 2`: for `S`, the
+counts of `A` are `2,1,0,1` (mean 1), variance `1/2`; for `g` they are
 `2,2,1,0,0,1,1,1` (mean 1), variance `1/2`; the `C` counts are the
 complements. Moreover the normalised pair spectra agree (Proposition
-B2), so `Dmax(S,g) = 0`: the failure is not caused by a large lag gap.
-Verifier. `[]`
+B2), so `Dmax(S,g) = 0` in the definition above: the failure is not
+caused by a large lag gap. Verifier [K]. `[]`
 
 So the KEY-L conclusion "primitivity forces `E_a >= 1`" has no analogue
 at `m > L`: the integrality quantum can vanish, and with it the variance
 separation. (In KEY-L the pairing `t <-> L-t` is available only because
-`g` has period `L`; for `m > L` the `g`-side autocorrelation has period
-`m`, and `n_{L-t} != n_t` is possible.)
+`g` has period `L` and `Dmax < 1/(2h)`; for `m > L` the `g`-side
+autocorrelation has period `m`, and `n_{L-t} != n_t` is possible.)
 
 ### 4.3 Even a nonzero quantum is below the `(V)` threshold
 
-**Proposition H (PROVED arithmetic; VERIFIED FINITE, block [G]).**
+**Proposition H (PROVED arithmetic; VERIFIED FINITE, block [H]; R-6).**
 Suppose `h, m <= B`, `B > L`, and `Delta Var_a != 0`. The smallest
 possible nonzero quantum is `2/(hm) >= 2/B^2` (at `h = m = B`), and the
 `(V)` threshold of `Psi_long` at `n` is
@@ -381,8 +534,10 @@ lambda^4 (2/B^2)^2 / tau_V^2  >=  4 lambda^4 C_0 c_B / (3 L^4),
 ```
 
 which is `> 1` for `L^4 < 4 lambda^4 C_0 c_B/3` and `< 1` for
-`L > 2150`. So for `L > 2150` the scale permitted by `X5(2)` does not
-certify detection of even one quantum: one would need an upper bound
+`L >= 2172` (the ratio is `1.00020...` at `L = 2171` and
+`0.9983...` at `L = 2172`; verifier [H]). So for `L >= 2172` the scale
+permitted by `X5(2)` does not certify detection of even one quantum:
+one would need an upper bound
 `n <= lambda^4 (2/B^2)^2 C_0 c_B B^4/(3L^4)` on the true `N*`, which
 `X5(2)`-`X5(4)` do not give (`X5(5)` is open). The integrality alone
 therefore does not close the range, and a closing argument would have
@@ -397,9 +552,17 @@ force even one.
 The audited cross-length KL bounds (KL-CL) are `2 lambda^2/(h^2 m^2)`
 (non-proportional) and `32 lambda^4/B^4` (proportional, `k* = 2`). At
 `n >= C_0 N* >= C_0 c_B B^4 u/L` the first gives
-`n KL >= C_0 c_B 2 lambda^2 u >= u` (since `C_0 c_B = 2^60/52500 >= 1`
-and `2 lambda^2 = 392/225 > 1`). So the *necessary* condition of the
-binary testing lemma is comfortably satisfied.
+
+```
+n KL >= C_0 c_B 2 lambda^2 u / L >= u     iff     L <= C_0 c_B 2 lambda^2
+```
+
+(repair R-7: the first version dropped the factor `1/L`). Since
+`C_0 c_B 2 lambda^2 = 16140901064495857664/421875 = 38259913634360.55...`
+and `2 lambda^2 = 392/225 > 1`, the *necessary* condition of the binary
+testing lemma is comfortably satisfied for `L <= 3.82*10^13`, but not
+uniformly in `L`; the displayed chain does not give it beyond that.
+(Verifier [I].)
 
 ### 5.2 Why that is not a test
 
@@ -412,23 +575,28 @@ exact pair `q_01, q_0011`). This packet does not assume it.
 
 ### 5.3 What is available instead
 
-For the specific `k`-gram statistic the exact Hellinger-type exponent is
-computable: for two Bernoulli probabilities `p, p'` with
-`gamma = |p - p'|` and `p_max = max(p,p')`,
+For two Bernoulli probabilities `p, p'` with `gamma = |p - p'|` and
+`p_max = max(p,p')`, the Hellinger exponent obeys
 
 ```
-(sqrt p - sqrt p')^2 = gamma^2 / (sqrt p + sqrt p')^2 >= gamma^2/(4 p_max),
+H^2 = (1/2)(sqrt p - sqrt p')^2 = gamma^2 / (2 (sqrt p + sqrt p')^2) >= gamma^2/(8 p_max).
 ```
 
-so the Hellinger exponent of the pair family is at least
-`gamma^2/8 >= 1/(8 h^2 m^2 p_max)`. In the spread regime
-`p_max <= 1/L` this is `>= L/(8 h^2 m^2)`, and
-`n * L/(8 h^2 m^2) >= C_0 c_B u/8 >= u` at `n >= C_0 N*`: this is exactly
-the computation behind Theorem D. In the non-spread regime
-`p_max = 1` the same chain is short by the factor `L`; that is
-Proposition E again. So the Chernoff conversion is *bypassed* on the
-spread slice, not proved in general, and the remaining obstruction is the
-same `p_max`, not the KL inventory.
+Applied to the *noisy* pair family: `gamma = |Q_S(w) - Q_g(w)|` and
+`p_max <= 1`. Since `P_S - P_g = c (Q_S - Q_g)` and every row of `c` has
+absolute sum `(31/28)^k`, `gamma >= (28/31)^k |P_S(w) - P_g(w)| >=
+(28/31)^k/(hm)`. Hence the Hellinger exponent at `w` is at least
+`(28/31)^{2k}/(8 h^2 m^2) >= (28/31)^18/(8 B^2 U^2)`, and at
+`n >= C_0 N*` with `U^4 <= nL/(G'u)` it is at least
+`(28/31)^18 sqrt(C_0 c_B G') u/(8L)`, which is below `u` once
+`L >= 2^30` (verifier [L]): the noisy Hellinger route is short by the
+factor `L`, the `p_max` obstruction. Had `max Q` been bounded by `1/L`,
+the same chain would give `>= (28/31)^18 C_0 c_B u/8 >= u`
+(verifier [L]). So the Chernoff conversion is *bypassed* on the spread
+slice at best, not proved in general, and the remaining obstruction is
+`p_max`. Theorem D bypasses this detour entirely: the deconvolved
+statistic has variance `<= 7/n`, so the direct Bernstein argument needs
+no Hellinger exponent and no spread hypothesis.
 
 ## 6. Finite verifier
 
@@ -438,30 +606,45 @@ decision; a few seconds) checks:
 
 * **[A]** `69/100 < ln 2 < 7/10` by the `atanh(1/3)` series with exact
   geometric tail;
-* **[B]** Lemma A exactly on binary words `h, m = 2..6` for `r <= 2`
-  (443712 comparisons), and that zero gaps with `h != m` occur;
+* **[B]** Lemma A exactly on binary words `h, m = 2..6` for `r <= 2`,
+  and that zero gaps with `h != m` occur;
 * **[C]** Proposition B3: `S = AACC` and `g = AAACCCAC` are primitive,
   the pair multiset of `g` is twice that of `S`, the normalised pair laws
   agree, and the length-`2` spectrum fibre of `S` over all DNA words of
   length 4 is exactly its rotation class;
 * **[D]** Proposition B2: the normalised order-`2` spectra agree despite
   `h != m`, and the order-`3` spectra differ;
-* **[E]** the exact pair-count variance of the two-run family is
-  `>= L^2/30` on the grid `m = 2..6`, `L = 2..m`; the constant algebra
-  `(3/16)(3249/3600)^2 > 3/20`; and at `L = 2^22` the required ceiling
-  constant exceeds `2^20`;
-* **[F]** the Theorem D constants: `C_0 c_B >= G'`,
-  `G' u/192 >= (u+19) ln 2` (at `u = 3`; `L >= 9`) and
-  `G' u/8704 >= (u+17) ln 2` (at `u = 3`; `2 <= L <= 8`),
-  `L(L-1)+L = L^2`, `2 tau < 1/U^2`, and `1/(B U) >= 1/U^2` for
-  `B <= U`;
-* **[G]** Theorem F on 14296 exact instances, the nonzero quantum
-  `|Delta Var| >= 2/(hm)`, the zero instance of Proposition G, and the
-  threshold comparison of Proposition H (ratio `> 1` at `L = 100`,
-  `< 1` at `L = 10^6`, decreasing);
-* **[H]** the Hellinger inequality `(sqrt p - sqrt p')^2 >= gamma^2/(4p_max)`
-  on an exact rational grid, `C_0 c_B/8 >= 1`, and that the `p_max = 1`
-  chain is short once `L > C_0 c_B/8`.
+* **[E]** R-1: the audit's regression counterexample
+  `E[P_hat(AA)] = 841/3600 != 1/4 = D_AA(S)/h` for `S = AACC`, `L = 2`;
+  `K K^{-1} = I`; the maximum absolute column sum `31/28` of `K^{-1}`;
+  `E[P_dec(AA)] = 1/4`; `(31/28)^18 < 7`; the range `(31/28)^9 < 3`;
+* **[F]** Theorem D constants: `C_0 c_B >= G'`; the case-A bound
+  `G' u/16 >= (u+19) ln 2` at `u = 3`; the case-B bound
+  `C_0 10^{-8} (369/100) G' u/1792 >= (u+19) ln 2` at `u = 3`;
+  `2 tau < 1/U^2`; `B <= U` implies `1/(B U) >= 1/U^2`; the `delta`
+  conversion `2^63 >= 5 * 2^60` and `2^-ceil(t) <= 2^-t`; the
+  non-redundance of `U >= L` (certified `ln 1000` bounds and
+  `n < G' L^3 u` at the `X5(3)` lower bound);
+* **[G]** Proposition E: the exact pair-count variance of the two-run
+  family is `>= (1/16)(L-1)^2 Delta^2` on the grid `m = 2..10`,
+  `L = 2..min(m,9)`; `Delta = 3248/3600` (not `3249/3600`);
+  `Var(P_hat) <= 1/(4n)`, so `L/(100n)` fails at `L = 100`; the raw
+  exponent bound `151875/82418 < 8*(69/100)` at `L = 2^22`, `u = 3`,
+  `G' = 2^20`; the required constant `3975390691328/1265625 > 2^20`;
+  and that `V_0 = L c2` is neither `L/100` nor `3L/20`;
+* **[H]** Proposition H: the first `L` with the ratio below `1` is
+  `2172`, and the ratio at `L = 2151` is still above `1`;
+* **[I]** §5.1: `C_0 c_B 2 lambda^2 < 2^46` and `> 2^45`, and the chain
+  without `/L` fails at `L = 2^46`;
+* **[J]** Theorem F on a grid of exact instances, the quantum
+  `|Delta Var| >= 2/(hm)`, the pairing counterexample `n_1 = 2`,
+  `n_3 = -6`, and the `Dmax` instance where `Delta Var = (1/h) sum n_t`
+  differs from `(L/h^2) sum n_t`;
+* **[K]** Proposition G: the zero instance at `L = 2`, primitivity,
+  equal `p`, and `Dmax = 0`;
+* **[L]** §5.3: `(28/31)^18 C_0 c_B/8 >= 1`; with `p_max <= 1` the
+  exponent bound is below `u` at `L = 2^30`; and the Hellinger inequality
+  on an exact rational grid.
 
 Recorded output (2026-12-13): `OK: all psound-crosslength checks passed`.
 
@@ -475,6 +658,7 @@ can the shared self-check be pushed past the rigid `B = L` slice: (1) by
 exact order-`<= 9` recovery for every truth `h <= B` at the `N*` scale
 using the `1/(h|g|)` cross-length gap, (2) by a KEY-L analogue at
 `|g| > L`, (3) by cross-length separation plus the Chernoff conversion?
+And after the independent audit: can its main theorem be repaired?
 
 **Result.** (1) The exact gap lemma is proved (Lemma A), but it is not a
 separation: normalised order-`2` spectra can agree for `h != m`
@@ -482,59 +666,68 @@ separation: normalised order-`2` spectra can agree for `h != m`
 and a primitive `g = AAACCCAC` with `q_S = q_g` and `h != m`
 (Proposition B3), so reads alone cannot recover `h` or the global
 spectrum. What survives is a candidate-conditioned check (Theorem D):
-on the spread slice `p_max <= 1/L`, `Psi_cross` is length-blind,
-`O(nL)`, complete for every truth, sound against every candidate
-within the dispatch ceiling `U` whose consecutive `k`-gram spectrum
-differs from the truth's (including the `R1` slice at `|g| = h`), with
-`G' = 2^20`, `C_0 = 2^60`. (2) The
-KEY-L analogue is proved as an identity and integrality
+on the deconvolved statistic `P_dec = (K^{-1})^{tensor k} P_hat`, with
+`U >= L`, `Psi_cross` is length-blind, `O(nL)`,
+complete for every truth, and sound against every candidate within the
+dispatch ceiling `U` whose consecutive `k`-gram spectrum differs from the
+truth's (including the `R1` slice at `|g| = h`), with `G' = 2^23`,
+`C_0 = 2^60` (`2^63` for general `delta`). No spread hypothesis is
+needed. (2) The KEY-L analogue is proved as an identity and integrality
 (Theorem F: `Delta Var_a in (2/(hm)) Z`), but its positivity fails
 exactly (Proposition G: a primitive zero instance) and its quantum is
-not certified above the `(V)` threshold from `X5(2)` for `L > 2150` (Proposition H). (3) The KL
-inventory satisfies the necessary condition at `C N*`
-(§5.1), but the Chernoff conversion is not available in general
-(CONV); on the spread slice the direct Hellinger computation replaces it
-(§5.3). The remaining obstruction to all three is the same
-per-read variance inflation, `Theta(L^2)` on the two-run truth
-(Proposition E), or equivalently `p_max` up to `1`.
+not certified above the `(V)` threshold from `X5(2)` for `L >= 2172`
+(Proposition H); the KEY-L consistency paragraph is repaired to use
+`Dmax`/`PER-S` and the factor `1/h`. (3) The KL inventory satisfies the
+necessary condition at `C N*` only for `L <= C_0 c_B 2 lambda^2`
+(§5.1), but the Chernoff conversion is not available in general (CONV);
+on the spread slice the direct Hellinger computation works with the
+noisy factor `(28/31)^{2k}` (§5.3), and Theorem D bypasses it. The
+remaining obstruction to all three is the per-read variance inflation of
+the raw statistic, `Theta(L^2)` on the two-run truth (Proposition E), or
+equivalently `p_max` up to `1`.
 
 **Epistemic class.** New proofs modulo audited imports (Lemma A,
 Lemma C, Theorem D, Theorem F); exact finite refutations/examples
 (Propositions B2, B3, E, G, H, VERIFIED FINITE); imported audited
-inventory and audit (KL-CL, CONV, R1, OB, X5). Not Lean, not an audit of
-this note, no lower bound for the benchmark, no milestone completion.
+inventory (KL-CL, CONV, R1, OB, X5, X2', PER-S, KEY-L). Not Lean, no
+lower bound for the benchmark, no milestone completion.
 
 **Assumptions.** The #506 benchmark and scope lock; exactly
 `epsilon = 1/20`; single-strand oriented uniform-start common-length
-reads; `N*` with a `B`-knowing comparator; integer `u >= 3`;
-`p_max(S) <= 1/L` in Theorem D; the §1.3 imports at their audited
-scopes.
+reads; `N*` with a `B`-knowing comparator; integer `u >= 3` (or
+`u = ceil(max(3,t))` for general `delta`); `U >= L` in Theorem D; the
+§1.3 imports at their audited scopes.
 
 **Evidence.** Lemmas A, C; Theorems D, F; Propositions B2, B3, E, G, H;
-`verify_506_psound_crosslength.py`; the audited notes of §1.3.
+`verify_506_psound_crosslength.py`; the audited notes of §1.3; the
+independent audit [psound-crosslength-audit-506.md](psound-crosslength-audit-506.md)
+with `verify_506_psound_crosslength_audit.py`.
 
 **Failed approaches.** Treating the `1/(h|g|)` gap as a separation
 (Proposition B2). Recovering `h` or the global spectrum from reads
-(Proposition B3: identical read laws for different lengths). Rounding
-integer spectra at general `h` (the estimator does not know `h`, which is
-unrecoverable). KEY-L positivity at `|g| > L` (Proposition G). Converting
-the KL inventory into a Chernoff exponent without the balanced
-second-moment hypothesis (CONV). Hoping the `(V)` threshold absorbs the
-`2/(hm)` quantum at the `X5(2)` scale (Proposition H).
+(Proposition B3: identical read laws for different lengths). Using the
+raw noisy `k`-mer frequency as if unbiased for the clean spectrum
+(the audit's counterexample; repaired by deconvolution). Rounding
+integer spectra at general `h` (the estimator does not know `h`, which
+is unrecoverable). KEY-L positivity at `|g| > L` (Proposition G).
+Deriving `n_{L-t} = n_t` from `g`'s symmetry alone (needs
+`Dmax`/`PER-S`). Converting the KL inventory into a Chernoff exponent
+without the balanced second-moment hypothesis (CONV). Hoping the `(V)`
+threshold absorbs the `2/(hm)` quantum at the `X5(2)` scale
+(Proposition H).
 
-**Recommended next packet.** (i) An independent audit of this note
-(priority: Theorem D's Bernstein/union constants and the `U` bookkeeping;
-Theorem F's offset-pairing identity; the two-run variance proof).
-(ii) Replace the crude per-read pair-count variance by an exact
-autocorrelation bound on `C_506` truths, or prove an upper bound on
-`N*` for the two-run family (this is the `X5(5)`/O8 direction) so that
-Theorem D's hypothesis can be discharged. (iii) For same-length
-non-`R1` truths, a per-piece completeness tag as in `X10'` (gap map O4).
-(iv) The KEY-L analogue at `|g| > L` needs a primitivity argument forcing
-`Omega(L)` quanta or a different statistic; Proposition G rules out the
-naive one.
+**Recommended next packet.** (i) An independent re-audit of this
+repaired note (priority: the deconvolved Bernstein constants and the
+`U` bookkeeping; Theorem F's offset-pairing identity; the two-run
+variance proof). (ii) Replace the crude per-read pair-count variance by
+an exact autocorrelation bound on `C_506` truths, or prove an upper
+bound on `N*` for the two-run family (the `X5(5)`/O8 direction).
+(iii) For same-length non-`R1` truths, a per-piece completeness tag as
+in `X10'` (gap map O4). (iv) The KEY-L analogue at `|g| > L` needs a
+primitivity argument forcing `Omega(L)` quanta or a different statistic;
+Proposition G rules out the naive one.
 
-**Branch and commit.** `research/506-s50-psound2-20261213`, based on
-`origin/optimal-noisy` at `7c9a8635`; this note and
-`verify_506_psound_crosslength.py` are committed on it (signed; see
+**Branch and commit.** `research/506-s50-psound2fix-20261213`, based on
+`origin/research/506-s50-psound2audit-20261213` at `719cd31c`; this note
+and `verify_506_psound_crosslength.py` are committed on it (signed; see
 branch history).
