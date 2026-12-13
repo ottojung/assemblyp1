@@ -538,6 +538,35 @@ certificate for a bounded branch is proved and the general-`u` tail is
 open. **O3 stays OPEN**; the exact remaining set is in the bounded note
 §0.5.
 
+**Progress, not a closure (2026-12-13, R1 fast/bounded audit packet).**
+The note [x10-r1-fast-506.md](x10-r1-fast-506.md), independently audited
+in [x10-r1-fast-audit-506.md](x10-r1-fast-audit-506.md) (PASS with repairs
+R-F1-R-F5; exact verifier
+[verify_506_x10_r1_fast_audit.py](verify_506_x10_r1_fast_audit.py), 32
+checks), proves for the `h = L` word family `R1` (`3C`, disjoint from
+`R1reg` above): Theorem LOC, a method-free obstruction — no
+`STAGE1-BLOCK(n1)` estimator with predetermined first-stage read count
+`n1 <= 2^-27 L ln L` and output confined to the first-stage block of an
+equal partition into classes of size `<= b` is `(P-complete)` on `R1`
+at the slice `B = L, u = 3` (success `<= 239/480` on some anchor-9
+truth, via Lemma KLREF `KL(q_S||P0) <= 2^21/L` + Fano); Theorem CHI,
+the candidate-conditioned certificate `CHI_u` (family gate deriving
+the anchor from the candidate + `Psi_long_{u+2}` + exact 9-mer
+spectrum agreement + absolute anchored-triple test, `O(nL)` worst
+case), `(P-sound)` at `2^203` (integer `u`; `2^206` for general
+`delta`) for all truths `|S| <= B` and all read-dependent wrong
+candidates, and complete on every `R1` truth at `h = L` (any small
+gap, no rigidity needed); and the conditional assembly ASM-COND,
+which under the open exact-`O(nL)` class-sum computation hypothesis
+removes the gratis anchor at `B = L, u = 3` (`C_s' = 4*10^7 b^2`,
+failure budget `20/256`) via imported peak localization, Lemma
+BSTAT-X (audited B-stat proof at general anchor), and the `CHI_5`
+wrap. The computation hypothesis remains open, as do the general-`u`
+tail of bounded `GROW`, every `B > L` completeness clause for bounded
+branches, `R0`/`N_rem` by any method, and `X9'` on `R1reg \ W_R1`
+(O3 proper). No leaf changes status. **O3 stays OPEN**; the exact
+remaining set is in the fast note §0.4.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
