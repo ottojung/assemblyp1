@@ -449,6 +449,8 @@ SSING = (
     'CCCGCCCGGGCCGGCCCCCGGGGGGCCCGGCCCGGCGCGGCCGCGCGGCCCCGGCCCGCGGCGCCCGCGGGCGCGGGCGGCG')
 assert len(SSING) == 400
 assert SSING[:15] == 'A' * 15 and SSING[200:215] == 'A' * 15
+Xs, Ys = SSING[15:200], SSING[215:400]
+assert [i for i in range(185) if Xs[i] != Ys[i]] == [46] and Xs[46] == 'T'
 assert Counter(SSING)['T'] == 1
 assert is_primitive(SSING)
 using, wsing, nq2, nd2 = w1_check(SSING, 16)
