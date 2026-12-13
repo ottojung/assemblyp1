@@ -120,7 +120,7 @@ worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output).
 | (I-R1) | `R1mult` (multiplicity reading of `R1`), `H_R1`, `G9(D)` | x10-decoder Section 2; dispatch audit Section 2 (multiplicity reading) | imported audited |
 | (I-NP) | `NP1-home` (near-periodic total-1 home class, `L >= 2000`) | [near-periodic-open-pieces-506.md](near-periodic-open-pieces-506.md) + [audit](near-periodic-open-pieces-audit-506.md); x10-np1 Section 2 restatement | imported audited |
 | (I-FE) | exact cyclic `k_s`-mer counts (`k_s = min(9,L)`) at `n >= 14000L(v+lnL)`, `O(nL)` | [linear-time-full-read-decoder-506.md](linear-time-full-read-decoder-506.md) Thm A1 + [audit](linear-time-full-read-decoder-audit-506.md) | imported audited (used only in the discussion, Section 6) |
-| (I-HOM) | the pair `S_67 = C A^66 C A^200 C A^133`, `T_67 = C A^133 C A^66 C A^200` (cyclic; `C` at `{0, 67, 268}` and `{134, 201, 335}`) at `L = 402` | [x10-superlin-506.md](x10-superlin-506.md) (Theorem O, repaired) | **context**: the note is independently audited (PASS with repairs R1-R7); every fact used here is re-derived in Section 4 for all `m >= 67` |
+| (I-HOM) | the pair `S_67 = C A^66 C A^200 C A^133`, `T_67 = C A^66 C A^133 C A^200` (cyclic from the `C` at 134; `C` at `{0, 67, 268}` and `{134, 201, 335}`) at `L = 402` | [x10-superlin-506.md](x10-superlin-506.md) (Theorem O, repaired) | **context**: the note is independently audited (PASS with repairs R1-R7); every fact used here is re-derived in Section 4 for all `m >= 67` |
 | (I-C3) | the reading `C3neq` = count-3 non-equilateral | x10-superlin Section 2 | **context, interpretation**: `SUPERLIN`'s component definitions are not spelled out in the audited sources; Section 4 states membership in the pieces independently of this reading |
 
 Nothing unaudited is used as a premise of a proof below. The definitions of
@@ -292,8 +292,8 @@ Both words have length `6m` and letter counts `(L-3, 3)`. `T_m` is a rotation of
 pair at `m = 67` (`L = 402`) is the pair of Theorem O in
 [x10-superlin-506.md](x10-superlin-506.md) (context, independently audited;
 repaired notation `S_67 = C A^66 C A^200 C A^133`,
-`T_67 = C A^133 C A^66 C A^200`); everything below is re-derived for every
-`m >= 67`.
+`T_67 = C A^66 C A^133 C A^200` cyclic from the `C` at 134); everything below
+is re-derived for every `m >= 67`.
 
 The C-gap cycle of `S_m` is `(m, 3m, 2m)`, that of `T_m` is `(m, 2m, 3m)`; both
 have the pairwise-distance multiset `{m, 2m, 3m, 3m, 4m, 5m}`.
