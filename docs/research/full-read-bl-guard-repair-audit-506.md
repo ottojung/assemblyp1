@@ -91,7 +91,7 @@ recording.
   `Var_t(C_A) = (1/h)[L^2(m-L+1) + L(L-1)(2L-1)/3] - (Lm/h)^2 -> L^2/4` and `D = 2 Var_t(C_A) -> L^2/2`.
   The family has `p_A -> 1/2`, so even a bound tied to the most frequent letter fails.
 
-The verifier [B] enumerates the fibre exhaustively for 18 two-run instances (`L = 2..5`, `h <= 13`), checks the
+The verifier [B] enumerates the fibre exhaustively for 18 two-run instances (`L = 2..5`, `h <= 15`), checks the
 multiplicities, the exact formula, `D <= L^2/2`, the decreasing gap `L^2/2 - D < 1/100` at `m = 10000L`, and
 the alphabet reduction on the `h = 5` instance. Theorem OB's conclusion `D/L` unbounded on `C_506` is correct.
 
@@ -235,7 +235,7 @@ sentence should too.
 ## 7. What I could not break
 
 - The two-run family really is in `C_506(L)` for every `L >= 2` and `m >= L`, and its fibre is a singleton:
-  exhaustive enumeration for `L = 2..5`, `h <= 13`, agrees (18 instances), and the general argument is
+  exhaustive enumeration for `L = 2..5`, `h <= 15`, agrees (18 instances), and the general argument is
   complete.
 - The variance identity and `D` formula are exact identities; 1434 instances agree by independent
   enumeration.
