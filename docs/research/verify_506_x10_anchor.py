@@ -58,7 +58,9 @@ def is_primitive(w):
 
 
 def windows(w, k):
-    return [rot(w, s)[:k] for s in range(len(w))]
+    n = len(w)
+    ww = w * ((k + n - 1) // n + 1)
+    return [ww[s:s + k] for s in range(n)]
 
 
 def in_Hk(w, k):
@@ -232,28 +234,32 @@ def main():
     check(e_fake > Fraction(1, 4), "[E] 2-error fake mean > n/4 (threshold test cannot isolate)")
 
     # locator failure: a spurious T inside an A-run matches the anchors W_j
-    # exactly when the 15 A-neighbours of that window are uncorrupted.  The
-    # match count T is determined by the corrupted positions q in [-15,15]\{0}:
-    # with pos_max = max corrupted q>0 (sentinel -1 if none) and
-    # neg_max = max -q over corrupted q<0 (sentinel 16 if none),
-    # T = max(0, neg_max - pos_max - 1).
+    # exactly when the non-T positions of that window are uncorrupted.  A
+    # corruption at q+d (d != 0) kills exactly the offsets j with
+    # -j <= d <= 15-j (a corruption at +d kills j <= 15-d, one at -d kills
+    # j >= d).  The match count is 16 minus the size of the union of the
+    # killed offset sets; the DP below runs over the 2^16 masks, which is the
+    # definition.  (The first version of this verifier maximised the positive
+    # offset instead of taking the nearest one, which overcounted matches for
+    # right-hand corruptions.)
     def match_dist():
-        # DP over the 30 positions, state (pos_max, neg_max)
-        dp = {( -1, 16): Fraction(1)}
+        masks = []
         for q in list(range(-15, 0)) + list(range(1, 16)):
+            m = 0
+            for j in range(16):
+                if -j <= q <= 15 - j:
+                    m |= 1 << j
+            masks.append(m)
+        dp = {0: Fraction(1)}
+        for m in masks:
             nd = {}
-            for (a, b), pr in dp.items():
-                nd[(a, b)] = nd.get((a, b), 0) + pr * Fraction(19, 20)
-                a2, b2 = a, b
-                if q > 0:
-                    a2 = max(a, q)
-                else:
-                    b2 = min(b, -q)
-                nd[(a2, b2)] = nd.get((a2, b2), 0) + pr * Fraction(1, 20)
+            for st, pr in dp.items():
+                nd[st] = nd.get(st, 0) + pr * Fraction(19, 20)
+                nd[st | m] = nd.get(st | m, 0) + pr * Fraction(1, 20)
             dp = nd
         dist = {}
-        for (a, b), pr in dp.items():
-            t = max(0, b - a - 1)
+        for st, pr in dp.items():
+            t = 16 - bin(st).count("1")
             dist[t] = dist.get(t, 0) + pr
         return dist
 
@@ -277,6 +283,7 @@ def main():
     fail = Fraction(1, 20) + Fraction(19, 20) * fail
     print("    P(a spurious T beats the true T) >=", show(fail))
     check(fail > Fraction(1, 4), "[E] locator fails with probability > 1/4")
+    check(fail > Fraction(7, 20), "[E] locator fails with probability > 7/20")
     check(fail > Fraction(3, 10), "[E] locator fails with probability > 3/10")
 
     # fixed-lag separation of the pair: count of (C,G) pairs at lag 200.
@@ -311,7 +318,8 @@ def main():
     # the standard deviations by <= 2 sqrt(n L mu1) <= 2 sqrt(n * 2000 * 2) < 0.1 n
     # for n >= 10^7; the gate has n >= C * 10^-8 * 2000 * 9 = C * 1.8e-4:
     n_gate = 10 ** 7
-    check(2 * (n_gate * L * 2) ** Fraction(1, 2) < Fraction(1, 10) * n_gate,
+    # 2 sqrt(n L mu) < n/10  <=>  400 L mu < n, checked with integers only.
+    check(400 * L * 2 < n_gate,
           "[E] at n >= 10^7 the fluctuation 2 sqrt(n L mu) < n/10 < separation/8")
 
     # ---------------------------------------------------------------- [F]
@@ -337,7 +345,8 @@ def main():
     check(loc > Fraction(1, 2), "[F] a read is located with probability > 1/2")
     cons = 2 * (Fraction(1, 2) - Fraction(1, 20)) ** 2
     check(cons == Fraction(81, 200), "[F] consensus exponent 81/200 per located read")
-    check(cons * Fraction(3, 2) * 400 > 8,
+    # n = 3 L (u+2) at L=400,u=3 is 6000, so n/2 = 3000, not 600.
+    check(cons * (3 * 400 * 5 // 2) > 8,
           "[F] at L=400,u=3 the consensus exponent (81/200)(n/2) exceeds u ln2 + ln L")
     # N_q = 3 L (u+2) <= c_q N* with N* >= 10^-8 L (u+ln L): c_q = 3*10^8*2
     check(Fraction(3 * (3 + 2)) <= 6 * 10 ** 8 * Fraction(1, 10 ** 8) * (3 + 2),

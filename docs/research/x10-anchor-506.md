@@ -22,8 +22,9 @@ audit repair R1) with the packet's goal (1): an oriented/anchor-based
   rotation-consensus recovers `[S]`. This is `(P-complete)` on
   `H_SING16 = SING ∩ H^(16)` at the slice `B = L` with `N_q = 3L(u+2)` and
   `N_q <= c_q N*` (`c_q = 6 x 10^8`), worst-case `O(nL)` word-RAM, error
-  `<= 2^-u`. The branch's `(P-sound)` is proved at the slice on `H^(16)`
-  (not on all of `H_10`).
+  `<= 2^-u`. This statement needs `L >= 16`: for `2 <= L <= 15` the chain check
+  cannot pass (Section 3, audit repair R-A1). The branch's `(P-sound)` is
+  proved at the slice on `H^(16)` (not on all of `H_10`).
 * **`U` relevance is not established.** `U ∩ H^(16) = U ∩ {k* = 16}`, and
   no witness of `U ∩ H_SING16` is known; the A-rich words that populate `U`
   are the ones `A_dag` excludes, and a packet search at `L = 400` found only
@@ -35,14 +36,16 @@ audit repair R1) with the packet's goal (1): an oriented/anchor-based
   non-anchor 16-mer containing `T` at Hamming distance `2` from `A^16` has
   expected count `0.281n > n/4`; and even with the 16 true anchor windows
   isolated (e.g. by a top-16 or high-threshold rule), the max-match locator
-  errs with probability `>= 3/10` because a spurious `T` inside an `A`-run
-  matches every anchor window while the true `T` matches a random subset.
-  So the anchor-count method is not `(P-complete)` on any class containing
-  the audited pair.
+  errs with probability `> 7/20` because a spurious `T` inside an `A`-run
+  matches many anchor windows while the true `T` matches a random subset.
+  So the anchor-count heuristic is obstructed on the audited pair; this is
+  method-level and does not prove that the `ANCHOR` branch itself fails
+  `(P-complete)` there.
 * **Marker-gap routes are quantitatively obstructed (proved here).** For
   two singleton marker letters the gap vote of the true pair is `O(n)` while
   the spurious pairs fill `L` bins with `Theta(nL)` votes: the
-  signal/background ratio is `3249/L`, which is `> 1` only for `L < 3249`.
+  signal/background ratio is `3249L/(L+59)^2`, which is `> 1` only for
+  `L <= 3129` (`3249/L` is the leading approximation).
   This is an exact constant, not a general lower bound; it says that the
   marker-gap statistic alone does not give a uniform-in-`L` decoder.
 
@@ -55,8 +58,11 @@ Lean, no manuscript change, no milestone completion.
 Companion finite verifier:
 [`verify_506_x10_anchor.py`](verify_506_x10_anchor.py) (standard library and
 `fractions.Fraction` only; exact integer/`Fraction` arithmetic; no
-randomness; no floating point in any decision or printed value; 133 recorded
-checks). Recorded output is in Section 7.
+randomness; no floating point in any decision or printed value; 134 recorded
+checks). Recorded output is in Section 7. Every six-digit value printed by
+that verifier is a truncation (`show` floors), not an exact rational; the
+audit [x10-anchor-audit-506.md](x10-anchor-audit-506.md) lists the exact
+values.
 
 Labels: **proved here** (argument in this note from imported statements),
 **imported audited** (proved in a named note with an independent audit
@@ -187,7 +193,7 @@ let `w` be a 16-mer containing `c` that is not one of the `W_j`. Then*
 sum_{e in Windows(S)} (19/20)^(16-d(e,w)) (1/60)^(d(e,w))
    <= sum_{d=1}^{16} [ 16 (19/20)^(16-d) 60^-d
                        + C(15,d-1) 3^d (19/20)^(16-d) 60^-d ]
-   = 703/4000 < 1/4.
+   = 154941066006598241418377/881596846080000000000000 < 1/4.
 ```
 
 *Proof.* `K(e_i, w_i)` is `19/20` if equal and `1/60` otherwise, so the
@@ -197,7 +203,8 @@ the 16 `W_j`, giving the first term. If not, then `e` differs from `w` at
 `w`'s `c` position, and at `d-1` further positions, with `3^d` letter
 choices: `C(15,d-1) 3^d` words, each occurring at most once by Lemma 3.1
 (for `c`-free `e`: at most once by `H^(16)`). The sum is evaluated exactly
-in the verifier ([C]): `703/4000`. `[]`
+in the verifier ([C]): `154941066006598241418377/881596846080000000000000`
+(about `0.175750`; `703/4000` is its six-digit truncation). `[]`
 
 **Lemma 3.3 (anchor set; proved here).** *Let `S in H_SING16`, `n >= 1`, and
 suppose `c` of step 1 is the unique letter of `S`. Then with probability at
@@ -224,15 +231,20 @@ Lemma 3.2, so `Pr[count >= n/4] <= exp(-n D(1/4 || 0.1757)) <= exp(-n/100)`
 (14/15) m_a` and `Var X <= L/4`; over `n` reads, Var `<= nL/4` and
 `|X - EX| <= L`. Bernstein at deviation `t = 7/15` gives
 `Pr[|N_a - E N_a| >= n t] <= 2 exp(-n t^2 / (2(L/4 + Lt/3)))`. The
-coefficient is `t^2/(2(1/4+t/3)) = 268493/10^6 > 7/10/(3)` ([F]), so at
-`n >= 3L(u+2)` the exponent is at least `(u+2) ln 2 > u ln 2 + ln 4`;
-union over the four letters. `[]`
+coefficient is `t^2/(2(1/4+t/3)) = 98/365` ([F]), so at `n >= 3L(u+2)`
+the exponent is at least `(u+2) ln 2`. Audit remark: the union over the four
+letters and the factor 2 need `(u+3) ln 2`, which this gives only for
+`u >= 5`; at `u = 3, 4` the bound is `2^{-(u-1)}`. With `N_q = 4L(u+2)`
+(still `<= 6 x 10^8 N*`) the exponent is `4(u+2)(98/365) >= (u+3) ln 2` for
+every `u >= 3` (see [x10-anchor-audit-506.md](x10-anchor-audit-506.md)). `[]`
 
 **Theorem A (`ANCHOR` on `H_SING16`; proved here).** *At the slice `B = L`,
 with `N_q = 3L(u+2)` (so `N_q <= c_q N*` with `c_q = 6 x 10^8` by
-(I-YARD)), `ANCHOR` is `(P-complete)` on `H_SING16`: for every
-`S in H_SING16` and `n >= N_q` it returns a verified rotation of `S` with
-probability at least `1 - 2^-u`, in worst-case `O(nL)` word-RAM work.*
+(I-YARD)), `ANCHOR` is `(P-complete)` on `H_SING16` for `L >= 16`: for
+every `S in H_SING16` with `L >= 16` and `n >= N_q` it returns a verified
+rotation of `S` with probability at least `1 - 2^-u`, in worst-case `O(nL)`
+word-RAM work. For `2 <= L <= 15` the chain check cannot pass (audit repair
+R-A1).*
 
 *Proof.* Take `n >= 3L(u+2)`. By Lemma 3.4, `mhat` is exact on all letters
 w.h.p., so `c` is a letter of multiplicity 1 (the least one); hence `c` is
@@ -251,11 +263,12 @@ at least `1/2` and `n' >= n/2` w.h.p. The located reads are iid noisy copies of 
 each position the majority over `n'` copies errs with probability at most
 `exp(-2 n' (1/2 - 1/20)^2) = exp(-(81/200) n')` ([F]); union over the `L`
 positions and the failure events gives error at most `2^-u` for
-`n >= 3L(u+2)` (the exponents are linear in `n/L >= 3(u+2)`; at the
-worst point `L = 400`, `u = 3` the consensus exponent is
-`(81/200)(n/2) >= 1215` against `u ln 2 + ln L < 9`, and the anchor
-exponent `n/100 >= 12` against `u ln 2 + ln L < 9`; the verifier checks the
-constants). The certificate
+`n >= 3L(u+2)` (the exponents are linear in `n/L >= 3(u+2)`; on the
+gap-map slice `L >= 400`, at `L = 400`, `u = 3` the consensus exponent is
+`(81/200)(n/2) = 1215` against `u ln 2 + ln L < 9`, and the anchor
+exponent `n/100 = 60` against `u ln 2 + ln L < 9`; the verifier checks a
+weaker form of the first and does not check the second for small `L`, where
+the union bounds do not close - see [x10-anchor-audit-506.md](x10-anchor-audit-506.md)). The certificate
 conditions of step 5 hold for `g = [S]` rotated to `p`. Work is `O(nL)` by
 Definition 2.1. `[]`
 
@@ -272,15 +285,23 @@ every 16-mer occurs at most once, so for any `w` the windows of `S` at
 Hamming distance `1` from `w` are at most `16 m + 3` (those containing
 `c_g`, plus three `c_g`-free words). Their mean count is at most
 `(16m+3)(19/20)^15/60 n` plus higher-order terms, and the mean of a true
-window is `>= (43/100)n`. If `m >= 2`, at least `32` windows containing
-`c_g` have mean `>= (43/100)n > n/4`, so `|Ahat| >= 32` w.h.p.,
-contradicting the chain check (`|Ahat| = 16`). If `m = 0`, every `w in
+window is `>= (43/100)n`. If `m >= 2`, the `16m >= 32` windows containing
+`c_g` (as a multiset) have mean `>= (43/100)n > n/4`; as a set they occupy
+the interval of starting positions `[p_min-15, p_max]`, of size
+`16 + (p_max-p_min) >= 17 > 16`, so `|Ahat| >= 17` w.h.p., contradicting the
+chain check (a bijection onto `0..15` needs exactly `16` values). If `m = 0`, every `w in
 Ahat` is non-anchor with mean `< n/4` (the `m = 0` case of the same sum), so
 `Ahat` is empty w.h.p. and the chain check fails. Hence `m = 1` w.h.p.; all
-`w in Ahat` are true windows of `S` around its unique `c_g` (Lemma 3.1),
-`g`'s windows at offsets `0..15` from `c_g` equal `S`'s, so `g` is a
-rotation of `S`, and the consensus being `g` is then consistent. The error
-`2^-u` is the sum of the `O(exp(-c n))` events at `n >= C_0 N*`. `[]`
+`w in Ahat` are true windows of `S` around its unique `c_g` (Lemma 3.1).
+The 16 windows around `c_g` cover only `31` positions, so they do not by
+themselves determine `g` (audit repair R-A5); what determines it is the
+consensus: the located reads are aligned noisy copies of `S`, and the
+per-position majority over `n' >= n/2` of them is `S` at every position with
+probability at least `1 - L exp(-(81/200)(n/2))`. Conditioning on location
+cannot increase the per-position error, since the located event is
+decreasing in the corruption set (or one uses the crude conditional bound
+`(1/20)/(65733/125000) < 1/10`). The error `2^-u` is the sum of the
+`O(exp(-c n))` events at `n >= C_0 N*`. `[]`
 
 *Scope.* Theorem A' is a `(P-sound)` statement at the slice restricted to
 truths in `H^(16)`; Definition P's clause over all `S in C_506` with
@@ -307,7 +328,7 @@ so `84 + 184 + 1684 = 1952` and `84 + 384 + 1484 = 1952`. `[]`
 **Lemma 4.2 (anchor counts; proved here, exact values computed).** *In
 `S_U`, the expected read count of the true anchor window `W_0 = T A^15` is
 `15.534073 n`, and of the non-anchor `T`-window `T A^14 C` it is
-`0.280513 n`. Hence at the threshold `n/4` the anchor set contains
+`0.280512... n`. Hence at the threshold `n/4` the anchor set contains
 non-anchor windows; at a threshold above `0.281n` the 16 true anchors are
 isolated by counting, but the localisation of Lemma 4.3 still fails.*
 
@@ -315,18 +336,27 @@ isolated by counting, but the localisation of Lemma 4.3 still fails.*
 (1/60)^d`. In `S_U` the only repeated 16-window is `A^16` (1952 times), so
 the dominant terms are `1952 (19/20)^15/60` for `w` at distance 1 from
 `A^16` and `1952 (19/20)^14/60^2` at distance 2; the verifier computes the
-full exact sums ([E]): `15534073/10^6` and `4383/15625`. `[]`
+full exact sums ([E]):
+`1908826972335310165069/122880000000000000000 = 15.534073668...` and
+`103408286333690108081/368640000000000000000 = 0.280512929...` (the
+six-digit `15.534073` and `0.280512` are truncations; the abstract's
+`0.280513` is a rounding error). `[]`
 
 **Lemma 4.3 (locator failure; proved here).** *Suppose the 16 true anchor
 windows `W_j` are given exactly. Consider the locator that, in a read,
 chooses a `T` position maximising the number of matching `W_j` (window at
-`i-j` equals `W_j`). On `S_U` it errs with probability at least `3/10`.*
+`i-j` equals `W_j`). On `S_U` it errs with probability `> 7/20`.*
 
 *Proof.* For any `T` position in an `A`-run interior (in particular the true
-`T`), the number of matching anchors is `max(0, neg - pos - 1)` where `pos`
-is the largest corrupted offset in `1..15` and `neg` the largest in `-15..-1`
-(`T`'s 30 neighbours are all `A` in `S_U`). The distribution is computed
-exactly by a DP over the 30 positions with corruption probability `1/20`.
+`T`), a corruption at offset `d != 0` kills exactly the offsets `j` with
+`-j <= d <= 15-j` (`T`'s 30 neighbours are all `A` in `S_U`); with `a` the
+nearest corrupted distance on the right and `b` on the left (sentinel `16`),
+the match count is
+`max(0, min(15, b-1) - max(0, 16-a) + 1)`. The distribution is computed
+exactly by a DP over the `2^16` masks of killed offsets with corruption
+probability `1/20` (audit repair R-A6: the first version maximised the
+positive offset instead of taking the nearest one, which overcounted for
+right-hand corruptions).
 Choose `57` interior positions pairwise more than `30` apart and more
 than `30` from the true `T` (`floor(69/31)+floor(169/31)+floor(1669/31) =
 60`, minus at most `3` near the true `T`). Their corruption neighbourhoods
@@ -335,9 +365,9 @@ the true `T`'s; with `Z ~ Bin(57, 1/60)` the number of them that are `T`,
 the probability that one beats the true count is
 `1 - sum_t dist[t] (59/60 + F(t)/60)^{57}`. Adding the event that the true
 `T` is itself corrupted (`1/20`), the verifier evaluates the result:
-`> 3/10` ([E]). `[]`
+`> 7/20` ([E]; the exact value is `0.354368068...`). `[]`
 
-*Remark.* The failure bound `3/10` already refutes `(P-complete)` (which
+*Remark.* The failure bound `7/20` already refutes `(P-complete)` for this locator (which
 demands success `1 - 2^-u >= 7/8`, i.e. failure `<= 1/8`) at every `u >= 3`
 for this locator.
 
@@ -348,7 +378,7 @@ contain them; (ii) in `S_U` the `n/4`-threshold anchor set contains
 non-anchor windows (the `T`-window `T A^14 C` has mean `0.281n > n/4`),
 while the true anchor windows have mean `15.534n`; (iii) even if the 16 true
 anchor windows are supplied exactly, the max-match locator of Lemma 4.3 errs
-with probability at least `3/10` because a spurious `T` inside an `A`-run
+with probability `> 7/20` because a spurious `T` inside an `A`-run
 matches every anchor window whose `A`-neighbourhood is uncorrupted, while the
 true `T` is only one candidate.*
 
@@ -358,19 +388,22 @@ true `T` is only one candidate.*
 letters be at cyclic gap `g`. In one read the true pair contributes with
 probability `(19/20)^2`, and the spurious marker pairs number
 `(1 + M_1)(1 + M_2)` with `M_i` binomial, spread over `L` gaps, giving
-`~L/3600` per gap. The true-gap/single-spurious-gap mean ratio is
-`3249/L`; it exceeds `1` only for `L < 3249`.*
+`~L/3600` per gap. The true-gap/single-spurious-gap mean ratio is exactly
+`3249L/(L+59)^2`; it exceeds `1` only for `L <= 3129` (`3249/L` is the
+leading approximation).*
 
 *Proof.* True pair: `(19/20)^2 = 361/400` per read. Expected marker pairs per
 read `(1 + (L-1)/60)^2 = ((L+59)/60)^2`; per gap
-`((L+59)/60)^2 / L ~ L/3600`. Ratio `(361/400) 3600/L = 3249/L`. `[]`
+`((L+59)/60)^2 / L ~ L/3600`. Ratio
+`(361/400) * 3600L/(L+59)^2 = 3249L/(L+59)^2`. `[]`
 
 This is not a lower bound against all decoders; it is an exact count showing
 that the marker-gap statistic alone cannot be uniform in `L`.
 
 **Separation check (verified finite, two points).** The fixed-lag count
-`M_200[(C,G)]` of a read has mean `1.457777` on `S_U` reads and `0.586666` on
-`S_U'` reads (exact `Fraction`s, [E]); it is `O(L)` per read to compute.
+`M_200[(C,G)]` of a read has mean exactly `328/225 = 1.457777...` on `S_U`
+reads and `44/75 = 0.586666...` on `S_U'` reads ([E]; `1.457777` and
+`0.586666` are truncations); it is `O(L)` per read to compute.
 With `X <= L` per read, `Var <= L E[X]`, so at `n >= 10^7` the two
 distributions are separated by Chebyshev with error below `1/8`. This shows
 only that the pair is separable by an `O(nL)` statistic that already knows
@@ -412,12 +445,12 @@ These are finite counts, evidence only for the general statements.
 ## 7. Finite verifier
 
 `python3 docs/research/verify_506_x10_anchor.py` (standard library and
-`fractions.Fraction`; exact arithmetic; no randomness; `133` recorded
+`fractions.Fraction`; exact arithmetic; no randomness; `134` recorded
 checks):
 
 * [A] `K M = I` exactly at `eps = 1/20`; `alpha^2 > 11/10`; `(19/20)^16 >
   43/100`; `(19/20)^15 > 46/100`.
-* [C] the exact sum of Lemma 3.2 is `703/4000 < 1/4`; the Hamming-1 bound
+* [C] the Hamming-1 sum is `0.175750... < 1/4` (`703/4000` is a truncation); the Hamming-1 bound
   is checked exhaustively on binary `SING ∩ H^(16)` classes at
   `L = 16, 17, 18`.
 * [B] the census of Section 6.
@@ -425,11 +458,11 @@ checks):
   distinct anchor windows, the offset property, the chain overlap, and the
   exact location of every one of the 17 rotations.
 * [E] `S_U`, `S_U'`: distinct classes, `SING`, not `H^(16)`, equal `D_16`;
-  `A^16` counted `1952`; the exact anchor means `15.534073` and `0.280513`;
-  the exact match-count DP and the independent-position bound `> 3/10`;
+  `A^16` counted `1952`; the anchor means `15.534073...` and `0.280512...`;
+  the exact match-count DP and the independent-position bound `> 7/20`;
   the lag-200 means
-  `1.457777` and `0.586666` and the Chebyshev separation at `n >= 10^7`.
-* [F] the Bernstein coefficient `268493/10^6` (`n = 3L(u+2)` suffices),
+  exact `328/225` and `44/75` and the Chebyshev separation at `n >= 10^7`.
+* [F] the Bernstein coefficient `98/365` (`n = 3L(u+2)` gives `(u+2) ln 2`),
   Pinsker `D(1/4||11/25) >= 361/5000`, the consensus exponent `81/200`, and
   `N_q = 3L(u+2) <= 6 x 10^8 N*`.
 
@@ -444,7 +477,7 @@ Recorded output 2026-12-13 (long repeated lines elided):
 [ok] [A] (19/20)^16 > 43/100
 [ok] [A] (19/20)^15 > 46/100
 == [C] Hamming-1 window bound ==
-    E[count(w)]/n <= sum_d [...] = 703/4000
+    E[count(w)]/n <= sum_d [...] = 703/4000  (six-digit truncation)
 [ok] [C] non-anchor mean < 1/4
 [ok] [C] non-anchor mean < 9/50 (margin)
     exhaustive binary instances L=16..18 checked: 64
@@ -474,19 +507,19 @@ Recorded output 2026-12-13 (long repeated lines elided):
 [ok] [E] S_U' A-runs are 99, 399, 1499
 [ok] [E] A^16 occurs 1952 times in S_U
 [ok] [E] A^16 occurs 1952 times in S_U'
-    E[count(true anchor)]/n = 15534073/1000000  E[count(2-error fake)]/n = 4383/15625
+    E[count(true anchor)]/n = 15.534073...  E[count(2-error fake)]/n = 0.280512...  (truncations)
 [ok] [E] true anchor mean > 15 n
 [ok] [E] 2-error fake mean > n/4 (threshold test cannot isolate)
 [ok] [E] match-count distribution normalised
-    P(a spurious T beats the true T) >= 87869/250000
+    P(a spurious T beats the true T) >= 5537/15625
 [ok] [E] locator fails with probability > 1/4
-[ok] [E] locator fails with probability > 3/10
+[ok] [E] locator fails with probability > 7/20
     E[M_200(C,G)]/read under S_U = 1457777/1000000  under S_U' = 293333/500000
 [ok] [E] the lag-200 (C,G) mean separates the pair by > 4/5
 [ok] [E] Var bound L*mu < 10^6
 [ok] [E] at n >= 10^7 the fluctuation 2 sqrt(n L mu) < n/10 < separation/8
 == [F] concentration constants ==
-    Bernstein exponent coefficient (n/L) = 268493/1000000
+    Bernstein exponent coefficient (n/L) = 0.268493...  (98/365)
 [ok] [F] n = 3 L (u+2) gives exponent >= (u+2) ln2
     Pinsker lower bound on D(1/4||11/25) = 361/5000
 [ok] [F] anchor KL > 7/100
@@ -499,7 +532,7 @@ Recorded output 2026-12-13 (long repeated lines elided):
 [ok] [F] N_q = 3 L (u+2) <= 6*10^8 N* at u=3
 [ok] [F] same for u = 3..59 (linear in u)
 
-all checks passed (133 recorded checks)
+all checks passed (134 recorded checks)
 ```
 
 ## 8. Limitations and failed approaches
@@ -520,6 +553,21 @@ all checks passed (133 recorded checks)
 * **`U ∩ H_SING16` nonemptiness** is open; the search at `L = 400` over
   A-rich words with `k* = 16` found only `A_dag` members.
 
+**Audit repairs applied (2026-12-13, branch
+`research/506-s50-x10anchoraudit-20261213`).** R-A1: Theorem A is
+restricted to `L >= 16` (for `2 <= L <= 15` the chain check cannot pass).
+R-A2: the anchor means are the exact fractions of Lemma 4.2. R-A3: the
+marker-gap ratio is `3249L/(L+59)^2` and the threshold is `L <= 3129`.
+R-A4: the lag-200 means are `328/225` and `44/75`. R-A5: Theorem A' is
+completed by the consensus argument, not by the 16 windows around `c_g`.
+R-A6: the locator match count takes the nearest corrupted offset on the
+right, not the farthest; the mask DP is the definition. R-A7: the Hamming-1
+sum is `0.175750...`, not `703/4000`, and the Bernstein coefficient is
+`98/365`. The independent audit
+[x10-anchor-audit-506.md](x10-anchor-audit-506.md) records the remaining
+constant repairs (the four-letter union factor, the anchor union and the
+located tail at small `L`), which are not applied here.
+
 ## 9. Ledger
 
 - **Question.** For #506 milestone 2 at exactly `eps = 1/20`, gap-map leaves
@@ -532,22 +580,23 @@ all checks passed (133 recorded checks)
   the slice on `H^(16)`; (Theorem B/Lemmas 4.1-4.3) on the audited pair the
   method is obstructed exactly: `A^16` occurs 1952 times (outside `H^(16)`),
   anchor means 15.534n vs 0.281n, and the max-match locator errs with
-  probability `> 3/10`; (Lemma 4.4) marker-gap signal/background ratios
-  `3249/L` is `L`-limited. `S_U` and `S_U'` are separated
+  probability `> 7/20`; (Lemma 4.4) marker-gap signal/background ratios
+  `3249L/(L+59)^2` are `L`-limited. `S_U` and `S_U'` are separated
   only by the fixed-lag two-point statistic `M_200[(C,G)]` (means
-  `1.457777` vs `0.586666`, Chebyshev at `n >= 10^7`).
+  `328/225` vs `44/75`, Chebyshev at `n >= 10^7`).
 - **Epistemic class.** Analytical research note: Theorem A, A', B, Lemmas
   3.1-3.4, 4.1-4.4 are proved here modulo the labelled audited imports;
   exact counts, census, DP and the small-word run are verified finite
-  (133 exact checks). Not Lean-checked, not audited. Method obstructions
+  (134 exact checks). Not Lean-checked, audited with repairs in
+  [x10-anchor-audit-506.md](x10-anchor-audit-506.md). Method obstructions
   only; no general lower bound.
 - **Assumptions.** Exactly `eps = 1/20`; the packet read model and scope
   lock; `h = L` for the slice; the audited imports of Section 1.
 - **Evidence.** Sections 2-4 and the verifier output of Section 7.
 - **Failed approaches.** Marker voting by sampled positions (`O(1/L)`
   dilution); threshold anchor isolation on A-rich words (fakes at `n/4`);
-  max-match marker localisation (`> 3/10` failure); pairwise marker-gap
-  histograms (`3249/L`); constructing a `U ∩ H^(16)` witness at `L = 400`
+  max-match marker localisation (`> 7/20` failure); pairwise marker-gap
+  histograms (`3249L/(L+59)^2`); constructing a `U ∩ H^(16)` witness at `L = 400`
   (a packet search over A-rich words with `k* = 16` found only `A_dag`
   members; scratch computation, not part of the verifier).
 - **Recommended next packet.** (a) Independent audit of this note (Lemmas
@@ -555,7 +604,8 @@ all checks passed (133 recorded checks)
   `U ∩ H^(16)`: either a witness in `U \ E_16` (then Theorem A decodes it) or
   a proof that it is empty. (c) For A-rich `SING`: a constellation
   statistic with an `O(nL)` computation and a proof uniform in `L`, or an
-  exact obstruction for the whole constellation family; the `3249/L`
+  exact obstruction for the whole constellation family; the
+  `3249L/(L+59)^2`
   ratio is the quantitative obstacle. (d) `P \ E_16` slice `(P-sound)` with
   read-local defect-phase information; (e) `T_16 \ E_16` implicit circuit
   scoring.
