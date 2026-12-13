@@ -456,6 +456,20 @@ check(h_a == 800 * m_a[0] + 399 and h_b == 799 * m_b[0] + 399
       and h_c == 64 * m_c[0] + 399,
       "[C] h = (sum p_j) m + 399 in the three instances")
 
+# The ring data fix the number of *heavy* cycles, not the number J of
+# *varying* cycles (an eligible chain may run through only one of them).
+# If J = 1 the general single-cycle arm applies; its letter numerator is
+# |p d_h - e h| and it is above the L=400 threshold in every case:
+alt = [abs(400 * 200 * m_a[0] - 100 * h_a),   # instance (a), p=400, letter A
+       abs(399 * 399 - 0),                   # instance (b), p=399, letter T
+       abs(400 * 399 - 0),                   # instance (b), p=400, letter T
+       abs(57 * 399 - 0),                    # instance (c), p=57, letter T
+       abs(7 * 399 - 0)]                     # instance (c), p=7, letter T
+check(alt == [39900, 159201, 159600, 22743, 2793],
+      f"[C] J=1 alternative numerators {alt} have the recorded values")
+check(all(N ** 2 * C_prime >= 14336 * L for N in alt),
+      "[C] J=1 alternative numerators are above the threshold (decoded too)")
+
 
 # ==========================================================================
 # [D] pair balance
@@ -547,6 +561,16 @@ check(len(found) == 216,
 gdist = Counter(g for _, _, g in found)
 check(set(gdist) == {4},
       f"[D] every census pair-balanced word has gcd = 4 ({dict(gdist)})")
+
+# the note's explicit minimal census example: L=3, C=AAAB, W=AABA, m=1
+Cex, Wex, mex = (0, 0, 0, 1), (0, 0, 1, 0), 1
+Sex = list(Cex) * mex + list(Wex)
+check(primitive_period(list(Cex)) == 4 and primitive_period(Sex) == 8
+      and all(pairmatrix(Sex, t)[(a, b)] * 4
+              == pairmatrix(Cex, t)[(a, b)] * 8
+              for t in range(3) for a in range(2) for b in range(2))
+      and math.gcd(4, 4) == 4,
+      "[D] the note's minimal example AAABAABA, p=4, w=4, gcd=4 is pair-balanced")
 
 # Corollary 5.2 uses S = C^m W for the varying cycle C.  In a ring Euler
 # word each cycle is one contiguous run, so after a rotation this holds for
