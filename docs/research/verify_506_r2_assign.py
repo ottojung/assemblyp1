@@ -526,7 +526,11 @@ check(Fraction(1, 4) / (1 - Fraction(1, 2)) == Fraction(1, 2),
       "[G] hq <= 1/4 and 1-p0 >= 1/2 give only rho <= 1/2")
 check(Fraction(1, 2) > Fraction(1, 4), "[G] rho <= 1/2 is not rho <= 1/4")
 
-# Under the barrier, A_GG <= c_G t (19/20)^(L-tau) and ||A^-1|| >= 1/A_GG.
+# Under the barrier, A_GG <= c_G t (19/20)^(L-tau).  The step
+# ||A^-1|| >= 1/A_GG and the resulting 1-eta mass error are WITHDRAWN
+# (r2-route2-audit-506.md 9584c38c): an operator norm does not lower-bound
+# the realised error, and the anti-concentration is missing.  What holds:
+# ||A^-1|| >= 1/(a+hq) and the variance lower bound.
 Lc = 400
 t = tau_of(Lc)
 p0 = bin_tail_ge(Lc, D3_of(Lc) + 1)
@@ -536,18 +540,14 @@ n0 = 30000 * h ** 4 * 3 // Lc
 eta = Fraction(1, 8)
 attempts = D1_of(Lc) + 1
 A_GG = attempts * Fraction(19, 20) ** int(Lc - t)
-inv_bound = 1 / A_GG
-mass_err = inv_bound * sqrt_bounds(ln_lo(2 * h / eta) / (2 * n0))[0]
+a3 = 3 * A_GG
+hq = Fraction(1, 2 ** (Lc // 20))
 Delta = Fraction(1, 2 * h * h)
-check(mass_err > 1000 * Delta, "[G] barrier mass error > 1000 Delta at (400,480)")
-check(mass_err > 5315 * Delta, "[G] c_G = 1: mass factor > 5315")
-check(mass_err < 5316 * Delta, "[G] c_G = 1: mass factor < 5316")
-check(mass_err > Fraction(531524, 100) * Delta and mass_err < Fraction(531525, 100) * Delta,
-      "[G] c_G = 1: mass factor is 5315.24... Delta")
-check(mass_err / 3 > 1771 * Delta, "[G] c_G <= 3: factor > 1771")
-check(mass_err / 3 < 1772 * Delta, "[G] c_G <= 3: factor < 1772")
-check(mass_err / 3 > 1000 * Delta, "[G] c_G <= 3: factor still > 1000")
-check(not (mass_err / 3 > 5000 * Delta), "[G] c_G <= 3: the claimed > 5000 fails")
+check(a3 < 1 - p0, "[G] a < 1-p0 (the diagonal bounds conflict)")
+check((a3 + hq) * 10 ** 3 < 1, "[G] 1/(a+hq) > 1e3")
+sd_ratio = h ** 3 / (a3 * n0)   # (sd/Delta)^2 >= h B^2/(a n), B = h
+check(sd_ratio < 1,
+      "[G] the operator bound alone does not reach Delta here")
 # and with the Hamming-radius assignment the mass is fine
 rho_nn = h * q / (1 - p0)
 check(rho_nn <= Fraction(1, 4), "[G] NN rho <= 1/4")

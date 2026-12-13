@@ -39,7 +39,7 @@ analytical proof.
 |---|---|---|
 | 1 | Can the support-recovery-then-mass route reach `(SUP')` and `(PSOUND)` on all of `R2_open` at `N*` scale, or is there an exact obstruction (with `N*` computed)? | **No closure, and no impossibility is proved.** The route reaches a **first-order mass boundary** exactly: (a) the letter-class fractions identify at most `3L` affine directions of the within-component proportion vector, so a component with `>= 3L+2` windows, if one exists, is not identifiable by that step (Lemma 4.1; existence in `C_506 cap R2` is OPEN); (b) the raw hard-assignment mass has a positive bias `q(L)` while the accuracy target `1/(2hBcap)` tends to `0`, so the unpredicated hard-count assembly fails at every sufficiently large `n`, independently of `N*` (Lemma 4.2). Both are repaired or bounded: the bias is removed by inverting the well-conditioned cross-assignment matrix (Lemma 4.4), and the proportion error is rescaled by `theta_C = |G|/h` (Lemma 4.3), after which the diagonal holds for `|G| in {2,3}` on the verified grid. `N*` is **not** known sharply enough to turn any of this into `N_A > C N*`: the audited bounds are `c_B B^4 t/L <= N* <= C_L B^4 t`, `C_L` exponential in `L` (Sec. 5). |
 | 2 | If blocked, a different `O(nL)` length-blind, `B`-blind route? | **Three concrete routes, none completed here** (Sec. 6): (i) a soft/fractional assignment, of which the matrix-inversion debiasing of Lemma 4.4 is the provable first step; (ii) a candidate-list likelihood test over the recovered support, whose missing input is exactly the `B`-scaled support separation of [r2-open-wspec-506.md](r2-open-wspec-506.md) Sec. 5.5; (iii) a further split of `R2_open` into `R2_small` (components `<=3`, diameter `<=2`; the sup3 home class) and the residual, where the existing bounded-ambiguity, separated, gap-marker and `H_gamma3` branches cover named subclasses. |
-| 3 | Strongest piece with exact constants; what remains open? | **Proved here:** Lemma 4.1 (rank `<= 3L`), Lemma 4.2 (exact bias and the `h q <= 1/4` bound), Lemma 4.3 (`theta_C` scaling of the assembly and the corrected predicate `(I_soft)` on the diagonal for `|G| in {2,3}`), Lemma 4.4 (`A^{-1}` debiasing with `||A^{-1}||_inf <= 8/3` and `O(nL)` work). **Open:** `(SUP')` on all of `R2_open`, `(P-sound)`, `X8'`, the existence of a truth with a component of size `>= 3L+2`, and the uniform-in-`L` upper bound for `N*` (`X5` item 5). **No exact obstruction to the `#506` target is found; none is claimed.** |
+| 3 | Strongest piece with exact constants; what remains open? | **Proved here:** Lemma 4.1 (rank `<= 3L`), Lemma 4.2 (exact bias and the `h q <= 1/4` bound), Lemma 4.3 (`theta_C` scaling of the assembly and the corrected predicate `(I_soft)` on the diagonal for `|G| in {2,3}`), Lemma 4.4 (`A^{-1}` debiasing with `||A^{-1}||_inf <= 8/3` and `O(nL)` work; **the `8/3` bound is REFUTED for the block assignment by `r2-route2-audit-506.md` `9584c38c`: `D_{jj} <= a`, `||A^{-1}|| >= 1/(a+hq)`; the `O(nL)` work stands**). **Open:** `(SUP')` on all of `R2_open`, `(P-sound)`, `X8'`, the existence of a truth with a component of size `>= 3L+2`, and the uniform-in-`L` upper bound for `N*` (`X5` item 5). **No exact obstruction to the `#506` target is found; none is claimed.** |
 
 ## 1. Setting, definitions and notation
 
@@ -311,18 +311,25 @@ bias and `(P-sound)` are separate.
 ### 4.4 Debiasing the assignment
 
 **Lemma 4.4 (cross-assignment inversion; proved here, verifier [D]).**
-Let `A_{j,i} = P(a read from a window of component i is assigned to
+**[PARTLY REFUTED, `r2-route2-audit-506.md` `9584c38c`: for the block
+assignment `D_{j,j} >= 1-p0` is false; `D_{j,j} <= a` and
+`||A^{-1}|| >= 1/(a+hq)`. Items 1 (the `D` bound), 3 and 4 below do not
+hold.]** Let `A_{j,i} = P(a read from a window of component i is assigned to
 component j)` for the block assignment, `1 <= i,j <= r`, `r <= h`. Then:
 
-1. `A = D + O` with `D` diagonal, `D_{j,j} >= 1-p0`, and
+1. `A = D + O` with `D` diagonal, ~~`D_{j,j} >= 1-p0`~~, and
    `O_{j,i} <= q` for `i != j`;
-2. `rho := h q/(1-p0) <= 1/4` (Lemma 4.2(3));
-3. `A` is invertible and `||A^{-1}||_inf <= (1/(1-rho))/(1-p0) <= 8/3`;
-4. `theta_hat = A^{-1} J/n` is unbiased for `theta`, and with probability
-   `>= 1-eta`,
-   `||theta_hat - theta||_inf <= (8/3) sqrt(ln(2h/eta)/(2n))`.
+2. `rho := h q/(1-p0) <= 1/4` (Lemma 4.2(3)) **[conditional on the
+   refuted diagonal bound]**;
+3. ~~`A` is invertible and `||A^{-1}||_inf <= (1/(1-rho))/(1-p0) <= 8/3`~~
+   **[REFUTED; what holds is `||A^{-1}|| >= 1/(a+hq)`]**;
+4. `theta_hat = A^{-1} J/n` is unbiased for `theta` (given `A`
+   invertible), ~~and with probability `>= 1-eta`,
+   `||theta_hat - theta||_inf <= (8/3) sqrt(ln(2h/eta)/(2n))`~~
+   **[REFUTED as an upper bound; the `1-eta` error lower bound is
+   OPEN]**.
 
-*Proof.* (1) is Sec. 4.2. (2) `h q <= 1/4` and `1-p0 >= 1/2`. (3)
+*Proof (as originally written; now conditional).* (1) is Sec. 4.2. (2) `h q <= 1/4` and `1-p0 >= 1/2`. (3)
 `A = D(I + D^{-1}O)`, `||D^{-1}O||_inf <= h q/(1-p0) = rho`, so
 `||(I+D^{-1}O)^{-1}|| <= 1/(1-rho)` and `||D^{-1}|| <= 2`. (4) `E J/n =
 A theta`; the coordinates of `J/n` are sub-Gaussian with Hoeffding
@@ -437,9 +444,11 @@ state is: `X8'` on `R2_open` is open, with the support-recovery step and the
   predicates `(I_soft)` (16 diagonal points with `|G| in {2,3}`) versus the
   uncorrected one at `(400,480,2)`; the failure at `(4000,10^6,10^6)`; the
   fixed bias against `Delta` for `B > B_max`;
-* **[D]** the perturbation bound `||A^{-1}|| <= 8/3` from `rho = 1/4`, the
+* **[D]** the perturbation bound `||A^{-1}|| <= 8/3` from `rho = 1/4`
+  (**REFUTED premise**: `D_{jj} >= 1-p0`; the script now checks
+  `a < 1-p0` and `1/(a+hq) > 10^5` instead), the
   concrete `3 x 3` matrix at `p0(400), q(400), h = 480` (invertible,
-  `||A^{-1}||_inf <= 8/3`), the constant `C = 17500` with
+  `||A^{-1}||_inf <= 8/3` for the refuted diagonal), the constant `C = 17500` with
   `h^3 + h^2 L <= nL`, and the work inclusion `h^3 + h^2 L <= B^4`;
 * **[E]** the `N*` arithmetic: `c_B = 1/52500`, the `1.575 x 10^9`
   multiplier of the promise scale over the lower bound, and the `Bcap`
@@ -468,7 +477,8 @@ step has an exact rank boundary (`rank <= 3L`; a component of size
 `>= 3L+2`, if one exists, is not identifiable by that step) and its raw
 hard-assignment mass has a fixed positive bias against a tolerance that
 shrinks with `Bcap`. Both are addressed: the bias by inverting the
-cross-assignment matrix (`||A^{-1}|| <= 8/3`, `O(nL)` work at `n >= C N*`
+cross-assignment matrix (`||A^{-1}|| <= 8/3` **[REFUTED for the block
+assignment, `9584c38c`]**, `O(nL)` work at `n >= C N*`
 with `C = 17500`), and the assembly by rescaling the proportion term by
 `theta_C = |G|/h`, after which the diagonal predicate holds for
 `|G| in {2,3}` on an exact grid. `theta_C` is the component mass and is
