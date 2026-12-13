@@ -260,7 +260,12 @@ items):
 | Lemma VE item 4 (completeness concentration at `h = L`) | `U_tail` | kernel-checked (see [lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)) |
 | Lemma VE item 4, decision form (accept side of the `U'` conjunct) | `U_accept_correct` | kernel-checked (see [lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)) |
 | The `U'` conjunct of `Psi_U'` as a decision | `Udecide`, `Udecide_accept`, `Udecide_reject`, `U_decide_correct` | kernel-checked |
-| Assembled guard `Psi_U'` | `PsiU` (non-`U'` conjuncts as the predicate `Other`), `PsiU_sound`, `PsiU_accept` | **partially formalized**: `U'` conjunct and union-bound assembly only; the gate/primitivity/`(V)`/`(S)`/`(UM)`/`(BND)`/`(Q)` conjuncts are not formalized |
+| Assembled guard `Psi_U'` | `PsiU` (non-`U'` conjuncts as the predicate `Other`), `PsiU_sound`, `PsiU_accept` | **partially formalized**: `U'` conjunct and union-bound assembly only |
+| Gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)` as definitions with a candidate | `Noisy5BLGuardPsi.gate`, `primitiveOk`, `Vconj` (at `u+2`), `UMconj`, `BNDconj`, `Qconj`, `OtherFull`, `PsiUc`, `PsiUc_eq_true` | **kernel-checked definitions** (see [lean-506-guard-psi-506.md](lean-506-guard-psi-506.md)); the concentration of the statistical conjuncts is still the source note's imported audited input |
+| `(S)` (`L <= 17`) | `Sconj` parameter of `PsiUc` | **explicitly abstract** (the imported `Psi_{L-1}` test is not in Lean) |
+| Assembled soundness/completeness | `PsiUc_sound`, `PsiUc_accept`, `PsiUc_accept_strong`, `PsiUc_accept_of_other` | kernel-checked, conditional on `OtherFull`/`(S)` exactly as stated |
+| `U'` accept side at `2^{-(u+2)}` | `Udecide_accept_strong` | kernel-checked from `U_tail` |
+| `(UM)` and `(BND)` population means, `E[Vhat_a]`, `sum_a V_a` | `avg_Xbar_div`, `avg_Vhat`, `expect_xi`, `sum_Va`, `sum_Va_eq_Theta` | kernel-checked |
 | Theorem SG-2L (full guard decision on `L < h < 2L`) | none | **not formalized** |
 | Proposition SP (weak-guard sample splitting) | none | **not formalized** (outside this random-half packet) |
 
@@ -286,9 +291,16 @@ The assembled guard theorem (the other conjuncts of `Psi_U'`) remains open
 in Lean: [lean-506-guard-random-lag-506.md](lean-506-guard-random-lag-506.md)
 formalizes the `U'` decision (`Udecide`, `U_decide_correct`) and a conditional
 assembly (`PsiU` with the non-`U'` conjuncts as an explicit predicate `Other`,
-`PsiU_sound` and `PsiU_accept`), but `Other` is not the gate, primitivity,
-`(V)`, `(S)`, `(UM)`, `(BND)` or `(Q)`. `Theta` and `U'` use neither `h` nor
-`B`.
+`PsiU_sound` and `PsiU_accept`).  The follow-up module
+[lean-506-guard-psi-506.md](lean-506-guard-psi-506.md) now defines every
+remaining conjunct at the note's constants with a candidate argument
+(`gate`, `primitiveOk`, `Vconj` at `u+2`, `UMconj`, `BNDconj`, `Qconj`;
+`(S)` stays an explicit abstract `Sconj`), assembles `PsiUc`, and proves
+`PsiUc_sound`, `PsiUc_accept`, `PsiUc_accept_strong`, `Udecide_accept_strong`
+and the `(UM)`/`(BND)` mean identities.  What is still missing is the
+concentration of `(V)`, `(UM)`, `(BND)`, `(Q)` and the `(S)` test, i.e. the
+imported audited inputs of the strong note, so Theorem SG-2L itself is not
+formalized.  `Theta` and `U'` use neither `h` nor `B`.
 
 Build and axiom evidence (billy-dev, Lean `v4.34.0`, `LEAN_NUM_THREADS=2`,
 one build at a time, Mathlib cache copied from an already-built checkout):

@@ -1770,3 +1770,5 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardPsi.avg_Xbar_div
 #print axioms AssemblyP1.Noisy5BLGuardPsi.avg_Vhat
 #print axioms AssemblyP1.Noisy5BLGuardPsi.expect_xi
+#print axioms AssemblyP1.Noisy5BLGuardPsi.sum_Va
+#print axioms AssemblyP1.Noisy5BLGuardPsi.sum_Va_eq_Theta

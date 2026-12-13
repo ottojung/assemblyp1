@@ -113,6 +113,38 @@ theorem Va_nonneg {L : ℕ} (g : DNARead L) (a : DNA) : 0 ≤ Va g a := by
   unfold Va
   positivity
 
+/-- The four candidate values sum to `29L/300`, the null expectation of
+`U'`. -/
+theorem sum_Va {L : ℕ} (g : DNARead L) :
+    (∑ a : DNA, Va g a) = 29 * (L : ℝ) / 300 := by
+  have hsum : (∑ a : DNA, (readCount g a : ℝ)) = (L : ℝ) := by
+    rw [← Nat.cast_sum, readCount_sum]
+  have hsum' : (∑ a : DNA, ((L - readCount g a : ℕ) : ℝ)) = 3 * (L : ℝ) := by
+    have hterm : ∀ a : DNA, ((L - readCount g a : ℕ) : ℝ) =
+        (L : ℝ) - (readCount g a : ℝ) := by
+      intro a
+      rw [Nat.cast_sub (readCount_le g a)]
+    simp_rw [hterm]
+    rw [Finset.sum_sub_distrib, hsum, Finset.sum_const, Finset.card_univ]
+    have hcard : Fintype.card DNA = 4 := by decide
+    rw [hcard, nsmul_eq_mul]
+    ring
+  have h1 : (∑ a : DNA, 19 * (readCount g a : ℝ) / 400) = 19 * (L : ℝ) / 400 := by
+    rw [← Finset.sum_div, ← Finset.mul_sum, hsum]
+  have h2 : (∑ a : DNA, 59 * ((L - readCount g a : ℕ) : ℝ) / 3600) =
+      59 * (3 * (L : ℝ)) / 3600 := by
+    rw [← Finset.sum_div, ← Finset.mul_sum, hsum']
+  unfold Va
+  rw [Finset.sum_add_distrib, h1, h2]
+  ring
+
+/-- The four candidate values are `Theta - 49L/450`. -/
+theorem sum_Va_eq_Theta {L : ℕ} (g : DNARead L) :
+    (∑ a : DNA, Va g a) = Theta L - 49 * (L : ℝ) / 450 := by
+  rw [sum_Va]
+  unfold Theta
+  ring
+
 /-- The variance-test threshold `tau(n,v) = 6L sqrt(0.05 L v / n)`. -/
 noncomputable def tauV (L n u : ℕ) : ℝ :=
   6 * (L : ℝ) * Real.sqrt (0.05 * (L : ℝ) * (u : ℝ) / (n : ℝ))
@@ -127,9 +159,10 @@ theorem tauV_sq (L n u : ℕ) :
   rw [mul_pow, mul_pow, Real.sq_sqrt (by positivity)]
   ring
 
-/-- `(V)`: every letter's empirical variance is at most `V_a(g) + tau`. -/
-def Vconj {L n : ℕ} (u : ℕ) (g : DNARead L) (r : Fin n → DNARead L) : Prop :=
-  ∀ a : DNA, Vhat r a ≤ Va g a + tauV L n u
+/-- `(V)` at exponent `v`: every letter's empirical variance is at most
+`V_a(g) + tau(n,v)`.  The guard runs it at `v = u + 2`. -/
+def Vconj {L n : ℕ} (v : ℕ) (g : DNARead L) (r : Fin n → DNARead L) : Prop :=
+  ∀ a : DNA, Vhat r a ≤ Va g a + tauV L n v
 
 /-! ## `(UM)`: the letter-mean test -/
 
@@ -394,7 +427,7 @@ test, kept as an explicit predicate `Sconj`; `(V)` is always present, and for
 def otherConj {L n : ℕ} (u : ℕ) (hL : 0 < L)
     (Sconj : (Fin n → DNARead L) → Prop) (g : DNARead L)
     (r : Fin n → DNARead L) : Prop :=
-  Vconj u g r ∧
+  Vconj (u + 2) g r ∧
     (L ≤ 17 → Sconj r) ∧
     (18 ≤ L → UMconj u g r ∧ BNDconj u hL g r ∧ Qconj u r)
 
@@ -557,8 +590,8 @@ theorem len_gt_of_ne {S : DNAGenome} {L : ℕ} (hL : L ≤ S.len) (hne : S.len �
 
 /-! ## Reject forms and per-component contradictions -/
 
-theorem not_Vconj_iff {L n : ℕ} (u : ℕ) (g : DNARead L) (r : Fin n → DNARead L) :
-    ¬ Vconj u g r ↔ ∃ a : DNA, Va g a + tauV L n u < Vhat r a := by
+theorem not_Vconj_iff {L n : ℕ} (v : ℕ) (g : DNARead L) (r : Fin n → DNARead L) :
+    ¬ Vconj v g r ↔ ∃ a : DNA, Va g a + tauV L n v < Vhat r a := by
   unfold Vconj
   simp only [not_forall, not_le]
 
