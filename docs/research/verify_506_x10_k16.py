@@ -6,20 +6,16 @@ exact integer / Fraction arithmetic; no randomness; no floating point in any
 decision or printed value.
 
 The script checks the finite instances of
-  (A) projection blindness: the 5% channel is permutation invariant, the
-      projected channel depends only on the projected clean letter, and the
-      projected read laws agree exactly on small exhaustive instances;
-  (B) the reversal family of x10-k14-506.md (4 markers) at m = 182: target
-      membership facts, k* = 1091 and equal k-mer spectra for k <= m;
-  (C) the 12-marker family of the note (4 C, 4 G, 4 T markers): for-all-m
-      structural facts at several m, membership facts, and the projection
-      identity proj_{A,C}(S) = proj_{A,C}(sigma S);
-  (D) the k* routine against a brute-force definition on all small binary
-      words;
-  (E) orientation examples: the signed asymmetry multiset is invariant under
-      a letter permutation while the labelled asymmetry is transposed by
-      reversal;
-  (F) literal A-power words.
+  [A] channel algebra and the projected channel P(c, s);
+  [B] exact projected read laws at h = L (the slice) and at h > L;
+  [C] the four-marker reversal family of x10-k14-506.md at m = 182;
+  [D] the twelve-marker projection family, its true G/T slots and gaps, and
+      the separating G/G count;
+  [E] the k* routine against a brute-force definition on small binary words;
+  [F] orientation examples for the labelled A/C asymmetry;
+  [G] literal A-power words;
+  [H] the total-variation counterexample for Lemma 5.1 (exact Fractions);
+  [I] exact rational brackets 69/100 < ln 2 < 7/10 and e^2 < 10 ((I-LN)).
 
 All-parameter statements are proofs in the note; this script is evidence for
 the listed finite instances only.
@@ -30,6 +26,7 @@ from __future__ import annotations
 from collections import Counter
 from fractions import Fraction
 from itertools import product
+from math import factorial
 import sys
 
 CHECKS = 0
@@ -249,10 +246,10 @@ def block_A() -> None:
             for s in symbols:
                 check(P(c, s) == P(c2, s), "[A] projected channel from the complement is constant")
     for c in X:
-        for c2 in others:
-            for s in X:
-                if c != c2:
-                    check(P(c, s) != P(c2, s) or True, "[A] projection retains letters of X")
+        check(P(c, c) == Fraction(19, 20) and P("G", c) == Fraction(1, 60),
+              "[A] projection retains the X letter")
+    check(P("A", "A") == Fraction(19, 20) and P("G", "A") == Fraction(1, 60),
+          "[A] P(A,A) = 19/20 and P(G,A) = 1/60 exactly")
     # q_S(y) with the full channel is the tensor of K, and q_{sigma S}(y) =
     # q_S(sigma^{-1} y) exactly (checked on small exhaustive instances in [B]).
 
@@ -289,6 +286,7 @@ def projected_law(law: dict[str, Fraction], X: str) -> dict[str, Fraction]:
 def block_B() -> None:
     X = "AC"
     sigma = {"A": "A", "C": "C", "G": "T", "T": "G"}
+    # general h > L instances (the lemma holds for every h >= L)
     for L in (2, 3):
         for S in ("ACGT", "AAGG", "AGCT", "GGTT"):
             law_S = read_law(S, L)
@@ -296,7 +294,26 @@ def block_B() -> None:
             T = "".join(sigma[c] for c in S)
             law_T = read_law(T, L)
             check(projected_law(law_S, X) == projected_law(law_T, X),
-                  "[B] projected read laws agree under S and sigma S")
+                  "[B] projected read laws agree under S and sigma S (h > L)")
+    # h = L instances (the X10' slice): every truth at L = 2, 3 and a few at L = 4
+    for L in (2, 3):
+        for tup in product(ALPHABET, repeat=L):
+            S = "".join(tup)
+            T = "".join(sigma[c] for c in S)
+            law_S = read_law(S, L)
+            law_T = read_law(T, L)
+            check(sum(law_S.values()) == 1, "[B] q_S is a probability law (h = L)")
+            check(projected_law(law_S, X) == projected_law(law_T, X),
+                  "[B] projected read laws agree under S and sigma S (h = L)")
+            if not same_rotation_class(S, T):
+                check(law_S != law_T,
+                      "[B] unprojected laws differ for distinct classes (h = L)")
+    for S in ("ACGT", "AAGG", "ACAC", "AGGG"):
+        if not is_primitive(S):
+            continue
+        T = "".join(sigma[c] for c in S)
+        check(projected_law(read_law(S, 4), X) == projected_law(read_law(T, 4), X),
+              "[B] projected read laws agree at L = 4 (h = L)")
     # at h = L the full read law separates every non-rotation pair (I-WHOLE)
     L = 3
     S = "ACG"
@@ -374,7 +391,23 @@ def block_D() -> None:
     check(is_aperiodic(sigma_GT(LABELS)), "[D] swapped label sequence aperiodic")
     Cslots = [j for j in range(12) if LABELS[j] == "C"]
     Cgaps = [(Cslots[(i + 1) % 4] - Cslots[i]) % 12 for i in range(4)]
+    check(Cslots == [0, 2, 6, 9], "[D] C-slots are {0,2,6,9}")
+    check(Cgaps == [2, 4, 3, 3], "[D] C-gaps are (2,4,3,3)")
     check(is_aperiodic(Cgaps), "[D] C-slot gap cycle aperiodic")
+    Gslots = [j for j in range(12) if LABELS[j] == "G"]
+    Tslots = [j for j in range(12) if LABELS[j] == "T"]
+    Ggaps = [(Gslots[(i + 1) % 4] - Gslots[i]) % 12 for i in range(4)]
+    Tgaps = [(Tslots[(i + 1) % 4] - Tslots[i]) % 12 for i in range(4)]
+    check(Gslots == [1, 4, 7, 11], "[D] G-slots are {1,4,7,11}")
+    check(Tslots == [3, 5, 8, 10], "[D] T-slots are {3,5,8,10}")
+    check(Ggaps == [3, 3, 4, 2], "[D] G-gaps of S are (3,3,4,2)")
+    check(Tgaps == [2, 3, 2, 5], "[D] G-gaps of sigma S are (2,3,2,5)")
+    # the primitivity repair: the gap argument only gives j = 0 mod 4; the
+    # missing step is that j must lie in the C-slots
+    for j in (4, 8):
+        check({(s + j) % 12 for s in Cslots} != set(Cslots),
+              "[D] shift j=4,8 does not preserve the C-slots")
+        check(j not in Cslots, "[D] shift j=4,8 is not a C-slot")
     for m in (34, 35, 167, 182, 500):
         S = marker12(m, LABELS)
         T = marker12(m, sigma_GT(LABELS))
@@ -402,7 +435,8 @@ def block_D() -> None:
         d = 3 * m
         gg_S = sum(1 for i in range(L) if S[i] == "G" and S[(i + d) % L] == "G")
         gg_T = sum(1 for i in range(L) if T[i] == "G" and T[(i + d) % L] == "G")
-        check(gg_S != gg_T, "[D] labelled G/G count at lag 3m separates the pair")
+        check((gg_S, gg_T) == (2, 1),
+              "[D] labelled G/G count at lag 3m is 2 for S and 1 for sigma S")
 
 
 # ---------------------------------------------------------------------------
@@ -475,6 +509,73 @@ def block_G() -> None:
 
 
 # ---------------------------------------------------------------------------
+# [H] the total-variation counterexample for Lemma 5.1
+# ---------------------------------------------------------------------------
+
+def block_H() -> None:
+    v = 3
+    N = 2 ** v
+    d, dp = "d", "d'"          # the common true spectrum and a wrong vector
+    law_S = {}
+    law_T = {}
+    for c in range(N):
+        atom_S = (dp if c == 0 else d, c)
+        law_S[atom_S] = law_S.get(atom_S, Fraction(0)) + Fraction(1, N)
+        atom_T = (d, c) if c == 0 else ((dp, c) if c == 1 else (d, c))
+        law_T[atom_T] = law_T.get(atom_T, Fraction(0)) + Fraction(1, N)
+    err_S = sum(p for (dh, _), p in law_S.items() if dh != d)
+    err_T = sum(p for (dh, _), p in law_T.items() if dh != d)
+    check(err_S == Fraction(1, N) and err_T == Fraction(1, N),
+          "[H] both estimates err with probability 2^-v")
+    keys = set(law_S) | set(law_T)
+    tv = Fraction(1, 2) * sum(abs(law_S.get(k, Fraction(0)) - law_T.get(k, Fraction(0)))
+                             for k in keys)
+    check(tv == Fraction(2, N), "[H] TV = 2^{1-v}")
+    check(tv > Fraction(1, N), "[H] TV > 2^-v (the old bound is false)")
+    # if Dhat is independent of the coins the TV is at most 2^-v (attained)
+    law_S2 = {}
+    law_T2 = {}
+    for c in range(N):
+        law_S2[(d, c)] = Fraction(N - 1, N) * Fraction(1, N)
+        law_S2[(dp, c)] = Fraction(1, N) * Fraction(1, N)
+        law_T2[(d, c)] = Fraction(1, N)
+    keys2 = set(law_S2) | set(law_T2)
+    tv2 = Fraction(1, 2) * sum(abs(law_S2.get(k, Fraction(0)) - law_T2.get(k, Fraction(0)))
+                              for k in keys2)
+    check(tv2 == Fraction(1, N), "[H] deterministic Dhat gives TV = 2^-v (attained)")
+    # the success bound survives with the corrected TV
+    for u in (3, 4, 5):
+        for vv in (2, 3, 4, 5):
+            check(Fraction(1, 2) + Fraction(1, 2 ** vv) < 1 - Fraction(1, 2 ** u),
+                  "[H] 1/2 + 2^-v < 1 - 2^-u")
+    check(Fraction(1, 2) + tv / 2 == Fraction(1, 2) + Fraction(1, N),
+          "[H] min success <= (1 + TV)/2 = 1/2 + 2^-v")
+
+
+# ---------------------------------------------------------------------------
+# [I] exact rational brackets for ln 2 and e^2 (the (I-LN) recomputation)
+# ---------------------------------------------------------------------------
+
+def block_I() -> None:
+    # ln 2 = 2 atanh(1/3) = 2 sum_{k>=0} (1/3)^{2k+1}/(2k+1)
+    N = 10
+    s = Fraction(0)
+    for k in range(N + 1):
+        s += Fraction(1, 2 * k + 1) * Fraction(1, 3) ** (2 * k + 1)
+    lower = 2 * s
+    tail = 2 * Fraction(1, 2 * N + 3) * Fraction(1, 3) ** (2 * N + 3) * Fraction(9, 8)
+    upper = lower + tail
+    check(Fraction(69, 100) < lower, "[I] ln 2 > 69/100")
+    check(upper < Fraction(7, 10), "[I] ln 2 < 7/10")
+    check(3 * lower > 2, "[I] ln 8 > 2, so ln L >= 2 for L >= 8")
+    # e^2 = sum 2^n/n!
+    M = 20
+    e2 = sum(Fraction(2 ** n, factorial(n)) for n in range(M + 1))
+    tail2 = Fraction(2 ** (M + 1), factorial(M + 1)) / (1 - Fraction(2, M + 2))
+    check(e2 + tail2 < 10, "[I] e^2 < 10")
+
+
+# ---------------------------------------------------------------------------
 
 def main() -> int:
     block_A()
@@ -491,6 +592,10 @@ def main() -> int:
     print("[ok] [F] orientation examples for the labelled A/C asymmetry")
     block_G()
     print("[ok] [G] literal A-power words")
+    block_H()
+    print("[ok] [H] total-variation counterexample for Lemma 5.1")
+    block_I()
+    print("[ok] [I] exact ln 2 and e^2 brackets")
     print("OK: all x10-k16 checks passed (%d checks)" % CHECKS)
     return 0
 
