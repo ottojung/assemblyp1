@@ -113,34 +113,27 @@ To compile a downloaded ZIP locally, extract it into a fresh directory and
 run `latexmk -pdf main.tex` there with pdfLaTeX and Biber installed.
 
 To reproduce the published bytes, download the ZIP and its corresponding build
-record into the same directory, then run the commands below with the TeX
-environment used for that release. The [Documents workflow](../.github/workflows/documents.yml)
+record into the same directory. The [Documents workflow](../.github/workflows/documents.yml)
 at the recorded commit pins the Guix binary by checksum and builds the
-[TeX manifest](manifest.scm). Use that Guix revision and a fresh profile.
-The commands check the pdfTeX version, the downloaded ZIP, and the rebuilt PDF.
+[TeX manifest](manifest.scm). Activate a matching TeX profile so `pdflatex`,
+`latexmk`, and `biber` are on PATH, then run this from the repository root.
 
-~~~sh
-set -eu
-record=assemblyp1-white-paper.json
-epoch=$(jq -er '.source_date_epoch | numbers' "$record")
-expected_pdftex=$(jq -er '.pdftex_version | strings' "$record")
-actual_pdftex=$(pdflatex --version | sed -n '1p')
-if [ "$actual_pdftex" != "$expected_pdftex" ]; then
-  printf 'Expected %s\nFound %s\n' "$expected_pdftex" "$actual_pdftex" >&2
-  exit 1
-fi
-zip_sha=$(jq -er '.source_zip_sha256 | strings' "$record")
-pdf_sha=$(jq -er '.sha256 | strings' "$record")
-printf '%s  %s\n' "$zip_sha" assemblyp1-arxiv-source.zip | sha256sum -c -
-source_dir=$(mktemp -d)
-unzip -q assemblyp1-arxiv-source.zip -d "$source_dir"
-(cd "$source_dir" && SOURCE_DATE_EPOCH="$epoch" latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex)
-printf '%s  %s\n' "$pdf_sha" "$source_dir/main.pdf" | sha256sum -c -
-~~~
+```sh
+bash paper/reproduce-published-pdf.sh /path/to/downloads
+```
 
-The `source_date_epoch` field is the source commit's committer timestamp in Unix
-seconds. For older records, obtain the timestamp with `git show -s --format=%ct COMMIT`
-and identify the toolchain in the Documents log.
+The [reproduction command](reproduce-published-pdf.sh) checks the ZIP checksum
+and pdfTeX version, builds in a temporary
+directory with the recorded commit timestamp, and compares the rebuilt PDF
+with the recorded checksum. If the download directory also contains
+`assemblyp1-white-paper.pdf`, it checks that copy before building.
+
+Historical editions such as `paper-v1.9.0` predate the downloadable build
+record. For those releases, the signed tag identifies the source revision.
+Use the PDF and any LaTeX ZIP attached to that release.
+The commit's Unix committer timestamp is available with
+`git show -s --format=%ct COMMIT`. The Documents run for that revision
+records the build environment when its logs are available.
 
 ## Local repository build
 
@@ -196,6 +189,7 @@ paper/
   verify-proof-links.py   verify generated PDF hyperlink annotations
   test-proof-links.py     source-link locator regression tests
   package-arxiv.py         assemble and validate standalone arXiv source ZIP
+  reproduce-published-pdf.sh  check a downloaded ZIP against the published build record
 ```
 
 ## Relationship to repository research
