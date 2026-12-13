@@ -1,7 +1,8 @@
 # Cross-length self-check at 5% noise without spread: a studentised check complete for every truth, and an exact `L = 9` candidate pair with identical read laws (#506, milestone 2, leaf O7)
 
 Status: **research note, no Lean, no milestone completion, not independently
-audited.** Session 50, 2026-12-13, branch
+audited** (audit repairs R-Z1..R-Z3, R-N1..R-N2, R-S1..R-S2 of
+[psound-nonspread-audit-506.md](psound-nonspread-audit-506.md) applied). Session 50, 2026-12-13, branch
 `research/506-s50-psound3-20261213`, based on `origin/optimal-noisy` at
 `0e075ef4` (the merge of PR 143). It continues leaf O7 of
 [m2-gap-map-506.md](m2-gap-map-506.md) §O7 after the cross-length note
@@ -40,16 +41,17 @@ refutation of the goal).
 
 | # | Item | Verdict |
 |---|---|---|
-| 1 | Studentised (self-normalised) deconvolved `k`-mer check `Psi_Z` (§2): completeness | **PROVED here** (Theorem Z(a)): for every truth `S in C_506`, every `B >= L`, every `u >= 3`, **every `n >= 1`**, `Pr[accept a rotation of S] >= 1 - 2^-u`; no spread hypothesis and no `L`-dependent constant |
+| 1 | Studentised (self-normalised) deconvolved `k`-mer check `Psi_Z` (§2): completeness | **PROVED here** (Theorem Z(a), repaired R-Z1): for every truth `S in C_506` with `h <= U`, every `u >= 3`, every `n >= 1` with `h <= U`, `Pr[accept a rotation of S] >= 1 - 2^-u`; no spread hypothesis and no `L`-dependent constant (at `n >= C_0 N*` with `U >= L`, (U-disp) gives `h <= B <= U`, so the hypothesis holds at the target scale) |
 | 2 | Same check: soundness | **PROVED here under an explicit noncentrality condition** (Theorem Z(b)): if some `w` has `\|P_S(w) - P_g(w)\| > 14 sqrt(sigma_w^2 z/n) + 26 b z/n` then `Pr[accept g] <= 2^-u`. **Not closed in general**: the condition is not proved for every pair at `C N*` |
 | 3 | Spread implies the noncentrality condition at `C N*` | **PROVED here** (Corollary Z2): `max_w Q_S(w) <= 1/L` and `n >= C_0 N*` give the condition at every spectrum-separated `g` (constants `G' = 2^23`, `C_0 = 2^60`) |
 | 4 | Identical-`k`-spectrum cross-length pairs at `L >= 9` | **CONSTRUCTED** (§3): `S = CCAACCCCCCCC` (`h = 12`, in `C_506(L)` for `L = 9,10,11,12`, verified exhaustively) and the primitive `g = CCAACCCCCCCCAACCCCCCCCCC` (`m = 24`), with the `9`-spectrum of `g` exactly twice that of `S` |
-| 5 | Consequence at `L = 9` | **PROVED here** (Theorem N): `p_S = p_g`, hence the read laws are identical, `q_S = q_g`; every read-based statistic has the same law under both, and `Psi_cross` accepts `g` exactly when it accepts `S`. They pass every read-based merged guard; only a candidate-side rigidity/multiplicity gate rejects `g`, and `g`'s fibre is not singleton (`[S^2]` lies in it) |
+| 5 | Consequence at `L = 9` | **PROVED here** (Theorem N): `p_S = p_g`, hence the read laws are identical, `q_S = q_g`; every read-based statistic has the same law under both, and, when `m <= U`, `Psi_cross` accepts `g` exactly when it accepts `S` (R-N1). They pass every read-based merged guard; only a candidate-side rigidity/multiplicity gate rejects `g`, and `g`'s fibre is not singleton (`[S^2]` lies in it) |
 | 6 | What of O7 remains | §5: separation of identical-9-spectrum cross-length candidates, `U < L` completeness, KEY-L positivity at `\|g\| > L`, the general Chernoff conversion, and the general soundness of `Psi_Z` |
 
 The honest summary: the `L`-factor of Theorem D's concentration step is
 removed on the completeness side by self-normalisation (Theorem Z is
-complete for every truth, spread or not, at any `n`), but the pair of §3
+complete for every truth, spread or not, whenever `h <= U` — in
+particular at `n >= C_0 N*` with `U >= L`), but the pair of §3
 shows that no read-based statistic can separate identical-`9`-spectrum
 cross-length candidates at `L = 9`: the obstruction is not variance, it is
 the equality of the read laws. O7 stays **OPEN**.
@@ -142,7 +144,8 @@ The spread hypothesis of Theorem D is exactly `max_v Q_S(v) <= 1/L`, i.e.
 least `1 - eps`, for every `w in Sigma^k` simultaneously,*
 
 ```
-sigma_w^2 / 4 - 4 b^2 z/n  <=  s_w^2  <=  2 sigma_w^2 + 2 b^2 z/n.
+sigma_w^2 / 4 - 4 b^2 z/n  <=  s_w^2  <=  2 sigma_w^2 + 2 b^2 z/n,
+|P_dec(w) - P_S(w)| <= sqrt(2 sigma_w^2 z/n) + (2/3) b z/n.
 ```
 
 *Proof.* Fix `w`, write `Y_i = X_i(w) - P_S(w)`, `|Y_i| <= b`,
@@ -177,7 +180,7 @@ by the choice of `z`. `[]`
 ### 2.4 Theorem Z
 
 **Theorem Z (PROVED here from §2.2).** *Let `L >= 2`, `B >= L`,
-`S in C_506` with `h <= B`, `u >= 3`, and suppose `U >= L`. Then*
+`S in C_506` with `h <= B`, `u >= 3`, and suppose `h <= U`. Then*
 
 * *(a) completeness, no spread: for every `n >= 1` and every `g in [S]`,
   `Pr[Psi_Z accepts g] >= 1 - 2^-u`;*
@@ -188,14 +191,17 @@ by the choice of `z`. `[]`
 
 *Proof.* On the event of Lemma Z1 (probability `>= 1 - eps`).
 
-(a) `g in [S]`: `P_g = P_S` and `m = h <= B <= U` by (U-disp) and
-`h <= B`. Bernstein's mean bound gives
+(a) `g in [S]`: `P_g = P_S` and `m = h <= U` by hypothesis (at
+`n >= C_0 N*` with `U >= L` this follows from `h <= B <= U` by (U-disp),
+Theorem D preliminaries). Bernstein's mean bound gives
 `|P_dec(w) - P_S(w)| <= sqrt(2 sigma^2 z/n) + (2/3) b z/n`. If
-`sigma^2 >= 16 b^2 z/n` then `s^2 >= sigma^2/4 - 4b^2z/n >= 0` gives
-`24(s^2 + 2b^2z/n) >= 6 sigma^2 >= 4 sigma^2`, i.e.
+`sigma^2 >= 16 b^2 z/n` then `s^2 >= sigma^2/4 - 4b^2z/n` gives
+`24(s^2 + 2b^2z/n) >= 6 sigma^2 - 48 b^2 z/n >= 3 sigma^2 >= 2 sigma^2`
+(using `48 b^2 z/n <= 3 sigma^2`), i.e.
 `sqrt(24(s^2+2b^2z/n)z/n) >= sqrt(2 sigma^2 z/n)`; if
 `sigma^2 < 16 b^2 z/n` then the mean bound is `< sqrt(32) b z/n + (2/3) b
-z/n < 7 b z/n <= tau_w`. In both cases `|P_dec - P_g| <= tau_w` for every
+z/n < 7 b z/n <= tau_w` (using `s_w^2 >= 0`, so
+`tau_w >= (sqrt(48)+3) b z/n > 7 b z/n`). In both cases `|P_dec - P_g| <= tau_w` for every
 `w`.
 
 (b) Acceptance gives `|P_S(w) - P_g(w)| <= tau_w + |P_dec(w) - P_S(w)| <=
@@ -211,23 +217,27 @@ z/n < 7 b z/n <= tau_w`. In both cases `|P_dec - P_g| <= tau_w` for every
 `384 <= 400`; verifier [B]). So the displayed gap makes acceptance
 impossible on the event. `[]`
 
-**Corollary Z2 (spread recovers the separation; PROVED here).** *If in
-addition `max_w Q_S(w) <= 1/L`, then at `n >= C_0 N*(B,L,2^-u)` (so
-`U^4 <= nL/(G'u)`) every `g` with some `w` of `D_w(S)/h != D_w(g)/m`
+**Corollary Z2 (spread recovers the separation; PROVED here, repaired R-Z3).** *If in
+addition `max_w Q_S(w) <= 1/L` and `U >= L`, then at `n >= C_0 N*(B,L,2^-u)` (so
+`U^4 <= nL/(G'u)` and, by (U-disp), `h <= B <= U`) every `g` with `|g| = m <= U`
+and some `w` of `D_w(S)/h != D_w(g)/m`
 satisfies the condition of Theorem Z(b):*
 
 ```
-1/U^2 <= 14 sqrt(7 z/(L n)) + 26 b z/n.
+1/U^2 >= 14 sqrt(7 z/(L n)) + 26 b z/n.
 ```
 
-*Proof.* `1/U^2 >= sqrt(G'u/(nL))` by `U^4 <= nL/(G'u)`; `sigma^2 <= 7/L`;
-`sqrt(G'u) >= 14 sqrt(7z)` is `G'u >= 1372 z`, true at `u >= 3`,
-`G' = 2^23` (verifier [B]); and `sqrt(G'u/(nL)) >= 26 b z/n` is
-`n >= 26 b z sqrt(L n/(G'u))`, implied for all `L >= 2` by the `N*` lower
-bound `n >= C_0 10^{-8} L u` ((X5-2) for `B > L`, (X5-3) at `B = L`,
-`N* >= min(10^{-8}, 1/52500) L u`) together with
-`(C_0 10^{-8} 2u)^2 >= 676 b^2 z^2 2/(G'u)` (verifier [B]) and the
-monotonicity of `L/sqrt(L)`. The gap `1/(hm) >= 1/U^2` is (LA). `[]`
+*Proof.* `1/U^2 >= sqrt(G'u/(nL))` by `U^4 <= nL/(G'u)`; `sigma^2 <= 7/L`.
+Each term on the right is at most half of `sqrt(G'u/(nL))`: the first iff
+`G'u >= 4*1372 z = 5488 z`, and the second iff
+`n >= 2704 b^2 z^2 L/(G'u)`, implied for all `L >= 2` by the `N*` lower
+bound `n >= C_0 10^{-8} L u` ((X5-2) for `B > L` gives
+`N* >= B^4 u/(52500 L) >= 10^{-8} L u` since `B > L >= 2`; (X5-3) at `B = L`)
+together with `C_0 10^{-8} G' u^2 >= 2704 b^2 z^2` (audit verifier [B], which
+checks both half-inequalities for `u = 3..600` exactly; uniformity in
+`u >= 3` follows since `u/(20+u)` is increasing and `z = (20+u) ln 2`).
+Hence `1/U^2` dominates the sum. The gap `1/(hm) >= 1/U^2` is (LA), using
+`h <= U` and `m <= U`. `[]`
 
 Corollary Z2 is Theorem D's separation conclusion with a different
 statistic; what is new is Theorem Z(a): completeness needs no spread. The
@@ -285,11 +295,15 @@ candidate with `f(S) = f(g)` (for instance the normalised order-`9`
 spectrum), the joint law of `(T(Y), f(candidate))` is the same under the
 truth `S` and under the truth `g`. In particular:*
 
-1. *(no read-based test) no test of the reads has error probabilities whose
-   sum is below `1` on the pair `{S, g}` at any `n`;*
-2. *(the check is blind) `Pr_{S}[Psi_cross accepts g] = Pr_{S}[Psi_cross
-   accepts S]`, and the same for `Psi_Z`: whenever either check is complete
-   for `S`, it accepts `g` with probability `>= 1 - 2^-u`;*
+1. *(no read-based test) for every (possibly randomized) binary test of
+   the reads deciding between `S` and `g`, the two error probabilities
+   sum to exactly `1` at any `n` (R-N2);*
+2. *(the check is blind) when `m <= U` (so both length headers pass; e.g.
+   `B >= m` at `n >= C_0 N*` with `U >= L`), `Pr_{S}[Psi_cross accepts g] =
+   Pr_{S}[Psi_cross accepts S]`, and the same for `Psi_Z`: whenever either
+   check is complete for `S`, it accepts `g` with probability `>= 1 - 2^-u`
+   (R-N1; without `m <= U` the `g` acceptance probability is `0` by the
+   header, whatever the reads);*
 3. *(pair spectra) every lag-`t` pair statistic with `t < L` agrees on the
    pair;*
 4. *(fibre) `g` is not `k`-mer-rigid: `[S^2]` and `[g]` both realize
@@ -301,14 +315,17 @@ the laws; item 4 is `D(S^2) = 2D(S) = D(g)` with `S^2` of period `12 < 24`.
 `[]`
 
 For `L = 10, 11, 12` the same `S` is in `C_506(L)` and `k = 9`, so the
-width-`9` comparisons of items 2-3 still agree, although the read laws
-then differ (the reads are longer windows).
+width-`9` comparisons of items 2-3 still agree (item 2 under the same
+`m <= U` proviso), although the read laws then differ (the reads are
+longer windows).
 
 ### 3.3 What can still reject `g`
 
-The pair passes every **read-based** guard. The merged cross-length branch
+The pair passes every **read-based** guard whose candidate dependence is
+through the normalised spectrum (length headers aside). The merged cross-length branch
 `Psi_cross` (in the `U >= L` case) applies exactly two tests to `g`:
-`m <= U`, which holds whenever `B >= m = 24` since `B <= U` by (U-disp),
+`m <= U`, which holds whenever `B >= m = 24` at `n >= C_0 N*` with
+`U >= L` since `B <= U` by (U-disp),
 and the `k`-mer comparison, which is blind by Theorem N. The `V` and
 `Psi_long` guards of `Psi^sharp` are not applied to cross-length candidates:
 their header requires `|g| = L`.
@@ -338,7 +355,7 @@ with `S` verified in `C_506` exhaustively.
 | raw `k`-mer frequency against the clean spectrum | **REFUTED** (imported audit; verifier [D] at `L = 2`) | `E[P_hat] = K^{tensor k} P_S != P_S`; `S = AACC`, `w = AA`: `841/3600 != 1/4` |
 | deconvolved frequency, fixed `tau = 1/(8U^2)` (Theorem D) | **PROVED for spread** (imported, R-8); **REFUTED without spread** (re-audit) | the Bernstein exponent hides a factor `L`; the two-run truth has `Q_S(A^9) > 1/9` at `L = 9` and per-read `Var(X_1(A^9)) >= 1/16` (verifier [E]) |
 | deconvolved, studentised `tau_w` (`Psi_Z`) | **PROVED complete for every truth** (Theorem Z(a)); sound under the noncentrality condition (b); **OBSTRUCTED in general** | the §3 pair has gap `0` at every `w`, so the condition can never hold: no `n` helps |
-| chi-square / likelihood-ratio on `k`-mer counts | **OBSTRUCTED** | any function of the `k`-mer counts is a read statistic with `f(S) = f(g)` at the pair, hence has the same law under both (Theorem N); this holds for every `L >= 9` because the `9`-marginals agree |
+| chi-square / likelihood-ratio on `k`-mer counts | **OBSTRUCTED** | any function of the width-`9` `k`-mer counts is a read statistic with `f(S) = f(g)` at the pair, hence has the same law under both (Theorem N); for `L > 9` this scopes to statistics of the `9`-mer counts only — full `L`-mer statistics are not covered |
 | run-length / period features | **OBSTRUCTED at `L = 9`**; **OPEN** for `L >= 10` | at `L = 9` they are functions of the reads, hence blind (Theorem N); at `L >= 10` the read laws differ and no analysis is attempted here |
 | KEY-L / window-count variance | **OBSTRUCTED** | `Delta Var_a = 0` for every `a` at the pair (as in Proposition G of the cross-length note, now at `L = 9`) |
 | lag-`t` pair spectra, `t < L` | **OBSTRUCTED** | equal on the pair for `t = 1..L-1`; `Dmax = 1/12` |
@@ -411,7 +428,8 @@ spectrum cross-length candidate pairs at `L >= 9` be constructed or ruled
 out?
 
 **Result.** A studentised deconvolved check `Psi_Z` is defined and proved
-complete for **every** truth, spread or not, at every `n >= 1`, with
+complete for **every** truth, spread or not, whenever `h <= U` (in
+particular at `n >= C_0 N*` with `U >= L`), with
 absolute constants (`z = ln(4*2^18/eps)`), and sound under the explicit
 noncentrality condition of Theorem Z(b); the spread hypothesis implies that
 condition at `C N*` (Corollary Z2), so the `L`-factor is removed from the
@@ -420,7 +438,8 @@ cross-length pairs are constructed at `L = 9`: `S = CCAACCCCCCCC`
 (`h = 12`, verified in `C_506(L)` for `L = 9..12`) and the primitive
 `g = CCAACCCCCCCCAACCCCCCCCCC` (`m = 24`) have identical length-`9` window
 laws, hence identical read laws `q_S = q_g`; every read-based statistic is
-blind, `Psi_cross` accepts `g` exactly when it accepts `S`, all lag-`t` pair
+blind, `Psi_cross` accepts `g` exactly when it accepts `S` (when
+`m <= U`), all lag-`t` pair
 spectra with `t < L` agree, and the KEY-L variance difference vanishes.
 The pair passes every read-based merged guard; only candidate-side gates
 (R1, fibre-singleton) reject it, and both are incomplete on named truth
