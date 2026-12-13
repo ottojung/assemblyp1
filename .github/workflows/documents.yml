@@ -100,26 +100,7 @@ jobs:
       - name: Build white paper
         run: bash ./paper/build.sh -norc
 
-      - name: Verify the arXiv source reproduces the PDF in isolation
-        shell: bash
-        run: |
-          set -euo pipefail
-          extracted="$(mktemp -d)"
-          unzip -q paper/assemblyp1-arxiv-source.zip -d "$extracted"
-          export GUIX_PROFILE="$PWD/paper/.guix-profile"
-          set +u
-          source "$GUIX_PROFILE/etc/profile"
-          set -u
-          (cd "$extracted" && latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex)
-          cmp paper/lean-proof-links.tex "$extracted/lean-proof-links.tex"
-          cmp paper/main.pdf "$extracted/main.pdf"
-          # The Guix profile supplies the Poppler tools for PDF verification.
-          test -x "$GUIX_PROFILE/bin/pdfinfo"
-          test -x "$GUIX_PROFILE/bin/pdftotext"
-          python3 paper/verify-proof-links.py paper/lean-proof-links.tex paper/main.pdf \
-            --expected-edition "$PAPER_EDITION" --expected-revision "$GITHUB_SHA"
-
-      - name: Record the source revision and verified document checksums
+      - name: Record the source revision and document checksums
         shell: bash
         run: |
           set -euo pipefail
@@ -131,6 +112,26 @@ jobs:
             '{commit: $commit, edition: $edition, source_date_epoch: $epoch, pdftex_version: $pdftex,
               sha256: $pdf, source_zip_sha256: $source}' \
             > paper/assemblyp1-white-paper.json
+
+      - name: Verify the published paper reproduction command
+        shell: bash
+        run: |
+          set -euo pipefail
+          downloads="$(mktemp -d)"
+          trap 'rm -rf -- "$downloads"' EXIT
+          cp paper/main.pdf "$downloads/assemblyp1-white-paper.pdf"
+          cp paper/assemblyp1-arxiv-source.zip paper/assemblyp1-white-paper.json "$downloads/"
+          unzip -p "$downloads/assemblyp1-arxiv-source.zip" lean-proof-links.tex | cmp paper/lean-proof-links.tex -
+          export GUIX_PROFILE="$PWD/paper/.guix-profile"
+          set +u
+          source "$GUIX_PROFILE/etc/profile"
+          set -u
+          bash paper/reproduce-published-pdf.sh "$downloads"
+          # The Guix profile supplies the Poppler tools for PDF verification.
+          test -x "$GUIX_PROFILE/bin/pdfinfo"
+          test -x "$GUIX_PROFILE/bin/pdftotext"
+          python3 paper/verify-proof-links.py paper/lean-proof-links.tex paper/main.pdf \
+            --expected-edition "$PAPER_EDITION" --expected-revision "$GITHUB_SHA"
 
       # A full rerun uploads a new artifact. A publisher-only rerun reuses
       # the name exported by the successful build, including its attempt.
