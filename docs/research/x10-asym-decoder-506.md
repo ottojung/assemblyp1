@@ -318,29 +318,44 @@ The background `L y0^3 = L/216000` grows with `L`, which is why the branch compa
 
 ## 5. Concentration
 
-**Lemma 5.1 (second moment; proved here; constant in verifier [D]).** *For every
-word `S` of length `L` and every `g` with distinct positive offsets, one read
-satisfies*
+**Lemma 5.1 (second moment and variance; proved here; constants in verifier
+[D]).** *For every word `S` of length `L` and every `g` with distinct positive
+offsets, one read satisfies*
 
 ```
-E[F_g^2] <= L * 169^6 / 60^6 <= 500 L.
+E[F_g^2] <= L^2/60^6 + 3((19/20)^6 - (1/60)^6) L,
+Var(F_g) <= 3((19/20)^6 - (1/60)^6) L <= 500 L.
 ```
 
 *Proof.* `E[F_g^2] = sum_{x,y} Pr(6 points C)` where the six points are
 `x, x+u, x+v, y, y+u, y+v` counted with multiplicity. For fixed `(x,y)`,
 `Pr = (1/L) sum_r prod_{i in U} K(S_{r+i}, C)` with `U` the six-point multiset.
-Expanding `K(S_{r+i},C) = y0 + d 1_{S_{r+i}=C}`: for a subset `T` of `U` of size
-`j`, `sum_r 1_{S_{r+i}=C  for all i in T} = #{(c_i) in C_S^T : c_i - c_{i'} = i - i'} <= 3^j`
-(each element of `T` is matched to one of the three `C` positions, and the
-constraints are consistent or not). Hence
+Expanding `K(S_{r+i},C) = y0 + d 1_{S_{r+i}=C}` and summing over `r`: the empty
+subset contributes `L y0^6`; for a nonempty subset `T` of `U` of size `j`,
 
 ```
-sum_r prod_{i in U} K(S_{r+i},C) <= sum_{j=0}^{6} binom(6,j) y0^{6-j} d^j 3^j
-                                  = y0^6 (1 + 3d/y0)^6 = y0^6 169^6,
+sum_r 1_{S_{r+i}=C for all i in T} = #( C_S - i  intersected over i in T )
+                                    <= |C_S| = 3
 ```
 
-using `3d/y0 = 3*(14/15)*60 = 168`. Summing over the `L^2` pairs `(x,y)` and
-dividing by `L` gives the bound; `169^6/60^6 = 499.35... <= 500`. `[]`
+(the intersection is contained in any one shifted set `C_S - i`, of size three).
+Hence
+
+```
+sum_r prod_{i in U} K(S_{r+i},C) <= L y0^6 + sum_{j=1}^{6} binom(6,j) y0^{6-j} d^j 3
+                                  = L y0^6 + 3((y0+d)^6 - y0^6)
+                                  = L y0^6 + 3(x0^6 - y0^6),
+```
+
+using `y0 + d = x0`. Summing over the `L^2` pairs `(x,y)` and dividing by `L`
+gives the first bound. For the variance use `Var(F_g) = E[F_g^2] - (E F_g)^2`
+and `E F_g >= L y0^3` (Lemma 4.1, all terms positive), so
+`Var(F_g) <= L^2 y0^6 + 3(x0^6-y0^6)L - L^2 y0^6 = 3(x0^6-y0^6)L`; and
+`3(x0^6-y0^6) < 3(19/20)^6 < 500`. `[]`
+
+*Remark.* The `L^2/60^6` term in `E[F_g^2]` is the square of the false-`C`
+background `L y0^3` and must be kept: it is why the statement is about the
+**variance**, not the second moment (`E[F_g^2]` itself is not `O(L)`).
 
 **Lemma 5.2 (Bernstein consequence; proved here; arithmetic in verifier [D]).**
 *Let `L >= 402`, `n >= 1`, and let `Z` be the average over the `n` reads of
@@ -351,7 +366,7 @@ Pr[ |Z - E[Z]| >= 3/10 ] <= 2 exp( - n / (44500 L) ).
 ```
 
 *Proof.* The per-read variable `phi = F_g - F_{g'}` has
-`Var(phi) <= E[phi^2] <= 2E[F_g^2] + 2E[F_{g'}^2] <= 2000 L` (Lemma 5.1) and
+`Var(phi) <= 2Var(F_g) + 2Var(F_{g'}) <= 2000 L` (Lemma 5.1) and
 `|phi - E[phi]| <= 2f + 3 <= 3L` for `L >= 3`, where `f <= L` is the number of
 `C`'s in the read, `|F_g|, |F_{g'}| <= f`, and `|E phi| <= 3` (Lemma 4.1 with
 `N_3 <= 3`, `P <= 6`, `d < 1`). Bernstein's inequality for iid bounded
@@ -518,7 +533,7 @@ floating point; about ten seconds). It checks:
   form of Lemma 4.1 equals the direct model sum, and
   `E[F_S] - E[F_T] = 2744/3375`, `E[F_T] <= 1/10` at the checked instances (and
   symmetrically).
-- [D] the second-moment constant `169^6 <= 500 * 60^6`, the exponent
+- [D] the variance constant `3((19/20)^6 - (1/60)^6) <= 500`, the exponent
   coefficient `9/400060`, and the Bernstein arithmetic
   `(400/178)(u+lnL) >= (u+2) ln 2` for `u >= 3`, `ln L >= 5`.
 - [E] for all gap triples at `L = 30, 60, 120, 402` and all six cyclic orders
@@ -527,8 +542,9 @@ floating point; about ten seconds). It checks:
   `|.| <= 1/10` (doubly anchored).
 - [F] `e^5 < 402` and `69/100 < ln 2 < 7/10` by exact series with tails.
 - [G] brute force over all `4^6` reads at `L = 6`: the mean formula of Lemma 4.1
-  equals the direct `sum_y q_S(y) F_g(y)`, and the exact second moments
-  `E[F^2] <= 500 L`, `E[Z^2] <= 2000 L` (the Bernstein variance input) hold.
+  equals the direct `sum_y q_S(y) F_g(y)`, and the exact second moments satisfy
+  `E[F^2] <= L^2/60^6 + 500 L` and `E[Z^2] <= 2000 L` (the Bernstein variance
+  input).
 - [H] for binary words of length `2..9`: the `L`-window multiset determines the
   rotation class, and every primitive word has a singleton fibre up to rotation.
 - [I] `R1mult` fails at `A^8` (multiplicity `3`), no unique `9`-mer, `A^9` count
@@ -610,7 +626,7 @@ Recorded output 2026-12-13:
 [ok] [C] m=100 truth T: closed form for E[F_T] matches the model sum
 [ok] [C] m=100 truth T: E[F_T] - E[F_S] = 2744/3375 >= 7/10
 [ok] [C] m=100 truth T: E[F_S] = 853/13500 <= 1/10
-[ok] [D] E[F^2] <= 500 L: 169^6 <= 500 * 60^6 (exact integers)
+[ok] [D] Var(F) <= 3((19/20)^6 - (1/60)^6) L <= 500 L (exact Fraction)
 [ok] [D] exponent coefficient = 9/400060 per (n/L)
 [ok] [D] 400/178 <= coef*C (the note's exponent form)
 [ok] [D] u=3: (400/178)*(u+5) >= (u+2) ln 2
@@ -626,10 +642,10 @@ Recorded output 2026-12-13:
 [ok] [F] e^5 partial sum < 402
 [ok] [F] 69/100 < ln 2 < 7/10 (atanh(1/3) partial sum + tail)
 [ok] [G] L=6 w=CACAAC: brute-force E[F] equals the model sum
-[ok] [G] L=6 w=CACAAC: brute-force E[F^2] = 76399/84375 <= 500 L
+[ok] [G] L=6 w=CACAAC: brute-force E[F^2] = 76399/84375 <= L^2/60^6 + 500 L
 [ok] [G] L=6 w=CACAAC: brute-force E[Z^2] = 766640177/864000000 <= 2000 L (Bernstein variance)
 [ok] [G] L=6 w=ACACCA: brute-force E[F] equals the model sum
-[ok] [G] L=6 w=ACACCA: brute-force E[F^2] = 76399/84375 <= 500 L
+[ok] [G] L=6 w=ACACCA: brute-force E[F^2] = 76399/84375 <= L^2/60^6 + 500 L
 [ok] [G] L=6 w=ACACCA: brute-force E[Z^2] = 117915281/144000000 <= 2000 L (Bernstein variance)
 [ok] [H] L=2: window multiset determines the rotation class (binary)
 [ok] [H] L=2: all 2 primitive binary words have a singleton fibre up to rotation
@@ -668,7 +684,7 @@ Recorded output 2026-12-13:
 [ok] [I] m=100 T: G-count 0 (not H_ACAG^bal)
 [ok] [I] m=100 T: D_p >= 6 >= 4 for every divisor p with 5p^2 < L (not NP1-home)
 OK: all x10-asym checks passed (130 checks)
-``````
+`````````
 
 The computations are evidence for the listed instances and exact constant
 identities; the all-parameter statements are the lemmas and theorems of

@@ -228,8 +228,8 @@ def block_C():
 # --------------------------------------------------------------------------
 
 def block_D():
-    ok(169 ** 6 <= 500 * 60 ** 6,
-       "[D] E[F^2] <= 500 L: 169^6 <= 500 * 60^6 (exact integers)")
+    ok(3 * (Fraction(19, 20) ** 6 - Fraction(1, 60) ** 6) <= 500,
+       "[D] Var(F) <= 3((19/20)^6 - (1/60)^6) L <= 500 L (exact Fraction)")
     # sigma^2 <= 4 * 500 L = 2000 L; M <= 3 L; delta = 3/10
     delta = Fraction(3, 10)
     coef = delta ** 2 / (2 * (2000 + 3 * delta / 3))   # exponent per unit n/L
@@ -365,8 +365,8 @@ def block_G():
                 z2 += q * z * z
         ok(direct == mean_F(w, off),
            f"[G] L={L} w={w}: brute-force E[F] equals the model sum")
-        ok(direct2 <= 500 * L,
-           f"[G] L={L} w={w}: brute-force E[F^2] = {direct2} <= 500 L")
+        ok(direct2 <= Fraction(L * L, 60 ** 6) + 500 * L,
+           f"[G] L={L} w={w}: brute-force E[F^2] = {direct2} <= L^2/60^6 + 500 L")
         ok(z2 <= 2000 * L,
            f"[G] L={L} w={w}: brute-force E[Z^2] = {z2} <= 2000 L (Bernstein variance)")
 
