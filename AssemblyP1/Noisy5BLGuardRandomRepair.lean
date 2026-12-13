@@ -29,8 +29,10 @@ Kernel-checked here:
   `W_block(S) <= L/4 -> Var(X_a) <= 955L/3600 <= 27L/100`.
 
 No `sorry`, `admit` or `axiom` is used.  The concentration of the
-variance-excess statistic and the guard decision theorem are separate
-obligations (see `docs/research/lean-506-guard-random-repair.md`).
+variance-excess statistic and the reject-side decision are included
+(`Ustat`, `avg_Ustat`, `U_sound`, `U_reject_correct`); the accept side
+(Lemma VE item 4) and the assembled guard theorem remain separate
+obligations (see `docs/research/lean-506-guard-random.md`).
 -/
 
 namespace AssemblyP1.Noisy5BLGuardRandomRepair
