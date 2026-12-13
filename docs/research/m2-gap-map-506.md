@@ -559,6 +559,35 @@ has 82 (the tautological checks are replaced by real ones, note §10). The
 audit's independent verifier is `verify_506_psound_selfcheck_audit.py`
 (47 exact checks, no shared code).
 
+**Further partial result, audited (2026-12-13, not merged).** The note
+[psound-crosslength-506.md](psound-crosslength-506.md) (verifier
+`verify_506_psound_crosslength.py`) attacks O7 cross-length: the exact gap
+lemma `|D_w(S)/h - D_w(g)/m| in {0} u [1/lcm(h,m),1]`; the refutation of
+"the gap alone separates" and of read-only recovery of `h` (equal
+normalised pair spectra, and `q_S = q_g`, for `S = AACC` vs
+`g = AAACCCAC` at `L = 2`); a candidate-conditioned check on the spread
+slice `p_max <= 1/L` (its Theorem D); the KEY-L analogue
+`Delta Var_a = (2/(hm)) sum_t (L-t) n_t` with `Delta Var_a in (2/(hm))Z`;
+a primitive zero instance at `|g| > L`; and the two-run variance
+obstruction. Independent audit:
+[psound-crosslength-audit-506.md](psound-crosslength-audit-506.md) with
+`verify_506_psound_crosslength_audit.py` (46 exact checks, no shared code).
+The audit accepts Lemma A, the two refutations, the Theorem F
+identity/integrality and the zero instance, and **does not accept Theorem
+D**: its Lemma C assumes the raw noisy `k`-mer frequency is unbiased for
+the clean spectrum, while `E[P_hat] = K^{tensor k}(D(S)/h)`; at
+`S = g = AACC`, `L = 2` the check rejects the truth (`E[P_hat(AA)] =
+841/3600 != 1/4`), so the completeness bullet fails in the theorem's whole
+`n` range. The audit's repair is to deconvolve the counts
+(`(K^{-1})^{tensor k}`, as the `V` front end does), which costs a variance
+factor `(31/28)^{2k} < 7` and suggests `G' = 2^23`, and to add the omitted
+branch hypothesis `U >= L` (and the `ti` conversion for general
+`delta`). It also corrects Proposition E's constants (the claimed
+`Var(P_hat) >= L/(100n)` is impossible; the exact per-read `sigma^2` lower
+bound is `c2 = (3248/3600)^2/16`), Proposition H's boundary (`L >= 2172`,
+not `L > 2150`) and a missing `1/L` in §5.1. O7 remains **OPEN**; E27 keeps
+its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
