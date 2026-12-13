@@ -120,8 +120,11 @@ ok(F(116, 300) * 18 + 2 * 18 * 18 <= 3 * 18 * 18,
    "[C] Var(Z*) Wlet coefficient (116/300)L + 2L^2 <= 3L^2 at L=18")
 # union bound of Section 7
 ok(3 * F(1, 2 ** 2) <= 1, "[C] 3*2^{-(u+2)} <= 2^-u")
+# Lemma CV is refuted for the contiguous-window read model (2026-12-13).
+ok(F(196, 225) * F(34, 3) > F(27, 100) * 18,
+   "[C] Lemma CV refuted: (196/225)(34/3) = 6664/675 > 243/50 = (27/100)18")
 ok(F(955, 3600) <= F(27, 100),
-   "[C] Var(X_a) re-derivation constant 955/3600 <= 27/100")
+   "[C] historical: 955/3600 <= 27/100, conditional on the refuted hypergeometric Var(C_a)")
 
 # ---------------------------------------------------------------- [D] split
 def primitive(w):

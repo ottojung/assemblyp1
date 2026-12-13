@@ -1,6 +1,6 @@
 # Independent audit of the strong whole-read length guard note: `Psi_U`, `(GUARD)` strong at `(2^29, 2^200)`, `X10'` reduction (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **independent audit, not the author's note. Overall verdict: PASS with repairs (R-1 to R-6); no FAIL and no exact counterexample to any load-bearing claim of the audited note.** The audited Theorem SG is a correct argument modulo its labelled audited imports: `Psi_U` is deterministic, length- and `B`-blind, worst-case `O(nL)`, complete at `C_G = 2^29`, and strongly sound at `C_0 = 2^200` (`2^205` for general `delta`), because a single candidate-independent good event covers every length-`L` word at once. The composition consequences at `C_0 <= 2^208`, the unchanged `U_aud'''` roster and `C = 2^4149` are consistent, and the `X10'` reduction is correct in its sufficient direction (the displayed "iff" is repaired in R-2). No Lean, no milestone-completion claim, no general lower bound. Exactly `eps = 1/20`; no other noise rate is considered.
+Status: **independent audit, not the author's note. Overall verdict: PASS with repairs (R-1 to R-6); no FAIL and no exact counterexample to any load-bearing claim of the audited note.** **Superseded in part (2026-12-13):** Lemma CV of the audited note is **REFUTED** for the repository's contiguous-window read model by the kernel-checked `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` (`S = A^13 C^14`, `L = 18`, `h = 27`: `Var(X_A) >= 6664/675 > 243/50`; the instance is in `C_506(18)`). Hence the `(UM)` and `(Q)` steps of Proposition CONC, the error bound of `Psi_U` and Theorem SG are **OPEN**. This audit did not independently re-derive Lemma CV's variance input; it treated it as proved in the audited note. See [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md). The original verdict follows. The audited Theorem SG is a correct argument modulo its labelled audited imports: `Psi_U` is deterministic, length- and `B`-blind, worst-case `O(nL)`, complete at `C_G = 2^29`, and strongly sound at `C_0 = 2^200` (`2^205` for general `delta`), because a single candidate-independent good event covers every length-`L` word at once. The composition consequences at `C_0 <= 2^208`, the unchanged `U_aud'''` roster and `C = 2^4149` are consistent, and the `X10'` reduction is correct in its sufficient direction (the displayed "iff" is repaired in R-2). No Lean, no milestone-completion claim, no general lower bound. Exactly `eps = 1/20`; no other noise rate is considered.
 
 Audited material: `docs/research/full-read-bl-guard-strong-506.md` (233 lines) and `docs/research/verify_506_full_read_bl_guard_strong.py` (184 lines) at `cdcef49d` on `origin/research/506-s50-gstrong-20261212`. Those files are not on this audit branch, so they are cited by branch and commit in plain text rather than by local link. Context read but not imported: the weak-form reconciliation at `34a2d8ef` on `origin/research/506-s50-guardrec-20261212` and its independent audit on `origin/research/506-s50-gcaudit-20261212`; the audited notes and audits on `origin/optimal-noisy` listed in Section 6.
 
@@ -34,7 +34,7 @@ Overall: **PASS with repairs.** No repair changes a theorem, a constant, a class
 - `E_UM  = {for all a: |Xbar_a/L - (lambda p_a(S) + 1/60)| <= tau_UM}`,
 - `E_Q'  = {Wlet(S) >= 1/(500 sqrt L)  =>  Qmed > 29L/300 + tau_Q}`,
 
-and Proposition CONC gives `Pr[E_BND^c] <= 2^{-(u+2)}`, `Pr[E_UM^c] <= 2^{-(u+2)}` and `Pr[E_Q'^c] <= 2^{-(u+2)}`. Every quantity in these three definitions is a function of `S`, the reads and `(L,u)` only: `R_S`, `p_a(S)`, `Wlet(S) = lambda^2 W_block(S)` with `W_block(S) = sum_a Var_W(count_a(W))`, and the read statistics `xibar`, `Xbar`, `Qmed`. None contains `g`.
+and Proposition CONC gives `Pr[E_BND^c] <= 2^{-(u+2)}`, `Pr[E_UM^c] <= 2^{-(u+2)}` and `Pr[E_Q'^c] <= 2^{-(u+2)}`. **The `E_UM` and `E_Q'` bounds are now OPEN** (2026-12-13): their proofs use Lemma CV, which is refuted for the contiguous-window read model; only the `E_BND` bound survives. See [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md). Every quantity in these three definitions is a function of `S`, the reads and `(L,u)` only: `R_S`, `p_a(S)`, `Wlet(S) = lambda^2 W_block(S)` with `W_block(S) = sum_a Var_W(count_a(W))`, and the read statistics `xibar`, `Xbar`, `Qmed`. None contains `g`.
 
 **The deterministic step is per candidate.** Let `g` be primitive with `|g| = L`. On `E = E_BND cap E_UM cap E_Q'`:
 
@@ -178,7 +178,8 @@ Recorded output 2026-12-12:
 [ok] [C] Var(Z*) constant part <= L^2 at L=18 (monotone)
 [ok] [C] Var(Z*) Wlet coefficient (116/300)L + 2L^2 <= 3L^2 at L=18
 [ok] [C] 3*2^{-(u+2)} <= 2^-u
-[ok] [C] Var(X_a) re-derivation constant 955/3600 <= 27/100
+[ok] [C] Lemma CV refuted: (196/225)(34/3) = 6664/675 > 243/50 = (27/100)18
+[ok] [C] historical: 955/3600 <= 27/100, conditional on the refuted hypergeometric Var(C_a)
     NUMERIC-INT binary pairs checked=241428 tiny_bad=0
 [ok] [D] binary: the split residual (p equal, gamma small, Dmax<1/(50h)) is empty
     NUMERIC-INT ternary pairs checked=232272 tiny_bad=0

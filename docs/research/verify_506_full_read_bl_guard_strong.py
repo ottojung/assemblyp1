@@ -41,7 +41,12 @@ ok(25 * C0 <= 2 ** 205, "[B] general-delta constant 25*C0 <= 2^205")
 ok(5 * 2 ** 205 <= 2 ** 208, "[B] tag mechanism constant 5*2^205 <= 2^208")
 ok(125 * 2 ** 208 < 2 ** 4148, "[B] 125*2^208 < 2^4148 (composition budget, C=2^4149 unchanged)")
 ok(2 ** 4148 + 1 <= 2 ** 4149, "[B] ceil(2^4148 N*) <= 2^4149 N* for N* >= 1")
-ok(F(955, 3600) <= F(27, 100), "[B] Var(X_a) <= (955/3600)L <= (27/100)L re-derivation constant")
+# Lemma CV is REFUTED for the contiguous-window read model (see
+# lean-506-guard-random-audit-506.md): S=A^13 C^14, L=18, Var(C_A)=34/3.
+ok(F(196, 225) * F(34, 3) > F(27, 100) * 18,
+   "[B] Lemma CV refuted: (196/225)(34/3) = 6664/675 > 243/50 = (27/100)18")
+ok(F(955, 3600) <= F(27, 100),
+   "[B] historical: 955/3600 <= 27/100, conditional on the refuted hypergeometric Var(C_a)")
 
 # [C] Ratio inequalities (worst-case monotonic bounds proved in the note;
 #     each displayed bound is (bound)/C0 < 1, checked by cross-multiplication)
