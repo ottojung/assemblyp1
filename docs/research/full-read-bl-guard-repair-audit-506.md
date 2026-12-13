@@ -9,7 +9,7 @@ identity, the dichotomy constants, the threshold separation and the sample-split
 `L < |S| < 2L` restoration (Theorem SG-2L) survives its repairs. Two side statements are wrong as written
 (the description of `U'` and one `h >= 2L` sentence about `A^13 C^14`), and the concentration lemmas and the
 completeness allocation need explicit constants and corrected bookkeeping. No new milestone completion, no
-general lower bound, no other noise rate. Exactly `epsilon = 1/20`.
+general lower bound, no other noise rate. Exactly `epsilon = 1/20`. **Update 2026-12-13:** the `h >= 2L` half audited here as open is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new note, independently audited PASS with repairs R-1..R-3 and verifier items V-1..V-2); with Theorem SG-2L the strong `(GUARD)` holds for all `h > L` at exactly `eps = 1/20` in the contiguous circular uniform-start read model, with `B >= |S|` in soundness and the imports at audited scopes. `X10'`'s decoder half remains separate.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506, milestone 2: exactly `eps = 1/20`
@@ -209,10 +209,10 @@ after). Exact repair: in each case write "the `(L,2L)` part of ...", and for the
 Checked against the merged notes: `(I-SG)` in [x10-decoder-506.md](x10-decoder-506.md) Section 1.2 and
 [x10-np1-506.md](x10-np1-506.md) Section 8 is Theorem SG for all `|S| > L`; `F12`'s `(P-sound)` uses it in
 both the `|S| = L` and `|S| > L` bullets; the tag mechanism in guard2 Section 5 is conditional on the full
-`(GUARD)`. So none of these is restored in full: `h = 2L` and `h > 2L` remain open, and `X10'`'s decoder half
+`(GUARD)`. So none of these is restored in full by SG-2L: `h = 2L` and `h > 2L` were open. **Update 2026-12-13:** they are now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, audited), so the guard half is supplied for all `|S| > L`; `X10'`'s decoder half
 is separate.
 
-**Status honesty (R-8).** The note is right that `h >= 2L` is open (reduced to `{h >= 2L, D <= L/4}`), that
+**Status honesty (R-8).** The note is right that `h >= 2L` was open (reduced to `{h >= 2L, D <= L/4}`) -- it is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, independently audited) -- that
 no milestone is completed, and that no general lower bound is proved. The only overstatement is the
 `A^13 C^14` sentence (R-6) and the "PROVED" row without the qualification of R-7. The non-empty example
 `S = A^{h-1} C` is indeed in `C_506(L)` (verifier [H] checks the singleton fibre on small instances) and has
@@ -334,10 +334,10 @@ the all-parameter statements are the propositions of the audited note as repaire
 - This audit checks the note's load-bearing claims and constants; it does not re-audit the imported audited
   theorems of the strong note `(I1)`, `(I2)`, `(I7)`, `(I-BND)`, `(I-UM)`, `(I-SMALL)`, `(I-LET1)`,
   `(I-LET2)`, `(I-TINY)` at their own scopes. Theorem SG-2L is as strong as those imports.
-- The `h >= 2L` half of the strong guard remains **OPEN**, including `h = 2L`, on the sub-case
-  `D(S) <= L/4`. The note's reduction is exact: `D > L/4` is rejected by `U'` for every `h > L`.
-- The `X10'` guard half, the `H_R1` `F12` composite and the tag 7/8/11 `(P-sound)` are restored only on
-  `L < |S| < 2L`; their `h = 2L` and `h > 2L` parts remain open, and `X10'`'s decoder half is separate.
+- The `h >= 2L` half of the strong guard was **OPEN** at this audit, including `h = 2L`, on the sub-case
+  `D(S) <= L/4`; **update 2026-12-13:** it is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, audited). The note's reduction is exact: `D > L/4` is rejected by `U'` for every `h > L`.
+- The `X10'` guard half, the `H_R1` `F12` composite and the tag 7/8/11 `(P-sound)` were restored by SG-2L only on
+  `L < |S| < 2L`; **update 2026-12-13:** the guard half is now supplied for all `|S| > L` for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (`h >= 2L`) plus Theorem SG-2L (`L < |S| < 2L`); `X10'`'s decoder half is separate.
 - The `L < |S| < 2L`, `D <= L/4` branch is a proof from the historical strong note; I did not re-derive
   guard4's letter passage or e9word's EMPTY-TINY-E2, only their use under `CV_cond`.
 - No lower bound, no milestone completion, no Lean claim, exactly `eps = 1/20`.
