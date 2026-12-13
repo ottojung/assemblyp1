@@ -28,9 +28,15 @@ def main():
     ok(d0 ** 3 == Fraction(2744, 3375), "[A] d0^3 = 2744/3375")
     ok(y0 * d0 ** 2 == Fraction(49, 3375), "[A] y0*d0^2 = 49/3375")
     ok(Fraction(2744, 3375) >= Fraction(4, 5), "[A] d0^3 >= 4/5")
-    # pairsum <= 6 (note Lemma P): gap_max numerator (2744 + 49*6*2)/3375 < 1
-    ok(Fraction(2744 + 49 * 12, 3375) == Fraction(3332, 3375)
-       and Fraction(3332, 3375) < 1, "[A] gap_max <= 3332/(3375 b_max) < 1/b_max")
+    # pairsum <= 6 (Lemma P): with b_{J*} >= b_min >= b_max - 1,
+    # gap_max <= (2744 + 49*6)/(3375 (b_max-1)) < 1/b_max for b_max >= 60.
+    ok(Fraction(2744 + 49 * 6, 3375 * 59) < Fraction(1, 60),
+       "[A] gap_max <= 3038/(3375 (b_max-1)) < 1/b_max at b_max = 60")
+    # Using only b_min >= b_max/2 on both terms gives 6076/3375 > 1, so the
+    # sharper equal-partition fact is needed.
+    ok(Fraction((2744 + 49 * 6) * 2, 3375) == Fraction(6076, 3375)
+       and Fraction(6076, 3375) > 1,
+       "[A] the b_max/2 route alone gives 6076/3375 > 1")
     # Bernoulli variances at p in {1/60, 19/20}
     v_lo = y0 * (1 - y0)   # 59/3600
     v_hi = x0 * (1 - x0)   # 19/400
@@ -47,7 +53,6 @@ def main():
     tail_hi = first_tail * Fraction(9, 8)  # geometric with ratio 1/9
     ok(part > Fraction(69, 100), "[B] ln2 partial sum > 69/100")
     ok(part + tail_hi < Fraction(7, 10), "[B] ln2 < partial + tail < 7/10")
-    ok(Fraction(504, 5) <= 101, "[B] 72*(7/5) = 504/5 <= 101 (concentration coeff)")
     ok(Fraction(32 * 7, 5) >= 44 and Fraction(32 * 7, 5) <= 45,
        "[B] 32*ln4 bound: 224/5 in (44,45]")
 
@@ -109,17 +114,25 @@ def main():
     for Cset in ({0, 9, 3009}, {0, 9, L - 3000}):
         pres = any({(x + t) % L for x in Cset} == Cset for t in range(1, L))
         ok(not pres, f"[E] C-set {sorted(Cset)} has no nontrivial stabiliser at L=10000")
+        ok(sum(1 for c in Cset if (c + 9) % L in Cset) == 1,
+           f"[E] C-set {sorted(Cset)}: N_pair(9) = 1 (the common pair term)")
 
-    # [F] ratio / concentration / CCK algebra at the labelled instance
-    # c_S = 1/4, C_s = 1 (instances only; note carries c_S, C_CCK symbolically).
-    # B1 coefficient: 4096/(3 c1^2) with c2=4.
+    # [F] ratio / concentration / CCK algebra at labelled instances
+    # (C_s = 1; c_S = 1 for (L4), c_S = 1/4 for (L5); the note carries
+    # c_S, C_CCK symbolically).
+    # B1 coefficient: 4096/(3 c1^2) with c2=4, at c_S = 1.
     B1coeff = Fraction(4096, 3) / c1 ** 2
     ok(Fraction(10) ** 13 < B1coeff < Fraction(3) * 10 ** 13,
-       "[F] instance c_S=1/4: 4096/(3 c1^2) in (10^13, 3*10^13)")
+       "[F] instance c_S=1: 4096/(3 c1^2) in (10^13, 3*10^13)")
+    # at c_S = 1/4 the same threshold carries a factor 16.
+    ok(Fraction(3) * 10 ** 14 < 16 * B1coeff < Fraction(33, 10) * 10 ** 14,
+       "[F] instance c_S=1/4: 16*4096/(3 c1^2) in (3*10^14, 3.3*10^14)")
+    ok(not (Fraction(10) ** 13 < 16 * B1coeff < Fraction(3) * 10 ** 13),
+       "[F] the c_S=1/4 (L4) value is not the c_S=1 value (factor 16)")
     # general-corollary coefficient: 8192/(3 c1^2) (c2=4 folded in: 2048*c2/3)
     Gcoeff = Fraction(8192, 3) / c1 ** 2
     ok(Fraction(2) * 10 ** 13 < Gcoeff < Fraction(6) * 10 ** 13,
-       "[F] instance: 8192/(3 c1^2) in (2*10^13, 6*10^13)")
+       "[F] instance c_S=1: 8192/(3 c1^2) in (2*10^13, 6*10^13)")
     # concentration: lnL >= 360/(c_S^2 c1); at c_S=1/4: 5760/c1
     conc = Fraction(360 * 16, 1) / c1
     ok(Fraction(6) * 10 ** 8 < conc < Fraction(7) * 10 ** 8,
@@ -127,10 +140,8 @@ def main():
     # CCK: 14^(7/2) <= 10976 (sqrt14 < 4); (10976*20000)^(1/3) <= 604
     ok(14 ** 3 * 4 == 10976, "[F] 14^3 * 4 = 10976 >= 14^(7/2)")
     ok(604 ** 3 >= 10976 * 20000, "[F] 604^3 >= 10976*20000")
-    ok(16 * 604 == 9664, "[F] CCK threshold base 9664*C_CCK")
-    # Sudakov/concentration exponents: 72*ln4 <= 101 (used with /8 form in note
-    # via 32*ln4 <= 45: check both rational bounds)
-    ok(Fraction(72 * 14, 10) <= 101, "[F] 72*1.4 <= 101")
+    ok(16 * 604 == 9664,
+       "[F] 16*604 = 9664 (the superseded (L6) constant; R-T3 replaces it)")
     # final probabilities
     ok(Fraction(3, 4) - Fraction(1, 16) == Fraction(11, 16)
        and Fraction(5, 16) < Fraction(7, 8), "[F] 11/16 failure, 5/16 < 7/8 success cap")
@@ -142,7 +153,7 @@ def main():
         ok((Mv - 13) ** 2 >= Lv,
            f"[G] at L={Lv}: (M-13)^2 >= L, i.e. Q >= sqrt(L)")
     ok(Fraction(1400, 69) <= 21, "[G] 1400/69 <= 21")
-    ok(2 ** 27 >= 84, "[G] 2^27 >= 84 (s <= sqrt(L)/4 step at L>=2^64)")
+    ok(2 ** 27 >= 84, "[G] 2^27 >= 84 (s <= sqrt(L)/3 step at L>=2^64)")
 
     print(f"OK: all x10-r1-argmax checks passed ({N} checks)")
 

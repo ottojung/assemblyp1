@@ -1,6 +1,8 @@
 # Many classes of size `Theta(log L)` also fail for exact-argmax refinement: the maximum over correlated class sums beats the spike class (`GROW` at growing class size)` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note, not yet independently audited.** Session 50,
+Status: **research note; independently audited in
+[x10-r1-argmax-audit-506.md](x10-r1-argmax-audit-506.md) (repairs
+R-T1-R-T6 applied).** Session 50,
 2026-12-13, branch `research/506-s50-r1argmax-20261213`, based on
 `origin/optimal-noisy` at `b8e7badd` (merge 135). This packet addresses
 gap-map leaf O3 of [m2-gap-map-506.md](m2-gap-map-506.md) (Section O3:
@@ -155,7 +157,9 @@ output).
 **Standard theorems used (stated with constants; not audited imports).**
 
 - (S-SUD) Sudakov minoration (Vershynin, *High-Dimensional
-  Probability*, Thm. 8.5.2): for a finite centred Gaussian process
+  Probability*, Thm. 7.4.1, stated there with the covering number; the
+  packing form is the special case applied to a maximal separated
+  subset): for a finite centred Gaussian process
   `(G_t)_{t in T}` with metric `d(s,t) = ||G_s - G_t||_2` and packing
   number `N(T,d,eps)` (largest subset of `T` with pairwise distances
   `> eps`),
@@ -172,19 +176,27 @@ output).
   `t >= 0`. (Constant `1` in the exponent denominator `2 sigma_+^2`.)
 - (S-CCK) High-dimensional CLT for maxima (Chernozhukov–Chetverikov–Kato,
   *Gaussian approximations and multiplier bootstrap for maxima of sums
-  of high-dimensional random vectors*, Ann. Statist. 2017, Thm. 2.1, in
-  the scaling used here): let `Y_1,...,Y_n` be iid centred vectors in
-  `R^Q`, `S = n^{-1/2} sum_r Y_r`, `G` centred Gaussian with
-  `Cov(G) = Cov(Y_1)`, `sigma_j^2 = Var(Y_{1j}) > 0`, and
-  `B = max_j E|Y_{1j}|^3 / sigma_j^3`. Then
+  of high-dimensional random vectors*, Ann. Statist. 41 (2013),
+  Thm. 2.2): let `Y_1,...,Y_n` be iid centred vectors in `R^Q`,
+  `S = n^{-1/2} sum_r Y_r`, `G` centred Gaussian with
+  `Cov(G) = Cov(Y_1)`, and `c1 <= E[Y_{1j}^2] <= C1` for all `j`. Let
+  `M_k = max_j (E|Y_{1j}|^k)^{1/k}`, let `u(gamma)` be the `1-gamma`
+  quantile of `max_j |Y_{1j}|`, and let
+  `rho = sup_x |P(max_j S_j <= x) - P(max_j G_j <= x)|`. Then for every
+  `gamma in (0,1)`,
   ```
-  sup_x |P(max_j S_j <= x) - P(max_j G_j <= x)|
-      <= C_CCK * ((log Q)^{7/2} * B / sqrt(n))^{1/3},
+  rho <= C_CCK { n^{-1/8}(M_3^{3/4} v M_4^{1/2}) log^{7/8}(Q n/gamma)
+                 + n^{-1/2} log^{3/2}(Q n/gamma) u(gamma) + gamma },
   ```
-  for an absolute constant `C_CCK > 0` (the theorem's constant; carried
-  symbolically below). We apply it to coordinate-scaled summands
-  `Y_{rj}/sigma_j` (so `B` is the standardised third moment, `<= 20000`
-  here by (I-R1)); `log` is natural.
+  for an absolute constant `C_CCK > 0` (the theorem's constant,
+  depending only on `c1, C1`; carried symbolically below). We apply it
+  to coordinate-scaled summands `Y_{rj}/sigma_j` (variances `1`, so
+  `c1 = C1 = 1`; `M_3 <= 20000^{1/3}`, `M_4 <= 531441^{1/4}` by
+  (I-R1)/Lemma HC); `log` is natural. The `n^{-1/6}` rate of the
+  hyperrectangle CLT (arXiv:1412.3661, Thm. 2.1/Prop. 2.1) is *not*
+  used: its truncation term is not controlled here, and with only the
+  fourth-moment bound its tail condition is available only up to
+  `q = 4`, where its second term does not vanish.
 
 No other external theorem is used. The elementary facts `ln x <= x-1`
 (all `x>0`), hence `ln L <= 14 L^{1/14}` (at `x = L^{1/14}`),
@@ -200,7 +212,10 @@ Fix `C_s >= 1`, `n0` as above, anchor `x = 9` gratis, and the mirrors
 Section 2; verifier [E] checks the `L=10000` instances). For
 `a in A_9`, (I-C3) Lemma 4.1 gives
 `E[F_a] = common + y0 d0^2 P(a) + d0^3 N_3(a)` with
-`common = L y0^3 + 9 y0^2 d0`, `P(a) = N_pair(a) + N_pair(9+a)`,
+`common = L y0^3 + 9 y0^2 d0 + y0 d0^2 N_pair(9)`,
+`P(a) = N_pair(a) + N_pair(9+a)` (the non-common pair sum; the pair
+`(0,9)` is in `common` and cancels in the normalised difference;
+`N_pair(9) = 1` for both mirrors),
 `N_3(a0) = 1`, `N_3(a) = 0` for `a != a0` in `A_9` (imported Lemma 4.3),
 where `N_pair(d)` is the number of ordered `C`-pairs of the truth at
 directed cyclic distance `d`. For a class `J` write
@@ -209,7 +224,9 @@ sum, averaged over reads; `Z_J = X_J - E X_J`).
 
 **Lemma P (pair sums for the mirrors; proved here).** *For either
 mirror and every class `J` of the `Theta(log L)` partition (indeed
-every interval of `A_9` of length `b_max <= s`), `pairsum_J <= 6`. At
+every interval of `A_9` of length `b_max < L - 6018`, in particular
+`b_max <= s` under (L1) and `b_max <= sqrt(L)/2` for the Corollary),
+`pairsum_J <= 6`. At
 most 12 classes have `pairsum_J > 0`.*
 
 *Proof.* The six directed `C`-distances of either mirror are
@@ -221,8 +238,9 @@ distinct for `L > 6018`, and `N_pair(d) = 1_{d in D}`. Hence
 `D-9 = {0, 2991, 3000, L-3018, L-3009, L-18}`. Both 6-sets consist of
 two clusters of diameter `3000` (`{9,3000,3009}`, `{L-3009,L-3000,L-9}`
 resp. `{0,2991,3000}`, `{L-3018,L-3009,L-18}`) separated by
-`L-6018 > b_max` for `L >= 2^64` (since `b_max <= s <= sqrt(L)/3 <
-L-6018` then; Section 4.3). An interval of length `b_max` meets each
+`L-6018 > b_max` for `L >= 2^64` (for the `Theta(log L)` partition
+`b_max <= s <= sqrt(L)/3` by (L1), for the Corollary
+`b_max <= sqrt(L)/2`; both are `< L-6018`). An interval of length `b_max` meets each
 cluster in at most 3 points and cannot meet both clusters (their
 separation exceeds its length), so each sum is `<= 3` and
 `pairsum_J <= 6`. A class has `pairsum_J > 0` only if it contains a
@@ -234,10 +252,14 @@ point of `D ∪ (D-9)` (12 points), so at most 12 classes do. `[]`
 E X_{J*} - E X_J = y0 d0^2 * pairsum_{J*}/b_{J*} + d0^3/b_{J*} =: gap_J,
 ```
 so `gap_J >= d0^3/b_max = 2744/(3375 b_max)` and, using
-`pairsum_{J*} <= 6` and `b_{J*} >= b_min >= b_max/2`,
+`pairsum_{J*} <= 6` and the equal-partition fact `b_{J*} >= b_min >=
+b_max - 1`,
 ```
-gap_J <= (2744 + 49*6*2) / (3375 b_max) = 3332/(3375 b_max) < 1/b_max
+gap_J <= (2744 + 49*6) / (3375 (b_max-1)) = 3038/(3375 (b_max-1)) < 1/b_max
 ```
+for `b_max >= 60` (`337 b_max > 3375`). Using only `b_min >= b_max/2`
+would give `(2744 + 49*6)*2/(3375 b_max) = 6076/(3375 b_max) > 1/b_max`,
+so the sharper equal-partition fact is what is used.
 (verifier [A]: `y0 d0^2 = 49/3375`). Under `S'` the same holds with
 `J*` the class of `c0` and the mirror distance set (identical `D`).
 Write `gap_max = max_{J in 𝒬} gap_J < 1/b_max`.
@@ -379,16 +401,19 @@ P_G(max_j Ĥ_j/sigma_j > tau_+) >= P(sup_j Ĥ_j > tau_+ sigma_+) >= 3/4.  (GAUSS
 Apply (S-CCK) to the scaled per-read summands
 `Y_{rj}/sigma_j^{per-read}` (`j in 𝒬`), where
 `Y_{rj}` is the centred per-read difference and the scaling makes each
-coordinate variance `1` with standardised third moment `B <= 20000`
-(imported). The sum `S_j = n0^{-1/2} sum_r Y_{rj}/sigma_j^{per-read}`
-satisfies `S_j = sqrt(n0)(Z_j - Z_{J*})/sigma_j` (with `sigma_j` the
-average-scale sd above), and the Gaussian `G` of (S-CCK) is
-`sqrt(n0) Ĥ_j/sigma_j`. At `x = sqrt(n0) tau_+`,
+coordinate variance `1` with standardised third moment `<= 20000`
+(imported). Here `sigma_j^{per-read} = sqrt(Var(D_{rj})) = sqrt(n0)
+sigma_j` (`sigma_j` the average-scale sd above). The sum
+`S_j = n0^{-1/2} sum_r Y_{rj}/sigma_j^{per-read}` satisfies
+`S_j = (Z_j - Z_{J*})/sigma_j`, and the Gaussian `G` of (S-CCK) is
+`Ĥ_j/sigma_j`. At `x = tau_+`,
 ```
 P_Z(max_j (Z_j-Z_{J*})/sigma_j > tau_+)
   >= P_G(max_j Ĥ_j/sigma_j > tau_+) - err >= 3/4 - err,   (TRANS)
 ```
-with `err <= C_CCK ((log Q)^{7/2} * 20000/sqrt(n0))^{1/3}`.
+with `err <= C_CCK[(L^{-1/8} + L^{-1/4})(ln L)^{3/4} + e^{-6}/2]`
+(Section 1, Theorem 2.2 with `gamma = e^{-6}/(2C_CCK)`, `u(gamma)` bounded
+by the fourth moment, and `Q <= 2L/ln L`, `n0 >= L ln L`).
 On the event in (TRANS), some `j` has `(Z_j-Z_{J*})/sigma_j > tau_+ >=
 gap_j/sigma_j`, i.e. `X_j > X_{J*}`. By (FAIL),
 `P(success) <= 1 - (3/4 - err)`. With `err <= 1/16` (condition (L6)
@@ -409,7 +434,10 @@ Take `L` satisfying:
   Hence `M >= (L-2)/s >= sqrt(L) + 13` (for `L >= 49`), so
   `Q >= M-13 >= sqrt(L)` and `log Q >= (ln L)/2`. Also `ln L >= 3`.
 - (L2) `b_min >= 45` and (L3) `b_max >= 60`: both follow from
-  `b_max >= s/2 >= 92` (i.e. `log2 L >= 184`), implied by (L4).
+  `b_max >= s/2 >= 92` (i.e. `log2 L >= 184`), implied by (L4) when
+  `c_S^2 <= 4096/(3*92*c1^2) ~ 2.12*10^11` (certainly true for the Sudakov
+  constant, but `c_S` is carried symbolically); in any case they are
+  conditions in the definition of `L0`.
 - (L4) `b_max >= 4096 C_s/(3 c_S^2 c1^2)` (with `c1` from Lemma VL;
   `c2 = 4` is folded into `4096/3 = 64*4*16/3`). Suffices
   `log2 L >= 8192 C_s/(3 c_S^2 c1^2)` since `b_max >= (log2 L)/2`.
@@ -422,18 +450,26 @@ Take `L` satisfying:
 - (L5) `ln L >= 360/(c_S^2 c1)`: then `log Q >= (ln L)/2 >=
   180/(c_S^2 c1) = 45 c2/(c_S^2 c1)` (the concentration condition of
   Section 4.1; `360 = 2*45*4`).
-- (L6) `L >= (9664 C_CCK)^12`: then `err <= 1/16`. Indeed
-  `log Q <= ln L <= 14 L^{1/14}`, so `(log Q)^{7/2} <= 14^{7/2} L^{1/4}
-  <= 10976 L^{1/4}` (`14^{7/2} = 14^3 sqrt(14) <= 2744*4`), and
-  `sqrt(n0) >= sqrt(L)`, giving
-  `err <= C_CCK (10976*20000)^{1/3} L^{-1/12} <= 604 C_CCK L^{-1/12}`
-  (`604^3 >= 219520000`, verifier [F]), which is `<= 1/16` under (L6).
+- (L6) the CCK error condition: `ln L >= ln(4 C_s) + 6`,
+  `L^{1/8} >= 2600 C_CCK (ln L)^{3/4}` and
+  `L^{1/4} >= 16500 C_CCK (ln L)^{3/4}`; for `C_CCK >= 1`, in particular
+  `L >= (5000 C_CCK)^8` suffices. Then `err <= 1/16`. Indeed,
+  `Q <= 2L/ln L` (as `s >= log2 L >= ln L`), `n0 >= L ln L`,
+  `log(Q n0/gamma) <= 4 ln L` for `gamma = e^{-6}/(2C_CCK)`,
+  `M_3^{3/4} v M_4^{1/2} < 12` (as `M_3^{3/4} = 20000^{1/4} < 12` and
+  `M_4^{1/2} = 531441^{1/8} < 6`) and
+  `u(gamma) <= 27 gamma^{-1/4} Q^{1/4}`, so the two non-constant terms
+  of (S-CCK) are at most `C_CCK L^{-1/8}(ln L)^{3/4}` and
+  `C_CCK L^{-1/4}(ln L)^{3/4}` (using `T^{3/4}/L^{1/8} <= 2` at
+  `T = ln L`; verifier [G]), and the third is `C_CCK gamma = e^{-6}/2`.
 
 Let `L0(C_s)` be the least integer satisfying (L1)–(L6) (each holds
 eventually: `b_max >= (log2 L)/2 -> infinity`, `ln L -> infinity`).
-At the labelled instance `c_S = 1/4` (verifier [F] only), (L4) reads
-`b_max >=~ 2*10^13 C_s` and (L5) reads `ln L >=~ 6.9*10^8`; these are
-finite-instance values, not assertions about `c_S`.
+At the labelled instances `c_S = 1` for (L4) and `c_S = 1/4` for (L5)
+(verifier [F] only), (L4) reads `b_max >=~ 2*10^13 C_s` and (L5) reads
+`ln L >=~ 6.9*10^8`; at `c_S = 1/4`, (L4) would read
+`~3.12*10^14 C_s` (an exact factor `16`). These are finite-instance
+values, not assertions about `c_S`.
 
 ### 4.4 `(P-complete)` refutation
 
@@ -451,8 +487,10 @@ hypothetical exact-argmax method at bounded class size.
 ## 5. Corollary: every growing class size
 
 The proof in Sections 2–4 uses the partition only through:
-`b_min >= b_max - 1`, `b_min >= 45`, `b_max >= 60`, `Q >= sqrt(L)`
-(hence `log Q >= (ln L)/2`), and `b_max >= 4096 C_s/(3 c_S^2 c1^2)`.
+`b_min >= b_max - 1`, `b_min >= 45`, `b_max >= 60`,
+`b_max < L - 6018` (Lemma P; holds under `b_max <= sqrt(L)/2` for
+`L >= 2^64`), `Q >= sqrt(L)` (hence `log Q >= (ln L)/2`), and
+`b_max >= 4096 C_s/(3 c_S^2 c1^2)`.
 Hence it applies verbatim to any equal-partition sequence with
 `b_max(L) -> infinity` and `b_max(L) <= sqrt(L)/2` eventually
 (`Q >= (L-2)/b_max - 13 >= sqrt(L)` for large `L`). If instead
@@ -463,18 +501,21 @@ refutes `GROW`. Therefore: **for every `C_s, C_W` and every
 equal-partition sequence with `b_max -> infinity`, `GROW` fails on each
 mirror for all sufficiently large `L`** (success `<= 5/16` in the
 Theorem T range, `<= 19/32` in the Theorem G range; in both cases
-`< 7/8`). The remaining `GROW` case is exactly bounded class size
-`b_max = O(1)`.
+`< 7/8`). The remaining `GROW` case is `b_max` not tending to infinity,
+in particular the open bounded case `b_max = O(1)`.
 
 ## 6. What is not proved (exact scope)
 
 No statement is made here about:
 
 - `GROW` at bounded class size `b_max = O(1)`: there the gap is
-  `Theta(1)`, `log Q ~ ln L`, and both the pairwise ratio and the
-  maximum ratio tend to constants depending on `C_s` and the (here
-  uncomputed) exact variance constants; neither success nor failure is
-  proved. Computation of the `Theta(L)` class sums at `b = O(1)` by
+  `Theta(1)`, `log Q ~ ln L`, and the per-class sd of the average is
+  `Theta(1/sqrt(b_max C_s ln L))`; heuristically the gap/sd ratio grows
+  like `sqrt(ln L)` while the maximum of the `Q` centred fluctuations has
+  expectation `Theta(1)`, so the outcome is a constant-order question
+  depending on `b_max`, `C_s` and the (here uncomputed) exact variance
+  constants (this paragraph is a heuristic, not a claim); neither success
+  nor failure is proved. Computation of the `Theta(L)` class sums at `b = O(1)` by
   kinds (i)–(iv) is still superlinear (imported), and no new kind is
   exhibited or ruled out.
 - Selectors that are arbitrary functions of the exact class-sum vector
@@ -502,29 +543,32 @@ floating point in any decision; no randomness).
 It checks:
 
 - [A] channel constants `d0 = 14/15`, `d0^3 = 2744/3375`,
-  `y0 d0^2 = 49/3375`, `d0^3 >= 4/5`, gap numerator
-  `(2744+49*12)/3375 = 3332/3375 < 1`, Bernoulli variances
-  `59/3600 < 19/400`, `(59/3600)^3`;
+  `y0 d0^2 = 49/3375`, `d0^3 >= 4/5`, gap
+  `3038/(3375(b_max-1)) < 1/b_max` at `b_max = 60`, and
+  `(2744+49*6)*2/3375 = 6076/3375 > 1` (the `b_max/2` route alone),
+  Bernoulli variances `59/3600 < 19/400`, `(59/3600)^3`;
 - [B] certified bracket `69/100 < ln 2 < 7/10` (atanh series with
-  rational tail bound) and the concentration coefficients
-  `72*(7/5) <= 101`, `44 < 32*(7/5) <= 45`;
+  rational tail bound) and `44 < 32*(7/5) <= 45`;
 - [C] `c1 = (19/10)(59/3600)^3 = 3902201/466560000000 > 1/524288`;
 - [D] Lemma VU coefficient bounds (`15/2`, `38/5`, `2147/100 <= 22`)
   and the total at `b_min = 45`: `224350841/72000000 <= 4`;
 - [E] finite instances at `L = 10000`: six distinct directed distances,
   exhaustive interval pair sums `<= 4 <= 6` at `b = 14`, mirror gaps in
-  `R1`, `C`-set stabiliser checks;
-- [F] labelled-instance algebra at `c_S = 1/4`, `C_s = 1`:
-  `4096/(3c1^2) in (10^13, 3*10^13)`, `8192/(3c1^2)` range,
-  `5760/c1 in (6*10^8, 7*10^8)`, `14^3*4 = 10976`, `604^3 >= 219520000`,
-  `16*604 = 9664`, `11/16` and `5/16 < 7/8`;
+  `R1`, `C`-set stabiliser checks, `N_pair(9) = 1`;
+- [F] labelled-instance algebra at `C_s = 1`: `c_S = 1` for
+  `4096/(3c1^2) in (10^13, 3*10^13)` and the `8192/(3c1^2)` range;
+  `c_S = 1/4` for `16*4096/(3c1^2) in (3*10^14, 3.3*10^14)` and
+  `5760/c1 in (6*10^8, 7*10^8)`; `14^3*4 = 10976`,
+  `604^3 >= 219520000`, `16*604 = 9664` (the superseded (L6) constant),
+  `11/16` and `5/16 < 7/8`;
 - [G] partition-size instances at `L = 10^8, 10^12` (`Q >= sqrt(L)`),
   `1400/69 <= 21`, `2^27 >= 84`.
 
-Recorded output 2026-12-13 (42 checks, all passing):
+Recorded output 2026-12-13 (45 checks after the audit repairs R-T1-R-T6,
+all passing):
 
 ```
-OK: all x10-r1-argmax checks passed (42 checks)
+OK: all x10-r1-argmax checks passed (45 checks)
 ```
 
 ## 8. Ledger
