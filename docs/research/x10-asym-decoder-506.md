@@ -1,10 +1,15 @@
 # Ordered whole-read decoding at `h = L`: the `C`-anchor comparison closes the mirror family on the slice (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note, new result proved here; not independently audited.**
-Session 50, 2026-12-13, branch `research/506-s50-x10asym-20261213`, based on
-`origin/optimal-noisy` at `43f4c811`, with
-`origin/research/506-s50-x10whole-20261213` (`c7d88ec3`, **unaudited**) merged
-first in a signed merge commit so that it can be cited as unaudited context.
+Status: **research note, new result proved here; independently audited
+(PASS with repairs F-1 to F-11) and repaired per the audit
+`docs/research/x10-asym-decoder-audit-506.md` at `ef0e451b`
+(`origin/research/506-s50-asymaudit-20261213`).**
+Session 50, 2026-12-13, repair branch `research/506-s50-asymfix-20261213`,
+based on `origin/research/506-s50-x10asym-20261213` (`b671d9dc`) with
+`origin/optimal-noisy` (`1cb7e820`, the repaired X10' whole-read notes) merged
+first (signed). The original branch was based on `origin/optimal-noisy` at
+`43f4c811` with `origin/research/506-s50-x10whole-20261213` (`c7d88ec3`)
+merged first in a signed merge commit.
 This is **Goal B** of the packet: an explicit `O(nL)` whole-read decoder on an
 explicit subfamily, with an explicit constant, `(P-complete)` and slice
 `(P-sound)` proved, plus a precise statement of what is left. **Goal A** (all of
@@ -15,7 +20,7 @@ no milestone completion, no general lower bound.
 Companion finite verifier:
 [`verify_506_x10_asym_decoder.py`](verify_506_x10_asym_decoder.py) (standard
 library and `fractions.Fraction` only; exact integer/Fraction arithmetic; no
-randomness; no floating point in any decision; about ten seconds). Recorded
+randomness; no floating point in any decision; about fifteen seconds). Recorded
 output is in Section 10.
 
 Labels: **proved here** (argument in this note), **imported audited** (proved in
@@ -83,15 +88,16 @@ Pr[ out_A returns a verified (g,C) with g not a rotation of S ] <= 2^-u.
 1. `H_q` is an explicit infinite subfamily of the middle open piece
    `(SUPERLIN \ COVER_anchor) \ (A_dag u H_R1)` (Section 8; the `NP1-home`
    exclusion is under the reading recorded in the prior notes): the two clauses
-   above are the two `X10'` obligations of
-   [composition3-promise-506.md](composition3-promise-506.md) Section 4 on that
-   subfamily, with constants `c_q = C_0 = 10^13`.
-2. The pair `(S_m, T_m)` has **equal exact `9`-mer spectra** for every `m`
+   above are the `(P-complete)` obligation on the subfamily `H_q` and the
+   `(P-sound)` obligation on the slice `B = L` of
+   [composition3-promise-506.md](composition3-promise-506.md) Section 4, with
+   `c_q = C_0 = 10^13`.
+2. The pair `(S_m, T_m)` has **equal exact `9`-mer spectra** for every `m >= 9`
    (Lemma 2.3), so the audited spectrum front end alone cannot decode it: the
    decoder above genuinely needs the ordered statistic. This is the concrete
    instance of the orientation point of
    [x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md) Theorem A /
-   Corollary B3 (unaudited context).
+   Corollary B3 (repaired and independently audited context, `1cb7e820`).
 3. **Not claimed:** Goal A. Extending the home class from `H_q` to all of
    `A^{L-3}C^3` (or to a whole piece) needs an `O(nL)` **candidate generation**
    step that finds the gap triple from the reads; the pair-distance histogram
@@ -118,7 +124,12 @@ worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output).
 | (I-FE) | exact cyclic `9`-mer spectrum front end: deterministic, `O(nL)`, exact w.p. `>= 1-2^-v` at `n >= 14000 L(v+ln L)` (`k_s = min(9,L) = 9` for `L >= 10`) | [linear-time-full-read-decoder-506.md](linear-time-full-read-decoder-506.md) Theorem A1 + [audit](linear-time-full-read-decoder-audit-506.md) | imported audited |
 | (I-PIECE) | `H_10 \ VC = (RES \ H_R1) u ((SUPERLIN \ COVER_anchor) \ (A_dag u H_R1)) u (NP1-home \ VC)` | [x10-decoder-506.md](x10-decoder-506.md) Section 6.2 + [audit](x10-decoder-audit-506.md) | imported audited |
 | (I-DEF) | `A_dag`, `SUPERLIN`, `RES`, `COVER_anchor`, `H_R1`, `NP1-home` | [full-read-bl-anchor-506.md](full-read-bl-anchor-506.md) Sections 2, 5.2 + [reaudit](full-read-bl-anchor-reaudit-506.md); `NP1-home` as quoted in [x10-decoder-506.md](x10-decoder-506.md) Section 2 | imported audited |
-| (I-WR) | mirror family `S_m, T_m`, `L/2` mirror depth, separating ordered statistic | [x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md) (c7d88ec3) | **context, unaudited**: every fact used here is re-proved from scratch in Sections 2-8 |
+| (I-WR) | mirror family `S_m, T_m`; `L/2` mirror depth (Theorem B item 3, Theorem B2 in Section 4.3); reversal identity (Theorem A); separating ordered statistic (Theorem C) | [x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md), repaired form at `1cb7e820` + [audit](x10-wholeread-decoder-audit-506.md) | **context, independently audited** (PASS with repairs R-1 to R-14): every fact used in a proof is re-proved from scratch in Sections 2-8 |
+
+(I-FE) is used at `n >= 14000 L(v+ln L)`, while Theorem A1 is stated at
+`n = ceil(14000 L(t+ln L))`; for larger `n` the same Bernstein bound is
+monotone in `n` (the failure probability only decreases), so the statement
+extends to every larger `n`.
 
 Nothing unaudited is used as a premise of a proof. The definition of the
 `NP1-home` reading in Section 8 is quoted from the audited composition, with the
@@ -175,7 +186,7 @@ notational repair as in [x10-superlin-506.md](x10-superlin-506.md) Section 8
 **Lemma 2.2 (proved here; finite instances in verifier [B]).** *For every
 `m >= 1`: `S_m` and `T_m` are primitive, `[S_m] != [T_m]`, both have exactly
 three `C`'s, the same cyclic gap multiset `{m, 2m, 3m}` and gap cycles
-`(m, 3m, 2m)` and `(m, 2m, 3m)`; `T_m` is a rotation of `rev S_m`. For `m >= 3`
+`(m, 3m, 2m)` and `(m, 2m, 3m)`; `T_m` is a rotation of `rev S_m`. For `m >= 9`
 every gap is `>= 9`.*
 
 *Proof.* A rotation fixing `S_m` permutes its three `C`'s and preserves the
@@ -186,13 +197,18 @@ are `(m,3m,2m)` and `(m,2m,3m)`, whose cyclic shifts are different because
 rotating by `3m` gives `{3m, 2m, 5m} = {2m, 3m, 5m}`, the `C` set of `T_m`. `[]`
 
 **Lemma 2.3 (proved here; finite instances in verifier [B]).** *For every
-`m >= 3` the cyclic `9`-mer spectra agree:*
+`m >= 9` the cyclic `9`-mer spectra agree:*
 
 ```
 D(S_m) = D(T_m) = D_3(L) := { A^9 : L-27 } u { A^j C A^{8-j} : 3,  j = 0..8 }.
 ```
 
 *Proof.* Gaps `>= 9` mean every `9`-window contains at most one `C`. The windows are: `A^9` at the `L - 27` starts whose window avoids all three `C`'s; and for each `C` and each `j in 0..8` the window `A^j C A^{8-j}`: `9` windows per `C`, `27` in total, each type once per `C`, hence `3` times. `[]`
+
+The threshold `m >= 9` is sharp: the smallest gap is `m`, so for `m < 9` a
+`9`-window can contain two `C`'s; at `m = 3` the closed form even has
+`L - 27 = -9` copies of `A^9`. Verifier [B] checks `m = 3, 4, 8` (failure) and
+`m = 9` (the identity).
 
 So the exact `9`-mer spectrum cannot distinguish `S_m` from `T_m`: any decoder
 for this family must use a statistic of longer range (Section 3).
@@ -224,7 +240,13 @@ the per-read variable `Z(y) = F_g(y) - F_{g'}(y)`; the branch and verifier test
 Input `n, L, reads`, integer `u >= 3`. It knows neither `h` nor `B`.
 
 1. If `L < 402` or `6` does not divide `L`, or `m = L/6 < 67`, or
-   `n < 10^5 L (u + ln L)`: abstain.
+   `n < 10^5 L u + ceil(10^5 L ln L)`: abstain. This is the exact integer
+   form of `n < N_q`: for integer `n`,
+   `n >= 10^5 L (u + ln L)` iff `n >= 10^5 L u + ceil(10^5 L ln L)`; the
+   ceiling is evaluated from certified rational bounds for `ln L` (the
+   `atanh` series), refined until the ceiling is determined (`ln L` is
+   irrational for `L >= 2`, so this terminates). Verifier [J] checks the
+   bounds and the equivalence.
 2. Run (I-FE) deterministically at exponent `u+1`, obtaining the rounded
    `9`-mer count vector `Dhat`; if `Dhat != D_3(L)` (Lemma 2.3): abstain.
 3. Compute `Z = F_{S_m} - F_{T_m}` on the reads (`O(nL)`).
@@ -234,15 +256,17 @@ Input `n, L, reads`, integer `u >= 3`. It knows neither `h` nor `B`.
 **Lemma 3.1 (work; proved here).** *`out_A` runs in worst-case `O(nL)`
 word-RAM for `n >= 1` and `O(L)` at `n = 0`.*
 
-*Proof.* Step 2 is `O(nL)` by (I-FE); step 3 is `O(L)` per read; the comparisons of sparse spectra are `O(L)` entries; all arithmetic is on `O(log(nL))`-bit integers. `[]`
+*Proof.* Step 1 is `O(log L)` bit operations for the certified `ln L` bound and `O(1)` otherwise; step 2 is `O(nL)` by (I-FE); step 3 is `O(L)` per read; the comparisons of sparse spectra are `O(L)` entries; all arithmetic is on `O(log(nL))`-bit integers. `[]`
 
 ### 3.3 Verifier `check_A`
 
 `check_A(g, payload, reads, L; u)`:
 
 1. Caps first: reject unless `L >= 402`, `6 | L`, `m = L/6 >= 67`, `|g| = L`,
-   `g in {S_m, T_m}` (literal representatives), and `payload` is a sparse list
-   of distinct `9`-mers, entries `>= 1`, sum `L`, support `<= L`.
+   `g in {S_m, T_m}` (literal representatives), and **first reject if the
+   payload has more than `L` entries** (an `O(1)` length test, before any
+   scan); then `payload` is a sparse list of distinct `9`-mers, entries
+   `>= 1`, sum `L`, support `<= L`.
 2. Recompute `Dhat` from the reads by the same deterministic (I-FE) estimator at
    exponent `u+1`; reject unless `expand(payload) == Dhat`.
 3. Compute the cyclic `9`-mer spectrum of `g` (`O(L)`); reject unless it equals
@@ -252,7 +276,7 @@ word-RAM for `n >= 1` and `O(L)` at `n = 0`.*
 **Lemma 3.2 (Theorem V; proved here).** *`check_A` is fixed, deterministic and
 worst-case `O(nL)` word-RAM on every input.*
 
-*Proof.* Step 1 is `O(L)`; step 2 is one (I-FE) run, `O(nL)`; step 3 is `O(L)`; step 4 is `O(L)` per read. `[]`
+*Proof.* Step 1 is `O(1)` for the payload length test and `O(L)` for the rest; step 2 is one (I-FE) run, `O(nL)`; step 3 is `O(L)`; step 4 is `O(L)` per read. `[]`
 
 ### 3.4 Constants
 
@@ -319,12 +343,12 @@ The background `L y0^3 = L/216000` grows with `L`, which is why the branch compa
 ## 5. Concentration
 
 **Lemma 5.1 (second moment and variance; proved here; constants in verifier
-[D]).** *For every word `S` of length `L` and every `g` with distinct positive
-offsets, one read satisfies*
+[D], counterexample in [J]).** *For every word `S` of length `L` with at most
+three `C`'s and every `g` with distinct positive offsets, one read satisfies*
 
 ```
 E[F_g^2] <= L^2/60^6 + 3((19/20)^6 - (1/60)^6) L,
-Var(F_g) <= 3((19/20)^6 - (1/60)^6) L <= 500 L.
+Var(F_g) <= 3((19/20)^6 - (1/60)^6) L = 2143527953/972000000 L = 2.205275... L <= 500 L.
 ```
 
 *Proof.* `E[F_g^2] = sum_{x,y} Pr(6 points C)` where the six points are
@@ -335,10 +359,13 @@ subset contributes `L y0^6`; for a nonempty subset `T` of `U` of size `j`,
 
 ```
 sum_r 1_{S_{r+i}=C for all i in T} = #( C_S - i  intersected over i in T )
-                                    <= |C_S| = 3
+                                    <= |C_S| <= 3
 ```
 
-(the intersection is contained in any one shifted set `C_S - i`, of size three).
+(the intersection is contained in any one shifted set `C_S - i`, of size at most
+three). The bound on the number of `C`'s is needed: for the constant truth
+`S = C^L` the read law factorizes and `E[F_g^2]` exceeds the bound (verifier
+[J]); every application below has at most three `C`'s.
 Hence
 
 ```
@@ -358,7 +385,8 @@ background `L y0^3` and must be kept: it is why the statement is about the
 **variance**, not the second moment (`E[F_g^2]` itself is not `O(L)`).
 
 **Lemma 5.2 (Bernstein consequence; proved here; arithmetic in verifier [D]).**
-*Let `L >= 402`, `n >= 1`, and let `Z` be the average over the `n` reads of
+*Let `L >= 402`, `n >= 1`, let `S` be a word of length `L` with at most three
+`C`'s, and let `Z` be the average over the `n` reads of
 `Z(y) = F_g(y) - F_{g'}(y)`. Then*
 
 ```
@@ -400,17 +428,19 @@ Pr[Z < 1/2] <= Pr[|Z - E Z| >= 3/10]
 Since `ln L >= 5` (verifier [F]: `e^5 < 402`) and `u >= 3`,
 `(400/178)(u+lnL) >= (400/178)*8 >= (u+2) ln 2` (the last inequality holds for every `u >= 3` because `400/178 >= ln 2` and `(400/178)(3+5) >= 5 ln 2`; verifier [D]). Hence the probability is at most `2^{-(u+1)}`.
 
-So with probability `>= 1-2^{-(u+1)}` the branch emits the family word `g = S` (up to rotation, and in fact literally), and the verifier accepts: it recomputes the same `Dhat` and the same `Z`, and `Z >= 1/2`. Total failure `<= 2^{-(u+1)} + 2^{-(u+1)} = 2^-u`.
+So with probability `>= 1-2^{-(u+1)}` the branch emits the literal representative `g` (which is a rotation of `S`), and the verifier accepts: it recomputes the same `Dhat` and the same `Z`, and `Z >= 1/2`. Total failure `<= 2^{-(u+1)} + 2^{-(u+1)} = 2^-u`.
 
 *Scale.* `N* >= 10^-8 L(u+ln L)` by (I-X5)(3), so
 `N_q = 1e5 L(u+lnL) <= 1e13 N*`. `[]`
 
 ## 7. Slice `(P-sound)`
 
-**Lemma 7.1 (the spectrum forces the letter structure; proved here).** *Let
-`g` be `A^{L-3}C^3` with all gaps `>= 9`, and let `S` be a circular word of
-length `L` with `D(S) = D(g)` (equal cyclic `9`-mer count vectors). Then
-`S = A^{L-3}C^3` and all its gaps are `>= 9`.*
+**Lemma 7.1 (the spectrum forces the letter structure; proved here; finite
+instance in verifier [J]).** *Let `g` be a circular word of length `L` with
+exactly three `C`'s and all cyclic gaps `>= 9`, and let `S` be a circular word
+of length `L` with `D(S) = D(g)` (equal cyclic `9`-mer count vectors). Then
+`S` has exactly three `C`'s and all its cyclic gaps are `>= 9` (so `S` is a
+rotation of `A^{L-3}C^3` read as `L-3` copies of `A` and three of `C`).*
 
 *Proof.* The support of `D(g)` consists of `A^9` and the nine junction types
 `A^j C A^{8-j}`, each with at most one `C`. Every position of `S` lies in nine
@@ -421,6 +451,11 @@ given `C` contributes once, and the total over the multiset `D(g)` is
 `9*3 = 27`, so `s = 3`. If two `C`'s were at cyclic distance `<= 8`, some window
 would contain both, but no type in `D(g)` has two `C`'s: all gaps are `>= 9`. `[]`
 
+The literal word `A^{L-3}C^3` does not satisfy the hypothesis for `L >= 3`:
+its gaps are `(1, 1, L-2)` (verifier [J]). The hypothesis is satisfied by every
+family word `S_m`, `T_m` with `m >= 9` (Lemma 2.2), which is how Theorem 7.2
+uses the lemma.
+
 **Theorem 7.2 (slice `(P-sound)`).** *On the slice `B = L`: for every `u >= 3`
 and every `n >= 10^13 N*(L,L,2^-u)`, every `S in C_506` with `|S| = L` has*
 
@@ -428,16 +463,21 @@ and every `n >= 10^13 N*(L,L,2^-u)`, every `S in C_506` with `|S| = L` has*
 Pr[ out_A returns a verified (g,C) with g not a rotation of S ] <= 2^-u.
 ```
 
-*Proof.* `n >= 1e13 * 1e-8 L(u+lnL) = 1e5 L(u+lnL) >= 14000 L(u+1+lnL)`. Let
+*Proof.* If `L < 402`, `out_A` abstains at step 1 (which requires `L >= 402`),
+so the probability is `0 <= 2^-u`; assume `L >= 402`.
+`n >= 1e13 * 1e-8 L(u+lnL) = 1e5 L(u+lnL) >= 14000 L(u+1+lnL)`. Let
 `G` be the front-end good event at exponent `u+1`: `Dhat = D(S)`, of
 probability `>= 1-2^{-(u+1)}`. If `out_A` emits a verified `(g,payload)` with
 `g` not a rotation of `S`, then either `G` fails, or `G` holds and:
 
-- `D(S) = Dhat = D(g)`, so by Lemma 7.1 `S = A^{L-3}C^3` with gaps `>= 9`;
+- `D(S) = Dhat = D(g)`, so by Lemma 7.1 (restated) `S` has exactly three `C`'s and all gaps `>= 9`;
 - the verifier's check `Z = F_g - F_{g'} >= n/2` holds.
 
-But `g` is a family word and is not a rotation of `S`, so by Lemma 4.2
-`N_3(g) = 0`, hence
+If `S` has not exactly three `C`'s, the event "`G` holds and a verified wrong
+`(g,payload)` is emitted" is empty (the first bullet contradicts it), so only
+`Pr[G^c]` is paid. Otherwise `S` has exactly three `C`'s (at most three
+suffices) and Lemma 5.2 applies. But `g` is a family word and is not a
+rotation of `S`, so by Lemma 4.2 `N_3(g) = 0`, hence
 
 ```
 E[Z] = y0 d^2 (P(g) - P(g')) + d^3 (N_3(g) - N_3(g')) <= 6 y0 d^2 <= 1/10
@@ -460,7 +500,15 @@ at most `2^{-(u+1)} + 2^{-(u+1)} = 2^-u`. `[]`
 `(SUPERLIN \ COVER_anchor) \ (A_dag u H_R1)`; hence, by (I-PIECE), in the middle
 open piece of `H_10 \ VC`.*
 
-*Proof.* `H_10` is Lemma 2.1. `C3neq` (count-3 non-equilateral: three `C`'s with gaps `m,2m,3m`, not all equal) gives `SUPERLIN`. `H_R1`: `A^8` has the three non-loop out-edges `A^8C`, so `R1mult` fails; this also excludes `H_V` (which needs `R1`). `H_ACAG^bal`: `G`-count `0 < ceil(L/8)`. `A_dag`: gaps `>= 9` give no unique `9`-mer (each junction type occurs `3` times, `A^9` occurs `L-27 >= 3` times), and for `L > 4^9` the class is empty. `NP1-home`: a word in the total-1 class has a divisor period `p | L`, `p <= sqrt(L/ln L)`, and is within total defect `1` of a `p`-periodic word, so `D_p(S) <= 2`; but `D_p(S) = 6 - 2N_pair(p) >= 4` for every divisor `p` with `5p^2 < L` (verifier [I]), and `p <= sqrt(L/lnL)` implies `5p^2 < L` because `ln L > 5` (verifier [F]). `[]`
+*Proof.* `H_10` is Lemma 2.1. `C3neq` (count-3 non-equilateral: three `C`'s with gaps `m,2m,3m`, not all equal) gives `SUPERLIN` (under the reading `(I-C3)`, as in [x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md)). `H_R1`: `A^8` has the three non-loop out-edges `A^8C`, so `R1mult` fails; this also excludes `H_V` (which needs `R1`). `H_ACAG^bal`: `G`-count `0 < ceil(L/8)`. `A_dag`: gaps `>= 9` give no unique `9`-mer (each junction type occurs `3` times, `A^9` occurs `L-27 >= 3` times), and for `L > 4^9` the class is empty. `NP1-home`: a word in the total-1 class has a divisor period `p | L`, `p <= sqrt(L/ln L)`, and is within total defect `1` of a `p`-periodic word, so `D_p(S) <= 2` (a single defect changes at most the two period constraints at `x = j` and `x = j - p`); but for every divisor `p` with `5p^2 < L` we have `p < m` (if `p >= m` then `5m^2 <= 5p^2 < 6m`, i.e. `5m < 6`, impossible for `m >= 2`), hence `p` is not a multiple of `m` mod `6m` and `N_pair(p) = 0`, so `D_p(S) = 6 - 2N_pair(p) = 6 >= 4` (verifier [I] checks the divisor cases at `m = 67..300`); and `p <= sqrt(L/lnL)` implies `5p^2 < L` because `ln L > 5` (verifier [F]). `[]`
+
+*Reading used (F-5).* The `SUPERLIN` step uses the reading `(I-C3)`
+(`C3neq` = count-3 non-equilateral), as in the import table of the repaired
+[x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md); `SUPERLIN`'s
+component definitions are not spelled out in the audited sources. Without the
+reading the pair is still in `H_10 \ (COVER_anchor u A_dag u H_R1)` and hence in
+one of the two open pieces `(RES \ H_R1)` or the middle one; the specific
+middle-piece claim needs the reading.
 
 *The `NP1-home` step uses the reading of the class recorded in
 [x10-decoder-506.md](x10-decoder-506.md) Section 2 (imported audited definition
@@ -468,7 +516,8 @@ at its scope) and the elementary consequence `D_p <= 2` of total defect `1`
 proved here.*
 
 **Relation to prior X10' notes.**
-[x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md) (unaudited)
+[x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md) (repaired and
+independently audited, `1cb7e820`)
 introduced this mirror family, proved `q_{rev S} = q_S o rev`, the `L/2` mirror
 depth (equal `k`-window multisets for `k <= L/2`) and exhibited the separating
 ordered statistic. This note keeps the same pair but proves the two interface
@@ -500,12 +549,14 @@ gap multiset per `L`), not all triples (Section 9).
   [x10-decoder-506.md](x10-decoder-506.md) Section 5). Not claimed.
 - **The family is inside a statistic-blind pair.** `D(S_m) = D(T_m)`
   (Lemma 2.3), and `k`-window multisets agree for `k <= L/2`
-  ([x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md) Theorem B2,
-  unaudited context). The decoder above is therefore necessarily long-range
+  ([x10-wholeread-decoder-506.md](x10-wholeread-decoder-506.md) Theorem B item 3,
+  Theorem B2 in Section 4.3, independently audited context). The decoder
+  above is therefore necessarily long-range
   and ordered; it cannot be a `k`-mer-spectrum decoder for `k <= L/2`.
 - **Failed approaches recorded.** (i) Reversal-invariant lag statistics: blind
   on `(S_m, T_m)` by the reversal identity (Theorem A of the wholeread note;
-  Theorem O of [x10-superlin-506.md](x10-superlin-506.md)). (ii) Exact `k`-mer
+  Theorem O of [x10-superlin-506.md](x10-superlin-506.md) in its
+  reversal-invariant lag scope, `L = 402` context). (ii) Exact `k`-mer
   spectra for `k <= L/2`: equal on the pair (the same note). (iii) A pure
   background threshold `F_g >= n/2`: the false-`C` background `L y0^3 =
   L/216000` grows with `L`, so the absolute threshold is replaced by the
@@ -521,20 +572,22 @@ gap multiset per `L`), not all triples (Section 9).
 
 `python3 docs/research/verify_506_x10_asym_decoder.py` (standard library and
 `fractions.Fraction` only; exact integer/Fraction arithmetic; no randomness; no
-floating point; about ten seconds). It checks:
+floating point; about fifteen seconds). It checks:
 
 - [A] channel algebra: rows sum to `1`, symmetry, `K M = I` with
   `M = 59/56` on the diagonal and `-1/56` off it, `lambda = 14/15`.
 - [B] the mirror family for `m = 67, 68, 100, 200`: primitivity, distinct
   rotation classes, three `C`'s, gap multiset `{m,2m,3m}`, distinct gaps,
   different gap cycles, gaps `>= 9`, equal `9`-mer spectra equal to the closed
-  form `D_3(L)`, `C3neq`.
+  form `D_3(L)`, `C3neq`; and the `m >= 9` threshold (`m = 3, 4, 8` fail,
+  `m = 9` holds).
 - [C] exact means `E[F_g]` under both truths and both candidates: the closed
   form of Lemma 4.1 equals the direct model sum, and
   `E[F_S] - E[F_T] = 2744/3375`, `E[F_T] <= 1/10` at the checked instances (and
   symmetrically).
-- [D] the variance constant `3((19/20)^6 - (1/60)^6) <= 500`, the exponent
-  coefficient `9/400060`, and the Bernstein arithmetic
+- [D] the exact variance constant
+  `3((19/20)^6 - (1/60)^6) = 2143527953/972000000 = 2.205275... > 11/5` and
+  `<= 500`, the exponent coefficient `9/400060`, and the Bernstein arithmetic
   `(400/178)(u+lnL) >= (u+2) ln 2` for `u >= 3`, `ln L >= 5`.
 - [E] for all gap triples at `L = 30, 60, 120, 402` and all six cyclic orders
   `g` (with `g'` the swap): `N_3(g) = 0` whenever `g` is not a rotation of `S`,
@@ -548,7 +601,13 @@ floating point; about ten seconds). It checks:
 - [H] for binary words of length `2..9`: the `L`-window multiset determines the
   rotation class, and every primitive word has a singleton fibre up to rotation.
 - [I] `R1mult` fails at `A^8` (multiplicity `3`), no unique `9`-mer, `A^9` count
-  `L-27`, `G`-count `0`, and `D_p >= 4` for every divisor `p` with `5p^2 < L`.
+  `L-27`, `G`-count `0`, and `D_p >= 4` for every divisor `p` with `5p^2 < L`
+  (the instances `m = 67, 100`, plus the general divisor cases `m = 67..300`
+  and the inequality `5p^2 < 6m` with `p >= m` impossible).
+- [J] the repaired finite claims: the Lemma 5.1 counterexample `S = C^L`
+  (F-2), the literal gaps `(1,1,L-2)` of `A^{L-3}C^3` and the Lemma 7.1
+  instance at `L = 30` (F-3), the exact `ln L` gate (F-9), and the payload
+  length cap (F-10).
 
 Recorded output 2026-12-13:
 
@@ -610,6 +669,10 @@ Recorded output 2026-12-13:
 [ok] [B] m=200: D(S_m) = D(T_m) (9-mer spectrum equal)
 [ok] [B] m=200: D = A^9 x (L-27) plus 9 junction types x 3
 [ok] [B] m=200: count-3 non-equilateral (C3neq)
+[ok] [B] m=3: min gap = m = 3 < 9 and D(S_m) != D_3(L) (m >= 3 is not enough)
+[ok] [B] m=4: min gap = m = 4 < 9 and D(S_m) != D_3(L) (m >= 3 is not enough)
+[ok] [B] m=8: min gap = m = 8 < 9 and D(S_m) != D_3(L) (m >= 3 is not enough)
+[ok] [B] m=9: D(S_m) = D(T_m) = D_3(L) (the correct threshold)
 [ok] [C] m=67 truth S: closed form for E[F_S] matches the model sum
 [ok] [C] m=67 truth S: closed form for E[F_T] matches the model sum
 [ok] [C] m=67 truth S: E[F_S] - E[F_T] = 2744/3375 >= 7/10
@@ -626,6 +689,7 @@ Recorded output 2026-12-13:
 [ok] [C] m=100 truth T: closed form for E[F_T] matches the model sum
 [ok] [C] m=100 truth T: E[F_T] - E[F_S] = 2744/3375 >= 7/10
 [ok] [C] m=100 truth T: E[F_S] = 853/13500 <= 1/10
+[ok] [D] the sharp variance constant is 2143527953/972000000 = 2.205275... > 11/5 = 2.2 (F-4)
 [ok] [D] Var(F) <= 3((19/20)^6 - (1/60)^6) L <= 500 L (exact Fraction)
 [ok] [D] exponent coefficient = 9/400060 per (n/L)
 [ok] [D] 400/178 <= coef*C (the note's exponent form)
@@ -683,8 +747,20 @@ Recorded output 2026-12-13:
 [ok] [I] m=100 T: A^9 count L-27
 [ok] [I] m=100 T: G-count 0 (not H_ACAG^bal)
 [ok] [I] m=100 T: D_p >= 6 >= 4 for every divisor p with 5p^2 < L (not NP1-home)
-OK: all x10-asym checks passed (130 checks)
-`````````
+[ok] [I] m=67..300: all 1501 divisor cases with 5p^2 < L have p < m and N_pair(p) = 0 (D_p = 6)
+[ok] [I] 5p^2 < 6m with p >= m is impossible for every m in 2..10000
+[ok] [J] L=402, S=C^L: E[F^2] = 3806012890917/32000000 > L^2/60^6 + 3(x0^6-y0^6)L = 1148930987297/1296000000 (F-2)
+[ok] [J] literal A^{L-3}C^3 at L=30 has gaps 1, 1, L-2 (not all >= 9) (F-3)
+[ok] [J] L=30: D(S) = D(g) iff every gap >= 9 (100 words, no other 3-C word) (F-3)
+[ok] [J] L=402: ceil(10^5 L ln L) = 241057374 determined by certified bounds (F-9)
+[ok] [J] L=600: ceil(10^5 L ln L) = 383815780 determined by certified bounds (F-9)
+[ok] [J] L=1200: ceil(10^5 L ln L) = 850809221 determined by certified bounds (F-9)
+[ok] [J] L=2: 3 entries >= 1 sum to more than L (the O(1) length cap is sound) (F-10)
+[ok] [J] L=3: 4 entries >= 1 sum to more than L (the O(1) length cap is sound) (F-10)
+[ok] [J] L=9: 10 entries >= 1 sum to more than L (the O(1) length cap is sound) (F-10)
+[ok] [J] L=402: 403 entries >= 1 sum to more than L (the O(1) length cap is sound) (F-10)
+OK: all x10-asym checks passed (147 checks)
+```
 
 The computations are evidence for the listed instances and exact constant
 identities; the all-parameter statements are the lemmas and theorems of
@@ -708,27 +784,33 @@ Sections 2-7.
   spectrum-blind (`D(S_m) = D(T_m)`), so the ordered statistic is essential.
   Goal A is not achieved: candidate generation for the full
   `A^{L-3}C^3` class (or a whole piece) is the precise remaining gap. No
-  general lower bound, no milestone completion.
+  general lower bound, no milestone completion. The independent audit at
+  `ef0e451b` is PASS with repairs F-1 to F-11 and both main theorems stand;
+  this branch applies every repair.
 - **Epistemic class.** Analytical research note with exact finite
   verification. Lemmas 2.1, 2.2, 2.3, 3.1, 3.2, 4.1, 4.2, 5.1, 5.2, 7.1,
   Theorem 6.1, Theorem 7.2, Corollary 4.3 and Proposition 8.1 are proved here
   from the labelled audited imports of Section 1. Finite checks are exact
-  computations, evidence only. Not independently audited. No Lean result.
+  computations, evidence only. Independently audited (PASS with repairs
+  F-1 to F-11; an analytical audit, not a kernel check). No Lean result.
 - **Assumptions.** The #506 scope lock; exactly `eps = 1/20`; the `B = L`
   slice for `(P-sound)`; primitive circular singleton-fibre truths; `n` iid
   uniform-start oriented reads; `N*`, Definition P and V as in composition3;
   imported audited statements at their audited scopes only.
 - **Evidence.** Proofs in Sections 2-7; verifier output in Section 10
-  (blocks [A]-[I]: 130 exact checks); sources in Section 1.
+  (blocks [A]-[J]: 147 exact checks); sources in Section 1.
 - **Failed approaches.** Reversal-invariant lag statistics (blind on the
   pair); exact `k`-mer spectra for `k <= L/2` (equal on the pair); an absolute
   background threshold on `F_g` (the false-`C` background grows with `L`;
   replaced by the pairwise comparison `Z`); the consecutive-`C` gap histogram
   and the all-pairs `C`-`C` histogram as candidate generators (chopping at
-  `O(nL)`, resp. `O(nL^2)` cost; Section 9).
-- **Recommended next packet.** (i) Independent audit of this note (the mean
-  formula, the second-moment constant, the Bernstein application and the
-  verifier block [E] enumeration). (ii) Candidate generation for all
+  `O(nL)`, resp. `O(nL^2)` cost; Section 9). The audit also refutes the
+  readings `m >= 3` for Lemma 2.3, Lemma 5.1 without the `C`-count hypothesis
+  (`S = C^L`), the literal word `A^{L-3}C^3` in Lemma 7.1, and the strict
+  variance constant `2.2 L` (the sharp value is `2.205275...`).
+- **Recommended next packet.** (i) Re-audit of the two repaired statements
+  (Lemma 5.1 with the `<= 3` `C` hypothesis, Lemma 7.1 restated) and of the
+  updated citations. (ii) Candidate generation for all
   `A^{L-3}C^3`: an `O(nL)` procedure that finds the gap triple, by beating
   obstacle (i) (a chopping-robust statistic computable in `O(L)` per read) or
   obstacle (ii) (an `O(nL)` all-pairs `C`-`C` distance histogram, e.g. via a
@@ -737,8 +819,9 @@ Sections 2-7.
   (iii) The same branch/verifier template for other low-complexity families
   (e.g. `A^{L-s}C^s`) and the `NP1-home \ VC` piece. (iv) Full `(P-sound)` at
   `B > L` via a length guard.
-- **Branch and commit.** Branch `research/506-s50-x10asym-20261213`, based on
-  `origin/optimal-noisy` at `43f4c811` with `origin/research/506-s50-x10whole-20261213`
-  (`c7d88ec3`, unaudited) merged first (signed merge commit). This note and
-  `verify_506_x10_asym_decoder.py` are the only files added by the packet;
-  signed commits; no merge into `main`; no GitHub post.
+- **Branch and commit.** Repair branch `research/506-s50-asymfix-20261213`,
+  based on `origin/research/506-s50-x10asym-20261213` (`b671d9dc`) with
+  `origin/optimal-noisy` (`1cb7e820`) merged first (signed merge commit); the
+  audit repaired here is `x10-asym-decoder-audit-506.md` at `ef0e451b`. This
+  note and `verify_506_x10_asym_decoder.py` are the files changed by the
+  packet; signed commits; no merge into `main`; no GitHub post.

@@ -85,6 +85,10 @@ def mirror_family(m):
     return L, S, T
 
 
+def divs_of(L):
+    return [p for p in range(1, L + 1) if L % p == 0]
+
+
 # --------------------------------------------------------------------------
 # [A] channel algebra
 # --------------------------------------------------------------------------
@@ -137,6 +141,20 @@ def block_B():
            f"[B] m={m}: D = A^9 x (L-27) plus 9 junction types x 3")
         # C3neq: count-3 non-equilateral
         ok(len(set(gs)) != 1, f"[B] m={m}: count-3 non-equilateral (C3neq)")
+    # F-1: the closed form needs every gap >= 9, i.e. m >= 9, not m >= 3.
+    for m in (3, 4, 8):
+        L, S, _ = mirror_family(m)
+        expect = {"A" * 9: L - 27}
+        for j in range(9):
+            expect["A" * j + "C" + "A" * (8 - j)] = 3
+        ok(min(gaps_of(S)) == m < 9 and spectrum(S, 9) != expect,
+           f"[B] m={m}: min gap = m = {m} < 9 and D(S_m) != D_3(L) (m >= 3 is not enough)")
+    L, S, T = mirror_family(9)
+    expect = {"A" * 9: L - 27}
+    for j in range(9):
+        expect["A" * j + "C" + "A" * (8 - j)] = 3
+    ok(spectrum(S, 9) == spectrum(T, 9) == expect,
+       "[B] m=9: D(S_m) = D(T_m) = D_3(L) (the correct threshold)")
 
 
 # --------------------------------------------------------------------------
@@ -228,7 +246,10 @@ def block_C():
 # --------------------------------------------------------------------------
 
 def block_D():
-    ok(3 * (Fraction(19, 20) ** 6 - Fraction(1, 60) ** 6) <= 500,
+    sharp = 3 * (Fraction(19, 20) ** 6 - Fraction(1, 60) ** 6)
+    ok(sharp == Fraction(2143527953, 972000000) and sharp > Fraction(11, 5),
+       f"[D] the sharp variance constant is {sharp} = 2.205275... > 11/5 = 2.2 (F-4)")
+    ok(sharp <= 500,
        "[D] Var(F) <= 3((19/20)^6 - (1/60)^6) L <= 500 L (exact Fraction)")
     # sigma^2 <= 4 * 500 L = 2000 L; M <= 3 L; delta = 3/10
     delta = Fraction(3, 10)
@@ -420,6 +441,121 @@ def block_I():
                         for p in divs if 5 * p * p < L)
             ok(worst >= 4,
                f"[I] m={m} {name}: D_p >= {worst} >= 4 for every divisor p with 5p^2 < L (not NP1-home)")
+    # F-6: the general p < m argument, not only the instances m = 67, 100.
+    cases = 0
+    for m in range(67, 301):
+        L = 6 * m
+        for p in divs_of(L):
+            if 5 * p * p >= L:
+                continue
+            cases += 1
+            if p >= m:
+                raise SystemExit(f"FAIL: [I] p = {p} >= m = {m} under 5p^2 < L")
+            for w in (word_from_c_positions(L, [0, m, 4 * m]),
+                      word_from_c_positions(L, [2 * m, 3 * m, 5 * m])):
+                if sum(1 for c in cpos(w) if (c + p) % L in cpos(w)) != 0:
+                    raise SystemExit(f"FAIL: [I] N_pair(p) != 0 at m = {m}, p = {p}")
+    ok(cases > 0,
+       f"[I] m=67..300: all {cases} divisor cases with 5p^2 < L have p < m and N_pair(p) = 0 (D_p = 6)")
+    # p ranges over 1..m, so p >= m forces p = m: 5m^2 < 6m is false for m >= 2.
+    ok(not any(5 * m * m < 6 * m for m in range(2, 10001)),
+       "[I] 5p^2 < 6m with p >= m is impossible for every m in 2..10000")
+
+# --------------------------------------------------------------------------
+# [J] the repaired finite claims (F-2, F-3, F-9, F-10)
+# --------------------------------------------------------------------------
+
+def mean_F2_constant_truth(L, u, v):
+    """Exact E[F_g^2] for the constant truth a^L (any letter a), one read.
+
+    q(y) = prod_i K(a, y_i) and F_g(y) = #{x : y_x = y_{x+u} = y_{x+v} = a},
+    so E[F^2] = L * sum_d x0^{|{0,u,v} u {d,d+u,d+v}|} by translation symmetry.
+    """
+    total = Fraction(0)
+    for d in range(L):
+        pts = {0, u % L, v % L} | {d % L, (d + u) % L, (d + v) % L}
+        total += Fraction(19, 20) ** len(pts)
+    return L * total
+
+
+def ln_bounds(L, terms=60):
+    """Certified rational bounds lo <= ln L <= hi by the atanh series.
+
+    ln L = k ln 2 + ln x with x = L / 2^k in [1, 2), so both atanh arguments
+    are at most 1/3 and the tails are tiny at a fixed term count.
+    """
+    k = L.bit_length() - 1
+    x = Fraction(L, 2 ** k)
+    r = (x - 1) / (x + 1)
+    partial = Fraction(0)
+    for j in range(terms):
+        partial += 2 * Fraction(1, 2 * j + 1) * r ** (2 * j + 1)
+    tail = 2 * r ** (2 * terms + 1) / (2 * terms + 1) / (1 - r * r)
+    s = Fraction(1, 3)
+    p2 = Fraction(0)
+    for j in range(terms):
+        p2 += 2 * Fraction(1, 2 * j + 1) * s ** (2 * j + 1)
+    t2 = 2 * s ** (2 * terms + 1) / (2 * terms + 1) / (1 - s * s)
+    return k * p2 + partial, k * (p2 + t2) + partial + tail
+
+
+def ceil_1e5_L_lnL(L):
+    """Exact ceil(10^5 L ln L) from certified bounds (F-9).
+
+    ln L is irrational for L >= 2, so the ceiling is determined once the
+    floor of the two bounds agrees; the loop refines until then.
+    """
+    terms = 40
+    while True:
+        lo, hi = ln_bounds(L, terms)
+        tlo, thi = 10 ** 5 * L * lo, 10 ** 5 * L * hi
+        if tlo.numerator // tlo.denominator == thi.numerator // thi.denominator:
+            c = tlo.numerator // tlo.denominator + 1
+            if not (c - 1 <= tlo and thi < c):
+                raise SystemExit(f"FAIL: [J] ceil not bracketed at L = {L}")
+            return c, tlo, thi
+        terms *= 2
+
+
+def block_J():
+    # F-2: Lemma 5.1 is false without the bound on the number of C's.
+    L = 402
+    exact = mean_F2_constant_truth(L, 1, 2)
+    claimed = Fraction(L * L, 60 ** 6) + 3 * (X0 ** 6 - Y0 ** 6) * L
+    ok(exact > claimed,
+       f"[J] L={L}, S=C^L: E[F^2] = {exact} > L^2/60^6 + 3(x0^6-y0^6)L = {claimed} (F-2)")
+    # F-3: the literal word has unsatisfiable gaps; the lemma instance at L=30.
+    L = 30
+    g = "A" * (L - 3) + "C" * 3
+    ok(sorted(gaps_of(g)) == [1, 1, L - 2],
+       f"[J] literal A^{{L-3}}C^3 at L={L} has gaps 1, 1, L-2 (not all >= 9) (F-3)")
+    g = word_from_c_positions(L, [0, 9, 19])
+    Dg = spectrum(g, 9)
+    matches = 0
+    isolated = 0
+    bad = 0
+    for i in range(L):
+        for j in range(i + 1, L):
+            for k in range(j + 1, L):
+                S = word_from_c_positions(L, [i, j, k])
+                is_iso = min(gaps_of(S)) >= 9
+                isolated += is_iso
+                hit = spectrum(S, 9) == Dg
+                matches += hit
+                bad += hit != is_iso
+    ok(bad == 0 and matches == isolated == 100,
+       f"[J] L=30: D(S) = D(g) iff every gap >= 9 ({matches} words, no other 3-C word) (F-3)")
+    # F-9: the exact ln L gate.
+    for L in (402, 600, 1200):
+        c, tlo, thi = ceil_1e5_L_lnL(L)
+        ok(c - 1 <= tlo and thi < c,
+           f"[J] L={L}: ceil(10^5 L ln L) = {c} determined by certified bounds (F-9)")
+    # F-10: more than L entries with entries >= 1 have sum > L.
+    for L in (2, 3, 9, 402):
+        entries = [1] * (L + 1)
+        ok(len(entries) > L and sum(entries) > L,
+           f"[J] L={L}: {L + 1} entries >= 1 sum to more than L (the O(1) length cap is sound) (F-10)")
+
 
 def main():
     block_A()
@@ -431,6 +567,7 @@ def main():
     block_G()
     block_H()
     block_I()
+    block_J()
     print(f"OK: all x10-asym checks passed ({CHECKS} checks)")
 
 
