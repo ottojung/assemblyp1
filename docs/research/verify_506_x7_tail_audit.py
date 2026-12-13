@@ -218,7 +218,7 @@ def ring_abstract(L, B, W, m):
                 h=h, m=m, occ=occ, bvert=bvert)
 
 
-def ring_structure(d, label):
+def ring_structure(d, label, report=True):
     """Check the Lemma 7.1 hypotheses structurally on the window multiset."""
     cnt, L = d["cnt"], len(d["bwin"][0])
     h = d["h"]
@@ -297,8 +297,10 @@ def ring_structure(d, label):
     ok &= len(light) > 0
     # total count
     ok &= sum(cnt.values()) == h
-    check(ok, f"{label}: Lemma 7.1 ring hypotheses hold structurally "
-             f"(J={ncycles}, light edges={len(light)}, h has {len(str(h))} digits)")
+    if report:
+        check(ok, f"{label}: Lemma 7.1 ring hypotheses hold structurally "
+                 f"(J={ncycles}, light edges={len(light)}, h has {len(str(h))} digits)")
+    return ok
 
 
 def check_family_formula(seed_L, seed_B, seed_W, seed_m, label):
@@ -553,6 +555,18 @@ for U in range(3, 20):
                         if H != h and abs(Fraction(dd, H) - mean_h) <= tol:
                             sep_ok = False
 check(sep_ok, "[H] every other candidate mean is more than d*Delta/(2U^2) away (U<20, d<8)")
+
+# ---------------------------------------------------------------------------
+# [I] the all-L T-family claim: ring structure at scaled lengths
+# ---------------------------------------------------------------------------
+print("== [I] T-family ring at scaled lengths ==")
+scaled_ok = True
+for Ls in list(range(6, 40)) + [100, 200]:
+    Bs = [0] * (Ls - 2) + [1] + [0] * (Ls - 1) + [2]
+    Ws = [3] * (Ls - 1)
+    scaled_ok &= ring_structure(ring_abstract(Ls, Bs, Ws, 8), "", report=False)
+check(scaled_ok, "[I] T-family ring hypotheses hold for every L in 6..39,100,200 "
+                 "(scaled mechanism; L=400 checked exactly in [D])")
 
 print()
 if FAILURES:
