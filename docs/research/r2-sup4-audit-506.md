@@ -460,7 +460,7 @@ verifier's Block B analogue.
   this reading and supersede sup4's obstruction conclusions, not its
   formal statements.
 * **Epistemic class.** Independent audit: exact counterexamples and exact
-  arithmetic (verifier, 159 checks) plus analytic proof sketches for the
+  arithmetic (verifier, 153 checks) plus analytic proof sketches for the
   universal repairs (`p0 < 1/2`); no Lean, no lower bound, no milestone
   completion.
 * **Assumptions.** The `#506` scope lock; exactly `epsilon = 1/20`;
