@@ -3,7 +3,9 @@
 Status: **research note, proved here modulo the labelled audited imports of
 Section 1 (the `T_16` membership of the subfamily `F_m` is modulo the
 recorded `REFL` reading, exactly as for the four-marker family in the
-audited record); unaudited; not Lean-checked.** Session 50, 2026-12-13,
+audited record); independently audited in
+[x10-circuit-likelihood-audit-506.md](x10-circuit-likelihood-audit-506.md)
+(PASS with repairs R-1--R-7, applied here); not Lean-checked.** Session 50, 2026-12-13,
 branch `research/506-s50-x10circ-20261213`, based on `origin/optimal-noisy`
 at `8deb939c` (merge 144: [x10-remainder-506.md](x10-remainder-506.md) and
 its audit, PASS with repairs R-1--R-4). This packet follows the remainder
@@ -138,8 +140,9 @@ remainder at `B = L` and its slice `(P-sound)`.
 The recorded readings (remainder note Section 1.1, audit repair R-3):
 no definition of `REFL`, `C2odd` or `C3neq` is proved in the repository;
 exclusion of `F_m` words from `SUPERLIN` uses the recorded readings
-(counts in `{1}`, `{2}`, `{3}` respectively; `F_m` counts are
-`11m-4, 4, 0, 0`, none in `{1,2,3}`). Theorem CL's use of
+(`C2odd` a count-`2` letter, `C3neq` a count-`3` letter, `REFL` a
+three-marker letter; `F_m` counts are `11m-4, 4, 0, 0`, none in
+`{1,2,3}`). Theorem CL's use of
 `F_m subset T_16` is modulo this reading, exactly as the audited
 four-marker membership is. Theorems P-hit and U-hit do not depend on
 any reading (`S_P` is in `NP1-home` outright; `S_U` is in `SING`
@@ -147,9 +150,11 @@ outright).
 
 ## 2. The family `CL`: read-dependent order, circuit list, likelihood
 
-**Definition (family `CL`).** Fix integers `u >= 3` (the branch exponent)
-and constants `C, T_0 >= 1`. A branch is in `CL(C,T_0)` if, on input
-`(n,L,Y_1..Y_n)` (it knows neither `h` nor `B`; coins `omega` are
+**Definition (family `CL`).** Fix an integer `u >= 3` (the exponent at
+which the branch is run; Definition P quantifies over every `u >= 3`, so
+the obligation holds at each, and the proof of Theorem CL instantiates
+`u = 3`) and constants `C, T_0 >= 1`. A branch is in `CL(C,T_0)` if, on
+input `(n,L,Y_1..Y_n)` (it knows neither `h` nor `B`; coins `omega` are
 independent of the reads and of the truth), it proceeds as follows.
 
 1. **Order selection.** It computes a realised order
@@ -244,9 +249,18 @@ lies in `T_16`.*
 Not in `A_dag`: every 9-window is `A^9` (count `> 1`) or
 `A^j C A^{8-j}` (count exactly `4`, one per `C`, since runs are
 `>= 181 >= 8`); there is no unique 9-mer, while `A_dag` requires one.
-Not in `H_R1`, hence not in `H_V` (whose definition contains `R1` at
-`L >= 100`): in `G_9` the vertex `A^8` has the non-loop out-edge
-`A^8 C` with multiplicity `4 > 1`, so `R1mult` fails. Not in
+Not in `H_R1`: in `G_9` the vertex `A^8` has the non-loop out-edge
+`A^8 C` with multiplicity `4 > 1`, so `R1mult` fails. Not in `H_V`
+either: `H_V` contains `(H)` at `L >= 100`, and `(H)` fails, because
+`W_1(S) >= (11m-4) - 4k_a > L/10` (each run `r_i` contributes at
+least `r_i-k_a` positions with `H_{k_a}(x,1) = 0`, and
+`k_a = ceil(ln L) <= 11m/10` by the `ln y <= y/10-1` bound of the
+remainder note's Theorem C2 repair; then
+`11m-4-44m/10 = 33m/5-4 > 11m/10` for `m >= 1`). Note that the
+`R1` conjunct of `H_V` is the distinct-edge reading of
+[full-read-dispatch-506.md](full-read-dispatch-506.md), which `F_m`
+in fact satisfies (every `8`-mer of the support has at most one non-loop
+out-edge), so the multiplicity failure alone would not exclude `H_V`. Not in
 `H_ACAG^bal`: its `C`-block has length `ceil(L/8) >= 251` whereas
 every `C`-run here has length `1`. Not in `NP1-home`: if
 `S_x = V_{x mod p}` off at most one position with `p | L`, `2p <= L`,
@@ -287,9 +301,11 @@ subtracting gives the bound. The final inequality is
 Consequently, for `16 <= k <= m` and `S in F_m`, every class in `F_m`
 spells an Eulerian circuit of the single graph `G_k(D^{(k)})`, these
 classes are distinct, and `Phi_k(S) >= |F_m| >= 2` (each primitive
-class contributes `1` to the BEST sum (I-EUL); other circuits
-contribute positively). In particular `S notin E_k`, and
-`F_m subset T_16 \ E_16` (at `k = 16`).
+class contributes `1` to the BEST sum (I-EUL); other circuits contribute
+positively). In particular `S notin E_k`, and
+`F_m subset T_16 \ E_16` (at `k = 16`). The matching upper bound is
+immediate, `|F_m| <= C(7m+3,3) = O(m^3)` (each class has at least one
+linear representative), so `|F_m| = Theta(L^3)`.
 
 ## 4. Theorem CL: the obstruction
 
@@ -393,11 +409,12 @@ proof above. Either way the family fails; the two horns are the
 Theorem CL rules out exactly the family `CL` of Section 2. It does
 **not** rule out, and no claim is made about:
 
-1. graph estimators other than tensor inversion (e.g. empirical
-   noisy-frequency thresholding, consensus/alignment stitching of a
-   de Bruijn graph, or any estimator whose certificate is not the
-   realised-order gate `C_B(k) L (ln2)(u+1)` with exact `D_k`
-   recovery);
+1. estimators whose certificate is not the realised-order gate
+   `C_B(k) L (ln2)(u+1)` (e.g. empirical noisy-frequency thresholding,
+   consensus/alignment stitching of a de Bruijn graph, or any estimator
+   whose `Dhat_k` is not certified at that gate); the proof of Theorem CL
+   uses the gate stipulation and the canonical list form, not tensor
+   inversion itself, so a non-tensor estimator keeping both is covered;
 2. circuit search guided by the reads (likelihood-guided beam/branch
    search, dynamic programming over circuits, or any enumeration
    order depending on the reads beyond `Dhat_k`) — the canonical-order
@@ -440,9 +457,10 @@ from the period-22 word in exactly the one position `0`, where
   `S_P` is primitive (divisor check, verifier [G]).
 * `S_P` is not in `A`: `R1mult` fails in `G_9` at the vertex
   `CGTACGTA` (non-loop out-multiplicity `1600 > 1`), so not in
-  `H_R1` and not in `H_V` (which contains `R1` at `L >= 100`);
-  `S_P` has exactly 8 unique cyclic 9-mers, each of anchor weight
-  `> 1/20` (minimum `3351812481422977/503884800000000`, verifier
+  `H_R1`; the distinct-edge `R1` conjunct of `H_V` fails too, at the
+  vertex `GTACGTAC` (two distinct non-loop out-edges), so not in `H_V`
+  at `L >= 100`; `S_P` has exactly 8 unique cyclic 9-mers, each of anchor
+  weight `> 1/20` (minimum `3351812481422977/503884800000000`, verifier
   [G]), so not in `A_dag`; its cyclic letter-run count exceeds 4
   (verifier [G]), whereas `H_ACAG^bal` words have at most 4 cyclic
   runs, so not in `H_ACAG^bal`.
@@ -475,10 +493,11 @@ counts: `A:1997, C:4, T:1, G:0`.
   largest letter count, summed over classes; this is stronger than
   restricting to `p <= H_max`).
 * Not in `A`: `R1mult` fails (maximum non-loop out-multiplicity 5,
-  verifier [U]), so not `H_R1`/`H_V`; the 9 unique 9-mers (the
-  windows containing `T`) have minimum anchor weight
-  `1177/36 > 1/20`, so not `A_dag`; every `C`-run has length 1
-  `< ceil(2002/8) = 251`, so not `H_ACAG^bal`.
+  verifier [U]), so not `H_R1`; the distinct-edge `R1` conjunct of
+  `H_V` fails too (two distinct non-loop out-edges at `A^8`), so not
+  `H_V`; the 9 unique 9-mers (the windows containing `T`) have minimum
+  anchor weight `1177/36 > 1/20`, so not `A_dag`; every `C`-run has
+  length 1 `< ceil(2002/8) = 251`, so not `H_ACAG^bal`.
 * `k* >= 16`: the 15-windows repeat (verifier [U]).
 * `S_U notin E_16`: at the vertex `C A^14` (occurrences at the four
   `C` positions), swapping the first two excursions in the rotation
@@ -647,11 +666,14 @@ all checks passed (22 recorded checks)
   recorded `REFL`/`C2odd`/`C3neq` readings, as in the audited record.
   Theorem CL's home-class contradiction therefore inherits that
   caveat; Theorems P-hit/U-hit do not.
-* **Unaudited.** This note and its verifier have no independent
-  audit. The swap-test implementation is validated against BEST on
-  2,898 small cases (verifier [B]); the `L = 8800` and `L = 2002`
-  witness checks and the `Phi_16` value at `m = 182` are finite
-  computations on literals, not kernel-checked.
+* **Audited, not re-audited after these repairs.** The independent audit
+  [x10-circuit-likelihood-audit-506.md](x10-circuit-likelihood-audit-506.md)
+  (PASS with repairs R-1--R-7, applied here) recomputed every finite value
+  with its own code; the repaired version is not re-audited. The
+  swap-test implementation is validated against BEST on 2,898 small
+  cases (verifier [B]); the `L = 8800` and `L = 2002` witness checks and
+  the `Phi_16` value at `m = 182` are finite computations on literals,
+  not kernel-checked.
 * Exactly `eps = 1/20`; no Lean, no manuscript change, no milestone
   completion, no general lower bound.
 
@@ -695,9 +717,11 @@ all checks passed (22 recorded checks)
   P-hit/U-hit, the census, the `Phi` values, the swap witnesses and
   the anchor weights are verified finite evidence (exact verifier
   [A]-[U], 22 recorded checks); the `L = 19, 20` census rows and
-  `Phi_100` at `m = 16` are imported recorded finite evidence. Not
-  Lean-checked, unaudited. No milestone completion, no general lower
-  bound.
+  `Phi_100` at `m = 16` are imported recorded finite evidence.
+  Independently audited in
+  [x10-circuit-likelihood-audit-506.md](x10-circuit-likelihood-audit-506.md)
+  (PASS with repairs R-1--R-7, applied; not re-audited). Not
+  Lean-checked. No milestone completion, no general lower bound.
 - **Assumptions.** Exactly `eps = 1/20`; the packet's read model and
   scope lock; `h = L` for soundness (slice); the audited imports of
   Section 1.1; the recorded `REFL`/`C2odd`/`C3neq` readings only
