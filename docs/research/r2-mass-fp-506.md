@@ -272,14 +272,15 @@ the comparison is open with the recorded dense-split bound.
 **Theorem 4.1 (proved).** Let `S`, `T` be cyclic words of equal length `h`
 with `N_{k0}(S) = N_{k0}(T)`, `k0 <= h`. Let a statistic use finitely many
 positions `p_1 < ... < p_s` of a read, with extent
-`E = p_s - p_1 + 1`. If `E <= k0 - 1`, then the joint law of the letters at
+`E = p_s - p_1 + 1`. If `E <= k0`, then the joint law of the letters at
 those positions is the same for `S` and `T`. In particular, for two blocks
 at offsets `j1 < j2` with lengths `k1, k2` (`j2 + k2 <= L`), the extent is
 `j2 + k2 - j1`, and the statistic is blind whenever it is at most `L-1`
 (taking `k0 = L-1`).
 
-*Proof.* All used positions lie in `[p_1, p_1 + E]` with `E <= k0-1`, so
-the tuple is a function of the `k0`-mer starting at `p_1`. Summing over the
+*Proof.* All used positions lie in `[p_1, p_1 + k0 - 1]` because
+`E <= k0`, so the tuple is a function of the `k0`-mer starting at `p_1`.
+Summing over the
 uniform start gives a function of `N_{k0}`, which is equal for `S` and `T`;
 the noisy channel `K^{tensor s}` is applied coordinatewise. `[]`
 
