@@ -1,10 +1,17 @@
 # A shared `(P-sound)` self-check at 5% noise: what one length-blind check can and cannot discharge (#506, milestone 2, leaf O7)
 
 Status: **research note, new combination proof modulo named audited
-imports, not independently audited, no Lean**. Session 50, 2026-12-13,
-branch `research/506-s50-psound-20261213`, based on
+imports, independently audited
+([psound-selfcheck-audit-506.md](psound-selfcheck-audit-506.md)) with no
+FAIL; wording repairs R-1, R-2, R-3 and verifier-coverage repair R-4 are
+applied here (Section 10) and the repaired version is not re-audited; no
+Lean**. Session 50, 2026-12-13, branch
+`research/506-s50-psound-20261213`, based on
 `origin/research/506-s50-gapmap-20261213` at `902f9003` (which is based
-on `origin/optimal-noisy`). It addresses leaf O7 of
+on `origin/optimal-noisy`); repaired on branch
+`research/506-s50-psoundfix-20261213`, based on the audit branch
+`origin/research/506-s50-psoundaudit-20261213` at `19758859`, with
+`origin/optimal-noisy` merged in. It addresses leaf O7 of
 [m2-gap-map-506.md](m2-gap-map-506.md) §O7: one length-blind `O(nL)`
 certificate self-check discharging the `(P-sound)` halves of several
 branch obligations at once (entries E27, and the `(P-sound)` clauses of
@@ -40,7 +47,7 @@ for the listed instances only), **open**, **refuted**.
 | # | Item | Verdict |
 |---|---|---|
 | 1 | One length-blind two-sided self-check for *every* branch output, every `B >= L` | **OPEN**. Not proved here; the obstructions of §§5-6 are exactly what blocks it (cross-length composite separation, candidates of length `> L`). This note does not claim it. |
-| 2 | `Psi^sharp` (§2): a length-blind `O(nL)` check for length-`L` candidates, sound for every truth `|S| <= B`, complete on the 9-mer-rigid slice at `B = L` | **PROVED here** (Theorem 1, §3) modulo the audited imports of §2.2, with `C = 2^203` (integer exponent) / `2^206` (general `delta`). This discharges the `(P-sound)` half for any branch wrapped by it, and the `B = L` slice `(P-sound)` of gap map O5/E23 for length-`L` candidates; it does **not** discharge any branch's `(P-complete)` half outside the rigid slice. |
+| 2 | `Psi^sharp` (§2): a length-blind `O(nL)` check for length-`L` candidates, sound for every truth `|S| <= B`, complete on the 9-mer-rigid slice at `B = L` | **PROVED here** (Theorem 1, §3) modulo the audited imports of §2.2, with `C = 2^203` (integer exponent) / `2^206` (general `delta`). This discharges the `(P-sound)` half for any branch wrapped by it, and, for the `Psi^sharp`-wrapped branch, the `B = L` slice `(P-sound)` of gap map O5/E23 for length-`L` candidates (the wrapped `V` half alone already gives `C_0 = 2 x 10^12` there, stronger than `2^203`); it does **not** change O5/E23 for the unwrapped branch, and it does **not** discharge any branch's `(P-complete)` half outside the rigid slice. |
 | 3 | Candidate-only score test `s_g = log q_g`, even granting `(O3)` | **REFUTED** exactly (Proposition 2, §4; verifier block D). `(O3)` itself remains **OPEN** as an interface and is never assumed here; `Psi^sharp` bypasses it. |
 | 4 | `B`-scaled separation (`kappa L/B^4`) | same-length: **PROVED** at KL level with absolute `kappa = 2 lambda^2` (imported audited, §5). Cross-length: only `kappa = O(1/L)` or exponentially small in `k*` from the inventory; uniform `(US)` **OPEN**. A KL lower bound does not lower-bound Chernoff information; the balanced-second-moment conversion hypothesis is **not established** (imported audit). |
 | 5 | Spectrum agreement up to order 9 without rigidity | **REFUTED** (block pair, Proposition 3, §6; verifier block E; also audited Theorem B). |
@@ -254,10 +261,13 @@ return a verified pair only when `Psi^sharp_u` accepts the emitted
 general `delta`) for *every* truth `|S| <= B`, with no hypothesis on
 `out`. Its `(P-complete)` holds exactly on
 `{S : h = L, S R1 at width k_s, out returns a rotation of S with
-probability >= 1 - 2^-u}` (intersected with the scale). In particular
-the `B = L` slice `(P-sound)` (gap map O5/E23) is discharged for
-length-`L` candidates, and the `|S| > L` guard half (gap map E20) that
-`Psi_long` already supplies is retained.
+probability >= 1 - 2^-u}` (intersected with the scale). In particular,
+for the `Psi^sharp`-wrapped branch, the `B = L` slice `(P-sound)` (gap
+map O5/E23) is discharged for length-`L` candidates; for that wrapped
+reading the `V` half alone already gives `(P-sound)` at
+`C_0 = 2 x 10^12` (alignment Theorem 4.1), stronger than `2^203`, and
+O5/E23 stays open for the unwrapped `X10'`. The `|S| > L` guard half
+(gap map E20) that `Psi_long` already supplies is retained.
 
 *Proof.* The wrong-acceptance event of `out^sharp` is contained in
 that of `Psi^sharp_u`; Theorem 1 applies. Completeness is the
@@ -286,7 +296,7 @@ read. So Theorem 1 is unconditional on `(O3)`.
 
 For the record, the *displayed* exact evaluation of `q_g(y)` costs
 `|g|` windows times `L` match tests per read, i.e. `n |g| L` in total
-— a ratio of `|g|` to the `O(nL)` budget (verifier block F; this is
+— a ratio of `|g|` to the `O(nL)` budget (this is
 cost accounting for the displayed algorithm, **not** a lower bound
 against other algorithms, and no `O(L)`-per-read method is known to
 me in the audited notes). `(O3)` is therefore left open exactly as
@@ -341,7 +351,7 @@ audited), is:
 |---|---|---|
 | same length, first differing marginal order `m >= 1` | `(1/2)(4 lambda^2)^m / h^2 >= 2 lambda^2 / h^2` | `2 lambda^2 = 392/225`, **absolute** (refined: `8 lambda^4` for `k* >= 2`) |
 | cross length, `k* = 1` | `2 lambda^2 / (h^2 h'^2) >= 2 lambda^2 / B^4` | `2 lambda^2 / L` |
-| cross length, proportional, `k* >= 2` | `8 lambda^4 (28/31)^{2k*-4} g^2/(h^2 h'^2)` | `O((28/31)^{2k*} / L)`; at `k* = L`, `L/kappa > L^2` for `L >= 20` (verifier block B, quoted inventory form) |
+| cross length, proportional, `k* >= 2` | `8 lambda^4 (28/31)^{2k*-4} g^2/(h^2 h'^2)` | `O((28/31)^{2k*} / L)`; at `k* = L`, `L/kappa > L^2` for `L >= 20` (verifier block B, all `L = 2..200`) |
 
 (`1/h^2 >= L/B^4` because `h <= B` gives `L h^2 <= B^3 <= B^4`.)
 So the only case with an absolute `kappa` is the same-length case.
@@ -361,10 +371,12 @@ into a self-check:
   records that this hypothesis is **not established** (`a = 4` fails
   on the exact class pair `q_01, q_0011`). I do not recompute that
   ratio here (it is a labelled float computation in the source).
-* **The necessary condition is weaker.** Any `(P-sound)` branch at
+* **The necessary condition is weaker.** Any branch whose two error
+  probabilities are both `<= 2^-u` (e.g. a promise-certified branch) at
   scale `n` forces `KL(q_S||q_g) >= 2(1-2^{1-u})^2 / n`
   (Pinsker, regime-r2 §2.3) — i.e. order `L/(B^4 u)`, below `(US)` by
-  a factor `u`. Necessary only; it certifies no test.
+  a factor `u`. `(P-sound)` alone is one-sided (reject-all satisfies
+  it) and gives no such bound. Necessary only; it certifies no test.
 
 The composite statement a general self-check would need —
 `n * C(q_S,q_g) >= u ln 2 - O(1)` for every cross pair `(S,g)` at
@@ -411,13 +423,15 @@ Candidate lengths are the home-regime lengths of
 | `X7'` (`R3`, dense-intermediate) | `K <= \|g\| < K4` | formal `(P-sound)` wrapper only (Corollary 1); no completeness on home truths | `Q=2` slice `H7^2` full (E12, E28); subclass `(D)+(A)-(E)` h-correct (E11) | a correct general `R3` decoder (gap map O1) **first**, then a certificate check for `\|g\| > L` (cross-length separation, §5) |
 | `X8'` (`R2`, middle band) | `6L/5 <= \|g\| < K` | formal `(P-sound)` wrapper only | `W_band` (E14), `H_gamma3` (E15) full via their own tags | decoder + check on `R2_open` (gap map O2) |
 | `X9'` (`R1`, near-full) | `L < \|g\| < 6L/5` | formal `(P-sound)` wrapper only; its length-`L` guard component is `Psi_long` | `W_R1` covered in the shared composition (E17, E26; Theorem 4.4 of shared-verify) | decoder + check on `R1 \ W_R1` (gap map O3) |
-| `X10'` (`R0`, full-read) | `\|g\| = L` | **both halves on the rigid slice** (Theorem 1); `(P-sound)` for all `B` (Corollary 1) — this discharges gap-map O5/E23 for length-`L` candidates | `H_R1` slice branch (E19, E29); `L < 400` via `SHORT` tag 10 subject to gap-map §4 item 12 | `(P-complete)` on all of `H_10`: an `O(nL)` decoder for every primitive length-`L` word at the sharp scale, including non-R1 truths (block family; the `(H)\R1` witness of alignment §5) — gap map O4/E22 remainder pieces. `Psi^sharp` rejects correct non-R1 outputs by design. |
+| `X10'` (`R0`, full-read) | `\|g\| = L` | **both halves on the rigid slice** (Theorem 1); `(P-sound)` for all `B` (Corollary 1) — for the wrapped branch this discharges gap-map O5/E23 for length-`L` candidates, and at `B = L` the wrapped `V` half alone gives the stronger `2 x 10^12`; E23 stays open for the unwrapped branch | `H_R1` slice branch (E19, E29); `L < 400` via `SHORT` tag 10 subject to gap-map §4 item 12 | `(P-complete)` on all of `H_10`: an `O(nL)` decoder for every primitive length-`L` word at the sharp scale, including non-R1 truths (block family; the `(H)\R1` witness of alignment §5) — gap map O4/E22 remainder pieces. `Psi^sharp` rejects correct non-R1 outputs by design. |
 
 Two consequences worth stating plainly. First, wrapping `X7'`-`X9'`
 branches with `Psi^sharp` does not advance them: their correct
 outputs have length `> L` and are rejected, so the wrapped composite
-is `(P-sound)` vacuously on their home classes and
-`(P-complete)` nowhere there. Second, for `X10'` the remaining
+has `(P-complete)` vacuously on their home classes and
+`(P-sound)` nowhere vacuous there (for `h > L` every length-`L`
+candidate is wrong, and Theorem 1 is exactly what bounds its
+acceptance probability by `2^-u`). Second, for `X10'` the remaining
 obstruction is now cleanly separated: soundness for length-`L`
 candidates is supplied (Theorem 1), so any future `X10'` sub-branch
 that decodes a non-R1 piece needs only its own *completeness* signal
@@ -453,8 +467,10 @@ floating point in any decision) checks:
   `2 lambda^2 = 392/225`, `(28/31)^2 = 784/961`,
   `lambda * 30/31 = 28/31`; monotonicity of
   `(1/2)(4 lambda^2)^m`; the normalisations
-  `kappa_cross(k*=1) = 2 lambda^2/L` and the quoted proportional form
-  `L/kappa_prop > L^2` for `L >= 20` at `k* = L`;
+  `kappa_cross(k*=1) = 2 lambda^2/L`; and, for every `L = 2..200`, the
+  proportional identity `kappa_prop(k*=L) = 32 lambda^4 (28/31)^{2L-4}/L`,
+  the monotonicity of `L/kappa_prop`, and `L/kappa_prop > L^2` for
+  `L >= 20`;
 * **[C]** the `Psi^sharp` constant algebra: `5 * 2^200 <= 2^203`,
   `5 * 2^203 <= 2^206`, completeness allocation `1/4 + 1/8 <= 1`,
   `14000 * 10^8 * 4/3 <= 2x10^12`, `2^29 * 10^8 * 5/3 <= 2^57`,
@@ -465,29 +481,50 @@ floating point in any decision) checks:
   (`16` words at length 2, `256` at length 4); primitivity;
 * **[E]** Proposition 3 exactly: block-pair lengths, primitivity,
   non-rotation, and identical cyclic `9`-mer multisets;
-* **[F]** `(19/20)^100 < 1/100` and monotonicity; naive `q_g` cost
-  accounting `|g| * L` per read (accounting only, not a lower
-  bound); the envelope `(n+L+1)L <= 3nL` on a grid with `n >= L`;
-* **[G]** the exact squaring logic for threshold comparisons on a
-  rational grid, and `|g| = L <= B` for `B >= L`;
-* **[H]** regime boundary `L < 6L/5` on a grid (the length gate is
-  disjoint from the `R1`-`R4` home lengths).
+* **[F]** `(19/20)^100 < 1/100` and monotonicity of `(19/20)^L`; the
+  integer form `T_g(y) <= |g| 57^L` of the exact-window mass bound
+  `q_g(y) <= (19/20)^L` on exhaustive small instances; the envelope
+  `(n+L+1)L <= 3nL` on a grid with `n >= L`;
+* **[G]** the quantifier edge cases: `delta = 1/8` gives `t = 3` and
+  `ti = 3`; on the grid `t in [3,20]`, `ti = ceil(max(3,t))` satisfies
+  `ti >= t` and `ti - t < 1`, so the shift costs at most `5`; for every
+  `B >= L`, `h in [L,B]` splits into `h = L` and `h > L`; the exact
+  squaring logic for threshold comparisons on a rational grid; and
+  disjointness of rotation classes of different lengths;
+* **[H]** the regime check that a length-`L` candidate is in `R0` only
+  (`L < 6L/5 <= K < K4 = 64K`, so it lies in none of `R1`-`R4`);
+* **[I]** the `L <= 9` fact used in Theorem 1's completeness proof:
+  every primitive DNA word of length `L <= 9` is `R1` at width `L`
+  (exhaustive over all DNA words with `L <= 9`).
 
 Recorded output (2026-12-13, tail):
 
 ```
-== [G] exact threshold comparisons by squaring (logic grid) ==
+== [F] exact-window mass and saturated envelope ==
+[ok] [F] (19/20)^100 < 1/100 (exact-window mass is exponentially small)
+[ok] [F] (19/20)^L decreasing for L = 2..200
+[ok] [F] q_g(y) <= (19/20)^L on exhaustive small instances (T <= h*57^L, integer form)
+[ok] [F] envelope n=2,L=2: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=3,L=2: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=3,L=3: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=10,L=2: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=10,L=3: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=10,L=10: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=100,L=2: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=100,L=3: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=100,L=10: (n+L+1)*L <= 3*n*L
+[ok] [F] envelope n=100,L=100: (n+L+1)*L <= 3*n*L
+== [G] quantifier edge cases: delta = 1/8, ti = ceil(max(3,t)), B = L vs B > L ==
+[ok] [G] delta=1/8: t=3, ti=ceil(max(3,t))=3, 2^-ti = 1/8
+[ok] [G] t in [3,20]: ti = ceil(t) satisfies ti >= t and ti - t < 1
+[ok] [G] the exponent shift ti-t < 1 costs 5^ceil((ti-t)/2) <= 5
+[ok] [G] for every B >= L: h in [L,B] splits into h=L and h>L; L <= B
 [ok] [G] q > c+tau iff q>c and (q-c)^2>tau^2 (tau>=0, exact grid)
-[ok] [G] |g|=L<=B for all B>=L (grid)
+[ok] [G] rotation classes of different lengths are disjoint
 == [H] regime lengths: Psi-sharp length gate vs branch homes ==
-[ok] [H] L=2: L < 6L/5 (R1 regime is strictly above L)
-[ok] [H] L=2: length-L candidate is in R0 only (not R1-R4 homes)
-[ok] [H] L=5: L < 6L/5 (R1 regime is strictly above L)
-[ok] [H] L=5: length-L candidate is in R0 only (not R1-R4 homes)
-[ok] [H] L=100: L < 6L/5 (R1 regime is strictly above L)
-[ok] [H] L=100: length-L candidate is in R0 only (not R1-R4 homes)
-[ok] [H] L=400: L < 6L/5 (R1 regime is strictly above L)
-[ok] [H] L=400: length-L candidate is in R0 only (not R1-R4 homes)
+[ok] [H] a length-L candidate is in R0 only (L < 6L/5 <= K < K4=64K)
+== [I] primitive length-L truths are R1 at width L (L <= 9) ==
+[ok] [I] DNA: every primitive word L<=9 is R1 at width L (exhaustive; first failure None)
 OK: all psound-selfcheck checks passed
 ```
 
@@ -495,7 +532,44 @@ The computations are evidence
 for the finite instances and exact constants listed; the
 all-parameter statements are Theorem 1 and Propositions 2-3 above.
 
-## 10. Ledger
+## 10. Repairs after audit
+
+The independent audit
+[psound-selfcheck-audit-506.md](psound-selfcheck-audit-506.md)
+(branch `research/506-s50-psoundaudit-20261213` at `19758859`) audited
+this note and its verifier at `fbb4e31c`. It records no FAIL: the
+theorem survives, and the repairs are wording and verifier coverage,
+not mathematics (audit §0). All four repairs are applied here; the
+repaired version is not re-audited.
+
+1. **R-1 (Section 7, wording).** The wrapped `X7'`-`X9'` composites
+   were called "`(P-sound)` vacuously". `(P-sound)` is not vacuous
+   there: for `h > L` every length-`L` candidate is wrong, and
+   Theorem 1 is exactly what bounds its acceptance. Only
+   `(P-complete)` is vacuous on those home classes. The sentence is
+   corrected; the conclusion (the wrapper does not advance those
+   branches) is unchanged.
+2. **R-2 (Section 5, wording).** The Pinsker sentence now assumes both
+   error probabilities `<= 2^-u` (e.g. a promise-certified branch),
+   not `(P-sound)` alone: `(P-sound)` is one-sided and is satisfied by
+   reject-all. The use in the note (the necessary condition is weaker
+   than `(US)`) is unaffected.
+3. **R-3 (Section 7 and the two earlier statements of the same claim).**
+   The O5/E23 discharge is qualified to the `Psi^sharp`-wrapped branch;
+   for that wrapped reading the `V` half alone already gives
+   `(P-sound)` at `C_0 = 2 x 10^12` (alignment Theorem 4.1), stronger
+   than `2^203`. O5/E23 stays open for the unwrapped `X10'`.
+4. **R-4 (verifier coverage).** `verify_506_psound_selfcheck.py` now
+   also checks the `ti = ceil(max(3,t))` conversion, the `delta = 1/8`
+   boundary, the `h = L` / `h > L` split, the `L <= 9` R1 fact
+   (exhaustive over DNA words) and the all-`L` monotonicity of
+   `L/kappa` (`L = 2..200`); the tautological `[F]` cost accounting,
+   `[G]` `|g| = L <= B` grid and `[H]` `L == L` check are replaced by
+   real checks (the exact-window mass in integer form, the quantifier
+   edge cases, the `R0`-only regime check). Section 9 is updated to
+   match; the verifier now has 82 exact checks and runs in about 12 s.
+
+## 11. Ledger
 
 **Question.** At exactly `epsilon = 1/20` and under the #506 scope
 lock, can one length-blind `O(nL)` self-check, using at most

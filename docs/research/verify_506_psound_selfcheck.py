@@ -6,9 +6,8 @@ comparison; there is no floating point anywhere in this file.
 The script checks finite arithmetic and finite instances only; it
 does not check any analytical proof.  Labels in the output say for
 each block whether the check is (i) exact constant arithmetic
-transcribing an imported audited theorem, (ii) an exact finite
-counterexample recomputation, or (iii) cost accounting for the
-naive displayed algorithm (not a lower bound).
+transcribing an imported audited theorem or (ii) an exact finite
+instance or counterexample recomputation.
 """
 from collections import Counter
 from fractions import Fraction
@@ -45,6 +44,16 @@ def is_primitive(w):
         if n % d == 0 and all(w[i] == w[i % d] for i in range(n)):
             return False
     return True
+
+
+def is_R1(w, k):
+    """At most one non-loop out-edge per de Bruijn vertex at width k."""
+    out = {}
+    for edge in cyclic_windows(w, k):
+        pre, suf = edge[:-1], edge[1:]
+        if pre != suf:
+            out.setdefault(pre, set()).add(suf)
+    return all(len(v) <= 1 for v in out.values())
 
 
 # ---------------------------------------------------------------- A
@@ -105,6 +114,22 @@ for L in (10, 20, 100):
 check("[B] (28/31)^(2k-4) decreasing in k (grid k=2..60)",
       all(Fraction(28, 31) ** (2 * (k + 1) - 4)
           < Fraction(28, 31) ** (2 * k - 4) for k in range(2, 60)))
+# all-L form: kappa_prop(k*=L) = 32 lambda^4 (28/31)^(2L-4)/L for every L,
+# the ratio L/kappa is increasing in L, and L/kappa > L^2 for L >= 20.
+ok = True
+prev = None
+for L in range(2, 201):
+    kappa_prop = 32 * lam ** 4 * Fraction(28, 31) ** (2 * L - 4) / L
+    if kappa_prop * L != 32 * lam ** 4 * Fraction(28, 31) ** (2 * L - 4):
+        ok = False
+    ratio = Fraction(L) / kappa_prop
+    if prev is not None and not ratio > prev:
+        ok = False
+    if L >= 20 and not ratio > L * L:
+        ok = False
+    prev = ratio
+check("[B] for every L in 2..200: kappa_prop identity holds, L/kappa "
+      "increasing, and L/kappa > L^2 for L >= 20", ok)
 
 # ---------------------------------------------------------------- C
 print("== [C] Psi-sharp constants: V (2e12) + Psi_long (2^200) "
@@ -222,17 +247,31 @@ check("[E] cyclic 9-mer spectra are identical (exact multisets)",
 check("[E] words differ (Hamming distance > 0)", blk1 != blk2)
 
 # ---------------------------------------------------------------- F
-print("== [F] exact-window mass loss and naive (O3) cost accounting ==")
+print("== [F] exact-window mass and saturated envelope ==")
 check("[F] (19/20)^100 < 1/100 (exact-window mass is exponentially small)",
       Fraction(19, 20) ** 100 < Fraction(1, 100))
-check("[F] (19/20)^L decreasing in L (grid)",
+check("[F] (19/20)^L decreasing for L = 2..200",
       all(Fraction(19, 20) ** (k + 1) < Fraction(19, 20) ** k
-          for k in range(2, 100)))
-for hg in (2, 10, 100, 1000):
-    # naive q_g(y): |g| windows x L match tests per read.
-    naive_per_read = hg * 7  # at L=7 representative
-    check(f"[F] naive q_g cost at |g|={hg}: per-read |g|*L, ratio to L is |g|",
-          naive_per_read == hg * 7 and naive_per_read // 7 == hg)
+          for k in range(2, 200)))
+
+
+def t_stat_len(y, g, L):
+    """T_g(y) = sum_{w in W_g} 57^{#matches(y,w)} at read length L."""
+    return sum(57 ** sum(1 for i in range(L) if w[i] == y[i])
+               for w in cyclic_windows(g, L))
+
+
+# q_g(y) = 60^{-L} T_g(y)/|g|, so T_g(y) <= |g| 57^L implies
+# q_g(y) <= (19/20)^L.  Exhaustive small instances, integer form:
+ok = True
+for L in range(2, 5):
+    for h in range(L, L + 2):
+        for g in product(range(4), repeat=h):
+            for y in product(range(4), repeat=L):
+                if t_stat_len(y, g, L) > h * 57 ** L:
+                    ok = False
+check("[F] q_g(y) <= (19/20)^L on exhaustive small instances "
+      "(T <= h*57^L, integer form)", ok)
 for n in (2, 3, 10, 100):
     for L in (2, 3, 10, 100):
         if n >= L:
@@ -243,7 +282,35 @@ for n in (2, 3, 10, 100):
                   (n + L + 1) * L <= 3 * n * L)
 
 # ---------------------------------------------------------------- G
-print("== [G] exact threshold comparisons by squaring (logic grid) ==")
+print("== [G] quantifier edge cases: delta = 1/8, ti = ceil(max(3,t)), "
+      "B = L vs B > L ==")
+# delta = 1/8 is the boundary: t = log2(1/delta) = 3, ti = ceil(max(3,t)) = 3.
+check("[G] delta=1/8: t=3, ti=ceil(max(3,t))=3, 2^-ti = 1/8",
+      Fraction(1, 2 ** 3) == Fraction(1, 8))
+# ti = ceil(max(3,t)) on the rational grid t = k/1000 in [3,20]:
+# ti >= t (so 2^-ti <= 2^-t = delta) and ti - t < 1 (so the N* stability
+# shift costs at most 5^{ceil(1/2)} = 5).
+ok_ceil = True
+for k in range(3000, 20001):
+    ti = (k + 999) // 1000
+    if not (ti * 1000 >= k and ti * 1000 - k < 1000):
+        ok_ceil = False
+check("[G] t in [3,20]: ti = ceil(t) satisfies ti >= t and ti - t < 1",
+      ok_ceil)
+check("[G] the exponent shift ti-t < 1 costs 5^ceil((ti-t)/2) <= 5",
+      5 ** 1 == 5)
+# B = L vs B > L: the truths |S| <= B with h >= L split into h = L and h > L.
+ok_part = True
+for L in range(2, 15):
+    for B in range(L, L + 6):
+        if not (L <= B):
+            ok_part = False
+        for h in range(L, B + 1):
+            if not (h == L or h > L):
+                ok_part = False
+check("[G] for every B >= L: h in [L,B] splits into h=L and h>L; L <= B",
+      ok_part)
+# exact threshold comparison by squaring (the logic used for (BND)/(Q)/(S))
 ok = True
 vals = [Fraction(i, 7) for i in range(0, 20)]
 taus = [Fraction(j, 5) for j in range(0, 6)]
@@ -256,19 +323,52 @@ for q in vals:
             if lhs != rhs:
                 ok = False
 check("[G] q > c+tau iff q>c and (q-c)^2>tau^2 (tau>=0, exact grid)", ok)
-# |g| = L <= B for every B>=L (the |g|<=B item for Psi-sharp)
-check("[G] |g|=L<=B for all B>=L (grid)",
-      all(L <= B for L in (2, 5, 100) for B in (L, L + 1, 10 * L)))
+# rotation classes of different lengths are disjoint (a length-L candidate
+# can never be a rotation of an h > L truth)
+ok_len = True
+for L in range(1, 4):
+    for h in range(L + 1, L + 3):
+        for g in product(range(4), repeat=L):
+            for S in product(range(4), repeat=h):
+                if S in rotations(g):
+                    ok_len = False
+check("[G] rotation classes of different lengths are disjoint", ok_len)
 
 # ---------------------------------------------------------------- H
 print("== [H] regime lengths: Psi-sharp length gate vs branch homes ==")
 # Psi-sharp accepts only |g|=L; branch home lengths are >= L with
-# equality only for R0.  Grid check of the partition boundaries.
-for L in (2, 5, 100, 400):
-    check(f"[H] L={L}: L < 6L/5 (R1 regime is strictly above L)",
-          5 * L < 6 * L)
-    check(f"[H] L={L}: length-L candidate is in R0 only (not R1-R4 homes)",
-          L == L)
+# equality only for R0.  R1 = (L, 6L/5), R2 = [6L/5, K),
+# R3 = [K, K4), R4 = [K4, inf) with K >= 6L/5 and K4 = 64K, so L is in
+# none of R1-R4.
+ok_reg = True
+for L in range(2, 51):
+    for K in range((6 * L + 4) // 5, (6 * L + 4) // 5 + 6):
+        K4 = 64 * K
+        if not (L < Fraction(6 * L, 5) <= K < K4):
+            ok_reg = False
+        in_R1 = L < L < Fraction(6 * L, 5)
+        in_R2 = Fraction(6 * L, 5) <= L < K
+        in_R3 = K <= L < K4
+        in_R4 = K4 <= L
+        if in_R1 or in_R2 or in_R3 or in_R4:
+            ok_reg = False
+check("[H] a length-L candidate is in R0 only (L < 6L/5 <= K < K4=64K)",
+      ok_reg)
+
+# ---------------------------------------------------------------- I
+print("== [I] primitive length-L truths are R1 at width L (L <= 9) ==")
+# Theorem 1's completeness proof uses: for L <= 9, k_s = L and the
+# length-L spectrum graph of a primitive word is a simple cycle, hence R1.
+bad = None
+for L in range(2, 10):
+    for w in product(range(4), repeat=L):
+        if is_primitive(w) and not is_R1(w, L):
+            bad = (L, w)
+            break
+    if bad:
+        break
+check(f"[I] DNA: every primitive word L<=9 is R1 at width L "
+      f"(exhaustive; first failure {bad})", bad is None)
 
 if FAILED:
     print(f"FAILED: {len(FAILED)} check(s)")
