@@ -588,9 +588,13 @@ def main():
 
     print("== [I] completeness allocation, joining, downstream constants ==")
     ok(Fraction(1, 4) + Fraction(1, 16) + Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 16) <= 1,
-       "[I] L>=18 allocation 3/4 <= 1")
+       "[I] L>=18 allocation as written (U' at 2^-(u+4)): 3/4 <= 1")
+    ok(Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 16) <= 1,
+       "[I] R-3: L>=18 allocation with the audited (U') exponent 2^-(u+2): 15/16 <= 1")
     ok(Fraction(1, 4) + Fraction(1, 16) + Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 2 ** 34) <= 1,
-       "[I] L<=17 allocation 11/16 + 2^-34 <= 1")
+       "[I] L<=17 allocation as written: 11/16 + 2^-34 <= 1")
+    ok(Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 4) + Fraction(1, 8) + Fraction(1, 2 ** 34) <= 1,
+       "[I] R-3: L<=17 allocation with the audited (U') exponent: 7/8 + 2^-34 <= 1")
     ok(14 * 10 ** 6 <= 2 ** 29, "[I] (S) shift 14*10^6 <= 2^29")
     ok(all((2 * L >= 2 * L) and not (L < 2 * L < 2 * L) for L in range(2, 100)),
        "[I] h=2L is in SG-LONG's range and not in SG-2L's (no gap, no overlap)")
