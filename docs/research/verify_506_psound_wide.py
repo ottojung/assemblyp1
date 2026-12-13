@@ -17,7 +17,7 @@ Blocks:
   [C] the audited L = 10 pair (= the family at L = 10): exact
       deconvolved and noisy variances at A^10, exact noisy gap,
       explicit rejection thresholds n0 for Psi_W and Psi_N under the
-      proved Theorem W(b)/N(b) bounds, X5(2) lower bound N* >= 6
+      proved Theorem W(b)/N(b) bounds, X5(2) lower bound N* > 5
   [D] obstruction sample thresholds: for C = 1 and C = 10^6, an L in
       the searched range with n_L = ceil(C * 4 B^4 (B+3)) satisfying
       the header and acceptance inequalities of Theorem Obstruction
@@ -187,13 +187,14 @@ check(lo > Fraction(69, 100), f"[A1] ln2 > 69/100 (lo={float(lo):.6f})")
 check(hi < Fraction(7, 10), f"[A2] ln2 < 7/10 (hi={float(hi):.6f})")
 check(Fraction(4, 1) < 6 * lo, "[A3] z_L = ln(32 m_L) >= ln 64 > 4 since 6 ln2 > 4")
 
-# sigma^2 base: (15/14)^2 + 3*(1/56)^2 = 3603/3136; times 19/20
-check(Fraction(15, 14) ** 2 + 3 * Fraction(1, 56) ** 2 == Fraction(3603, 3136),
-      "[A4] sum_v Kinv(A,v)^2 = 3603/3136")
-check(Fraction(3603, 3136) * Fraction(19, 20) == Fraction(68457, 62720),
-      "[A5] 3603/3136 * 19/20 = 68457/62720")
-check(Fraction(68457, 62720) < Fraction(441, 400),
-      "[A6] 68457/62720 < (21/20)^2 = 441/400, so sigma^2 <= (21/20)^(2L)")
+# sigma^2 base: (59/56)^2 + 3*(1/56)^2 = 871/784; times 19/20
+# (K^{-1} = (15/14) I - (1/56) J has diagonal 15/14 - 1/56 = 59/56)
+check(Fraction(59, 56) ** 2 + 3 * Fraction(1, 56) ** 2 == Fraction(871, 784),
+      "[A4] sum_v Kinv(A,v)^2 = 871/784")
+check(Fraction(871, 784) * Fraction(19, 20) == Fraction(16549, 15680),
+      "[A5] 871/784 * 19/20 = 16549/15680")
+check(Fraction(16549, 15680) < Fraction(441, 400),
+      "[A6] 16549/15680 < (21/20)^2 = 441/400, so sigma^2 <= (21/20)^(2L)")
 check(Fraction(21, 20) / Fraction(31, 28) == Fraction(147, 155),
       "[A7] (21/20)/(31/28) = 147/155")
 check(Fraction(19, 20) < Fraction(39, 40) ** 2,
@@ -201,7 +202,7 @@ check(Fraction(19, 20) < Fraction(39, 40) ** 2,
 
 # range bound: (15/14)^L * 61/60 <= (31/28)^L for all L>=1,
 # since the ratio is (31/30)^L * 60/61 >= (31/30)*(60/61) > 1.
-check(Fraction(31, 30) * Fraction(60, 61) > 1, "[A9] (31/30)*(60/61) > 1: range base (31/28)^L dominates")
+check(Fraction(62, 59) * Fraction(59, 60) > 1, "[A9] (62/59)*(59/60) > 1: range base (31/28)^L dominates (59/56)^L*60/59")
 
 # Lemma Upoly coefficient C1 = 4: need (B+1) ln4 + u ln2 <= (392/225)(B+u)
 # for B>=2, u>=3, using ln2 < 7/10.  LHS <= (7/5)(B+1) + (7/10) u.
@@ -281,10 +282,9 @@ check(Fraction(spectrum(S, 10)["A" * 10], h) == Fraction(6, 16)
 
 # Exact deconvolved second moment at x = A^10 under S, by per-coordinate
 # factorisation: E[X^2] = sum_w p_S(w) prod_j f(w_j), with
-# f(A) = (15/14)^2 (19/20) + 3 (1/56)^2 (1/60),
-# f(C) = (15/14)^2 (1/60) + (1/56)^2 (19/20) + 2 (1/56)^2 (1/60).
-fA = Fraction(15, 14) ** 2 * Fraction(19, 20) + 3 * Fraction(1, 56) ** 2 * Fraction(1, 60)
-fC = (Fraction(15, 14) ** 2 * Fraction(1, 60) + Fraction(1, 56) ** 2 * Fraction(19, 20)
+# f(a) = sum_v Kinv(x_j,v)^2 K(a,v), Kinv diag = 59/56:
+fA = Fraction(59, 56) ** 2 * Fraction(19, 20) + 3 * Fraction(1, 56) ** 2 * Fraction(1, 60)
+fC = (Fraction(59, 56) ** 2 * Fraction(1, 60) + Fraction(1, 56) ** 2 * Fraction(19, 20)
       + 2 * Fraction(1, 56) ** 2 * Fraction(1, 60))
 EX2 = Fraction(6, 16) * fA ** 10 + Fraction(10, 16) * fA ** 9 * fC
 sig2_exact = EX2 - Fraction(6, 16) ** 2
@@ -332,10 +332,11 @@ t1N_ok = 196 * 7 * qS10 / n0N < (gapN / 2) ** 2
 t2N_ok = Fraction(26 * 7, n0N) <= gapN / 2
 check(t1N_ok and t2N_ok, f"[C11] Psi_N threshold n0 = {n0N} for noisy gap {float(gapN):.6f}")
 
-# X5(2) at B=32, L=10, u=3: N* >= 32^4 * 3 / (52500 * 10) >= 5, so N* >= 6.
+# X5(2) at B=32, L=10, u=3: N* >= 32^4 * 3 / (52500 * 10) = 131072/21875.
+# N* is an infimum, so this is > 5 but does NOT give N* >= 6.
 x52 = Fraction(32 ** 4 * 3, 52500 * 10)
-check(x52 > 5, f"[C12] X5(2) bound = {x52} > 5, hence N*(32,10,1/8) >= 6")
-print(f"[info] C needed for audited pair: Psi_W C>={-(-n0W//6)}, Psi_N C>={-(-n0N//6)} (from N*>=6)")
+check(x52 > 5 and x52 < 6, f"[C12] X5(2) bound = {x52} > 5 (not >= 6: N* is an infimum)")
+print(f"[info] C needed for audited pair: Psi_W C>={-(-n0W * 21875 // 131072)}, Psi_N C>={-(-n0N * 21875 // 131072)} (from N*>={x52})")
 
 # ----------------------------------------------------------------------------
 # [D] obstruction sample thresholds (existence at exhibited L only)

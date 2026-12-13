@@ -1,7 +1,8 @@
 # Beyond width 9 at 5% noise: studentised width-L support-restricted checks are complete but their noncentrality fails at `C·N*` on a both-in-class two-run family; a polynomial upper bound on `N*`; the Lemma-A local test does not decide `Phi_L` (#506, milestone 2, leaf O7)
 
-Status: **research note, no Lean, no milestone completion, not independently
-audited**. Session 50, 2026-12-13, branch
+Status: **research note, no Lean, no milestone completion**; independently
+audited in [psound-wide-audit-506.md](psound-wide-audit-506.md) (PASS with
+repairs R-W1..R-W8, applied below). Session 50, 2026-12-13, branch
 `research/506-s50-psound5-20261213`, based on `origin/optimal-noisy` at
 `5872bdda` (includes merge 152: [psound-noncentral-506.md](psound-noncentral-506.md)
 with audit [psound-noncentral-audit-506.md](psound-noncentral-audit-506.md),
@@ -46,9 +47,9 @@ of the benchmark).
 |---|---|---|
 | 1 | Studentised deconvolved width-`L` check restricted to candidate support, `Psi_W` (§2): completeness | **PROVED here** (Theorem W(a)): for every truth `S in C_506` with `h <= U`, every integer `u >= 3`, every `n >= 1`, `Pr[accept a rotation of S] >= 1 - 2^-u`; no spread hypothesis. No `O(nL)` implementation is claimed (naive cost `O(nmL)`; §2.1) |
 | 2 | `Psi_W` soundness | **PROVED here under an explicit noncentrality condition** (Theorem W(b), the width-`L` analogue of Theorem Z(b) with `b_L = (31/28)^L`). The noisy support-restricted variant `Psi_N` has the same two halves (Theorems N(a)/(b), `b = 1`) |
-| 3 | The audited `L = 10` pair `S = A^15 C`, `g = A^22 C A^8 C` | **REJECTED eventually by both checks** (§3): `Psi_W` rejects with probability `>= 7/8` for all `n >= 13,484,419` and `Psi_N` for all `n >= 3,888,421` (Theorem W(b)/N(b) at the coordinate `A^10`, exact thresholds VERIFIED FINITE). At the target scale this pair alone needs only `C >= 2,247,404` resp. `648,071` (from `N*(32,10,1/8) >= 6`, import (X5-2)) |
+| 3 | The audited `L = 10` pair `S = A^15 C`, `g = A^22 C A^8 C` | **REJECTED eventually by both checks** (§3): `Psi_W` rejects with probability `>= 7/8` for all `n >= 13,484,419` and `Psi_N` for all `n >= 3,888,421` (Theorem W(b)/N(b) at the coordinate `A^10`, exact thresholds VERIFIED FINITE). At the target scale this pair alone needs only `C >= 2,250,456` resp. `648,951` (from `N*(32,10,1/8) >= 131072/21875`, import (X5-2); `N*` is an infimum) |
 | 4 | Uniform `C·N*` noncentrality of `Psi_W` / `Psi_N` (goal (1)) | **REFUTED for these two checks** (§4, Theorem Obstruction): on the family `S_L = A^(L+5) C`, `g_L = A^(L+12) C A^(L-2) C` (both in `C_506(L)` for `L >= 10`, `S_L` non-spread, spectra identical at width 9 and different at width `L`), for every fixed `C > 0` there are `L`, `B = 2L+12` and `n >= C N*(B,L,1/8)` with `Pr[Psi_W accepts g_L] >= 7/8`, and likewise for `Psi_N` and for `Psi_W ∧ Phi_L`. The proof uses a new polynomial upper bound `N*(B,L,2^-u) <= 4 B^4 (B+u)` (Lemma Upoly, §4.1) |
-| 5 | `O(nL)` decision for the fibre predicate `Phi_L` (goal (3)) | **OPEN**. The Lemma-A local branching conditions are necessary on the exact census (binary `h <= 12`, `L = 2..5`: `0` failures of necessity) but **not sufficient**: `AACACC` (at `L = 2,3`), `AAACAACC` (`L = 4`), `AAACACAAC` (`L = 5`) pass them with non-singleton fibres (§5, VERIFIED FINITE). No general `O(nL)` decision is proved |
+| 5 | `O(nL)` decision for the fibre predicate `Phi_L` (goal (3)) | **OPEN**. The Lemma-A local branching conditions are necessary on the exact census (binary `h <= 12`, `L = 2..5`: `0` failures of necessity) but **not sufficient**: `AACACC` (at `L = 2,3`), `AAACAACC` (`L = 4`), `AAACAACAC` (`L = 5`; `AAACACAAC` also works) pass them with non-singleton fibres (§5, VERIFIED FINITE). No general `O(nL)` decision is proved |
 | 6 | `U < L` completeness (goal (3)) | **Reduction PROVED modulo import** (§5): at the target scale `U < L` forces `B = L = h` (import (X1'-3)), where both width-9 and width-`L` headers reject the truth itself; completeness beyond the rigid `R1` slice at `B = L` is exactly the open slice problem (gap map O5) and is **not** advanced here |
 
 The honest summary: the natural beyond-width-9 candidate suggested for O7 —
@@ -103,7 +104,7 @@ tried first; §4 refutes their uniform noncentrality.
 
 | Import | Statement used | Source |
 |---|---|---|
-| (Kinv) | `K` invertible; `K^{-1} = (15/14) I - (1/56) J`, entries `15/14` (diag), `-1/56` (off-diag) | [psound-crosslength-506.md](psound-crosslength-506.md) §3.1 as repaired (audit R-1, re-audit R-8) |
+| (Kinv) | `K` invertible; `K^{-1} = (15/14) I - (1/56) J`, entries `59/56` (diag), `-1/56` (off-diag) | [psound-crosslength-506.md](psound-crosslength-506.md) §3.1 as repaired (audit R-1, re-audit R-8) |
 | (Z1) | the Bernstein mean/variance bounds and empirical-variance algebra of Lemma Z1 | [psound-nonspread-506.md](psound-nonspread-506.md) §2.3 as repaired R-Z2 (audited PASS) |
 | (X5-2) | `N*(B,L,2^-u) >= B^4 u/(52500 L)` for `B > L` | [composition3-promise-506.md](composition3-promise-506.md) §X5 item 2 (audited) |
 | (X1'-3) | at `n >= C N*(B,L,delta)` with `C c_B >= (4/3) G`, `B > L` forces `U >= B`; hence `U < L` implies `B = L` and `h = L` (for the dispatch ceiling `U` at constant `G`) | ibid. §X1' item 3 (audited) |
@@ -159,7 +160,7 @@ implementation of them.
 
 **Lemma W1 (PROVED here, adapting (Z1)).** *With the notation of §2.1,
 `E X_i(x) = p_S(x)`; `|X_i(x) - p_S(x)| <= b_L`; and
-`sigma_x^2 := Var(X_i(x)) <= (68457/62720)^L <= ((21/20)^2)^L` for every
+`sigma_x^2 := Var(X_i(x)) <= (16549/15680)^L <= ((21/20)^2)^L` for every
 `x`. With probability at least `1 - eps`, simultaneously for every
 `x in supp(p_g)`,*
 
@@ -173,19 +174,22 @@ implementation of them.
 
 *Proof.* `E X_i(x) = sum_y c(x,y) q_S(y) = p_S(x)` since
 `c K^{⊗L} = I` by (Kinv). The values of `X_i(x)` are
-`prod_j kappa(x_j, y_j)` with `kappa = 15/14` on a match and `-1/56` off
-it: the maximum is `(15/14)^L` (all match), the minimum is
-`-(15/14)^{L-1}/56` (exactly one mismatch; more mismatches only shrink the
+`prod_j kappa(x_j, y_j)` with `kappa = 59/56` on a match and `-1/56` off
+it (`K^{-1} = (15/14) I - (1/56) J` has diagonal `15/14 - 1/56 = 59/56`):
+the maximum is `(59/56)^L` (all match), the minimum is
+`-(59/56)^{L-1}/56` (exactly one mismatch; more mismatches only shrink the
 magnitude), so the range is at most
-`(15/14)^L (1 + 1/60) = (15/14)^L * 61/60 <= (31/28)^L = b_L`, because
-`(31/28)^L / ((15/14)^L * 61/60) = (31/30)^L * 60/61 >= (31/30)*(60/61) > 1`
-(verifier [A9]). Hence `|X_i - p_S| <= b_L`. For the variance,
+`(59/56)^L (1 + 1/59) = (59/56)^L * 60/59 <= (31/28)^L = b_L`, because
+`(31/28)^L / ((59/56)^L * 60/59) = (62/59)^L * 59/60 >= (62/59)*(59/60) > 1`
+(verifier [A9]). Hence `|X_i - p_S| <= b_L` (also `1 + (59/56)^{L-1}/56 <= b_L`
+for `p_S <= 1`). For the variance,
 `E X^2 = sum_y c(x,y)^2 q_S(y) <= (max_y q_S(y)) * sum_y c(x,y)^2`; each
 factor of `q_S(y) = sum_w p_S(w) prod_j K(w_j,y_j)` is at most `19/20`, so
 `max_y q_S(y) <= (19/20)^L`; and by factorisation over coordinates
-`sum_y c(x,y)^2 = [(15/14)^2 + 3(1/56)^2]^L = (3603/3136)^L` (verifier
-[A4][A5]). The product is `(68457/62720)^L < (441/400)^L = ((21/20)^2)^L`
-(verifier [A6]). The simultaneous bounds (*) are the proof of (Z1)
+`sum_y c(x,y)^2 = [(59/56)^2 + 3(1/56)^2]^L = (871/784)^L` (verifier
+[A4][A5]). The product is `(16549/15680)^L < (441/400)^L = ((21/20)^2)^L`
+(verifier [A6]); in particular it is below the looser `(68457/62720)^L`.
+The simultaneous bounds (*) are the proof of (Z1)
 verbatim with `b_L` in place of `b` (Bernstein for the mean and for
 `W_i = (X_i-p_S)^2` with `Var(W) <= b_L^2 sigma^2`; the `n < 16z` case
 included), unioned over `|supp(p_g)| <= m` coordinates with
@@ -234,19 +238,25 @@ VERIFIED FINITE).** *At `L = 10` with `S = A^15 C`, `g = A^22 C A^8 C`:*
 `|6/16 - 13/32| = 1/32` (verifier [C2][C3], regression [F1]). Here
 `m = 32`, `z = ln(4*32*8) = ln 1024 = 10 ln 2 <= 7` (verifier [A][C9]),
 `b_10 = (31/28)^10 < 3` ([C8]), and by Lemma W1
-`sigma_x^2 <= (68457/62720)^10` (the exact value is `0.778371... <=
-2.399486...`, [C4]). The condition
+`sigma_x^2 <= (16549/15680)^10 <= (68457/62720)^10` (the exact value is
+`0.516031... <= 2.399486...`, [C4]). The condition
 `14 sqrt(sigma^2 z/n) + 26 b_10 z/n < 1/32` holds at `z <= 7` whenever
 each term is at most `1/64`, i.e. `n > 196*7*4096*sigma_bound^2` and
 `n >= 26*b_10*7*64`; the verifier checks both at `n = 13,484,419` ([C10]).
+For `n` below `n_hdr = ceil(3*2^23*32^4/10) = 2,638,827,906,663` the length
+header `m <= U` fails (`U = 1` at `n = 13,484,419`) and the check rejects
+every candidate, so Theorem W(b) is only applied for `n >= n_hdr`, where
+the displayed inequalities still hold (they are monotone in `n`).
 For `Psi_N` the exact noisy gap at `A^10` is
 `832194589009/46080000000000 = 0.018060...` ([C6]), `sigmaN^2 <= q_S(A^10)`
-with the exact form in [C7], and the same two-term split gives
-`n = 3,888,421` ([C11]). `[]`
+with the exact form in [C7], and the same two-term split with the same
+header case gives `n = 3,888,421` ([C11]). `[]`
 
-Since `N*(32,10,1/8) >= 6` by (X5-2) (verifier [C12]:
-`32^4*3/(52500*10) = 131072/21875 > 5`), either check rejects this fixed
-pair at scale `C·N*` as soon as `C >= 2,247,404` resp. `648,071`. The
+Since `N*(32,10,1/8) >= 131072/21875 = 5.9918...` by (X5-2) (verifier
+[C12]: `32^4*3/(52500*10) = 131072/21875 > 5`; `N*` is an infimum, so this
+does not give `N* >= 6`), either check rejects this fixed
+pair at scale `C·N*` as soon as `C >= 2,250,456` resp. `648,951` (the
+sufficient condition `C * 131072/21875 >= n0`). The
 question is uniformity in `L`, and there the family of §4.2 — of which the
 audited pair is the `L = 10` member — defeats both.
 
@@ -262,7 +272,9 @@ N*(B, L, 2^-u) <= 4 B^4 (B+u).
 ```
 
 *Proof.* Let `[S] != [T]` be distinct rotation classes in `C_506(L)` with
-`|S|, |T| <= B`. By (N8-4.1) `p_S != p_T`; let `J` be a minimal coordinate
+`|S|, |T| <= B`. Then `p_S != p_T`: at distinct lengths by (N8-4.1), at
+equal lengths because `p_S = p_T` would put `T` in the singleton fibre of
+`S`, hence `[T] = [S]`. Let `J` be a minimal coordinate
 set with `D_J != 0`, `m = |J| >= 1`, all proper sub-marginals zero. By
 (N8-5.2) and data processing for total variation,
 
@@ -364,14 +376,15 @@ Non-spread: `Q_{S_L}(A^9) >= p_{S_L}(A^9) (19/20)^9
 `L >= 9` (verifier [A19][A21][B]). `[]`
 
 Note the family at `L = 10` is exactly the audited pair; Proposition 4.1
-extends both class memberships to all `L >= 10` (finite grid `L <= 24`
-rechecked by Parikh enumeration in [B]).
+extends both class memberships to all `L >= 10` (finite grid
+`L in {4..16,18,20,24}` rechecked by Parikh enumeration in [B]).
 
 ### 4.3 Theorem Obstruction
 
 **Theorem Obstruction (PROVED here modulo Lemma Upoly).** *For every fixed
 real `C > 0` there exist `L >= 10`, `B = 2L+12`, and an integer
-`n >= C N*(B,L,1/8)` such that, with `S = S_L` and `g = g_L`,*
+`n >= C N*(B,L,1/8)` such that, with `S = S_L`, `g = g_L` and the checks
+run at `u = 3`,*
 
 ```
 Pr_S[Psi_W accepts g] >= 7/8,   Pr_S[Psi_N accepts g] >= 7/8,
@@ -400,7 +413,7 @@ for large `L`; also `B <= n_L + L + 1` for large `L`.
 Acceptance on the Lemma-W1 event. For `Psi_W`, on that event every
 `x in supp(p_{g_L})` satisfies `|P_dec(x) - p_{S_L}(x)| <=
 sqrt(2 sigma_x^2 z/n_L) + (2/3) b_L z/n_L` with `sigma_x^2 <=
-(68457/62720)^L` (Lemma W1), `|p_{S_L}(x) - p_{g_L}(x)| <= 1`, and
+(16549/15680)^L <= (21/20)^{2L}` (Lemma W1), `|p_{S_L}(x) - p_{g_L}(x)| <= 1`, and
 `tau_x >= 3 b_L z/n_L`. So acceptance follows if
 
 ```
@@ -447,8 +460,10 @@ Consequences, stated exactly:
 * It is **not a lower bound for the benchmark** and says nothing about
   other statistics: the read laws of the family differ, pairwise
   `TV >= 14/(15B^2)` by §4.1, and e.g. the lag-`(L-1)` pair marginal
-  separates this family with polynomially many reads (both-`C` window:
-  normalised gap `1/m`, noisy gap `Theta(1/L)` at variance `O(1/L)`).
+  is a plausible separator (both-`C` window: normalised clean gap `1/m`;
+  the exact noisy gap is positive and `Theta(1/L)` at per-read variance
+  `O(1/L)`, so polynomially many reads should suffice). That is a
+  heuristic supported by exact pair marginals, not a test analysed here.
   What is ruled out is precisely the support-restricted studentised
   width-`L` family (deconvolved and noisy), whose per-coordinate
   variances are exponential in `L` while its gaps are `1/m`.
@@ -481,7 +496,8 @@ Necessity has no finite counterexample (consistent with the audited
 Lemma A, which is the proof of necessity; the census is evidence only).
 Sufficiency is **refuted finitely**: `AACACC` passes the local conditions
 at `L = 2` and `L = 3` with non-singleton fibre, `AAACAACC` at `L = 4`,
-`AAACACAAC` at `L = 5` (verifier [E], each rechecked directly). Hence the
+`AAACAACAC` at `L = 5` (verifier [E], each rechecked directly; `AAACACAAC`
+is also a valid `L = 5` witness). Hence the
 local conditions alone are not a decision procedure for `Phi_L`, in
 `O(nL)` or otherwise. Whether `Phi_L` is decidable in worst-case `O(nL)`
 (by the BEST formula with an `O(m)` arborescence-uniqueness test, e.g. via
@@ -535,9 +551,10 @@ under two seconds) checks 196 items:
 
 * **[A]** constants: `69/100 < ln 2 < 7/10` by the `atanh(1/3)` series
   with exact geometric tail; `z_L >= ln 64 > 4`; the variance base
-  `(15/14)^2 + 3/56^2 = 3603/3136`, `(3603/3136)(19/20) = 68457/62720 <
-  (21/20)^2`; `(21/20)/(31/28) = 147/155`; range-base domination
-  `(31/30)(60/61) > 1`; Lemma Upoly coefficient `(98/225)*4 = 392/225`
+  `(59/56)^2 + 3/56^2 = 871/784`, `(871/784)(19/20) = 16549/15680 <
+  (21/20)^2` (hence also below the looser `68457/62720`);
+  `(21/20)/(31/28) = 147/155`; range-base domination
+  `(62/59)(59/60) > 1`; Lemma Upoly coefficient `(98/225)*4 = 392/225`
   and log-inequality slack `1085/450 > 0` at `(B,u) = (2,3)` plus grid;
   Bernstein constants `192 <= 196`, `384 <= 400`; `(19/20)^9 > 63/100`;
   binomial constants `28^6`, `39^3`, `19^6`;
@@ -549,11 +566,11 @@ under two seconds) checks 196 items:
   `S_L, g_L in C_506(L)` by Parikh-fibre enumeration;
 * **[C]** the audited pair at `L = 10`: identical normalised 9-spectra,
   `6/16 != 13/32` at width 10; exact deconvolved second moment at `A^10`
-  by per-coordinate factorisation (`0.778371 <= 2.399486` bound); exact
+  by per-coordinate factorisation (`0.516031 <= 2.399486` bound); exact
   noisy gap `832194589009/46080000000000`; thresholds
   `n0 = 13,484,419` (`Psi_W`) and `3,888,421` (`Psi_N`) with both
   sufficient term inequalities checked exactly; (X5-2) bound
-  `131072/21875 > 5` hence `N*(32,10,1/8) >= 6`;
+  `131072/21875 > 5` (`N*` is an infimum, so this is not `>= 6`);
 * **[D]** obstruction samples: for `C = 1` and `C = 10^6`, exhibited
   `L` (1770; 472 resp. 1035) at which the header and both acceptance
   inequalities of Theorem Obstruction hold for
@@ -621,7 +638,7 @@ scopes.
 the audited notes of §1.2.
 
 **Failed approaches.** Studentised deconvolved width-`L` support counts
-(`Psi_W`): complete, but per-coordinate variance `<= (68457/62720)^L` is
+(`Psi_W`): complete, but per-coordinate variance `<= (16549/15680)^L` is
 exponential in `L` against a `1/m` gap — noncentrality fails at `C·N*`
 once `L` is large (Theorem Obstruction). Noisy support counts (`Psi_N`):
 variance `<= (19/20)^L` and gap `O((19/20)^L/L)` have the same exponential
@@ -632,8 +649,9 @@ non-singleton fibres). Hoping the audited `L = 10` pair settles uniformity:
 at fixed `L = 10` both checks reject eventually (§3); the obstruction is
 the growth in `L` at fixed `C`, with `B` (through `N*`) at most polynomial
 by Lemma Upoly. NOTE: lag-aggregated marginal statistics are *not* ruled
-out (§4.3) — the both-`C` lag-`(L-1)` marginal separates this family
-polynomially.
+out (§4.3) — the both-`C` lag-`(L-1)` marginal is a plausible polynomial
+separator (heuristic: exact marginals have gap `Theta(1/L)` at variance
+`O(1/L)`; no test is analysed).
 
 **Recommended next packet.** (i) An aggregated-marginals beyond-width-9
 check: all lag-pair studentised cells (and, if needed, width-9 cells),

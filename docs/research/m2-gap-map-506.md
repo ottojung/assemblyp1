@@ -1028,6 +1028,52 @@ obstruction), an `O(nL)` decision for `Phi_L`, `U < L` completeness
 beyond the rigid slice, KEY-L positivity at `|g| > L`, and the general
 Chernoff conversion. O7 remains **OPEN**; E27 keeps its label.
 
+**Width-L studentised support checks: complete, but obstructed at
+`C·N*`; a polynomial `N*` upper bound; audited (2026-12-13).** The note
+[psound-wide-506.md](psound-wide-506.md) (verifier
+`verify_506_psound_wide.py`) was audited in
+[psound-wide-audit-506.md](psound-wide-audit-506.md) with independent
+exact verifier `verify_506_psound_wide_audit.py` (6841 exact checks, no
+shared code): **PASS with repairs R-W1..R-W8** (applied in the note and,
+for the affected constants, its verifier: the inverse-kernel diagonal is
+`59/56`, not `15/14`; `N*` is an infimum so `X5(2)` gives
+`N*(32,10,1/8) >= 131072/21875`, not `>= 6`; Proposition 3.1's proof
+needs the `m <= U` header case; `u = 3` is now named; the same-length
+`p_S != p_T` step no longer cites cross-length (N8-4.1); the `L = 5`
+census witness is aligned; the lag-marginal remark is labelled
+heuristic). What is now proved: (i) `N*(B,L,2^-u) <= 4 B^4 (B+u)` for all
+`B >= L >= 2`, `u >= 3` (Lemma Upoly; TV `>= 14/(15B^2)` from the audited
+nstar8 support/collapse lemmas plus an ML union bound over `~4^B`
+classes; strictly weaker than the open `X5(5)`); (ii) the studentised
+width-`L` support-restricted checks `Psi_W` (deconvolved) and `Psi_N`
+(noisy) are **complete for every truth with `h <= U`** (Theorems W(a),
+N(a), no spread hypothesis) and sound under their explicit
+noncentrality conditions (W(b), N(b)); (iii) the audited `L = 10` pair is
+rejected eventually by both checks (`n >= 13,484,419` resp.
+`3,888,421`; header case repaired); (iv) **uniform noncentrality at
+`C·N*` is REFUTED for `Psi_W`, `Psi_N` and `Psi_W and Phi_L`**: on
+`S_L = A^(L+5) C` vs primitive `g_L = A^(L+12) C A^(L-2) C` (both in
+`C_506(L)` for every `L >= 10`, `S_L` non-spread, identical normalised
+9-spectra, width-`L` gap exactly `1/m` at `A^L`), for every fixed `C > 0`
+there are `L`, `B = 2L+12` and `n >= C N*(B,L,1/8)` at which both checks
+accept `g_L` with probability `>= 7/8` (Theorem Obstruction; quantifiers
+`forall C exists L,B,n`, the exact negation of the target's uniform
+constant); (v) `Phi_L`'s Lemma-A local branching conditions are
+necessary on the `h <= 12` binary census but **not sufficient**
+(`AACACC` at `L = 2,3`, `AAACAACC` at `L = 4`, `AAACAACAC`/`AAACACAAC` at
+`L = 5`); (vi) at the target scale `U < L` reduces (mod `X1'(3)`) to
+`B = L = h`, where both checks' length headers reject the truth itself.
+This is an obstruction of the two named width-`L` checks, **not** a
+benchmark lower bound: lag-aggregated marginals are not ruled out (the
+both-`C` lag-`(L-1)` pair marginal has exact noisy gap `Theta(1/L)` at
+variance `O(1/L)`, a heuristic separation). What remains open is exactly:
+a beyond-width-9 check with uniform `C·N*` noncentrality (aggregated lag
+marginals, or a likelihood-ratio test against a best competitor of
+another length) with an `O(nL)` implementation, an `O(mL)` decision for
+`Phi_L`, `U < L`/`B = L` slice completeness, KEY-L positivity at
+`|g| > L`, the general Chernoff conversion, and `X5(5)`/uniform `(US)`.
+O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
