@@ -1,5 +1,6 @@
 import AssemblyP1.Noisy5BLStatistic
 import AssemblyP1.Noisy5BLGuardRandom
+import AssemblyP1.FiniteBoundedDifferences
 
 /-!
 # The random half of the length guard after the Lemma CV refutation
@@ -36,6 +37,7 @@ namespace AssemblyP1.Noisy5BLGuardRandomRepair
 open Finset AssemblyP1.Noisy5BLGuardCore AssemblyP1.SourceFaithfulIs
 open AssemblyP1.ResearchQuestions AssemblyP1.NoisyReadModel
 open AssemblyP1.Noisy5BLStatistic AssemblyP1.Noisy5BLGuardRandom
+open AssemblyP1.FiniteBoundedDifferences AssemblyP1.FiniteReadRecovery
 open scoped BigOperators
 
 /-! ## Reindexing a cyclic shift -/
@@ -462,5 +464,77 @@ theorem varNoisy_le_of_Wblock_le (S : DNAGenome) (L : ℕ) (a : DNA)
   · have hnum : (955 : ℝ) / 3600 ≤ 27 / 100 := by norm_num
     have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg L
     nlinarith
+
+/-! ## The variance-excess statistic `U'` for `n` iid reads -/
+
+/-- Expectation of a product of one function per tuple coordinate. -/
+theorem avg_prod {W : Type*} [Fintype W] (p : W → ℝ) (n : ℕ)
+    (F : Fin n → W → ℝ) :
+    avg p n (fun r => ∏ i : Fin n, F i (r i)) = ∏ i : Fin n, ∑ w, p w * F i w := by
+  unfold avg tupleLikelihood
+  have h : ∀ r : Fin n → W,
+      (∏ i, p (r i)) * (∏ i, F i (r i)) = ∏ i, p (r i) * F i (r i) := by
+    intro r
+    rw [← Finset.prod_mul_distrib]
+  simp_rw [h]
+  have hprod := Finset.prod_univ_sum (fun _ : Fin n => (Finset.univ : Finset W))
+    (fun i w => p w * F i w)
+  rw [Fintype.piFinset_univ] at hprod
+  exact hprod.symm
+
+/-- Expectation of a product over any set of distinct tuple coordinates. -/
+theorem avg_prod_subset {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (n : ℕ)
+    (s : Finset (Fin n)) (f : Fin n → W → ℝ) :
+    avg p n (fun r => ∏ i ∈ s, f i (r i)) = ∏ i ∈ s, ∑ w, p w * f i w := by
+  have h := avg_prod p n (fun j w => if j ∈ s then f j w else 1)
+  have hL : (fun r : Fin n → W => ∏ i ∈ s, f i (r i)) =
+      (fun r => ∏ j : Fin n, if j ∈ s then f j (r j) else 1) := by
+    funext r
+    rw [← Finset.prod_subset (Finset.subset_univ s) (fun j _ hj => by simp [hj])]
+    apply Finset.prod_congr rfl
+    intro i hi
+    simp [hi]
+  have hR : (∏ j : Fin n, ∑ w, p w * (if j ∈ s then f j w else 1)) =
+      ∏ i ∈ s, ∑ w, p w * f i w := by
+    rw [← Finset.prod_subset (Finset.subset_univ s) (fun j _ hj => by
+      have h1 : (∑ w, p w * (if j ∈ s then f j w else (1:ℝ))) = ∑ w, p w := by
+        apply Finset.sum_congr rfl
+        intro w _
+        rw [ite_eq_right hj]
+        ring
+      rw [h1, hp.2])]
+    apply Finset.prod_congr rfl
+    intro i hi
+    apply Finset.sum_congr rfl
+    intro w _
+    rw [ite_eq_left hi]
+  rw [← hL, hR] at h
+  exact h
+
+/-- The tuple expectation of one coordinate. -/
+theorem avg_coord {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (n : ℕ)
+    (i : Fin n) (y : W → ℝ) :
+    avg p n (fun r => y (r i)) = ∑ w, p w * y w := by
+  simpa using avg_prod_subset p hp n {i} (fun _ => y)
+
+/-- The tuple expectation of a product of two distinct coordinates. -/
+theorem avg_pair {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (n : ℕ)
+    {i j : Fin n} (hij : i ≠ j) (y : W → ℝ) :
+    avg p n (fun r => y (r i) * y (r j)) = (∑ w, p w * y w) ^ 2 := by
+  have h := avg_prod_subset p hp n {i, j} (fun _ => y)
+  simpa [Finset.prod_pair hij, sq] using h
+
+/-- Linearity of `avg` over a finite sum. -/
+theorem avg_sum {W ι : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (n : ℕ)
+    (s : Finset ι) (g : ι → (Fin n → W) → ℝ) :
+    avg p n (fun r => ∑ i ∈ s, g i r) = ∑ i ∈ s, avg p n (g i) := by
+  classical
+  induction s using Finset.induction with
+  | empty =>
+      simp only [Finset.sum_empty]
+      exact avg_const p hp n 0
+  | insert a s ha ih =>
+      simp only [Finset.sum_insert ha]
+      rw [avg_add, ih]
 
 end AssemblyP1.Noisy5BLGuardRandomRepair
