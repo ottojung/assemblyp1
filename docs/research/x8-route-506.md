@@ -1,13 +1,20 @@
 # `X8'` route assessment on `R2_open`: the support-recovery-then-mass route, its exact first-order mass boundary, and the repaired predicates (#506 milestone 2)
 
-Status: **research note, route assessment.** Session 50, 2026-12-12, branch
-`research/506-s50-x8plan-20261212`, based on `origin/optimal-noisy` at
-`9bb41a85`. Exactly `epsilon = 1/20` symmetric substitution throughout; no
-other noise rate is considered. No Lean, no manuscript change, no milestone
-completion. **`X8'` on `R2_open`, `(SUP')` on all of `R2_open`, `(PSOUND)`
-and milestone 2 remain open.** No exact obstruction to the `#506` target is
-found; the obstructions below are to the stated route and are labelled so.
-This note is not independently audited.
+Status: **research note, route assessment; repaired after independent
+audit.** Session 50, 2026-12-12 (repair session 2026-12-13), branch
+`research/506-s50-x8rfix-20261213`, based on
+`origin/research/506-s50-x8plan-20261212` (`55196d6c`) with
+`origin/optimal-noisy` merged in. Exactly `epsilon = 1/20` symmetric
+substitution throughout; no other noise rate is considered. No Lean, no
+manuscript change, no milestone completion. **`X8'` on `R2_open`, `(SUP')`
+on all of `R2_open`, `(PSOUND)` and milestone 2 remain open.** No exact
+obstruction to the `#506` target is found; the obstructions below are to
+the stated route and are labelled so. Independently audited in
+`docs/research/x8-route-audit-506.md` (with
+`docs/research/verify_506_x8_route_audit.py`) on
+`origin/research/506-s50-x8raudit-20261213` at `54c0163a`: no FAIL; PASS
+with repairs on Lemmas 4.1, 4.3 and 4.4, applied here. sup3 is now
+repaired and re-audited (PASS) on `origin/optimal-noisy`.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
@@ -22,7 +29,7 @@ output).
 Companion finite check:
 [`verify_506_x8_route.py`](verify_506_x8_route.py) (standard library only;
 exact `int`/`Fraction`; rigorous rational logarithm and square-root bounds;
-no floating point in any assertion; 1315 exact checks). It checks the finite
+no floating point in any assertion; 1359 exact checks). It checks the finite
 and exact arithmetic claims of [A]-[G] below; it does not check any
 analytical proof.
 
@@ -30,7 +37,7 @@ analytical proof.
 
 | # | Question | Verdict |
 |---|---|---|
-| 1 | Can the support-recovery-then-mass route reach `(SUP')` and `(PSOUND)` on all of `R2_open` at `N*` scale, or is there an exact obstruction (with `N*` computed)? | **No closure, and no impossibility is proved.** The route reaches a **first-order mass boundary** exactly: (a) the letter-class fractions identify at most `3L` affine directions of the within-component proportion vector, so a component with `>= 3L+2` windows is not identifiable by that step (Lemma 4.1); (b) the raw hard-assignment mass has a positive bias `q(L)` while the accuracy target `1/(2hBcap)` tends to `0`, so the unpredicated hard-count assembly fails at every sufficiently large `n`, independently of `N*` (Lemma 4.2). Both are repaired or bounded: the bias is removed by inverting the well-conditioned cross-assignment matrix (Lemma 4.4), and the proportion error is rescaled by `theta_C = |G|/h` (Lemma 4.3), after which the diagonal holds for `|G| in {2,3}` on the verified grid. `N*` is **not** known sharply enough to turn any of this into `N_A > C N*`: the audited bounds are `c_B B^4 t/L <= N* <= C_L B^4 t`, `C_L` exponential in `L` (Sec. 5). |
+| 1 | Can the support-recovery-then-mass route reach `(SUP')` and `(PSOUND)` on all of `R2_open` at `N*` scale, or is there an exact obstruction (with `N*` computed)? | **No closure, and no impossibility is proved.** The route reaches a **first-order mass boundary** exactly: (a) the letter-class fractions identify at most `3L` affine directions of the within-component proportion vector, so a component with `>= 3L+2` windows, if one exists, is not identifiable by that step (Lemma 4.1; existence in `C_506 cap R2` is OPEN); (b) the raw hard-assignment mass has a positive bias `q(L)` while the accuracy target `1/(2hBcap)` tends to `0`, so the unpredicated hard-count assembly fails at every sufficiently large `n`, independently of `N*` (Lemma 4.2). Both are repaired or bounded: the bias is removed by inverting the well-conditioned cross-assignment matrix (Lemma 4.4), and the proportion error is rescaled by `theta_C = |G|/h` (Lemma 4.3), after which the diagonal holds for `|G| in {2,3}` on the verified grid. `N*` is **not** known sharply enough to turn any of this into `N_A > C N*`: the audited bounds are `c_B B^4 t/L <= N* <= C_L B^4 t`, `C_L` exponential in `L` (Sec. 5). |
 | 2 | If blocked, a different `O(nL)` length-blind, `B`-blind route? | **Three concrete routes, none completed here** (Sec. 6): (i) a soft/fractional assignment, of which the matrix-inversion debiasing of Lemma 4.4 is the provable first step; (ii) a candidate-list likelihood test over the recovered support, whose missing input is exactly the `B`-scaled support separation of [r2-open-wspec-506.md](r2-open-wspec-506.md) Sec. 5.5; (iii) a further split of `R2_open` into `R2_small` (components `<=3`, diameter `<=2`; the sup3 home class) and the residual, where the existing bounded-ambiguity, separated, gap-marker and `H_gamma3` branches cover named subclasses. |
 | 3 | Strongest piece with exact constants; what remains open? | **Proved here:** Lemma 4.1 (rank `<= 3L`), Lemma 4.2 (exact bias and the `h q <= 1/4` bound), Lemma 4.3 (`theta_C` scaling of the assembly and the corrected predicate `(I_soft)` on the diagonal for `|G| in {2,3}`), Lemma 4.4 (`A^{-1}` debiasing with `||A^{-1}||_inf <= 8/3` and `O(nL)` work). **Open:** `(SUP')` on all of `R2_open`, `(P-sound)`, `X8'`, the existence of a truth with a component of size `>= 3L+2`, and the uniform-in-`L` upper bound for `N*` (`X5` item 5). **No exact obstruction to the `#506` target is found; none is claimed.** |
 
@@ -103,13 +110,13 @@ Each import is used only at its stated scope.
   R1-R8; repair R4: the paired part lies in `R2_open`, the all-singleton
   part in `H_gamma3`). Its Theorem 5.1 is a completeness statement on
   `R2_pair`; `(P-sound)` is untouched.
-* **sup3:** `r2-sup3-506.md` on
-  `origin/research/506-s50-sup3-20261212` (`e1c0bff8`), **UNAUDITED**;
-  independently audited in `r2-sup3-audit-506.md` on
-  `origin/research/506-s50-s3audit-20261212` (`296fc79`), which finds the
-  multiplicity tail, the cap on `m`, the guard and the `(I)` table wrong.
-  Repairs are being applied in parallel. I use only its architecture, and
-  re-derive every inequality I rely on.
+* **sup3:** `r2-sup3-506.md`, repaired after independent audit and now
+  merged on `origin/optimal-noisy`. The audit `r2-sup3-audit-506.md` on
+  `origin/research/506-s50-s3audit-20261212` (`296fc79`) found the
+  multiplicity tail, the cap on `m`, the guard and the `(I)` table wrong;
+  repairs R1-R14 were applied and independently re-audited (PASS) in
+  `r2-sup3-reaudit-506.md`. I use only its architecture, and re-derive
+  every inequality I rely on.
 * **sup4:** `r2-sup4-506.md` on
   `origin/research/506-s50-sup4-20261212` (`521701df`), **UNAUDITED**. I use
   its assignment rule and its exact binomial tails, and I re-derive the
@@ -198,8 +205,17 @@ full read likelihood still separates distinct product mixtures.
 The bound is sharp as a row count but not as a truth statement: the
 four-window pattern `w_1 = AAX`, `w_2 = ACX`, `w_3 = CAX`, `w_4 = CCX`
 has rank `2 < 3` (verifier [F]); it is a linear-algebra example, not
-claimed to be a window set of one genome. Existence of a truth in
-`C_506 cap R2` with a component of size `>= 3L+2` is open (Remark 3.2).
+claimed to be a window set of one genome. The kernel is nonempty
+abstractly at `s = 3L+2`: with four classes at coordinate 0 (by index
+`mod 4`) and all-`A` windows at the other coordinates, the perturbation
+`d` that adds `+a/2` and `-a/2` to two members of each class keeps every
+letter-class fraction fixed and sums to zero (verifier [F], exact at
+`L = 4` and `L = 400`). This too is an abstract linear-algebra
+counterexample, not a truth of `C_506`: its realisation inside
+`C_506 cap R2` is **OPEN** (Remark 3.2), so the non-identifiability of a
+component with `>= 3L+2` windows is **conditional** on such a component
+existing. No truth of `C_506 cap R2` with a component of size `>= 3L+2`
+is known.
 
 ### 4.2 The hard-assignment bias and `Bcap`
 
@@ -260,10 +276,16 @@ sup3 Lemma 6.4, `theta_w = x_w theta_C` with `theta_C = |G|/h` and
   <= |theta_hat_C - theta_C| + theta_C max_k |x_hat_k - x_k|.
 ```
 
-sup3 Lemma 6.4 adds `t_A` (a bound on `max_k |x_hat_k - x_k|`) without the
-factor `theta_C`; since `theta_C <= 1`, that is a valid but loose bound.
-With the factor, and with the debiased mass of Lemma 4.4, the sufficient
-predicate at `Bcap = B = h`, `n_0 = 30000 h^4 u/L`, `u = 3` is
+`theta_C = |G|/h = sum_{w in G} theta_w` is the **component mass**, not a
+known constant: the estimator receives neither `h` nor `B` (scope lock).
+It is **estimated from the data** by the debiased mass estimator of
+Lemma 4.4 (or the plug-in `J_G/(n(1-p0))` of sup4 Lemma 3.1), which
+receives only `(n,L,u)` and the reads; this step is length-blind and
+`B`-blind. sup3 Lemma 6.4 adds `t_A` (a bound on `max_k |x_hat_k - x_k|`)
+without the factor `theta_C`; since `theta_C <= 1`, that is a valid but
+loose bound. With the factor, and with the debiased mass of Lemma 4.4,
+the sufficient predicate at `Bcap = B = h`, `n_0 = 30000 h^4 u/L`,
+`u = 3` is
 
 ```
 (I_soft)  c/(3n_0) + sqrt(2 c |G|/(h n_0))
@@ -308,10 +330,16 @@ A theta`; the coordinates of `J/n` are sub-Gaussian with Hoeffding
 
 **Work.** Computing `A` exactly costs `O(h^2 L)` (one DP per pair over `L`
 coordinates), and inverting it `O(h^3)`. At `n >= C N*` with
-`C c_B u >= 1`, `nL >= B^4 >= h^4`, so `h^2 L + h^3 <= O(nL)`
-(`L <= h`). This fits the target's work budget, but it is a route, not a
-proved branch: the assignment probabilities must be computed exactly and
-the support must already be correct.
+`C c_B u >= 1`, `nL >= B^4 >= h^4` (`h <= B` by the target's scope and
+`L <= h`), so `h^2 L + h^3 <= O(nL)`. With `c_B = 1/52500` and `u >= 3`
+(`delta <= 1/8`), `C = 17500` suffices, and it is **independent of
+`L`, `B` and `delta`**. This fits the target's work budget, but it is a
+route, not a proved branch. **The estimator depends on correct support
+recovery** for `A` and `J`: `A` is computed from the recovered windows
+and `J` from the assignment of reads to the recovered components; if the
+recovered support is wrong, `A` is the wrong matrix and `J` counts the
+wrong components. The assignment probabilities must also be computed
+exactly.
 
 ## 5. `N*` at the obstruction: what the audited formula gives
 
@@ -397,24 +425,31 @@ state is: `X8'` on `R2_open` is open, with the support-recovery step and the
 
 ## 8. Finite verifier
 
-`python3 docs/research/verify_506_x8_route.py` (1315 exact checks) checks:
+`python3 docs/research/verify_506_x8_route.py` (1359 exact checks) checks:
 
 * **[A]** the channel constants `lambda = 14/15`, `p_eq = 271/300`,
   `29/900`, `p_neq = 29/300`, `871/900`, and `p_neq` difference `196/225`;
 * **[B]** exact binomial tails `p0, q` at `L in {400,401,1000,4000}`,
   `q <= p0 < 1/2`, the Chernoff exponent `D(39/250||1/20) >= ln2/9` with
   rational log bounds, and `h q <= 1/4` from `h <= 3L 2^{L/25}`;
-* **[C]** the scaling identity `theta_w = x theta_C`, and the exact
+* **[C]** the scaling identity `theta_w = x theta_C`, the component-mass
+  identity `theta_C = sum_{w in G} theta_w`, and the exact
   predicates `(I_soft)` (16 diagonal points with `|G| in {2,3}`) versus the
   uncorrected one at `(400,480,2)`; the failure at `(4000,10^6,10^6)`; the
   fixed bias against `Delta` for `B > B_max`;
-* **[D]** the perturbation bound `||A^{-1}|| <= 8/3` from `rho = 1/4`, and
-  the work inclusion `h^3 + h^2 L <= B^4`;
+* **[D]** the perturbation bound `||A^{-1}|| <= 8/3` from `rho = 1/4`, the
+  concrete `3 x 3` matrix at `p0(400), q(400), h = 480` (invertible,
+  `||A^{-1}||_inf <= 8/3`), the constant `C = 17500` with
+  `h^3 + h^2 L <= nL`, and the work inclusion `h^3 + h^2 L <= B^4`;
 * **[E]** the `N*` arithmetic: `c_B = 1/52500`, the `1.575 x 10^9`
   multiplier of the promise scale over the lower bound, and the `Bcap`
   growth coefficient at `C = 2^4149`;
 * **[F]** the rank bound on random finite window systems (`rank <= 3L`),
-  the four-window rank-2 example, and `s-1 > 3L` at `s = 3L+2`;
+  the four-window rank-2 example, `s-1 > 3L` at `s = 3L+2`, and the
+  explicit abstract `s = 3L+2` counterexample at `L = 4` and `L = 400`
+  (`x != x'`, `x'` a probability vector, `d` summing to zero with zero
+  class sums, identical class fractions, rank `< s-1`); the counterexample
+  is linear algebra only, not a `C_506` truth;
 * **[G]** the tier-slope chain `13/50 < 29/100 < 8/25 < 7/20 < 2/5`,
   `tau >= 127` at `L >= 400`, and the pair/F_L distance facts.
 
@@ -429,20 +464,23 @@ obstruction; if blocked, what other `O(nL)` length- and `B`-blind route is
 available; and is there an exact obstruction to the `#506` target itself?
 
 **Result.** The route is not closed and not refuted. Its first-order mass
-step has an exact rank boundary (`rank <= 3L`; components of size `>= 3L+2`
-are not identifiable by that step) and its raw hard-assignment mass has a
-fixed positive bias against a tolerance that shrinks with `Bcap`. Both are
-addressed: the bias by inverting the cross-assignment matrix
-(`||A^{-1}|| <= 8/3`, `O(nL)` work at `n >= C N*`), and the assembly by
-rescaling the proportion term by `theta_C = |G|/h`, after which the
-diagonal predicate holds for `|G| in {2,3}` on an exact grid. `N*` is only
-bounded by `c_B B^4 t/L <= N* <= C_L B^4 t`, so no absolute-`C`
-impossibility follows. No exact obstruction to `#506` is found.
+step has an exact rank boundary (`rank <= 3L`; a component of size
+`>= 3L+2`, if one exists, is not identifiable by that step) and its raw
+hard-assignment mass has a fixed positive bias against a tolerance that
+shrinks with `Bcap`. Both are addressed: the bias by inverting the
+cross-assignment matrix (`||A^{-1}|| <= 8/3`, `O(nL)` work at `n >= C N*`
+with `C = 17500`), and the assembly by rescaling the proportion term by
+`theta_C = |G|/h`, after which the diagonal predicate holds for
+`|G| in {2,3}` on an exact grid. `theta_C` is the component mass and is
+estimated from the data, not known a priori. `N*` is only bounded by
+`c_B B^4 t/L <= N* <= C_L B^4 t`, so no absolute-`C` impossibility
+follows. No exact obstruction to `#506` is found.
 
 **Epistemic class.** Route assessment with new analytical lemmas (rank,
 scaling, debiasing) and exact finite checks; imports at their audited
-scopes; sup3/sup4 statements treated as unaudited and re-derived where
-used.
+scopes; sup4 statements treated as unaudited and re-derived where used;
+sup3 repaired and independently re-audited (PASS) and used only at its
+audited scope.
 
 **Assumptions.** The #506 scope lock; exactly `epsilon = 1/20`;
 single-strand oriented uniform-start common-length reads; the comparator
@@ -450,7 +488,7 @@ knows `B` not `h`; `L >= 400`; `u >= 3`; Definition P/V; the audited
 imports of Sec. 2.
 
 **Evidence.** The proofs of Secs. 3-7; the audited notes of Sec. 2;
-`verify_506_x8_route.py` (1315 exact checks).
+`verify_506_x8_route.py` (1359 exact checks).
 
 **Failed approaches.** Treating the sup-norm hard-assignment bound as a
 bound on the weight (it is `h/|G|` times too large after the proportion
@@ -461,15 +499,18 @@ without a uniform-in-`L` upper bound. Attributing the sup4 diagonal failure
 to the statistical problem rather than to the scaling of the sufficient
 inequality.
 
-**Recommended next packet.** (i) Audit this note, especially the rank
-lemma's realizability and the `(I_soft)` grid. (ii) Decide the `B`-scaled
-separation: prove `W*` within a constant factor, or exhibit a rival pair
-refuting the candidate-list route at its stated threshold. (iii) Repair
-sup3's multiplicity tail, `m` cap and guard, then combine with
-Lemma 4.3/4.4 into a complete `R2_small` branch. (iv) Attack `X5` item 5
-(uniform-in-`L` `N*` upper bound); without it no route deficit can be turned
-into a target impossibility.
+**Recommended next packet.** (i) Decide the `B`-scaled separation: prove
+`W*` within a constant factor, or exhibit a rival pair refuting the
+candidate-list route at its stated threshold. (ii) Combine the repaired,
+re-audited sup3 with Lemma 4.3/4.4 into a complete `R2_small` branch.
+(iii) Attack `X5` item 5 (uniform-in-`L` `N*` upper bound); without it no
+route deficit can be turned into a target impossibility. (iv) Decide
+whether a realisable component with `>= 3L+2` windows exists in
+`C_506 cap R2` (the rank obstruction is conditional on it).
 
-**Branch and commit.** `research/506-s50-x8plan-20261212`, based on
-`origin/optimal-noisy` at `9bb41a85`; this note and
-`verify_506_x8_route.py` are committed on it (signed; see the branch history).
+**Branch and commit.** `research/506-s50-x8rfix-20261213`, based on
+`origin/research/506-s50-x8plan-20261212` (`55196d6c`) with
+`origin/optimal-noisy` merged in; this note and
+`verify_506_x8_route.py` are repaired on it (signed; see the branch
+history). The independent audit is
+`docs/research/x8-route-audit-506.md` at `54c0163a`.

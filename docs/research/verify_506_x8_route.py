@@ -184,6 +184,19 @@ new = theta_C * old
 check(new == theta_C * old and new < old, "scaling theta_C t_A < t_A")
 check(x * theta_C == Fraction(2, 15), "theta_w = x theta_C instance")
 
+# theta_C = |G|/h is the component mass: sum_{w in G} theta_w = |G|/h.
+m_list = [Fraction(3), Fraction(5), Fraction(2)]
+G_mult = sum(m_list)
+h_tot = G_mult
+check(sum(m / h_tot for m in m_list) == G_mult / h_tot,
+      "theta_C = sum of theta_w in G = |G|/h")
+check(sum(m / h_tot for m in m_list) == sum(m_list) / h_tot,
+      "component mass identity exact")
+# It is estimated from the data (Lemma 4.4 debiasing), never from h or B:
+# the identity theta_w = x_w theta_C uses only m_w and |G|.
+mw, Gs, hs = Fraction(7), Fraction(3), Fraction(12)
+check((mw / Gs) * (Gs / hs) == mw / hs, "theta_w = x_w theta_C exact algebra")
+
 
 @lru_cache(maxsize=None)
 def K_exact(L):
@@ -275,6 +288,54 @@ for L, B in ((400, 480), (400, 10 ** 6), (1000, 1200)):
     check(h <= B, "h <= B")
     check(h ** 3 <= B ** 4 and h ** 2 * L <= B ** 4,
           f"debiasing work inside O(nL) at L={L}, B={B}")
+
+
+def mat_inv_inf_norm(A):
+    """Exact ||A^{-1}||_inf by rational Gauss-Jordan, or None if singular."""
+    n = len(A)
+    M = [list(map(Fraction, A[i])) + [Fraction(1 if i == j else 0)
+                                      for j in range(n)] for i in range(n)]
+    for c in range(n):
+        piv = next((r for r in range(c, n) if M[r][c] != 0), None)
+        if piv is None:
+            return None
+        M[c], M[piv] = M[piv], M[c]
+        pv = M[c][c]
+        M[c] = [v / pv for v in M[c]]
+        for r in range(n):
+            if r != c and M[r][c] != 0:
+                f = M[r][c]
+                M[r] = [a - f * b for a, b in zip(M[r], M[c])]
+    inv = [row[n:] for row in M]
+    return max(sum(abs(v) for v in row) for row in inv)
+
+
+# Concrete r = 3 cross-assignment matrix with p0(400), q(400), h = 480.
+p0_400 = p0(400)
+q_400 = q_tail(400)
+h_concrete = 480
+A_concrete = [[1 - p0_400 if i == j else q_400 for j in range(3)]
+              for i in range(3)]
+inv_norm_concrete = mat_inv_inf_norm(A_concrete)
+check(inv_norm_concrete is not None, "concrete A invertible")
+check(inv_norm_concrete <= Fraction(8, 3), "concrete ||A^-1||_inf <= 8/3")
+rho_concrete = h_concrete * q_400 / (1 - p0_400)
+check(rho_concrete <= Fraction(1, 4), "concrete rho = h q/(1-p0) <= 1/4")
+check(1 / (1 - p0_400) * 1 / (1 - rho_concrete) <= Fraction(8, 3),
+      "concrete perturbation bound <= 8/3")
+
+# C = 17500: with c_B = 1/52500 and u >= 3, C c_B u >= 1, so n >= C N*
+# gives nL >= B^4 >= h^3 + h^2 L (h <= B).
+c_B0 = Fraction(1, 52500)
+u_min = 3
+C_indep = 1 / (c_B0 * u_min)
+check(C_indep == 17500, "C = 17500 independent of L, B, delta")
+for L, B in ((400, 480), (400, 10 ** 6), (1000, 1200), (4000, 5000)):
+    h = min((6 * L + 4) // 5, B)
+    nL = C_indep * c_B0 * B ** 4 * u_min
+    check(h <= B, f"h <= B at L={L}, B={B}")
+    check(nL >= B ** 4, f"nL >= B^4 at L={L}, B={B}")
+    check(h ** 3 + h ** 2 * L <= nL, f"h^3 + h^2 L <= nL at L={L}, B={B}")
 
 # --------------------------------------------------------------------------
 # [E] N* arithmetic (audited bounds only)
@@ -371,6 +432,69 @@ for L in (2, 3):
 for L in (2, 3, 400):
     s = 3 * L + 2
     check(s - 1 > 3 * L, f"3L+1 < s-1 at L={L}")
+
+
+def explicit_counterexample(L):
+    """Abstract s = 3L+2 window system with two distinct proportion vectors
+    having identical first-order letter-class fractions.
+
+    Coordinate 0: classes by index mod 4; coordinates 1..L-1: all letter 0.
+    d adds +a/2 and -a/2 to two members of each class, so every class sum
+    of d is zero and sum d = 0.  Abstract linear algebra only: not claimed
+    to be realisable as a C_506 genome (that realisation is OPEN).
+    """
+    s = 3 * L + 2
+    wins = [tuple([k % 4] + [0] * (L - 1)) for k in range(s)]
+    classes = {}
+    for k, w in enumerate(wins):
+        classes.setdefault(w[0], []).append(k)
+    a = Fraction(1, 4 * s)
+    d = [Fraction(0)] * s
+    for members in classes.values():
+        if len(members) >= 2:
+            d[members[0]] = a / 2
+            d[members[1]] = -a / 2
+    x = [Fraction(1, s)] * s
+    xp = [x[k] + d[k] for k in range(s)]
+    return wins, x, xp, d, classes
+
+
+for L in (4, 400):
+    s = 3 * L + 2
+    wins, x, xp, d, classes = explicit_counterexample(L)
+    check(len(wins) == s, f"counterexample: s = 3L+2 at L={L}")
+    check(sum(d) == 0, f"counterexample: d sums to zero at L={L}")
+    check(all(v >= 0 for v in xp), f"counterexample: x' nonnegative at L={L}")
+    check(sum(xp) == 1, f"counterexample: x' sums to 1 at L={L}")
+    check(x != xp, f"counterexample: x != x' at L={L}")
+    for members in classes.values():
+        check(sum(d[k] for k in members) == 0,
+              f"counterexample: class sum d = 0 at L={L}")
+    same = True
+    for pos in range(L):
+        cls = {}
+        for k, w in enumerate(wins):
+            cls.setdefault(w[pos], []).append(k)
+        for members in cls.values():
+            if sum(x[k] for k in members) != sum(xp[k] for k in members):
+                same = False
+    check(same, f"counterexample: identical class fractions at L={L}")
+    rows = []
+    for pos in range(L):
+        cls = {}
+        for k, w in enumerate(wins):
+            cls.setdefault(w[pos], []).append(k)
+        inds = list(cls.values())
+        first = [0] * s
+        for i in inds[0]:
+            first[i] = 1
+        for members in inds[1:]:
+            v = [0] * s
+            for i in members:
+                v[i] = 1
+            rows.append([a - b for a, b in zip(v, first)])
+    check(rank(rows) <= 3 * L, f"counterexample: rank <= 3L at L={L}")
+    check(rank(rows) < s - 1, f"counterexample: rank < s-1 at L={L}")
 
 # --------------------------------------------------------------------------
 # [G] Membership arithmetic
