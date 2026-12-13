@@ -585,6 +585,35 @@ note is not re-audited. It proves, at `B = L` and `L >= 400`:
 None of this closes O4: `T_16 \ E_16`, `P \ E_16`, `U \ E_16` and the full
 `(P-sound)` for `B > L` remain open, so O4 stays **OPEN**.
 
+**Audited progress, not a closure (2026-12-13, circuit-likelihood
+packet).** The note
+[x10-circuit-likelihood-506.md](x10-circuit-likelihood-506.md) is
+independently audited in
+[x10-circuit-likelihood-audit-506.md](x10-circuit-likelihood-audit-506.md):
+**PASS with repairs R-1--R-7** (applied; the repaired note is not
+re-audited). At `B = L`, `L >= 400`, it proves:
+
+- `F_m subset T_16 \ E_16` for `m >= 182` (modulo the recorded
+  `REFL`/`C2odd`/`C3neq` readings): `F_m` is a family of
+  `Theta(L^3)` primitive rotation classes (four `C`'s, `A`-runs
+  `>= m-1`, `L = 11m`) sharing one order-`k` spectrum for every
+  `k <= m`, so `Phi_16 >= |F_m|` and `T_16 \ E_16` is nonempty;
+- `P \ E_16` and `U \ E_16` are nonempty, by the exact literal words
+  `S_P` (`L = 8800`) and `S_U` (`L = 2002`), so all three pieces of the
+  remainder display are witnessed nonempty as differences;
+- a method obstruction: no branch of the named circuit-list likelihood
+  family `CL` (read-dependent order, tensor-inversion `Dhat_k` with the
+  realised-order gate `C_B(k) L (ln2)(u+1)`, canonical explicit circuit
+  list, whole-read likelihood argmax, `O(nL)`) is `(P-complete)` on
+  `T_16` at gate `<= C N*` for any fixed `C`.
+
+This is not a general lower bound, and it proves no decoder: the note's
+`CL` is one named family, and read-guided circuit search, implicit
+circuit scoring, other graph estimators with another certificate and
+non-circuit-list statistics are outside it. `T_16 \ E_16`, `P \ E_16`,
+`U \ E_16` and the full `(P-sound)` for `B > L` remain open, so O4 stays
+**OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -624,6 +653,16 @@ and `T_16 cap E_16 \ E_15` is nonempty at `L = 400`, so the slice
 `T_16` piece, and the pieces still without a slice `(P-sound)` are exactly
 `T_16 \ E_16`, `P \ E_16` and `U \ E_16`. The note proves no new
 `(P-sound)` itself; O5 stays **OPEN**.
+
+**Audited progress, not a closure (2026-12-13, circuit-likelihood
+packet).** The circuit-likelihood note
+[x10-circuit-likelihood-506.md](x10-circuit-likelihood-506.md) and its
+audit [x10-circuit-likelihood-audit-506.md](x10-circuit-likelihood-audit-506.md)
+(PASS with repairs R-1--R-7) supply no new slice `(P-sound)`: their
+obstruction is a `(P-complete)`-side statement for the method family
+`CL` on `T_16`, and no decoder (hence no `(P-sound)`) is proved for
+`T_16 \ E_16`, `P \ E_16` or `U \ E_16`. The pieces still without a slice
+`(P-sound)` are unchanged and O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
@@ -759,6 +798,38 @@ all `k <= 9` open); any variance-efficient check without spread at the
 deconvolved `k`-mer statistics analysed here, not a benchmark lower
 bound); KEY-L positivity at `|g| > L`; and the general Chernoff
 conversion. O7 remains **OPEN**; E27 keeps its label.
+
+**Independent audit, pass with repairs (2026-12-13).** The note
+[psound-nonspread-506.md](psound-nonspread-506.md) (verifier
+`verify_506_psound_nonspread.py`) was audited in
+[psound-nonspread-audit-506.md](psound-nonspread-audit-506.md) with
+independent exact verifier `verify_506_psound_nonspread_audit.py`
+(43 exact checks, no shared code): **PASS with repairs R-Z1..R-Z3,
+R-N1..R-N2, R-S1..R-S2** (applied in the note). What is now proved:
+(i) the studentised deconvolved check `Psi_Z` is complete for every
+truth (spread or not) whenever `h <= U` — in particular at
+`n >= C_0 N*` with `U >= L` via (U-disp) — with no `L`-dependent
+constant (Theorem Z(a), repaired; the shipped "every `n`" form fails
+at `U = 9 < h = 12` by the length header); sound under the explicit
+noncentrality condition (Theorem Z(b)); and the spread hypothesis
+implies that condition at `C N*` with `U >= L`, `m <= U` (Corollary Z2,
+repaired: each term at most half of `sqrt(G'u/(nL))`, `G' = 2^23`,
+`C_0 = 2^60`); (ii) at `L = 9`, `S = CCAACCCCCCCC` (`h = 12`, in
+`C_506(L)` for `L = 9,10,11,12`, confirmed by brute-force Parikh
+enumeration) and primitive `g = CCAACCCCCCCCAACCCCCCCCCC` (`m = 24`)
+have `D(g) = 2D(S)` and **identical read laws `q_S = q_g`** (recomputed
+exactly over all `4^9` read words), so no read-based statistic separates
+them and, when `m <= U`, `Psi_cross`/`Psi_Z` accept `g` exactly when
+they accept `S` (Theorem N, repaired). The audit confirms `g` is not in
+`C_506(9)` (its width-9 fibre contains `[S^2]`), `N*(B,9,delta)` is
+finite, and no merged statement is broken (nstar8 Prop. 4.1/(US),
+nstar6, X5, Theorem D, `Psi^sharp`/`Psi_long`, B3 all range over class
+pairs or `|g| = L` candidates; O5 and O8 are unaffected). What remains
+open is exactly: separation of identical-9-spectrum cross-length
+candidates (must be candidate-side; R1/fibre gates are incomplete on
+named truths), `U < L` completeness, KEY-L positivity at `|g| > L`,
+the general Chernoff conversion, and general soundness of `Psi_Z`
+beyond the spread slice. O7 remains **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
