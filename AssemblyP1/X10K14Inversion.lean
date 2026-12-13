@@ -446,6 +446,17 @@ theorem S16_not_hInv : ¬ HInv hL16 S16 := by
   rintro ⟨-, hF, -⟩
   exact S16_not_forced hF
 
+/-- The counterexample lies in `H_10 cap {k* <= 15}`. -/
+theorem S16_mem_levelFifteen : H10 S16 ∧ kStar hL16 S16 ≤ 15 := by
+  refine ⟨S16_primitive, ?_⟩
+  exact (kStar_le_fifteen_iff hL16 (by norm_num)
+    (kStar_exists_of_primitive hL16 (by norm_num) S16_primitive)).2 S16_windowsDistinct
+
+/-- The counterexample lies in `H_10 cap {k* <= 15}` but not in `H_inv`. -/
+theorem levelFifteen_not_hInv :
+    H10 S16 ∧ kStar hL16 S16 ≤ 15 ∧ ¬ HInv hL16 S16 :=
+  ⟨S16_primitive, S16_mem_levelFifteen.2, S16_not_hInv⟩
+
 /-- The audited equivalence `H_inv = H_10 cap {k* <= 15}` is false: the
 converse `H_10 cap {k* <= 15} -> H_inv` fails at `L = 16`. -/
 theorem hInv_ne_levelFifteen :
