@@ -1166,7 +1166,8 @@ theorem eventProb_compl {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (
 /-- **Decision form of Lemma VE item 3**: when `W_block(S) > L/4`, the
 variance-excess conjunct rejects (`Theta < U'`) with probability at least
 `1 - 2^{-(u+2)}` at the note's threshold.  This is the reject side of the
-guard's `(U')` decision; the accept side (item 4) is not formalized. -/
+guard's `(U')` decision; the accept side (item 4) is `U_tail` and
+`U_accept_correct` below. -/
 theorem U_reject_correct {L n u : ℕ} (S : DNAGenome) (hL : 2 ≤ L) (hn : 2 ≤ n)
     (hu : 3 ≤ u)
     (hnth : (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 ≤ (n : ℝ))
