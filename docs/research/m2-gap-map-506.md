@@ -1128,6 +1128,46 @@ another length) with an `O(nL)` implementation, an `O(mL)` decision for
 `|g| > L`, the general Chernoff conversion, and `X5(5)`/uniform `(US)`.
 O7 remains **OPEN**; E27 keeps its label.
 
+**Lag-aggregated marginals: exact blindness below span `L`, top-lag
+separation, order-3 obstruction; audited (2026-12-13, not merged).** The
+note [psound-lag-506.md](psound-lag-506.md) (verifier
+`verify_506_psound_lag.py`, 27174 exact checks) was independently audited
+in [psound-lag-audit-506.md](psound-lag-audit-506.md) with independent
+exact verifier `verify_506_psound_lag_audit.py` (19082 exact checks, no
+shared code): **PASS with repairs R-L1..R-L4** (Corollary Blind restated
+in terms of span, not coordinate count; the `s^2` lower bound added to
+Lemma Lag1; the §5.2 proof sentence replaced by the acceptance-event
+argument; verdict item 3 relabelled as a sub-requirement). What is now
+proved: (i) `Psi_lag` (all 16 pair cells at each lag of a finite set `K`,
+studentised, header `L <= m <= U`) is complete for every truth with
+`h <= U` (Theorem Lag-a), sound under an explicit noncentrality condition
+(Theorem Lag-b), and worst-case `O(nL)` for `|K| = O(1)`; (ii)
+`D_k(g_L) = 2 D_k(S_L)` for every `1 <= k <= L-1` and
+`|g_L| = 2|S_L|`, so every read marginal of span `<= L-1` is identical
+under `S_L` and `g_L` at any `n`, and the minimal span is exactly `L`
+(Lemma Blind; the minimal coordinate count is `2`, so "order" must be
+read as span); (iii) the top lag `k = L-1`, cell `CC`, has exact
+`q_S = (L+118)/(3600(L+6))`, `q_g = (L+1686)/(3600(L+6))`, gap
+`98/(225(L+6))`, and the family is rejected at `n >= 2^43 N*`, and at
+`2^60 N*` together with completeness for `S_L` (Theorem TopLag); the
+audited `L = 10` pair is rejected for every `n >= 1` (Theorem
+AuditedPair); (iv) uniform `(P-sound)` of any lag-pair check is
+**OBSTRUCTED**, both over all wrong candidates (cross-length `AACACC` vs
+`AACAACCACACC` at `L = 4`) and over class candidates only (same-length
+both-in-class `AACACC` vs `AACCAC` at `L = 4,5`), by pairs with identical
+lag-pair marginals at every lag and first differing marginal at order 3.
+This **corrects** the earlier heuristic remark in this leaf and in
+psound-wide §4.3 that the lag-`(L-1)` marginal has per-read variance
+`O(1/L)`: the per-read variable is a single indicator, so its variance is
+`Theta(1)` (exact `q(1-q) -> 3599/12960000`), and separation comes from
+the header `m <= U`, not from within-read averaging. This is not a
+benchmark lower bound and does not rule out triple or higher marginals.
+What remains open: uniform `C·N*` noncentrality of a complete `O(nL)`
+beyond-width-9 check (triple marginals are the first untested order), the
+general `delta` conversion, `O(mL)` for `Phi_L`, `U < L`/`B = L`
+completeness, KEY-L positivity at `|g| > L`, and `X5(5)`/uniform `(US)`.
+O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
