@@ -385,6 +385,9 @@ def block_C():
     hh = K // 2
     check(K == 16356417 and hh == 8178208, "K = 16356417, h = K//2 = 8178208")
     check((6 * L + 4) // 5 <= hh < K, "h = K//2 is in R2")
+    # Lambda = ln(2h/eta) > 11 at h = K//2: eta <= 1/32, ln 2 >= 2/3 and
+    # 64 h >= 2^17 give ln(64h) >= 17 ln 2 > 11.
+    check(64 * hh >= 2 ** 17, "64 h >= 2^17 at h = K//2")
 
     def least_k(hval):
         k = 1
