@@ -208,7 +208,7 @@ Proposition 1.2. Item 1: `D = 0` when `h = L` (all windows are rotations of `S`,
 For the concentration write `U' = (n/(n-1))(V - W)` with `V = (1/n) sum_i sum_a X_{i,a}^2` and
 `W = sum_a Xbar_a^2`.
 *Item 3 (soundness).* Each term of `V` lies in `[0,L^2]`, and changing one read changes `W` by at most
-`2L^2/n`. Hoeffding and McDiarmid give
+`4L^2/n` (item 4 below). Hoeffding and McDiarmid give the conservative
 `Pr[|U' - E U'| >= t] <= 4 exp(-n t^2/(128 L^4))` for `t = 49L/900` (bias `|U'-(V-W)| <= L^2/(n-1)` is
 negligible). At `n >= 2^200 L^3 u/52500` the exponent is
 `2^200 u L (49/900)^2/(52500*128)`, which is `> (u+2) ln 2` (verifier [C]; using `ln 2 < 7/10` and
@@ -234,7 +234,7 @@ For `W`, write `Xbar_a = m_a + e_a` with `m_a = L/60 + lambda L p_a`; then
 `|Delta W| <= 2 L^2/n + 4 L^2/n^2 <= 4 L^2/n` for `n >= 2` (the first term from `sum_a Xbar_a = L`, the
 second from `sum_a (L/n)^2 = 4L^2/n^2`). The linear term is `2 sum m_a e_a = (2/n) sum_i (T_i - E T_i)` with
 `T_i = sum_a m_a X_{i,a} in [0,L^2]` (range `L^2`, not `O(L)`), and
-`Var(T_i) = L Var(m_Y) <= L E[m_Y^2] <= L^3` because `m_a <= L` and `sum_a p_a m_a = L`.
+`Var(T_i) = L Var(m_Y) <= L E[m_Y^2] <= L^3` because `m_a <= L` and `sum_a p_a m_a = L/60 + lambda L sum_a p_a^2 <= L`.
 
 Let `t = 49L/900`, so `E U' = Theta - 2t`. Since `U' = (n/(n-1))(V - W)` and
 `E U' = (n/(n-1))(E V - E W)`,
