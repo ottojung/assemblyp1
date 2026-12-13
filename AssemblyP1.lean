@@ -1509,6 +1509,10 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.X10K14Sample.bad15_le
 #print axioms AssemblyP1.X10K14Sample.est15_eq_of_good
 #print axioms AssemblyP1.X10K14Sample.gate15
+#print axioms AssemblyP1.X10K14Sample.C15_le
+#print axioms AssemblyP1.X10K14Sample.C15_log_threshold_le
+#print axioms AssemblyP1.X10K14Sample.gate15_of_threshold
+#print axioms AssemblyP1.X10K14Sample.gate15_of_Tinv
 #print axioms AssemblyP1.Noisy5BLUniqueness.DcountW_shift
 #print axioms AssemblyP1.Noisy5BLUniqueness.profileEq_of_profileEq0
 #print axioms AssemblyP1.Noisy5BLUniqueness.uniqueProfile_of_le_nine

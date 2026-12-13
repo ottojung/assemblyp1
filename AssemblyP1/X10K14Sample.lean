@@ -459,6 +459,125 @@ theorem gate15 (S : DNAGenome) (hL : 2 ≤ S.len) (h15 : 15 ≤ S.len)
           · simp [hE, hF, hnn]
           · simp [hE, hF]
 
+/-! ## Threshold forms
+
+The gate hypothesis `4^15 * 2 exp(-n/(C_15 L)) <= delta` holds once
+`n >= C_15 L (log 2 + 15 log 4 + log(1/delta))`, which is in turn implied by
+the merged note's `T_inv(u,L) = 9000 L (u+22)` at `u >= 3` whenever
+`log(1/delta) <= u log 2`. The numeric comparison with `N*` itself
+(`T_inv <= 10^18 N*`) is an imported audited statement of the source note and
+is not re-proved here. -/
+
+theorem alpha5_pow30_le : alpha5 ^ 30 ≤ 4.79 := by
+  unfold alpha5
+  norm_num
+
+theorem alpha5_pow15_le : alpha5 ^ 15 ≤ 2.19 := by
+  unfold alpha5
+  norm_num
+
+/-- A rational upper bound for the `r = 15` Bernstein constant. -/
+theorem C15_le : C15 ≤ 8628 := by
+  unfold C15 V15 B15
+  have h30 := alpha5_pow30_le
+  have h15 := alpha5_pow15_le
+  linarith
+
+theorem log_two_le : Real.log 2 ≤ 7 / 10 :=
+  Real.log_two_lt_d9.le.trans (by norm_num)
+
+theorem log_four_eq : Real.log 4 = 2 * Real.log 2 := by
+  rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]
+  norm_num
+
+/-- The gate threshold is dominated by the note's `T_inv` term
+`9000 L (u+22)` for `u >= 3`. -/
+theorem C15_log_threshold_le (u : ℝ) (hu : 3 ≤ u) :
+    C15 * (Real.log 2 + 15 * Real.log 4 + u * Real.log 2) ≤ 9000 * (u + 22) := by
+  have hlog2 := log_two_le
+  have hlog4 : Real.log 4 ≤ 7 / 5 := by
+    rw [log_four_eq]
+    linarith
+  have hlog2pos : 0 ≤ Real.log 2 := (Real.log_pos (by norm_num)).le
+  have hlog4pos : 0 ≤ Real.log 4 := (Real.log_pos (by norm_num)).le
+  have hu0 : 0 ≤ u := by linarith
+  have hT : Real.log 2 + 15 * Real.log 4 + u * Real.log 2
+      ≤ 7 / 10 + 15 * (7 / 5) + u * (7 / 10) := by
+    have h1 : u * Real.log 2 ≤ u * (7 / 10) := mul_le_mul_of_nonneg_left hlog2 hu0
+    have h2 : (15 : ℝ) * Real.log 4 ≤ 15 * (7 / 5) :=
+      mul_le_mul_of_nonneg_left hlog4 (by norm_num)
+    linarith
+  have hTpos : 0 ≤ Real.log 2 + 15 * Real.log 4 + u * Real.log 2 := by
+    have : 0 ≤ u * Real.log 2 := mul_nonneg hu0 hlog2pos
+    linarith
+  have hC := C15_le
+  calc C15 * (Real.log 2 + 15 * Real.log 4 + u * Real.log 2)
+      ≤ 8628 * (7 / 10 + 15 * (7 / 5) + u * (7 / 10)) :=
+        mul_le_mul hC hT hTpos (by norm_num)
+    _ ≤ 9000 * (u + 22) := by linarith
+
+/-- **The gate from an explicit logarithmic threshold.** -/
+theorem gate15_of_threshold (S : DNAGenome) (hL : 2 ≤ S.len) (h15 : 15 ≤ S.len)
+    {δ : ℝ} (hδ0 : 0 < δ) {n : ℕ} (hn : 0 < n)
+    (hnthr : C15 * (S.len : ℝ) *
+      (Real.log 2 + 15 * Real.log 4 + Real.log (1 / δ)) ≤ (n : ℝ)) :
+    1 - δ ≤ eventProb (noisy5Law S S.len) n
+      (fun R => ∀ c : Fin 15 → DNA,
+        est15 S h15 n c R = (Dcount S c (consecutive h15) : ℤ)) := by
+  apply gate15 S hL h15 hδ0 hn
+  have hLpos : (0 : ℝ) < (S.len : ℝ) := by exact_mod_cast S.len_pos
+  have hApos : (0 : ℝ) < C15 * (S.len : ℝ) := mul_pos C15_pos hLpos
+  have hlog : Real.log (2 * (4 : ℝ) ^ 15) + Real.log (1 / δ)
+      = Real.log 2 + 15 * Real.log 4 + Real.log (1 / δ) := by
+    rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
+    norm_num
+  have hnA : Real.log (2 * (4 : ℝ) ^ 15) + Real.log (1 / δ)
+      ≤ (n : ℝ) / (C15 * (S.len : ℝ)) := by
+    rw [hlog]
+    exact (le_div_iff₀ hApos).mpr (by linarith)
+  have hexp : Real.exp (-((n : ℝ) / (C15 * (S.len : ℝ))))
+      ≤ δ / (2 * (4 : ℝ) ^ 15) := by
+    calc Real.exp (-((n : ℝ) / (C15 * (S.len : ℝ))))
+        ≤ Real.exp (-(Real.log (2 * (4 : ℝ) ^ 15) + Real.log (1 / δ))) :=
+          Real.exp_le_exp.mpr (by linarith)
+      _ = Real.exp (Real.log (δ / (2 * (4 : ℝ) ^ 15))) := by
+          congr 1
+          rw [one_div, Real.log_inv]
+          have h2 : (0 : ℝ) < 2 * (4 : ℝ) ^ 15 := by positivity
+          rw [Real.log_div (ne_of_gt hδ0) (ne_of_gt h2)]
+          ring
+      _ = δ / (2 * (4 : ℝ) ^ 15) := Real.exp_log (by positivity)
+  calc (4 ^ 15 : ℝ) * (2 * Real.exp (-((n : ℝ) / (C15 * (S.len : ℝ)))))
+      ≤ (4 : ℝ) ^ 15 * (2 * (δ / (2 * (4 : ℝ) ^ 15))) := by
+        apply mul_le_mul_of_nonneg_left _ (by positivity)
+        linarith
+    _ = δ := by
+        field_simp
+
+/-- **The gate from the note's `T_inv`**: at `u >= 3`,
+`n >= 9000 L (u+22)` and `log(1/delta) <= u log 2` suffice. -/
+theorem gate15_of_Tinv (S : DNAGenome) (hL : 2 ≤ S.len) (h15 : 15 ≤ S.len)
+    {δ : ℝ} (hδ0 : 0 < δ) {u : ℝ} (hu : 3 ≤ u)
+    (hδu : Real.log (1 / δ) ≤ u * Real.log 2)
+    {n : ℕ} (hn : 0 < n) (hnT : 9000 * (S.len : ℝ) * (u + 22) ≤ (n : ℝ)) :
+    1 - δ ≤ eventProb (noisy5Law S S.len) n
+      (fun R => ∀ c : Fin 15 → DNA,
+        est15 S h15 n c R = (Dcount S c (consecutive h15) : ℤ)) := by
+  apply gate15_of_threshold S hL h15 hδ0 hn
+  have hLpos : (0 : ℝ) < (S.len : ℝ) := by exact_mod_cast S.len_pos
+  have hT := C15_log_threshold_le u hu
+  have hTL : Real.log 2 + 15 * Real.log 4 + Real.log (1 / δ)
+      ≤ Real.log 2 + 15 * Real.log 4 + u * Real.log 2 := by linarith
+  calc C15 * (S.len : ℝ) * (Real.log 2 + 15 * Real.log 4 + Real.log (1 / δ))
+      ≤ C15 * (S.len : ℝ) * (Real.log 2 + 15 * Real.log 4 + u * Real.log 2) := by
+        apply mul_le_mul_of_nonneg_left hTL (mul_nonneg C15_pos.le hLpos.le)
+    _ = (S.len : ℝ) * (C15 * (Real.log 2 + 15 * Real.log 4 + u * Real.log 2)) := by
+        ring
+    _ ≤ (S.len : ℝ) * (9000 * (u + 22)) :=
+        mul_le_mul_of_nonneg_left hT hLpos.le
+    _ = 9000 * (S.len : ℝ) * (u + 22) := by ring
+    _ ≤ (n : ℝ) := hnT
+
 end
 
 end AssemblyP1.X10K14Sample
