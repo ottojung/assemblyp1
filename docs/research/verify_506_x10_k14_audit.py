@@ -12,10 +12,11 @@ audit:
       (tensor power (15/14)^15), alpha = 59/56, V_15, C_B and the gate
       arithmetic, including an exact replacement for the one floating
       point decision in the audited note's verifier;
-  [B] H_inv is the level-15 class: on every primitive binary word of
-      length 15 or 16, "D_15 forces a single L-cycle" is equivalent to
-      "the 15-windows are pairwise distinct", i.e. k* <= 15 (the proof is
-      in the audit note; this is the exhaustive small-alphabet evidence);
+  [B] REFUTED (new, unaudited), H_inv is NOT the level-15 class: on
+      primitive binary words of length 15 or 16, "D_15 forces a single
+      L-cycle" (the 14 -> 15 map) against "the 15-windows are pairwise
+      distinct", i.e. k* <= 15: 0 counterexamples at L = 15, 128 at L = 16,
+      the first 0^15 1.  The earlier version tested the 15 -> 16 map;
   [C] the length-54 witness: letter counts, primitivity, k* = 14, R1
       failure, forced single-cycle D_15 reconstruction, and the exact
       anchor weights W(a) of its unique 9-mers (some <= 1/20, so A_dag
@@ -263,17 +264,32 @@ def block_A():
 
 # ------------------------------------------------------------------- block B
 def block_B():
-    """H_inv = {k* <= 15} on the H_10 slice: exhaustive binary evidence."""
+    """REFUTED (new, unaudited): H_inv = {k* <= 15} on the H_10 slice is
+    false.  H_inv is the 14 -> 15 successor map; the earlier version of this
+    block tested the 15 -> 16 map, which is why it saw agreement at L = 16.
+    Exact check of the refutation: 0 mismatches at L = 15, 128 at L = 16,
+    first 0^15 1."""
     for L in (15, 16):
+        mismatches = []
         for t in product("AC", repeat=L):
             w = "".join(t)
             if not primitive(w):
                 continue
-            forced, _, _ = forced_successors(w, 15, letters="AC")
-            ok(forced == (len(kmers(w, 15)) == L),
-               f"H_inv = distinct-15-windows at L={L} w={w}")
-            ok((len(kmers(w, 15)) == L) == (kstar(w) <= 15),
+            forced, _, _ = forced_successors(w, 14, letters="AC")
+            distinct = len(kmers(w, 15)) == L
+            ok(distinct == (kstar(w) <= 15),
                f"distinct-15-windows = k*<=15 at L={L} w={w}")
+            if forced != distinct:
+                mismatches.append(w)
+        if L == 15:
+            ok(not mismatches, "L=15: H_inv agrees with distinct 15-windows")
+        else:
+            ok(len(mismatches) == 128,
+               f"L=16: exactly 128 counterexamples, got {len(mismatches)}")
+            ok(mismatches[0] == "A" * 15 + "C",
+               f"first L=16 counterexample is 0^15 1, got {mismatches[0]}")
+        print(f"    L={L}: counterexamples to H_inv = distinct 15-windows: "
+              f"{len(mismatches)}")
 
 
 # ------------------------------------------------------------------- block C
@@ -292,8 +308,9 @@ def block_C():
     ok(kstar(w) == 14, "witness k* = 14 exactly")
     ok(kstar(w) <= 15, "witness in the level-15 class H_inv")
     ok(nonloop_out_max(w) == 3, "witness non-loop out-multiplicity 3 (not R1)")
-    forced, succ, cyc = forced_successors(w, 15)
-    ok(forced, "witness D_15 forces a single L-cycle")
+    # H_inv is the 14 -> 15 successor map (D_15 forces the 14-mer map).
+    forced, succ, cyc = forced_successors(w, 14)
+    ok(forced, "witness D_15 forces the 14-mer successor map")
     g = "".join(e[0] for e in cyc)
     ok(rotations_equal(g, w), "witness reconstruction is a rotation")
     # A_dag is defined only for 400 <= L <= 4^9 [anchor Section 2].  Under its
@@ -491,7 +508,7 @@ def main():
     block_A()
     print("[ok] [A] 5% channel algebra, condition numbers and constants")
     block_B()
-    print("[ok] [B] H_inv is the level-15 class (exhaustive binary L=15,16)")
+    print("[ok] [B] H_inv vs the level-15 class (refuted at L=16, exhaustive binary)")
     block_C()
     print("[ok] [C] length-54 witness")
     block_D()

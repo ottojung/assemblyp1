@@ -283,8 +283,9 @@ def block_C():
     ok(L < 2000, "scope fact: NP1-home is defined at L >= 2000 (not a derivation)")
     ok(L < 400,
        "scope fact: RES, R_{>=14}, A_dag need L >= 400 (not a derivation)")
-    forced, succ, cyc = forced_successors(w, 15)
-    ok(forced, "witness D_15 forces the successor map")
+    # H_inv is the 14 -> 15 successor map (D_15 forces the 14-mer map).
+    forced, succ, cyc = forced_successors(w, 14)
+    ok(forced, "witness D_15 forces the 14-mer successor map")
     g = "".join(e[0] for e in cyc)
     ok(rotations_equal(g, w), "forced reconstruction is a rotation of the witness")
     # A_dag's defining property: if A_dag is extended to L = 54 by its
@@ -393,18 +394,32 @@ def kstar_bounded(w, bound):
 
 
 def block_G():
-    # H_inv = {15-windows distinct} = {k* <= 15}, exhaustive binary L = 15,16.
+    # REFUTED (new, unaudited): H_inv = {15-windows distinct} = {k* <= 15}
+    # is false.  H_inv is the 14 -> 15 successor map; the earlier version of
+    # this block tested the 15 -> 16 map, which is why it saw agreement.
+    # Exact check of the refutation: 0 mismatches at L = 15, 128 at L = 16,
+    # the first being 0^15 1 (which is in H_10 cap {k* <= 15} but not H_inv).
     for L in (15, 16):
+        mismatches = []
         for t in product("AC", repeat=L):
             w = "".join(t)
             if not primitive(w):
                 continue
-            forced, _, _ = forced_successors(w, 15, letters="AC")
+            forced, _, _ = forced_successors(w, 14, letters="AC")
             distinct = len(kmers(w, 15)) == L
-            ok(forced == distinct,
-               f"H_inv = distinct 15-windows at L={L} w={w}")
             ok(distinct == (kstar_bounded(w, 15) <= 15),
                f"distinct 15-windows = k* <= 15 at L={L} w={w}")
+            if forced != distinct:
+                mismatches.append(w)
+        if L == 15:
+            ok(not mismatches, "L=15: H_inv agrees with distinct 15-windows")
+        else:
+            ok(len(mismatches) == 128,
+               f"L=16: exactly 128 counterexamples, got {len(mismatches)}")
+            ok(mismatches[0] == "A" * 15 + "C",
+               f"first L=16 counterexample is 0^15 1, got {mismatches[0]}")
+        print(f"    L={L}: counterexamples to H_inv = distinct 15-windows: "
+              f"{len(mismatches)}")
 
     # Lemma 3.3: the converse "unique matching => one positive entry per row"
     # is false.  Abstract 2x2 counterexample with a unique perfect matching.
@@ -477,7 +492,7 @@ def main():
     block_F()
     print(f"[ok] [F] forced reconstruction principle (exhaustive binary)")
     block_G()
-    print(f"[ok] [G] repaired claims (H_inv level, pairing, run-swap)")
+    print(f"[ok] [G] repaired claims (H_inv level refuted, pairing, run-swap)")
     print(f"OK: all x10-k14 checks passed ({CHECKS} checks)")
 
 
