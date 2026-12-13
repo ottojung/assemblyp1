@@ -355,7 +355,11 @@ branch now also decodes
 * every truth whose varying difference is a single cycle and for which
   some degree-`<=2` letter/pair pattern passes the runtime guard `(G3)`
   -- in particular the `L=400, p=799` T-family and the random
-  `L=400, p=2000` instance above the pure threshold.
+  `L=400, p=2000` instance above the pure threshold. (The note states
+  `(P-complete)` for unique-heavy-cycle truths, Theorem 3.4; the same
+  nearest-mean proof covers any truth with `J=1`, since uniqueness is
+  used only to conclude `(G1)` -- an observation of this audit, not a
+  claim of the note.)
 
 What remains: `J>=2` with `lcm >= L`; `J>=2` with `L0<=L-1` and
 `Delta<=127L/128`; `J=1` with `p>=L` and all degree-`<=2` numerators below
@@ -396,7 +400,8 @@ eligible mean at tolerance `d Delta/(2U^2)` with `Delta>127L/128`; the
 general arm by the exact numerator `N_P` and the `(G3)` guard). The
 strip arm is `(P-complete)` for `L0<=L-1` with large eligible gap, in
 particular every `P(S)={p}`, `127L/128<p<L`; the general arm is
-`(P-complete)` at `N_P^2>=14336 L/C'` for single-varying-cycle truths.
+`(P-complete)` at `N_P^2>=14336 L/C'` for unique-heavy-cycle truths
+(and, by the same proof, any truth with a single varying cycle).
 Constants recomputed: `C'=1252698796`, `14336=224*64`, `Qmax=1021`.
 Instances recomputed: `d=397` at `p=398`; `N_T=318801` at `p=799`;
 `N=46400` at `p=2000`; `m_K=81374`, `h=16356573`, `D>n0` for part (b).
