@@ -341,6 +341,19 @@ the probability that one beats the true count is
 demands success `1 - 2^-u >= 7/8`, i.e. failure `<= 1/8`) at every `u >= 3`
 for this locator.
 
+**Theorem B (A-rich obstruction on the audited pair; proved here).** *Let
+`S_U`, `S_U'` be as above. Then (i) both lie in `SING \ H^(16)` (`A^16`
+occurs `1952` times in each), so `ANCHOR`'s class `H_SING16` does not
+contain them; (ii) in `S_U` the `n/4`-threshold anchor set contains
+non-anchor windows (the `T`-window `T A^14 C` has mean `0.281n > n/4`),
+while the true anchor windows have mean `15.534n`; (iii) even if the 16 true
+anchor windows are supplied exactly, the max-match locator of Lemma 4.3 errs
+with probability at least `3/10` because a spurious `T` inside an `A`-run
+matches every anchor window whose `A`-neighbourhood is uncorrupted, while the
+true `T` is only one candidate.*
+
+*Proof.* (i) is Lemma 4.1, (ii) Lemma 4.2, (iii) Lemma 4.3. `[]`
+
 **Lemma 4.4 (marker-gap ratio; proved here).** *Let two singleton marker
 letters be at cyclic gap `g`. In one read the true pair contributes with
 probability `(19/20)^2`, and the spurious marker pairs number
@@ -523,7 +536,7 @@ all checks passed (133 recorded checks)
   `3249/L` is `L`-limited. `S_U` and `S_U'` are separated
   only by the fixed-lag two-point statistic `M_200[(C,G)]` (means
   `1.457777` vs `0.586666`, Chebyshev at `n >= 10^7`).
-- **Epistemic class.** Analytical research note: Theorem A, A', Lemmas
+- **Epistemic class.** Analytical research note: Theorem A, A', B, Lemmas
   3.1-3.4, 4.1-4.4 are proved here modulo the labelled audited imports;
   exact counts, census, DP and the small-word run are verified finite
   (133 exact checks). Not Lean-checked, not audited. Method obstructions
@@ -538,7 +551,7 @@ all checks passed (133 recorded checks)
   (a packet search over A-rich words with `k* = 16` found only `A_dag`
   members; scratch computation, not part of the verifier).
 - **Recommended next packet.** (a) Independent audit of this note (Lemmas
-  3.1-3.4, Theorem A/A', the exact counts of Section 4). (b) Decide
+  3.1-3.4, Theorems A/A'/B, the exact counts of Section 4). (b) Decide
   `U ∩ H^(16)`: either a witness in `U \ E_16` (then Theorem A decodes it) or
   a proof that it is empty. (c) For A-rich `SING`: a constellation
   statistic with an `O(nL)` computation and a proof uniform in `L`, or an
