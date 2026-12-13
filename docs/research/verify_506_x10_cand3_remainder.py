@@ -118,8 +118,8 @@ ok(10 ** 5 > 24000 and (10 ** 5) ** 3 >= 2 * 864000 * (2000 * 10 ** 5 + 1),
    "[A] voting sigma^2 bound at L=10^5 with monotone cubic thereafter")
 ok(658 ** 2 >= 432000, "[A] sqrt(432000) <= 658")
 ok((5 * 658) // 4 == 822 and 5 * 658 <= 4 * 823, "[A] voting ratio constant <= 823")
-ok(6584 ** 2 * 3 == 130047168 and 130047168 <= 2 * 10 ** 8,
-   "[A] voting L^1/4 threshold coefficient 6584^2*3 = 130047168 <= 2*10^8")
+ok(6584 ** 2 * 4 == 173396224 and 173396224 <= 2 * 10 ** 8,
+   "[A] voting L^1/4 threshold coefficient 6584^2*4 = 173396224 <= 2*10^8 (ceiling factor 4/3)")
 ok(432000 * 4096 == 1769472000, "[A] 432000*4096 = 1769472000 (sigma>=64 threshold)")
 ok(3 * 10 ** 26 >= (32 * 2400 * 2 ** 27) ** 2,
    "[A] block Berry-Esseen threshold: 3*10^26 >= (32*2400*2^27)^2 (L>=10^26)")
@@ -309,8 +309,8 @@ ok(any('G' in m for m in mers_S) and all(set(m) <= {'A', 'C'} for m in
 # ---------------------------------------------------------------- [V]
 # Voting: sigma^2(Y) >= nK/(432000 L) on the good events (see [A] cubic
 # check); mu(Y)/sigma(Y) <= 823*sqrt(3*C_s*c1)/L^{1/4}; threshold below.
-coef = (6584 ** 2 * 3) ** 2
-ok(coef <= (2 * 10 ** 8) ** 2, "[V] voting threshold coefficient (6584^2*3)^2 <= (2*10^8)^2")
+coef = (6584 ** 2 * 4) ** 2
+ok(coef <= (2 * 10 ** 8) ** 2, "[V] voting threshold coefficient (6584^2*4)^2 <= (2*10^8)^2 (n0=ceil)")
 ok(3 * (2 * 10 ** 8) ** 2 >= 16 * 8000 * 108000 ** 2,
    "[V] Chebyshev (F+F'): 3*L^2 >= 16*8000*108000^2 at L >= 2*10^8 (C_s,c1>=1)")
 ok(Fraction(8, 3000) <= Fraction(1, 16), "[V] (Delta F)^2 Chebyshev bound 8/(3000) <= 1/16")

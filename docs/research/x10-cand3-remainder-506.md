@@ -150,8 +150,8 @@ Fix the anchor lag `x` gratis (given to the estimator) and positive
 integers `C_s, c1`. Let `V_x(K)` be the class of Section 7.2: for each
 read, `K` uniform independent position pairs are drawn, a pair votes
 for lag `a` if it forms an anchored triple at lag `a`, and the output
-is the argmax-vote lag (ties abstain), with `K <= c1 L` and operating
-sample size `n0 = C_s L(3 + ln L)`. For `x = 9`, `a0 = 3000` and
+is the argmax-vote lag (ties abstain), with `1 <= K <= c1 L` and
+operating sample size `n0 = ceil(C_s L(3 + ln L))`. For `x = 9`, `a0 = 3000` and
 `L >= L0_vote(C_s,c1) := max{10^5, ceil(exp(1769472000/C_s)),
 4*10^16 (C_s c1)^2}` (odd or even `L` with `L > 6009`), the two truths
 `S = (9,3000,L-3009)` and its mirror in `R1` satisfy: every
@@ -223,11 +223,14 @@ construction of x10-cand3rest §1 (`0 <= ln_hi L - ln L <= 2^-k <= 1`,
 `k = 2 bit_length(L) + 40`), used only through `ln_hi L <= ln L + 1`
 and the gate inequality of (I-C3).
 
-**Standard theorem used in Section 7 only.** Berry–Esseen: for iid
-centred summands with variance `σ² > 0` and third absolute moment
-`ρ`, `sup_x |Pr[(ΣX_i)/(σ√n) <= x] - Φ(x)| <= ρ/(σ³√n)` with constant
-`1` (the sharp constant is `< 0.48`, Korolev–Shevtsova; `1` is a safe
-weakening). No other external theorem is used.
+**Standard theorem used in Section 7 only.** Berry–Esseen: for
+independent centred summands `X_1,...,X_m` with
+`σ² = Σ Var(X_i) > 0` and third absolute moments `ρ_i = E|X_i|³`,
+`sup_x |Pr[(ΣX_i)/σ <= x] - Φ(x)| <= Σ_i ρ_i/σ³` with constant `1`
+(the sharp constant is `< 0.48`, Korolev–Shevtsova; `1` is a safe
+weakening). The iid form is the special case; Section 7 applies the
+independent (non-identical) form, conditionally on the reads. No other
+external theorem is used.
 
 ## 2. The collapse mode
 
@@ -613,11 +616,13 @@ claimed.
 
 All of Section 7 is at the operating slice `u = 3` (`δ = 1/8`):
 failure there (`success < 7/8`) refutes `(P-complete)`, which requires
-every `u >= 3`. Sample sizes are exactly `n0 = C_s L(3 + ln L)` with
-the fixed budget constant `C_s >= 1` (integer; ceilings of real
-constants only help the estimator by constants absorbed below).
-`ln L <= 2√L` for `L >= 1` (from `ln t <= t-1` at `t = √L`) is used
-repeatedly.
+every `u >= 3`. Sample sizes are `n0 = ceil(C_s L(3 + ln L))` with the
+fixed budget constant `C_s >= 1`. Since `C_s L(3 + ln L) >= 3L >= 6`,
+`n0 <= (4/3) C_s L(3 + ln L)`: the ceiling only helps the estimator
+(more samples) and multiplies the ratio bounds below by at most
+`√(4/3)`, absorbed by the factor `4` in the threshold checks
+(verifier [V]). `ln L <= 2√L` for `L >= 1` (from `ln t <= t-1` at
+`t = √L`) is used repeatedly.
 
 ### 7.1 Relabelling beyond `N_bin` (Theorem D)
 
@@ -656,8 +661,8 @@ ruled out (Section 8).
 independently from `Z_L²` (estimator coins). A pair *votes* for lag
 `a` if `y_T = y_{T+x} = y_{T+x+a} = C` (with `Pos = T+x+a`); write
 `Cnt(a)` for the total votes over all reads and pairs. The output is
-the argmax lag (ties abstain). `K <= c1 L` with `c1 >= 1` fixed;
-`n = n0 = C_s L(3 + ln L)`. Work is `O(nK) = O(nL)` (each pair touches
+the argmax lag (ties abstain). `1 <= K <= c1 L` with `c1 >= 1` fixed;
+`n = n0 = ceil(C_s L(3 + ln L))`. Work is `O(nK) = O(nL)` (each pair touches
 three read positions). A correct output for the truth below requires
 `Cnt(a*) > Cnt(a')` for the mirror lag `a'`; we bound that event.
 
@@ -713,10 +718,11 @@ On `G1 ∩ G2a ∩ G2b` (probability `>= 13/16`):
 - `μ(Y) <= (5/4)n0K/L²` (on `G1`: `Fbar` difference
   `<= 3038/3375 + 3/10 = 8101/6750 <= 5/4`).
 - Ratio: `μ(Y)/σ(Y) <= (5/4)√432000·√(n0K/L)/L
-  <= 823√(C_s c1(3+ln L)/L) <= 823√(3C_s c1)/L^{1/4} <= 1/8`
-  for `L >= 4·10^16 (C_s c1)²` (using `n0K/L <= C_s c1 L(3+ln L)`,
+  <= 823√((4/3)C_s c1(3+ln L)/L) <= 823√(4C_s c1)/L^{1/4} <= 1/8`
+  for `L >= 4·10^16 (C_s c1)²` (using
+  `n0K/L <= (4/3)C_s c1 L(3+ln L)` from the ceiling,
   `ln L <= 2√L`, `(3+ln L) <= 3√L` for `L >= 9`; verifier [A]/[V]:
-  `√432000 <= 658`, `(6584²·3)² <= (2·10^8)²`).
+  `√432000 <= 658`, `(6584²·4)² <= (2·10^8)²`).
 
 Conditional Berry–Esseen (standard theorem of Section 1, constant
 `<= 1`): given `Y`, `D - μ(Y)` is a sum of `n0K` independent centred
@@ -883,11 +889,11 @@ It checks:
   24 permutations in integer numerators; the `f`-channel values;
   and the equilateral counterexample at `L = 6000` (`P(g) = 9`,
   `N_3(g) = 3`, `G`-mer in `D(S)`);
-- [V] voting/block threshold inequalities: `(6584²·3)² <=
-  (2·10^8)²`, the Chebyshev `(F+F')` threshold `3(2·10^8)² >=
-  16·8000·108000²`, `8/3000 <= 1/16`, `12288⁴ <= 3·10^16`, and the
-  probability fractions `169/512`, `343/512`, `13/32`, `19/32`
-  against `7/8`;
+- [V] voting/block threshold inequalities: `(6584²·4)² <=
+  (2·10^8)²` (ceiling factor `4/3` included), the Chebyshev `(F+F')`
+  threshold `3(2·10^8)² >= 16·8000·108000²`, `8/3000 <= 1/16`,
+  `12288⁴ <= 3·10^16`, and the probability fractions `169/512`,
+  `343/512`, `13/32`, `19/32` against `7/8`;
 - [S] the `C`-gap classification into `H_S/H_A/R_collapse/R_rem`
   on sweeps at `L = 6000, 10000`, with the collapse and `R1`
   instances named in the text.
@@ -974,3 +980,4 @@ No item changes the #506 goal, the noise rate or the scope lock.
 | R-3 | Theorem C completeness; Theorem B proof | Added the earlier-variant interference paragraph (front-end support argument): an earlier variant can only emit an `A`-else `g` with `D(g) = Dhat`, but on its front-end event `Dhat` is the spectrum of the renamed truth, which is non-`{A,C}`-supported for a designated `π_b` truth; interference `<= 2·2^{-(u+5)}`, total `(6/32)2^-u <= 2^-u`. New verifier [A] check. |
 | R-4 | Section 4, step 2 | Wording: the collapse sub-mode runs when the mode-`P` peak computation *returns* `|Pk| = 1`; the R2 gate itself abstains at `|Pk| = 1`. No mathematical change. |
 | R-5 | Theorem C completeness, scale | Replaced the "`u+ln L >= 3` with room to spare" justification by the worst-case inequality `8·10^5 L + 2 <= 6·10^5 L(u+ln L)`: `8·10^5 L + 2 <= 800001 L` and `6·10^5 L(u+ln L) >= 2214000 L` since `u+ln L >= 3+ln 2 > 369/100`. New verifier [B] check. |
+| R-6 | Section 1 (Berry–Esseen); Section 7 intro; `V_x(K)`; Theorem E | (a) Restated Berry–Esseen for independent centred (non-identical) summands, `<= Σρ_i/σ³` with constant `1`; (b) `1 <= K` added to `V_x(K)` (and Theorem E); (c) `n0 = ceil(C_s L(3+ln L))`, with `n0 <= (4/3)C_s L(3+ln L)` and the `√(4/3)` ceiling factor absorbed by `(6584²·4)² <= (2·10^8)²` (verifier [A]/[V]). |
