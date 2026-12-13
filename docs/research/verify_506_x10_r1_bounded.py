@@ -187,6 +187,7 @@ def main():
     # orbit argument (a period of an A-else word preserves its C-set).
     y0d02 = y0 * d0 ** 2
     count = 0
+    classes_seen = set()
     for Lc in range(12, 49):
         for i in range(1, Lc - 1):
             for j in range(i + 1, Lc):
@@ -194,6 +195,9 @@ def main():
                 if len(set(gaps)) != 3:
                     continue
                 count += 1
+                cs0 = frozenset({0, i, j})
+                classes_seen.add((Lc, min(tuple(sorted((q + s) % Lc for q in cs0))
+                                          for s in range(Lc))))
                 # rotate so the minimum gap is first
                 m = gaps.index(min(gaps))
                 g = gaps[m:] + gaps[:m]
@@ -236,8 +240,11 @@ def main():
                                         - Fraction(ps[k], len(cls)))
                                + d0 ** 3 / bstar)
                         assert gap >= Fraction(3, 5 * bmax), (Lc, cset, b, k, gap)
-    ok(count > 0, f"[C3] scaled census L=12..48 ({count} truths): "
-                  "P(a) <= 6 and gap_J >= 3/(5 b_max) for b = 1..5")
+    ok(count == 15576 and len(classes_seen) == 5192
+       and count == 3 * len(classes_seen),
+       f"[C3] scaled census L=12..48 ({count} pointed presentations = "
+       f"3 x {len(classes_seen)} rotation classes): "
+       "P(a) <= 6 and gap_J >= 3/(5 b_max) for b = 1..5")
 
     # [C4] regime family A^{h-1}C at h = L+1: D_s = 2 for every s != 0
     # (finite instances L = 2..60; the general proof is in the note).
