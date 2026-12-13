@@ -6,10 +6,14 @@ refuted here in general.** Proved here: the low-degree
 in corrected form (Lemma X1, with the false strong form refuted), the trivial
 parity invariant (Lemma Q1) and the bouquet case (Proposition B1). The general
 connectivity of the labelled swap graph remains **open**; the exact finite
-census of Section 7 finds no counterexample. **Not independently audited;
-not Lean-checked.** Session 50, 2026-12-13, branch
-`research/506-s50-eulerconn-20261213`, based on `origin/optimal-noisy` at
-`21743dd1`. This packet follows [x10-euler-506.md](x10-euler-506.md)
+census of Section 7 finds no counterexample. **Independently audited (PASS
+with repairs: [x10-euler-conn-audit-506.md](x10-euler-conn-audit-506.md));
+the audit's repairs are applied (repair log below); not Lean-checked.**
+Session 50, 2026-12-13, repair branch
+`research/506-s50-eulerconnfix-20261213`, based on the audit branch
+`origin/research/506-s50-eulerconnaudit-20261213` at `30fefb0c` (lineage:
+`origin/research/506-s50-eulerconn-20261213` at `1e11b20f`, from
+`origin/optimal-noisy` at `21743dd1`). This packet follows [x10-euler-506.md](x10-euler-506.md)
 (Theorem U and Theorem E conditional on `(H_conn)`) and its audit
 [x10-euler-audit-506.md](x10-euler-audit-506.md) (PASS with repairs; R2
 load-bearing).
@@ -387,6 +391,33 @@ OK: all x10-euler-conn checks passed (7683 checks)
 - Exactly `eps = 1/20`. No Lean, no manuscript change, no milestone
   completion.
 
+## Repair log
+
+Repairs from the independent audit
+[x10-euler-conn-audit-506.md](x10-euler-conn-audit-506.md), applied as
+separate signed commits on this branch (oldest first); the audit's own note
+and verifier are unchanged.
+
+- **R1** (audit Section 4): Lemma X1's invalid induction over all block
+  permutations is replaced by the audit's complete repair, written out in
+  full in Section 4 (the transposition-shift relation (★) and the
+  rotation/transposition cycle count). Commit `82075e1d`.
+- **R2c** (audit Section 6): Lemma Q1 is restated as trivially constant
+  (always even), and the "triviality open" claims are removed from
+  Section 0, Section 9 and the ledger; the note's verifier [D] now asserts
+  `parities == {0}`, with the check count unchanged at 7,683. Commit
+  `16d5cce5`.
+- **R2a** (audit Section 10): the status line's census reference is
+  Section 7, not Section 6. Commit `8ba79165`.
+- **R2b** (audit Section 10): Section 9 no longer says the low-degree case
+  is the only general case; the bouquet case (Proposition B1) is named too.
+  Commit `d67ea8c8`.
+- **R2d** (audit Sections 9--10): the unrecorded "earlier working searches
+  on 2-5 vertices" are replaced by the audit's recorded exhaustive extended
+  search (59,187 graphs;
+  `python3 docs/research/verify_506_x10_euler_conn_audit.py --extended`).
+  Commit `c354936d`.
+
 ## Ledger
 
 - **Question.** Prove or refute `(H_conn)` of the repaired
@@ -398,13 +429,14 @@ OK: all x10-euler-conn checks passed (7683 checks)
 - **Result.** **Not closed in general.** Proved here: only a swap *path* is
   needed for Theorem U (Lemma 1.1); the low-degree uniqueness theorem
   (Theorem D2) and its corollary; the excursion lemma in corrected form
-  (Lemma X1) with the false strong form refuted (Section 5); the parity
-  invariant (Lemma Q1); the bouquet case (Proposition B1). Connectivity of the
+  (Lemma X1) with the false strong form refuted (Section 5); the trivial
+  parity invariant (Lemma Q1); the bouquet case (Proposition B1). Connectivity of the
   labelled swap graph remains **open**; no counterexample exists in the
   exact census (1,422 graphs). `(H_conn)` is neither proved nor refuted.
-- **Epistemic class.** Analytical research note, partial; not independently
-  audited; not Lean-checked. Theorems and lemmas are proofs; the census is
-  exact finite computation, evidence only.
+- **Epistemic class.** Analytical research note, partial; independently
+  audited (PASS with repairs; the repairs are applied, see the repair log),
+  not Lean-checked. Theorems and lemmas are proofs; the census is exact
+  finite computation, evidence only.
 - **Assumptions.** The #506 scope lock (exactly `eps = 1/20`); the imported
   definitions of [x10-euler-506.md](x10-euler-506.md) Section 2 at their
   scope; `r_v <= 2` in Section 3; the recorded imports of that note are
@@ -420,7 +452,10 @@ OK: all x10-euler-conn checks passed (7683 checks)
   census to larger graphs; a second independent target is the type-level
   step of Section 8. Do not update the Theorem U/E status lines until the
   general proof closes.
-- **Branch and commit.** `research/506-s50-eulerconn-20261213`, based on
-  `origin/optimal-noisy` at `21743dd1`. Files:
+- **Branch and commit.** `research/506-s50-eulerconnfix-20261213`, based on
+  `origin/research/506-s50-eulerconnaudit-20261213` at `30fefb0c` (lineage:
+  `origin/research/506-s50-eulerconn-20261213` at `1e11b20f`, from
+  `origin/optimal-noisy` at `21743dd1`). Files:
   `docs/research/x10-euler-conn-506.md`,
-  `docs/research/verify_506_x10_euler_conn.py`.
+  `docs/research/verify_506_x10_euler_conn.py` (the audit note and verifier
+  are on the base branch).
