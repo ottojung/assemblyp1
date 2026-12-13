@@ -6,7 +6,7 @@ Originally written as a packet note without an independent audit. It repairs the
 [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) that used Lemma CV, after the
 kernel-checked refutation `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` and its independent review
 [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md). The strong-guard restoration below is
-only on `L < |S| < 2L` and only for the modified test `Psi_U'`; `h = 2L` and `h > 2L` remain open. It proves
+only on `L < |S| < 2L` and only for the modified test `Psi_U'`; `h = 2L` and `h > 2L` were open at that point; **update 2026-12-13:** they are now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new note, independently audited: PASS with repairs R-1..R-3 and verifier items V-1..V-2), so with Theorem SG-2L the strong `(GUARD)` holds for all `h > L` at exactly `eps = 1/20` for the contiguous circular uniform-start read model, with `B >= |S|` in soundness and the Section 2 imports at their audited scopes; `X10'`'s decoder/slice half remains open. It proves
 no new lower bound, does not complete milestone 2, and considers no noise rate other than exactly
 `eps = 1/20`.
 
@@ -62,11 +62,13 @@ D(S) = sum_a Var_t(C_a) = W_block(S) = (1/h) sum_t sum_a (C_a(t) - L p_a)^2 .
   composite, and of the tag 7/8/11 composite `(P-sound)`. It does **not** restore Theorem SG as stated for
   all `|S| > L`: `h = 2L` and `h > 2L` remain open (Section 5), and anything needing all `|S| > L` stays
   open.
-- **`h >= 2L` remains OPEN (Section 5).** The variance-excess test reduces it exactly to the sub-case
+- **`h >= 2L` was OPEN in this note (Section 5); it is now supplied by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md).** The variance-excess test reduces it exactly to the sub-case
   `{h >= 2L, D(S) <= L/4}`. On that sub-case the old `h >= 2L` variance test of
   [full-read-bl-guard2-506.md](full-read-bl-guard2-506.md) Proposition 3.2 is not re-proved: its Lemma 3.1(1)
-  and 3.1(4) are refuted for contiguous windows (the audit's `S = A^18 C^18` instance). The strong form for
-  all `h > L`, and therefore full Theorem SG, is not claimed.
+  and 3.1(4) are refuted for contiguous windows (the audit's `S = A^18 C^18` instance). The long note closes
+  this sub-case with Lemma KEY-L, Lemma SPLIT-L and the `(V)` sum event under `mu4 <= (11/5)L^3`
+  (audited PASS with repairs R-1..R-3, V-1..V-2). Hence `Psi_long` has the strong form for all `h > L`
+  together with Theorem SG-2L; Theorem SG for `Psi_U` itself is not claimed.
 - **Option (c): sample splitting recovers the `(L,2L)` part of `(P-sound)` for the composites from the WEAK guard (Proposition SP, Section 5.2).**
   If a branch outputs at most one candidate `g` from the first half of the reads and the weak guard
   `Psi_W` of [full-read-bl-guard-close-506.md](full-read-bl-guard-close-506.md) Theorem GC runs on the independent
@@ -303,8 +305,7 @@ constants `2^200` and `2^205`. `[]`
 **What Theorem SG-2L restores, precisely.** On `L < |S| < 2L` and for the modified test `Psi_U'`: the
 `(L,2L)` part of Proposition CONC's `(UM)` and `(Q)` probability bounds (under the conditional `D <= L/4`;
 when `D > L/4` the `U'` conjunct rejects every candidate and CONC is not used), of the `Psi_U` error bound,
-and of the guard half of `X10'`/`F12`/tags 7-8-11. It does not restore Theorem SG as a statement for all
-`|S| > L`: `h = 2L` and `h > 2L` remain open (Section 5), and anything needing all `|S| > L` stays open.
+and of the guard half of `X10'`/`F12`/tags 7-8-11. It does not restore Theorem SG as a statement for all `|S| > L`: `h = 2L` and `h > 2L` were open here (Section 5). **Update 2026-12-13:** the `h >= 2L` part is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, independently audited), so with this theorem the strong `(GUARD)` holds for all `h > L` at exactly `eps = 1/20` (contiguous circular uniform-start read model, `B >= |S|` in soundness, Section 2 imports at audited scopes); `X10'`'s decoder/slice half stays open.
 
 **Why the proof is unchanged under `D <= L/4`.** Every use of Lemma CV in the strong note occurs in
 Proposition CONC `(UM)` and in the `corr_j` term of `(Q)`, both with the numerical input
