@@ -190,18 +190,20 @@ at `v`, so `S0 S3 S2 S1` is a closed trail using every copy once, and it is a
 single circuit because the four arcs are consecutive segments of the single
 circuit `C = S0 S1 S2 S3`. (Full proof: direct endpoint check.)
 
-**Theorem U (adjacent-swap criterion, primitive form; conditional on
-`(H_conn)` below).** *Let `C` have primitive type sequence. Then `C` is the
+**Theorem U (adjacent-swap criterion, primitive form).** *Let `C` have primitive type sequence. Then `C` is the
 unique Eulerian circuit of `G` up to rotation (as a type sequence) if and
 only if no adjacent excursion swap and no adjacent pair swap produces a
 cyclic type sequence different from that of `C`.*
 
 This section proves the local agreement-increasing moves in all cases
 (clean; unclean with `g` different from the previous `w`-copy; unclean with
-`g` equal to it, by a pair swap) and reduces Theorem U to the named
-termination hypothesis `(H_conn)`. The global termination step is **not**
-proved here; Theorem U and Theorem E are conditional on it, exactly as the
-audit requires for repair R2. Repair R1 is applied in the corrected
+`g` equal to it, by a pair swap). Connectivity of the labelled swap graph
+(the path form of `(H_conn)`) is proved in
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C, independently
+audited in [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md);
+Theorem U uses only a swap path via the path lemma below, so termination
+of the specific Lemma Move iteration is neither proved nor needed.
+Repair R1 is applied in the corrected
 single-block-move form of Lemma Move, Case clean (the auditor's
 two-block transposition changed four boundary pairings, not two; the
 single-block move below changes three, and the third is shown to have
@@ -296,24 +298,28 @@ through the four arc-end copies; `pin` becomes agreeing and `last(E)`
 already disagreed, while the other two arc ends may change either way.
 No monotonicity of `M` is claimed for this subcase.) ∎
 
-**Hypothesis `(H_conn)` (named, open).** *For every labelled Eulerian
-circuits `C` (primitive type) and `D'` in the same graph, iterating
-Lemma Move from `C` towards `D'` (recomputing a shortest cycle excursion
-at each step) reaches `D'` in finitely many steps. Equivalently, the
-labelled swap graph is connected.* This is the termination content of
-repair R2: Lemma Move increases agreement from the start of the current
-shortest cycle excursion, which need not be the start chosen at the
-previous step, and no global potential (in particular not `M`, and not
-the agreement from any fixed start, whose wrap-around case is exactly
-the `g = wprev` configuration inside a containing excursion) is proved
-here to be monotone under iteration. Finite checks (Section 8) confirm
-Lemma Move's local increases and the statement of Theorem U on small
-cases; they do not prove `(H_conn)`.
+**Connectivity (proved in [x10-euler-conn2-506.md](x10-euler-conn2-506.md)
+Theorem C; audited in
+[x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)).** *The
+labelled swap graph of every directed Eulerian multigraph (loops and
+parallel edges allowed) is connected: for every labelled circuits `C` and
+`D'` in the same graph there is a swap path from `C` to `D'`.* This is the
+path form of `(H_conn)` that Theorem U uses. Termination of the specific
+Lemma Move iteration (recomputing a shortest cycle excursion at each
+step) is neither proved nor needed: Lemma Move increases agreement from
+the start of the current shortest cycle excursion, which need not be the
+start chosen at the previous step, and no global potential (in particular
+not `M`, and not the agreement from any fixed start, whose wrap-around
+case is exactly the `g = wprev` configuration inside a containing
+excursion) is proved here to be monotone under iteration. Finite checks
+(Section 8) confirm Lemma Move's local increases and the statement of
+Theorem U on small cases.
 
 *Proof of Theorem U.* (`<=`) Each swap is an Eulerian circuit; a
 non-rotation swap refutes uniqueness. (`=>`) Suppose `D'` has
 non-rotation type. Take a labelled lift (assign copies of each type to
-the positions of `D'`; endpoints match by type). By `(H_conn)` there is
+the positions of `D'`; endpoints match by type). By Theorem C of
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) there is
 a swap path from `C` to that lift; by the path lemma some adjacent swap
 of `C` has non-rotation type. Primitivity is used so that rotation
 classes are singletons under stabilisers: for imprimitive `C` the same
@@ -335,8 +341,8 @@ and by the census of Section 8.
 BEST count (Section 2.3) and brute-force enumeration on all primitive binary
 words of lengths `4..9` at orders `2..4` (2,886 cases), and verifier [C]
 against the BEST count on all primitive ternary words of lengths `3..7`
-(9,528 cases). These are evidence only; the proof above is conditional as
-labelled.
+(9,528 cases). These are evidence only; the proof above uses Theorem C
+of [x10-euler-conn2-506.md](x10-euler-conn2-506.md).
 
 ### 2.3 The BEST count (interpretation)
 
