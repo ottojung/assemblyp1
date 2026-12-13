@@ -4,7 +4,7 @@
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
 //   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE] [--expected-site-checksums-file FILE]
-//   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/
+//   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/ [--preview-deck FILE]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
@@ -42,6 +42,10 @@ const liveUrl = argValue('--url')?.replace(/\/+$/, '')
 const previewUrl = argValue('--preview-url')?.replace(/\/+$/, '')
 if (args.includes('--preview-url') && (!previewUrl || liveUrl || args.includes('--paper-only'))) {
   throw new Error('--preview-url requires a Slidev development URL and runs on its own')
+}
+const previewDeck = argValue('--preview-deck')
+if (args.includes('--preview-deck') && (!previewUrl || !previewDeck || previewDeck.startsWith('--'))) {
+  throw new Error('--preview-deck requires --preview-url and a deck Markdown path')
 }
 const expectedCommit = argValue('--expected-commit')
 if (args.includes('--expected-commit') && !/^[0-9a-f]{40}$/.test(expectedCommit ?? '')) {
@@ -362,6 +366,8 @@ async function browserChecks(base, driverUrl) {
   async function checkPreview() {
     const basePath = new URL(base).pathname
     if (basePath === '/') throw new Error('Slidev preview must run under a non-root base path')
+    const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
+    const notes = loadBiologistsNotes(previewDeck)
 
     const presenter = await call('GET', `/session/${sid}/window`)
     const { handle: viewer } = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
@@ -385,8 +391,6 @@ async function browserChecks(base, driverUrl) {
 
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)
-    const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
-    const notes = loadBiologistsNotes()
     const firstNote = await waitFor(() => readPresenterNote(1, notes), 30000)
     check('preview: first presenter note matches the deck source', Boolean(firstNote), firstNote ? '' : await failureDetail())
     if (!firstNote) return
