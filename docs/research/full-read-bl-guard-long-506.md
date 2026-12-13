@@ -163,7 +163,7 @@ since `c_a(g) ≡ 0 (mod L1)`. Write `sum_t u_t = L1 E_a`; then `K_a = d L1 E_a 
 
 If every `E_a = 0` then every `Var_t(C_a) = 0`: every length-`L` window of `S` has the same count vector (`L p_a(S) = c_a(g)`). Comparing windows at `R` and `R+1` (count difference `e_{S_{R+L}} - e_{S_R}`) gives `S_{R+L} = S_R` for all `R mod h`. Let `k` be the inverse of `L1` modulo `h1` (`1 <= k < h1`, `kL1 = 1 + q h1`); then `kL = d + qh ≡ d (mod h)`, and iterating shift-by-`L` invariance `k` times gives `S_{i+d} = S_i` for all `i`. Since `d | h` and `0 < d <= L < h`, this is a nontrivial period, contradicting primitivity of `S`. Hence some `E_a >= 1`, `K_a >= L`, and `D(S) = (sum_a K_a)/h >= L/h`. `[]`
 
-Verifier [F] checks the pairing identity, the divisibility step on a grid, and 885 periodic instances (`S = B^{h1}`, `g = B^{L1}`: `Delta = 0`, `D = 0`, `K_a = L*0`, period `d` — the imprimitive boundary case of KEY-L). These are finite instances of the identities proved above, not substitutes for the proof.
+Verifier [F] checks the pairing identity, the divisibility step on a grid, 885 periodic instances (`S = B^{h1}`, `g = B^{L1}`: `Delta = 0`, `D = 0`, `K_a = L*0`, period `d` — the imprimitive boundary case of KEY-L), and explicit primitive instances at `L = 6`, `h = 16` that satisfy KEY-L's hypothesis (`p` equal, `Dmax < 1/(2h)`): `PER-S`, `L1 | sum_t M_t(a,a)`, `K_a = L E_a`, `E_a >= 0` and `D >= L/h`. These are finite instances of the identities proved above, not substitutes for the proof.
 
 ## 6. Lemma SPLIT-L: the deterministic population split for `h >= 2L`
 
@@ -271,7 +271,7 @@ In particular, the often-quoted summary "`h >= 2L` is handled by guard2 Proposit
 - **[C]** the `(BND)`/`(UM)` exponent inequalities (`(19200/41)(u+3)`, `(153600/61)(u+3)`, slope `64/9`) and the three deterministic contradiction ratios (`1/(50h)` gap, `lambda/(Lh)` gap, `1/(2000L^3)` gap) against `2^200`;
 - **[D]** the `(Q)` constants: `G_Q/u <= 43/3`, median step, `tau_Q < Wlet/4` coefficient, group Chebyshev `<= 1/8`, corr slope `13200/(8000*7153) >= 1/4339` and exponent `>= ln 64`, Lemma Q0 algebra at `L >= 18`;
 - **[E]** Lemma MU4cond (`mu4 <= (11/5)L^3` grid; divided form decreasing in `L`), `tau_V <= eta0` and `tau_V <= etaW` (squared ratios), `etaW^2 = 1/(64000000L)`, the `S2`/mean Bernstein exponents `>= (u+6)ln2` in both V regimes, and the denominator identity `139/225 = 27/50 + (2/3)(7/60)`;
-- **[F]** KEY-long finite instances: pairing identity for symmetric `u_t = t(L-t)` (`L=2..200`), order-1 divisibility grid (`L<=80`), and 885 periodic instances (`Delta=0`, `D=0`, `K_a = L*0`);
+- **[F]** KEY-long finite instances: pairing identity for symmetric `u_t = t(L-t)` (`L=2..200`), order-1 divisibility grid (`L<=80`), 885 periodic instances (`Delta=0`, `D=0`, `K_a = L*0`), and primitive instances at `L=6`, `h=16` satisfying KEY-L's hypothesis;
 - **[G]** guard2 re-audit instances: Lemma 3.1(3) algebra, Bernoulli `kappa4 <= kappa2`, `A^13C^14` (`34/3` vs `14/9`), `A^18C^18` (`163/6` vs `81/35`, `Var=130897/5400`, spectrum invariants, primitivity), `A^200C^201` (window multiplicities, `Var > 27`, exact `>` hypergeometric, `mu4 > (11/5)L^3`), `AAACAGGC` (primitive, distinct 3-mers, diff `-7/75 < 7/180`), `(ACGT)^2` imprimitive instance, adjacent-swap `ACGATCGT` (`p` equal, `D=1/2`, max lag gap `1/4`);
 - **[H]** completeness allocations with the audited `(U')` exponent (`15/16` and `7/8+2^-34`), `(S)` scale `14*10^6 <= 2^29`, general-`delta` shift `25*2^200 <= 2^205`, tag constants `5*2^205 <= 2^208`, `125*2^208 < 2^4148`, slice `3*10^13 < 2^205`.
 
@@ -324,6 +324,7 @@ Recorded output 2026-12-13:
 [ok] [F] pairing identity sum (L-t)u_t = (L/2) sum u_t for symmetric u_t=t(L-t), L=2..200
 [ok] [F] order-1 equality => L1 | c_a(g) (grid L<=80)
 [ok] [F] periodic instances Delta=0, D=0, K_a=L*0 (885 instances)
+[ok] [F] V-2: primitive KEY-L instances (L=6, h=16): p equal, Dmax < 1/(2h), PER-S, L1 | sum M_t(a,a), K_a = L E_a, E_a >= 0, D >= L/h
 == [G] guard2 re-audit instances ==
 [ok] [G] Lemma 3.1(3): V_a(g)=59L/3600+112c_a/3600 <= 19L/400
 [ok] [G] Bernoulli kappa4 <= kappa2 at p=19/20,1/60 (conditional mu4 bound)
@@ -353,7 +354,7 @@ Recorded output 2026-12-13:
 [ok] [H] tag mechanism 5*2^205 <= 2^208
 [ok] [H] 125*2^208 < 2^4148 (composition budget)
 [ok] [H] slice constants 3*10^13 < 2^205
-OK: all guard-long checks passed (67 assertions)
+OK: all guard-long checks passed (68 assertions)
 ```
 
 The computations are evidence for the finite instances and exact constants in the listed ranges; the all-parameter statements are the propositions of Sections 3–8.
@@ -375,6 +376,7 @@ This note was independently audited in [full-read-bl-guard-long-audit-506.md](fu
 - **R-2 (audit Section 7.3).** The `F12` downstream row must be restated with `Psi_long` in place of `Psi_U`, not as Corollary SG-ALL supplying `(I-SG)` for `Psi_U` unchanged: Composition3 and Theorem F12 are stated for `Psi_U`, and the same proof applies to `Psi_long`, which has completeness (Theorem COMP) and strong soundness (Corollary SG-ALL) at the same constants. No constant changes. Applied in the commit that adds this line (note Section 7.4; no verifier change).
 - **R-3 (audit Section 7.1).** `(U')` completeness is `2^{-(u+2)}` at the audited Lemma VE item 4, not `2^{-(u+4)}` (the proof's last line writes `2^{-(u+4)}`, but the two Bernstein tails each carry a factor 2). The allocations then close as `15/16` (`L >= 18`) and `7/8 + 2^-34` (`L <= 17`). The `(Q)` exponent `2^{-(u+4)}` is separately correct (median tail). Applied in the commit that adds this line (note Section 2 import table, Section 3 Theorem COMP, verifier [H]).
 - **V-1 (audit Section 8).** The shipped verifier's `[E]` S2-KEY check was four times weaker than its label: it checked `4C*2^200*3 >= 63/10`, i.e. only `C*2^200 >= 21/40`, whereas the label needs `C*2^200 >= 21/10` (the `u = 3` value of `(u+6)ln2`) and the slope `C*2^200 >= 7/10`. The check now tests `C` itself. The claim was already true; this is a verifier-quality repair, not a change to the note's theorem. Applied in the commit that adds this line (verifier [E]).
+- **V-2 (audit Section 8).** The shipped verifier's `[F]` KEY-L instances `S = B^{h1}`, `g = B^{L1}` are all imprimitive, so they only exercise the boundary case `E_a = 0` and never KEY-L's primitivity hypothesis. The verifier now also checks explicit primitive instances at `L = 6`, `h = 16` with `p(S) = p(g)` and `Dmax < 1/(2h)` (`PER-S`, `L1 | sum_t M_t(a,a)`, `K_a = L E_a`, `E_a >= 0`, `D >= L/h`). Verifier-quality repair only. Applied in the commit that adds this line (verifier [F]).
 
 ## Ledger
 

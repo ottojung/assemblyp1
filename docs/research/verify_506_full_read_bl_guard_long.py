@@ -268,6 +268,34 @@ def main():
                     assert all(CS[a][b] * L == CG[a][b] * h
                                for a in range(4) for b in range(4)), (B, L1, h1, lag)
     ok(True, f"[F] periodic instances Delta=0, D=0, K_a=L*0 ({nper} instances)")
+    # V-2: the periodic instances above are imprimitive (boundary case E_a = 0), so
+    # KEY-L's primitivity hypothesis is never exercised.  These two instances (found
+    # by an exhaustive p-equal search at L=6, h=16) are primitive and satisfy it.
+    for Sbits, gbits in [("0001011001011011", "001011"),
+                         ("0010010110010111", "001011")]:
+        S, g = [int(c) for c in Sbits], [int(c) for c in gbits]
+        L, h = len(g), len(S)
+        d = gcd(L, h)
+        L1, h1 = L // d, h // d
+        g0 = h - L
+        CS = [lag_counts(S, t) for t in range(h)]
+        CG = [lag_counts(g, t) for t in range(L)]
+        assert primitive(S)
+        assert all(counts_of(S)[a] * L == counts_of(g)[a] * h for a in range(4))
+        assert dmax_gap(S, g, L) < Fraction(1, 2 * h)
+        assert all(CS[(t + g0) % h] == CS[t] for t in range(1, L))
+        D, vs = var_t(S, L)
+        assert D >= Fraction(L, h)
+        M = [[L1 * CS[t][a][a] - h1 * CG[t][a][a] for a in range(4)]
+             for t in range(1, L)]
+        for a in range(4):
+            assert all(abs(M[t - 1][a]) < Fraction(L1, 2) for t in range(1, L))
+            s = sum(M[t - 1][a] for t in range(1, L))
+            assert s % L1 == 0
+            E = s // L1
+            assert E >= 0 and h * vs[a] == L * E
+    ok(True, "[F] V-2: primitive KEY-L instances (L=6, h=16): p equal, Dmax < 1/(2h), "
+             "PER-S, L1 | sum M_t(a,a), K_a = L E_a, E_a >= 0, D >= L/h")
 
     print("== [G] guard2 re-audit instances ==")
     # Lemma 3.1(3) algebra.
