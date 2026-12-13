@@ -1,21 +1,25 @@
 # The open three-`C` remainder: collapse words and binary-letter words closed; bounded-anchor voting and two-block aggregation obstructed (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note, new results proved here from the imported audited
-lemmas below; not independently audited.** Session 50, 2026-12-13, branch
-`research/506-s50-r3c-20261213`, based on `origin/optimal-noisy` at
-`f2e66ae` (fetched this session). This packet closes two named subfamilies
-of the exact open completeness set `R ∪ N` of
+Status: **research note, independently audited; repairs R-1–R-6 and R-F
+applied, not re-audited since.** Session 50, 2026-12-13, branch
+`research/506-s50-r3cfix-20261213`, based on the audit branch
+`research/506-s50-r3caudit-20261213` at `1deea20c` (itself based on
+`origin/optimal-noisy` at `f2e66ae`). This packet closes two named
+subfamilies of the exact open completeness set `R ∪ N` of
 [x10-cand3rest-506.md](x10-cand3rest-506.md): the collapse subfamily
 `R_collapse ⊂ R` and the binary-letter subfamily `N_bin^good ⊂ N`
 (both defined in Section 0). It proves exact obstructions for the
 letter-relabelling route beyond `N_bin`, for bounded-anchor pair voting
-on the one-parameter family `R1 ⊂ R`, and for two-block aggregation;
-`R0` (empty peak set) has no bounded anchor at all. **Goal A (the whole
-three-`C` class) is not achieved**: the exact remaining open set is
-`R_rem ∪ N_rem` (Section 0). No general lower bound is claimed; the
-obstructions are for the precisely defined method classes of Section 7.
-Exactly `eps = 1/20` symmetric substitution; no other noise rate is
-considered. No Lean, no manuscript change, no milestone completion.
+on the one-parameter family `R1 ⊂ R`, and (one-sided after repair R-F)
+for two-block aggregation; `R0` (empty peak set) has no bounded anchor
+at all. The combined branch is `(P-complete)` on `H_ext` and
+`(P-sound)` only on the slice `B = L`; soundness for `B > L` is not
+shown. **Goal A (the whole three-`C` class) is not achieved**: the exact
+remaining open set is `R_rem ∪ N_rem` (Section 0). No general lower
+bound is claimed; the obstructions are for the precisely defined method
+classes of Section 7. Exactly `eps = 1/20` symmetric substitution; no
+other noise rate is considered. No Lean, no manuscript change, no
+milestone completion.
 
 Companion finite verifier:
 [`verify_506_x10_cand3_remainder.py`](verify_506_x10_cand3_remainder.py)
@@ -160,15 +164,20 @@ at least one of them; in particular its success probability is at most
 `343/512 < 7/8 = 1 - 2^-3`. No fixed budget constants `(C_s, c1)` make
 bounded-anchor voting `(P-complete)` on `R1` at the `N*` scale.
 
-**Theorem F (two-block aggregation obstruction; proved here).** Fix
-`C_s` and odd `L = 2s+1`. Let `BLOCK2` be the class of Section 7.3:
-block sums `S_{J1}, S_{J2}` over the two lag halves are computed
-exactly (`O(nL)` via prefix sums) and the larger-normalised block is
-output, at `n = n0 = C_s L(3 + ln L)`. For
-`L >= L0_block(C_s) := max{10^26, 3*10^16 C_s^2}`, the same mirror pair
-as in Theorem E (with `3000 ∈ J1`, `L-3009 ∈ J2`) has block-decision
-error at least `13/32 > 1/4` on each member; success at most
-`19/32 < 7/8`.
+**Theorem F (two-block aggregation obstruction; proved here; one-sided
+after repair R-F).** Fix `C_s` and odd `L = 2s+1`. Let `BLOCK2` be the
+class of Section 7.3: block sums `S_{J1}, S_{J2}` over the two lag halves
+are computed exactly (`O(nL)` via prefix sums) and the block with the
+larger mean is output (both blocks have `s` lags, so larger normalised
+block and larger mean agree; ties abstain), at
+`n = n0 = ceil(C_s L(3 + ln L))`. For
+`L >= L0_block(C_s) := max{10^26, 3*10^16 C_s^2}`, the mirror pair
+`S = (9,3000,L-3009)`, `S'` of Theorem E (with `3000 ∈ J1`,
+`L-3009 ∈ J2`) satisfies: on `S` the block-decision error is at least
+`31/32 > 1/4` (success at most `1/32 < 7/8`), while on the mirror `S'`
+the error is at most `1/32`. Hence `BLOCK2` is not `(P-complete)` on
+`R1` at the `N*` scale. The obstruction is one-sided: the earlier
+symmetric claim (`error >= 13/32` on each member) is withdrawn.
 
 **Corollary G (no information-theoretic pair obstruction at `B = L`;
 proved here from imported audited bounds).** By the audited upper bound
@@ -742,24 +751,59 @@ choice, or exact-profile methods (FFT) are outside the class.
 
 ### 7.3 Two-block aggregation (Theorem F)
 
-**Class `BLOCK2`.** `L = 2s+1` odd. Lags `1..L-1` split into
+**Class `BLOCK2`.** `L = 2s+1` odd, `s >= 10`. Lags `1..L-1` split into
 `J1 = {1..s}`, `J2 = {s+1..2s}`. Per read and block,
 `S_J(y) = Σ_{a∈J} F_a(y)`, computed in `O(L)` per read by prefix sums
 of the `C`-indicator (`S_J = Σ_t u_t W_J(t+x)` with `u`, `W` as in
-Section 7.2; here `x = 9` given gratis as in Theorem E). Output the
-block with larger mean (ties abstain). `n = n0`. Work `O(nL)`.
+Section 7.2; here `x = 9` given gratis as in Theorem E). Both blocks
+have `s` lags, so the "larger-normalised block" of Section 0.2 and the
+"block with larger mean" are the same rule: with `D_r = S_{J1} - S_{J2}`
+per read and `Dbar = (1/n0)Σ_r D_r`, output `J1` if `Dbar > 0`, `J2` if
+`Dbar < 0`, and abstain at `0`. `n = n0 = ceil(C_s L(3+ln L))`.
+Work `O(nL)`.
 
 Same mirror pair `S, S'` with `3000 ∈ J1` (`s > 3000`) and
-`c0 = L-3009 ∈ J2`. Per read `D_r = S_{J1} - S_{J2}`; imported
-Lemma 4.1 summed over a block gives
-`E[S_J] = s·common + y0 d0^2 (s·N_pair(9) + Σ_{a∈J}[N_pair(a) +
-N_pair(9+a)]) + d0^3·(1 if spike in J else 0)`, and
-`Σ_{a∈J} N_pair(a) <= Σ_{all a} N_pair(a) = 6` (directed pairs),
-similarly shifted. Hence under `S`,
-`Δ1 := E[D_r] ∈ [d0^3 - 12y0d0^2, d0^3 + 12y0d0^2]
-= [2156/3375, 3332/3375]` (verifier [A]); negated under `S'`.
+`c0 = L-3009 ∈ J2`.
 
-**Variance lower bound (proved here).** Condition on the rotation
+**Mean, corrected pair sum and the degenerate lag (repair R-F).**
+Imported Lemma 4.1 summed over a block gives, for a block `J`,
+`E[S_J] = s·common + y0d0²(s·N_pair(9) + Σ_{a∈J}[N_pair(a) +
+N_pair(9+a)]) + d0³·(1 if the spike is in J else 0)` with
+`common = L y0³ + 9 y0² d0`. The unshifted sum is
+`Σ_{a∈J} N_pair(a) <= Σ_{a≠0} N_pair(a) = 6` (the six directed pairs of
+the three `C`'s). The shifted sum is **not** bounded by `6`: for `s >= 9`
+the lag `a = L-9` lies in `J2` and `9+a ≡ 0`, so `N_pair(0) = 3`
+appears; a valid crude bound is `Σ_{a∈J} N_pair(9+a) <=
+Σ_d N_pair(d) = 9`. Hence under `S`, in formula world,
+`Δ1^formula := E[D_r] ∈ [d0³ - 15y0d0², d0³ + 12y0d0²]
+= [2009/3375, 3332/3375]` (verifier [A]): the lower end moves from
+`2156/3375` (constant `12`) to `2009/3375` (constant `15`), the upper
+end `3332/3375` is retained: the shifted sum over all lags is `8`, and
+the degenerate lag's `3` lies in `J2` with sign `-`, so the block
+difference is at most `d0³ + (6+2)y0d0² = d0³ + 8y0d0² <= d0³ + 12y0d0²`
+(not tight). It is negated under `S'`.
+
+The formula is not even the literal mean: for `a = L-9` the three
+offsets are `{0,9,0}`, not distinct, so imported Lemma 4.1 does not
+apply. Literally `F_{L-9}(y) = #{t : y_t = y_{t+9} = C} = P_9(y)`,
+whose mean by (I-LAG) is `L y0² + 6y0d0 + d0² N_pair(9)
+= L y0² + 6y0d0 + d0²` (both mirror truths have `N_pair(9) = 1`),
+whereas the block bookkeeping charged it the distinct-offset value
+`L y0³ + 9y0²d0 + 5y0d0²` (pair count
+`N_pair(9) + N_pair(0) + N_pair(L-9) = 5`). The exact difference is
+
+`D_a = (L y0² + 6y0d0 + d0²) - (L y0³ + 9y0²d0 + 5y0d0²)
+= 59L/216000 + 24017/27000 > 0`
+
+(verifier [A]). Since `a ∈ J2` enters with sign `-`,
+`Δ1^lit = Δ1^formula - D_a <= 3332/3375 - D_a <= -57L/216000` for
+`L >= 202692` (verifier [A]), under both truths. The literal block mean
+is therefore negative of order `L` under both, the output is `J2` with
+high probability under both, and the earlier symmetric claim
+("error `>= 13/32` on each member") is false as stated.
+
+**Auxiliary variance lower bound (proved here; correct, but not used
+by the repaired proof).** Condition on the rotation
 `r`; the read indicators are then independent Bernoulli
 `p_i ∈ {1/60, 19/20}`. For a multilinear function of independent
 Bernoullis, `Var = Σ_{S≠∅} c_S² Π_{i∈S} p_i(1-p_i)` over its
@@ -778,46 +822,88 @@ leaves at least `2Ls - 3L >= Ls` triples (`s >= 3`) with coefficient
 `Var(D_r | r) >= Ls/262144`, and unconditionally
 `Var(D_r) >= Ls/262144`.
 
-**Variance/fourth-moment upper bounds (proved here).** Given `r`,
-terms with disjoint index sets are independent; each term index-set
-meets at most `18s` others (per position: `6s` terms contain it —
-`2s` in each of the three roles — times 3 positions). With
-`|Cov| <= E[term_i term_j] <= 1` for neighbours,
-`E[Var(D_r|r)] <= 2Ls·19s <= 38Ls²`. Also
-`|E[D_r|r]| <= s` (expansion in `y0 + d0·1_C`: empty term cancels
-between equal-size blocks; one-hit terms contribute at most
+**Block-mean bound (proved here).** `|E[D_r|r]| <= s`: expand the
+`C`-indicator in `y0 + d0·1_C`. The empty terms cancel between the two
+equal-size blocks except for the degenerate lag's defect
+`L(y0²-y0³) = 59L/216000 <= s`; one-hit terms contribute at most
 `9s·y0²d0 <= 0.008s`, two-hit at most `9s·y0d0² <= 0.14s`, three-hit
-at most `9d0³pairs <= 8` since `t` and `a` are each determined by a
-choice of true `C`'s — total `<= 0.15s + 8 <= s` for `s >= 10`), so
-`Var(E[D_r|r]) <= s²` and
-`Var(D_r) <= 40Ls²` for `s >= 10`. Fourth centred moment: expand
-`E[(ΣZ_i)⁴]` over `2Ls` signed centred terms (`|Z_i| <= 1`);
-tuples with a singleton dependency component vanish; remaining
-tuples are dependency-connected (at most
-`2Ls·(18s)(36s)(54s) = 69984Ls⁴`, verifier [A], each term `<= 1` in
-absolute value) or two disjoint pairs (at most
-`(ΣE Z_i²)² <= (E S_{J1} + E S_{J2})² <= (Ls/54000)² <= 69984Ls⁴`
-for `L >= 216000`, using `E[F_a] <= L/108000`). Hence
-`E[(D_r-Δ1)⁴] <= 139968Ls⁴` and, by Cauchy–Schwarz
-(`E|X|³ <= √(E X² E X⁴)`),
-`ρ := E|D_r-Δ1|³ <= √(40·139968)·Ls³ <= 2400Ls³` (verifier [A]).
+at most `9d0³` pairs `<= 8` since `t` and `a` are each determined by a
+choice of true `C`'s — total `<= 0.15s + 8 <= s` for `s >= 10`. Hence
+`Var(E[D_r|r]) <= s²`.
 
-Berry–Esseen (constant `<= 1`) for `Dbar = (1/n0)ΣD_r`:
-`P(Dbar <= 0) >= Φ(-Δ1/(σ/√n0)) - ρ/(σ³√n0)`. The ratio
-`Δ1√n0/σ <= √(262144 C_s(3+ln L)/s) <= 1536√C_s/L^{1/4} <= 1/8` for
-`L >= 3·10^16 C_s²` (`s >= L/3`, `(3+ln L) <= 3√L`; verifier [V]:
-`12288⁴ <= 3·10^16`). The error term
-`ρ/(σ³√n0) <= 2400·2^27/√n0 <= 1/32` for `L >= 10^26`
-(`n0 >= 3L`, `262144^{3/2} = 2^27`; verifier [A]:
-`3·10^26 >= (32·2400·2^27)²`). Hence
-`P_S(Dbar <= 0) >= 7/16 - 1/32 = 13/32`, success `<= 19/32 < 7/8`;
-mirror under `S'`. ∎ (Theorem F)
+**Lemma F1 (ANOVA variance upper bound; proved here).** *Let
+`L = 2s+1 >= 21`, `J1, J2` as in `BLOCK2`, and let `D_r` be one read's
+block difference from a truth of length `L` with at most three `C`'s.
+Then `Var(D_r | r) <= 9Ls` for every rotation `r`, and
+`Var(D_r) <= 10Ls`.*
+
+*Proof.* Condition on `r` and write `u_t = 1[y_t = C]` for `t ∈ Z_L`;
+the `u_t` are independent Bernoulli with `p_t = 19/20` if truth
+position `r+t` is `C` and `1/60` otherwise. With
+`ξ_t = u_t - p_t` and `v_t = p_t(1-p_t) <= 19/400`, expand `D_r` in
+centred monomials, `D_r = Σ_S c_S Π_{i∈S} ξ_i`; by orthogonality
+`Var(D_r | r) = Σ_{S≠∅} c_S² Π_{i∈S} v_i`. Each lag term is
+`σ_a u_t u_{t+9} u_{t+9+a}` (`σ_a = +1` on `J1`, `-1` on `J2`), a pair
+for `a = L-9`; there are `2sL` terms.
+
+*Degree 3.* A triple `T` gets one contribution per representation
+`T = {t,t+9,t+9+a}` with `a ≠ L-9`. A representation is determined by a
+forward distance-`9` pair of `T` together with its third point, so `T`
+has at most three (two unless `27 ≡ 0 mod L`, i.e. `L = 27`). Hence
+`|c_T| <= 3` and there are at most `2sL` triples:
+`Σ_{|S|=3} c_S² Πv <= 2sL·9·(19/400)³ = 18Ls(19/400)³`.
+
+*Degree 2.* Fix a pair `{i,j}`. If `j-i ∉ {9,-9}` it lies in at most two
+triples (the roles in which the pair does not contain the anchor `t`),
+so `|c_{ij}| <= 2·(19/20)`. If `j-i = 9` it lies in the `2s` triples with
+roles `(t,t+9)`, in one further triple (role `(t+9,t+9+a)` with `a = 9`),
+and in the degenerate term, so
+`|c_{ij}| <= |Σ_{a∈J1} p_{j+a} - Σ_{a∈J2} p_{j+a}| + 2·(19/20)
+<= 3d0 + 2·(19/20) < 6`: the two sums have `s` terms each, their
+`y0` parts cancel, and only the three `C` positions survive, each with
+weight at most `d0`. There are at most `3·2sL = 6sL` distinct pairs:
+`Σ_{|S|=2} <= 6Ls·36·(19/400)²`.
+
+*Degree 1.* Fix `i`. Triples containing `i` split by role. As anchor
+`t` the other factors give `p_{i+9}·Σ_a σ_a p_{i+9+a}`, of absolute
+value `<= (19/20)·3d0`; as `t+9` the same bound. As `t+9+a` the sum
+`Σ_a σ_a p_{i-9-a} p_{i-a}` has cancelling `y0²` parts and is
+`<= 6·(19/20)²`. The degenerate term adds `2·(19/20)`. Hence
+`|c_i| <= 2·(19/20)(14/5) + 6·(19/20)² + 2·(19/20) = 12.635 <= 13`
+and `Σ_{|S|=1} <= L·169·(19/400)`.
+
+Summing,
+`Var(D_r|r) <= 169(19/400)L + 216(19/400)²Ls + 18(19/400)³Ls <= 9Ls`
+(verifier [A]; `s >= 1`). Finally
+`Var(D_r) = E[Var(D_r|r)] + Var(E[D_r|r]) <= 9Ls + s² <= 10Ls` by the
+block-mean bound and `s² <= Ls`. ∎
+
+**Withdrawn route (fourth moment/Berry–Esseen).** The earlier
+fourth-moment argument is not valid as written: it centred the terms
+given `r` but used the unconditional shift `Δ1`, and the
+two-disjoint-pairs step bounding ordered two-pair tuples by
+`(Σ E Z_i²)²` is unjustified (it fails already for iid summands, and
+needs an upper variance bound of order `Ls`, which Lemma F1 now
+supplies). The repaired proof of Theorem F below uses Chebyshev
+instead; no Berry–Esseen step is retained for `BLOCK2`.
+
+**Theorem F (repaired statement).** *Stated in Section 0.2.*
+
+*Proof.* Under `S`, `Δ1^lit <= -57L/216000` for `L >= 202692` (mean
+computation above). By Lemma F1, `n0 >= 3L` and `s <= L/2`,
+`Var(Dbar) = Var(D_r)/n0 <= 10Ls/(3L) <= 5L/3`. Chebyshev at the
+negative mean:
+`P_S[Dbar > 0] <= Var(Dbar)/(Δ1^lit)² <= (5/3)(216000/57)²/L <= 1/32`
+for `L >= 10^26` (verifier [A]). Under `S` the spike is at
+`3000 ∈ J1`, so a correct output is `J1`, which requires `Dbar > 0`
+(abstention at `Dbar = 0` is an error too). Hence
+`error >= 1 - 1/32 = 31/32`. Under `S'` the same bound gives
+`P_{S'}[Dbar >= 0] <= 1/32`, and the correct output is `J2`. ∎
+(Theorem F)
 
 Scope: equal two-block partition, exact block sums, anchor gratis,
-`u = 3`. Multi-block/adaptive partitions are outside the class
-(the same argument with `s = L/B` obstructs equal `B`-block schemes
-for each fixed `B`, with thresholds depending on `B`; unequal or
-data-dependent partitions are not covered).
+`u = 3`. Multi-block, adaptive or data-dependent partitions are outside
+the class and are not covered by this obstruction.
 
 ## 8. Method observations on the remainder (no general lower bound)
 
@@ -826,8 +912,10 @@ data-dependent partitions are not covered).
   read, computable in `O(L log L)` per read by FFT, `O(nL log L)`
   total — over the strict `O(nL)` budget by a logarithmic factor.
   Theorems E–F show the two natural `O(nL)` surrogates (subsampled
-  pairs; coarse blocks) lose the spike information-theoretically
-  *within those classes* as `L → ∞` at fixed budget constants.
+  pairs; coarse blocks) fail *within those classes* as `L → ∞` at
+  fixed budget constants (E symmetrically on at least one mirror
+  member; F one-sidedly on `S`, with the mirror not obstructed by the
+  same bound).
   Whether some other `O(nL)` word-RAM procedure computes enough of
   the profile remains open; no convolution lower bound in the
   word-RAM model is proved or claimed here.
@@ -860,15 +948,16 @@ It checks:
 
 - [A] the exact constants: `d0^3`, `6y0d0^2`, `9y0^2d0 = 7/3000`, the
   collapse threshold `L/216000 + 701/1800` and its integer form
-  `L + 84120`, both margins (`23/54`, `7/270`), the block signal
-  bounds (`2156/3375`, `3332/3375`), the voting signal bounds, the
-  ANOVA constant `(59/3600)^3 >= (1/64)^3`, the connected-tuple
-  count `69984`, the third-moment constant `2400² >= 40·139968`,
-  the Berry–Esseen integer thresholds (`3·10^26 >=
-  (32·2400·2^27)²`), the voting `σ ≥ 64` constant
-  `432000·4096 = 1769472000`, the cubic monotonicity form at
-  `L = 10^5`, the combined-branch soundness budget
-  `3/8 + 9/32 = 21/32 <= 1` and completeness budget
+  `L + 84120`, both margins (`23/54`, `7/270`), the corrected block
+  signal bounds (`2009/3375` with the constant `15`, `3332/3375`),
+  the degenerate-lag defect `D_a = 59L/216000 + 24017/27000` and the
+  literal-mean threshold `L >= 202692`, the voting signal bounds, the
+  ANOVA constant `(59/3600)^3 >= (1/64)^3`, the Lemma F1 upper-bound
+  constants `169·(19/400) + 216·(19/400)^2 + 18·(19/400)^3 <= 9` and
+  the Chebyshev threshold `(5/3)(216000/57)^2/10^26 <= 1/32`, the
+  voting `σ >= 64` constant `432000·4096 = 1769472000`, the cubic
+  monotonicity form at `L = 10^5`, the combined-branch soundness
+  budget `3/8 + 9/32 = 21/32 <= 1` and completeness budget
   `1/8 + 2/32 = 6/32 <= 1`,
   and the scale ratios `15000·2/10^-8 = 3·10^12`,
   `4·10^13·3·10^12 = 1.2·10^26`, `8·10^5/10^-8 = 8·10^13`;
@@ -892,8 +981,9 @@ It checks:
 - [V] voting/block threshold inequalities: `(6584²·4)² <=
   (2·10^8)²` (ceiling factor `4/3` included), the Chebyshev `(F+F')`
   threshold `3(2·10^8)² >= 16·8000·108000²`, `8/3000 <= 1/16`,
-  `12288⁴ <= 3·10^16`, and the probability fractions `169/512`,
-  `343/512`, `13/32`, `19/32` against `7/8`;
+  and the probability fractions `169/512`, `343/512` against `7/8`,
+  and the repaired block pair `31/32` (error on `S`) / `1/32` (error
+  on the mirror `S'`);
 - [S] the `C`-gap classification into `H_S/H_A/R_collapse/R_rem`
   on sweeps at `L = 6000, 10000`, with the collapse and `R1`
   instances named in the text.
@@ -925,21 +1015,24 @@ OK: all x10-cand3-remainder checks passed (71 checks)
   `C0_ext = 1.2·10^26` (Theorem C). Exact remaining open set
   `R_rem ∪ N_rem` (`R_rem = R1 ∪ R0`). Relabelling beyond `N_bin`,
   bounded-anchor pair voting on `R1`, and two-block aggregation are
-  proved obstructed for their precise method classes (Theorems D–F);
+  proved obstructed for their precise method classes (Theorems D–F;
+  F one-sided after repair R-F: error `>= 31/32` on `S`, at most
+  `1/32` on the mirror, so the symmetric form is withdrawn);
   no information-theoretic pair obstruction exists at `B = L`
   (Corollary G). Goal A not achieved; no general lower bound claimed.
 - **Epistemic class.** Research note, proofs here from imported
   audited lemmas (x10-cand3rest at its repaired scope; full-read
   `N*` upper bound audited PASS) plus one standard theorem
   (Berry–Esseen, constant `<= 1`, Section 7 only); finite verifier
-  evidence for listed instances only; **not independently audited**;
+  evidence for listed instances only; **independently audited, with
+  repairs R-1–R-6 and R-F applied; not re-audited since**;
   no kernel check; no milestone completion.
 - **Assumptions.** The #506 scope lock; exactly `eps = 1/20`; slice
   `B = L` for `(P-sound)` (completeness uniform in `B >= |S|` as in
   Definition P); primitive circular singleton-fibre truths; `n` iid
   uniform-start oriented reads; `N*`, Definition P/V as in
   composition3; audited imports at their audited scopes.
-- **Evidence.** Sections 2–8; verifier output in Section 9 (69 exact
+- **Evidence.** Sections 2–8; verifier output in Section 9 (71 exact
   checks, integers/Fraction only); `scripts/check-research-docs.py`
   passes on this branch.
 - **Failed approaches.** Letter relabelling on `N \ N_bin` (no
@@ -947,24 +1040,27 @@ OK: all x10-cand3-remainder checks passed (71 checks)
   `59/60`; equilateral `C`-set breaks `P <= 6`/anchoring);
   bounded-anchor pair voting on `R1` (conditional Berry–Esseen:
   signal `Θ(√(log L/L))` of the noise at any fixed budget constants
-  `(C_s, c1)`); two-block aggregation (exact block sums keep signal
-  `< 1` per read while `Var >= Ls/262144`); bounded anchor on `R0`
+  `(C_s, c1)`); two-block aggregation on `R1` as literally defined
+  (the degenerate lag `a = L-9` makes the literal block mean
+  negative of order `L`; error `>= 31/32` on `S`, one-sided, not
+  symmetric); bounded anchor on `R0`
   (empty peak set, no spike at any fixed anchor `<= B0`); peak-only
   candidate generation on `R1` (imported x10-cand3rest §8
   obstruction, unchanged).
-- **Recommended next packet.** Independent audit of this note
-  (especially the Section 7 conditional-Berry–Esseen and ANOVA
-  arguments and the Theorem C scale ratio), then either (a) an
+- **Recommended next packet.** Either (a) an
   `O(nL)` word-RAM algorithm computing enough of the all-lag anchored
   profile to resolve `R1` (FFT is `O(nL log L)` — the log factor is
   the precise gap), or (b) a word-RAM convolution lower bound
   separating `O(nL)` from `O(nL log L)` for this profile, or
   (c) `O(nL)` filler reconstruction for `N_rem` from the exact
-  spectrum plus read correlations.
-- **Branch and commit.** `research/506-s50-r3c-20261213`, based on
-  `origin/optimal-noisy` at `f2e66ae`; commits signed (Otto Jung,
-  GPG `-S`, co-authored-by the managed agent identity); pushed to
-  origin; no merge into `main`; no GitHub post.
+  spectrum plus read correlations. Also still open: `(P-sound)` for
+  `B > L`.
+- **Branch and commit.** `research/506-s50-r3cfix-20261213`, based on
+  the audit branch `research/506-s50-r3caudit-20261213` at
+  `1deea20c` (itself based on `origin/optimal-noisy` at `f2e66ae`);
+  commits signed (Otto Jung, GPG `-S`, co-authored-by the managed
+  agent identity); pushed to origin; no merge into `main`; no GitHub
+  post.
 
 ## 11. Repair log (independent audit of `x10-cand3-remainder-audit-506.md`)
 
@@ -981,3 +1077,4 @@ No item changes the #506 goal, the noise rate or the scope lock.
 | R-4 | Section 4, step 2 | Wording: the collapse sub-mode runs when the mode-`P` peak computation *returns* `|Pk| = 1`; the R2 gate itself abstains at `|Pk| = 1`. No mathematical change. |
 | R-5 | Theorem C completeness, scale | Replaced the "`u+ln L >= 3` with room to spare" justification by the worst-case inequality `8·10^5 L + 2 <= 6·10^5 L(u+ln L)`: `8·10^5 L + 2 <= 800001 L` and `6·10^5 L(u+ln L) >= 2214000 L` since `u+ln L >= 3+ln 2 > 369/100`. New verifier [B] check. |
 | R-6 | Section 1 (Berry–Esseen); Section 7 intro; `V_x(K)`; Theorem E | (a) Restated Berry–Esseen for independent centred (non-identical) summands, `<= Σρ_i/σ³` with constant `1`; (b) `1 <= K` added to `V_x(K)` (and Theorem E); (c) `n0 = ceil(C_s L(3+ln L))`, with `n0 <= (4/3)C_s L(3+ln L)` and the `√(4/3)` ceiling factor absorbed by `(6584²·4)² <= (2·10^8)²` (verifier [A]/[V]). |
+| R-F | Theorem F: Section 0.2, Section 7.3, ledger | Restated Theorem F literally and one-sidedly. Pair sum `12 -> 15` on the lower side (`Δ1^formula` lower end `2009/3375`; upper `3332/3375` retained); exact degenerate-lag defect `D_a = 59L/216000 + 24017/27000`, so `Δ1^lit <= -57L/216000` for `L >= 202692`. New Lemma F1 (`Var(D_r\|r) <= 9Ls`, `Var(D_r) <= 10Ls`) proved in full from the centred-monomial expansion, then Chebyshev: `Pr_S[Dbar > 0] <= 1/32`, i.e. error `>= 31/32` on `S`, and error `<= 1/32` on the mirror `S'`. The symmetric `13/32` claim is withdrawn. The fourth-moment/Berry–Esseen route is marked withdrawn (dropped centring shift, unjustified two-pair step); "larger-normalised" and "larger mean" unified. Verifier updated. |

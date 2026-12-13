@@ -99,19 +99,29 @@ ok(d0 ** 3 - 6 * y0 * d0 ** 2 - Fraction(3, 10) == Fraction(23, 54),
    "[A] collapse margin d0^3 - 6y0d0^2 - 3/10 = 23/54 > 3/10")
 ok(d0 ** 3 - 6 * y0 * d0 ** 2 - Fraction(2, 5) - Fraction(3, 10) == Fraction(7, 270),
    "[A] tournament margin d0^3-6y0d0^2-2/5-3/10 = 7/270 > 0 (cand3rest Corollary 4.6)")
-ok(d0 ** 3 - 12 * y0 * d0 ** 2 == Fraction(2156, 3375),
-   "[A] block signal lower bound d0^3 - 12y0d0^2 = 2156/3375 > 0")
+ok(15 * y0 * d0 ** 2 == Fraction(49, 225)
+   and d0 ** 3 - 15 * y0 * d0 ** 2 == Fraction(2009, 3375),
+   "[A] corrected block signal lower bound d0^3 - 15y0d0^2 = 2009/3375 (degenerate lag a=L-9: N_pair(0)=3)")
 ok(d0 ** 3 + 12 * y0 * d0 ** 2 == Fraction(3332, 3375),
-   "[A] block signal upper bound d0^3 + 12y0d0^2 = 3332/3375 < 1")
+   "[A] block signal upper bound d0^3 + 12y0d0^2 = 3332/3375 < 1 (retained as a valid bound)")
+ok(y0 ** 2 - y0 ** 3 == Fraction(59, 216000)
+   and 6 * y0 * d0 + d0 ** 2 - 9 * y0 ** 2 * d0 - 5 * y0 * d0 ** 2 == Fraction(24017, 27000),
+   "[A] degenerate-lag mean defect D_a = 59L/216000 + 24017/27000 > 0 (literal pair mean minus charged formula)")
+ok(Fraction(3332, 3375) + Fraction(24017, 27000) <= Fraction(2 * 202692, 216000),
+   "[A] literal block mean: Delta1^lit <= -57L/216000 for L >= 202692")
 ok(d0 ** 3 - 6 * y0 * d0 ** 2 == Fraction(98, 135),
    "[A] voting signal lower bound d0^3 - 6y0d0^2 = 98/135")
 ok(d0 ** 3 + 6 * y0 * d0 ** 2 == Fraction(3038, 3375),
    "[A] voting signal upper bound d0^3 + 6y0d0^2 = 3038/3375")
 ok(59 * 64 >= 3600, "[A] min p(1-p) = 59/3600 >= 1/64 for p in {1/60,19/20} (ANOVA bound)")
 ok(64 ** 3 == 262144, "[A] block variance lower bound Ls/262144 = Ls/64^3")
-ok(18 * 36 * 54 == 34992 and 2 * 34992 == 69984,
-   "[A] connected 4-tuples <= 69984 Ls^4 (dependency degree <= 18s)")
-ok(2400 ** 2 >= 40 * 139968, "[A] block third-moment constant 2400^2 >= 40*139968")
+vmax = Fraction(19, 400)
+ok(169 * vmax + 216 * vmax ** 2 + 18 * vmax ** 3 <= 9,
+   "[A] Lemma F1: 169*(19/400) + 216*(19/400)^2 + 18*(19/400)^3 <= 9 (Var(D_r|r) <= 9Ls)")
+ok(Fraction(5, 3) * Fraction(216000, 57) ** 2 / 10 ** 26 <= Fraction(1, 32),
+   "[A] Lemma F1 + Chebyshev: Pr_S[Dbar>0] <= (5/3)(216000/57)^2/L <= 1/32 at L >= 10^26")
+ok(Fraction(31, 32) > Fraction(13, 32) > Fraction(1, 4),
+   "[A] repaired one-sided block error 31/32 > 13/32 > 1/4 (refutes (P-complete) at u=3)")
 ok(29402 ** 2 >= 432000 * 2001,
    "[A] 29402^2 >= 432000*2001 (voting sigma^2 second-term threshold)")
 ok(10 ** 5 > 24000 and (10 ** 5) ** 3 >= 2 * 864000 * (2000 * 10 ** 5 + 1),
@@ -121,9 +131,6 @@ ok((5 * 658) // 4 == 822 and 5 * 658 <= 4 * 823, "[A] voting ratio constant <= 8
 ok(6584 ** 2 * 4 == 173396224 and 173396224 <= 2 * 10 ** 8,
    "[A] voting L^1/4 threshold coefficient 6584^2*4 = 173396224 <= 2*10^8 (ceiling factor 4/3)")
 ok(432000 * 4096 == 1769472000, "[A] 432000*4096 = 1769472000 (sigma>=64 threshold)")
-ok(3 * 10 ** 26 >= (32 * 2400 * 2 ** 27) ** 2,
-   "[A] block Berry-Esseen threshold: 3*10^26 >= (32*2400*2^27)^2 (L>=10^26)")
-ok(139968 == 2 * 69984, "[A] fourth-moment bound 139968 Ls^4 = 2 * 69984 Ls^4 (connected + pairings)")
 ok(Fraction(3, 8) + Fraction(9, 32) == Fraction(21, 32) and Fraction(21, 32) <= 1,
    "[A] combined-branch soundness budget 3*(1/8) + 3*3*(1/32) = 21/32 <= 1 (units of 2^-u)")
 ok(Fraction(1, 8) + 2 * Fraction(1, 32) == Fraction(6, 32) and Fraction(6, 32) <= 1,
@@ -316,13 +323,10 @@ ok(3 * (2 * 10 ** 8) ** 2 >= 16 * 8000 * 108000 ** 2,
 ok(Fraction(8, 3000) <= Fraction(1, 16), "[V] (Delta F)^2 Chebyshev bound 8/(3000) <= 1/16")
 ok(Fraction(169, 512) > Fraction(1, 4) and Fraction(343, 512) < Fraction(7, 8),
    "[V] voting error >= 169/512 > 1/4, success <= 343/512 < 7/8 at u=3")
-# Block: mean/SD <= 1536*sqrt(C_s)/L^{1/4} <= 1/8 for L >= 3*10^16 C_s^2
-# (1536*8 = 12288; 12288^4 <= 3*10^16), and Berry-Esseen <= 1/32 for
-# L >= 10^26 (checked in [A]).
-ok(12288 ** 4 <= 3 * 10 ** 16,
-   "[V] block ratio threshold: 12288^4 <= 3*10^16, so L>=3*10^16*C_s^2 gives ratio<=1/8")
-ok(Fraction(13, 32) > Fraction(1, 4) and Fraction(19, 32) < Fraction(7, 8),
-   "[V] block error >= 13/32, success <= 19/32 < 7/8 at u=3")
+# Block (repaired, R-F): one-sided on S via Lemma F1 + Chebyshev
+# (constants checked in [A]); on the mirror S' the error is at most 1/32.
+ok(Fraction(31, 32) > Fraction(7, 8) and Fraction(1, 32) < Fraction(7, 8),
+   "[V] repaired block: error >= 31/32 on S (success <= 1/32 < 7/8 at u=3); mirror error <= 1/32")
 
 # ---------------------------------------------------------------- [S]
 def classify(gaps, L, letters='AC'):
