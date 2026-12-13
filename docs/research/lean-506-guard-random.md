@@ -228,3 +228,71 @@ are the Lean theorems listed in Section 0.
   is independent of this obstruction.
 - **Branch and commit.** Branch `research/506-s50-leanguard2-20261213`, based on
   `origin/optimal-noisy` at `c41b4d46`; signed commits recorded on the branch.
+
+## 6. Update: the repaired random half, kernel-checked (session 50)
+
+Status of this section: **kernel-checked Lean, positive repair**, in
+`AssemblyP1/Noisy5BLGuardRandomRepair.lean` (namespace
+`AssemblyP1.Noisy5BLGuardRandomRepair`, imported from `AssemblyP1.lean`).
+It formalizes part of [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md)
+(independently audited, PASS with repairs R-1..R-8) for the
+`L < h < 2L` random half. The `h >= 2L` note
+[full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) is **not**
+formalized here. Exactly `epsilon = 1/20`; no other noise rate.
+
+Mapping of the repair note to Lean (the numbers are the note's sections and
+items):
+
+| Repair note item | Lean name | Status |
+|---|---|---|
+| Fact 1.1 (read law is the window average) | `Noisy5BLGuardRandom.noisy5Law_eq_window` | already kernel-checked |
+| Proposition 1.2, first display (`Var(X_a) = 59L/3600 + (112/3600)L p_a + (196/225)Var_t(C_a)`) | `varNoisy_eq` | kernel-checked |
+| Proposition 1.2, second display (`sum_a Var(X_a) = 29L/300 + (196/225)D(S)`) | `sum_varNoisy_eq` (with `sum_varWindow_eq_Wblock`) | kernel-checked |
+| Proposition 1.3 (triangular form of `D`) | none | **not formalized** |
+| Theorem OB / Corollary OB' (impossibility of a uniform `O(L)` bound) | none (the earlier `Noisy5BLGuardRandom.lemma_CV_false` remains the kernel-checked counterexample) | **not formalized here** |
+| Lemma CV_cond (`D <= L/4 -> Var(X_a) <= 955L/3600 <= 27L/100`) | `varNoisy_le_of_Wblock_le` | kernel-checked |
+| The statistic `U'` and `Theta` | `Ustat`, `Xbar`, `Theta` | defined |
+| Lemma VE, expectation (`E[U'] = sum_a Var(X_a)`) | `avg_Ustat` (via `avg_sampleVar`) | kernel-checked |
+| Lemma VE item 1 (null `h = L`) | `U_null` (via `Wblock_self`, `readCount_window_full`) | kernel-checked |
+| Lemma VE item 2 (dichotomy `D > L/4`) | `U_dichotomy` | kernel-checked |
+| Lemma VE item 3 (soundness concentration) | `U_sound` (via `Ustat_boundedDifferences`) | kernel-checked |
+| Lemma VE item 3, decision form (reject correctly) | `U_reject_correct` (via `eventProb_compl`) | kernel-checked |
+| Lemma VE item 4 (completeness concentration at `h = L`) | none | **not formalized** |
+| Theorem SG-2L (full guard decision on `L < h < 2L`) | none | **not formalized** |
+| Proposition SP (weak-guard sample splitting) | none | **not formalized** (outside this random-half packet) |
+
+The constants are the note's. `U_sound` is stated for `L >= 2`, `n >= 2`,
+`u >= 3`, `Wblock S L > L/4` and
+`n >= 2^200 L^3 u / 52500`, and concludes
+`Pr[U' <= Theta] <= 2^{-(u+2)}`, i.e. the candidate-independent
+variance-excess conjunct rejects with probability at least
+`1 - 2^{-(u+2)}`. The Lean derivation of item 3 uses the explicit
+bounded-difference constant `32 L^2 / n` (the note's proof uses a
+`4 exp(-n t^2/(128 L^4))` intermediate), `ln 2 < 7/10`, and the exact
+threshold; it proves the note's final failure probability, so no final
+constant is weakened. The note's item-4 route (the `Var(Z) <= (3/2)L^3`
+covariance count and two Bernstein tails for `V` and the linear term) is
+not formalized, so the accept side at `h = L` and the assembled guard
+theorem remain open in Lean. `Theta` and `U'` use neither `h` nor `B`.
+
+Build and axiom evidence (billy-dev, Lean `v4.34.0`, `LEAN_NUM_THREADS=2`,
+one build at a time, Mathlib cache copied from an already-built checkout):
+
+```
+$ lake build --wfail AssemblyP1.Noisy5BLGuardRandomRepair
+Build completed successfully (9156 jobs).
+$ lake build AssemblyP1
+Build completed successfully (10038 jobs).
+```
+
+Every new endpoint was printed with `#print axioms` in `AssemblyP1.lean`
+(lines 1569-1605); each reports exactly
+`[propext, Classical.choice, Quot.sound]`. No `sorry`, `admit`, `axiom`,
+`opaque`, `implemented_by`, `extern`, `unsafe` or `native_decide` occurs.
+
+Companion exact verifier:
+[`verify_506_lean_guard_random.py`](verify_506_lean_guard_random.py)
+(`fractions.Fraction`; it checks the channel constants, both variance
+displays, `Theta`, the exponent `2401 n/(103680000 L^2)`, the threshold
+constant, and the `A^13 C^14` instance; it is finite arithmetic evidence,
+not a substitute for the kernel proofs).

@@ -307,6 +307,8 @@ NODE: X10' decoder remainder
 LABEL: OPEN
 NOTE: [x10-decoder-506.md](x10-decoder-506.md) §7. What remains of `X10'`, exactly
 STATUS: <<After Sections 4-6, `X10'` (both clauses on the full `H_10`) is open with the following exact remaining content at `L>=400`.>>
+AUDIT: [x10-t16-audit-506.md](x10-t16-audit-506.md) §0
+AUDIT-STATUS: <<The mathematics of Theorem E16, Proposition 2.1, Theorems Ek and O16 is, in my judgement, correct; the recorded finite values all reproduce exactly on my own code.>>
 
 ENTRY E23
 NODE: X10' slice (P-sound) at B=L
@@ -465,6 +467,28 @@ repaired note is not re-audited. The remainder `T_16`, the `NP1-home`
 piece and the `SUPERLIN` piece at `k* >= 16` stay **OPEN**: the note
 proves no `O(nL)` decoder for any of them. The note is not merged and not
 Lean-checked, so this leaves O4's label OPEN.
+
+**Audited progress, not a closure (2026-12-13, order-16 packet).** The
+order-16 note [x10-t16-506.md](x10-t16-506.md) §3.2 is independently
+audited in [x10-t16-audit-506.md](x10-t16-audit-506.md) §0, **PASS with
+repairs**, R1-R8 applied on `research/506-s50-t16audit-20261213`, not
+re-audited. It proves the order-16 Eulerian lift `out_eu16` (tag `20`,
+which is free: the registry above registers `0`-`19` and leaves `15`
+free) promise-certified on `E_16` with `c_q = C_0 = 5 x 10^18`, worst-case
+`O(nL)` and slice `(P-sound)`. Since `E_15 subset E_16` (its Proposition
+2.1), the part of `T_16` inside `E_16` - in particular all of
+`E_15 cap T_16` - is decoded, and `T_16 \ E_16` remains. Its Theorem O16
+rules out every fixed-order inversion/Eulerian spectrum branch on `T_16`
+(the four-marker family, modulo the recorded `REFL` reading) and every
+dense inversion with a constant uniform in `k`: a method obstruction, not
+a general lower bound. The note's remainder display needed repair R1
+(the NP1-home and SUPERLIN pieces must be intersected with `E_16^c`), and
+its verifier's below-gate `O(nL)` needed repair R2. O4 stays **OPEN**:
+`T_16 \ E_16`, the `NP1-home` and `SUPERLIN` pieces at `k* >= 16`, and
+the full `(P-sound)` for `B > L` are not closed. (The sentence above that
+the decoder-half note is "not merged" is stale in the `optimal-noisy`
+sense: it is part of `origin/optimal-noisy` at `7c9a8635`; it is not on
+`main` and not Lean-checked.)
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),

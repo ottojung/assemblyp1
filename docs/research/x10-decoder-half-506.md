@@ -832,3 +832,23 @@ already closed by the imported branches.
   `origin/research/506-s50-x10decaudit-20261213` at `e5f3cb97`, with
   `origin/optimal-noisy` at `86523e82` merged in (signed); history in
   `git log`.
+
+## 12. Lean status
+
+Status update from a later packet (branch `research/506-s50-leani16-20261213`,
+based on `origin/optimal-noisy`): the H14 converse and the order-16
+determination step are now kernel-checked, with no new axiom, `sorry` or
+`admit`. `AssemblyP1/X10K14Inversion.lean` adds `HInv_iff_windows14`
+(`HInv ↔ H10 ∧ WindowsDistinct 14`, Theorem H14, via
+`forced_of_windows14Distinct`); `AssemblyP1/X10K16Inversion.lean` adds
+`p2_of_windows15Distinct`, `d16_determines` and `d16_determines_of_kStar_eq`
+(the order-16 statistic determines the genome on `{k* = 15}`), plus the
+margin `D_eq_sum_D_succ` and forcedness `forced16_of_windows15Distinct`;
+`AssemblyP1/X10K16Sample.lean` adds the `r = 16` constants `V16`, `B16`,
+`C16`, the tail `per_query_tail16`, the union bound `bad16_le`, the gates
+`gate16`, `gate16_of_threshold`, `gate16_of_T16` at the read count
+`T16(u,L) = max(30000 L(u+24), 3*10^11/L)`, and the arithmetic
+`T16_le_C016_mul_scale` against `C_0 = 10^18`. The `N*` comparison itself
+(the lower bound on `N*`) and the word-RAM accounting are imported audited
+statements, not formalized; the statements above saying the new results are
+not Lean-checked are kept as the state at the time of the audit.
