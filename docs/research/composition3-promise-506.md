@@ -325,7 +325,7 @@ Same template with `H_9 = {S in C_506 : L < |S| < 6L/5}`, constants `c_9, C_{0,9
 
 ### X10'. Promise-certified full-read branch (`R0`)
 
-Same template with `H_10 = {S in C_506 : |S| = L}`, constants `c_10, C_{0,10}`, algorithm `out_10`, `O(nL)` work. At `B = L` the read count is compared with the sharp scale `N*(L,L,delta) = Theta(L(t+ln L))`. On `RES \ H_R1` the 9-mer-singleton part `H_T` is closed (audited with repairs), the remainder is the words with a repeated 9-mer, and spectrum-only methods cannot close `RES \ H_R1`.
+Same template with `H_10 = {S in C_506 : |S| = L}`, constants `c_10, C_{0,10}`, algorithm `out_10`, `O(nL)` work. At `B = L` the read count is compared with the sharp scale `N*(L,L,delta) = Theta(L(t+ln L))`. On `RES \ H_R1` the 9-mer-singleton part `H_T` is closed (audited with repairs), the remainder is the words with a repeated 9-mer, and spectrum-only methods cannot close `RES \ H_R1`. On the three-`C` part of the middle piece, the bounded-gap subfamily `H_bnd` is closed (audited with repairs), with the remainder as stated in [x10-cand3-506.md](x10-cand3-506.md).
 
 ### 4.6 The removed sparse calls (repair of the composition2 schedule)
 
