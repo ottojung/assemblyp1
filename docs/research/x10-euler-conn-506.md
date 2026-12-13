@@ -367,8 +367,8 @@ OK: all x10-euler-conn checks passed (7683 checks)
 
 - **General connectivity is open here.** No counterexample was found
   (1,422 census graphs plus earlier working searches on 2-5 vertices),
-  but no proof is claimed. The low-degree case is the only general case
-  proved.
+  but no proof is claimed. The general cases proved here are the low-degree
+  case (Theorem D2) and the bouquet case (Proposition B1).
 - **Failed: deriving `r_v <= 2` from the no-non-rotation hypothesis.**
   Refuted by the loop counterexample of Section 5 (two distinct excursion
   contents at an `r = 3` vertex with all excursion swaps rotations).
