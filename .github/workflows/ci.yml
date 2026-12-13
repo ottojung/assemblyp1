@@ -9,7 +9,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   research-docs:
@@ -146,30 +145,6 @@ jobs:
           key: lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-full-inputs-${{ steps.lean-inputs.outputs.digest }}
           restore-keys: |
             lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-full-
-            lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-seed-
-
-      - name: Bootstrap from successful support-descent artifact
-        id: bootstrap
-        if: steps.compiled-cache.outputs.cache-matched-key == ''
-        continue-on-error: true
-        uses: actions/download-artifact@v4
-        with:
-          name: support-descent-build
-          repository: ${{ github.repository }}
-          run-id: 37842180341
-          github-token: ${{ github.token }}
-          path: .lake/build
-
-      # Save the bootstrap BEFORE attempting the remaining build. A killed
-      # runner can no longer discard this already-compiled baseline.
-      # The proof was compiled with --wfail and kernel-replayed on the
-      # matching Lean 4.34 toolchain. Never use it for changed proof sources.
-      - name: Persist initial Lean checkpoint
-        if: steps.compiled-cache.outputs.cache-matched-key == '' && steps.bootstrap.outcome == 'success'
-        uses: actions/cache/save@v4
-        with:
-          path: .lake/build
-          key: lean-project-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-seed-inputs-${{ steps.lean-inputs.outputs.digest }}
 
       - name: Runner diagnostics and swap
         run: |
