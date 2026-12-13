@@ -200,9 +200,9 @@ def main():
     # tau <= eta_KEY: ratio^2 <= 157500*(900/49)^2/(4*2^200) < 1
     ok(Fraction(157500 * 900 * 900, 49 * 49 * 4) < 2 ** 200,
        "[E] tau <= eta_KEY=(49/900)L/h (squared ratio)")
-    C_s2_key = Fraction(100 * 2401, 810000 * 441 * 52500) * 4
+    C_s2_key = Fraction(100 * 2401, 810000 * 441 * 52500)
     ok(C_s2_key * 2 ** 200 * 3 >= Fraction(63, 10) and C_s2_key * 2 ** 200 >= Fraction(7, 10),
-       "[E] V-KEY S2 exponent >= (u+6)ln2 for u>=3")
+       "[E] V-KEY S2 exponent >= (u+6)ln2 for u>=3 (C_s2*2^200 >= 21/10 at u=3)")
     C_mean_key = Fraction(32 * 49, 1112 * 52500)
     ok(C_mean_key * 2 ** 200 * 3 >= Fraction(63, 10) and C_mean_key * 2 ** 200 >= Fraction(7, 10),
        "[E] V-KEY mean exponent >= (u+6)ln2 for u>=3")

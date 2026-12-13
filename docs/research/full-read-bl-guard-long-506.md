@@ -311,7 +311,7 @@ Recorded output 2026-12-13:
 == [E] V-sum events: fourth moment under D<=L/4, tau<=eta, exponents ==
 [ok] [E] mu4 <= (11/5)L^3 under Var_t(C_a)<=L/4 (grid; divided form decreases in L)
 [ok] [E] tau <= eta_KEY=(49/900)L/h (squared ratio)
-[ok] [E] V-KEY S2 exponent >= (u+6)ln2 for u>=3
+[ok] [E] V-KEY S2 exponent >= (u+6)ln2 for u>=3 (C_s2*2^200 >= 21/10 at u=3)
 [ok] [E] V-KEY mean exponent >= (u+6)ln2 for u>=3
 [ok] [E] eta_W^2 = 1/(64000000 L) (eta_W=(49/900)D_w)
 [ok] [E] tau <= eta_W for L<=17 (squared ratio)
@@ -374,6 +374,7 @@ This note was independently audited in [full-read-bl-guard-long-audit-506.md](fu
 - **R-1 (audit Section 4).** The centred range of `(X_a-mu_a)^2` is `L^2`, not `2L^2`, since `(X_a-mu_a)^2 in [0, L^2]` for `0 <= X_a, mu_a <= L`. With `2L^2` the claimed Bernstein denominator `441L^3/100` fails at the boundary `eta = 49/1800` (the `h = 2L` case); with `L^2` it holds. No exponent or final constant changes. Applied in the commit that adds this line (note Section 7.2, verifier [E]).
 - **R-2 (audit Section 7.3).** The `F12` downstream row must be restated with `Psi_long` in place of `Psi_U`, not as Corollary SG-ALL supplying `(I-SG)` for `Psi_U` unchanged: Composition3 and Theorem F12 are stated for `Psi_U`, and the same proof applies to `Psi_long`, which has completeness (Theorem COMP) and strong soundness (Corollary SG-ALL) at the same constants. No constant changes. Applied in the commit that adds this line (note Section 7.4; no verifier change).
 - **R-3 (audit Section 7.1).** `(U')` completeness is `2^{-(u+2)}` at the audited Lemma VE item 4, not `2^{-(u+4)}` (the proof's last line writes `2^{-(u+4)}`, but the two Bernstein tails each carry a factor 2). The allocations then close as `15/16` (`L >= 18`) and `7/8 + 2^-34` (`L <= 17`). The `(Q)` exponent `2^{-(u+4)}` is separately correct (median tail). Applied in the commit that adds this line (note Section 2 import table, Section 3 Theorem COMP, verifier [H]).
+- **V-1 (audit Section 8).** The shipped verifier's `[E]` S2-KEY check was four times weaker than its label: it checked `4C*2^200*3 >= 63/10`, i.e. only `C*2^200 >= 21/40`, whereas the label needs `C*2^200 >= 21/10` (the `u = 3` value of `(u+6)ln2`) and the slope `C*2^200 >= 7/10`. The check now tests `C` itself. The claim was already true; this is a verifier-quality repair, not a change to the note's theorem. Applied in the commit that adds this line (verifier [E]).
 
 ## Ledger
 
