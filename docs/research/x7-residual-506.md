@@ -35,7 +35,7 @@ Labels: **proved here** (argument below from the Sec. 1 imports),
 | 2 | Coverage of the arm | **PROVED here** (Theorem 2.4, Sec. 2.4): it decodes every truth whose varying heavy cycles have `lcm` at most `127L/128`. This includes the `Res400` home-slice instance of [x7-q3-506.md](x7-q3-506.md) Sec. 7.6 (`L=400`, `P={201}`) and its `not (D)` sibling of Sec. 4.3 below |
 | 3 | The first dense clause of `(D)` as a home-class restriction | **PROVED here** (Theorem 4.1): on `R3` it can be replaced by the explicit guard `D <= n/4`; the training guard follows from `h >= K` and `C >= 122880`. Hence `not (D)` truths with an arm and `D <= n/4` are covered |
 | 4 | The `not (D)` part | **Characterized exactly** on `R3` (`h^4 < L 4^L`), **instantiated** at `L=400` (Sec. 4.3), and split by `D <= n/4` (Sec. 4.4) |
-| 5 | Obstructions | **Refuted for the named methods only** (Sec. 3): the `(C_Q)` pattern construction cannot produce a mismatch for `p > L/2`; the large-gap branch needs `p^2 >= L V^L`; pinning `h` from the count-one word needs an `L`-dependent constant; the full-window pattern has variance `4^L`; a detector with only the deterministic `z` error `u=1/(64U)` cannot resolve adjacent laps in the uniform configuration |
+| 5 | Obstructions | **Refuted for the named methods only** (Sec. 3): the `(C_Q)` pattern construction cannot produce a mismatch for `p > L/2`; the large-gap branch needs `p^2 >= L V^L`; pinning `h` from the count-one word needs an `L`-dependent constant; the full-window pattern has variance `4^L`; a detector with only the deterministic `z` error `u=1/(64U)` cannot resolve adjacent laps in the uniform configuration when `32U max(p,ell) <= h(h+p)` |
 | 6 | What of `R3` remains | **OPEN** (Sec. 5): `p` in `(127L/128, infinity)` (in particular every `p >= L`), `not (D)` with `D > n/4`, and the `L < 400` slice |
 | 7 | Milestone 2 / Lean / manuscript | **NOT CLAIMED / NOT DONE / NOT CHANGED** |
 
@@ -285,12 +285,19 @@ extensions. The mismatch-pair construction `(a_i, a_i+p_i)` with
 The guaranteed construction is a mismatch pair at distance `p`
 (a word with period `d | p` has equal letters at distance `p`). Its span
 is `p`, so `q = L-p < L/2` and the placement average has variance factor
-`1/q > 2/L` (exact). Recomputing the Sec. 2 absorption with `Var <= 16/q +
-d^2/q^2` gives a required design constant of order `3.3*10^6 L/q`: an
-absolute constant is available only for `q = Omega(L)`; the threshold
-`q >= L/128` used in Theorem 2.4 is a design choice. For `p >= L` the
-pattern does not fit in a read at all (`q <= 0`), so this arm covers no
-truth with `p >= L`.
+`1/q > 2/L` (exact). Recomputing the absorption of Sec. 2 with
+`Var <= 16/q + d^2/q^2` and `d >= 1` gives the requirement
+
+```
+C >= 32768 * (u+4)/u * L * (16/q + 1/q^2),
+```
+
+so an absolute constant is available only for `q = Omega(L)`: at
+`q = L/128` the right side is bounded (at most `2^30` for `u=3`,
+`400 <= L <= 3000`, verified finite), while at `q = 1` it is at least
+`10^6 L`. The threshold `q >= L/128` used in Theorem 2.4 is a design
+choice. For `p >= L` the pattern does not fit in a read at all
+(`q <= 0`), so this arm covers no truth with `p >= L`.
 
 ### 3.2 Large-gap branch
 
@@ -308,11 +315,11 @@ The dense coarse stage has `z_min` achieved at a count-one word, with
 `|z_min - 1/h| < u = 1/(64U)`. Since consecutive values `1/h`, `1/(h+1)`
 differ by at least `1/U^2`, pinning `h` would need `u < 1/(2U^2)`, i.e.
 `U < 32` (exact). A sharper `u = 1/(64U^2)` needs
-`n1 u^2 >= 3 V^L a`, i.e. `n1 >= 12288 V^L U^4 a`; with `n <= C U^4 t/L`
-this forces `C >= 12288 V^L L a/t`, which is strictly increasing in `L`
-(verified finite; at `L=400`, `t=3` it is already about `2.2*10^18`).
-Hence no `L`-independent constant pins `h` this way. This obstructs that
-estimator, not the problem.
+`n1 u^2 >= 3 V^L a`, i.e. `n1 >= 12288 V^L U^4 a`; with
+`n < 16 C U^4 t/L` this forces `C > 768 V^L L a/t`, which is strictly
+increasing in `L` (verified finite; at `L=400`, `t=3` it is already
+about `1.4*10^17`). Hence no `L`-independent constant pins `h` this way.
+This obstructs that estimator, not the problem.
 
 ### 3.4 Full-window pattern
 
@@ -330,14 +337,17 @@ certify `p >= L` at the benchmark scale either.
 
 ### 3.5 Deterministic-error interface
 
-If only `|z_w - p_w| <= u = 1/(64U)` is used, adjacent laps are
-indistinguishable in the uniform-multiplicity configuration: the two
-candidate spectra differ by `Delta_w = f ell / h^2` (in the uniform case
-`m_w = f h/p`), and `2u >= 1/(32h) >= 1/h^2 >= Delta_w` for `h >= 32`.
-So no test with only the deterministic guarantee can decide. This is
-exactly an obstruction for the interface, not for the reads: the
-likelihood test has positive information (the exact KL between adjacent
-laps is `p^2 ell^2/h^4` in the uniform case).
+If only `|z_w - p_w| <= u = 1/(64U)` is used, two candidate spectra that
+differ by at most `2u` in every coordinate cannot be told apart. For the
+uniform-multiplicity configuration (`m_w = (h-ell)/p`) the difference
+between adjacent laps is `ell/(h(h+p))` on each cycle edge and
+`p/(h(h+p))` on each light edge, so it is at most
+`max(p,ell)/(h(h+p))`. If `32 U max(p,ell) <= h(h+p)`, no test with only
+the deterministic guarantee can decide. At `U = h` this holds for the
+`L=400` family (`32*h*798 <= h(h+201)`, i.e. `25536 <= h+201`, true).
+This is an obstruction for the interface only, not for the reads: the
+exact KL between adjacent laps is positive (it is
+`p^2 ell^2/h^4` to leading order in the uniform case).
 
 ## 4. The `not (D)` part
 

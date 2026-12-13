@@ -184,9 +184,18 @@ for t in (3, 100, 2 ** 100, 2 ** 700):
         ok = False
 check(ok, "[C] full-window pattern is impossible for t <= 2^700 on R3 at L=400")
 
+# span-p pattern: the required design constant at q = L/128 stays bounded,
+# while at q = 1 it grows with L
+def Creq(L, q, u=3):
+    return Fraction(32768 * (u + 4) * L * (16 * q + 1), u * q * q)
+check(all(Creq(L, -(-L // 128)) <= 2 ** 30 for L in range(400, 3001)),
+      "[C] span-p arm at q >= L/128 needs C <= 2^30 (u=3, L=400..3000)")
+check(all(Creq(L, 1) >= 10 ** 6 * L for L in range(400, 3001)),
+      "[C] span-p arm at q = 1 needs C >= 10^6 L (grows with L)")
 # large-gap: the residual intermediate p has p^2 < L V^L, so the branch's
 # guard Delta^2 >= L V^L (Delta = p for a single cycle) cannot hold
 check(Fraction(25 * 25) < 49 * V ** 49, "[C] least intermediate instance L=49, p=25: 25^2 < 49 V^49")
+
 
 # annihilation equivalence on finite instances
 def occurs_in(W, pat):
@@ -238,8 +247,8 @@ print("== [D] count-one pinning obstruction ==")
 check([U for U in range(2, 1000) if Fraction(1, 64 * U) < Fraction(1, 2 * U * U)] == list(range(2, 32)),
       "[D] 1/(64U) < 1/(2U^2) exactly for U < 32")
 # sharp u: n1 >= 12288 V^L U^4 a; with n <= C U^4 t / L: C >= 12288 V^L L a / t
-val400 = Fraction(12288) * V ** 400 * 400 * (3 + 800 + 8) / 3
-check(val400 > 10 ** 15, f"[D] at L=400,t=3 the pinning constant exceeds 10^15 ({float(val400):.3g} by float, exact Fraction stored)")
+val400 = Fraction(768) * V ** 400 * 400 * (3 + 800 + 8) / 3
+check(val400 > 10 ** 16, f"[D] at L=400,t=3 the pinning constant exceeds 10^16 ({float(val400):.3g} by float, exact Fraction stored)")
 ok = True
 for L in range(2, 400):
     f1 = V ** L * L * (3 + 2 * L + 8)
@@ -301,6 +310,8 @@ check(K <= h1 < K4 and K <= h0 < K4, "[E] both instances lie in R3 = {K <= h < K
 check(Fraction(D * L, h1 ** 4) > 1, "[E] D L / h1^4 > 1 (not-(D) but D <= n/4 at C t >= 4)")
 check(Fraction(D * L, h1 ** 4) < Fraction(4, 3), "[E] D L / h1^4 < 4/3 (D <= n/4 for C t >= 4)")
 check(p <= 127 * L // 128, "[E] p = 201 <= 127*400/128 = 396 (arm covers)")
+check(32 * h1 * max(p, 2 * (L - 1)) <= h1 * (h1 + p),
+      "[E] Sec. 3.5: 32 U max(p,ell) <= h(h+p) at U=h for the L=400 family")
 check(q >= -(-L // 128), "[E] q = 199 >= ceil(400/128) = 4")
 
 # multiplicity formula: residues 0..p-q get m-1, residues p-q+1..p-1 get m-2
