@@ -61,6 +61,10 @@ async function withSite(t, change) {
       res.writeHead(404).end()
       return
     }
+    if (file.send) {
+      file.send(req, res, url)
+      return
+    }
     const status = await file.beforeSend?.(url) ?? 200
     res.writeHead(status, { 'Content-Type': file.type }).end(file.body)
   })
@@ -124,6 +128,27 @@ test('retries a temporary Pages gateway error without redownloading matching fil
   assert.equal(requests.length, 2)
   assert.notEqual(requests[0], requests[1], 'retry must bypass the previous cache entry')
   assert.equal(rootRequests, 1)
+})
+
+test('retries an interrupted asset response and checks the replacement against the manifest', async (t) => {
+  const requests = []
+  const base = await withSite(t, files => {
+    const asset = files.get('/assemblyp1/biologists/assets/lazy-slide.js')
+    asset.send = (req, res, url) => {
+      requests.push(url.search)
+      res.writeHead(200, { 'Content-Type': asset.type, 'Content-Length': Buffer.byteLength(asset.body) })
+      if (requests.length === 1) {
+        res.write(asset.body.slice(0, 8), () => req.socket.destroy())
+      } else {
+        res.end(asset.body)
+      }
+    }
+  })
+  const result = await checkSite(base)
+  assert.match(result.stdout, /deck assets match the Pages artifact.*10 files/)
+  assert.match(result.stdout, /acceptance: ALL PASS/)
+  assert.equal(requests.length, 2)
+  assert.notEqual(requests[0], requests[1], 'retry must bypass the partial response')
 })
 
 test('reports a Pages gateway error when the one retry also fails', async (t) => {
