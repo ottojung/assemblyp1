@@ -643,7 +643,16 @@ async function browserChecks(base, driverUrl) {
 async function fetchPublishedFile(url, acceptedTypes, deadline) {
   const requestTimeout = AbortSignal.timeout(15000)
   const signal = deadline ? AbortSignal.any([requestTimeout, deadline]) : requestTimeout
-  const response = await fetch(url, { redirect: 'manual', signal })
+  const options = { redirect: 'manual', signal }
+  let response = await fetch(url, options)
+  if ([502, 503, 504].includes(response.status)) {
+    // Retry a transient CDN response within the original deadline and bypass its cache entry.
+    await response.body?.cancel()
+    await sleep(250)
+    const retryUrl = new URL(url)
+    retryUrl.searchParams.set('retry', '1')
+    response = await fetch(retryUrl, options)
+  }
   const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
   if (response.status !== 200 || (acceptedTypes && !acceptedTypes.includes(type))) {
     await response.body?.cancel()

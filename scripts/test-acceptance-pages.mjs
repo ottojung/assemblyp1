@@ -55,13 +55,14 @@ async function withSite(t, change) {
   const files = new Map([...Object.values(site), ...downloads].map(([path, type, body]) => [path, { type, body }]))
   change?.(files)
   const server = createServer(async (req, res) => {
-    const file = files.get(new URL(req.url, 'http://localhost').pathname)
+    const url = new URL(req.url, 'http://localhost')
+    const file = files.get(url.pathname)
     if (!file) {
       res.writeHead(404).end()
       return
     }
-    await file.beforeSend?.()
-    res.writeHead(200, { 'Content-Type': file.type }).end(file.body)
+    const status = await file.beforeSend?.(url) ?? 200
+    res.writeHead(status, { 'Content-Type': file.type }).end(file.body)
   })
   await new Promise((resolve, reject) => {
     server.once('error', reject)
@@ -106,6 +107,39 @@ test('checks later assets while an earlier download is still pending', async (t)
   const result = await checkSite(base)
   assert.match(result.stdout, /acceptance: ALL PASS/)
   assert.ok(lateAssetRequestedBeforeRoot, 'a slow first request held up later assets')
+})
+
+test('retries a temporary Pages gateway error without redownloading matching files', async (t) => {
+  const requests = []
+  let rootRequests = 0
+  const base = await withSite(t, files => {
+    files.get('/assemblyp1/').beforeSend = () => { rootRequests++ }
+    files.get('/assemblyp1/biologists/assets/lazy-slide.js').beforeSend = (url) => {
+      requests.push(url.search)
+      return requests.length === 1 ? 503 : 200
+    }
+  })
+  const result = await checkSite(base)
+  assert.match(result.stdout, /acceptance: ALL PASS/)
+  assert.equal(requests.length, 2)
+  assert.notEqual(requests[0], requests[1], 'retry must bypass the previous cache entry')
+  assert.equal(rootRequests, 1)
+})
+
+test('reports a Pages gateway error when the one retry also fails', async (t) => {
+  let requests = 0
+  const base = await withSite(t, files => {
+    files.get('/assemblyp1/biologists/assets/lazy-slide.js').beforeSend = () => {
+      requests++
+      return 503
+    }
+  })
+  await assert.rejects(checkSite(base), error => {
+    assert.equal(error.code, 1)
+    assert.match(error.stdout, /lazy-slide\.js: HTTP 503/)
+    return true
+  })
+  assert.equal(requests, 2)
 })
 
 test('rejects an outdated lazy presenter bundle even when every entry page matches', async (t) => {
