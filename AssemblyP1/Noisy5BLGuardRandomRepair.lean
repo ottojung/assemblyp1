@@ -27,13 +27,23 @@ Kernel-checked here:
 * `sum_varNoisy_eq`: its four-letter sum
   `sum_a Var(X_a) = 29L/300 + (196/225) W_block(S)`;
 * `varNoisy_le_of_Wblock_le`: Lemma CV_cond,
-  `W_block(S) <= L/4 -> Var(X_a) <= 955L/3600 <= 27L/100`.
+  `W_block(S) <= L/4 -> Var(X_a) <= 955L/3600 <= 27L/100`;
+* `Wblock_eq_lag`: Proposition 1.3 of the repair note, the structural form
+  `D(S) = sum_a [L p_a (1-p_a) + 2 sum_{k=1}^{L-1} (L-k) r_k(a)]` with
+  `r_k(a) = lagGenome S k a a - p_a^2` (`lagSelf`), proved from the
+  sliding-window second-moment identity `sum_sliding_sq`;
+* `Udecide` with `Udecide_accept`, `Udecide_reject` and `U_decide_correct`:
+  the `U'` conjunct of `Psi_U'` as a decision (accept at `h = L`, reject when
+  `W_block(S) > L/4`);
+* `PsiU_sound` and `PsiU_accept`: the assembled random-half guard with its
+  non-`U'` conjuncts left as the explicit predicate `Other` (union bound).
 
 No `sorry`, `admit` or `axiom` is used.  The concentration of the
 variance-excess statistic and both one-sided decisions are included
 (`Ustat`, `avg_Ustat`, `U_sound`, `U_reject_correct`, `U_tail`,
-`U_accept_correct`); the assembled guard theorem remains a separate
-obligation (see `docs/research/lean-506-guard-random.md`).  The accept
+`U_accept_correct`); the full assembled guard theorem (the gate,
+primitivity, `(V)`, `(S)`, `(UM)`, `(BND)` and `(Q)` conjuncts) remains a
+separate obligation (see `docs/research/lean-506-guard-random.md`).  The accept
 side is proved from the variance bounds `Var(sum_a X_a^2) <= 4L^3` and
 `Var(sum_a m_a X_a) <= L^3/4`, which come from the bounded-differences
 variance bound `avgP_sq_sub_avgP_le` for position-dependent product
@@ -2783,5 +2793,457 @@ theorem U_accept_correct {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L) (hL : 2
     have h2 : (1 / 2 : ℝ) ^ 2 ≤ 1 := by norm_num
     nlinarith
   linarith
+
+/-- The cyclic shift of a start by `d`. -/
+def cshift {h : ℕ} (hh : 0 < h) (t : Fin h) (d : ℕ) : Fin h :=
+  ⟨(t.val + d) % h, Nat.mod_lt _ hh⟩
+
+theorem cshift_zero {h : ℕ} (hh : 0 < h) (t : Fin h) : cshift hh t 0 = t := by
+  ext
+  simp [cshift, Nat.mod_eq_of_lt t.isLt]
+
+theorem cshift_add {h : ℕ} (hh : 0 < h) (t : Fin h) (d e : ℕ) :
+    cshift hh (cshift hh t d) e = cshift hh t (d + e) := by
+  ext
+  simp only [cshift, Fin.val_mk]
+  rw [Nat.mod_add_mod (t.val + d) h e, Nat.add_assoc]
+
+theorem cshift_val_mod {h : ℕ} (hh : 0 < h) (t : Fin h) (d : ℕ) :
+    (cshift hh t d).val = (t.val + d) % h := rfl
+
+/-- Summing over a cyclic shift of `Fin h` does not change a real-valued sum. -/
+theorem sum_cshift {h : ℕ} (hh : 0 < h) (f : Fin h → ℝ) (d : ℕ) :
+    (∑ t : Fin h, f (cshift hh t d)) = ∑ t : Fin h, f t := by
+  have hne : NeZero h := ⟨Nat.ne_of_gt hh⟩
+  have hshift : ∀ t : Fin h,
+      (@ZMod.finEquiv h hne ⟨(t.val + d) % h, Nat.mod_lt _ hh⟩) =
+        (@ZMod.finEquiv h hne t) + (d : ZMod h) := by
+    intro t
+    apply @ZMod.val_injective h hne
+    rw [@ZMod.val_add h hne, ZMod.val_natCast]
+    rw [show (@ZMod.finEquiv h hne ⟨(t.val + d) % h, Nat.mod_lt _ hh⟩).val =
+        (t.val + d) % h from by
+      cases h with
+      | zero => exact (NeZero.ne 0 rfl).elim
+      | succ n => rfl]
+    rw [show (@ZMod.finEquiv h hne t).val = t.val from by
+      cases h with
+      | zero => exact (NeZero.ne 0 rfl).elim
+      | succ n => rfl]
+    exact Nat.ModEq.add_left t.val (Nat.mod_modEq d h).symm
+  calc (∑ t : Fin h, f (cshift hh t d))
+      = ∑ t : Fin h,
+          f ((@ZMod.finEquiv h hne).symm ((@ZMod.finEquiv h hne t) + (d : ZMod h))) := by
+        apply Finset.sum_congr rfl
+        intro t _
+        rw [← hshift]
+        simp [cshift]
+    _ = ∑ z : ZMod h, f ((@ZMod.finEquiv h hne).symm (z + (d : ZMod h))) := by
+        exact Equiv.sum_comp (@ZMod.finEquiv h hne).toEquiv
+          (fun z => f ((@ZMod.finEquiv h hne).symm (z + (d : ZMod h))))
+    _ = ∑ z : ZMod h, f ((@ZMod.finEquiv h hne).symm z) := by
+        exact Equiv.sum_comp (Equiv.addRight (d : ZMod h))
+          (fun z => f ((@ZMod.finEquiv h hne).symm z))
+    _ = ∑ t : Fin h, f t := by
+        exact (Equiv.sum_comp (@ZMod.finEquiv h hne).toEquiv
+          (fun z => f ((@ZMod.finEquiv h hne).symm z))).symm.trans (by simp)
+
+/-- The lag sum `∑_t f(t+d) f(t)` on the cycle. -/
+noncomputable def lagSum {h : ℕ} (hh : 0 < h) (f : Fin h → ℝ) (d : ℕ) : ℝ :=
+  ∑ t : Fin h, f t * f (cshift hh t d)
+
+theorem lagSum_eq_shift_mul {h : ℕ} (hh : 0 < h) (f : Fin h → ℝ) (d : ℕ) :
+    lagSum hh f d = ∑ t : Fin h, f (cshift hh t d) * f t := by
+  unfold lagSum
+  exact Finset.sum_congr rfl (fun t _ => mul_comm _ _)
+
+/-- Arithmetic step for the sliding-window identity. -/
+theorem arith_Ico (g : ℕ → ℝ) (L : ℕ) :
+    (∑ d ∈ Finset.Ico 1 L, ((L - d : ℕ) : ℝ) * g d) +
+        (∑ d ∈ Finset.Ico 1 (L + 1), g d) =
+      ∑ d ∈ Finset.Ico 1 (L + 1), (((L + 1) - d : ℕ) : ℝ) * g d := by
+  cases L with
+  | zero => simp
+  | succ M =>
+    rw [Finset.sum_Ico_succ_top (show 1 ≤ M + 1 by omega) (fun d => g d),
+      Finset.sum_Ico_succ_top (show 1 ≤ M + 1 by omega)
+        (fun d => ((((M + 1) + 1) - d : ℕ) : ℝ) * g d)]
+    have hC : (∑ d ∈ Finset.Ico 1 (M + 1), ((((M + 1) + 1) - d : ℕ) : ℝ) * g d) =
+        (∑ d ∈ Finset.Ico 1 (M + 1), (((M + 1) - d : ℕ) : ℝ) * g d) +
+          ∑ d ∈ Finset.Ico 1 (M + 1), g d := by
+      rw [← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl
+      intro d hd
+      have hd' : d ≤ M := by
+        simp only [Finset.mem_Ico] at hd
+        omega
+      have hcast : ((((M + 1) + 1) - d : ℕ) : ℝ) = (((M + 1) - d : ℕ) : ℝ) + 1 := by
+        have : (M + 1) + 1 - d = (M + 1 - d) + 1 := by omega
+        rw [this]
+        push_cast
+        ring
+      rw [hcast, add_mul, one_mul]
+    rw [hC]
+    have hlast : ((((M + 1) + 1) - (M + 1) : ℕ) : ℝ) = 1 := by norm_num
+    rw [hlast]
+    ring
+
+/-- Sliding-window second moment identity: for a function on the cycle,
+`∑_t (∑_{i<L} f(t+i))^2 = L ∑ f^2 + 2 ∑_{d=1}^{L-1} (L-d) ∑_t f(t+d) f(t)`. -/
+theorem sum_sliding_sq {h : ℕ} (hh : 0 < h) (f : Fin h → ℝ) (L : ℕ) :
+    (∑ t : Fin h, (∑ i : Fin L, f (cshift hh t i)) ^ 2) =
+      (L : ℝ) * (∑ t : Fin h, f t ^ 2) +
+        2 * ∑ d ∈ Finset.Ico 1 L, ((L - d : ℕ) : ℝ) * lagSum hh f d := by
+  induction L with
+  | zero => simp [lagSum]
+  | succ L ih =>
+    have hstep : ∀ t : Fin h, (∑ i : Fin (L + 1), f (cshift hh t i)) =
+        (∑ i : Fin L, f (cshift hh t i)) + f (cshift hh t L) := by
+      intro t
+      rw [Fin.sum_univ_castSucc]
+      rfl
+    have hcross : (∑ t : Fin h,
+        (∑ i : Fin L, f (cshift hh t i)) * f (cshift hh t L)) =
+        ∑ d ∈ Finset.Ico 1 (L + 1), lagSum hh f d := by
+      simp_rw [Finset.sum_mul]
+      rw [Finset.sum_comm]
+      have hinner : ∀ i : Fin L,
+          (∑ t : Fin h, f (cshift hh t i) * f (cshift hh t L)) =
+            lagSum hh f (L - i.val) := by
+        intro i
+        have hi : i.val ≤ L := Nat.le_of_lt i.isLt
+        have hshift : ∀ t : Fin h, f (cshift hh t i) * f (cshift hh t L) =
+            (fun s : Fin h => f s * f (cshift hh s (L - i.val))) (cshift hh t i) := by
+          intro t
+          simp only
+          rw [cshift_add hh t i (L - i.val)]
+          have hsub : i.val + (L - i.val) = L := by omega
+          rw [hsub]
+        simp_rw [hshift]
+        rw [sum_cshift hh (fun s => f s * f (cshift hh s (L - i.val))) i.val]
+        rfl
+      rw [Finset.sum_congr rfl (fun i _ => hinner i)]
+      rw [Fin.sum_univ_eq_sum_range (fun i => lagSum hh f (L - i)) L]
+      have hrefl := Finset.sum_range_reflect (fun j => lagSum hh f (j + 1)) L
+      have hleft : (∑ j ∈ Finset.range L, lagSum hh f (L - j)) =
+          ∑ j ∈ Finset.range L, lagSum hh f ((L - 1 - j) + 1) := by
+        apply Finset.sum_congr rfl
+        intro j hj
+        have : L - 1 - j + 1 = L - j := by
+          simp only [Finset.mem_range] at hj
+          omega
+        rw [this]
+      rw [hleft, hrefl]
+      rw [Finset.sum_Ico_eq_sum_range (fun d => lagSum hh f d) 1 (L + 1)]
+      apply Finset.sum_congr rfl
+      intro x _
+      rw [Nat.add_comm]
+    have hsq : (∑ t : Fin h, f (cshift hh t L) ^ 2) = ∑ t : Fin h, f t ^ 2 :=
+      sum_cshift hh (fun t => f t ^ 2) L
+    simp_rw [hstep, add_sq, Finset.sum_add_distrib]
+    simp_rw [mul_assoc]
+    rw [← Finset.mul_sum]
+    rw [ih, hcross, hsq]
+    push_cast
+    have harith := arith_Ico (fun d => lagSum hh f d) L
+    nlinarith [harith]
+
+/-! ## The structural form of `D` (Proposition 1.3) -/
+
+/-- The lag-`d` self-correlation of letter `a`: `r_d(a)`. -/
+noncomputable def lagSelf (S : DNAGenome) (d : ℕ) (a : DNA) : ℝ :=
+  lagGenome S d a a - genomeFreq S a ^ 2
+
+/-- A Boolean sum as a real cardinality. -/
+theorem sum_boole {h : ℕ} (p : Fin h → Prop) [DecidablePred p] :
+    (∑ t : Fin h, (if p t then (1 : ℝ) else 0)) =
+      ((Finset.univ.filter p).card : ℝ) := by
+  rw [Finset.card_filter]
+  push_cast
+  rfl
+
+/-- The letter count of a window is the sum of the letter indicators. -/
+theorem readCount_window_eq_sum (S : DNAGenome) (L : ℕ) (t : Fin S.len) (a : DNA) :
+    (readCount (S.window L t) a : ℝ) =
+      ∑ i : Fin L, (if S.sym (cshift S.len_pos t i) = a then (1 : ℝ) else 0) := by
+  unfold readCount
+  rw [Finset.card_filter]
+  push_cast
+  apply Finset.sum_congr rfl
+  intro i _
+  rfl
+
+/-- The total letter indicator sum is `h p_a`. -/
+theorem sum_letterInd (S : DNAGenome) (a : DNA) :
+    (∑ t : Fin S.len, (if S.sym t = a then (1 : ℝ) else 0)) =
+      (S.len : ℝ) * genomeFreq S a := by
+  rw [sum_boole]
+  have hcard : ((Finset.univ.filter (fun t : Fin S.len => S.sym t = a)).card : ℝ) =
+      (genomeCount S a : ℝ) := rfl
+  rw [hcard]
+  unfold genomeFreq
+  have hh : (S.len : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt S.len_pos)
+  field_simp
+
+/-- The lagged indicator sum is `h` times the genome lag correlation. -/
+theorem sum_letterInd_lag (S : DNAGenome) (d : ℕ) (a : DNA) :
+    (∑ t : Fin S.len, (if S.sym t = a then (1 : ℝ) else 0) *
+        (if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0)) =
+      (S.len : ℝ) * lagGenome S d a a := by
+  have hprod : ∀ t : Fin S.len,
+      (if S.sym t = a then (1 : ℝ) else 0) *
+          (if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) =
+        (if S.sym t = a ∧ S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) := by
+    intro t
+    by_cases h1 : S.sym t = a <;> by_cases h2 : S.sym (cshift S.len_pos t d) = a <;>
+      simp [h1, h2]
+  simp_rw [hprod]
+  rw [sum_boole]
+  unfold lagGenome
+  have hcard : (Finset.univ.filter (fun t : Fin S.len =>
+      S.sym t = a ∧ S.sym (cshift S.len_pos t d) = a)).card =
+      (Finset.univ.filter (fun i : Fin S.len =>
+        S.sym i = a ∧ S.sym (cycIdx S.len S.len_pos (i.val + d)) = a)).card := rfl
+  rw [hcard]
+  have hh : (S.len : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt S.len_pos)
+  field_simp
+
+/-- At lag zero the self-correlation is `p_a (1 - p_a)`. -/
+theorem lagSelf_zero (S : DNAGenome) (a : DNA) :
+    lagSelf S 0 a = genomeFreq S a * (1 - genomeFreq S a) := by
+  unfold lagSelf
+  have h0 : lagGenome S 0 a a = genomeFreq S a := by
+    unfold lagGenome genomeFreq genomeCount
+    have hcyc : ∀ i : Fin S.len, cycIdx S.len S.len_pos (i.val + 0) = i := by
+      intro i
+      ext
+      simp [cycIdx, Nat.mod_eq_of_lt i.isLt]
+    rw [show (Finset.univ.filter (fun i : Fin S.len =>
+        S.sym i = a ∧ S.sym (cycIdx S.len S.len_pos (i.val + 0)) = a)) =
+        (Finset.univ.filter (fun i : Fin S.len => S.sym i = a)) from by
+      apply Finset.filter_congr
+      intro i _
+      rw [hcyc i]
+      simp]
+  rw [h0]
+  ring
+
+/-- The centered form of `r_d(a)`. -/
+theorem lagSelf_eq_centered (S : DNAGenome) (d : ℕ) (a : DNA) :
+    lagSelf S d a = (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+      ((if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) - genomeFreq S a) *
+      ((if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) := by
+  have hh : (S.len : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt S.len_pos)
+  have hshift : (∑ t : Fin S.len,
+      (if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0)) =
+      ∑ t : Fin S.len, (if S.sym t = a then (1 : ℝ) else 0) :=
+    sum_cshift S.len_pos (fun t => if S.sym t = a then (1 : ℝ) else 0) d
+  have hexp : (∑ t : Fin S.len,
+      ((if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) - genomeFreq S a) *
+      ((if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a)) =
+      (∑ t : Fin S.len, (if S.sym t = a then (1 : ℝ) else 0) *
+        (if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0)) -
+      (S.len : ℝ) * genomeFreq S a ^ 2 := by
+    have : ∀ t : Fin S.len,
+        ((if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) - genomeFreq S a) *
+        ((if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) =
+        (if S.sym t = a then (1 : ℝ) else 0) *
+          (if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) -
+        genomeFreq S a * (if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) -
+        genomeFreq S a * (if S.sym t = a then (1 : ℝ) else 0) + genomeFreq S a ^ 2 := by
+      intro t; ring
+    simp_rw [this, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [hshift, sum_letterInd]
+    ring
+  rw [hexp, sum_letterInd_lag]
+  unfold lagSelf
+  field_simp
+
+/-- **Proposition 1.3**, per letter: the window variance of the `a`-count. -/
+theorem varWindow_readCount_eq_lag (S : DNAGenome) (L : ℕ) (a : DNA) :
+    varWindow S (fun t => (readCount (S.window L t) a : ℝ)) =
+      (L : ℝ) * genomeFreq S a * (1 - genomeFreq S a) +
+        2 * ∑ d ∈ Finset.Ico 1 L, ((L - d : ℕ) : ℝ) * lagSelf S d a := by
+  have hh : (S.len : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt S.len_pos)
+  have hmean : (1 / (S.len : ℝ)) * ∑ t : Fin S.len, (readCount (S.window L t) a : ℝ) =
+      (L : ℝ) * genomeFreq S a := mean_window_readCount S L a
+  rw [varWindow_eq_centered, hmean]
+  have hsub : ∀ t : Fin S.len, (readCount (S.window L t) a : ℝ) -
+      (L : ℝ) * genomeFreq S a =
+      ∑ i : Fin L,
+        ((if S.sym (cshift S.len_pos t i) = a then (1 : ℝ) else 0) - genomeFreq S a) := by
+    intro t
+    rw [readCount_window_eq_sum]
+    rw [Finset.sum_sub_distrib]
+    simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  simp_rw [hsub]
+  have hmain := sum_sliding_sq S.len_pos
+    (fun t => (if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) L
+  have hf2 : (∑ t : Fin S.len,
+      ((if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) ^ 2) =
+      (S.len : ℝ) * (genomeFreq S a * (1 - genomeFreq S a)) := by
+    have : ∀ t : Fin S.len,
+        ((if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) ^ 2 =
+        (if S.sym t = a then (1 : ℝ) else 0) -
+        2 * genomeFreq S a * (if S.sym t = a then (1 : ℝ) else 0) +
+        genomeFreq S a ^ 2 := by
+      intro t
+      by_cases h : S.sym t = a
+      · simp [h]; ring
+      · simp [h]
+    simp_rw [this, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      sum_letterInd]
+    ring
+  have hflag : ∀ d : ℕ, lagSum S.len_pos
+      (fun t => (if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) d =
+      (S.len : ℝ) * lagSelf S d a := by
+    intro d
+    have hcent := lagSelf_eq_centered S d a
+    unfold lagSum
+    rw [show (∑ t : Fin S.len,
+        ((if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) *
+        ((if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) - genomeFreq S a)) =
+        ∑ t : Fin S.len,
+        ((if S.sym (cshift S.len_pos t d) = a then (1 : ℝ) else 0) - genomeFreq S a) *
+        ((if S.sym t = a then (1 : ℝ) else 0) - genomeFreq S a) from
+      Finset.sum_congr rfl (fun t _ => mul_comm _ _)]
+    rw [hcent]
+    field_simp
+  simp_rw [hflag, hf2] at hmain
+  rw [hmain]
+  field_simp
+  rw [mul_add]
+  simp_rw [mul_assoc]
+  rw [← Finset.mul_sum]
+  ring
+
+/-- **Proposition 1.3** of the repair note: the structural form of `D`. -/
+theorem Wblock_eq_lag (S : DNAGenome) (L : ℕ) :
+    Wblock S L = ∑ a : DNA, ((L : ℝ) * genomeFreq S a * (1 - genomeFreq S a) +
+      2 * ∑ d ∈ Finset.Ico 1 L, ((L - d : ℕ) : ℝ) * lagSelf S d a) := by
+  rw [← sum_varWindow_eq_Wblock]
+  simp_rw [varWindow_readCount_eq_lag]
+
+/-! ## The assembled random-half guard decision -/
+
+/-- The `U'` conjunct of `Psi_U'`: accept iff `U' <= Theta`. -/
+noncomputable def Udecide {L n : ℕ} (r : Fin n → DNARead L) : Bool :=
+  decide (Ustat r ≤ Theta L)
+
+/-- Accept side: at `h = L` the `U'` conjunct accepts with probability
+`>= 1 - 2^{-u}`. -/
+theorem Udecide_accept {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L) (hL : 2 ≤ L)
+    (hn : 2 ≤ n) (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ)) :
+    1 - (1 / 2 : ℝ) ^ u ≤
+      eventProb (noisy5Law S L) n (fun r => Udecide r = true) := by
+  simpa [Udecide] using U_accept_correct S hSL hL hn hu hnth
+
+/-- Reject side: when `W_block(S) > L/4`, the `U'` conjunct rejects with
+probability `>= 1 - 2^{-(u+2)}`. -/
+theorem Udecide_reject {L n u : ℕ} (S : DNAGenome) (hL : 2 ≤ L) (hn : 2 ≤ n)
+    (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 ≤ (n : ℝ))
+    (hD : (L : ℝ) / 4 < Wblock S L) :
+    1 - (1 / 2 : ℝ) ^ (u + 2) ≤
+      eventProb (noisy5Law S L) n (fun r => Udecide r = false) := by
+  have h := U_reject_correct S hL hn hu hnth hD
+  simpa [Udecide, decide_eq_false_iff_not, not_le] using h
+
+/-- The two-sided decision content of the `U'` conjunct, in one statement. -/
+theorem U_decide_correct {L n u : ℕ} (S : DNAGenome) (hL : 2 ≤ L) (hn : 2 ≤ n)
+    (hu : 3 ≤ u) :
+    (S.len = L →
+        (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ) →
+        1 - (1 / 2 : ℝ) ^ u ≤
+          eventProb (noisy5Law S L) n (fun r => Udecide r = true)) ∧
+      ((L : ℝ) / 4 < Wblock S L →
+        (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 ≤ (n : ℝ) →
+        1 - (1 / 2 : ℝ) ^ (u + 2) ≤
+          eventProb (noisy5Law S L) n (fun r => Udecide r = false)) :=
+  ⟨fun hSL hnth => Udecide_accept S hSL hL hn hu hnth,
+    fun hD hnth => Udecide_reject S hL hn hu hnth hD⟩
+
+/-- The assembled random-half guard `Psi_U'`, with its non-`U'` conjuncts
+represented by `Other`: `Other` is the gate, primitivity, `(V)`, `(S)`,
+`(UM)`, `(BND)` and `(Q)` part, which is not formalized here. -/
+noncomputable def PsiU {L n : ℕ} (Other : (Fin n → DNARead L) → Prop) [DecidablePred Other]
+    (r : Fin n → DNARead L) : Bool :=
+  decide (Other r) && Udecide r
+
+theorem PsiU_eq_true {L n : ℕ} (Other : (Fin n → DNARead L) → Prop) [DecidablePred Other]
+    (r : Fin n → DNARead L) : PsiU Other r = true ↔ Other r ∧ Udecide r = true := by
+  simp [PsiU]
+
+/-- Soundness of the assembled guard in the variance-excess range: the `U'`
+conjunct alone rejects every candidate, whatever `Other` is. -/
+theorem PsiU_sound {L n u : ℕ} (Other : (Fin n → DNARead L) → Prop) [DecidablePred Other]
+    (S : DNAGenome) (hL : 2 ≤ L) (hn : 2 ≤ n) (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 ≤ (n : ℝ))
+    (hD : (L : ℝ) / 4 < Wblock S L) :
+    eventProb (noisy5Law S L) n (fun r => PsiU Other r = true) ≤
+      (1 / 2 : ℝ) ^ (u + 2) := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hmono := AssemblyP1.DirectSpectrumRecovery.eventProb_mono (noisy5Law S L) hp n
+    (fun r => PsiU Other r = true) (fun r => Ustat r ≤ Theta L)
+    (fun r h => by
+      have hacc : Udecide r = true := (PsiU_eq_true Other r).mp h |>.2
+      simpa [Udecide] using of_decide_eq_true hacc)
+  have hmain := hmono.trans (U_sound S hL hn hu hnth hD)
+  convert hmain using 1
+  exact eventProb_congr_dec _ _ _ _ _
+
+/-- Completeness of the assembled guard: if the other conjuncts fail with
+probability at most `A`, then the assembled guard accepts with probability at
+least `1 - A - 2^{-u}` at `h = L`. -/
+theorem PsiU_accept {L n u : ℕ} (Other : (Fin n → DNARead L) → Prop) [DecidablePred Other]
+    (S : DNAGenome) (hSL : S.len = L) (hL : 2 ≤ L) (hn : 2 ≤ n) (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ))
+    (A : ℝ) (hOther : 1 - A ≤ eventProb (noisy5Law S L) n Other) :
+    1 - (A + (1 / 2 : ℝ) ^ u) ≤
+      eventProb (noisy5Law S L) n (fun r => PsiU Other r = true) := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hacc := Udecide_accept S hSL hL hn hu hnth
+  have hc1 := eventProb_compl (noisy5Law S L) hp n Other
+  have hc2 := eventProb_compl (noisy5Law S L) hp n (fun r => Udecide r = true)
+  have hc3 := eventProb_compl (noisy5Law S L) hp n (fun r => PsiU Other r = true)
+  have hor := AssemblyP1.DirectSpectrumRecovery.eventProb_or_le (noisy5Law S L) hp n
+    (fun r => ¬ Other r) (fun r => ¬ (Udecide r = true))
+  have hmono : eventProb (noisy5Law S L) n (fun r => ¬ PsiU Other r = true) ≤
+      eventProb (noisy5Law S L) n (fun r => ¬ Other r ∨ ¬ (Udecide r = true)) := by
+    unfold eventProb
+    apply Finset.sum_le_sum
+    intro r _
+    by_cases h : ¬ PsiU Other r = true
+    · have h2 : ¬ Other r ∨ ¬ (Udecide r = true) := by
+        rw [PsiU_eq_true] at h
+        exact not_and_or.mp h
+      rw [ite_eq_left h, ite_eq_left h2]
+    · rw [ite_eq_right h]
+      by_cases h2 : ¬ Other r ∨ ¬ (Udecide r = true)
+      · rw [ite_eq_left h2]
+        exact tupleLikelihood_nonneg _ _ _ hp.1
+      · rw [ite_eq_right h2]
+  have hor' : eventProb (noisy5Law S L) n (fun r => ¬ Other r ∨ ¬ (Udecide r = true)) ≤
+      (eventProb (noisy5Law S L) n (fun r => ¬ Other r) +
+        eventProb (noisy5Law S L) n (fun r => ¬ (Udecide r = true))) := by
+    unfold eventProb
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_le_sum
+    intro r _
+    by_cases h1 : ¬ Other r <;> by_cases h2 : ¬ (Udecide r = true)
+    · simp [h1, h2]
+      exact tupleLikelihood_nonneg _ _ _ hp.1
+    · simp [h1, h2]
+    · simp [h1, h2]
+    · simp [h1, h2]
+  have hfail : eventProb (noisy5Law S L) n (fun r => ¬ PsiU Other r = true) ≤
+      A + (1 / 2 : ℝ) ^ u := by
+    have hle := le_trans hmono hor'
+    linarith
+  linarith
+
 
 end AssemblyP1.Noisy5BLGuardRandomRepair
