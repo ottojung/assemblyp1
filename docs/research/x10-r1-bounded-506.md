@@ -21,7 +21,8 @@ The settlement proved here is three-way:
   `C_s = 10^7 b^2` (depending only on `b`) and `L >= L0(b)` explicit
   in `b` and the standard constant `C_CCK` of (S-CCK). In particular
   **no anchor-9 three-`C` `R1` truth requires a growing class size**:
-  Theorem T is sharp in the class size at this slice. The proof uses
+  Theorem T is sharp in the class size at this slice, at the
+  `b`-dependent budget `C_s = 10^7 b^2`. The proof uses
   a crude gap bound `gap >= (3/5)/b_max` valid for every competitor
   class (Lemma GAP, Section 2), a variance lower bound
   `Var(D_r) >= (59/3600)^3 L/b_max^2` (Lemma VB), the Gaussian
@@ -139,7 +140,8 @@ put `C_s := 10^7 b^2`, and let `C_CCK >= 1` be the constant of
 with exact normalized class sums and exact in-class refinement
 outputs the spike lag with probability at least `7/8` on every
 truth `S in R1` (`3C`) with small gap `9` (cyclic gaps
-`(9,a0,L-9-a0)`, `a0, L-9-a0 > B0`, pairwise distinct). At the slice
+`(9,a0,L-9-a0)`, `a0, L-9-a0 > B0`; no distinctness is needed, see
+Section 2). At the slice
 `n0 >= N_q` holds with gate constant
 `c_q = 2 * 10^15 b^2` (depending only on `b`): by (I-NUP)/(I-X5),
 `n0 <= (4/3) C_s L (3 + ln L) <= 2 * 10^15 b^2 N*(L,L,1/8)`
@@ -189,8 +191,8 @@ fixed `(tau,K)`: one `O(L)` scan per read plus
 
 **Theorem AS (proved here).** *Fix `C_s >= 1`, `tau >= 1`, `K >= 1`
 integers. Let `M' = 10K` and
-`L0_AS(C_s,tau) := max{864000000, 9640^4 (tau C_s)^2}`. For every
-`L >= L0_AS(C_s,tau)`, at `n = n0`, `u = 3`, `B = L`, every
+`L0_AS(C_s,tau,K) := max{864000000, 9640^4 (tau C_s)^2, 7010+10K}`. For every
+`L >= L0_AS(C_s,tau,K)`, at `n = n0`, `u = 3`, `B = L`, every
 `ANCHOR-POS(tau,K)` estimator succeeds (outputs the spike lag:
 `3000` under `S`, `c0 = L-3009` under `S'`) with probability at
 most `95/144 < 7/8` on **each** mirror, for any tie-break and any
@@ -225,9 +227,9 @@ is `19/32`. Hence no `ANCHOR-POS(tau,K)` estimator is
   It is, however, covered at the `h`-correct level by the
   imported marker branch `MARK9` (the pattern `CAA` on offsets
   `{0,1,2}` occurs exactly once), which is a design other than
-  per-class selection; its `(P-complete)` form on `W_R1` does not
-  apply (only `(P-complete)` on `W_R1` ∩ complement is proved),
-  and O3 remains open (§6.3).
+  per-class selection; the imported `(P-complete)` form is proved
+  on `W_R1` only, `S_L` is not in `W_R1`, and every `(P-sound)`
+  clause there is open, so O3 remains open (§6.3).
 
 ### 0.5 Exact remaining open set
 
@@ -235,7 +237,8 @@ No completeness on `R1` (`3C`), `R0`, `N_rem`, or `R1reg` is proved.
 The remaining open set is: `R_rem u N_rem` (imported audited,
 remainder note Theorem 6.2, repaired), with the `R1` (`3C`)
 subcases not settled by this note exactly: (1) an `O(nL)`
-computation of the bounded class sums outside kinds (i)–(iv), or
+computation of the class sums (fixed or growing class size) outside
+kinds (i)–(iv), or
 any `O(nL)` decoder for anchor-9 `R1` (`3C`) outside the refuted
 classes (`SVOTE`, `SPARSE-EXACT`, `BLOCK_M` fixed `M`, `A0`,
 scoped `SS-FFT`, `UC`/`ADAPT-UC`, `ANCHOR-POS`); (2) anchor
@@ -304,9 +307,10 @@ series; verifier [B]).
 ## 2. Setup, the crude gap bound, and the variance lower bound
 
 Fix the anchor-9 section: `S in R1` (`3C`) with cyclic gaps
-`(9,a0,c0)`, `a0, c0 > B0`, pairwise distinct (hence primitive
-`A`-else by the imported orbit argument, (I-C3) Lemma 4.3), at
-`B = L`, `h = L`. For `a in A_9`, (I-C3) Lemma 4.1 (audited argmax
+`(9,a0,c0)`, `a0, c0 > B0` (S is primitive `A`-else by the definition of
+`R1`; equal gaps `a0 = c0` are allowed: (I-C3) Lemma 4.3 gives
+`N_3(g) <= 1` and `N_3(g) = 1` iff `g` is a rotation of `S`, for
+arbitrary gaps), at `B = L`, `h = L`. For `a in A_9`, (I-C3) Lemma 4.1 (audited argmax
 §2 form) gives
 `E[F_a] = common + y0 d0^2 P(a) + d0^3 N_3(a)` with
 `common = L y0^3 + 9 y0^2 d0 + y0 d0^2 N_pair(9)`,
@@ -500,7 +504,7 @@ Fix anchor `x = 9` gratis, mirrors `S = (9,3000,c0)`,
 membership, growing note §2). Class `ANCHOR-POS(tau,K)` is defined
 in §0.3. Fix a competitor lag `a` in the subfamily
 `A' = {4000, ..., 4000+10K-1}` (all in `A_9`, distinct from spike
-and mirror, for `L > 7009+10K`, implied by `L >= L0_AS`). For a
+and mirror, for `L > 7009+10K`, implied by `L >= L0_AS(C_s,tau,K)`). For a
 read `Y_r` and one uniform anchor position `t`, the vote
 difference contribution is
 `xi = 1[y_t = y_{t+9} = C] (u_{t+9+a} - u_{t+9+a*}) in {-1,0,1}`,
@@ -663,8 +667,8 @@ the fibre is the rotation class: `S_L in C_506(L)`. `h = L+1`
 satisfies `L < h < 6L/5` iff `L > 5`. `D_s(S_L) = 2`: rotation by
 `s != 0` moves the unique `C` to a different position, creating
 exactly two mismatches. The BA6 threshold
-`2k + 12(Q+1) a_h^{(Q)} >= 2 + 24 > 2` for every `Q >= 0`
-(`a_h^{(Q)} >= 1`), so every `s != 0` is a close start and any
+`2k + 12(Q+1) a_h^{(Q)} >= 2 + 24 > 2` for every `Q >= 1`
+(`a_h^{(Q)} >= 1`; `A_Q` is defined for `Q = 1..6`), so every `s != 0` is a close start and any
 covering subgroup is `Z_h` itself, of order `h`. `W_R1` (`WIN_R1`, (I-REG)) membership needs `L >= 400` and
 `Hamming(W_x,W_y) >= 2L/5 - 1` for all starts `x != y`; here
 `Hamming(W_0,W_s) <= D_s = 2 < 2L/5 - 1` for `L >= 400`
@@ -691,8 +695,9 @@ on `W_R1` (imported) does not include `S_L`.
 - Mirrors at `L = 10000`: `R1` gap inequalities, distinct gaps,
   trivial `C`-set stabiliser (all 9999 rotations), six directed
   distances, `P(a) <= 6` on `A_9` (verifier [C][C2]).
-- Scaled three-`C` census: `L = 12..48`, rotation-normalised
-  `C`-sets with pairwise distinct gaps (15576 truths; the literal
+- Scaled three-`C` census: `L = 12..48`, `C`-sets with pairwise
+  distinct gaps, counted as pointed presentations at a distinguished
+  start (15576 presentations = 3 x 5192 rotation classes; the literal
   `R1` (`3C`) needs `L > 5000`, so this is a scaled analogue,
   labelled as such): for `b = 1..5`, `P(a) <= 6` for every lag and
   the exact Lemma 4.1 gap satisfies `gap_J >= 3/(5 b_max)` for
@@ -770,7 +775,8 @@ OK: all x10-r1-bounded checks passed (46 checks)
   on every anchor-9 `R1` (`3C`) truth at `C_s = 10^7 b^2`,
   `L >= L0(b)` explicit in `b` and `C_CCK`; gate constant
   `c_q = 2*10^15 b^2`. Hence no anchor-9 truth requires growing
-  `b`, and Theorem T is sharp in class size. Computationally:
+  `b`, and Theorem T is sharp in class size at the `b`-dependent
+  budget. Computationally:
   **obstruction for the named kinds** — Theorem B-comp: kinds
   (i)–(iv) cost `Theta(nL^2/b)`, `Theta(nL log L)`,
   `Theta(nL^2)`, `Theta(nL^2/w)` at bounded `b`; no `O(nL)` decoder
@@ -806,7 +812,7 @@ OK: all x10-r1-bounded checks passed (46 checks)
   word-RAM model, and `GROW` as imported/stated; anchor `x = 9`
   gratis where stated (strengthening for obstructions,
   limitation for the positive theorem).
-- **Evidence.** Sections 2–6; verifier output in §7 (45 exact
+- **Evidence.** Sections 2–6; verifier output in §7 (46 exact
   checks, integers/Fraction only); `scripts/check-research-docs.py`
   passes on this branch (recorded at commit time);
   `git merge-tree` against `origin/optimal-noisy` clean (recorded
