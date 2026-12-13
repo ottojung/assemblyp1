@@ -168,13 +168,27 @@ def main():
 
     # Monotonicity numerators of Lemma C16 (exact algebra, checked at the
     # thresholds used): lower-tail exponent increases in mu, upper-tail
-    # decreases in mu, on the relevant ranges.
-    for tau in (Fraction(1, 2), theta):
+    # decreases in mu, on the relevant ranges.  Audit repair R-C: evaluate
+    # each numerator at the argument actually used -- lower tail at tau uses
+    # x = mu0 - tau with mu0 the lower-mean endpoint; upper tail at tau uses
+    # d = tau - mu1 with mu1 the upper-mean endpoint (not p_13 - 1/2 at
+    # tau = theta, and not B_13 at tau = 1/2).
+    for tau, mu0, mu1 in ((Fraction(1, 2), p13, Q13), (theta, p14, B13)):
+        xx = mu0 - tau
+        dd = tau - mu1
+        check(f"[B] lower-tail x = mu0 - tau > 0 at tau={tau}", xx > 0)
+        check(f"[B] lower-tail derivative numerator identity at tau={tau}",
+              2 * xx * (2 * tau + Fraction(8, 3) * xx) - Fraction(8, 3) * xx * xx
+              == xx * (4 * tau + Fraction(8, 3) * xx))
         check(f"[B] lower-tail derivative numerator 4*tau + (8/3)*x > 0 at tau={tau}",
-              4 * tau + Fraction(8, 3) * (p13 - Fraction(1, 2)) > 0)
+              4 * tau + Fraction(8, 3) * xx > 0)
+        check(f"[B] upper-tail 0 <= d = tau - mu1 <= tau at tau={tau}",
+              0 <= dd <= tau)
+        check(f"[B] upper-tail derivative numerator identity at tau={tau}",
+              2 * dd * (2 * tau - Fraction(4, 3) * dd) + Fraction(4, 3) * dd * dd
+              == dd * (4 * tau - Fraction(4, 3) * dd))
         check(f"[B] upper-tail derivative numerator 4*tau - (4/3)*d > 0 at tau={tau}",
-              4 * tau - Fraction(4, 3) * (tau - B13) > 0
-              and 4 * tau - Fraction(4, 3) * (tau - Q13) > 0)
+              4 * tau - Fraction(4, 3) * dd > 0)
 
     # Gate T16(u,L) = 30000 L (u+1) + 21000 L b, b = ceil(log2 L).
     check("[B] 21000 * (10/7) = 30000 (b >= (10/7) ln L from ln2 < 7/10)",
@@ -211,6 +225,12 @@ def main():
     Tmin13 = 30000 * 13 * 4 + 21000 * 13 * 4
     check("[B] 4^13 + 4^14 <= 10 * T16(3,13) * 13 (zeroing absorbed at gate)",
           4 ** 13 + 4 ** 14 <= 10 * (Tmin13 * 13))
+    # R-E: packed 13/14-mer codes are not length/count fields and are not
+    # bounded by n+L+1 at the gate; their own bounds are 4^13-1, 4^14-1.
+    check("[B] R-E packed 13-mer codes exceed the length/count cap at the gate: "
+          "4^13 > T16(3,13)", 4 ** 13 > Tmin13)
+    check("[B] R-E packed 13/14-mer code bounds are 4^13-1 < 4^14-1",
+          (4 ** 13 - 1) < (4 ** 14 - 1))
 
     mark("B")
 
@@ -277,6 +297,19 @@ def main():
             check(f"[C] propagation analogue q={q} m={m} L={L}: at least one "
                   f"hypothesis-satisfying pair tested", tested >= 1)
 
+    # R-B chain H_T subset H^(9) subset H_2: H^(m) subset H^(m+1) because an
+    # (m+1)-window determines its m-prefix; exhaustively on all words.
+    for q, L in ((2, 10), (3, 7)):
+        ok = True
+        for w in product(range(q), repeat=L):
+            ext = w + w
+            for m in range(1, L):
+                if len(set(ext[i:i + m] for i in range(L))) == L and \
+                        len(set(ext[i:i + m + 1] for i in range(L))) != L:
+                    ok = False
+        check(f"[C] R-B monotonicity H^(m) subset H^(m+1) for all words "
+              f"q={q} L={L}", ok)
+
     mark("C")
 
     # ---- [D] literal examples
@@ -304,6 +337,71 @@ def main():
         fw += mult * Fraction(19, 20) ** (10 - d) * Fraction(1, 60) ** d
     check("[D] FW_10(A^40, C A^9) > 1 - p_10 exactly (bound needs distinctness)",
           fw > 1 - p(10))
+
+    # R-A: the two (I-CONC) facts at k = 13,14, exactly, on the literal word:
+    # E[X] >= m p_k and Var(X) <= L E[X], computed from the exact read law.
+    def read_moments(S, U):
+        """Exact E[X], Var(X) for one read, X = #cyclic occurrences of U."""
+        LL, kk = len(S), len(U)
+
+        def win_prob(pos):
+            pr = Fraction(1)
+            for j in range(kk):
+                a, b = S[(pos + j) % LL], U[j]
+                pr *= Fraction(19, 20) if a == b else Fraction(1, 60)
+            return pr
+
+        mu = sum((win_prob(pos) for pos in range(LL)), Fraction(0))
+        ex2 = Fraction(0)
+        for p in range(LL):
+            for qq in range(LL):
+                pr = Fraction(1)
+                ok = True
+                for i in range(LL):
+                    letter = None
+                    if (i - p) % LL < kk:
+                        letter = U[(i - p) % LL]
+                    if (i - qq) % LL < kk:
+                        b = U[(i - qq) % LL]
+                        if letter is None:
+                            letter = b
+                        elif letter != b:
+                            ok = False
+                            break
+                    if letter is None:
+                        continue
+                    pr *= Fraction(19, 20) if S[i] == letter else Fraction(1, 60)
+                if ok:
+                    ex2 += pr
+        return mu, ex2 - mu * mu
+
+    for kk in (13, 14):
+        Uk = Srun[:kk]
+        mult = windows(Srun, kk)[Uk]
+        mu_k, var_k = read_moments(Srun, Uk)
+        check(f"[D] R-A k={kk}: the chosen window has multiplicity m >= 1",
+              mult >= 1)
+        check(f"[D] R-A k={kk}: E[X] >= m p_k exactly",
+              mu_k >= mult * p(kk))
+        check(f"[D] R-A k={kk}: Var(X) <= L E[X] exactly",
+              var_k <= 40 * mu_k)
+        check(f"[D] R-A k={kk}: Var(X) >= 0", var_k >= 0)
+
+    # R-D: the shared core c and the C16 payloads on the literal word.
+    Lg = len(Srun)
+    core = Counter(Srun[i:] + Srun[:i] for i in range(Lg))
+    check("[D] R-D shared core c: sparse, support <= |g|, multiplicities "
+          "sum to |g|",
+          len(core) <= Lg and all(m >= 1 for m in core.values())
+          and sum(core.values()) == Lg)
+    check("[D] R-D shared core c is the length-L window multiset of g",
+          core == windows(Srun, Lg))
+    pay13 = set(windows(Srun, 13))
+    pay14 = set(windows(Srun, 14))
+    check("[D] R-D payload13/payload14 are the 13/14-window supports, size L",
+          len(pay13) == Lg and len(pay14) == Lg)
+    check("[D] R-D every U in payload13 has exactly one extension in payload14",
+          all(sum(1 for z in "ACGT" if U + z in pay14) == 1 for U in pay13))
 
     mark("D")
 
