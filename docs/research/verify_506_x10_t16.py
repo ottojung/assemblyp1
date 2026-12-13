@@ -10,7 +10,7 @@ Checks:
      Bernstein constants C_B(k) = 8 k^2 alpha^{2k} + (8/3) alpha^k for
      k = 16, 17, 18, 20: exact values, the gate inequality
      A_k >= (7/10) C_B(k) for the stated integer gates, and exponential
-     growth C_B(17) > C_B(16), C_B(20) > 2^10 * C_B(16) (method obstruction).
+     growth C_B(17) > C_B(16), C_B(20) > 2 * C_B(16) (method obstruction).
  [B] the BEST count Phi_k(w) (exact Bareiss determinant) against brute-force
      Eulerian-circuit enumeration on all primitive binary words of length
      4..9 at orders 2..4, and against the order-15/16 brute count on the
@@ -265,6 +265,8 @@ require(30000 > Fraction(7, 10) * cb16,
         "[A] slope: 30000 > (7/10) C_B(16)")
 require(30000 * 27 >= Fraction(7, 10) * cb16 * 37,
         "[A] value at u=3: 30000*27 >= (7/10) C_B(16) * 37, so 30000 L(u+24) covers exponent u+1")
+require(30000 * 28 >= Fraction(7, 10) * cb16 * 37,
+        "[A] actual gate u+25 at u=3: 30000*28 >= (7/10) C_B(16) * 37")
 
 # ---------------------------------------------------------------- [G] work/scale
 
@@ -273,12 +275,15 @@ require(16 * 4 * 4 ** 16 == 2 ** 38 == 274877906944 <= 3 * 10 ** 11,
 require(4 ** 15 <= 3 * 10 ** 11, "[G] 4^15 vertex array <= 3*10^11 at the gate")
 require(4 ** 16 <= 3 * 10 ** 11, "[G] 4^16 dense table <= 3*10^11 at the gate")
 # scale: 3*10^11/L <= 10^18 * N*, N* >= 10^-8 L (u + ln L) >= 5*10^-8 L for L>=16, u>=3
-require(3 * 10 ** 11 <= 10 ** 18 * 5 * 10 ** (-8) * 16 ** 2,
-        "[G] 3*10^11/L <= 10^18 * 5*10^-8 * L for L >= 16 (L^2 >= 256 >= 6)")
+require(3 * 10 ** 11 <= 10 ** 18 * Fraction(1, 10 ** 8) * 16 ** 2,
+        "[G] 3*10^11/L <= 10^18 * 10^-8 * L for L >= 16 (L^2 >= 256 >= 6)")
 require(30000 * 9 == 270000 <= 10 ** 8,
         "[G] linear gate term scale: 30000 L (u+24) <= 270000 L (u+ln L) <= 2.7*10^13 N* <= 10^18 N*")
-require(5 * 10 ** 18 == 5 * 10 ** 18 and 10 ** 18 < 5 * 10 ** 18,
-        "[G] exponent-shifted constant C_eu16 = 5*10^18 = 5 * 10^18 (imported X2'(c) factor 5)")
+nstar_lo = Fraction(1, 10 ** 8) * 16 * (3 * Fraction(69, 100) + 4 * Fraction(69, 100))
+t16_corner = max(30000 * 16 * 28, Fraction(3 * 10 ** 11, 16))
+require(t16_corner <= 5 * 10 ** 18 * nstar_lo,
+        "[G] corner L=16,u=3: T16(u+1,L) <= 5*10^18 N* (exact, using ln2 > 69/100): "
+        "C_eu16 = 5 * C_0(I16), the factor 5 imported from X2'(c)")
 
 # ---------------------------------------------------------------- [B] Phi vs brute
 
@@ -337,6 +342,20 @@ for L in range(14, 21):
 
 tot16 = sum(r[6] for r in census_rows)
 print(f"[ok] [C] census complete: total words with k*>=16 and in E16\\E15 over L=14..20 binary: {tot16}")
+recorded_census = {
+    14: (16254, 16254, 0, 0, 0),
+    15: (32730, 32610, 120, 0, 0),
+    16: (65280, 64928, 224, 128, 0),
+    17: (131070, 130118, 442, 238, 272),
+    18: (261576, 259848, 828, 504, 396),
+    19: (524286, 519612, 2280, 1178, 1216),
+    20: (1047540, 1037580, 4960, 2800, 2200),
+}
+for L, prim, byk, nbig, e15, e16, e16only in census_rows:
+    kle13 = sum(v for kk, v in byk.items() if kk <= 13)
+    row = (prim, kle13, byk.get(14, 0), byk.get(15, 0), byk.get(16, 0))
+    require(row == recorded_census[L],
+            f"[C] L={L}: k* distribution {row} equals the recorded table")
 require(all(r[4] == r[3] for r in census_rows),
         "[C] at every census length every word with k* >= 16 lies in E_15 (Phi_15 = 1)")
 require(tot16 == 0, "[C] E_16 \\ E_15 is empty on the binary census L = 14..20 (finite evidence only)")
@@ -380,9 +399,11 @@ for k in (15, 16, 17):
     require(Dk(S, k) == Dk(T, k), f"[F] D_{k}(S_m) = D_{k}(rev S_m) literally at m=16, k={k}")
 p15m = phi(S, 15)
 require(p15m == Fraction(273819, 4), f"[F] Phi_15(S_m) at m=16 = 273819/4 (got {p15m}): S_m not in E_15")
-for k in (16, 17, 18, 20):
+exact_marker = {16: Fraction(246905, 4), 17: Fraction(333, 2),
+                18: Fraction(327, 2), 20: Fraction(315, 2)}
+for k, val in exact_marker.items():
     pk = phi(S, k)
-    require(pk > 1, f"[F] Phi_{k}(S_m) > 1 at m=16: {pk} (S_m not in E_{k})")
+    require(pk == val, f"[F] Phi_{k}(S_m) = {val} exactly at m=16 (got {pk}): S_m not in E_{k}")
 p100 = phi(S, 100)
 require(p100 == 1, f"[F] Phi_100(S_m) = 1 at m=16 (got {p100}): S_m enters E_k only at large k")
 
