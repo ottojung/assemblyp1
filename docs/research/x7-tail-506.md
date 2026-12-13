@@ -156,7 +156,10 @@ Lemma 2.1 below; the majority of group outputs is taken, else abstain.
 and no edge of any varying cycle matches the pattern. For every truth
 and read distribution, `E[Z] = d/h` and `Var(Z) <= 16/q + d^2/q^2`.
 ([x7-residual-506.md](x7-residual-506.md) Lemmas 2.1-2.2, audited; the
-variance bound is the repaired R1 form, valid for every `q>=1`.)
+variance bound is the repaired R1 form, valid for every `q>=1`; the
+printed hypothesis of Lemma 2.1 there is `L0 <= min(127L/128, L-1)`,
+and its proof uses only `p <= L-1`, which is the condition used
+here.)
 
 ### 2.2 Soundness
 
@@ -249,8 +252,8 @@ partition (398 distinct `B` windows and vertices, 798 junction windows
 distinct and disjoint from `B` windows, single light path with distinct
 internal vertices, counts summing to `h`, heavy counts `>=2`), hence by
 the ring lemma (Sec. 1.2) `S` has singleton fibre, `P(S)={398}`, `(D)`
-holds, `S in R3`, arms `(B),(C_Q),(E)` fail, and `397 = 127*400//128 <
-398 < 400`. The mismatch pattern `(G,A)` at distance `398` occurs
+holds, `S in R3`, arms `(B),(C_Q),(E)` fail, and `396 = 127*400//128 <
+398 < 400` (the guard is the real bound `127L/128 = 396.875`). The mismatch pattern `(G,A)` at distance `398` occurs
 `d=397` times in `S` and matches no `B` window (every `B` window has
 equal letters at distance `398`). So the span-`p` arm abstains
 (`398 > 396`) and the strip arm decodes it. This instance is inside the
@@ -411,7 +414,8 @@ probability `<=2^{-u-4}`; Euler spelling of `c_h` is a rotation of `S`.
 `[]`
 
 Remarks. (i) No lower bound on `N_P` beyond the displayed threshold is
-needed: for `L <= 87386` the threshold is `<1`, so `N_P>=1` (any
+needed: for `L <= 87381` the threshold is `<1` (exact: `14336*87381 <
+C' < 14336*87382`), so `N_P>=1` (any
 frequency mismatch for a letter/pair pattern) already suffices; for
 larger `L` the threshold grows like `sqrt(L)`, while `N_P` for a pattern
 whose light-segment frequency differs from the cycle frequency by a
@@ -436,9 +440,11 @@ consistency, junction windows distinct and disjoint from `B` windows,
 single light path with distinct internal vertices disjoint from cycle
 vertices, exit/entry on the cycle, abstract counts (`B` window `s` has
 count `m - occ[s]`, junction windows count `1`) summing to `h`, heavy
-counts `>=2`. By the ring lemma `S` is primitive (a count-one window
-exists, so no nontrivial period can fix all windows) with singleton
-fibre and unique heavy cycle `B`; hence `P(S)={p}`.
+counts `>=2`. By the ring lemma `S` has singleton fibre and unique
+heavy cycle `B`; it is primitive because a nontrivial period `r` would
+give `S = T^{h/gcd(r,h)}` with `h/gcd(r,h) >= 2`, so every window
+multiplicity would be divisible by `h/gcd(r,h) >= 2`, contradicting the
+count-one junction window. Hence `P(S)={p}`.
 
 **(a) The `T`-family, `p=799>=L` (verifier [D]).**
 `B = A^{398} C A^{399} G` (`p=799` at `L=400`), `W = T^399`. `(D)` and
@@ -549,8 +555,12 @@ h^4 < 4 D L/(C_eff u).
 ```
 
 Conversely the interval `K <= h < (4DL/(C_eff u))^{1/4}` (nonempty iff
-`K^4 < 4DL/(C_eff u)`) is exactly the range of `h` not excluded by
-`h>=K`, `B>=h` and `n>=N_7` together with `n<4D`. For `u=3` and
+`K^4 < 4DL/(C_eff u)`) is the range of `h` not excluded by
+`h>=K`, `B>=h` and `n>=N_7` together with `n<4D`, up to the
+integrality of `n`: the exact condition is
+`ceil(C_eff h^4 u/L) < 4D`, i.e. `C_eff h^4 u/L <= 4D-1`, which the
+displayed strict inequality implies and which implies
+`h < (4DL/(C_eff u))^{1/4}`. For `u=3` and
 `C_eff=C'` this interval is nonempty for every `L>=400`.
 
 *Proof.* `n>=N_7` gives `C_eff B^4 u/L <= n < 4D`, and `B>=h` gives the
@@ -612,13 +622,18 @@ following hold (negation of the firing guards, Secs. 2.1/3.3):
    all degree-`<=2` patterns is a subcase).
 
 In pure terms the uncovered categories are: multi-cycle varying truths
-with `lcm >= L` (general arm inapplicable, strip pattern does not fit);
-multi-cycle strip truths whose eligible gap is at most `127L/128`
+(`J>=2`) with `lcm >= L` (general arm inapplicable, strip pattern does
+not fit); multi-cycle strip truths (`J>=2`, `L0<=L-1`) whose eligible
+gap is at most `127L/128`
 (possible only with at least two varying lengths whose integer
 combinations give a small gap; no pure instance is exhibited here);
-single-heavy-cycle truths with `p>=L` (any `p<L` single-period truth is
+truths with a single varying cycle (`J=1`, heavy cycles possibly several)
+with `p>=L` (any `p<L` single-period truth is
 now covered: `p<=127L/128` by span-`p`, `127L/128<p<L` by strip) whose
-degree-`<=2` numerators are all below threshold. **No instance at
+degree-`<=2` numerators are all below threshold. The last category is
+described by the sufficient pure threshold; a truth in it can still be
+decoded when the runtime guard `(G3)` passes at the given `n`.
+**No instance at
 `L>=400` with all degree-`<=2` numerators below threshold is exhibited
 here** (the random instance of Sec. 3.6(b) has best letter numerator
 `46400`); whether such single-cycle instances exist in `C_506` is open.
