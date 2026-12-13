@@ -221,7 +221,7 @@ claimed `n` (repair `2g`).
 Finite checks (Block C): at `L = 400`, `h = 1200`, `tau = 127`,
 `k = 74` is the least `k` with `rho <= 1/4` (and `k = 73` fails with
 exponent `tau-4`, succeeds with `tau-2`, `k = 52` fails);
-`h^{1/4} < (20/19)^{148} < h^2`; `Bcap(h^6) = 10723 > h`; the uncapped
+`h^{1/4} < (20/19)^{148} < h^2`; `Bcap(h^6) = 10733 > h`; the uncapped
 scale exceeds `h^8`; `Kguard = 26214800 >= h`.
 
 ### 3.3 Comparison with `N*`
@@ -326,7 +326,7 @@ randomness:
   point at `t = 1/4` is within `1/(2h)` and has mass sup-difference at
   least `1/100`.
 * **C** `tau = 127`; `k = 74` (and `73` with `tau-2`, `52` failing);
-  `h^{1/4} < (20/19)^{148} < h^2`; `Bcap(h^6) = 10723`; the uncapped and
+  `Bcap(h^6) = 10733`; the uncapped and
   capped scales; `h = K//2` in `R2` with `h^2 >= L^2 V^L/9`,
   `(20/19)^{2k(h)} > h^{1/4}`.
 * **D** the small equal-`(L-1)` pair `('AACACC','AACCAC')` at `L=4,h=6`
