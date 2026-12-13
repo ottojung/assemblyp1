@@ -485,11 +485,13 @@ spectra, runs `<= 10`, the exact `W(a)`, the `R1mult` failure, primitivity).
 
 - **Goal A not achieved.** `H_2` is closed, but `R_11` (repeated `10`-mers)
   is not. At `L > 4^10`, `H_2` is empty and the whole remainder is `R_11`.
-- **Higher `k` levels are not free.** The same branch at level `k` would need
-  `(19/20)^k > 1/2`, i.e. `k <= 13`; at `k = 13` the Bernstein coefficient
-  `g((19/20)^13)` is far too small for `T(u,L) <= 3x10^12 N*` (verifier [B] is
-  not asked to certify it; this is an arithmetic obstruction of the same
-  branch at the same constant, not a lower bound).
+- **Higher `k` levels are not free.** The same branch at level `k` counts
+  `k`- and `(k+1)`-mers, so it needs `(19/20)^{k+1} > 1/2`, i.e. `k <= 12`
+  (`p_13 > 1/2 > p_14`, verifier [B]). At `k = 12` the false `13`-mer union
+  bound already fails at `T(u,L)` (exact check in [B]), so the same constant
+  `3x10^12` does not pay; a larger explicit constant might, which is left as a
+  labelled direction, not claimed. This is an arithmetic limitation of the
+  same branch, not a lower bound.
 - **The naive matching-support argument is false.** `supp(M_S) subset
   supp(M_g)` with `M_g` simple does **not** force `M_S = M_g`: at a vertex
   with in-edges `{a,a}`, out-edges `{c,d}` one has `M_S = {ac, ac, bd, bd}`
@@ -545,6 +547,8 @@ decision; about four seconds). It checks:
   `p_10, p_11 > 1/2`, `Q_10, Q_11 < 1/2`, `g` increasing on the grid and
   `g(p_10) >= 47/10000`, `g(p_11) >= 39/10000`, the F7 gap bracket, the four
   union-bound inequalities for the true/false `10`- and `11`-mer events,
+  `p_13 > 1/2 > p_14` and the failure of the level-`12` false `13`-mer bound
+  at `T(3,10)`,
   `T >= 14000 L(u+1+ln L)`, `T <= 28000 L(u+ln L)`, `28000 . 10^8 <= 3 . 10^12`,
   `30000 >= 28000`, and the two bookkeeping identities
   `1/2 + 4(1/8) = 1`, `1/2 + 2(1/4) = 1`;
@@ -569,12 +573,12 @@ Recorded output 2026-12-13:
 
 ```
 [ok] [A] 26 checks
-[ok] [B] 300 checks
+[ok] [B] 302 checks
 [ok] [C] 10 checks
 [ok] [D] 7010 checks
 [ok] [E] 12 checks
 [ok] [F] 22 checks
-OK: all x10-resrep checks passed (7380 checks)
+OK: all x10-resrep checks passed (7382 checks)
 ```
 
 ## Ledger

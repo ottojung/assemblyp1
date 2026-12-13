@@ -186,6 +186,20 @@ def main():
             # false 11-mer: union over 4^11 L
             check(f"[B] false 11-mer exponent at L={L}, u={u}",
                   TL * E11 >= rhs_common + 11 * 2 * ln2hi + hiL)
+    # the level-k limitation: at level k the branch counts k- and (k+1)-mers
+    p12 = x0 ** 12
+    p13 = x0 ** 13
+    p14 = x0 ** 14
+    Q13 = 1 - p13
+    d13 = Fraction(1, 2) - Q13
+    E13 = d13 ** 2 / (2 * Q13 + Fraction(2, 3) * d13)
+    check("[B] p13 > 1/2 but p14 < 1/2: level k=13 would need the 14-mer, below threshold",
+          p13 > Fraction(1, 2) > p14)
+    L, u = 10, 3
+    hiL = ln_bracket(L, ln2lo, ln2hi)[1]
+    TL = Fraction(14140 * L * (u + 1) + 9940 * L * ((L - 1).bit_length()), L)
+    check("[B] level k=12 does not pay at T(u,L): the false 13-mer union bound fails",
+          TL * E13 < ln2hi * (u + 3) + 13 * 2 * ln2hi + hiL)
     check("[B] 28000 * 10^8 <= 3 * 10^12", 28000 * 10 ** 8 <= 3 * 10 ** 12)
     check("[B] 3 * 10^12 * 10^-8 = 30000 >= 28000", 3 * 10 ** 12 * 10 ** -8 >= 28000)
     check("[B] the u+1 front end and four u+3 events sum to 2^-u: 1/2 + 4/8 = 1",
