@@ -289,7 +289,7 @@ read is unassigned, not misassigned).
 
 ### 4.2 The obstruction, asymptotically for every `c`
 
-**Theorem 4.1.** There is `L_0` such that for every `L >= L_0` there is
+**Theorem 4.1.** There is `L_0` (the proof gives `L_0 = 400`) such that for every `L >= L_0` there is
 `S in C_506(L) cap R2_small` with the following property: for the component
 `G = {w_max}`, the lost mass satisfies
 
