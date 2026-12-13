@@ -16,7 +16,7 @@ obstruction holds for every partition whose largest class is
 `S' = (9,L-3009,3000)` at the slice `B = L`, `u = 3`. The exact
 computation-kind costs at growing class counts are recorded,
 including a new word-packed kind (iv) and its exact limits: no kind
-computes `M(L)` class sums in `O(nL)`, while the refinement of the
+(i)-(iv) computes `M(L)` class sums in `O(nL)`, while the refinement of the
 winning class at class size `Theta(log L)` is `O(nL)` by word packing.
 What remains open is stated exactly in Section 0.4; it still contains
 all of `R_rem ∪ N_rem`. No general word-RAM lower bound is claimed, no
@@ -176,7 +176,7 @@ whole input of `n` reads (worst case):
 | (i) | per-class window/prefix scan | `Theta(M n L)` | `R1` note Sec. 0.2 |
 | (ii) | per-read radix-2 FFT + class summation | `Theta(n L log L)` | `R1` note Sec. 0.2 |
 | (iii) | sparse pair enumeration `A_r x C_r` | `Theta(n L^2)` worst case | `R1` note Thm X |
-| (iv) | word-packed bit-parallel (new here) | `O(nL)` for any `O(w/(1+log w))` lags; `Theta(n L^2 / w)` for all `L` lags | Section 5 |
+| (iv) | word-packed bit-parallel (new here) | `O(nL)` for any `O(w)` lags (unit-cost popcount; `O(w/(1+log w))` if popcount costs `O(log w)`); `Theta(n L^2 / w)` for all `L` lags | Section 5 |
 
 Here `w = Theta(log(nL))` is the word size and (iv) assumes unit-cost
 bitwise boolean operations and popcount (a stated model strengthening;
@@ -184,10 +184,10 @@ popcount can be replaced by `O(log w)` word operations if it is not a
 primitive). Kind (iv) is exact: `F_a = popcount(v AND (u >> (9+a)))`
 with `v = u AND (u >> 9)`. Consequences:
 
-- for `M = omega(1)` no kind is `O(nL)`: (i) exceeds by `M`, (ii) by
+- for `M = omega(1)` no kind (i)-(iv) is `O(nL)`: (i) exceeds by `M`, (ii) by
   `log L`, (iii) by `L`, (iv) by `L/w` (all unbounded factors);
 - the refinement of the winning class is a different matter: at class
-  size `b <= c w/(1+log w)` kind (iv) computes all `b` lag values in
+  size `b <= c w` kind (iv) computes all `b` lag values in
   `O(nL)` total. So the refinement at class size `Theta(log L)` is
   within budget (positive), while the class sums are not.
 
@@ -263,7 +263,8 @@ Fix `L >= max{2*10^11, 12021}` and `C_s >= 1`, so `n0 >= 3L` and
 `n0 <= (4/3) C_s L(3+lnL)`. Fix `M = M(L) >= 2` and the lag partition of
 `A_9` into `M` consecutive classes with sizes `b_min, b_max in
 {floor((L-2)/M), ceil((L-2)/M)}`; `b_min >= b_max - 1` and
-`b_min >= b_max/2` (as `b_max >= 1`), and `b_min >= 4` whenever
+`b_min >= b_max/2` (for `b_max >= 2`; under `(G)` `b_max` is huge), and
+`b_min >= 4` whenever
 `b_max >= 5` (which holds under `(G)`). The anchor is `x = 9`.
 
 The mirrors (imported audited, `R1` note Section 3.2 / audit Section 3):
@@ -369,18 +370,23 @@ For `M = ceil(log2 L)`: `b_max >= (L-2)/log2 L >= L/(4 ln L)` for
 L/(4 ln L) >= 715827883 C_s (3+lnL).                                     (G'')
 ```
 
-At `L = 10^14 C_s` with `ln L <= 42` (as `ln C_s <= 30` for
-`C_s <= 10^13` and `ln(10^14) <= 32.3 <= 14*3`; the verifier checks the
-`C_s = 1` boundary `L = 10^14`, `ln L <= 42` with Fractions), the left
-side is `>= 10^14/(4*42) = 5.95*10^11` and the right side
-`<= 715827883 * 1 * 45 = 3.2*10^10`. The function
+At `L = 10^14 C_s` with `ln L <= 63` (as `ln(10^14 C_s) <= 32.3 + 30 < 63`
+for `C_s <= 10^13`; more generally the boundary inequality
+`10^14 >= 4T(3+T)715827883` holds for `T = ln L <= 185`; the verifier
+checks the `C_s = 1` boundary `L = 10^14`, `ln L <= 42` with Fractions),
+the left side is `>= 10^14/(4*63) = 3.97*10^11` and the right side
+`<= 715827883 * 1 * 66 = 4.73*10^10`. The function
 `L/(4 lnL) - 715827883 C_s(3+lnL)` is increasing for `L >= e^2`
 (derivative `(lnL-1)/(4 ln^2 L) - 715827883 C_s/L >=
 1/(8 lnL) - 715827883 C_s/L > 0` for `L >= 10^14 C_s`). Hence `(G)`
-holds for `M = ceil(log2 L)` classes for all `L >= 10^14 C_s`.
+holds for `M = ceil(log2 L)` classes for all `L >= 10^14 C_s` whenever
+`ln(10^14 C_s) <= 185` (in particular for every `C_s <= 10^13`), and in
+general for all `L` at or above the root of `(G'')`.
 
 So the `Theta(log L)`-class instance of route (c) is refuted by
-Theorem G for `L >= max{10^14 C_s, 2*10^11}`.
+Theorem G for `L >= max{10^14 C_s, 2*10^11}` (when
+`ln(10^14 C_s) <= 185`; in general for `L >= max{L*(C_s), 2*10^11}`,
+`L*(C_s)` the root of `(G'')`).
 
 ### 4.2 Class size `Theta(log L)`: the pairwise bound is vacuous
 
@@ -412,15 +418,17 @@ direction there.
 
 More generally, `(R)^2 >= 8388608 C_s lnL / b_max` (as
 `16*524288 = 8388608` and `n0 >= C_s L lnL`), so the proved bound is
-provably `>= 1` whenever `b_max <= 8388608 C_s lnL`: no obstruction is
-possible there.
+provably `>= 1` whenever `b_max <= 8388608 C_s lnL`: the pairwise bound
+cannot obstruct there.
 
 **Raw versus normalized sums.** Definition GROW compares the
 normalized sums `S_J/|J|`, as `BLOCK_M` does. If the classes are
-compared by their **raw** sums `S_J`, the spike class has mean excess at
-least `98/135` (not `d0^3/b_J`) while the difference variance lower
-bound is only `b_max L/524288` (the monomial count of Lemma 4.1 without
-the `1/b` normalization), so
+compared by their **raw** sums `S_J` and have equal size `b_J = b_J'`
+(otherwise the per-lag constant `L y0^3 + 9 y0^2 d0` does not cancel:
+at `L >= 222153` it alone exceeds `d0^3 + 15y0d0^2`), the spike class has
+mean excess at least `98/135` (not `d0^3/b_J`) while the difference
+variance lower bound is only `b_max L/524288` (the monomial count of
+Lemma 4.1 without the `1/b` normalization), so
 
 ```
 mu/sigma_bar <= (d0^3 + 15 y0 d0^2) sqrt(524288 n0/(b_max L))
@@ -455,7 +463,8 @@ operations; every constant below is then divided by `1+log w`).
 `u_i = 1[y_i = C]`, and any lag set `D subset of A_9`, the exact values
 `(F_a(y))_{a in D}` are computable in `O((1+|D|) L/w)` word operations;
 over `n` reads, `O((1+|D|) n L/w)`. In particular `O(nL)` for
-`|D| = O(w/(1+log w))`.*
+`|D| = O(w)` when `popcount` is a primitive (and `O(nL)` for
+`|D| = O(w/(1+log w))` when it costs `O(log w)`).*
 
 *Proof.* Build `v = u AND (u shifted by 9)` in `O(L/w)`. For each
 `a in D`, `F_a = popcount(v AND (u shifted by 9+a))`: shifting takes
@@ -463,9 +472,9 @@ over `n` reads, `O((1+|D|) n L/w)`. In particular `O(nL)` for
 
 Consequences (exact):
 
-- the refinement stage of route (c) at class size `b = O(w/(1+log w))`
-  is inside the `O(nL)` budget (positive result: the last step of the
-  route is affordable);
+- the refinement stage of route (c) at class size `b = O(w)`
+  (popcount primitive) is inside the `O(nL)` budget (positive result:
+  the last step of the route is affordable);
 - all `M` class sums need every one of the `L-2` lags: kind (iv) costs
   `Theta(n L^2/w)` (the per-lag cost times `L`), over budget by the
   unbounded factor `L/w`;
@@ -478,18 +487,18 @@ If stage 2 refines the winning class of size `s = L/M` by computing exact
 `C_W n L` allows
 
 ```
-m <= C_W n0/s = C_W C_s (3+lnL) M.                                       (BUD)
+m <= C_W n0/s <= (4/3) C_W C_s (3+lnL) M.                                (BUD)
 ```
 
 Without word packing (`s` lags, each an `O(L)` scan per read) at
 `s = Theta(log L)` and `m = n0` this is `Theta(nL log L)`: over budget.
-With kind (iv) (Lemma W) the per-read cost is `O(L)` for
-`s <= c w/(1+log w)`, so `m = n0` is affordable, and then the refinement
+With kind (iv) (Lemma W) the per-read cost is `O(L)` for `s <= c w`,
+so `m = n0` is affordable, and then the refinement
 also succeeds statistically for large `C_s`:
 
 **Lemma R (word-packed refinement succeeds for large `C_s`; proved
 here).** *Suppose the winning class `J` has size `s >= 2` and contains
-the spike `a0`, `s <= c w/(1+log w)`, and*
+the spike `a0`, `s <= c w`, and*
 
 ```
 C_s^2 (3+lnL)^2 >= 8(s-1) * 531444 * (2000)^2 / Delta^4,
@@ -568,13 +577,14 @@ It checks:
   `R1` gap inequalities, `Pk = {9}`, `C`-set non-invariance (hence
   primitivity for these `A`-else words), `N_3(3000) = 1` and
   `N_3(6991) = 0` under `S` (and symmetrically under `S'`) by exhaustive
-  rotation comparison, and the class separation `3000` vs `6991` for
-  `M in {2,3,4}` with `b_max < L-6009`.
+  rotation comparison, the class separation `3000` vs `6991` for
+  `M in {2,3,4}`, and `b_max < L-6009` for `M in {3,4}` (and for
+  `M = 2` at `L = 12021`).
 
-Recorded output 2026-12-13 (56 checks, all passing):
+Recorded output 2026-12-13 (55 checks after R-B8, all passing):
 
 ```
-OK: all x10-cand3-r1-growing checks passed (56 checks)
+OK: all x10-cand3-r1-growing checks passed (55 checks)
 ```
 
 (Full line-by-line output is reproduced by running the verifier.)
@@ -603,10 +613,10 @@ OK: all x10-cand3-r1-growing checks passed (56 checks)
   `Theta(log L)` the pairwise bound is vacuous and the argmax is open.
   Word-RAM accounting: kinds (i)–(iii) cost `Theta(MnL)`,
   `Theta(nL log L)`, `Theta(nL^2)`; the new word-packed kind (iv)
-  computes any `O(w/(1+log w))` lags in `O(nL)` (so the refinement at
+  computes any `O(w)` lags in `O(nL)` (so the refinement at
   class size `Theta(log L)` is affordable) but all class sums in
   `Theta(nL^2/w)`. Lemma R: word-packed refinement of the winning class
-  (size `s <= c w/(1+log w)`) on all `n0` reads succeeds with
+  (size `s <= c w`) on all `n0` reads succeeds with
   probability `>= 7/8` whenever
   `C_s^2 (3+lnL)^2 >= 8(s-1)*531444*(2000)^2/Delta^4`.
   No procedure is found; `R_rem ∪ N_rem` remains open as in Section 0.4.

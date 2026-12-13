@@ -98,7 +98,7 @@ ok(Lv / (4 * lnLv) >= 715827883 * Csv * (3 + lnLv),
    "[V] 10^14/(4*42) >= 715827883*(3+42): (G'') at the boundary")
 ok(Fraction(1, 8 * 42) >= Fraction(715827883, 10 ** 14),
    "[V] monotonicity: 1/(8 lnL) - 715827883 C_s/L > 0 at L = 10^14")
-ok(Fraction(10 ** 14 - 2, 1) / 1 >= 1, "[V] L >= 4 for (L-2) >= L/2")
+ok(10 ** 14 - 2 >= 10 ** 14 // 2, "[V] L = 10^14 >= 4 for (L-2) >= L/2")
 ok(Fraction(10 ** 14 - 2) / Fraction(1) / 2 >= Fraction(10 ** 14) / 4,
    "[V] (L-2)/2 >= L/4 at L = 10^14")
 
@@ -169,7 +169,11 @@ for gaps, name in (((9, 3000, L - 3009), "S"), ((9, L - 3009, 3000), "S'")):
             start += sz
         ok(cls[spike] != cls[mirror],
            f"[C] {name}: M={M}: spike and mirror in distinct classes")
-        ok(max(sizes) < L - 6009 if M >= 3 else True,
-           f"[C] {name}: M={M}: b_max < L-6009 (M>=3)")
+        if M >= 3:
+            ok(max(sizes) < L - 6009,
+               f"[C] {name}: M={M}: b_max < L-6009")
+
+# At the theorem's minimum L = 12021 even M = 2 satisfies b_max < L-6009.
+ok(-(-(12021 - 2) // 2) < 12021 - 6009, "[C] L=12021, M=2: b_max < L-6009")
 
 print(f"OK: all x10-cand3-r1-growing checks passed ({CHECKS} checks)")
