@@ -6,18 +6,25 @@ randomness; standard library only.
 
 Checks
   [A] exact ln 2 bracket and the elementary log inequalities;
-  [B] the order-16 inversion constants (alpha powers, V_16, Bernstein C_B,
-      the gate, the scale to N*, and the O(nL) work);
+  [B] the order-16 inversion constants (the exact 4 x 4 channel inverse,
+      alpha powers, V_16, Bernstein C_B, the gate, the exact linear
+      inequalities, the scale to N*, and the O(nL) work);
   [C] the corrected H_inv characterisation: HInv == WindowsDistinct(14),
       HInv cap {k* >= 14} == {k* = 14}, and {k* >= 16} disjoint from both
       HInv and the level-15 class, by exhaustive binary census L = 14..17;
   [D] the level-15 census (including the 128 words at L = 16 that are
       level-15 but not HInv) and the order-16 forced single-cycle property
       of every level-15 word;
-  [E] the set-algebra identity for the slice cover and its remainder;
-  [F] the selector arithmetic for the five-branch slice composition;
+  [E] the set-algebra identity for the slice cover and its remainder, the
+      disjointness of the three remainder pieces, and the old three-piece
+      identity;
+  [F] the selector arithmetic for the five-branch slice composition,
+      computed from the branch table;
   [G] the length-54 witness of the k14 note: k* = 14, HInv, R1mult fails,
-      and every unique 9-mer has anchor weight W <= 1/20.
+      exactly 41 unique 9-mers, and every unique 9-mer has anchor weight
+      W <= 1/20;
+  [I] the tag registry: tag 18 is the Euler branch's out_eu, tag 19 is
+      out_inv16, no extension tag is repeated and tag 15 is free.
 
 Run with no argument for all checks; `--labels L` prints one line per
 primitive binary word of length L with its census labels.
@@ -66,15 +73,41 @@ def part_B():
     a32 = a16 * a16
     V16 = 256 * a32                      # k^2 alpha^(2k), k = 16
     CB = 8 * V16 + Fraction(8, 3) * a16   # Bernstein constant
+    # the 4 x 4 channel at exactly 1/20 and its claimed inverse
+    K = [[Fraction(19, 20) if a == b else Fraction(1, 60) for b in range(4)]
+         for a in range(4)]
+    M = [[Fraction(59, 56) if a == b else Fraction(-1, 56) for b in range(4)]
+         for a in range(4)]
+    KM = [[sum(K[a][x] * M[x][b] for x in range(4)) for b in range(4)]
+          for a in range(4)]
+    ident = [[Fraction(int(a == b)) for b in range(4)] for a in range(4)]
+    check("[B] K M = I exactly (5% channel inverse)", KM == ident)
+    check("[B] K rows sum to 1 and K is symmetric",
+          all(sum(row) == 1 for row in K)
+          and all(K[a][b] == K[b][a]
+                  for a in range(4) for b in range(4)))
+    M56 = [[56 * M[a][b] for b in range(4)] for a in range(4)]
+    check("[B] 56 M is integral with 59 on the diagonal and -1 off it",
+          all(x.denominator == 1 for row in M56 for x in row)
+          and all(M56[a][b] == (59 if a == b else -1)
+                  for a in range(4) for b in range(4)))
+    check("[B] alpha = max |M(a,b)| = 59/56",
+          max(abs(M[a][b]) for a in range(4) for b in range(4)) == alpha)
     # n >= C_B L (ln(2*4^16) + u ln2) = C_B L ln2 (u+33)
     #   <= C_B L (7/10)(19/6)(u+24) = C_B (133/60) L (u+24)
     check("[B] 30000 >= (133/60) C_B, so T = 30000 L(u+24) suffices",
           30000 >= CB * Fraction(133, 60),
           f"C_B = {CB} < {Fraction(30000 * 60, 133)}")
-    check("[B] u+33 <= (19/6)(u+24) for every u >= 3",
-          all(6 * (u + 33) <= 19 * (u + 24) for u in range(3, 1000)))
-    check("[B] u+24 <= 9(u+ln L) for u >= 3 and ln L >= 2",
-          all(u + 24 <= 9 * (u + 2) for u in range(3, 1000)))
+    # exact linear checks, not a sampled range: the difference
+    # 19(u+24) - 6(u+33) = 13u + 258 is increasing with slope 19 - 6 > 0.
+    check("[B] u+33 <= (19/6)(u+24) for every u >= 3 "
+          "(linear: 6 <= 19 and exact at u = 3)",
+          6 * (3 + 33) <= 19 * (3 + 24) and 6 <= 19)
+    # 9(u+lnL) - (u+24) = 8u + 9 lnL - 24 is increasing in u (slope 8 >= 0)
+    # and in ln L (slope 9 >= 0); its corner u = 3, ln L = 2 is 18 >= 0.
+    check("[B] u+24 <= 9(u+ln L) for u >= 3 and ln L >= 2 "
+          "(linear: exact at the corner u = 3, ln L = 2)",
+          3 + 24 <= 9 * (3 + 2) and 8 >= 0 and 9 >= 0)
     check("[B] 30000*9 = 270000 <= 10^8 (scale to N*)",
           30000 * 9 <= 10 ** 8)
     check("[B] 3*10^11/L <= 10^18 * 5*10^-8 * L for L >= 16",
@@ -84,6 +117,8 @@ def part_B():
           f"16*4*4^16 = {16 * 4 * 4 ** 16}")
     check("[B] 4^16 <= 3*10^11 (dense table inside the gate's nL)",
           4 ** 16 <= 3 * 10 ** 11)
+    check("[B] 56^16 * 3*10^11 < 2^132 (at most 4 words at the gate)",
+          56 ** 16 * 3 * 10 ** 11 < 2 ** 132)
     check("[B] alpha^16 < 59/25", a16 < Fraction(59, 25),
           f"alpha^16 = {a16}")
 
@@ -216,6 +251,7 @@ def census(maxL=17):
 # ---------------------------------------------------------------------------
 def part_E():
     bad = 0
+    overlap = 0
     for V, ACAG, NP1, ADAG, SUPER, R1, H15, R16 in product((False, True), repeat=8):
         if H15 and R16:          # k* <= 15 and k* >= 16 are disjoint
             continue
@@ -224,11 +260,15 @@ def part_E():
         RES = not (V or ACAG or NP1 or SUPER or ADAG)
         VC = V or ACAG or ADAG or R1 or H15
         rem = not VC
-        rhs = ((R16 and RES and not R1)
-               or (R16 and NP1 and not (V or ACAG or ADAG or R1))
-               or (R16 and SUPER and not (V or ACAG or ADAG or R1)))
+        # the repaired remainder: the SUPERLIN piece carries NP1-home^c
+        p1 = R16 and RES and not R1
+        p2 = R16 and NP1 and not (V or ACAG or ADAG or R1)
+        p3 = R16 and SUPER and not NP1 and not (V or ACAG or ADAG or R1)
+        rhs = p1 or p2 or p3
         if rem != rhs:
             bad += 1
+        if sum((p1, p2, p3)) > 1:
+            overlap += 1
         # the old three-piece identity of the decoder note, Section 6.2
         COVER = V or ACAG or NP1
         RES2 = not (COVER or SUPER or ADAG)
@@ -239,9 +279,12 @@ def part_E():
                    or (NP1 and not VC_old))
         if rem_old != rhs_old:
             bad += 1
-    check("[E] H_10 \\ VC' = T_16 u (NP1-home remainder) u (SUPERLIN remainder), "
-          "and the old three-piece identity, on every admissible boolean assignment",
+    check("[E] H_10 \\ VC' = T_16 u (NP1-home remainder) u "
+          "(SUPERLIN remainder with NP1-home^c), and the old three-piece "
+          "identity, on every admissible boolean assignment",
           bad == 0)
+    check("[E] the three remainder pieces are pairwise disjoint after the "
+          "repair", overlap == 0)
 
 
 # ---------------------------------------------------------------------------
@@ -249,15 +292,35 @@ def part_E():
 # ---------------------------------------------------------------------------
 def part_F():
     k, s = 5, 3
+    check("[F] s = ceil(log2(k+1)) for k = 5", 2 ** (s - 1) < k + 1 <= 2 ** s)
     check("[F] 2^s >= k+1 for k = 5, s = 3", 2 ** s >= k + 1)
     check("[F] 5^ceil(s/2) = 25", 5 ** ((s + 1) // 2) == 25)
-    check("[F] selector constant 25 * 10^18 = 2.5 * 10^19",
-          25 * 10 ** 18 == 25 * 10 ** 18)
-    check("[F] (k+1) 2^-(t+3) <= 2^-t for t >= 3",
-          all(Fraction(k + 1, 2 ** (t + 3)) <= Fraction(1, 2 ** t)
-              for t in range(3, 100)))
-    check("[F] max branch C_0 = 10^18 (out_inv16), others <= 3*10^13",
-          10 ** 18 >= 3 * 10 ** 13)
+    # the five branches {V, ACAG, ANCHOR, out12, out_inv16}: (c_q, C_0,q)
+    branches = [("V", 24 * 10 ** 11, 24 * 10 ** 11),
+                ("ACAG", 24 * 10 ** 11, 24 * 10 ** 11),
+                ("ANCHOR", 3 * 10 ** 12, 3 * 10 ** 13),
+                ("out12", 3 * 10 ** 12, 3 * 10 ** 12),
+                ("out_inv16", 10 ** 18, 10 ** 18)]
+    max_c = max(c for _, c, _ in branches)
+    max_C = max(C for _, _, C in branches)
+    check("[F] max_q c_q = max_q C_0,q = 10^18 over the five branches",
+          max_c == 10 ** 18 and max_C == 10 ** 18,
+          f"max c_q = {max_c}, max C_0,q = {max_C}")
+    check("[F] completed selector constant "
+          "5^ceil(s/2) max(max c_q, max C_0,q) = 2.5*10^19",
+          5 ** ((s + 1) // 2) * max(max_c, max_C) == 25 * 10 ** 18)
+    check("[F] the earlier formula 5^ceil(s/2) max C_0,q gives the same "
+          "number on this table",
+          5 ** ((s + 1) // 2) * max_C == 25 * 10 ** 18)
+    # a hypothetical table with c_q > C_0,q shows the earlier formula is
+    # incomplete in general
+    hyp = [(2, 1)]
+    check("[F] the earlier formula is incomplete in general (it misses c_q)",
+          5 ** ((s + 1) // 2) * max(C for _, C in hyp)
+          < 5 ** ((s + 1) // 2) * max(max(c for c, _ in hyp),
+                                     max(C for _, C in hyp)))
+    check("[F] (k+1) 2^-(t+3) <= 2^-t for t >= 3 (exact: 6 <= 8)",
+          Fraction(k + 1, 2 ** 3) <= 1)
 
 
 # ---------------------------------------------------------------------------
@@ -277,14 +340,38 @@ def part_G():
     check("[G] length-54 witness: R1mult fails", not r1mult(D[9]))
     D9 = D[9]
     unique = [e for e, c in D9.items() if c == 1]
+    check("[G] length-54 witness: exactly 41 unique 9-mers",
+          len(unique) == 41, f"{len(unique)}")
     worst = Fraction(0)
     for a in unique:
         W = sum((Fraction(1, 60 ** sum(x != y for x, y in zip(w, a)))
                  for w in windows(S, 9) if w != a), Fraction(0))
         worst = max(worst, W)
     check("[G] length-54 witness: every unique 9-mer has W <= 1/20 "
-          "(so it would lie in A_dag wherever A_dag is defined)",
+          "(so it satisfies the defining property of A_dag)",
           worst <= Fraction(1, 20), f"max W = {worst}")
+
+
+# ---------------------------------------------------------------------------
+# [I] tag registry (read from the merged notes)
+# ---------------------------------------------------------------------------
+def part_I():
+    registry = {
+        0: "STRUCT", 1: "R1", 2: "R2-A", 3: "R2-B", 4: "R2-C",
+        5: "R2-D", 6: "NP", 7: "ACAG", 8: "EULER", 9: "ALIGN",
+        10: "SHORT", 11: "ANCHOR", 12: "out12", 13: "out13", 14: "out14",
+        16: "out16", 17: "out_inv", 18: "out_eu", 19: "out_inv16",
+    }
+    check("[I] the ten shared tags 0-9 are distinct",
+          len({registry[t] for t in range(10)}) == 10)
+    check("[I] tag 18 is registered to the euler branch out_eu, so "
+          "out_inv16 cannot use tag 18", registry[18] == "out_eu")
+    check("[I] tag 19 is registered to out_inv16 (the audit repair)",
+          registry[19] == "out_inv16")
+    ext = [t for t in registry if t >= 10]
+    check("[I] no extension tag is repeated",
+          len({registry[t] for t in ext}) == len(ext))
+    check("[I] tag 15 is free", 15 not in registry)
 
 
 def dump_labels(L):
@@ -315,6 +402,7 @@ if __name__ == "__main__":
     part_E()
     part_F()
     part_G()
+    part_I()
     print()
     if FAIL:
         print("FAILED:", FAIL)

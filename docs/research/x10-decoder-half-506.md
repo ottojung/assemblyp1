@@ -1,10 +1,21 @@
 # The `X10'` decoder half at `B = L`: the exact `H_inv` characterisation, an order-16 inversion branch closing `{k* = 15}`, and the exact remainder `T_16` (#506 milestone 2, exactly `eps = 1/20`)
 
 Status: **research note, proved here modulo the labelled audited imports of
-Section 1; NOT independently audited; not Lean-checked.** Session 50,
-2026-12-13, branch `research/506-s50-x10dec-20261213`, based on
-`origin/optimal-noisy` at `f6770e24`, with `origin/optimal-noisy` at
-`59dd9363` merged in (signed). This packet delivers the decoder half
+Section 1; independently audited
+([x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md)): the audit
+passes the H14 and I16 mathematics, the `N*` comparison, the `O(nL)` scale
+and the cover identity, and requires repairs (applied here) for the
+certificate tag, the disjointness word, the selector formula, the cycle
+start, the shared core, the missing `(I-ENV)` row, the status wording and
+several verifier checks; the repaired version is not re-audited; the new
+results are not Lean-checked** (the `H_inv -> WindowsDistinct 14` direction
+is kernel-checked). Session 50, 2026-12-13. Written on branch
+`research/506-s50-x10dec-20261213`, based on `origin/optimal-noisy` at
+`f6770e24`, with `origin/optimal-noisy` at `59dd9363` merged in (signed);
+repaired on branch `research/506-s50-x10decfix-20261213`, based on
+`origin/research/506-s50-x10decaudit-20261213` at `e5f3cb97`, with
+`origin/optimal-noisy` at `86523e82` merged in (the repair list is Section
+10). This packet delivers the decoder half
 of `X10'` as far as the merged record and the new argument below allow:
 
 * **the exact `H_inv` characterisation** `H_inv = H^(14)`, correcting the
@@ -52,10 +63,11 @@ Throughout `eps = 1/20`, `K(a,a) = 19/20`, `K(a,b) = 1/60` (`a != b`),
 `S`. A word is read cyclically; `A^k` means the literal word of `k` copies
 of the letter `A`, never a set or a type.
 
-For `k >= 9` put `H^(k) = {S in H_10 : the L cyclic k-windows of S are
-pairwise distinct}` and `k*(S) = min{k >= 9 : S in H^(k)}` (the minimum
-exists because the `L`-windows of a primitive word are its rotations).
-`H^(k)` is monotone in `k`.
+For `L >= 9` and `k >= 9` put `H^(k) = {S in H_10 : the L cyclic k-windows
+of S are pairwise distinct}` and `k*(S) = min{k >= 9 : S in H^(k)}`: the
+minimum exists at `k = L`, because the `L`-windows of a primitive word are
+its rotations. (For `L < 9`, `k*` is not used; Lean's `kStar` is total with
+value `0` when absent.) `H^(k)` is monotone in `k`.
 
 ### 0.1 The corrected `H_inv`
 
@@ -73,20 +85,23 @@ exists because the `L`-windows of a primitive word are its rotations).
   ```
 
   The `->` direction is the Lean theorem `hInv_imp_windows14Distinct`
-  (kernel-checked). The converse is proved in Section 3. Hence
-  `H_inv -> k* <= 14` (sharpening the recorded `k* <= 15`), and
-  `H_inv` is *not* the level-15 class.
+  (kernel-checked). The converse is proved in Section 3. Hence, for
+  `L >= 14`, `H_inv = H^(14) = {k* <= 14}` exactly (an equality at level
+  `14`, sharper than the recorded subset `k* <= 15`), and `H_inv` is *not*
+  the level-15 class.
 - **Consequences (proved here).** `H_inv cap {k* >= 14} = {k* = 14}`;
   `H^(15) \ H_inv = {k* = 15}`; `H_inv cap T_16 = empty`. The k14 note's
   equality `H_inv = H_10 cap {k* <= 15}` is **refuted** (kernel-checked
   counterexample `0^15 1` at `L = 16`, 128 binary counterexamples at
   `L = 16` by the census [C]); the audit's repaired relation
-  `H_inv = (H_10 cap {k* <= 15}) cap Forced` is true but not tight,
-  because `SingleCycle` already forces distinct `14`-windows.
+  `H_inv = (H_10 cap {k* <= 15}) cap Forced` is equivalent but less
+  informative than `H_inv = H^(14)`, because `SingleCycle` already forces
+  distinct `14`-windows.
 
 ### 0.2 The order-16 inversion branch
 
-- **Theorem I16 (proved here, unaudited).** Let `L >= 16`. Put
+- **Theorem I16 (proved here; the repaired version is unaudited, Section
+  10).** Let `L >= 16`. Put
   `T16(u,L) = max( 30000 L(u+24), 3x10^11 / L )` and
   `H^(15) = {S in H_10 : the L cyclic 15-windows of S are pairwise
   distinct} = {k* <= 15}`. The branch `out_inv16` of Section 4 is
@@ -101,11 +116,13 @@ exists because the `L`-windows of a primitive word are its rotations).
 - **Composed slice selector (proved here from Proposition X3').** Over the
   five branches `{V, ACAG, ANCHOR, out12, out_inv16}` at `L >= 400`, with
   `k = 5`, `s = 3`, `u = t+3`, the selector constant is
-  **`C_slice = 25 x 10^18 = 2.5 x 10^19`**.
+  **`C_slice = 5^{ceil(s/2)} max(max_q c_q, max_q C_{0,q})
+  = 25 x 10^18 = 2.5 x 10^19`**.
 
 ### 0.3 The exact decoder-half map at `B = L`, `L >= 400`
 
-With the definitions of Section 2, the slice-verified cover is
+With the definitions of Section 2, the slice-sound cover, modulo the
+unaudited `out_inv16`, is
 
 ```
 VC'(L) = (H_V u H_ACAG^bal) u A_dag(L) u H_R1(L) u H^(15)(L),
@@ -116,11 +133,14 @@ and, using `H^(15) = {k* <= 15}` and the old three-piece decomposition,
 ```
 H_10 \ VC' =  T_16
             u ( {k* >= 16} cap (NP1-home \ [(H_V u H_ACAG^bal) u A_dag u H_R1]) )
-            u ( {k* >= 16} cap (SUPERLIN \ [(H_V u H_ACAG^bal) u A_dag u H_R1]) )
+            u ( {k* >= 16} cap (SUPERLIN \ [NP1-home u (H_V u H_ACAG^bal) u A_dag u H_R1]) )
 ```
 
-(a disjoint union; the boolean identity is checked exhaustively in verifier
-[E]). The first piece is the target `T_16`; the second still has the folding
+(a disjoint union after the audit repair; the boolean identity and the
+disjointness are both checked exhaustively in verifier [E]). The
+`NP1-home^c` intersection in the third piece is the repair: the pieces are
+disjoint by construction, and the union is unchanged. The first piece is the
+target `T_16`; the second still has the folding
 branch `(P-complete)` (imported audited) but no slice `(P-sound)`; the third
 has pair decoders only at `O(nL log L)` (or `O(nL log L + L^9)` for
 `REFL`) and no `O(nL)` certificate. `H_10 \ VC'` is nonempty: the census
@@ -153,6 +173,7 @@ sense of Definition P.
 | (I-R1) | `R1` implies `k`-mer rigidity; `R1` decidable from the spectrum in `O(L)` | [full-read-dispatch-506.md](full-read-dispatch-506.md) Theorem A + [audit](full-read-dispatch-audit-506.md) Section 2.1 PASS with a stated proof repair | imported audited |
 | (I-DEF) | `H_10`, `COVER_anchor`, `SUPERLIN`, `RES`, `A_dag`, `H_V`, `H_ACAG^bal`, `H_R1`, `R1mult`, `G9(D)`, `NP1-home` | [full-read-bl-anchor-506.md](full-read-bl-anchor-506.md) Sections 2, 5.2 + [reaudit](full-read-bl-anchor-reaudit-506.md) PASS; [x10-decoder-506.md](x10-decoder-506.md) Section 2 | imported audited definitions |
 | (I-SPEC) | at `h = L` the own-length fibre is automatic; `C_506(L) = H_10(L)` = the primitive length-`L` words | composition3 Section 1.1; x10-wholeread Lemma 2.1 | imported audited |
+| (I-ENV) | shared certificate envelope (saturated headers first, `n >= L`, `L <= |g| <= n+L+1`, support and field caps) and per-tag `O(nL)` verifier work | [shared-verify-composition-506.md](shared-verify-composition-506.md) Theorem 2.2 + [audit](shared-verify-composition-audit-506.md) | imported audited |
 | (I-SHORT) | `SHORT` tag 10 branch `(P-complete)` on `H_10` at `L < 400`, `c_q = 2^4140`, `C_0 = 2^4096` | [short-read-shared-verify-506.md](short-read-shared-verify-506.md) Thms 2.4-2.6 + audit PASS with repairs | imported audited |
 | (I-VACAG) | `V` (tag 9), `ACAG` (tag 7): slice `(P-complete)`/`(P-sound)` on `H_V`, `H_ACAG^bal`; `c_q, C_0,q <= 2.4x10^12`; composed `C_BL = 3x10^14` | [shared-verify-composition-506.md](shared-verify-composition-506.md) Secs. 3.1, 4.5 + audit | imported audited |
 | (I-ANCH) | anchor branch (tag 11) `(P-complete)` on `A_dag`, slice `(P-sound)` (Cor. V.1); `c = 3x10^12`, `C_0 = 3x10^13` | [full-read-bl-anchor-506.md](full-read-bl-anchor-506.md) Thms A, V + reaudit PASS | imported audited |
@@ -223,10 +244,11 @@ distinct windows, so the map is a single `L`-cycle. Hence `H_inv` holds
 `14`-windows at `i` and `i+d` would be equal, so distinctness already forces
 primitivity). `[]`
 
-**Remark 3.2.** At `L = 14` or `15`, `H_inv = H_10` (all `14`-windows of a
-primitive word are distinct). The k14 branch abstains at `L = 14` and runs
-at `L = 15` (Section 4.2 of the k14 note); `SHORT` covers `L < 400` in any
-case.
+**Remark 3.2 (unproved here; verified finite only on binary words at
+`L = 14, 15` by the census [C]/[D]).** At `L = 14` or `15`, `H_inv = H_10`
+(all `14`-windows of a primitive word are distinct). The k14 branch
+abstains at `L = 14` and runs at `L = 15` (Section 4.2 of the k14 note);
+`SHORT` covers `L < 400` in any case.
 
 **Corollary 3.3 (proved here).** For `L >= 14`:
 `H_inv cap {k* >= 14} = {k* = 14}`, `H^(15) \ H_inv = {k* = 15}`,
@@ -242,10 +264,11 @@ not distinct `14`-windows, so `k* = 15`; conversely `k* = 15` is in
 
 **Remark 3.4 (the length-54 witness).** The literal word of the k14 note
 Remark 4.2a has `k* = 14`, lies in `H_inv`, fails `R1mult`, and every one
-of its `41` unique `9`-mers has `W <= 1/20` (verifier [G]); hence it would lie
-in `A_dag` wherever `A_dag` is defined (`L >= 400`), which is why its `RES`
-membership was withdrawn. It is a witness in `H_inv cap {k* = 14} cap
-(H_10 \ H_R1)`, not in `R_{>=14}`.
+of its `41` unique `9`-mers has `W <= 1/20` (verifier [G]); it therefore
+satisfies the defining property of `A_dag`. Both `A_dag` (defined for
+`400 <= L <= 4^9`) and `RES` (defined for `L >= 400`) are undefined at
+`L = 54`, so its `RES` membership is not meaningful. It is a witness in
+`H_inv cap {k* = 14} cap (H_10 \ H_R1)`, not in `R_{>=14}`.
 
 ## 4. The order-16 inversion branch
 
@@ -288,8 +311,12 @@ positions. `[]`
    every `e` with `Dhat_15(e) > 0`, the set `Z(e) := {z : Dhat_{e z} > 0}`.
    If `|Z(e)| != 1` for some `e`: abstain. Let `succ(e) = e[1..15] z`. If
    `succ` is not a single `L`-cycle on `{e : Dhat_15(e) > 0}`: abstain.
-5. Traverse the cycle and output `g` (first letters) with certificate
-   `C = (tag 18, sparse list of (16-mer, Dhat))` for the positive entries.
+5. Traverse the cycle starting from the lexicographically smallest `15`-mer
+   in its support, and output `g` (first letters) with certificate
+   `C = (tag 19, g, c = D_L(g), payload = sparse list of (16-mer, Dhat))`
+   for the positive entries. The canonical start fixes `g` among the
+   rotations of `S`; tag `19` is registered as an envelope extension for
+   `out_inv16` (the tag-17/tag-18 pattern). The tag registry is below.
 
 **Verifier `check_inv16(g, C)`**, after the shared envelope (I-ENV):
 
@@ -301,18 +328,54 @@ positions. `[]`
 3. Recompute `N_16` and `Dhat` from the reads exactly as in steps 2-3 of the
    branch; reject unless the certificate expands to `Dhat`.
 4. Reject unless the forcedness and single-cycle checks of step 4 pass on
-   `Dhat` and `g` is the resulting cycle word.
+   `Dhat` and `g` is the cycle word obtained by the traversal of step 5
+   from the lexicographically smallest `15`-mer in the support.
+
+**Tag registry (extension tags; read from the merged notes).** Tags `0`-`9`
+are the shared verifier's table
+([shared-verify-composition-506.md](shared-verify-composition-506.md)
+Section 2.1); the extension tags are registered by their branches:
+
+| tag | branch | source |
+|---|---|---|
+| 10 | `SHORT` | [short-read-shared-verify-506.md](short-read-shared-verify-506.md) |
+| 11 | `ANCHOR` | [full-read-bl-anchor-506.md](full-read-bl-anchor-506.md) |
+| 12 | `out12` | [x10-decoder-506.md](x10-decoder-506.md) |
+| 13 | `out13` | [x10-res-506.md](x10-res-506.md) |
+| 14 | `out14` | [x10-resrep-506.md](x10-resrep-506.md) |
+| 15 | (free) | not registered by any merged note |
+| 16 | `out16` | [x10-r11-506.md](x10-r11-506.md) |
+| 17 | `out_inv` | [x10-k14-506.md](x10-k14-506.md) |
+| 18 | `out_eu` | [x10-euler-506.md](x10-euler-506.md) |
+| 19 | `out_inv16` | this note, Section 4.2 |
+
+No tag is repeated. Tags `10`-`14` and `16`-`19` are envelope extensions of
+(I-ENV), each with its own fixed check; the shared table itself is
+unchanged. In particular `out_inv16` is not tag `18`, which is the Euler
+branch's `out_eu` (its payload is a `15`-mer sparse core, not a `16`-mer
+one).
 
 **Theorem V16 (work; proved here).** `out_inv16` and `check_inv16` are
-fixed, deterministic and worst-case `O(nL)` word-RAM on every input
-(abstaining in `O(1)` below the gate, `O(nL)` above it).
+fixed and deterministic. `out_inv16` is worst-case `O(nL)` word-RAM on
+every input (abstaining in `O(1)` below the gate, `O(nL)` above it);
+`check_inv16` is worst-case `O(nL)` word-RAM on every input (it has no
+gate).
 
 *Proof.* Step 1 is `O(1)`. Step 2 is `O(nL)` increments. Step 3 is
 `16 x 4 x 4^16` integer operations, and `16 x 4 x 4^16 = 2^38 = 274877906944
 <= 3x10^11 <= nL` at the gate `n >= 3x10^11/L` (verifier [B]); the division
-and rounding are `O(4^16) <= O(nL)` more operations. Steps 4-5 touch the
-sparse support (`<= L`) and the cycle (`O(L)`). The verifier repeats the
-same work. `[]`
+and rounding are `O(4^16) <= O(nL)` more operations. The integers in the
+transform are bounded by `56^16 nL` (each coordinate pass has sup-norm
+factor at most `56`), and `56^16 x 3x10^11 < 2^132`; at the gate
+`log2(nL) > 38`, so with words of `Theta(log(nL))` bits each integer
+occupies at most `4` words and every arithmetic operation is `O(1)` word
+operations. Steps 4-5 touch the sparse support (`<= L`) and the cycle
+(`O(L)`).
+
+The verifier repeats the inversion without a gate, so its work is
+`O(nL + 2^38)`; since `nL >= 16` (`L >= 16`, `n >= 1`), `2^38 <= 2^34 nL`
+and it is `O(nL)` with a universal constant. The branch's `O(1)`
+abstention below the gate does not apply to the verifier. `[]`
 
 *Space remark.* The word-RAM model charges time, and at the gate
 `4^16 <= nL`, so the dense table is inside the `O(nL)` space the input itself
@@ -322,7 +385,8 @@ is an engineering question, not part of the word-RAM claim.
 
 ### 4.3 Correctness
 
-**Theorem I16 (proved here, unaudited).** Let `L >= 16`, `u >= 3`,
+**Theorem I16 (proved here; the repaired version is unaudited, Section
+10).** Let `L >= 16`, `u >= 3`,
 `T16(u,L) = max(30000 L(u+24), 3x10^11/L)`, and
 `H^(15) = {S in H_10 : the L cyclic 15-windows are pairwise distinct}`.
 Then `out_inv16` is promise-certified in the sense of Definition P with
@@ -358,7 +422,9 @@ suffices.
 of `S` occurs exactly once (support of `D_15(S)` has `L` elements), so its
 successor is unique and the forcedness check passes; the successor map is
 the cyclic order of `S`, a single `L`-cycle because `S` is primitive. The
-cycle word is a rotation of `S`, and the certificate is `Dhat`.
+cycle word is the rotation of `S` fixed by the canonical start, which is
+the same one the verifier computes, and the certificate is
+`(tag 19, g, c = D_L(g), payload = Dhat)`.
 
 *(P-sound).* Fix `S in C_506` with `|S| = L`. On `E`, if the branch
 returns `g`, then `D_16(g) = D_16(S)` and `D_15(S)` has a forced successor
@@ -376,7 +442,8 @@ and `ln L >= 2`), and `3x10^11/L <= 10^18 x 5x10^-8 L <= 10^18 N*` (using
 **Corollary 4.2 (proved here).** For `L >= 16`, every `S in RES \ H_R1`
 with `k* <= 15` has a slice-`(P-complete)`/slice-`(P-sound)` `O(nL)` branch:
 `out16` if `k* <= 13`, `out_inv` if `k* = 14`, `out_inv16` if `k* = 15`.
-At `L = 15`, `H_10 = H_inv` and `out_inv` covers all of `H_10`.
+At `L = 15`, `H_10 = H_inv` (Remark 3.2, unproved here) and `out_inv`
+covers all of `H_10`; `SHORT` covers `L < 400` in any case.
 
 *Proof.* `H^(13) subset H^(14) subset H^(15)`; the branch home classes are
 `H^(13)`, `H_inv = H^(14)` and `H^(15)`, and `{k* <= 15}` is exactly
@@ -429,11 +496,16 @@ The composed slice selector over `{V, ACAG, ANCHOR, out12, out_inv16}` for
 Proposition X3' (imported audited),
 
 ```
-C_slice = 5^{ceil(s/2)} max_q C_0,q = 25 x 10^18 = 2.5 x 10^19,
+C_slice = 5^{ceil(s/2)} max( max_q c_q, max_q C_0,q ) = 25 x 10^18 = 2.5 x 10^19,
 error <= (k+1) 2^-u = 6 x 2^{-(t+3)} <= 2^-t,
 ```
 
-and work `O(knL) = O(nL)`. For `L < 400` the single `SHORT` branch has
+and work `O(knL) = O(nL)`. The two-maximum formula is the audit repair: the
+earlier display `5^{ceil(s/2)} max_q C_0,q` drops `max_q c_q`. For the five
+branches the pairs `(c_q, C_0,q)` are `(2.4x10^12, 2.4x10^12)`,
+`(2.4x10^12, 2.4x10^12)`, `(3x10^12, 3x10^13)`, `(3x10^12, 3x10^12)`,
+`(10^18, 10^18)`, so both maxima are `10^18`; the value is right here only
+because the `out_inv16` row dominates both. For `L < 400` the single `SHORT` branch has
 `C = 2^4140` (its `N_q`) and covers all of `H_10`. The uniform absolute
 constant over all `L` is therefore `C = max(2^4140, 2.5x10^19) = 2^4140`.
 
@@ -446,8 +518,8 @@ composition; every soundness statement above is at `B = L`.
 
 ### 5.3 The remainder
 
-The boolean identity of Section 0.3 is verified exhaustively in [E]. Its
-three pieces are:
+The boolean identity and the disjointness of Section 0.3 are verified
+exhaustively in [E]. Its three pieces are:
 
 1. **`T_16`**: no `O(nL)` decoder is proved. The k16 note gives exact
    bounded-order spectrum blindness on the four-marker family (Theorem B),
@@ -456,7 +528,8 @@ three pieces are:
 2. **`{k* >= 16} cap (NP1-home \ ...)`**: folding is `(P-complete)` at
    `c_q = 3.15x10^11` (audited), but the slice `(P-sound)` certificate is
    open (ALIGN/NOBIAS; x10-np1).
-3. **`{k* >= 16} cap (SUPERLIN \ ...)`**: no `O(nL)` certificate. The pair
+3. **`{k* >= 16} cap (SUPERLIN \ [NP1-home u ...])`**: no `O(nL)`
+   certificate. The pair
    decoders are `O(nL log L)` for `SING`, `C2odd`, `C3neq`, and
    `O(nL log L + L^9)` for `REFL` (anchor Section 5.1), none `O(nL)`, and
    spectrum+pair is refuted as a complete statistic (reflection mates at
@@ -488,8 +561,8 @@ reading), and the census [D] at `L = 17` finds `272` binary words with
 * **`SUPERLIN` at `O(nL)`**: open; only superlinear pair decoders.
 * **`H_inv cap R_{>=14}` nonemptiness at `L >= 400`**: open, and by
   Corollary 3.3 exactly the question whether `{k* = 14} cap RES \ H_R1` is
-  nonempty. The length-54 witness fails `RES` (it would be in `A_dag`), and
-  no other witness is known.
+  nonempty. The length-54 witness satisfies the defining property of
+  `A_dag`, and `RES` is not defined at `L = 54`; no other witness is known.
 
 ## 7. Relation to the merged record
 
@@ -503,8 +576,8 @@ reading), and the census [D] at `L = 17` finds `272` binary words with
 * The euler note's `H_inv subset E_15` stands (single cycle gives unique
   Eulerian circuit); its `E_15 \ H_inv` witness stands (its `15`-windows are
   not distinct, so it is not `H^(14)`).
-* The k14 note's `H_inv subset {k* <= 15}` stands but is not sharp:
-  `H_inv subset {k* <= 14}`.
+* The k14 note's `H_inv subset {k* <= 15}` stands but is not sharp: at
+  `L >= 14`, `H_inv = H^(14) = {k* <= 14}` exactly.
 
 ### 7.2 Statements to correct (documentation defects)
 
@@ -513,8 +586,9 @@ reading), and the census [D] at `L = 17` finds `272` binary words with
   **refuted** (kernel-checked). The repaired relation
   `H_inv = (H_10 cap {k* <= 15}) cap Forced` is true; the exact statement is
   `H_inv = H_10 cap H^(14)` (Theorem H14).
-* [x10-euler-506.md](x10-euler-506.md) import row (I-K14) and Sections 0,
-  5.3, 7, 8 still quote the refuted equality. Its conclusions that use only
+* [x10-euler-506.md](x10-euler-506.md) import row (I-K14) and Section 0 (the
+  places that quote the equality rather than the implication) still quote
+  the refuted equality. Its conclusions that use only
   the implication or the subset (`S notin H_inv` from non-distinct
   `15`-windows; `H_inv cap T_16 = empty`) remain true, but the equality
   should not be cited.
@@ -532,21 +606,29 @@ its census labels. It checks:
 
 * [A] the exact `ln 2` bracket `(69/100, 7/10)` by the `atanh(1/3)` series
   with geometric tail, and `4 ln 2 > 2`;
-* [B] the order-16 constants: `V_16 = 16^2 alpha^32`,
-  `C_B = 8 V_16 + (8/3) alpha^16`, the gate `30000 >= (133/60) C_B`, the
-  integer inequalities `u+33 <= (19/6)(u+24)` and `u+24 <= 9(u+ln L)`,
-  the scale `3x10^11/L <= 10^18 N*`, and `16 x 4 x 4^16 = 2^38 <= 3x10^11`;
+* [B] the order-16 constants: the exact `4 x 4` channel inverse
+  `K M = I`, the integrality of `56 M`, `alpha = 59/56`,
+  `V_16 = 16^2 alpha^32`, `C_B = 8 V_16 + (8/3) alpha^16`, the gate
+  `30000 >= (133/60) C_B`, the exact linear inequalities
+  `u+33 <= (19/6)(u+24)` and `u+24 <= 9(u+ln L)` (endpoint and slope, not a
+  sampled range), the scale `3x10^11/L <= 10^18 N*`,
+  `16 x 4 x 4^16 = 2^38 <= 3x10^11`, and `56^16 x 3x10^11 < 2^132`;
 * [C]/[D] the exhaustive binary census of primitive words `L = 14..17`:
   `HInv == WindowsDistinct(14)`, `HInv cap {k* >= 14} == {k* = 14}`,
   `{k* >= 16}` disjoint from `HInv` and from the level-15 class, the
   level-15 words not in `HInv` (`128` at `L = 16`), and the order-16 forced
   single-cycle property of every level-15 word;
-* [E] the set-algebra identity of Section 0.3 and the old three-piece
-  identity on every admissible boolean assignment;
-* [F] the selector arithmetic `k = 5`, `s = 3`, `5^2 = 25`,
-  `C_slice = 2.5x10^19`, `6 x 2^-(t+3) <= 2^-t`;
-* [G] the length-54 witness: `k* = 14`, `HInv`, `R1mult` fails, and every
-  unique `9`-mer has `W <= 1/20`.
+* [E] the set-algebra identity of Section 0.3, the disjointness of the three
+  remainder pieces after the repair, and the old three-piece identity on
+  every admissible boolean assignment;
+* [F] the selector arithmetic from the five-branch table: `k = 5`,
+  `s = ceil(log2 6) = 3`, `5^2 = 25`, the two maxima `10^18`,
+  `C_slice = 2.5x10^19`, and `6 x 2^-(t+3) <= 2^-t`;
+* [G] the length-54 witness: `k* = 14`, `HInv`, `R1mult` fails, exactly `41`
+  unique `9`-mers, and every unique `9`-mer has `W <= 1/20`;
+* [I] the tag registry: the shared tags `0`-`9` are distinct, tag `18` is
+  the Euler branch's `out_eu`, tag `19` is `out_inv16`, no extension tag is
+  repeated and tag `15` is free.
 
 Recorded output 2026-12-13:
 
@@ -555,13 +637,18 @@ Recorded output 2026-12-13:
 [ok] [A] ln2 < 7/10 (exact series + geometric tail)
 [ok] [A] ln2 > 2/3
 [ok] [A] 4 ln2 > 2, so ln L >= 2 for L >= 16
+[ok] [B] K M = I exactly (5% channel inverse)
+[ok] [B] K rows sum to 1 and K is symmetric
+[ok] [B] 56 M is integral with 59 on the diagonal and -1 off it
+[ok] [B] alpha = max |M(a,b)| = 59/56
 [ok] [B] 30000 >= (133/60) C_B, so T = 30000 L(u+24) suffices: C_B = 1395182163613562295951991853856487841896634130842632099459/128176428603879402532689167928577701605642970486276096 < 1800000/133
-[ok] [B] u+33 <= (19/6)(u+24) for every u >= 3
-[ok] [B] u+24 <= 9(u+ln L) for u >= 3 and ln L >= 2
+[ok] [B] u+33 <= (19/6)(u+24) for every u >= 3 (linear: 6 <= 19 and exact at u = 3)
+[ok] [B] u+24 <= 9(u+ln L) for u >= 3 and ln L >= 2 (linear: exact at the corner u = 3, ln L = 2)
 [ok] [B] 30000*9 = 270000 <= 10^8 (scale to N*)
 [ok] [B] 3*10^11/L <= 10^18 * 5*10^-8 * L for L >= 16
 [ok] [B] 16*4*4^16 <= 3*10^11 (inversion work at the gate): 16*4*4^16 = 274877906944
 [ok] [B] 4^16 <= 3*10^11 (dense table inside the gate's nL)
+[ok] [B] 56^16 * 3*10^11 < 2^132 (at most 4 words at the gate)
 [ok] [B] alpha^16 < 59/25: alpha^16 = 21559177407076402401757871041/9354238358105289311446368256
 
 [C/D] exhaustive binary census of primitive words, L = 14..17
@@ -575,17 +662,28 @@ Recorded output 2026-12-13:
 [ok] [C] HInv cap {k* >= 14} == {k* = 14} on the census
 [ok] [D] every level-15 word has a forced single 16-successor cycle
 [ok] [D] {k* >= 16} is disjoint from HInv and from the level-15 class
-[ok] [E] H_10 \ VC' = T_16 u (NP1-home remainder) u (SUPERLIN remainder), and the old three-piece identity, on every admissible boolean assignment
+[ok] [E] H_10 \ VC' = T_16 u (NP1-home remainder) u (SUPERLIN remainder with NP1-home^c), and the old three-piece identity, on every admissible boolean assignment
+[ok] [E] the three remainder pieces are pairwise disjoint after the repair
+[ok] [F] s = ceil(log2(k+1)) for k = 5
 [ok] [F] 2^s >= k+1 for k = 5, s = 3
 [ok] [F] 5^ceil(s/2) = 25
-[ok] [F] selector constant 25 * 10^18 = 2.5 * 10^19
-[ok] [F] (k+1) 2^-(t+3) <= 2^-t for t >= 3
-[ok] [F] max branch C_0 = 10^18 (out_inv16), others <= 3*10^13
+[ok] [F] max_q c_q = max_q C_0,q = 10^18 over the five branches: max c_q = 1000000000000000000, max C_0,q = 1000000000000000000
+[ok] [F] completed selector constant 5^ceil(s/2) max(max c_q, max C_0,q) = 2.5*10^19
+[ok] [F] the earlier formula 5^ceil(s/2) max C_0,q gives the same number on this table
+[ok] [F] the earlier formula is incomplete in general (it misses c_q)
+[ok] [F] (k+1) 2^-(t+3) <= 2^-t for t >= 3 (exact: 6 <= 8)
 [ok] [G] length-54 witness: primitive: L = 54
 [ok] [G] length-54 witness: k* = 14 (13-windows repeat, 14 distinct)
 [ok] [G] length-54 witness: in HInv
 [ok] [G] length-54 witness: R1mult fails
-[ok] [G] length-54 witness: every unique 9-mer has W <= 1/20 (so it would lie in A_dag wherever A_dag is defined): max W = 13437022464161/403107840000000
+[ok] [G] length-54 witness: exactly 41 unique 9-mers: 41
+[ok] [G] length-54 witness: every unique 9-mer has W <= 1/20 (so it satisfies the defining property of A_dag): max W = 13437022464161/403107840000000
+[ok] [I] the ten shared tags 0-9 are distinct
+[ok] [I] tag 18 is registered to the euler branch out_eu, so out_inv16 cannot use tag 18
+[ok] [I] tag 19 is registered to out_inv16 (the audit repair)
+[ok] [I] no extension tag is repeated
+[ok] [I] tag 15 is free
+
 all checks passed
 ```
 
@@ -611,16 +709,81 @@ every `L >= 16` in Section 4.
 * **Space.** The `4^16` dense table is `O(nL)` entries at the gate but about
   `34` GB at 64 bits, above this machine's memory; the theorem is a
   word-RAM statement.
-* **The new branch is unaudited.** An independent audit should check: the
-  `k = 16` variance and Bernstein constants, the `4^16` union bound, the
-  gate arithmetic, and the (P-sound) propagation argument on arbitrary
-  `S in C_506`.
+* **The new branch was audited after this note was written.** The
+  independent audit [x10-decoder-half-audit-506.md] passes the order-16
+  inversion, the Bernstein constants, the `N*` comparison, the `O(nL)`
+  scale and the soundness argument, and requires the repairs of Section 10
+  (certificate tag, cycle start, shared core, disjointness, selector
+  formula, `(I-ENV)` row, wording and verifier checks). The repaired version
+  is not re-audited.
 * **`H_inv cap R_{>=14}` nonemptiness** is not resolved; the length-54
-  witness is `A_dag`-covered.
+  witness satisfies `A_dag`'s defining property (and `RES` is undefined at
+  `L = 54`).
 * Exactly `eps = 1/20`; no Lean, no manuscript change, no milestone
   completion, no general lower bound.
 
-## 10. Ledger
+## 10. Repairs after audit
+
+The independent audit
+[x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) (branch
+`research/506-s50-x10decaudit-20261213` at `e5f3cb97`) audited the note and
+its verifier at `c44b4284`. It passes the H14 converse and its agreement with
+the Lean relation, the order-16 channel inversion at `1/20`, the sample
+bound, the gate, the `C_0 = 10^18` comparison with `N*`, the `O(nL)` scale,
+the soundness argument, the cover identity, the census table and the
+selector value. It requires the following repairs, all applied here:
+
+1. **Certificate tag (audit 3.4a).** `out_inv16`/`check_inv16` use tag `19`,
+   not tag `18`: tag `18` is the Euler branch's `out_eu`
+   ([x10-euler-506.md](x10-euler-506.md) Section 6). The tag registry of
+   Section 4.2 records tags `0`-`19`; no tag is repeated and tag `15` is
+   free.
+2. **Canonical cycle start (audit 3.4b).** Branch step 5 and verifier step 4
+   both start at the lexicographically smallest `15`-mer in the support, so
+   the branch and the verifier produce the same rotation.
+3. **Shared core (audit 3.4c).** The certificate is stated as
+   `C = (tag 19, g, c = D_L(g), payload = sparse list of (16-mer, Dhat))`,
+   matching Definition V's `C = (tag, g, c, payload)`.
+4. **`(I-ENV)` import (audit 3.4d).** The row is added to Section 1.1 with
+   the k14 note's source.
+5. **Disjointness (audit 4.1/4.2).** The remainder is rewritten disjointly:
+   the `SUPERLIN` piece is intersected with `NP1-home^c` (Section 0.3,
+   Section 5.3). The union is unchanged and the pieces are now disjoint by
+   construction; verifier [E] checks the identity and the disjointness. The
+   alternative proof of `NP1-home cap SUPERLIN = empty` is not attempted.
+6. **`RES`/`A_dag` at `L = 54` (audit 4.4).** Remark 3.4 and Section 6 say
+   that the witness satisfies the defining property of `A_dag`, that both
+   `A_dag` and `RES` are undefined at `L = 54`, and that its `RES`
+   membership is therefore not meaningful.
+7. **Selector constant (audit Section 5).** The displayed formula is
+   `C_slice = 5^{ceil(s/2)} max( max_q c_q, max_q C_{0,q} )`; the branch
+   table and the two maxima are stated in Section 5.2, and verifier [F]
+   computes them.
+8. **Status wording (audit Section 6).** Section 0.3 says "slice-sound
+   cover, modulo the unaudited `out_inv16`"; the status says "the new
+   results are not Lean-checked"; Remark 3.2 is marked unproved; the `k*`
+   existence argument is stated only for `L >= 9`; the `H_inv` relation is
+   the equality `H_inv = {k* <= 14}` at `L >= 14`, not only a subset; the
+   Euler note's quoted sections are narrowed to the import row and
+   Section 0.
+9. **`O(nL)` clause (audit 3.3).** The proof of Theorem V16 states the
+   `56^16 nL` integer bound and the at-most-4-word arithmetic at the gate;
+   it states that `check_inv16` has no gate, is `O(nL + 2^38) = O(nL)`, and
+   that the `O(1)` below-gate abstention is the branch's only.
+10. **Verifier (audit 7.2).** [B] checks the exact `4 x 4` channel inverse
+    and the integrality of `56 M`, and replaces the finite-range linear
+    checks by exact endpoint/slope checks; [E] checks disjointness; [F]
+    computes the branch maxima instead of checking a tautology; [G] checks
+    the `41` unique `9`-mers; [I] checks the tag registry.
+
+What the audit did **not** confirm, and what this note does not claim: an
+`O(nL)` decoder for `T_16`, for `NP1-home` or for `SUPERLIN` at `k* >= 16`;
+a Lean check of the new results; any general lower bound or milestone
+completion. Only the slice `{k* = 15}` (the new part of the class
+`H^(15)`) is closed, at `B = L` for `(P-sound)`; the `k* <= 14` part was
+already closed by the imported branches.
+
+## 11. Ledger
 
 - **Question.** For #506 milestone 2 at exactly `eps = 1/20`, decoder half of
   `X10'`: which part of `H_10` is already decoded in `O(nL)` with
@@ -630,32 +793,42 @@ every `L >= 16` in Section 4.
   here), so `H_inv cap {k* >= 14} = {k* = 14}` and the k14 branch closes
   exactly the `k* = 14` slice; the level-15 class is strictly larger and the
   `128` words at `L = 16` distinguish them. (2) A new order-16 inversion
-  branch closes `H^(15) = {k* <= 15}` with `c = C_0 = 10^18`, `O(nL)`,
-  slice `(P-sound)`; hence `RES \ H_R1 \ T_16` is fully decoded by the
-  nested ladder. (3) The exact remainder of `H_10` is
+  branch proves `H^(15) = {k* <= 15}` closed with `c = C_0 = 10^18`, `O(nL)`,
+  slice `(P-sound)` at `B = L`; hence `RES \ H_R1 \ T_16` is decoded by the
+  nested ladder at that scope. (3) The exact remainder of `H_10` is
   `T_16 u (NP1-home remainder) u (SUPERLIN remainder)` intersected with
   `{k* >= 16}`; the `O(nL)` decoder-half cover has selector constant
-  `2.5x10^19` at `L >= 400`. (4) No full decoder on `H_10`.
+  `2.5x10^19` at `L >= 400`. (4) No full decoder on `H_10`, no Lean check of
+  the new results, and no milestone completion.
 - **Epistemic class.** Analytical research note: new proofs (Theorem H14
-  converse, Theorem I16) are proved here and unaudited; the census is
-  verified finite evidence; the imports are audited notes; the `E_15` and
-  `(H_conn)` results are conditional and not counted.
+  converse, Theorem I16) are proved here; they are independently audited
+  with repairs (Section 10), not re-audited after the repairs and not
+  Lean-checked; the census is verified finite evidence; the imports are
+  audited notes; the `E_15` and `(H_conn)` results are conditional and not
+  counted.
 - **Assumptions.** Exactly `eps = 1/20`; the packet's read model and scope
   lock; `h = L` for soundness (slice); the audited imports of Section 1;
   the recorded `REFL` and `NP1-home` readings where the merged notes use
   them.
 - **Evidence.** Sections 3-5 and the exact verifier output of Section 8
-  (`[A]`-`[G]`).
+  (`[A]`-`[I]`); the independent audit
+  [x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) and its
+  verifier.
 - **Failed approaches.** Extending the inversion ladder past order 16 (k16
   Theorem B); counting `E_15` as a decoder (conditional on `(H_conn)`);
   establishing `H_inv cap R_{>=14}` nonemptiness via the length-54 witness
-  (`A_dag`-covered).
-- **Recommended next packet.** Either (a) an independent audit of Theorem
-  I16 and the `H_inv = H^(14)` converse (Lean formalisation of the converse
-  is a short target: `HInv <-> H10 and WindowsDistinct 14`), or (b) the
-  `T_16` frontier: `(P-sound)` of `NP1-home` on the slice, and an `O(nL)`
-  statistic for `T_16 \ E_15` not of fixed-order spectrum type.
-- **Branch and commit.** `research/506-s50-x10dec-20261213`, based on
-  `origin/optimal-noisy` at `f6770e24`, merged with `59dd9363`; commits
-  `764e3ba9`, `8d7c2c22`, `c90f9ac2` (signed)
-  history (`git log`).
+  (it satisfies `A_dag`'s defining property, and `RES` is undefined at
+  `L = 54`).
+- **Recommended next packet.** The independent audit is done (Section 10).
+  Next: (a) the `T_16` frontier: `(P-sound)` of `NP1-home` on the slice, and
+  an `O(nL)` statistic for `T_16 \ E_15` not of fixed-order spectrum type;
+  or (b) Lean formalisation of the H14 converse
+  (`HInv <-> H10 and WindowsDistinct 14`) and of the `k = 16` analogue of
+  the sample gate.
+- **Branch and commit.** Written on `research/506-s50-x10dec-20261213`,
+  based on `origin/optimal-noisy` at `f6770e24`, merged with `59dd9363`;
+  commits `764e3ba9`, `8d7c2c22`, `c90f9ac2` (signed). Repaired on
+  `research/506-s50-x10decfix-20261213`, based on
+  `origin/research/506-s50-x10decaudit-20261213` at `e5f3cb97`, with
+  `origin/optimal-noisy` at `86523e82` merged in (signed); history in
+  `git log`.

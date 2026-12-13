@@ -116,6 +116,7 @@ obstruction of its parent.
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
     - `X10'` decoder remainder [OPEN] (E22)
+      - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
       - `E_15` Euler branch [PROVED-AUDITED] (E25)
         - `(H_conn)` connectivity hypothesis [PROVED-AUDITED] (E24)
     - `X10'` slice `(P-sound)` at `B = L` [OPEN] (E23)
@@ -278,6 +279,14 @@ NOTE: [x10-decoder-506.md](x10-decoder-506.md) §0. Result
 STATUS: <<**Theorem R12-S (proved here modulo imports; slice `(P-sound)`).**>>
 AUDIT: [x10-decoder-audit-506.md](x10-decoder-audit-506.md) §0. Verdict table
 AUDIT-STATUS: <<including outside `H_R1`; exact search for a wrongly accepted certificate | **PASS**>>
+
+ENTRY E30
+NODE: X10' slice {k* = 15} closed by out_inv16 (I16)
+LABEL: PROVED-UNAUDITED
+NOTE: [x10-decoder-half-506.md](x10-decoder-half-506.md) §Status
+STATUS: <<**a new order-16 inversion branch** `out_inv16`/`check_inv16`, proved here to be promise-certified on the whole level-15 class>>
+AUDIT: [x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<Theorem I16: order-16 channel inversion at exactly `1/20` | **PASS**>>
 
 ENTRY E20
 NODE: X10' guard half for |S|>L (Psi_long)
@@ -443,6 +452,20 @@ explicitly still open (x10-cand3-r1-506.md, x10-cand3-r1-next-506.md), and
 the near-periodic `B = L` pieces have their own open marginal band
 (shared-verify-composition §5).
 
+**Progress, not a closure (2026-12-13).** The decoder-half note
+[x10-decoder-half-506.md](x10-decoder-half-506.md) §0.2 proves, at
+`B = L` and `L >= 16`, that the new order-16 branch `out_inv16` is
+promise-certified on `H^(15) = {k* <= 15}` with `c_q = C_0 = 10^18` and
+`O(nL)` work, so the slice `{k* = 15}` is closed by I16 at that scope
+(the `k* <= 14` part was already covered by the imported branches). The
+independent audit
+[x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) §0 passes
+the mathematics with repairs, which are applied in the note's §10; the
+repaired note is not re-audited. The remainder `T_16`, the `NP1-home`
+piece and the `SUPERLIN` piece at `k* >= 16` stay **OPEN**: the note
+proves no `O(nL)` decoder for any of them. The note is not merged and not
+Lean-checked, so this leaves O4's label OPEN.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -461,6 +484,17 @@ independent counts (composition3 §6.3 `(F4)`); the shared `STRUCT` tag alone
 accepts every spectrum-consistent word, so `VERIFY_u` is not sound by itself
 (shared-verify-composition §5); ungated spectrum branches are refuted in full
 by (I-REF) (x10-decoder §1.3).
+
+**Progress, not a closure (2026-12-13).** The same note
+[x10-decoder-half-506.md](x10-decoder-half-506.md) §5.2 records the
+slice `(P-sound)` of the five-branch selector
+`{V, ACAG, ANCHOR, out12, out_inv16}` at `B = L` with
+`C_slice = 2.5 x 10^19`, so `(P-sound)` is supplied for the part of `X10'`
+in `H^(15) = {k* <= 15}`; the audit
+[x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) §5 passes
+the selector value with the displayed-formula repair. The `T_16`,
+`NP1-home` and `SUPERLIN` pieces at `k* >= 16` still have no slice
+`(P-sound)` on record, so O5 as stated stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
@@ -492,6 +526,38 @@ once, and would dispose of `(O3)` and `|g| <= B`.
 §6.3 `(F4)`); no soundness is assumed of `VERIFY_u` and the `STRUCT` tag
 accepts every spectrum-consistent word (shared-verify-composition §5); a
 pairwise-separation bound alone does not give `X5(5)` (composition3 §5.3).
+
+**Partial result, audited (2026-12-13).** The leaf is not closed. The note
+[psound-selfcheck-506.md](psound-selfcheck-506.md), independently audited in
+[psound-selfcheck-audit-506.md](psound-selfcheck-audit-506.md) (no FAIL), proves
+a restricted shared check: sound for every truth `|S| <= B` at
+`C_0 = 2^203` / `2^206` (general `delta`), complete only on the rigid
+`B = L` R1 slice. The audit's repairs R-1..R-4 are applied in the note's
+§10 (wording R-1..R-3, verifier coverage R-4). Let `Psi^sharp_u` be the
+header gate `|g| = L` followed by `V_{u+2}` (the spectrum-rigidity check of
+[alignment-promise-check-506.md](alignment-promise-check-506.md)) and
+`Psi_long_{u+2}` (the whole-read guard of
+[full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md)). Then
+`Psi^sharp_u` is deterministic, length-blind, `O(nL)` worst-case and
+`(O3)`-free, and for every `L >= 2`, `B >= L`, `S in C_506` with
+`|S| <= B`, integer `u >= 3`, `n >= 2^203 N*(B,L,2^-u)` and every candidate
+`g` (read-dependent included) that is not a rotation of `S`, the probability
+that `Psi^sharp_u` accepts `g` is at most `2^-u`; for `0 < delta <= 1/8` the
+same holds with `delta` at `n >= 2^206 N*(B,L,delta)` (run at
+`ti = ceil(max(3,t))`). It is complete only on the rigid `B = L` R1 slice
+`{h = L, S R1 at width min(9,L)}`. Consequently wrapping any branch with it gives
+`(P-sound)` at `C_0 = 2^203`, but keeps `(P-complete)` only there: `X7'`-`X9'`
+correct outputs have length `> L` and are rejected, so their obligations are
+unchanged, and `X10'` still needs `(P-complete)` on all of `H_10` (O4).
+`(O3)` is bypassed, not resolved; `|g| <= B` is automatic for this check
+(`|g| = L <= B`) and open for general candidates; cross-length `(US)` and the
+Chernoff conversion remain open; `X5(5)` is unused. At `B = L` the `V` half is
+the audited alignment `(P-sound)` at `C_0 = 2 x 10^12`, stronger than
+`2^203`; O5/E23 is therefore not changed for the unwrapped `X10'` branch.
+The audited note's own verifier had 86 exact checks; after the R-4 repairs it
+has 82 (the tautological checks are replaced by real ones, note §10). The
+audit's independent verifier is `verify_506_psound_selfcheck_audit.py`
+(47 exact checks, no shared code).
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
