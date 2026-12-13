@@ -24,7 +24,7 @@ main statements are not refuted by this audit:
   is outside `W_R1`, and is covered at the `h`-correct level by
   `MARK9`.
 
-Eight repairs are recorded and applied as signed commits (Section 12);
+Eight repairs are recorded and applied as signed commits (Section 14);
 none changes a headline constant or a bound. In particular the
 pairwise-distinct hypothesis of Theorem B-stat is unused (R-B1), the
 `L0_AS` display needs the `10K` term (R-B2), and the scaled census counts
@@ -305,7 +305,7 @@ evidence", and §0.5 is open. Checks:
 - **R-B4.** The ledger says "45 exact checks" while §7 and the verifier say 46. Corrected to 46.
 - **R-B6.** §0.4 said "(only `(P-complete)` on `W_R1` ∩ complement is proved)". The regime note proves `(P-complete)` **on `W_R1`** (Prop. 6.1); `S_L` is simply not in `W_R1`, and every `(P-sound)` clause there is open. Reworded.
 - **R-B8.** "Theorem T is sharp in class size" now says "at the `b`-dependent budget `C_s = 10^7 b^2`".
-- The growing note's status line still says "not yet independently audited" although its audit exists and repairs R-B1-R-B8 are applied; that is a stale status in an imported note, not an error in the bounded note (the bounded note cites it as audited, which the audit branch supports).
+- The growing note's status line still says "not yet independently audited" although its audit exists and its repairs (also labelled R-B1-R-B8, a different set) are applied; that is a stale status in an imported note, not an error in the bounded note (the bounded note cites it as audited, which the audit branch supports). The R-B1-R-B8 labels of this bounded-class audit are local to Section 14 and unrelated to the growing-class repairs of the same names.
 
 With R-B3, R-B4, R-B6, R-B8: PASS.
 
