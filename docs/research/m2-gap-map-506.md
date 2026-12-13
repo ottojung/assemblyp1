@@ -624,6 +624,37 @@ Proposition E's exact constants are `c2 = (3248/3600)^2/16` and
 carries the `1/L`; Theorem F's KEY-L consistency needs `Dmax`/`PER-S` and
 has factor `1/h`. O7 remains **OPEN**; E27 keeps its label.
 
+**Independent re-audit (2026-12-13, not merged).** The note above was
+re-audited in [psound-crosslength-reaudit-506.md](psound-crosslength-reaudit-506.md)
+with independent exact verifier
+`verify_506_psound_crosslength_reaudit.py` (52 checks).
+**Theorem D as repaired in `3a21e718` (no spread hypothesis) is
+refuted**: its Bernstein exponent inserts the mean variance `7/n` as
+the per-read variance, double-counting `n`; the correct exponent
+scales like `G'u/L`, hiding a factor `L`, and the explicit family
+`S = A^{2L}C^{2L+1}`, `w = A^9`, `L >= 402653184`, `u = 3`, `g = S`,
+`n >= max(C_0 N*, G'L^3*3)` satisfies every other hypothesis while
+`Pr[accept] <= 55/64 < 7/8` (Paley-Zygmund; the two-run truth is off
+the spread slice). The repair R-8 (applied on the re-audit branch)
+restores the spread hypothesis `max_w Q_S(w) <= 1/L`: Theorem D then
+passes with the correct one-case exponent `>= G'u/960`, `G' = 2^23`
+(`2^20` also suffices), `C_0 = 2^60` (`2^63 >= 5*2^60` for general
+`delta`), `U >= L`, worst-case `O(nL)` including the deconvolution
+and the `U < L` dispatch. Lemma C's statement stands (proof chain
+repaired by Minkowski); Lemma A, B2, B3, Theorem F (R-4), Proposition E
+(R-5: `Delta = 3248/3600`, `c2 = Delta^2/16`, `V_0 = L c2`), Proposition G,
+Proposition H (R-6: boundary `L >= 2172`) and Section 5.1 (R-7: the
+`1/L`) all PASS independently. What remains open after R-8:
+completeness in the `U < L` branch beyond the rigid `R1` slice
+(Remark D3, at the merged `Psi^sharp` constants `2^203`/`2^206`);
+candidates with an identical consecutive `k`-gram spectrum (not
+separated; existence of primitive cross-length pairs at `L >= 9` for
+all `k <= 9` open); any variance-efficient check without spread at the
+`C N*` scale (the two-run obstruction is exact for the raw and
+deconvolved `k`-mer statistics analysed here, not a benchmark lower
+bound); KEY-L positivity at `|g| > L`; and the general Chernoff
+conversion. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
