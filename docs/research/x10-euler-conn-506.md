@@ -365,8 +365,10 @@ OK: all x10-euler-conn checks passed (7683 checks)
 
 ## 9. Limitations and failed approaches
 
-- **General connectivity is open here.** No counterexample was found
-  (1,422 census graphs plus earlier working searches on 2-5 vertices),
+- **General connectivity is open here.** No counterexample was found (the
+  1,422 census graphs; and the independent audit's recorded exhaustive
+  extended search on 2-5 vertices, 59,187 graphs, reproducible with
+  `python3 docs/research/verify_506_x10_euler_conn_audit.py --extended`),
   but no proof is claimed. The general cases proved here are the low-degree
   case (Theorem D2) and the bouquet case (Proposition B1).
 - **Failed: deriving `r_v <= 2` from the no-non-rotation hypothesis.**
