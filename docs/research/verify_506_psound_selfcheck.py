@@ -130,6 +130,8 @@ check("[C] Psi_long completeness ratio 2^29*1e8*(5/3) <= 2^57",
       Fraction(2 ** 29 * 10 ** 8 * 5, 3) <= 2 ** 57)
 check("[C] 2^57 <= 2^203 (completeness dominated by soundness scale)",
       2 ** 57 <= 2 ** 203)
+check("[C] 10^13 <= 2^44 <= 2^203 (V slice constant after shift, dominated)",
+      10 ** 13 <= 2 ** 44 <= 2 ** 203)
 check("[C] 2^29 >= 3*10^7 (guard-long gate conversion constant)",
       2 ** 29 >= 3 * 10 ** 7)
 check("[C] 25 * 2^200 <= 2^205 (guard-long general-delta shift, imported)",
