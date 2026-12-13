@@ -212,17 +212,22 @@ with `Lambda = ln(2h/eta)`, `eta = eps = 2^{-u}/4`, and
 * **capped** (`Bcap_eff = Kguard`): `n_seed = Theta(A h^4 Kguard^2) = h^{4+Theta(1)} Kguard^2`.
 
 Both regimes are `h^{6+Theta(1)}` or more. The exponent is not `o(1)`:
-at `L = 400`, `k(Bcap,1/4)/ln Bcap -> L/((56/57)(tau-4)) = 3.3101...`,
-so `(20/19)^{2k}` is a positive power of `h` (repair `2g`; `0.3395...` at
-`L=400` asymptotically). The exact self-consistent `n` is what (3.1)
-defines; the earlier evaluation at `Bcap = h` was not the parameter at the
-claimed `n` (repair `2g`).
+`k = Theta(L)`, so `(20/19)^{2k}` is a positive power of `h`. The
+small-`x` approximation `ln(1-x) ~ -x` gives the linearised slope
+`L/((56/57)(tau-4)) = 3.3101...`, but it is not the value at `h = K//2`,
+where `x = (56/57)k/L` is about `0.24`. At `h = K//2` the exact seed size
+is `k = 98` at `L = 400`, and exactly
+`h^{1/2} < (20/19)^{2k} < h`: the exponent at that point lies in
+`(1/2, 1)`, not at `0.3395` (repair `2g`). The exact self-consistent `n`
+is what (3.1) defines; the earlier evaluation at `Bcap = h` was not the
+parameter at the claimed `n` (repair `2g`).
 
 Finite checks (Block C): at `L = 400`, `h = 1200`, `tau = 127`,
 `k = 74` is the least `k` with `rho <= 1/4` (and `k = 73` fails with
 exponent `tau-4`, succeeds with `tau-2`, `k = 52` fails);
-`h^{1/4} < (20/19)^{148} < h^2`; `Bcap(h^6) = 10733 > h`; the uncapped
-scale exceeds `h^8`; `Kguard = 26214800 >= h`.
+`Bcap(h^6) = 10733 > h`; `Kguard = 26214800 >= h`; at `h = K//2`,
+`k(h) = 98` and `h^{1/2} < (20/19)^{2k(h)} < h`; the uncapped scale
+exceeds `h^8`.
 
 ### 3.3 Comparison with `N*`
 
