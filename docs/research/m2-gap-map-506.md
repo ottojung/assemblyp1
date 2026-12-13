@@ -111,6 +111,9 @@ obstruction of its parent.
     - `X7'` extended span-`p` arm: `(P-complete)` and promise certification on `H7''^Q` [PROVED-AUDITED] (E34)
     - `X7'` extended strip arm: `(P-sound)` and strip `(P-complete)` [PROVED-AUDITED] (E35)
     - `X7'` extended general single-cycle pair arm [PROVED-AUDITED] (E36)
+    - `X7'` extended multi-cycle separation arm: `(P-sound)` [PROVED-AUDITED] (E37)
+    - `X7'` extended multi-cycle arm: `(P-complete)` on `H7M^Q` [PROVED-AUDITED] (E38)
+    - part (iii) pair-balance obstruction `gcd(p, h-mp) > 1` [PROVED-AUDITED] (E39)
   - `X8'` middle-band branch `R2` [OPEN] (E13)
     - `X8'` on `W_band` [PROVED-AUDITED] (E14)
     - `X8'` on `H_gamma3` (composed selector) [PROVED-AUDITED] (E15)
@@ -279,6 +282,30 @@ NOTE: [x7-tail-506.md](x7-tail-506.md) §0. Verdicts
 STATUS: <<**PROVED here conditionally** (Theorems 3.3-3.4)>>
 AUDIT: [x7-tail-audit-506.md](x7-tail-audit-506.md) §0. Verdicts
 AUDIT-STATUS: <<**PASS** (Sec. 3)>>
+
+ENTRY E37
+NODE: X7' extended multi-cycle separation arm, (P-sound)
+LABEL: PROVED-AUDITED
+NOTE: [x7-multi-506.md](x7-multi-506.md) §2.2 Soundness
+STATUS: <<**Theorem 2.2 ((P-sound) of the extended branch with the multi-cycle arm; proved here).**>>
+AUDIT: [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS** (Sec. 2)>>
+
+ENTRY E38
+NODE: X7' extended multi-cycle arm, (P-complete) on H7M^Q
+LABEL: PROVED-AUDITED
+NOTE: [x7-multi-506.md](x7-multi-506.md) §3. Completeness on the length-proportional home slice
+STATUS: <<**Theorem 3.2 ((P-complete) on `H7M^Q`; proved here).**>>
+AUDIT: [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with repairs** XA1-XA4>>
+
+ENTRY E39
+NODE: part (iii) pair balance forces gcd(p, h-mp) > 1
+LABEL: PROVED-AUDITED
+NOTE: [x7-multi-506.md](x7-multi-506.md) §5.1 The obstruction
+STATUS: <<**Theorem 5.1 (proved here).**>>
+AUDIT: [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS** (Sec. 6)>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -510,6 +537,33 @@ remains inside `{L>=400} cap R3` at `n>=N_7` with `D<=n/4`:
 `J=1` with `p>=L` and all degree-`<=2` numerators sub-threshold;
 `D>n/4` at the given `n`; and `L<400` for this branch. O1 as stated
 stays **OPEN** on that residual.
+
+**Audited progress, not a closure (2026-12-13, multi-cycle packet).**
+The unmerged note [x7-multi-506.md](x7-multi-506.md) (independently audited
+in [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts, PASS with
+repairs XA1-XA4 applied there; audit verifier
+[verify_506_x7_multi_audit.py](verify_506_x7_multi_audit.py), 104 exact
+checks; the note's own [verify_506_x7_multi.py](verify_506_x7_multi.py)
+passes) adds a third fine method inside the same tag-0 branch: a
+multi-cycle separation arm over the tail letter/pair family with the
+exact guard `m (d_H H' - d_H' H)^2 >= 256 Var_P (H H')^2` and strict
+monotonicity of the candidate means. It is `(P-sound)` for every truth at
+`52500 C_eff` (the guard gives 2-tolerance separation, Chebyshev gives
+`1/64` per group, and no truth property is used beyond `h` eligible on
+`E`), and `(P-complete)` on `H7M^Q` for length-proportional patterns with
+`N_P(S)^2 >= 14336 L/C'` (Theorem 3.2; the audit repaired the missing
+`J=1` condition on the general single-cycle clause, XA3). Three `L=400`
+instances with two heavy cycles (`400/400` via letter `A`, `399/400` and
+`57/7` via letter `T`, all exact numerators `399`) are verified finite;
+the audit notes that `J` (varying cycles) is data-dependent, so they
+exercise the multi-cycle arm only when `J=2` (XA2; for `J=1` the general
+arm's numerators are `39900`, `159201`/`159600`, `22743`/`2793`). For
+part (iii), pair balance of a `J=1` truth `S = C^m W` forces
+`gcd(p, h-mp) > 1` (Theorem 5.1), hence at `L <= 87381` every
+pair-balanced `J=1` truth has the shared factor (Corollary 5.2, using the
+audited RA2 cutoff). Remaining: `gcd > 1` (existence at `L >= 400` open),
+`L > 87381` sub-threshold non-balanced truths, and part (iv) `D > n/4`
+untouched. O1 stays **OPEN**.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
