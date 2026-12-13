@@ -10,6 +10,13 @@ import AssemblyP1.Noisy5LowerBoundAssembly
 import AssemblyP1.Noisy5BLUpperConcentration
 import AssemblyP1.Noisy5BLTail
 import AssemblyP1.Noisy5BLStatistic
+import AssemblyP1.Noisy5BLUniqueness
+import AssemblyP1.Noisy5BLMoments
+import AssemblyP1.Noisy5BLFourier
+import AssemblyP1.Noisy5BLPhase
+import AssemblyP1.Noisy5BLSupport
+import AssemblyP1.Noisy5BLCharacter
+import AssemblyP1.Noisy5BLDecoder
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1472,3 +1479,43 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_statistic
 #print axioms AssemblyP1.Noisy5BLStatistic.card_QueryIdx_le
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_query_index
+#print axioms AssemblyP1.Noisy5BLUniqueness.DcountW_shift
+#print axioms AssemblyP1.Noisy5BLUniqueness.profileEq_of_profileEq0
+#print axioms AssemblyP1.Noisy5BLUniqueness.uniqueProfile_of_le_nine
+#print axioms AssemblyP1.Noisy5BLMoments.gDNA_injective
+#print axioms AssemblyP1.Noisy5BLMoments.Dscal_eq_sum_image
+#print axioms AssemblyP1.Noisy5BLMoments.profileEq_imp_Dscal
+#print axioms AssemblyP1.Noisy5BLFourier.DscalZ_eq_Dscal
+#print axioms AssemblyP1.Noisy5BLFourier.profileEq_imp_DscalZ
+#print axioms AssemblyP1.Noisy5BLFourier.prod_Four_eq_sum_DscalZ
+#print axioms AssemblyP1.Noisy5BLFourier.prod_Four_eq_of_profileEq
+#print axioms AssemblyP1.Noisy5BLPhase.sum_stdAddChar_mul
+#print axioms AssemblyP1.Noisy5BLPhase.Four_mul_stdAddChar
+#print axioms AssemblyP1.Noisy5BLPhase.zword_eq_of_Four_character
+#print axioms AssemblyP1.Noisy5BLPhase.isRot_of_Four_character
+#print axioms AssemblyP1.Noisy5BLSupport.stdAddChar_eq_omega_pow
+#print axioms AssemblyP1.Noisy5BLSupport.omega_primitive
+#print axioms AssemblyP1.Noisy5BLSupport.aeval_pow_of_coprime
+#print axioms AssemblyP1.Noisy5BLSupport.Four_eq_eval
+#print axioms AssemblyP1.Noisy5BLSupport.Four_eq_zero_iff_unit_mul
+#print axioms AssemblyP1.Noisy5BLCharacter.unit_sum_le_three
+#print axioms AssemblyP1.Noisy5BLCharacter.exists_modEq_finset
+#print axioms AssemblyP1.Noisy5BLCharacter.phase_ratio_eq_of_sum_eq
+#print axioms AssemblyP1.Noisy5BLCharacter.exists_phase_exponent
+#print axioms AssemblyP1.Noisy5BLCharacter.phaseReconstruction_of_two_le
+#print axioms AssemblyP1.Noisy5BLCharacter.uniqueProfile_of_phaseReconstruction
+#print axioms AssemblyP1.Noisy5BLCharacter.uniqueProfile_all
+#print axioms AssemblyP1.Noisy5BLDecoder.card_Q0_le
+#print axioms AssemblyP1.Noisy5BLDecoder.simultaneous_success_of_query0
+#print axioms AssemblyP1.Noisy5BLDecoder.goodEvent_imp_matches
+#print axioms AssemblyP1.Noisy5BLDecoder.matches_imp_counts
+#print axioms AssemblyP1.Noisy5BLDecoder.isRot_estimator_of_good
+#print axioms AssemblyP1.Noisy5BLDecoder.isRotation_estimator_of_good
+#print axioms AssemblyP1.Noisy5BLDecoder.estimator_success_prob
+#print axioms AssemblyP1.Noisy5BLDecoder.eventProb_not_isRotation_le
+#print axioms AssemblyP1.Noisy5BLDecoder.deterministic_feasible5
+#print axioms AssemblyP1.Noisy5BLDecoder.feasible5_estimator
+#print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le
+#print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le_of_le_nine
+#print axioms AssemblyP1.Noisy5BLDecoder.feasible5_estimator_unconditional
+#print axioms AssemblyP1.Noisy5BLDecoder.Nstar5_full_length_le_unconditional
