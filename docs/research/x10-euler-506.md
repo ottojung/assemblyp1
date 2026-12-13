@@ -2,9 +2,13 @@
 
 Status: **research note; Theorem W proved here modulo the labelled audited
 imports of Section 1 and the recorded `REFL` reading; Theorem U (primitive
-form) and Theorem E are proved here conditional on the named hypothesis
-`(H_conn)` of Section 2 (termination of the agreement-increasing moves);
-NOT independently audited as repaired; not Lean-checked.** Session 50,
+form) and Theorem E are proved here modulo the recorded imports of
+Section 1 and the recorded `REFL` reading: connectivity of the labelled
+swap graph (the path form of `(H_conn)`) is proved in
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C, independently
+audited in [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)
+(termination of the specific Lemma Move iteration is neither proved nor
+needed); not Lean-checked.** Session 50,
 2026-12-13, repair branch `research/506-s50-eulerfix-20261213`, based on
 `origin/research/506-s50-euleraudit-20261213` at `71c67dbb` with
 `origin/optimal-noisy` merged (fetched; signed merges). This packet follows
@@ -13,7 +17,7 @@ the independent audit [x10-euler-audit-506.md](x10-euler-audit-506.md)
 home class `H_inv` of [x10-k14-506.md](x10-k14-506.md) (audited PASS with
 repairs, repairs applied) by replacing the forced-successor/single-cycle
 test of that note by global uniqueness of the Eulerian circuit of
-`G_15(D_15(S))`, conditionally on `(H_conn)`. The note
+`G_15(D_15(S))`. The note
 `docs/research/x10-k16-506.md` on the merged `optimal-noisy` (audited PASS
 with repairs R-1..R-11, repairs applied) suggested this route; it is cited
 below only as context and is **not** used as a premise of any proof.
