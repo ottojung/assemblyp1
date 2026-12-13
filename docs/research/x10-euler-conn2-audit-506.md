@@ -285,7 +285,14 @@ audit's exhaustive ranges beyond the census (2 vertices mult `<=4` edges
 `<=9`: 64 graphs; 3 vertices mult `<=3` edges `<=11`: 2,164; 4 vertices
 mult `<=2` edges `<=9`: 9,535; 5 vertices mult `<=1` edges `<=10`: 47,424;
 59,187 graphs total). No disconnected swap graph was found in any of
-these ranges. This is evidence only; the proof is the note's Sections 1–4.
+these ranges. Recorded extended output (2026-12-13):
+
+```
+[ok] [B+] exhaustive beyond census: 59187 graphs, 1018464 circuits
+OK: all conn2-audit checks passed (64689256 checks)
+```
+
+This is evidence only; the proof is the note's Sections 1–4.
 
 ## 10. Exact repairs
 
@@ -301,8 +308,8 @@ these ranges. This is evidence only; the proof is the note's Sections 1–4.
 
 ## 11. Merge compatibility
 
-`git merge-tree` of this branch into `origin/optimal-noisy` is clean
-(recorded in the commit history; see the branch ledger). The audit files
+`git merge-tree --write-tree origin/optimal-noisy HEAD` exits 0 (clean
+merge, checked on this branch before push). The audit files
 are new; the Section 5 edits touch only `x10-euler-506.md`, the status
 addendum of `x10-euler-audit-506.md`, and leaf O6 of
 `m2-gap-map-506.md`.
@@ -340,10 +347,14 @@ addendum of `x10-euler-audit-506.md`, and leaf O6 of
   that note at their scopes; the `REFL` reading as recorded there.
 - **Evidence.** This note Sections 1–9; my verifier (1,624,549 checks in
   default mode); the audited verifier rerun (14,856,608 checks, passes);
-  the four predecessor verifiers rerun green (`verify_506_x10_euler.py`
-  17,013; `verify_506_x10_euler_conn.py` 7,683;
-  `verify_506_x10_euler_conn_audit.py` 39,736;
-  `verify_506_x10_euler_audit.py` 16,758).
+  predecessor verifiers rerun after the Section 5 edits
+  (`verify_506_x10_euler.py` 17,013 passes;
+  `verify_506_x10_euler_conn.py` 7,683 passes;
+  `verify_506_x10_euler_audit.py` 16,758 passes). The conn audit's
+  verifier [H] text extraction is superseded by those edits (it looks
+  for the former `(H_conn)` wording in the euler note, now replaced by
+  the Theorem C connectivity paragraph); its connectivity census is
+  independently reproduced by my verifier [B] and `--extended` mode.
 - **Failed approaches.** Attacked the short-side lift at the boundary
   subcases (`E = v1`, `E = y1`, `y = u`, `y = w`, `u = v`, `u = w`,
   `r_v = 1`): each is excluded or handled by the tail argument, and the
