@@ -116,6 +116,7 @@ obstruction of its parent.
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
     - `X10'` decoder remainder [OPEN] (E22)
+      - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
       - `E_15` Euler branch [PROVED-AUDITED] (E25)
         - `(H_conn)` connectivity hypothesis [PROVED-AUDITED] (E24)
     - `X10'` slice `(P-sound)` at `B = L` [OPEN] (E23)
@@ -278,6 +279,14 @@ NOTE: [x10-decoder-506.md](x10-decoder-506.md) §0. Result
 STATUS: <<**Theorem R12-S (proved here modulo imports; slice `(P-sound)`).**>>
 AUDIT: [x10-decoder-audit-506.md](x10-decoder-audit-506.md) §0. Verdict table
 AUDIT-STATUS: <<including outside `H_R1`; exact search for a wrongly accepted certificate | **PASS**>>
+
+ENTRY E30
+NODE: X10' slice {k* = 15} closed by out_inv16 (I16)
+LABEL: PROVED-UNAUDITED
+NOTE: [x10-decoder-half-506.md](x10-decoder-half-506.md) §Status
+STATUS: <<**a new order-16 inversion branch** `out_inv16`/`check_inv16`, proved here to be promise-certified on the whole level-15 class>>
+AUDIT: [x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<Theorem I16: order-16 channel inversion at exactly `1/20` | **PASS**>>
 
 ENTRY E20
 NODE: X10' guard half for |S|>L (Psi_long)
@@ -443,6 +452,20 @@ explicitly still open (x10-cand3-r1-506.md, x10-cand3-r1-next-506.md), and
 the near-periodic `B = L` pieces have their own open marginal band
 (shared-verify-composition §5).
 
+**Progress, not a closure (2026-12-13).** The decoder-half note
+[x10-decoder-half-506.md](x10-decoder-half-506.md) §0.2 proves, at
+`B = L` and `L >= 16`, that the new order-16 branch `out_inv16` is
+promise-certified on `H^(15) = {k* <= 15}` with `c_q = C_0 = 10^18` and
+`O(nL)` work, so the slice `{k* = 15}` is closed by I16 at that scope
+(the `k* <= 14` part was already covered by the imported branches). The
+independent audit
+[x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) §0 passes
+the mathematics with repairs, which are applied in the note's §10; the
+repaired note is not re-audited. The remainder `T_16`, the `NP1-home`
+piece and the `SUPERLIN` piece at `k* >= 16` stay **OPEN**: the note
+proves no `O(nL)` decoder for any of them. The note is not merged and not
+Lean-checked, so this leaves O4's label OPEN.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -461,6 +484,17 @@ independent counts (composition3 §6.3 `(F4)`); the shared `STRUCT` tag alone
 accepts every spectrum-consistent word, so `VERIFY_u` is not sound by itself
 (shared-verify-composition §5); ungated spectrum branches are refuted in full
 by (I-REF) (x10-decoder §1.3).
+
+**Progress, not a closure (2026-12-13).** The same note
+[x10-decoder-half-506.md](x10-decoder-half-506.md) §5.2 records the
+slice `(P-sound)` of the five-branch selector
+`{V, ACAG, ANCHOR, out12, out_inv16}` at `B = L` with
+`C_slice = 2.5 x 10^19`, so `(P-sound)` is supplied for the part of `X10'`
+in `H^(15) = {k* <= 15}`; the audit
+[x10-decoder-half-audit-506.md](x10-decoder-half-audit-506.md) §5 passes
+the selector value with the displayed-formula repair. The `T_16`,
+`NP1-home` and `SUPERLIN` pieces at `k* >= 16` still have no slice
+`(P-sound)` on record, so O5 as stated stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
