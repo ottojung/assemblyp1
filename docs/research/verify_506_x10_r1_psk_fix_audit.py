@@ -35,7 +35,14 @@ Checks:
  [R] repaired consequence: the (H-N) bound b/C <= (625/926) S, the
      K1 constant, 2^64 > (539/5) K1, and the coefficient instance
      b = 10, C = C_W = 1 showing the earlier factoring of the
-     216000 term required b <= C.
+     216000 term required b <= C;
+ [N] finite exact mean/gap instances: E X_J bounds (including the
+     +1 upper bound), gap_J >= (3/5)/b_max and gap_J <= 2/b_max, for
+     all R1-shaped three-C truths (small gap strictly below the
+     other two gaps) at L <= 9 under balanced partitions;
+ [O] finite exact Tbar lower-bound instances at L <= 7 (the sum
+     L(L-2) y0^3 + 2L y0^2 is the all-A reference value and a lower
+     bound on a truth, not an identity there).
 """
 
 from fractions import Fraction
@@ -251,6 +258,101 @@ check(q_ex == Fraction(1, 10), "[R] Q = 1/10 at the instance")
 check(216000 * cw_ex - 216000 * q_ex == 194400, "[R] correct term exceeds factored term by 194400")
 check(216000 * cw_ex > 216000 * q_ex, "[R] factoring 216000 into Q is invalid when b > C")
 check(b_ex > c_ex, "[R] instance has b > C")
+
+# [N] Finite exact mean and gap instances.  Truths are A-else words
+# with exactly three C's; K(C,C) = 19/20, K(A,C) = 1/60.  E F_a is
+# computed by summing over the uniform rotation and the three read
+# positions.  Listed instances only (L <= 9).
+def prob_all_c(s_is_c, positions, L):
+    total = Fraction(0)
+    for r in range(L):
+        prod = Fraction(1)
+        for pos in positions:
+            prod *= Fraction(19, 20) if s_is_c[(r + pos) % L] else Fraction(1, 60)
+        total += prod
+    return total / L
+
+
+for L in range(4, 10):
+    for cset_tuple in combinations(range(L), 3):
+        s_is_c = [i in cset_tuple for i in range(L)]
+        cyc = sorted(cset_tuple)
+        for start in range(3):
+            c0 = cyc[start]
+            c1 = cyc[(start + 1) % 3]
+            c2 = cyc[(start + 2) % 3]
+            x = (c1 - c0) % L
+            a0 = (c2 - c1) % L
+            # Restrict to the R1-like range used in section 4.1/4.3 of
+            # the source note: the small gap x is strictly below the
+            # other two gaps (there x <= 2000 < a0, c0).  Without it
+            # the mirror lag gives gap_J = 0 (finite instance
+            # L = 4, C-set {0,1,2}, x = a0 = 1), so Lemma GAP needs it.
+            if not (x < a0 and x < L - x - a0):
+                continue
+            lags = [a for a in range(1, L) if a != (L - x) % L]
+            ef = {}
+            for a in lags:
+                tot = Fraction(0)
+                for t in range(L):
+                    tot += prob_all_c(s_is_c, [t, t + x, t + x + a], L)
+                ef[a] = tot
+            for b in range(1, L - 1):
+                n_items = L - 2
+                m = ceil_div(n_items, b)
+                # Balanced consecutive classes: sizes are floor or ceil.
+                sizes = []
+                remaining = n_items
+                idx = 0
+                base = n_items // m
+                rem = n_items - base * m
+                for j in range(m):
+                    sizes.append(base + 1 if j < rem else base)
+                bmax = max(sizes)
+                classes = []
+                pos = 0
+                for sz in sizes:
+                    classes.append(lags[pos:pos + sz])
+                    pos += sz
+                ex = {}
+                for cls in classes:
+                    ex[tuple(cls)] = sum(ef[a] for a in cls) / len(cls)
+                    check(Fraction(L, 216000) <= ex[tuple(cls)] <= Fraction(L, 216000) + 1,
+                          "[N] L/216000 <= E X_J <= L/216000 + 1")
+                spike_cls = [cls for cls in classes if a0 in cls][0]
+                for cls in classes:
+                    if cls is spike_cls:
+                        continue
+                    gap = ex[tuple(spike_cls)] - ex[tuple(cls)]
+                    check(gap >= Fraction(3, 5) / bmax, "[N] gap_J >= (3/5)/b_max")
+                    check(gap <= Fraction(2, 1) / bmax, "[N] gap_J <= 2/b_max = (10/3) g")
+
+# [O] Finite exact Tbar lower bound: E|Q||C| summed over all (q,c)
+# pairs, for all three-C truths at L <= 7 and every anchor x.  The
+# formula is an equality only for the all-A reference word; on a
+# truth each pair term is at least the all-A term since every
+# K(letter, C) >= y0.
+for L in range(4, 8):
+    formula = Fraction(L * (L - 2), 216000) + Fraction(2 * L, 3600)
+    check(formula >= Fraction(L * L, 216000), "[O] formula >= L^2/216000")
+    all_a = [False] * L
+    for x in range(1, L):
+        tot_a = Fraction(0)
+        for q in range(L):
+            for c in range(L):
+                positions = sorted({(q - x) % L, q % L, c % L})
+                tot_a += prob_all_c(all_a, positions, L)
+        check(tot_a == formula, "[O] all-A reference gives the formula")
+    for cset_tuple in combinations(range(L), 3):
+        s_is_c = [i in cset_tuple for i in range(L)]
+        for x in range(1, L):
+            tot = Fraction(0)
+            for q in range(L):
+                for c in range(L):
+                    positions = sorted({(q - x) % L, q % L, c % L})
+                    tot += prob_all_c(s_is_c, positions, L)
+            check(tot >= formula, "[O] Tbar >= formula on a truth")
+            check(tot >= Fraction(L * L, 216000), "[O] Tbar >= L^2/216000")
 
 print(f"OK: all x10-r1-psk-fix-audit checks passed ({CHECKS} checks)")
 print(f"derived: tail={tail}, P(fail)>={p_fail}, denom={denom}, K0={K0}, K1={K1}")
