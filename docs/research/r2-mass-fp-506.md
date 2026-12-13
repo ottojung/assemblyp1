@@ -318,7 +318,7 @@ separates the explicit pair).
 `(FP)`), Theorem 4.2; the read model and the `1/20` channel.
 
 **Finite computations (evidence/illustration only).** The verifier
-[verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py), 68 exact checks.
+[verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py), 81 exact checks.
 
 **Open.** `(FP)` is not proved and, as a contraction, is refuted; a positive
 resolution needs either the assignment step (outside the assignment-free
@@ -329,24 +329,30 @@ time; `(SUP')` on `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
 
 ## 6. Finite verifier
 
-`python3 docs/research/verify_506_r2_mass_fp.py` -- 68 exact checks,
+`python3 docs/research/verify_506_r2_mass_fp.py` -- 81 exact checks,
 standard library and `Fraction` only, no float in any decision, no
 randomness:
 
 * **A** exact noisy-read enumeration of `E[T_G]/n = (19/20)^k (M(pi)mu)_G`
   on the `L=9,h=11` witness; `M` unchanged when `mu` is scaled at fixed
-  `pi`; `Phi` idempotent for `pi*` and a far `pi`; two distinct fixed
+  `pi`; `Phi` idempotent for `pi*` and a far `pi`; fixed-set dimension
+  `|A|-r` (and `|A|-r != h-r` for the witness); two distinct fixed
   points at positive distance (Lipschitz `>= 1`).
-* **B** the witness is primitive, singleton-fibre and in `R2`; the
+* **B** the witness is primitive, singleton-fibre and in `R2`; `pi*` is
+  `1` at the duplicated window, `1/2` in the two-window components and `1`
+  on the singletons (while `theta* = 2/11` at the duplicated window); the
   normalised fixed point at `pi*` is the truth mass; the perturbed fixed
-  point at `t = 1/4` is within `1/(2h)` and has mass sup-difference at
-  least `1/100`.
+  point at `t = 1/4` is within `1/(2h)` in both `theta` and `mu` and has
+  mass sup-difference between `1/100` and `1/(2h)`.
 * **C** `tau = 127`; `k = 74` (and `73` with `tau-2`, `52` failing);
-  `Bcap(h^6) = 10733`; the uncapped and
-  capped scales; `h = K//2` in `R2` with `h^2 >= L^2 V^L/9`,
-  `(20/19)^{2k(h)} > h^{1/4}`.
+  `Bcap(h^6) = 10733` (and `10724` admissible); the uncapped and
+  capped scales; `A L^3 >= 480000u`; `h = K//2` in `R2` with `k(h) = 98`,
+  `h^{1/2} < (20/19)^{2k(h)} < h` and `h^2 >= L^2 V^L/9`; the recorded
+  dense-split bound is `4^L`-dominated (`4^L > 10^200 h^4 V^L` and
+  `A_floor h^6 < 10^{-180} 4^L`).
 * **D** the small equal-`(L-1)` pair `('AACACC','AACCAC')` at `L=4,h=6`
-  with every two-block statistic of extent `<= 3` blind; the explicit pair
+  with every two-block statistic of extent `<= 3` blind, including
+  extent exactly `3 = k0`; the explicit pair
   with extent `<= L-1` blind for a sample and extent `L` (first and last
   letter) separating.
 
@@ -374,7 +380,7 @@ randomness:
   `R2`/`C_506` definitions; `L >= 400` only where the sup interface is
   cited; `u >= 3`.
 * **Evidence.** Secs. 2-4; [verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py)
-  (68 exact checks); the merged citations of Sec. 1.
+  (81 exact checks); the merged citations of Sec. 1.
 * **Failed approaches.** Treating `M` as known (it is `M(pi)`); seeking a
   contraction on the ball around the truth (the fixed set fills it); using
   `X5(2)` alone for the `N*` comparison (a lower bound cannot refute);
