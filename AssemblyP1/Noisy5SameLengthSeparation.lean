@@ -49,6 +49,7 @@ def LineZero {m : ℕ} (f : (Fin m → G) → ℝ) : Prop :=
 def slice {m : ℕ} (f : (Fin (m + 1) → G) → ℝ) (a : G) : (Fin m → G) → ℝ :=
   fun u => f (Fin.snoc u a)
 
+omit [DecidableEq G] in
 /-- A slice of a line-zero function is line-zero. -/
 theorem slice_lineZero {m : ℕ} {f : (Fin (m + 1) → G) → ℝ} (hf : LineZero f)
     (a : G) : LineZero (slice f a) := by
@@ -56,13 +57,14 @@ theorem slice_lineZero {m : ℕ} {f : (Fin (m + 1) → G) → ℝ} (hf : LineZer
   have h := hf i.castSucc (Fin.snoc u a)
   simpa [slice, Fin.snoc_update] using h
 
+omit [DecidableEq G] in
 /-- The slices of a line-zero function sum to zero at every point. -/
 theorem sum_slice_eq_zero {m : ℕ} {f : (Fin (m + 1) → G) → ℝ} (hf : LineZero f)
     (u : Fin m → G) : ∑ a : G, slice f a u = 0 := by
   rcases isEmpty_or_nonempty G with hG | hG
-  · haveI := hG
+  · have := hG
     simp
-  · haveI := hG
+  · have := hG
     have h := hf (Fin.last m) (Fin.snoc u (Classical.arbitrary G))
     simpa [slice, Fin.update_snoc_last] using h
 
@@ -77,12 +79,12 @@ theorem support_ge_pow {m : ℕ} {f : (Fin m → G) → ℝ} (hf : f ≠ 0)
     (h : LineZero f) : 2 ^ m ≤ suppCard f := by
   induction m with
   | zero =>
-      haveI : Subsingleton (Fin 0 → G) :=
+      have : Subsingleton (Fin 0 → G) :=
         ⟨fun u v => funext fun i => i.elim0⟩
       have hne : Nonempty {u : Fin 0 → G // f u ≠ 0} := by
         rcases Function.ne_iff.mp hf with ⟨u, hu⟩
         exact ⟨⟨u, hu⟩⟩
-      haveI : Subsingleton {u : Fin 0 → G // f u ≠ 0} :=
+      have : Subsingleton {u : Fin 0 → G // f u ≠ 0} :=
         ⟨fun a b => Subtype.ext (Subsingleton.elim a.1 b.1)⟩
       have hle1 : suppCard f ≤ 1 := by
         rw [suppCard]
@@ -298,7 +300,7 @@ theorem marginalAlong_id {L : ℕ} (f : (Fin L → DNA) → ℝ) :
   rw [Finset.sum_eq_single v]
   · simp
   · intro u _ huv
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hall
     exact huv (funext hall)
   · intro hnot
@@ -327,9 +329,9 @@ theorem marginalAlong_line {L n : ℕ} (e : Fin (n + 1) → Fin L)
   apply Finset.sum_congr rfl
   intro u _
   by_cases hothers : ∀ k, u (e (j.succAbove k)) = v (j.succAbove k)
-  · rw [if_pos hothers]
+  · rw [ite_eq_left hothers]
     rw [Finset.sum_eq_single (u (e j))]
-    · rw [if_pos]
+    · rw [ite_eq_left]
       · intro i
         by_cases hij : i = j
         · subst hij
@@ -340,17 +342,17 @@ theorem marginalAlong_line {L n : ℕ} (e : Fin (n + 1) → Fin L)
           rw [hupd, ← hk]
           exact hothers k
     · intro a _ ha
-      rw [if_neg]
+      rw [ite_eq_right]
       intro hall
       have hj := hall j
       simp [Function.update_self] at hj
       exact ha hj.symm
     · intro hnot
       exact absurd (Finset.mem_univ (u (e j))) hnot
-  · rw [if_neg hothers]
+  · rw [ite_eq_right hothers]
     apply Finset.sum_eq_zero
     intro a _
-    rw [if_neg]
+    rw [ite_eq_right]
     intro hall
     apply hothers
     intro k
@@ -375,7 +377,7 @@ theorem sum_channel_fiber {L m : ℕ} {e : Fin m → Fin L} (he : Function.Injec
     intro y
     unfold readChannel
     by_cases hall : ∀ j, y (e j) = w j
-    · rw [if_pos hall, one_mul]
+    · rw [ite_eq_left hall, one_mul]
       apply Finset.prod_congr rfl
       intro i _
       have hno : ¬ (∃ j, e j = i ∧ y i ≠ w j) := by
@@ -384,7 +386,7 @@ theorem sum_channel_fiber {L m : ℕ} {e : Fin m → Fin L} (he : Function.Injec
         rw [← hji]
         exact hall j
       simp [c, hno]
-    · rw [if_neg hall, zero_mul]
+    · rw [ite_eq_right hall, zero_mul]
       obtain ⟨j, hj⟩ := not_forall.mp hall
       have hex : ∃ k, e k = e j ∧ y (e j) ≠ w k := ⟨j, rfl, hj⟩
       have hcz : c (e j) (y (e j)) = 0 := by simp [c, hex]
@@ -462,7 +464,7 @@ theorem marginalAlong_transform {L m : ℕ} {e : Fin m → Fin L}
     rw [Finset.sum_eq_single (fun j => u (e j))]
     · simp
     · intro x _ hx
-      rw [if_neg]
+      rw [ite_eq_right]
       · simp
       · intro hall
         apply hx
@@ -618,7 +620,7 @@ theorem hasDerivAt_scalarKL {t y : ℝ} (ht : 0 < t) :
     ring
 
 /-- Derivative of `t ↦ scalarKL (1-t) c`. -/
-theorem hasDerivAt_scalarKL_one_sub {t c : ℝ} (ht : 0 < t) (h1t : t < 1) :
+theorem hasDerivAt_scalarKL_one_sub {t c : ℝ} (_ht : 0 < t) (h1t : t < 1) :
     HasDerivAt (fun t => scalarKL (1 - t) c)
       (-(Real.log (1 - t) - Real.log c)) t := by
   have hsub : HasDerivAt (fun t : ℝ => 1 - t) (-1) t := by
@@ -713,7 +715,7 @@ theorem binary_pinsker {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
       simpa using h
     have h := (hlogt.sub hlog1).sub hlin
     convert h using 1
-    simp [hf', hf'']
+    simp [hf'']
   have hnonneg : ∀ t ∈ Set.Ioo (0 : ℝ) 1, 0 ≤ f'' t := by
     intro t ht
     have ht0 : 0 < t := ht.1
@@ -760,7 +762,7 @@ theorem binary_pinsker {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
   have hfy : f y = 0 := by
     simp [hf, scalarKL]
   rw [hfy] at hfx
-  simp only [hf, Set.mem_setOf_eq] at hfx
+  simp only [hf, Set.mem_ofPred_eq] at hfx
   linarith
 
 /-- Nonnegativity of the finite divergence when the second law is positive. -/

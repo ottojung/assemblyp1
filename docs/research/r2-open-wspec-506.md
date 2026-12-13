@@ -40,7 +40,7 @@ not check any analytical proof.
 | # | Packet item | Verdict |
 |---|---|---|
 | 0 | Fold R1-R4 and the wording repair into the two note bodies | **DONE** (Sec. 2): `r2-open-wstar-506.md` body (Sec. 5.1 comparable reduced lengths, Prop. 6.1 on rotation classes, Block G full `l1 = 8/lcm`, Remark 4.1 non-rotation) and `r2-open-wlist-506.md` (underlying window of `Omega(B^3/L)` reads; stale premise and status). The `W*` verifier still passes its 2138 checks and the list verifier its 165. |
-| 1 | (a)+(b): `O(nL)` exact `L`-spectrum of the truth from reads at `n >= C N*`, `h` unknown | **NOT CONSTRUCTED (OPEN).** Proved here: the spectrum of a primitive truth is primitive (Lemma 3.1); the minimal-multiple scale-free rule recovers `h` and `m` from counts within `n/(2hB)` (Lemma 3.3); both `k`-mer front ends have exact `h`-dependent bias, exact only at `h = L` (Lemma 3.2). The missing step is exactly support recovery (Sec. 3.5); no impossibility is proved. |
+| 1 | (a)+(b): `O(nL)` exact `L`-spectrum of the truth from reads at `n >= C N*`, `h` unknown | **NOT CONSTRUCTED (OPEN).** `(SUP)` as stated is false (its `poly(L)` size clause cannot coexist with `A subseteq Ahat` on `R2_open`: [r2-sup-algorithm-506.md](r2-sup-algorithm-506.md), independently audited), and the weaker `(SUP')` is open. Proved here: the spectrum of a primitive truth is primitive (Lemma 3.1); the minimal-multiple scale-free rule recovers `h` and `m` from counts within `n/(2hB)` (Lemma 3.3); both `k`-mer front ends have exact `h`-dependent bias, exact only at `h = L` (Lemma 3.2). The missing step is exactly support recovery under `(SUP')` (Sec. 3.5). |
 | 2 | (c): a certificate for the word accepted by `VERIFY_u` with full `(P-sound)` over all of `C_506` | **NOT CONSTRUCTED (OPEN).** Tag 0 (`STRUCT`) has no soundness of its own; spectrum-only gates cannot separate (Prop. 5.2, after the anchor refutation); the anchor witness `S = A^9 C^392` and the `h = 2L` witnesses are tested explicitly (Sec. 5.4). The exact missing step is an `O(nL)` `B`-scaled support separation (Sec. 5.5). |
 | 3 | State `X8'` as promise-certified and update the composition | **NOT APPLICABLE** (items 1-2 are not proved). Composition unchanged: `U_aud''' = U_aud''` of [long-read-branches-shared-verify-506.md](long-read-branches-shared-verify-506.md) Theorem 5.2, `C = 2^4149` (Sec. 6). |
 
@@ -328,7 +328,8 @@ on `{A,C,G,T}^L`. What is needed is exactly:
        (or abstains), with probability >= 1 - 2^-u at n >= C_0 N*.
 ```
 
-Given `(SUP)`, Lemma 3.1 and Lemma 3.3 recover `m` and `h` exactly, and
+Given `(SUP')` (with the superset rounding of its Sec. 4), Lemma 3.1 and
+Lemma 3.3 recover `m` and `h` exactly, and
 Lemma 5.1 of the list note reconstructs the rotation class in `O(h)`; the
 resulting branch would be `(P-complete)` on its home class. `(SUP)` contains
 the whole word-identification problem: if `Ahat` contains a window not in
@@ -336,8 +337,11 @@ the whole word-identification problem: if `Ahat` contains a window not in
 a different word. The existing decomposition
 [r2-low-distance-next-506.md](r2-low-distance-next-506.md) records the
 statistical half `(LOW-D) => (LOW-ML'-STAT)` and leaves both `(LOW-D)` and the
-algorithmic `(LOW-ML'-ALG)` open. `(SUP)` is one concrete form of
-`(LOW-ML'-ALG)`; it is not proved, and it is not refuted here.
+algorithmic `(LOW-ML'-ALG)` open. `(SUP)` as stated is **false** (refuted in
+[r2-sup-algorithm-506.md](r2-sup-algorithm-506.md), independently audited:
+the `poly(L)` size clause is incompatible with `A subseteq Ahat` on
+`R2_open`); the weaker `(SUP')` of that note's Sec. 4 is one concrete form of
+`(LOW-ML'-ALG)`, and it is **open**, neither proved nor refuted here.
 
 The Fisher heuristic below is recorded as a **heuristic, not a theorem**: if
 the support were known, the mixture MLE of `theta` would have covariance
@@ -551,11 +555,11 @@ constructed here; none is refuted either.
 ## 6. The `X8'` branch and the composition
 
 Items 1 and 2 do not hold, so I do not state `X8'` as promise-certified. What
-would change if `(SUP)` and `(PSOUND)` were proved:
+would change if `(SUP')` and `(PSOUND)` were proved:
 
 * `X8'` on `H_8 = R2` (or on the residual `R2_open` together with the
   already-audited `W_band` and `H_gamma3`) would be `(P-complete)` by
-  `(SUP)` + Lemmas 3.1/3.3 + the singleton reconstruction, and `(P-sound)`
+  `(SUP')` + Lemmas 3.1/3.3 + the singleton reconstruction, and `(P-sound)`
   by `(PSOUND)`, with tag 0 (or a new tag if the check is new), work
   `O(nL)`, and constants `c_8, C_{0,8}` in the envelope `<= 1.4 x 10^13` of
   [shared-verify-composition-506.md](shared-verify-composition-506.md)
@@ -661,13 +665,17 @@ global Eulerian constraint must be part of the estimator.
      with full `(P-sound)` over all of `C_506`;
   3. if both hold, the `X8'` statement and the composition change.
 * **Result.** 0. **Done** (both note bodies, verifiers still 2138/165).
-  1. **Not constructed (open).** Proved: primitive spectrum (Lemma 3.1);
+  1. **Not constructed (open).** `(SUP)` as stated is **false**: its
+     `poly(L)` size clause cannot coexist with `A subseteq Ahat` on
+     `R2_open` ([r2-sup-algorithm-506.md](r2-sup-algorithm-506.md),
+     independently audited). The weaker `(SUP')` is **open**. Proved:
+     primitive spectrum (Lemma 3.1);
      exact `h`-dependent bias of both `k`-mer front ends (Lemma 3.2);
      minimal-multiple scale recovery under `eta < n/(2hBcap)` (Lemma 3.3);
      naive rule refuted exactly (Prop. 3.4); per-window `Omega(B^3 t/L)`
      reads, coverage `Omega(B^3 t)` (Lemma 4.1); `(15/14)^L`
      linear-inversion obstruction (Lemma 4.2);
-     per-alternative exponent at `N*` (Lemma 4.3). Missing: `(SUP)`, support
+     per-alternative exponent at `N*` (Lemma 4.3). Missing: `(SUP')`, support
      recovery at `N*` (equiv. `(LOW-ML'-ALG)`), not refuted.
   2. **Not constructed (open).** Tag 0 has no soundness (Lemma 5.1);
      spectrum-only gates cannot separate (Prop. 5.2); the anchor `h = L+1`
@@ -689,7 +697,7 @@ global Eulerian constraint must be part of the estimator.
   [verify_506_r2_open_wspec.py](verify_506_r2_open_wspec.py); the notes and
   audits cited in Secs. 1 and 5.4 on `origin/optimal-noisy`.
 * **Failed approaches.** As listed in Sec. 8.
-* **Recommended next packet.** (i) Attack `(SUP)`: a support-recovery
+* **Recommended next packet.** (i) Attack `(SUP')`: a support-recovery
   procedure using the Eulerian constraint, or a realisable family where the
   support is not identifiable at `N*` (a counterexample, not a lower bound).
   (ii) Prove or refute `(LOW-D)` on the `F_L` slice (`h_T = Theta(L)` and the
