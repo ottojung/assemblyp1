@@ -736,6 +736,38 @@ deconvolved `k`-mer statistics analysed here, not a benchmark lower
 bound); KEY-L positivity at `|g| > L`; and the general Chernoff
 conversion. O7 remains **OPEN**; E27 keeps its label.
 
+**Independent audit, pass with repairs (2026-12-13).** The note
+[psound-nonspread-506.md](psound-nonspread-506.md) (verifier
+`verify_506_psound_nonspread.py`) was audited in
+[psound-nonspread-audit-506.md](psound-nonspread-audit-506.md) with
+independent exact verifier `verify_506_psound_nonspread_audit.py`
+(43 exact checks, no shared code): **PASS with repairs R-Z1..R-Z3,
+R-N1..R-N2, R-S1..R-S2** (applied in the note). What is now proved:
+(i) the studentised deconvolved check `Psi_Z` is complete for every
+truth (spread or not) whenever `h <= U` — in particular at
+`n >= C_0 N*` with `U >= L` via (U-disp) — with no `L`-dependent
+constant (Theorem Z(a), repaired; the shipped "every `n`" form fails
+at `U = 9 < h = 12` by the length header); sound under the explicit
+noncentrality condition (Theorem Z(b)); and the spread hypothesis
+implies that condition at `C N*` with `U >= L`, `m <= U` (Corollary Z2,
+repaired: each term at most half of `sqrt(G'u/(nL))`, `G' = 2^23`,
+`C_0 = 2^60`); (ii) at `L = 9`, `S = CCAACCCCCCCC` (`h = 12`, in
+`C_506(L)` for `L = 9,10,11,12`, confirmed by brute-force Parikh
+enumeration) and primitive `g = CCAACCCCCCCCAACCCCCCCCCC` (`m = 24`)
+have `D(g) = 2D(S)` and **identical read laws `q_S = q_g`** (recomputed
+exactly over all `4^9` read words), so no read-based statistic separates
+them and, when `m <= U`, `Psi_cross`/`Psi_Z` accept `g` exactly when
+they accept `S` (Theorem N, repaired). The audit confirms `g` is not in
+`C_506(9)` (its width-9 fibre contains `[S^2]`), `N*(B,9,delta)` is
+finite, and no merged statement is broken (nstar8 Prop. 4.1/(US),
+nstar6, X5, Theorem D, `Psi^sharp`/`Psi_long`, B3 all range over class
+pairs or `|g| = L` candidates; O5 and O8 are unaffected). What remains
+open is exactly: separation of identical-9-spectrum cross-length
+candidates (must be candidate-side; R1/fibre gates are incomplete on
+named truths), `U < L` completeness, KEY-L positivity at `|g| > L`,
+the general Chernoff conversion, and general soundness of `Psi_Z`
+beyond the spread slice. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
