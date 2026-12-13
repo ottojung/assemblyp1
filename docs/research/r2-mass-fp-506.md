@@ -1,7 +1,8 @@
 # The fixed-point step of the `R2` assignment-free mass estimator: no contraction, the `Bcap(n)` read count, and two-block blindness (#506 milestone 2, exactly `epsilon = 1/20`)
 
 Status: **research note; the fixed-point hypothesis `(FP)` is refuted as a
-contraction; the read count is re-derived and is not within `C N*`; the
+contraction; the read count is re-derived and its comparison with `N*` is
+open (it needs `X5(5)`); the
 single-block obstruction is extended to every multi-block statistic of
 extent at most `L-1` and is sharp at extent `L`.** Session 50, 2026-12-13,
 branch `research/506-s50-r2fp-20261213`, based on `origin/optimal-noisy`
@@ -20,8 +21,8 @@ audited statements at their audited scopes and cites each one.
 | # | Packet item | Verdict |
 |---|---|---|
 | 1 | Prove `(FP)` by a contraction or monotone iteration with Lipschitz constant `< 1` on a region the first estimate reaches, or refute it | **REFUTED as a contraction (proved).** `M(theta)` depends on `theta` only through the conditional weights `pi = theta/mu` (Lemma 2.1). With `pi` fixed the map `Phi` is idempotent, its fixed set is a union of simplices of dimension `|A|-r`, and its Lipschitz constant is at least `1` on any set containing two fixed points (exactly `1` on the fixed set; Proposition 2.2). No constant `< 1` can hold on any ball around a fixed point. An exact instance at `L = 9`, `h = 11` (the witness `CAAAAACAAAA`, primitive, singleton own-length spectrum fibre, in `R2`) has two fixed points within radius `1/(2h)` of the truth whose component masses differ by at least `1/100` (Block B of the verifier). The competing point is an admissible probability weight vector on the same support; it is not certified to be the `L`-spectrum of a word. |
-| 2 | Re-derive the read count with `Bcap = Bcap(n)` and decide whether it is within `C N*` | **Re-derived; NOT within `C N*`.** The threshold is the least `n` with `n >= A h^4 Bcap_eff(n)^2` (plus the proportion threshold), `A = 8*57^4 Lambda (20/19)^{2k}/(1-rho)^2`. Uncapped this is `Theta(A^2 h^8 L/u)`, capped `Theta(A h^4 Kguard^2)`: `h^{8+Theta(1)} L/u` or `h^{4+Theta(1)} Kguard^2`. Against the merged bound `N* <= O(B^4 t V^L)` at `h = K/2` it gives `n_seed/N* >= c h^{1/4} L^2 -> infinity`, so no `C` has `N_A <= C N*` on this route (Sec. 3). |
-| 3 | Extend the obstruction to two-block statistics or show they separate the merged pair | **BOTH, and the boundary is exact.** Theorem 4.1: every statistic whose used positions lie in a window of length `L-1` -- in particular every two-block (indeed every multi-block) statistic of extent at most `L-1` -- has the same law on a pair with equal `(L-1)`-profiles. For the explicit pair of [r2-mass-506.md](r2-mass-506.md) Theorem 4.2 (the pair theorem) the boundary is attained: the extent-`L` two-block statistic (first letter, last letter) already separates the pair (Proposition 4.2, exact counts). |
+| 2 | Re-derive the read count with `Bcap = Bcap(n)` and decide whether it is within `C N*` | **Re-derived; the `N*` comparison is OPEN (conditional on `X5(5)`).** The threshold is the least `n` with `n >= A h^4 Bcap_eff(n)^2` (plus the proportion threshold), `A = 8*57^4 Lambda (20/19)^{2k}/(1-rho)^2`. Uncapped this is `Theta(A^2 h^8 L/u)`, capped `Theta(A h^4 Kguard^2)`: `h^{8+Theta(1)} L/u` or `h^{4+Theta(1)} Kguard^2`. At `h = K//2` the recorded dense-split bound is `4^L`-dominated, so `n_seed/N* -> infinity` is not proved; it would follow from the open `X5(5)`. `n_seed` is sufficient, not necessary, so `N_A <= C N*` is not refuted (Sec. 3). |
+| 3 | Extend the obstruction to two-block statistics or show they separate the merged pair | **BOTH, and the boundary is exact.** Theorem 4.1: for equal `N_{k0}` profiles, every statistic with extent `E <= k0` -- in particular every two-block (indeed every multi-block) statistic of extent at most `L-1` when `k0 = L-1` -- has the same law on the pair. For the explicit pair of [r2-mass-506.md](r2-mass-506.md) Theorem 4.2 (the pair theorem) the boundary is attained: the extent-`L` two-block statistic (first letter, last letter) already separates the pair (Proposition 4.2, exact counts). |
 
 Nothing open is called proved. The extension of the obstruction is to a
 stated statistic family, not a lower bound for all algorithms.
@@ -304,12 +305,14 @@ multi-block statistic of extent `<= L-1`, and nothing at extent `L`.
 (idempotence, continuum of fixed points, Lipschitz constant at least `1`
 on any set containing two fixed points),
 Corollary 2.3 (no contraction), the dichotomy of Sec. 2.3, the read-count
-re-derivation (3.1)-(3.2) and its comparison (Sec. 3.3), Theorem 4.1
+re-derivation (3.1)-(3.2) and the conditional comparison with `N*` under
+`X5(5)` (Sec. 3.3), Theorem 4.1
 (multi-block blindness of extent `<= L-1`) and Proposition 4.2 (extent `L`
 separates the explicit pair).
 
 **Imported (audited scopes).** Definitions and `R2`, `C_506`, `N*`;
-`X5(1)`-`X5(4)`; the dense-split upper bound `O(B^4 t V^L)`;
+`X5(1)`-`X5(4)`; the recorded dense-split upper bound
+`C[4^L + t B^4 V^L(1+o(1))]`;
 [r2-mass-506.md](r2-mass-506.md) Lemma 3.1 and Theorem 3.2 (conditional on
 `(FP)`), Theorem 4.2; the read model and the `1/20` channel.
 
@@ -319,8 +322,9 @@ separates the explicit pair).
 **Open.** `(FP)` is not proved and, as a contraction, is refuted; a positive
 resolution needs either the assignment step (outside the assignment-free
 class) or a proof that the support determines `pi` (not proved). Also open:
-the all-`n` bounded-word `O(nL)` time; `(SUP')` on `R2_open`; `(PSOUND)`;
-`X8'`; milestone 2.
+whether the seed route is within `C N*` (needs `X5(5)` or a better upper
+bound), the actual `N_A` of the estimator, the all-`n` bounded-word `O(nL)`
+time; `(SUP')` on `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
 
 ## 6. Finite verifier
 
@@ -357,8 +361,10 @@ randomness:
   points (exactly `1` on the fixed set); an exact `C_506 cap R2`
   instance has two fixed points within `1/(2h)` with different masses. The
   read count with `Bcap(n)` is `h^{8+Theta(1)} L/u` (uncapped) or
-  `h^{4+Theta(1)} Kguard^2` (capped), and is not within `C N*` for any `C`
-  using the merged `N* <= O(B^4 t V^L)`. Every multi-block statistic of
+  `h^{4+Theta(1)} Kguard^2` (capped); the `N*` comparison is open: at
+  `B = h = K//2` the recorded dense-split bound is `4^L`-dominated, and
+  divergence would need the open `X5(5)`. `n_seed` is sufficient, not
+  necessary, so `N_A <= C N*` is not refuted. Every multi-block statistic of
   extent `<= L-1` is blind on the merged pair, and extent `L` separates it.
 * **Epistemic class.** Proved analytic statements plus exact finite
   computations; the obstruction is for a stated statistic family; no
@@ -371,12 +377,14 @@ randomness:
 * **Failed approaches.** Treating `M` as known (it is `M(pi)`); seeking a
   contraction on the ball around the truth (the fixed set fills it); using
   `X5(2)` alone for the `N*` comparison (a lower bound cannot refute);
-  extending the obstruction past extent `L-1` for two blocks (extent `L`
-  already separates the pair).
+  reading the dense-split bound as `O(B^4 t V^L)` at `B = K//2` (the `4^L`
+  term dominates); extending the obstruction past extent `L-1` for two
+  blocks (extent `L` already separates the pair).
 * **Recommended next packet.** (i) Decide whether the support determines
   `pi` (a proof would make `M` computable without assignment, a
   counterexample would restore the fixed-point obstruction at the word
-  level); (ii) the bounded-word `O(nL)` accounting; (iii) close `(SUP')` on
-  `R2_open`.
+  level); (ii) prove `X5(5)` or a better upper bound in the `B = K//2`
+  regime, and prove or refute a lower bound on `N_A`; (iii) the bounded-word
+  `O(nL)` accounting; (iv) close `(SUP')` on `R2_open`.
 * **Branch and commit.** `research/506-s50-r2fp-20261213`, based on
   `origin/optimal-noisy` (`bb5ac8ab`); commits below.
