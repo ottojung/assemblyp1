@@ -527,6 +527,38 @@ once, and would dispose of `(O3)` and `|g| <= B`.
 accepts every spectrum-consistent word (shared-verify-composition §5); a
 pairwise-separation bound alone does not give `X5(5)` (composition3 §5.3).
 
+**Partial result, audited (2026-12-13).** The leaf is not closed. The note
+[psound-selfcheck-506.md](psound-selfcheck-506.md), independently audited in
+[psound-selfcheck-audit-506.md](psound-selfcheck-audit-506.md) (no FAIL), proves
+a restricted shared check: sound for every truth `|S| <= B` at
+`C_0 = 2^203` / `2^206` (general `delta`), complete only on the rigid
+`B = L` R1 slice. The audit's repairs R-1..R-4 are applied in the note's
+§10 (wording R-1..R-3, verifier coverage R-4). Let `Psi^sharp_u` be the
+header gate `|g| = L` followed by `V_{u+2}` (the spectrum-rigidity check of
+[alignment-promise-check-506.md](alignment-promise-check-506.md)) and
+`Psi_long_{u+2}` (the whole-read guard of
+[full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md)). Then
+`Psi^sharp_u` is deterministic, length-blind, `O(nL)` worst-case and
+`(O3)`-free, and for every `L >= 2`, `B >= L`, `S in C_506` with
+`|S| <= B`, integer `u >= 3`, `n >= 2^203 N*(B,L,2^-u)` and every candidate
+`g` (read-dependent included) that is not a rotation of `S`, the probability
+that `Psi^sharp_u` accepts `g` is at most `2^-u`; for `0 < delta <= 1/8` the
+same holds with `delta` at `n >= 2^206 N*(B,L,delta)` (run at
+`ti = ceil(max(3,t))`). It is complete only on the rigid `B = L` R1 slice
+`{h = L, S R1 at width min(9,L)}`. Consequently wrapping any branch with it gives
+`(P-sound)` at `C_0 = 2^203`, but keeps `(P-complete)` only there: `X7'`-`X9'`
+correct outputs have length `> L` and are rejected, so their obligations are
+unchanged, and `X10'` still needs `(P-complete)` on all of `H_10` (O4).
+`(O3)` is bypassed, not resolved; `|g| <= B` is automatic for this check
+(`|g| = L <= B`) and open for general candidates; cross-length `(US)` and the
+Chernoff conversion remain open; `X5(5)` is unused. At `B = L` the `V` half is
+the audited alignment `(P-sound)` at `C_0 = 2 x 10^12`, stronger than
+`2^203`; O5/E23 is therefore not changed for the unwrapped `X10'` branch.
+The audited note's own verifier had 86 exact checks; after the R-4 repairs it
+has 82 (the tautological checks are replaced by real ones, note §10). The
+audit's independent verifier is `verify_506_psound_selfcheck_audit.py`
+(47 exact checks, no shared code).
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
