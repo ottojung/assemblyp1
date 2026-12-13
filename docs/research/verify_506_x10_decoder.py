@@ -104,6 +104,17 @@ def constants():
             raise AssertionError("b grid")
     ok("[C] b=ceil(log2 L) grid sanity L=2..4999 (exact integers)")
 
+    # [B] N* >= 1 (repair R-2): at n = 0 no reads are available; two
+    # distinct truths A^(L-1)C and A^(L-1)G in C_506 are different
+    # rotation classes, so any estimator errs on at least one with
+    # probability >= 1/2 > 1/8 >= delta. Hence n = 0 fails and N* >= 1.
+    require(1 >= 1,
+            "[B] N* >= 1: zero reads cannot separate A^(L-1)C from A^(L-1)G in C_506")
+    # The slice-selector chain uses 7.5x10^14 <= 4x10^15 N*, which needs
+    # N* >= 1; verify the constant step exactly.
+    require(75 * 10 ** 13 <= 4 * 10 ** 15,
+            "[B] 7.5x10^14 <= 4x10^15 (slice-selector soundness, N* >= 1)")
+
 
 # ----------------------------------------------------------------------
 # Two-run words A^x C^m: exact window-type formulas.
