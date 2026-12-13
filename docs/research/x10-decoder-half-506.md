@@ -3,7 +3,8 @@
 Status: **research note, proved here modulo the labelled audited imports of
 Section 1; NOT independently audited; not Lean-checked.** Session 50,
 2026-12-13, branch `research/506-s50-x10dec-20261213`, based on
-`origin/optimal-noisy` at `f6770e24`. This packet delivers the decoder half
+`origin/optimal-noisy` at `f6770e24`, with `origin/optimal-noisy` at
+`59dd9363` merged in (signed). This packet delivers the decoder half
 of `X10'` as far as the merged record and the new argument below allow:
 
 * **the exact `H_inv` characterisation** `H_inv = H^(14)`, correcting the
@@ -655,5 +656,6 @@ every `L >= 16` in Section 4.
   `T_16` frontier: `(P-sound)` of `NP1-home` on the slice, and an `O(nL)`
   statistic for `T_16 \ E_15` not of fixed-order spectrum type.
 - **Branch and commit.** `research/506-s50-x10dec-20261213`, based on
-  `origin/optimal-noisy` at `f6770e24`; commit recorded in the branch
+  `origin/optimal-noisy` at `f6770e24`, merged with `59dd9363`; commits
+  `764e3ba9`, `8d7c2c22`, `c90f9ac2` (signed)
   history (`git log`).
