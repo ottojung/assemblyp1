@@ -260,4 +260,207 @@ theorem sum_readChannel_count_sq {L : ℕ} (W : DNARead L) (a : DNA) :
     ring
   rw [hdiag]
 
+/-! ## The exact variance identity -/
+
+/-- Second moment of a letter count under the noisy read law, in window form. -/
+theorem expect_count_sq {L : ℕ} (S : DNAGenome) (a : DNA) :
+    expect (L := L) S (fun y : DNARead L => (readCount y a : ℝ) ^ 2) =
+      (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+          ((L : ℝ) / 60 + lam5 * (readCount (S.window L t) a : ℝ)) ^ 2 +
+        (59 * (L : ℝ) / 3600 + 112 * (L : ℝ) * genomeFreq S a / 3600) := by
+  rw [expect_eq_window]
+  simp_rw [sum_readChannel_count_sq]
+  rw [Finset.sum_add_distrib]
+  have hsum : (∑ t : Fin S.len, (readCount (S.window L t) a : ℝ)) =
+      (L : ℝ) * (genomeCount S a : ℝ) := by
+    exact_mod_cast sum_window_readCount S L a
+  have hconst : (∑ t : Fin S.len, (59 * (L : ℝ) / 3600)) =
+      (S.len : ℝ) * (59 * (L : ℝ) / 3600) := by
+    simp [Finset.sum_const, nsmul_eq_mul]
+  have hc : (∑ t : Fin S.len, (112 * (readCount (S.window L t) a : ℝ) / 3600)) =
+      (112 / 3600) * ((L : ℝ) * (genomeCount S a : ℝ)) := by
+    rw [← Finset.sum_div, ← Finset.mul_sum, hsum]
+    ring
+  have hQ : (∑ t : Fin S.len,
+        (59 * (L : ℝ) / 3600 + 112 * (readCount (S.window L t) a : ℝ) / 3600)) =
+      (S.len : ℝ) * (59 * (L : ℝ) / 3600) +
+        (112 / 3600) * ((L : ℝ) * (genomeCount S a : ℝ)) := by
+    rw [Finset.sum_add_distrib, hconst, hc]
+  have htail : (1 / (S.len : ℝ)) * ((S.len : ℝ) * (59 * (L : ℝ) / 3600) +
+        (112 / 3600) * ((L : ℝ) * (genomeCount S a : ℝ))) =
+      59 * (L : ℝ) / 3600 + 112 * (L : ℝ) * genomeFreq S a / 3600 := by
+    unfold genomeFreq
+    have hh : (S.len : ℝ) ≠ 0 := by
+      exact_mod_cast (Nat.ne_of_gt S.len_pos)
+    field_simp
+  calc (1 / (S.len : ℝ)) * (∑ t : Fin S.len,
+          ((L : ℝ) / 60 + lam5 * (readCount (S.window L t) a : ℝ)) ^ 2 +
+        ∑ t : Fin S.len,
+          (59 * (L : ℝ) / 3600 + 112 * (readCount (S.window L t) a : ℝ) / 3600))
+      = (1 / (S.len : ℝ)) * (∑ t : Fin S.len,
+          ((L : ℝ) / 60 + lam5 * (readCount (S.window L t) a : ℝ)) ^ 2) +
+        (1 / (S.len : ℝ)) * ((S.len : ℝ) * (59 * (L : ℝ) / 3600) +
+          (112 / 3600) * ((L : ℝ) * (genomeCount S a : ℝ))) := by
+        rw [hQ]
+        ring
+    _ = _ := by rw [htail]
+
+/-- **Proposition 1.2 of the repair note** (exact variance identity): for every
+circular `S`, `h >= L >= 2` and letter `a`,
+`Var(X_a) = 59L/3600 + (112/3600) L p_a + (196/225) Var_t(C_a)`. -/
+theorem varNoisy_eq {L : ℕ} (S : DNAGenome) (a : DNA) :
+    varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) =
+      59 * (L : ℝ) / 3600 + 112 * (L : ℝ) * genomeFreq S a / 3600 +
+        lam5 ^ 2 * varWindow S (fun t => (readCount (S.window L t) a : ℝ)) := by
+  have hsum : (∑ t : Fin S.len, (readCount (S.window L t) a : ℝ)) =
+      (L : ℝ) * (genomeCount S a : ℝ) := by
+    exact_mod_cast sum_window_readCount S L a
+  have hw : (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+      (readCount (S.window L t) a : ℝ) = (L : ℝ) * genomeFreq S a := by
+    rw [hsum]
+    unfold genomeFreq
+    ring
+  have hshift := var_shift_fin S.len_pos ((L : ℝ) / 60) lam5
+    (fun t => (readCount (S.window L t) a : ℝ))
+  have hshiftw : (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+        (((L : ℝ) / 60) + lam5 * (readCount (S.window L t) a : ℝ)) ^ 2 -
+      (((L : ℝ) / 60) + lam5 * ((1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+        (readCount (S.window L t) a : ℝ))) ^ 2 =
+        lam5 ^ 2 * varWindow S (fun t => (readCount (S.window L t) a : ℝ)) := by
+    simpa only [varWindow] using hshift
+  unfold varNoisy
+  rw [expect_count_sq, expect_count]
+  calc (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+        (((L : ℝ) / 60) + lam5 * (readCount (S.window L t) a : ℝ)) ^ 2 +
+        (59 * (L : ℝ) / 3600 + 112 * (L : ℝ) * genomeFreq S a / 3600) -
+      (((L : ℝ) / 60) + lam5 * ((1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+        (readCount (S.window L t) a : ℝ))) ^ 2
+      = (59 * (L : ℝ) / 3600 + 112 * (L : ℝ) * genomeFreq S a / 3600) +
+          ((1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+            (((L : ℝ) / 60) + lam5 * (readCount (S.window L t) a : ℝ)) ^ 2 -
+          (((L : ℝ) / 60) + lam5 * ((1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+            (readCount (S.window L t) a : ℝ))) ^ 2) := by
+        ring
+    _ = (59 * (L : ℝ) / 3600 + 112 * (L : ℝ) * genomeFreq S a / 3600) +
+          lam5 ^ 2 * varWindow S (fun t => (readCount (S.window L t) a : ℝ)) := by
+        rw [hshiftw]
+
+/-! ## The summed identity and the variance dichotomy -/
+
+/-- The window variance as the mean squared deviation from its mean. -/
+theorem varWindow_eq_centered (S : DNAGenome) (F : Fin S.len → ℝ) :
+    varWindow S F = (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
+      (F t - (1 / (S.len : ℝ)) * ∑ t : Fin S.len, F t) ^ 2 := by
+  unfold varWindow
+  have hh : (S.len : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt S.len_pos)
+  have hexp_m : ∀ m : ℝ, (∑ x : Fin S.len, (F x - m) ^ 2) =
+      (∑ x, F x ^ 2) - 2 * m * (∑ x, F x) + (S.len : ℝ) * m ^ 2 := by
+    intro m
+    simp_rw [sub_sq]
+    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    have hlin : (∑ x : Fin S.len, 2 * F x * m) = 2 * m * (∑ x, F x) := by
+      calc (∑ x : Fin S.len, 2 * F x * m)
+          = ∑ x : Fin S.len, (2 * m) * F x := by
+            apply Finset.sum_congr rfl
+            intro x _; ring
+        _ = 2 * m * (∑ x, F x) := by rw [Finset.mul_sum]
+    rw [hlin]
+    simp [Finset.sum_const, nsmul_eq_mul]
+  rw [hexp_m]
+  field_simp; ring
+
+/-- The window variance is nonnegative. -/
+theorem varWindow_nonneg (S : DNAGenome) (F : Fin S.len → ℝ) :
+    0 ≤ varWindow S F := by
+  rw [varWindow_eq_centered]
+  apply mul_nonneg (by positivity)
+  exact Finset.sum_nonneg (fun t _ => sq_nonneg _)
+
+/-- The letter frequency is nonnegative. -/
+theorem genomeFreq_nonneg (S : DNAGenome) (a : DNA) : 0 ≤ genomeFreq S a := by
+  unfold genomeFreq
+  positivity
+
+/-- The mean window count of `a` is `L * p_a`. -/
+theorem mean_window_readCount (S : DNAGenome) (L : ℕ) (a : DNA) :
+    (1 / (S.len : ℝ)) * ∑ t : Fin S.len, (readCount (S.window L t) a : ℝ) =
+      (L : ℝ) * genomeFreq S a := by
+  have hsum : (∑ t : Fin S.len, (readCount (S.window L t) a : ℝ)) =
+      (L : ℝ) * (genomeCount S a : ℝ) := by
+    exact_mod_cast sum_window_readCount S L a
+  rw [hsum]
+  unfold genomeFreq
+  ring
+
+/-- `sum_a Var_t(C_a) = W_block(S)`. -/
+theorem sum_varWindow_eq_Wblock (S : DNAGenome) (L : ℕ) :
+    (∑ a : DNA, varWindow S (fun t => (readCount (S.window L t) a : ℝ))) =
+      Wblock S L := by
+  simp_rw [varWindow_eq_centered, mean_window_readCount, ← Finset.mul_sum]
+  have hW : Wblock S L = (1 / (S.len : ℝ)) * ∑ t : Fin S.len, ∑ a : DNA,
+      ((readCount (S.window L t) a : ℝ) - (L : ℝ) * genomeFreq S a) ^ 2 := by
+    unfold Wblock
+    ring
+  rw [hW]
+  congr 1
+  exact Finset.sum_comm
+
+/-- The four-letter sum of the noisy letter-count variances:
+`sum_a Var(X_a) = 29L/300 + (196/225) W_block(S)`. -/
+theorem sum_varNoisy_eq (S : DNAGenome) (L : ℕ) :
+    (∑ a : DNA, varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ))) =
+      29 * (L : ℝ) / 300 + lam5 ^ 2 * Wblock S L := by
+  simp_rw [varNoisy_eq]
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib]
+  have h1 : (∑ _a : DNA, (59 * (L : ℝ) / 3600 : ℝ)) = 4 * (59 * (L : ℝ) / 3600) := by
+    simp
+  have h2 : (∑ a : DNA, (112 * (L : ℝ) * genomeFreq S a / 3600 : ℝ)) =
+      (112 * (L : ℝ) / 3600) * ∑ a : DNA, genomeFreq S a := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro a _
+    ring
+  have h3 : (∑ a : DNA,
+        lam5 ^ 2 * varWindow S (fun t => (readCount (S.window L t) a : ℝ))) =
+      lam5 ^ 2 * Wblock S L := by
+    rw [← Finset.mul_sum, sum_varWindow_eq_Wblock]
+  rw [h1, h2, h3, genomeFreq_sum]
+  ring
+
+/-- **Lemma CV_cond of the repair note**: if `W_block(S) <= L/4` then every
+letter count has variance at most `955L/3600`, hence at most `27L/100`. -/
+theorem varNoisy_le_of_Wblock_le (S : DNAGenome) (L : ℕ) (a : DNA)
+    (hD : Wblock S L ≤ (L : ℝ) / 4) :
+    varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) ≤
+        955 * (L : ℝ) / 3600 ∧
+      varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) ≤
+        27 * (L : ℝ) / 100 := by
+  have hVarWin : varWindow S (fun t => (readCount (S.window L t) a : ℝ)) ≤ Wblock S L := by
+    rw [← sum_varWindow_eq_Wblock]
+    exact Finset.single_le_sum
+      (fun b _ => varWindow_nonneg S (fun t => (readCount (S.window L t) b : ℝ)))
+      (Finset.mem_univ a)
+  have hp : genomeFreq S a ≤ 1 := by
+    have h := Finset.single_le_sum (fun b _ => genomeFreq_nonneg S b) (Finset.mem_univ a)
+    rwa [genomeFreq_sum] at h
+  have hle : varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) ≤
+      59 * (L : ℝ) / 3600 + 112 * (L : ℝ) / 3600 + lam5 ^ 2 * ((L : ℝ) / 4) := by
+    rw [varNoisy_eq]
+    have h1 : 112 * (L : ℝ) * genomeFreq S a / 3600 ≤ 112 * (L : ℝ) * 1 / 3600 := by
+      gcongr
+    have h2 : lam5 ^ 2 * varWindow S (fun t => (readCount (S.window L t) a : ℝ)) ≤
+        lam5 ^ 2 * ((L : ℝ) / 4) := by
+      gcongr
+      linarith
+    linarith
+  have hconst : 59 * (L : ℝ) / 3600 + 112 * (L : ℝ) / 3600 + lam5 ^ 2 * ((L : ℝ) / 4) =
+      955 * (L : ℝ) / 3600 := by
+    rw [lam5_sq]
+    ring
+  constructor
+  · linarith
+  · have hnum : (955 : ℝ) / 3600 ≤ 27 / 100 := by norm_num
+    have hL : (0 : ℝ) ≤ L := Nat.cast_nonneg L
+    nlinarith
+
 end AssemblyP1.Noisy5BLGuardRandomRepair
