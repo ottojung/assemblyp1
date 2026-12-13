@@ -100,7 +100,7 @@ reads and `g`, never `h` or `B`).
 | (X5-2) | `N*(B,L,2^-u) >= B^4 u/(52500 L)` for `B > L` | composition3 §X5 item 2, via [bounded-defect-all-lengths-506.md](bounded-defect-all-lengths-506.md) §7 (audited); also guard-long (I1) |
 | (X5-3) | `N*(L,L,2^-u) >= 10^{-8} L(u + ln L)` | composition3 §X5 item 3, via [full-read-nstar-sharp-506.md](full-read-nstar-sharp-506.md) §0 (audited) |
 | (U-disp) | the dispatch ceiling `U` and `X1'`(3): if `B > L` then `U >= B` at `n >= (4/3) G N*/c_B` | composition3 §X1', §X5 (audited) |
-| (OB) | `S = A^m C^{m+1}` (`m >= L`) is primitive and in `C_506(L)` | [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) §2 (I-?) via its repair note Theorem OB (audited) |
+| (OB) | `S = A^m C^{m+1}` (`m >= L`) is primitive and in `C_506(L)` | [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) §2 (OB) via its repair note Theorem OB (audited) |
 | (R1) | `R1` at width `k` implies the `k`-mer spectrum has a unique rotation-class realization | [alignment-promise-check-506.md](alignment-promise-check-506.md) §1.1 (I-R1) (audited) |
 | (KL-CL) | cross-length `KL(q_S||q_g) >= 2 lambda^2/(h^2 m^2)` when compositions are not proportional, `>= 32 lambda^4/B^4` for proportional `k* = 2` | [nstar5-cross-length-separation-506.md](nstar5-cross-length-separation-506.md) §4-§5 (audited with the `k*` qualifications) |
 | (CONV) | the KL-to-Chernoff conversion needs `max_s f''(s) <= a kl`, not established; `C <= min(KL, KL')` | [regime-r2-promise-check-506.md](regime-r2-promise-check-506.md) §4, audit §3.3 (audited) |
@@ -356,7 +356,9 @@ and `p` equal, one has `Var_t^S(C_a) = Var_t^g(C_a)` for every `a`
 *Proof.* Exact window-count distributions at `L = 2`: for `S`, the counts
 of `A` are `2,1,0,1` (mean 1), variance `1/2`; for `g` they are
 `2,2,1,0,0,1,1,1` (mean 1), variance `1/2`; the `C` counts are the
-complements. Verifier. `[]`
+complements. Moreover the normalised pair spectra agree (Proposition
+B2), so `Dmax(S,g) = 0`: the failure is not caused by a large lag gap.
+Verifier. `[]`
 
 So the KEY-L conclusion "primitivity forces `E_a >= 1`" has no analogue
 at `m > L`: the integrality quantum can vanish, and with it the variance
