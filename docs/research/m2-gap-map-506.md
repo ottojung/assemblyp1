@@ -561,6 +561,35 @@ note is not re-audited. It proves, at `B = L` and `L >= 400`:
 None of this closes O4: `T_16 \ E_16`, `P \ E_16`, `U \ E_16` and the full
 `(P-sound)` for `B > L` remain open, so O4 stays **OPEN**.
 
+**Audited progress, not a closure (2026-12-13, circuit-likelihood
+packet).** The note
+[x10-circuit-likelihood-506.md](x10-circuit-likelihood-506.md) is
+independently audited in
+[x10-circuit-likelihood-audit-506.md](x10-circuit-likelihood-audit-506.md):
+**PASS with repairs R-1--R-7** (applied; the repaired note is not
+re-audited). At `B = L`, `L >= 400`, it proves:
+
+- `F_m subset T_16 \ E_16` for `m >= 182` (modulo the recorded
+  `REFL`/`C2odd`/`C3neq` readings): `F_m` is a family of
+  `Theta(L^3)` primitive rotation classes (four `C`'s, `A`-runs
+  `>= m-1`, `L = 11m`) sharing one order-`k` spectrum for every
+  `k <= m`, so `Phi_16 >= |F_m|` and `T_16 \ E_16` is nonempty;
+- `P \ E_16` and `U \ E_16` are nonempty, by the exact literal words
+  `S_P` (`L = 8800`) and `S_U` (`L = 2002`), so all three pieces of the
+  remainder display are witnessed nonempty as differences;
+- a method obstruction: no branch of the named circuit-list likelihood
+  family `CL` (read-dependent order, tensor-inversion `Dhat_k` with the
+  realised-order gate `C_B(k) L (ln2)(u+1)`, canonical explicit circuit
+  list, whole-read likelihood argmax, `O(nL)`) is `(P-complete)` on
+  `T_16` at gate `<= C N*` for any fixed `C`.
+
+This is not a general lower bound, and it proves no decoder: the note's
+`CL` is one named family, and read-guided circuit search, implicit
+circuit scoring, other graph estimators with another certificate and
+non-circuit-list statistics are outside it. `T_16 \ E_16`, `P \ E_16`,
+`U \ E_16` and the full `(P-sound)` for `B > L` remain open, so O4 stays
+**OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -600,6 +629,16 @@ and `T_16 cap E_16 \ E_15` is nonempty at `L = 400`, so the slice
 `T_16` piece, and the pieces still without a slice `(P-sound)` are exactly
 `T_16 \ E_16`, `P \ E_16` and `U \ E_16`. The note proves no new
 `(P-sound)` itself; O5 stays **OPEN**.
+
+**Audited progress, not a closure (2026-12-13, circuit-likelihood
+packet).** The circuit-likelihood note
+[x10-circuit-likelihood-506.md](x10-circuit-likelihood-506.md) and its
+audit [x10-circuit-likelihood-audit-506.md](x10-circuit-likelihood-audit-506.md)
+(PASS with repairs R-1--R-7) supply no new slice `(P-sound)`: their
+obstruction is a `(P-complete)`-side statement for the method family
+`CL` on `T_16`, and no decoder (hence no `(P-sound)`) is proved for
+`T_16 \ E_16`, `P \ E_16` or `U \ E_16`. The pieces still without a slice
+`(P-sound)` are unchanged and O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
