@@ -157,6 +157,10 @@ is another admissible `pi`, and the fixed point satisfies
 `max_w |theta(pi_t)_w - theta*_w| <= 1/(2h) = 1/22` and
 `1/100 <= max_G |mu(pi_t)_G - mu*_G| <= 1/(2h)`.
 
+This `L = 9` witness is an illustration below the `L >= 400` regime where
+the sup interface is used: `R2` is defined by the formula for every `L`,
+and the fixed-point phenomenon uses none of the `L >= 400` machinery.
+
 The competing fixed point is a probability weight vector on the same
 support; the verifier does not certify it as the `L`-spectrum of a word.
 That is not needed for the contraction claim on the weight region:
