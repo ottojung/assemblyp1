@@ -451,11 +451,9 @@ Status of the *promise* obligation first; the status under the old Definition 3.
 | `X7'` | `K <= h < K4` | `c_7 N*` | `O(nL)` | `h`-correct on `(D)+(A)-(E)`; verified form OPEN; general `H_7` OPEN | OPEN | REFUTED mod. R2 |
 | `X8'` | `6L/5 <= h < K` | `c_8 N*` | `O(nL)` | `h`-correct on `W_band`; verified form OPEN; residual OPEN | OPEN | REFUTED (`L >= 400`) |
 | `X9'` | `L < h < 6L/5` | `c_9 N*` | `O(nL)` | `h`-correct on subclasses; verified form OPEN; all of `R1` OPEN | OPEN | REFUTED mod. R2 |
-| `X10'` | `h = L` | `c_10 N*` | `O(nL)` | `h`-correct on subclasses; verified form OPEN† | OPEN | REFUTED |
+| `X10'` | `h = L` | `c_10 N*` | `O(nL)` | `H_R1` closed on the slice (audited) | `F12` composite promise-certified on `H_R1` | open remainder `(RES \ H_R1) u ((SUPERLIN \ COVER) \ (A_dag u H_R1)) u (NP1-home \ VC)` |
 
 "REFUTED mod. R2" means: Theorem 3.3' applies once a simple truth exists in the interval; the existence is a sketched union bound in [middle-band-certified-audit-506.md](middle-band-certified-audit-506.md) §3 (repair R2), not a full proof. "REFUTED" for `R0`/`R2`/`R4` is unconditional in that audit; the `R2` refutation is at `L >= 400`, where `W_band` is nonempty, which suffices to refute the universal statement.
-
-† The B=L dispatch rows rely on `full-read-dispatch-506.md` at `6ff8e42`, which is unaudited; see §6.4.
 
 ### 6.2 Yardstick-route status (not needed by Theorem 3.1'')
 
@@ -503,19 +501,7 @@ These rows update `(F1)`/`(F2)` of [composition2-promise-506.md](composition2-pr
 
 **`X9'` (near-full, `R1`).** `h`-correct **ON SUBCLASSES**: `(A)` with `Q <= 6` at `O_Q(L(t+b))` (`B=L`) / `O_Q(L^3 t)` (`B>L`) ([bounded-ambiguity-length-certificate-506.md](bounded-ambiguity-length-certificate-506.md), audited); separated `D >= 2k+5a_h` ([separated-length-certificate-506.md](separated-length-certificate-506.md), audited); `(C)` ([filtered-spectrum-506.md](filtered-spectrum-506.md), **unaudited**); degree-`r <= 3` unique marker in `3h < 4L` ([gap-elimination-markers-506.md](gap-elimination-markers-506.md), audited); candidate lists under partial rotation ambiguity ([partial-rotation-ambiguity-506.md](partial-rotation-ambiguity-506.md), audited). These are `O(L^3 t) <= c B^4 t/L` scales for `B > L`, so `c_9` exists on the union. The verified form is **OPEN**; no branch covers all of `R1` ([coverage-map-506.md](coverage-map-506.md) §4.2(c)); (P-sound) is **OPEN**. Under Definition 3.1: **REFUTED modulo R2**.
 
-**`X10'` (`h = L`).** `h`-correct **ON SUBCLASSES**:
-
-* the `O(nL)` `k`-mer decoder at `n = ceil(14000 L(t+ln L))`, `k = min(9,L)`, which decodes every primitive truth when `L <= 9` and every `k`-mer-rigid truth for any `L`, with `O(L)` words of space ([linear-time-full-read-decoder-506.md](linear-time-full-read-decoder-506.md) Theorem A, audited PASS `A1`-`A5` in [linear-time-full-read-decoder-audit-506.md](linear-time-full-read-decoder-audit-506.md) §0). Since `14000 <= 15000` and `N* >= 10^{-8}L(t+ln L)`, one may take `c_10 = 1.4 x 10^{12}`. Theorem B (audited PASS `B1`-`B2`) shows no fixed-width `k`-mer spectrum determines every primitive truth (`k = 9`, `L = 30`), an obstruction to that method only;
-* bounded rotation ambiguity ([bounded-rotation-ambiguity-506.md](bounded-rotation-ambiguity-506.md), audited, P5);
-* separated `D^2 >= 64Lb` ([separated-alignment-506.md](separated-alignment-506.md), audited, P7);
-* band separation and bounded ambiguity ([separated-length-certificate-506.md](separated-length-certificate-506.md), [bounded-ambiguity-length-certificate-506.md](bounded-ambiguity-length-certificate-506.md), audited, P9/P10);
-* `(C)` ([filtered-spectrum-506.md](filtered-spectrum-506.md), **unaudited**, P12);
-* the alignability split under `(H)` and the sum hypothesis at `O(nL)` (the `bldecode4` route, `(F3)`), not a certified branch;
-* the two-defect family in `O(nL log L)` (runtime misses), pair-class decoding conditional on a polynomial pair lister, and pinning for block words ([sparse-dense-audit-506.md](sparse-dense-audit-506.md) §2, [pair-class-decoder-506.md](pair-class-decoder-506.md) Theorem 6.1, [pinning-autocorrelation-506.md](pinning-autocorrelation-506.md) Theorem 3.3, all audited); these are supporting results, not `O(nL)` `X10'` branches.
-
-Every one of these is `h`-correct without an `O(nL)` certificate accepted by a fixed `VERIFY_u`, so the verified form is **OPEN** even on the listed subclasses. Several scales are `O(L(t+b))` at `B = L`, which is `<= c N*` only via `X5(4)` (`t+b <= 3(t+ln L)`). No `O(nL)` decoder is known for all primitive length-`L` words; the target at `B=L` is sharp, so the missing piece is an `O(nL)` algorithm at that scale, not a better sample scale. (P-sound) is **OPEN**. Under Definition 3.1: **REFUTED unconditionally** by the simple truth `A^{L-1}C`.
-
-† **UNAUDITED context for `X10'`:** `full-read-dispatch-506.md` on `research/506-s49-bldisp-20261211` at `6ff8e42` proposes a `B=L` dispatch with an R1 rigidity certificate and alignment coverage of `(H)` for `L >= 100`, claiming the exact covered class `{R1} ∪ {L >= 100, (H)}` and a promise-certified Euler branch. It is not audited; it is not counted in any status above, and its alignment branch is not (P-sound).
+**`X10'` (`h = L`).** `H_R1` closed on the slice (audited): the tag-12 `R1mult` Euler branch of [x10-decoder-506.md](x10-decoder-506.md) is `(P-complete)` on `H_R1` at `c_R1 = 3x10^12` and slice `(P-sound)` at `C0 = 3x10^12`, `O(nL)` on every input ([x10-decoder-506.md](x10-decoder-506.md) Theorems R12-C/R12-S/V12, independently audited PASS with repairs R-1 to R-4 at `2f7a4fd8`). `F12` composite promise-certified on `H_R1`: conditional on the independently audited strong guard `Theorem SG` (PASS with repairs R-1..R-6, `Theorem SG` unchanged), `out12 /\ Psi_U` is fully promise-certified on `H_R1` with `C0 <= 2^208` and `c <= 2^56`, `O(nL)` ([x10-decoder-506.md](x10-decoder-506.md) Theorem F12). Open remainder: `(RES \ H_R1) u ((SUPERLIN \ COVER) \ (A_dag u H_R1)) u (NP1-home \ VC)` ([x10-decoder-506.md](x10-decoder-506.md) Section 6.2). Under Definition 3.1: **REFUTED unconditionally** by `A^{L-1}C`.
 
 ## 7. The remaining open obligations
 
