@@ -98,11 +98,11 @@ versioned edition from a checkout, fetch the edition tag and set
 workflow sets this variable for versioned tag builds. The tag must point to
 the commit being built, and the PDF build checks that the manuscript inputs
 match that commit before running LaTeX. A tagged build uses that commit's
-committer timestamp as SOURCE_DATE_EPOCH and forces latexmk to typeset the
-PDF again. It skips automatically loaded latexmk configuration, so settings
-such as a local preview output directory cannot redirect the edition build.
-With the same TeX environment it reproduces the published bytes even if the
-checkout already contains a draft build.
+committer timestamp as SOURCE_DATE_EPOCH. It typesets the manuscript in a
+fresh directory using the same inputs as the standalone ZIP. It skips
+automatically loaded latexmk configuration and leaves existing preview
+auxiliary files in place. With the same TeX environment it reproduces the
+published bytes even if an interrupted draft build left incomplete files.
 
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.
 arXiv handles the bibliography with Biber directly from references.bib;

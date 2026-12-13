@@ -298,14 +298,19 @@ class ArchiveTests(unittest.TestCase):
         latexmk = profile / "bin/latexmk"
         latexmk.write_text(
             "#!/bin/sh\n"
+            'if [ "$1" = -norc ]; then\n'
+            '  test ! -e main.aux && test -s lean-proof-links.tex && test -s main.tex || exit 1\n'
+            'fi\n'
             'printf "%s: %s\\n" "${SOURCE_DATE_EPOCH-unset}" "$*" >> main.pdf\n'
+            'test "${TEST_FAIL_LATEXMK:-0}" = 0\n'
         )
         latexmk.chmod(0o755)
         pdf = self.paper / "main.pdf"
         links = self.paper / "lean-proof-links.tex"
 
-        def build(tag, epoch=None):
-            env = {**os.environ, "ASSEMBLYP1_PAPER_TAG": tag}
+        def build(tag, epoch=None, fail=False):
+            env = {**os.environ, "ASSEMBLYP1_PAPER_TAG": tag,
+                   "TEST_FAIL_LATEXMK": str(int(fail))}
             env.pop("SOURCE_DATE_EPOCH", None)
             if epoch is not None:
                 env["SOURCE_DATE_EPOCH"] = epoch
@@ -316,26 +321,39 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stderr)
         epoch = self.git("show", "-s", "--format=%ct", self.revision).strip()
         options = "-pdf -interaction=nonstopmode -halt-on-error main.tex"
-        tagged_build = f"{epoch}: {options} -norc -g -silent\n"
+        tagged_build = f"{epoch}: -norc {options} -silent\n"
         self.assertEqual(pdf.read_text(), tagged_build)
         frozen = links.read_bytes()
         self.assertIn(rb"\AssemblyPaperTag}{paper-v1.0.0}", frozen)
 
+        aux = self.paper / "main.aux"
+        aux.write_text(r"\newlabel{interrupted-build}{{1}{")
+        pdf.write_text("Existing preview PDF")
+        links.write_text("Existing preview links")
+        failed = build("paper-v1.0.0", fail=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertEqual(pdf.read_text(), "Existing preview PDF")
+        self.assertEqual(links.read_text(), "Existing preview links")
+        self.assertFalse(list(self.paper.glob(".tagged-build.*")))
+
         repeated = build("paper-v1.0.0", epoch="1")
         self.assertEqual(repeated.returncode, 0, repeated.stderr)
-        self.assertEqual(pdf.read_text(), tagged_build * 2)
+        self.assertEqual(pdf.read_text(), tagged_build)
+        self.assertEqual(links.read_bytes(), frozen)
+        self.assertEqual(aux.read_text(), r"\newlabel{interrupted-build}{{1}{")
+        self.assertFalse(list(self.paper.glob(".tagged-build.*")))
 
         with (self.paper / "main.tex").open("a") as draft:
             draft.write("% Local manuscript draft\n")
         rejected = build("paper-v1.0.0")
         self.assertNotEqual(rejected.returncode, 0)
         self.assertIn("Uncommitted manuscript input: main.tex", rejected.stderr)
-        self.assertEqual(pdf.read_text(), tagged_build * 2)
+        self.assertEqual(pdf.read_text(), tagged_build)
         self.assertEqual(links.read_bytes(), frozen)
 
         preview = build("", epoch="1")
         self.assertEqual(preview.returncode, 0, preview.stderr)
-        self.assertEqual(pdf.read_text(), tagged_build * 2 + f"1: {options} -silent\n")
+        self.assertEqual(pdf.read_text(), tagged_build + f"1: {options} -silent\n")
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
         self.assertFalse((self.paper / "assemblyp1-arxiv-source.zip").exists())
 

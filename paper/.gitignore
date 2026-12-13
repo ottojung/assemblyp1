@@ -13,6 +13,7 @@
 *.pdf
 .guix-profile
 .guix-profile*
+.tagged-build.*/
 *.bbl-SAVE-ERROR
 
 build-identity.tex
