@@ -198,8 +198,10 @@ proved here** and is left as a conjecture.
   `h >= 2L` witness: `S = A^18 C^18`, `h = 36 = 2L`, `L = 18`, gives
   `Var(C_A) = 163/6` and `Var(X_A) = 130897/5400 > 243/50 = 0.27 L` (audit
   verifier `[A]`; block27 alone is `h = 27 < 2L` and does not refute part 4).
-  (Lemma 3.1 as stated has no primitivity hypothesis.) This is the upstream
-  `(I-VAR)` input. The proof of guard2
+  Part 2's lower bound is also false as stated: `S = (ACGT)^2`, `h = 8 = 2L`,
+  `L = 4`, gives `Var(X_A) - 19L/400 = -28/300 < (7/90)L/h` (audit verifier
+  `[A]`). (Lemma 3.1 as stated has no primitivity hypothesis.) This is the
+  upstream `(I-VAR)` input. The proof of guard2
   Proposition 3.2 also uses Lemma 3.1(2)'s lower bound, which is false at
   least for non-primitive balanced periodic words; its statement is **not**
   re-assessed here.
@@ -244,6 +246,7 @@ proved here** and is left as a conjecture.
 [ok] [A] (196/225) Var(C_A) = 6664/675
 [ok] [A] 6664/675 > 243/50 = (27/100) 18, so Var(X_A) > (27/100) L
 [ok] [A] S=A^18 C^18, h=36=2L: Var(C_A)=163/6, Var(X_A)=130897/5400 > 243/50
+[ok] [A] S=(ACGT)^2, h=8=2L, L=4: Var(X_A)-19L/400 = -28/300 < (7/90)L/h
 [ok] [B] S = A^13 C^14 is primitive
 [ok] [B] h = 27 satisfies L = 18 <= h and L < h < 2L
 [ok] [B] own-length 18-spectrum fibre of S is one rotation class, so S in C_506(18)

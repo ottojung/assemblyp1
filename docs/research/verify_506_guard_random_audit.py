@@ -148,6 +148,11 @@ def main():
     vxt = var_x(T, 18, 0)
     ok(vct == F(163, 6) and vxt == F(130897, 5400) > F(243, 50),
        "[A] S=A^18 C^18, h=36=2L: Var(C_A)=163/6, Var(X_A)=130897/5400 > 243/50")
+    # guard2 Lemma 3.1(2)'s lower bound fails for the non-primitive (ACGT)^2
+    T2 = [0, 1, 2, 3] * 2
+    vx2 = var_x(T2, 4, 0)
+    ok(vx2 == F(29, 300) and vx2 - F(19, 100) < F(7, 90) * F(4, 8),
+       "[A] S=(ACGT)^2, h=8=2L, L=4: Var(X_A)-19L/400 = -28/300 < (7/90)L/h")
 
     # [B] Scope: the instance lies in the merged note's class C_506(18).
     ok(primitive(S), "[B] S = A^13 C^14 is primitive")

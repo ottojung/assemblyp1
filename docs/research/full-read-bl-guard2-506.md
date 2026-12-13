@@ -366,7 +366,9 @@ the completeness exponent does not scale with `u` (N1).
 > uniform `L`-subset. Part 1: `S = A^13 C^14`, `h = 27`, `L = 18`, `a = A` gives
 > `Var(C_A) = 34/3` (hypergeometric `14/9`). Part 4 at `h >= 2L`: `S = A^18 C^18`,
 > `h = 36`, `L = 18` gives `Var(C_A) = 163/6` and `Var(X_A) = 130897/5400 >
-> 243/50 = (27/100)18`. Kernel-checked for the variance lower bound in
+> 243/50 = (27/100)18`. Part 2's lower bound is also false as stated:
+> `S = (ACGT)^2`, `h = 8 = 2L`, `L = 4` gives
+> `Var(X_A) - 19L/400 = -28/300 < (7/90)L/h`. Kernel-checked for the variance lower bound in
 > `AssemblyP1.Noisy5BLGuardRandom` (part 1 instance); see
 > [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md).
 
