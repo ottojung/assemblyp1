@@ -174,8 +174,17 @@ def block_c():
     sd_ratio = Fraction(4 * h * B * B, a * n)
     check(sd_ratio > 1, "C: sd lower bound exceeds Delta")
     check(sd_ratio < 1000 ** 2, "C: sd lower bound does not reach 1000 Delta")
+    # with the conservative perturbation factor 1/4 the bound is still
+    # above Delta and still far below 1000 Delta
+    check(sd_ratio > 4, "C: sd > Delta with the 1/4 factor")
+    check(sd_ratio < 4 * 1000 ** 2, "C: sd < 1000 Delta with the 1/4 factor")
     # sqrt(6.2) ~ 2.5: the exact square is between 6 and 7
     check(Fraction(6) < sd_ratio < Fraction(7), "C: sd ratio ~ 2.5")
+    # the diagonal perturbation is small: 3 h q < D_min = (19/20)^L
+    check(3 * h * q < Fraction(19 ** L, 20 ** L),
+          "C: hq/D_min < 1/3")
+    # A_GG >= 1-p0 and A_GG <= a are contradictory
+    check(a < 1 - p0, "C: 1-p0 > a, so the two diagonal bounds conflict")
     # Chebyshev at sd = Delta/2 gives failure 1/4, not 1/8
     check(Fraction(1, 4) > Fraction(1, 8), "C: Chebyshev eta gap")
     # for eta = 1/8, sd <= Delta sqrt(eta) needs 36/eta = 288, not 144
@@ -216,18 +225,31 @@ def block_d():
                     prob *= Fraction(19, 20) if Y[p] == w[p] else Fraction(1, 60)
                 total += prob
             check(total == 1, f"D: normalisation L={L}")
-    # a 3-window component of diameter 2: distances 1,1,2
-    M = [[Fraction(1), Fraction(1, 57), Fraction(1, 57)],
-         [Fraction(1, 57), Fraction(1), Fraction(1, 57 ** 2)],
-         [Fraction(1, 57), Fraction(1, 57 ** 2), Fraction(1)]]
-    Mi, det = inv3(M)
-    check(max(sum(abs(x) for x in row) for row in Mi) < 2,
-          "D: ||M^-1||_inf < 2")
-    check(sum(abs(sum(Mi[r][c] for r in range(3))) for c in range(3)) < 6,
-          "D: |1^T M^-1|_1 < 6")
-    check(57 ** 6 % det.denominator == 0, "D: det denominator divides 57^6")
-    denoms = [x.denominator for row in Mi for x in row]
-    check(max(denoms) < 10 ** 9, "D: inverse denominators are constant")
+    # all diameter-2 triples: distances in {1,2} satisfying the triangle
+    # inequality; enumerate and take the exact maxima.
+    best_inf = Fraction(0)
+    best_l1 = Fraction(0)
+    for d12 in (1, 2):
+        for d13 in (1, 2):
+            for d23 in (1, 2):
+                if d12 > d13 + d23 or d13 > d12 + d23 or d23 > d12 + d13:
+                    continue
+                M = [[Fraction(1), Fraction(1, 57 ** d12), Fraction(1, 57 ** d13)],
+                     [Fraction(1, 57 ** d12), Fraction(1), Fraction(1, 57 ** d23)],
+                     [Fraction(1, 57 ** d13), Fraction(1, 57 ** d23), Fraction(1)]]
+                Mi, det = inv3(M)
+                check(57 ** 6 % det.denominator == 0,
+                      f"D: det denominator divides 57^6 {d12}{d13}{d23}")
+                check(max(x.denominator for row in Mi for x in row) < 10 ** 9,
+                      f"D: inverse denominators constant {d12}{d13}{d23}")
+                best_inf = max(best_inf,
+                               max(sum(abs(x) for x in row) for row in Mi))
+                best_l1 = max(best_l1,
+                              sum(abs(sum(Mi[r][c] for r in range(3)))
+                                  for c in range(3)))
+    check(best_inf == Fraction(29, 28), "D: max ||M^-1||_inf = 29/28 < 2")
+    check(best_inf < 2, "D: ||M^-1||_inf < 2")
+    check(best_l1 < 6, "D: |1^T M^-1|_1 < 6")
     # Kguard cross term: 20 Kguard (1/57)^tau < 1
     L = 400
     tau, _, _ = r2_constants(L)
@@ -302,6 +324,10 @@ def block_e():
     check(all(hamming(x, y) <= 2 for x in family for y in family),
           "E: 16-word family has diameter 2")
     check(16 <= 6 * L + 1, "E: 16 <= 6L+1 at L=400")
+    # the corrected case count for L >= 3
+    for L in range(3, 100):
+        check(16 <= 6 * L + 1, f"E: single 2-set count L={L}")
+        check(3 * L + 1 <= 6 * L + 1, f"E: star count L={L}")
 
 
 def main():
