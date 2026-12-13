@@ -143,6 +143,14 @@ H_inv = (H_10 cap {k* <= 15}) cap {the 14 -> 15 successor map is forced}.
   follows `f`, and it has period `L` because `S` is primitive; it visits
   every element of `V`. Hence `f` is a single `L`-cycle, i.e.
   `H_inv` holds. The reverse inclusion is the definition. `[]`
+* **Update (2026-12-13, later packet).** The relation above is now
+  kernel-checked at this scope in `AssemblyP1/X10K14Inversion.lean`:
+  `HInv_iff : HInv ↔ H10 ∧ WindowsDistinct 15 ∧ Forced` (no `15 <= L`
+  hypothesis) and `HInv_iff_kStar : 15 <= L -> HInv ↔ H10 ∧ kStar <= 15 ∧
+  Forced`, with the single-cycle clause automatic (`forced_singleCycle`).
+  The independent review is
+  [lean-506-k14-sample-audit-506.md](lean-506-k14-sample-audit-506.md).
+  The original marking is kept for history.
 * The `15`-windows being pairwise distinct is *not* the extra condition:
   `0^15 1` has distinct `15`-windows and fails forcedness. What
   distinctness gives is the converse implication `distinct -> forced`
