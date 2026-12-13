@@ -1,0 +1,646 @@
+# M2 gap map at exactly 5% noise: the open leaves of the promise composition (#506, milestone 2)
+
+Status: **research reconciliation note, no new mathematics**, session 50,
+2026-12-13, branch `research/506-s50-gapmap-20261213`, based on
+`origin/optimal-noisy` at `59dd9363` (which includes merge 132). It maps what
+is still open for milestone 2 at exactly `epsilon = 1/20`, using the scope
+lock of [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md),
+the top-level composition [composition3-promise-506.md](composition3-promise-506.md)
+with [composition3-audit-506.md](composition3-audit-506.md), and the
+transitive citation closure of those two notes. It proves no new estimator,
+no lower bound and no milestone completion, and it is not Lean. Where two
+merged notes disagree, Section 4 records the disagreement and the
+correction I propose; no other note is edited.
+
+Controlling plan and scope lock:
+[joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue
+#506; milestone 2: exactly `epsilon = 1/20` symmetric substitution; primitive
+circular singleton own-length `L`-spectrum fibre truths of unknown length
+`h >= L >= 2`; branching allowed; `n` iid uniform-start oriented reads of
+common length `L`; the estimator gets neither `h` nor `B`; target
+`N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`;
+worst-case word-RAM `O(nL)` for `n >= 1`, including preprocessing and
+output).
+
+Companion mechanical check:
+[`verify_506_m2_gap_map.py`](verify_506_m2_gap_map.py) (standard library
+only). It checks that every note and section cited here exists, that every
+quoted status string occurs verbatim in the cited note and section, and that
+every label in the tree is one of the six labels and is supported by the
+quoted status of its settling entry. It does not check the mathematics of the
+cited notes.
+
+## 0. Conventions and how to read the labels
+
+`C_506 = C_506(L)` is the truth class of the scope lock: primitive circular
+DNA words `S` of length `h = |S| >= L` whose own-length `L`-spectrum fibre is
+a singleton. `N*(B,L,delta)` is the minimax requirement with a comparator
+that knows `B` but not `h` (composition3 §1.2). The labels are exactly:
+
+* **PROVED-AUDITED** -- a complete argument exists at the stated scope and an
+  independent audit records a PASS (possibly with repairs, which are applied).
+* **PROVED-UNAUDITED** -- a complete argument exists at the stated scope but
+  there is no independent audit of it.
+* **CONDITIONAL** -- the statement is a theorem only under a named
+  hypothesis that is not supplied; the hypothesis is named on the node.
+* **OPEN** -- no proof at the stated scope.
+* **REFUTED** -- the named statement is false, with the refutation cited.
+
+A node is not a branch until it has an entry in §2.1. The label always
+describes the *newest audited statement* I could find, not the first note
+that stated the item. The `old Definition 3.1` column of composition3 is
+historical: Theorem 3.3' shows that interface is unsatisfiable in every
+regime, so its REFUTED entries are not M2 statuses and appear here only as
+method obstructions.
+
+The symbols `R1` and `R2` are overloaded (Section 4, item 9): `R1` is both
+the `X9'` regime `{L < h < 6L/5}` and the word class `H_R1` of the
+full-read decoder (`R1mult` is a third, related use), while `R2` is both
+the middle-band regime and a repair label of middle-band-certified-audit.
+Every occurrence below is qualified.
+
+## 1. The top-level statement M2 needs
+
+M2 needs the following statement `T` (composition3 §1.3, the conclusion of
+Theorem 3.1''): there are an absolute constant `C` and one randomized
+length-blind estimator `A` -- it receives `n`, `L`, `delta` and the reads
+`Y_1..Y_n`, never `h` or `B` -- such that for every `L >= 2`, every
+`B >= L`, every `0 < delta <= 1/8`, every truth `S in C_506(L)` with
+`|S| <= B`, and every `n >= C N*(B,L,delta)`,
+
+```
+Pr[ A(Y_1,...,Y_n) is not a rotation of S ] <= delta,
+```
+
+and `A` uses at most `O(nL)` word-RAM operations in the worst case on every
+input (`n >= 1`; `O(nL+L)` at `n = 0`), with words of `Theta(log(nL+2))`
+bits, including preprocessing, guards, confidence decoding and writing the
+output. Equivalently `N_A(A,B,L,delta) <= C N*(B,L,delta)` uniformly, where
+`N_A` is the least `n` at which the length-blind `A` with its runtime budget
+achieves supremum error `<= delta`. M2 is the discovery plus independent
+audit of such an `A`; `T` is its analytical core and the runtime clause is
+part of `T`. `T` is **CONDITIONAL** on the five branch obligations
+`X6'`-`X10'` being promise-certified on their full home classes
+(Theorem 3.1''); `X6'` is now proved, and the newer shared-verifier
+composition states the remaining condition as `X7'`-`X10'` plus the named
+`R2` and near-periodic bands, with an explicit absolute constant (E02).
+
+## 2. Dependency tree
+
+Each node carries exactly one label and the entry `(E..)` that settles it.
+Indentation is the dependency: a child is a component, refinement or
+obstruction of its parent.
+
+- M2 target `T` (on `X6'`-`X10'` promise certification) [CONDITIONAL] (E01)
+  - `T` under the shared `VERIFY_u` composition (on `X7'`-`X10'`, the `R2` band, the near-periodic bands) [CONDITIONAL] (E02)
+  - `VERIFY_u`, the shared certificate verifier [PROVED-AUDITED] (E26)
+  - `X1'` dispatch at the integer exponent [PROVED-AUDITED] (E03)
+  - `X2'` confidence conversion and `N*` stability [PROVED-AUDITED] (E04)
+  - `X3'` promise selector [PROVED-AUDITED] (E05)
+  - `X4` regime partition [PROVED-AUDITED] (E06)
+  - `X5(1,4)` monotonicity and `B = L` conversion [PROVED-AUDITED] (E07)
+  - `X5(5)` uniform `B > L` upper bound [OPEN] (E08)
+  - `X6'` dense branch `R4` [PROVED-AUDITED] (E09)
+  - `X7'` dense-intermediate branch `R3` [OPEN] (E10)
+    - `X7'` on the `(D)+(A)-(E)` subclass [PROVED-AUDITED] (E11)
+    - `X7'` at `Q = 2`: `(P-sound)` [PROVED-AUDITED] (E12)
+    - `X7'` at `Q = 2`: `(P-complete)` and promise certification on `H7^2` [PROVED-AUDITED] (E28)
+  - `X8'` middle-band branch `R2` [OPEN] (E13)
+    - `X8'` on `W_band` [PROVED-AUDITED] (E14)
+    - `X8'` on `H_gamma3` (composed selector) [PROVED-AUDITED] (E15)
+  - `X9'` near-full branch `R1` [OPEN] (E16)
+    - `X9'` `(P-complete)` on `W_R1` [PROVED-AUDITED] (E17)
+  - `X10'` full-read branch `R0` [OPEN] (E18)
+    - `X10'` `H_R1` slice branch [PROVED-AUDITED] (E19)
+      - `X10'` `H_R1` slice `(P-sound)` [PROVED-AUDITED] (E29)
+    - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
+    - `X10'` `Psi_U` guard route [REFUTED] (E21)
+    - `X10'` decoder remainder [OPEN] (E22)
+      - `E_15` Euler branch [PROVED-AUDITED] (E25)
+        - `(H_conn)` connectivity hypothesis [PROVED-AUDITED] (E24)
+    - `X10'` slice `(P-sound)` at `B = L` [OPEN] (E23)
+  - shared `(P-sound)` certificate self-check [OPEN] (E27)
+
+### 2.1 Settling entries
+
+Format: `NOTE`/`AUDIT` are a markdown link followed by ` §` and a section
+heading of that note (`Status` means the status block before the first
+section); `STATUS`/`AUDIT-STATUS` are exact substrings copied from the cited
+section, with markdown line wrapping treated as a single space.
+
+```
+ENTRY E01
+NODE: M2 target T (on X6'-X10' promise certification)
+LABEL: CONDITIONAL
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §5.2 Remark 3.3''
+STATUS: <<promise-soundness is only a conditional guarantee>>
+
+ENTRY E02
+NODE: T under the shared VERIFY_u composition (on X7'-X10', R2 band, near-periodic bands)
+LABEL: CONDITIONAL
+NOTE: [shared-verify-composition-506.md](shared-verify-composition-506.md) §0. Verdicts
+STATUS: <<**CONDITIONAL** on `X7'`-`X10'`, the `R2` band below the audited tiers, and the near-periodic marginal band and total `>= 2` (Theorem 4.6); none is claimed>>
+
+ENTRY E03
+NODE: X1' dispatch
+LABEL: PROVED-AUDITED
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §X1'. Dispatch at the integer exponent
+STATUS: <<**Status: PROVED** (arithmetic).>>
+AUDIT: [coverage-selector-audit-506.md](coverage-selector-audit-506.md) §0. Summary of verdicts
+AUDIT-STATUS: <<**PASS with stated repairs** (core `U<L => B=L` is sound; claim 1 is overbroad for the dense branches)>>
+
+ENTRY E04
+NODE: X2' confidence conversion
+LABEL: PROVED-AUDITED
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §X2'. Confidence conversion, union bound and `N*` stability
+STATUS: <<**Status: PROVED** (elementary;>>
+AUDIT: [composition-audit-506.md](composition-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with stated repairs** (integer-exponent dispatch; full-read gate; minor citations)>>
+
+ENTRY E05
+NODE: X3' promise selector
+LABEL: PROVED-AUDITED
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §X3'. Promise selector
+STATUS: <<**Status: PROVED** from Definition P and Definition V.>>
+AUDIT: [composition3-audit-506.md](composition3-audit-506.md) §2.3 Proof steps
+AUDIT-STATUS: <<I found no gap in these steps. **PASS.**>>
+
+ENTRY E06
+NODE: X4 regime partition
+LABEL: PROVED-AUDITED
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §X4. Regime partition
+STATUS: <<**Status: PROVED.**>>
+AUDIT: [coverage-selector-audit-506.md](coverage-selector-audit-506.md) §0. Summary of verdicts
+AUDIT-STATUS: <<Regime boundaries (`5h<6L`, `6L/5<=h<K`, `K`, `64K`) | **PASS**>>
+
+ENTRY E07
+NODE: X5(1,4) monotonicity and B=L conversion
+LABEL: PROVED-AUDITED
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §X5. Yardstick `N*`
+STATUS: <<**Status: PROVED for items 1-4 as stated:**>>
+AUDIT: [composition-audit-506.md](composition-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with stated repairs** (integer-exponent dispatch; full-read gate; minor citations)>>
+
+ENTRY E08
+NODE: X5(5) uniform B>L upper bound
+LABEL: OPEN
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §X5. Yardstick `N*`
+STATUS: <<The uniform-in-`L` upper bound `N*(B,L,delta) <= C B^4 t/L` for `B > L` (item 5) is **OPEN**>>
+
+ENTRY E09
+NODE: X6' dense branch R4
+LABEL: PROVED-AUDITED
+NOTE: [dense-long-read-sound-506.md](dense-long-read-sound-506.md) §0. Verdicts
+STATUS: <<**PROVED here** (Theorems 5.1, 6.1), conditional on the audited `#550`/`#551`/`#553` imports>>
+AUDIT: [dense-long-read-sound-audit-506.md](dense-long-read-sound-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with repairs** (mesh exponent, `N* >= 1`, `B = L` case, verifier representation)>>
+
+ENTRY E10
+NODE: X7' dense-intermediate branch R3
+LABEL: OPEN
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
+STATUS: <<general `H_7` is **OPEN**>>
+
+ENTRY E11
+NODE: X7' on the (D)+(A)-(E) subclass
+LABEL: PROVED-AUDITED
+NOTE: [monotone-lap-certificate-506.md](monotone-lap-certificate-506.md) §Status
+STATUS: <<**independently audited analytical result**>>
+AUDIT: [coverage-selector-audit-506.md](coverage-selector-audit-506.md) §2. Coverage-map rows
+AUDIT-STATUS: <<PASS (evidence label repaired, §2.1)>>
+
+ENTRY E12
+NODE: X7' at Q=2, (P-sound)
+LABEL: PROVED-AUDITED
+NOTE: [long-read-soundness-506.md](long-read-soundness-506.md) §0. Verdicts
+STATUS: <<**PROVED here** (Sec. 5): (P-sound) for every truth at `Q = 2`>>
+AUDIT: [long-read-soundness-audit-506.md](long-read-soundness-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS**: every numeral recomputes exactly>>
+
+ENTRY E28
+NODE: X7' at Q=2, (P-complete) and promise certification on H7^2
+LABEL: PROVED-AUDITED
+NOTE: [x9-word-soundness-506.md](x9-word-soundness-506.md) §0. Verdicts
+STATUS: <<**PROVED here** (Sec. 5): with `C_Q(2) = 626502316 < G = 10^9`>>
+AUDIT: [x9-word-soundness-audit-506.md](x9-word-soundness-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<with the audited (P-sound) the branch is promise-certified on `H7^2`>>
+
+ENTRY E13
+NODE: X8' middle-band branch R2
+LABEL: OPEN
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
+STATUS: <<The verified form is **OPEN**; the residual `R = {not WinSep, not (C), not (A)}` is **OPEN**; (P-sound) is **OPEN**>>
+
+ENTRY E14
+NODE: X8' on W_band
+LABEL: PROVED-AUDITED
+NOTE: [middle-band3-audit-506.md](middle-band3-audit-506.md) §Summary of verdicts
+STATUS: <<(O0) main theorem: two-pass clustering, `m <= n/U`, `O(nL)` work, error `2^-t` on `WinSep` | PASS with stated repairs>>
+
+ENTRY E15
+NODE: X8' on H_gamma3 (composed selector)
+LABEL: PROVED-AUDITED
+NOTE: [shared-verify-composition-506.md](shared-verify-composition-506.md) §0. Verdicts
+STATUS: <<**PROVED with `C = 2 x 10^15`** (Theorem 4.4) on `R4 u W_R1 u H_gamma3`, and `C_BL = 3 x 10^14` on `H_V u H_ACAG^bal` at `B = L` (Corollary 4.5)>>
+AUDIT: [shared-verify-composition-audit-506.md](shared-verify-composition-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with minor caveats**: every constant recomputes>>
+
+ENTRY E16
+NODE: X9' near-full branch R1
+LABEL: OPEN
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
+STATUS: <<The verified form is **OPEN**; no branch covers all of `R1`>>
+
+ENTRY E17
+NODE: X9' (P-complete) on W_R1
+LABEL: PROVED-AUDITED
+NOTE: [regime-r1-cover-audit-506.md](regime-r1-cover-audit-506.md) §0. Verdicts
+STATUS: <<**PASS with stated repairs** (same amplification repair; state the `VERIFY_u` interface)>>
+
+ENTRY E18
+NODE: X10' full-read branch R0
+LABEL: OPEN
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
+STATUS: <<after the `H_R1` branch above, that decoder half is open exactly on the remainder>>
+
+ENTRY E19
+NODE: X10' H_R1 slice branch
+LABEL: PROVED-AUDITED
+NOTE: [x10-decoder-506.md](x10-decoder-506.md) §0. Result
+STATUS: <<**Theorem R12-C (proved here modulo imports; `P-complete` on `H_R1`).**>>
+AUDIT: [x10-decoder-audit-506.md](x10-decoder-audit-506.md) §0. Verdict table
+AUDIT-STATUS: <<uniform in `B >= L`, `delta` | **PASS**>>
+
+ENTRY E29
+NODE: X10' H_R1 slice (P-sound)
+LABEL: PROVED-AUDITED
+NOTE: [x10-decoder-506.md](x10-decoder-506.md) §0. Result
+STATUS: <<**Theorem R12-S (proved here modulo imports; slice `(P-sound)`).**>>
+AUDIT: [x10-decoder-audit-506.md](x10-decoder-audit-506.md) §0. Verdict table
+AUDIT-STATUS: <<including outside `H_R1`; exact search for a wrongly accepted certificate | **PASS**>>
+
+ENTRY E20
+NODE: X10' guard half for |S|>L (Psi_long)
+LABEL: PROVED-AUDITED
+NOTE: [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) §0. Result
+STATUS: <<**Corollary SG-ALL (proved here from SG-LONG + imported SG-2L).**>>
+AUDIT: [full-read-bl-guard-long-audit-506.md](full-read-bl-guard-long-audit-506.md) §Status
+AUDIT-STATUS: <<Overall verdict: PASS with repairs (R-1, R-2, R-3 and the verifier items V-1, V-2); no FAIL>>
+
+ENTRY E21
+NODE: X10' Psi_U guard route
+LABEL: REFUTED
+NOTE: [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md) §0. Verdict
+STATUS: <<the note's `C_506` version is refuted too>>
+
+ENTRY E22
+NODE: X10' decoder remainder
+LABEL: OPEN
+NOTE: [x10-decoder-506.md](x10-decoder-506.md) §7. What remains of `X10'`, exactly
+STATUS: <<After Sections 4-6, `X10'` (both clauses on the full `H_10`) is open with the following exact remaining content at `L>=400`.>>
+
+ENTRY E23
+NODE: X10' slice (P-sound) at B=L
+LABEL: OPEN
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
+STATUS: <<(P-sound) is **OPEN** on the slice `B = L`>>
+
+ENTRY E24
+NODE: (H_conn) connectivity hypothesis
+LABEL: PROVED-AUDITED
+NOTE: [x10-euler-conn2-506.md](x10-euler-conn2-506.md) §Status
+STATUS: <<the connectivity form of `(H_conn)` is proved here (Theorem C, Section 4)>>
+AUDIT: [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md) §0. Verdict summary
+AUDIT-STATUS: <<**PASS with minor textual repair.**>>
+
+ENTRY E25
+NODE: E_15 Euler branch
+LABEL: PROVED-AUDITED
+NOTE: [x10-euler-506.md](x10-euler-506.md) §Status
+STATUS: <<Theorem U (primitive form) and Theorem E are proved here modulo the recorded imports of Section 1 and the recorded `REFL` reading>>
+AUDIT: [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md) §0. Verdict summary
+AUDIT-STATUS: <<**PASS with minor textual repair.**>>
+
+ENTRY E26
+NODE: VERIFY_u shared certificate verifier
+LABEL: PROVED-AUDITED
+NOTE: [shared-verify-composition-506.md](shared-verify-composition-506.md) §0. Verdicts
+STATUS: <<**PROVED here** (Theorem 2.2, from the audited per-tag work bounds)>>
+AUDIT: [shared-verify-composition-audit-506.md](shared-verify-composition-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS**: the ten tag checks and the `(g,c)` core are each `O(nL)` under the shared envelope>>
+
+ENTRY E27
+NODE: shared (P-sound) certificate self-check
+LABEL: OPEN
+NOTE: [composition3-promise-506.md](composition3-promise-506.md) §5.2 Remark 3.3''
+STATUS: <<(P-sound) is open for every branch (§6)>>
+```
+
+## 3. Open leaves
+
+Each leaf is a node labelled OPEN (or CONDITIONAL) in §2, except O6,
+which is closed (E24 is PROVED-AUDITED). "Ruled out" lists
+method-class obstructions only: a failed route is not a lower bound, and no
+general word-RAM lower bound is known or claimed for any leaf.
+
+### O1. `X7'` on the general dense-intermediate regime `R3` (E10)
+
+**Statement.** For every `L >= 2` and `S in H_7 = {S in C_506 : K <= |S| < K4}`
+(with `B >= |S|`), an `O(nL)` length-blind branch `out_7` with a certificate
+accepted by a fixed `VERIFY_u`, `(P-complete)` at `N_7(B,L,u) <= c_7 N*(B,L,2^-u)`
+and `(P-sound)` at `C_{0,7} N*(B,L,2^-u)` for every truth `|S| <= B`.
+
+**Slice.** `R3 = {K <= h < K4}`, all `B >= h`; the source proofs are for
+`L >= 400`.
+
+**Already ruled out.** The monotone-lap certificate is `h`-correct only on
+`(D)+(A)-(E)` (E11). At `Q = 2` the branch is promise-certified on `H7^2`
+(E12, E28), but `Q >= 3` exceeds the `G`-envelope on the displayed sufficient
+condition (long-read-soundness §0). No correct general branch is known, and
+under the old Definition 3.1 interface the regime is refuted modulo the
+`R2` existence repair (composition3 §6.1).
+
+**Closes M2 if proved?** It closes one of the four remaining branch
+obligations; alone it does not close M2. If O1-O4 are all proved with both
+halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
+only their `(P-complete)` halves and O5 follows from O7.
+
+### O2. `X8'` on the residual middle band `R2_open` (E13)
+
+**Statement.** The same promise-certified-branch statement on
+`R2 = {6L/5 <= h < K}` outside the audited positives, i.e. on
+`R2_open = R2 \ (W_band u H_gamma3)`, with `(P-complete)`, `(P-sound)` and a
+certificate.
+
+**Slice.** `R2`, `L >= 400` (the `W_band` proof needs `L >= 400`).
+
+**Already ruled out.** `W_band` is `h`-correct (E14) and `H_gamma3` is
+covered by the composed selector (E15). The score self-check of
+Proposition 5.4 fails as an interface (composition3 §5.2 and §6.3 `(F4)`).
+On the residual band the fixed-point contraction is refuted and its `N*`
+comparison FAILS (r2-mass-fp-audit §3.2); the mass interface fails for every
+constant cap (r2-budget-506.md); two non-search interfaces miss the target
+(r2-route2-506.md); and the finite `Clust` obstruction is not an obstruction
+(r2-residual-band-audit-506.md). Under Definition 3.1 the regime is
+refuted at `L >= 400` (composition3 §6.1).
+
+**Closes M2 if proved?** One of the four; see O1.
+
+### O3. `X9'` on the full near-full band `R1` (E16)
+
+**Statement.** The same promise-certified-branch statement on
+`R1 = {L < h < 6L/5}` for the full class; currently only `(P-complete)` on
+`W_R1` is proved (E17), with no `(P-sound)`.
+
+**Slice.** `R1 = {L < h < 6L/5}`; the remaining hard range is `L >= 400`,
+since at `L < 400` the `SHORT` tag 10 covers `R0`-`R3` under Definition P
+(short-read-shared-verify-506.md; see Section 4 item 12 for the reconciliation
+with shared-verify-composition §5).
+
+**Already ruled out.** `W_R1` `(P-complete)` only (E17). The length stages of
+the bounded-ambiguity and separated sub-branches are defeated deterministically
+by the explicit truth `S* = A^83 C` at `L = 71` (long-read-soundness §2 and
+§3). Two abstaining long-read branches are refuted as defined
+(x9-certified-length-frontier2-506.md). The gap-marker route has an open
+survivor and recovery (long-read-soundness §4), partial rotation ambiguity
+gives only a candidate list with no selector (composition3 §6.4), and the
+filtered-spectrum `(C)` route has no independent audit
+(filtered-spectrum-506.md). Under Definition 3.1 the regime is refuted
+modulo `R2` (composition3 §6.1).
+
+**Closes M2 if proved?** One of the four; see O1.
+
+### O4. `X10'` decoder remainder at `B = L` (E22)
+
+**Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
+three pieces of x10-decoder §6.2, plus the full `(P-sound)` (`B > L`) for the
+new slice branches (the guard half is E20, the slice half is O5).
+Precisely, `H_10 \ VC` is the disjoint union
+
+```
+(RES \ H_R1)
+u ((SUPERLIN \ COVER_anchor) \ (A_dag u H_R1))
+u (NP1-home \ VC),
+```
+
+and each piece needs `(P-complete)` plus a slice certificate; the guard half
+of `(P-sound)` for `|S| > L` is already supplied by `Psi_long` (E20).
+
+**Slice.** `R0 = {h = L}`, `L >= 400`; for `L < 400` the slice is covered by
+the `SHORT` tag 10 (x10-decoder §7, short-read-shared-verify-506.md).
+
+**Already ruled out.** The fixed-width `k`-mer spectrum cannot determine every
+primitive truth (linear-time-full-read-decoder-506.md Theorem B, audited). The
+joint 9-mer spectrum is obstructed on two open pieces at once
+(x10-np1-506.md, audited: a certified pair with equal 9-mer spectra in
+different pieces). The all-lag FFT front end is `O(nL log L)` under a labelled
+convolution conjecture (composition3 §7.3). Spectrum plus pair data is not
+complete (reflection mates at `L = 15`, x10-decoder §7 item 2). The `Psi_U`
+guard route is refuted (E21). The ungated Euler branch is refuted in full by
+(I-REF) (x10-decoder §1.3), and the dispatch ACAG branch is also refuted in
+full (shared-verify-composition §5). The three-`C` remainder `R_rem u N_rem` is
+explicitly still open (x10-cand3-r1-506.md, x10-cand3-r1-next-506.md), and
+the near-periodic `B = L` pieces have their own open marginal band
+(shared-verify-composition §5).
+
+**Closes M2 if proved?** One of the four; it is the one obligation where the
+owner's superlinear fallback might eventually be needed (composition3 §7.3),
+though no lower bound is proved.
+
+### O5. `X10'` slice `(P-sound)` at `B = L` (E23)
+
+**Statement.** `(P-sound)` at `B = L` for `X10'`: for every `S in C_506` with
+`|S| <= L` (hence `h = L`) and `n >= C_0 N*(L,L,2^-u)`, a verified output is a
+rotation of `S` with probability `>= 1 - 2^-u`.
+
+**Slice.** `B = L`, i.e. `h = L`; the open range is `L >= 400` (at `L < 400`
+the `SHORT` tag 10 supplies both halves, subject to item 12).
+
+**Already ruled out.** The score self-check of Proposition 5.4 fails on four
+independent counts (composition3 §6.3 `(F4)`); the shared `STRUCT` tag alone
+accepts every spectrum-consistent word, so `VERIFY_u` is not sound by itself
+(shared-verify-composition §5); ungated spectrum branches are refuted in full
+by (I-REF) (x10-decoder §1.3).
+
+**Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
+
+### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
+
+**Closed.** Connectivity of the labelled swap graph used by Theorem U/E
+is proved in [x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C
+(contraction induction; Lift Lemma including the short-side Steps A–B)
+and independently audited **PASS** with minor textual repair in
+[x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md). The `E_15`
+branch of x10-euler-506.md is therefore unconditional modulo its recorded
+imports and the `REFL` reading.
+
+**Slice.** The `E_15` part of O4.
+
+**Closes M2 if proved?** No, it only feeds O4.
+
+### O7. Shared `(P-sound)` certificate self-check (E27)
+
+**Statement.** One fixed `O(nL)` certificate self-check with a proved
+`B`-scaled separation lemma (for example spectrum-count goodness-of-fit at the
+candidate length, or a two-sided comparison against a computable reference
+law), which would make the `(P-sound)` half of every scheduled branch true at
+once, and would dispose of `(O3)` and `|g| <= B`.
+
+**Slice.** All regimes, all `B >= L`.
+
+**Already ruled out.** The score self-check fails (composition3 §5.2,
+§6.3 `(F4)`); no soundness is assumed of `VERIFY_u` and the `STRUCT` tag
+accepts every spectrum-consistent word (shared-verify-composition §5); a
+pairwise-separation bound alone does not give `X5(5)` (composition3 §5.3).
+
+**Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
+at once, but each branch still needs its `(P-complete)` half; it does not by
+itself close M2.
+
+### O8. `X5(5)` uniform `B > L` upper bound (E08)
+
+**Statement.** `N*(B,L,delta) <= C B^4 t/L` uniformly in `B > L`.
+
+**Slice.** The yardstick, `B > L`.
+
+**Already ruled out.** Cross-length `(US)` alone does not give it: a union
+bound over the `4^B` truths costs `2B` in the exponent, giving
+`(t+2B) B^4/L` (composition3 §5.3, composition3-audit §4.2).
+
+**Closes M2 if proved?** No. Theorem 3.1'' does not use `X5(5)`
+(composition3 §5.3).
+
+### Summary of what would close M2
+
+M2 closes if O1, O2, O3, O4 and O5 are all proved (each on its full home
+class, with the certificate interface), or if O7 supplies the `(P-sound)`
+halves while O1-O4 supply `(P-complete)`. O6 is closed and only helps
+O4's `E_15` piece.
+O8 is not on the critical path. No single leaf closes M2.
+
+## 4. Inconsistencies found (proposed corrections only; no note edited)
+
+1. **`X6'` is stale in composition3.** composition3 §6.4 still says
+   `(P-sound) **OPEN**` for `X6'` (and §5.2 says "(P-sound) is open for every
+   branch"), while dense-long-read-sound-506.md §0 proves both halves of
+   `X6'` at every `L >= 2`, and dense-long-read-sound-audit-506.md §0 records
+   PASS for `(P-sound)` and `(P-complete)`. shared-verify-composition-506.md
+   §0 then composes `G*` on `R4` with `C = 2 x 10^15`. *Proposed correction:*
+   change the `X6'` row to PROVED-AUDITED (conditional on the audited
+   `#550`/`#551`/`#553` imports).
+2. **nstar8 and the `B = L` dispatch are labelled UNAUDITED in composition3
+   §6.2** while the same note's status line says "both are now audited", and
+   composition3-audit §5.1 and §5.2 confirm the audits. *Proposed
+   correction:* replace UNAUDITED by AUDITED with the audits' qualifications
+   (nstar8: no FAIL, repairs R1-R5, uniform cross-length `(US)` still OPEN;
+   dispatch: PASS with repairs, does not discharge `X10'`).
+3. **The same-length `(US)` row overstates its constant.** composition3 §6.2
+   says `KL >= 8 lambda^4 L/B^4` for every `k*`; nstar6 only gives
+   `8 lambda^4/h^2` for `k* >= 2`, and `k* = 1` gives `2 lambda^2/h^2`, as
+   composition3's own status line and composition3-audit §5.3 record.
+   *Proposed correction:* split the row at `k* = 1`.
+4. **The dense repair count.** dense-long-read-sound-506.md §Status says "All
+   six repairs are applied", but dense-long-read-sound-audit-506.md §9 lists
+   seven, and shared-verify-composition-audit §0 item 1 repeats the
+   discrepancy. *Proposed correction:* say seven.
+5. **A status line contradicts itself.** alignment-promise-check-506.md's
+   status line says "**research note, unaudited**" and then immediately
+   records "Independently audited in `alignment-promise-check-audit-506.md`:
+   ... PASS". *Proposed correction:* replace `unaudited` by the audit's
+   actual scope and verdict.
+6. **An audit bullet is stale in shared-verify-composition.** Its §5 says
+   "**Audit:** this note and its verifier have not been independently
+   audited", while its status line records the independent audit
+   shared-verify-composition-audit-506.md at `ccfa6fa`. *Proposed
+   correction:* delete or update the bullet.
+7. **`r2-mass-fp` claims a comparison its audit rejects.** r2-mass-fp-506.md
+   presents the read-count comparison with `N*` as open (needing `X5(5)`),
+   and r2-mass-fp-audit §3.2 marks the `N*` comparison FAIL (the dense-split
+   `4^L` term dominates). *Proposed correction:* record the FAIL and do not
+   use the comparison; it would need `X5(5)`.
+8. **Missing audit.** filtered-spectrum-506.md is an "unreviewed analytical
+   proof candidate", yet composition3 §6.4 counts `(C)` among the X9'/X10'
+   positive subclasses. *Proposed correction:* keep it out of every positive
+   count until an independent audit exists (composition3 already marks it
+   unaudited in places).
+9. **`R1`/`R2` are overloaded.** `R1` is the near-full regime in `X9'`
+   (composition3 §X4) and also the word class `H_R1` of the full-read decoder
+   (x10-decoder §6.2); `R2` is the middle-band regime and also the repair
+   label of middle-band-certified-audit (composition3 §6.1 footnote
+   "REFUTED mod. R2"). *Proposed correction:* always qualify (`R1` regime,
+   `H_R1`, repair `R2`).
+10. **A refuted branch had an audited PASS.** full-read-dispatch-audit §0 row
+    20 says "Branch E is promise-certified | **PASS with a stated repair**",
+    and full-read-dispatch §1.3 makes the same claim; x10-decoder §1.3 shows
+    the argument is valid only on the slice `|S| = L` and that the ungated
+    Euler branch is refuted in full at `h > L`. *Proposed correction:* scope
+    the dispatch audit's Branch E verdict to the slice.
+11. **x10-decoder §7 item 4 is stale.** It still requires `(P-sound)` for new
+    slice branches "conditionally on (I-SG) passing audit" with `Psi_U`,
+    while its own status update (and full-read-bl-guard-long-506.md §0) says
+    the guard half is supplied for all `|S| > L` by `Psi_long`. *Proposed
+    correction:* replace `Psi_U` by `Psi_long` in item 4 and drop `(I-SG)`.
+12. **The `L < 400` bullet is stale.** shared-verify-composition §5 says the
+    short-read branch is not `O(nL)`-uniform and that `R0`-`R3` at `L < 400`
+    are covered only conditionally; short-read-shared-verify-506.md §0
+    proves the `SHORT` tag 10 is `O(nL)` with an absolute constant (because
+    `L < 400` caps `D = 4^L`), audited, and x10-decoder §7 imports `(I-SHORT)`
+    as closing the `L < 400` slice. *Proposed correction:* reconcile the two
+    statements (the bullet predates tag 10).
+
+## 5. Ledger
+
+**Question.** At exactly `epsilon = 1/20` and under the #506 scope lock,
+what is still open for milestone 2 in the promise composition `X1'-X10' => T`,
+which note and section settles each node's status, and which merged notes
+disagree?
+
+**Result.** The top statement is `T`: one length-blind randomized estimator
+`A` with `N_A <= C N*` uniformly in `B >= L`, `0 < delta <= 1/8`, in
+worst-case `O(nL)` word-RAM. Theorem 3.1'' reduces it to `X1'`-`X10'`.
+`X1'`-`X4` and `X5(1-4)` are proved and audited; `X5(5)` is open but not
+needed. `X6'` is now proved on its full home class (both halves) by
+dense-long-read-sound-506.md, audited, and composed in
+shared-verify-composition-506.md. The remaining branch obligations are
+`X7'`, `X8'`, `X9'`, `X10'`, with `X7'` promise-certified only at `Q = 2`
+(`H7^2`), `X8'` only on `W_band u H_gamma3`, `X9'` only `(P-complete)` on
+`W_R1`, and `X10'` only on the `H_R1` slice plus the `|S| > L` guard half.
+Every `(P-sound)` clause outside those slices is still open, and the shared
+self-check would be the highest-leverage single lemma. Twelve status-level
+inconsistencies are listed in Section 4; none changes Theorem 3.1''.
+
+**Epistemic class.** Reconciliation of audited analytical notes. No new
+mathematics, no estimator, no lower bound, no Lean. The labels PROVED-AUDITED
+and PROVED-UNAUDITED record the audit state of the cited proof, not my own
+verification of it; finite computations cited by the notes remain evidence
+for their finite instances only.
+
+**Assumptions.** The #506 benchmark and scope lock; exactly
+`epsilon = 1/20`; single-strand oriented uniform-start reads; `t >= 3`;
+`N*` with a comparator that knows `B` but not `h`; Definition P with
+Definition V as the interface; the `k <= 16` design cap with every scheduled
+call counted.
+
+**Evidence.** The notes and audits cited in §2.1 and §§3-4, read at
+`origin/optimal-noisy` `59dd9363`; `verify_506_m2_gap_map.py` (mechanical
+citation and label checks only).
+
+**Failed approaches.** Treating composition3's `X6'` row as current (it
+predates the audited dense `(P-sound)`). Treating `H_R1` closure as a decoder
+for all of `R0`. Treating the `Psi_U` guard route as available after the
+Lemma CV refutation. Treating `h`-correctness as `(P-complete)` without a
+certificate. Treating a failed route (score test, fixed point, mass
+interface, length stages) as a lower bound. Using `X5(5)` or cross-length
+`(US)` in the composition when Theorem 3.1'' uses neither.
+
+**Recommended next packet.** Attack the shared `(P-sound)` self-check (O7)
+first, with a `B`-scaled separation lemma and the `(O3)`/`|g| <= B` items;
+in parallel, the `X10'` remainder pieces have the most audited infrastructure
+(`H_R1` slice, `Psi_long` guard, `x10-np1` obstruction), so the next concrete
+decoder target is `RES \ H_R1` or the `NP1-home \ VC` certificate. `X7'` at
+`Q >= 3`, `X8'` on `R2_open` and `X9'` on `R1 \ W_R1` each still need a
+correct general branch before a certificate.
+
+**Branch and commit.** `research/506-s50-gapmap-20261213`, based on
+`origin/optimal-noisy` at `59dd9363`; this note and
+`verify_506_m2_gap_map.py` are committed on it.
