@@ -343,8 +343,11 @@ def block_G():
     for w in ("CACAA C".replace(" ", ""), "ACACCA"):
         L = len(w)
         off = offsets_of(w)
-        # direct: sum over all 4^L reads of q_S(y) * F(y)
+        swap = (0, off[1], off[1] + off[2])
+        # direct: sum over all 4^L reads of q_S(y) * F(y)  (and of F^2, Z^2)
         direct = Fraction(0)
+        direct2 = Fraction(0)
+        z2 = Fraction(0)
         for letters in product(ALPH, repeat=L):
             y = "".join(letters)
             q = Fraction(0)
@@ -355,9 +358,17 @@ def block_G():
                 q += p
             q /= L
             if q:
-                direct += q * triple_count(y, off)
+                f = triple_count(y, off)
+                z = f - triple_count(y, swap)
+                direct += q * f
+                direct2 += q * f * f
+                z2 += q * z * z
         ok(direct == mean_F(w, off),
            f"[G] L={L} w={w}: brute-force E[F] equals the model sum")
+        ok(direct2 <= 500 * L,
+           f"[G] L={L} w={w}: brute-force E[F^2] = {direct2} <= 500 L")
+        ok(z2 <= 2000 * L,
+           f"[G] L={L} w={w}: brute-force E[Z^2] = {z2} <= 2000 L (Bernstein variance)")
 
 
 # --------------------------------------------------------------------------

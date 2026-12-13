@@ -15,7 +15,7 @@ no milestone completion, no general lower bound.
 Companion finite verifier:
 [`verify_506_x10_asym_decoder.py`](verify_506_x10_asym_decoder.py) (standard
 library and `fractions.Fraction` only; exact integer/Fraction arithmetic; no
-randomness; no floating point in any decision; about seven seconds). Recorded
+randomness; no floating point in any decision; about ten seconds). Recorded
 output is in Section 10.
 
 Labels: **proved here** (argument in this note), **imported audited** (proved in
@@ -310,7 +310,9 @@ E[Z] = d^3 = 2744/3375 > 7/10        (since P(g) = P(g') = 4 and N_3(g) - N_3(g'
 E[F_{g'}] = L y0^3 + 9 y0^2 d + 4 y0 d^2      (equal for both family members; at L = 402: 269/4320).
 ```
 
-*Proof.* Both offset triples are consecutive pairs of the same gap multiset, so `P` is the same (it is the number of ordered `C`-pairs summed over the three differences of `{0,m,3m}` or `{0,m,2m}`, namely `1+2+1 = 4`); Lemma 4.2 gives `N_3(g) = 1`, and `N_3(g') = 0` because `g'` is not a rotation (`[S_m] != [T_m]`). The background terms `L y0^3` cancel in `Z`, and `9 y0^2 d` is common to both. `[]`
+*Proof.* Both offset triples come from the same gap multiset, so `P` is the same: it is the sum of `N_pair` over the three pairwise differences of the offset set (`{0,m,4m}` or `{0,m,3m}`), i.e. `1+2+1 = 4` in both cases; Lemma 4.2 gives `N_3(g) = 1`, and `N_3(g') = 0` because `g'` is not a rotation (`[S_m] != [T_m]`). The background terms `L y0^3` cancel in `Z`, and `9 y0^2 d` is common to both. `[]`
+
+(The means depend only on the `C` set of the truth up to rotation, so the statement covers every `S in H_q`, not only the literal representatives.)
 
 The background `L y0^3 = L/216000` grows with `L`, which is why the branch compares `Z` rather than an absolute count.
 
@@ -350,8 +352,9 @@ Pr[ |Z - E[Z]| >= 3/10 ] <= 2 exp( - n / (44500 L) ).
 
 *Proof.* The per-read variable `phi = F_g - F_{g'}` has
 `Var(phi) <= E[phi^2] <= 2E[F_g^2] + 2E[F_{g'}^2] <= 2000 L` (Lemma 5.1) and
-`|phi - E[phi]| <= 2f + 1 <= 3L`, where `f <= L` is the number of `C`'s in the
-read and `|F_g|, |F_{g'}| <= f`. Bernstein's inequality for iid bounded
+`|phi - E[phi]| <= 2f + 3 <= 3L` for `L >= 3`, where `f <= L` is the number of
+`C`'s in the read, `|F_g|, |F_{g'}| <= f`, and `|E phi| <= 3` (Lemma 4.1 with
+`N_3 <= 3`, `P <= 6`, `d < 1`). Bernstein's inequality for iid bounded
 variables gives, for `delta = 3/10`,
 
 ```
@@ -462,15 +465,19 @@ gap multiset per `L`), not all triples (Section 9).
 
 ## 9. Limitations, failed approaches and what remains
 
-- **Goal A not achieved.** The home class `H_q` is the mirror family, two words
-  per `L`. Extending to all of `A^{L-3}C^3` (or to all of a piece) needs
+- **Goal A not achieved.** The home class `H_q` is the mirror family, two
+  rotation classes per `L`. Extending to all of `A^{L-3}C^3` (or to all of a piece) needs
   **candidate generation**: an `O(nL)` procedure that finds the gap triple from
-  the reads. The natural route is the directed `C`-C distance histogram (one
-  pass per read over its `C` positions, `O(L)` per read): true `C` pairs make
-  spikes at the six pairwise distances, false `C`'s a nearly flat background.
-  The spikes survive the background in expectation, but a rigorous all-`L`
-  peak-detection argument (background subtraction, width `O(1)`, error
-  `2^-u`) is not proved here. **This is the precise gap.**
+  the reads. Two concrete obstacles, both exact:
+  (i) the consecutive-`C` gap histogram is `O(nL)` (`#C` work per read) but a
+  true gap is *chopped* by false `C`'s into pieces summing to it, so for large
+  `L` (false-`C` rate `1/60` per position) a long gap is never seen whole;
+  (ii) the all-pairs `C`-`C` distance histogram does expose the true gaps
+  exactly at any length (a pair of true `C`'s has the exact distance whatever
+  lies between them), but evaluating it costs `O(#C^2)` per read, i.e.
+  `O(nL^2)` in the worst case, over budget. A peak-detection argument that
+  overcomes (i) or (ii) inside `O(nL)` is **the precise gap**; none is proved
+  here.
 - **Not the other pieces.** `(RES \ H_R1)` is assigned to another helper;
   `(NP1-home \ VC)` is untouched here.
 - **Only slice `(P-sound)`.** At `B > L` the front end's statistic is not
@@ -499,7 +506,7 @@ gap multiset per `L`), not all triples (Section 9).
 
 `python3 docs/research/verify_506_x10_asym_decoder.py` (standard library and
 `fractions.Fraction` only; exact integer/Fraction arithmetic; no randomness; no
-floating point; about seven seconds). It checks:
+floating point; about ten seconds). It checks:
 
 - [A] channel algebra: rows sum to `1`, symmetry, `K M = I` with
   `M = 59/56` on the diagonal and `-1/56` off it, `lambda = 14/15`.
@@ -509,7 +516,8 @@ floating point; about seven seconds). It checks:
   form `D_3(L)`, `C3neq`.
 - [C] exact means `E[F_g]` under both truths and both candidates: the closed
   form of Lemma 4.1 equals the direct model sum, and
-  `E[F_S] - E[F_T] = 2744/3375`, `E[F_T] <= 1/10` (and symmetrically).
+  `E[F_S] - E[F_T] = 2744/3375`, `E[F_T] <= 1/10` at the checked instances (and
+  symmetrically).
 - [D] the second-moment constant `169^6 <= 500 * 60^6`, the exponent
   coefficient `9/400060`, and the Bernstein arithmetic
   `(400/178)(u+lnL) >= (u+2) ln 2` for `u >= 3`, `ln L >= 5`.
@@ -519,7 +527,8 @@ floating point; about seven seconds). It checks:
   `|.| <= 1/10` (doubly anchored).
 - [F] `e^5 < 402` and `69/100 < ln 2 < 7/10` by exact series with tails.
 - [G] brute force over all `4^6` reads at `L = 6`: the mean formula of Lemma 4.1
-  equals the direct `sum_y q_S(y) F_g(y)`.
+  equals the direct `sum_y q_S(y) F_g(y)`, and the exact second moments
+  `E[F^2] <= 500 L`, `E[Z^2] <= 2000 L` (the Bernstein variance input) hold.
 - [H] for binary words of length `2..9`: the `L`-window multiset determines the
   rotation class, and every primitive word has a singleton fibre up to rotation.
 - [I] `R1mult` fails at `A^8` (multiplicity `3`), no unique `9`-mer, `A^9` count
@@ -617,7 +626,11 @@ Recorded output 2026-12-13:
 [ok] [F] e^5 partial sum < 402
 [ok] [F] 69/100 < ln 2 < 7/10 (atanh(1/3) partial sum + tail)
 [ok] [G] L=6 w=CACAAC: brute-force E[F] equals the model sum
+[ok] [G] L=6 w=CACAAC: brute-force E[F^2] = 76399/84375 <= 500 L
+[ok] [G] L=6 w=CACAAC: brute-force E[Z^2] = 766640177/864000000 <= 2000 L (Bernstein variance)
 [ok] [G] L=6 w=ACACCA: brute-force E[F] equals the model sum
+[ok] [G] L=6 w=ACACCA: brute-force E[F^2] = 76399/84375 <= 500 L
+[ok] [G] L=6 w=ACACCA: brute-force E[Z^2] = 117915281/144000000 <= 2000 L (Bernstein variance)
 [ok] [H] L=2: window multiset determines the rotation class (binary)
 [ok] [H] L=2: all 2 primitive binary words have a singleton fibre up to rotation
 [ok] [H] L=3: window multiset determines the rotation class (binary)
@@ -654,8 +667,8 @@ Recorded output 2026-12-13:
 [ok] [I] m=100 T: A^9 count L-27
 [ok] [I] m=100 T: G-count 0 (not H_ACAG^bal)
 [ok] [I] m=100 T: D_p >= 6 >= 4 for every divisor p with 5p^2 < L (not NP1-home)
-OK: all x10-asym checks passed (126 checks)
-```
+OK: all x10-asym checks passed (130 checks)
+``````
 
 The computations are evidence for the listed instances and exact constant
 identities; the all-parameter statements are the lemmas and theorems of
@@ -690,19 +703,21 @@ Sections 2-7.
   uniform-start oriented reads; `N*`, Definition P and V as in composition3;
   imported audited statements at their audited scopes only.
 - **Evidence.** Proofs in Sections 2-7; verifier output in Section 10
-  (blocks [A]-[I]: 126 exact checks); sources in Section 1.
+  (blocks [A]-[I]: 130 exact checks); sources in Section 1.
 - **Failed approaches.** Reversal-invariant lag statistics (blind on the
   pair); exact `k`-mer spectra for `k <= L/2` (equal on the pair); an absolute
   background threshold on `F_g` (the false-`C` background grows with `L`;
-  replaced by the pairwise comparison `Z`); the undirected `C`-distance
-  histogram as a candidate generator (plausible, analysis of peak detection
-  not completed).
+  replaced by the pairwise comparison `Z`); the consecutive-`C` gap histogram
+  and the all-pairs `C`-`C` histogram as candidate generators (chopping at
+  `O(nL)`, resp. `O(nL^2)` cost; Section 9).
 - **Recommended next packet.** (i) Independent audit of this note (the mean
   formula, the second-moment constant, the Bernstein application and the
   verifier block [E] enumeration). (ii) Candidate generation for all
-  `A^{L-3}C^3`: an `O(nL)` peak-detection argument for the directed `C`-C
-  histogram with exact background subtraction and a `2^-u` error bound; that
-  would close the whole count-3 non-equilateral subfamily of the middle piece.
+  `A^{L-3}C^3`: an `O(nL)` procedure that finds the gap triple, by beating
+  obstacle (i) (a chopping-robust statistic computable in `O(L)` per read) or
+  obstacle (ii) (an `O(nL)` all-pairs `C`-`C` distance histogram, e.g. via a
+  convolution trick or an aggregate formula); that would close the whole
+  count-3 non-equilateral subfamily of the middle piece.
   (iii) The same branch/verifier template for other low-complexity families
   (e.g. `A^{L-s}C^s`) and the `NP1-home \ VC` piece. (iv) Full `(P-sound)` at
   `B > L` via a length guard.
