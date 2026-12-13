@@ -1,4 +1,4 @@
-# Adaptive uniform-`C` shortlist refinement cannot decode `R1`: the uniform-`C` vote class (`UC`, route (a)) and its top-`K` adaptive form (`ADAPT-UC`, route (b)) are obstructed (#506 milestone 2, exactly `eps = 1/20`)
+# Adaptive uniform-`C` shortlist refinement cannot decode `R1`: the uniform-`C` vote class (`UC`, route (a)) and its top-`K` adaptive form (`ADAPT-UC`, a two-pass shortlist form of route (b)) are obstructed (#506 milestone 2, exactly `eps = 1/20`)
 
 Status: **research note, not yet independently audited.** Session 50,
 2026-12-13, branch `research/506-s50-r1next-20261213`, based on
