@@ -87,9 +87,16 @@ an incomplete selector formula, an unspecified cycle start, a missing
 - I did **not** re-prove the imported branch theorems of the merged record
   (`V`, `ACAG`, `ANCHOR`, `out12`, `out13`, `out14`, `out16`, `out_inv`,
   `SHORT`, `NP1-home`, `E_15`); I checked their use, their constants and
-  their stated scopes against the merged notes. I did not re-audit the
-  `m2-gap-map-506.md` verifier; I read the gap map and cross-checked its
-  `X10'` nodes.
+  their stated scopes against the merged notes. I read the gap map and
+  cross-checked its `X10'` nodes, and I ran its verifier from a read-only
+  archive of `origin/optimal-noisy` at `afe84e14`:
+  `verify_506_m2_gap_map.py` reports `OK: 408 gap-map checks passed`.
+- Every related verifier on this branch passes when run here:
+  `verify_506_composition3(_audit)`, `verify_506_x10_k14(_audit)`,
+  `verify_506_x10_k16(_audit)`, `verify_506_lean_k14_inversion(_audit)`,
+  `verify_506_lean_k14_sample(_audit)` and `verify_506_x10_decoder_half`.
+  A verifier pass is evidence about the finite checks it contains, not a
+  proof of the notes' mathematical statements.
 - No general lower bound, no milestone completion, and no other noise rate
   is claimed or considered.
 
@@ -188,7 +195,8 @@ primitive binary word of length `14..17` and every primitive 4-letter word
 of length `9`: `HInv cap {k* >= 14} = {k* = 14}`,
 `H^(15) \ HInv = {k* = 15}`, and `HInv cap {k* >= 16} = empty`.
 
-**Verdict: PASS.** One wording point: `H_inv = H^(14) = {k* <= 14}` exactly
+**Verdict: PASS.** One wording point: at the note's scope `L >= 14`,
+`H_inv = H^(14) = {k* <= 14}` exactly
 (the note proves the pieces but phrases it as "sharpening to `k* <= 14`"), so
 the later sentence "`H_inv subset {k* <= 15}` stands but is not sharp" should
 say the sharper statement is an equality at level `14`.
@@ -370,9 +378,11 @@ three-piece identity. Both are exact boolean identities:
 `H_10 \ VC' = R16 and not(V or ACAG or ADAG or R1)`, and with
 `RES = not(V or ACAG or NP1 or SUPER or ADAG)` the three right-hand terms
 are the cases `RES`, `NP1`, `SUPER`. The census at `L = 17` is consistent:
-`H_V`, `A_dag`, `H_ACAG^bal` are empty there by their length scopes, `238`
-primitive words are outside `VC' = H_R1 u H^(15)`, and exactly `34` of the
-`272` words with `k* >= 16` lie in `H_R1` (checked in [C]).
+reading the out-of-scope classes `H_V`, `A_dag`, `H_ACAG^bal` as empty at
+`L = 17`, `238` primitive words are outside `VC' = H_R1 u H^(15)`, and
+exactly `34` of the `272` words with `k* >= 16` lie in `H_R1` (checked in
+[C]). That is a consistency check of the census, not a witness at the
+decoder's `L >= 400` scope.
 
 ### 4.2 The disjointness word
 
@@ -515,7 +525,10 @@ unaudited, and if accepted it would at most move the `k* <= 15` part of
 `RES \ H_R1` and the slice `(P-sound)` of the five-branch cover to
 PROVED-UNAUDITED. `T_16`, the `NP1-home` remainder and the `SUPERLIN`
 remainder keep E22 open, and no `(P-sound)` is supplied for them, so E23
-stays OPEN. The gap map's labels remain accurate.
+stays OPEN. The gap map's labels remain accurate. Its mechanical verifier
+reports `OK: 408 gap-map checks passed` on `origin/optimal-noisy` at
+`afe84e14` (citation, section-existence and label checks only; it does not
+check the mathematics of the cited notes).
 
 **Verdict: PASS WITH REPAIR** (the wording items above; no status claim is
 false in the strong sense).
@@ -654,8 +667,9 @@ all checks passed
   `H_inv ∩ R_{>=14}` at `L >= 400`.
 - Failed approaches: my first reading of the census `272` words at `L = 17`
   as if all were outside `VC'` (34 of them are in `H_R1`; the exact outside
-  count is `238`, which does witness `H_10 \ VC' != empty` at `L = 17`);
-  treating tag `18` as free (it is the Euler branch's); treating
+  count is `238`, reading out-of-scope classes as empty - a consistency
+  check, not a witness at the `L >= 400` scope); treating tag `18` as free
+  (it is the Euler branch's); treating
   the `WindowsDistinct 15` conjunct of the Lean relation as needed (it is
   redundant); treating the `[E]` equality check as a disjointness check (it
   is not).
@@ -673,15 +687,17 @@ all checks passed
   `WindowsDistinct 15` is redundant); I16's channel inverse, Bernstein
   constant, gate, `N*` scale, `2^38 <= nL` work bound and soundness argument
   are correct; the cover identity, census table and selector value are
-  correct. Repairs: the certificate must not use tag `18` (use `19`); the
+  correct. Two specification claims are **FAIL as written** and repairable:
+  the certificate must not use tag `18` (use `19`), and the cover is not
+  proved disjoint. Further repairs: the
   "disjoint union" needs a proof of `NP1-home ∩ SUPERLIN = empty` or a
   disjointness-preserving rewrite; the selector formula should include
   `max c_q`; the cycle start, the shared core `c = D_L(g)` and the
   `(I-ENV)` import row should be stated; several verifier checks and wording
   items should be strengthened. No full decoder on `H_10` is proved.
 - **Epistemic class.** Independent audit of an unaudited analytical note;
-  the H14 and I16 mathematics is proved in the audited note and re-checked
-  exactly here on finite instances; the Lean facts are kernel-checked and
+  the H14 and I16 mathematics is proved in the note under audit and
+  re-checked exactly here on finite instances; the Lean facts are kernel-checked and
   were rebuilt; the census is verified finite evidence, not proof; the tag
   registry and the disjointness question are documentation/definitional
   facts.
