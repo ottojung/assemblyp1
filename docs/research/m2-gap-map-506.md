@@ -628,6 +628,78 @@ has 82 (the tautological checks are replaced by real ones, note §10). The
 audit's independent verifier is `verify_506_psound_selfcheck_audit.py`
 (47 exact checks, no shared code).
 
+**Further partial result, audited (2026-12-13, not merged).** The note
+[psound-crosslength-506.md](psound-crosslength-506.md) (verifier
+`verify_506_psound_crosslength.py`) attacks O7 cross-length: the exact gap
+lemma `|D_w(S)/h - D_w(g)/m| in {0} u [1/lcm(h,m),1]`; the refutation of
+"the gap alone separates" and of read-only recovery of `h` (equal
+normalised pair spectra, and `q_S = q_g`, for `S = AACC` vs
+`g = AAACCCAC` at `L = 2`); a candidate-conditioned check on the spread
+slice `p_max <= 1/L` (its Theorem D); the KEY-L analogue
+`Delta Var_a = (2/(hm)) sum_t (L-t) n_t` with `Delta Var_a in (2/(hm))Z`;
+a primitive zero instance at `|g| > L`; and the two-run variance
+obstruction. Independent audit:
+[psound-crosslength-audit-506.md](psound-crosslength-audit-506.md) with
+`verify_506_psound_crosslength_audit.py` (46 exact checks, no shared code).
+The audit accepts Lemma A, the two refutations, the Theorem F
+identity/integrality and the zero instance, and **does not accept Theorem
+D**: its Lemma C assumes the raw noisy `k`-mer frequency is unbiased for
+the clean spectrum, while `E[P_hat] = K^{tensor k}(D(S)/h)`; at
+`S = g = AACC`, `L = 2` the check rejects the truth (`E[P_hat(AA)] =
+841/3600 != 1/4`), so the completeness bullet fails in the theorem's whole
+`n` range. The audit's repair is to deconvolve the counts
+(`(K^{-1})^{tensor k}`, as the `V` front end does), which costs a variance
+factor `(31/28)^{2k} < 7` and suggests `G' = 2^23`, and to add the omitted
+branch hypothesis `U >= L` (and the `ti` conversion for general
+`delta`). It also corrects Proposition E's constants (the claimed
+`Var(P_hat) >= L/(100n)` is impossible; the exact per-read `sigma^2` lower
+bound is `c2 = (3248/3600)^2/16`), Proposition H's boundary (`L >= 2172`,
+not `L > 2150`) and a missing `1/L` in §5.1. O7 remains **OPEN**; E27 keeps
+its label.
+
+**Repair applied (2026-12-13, not merged).** [psound-crosslength-506.md](psound-crosslength-506.md)
+was repaired in commit `3a21e718` on `research/506-s50-psound2fix-20261213`,
+with `verify_506_psound_crosslength.py` updated: Theorem D is re-proved for
+the deconvolved statistic `P_dec = (K^{-1})^{tensor k} P_hat` (variance
+`<= 7/n`, so no spread hypothesis), under `U >= L` and with the
+general-`delta` conversion at `C_0 = 2^63`; constants `G' = 2^23` and
+`C_0 = 2^60` (the exact recomputation needs only `G' = 2^20`).
+Proposition E's exact constants are `c2 = (3248/3600)^2/16` and
+`V_0 = L c2`; Proposition H's boundary is `L >= 2172`; the §5.1 chain
+carries the `1/L`; Theorem F's KEY-L consistency needs `Dmax`/`PER-S` and
+has factor `1/h`. O7 remains **OPEN**; E27 keeps its label.
+
+**Independent re-audit (2026-12-13, not merged).** The note above was
+re-audited in [psound-crosslength-reaudit-506.md](psound-crosslength-reaudit-506.md)
+with independent exact verifier
+`verify_506_psound_crosslength_reaudit.py` (52 checks).
+**Theorem D as repaired in `3a21e718` (no spread hypothesis) is
+refuted**: its Bernstein exponent inserts the mean variance `7/n` as
+the per-read variance, double-counting `n`; the correct exponent
+scales like `G'u/L`, hiding a factor `L`, and the explicit family
+`S = A^{2L}C^{2L+1}`, `w = A^9`, `L >= 402653184`, `u = 3`, `g = S`,
+`n >= max(C_0 N*, G'L^3*3)` satisfies every other hypothesis while
+`Pr[accept] <= 55/64 < 7/8` (Paley-Zygmund; the two-run truth is off
+the spread slice). The repair R-8 (applied on the re-audit branch)
+restores the spread hypothesis `max_w Q_S(w) <= 1/L`: Theorem D then
+passes with the correct one-case exponent `>= G'u/960`, `G' = 2^23`
+(`2^20` also suffices), `C_0 = 2^60` (`2^63 >= 5*2^60` for general
+`delta`), `U >= L`, worst-case `O(nL)` including the deconvolution
+and the `U < L` dispatch. Lemma C's statement stands (proof chain
+repaired by Minkowski); Lemma A, B2, B3, Theorem F (R-4), Proposition E
+(R-5: `Delta = 3248/3600`, `c2 = Delta^2/16`, `V_0 = L c2`), Proposition G,
+Proposition H (R-6: boundary `L >= 2172`) and Section 5.1 (R-7: the
+`1/L`) all PASS independently. What remains open after R-8:
+completeness in the `U < L` branch beyond the rigid `R1` slice
+(Remark D3, at the merged `Psi^sharp` constants `2^203`/`2^206`);
+candidates with an identical consecutive `k`-gram spectrum (not
+separated; existence of primitive cross-length pairs at `L >= 9` for
+all `k <= 9` open); any variance-efficient check without spread at the
+`C N*` scale (the two-run obstruction is exact for the raw and
+deconvolved `k`-mer statistics analysed here, not a benchmark lower
+bound); KEY-L positivity at `|g| > L`; and the general Chernoff
+conversion. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
