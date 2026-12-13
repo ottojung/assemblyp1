@@ -514,5 +514,5 @@ all checks passed (102 recorded checks)
   circuit-list count as a word list is small for near-periodic words even
   when the BEST count is large).
 - **Branch and commit.** `research/506-s50-x10pu-20261213`, based on
-  `origin/optimal-noisy` at `e10489f6`; commits on the branch (signed) -
-  see `git log`.
+  `origin/optimal-noisy` at `e10489f6`; commit `aa239803` (signed) adds this
+  note and the verifier - see `git log` on the branch.
