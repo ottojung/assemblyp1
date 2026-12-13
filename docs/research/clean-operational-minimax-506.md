@@ -40,6 +40,13 @@ guarantees.
 | Success guarantee | Corollary 1 guarantees the true spelling for a fixed observed sample when coverage and the triple- and interleaved-repeat bridging conditions hold. | The theorem bounds the probability of error over independent uniform-start samples on the primitive singleton-fibre class, uniformly over truths of length at most B. The estimator receives neither B nor the true length. |
 | Time bound | Section 3 gives O(nL) for the error-free overlap construction and describes O(n log n) sorting in the pruning step. | Lean verifies O(nL) worst-case word-RAM time for the entire program on positive sample sizes, including input processing and explicit output. |
 
+For example, suppose a length-four candidate has exact length-two spectrum
+counts `AA: 2`, `AC: 1`, and `CA: 1`. Its graph has two loops at `A`,
+an edge from `A` to `C`, and an edge back to `A`. A closed traversal
+using each edge copy gives `A → A → A → C → A`, so the circular spelling
+is `AAAC` up to rotation. This illustrates the spelling step after choosing
+a candidate length and multiplicities.
+
 The Not-So-Greedy comparison uses [Sections 2–3 and Corollary 1 of the
 published paper](https://people.eecs.berkeley.edu/~courtade/pdfs/NSG.pdf).
 The minimax comparison in this note is with the best randomized estimator
