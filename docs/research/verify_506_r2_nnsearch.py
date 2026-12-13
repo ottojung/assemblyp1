@@ -193,6 +193,12 @@ def block_C():
     thr = tau - 2 - D1
     ok(thr == 62 and thr > D3, ("C threshold", thr))
     ok(-((-(thr))) == 62, "C ceil")
+    # repaired Lemma 2.2: all-window NN(D1) guarantees the radius D1
+    # (tau - D1 - 1 >= D1); D3 is the one-representative-per-component
+    # radius, and tau-2-D1 is the conservative threshold.
+    ok(tau - D1 - 1 >= D1, "C all-window NN radius D1")
+    ok(tau - D1 - 1 == D1, "C all-window radius exactly D1 at L=400")
+    ok(D3 < D1 and tau - 2 - D1 == D3 + 1, "C representative radius D3")
 
     p0 = tail(L, 62)
     q = tail(L, 62)
@@ -209,6 +215,10 @@ def block_C():
     # the exact-agreement arithmetic: (19/20)^(L-tau) < 2^(-L/20)
     ok(19 ** 274 * 2 ** 20 < 20 ** 274, "C barrier base")
     ok(64 * 19 ** 274 < 20 ** 274, "C barrier with t = D1+1")
+    # repaired Theorem 3.2: the c_G factor, c_G <= 3 on R2_small.
+    ok(192 * 19 ** 274 * 5000 < 20 ** 274, "C barrier c_G=3 < 1/5000")
+    ok(192 * 19 ** 274 > 64 * 19 ** 274, "C c_G factor increases the bound")
+    ok(64 * 19 ** 274 * 10000 < 20 ** 274, "C barrier c_G=1 < 1e-4")
 
 
 # ---------------------------------------------------------------- block D
@@ -219,6 +229,21 @@ def block_D():
     # M_G = h and theta_G = 1 exactly; the mass matrix is 1 x 1.
     ok(2 < Fraction(8 * L, 25) - 1, "D 2 < tau")
     ok(Fraction(h, h) == 1, "D theta = 1")
+    # Repaired mass claim: it needs Ahat = A_S.  The A^(h-1)C instance has
+    # |A_S| = L+1 and multiplicity sum h, so M_G = h and theta_G = 1;
+    # c_G = |A_S| = L+1 > 3, so the c_G <= 3 barrier does not apply.  The
+    # proportion term of (I_5) is (M_G/h) t_P = t_P, not zero.
+    S = "A" * (h - 1) + "C"
+    mult = {}
+    for w in windows(S, L):
+        mult[w] = mult.get(w, 0) + 1
+    ok(len(mult) == L + 1 and sum(mult.values()) == h, "D Ahat = A_S")
+    ok(Fraction(sum(mult.values()), h) == 1, "D theta_G = 1")
+    ok(len(mult) == L + 1 and len(mult) > 3, "D c_G = L+1 > 3")
+    # t_P^2 = (15/14)^2 ln(4hL/eps) h/(n1 M_G); with M_G = h and eps <= 1
+    # the log argument is 4hL/eps >= 4hL > e, so ln > 1 and t_P > 0.
+    ok(4 * h * L > 3, "D log argument > 1")
+    ok(Fraction(15, 14) ** 2 > 0, "D t_P > 0")
     # On R2_small (component size <= 3) the number of components is at
     # least ceil((L+1)/3) by the Morse-Hedlund lower bound |A_S| >= L+1.
     rmin = -(-(L + 1) // 3)
@@ -317,6 +342,31 @@ def block_E():
             ok(star or tri, ("E2", m, fam))
         # the size bound 1 + 3m + 3(m-1) + 3 = 6m + 1
         ok(1 + 3 * m + 3 * (m - 1) + 3 == 6 * m + 1, "E2 arithmetic")
+
+    # E2b: Lemma 4.1 is false at L = 2 (exact maximum clique 16 > 13) and
+    # true at L = 3 (16 <= 19); the single-set star case has 16 words,
+    # which exceeds 6L+1 at L = 2 and is at most it for L >= 3.
+    for L in (2, 3):
+        words = ["".join(t) for t in product("ACGT", repeat=L)]
+        adj = [[hamming(a, b) <= 2 for b in words] for a in words]
+
+        def max_clique(cands, size):
+            best = size
+            while cands:
+                if size + len(cands) <= best:
+                    return best
+                v = cands.pop()
+                nxt = [x for x in cands if adj[v][x]]
+                best = max(best, max_clique(nxt, size + 1))
+            return best
+
+        best = max_clique(list(range(len(words))), 0)
+        if L == 2:
+            ok(best == 16 and best > 6 * L + 1, ("E2 L=2 refutes", best))
+        else:
+            ok(best == 16 and best <= 6 * L + 1, ("E2 L=3 bound", best))
+    for L in range(2, 30):
+        ok((16 <= 6 * L + 1) == (L >= 3), ("E2 star count", L))
 
     # E3: end-to-end on finite instances of diameter <= 2 (arbitrary radius
     # D; not the #506 constants): algorithm == brute force for every read.

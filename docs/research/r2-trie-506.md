@@ -1,14 +1,19 @@
 # The all-read assignment step in the `R2` middle band: an exact `omega(L)` obstruction for the early-terminating trie DFS from de Bruijn truths (#506 milestone 2, exactly `epsilon = 1/20`)
 
-Status: **research note, partial result.** Session 50, 2026-12-13, branch
-`research/506-s50-trie-20261213`, based on
-`origin/research/506-s50-nnsearch-20261213` (`9f7b7ad9`, the
-[r2-nnsearch-506.md](r2-nnsearch-506.md) note, **unaudited**) with
-`origin/optimal-noisy` (`69597d17`) merged in (signed merge commit
-`7441504e`). Exactly `epsilon = 1/20` symmetric substitution throughout; no
+Status: **research note, partial result; independent audit repair
+applied.** Session 50, 2026-12-13, branch
+`research/506-s50-nntriefix-20261213`, based on
+`origin/research/506-s50-trie-20261213` (`07a52d28`) with
+`origin/optimal-noisy` (`214a96ce`) merged in (signed merge `a02ab014`).
+Exactly `epsilon = 1/20` symmetric substitution throughout; no
 other noise rate is considered. No Lean, no manuscript change, no milestone
 completion. **`(SUP')` on all of `R2_open`, `(PSOUND)`, `X8'` and milestone 2
-remain open.** This note answers Question 4.6 of
+remain open.** The independent joint audit `r2-nntrie-audit-506.md` at
+`e8041c05` (`origin/research/506-s50-nntrieaudit-20261213`) is PASS with
+repairs; the one repair to this note is applied here, each claim rechecked
+first: the no-terminal obstruction is **worst-case only**, and its
+probability under the read distribution is stated in Lemma 2.3. This note
+answers Question 4.6 of
 [r2-assign-506.md](r2-assign-506.md) (whose source is **unaudited**; its
 independent audit at `f16eeb0b` on
 `origin/research/506-s50-assignaudit-20261213` is cited by branch and commit
@@ -26,21 +31,24 @@ of common length `L`; the estimator gets neither `h` nor `B`; target
 worst-case word-RAM `O(nL)` for `n >= 1`, including preprocessing and output).
 
 Companion finite check: [verify_506_r2_trie.py](verify_506_r2_trie.py)
-(standard library only; exact `int` arithmetic; no floating point in any
-decision; no randomness; 5646 exact checks). It checks the finite instances
-named below: the FKM de Bruijn sequences up to order 13, the factor-complexity
+(standard library only; exact `int` and `Fraction` arithmetic; no floating
+point in any decision; no randomness; 7261 exact checks). It checks the
+finite instances named below: the FKM de Bruijn sequences up to order 13,
+the factor-complexity
 formula, the singleton-fibre property by exhaustive enumeration on small
 instances, the trie DFS counts on small instances (including the failure of
 the per-read form of the lower bound), the `R2` membership arithmetic for
-`400 <= L <= 700`, the exact integer inequality used for all `L`, and the
-`L = 400` instance. It checks finite instances and exact arithmetic only; the
+`400 <= L <= 700`, the exact integer inequality used for all `L`, the
+`L = 400` instance, and the read-model probabilities (normalisation, full
+support, `P(no terminal) <= P(Bin(L,1/20) > D)`, and the exact tail at
+`L = 400`). It checks finite instances and exact arithmetic only; the
 universal statements are the arguments in the text.
 
 ## 0. Verdicts, in packet order
 
 | # | Packet item | Verdict |
 |---|---|---|
-| A | Question 4.6 for the early-terminating trie DFS: is `V = O(L)`? | **NO, refuted on an explicit family.** For every `L >= 400` there is an explicit truth `S` in `C_506(L) cap R2` (a binary de Bruijn sequence of order `m = ceil(log2(6L/5)) + ceil(L/100)`) and a read `Y` with no window within `D1`, on which the early-terminating trie DFS visits at least `(D1-m+2) 2^m - 1` nodes (Theorem 3.3). At `L = 400`: `425983 = 1064.9575 L`. On the FKM instance and `Y = A^400` the count is exactly `1004559` (Sec. 4, verifier [F]). |
+| A | Question 4.6 for the early-terminating trie DFS: is `V = O(L)`? | **NO, refuted on an explicit family (worst case).** For every `L >= 400` there is an explicit truth `S` in `C_506(L) cap R2` (a binary de Bruijn sequence of order `m = ceil(log2(6L/5)) + ceil(L/100)`) and a read `Y` with no window within `D1`, on which the early-terminating trie DFS visits at least `(D1-m+2) 2^m - 1` nodes (Theorem 3.3). At `L = 400`: `425983 = 1064.9575 L`. Such a read has probability at most `P(Bin(L,1/20) > D1) = 3.1596... x 10^-16` under the read distribution at `L = 400` (Lemma 2.3), so this is a worst-case obstruction, not an expectation or high-probability one. On the FKM instance and `Y = A^400` the count is exactly `1004559` (Sec. 4, verifier [F]). |
 | B | Question 4.6 for general algorithms | **PARTIAL.** **YES on `R2_d2`**: the diameter-2 scan of [r2-nnsearch-506.md](r2-nnsearch-506.md) Theorem 4.2 answers exact `NN(D1)` in `O(L)` worst-case query after `O(hL)` preprocessing. **OPEN on `R2_small`** and on general `R2`; this note removes the trie DFS as a candidate there but gives no other algorithm and no lower bound on all algorithms. |
 | C | Mass interface as repaired sup5/sup6 state it | **NOT MET by the trie route.** Even with `V = O(L)`, the cross-assignment matrix of the trie assignment is not known to be computable in `O(nL)` (r2-assign Sec. 5.4, unaudited). No option-(a) claim is made. The sup5/sup6 interface is restated from [r2-sup5-506.md](r2-sup5-506.md) Sec. 8 and [r2-sup6-506.md](r2-sup6-506.md) Sec. 3 (audited, repaired) in Sec. 5. |
 
@@ -131,14 +139,21 @@ why Lemma 2.1 is stated for `N_D(Y) = empty`, which is a legitimate input
 (Definition 2.3 of r2-assign includes the empty answer), and why the exact
 counts in Secs. 3-4 are for such reads.
 
-**Lemma 2.3 (such reads are the overwhelming majority).** The number of
-length-`L` words within Hamming distance `D` of some window is at most
-`h * sum_{i=0}^D C(L,i) 3^i`. If this is `< 4^L`, a read with
-`N_D(Y) = empty` exists; in fact all but that fraction of reads are such.
+**Lemma 2.3 (counting; the no-terminal obstruction is worst-case only).**
+The number of length-`L` words within Hamming distance `D` of some window is
+at most `h * sum_{i=0}^D C(L,i) 3^i`. If this is `< 4^L`, a length-`L` word
+with `N_D(Y) = empty` exists; in fact all but that fraction of length-`L`
+words are such. Under the read distribution, however, a read with no window
+within `D1` has probability at most `P(Bin(L,1/20) > D1)`, which is
+`3.1596... x 10^-16` at `L = 400`: the obstruction is worst-case only
+(positive probability, no expectation or high-probability obstruction).
 
 *Proof.* The Hamming ball of radius `D` around one word has
 `sum_i C(L,i) 3^i` words over a four-letter alphabet; union over the `h`
-windows. `[]`
+windows. For the read-distribution bound: a read is a copy of some window
+with `s` substituted positions, `s ~ Bin(L,1/20)`; if `s <= D1` its own
+window is within `D1`, so a read with no window within `D1` has `s > D1`.
+`[]`
 
 For the parameters of Sec. 3 the inequality holds with room to spare. At
 `L = 400`: `h = 8192`, the ball has
@@ -244,8 +259,11 @@ word-RAM algorithm with `O(hL)` preprocessing and `O(L)` query time solves
 `NN(D1)` for every `tau`-separated window set `A_S` with components of
 diameter at most two. This note shows that the early-terminating trie DFS is
 not such an algorithm on `R2`: its visited-node count is `2^{Omega(L)}` on
-an explicit `C_506 cap R2` family and on no-terminal reads, which are the
-overwhelming majority of reads (Lemma 2.3). It does not show that no
+an explicit `C_506 cap R2` family and on no-terminal reads. Under the read
+distribution such a read has probability at most
+`P(Bin(L,1/20) > D1) = 3.1596... x 10^-16` at `L = 400` (Lemma 2.3), so the
+obstruction is **worst-case only**: positive probability, but no
+expectation or high-probability obstruction. It does not show that no
 algorithm exists. What is known about the answer:
 
 * `R2_d2` (global diameter at most two): **YES**, by the exact `O(L)` scan
@@ -273,7 +291,8 @@ conditionally on `V = O(L)`. No option-(a) claim is made in this note.
 ## 6. What is proved, imported, finite, open
 
 **Proved here.** Lemma 2.1 (exact lower bound for no-terminal reads),
-Remark 2.2 (scope counterexample, finite), Lemma 2.3 (counting), Lemma 3.1
+Remark 2.2 (scope counterexample, finite), Lemma 2.3 (counting and the
+read-model bound), Lemma 3.1
 (`C_506` membership of de Bruijn truths), Lemma 3.2 (factor complexity),
 Theorem 3.3 (`R2` membership and the exact count), Corollary 3.4.
 
@@ -285,10 +304,11 @@ correctness/work and Question 4.6 of r2-assign; the diameter-2 scan and the
 enumeration obstruction of r2-nnsearch; the independent audit's corrections
 are themselves an audit, cited at their branch and commit.
 
-**Finite computations (evidence only).** The verifier's 5646 checks: FKM de
+**Finite computations (evidence only).** The verifier's 7261 checks: FKM de
 Bruijn sequences to order 13, exhaustive fibre checks for `(m,L) =
 (3,4..7), (4,5..6)`, trie DFS counts on small instances, `R2` arithmetic for
-`400 <= L <= 700`, and the `L = 400` exact total.
+`400 <= L <= 700`, the `L = 400` exact total, and the read-model
+probabilities including the exact tail `3.1596... x 10^-16` at `L = 400`.
 
 **Open.** Whether any `O(L)`-query algorithm exists on `R2_small` or general
 `R2` (Question 4.6 for other algorithms); the component structure of the de
@@ -306,7 +326,11 @@ of `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
   `C_506(L) cap R2`, and on any read with no window within `D1` the
   early-terminating trie DFS visits at least `(D1-m+2)2^m - 1` nodes; at
   `L = 400` this is `425983`, and for `Y = A^400` the exact total is
-  `1004559`. Hence `V = O(L)` is false for the trie DFS on `R2`. On `R2_d2`
+  `1004559`. Hence `V = O(L)` is false for the trie DFS on `R2`. This is a
+  **worst-case** statement: under the read distribution a read with no
+  window within `D1` has probability at most
+  `P(Bin(L,1/20) > D1) = 3.1596... x 10^-16` at `L = 400`, so it is not an
+  obstruction in expectation or with high probability. On `R2_d2`
   the answer to Question 4.6 is YES via the diameter-2 scan; on `R2_small`
   and general `R2` the existence question for other algorithms remains
   open. The mass interface is not met by the trie route.
@@ -317,10 +341,11 @@ of `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
   completion.
 * **Assumptions.** The `#506` scope lock; exactly `epsilon = 1/20`;
   `L >= 400`; `S in C_506`; binary alphabet embedded in DNA; reads may be
-  arbitrary length-`L` words (the algorithm must answer the empty case);
-  the word-RAM model.
+  arbitrary length-`L` words (the algorithm must answer the empty case;
+  worst-case contract: under the read distribution such a read has
+  probability at most `3.16 x 10^-16` at `L = 400`); the word-RAM model.
 * **Evidence.** Secs. 2-4; [verify_506_r2_trie.py](verify_506_r2_trie.py)
-  (5646 exact checks); [r2-nnsearch-506.md](r2-nnsearch-506.md) (unaudited);
+  (7261 exact checks); [r2-nnsearch-506.md](r2-nnsearch-506.md) (unaudited);
   [r2-assign-506.md](r2-assign-506.md) (unaudited) and its audit at
   `f16eeb0b`; [r2-sup5-506.md](r2-sup5-506.md) and
   [r2-sup6-506.md](r2-sup6-506.md) (audited, repaired).
@@ -329,12 +354,15 @@ of `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
   one branch before a shallow node of another (Remark 2.2). A trie-based
   `O(L)` query: impossible on truths with large factor complexity. The
   `D1+1` overlapping-block pigeonhole: false at a mismatch at position `D1`.
+  Treating the no-terminal read as typical: under the read distribution its
+  probability is at most `3.1596... x 10^-16` at `L = 400`, so the
+  obstruction cannot be promoted to an expected or high-probability one.
 * **Recommended next packet.** Decide the remaining Question 4.6 cases:
   an `O(L)`-query structure on `R2_small` (or a lower bound for all
   algorithms), plus the exact transition matrix of the assignment that is
   used; and analyse the component structure of de Bruijn truths in `R2`.
-* **Branch and commit.** `research/506-s50-trie-20261213`, based on
-  `origin/research/506-s50-nnsearch-20261213` (`9f7b7ad9`) with
-  `origin/optimal-noisy` (`69597d17`) merged (signed, `7441504e`); this note
+* **Branch and commit.** `research/506-s50-nntriefix-20261213`, based on
+  `origin/research/506-s50-trie-20261213` (`07a52d28`) with
+  `origin/optimal-noisy` (`214a96ce`) merged (signed, `a02ab014`); this note
   and `verify_506_r2_trie.py` are committed on the branch (signed), not
   merged.

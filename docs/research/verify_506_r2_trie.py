@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Exact finite checks for the R2 trie obstruction note (r2-trie-506.md).
 
-Standard library only; exact integers and exact combinatorics; no floating
-point in any decision; no randomness.  The universal statements (the exact
-lower bound V >= sum_{p<=D1} p_S(p), the C_506 membership of de Bruijn
-truths, and the R2 membership arithmetic) are argued in the note; this
-script checks their finite instances and the exact arithmetic at L = 400.
+Standard library only; exact integers, exact combinatorics and exact
+fractions.Fraction probabilities; no floating point in any decision; no
+randomness.  The universal statements (the exact lower bound
+V >= sum_{p<=D1} p_S(p), the C_506 membership of de Bruijn truths, and the
+R2 membership arithmetic) are argued in the note; this script checks their
+finite instances and the exact arithmetic at L = 400.
 
 Run: python3 docs/research/verify_506_r2_trie.py
 """
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import itertools
 import math
+from fractions import Fraction
 
 CHECKS = 0
 
@@ -253,5 +255,52 @@ n_L = sum(1 for i in range(h13) if pref[i + L0] - pref[i] <= D10)
 check(n_L == 0, "no terminal for Y=A^L at L=400")
 check(total == 1004559, "exact DFS count for Y=A^L at L=400")
 check(total >= count0, "exact count dominates lower bound")
+
+# ---------------------------------------------------------------- [G]
+# The read model: a uniform window, then 1/20 substitution per position (a
+# substituted letter uniform over the other three).  Every length-L word
+# has positive probability; a read with at most D substitutions has a
+# terminal (its own window), so P(no terminal) <= P(Bin(L,1/20) > D).
+def bin_tail(L: int, threshold: int) -> Fraction:
+    return Fraction(
+        sum(math.comb(L, s) * 19 ** (L - s) for s in range(threshold, L + 1)),
+        20 ** L)
+
+
+DNA = "ACGT"
+for m in (2, 3):
+    s = SEQS[m]
+    h = 2 ** m
+    for L in (m + 1, m + 2):
+        ws = [tuple(s[(i + j) % h] for j in range(L)) for i in range(h)]
+        D = 1
+        p_no = Fraction(0)
+        total = Fraction(0)
+        for Y in itertools.product(DNA, repeat=L):
+            pY = Fraction(0)
+            for w in ws:
+                p = Fraction(1, h)
+                for x, y in zip(Y, w):
+                    p *= Fraction(19, 20) if x == "AC"[y] else Fraction(1, 60)
+                pY += p
+            check(pY > 0, f"read has positive probability m={m} L={L}")
+            total += pY
+            if not any(sum(1 for x, y in zip(Y, w) if x != "AC"[y]) <= D
+                       for w in ws):
+                p_no += pY
+        check(total == 1, f"read law normalised m={m} L={L}")
+        check(p_no > 0, f"no-terminal read exists m={m} L={L}")
+        check(p_no <= bin_tail(L, D + 1),
+              f"no-terminal probability bound m={m} L={L}")
+
+L0 = 400
+D10 = (4 * L0) // 25 - 1
+p400 = bin_tail(L0, D10 + 1)
+check(Fraction(3159, 10 ** 19) < p400 < Fraction(316, 10 ** 18),
+      "P(no terminal) bracket at L=400")
+check(p400 * 425983 < Fraction(2, 10 ** 10),
+      "lower bound x probability < 2e-10")
+check(p400 * (8192 * 401) < Fraction(2, 10 ** 9),
+      "max visited x probability < 2e-9")
 
 print(f"all checks passed: {CHECKS}")
