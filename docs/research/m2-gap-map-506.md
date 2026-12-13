@@ -588,6 +588,18 @@ bound is `c2 = (3248/3600)^2/16`), Proposition H's boundary (`L >= 2172`,
 not `L > 2150`) and a missing `1/L` in §5.1. O7 remains **OPEN**; E27 keeps
 its label.
 
+**Repair applied (2026-12-13, not merged).** [psound-crosslength-506.md](psound-crosslength-506.md)
+was repaired in commit `3a21e718` on `research/506-s50-psound2fix-20261213`,
+with `verify_506_psound_crosslength.py` updated: Theorem D is re-proved for
+the deconvolved statistic `P_dec = (K^{-1})^{tensor k} P_hat` (variance
+`<= 7/n`, so no spread hypothesis), under `U >= L` and with the
+general-`delta` conversion at `C_0 = 2^63`; constants `G' = 2^23` and
+`C_0 = 2^60` (the exact recomputation needs only `G' = 2^20`).
+Proposition E's exact constants are `c2 = (3248/3600)^2/16` and
+`V_0 = L c2`; Proposition H's boundary is `L >= 2172`; the §5.1 chain
+carries the `1/L`; Theorem F's KEY-L consistency needs `Dmax`/`PER-S` and
+has factor `1/h`. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.

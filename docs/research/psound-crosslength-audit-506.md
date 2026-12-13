@@ -1,5 +1,17 @@
 # Independent audit of the cross-length self-check at 5% noise (#506, milestone 2, leaf O7)
 
+> **Repair note (2026-12-13).** The repairs R-1..R-7 recommended below were
+> applied to [psound-crosslength-506.md](psound-crosslength-506.md) and
+> `verify_506_psound_crosslength.py` in commit `3a21e718` on branch
+> `research/506-s50-psound2fix-20261213`: R-1 deconvolved statistic
+> `(K^{-1})^{tensor k}` with `G' = 2^23` (the repaired note's exact
+> recomputation needs only `2^20`), Theorem D re-proved with no spread
+> hypothesis; R-2 `U >= L` (the `U < L` branch is its Remark D3); R-3
+> general `delta` at `C_0 = 2^63`; R-4 KEY-L consistency via
+> `Dmax`/`PER-S`, factor `1/h`; R-5 exact `c2 = (3248/3600)^2/16`,
+> `V_0 = L c2`; R-6 boundary `L >= 2172`; R-7 the missing `1/L`. The body
+> of this audit is unchanged.
+
 Status: **independent audit**, session 50, 2026-12-13, branch
 `research/506-s50-psound2audit-20261213`, based on
 `origin/research/506-s50-psound2-20261213` at `0ad282bd` (which is based on
