@@ -1139,4 +1139,38 @@ theorem U_sound {L n u : ℕ} (S : DNAGenome) (hL : 2 ≤ L) (hn : 2 ≤ n)
     linarith
   exact hexp
 
+/-- Complement rule for the finite iid event probability. -/
+theorem eventProb_compl {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (n : ℕ)
+    (E : (Fin n → W) → Prop) [DecidablePred E] :
+    eventProb p n (fun r => ¬ E r) = 1 - eventProb p n E := by
+  classical
+  have hsplit : ∀ r : Fin n → W,
+      (if ¬ E r then tupleLikelihood p n r else 0) =
+        tupleLikelihood p n r - (if E r then tupleLikelihood p n r else 0) := by
+    intro r
+    by_cases h : E r <;> simp [h]
+  unfold eventProb
+  simp_rw [hsplit]
+  rw [Finset.sum_sub_distrib]
+  have h1 : (∑ r : Fin n → W, tupleLikelihood p n r) = 1 := by
+    rw [sum_tupleLikelihood, hp.2, one_pow]
+  rw [h1]
+
+/-- **Decision form of Lemma VE item 3**: when `W_block(S) > L/4`, the
+variance-excess conjunct rejects (`Theta < U'`) with probability at least
+`1 - 2^{-(u+2)}` at the note's threshold.  This is the reject side of the
+guard's `(U')` decision; the accept side (item 4) is not formalized. -/
+theorem U_reject_correct {L n u : ℕ} (S : DNAGenome) (hL : 2 ≤ L) (hn : 2 ≤ n)
+    (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 ≤ (n : ℝ))
+    (hD : (L : ℝ) / 4 < Wblock S L) :
+    1 - (1 / 2 : ℝ) ^ (u + 2) ≤
+      eventProb (noisy5Law S L) n (fun r => Theta L < Ustat r) := by
+  classical
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hsound := U_sound S hL hn hu hnth hD
+  have hcompl := eventProb_compl (noisy5Law S L) hp n (fun r => Theta L < Ustat r)
+  simp only [not_lt] at hcompl
+  linarith
+
 end AssemblyP1.Noisy5BLGuardRandomRepair
