@@ -369,6 +369,10 @@ async function browserChecks(base, driverUrl) {
     const { handle: viewer } = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
     const switchTo = (handle) => call('POST', `/session/${sid}/window`, { handle })
     const currentSlide = (slide) => sh(`return window.__slidev__?.nav.currentSlideNo === ${slide}`)
+    const failureDetail = async () => JSON.stringify({
+      failedResources: (await failedResources()).slice(0, 5),
+      javascriptErrors: (await javascriptErrors()).slice(0, 5),
+    })
 
     await switchTo(viewer)
     await goto(`${base}/#/1`, 0)
@@ -378,7 +382,7 @@ async function browserChecks(base, driverUrl) {
     await sh(`localStorage.setItem('slidev-sync-directions', JSON.stringify({ viewerSend: false }))`)
     await call('POST', `/session/${sid}/refresh`, {})
     const viewerReady = await waitFor(() => currentSlide(1), 30000)
-    check('preview: audience tab starts on slide one', Boolean(viewerReady))
+    check('preview: audience tab starts on slide one', Boolean(viewerReady), viewerReady ? '' : await failureDetail())
     if (!viewerReady) return
 
     await switchTo(presenter)
@@ -386,7 +390,7 @@ async function browserChecks(base, driverUrl) {
     const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
     const notes = loadBiologistsNotes()
     const firstNote = await waitFor(() => readPresenterNote(1, notes), 30000)
-    check('preview: first presenter note matches the deck source', Boolean(firstNote))
+    check('preview: first presenter note matches the deck source', Boolean(firstNote), firstNote ? '' : await failureDetail())
     if (!firstNote) return
 
     const navRequests = () => sh(String.raw`
@@ -404,7 +408,8 @@ async function browserChecks(base, driverUrl) {
       await sh('performance.clearResourceTimings()')
       await key(shortcut)
       const note = await waitForPresenterNote(slide, notes)
-      check(`preview: ${direction} navigation shows the source note for slide ${slide}`, Boolean(note))
+      check(`preview: ${direction} navigation shows the source note for slide ${slide}`,
+        Boolean(note), note ? '' : await failureDetail())
       if (!note) return
 
       const sync = await waitFor(async () => {
@@ -418,7 +423,8 @@ async function browserChecks(base, driverUrl) {
 
       await switchTo(viewer)
       const audienceMoved = await waitFor(() => currentSlide(slide), 10000)
-      check(`preview: audience follows the presenter to slide ${slide}`, Boolean(audienceMoved))
+      check(`preview: audience follows the presenter to slide ${slide}`,
+        Boolean(audienceMoved), audienceMoved ? '' : await failureDetail())
       await switchTo(presenter)
     }
   }
