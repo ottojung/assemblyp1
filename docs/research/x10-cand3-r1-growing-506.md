@@ -415,6 +415,23 @@ More generally, `(R)^2 >= 8388608 C_s lnL / b_max` (as
 provably `>= 1` whenever `b_max <= 8388608 C_s lnL`: no obstruction is
 possible there.
 
+**Raw versus normalized sums.** Definition GROW compares the
+normalized sums `S_J/|J|`, as `BLOCK_M` does. If the classes are
+compared by their **raw** sums `S_J`, the spike class has mean excess at
+least `98/135` (not `d0^3/b_J`) while the difference variance lower
+bound is only `b_max L/524288` (the monomial count of Lemma 4.1 without
+the `1/b` normalization), so
+
+```
+mu/sigma_bar <= (d0^3 + 15 y0 d0^2) sqrt(524288 n0/(b_max L))
+              <= 862 sqrt(C_s (3+lnL)/b_max),
+```
+
+which is `<= 1/8` when
+`b_max >= 64*524288*(3479/3375)^2*(4/3) C_s(3+lnL) > 47537714 C_s(3+lnL)`
+(verifier [V]). Neither the raw nor the normalized form is settled at
+class size `Theta(log L)`.
+
 ## 5. Computation kinds and the word-packed refinement
 
 ### 5.1 Kinds (i)–(iii)
@@ -539,7 +556,9 @@ It checks:
   `ln(10^14) < 42` (from `e > 12/5`, `(12/5)^3 > 10`) and
   `10^14/(4*42) >= 715827883*(3+42)`, plus the monotonicity margin
   `1/(8*42) >= 715827883/10^14`; `L >= 4` and `(L-2) >= L/2` at
-  `L = 10^14`;
+  `L = 10^14`; the raw-sum coefficient
+  `64*524288*(3479/3375)^2*(4/3) > 47537714` and
+  `(3479/3375)^2*524288*(4/3) <= 862^2`;
 - [H] the hypercontractivity constants used: `9^6 = 531441`,
   `27^3 = 19683 <= 20000`, and the Lemma R arithmetic
   `8*531444*(2000)^2 = 17006208000000`,
@@ -552,10 +571,10 @@ It checks:
   rotation comparison, and the class separation `3000` vs `6991` for
   `M in {2,3,4}` with `b_max < L-6009`.
 
-Recorded output 2026-12-13 (54 checks, all passing):
+Recorded output 2026-12-13 (56 checks, all passing):
 
 ```
-OK: all x10-cand3-r1-growing checks passed (54 checks)
+OK: all x10-cand3-r1-growing checks passed (56 checks)
 ```
 
 (Full line-by-line output is reproduced by running the verifier.)

@@ -83,6 +83,11 @@ ok(Fraction(4, 3) * 536870912 == 715827882 + Fraction(2, 3),
 ok(Fraction(715827883) > Fraction(4, 3) * 536870912,
    "[V] 715827883 > (4/3)*536870912")
 ok(640000 ** 2 == 409600000000, "[V] 640000^2 = 409600000000")
+q_raw = Fraction(64 * 524288 * 4, 3) * Fraction(3479, 3375) ** 2
+ok(q_raw > 47537714,
+   "[V] raw-sum threshold coefficient 64*524288*(3479/3375)^2*(4/3) > 47537714")
+ok(Fraction(3479, 3375) ** 2 * 524288 * Fraction(4, 3) <= 862 ** 2,
+   "[V] (3479/3375)^2*524288*(4/3) <= 862^2")
 ok(3 * 2 * 10 ** 11 >= 640000 ** 2,
    "[V] n0 >= 3L at L = 2*10^11 covers the Berry-Esseen threshold")
 # Boundary instance of (G''): L = 10^14, C_s = 1, ln L <= 42.
