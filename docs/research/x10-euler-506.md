@@ -671,7 +671,7 @@ only; every property above is checked exactly on the literal word.
 
 ## 7. Coverage of `T_16` and what stays open
 
-By Theorem E (conditional on `(H_conn)`), the branch decodes
+By Theorem E, the branch decodes
 `E_15 ∩ T_16` (slice-sound, at `C_eu = 5·10^18`). This part is nonempty
 (Theorem W, unconditional modulo `REFL`) and strict:
 
