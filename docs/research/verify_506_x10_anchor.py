@@ -330,9 +330,10 @@ def main():
           "[F] D(1/4||43/100) >= 1/16 (Pinsker)")
     check(2 * (Fraction(1, 4) - total) ** 2 > Fraction(1, 100),
           "[F] D(1/4||0.1757) >= 1/100 (Pinsker at the exact mean bound)")
-    # located probability: at most one corruption in the 31 positions
-    loc = Fraction(19, 20) ** 30 * (Fraction(19, 20) + Fraction(31, 20))
-    print("    P(read located) >= P(<=1 corruption in 31) =", show(loc))
+    # located probability: no corruption, or exactly one corruption away
+    # from the marker position p (a corruption at p kills all 16 windows)
+    loc = Fraction(19, 20) ** 31 + 30 * Fraction(1, 20) * Fraction(19, 20) ** 30
+    print("    P(read located) >= P(no corruption or one outside p) =", show(loc))
     check(loc > Fraction(1, 2), "[F] a read is located with probability > 1/2")
     cons = 2 * (Fraction(1, 2) - Fraction(1, 20)) ** 2
     check(cons == Fraction(81, 200), "[F] consensus exponent 81/200 per located read")

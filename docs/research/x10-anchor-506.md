@@ -205,8 +205,9 @@ least `1 - exp(-n/100)` (up to the union over the observed 16-mers) the set
 `Ahat` of step 2 is exactly `{W_0,...,W_15}`.*
 
 *Proof.* For `w = W_j`: `count(w)` is a sum over the `n` reads of the
-indicator that the read window at `p-j` equals `W_j`; its mean is
-`n (19/20)^16 >= (43/100) n` ([A]). Chernoff with Pinsker
+indicator that the read window at `p-j` equals `W_j`; its mean is at least
+`n (19/20)^16 >= (43/100) n` ([A]) (the other windows contribute
+non-negatively). Chernoff with Pinsker
 (`D(1/4 || b) >= 2(1/4 - b)^2`): `Pr[count < n/4] <= exp(-n D(1/4 || 43/100))
 <= exp(-n/16)` since `2(1/4 - 43/100)^2 = 162/2500 > 1/16`.
 For a non-anchor `w` containing `c`: the mean is at most `(9/50)n` by
@@ -242,10 +243,11 @@ read, a hit of `W_j` at `t` gives `i = t+j`; since `W_j` occurs in `S` only
 at `p-j`, the read position `t` must correspond to `S` position `p-j`, so
 `i = p + (t - (p-j)) = p + r` where `r` is the read's rotation: every hit of
 every read gives the same, correct `i`. A read is located whenever at least
-one of its 16 anchor windows is uncorrupted; `P(at most one corruption
-among the 31 positions around p) = (19/20)^30 (19/20 + 31/20) > 1/2`, so
-each read is located with probability at least `1/2` and `n' >= n/2`
-w.h.p. The located reads are iid noisy copies of `S` aligned at `p`. At
+one of its 16 anchor windows is uncorrupted; the probability of that
+event is at least `P(no corruption) + P(exactly one corruption away from p)
+= (19/20)^31 + 30 (1/20)(19/20)^30 > 1/2` (a corruption at `p` itself kills
+all 16 windows and is excluded), so each read is located with probability
+at least `1/2` and `n' >= n/2` w.h.p. The located reads are iid noisy copies of `S` aligned at `p`. At
 each position the majority over `n'` copies errs with probability at most
 `exp(-2 n' (1/2 - 1/20)^2) = exp(-(81/200) n')` ([F]); union over the `L`
 positions and the failure events gives error at most `2^-u` for
@@ -477,7 +479,7 @@ Recorded output 2026-12-13 (long repeated lines elided):
 [ok] [F] anchor KL > 7/100
 [ok] [F] D(1/4||43/100) >= 1/16 (Pinsker)
 [ok] [F] D(1/4||0.1757) >= 1/100 (Pinsker at the exact mean bound)
-    P(read located) >= P(<=1 corruption in 31) = 134149/250000
+    P(read located) >= P(no corruption or one outside p) = 65733/125000
 [ok] [F] a read is located with probability > 1/2
 [ok] [F] consensus exponent 81/200 per located read
 [ok] [F] at L=400,u=3 the consensus exponent (81/200)(n/2) exceeds u ln2 + ln L
