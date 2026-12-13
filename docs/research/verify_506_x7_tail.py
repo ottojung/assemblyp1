@@ -334,6 +334,7 @@ check(K <= hk < K4, "[F] part-(b) instance lies in R3")
 check(hk ** 4 < L * 4 ** L, "[F] part-(b) instance has not (D) (first clause fails)")
 n0 = ceil_div(Cp * hk ** 4 * 3, L)
 check(4 * (4 ** L) > n0, "[F] D > n0/4 at n0=ceil(C' h^4*3/400) (B=h, u=3): dense guard fails")
+check(4 ** L > n0, "[F] D > n0 (dense table allocation LD exceeds n0*L by factor D/n0)")
 check(Fraction(p * p) < L * V ** L and p > L // 2,
       "[F] part-(b) instance arms (B),(E) fail; p=201<=127L/128 (span-p would apply if dense ran)")
 
