@@ -224,6 +224,11 @@ def main():
             assert npd.get(a, 0) + npd.get((9 + a) % L, 0) <= 6
     ok(True, "[C] mirrors at L=10000: R1 gaps, primitive, six distances, "
              "P(a) <= 6 on A_9")
+    for cset, spike, other in (({0, 9, 3009}, 3000, L - 3009),
+                               ({0, 9, L - 3000}, L - 3009, 3000)):
+        assert n3(cset, L, spike, 9) == 1
+        assert n3(cset, L, other, 9) == 0
+    ok(True, "[C] mirrors: N_3(spike) = 1 and N_3(mirror lag) = 0")
 
     # Psi^sharp incompleteness on the mirrors: the 8-mer A^8 has a
     # non-loop out-edge of multiplicity > 1 in the 9-mer graph (the
