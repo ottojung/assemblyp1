@@ -98,9 +98,9 @@ fails. Exact instance `L = 5, x = a = 2` (`C`-set `{0,2,4}`):
 full expansion  = 103161180914848/3125131875 = (9v+5v^2+v^3)/L.
 ```
 
-The same mismatch occurs at every tested `x = a` instance (verifier
-[K2]), because the pair sum `T2 = F_x+F_a+F_{x+a}` then contains `F_x`
-twice. **Repair R-P1:** in Lemma KLREF' assume `x != a` (equivalently,
+The same mismatch occurred at every `x = a` instance tested during this
+audit (the verifier [K2] records `L = 5, x = a = 2`), because the pair
+sum `T2 = F_x+F_a+F_{x+a}` then contains `F_x` twice. **Repair R-P1:** in Lemma KLREF' assume `x != a` (equivalently,
 the three pairwise differences are distinct). This costs nothing in
 `R1`, where `x <= 2000 < a`, so Theorem LOC' is unaffected.
 
@@ -244,7 +244,7 @@ From `n >= bL^2/(1.1943936*10^11 C_W) - O(L)` and
 `N_A <= C N*(L,L,1/8) <= 15000 C L(3+ln L)` one gets
 `L <= 1.7915904*10^15 C C_W (3+ln L)/b` (up to lower order). At
 `L0 = 2^58 C C_W/b` the note checks the `C=C_W=b=1` case:
-`2^58 >= 1.792*10^15 (3+58 ln 2)` (verifier [P2]). But for larger
+`2^58 >= 1.792*10^15 (3+58*(69/100))` (verifier [P2]). But for larger
 `C C_W/b` the inequality `L0 <= 1.792*10^15(3+ln L0)` can hold, so
 `L0` is not excluded. Exact instance `C C_W/b = 2^200` with
 `ln 2 >= 69/100`: `3 + ln L0 >= 3 + 258*(69/100) = 181.02` and
@@ -252,7 +252,8 @@ From `n >= bL^2/(1.1943936*10^11 C_W) - O(L)` and
 says "whenever `ln(C C_W/b) <= 117`"; the theorem's "in particular for
 every `L >= 2^58 C C_W/b`" must carry that condition (or use a larger
 constant). This does **not** affect the `2^64` claim for `ASM-COND`
-with any fixed constants, since `2^64 >> 4*10^17`; the `2^58` sentence
+when `ln(C C_W/b) <= 10246`, which holds for the constants of any
+concrete algorithm; the `2^58` sentence
 is the only overstatement.
 
 ### 4.3 Finding A-P6: `Q_r` is defined with the wrong shift
@@ -282,10 +283,9 @@ uniform target includes `delta = 1/8` (where `N*` is smallest), so
 ### 4.5 Finding A-P8: constant truncation
 
 `1.194*10^11` is a truncation of `552960*216000 = 119439360000 =
-1.1943936*10^11`. Since the theorem uses it as a denominator in a lower
-bound on `n`, the exact statement is off by `3*10^-4` in the safe
-direction? No: `bL^2/(1.194*10^11) > bL^2/(1.1943936*10^11)`, so the
-claimed lower bound is slightly larger than what is proved.
+1.1943936*10^11`. Since it is a denominator in a lower bound on `n`,
+`bL^2/(1.194*10^11) > bL^2/(1.1943936*10^11)`: the claimed lower bound is
+slightly larger than what is proved.
 **Repair R-P8:** write `1.19*10^11` (safe) or the exact
 `1.1943936*10^11`, and adjust `1.792*10^15` to the corresponding
 `1.79*10^15`/`1.7915904*10^15`.
@@ -336,8 +336,7 @@ Applied to [x10-r1-pass-506.md](x10-r1-pass-506.md):
   remark); header/ledger adjusted.
 - **R-P2** displayed `E[F_d F_e]`: spurious `+ 1[d=e,2d=0]` deleted.
 - **R-P3** coincidence paragraph rewritten: `m <= 1`, `r <= 1`,
-  `m = r = 1` impossible; `x+2a = L` and `2(x+a) = L` included; the
-  `3x = 0` subcase of `k = 1` noted.
+  `m = r = 1` impossible; `x+2a = L` and `2(x+a) = L` included.
 - **R-P4** Section 3's `[C2]` sentence: `x+2a = L`, not `2x+a = L`.
 - **R-P5** Theorem PSK annotated as not proved: the Gaussian
   comparison is flagged with the exact counterexample, and the `2^58`
