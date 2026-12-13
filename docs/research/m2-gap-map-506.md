@@ -948,6 +948,41 @@ named truths), `U < L` completeness, KEY-L positivity at `|g| > L`,
 the general Chernoff conversion, and general soundness of `Psi_Z`
 beyond the spread slice. O7 remains **OPEN**; E27 keeps its label.
 
+**Noncentrality refuted; identical-read-law pairs characterised, audited
+(2026-12-13).** The note [psound-noncentral-506.md](psound-noncentral-506.md)
+(verifier `verify_506_psound_noncentral.py`) was audited in
+[psound-noncentral-audit-506.md](psound-noncentral-audit-506.md) with
+independent exact verifier `verify_506_psound_noncentral_audit.py`
+(108 exact checks, no shared code): **PASS with repairs R-1..R-4**
+(applied in the note; census corrected to `147` at `L = 2`, quantifier
+order `forall C exists B` made explicit, `N*`-finiteness argument
+completed). What is now proved: (i) at `L = 10`, `S = A^15 C` (`h = 16`,
+non-spread, in `C_506(10)`) and primitive `g = A^22 C A^8 C` (`m = 32`,
+also in `C_506(10)`, both memberships by Parikh and Euler enumeration)
+have identical normalised 9-spectra but different read laws
+(`6/16 != 13/32` at `A^10`), so for every fixed `C > 0` (choosing `B`
+large via `X5(2)`) `Psi_Z` accepts `g` under `S` with probability
+`>= 7/8` at `n >= C N*(B,10,1/8)`: Theorem Z(b)'s noncentrality condition
+fails identically (gap `0` at every width-9 coordinate) for a non-spread
+truth (**REFUTED for `Psi_Z`**; Theorem Z(b) itself and Corollary Z2 are
+unaffected); (ii) for every `L`, distinct-length words with identical read
+laws satisfy: the longer word is never in `C_506(L)`, and if the shorter
+is then `m = b h` and `D(g) = b D(S) = D(S^b)` (Theorem R); such pairs
+exist for every `L >= 2` (Theorem E, two-run scaled blocks); no
+in-class pair exists, `N*` is finite, and no merged statement is broken
+(nstar8 Prop. 4.1/(US), nstar6, X5 items 1--4, Theorem D,
+`Psi^sharp`, B3 all range over class pairs or `|g| = L`); the exact census
+(binary, `h <= 12`) has longer-in/both-in counts `0` throughout;
+(iii) consequently `Psi_Z` with the width-`L` fibre gate `Phi_L` is
+complete but unsound on the pair in (i), and every factored check
+(candidate-only complete predicate and width-9 event through `m <= U` and
+`P_g^{(9)}`) is **OBSTRUCTED** by the same pair. What remains open is
+exactly: a beyond-width-9 check with uniform `C·N*` noncentrality
+against width-9-identical class candidates (or an exact width-`L`
+obstruction), an `O(nL)` decision for `Phi_L`, `U < L` completeness
+beyond the rigid slice, KEY-L positivity at `|g| > L`, and the general
+Chernoff conversion. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
