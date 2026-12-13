@@ -62,7 +62,7 @@ the universal statements are the arguments in the text.
 | i | Deterministic worst-case word-RAM `O(nL)` assignment of all `n` reads, including preprocessing and output | **PARTIAL.** The assignment is exactly Hamming near-neighbour search at radius `D1` (Definition 2.3 and Lemmas 2.1-2.2). The trie search (Algorithm 4.2) is correct and costs `O(hL)` preprocessing plus `O(L + V)` per read, `V` the visited nodes (Lemma 4.4). Whether `V = O(L)` uniformly is **OPEN** (Sec. 4.6). For exact-agreement schemes the deterministic `O(nL)` implementation (suffix index plus offline join) exists, but Theorem 3.2 shows its success is at most `c_G t (19/20)^(L-tau)` with `c_G <= 3` on `R2_small`. |
 | ii | Every read within the stated Hamming radius assigned to its component | **PROVED conditional on solving NN(D1)** (Lemma 2.2, with the assignedness hypothesis): all-window NN(`D1`) guarantees the radius `D1` (`tau-D1-1 >= D1`). The radius `D3 = D1-2` is the one-representative-per-component radius (`d(w,w0(G)) <= 2` on `R2_small`). The trie search is all-window and returns the component; its worst-case time is the open part. |
 | iii | Explicit, correct misassignment bound `q` at exactly `1/20` | **PROVED as a valid conservative bound** (Sec. 2.4): `q = P(Bin(L,1/20) >= ceil(tau-2-D1))`, and `q <= p0 = P(Bin(L,1/20) > D3)`. The sharp representative threshold is `tau-D1`, whose tail at `L = 400` is exactly the sup4 `q = 3.1596... x 10^-16`; the note's `q = p0 = 4.0941... x 10^-15` is looser (12.95... times it), not "the corrected" tail. |
-| iv | Valid `n`-scale mass estimate with bias and tail bounds in the form sup5/sup6 need | **PROVED conditional on `p0, q`** (Sec. 5): `A = D + O`, `D_{jj} >= 1-p0`, `O_{ji} <= q`, `rho = hq/(1-p0) <= 1/4` (from `h q <= 1/8`), `||A^{-1}||_inf <= 8/3`, unbiased `A^{-1}J/n`, plug-in bias at most `(p0+q)/(1-p0)`, Hoeffding/Bernstein tails with the repaired sup6 variance. Under exact agreement, `1-p0 <= c_G t (19/20)^(L-tau)` with `c_G <= 3` on `R2_small`, and the mass term exceeds `Delta` by `1771.74...` at `(400,480)` (`5315.24...` only for `c_G = 1`) (Corollary 3.3). |
+| iv | Valid `n`-scale mass estimate with bias and tail bounds in the form sup5/sup6 need | **PROVED conditional on `p0, q` and NN(`D1`)** (Sec. 5): `A = D + O`, `D_{jj} >= 1-p0`, `O_{ji} <= q`, `rho = hq/(1-p0) <= 1/4` (from `h q <= 1/8`), `||A^{-1}||_inf <= 8/3`, unbiased `A^{-1}J/n`, plug-in bias at most `(p0+q)/(1-p0)`, Hoeffding/Bernstein tails with the repaired sup6 variance. Under exact agreement, `1-p0 <= c_G t (19/20)^(L-tau)` with `c_G <= 3` on `R2_small`; the `8/3` mass bound is invalid there and the factors `1771.74...`/`5315.24...` are **withdrawn as not proved** (Corollary 3.3; `r2-route2-audit-506.md` `9584c38c`). |
 | v | Which lines of sup5/sup6 are replaced, and do `(I_5)`/`(I_6)` change | **STATED EXACTLY in Sec. 7**, against the repaired sup5/sup6 at `60d4e40d`. `(I_5)` includes `gamma` exactly as repaired sup5 does; `(I_6)` is repaired sup6's with `v_G` of repaired sup6 Lemma 2.1. Most of the original "replaces" statements are redundant or conflicting and are withdrawn. |
 
 Nothing open is called proved. No lower bound on the assignment problem is
@@ -323,23 +323,33 @@ agreement probability `(1/20)(1/3) = 1/60 <= 19/20`, so
 `(19/20)^{17/25} = 2^{-0.0503...} < 2^{-0.05}` (exact integer comparison in
 the verifier [D]). `[]`
 
-**Corollary 3.3 (mass consequence).** Let `a = c_G t (19/20)^{L-tau}`,
+**Corollary 3.3 (mass consequence; repaired by
+[r2-route2-audit-506.md](r2-route2-audit-506.md) at `9584c38c`).** Let
+`a = c_G t (19/20)^{L-tau}`,
 with `c_G <= 3` on `R2_small`. Under the hypotheses of Theorem 3.2
-(including Hypothesis 3.2a), `A_GG <= a`. Since `A e_G` is the `G`-th
-column of `A` with entries `A_jG`, and `||A e_G||_inf <= max(a, q)`, one
-has `||A^{-1}||_inf >= 1/max(a,q)`. Hence the true mass error is at least
-
-```
-(1/max(a,q)) sqrt(ln(2h/eta)/(2n)),
-```
-
-which at `(L,h,u,eta) = (400,480,3,1/8)`, `n = 30000 h^4 u/L`, `t = D1+1`
-exceeds `Delta = 1/(2 h Bcap_eff)` by a factor `1771.74...` with `c_G = 3`
-(and `5315.24...` only if `c_G = 1`) (exact check in the verifier [G]).
-So an exact-agreement assignment cannot supply the `n`-scale mass that
-`(I_5)`/`(I_6)` use. Note that `(I_5)`'s `E_mass` is the fixed
-`(8/3) sqrt(ln(2h/eta)/(2n))`; what is proved here is the lower bound on
-the true `||A^{-1}||_inf`, so the fixed `8/3` is not justified under exact
+(including Hypothesis 3.2a), `A_GG <= a`. Since `a + hq < 1`, the
+row-sum bound gives `||A^{-1}|| >= 1/(a+hq)`, which exceeds `10^3` at
+`L = 400` (verifier [G]). ~~Since `A e_G` is the `G`-th column of `A` with entries
+`A_jG`, and `||A e_G||_inf <= max(a, q)`, one has
+`||A^{-1}||_inf >= 1/max(a,q)`. Hence the true mass error is at least
+`(1/max(a,q)) sqrt(ln(2h/eta)/(2n))`, which at `(L,h,u,eta) =
+(400,480,3,1/8)`, `n = 30000 h^4 u/L`, `t = D1+1` exceeds
+`Delta = 1/(2 h Bcap_eff)` by a factor `1771.74...` with `c_G = 3`
+(and `5315.24...` only if `c_G = 1`) (exact check in the verifier [G]).~~
+**[The `1/max(a,q)` step and the factors `1771.74...`, `5315.24...` are
+WITHDRAWN as not proved: an operator-norm bound does not lower-bound the
+realised error `A^{-1} Z`, and the needed anti-concentration is
+missing.]** What is proved on the lower side is the variance bound
+`Var(theta_hat_G) >= theta_G/(4 a n)`, i.e.
+`sd(theta_hat_G) >= (1/2) sqrt(theta_G/(a n))`; at `theta_G = 1/h`,
+`Delta = 1/(2hB)` and this `a` it gives `(sd/Delta)^2 >= h B^2/(a n)`,
+which is below one at `(400,480)` (verifier [G]): the operator bound
+alone does not reach `Delta` here. So an exact-agreement assignment
+cannot supply a provably
+well-conditioned `n`-scale mass that
+`(I_5)`/`(I_6)` use; the `1-eta` error lower bound is **OPEN**.
+Note that `(I_5)`'s `E_mass` is the fixed
+`(8/3) sqrt(ln(2h/eta)/(2n))`; the `8/3` is not justified under exact
 agreement.
 
 ### 3.2 Deciding the `|S| > L - tau` step
@@ -576,9 +586,10 @@ its exact check; verifier [H] re-evaluates the grid rows below).
   `O(nL)`. This is an extra open requirement, recorded here and not hidden.
 * **With exact agreement (Theorem 3.2, Hypothesis 3.2a):**
   `1-p0 <= A_GG <= c_G t(19/20)^{L-tau}`, so
-  `||A^{-1}|| >= 1/(c_G t(19/20)^{L-tau} + q)` and the mass error exceeds
-  `Delta` by a factor `1771.74...` at `(400,480)` (`5315.24...` only for
-  `c_G = 1`). No choice of the certificate family repairs this: the bound
+  `||A^{-1}|| >= 1/(c_G t(19/20)^{L-tau} + q)`; the mass-error factors
+  `1771.74...`/`5315.24...` are **withdrawn as not proved**
+  (anti-concentration missing; `r2-route2-audit-506.md` `9584c38c`).
+  No choice of the certificate family repairs this: the bound
   is on the probability that the read agrees with its own window at all.
 
 ### 5.5 Scale
@@ -658,10 +669,12 @@ UNAUDITED versions this note originally consulted.
 
 **Do `(I_5)`/`(I_6)` change?** `(I_5)` keeps the repaired sup5 form
 (including `gamma`); it is justified if NN(`D1`) is solved, and is not
-justified under exact agreement (the true `||A^{-1}||` bound exceeds
-`Delta` by `1771.74...` at `(400,480)` with `c_G <= 3`). `(I_6)` keeps the
+justified under exact agreement (the true `||A^{-1}||` is at least
+`1/(a+hq)` and the variance lower bound exceeds `Delta` at `(400,480)`;
+the `1771.74...` factor is withdrawn). `(I_6)` keeps the
 repaired sup6 form with `v_G` from sup6 Lemma 2.1; its grid verdicts are
-unchanged (all Table 3.1 rows HOLDS, re-evaluated in [H]).
+unchanged (all Table 3.1 rows HOLDS, re-evaluated in [H]) **but
+conditional on the unproved variance bound**.
 
 ## 8. Finite verifier
 
@@ -696,12 +709,14 @@ checks:
   where the DFS visits at least `h + 4` nodes and at most `h(L+1)`
   (evidence only);
 * **[G]** the mass arithmetic: `rho <= 1/4` from `h q <= 1/8`,
-  `1-p0 >= 1/2`, `||A^{-1}|| <= 8/3`, `h q <= 1/8` and `4 h q <= 1-p0` at
+  `1-p0 >= 1/2`, `||A^{-1}|| <= 8/3` for the NN(`D1`) assignment, `h q <= 1/8`
+  and `4 h q <= 1-p0` at
   `L in {400,1000,4000}`; the counterexample `A = [[3/4,1/8],[1/4,7/8]]`
   with first row of `A^{-1}` summing to `6/5` (so `c^T 1 = 1` is false);
-  and the barrier mass error at `(400,480)`: `5315.24... Delta` with
-  `c_G = 1`, `1771.74... Delta` with `c_G = 3` (still `> 1000`, not
-  `> 5000`);
+  and the **refutation** for exact agreement at `(400,480)`:
+  `a < 1-p0`, `1/(a+hq) > 10^5`, and the variance lower bound exceeds
+  `Delta` but does not reach `1000 Delta` (the `5315.24...`/`1771.74...`
+  factors are withdrawn);
 * **[H]** the `(I_6)` verdicts at the sup6 Table 3.1 rows, pair and triple,
   with the old and the repaired sup6 correction terms, using the correct
   `sqrt(2 v Lambda / n)`; and the sup6 correction `<= 2^{-L/20}`;
@@ -757,9 +772,10 @@ Sec. 6). Its `[A2]` "wrong component" reading is not realizable.
   `tau-D1`, whose tail at `L = 400` is the sup4 `q = 3.16 x 10^-16`.
   Exact-agreement schemes cannot do it: their success is at most
   `c_G t(19/20)^{L-tau} <= c_G t 2^{-L/20}` with `c_G <= 3` on `R2_small`
-  (Theorem 3.2, conditional on Hypothesis 3.2a), which makes the mass error
-  exceed `Delta` by `1771.74...` at `(400,480)` (`5315.24...` only for
-  `c_G = 1`) (Corollary 3.3). The trie DFS is a correct all-window
+  (Theorem 3.2, conditional on Hypothesis 3.2a), which makes the mass
+  matrix ill-conditioned (`||A^{-1}|| >= 1/(a+hq)`) with a variance
+  lower bound above `Delta`; the `1771.74...`/`5315.24...` error factors
+  are withdrawn (Corollary 3.3). The trie DFS is a correct all-window
   radius-`D1` assignment in `O(hL + n(L+V))`; `V = O(L)` is open, so the
   packet's worst-case `O(nL)` assignment is **not delivered**. The mass
   interface is Lemmas 5.1-5.2 and 5.4, with the variance imported from

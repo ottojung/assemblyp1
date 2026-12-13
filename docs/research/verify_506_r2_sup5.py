@@ -15,6 +15,13 @@ included in (I_5) (R-3), the probability budget is the repaired one
 direction (R-4).  Delta = 1/(2hBcap_eff) is four times LOOSER than the
 (SUP') tolerance 1/(8hBcap).
 
+Further repaired after the independent R2 route audit (9584c38c,
+r2-route2-audit-506.md): the pigeonhole step of Lemma 5.2(1) is refuted
+(the D1+1 blocks overlap at position D1), so D_jj >= 1-p0 and the 8/3
+bound are not asserted; Blocks C-E now check the refutation (a < 1-p0,
+1/(a+hq) > 1e5, the variance ratio) and the (I_5) grid arithmetic is
+labelled conditional on the withdrawn E_mass.
+
 Run: python3 docs/research/verify_506_r2_sup5.py
 """
 from fractions import Fraction as Fr
@@ -273,8 +280,17 @@ def block_c():
         s0 = misassign_threshold(L)
         check(s0 >= ceil_div(4 * L, 25) - 3,
               "C: s0 >= 4L/25 - 3 L=%d" % L)
-        # Correct reads with s <= D3 are assigned (pigeonhole).
-        check(D3 <= D1, "C: D3 <= D1 L=%d" % L)
+        # REFUTED: the D1+1 blocks overlap (D1 lies in every one), so a
+        # read with one mismatch at D1 is not assigned by any block.
+        for j in range(min(D1 + 1, 50)):
+            check(j <= D1 < j + L - D1, "C: common position L=%d j=%d" % (L, j))
+        w = "A" * L
+        Y = "A" * D1 + "C" + "A" * (L - D1 - 1)
+        check(sum(1 for x, y in zip(Y, w) if x != y) == 1,
+              "C: one mismatch L=%d" % L)
+        if L in (400, 401, 1000):
+            a1 = Fr((D1 + 1) * 19 ** (L - D1), 20 ** (L - D1))
+            check(p0_of(L) < a1, "C: p0 < a_1 (p0 claim refuted) L=%d" % L)
 
 
 # --------------------------------------------------------------------------
@@ -344,20 +360,22 @@ TABLE_D = [
 
 
 def block_d():
+    # CONDITIONAL arithmetic on the withdrawn E_mass (8/3): this records
+    # where the conditional predicate holds or fails, not a proof.
     n_hold = n_fail = 0
     for (L, h, G, model, expected) in TABLE_D:
         if not in_R2(L, h):
             continue
         holds = i5_holds(L, h, G, model)
         check(holds == expected,
-              "D: (I_5) %s at diagonal L=%d h=%d G=%d %s (expected %s)"
+              "D: conditional (I_5) %s at diagonal L=%d h=%d G=%d %s (expected %s)"
               % ("holds" if holds else "fails", L, h, G, model, expected))
         if holds:
             n_hold += 1
         else:
             n_fail += 1
     check(n_hold > 0 and n_fail > 0,
-          "D: (I_5) holds at L=400,401 and fails at L=1000,4000 on the grid")
+          "D: conditional (I_5) holds at L=400,401 and fails at L=1000,4000")
 
     # Off the tested |G| in {2,3}: both models already fail at (400,480,120)
     # (R-19; this is why the grid sentence is qualified).
@@ -381,6 +399,26 @@ def block_d():
     check(m_scale2 > Delta * Delta,
           "D: old m-scale mass term exceeds Delta at (400,480,2)")
 
+    # REFUTATION of the mass claims (audit 9584c38c Sec. 2.4): A_GG <= a
+    # contradicts D_jj >= 1-p0; the operator bound is large; the
+    # variance lower bound exceeds Delta but is far from 1000 Delta.
+    L = 400
+    tau, D1 = tau_of(L), D1_of(L)
+    a1 = Fr((D1 + 1) * 19 ** (L - D1), 20 ** (L - D1))
+    a = 3 * a1
+    p0, q = p0_of(L), q_of(L)
+    h = 480
+    B = h
+    n = n_min(B, L)
+    hq = Fr(1, 2 ** (L // 20))
+    check(h * q <= hq, "D: h q <= 2^-L/20")
+    check(a < 1 - p0, "D: a < 1-p0 (the two diagonal bounds conflict)")
+    check((a + hq) * 10 ** 5 < 1, "D: 1/(a+hq) > 1e5")
+    sd_ratio = 4 * h * B * B / (a * n)
+    check(sd_ratio > 1, "D: variance lower bound exceeds Delta")
+    check(sd_ratio < 1000 ** 2, "D: variance lower bound below 1000 Delta")
+    check(3 * h * q < Fr(19 ** L, 20 ** L), "D: hq/D_min < 1/3")
+
 
 # --------------------------------------------------------------------------
 # Block E: debiasing constant ||A^{-1}||_inf <= 8/3 and work
@@ -388,7 +426,11 @@ def block_d():
 def block_e():
     # rho = h q/(1-p0) <= 1/4 is exactly 4 h q <= 1-p0 (checked in Block B).
     check(Fr(1, 1) / (1 - Fr(1, 4)) == Fr(4, 3), "E: 1/(1-rho) = 4/3")
-    check(Fr(4, 3) / Fr(1, 2) == Fr(8, 3), "E: ||A^{-1}|| <= 8/3")
+    # REFUTED: the 8/3 step needs D_jj >= 1-p0, which is false; the lower
+    # bound 1/(a+hq) > 1e5 is checked in Block D.  Only the arithmetic of
+    # the refuted display is kept.
+    check(Fr(4, 3) / Fr(1, 2) == Fr(8, 3),
+          "E: 8/3 is the arithmetic of the refuted bound")
     # Work: h^2 L <= n and h^3 <= nL at n >= C N* (L <= h, h <= B).
     for L, B in ((400, 480), (400, 10 ** 6), (1000, 1200)):
         h = (6 * L + 4) // 5   # ceil(6L/5)

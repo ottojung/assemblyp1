@@ -19,6 +19,13 @@ ledger threshold 112500 (R-15); structural illustrations relabelled
 (R-16); x8 status (R-17); the 2^{-(L//20)} proxy replaced by exact
 2^{-L/20} brackets (R-18).
 
+Further repaired after the independent R2 route audit (9584c38c,
+r2-route2-audit-506.md): D_jj >= 1-p0 and column stochasticity are
+refuted for the block assignment, so Block B now checks the refutation
+(a < 1-p0, column sums <= a+hq < 1, 1/(a+hq) > 1e5, the variance ratio)
+and the (I_6) grid verdicts are labelled conditional on the unproved
+variance bound (2.1).
+
 Run: python3 docs/research/verify_506_r2_sup6.py
 """
 import sys
@@ -394,6 +401,23 @@ def block_b():
     check(2 ** 200 >= Kguard(4000), "B: 2^200 >= Kguard(4000)")
     check(Kguard(4000) * p0_of(4000) <= 1, "B: p0 <= 1/h at L=4000")
     check((4 * 4000) ** 20 <= 2 ** 4000, "B: (4L)^20 <= 2^L at L=4000")
+    # REFUTED (audit 9584c38c): D_jj >= 1-p0 is false.  The overlapping
+    # blocks give A_GG <= a, and the column sums are <= a+hq < 1, not 1.
+    L = 400
+    tau, D1 = tau_of(L), D1_of(L)
+    a1 = Fr((D1 + 1) * 19 ** (L - D1), 20 ** (L - D1))
+    a = 3 * a1
+    p0, q = p0_of(L), q_of(L)
+    h = 480
+    B = h
+    n = Fr(30000) * B ** 4 * 3 / L
+    hq = Fr(1, 2 ** (L // 20))
+    check(a < 1 - p0, "B: a < 1-p0 (the diagonal bounds conflict)")
+    check(a + hq < 1, "B: column sums <= a+hq < 1")
+    check((a + hq) * 10 ** 5 < 1, "B: 1/(a+hq) > 1e5")
+    sd_ratio = 4 * h * B * B / (a * n)
+    check(sd_ratio > 1, "B: variance lower bound exceeds Delta")
+    check(sd_ratio < 1000 ** 2, "B: variance lower bound below 1000 Delta")
 
 
 # --------------------------------------------------------------------------
@@ -428,9 +452,9 @@ def block_d():
                 continue
             for G in (2, 3):
                 check(i6_holds(L, h, h, G, C0, model="pair"),
-                      "D: (I_6) pair holds at L=%d h=%d G=%d" % (L, h, G))
+                      "D: conditional (I_6) pair holds at L=%d h=%d G=%d" % (L, h, G))
                 check(i6_holds(L, h, h, G, C0, model="triple"),
-                      "D: (I_6) triple holds at L=%d h=%d G=%d" % (L, h, G))
+                      "D: conditional (I_6) triple holds at L=%d h=%d G=%d" % (L, h, G))
     # The recorded sup5 failing instance is repaired.
     check(i6_holds(1000, 1200, 1200, 2, C0, model="pair"),
           "D: (1000,1200,1200,2,pair) repaired by Bernstein")

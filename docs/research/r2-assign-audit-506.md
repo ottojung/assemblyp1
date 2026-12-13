@@ -232,7 +232,10 @@ Two independent gaps.
    At `L = 400`, `h = 480`, `u = 3`, `eta = 1/8`, `t = D1+1 = 64`,
    `n = 30000 h^4 u/L`, `Delta = 1/(2h^2)`, the mass factor is
    `5315.242285973...` with `c_G = 1` and `1771.747428657...` with
-   `c_G = 3` (verifier `[K]`). The note's `> 5000` is therefore only true
+   `c_G = 3` (verifier `[K]`). **[Both factors are later WITHDRAWN as not
+   proved by `r2-route2-audit-506.md` (`9584c38c`): an operator-norm bound
+   does not lower-bound the realised mass error; anti-concentration is
+   missing.]** The note's `> 5000` is therefore only true
    under `c_G = 1`; `> 1000` survives the honest `c_G <= 3`. Without
    `R2_small`, `c_G` can be as large as `h` and the barrier is correspondingly
    weaker.
@@ -505,7 +508,9 @@ all-window `p0` can be used instead of the conservative representative `p0`;
   4.0941... x 10^-15`. The agreement barrier is correct; the correctness
   bound and Corollary 3.3 need the `c_G <= 3` factor, which turns the
   `5315.24` mass factor into `1771.74` (still an obstruction, no longer
-  `> 5000`), and the `|S| > L-tau` step is unproved. The trie DFS is correct
+  `> 5000`) **[both factors later WITHDRAWN by
+  `r2-route2-audit-506.md` `9584c38c`]**, and the `|S| > L-tau` step is
+  unproved. The trie DFS is correct
   with `O(hL)` preprocessing and `O(L+V)` per read; `V = O(L)` is open, so
   the packet's worst-case `O(nL)` is not delivered. The mass structure
   (Lemma 5.1), Bernstein tail (Lemma 5.4) and `t_P/t_T` are correct;

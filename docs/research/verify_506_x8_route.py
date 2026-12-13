@@ -277,11 +277,12 @@ check(Fraction(1, 2 * 480 * (B_max * 3)) < bias400,
 # [D] Debiasing the assignment matrix
 # --------------------------------------------------------------------------
 
-rho = Fraction(1, 4)  # h q/(1-p0) <= 1/4, from [B]
+rho = Fraction(1, 4)  # would need D_jj >= 1-p0, which is REFUTED
 inv_norm = 1 / (1 - rho)
 check(inv_norm == Fraction(4, 3), "inverse perturbation constant 4/3")
 total = inv_norm / Fraction(1, 2)  # 1/(1-p0) <= 2
-check(total == Fraction(8, 3), "||A^-1|| <= 8/3")
+check(total == Fraction(8, 3),
+      "8/3 is the arithmetic of the REFUTED bound (r2-route2-audit-506.md 9584c38c)")
 # Work: h^3 + h^2 L <= B^4 <= nL at n = C N* with C c_B u >= 1.
 for L, B in ((400, 480), (400, 10 ** 6), (1000, 1200)):
     h = (6 * L + 4) // 5
@@ -310,19 +311,28 @@ def mat_inv_inf_norm(A):
     return max(sum(abs(v) for v in row) for row in inv)
 
 
-# Concrete r = 3 cross-assignment matrix with p0(400), q(400), h = 480.
+# The concrete r = 3 matrix with diagonal 1-p0 is the REFUTED structure:
+# the true block-assignment diagonal is at most a.  Check the refutation.
 p0_400 = p0(400)
 q_400 = q_tail(400)
 h_concrete = 480
-A_concrete = [[1 - p0_400 if i == j else q_400 for j in range(3)]
-              for i in range(3)]
-inv_norm_concrete = mat_inv_inf_norm(A_concrete)
-check(inv_norm_concrete is not None, "concrete A invertible")
-check(inv_norm_concrete <= Fraction(8, 3), "concrete ||A^-1||_inf <= 8/3")
+tau_400 = Fraction(8 * 400, 25) - 1
+D1_400 = int((tau_400 - 1) / 2)
+a1_400 = Fraction((D1_400 + 1) * 19 ** (400 - D1_400), 20 ** (400 - D1_400))
+a_400 = 3 * a1_400
+hq_400 = Fraction(1, 2 ** 20)
+check(a_400 < 1 - p0_400, "[D] a < 1-p0 (the diagonal bounds conflict)")
+check((a_400 + hq_400) * 10 ** 5 < 1, "[D] 1/(a+hq) > 1e5")
+A_refuted = [[1 - p0_400 if i == j else q_400 for j in range(3)]
+             for i in range(3)]
+inv_norm_concrete = mat_inv_inf_norm(A_refuted)
+check(inv_norm_concrete is not None, "concrete matrix invertible")
+check(inv_norm_concrete <= Fraction(8, 3),
+      "concrete matrix with the REFUTED diagonal 1-p0 has ||A^-1||_inf <= 8/3")
 rho_concrete = h_concrete * q_400 / (1 - p0_400)
 check(rho_concrete <= Fraction(1, 4), "concrete rho = h q/(1-p0) <= 1/4")
 check(1 / (1 - p0_400) * 1 / (1 - rho_concrete) <= Fraction(8, 3),
-      "concrete perturbation bound <= 8/3")
+      "concrete perturbation arithmetic <= 8/3 (refuted premise)")
 
 # C = 17500: with c_B = 1/52500 and u >= 3, C c_B u >= 1, so n >= C N*
 # gives nL >= B^4 >= h^3 + h^2 L (h <= B).
