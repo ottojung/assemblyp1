@@ -155,7 +155,9 @@ The same two-run scaling pattern works at width 9 for every
 `a >= 15` (`S_a = A^a C`, `g_a = A^{a+7} C A^{a-7} C` have identical
 normalised 9-spectra and `Q_{S_a}(A^9) > 1/10`; verifier [D1]), but only
 `a = 15` has a short run of length `8 < 9`, which is what makes the
-10-spectra differ ([D2]; for `a >= 16` the 10-spectra also agree). Only
+10-spectra differ ([D2]; for `a >= 16` both `A`-runs of `g_a` have length
+`>= 9`, so every one-`C` 10-mer occurs at each `C` and the normalised
+10-spectra also agree). Only
 the concrete `a = 15` instance is used below, where class membership is
 verified finitely.
 
@@ -194,6 +196,13 @@ Noncentrality: for every `w`, `|P_S(w) - P_g(w)| = 0`, while
 `> 0` since `b, z, n > 0`; verifier [A11]). So no `w` satisfies the
 condition of Theorem Z(b), at this `n`, for every `C > 0` (with `B`
 depending on `C`). `[]`
+
+Quantifier order (audit repair R-2): a gate at the target scale must work
+for *every* `B >= L`, so the claim being refuted has the form "there is a
+constant `C` such that for all `B >= L` the condition holds at
+`n >= C N*(B,L,delta)`"; Proposition 2.1 proves exactly its negation
+("for every `C` there is a `B` and an `n >= C N*` where it fails"). It does
+not assert failure at one fixed `B` independent of `C`, and none is needed.
 
 Consequences, stated exactly:
 
@@ -305,13 +314,18 @@ the longer word is outside `C_506(L)`, as in Theorem N.
 *`N*` stays finite; no merged claim is broken (PROVED here modulo the
 imports).* For fixed `B, L`, the class in the supremum defining
 `N*(B,L,delta)` is finite (lengths `L..B` over a 4-letter alphabet), and
-its members have pairwise distinct read laws: at equal lengths by the
-audited same-length separation
-([nstar6-same-length-support-506.md](nstar6-same-length-support-506.md)),
-at distinct lengths by Theorem R(3) plus invertibility of `K^{⊗L}`.
-Pairwise distinct laws with all probabilities positive are separated by
-finitely many reads (positive Chernoff exponent per pair, finitely many
-pairs), so `N*(B,L,delta)` is finite for `delta <= 1/8`; no uniform upper
+its members have pairwise distinct read laws: at equal lengths, equal
+window laws would give equal `L`-spectra, hence (singleton fibre) the same
+rotation class, and distinct classes then have distinct laws by
+invertibility of `K^{⊗L}` ([nstar6-same-length-support-506.md](nstar6-same-length-support-506.md)
+quantifies the separation once the window laws differ); at distinct
+lengths by Theorem R(3) plus invertibility of `K^{⊗L}`. Every `q_S(y)` is
+positive (`K` has all entries positive), so distinct laws have positive
+Chernoff exponents in both directions; with finitely many rotation
+classes, the maximum-likelihood estimator over the class errs with
+probability at most the sum over pairs of `exp(-n c_{ST})`, which is
+`<= delta` for some finite `n` (depending on `B, L, delta`). Hence
+`N*(B,L,delta)` is finite for `delta <= 1/8`; no uniform upper
 bound is claimed (that is `X5(5)`, still open). The pairs of Theorems R/E
 do not touch `N*` because the longer member is outside `C_506(L)`. (If
 the class were enlarged to all primitive words, the Theorem E pair would
@@ -334,7 +348,7 @@ enumeration of the width-`L` spectrum graph:
 
 | `L` | cross-length identical-`L`-spectrum pairs | shorter in `C_506(L)` | longer in `C_506(L)` | both in |
 |---|---|---|---|---|
-| 2 | 433 | 145 | 0 | 0 |
+| 2 | 433 | 147 | 0 | 0 |
 | 3 | 60 | 38 | 0 | 0 |
 | 4 | 12 | 12 | 0 | 0 |
 | 5 | 2 | 2 | 0 | 0 |
@@ -445,7 +459,7 @@ under a second) checks 27 items:
   `t = 3..7` by Parikh enumeration (the general case is import (OB));
 * **[C]** the census of §3.3: 745 binary primitive necklaces `h <= 12`;
   identical-`L`-spectrum cross-length pair counts for `L = 2..5`
-  (`433/145/0/0`, `60/38/0/0`, `12/12/0/0`, `2/2/0/0` =
+  (`433/147/0/0`, `60/38/0/0`, `12/12/0/0`, `2/2/0/0` =
   total/shorter-in/longer-in/both-in); one shorter-in-class example per
   `L`;
 * **[D]** the identical-9 scaling family `A^a C` vs

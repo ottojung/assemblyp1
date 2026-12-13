@@ -110,7 +110,7 @@ def euler_fibre_singleton(w, L, cap=2):
             return
         if len(path) == n:
             if cur == start:
-                word = start + "".join(e[-1] for e in path)
+                word = (start + "".join(e[-1] for e in path))[:n]
                 classes.add(canon(word))
             return
         for e in adj.get(cur, []):
@@ -277,7 +277,7 @@ def necklaces(n):
 by_len = {h: necklaces(h) for h in range(2, 13)}
 check(sum(len(v) for v in by_len.values()) == 745,
       "C1 census universe: 745 binary primitive necklaces with 2 <= h <= 12")
-EXPECTED = {2: (433, 145, 0, 0), 3: (60, 38, 0, 0), 4: (12, 12, 0, 0), 5: (2, 2, 0, 0)}
+EXPECTED = {2: (433, 147, 0, 0), 3: (60, 38, 0, 0), 4: (12, 12, 0, 0), 5: (2, 2, 0, 0)}
 for L in [2, 3, 4, 5]:
     groups = {}
     for h in range(L, 13):
