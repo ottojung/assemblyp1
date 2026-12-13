@@ -72,19 +72,28 @@ An unauthenticated request to the public URL should receive HTTP 401.
 Use the local HTTP checks to verify upstream health. If a service is down,
 bring it up with `s6-svc -u` and its `/run/service/` path.
 
-If `assembly-preview-server` exits with status 127 and
-`~/.local/state/assembly-preview/server.log` reports that
-`node_modules/.bin/slidev` is missing, reinstall the locked dependencies in the
-live checkout. Verify the presenter route through the existing gateway after
-Slidev resumes.
+A running Slidev process can serve cached HTML after its dependencies have
+been moved by Janise. If the browser shows a blank page or the audience tab
+fails to start, check whether
+`/workspace/assemblyp1-live/slides/node_modules/.bin/slidev` still exists.
+The same missing dependency causes status 127 on restart.
+
+If `node_modules/JANISE_NOTISE.md` points to an intact dependency tree that
+matches the current lockfile, move the notice-only directory aside and restore
+the tree from the recorded path. Otherwise reinstall with `npm ci` in the
+live checkout. Restart the running Slidev process so it uses the restored
+files, or bring it up if it is down.
 
 ```sh
-(cd /workspace/assemblyp1-live/slides && npm ci)
+# After restoring node_modules, for a running service
+s6-svc -t /run/service/assembly-preview-server
+# For a stopped service
 s6-svc -u /run/service/assembly-preview-server
-curl --fail --silent --show-error --retry 10 --retry-delay 1 --max-time 5 \
-  --output /dev/null http://127.0.0.1:3031/dev/assembly/presenter/1
 ```
 
+Run the browser check from [Local development](#local-development) against
+`http://127.0.0.1:3031/dev/assembly/` to verify the presenter notes and audience
+sync through the gateway.
 
 The services run the gateway scripts in
 `/workspace/config-server-assembly-preview`, a checkout of
