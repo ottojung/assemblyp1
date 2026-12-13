@@ -1,6 +1,7 @@
 import AssemblyP1.Noisy5BLStatistic
 import AssemblyP1.Noisy5BLGuardRandom
 import AssemblyP1.FiniteBoundedDifferences
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # The random half of the length guard after the Lemma CV refutation
@@ -676,6 +677,10 @@ theorem avg_sampleVar {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p)
     field_simp
   rw [hcollapse, hvy]
 
+/-- The empirical letter frequency of a family of reads. -/
+noncomputable def Xbar {L n : ℕ} (r : Fin n → DNARead L) (a : DNA) : ℝ :=
+  (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)
+
 /-- The variance-excess statistic `U'` of the repair note: the sum over the
 four letters of the unbiased sample variances of the letter counts. -/
 noncomputable def Ustat {L n : ℕ} (r : Fin n → DNARead L) : ℝ :=
@@ -804,5 +809,334 @@ theorem U_dichotomy {L n : ℕ} (S : DNAGenome) (hn : 2 ≤ n)
     apply mul_lt_mul_of_pos_left hD
     exact pow_pos lam5_pos 2
   linarith
+
+/-! ## Bounded differences of `U'` -/
+
+theorem readCount_le {L : ℕ} (X : DNARead L) (a : DNA) : readCount X a ≤ L := by
+  unfold readCount
+  simpa using Finset.card_le_univ (Finset.univ.filter (fun i : Fin L => X i = a))
+
+theorem abs_readCount_sub_le {L : ℕ} (X Y : DNARead L) (a : DNA) :
+    |(readCount X a : ℝ) - (readCount Y a : ℝ)| ≤ (L : ℝ) := by
+  have h1 : (readCount X a : ℝ) ≤ (L : ℝ) := by
+    exact_mod_cast readCount_le X a
+  have h2 : (readCount Y a : ℝ) ≤ (L : ℝ) := by
+    exact_mod_cast readCount_le Y a
+  have h0X : (0 : ℝ) ≤ (readCount X a : ℝ) := Nat.cast_nonneg _
+  have h0Y : (0 : ℝ) ≤ (readCount Y a : ℝ) := Nat.cast_nonneg _
+  rw [abs_le]
+  constructor <;> linarith
+
+theorem Xbar_nonneg {L n : ℕ} (r : Fin n → DNARead L) (a : DNA) : 0 ≤ Xbar r a := by
+  unfold Xbar
+  positivity
+
+theorem Xbar_le {L n : ℕ} (r : Fin n → DNARead L) (a : DNA) (hn : 0 < n) :
+    Xbar r a ≤ (L : ℝ) := by
+  unfold Xbar
+  have h : (∑ i : Fin n, (readCount (r i) a : ℝ)) ≤ ∑ _i : Fin n, (L : ℝ) := by
+    apply Finset.sum_le_sum
+    intro i _
+    exact_mod_cast readCount_le (r i) a
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
+  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  calc (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)
+      ≤ (1 / (n : ℝ)) * ((n : ℝ) * L) := by gcongr
+    _ = (L : ℝ) := by field_simp
+
+theorem abs_readCount_sub_Xbar_le {L n : ℕ} (r : Fin n → DNARead L) (i : Fin n)
+    (a : DNA) (hn : 0 < n) :
+    |(readCount (r i) a : ℝ) - Xbar r a| ≤ (L : ℝ) := by
+  have h1 : (readCount (r i) a : ℝ) ≤ (L : ℝ) := by
+    exact_mod_cast readCount_le (r i) a
+  have h0 : (0 : ℝ) ≤ (readCount (r i) a : ℝ) := Nat.cast_nonneg _
+  have h2 := Xbar_nonneg r a
+  have h3 := Xbar_le r a hn
+  rw [abs_le]
+  constructor <;> linarith
+
+theorem abs_Xbar_sub_le {L n : ℕ} {r s : Fin n → DNARead L} {j : Fin n}
+    (hagree : ∀ i, i ≠ j → r i = s i) (a : DNA) :
+    |Xbar r a - Xbar s a| ≤ (L : ℝ) / (n : ℝ) := by
+  have hdiff : Xbar r a - Xbar s a = (1 / (n : ℝ)) *
+      ∑ i : Fin n, ((readCount (r i) a : ℝ) - (readCount (s i) a : ℝ)) := by
+    unfold Xbar
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+  have hsum : (∑ i : Fin n,
+      ((readCount (r i) a : ℝ) - (readCount (s i) a : ℝ))) =
+      (readCount (r j) a : ℝ) - (readCount (s j) a : ℝ) := by
+    rw [Finset.sum_eq_single j]
+    · intro i _ hij
+      rw [hagree i hij]
+      simp
+    · intro h
+      exact absurd (Finset.mem_univ j) h
+  rw [hdiff, hsum, abs_mul]
+  have hn : 0 ≤ (1 / (n : ℝ)) := by positivity
+  rw [abs_of_nonneg hn]
+  have hle := abs_readCount_sub_le (r j) (s j) a
+  calc (1 / (n : ℝ)) * |(readCount (r j) a : ℝ) - (readCount (s j) a : ℝ)|
+      ≤ (1 / (n : ℝ)) * (L : ℝ) := by gcongr
+    _ = (L : ℝ) / (n : ℝ) := by ring
+
+/-- `U'` has bounded differences `32 L^2 / n`: changing one read changes at
+most the changed letter-count term and the `n - 1` terms through the empirical
+mean, whose shift is at most `L/n`. -/
+theorem Ustat_boundedDifferences {L n : ℕ} (hn : 2 ≤ n) :
+    BoundedDifferences n (fun r : Fin n → DNARead L => Ustat r)
+      (32 * (L : ℝ) ^ 2 / (n : ℝ)) := by
+  intro j r s hagree
+  have hn0 : (0 : ℝ) < n := by
+    exact_mod_cast lt_of_lt_of_le (by norm_num) hn
+  have hn1 : (0 : ℝ) < (n : ℝ) - 1 := by
+    have : (1 : ℝ) < n := by exact_mod_cast lt_of_lt_of_le (by norm_num) hn
+    linarith
+  have hterm : ∀ (i : Fin n) (a : DNA),
+      |((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+        ((readCount (s i) a : ℝ) - Xbar s a) ^ 2| ≤
+      if i = j then 2 * (L : ℝ) ^ 2 else 2 * (L : ℝ) ^ 2 / (n : ℝ) := by
+    intro i a
+    have hu : |(readCount (r i) a : ℝ) - Xbar r a| ≤ (L : ℝ) :=
+      abs_readCount_sub_Xbar_le r i a (by omega)
+    have hv : |(readCount (s i) a : ℝ) - Xbar s a| ≤ (L : ℝ) :=
+      abs_readCount_sub_Xbar_le s i a (by omega)
+    by_cases hij : i = j
+    · rw [ite_eq_left hij]
+      have hu2 : ((readCount (r i) a : ℝ) - Xbar r a) ^ 2 ≤ (L : ℝ) ^ 2 := by
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) hu 2
+      have hv2 : ((readCount (s i) a : ℝ) - Xbar s a) ^ 2 ≤ (L : ℝ) ^ 2 := by
+        rw [← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) hv 2
+      have hu2n : 0 ≤ ((readCount (r i) a : ℝ) - Xbar r a) ^ 2 := sq_nonneg _
+      have hv2n : 0 ≤ ((readCount (s i) a : ℝ) - Xbar s a) ^ 2 := sq_nonneg _
+      rw [abs_le]
+      constructor <;> linarith
+    · rw [ite_eq_right hij]
+      have hx : (readCount (r i) a : ℝ) = (readCount (s i) a : ℝ) := by
+        rw [hagree i hij]
+      have hd : |Xbar r a - Xbar s a| ≤ (L : ℝ) / (n : ℝ) := abs_Xbar_sub_le hagree a
+      have hsum : |((readCount (r i) a : ℝ) - Xbar r a) +
+          ((readCount (s i) a : ℝ) - Xbar s a)| ≤ 2 * (L : ℝ) := by
+        calc |((readCount (r i) a : ℝ) - Xbar r a) +
+            ((readCount (s i) a : ℝ) - Xbar s a)|
+            ≤ |(readCount (r i) a : ℝ) - Xbar r a| +
+              |(readCount (s i) a : ℝ) - Xbar s a| := abs_add_le _ _
+          _ ≤ L + L := add_le_add hu hv
+          _ = 2 * L := by ring
+      have hdiff : ((readCount (r i) a : ℝ) - Xbar r a) -
+          ((readCount (s i) a : ℝ) - Xbar s a) = -(Xbar r a - Xbar s a) := by
+        rw [hx]
+        ring
+      have hfac : ((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s i) a : ℝ) - Xbar s a) ^ 2 =
+          (((readCount (r i) a : ℝ) - Xbar r a) -
+            ((readCount (s i) a : ℝ) - Xbar s a)) *
+          (((readCount (r i) a : ℝ) - Xbar r a) +
+            ((readCount (s i) a : ℝ) - Xbar s a)) := by ring
+      rw [hfac, abs_mul, hdiff, abs_neg]
+      calc |Xbar r a - Xbar s a| *
+            |((readCount (r i) a : ℝ) - Xbar r a) +
+              ((readCount (s i) a : ℝ) - Xbar s a)|
+          ≤ ((L : ℝ) / (n : ℝ)) * (2 * (L : ℝ)) := by
+            apply mul_le_mul hd hsum (abs_nonneg _) (by positivity)
+        _ = 2 * (L : ℝ) ^ 2 / (n : ℝ) := by ring
+  have hbound : (∑ i : Fin n, ∑ a : DNA,
+      |((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+        ((readCount (s i) a : ℝ) - Xbar s a) ^ 2|) ≤ 16 * (L : ℝ) ^ 2 := by
+    rw [Finset.sum_comm]
+    have hper : ∀ a : DNA,
+        (∑ i : Fin n, |((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s i) a : ℝ) - Xbar s a) ^ 2|) ≤
+          2 * (L : ℝ) ^ 2 + ((n : ℝ) - 1) * (2 * (L : ℝ) ^ 2 / (n : ℝ)) := by
+      intro a
+      rw [← Finset.sum_erase_add _ _ (Finset.mem_univ j)]
+      have hoff : (∑ i ∈ Finset.univ.erase j,
+          |((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+            ((readCount (s i) a : ℝ) - Xbar s a) ^ 2|) ≤
+          ∑ i ∈ Finset.univ.erase j, 2 * (L : ℝ) ^ 2 / (n : ℝ) := by
+        apply Finset.sum_le_sum
+        intro i hi
+        have hij : i ≠ j := (Finset.mem_erase.mp hi).1
+        exact (hterm i a).trans_eq (by rw [ite_eq_right hij])
+      have hon : |((readCount (r j) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s j) a : ℝ) - Xbar s a) ^ 2| ≤ 2 * (L : ℝ) ^ 2 :=
+        (hterm j a).trans_eq (by rw [ite_eq_left rfl])
+      have hcard : (∑ i ∈ Finset.univ.erase j, 2 * (L : ℝ) ^ 2 / (n : ℝ)) =
+          ((n : ℝ) - 1) * (2 * (L : ℝ) ^ 2 / (n : ℝ)) := by
+        rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ j), nsmul_eq_mul]
+        simp only [Finset.card_univ, Fintype.card_fin]
+        rw [Nat.cast_sub (by omega : 1 ≤ n)]
+        norm_num
+      rw [hcard] at hoff
+      linarith
+    calc (∑ a : DNA, ∑ i : Fin n, |((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s i) a : ℝ) - Xbar s a) ^ 2|)
+        ≤ ∑ _a : DNA, (2 * (L : ℝ) ^ 2 + ((n : ℝ) - 1) * (2 * (L : ℝ) ^ 2 / (n : ℝ))) := by
+          apply Finset.sum_le_sum
+          intro a _
+          exact hper a
+      _ = 4 * (2 * (L : ℝ) ^ 2 + ((n : ℝ) - 1) * (2 * (L : ℝ) ^ 2 / (n : ℝ))) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+          norm_num [show Fintype.card DNA = 4 from by decide]
+      _ ≤ 16 * (L : ℝ) ^ 2 := by
+          have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast le_trans (by norm_num) hn
+          have hfrac : ((n : ℝ) - 1) / (n : ℝ) ≤ 1 := by
+            rw [div_le_one hn0]
+            linarith
+          have hmul : ((n : ℝ) - 1) * (2 * (L : ℝ) ^ 2 / (n : ℝ)) ≤ 2 * (L : ℝ) ^ 2 := by
+            have h := mul_le_mul_of_nonneg_right hfrac (show (0 : ℝ) ≤ 2 * (L : ℝ) ^ 2 by positivity)
+            calc ((n : ℝ) - 1) * (2 * (L : ℝ) ^ 2 / (n : ℝ))
+                = (((n : ℝ) - 1) / (n : ℝ)) * (2 * (L : ℝ) ^ 2) := by
+                  field_simp
+              _ ≤ 1 * (2 * (L : ℝ) ^ 2) := h
+              _ = 2 * (L : ℝ) ^ 2 := one_mul _
+          nlinarith [sq_nonneg (L : ℝ)]
+  have hU : Ustat r - Ustat s = (1 / ((n : ℝ) - 1)) *
+      ∑ i : Fin n, ∑ a : DNA,
+        (((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s i) a : ℝ) - Xbar s a) ^ 2) := by
+    simp only [Ustat, Xbar]
+    rw [← mul_sub, ← Finset.sum_sub_distrib]
+    simp_rw [← Finset.sum_sub_distrib]
+  rw [hU, abs_mul]
+  have hcoef : (0 : ℝ) ≤ 1 / ((n : ℝ) - 1) := by positivity
+  rw [abs_of_nonneg hcoef]
+  have hsumabs : |∑ i : Fin n, ∑ a : DNA,
+      (((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+        ((readCount (s i) a : ℝ) - Xbar s a) ^ 2)| ≤ 16 * (L : ℝ) ^ 2 := by
+    have h1 : |∑ i : Fin n, ∑ a : DNA,
+        (((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s i) a : ℝ) - Xbar s a) ^ 2)| ≤
+        ∑ i : Fin n, |∑ a : DNA,
+          (((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+            ((readCount (s i) a : ℝ) - Xbar s a) ^ 2)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    have h2 : (∑ i : Fin n, |∑ a : DNA,
+        (((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s i) a : ℝ) - Xbar s a) ^ 2)|) ≤
+        ∑ i : Fin n, ∑ a : DNA,
+          |((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+            ((readCount (s i) a : ℝ) - Xbar s a) ^ 2| := by
+      apply Finset.sum_le_sum
+      intro i _
+      exact Finset.abs_sum_le_sum_abs _ _
+    exact (h1.trans h2).trans hbound
+  have hcoef_le : 1 / ((n : ℝ) - 1) ≤ 2 / (n : ℝ) := by
+    have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [div_le_iff₀ hn1]
+    field_simp
+    linarith
+  calc (1 / ((n : ℝ) - 1)) * |∑ i : Fin n, ∑ a : DNA,
+        (((readCount (r i) a : ℝ) - Xbar r a) ^ 2 -
+          ((readCount (s i) a : ℝ) - Xbar s a) ^ 2)|
+      ≤ (1 / ((n : ℝ) - 1)) * (16 * (L : ℝ) ^ 2) := by gcongr
+    _ ≤ (2 / (n : ℝ)) * (16 * (L : ℝ) ^ 2) := by gcongr
+    _ = 32 * (L : ℝ) ^ 2 / (n : ℝ) := by ring
+
+/-- **Lemma VE item 3** (soundness concentration), with the explicit
+bounded-difference constant `32 L^2 / n` of `Ustat_boundedDifferences`:
+for every truth with `W_block(S) > L/4` and `n` at the note's threshold,
+`Pr[U' <= Theta] <= 2^{-(u+2)}`. -/
+theorem U_sound {L n u : ℕ} (S : DNAGenome) (hL : 2 ≤ L) (hn : 2 ≤ n)
+    (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 ≤ (n : ℝ))
+    (hD : (L : ℝ) / 4 < Wblock S L) :
+    eventProb (noisy5Law S L) n (fun r => Ustat r ≤ Theta L) ≤
+      (1 / 2 : ℝ) ^ (u + 2) := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hnpos : 0 < n := by omega
+  have hLpos : (0 : ℝ) < L := by
+    exact_mod_cast lt_of_lt_of_le (by norm_num) hL
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hnpos
+  let c : ℝ := 32 * (L : ℝ) ^ 2 / (n : ℝ)
+  let a : ℝ := 49 * (L : ℝ) / 450
+  have hc : 0 < c := by
+    dsimp [c]
+    positivity
+  have ha : 0 < a := by
+    dsimp [a]
+    positivity
+  have hbd : BoundedDifferences n (fun r : Fin n → DNARead L => -Ustat r) c := by
+    intro j r s hagree
+    have h := Ustat_boundedDifferences (L := L) hn j r s hagree
+    have he : (-Ustat r) - (-Ustat s) = -(Ustat r - Ustat s) := by ring
+    rw [he, abs_neg]
+    simpa [c] using h
+  have htail := FiniteBoundedDifferences.tail_bound (noisy5Law S L) hp n hnpos
+    (fun r : Fin n → DNARead L => -Ustat r) c hc hbd a ha
+  have havg : avg (noisy5Law S L) n (fun r : Fin n → DNARead L => -Ustat r) =
+      -avg (noisy5Law S L) n (fun r => Ustat r) := by
+    have h := avg_mul (noisy5Law S L) n (fun r => Ustat r) (-1)
+    simpa using h
+  have hEU : Theta L + a < avg (noisy5Law S L) n (fun r => Ustat r) := by
+    have h := U_dichotomy S hn hD
+    simpa [a] using h
+  have hmono : eventProb (noisy5Law S L) n (fun r => Ustat r ≤ Theta L) ≤
+      eventProb (noisy5Law S L) n
+        (fun r => avg (noisy5Law S L) n (fun r => -Ustat r) + a ≤ -Ustat r) := by
+    unfold eventProb
+    apply Finset.sum_le_sum
+    intro r _
+    by_cases h : Ustat r ≤ Theta L
+    · have h2 : avg (noisy5Law S L) n (fun r => -Ustat r) + a ≤ -Ustat r := by
+        rw [havg]
+        linarith
+      rw [ite_eq_left h, ite_eq_left h2]
+    · rw [ite_eq_right h]
+      by_cases h2 : avg (noisy5Law S L) n (fun r => -Ustat r) + a ≤ -Ustat r
+      · rw [ite_eq_left h2]
+        exact tupleLikelihood_nonneg _ _ _ hp.1
+      · rw [ite_eq_right h2]
+  refine hmono.trans (htail.trans ?_)
+  have hE : ((u : ℝ) + 2) * Real.log 2 ≤
+      2401 * (n : ℝ) / (103680000 * (L : ℝ) ^ 2) := by
+    have hlog : Real.log 2 ≤ 7 / 10 := by
+      linarith [Real.log_two_lt_d9]
+    have hu3 : (3 : ℝ) ≤ u := by exact_mod_cast hu
+    have hu2 : (u : ℝ) + 2 ≤ (5 / 3) * u := by linarith
+    have hlog_nn : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
+    have hstep1 : ((u : ℝ) + 2) * Real.log 2 ≤ (7 / 6) * u := by
+      calc ((u : ℝ) + 2) * Real.log 2 ≤ ((5 / 3) * u) * (7 / 10) :=
+            mul_le_mul hu2 hlog hlog_nn (by positivity)
+        _ = (7 / 6) * u := by ring
+    have hn' : (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 ≤ (n : ℝ) := hnth
+    have h1 : (2 : ℝ) ^ 200 * 2401 * u * (L : ℝ) / (103680000 * 52500) ≤
+        2401 * (n : ℝ) / (103680000 * (L : ℝ) ^ 2) := by
+      have hpos : (0 : ℝ) ≤ 2401 / (103680000 * (L : ℝ) ^ 2) := by positivity
+      have hmul := mul_le_mul_of_nonneg_right hn' hpos
+      calc (2 : ℝ) ^ 200 * 2401 * u * (L : ℝ) / (103680000 * 52500)
+          = (2 : ℝ) ^ 200 * (L : ℝ) ^ 3 * u / 52500 *
+              (2401 / (103680000 * (L : ℝ) ^ 2)) := by
+            field_simp
+        _ ≤ (n : ℝ) * (2401 / (103680000 * (L : ℝ) ^ 2)) := hmul
+        _ = 2401 * (n : ℝ) / (103680000 * (L : ℝ) ^ 2) := by ring
+    have h2 : (7 / 6) * u ≤
+        (2 : ℝ) ^ 200 * 2401 * u * (L : ℝ) / (103680000 * 52500) := by
+      have hL2 : (2 : ℝ) ≤ L := by exact_mod_cast hL
+      have hconst : (7 / 6 : ℝ) ≤
+          (2 : ℝ) ^ 200 * 2401 * 2 / (103680000 * 52500) := by norm_num
+      have hu0 : (0 : ℝ) ≤ u := Nat.cast_nonneg _
+      nlinarith [hconst, hu0, hL2, mul_nonneg hu0 (le_of_lt hLpos)]
+    linarith
+  have hexp : Real.exp (-2 * a ^ 2 / ((n : ℝ) * c ^ 2)) ≤ (1 / 2 : ℝ) ^ (u + 2) := by
+    have hEexpr : -2 * a ^ 2 / ((n : ℝ) * c ^ 2) =
+        -(2401 * (n : ℝ) / (103680000 * (L : ℝ) ^ 2)) := by
+      dsimp [a, c]
+      field_simp
+      ring
+    have hpow : (1 / 2 : ℝ) ^ (u + 2) =
+        Real.exp (-(((u : ℝ) + 2) * Real.log 2)) := by
+      rw [show (1 / 2 : ℝ) = Real.exp (-Real.log 2) by
+        rw [Real.exp_neg, Real.exp_log (by norm_num)]
+        norm_num]
+      rw [← Real.exp_nat_mul]
+      congr 1
+      push_cast
+      ring
+    rw [hEexpr, hpow]
+    apply Real.exp_le_exp.mpr
+    linarith
+  exact hexp
 
 end AssemblyP1.Noisy5BLGuardRandomRepair
