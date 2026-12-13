@@ -767,6 +767,40 @@ method obstruction for one family, not a general lower bound, and it
 proves no decoder: neither piece gains a slice `(P-sound)`, so O4 stays
 **OPEN**.
 
+**Audited progress, not a closure (2026-12-13, anchor-consensus packet).**
+The note [x10-anchor-506.md](x10-anchor-506.md) (branch
+`research/506-s50-x10anchor-20261213` at `bc4144f6`) is independently
+audited in [x10-anchor-audit-506.md](x10-anchor-audit-506.md): **PASS with
+repairs R-A1--R-A9** (R-A1--R-A7 applied on
+`research/506-s50-x10anchoraudit-20261213`; the constant repairs
+R-A10--R-A12 are recorded but not applied; the repaired note is not
+re-audited). At `B = L` it proves, for the `SING` part of `U \ E_16`:
+
+- the home class is not empty: `SING cap H^(16)` is nonempty exactly for
+  `2 <= L <= 3^16+16` (the upper bound is a counting argument, the
+  construction a de Bruijn segment plus one unique letter);
+- `ANCHOR` is `(P-complete)` on `SING cap H^(16)` for `L >= 16` and
+  `L >= 400` with the repaired `N_q = 4L(u+2) <= 6 x 10^8 N*`,
+  worst-case `O(nL)` after the hash-lookup repair, error `<= 2^-u` on that
+  slice; the audit records that the recorded constants do not close at
+  `u = 3,4` at the unrepaired `N_q = 3L(u+2)` nor at `L = 16`, and that
+  `ANCHOR` always abstains for `2 <= L <= 15` (so the unrepaired Theorem A is
+  false there);
+- the slice `(P-sound)` on `H^(16)` (Theorem A'), after the consensus
+  repair R-A5;
+- exact A-rich obstructions on the pair `S_U`/`S_U'` of
+  [x10-pu-remainder-506.md](x10-pu-remainder-506.md) (both `SING \ H^(16)`,
+  `A^16` `1952` times, anchor mean `15.534073668...n` vs non-anchor
+  `0.280512929...n > n/4`, max-match locator failure `0.354368068... > 7/20`
+  even with exact anchors) and the exact marker-gap ratio
+  `3249L/(L+59)^2` (above `1` only for `L <= 3129`).
+
+None of this closes O4: `U cap H_SING16` is not known to be nonempty (the
+literal `S_SING` of [x10-remainder-506.md](x10-remainder-506.md) has
+`k* = 200`), a decoder for `A`-rich `SING` is not known, `T_16 \ E_16`,
+`P \ E_16` and `U \ E_16` are untouched, and the full `(P-sound)` for
+`B > L` remains open. O4 stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -825,6 +859,19 @@ R-A1--R-A7) supplies no new slice `(P-sound)`: it shows that
 exact-estimate branches of order at most `16` cannot be
 `(P-complete)` on `P \ E_16` or `U \ E_16` either (see O4). The pieces
 without a slice `(P-sound)` are unchanged and O5 stays **OPEN**.
+
+**Audited progress, not a closure (2026-12-13, anchor-consensus packet).**
+The audit [x10-anchor-audit-506.md](x10-anchor-audit-506.md) of
+[x10-anchor-506.md](x10-anchor-506.md) (PASS with repairs R-A1--R-A9;
+R-A1--R-A7 applied) confirms a slice `(P-sound)` for the `ANCHOR` branch on
+`H^(16) = {k* <= 16}` (Theorem A', with repair R-A5: the final step is the
+consensus over located reads, since the 16 windows around `c_g` cover only
+31 positions). Since `H^(15) = {k* <= 15} subset H^(16)`, this is a second
+`(P-sound)` branch on the `k* = 16` slice, but it says nothing about
+`C_506 \ H^(16)` (where the note explicitly leaves `(P-sound)` open), and
+`U cap H_SING16` is not known to be nonempty. The pieces without a slice
+`(P-sound)` - `T_16 \ E_16`, `P \ E_16` and the part of `U \ E_16` outside
+`H^(16)` - are unchanged, so O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
