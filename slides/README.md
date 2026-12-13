@@ -72,6 +72,19 @@ An unauthenticated request to the public URL should receive HTTP 401.
 Use the local HTTP checks to verify upstream health. If a service is down,
 bring it up with `s6-svc -u` and its `/run/service/` path.
 
+If `assembly-preview-server` exits with status 127 and
+`~/.local/state/assembly-preview/server.log` reports that
+`node_modules/.bin/slidev` is missing, reinstall the locked dependencies in the
+live checkout. Verify the presenter route through the existing gateway after
+Slidev resumes.
+
+```sh
+(cd /workspace/assemblyp1-live/slides && npm ci)
+s6-svc -u /run/service/assembly-preview-server
+curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3031/dev/assembly/presenter/1
+```
+
+
 The services run the gateway scripts in
 `/workspace/config-server-assembly-preview`, a checkout of
 `git@vau.place:config-server.git`. The scripts' `status` command reports
