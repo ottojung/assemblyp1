@@ -422,6 +422,7 @@ import AssemblyP1.ConditionalVsMLNsgAdapter271
 import AssemblyP1.W1W2SharedObservableSeparation
 import AssemblyP1.FiniteSideInformationDecoderEndpoint
 import AssemblyP1.FiniteSideInformationDecoderEndpointAudit
+import AssemblyP1.X10K14Inversion
 -- #217 finite-front integrations: same-length §6.2 tie uniqueness (#211); the
 -- general (non-spelled) §6.2 flow domain at o_min = 1 (#214) and the
 -- full-overlap disconnected flow optimum at o_min = L-1 (#214); the two
