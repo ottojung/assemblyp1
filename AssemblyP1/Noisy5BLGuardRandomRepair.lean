@@ -36,7 +36,7 @@ namespace AssemblyP1.Noisy5BLGuardRandomRepair
 
 open Finset AssemblyP1.Noisy5BLGuardCore AssemblyP1.SourceFaithfulIs
 open AssemblyP1.ResearchQuestions AssemblyP1.NoisyReadModel
-open AssemblyP1.Noisy5BLStatistic AssemblyP1.Noisy5BLGuardRandom
+open AssemblyP1.Noisy5BLStatistic AssemblyP1.Noisy5BLGuardRandom AssemblyP1.Noisy5AdjacentLower
 open AssemblyP1.FiniteBoundedDifferences AssemblyP1.FiniteReadRecovery
 open scoped BigOperators
 
@@ -349,6 +349,30 @@ theorem varNoisy_eq {L : ℕ} (S : DNAGenome) (a : DNA) :
 
 /-! ## The summed identity and the variance dichotomy -/
 
+/-- Expanding the sum of squared deviations from an arbitrary centre. -/
+theorem sum_sq_sub {N : ℕ} (F : Fin N → ℝ) (m : ℝ) :
+    (∑ i : Fin N, (F i - m) ^ 2) =
+      (∑ i, F i ^ 2) - 2 * m * (∑ i, F i) + (N : ℝ) * m ^ 2 := by
+  simp_rw [sub_sq]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+  have hlin : (∑ x : Fin N, 2 * F x * m) = 2 * m * (∑ x, F x) := by
+    calc (∑ x : Fin N, 2 * F x * m)
+        = ∑ x : Fin N, (2 * m) * F x := by
+          apply Finset.sum_congr rfl
+          intro x _; ring
+      _ = 2 * m * (∑ x, F x) := by rw [Finset.mul_sum]
+  rw [hlin]
+  simp [Finset.sum_const, nsmul_eq_mul]
+
+/-- The sum of squared deviations from the empirical mean. -/
+theorem sum_sq_sub_mean {N : ℕ} (hN : 0 < N) (F : Fin N → ℝ) :
+    (∑ i : Fin N, (F i - (1 / (N : ℝ)) * ∑ i, F i) ^ 2) =
+      (∑ i, F i ^ 2) - (1 / (N : ℝ)) * (∑ i, F i) ^ 2 := by
+  rw [sum_sq_sub]
+  have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hN)
+  field_simp
+  ring
+
 /-- The window variance as the mean squared deviation from its mean. -/
 theorem varWindow_eq_centered (S : DNAGenome) (F : Fin S.len → ℝ) :
     varWindow S F = (1 / (S.len : ℝ)) * ∑ t : Fin S.len,
@@ -536,5 +560,177 @@ theorem avg_sum {W ι : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (n : �
   | insert a s ha ih =>
       simp only [Finset.sum_insert ha]
       rw [avg_add, ih]
+
+/-- The unbiased sample variance of one real coordinate of an iid tuple has
+expectation equal to the variance of the coordinate. -/
+theorem avg_sampleVar {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p)
+    (n : ℕ) (hn : 2 ≤ n) (x : W → ℝ) :
+    avg p n (fun r => (1 / ((n : ℝ) - 1)) * ∑ i : Fin n,
+        (x (r i) - (1 / (n : ℝ)) * ∑ i : Fin n, x (r i)) ^ 2) =
+      (∑ w, p w * x w ^ 2) - (∑ w, p w * x w) ^ 2 := by
+  classical
+  let μ : ℝ := ∑ w, p w * x w
+  let y : W → ℝ := fun w => x w - μ
+  have hμy : (∑ w, p w * y w) = 0 := by
+    simp only [y]
+    simp_rw [mul_sub]
+    rw [Finset.sum_sub_distrib]
+    have : (∑ w : W, p w * μ) = μ := by
+      rw [← Finset.sum_mul, hp.2, one_mul]
+    rw [this]
+    simp [μ, sub_self]
+  have hvy : (∑ w, p w * y w ^ 2) = (∑ w, p w * x w ^ 2) - μ ^ 2 := by
+    have hterm : ∀ w : W, p w * y w ^ 2 =
+        p w * x w ^ 2 - 2 * μ * (p w * x w) + μ ^ 2 * p w := by
+      intro w
+      simp only [y]
+      ring
+    simp_rw [hterm]
+    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    have h1 : (∑ w : W, 2 * μ * (p w * x w)) = 2 * μ * μ := by
+      rw [← Finset.mul_sum]
+    have h2 : (∑ w : W, μ ^ 2 * p w) = μ ^ 2 := by
+      rw [← Finset.mul_sum, hp.2, mul_one]
+    rw [h1, h2]
+    ring
+  have hcenter : ∀ r : Fin n → W,
+      (∑ i : Fin n, (x (r i) - (1 / (n : ℝ)) * ∑ i : Fin n, x (r i)) ^ 2) =
+        (∑ i : Fin n, y (r i) ^ 2) -
+          (1 / (n : ℝ)) * (∑ i : Fin n, y (r i)) ^ 2 := by
+    intro r
+    have hn0 : (n : ℝ) ≠ 0 := by
+      have : (0 : ℝ) < n := by exact_mod_cast lt_of_lt_of_le (by norm_num) hn
+      linarith
+    have hc : ∀ i : Fin n,
+        x (r i) - (1 / (n : ℝ)) * ∑ i : Fin n, x (r i) =
+          y (r i) - (1 / (n : ℝ)) * ∑ i : Fin n, y (r i) := by
+      intro i
+      simp only [y]
+      rw [Finset.sum_sub_distrib]
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      field_simp
+      ring
+    simp_rw [hc]
+    exact sum_sq_sub_mean (by omega) (fun i => y (r i))
+  simp_rw [hcenter]
+  have hA : avg p n (fun r => ∑ i : Fin n, y (r i) ^ 2) =
+      (n : ℝ) * (∑ w, p w * y w ^ 2) := by
+    rw [avg_sum p hp n Finset.univ (fun i r => y (r i) ^ 2)]
+    have hv : ∀ i : Fin n, avg p n (fun r => y (r i) ^ 2) = ∑ w, p w * y w ^ 2 :=
+      fun i => avg_coord p hp n i (fun w => y w ^ 2)
+    simp_rw [hv]
+    simp [Finset.sum_const, nsmul_eq_mul]
+  have hB : avg p n (fun r => (∑ i : Fin n, y (r i)) ^ 2) =
+      (n : ℝ) * (∑ w, p w * y w ^ 2) := by
+    have hsq : ∀ r : Fin n → W, (∑ i : Fin n, y (r i)) ^ 2 =
+        ∑ i : Fin n, ∑ j : Fin n, y (r i) * y (r j) := by
+      intro r
+      rw [sq, Finset.sum_mul_sum]
+    simp_rw [hsq]
+    rw [avg_sum p hp n Finset.univ (fun i r => ∑ j : Fin n, y (r i) * y (r j))]
+    have hinner : ∀ i : Fin n,
+        avg p n (fun r => ∑ j : Fin n, y (r i) * y (r j)) =
+          ∑ w, p w * y w ^ 2 := by
+      intro i
+      rw [avg_sum p hp n Finset.univ (fun j r => y (r i) * y (r j))]
+      have hterm : ∀ j : Fin n, avg p n (fun r => y (r i) * y (r j)) =
+          if i = j then (∑ w, p w * y w ^ 2) else 0 := by
+        intro j
+        by_cases hij : i = j
+        · subst j
+          rw [ite_eq_left rfl]
+          have hsq' : (fun r : Fin n → W => y (r i) * y (r i)) =
+              (fun r => y (r i) ^ 2) := by
+            funext r; ring
+          rw [hsq']
+          exact avg_coord p hp n i (fun w => y w ^ 2)
+        · rw [ite_eq_right hij, avg_pair p hp n hij y, hμy]
+          ring
+      simp_rw [hterm]
+      rw [Finset.sum_eq_single i]
+      · simp
+      · intro j _ hj
+        have hji : i ≠ j := fun h => hj h.symm
+        rw [ite_eq_right hji]
+      · intro h
+        exact absurd (Finset.mem_univ i) h
+    simp_rw [hinner]
+    simp [Finset.sum_const, nsmul_eq_mul]
+  have hfinal : avg p n (fun r => (1 / ((n : ℝ) - 1)) *
+        ((∑ i : Fin n, y (r i) ^ 2) - (1 / (n : ℝ)) * (∑ i : Fin n, y (r i)) ^ 2)) =
+      (1 / ((n : ℝ) - 1)) *
+        ((n : ℝ) * (∑ w, p w * y w ^ 2) -
+          (1 / (n : ℝ)) * ((n : ℝ) * (∑ w, p w * y w ^ 2))) := by
+    rw [avg_mul, avg_sub, avg_mul, hA, hB]
+  rw [hfinal]
+  have hcollapse : (1 / ((n : ℝ) - 1)) *
+      ((n : ℝ) * (∑ w, p w * y w ^ 2) -
+        (1 / (n : ℝ)) * ((n : ℝ) * (∑ w, p w * y w ^ 2))) =
+      ∑ w, p w * y w ^ 2 := by
+    have hn1 : ((n : ℝ) - 1) ≠ 0 := by
+      have : (2 : ℝ) ≤ n := by exact_mod_cast hn
+      linarith
+    have hn0 : (n : ℝ) ≠ 0 := by
+      have : (0 : ℝ) < n := by exact_mod_cast lt_of_lt_of_le (by norm_num) hn
+      linarith
+    field_simp
+  rw [hcollapse, hvy]
+
+/-- The variance-excess statistic `U'` of the repair note: the sum over the
+four letters of the unbiased sample variances of the letter counts. -/
+noncomputable def Ustat {L n : ℕ} (r : Fin n → DNARead L) : ℝ :=
+  (1 / ((n : ℝ) - 1)) * ∑ i : Fin n, ∑ a : DNA,
+    ((readCount (r i) a : ℝ) -
+      (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2
+
+/-- **Lemma VE, expectation part**: `E[U'] = sum_a Var(X_a)`. -/
+theorem avg_Ustat {L n : ℕ} (S : DNAGenome) (hn : 2 ≤ n) :
+    avg (noisy5Law S L) n (fun r => Ustat r) =
+      ∑ a : DNA, varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  simp only [Ustat]
+  have hswap : ∀ r : Fin n → DNARead L,
+      (1 / ((n : ℝ) - 1)) * ∑ i : Fin n, ∑ a : DNA,
+        ((readCount (r i) a : ℝ) -
+          (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2 =
+      ∑ a : DNA, (1 / ((n : ℝ) - 1)) * ∑ i : Fin n,
+        ((readCount (r i) a : ℝ) -
+          (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2 := by
+    intro r
+    calc (1 / ((n : ℝ) - 1)) * ∑ i : Fin n, ∑ a : DNA,
+          ((readCount (r i) a : ℝ) -
+            (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2
+        = ∑ i : Fin n, (1 / ((n : ℝ) - 1)) * ∑ a : DNA,
+            ((readCount (r i) a : ℝ) -
+              (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2 :=
+          Finset.mul_sum ..
+      _ = ∑ i : Fin n, ∑ a : DNA, (1 / ((n : ℝ) - 1)) *
+            ((readCount (r i) a : ℝ) -
+              (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2 := by
+          apply Finset.sum_congr rfl
+          intro i _
+          rw [Finset.mul_sum]
+      _ = ∑ a : DNA, ∑ i : Fin n, (1 / ((n : ℝ) - 1)) *
+            ((readCount (r i) a : ℝ) -
+              (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2 :=
+          Finset.sum_comm
+      _ = ∑ a : DNA, (1 / ((n : ℝ) - 1)) * ∑ i : Fin n,
+            ((readCount (r i) a : ℝ) -
+              (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2 := by
+          apply Finset.sum_congr rfl
+          intro a _
+          exact (Finset.mul_sum Finset.univ
+            (fun i : Fin n => ((readCount (r i) a : ℝ) -
+              (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2)
+            (1 / ((n : ℝ) - 1))).symm
+  simp only [hswap]
+  rw [avg_sum (noisy5Law S L) hp n Finset.univ
+    (fun (a : DNA) (r : Fin n → DNARead L) =>
+      (1 / ((n : ℝ) - 1)) * ∑ i : Fin n,
+        ((readCount (r i) a : ℝ) -
+          (1 / (n : ℝ)) * ∑ i : Fin n, (readCount (r i) a : ℝ)) ^ 2)]
+  apply Finset.sum_congr rfl
+  intro a _
+  exact avg_sampleVar (noisy5Law S L) hp n hn (fun y => (readCount y a : ℝ))
 
 end AssemblyP1.Noisy5BLGuardRandomRepair
