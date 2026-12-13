@@ -6,7 +6,7 @@ refuted here in general.** Proved here: the low-degree
 in corrected form (Lemma X1, with the false strong form refuted), the trivial
 parity invariant (Lemma Q1) and the bouquet case (Proposition B1). The general
 connectivity of the labelled swap graph remains **open**; the exact finite
-census of Section 6 finds no counterexample. **Not independently audited;
+census of Section 7 finds no counterexample. **Not independently audited;
 not Lean-checked.** Session 50, 2026-12-13, branch
 `research/506-s50-eulerconn-20261213`, based on `origin/optimal-noisy` at
 `21743dd1`. This packet follows [x10-euler-506.md](x10-euler-506.md)
