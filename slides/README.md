@@ -81,7 +81,8 @@ Slidev resumes.
 ```sh
 (cd /workspace/assemblyp1-live/slides && npm ci)
 s6-svc -u /run/service/assembly-preview-server
-curl --fail --silent --show-error --output /dev/null http://127.0.0.1:3031/dev/assembly/presenter/1
+curl --fail --silent --show-error --retry 10 --retry-delay 1 --max-time 5 \
+  --output /dev/null http://127.0.0.1:3031/dev/assembly/presenter/1
 ```
 
 
