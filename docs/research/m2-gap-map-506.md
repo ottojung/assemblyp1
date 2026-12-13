@@ -111,6 +111,9 @@ obstruction of its parent.
     - `X7'` extended span-`p` arm: `(P-complete)` and promise certification on `H7''^Q` [PROVED-AUDITED] (E34)
     - `X7'` extended strip arm: `(P-sound)` and strip `(P-complete)` [PROVED-AUDITED] (E35)
     - `X7'` extended general single-cycle pair arm [PROVED-AUDITED] (E36)
+    - `X7'` extended multi-cycle separation arm: `(P-sound)` [PROVED-AUDITED] (E37)
+    - `X7'` extended multi-cycle arm: `(P-complete)` on `H7M^Q` [PROVED-AUDITED] (E38)
+    - part (iii) pair-balance obstruction `gcd(p, h-mp) > 1` [PROVED-AUDITED] (E39)
   - `X8'` middle-band branch `R2` [OPEN] (E13)
     - `X8'` on `W_band` [PROVED-AUDITED] (E14)
     - `X8'` on `H_gamma3` (composed selector) [PROVED-AUDITED] (E15)
@@ -279,6 +282,30 @@ NOTE: [x7-tail-506.md](x7-tail-506.md) §0. Verdicts
 STATUS: <<**PROVED here conditionally** (Theorems 3.3-3.4)>>
 AUDIT: [x7-tail-audit-506.md](x7-tail-audit-506.md) §0. Verdicts
 AUDIT-STATUS: <<**PASS** (Sec. 3)>>
+
+ENTRY E37
+NODE: X7' extended multi-cycle separation arm, (P-sound)
+LABEL: PROVED-AUDITED
+NOTE: [x7-multi-506.md](x7-multi-506.md) §2.2 Soundness
+STATUS: <<**Theorem 2.2 ((P-sound) of the extended branch with the multi-cycle arm; proved here).**>>
+AUDIT: [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS** (Sec. 2)>>
+
+ENTRY E38
+NODE: X7' extended multi-cycle arm, (P-complete) on H7M^Q
+LABEL: PROVED-AUDITED
+NOTE: [x7-multi-506.md](x7-multi-506.md) §3. Completeness on the length-proportional home slice
+STATUS: <<**Theorem 3.2 ((P-complete) on `H7M^Q`; proved here).**>>
+AUDIT: [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with repairs** XA1-XA4>>
+
+ENTRY E39
+NODE: part (iii) pair balance forces gcd(p, h-mp) > 1
+LABEL: PROVED-AUDITED
+NOTE: [x7-multi-506.md](x7-multi-506.md) §5.1 The obstruction
+STATUS: <<**Theorem 5.1 (proved here).**>>
+AUDIT: [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS** (Sec. 6)>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -510,6 +537,33 @@ remains inside `{L>=400} cap R3` at `n>=N_7` with `D<=n/4`:
 `J=1` with `p>=L` and all degree-`<=2` numerators sub-threshold;
 `D>n/4` at the given `n`; and `L<400` for this branch. O1 as stated
 stays **OPEN** on that residual.
+
+**Audited progress, not a closure (2026-12-13, multi-cycle packet).**
+The unmerged note [x7-multi-506.md](x7-multi-506.md) (independently audited
+in [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts, PASS with
+repairs XA1-XA4 applied there; audit verifier
+[verify_506_x7_multi_audit.py](verify_506_x7_multi_audit.py), 104 exact
+checks; the note's own [verify_506_x7_multi.py](verify_506_x7_multi.py)
+passes) adds a third fine method inside the same tag-0 branch: a
+multi-cycle separation arm over the tail letter/pair family with the
+exact guard `m (d_H H' - d_H' H)^2 >= 256 Var_P (H H')^2` and strict
+monotonicity of the candidate means. It is `(P-sound)` for every truth at
+`52500 C_eff` (the guard gives 2-tolerance separation, Chebyshev gives
+`1/64` per group, and no truth property is used beyond `h` eligible on
+`E`), and `(P-complete)` on `H7M^Q` for length-proportional patterns with
+`N_P(S)^2 >= 14336 L/C'` (Theorem 3.2; the audit repaired the missing
+`J=1` condition on the general single-cycle clause, XA3). Three `L=400`
+instances with two heavy cycles (`400/400` via letter `A`, `399/400` and
+`57/7` via letter `T`, all exact numerators `399`) are verified finite;
+the audit notes that `J` (varying cycles) is data-dependent, so they
+exercise the multi-cycle arm only when `J=2` (XA2; for `J=1` the general
+arm's numerators are `39900`, `159201`/`159600`, `22743`/`2793`). For
+part (iii), pair balance of a `J=1` truth `S = C^m W` forces
+`gcd(p, h-mp) > 1` (Theorem 5.1), hence at `L <= 87381` every
+pair-balanced `J=1` truth has the shared factor (Corollary 5.2, using the
+audited RA2 cutoff). Remaining: `gcd > 1` (existence at `L >= 400` open),
+`L > 87381` sub-threshold non-balanced truths, and part (iv) `D > n/4`
+untouched. O1 stays **OPEN**.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
@@ -1066,6 +1120,52 @@ against width-9-identical class candidates (or an exact width-`L`
 obstruction), an `O(nL)` decision for `Phi_L`, `U < L` completeness
 beyond the rigid slice, KEY-L positivity at `|g| > L`, and the general
 Chernoff conversion. O7 remains **OPEN**; E27 keeps its label.
+
+**Width-L studentised support checks: complete, but obstructed at
+`C·N*`; a polynomial `N*` upper bound; audited (2026-12-13).** The note
+[psound-wide-506.md](psound-wide-506.md) (verifier
+`verify_506_psound_wide.py`) was audited in
+[psound-wide-audit-506.md](psound-wide-audit-506.md) with independent
+exact verifier `verify_506_psound_wide_audit.py` (6841 exact checks, no
+shared code): **PASS with repairs R-W1..R-W8** (applied in the note and,
+for the affected constants, its verifier: the inverse-kernel diagonal is
+`59/56`, not `15/14`; `N*` is an infimum so `X5(2)` gives
+`N*(32,10,1/8) >= 131072/21875`, not `>= 6`; Proposition 3.1's proof
+needs the `m <= U` header case; `u = 3` is now named; the same-length
+`p_S != p_T` step no longer cites cross-length (N8-4.1); the `L = 5`
+census witness is aligned; the lag-marginal remark is labelled
+heuristic). What is now proved: (i) `N*(B,L,2^-u) <= 4 B^4 (B+u)` for all
+`B >= L >= 2`, `u >= 3` (Lemma Upoly; TV `>= 14/(15B^2)` from the audited
+nstar8 support/collapse lemmas plus an ML union bound over `~4^B`
+classes; strictly weaker than the open `X5(5)`); (ii) the studentised
+width-`L` support-restricted checks `Psi_W` (deconvolved) and `Psi_N`
+(noisy) are **complete for every truth with `h <= U`** (Theorems W(a),
+N(a), no spread hypothesis) and sound under their explicit
+noncentrality conditions (W(b), N(b)); (iii) the audited `L = 10` pair is
+rejected eventually by both checks (`n >= 13,484,419` resp.
+`3,888,421`; header case repaired); (iv) **uniform noncentrality at
+`C·N*` is REFUTED for `Psi_W`, `Psi_N` and `Psi_W and Phi_L`**: on
+`S_L = A^(L+5) C` vs primitive `g_L = A^(L+12) C A^(L-2) C` (both in
+`C_506(L)` for every `L >= 10`, `S_L` non-spread, identical normalised
+9-spectra, width-`L` gap exactly `1/m` at `A^L`), for every fixed `C > 0`
+there are `L`, `B = 2L+12` and `n >= C N*(B,L,1/8)` at which both checks
+accept `g_L` with probability `>= 7/8` (Theorem Obstruction; quantifiers
+`forall C exists L,B,n`, the exact negation of the target's uniform
+constant); (v) `Phi_L`'s Lemma-A local branching conditions are
+necessary on the `h <= 12` binary census but **not sufficient**
+(`AACACC` at `L = 2,3`, `AAACAACC` at `L = 4`, `AAACAACAC`/`AAACACAAC` at
+`L = 5`); (vi) at the target scale `U < L` reduces (mod `X1'(3)`) to
+`B = L = h`, where both checks' length headers reject the truth itself.
+This is an obstruction of the two named width-`L` checks, **not** a
+benchmark lower bound: lag-aggregated marginals are not ruled out (the
+both-`C` lag-`(L-1)` pair marginal has exact noisy gap `Theta(1/L)` at
+variance `O(1/L)`, a heuristic separation). What remains open is exactly:
+a beyond-width-9 check with uniform `C·N*` noncentrality (aggregated lag
+marginals, or a likelihood-ratio test against a best competitor of
+another length) with an `O(nL)` implementation, an `O(mL)` decision for
+`Phi_L`, `U < L`/`B = L` slice completeness, KEY-L positivity at
+`|g| > L`, the general Chernoff conversion, and `X5(5)`/uniform `(US)`.
+O7 remains **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
