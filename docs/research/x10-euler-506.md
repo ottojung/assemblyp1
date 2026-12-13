@@ -820,37 +820,43 @@ OK: all x10-euler checks passed (17013 checks)
   `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}` is nonempty at `L ≥ 400` with an explicit
   literal witness; (3) describe the covered part of `T_16`. Definitions
   (`RES`, `H_R1`, `k*`, `A_dag`, recorded `REFL` reading) as merged.
-- **Result.** (1) **Conditional** (Theorem E conditional on `(H_conn)`):
-  the modified branch is promise-certified on `E_15` at `C_eu = 5·10^18`,
-  gate `T_inv(u+1,L)`, `O(nL)` worst-case (Theorem V with explicit charges,
-  including the corrected sieve decomposition `≤24L^2`, repair R8, and
-  the fixed Hierholzer discipline and tag-18 envelope ordering, repairs
-  R3/R4), **provided** Theorem U holds, which is proved here conditional
-  on `(H_conn)` (Section 2: local moves in all cases proved; path lemma
-  proved; termination/named hypothesis `(H_conn)` open). Theorem U is
-  stated in primitive form (repair R2b), the form used by the branch.
+- **Result.** (1) **Proved modulo the recorded imports and the `REFL`
+  reading** (Theorem E): the modified branch is promise-certified on
+  `E_15` at `C_eu = 5·10^18`, gate `T_inv(u+1,L)`, `O(nL)` worst-case
+  (Theorem V with explicit charges, including the corrected sieve
+  decomposition `≤24L^2`, repair R8, and the fixed Hierholzer discipline
+  and tag-18 envelope ordering, repairs R3/R4). Theorem U is proved here
+  (primitive form, repair R2b): Section 2 local moves in all cases and
+  the path lemma, with connectivity of the labelled swap graph supplied
+  by Theorem C of [x10-euler-conn2-506.md](x10-euler-conn2-506.md)
+  (independently audited in
+  [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)).
   (2) **Nonempty** (Theorem W, unconditional modulo the recorded `REFL`
   reading; does not use Theorem U): literal witness at `L = 428` in
   `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}`, `k* = 214`. (3) Covered part is
-  `E_15 ∩ T_16` conditional on `(H_conn)` (nonempty by Theorem W, strict
+  `E_15 ∩ T_16` (nonempty by Theorem W, strict
   in `T_16` by the marker exclusion now with the four-case gap check,
   repair R6); `T_16 \ E_15` open. Status lines updated (repair R5: merged
   k16 note audited PASS with repairs; Theorem SG OPEN). No milestone
   completion, no general lower bound.
-- **Epistemic class.** Analytical research note, **not independently
-  audited as repaired**, not Lean-checked. Theorem W proved modulo
-  labelled audited imports and the recorded `REFL` reading. Theorem U
-  (primitive) and Theorem E proved conditional on `(H_conn)` from the
-  labelled audited imports of Section 1 (BEST/Bertrand/linear-sieve cited
-  as external standard; BEST used only for the count interpretation).
-  Finite checks are exact computations, evidence only.
+- **Epistemic class.** Analytical research note; connectivity imported
+  audited ([x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C,
+  [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)); not
+  Lean-checked. Theorem W proved modulo labelled audited imports and
+  the recorded `REFL` reading. Theorem U (primitive) and Theorem E
+  proved modulo the labelled audited imports of Section 1
+  (BEST/Bertrand/linear-sieve cited as external standard; BEST used only
+  for the count interpretation). Finite checks are exact computations,
+  evidence only.
 - **Assumptions.** The #506 scope lock; exactly `eps = 1/20`; the `X10'`
   slice `h = L` for soundness; single-strand oriented uniform-start reads;
   Definition P/V and `N*` as in composition3; the imported audited
   statements of Section 1.1 at their scopes; the recorded `REFL` reading;
-  and, for Theorems U/E only, `(H_conn)` (Section 2).
-- **Evidence.** Proofs in Sections 2--7 (Theorem U conditional via Lemma
-  Move + path lemma + `(H_conn)`; Theorem V work charges; Theorem W via
+  and connectivity of the labelled swap graph (Theorem C of
+  [x10-euler-conn2-506.md](x10-euler-conn2-506.md), Section 2) for
+  Theorems U/E.
+- **Evidence.** Proofs in Sections 2--7 (Theorem U via Lemma Move + path
+  lemma + Theorem C connectivity; Theorem V work charges; Theorem W via
   Lemma W1 and exact witness checks); verifier [A]--[G] of Section 8
   (17,013 exact checks: gates at `u+1`, BEST/brute/swap agreement on
   12,414 small cases, full witness membership including `W` minima and
@@ -869,13 +875,11 @@ OK: all x10-euler checks passed (17013 checks)
   `O(1)` per candidate via suffix structures (not developed; hashing
   with recorded bases used instead). Global termination of the
   agreement-increasing iteration resisted the potentials `M`, shortest
-  cycle length, and fixed-start agreement tried in this packet; hence
-  `(H_conn)` is named and left open rather than claimed.
-- **Recommended next packet.** Prove `(H_conn)` (connectivity of the
-  labelled Eulerian-circuit swap graph under adjacent excursion and
-  interleaved pair swaps), or equivalently close the wrap-around descent
-  in Section 2 with a global potential; then Theorem U/E become
-  unconditional and need only an audit. Then: (a) resolve `REFL` by a
+  cycle length, and fixed-start agreement tried in this packet;
+  connectivity was later proved by contraction induction in
+  [x10-euler-conn2-506.md](x10-euler-conn2-506.md) (termination of the
+  specific iteration remains open and is not needed).
+- **Recommended next packet.** (a) Resolve `REFL` by a
   proved definition (blocks the `RES` caveat in Theorem W); (b) attack
   `T_16 \ E_15`; (c) deterministic `O(nL)` exact rotation checking to
   remove branch randomness; (d) full `(P-sound)` for `B > L` (Theorem SG
@@ -884,8 +888,8 @@ OK: all x10-euler checks passed (17013 checks)
 
   | Audit item | Change in this repair |
   |---|---|
-  | R1 (Case 1) | Auditor's two-block transposition replaced by the single-block `B*` move (Lemma Move, clean case): three boundary pairings, third already disagreeing by injectivity, `M` non-increasing; global use conditional on `(H_conn)` |
-  | R2 (Case 2) | Local moves proved in both subcases (`g != wprev` bubbling; `g = wprev` pair swap); termination named `(H_conn)`, Theorem U/E marked conditional — not claimed |
+  | R1 (Case 1) | Auditor's two-block transposition replaced by the single-block `B*` move (Lemma Move, clean case): three boundary pairings, third already disagreeing by injectivity, `M` non-increasing; connectivity discharged later by Theorem C of [x10-euler-conn2-506.md](x10-euler-conn2-506.md) |
+  | R2 (Case 2) | Local moves proved in both subcases (`g != wprev` bubbling; `g = wprev` pair swap); connectivity discharged later by Theorem C of [x10-euler-conn2-506.md](x10-euler-conn2-506.md) (audited) |
   | R2b (stabilisers) | Theorem U restricted to primitive type circuits (the branch primitivity-checks) |
   | R3 (Hierholzer) | Fixed discipline stated identically for branch and verifier (increasing-code adjacency, stack order) |
   | R4 (tag 18) | Tag 18 registered as envelope extension (tag-17 pattern); gate rejection before base entries read; `r`/base header caps before payload |
