@@ -116,7 +116,7 @@ product of simplices of dimensions `|G|-1`, summing to `|A|-r`. (4) is
 immediate from (2)-(3). `[]`
 
 **Corollary 2.3 (no contraction).** Assume some component has at least
-two windows (`r < h`). Let `B_epsilon(theta*)` be any ball around a fixed
+two windows (`r < |A|`). Let `B_epsilon(theta*)` be any ball around a fixed
 point that meets the interior of the simplex product. Then
 `Phi` has infinitely many fixed points in `B_epsilon(theta*)`, so no
 contraction (a map with constant `< 1` on a complete invariant set) can
