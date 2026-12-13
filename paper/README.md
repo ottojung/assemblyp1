@@ -129,12 +129,31 @@ directory with the recorded commit timestamp, and compares the rebuilt PDF
 with the recorded checksum. If the download directory also contains
 `assemblyp1-white-paper.pdf`, it checks that copy before building.
 
-Historical editions such as `paper-v1.9.0` predate the downloadable build
-record. For those releases, the signed tag identifies the source revision.
-Use the PDF and any LaTeX ZIP attached to that release.
-The commit's Unix committer timestamp is available with
-`git show -s --format=%ct COMMIT`. The Documents run for that revision
-records the build environment when its logs are available.
+Historical editions `paper-v1.7.0`, `paper-v1.8.0`, and `paper-v1.9.0`
+predate the downloadable build record. Their signed tags identify the source
+revisions, and their PDFs record the build time in `CreationDate`. Those builds
+used the compilation time. Read it from the released PDF when rebuilding.
+
+Each of these three PDFs was reproduced byte for byte with the corresponding
+LaTeX ZIP and the Guix TeX Live 2025 profile (pdfTeX 1.40.27, latexmk 4.86a,
+and Biber 2.21 beta). With that profile, Poppler, and GNU date on PATH, run the
+following from the directory containing both downloaded files.
+
+```sh
+(
+    set -eu
+    creation_date=$(pdfinfo -isodates assemblyp1-white-paper.pdf | sed -n 's/^CreationDate: *//p')
+    test -n "$creation_date"
+    SOURCE_DATE_EPOCH=$(date -d "$creation_date" +%s)
+    export SOURCE_DATE_EPOCH
+
+    build_dir=$(mktemp -d)
+    trap 'rm -rf -- "$build_dir"' EXIT
+    unzip -q assemblyp1-arxiv-source.zip -d "$build_dir"
+    (cd "$build_dir" && latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex)
+    cmp assemblyp1-white-paper.pdf "$build_dir/main.pdf"
+)
+```
 
 ## Local repository build
 
