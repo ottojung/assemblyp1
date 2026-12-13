@@ -19,7 +19,7 @@ audited statements at their audited scopes and cites each one.
 
 | # | Packet item | Verdict |
 |---|---|---|
-| 1 | Prove `(FP)` by a contraction or monotone iteration with Lipschitz constant `< 1` on a region the first estimate reaches, or refute it | **REFUTED as a contraction (proved).** `M(theta)` depends on `theta` only through the conditional weights `pi = theta/mu` (Lemma 2.1). With `pi` fixed the map `Phi` is idempotent, its fixed set is a union of simplices of dimension `h-r`, and its Lipschitz constant is exactly `1` on that set (Proposition 2.2). No constant `< 1` can hold on any ball around a fixed point. An exact instance at `L = 9`, `h = 11` (the witness `CAAAAACAAAA`, primitive, singleton own-length spectrum fibre, in `R2`) has two fixed points within radius `1/(2h)` of the truth whose component masses differ by at least `1/100` (Block B of the verifier). The competing point is an admissible probability weight vector on the same support; it is not certified to be the `L`-spectrum of a word. |
+| 1 | Prove `(FP)` by a contraction or monotone iteration with Lipschitz constant `< 1` on a region the first estimate reaches, or refute it | **REFUTED as a contraction (proved).** `M(theta)` depends on `theta` only through the conditional weights `pi = theta/mu` (Lemma 2.1). With `pi` fixed the map `Phi` is idempotent, its fixed set is a union of simplices of dimension `|A|-r`, and its Lipschitz constant is at least `1` on any set containing two fixed points (exactly `1` on the fixed set; Proposition 2.2). No constant `< 1` can hold on any ball around a fixed point. An exact instance at `L = 9`, `h = 11` (the witness `CAAAAACAAAA`, primitive, singleton own-length spectrum fibre, in `R2`) has two fixed points within radius `1/(2h)` of the truth whose component masses differ by at least `1/100` (Block B of the verifier). The competing point is an admissible probability weight vector on the same support; it is not certified to be the `L`-spectrum of a word. |
 | 2 | Re-derive the read count with `Bcap = Bcap(n)` and decide whether it is within `C N*` | **Re-derived; NOT within `C N*`.** The threshold is the least `n` with `n >= A h^4 Bcap_eff(n)^2` (plus the proportion threshold), `A = 8*57^4 Lambda (20/19)^{2k}/(1-rho)^2`. Uncapped this is `Theta(A^2 h^8 L/u)`, capped `Theta(A h^4 Kguard^2)`: `h^{8+Theta(1)} L/u` or `h^{4+Theta(1)} Kguard^2`. Against the merged bound `N* <= O(B^4 t V^L)` at `h = K/2` it gives `n_seed/N* >= c h^{1/4} L^2 -> infinity`, so no `C` has `N_A <= C N*` on this route (Sec. 3). |
 | 3 | Extend the obstruction to two-block statistics or show they separate the merged pair | **BOTH, and the boundary is exact.** Theorem 4.1: every statistic whose used positions lie in a window of length `L-1` -- in particular every two-block (indeed every multi-block) statistic of extent at most `L-1` -- has the same law on a pair with equal `(L-1)`-profiles. For the explicit pair of [r2-mass-506.md](r2-mass-506.md) Theorem 4.2 (the pair theorem) the boundary is attained: the extent-`L` two-block statistic (first letter, last letter) already separates the pair (Proposition 4.2, exact counts). |
 
@@ -61,8 +61,8 @@ used in Sec. 3 below.
 
 ### 2.1 The seed matrix depends only on the conditional weights
 
-Write `A` for the support (the `h` distinct length-`L` windows), `m_w >= 1`
-their multiplicities, `theta_w = m_w/h`, `mu_G = sum_{w in G} theta_w` on a
+Write `A` for the support (the distinct length-`L` windows, `|A| <= h`),
+`m_w >= 1` their multiplicities, `theta_w = m_w/h`, `mu_G = sum_{w in G} theta_w` on a
 component `G`, and `pi_w = theta_w/mu_{G(w)}` (so `sum_{w in G} pi_w = 1`).
 
 **Lemma 2.1 (proved).** For every seed `P`,
@@ -102,7 +102,7 @@ expectation, `mu(pi*) = mu*`.
 3. `theta(pi) := pi . mu(pi)` is a fixed point, and the fixed set is
    `{theta : mass(theta) = mu(pi(theta))} = {theta(pi) : pi in prod_G Simplex(G)}`
    with `mass(theta)_G = sum_{w in G} theta_w`, a union of simplices of
-   total dimension `h - r` (`r` the number of components);
+   total dimension `|A| - r = sum_G (|G| - 1)` (`r` the number of components);
 4. on the fixed set `Phi` is the identity, so `||Phi(x)-Phi(y)|| = ||x-y||`
    for fixed `x != y`, and the Lipschitz constant of `Phi` on any set
    containing two fixed points is exactly `1`.
@@ -112,7 +112,7 @@ expectation, `mu(pi*) = mu*`.
 (2) follows from (1) and the fact that `M` depends only on `pi`
 (Lemma 2.1). (3) A point is fixed iff `theta = pi(theta) . mu(pi(theta))`,
 which is exactly the displayed set; the parameter `pi` ranges over a
-product of simplices of dimensions `|G|-1`, summing to `h-r`. (4) is
+product of simplices of dimensions `|G|-1`, summing to `|A|-r`. (4) is
 immediate from (2)-(3). `[]`
 
 **Corollary 2.3 (no contraction).** Assume some component has at least
