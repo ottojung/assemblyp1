@@ -1,0 +1,355 @@
+# The fixed-point step of the `R2` assignment-free mass estimator: no contraction, the `Bcap(n)` read count, and two-block blindness (#506 milestone 2, exactly `epsilon = 1/20`)
+
+Status: **research note; the fixed-point hypothesis `(FP)` is refuted as a
+contraction; the read count is re-derived and is not within `C N*`; the
+single-block obstruction is extended to every multi-block statistic of
+extent at most `L-1` and is sharp at extent `L`.** Session 50, 2026-12-13,
+branch `research/506-s50-r2fp-20261213`, based on `origin/optimal-noisy`
+at `bb5ac8ab`. Exactly `epsilon = 1/20` symmetric substitution throughout;
+no other noise rate is considered. No Lean, no manuscript change, no
+milestone completion. **`(SUP')` on all of `R2_open`, `(PSOUND)`, `X8'`
+and milestone 2 remain open.**
+
+This note works on the repaired mass note [r2-mass-506.md](r2-mass-506.md)
+and its independent audit [r2-mass-audit-506.md](r2-mass-audit-506.md)
+(items 2b, 2d, 2f, 2g, 2h are the ones consumed here). It uses only merged,
+audited statements at their audited scopes and cites each one.
+
+## 0. Verdicts, in packet order
+
+| # | Packet item | Verdict |
+|---|---|---|
+| 1 | Prove `(FP)` by a contraction or monotone iteration with Lipschitz constant `< 1` on a region the first estimate reaches, or refute it | **REFUTED as a contraction (proved).** `M(theta)` depends on `theta` only through the conditional weights `pi = theta/mu` (Lemma 2.1). With `pi` fixed the map `Phi` is idempotent, its fixed set is a union of simplices of dimension `h-r`, and its Lipschitz constant is exactly `1` on that set (Proposition 2.2). No constant `< 1` can hold on any ball around a fixed point. An exact instance at `L = 9`, `h = 11` (the witness `CAAAAACAAAA`, primitive, singleton own-length spectrum fibre, in `R2`) has two fixed points within radius `1/(2h)` of the truth whose component masses differ by at least `1/100` (Block B of the verifier). The competing point is an admissible probability weight vector on the same support; it is not certified to be the `L`-spectrum of a word. |
+| 2 | Re-derive the read count with `Bcap = Bcap(n)` and decide whether it is within `C N*` | **Re-derived; NOT within `C N*`.** The threshold is the least `n` with `n >= A h^4 Bcap_eff(n)^2` (plus the proportion threshold), `A = 8*57^4 Lambda (20/19)^{2k}/(1-rho)^2`. Uncapped this is `Theta(A^2 h^8 L/u)`, capped `Theta(A h^4 Kguard^2)`: `h^{8+Theta(1)} L/u` or `h^{4+Theta(1)} Kguard^2`. Against the merged bound `N* <= O(B^4 t V^L)` at `h = K/2` it gives `n_seed/N* >= c h^{1/4} L^2 -> infinity`, so no `C` has `N_A <= C N*` on this route (Sec. 3). |
+| 3 | Extend the obstruction to two-block statistics or show they separate the merged pair | **BOTH, and the boundary is exact.** Theorem 4.1: every statistic whose used positions lie in a window of length `L-1` -- in particular every two-block (indeed every multi-block) statistic of extent at most `L-1` -- has the same law on a pair with equal `(L-1)`-profiles. For the explicit pair of [r2-mass-506.md](r2-mass-506.md) Theorem 4.2 (the pair theorem) the boundary is attained: the extent-`L` two-block statistic (first letter, last letter) already separates the pair (Proposition 4.2, exact counts). |
+
+Nothing open is called proved. The extension of the obstruction is to a
+stated statistic family, not a lower bound for all algorithms.
+
+## 1. Setting and imports
+
+The benchmark, the class `C_506`, the region `R2`, the comparator `N*`,
+the constants `tau = 8L/25 - 1`, `K = ceil(L sqrt(V^L))`,
+`V = 3307/3136`, `Bcap = Bcap(n)`, `Kguard(L) = L 2^{ceil(L/25)} + L`,
+`Bcap_eff = min(Bcap, Kguard)` and `Delta = 1/(2hBcap_eff)` are exactly
+those of [r2-mass-506.md](r2-mass-506.md) Sec. 1.1, imported from
+[r2-open-wspec-506.md](r2-open-wspec-506.md) Sec. 1.1 and
+[composition3-promise-506.md](composition3-promise-506.md) Sec. 1
+(audited). The seed system, `R_{G,w} = (1/57)^{d_P(w0(G),w)}`,
+`M(theta)_{G,G'} = (1/mu_{G'}) sum_{w in G'} theta_w R_{G,w}` and
+`E[T_G]/n = (19/20)^k (M(theta) mu)_G` are [r2-mass-506.md](r2-mass-506.md)
+Lemma 3.1 (repaired). The hypothesis `(FP)` and the conditional
+Theorem 3.2 are ibid. Sec. 3.3.
+
+Merged yardstick bounds, [composition3-promise-506.md](composition3-promise-506.md) Sec. `X5`
+(audited), with `t = log2(1/delta)`:
+
+```
+X5(1)  N*(B,L,delta) nondecreasing in B;
+X5(2)  N*(B,L,delta) >= c_B B^4 t/L            (B > L);
+X5(3)  10^{-8} L(t+ln L) <= N*(L,L,delta) <= 15000 L(t+ln L);
+X5(4)  N*(B,L,delta) >= c_= L(t+ln L).
+```
+
+The uniform upper bound `N*(B,L,delta) <= C B^4 t/L` (`X5` item 5) is
+**OPEN**; the recorded upper bound for `B > L` is the dense-split one,
+`N*(B,L,delta) <= O(B^4 t V^L)` with an absolute constant, tabulated in
+[nstar-scale-506.md](nstar-scale-506.md) Sec. 5. This is the upper bound
+used in Sec. 3 below.
+
+## 2. The fixed-point step: structure and refutation
+
+### 2.1 The seed matrix depends only on the conditional weights
+
+Write `A` for the support (the `h` distinct length-`L` windows), `m_w >= 1`
+their multiplicities, `theta_w = m_w/h`, `mu_G = sum_{w in G} theta_w` on a
+component `G`, and `pi_w = theta_w/mu_{G(w)}` (so `sum_{w in G} pi_w = 1`).
+
+**Lemma 2.1 (proved).** For every seed `P`,
+`M(theta)_{G,G'} = sum_{w in G'} pi_w R_{G,w}`. Hence `M(theta)` depends on
+`theta` only through `pi`, not through `mu`: if `theta' = pi mu'` has the
+same `pi` and another mass vector `mu'`, then `M(theta') = M(theta)`.
+Moreover `M(theta) mu = R theta`.
+
+*Proof.* Substitute `theta_w = pi_w mu_{G'}` in the definition and cancel
+`mu_{G'} > 0`. `[]`
+
+This is the point the audited statement `2d` leaves as an unknown: the
+matrix to invert is a function of `pi`, and `pi` is exactly the
+within-component assignment information.
+
+### 2.2 The map is idempotent and its fixed set is a continuum
+
+Let `T` be the observed seed counts and, for a probability vector `theta`
+on `A`, let
+
+```
+mu(pi)      = Norm( M(pi)^{-1} T/n ),      Norm(v) = v / (1^T v),
+Phi(theta)  = pi(theta) . mu(pi(theta)),
+```
+
+where `.` is the componentwise product, `pi(theta)_w = theta_w/mu_{G(w)}`
+and `M(pi)` is the matrix of Lemma 2.1. (`Norm` is the normalisation that
+makes `Phi` land in the simplex; the unnormalised map of
+[r2-mass-506.md](r2-mass-506.md) Sec. 3.3 has the same degeneracy, with
+non-normalised fixed points.) The true `theta*` is a fixed point in
+expectation, `mu(pi*) = mu*`.
+
+**Proposition 2.2 (proved).** For every `pi` with `M(pi)` invertible:
+
+1. `pi(Phi(theta)) = pi(theta)` and `mu(Phi(theta)) = mu(theta)`;
+2. `Phi(Phi(theta)) = Phi(theta)` (`Phi` is idempotent);
+3. `theta(pi) := pi . mu(pi)` is a fixed point, and the fixed set is
+   `{theta : mu(theta) = mu(pi(theta))} = {theta(pi) : pi in prod_G Simplex(G)}`,
+   a union of simplices of total dimension `h - r` (`r` the number of
+   components);
+4. on the fixed set `Phi` is the identity, so `||Phi(x)-Phi(y)|| = ||x-y||`
+   for fixed `x != y`, and the Lipschitz constant of `Phi` on any set
+   containing two fixed points is exactly `1`.
+
+*Proof.* (1) `mu(pi)_G` is the mass of `pi . mu(pi)` on `G` because
+`sum_{w in G} pi_w = 1`, and `pi(Phi(theta)) = pi(theta)` by construction.
+(2) follows from (1) and the fact that `M` depends only on `pi`
+(Lemma 2.1). (3) A point is fixed iff `theta = pi(theta) . mu(pi(theta))`,
+which is exactly the displayed set; the parameter `pi` ranges over a
+product of simplices of dimensions `|G|-1`, summing to `h-r`. (4) is
+immediate from (2)-(3). `[]`
+
+**Corollary 2.3 (no contraction).** Let `B_epsilon(theta*)` be any ball
+around a fixed point that meets the interior of the simplex product. Then
+`Phi` has infinitely many fixed points in `B_epsilon(theta*)`, so no
+contraction (a map with constant `< 1` on a complete invariant set) can
+have `B_epsilon(theta*)` as its region. In particular the region
+"radius `2 E_seed` around the truth" of [r2-mass-506.md](r2-mass-506.md)
+Sec. 3.3, whose radius is at most `1/(2h)` when `(I_7)` holds, contains a
+continuum of fixed points of `Phi`.
+
+*Proof.* `theta(pi)` is continuous in `pi` and equals `theta*` at `pi*`;
+for `pi` near `pi*` it stays in the ball. Distinct `pi` give distinct
+`theta(pi)` (their `pi` differ), and by Proposition 2.2(4) the map is an
+isometry on them. `[]`
+
+So the proposed iteration does not contract: it is the identity after one
+step, and the one-step limit is the fixed point selected by the initial
+`pi`, not the truth. Starting from any `pi != pi*` it converges to a wrong
+fixed point.
+
+### 2.3 An exact instance inside the region
+
+The verifier (Block B) checks the following exactly, with `Fraction`
+arithmetic. Take `L = 9`, `h = 11`, the word `CAAAAACAAAA`. It is primitive,
+has a singleton own-length `9`-spectrum fibre, and `11 in [ceil(6L/5), K) = [11,12)`,
+so it lies in `C_506 cap R2`. Its support has `10` windows in `8`
+components at `tau = 47/25` (`tau < 2`, so components are Hamming-distance-1
+clusters), the window `AAAAAAAAA` occurring twice, so `pi*` is not uniform
+(`pi* = 2/11` there and `1/11` elsewhere). With the full-span seed
+`P = {0,...,8}` (the phenomenon is independent of the seed), `M(pi*)` is
+invertible and `mu(pi*) = mu* = (2/11,2/11,2/11,1/11,...)`. Moving a quarter
+of a two-window component's weight onto one window gives another `pi`, and
+the fixed point `theta(pi)` satisfies
+`max_w |theta(pi)_w - theta*_w| <= 1/(2h) = 1/22` while
+`max_G |mu(pi)_G - mu*_G| >= 1/100`.
+
+The competing fixed point is a probability weight vector on the same
+support; the verifier does not certify it as the `L`-spectrum of a word.
+That is not needed for the contraction claim on the weight region:
+Proposition 2.2(4) refutes any constant `< 1` for a map defined on the
+probability vectors of `A`, whatever the word-realizability of the other
+fixed points, because a contraction has at most one fixed point. If one
+additionally insists that both fixed points be word-realizable, the
+refutation is not established at the word level; but then the fixed-point
+equation plays no role at all:
+
+**Dichotomy (proof, not a claim about `C_506`).** Either `pi` is supplied
+from outside -- the assignment-based `t_P`, `t_T` step -- in which case
+`M` is known directly and `(FP)` holds by assumption, not by a fixed-point
+argument; or `pi` is not supplied, in which case `M` is not a function of
+the data `T`, and the fixed set is the continuum of Proposition 2.2. A
+third possibility -- that the support `A` alone determines `pi` -- would
+also make `M` computable without a fixed point, but it is not proved. The
+finite searches in this packet (binary and ternary sub-alphabets, `L <= 15`)
+found no support carrying two different singleton-fibre spectra; that is
+finite evidence, not a proof.
+
+## 3. The read count with `Bcap = Bcap(n)`
+
+### 3.1 The threshold
+
+From [r2-mass-506.md](r2-mass-506.md) Theorem 3.2 and its repair `2f`,
+`(I_7)` holds under `(FP)` at every `n` satisfying both
+
+```
+n >= A h^4 Bcap_eff(n)^2,     A = 8*57^4 Lambda (20/19)^{2k}/(1-rho)^2,
+n >= (16200/49) ln(8hL/eps) h^2 Bcap_eff(n)^2,                          (3.1)
+```
+
+with `Lambda = ln(2h/eta)`, `eta = eps = 2^{-u}/4`, and
+`Bcap(n) = max{L, max{b : 30000 b^4 u <= nL}}`,
+`Bcap_eff = min(Bcap(n), Kguard)`. The seed size is
+`k = k(Bcap,rho_0)`, the least `k` with
+`57^4 Bcap (1-(k/L)(56/57))^{tau-4} <= rho_0`, `rho_0 = 1/4`
+(ibid. Lemma 3.1, repair `2b`). Let `n_seed` be the least `n` satisfying
+(3.1).
+
+### 3.2 Self-consistent scales
+
+`Bcap(n)^4 <= nL/(30000u) < (Bcap(n)+1)^4` while
+`Bcap(n) < Kguard` (and `Bcap >= L`). Substituting into (3.1):
+
+* **uncapped** (`Bcap_eff = Bcap(n)`): `n >= A^2 h^8 L/(30000u)` from the
+  first line, so `n_seed = Theta(A^2 h^8 L/u) = h^{8+Theta(1)} L/u`;
+* **capped** (`Bcap_eff = Kguard`): `n_seed = Theta(A h^4 Kguard^2) = h^{4+Theta(1)} Kguard^2`.
+
+Both regimes are `h^{6+Theta(1)}` or more. The exponent is not `o(1)`:
+at `L = 400`, `k(Bcap,1/4)/ln Bcap -> L/((56/57)(tau-4)) = 3.3101...`,
+so `(20/19)^{2k}` is a positive power of `h` (repair `2g`; `0.3395...` at
+`L=400` asymptotically). The exact self-consistent `n` is what (3.1)
+defines; the earlier evaluation at `Bcap = h` was not the parameter at the
+claimed `n` (repair `2g`).
+
+Finite checks (Block C): at `L = 400`, `h = 1200`, `tau = 127`,
+`k = 74` is the least `k` with `rho <= 1/4` (and `k = 73` fails with
+exponent `tau-4`, succeeds with `tau-2`, `k = 52` fails);
+`h^{1/4} < (20/19)^{148} < h^2`; `Bcap(h^6) = 10723 > h`; the uncapped
+scale exceeds `h^8`; `Kguard = 26214800 >= h`.
+
+### 3.3 Comparison with `N*`
+
+Take `B = h` and `h = K//2` (which is in `R2`; at `L = 400`,
+`K = 16356417` and `h = 8178208`). Because `A h^2 L >= 30000u` (checked
+exactly), `n_seed >= A h^6`: otherwise `Bcap_eff(n_seed) < h <= Kguard`,
+so `Bcap_eff = Bcap`, and `Bcap^4 <= n_seed L/(30000u)` (or `Bcap = L`
+with `n_seed < 30000u L^3`) gives `A h^2 L < 30000u`, a contradiction.
+
+The merged upper bound at `B = h` is `N* <= c h^4 t V^L` with an absolute
+`c` ([nstar-scale-506.md](nstar-scale-506.md) Sec. 5). Hence
+
+```
+n_seed/N* >= A h^2/(c t V^L)
+           >= 8*57^4*11*(20/19)^{2k(h)} * L^2/(9 c t)
+           -> infinity,
+```
+
+using `h = K//2 >= L V^{L/2}/3`, `h^2 >= L^2 V^L/9`, `Lambda > 11`
+(`ln 76800 > 11`), `k(Bcap(n_seed)) >= k(h)` (as `Bcap(n_seed) >= h`, by
+the same contradiction), and `(20/19)^{2k(h)} >= h^{1/4}` (all checked
+exactly at `L = 400`; `k(h) = 98` there). Therefore for every constant `C`
+there is a point of `R2` with `n_seed > C N*`, and the seed route cannot
+satisfy `N_A <= C N*` for any `C`. Against the lower bound `X5(2)` the
+excess is at least `h^{2+Theta(1)} L`; the lower bound alone would not
+suffice for the conclusion, which is why the merged upper bound is used.
+
+## 4. Two-block statistics
+
+### 4.1 Blindness for every statistic of extent at most `L-1`
+
+**Theorem 4.1 (proved).** Let `S`, `T` be cyclic words of equal length `h`
+with `N_{k0}(S) = N_{k0}(T)`, `k0 <= h`. Let a statistic use finitely many
+positions `p_1 < ... < p_s` of a read, with extent
+`E = p_s - p_1 + 1`. If `E <= k0 - 1`, then the joint law of the letters at
+those positions is the same for `S` and `T`. In particular, for two blocks
+at offsets `j1 < j2` with lengths `k1, k2` (`j2 + k2 <= L`), the extent is
+`j2 + k2 - j1`, and the statistic is blind whenever it is at most `L-1`
+(taking `k0 = L-1`).
+
+*Proof.* All used positions lie in `[p_1, p_1 + E]` with `E <= k0-1`, so
+the tuple is a function of the `k0`-mer starting at `p_1`. Summing over the
+uniform start gives a function of `N_{k0}`, which is equal for `S` and `T`;
+the noisy channel `K^{tensor s}` is applied coordinatewise. `[]`
+
+This is [r2-mass-506.md](r2-mass-506.md) Theorem 4.1 with the single block
+replaced by an arbitrary finite family of positions; the proof is
+word-for-word.
+
+### 4.2 Sharpness at extent exactly `L`
+
+**Proposition 4.2 (exact computation).** Let
+`S = v AC v GT v CA` and `T = v GT v AC v CA` be the explicit pair of
+[r2-mass-506.md](r2-mass-506.md) Theorem 4.2 (`L = 400`, `h = 1200`,
+`v` a `398`-mer). The extent-`L` two-block statistic with blocks `[0,1)`
+and `[L-1,L)` (first letter, last letter) has different laws on `S` and
+`T`: the exact joint count vectors over the `1200` starts differ (Block D).
+So two-block statistics do separate the merged pair, and the blindness
+boundary `E = L-1` is exact. The obstruction therefore covers every
+multi-block statistic of extent `<= L-1`, and nothing at extent `L`.
+
+## 5. What is proved, imported, finite, open
+
+**Proved here.** Lemma 2.1 (`M` depends only on `pi`), Proposition 2.2
+(idempotence, continuum of fixed points, Lipschitz constant `1`),
+Corollary 2.3 (no contraction), the dichotomy of Sec. 2.3, the read-count
+re-derivation (3.1)-(3.2) and its comparison (Sec. 3.3), Theorem 4.1
+(multi-block blindness of extent `<= L-1`) and Proposition 4.2 (extent `L`
+separates the explicit pair).
+
+**Imported (audited scopes).** Definitions and `R2`, `C_506`, `N*`;
+`X5(1)`-`X5(4)`; the dense-split upper bound `O(B^4 t V^L)`;
+[r2-mass-506.md](r2-mass-506.md) Lemma 3.1 and Theorem 3.2 (conditional on
+`(FP)`), Theorem 4.2; the read model and the `1/20` channel.
+
+**Finite computations (evidence/illustration only).** The verifier
+[verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py), 68 exact checks.
+
+**Open.** `(FP)` is not proved and, as a contraction, is refuted; a positive
+resolution needs either the assignment step (outside the assignment-free
+class) or a proof that the support determines `pi` (not proved). Also open:
+the all-`n` bounded-word `O(nL)` time; `(SUP')` on `R2_open`; `(PSOUND)`;
+`X8'`; milestone 2.
+
+## 6. Finite verifier
+
+`python3 docs/research/verify_506_r2_mass_fp.py` -- 68 exact checks,
+standard library and `Fraction` only, no float in any decision, no
+randomness:
+
+* **A** exact noisy-read enumeration of `E[T_G]/n = (19/20)^k (M(pi)mu)_G`
+  on the `L=9,h=11` witness; `M` unchanged when `mu` is scaled at fixed
+  `pi`; `Phi` idempotent for `pi*` and a far `pi`; two distinct fixed
+  points at positive distance (Lipschitz `>= 1`).
+* **B** the witness is primitive, singleton-fibre and in `R2`; the
+  normalised fixed point at `pi*` is the truth mass; the perturbed fixed
+  point at `t = 1/4` is within `1/(2h)` and has mass sup-difference at
+  least `1/100`.
+* **C** `tau = 127`; `k = 74` (and `73` with `tau-2`, `52` failing);
+  `h^{1/4} < (20/19)^{148} < h^2`; `Bcap(h^6) = 10723`; the uncapped and
+  capped scales; `h = K//2` in `R2` with `h^2 >= L^2 V^L/9`,
+  `(20/19)^{2k(h)} > h^{1/4}`.
+* **D** the small equal-`(L-1)` pair `('AACACC','AACCAC')` at `L=4,h=6`
+  with every two-block statistic of extent `<= 3` blind; the explicit pair
+  with extent `<= L-1` blind for a sample and extent `L` (first and last
+  letter) separating.
+
+## Ledger
+
+* **Question.** Settle the fixed-point step `(FP)` of the `R2`
+  assignment-free mass estimator, re-derive the read count with
+  `Bcap = Bcap(n)` against `N*`, and extend the single-block obstruction to
+  two-block statistics (#506 milestone 2, exactly `epsilon = 1/20`).
+* **Result.** `(FP)` is refuted as a contraction: `M` depends on `theta`
+  only through `pi`, the map is idempotent with a continuum of fixed points,
+  and its Lipschitz constant is exactly `1`; an exact `C_506 cap R2`
+  instance has two fixed points within `1/(2h)` with different masses. The
+  read count with `Bcap(n)` is `h^{8+Theta(1)} L/u` (uncapped) or
+  `h^{4+Theta(1)} Kguard^2` (capped), and is not within `C N*` for any `C`
+  using the merged `N* <= O(B^4 t V^L)`. Every multi-block statistic of
+  extent `<= L-1` is blind on the merged pair, and extent `L` separates it.
+* **Epistemic class.** Proved analytic statements plus exact finite
+  computations; the obstruction is for a stated statistic family; no
+  milestone completion.
+* **Assumptions.** The `#506` scope lock; exactly `epsilon = 1/20`;
+  `R2`/`C_506` definitions; `L >= 400` only where the sup interface is
+  cited; `u >= 3`.
+* **Evidence.** Secs. 2-4; [verify_506_r2_mass_fp.py](verify_506_r2_mass_fp.py)
+  (68 exact checks); the merged citations of Sec. 1.
+* **Failed approaches.** Treating `M` as known (it is `M(pi)`); seeking a
+  contraction on the ball around the truth (the fixed set fills it); using
+  `X5(2)` alone for the `N*` comparison (a lower bound cannot refute);
+  extending the obstruction past extent `L-1` for two blocks (extent `L`
+  already separates the pair).
+* **Recommended next packet.** (i) Decide whether the support determines
+  `pi` (a proof would make `M` computable without assignment, a
+  counterexample would restore the fixed-point obstruction at the word
+  level); (ii) the bounded-word `O(nL)` accounting; (iii) close `(SUP')` on
+  `R2_open`.
+* **Branch and commit.** `research/506-s50-r2fp-20261213`, based on
+  `origin/optimal-noisy` (`bb5ac8ab`); commits below.
