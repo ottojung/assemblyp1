@@ -20,6 +20,7 @@ import AssemblyP1.Noisy5BLDecoder
 import AssemblyP1.Noisy5Reversal
 import AssemblyP1.Noisy5BLGuardCore
 import AssemblyP1.Noisy5BLGuardRandom
+import AssemblyP1.Noisy5BLGuardRandomRepair
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1564,3 +1565,41 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false
 #print axioms AssemblyP1.Noisy5BLGuardRandom.lemma_CV_counterexample
 #print axioms AssemblyP1.Noisy5BLGuardRandom.varNoisy_ge_lam_sq_varWindow
+
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.sum_fin_shift
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.sum_window_readCount
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.chan_pair
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.chan_pair'
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.sum_readChannel_count_sq
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.expect_count_sq
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.varNoisy_eq
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.sum_sq_sub
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.sum_sq_sub_mean
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.varWindow_eq_centered
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.varWindow_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.genomeFreq_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.mean_window_readCount
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.sum_varWindow_eq_Wblock
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.sum_varNoisy_eq
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.varNoisy_le_of_Wblock_le
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.avg_prod
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.avg_prod_subset
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.avg_coord
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.avg_pair
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.avg_sum
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.avg_sampleVar
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.avg_Ustat
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.readCount_window_full
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.Wblock_self
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.U_null
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.U_dichotomy
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.readCount_le
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.abs_readCount_sub_le
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.Xbar_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.Xbar_le
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.abs_readCount_sub_Xbar_le
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.abs_Xbar_sub_le
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.Ustat_boundedDifferences
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.U_sound
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.eventProb_compl
+#print axioms AssemblyP1.Noisy5BLGuardRandomRepair.U_reject_correct
