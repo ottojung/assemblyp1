@@ -100,9 +100,9 @@ expectation, `mu(pi*) = mu*`.
 1. `pi(Phi(theta)) = pi(theta)` and `mu(Phi(theta)) = mu(theta)`;
 2. `Phi(Phi(theta)) = Phi(theta)` (`Phi` is idempotent);
 3. `theta(pi) := pi . mu(pi)` is a fixed point, and the fixed set is
-   `{theta : mu(theta) = mu(pi(theta))} = {theta(pi) : pi in prod_G Simplex(G)}`,
-   a union of simplices of total dimension `h - r` (`r` the number of
-   components);
+   `{theta : mass(theta) = mu(pi(theta))} = {theta(pi) : pi in prod_G Simplex(G)}`
+   with `mass(theta)_G = sum_{w in G} theta_w`, a union of simplices of
+   total dimension `h - r` (`r` the number of components);
 4. on the fixed set `Phi` is the identity, so `||Phi(x)-Phi(y)|| = ||x-y||`
    for fixed `x != y`, and the Lipschitz constant of `Phi` on any set
    containing two fixed points is exactly `1`.
@@ -141,14 +141,14 @@ arithmetic. Take `L = 9`, `h = 11`, the word `CAAAAACAAAA`. It is primitive,
 has a singleton own-length `9`-spectrum fibre, and `11 in [ceil(6L/5), K) = [11,12)`,
 so it lies in `C_506 cap R2`. Its support has `10` windows in `8`
 components at `tau = 47/25` (`tau < 2`, so components are Hamming-distance-1
-clusters), the window `AAAAAAAAA` occurring twice, so `pi*` is not uniform
+clusters), the window `AAAACAAAA` occurring twice, so `pi*` is not uniform
 (`pi* = 2/11` there and `1/11` elsewhere). With the full-span seed
 `P = {0,...,8}` (the phenomenon is independent of the seed), `M(pi*)` is
-invertible and `mu(pi*) = mu* = (2/11,2/11,2/11,1/11,...)`. Moving a quarter
-of a two-window component's weight onto one window gives another `pi`, and
-the fixed point `theta(pi)` satisfies
-`max_w |theta(pi)_w - theta*_w| <= 1/(2h) = 1/22` while
-`max_G |mu(pi)_G - mu*_G| >= 1/100`.
+invertible and `mu(pi*) = mu* = (2/11,2/11,2/11,1/11,...)`. The mixture
+`pi_t = (1-t) pi* + t delta_{w1}` on a two-window component, at `t = 1/4`,
+is another admissible `pi`, and the fixed point `theta(pi_t)` satisfies
+`max_w |theta(pi_t)_w - theta*_w| <= 1/(2h) = 1/22` while
+`max_G |mu(pi_t)_G - mu*_G| >= 1/100`.
 
 The competing fixed point is a probability weight vector on the same
 support; the verifier does not certify it as the `L`-spectrum of a word.
