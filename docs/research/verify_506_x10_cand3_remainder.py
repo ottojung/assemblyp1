@@ -157,6 +157,8 @@ def atanh_bounds(x, terms):
 
 LN2_LO, LN2_HI = 2 * atanh_bounds(Fraction(1, 3), 40)[0], 2 * atanh_bounds(Fraction(1, 3), 40)[1]
 require(LN2_LO < LN2_HI < Fraction(7, 10) and LN2_LO > Fraction(69, 100), "ln2 bracket")
+ok(800001 <= 6 * 10 ** 5 * (3 + LN2_LO),
+   "[B] N_ext scale worst case: 800001 <= 6*10^5*(3+ln2)")
 ok(exp_partial(9, 35) > 6000, "[B] e^9 > 6000 (partial sum), so ln 4000 < 9")
 ok(exp_partial(4, 25) > 32, "[B] e^4 > 32 (partial sum), so ln 32 < 4")
 ln2_hi = LN2_HI

@@ -522,10 +522,13 @@ contains it, so its spectrum has a non-`{A,C}`-supported `9`-mer; every
 impossible on `E_FE(ρ')`. Hence interference `<= 2·2^{-(u+5)}` and total
 failure `<= 2^{-(u+3)} + 2·2^{-(u+5)} = (6/32)2^-u <= 2^-u`.
 Scale: `ln_hi L <= ln L + 1` (imported), so
-`N_ext(L,u) <= 2*10^5 L(u+4+ln L) + 2 <= 8*10^5 L(u+ln L)` because
-`u+ln L >= 3` (`u >= 3`, `ln L >= ln 2 > 0.69`, verifier [B]) gives
-`8*10^5 L + 2 <= (8*10^5/3)L(u+ln L)` with room to spare
-(`2*10^5(u+4+ln L) = 2*10^5(u+ln L) + 8*10^5`); hence
+`N_ext(L,u) <= 2*10^5 L(u+4+ln L) + 2
+= 2*10^5 L(u+ln L) + 8*10^5 L + 2`. The middle inequality
+`<= 8*10^5 L(u+ln L)` is exactly `8*10^5 L + 2 <= 6*10^5 L(u+ln L)`:
+`L >= 2` gives `8*10^5 L + 2 <= 800001 L`, and
+`u+ln L >= 3+ln 2 > 369/100` (`u >= 3`, `ln 2 > 69/100`,
+verifier [B]) gives `6*10^5 L(u+ln L) >= 2214000 L`, so the
+inequality is strict with room to spare (verifier [A]); hence
 `N_ext <= 8*10^5 L(u+ln L) <= 8*10^13 N*(L,L,2^-u) <= 8*10^13
 N*(B,L,2^-u)` by (I-X5) (lower bound `10^-8`, monotonicity in `B`)
 and verifier [A] (`8*10^5 * 10^8 = 8*10^13`). `[]`
@@ -889,12 +892,12 @@ It checks:
   on sweeps at `L = 6000, 10000`, with the collapse and `R1`
   instances named in the text.
 
-Recorded output 2026-12-13 (70 checks, all passing; run time dominated
+Recorded output 2026-12-13 (71 checks, all passing; run time dominated
 by the exhaustive `L = 3` equivariance and `L = 6` classification
 blocks):
 
 ```
-OK: all x10-cand3-remainder checks passed (70 checks)
+OK: all x10-cand3-remainder checks passed (71 checks)
 ```
 
 (Full line-by-line output is reproduced by running the verifier; the
@@ -970,3 +973,4 @@ No item changes the #506 goal, the noise rate or the scope lock.
 | R-2 | Theorem A | Named the invocation exponent: `out_coll` is run at exponent `u+3` (gate `N_A(L,u+3)`, front end `u+5`, peak/`F` targets `2^{-(u+5)}`), matching Section 2.2 and the use in Section 4. Wording only; both readings close numerically (verifier [A]). |
 | R-3 | Theorem C completeness; Theorem B proof | Added the earlier-variant interference paragraph (front-end support argument): an earlier variant can only emit an `A`-else `g` with `D(g) = Dhat`, but on its front-end event `Dhat` is the spectrum of the renamed truth, which is non-`{A,C}`-supported for a designated `π_b` truth; interference `<= 2·2^{-(u+5)}`, total `(6/32)2^-u <= 2^-u`. New verifier [A] check. |
 | R-4 | Section 4, step 2 | Wording: the collapse sub-mode runs when the mode-`P` peak computation *returns* `|Pk| = 1`; the R2 gate itself abstains at `|Pk| = 1`. No mathematical change. |
+| R-5 | Theorem C completeness, scale | Replaced the "`u+ln L >= 3` with room to spare" justification by the worst-case inequality `8·10^5 L + 2 <= 6·10^5 L(u+ln L)`: `8·10^5 L + 2 <= 800001 L` and `6·10^5 L(u+ln L) >= 2214000 L` since `u+ln L >= 3+ln 2 > 369/100`. New verifier [B] check. |
