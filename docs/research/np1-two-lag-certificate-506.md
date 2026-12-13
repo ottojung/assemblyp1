@@ -145,8 +145,8 @@ independent analytical review.
 ## Extension of the partial selector
 
 Take the [five-branch roster and coverage set in Theorem 6.1](https://github.com/ottojung/assemblyp1/blob/4f24b3595b2b99282d6cba038f77fa3bca79bfbe/docs/research/x9-word-soundness-506.md#62-unconditional-composition).
-Append the guarded branch as a sixth call at `L >= 2000`, behind the
-existing full-read gate `n >= 10^5 L(t_i + b)`, where
+Append the guarded NP branch at `L >= 2000`, behind the existing
+full-read gate `n >= 10^5 L(t_i + b)`, where
 `t_i = ceil(log2(1/delta))` and `b = ceil(log2 L)`. Keep the existing
 confidence parsing and sample-size guards. Use the NP tag (tag 6) with its
 original payload, followed by the two lag tests and the canonical guard.
@@ -158,17 +158,32 @@ indices in `L` stable four-bucket passes before tallying counts. This takes
 `O(L^2)` work, as does sorting and comparing the certificate keys by the
 same method. The full-read gate ensures `L <= n`.
 
-On the original coverage set together with `NP1-home`, the enlarged
-selector has the same sample factor `2^4149` and runtime. To see this, retain
-`u = t_i + 4`; there are at most six calls, and their soundness failures
-plus one home-branch completeness failure sum to at most
-`7 * 2^-u <= delta`. At `n >= 2^4148 N*(B,L,delta)`, the benchmark lower
+The same gate can also schedule guarded ACAG (tag 7, `L >= 1600`),
+anchor (tag 11, `400 <= L <= 4^9`) and forced Euler (tag 12,
+`L >= 400`).
+Their audited slice bounds and guard composition are recorded in the
+[full-read decoder coverage note](https://github.com/ottojung/assemblyp1/blob/4f24b3595b2b99282d6cba038f77fa3bca79bfbe/docs/research/x10-decoder-506.md)
+(Theorem F12 and Section 6.1) and the [strong guard note](https://github.com/ottojung/assemblyp1/blob/4f24b3595b2b99282d6cba038f77fa3bca79bfbe/docs/research/full-read-bl-guard-strong-506.md#8-what-x10-becomes-and-which-status-lines-change).
+Run each slice branch and its canonical-candidate guard at `u+1`.
+The slice completeness factors are at most `3 * 10^12` and the slice
+soundness factors at most `3 * 10^13`. A factor-five shift pays the
+slice thresholds and the guard's longer-truth threshold. For guard
+completeness use the direct bound `(4/3) * 2^29 * 10^8 <= 2^56`.
+Together these give `c_q <= 2^56` and `C_0 <= 2^208` for each conjunction.
+These three calls cover `VC(L)`, since `H_V` is included in `H_R1`
+for `L >= 400`.
+
+On the original coverage set together with `VC(L)` and `NP1-home`,
+the enlarged selector has the same sample factor `2^4149` and runtime.
+Retain `u = t_i + 4`. There are at most nine calls. Their soundness
+failures plus one home-branch completeness failure sum to at most
+`10 * 2^-u <= delta`. At `n >= 2^4148 N*(B,L,delta)`, the benchmark lower
 bound and `t_i + b <= 4(log2(1/delta) + ln L)` pay the gate. The same
 confidence-shift factor at most `125` as for the earlier roster pays
-`c_q <= 2^56` and `C_0 <= 2^203` at exponent `u`, since
-`125 * 2^203 < 2^4148`. All original branch costs and gates are unchanged.
+the new branch constants at exponent `u`, since
+`125 * 2^208 < 2^4148`. All original branch costs and gates are unchanged.
 
-This extension specifies the extra call and its certificate. Implementing
+This extension specifies the extra calls and their certificates. Implementing
 the complete selector and formalizing it in Lean remain future work.
 
 ## Finite checks

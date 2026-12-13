@@ -51,8 +51,10 @@ def check_channel_and_test():
     assert Fraction(4, 3) * 2 ** 29 * 10 ** 8 <= 2 ** 56
     assert 6400 * 10 ** 8 * 5 < 2 ** 203
     assert 5 * 2 ** 200 < 2 ** 203
-    assert 7 <= 2 ** 4
-    assert 125 * 2 ** 203 < 2 ** 4148
+    assert 5 * 3 * 10 ** 12 < 2 ** 56
+    assert 5 * 3 * 10 ** 13 < 2 ** 208
+    assert 10 <= 2 ** 4
+    assert 125 * 2 ** 208 < 2 ** 4148
     assert 4 * 10 ** 5 * 10 ** 8 < 2 ** 4148
 
     # When n=900 the raw totals corresponding to the target and its two
