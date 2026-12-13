@@ -240,23 +240,29 @@ one has `n_seed >= A h^6`: otherwise `Bcap_eff(n_seed) < h <= Kguard`, so
 `nL < 30000u (L+1)^4 <= 480000u L^4` and `n >= A h^4 L^2 >= A L^6`,
 hence `A L^3 < 480000u`; both contradict the displayed inequality.
 
-The merged upper bound at `B = h` is `N* <= c h^4 t V^L` with an absolute
-`c` ([nstar-scale-506.md](nstar-scale-506.md) Sec. 5). Hence
+The recorded dense-split upper bound at `B = h` is
+`N* <= C[4^L + t h^4 V^L (1+o(1))]` with an absolute `C`
+([nstar-scale-506.md](nstar-scale-506.md) Sec. 5,
+[dense-split-certificate-506.md](dense-split-certificate-506.md) Eq. (1)).
+The `4^L` term dominates: at `L = 400`, exactly
+`4^L > 10^200 h^4 V^L` (checked as `12544^L > 10^200 h^4 3307^L`), so this
+bound gives only `n_seed/N* >= n_seed/O(4^L)`, and even the repaired
+lower bound satisfies `A h^6 < 10^{-180} 4^L` at `L = 400`. Hence
+`n_seed/N* -> infinity` is **not proved** on this route.
 
-```
-n_seed/N* >= A h^2/(c t V^L)
-           >= 8*57^4*11*(20/19)^{2k(h)} * L^2/(9 c t)
-           -> infinity,
-```
+The comparison would follow from the **open** uniform bound `X5(5)`,
+`N* <= C B^4 t/L`: then `n_seed/N* >= A h^2 L/(C t)`, and with
+`h = K//2 >= L V^{L/2}/3`, `h^2 >= L^2 V^L/9`, `Lambda > 11`,
+`k(Bcap(n_seed)) >= k(h)` (as `Bcap(n_seed) >= h`) and
+`(20/19)^{2k(h)} >= h^{1/2}` (all checked exactly at `L = 400`;
+`k(h) = 98` there), the ratio diverges. This is conditional on `X5(5)`,
+which is open.
 
-using `h = K//2 >= L V^{L/2}/3`, `h^2 >= L^2 V^L/9`, `Lambda > 11`
-(`ln 76800 > 11`), `k(Bcap(n_seed)) >= k(h)` (as `Bcap(n_seed) >= h`, by
-the same contradiction), and `(20/19)^{2k(h)} >= h^{1/4}` (all checked
-exactly at `L = 400`; `k(h) = 98` there). Therefore for every constant `C`
-there is a point of `R2` with `n_seed > C N*`, and the seed route cannot
-satisfy `N_A <= C N*` for any `C`. Against the lower bound `X5(2)` the
-excess is at least `h^{2+Theta(1)} L`; the lower bound alone would not
-suffice for the conclusion, which is why the merged upper bound is used.
+Finally, `n_seed` is the least `n` where the displayed *sufficient*
+conditions for `(I_7)` are proved; it is not a lower bound on `N_A`.
+Nothing here refutes `N_A <= C N*`: the honest statement is that the
+analysed sufficient read count is far above `C N*` if `X5(5)` holds, and
+the comparison is open with the recorded dense-split bound.
 
 ## 4. Two-block statistics
 
