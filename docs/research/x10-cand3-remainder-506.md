@@ -407,10 +407,11 @@ Input `n, L, reads`, integer `u >= 3`; it knows neither `h` nor `B`.
 2. **Variants.** For `ρ in {id, π_G, π_T}` in this order, rename every
    read letter by `ρ` (`O(nL)` scan), run `out_c3` at exponent `u+3`
    on the renamed reads, with the collapse sub-mode of Section 2.2
-   attempted at exponent `u+3` whenever mode `P`'s gate fires with
-   computed `|Pk| = 1` (i.e. `out_c3` is replaced by
-   `out_c3 + out_coll` sharing the same front-end and peak scans; in
-   mode `S`, `L <= L1`, only `out_c3` runs). If a variant emits, rename
+   attempted at exponent `u+3` whenever the mode-`P` peak computation
+   returns `|Pk| = 1` (the R2 gate of `out_c3` itself abstains at
+   `|Pk| = 1`; the collapse sub-mode uses the same front end and peak
+   scan: `out_c3` is replaced by `out_c3 + out_coll`; in mode `S`,
+   `L <= L1`, only `out_c3` runs). If a variant emits, rename
    its candidate back by `ρ^{-1} = ρ` and emit `(g, payload)` with
    payload tag `ρ` (and sub-tag orig/collapse); stop.
 3. Otherwise abstain.
@@ -968,3 +969,4 @@ No item changes the #506 goal, the noise rate or the scope lock.
 | R-1 | Lemma 2.2; Theorem A soundness | Added the primitivity hypothesis `S in C_506^AC` to Lemma 2.2 (its proof invokes imported Corollary 4.2 and Lemma 4.3, both stated for primitive `A`-else truths), recorded that both applications meet it, and corrected "imported Lemmas 2.3/4.3" to "imported Corollary 4.2 and Lemma 4.3". Statement repair only; no constant changes. |
 | R-2 | Theorem A | Named the invocation exponent: `out_coll` is run at exponent `u+3` (gate `N_A(L,u+3)`, front end `u+5`, peak/`F` targets `2^{-(u+5)}`), matching Section 2.2 and the use in Section 4. Wording only; both readings close numerically (verifier [A]). |
 | R-3 | Theorem C completeness; Theorem B proof | Added the earlier-variant interference paragraph (front-end support argument): an earlier variant can only emit an `A`-else `g` with `D(g) = Dhat`, but on its front-end event `Dhat` is the spectrum of the renamed truth, which is non-`{A,C}`-supported for a designated `π_b` truth; interference `<= 2·2^{-(u+5)}`, total `(6/32)2^-u <= 2^-u`. New verifier [A] check. |
+| R-4 | Section 4, step 2 | Wording: the collapse sub-mode runs when the mode-`P` peak computation *returns* `|Pk| = 1`; the R2 gate itself abstains at `|Pk| = 1`. No mathematical change. |
