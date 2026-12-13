@@ -167,7 +167,7 @@ def block_D():
                 raise SystemExit("FAIL: [D] D != 0 at h=L, L=%d S=%s" % (L, S))
         print("[ok] [D] D = 0 for every primitive binary S at L=%d" % L)
     for L in range(2, 7):
-        for h in (4 * L, 10 * L, 40 * L):
+        for h in (2 * L, 4 * L, 10 * L, 40 * L):
             S = "A" * (h - 1) + "C"
             counts = [w.count("A") for w in windows(S, L)]
             require(counts.count(L - 1) == L and counts.count(L) == h - L,
@@ -178,7 +178,7 @@ def block_D():
             require(D <= Fraction(L, 4),
                     "[D] D <= L/4 for A^(h-1)C (L=%d,h=%d)" % (L, h))
         print("[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, "
-              "D = 2L(h-L)/h^2 <= L/4 (L=%d, h=4L,10L,40L)" % L)
+              "D = 2L(h-L)/h^2 <= L/4 (L=%d, h=2L,4L,10L,40L)" % L)
 
 
 def noisy_law(S, L):
@@ -240,12 +240,111 @@ def block_E():
     print("[ok] [E] identity and D formula on %d (S,L) instances" % checked)
 
 
+def uprime(reads):
+    n = len(reads)
+    L = len(reads[0])
+    total = Fraction(0)
+    for a in DNA:
+        xs = [r.count(a) for r in reads]
+        mean = Fraction(sum(xs), n)
+        total += Fraction(sum((x - mean) ** 2 for x in xs), n - 1)
+    return total
+
+
+def block_F():
+    print("== [F] R-1: U' is the sum of coordinate sample variances, not the variance of Z ==")
+    reads = ["AA", "CC"]
+    u = uprime(reads)
+    check(u == 4, "[F] reads AA, CC at L=2: U' = 4")
+    z = [sum(r.count(a) ** 2 for a in DNA) for r in reads]
+    zmean = Fraction(sum(z), len(z))
+    zvar = Fraction(sum((v - zmean) ** 2 for v in z), len(z) - 1)
+    check(zvar == 0, "[F] the same reads: empirical variance of Z_i is 0")
+    check(u != zvar, "[F] the two statistics differ (the unrepaired description is wrong)")
+
+
+def block_G():
+    print("== [G] R-2/R-3: Lemma VE concentration with explicit constants ==")
+    coef = Fraction(2 ** 200 * 49 * 49, 900 * 900 * 52500 * 128)
+    for u in range(3, 60):
+        require(4 * coef * u >= (u + 2) * Fraction(7, 10),
+                "[G] exponent at 2t gives 4*coef*u >= (u+2)ln2 (u=%d)" % u)
+        require(4 <= 2 ** (3 * (u + 2)),
+                "[G] prefactor 4*2^{-4(u+2)} <= 2^{-(u+2)} (u=%d)" % u)
+    print("[ok] [G] exponent at 2t gives 4*coef*u >= (u+2)ln2 (u=3..59)")
+    print("[ok] [G] prefactor: 4*2^{-4(u+2)} <= 2^{-(u+2)} (u=3..59)")
+    for L in range(2, 201):
+        require(L * (L - 1) * (L - Fraction(3, 2)) <= Fraction(3, 2) * L ** 3,
+                "[G] Var(Z) <= (3/2)L^3 (L=%d)" % L)
+    print("[ok] [G] Var(Z) <= (3/2)L^3 from the covariance count, L=2..200")
+    for L in range(2, 51):
+        for n in range(2, 21):
+            require(2 * L * L / n + 4 * L * L / (n * n) <= 4 * L * L / n,
+                    "[G] bounded difference of W <= 4L^2/n (L=%d,n=%d)" % (L, n))
+        for u in range(3, 11):
+            n = 2 ** 29 * L * (u + L)  # u + L >= u + ln L
+            require(Fraction(29 * L, 300 * (n - 1)) < Fraction(49 * L, 1800),
+                    "[G] mean shift 29L/(300(n-1)) < t/2 (L=%d,u=%d)" % (L, u))
+    print("[ok] [G] bounded difference of W <= 4L^2/n (n>=2)")
+    print("[ok] [G] mean shift 29L/(300(n-1)) < t/2 at n >= 2^29 L(u+lnL)")
+    check(Fraction(2 ** 29 * 2401, 5760000) >= Fraction(49, 10),
+          "[G] V Bernstein coefficient >= (u+4)ln2 at u=3 (ln2 < 7/10)")
+    check(Fraction(2 ** 29 * 2401, 15360000) >= Fraction(49, 10),
+          "[G] linear-term Bernstein coefficient >= (u+4)ln2 at u=3")
+
+
+def block_H():
+    print("== [H] R-4/R-7: SG-2L allocation and Proposition SP constants ==")
+    check(Fraction(13, 16) <= 1, "[H] consistent allocation 13/16 * 2^-u <= 2^-u")
+    check(Fraction(9, 16) <= 1, "[H] alternative allocation 9/16 * 2^-u <= 2^-u")
+    check(Fraction(1, 4) + Fraction(1, 16) <= 1,
+          "[H] L<=17 branch: 2^{-(u+2)} + 2^{-(u+4)} <= 2^-u")
+    for u in range(3, 60):
+        require(u + 2 <= 2 * u, "[H] (V) at u+2 needs u+2 <= 2u (u=%d)" % u)
+        require(Fraction(19200, 41) * (u + 3) >= (u + 5) * Fraction(7, 10),
+                "[H] (UM) exponent >= (u+5)ln2 (u=%d)" % u)
+        require(Fraction(19200, 41) * (u + 3) >= (u + 6) * Fraction(7, 10),
+                "[H] (UM) exponent >= (u+6)ln2 (u=%d)" % u)
+        require(Fraction(6 * u + 25, 8) >= (u + 3) * Fraction(7, 10),
+                "[H] (Q) median step >= (u+3)ln2 (u=%d)" % u)
+    print("[ok] [H] (V) at u+2 fits 2^29 L(u+lnL) (u+2 <= 2u, u>=3)")
+    print("[ok] [H] (UM) exponent >= (u+5)ln2 and >= (u+6)ln2 (u=3..59)")
+    print("[ok] [H] (Q) median step >= (u+3)ln2 (u=3..59)")
+    check(8 * Fraction(1, 2 ** 6) == Fraction(1, 2 ** 3),
+          "[H] 8 * 2^{-(u+6)} = 2^{-(u+3)}")
+    check(2 * 2 ** 60 == 2 ** 61, "[H] 2*2^60 = 2^61")
+    check(2 * 2 ** 65 == 2 ** 66, "[H] 2*2^65 = 2^66")
+    check(3 * 10 ** 13 < 2 ** 60, "[H] largest slice constant 3*10^13 < 2^60")
+
+
+def block_I():
+    print("== [I] R-6: A^13 C^14 is L<h<2L; the h=2L witness is A^18 C^18 ==")
+    L = 18
+    S13 = "A" * 13 + "C" * 14
+    check(len(S13) == 27 and len(S13) < 2 * L,
+          "[I] A^13 C^14: h = 27 < 2L = 36 (the unrepaired sentence is false)")
+    S18 = "A" * 18 + "C" * 18
+    h = len(S18)
+    check(h == 2 * L, "[I] A^18 C^18: h = 36 = 2L")
+    var = var_of([w.count("A") for w in windows(S18, L)])
+    check(var == Fraction(163, 6), "[I] A^18 C^18: Var_t(C_A) = 163/6")
+    varX = (Fraction(59 * L, 3600) + Fraction(112 * L, 3600) * Fraction(1, 2)
+            + Fraction(196, 225) * var)
+    check(varX == Fraction(130897, 5400), "[I] A^18 C^18: Var(X_A) = 130897/5400")
+    check(varX > Fraction(243, 50),
+          "[I] A^18 C^18: Var(X_A) > 243/50 = (27/100)18 (the h = 2L witness)")
+
+
 def main():
     block_A()
     block_B()
     block_C()
     block_D()
     block_E()
+    block_F()
+    block_G()
+    block_H()
+    block_I()
     print("OK: all guard-repair checks passed")
 
 

@@ -1,10 +1,14 @@
 # Repairing the random half of the strong whole-read length guard: the `L < h < 2L` regime is restored by a variance dichotomy, option (a) is impossible on `C_506`, and `h >= 2L` remains open (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note, not independently audited** (this packet). It repairs the part of
+Status: **research note, independently audited** (`full-read-bl-guard-repair-audit-506.md` at `e2913399`:
+PASS with repairs R-1 to R-8, no FAIL; the repairs are applied here, with the repair log in Section 9).
+Originally written as a packet note without an independent audit. It repairs the part of
 [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) that used Lemma CV, after the
 kernel-checked refutation `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` and its independent review
-[lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md). It proves no new lower bound, does not
-complete milestone 2, and considers no noise rate other than exactly `eps = 1/20`.
+[lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md). The strong-guard restoration below is
+only on `L < |S| < 2L` and only for the modified test `Psi_U'`; `h = 2L` and `h > 2L` remain open. It proves
+no new lower bound, does not complete milestone 2, and considers no noise rate other than exactly
+`eps = 1/20`.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506, milestone 2: exactly `eps = 1/20`
@@ -49,22 +53,25 @@ D(S) = sum_a Var_t(C_a) = W_block(S) = (1/h) sum_t sum_a (C_a(t) - L p_a)^2 .
   `Var(X_a) <= 955L/3600 <= 27L/100`, so the historical proof of [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md)
   Sections 5-7 goes through verbatim (Lemma SPLIT and `(BND)` are untouched). If `D(S) > L/4` the test rejects
   **every** candidate `g` with failure `<= 2^-u` at the `N*` scale, so the strong form holds without a candidate
-  union. Hence the strong `(GUARD)` statement of Theorem SG holds for the regime `L < |S| < 2L` at
-  `(C_G, C_0) = (2^29, 2^200)` (integer `u`) and `C_0 = 2^205` (general `0 < delta <= 1/8`), with the same
-  constants as the historical note. This restores, in that regime, Proposition CONC's `(UM)` and `(Q)`
-  probability bounds, the `Psi_U` error bound, and the `|S| in (L,2L)` part of the guard half of `X10'`
-  (`(I-SG)` of [x10-decoder-506.md](x10-decoder-506.md) and [x10-np1-506.md](x10-np1-506.md)), of the `H_R1`
-  `F12` composite, and of the tag 7/8/11 composite `(P-sound)`.
+  union. Hence the strong soundness clause of `(GUARD)` holds for the modified test `Psi_U'` on the regime
+  `L < |S| < 2L` at `(C_G, C_0) = (2^29, 2^200)` (integer `u`) and `C_0 = 2^205` (general
+  `0 < delta <= 1/8`), with the same constants as the historical note. This restores, on `L < |S| < 2L` and
+  for `Psi_U'` only, the `(L,2L)` part of: Proposition CONC's `(UM)` and `(Q)` probability bounds (under
+  `D <= L/4`), the `Psi_U` error bound, and the guard half of `X10'` (`(I-SG)` of
+  [x10-decoder-506.md](x10-decoder-506.md) and [x10-np1-506.md](x10-np1-506.md)), of the `H_R1` `F12`
+  composite, and of the tag 7/8/11 composite `(P-sound)`. It does **not** restore Theorem SG as stated for
+  all `|S| > L`: `h = 2L` and `h > 2L` remain open (Section 5), and anything needing all `|S| > L` stays
+  open.
 - **`h >= 2L` remains OPEN (Section 5).** The variance-excess test reduces it exactly to the sub-case
   `{h >= 2L, D(S) <= L/4}`. On that sub-case the old `h >= 2L` variance test of
   [full-read-bl-guard2-506.md](full-read-bl-guard2-506.md) Proposition 3.2 is not re-proved: its Lemma 3.1(1)
   and 3.1(4) are refuted for contiguous windows (the audit's `S = A^18 C^18` instance). The strong form for
   all `h > L`, and therefore full Theorem SG, is not claimed.
-- **Option (c): sample splitting recovers `(P-sound)` for the composites from the WEAK guard (Proposition SP, Section 5.2).**
+- **Option (c): sample splitting recovers the `(L,2L)` part of `(P-sound)` for the composites from the WEAK guard (Proposition SP, Section 5.2).**
   If a branch outputs at most one candidate `g` from the first half of the reads and the weak guard
   `Psi_W` of [full-read-bl-guard-close-506.md](full-read-bl-guard-close-506.md) Theorem GC runs on the independent
   second half, the composite is `(P-sound)` for `L < |S| < 2L` at twice the weak guard's `C_0`. This does not
-  discharge `X10'` (its `(P-complete)` decoder half is separate) and does not cover `h >= 2L`.
+  discharge `X10'` (its `(P-complete)` decoder half is separate) and does not cover `h = 2L` or `h > 2L`.
 
 No claim here is a general lower bound, a milestone completion, or a statement about `Psi_W`'s strong form.
 
@@ -149,8 +156,10 @@ choose `L > 2M` and then `m` large. `[]`
 **Corollary OB' (verified finite instance; kernel-checked endpoint cited).** For `S = A^13 C^14`, `L = 18`:
 `Var_t(C_A) = 34/3`, `D = 68/3 > 18/4`, and `Var(X_A) = 18787/1800 > 243/50 = (27/100)18`. The last inequality is
 the kernel-checked `lemma_CV_false`; the first equalities are recomputed exactly in verifier block [A] and in
-[lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md) Section 3. This instance also lies in
-the regime `h >= 2L`.
+[lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md) Section 3. This instance lies in
+`L < h < 2L` (`27 < 36`), not in `h >= 2L`; the `h = 2L` witness for the refuted variance bound is
+`S = A^18 C^18`, `L = 18`, with `Var_t(C_A) = 163/6` and `Var(X_A) = 130897/5400 > 243/50` (verifier [I];
+no `C_506` membership is claimed for this witness).
 
 Theorem OB settles option (a) negatively: the "exact set where the guard is used" is a subset of `C_506`, and
 `D` is already unbounded on `C_506`. The remaining options must use the data, not just a bound on `D`.
@@ -177,7 +186,10 @@ U' = (1/(n-1)) sum_{i=1}^n sum_a (X_{i,a} - Xbar_a)^2 ,
 Theta = 29L/300 + 49L/450 .
 ```
 
-`U'` is the unbiased empirical variance of the scalar sequence `Z_i = sum_a X_{i,a}^2`; it is computable in
+`U' = sum_a (1/(n-1)) sum_i (X_{i,a} - Xbar_a)^2` is the sum of the per-letter unbiased sample variances
+(the trace of the empirical covariance of the count vector); it is **not** the sample variance of
+`Z_i = sum_a X_{i,a}^2` (counterexample: reads `AA`, `CC` at `L = 2` give `U' = 4` while the sample variance
+of `Z = (4,4)` is `0`; verifier [F]). It is computable in
 `O(nL)` (letter counts and sums of squares in one pass) and uses neither `h` nor `B`.
 
 **Lemma VE (proved here).** *`E[U'] = sum_a Var(X_a) = 29L/300 + (196/225)D(S)`. Moreover:*
@@ -200,20 +212,48 @@ For the concentration write `U' = (n/(n-1))(V - W)` with `V = (1/n) sum_i sum_a 
 `Pr[|U' - E U'| >= t] <= 4 exp(-n t^2/(128 L^4))` for `t = 49L/900` (bias `|U'-(V-W)| <= L^2/(n-1)` is
 negligible). At `n >= 2^200 L^3 u/52500` the exponent is
 `2^200 u L (49/900)^2/(52500*128)`, which is `> (u+2) ln 2` (verifier [C]; using `ln 2 < 7/10` and
-`(u+2)/u <= 5/3` for `u >= 3`). Since `E U' - Theta > 49L/450 = 2t`, this gives item 3.
-*Item 4 (completeness).* At `h = L` the crude range bound is not needed. Conditional on the clean window `W`
-(a rotation of `S`), the coordinates of the read are independent and
+`(u+2)/u <= 5/3` for `u >= 3`). At the required deviation `2t` the exponent is `4` times the checked one, so
+the failure probability is `4 exp(-4 n t^2/(128 L^4)) = 4 exp(-n t^2/(32 L^4)) <= 4*2^{-4(u+2)} <= 2^{-(u+2)}`
+for `u >= 3` (verifier [G]); the line at `t` alone gives only `4*2^{-(u+2)} = 2^-u`. Since
+`E U' - Theta > 49L/450 = 2t`, this gives item 3.
+*Item 4 (completeness).* At `h = L` every clean window `W` is a rotation of `S`, so `C_a(t) = L p_a` for every
+`t` and `D(S) = 0`. Conditional on `W` (a rotation of `S`), the coordinates of the read are independent and
 `E[sum_a X_a^2 | W] = sum_a [(sum_i b_i(a))^2 + sum_i b_i(a)(1-b_i(a))]` with
-`b_i(a) = 1/60 + lambda [W_i = a]`. Since `sum_i b_i(a) = L/60 + lambda c_a(S)` does not depend on the rotation,
-`Var(E[sum X^2|W]) = 0`, and conditionally on `W`, `sum_a X_a^2 = sum_{i,j} [y_i = y_j]` is a (diagonal-included)
-U-statistic with kernel in `[0,1]` of `L` independent variables, whose variance is at most `C L^3` for an
-absolute `C`. Hence `Var(sum_a X_{i,a}^2) <= C L^3`, so `Var(V) <= C L^3/n`. For `W`, write
-`Xbar_a = m_a + e_a` with `m_a = L/60 + lambda L p_a`; then `W = sum m_a^2 + 2 sum m_a e_a + sum e_a^2`, and the
-last term is non-negative, so for the upper tail only the linear term `2 sum m_a e_a` matters; it is an average
-of iid `sum_a m_a X_{i,a}` with mean zero, range `O(L)` and variance `O(L^3)`. Bernstein (each `X`-term in
-`[0,L^2]` for `V`, and the linear term above) gives, at `n >= 2^29 L (u + ln L)` and `t = 49L/900`,
-`Pr[U' > E U' + t] <= 4 exp(-c (u + ln L))` for an absolute `c > 0` (the exponent is
-`Theta(n t^2 / L^3) = Theta(2^29 (u+ln L))`, independent of `L`). This is `<= 2^{-(u+4)}`. `[]`
+`b_i(a) = 1/60 + lambda [W_i = a]`. Both `sum_i b_i(a) = L/60 + lambda c_a(S)` and `sum_i b_i(a)(1-b_i(a))`
+depend only on the letter counts of `S`, hence not on the rotation: `Var(E[sum X^2|W]) = 0`, and for
+`Z = sum_a X_a^2`, `Var(Z) = E[Var(Z|W)]`. Conditionally on `W`, `Z = L + 2 sum_{i<j} h_{ij}` with
+`h_{ij} = [y_i = y_j]`, a function of `L` independent variables with kernel in `[0,1]`. Counting covariances of
+the pair indicators: `Cov(h_P,h_P) <= 1/4`, `Cov(h_P,h_Q) = 0` for disjoint `P,Q`, and `|Cov(h_P,h_Q)| <= 1/4`
+for pairs sharing one index, of which there are `6 C(L,3)` ordered pairs. Hence
+`Var(sum h) <= C(L,2)/4 + (6/4)C(L,3)` and
+`Var(Z) <= 4(C(L,2)/4 + (6/4)C(L,3)) = L(L-1)(L-3/2) <= (3/2)L^3` for `L >= 2` (verifier [G]); therefore
+`Var(V) <= (3/2)L^3/n`.
+
+For `W`, write `Xbar_a = m_a + e_a` with `m_a = L/60 + lambda L p_a`; then
+`W = sum m_a^2 + 2 sum m_a e_a + sum e_a^2`. Changing one read changes `Xbar_a` by at most `L/n`, so
+`|Delta W| <= 2 L^2/n + 4 L^2/n^2 <= 4 L^2/n` for `n >= 2` (the first term from `sum_a Xbar_a = L`, the
+second from `sum_a (L/n)^2 = 4L^2/n^2`). The linear term is `2 sum m_a e_a = (2/n) sum_i (T_i - E T_i)` with
+`T_i = sum_a m_a X_{i,a} in [0,L^2]` (range `L^2`, not `O(L)`), and
+`Var(T_i) = L Var(m_Y) <= L E[m_Y^2] <= L^3` because `m_a <= L` and `sum_a p_a m_a = L`.
+
+Let `t = 49L/900`, so `E U' = Theta - 2t`. Since `U' = (n/(n-1))(V - W)` and
+`E U' = (n/(n-1))(E V - E W)`,
+
+```
+U' - E U' <= (n/(n-1)) [ (V - E V) - 2 sum m_a e_a + (1/n) sum_a Var(X_a) ]
+```
+
+(the dropped `sum e_a^2` is non-negative). At `h = L`, `(1/n) sum Var(X_a) = 29L/(300n)`, and
+`29L/(300(n-1)) < t/2` for `n >= 5`. So on `U' > Theta = E U' + 2t` at least one of `V - E V > 3t/4` or
+`-2 sum m_a e_a > 3t/4` holds.
+
+- For the first, Bernstein with `Var(V) <= (3/2)L^3/n`, range `L^2` and deviation `s = 3t/4 = 49L/1200` gives
+  an exponent at least `n s^2/(4L^3) = 2^29 (2401/5760000)(u + ln L) > 223731 (u + ln L)`.
+- For the second, `-2 sum m_a e_a = -(2/n) sum_i (T_i - E T_i)`; Bernstein with `Var(T_i) <= L^3`, range `L^2`
+  and deviation `s' = 3t/8 = 49L/2400` gives an exponent at least
+  `n s'^2 (3/8)/L^3 = 2^29 (2401/15360000)(u + ln L) > 83900 (u + ln L)`.
+
+Both exceed `(u+4) ln 2` at every `u >= 3` and `L >= 2` (verifier [G]), so item 4 is `<= 2^{-(u+4)}`. `[]`
 
 Lemma VE's one-sided tails are exactly what the test uses: an upper tail at `h = L`, and a lower tail when
 `D > L/4`; the threshold `Theta` uses no unknown quantity.
@@ -224,8 +264,10 @@ Lemma VE's one-sided tails are exactly what the test uses: an upper tail at `h =
 (gate, primitivity, `(V)` at `u+2`, `(S)` for `L <= 17`, and for `L >= 18` `(UM)`, `(BND)`, `(Q)`) and additionally
 reject if `U' > Theta`. The extra conjunct is candidate-independent and `O(nL)`.
 
-**Theorem SG-2L (proved here modulo the audited imports of the strong note Section 2, with its Lemma CV
-replaced by Lemma CV_cond).** *There is a deterministic test `Psi_U'` (using neither `h` nor `B`), worst-case
+**Theorem SG-2L (proved here modulo the audited imports `(I1)`, `(I7)`, `(I2)`, `(I-BND)`, `(I-UM)`,
+`(I-VTEST)` completeness only, `(I-SMALL)`, `(I-LET1)`, `(I-LET2)`, `(I-TINY)`, `(I-MECH)`, `(I-LN2)` of the
+strong note Section 2, with its Lemma CV replaced by Lemma CV_cond).** *There is a deterministic test `Psi_U'`
+(using neither `h` nor `B`), worst-case
 `O(nL)` word-RAM for `n >= 1` including preprocessing and output, such that for all `L >= 2`, `B >= L`, integers
 `u >= 3`, `S in C_506` with `|S| <= B`, and every length-`L` word `g`:*
 
@@ -237,13 +279,17 @@ replaced by Lemma CV_cond).** *There is a deterministic test `Psi_U'` (using nei
 
 *Proof.* Runtime and length-blindness: the strong note's Section 3 plus one letter-count pass for `U'`.
 Completeness: the strong note's Section 6, except that its `(UM)` line now cites Lemma CV_cond, which applies because `D = 0 <= L/4` at `h = L`.
-Allocate `2^{-(u+3)}` to each of the five conjuncts (the four old ones and the variance-excess): the sum is
-`5*2^{-(u+3)} <= 2^-u`. Each old component has the slack for one extra exponent unit: `(V)` at `u+3` needs
-`2^28 L(u+3+ln L)`, implied by `2^29 L(u+ln L)` since `u+ln L >= 3`; `(S)` is at `u+34`; `(UM)` has per-letter
-exponent `>= (u+5) ln 2` (Section 5 of the strong note with `27/100`), so its four-letter union is
-`<= 2^{-(u+3)}`; `(BND)` keeps its `16(L-1)`-coordinate union; `(Q)`'s median step is
-`exp(-G_Q/8) <= 2^{-(u+3)}` since `(6u+25)/8 >= (u+3) ln 2`. The variance-excess failure is `2^{-(u+4)}` by
-Lemma VE item 4.
+The consistent allocation is
+`(V) 2^{-(u+2)} + (UM) 2^{-(u+2)} + (BND) 2^{-(u+3)} + (Q) 2^{-(u+3)} + (U') 2^{-(u+4)} = (13/16) 2^-u <= 2^-u`:
+`(V)` runs at `u+2` (Section 3 of the strong note), so its failure is `2^{-(u+2)}`, not `2^{-(u+3)}`; `(UM)`'s
+per-letter exponent `(u+5) ln 2` gives `2*2^{-(u+5)}` per letter and `2^{-(u+2)}` after the four-letter union,
+not `2^{-(u+3)}`; `(BND)` keeps its `16(L-1)`-coordinate union at `2^{-(u+3)}`; `(Q)`'s median step is
+`exp(-G_Q/8) <= 2^{-(u+3)}` since `(6u+25)/8 >= (u+3) ln 2`; the variance-excess failure is `2^{-(u+4)}` by
+Lemma VE item 4. The `L <= 17` branch is
+`(V) 2^{-(u+2)} + (S) 2^{-(u+34)} + (U') 2^{-(u+4)} <= 2^-u`. Alternatively run `(V)` at `u+3` (needs
+`2^28 L(u+3+ln L)`, implied by `2^29 L(u+ln L)` since `u+ln L >= 3`) and cite the true `(UM)` exponent
+`(19200/41)(u+3) >= (u+6) ln 2`; then `8 exp(-(19200/41)(u+3)) <= 2^{-(u+3)}` and the total is `9/16 2^-u`
+(verifier [H]).
 Strong soundness for `L < h < 2L`: fix `S in C_506`, `L < h < 2L`, `B >= h`, and `n >= 2^200 N*(B,L,2^-u)`.
 If `D(S) > L/4`, Lemma VE item 3 says the new conjunct rejects every `g` with probability `>= 1-2^{-(u+2)}`,
 so the result holds. If `D(S) <= L/4`, Lemma CV_cond gives `Var(X_a) <= 27L/100` for every `a`, and the
@@ -254,10 +300,11 @@ The failure probability is at most `3*2^{-(u+2)} <= 2^-u`, as there.
 General `delta`: the strong note's Section 7 conversion using `(I7)` and `N*` monotonicity, with the same
 constants `2^200` and `2^205`. `[]`
 
-**What Theorem SG-2L restores, precisely.** In the regime `L < |S| < 2L`:
-Proposition CONC's `(UM)` and `(Q)` probability bounds (under the conditional `D <= L/4`), the `Psi_U` error
-bound, the strong form of Theorem SG, and the guard half of `X10'`/`F12`/tags 7-8-11. It does not restore the
-`h >= 2L` branch (Section 5).
+**What Theorem SG-2L restores, precisely.** On `L < |S| < 2L` and for the modified test `Psi_U'`: the
+`(L,2L)` part of Proposition CONC's `(UM)` and `(Q)` probability bounds (under the conditional `D <= L/4`;
+when `D > L/4` the `U'` conjunct rejects every candidate and CONC is not used), of the `Psi_U` error bound,
+and of the guard half of `X10'`/`F12`/tags 7-8-11. It does not restore Theorem SG as a statement for all
+`|S| > L`: `h = 2L` and `h > 2L` remain open (Section 5), and anything needing all `|S| > L` stays open.
 
 **Why the proof is unchanged under `D <= L/4`.** Every use of Lemma CV in the strong note occurs in
 Proposition CONC `(UM)` and in the `corr_j` term of `(Q)`, both with the numerical input
@@ -278,7 +325,7 @@ The variance-excess test handles `D(S) > L/4` for every `h > L`, by Lemma VE ite
 ```
 
 This set is non-empty: for `S = A^{h-1}C` and large `h`, the window `A`-counts are `L-1` (exactly `L` times)
-and `L` (exactly `h-L` times), so `D(S) = 2L(h-L)/h^2 = O(1/h) <= L/4` for `h >= 4L` (verifier [D]). On this sub-case the historical `h >= 2L` proof
+and `L` (exactly `h-L` times), so `D(S) = 2L(h-L)/h^2 = O(1/h) <= L/4` for `h >= 2L` (verifier [D]; the bound is monotone decreasing in `h` on this range). On this sub-case the historical `h >= 2L` proof
 ([full-read-bl-guard2-506.md](full-read-bl-guard2-506.md) Proposition 3.2) is not available: its Lemma 3.1(1)
 (the hypergeometric `Var(C_a)`) and Lemma 3.1(4) (`Var(X_a) <= 0.27L`) are refuted for contiguous windows, with
 `S = A^18 C^18`, `h = 36 = 2L`, `L = 18` giving `Var(C_A) = 163/6` and `Var(X_A) = 130897/5400 > 243/50`
@@ -292,32 +339,37 @@ Theorem SG, is **OPEN**.
 output at most one candidate `g` (possibly `ABSTAIN`), and run the weak guard `Psi_W` of
 [full-read-bl-guard-close-506.md](full-read-bl-guard-close-506.md) Theorem GC on the independent second half.
 Then the composite is `(P-sound)` against every truth with `L < |S| < 2L` at `C_0 = 2^61` (integer exponent;
-`2^66` general `delta`), with the branch's own constants unchanged otherwise.*
+`2^66` general `delta`): the branch's own soundness at `n/2` would nominally cost `2 C_0^{slice}`, which is
+absorbed because every slice constant is at most `3*10^13 < 2^60`, so
+`max(2 C_0^{slice}, 2^61) = 2^61` (and `max(2 C_0^{slice}, 2^66) = 2^66`).*
 
 *Proof.* Split `n` reads into two halves of `n/2`. Condition on the first half; the branch's output `g` is then
 a fixed length-`L` word. The second half is independent and iid from the same read law, and Theorem GC gives
-`Pr[Psi_W accepts g] <= 2^-u` for every fixed `g` at `n/2 >= 2^60 N*(B,L,2^-u)`, i.e. `n >= 2^61 N*`. Averaging
-over the first half gives the claim; `delta` converts as in Theorem GC. `[]`
+`Pr[Psi_W accepts g] <= 2^-u` for every fixed `g` at `n/2 >= 2^60 N*(B,L,2^-u)`, i.e. `n >= 2^61 N*`. For general
+`delta` Theorem GC runs at `C_0 = 2^65`, so the split costs `2*2^65 = 2^66`. Averaging over the first half gives
+the claim. `[]`
 
-So on `L < |S| < 2L` the tag 7/8/11 composite `(P-sound)` can be obtained from the **weak** guard alone
-(Theorem GC is audited), with a factor `2` in `C_0`. This is a fallback, not the strong guard: it gives
-`(P-sound)` for a single emitted candidate, requires the branch to emit at most one candidate, and does not
-cover `h >= 2L`, where the weak guard's `h >= 2L` half is guard2's affected Proposition 3.2. `X10'` is still
-not discharged: its `(P-complete)` decoder half on the full `H_10` remains open (composition3 Section 6.4).
+So on `L < |S| < 2L` the `(L,2L)` part of the tag 7/8/11 composite `(P-sound)` can be obtained from the
+**weak** guard alone (Theorem GC is audited), with a factor `2` in `C_0`. This is a fallback, not the strong
+guard: it gives `(P-sound)` for a single emitted candidate, requires the branch to emit at most one candidate,
+and does not cover `h = 2L` or `h > 2L`, where the weak guard's `h >= 2L` half is guard2's affected
+Proposition 3.2. `X10'` is still not discharged: its `(P-complete)` decoder half on the full `H_10` remains
+open (composition3 Section 6.4).
 
 ## 6. Status table
 
 | Statement | Before this note | After this note |
 |---|---|---|
 | (a) structural `O(L)` bound on `C_506` | proposed route | **IMPOSSIBLE** (Theorem OB) |
-| Proposition CONC `(UM)`, `(Q)` | OPEN | **restored for `L<h<2L`** (Theorem SG-2L, conditional on `D<=L/4`) |
-| `Psi_U` error bound | OPEN | **restored for `L<h<2L`** with the extra conjunct |
-| Theorem SG, `L<h<2L` | OPEN | **PROVED here** (modulo the strong note's audited imports) |
-| Theorem SG, `h>=2L` | OPEN | **OPEN**, reduced to `{h>=2L, D<=L/4}` |
-| `X10'` guard half / `F12` / tags 7/8/11 `(P-sound)` | OPEN | restored on `L<|S|<2L`; `h>=2L` open; weak-guard fallback Proposition SP |
+| Proposition CONC `(UM)`, `(Q)` | OPEN | **restored for `L<|S|<2L` under `D<=L/4`** (Theorem SG-2L); `h=2L` and `h>2L` open |
+| `Psi_U` error bound | OPEN | **restored for `L<|S|<2L`** for the modified test `Psi_U'` |
+| Theorem SG, `L<h<2L` | OPEN | **PROVED for the modified test `Psi_U'`** after the repairs R-1..R-8 (modulo the listed imports); this is not Theorem SG as stated |
+| Theorem SG, `h=2L` and `h>2L` | OPEN | **OPEN**, reduced to `{h>=2L, D<=L/4}` |
+| Theorem SG, all `|S|>L` | OPEN | **OPEN** (only the `(L,2L)` part for `Psi_U'` is restored) |
+| `X10'` guard half / `F12` / tags 7/8/11 `(P-sound)` | OPEN | the `(L,2L)` part restored for `Psi_U'`; `h=2L` and `h>2L` open; weak-guard fallback Proposition SP |
 | `X10'` decoder half | OPEN | OPEN |
 
-None of these rows is an independent audit, and the `h >= 2L` row is not a milestone completion.
+None of these rows is an independent audit, and the `h = 2L` / `h > 2L` rows are not a milestone completion.
 
 ## 7. Finite verifier
 
@@ -341,7 +393,18 @@ checks:
 - **[E]** the exact identity of Proposition 1.2 by full enumeration of the 5% channel: all `S` at `L = 2,3`,
   `h = L..2L-1`, and selected `S` at `L = 4`, comparing `Var(X_a)` computed from all `4^L` reads with
   `59L/3600 + (112/3600)L p_a + (196/225)Var_t(C_a)`, and the `D` formula
-  `D = (1/h) sum_t sum_a (C_a(t)-L p_a)^2`.
+  `D = (1/h) sum_t sum_a (C_a(t)-L p_a)^2`;
+- **[F]** the R-1 counterexample: reads `AA`, `CC` at `L = 2` give `U' = 4` while the sample variance of
+  `Z = (4,4)` is `0`;
+- **[G]** the R-2/R-3 concentration algebra: the exponent at `2t` vs `(u+2) ln 2` and the prefactor
+  `4*2^{-4(u+2)} <= 2^{-(u+2)}` for `u = 3..59`; `Var(Z) <= (3/2)L^3` from the covariance count for
+  `L = 2..200`; the bounded difference `2L^2/n + 4L^2/n^2 <= 4L^2/n` for `n >= 2`; the mean shift
+  `29L/(300(n-1)) < t/2` at `n >= 2^29 L(u+ln L)`; and the two Bernstein coefficients at `u = 3`;
+- **[H]** the R-4 allocation `13/16 <= 1` (and the alternative `9/16 <= 1`), the `L <= 17` branch,
+  `(V)` at `u+2`, the `(UM)` exponents `(u+5) ln 2` and `(u+6) ln 2`, the `(Q)` median step, and the
+  R-7 constants `2*2^60 = 2^61`, `2*2^65 = 2^66`, `3*10^13 < 2^60`;
+- **[I]** the R-6 instances: `A^13 C^14` has `h = 27 < 2L = 36`, and `A^18 C^18` at `L = 18` has
+  `h = 2L`, `Var_t(C_A) = 163/6` and `Var(X_A) = 130897/5400 > 243/50`.
 
 Recorded output 2026-12-13:
 
@@ -384,13 +447,42 @@ Recorded output 2026-12-13:
 [ok] [D] D = 0 for every primitive binary S at L=6
 [ok] [D] D = 0 for every primitive binary S at L=7
 [ok] [D] D = 0 for every primitive binary S at L=8
-[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=2, h=4L,10L,40L)
-[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=3, h=4L,10L,40L)
-[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=4, h=4L,10L,40L)
-[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=5, h=4L,10L,40L)
-[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=6, h=4L,10L,40L)
+[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=2, h=2L,4L,10L,40L)
+[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=3, h=2L,4L,10L,40L)
+[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=4, h=2L,4L,10L,40L)
+[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=5, h=2L,4L,10L,40L)
+[ok] [D] A^(h-1)C: counts {L-1 (L times), L (h-L times)}, D = 2L(h-L)/h^2 <= L/4 (L=6, h=2L,4L,10L,40L)
 == [E] exact identity of Proposition 1.2 by channel enumeration ==
 [ok] [E] identity and D formula on 74 (S,L) instances
+== [F] R-1: U' is the sum of coordinate sample variances, not the variance of Z ==
+[ok] [F] reads AA, CC at L=2: U' = 4
+[ok] [F] the same reads: empirical variance of Z_i is 0
+[ok] [F] the two statistics differ (the unrepaired description is wrong)
+== [G] R-2/R-3: Lemma VE concentration with explicit constants ==
+[ok] [G] exponent at 2t gives 4*coef*u >= (u+2)ln2 (u=3..59)
+[ok] [G] prefactor: 4*2^{-4(u+2)} <= 2^{-(u+2)} (u=3..59)
+[ok] [G] Var(Z) <= (3/2)L^3 from the covariance count, L=2..200
+[ok] [G] bounded difference of W <= 4L^2/n (n>=2)
+[ok] [G] mean shift 29L/(300(n-1)) < t/2 at n >= 2^29 L(u+lnL)
+[ok] [G] V Bernstein coefficient >= (u+4)ln2 at u=3 (ln2 < 7/10)
+[ok] [G] linear-term Bernstein coefficient >= (u+4)ln2 at u=3
+== [H] R-4/R-7: SG-2L allocation and Proposition SP constants ==
+[ok] [H] consistent allocation 13/16 * 2^-u <= 2^-u
+[ok] [H] alternative allocation 9/16 * 2^-u <= 2^-u
+[ok] [H] L<=17 branch: 2^{-(u+2)} + 2^{-(u+4)} <= 2^-u
+[ok] [H] (V) at u+2 fits 2^29 L(u+lnL) (u+2 <= 2u, u>=3)
+[ok] [H] (UM) exponent >= (u+5)ln2 and >= (u+6)ln2 (u=3..59)
+[ok] [H] (Q) median step >= (u+3)ln2 (u=3..59)
+[ok] [H] 8 * 2^{-(u+6)} = 2^{-(u+3)}
+[ok] [H] 2*2^60 = 2^61
+[ok] [H] 2*2^65 = 2^66
+[ok] [H] largest slice constant 3*10^13 < 2^60
+== [I] R-6: A^13 C^14 is L<h<2L; the h=2L witness is A^18 C^18 ==
+[ok] [I] A^13 C^14: h = 27 < 2L = 36 (the unrepaired sentence is false)
+[ok] [I] A^18 C^18: h = 36 = 2L
+[ok] [I] A^18 C^18: Var_t(C_A) = 163/6
+[ok] [I] A^18 C^18: Var(X_A) = 130897/5400
+[ok] [I] A^18 C^18: Var(X_A) > 243/50 = (27/100)18 (the h = 2L witness)
 OK: all guard-repair checks passed
 ```
 
@@ -399,8 +491,10 @@ all-parameter statements are the propositions of Sections 1-5.
 
 ## 8. Limitations and failed approaches
 
-- **Not audited.** This note is a research note of this packet; its proofs have not been independently audited.
-  Its central probabilistic theorem inherits every scope condition of the strong note's audited imports.
+- **Audit scope.** This note was independently audited (`full-read-bl-guard-repair-audit-506.md` at
+  `e2913399`: PASS with repairs R-1 to R-8, no FAIL); the repairs are applied here (Section 9), and the
+  repaired statements are the author's re-derivations, not audited in turn. Its central probabilistic theorem
+  inherits every scope condition of the listed imports of the strong note.
 - **Option (a) is dead, not merely hard.** Theorem OB is a proof on `C_506`; no extra structural lemma about
   `C_506` can give a uniform `O(L)` window-variance bound.
 - **The `h >= 2L` sub-case `{D <= L/4}` is the remaining obstruction.** The old `h >= 2L` proof needs a lower
@@ -414,6 +508,28 @@ all-parameter statements are the propositions of Sections 1-5.
   dichotomy avoids it for `L<h<2L` because the rejecting event is candidate-independent.
 - No lower bound, no milestone completion, no claim about other noise rates. Exactly `eps = 1/20`.
 
+## 9. Repair log (independent audit at `e2913399`, items R-1 to R-8)
+
+The audit [full-read-bl-guard-repair-audit-506.md](full-read-bl-guard-repair-audit-506.md) returned PASS with
+repairs and no FAIL. Each item is applied at the place named, and each repaired constant is re-checked in
+verifier blocks [F]-[I].
+
+| Item | Finding | Repair applied |
+|---|---|---|
+| R-1 | `U'` was described as the empirical variance of `Z_i = sum_a X_{i,a}^2`, which is false (`AA`, `CC` at `L=2`: `U'=4`, `var(Z)=0`) | Section 3: `U'` is the sum of the per-letter unbiased sample variances ([F]) |
+| R-2 | Lemma VE item 3 checked the exponent at `t` while the argument needs `2t` | Section 3: at `2t` the exponent is `4` times larger; `4*2^{-4(u+2)} <= 2^{-(u+2)}` ([G]) |
+| R-3 | Lemma VE item 4 used unspecified `C`, `c`, the bounded difference `2L^2/n` and range `O(L)` | Section 3: `Var(Z) <= (3/2)L^3`, `Var(T) <= L^3`, `4L^2/n`, mean shift `29L/(300(n-1)) < t/2`, explicit Bernstein coefficients ([G]) |
+| R-4 | the completeness allocation `5*2^{-(u+3)}` did not match the tests (`(V)` at `u+2`; `(UM)` union `2^{-(u+2)}`) | Section 4: `13/16 2^-u`, with the `L<=17` branch and the alternative `9/16 2^-u` ([H]) |
+| R-5 | `(I-VAR)` is refuted and `(I-VTEST)`'s soundness clause is not usable | Section 4: the theorem lists the imports actually used and drops both |
+| R-6 | `A^13 C^14` has `h = 27 < 2L = 36`, so it is not an `h >= 2L` instance | Section 2: corrected; the `h = 2L` witness is `A^18 C^18` ([I]) |
+| R-7 | downstream restorations read as full restorations; the SP constants were not booked | Sections 0, 4, 5.2: every restoration is `(L,2L)`-only; `max(2 C_0^{slice}, 2^61) = 2^61`, `2*2^65 = 2^66` ([H]) |
+| R-8 | the "PROVED" table row was unqualified | Section 6: the row is `Psi_U'`, after these repairs, and `h = 2L`/`h > 2L` are separate OPEN rows |
+
+Every repaired constant was re-checked: the item-3 exponent at `2t`, the item-4 Bernstein coefficients, the
+completeness allocation and the SP constants all close with a large margin ([G], [H]); no statement had to be
+downgraded to open for a failed constant. The only downgrades are the pre-existing scope limits `h = 2L` and
+`h > 2L`.
+
 ## Ledger
 
 - **Question.** Repair the random half of the strong whole-read length guard after Lemma CV was refuted
@@ -425,19 +541,23 @@ all-parameter statements are the propositions of Sections 1-5.
   giving `D -> L^2/2` (Theorem OB), so no uniform `O(L)` bound exists. (b) gives a **dichotomy repair**: if
   `D <= L/4` then `Var(X_a) <= 955L/3600 <= 27L/100` (Lemma CV_cond), and if `D > L/4` the candidate-independent
   empirical-variance excess `U' > Theta` rejects every candidate at the `N*` scale (Lemma VE). Adding that
-  conjunct to `Psi_U` restores the strong guard for `L < h < 2L` at `(2^29, 2^200)` / `2^205` (Theorem SG-2L),
-  hence Proposition CONC `(UM)`/`(Q)`, the `Psi_U` error bound and the `(L,2L)` part of the `X10'`/`F12`/tag
-  guard half. `h >= 2L` is reduced to `{D <= L/4}` and remains **OPEN** (guard2's variance inputs are refuted).
-  (c) is a valid fallback: sample splitting with the audited weak guard gives `(P-sound)` for a single emitted
-  candidate on `L < |S| < 2L` at `C_0 = 2^61` (Proposition SP), without discharging `X10'`.
+  conjunct to `Psi_U` restores, on `L < |S| < 2L` and for the modified test `Psi_U'`, the strong guard at
+  `(2^29, 2^200)` / `2^205` (Theorem SG-2L), hence the `(L,2L)` part of Proposition CONC `(UM)`/`(Q)`, of the
+  `Psi_U` error bound and of the `X10'`/`F12`/tag guard half. `h = 2L` and `h > 2L` are reduced to `{D <= L/4}`
+  and remain **OPEN** (guard2's variance inputs are refuted). The audit's repairs R-1 to R-8 are applied here
+  (Section 9); the repaired constants still close.
+  (c) is a valid fallback: sample splitting with the audited weak guard gives the `(L,2L)` part of `(P-sound)`
+  for a single emitted candidate at `C_0 = 2^61` / `2^66` (Proposition SP), without discharging `X10'`.
 - **Epistemic class.** Proofs here from the exact contiguous-window identity and the strong note's audited
-  imports, plus exact finite arithmetic; the kernel-checked refutation is cited, not redone. Not independently
-  audited.
+  imports, plus exact finite arithmetic; the kernel-checked refutation is cited, not redone. Independently
+  audited at `e2913399` (PASS with repairs R-1 to R-8, no FAIL); the repairs are applied here, so the repaired
+  statements are re-derivations, not audited in turn.
 - **Assumptions.** #506 scope lock; exactly `eps = 1/20`; the read model of Fact 1.1; the strong note's audited
   imports at their stated scopes (Section 2 of that note), with Lemma CV removed; `N*` as in composition3;
   `B >= |S|` in soundness clauses.
-- **Evidence.** Sections 1-5; verifier [A]-[E]; the kernel-checked `lemma_CV_false` and
-  [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md); the weak guard
+- **Evidence.** Sections 1-5 and 9; verifier [A]-[I]; the independent audit
+  [full-read-bl-guard-repair-audit-506.md](full-read-bl-guard-repair-audit-506.md); the kernel-checked
+  `lemma_CV_false` and [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md); the weak guard
   [full-read-bl-guard-close-506.md](full-read-bl-guard-close-506.md) Theorem GC (audited).
 - **Failed approaches.** Uniform `O(L)` bound on `C_506` (refuted by Theorem OB); the hypergeometric
   `Var(C_a)` (uniform `L`-subset, not contiguous windows); the `h >= 2L` variance lower bound at a letter with
@@ -447,5 +567,6 @@ all-parameter statements are the propositions of Sections 1-5.
   that does not need `Var_t(C_a) = Omega(L)` (e.g. a full-read-law test sensitive to the position of the rare
   letter, or a median-of-means statistic over window classes), then re-audit guard2 Proposition 3.2 under the
   contiguous model.
-- **Branch and commit.** Branch `research/506-s50-guardfix-20261213`, based on `origin/optimal-noisy`
-  (fetched). This note and its verifier are committed on that branch. Not merged; no GitHub post.
+- **Branch and commit.** Branch `research/506-s50-guardfixfix-20261213`, based on
+  `origin/research/506-s50-guardfixaudit-20261213` at `e2913399` (which descends from `origin/optimal-noisy`).
+  This note and its verifier are committed on that branch. Not merged; no GitHub post.
