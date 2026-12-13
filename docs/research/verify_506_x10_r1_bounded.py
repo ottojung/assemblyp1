@@ -41,6 +41,16 @@ def main():
        "[A] exact-lag signal d0^3 - 6 y0 d0^2 = 98/135 >= 3/5")
     ok(Fraction(98, 135) ** 4 == Fraction(92236816, 332150625),
        "[A] Delta^4 = (98/135)^4 = 92236816/332150625")
+    # POS-SUB mean interval (note Section 4): d0^3 + 6 y0 d0^2 = 3038/3375.
+    ok(d0 ** 3 + 6 * y0 * d0 ** 2 == Fraction(3038, 3375),
+       "[A] d0^3 + 6 y0 d0^2 = 3038/3375")
+    # POS-SUB variance lower bound (note Section 4):
+    # 59/6480000 - 1/432000 - 1/36000000 >= 1/216000 (exact fractions).
+    ok(Fraction(59, 6480000) - Fraction(1, 432000) - Fraction(1, 36000000)
+       >= Fraction(1, 216000),
+       "[A] 59/6480000 - 1/432000 - 1/36000000 >= 1/216000")
+    ok(24 * 36000000 == 864000000 and 2000 * 432000 == 864000000,
+       "[A] 24*36000000 = 2000*432000 = 864000000")
     v_lo = y0 * (1 - y0)
     ok(v_lo == Fraction(59, 3600) and v_lo ** 3 == Fraction(205379, 46656000000),
        "[A] v(1/60) = 59/3600, v^3 = 205379/46656000000")
@@ -106,6 +116,28 @@ def main():
     for K in (1, 2, 3, 10, 100, 10000):
         assert Fraction(10 * K, 9 * K + 1) <= Fraction(10, 9), K
     ok(True, "[V2] 10K/(9K+1) <= 10/9 at K = 1,2,3,10,100,10000")
+
+    # [V3] CCK error allocation and L0 constants (note Section 3.3):
+    # Term1 <= 48 C_CCK (ln L)^{7/8}/L^{1/8} <= 1/128 iff
+    # L^{1/8} >= 6144 C_CCK (ln L)^{7/8}; Term2 <= 2592 C_CCK ln L/L^{1/4}
+    # <= 1/128 iff L^{1/4} >= 331776 C_CCK ln L.  Sufficient integer-power
+    # conditions via ln L <= 14 L^{1/14}: (86016 C_CCK)^{16} and
+    # (4644864 C_CCK)^8.  (LB2) via (8/3)*729*17 = 33048.
+    ok(48 * 128 == 6144 and 2592 * 128 == 331776,
+       "[V3] 48*128 = 6144, 2592*128 = 331776")
+    ok(6144 * 14 == 86016 and 331776 * 14 == 4644864,
+       "[V3] 6144*14 = 86016, 331776*14 = 4644864")
+    ok(Fraction(8, 3) * 729 * 17 == 33048, "[V3] (8/3)*729*17 = 33048")
+    ok(27 * 8 * 6 * 2 == 2592, "[V3] 27*8*6*2 = 2592 (CCK Term2 constant)")
+    ok(Fraction(12, 5) ** 6 > 128, "[V3] (12/5)^6 > 128, hence e^6 > 128")
+    ok(Fraction(12, 5) ** 8 > 128, "[V3] (12/5)^8 > 128, hence e^8 > 128")
+    # Gaussian tail at threshold tau_-/2: difference >= 19 sqrt(ln L),
+    # exponent >= (19^2/2) ln L >= 180 ln L >= 180, and e^180 >= 64.
+    ok(19 ** 2 == 361 and Fraction(361, 2) > 180, "[V3] 19^2 = 361, 361/2 > 180")
+    # Gate constant: n0 <= (4/3) C_s 10^8 N*(L,L,1/8), so at
+    # C_s = 10^7 b^2 the constant (4/3)*10^15 b^2 <= 2*10^15 b^2.
+    ok(Fraction(4, 3) * 10 ** 15 <= 2 * 10 ** 15,
+       "[V3] (4/3)*10^15 <= 2*10^15 (gate constant at minimal C_s)")
 
     # [S] final fractions.
     ok(Fraction(1, 16) + Fraction(1, 16) == Fraction(1, 8),
