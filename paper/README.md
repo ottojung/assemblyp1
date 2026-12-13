@@ -53,8 +53,9 @@ The publisher checks GitHub's asset digests and downloads all three files
 before moving the existing rolling tag. Pages verifies the tag and downloads
 again before deploying.
 
-Before uploading, the workflow rebuilds the PDF from the standalone ZIP
-in a separate directory and compares the bytes with the repository build.
+Before uploading, the workflow runs the same reproduction command readers
+use below. It rebuilds the standalone ZIP in a separate directory and checks
+that the rebuilt PDF and the repository PDF have the same SHA-256 checksum.
 Both builds use the same TeX environment and the source commit's Unix
 timestamp as `SOURCE_DATE_EPOCH`. Before publication, the workflow checks
 that the PDF shows the requested edition, names the pinned Lean toolchain
