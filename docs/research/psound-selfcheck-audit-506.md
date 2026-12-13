@@ -25,7 +25,7 @@ Companion verifier:
 [`verify_506_psound_selfcheck_audit.py`](verify_506_psound_selfcheck_audit.py)
 (standard library only; integers and `Fraction`s only; no floating point in
 any decision; no code shared with the shipped verifier; about 33 s). Recorded
-output is in Section 8.
+output is in Section 10.
 
 Labels: **PASS**, **PASS with repair**, **FAIL** are verdicts on the audited
 note's claims; **proved here** means re-derived in this note; **imported
