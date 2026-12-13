@@ -1,14 +1,18 @@
 # The budgeted trie DFS in the `R2` middle band: exact `Theta(L^2)` visit lower bounds, the failure of the mass interface for every constant cap, and the `O(nL)` time bound (#506 milestone 2, exactly `epsilon = 1/20`)
 
-Status: **research note, partial result.** Session 50, 2026-12-13, branch
-`research/506-s50-budget-20261213`, based on
+Status: **research note, partial result, audit repairs applied.** Session 50,
+2026-12-13, branch `research/506-s50-budgetfix-20261213`, based on
+`origin/research/506-s50-budgetaudit-20261213` (`784e3b79`, the independent
+audit of this note) with `origin/optimal-noisy` merged in (signed). The note
+was written on `research/506-s50-budget-20261213` (`64230855`), based on
 `origin/research/506-s50-nntriefix-20261213` (`dd815faa`, which contains the
 audit repairs of `e8041c05`) with `origin/optimal-noisy` (`ff4c8789`) merged
 in (signed merge `810be6c0`). Exactly `epsilon = 1/20` symmetric
 substitution throughout; no other noise rate is considered. No Lean, no
 manuscript change, no milestone completion. **`(SUP')` on all of `R2_open`,
-`(PSOUND)`, `X8'` and milestone 2 remain open.** This note is not itself
-audited.
+`(PSOUND)`, `X8'` and milestone 2 remain open.** Independently audited at
+`784e3b79` ([r2-budget-audit-506.md](r2-budget-audit-506.md)): the negative
+result holds, with repairs R-1..R-6, each applied below and rechecked.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
@@ -21,15 +25,22 @@ worst-case word-RAM `O(nL)` for `n >= 1`, including preprocessing and
 output).
 
 Companion finite check: [verify_506_r2_budget.py](verify_506_r2_budget.py)
-(standard library only; exact `int` and `Fraction` arithmetic; no floating
-point in any decision; no randomness; 125 exact checks). It checks the range
-DFS against a brute-force trie DFS on small instances, the exact count of
-Theorem 3.1 for `L in {40,60,100,200}`, the `R2_small` instance and the
-unique-terminal read of Theorem 3.4, the exact binomial tails and the mass
-charge of Sec. 4, and the explicit `L = 400` truth of Sec. 4.4 (the
-`C_506` certificate, `R2` membership, isolation of `w_max`, the shallow
-count and the exact DFS count). It checks finite instances and exact
-arithmetic only; the universal statements are the arguments in the text.
+(standard library only; exact `int` and `Fraction` arithmetic; certified
+rational logarithm enclosures; no floating point in any decision; no
+randomness; 282 exact checks). It checks the range DFS against a
+brute-force trie DFS on small instances (and that the child order changes
+the early-terminating count), the exact count of Theorem 3.1 for
+`L in {40,60,100,200}`, the exact-`tau` components of the source's former
+`L = 20` instance (at `tau = 27/5` it has a diameter-5 component: not
+`R2_small`) together with genuine `L = 400`, `h in {480,1024}`
+`tau`-separated `R2_small` truths and their unique-terminal reads of
+Theorem 3.4, the exact binomial tails and the mass charge of Sec. 4
+(including the certified `D(17/25||1/4) > 2/5`), the `c > 1` path length of
+Sec. 4.5, the `h >= L` induction of Theorem 4.1, the guard arithmetic of
+Lemma 5.1, and the explicit `L = 400` truth of Sec. 4.4 (the `C_506`
+certificate, `R2` membership, isolation of `w_max`, the shallow count and
+the exact DFS count). It checks finite instances and exact arithmetic only;
+the universal statements are the arguments in the text.
 
 ## 0. Verdicts, in packet order
 
@@ -84,10 +95,13 @@ Imports, each at its stated scope:
   (a nearby window certifies the component), Lemma 2.2 (radius and
   misassignment threshold, with the hypothesis "if `G(Y)` is assigned"),
   Sec. 5 (the cross-assignment matrix `A`, `D_{jj} >= 1-p0`, `O_{ji} <= q`,
-  `rho = hq/(1-p0) <= 1/4`, `||A^{-1}||_inf <= 8/3`).
+  `rho = hq/(1-p0) <= 1/4`, `||A^{-1}||_inf <= 8/3`; the last three are
+  conditional on an exact NN(`D1`) assignment).
 * **`(I_5)` with `gamma`, `(I_6)` with `v_G`.** [r2-sup5-506.md](r2-sup5-506.md)
   Sec. 8 and [r2-sup6-506.md](r2-sup6-506.md) Sec. 3 (**audited and
-  repaired** on `origin/optimal-noisy`).
+  repaired** on `origin/optimal-noisy`), as conditional predicates: sup5
+  Lemma 5.2(1) as merged is refuted by
+  [r2-route2-audit-506.md](r2-route2-audit-506.md) (`9584c38c`).
 * **The `A^m C` spectrum fibre.** [open-problem.md](../open-problem.md):
   "For each `2 <= L <= m-1`, the primitive circle `A^m C` has just one
   rotation class with the same spectrum". A repository source statement,
@@ -110,6 +124,12 @@ child with budget `b-1` if `b >= 1`; stop at the first terminal (a window
 within `D1` of `Y`). With a cap `c L`, stop after `c L` node visits and
 return "unassigned" (`G(Y)` undefined).
 
+Children are visited in the order `A < C < G < T`, and a node visit counts
+the root. (Algorithm 4.2 as merged does not fix a child order; this is the
+order of the source verifier's sorted-range DFS and of the Ledger
+assumptions. The order matters for the early-terminating count, but not for
+Theorem 3.1's count, which is order-independent given the unique terminal.)
+
 The following two facts are elementary and are used throughout.
 
 **Lemma 2.5 (shallow nodes are always within budget).** For every trie and
@@ -127,7 +147,8 @@ V >= sum_{p=0}^{D1} p_S(p).
 ```
 
 *Proof.* By Lemma 2.5 every node at depth `p <= D1` is within budget. Since
-`w_max` is the largest leaf, every node precedes `w_max` in DFS preorder
+`w_max` is the largest leaf under the child order `A<C<G<T` of
+Definition 2.1, every node precedes `w_max` in DFS preorder
 (if `v` is not an ancestor of `w_max`, all leaves below `v` are smaller than
 `w_max`). And `w_max` is the only terminal, so the DFS does not stop
 earlier. `[]`
@@ -249,7 +270,8 @@ all of `R2_small`. Theorem 3.1 gives failure on `R2_d2`. The remaining class
 fails for every truth of `R2`. What is established is that (1) holds on **no**
 subclass containing `R2_small` or `R2_d2`, so the largest natural subclass of
 `R2` on which it holds is not known and cannot be either of those. A trivial
-subclass on which it does hold for `c >= 1`: truths whose lexicographically
+subclass on which it does hold for `c >= 1 + 1/L` (in particular any fixed
+`c > 1`; `c = 1` does not cover an `L+1`-node path): truths whose lexicographically
 first window is within `D1` of every read with a terminal, e.g. reads `Y`
 with `d(Y,w_min) <= D1`, which terminate after at most `L+1` visits; this is
 a read restriction, not a genome class of the `R2` type.
@@ -269,11 +291,26 @@ with `D_{jj} >= 1 - p0 - r` and `O_{ji} <= q`, and
 ||A^{-1}||_inf <= 1/(1 - p0 - r - h q).
 ```
 
-The sup5/sup6 mass step uses `||A^{-1}|| <= 8/3`; this needs
+The mass step used here is the conditional assign-route form (assign
+Lemma 5.2, the algebra sup5/sup6 need): it gives `||A^{-1}|| <= 8/3` only
+*given* `D_{jj} >= 1 - p0`, i.e. given an exact NN(`D1`) assignment, and it
+needs
 
 ```
 1 - p0 - r - h q >= 3/8.                              (4.1)
 ```
+
+Two citation facts are on record. First, `sup5` Lemma 5.2(1) as merged is
+**refuted** ([r2-route2-audit-506.md](r2-route2-audit-506.md) at
+`9584c38c`; marked in [r2-sup5-506.md](r2-sup5-506.md) on
+`origin/optimal-noisy`): the `D1+1` blocks all contain position `D1`, so one
+mismatch at `D1` defeats every block, and `D_{jj} >= 1-p0` is not proved by
+sup5's block assignment. Second, the `8/3` used here is the assign route's,
+which is valid exactly conditionally on an exact NN(`D1`) assignment. The
+cap destroys that hypothesis: `D_{jj} >= 1 - p0 - r`, and on the truths of
+Theorem 4.1 `r_G >= 1 - p0`. The failure conclusion below therefore does
+not depend on the refuted sup5 step; it is precisely the destruction of
+the assign-route hypothesis.
 
 Since `p0 <= exp(-7L/100) <= 1/8` (r2-assign Sec. 2.4, Chernoff) and
 `h q <= 1/8` on `R2` (with `h <= Kguard`), the exact condition (4.1) becomes
@@ -289,7 +326,9 @@ read is unassigned, not misassigned).
 
 ### 4.2 The obstruction, asymptotically for every `c`
 
-**Theorem 4.1.** There is `L_0` (the proof gives `L_0 = 400`) such that for every `L >= L_0` there is
+**Theorem 4.1.** There is `L_0` (the proof gives `L_0 = 400`: at every
+`L >= 400`, `P(good) >= 1 - 1/3 - 2^{-140} > 0`) such that for every
+`L >= L_0` there is
 `S in C_506(L) cap R2_small` with the following property: for the component
 `G = {w_max}`, the lost mass satisfies
 
@@ -304,7 +343,7 @@ cannot be maintained by any constant cap.
 
 *Proof.* Let `h = 2^{floor(L/40)}` and let `S` be uniform on `{A,C,G,T}^h`.
 Call `S` good if (i) `S` is primitive, (ii) every two windows are at Hamming
-distance `>= tau`, (iii) `h >= 6L/5` and `h < K` (deterministic).
+distance `>= tau`, (iii) `h >= 6L/5`, `h >= L` and `h < K` (deterministic).
 
 (i) fails with probability at most `sum_{d=1}^{h-1} 4^{d-h} <= 1/3`.
 
@@ -316,12 +355,20 @@ involves `k+1` fresh letters and has probability `4^{-k}`; distinct chains
 of positions modulo `delta` are disjoint), so the number of agreements is a
 sum of independent Bernoulli(1/4)'s, and a Chernoff bound gives
 `P(agreements >= L - tau) <= e^{-L D((L-tau)/L || 1/4)} <= e^{-0.4L}`
-since `(L-tau)/L >= 0.68 - 1/L` and `D(0.68 || 1/4) > 0.4`. Summing over at
-most `h^2/2` pairs and using `h^2 = 2^{0.05L}` gives `h^2 e^{-0.4L} -> 0`.
+since `(L-tau)/L = 17/25 + 1/L >= 17/25`, `D(a || 1/4)` is increasing for
+`a > 1/4`, and `D(17/25 || 1/4) ~ 0.40787 > 2/5`, certified with rigorous
+rational logarithm enclosures in [verify_506_r2_budget.py](verify_506_r2_budget.py)
+[D]. Summing over at most `h^2/2` pairs and using `h^2 = 2^{0.05L}` gives
+`h^2 e^{-0.4L} <= e^{-0.365L} -> 0`.
 
 (iii) holds for `L >= 400`: `h = 2^{floor(L/40)} >= 2^{L/40 - 1}` and
-`2^{L/40-1} >= 6L/5`; and `h <= 2^{L/40} < L 2^{0.038L} <= K`, because
-`1/40 < 0.038`, `2^{-0.013L} < L`, and `V^{L/2} > 2^{0.038L}` follows from
+`2^{L/40-1} >= 6L/5`. The membership bound `h >= L` (hence
+`S in C_506(L)`) is an induction: for `L in [40k, 40k+39]`, `h = 2^k` and
+`L <= 40(k+1)`, and `2^k >= 40(k+1)` for all `k >= 10` (base
+`2^10 = 1024 >= 440`; step `2^{k+1} = 2*2^k >= 80(k+1) >= 40(k+2)`); the
+same induction with `80(k+1)` gives `h >= 2L`. And
+`h <= 2^{L/40} < L 2^{0.038L} <= K`, because `1/40 < 0.038`,
+`2^{-0.013L} < 1 < L`, and `V^{L/2} > 2^{0.038L}` follows from
 the exact integer inequality `V^{250} > 2^{19}` (`V = 3307/3136`, as used in
 r2-trie-506.md Theorem 3.3).
 
@@ -387,8 +434,13 @@ r <= P(Bin(L,1/20) >= D1) =: r_A,
 ```
 
 and at `L = 400`: `h(p0 + r_A) = 800 (4.094... x 10^-15 + 4.09... x 10^-15) < 1/8`
-exactly ([D] checks `h(p0+r_A) < 1/8` and `4hq <= 1-p0`). So on this family
-the cap is chargeable for every `c >= 1`, and the interface survives.
+exactly ([D] checks `h(p0+r_A) < 1/8` and `4hq <= 1-p0`; the weaker
+`P(Bin >= D1 - 1) = p0` that the verifier also checks is still
+`< 10^-12`). The path to `A^L` has `L+1` nodes, so the cap must satisfy
+`cL >= L+1`, i.e. `c >= 1 + 1/L`: the charge is valid for every fixed
+`c > 1` (at `L = 400`, `c >= 401/400`), while `c = 1` stops one node short
+of the leaf and is false as stated ([D] checks `L+1 > L` and
+`L+1 <= (1+1/L)L`). On this family the interface survives.
 
 The two families show that whether the cap can be charged depends on the
 truth: it is charged on `A^{2L-1}C` and not on the truths of Theorem 4.1.
@@ -399,14 +451,52 @@ truth: it is charged on `A^{2L-1}C` and not on the truths of Theorem 4.1.
 `O(hL)` time and words, and one read costs `O(L + min(V, cL)) = O(L)` word
 operations (the alphabet has size four, so each visited node does `O(1)`
 work; the stack has depth at most `L`; the output is one component label,
-`O(1)` words). With `n` reads the total is `O(hL + nL) = O(nL)` for `n >= 1`,
-because `hL <= nL` under the guards `h <= Bcap` and
-`Bcap^4 <= nL/(30000u)` (r2-assign Lemma 4.4).
+`O(1)` words). With `n` reads the total is `O(hL + nL) = O(nL)` for `n >= 1`
+by the two-step guard argument (r2-assign Lemma 4.4), not by a bare
+`hL <= nL`: under the guards `h <= Bcap` and `Bcap^4 <= nL/(30000u)`, the
+fourth-root term dominates when it is `>= L`, so `Bcap <= (nL/(30000u))^{1/4}`
+and `hL <= Bcap L <= L(nL)^{1/4} <= nL`, the last step being exactly
+`L <= n^3`. And `L <= n^3` is itself forced: `h >= 6L/5 > L` and
+`h <= Bcap` give `Bcap > L`, hence `nL > 30000u L^4` and
+`n > 30000u L^3`, a fortiori `L <= n^3`. Outside the guards (`h > Bcap`)
+the algorithm abstains in the preprocessing scan, still `O(nL)` ([G] checks
+the fourth-power arithmetic and a sample guard).
 
 This holds for every constant `c` and is independent of whether the capped
 DFS answers the read; the unassigned reads are simply not answered.
 
-## 6. What is proved, imported, finite, open
+## 6. Audit repairs applied (audit `784e3b79`)
+
+The independent audit [r2-budget-audit-506.md](r2-budget-audit-506.md)
+(`784e3b79`) passed the negative result with repairs; each was rechecked
+before it was applied:
+
+* **R-1 (child order).** Definition 2.1 now states the order
+  `A < C < G < T` (and that a visit counts the root); Lemma 2.6's proof
+  cites it. [A] checks the order dependence.
+* **R-1b (`c > 1`, not `c >= 1`).** Sec. 4.5 now needs `c >= 1 + 1/L`: the
+  path to `A^L` has `L+1` nodes, so `c = 1` stops one node short. The same
+  off-by-one in Sec. 3.3 is corrected. [D] checks `L+1 > L` and
+  `L+1 <= (1+1/L)L`.
+* **R-2 (finite `[C]` instance).** The former `L = 20` instance is
+  `R2_small` only at the floored `tau = 5`; at the exact `tau = 27/5` it has
+  a diameter-5 component. [C] now checks both, and genuine `L = 400`,
+  `h in {480,1024}` `tau`-separated `R2_small` truths.
+* **R-3 (`A^m C` scope).** The import is marked as the repository source
+  statement at its stated scope (the own-length-`L`-spectrum fibre).
+* **R-4 (Theorem 4.1 proof).** Criterion (iii) now includes `h >= L`, with
+  the induction; the statement records `L_0 = 400` as
+  `P(good) >= 1 - 1/3 - 2^{-140} > 0`; and `D(17/25 || 1/4) > 2/5`
+  (`~ 0.40787`) is certified by rational logarithm enclosures in [D].
+* **R-5 (interface citation).** Sec. 4.1 now cites the conditional
+  assign-route form, records that sup5 Lemma 5.2(1) as merged is refuted
+  (`9584c38c`), and states that the cap destroys the assign-route
+  hypothesis by `r_G >= 1 - p0`.
+* **R-6 (Lemma 5.1).** The two-step guard argument replaces the bare
+  `hL <= nL` citation, including the ABSTAIN regime; [G] checks the
+  fourth-power arithmetic.
+
+## 7. What is proved, imported, finite, open
 
 **Proved here.** Lemma 2.5 (shallow nodes), Lemma 2.6 (late unique terminal),
 Lemma 2.7 (Morse-Hedlund floor), Theorem 3.1 (exact count on `R2_d2`),
@@ -416,18 +506,25 @@ Lemma 5.1 (the `O(nL)` time bound with the cap).
 
 **Imported (audited or repaired).** Definitions, `R2`, `R2_small`,
 `K`, `V`; Lemma 2.1 and Lemma 2.2 of r2-assign (with assignedness); the
-cross-assignment mass interface of r2-assign Sec. 5; `(I_5)` and `(I_6)` as
-repaired in sup5/sup6; the `A^m C` spectrum statement from
-`open-problem.md`; Morse-Hedlund; the de Bruijn construction.
+cross-assignment mass interface of r2-assign Sec. 5 (conditional on exact
+NN(`D1`)); `(I_5)` and `(I_6)` as repaired in sup5/sup6, conditional on a
+valid assignment (sup5 Lemma 5.2(1) as merged is refuted, `9584c38c`); the
+`A^m C` spectrum statement from `open-problem.md` (a repository source
+statement at its stated scope: the own-length-`L`-spectrum fibre used here
+is the scope note of R-3); Morse-Hedlund; the de Bruijn construction.
 
 **Imported with status UNAUDITED.** `R2_d2` and the diameter-2 scan of
 r2-nnsearch-506.md; the trie-search sections of r2-assign are repaired but
 the note itself is not a proof of milestone 2.
 
-**Finite computations (evidence and exact arithmetic only).** The 125 checks
-of the verifier: the range DFS against brute force, the exact counts for
-`L in {40,60,100,200}`, the `R2_small` read at `L = 20`, the exact tails and
-charge at `L = 400`, and the explicit `L = 400` truth of Sec. 4.4.
+**Finite computations (evidence and exact arithmetic only).** The 282
+checks of the verifier: the range DFS against brute force and the child-order
+dependence, the exact counts for `L in {40,60,100,200}`, the exact-`tau`
+component of the former `L = 20` instance (diameter 5: not `R2_small`) and
+the genuine `L = 400`, `h in {480,1024}` `R2_small` reads, the exact tails,
+charge and certified `D(17/25||1/4) > 2/5` at `L = 400`, the `c > 1` path,
+the `h >= L` induction, the guard arithmetic, and the explicit `L = 400`
+truth of Sec. 4.4.
 
 **Open.** Whether (1) fails for every truth of `R2` (the residual class
 `R2 \ (R2_small cup R2_d2)` is not decided); the exact largest subclass on
@@ -452,21 +549,27 @@ maintained for some `c` on all of `R2`; `(SUP')` on all of `R2_open`;
   (Theorem 4.1); on `A^{2L-1}C` the charge is explicit and succeeds
   (Sec. 4.5). (3) **YES**: `O(hL + nL) = O(nL)` (Lemma 5.1).
 * **Epistemic class.** Proved analytic statements in the text plus exact
-  finite computations in the companion verifier; imports at their audited
-  or unaudited scopes as marked. No Lean, no general lower bound, no
+  finite computations in the companion verifier; independently audited at
+  `784e3b79` (PASS with repairs, applied); imports at their audited or
+  unaudited scopes as marked. No Lean, no general lower bound, no
   milestone completion.
 * **Assumptions.** The `#506` scope lock; exactly `epsilon = 1/20`;
   `L >= 400`; the word-RAM model; the trie of distinct windows `A_S` with
   the alphabet order `A < C < G < T`; reads may be arbitrary length-`L`
   words (the read law has full support); for the mass part, the read law of
   the model and the sup5/sup6 predicates.
-* **Evidence.** Secs. 2-5; [verify_506_r2_budget.py](verify_506_r2_budget.py)
-  (125 exact checks); [r2-trie-506.md](r2-trie-506.md) and
+* **Evidence.** Secs. 2-5;
+  [verify_506_r2_budget.py](verify_506_r2_budget.py) (282 exact checks);
+  [r2-budget-audit-506.md](r2-budget-audit-506.md) and
+  [verify_506_r2_budget_audit.py](verify_506_r2_budget_audit.py) (the
+  independent audit at `784e3b79`, 279 checks: PASS with repairs);
+  [r2-trie-506.md](r2-trie-506.md) and
   [r2-nnsearch-506.md](r2-nnsearch-506.md) (pinned on this branch;
   unaudited as notes, the joint audit `r2-nntrie-audit-506.md` is at
   `e8041c05`); [r2-assign-506.md](r2-assign-506.md) (repaired; audit
   `f16eeb0b`); [r2-sup5-506.md](r2-sup5-506.md) and
-  [r2-sup6-506.md](r2-sup6-506.md) (audited and repaired).
+  [r2-sup6-506.md](r2-sup6-506.md) (audited and repaired, with the
+  `9584c38c` refutation of sup5 Lemma 5.2(1) marked).
 * **Failed approaches.** Requiring `V = O(L)` for the uncapped DFS: false
   on `R2` ([r2-trie-506.md](r2-trie-506.md), worst case; and here on
   `R2_d2`/`R2_small` with a terminal). Charging the cap by "bad reads need
@@ -478,8 +581,12 @@ maintained for some `c` on all of `R2`; `(SUP')` on all of `R2_open`;
   (a de Bruijn-like family with a proof of pairwise window separation), which
   would make Theorem 4.1 constructive; decide whether any cap meets the
   mass interface on all of `R2`; `(SUP')`, `(PSOUND)`, `X8'`.
-* **Branch and commit.** `research/506-s50-budget-20261213`, based on
+* **Branch and commit.** Repairs on
+  `research/506-s50-budgetfix-20261213`, based on
+  `origin/research/506-s50-budgetaudit-20261213` (`784e3b79`) with
+  `origin/optimal-noisy` merged (signed). The original note is `64230855`
+  on `research/506-s50-budget-20261213`, itself based on
   `origin/research/506-s50-nntriefix-20261213` (`dd815faa`) with
   `origin/optimal-noisy` (`ff4c8789`) merged (signed merge `810be6c0`);
-  this note and `verify_506_r2_budget.py` are committed on the branch
+  this note and `verify_506_r2_budget.py` are committed on the fix branch
   (signed), not merged.
