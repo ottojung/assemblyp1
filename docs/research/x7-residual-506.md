@@ -1,7 +1,10 @@
 # Decoding the residue of `X7'` on `R3`: a span-`p` arm, the explicit `(D)` guard, and exact obstructions (#506, milestone 2, leaf O1)
 
 Status: **research note, new proofs here modulo the audited imports named
-below; not yet independently audited; no Lean; no manuscript change.**
+below; independently audited in
+[x7-residual-audit-506.md](x7-residual-audit-506.md) (PASS with repairs
+R1-R10, applied in this note; the repaired text is covered by the audit
+verifier); no Lean; no manuscript change.**
 Session 50, 2026-12-13, branch `research/506-s50-x7res-20261213`, based on
 `origin/optimal-noisy` at `31549252` (plus the merged X7' packet
 [x7-q3-506.md](x7-q3-506.md) / [x7-q3-audit-506.md](x7-q3-audit-506.md),
@@ -31,11 +34,11 @@ Labels: **proved here** (argument below from the Sec. 1 imports),
 
 | # | Item | Verdict |
 |---|---|---|
-| 1 | A new fine-stage arm for the residual: a mismatch pattern at distance `p` | **PROVED here** (Theorems 2.3, 2.4): (P-sound) at `C_{0,7}' = 52500 C'` and (P-complete) at `c_7' = 105000 C'` on its home class, `C' = 1252698796`, tag 0, worst-case `O(nL)`, scheduled by the `c_q` route (`125 c_7' = 16441671697500000 < 2^4148`) |
-| 2 | Coverage of the arm | **PROVED here** (Theorem 2.4, Sec. 2.4): it decodes every truth whose varying heavy cycles have `lcm` at most `127L/128`. This includes the `Res400` home-slice instance of [x7-q3-506.md](x7-q3-506.md) Sec. 7.6 (`L=400`, `P={201}`) and its `not (D)` sibling of Sec. 4.3 below |
+| 1 | A new fine-stage arm for the residual: a mismatch pattern at distance `p` | **PROVED here** (Theorems 2.3, 2.4): (P-sound) at `C_{0,7}^{eff} = 52500 C_eff` and (P-complete) at `c_eff = 105000 C_eff` on its home class, with `C' = 1252698796` and `C_eff = C'` for `Q <= 2`, tag 0, worst-case `O(nL)`, scheduled by the `c_q` route (`125 c_7' = 16441671697500000 < 2^4148` at `Q=2`) |
+| 2 | Coverage of the arm | **PROVED here** (Theorem 2.4, Sec. 2.4): on `R3` with `L >= 400` and `D <= n/4` it decodes every truth whose varying heavy cycles have `lcm` at most `127L/128`. This includes the `Res400` home-slice instance of [x7-q3-506.md](x7-q3-506.md) Sec. 7.6 (`L=400`, `P={201}`) and its `not (D)` sibling of Sec. 4.3 below |
 | 3 | The first dense clause of `(D)` as a home-class restriction | **PROVED here** (Theorem 4.1): on `R3` it can be replaced by the explicit guard `D <= n/4`; the training guard follows from `h >= K` and `C >= 122880`. Hence `not (D)` truths with an arm and `D <= n/4` are covered |
 | 4 | The `not (D)` part | **Characterized exactly** on `R3` (`h^4 < L 4^L`), **instantiated** at `L=400` (Sec. 4.3), and split by `D <= n/4` (Sec. 4.4) |
-| 5 | Obstructions | **Refuted for the named methods only** (Sec. 3): the `(C_Q)` pattern construction cannot produce a mismatch for `p > L/2`; the large-gap branch needs `p^2 >= L V^L`; pinning `h` from the count-one word needs an `L`-dependent constant; the full-window pattern has variance `4^L`; a detector with only the deterministic `z` error `u=1/(64U)` cannot resolve adjacent laps in the uniform configuration when `32U max(p,ell) <= h(h+p)` |
+| 5 | Obstructions | **Refuted for the named methods only** (Sec. 3): the `(C_Q)` pattern construction cannot produce a mismatch for `p > L/2`; the large-gap `(E)` argument needs a lap `p^2 >= L V^L`; pinning `h` from the count-one word needs an `L`-dependent constant; the full-window pattern has variance `4^L`; a detector with only the deterministic `z` error `u=1/(64U)` cannot resolve adjacent laps in the uniform configuration when `32U max(p,ell) <= h(h+p)` |
 | 6 | What of `R3` remains | **OPEN** (Sec. 5): `p` in `(127L/128, infinity)` (in particular every `p >= L`), `not (D)` with `D > n/4`, and the `L < 400` slice |
 | 7 | Milestone 2 / Lean / manuscript | **NOT CLAIMED / NOT DONE / NOT CHANGED** |
 
@@ -141,11 +144,19 @@ placement `j` has conditional expectation `1[S_{s+j}=T_i and
 S_{s+j+p}=T_{i+p}]`; summing over `j` and using the `q`-fold coverage of
 each occurrence gives `E[Z] = d/h` exactly as in
 [monotone-lap-certificate-506.md](monotone-lap-certificate-506.md) Sec. 5.
-The `q` summands use coordinate pairs `{j, j+p}`; since `|j-j'| < q <= p`,
-these pairs are pairwise disjoint, so the summands are independent given
-the clean window. Each summand is a product of two factors with absolute
-value at most `59/56 < 2`, so its variance is at most `(59/56)^4 < 16`.
-Conditional on the clean window the mean lies in `[0, d/q]`; hence
+The `q` summands use coordinate pairs `{j, j+p}`. Two pairs intersect
+only if `j' = j` or `j' = j+p` or `j = j'+p`, so each summand overlaps at
+most three others (itself and `j±p`); the pairs are pairwise disjoint
+only when `p >= q`. Non-overlapping pairs are independent given the clean
+window, so their covariances vanish. Each summand is a product of two
+factors with absolute value at most `59/56`, hence `|X_j| <= (59/56)^2`
+and `|Cov(X_j, X_j')| <= (59/56)^4` for overlapping pairs. There are at
+most `3q` ordered overlapping pairs, so
+`Var(Z | clean window) <= 3(59/56)^4/q <= 16/q`
+(exactly `3*12117361/9834496 < 4`). Conditional on the clean window the
+mean is `(1/q)` times the number of matching placements, at most `d/q`
+(the placements start at distinct positions, each an occurrence of the
+pattern in `S`); hence `Var(E[Z|clean window]) <= (d/q)^2` and
 `Var(Z) <= 16/q + (d/q)^2`. `[]`
 
 Work: the pattern costs `O(U)` after the Euler spelling `O(UL)`; the
@@ -166,17 +177,25 @@ finite). The arm's guarantee does not depend on this optimization.
 
 Let `K' = 2^14` and `C'` the least integer with `12 C' - 56*2^14 K' >= 7`;
 exactly `C' = 1252698796` (verified finite). Set `c_7' = 105000 C'`,
-`C_{0,7}' = 52500 C'`, and let `C_eff = max(C_Q(Q), C')` be the constant of
-the extended branch (the arm shares the groups and the guard of the branch).
+`C_{0,7}' = 52500 C'`, and let `C_eff = max(C_Q(Q), C')` (so `C_eff = C'`
+for `Q <= 2` and `C_eff = C_Q(Q)` for `Q >= 3`) be the constant of the
+extended branch: its ceiling `U` uses `C_eff`, its group guard is
+`m >= 2^14 max(K_Q, K') U^4/L`, and it tries singleton, large-gap,
+`(B)`/`(C_Q)` pattern, then the span-`p` arm, falling back only after all
+fail. Write `C_{0,7}^{eff} = 52500 C_eff` and `c_eff = 105000 C_eff`.
 
 **Theorem 2.3 ((P-sound); proved here).** For every fixed `Q`, every
 `L >= 2`, `B >= L`, `S in C_506` with `|S| <= B`, every integer `u >= 3`
-and every `n >= C_{0,7}' N*(B,L,2^-u)`, the extended branch returns a
+and every `n >= C_{0,7}^{eff} N*(B,L,2^-u)`, the extended branch returns a
 tag-0-verified pair `(g,C)` with `g` not a rotation of `S` with probability
-at most `2^-u`.
+at most `2^-u`. (At `Q <= 2`, `C_{0,7}^{eff} = C_{0,7}'`.)
 
 *Proof.* The soundness of the other arms is Theorem 3.1 of
-[x7-q3-506.md](x7-q3-506.md). For the new arm: on `E` (failure
+[x7-q3-506.md](x7-q3-506.md), applied with ceiling constant `C_eff`
+(`C_eff >= C_Q(Q)` gives `U >= h` at the `C_{0,7}^{eff}` scale exactly as
+there, and the absorption `12 C_eff - 56*2^14 K_Q >= 7` holds since
+`C_eff >= C_Q(Q)`; the new arm needs the same inequality at `K'`, which
+holds since `C_eff >= C'`). For the new arm: on `E` (failure
 `<= 2^{-u-7}`) the support and chain are correct. If the arm abstains
 nothing changes. If it fires, Lemma 2.1 gives `d >= 1` and mean `d/h`.
 Use `g = u+4` fresh groups of `m = floor(n2/g)` reads and Chebyshev at
@@ -193,15 +212,17 @@ so each group's `d/z` is within `1/2` of `h` except with probability
 `2^{-2g} <= 2^{-u-4}`. If the group guard `m >= 2^14 K' U^4/L` fails the
 branch abstains, which is sound; when it holds the display applies. On
 the home class of Theorem 2.4 the guard follows from `n >= N_7` and the
-absorption `12 C_eff - 56*2^14 K_eff >= 7` (source Sec. 4.1). Total
+absorption `12 C_eff - 56*2^14 max(K_Q,K') >= 7` (source Sec. 4.1, with
+`C_eff` in place of `C_Q(Q)`). Total
 `2^{-u-7} + 2^{-u-4} < 2^-u`. `[]`
 
 **Theorem 2.4 ((P-complete); proved here).** Let `N_7(B,L,u) =
 ceil(C_eff B^4 u/L)`, so `N_7 <= c_eff N*` with `c_eff = 105000 C_eff` by
-`X5(2)`. For every `S in R3` with an arm `(A),(B),(C_Q),(E)` or with
-`L0 <= 127L/128`, every `B >= |S|`, every `u >= 3` and every `n >=
-N_7(B,L,u)` with `D <= n/4`, the extended branch returns a tag-0-verified
-rotation of `S` with probability at least `1 - 2^-u`.
+`X5(2)`. For every `S in R3` with `L >= 400` and with an arm
+`(A),(B),(C_Q),(E)` or with `L0 <= 127L/128`, every `B >= |S|`, every
+`u >= 3` and every `n >= N_7(B,L,u)` with `D <= n/4`, the extended branch
+returns a tag-0-verified rotation of `S` with probability at least
+`1 - 2^-u`.
 
 *Proof.* `U >= B >= h` from the definition of `U`; the dense guard is
 assumed; the training guard is Sec. 4.1 below; on `E` the eligible chain
@@ -234,13 +255,15 @@ Theorems 2.3 and 2.4. `[]`
 **Theorem 2.5 (scheduling; proved here from audited imports).** The arm
 is added to the tag-0 branch, changing no call count of the selector.
 The effective branch constants are `C_eff = max(C_Q(Q), C')`,
-`c_eff = 105000 C_eff`, and
+`c_eff = 105000 C_eff`. For `Q <= 1021`,
 
 ```
-125 c_eff <= 2^4148,      so C_comp = 2^4148 and the final constant is 2^4149.
+125 c_eff <= 2^4148,      so C_comp = 2^4148 and the final constant is 2^4149;
 ```
 
-At `Q = 2`: `C_eff = C' = 1252698796`, `c_eff = 131533373580000`,
+for every fixed `Q > 1021`, `C_comp(Q) = max(2^4148, 125 c_eff)` as in
+Theorem 5.1 of [x7-q3-506.md](x7-q3-506.md) Sec. 5.1. At `Q = 2`:
+`C_eff = C' = 1252698796`, `c_eff = 131533373580000`,
 `125 c_eff = 16441671697500000`.
 
 *Proof.* Same `c_q` route as Theorem 5.1 of [x7-q3-506.md](x7-q3-506.md)
@@ -249,8 +272,8 @@ Sec. 5.1; the dispatch gate uses `C_comp c_B >= (4/3)G`, true since
 
 ### 2.4 Coverage
 
-The arm decodes whenever the varying cycles have `L0 <= 127L/128`. In
-particular:
+On `R3` with `L >= 400` and `D <= n/4` (Theorem 2.4), the arm decodes
+whenever the varying cycles have `L0 <= 127L/128`. In particular:
 
 * `P(S) = {p}` with `p <= 127L/128`, any `p` (single intermediate period
   or not);
@@ -302,19 +325,28 @@ choice. For `p >= L` the pattern does not fit in a read at all
 ### 3.2 Large-gap branch
 
 The alternative branch of the source Sec. 6 needs `Delta^2 >= L V^L`
-with `Delta` the minimum positive gap between eligible lengths. For a
-single cycle `Delta = p`, and the residual intermediate `p` satisfies
-`p^2 < L V^L` by definition (least instance `L=49`, `p=25`:
-`625 < 49 V^49`, verified finite). Hence that branch cannot fire on the
-single-intermediate-period residual. This is the source's own `(E)`
-condition, restated as an obstruction.
+with `Delta` the minimum positive gap between eligible lengths. Its
+`(E)`-completeness argument is that every nonzero circulation between
+eligible spectra contains a lap on a cycle of length at least
+`sqrt(L V^L)`, forcing every candidate gap to pass the guard. For a
+single varying cycle the lap is `p` itself, and the residual
+intermediate `p` satisfies `p^2 < L V^L` by definition (least instance
+`L=49`, `p=25`: `625 < 49 V^49`, verified finite; note `(2p)^2 >= 49 V^49`
+there). Hence that argument cannot fire on the
+single-intermediate-period residual: an obstruction for the
+`(E)`-completeness route. It does not by itself exclude realized
+eligible gaps larger than the lap (consecutive eligible lengths could
+in principle skip a lap, and a gap `2p` would pass the guard whenever
+`4p^2 >= L V^L`); whether such skipping occurs under event `E` is not
+proved here and is not needed for the obstruction as stated.
 
 ### 3.3 Pinning `h` from the count-one word
 
 The dense coarse stage has `z_min` achieved at a count-one word, with
 `|z_min - 1/h| < u = 1/(64U)`. Since consecutive values `1/h`, `1/(h+1)`
-differ by at least `1/U^2`, pinning `h` would need `u < 1/(2U^2)`, i.e.
-`U < 32` (exact). A sharper `u = 1/(64U^2)` needs
+with `h + 1 <= U` differ by `1/(h(h+1)) >= 1/(U(U-1))`, pinning every
+`h <= U` would need `2u <= 1/(U(U-1))`, i.e. `U <= 33` (exact). A sharper
+`u = 1/(64U^2)` needs
 `n1 u^2 >= 3 V^L a`, i.e. `n1 >= 12288 V^L U^4 a`; with
 `n < 16 C U^4 t/L` this forces `C > 768 V^L L a/t`, which is strictly
 increasing in `L` (verified finite; at `L=400`, `t=3` it is already
@@ -330,16 +362,18 @@ a cycle word), so the complete `L`-letter word is a span-`L-1` pattern
 that occurs in `S` and avoids `W_inf`. Whether a shorter guaranteed
 certificate exists for `p >= L` is **open**. For the full window
 `R^2 = 4^L = D`, so a group needs `m >= 16384 D U^4` reads. With `U` the
-branch ceiling, `n < 16 C U^4 t/L`, so `m <= n` forces `16384 D L < 16 C t`;
-on `R3` at `L=400` this fails for every `t <= 2^700`
-(`D L = 400*4^400 > 2^808`, verified finite). So this pattern cannot
-certify `p >= L` at the benchmark scale either.
+branch ceiling, `n < 16 C U^4 t/L`, so `m <= n` forces
+`C > 1024 D L/t` for the branch constant `C`; at `L=400`,
+`1024 D L > 2^818` (exact), so for every `t <= 2^700` such an arm needs
+`C > 2^118` — in particular the requirement grows like `4^L`, so no
+`L`-independent constant certifies `p >= L` by the full-window pattern.
 
 ### 3.5 Deterministic-error interface
 
 If only `|z_w - p_w| <= u = 1/(64U)` is used, two candidate spectra that
 differ by at most `2u` in every coordinate cannot be told apart. For the
-uniform-multiplicity configuration (`m_w = (h-ell)/p`) the difference
+uniform-multiplicity configuration (`m_w = (h-ell)/p`, where
+`ell = h - p m_w` is the number of light edges) the difference
 between adjacent laps is `ell/(h(h+p))` on each cycle edge and
 `p/(h(h+p))` on each light edge, so it is at most
 `max(p,ell)/(h(h+p))`. If `32 U max(p,ell) <= h(h+p)`, no test with only
@@ -403,7 +437,8 @@ satisfies
 * `P = {201}`, singleton fibre, primitive (the merged note's Lemma 7.1
   argument for this family, unchanged by `m`),
 * `D L / h1^4` is a fraction in `(1, 4/3)` (verified finite), so
-  `D <= n/4` at `n >= N_7` with `B = h1` and `C_eff u >= 4`,
+  `D <= n/4` at `n >= N_7` with `B = h1` since `C_eff u >= 16/3`
+  (indeed `C_eff >= C'`),
 * `201 <= 127*400/128`: the span-`p` arm decodes it.
 
 So the `not (D)` part of `Res400` is nonempty **and** decoded in this
@@ -435,9 +470,9 @@ extended `X7'` are exactly those with
   `(A),(B),(C_Q),(E)`.
 
 The third set is `{lcm(varying) > 127L/128 and no arm}`. It contains
-every truth with a varying cycle of length `p >= 127L/128` (then the
+every truth with a varying cycle of length `p > 127L/128` (then the
 `lcm` is at least `p`), in particular every single-cycle `P(S) = {p}`
-with `p >= 127L/128` and `p <= h/7` (the chain is nontrivial there by
+with `p > 127L/128` and `p <= h/7` (the chain is nontrivial there by
 Remark 5.1), where `p` may be as large as `sqrt(L V^L)`, and every
 `{1,p}` type with such a varying `p`. It also contains period sets with
 no common multiple below the threshold, e.g. two varying cycles whose
@@ -475,7 +510,8 @@ still open necessarily satisfy `p <= h/7` in addition to
 The totals and residuals match [x7-q3-506.md](x7-q3-506.md) Sec. 7.1 (verified
 finite). All twelve `L=3, h=9` residual truths pass the arm mechanism
 check (Sec. 2, with `p = L0 = 2`), while none of the `L=2` residual truths
-does (`p >= L` there).
+does (`p >= L` there). This is mechanism evidence only: `L=3 < 400` lies
+outside Theorem 2.4's home slice.
 
 ### 6.2 The `not (D)` census (new)
 
