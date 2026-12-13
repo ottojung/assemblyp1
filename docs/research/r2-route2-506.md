@@ -25,10 +25,13 @@ explicit), on repaired [r2-sup3-506.md](r2-sup3-506.md),
 [r2-sup5-506.md](r2-sup5-506.md) and [r2-sup6-506.md](r2-sup6-506.md),
 and on audited [x8-route-506.md](x8-route-506.md). The notes
 `r2-nnsearch-506.md` and
-`r2-trie-506.md` are cited **unaudited** (they live on
-`origin/research/506-s50-nnsearch-20261213` and
-`origin/research/506-s50-trie-20261213`); nothing here depends on their
-unverified claims.
+`r2-trie-506.md` were read at `origin/optimal-noisy` as
+**unaudited at the time of the audit** (they now also have the later
+`r2-nntrie-audit-506.md`). This note depends on them only for the
+elementary Morse-Hedlund floor and the `6L+1` diameter-2 size bound; the
+latter's proof needs the correction recorded in Sec. 5 (false at
+`L = 2`, restricted to `L >= 3`). No other unverified claim of theirs is
+used.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
