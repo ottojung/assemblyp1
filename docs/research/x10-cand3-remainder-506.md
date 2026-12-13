@@ -76,10 +76,13 @@ this.
 **Theorem A (collapse mode; proved here).** Let `out_coll` be the
 single-candidate threshold branch of Section 2 (mode `P` with computed
 `|Pk| = 1`). It is deterministic, length-blind and `O(nL)` worst-case
-word-RAM. For every `S in R_collapse`, every `B >= |S|`, every
-`u >= 3` and every `n >= N_A(L,u+3)`, `out_coll` returns a
-`check_coll`-accepted certificate for a rotation of `S` with probability
-at least `1 - 3·2^{-(u+5)} >= 1 - 2^-u`; and on the slice `B = L`, for
+word-RAM. It is **run at exponent `u+3`**: its size gate is
+`n >= N_A(L,u+3)`, its front end runs at exponent `u+5` and its peak and
+`F` tests target failure `2^{-(u+5)}` (Section 2.2). For every
+`S in R_collapse`, every `B >= |S|`, every `u >= 3` and every
+`n >= N_A(L,u+3)`, `out_coll` returns a `check_coll`-accepted certificate
+for a rotation of `S` with probability at least
+`1 - 3·2^{-(u+5)} >= 1 - 2^-u`; and on the slice `B = L`, for
 every `n >= 10^27 N*(L,L,2^-u)` and every `S in C_506` with `|S| = L`,
 `Pr[out_coll returns a verified wrong word] <= 3·2^{-(u+5)} <= 2^-u`
 (the soundness constant `10^27` is crude; see Section 5). The exact
@@ -941,3 +944,4 @@ No item changes the #506 goal, the noise rate or the scope lock.
 | Item | Where | Change |
 |---|---|---|
 | R-1 | Lemma 2.2; Theorem A soundness | Added the primitivity hypothesis `S in C_506^AC` to Lemma 2.2 (its proof invokes imported Corollary 4.2 and Lemma 4.3, both stated for primitive `A`-else truths), recorded that both applications meet it, and corrected "imported Lemmas 2.3/4.3" to "imported Corollary 4.2 and Lemma 4.3". Statement repair only; no constant changes. |
+| R-2 | Theorem A | Named the invocation exponent: `out_coll` is run at exponent `u+3` (gate `N_A(L,u+3)`, front end `u+5`, peak/`F` targets `2^{-(u+5)}`), matching Section 2.2 and the use in Section 4. Wording only; both readings close numerically (verifier [A]). |
