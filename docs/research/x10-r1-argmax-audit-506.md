@@ -39,7 +39,7 @@ justifications do **not** survive as written, and one is substantial:
 
 No headline bound, mirror, or open-set statement changes. No general word-RAM
 or cell-probe lower bound is claimed by the audited note or by this audit;
-`R_rem u N_rem` remains open; milestone 2 is not achieved. Exactly
+`R_rem ∪ N_rem` remains open; milestone 2 is not achieved. Exactly
 `eps = 1/20` symmetric substitution; no other noise rate is considered.
 
 Companion finite verifier (this audit's own, independent):
@@ -350,7 +350,7 @@ eventually, so it is well defined and explicit in `C_s, c_S, C_CCK, c1, c2`.
 The arithmetic of (L1), (L4), (L5) is correct as re-derived in Sections 2-4
 (and verifier [E], [G]). Three precision points:
 
-1. **R-T5.** The `c_S` labelled instance (Section 3.4 above): the `(L4)`
+1. **R-T5.** The `c_S` labelled instance (audited note Section 4.3): the `(L4)`
    number is a `c_S = 1` value, the `(L5)` number a `c_S = 1/4` value.
 2. **R-T5.** "(L2) and (L3) ... implied by (L4)" needs `c_S^2 <= ~2.12*10^11`
    (verifier [G]); the Sudakov constant is certainly small, but the note
@@ -481,7 +481,7 @@ this audit commit.
   values; two wording overstatements. No headline bound changes.
 - **Epistemic class.** Independent audit note; the re-derivations here use
   the audited note's imports at their audited scopes plus the named standard
-  theorems (Sudakov, Borell-TIS, the CCK hyperrectangle CLT) re-checked at
+  theorems (Sudakov, Borell-TIS, the CCK maxima CLT) re-checked at
   their exact statements; finite verifier evidence (257 exact checks) for
   listed instances only; no kernel check; no milestone completion.
 - **Assumptions.** The #506 scope lock (exactly `eps = 1/20`; primitive
@@ -504,8 +504,8 @@ this audit commit.
   Sudakov/Borell-TIS argument is valid once the process and packing number
   are identified, the variance lemmas survive exhaustive expansion at
   finite instances, and the two-range Corollary has no gap. Confirmed
-  defects were justification-level: the CCK truncation term (exact
-  hyperrectangle repair), the gap numerator, the missing `N_pair(9)`, the
+  defects were justification-level: the CCK truncation term (exact repair
+  by the cited maxima paper), the gap numerator, the missing `N_pair(9)`, the
   Sudakov citation, the `sqrt(n0)` display, the Lemma P scope, the
   `[F]` labels and the wording.
 - **Recommended next packet.** Merge the repaired argmax note into
