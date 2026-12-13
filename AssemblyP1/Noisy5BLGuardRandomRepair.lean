@@ -733,4 +733,76 @@ theorem avg_Ustat {L n : ℕ} (S : DNAGenome) (hn : 2 ≤ n) :
   intro a _
   exact avg_sampleVar (noisy5Law S L) hp n hn (fun y => (readCount y a : ℝ))
 
+/-- A full-length window has the letter counts of the whole genome. -/
+theorem readCount_window_full (S : DNAGenome) (t : Fin S.len) (a : DNA) :
+    readCount (S.window S.len t) a = genomeCount S a := by
+  have hcount : readCount (S.window S.len t) a =
+      ∑ j : Fin S.len, if S.cycl (t.val + j.val) = a then 1 else 0 := by
+    unfold readCount
+    rw [Finset.card_filter]
+    apply Finset.sum_congr rfl
+    intro j _
+    rfl
+  rw [hcount]
+  have h := sum_fin_shift S.len_pos
+    (fun j : Fin S.len => if S.sym j = a then 1 else 0) t.val
+  rw [genomeCount, Finset.card_filter, ← h]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [Nat.add_comm]
+  simp only [AssemblyP1.SourceFaithfulIs.Genome.cycl]
+  by_cases hX : S.sym ⟨(↑j + ↑t) % S.len, Nat.mod_lt _ S.len_pos⟩ = a <;> simp [hX]
+
+/-- At truth length equal to the read length the window variance vanishes. -/
+theorem Wblock_self (S : DNAGenome) : Wblock S S.len = 0 := by
+  unfold Wblock
+  have h : ∀ (t : Fin S.len) (a : DNA),
+      readCount (S.window S.len t) a = genomeCount S a :=
+    fun t a => readCount_window_full S t a
+  simp_rw [h]
+  have hzero : (∑ _t : Fin S.len, ∑ a : DNA,
+      ((genomeCount S a : ℝ) - (S.len : ℝ) * genomeFreq S a) ^ 2) = 0 := by
+    apply Finset.sum_eq_zero
+    intro t _
+    apply Finset.sum_eq_zero
+    intro a _
+    have hz : (genomeCount S a : ℝ) - (S.len : ℝ) * genomeFreq S a = 0 := by
+      unfold genomeFreq
+      have hh : (S.len : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt S.len_pos)
+      field_simp
+      ring
+    rw [hz]
+    ring
+  rw [hzero]
+  simp
+
+/-- The threshold `Theta = 29L/300 + 49L/450` of the variance-excess test. -/
+noncomputable def Theta (L : ℕ) : ℝ := 29 * (L : ℝ) / 300 + 49 * (L : ℝ) / 450
+
+/-- **Lemma VE item 1** (null case `h = L`): `E[U'] = 29L/300 = Theta - 49L/450`. -/
+theorem U_null {L n : ℕ} (S : DNAGenome) (hSL : S.len = L) (hn : 2 ≤ n) :
+    avg (noisy5Law S L) n (fun r => Ustat r) = 29 * (L : ℝ) / 300 := by
+  rw [avg_Ustat S hn, sum_varNoisy_eq]
+  have hW : Wblock S L = 0 := by
+    rw [← hSL]
+    exact Wblock_self S
+  rw [hW]
+  ring
+
+/-- **Lemma VE item 2** (dichotomy `D > L/4`):
+`E[U'] > Theta + 49L/450`. -/
+theorem U_dichotomy {L n : ℕ} (S : DNAGenome) (hn : 2 ≤ n)
+    (hD : (L : ℝ) / 4 < Wblock S L) :
+    Theta L + 49 * (L : ℝ) / 450 < avg (noisy5Law S L) n (fun r => Ustat r) := by
+  rw [avg_Ustat S hn, sum_varNoisy_eq]
+  have hconst : 29 * (L : ℝ) / 300 + lam5 ^ 2 * ((L : ℝ) / 4) =
+      Theta L + 49 * (L : ℝ) / 450 := by
+    rw [lam5_sq]
+    unfold Theta
+    ring
+  have hle : lam5 ^ 2 * ((L : ℝ) / 4) < lam5 ^ 2 * Wblock S L := by
+    apply mul_lt_mul_of_pos_left hD
+    exact pow_pos lam5_pos 2
+  linarith
+
 end AssemblyP1.Noisy5BLGuardRandomRepair
