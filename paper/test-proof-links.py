@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Regression tests for proof links and source-archive provenance."""
+import hashlib
 import importlib.util
+import json
 import os
 import shutil
 import subprocess
@@ -401,6 +403,68 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(archive.read("main.tex"), main.read_bytes())
             self.assertEqual(archive.read("sections/b-epistemic-ledger.tex"), self.section.read_bytes())
             self.assertNotIn(b"removed", archive.read("lean-proof-links.tex"))
+
+
+class PublishedPdfReproductionTests(unittest.TestCase):
+    def test_rebuild_checks_the_record_before_and_after_typesetting(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            downloads = root / "downloads with spaces"
+            downloads.mkdir()
+            archive = downloads / "assemblyp1-arxiv-source.zip"
+            with ZipFile(archive, "w") as bundle:
+                bundle.writestr("main.tex", "fixture")
+            pdf = downloads / "assemblyp1-white-paper.pdf"
+            pdf.write_bytes(b"%PDF-fixture\n")
+            record = downloads / "assemblyp1-white-paper.json"
+            expected = {
+                "source_date_epoch": 1797130592,
+                "pdftex_version": "pdfTeX fixture",
+                "source_zip_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
+                "sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
+            }
+
+            for command, code in {
+                "pdflatex": "printf '%s\\n' 'pdfTeX fixture'",
+                "latexmk": """test "$SOURCE_DATE_EPOCH" = 1797130592
+test "$*" = '-norc -pdf -interaction=nonstopmode -halt-on-error main.tex'
+test "$(cat main.tex)" = fixture
+printf '%s\\n' '%PDF-fixture' > main.pdf
+""",
+            }.items():
+                tool = root / command
+                tool.write_text("#!/bin/sh\nset -eu\n" + code + "\n")
+                tool.chmod(0o755)
+
+            script = Path(__file__).resolve().with_name("reproduce-published-pdf.sh")
+            env = {**os.environ, "PATH": f"{root}:{os.environ['PATH']}", "TMPDIR": str(root),
+                   "SOURCE_DATE_EPOCH": "1"}
+
+            def reproduce(**changes):
+                record.write_text(json.dumps(expected | changes))
+                return subprocess.run(["bash", str(script), str(downloads)], env=env,
+                                      capture_output=True, text=True)
+
+            result = reproduce()
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("main.pdf: OK", result.stdout)
+
+            for changes, message in (
+                ({"source_date_epoch": 0.5}, "Expected one complete white-paper build record"),
+                ({"source_zip_sha256": "a" * 64}, archive.name + ": FAILED"),
+                ({"sha256": "a" * 64}, pdf.name + ": FAILED"),
+            ):
+                with self.subTest(changes=changes):
+                    result = reproduce(**changes)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(message, result.stdout + result.stderr)
+                    self.assertNotIn("main.pdf:", result.stdout)
+
+            pdf.unlink()
+            result = reproduce(sha256="a" * 64)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("main.pdf: FAILED", result.stdout)
+            self.assertEqual({p.name for p in root.iterdir()}, {"downloads with spaces", "pdflatex", "latexmk"})
 
 
 class StatementLedgerTests(unittest.TestCase):
