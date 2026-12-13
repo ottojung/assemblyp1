@@ -614,11 +614,13 @@ def i_const(L, h, G, k):
     return loC, hiC, loP, hiP, Fr(15, 14) ** 2 * k * k
 
 
-def i_verdict_m(L, h, B, G, k, m, consts=None):
+def i_verdict_m(L, h, B, G, k, m, consts=None, Bcap=None):
     if consts is None:
         consts = i_const(L, h, G, k)
+    if Bcap is None:
+        Bcap = B
     loC, hiC, loP, hiP, c = consts
-    D = Fr(1, 2 * h * B)
+    D = Fr(1, 2 * h * min(Bcap, _Kguard(L)))
     if le_sqrt_sum(hiC / (2 * m), c * h * hiP / (m * G), D):
         return 1
     if not le_sqrt_sum(loC / (2 * m), c * h * loP / (m * G), D):
@@ -636,10 +638,12 @@ def block_g2():
             for G in (1, 2, h):
                 for k in (1, 3):
                     cs = i_const(L, h, G, k)
-                    ok(i_verdict_m(L, h, B, G, k, m_low(B, L), cs) == want,
+                    ok(i_verdict_m(L, h, B, G, k, m_low(B, L), cs,
+                                   Bcap=min(B, _Kguard(L))) == want,
                        "G2: (I) at m_low L=%d h=%d B=%d G=%d k=%d"
                        % (L, h, B, G, k))
-                    ok(i_verdict_m(L, h, B, G, k, Fr(m_promise(L, B)), cs) == want,
+                    ok(i_verdict_m(L, h, B, G, k, Fr(m_promise(L, B)), cs,
+                                   Bcap=min(B, _Kguard(L))) == want,
                        "G2: (I) at m_promise L=%d h=%d B=%d G=%d k=%d"
                        % (L, h, B, G, k))
     # the old points are outside R2 (h = L) and fail capped
@@ -650,12 +654,6 @@ def block_g2():
                            (1000, 10000, 10**14, 10000, 3), (10000, 10000, 10**4, 10000, 1)):
         ok(i_verdict_m(L, h, B, G, k, m_low(B, L)) == -1,
            "G2: old point fails capped %s" % ((L, h, B, G, k),))
-    # |G| = h rows are not the worst: smaller M_G can reverse them.  This
-    # is the uncapped context (h = L = 400 is outside R2).
-    mu = Fr(2500) * 10**27 / 400
-    ok(i_verdict_m(400, 400, 10**9, 400, 1, mu) == 1
-       and i_verdict_m(400, 400, 10**9, 1, 1, mu) == -1,
-       "G2: (400,400,1e9) holds at G=h and fails at G=1 (uncapped context)")
     # exact boundary at L=4000, h=4800: B* holds, B*-1 fails; B_hold holds,
     # B_hold+1 fails.
     boundary = [
@@ -695,6 +693,9 @@ def block_g2():
                    "G2: no hold L=400 B=%d G=%d k=%d" % (B, G, k))
             ok(i_verdict_m(400, 480, Bc, G, k, Fr(cap_m(400)), cs) == -1,
                "G2: cap fails at B_cap L=400 G=%d k=%d" % (G, k))
+            ok(i_verdict_m(400, 480, _Kguard(400), G, k, Fr(cap_m(400)), cs,
+                           Bcap=_Kguard(400)) == -1,
+               "G2: cap fails at B=Kguard L=400 G=%d k=%d" % (G, k))
     # L=1000: failure at B_cap with m=cap covers all B >= B_cap
     for G in (1, 2, 1200):
         for k in (1, 3):
