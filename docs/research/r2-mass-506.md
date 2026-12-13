@@ -247,80 +247,133 @@ T_G = #{ reads Y : Y_P = w0(G)_P },
 ```
 
 i.e. the number of reads that agree with the representative of `G` on the
-seed positions. It is computable in `O(nL + hL)` word-RAM time: hash the
-`h` projections `w0(G)_P` into a dictionary (`O(h k)`), then for each read
+seed positions. It is computable in `O(nL + h log h)` word operations:
+hash the `h` projections `w0(G)_P` into a dictionary (`O(hk) = O(h log h)`
+for the `k = O(log h)` of Sec. 3.2), then for each read
 extract `Y_P` (`O(k)`) and look it up (`O(1)`). No read is assigned to a
-window; only counts of exact seed matches are formed.
+window; only counts of exact seed matches are formed. This is `O(nL)`
+only when `h = O(n)`; the all-`n` and bounded-word status is in Sec. 3.4.
 
 ### 3.2 The exact expectation and conditioning
 
-**Lemma 3.1 (system; proved).** For every component `G`,
+**Lemma 3.1 (system; proved; repaired).** For every component `G`,
 
 ```
-E[T_G]/n = (19/20)^k (M theta)_G,
-M_{G,G'} = sum_{w in G'} theta_w (1/57)^{d_P(w0(G), w)},
+E[T_G]/n = (19/20)^k (R theta)_G,   R_{G,w} = (1/57)^{d_P(w0(G), w)},
 ```
 
 where `d_P` is the number of seed positions at which the two words differ.
-Write `D = diag(M_GG)` and `E = M - D`. Then
+Equivalently, with `mu_{G'} = sum_{w in G'} theta_w` (the component mass)
+and
 
 ```
-M_GG >= theta_G (1/57)^2,                     (diameter <= 2)
-rho := ||D^{-1} E||_inf <= 57^2 h (1 - (k/L)(56/57))^{tau-4}.
+M(theta)_{G,G'} = (1/mu_{G'}) sum_{w in G'} theta_w (1/57)^{d_P(w0(G), w)}
+                  (mu_{G'} > 0;  0 otherwise),
 ```
 
-For `k = k(L, Bcap, rho_0)` the least `k` with
-`57^2 Bcap (1 - (k/L)(56/57))^{ceil(tau)-4} <= rho_0`, one has
-`rho <= rho_0`; at `rho_0 = 1/4` this is `k = O(log h)` (at `L = 400`,
-`h = 1200`: `k = 52`), and `k` is a function of `(n, L, u)` only, since
-`h <= Bcap_eff` on `R2`.
+one has `E[T_G]/n = (19/20)^k (M(theta) mu)_G`. Write `D = diag(M_GG)`
+and `E = M - D`. Then
+
+```
+M_GG >= (1/57)^2,                             (diameter <= 2)
+rho := ||D^{-1} E||_inf <= 57^4 h (1 - (k/L)(56/57))^{tau-4}.
+```
+
+For `k = k(Bcap, rho_0)` the least `k` with
+`57^4 Bcap (1 - (k/L)(56/57))^{tau-4} <= rho_0`, one has
+`rho <= rho_0` once `Bcap >= h`; at `rho_0 = 1/4`, `L = 400`,
+`h = 1200`, `Bcap = h`: `k = 74` (the bound is `0.2439...`); with the
+sharper cross-component distance `d(w0(G),w0(G')) >= tau` (exponent
+`tau-2`) it is `k = 73` (`0.2376...`). The originally claimed `k = 52`
+is **not** established: at `k = 52` the proved bound is `635.9...`. The
+seed size is `k = O(log h)` and is a function of `(n, L, u)` only,
+through `Bcap = Bcap(n) = max{L, max{b : 30000 b^4 u <= nL}}`.
 
 *Proof.* By Lemma 2.2 applied to the gapped seed `P` (the proof is
 word-for-word: sum over start positions of `K^{tensor k}` at the seed
 letters), `E[T_G]/n = sum_{G'} sum_{w in G'} theta_w (19/20)^{k - d_P}
-(1/60)^{d_P}`, and `(19/20)^{k-d}(1/60)^d = (19/20)^k (1/57)^d`.
+(1/60)^{d_P}`, and `(19/20)^{k-d}(1/60)^d = (19/20)^k (1/57)^d`; grouping
+`w` by component gives `(R theta)_G = (M mu)_G`.
 
-The diagonal: `d_P(w0(G),w) <= d(w0(G),w) <= 2` on `R2_small`, so
-`M_GG >= theta_G (1/57)^2`. The off-diagonal: for `w in G'`, `G' != G`,
-`d_P(w0(G),w) >= d_P(w0(G),w0(G')) - d_P(w0(G'),w) >= d_P(w0(G),w0(G')) - 2`
-and `d(w0(G),w0(G')) >= tau - 4` (components are pairwise `>= tau` apart and
-each has diameter `<= 2`). For a uniform seed `P` and `d` fixed positions,
+The diagonal: `d_P(w0(G),w) <= d(w0(G),w) <= 2` on `R2_small` and the
+conditional weights `theta_w/mu_G` sum to one, so `M_GG >= (1/57)^2`.
+The off-diagonal: for `w in G'`, `G' != G`,
+`d_P(w0(G),w) >= d_P(w0(G),w0(G')) - d_P(w0(G'),w) >= d_P(w0(G),w0(G')) - 2`,
+so `(1/57)^{d_P(w0(G),w)} <= 57^2 (1/57)^{d_P(w0(G),w0(G'))}`. For a
+uniform seed `P` and `d` fixed positions,
 `d_P` is hypergeometric with mean `kd/L`; sampling without replacement is
 dominated by sampling with replacement in convex order (Hoeffding), and
-`x -> x^j` is convex, so
-`E[(1/57)^{d_P}] <= (1 - (k/L)(56/57))^d`. Summing over `G'` with
-`sum theta = 1` and using `1/M_GG <= h` (as `M_GG >= theta_G/57^2 >=
-1/(57^2 h)`) gives the display. `[]`
+`x -> (1/57)^x` is convex, so
+`E[(1/57)^{d_P}] <= (1 - (k/L)(56/57))^d`. Since `d(w0(G),w0(G')) >= tau - 4`
+for distinct components (pairwise distance `>= tau`, diameters `<= 2`),
+the expectation over `P` of the off-diagonal row sum is at most
+`57^2 (1-(k/L)(56/57))^{tau-4} sum_{G'} mu_{G'} = 57^2 (...)^{tau-4}`.
+Using `1/M_GG <= 57^2 <= 57^2 h` gives the display. `[]`
+
+**Condition number (repair of 2c).** `M = D(I + D^{-1}E)` gives
+`kappa_inf(D^{-1}M) <= (1+rho)/(1-rho) <= 5/3` at `rho <= 1/4`; this is
+the condition number of the **preconditioned** system, and it is the only
+one Theorem 3.2 uses. The plain condition number is larger:
+`||M||_inf <= 1+rho` and `||M^{-1}||_inf <= 57^2 h/(1-rho)`, so
+`kappa_inf(M) <= 57^2 h (1+rho)/(1-rho)` (about `6.5 x 10^6` at
+`h = 1200`, `rho = 1/4`).
+
+**Remark on the system (repair R-extra, not in the audit).** The earlier
+version wrote `E[T_G]/n = (19/20)^k (M theta)_G` with the unnormalised
+`M_{G,G'} = sum_{w in G'} theta_w (1/57)^{d_P(...)}`. That identity is
+false -- on singleton components `(M theta)_G = theta_G (R theta)_G` --
+so `M` is normalised by the component masses above. The verifier's Block E
+checks the corrected matrix identity on a toy word.
 
 The verifier's Block E checks the hypergeometric mean bound on small
-instances and evaluates the choosing inequality exactly for
-`L = 400, h = 1200` (`k = 52`, `rho <= 1/4`) with rational powers.
+instances, the exact seed sizes `k = 74` and `k = 73`, the failure at
+`k = 52`, and the two condition-number bounds with rational powers.
 
 ### 3.3 The estimator and the interface it meets
 
-**Theorem 3.2 (assignment-free mass estimate; proved).** Let
-`rho <= 1/4` as in Lemma 3.1, `eta in (0,1)`, `Lambda = ln(2h/eta)` and
-`theta_hat = (1/n)(20/19)^k M^{-1} T`. Then with probability `>= 1 - eta`,
-simultaneously for every component,
+**Hypothesis (FP) (named; open; no contraction proved).** The matrix
+`M(theta)` of Lemma 3.1 is available to the estimator -- for instance
+because the within-component conditional weights
+`pi_w = theta_w/mu_{G(w)}` are already supplied by the existing
+assignment-based `t_P`, `t_T` step -- or the fixed-point equation
+`mu = (20/19)^k M(mu)^{-1} T/n` is solved by an iteration with a proved
+contraction factor `<= 1/2` in the sup norm on the ball of radius
+`2 E_seed` around the truth. **Neither alternative is proved here**: `M`
+depends on the unknown `theta`, and no fixed-point argument is supplied
+(the audit's Sec. 3.4 failure stands). The first alternative is exactly a
+restriction to the class where `M` is known (audit repair option (iii)).
+
+**Theorem 3.2 (mass estimate; conditional on (FP); the error bound is
+proved).** Let `rho <= 1/4` as in Lemma 3.1, `eta in (0,1)`,
+`Lambda = ln(2h/eta)` and `mu_hat = (1/n)(20/19)^k M^{-1} T`. Under
+`(FP)`, with probability `>= 1 - eta`, simultaneously for every
+component,
 
 ```
-|theta_hat_G - theta_G| <= E_seed := (1/(1-rho)) 57^2 h (20/19)^k
-                                    sqrt(Lambda/(2n)).
+|mu_hat_G - mu_G| <= E_seed := (1/(1-rho)) 57^2 h (20/19)^k
+                               sqrt(Lambda/(2n)).
 ```
 
-Consequently the following `(I_7)` holds (with `t_P`, `t_T`, `Delta` as in
-Sec. 1.2, `eta = eps = 2^{-u}/4`):
+Consequently, under `(FP)`, the following `(I_7)` holds (with `t_P`,
+`t_T`, `Delta` as in Sec. 1.2, `eta = eps = 2^{-u}/4`):
 
 ```
 (I_7_pair)   E_seed + (M_G/h) t_P     <= Delta,
 (I_7_triple) E_seed + (M_G/h) 3 t_T   <= Delta,
 ```
 
-at `n >= 2 * 57^4 h^4 Bcap_eff^2 Lambda (20/19)^{2k}/(1-rho)^2`, which is
-`h^{6+o(1)} Lambda` reads (at `L = 400, h = 1200, Bcap = h`, `k = 52`:
-`n >= 2.5 x 10^31 Lambda`). The estimator is `O(nL)` word-RAM with
-`O(L)`-bit rationals, uses neither `h` nor `B`, and `(I_7)` implies exact
-`(m, h)` and weights by sup3 Lemma 6.5 exactly as `(I_6)` does.
+at every `n` with
+
+```
+n >= 8 * 57^4 h^4 Bcap_eff^2 Lambda (20/19)^{2k}/(1-rho)^2
+n >= (16200/49) ln(8hL/eps) h^2 Bcap_eff^2.
+```
+
+Under `(FP)` the within-component weights are known, so
+`theta_hat_w = pi_w mu_hat_G`; `(I_7)` is a **stronger sufficient
+condition** for the same rounding step as `(I_6)` (Remark 3.3), not a new
+interface, and it implies exact `(m, h)` and weights by sup3 Lemma 6.5
+exactly as `(I_6)` does.
 
 *Proof.* `T_G/n` is an average of `n` independent indicators with mean
 `p_G <= 1`, so Hoeffding gives `P(|T_G/n - p_G| >= s) <= 2e^{-2ns^2}`;
@@ -328,22 +381,37 @@ with `s = sqrt(Lambda/(2n))` and the union bound over `r <= h` components
 this holds for all `G` with probability `>= 1 - 2h e^{-Lambda} = 1 - eta`.
 Since `M = D(I + D^{-1}E)` with `||D^{-1}E||_inf = rho`,
 `||M^{-1}||_inf <= ||D^{-1}||_inf/(1-rho)` and
-`||D^{-1}||_inf = max_G 1/M_GG <= 57^2 h` (as `M_GG >= theta_G/57^2` and
-`theta_G >= 1/h`). Multiplying gives the display. `[]`
+`||D^{-1}||_inf = max_G 1/M_GG <= 57^2 h` (as `M_GG >= 1/57^2`).
+Multiplying gives the first display. For the `n` thresholds:
+`E_seed <= Delta/2` is exactly the first inequality, squared; and with
+`p0 <= 1/2`, `n1 = n(1-p0) >= n/2`, `M_G <= h`,
+`Delta/2 = 1/(4hBcap_eff)`, one has
+`(M_G/h) t_P = (15/14) sqrt(M_G ln(4hL/eps)/(h n1)) <=
+(15/14) sqrt(ln(4hL/eps)/n1) <= (15/14) sqrt(2 ln(4hL/eps)/n) <= Delta/2`
+by the second inequality; the triple term gives
+`(M_G/h) 3 t_T <= 3(15/14) sqrt(2 ln(8hL/eps)/n) <= Delta/2` once
+`n >= (16200/49) ln(8hL/eps) h^2 Bcap_eff^2`, which dominates the pair
+threshold `(1800/49) ln(4hL/eps) h^2 Bcap_eff^2`. `[]`
 
-**Remark 3.3 (the honest comparison).** `(I_7)` is strictly weaker than
-`(I_6)`: at `theta_G = 1/h`, `E_seed/E_mass = (57^2/2) h^{3/2}
-(20/19)^k = h^{3/2+o(1)}`, and `n_seed/(c_B h^4 u/L) =
-h^{2+o(1)} L/u` times constants. Since the audited `N*` lower bound is
+**Remark 3.3 (the honest comparison; repaired).** `(I_7)` is not a
+weaker interface than `(I_6)`: since `E_seed >= E_mass`, `(I_7)` implies
+`(I_6)` at any `n` where it holds, so it is a stronger sufficient
+condition; the resulting guarantee is weaker because it is met at a much
+larger `n`. At `theta_G = 1/h`, `E_seed/E_mass = (57^2/(2(1-rho)))
+h^{3/2} (20/19)^k = h^{1.67+o(1)}` at `L = 400` (not
+`h^{3/2+o(1)}`), and `n_seed/(c_B h^4 u/L) = h^{2+o(1)} L/u` times
+constants. Since the audited `N*` lower bound is
 only `c_B B^4 u/L` (`X5(2)`, audited) and `X5` item 5 (the uniform upper
 bound) is **open**, Theorem 3.2 does not imply `N_A <= C N*`; it would
-need `N* >= c h^{6+o(1)} Lambda`, which is not known. The route is in
+need `N* >= c n_seed`, which is not known. The route is in
 fact dominated by exact-read counting at the tested point: at
 `L = 400, h = 1200` the exact-read route of `r2-route2-506.md`
 (**UNAUDITED**, on `origin/research/506-s50-r2routefix-20261213`) needs
-`144 h^3 (20/19)^L = 2.0 x 10^20` reads for a `3/4` guarantee while
-`n_seed = 2.5 x 10^31 Lambda` (exact integer comparison in the verifier's
-Block E); the seed route wins only for much larger `L`. The
+`144 h^3 (20/19)^L = 2.03 x 10^20` reads for a `3/4` guarantee while
+`n_seed = 1.0 x 10^31 Lambda` at `k = 74` (`1.1 x 10^30` at `k = 52`,
+`u = 3`; the earlier printed `2.5 x 10^31` was wrong) -- exact integer
+comparisons in the verifier's Block E; the seed route wins only for much
+larger `L`. The
 structural reason is the dilemma recorded in Sec. 5: a statistic with a
 large diagonal (comparable to `1` per component) must effectively compute
 the near-neighbour counts, i.e. the assignment, and a single-block seed
@@ -353,6 +421,31 @@ The within-component proportions (`t_P`, `t_T`) are **not** made
 assignment-free by this construction; they are the existing sup3/sup5
 step on the assigned reads of `G`, and are displayed in `(I_7)` only to
 isolate what changed.
+
+### 3.4 Read count and time (repairs of 2f, 2g, 2h)
+
+**Read count: `h^{6+Theta(1)}`, not `h^{6+o(1)}`.** At `L = 400`,
+`k/ln h -> L/((56/57)(tau-4)) = 3.3101...`, hence
+`(20/19)^{2k} = h^{0.3395+o(1)}` and, even in the most favourable case
+`Bcap = h`, the first threshold is `h^{6.3396+o(1)} Lambda`. Moreover
+`Bcap` is not `h` at that `n`: at `n = h^6` it is about `1.07 x 10^4 > h`
+for `L = 400`, `h = 1200`, `u = 3` (exact fourth root in the verifier).
+In the uncapped regime, substituting `Bcap^4 = nL/(30000u)` into
+`n >= A h^4 Bcap^2` with `A = 8 * 57^4 Lambda (20/19)^{2k}/(1-rho)^2`
+gives `n >= A^2 h^8 L/(30000u)`; once the cap binds
+(`Bcap_eff = Kguard`) it gives `n >= A h^4 Kguard^2`. The exact
+self-consistent scale is **OPEN**.
+
+**Time: `O(nL + h log h)`, not `O(nL)` for all `n`.** The construction
+hashes `h` seed projections (`O(hk) = O(h log h)`) and extracts one seed
+per read (`O(nk) = O(n log h)`), so it uses `O(nL + h log h)` word
+operations. This is `O(nL)` at the deployment scale `n >> h`, but not at
+`n = 1` with `h` up to `Kguard = L 2^{ceil(L/25)} + L`. The arithmetic is
+over `O(L)`-bit rationals, not bounded words; sup5 Theorem 9.1 and sup6
+Sec. 3 record the bounded-word `O(nL)` claim for the mass stage as
+**OPEN**, and nothing here closes it. Hence the all-`n` worst-case
+`O(nL)` requirement of the scope lock is **not met** by this
+construction.
 
 ## 4. Short `k`-mer linear statistics are blind: an exact obstruction
 

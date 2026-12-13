@@ -312,13 +312,13 @@ distinguished = [P for P in ([0, L_EX - 1], [0, 1, L_EX - 1], [0, 200, L_EX - 1]
 check(len(distinguished) >= 1, "some full-span seed distinguishes the pair")
 
 # --------------------------------------------------------------------------
-# Block E: conditioning arithmetic for the full-span spaced seed.
+# Block E: conditioning arithmetic (repairs of 2b, 2c, 2f, 2g).
 # --------------------------------------------------------------------------
 
 # E[(1/57)^{d_P}] for a uniform P of size k is (1 - (k/L)(56/57))^d, exact for
 # small parameters by enumerating subsets.
 L_t, k_t = 6, 2
-for d in range(0, 4):
+for d in range(0, 5):
     tot = Fr(0)
     cnt = 0
     for P in itertools.combinations(range(L_t), k_t):
@@ -334,38 +334,129 @@ for d in range(0, 4):
 # concrete parameters: L = 400, h = 1200, tau = 127, rho target 1/4.
 L_c, h_c = 400, 1200
 tau_c = 8 * L_c // 25 - 1            # 8L/25 - 1 is an integer at L = 400
-exp_c = tau_c - 4                    # ceil(tau - 4)
 target = Fr(1, 4)
-k_c = 0
-while 57 ** 2 * h_c * (1 - Fr(k_c, L_c) * Fr(56, 57)) ** exp_c > target:
-    k_c += 1
-check(k_c < L_c, "chosen seed size below L")
-check(57 ** 2 * h_c * (1 - Fr(k_c, L_c) * Fr(56, 57)) ** exp_c <= target,
-      "rho <= 1/4 for the chosen k")
-# k is O(log h): compare with 4 ln h
-check(k_c <= 4 * ln_bounds(Fr(h_c))[1] + 30, "seed size is O(log h)")
-# the accuracy scale: n >= 2 * 57^4 h^4 B^2 Lambda (20/19)^{2k}/(1-rho)^2,
-# rho = 1/4, at B = h
-Lambda_hi = ln_bounds(Fr(2 * h_c) / Fr(1, 8))[1]
-n_req = 2 * 57 ** 4 * h_c ** 6 * Lambda_hi * Fr(20, 19) ** (2 * k_c) / Fr(3, 4) ** 2
-p2 = 0
-while Fr(20, 19) ** (2 * k_c) > 2 ** p2:
-    p2 += 1
-check(n_req < h_c ** 6 * 2 ** 40, "n-scale is h^6 times a log-polynomial factor")
-# comparison with the X5(2) scale c_B B^4 u/L at B = h, u = 3: n_req exceeds it
+
+
+def least_k(coeff, exponent):
+    k = 0
+    while coeff * (1 - Fr(k, L_c) * Fr(56, 57)) ** exponent > target:
+        k += 1
+    return k, coeff * (1 - Fr(k, L_c) * Fr(56, 57)) ** exponent
+
+
+# repair of 2b: the -2 of the diameter costs another 57^2, so the coefficient
+# of the bound is 57^4 h, not 57^2 h.
+k_52, _ = least_k(57 ** 2 * h_c, tau_c - 4)
+k_74, v_74 = least_k(57 ** 4 * h_c, tau_c - 4)
+k_73, v_73 = least_k(57 ** 4 * h_c, tau_c - 2)
+check(k_52 == 52, "the old arithmetic (57^2, tau-4) really gives k = 52")
+check(k_74 == 74 and v_74 <= target, "k = 74 gives rho <= 1/4 (tau-4)")
+check(k_73 == 73 and v_73 <= target, "k = 73 gives rho <= 1/4 (tau-2)")
+check(57 ** 4 * h_c * (1 - Fr(52, L_c) * Fr(56, 57)) ** (tau_c - 4) > 100,
+      "at k = 52 the repaired bound is far above 1/4")
+check(k_74 <= 12 * ln_bounds(Fr(h_c))[1], "seed size is O(log h)")
+
+# repair of 2c: only the D-scaled condition number is at most 5/3
+rho = Fr(1, 4)
+check((1 + rho) / (1 - rho) <= Fr(5, 3), "kappa(D^{-1}M) <= 5/3")
+check(57 ** 2 * h_c * (1 + rho) / (1 - rho) > Fr(5, 3),
+      "the plain kappa(M) bound is much larger than 5/3")
+
+# repair of 2f: at the old threshold E_seed = Delta; a factor 4 is missing.
+# The identity is exact in Lambda, so any positive Lambda may be used.
+Lam = Fr(10)
+Bcap = h_c
+Delta = Fr(1, 2 * h_c * Bcap)
+
+
+def E_seed_sq(n, k):
+    return 57 ** 4 * h_c ** 2 * Fr(20, 19) ** (2 * k) * Lam / (2 * n * (1 - rho) ** 2)
+
+
+n_old = 2 * 57 ** 4 * h_c ** 4 * Bcap ** 2 * Lam * Fr(20, 19) ** (2 * k_74) / (1 - rho) ** 2
+check(E_seed_sq(n_old, k_74) == Delta ** 2, "at the old n, E_seed = Delta exactly")
+n_new = 8 * 57 ** 4 * h_c ** 4 * Bcap ** 2 * Lam * Fr(20, 19) ** (2 * k_74) / (1 - rho) ** 2
+check(E_seed_sq(n_new, k_74) == Delta ** 2 / 4, "at the repaired n, E_seed = Delta/2")
+eps = Fr(1, 32)
+ln8 = ln_bounds(Fr(8 * h_c * L_c) / eps)[1]
+n_prop = Fr(16200, 49) * ln8 * h_c ** 2 * Bcap ** 2
+check(n_new >= n_prop, "the triple proportion term is at most Delta/2 at the repaired n")
+
+# The concrete n with u = 3 (eps = 2^-3/4), k = 74.
+Lambda_hi = ln_bounds(Fr(2 * h_c) / eps)[1]
+n_req = 8 * 57 ** 4 * h_c ** 6 * Lambda_hi * Fr(20, 19) ** (2 * k_74) / (1 - rho) ** 2
+check(n_req >= n_prop, "proportion term at the concrete n")
+check(n_req > h_c ** 6 * 2 ** 40, "n_req exceeds h^6 2^40 (the exponent is not 6+o(1))")
+
+# repair of 2g: Bcap(n) is not h at the claimed n
+def iroot4(x):
+    r = 0
+    while (r + 1) ** 4 <= x:
+        r += 1
+    return r
+
+
+h_s, L_s, u_s = 1200, 400, 3
+n_s = h_s ** 6
+Bcap_at = iroot4(n_s * L_s // (30000 * u_s))
+check(n_s * L_s % (30000 * u_s) == 0, "the fourth power is exact")
+check(Bcap_at > h_s, "Bcap(h^6) > h")
+check((Bcap_at + 1) ** 4 > n_s * L_s // (30000 * u_s), "Bcap is the exact floor fourth root")
+lam_lo = ln_bounds(Fr(2 * h_s) / eps)[0]
+rhs = (8 * 57 ** 4 * h_s ** 4 * Bcap_at ** 2 * lam_lo * Fr(20, 19) ** (2 * k_74)
+       / (1 - rho) ** 2)
+check(rhs > n_s, "the repaired threshold at n = h^6 already exceeds n")
+
+# the exponent k/ln h is Theta(1) and (20/19)^{2k} is a positive power of h
+slopes = []
+for hh in (10 ** 6, 10 ** 9, 10 ** 12):
+    kk, _ = least_k(57 ** 4 * hh, tau_c - 4)
+    lo, hi = ln_bounds(Fr(hh))
+    ratio = Fr(kk) / hi
+    slopes.append(ratio)
+    check(Fr(3) < ratio < Fr(7), "k / ln h is Theta(1)")
+    check(20 ** (8 * kk) > 19 ** (8 * kk) * hh, "(20/19)^{2k} > h^{1/4}")
+check(slopes[0] > slopes[1] > slopes[2], "k / ln h decreases towards its positive limit")
+
+# the self-consistent scale in the uncapped regime is h^8 or larger
+A = 8 * 57 ** 4 * Lambda_hi * Fr(20, 19) ** (2 * k_74) / (1 - rho) ** 2
+n_self = A ** 2 * h_c ** 8 * L_c / (30000 * u_s)
+check(n_self > h_c ** 8, "the self-consistent uncapped scale exceeds h^8")
+
+# comparison with X5(2) and with exact-read counting at this point
 c_B = Fr(1, 52500)
-check(n_req > c_B * h_c ** 4 * 3 / L_c, "n_req exceeds the audited X5(2) scale")
-# dominated by the exact-read route 144 h^3 (20/19)^L at this point
 n_exact = 144 * h_c ** 3 * Fr(20, 19) ** L_c
+check(n_req > c_B * h_c ** 4 * 3 / L_c, "n_req exceeds the audited X5(2) scale")
 check(n_req > n_exact, "the seed route is dominated by exact-read counting here")
-# the ratio n_req/(c_B h^4 u/L) grows with h at fixed L
 h2 = 2 * h_c
-k2 = 0
-while 57 ** 2 * h2 * (1 - Fr(k2, L_c) * Fr(56, 57)) ** exp_c > target:
-    k2 += 1
-n_req2 = 2 * 57 ** 4 * h2 ** 6 * ln_bounds(Fr(2 * h2) / Fr(1, 8))[1] * Fr(20, 19) ** (2 * k2) / Fr(3, 4) ** 2
+k2, _ = least_k(57 ** 4 * h2, tau_c - 4)
+n_req2 = 8 * 57 ** 4 * h2 ** 6 * ln_bounds(Fr(2 * h2) / eps)[1] * Fr(20, 19) ** (2 * k2) / (1 - rho) ** 2
 check(n_req2 / (c_B * h2 ** 4 * 3 / L_c) > n_req / (c_B * h_c ** 4 * 3 / L_c),
       "the n_req/X5 ratio grows with h")
+
+# R-extra (not in the audit): the corrected matrix identity
+# E[T_G]/n = (19/20)^k (M mu)_G, and the failure of the old
+# unnormalised (M theta)_G.
+S_toy, L_toy = "AACGA", 3
+ms_t = multiset(S_toy, L_toy)
+theta_t = {w: Fr(c, len(S_toy)) for w, c in ms_t.items()}
+groups_t = [[w] for w in sorted(ms_t)]
+mu_t = {g[0]: sum(theta_t[w] for w in g) for g in groups_t}
+P_t = [0, 2]
+for g in groups_t:
+    rep = g[0]
+    Rtheta = sum(theta_t[w] * Fr(1, 57) ** sum(1 for p in P_t if rep[p] != w[p])
+                 for w in ms_t)
+    Mmu = sum((1 / mu_t[g2[0]])
+              * sum(theta_t[w] * Fr(1, 57) ** sum(1 for p in P_t if rep[p] != w[p])
+                    for w in g2) * mu_t[g2[0]]
+              for g2 in groups_t)
+    old = sum(mu_t[g2[0]]
+              * sum(theta_t[w] * Fr(1, 57) ** sum(1 for p in P_t if rep[p] != w[p])
+                    for w in g2)
+              for g2 in groups_t)
+    check(Mmu == Rtheta, "the corrected (M mu)_G equals (R theta)_G")
+    check(old != Rtheta, "the old unnormalised (M theta)_G is not (R theta)_G")
 
 # --------------------------------------------------------------------------
 # Block F: the k = L endpoint amplification is exponential.
