@@ -13,6 +13,16 @@ Lean, no manuscript change, no milestone completion.
 **`(SUP')` on all of `R2_open`, `(PSOUND)`, `X8'` and milestone 2 remain
 open.**
 
+**Later refutation (do not read this audit as final on the block
+assignment).** The independent R2 route audit
+[r2-route2-audit-506.md](r2-route2-audit-506.md) at `9584c38c` refuted the
+pigeonhole step of sup5 Lemma 5.2(1): the `D1+1` blocks overlap at
+position `D1`. Consequently `D_{jj} >= 1-p0` and `||A^{-1}||_inf <= 8/3`
+are false for the block assignment, and this audit's verdicts "Lemma 5.2
+Part 1 is correct" and "Lemma 6.2 correct" are **wrong** on that point.
+The rest of this audit's verdicts and its repairs R-1..R-19 stand; see the
+markings below.
+
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
 directive 2026-12-08; issue #506; milestone 2; exactly `epsilon = 1/20`;
@@ -44,7 +54,7 @@ explicitly unproved. The audit verdicts are `PASS`, `PASS with repairs`,
 |---|---|---|
 | 1 | sup5: setting, `R2_small` definition, equality with sup3's `R2_tri^m`, coverage bookkeeping | **PASS** |
 | 2 | sup5: imports and their audited scopes | **PASS with repairs** (R-17) |
-| 3 | sup5: assignment and tails (Lemmas 5.1-5.3), mass inversion (Lemmas 6.1-6.2), proportions (Lemma 7.1) | **PASS with repairs** (R-1, R-2, R-3) |
+| 3 | sup5: assignment and tails (Lemmas 5.1-5.3), mass inversion (Lemmas 6.1-6.2), proportions (Lemma 7.1) | **PASS with repairs** (R-1, R-2, R-3), **partly REFUTED later** by `r2-route2-audit-506.md` (`9584c38c`): the pigeonhole step of Lemma 5.2(1) is false, so `D_{jj} >= 1-p0` and the `8/3` bound are invalid (the R-1..R-3 repairs stand) |
 | 4 | sup5: accuracy inequality `(I_5)`, rounding and weights (Lemma 8.1, Theorem 8.2) | **PASS with repairs** (R-4, R-5, R-6) |
 | 5 | sup5: Theorem 9.1 and the `O(nL)` word-RAM claim | **PASS with repairs** (R-5, R-7) |
 | 6 | sup5: true status of `(DET)`, `(MAR)`, `(I)`, the guard and `R2_small`; dependence on uniformity | **PASS** |
@@ -132,8 +142,11 @@ factually wrong on the sup6 base.
 would give `d(w0,w0') <= 2D1 < tau`, contradicting the separation
 `>= tau` of distinct components.
 
-**Lemma 5.2 (correctness and the misassignment threshold).** Part 1 is
-correct. Part 2 is **not**: the triangle inequality gives
+**Lemma 5.2 (correctness and the misassignment threshold).** ~~Part 1 is
+correct.~~ **[REFUTED later by `r2-route2-audit-506.md` at `9584c38c`:
+the `D1+1` blocks overlap at `D1`, so one mismatch at `D1` defeats every
+block; the success bound is `(D1+1)(19/20)^{L-D1}`, not `1-p0`.]** Part 2
+is **not**: the triangle inequality gives
 
 ```
 d(w0(G),w0(G')) <= (s+2) + D1,   tau <= d(w0,w0'),
@@ -157,7 +170,9 @@ with the corrected `q`: exactly, `q <= p0`, `h q <= 2^{-L/20}` and
 `4 h q <= 1 - p0` hold at `L in {400, 401, 714, 715, 1000, 4000}` with
 `h = Kguard` (Block B). The sup5/sup6 verifiers check only the old `q`.
 
-**Lemma 6.1 (structure of `A`).** (1) is correct with the corrected `q`.
+**Lemma 6.1 (structure of `A`).** (1) is correct with the corrected `q`
+~~and `D_{jj} >= 1-p0`~~ **[the `D_{jj} >= 1-p0` part is REFUTED later,
+audit `9584c38c`: `D_{jj} <= a`]**.
 (2) claims `rho = h q/(1-p0) <= 1/4` from `h q <= 1/4` and
 `1-p0 >= 1/2`. Those give only `rho <= 1/2`; the bound `1/(1-p0) <= 2`
 multiplies, it does not divide. The true statement `rho <= 1/4` is
@@ -166,9 +181,11 @@ be proved, e.g. from `h q <= 2^{-L/20}` and `p0 <= 1 - 4*2^{-L/20}`.
 Repair R-2. The same step is in x8 Lemma 4.4(2) and sup6 Lemma 2.1.
 (3) then follows.
 
-**Lemma 6.2 (unbiased mass estimator).** Correct: `E[J/n] = A theta`,
+**Lemma 6.2 (unbiased mass estimator).** ~~Correct: `E[J/n] = A theta`,
 Hoeffding per coordinate, union over `r <= h`, multiply by
-`||A^{-1}||_inf <= 8/3`; the exponent choice gives exactly `eta`.
+`||A^{-1}||_inf <= 8/3`; the exponent choice gives exactly `eta`.~~
+**[The `8/3` bound is REFUTED later, `r2-route2-audit-506.md`
+`9584c38c`; unbiasedness stands, the error bound does not.]**
 
 **Lemma 7.1 (proportions).** The identity
 `theta_w = x_w theta_C` and the display `(*)` are correct. Two terms are
@@ -515,7 +532,9 @@ new goal. PASS.
   `p0 = 4.094... x 10^-15` (12.96 times the old `q`). All downstream
   inequalities still hold (`q <= p0`, `h q <= 2^{-L/20}`,
   `4h q <= 1-p0`; Block B). Fix sup4 Lemma 2.2's line
-  "`>= tau/2` (using `D1 <= tau/2`)" as well.
+  "`>= tau/2` (using `D1 <= tau/2`)" as well. **[The pigeonhole step of
+  Lemma 5.2(1) is separately REFUTED by `r2-route2-audit-506.md`
+  (`9584c38c`); this repair R-1 does not address it.]**
 * **R-2 (sup5 Lemma 6.1(2); sup6 Lemma 2.1; x8 Lemma 4.4(2)).**
   `h q <= 1/4` and `1-p0 >= 1/2` give `rho <= 1/2`, not `1/4`. Prove
   `4 h q <= 1-p0` (exact, from `h q <= 2^{-L/20}` and `p0 <= 1/4`), or
