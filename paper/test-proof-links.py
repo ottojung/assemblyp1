@@ -314,7 +314,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(first.returncode, 0, first.stderr)
         epoch = self.git("show", "-s", "--format=%ct", self.revision).strip()
         options = "-pdf -interaction=nonstopmode -halt-on-error main.tex"
-        tagged_build = f"{epoch}: {options} -g -silent\n"
+        tagged_build = f"{epoch}: {options} -norc -g -silent\n"
         self.assertEqual(pdf.read_text(), tagged_build)
         frozen = links.read_bytes()
         self.assertIn(rb"\AssemblyPaperTag}{paper-v1.0.0}", frozen)

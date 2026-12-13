@@ -99,8 +99,10 @@ workflow sets this variable for versioned tag builds. The tag must point to
 the commit being built, and the PDF build checks that the manuscript inputs
 match that commit before running LaTeX. A tagged build uses that commit's
 committer timestamp as SOURCE_DATE_EPOCH and forces latexmk to typeset the
-PDF again. With the same TeX environment it reproduces the published bytes
-even if the checkout already contains a draft build.
+PDF again. It skips automatically loaded latexmk configuration, so settings
+such as a local preview output directory cannot redirect the edition build.
+With the same TeX environment it reproduces the published bytes even if the
+checkout already contains a draft build.
 
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.
 arXiv handles the bibliography with Biber directly from references.bib;
@@ -132,7 +134,7 @@ pdf_sha=$(jq -er '.sha256 | strings' "$record")
 printf '%s  %s\n' "$zip_sha" assemblyp1-arxiv-source.zip | sha256sum -c -
 source_dir=$(mktemp -d)
 unzip -q assemblyp1-arxiv-source.zip -d "$source_dir"
-(cd "$source_dir" && SOURCE_DATE_EPOCH="$epoch" latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
+(cd "$source_dir" && SOURCE_DATE_EPOCH="$epoch" latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex)
 printf '%s  %s\n' "$pdf_sha" "$source_dir/main.pdf" | sha256sum -c -
 ~~~
 

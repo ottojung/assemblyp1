@@ -98,7 +98,7 @@ jobs:
           exit 1
 
       - name: Build white paper
-        run: bash ./paper/build.sh
+        run: bash ./paper/build.sh -norc
 
       - name: Verify the arXiv source reproduces the PDF in isolation
         shell: bash
@@ -110,7 +110,7 @@ jobs:
           set +u
           source "$GUIX_PROFILE/etc/profile"
           set -u
-          (cd "$extracted" && latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex)
+          (cd "$extracted" && latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex)
           cmp paper/lean-proof-links.tex "$extracted/lean-proof-links.tex"
           cmp paper/main.pdf "$extracted/main.pdf"
           # The Guix profile supplies the Poppler tools for PDF verification.
