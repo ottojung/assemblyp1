@@ -1,7 +1,9 @@
 # Psi_Z noncentrality without spread at 5% noise: an exact identical-9-spectrum counterexample at L = 10, general identical-read-law pairs, and the fibre-gate obstruction (#506, milestone 2, leaf O7)
 
 Status: **research note, no Lean, no milestone completion, not independently
-audited.** Session 50, 2026-12-13, branch
+audited** (audit repairs R-1..R-4 of
+[psound-noncentral-audit-506.md](psound-noncentral-audit-506.md) applied).
+Session 50, 2026-12-13, branch
 `research/506-s50-psound4-20261213`, based on `origin/optimal-noisy` at
 `a7cd43ee`. It continues leaf O7 of
 [m2-gap-map-506.md](m2-gap-map-506.md) §O7 after the cross-length note
