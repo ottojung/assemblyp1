@@ -8,23 +8,30 @@ finite claims of the note:
   [A] constants and gates of the order-15 inversion branch (exact rationals,
       rigorous rational bracket for ln 2 from the atanh series);
   [B] the repeated-k-mer structural lemma, exhaustively on small alphabets;
-  [C] the explicit witness of the level-free home class H_inv inside
-      {k* >= 14} cap RES \\ H_R1 (at L = 54, where every RES component is
-      either empty or a count class);
+  [C] the explicit witness in H_inv cap {k* >= 14} cap (H_10 \\ H_R1) at
+      L = 54, its k* = 14, its R1 failure, and the A_dag defining property
+      (a 9-mer occurring exactly once with anchor weight < 1/20) that withdraws it from RES;
+      the L < 100/1600/2000/400 comparisons are scope facts, not
+      derivations of RES membership;
   [D] the four-marker obstruction family at L = 11*182: primitivity,
       non-rotation, k* >= 14, R1 failure, 9-mer counts, exact period defects,
-      equal ordered lag profiles at every lag and equal k-mer spectra for
-      every k <= 182;
+      equal cyclic ordered pair profiles at every lag and equal k-mer
+      spectra for every k <= 182;
   [E] the level-14 bound-level overlap B_14 > p_15 (an independent exact
       recomputation of the finite arithmetic quoted by x10-r11-506.md);
   [F] the reconstruction principle of the inversion branch, exhaustively on
       small binary words: a forced successor map that is one cycle returns
-      the word up to rotation.
+      the word up to rotation;
+  [G] the repaired claims: H_inv = {15-windows distinct} = {k* <= 15}
+      exhaustively on primitive binary words of length 15 and 16, the
+      Lemma 3.3 counterexamples (unique perfect matching with a row having
+      two positive entries), the two pair-count notions, and
+      Proposition 5.6 on explicit run lengths.
 """
 
 from collections import Counter
 from fractions import Fraction
-from itertools import product
+from itertools import permutations, product
 import sys
 
 CHECKS = 0
@@ -81,8 +88,8 @@ def kstar(w):
     return L
 
 
-def pair_profile(w):
-    """Ordered pair counts M_d(a,b) for every lag d."""
+def pair_profile_cyclic(w):
+    """Cyclic whole-word ordered pair counts M_d^cyc(a,b) for every lag d."""
     L = len(w)
     ww = w + w
     out = []
@@ -92,6 +99,48 @@ def pair_profile(w):
             M[(ww[i], ww[i + d])] += 1
         out.append(M)
     return out
+
+
+def pair_profile_read(w):
+    """Definition L1 read lag profile M_d^read(a,b) on the linear word w."""
+    L = len(w)
+    out = []
+    for d in range(L):
+        M = Counter()
+        for j in range(L - d):
+            M[(w[j], w[j + d])] += 1
+        out.append(M)
+    return out
+
+
+def transpose_profile(profile):
+    return [Counter({(b, a): m for (a, b), m in M.items()}) for M in profile]
+
+
+def hamming(a, b):
+    return sum(x != y for x, y in zip(a, b))
+
+
+def anchor_weight(w, a):
+    """W(a) = sum over the L windows w_j != a of 60^{-d(w_j, a)} (exact)."""
+    L = len(w)
+    ww = w + w
+    total = Fraction(0)
+    for j in range(L):
+        wj = ww[j:j + len(a)]
+        if wj != a:
+            total += Fraction(1, 60 ** hamming(wj, a))
+    return total
+
+
+def perfect_matchings(support):
+    """Number of perfect matchings of a square 0/1 support matrix."""
+    n = len(support)
+    count = 0
+    for perm in permutations(range(n)):
+        if all(support[i][perm[i]] for i in range(n)):
+            count += 1
+    return count
 
 
 def ln2_bracket(nterms=18):
@@ -140,8 +189,8 @@ def block_A():
     ok(22 <= 7 * 3 + 8 * 2, "u+22 <= 8(u+lnL) at u=3, lnL>=2")
     ok(72000 * 10 ** 8 <= 10 ** 18, "72000*10^8 <= 10^18")
     ok(10 <= 2 * 2 * (3 + 2), "10 <= L^2(u+lnL) at L=2,u=3,lnL>=2")
-    ok(10 ** 11 <= 10 ** 18 * 10 ** -8 * 4 * 5,
-       "10^11/L <= 10^18 N* (exact at the worst L=2, u=3, lnL>=2)")
+    ok(10 ** 11 * 10 ** 8 <= 10 ** 18 * 4 * 5,
+       "10^11/L <= 10^18 N* (exact integer form at the worst L=2, u=3)")
 
 
 # ------------------------------------------------------------------- block B
@@ -190,13 +239,13 @@ def block_B():
 S54 = "AGCCCTCTAAGAGTTGGTGCGAAGAGTTGGTGTAAGAGTTGGTGCTGCCCGTTC"
 
 
-def forced_successors(w, k):
+def forced_successors(w, k, letters=LETTERS):
     """Return (forced, succ, cycle_edges) for the k/(k+1) successor map."""
     Dk = kmers(w, k)
     Dk1 = kmers(w, k + 1)
     succ = {}
     for e in Dk:
-        zs = [z for z in LETTERS if Dk1.get(e + z, 0) > 0]
+        zs = [z for z in letters if Dk1.get(e + z, 0) > 0]
         if len(zs) != 1:
             return False, None, None
         succ[e] = e[1:] + zs[0]
@@ -222,15 +271,32 @@ def block_C():
     ok(all(v not in (1, 2, 3) for v in cnt.values()), "no letter count 1,2,3")
     ok(max(kmers(w, 13).values()) >= 2, "witness has a repeated 13-mer (k* >= 14)")
     ok(kstar(w) >= 14, "k* >= 14")
+    ok(kstar(w) == 14, "witness k* = 14 exactly")
+    ok(kstar(w) <= 15, "witness in the level-15 class H_inv")
     ok(nonloop_out_max(w) >= 2, "witness not R1 (non-loop out-multiplicity >= 2)")
-    ok(L < 100, "H_V empty at L = 54")
-    ok(L < 1600, "H_ACAG^bal empty at L = 54")
-    ok(L < 2000, "NP1-home empty at L = 54")
-    ok(L < 400, "A_dag empty at L = 54")
+    ok(nonloop_out_max(w) == 3, "witness non-loop out-multiplicity is exactly 3")
+    # Scope facts only: these classes are not defined at L = 54.  In
+    # particular L < 400 is NOT a derivation that the witness lies in RES.
+    ok(L < 100, "scope fact: H_V is defined at L >= 100 (not a derivation)")
+    ok(L < 1600,
+       "scope fact: H_ACAG^bal is outside its stated scope (not a derivation)")
+    ok(L < 2000, "scope fact: NP1-home is defined at L >= 2000 (not a derivation)")
+    ok(L < 400,
+       "scope fact: RES, R_{>=14}, A_dag need L >= 400 (not a derivation)")
     forced, succ, cyc = forced_successors(w, 15)
     ok(forced, "witness D_15 forces the successor map")
     g = "".join(e[0] for e in cyc)
     ok(rotations_equal(g, w), "forced reconstruction is a rotation of the witness")
+    # A_dag's defining property: if A_dag is extended to L = 54 by its
+    # definition, the witness is admitted, so it is NOT in RES.
+    k9 = kmers(w, 9)
+    uniq = [c for c, m in k9.items() if m == 1]
+    ok(len(uniq) > 0, "witness has unique 9-mers")
+    minW = min(anchor_weight(w, a) for a in uniq)
+    ok(minW == Fraction(198254011, 2519424000000000),
+       "witness minimum anchor weight is 198254011/2519424000000000")
+    ok(minW < Fraction(1, 20),
+       "witness satisfies A_dag's defining property (W < 1/20), so not in RES")
 
 
 # ------------------------------------------------------------------- block D
@@ -284,7 +350,8 @@ def block_D():
             ok(period_defect(S, p) >= 2, f"period defect >= 2 for p = {p}")
             ok(period_defect(T, p) >= 2, f"period defect >= 2 for reverse, p = {p}")
     # equal ordered lag profiles at every lag
-    ok(pair_profile(S) == pair_profile(T), "ordered pair profiles equal at all lags")
+    ok(pair_profile_cyclic(S) == pair_profile_cyclic(T),
+       "cyclic ordered pair profiles equal at all lags")
     # equal k-mer spectra for every k <= min gap = 182
     for k in range(1, M_MARK + 1):
         ok(kmers(S, k) == kmers(T, k), f"k-mer spectra equal at k = {k}")
@@ -315,19 +382,102 @@ def block_F():
                        f"forced reconstruction correct L={L} k={k}")
 
 
+# ------------------------------------------------------------------- block G
+def kstar_bounded(w, bound):
+    """min{k <= bound : the L cyclic k-windows are distinct}, or bound+1."""
+    L = len(w)
+    for k in range(1, bound + 1):
+        if len(set((w + w)[i:i + k] for i in range(L))) == L:
+            return k
+    return bound + 1
+
+
+def block_G():
+    # H_inv = {15-windows distinct} = {k* <= 15}, exhaustive binary L = 15,16.
+    for L in (15, 16):
+        for t in product("AC", repeat=L):
+            w = "".join(t)
+            if not primitive(w):
+                continue
+            forced, _, _ = forced_successors(w, 15, letters="AC")
+            distinct = len(kmers(w, 15)) == L
+            ok(forced == distinct,
+               f"H_inv = distinct 15-windows at L={L} w={w}")
+            ok(distinct == (kstar_bounded(w, 15) <= 15),
+               f"distinct 15-windows = k* <= 15 at L={L} w={w}")
+
+    # Lemma 3.3: the converse "unique matching => one positive entry per row"
+    # is false.  Abstract 2x2 counterexample with a unique perfect matching.
+    support = [[1, 1], [1, 0]]
+    rows = [sum(r) for r in support]
+    cols = [sum(support[i][j] for i in range(2)) for j in range(2)]
+    ok(rows == [2, 1] and cols == [2, 1],
+       "Lemma 3.3 counterexample margins (2,1),(2,1)")
+    ok(perfect_matchings(support) == 1,
+       "Lemma 3.3 counterexample has a unique perfect matching")
+    ok(rows[0] == 2, "Lemma 3.3 counterexample row 0 has two positive entries")
+
+    # ... and the A^13 margins at the marker word (rows A^14, C A^13;
+    # columns A^14, A^13 C): [[1942,4],[4,0]].
+    S = marker_word()
+    c15 = kmers(S, 15)
+    full = [[c15.get(x + "A" * 13 + z, 0) for z in LETTERS] for x in LETTERS]
+    ok(full[0][:2] == [1942, 4] and full[1][:2] == [4, 0],
+       "A^13 pairing margins are [[1942,4],[4,0]]")
+    ok(all(full[i][j] == 0 for i in range(4) for j in range(4)
+           if i >= 2 or j >= 2), "A^13 margins vanish outside rows/cols A^14, A^13C")
+    margin = [r[:2] for r in full[:2]]
+    ok([sum(r) for r in margin] == [1946, 4], "A^13 row margins (1946,4)")
+    ok([sum(margin[i][j] for i in range(2)) for j in range(2)] == [1946, 4],
+       "A^13 column margins (1946,4)")
+    ok(perfect_matchings([[1 if margin[i][j] else 0 for j in range(2)]
+                          for i in range(2)]) == 1,
+       "A^13 margin support has a unique perfect matching")
+    ok(margin[0][0] > 0 and margin[0][1] > 0,
+       "A^13 row A^14 has two positive entries")
+
+    # The two pair-count notions are distinct objects: at d = 1 the cyclic
+    # profile has L pairs, the read profile L-1.
+    w = "AAC"
+    cyc, rd = pair_profile_cyclic(w), pair_profile_read(w)
+    ok(sum(cyc[1].values()) == 3 and sum(rd[1].values()) == 2,
+       "cyclic and read lag profiles are different objects")
+    ok(transpose_profile(rd) == pair_profile_read(w[::-1]),
+       "read lag profile of the reverse is the transpose")
+    ok(transpose_profile(cyc) == pair_profile_cyclic(w[::-1]),
+       "cyclic profile of the reverse is the transpose")
+
+    # Proposition 5.6: equal runs are imprimitive; explicit runs work.
+    K = 14
+    ok(not primitive("A" * K + "C" * K + "A" * K + "C" * K),
+       "Prop 5.6: equal runs give an imprimitive word")
+    x, y, z, ww = K, K, K + 1, K + 2
+    S1 = "A" * x + "C" * y + "A" * z + "C" * ww
+    S2 = "A" * x + "C" * ww + "A" * z + "C" * y
+    ok(S1 != S2, "Prop 5.6: explicit run-swap pair is a genuine pair")
+    ok(primitive(S1) and primitive(S2),
+       "Prop 5.6: explicit pair primitive (in H_10)")
+    ok(max(kmers(S1, 13).values()) >= 2 and max(kmers(S2, 13).values()) >= 2,
+       "Prop 5.6: explicit pair has repeated 13-mers (k* >= 14)")
+    for k in range(1, K + 1):
+        ok(kmers(S1, k) == kmers(S2, k), f"Prop 5.6: spectra equal at k = {k}")
+
+
 def main():
     block_A()
     print(f"[ok] [A] constants and gates")
     block_B()
     print(f"[ok] [B] structural lemma (exhaustive small alphabets)")
     block_C()
-    print(f"[ok] [C] H_inv witness in the target class")
+    print(f"[ok] [C] H_inv witness (RES membership withdrawn)")
     block_D()
     print(f"[ok] [D] four-marker obstruction family")
     block_E()
     print(f"[ok] [E] level-14 bound overlap")
     block_F()
     print(f"[ok] [F] forced reconstruction principle (exhaustive binary)")
+    block_G()
+    print(f"[ok] [G] repaired claims (H_inv level, pairing, run-swap)")
     print(f"OK: all x10-k14 checks passed ({CHECKS} checks)")
 
 
