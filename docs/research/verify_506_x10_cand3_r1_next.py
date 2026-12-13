@@ -131,6 +131,13 @@ for L in (10000, 20000):
     ok(pk == [9], f"[C] L={L}: Pk = {{9}}")
     ok(cset_invariant_shifts(cpos, L) == [],
        f"[C] L={L}: no nontrivial shift preserves C-set (primitive A-else)")
+    # R-B1: the mirror truth S' = (9,c0,3000) has the different C-set
+    # {0, 9, L-3000}; check it too.
+    cpos_m = [0, 9, L - 3000]
+    pk_m = sorted(d for d in directed_distances(cpos_m, L) if d <= B0)
+    ok(pk_m == [9], f"[C] L={L}: mirror Pk = {{9}}")
+    ok(cset_invariant_shifts(cpos_m, L) == [],
+       f"[C] L={L}: no nontrivial shift preserves mirror C-set")
     # subfamily lags 4000..4009 (M'=10, K=1 instance) in A_9, != a0, c0
     sub = list(range(4000, 4010))
     ok(all(a != L - 9 and a != 3000 and a != c0 for a in sub),

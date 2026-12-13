@@ -198,8 +198,9 @@ with `common = L y0^3 + 9 y0^2 d0`
 `|E[F_a] - E[F_{a*}]| <= 3038/3375 < 1`, and `E[F_a] >= L y0^3 =
 L/216000` (all terms in Lemma 4.1 are nonnegative). Truths `S, S'`
 are primitive `A`-else: their gaps `9, 3000, c0` are pairwise distinct
-(`L > 6009`), and no nontrivial shift preserves the `C`-set
-`{0,9,3009}` (checked at the finite instances, verifier [C]; in
+(`L > 6009`), and no nontrivial shift preserves
+either mirror C-set (`{0,9,3009}` for `S`, `{0,9,L-3000}` for `S'`)
+(checked at the finite instances, verifier [C]; in
 general a period of an `A`-else word preserves its `C`-set, and a
 shift preserving a 3-set with distinct gaps must be trivial by the
 orbit argument of imported Lemma 4.3, as in the audited R1 note
@@ -424,14 +425,14 @@ sum to `k=10` plus rational tail, Chernoff coefficient `3/20`,
 `14400*2001+1 <= 30000000`, `1/363+1/16 < 1/8`;
 [S] `91/256`, `19/32`, `165/256`, Markov coefficient identity
 `633600`, `275/384 < 7/8`; [C] finite instances at `L = 10000, 20000`:
-`R1` gap inequalities, `Pk = {9}`, `C`-set non-invariance (hence
-primitivity for these `A`-else words), subfamily lags in `A_9`
-distinct from spike/mirror with distinct offsets.
+`R1` gap inequalities, `Pk = {9}`, `C`-set non-invariance for both
+mirror C-sets (hence primitivity for these `A`-else words), subfamily
+lags in `A_9` distinct from spike/mirror with distinct offsets.
 
-Recorded output 2026-12-13 (49 checks, all passing):
+Recorded output 2026-12-13 (53 checks, all passing):
 
 ```
-OK: all x10-cand3-r1-next checks passed (49 checks)
+OK: all x10-cand3-r1-next checks passed (53 checks)
 ```
 
 ## 8. Ledger
@@ -476,7 +477,7 @@ OK: all x10-cand3-r1-next checks passed (49 checks)
   uniform-start oriented reads; `N*`, Definition P/V and the
   word-RAM model as imported/stated.
 - **Evidence.** Sections 2–5; verifier output in Section 7
-  (49 exact checks, integers/Fraction only);
+  (53 exact checks, integers/Fraction only);
   `scripts/check-research-docs.py` passes on this branch (recorded
   at commit time); `git merge-tree` against
   `origin/optimal-noisy` clean (recorded at commit time).
