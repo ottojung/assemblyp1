@@ -344,6 +344,17 @@ def block_b():
         check(4 * h * qp <= 1 - p0,
               "B: rho' = h q'/(1-p0) <= 1/4 at L=%d" % L)
     check(q_misassign(400) > q_note(400), "B: q' differs from q at L=400")
+    # REFUTED by the R2 route audit (9584c38c) after this audit: the D1+1
+    # blocks overlap at position D1, so D_jj >= 1-p0 and ||A^{-1}|| <= 8/3
+    # are false for the block assignment; what holds is A_GG <= a and
+    # ||A^{-1}|| >= 1/(a+hq).
+    L = 400
+    tau, D1 = tau_of(L), D1_of(L)
+    a = 3 * Fr((D1 + 1) * 19 ** (L - D1), 20 ** (L - D1))
+    p0 = p0_of(L)
+    hq = Fr(1, 2 ** (L // 20))
+    check(a < 1 - p0, "B: a < 1-p0 (the D_jj bound contradicts 1-p0)")
+    check((a + hq) * 10 ** 5 < 1, "B: 1/(a+hq) > 1e5")
 
 
 # --------------------------------------------------------------------------

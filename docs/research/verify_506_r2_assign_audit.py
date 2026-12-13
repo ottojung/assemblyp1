@@ -495,7 +495,8 @@ for Lc in range(400, 701):
 
 
 # --------------------------------------------------------------------------
-# [K] The mass factor at (400,480,3,1/8)
+# [K] The mass factor at (400,480,3,1/8): WITHDRAWN arithmetic
+# (r2-route2-audit-506.md 9584c38c: no anti-concentration)
 # --------------------------------------------------------------------------
 
 Lc, h = 400, 480
@@ -510,17 +511,23 @@ lam_hi = ln_hi(Fraction(2 * h, 1) / eta)
 delta = Fraction(1, 2 * h * h)
 mass_lo = Fraction(1, a) * sqrt_interval(lam_lo / (2 * n))[0]
 mass_hi = Fraction(1, a) * sqrt_interval(lam_hi / (2 * n))[1]
-check(mass_lo > 5315 * delta, "[K] mass factor > 5315")
-check(mass_hi < 5316 * delta, "[K] mass factor < 5316")
+# The arithmetic below is exact for the WITHDRAWN display only.
+check(mass_lo > 5315 * delta, "[K] withdrawn display arithmetic > 5315")
+check(mass_hi < 5316 * delta, "[K] withdrawn display arithmetic < 5316")
 check(mass_lo > Fraction(531524, 100) * delta and mass_hi < Fraction(531525, 100) * delta,
-      "[K] mass factor is 5315.24... Delta")
+      "[K] withdrawn display arithmetic is 5315.24... Delta")
 # with the component-size factor c_G <= 3 the factor is 5315.24/3 = 1771.7...
 mass3_lo = mass_lo / 3
 mass3_hi = mass_hi / 3
-check(mass3_hi < 1772 * delta, "[K] with c_G <= 3: factor < 1772")
-check(mass3_lo > 1771 * delta, "[K] with c_G <= 3: factor > 1771")
-check(mass3_hi > 1000 * delta, "[K] with c_G <= 3 the factor still exceeds 1000")
+check(mass3_hi < 1772 * delta, "[K] withdrawn: with c_G <= 3 factor < 1772")
+check(mass3_lo > 1771 * delta, "[K] withdrawn: with c_G <= 3 factor > 1771")
+check(mass3_hi > 1000 * delta, "[K] withdrawn: with c_G <= 3 factor exceeds 1000")
 check(not (mass3_lo > 5000 * delta), "[K] with c_G <= 3 the claimed > 5000 fails")
+# REFUTATION: the diagonal is <= a, so 1-p0 is not a lower bound, and the
+# operator-norm route does not give a 1-eta mass-error lower bound.
+hq = Fraction(1, 2 ** 20)
+check(3 * a < 1 - p0, "[K] 3a < 1-p0 (diagonal bounds conflict)")
+check(1 / (3 * a + hq) > 10 ** 3, "[K] 1/(a+hq) > 1e3 for c_G = 3")
 
 
 # --------------------------------------------------------------------------
