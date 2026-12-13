@@ -559,21 +559,26 @@ approximants. The general theorem is proved in [RationalBalancedDensity.lean](..
 **balanced_max_iff_empirical**, and
 **balanced_multinomial_attainment_iff_connected**.
 
-## CI-generated title-page source link
+## Verifying an exact paper revision
 
-\`paper/build.sh\` computes the exact checked-out
-commit via \`git rev-parse HEAD\` and generates
-\`paper/build-identity.tex\` on every build. The
-first page contains only a compact, clickable
-\`Source commit\` label at the bottom, pointing to
-\`https://github.com/ottojung/assemblyp1/commit/<SHA>\`.
-The previously visible version and long commit block
-is absent. The Documents CI workflow verifies the
-compiled PDF annotation against the exact Git commit
-used to build it through
-\`scripts/verify_paper_source_link.py\`.
-Neither the source SHA nor the release tag is
-hard-coded into the title-page link.
+The PDF title page displays the source revision date. Appendix C, under
+“Source files and proof checks,” gives the full Git commit URL, edition,
+Lean toolchain version, and Mathlib commit. Appendix B links each formal
+claim to its declaration at that commit.
+
+The [Documents workflow](../.github/workflows/documents.yml) generates
+`paper/lean-proof-links.tex` from the manuscript and Git revision. It
+rebuilds the PDF from the standalone LaTeX ZIP and compares the resulting
+bytes with the repository build. The [PDF checker](../paper/verify-proof-links.py)
+checks the visible metadata and the actual hyperlink annotations in the PDF.
+The [Lean CI workflow](../.github/workflows/ci.yml) separately checks each
+linked declaration's defining module and line against Lean's source metadata.
+
+The [paper build guide](../paper/README.md#arxiv-submission) describes how
+to reproduce a downloadable PDF and verify its checksum with the JSON
+build record. For the exact version of this proof index that accompanies
+a downloaded manuscript, open `docs/verification.md` at the commit shown
+in the PDF or the build record.
 
 
 ## Irrational optimum and non-attainment
