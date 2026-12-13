@@ -133,6 +133,16 @@ ok(65536 ** 4 == 2 ** 64 and 2 ** 64 <= 10 ** 20,
 ok(1646 <= 10 ** 18 and Fraction(1646, 10 ** 18) <= Fraction(1, 8),
    "[V] anchor-free ratio bound 1646/10^18 <= 1/8")
 ok(10 ** 24 >= 432000, "[V] anchor-free L0 dominates 432000 elementary term")
+ok(Fraction(200000, 44500) > 4 and Fraction(12, 5) ** 3 > 2,
+   "[V] exact-profile union exponent: 200000/44500 > 4 and (12/5)^3 > 2")
+ok(1775 ** 2 >= 3145728 and 28400 ** 2 <= 2 ** 30 and 2 ** 60 <= 10 ** 20,
+   "[V] SS-FFT thresholds: 1775^2 >= 3145728, 28400^2 <= 2^30, 2^60 <= 10^20")
+ok(432000 * 4096 == 1769472000,
+   "[V] anchor-free sigma threshold: 432000*4096 = 1769472000")
+ok(64 * 337500 * 1769472000 <= (2 * 10 ** 8) ** 2,
+   "[V] anchor-free Skellam delta^2/Lambda <= 1/64 at L >= 2*10^8")
+ok(Fraction(98, 135) - Fraction(3, 10) == Fraction(23, 54),
+   "[V] anchor-free G1 lower endpoint 98/135 - 3/10 = 23/54")
 
 # ---------------------------------------------------------------- [H]
 ok(31 ** 2 <= 4 * 12 * 22,
