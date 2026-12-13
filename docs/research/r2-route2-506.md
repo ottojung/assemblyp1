@@ -548,6 +548,37 @@ used here only at `L >= 400`.
 `1-eta` mass-error lower bound; `(DET)`, `(MAR)`, `(I_5)`
 uniformity; `(SUP')` on all of `R2_open`; `(PSOUND)`; `X8'`; milestone 2.
 
+## 8. Merged statements changed
+
+Every merged note that stated, used or cited the refuted sup5 block
+assignment, its `8/3` bound or the `6L+1` lemma was marked, not
+deleted, at `origin/optimal-noisy`; this section lists what changed and
+how. The markings cite [r2-route2-audit-506.md](r2-route2-audit-506.md)
+at `9584c38c`.
+
+| Note | Statement | Now |
+|---|---|---|
+| `r2-sup5-506.md` | Lemma 5.2(1): `s <= D3` implies `Y` is assigned to `G` by the `D1+1`-block pigeonhole | **REFUTED**: the blocks overlap at `D1`; holds only "if assigned, to `G`", with assignment probability `<= (D1+1)(19/20)^{L-D1}` |
+| `r2-sup5-506.md` | "a read from `G` is correctly assigned except with probability `p0`" | **REFUTED**: use `a_1 = (D1+1)(19/20)^{L-D1}`; `p0 < a_1` |
+| `r2-sup5-506.md` | Lemma 6.1(1): `D_{jj} >= 1-p0` | **REFUTED**: `D_{jj} <= a` (and `>= (19/20)^L`); `a < 1-p0` |
+| `r2-sup5-506.md` | Lemma 6.1(2): `rho <= 1/4` | **CONDITIONAL** on the refuted (1); `4hq <= 1-p0` is arithmetic |
+| `r2-sup5-506.md` | Lemma 6.1(3), Lemma 6.2, `E_mass`: `||A^{-1}|| <= 8/3`, `1-eta` mass error | **REFUTED as upper bounds**: `||A^{-1}|| >= 1/(a+hq) > 10^5`; variance lower bound; the `1-eta` error bound is **OPEN** |
+| `r2-sup5-506.md` | `(I_5)`, Lemma 8.1, Theorem 8.2, Theorem 9.1, Corollary 9.2 | **CONDITIONAL** on the withdrawn `E_mass`; the mass step is not proved |
+| `r2-sup6-506.md` | Sec. 2: `D_{jj} >= 1-p0`, column stochasticity `sum_j A_{ji} = 1`, `q = P(Bin >= ceil(tau/2))` | **REFUTED/FALSE**: `sum_j A_{ji} <= a+hq < 1`; corrected `q`; Lemma 2.1/2.2 and all `(I_6)` verdicts conditional |
+| `r2-sup56-audit-506.md` | "Lemma 5.2 Part 1 is correct"; "Lemma 6.2 correct" with `8/3` | **WRONG**: refuted later; the audit's other verdicts and R-1..R-19 stand |
+| `r2-sup4-506.md` | Lemma 2.2(1) and the `p0` assignment bound | **REFUTED** by the same counterexample (the note was unaudited) |
+| `r2-assign-506.md` | Corollary 3.3: `1/max(a,q)` and the factors `1771.74...`, `5315.24...` | **WITHDRAWN as not proved** (anti-concentration missing); `||A^{-1}|| >= 1/(a+hq)` |
+| `r2-assign-audit-506.md` | the `5315.24`/`1771.74` mass factors | **LATER WITHDRAWN** (recorded in place) |
+| `x8-route-506.md` | Lemma 4.4(1),(3),(4) for the block assignment: `D_{jj} >= 1-p0`, `8/3`, the error bound | **REFUTED**: `D_{jj} <= a`, `||A^{-1}|| >= 1/(a+hq)`; unbiasedness and `O(nL)` work stand |
+| `x8-route-audit-506.md` | Item 4: `8/3` PASS | **LATER REFUTED** (recorded in place) |
+
+`composition-506.md`, `composition2-*.md` and `composition3-*.md` do not
+cite sup5 and are unchanged (checked; the audit reaches the same
+conclusion for composition3). The imported `6L+1` lemma
+(`r2-nnsearch-506.md`, merged after the audit) is stated for `L >= 3`
+there and is false at `L = 2` (all `16` dinucleotides have diameter two,
+`16 > 13`); this note uses it only at `L >= 400`.
+
 ## Ledger
 
 * **Question.** At exactly `epsilon = 1/20` in the `R2` middle band,
