@@ -432,6 +432,8 @@ import AssemblyP1.ConditionalVsMLNsgAdapter271
 import AssemblyP1.W1W2SharedObservableSeparation
 import AssemblyP1.FiniteSideInformationDecoderEndpoint
 import AssemblyP1.FiniteSideInformationDecoderEndpointAudit
+import AssemblyP1.X10K14Inversion
+import AssemblyP1.X10K14Channel
 -- #217 finite-front integrations: same-length §6.2 tie uniqueness (#211); the
 -- general (non-spelled) §6.2 flow domain at o_min = 1 (#214) and the
 -- full-overlap disconnected flow optimum at o_min = L-1 (#214); the two
@@ -1482,6 +1484,19 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_statistic
 #print axioms AssemblyP1.Noisy5BLStatistic.card_QueryIdx_le
 #print axioms AssemblyP1.Noisy5BLStatistic.simultaneous_success_of_query_index
+
+#print axioms AssemblyP1.X10K14Inversion.hInv_imp_kStar_le
+#print axioms AssemblyP1.X10K14Inversion.d15_determines
+#print axioms AssemblyP1.X10K14Inversion.decode_correct
+#print axioms AssemblyP1.X10K14Inversion.hInv_ne_levelFifteen
+#print axioms AssemblyP1.X10K14Inversion.levelFifteen_not_hInv
+#print axioms AssemblyP1.X10K14Channel.tensorKR_mul_tensorMR
+#print axioms AssemblyP1.X10K14Channel.tensorMR_mul_tensorKR
+#print axioms AssemblyP1.X10K14Channel.applyMR_applyKR
+#print axioms AssemblyP1.X10K14Channel.applyKR_applyMR
+#print axioms AssemblyP1.X10K14Channel.expect_inverse_count
+#print axioms AssemblyP1.X10K14Channel.expect_raw_count
+#print axioms AssemblyP1.X10K14Channel.round_eq_of_abs_lt_half
 #print axioms AssemblyP1.Noisy5BLUniqueness.DcountW_shift
 #print axioms AssemblyP1.Noisy5BLUniqueness.profileEq_of_profileEq0
 #print axioms AssemblyP1.Noisy5BLUniqueness.uniqueProfile_of_le_nine
