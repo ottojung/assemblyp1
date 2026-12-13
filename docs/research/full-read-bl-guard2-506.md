@@ -1,6 +1,6 @@
 # The `B = L` length guard at the `N*` scale: no pairwise obstruction, the exact dominant-run information, and a partial guard (#506 milestone 2)
 
-Status: **research note, repaired after its independent audit at `11209b18`, re-audited at `b68bf2b`, repaired again, re-audited a second time at `50c1a65b`, and the soundness proof paragraph repaired again after that second re-audit** (audit note `full-read-bl-guard2-audit-506.md` on `origin/research/506-s49-g2audit-20261212`, findings F1-F9; re-audit note `full-read-bl-guard2-reaudit-506.md` on `origin/research/506-s49-g2reaudit-20261212`, F9 further and N1-N3; second re-audit note `full-read-bl-guard2-reaudit2-506.md` on `origin/research/506-s49-g2reaudit2-20261212` at `50c1a65b`, Section 2.3): new information theorem, exact finite read-law computations, one partial guard, and the open composite test. This second repair changed: Theorem A now hypothesises `q_S != q_T` (F9); the variance threshold is `tau_{n,u} = 6 L sqrt(0.05 L u/n)` and completeness is re-proved with an exponent scaling as `u` (N1); the soundness deviation is `(3077/45000)(L/h)` with the centring and `h`-monotonicity steps (N2/N3), and the displayed `tau'' >= L/28` is removed and refuted; the shipped verifier's block [F] checks the corrected constants. This third repair changed only the soundness proof paragraph (the correct `tau''/2` split, exponents `>= 4u/3` and `>= 8320u`, total failure `<= 2^-u`), the consequence prose repeating `q_S != q_T`, and the shipped verifier's corresponding checks/labels; no statement changed; the strong `(GUARD)` for all `h > L` is **OPEN**: the proof in [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) (audited, with repairs) rests on Lemma CV, which is refuted for this read model by the kernel-checked `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` (see [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); `X10'` still needs its decoder half. **Update 2026-12-13:** Lemma 3.1(1) below (the exact hypergeometric `Var(C_a)`) is **REFUTED** for the contiguous-window read model by `S = A^13 C^14`, `L = 18` (`Var(C_A) = 34/3`, not `14/9`); Lemma 3.1(4) (`Var(X_a) <= 0.27 L` for `h >= 2L`) is **REFUTED** by `S = A^18 C^18`, `h = 36 = 2L`, `L = 18` (`Var(X_A) = 130897/5400 > 243/50 = 0.27 L`). The variance inputs of Proposition 3.2's proof are affected, and its statement is not re-assessed here. Session 50, 2026-12-12, branch `research/506-s49-g2fix3-20261212`, based on `origin/research/506-s49-g2fix2-20261212` at `87f1363` (itself based on `origin/research/506-s49-g2fix-20261212` at `f040a20`, itself based on `origin/research/506-s49-guard2-20261212` at `2b72b616`, itself based on `origin/optimal-noisy` at `f5e762c6`). Exactly `epsilon = 1/20` symmetric substitution; no other noise rate is considered. No Lean, no manuscript or slide change, no merge, no GitHub post. It does **not** solve milestone 2, does not discharge `X10'`, and claims no general lower bound.
+Status: **research note, repaired after its independent audit at `11209b18`, re-audited at `b68bf2b`, repaired again, re-audited a second time at `50c1a65b`, and the soundness proof paragraph repaired again after that second re-audit** (audit note `full-read-bl-guard2-audit-506.md` on `origin/research/506-s49-g2audit-20261212`, findings F1-F9; re-audit note `full-read-bl-guard2-reaudit-506.md` on `origin/research/506-s49-g2reaudit-20261212`, F9 further and N1-N3; second re-audit note `full-read-bl-guard2-reaudit2-506.md` on `origin/research/506-s49-g2reaudit2-20261212` at `50c1a65b`, Section 2.3): new information theorem, exact finite read-law computations, one partial guard, and the open composite test. This second repair changed: Theorem A now hypothesises `q_S != q_T` (F9); the variance threshold is `tau_{n,u} = 6 L sqrt(0.05 L u/n)` and completeness is re-proved with an exponent scaling as `u` (N1); the soundness deviation is `(3077/45000)(L/h)` with the centring and `h`-monotonicity steps (N2/N3), and the displayed `tau'' >= L/28` is removed and refuted; the shipped verifier's block [F] checks the corrected constants. This third repair changed only the soundness proof paragraph (the correct `tau''/2` split, exponents `>= 4u/3` and `>= 8320u`, total failure `<= 2^-u`), the consequence prose repeating `q_S != q_T`, and the shipped verifier's corresponding checks/labels; no statement changed; the strong `(GUARD)` for all `h > L` is **OPEN**: the proof in [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) (audited, with repairs) rests on Lemma CV, which is refuted for this read model by the kernel-checked `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` (see [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) restores, for the modified test `Psi_U'`, only the `L < |S| < 2L` part of the strong guard (Theorem SG-2L), so `h = 2L`, `h > 2L` and everything needing all `|S| > L` remain open; `X10'` still needs its decoder half. **Update 2026-12-13:** Lemma 3.1(1) below (the exact hypergeometric `Var(C_a)`) is **REFUTED** for the contiguous-window read model by `S = A^13 C^14`, `L = 18` (`Var(C_A) = 34/3`, not `14/9`); Lemma 3.1(4) (`Var(X_a) <= 0.27 L` for `h >= 2L`) is **REFUTED** by `S = A^18 C^18`, `h = 36 = 2L`, `L = 18` (`Var(X_A) = 130897/5400 > 243/50 = 0.27 L`). The variance inputs of Proposition 3.2's proof are affected, and its statement is not re-assessed here. Session 50, 2026-12-12, branch `research/506-s49-g2fix3-20261212`, based on `origin/research/506-s49-g2fix2-20261212` at `87f1363` (itself based on `origin/research/506-s49-g2fix-20261212` at `f040a20`, itself based on `origin/research/506-s49-guard2-20261212` at `2b72b616`, itself based on `origin/optimal-noisy` at `f5e762c6`). Exactly `epsilon = 1/20` symmetric substitution; no other noise rate is considered. No Lean, no manuscript or slide change, no merge, no GitHub post. It does **not** solve milestone 2, does not discharge `X10'`, and claims no general lower bound.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506, milestone 2: exactly `eps = 1/20` symmetric substitution; primitive circular singleton own-length `L`-spectrum fibre truths of unknown length `h >= L >= 2`; branching allowed; `n` iid uniform-start oriented reads of common length `L`; the estimator gets neither `h` nor `B`; target `N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`; worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and output).
@@ -99,18 +99,21 @@ comparator knows `B` but not `h`.
   `tau(n,u) = 6 L sqrt(0.05 L u/n)` and `V_a(g)` the exact noisy variance
   under `g`) satisfies the `(GUARD)` completeness clause and the `(GUARD)`
   soundness clause for every truth with `|S| >= 2L`, in `O(nL)` work.
-- **`(GUARD)` for `L < |S| < 2L`: OPEN (Section 3.2).** The exact missing step
-  is stated. The known obstructions (fixed-order cyclic spectrum, linear
+- **`(GUARD)` for `L < |S| < 2L`: restored for the modified test `Psi_U'`** by
+  [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L (after its audit
+  repairs R-1..R-8). For the original `Psi_U` the exact missing step is stated in Section 3.2; `h = 2L` and
+  `h > 2L` remain open. The known obstructions (fixed-order cyclic spectrum, linear
   `k`-window law at `h = 2L`, exact-match, order-`L` law, fixed-span) are
   imported; by Theorem A no pairwise-statistical obstruction can exist
   for pairs with `q_S != q_T`.
 - **Composition (Section 5).** `U_aud'''` and `C = 2^4149` are unchanged.
-  Conditional on `(GUARD)` at constants `(C_G, C_0^g)`, tags 7, 8 and 11
-  become `(P-sound)` at the imported conditional constants
+  Conditional on `(GUARD)` at constants `(C_G, C_0^g)`, the `(L,2L)` part of tags 7, 8 and 11
+  becomes `(P-sound)` at the imported conditional constants
   `C_0 = 5 max(C_0^{slice}, C_0^g)`, where `C_0^{slice}` is `2.4 x 10^12`
   (tag 7), `max(c_8, 1.4 x 10^12)` (tag 8, `c_8 ~ 2.4 x 10^12`) or
   `3 x 10^13` (tag 11), each
-  keeping its `(P-complete)` home class; `X10'` still needs the union of the
+  keeping its `(P-complete)` home class; with the repaired Theorem SG-2L this is for `Psi_U'` on
+  `L < |S| < 2L` only, and `h = 2L`/`h > 2L` remain open. `X10'` still needs the union of the
   home classes to cover `R0`, so it is not discharged by the guard alone.
 
 ## 1. Setting
@@ -542,9 +545,9 @@ length-guard and anchor-soundness notes.
 
 | Tag | Branch | `(P-complete)` home class kept | `(P-sound)` after composing with `(GUARD)` |
 |---|---|---|---|
-| 7 | ACAG blocks | `H_ACAG^bal`, `L >= 1600`, `N_7 = 24000 L(u+ln L)`, `c_7 = 2.4 x 10^12` | full, at `C_0 = 5 max(2.4 x 10^12, C_0^g)` |
-| 8 | Euler (`R1`) | `R1`, `N_8 ~ 14000 L(u+2+ln L)`, `c_8 ~ 2.4 x 10^12`, `C_0^{slice} >= 1.4 x 10^12` | full, at `C_0 = 5 max(max(c_8, C_0^{slice}), C_0^g)` |
-| 11 | Anchor | `A_dag`, `N_10 = 14000 L(u+14)`, `c_10 = 3 x 10^13` | full, at `C_0 = 5 max(3 x 10^13, C_0^g)` |
+| 7 | ACAG blocks | `H_ACAG^bal`, `L >= 1600`, `N_7 = 24000 L(u+ln L)`, `c_7 = 2.4 x 10^12` | on `L < |S| < 2L`, at `C_0 = 5 max(2.4 x 10^12, C_0^g)` |
+| 8 | Euler (`R1`) | `R1`, `N_8 ~ 14000 L(u+2+ln L)`, `c_8 ~ 2.4 x 10^12`, `C_0^{slice} >= 1.4 x 10^12` | on `L < |S| < 2L`, at `C_0 = 5 max(max(c_8, C_0^{slice}), C_0^g)` |
+| 11 | Anchor | `A_dag`, `N_10 = 14000 L(u+14)`, `c_10 = 3 x 10^13` | on `L < |S| < 2L`, at `C_0 = 5 max(3 x 10^13, C_0^g)` |
 
 The factor `5` is the `u -> u+1` exponent shift via `X2'(c)`; the anchor row is
 [full-read-bl-anchor-soundness-506.md](full-read-bl-anchor-soundness-506.md)
@@ -554,7 +557,11 @@ dispatch table entry (`14000/10^{-8}`) of
 [shared-verify-composition-506.md](shared-verify-composition-506.md), and
 `c_8 ~ 2.4 x 10^12` is the Euler branch's scale constant: the earlier display
 `5 max(c_8, C_0^g)` used the scale constant alone and is conservative but not
-the exact source. Without `(GUARD)`, tags 7, 8 and 11 have their full `(P-sound)`
+the exact source. Since the merged strong guard is OPEN for `h = 2L` and
+`h > 2L` (Lemma CV refuted, [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)),
+these rows are now upgraded only on `L < |S| < 2L`, with `Psi_U'` in place of `Psi_U`
+([full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L); the
+`|S| > L` remainder stays open. Without `(GUARD)`, tags 7, 8 and 11 have their full `(P-sound)`
 **refuted** (imported: tags 11 and 8 in the anchor soundness note and its
 audit, tag 7 in [full-read-blocks-abstain-506.md](full-read-blocks-abstain-506.md)
 Theorem A, reconfirmed by the guard note's `L = 1600` witness).
