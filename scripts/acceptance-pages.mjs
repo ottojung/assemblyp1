@@ -3,7 +3,7 @@
 //
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
-//   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE] [--expected-site-checksums CHECKSUMS]
+//   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE] [--expected-site-checksums-file FILE]
 //   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/
 //
 // Without --url the script serves the built dist/ tree locally under the
@@ -62,9 +62,7 @@ const siteEntries = {
   'biologists/index.html': '/biologists/',
 }
 const deckAssetPath = /^(programmers|biologists)\/assets\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/
-const expectedSiteChecksums = args.includes('--expected-site-checksums')
-  ? parseSiteChecksums(argValue('--expected-site-checksums'))
-  : null
+const expectedSiteChecksums = readSiteChecksums()
 const deckTitles = {
   programmers: 'The Most Likely Genome - Slidev',
   biologists: 'How good can genome assembly be? - Slidev',
@@ -712,10 +710,25 @@ function parsePaperBuildRecord(data) {
   return record
 }
 
-function parseSiteChecksums(manifest) {
-  if (!paperOnly || !manifest) {
-    throw new Error('--expected-site-checksums requires --paper-only and sha256sum output')
+function readSiteChecksums() {
+  const inlineFlag = '--expected-site-checksums'
+  const fileFlag = '--expected-site-checksums-file'
+  if (args.includes(fileFlag)) {
+    const path = argValue(fileFlag)
+    if (!paperOnly || !path || path.startsWith('--') || args.includes(inlineFlag)) {
+      throw new Error(`${fileFlag} requires --paper-only and a manifest path, and cannot be combined with ${inlineFlag}`)
+    }
+    return parseSiteChecksums(readFileSync(path, 'utf8'))
   }
+  if (!args.includes(inlineFlag)) return null
+  const manifest = argValue(inlineFlag)
+  if (!paperOnly || !manifest) {
+    throw new Error(`${inlineFlag} requires --paper-only and sha256sum output`)
+  }
+  return parseSiteChecksums(manifest)
+}
+
+function parseSiteChecksums(manifest) {
   const checksums = new Map()
   const bundleTypes = new Set()
   for (const line of manifest.trim().split('\n')) {
