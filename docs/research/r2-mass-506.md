@@ -191,10 +191,12 @@ stochastic, so the total is `(K^{tensor k} N_k)(x)`. `[]`
 The verifier's Block B checks it by exact enumeration on a small word and
 its shift.
 
-**Lemma 2.3 (marginal tower; proved).** For `k <= k0 <= h`,
+**Lemma 2.3 (marginal tower; proved; repaired).** For `k <= k0 <= h`,
 `N_k = margin_k N_{k0}`, where `margin_k` sums a `k0`-mer over the
 `k0-k` extensions; explicitly `sum_{y contains x} N_{k0}(y) = (k0-k+1)
-N_k(x)` for each `x` and each fixed offset of `x` inside `y`. In
+N_k(x)` for each `x`, where the sum runs over all `k0`-windows containing
+`x` with **all** `k0-k+1` offsets of `x` inside `y` counted (at one fixed
+offset the sum is only `N_k(x)`). In
 particular `N_L = m` is exactly the window multiplicity vector, and every
 `k`-mer profile for `k < L` is a linear image of `m`.
 
@@ -205,13 +207,23 @@ particular `N_L = m` is exactly the window multiplicity vector, and every
 The verifier's Block B checks the identity exhaustively on a small word
 for all `k <= k0 <= h` (with overlapping-occurrence counting).
 
-**Lemma 2.4 (exact whitening; proved).** `Nhat_k = (1/n) sum_reads (K^{-1})^{tensor k} delta_{Y[j..j+k)}`
-is unbiased for `N_k` for every offset `j`, with covariance
-`(1/n)[(K^{-1})^{tensor k} diag(P_j) ((K^{-1})^{tensor k})^T - N_k N_k^T]`,
-`P_j` the law of Lemma 2.2.
+**Lemma 2.4 (exact whitening; proved; repaired).** Write
+`A = (K^{-1})^{tensor k}`, `P_j` for the law of Lemma 2.2, and
+`Nhat_k = (1/n) sum_reads A delta_{Y[j..j+k)}`. Then for every offset `j`
 
-*Proof.* Linearity of expectation and Lemma 2.2, since `K^{tensor k}` is
-invertible. `[]`
+```
+E[Nhat_k] = N_k/h,      (not N_k)
+Cov(Nhat_k) = (1/n)[ A diag(P_j) A^T - N_k N_k^T/h^2 ].
+```
+
+Consequently `h Nhat_k` is unbiased for `N_k`, with
+`Cov(h Nhat_k) = (1/n)[ h^2 A diag(P_j) A^T - N_k N_k^T ]`. Since the
+estimator is given neither `h` nor `B`, the computable statistic is
+unbiased only for `N_k/h`.
+
+*Proof.* `A P_j = (1/h) N_k`, because `P_j = (1/h) K^{tensor k} N_k`
+(Lemma 2.2) and `A K^{tensor k} = I`. Hence `E[Nhat_k] = A P_j = N_k/h`,
+and `Cov(Nhat_k) = (1/n)(A diag(P_j) A^T - (N_k/h)(N_k/h)^T)`. `[]`
 
 So the "exact inversion of the `1/20` channel" is possible at every `k`,
 but Lemma 2.1 shows the price: `(31/28)^k` in sup norm.

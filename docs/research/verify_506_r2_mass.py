@@ -196,19 +196,70 @@ for k in range(1, h_small):
     base = channel_vec(w_small, k)
     w_shift = w_small[1:] + w_small[:1]
     check(channel_vec(w_shift, k) == base, "position invariance of the k-mer law")
+def nk(w, k):
+    d = {}
+    for x in kmers(w, k):
+        d[x] = d.get(x, 0) + 1
+    return d
+
+
 for k in range(1, h_small):
     for k0 in range(k, h_small + 1):
-        Nk = {}
-        for x in kmers(w_small, k):
-            Nk[x] = Nk.get(x, 0) + 1
-        Nk0 = {}
-        for y in kmers(w_small, k0):
-            Nk0[y] = Nk0.get(y, 0) + 1
+        Nk = nk(w_small, k)
+        Nk0 = nk(w_small, k0)
         for x in Nk:
-            tot = 0
-            for y, c in Nk0.items():
-                tot += c * sum(1 for i in range(len(y) - len(x) + 1) if y[i:i + len(x)] == x)
-            check(tot == (k0 - k + 1) * Nk[x], "marginal tower N_k = margin_k N_k0")
+            tot = sum(c * sum(1 for i in range(len(y) - len(x) + 1) if y[i:i + len(x)] == x)
+                      for y, c in Nk0.items())
+            check(tot == (k0 - k + 1) * Nk[x], "marginal tower with all offsets counted")
+
+# wording repair (audit 1c): at ONE fixed offset the sum is N_k(x), not
+# (k0-k+1) N_k(x).
+_k, _k0, _x, _off = 1, 3, "A", 0
+Nk, Nk0 = nk(w_small, _k), nk(w_small, _k0)
+tot_fixed = sum(c for y, c in Nk0.items() if y[_off:_off + len(_x)] == _x)
+check(tot_fixed == Nk[_x], "fixed offset gives N_k(x)")
+check((_k0 - _k + 1) * Nk[_x] != Nk[_x], "and not (k0-k+1) N_k(x) when k0 > k")
+
+
+# Lemma 2.4 repair (audit 1d): E[Nhat_k] = N_k/h, not N_k, and the
+# covariance subtracts N_k N_k^T/h^2, not N_k N_k^T.
+def whitening_instance(w, k):
+    h = len(w)
+    P = {"".join(y): p for y, p in channel_vec(w, k).items()}  # law of Y[j..j+k), j = 0
+    N = nk(w, k)
+    keys = sorted(set(P) | set(N))
+    A = {}
+    for x in keys:
+        row = {}
+        for y in keys:
+            pr = Fr(1)
+            for a, b in zip(x, y):
+                pr *= Kinv[AL.index(a)][AL.index(b)]
+            if pr:
+                row[y] = pr
+        A[x] = row
+    mean = {x: sum(A[x].get(y, Fr(0)) * P.get(y, Fr(0)) for y in keys) for x in keys}
+    cov = {}
+    for x in keys:
+        for x2 in keys:
+            v = sum(A[x].get(y, Fr(0)) * P.get(y, Fr(0)) * A[x2].get(y, Fr(0)) for y in keys)
+            cov[(x, x2)] = v - mean[x] * mean[x2]
+    return h, N, P, mean, cov, A
+
+
+h_w, N_w, P_w, mean_w, cov_w, A_w = whitening_instance(w_small, 2)
+check(all(mean_w[x] == Fr(N_w.get(x, 0), h_w) for x in mean_w), "E[Nhat_k] = N_k / h")
+check(any(mean_w[x] != N_w.get(x, 0) for x in mean_w), "and the two differ when h > 1")
+for x in mean_w:
+    for x2 in mean_w:
+        v = sum(A_w[x].get(y, Fr(0)) * P_w.get(y, Fr(0)) * A_w[x2].get(y, Fr(0)) for y in P_w)
+        correct = v - Fr(N_w.get(x, 0) * N_w.get(x2, 0), h_w * h_w)
+        claimed = v - N_w.get(x, 0) * N_w.get(x2, 0)
+        check(cov_w[(x, x2)] == correct, "covariance subtracts N_k N_k^T / h^2")
+        if N_w.get(x, 0) and N_w.get(x2, 0):
+            check(claimed != correct, "the old -N_k N_k^T is not the covariance")
+# the h-scaled statistic is unbiased for N_k
+check(all(h_w * mean_w[x] == N_w.get(x, 0) for x in mean_w), "h Nhat_k is unbiased for N_k")
 
 # --------------------------------------------------------------------------
 # Block C: the explicit R2 pair.
