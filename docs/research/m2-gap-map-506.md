@@ -693,6 +693,35 @@ non-circuit-list statistics are outside it. `T_16 \ E_16`, `P \ E_16`,
 `U \ E_16` and the full `(P-sound)` for `B > L` remain open, so O4 stays
 **OPEN**.
 
+**Audited progress, not a closure (2026-12-13, `X10'` remainder order-16
+blindness).** The note [x10-pu-remainder-506.md](x10-pu-remainder-506.md)
+(branch `research/506-s50-x10pu-20261213` at `aaf90791`) is independently
+audited in
+[x10-pu-remainder-audit-506.md](x10-pu-remainder-audit-506.md): **PASS
+with repairs R-A1--R-A7** (applied on
+`research/506-s50-x10puaudit-20261213`; the repaired note is not
+re-audited). At `B = L` it proves:
+
+- Lemma 2.1 (blindness): if two truths of length `L` have equal order-`k`
+  spectra and distinct classes, then no exact-estimate branch (output a
+  function of `Dhat_k` and coins independent of the reads and truth) with
+  `Pr[Dhat_k != D_k] <= 2^-v` is `(P-complete)` on a home class
+  containing both, because `min Pr[correct] <= 1/2 + 2^-v`;
+- `D_16(S_0) = D_16(S_18)` literally, and `S_0`, `S_18` (the
+  `20`-periodic `A^19 C` with one reflected `C` defect) are distinct
+  rotation classes in `P \ E_16`, for every `L` a multiple of `20` with
+  `4000 <= L <= 4^9`;
+- `S_U`, `S_U'` (three isolated markers at `0,100,300` resp.
+  `0,100,500`) are distinct rotation classes in `U \ E_16` with equal
+  `D_16`, for every `L >= 2000`.
+
+So the exact order-`16` (and every lower order) spectrum family is not
+`(P-complete)` on `P \ E_16` or `U \ E_16` at any gate, and a decoder for
+either piece must use information beyond the order-16 spectrum. This is a
+method obstruction for one family, not a general lower bound, and it
+proves no decoder: neither piece gains a slice `(P-sound)`, so O4 stays
+**OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -742,6 +771,15 @@ obstruction is a `(P-complete)`-side statement for the method family
 `CL` on `T_16`, and no decoder (hence no `(P-sound)`) is proved for
 `T_16 \ E_16`, `P \ E_16` or `U \ E_16`. The pieces still without a slice
 `(P-sound)` are unchanged and O5 stays **OPEN**.
+
+**Audited progress, not a closure (2026-12-13, `X10'` remainder order-16
+blindness).** The audit
+[x10-pu-remainder-audit-506.md](x10-pu-remainder-audit-506.md) of
+[x10-pu-remainder-506.md](x10-pu-remainder-506.md) (PASS with repairs
+R-A1--R-A7) supplies no new slice `(P-sound)`: it shows that
+exact-estimate branches of order at most `16` cannot be
+`(P-complete)` on `P \ E_16` or `U \ E_16` either (see O4). The pieces
+without a slice `(P-sound)` are unchanged and O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
