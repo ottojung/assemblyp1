@@ -28,7 +28,7 @@ computations and proofs are kept distinct.
 | 1 | Lemma 4.1: rank `<= 3L`; explicit component `>= 3L+2` with same first-order stats | **PASS with repair** |
 | 2 | Lemma 4.2: exact bias `q(L)`; `h q <= 1/4`; failure claim | **PASS** |
 | 3 | Lemma 4.3: `theta_C = |G|/h` rescaling legitimate; grid recheck | **PASS with repair** |
-| 4 | Lemma 4.4: `A^{-1}` invertible, `||A^{-1}||_inf <= 8/3`; `O(nL)`; `C` independent | **PASS with repair** |
+| 4 | Lemma 4.4: `A^{-1}` invertible, `||A^{-1}||_inf <= 8/3`; `O(nL)`; `C` independent | **PASS with repair**, but **the `8/3` bound is later REFUTED** for the block assignment by `r2-route2-audit-506.md` (`9584c38c`); `O(nL)` and `C` independent stand |
 | 5 | `N*` bracket; no absolute-C impossibility; status labels; imports; reproduce verifier | **PASS** |
 
 No exact obstruction to the `#506` target is found by this audit; none is
@@ -235,6 +235,11 @@ Let `A_{j,i} = P(a read from component i is assigned to component j)`,
 4. `theta_hat = A^{-1} J/n` is unbiased for `theta`, and with probability
    `>= 1-eta`,
    `||theta_hat - theta||_inf <= (8/3) sqrt(ln(2h/eta)/(2n))`.
+
+**[Items 1 (the `D` bound), 3 and 4 are REFUTED by
+`r2-route2-audit-506.md` (`9584c38c`): the `D1+1` blocks overlap, so
+`D_{j,j} <= a` and `||A^{-1}|| >= 1/(a+hq)`. The checks below verify only
+the arithmetic of the refuted display.]**
 
 ### 4.2 Audit verification
 

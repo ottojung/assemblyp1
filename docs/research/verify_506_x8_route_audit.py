@@ -592,9 +592,10 @@ def inf_norm(A):
     return max(sum(abs(v) for v in row) for row in A)
 
 
-# Concrete 3x3 cross-assignment matrix (r = 3 components).
-# Diagonal: P(correct assignment) >= 1 - p0.  Off-diagonal: <= q.
-# Use p0 = p0(400), q = q_tail(400).
+# Concrete 3x3 cross-assignment matrix (r = 3 components) with the
+# REFUTED diagonal 1-p0.  The true block-assignment diagonal is <= a, and
+# a < 1-p0 (r2-route2-audit-506.md 9584c38c); the arithmetic below is kept
+# only to record what the refuted display would give.
 p0v = p0(400)
 qv = q_tail(400)
 d11 = 1 - p0v
@@ -606,27 +607,35 @@ A_concrete = [
     [qv, qv, d33],
 ]
 check(inf_norm(A_concrete) > 0, "concrete A nonzero")
-# A = D + O with D diagonal, D_jj >= 1-p0, O_ji <= q for i != j.
+# REFUTATION: the diagonal is at most a, and a < 1-p0.
+tau_400 = Fraction(8 * 400, 25) - 1
+D1_400 = int((tau_400 - 1) / 2)
+a1_400 = Fraction((D1_400 + 1) * 19 ** (400 - D1_400), 20 ** (400 - D1_400))
+a_400 = 3 * a1_400
+hq_400 = Fraction(1, 2 ** 20)
+check(a_400 < 1 - p0v, "a < 1-p0: the diagonal bound 1-p0 is refuted")
+check((a_400 + hq_400) * 10 ** 5 < 1, "1/(a+hq) > 1e5")
+# A = D + O with the REFUTED D_jj >= 1-p0, O_ji <= q for i != j.
 D_concrete = [[d11 if i == j else Fraction(0) for j in range(3)]
               for i in range(3)]
 O_concrete = [[A_concrete[i][j] - D_concrete[i][j] for j in range(3)]
               for i in range(3)]
 check(all(D_concrete[i][i] >= 1 - p0v for i in range(3)),
-      "D_jj >= 1 - p0")
+      "D_jj >= 1 - p0 is the REFUTED assumption (arithmetic only)")
 check(all(O_concrete[i][j] <= qv for i in range(3) for j in range(3) if i != j),
       "O_ji <= q for i != j")
-# rho = h q / (1-p0) <= 1/4 (from Lemma 4.2(3), h=480).
+# rho = h q / (1-p0) <= 1/4 is arithmetic, not a bound on the real A.
 h_concrete = 480
 rho_concrete = h_concrete * qv / (1 - p0v)
-check(rho_concrete <= Fraction(1, 4), "rho = h q/(1-p0) <= 1/4")
-# Invertibility and norm bound.
+check(rho_concrete <= Fraction(1, 4), "rho = h q/(1-p0) <= 1/4 (arithmetic)")
+# Invertibility and norm bound of the REFUTED concrete matrix.
 inv_norm_concrete = mat_inv_inf_norm(A_concrete)
 check(inv_norm_concrete is not None, "concrete A invertible")
 check(inv_norm_concrete <= Fraction(8, 3),
-      f"||A^-1||_inf = {inv_norm_concrete} <= 8/3")
+      f"||A^-1||_inf = {inv_norm_concrete} <= 8/3 for the REFUTED diagonal")
 # Bound via perturbation: ||D^-1|| * 1/(1-rho) <= 2 * 4/3 = 8/3.
 bound_pert = Fraction(1, 1) / (1 - p0v) * Fraction(1, 1) / (1 - rho_concrete)
-check(bound_pert <= Fraction(8, 3), "perturbation bound <= 8/3")
+check(bound_pert <= Fraction(8, 3), "perturbation arithmetic <= 8/3")
 
 # Unbiasedness: E[J/n] = A theta, so E[A^{-1} J/n] = theta.
 # Verify symbolically: A^{-1} (A theta) = theta.
