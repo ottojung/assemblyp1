@@ -538,6 +538,35 @@ certificate for a bounded branch is proved and the general-`u` tail is
 open. **O3 stays OPEN**; the exact remaining set is in the bounded note
 §0.5.
 
+**Progress, not a closure (2026-12-13, R1 fast/bounded audit packet).**
+The note [x10-r1-fast-506.md](x10-r1-fast-506.md), independently audited
+in [x10-r1-fast-audit-506.md](x10-r1-fast-audit-506.md) (PASS with repairs
+R-F1-R-F5; exact verifier
+[verify_506_x10_r1_fast_audit.py](verify_506_x10_r1_fast_audit.py), 32
+checks), proves for the `h = L` word family `R1` (`3C`, disjoint from
+`R1reg` above): Theorem LOC, a method-free obstruction — no
+`STAGE1-BLOCK(n1)` estimator with predetermined first-stage read count
+`n1 <= 2^-27 L ln L` and output confined to the first-stage block of an
+equal partition into classes of size `<= b` is `(P-complete)` on `R1`
+at the slice `B = L, u = 3` (success `<= 239/480` on some anchor-9
+truth, via Lemma KLREF `KL(q_S||P0) <= 2^21/L` + Fano); Theorem CHI,
+the candidate-conditioned certificate `CHI_u` (family gate deriving
+the anchor from the candidate + `Psi_long_{u+2}` + exact 9-mer
+spectrum agreement + absolute anchored-triple test, `O(nL)` worst
+case), `(P-sound)` at `2^203` (integer `u`; `2^206` for general
+`delta`) for all truths `|S| <= B` and all read-dependent wrong
+candidates, and complete on every `R1` truth at `h = L` (any small
+gap, no rigidity needed); and the conditional assembly ASM-COND,
+which under the open exact-`O(nL)` class-sum computation hypothesis
+removes the gratis anchor at `B = L, u = 3` (`C_s' = 4*10^7 b^2`,
+failure budget `20/256`) via imported peak localization, Lemma
+BSTAT-X (audited B-stat proof at general anchor), and the `CHI_5`
+wrap. The computation hypothesis remains open, as do the general-`u`
+tail of bounded `GROW`, every `B > L` completeness clause for bounded
+branches, `R0`/`N_rem` by any method, and `X9'` on `R1reg \ W_R1`
+(O3 proper). No leaf changes status. **O3 stays OPEN**; the exact
+remaining set is in the fast note §0.4.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
@@ -664,6 +693,35 @@ non-circuit-list statistics are outside it. `T_16 \ E_16`, `P \ E_16`,
 `U \ E_16` and the full `(P-sound)` for `B > L` remain open, so O4 stays
 **OPEN**.
 
+**Audited progress, not a closure (2026-12-13, `X10'` remainder order-16
+blindness).** The note [x10-pu-remainder-506.md](x10-pu-remainder-506.md)
+(branch `research/506-s50-x10pu-20261213` at `aaf90791`) is independently
+audited in
+[x10-pu-remainder-audit-506.md](x10-pu-remainder-audit-506.md): **PASS
+with repairs R-A1--R-A7** (applied on
+`research/506-s50-x10puaudit-20261213`; the repaired note is not
+re-audited). At `B = L` it proves:
+
+- Lemma 2.1 (blindness): if two truths of length `L` have equal order-`k`
+  spectra and distinct classes, then no exact-estimate branch (output a
+  function of `Dhat_k` and coins independent of the reads and truth) with
+  `Pr[Dhat_k != D_k] <= 2^-v` is `(P-complete)` on a home class
+  containing both, because `min Pr[correct] <= 1/2 + 2^-v`;
+- `D_16(S_0) = D_16(S_18)` literally, and `S_0`, `S_18` (the
+  `20`-periodic `A^19 C` with one reflected `C` defect) are distinct
+  rotation classes in `P \ E_16`, for every `L` a multiple of `20` with
+  `4000 <= L <= 4^9`;
+- `S_U`, `S_U'` (three isolated markers at `0,100,300` resp.
+  `0,100,500`) are distinct rotation classes in `U \ E_16` with equal
+  `D_16`, for every `L >= 2000`.
+
+So the exact order-`16` (and every lower order) spectrum family is not
+`(P-complete)` on `P \ E_16` or `U \ E_16` at any gate, and a decoder for
+either piece must use information beyond the order-16 spectrum. This is a
+method obstruction for one family, not a general lower bound, and it
+proves no decoder: neither piece gains a slice `(P-sound)`, so O4 stays
+**OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -713,6 +771,15 @@ obstruction is a `(P-complete)`-side statement for the method family
 `CL` on `T_16`, and no decoder (hence no `(P-sound)`) is proved for
 `T_16 \ E_16`, `P \ E_16` or `U \ E_16`. The pieces still without a slice
 `(P-sound)` are unchanged and O5 stays **OPEN**.
+
+**Audited progress, not a closure (2026-12-13, `X10'` remainder order-16
+blindness).** The audit
+[x10-pu-remainder-audit-506.md](x10-pu-remainder-audit-506.md) of
+[x10-pu-remainder-506.md](x10-pu-remainder-506.md) (PASS with repairs
+R-A1--R-A7) supplies no new slice `(P-sound)`: it shows that
+exact-estimate branches of order at most `16` cannot be
+`(P-complete)` on `P \ E_16` or `U \ E_16` either (see O4). The pieces
+without a slice `(P-sound)` are unchanged and O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
@@ -880,6 +947,41 @@ candidates (must be candidate-side; R1/fibre gates are incomplete on
 named truths), `U < L` completeness, KEY-L positivity at `|g| > L`,
 the general Chernoff conversion, and general soundness of `Psi_Z`
 beyond the spread slice. O7 remains **OPEN**; E27 keeps its label.
+
+**Noncentrality refuted; identical-read-law pairs characterised, audited
+(2026-12-13).** The note [psound-noncentral-506.md](psound-noncentral-506.md)
+(verifier `verify_506_psound_noncentral.py`) was audited in
+[psound-noncentral-audit-506.md](psound-noncentral-audit-506.md) with
+independent exact verifier `verify_506_psound_noncentral_audit.py`
+(108 exact checks, no shared code): **PASS with repairs R-1..R-4**
+(applied in the note; census corrected to `147` at `L = 2`, quantifier
+order `forall C exists B` made explicit, `N*`-finiteness argument
+completed). What is now proved: (i) at `L = 10`, `S = A^15 C` (`h = 16`,
+non-spread, in `C_506(10)`) and primitive `g = A^22 C A^8 C` (`m = 32`,
+also in `C_506(10)`, both memberships by Parikh and Euler enumeration)
+have identical normalised 9-spectra but different read laws
+(`6/16 != 13/32` at `A^10`), so for every fixed `C > 0` (choosing `B`
+large via `X5(2)`) `Psi_Z` accepts `g` under `S` with probability
+`>= 7/8` at `n >= C N*(B,10,1/8)`: Theorem Z(b)'s noncentrality condition
+fails identically (gap `0` at every width-9 coordinate) for a non-spread
+truth (**REFUTED for `Psi_Z`**; Theorem Z(b) itself and Corollary Z2 are
+unaffected); (ii) for every `L`, distinct-length words with identical read
+laws satisfy: the longer word is never in `C_506(L)`, and if the shorter
+is then `m = b h` and `D(g) = b D(S) = D(S^b)` (Theorem R); such pairs
+exist for every `L >= 2` (Theorem E, two-run scaled blocks); no
+in-class pair exists, `N*` is finite, and no merged statement is broken
+(nstar8 Prop. 4.1/(US), nstar6, X5 items 1--4, Theorem D,
+`Psi^sharp`, B3 all range over class pairs or `|g| = L`); the exact census
+(binary, `h <= 12`) has longer-in/both-in counts `0` throughout;
+(iii) consequently `Psi_Z` with the width-`L` fibre gate `Phi_L` is
+complete but unsound on the pair in (i), and every factored check
+(candidate-only complete predicate and width-9 event through `m <= U` and
+`P_g^{(9)}`) is **OBSTRUCTED** by the same pair. What remains open is
+exactly: a beyond-width-9 check with uniform `C·N*` noncentrality
+against width-9-identical class candidates (or an exact width-`L`
+obstruction), an `O(nL)` decision for `Phi_L`, `U < L` completeness
+beyond the rigid slice, KEY-L positivity at `|g| > L`, and the general
+Chernoff conversion. O7 remains **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
