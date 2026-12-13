@@ -560,30 +560,32 @@ def text_check():
     here = Path(__file__).resolve().parent
     euler = norm((here / "x10-euler-506.md").read_text())
     conn2 = norm((here / "x10-euler-conn2-506.md").read_text())
-    # (H_conn) as printed and as used.
-    ok("Equivalently, the labelled swap graph is connected" in euler,
-       "(H_conn) equivalence clause missing")
-    ok("By `(H_conn)` there is a swap path from `C` to that lift" in euler,
+    # (H_conn) path form as now recorded in the euler note and as Theorem U
+    # uses it.
+    ok("The labelled swap graph of every directed Eulerian multigraph "
+       "(loops and parallel edges allowed) is connected" in euler,
+       "connectivity statement missing in euler note")
+    ok("there is a swap path from `C` to that lift" in euler,
        "Theorem U does not invoke a swap path")
-    ok("For every labelled Eulerian circuits `C` (primitive type) and `D'`"
-       in euler, "(H_conn) quantifier missing")
+    ok("for every labelled circuits `C` and `D'`" in euler,
+       "connectivity quantifier missing")
     # Theorem C statement content.
     for phrase in ("labelled swap graph", "adjacent excursion swaps",
                    "adjacent pair swaps", "loops and parallel edges allowed",
                    "is connected"):
         ok(phrase in conn2, f"Theorem C phrase missing: {phrase}")
-    # The six Section 5 edit anchors in x10-euler-506.md.
+    # Post-edit anchors for the six Section 5 edits in x10-euler-506.md.
     anchors = [
-        "Theorem U (primitive form) and Theorem E are proved here conditional on the named hypothesis `(H_conn)`",
-        "conditionally on `(H_conn)`",
-        "**Theorem E (Eulerian enlargement; proved here conditional on `(H_conn)` (Section 2), modulo",
-        "**Coverage of `T_16` (proved here conditional on `(H_conn)`, modulo the same reading).**",
-        "**Theorem U (adjacent-swap criterion, primitive form; conditional on `(H_conn)` below).**",
-        "**Hypothesis `(H_conn)` (named, open).**",
-        "By Theorem E (conditional on `(H_conn)`)",
-        "**Theorem U is conditional on `(H_conn)`.**",
-        "**Conditional** (Theorem E conditional on `(H_conn)`)",
-        "and, for Theorems U/E only, `(H_conn)` (Section 2).",
+        "Theorem U (primitive form) and Theorem E are proved here modulo the recorded imports of Section 1 and the recorded `REFL` reading",
+        "**Theorem E (Eulerian enlargement; proved here modulo",
+        "**Coverage of `T_16` (proved here, modulo the same reading).**",
+        "The branch of Theorem E decodes `E_15 ∩ T_16`",
+        "**Theorem U (adjacent-swap criterion, primitive form).**",
+        "**Connectivity (proved in [x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C; audited in [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)).**",
+        "By Theorem E, the branch decodes",
+        "**Theorem U is unconditional (primitive form).**",
+        "**Proved modulo the recorded imports and the `REFL` reading** (Theorem E)",
+        "and connectivity of the labelled swap graph (Theorem C of [x10-euler-conn2-506.md](x10-euler-conn2-506.md), Section 2) for Theorems U/E.",
     ]
     for a in anchors:
         ok(euler.count(norm(a)) == 1, f"edit anchor not exactly once: {a}")
@@ -596,7 +598,7 @@ def main():
 
     # [T] statement and edit anchors
     text_check()
-    print("[ok] [T] (H_conn) statement/use, Theorem C content, six edit anchors")
+    print("[ok] [T] (H_conn) path form/use, Theorem C content, six edit anchors")
 
     # [K] base cases and the degenerate instance
     for edges in ([(0, 0)], [(0, 0), (0, 0)], [(0, 1), (1, 0)]):

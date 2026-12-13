@@ -273,7 +273,7 @@ all case counters nonzero, including `pair-v-S0`/`pair-v-S1` (6,864 each)
 and the vacuity assertion. Recorded output 2026-12-13:
 
 ```
-[ok] [T] (H_conn) statement/use, Theorem C content, six edit anchors
+[ok] [T] (H_conn) path form/use, Theorem C content, six edit anchors
 [ok] [B] connected on census (1422 graphs, 4877 circuits)
 [ok] [L] Lemma Move pi-form: 40454 instances (clean=31544, unclean-bubble=3150, unclean-pair=5760)
 [ok] [C] contraction/lift constructive: pairs=14184, moves=125556, exc-other=51540, exc-v-nonmerged=3408, exc-v-merged=6816, pair-other=34704, pair-v-outside=15360, pair-v-S0=6864, pair-v-S1=6864
