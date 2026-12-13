@@ -1,16 +1,22 @@
 # Enlarging the order-15 inversion class by global Eulerian uniqueness: the order-15 branch with an adjacent-swap uniqueness test decodes `E_15`, and `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}` is nonempty at `L = 428` (#506 milestone 2, exactly `eps = 1/20`, Goal B)
 
-Status: **research note; new results proved here modulo the labelled audited
-imports of Section 1; NOT independently audited; not Lean-checked.** Session
-50, 2026-12-13, branch `research/506-s50-euler-20261213`, based on
-`origin/optimal-noisy` at `b7fd80c0` (fetched; signed merges). This packet
-enlarges the level-15 home class `H_inv` of [x10-k14-506.md](x10-k14-506.md)
-(audited PASS with repairs, repairs applied) by replacing the
-forced-successor/single-cycle test of that note by global uniqueness of the
-Eulerian circuit of `G_15(D_15(S))`. The unaudited note
-`docs/research/x10-k16-506.md` on `origin/research/506-s50-k16-20261213`
-(`010e8efb`; audit running) suggested this route; it is cited below only as
-unaudited context and is **not** used as a premise of any proof.
+Status: **research note; Theorem W proved here modulo the labelled audited
+imports of Section 1 and the recorded `REFL` reading; Theorem U (primitive
+form) and Theorem E are proved here conditional on the named hypothesis
+`(H_conn)` of Section 2 (termination of the agreement-increasing moves);
+NOT independently audited as repaired; not Lean-checked.** Session 50,
+2026-12-13, repair branch `research/506-s50-eulerfix-20261213`, based on
+`origin/research/506-s50-euleraudit-20261213` at `71c67dbb` with
+`origin/optimal-noisy` merged (fetched; signed merges). This packet follows
+the independent audit [x10-euler-audit-506.md](x10-euler-audit-506.md)
+(PASS with repairs R1--R6, R8; R2 load-bearing). It enlarges the level-15
+home class `H_inv` of [x10-k14-506.md](x10-k14-506.md) (audited PASS with
+repairs, repairs applied) by replacing the forced-successor/single-cycle
+test of that note by global uniqueness of the Eulerian circuit of
+`G_15(D_15(S))`, conditionally on `(H_conn)`. The note
+`docs/research/x10-k16-506.md` on the merged `optimal-noisy` (audited PASS
+with repairs R-1..R-11, repairs applied) suggested this route; it is cited
+below only as context and is **not** used as a premise of any proof.
 
 **No milestone is completed, no decoder on all of `T_16` is proved, and no
 general lower bound is claimed.** Exactly `eps = 1/20` symmetric substitution;
@@ -57,9 +63,9 @@ With `k*(S) = min{k >= 9 : the L cyclic k-windows of S are pairwise
 distinct}` and, for `L >= 400`, `RES`, `H_R1`, `A_dag` as in Section 1.1,
 `T_16 := {S in RES \ H_R1 : k*(S) >= 16}`.
 
-**Theorem E (Eulerian enlargement; proved here modulo (I-P),(I-YARD),
-(I-FE15),(I-K14),(I-SPEC) and the recorded `REFL` reading for the `RES`
-membership in Section 6).** Let
+**Theorem E (Eulerian enlargement; proved here conditional on `(H_conn)`
+(Section 2), modulo (I-P),(I-YARD),(I-FE15),(I-K14),(I-SPEC) and the
+recorded `REFL` reading for the `RES` membership in Section 6).** Let
 
 ```
 T_eu(u,L) := T_inv(u+1,L) = max( 9000 L (u+23),  10^11 / L )   (L >= 15).
@@ -98,8 +104,9 @@ literal witness `S` of Section 6 (length `428`, letter counts
 `9`-mer with anchor weight `≤ 1/20`) lies in this intersection modulo the
 recorded `REFL` reading of Section 1.1 (an assumption, not a checked fact).
 
-**Coverage of `T_16` (proved here modulo the same reading).** The branch of
-Theorem E decodes `E_15 ∩ T_16`, which is nonempty by Theorem W and strict
+**Coverage of `T_16` (proved here conditional on `(H_conn)`, modulo the
+same reading).** The branch of Theorem E decodes `E_15 ∩ T_16`, which is
+nonempty by Theorem W (unconditional modulo `REFL`) and strict
 in `T_16`: the four-marker family `S_m, T_m = rev S_m` (`m ≥ 182`) of the
 audited k14 note lies in `T_16` (modulo the same `REFL` reading) but outside
 `E_15` (Section 7). The part `T_16 \ E_15` remains open; no decoder there is
@@ -139,13 +146,17 @@ the BEST theorem (Section 2.3, used only for the count interpretation);
 Bertrand's postulate (a prime in `(x, 2x]` for `x >= 1`);
 the linear sieve (marks each composite exactly once, `O(N)` operations).
 
-Context only, **not** used as a premise: the unaudited
-`docs/research/x10-k16-506.md` (`010e8efb`, audit running). Its
+Context only, **not** used as a premise: the merged
+`docs/research/x10-k16-506.md` (audited PASS with repairs R-1..R-11,
+repairs applied; repair R5 of the euler audit). Its
 suggestion to replace forcedness by global Eulerian uniqueness is the
 question of this packet. Its Theorem B (bounded-order spectrum blindness)
 is not used here: this note's branch also decides from `D_15`, but on the
 home class `E_15` where `D_15` determines the truth, so there is no
-conflict. Its twelve-marker family is not used. The recorded `REFL`
+conflict. Its twelve-marker family is not used. References below to the
+strong-guard route of [x10-decoder-506.md](x10-decoder-506.md) Theorem F12
+are conditional on Theorem SG, now **OPEN** (its Lemma CV is refuted,
+kernel-checked; repair R5). The recorded `REFL`
 reading (k14 note Section 5.3, repair F11 of [x10-res-506.md](x10-res-506.md)):
 the reflection-mate family members have a three-marker letter; every word
 below proved to avoid `REFL` has all letter counts outside `{1,2,3}`, so
@@ -175,74 +186,153 @@ at `v`, so `S0 S3 S2 S1` is a closed trail using every copy once, and it is a
 single circuit because the four arcs are consecutive segments of the single
 circuit `C = S0 S1 S2 S3`. (Full proof: direct endpoint check.)
 
-**Theorem U (adjacent-swap criterion; proved here).** *`C` is the unique
-Eulerian circuit of `G` up to rotation (as a type sequence) if and only if
-no adjacent excursion swap and no adjacent pair swap produces a cyclic type
-sequence different from that of `C`.*
+**Theorem U (adjacent-swap criterion, primitive form; conditional on
+`(H_conn)` below).** *Let `C` have primitive type sequence. Then `C` is the
+unique Eulerian circuit of `G` up to rotation (as a type sequence) if and
+only if no adjacent excursion swap and no adjacent pair swap produces a
+cyclic type sequence different from that of `C`.*
 
-*Proof.* (`⇐`) Each swap above is an Eulerian circuit; if its type sequence
-differs from `C` up to rotation, uniqueness fails.
+This section proves the local agreement-increasing moves in all cases
+(clean; unclean with `g` different from the previous `w`-copy; unclean with
+`g` equal to it, by a pair swap) and reduces Theorem U to the named
+termination hypothesis `(H_conn)`. The global termination step is **not**
+proved here; Theorem U and Theorem E are conditional on it, exactly as the
+audit requires for repair R2. Repair R1 is applied in the corrected
+single-block-move form of Lemma Move, Case clean (the auditor's
+two-block transposition changed four boundary pairings, not two; the
+single-block move below changes three, and the third is shown to have
+already disagreed, by injectivity of the target pairing).
 
-(`⇒`) Suppose `C'` is an Eulerian circuit whose type sequence is not a
-rotation of that of `C`. Label the copies in `C'` by the copies of `C`
-(type-preserving bijection) so as to minimise the number `d` of vertices at
-which the successor pairing `π'` of `C'` differs from the successor pairing
-`π` of `C` (pairing at `v`: incoming copy ↦ following outgoing copy). Choose
-`C'` and the labelling minimising `d` over all alternative circuits; `d ≥ 1`,
-else the labelled sequences agree up to rotation. For a vertex `v`, the
-permutation `π_v^{-1} π'_v` on incoming copies at `v` decomposes into cycles;
-a nontrivial cycle cyclically permutes the excursions at `v` that end with
-the cycle's incoming copies. Among all nontrivial cycles at all differing
-vertices, choose one containing an excursion `E` at its vertex `v` of minimum
-length `|E|`.
+*Labelling and pairings.* Copies are labelled `e` with tail `t(e)`, head
+`h(e)`, type `tau(e)`; parallel copies share a type, loops are ordinary
+copies with `t(e)=h(e)` (a loop at `v` is always alone as an excursion at
+`v`, since the next copy cyclically has tail `v`). For a labelled circuit
+`D`, `pi_D(e)` is the next copy after `e`; at each vertex `v`, `pi_D`
+restricts to a bijection from incoming copies (`h(e)=v`) to outgoing
+copies (`t(e)=v`). Excursions at `v` in `D` are the blocks between
+consecutive `v`-tails. A `D`-excursion `F` at `v` is a *cycle excursion*
+for the pair `(D,D')` if `pi_{D'}(last(F)) != pi_D(last(F))` (equivalently
+`F`, identified by its last copy, lies in a nontrivial cycle of
+`pi_D^{-1} pi_{D'}` at `v`). For a copy `s`, `agr_s(D,D')` is the length of
+the longest common prefix of `D` and `D'` linearized at `s`. The
+disagreement measure is `M(D,D') = #{e : pi_D(e) != pi_{D'}(e)}`.
 
-*Case 1: `E` is clean* (at every interior visit in `E`, the pairings of `C'`
-and `C` agree). Then `E` occurs in `C'` as a contiguous block (following
-`C'` pairings from the first edge of `E` stays inside `E` by cleanness and
-returns to `v`). Restore the pairing at `v` along this cycle in `C'` (keep
-all other pairings): the result `C''` is an Eulerian circuit (a permutation
-of excursion blocks at `v`, each block intact in `C'` at least for the clean
-excursions; for the other excursions of the cycle, minimality of `|E|` gives
-Case 2 below, so assume the whole cycle is clean after applying Case 2 to
-each of its excursions) agreeing with `C` at `v` and inside the cycle
-excursions, with fewer differing vertices than `C'`. By minimality of `d`,
-`C''` equals `C` up to rotation; hence `C'` differs from `C` only by permuting
-excursions at `v`. If every adjacent excursion swap at `v` gave a rotation of
-`C`, then every excursion permutation would give a rotation (adjacent
-transpositions generate the full symmetric group on the excursions, and
-swapping cyclically adjacent excursions in a rotation of `C` is swapping
-adjacent excursions in `C`, since a rotation sends occurrences of `v` to
-occurrences of `v`): `C'` would be a rotation of `C`, contradiction. Hence
-some adjacent excursion swap at `v` is not a rotation.
+**Lemma (path; proved here).** *If `C` (primitive type) is joined to a
+labelled circuit `D` of non-rotation type by a path in the labelled swap
+graph (steps: adjacent excursion swaps and adjacent pair swaps in the
+current circuit), then some adjacent swap of `C` has non-rotation type.*
+*Proof.* Let `t` be the first step whose type is not a rotation of the
+type of `C`; the previous circuit has type a rotation of `C` by some `r`.
+Rotation by `r` preserves tails (read from types), hence `v`-occurrences,
+excursion segmentation, consecutiveness and interleaving; the step, read
+on types, is the corresponding adjacent swap of `C` rotated by `r`. Its
+result is a non-rotation, so the corresponding swap of `C` is a
+non-rotation. Parallel copies cause no difficulty: blocks are compared as
+type segments. ∎
 
-*Case 2: `E` is not clean.* Let `b` be the first interior visit in `E` at
-which the pairings differ, at vertex `w`. The excursion at `w` ending at `b`
-is not contained in `E` (else it would be a strictly shorter cycle excursion
-at `w`, contradicting the choice of `E`); hence `b` is the first occurrence
-of `w` in `E`, and the previous occurrence of `w` lies outside `E`. The
-bounding occurrences of `v` around `E` and the occurrences (previous, `b`)
-of `w` are consecutive for their vertices and interleaved
-(`v_start, b, v_end, w_prev` around the circle), so the adjacent pair swap at
-`(v,w)` is defined and gives an Eulerian circuit `C''`. If `C''` is not a
-rotation of `C` we are done. If it is a rotation by `p`, the rotation sends
-occurrences of each vertex to occurrences of the same vertex (tails are read
-from edge types), so it sends the bounding `v`-occurrences of `E` to bounding
-`v`-occurrences of an excursion `E'` of `C` with `|E'| = |E|`, and sends `b`
-to the first `w`-occurrence in `E'` with the same preceding segment; the
-excursion at `w` ending at that occurrence is then a cycle excursion at `w`
-(the pairing at `b` differs, and rotation preserves the successor relation's
-type sequence) of length at most `|E|`, with equality only when `p = 0`,
-contradicting the choice of `E` as a shortest cycle excursion unless `p = 0`;
-`p = 0` would make the pair swap itself the identity on types, i.e. the two
-swapped arcs have identical type sequences, and then the differing visit `b`
-gives a strictly shorter cycle excursion at `w` inside the arc, again a
-contradiction. Hence the adjacent pair swap is not a rotation. ∎
+**Lemma Move (local agreement increase; proved here).** *Let `D != D'` be
+labelled circuits, `E` a shortest cycle excursion of `D` for `(D,D')` at
+`v`, `s = first(E)`. There is a sequence of allowed swaps in `D` to a
+circuit `D1` with `agr_s(D1,D') > agr_s(D,D')`.*
+*Proof.* Write `pi=pi_D`, `pi'=pi_{D'}`.
+*Clean case:* `pi'=pi` on `E` except at `last(E)`, where they differ.
+Then `D'` from `s` gives `E` then `a* = pi'(last(E))`, while `D` gives
+`E` then `a = pi(last(E)) != a*`; `agr_s = |E|`. Let `B*` be the
+`D`-block at `v` starting with `a*`; `B*` is not `E`: `a* != s`, for
+`a* = s` would close the single cycle of `pi'` on the `|E|` copies of
+`E` (interior pairings agree), forcing `|E| = L`, contrary to
+`occ_D(v) >= 2` (a cycle excursion lies in a nontrivial permutation
+cycle at `v`, so `v` has at least two excursions in `D`). Move `B*` in `D` to immediately after `E` by adjacent
+excursion swaps at `v` (bubbling `B*` left across the blocks between
+`E` and `B*`; there is at least one, else `pi(last(E))=a*`). The `E`
+block is untouched, and from `s` the result gives `E` then `a*`, agreeing
+with `D'` for at least `|E|+1` copies. (Boundary counting, repair R1 in
+corrected form: a single block move changes `pi` only at the lasts of
+`E`, of the block `X` preceding `B*` in `D`, and of `B*`. The last of
+`E` becomes agreeing; the last of `X` already disagreed, since its
+`pi`-successor was `a* = pi'(last(E))` and `pi'` is injective with
+`last(X) != last(E)`; the last of `B*` changes by at most `+1`. Hence
+`M(D1,D') <= M(D,D')` in this case.)
+*Unclean case:* let `pin` be the first copy of `E` (in `E`-order,
+`pin != last(E)`) with `pi'(pin) != pi(pin)`; put `w = h(pin)`,
+`f = pi(pin)`, `g = pi'(pin)`, `A0` = prefix of `E` through `pin`.
+Then `w != v` (otherwise `f` would be an interior `v`-tail in `E`),
+`agr_s = |A0|`, and `A0` is a prefix of the `D'`-block starting with `s`.
+Let `wprev` be the previous `w`-tail copy in `D` before `f`. It is not
+in `E`: otherwise the `D`-excursion at `w` ending at `pin`, contained in
+`E` as a proper subsegment, would be a cycle excursion (its last `pin`
+disagrees) shorter than `E`, contrary to the choice of `E`. Hence `f` is
+the first `w`-tail in `E`, `wprev` and `f` are consecutive `w`-tails in
+`D` lying in the segments `A3` (from `wprev` to `s`) and `A0`
+(the interval `wprev..f` contains no `w`-tail in its interior), and with
+`vend` the first copy after `E` the four cuts are interleaved
+`s, f, vend, wprev` cyclically. Let `Fw` be the `D`-excursion at `w`
+ending at `pin` (segment `wprev..pin`, containing `s` in its `A0` part),
+`Fnext` the excursion at `w` starting with `f`.
+Subcase `g != wprev`: let `Eg` be the `D`-excursion at `w` starting with
+`g`. `Eg` does not contain `s` (the excursion at `w` containing `s` is
+`Fw`, and `Eg != Fw` since `g != wprev`), and `g` occurs in `D` after
+`f` from `s` (`g` has tail `w`, so `g` is not in `A0`, whose tails contain
+no `w` before `f`, and not in the interior of `A3`, whose only `w`-tail
+is `wprev`; the remaining segments are `A1` after `f` and `A2` after
+`E`). Bubble `Eg` at `w` to immediately after `Fw` (adjacent excursion
+swaps at `w` across the excursions from `Fnext` to `Eg`; `Fw` itself is
+never swapped). From `s` the result gives `A0` then `g`, agreeing with
+`D'` for at least `|A0|+1` copies. The boundary count is as in the clean
+case (`pin` becomes agreeing, the last of the block preceding `Eg`
+already disagreed by injectivity of `pi'` since its successor was
+`g = pi'(pin)` and it is not `pin`), so `M` does not increase here either.
+Subcase `g = wprev`: the adjacent pair swap of `D` at `(v,w)` with cuts
+`s (v), f (w), vend (v), wprev (w)` recombines the arcs
+`A0,A1,A2,A3` (from `s` to `f`, `f` to `vend`, `vend` to `wprev`,
+`wprev` to `s`) as `A0 A3 A2 A1`. From `s` the result gives `A0` then
+`A3`, whose first copy is `wprev = g`, agreeing with `D'` for at least
+`|A0|+1` copies. This is one allowed pair swap. (Its effect on `M` is
+through the four arc-end copies; `pin` becomes agreeing and `last(E)`
+already disagreed, while the other two arc ends may change either way.
+No monotonicity of `M` is claimed for this subcase.) ∎
+
+**Hypothesis `(H_conn)` (named, open).** *For every labelled Eulerian
+circuits `C` (primitive type) and `D'` in the same graph, iterating
+Lemma Move from `C` towards `D'` (recomputing a shortest cycle excursion
+at each step) reaches `D'` in finitely many steps. Equivalently, the
+labelled swap graph is connected.* This is the termination content of
+repair R2: Lemma Move increases agreement from the start of the current
+shortest cycle excursion, which need not be the start chosen at the
+previous step, and no global potential (in particular not `M`, and not
+the agreement from any fixed start, whose wrap-around case is exactly
+the `g = wprev` configuration inside a containing excursion) is proved
+here to be monotone under iteration. Finite checks (Section 8) confirm
+Lemma Move's local increases and the statement of Theorem U on small
+cases; they do not prove `(H_conn)`.
+
+*Proof of Theorem U.* (`<=`) Each swap is an Eulerian circuit; a
+non-rotation swap refutes uniqueness. (`=>`) Suppose `D'` has
+non-rotation type. Take a labelled lift (assign copies of each type to
+the positions of `D'`; endpoints match by type). By `(H_conn)` there is
+a swap path from `C` to that lift; by the path lemma some adjacent swap
+of `C` has non-rotation type. Primitivity is used so that rotation
+classes are singletons under stabilisers: for imprimitive `C` the same
+argument gives the criterion up to the rotation stabiliser, and the
+branch below primitivity-checks `C` and rejects imprimitive outputs, so
+the primitive form is the form used. ∎
+
+*Check against `AABABB` and loops (finite, Section 8).* For
+`C = AABABB`, `D' = AABBAB` at order `3`, the shortest cycle excursion is
+unclean with `g = wprev` (the pair-swap subcase), and the pair swap of
+`C` is directly the non-rotation `AABBAB` up to rotation: excursion swaps
+alone are rotations, the pair swap is not, as the audit's verifier [F]
+checks. Loops are excursions of length `1` at their vertex (see above);
+parallel copies are labelled distinctly for pairings and compared as
+type segments for swaps, so both regimes are covered by the definitions
+and by the census of Section 8.
 
 *Remark (finite evidence).* Verifier [B] checks the criterion against the
 BEST count (Section 2.3) and brute-force enumeration on all primitive binary
 words of lengths `4..9` at orders `2..4` (2,886 cases), and verifier [C]
 against the BEST count on all primitive ternary words of lengths `3..7`
-(9,528 cases). These are evidence only; the proof above is the argument.
+(9,528 cases). These are evidence only; the proof above is conditional as
+labelled.
 
 ### 2.3 The BEST count (interpretation)
 
@@ -282,8 +372,10 @@ identical test.
 *Prime.* Let `p` be the smallest prime `> 4L^2` (Bertrand: `p ≤ 8L^2`).
 Finding `p` by the linear sieve up to `8L^2` costs `O(L^2)` word operations
 (each composite is marked once, by its least prime factor; external
-standard; at most `24L^2` marking/initialisation operations with the
-constant used in Theorem V). At the gate `n ≥ 9000L(u+23)` (Section 4),
+standard). Explicit count (repair R8): at most `8L^2` initialisation
+operations, at most `8L^2` marking operations (one per composite
+`≤ 8L^2`), and at most `8L^2` prime-list operations, total at most
+`24L^2` word operations, the constant used in Theorem V. At the gate `n ≥ 9000L(u+23)` (Section 4),
 `nL ≥ 9000(u+23)L^2 ≥ 234000 L^2 ≥ 29250 p`, so `p < 2^(w-14)` for word
 size `w` with `2^w > nL` (words hold the counters up to `nL`): products of
 two residues mod `p` fit in two words, `O(1)` word operations per field
@@ -352,7 +444,12 @@ determined by `(L,u)`):
 3. Build `G_15(Dhat)` (support `≤ L` edges). Check indeg = outdeg at every
    support vertex and weak connectivity (one component on the support plus
    isolated vertices ignored); else abstain. Find one Eulerian circuit `C`
-   by Hierholzer with edges taken in increasing code order (`O(L)`).
+   by Hierholzer with the following fixed discipline (repair R3), used
+   identically by the branch and the verifier: adjacency lists per vertex
+   sorted by increasing edge code; stack algorithm popping the last
+   pushed edge, pushing unused incident edges in decreasing code order
+   (so they are popped in increasing code order), recording the circuit
+   on backtracking (`O(L)`).
 4. **Uniqueness test (new).** Compute the prime `p` (linear sieve), the
    bases, rotation-hash boolean arrays, and test every adjacent excursion
    swap and adjacent pair swap candidate of `C` (Section 3). If any
@@ -367,21 +464,31 @@ determined by `(L,u)`):
 
 **Verifier `check_eu(g, C)`**, after the shared envelope (I-ENV):
 
-1. Caps first (before reading payload entries beyond the header): reject
-   unless `L ≥ 15`, `|g| = L`, tag `18`, `r` equals the prescribed function
-   of `(L,u)`, `p` equals the sieve prime (recomputed; see step 3),
-   bases are distinct? (distinctness is not required; each base in
-   `[1, p-1]`), certificate is a sparse list of distinct `15`-mer codes in
-   `[0, 4^15)` with counts `≥ 1`, support `≤ L`, counts `≤ nL`, and every
-   count/base field `≤ nL+n+1`. Reject if `n < T_eu(u,L)` (before sieve/test).
+1. Tag `18` is registered as an extension of the shared envelope
+   (I-ENV), following the tag-`17` pattern of the k14 note: the shared
+   envelope core is replaced by the sparse `D_15` core below, with the
+   same header discipline (repair R4). Order of checks: shared-envelope
+   caps and header fields first; reject if `n < T_eu(u,L)` before any
+   base entry is read; reject unless `L ≥ 15`, `|g| = L`, tag `18`, `r`
+   equals the prescribed function of `(L,u)`, and every base field is
+   `≤ nL+n+1` (header caps, before the payload is read); distinctness
+   of bases is not required. Then recompute the sieve prime `p` (step
+   3) and reject unless each base lies in `[1, p-1]` and `p` equals the
+   sieve prime. The certificate is a sparse list of distinct `15`-mer
+   codes in `[0, 4^15)` with counts `≥ 1`, support `≤ L`, counts
+   `≤ nL`, and every count field `≤ nL+n+1`.
 2. Reject unless `g` is primitive (prefix-function test) and `D_15(g)`
    equals the certificate multiset.
 3. Recompute `N_15` and `Dhat` from the reads exactly as in steps 2–3 of
    the branch at exponent `u+1`; reject unless the certificate expands to
    `Dhat` and the recorded bases are in `[1,p-1]` for the sieve prime `p`.
-4. Recompute `G_15(Dhat)`, one Hierholzer circuit `C` (same deterministic
-   order), and the Section 3 test with the certificate bases; reject unless
-   it passes and `g` is a rotation of the word spelled by `C`.
+4. Recompute `G_15(Dhat)`, one Hierholzer circuit `C` (same discipline
+   as branch step 3, repair R3: increasing-code adjacency, stack pop
+   order as stated there), and the Section 3 test with the certificate
+   bases; reject unless it passes and `g` is a rotation of the word
+   spelled by `C`. (Soundness and completeness in fact survive any
+   circuit choice, as Theorem E's proof shows, but the phrase
+   "recomputed" refers to this fixed discipline.)
 
 **Theorem V (work; proved here).** *`out_eu` and `check_eu` are worst-case
 `O(nL)` word-RAM on every input (`n ≥ 1`; `O(1)`/`O(L)` abstention/rejection
@@ -394,7 +501,7 @@ operations at the gate (verifier [A]), `O(L)` sparse graph work (support
 gate, absorbed in the same constant). Hierholzer is `O(L)` (each edge
 pushed/popped once, per-vertex pointer advanced once). Primitivity is
 `O(L)`. The sieve is `O(L^2)` (linear sieve to `8L^2`: at most `24L^2`
-marking/initialisation operations with the constant as stated; verifier
+operations, decomposed as in Section 3 (R8); verifier
 [E] checks the prime range on finite instances). The test: candidates
 `≤ L^2` (Section 3); per base, prefix hashes `O(L)`, rotation marking
 `O(p) = O(L^2)`, candidate hashes `O(L^2)` with `O(1)` field operations
@@ -410,28 +517,35 @@ the gate, as in the k14 proof: one increment per read position, tensor
 gate, and `O(nL)` below it by abstention after the `O(1)` gate check (the
 verifier's envelope scans `O(nL)` header fields only). ∎
 
-**Theorem E.** *Proof.* Let `E` be the event `Dhat = D_15(S)`. By (I-FE15)
+**Theorem E (conditional on `(H_conn)`).** *Proof.* Let `E` be the event `Dhat = D_15(S)`. By (I-FE15)
 at exponent `u+1`, `Pr[E] ≥ 1 - 2^{-(u+1)}` for `n ≥ T_eu(u,L)`
 (the k14 proof verbatim with `u ↦ u+1`: Bernstein at deviation `1/(2L)`
 with `C_B` as above and union bound over `4^15` coordinates gives
 `n ≥ C_B L (31 ln 2 + (u+1) ln 2)`, implied by `n ≥ 9000L(u+23)` by
 verifier [A] slope/value checks).
 
-*(P-complete).* Let `S ∈ E_15`. On `E`, `Dhat = D_15(S)` and `C` is an
+*(P-complete; conditional on `(H_conn)` through Theorem U).* Let
+`S ∈ E_15`. On `E`, `Dhat = D_15(S)` and `C` is an
 Eulerian circuit of `G_15(D_15(S))`, hence a rotation of `S` by definition
-of `E_15`. Every adjacent swap of `C` is a rotation (Theorem U), so its
+of `E_15`. `C` is primitive on `E` (`S` is primitive and `C` spells a
+rotation of `S`), so the primitive form of Theorem U applies: every
+adjacent swap of `C` is a rotation, so its
 hash is marked for every base (equal strings, equal hashes): the test
 passes deterministically given any bases, `check_eu` accepts, and the
 output is a rotation of `S`. Probability `≥ Pr[E] ≥ 1 - 2^{-(u+1)} ≥
 1 - 2^-u`.
 
-*(P-sound).* Fix `S ∈ C_506`, `|S| = L`. Suppose the branch returns a
-verified `(g,C')` with `g` not a rotation of `S`. On `E`, the verifier
+*(P-sound; conditional on `(H_conn)` through Theorem U).* Fix
+`S ∈ C_506`, `|S| = L`. Suppose the branch returns a
+verified `(g,C')` with `g` not a rotation of `S` (`g` is primitive by
+verifier step 2, so the primitive form of Theorem U applies to `C`,
+whose type is a rotation of the primitive `g`). On `E`, the verifier
 checks `D_15(g) = Dhat = D_15(S)`, so both `g` and `S` spell Eulerian
 circuits of `G_15(D_15(S))` with `g` not a rotation of `S`; `C` (the
-branch's Hierholzer circuit, recomputed by the verifier) is one of them,
-and `[S] ≠ [C]` or `[g] ≠ [C]` gives an alternative circuit to `C`, so by
-Theorem U some adjacent swap candidate of `C` is a non-rotation. The
+branch's Hierholzer circuit, recomputed by the verifier under repair
+R3) is one of them, and `[S] ≠ [C]` or `[g] ≠ [C]` gives an alternative
+circuit to `C`, so by Theorem U (conditional on `(H_conn)`) some
+adjacent swap candidate of `C` is a non-rotation. The
 verifier accepted, so that candidate's hash was marked for all `r`
 certificate bases — a collision event of probability `≤ 2^{-(u+1)}` over
 the branch's independent bases (Section 3), uniformly in `S` and in the
@@ -449,13 +563,16 @@ inclusion is strict by Section 6.
 ## 5. What the enlargement does not do
 
 `E_15` is defined by the determinacy of `D_15` alone, like `H_inv`. Theorem
-B of the unaudited k16 note (context only) shows `D_k` for fixed `k` cannot
+B of the k16 note (audited PASS with repairs, context only) shows `D_k` for fixed `k` cannot
 separate the four-marker pair `S_m, rev S_m`; consistently, that pair lies
 outside `E_15` (Section 7), so no contradiction arises: the branch decides
 from `D_15(S)` only on the home class where `D_15(S)` determines `S`.
 No claim is made for `h > L` soundness (slice scope, as in Theorem I);
 ungated full `(P-sound)` for spectrum branches of this form is refuted in
 the imported audited record (I-REF in [x10-decoder-506.md](x10-decoder-506.md)).
+The strong-guard route to full `(P-sound)` (Theorem F12 of that note) is
+conditional on Theorem SG, now OPEN (Lemma CV refuted, kernel-checked;
+repair R5), and is not claimed here.
 
 ## 6. The witness at `L = 428` (Theorem W)
 
@@ -544,8 +661,9 @@ only; every property above is checked exactly on the literal word.
 
 ## 7. Coverage of `T_16` and what stays open
 
-By Theorem E, the branch decodes `E_15 ∩ T_16` (slice-sound, at
-`C_eu = 5·10^18`). This part is nonempty (Theorem W) and strict:
+By Theorem E (conditional on `(H_conn)`), the branch decodes
+`E_15 ∩ T_16` (slice-sound, at `C_eu = 5·10^18`). This part is nonempty
+(Theorem W, unconditional modulo `REFL`) and strict:
 
 **Proposition (proved here modulo (I-K14F) and the `REFL` reading).**
 *For every `m ≥ 16`, the four-marker word `S_m` (`C` at `{0,m,4m,10m}`, `A`
@@ -557,13 +675,17 @@ letters). Its excursions in `S_m` include loop excursions (single edge
 each `C`, an excursion leaving the run through that `C` and returning.
 Some loop excursion is immediately followed in `S_m` by a `C`-excursion
 (the run before each `C` has length `≥ 15`). Swapping these two adjacent
-excursions at `A^14` (an adjacent excursion swap, Theorem U) moves one
-`A` from the run before that `C` to the run after it: the cyclic `C`-gap
-sequence `(m, 3m, 6m, m)` becomes `(m, 3m, 6m, m)` with one gap increased by
-`1` and the next decreased by `1`, whose sorted multiset differs from
-`(m, m, 3m, 6m)` for `m ≥ 2`. Rotations preserve the sorted gap multiset, so
-the swapped circuit spells a different rotation class. Hence
-`G_15(D(S_m))` has at least two Eulerian circuits. ∎
+excursions at `A^14` (an adjacent excursion swap) moves one `A` across
+that `C`: one cyclic gap increases by `1`, the next decreases by `1`.
+The cyclic gap sequence is `(m, 3m, 6m, m)`; the four cases (repair R6)
+give sorted multisets `(m, m+1, 3m-1, 6m+1)`, `(m-1, m, 3m+1, 6m)`,
+`(m, m+1, 3m, 6m-1)`, `(m-1, m+1, 3m, 6m)`, each different from
+`(m, m, 3m, 6m)` for `m ≥ 2` (the changed entries are readily checked
+case by case; e.g. in the first case `3m-1` replaces `3m` and `6m+1`
+replaces `6m`, and similarly in the other three). Rotations preserve the
+sorted gap multiset, so the swapped circuit spells a different rotation
+class. Hence `G_15(D(S_m))` has at least two Eulerian circuits. (This
+proposition does not use Theorem U; the swap is exhibited directly.) ∎
 
 Verifier [D] checks this specific swap at `m = 182` exactly (the swapped
 edge sequence is not a rotation of the original). Since `S_m ∈ T_16` for
@@ -573,7 +695,7 @@ Also `H_inv ∩ T_16 = ∅` (k14 Lemma 4.2: `H_inv` requires distinct
 `15`-windows, i.e. `k* ≤ 15`), so the enlargement is exactly the new
 coverage inside `T_16` proved here. **Open:** all of `T_16 \ E_15` (words
 whose `G_15` has ≥ 2 Eulerian circuits, including both marker families);
-no decoder there is proved. The unaudited k16 twelve-marker family is
+no decoder there is proved. The k16 twelve-marker family is
 **not** assessed here (context only).
 
 ## 8. Finite verifier
@@ -606,13 +728,17 @@ decision or printed value). It checks:
 - [E] the Bertrand prime bound `4L^2 < p ≤ 8L^2` on finite instances
   (`L ∈ {15,16,100,428}`, deterministic sieve) and the hash test's
   no-false-witness property on unique binary words (1,552 cases, bases
-  `2,3,5,7`);
+  `2,3,5,7`; the dead rotation-hash computation noted by the audit has
+  been removed, repair R8 — the normalised rotation set actually used
+  is unchanged);
 - [F] literal `A`-power words (`A^15` occurs in the marker word);
 - [G] the integer `r(L,u)` formula and runtime-ratio algebra on samples
   (the for-all-`u,L` inequalities are proved in Sections 3–4; samples are
   evidence only).
 
-Recorded output 2026-12-13:
+These finite checks are evidence for the statement of Theorem U on the
+listed cases; they do not prove `(H_conn)` (Section 2). Recorded output
+2026-12-13 (re-run after repairs R1--R6, R8; check count unchanged):
 
 ```
 [ok] [A] constants and gates at exponent u+1
@@ -631,12 +757,20 @@ OK: all x10-euler checks passed (17013 checks)
 
 ## 9. Limitations and failed approaches
 
-- **Theorem U's proof (Case 2 rotation argument) is the most delicate step.**
-  The minimal-counterexample argument is given in full in Section 2; the
-  first-differing-visit subcase is handled by the visit-set mapping under
-  rotation. An independent audit should scrutinise that paragraph first.
-  Finite evidence [B][C] supports the criterion (12,414 cases) but does not
-  replace the proof.
+- **Theorem U is conditional on `(H_conn)`.** Section 2 proves the local
+  agreement-increasing moves in all cases (clean single-block move with
+  corrected three-boundary counting, repair R1; unclean cases by
+  bubbling, or by the pair swap when `g = wprev`, repair R2 local form)
+  and the path lemma. What is not proved is termination of the iteration
+  (equivalently, connectivity of the labelled swap graph): agreement is
+  increased from the start of the current shortest cycle excursion,
+  which changes from step to step, and no global monotone potential is
+  established here. The auditor's suggested two-block transposition is
+  not used: it changes four boundary pairings, and `M` need not drop
+  (finite census in the audit packet's working notes; the single-block
+  move above is the corrected local step). Theorem E inherits this
+  condition. Finite evidence [B][C] supports the criterion (12,414
+  cases) but does not replace `(H_conn)`.
 - **Hashing introduces randomness into the branch** (bases recorded in the
   certificate; verifier deterministic given the certificate). Completeness
   is unaffected (no false witnesses); soundness budgets `2^{-(u+1)}` for
@@ -663,58 +797,91 @@ OK: all x10-euler checks passed (17013 checks)
 
 ## Ledger
 
-- **Question.** (1) Prove the order-15 inversion branch, with "the graph is
-  one cycle" replaced by "the graph has a unique Eulerian circuit up to
-  rotation", decodes `E_15` within the scope lock (exactly `1/20`, neither
-  `h` nor `B` known, `N_A ≤ C N*` uniformly, worst-case `O(nL)` including an
-  `O(L)`-candidate uniqueness test with proved time bound). (2) Decide
-  whether `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}` is nonempty at `L ≥ 400` with an
-  explicit literal witness or prove it empty. (3) If nonempty, describe the
-  covered part of `T_16` and what stays open. Definitions (`RES`, `H_R1`,
-  `k*`, `A_dag`, recorded `REFL` reading) as merged.
-- **Result.** (1) **Proved** (Theorem E): the modified branch is
-  promise-certified on `E_15` at `C_eu = 5·10^18`, gate
-  `T_inv(u+1,L)`, `O(nL)` worst-case (Theorem V with explicit charges;
-  test = adjacent excursion/pair swaps by Theorem U, evaluated by
-  `r`-base hashing, candidate count `≤ L^2`, collision budget
-  `2^{-(u+1)}`). (2) **Nonempty** (Theorem W): literal witness at
-  `L = 428` in `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}` modulo the recorded `REFL`
-  reading, with `k* = 214`. (3) Covered part is exactly `E_15 ∩ T_16`
-  (nonempty and strict in `T_16`: four-marker family outside `E_15` proved);
-  `T_16 \ E_15` open. No milestone completion, no general lower bound.
+- **Question.** Repair the proof of Theorem U in the unique-Eulerian-circuit
+  note (audit PASS with repairs R1--R6, R8; R2 load-bearing) so it can be
+  merged into `optimal-noisy` (#506 milestone 2, exactly `eps = 1/20`,
+  Goal B): (1) prove the order-15 inversion branch with global Eulerian
+  uniqueness decodes `E_15` within the scope lock (neither `h` nor `B`
+  known, `N_A ≤ C N*` uniformly, worst-case `O(nL)`); (2) decide whether
+  `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}` is nonempty at `L ≥ 400` with an explicit
+  literal witness; (3) describe the covered part of `T_16`. Definitions
+  (`RES`, `H_R1`, `k*`, `A_dag`, recorded `REFL` reading) as merged.
+- **Result.** (1) **Conditional** (Theorem E conditional on `(H_conn)`):
+  the modified branch is promise-certified on `E_15` at `C_eu = 5·10^18`,
+  gate `T_inv(u+1,L)`, `O(nL)` worst-case (Theorem V with explicit charges,
+  including the corrected sieve decomposition `≤24L^2`, repair R8, and
+  the fixed Hierholzer discipline and tag-18 envelope ordering, repairs
+  R3/R4), **provided** Theorem U holds, which is proved here conditional
+  on `(H_conn)` (Section 2: local moves in all cases proved; path lemma
+  proved; termination/named hypothesis `(H_conn)` open). Theorem U is
+  stated in primitive form (repair R2b), the form used by the branch.
+  (2) **Nonempty** (Theorem W, unconditional modulo the recorded `REFL`
+  reading; does not use Theorem U): literal witness at `L = 428` in
+  `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}`, `k* = 214`. (3) Covered part is
+  `E_15 ∩ T_16` conditional on `(H_conn)` (nonempty by Theorem W, strict
+  in `T_16` by the marker exclusion now with the four-case gap check,
+  repair R6); `T_16 \ E_15` open. Status lines updated (repair R5: merged
+  k16 note audited PASS with repairs; Theorem SG OPEN). No milestone
+  completion, no general lower bound.
 - **Epistemic class.** Analytical research note, **not independently
-  audited**, not Lean-checked. Theorems U, E, V, Lemmas W1 and the marker
-  exclusion are proved here from the labelled audited imports of Section 1
-  (with the recorded `REFL` reading where stated; BEST/Bertrand/linear-sieve
-  cited as external standard). Finite checks are exact computations,
-  evidence only. The unaudited k16 note is context only.
+  audited as repaired**, not Lean-checked. Theorem W proved modulo
+  labelled audited imports and the recorded `REFL` reading. Theorem U
+  (primitive) and Theorem E proved conditional on `(H_conn)` from the
+  labelled audited imports of Section 1 (BEST/Bertrand/linear-sieve cited
+  as external standard; BEST used only for the count interpretation).
+  Finite checks are exact computations, evidence only.
 - **Assumptions.** The #506 scope lock; exactly `eps = 1/20`; the `X10'`
   slice `h = L` for soundness; single-strand oriented uniform-start reads;
-  Definition P/V and `N*` as in composition3; the imported audited statements
-  of Section 1.1 at their scopes; the recorded `REFL` reading.
-- **Evidence.** Proofs in Sections 2–7; verifier [A]–[G] of Section 8
+  Definition P/V and `N*` as in composition3; the imported audited
+  statements of Section 1.1 at their scopes; the recorded `REFL` reading;
+  and, for Theorems U/E only, `(H_conn)` (Section 2).
+- **Evidence.** Proofs in Sections 2--7 (Theorem U conditional via Lemma
+  Move + path lemma + `(H_conn)`; Theorem V work charges; Theorem W via
+  Lemma W1 and exact witness checks); verifier [A]--[G] of Section 8
   (17,013 exact checks: gates at `u+1`, BEST/brute/swap agreement on
-  12,414 small cases, full witness membership including `W` minima and the
-  80,000-candidate swap scan, marker exclusion instance, prime bound,
-  hash no-false-witness); `python3 scripts/check-research-docs.py`.
-- **Failed approaches.** BEST determinant (`Θ(L^3)`); core-collapse
-  distinct-degree predicates (small counterexamples); consecutive-branch-visit
-  windows (counterexample `ABACBC`); deterministic exact rotation checks in
-  `O(1)` per candidate via suffix structures (not developed; hashing with
-  recorded bases used instead).
-- **Recommended next packet.** Independent audit of Theorem U (Case 2) and
-  the Section 3 collision/work accounting first. Then: (a) resolve `REFL`
-  by a proved definition (blocks the `RES` caveat in Theorem W);
-  (b) attack `T_16 \ E_15` (at least two Eulerian circuits in `G_15`): use
-  higher-order spectra (`D_k`, `k > 15`) or whole-read alignment, noting
-  the unaudited k16 bounded-order blindness (context only) limits fixed-`k`
-  spectrum routes on the marker pair; (c) deterministic `O(nL)` exact
-  rotation checking for the swap test (suffix-array LCP with `O(1)` queries
-  and `O(L)` candidate generation) to remove branch randomness;
-  (d) full `(P-sound)` for `B > L` via the strong guard, as in Theorem F12
-  of the x10-decoder note (conditional, not claimed here).
-- **Branch and commit.** Branch `research/506-s50-euler-20261213`, based on
-  `origin/optimal-noisy` at `b7fd80c0`. Only
-  `docs/research/x10-euler-506.md` and
-  `docs/research/verify_506_x10_euler.py` are added by this packet (signed
-  commits, no merge into `main`, no GitHub post).
+  12,414 small cases, full witness membership including `W` minima and
+  the 80,000-candidate swap scan, marker exclusion instance, prime bound,
+  hash no-false-witness); audit verifier rerun budget is the audit note's
+  (16,758 checks); `python3 scripts/check-research-docs.py`.
+- **Failed approaches.** The original Case 1 pairing restoration
+  (disconnects in general; auditor's `AABABB` mechanism) and the
+  auditor's two-block transposition as a standalone `M`-drop (four
+  boundary pairings change; `M` can stay equal — corrected here to the
+  single-block move, whose third boundary pairing already disagreed by
+  injectivity); the original Case 2 rotation paragraph (gaps (a)--(c) of
+  the audit); BEST determinant (`Θ(L^3)`); core-collapse distinct-degree
+  predicates (small counterexamples); consecutive-branch-visit windows
+  (counterexample `ABACBC`); deterministic exact rotation checks in
+  `O(1)` per candidate via suffix structures (not developed; hashing
+  with recorded bases used instead). Global termination of the
+  agreement-increasing iteration resisted the potentials `M`, shortest
+  cycle length, and fixed-start agreement tried in this packet; hence
+  `(H_conn)` is named and left open rather than claimed.
+- **Recommended next packet.** Prove `(H_conn)` (connectivity of the
+  labelled Eulerian-circuit swap graph under adjacent excursion and
+  interleaved pair swaps), or equivalently close the wrap-around descent
+  in Section 2 with a global potential; then Theorem U/E become
+  unconditional and need only an audit. Then: (a) resolve `REFL` by a
+  proved definition (blocks the `RES` caveat in Theorem W); (b) attack
+  `T_16 \ E_15`; (c) deterministic `O(nL)` exact rotation checking to
+  remove branch randomness; (d) full `(P-sound)` for `B > L` (Theorem SG
+  now OPEN; not claimed here).
+- **Audit repair table.**
+
+  | Audit item | Change in this repair |
+  |---|---|
+  | R1 (Case 1) | Auditor's two-block transposition replaced by the single-block `B*` move (Lemma Move, clean case): three boundary pairings, third already disagreeing by injectivity, `M` non-increasing; global use conditional on `(H_conn)` |
+  | R2 (Case 2) | Local moves proved in both subcases (`g != wprev` bubbling; `g = wprev` pair swap); termination named `(H_conn)`, Theorem U/E marked conditional — not claimed |
+  | R2b (stabilisers) | Theorem U restricted to primitive type circuits (the branch primitivity-checks) |
+  | R3 (Hierholzer) | Fixed discipline stated identically for branch and verifier (increasing-code adjacency, stack order) |
+  | R4 (tag 18) | Tag 18 registered as envelope extension (tag-17 pattern); gate rejection before base entries read; `r`/base header caps before payload |
+  | R5 (stale status) | k16 note described as audited PASS with repairs (merged); Theorem SG marked OPEN (Lemma CV refuted); base line updated |
+  | R6 (marker gaps) | Four-case sorted-gap check added to the marker exclusion proposition |
+  | R8 (sieve/dead code) | Linear-sieve count decomposed (`≤8L^2` init + marks + lists `= ≤24L^2`); dead `rot_hashes` computation removed from verifier [E] |
+
+- **Branch and commit.** Branch `research/506-s50-eulerfix-20261213`,
+  based on `origin/research/506-s50-euleraudit-20261213` at `71c67dbb`
+  with `origin/optimal-noisy` merged (signed). Files changed by this
+  packet: `docs/research/x10-euler-506.md`,
+  `docs/research/verify_506_x10_euler.py` (signed commits, no merge
+  into `main`, no GitHub post).

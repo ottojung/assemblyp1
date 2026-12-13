@@ -489,8 +489,6 @@ def hash_unique_pass(S, k, bases):
                         blocks.append((a, ln))
                     cands.append([blocks[0], blocks[3], blocks[2], blocks[1]])
     for B in bases:
-        # rotation hashes
-        rot_hashes = set()
         # powers
         pw = [1] * (2*L + 1)
         for i in range(1, 2*L+1):
@@ -502,8 +500,6 @@ def hash_unique_pass(S, k, bases):
         def block_hash(a, ln):
             a %= L
             return (pref[a+ln] - pref[a]) % p
-        for s in range(L):
-            rot_hashes.add(block_hash(s, L) * pow(pw[s], -1, p) % p if False else block_hash(s, L))
         # NOTE: rotation hash here is hash of the length-L substring starting at s
         # (values in [0,p)); candidate W hash must use same convention:
         # H(seq) = sum_{i} x_i B^i over its own indexing. For a block sequence
