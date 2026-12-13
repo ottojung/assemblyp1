@@ -248,7 +248,7 @@ items):
 | Fact 1.1 (read law is the window average) | `Noisy5BLGuardRandom.noisy5Law_eq_window` | already kernel-checked |
 | Proposition 1.2, first display (`Var(X_a) = 59L/3600 + (112/3600)L p_a + (196/225)Var_t(C_a)`) | `varNoisy_eq` | kernel-checked |
 | Proposition 1.2, second display (`sum_a Var(X_a) = 29L/300 + (196/225)D(S)`) | `sum_varNoisy_eq` (with `sum_varWindow_eq_Wblock`) | kernel-checked |
-| Proposition 1.3 (triangular form of `D`) | none | **not formalized** |
+| Proposition 1.3 (triangular form of `D`) | `varWindow_readCount_eq_lag` (per letter), `Wblock_eq_lag` (summed), via `sum_sliding_sq` and `lagSelf` | kernel-checked (see [lean-506-guard-random-lag-506.md](lean-506-guard-random-lag-506.md)) |
 | Theorem OB / Corollary OB' (impossibility of a uniform `O(L)` bound) | none (the earlier `Noisy5BLGuardRandom.lemma_CV_false` remains the kernel-checked counterexample) | **not formalized here** |
 | Lemma CV_cond (`D <= L/4 -> Var(X_a) <= 955L/3600 <= 27L/100`) | `varNoisy_le_of_Wblock_le` | kernel-checked |
 | The statistic `U'` and `Theta` | `Ustat`, `Xbar`, `Theta` | defined |
@@ -259,6 +259,8 @@ items):
 | Lemma VE item 3, decision form (reject correctly) | `U_reject_correct` (via `eventProb_compl`) | kernel-checked |
 | Lemma VE item 4 (completeness concentration at `h = L`) | `U_tail` | kernel-checked (see [lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)) |
 | Lemma VE item 4, decision form (accept side of the `U'` conjunct) | `U_accept_correct` | kernel-checked (see [lean-506-guard-random-accept-506.md](lean-506-guard-random-accept-506.md)) |
+| The `U'` conjunct of `Psi_U'` as a decision | `Udecide`, `Udecide_accept`, `Udecide_reject`, `U_decide_correct` | kernel-checked |
+| Assembled guard `Psi_U'` | `PsiU` (non-`U'` conjuncts as the predicate `Other`), `PsiU_sound`, `PsiU_accept` | **partially formalized**: `U'` conjunct and union-bound assembly only; the gate/primitivity/`(V)`/`(S)`/`(UM)`/`(BND)`/`(Q)` conjuncts are not formalized |
 | Theorem SG-2L (full guard decision on `L < h < 2L`) | none | **not formalized** |
 | Proposition SP (weak-guard sample splitting) | none | **not formalized** (outside this random-half packet) |
 
@@ -281,7 +283,12 @@ bound (`Var(sum_a X_a^2) <= 4L^3`, `Var(sum_a m_a X_a) <= L^3/4`) and the
 window-mixture decomposition, not the note's `(3/2)L^3` covariance count
 verbatim; the internal `Z` constant is weaker, the final constants are not.
 The assembled guard theorem (the other conjuncts of `Psi_U'`) remains open
-in Lean. `Theta` and `U'` use neither `h` nor `B`.
+in Lean: [lean-506-guard-random-lag-506.md](lean-506-guard-random-lag-506.md)
+formalizes the `U'` decision (`Udecide`, `U_decide_correct`) and a conditional
+assembly (`PsiU` with the non-`U'` conjuncts as an explicit predicate `Other`,
+`PsiU_sound` and `PsiU_accept`), but `Other` is not the gate, primitivity,
+`(V)`, `(S)`, `(UM)`, `(BND)` or `(Q)`. `Theta` and `U'` use neither `h` nor
+`B`.
 
 Build and axiom evidence (billy-dev, Lean `v4.34.0`, `LEAN_NUM_THREADS=2`,
 one build at a time, Mathlib cache copied from an already-built checkout):
