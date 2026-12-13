@@ -41,10 +41,10 @@ Labels: **proved here** (argument below from the Sec. 1 imports),
 |---|---|---|
 | 1 | Multi-cycle arm, `J >= 2`: `(P-sound)` for every truth at the unchanged `52500 C_eff` scale | **PROVED here** (Theorem 2.2) |
 | 2 | Multi-cycle arm: `(P-complete)` on its length-proportional home slice, exact constants independent of `L` | **PROVED here** (Theorem 3.2) |
-| 3 | Three explicit home-slice multi-cycle instances at `L = 400`, `J = 2`, decoded by the arm (two with `lcm >= L`, one in part (ii) with `lcm = 399`) | **PROVED here** + verified finite (Sec. 4) |
+| 3 | Three explicit home-slice instances at `L = 400` with two heavy cycles, decoded in every `J` case (multi-cycle arm when `J = 2`; two with `lcm >= L`, one in part (ii) with `lcm = 399`) | **PROVED here** + verified finite (Sec. 4; `J` caveat) |
 | 4 | Part (iii): complete pair balance forces `gcd(p, h - m p) > 1` | **PROVED here** (Theorem 5.1) |
 | 5 | Part (iii) at `400 <= L <= 87381`: a pair-balanced `J = 1` truth with `gcd = 1` does not exist | **PROVED here** (Corollary 5.2) |
-| 6 | Part (iii) with `gcd > 1`; existence of pair-balanced truths at `L >= 400` | **OPEN** (census at small `L`, Sec. 5.3) |
+| 6 | Part (iii) with `gcd > 1`; existence of pair-balanced truths at `L >= 400`; at `L > 87381` the sub-threshold truths with a nonzero numerator | **OPEN** (census at small `L`, Sec. 5.3) |
 | 7 | Part (iv): sparse coarse stage for `D > n/4` | **NOT DONE** (no result; Sec. 6) |
 | 8 | Milestone 2 / Lean / manuscript | **NOT CLAIMED / NOT DONE / NOT CHANGED** |
 
@@ -158,10 +158,14 @@ run, but (M1) is the multi-cycle guard and the single-cycle method is tried
 first.
 
 Note (M2)(b) for adjacent pairs together with (M2)(a) implies the same
-inequality for **every** pair `H < H'`: monotonicity gives
-`|mu_H - mu_H'| = sum` of adjacent gaps, each gap is at least
-`16 sqrt(Var_P/m)/(H_i H_{i+1}) >= 16 sqrt(Var_P/m)/(H H')`, and there are
-`H' - H >= 1` terms, so `|mu_H - mu_H'| >= 16 sqrt(Var_P/m)/(H H')`.
+inequality for **every** pair `H < H'`: dividing (M2)(b) by
+`(H_i H_{i+1})^2` says each adjacent mean gap is at least
+`16 sqrt(Var_P/m)` (with no denominator), and monotonicity gives
+`|mu_H - mu_H'|` as the sum of the adjacent gaps between them, of which
+there is at least one, so `|mu_H - mu_H'| >= 16 sqrt(Var_P/m)`.
+[Audit XA1: an earlier display here carried spurious factors
+`1/(H_i H_{i+1})` and `1/(H H')`; the bound above is the exact one and
+the conclusion is unchanged.]
 
 ### 2.2 Soundness
 
@@ -243,9 +247,9 @@ only training-derived guards: it is blind to `h` and `B`.
 **Definition 3.1.** Let `H7M^Q` be the set of truths `S in C_506` with
 `L >= 400`, `S in R3`, and, at the given `n >= N_7(B,L,u)` with `D <= n/4`,
 `B >= |S|`, one of: an old arm `(A),(B),(C_Q),(E)` applies; or
-`lcm P(S) <= 127L/128`; or the strip guard of the tail note passes; or the
-general single-cycle arm's threshold passes; or `J >= 2` on `E` and some
-searched length-proportional pattern `P` has
+`lcm P(S) <= 127L/128`; or the strip guard of the tail note passes; or
+`J = 1` and the general single-cycle arm's threshold passes; or `J >= 2`
+on `E` and some searched length-proportional pattern `P` has
 `N_P(S)^2 >= 14336 L/C'`.
 
 **Theorem 3.2 ((P-complete) on `H7M^Q`; proved here).** For every
@@ -270,9 +274,10 @@ completeness applies. `[]`
 
 Remarks. (i) `N_P^2 >= 14336 L/C'` is `< 1` for `L <= 87381` (exact,
 verifier [A]), so at such `L` any `N_P >= 1` suffices. (ii) The theorem is
-stated with `J >= 2`, but the proof of Theorem 2.2 and Lemma 2.4 never uses
-`J >= 2`; for `J = 1` it overlaps the tail's general single-cycle arm
-(which has the same threshold), so nothing is lost by trying that arm first.
+stated with `J >= 2`, and the arm fires only then ((M1)); the proofs of
+Theorem 2.2 and Lemma 2.4 never use `J >= 2`, and for `J = 1` the tail's
+general single-cycle arm has the same threshold, so nothing is lost by
+trying that arm first.
 (iii) The hypothesis `D <= n/4` is part (iv)'s runtime guard, unchanged.
 
 ## 4. Explicit home-slice multi-cycle instances
@@ -288,28 +293,44 @@ period `r` would make every window multiplicity divisible by
 `h/gcd(r,h) >= 2`, as in the tail audit RA6). Hence `S in C_506` with
 `P(S) = {p_1, p_2}`.
 
+**Caveat on `J` (audit XA2).** `J` in Sec. 2.1 is the number of *varying*
+cycles, while the ring hypotheses checked here are about the *heavy*
+cycles, of which there are two; the varying cycles are a data-dependent
+subset, so only `J in {0,1,2}` is structural. The decoding conclusions
+below hold in every case: `J = 0` is a singleton eligible chain (the
+singleton method outputs `h`); `J = 1` is covered by the general
+single-cycle arm, whose letter numerator is `39900` for `A` at `p = 400`
+in (a) and `399 p` for `T` in (b)/(c), all above the `L = 400` threshold
+`14336*400/C'`; `J = 2` is the multi-cycle case of Sec. 2. The phrase
+"`J = 2`" below records the case in which the multi-cycle arm is the
+deciding one, not a proved fact about the chain.
+
 **(a) Equal-length cycles, `p_1 = p_2 = 400`.** `C_1, C_2` are primitive of
 length 400 with 100 of each letter, `m_1 = m_2 = M` least with
-`h = 800M + 399 >= H_1 = ceil((L 4^L)^{1/4})`. Then `J = 2`, `lcm = 400 >= L`,
-so the span-`p` arm is saturated (`L0 = L`), the strip guard fails
-(`L0 <= L-1` fails) and the general single-cycle arm is inapplicable
-((G1) fails). Letter `A` has `e_j/p_j = 1/4` in both cycles (length-
+`h = 800M + 399 >= H_1 = ceil((L 4^L)^{1/4})`. Then `lcm = 400 >= L`,
+so the span-`p` arm is saturated (`L0 = L`) and the strip guard fails
+(`L0 <= L-1` fails); when `J = 2` the general single-cycle arm is
+inapplicable ((G1) fails), and when `J = 1` it applies with `N_A = 39900`
+(caveat above). Letter `A` has `e_j/p_j = 1/4` in both cycles (length-
 proportional, `p_0 = 4`, `e_0 = 1`), and `d_h(A) = 200M`, so
 `N_A = |4 d_h(A) - h| = 399 = |W|`; the threshold holds. Theorem 3.2 decodes
 this truth.
 
 **(b) Coprime cycle lengths, `p_1 = 399`, `p_2 = 400`.** `C_1, C_2` are
 primitive words over `{A,C,G}` (no `T`) of lengths 399, 400 with
-`m_1 = m_2` least with `h = 399 m_1 + 400 m_2 + 399 >= H_1`. Then `J = 2`,
-`lcm(399,400) = 159600 >= L`, and the same three arms fail. Letter `T` is
+`m_1 = m_2` least with `h = 399 m_1 + 400 m_2 + 399 >= H_1`. Then
+`lcm(399,400) = 159600 >= L` when `J = 2`, and the same three arms fail;
+when `J = 1` the general arm applies with `N_T = 399 p >= 2793` (caveat
+above). Letter `T` is
 absent from both cycles (`lambda = 0`, `p_0 = 1`, `e_0 = 0`) and
 `d_h(T) = 399`, so `N_T = 399`; the threshold holds and Theorem 3.2 decodes
 this truth.
 
 **(c) The multi-cycle strip territory, `p_1 = 57`, `p_2 = 7` (part (ii)).**
 `C_1, C_2` are primitive words over `{A,C,G}` of lengths 57 and 7 with
-`m_1 = m_2` least with `h = 64 m + 399 >= H_1`. Then `J = 2` and
-`lcm(57,7) = 399`, so `L0 = 399` lies in `(127L/128, L-1]` at `L = 400`
+`m_1 = m_2` least with `h = 64 m + 399 >= H_1`. Then
+`lcm(57,7) = 399` when `J = 2`, so `L0 = 399` lies in
+`(127L/128, L-1]` at `L = 400`
 (`127L/128 = 396.875`): the span-`p` arm needs `L0 <= 127L/128` and fails,
 while the strip arm needs the eligible gap `Delta > 127L/128`. Since
 `gcd(57,7) = 1`, eligible differences `57 k_1 + 7 k_2` generate every
@@ -363,8 +384,9 @@ the divisibility step exhaustively for small primitive `C` (verifier [E]).
 
 **Corollary 5.2 (proved here).** Let `400 <= L <= 87381`. Let `S in C_506`
 be a truth with `J = 1`, whose unique varying cycle is `C` of length
-`p >= L`, written `S = C^m W` with `W` nonempty (it is nonempty because
-`S` is primitive and `C^m` is not). If all degree-`<=2` numerators are below the
+`p >= L`, written `S = C^m W` with `W` nonempty (it is nonempty unless
+`S = C^m`; then `m = 1` by primitivity and `w = 0`, so `gcd(p,0) = p > 1`
+and the conclusion already holds). If all degree-`<=2` numerators are below the
 general-arm threshold `14336 L/C'`, then `gcd(p, h - mp) > 1`.
 
 *Proof.* At `L <= 87381` the threshold is `< 1` (verifier [A]), and the
@@ -373,7 +395,12 @@ Theorem 5.1 with `w = h - mp`. `[]`
 
 So at `L <= 87381` every pair-balanced `J = 1` truth must have a shared
 factor between the varying cycle length and the total light length. The
-case `gcd > 1` remains open.
+`gcd > 1` case remains open. At `L > 87381` the threshold is at least `1`,
+so "below threshold" no longer means pair-balanced: there the
+sub-threshold truths with some nonzero numerator are also not covered.
+The pair-balanced ones still have the shared factor at every `L`, since
+Theorem 5.1 has no `L` restriction; only the "below threshold implies
+zero" step needs `L <= 87381`. [Audit XA4.]
 
 ### 5.3 Exact census at small L (finite evidence only)
 
@@ -404,7 +431,7 @@ algebra `m Delta^2 >= 256 Var (H H')^2`, `Var_P <= 6`, the threshold
 `14336 = 7168*6/3`, the `L <= 87381` cutoff, `125 c_eff < 2^4148` and the
 exact `Qmax = 1021`; `[B]` the ring engine against brute force on scaled
 instances; `[C]`/`[D]`/`[D2]` the three `L = 400` instances (ring hypotheses, `R3`,
-`(D)`, `J = 2`, `lcm = 400`, `159600`, `399`, the length-proportional pattern
+`(D)`, two heavy cycles, `lcm = 400`, `159600`, `399`, the length-proportional pattern
 and its exact numerator `399`); `[E]` the adjacent-pair identity, its
 balance form, and the divisibility step; `[F]` the census of Sec. 5.3.
 
@@ -423,7 +450,8 @@ stage for part (iv).
 `(P-sound)` for every truth at the unchanged `52500 C_eff` scale
 (Theorem 2.2) and `(P-complete)` on the length-proportional home slice
 `H7M^Q` at the same `14336 L/C'` threshold (Theorem 3.2), with three
-explicit `L = 400` instances (`J = 2`, all decoded): equal-length cycles
+explicit `L = 400` instances (two heavy cycles; decoded in every `J`
+case): equal-length cycles
 `400/400` via letter `A`, coprime lengths `399/400` via the absent letter
 `T`, and the part-(ii) shape `57/7` with `lcm = 399` in
 `(127L/128, L-1]` where the strip arm's `Delta` guard may fail. No new
@@ -432,7 +460,8 @@ forces `gcd(p, |W|) > 1` (Theorem 5.1); at `L <= 87381` "below threshold" is
 "zero", so every pair-balanced `J = 1` truth has the shared factor
 (Corollary 5.2). The census at small `L` found pair-balanced words only with
 `gcd > 1`. The `gcd > 1` case at `L >= 400` and the existence question stay
-**OPEN**. (3) Part (iv) was not attempted beyond what merge 153 records.
+**OPEN**, as do the `L > 87381` sub-threshold truths with a nonzero
+numerator. (3) Part (iv) was not attempted beyond what merge 153 records.
 
 **Epistemic class.** New analytical proofs (Theorems 2.2, 3.2, Lemma 2.4,
 Theorem 5.1, Corollary 5.2) modulo the audited imports; exact finite

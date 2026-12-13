@@ -316,7 +316,7 @@ ha, cnta, puresa = ring_hypotheses(L, blocks_a, lights_a, "instance (a)", brute=
 Ka, K4a, _ = check_D_R3(L, ha, "instance (a)")
 check(ha == 400 * (2 * Msum) + 399, "instance (a): h = 400 (m_1+m_2) + 399")
 check(400 >= L, "instance (a): lcm(p_1,p_2) = 400 >= L, span-p arm saturated")
-check(len(blocks_a) == 2, "instance (a): J = 2, general single-cycle arm inapplicable")
+check(len(blocks_a) == 2, "instance (a): two heavy cycles (J in {0,1,2} is data-dependent; see the note's caveat)")
 eA1 = sum(1 for x in C1 if x == 0)
 eA2 = sum(1 for x in C2 if x == 0)
 check(eA1 * len(C2) == eA2 * len(C1) and Fraction(eA1, len(C1)) == Fraction(1, 4),
