@@ -227,10 +227,13 @@ scale exceeds `h^8`; `Kguard = 26214800 >= h`.
 ### 3.3 Comparison with `N*`
 
 Take `B = h` and `h = K//2` (which is in `R2`; at `L = 400`,
-`K = 16356417` and `h = 8178208`). Because `A h^2 L >= 30000u` (checked
-exactly), `n_seed >= A h^6`: otherwise `Bcap_eff(n_seed) < h <= Kguard`,
-so `Bcap_eff = Bcap`, and `Bcap^4 <= n_seed L/(30000u)` (or `Bcap = L`
-with `n_seed < 30000u L^3`) gives `A h^2 L < 30000u`, a contradiction.
+`K = 16356417` and `h = 8178208`). Because `A L^3 >= 480000u` (checked
+exactly: `A >= 8*57^4*Lambda >= 8*57^4*11` and `8*57^4*11*L^3 >= 480000u`),
+one has `n_seed >= A h^6`: otherwise `Bcap_eff(n_seed) < h <= Kguard`, so
+`Bcap_eff = Bcap`; if `Bcap > L`, then `nL < 30000u h^4` and
+`n >= A h^4 L^2`, hence `A L^3 < 30000u`; if `Bcap = L`, then
+`nL < 30000u (L+1)^4 <= 480000u L^4` and `n >= A h^4 L^2 >= A L^6`,
+hence `A L^3 < 480000u`; both contradict the displayed inequality.
 
 The merged upper bound at `B = h` is `N* <= c h^4 t V^L` with an absolute
 `c` ([nstar-scale-506.md](nstar-scale-506.md) Sec. 5). Hence
