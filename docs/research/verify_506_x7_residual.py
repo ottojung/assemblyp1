@@ -435,6 +435,24 @@ cnt18 = windows_counts(S18, L18)
 check(sorted(Counter(c for w, c in cnt18.items() if c >= 2).items()) == [(m18 - 2, 5), (m18 - 1, 7)],
       "[E] L=18 analogue heavy multiplicities {m-2, m-1}")
 
+# Remark 2.2: the single letter G avoids the 12-periodic word and d = 17
+W12 = [A_] * (p18 - 1) + [C_]
+check(all(W12[(j) % p18] != G_ for j in range(p18)), "[E] G does not occur in the 12-periodic word")
+cnt18b = windows_counts(S18, L18)
+cyc18 = set()
+for cyc in heavy_cycles(cnt18b):
+    for vtx in cyc:
+        for w, cc in cnt18b.items():
+            if w[:-1] == vtx and cc >= 2:
+                cyc18.add(w)
+ds = []
+for k in range(kmax18 + 1):
+    ck = dict(cnt18b)
+    for w in cyc18:
+        ck[w] -= k
+    ds.append(sum(c for w, c in ck.items() if w[0] == G_))
+check(len(set(ds)) == 1 and ds[0] == g18, f"[E] Remark 2.2: d = {ds[0]} constant for the span-0 pattern")
+
 # ---------------------------------------------------------------------------
 # [F] Census
 # ---------------------------------------------------------------------------

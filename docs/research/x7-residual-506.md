@@ -84,7 +84,7 @@ chain are the true ones. Let `c_h` be the true spectrum and let
 positive flow on each, monotone chain). Write
 
 ```
-L0 = lcm(len C_1, ..., len C_J)      (saturated at L)
+L0 = lcm(len C_1, ..., len C_J)      (saturated at L; L0 = 1 if J = 0)
 ```
 
 and note that every edge of the difference lies on a cycle whose word is
@@ -151,6 +151,16 @@ Conditional on the clean window the mean lies in `[0, d/q]`; hence
 Work: the pattern costs `O(U)` after the Euler spelling `O(UL)`; the
 statistic costs `O(q) <= O(L)` per read and the group pass `O(nL)`; no new
 dense allocation.
+
+**Remark 2.2 (choice of pattern).** Any pattern that occurs in `S` and
+avoids the periodic word of every varying cycle satisfies Lemma 2.1(2)
+with `d` its occurrence count in `S`. The mismatch pair at distance `p`
+is the guaranteed choice (it kills every cycle whose length divides `p`);
+a shorter available pattern is strictly better because `q = L-b` is
+larger and `R = 2^r` smaller. For example, in the `L=18` analogue of
+Sec. 6 the single letter `G` (span `0`) already avoids the `12`-periodic
+word `(A^11 C)^infty` and has `d = 17` constant over every lap (verified
+finite). The arm's guarantee does not depend on this optimization.
 
 ### 2.3 Soundness and completeness
 
