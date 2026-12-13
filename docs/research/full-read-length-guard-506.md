@@ -17,7 +17,7 @@ families, refutes full (P-sound) for the dispatch Euler branch as defined,
 and states the exact remaining open statement for a general `O(nL)`
 length-blind guard. Update: weak `(GUARD)` for `L < h < 2L` is proved by
 [full-read-bl-guard-close-506.md](full-read-bl-guard-close-506.md) (audited,
-with repairs); the strong `(GUARD)` for all `h > L` is proved by [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) (audited, with repairs); `X10'` still needs its decoder half.
+with repairs); the strong `(GUARD)` for all `h > L` is **OPEN**: the proof in [full-read-bl-guard-strong-506.md](full-read-bl-guard-strong-506.md) (audited, with repairs) rests on Lemma CV, which is refuted for this read model by the kernel-checked `AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false` (see [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) restores, for the modified test `Psi_U'`, only the `L < |S| < 2L` part of the strong guard (Theorem SG-2L), so `h = 2L`, `h > 2L` and everything needing all `|S| > L` remain open; `X10'` still needs its decoder half.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506,

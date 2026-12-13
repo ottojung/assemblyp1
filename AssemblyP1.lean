@@ -19,6 +19,7 @@ import AssemblyP1.Noisy5BLCharacter
 import AssemblyP1.Noisy5BLDecoder
 import AssemblyP1.Noisy5Reversal
 import AssemblyP1.Noisy5BLGuardCore
+import AssemblyP1.Noisy5BLGuardRandom
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1526,3 +1527,6 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5Reversal.eventProb_revGenome_of_invariant
 #print axioms AssemblyP1.Noisy5Reversal.eventProb_revGenome_statistic
 #print axioms AssemblyP1.Noisy5BLGuardCore.lemma_split
+#print axioms AssemblyP1.Noisy5BLGuardRandom.lemma_CV_false
+#print axioms AssemblyP1.Noisy5BLGuardRandom.lemma_CV_counterexample
+#print axioms AssemblyP1.Noisy5BLGuardRandom.varNoisy_ge_lam_sq_varWindow

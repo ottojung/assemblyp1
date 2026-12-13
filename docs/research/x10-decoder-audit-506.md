@@ -2,7 +2,11 @@
 
 Status: **independent audit, not the author's note. Overall verdict: PASS with
 repairs (R-1 to R-4); no FAIL and no exact counterexample to any load-bearing
-mathematical claim.** The audited note's Theorems A12, R12-C, R12-S and V12 are
+mathematical claim.** **Update 2026-12-13:** the imported strong guard
+`Theorem SG` cited by Theorem F12 is now **OPEN** (Lemma CV refuted,
+[lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)); the
+conditional Theorem F12 remains a correct composition, but its `Psi_U` half is
+conditional on an open statement. The audited note's Theorems A12, R12-C, R12-S and V12 are
 correct arguments, and the conditional Theorem F12 is a correct composition
 once the strong guard it cites is replaced by its audited form (the audit of
 that guard is PASS with repairs R-1..R-6, none of which changes `Theorem SG`).
