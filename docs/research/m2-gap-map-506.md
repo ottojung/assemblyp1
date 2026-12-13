@@ -490,6 +490,32 @@ the decoder-half note is "not merged" is stale in the `optimal-noisy`
 sense: it is part of `origin/optimal-noisy` at `7c9a8635`; it is not on
 `main` and not Lean-checked.)
 
+**Audited progress, not a closure (2026-12-13, `X10'` remainder packet).**
+The remainder note [x10-remainder-506.md](x10-remainder-506.md) (branch
+`research/506-s50-x10rem-20261213` at `1863b2db`) is independently audited
+in [x10-remainder-audit-506.md](x10-remainder-audit-506.md): **PASS with
+repairs R-1--R-4** (R-1 the family definition in Theorem C1, R-2 the `ceil`
+step in Theorem C2, R-3 the recorded `C2odd`/`C3neq` readings, R-4 a vertex
+count), applied on `research/506-s50-x10remaudit-20261213`; the repaired
+note is not re-audited. It proves, at `B = L` and `L >= 400`:
+
+- `NP1-home cap E_16 != empty` at `L = 2000` (`S_NP`, in `P`) and
+  `SUPERLIN cap {k* >= 16} cap E_16 != empty` at `L = 400` (`S_SING`, in
+  `U`), so the `E_16^c` intersections of the remainder display (repair R1
+  above) cannot be dropped;
+- `E_16 cap T_16 \ E_15 != empty` at `L = 400` (`S400`, with `k* = 200`,
+  `Phi_16 = 1`, `Phi_15 > 1`);
+- two method obstructions on `T_16 \ E_16`: no exact-recovery
+  tensor-inversion branch of order `k(L)` (dense or sparse) is
+  `(P-complete)` on `T_16` at a gate `<= C N*` for any fixed `C`
+  (Theorem C1), and the alignment statistic fails `(H)` on the
+  four-marker family (Theorem C2);
+- binary census `L = 17, 18` (and the imported `L = 19, 20` rows,
+  recomputed in the audit): every `k* >= 16` word is in `E_15 cap E_16`.
+
+None of this closes O4: `T_16 \ E_16`, `P \ E_16`, `U \ E_16` and the full
+`(P-sound)` for `B > L` remain open, so O4 stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -519,6 +545,16 @@ in `H^(15) = {k* <= 15}`; the audit
 the selector value with the displayed-formula repair. The `T_16`,
 `NP1-home` and `SUPERLIN` pieces at `k* >= 16` still have no slice
 `(P-sound)` on record, so O5 as stated stays **OPEN**.
+
+**Audited progress, not a closure (2026-12-13, `X10'` remainder packet).**
+The audit of [x10-remainder-506.md](x10-remainder-506.md) in
+[x10-remainder-audit-506.md](x10-remainder-audit-506.md) (PASS with repairs
+R-1--R-4) confirms at `B = L`: `P cap E_16` and `U cap E_16` are nonempty
+and `T_16 cap E_16 \ E_15` is nonempty at `L = 400`, so the slice
+`(P-sound)` supplied by the order-16 branch on `E_16` is not vacuous on the
+`T_16` piece, and the pieces still without a slice `(P-sound)` are exactly
+`T_16 \ E_16`, `P \ E_16` and `U \ E_16`. The note proves no new
+`(P-sound)` itself; O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
