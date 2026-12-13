@@ -88,7 +88,7 @@ mismatch at position `D1` lies in every block, since
 `j <= D1 <= j+L-D1-1` for all `j` (verified exactly for `L in {400,1000}`).
 
 Exact counterexample (`L = 400`, `w0 = A^{400}`,
-`Y = A^{62} C A^{337}`, a single substitution at position `63 = D1`):
+`Y = A^{63} C A^{336}`, a single substitution at position `63 = D1`):
 `s = 1 <= D3 = 61`, yet no block of `Y` equals the corresponding block of
 `w0` (verifier Block B3). With one component, `Y` is left **unassigned**,
 so the claim "assigned to `G`" is false. The same happens in the shipped
