@@ -510,9 +510,10 @@ theorem window14_bijective {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
 `14 -> 15` successor map is forced: the forced map is a permutation of the
 `14`-mer support and the window sequence is its orbit, which visits every
 support element once because the window map is bijective. -/
-theorem forced_singleCycle {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
-    (hprim : H10 S) (hF : Forced hL S) : SingleCycle hL S hF := by
-  refine ⟨⟨window (L := 14) hL S ⟨0, hL⟩, window_pos hL 14 S ⟨0, hL⟩⟩, ?_⟩
+theorem forced_singleCycle_canonical {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
+    (hprim : H10 S) (hF : Forced hL S) :
+    Function.Bijective (fun t : Fin L => (succNode hL S hF)^[t.val]
+      ⟨window (L := 14) hL S ⟨0, hL⟩, window_pos hL 14 S ⟨0, hL⟩⟩) := by
   have hbij := window14_bijective hL hprim hF
   have hfun : (fun t : Fin L =>
       (succNode hL S hF)^[t.val]
@@ -530,6 +531,47 @@ theorem forced_singleCycle {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
     exact Fin.ext (by simpa using Nat.mod_eq_of_lt t.isLt)
   rw [hfun]
   exact hbij
+
+/-- **The single-cycle clause is automatic** for a primitive word whose
+`14 -> 15` successor map is forced: the forced map is a permutation of the
+`14`-mer support and the window sequence is its orbit, which visits every
+support element once because the window map is bijective. -/
+theorem forced_singleCycle {L : ℕ} (hL : 0 < L) {S : Fin L → DNA}
+    (hprim : H10 S) (hF : Forced hL S) : SingleCycle hL S hF :=
+  ⟨_, forced_singleCycle_canonical hL hprim hF⟩
+
+/-- The word read off the forced cycle from the `14`-window of position `0`:
+step `t` applies `succNode` exactly `t` times and outputs the first letter.
+This is the cycle traversal of the branch, as a function on `Fin L`. -/
+def cycleWord {L : ℕ} (hL : 0 < L) (S : Fin L → DNA) (hF : Forced hL S) : Fin L → DNA :=
+  fun t => ((succNode hL S hF)^[t.val]
+    ⟨window (L := 14) hL S ⟨0, hL⟩, window_pos hL 14 S ⟨0, hL⟩⟩).val ⟨0, by norm_num⟩
+
+/-- The traversal outputs the truth exactly: its `t`-th node is the
+`14`-window at `t`, whose first letter is `S t`. -/
+theorem cycleWord_eq {L : ℕ} (hL : 0 < L) {S : Fin L → DNA} (hF : Forced hL S) :
+    cycleWord hL S hF = S := by
+  funext t
+  unfold cycleWord
+  rw [succNode_iterate, nextStart_iterate]
+  simp only [window, Nat.zero_add]
+  show cyc hL S (t.val % L + 0) = S t
+  rw [Nat.add_zero]
+  unfold cyc
+  congr 1
+  apply Fin.ext
+  simp [Nat.mod_eq_of_lt t.isLt]
+
+/-- **The decode traversal with its step count.** On `H_inv`, the forced map
+exists, the traversal outputs `S`, and the `L` nodes visited by the first `L`
+steps are pairwise distinct and exhaust the `14`-mer support (`Fin L` is the
+whole step budget). -/
+theorem hInv_cycleWord {L : ℕ} (hL : 0 < L) {S : Fin L → DNA} (hS : HInv hL S) :
+    ∃ hF : Forced hL S, cycleWord hL S hF = S ∧
+      Function.Bijective (fun t : Fin L => (succNode hL S hF)^[t.val]
+        ⟨window (L := 14) hL S ⟨0, hL⟩, window_pos hL 14 S ⟨0, hL⟩⟩) := by
+  obtain ⟨hF, -⟩ := hS.2
+  exact ⟨hF, cycleWord_eq hL hF, forced_singleCycle_canonical hL hS.1 hF⟩
 
 /-- **The corrected characterisation** (no `15 <= L` hypothesis):
 `H_inv` is exactly `H_10`, pairwise distinct `15`-windows, and forcedness of

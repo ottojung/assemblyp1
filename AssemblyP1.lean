@@ -1502,6 +1502,9 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.X10K14Inversion.HInv_iff_kStar
 #print axioms AssemblyP1.X10K14Inversion.forced_singleCycle
 #print axioms AssemblyP1.X10K14Inversion.window14_bijective
+#print axioms AssemblyP1.X10K14Inversion.forced_singleCycle_canonical
+#print axioms AssemblyP1.X10K14Inversion.cycleWord_eq
+#print axioms AssemblyP1.X10K14Inversion.hInv_cycleWord
 #print axioms AssemblyP1.X10K14Sample.var_Tstat_channel_le_r15
 #print axioms AssemblyP1.X10K14Sample.var_Tstat_noisy_le_r15
 #print axioms AssemblyP1.X10K14Sample.per_query_tail15

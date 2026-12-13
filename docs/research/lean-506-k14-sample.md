@@ -37,6 +37,11 @@ In `AssemblyP1/X10K14Inversion.lean` (definitions unchanged):
 * The counterexample stays `levelFifteen_not_hInv` (the word `0^15 1` is in
   `H_10 cap {k* <= 15}` and not in `H_inv`), so the two directions together
   pin the exact relation.
+* The cycle traversal as a function: `cycleWord` follows the forced map for
+  `t < L` steps and outputs the first letter; `cycleWord_eq` proves it returns
+  the truth exactly, and `hInv_cycleWord` records that on `H_inv` the `L`
+  visited nodes are pairwise distinct and exhaust the `14`-mer support
+  (`Fin L` is the whole step budget).
 
 ## 2. The `r = 15` sample-bound pieces
 
@@ -79,10 +84,11 @@ statistic)`, which is exactly the branch's step-3 inverted count after
   repository, so that comparison is **not** re-proved here; only the
   arithmetic core `C15 * (log 2 + 15 log 4 + u log 2) <= 9000 (u+22)` is
   kernel-checked. The constant `C = 10^18` is therefore not formalized.
-* The `O(nL)` decode traversal (`out_inv` step 4-5 and `check_inv`) as a
-  function with a step-count bound: **not done** in this packet. The
-  determination map `decode` and the cycle structure (`forced_singleCycle`)
-  are kernel-checked, but the runtime-bounded traversal is not.
+* The `O(nL)` runtime accounting of the decode traversal (`out_inv` step 4-5
+  and `check_inv`): the traversal itself is now a kernel-checked function with
+  an exact `L`-step budget (`cycleWord`, `hInv_cycleWord`), but the word-RAM
+  cost model, the sparse certificate and the verifier are **not**
+  formalized.
 * Theorem I as a whole, and milestone completion, remain open.
 
 ## 4. Build and axiom record
@@ -122,8 +128,9 @@ kernel-checked Lean theorems are the proof.
   per-coordinate Bernstein tail `2 exp(-n/(C_15 L))`, the `4^15` union bound,
   and the gate `4^15 * 2 exp(-n/(C_15 L)) <= delta ->` all `4^15` rounded
   estimates equal `D_15(S)_c` with probability `>= 1 - delta`, plus the
-  `T_inv` threshold form. Not formalized: the `N*` comparison and the
-  `O(nL)` traversal.
+  `T_inv` threshold form; (3) the cycle traversal as a function with an
+  exact `L`-step budget. Not formalized: the `N*` comparison and the word-RAM
+  runtime accounting.
 - **Epistemic class.** Kernel-checked finite-dimensional statements (Lean 4,
   Mathlib) plus exact rational constant checks in a finite verifier. The
   `N*` comparison and the traversal runtime remain prose/open.
