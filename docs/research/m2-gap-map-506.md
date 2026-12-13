@@ -105,6 +105,8 @@ obstruction of its parent.
     - `X7'` on the `(D)+(A)-(E)` subclass [PROVED-AUDITED] (E11)
     - `X7'` at `Q = 2`: `(P-sound)` [PROVED-AUDITED] (E12)
     - `X7'` at `Q = 2`: `(P-complete)` and promise certification on `H7^2` [PROVED-AUDITED] (E28)
+    - `X7'` at every fixed `Q`: `(P-sound)` [PROVED-AUDITED] (E31)
+    - `X7'` at every fixed `Q`: `(P-complete)` and promise certification on `H7^Q` [PROVED-AUDITED] (E32)
   - `X8'` middle-band branch `R2` [OPEN] (E13)
     - `X8'` on `W_band` [PROVED-AUDITED] (E14)
     - `X8'` on `H_gamma3` (composed selector) [PROVED-AUDITED] (E15)
@@ -225,6 +227,22 @@ NOTE: [x9-word-soundness-506.md](x9-word-soundness-506.md) §0. Verdicts
 STATUS: <<**PROVED here** (Sec. 5): with `C_Q(2) = 626502316 < G = 10^9`>>
 AUDIT: [x9-word-soundness-audit-506.md](x9-word-soundness-audit-506.md) §0. Verdicts
 AUDIT-STATUS: <<with the audited (P-sound) the branch is promise-certified on `H7^2`>>
+
+ENTRY E31
+NODE: X7' at every fixed Q, (P-sound)
+LABEL: PROVED-AUDITED
+NOTE: [x7-q3-506.md](x7-q3-506.md) §3.2 Theorem
+STATUS: <<**Theorem 3.1 ((P-sound); proved here).**>>
+AUDIT: [x7-q3-audit-506.md](x7-q3-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with repairs**>>
+
+ENTRY E32
+NODE: X7' at every fixed Q, (P-complete) and promise certification on H7^Q
+LABEL: PROVED-AUDITED
+NOTE: [x7-q3-506.md](x7-q3-506.md) §4.3 Theorem
+STATUS: <<**Theorem 4.1 ((P-complete); proved here).**>>
+AUDIT: [x7-q3-audit-506.md](x7-q3-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<is correct modulo the audited imports at their stated scopes>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -367,9 +385,36 @@ and `(P-sound)` at `C_{0,7} N*(B,L,2^-u)` for every truth `|S| <= B`.
 **Already ruled out.** The monotone-lap certificate is `h`-correct only on
 `(D)+(A)-(E)` (E11). At `Q = 2` the branch is promise-certified on `H7^2`
 (E12, E28), but `Q >= 3` exceeds the `G`-envelope on the displayed sufficient
-condition (long-read-soundness §0). No correct general branch is known, and
-under the old Definition 3.1 interface the regime is refuted modulo the
-`R2` existence repair (composition3 §6.1).
+condition (long-read-soundness §0) (historical: the `G`-route sufficient
+condition only; superseded for fixed `Q` by E31/E32 below). No correct
+general branch is known, and under the old Definition 3.1 interface the
+regime is refuted modulo the `R2` existence repair (composition3 §6.1).
+
+**Audited progress, not a closure (2026-12-13, X7' fixed-Q packet).** The
+note [x7-q3-506.md](x7-q3-506.md) proves, and the independent audit
+[x7-q3-audit-506.md](x7-q3-audit-506.md) §0 passes with repairs R1-R5
+(applied in the note; audit verifier
+[verify_506_x7_q3_audit.py](verify_506_x7_q3_audit.py), 109 exact
+checks), that for every fixed `Q >= 1`, `out_7^{(Q)}` is
+promise-certified on `H7^Q` under tag 0 with
+`C_{0,7}(Q) = 52500 C_Q(Q)` (least absorption constant;
+`C_Q(2) = 626502316`, `C_Q(3) = 22548731222`, recomputed exactly) and
+`c_7(Q) = 105000 C_Q(Q)`, in worst-case `O_Q(nL)` work. Scheduling is
+by the `c_q` route (no `G` enlargement; the `C_Q < G` condition is a
+sufficient condition for the alternative `G` route only): in the
+cited selector (x9-word-soundness §6), every `Q <= 1021` (exact
+maximum) fits the unchanged final constant `C = 2^4149`, and every
+fixed `Q` fits with the explicit `C(Q)`. No shared self-check is
+needed or used (`Psi^sharp` rejects every home output, `|g| = h >= K
+> L`); O7 is unchanged. Inside the home slice `{L>=400} cap R3` the
+residual after all finite `Q` is exactly `Res400` (x7-q3 §6.1 as
+repaired): the `not (D)` part (characterized, uninstantiated) and
+the part satisfying `(D)` but failing `(A)`, `(B)`, `(E)` with some
+`p in P(S)`, `4p+2 > L` (instantiated at `L=400`, `p=201`, x7-q3
+§7.6). Constants grow like `Q^2 16^Q`, so growing `Q` through
+`(C_Q)` admits no absolute constant by this route (obstruction for
+this route only; no general lower bound). O1 as stated stays
+**OPEN** on `Res400`.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
@@ -619,6 +664,78 @@ has 82 (the tautological checks are replaced by real ones, note §10). The
 audit's independent verifier is `verify_506_psound_selfcheck_audit.py`
 (47 exact checks, no shared code).
 
+**Further partial result, audited (2026-12-13, not merged).** The note
+[psound-crosslength-506.md](psound-crosslength-506.md) (verifier
+`verify_506_psound_crosslength.py`) attacks O7 cross-length: the exact gap
+lemma `|D_w(S)/h - D_w(g)/m| in {0} u [1/lcm(h,m),1]`; the refutation of
+"the gap alone separates" and of read-only recovery of `h` (equal
+normalised pair spectra, and `q_S = q_g`, for `S = AACC` vs
+`g = AAACCCAC` at `L = 2`); a candidate-conditioned check on the spread
+slice `p_max <= 1/L` (its Theorem D); the KEY-L analogue
+`Delta Var_a = (2/(hm)) sum_t (L-t) n_t` with `Delta Var_a in (2/(hm))Z`;
+a primitive zero instance at `|g| > L`; and the two-run variance
+obstruction. Independent audit:
+[psound-crosslength-audit-506.md](psound-crosslength-audit-506.md) with
+`verify_506_psound_crosslength_audit.py` (46 exact checks, no shared code).
+The audit accepts Lemma A, the two refutations, the Theorem F
+identity/integrality and the zero instance, and **does not accept Theorem
+D**: its Lemma C assumes the raw noisy `k`-mer frequency is unbiased for
+the clean spectrum, while `E[P_hat] = K^{tensor k}(D(S)/h)`; at
+`S = g = AACC`, `L = 2` the check rejects the truth (`E[P_hat(AA)] =
+841/3600 != 1/4`), so the completeness bullet fails in the theorem's whole
+`n` range. The audit's repair is to deconvolve the counts
+(`(K^{-1})^{tensor k}`, as the `V` front end does), which costs a variance
+factor `(31/28)^{2k} < 7` and suggests `G' = 2^23`, and to add the omitted
+branch hypothesis `U >= L` (and the `ti` conversion for general
+`delta`). It also corrects Proposition E's constants (the claimed
+`Var(P_hat) >= L/(100n)` is impossible; the exact per-read `sigma^2` lower
+bound is `c2 = (3248/3600)^2/16`), Proposition H's boundary (`L >= 2172`,
+not `L > 2150`) and a missing `1/L` in §5.1. O7 remains **OPEN**; E27 keeps
+its label.
+
+**Repair applied (2026-12-13, not merged).** [psound-crosslength-506.md](psound-crosslength-506.md)
+was repaired in commit `3a21e718` on `research/506-s50-psound2fix-20261213`,
+with `verify_506_psound_crosslength.py` updated: Theorem D is re-proved for
+the deconvolved statistic `P_dec = (K^{-1})^{tensor k} P_hat` (variance
+`<= 7/n`, so no spread hypothesis), under `U >= L` and with the
+general-`delta` conversion at `C_0 = 2^63`; constants `G' = 2^23` and
+`C_0 = 2^60` (the exact recomputation needs only `G' = 2^20`).
+Proposition E's exact constants are `c2 = (3248/3600)^2/16` and
+`V_0 = L c2`; Proposition H's boundary is `L >= 2172`; the §5.1 chain
+carries the `1/L`; Theorem F's KEY-L consistency needs `Dmax`/`PER-S` and
+has factor `1/h`. O7 remains **OPEN**; E27 keeps its label.
+
+**Independent re-audit (2026-12-13, not merged).** The note above was
+re-audited in [psound-crosslength-reaudit-506.md](psound-crosslength-reaudit-506.md)
+with independent exact verifier
+`verify_506_psound_crosslength_reaudit.py` (52 checks).
+**Theorem D as repaired in `3a21e718` (no spread hypothesis) is
+refuted**: its Bernstein exponent inserts the mean variance `7/n` as
+the per-read variance, double-counting `n`; the correct exponent
+scales like `G'u/L`, hiding a factor `L`, and the explicit family
+`S = A^{2L}C^{2L+1}`, `w = A^9`, `L >= 402653184`, `u = 3`, `g = S`,
+`n >= max(C_0 N*, G'L^3*3)` satisfies every other hypothesis while
+`Pr[accept] <= 55/64 < 7/8` (Paley-Zygmund; the two-run truth is off
+the spread slice). The repair R-8 (applied on the re-audit branch)
+restores the spread hypothesis `max_w Q_S(w) <= 1/L`: Theorem D then
+passes with the correct one-case exponent `>= G'u/960`, `G' = 2^23`
+(`2^20` also suffices), `C_0 = 2^60` (`2^63 >= 5*2^60` for general
+`delta`), `U >= L`, worst-case `O(nL)` including the deconvolution
+and the `U < L` dispatch. Lemma C's statement stands (proof chain
+repaired by Minkowski); Lemma A, B2, B3, Theorem F (R-4), Proposition E
+(R-5: `Delta = 3248/3600`, `c2 = Delta^2/16`, `V_0 = L c2`), Proposition G,
+Proposition H (R-6: boundary `L >= 2172`) and Section 5.1 (R-7: the
+`1/L`) all PASS independently. What remains open after R-8:
+completeness in the `U < L` branch beyond the rigid `R1` slice
+(Remark D3, at the merged `Psi^sharp` constants `2^203`/`2^206`);
+candidates with an identical consecutive `k`-gram spectrum (not
+separated; existence of primitive cross-length pairs at `L >= 9` for
+all `k <= 9` open); any variance-efficient check without spread at the
+`C N*` scale (the two-run obstruction is exact for the raw and
+deconvolved `k`-mer statistics analysed here, not a benchmark lower
+bound); KEY-L positivity at `|g| > L`; and the general Chernoff
+conversion. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
@@ -728,8 +845,9 @@ worst-case `O(nL)` word-RAM. Theorem 3.1'' reduces it to `X1'`-`X10'`.
 needed. `X6'` is now proved on its full home class (both halves) by
 dense-long-read-sound-506.md, audited, and composed in
 shared-verify-composition-506.md. The remaining branch obligations are
-`X7'`, `X8'`, `X9'`, `X10'`, with `X7'` promise-certified only at `Q = 2`
-(`H7^2`), `X8'` only on `W_band u H_gamma3`, `X9'` only `(P-complete)` on
+`X7'`, `X8'`, `X9'`, `X10'`, with `X7'` promise-certified on `H7^Q` for
+every fixed `Q` (E31/E32) but with the exact residual `Res400` still
+open, `X8'` only on `W_band u H_gamma3`, `X9'` only `(P-complete)` on
 `W_R1`, and `X10'` only on the `H_R1` slice plus the `|S| > L` guard half.
 Every `(P-sound)` clause outside those slices is still open, and the shared
 self-check would be the highest-leverage single lemma. Twelve status-level
