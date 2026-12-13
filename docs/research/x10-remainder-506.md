@@ -1,7 +1,9 @@
 # The `X10'` remainder after `E_16`: exact members in `NP1-home cap E_16` and in the `SUPERLIN` piece, a witnessed `E_16 cap T_16 \ E_15` at `L = 400`, and exact obstructions for sparse order-`k(L)` inversion and alignment on the frontier `T_16 \ E_16` (#506 milestone 2, exactly `eps = 1/20`, gap-map leaves O4 and O5)
 
 Status: **research note, proved here modulo the labelled audited imports of
-Section 1; not independently audited; not Lean-checked.** Session 50,
+Section 1; independently audited in
+[x10-remainder-audit-506.md](x10-remainder-audit-506.md) (PASS with repairs
+R-1--R-4, applied here); not Lean-checked.** Session 50,
 2026-12-13, branch `research/506-s50-x10rem-20261213`, based on
 `origin/optimal-noisy` at `18df9b7a` (which contains
 [x10-t16-506.md](x10-t16-506.md) and its audit
@@ -23,10 +25,10 @@ pieces intersected with `E_16^c`.
   audit's alternative "prove the intersections empty" in the negative,
   by exact members.)
 * **(b) `E_16 cap T_16 \ E_15` is nonempty at `L = 400` (Theorem B,
-  proved here modulo the recorded `REFL` reading).** The literal word
+  proved here modulo the recorded `REFL`/`C2odd`/`C3neq` readings).** The literal word
   `S400 = A^15 X A^15 Y` of Section 4 (blocks `X, Y` of length 185 over
   `{C,G}` differing in exactly one position) is primitive, has
-  `k* = 200`, lies in `RES \ H_R1` (modulo the recorded `REFL` reading,
+  `k* = 200`, lies in `RES \ H_R1` (modulo the recorded readings,
   exactly as in the audited euler witness), has `Phi_16 = 1` by the
   two-detour Lemma W1 (finite shape check), and `Phi_15 > 1` by an
   explicit adjacent excursion swap at `A^14` (finite exact check). So
@@ -92,10 +94,10 @@ decoder-half cover and the t16 audit's Section 6.
   (`L = 400`, letter counts `A:30, C:165, G:204, T:1`) lies in
   `U cap E_16`. In particular the SUPERLIN remainder piece meets
   `E_16` at `L = 400`.
-- **Theorem B (proved here modulo the recorded `REFL` reading).** The
+- **Theorem B (proved here modulo the recorded `REFL`/`C2odd`/`C3neq` readings).** The
   literal word `S400` of Section 4 lies in `E_16 cap T_16 \ E_15` at
   `L = 400`: `Phi_16(S400) = 1`, `Phi_15(S400) > 1`, `k*(S400) = 200`,
-  `S400 in RES \ H_R1` modulo `REFL`.
+  `S400 in RES \ H_R1` modulo the recorded readings.
 - **Theorem C1 (proved here modulo imports; obstruction for the named
   family).** No exact-recovery spectrum-estimate branch with order
   `k(L)` a function of `L` (Definition in Section 5.2) is
@@ -143,10 +145,14 @@ remainder at `B = L` and its slice `(P-sound)`.
 The recorded `REFL` reading (k14/euler notes, carried by (I-DEF)): no
 definition of `REFL` is proved in the repository; every word below
 proved to avoid `REFL` has all letter counts outside `{1,2,3}`, so the
-reading excludes it. Theorems A1 and A2 do not depend on this reading
-(A1 is about `NP1-home`, A2 is via the explicit `SING` component);
-Theorem B's `RES` membership does, exactly as the audited euler
-witness's does.
+reading excludes it. The same caveat applies to `C2odd` and `C3neq`: no
+proved definition of either is in the repository either, and the exclusion
+of `S400` from them uses the recorded count-2 and count-3 readings (a
+letter count in `{2}` resp. `{3}`), which its letter counts
+`30, 179, 191, 0` also exclude. Theorems A1 and A2 do not depend on these
+readings (A1 is about `NP1-home`, A2 is via the explicit `SING`
+component); Theorem B's `RES` membership does, exactly as the audited
+euler witness's does.
 
 ## 2. Two uniqueness lemmas
 
@@ -233,9 +239,9 @@ whereas that class needs every block `>= ceil(L/8) = 250`.
 the 15-windows are not pairwise distinct (verifier [E]).
 
 *Membership in `E_16`.* In `G_16(D_16(S_NP))` the vertices are the
-15-mers in the support (18 edge types): the two periodic vertices
-`alpha = (AC)^7 A`, `gamma = (CA)^7 C`, and the 16 defect vertices
-containing `G`. The distinct-outdegree of `alpha` is 1 (successor
+15-mers in the support (17 vertices; 18 edge types): the two periodic vertices
+`alpha = (AC)^7 A`, `gamma = (CA)^7 C`, and the 15 defect vertices
+containing `G` (the 16 defect 16-mer edges). The distinct-outdegree of `alpha` is 1 (successor
 forced to `gamma`); every defect vertex has distinct outdegree 1
 (forced successor along `S_NP`). The unique branch vertex is `gamma`:
 its occurrences at odd positions `x` with the 15-window at `x` avoiding
@@ -349,21 +355,22 @@ non-rotationally-equal distribution. Hence `G_15` has at least two
 circuit classes and `Phi_15(S400) > 1`: `S400 notin E_15` (the circuit
 `S400` is primitive, so its class contributes 1 to `Phi_15`).
 
-*In `RES \ H_R1` (modulo the recorded `REFL` reading).*
+*In `RES \ H_R1` (modulo the recorded readings).*
 `R1mult` fails: vertex `A^8` in `G_9` has the loop `A^9` plus the
 non-loop edge `A^8 C` with multiplicity 2 (one per block), total
 non-loop out-multiplicity `2 > 1`. Hence `S400 notin H_R1` and
 `S400 notin H_V` (R1 conjunct at `L >= 100`). `H_ACAG^bal` is empty at
 `L = 400 < 1600` and `NP1-home` is empty at `L = 400 < 2000` by their
 stated scopes. Letter counts `30, 179, 191, 0` have none in `{1,2,3}`,
-so `S400 notin SING u C2odd u C3neq`; exclusion from `REFL` is exactly
-the recorded reading (assumption, Section 1.1). `S400 notin A_dag`:
+so `S400 notin SING u C2odd u C3neq` under the recorded count readings;
+exclusion from `REFL` is exactly the recorded reading (assumption,
+Section 1.1). `S400 notin A_dag`:
 it has exactly 9 unique cyclic 9-mers (the windows covering the
 differing position, up to collisions in the `{C,G}` blocks), and the
 minimum exact anchor weight is
 `150697253324563/1679616000000000 > 1/20` (argmin `GGCCCGCGG`).
 With `RES = H_10 \ [COVER_anchor u SUPERLIN u A_dag]` this gives
-`S400 in RES \ H_R1` modulo `REFL`, and with `k* = 200 >= 16`,
+`S400 in RES \ H_R1` modulo the recorded readings, and with `k* = 200 >= 16`,
 `S400 in T_16`.
 
 This proves Theorem B. Two remarks. First, the construction differs
@@ -414,11 +421,12 @@ allowed and does not change the per-coordinate Bernstein coefficient);
 (ii) outputs a word determined by `Dhat` and independent coins
 (independent of the reads and the truth); and (iii) its
 `(P-complete)` certificate is the exact-recovery event
-`E = {Dhat = D_{k(L)}(S)}` with `Pr[E] >= 1 - 2^{-(u+1)}` at every gate
-`n >= C_B(k) L (ln 2) (u + 1)` (the per-coordinate term of Lemma 3.1 in
-(I-FE); the dense gate `C_B(k) L (ln2)(v+2k+1)` at `v = u+1` is
-stronger, and any sparse union bound over at least one candidate
-retains the `(u+1)` term).
+`E = {Dhat = D_{k(L)}(S)}`: at its gate `n_q`,
+`Pr[E] >= 1 - 2^{-(u+1)}` (and for every `n >= n_q`), with
+`n_q >= C_B(k) L (ln 2) (u + 1)` (the per-coordinate term of Lemma 3.1 in
+(I-FE) is the weaker lower bound on the gate; the dense gate
+`C_B(k) L (ln2)(v+2k+1)` at `v = u+1` is stronger, and a sparse union
+bound over `s` candidates replaces `u+1` by `u+1+log2 s`).
 
 **Theorem C1.** *No branch in `Union_L F(k(L))` is `(P-complete)` on
 `T_16` with a gate `<= C N*(B,L,2^-u)` uniformly in `B >= L`, `L`, and
@@ -478,9 +486,10 @@ cyclic `A`-runs have lengths `m-1, 3m-1, 6m-1, m-1`, the longest being
 window `S[x..x+k_a]` ( `k_a+1` letters) lies inside the longest run,
 `H_{k_a}(x,1) = 0`, so the summand `beta^{H} = 1` in `W_1`. There are
 `(6m-1) - k_a` such positions. Now `k_a <= 11m/10`: indeed
-`ln y <= y/10` for `y >= 2002` (the function `y/10 - ln y` is increasing
-for `y > 10` and at `y = 2002` it is `> 200 - 77/10 > 0` by verifier
-[H]'s bound `ln 2002 < 77/10` and monotonicity in `m`). Hence
+`ln y <= y/10 - 1` for `y >= 2002` (the function `y/10 - 1 - ln y` is
+increasing for `y > 10` and at `y = 2002` it is `> 200 - 1 - 77/10 > 0` by
+verifier [H]'s bound `ln 2002 < 77/10` and monotonicity in `m`), so
+`k_a = ceil(ln L) <= ln L + 1 <= 11m/10`. Hence
 `W_1(S_m) >= 6m - 1 - 11m/10 = 49m/10 - 1 > 11m/10 = L/10` for
 `m >= 1`. So `(H)` fails. The alignment branch is `(P-complete)` only
 on `(H) cap {L >= 100}` (I-H), so it does not cover `S_m`. `[]`
@@ -647,7 +656,7 @@ all checks passed (25 recorded checks)
   `992 x P + 1 x D`, Lemma 2.2) and `S_SING` at `L = 400` in
   `U cap E_16` (SING, `G_16` two-detour shape, Lemma 2.1); the audit's
   `E_16^c` intersections cannot be dropped. (b) Nonempty at `L = 400`:
-  literal `S400 in E_16 cap T_16 \ E_15` (modulo `REFL`), `k* = 200`,
+  literal `S400 in E_16 cap T_16 \ E_15` (modulo the recorded readings), `k* = 200`,
   `Phi_16 = 1` by W1, `Phi_15 > 1` by an explicit `A^14` excursion
   swap. (c) Exact obstructions: Theorem C1 — no exact-recovery
   spectrum branch with order `k(L)` (dense or sparse) covers `T_16`
@@ -661,17 +670,18 @@ all checks passed (25 recorded checks)
   genuinely shrunk by `E_16`.
 - **Epistemic class.** Analytical research note: Theorems A1, A2, B,
   C1, C2 and Lemmas 2.1, 2.2 are proved here modulo the labelled
-  audited imports of Section 1 (Theorem B modulo the recorded `REFL`
-  reading for its `RES` membership); the census, literal memberships,
+  audited imports of Section 1 (Theorem B modulo the recorded
+  `REFL`/`C2odd`/`C3neq` readings for its `RES` membership); the census, literal memberships,
   W1-shape checks, swap witnesses and anchor weights are verified
   finite evidence (exact verifier [A]-[H]); the `L = 19, 20` census
   rows and marker `Phi` values are imported recorded finite evidence
-  from the t16 verifier. Not Lean-checked, not independently audited.
-  No milestone completion, no general lower bound.
+  from the t16 verifier. Independently audited (PASS with repairs
+  R-1--R-4, applied) in [x10-remainder-audit-506.md](x10-remainder-audit-506.md);
+  not Lean-checked. No milestone completion, no general lower bound.
 - **Assumptions.** Exactly `eps = 1/20`; the packet's read model and
   scope lock; `h = L` for soundness (slice); the audited imports of
-  Section 1.1; the recorded `REFL` reading only where Theorem B's
-  `RES` membership is asserted.
+  Section 1.1; the recorded `REFL`/`C2odd`/`C3neq` readings only where
+  Theorem B's `RES` membership is asserted.
 - **Evidence.** Sections 2-6 and the exact verifier output of Section 7
   (`[A]`-`[H]`, 25 recorded checks).
 - **Failed approaches.** `A^{L-1} B` as an `NP1-home cap E_16` witness
