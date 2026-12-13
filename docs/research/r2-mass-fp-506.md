@@ -120,15 +120,19 @@ two windows (`r < |A|`). Let `B_epsilon(theta*)` be any ball around a fixed
 point that meets the interior of the simplex product. Then
 `Phi` has infinitely many fixed points in `B_epsilon(theta*)`, so no
 contraction (a map with constant `< 1` on a complete invariant set) can
-have `B_epsilon(theta*)` as its region. In particular the region
-"radius `2 E_seed` around the truth" of [r2-mass-506.md](r2-mass-506.md)
-Sec. 3.3, whose radius is at most `1/(2h)` when `(I_7)` holds, contains a
-continuum of fixed points of `Phi`.
+have `B_epsilon(theta*)` as its region. In particular the merged region of
+[r2-mass-506.md](r2-mass-506.md) Sec. 3.3 -- the ball of radius `2 E_seed`
+around the truth for the map in the mass variable
+`mu -> (20/19)^k M(pi(mu))^{-1} T/n` -- contains a continuum of fixed
+points of that mass map, and hence of `Phi`. Its radius is at most
+`1/(2h)` at the `n` of (3.1) below, where `E_seed <= Delta/2`; `(I_7)`
+alone gives only `E_seed <= Delta`, hence `2 E_seed <= 1/h`.
 
 *Proof.* `theta(pi)` is continuous in `pi` and equals `theta*` at `pi*`;
 for `pi` near `pi*` it stays in the ball. Distinct `pi` give distinct
 `theta(pi)` (their `pi` differ), and by Proposition 2.2(4) the map is an
-isometry on them. `[]`
+isometry on them. The same argument applies in the mass variable, where
+`mu(pi)` is fixed by `pi(mu(pi)) = pi`. `[]`
 
 So the proposed iteration does not contract: it is the identity after one
 step, and the one-step limit is the fixed point selected by the initial
@@ -149,9 +153,9 @@ components, and `1` on the six singleton windows. With the full-span seed
 `P = {0,...,8}` (the phenomenon is independent of the seed), `M(pi*)` is
 invertible and `mu(pi*) = mu* = (2/11,2/11,2/11,1/11,...)`. The mixture
 `pi_t = (1-t) pi* + t delta_{w1}` on a two-window component, at `t = 1/4`,
-is another admissible `pi`, and the fixed point `theta(pi_t)` satisfies
-`max_w |theta(pi_t)_w - theta*_w| <= 1/(2h) = 1/22` while
-`max_G |mu(pi_t)_G - mu*_G| >= 1/100`.
+is another admissible `pi`, and the fixed point satisfies
+`max_w |theta(pi_t)_w - theta*_w| <= 1/(2h) = 1/22` and
+`1/100 <= max_G |mu(pi_t)_G - mu*_G| <= 1/(2h)`.
 
 The competing fixed point is a probability weight vector on the same
 support; the verifier does not certify it as the `L`-spectrum of a word.
