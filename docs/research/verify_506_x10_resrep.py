@@ -8,8 +8,10 @@ Sections
   [A] rigorous rational brackets for ln 2 and ln L, self-tested against
       exact integer power comparisons;
   [B] the constant arithmetic of the two theorems: p_k, Q_k, the Bernstein
-      coefficients, and the four union-bound inequalities at the gate
-      T(u,L) = 14140 L (u+1) + 9940 L ceil(log2 L);
+      coefficients, the analytic (for-all-u,L) coefficient comparison of the
+      four union-bound inequalities at the gate
+      T(u,L) = 14140 L (u+1) + 9940 L ceil(log2 L), and the K14 clause
+      (1-(19/20)^k < 1/2 exactly for k <= 13);
   [C] the exact combinatorial core of the (P-sound) proof (the propagation
       lemma) by brute force at a small analogue k = 1,2,3, with the two
       sharpness counterexamples that show the 11-mer support check and the
@@ -22,7 +24,11 @@ Sections
       uniform, so the value is the same for every anchor), R1mult failure,
       runs <= 10;
   [F] the run-swap pair: equal 9- and 10-mer spectra, not rotations, and
-      repeated 10-mers (so it is outside H^(10)).
+      repeated 10-mers (so it is outside H^(10));
+  [G] the R14 restriction witness: a deterministic length-400 word in
+      A_dag (primitive, 9-mer-singleton, 10-window-distinct, unique anchor
+      with W <= 1/20) that is on the right of the unrepaired identity and
+      not on the left.
 """
 
 from collections import Counter
@@ -195,13 +201,29 @@ def main():
     E13 = d13 ** 2 / (2 * Q13 + Fraction(2, 3) * d13)
     check("[B] p13 > 1/2 but p14 < 1/2: level k=13 would need the 14-mer, below threshold",
           p13 > Fraction(1, 2) > p14)
+    # R1: the K14 "< 1/2" clause holds exactly for k <= 13
+    check("[B] K14 clause: 1-p13 < 1/2 < 1-p14 (k <= 13), and 1-p10, 1-p11 < 1/2",
+          1 - p13 < Fraction(1, 2) < 1 - p14
+          and 1 - p10 < Fraction(1, 2) and 1 - p11 < Fraction(1, 2))
+    # R2: analytic for-all-u,L coefficient comparison, exact rationals
+    for name, A in (("g(p10)", 14000 * g(p10)), ("g(p11)", 14000 * g(p11))):
+        check(f"[B] true-{name}: A = 14000 g >= 1", A >= 1)
+        check(f"[B] true-{name}: A >= ln2 (upper bracket)", A >= ln2hi)
+        check(f"[B] true-{name}: A >= 3 ln2 (upper bracket)", A >= 3 * ln2hi)
+    check("[B] false-10: 14000 E10 >= 23 ln2 (upper bracket)", 14000 * E10 >= 23 * ln2hi)
+    check("[B] false-10: 14000 E10 >= 1", 14000 * E10 >= 1)
+    check("[B] false-11: 14000 E11 >= 25 ln2 (upper bracket)", 14000 * E11 >= 25 * ln2hi)
+    check("[B] false-11: 14000 E11 >= 1", 14000 * E11 >= 1)
     L, u = 10, 3
     hiL = ln_bracket(L, ln2lo, ln2hi)[1]
     TL = Fraction(14140 * L * (u + 1) + 9940 * L * ((L - 1).bit_length()), L)
     check("[B] level k=12 does not pay at T(u,L): the false 13-mer union bound fails",
           TL * E13 < ln2hi * (u + 3) + 13 * 2 * ln2hi + hiL)
     check("[B] 28000 * 10^8 <= 3 * 10^12", 28000 * 10 ** 8 <= 3 * 10 ** 12)
-    check("[B] 3 * 10^12 * 10^-8 = 30000 >= 28000", 3 * 10 ** 12 * 10 ** -8 >= 28000)
+    check("[B] 3 * 10^12 / 10^8 = 30000 >= 28000 (exact integers, no float)",
+          Fraction(3 * 10 ** 12, 10 ** 8) == 30000 and 30000 >= 28000)
+    check("[B] 30000(u+ell) >= 14000(u+1+ell) for u>=3: 16000*3 >= 14000",
+          16000 * 3 >= 14000)
     check("[B] the u+1 front end and four u+3 events sum to 2^-u: 1/2 + 4/8 = 1",
           Fraction(1, 2) + 4 * Fraction(1, 8) == 1)
     check("[B] the soundness bookkeeping 1/2 + 2/4 = 1",
@@ -323,6 +345,34 @@ def main():
                 check(f"[D] all10 distinct <=> repeated 9-mers have distinct successors: {w}",
                       all10_distinct(w) == repeated9_unique_successor(w))
 
+    # R3b: the next-map next(U) = s(U)[1..10] on a word with distinct 10-windows
+    # is a permutation of the 10-window support, and one L-cycle iff primitive.
+    def next_map(w):
+        L = len(w)
+        s = w + w
+        return {s[i:i + 10]: s[i + 1:i + 11] for i in range(L)}
+
+    for L in range(10, 13):
+        for tup in product("AC", repeat=L):
+            w = "".join(tup)
+            if not all10_distinct(w):
+                continue
+            nxt = next_map(w)
+            check(f"[D] next-map is a permutation of the 10-support: {w}",
+                  set(nxt) == support(w, 10) and set(nxt.values()) == support(w, 10))
+            seen = set()
+            cycles = 0
+            for U in nxt:
+                if U in seen:
+                    continue
+                cycles += 1
+                X = U
+                while X not in seen:
+                    seen.add(X)
+                    X = nxt[X]
+            check(f"[D] next-map is one L-cycle iff primitive: {w}",
+                  (cycles == 1) == is_primitive(w))
+
     mark("D")
 
     # ---- [E] de Bruijn order 10
@@ -344,6 +394,7 @@ def main():
     S = prefer_max(10)
     L = len(S)
     check("[E] prefer-max de Bruijn order 10 has length 4^10", L == 4 ** 10)
+    check("[E] L = 4^10 > 4^9, so A_dag is empty by pigeonhole", L > 4 ** 9)
     c10 = windows(S, 10)
     check("[E] every 10-mer occurs exactly once", len(c10) == L and set(c10.values()) == {1})
     c9 = windows(S, 9)
@@ -366,7 +417,9 @@ def main():
     check("[E] W(a) > 1/20 for the anchor A^9", W > Fraction(1, 20))
     # R1mult at vertex A^8: non-loop out-edges A^8C, A^8G, A^8T each present
     nonloop = sum(c9[pre] for pre in ("A" * 8 + "C", "A" * 8 + "G", "A" * 8 + "T"))
-    check("[E] R1mult fails at A^8 (non-loop out-edge multiplicity 12 > 1)", nonloop > 1)
+    check("[E] R1mult fails at A^8 (non-loop out-edge multiplicity 12 > 1)", nonloop == 12)
+    check("[E] the distinct-edge reading of R1 also fails at A^8 (3 distinct non-loop out-edges)",
+          sum(1 for pre in ("A" * 8 + "C", "A" * 8 + "G", "A" * 8 + "T") if c9[pre] > 0) == 3)
     runs = []
     cur = 1
     for i in range(1, L):
@@ -414,6 +467,62 @@ def main():
     check("[F] at x = z they still have equal 9-mer spectra", windows(S1, 9) == windows(S2, 9))
 
     mark("F")
+
+    # ---- [G] R14: explicit witness that the middle term needs RES \ H_R1
+    def build_adag(seed):
+        state = seed
+
+        def rnd():
+            nonlocal state
+            state = (state * 6364136223846793005 + 1442695040888963407) % (1 << 64)
+            return state >> 33
+
+        word = list("A" * 9)
+        lin = {"".join(word[i:i + 9]) for i in range(len(word) - 8)}
+        while len(word) < 400:
+            r = rnd() % 3
+            cands = ["C", "G", "T"][r:] + ["C", "G", "T"][:r]
+            placed = False
+            for c in cands:
+                cand9 = "".join(word[-8:]) + c
+                if cand9 not in lin:
+                    word.append(c)
+                    lin.add(cand9)
+                    placed = True
+                    break
+            if not placed:
+                return None
+        return "".join(word)
+
+    wit = None
+    for seed in range(1, 50):
+        cand = build_adag(seed)
+        if cand is None:
+            continue
+        c9w = windows(cand, 9)
+        if len(c9w) == 400 and c9w["A" * 9] == 1 and is_primitive(cand):
+            a = "A" * 9
+            wsum = Fraction(0)
+            for wk, mult in c9w.items():
+                if wk == a:
+                    continue
+                d = sum(1 for i in range(9) if wk[i] != a[i])
+                wsum += mult * Fraction(1, 60) ** d
+            if wsum <= Fraction(1, 20):
+                wit = (cand, wsum)
+                break
+    check("[G] R14 witness constructed (deterministic greedy, seed search <= 49)",
+          wit is not None)
+    w, W = wit
+    check("[G] witness has length 400 in the A_dag range [400, 4^9]", len(w) == 400)
+    check("[G] witness primitive", is_primitive(w))
+    check("[G] witness 9-mer-singleton (in H^(9))", len(support(w, 9)) == 400)
+    check("[G] witness 10-window-distinct (in H_2, not in R_11)", all10_distinct(w))
+    check("[G] witness anchor A^9 unique with W(A^9) <= 1/20 exactly",
+          windows(w, 9)["A" * 9] == 1 and W <= Fraction(1, 20))
+    check("[G] witness tail after A^9 is A-free", "A" not in w[9:])
+
+    mark("G")
     print(f"OK: all x10-resrep checks passed ({len(OK)} checks)")
 
 
