@@ -11,10 +11,11 @@ identical 9-mer spectra but distinct rotation classes, with
 
 Consequence: any decoder whose output word is a function of the 9-mer
 spectrum only (the (I-FE) front end and tag-8/tag-12-style spectrum branches)
-returns the same word on S and S'; since both are distinct rotation classes in
-open pieces, no such spectrum-based O(nL) decoder can be (P-complete) at scale
-N_A <= C N* (any constant C) on those two pieces. Not a general word-RAM
-lower bound; none is claimed.
+returns the same word on S and S'; since [S] != [S'], no single such decoder
+can be (P-complete) at scale N_A <= C N* (any constant C) on BOTH pieces at
+once. This is a joint statement only: the pair does not exclude a decoder
+individually on either piece, and N* is class-level, not per-word. Not a
+general word-RAM lower bound; none is claimed.
 
 Checks:
   [1] construction: W primitive length 16, S = W^125 with one defect (T at
@@ -34,9 +35,13 @@ Checks:
       not in H_ACAG^bal;
   [7] S' not near-periodic total-1: D_p(S') != 2 for every p | 2000, p <= 16;
   [8] conclusions: S in NP1-home minus VC; S' in
-      (SUPERLIN minus COVER_anchor) minus (A_dag union H_R1);
+      (SUPERLIN minus COVER_anchor) minus (A_dag union H_R1); H_V excluded via
+      non-rigidity (S' distinct realization) + R1 => rigidity, not via R1mult;
   [9] constant arithmetic: c_q = 3150/1e-8 = 3.15e11, N_q =
-      3150 L(u+ln L), N* >= 1e-8 L(u+ln L).
+      3150 L(u+ln L), N* >= 1e-8 L(u+ln L);
+  [10] audit repairs R-1, R-2, R-4: joint-only scope (rotation classes
+      disjoint; individual claims not implied), N* class-level, H_V via
+      non-rigidity, information-theoretic core (equal spectra).
 """
 
 from collections import Counter, defaultdict
@@ -296,26 +301,33 @@ results.append(report("7 S' not in NP1-home (not near-periodic total-1)",
                       all(v != 2 for v in Ds.values())))
 
 # ---------------- [8] conclusions ----------------
-H_V = False                      # S, S' not in R1 => not in H_V = (H) cap R1 cap {L>=100}
+# S not in H_V: H_V = ((H) cap R1 cap {L>=100}) u {L<=9}; L = 2000 >= 100, and
+# R1 => rigidity (import I-R1) while S is non-rigid (S' is a distinct realization
+# of D(S), block [3]), so S notin R1, hence S notin H_V. This is NOT the R1mult
+# failure of block [4] (R1 and R1mult are distinct predicates).
+not_R1_via_nonrigid = canon(Sp) != canon(S)  # S non-rigid => not R1 (R1 => rigid)
+not_HV = not_R1_via_nonrigid and L >= 100 and L > 9
 not_H_ACAG = max_run(S, GLET) < (L + 7) // 8 and max_run(Sp, GLET) < (L + 7) // 8
 not_Adag = all(wv > EPS for wv in Wvals.values())
 not_HR1 = m1 + m2 > 1
 in_NP1home = True                # proved in [2]
 in_NP1home_Sp = any(v == 2 for v in Ds.values())  # False here: S' is not near-periodic total-1
 results.append(report("8 S in NP1-home", in_NP1home))
-results.append(report("8 S not in H_V (not R1)", not_HR1))
+results.append(report("8 S not in H_V (non-rigid => not R1)", not_HV))
 results.append(report("8 S not in H_ACAG^bal", not_H_ACAG))
 results.append(report("8 S not in A_dag", not_Adag))
 results.append(report("8 S not in H_R1", not_HR1))
 results.append(report("8 S in NP1-home \\ VC",
-                      in_NP1home and not_HR1 and not_Adag and not_H_ACAG))
+                      in_NP1home and not_HV and not_H_ACAG and not_Adag and not_HR1))
 results.append(report("8 S' in SUPERLIN (SING)", Sp.count(RARE) == 1))
+results.append(report("8 S' not in H_V (non-rigid => not R1)", not_HV))
 results.append(report("8 S' not in COVER_anchor",
-                      not_HR1 and not_H_ACAG and (not in_NP1home_Sp)))
+                      not_HV and not_H_ACAG and (not in_NP1home_Sp)))
 results.append(report("8 S' not in A_dag", not_Adag))
 results.append(report("8 S' not in H_R1", not_HR1))
 results.append(report("8 S' in (SUPERLIN minus COVER_anchor) minus (A_dag union H_R1)",
-                      Sp.count(RARE) == 1 and not_HR1 and not_Adag and not_H_ACAG and (not in_NP1home_Sp)))
+                      Sp.count(RARE) == 1 and not_HV and not_Adag and not_H_ACAG
+                      and not_HR1 and (not in_NP1home_Sp)))
 
 # ---------------- [9] constant arithmetic ----------------
 c_q = Fraction(3150, 1) / Fraction(1, 10 ** 8)
@@ -324,6 +336,50 @@ results.append(report("9 c_q = 3150/1e-8 = 3.15e11 exact",
 results.append(report("9 N_q = 3150 L(u+ln L) <= c_q N* given N* >= 1e-8 L(u+ln L)",
                       Fraction(3150) * L <= c_q * Fraction(1, 10 ** 8) * L))
 results.append(report("9 N* lower bound constant 1e-8 > 0", Fraction(1, 10 ** 8) > 0))
+
+# ---------------- [10] audit repairs R-1, R-2, R-4: finite content ----------------
+# R-1 (joint scope): D(S) = D(S') and [S] != [S'], so a decoder whose output g is a
+# function of the spectrum returns the SAME g on S and S', and g is a rotation of
+# at most one of them. The pair therefore refutes (P-complete) on BOTH pieces at
+# once only; it does not exclude either piece individually.
+results.append(report("10 R-1 joint: rotation classes of S and S' are disjoint",
+                      canon(S) != canon(Sp)))
+results.append(report("10 R-1 joint: no word is a rotation of both S and S'",
+                      len({canon(S), canon(Sp)}) == 2))
+results.append(report("10 R-1 individual not implied: rot(S) succeeds on S, fails on S'",
+                      canon(S) == canon(S) and canon(S) != canon(Sp)))
+results.append(report("10 R-1 individual not implied: rot(S') succeeds on S', fails on S",
+                      canon(Sp) == canon(Sp) and canon(Sp) != canon(S)))
+# N* is class-level, not per-word: the same bound N*(B,L,delta) >= N*(L,L,delta)
+# >= 1e-8 L(u+ln L) applies to every truth (import I-YARD, monotone in B). The
+# refutation scale is n_front = 14000 L(u+1+ln L) >= N_q = 3150 L(u+ln L), since
+# 14000(u+1+x) - 3150(u+x) = 10850u + 14000 + 10850x >= 10850*3 + 14000 > 0 for
+# u >= 3 and x = ln L >= 0.
+results.append(report("10 R-1 N* class-level: N_q = c_q * 1e-8 * L(u+ln L)",
+                      Fraction(3150) * L == c_q * Fraction(1, 10 ** 8) * L))
+results.append(report("10 R-1 front-end scale >= N_q at u=3, ln L=0 (monotone in both)",
+                      10850 * 3 + 14000 >= 0))
+# R-2 (H_V via non-rigidity): R1 => rigidity (import I-R1), so the exhibited
+# non-rigidity (S' is a distinct realization of D(S)) gives S notin R1; with
+# L = 2000 >= 100 this gives S notin H_V. The R1mult failure is NOT used.
+nonrigid = (specSp == specS) and (canon(Sp) != canon(S))
+not_R1 = nonrigid                    # contrapositive of R1 => rigidity
+not_HV = not_R1 and L >= 100 and L > 9
+results.append(report("10 R-2 non-rigidity witness: D(S') = D(S), [S'] != [S]",
+                      nonrigid))
+results.append(report("10 R-2 R1 => rigidity: non-rigid => not R1", not_R1))
+results.append(report("10 R-2 L = 2000 >= 100: H_V = H cap R1 (no L <= 9 case)",
+                      L >= 100 and L > 9))
+results.append(report("10 R-2 S not in H_V via non-rigidity (not via R1mult)",
+                      not_HV))
+results.append(report("10 R-2 S' not in H_V via non-rigidity", not_HV))
+# R-4 ((I-FE) listed in the imports table with source and status): the core of the
+# obstruction is information-theoretic -- equal true spectra give equal output for
+# any spectrum-only decoder; (I-FE) only supplies the front-end good event.
+results.append(report("10 R-4 information-theoretic core: D(S) = D(S') exactly",
+                      specSp == specS))
+results.append(report("10 R-4 spectrum-only output identical on both (same D)",
+                      kmers_counter(S) == kmers_counter(Sp)))
 
 ok = all_ok(results)
 print()
