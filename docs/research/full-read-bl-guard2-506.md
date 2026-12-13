@@ -99,10 +99,15 @@ comparator knows `B` but not `h`.
   `tau(n,u) = 6 L sqrt(0.05 L u/n)` and `V_a(g)` the exact noisy variance
   under `g`) satisfies the `(GUARD)` completeness clause and the `(GUARD)`
   soundness clause for every truth with `|S| >= 2L`, in `O(nL)` work.
+  **Update 2026-12-13:** the soundness clause is not established under the
+  contiguous-window model: [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md)
+  Section 8 re-audits Proposition 3.2 and refutes Lemma 3.1(1)/(2)/(4);
+  the `h >= 2L` half is instead supplied for `Psi_long` by that note
+  (new, independently audited).
 - **`(GUARD)` for `L < |S| < 2L`: restored for the modified test `Psi_U'`** by
   [full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L (after its audit
   repairs R-1..R-8). For the original `Psi_U` the exact missing step is stated in Section 3.2; `h = 2L` and
-  `h > 2L` remain open. The known obstructions (fixed-order cyclic spectrum, linear
+  `h > 2L` were open. **Update 2026-12-13:** the `h >= 2L` half is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new note, independently audited PASS with repairs R-1..R-3 and verifier items V-1..V-2), so with Theorem SG-2L the strong `(GUARD)` holds for all `h > L` at exactly `eps = 1/20` (contiguous circular uniform-start read model, `B >= |S|` in soundness and the Section 2 imports at their audited scopes); `X10'`'s decoder/slice half remains open. The known obstructions (fixed-order cyclic spectrum, linear
   `k`-window law at `h = 2L`, exact-match, order-`L` law, fixed-span) are
   imported; by Theorem A no pairwise-statistical obstruction can exist
   for pairs with `q_S != q_T`.
@@ -113,7 +118,7 @@ comparator knows `B` but not `h`.
   (tag 7), `max(c_8, 1.4 x 10^12)` (tag 8, `c_8 ~ 2.4 x 10^12`) or
   `3 x 10^13` (tag 11), each
   keeping its `(P-complete)` home class; with the repaired Theorem SG-2L this is for `Psi_U'` on
-  `L < |S| < 2L` only, and `h = 2L`/`h > 2L` remain open. `X10'` still needs the union of the
+  `L < |S| < 2L` only, and `h = 2L`/`h > 2L` were open. **Update 2026-12-13:** the `h >= 2L` half is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new note, independently audited PASS with repairs R-1..R-3 and verifier items V-1..V-2), so with Theorem SG-2L the strong `(GUARD)` holds for all `h > L` at exactly `eps = 1/20` (contiguous circular uniform-start read model, `B >= |S|` in soundness and the Section 2 imports at their audited scopes); `X10'`'s decoder/slice half remains open. `X10'` still needs the union of the
   home classes to cover `R0`, so it is not discharged by the guard alone.
 
 ## 1. Setting
@@ -559,9 +564,11 @@ dispatch table entry (`14000/10^{-8}`) of
 `5 max(c_8, C_0^g)` used the scale constant alone and is conservative but not
 the exact source. Since the merged strong guard is OPEN for `h = 2L` and
 `h > 2L` (Lemma CV refuted, [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)),
-these rows are now upgraded only on `L < |S| < 2L`, with `Psi_U'` in place of `Psi_U`
+these rows were upgraded only on `L < |S| < 2L`, with `Psi_U'` in place of `Psi_U`
 ([full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L); the
-`|S| > L` remainder stays open. Without `(GUARD)`, tags 7, 8 and 11 have their full `(P-sound)`
+`|S| > L` guard remainder is now supplied for `Psi_long` by
+[full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (`h >= 2L`) plus Theorem SG-2L
+(`L < |S| < 2L`), both audited, while `X10'`'s decoder half stays open. Without `(GUARD)`, tags 7, 8 and 11 have their full `(P-sound)`
 **refuted** (imported: tags 11 and 8 in the anchor soundness note and its
 audit, tag 7 in [full-read-blocks-abstain-506.md](full-read-blocks-abstain-506.md)
 Theorem A, reconfirmed by the guard note's `L = 1600` witness).
