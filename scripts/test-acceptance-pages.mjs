@@ -87,6 +87,24 @@ test('accepts the published paper, entry pages and deck assets from the build', 
   assert.match(result.stdout, /acceptance: ALL PASS/)
 })
 
+test('reads a checksum manifest larger than a Linux command-line argument from disk', async (t) => {
+  const body = 'export const slide = 1'
+  const digest = sha256(body)
+  const assets = Array.from({ length: 1400 }, (_, index) => `programmers/assets/slide-${index}.js`)
+  const checksums = [manifest, ...assets.map(asset => `${digest}  ${asset}`)].join('\n')
+  assert.ok(Buffer.byteLength(checksums) >= 128 * 1024)
+  const path = join(dist, 'large-manifest.sha256')
+  await writeFile(path, checksums)
+  const base = await withSite(t, files => {
+    for (const asset of assets) files.set(`/assemblyp1/${asset}`, { type: 'text/javascript', body })
+  })
+  const result = await run(process.execPath,
+    [acceptance, '--url', base, '--paper-only', '--expected-site-checksums-file', path],
+    { timeout: 10000 })
+  assert.match(result.stdout, /deck assets match the Pages artifact.*1410 files/)
+  assert.match(result.stdout, /acceptance: ALL PASS/)
+})
+
 test('checks later assets while an earlier download is still pending', async (t) => {
   const lateAsset = Promise.withResolvers()
   let rootSent = false

@@ -200,7 +200,10 @@ After deployment, CI repeats the revision and checksum checks against the
 public Pages endpoint and compares the public record, all three HTML entry
 pages, and every file under both decks’ `assets/` directories to the exact
 build artifacts from that run. This includes JavaScript, CSS, fonts, and
-images. It retries while the deployment propagates.
+images. The build uploads the checksum manifest as a workflow artifact
+named for the same build attempt as the Pages artifact. The deployment
+downloads that manifest, including when only the deploy job is rerun,
+and retries verification while the deployment propagates.
 
 To run the suite after the slide build, install Chromium and matching
 ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
