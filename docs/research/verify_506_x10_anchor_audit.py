@@ -200,6 +200,10 @@ def main():
         both = [w for w in classes if has_sing(w) and in_Hk(w, 16)]
         bin_census[L] = (len(classes), len(sing), len(hk), len(both))
     print("    binary (classes, SING, H^16, SING cap H^16):", bin_census)
+    check(all(all(in_Hk(w, 16) for w in
+                  ("".join(t) for t in product("AC", repeat=L)) if is_primitive(w))
+              for L in range(2, 16)),
+          "[A] H^(16) = H_10 for every binary word at L = 2..15")
     check(bin_census[16] == (4080, 2, 4080, 2), "[A] binary L=16 census")
     check(bin_census[17] == (7710, 2, 7710, 2), "[A] binary L=17 census")
     check(bin_census[18] == (14532, 2, 14526, 0), "[A] binary L=18 census")
@@ -255,6 +259,8 @@ def main():
     x5 = 3 * 7 * ex
     check(exp_lower(x5) > 256,
           "[C] u=5: 8 exp(-x) < 2^-5 (and the ratio improves with u)")
+    check(all(exp_lower(4 * (u + 2) * ex) > 8 * 2 ** u for u in range(3, 60)),
+          "[C] N_q = 4L(u+2) gives 2^-u for every u = 3..59")
 
     # Anchor-set union at L=16, u=3, n=N_q=240: nL exp(-n/100) > 1/8.
     n, L = 240, 16
@@ -262,6 +268,9 @@ def main():
           "[C] exp(2.4) < 12, so exp(-2.4) > 1/12")
     check(n * L * F(1, 12) > F(1, 8),
           "[C] L=16,u=3: nL exp(-n/100) > 1/8 (anchor union does not close)")
+    n400 = 4 * 400 * 5
+    check(exp_lower(F(n400, 100)) > 8 * n400 * 400,
+          "[C] L=400,u=3,N_q=4L(u+2): nL exp(-n/100) < 1/8")
 
     # The m >= 2 case of (P-sound): the 16m windows are a multiset; the set of
     # starting positions is the interval [p_min-15, p_max], of size >= 17 for
@@ -289,6 +298,9 @@ def main():
     check(p_loc > F(3, 4), "[C] exact located probability > 3/4")
     check(exp_lower(2 * 240 * (p_loc - F(1, 2)) ** 2) > 8,
           "[C] with the exact located probability the n=240 tail is < 1/8")
+    check(exp_lower(3) > 8, "[C] ln 8 < 3")
+    check(2 * (p_loc_lb - F(1, 2)) ** 2 * 6000 > 3,
+          "[C] L=400,u=3: Pinsker gives the located tail < 1/8")
 
     # N_q <= 6e8 N*: (I-YARD) gives N* >= 1e-8 L (u + ln L) >= 1e-8 L u.
     check(all(3 * (u + 2) <= 6 * u for u in range(3, 200)),
