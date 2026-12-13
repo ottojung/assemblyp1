@@ -132,7 +132,7 @@ def main():
     # d + d' = 0 instance: L = 40009, x = 9, a = (L - 9) // 2 = 20000
     # gives 2a = L - 9, i.e. a + (x + a) = L (r = 1).
     a2 = (L - x) // 2
-    ok((x + 2 * a2) == L, "[C2] 2x + a = L instance prepared")
+    ok((x + 2 * a2) == L, "[C2] x + 2a = L instance prepared")
 
     # [P] Token-sampling sketch (Theorem PSK), exact constants.
     # E|T_r| = L(L-2)(1/60)^3 + 2L(1/60)^2 >= L^2/216000.
