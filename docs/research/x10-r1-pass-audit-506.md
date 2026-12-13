@@ -477,3 +477,38 @@ written; PSK* as restated is **proved on its stated sub-range**
 (named Berry-Esseen standard fact; hypotheses (H-N)/(H-MU)
 explicit). KLREF'/LOC'/THIN verdicts are unchanged. O3 stays
 OPEN; `ASM-COND` remains conditional.
+
+## 12. Independent re-audit record (2026-12-13, packet `506-s50-r1pskfixaudit`)
+
+This section was appended by the independent re-audit of the
+repair above, on branch `research/506-s50-r1pskfixaudit-20261213`
+(base `f1d4162b`, `origin/optimal-noisy` merged in first).
+History above is preserved unchanged, including the original
+FAIL verdict in §4 and row 4. Full details:
+[x10-r1-psk-fix-audit-506.md](x10-r1-psk-fix-audit-506.md) with
+its exact verifier
+[verify_506_x10_r1_psk_fix_audit.py](verify_506_x10_r1_psk_fix_audit.py)
+(232855 checks).
+
+Findings: the PSK* first part (single-pair conditioning,
+Berry-Esseen step with `C_BE <= 3/5`, pair probability
+`2603227/12000000 > 1/8`, work algebra) PASSes; the original
+counterexample is excluded by (H-MU) and the `Theta <= 1/2`
+range. R-P6, R-P7, R-P9 PASS as specified; R-P5/R-P8 PASS with
+the repaired constants. The consequence paragraph at
+`f1d4162b` had an algebraic slip (the `216000 C_W` term factored
+as `216000 C C_W/b`, valid only if `b <= C`); the stated
+`2^64 C C_W/b` threshold is salvaged by a corrected proof
+using (H-N) at `N_A` (bound `b/C <= (625/926)(3 + ln L)`),
+applied in the source note on the re-audit branch, together
+with explicit stage-2-confinement / `N_A`-in-sub-range wording
+(also in the gap-map O3 paragraph). Two further display defects
+were repaired with no constant changes: the `E X_J` upper bound
+now includes the anchor terms in `common` (`413/9000`), and
+`Tbar` in §4.2 is a lower bound on a truth, not an identity
+(the all-A reference value). Verdict update: row 4 remains
+FAIL for the original PSK; PSK* (first part and, as repaired,
+the consequence) is **proved on its stated sub-range** modulo
+the named Berry-Esseen standard fact. KLREF'/LOC'/THIN
+verdicts unchanged. O3 stays OPEN; `ASM-COND` remains
+conditional.

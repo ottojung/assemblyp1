@@ -698,7 +698,8 @@ sub-range `n >= 22224 L b^2`, `p n b_min L >= 216000*10^4`
 probability `2603227/12000000 > 1/8`): success `>= 7/8` within work
 `C_W n L` forces `n >= b L^2/(11354204160000 C_W) - b L/52565760`,
 excluding `(P-complete)` with `N_A <= C N*` for
-`L >= 2^64 C C_W/b` with `ln(C C_W/b) <= 60` in that sub-range; the
+`L >= 2^64 C C_W/b` with `ln(C C_W/b) <= 60`, with `N_A` in that
+sub-range and stage 2 confined to the selected class; the
 old `2^58` and unscaled `L >= 2^64` sentences are withdrawn. The
 complementary regimes (small `n`, tiny revealed mean, non-HT
 unbiased members, tie-favourable selection) are open, Lemma THIN
