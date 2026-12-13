@@ -747,7 +747,9 @@ decision or printed value). It checks:
   evidence only).
 
 These finite checks are evidence for the statement of Theorem U on the
-listed cases; they do not prove `(H_conn)` (Section 2). Recorded output
+listed cases; connectivity is proved in
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C (Section 2).
+Recorded output
 2026-12-13 (re-run after repairs R1--R6, R8; check count unchanged):
 
 ```
@@ -767,20 +769,22 @@ OK: all x10-euler checks passed (17013 checks)
 
 ## 9. Limitations and failed approaches
 
-- **Theorem U is conditional on `(H_conn)`.** Section 2 proves the local
-  agreement-increasing moves in all cases (clean single-block move with
-  corrected three-boundary counting, repair R1; unclean cases by
+- **Theorem U is unconditional (primitive form).** Section 2 proves the
+  local agreement-increasing moves in all cases (clean single-block move
+  with corrected three-boundary counting, repair R1; unclean cases by
   bubbling, or by the pair swap when `g = wprev`, repair R2 local form)
-  and the path lemma. What is not proved is termination of the iteration
-  (equivalently, connectivity of the labelled swap graph): agreement is
-  increased from the start of the current shortest cycle excursion,
-  which changes from step to step, and no global monotone potential is
-  established here. The auditor's suggested two-block transposition is
-  not used: it changes four boundary pairings, and `M` need not drop
-  (finite census in the audit packet's working notes; the single-block
-  move above is the corrected local step). Theorem E inherits this
-  condition. Finite evidence [B][C] supports the criterion (12,414
-  cases) but does not replace `(H_conn)`.
+  and the path lemma; connectivity of the labelled swap graph is proved
+  in [x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C (audited
+  in [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)). What
+  remains unproved is termination of the specific Lemma Move iteration
+  (agreement is increased from the start of the current shortest cycle
+  excursion, which changes from step to step, and no global monotone
+  potential is established here); Theorem U uses only a swap path, so
+  this does not affect Theorems U/E. The auditor's suggested two-block
+  transposition is not used: it changes four boundary pairings, and `M`
+  need not drop (finite census in the audit packet's working notes; the
+  single-block move above is the corrected local step). Finite evidence
+  [B][C] supports the criterion (12,414 cases).
 - **Hashing introduces randomness into the branch** (bases recorded in the
   certificate; verifier deterministic given the certificate). Completeness
   is unaffected (no false witnesses); soundness budgets `2^{-(u+1)}` for
