@@ -285,8 +285,20 @@ check(all_distinct(S_PAIR, L_EX - 1) and all_distinct(T_PAIR, L_EX - 1),
 check(primitive(S_PAIR) and primitive(T_PAIR), "both primitive")
 # R2 membership: h >= ceil(6L/5) and h < K = ceil(L sqrt(V^L))
 check(5 * h_pair >= 6 * L_EX, "h >= 6L/5")
-check((h_pair - 1) ** 2 * 3136 ** L_EX < L_EX ** 2 * 3307 ** L_EX,
-      "h < K  <=>  (h-1)^2 3136^L < L^2 3307^L")
+check(h_pair ** 2 * 3136 ** L_EX < L_EX ** 2 * 3307 ** L_EX,
+      "h < K  <=>  h^2 3136^L < L^2 3307^L")
+# the old (h-1)^2 certificate is only equivalent to h <= K: at L = 2, h = 3
+K_L2 = -(-(2 * 3307) // 3136)          # ceil(2 * 3307/3136)
+check(K_L2 == 3, "K = ceil(2 * 3307/3136) = 3")
+check((3 - 1) ** 2 * 3136 ** 2 < 2 ** 2 * 3307 ** 2,
+      "the (h-1)^2 certificate holds at L = 2, h = 3")
+check(not (3 < K_L2), "but h = 3 is not < K; (h-1)^2 is strictly weaker")
+# Corollary 4.3: the index set of the sup matters, and the supports differ
+check(set(mS) != set(mT), "A_S != A_T")
+check(len(set(mS) ^ set(mT)) == 6, "the symmetric difference has 6 windows")
+gap_witness = [w for w in set(mS) | set(mT) if mS.get(w, 0) != mT.get(w, 0)]
+check(gap_witness and all({mS.get(w, 0), mT.get(w, 0)} == {0, 1} for w in gap_witness),
+      "every multiplicity gap is a (1,0) window")
 
 # --------------------------------------------------------------------------
 # Block D: the P-pattern multiset for seeds of span <= L-2.
