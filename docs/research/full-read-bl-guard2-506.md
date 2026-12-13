@@ -562,8 +562,8 @@ dispatch table entry (`14000/10^{-8}`) of
 [shared-verify-composition-506.md](shared-verify-composition-506.md), and
 `c_8 ~ 2.4 x 10^12` is the Euler branch's scale constant: the earlier display
 `5 max(c_8, C_0^g)` used the scale constant alone and is conservative but not
-the exact source. Since the merged strong guard is OPEN for `h = 2L` and
-`h > 2L` (Lemma CV refuted, [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)),
+the exact source. Since the merged strong guard was OPEN for `h = 2L` and
+`h > 2L` at that point (Lemma CV refuted, [lean-506-guard-random-audit-506.md](lean-506-guard-random-audit-506.md)),
 these rows were upgraded only on `L < |S| < 2L`, with `Psi_U'` in place of `Psi_U`
 ([full-read-bl-guard-repair-506.md](full-read-bl-guard-repair-506.md) Theorem SG-2L); the
 `|S| > L` guard remainder is now supplied for `Psi_long` by

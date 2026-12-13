@@ -212,7 +212,7 @@ both the `|S| = L` and `|S| > L` bullets; the tag mechanism in guard2 Section 5 
 `(GUARD)`. So none of these is restored in full by SG-2L: `h = 2L` and `h > 2L` were open. **Update 2026-12-13:** they are now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, audited), so the guard half is supplied for all `|S| > L`; `X10'`'s decoder half
 is separate.
 
-**Status honesty (R-8).** The note is right that `h >= 2L` is open (reduced to `{h >= 2L, D <= L/4}`), that
+**Status honesty (R-8).** The note is right that `h >= 2L` was open (reduced to `{h >= 2L, D <= L/4}`) -- it is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, independently audited) -- that
 no milestone is completed, and that no general lower bound is proved. The only overstatement is the
 `A^13 C^14` sentence (R-6) and the "PROVED" row without the qualification of R-7. The non-empty example
 `S = A^{h-1} C` is indeed in `C_506(L)` (verifier [H] checks the singleton fibre on small instances) and has

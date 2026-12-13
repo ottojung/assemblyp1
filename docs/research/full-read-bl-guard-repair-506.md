@@ -60,8 +60,8 @@ D(S) = sum_a Var_t(C_a) = W_block(S) = (1/h) sum_t sum_a (C_a(t) - L p_a)^2 .
   `D <= L/4`), the `Psi_U` error bound, and the guard half of `X10'` (`(I-SG)` of
   [x10-decoder-506.md](x10-decoder-506.md) and [x10-np1-506.md](x10-np1-506.md)), of the `H_R1` `F12`
   composite, and of the tag 7/8/11 composite `(P-sound)`. It does **not** restore Theorem SG as stated for
-  all `|S| > L`: `h = 2L` and `h > 2L` remain open (Section 5), and anything needing all `|S| > L` stays
-  open.
+  all `|S| > L`: `h = 2L` and `h > 2L` were open here (Section 5), and anything needing all `|S| > L` stayed
+  open; the guard part is now supplied for `Psi_long` by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md) (new, independently audited).
 - **`h >= 2L` was OPEN in this note (Section 5); it is now supplied by [full-read-bl-guard-long-506.md](full-read-bl-guard-long-506.md).** The variance-excess test reduces it exactly to the sub-case
   `{h >= 2L, D(S) <= L/4}`. On that sub-case the old `h >= 2L` variance test of
   [full-read-bl-guard2-506.md](full-read-bl-guard2-506.md) Proposition 3.2 is not re-proved: its Lemma 3.1(1)
