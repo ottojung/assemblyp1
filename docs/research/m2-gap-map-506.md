@@ -464,6 +464,30 @@ filtered-spectrum `(C)` route has no independent audit
 (filtered-spectrum-506.md). Under Definition 3.1 the regime is refuted
 modulo `R2` (composition3 §6.1).
 
+**Progress, not a closure (2026-12-13, R1 growing/bounded class packets).**
+The merged exact-argmax note [x10-r1-argmax-506.md](x10-r1-argmax-506.md)
+(audited, [x10-r1-argmax-audit-506.md](x10-r1-argmax-audit-506.md)) refutes
+exact-argmax `GROW` at `b_max = Theta(log L)` on each mirror (`<= 5/16`
+success), and with [x10-cand3-r1-growing-506.md](x10-cand3-r1-growing-506.md)
+Theorem G it covers every `b_max -> infinity`. The unmerged bounded-class
+note [x10-r1-bounded-506.md](x10-r1-bounded-506.md), independently audited
+in [x10-r1-bounded-audit-506.md](x10-r1-bounded-audit-506.md) (PASS with
+repairs R-B1-R-B8), settles the remaining fixed-`b` statistical case at the
+slice: Theorem B-stat gives success `>= 7/8` for every fixed `b >= 1` at
+`u = 3`, `B = L`, anchor `x = 9` gratis, exact normalized class sums free and
+exact in-class refinement, with `C_s = 10^7 b^2` and gate
+`c_q = 2*10^15 b^2`; hence no anchor-9 `R1` (`3C`) truth requires a growing
+class size, and Theorem T is sharp in `b` at that `b`-dependent budget.
+Theorem B-comp restates the named-kind costs (`Theta(nL^2/b)`,
+`Theta(nL log L)`, `Theta(nL^2)`, `Theta(nL^2/w)`) as a method obstruction
+only (no general lower bound); Theorem AS refutes the new
+`ANCHOR-POS(tau,K)` design on the mirrors (`<= 95/144`, `19/32` at `K = 1`);
+Theorem REG gives `A^{h-1}C` at `h = L+1` BA6 ambiguity order `h`, outside
+`W_R1`, but covered by `MARK9` at the `h`-correct level. No `(P-sound)`
+certificate for a bounded branch is proved and the general-`u` tail is
+open. **O3 stays OPEN**; the exact remaining set is in the bounded note
+§0.5.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
