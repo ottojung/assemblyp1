@@ -116,8 +116,8 @@ obstruction of its parent.
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
     - `X10'` decoder remainder [OPEN] (E22)
-      - `E_15` Euler branch (on `(H_conn)`) [CONDITIONAL] (E25)
-        - `(H_conn)` connectivity hypothesis [OPEN] (E24)
+      - `E_15` Euler branch [PROVED-AUDITED] (E25)
+        - `(H_conn)` connectivity hypothesis [PROVED-AUDITED] (E24)
     - `X10'` slice `(P-sound)` at `B = L` [OPEN] (E23)
   - shared `(P-sound)` certificate self-check [OPEN] (E27)
 
@@ -307,15 +307,19 @@ STATUS: <<(P-sound) is **OPEN** on the slice `B = L`>>
 
 ENTRY E24
 NODE: (H_conn) connectivity hypothesis
-LABEL: OPEN
-NOTE: [x10-euler-conn-506.md](x10-euler-conn-506.md) §Status
-STATUS: <<The general connectivity of the labelled swap graph remains **open**>>
+LABEL: PROVED-AUDITED
+NOTE: [x10-euler-conn2-506.md](x10-euler-conn2-506.md) §Status
+STATUS: <<the connectivity form of `(H_conn)` is proved here (Theorem C, Section 4)>>
+AUDIT: [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md) §0. Verdict summary
+AUDIT-STATUS: <<**PASS with minor textual repair.**>>
 
 ENTRY E25
-NODE: E_15 Euler branch (on (H_conn))
-LABEL: CONDITIONAL
+NODE: E_15 Euler branch
+LABEL: PROVED-AUDITED
 NOTE: [x10-euler-506.md](x10-euler-506.md) §Status
-STATUS: <<Theorem E are proved here conditional on the named hypothesis `(H_conn)`>>
+STATUS: <<Theorem U (primitive form) and Theorem E are proved here modulo the recorded imports of Section 1 and the recorded `REFL` reading>>
+AUDIT: [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md) §0. Verdict summary
+AUDIT-STATUS: <<**PASS with minor textual repair.**>>
 
 ENTRY E26
 NODE: VERIFY_u shared certificate verifier
@@ -334,7 +338,8 @@ STATUS: <<(P-sound) is open for every branch (§6)>>
 
 ## 3. Open leaves
 
-Each leaf is a node labelled OPEN (or CONDITIONAL) in §2. "Ruled out" lists
+Each leaf is a node labelled OPEN (or CONDITIONAL) in §2, except O6,
+which is closed (E24 is PROVED-AUDITED). "Ruled out" lists
 method-class obstructions only: a failed route is not a lower bound, and no
 general word-RAM lower bound is known or claimed for any leaf.
 
@@ -459,18 +464,17 @@ by (I-REF) (x10-decoder §1.3).
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
-### O6. `(H_conn)` for the order-15 Euler branch (E24)
+### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
 
-**Statement.** Connectivity of the labelled Eulerian swap graph used by
-Theorem U/E of x10-euler-506.md, which would make the `E_15` branch
-unconditional.
+**Closed.** Connectivity of the labelled swap graph used by Theorem U/E
+is proved in [x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C
+(contraction induction; Lift Lemma including the short-side Steps A–B)
+and independently audited **PASS** with minor textual repair in
+[x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md). The `E_15`
+branch of x10-euler-506.md is therefore unconditional modulo its recorded
+imports and the `REFL` reading.
 
 **Slice.** The `E_15` part of O4.
-
-**Already ruled out.** The strong form of the excursion lemma is false; the
-low-degree case, the parity invariant and the bouquet case are proved, and
-the finite census finds no counterexample (x10-euler-conn-506.md, audited in
-x10-euler-conn-audit-506.md).
 
 **Closes M2 if proved?** No, it only feeds O4.
 
@@ -510,7 +514,8 @@ bound over the `4^B` truths costs `2B` in the exponent, giving
 
 M2 closes if O1, O2, O3, O4 and O5 are all proved (each on its full home
 class, with the certificate interface), or if O7 supplies the `(P-sound)`
-halves while O1-O4 supply `(P-complete)`. O6 only helps O4's `E_15` piece.
+halves while O1-O4 supply `(P-complete)`. O6 is closed and only helps
+O4's `E_15` piece.
 O8 is not on the critical path. No single leaf closes M2.
 
 ## 4. Inconsistencies found (proposed corrections only; no note edited)

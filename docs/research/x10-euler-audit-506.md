@@ -11,6 +11,17 @@ verifier: [verify_506_x10_euler_audit.py](verify_506_x10_euler_audit.py)
 (integers and `fractions.Fraction` only; deterministic seed; no floating
 point in any decision or printed value).
 
+**Update (2026-12-13).** Repair R2's named hypothesis is discharged for
+the repaired note: connectivity of the labelled swap graph is proved in
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C and
+independently audited in
+[x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md) (**PASS**
+with minor textual repair). Theorem U (primitive) and Theorem E in
+[x10-euler-506.md](x10-euler-506.md) are therefore unconditional modulo
+their recorded imports and the `REFL` reading; the verdicts below record
+the audit of the original note as written at that time. Termination of
+the specific Lemma Move iteration remains unproved and is not needed.
+
 ## 0. Verdict summary
 
 | Item | Verdict |

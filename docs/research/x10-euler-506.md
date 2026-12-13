@@ -2,9 +2,13 @@
 
 Status: **research note; Theorem W proved here modulo the labelled audited
 imports of Section 1 and the recorded `REFL` reading; Theorem U (primitive
-form) and Theorem E are proved here conditional on the named hypothesis
-`(H_conn)` of Section 2 (termination of the agreement-increasing moves);
-NOT independently audited as repaired; not Lean-checked.** Session 50,
+form) and Theorem E are proved here modulo the recorded imports of
+Section 1 and the recorded `REFL` reading: connectivity of the labelled
+swap graph (the path form of `(H_conn)`) is proved in
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C, independently
+audited in [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)
+(termination of the specific Lemma Move iteration is neither proved nor
+needed); not Lean-checked.** Session 50,
 2026-12-13, repair branch `research/506-s50-eulerfix-20261213`, based on
 `origin/research/506-s50-euleraudit-20261213` at `71c67dbb` with
 `origin/optimal-noisy` merged (fetched; signed merges). This packet follows
@@ -13,7 +17,7 @@ the independent audit [x10-euler-audit-506.md](x10-euler-audit-506.md)
 home class `H_inv` of [x10-k14-506.md](x10-k14-506.md) (audited PASS with
 repairs, repairs applied) by replacing the forced-successor/single-cycle
 test of that note by global uniqueness of the Eulerian circuit of
-`G_15(D_15(S))`, conditionally on `(H_conn)`. The note
+`G_15(D_15(S))`. The note
 `docs/research/x10-k16-506.md` on the merged `optimal-noisy` (audited PASS
 with repairs R-1..R-11, repairs applied) suggested this route; it is cited
 below only as context and is **not** used as a premise of any proof.
@@ -63,8 +67,8 @@ With `k*(S) = min{k >= 9 : the L cyclic k-windows of S are pairwise
 distinct}` and, for `L >= 400`, `RES`, `H_R1`, `A_dag` as in Section 1.1,
 `T_16 := {S in RES \ H_R1 : k*(S) >= 16}`.
 
-**Theorem E (Eulerian enlargement; proved here conditional on `(H_conn)`
-(Section 2), modulo (I-P),(I-YARD),(I-FE15),(I-K14),(I-SPEC) and the
+**Theorem E (Eulerian enlargement; proved here modulo
+(I-P),(I-YARD),(I-FE15),(I-K14),(I-SPEC) and the
 recorded `REFL` reading for the `RES` membership in Section 6).** Let
 
 ```
@@ -104,7 +108,7 @@ literal witness `S` of Section 6 (length `428`, letter counts
 `9`-mer with anchor weight `≤ 1/20`) lies in this intersection modulo the
 recorded `REFL` reading of Section 1.1 (an assumption, not a checked fact).
 
-**Coverage of `T_16` (proved here conditional on `(H_conn)`, modulo the
+**Coverage of `T_16` (proved here, modulo the
 same reading).** The branch of Theorem E decodes `E_15 ∩ T_16`, which is
 nonempty by Theorem W (unconditional modulo `REFL`) and strict
 in `T_16`: the four-marker family `S_m, T_m = rev S_m` (`m ≥ 182`) of the
@@ -186,18 +190,20 @@ at `v`, so `S0 S3 S2 S1` is a closed trail using every copy once, and it is a
 single circuit because the four arcs are consecutive segments of the single
 circuit `C = S0 S1 S2 S3`. (Full proof: direct endpoint check.)
 
-**Theorem U (adjacent-swap criterion, primitive form; conditional on
-`(H_conn)` below).** *Let `C` have primitive type sequence. Then `C` is the
+**Theorem U (adjacent-swap criterion, primitive form).** *Let `C` have primitive type sequence. Then `C` is the
 unique Eulerian circuit of `G` up to rotation (as a type sequence) if and
 only if no adjacent excursion swap and no adjacent pair swap produces a
 cyclic type sequence different from that of `C`.*
 
 This section proves the local agreement-increasing moves in all cases
 (clean; unclean with `g` different from the previous `w`-copy; unclean with
-`g` equal to it, by a pair swap) and reduces Theorem U to the named
-termination hypothesis `(H_conn)`. The global termination step is **not**
-proved here; Theorem U and Theorem E are conditional on it, exactly as the
-audit requires for repair R2. Repair R1 is applied in the corrected
+`g` equal to it, by a pair swap). Connectivity of the labelled swap graph
+(the path form of `(H_conn)`) is proved in
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C, independently
+audited in [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md);
+Theorem U uses only a swap path via the path lemma below, so termination
+of the specific Lemma Move iteration is neither proved nor needed.
+Repair R1 is applied in the corrected
 single-block-move form of Lemma Move, Case clean (the auditor's
 two-block transposition changed four boundary pairings, not two; the
 single-block move below changes three, and the third is shown to have
@@ -292,24 +298,28 @@ through the four arc-end copies; `pin` becomes agreeing and `last(E)`
 already disagreed, while the other two arc ends may change either way.
 No monotonicity of `M` is claimed for this subcase.) ∎
 
-**Hypothesis `(H_conn)` (named, open).** *For every labelled Eulerian
-circuits `C` (primitive type) and `D'` in the same graph, iterating
-Lemma Move from `C` towards `D'` (recomputing a shortest cycle excursion
-at each step) reaches `D'` in finitely many steps. Equivalently, the
-labelled swap graph is connected.* This is the termination content of
-repair R2: Lemma Move increases agreement from the start of the current
-shortest cycle excursion, which need not be the start chosen at the
-previous step, and no global potential (in particular not `M`, and not
-the agreement from any fixed start, whose wrap-around case is exactly
-the `g = wprev` configuration inside a containing excursion) is proved
-here to be monotone under iteration. Finite checks (Section 8) confirm
-Lemma Move's local increases and the statement of Theorem U on small
-cases; they do not prove `(H_conn)`.
+**Connectivity (proved in [x10-euler-conn2-506.md](x10-euler-conn2-506.md)
+Theorem C; audited in
+[x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)).** *The
+labelled swap graph of every directed Eulerian multigraph (loops and
+parallel edges allowed) is connected: for every labelled circuits `C` and
+`D'` in the same graph there is a swap path from `C` to `D'`.* This is the
+path form of `(H_conn)` that Theorem U uses. Termination of the specific
+Lemma Move iteration (recomputing a shortest cycle excursion at each
+step) is neither proved nor needed: Lemma Move increases agreement from
+the start of the current shortest cycle excursion, which need not be the
+start chosen at the previous step, and no global potential (in particular
+not `M`, and not the agreement from any fixed start, whose wrap-around
+case is exactly the `g = wprev` configuration inside a containing
+excursion) is proved here to be monotone under iteration. Finite checks
+(Section 8) confirm Lemma Move's local increases and the statement of
+Theorem U on small cases.
 
 *Proof of Theorem U.* (`<=`) Each swap is an Eulerian circuit; a
 non-rotation swap refutes uniqueness. (`=>`) Suppose `D'` has
 non-rotation type. Take a labelled lift (assign copies of each type to
-the positions of `D'`; endpoints match by type). By `(H_conn)` there is
+the positions of `D'`; endpoints match by type). By Theorem C of
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) there is
 a swap path from `C` to that lift; by the path lemma some adjacent swap
 of `C` has non-rotation type. Primitivity is used so that rotation
 classes are singletons under stabilisers: for imprimitive `C` the same
@@ -331,8 +341,8 @@ and by the census of Section 8.
 BEST count (Section 2.3) and brute-force enumeration on all primitive binary
 words of lengths `4..9` at orders `2..4` (2,886 cases), and verifier [C]
 against the BEST count on all primitive ternary words of lengths `3..7`
-(9,528 cases). These are evidence only; the proof above is conditional as
-labelled.
+(9,528 cases). These are evidence only; the proof above uses Theorem C
+of [x10-euler-conn2-506.md](x10-euler-conn2-506.md).
 
 ### 2.3 The BEST count (interpretation)
 
@@ -517,14 +527,14 @@ the gate, as in the k14 proof: one increment per read position, tensor
 gate, and `O(nL)` below it by abstention after the `O(1)` gate check (the
 verifier's envelope scans `O(nL)` header fields only). ∎
 
-**Theorem E (conditional on `(H_conn)`).** *Proof.* Let `E` be the event `Dhat = D_15(S)`. By (I-FE15)
+**Theorem E.** *Proof.* Let `E` be the event `Dhat = D_15(S)`. By (I-FE15)
 at exponent `u+1`, `Pr[E] ≥ 1 - 2^{-(u+1)}` for `n ≥ T_eu(u,L)`
 (the k14 proof verbatim with `u ↦ u+1`: Bernstein at deviation `1/(2L)`
 with `C_B` as above and union bound over `4^15` coordinates gives
 `n ≥ C_B L (31 ln 2 + (u+1) ln 2)`, implied by `n ≥ 9000L(u+23)` by
 verifier [A] slope/value checks).
 
-*(P-complete; conditional on `(H_conn)` through Theorem U).* Let
+*(P-complete).* Let
 `S ∈ E_15`. On `E`, `Dhat = D_15(S)` and `C` is an
 Eulerian circuit of `G_15(D_15(S))`, hence a rotation of `S` by definition
 of `E_15`. `C` is primitive on `E` (`S` is primitive and `C` spells a
@@ -535,7 +545,7 @@ passes deterministically given any bases, `check_eu` accepts, and the
 output is a rotation of `S`. Probability `≥ Pr[E] ≥ 1 - 2^{-(u+1)} ≥
 1 - 2^-u`.
 
-*(P-sound; conditional on `(H_conn)` through Theorem U).* Fix
+*(P-sound).* Fix
 `S ∈ C_506`, `|S| = L`. Suppose the branch returns a
 verified `(g,C')` with `g` not a rotation of `S` (`g` is primitive by
 verifier step 2, so the primitive form of Theorem U applies to `C`,
@@ -544,7 +554,7 @@ checks `D_15(g) = Dhat = D_15(S)`, so both `g` and `S` spell Eulerian
 circuits of `G_15(D_15(S))` with `g` not a rotation of `S`; `C` (the
 branch's Hierholzer circuit, recomputed by the verifier under repair
 R3) is one of them, and `[S] ≠ [C]` or `[g] ≠ [C]` gives an alternative
-circuit to `C`, so by Theorem U (conditional on `(H_conn)`) some
+circuit to `C`, so by Theorem U some
 adjacent swap candidate of `C` is a non-rotation. The
 verifier accepted, so that candidate's hash was marked for all `r`
 certificate bases — a collision event of probability `≤ 2^{-(u+1)}` over
@@ -661,7 +671,7 @@ only; every property above is checked exactly on the literal word.
 
 ## 7. Coverage of `T_16` and what stays open
 
-By Theorem E (conditional on `(H_conn)`), the branch decodes
+By Theorem E, the branch decodes
 `E_15 ∩ T_16` (slice-sound, at `C_eu = 5·10^18`). This part is nonempty
 (Theorem W, unconditional modulo `REFL`) and strict:
 
@@ -737,7 +747,9 @@ decision or printed value). It checks:
   evidence only).
 
 These finite checks are evidence for the statement of Theorem U on the
-listed cases; they do not prove `(H_conn)` (Section 2). Recorded output
+listed cases; connectivity is proved in
+[x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C (Section 2).
+Recorded output
 2026-12-13 (re-run after repairs R1--R6, R8; check count unchanged):
 
 ```
@@ -757,20 +769,22 @@ OK: all x10-euler checks passed (17013 checks)
 
 ## 9. Limitations and failed approaches
 
-- **Theorem U is conditional on `(H_conn)`.** Section 2 proves the local
-  agreement-increasing moves in all cases (clean single-block move with
-  corrected three-boundary counting, repair R1; unclean cases by
+- **Theorem U is unconditional (primitive form).** Section 2 proves the
+  local agreement-increasing moves in all cases (clean single-block move
+  with corrected three-boundary counting, repair R1; unclean cases by
   bubbling, or by the pair swap when `g = wprev`, repair R2 local form)
-  and the path lemma. What is not proved is termination of the iteration
-  (equivalently, connectivity of the labelled swap graph): agreement is
-  increased from the start of the current shortest cycle excursion,
-  which changes from step to step, and no global monotone potential is
-  established here. The auditor's suggested two-block transposition is
-  not used: it changes four boundary pairings, and `M` need not drop
-  (finite census in the audit packet's working notes; the single-block
-  move above is the corrected local step). Theorem E inherits this
-  condition. Finite evidence [B][C] supports the criterion (12,414
-  cases) but does not replace `(H_conn)`.
+  and the path lemma; connectivity of the labelled swap graph is proved
+  in [x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C (audited
+  in [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)). What
+  remains unproved is termination of the specific Lemma Move iteration
+  (agreement is increased from the start of the current shortest cycle
+  excursion, which changes from step to step, and no global monotone
+  potential is established here); Theorem U uses only a swap path, so
+  this does not affect Theorems U/E. The auditor's suggested two-block
+  transposition is not used: it changes four boundary pairings, and `M`
+  need not drop (finite census in the audit packet's working notes; the
+  single-block move above is the corrected local step). Finite evidence
+  [B][C] supports the criterion (12,414 cases).
 - **Hashing introduces randomness into the branch** (bases recorded in the
   certificate; verifier deterministic given the certificate). Completeness
   is unaffected (no false witnesses); soundness budgets `2^{-(u+1)}` for
@@ -806,37 +820,43 @@ OK: all x10-euler checks passed (17013 checks)
   `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}` is nonempty at `L ≥ 400` with an explicit
   literal witness; (3) describe the covered part of `T_16`. Definitions
   (`RES`, `H_R1`, `k*`, `A_dag`, recorded `REFL` reading) as merged.
-- **Result.** (1) **Conditional** (Theorem E conditional on `(H_conn)`):
-  the modified branch is promise-certified on `E_15` at `C_eu = 5·10^18`,
-  gate `T_inv(u+1,L)`, `O(nL)` worst-case (Theorem V with explicit charges,
-  including the corrected sieve decomposition `≤24L^2`, repair R8, and
-  the fixed Hierholzer discipline and tag-18 envelope ordering, repairs
-  R3/R4), **provided** Theorem U holds, which is proved here conditional
-  on `(H_conn)` (Section 2: local moves in all cases proved; path lemma
-  proved; termination/named hypothesis `(H_conn)` open). Theorem U is
-  stated in primitive form (repair R2b), the form used by the branch.
+- **Result.** (1) **Proved modulo the recorded imports and the `REFL`
+  reading** (Theorem E): the modified branch is promise-certified on
+  `E_15` at `C_eu = 5·10^18`, gate `T_inv(u+1,L)`, `O(nL)` worst-case
+  (Theorem V with explicit charges, including the corrected sieve
+  decomposition `≤24L^2`, repair R8, and the fixed Hierholzer discipline
+  and tag-18 envelope ordering, repairs R3/R4). Theorem U is proved here
+  (primitive form, repair R2b): Section 2 local moves in all cases and
+  the path lemma, with connectivity of the labelled swap graph supplied
+  by Theorem C of [x10-euler-conn2-506.md](x10-euler-conn2-506.md)
+  (independently audited in
+  [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)).
   (2) **Nonempty** (Theorem W, unconditional modulo the recorded `REFL`
   reading; does not use Theorem U): literal witness at `L = 428` in
   `E_15 ∩ RES \ H_R1 ∩ {k* ≥ 16}`, `k* = 214`. (3) Covered part is
-  `E_15 ∩ T_16` conditional on `(H_conn)` (nonempty by Theorem W, strict
+  `E_15 ∩ T_16` (nonempty by Theorem W, strict
   in `T_16` by the marker exclusion now with the four-case gap check,
   repair R6); `T_16 \ E_15` open. Status lines updated (repair R5: merged
   k16 note audited PASS with repairs; Theorem SG OPEN). No milestone
   completion, no general lower bound.
-- **Epistemic class.** Analytical research note, **not independently
-  audited as repaired**, not Lean-checked. Theorem W proved modulo
-  labelled audited imports and the recorded `REFL` reading. Theorem U
-  (primitive) and Theorem E proved conditional on `(H_conn)` from the
-  labelled audited imports of Section 1 (BEST/Bertrand/linear-sieve cited
-  as external standard; BEST used only for the count interpretation).
-  Finite checks are exact computations, evidence only.
+- **Epistemic class.** Analytical research note; connectivity imported
+  audited ([x10-euler-conn2-506.md](x10-euler-conn2-506.md) Theorem C,
+  [x10-euler-conn2-audit-506.md](x10-euler-conn2-audit-506.md)); not
+  Lean-checked. Theorem W proved modulo labelled audited imports and
+  the recorded `REFL` reading. Theorem U (primitive) and Theorem E
+  proved modulo the labelled audited imports of Section 1
+  (BEST/Bertrand/linear-sieve cited as external standard; BEST used only
+  for the count interpretation). Finite checks are exact computations,
+  evidence only.
 - **Assumptions.** The #506 scope lock; exactly `eps = 1/20`; the `X10'`
   slice `h = L` for soundness; single-strand oriented uniform-start reads;
   Definition P/V and `N*` as in composition3; the imported audited
   statements of Section 1.1 at their scopes; the recorded `REFL` reading;
-  and, for Theorems U/E only, `(H_conn)` (Section 2).
-- **Evidence.** Proofs in Sections 2--7 (Theorem U conditional via Lemma
-  Move + path lemma + `(H_conn)`; Theorem V work charges; Theorem W via
+  and connectivity of the labelled swap graph (Theorem C of
+  [x10-euler-conn2-506.md](x10-euler-conn2-506.md), Section 2) for
+  Theorems U/E.
+- **Evidence.** Proofs in Sections 2--7 (Theorem U via Lemma Move + path
+  lemma + Theorem C connectivity; Theorem V work charges; Theorem W via
   Lemma W1 and exact witness checks); verifier [A]--[G] of Section 8
   (17,013 exact checks: gates at `u+1`, BEST/brute/swap agreement on
   12,414 small cases, full witness membership including `W` minima and
@@ -855,13 +875,11 @@ OK: all x10-euler checks passed (17013 checks)
   `O(1)` per candidate via suffix structures (not developed; hashing
   with recorded bases used instead). Global termination of the
   agreement-increasing iteration resisted the potentials `M`, shortest
-  cycle length, and fixed-start agreement tried in this packet; hence
-  `(H_conn)` is named and left open rather than claimed.
-- **Recommended next packet.** Prove `(H_conn)` (connectivity of the
-  labelled Eulerian-circuit swap graph under adjacent excursion and
-  interleaved pair swaps), or equivalently close the wrap-around descent
-  in Section 2 with a global potential; then Theorem U/E become
-  unconditional and need only an audit. Then: (a) resolve `REFL` by a
+  cycle length, and fixed-start agreement tried in this packet;
+  connectivity was later proved by contraction induction in
+  [x10-euler-conn2-506.md](x10-euler-conn2-506.md) (termination of the
+  specific iteration remains open and is not needed).
+- **Recommended next packet.** (a) Resolve `REFL` by a
   proved definition (blocks the `RES` caveat in Theorem W); (b) attack
   `T_16 \ E_15`; (c) deterministic `O(nL)` exact rotation checking to
   remove branch randomness; (d) full `(P-sound)` for `B > L` (Theorem SG
@@ -870,8 +888,8 @@ OK: all x10-euler checks passed (17013 checks)
 
   | Audit item | Change in this repair |
   |---|---|
-  | R1 (Case 1) | Auditor's two-block transposition replaced by the single-block `B*` move (Lemma Move, clean case): three boundary pairings, third already disagreeing by injectivity, `M` non-increasing; global use conditional on `(H_conn)` |
-  | R2 (Case 2) | Local moves proved in both subcases (`g != wprev` bubbling; `g = wprev` pair swap); termination named `(H_conn)`, Theorem U/E marked conditional — not claimed |
+  | R1 (Case 1) | Auditor's two-block transposition replaced by the single-block `B*` move (Lemma Move, clean case): three boundary pairings, third already disagreeing by injectivity, `M` non-increasing; connectivity discharged later by Theorem C of [x10-euler-conn2-506.md](x10-euler-conn2-506.md) |
+  | R2 (Case 2) | Local moves proved in both subcases (`g != wprev` bubbling; `g = wprev` pair swap); connectivity discharged later by Theorem C of [x10-euler-conn2-506.md](x10-euler-conn2-506.md) (audited) |
   | R2b (stabilisers) | Theorem U restricted to primitive type circuits (the branch primitivity-checks) |
   | R3 (Hierholzer) | Fixed discipline stated identically for branch and verifier (increasing-code adjacency, stack order) |
   | R4 (tag 18) | Tag 18 registered as envelope extension (tag-17 pattern); gate rejection before base entries read; `r`/base header caps before payload |
