@@ -199,17 +199,22 @@ check("[E] range (31/28)^9 < 3", (Fraction(31, 28)) ** 9 < 3)
 check("[E] Q_S(AA) <= 1, hence Var(P_hat(AA)) <= 1/n", noisy_AA <= 1)
 
 # ---------------------------------------------------------------- F
-print("== [F] Theorem D constants (deconvolved statistic, U >= L, G' = 2^23) ==")
+print("== [F] Theorem D constants (deconvolved statistic, U >= L, spread, G' = 2^23; R-8) ==")
 Gp = 2 ** 23
 C0 = 2 ** 60
 cB = Fraction(1, 52500)
 check("[F] C0 cB >= G' (so B <= U at n >= C0 N*, B > L)", C0 * cB >= Gp)
-check("[F] case n >= 56 U^2: G' u/16 >= (u+19) ln2 at u = 3 (using ln2 < 7/10)",
-      Fraction(Gp * 3, 16) >= 22 * Fraction(7, 10))
-check("[F] case n <= 56 U^2: C0 10^-8 (369/100) G' 3/1792 >= 22*(7/10) (using ln2 > 69/100)",
-      C0 * Fraction(1, 10 ** 8) * (3 + Fraction(69, 100)) * Gp * 3 / 1792 >= 22 * Fraction(7, 10))
-check("[F] the same case-A bound already holds with G' = 2^20 (constant not tight)",
-      Fraction(2 ** 20 * 3, 16) >= 22 * Fraction(7, 10))
+# R-8 (re-audit): correct Bernstein exponent on the spread slice is
+# >= G'u/960 in one case (per-read variance < 7/L); the 3a21e718
+# two-case split used the mean variance 7/n as a per-read variance.
+check("[F] spread denominator 14/L + 1/(8U^2) <= 15/L for U>=L (grid incl. 2^30)",
+      all(Fraction(14, L) + Fraction(1, 8 * U * U) <= Fraction(15, L)
+          for (L, U) in [(2, 2), (3, 7), (100, 100), (999, 5000), (2 ** 30, 2 ** 30)]))
+check("[F] spread exponent G'u/960 >= (u+19) ln2 at u=3 (using ln2 < 7/10) and slope G'/960 > 7/10",
+      Fraction(Gp * 3, 960) >= 22 * Fraction(7, 10) and Fraction(Gp, 960) > Fraction(7, 10))
+check("[F] the same spread bound already holds with G' = 2^20 (constant not tight)",
+      Fraction(2 ** 20 * 3, 960) >= 22 * Fraction(7, 10)
+      and Fraction(2 ** 20, 960) > Fraction(7, 10))
 check("[F] 2 tau = 1/(4U^2) < 1/U^2", Fraction(2, 8) < 1)
 check("[F] B <= U implies 1/(B U) >= 1/U^2", all(Fraction(1, b * uu) >= Fraction(1, uu * uu)
                                                  for b in range(2, 50) for uu in range(b, 60)))
@@ -391,7 +396,9 @@ check("[K] Dmax(S,g) = 0 in the extended definition", Dmax_spectrum(S4, G8, 2) =
 
 # ---------------------------------------------------------------- L
 print("== [L] Section 5.3: the noisy Hellinger factor (28/31)^{2k} ==")
-check("[L] if max Q <= 1/L then (28/31)^18 C0 cB / 8 >= 1",
+check("[L] spread sqrt-form: (28/31)^36 C0 cB G' / 64 >= 1",
+      (Fraction(28, 31)) ** 36 * C0 * cB * Gp / 64 >= 1)
+check("[L] (value only; the C0 cB form needs m <= B) (28/31)^18 C0 cB / 8 >= 1",
       (Fraction(28, 31)) ** 18 * C0 * cB / 8 >= 1)
 # with p_max <= 1 the exponent bound is (28/31)^18 sqrt(C0 cB G') u/(8L); at L = 2^30
 # it is below u.  The square of the ratio to u is (28/31)^36 C0 cB G' / (64 L^2).
