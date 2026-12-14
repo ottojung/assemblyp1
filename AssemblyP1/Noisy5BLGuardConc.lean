@@ -1473,6 +1473,54 @@ theorem otherConj_accept_large {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L)
     linarith
   exact eventProb_four_and_ge (noisy5Law S L) hp n _ _ _ _ _ _ _ _ _ hV' hUM' hBND' hQ
 
+/-- Discharge of the strong accept theorem of `Psi_U'` for `L >= 18`: the
+accept hypotheses of `PsiUc_accept_strong` reduce to the `(Q)` accept bound
+(the audited median import `(I-LET2)`) and the abstract `(S)` test, which is
+vacuous for `L >= 18`. -/
+theorem PsiUc_accept_large {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L)
+    (hL : 18 ≤ L) (hn : 2 ≤ n) (hu : 3 ≤ u)
+    (hnth28 : (2 : ℝ) ^ 28 * (L : ℝ) * ((u : ℝ) + 2 + Real.log (L : ℝ)) ≤ (n : ℝ))
+    (hnth29 : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ))
+    (g : DNARead L) (hg : ∀ a, readCount g a = genomeCount S a)
+    (hlag : ∀ (s : Fin (L - 1)) (a b : DNA),
+      lagRead (by omega : 0 < L) g (s.val + 1) b a = lagGenome S (L - (s.val + 1)) a b)
+    (BQ : ℝ)
+    (hQ : 1 - BQ ≤ eventProb (noisy5Law S L) n (fun r => Qconj u r))
+    (Sconj : (Fin n → DNARead L) → Prop) [DecidablePred Sconj]
+    (hgate : gate L u n = true) (hprim : primitiveOk g = true) :
+    1 - (((1 / 2 : ℝ) ^ (u + 2) + (1 / 2 : ℝ) ^ (u + 2) + (1 / 2 : ℝ) ^ (u + 3) + BQ) +
+        (1 / 2 : ℝ) ^ (u + 2)) ≤
+      eventProb (noisy5Law S L) n (fun r => PsiUc u (by omega : 0 < L) Sconj g r = true) := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hL0 : 0 < L := by omega
+  have hL2 : 2 ≤ L := by omega
+  have hOther := otherConj_accept_large S hSL hL hn hu hnth28 hnth29 g hg hlag BQ hQ
+  have hA : 1 - ((1 / 2 : ℝ) ^ (u + 2) + (1 / 2 : ℝ) ^ (u + 2) + (1 / 2 : ℝ) ^ (u + 3) + BQ) ≤
+      eventProb (noisy5Law S L) n (OtherFull u hL0 Sconj g) := by
+    have heq1 : eventProb (noisy5Law S L) n (OtherFull u hL0 Sconj g) =
+        eventProb (noisy5Law S L) n (otherConj u hL0 Sconj g) :=
+      eventProb_OtherFull_eq u hL0 Sconj g S hgate hprim
+    have heq2 : eventProb (noisy5Law S L) n (otherConj u hL0 Sconj g) =
+        eventProb (noisy5Law S L) n
+          (fun r => Vconj (u + 2) g r ∧ UMconj u g r ∧
+            BNDconj u hL0 g r ∧ Qconj u r) := by
+      apply AssemblyP1.Noisy5BLUpperConcentration.eventProb_congr
+      intro r
+      unfold otherConj
+      have h1 : ¬ (L ≤ 17) := by omega
+      have h2 : 18 ≤ L := hL
+      constructor
+      · intro h
+        obtain ⟨hV, _, hrest⟩ := h
+        obtain ⟨hUM, hBND, hQ'⟩ := hrest h2
+        exact ⟨hV, hUM, hBND, hQ'⟩
+      · intro h
+        obtain ⟨hV, hUM, hBND, hQ'⟩ := h
+        exact ⟨hV, fun hle => absurd hle h1, fun _ => ⟨hUM, hBND, hQ'⟩⟩
+    rw [heq1, heq2]
+    exact hOther
+  exact PsiUc_accept_strong hL0 Sconj g S hSL hL2 hn hu hnth29 _ hA
+
 end
 
 end AssemblyP1.Noisy5BLGuardConc

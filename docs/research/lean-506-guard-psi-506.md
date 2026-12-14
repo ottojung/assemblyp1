@@ -89,7 +89,14 @@ the note's exponents (these are the imported audited inputs (I-VTEST), (I-UM),
 (I-BND), (I-LET1)/(I-LET2)); the `(S)` test; Theorem SG-2L as a whole;
 Theorem SG; Proposition SP; the `O(nL)` runtime proof; and the cyclic symmetry
 `R_S(h-L+s;b,a) = R_S(L-s;a,b)` (the last is finite-checked in verifier [E]).
-`Qconj` is the threshold form of the median test, equivalent to the note's
+**Update 2026-12-14:** [lean-506-guard-conc-506.md](lean-506-guard-conc-506.md)
+and `AssemblyP1/Noisy5BLGuardConc.lean` now kernel-check the accept-side
+concentration of `(V)` (the completeness half of `(I-VTEST)`), of `(UM)` and of
+`(BND)` (the latter under the cyclic lag identity), and discharge the
+accept-side assembly for `L >= 18` except the `(Q)` accept bound and `(S)`;
+`(V)` soundness is not formalized because it is not established under the
+contiguous-window model.  `Qconj` is the threshold form of the median test,
+equivalent to the note's
 `Qmed` for odd `G_Q` (checked in verifier [D]); the group partition is the
 consecutive balanced one `[j n/G, (j+1) n/G)` (checked in verifier [C]).
 The `h >= 2L` regime and the long-guard note are untouched.
