@@ -462,7 +462,7 @@ theorem V_exponent_core {L n u : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
         (0.45 / (171 / 1800 + 1 / 35000)) * ((u : ℝ) + 2) := by
       rw [show ((7 / 5) * ((u : ℝ) + 2)) * (7 / 10) =
         ((7 / 10) * (7 / 5)) * ((u : ℝ) + 2) by ring]
-      exact mul_le_mul_of_nonneg_right h3 (by positivity)
+      exact mul_le_mul_of_nonneg_right h3 (by linarith [Nat.cast_nonneg (α := ℝ) u])
     have h6 : (0.45 / (171 / 1800 + 1 / 35000)) * ((u : ℝ) + 2) =
         0.45 * ((u : ℝ) + 2) / (171 / 1800 + 1 / 35000) := by ring
     linarith
@@ -673,6 +673,315 @@ theorem Vconj_tail {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L) (hL : 2 ≤ L
       ≤ ∑ _a : DNA, (1 / 2 : ℝ) ^ (u + 4) := Finset.sum_le_sum (fun a _ => hletter a)
     _ = 4 * (1 / 2 : ℝ) ^ (u + 4) := sum_DNA_const _
     _ = (1 / 2 : ℝ) ^ (u + 2) := four_mul_half_pow u
+
+/-- Classical decidability of the `(UM)` conjunct. -/
+instance decidablePred_UMconj {L n : ℕ} (u : ℕ) (g : DNARead L) :
+    DecidablePred (UMconj (L := L) (n := n) u g) :=
+  fun _ => Classical.propDecidable _
+
+/-- The `(UM)` Bernstein exponent is at least `(u+5) ln 2` at the `2^29`
+sample threshold. -/
+theorem UM_exponent_core {L n u : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ)) :
+    ((u : ℝ) + 6) * Real.log 2 ≤
+      (n : ℝ) * tauUM L n u ^ 2 / (2 * (171 / (3600 * (L : ℝ))) + 2 * 1 * tauUM L n u / 3) := by
+  have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+  have hn0 : (0 : ℝ) < n := by
+    have h1 : (0 : ℝ) < (2 : ℝ) ^ 29 * (L : ℝ) := by positivity
+    have hu0 : (0 : ℝ) < u := by exact_mod_cast (by omega : 0 < u)
+    have hlog : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ L))
+    have h2 : (0 : ℝ) < (u : ℝ) + Real.log (L : ℝ) := by linarith
+    nlinarith [mul_pos h1 h2]
+  have hu3 : (3 : ℝ) ≤ u := by exact_mod_cast hu
+  have hfrac : 256 * ((u : ℝ) + 3) * (L : ℝ) / (n : ℝ) ≤ (1 / 1000) ^ 2 := by
+    rw [div_le_iff₀ hn0]
+    have hlog : 0 ≤ Real.log (L : ℝ) :=
+      Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ L))
+    have hu5 : ((u : ℝ) + 3) ≤ 2 * u := by linarith
+    have hu2 : (2 : ℝ) * u ≤ 2 * ((u : ℝ) + Real.log (L : ℝ)) := by linarith
+    have hcoef : 256 * 2 ≤ (1 / 1000) ^ 2 * (2 : ℝ) ^ 29 := by norm_num
+    have hLpos : (0 : ℝ) ≤ L := le_of_lt hL0
+    nlinarith [mul_nonneg hLpos (by linarith : (0 : ℝ) ≤ u), hnth]
+  have hLtau : (L : ℝ) * tauUM L n u ≤ 1 / 1000 := by
+    have hsq : ((L : ℝ) * tauUM L n u) ^ 2 ≤ (1 / 1000) ^ 2 := by
+      rw [mul_pow, tauUM_sq]
+      have hLn : (L : ℝ) * (n : ℝ) ≠ 0 := by positivity
+      calc (L : ℝ) ^ 2 * (256 * ((u + 3 : ℕ) : ℝ) / ((n : ℝ) * (L : ℝ)))
+          = 256 * ((u : ℝ) + 3) * (L : ℝ) / (n : ℝ) := by
+            push_cast
+            field_simp
+        _ ≤ (1 / 1000) ^ 2 := hfrac
+    have hτ : 0 ≤ tauUM L n u := by unfold tauUM; positivity
+    have hnn : 0 ≤ (L : ℝ) * tauUM L n u := mul_nonneg (le_of_lt hL0) hτ
+    nlinarith [hsq, hnn]
+  have hratio : (n : ℝ) * tauUM L n u ^ 2 /
+        (2 * (171 / (3600 * (L : ℝ))) + 2 * 1 * tauUM L n u / 3) =
+      256 * ((u : ℝ) + 3) / (342 / 3600 + (2 / 3) * ((L : ℝ) * tauUM L n u)) := by
+    rw [tauUM_sq]
+    have hn' : (n : ℝ) ≠ 0 := ne_of_gt hn0
+    have hL' : (L : ℝ) ≠ 0 := ne_of_gt hL0
+    push_cast
+    field_simp
+    have hτ : 0 ≤ tauUM L n u := by unfold tauUM; positivity
+    have hA : (0 : ℝ) < 3 * 171 + (L : ℝ) * 3600 * tauUM L n u := by
+      nlinarith [mul_nonneg (le_of_lt hL0) hτ]
+    have hBpos : (0 : ℝ) < 3 * 342 + (L : ℝ) * 2 * 3600 * tauUM L n u := by
+      nlinarith [mul_nonneg (le_of_lt hL0) hτ]
+    field_simp
+    ring
+  rw [hratio]
+  have hden : 342 / 3600 + (2 / 3) * ((L : ℝ) * tauUM L n u) ≤
+      342 / 3600 + (2 / 3) * (1 / 1000) := by linarith
+  have hmain : ((u : ℝ) + 6) * Real.log 2 ≤
+      256 * ((u : ℝ) + 3) / (342 / 3600 + (2 / 3) * (1 / 1000)) := by
+    have hlog2 : Real.log 2 ≤ 7 / 10 := by linarith [Real.log_two_lt_d9]
+    have h1 : ((u : ℝ) + 6) * Real.log 2 ≤ ((u : ℝ) + 6) * (7 / 10) :=
+      mul_le_mul_of_nonneg_left hlog2 (by linarith [Nat.cast_nonneg (α := ℝ) u])
+    have h2 : ((u : ℝ) + 6) ≤ ((u : ℝ) + 3) * (8 / 3) := by linarith
+    have h3 : (8 / 3 : ℝ) * (7 / 10) ≤ 256 / (342 / 3600 + (2 / 3) * (1 / 1000)) := by
+      norm_num
+    have h4 : ((u : ℝ) + 6) * (7 / 10) ≤ (((u : ℝ) + 3) * (8 / 3)) * (7 / 10) :=
+      mul_le_mul_of_nonneg_right h2 (by norm_num)
+    have h5 : (((u : ℝ) + 3) * (8 / 3)) * (7 / 10) ≤
+        (256 / (342 / 3600 + (2 / 3) * (1 / 1000))) * ((u : ℝ) + 3) := by
+      rw [show (((u : ℝ) + 3) * (8 / 3)) * (7 / 10) =
+        ((8 / 3) * (7 / 10)) * ((u : ℝ) + 3) by ring]
+      exact mul_le_mul_of_nonneg_right h3 (by linarith [Nat.cast_nonneg (α := ℝ) u])
+    have h6 : (256 / (342 / 3600 + (2 / 3) * (1 / 1000))) * ((u : ℝ) + 3) =
+        256 * ((u : ℝ) + 3) / (342 / 3600 + (2 / 3) * (1 / 1000)) := by ring
+    linarith
+  refine hmain.trans ?_
+  have hnum : (0 : ℝ) ≤ 256 * ((u : ℝ) + 3) := by
+    linarith [Nat.cast_nonneg (α := ℝ) u]
+  have hB : (0 : ℝ) < 342 / 3600 + (2 / 3) * ((L : ℝ) * tauUM L n u) := by
+    have hτ : 0 ≤ tauUM L n u := by unfold tauUM; positivity
+    have h1 : 0 ≤ (L : ℝ) * tauUM L n u := mul_nonneg (le_of_lt hL0) hτ
+    linarith
+  exact div_le_div_of_nonneg_left hnum hB hden
+
+/-- Completeness concentration of the `(UM)` conjunct at `h = L`: at
+`n >= 2^29 L (u+ln L)` and `g` with the letter counts of the truth, the
+letter-mean test rejects with probability at most `2^{-(u+2)}`. -/
+theorem UMconj_tail {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L) (hL : 2 ≤ L)
+    (hn : 2 ≤ n) (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ))
+    (g : DNARead L) (hg : ∀ a, readCount g a = genomeCount S a) :
+    eventProb (noisy5Law S L) n (fun r => ¬ UMconj u g r) ≤ (1 / 2 : ℝ) ^ (u + 2) := by
+  classical
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hnpos : (0 : ℝ) < n := by
+    have h1 : (0 : ℝ) < (2 : ℝ) ^ 29 * (L : ℝ) := by
+      have : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+      positivity
+    have hu0 : (0 : ℝ) < u := by exact_mod_cast (by omega : 0 < u)
+    have hlog : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ L))
+    have h2 : (0 : ℝ) < (u : ℝ) + Real.log (L : ℝ) := by linarith
+    nlinarith [mul_pos h1 h2]
+  have htau_pos : 0 < tauUM L n u := by
+    rw [show tauUM L n u = Real.sqrt (256 * ((u + 3 : ℕ) : ℝ) / ((n : ℝ) * (L : ℝ)))
+      from rfl]
+    apply Real.sqrt_pos.mpr
+    apply div_pos _ (by positivity)
+    have : (0 : ℝ) < ((u + 3 : ℕ) : ℝ) := by positivity
+    positivity
+  have hletter : ∀ a : DNA,
+      eventProb (noisy5Law S L) n
+        (fun r => tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|) ≤
+        (1 / 2 : ℝ) ^ (u + 5) := by
+    intro a
+    set m := mLetter S L a with hm
+    have hmean_eq : (∑ y : DNARead L,
+        noisy5Law S L y * (((readCount y a : ℝ) - m) / (L : ℝ))) = 0 := by
+      have h := expect_readCount_eq_mLetter S L a
+      rw [← hm] at h
+      have e1 : (∑ y : DNARead L, noisy5Law S L y * (((readCount y a : ℝ) - m) / (L : ℝ))) =
+          ((∑ y : DNARead L, noisy5Law S L y * ((readCount y a : ℝ) - m))) / (L : ℝ) := by
+        rw [Finset.sum_div]
+        apply Finset.sum_congr rfl
+        intro y _
+        ring
+      have e2 : (∑ y : DNARead L, noisy5Law S L y * ((readCount y a : ℝ) - m)) =
+          AssemblyP1.Noisy5BLGuardRandom.expect (L := L) S (fun y => (readCount y a : ℝ)) - m := by
+        unfold AssemblyP1.Noisy5BLGuardRandom.expect
+        rw [show (∑ y : DNARead L, noisy5Law S L y * ((readCount y a : ℝ) - m)) =
+            ∑ y : DNARead L,
+              (noisy5Law S L y * (readCount y a : ℝ) - noisy5Law S L y * m) by
+          apply Finset.sum_congr rfl
+          intro y _
+          ring]
+        rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hp.2, one_mul]
+      rw [e1, e2, h, sub_self, zero_div]
+    have hvar : (∑ y : DNARead L,
+        noisy5Law S L y * (((readCount y a : ℝ) - m) / (L : ℝ)) ^ 2) ≤
+        171 / (3600 * (L : ℝ)) := by
+      have hsq := expect_centered_sq (L := L) S a
+      rw [← hm] at hsq
+      have hσle : varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) ≤
+          171 * (L : ℝ) / 3600 := varNoisy_le_self S hSL a
+      have hsum : (∑ y : DNARead L,
+          noisy5Law S L y * (((readCount y a : ℝ) - m) / (L : ℝ)) ^ 2) =
+          (∑ y : DNARead L, noisy5Law S L y * ((readCount y a : ℝ) - m) ^ 2) / (L : ℝ) ^ 2 := by
+        rw [show (∑ y : DNARead L,
+            noisy5Law S L y * (((readCount y a : ℝ) - m) / (L : ℝ)) ^ 2) =
+            ∑ y : DNARead L,
+              noisy5Law S L y * ((readCount y a : ℝ) - m) ^ 2 / (L : ℝ) ^ 2 by
+          apply Finset.sum_congr rfl
+          intro y _
+          rw [div_pow]
+          ring]
+        rw [← Finset.sum_div]
+      rw [hsum]
+      have e3 : (∑ y : DNARead L, noisy5Law S L y * ((readCount y a : ℝ) - m) ^ 2) =
+          AssemblyP1.Noisy5BLGuardRandom.expect (L := L) S
+            (fun y : DNARead L => ((readCount y a : ℝ) - m) ^ 2) := rfl
+      rw [e3, hsq]
+      calc varNoisy (L := L) S (fun y : DNARead L => (readCount y a : ℝ)) / (L : ℝ) ^ 2
+          ≤ (171 * (L : ℝ) / 3600) / (L : ℝ) ^ 2 := by gcongr
+        _ = 171 / (3600 * (L : ℝ)) := by
+            have : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+            field_simp
+    have hY : ∀ y : DNARead L, |((readCount y a : ℝ) - m) / (L : ℝ)| ≤ 1 := by
+      intro y
+      have h1 : 0 ≤ (readCount y a : ℝ) := Nat.cast_nonneg _
+      have h2 : (readCount y a : ℝ) ≤ (L : ℝ) := by exact_mod_cast readCount_le y a
+      have h3 : 0 ≤ m := by rw [hm]; exact mLetter_nonneg S L a
+      have h4 : m ≤ (L : ℝ) := by rw [hm]; exact mLetter_le S L a
+      have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+      rw [abs_div, abs_of_pos hL0, div_le_one hL0, abs_le]
+      constructor <;> linarith
+    have hbern := AssemblyP1.Noisy5BLTail.bernstein_two_sided (noisy5Law S L)
+      (fun y : DNARead L => ((readCount y a : ℝ) - m) / (L : ℝ)) hp hmean_eq (1 : ℝ)
+      (171 / (3600 * (L : ℝ))) (by norm_num) hY hvar n (tauUM L n u) htau_pos
+    have hfreq : readFreq g a = genomeFreq S a := by
+      unfold readFreq genomeFreq
+      rw [hg a, hSL]
+    have hmfrac : m / (L : ℝ) = lam5 * readFreq g a + 1 / 60 := by
+      rw [hm, hfreq]
+      unfold mLetter
+      have hL0 : (L : ℝ) ≠ 0 := by
+        have : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+        linarith
+      field_simp
+      ring
+    have hmono : eventProb (noisy5Law S L) n
+        (fun r => tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|) ≤
+        eventProb (noisy5Law S L) n
+          (fun r => (n : ℝ) * tauUM L n u ≤
+            |∑ i : Fin n, ((readCount (r i) a : ℝ) - m) / (L : ℝ)|) := by
+      apply AssemblyP1.DirectSpectrumRecovery.eventProb_mono _ hp n
+      intro r hr
+      have h1 : Xbar r a / (L : ℝ) - m / (L : ℝ) =
+          (1 / (n : ℝ)) * ∑ i : Fin n, ((readCount (r i) a : ℝ) - m) / (L : ℝ) := by
+        unfold Xbar
+        rw [show (1 / (n : ℝ)) * ∑ i : Fin n, ((readCount (r i) a : ℝ) - m) / (L : ℝ) =
+            (1 / (n : ℝ)) * ((∑ i : Fin n, ((readCount (r i) a : ℝ) - m)) / (L : ℝ)) by
+          rw [← Finset.sum_div]]
+        rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+          nsmul_eq_mul]
+        field_simp
+      have h2 : tauUM L n u <
+          |(1 / (n : ℝ)) * ∑ i : Fin n, ((readCount (r i) a : ℝ) - m) / (L : ℝ)| := by
+        simpa only [← h1, ← hmfrac] using hr
+      have hn1 : (0 : ℝ) < n := hnpos
+      have h3 : (n : ℝ) * tauUM L n u <
+          |∑ i : Fin n, ((readCount (r i) a : ℝ) - m) / (L : ℝ)| := by
+        have h := mul_lt_mul_of_pos_left h2 hn1
+        have e : (n : ℝ) *
+            |(1 / (n : ℝ)) * ∑ i : Fin n, ((readCount (r i) a : ℝ) - m) / (L : ℝ)| =
+            |∑ i : Fin n, ((readCount (r i) a : ℝ) - m) / (L : ℝ)| := by
+          rw [abs_mul, abs_of_pos (show (0 : ℝ) < 1 / (n : ℝ) by positivity)]
+          field_simp
+        rwa [e] at h
+      exact le_of_lt h3
+    refine hmono.trans (hbern.trans ?_)
+    have hcore := UM_exponent_core hL hu hnth
+    have h2eq : 2 * Real.exp (-(((u : ℝ) + 6) * Real.log 2)) = (1 / 2 : ℝ) ^ (u + 5) := by
+      rw [half_pow_eq_exp]
+      rw [show ((u + 5 : ℕ) : ℝ) = (u : ℝ) + 5 by push_cast; ring]
+      rw [show -(((u : ℝ) + 6) * Real.log 2) =
+        -(((u : ℝ) + 5) * Real.log 2) - Real.log 2 by ring]
+      rw [Real.exp_sub, Real.exp_neg, Real.exp_log (by norm_num)]
+      ring
+    calc 2 * Real.exp (-↑n * tauUM L n u ^ 2 /
+          (2 * (171 / (3600 * (L : ℝ))) + 2 * 1 * tauUM L n u / 3))
+        ≤ 2 * Real.exp (-(((u : ℝ) + 6) * Real.log 2)) := by
+          apply mul_le_mul_of_nonneg_left _ (by norm_num)
+          apply Real.exp_le_exp.mpr
+          rw [show -↑n * tauUM L n u ^ 2 /
+              (2 * (171 / (3600 * (L : ℝ))) + 2 * 1 * tauUM L n u / 3) =
+              -(↑n * tauUM L n u ^ 2 /
+                (2 * (171 / (3600 * (L : ℝ))) + 2 * 1 * tauUM L n u / 3)) by ring]
+          rw [neg_le_neg_iff]
+          exact hcore
+      _ = (1 / 2 : ℝ) ^ (u + 5) := h2eq
+
+  have hunion : eventProb (noisy5Law S L) n (fun r => ¬ UMconj u g r) ≤
+      ∑ a : DNA, eventProb (noisy5Law S L) n
+        (fun r => tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|) := by
+    unfold eventProb
+    calc (∑ r : Fin n → DNARead L,
+          (if ¬ UMconj u g r then tupleLikelihood (noisy5Law S L) n r else 0))
+        ≤ ∑ r : Fin n → DNARead L, ∑ a : DNA,
+            (if tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+              then tupleLikelihood (noisy5Law S L) n r else 0) := by
+          apply Finset.sum_le_sum
+          intro r _
+          by_cases h : ¬ UMconj u g r
+          · rw [ite_eq_left h]
+            have hex : ∃ a : DNA,
+                tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)| := by
+              unfold UMconj at h
+              push Not at h
+              exact h
+            obtain ⟨a0, ha0⟩ := hex
+            have hle : (1 : ℝ) ≤ ∑ a : DNA,
+                (if tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+                  then (1 : ℝ) else 0) := by
+              have h1 : (if tauUM L n u <
+                  |Xbar r a0 / (L : ℝ) - (lam5 * readFreq g a0 + 1 / 60)| then (1 : ℝ) else 0) = 1 := by
+                rw [ite_eq_left ha0]
+              have h2 := Finset.single_le_sum
+                (f := fun a : DNA =>
+                  (if tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+                    then (1 : ℝ) else 0))
+                (fun a _ => by positivity) (Finset.mem_univ a0)
+              rwa [h1] at h2
+            have hterm : ∀ a : DNA,
+                (if tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+                  then tupleLikelihood (noisy5Law S L) n r else 0) =
+                tupleLikelihood (noisy5Law S L) n r *
+                  (if tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+                    then (1 : ℝ) else 0) := by
+              intro a
+              by_cases ha : tauUM L n u <
+                  |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+              · rw [ite_eq_left ha, ite_eq_left ha, mul_one]
+              · rw [ite_eq_right ha, ite_eq_right ha, mul_zero]
+            simp_rw [hterm, ← Finset.mul_sum]
+            have hnk := tupleLikelihood_nonneg (noisy5Law S L) n r hp.1
+            nlinarith
+          · rw [ite_eq_right h]
+            apply Finset.sum_nonneg
+            intro a _
+            by_cases ha : tauUM L n u <
+                |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+            · rw [ite_eq_left ha]
+              exact tupleLikelihood_nonneg (noisy5Law S L) n r hp.1
+            · rw [ite_eq_right ha]
+      _ = ∑ a : DNA, ∑ r : Fin n → DNARead L,
+            (if tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|
+              then tupleLikelihood (noisy5Law S L) n r else 0) := Finset.sum_comm
+  refine hunion.trans ?_
+  calc (∑ a : DNA, eventProb (noisy5Law S L) n
+        (fun r => tauUM L n u < |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)|))
+      ≤ ∑ _a : DNA, (1 / 2 : ℝ) ^ (u + 5) := Finset.sum_le_sum (fun a _ => hletter a)
+    _ = 4 * (1 / 2 : ℝ) ^ (u + 5) := sum_DNA_const _
+    _ ≤ (1 / 2 : ℝ) ^ (u + 2) := by
+        rw [show u + 5 = (u + 2) + 3 by omega, pow_add]
+        have h3 : (1 / 2 : ℝ) ^ 3 = 1 / 8 := by norm_num
+        rw [h3]
+        have h0 : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (u + 2) := by positivity
+        nlinarith
 
 end
 
