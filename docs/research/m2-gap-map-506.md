@@ -565,6 +565,41 @@ audited RA2 cutoff). Remaining: `gcd > 1` (existence at `L >= 400` open),
 `L > 87381` sub-threshold non-balanced truths, and part (iv) `D > n/4`
 untouched. O1 stays **OPEN**.
 
+**Audited progress, not a closure (2026-12-14, x7-balance packet).**
+The unmerged note [x7-balance-506.md](x7-balance-506.md) is independently
+audited in [x7-balance-audit-506.md](x7-balance-audit-506.md) §0 (PASS with
+repairs R1-R3 applied there; audit verifier
+[verify_506_x7_balance_audit.py](verify_506_x7_balance_audit.py), all exact
+checks pass; the note's own [verify_506_x7_balance.py](verify_506_x7_balance.py)
+passes). It proves, for part (iii), that pair balance gives
+`p/gcd(p,w) | M_t(C)(a,b)` at every lag `t < L` with at most `gcd(p,w)`
+positive entries per lag (Theorem 2.1); that the period-`p/q` descent from
+divisibility alone is obstructed by a length-14 word (352 subsets of
+`Z_14` with all-even lag counts vs 128 `+7`-invariant, Proposition 2.2);
+and that in the template class (all markers of one base letter at circular
+gaps `>= L` in both `C` and `S`) pair balance + primitivity + `h > p`
+excludes singleton fibre at every `L >= 2` (Theorem 2.5, flower-graph
+loops/excursions). An explicit pair-balanced word at `L = 400` with an
+explicit second fibre element `(A^400 T)^3` is verified finite, so it is
+not in `C_506`. The extended census is finite evidence only (697690
+`(C,W,m)` tuples, 216 pair-balanced, all `L = 3`, 156 template, 60
+non-template, 0 singleton). Non-template pair-balanced singleton
+existence at `L >= 400` stays **OPEN**. For part (b), Lemma 4.1 improves
+the variance `+1` to `+1/4`, the per-group failure is `1/15` under the
+guard `m N_P^2 >= 60 Var U^4`; the strengthened single-cycle method is
+`(P-sound)` at `52500 C_eff` for every truth, and `(P-complete)` at
+`N_P(S)^2 >= 560 Var L/C'`, so `N_P >= 1` suffices for letter patterns up
+to `L <= 8947844` and for any searched pattern up to `L <= 431969`
+(Corollary 4.4, exact cutoffs). Sub-threshold truths beyond these cutoffs
+stay **OPEN** (the majority-shape and triangle-bound joint-pattern routes
+are obstructed for those methods only). For part (iv), direct
+per-candidate sparse inversion costs `>= (2L-1) n1 L` with probability
+`>= 99/100` on the ring family (method obstruction only, at the `C'`
+scale: the part-(iv) range at `n >= N_7` needs `N_7 < 4D`, see R2), so
+the sparse coarse stage stays **OPEN**. Scheduling unchanged: tag 0, no
+new selector call, `Q <= 1021`, `C = 2^4149`. O1 as stated stays
+**OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -904,6 +939,61 @@ method obstruction for one family, not a general lower bound, and it
 proves no decoder: neither piece gains a slice `(P-sound)`, so O4 stays
 **OPEN**.
 
+**Audited progress, not a closure (2026-12-13, anchor-consensus packet).**
+The note [x10-anchor-506.md](x10-anchor-506.md) (branch
+`research/506-s50-x10anchor-20261213` at `bc4144f6`) is independently
+audited in [x10-anchor-audit-506.md](x10-anchor-audit-506.md): **PASS with
+repairs R-A1--R-A9** (R-A1--R-A7 applied on
+`research/506-s50-x10anchoraudit-20261213`; the constant repairs
+R-A10--R-A12 are recorded but not applied; the repaired note is not
+re-audited). At `B = L` it proves, for the `SING` part of `U \ E_16`:
+
+- the home class is not empty: `SING cap H^(16)` is nonempty exactly for
+  `2 <= L <= 3^16+16` (the upper bound is a counting argument, the
+  construction a de Bruijn segment plus one unique letter);
+- `ANCHOR` is `(P-complete)` on `SING cap H^(16)` for `L >= 16` and
+  `L >= 400` with the repaired `N_q = 4L(u+2) <= 6 x 10^8 N*`,
+  worst-case `O(nL)` after the hash-lookup repair, error `<= 2^-u` on that
+  slice; the audit records that the recorded constants do not close at
+  `u = 3,4` at the unrepaired `N_q = 3L(u+2)` nor at `L = 16`, and that
+  `ANCHOR` always abstains for `2 <= L <= 15` (so the unrepaired Theorem A is
+  false there);
+- the slice `(P-sound)` on `H^(16)` (Theorem A'), after the consensus
+  repair R-A5;
+- exact A-rich obstructions on the pair `S_U`/`S_U'` of
+  [x10-pu-remainder-506.md](x10-pu-remainder-506.md) (both `SING \ H^(16)`,
+  `A^16` `1952` times, anchor mean `15.534073668...n` vs non-anchor
+  `0.280512929...n > n/4`, max-match locator failure `0.354368068... > 7/20`
+  even with exact anchors) and the exact marker-gap ratio
+  `3249L/(L+59)^2` (above `1` only for `L <= 3129`).
+
+None of this closes O4: `U cap H_SING16` is not known to be nonempty (the
+literal `S_SING` of [x10-remainder-506.md](x10-remainder-506.md) has
+`k* = 200`), a decoder for `A`-rich `SING` is not known, `T_16 \ E_16`,
+`P \ E_16` and `U \ E_16` are untouched, and the full `(P-sound)` for
+`B > L` remains open. O4 stays **OPEN**.
+
+**Repair applied, not a closure (2026-12-14, anchor-consensus repair
+packet).** The note [x10-anchor-506.md](x10-anchor-506.md) is repaired on
+`research/506-s50-x10anchorfix-20261213` (based on the audit branch at
+`980ed78e` with `origin/optimal-noisy` merged) by R-A8 and R-A10--R-A12;
+Section 9 of [x10-anchor-audit-506.md](x10-anchor-audit-506.md) records the
+repair while its Section 0 verdicts stand unedited. The repaired Theorem A
+is `(P-complete)` on `SING cap H^(16)` at `B = L` for **every `L >= 17`**
+(not only `L >= 400`) with `N_q = 4L(u+2) <= 6 x 10^8 N*`, worst-case
+`O(nL)`, error `<= 2^-u` split as
+`2^-(u+1) + 2^-(u+2) + 2^-(u+3) + 2^-(u+3)`: the non-anchor mean is
+`p0 = 4895006685782884121/81920000000000000000 = 0.059753...` by
+per-distance counts (the audit's overcount was `0.175750...`), and the
+located probability is
+`p_loc = 2019089894973348173767/2621440000000000000000 = 0.770221... >= 3/4`
+for `L >= 17`. `L = 16` is **not** `(P-complete)`: for `S = A^15 C` the
+located probability is `0.442158... < 1/2`, so `ANCHOR` abstains. The slice
+`(P-sound)` on `H^(16)` (Theorem A') is unchanged. None of this closes O4:
+`U cap H_SING16` is still not known to be nonempty, `A`-rich `SING` is
+still undecoded, `T_16 \ E_16`, `P \ E_16`, `U \ E_16` are untouched, and
+the full `(P-sound)` for `B > L` remains open. O4 stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -962,6 +1052,26 @@ R-A1--R-A7) supplies no new slice `(P-sound)`: it shows that
 exact-estimate branches of order at most `16` cannot be
 `(P-complete)` on `P \ E_16` or `U \ E_16` either (see O4). The pieces
 without a slice `(P-sound)` are unchanged and O5 stays **OPEN**.
+
+**Audited progress, not a closure (2026-12-13, anchor-consensus packet).**
+The audit [x10-anchor-audit-506.md](x10-anchor-audit-506.md) of
+[x10-anchor-506.md](x10-anchor-506.md) (PASS with repairs R-A1--R-A9;
+R-A1--R-A7 applied) confirms a slice `(P-sound)` for the `ANCHOR` branch on
+`H^(16) = {k* <= 16}` (Theorem A', with repair R-A5: the final step is the
+consensus over located reads, since the 16 windows around `c_g` cover only
+31 positions). Since `H^(15) = {k* <= 15} subset H^(16)`, this is a second
+`(P-sound)` branch on the `k* = 16` slice, but it says nothing about
+`C_506 \ H^(16)` (where the note explicitly leaves `(P-sound)` open), and
+`U cap H_SING16` is not known to be nonempty. The pieces without a slice
+`(P-sound)` - `T_16 \ E_16`, `P \ E_16` and the part of `U \ E_16` outside
+`H^(16)` - are unchanged, so O5 stays **OPEN**.
+
+**Repair applied, no status change (2026-12-14, anchor-consensus repair
+packet).** The repaired Theorem A of [x10-anchor-506.md](x10-anchor-506.md)
+(see O4: `L >= 17`, `N_q = 4L(u+2)`, non-anchor mean `0.059753...`) is a
+`(P-complete)` statement. The slice `(P-sound)` on `H^(16)` (Theorem A') is
+unchanged, and no `(P-sound)` is supplied for `C_506 \ H^(16)`. The pieces
+without a slice `(P-sound)` are unchanged, so O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
