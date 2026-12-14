@@ -93,7 +93,8 @@ Theorem SG; Proposition SP; the `O(nL)` runtime proof; and the cyclic symmetry
 and `AssemblyP1/Noisy5BLGuardConc.lean` now kernel-check the accept-side
 concentration of `(V)` (the completeness half of `(I-VTEST)`), of `(UM)` and of
 `(BND)` (the latter under the cyclic lag identity), and discharge the
-accept-side assembly for `L >= 18` except the `(Q)` accept bound and `(S)`;
+accept-side assembly for `L >= 18` except the `(Q)` accept bound (`(S)` is
+vacuous for `L >= 18`);
 `(V)` soundness is not formalized because it is not established under the
 contiguous-window model.  `Qconj` is the threshold form of the median test,
 equivalent to the note's

@@ -48,7 +48,9 @@ hypotheses, not finite computations.
 
 The accept assembly discharges the accept-side hypotheses that
 [lean-506-guard-psi-506.md](lean-506-guard-psi-506.md) left explicit, except
-for the `(Q)` accept bound and the `(S)` test, which remain as stated.  The
+for the `(Q)` accept bound; the `(S)` conjunct is vacuous for `L >= 18`
+(`Sconj` stays an abstract parameter of the test, with no hypothesis on it in
+`PsiUc_accept_large`).  The
 `(V)` endpoints are the completeness half of the source input `(I-VTEST)`, now
 `(I-VC)` in the long note after its re-audit.
 
@@ -125,8 +127,10 @@ The kernel-checked chain in the module is:
      >= 0.45 (u+2) / (171/1800 + 1/35000) >= (u+4) ln 2 ,
    ```
    using `sqrt(0.05 L (u+2)/n) <= 1/70000` from the sample threshold and
-   `ln 2 <= 7/10`.  The union over the four letters is `eventProb_exists_le`
-   and `4 * 2^{-(u+4)} = 2^{-(u+2)}` (`four_mul_half_pow`).
+   `ln 2 <= 7/10`.  The union over the four letters is an inline union bound
+   in `Vconj_tail` (`eventProb_exists_le` is proved in the module as a general
+   lemma but is not used here), and `4 * 2^{-(u+4)} = 2^{-(u+2)}`
+   (`four_mul_half_pow`).
 6. `Va_eq_varNoisy`: at `h = L` and `g` with the truth's letter counts,
    `V_a(g) = Var(X_a)` (so the test centre is the true variance).
 
@@ -139,9 +143,9 @@ source (`2(u+ln L) >= u+2+ln L`).
 
 `(UM)`.  `UMconj_tail` applies `bernstein_two_sided` to
 `((readCount (Y_i) a) - m_a)/L`, range `1`, variance proxy
-`(171 L/3600)/L^2 = 171/(3600 L)`, deviation `tauUM`, using `avg_Xbar_div`'s
-population centre (`m_a/L = lam5 p_a + 1/60` when the letter frequencies
-agree, `hmfrac`).  `UM_exponent_core` gives the exponent at least
+`(171 L/3600)/L^2 = 171/(3600 L)`, deviation `tauUM`, using the population
+centre `m_a/L = lam5 p_a + 1/60` when the letter frequencies agree (`hmfrac`;
+the same identity as the imported `avg_Xbar_div`, which is not used here).  `UM_exponent_core` gives the exponent at least
 `(u+6) ln 2` (from `(u+3) <= 2u` and `n >= 2^29 L (u+ln L)`), so the union
 over four letters is `4 * 2 * 2^{-(u+6)} = 2^{-(u+2)}`.
 
@@ -166,8 +170,8 @@ inequality `(if all four then p else 0) >= sum of the four indicators minus 3`,
 since at most three of the four indicators can vanish).  Feeding
 `otherConj_accept_large` into `PsiUc_accept` (with
 `eventProb_OtherFull_eq` and `eventProb_congr` for `otherConj` at `L >= 18`)
-leaves exactly `(S)` and the `(Q)` accept bound; `PsiUc_accept_large` is that
-corollary, proved by `PsiUc_accept_strong`.
+leaves exactly the `(Q)` accept bound (`(S)` is vacuous for `L >= 18`);
+`PsiUc_accept_large` is that corollary, proved by `PsiUc_accept_strong`.
 
 ## 5. Build and axiom evidence
 
