@@ -806,7 +806,7 @@ verdicts and records these repairs in its Section 9.
 - **Epistemic class.** Analytical research note: Theorem A, A', B, Lemmas
   3.1-3.6, 4.1-4.4 are proved here modulo the labelled audited imports;
   exact counts, census, DP and the small-word run are verified finite
-  (135 exact checks in the first verifier, 80 in the fix verifier). Not
+  (135 exact checks in the first verifier, 82 in the fix verifier). Not
   Lean-checked, audited with repairs in
   [x10-anchor-audit-506.md](x10-anchor-audit-506.md). Method obstructions
   only; no general lower bound.
