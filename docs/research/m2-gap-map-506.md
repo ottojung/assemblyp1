@@ -708,6 +708,37 @@ No leaf changes status. **O3 stays OPEN**.
 
 **Closes M2 if proved?** One of the four; see O1.
 
+**Progress, not a closure (2026-12-14, R1 sound audit packet).**
+The note `x10-r1-sound-506.md` (branch `research/506-s50-r1sound-20261214`,
+`126f11e8`) and its independent audit `x10-r1-sound-audit-506.md` address the
+`h = L` word-family slice `R1 (3C)` (`B = L`, disjoint from `R1reg =
+{L < h < 6L/5}`), verified by `verify_506_x10_r1_sound_audit.py` (exact
+`Fraction` arithmetic).
+
+- Theorem BST-GEN (general-`u` Bernstein tail at
+  `n0 = ceil(10^7 b^2 L (u + ln L))`, gate `2*10^15 b^2`): the Bernstein,
+  variance, union and gate machinery is sound, but the pivotal class-gap
+  bound `gap_J >= (3/5)/b` is not validly established for every fixed
+  `b >= 1` (the imported Lemma GAP `/b_J` step requires the unproved
+  `pairsum_J <= 6`; with `P(a) <= 6` the valid crude bound gives
+  `(3/5)/b` only for `b <= 2`, positivity to `b <= 9`). **BST-GEN is not
+  proved for all fixed `b >= 1`.**
+- Theorem BRANCH-CHI on `H_q = {S in R1 (3C), |S| = L}` (`h = L`):
+  `(P-sound)` is proved unconditional at `C_0 = 2^203` for every truth
+  `|S| <= B` (Theorem CHI, `CHI_u` run on the full `n` reads); `(P-complete)`
+  and the `O(nL)` work bound are conditional on `H_SUM` and on BST-GEN,
+  hence not achieved for all `b` on the current proof. The new shared-verifier
+  tag `CHI` is scheduled with every call and exponent shift (`u`, `u+2`,
+  `u+3`) counted; composition constants `C_0 = 2^203`, `c_q =
+  max{2^203, 2*10^15 b^2}` are consistent with `composition3`.
+- Proposition B-L-CHI: `CHI_u` deterministically rejects every well-formed
+  candidate of length `!= L`, so `B > L` completeness for bounded branches
+  needs a length-`h` accepting certificate and remains open.
+
+`h = L` is consistently stated as the `B = L` slice, not inside O3's open
+regime `{L < h < 6L/5}`. Every use of `H_SUM` is labeled conditional.
+**O3 proper (`R1reg = {L < h < 6L/5}`) is untouched and stays OPEN.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the

@@ -268,6 +268,16 @@ translate of `C_S` iff `a = a0`). Therefore:
 `9`).** *For every class `J != J*`,*
 `gap_J := E X_{J*} - E X_J >= (3/5)/b_max >= (3/5)/b`.
 
+*Audit remark (x10-r1-sound-audit-506.md, R-A1):* the cited derivation of this
+bound uses `pairsum_J/b_J <= 6` and then a `/b_J` step that requires the
+separate (unproved) sum bound `pairsum_J <= 6`. From the note's own imported
+`P(a) <= 6` the valid crude bound is only
+`gap_J >= d0^3/b_max - 6 y0 d0^2`, which gives `(3/5)/b` only for `b <= 2`
+(and positivity to `b <= 9`). Hence Theorem BST-GEN's claimed all-`b` tail is
+not established by the current proof; see the audit note for the exact
+computation. The Bernstein, variance, union, budget and gate machinery is
+otherwise correct.
+
 For completeness, the imported proof: `common` cancels,
 `gap_J = y0 d0^2 (pairsum_{J*}/b_* - pairsum_J/b_J) + d0^3/b_*`,
 `pairsum_J/b_J <= 6`, and
@@ -448,18 +458,21 @@ including `n < n0`; at `n = 0`, `O(L)`.
 ### 3.2 The obligations
 
 **(P-sound), unconditional.** `out_q` returns a verified pair only when
-`CHI_u` accepts, and every returned `g` is `CHI`-verified. Theorem CHI
-(I-CHI) says: for every `B >= L`, every `S in C_506` with `|S| <= B`,
-every `u >= 3`, every read-dependent `g` that is not a rotation of `S`,
-and `n >= 2^203 N*(B,L,2^-u)`, `Pr[CHI_u accepts g] <= 2^-u`. Hence
+`CHI_u` accepts, and every returned `g` is `CHI`-verified. `CHI_u` is
+run by the shared verifier `VERIFY_u` on the full `n` reads (Definition
+V predicate on `(C, Y_1..Y_n, L)`), not only on the capped `n_cap`
+reads used to *compute* `g`. Theorem CHI (I-CHI) says: for every
+`B >= L`, every `S in C_506` with `|S| <= B`, every `u >= 3`, every
+read-dependent `g` that is not a rotation of `S`, and
+`n >= 2^203 N*(B,L,2^-u)`, `Pr[CHI_u accepts g] <= 2^-u`. Hence
 `(P-sound)` holds with `C_0 = 2^203`. No `H_SUM` is used. For
 `L <= L1` the `CHI` gate rejects at step 0 (fast note Section 0.2), so
 the clause is vacuous; for `L > L1` it is Theorem CHI.
 
-**(P-complete), conditional on `H_SUM`.** Let `S in H_q`, so `S in R1`
-(`3C`), `h = L`, and `B >= |S| = L`. Let `n >= N_q(B,L,u) =
-c_q N*(B,L,2^-u)`. Since `N*` is nondecreasing in `B` (I-X5),
-`n >= c_q N*(L,L,2^-u)`. Three failure events:
+**(P-complete), conditional on `H_SUM` and on BST-GEN.** Let `S in H_q`,
+so `S in R1` (`3C`), `h = L`, and `B >= |S| = L`. Let
+`n >= N_q(B,L,u) = c_q N*(B,L,2^-u)`. Since `N*` is nondecreasing in `B`
+(I-X5), `n >= c_q N*(L,L,2^-u)`. Three failure events:
 
 1. *Peak.* `n >= c_q N* >= n0` (Section 3.4 below), and
    `Pr[xhat != x] <= 4000 exp(-(6/235)(n/L))
