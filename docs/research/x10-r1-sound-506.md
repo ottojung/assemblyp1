@@ -401,6 +401,25 @@ size for every fixed `C_s`. Theorem BST-GEN only claims fixed `b`
 
 ## 3. The branch `q_s` and its schedule
 
+### 3.0 What `H_SUM` contains: the exact `b = 1` equivalence
+
+At `b = 1` the balanced partition of `A_x` is into singletons,
+`M = L-2`, and `S_J/|J| = F_a` for every lag `a in A_x`. Hence
+`H_SUM(1,B0)` is exactly the computation of all `L-2` cross-correlation
+values `F_a = sum_t v_t u_{t+x+a}` with `v = u & (u >> x)`, for every
+binary read `u` and every anchor `x in [1,B0]`: a family of binary
+cross-correlations, one per read. Conversely, if all `F_a` (`a in A_x`)
+are available in `O(nL)`, then every class sum for every `b` is a
+prefix-sum difference in `O(L)` total. So the open hypothesis is, up to `O(L)`
+overhead, exactly an `O(nL)` algorithm for this family of binary
+convolutions; the known exact algorithms for it are the imported kinds
+(`Theta(nL^2)` naive, `Theta(nL log L)` FFT, `Theta(nL^2/w)` word-packed),
+and no linear-time convolution algorithm is known. No general word-RAM
+lower bound for convolution is known either, so this is a precise
+characterization of the open problem, **not** an obstruction or a lower
+bound. It is recorded here so that `H_SUM` is not mistaken for a
+bookkeeping hypothesis.
+
 ### 3.1 The branch
 
 Fix `b >= 1` and assume `H_SUM(b,B0)`. The branch `q_s` is:
