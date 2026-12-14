@@ -1034,7 +1034,25 @@ No `L >= 400` witness is found: a structured family at `L = 435` satisfies
 every other membership but lies in `A_dag` (exact unique-9-mer false-match
 weight `350267247782597/10077696000000000 < 1/20`), hence is not in `U`.
 Since `L = 33 < 400` is in the `SHORT` range and no `L >= 400` member is known,
-`U cap H_SING16 cap E_16^c` remains **open at `L >= 400`** and O4 stays
+`U cap H_SING16 cap E_16^c` remains **open at `L >= 400`** and O4 stays **OPEN**.
+
+**Audited progress on one piece, not a closure (2026-12-14, break-rate
+packet).** [x10-pe16-506.md](x10-pe16-506.md) (branch
+`research/506-s50-x10pe16-20261214` at `9e1b022b`, unmerged) gives a
+promise-certified branch at `B = L`, `L >= 2000`, on `NP1-home` with
+`C_0 = c_q' = 1.575 x 10^12` and worst-case `O(nL)`: `(P-complete)` is the
+imported near-periodic Theorem 2.1, and `(P-sound)` is new (Theorem A of the
+note). Since `P \ E_16 subset NP1-home`, the `P \ E_16` piece of the
+remainder gains both halves at `B = L` for this branch. It is independently
+audited in [x10-pe16-audit-506.md](x10-pe16-audit-506.md) (PASS with repairs
+R-A1--R-A6: the letter-count test must be centred at the channel image
+`(14/15)m_b + L/60`, the norm argument needs the anagram case, the
+concentration budget needs the `2^3` union factor, and the branch-local
+tests belong to `out_q`, not to the shared `VERIFY_u`). The repaired note is
+re-audited in [x10-pe16-reaudit-506.md](x10-pe16-reaudit-506.md) (PASS with
+repairs R-B1--R-B2: the letter-count Bernstein exponent is `3n/(32L)`, not
+`3n/(8L)`, and the budget still holds; `VERIFY_u` wording). `T_16 \ E_16`, `U \ E_16`, the full `(P-sound)` for `B > L`,
+and the composition of the branch into the selector remain open. O4 stays
 **OPEN**.
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
@@ -1135,6 +1153,22 @@ unchanged. [x10-rest-fix-506.md](x10-rest-fix-506.md) gives an exact
 covered by `SHORT`), and no `L >= 400` member: the scaled family tried at
 `L = 435` lies in `A_dag`. The pieces of `X10'` still without a slice
 `(P-sound)` at `L >= 400` are unchanged, so O5 stays **OPEN**.
+
+**Audited slice certificate for one piece, not a closure (2026-12-14,
+break-rate packet).** [x10-pe16-506.md](x10-pe16-506.md) proves slice
+`(P-sound)` for the new break-rate branch on every `h = L` truth: at the
+decoder's claimed period `p` the check
+`|br_p - (29/300 + 392/(225L))| <= 1/(2L)` plus letter counts forces the
+truth to be one-defect, hence in `NP1-home`, where the imported folding
+decoder is complete. Theorem A has `C_0 = 1.575 x 10^12`, `L >= 2000`,
+`O(nL)`; Theorem B gives `(P-complete)` on `NP1-home` at the same constant.
+The independent audit [x10-pe16-audit-506.md](x10-pe16-audit-506.md) passes
+the break-rate mean and gap (`196/225`), the concentration and acceptance
+arithmetic, Lemma 0.1, the `u+2` wrap, the `O(nL)` count and the `L = 4000`
+instance `S_0 in P \ E_16` (exact `Phi_16 != 1`), with repairs R-A1--R-A6
+(see O4). Hence the `P \ E_16` piece of the `(P-sound)` half is closed at
+`B = L`; `T_16 \ E_16`, `U \ E_16` and `B > L` are untouched, so O5 stays
+**OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
