@@ -666,6 +666,46 @@ branches, `R0`/`N_rem` by any method, and `X9'` on `R1reg \ W_R1`
 (O3 proper). No leaf changes status. **O3 stays OPEN**; the exact
 remaining set is in the fast note §0.4.
 
+**Progress, not a closure (2026-12-13, R1 pass audit packet).**
+The note [x10-r1-pass-506.md](x10-r1-pass-506.md) was independently
+audited in [x10-r1-pass-audit-506.md](x10-r1-pass-audit-506.md) (mixed
+outcome; exact verifier
+[verify_506_x10_r1_pass_audit.py](verify_506_x10_r1_pass_audit.py), 46
+checks). Confirmed for the `h = L` word family `R1` (disjoint from
+`R1reg` above): Lemma KLREF' gives the exact orthogonal
+`Var_0(B_S) = (9v+(3+2r+m)v^2+kv^3)/L` for `x != a` (automatic on
+`R1`), with uniform bound `< 2^18/L` (the audited bound was
+`2^21/L`), and Theorem LOC' sharpens Theorem LOC's first-stage read
+budget to `n1 <= 2^-20 L ln L`; Lemma THIN gives the exact
+token-thinning variance `(1-p)S_J/(p n |J|^2)`. The audit found that
+Theorem PSK's Gaussian tail comparison is not proved (exact
+counterexample: `Bin(1,1/100)` at five standard deviations has tail
+`1/100 > Phi(-5)`), so the claimed obstruction of the token-thinning
+family is not established; the `2^58` sentence also needs
+`ln(C C_W/b) <= 117`. No leaf changes status. **O3 stays OPEN**; the
+remaining set is the fast note §0.4.
+
+**Repair, not a closure (2026-12-13, PSK restatement packet).**
+Theorem PSK of [x10-r1-pass-506.md](x10-r1-pass-506.md) §4.3 is
+restated as PSK* there (audit repair record §11 in
+[x10-r1-pass-audit-506.md](x10-r1-pass-audit-506.md); exact verifier
+[verify_506_x10_r1_psk_fix.py](verify_506_x10_r1_psk_fix.py), 231
+checks). The original Gaussian-tail proof is withdrawn (audit
+counterexample `Bin(1,1/100)` at five sigma). PSK* proves the
+Horvitz-Thompson token-thinning obstruction on the explicit
+sub-range `n >= 22224 L b^2`, `p n b_min L >= 216000*10^4`
+(single-pair conditional Berry-Esseen argument; pair failure
+probability `2603227/12000000 > 1/8`): success `>= 7/8` within work
+`C_W n L` forces `n >= b L^2/(11354204160000 C_W) - b L/52565760`,
+excluding `(P-complete)` with `N_A <= C N*` for
+`L >= 2^64 C C_W/b` with `ln(C C_W/b) <= 60`, with `N_A` in that
+sub-range and stage 2 confined to the selected class; the
+old `2^58` and unscaled `L >= 2^64` sentences are withdrawn. The
+complementary regimes (small `n`, tiny revealed mean, non-HT
+unbiased members, tie-favourable selection) are open, Lemma THIN
+remains exact for the family, and `ASM-COND` stays conditional.
+No leaf changes status. **O3 stays OPEN**.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
