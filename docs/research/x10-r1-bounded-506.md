@@ -845,3 +845,17 @@ OK: all x10-r1-bounded checks passed (46 checks)
   (Otto Jung, GPG `-S`, co-authored-by the managed agent
   identity); pushed to origin (verified with `git ls-remote`);
   no merge into `main`; no GitHub post.
+
+## Repair notice (2026-12-14, packet r1gapfix)
+
+**The proof of Lemma GAP in §2 is invalid as written; the statement is
+repaired and proved, for every `b` and every anchor `x`, in
+[x10-r1-gap-fix-506.md](x10-r1-gap-fix-506.md) (Lemma GAP-R).** The step
+`-6 y0 d0^2/b_J` silently uses the sum bound `pairsum_J <= 6`, which is not
+established; only the average bound `pairsum_J/b_J <= 6` is. The repair note
+gives a complete elementary proof by splitting on `b_max` (crude for
+`b_max <= 2`, an overlap bound for `b_max = 3`, a pair-mass bound for
+`b_max >= 4`), with exact `Fraction` checks in
+`verify_506_x10_r1_gap_fix.py`. Consequently the gap input of Theorem B-stat
+(§3.2) is restored. No other statement in this note changes, and this notice
+is additive: the text above is kept exactly as written.

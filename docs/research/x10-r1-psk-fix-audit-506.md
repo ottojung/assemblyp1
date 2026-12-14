@@ -513,3 +513,14 @@ co-authored by the managed agent identity; merge of
   co-authored by the managed agent identity); pushed to
   origin (verified with `git ls-remote`); no merge into
   `main`; no GitHub post.
+
+## Repair record (2026-12-14, packet r1gapfix; earlier verdicts kept above)
+
+- **Earlier verdict (unchanged):** item 17, "Lemma GAP at general anchor
+  `x`", PASS with repair (citation scope, §2.2).
+- **Follow-up:** the citation is now backed by a proof. Lemma GAP-R of
+  [x10-r1-gap-fix-506.md](x10-r1-gap-fix-506.md) proves the margin
+  `gap_J >= (3/5)/b_max` for every `b` and every `x`; the merged proof's
+  `/b_J` step (which needed `pairsum_J <= 6`) is replaced by a case split on
+  `b_max` (`verify_506_x10_r1_gap_fix.py`, exact `Fraction`s).
+- **Branch/commit:** `research/506-s50-r1gapfix-20261214`.

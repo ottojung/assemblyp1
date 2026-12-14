@@ -512,3 +512,14 @@ the consequence) is **proved on its stated sub-range** modulo
 the named Berry-Esseen standard fact. KLREF'/LOC'/THIN
 verdicts unchanged. O3 stays OPEN; `ASM-COND` remains
 conditional.
+
+## Repair record (2026-12-14, packet r1gapfix; earlier verdicts kept above)
+
+- **Earlier verdicts (unchanged):** the notes here flag that the `Lemma GAP`
+  margin `g` and the `(10/3) g` upper gap depend on `pairsum` bounds; the
+  upper gap uses the valid `pairsum_J <= 12`.
+- **Follow-up:** the margin `g = (3/5)/b_max` is proved for every `b` and
+  every `x` in [x10-r1-gap-fix-506.md](x10-r1-gap-fix-506.md) (Lemma GAP-R);
+  the merged proof's invalid `/b_J` step is not needed. PSK*'s gap input is
+  restored on its stated sub-range.
+- **Branch/commit:** `research/506-s50-r1gapfix-20261214`.
