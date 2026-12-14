@@ -51,7 +51,7 @@ survives with a different proof.
 | [x10-r1-fast-506.md](x10-r1-fast-506.md) §1 (I-BSTAT), Lemma BSTAT-X (i) | imports B-stat and the general-anchor adaptation |
 | [x10-r1-pass-506.md](x10-r1-pass-506.md) §4.3 | Theorem PSK\* uses `g = (3/5)/b_max` (and the upper gap `(10/3) g`) |
 | [x10-r1-sound-506.md](x10-r1-sound-506.md) §2 (imported), §0.1 | Theorem BST-GEN; and Theorem BRANCH-CHI `(P-complete)` via BST-GEN |
-| [x10-r1-sound-audit-506.py](verify_506_x10_r1_sound_audit.py) | the audit's exact demonstration of the gap |
+| [verify_506_x10_r1_sound_audit.py](verify_506_x10_r1_sound_audit.py) | the audit's exact demonstration of the gap |
 
 A separate lemma, **Lemma P** of [x10-r1-argmax-506.md](x10-r1-argmax-506.md)
 (clustering `pairsum_J <= 6` for the *mirror* obstruction), is used only for
@@ -125,6 +125,17 @@ class `J != J*`, `gap_J >= (3/5)/b_max`.*
 
 Every case is proved; the three bounds are `x`-independent except the
 overlap estimate at `b_max = 3`, which holds for all `x >= 1`.
+
+**Audit remark (independent audit
+[x10-r1-gap-fix-audit-506.md](x10-r1-gap-fix-audit-506.md)).** The gap
+formula also uses `N_3(a0) = 1` and `N_3(a) = 0` for `a in A_x \ {a0}`
+(imported Lemma 4.3). The equivalence "`{0,x,x+a}` is a translate of
+`C_S` iff `a = a0`" needs the scope separation `x < a0, c0` and
+`L > 2x`; here `x <= B0 < a0, c0` and `L > L1 > 2B0`. Outside it a
+competitor can itself be a rotation of the truth and `gap_J` can be
+`0` (x10-r1-psk-fix-audit-506.md §2.2: `L = 4`, `C_S = {0,1,2}`,
+`x = a0 = 1`). The separation is therefore load-bearing, and it holds
+throughout the setting of this note.
 
 ## 4. Downstream status
 
