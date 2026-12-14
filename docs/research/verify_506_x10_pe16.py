@@ -106,8 +106,9 @@ def checks() -> list[str]:
         x = F(3150 * (u + 2), 32)
         assert x >= F(7 * (u + 3), 10)  # ln2 <= 7/10
         y = F(3 * 3150 * (u + 2), 8)  # 3n/(8L) for letter counts
-        assert y >= F(7 * (u + 3), 10)
-    out.append("[B] n/(32L) >= (u+3)ln2 and 3n/(8L) >= (u+3)ln2 for u=3..59 (ln2<=7/10)")
+        # the letter-count union has factor 8 = 2^3, so it needs (u+5) ln2
+        assert y >= F(7 * (u + 5), 10)
+    out.append("[B] n/(32L) >= (u+3)ln2 and 3n/(8L) >= (u+5)ln2 for u=3..59 (ln2<=7/10)")
 
     # [C] N* comparison: N_q(u+2) <= C_0 * 10^-8 L(u+ln L), C_0 = 1.575e12
     C0 = F(1575 * 10**9)
@@ -156,8 +157,12 @@ def checks() -> list[str]:
     Ebr_correct = F(29, 300) + gap * F(Dp(S0, 20), L)
     assert Ebr_correct == mu1 and abs(Ebr_correct - mu1) <= tol
     for b in 'ACGT':
-        assert abs(F(counts0[b]) - F(counts0[b])) <= F(1, 4)  # g = S in population
-    out.append("[D] verifier step 2 (br_p=mu_1) and step 3 (letter counts) accept S_0")
+        # the mean noisy count is mhat_b = (14/15) m_b + L/60, not m_b
+        noisy_mean = sum(F(counts0[a]) * (F(19, 20) if a == b else F(1, 60))
+                         for a in 'ACGT')
+        assert noisy_mean == F(14, 15) * counts0[b] + F(L, 60)
+        assert abs(noisy_mean - counts0[b]) > F(1, 4)
+    out.append("[D] step 2 accepts S_0; E[X_b] = (14/15)m_b + L/60, so the centre m_b(g) rejects S_0 and mhat_b(g) is exact")
     # non-NP1-home truth: D_20 large => step 2 rejects
     R = ''.join('C' if i % 3 == 0 else 'A' for i in range(L))
     DpR = Dp(R, 20)
