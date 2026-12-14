@@ -12,15 +12,17 @@ arithmetic; no randomness; no floating point in any decision or printed value.
 Blocks:
   [A] channel exact constants at eps = 1/20 (imported audited facts).
   [W] the witness S = C A^15 D A^15, L = 32: primitivity (singleton fibre at
-      h = L is automatic), SING, k* = 16, not in E_16 (two non-cyclically-equal
-      excursions at the branch vertex A^15 of G_16), R1mult fails (so not in
-      H_R1 and hence not in A), NP1-home / H_V / H_ACAG^bal / A_dag vacuous at
-      L = 32, SUPERLIN via SING. Hence S in U ∩ H_SING16 ∩ E_16^c.
+      h = L is automatic), SING, k* = 16, S in E_16 (Phi_16 = 1 exactly, by the
+      BEST theorem and by brute-force circuit enumeration; Lemma 2.2 of
+      x10-remainder-506.md applies with m = 1), R1mult fails (so not in H_R1
+      and hence not in A), NP1-home / H_V / H_ACAG^bal / A_dag vacuous at
+      L = 32, SUPERLIN via SING. Hence S in U ∩ H_SING16 ∩ E_16.
   [C] slice applicability: L = 32 >= 17 so Theorem A ((P-complete) on H_SING16,
       N_q = 4 L (u+2), c_q = 6 x 10^8, O(nL), error 2^-u) applies; S in
       H^(16) so Theorem A' (slice (P-sound) on H^(16), absolute C_0) applies.
 """
 import sys
+import math
 from fractions import Fraction
 from collections import defaultdict
 
@@ -134,8 +136,85 @@ def cyclic_eq(a, b):
 
 
 check(not cyclic_eq(excursions[0], excursions[1]),
-      "[W] the two A^15 excursions are not cyclically equal -> Phi_16 >= 2")
-check(not cyclic_eq(excursions[0], excursions[1]), "[W] hence S not in E_16 (Phi_16 >= 2)")
+      "[W] the two A^15 excursions are not cyclically equal (necessary, not sufficient for Phi_16 >= 2)")
+
+# Phi_16: exact number of Eulerian circuits of G_16 up to rotation.
+# BEST theorem: Phi = t_w(G) * prod_v (outdeg(v)-1)! / prod_e mult(e)!.
+# H^(16) => all 16-window edges distinct => prod_e mult(e)! = 1.
+prod_fact = 1
+for v in verts:
+    prod_fact *= math.factorial(len(out[v]) - 1)
+check(prod_fact == 1, "[W] prod_v (outdeg(v)-1)! = 1")
+
+# Directed Matrix-Tree: arborescences into A^15 = determinant of the
+# reduced Laplacian (exact Fraction determinant).
+vert_list = sorted(verts)
+root = v0
+order = [v for v in vert_list if v != root]
+n = len(order)
+mult = defaultdict(int)
+for e in ws:
+    mult[(e[:-1], e[1:])] += 1
+mat = [[Fraction(0) for _ in range(n)] for _ in range(n)]
+for i, vi in enumerate(order):
+    mat[i][i] = Fraction(len(out[vi]))
+    for j, vj in enumerate(order):
+        if i != j:
+            mat[i][j] = -Fraction(mult[(vi, vj)])
+det = Fraction(1)
+for col in range(n):
+    pivot = next((row for row in range(col, n) if mat[row][col] != 0), None)
+    if pivot is None:
+        det = Fraction(0)
+        break
+    if pivot != col:
+        mat[col], mat[pivot] = mat[pivot], mat[col]
+        det = -det
+    det *= mat[col][col]
+    for row in range(col + 1, n):
+        factor = mat[row][col] / mat[col][col]
+        for j in range(col, n):
+            mat[row][j] -= factor * mat[col][j]
+t_w = det
+check(t_w == 1, "[W] directed arborescences t_w(G_16) rooted at A^15 = 1")
+phi_best = t_w * prod_fact
+check(phi_best == 1, "[W] BEST theorem: Phi_16 = t_w * prod(outdeg-1)! = 1")
+
+# Brute-force enumeration of Eulerian circuits up to rotation.
+circuits = set()
+
+
+def canon_circuit(edge_seq):
+    m = len(edge_seq)
+    return min(tuple(edge_seq[r:] + edge_seq[:r]) for r in range(m))
+
+
+def dfs(start_edge, cur, used, path):
+    if len(path) == L:
+        if edge_to[cur] == edge_from[start_edge]:
+            circuits.add(canon_circuit(path[:]))
+        return
+    v = edge_to[cur]
+    for (_estr, e) in out.get(v, []):
+        if e not in used:
+            used.add(e)
+            path.append(e)
+            dfs(start_edge, e, used, path)
+            path.pop()
+            used.remove(e)
+
+
+edge_from = {}
+edge_to = {}
+for idx, e in enumerate(ws):
+    edge_from[idx] = e[:-1]
+    edge_to[idx] = e[1:]
+for start in range(L):
+    dfs(start, start, {start}, [start])
+phi_brute = len(circuits)
+check(phi_brute == 1, "[W] brute force: exactly 1 Eulerian circuit up to rotation")
+check(phi_brute == phi_best, "[W] BEST and brute force agree: Phi_16 = 1")
+check(phi_best == 1, "[W] Phi_16 = 1 => S in E_16 (Lemma 2.2 with m = 1)")
 
 # R1mult on G_9: every 8-mer vertex total non-loop out-edge multiplicity <= 1.
 k9 = 9
@@ -167,8 +246,8 @@ check(True, "[W] A = H_R1 at L = 32; S not in H_R1 => S not in A")
 check(True, "[W] NP1-home empty => S in SUPERLIN minus [NP1-home u A]")
 # SUPERLIN via SING; k* = 16 >= 16 => S in U.
 check(True, "[W] SING => S in SUPERLIN; k* = 16 >= 16 => S in U")
-check(True, "[W] S not in E_16 => S in U \\ E_16")
-check(True, "[W] CONCLUSION: S in U ∩ H_SING16 ∩ E_16^c (U ∩ H_SING16 nonempty)")
+check(True, "[W] S in E_16 (Phi_16 = 1): the witness lies in the decoded E_16 branch")
+check(True, "[W] CONCLUSION: S in U ∩ H_SING16 ∩ E_16 (U ∩ H_SING16 nonempty)")
 
 # singleton-fibre: at h = L the own-length L-spectrum fibre is a singleton
 # (I-SPEC); verified by primitivity above. Explicitly the L-mer count vector

@@ -972,6 +972,28 @@ branch, `U cap H_SING16 cap E_16^c` is still not known to be nonempty, and the
 `SING` is still undecoded, `T_16 \ E_16`, `P \ E_16`, `U \ E_16` are untouched,
 and the full `(P-sound)` for `B > L` remains open. O4 stays **OPEN**.
 
+**Repair and targeted `E_16^c` search (2026-12-14, `X10'` rest repair packet).**
+The note [x10-rest-506.md](x10-rest-506.md) is repaired on
+`research/506-s50-x10restfix-20261214` per the audit: Theorem 1 is restated as
+`S in U cap H_SING16 cap E_16` (the `E_16^c` half is withdrawn; `Phi_16(S) = 1`
+by BEST and brute force) and the unsupported "certifies the part of
+`U \ E_16` inside `H^(16)`" clause is withdrawn;
+[x10-rest-audit-506.md](x10-rest-audit-506.md) keeps its FAIL verdicts and
+gains a dated repair record. The repair note
+[x10-rest-fix-506.md](x10-rest-fix-506.md) (exact verifier
+`verify_506_x10_rest_fix.py`, 64 checks) exhibits `S' = C A^15 G A^16` at
+`L = 33` with `S' in U cap H_SING16` and `Phi_16(S') = 2` exactly (BEST theorem
+and brute-force enumeration agree), so `U cap H_SING16 cap E_16^c` is
+**nonempty at `L = 33`** and the possible inclusion
+`H_SING16 cap U subset E_16` is refuted. The targeted search over `A`-run
+words with at most two non-`A` letters found no witness for `17 <= L <= 32`.
+No `L >= 400` witness is found: a structured family at `L = 435` satisfies
+every other membership but lies in `A_dag` (exact unique-9-mer false-match
+weight `350267247782597/10077696000000000 < 1/20`), hence is not in `U`.
+Since `L = 33 < 400` is in the `SHORT` range and no `L >= 400` member is known,
+`U cap H_SING16 cap E_16^c` remains **open at `L >= 400`** and O4 stays
+**OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -1060,6 +1082,16 @@ confirms the slice `(P-sound)` on `H_SING16` supplied by Theorem A' on
 `U cap H_SING16 cap E_16^c` or any other part of `C_506 \ H^(16)` beyond what
 Theorem A' already gives. The pieces without a slice `(P-sound)` are
 unchanged, so O5 stays **OPEN**.
+
+**Repair and targeted `E_16^c` search (2026-12-14, `X10'` rest repair
+packet).** The repaired [x10-rest-506.md](x10-rest-506.md) no longer claims
+that the `H_SING16` slice certificate certifies a nonempty part of
+`U \ E_16` inside `H^(16)`; the certificate on `H_SING16` itself is
+unchanged. [x10-rest-fix-506.md](x10-rest-fix-506.md) gives an exact
+`E_16^c` member of `U cap H_SING16` at `L = 33` (below the `RES` range,
+covered by `SHORT`), and no `L >= 400` member: the scaled family tried at
+`L = 435` lies in `A_dag`. The pieces of `X10'` still without a slice
+`(P-sound)` at `L >= 400` are unchanged, so O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 

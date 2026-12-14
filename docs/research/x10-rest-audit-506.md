@@ -97,3 +97,17 @@ I do not apply these as edits to the audited note here: repair 1 changes the not
 - **Failed approaches.** Trusting "non-cyclically-equal excursions => at least two circuits": refuted here (the two orders are rotations). Searching for an alternative `E_16^c` witness in `U ∩ H_SING16` by random and small-exhaustive binary search: not found.
 - **Recommended next packet.** (a) Author repair of the note per Section 5, or a targeted search over the DNA alphabet at `L = 32..400` for a word in `U ∩ H_SING16 ∩ E_16^c` (or a proof that `H_SING16 ∩ U ⊆ E_16`). (b) Independently, `P \ E_16` slice `(P-sound)` and `T_16 \ E_16` (a statistic outside the C1/C2/CL families).
 - **Branch and commit.** `research/506-s50-x10restaudit-20261214`, based on `origin/research/506-s50-x10rest-20261214` at `4b1d9231` with `origin/optimal-noisy` (`377a2caa`) merged in; signed commits per AGENTS.md, pushed to `origin`.
+
+## Repair record (2026-12-14, appended; verdicts above unchanged)
+
+The author branch `research/506-s50-x10restfix-20261214` repaired [x10-rest-506.md](x10-rest-506.md) per Section 5 of this audit. This record is appended; the Summary verdicts, Sections 1-7 and the Ledger above are left unedited and the **FAIL** on the `E_16^c` half of Theorem 1 stands as the audit's verdict on the audited revision `4b1d9231`.
+
+What was repaired (verified on the repair branch by [verify_506_x10_rest.py](verify_506_x10_rest.py), 41 exact checks):
+
+1. A dated repair notice at the top of the note withdraws the `E_16^c` claim.
+2. Lemma 1.1 item 4 and Theorem 1 now state `Phi_16(S) = 1` (BEST theorem and brute force agree), hence `S in E_16`; Theorem 1 is `S in U ∩ H_SING16 ∩ E_16`.
+3. The sentence asserting that Lemma 2.2 does not apply is deleted; the note now records Lemma 2.2 with `m = 1` as the explanation of `Phi_16(S) = 1`.
+4. The clause "certifies the part of `U \ E_16` inside `H^(16)`" is withdrawn from Corollary 2 and from the ledger; the `H_SING16` slice certificate itself is unchanged (it remains a valid imported audited statement).
+5. Verifier block [W] now computes `Phi_16` exactly by the BEST theorem (Matrix-Tree `t_w = 1`) and by brute-force circuit enumeration, asserting `Phi_16 == 1` and `S in E_16` instead of concluding `Phi_16 >= 2` from non-cyclically-equal excursions.
+
+The follow-up note [x10-rest-fix-506.md](x10-rest-fix-506.md) (exact verifier [verify_506_x10_rest_fix.py](verify_506_x10_rest_fix.py), 64 checks) also answers the open question in Section 6 and in the recommended next packet: the explicit word `C A^15 G A^16` (`L = 33`) lies in `U ∩ H_SING16 ∩ E_16^c` with `Phi_16 = 2` (BEST and brute force agree), so the inclusion `H_SING16 ∩ U ⊆ E_16` is false. This is below the `L >= 400` range of `RES`; at `L >= 400` no witness was found (the scaled family tried lies in `A_dag`), so `U ∩ H_SING16 ∩ E_16^c` at `L >= 400` remains open.
