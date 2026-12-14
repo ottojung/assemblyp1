@@ -1390,6 +1390,89 @@ theorem BNDconj_tail {L n u : ℕ} (S : DNAGenome) (hL : 0 < L) (hL2 : 2 ≤ L) 
         norm_num
         ring
 
+/-- Classical decidability of the `(Q)` conjunct. -/
+instance decidablePred_Qconj {L n : ℕ} (u : ℕ) : DecidablePred (Qconj (L := L) (n := n) u) :=
+  fun _ => Classical.propDecidable _
+
+/-- A four-way conjunction accept bound from the four component bounds. -/
+theorem eventProb_four_and_ge {W : Type*} [Fintype W] (p : W → ℝ) (hp : IsPmf p) (n : ℕ)
+    (A B C D : (Fin n → W) → Prop) [DecidablePred A] [DecidablePred B] [DecidablePred C]
+    [DecidablePred D]
+    (d : DecidablePred (fun r => A r ∧ B r ∧ C r ∧ D r)) (a b c e : ℝ)
+    (hA : 1 - a ≤ eventProb p n A) (hB : 1 - b ≤ eventProb p n B)
+    (hC : 1 - c ≤ eventProb p n C) (hD : 1 - e ≤ eventProb p n D) :
+    1 - (a + b + c + e) ≤ @eventProb W _ p n (fun r => A r ∧ B r ∧ C r ∧ D r) d := by
+  classical
+  unfold eventProb at *
+  have hpt : ∀ r : Fin n → W,
+      (if A r ∧ B r ∧ C r ∧ D r then tupleLikelihood p n r else (0:ℝ)) ≥
+        (if A r then tupleLikelihood p n r else 0) + (if B r then tupleLikelihood p n r else 0) +
+          (if C r then tupleLikelihood p n r else 0) + (if D r then tupleLikelihood p n r else 0) -
+            3 * tupleLikelihood p n r := by
+    intro r
+    have h0 := tupleLikelihood_nonneg p n r hp.1
+    by_cases h1 : A r <;> by_cases h2 : B r <;> by_cases h3 : C r <;> by_cases h4 : D r <;>
+      simp [h1, h2, h3, h4] <;> linarith
+  have hsum : (∑ r : Fin n → W, tupleLikelihood p n r) = 1 := by
+    rw [sum_tupleLikelihood, hp.2, one_pow]
+  calc 1 - (a + b + c + e) ≤
+        (1 - a) + (1 - b) + (1 - c) + (1 - e) - 3 := by linarith
+    _ ≤ (∑ r, (if A r then tupleLikelihood p n r else 0)) +
+          (∑ r, (if B r then tupleLikelihood p n r else 0)) +
+          (∑ r, (if C r then tupleLikelihood p n r else 0)) +
+          (∑ r, (if D r then tupleLikelihood p n r else 0)) - 3 := by linarith
+    _ = ∑ r, ((if A r then tupleLikelihood p n r else 0) + (if B r then tupleLikelihood p n r else 0) +
+          (if C r then tupleLikelihood p n r else 0) + (if D r then tupleLikelihood p n r else 0) -
+            3 * tupleLikelihood p n r) := by
+        rw [Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
+          Finset.sum_add_distrib, ← Finset.mul_sum, hsum]
+        ring
+    _ ≤ ∑ r, (if A r ∧ B r ∧ C r ∧ D r then tupleLikelihood p n r else 0) :=
+        Finset.sum_le_sum (fun r _ => hpt r)
+
+/-- Discharge of the accept-side components for `L >= 18`: the four statistical
+conjuncts of `otherConj` hold with the stated failure budget, where `(Q)` is
+the remaining audited import `(I-LET2)`. -/
+theorem otherConj_accept_large {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L)
+    (hL : 18 ≤ L) (hn : 2 ≤ n) (hu : 3 ≤ u)
+    (hnth28 : (2 : ℝ) ^ 28 * (L : ℝ) * ((u : ℝ) + 2 + Real.log (L : ℝ)) ≤ (n : ℝ))
+    (hnth29 : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ))
+    (g : DNARead L) (hg : ∀ a, readCount g a = genomeCount S a)
+    (hlag : ∀ (s : Fin (L - 1)) (a b : DNA),
+      lagRead (by omega : 0 < L) g (s.val + 1) b a = lagGenome S (L - (s.val + 1)) a b)
+    (BQ : ℝ)
+    (hQ : 1 - BQ ≤ eventProb (noisy5Law S L) n
+      (fun r => Qconj u r)) :
+    1 - ((1 / 2 : ℝ) ^ (u + 2) + (1 / 2 : ℝ) ^ (u + 2) + (1 / 2 : ℝ) ^ (u + 3) + BQ) ≤
+      eventProb (noisy5Law S L) n
+        (fun r => Vconj (u + 2) g r ∧ UMconj u g r ∧
+          BNDconj u (by omega : 0 < L) g r ∧ Qconj u r) := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hL2 : 2 ≤ L := by omega
+  have hL0 : 0 < L := by omega
+  have hV := Vconj_tail S hSL hL2 hn hu hnth28 g hg
+  have hV' : 1 - (1 / 2 : ℝ) ^ (u + 2) ≤
+      eventProb (noisy5Law S L) n (fun r => Vconj (u + 2) g r) := by
+    have h := AssemblyP1.Noisy5BLGuardRandomRepair.eventProb_compl (noisy5Law S L) hp n
+      (fun r => ¬ Vconj (u + 2) g r)
+    simp only [not_not] at h
+    linarith
+  have hUM := UMconj_tail S hSL hL2 hn hu hnth29 g hg
+  have hUM' : 1 - (1 / 2 : ℝ) ^ (u + 2) ≤
+      eventProb (noisy5Law S L) n (fun r => UMconj u g r) := by
+    have h := AssemblyP1.Noisy5BLGuardRandomRepair.eventProb_compl (noisy5Law S L) hp n
+      (fun r => ¬ UMconj u g r)
+    simp only [not_not] at h
+    linarith
+  have hBND := BNDconj_tail S hL0 hL2 hn hu hnth29 g hlag
+  have hBND' : 1 - (1 / 2 : ℝ) ^ (u + 3) ≤
+      eventProb (noisy5Law S L) n (fun r => BNDconj u hL0 g r) := by
+    have h := AssemblyP1.Noisy5BLGuardRandomRepair.eventProb_compl (noisy5Law S L) hp n
+      (fun r => ¬ BNDconj u hL0 g r)
+    simp only [not_not] at h
+    linarith
+  exact eventProb_four_and_ge (noisy5Law S L) hp n _ _ _ _ _ _ _ _ _ hV' hUM' hBND' hQ
+
 end
 
 end AssemblyP1.Noisy5BLGuardConc
