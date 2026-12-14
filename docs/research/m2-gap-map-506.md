@@ -1037,6 +1037,25 @@ Since `L = 33 < 400` is in the `SHORT` range and no `L >= 400` member is known,
 `U cap H_SING16 cap E_16^c` remains **open at `L >= 400`** and O4 stays
 **OPEN**.
 
+**Explicit `L >= 400` instance, verified finite (2026-12-14, `X10'` big-`E_16` packet, unaudited; supersedes the
+"no `L >= 400` member is known" sentence above).**
+[x10-big-e16-506.md](x10-big-e16-506.md) (exact verifier
+`verify_506_x10_big_e16.py`, 45 checks) exhibits an explicit DNA word at
+`L = 435` in `U cap H_SING16 cap E_16^c`: `k* = 16`, `SING` (`T` once),
+`H^(16)` with `H^(15)` failing, `R1mult` failing, `A_dag` excluded
+exhaustively over all 163 unique 9-mers (exact minimum false-match weight
+`5668322603/103680000000 > 1/20`), and `Phi_16 = 2` (BEST theorem with
+`t_w = 2` by Matrix-Tree, corroborated by enumerating the 8 pairing systems
+of the three branch vertices, 2 of them single cycles). `A_dag` is defined at
+`400 <= L <= 4^9`, so the check is at the class's own scope; `H_ACAG^bal`
+and `NP1-home` are vacuous at `L = 435` and `H_V subset H_R1`. A second
+instance at `L = 441` has `Phi_16 = 5`. Hence the sub-question "is
+`U cap H_SING16 cap E_16^c` nonempty at `L >= 400`" is answered **yes** at
+two explicit lengths and `H_SING16 cap U subset E_16` is refuted; no family
+for infinitely many `L` is given, nothing is audited, and no decoder
+consequence follows (`T_16 \ E_16`, `P \ E_16`, `U \ E_16` and the full
+`(P-sound)` for `B > L` are untouched). O4 stays **OPEN** as a leaf.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -1135,6 +1154,14 @@ unchanged. [x10-rest-fix-506.md](x10-rest-fix-506.md) gives an exact
 covered by `SHORT`), and no `L >= 400` member: the scaled family tried at
 `L = 435` lies in `A_dag`. The pieces of `X10'` still without a slice
 `(P-sound)` at `L >= 400` are unchanged, so O5 stays **OPEN**.
+
+**Explicit `L >= 400` instance, verified finite (2026-12-14, `X10'` big-`E_16` packet, unaudited).**
+[x10-big-e16-506.md](x10-big-e16-506.md) exhibits an explicit word at
+`L = 435` in `U cap H_SING16 cap E_16^c` (exact verifier
+`verify_506_x10_big_e16.py`; see O4 for the properties), so the `k* = 16`
+slice has an explicit member outside `E_16` at a length where `A_dag` is
+live. This supplies no new `(P-sound)` certificate: the pieces without one
+are unchanged and O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
