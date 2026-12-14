@@ -354,7 +354,9 @@ I did not edit that branch.
   including the `L = 8` row `128818, 4343, 3330, 0, 8659, 8, 0, 8`.
 * `[I]` a brute-force membership oracle (all words with the same letter
   multiset and the same `L`-spectrum) agreeing with the Euler enumeration
-  on samples at `L = 3..6`.
+  on samples at `L = 3..6`; the optional `--brute` mode additionally
+  reproduces the class-word counts `680, 1416, 1788` at `L = 3,4,5` by
+  exhaustive enumeration (13534 checks in that mode).
 
 Extra search beyond the note's range: the census at `L = 9`, `h <= 12`
 gives `7560` class words, `417` pair groups (`229` multi-rotation, `0`

@@ -560,6 +560,21 @@ def block_I():
                 ok(a == b, f"brute class equal L={L} W={W}")
 
 
+def block_J():
+    # exhaustive membership census by the brute-force oracle (optional mode)
+    for L, H, expected in [(3, 10, 680), (4, 10, 1416), (5, 10, 1788)]:
+        cnt = 0
+        for h in range(L, H + 1):
+            for tup in product("AC", repeat=h):
+                W = "".join(tup)
+                if not primitive(W):
+                    continue
+                cls = fibre_classes_brute(W, L)
+                if cls is not None and len(cls) == 1 and canon(W) in cls:
+                    cnt += 1
+        ok(cnt == expected, f"brute-force census L={L}: {cnt}")
+
+
 def main():
     extended = "--extended" in sys.argv[1:]
     block_A()
@@ -571,6 +586,8 @@ def main():
     block_G()
     block_I()
     block_H(extended)
+    if "--brute" in sys.argv[1:]:
+        block_J()
     print(f"OK: all {CHECKS} psound-triple audit checks passed")
     for f in FINDINGS:
         print("finding:", f)
