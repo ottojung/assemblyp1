@@ -1037,6 +1037,24 @@ Since `L = 33 < 400` is in the `SHORT` range and no `L >= 400` member is known,
 `U cap H_SING16 cap E_16^c` remains **open at `L >= 400`** and O4 stays
 **OPEN**.
 
+**Progress, not a closure (2026-12-14, `U \ E_16` packet).** The note
+[x10-ue16-506.md](x10-ue16-506.md) (exact verifier `verify_506_x10_ue16.py`,
+63 checks) works on `U \ E_16` at `B = L`. It proves the three-piece
+reduction of that set (the classes `E_16` and `H^(16)` are incomparable:
+`W33` is in `H^(16) \ E_16` and an `A`-run word at `L = 27` is in
+`E_16 \ H^(16)`), re-derives the exact marker and break means
+`(14/15)m_b + L/60` and `29/300 + (196/225)D_p/L` from the literal read law,
+and proves a force-`SING` step from the marker count at `n = 3150 L (u+2)`
+with the exact four-letter Bernstein union. It then proves two method
+obstructions with exact pairs: a marker-count-only branch cannot be
+`(P-complete)` on `U \ E_16` (`S_U`, `S_U'`, equal counts, distinct classes),
+and no branch whose estimator uses only reversal-invariant statistics - in
+particular the break-rate test at any lags - can be `(P-complete)` there
+(`S_U` and its reversal; also `W33` and its reversal at `L = 33`). It proves
+no decoder: the only complete slice certificate on a sub-piece of `U` is the
+imported `ANCHOR` one on `H_SING16`. `U \ E_16` stays **OPEN**, and O5 is
+unchanged.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
