@@ -1361,6 +1361,52 @@ general `delta` conversion, `O(mL)` for `Phi_L`, `U < L`/`B = L`
 completeness, KEY-L positivity at `|g| > L`, and `X5(5)`/uniform `(US)`.
 O7 remains **OPEN**; E27 keeps its label.
 
+**Triple marginals: exact top-triple separation, an explicit sound class,
+and an order-4 obstruction; audited (2026-12-14, not merged).** The note
+[psound-triple-506.md](psound-triple-506.md) (verifier
+`verify_506_psound_triple.py`, 2873 exact checks; 2877 with
+`--extended`) was independently audited in
+[psound-triple-audit-506.md](psound-triple-audit-506.md) with independent
+exact verifier `verify_506_psound_triple_audit.py` (13531 exact checks;
+13535 with `--extended`; no shared code): **PASS with repairs R1-R7**
+(applied in the note and, for the affected block, its verifier: `q_g`
+must be the *noisy* candidate marginal `K^{tensor 3} p_g` (R5), otherwise
+Theorem Tri-a is false; the `mx L` step in TriClass is off by `L` (R2);
+the `B = L` half of TriClass is not proved by `X5(3)` but is true because
+`U < L` makes the header reject and `U >= L` forces
+`n >= G' L^3 u >= n_0` (R3); `|T| = 1` and `J in T` are needed (R4);
+`L >= 3`, `|S| <= B` and the `q_S`-difference numerator `6328` are minor
+repairs (R1, R6, R7)). What is now proved: (i) `Psi_tri` (all 64 cells per
+lag triple, studentised noisy within-read counts, header `L <= m <= U`) is
+complete for every truth with `h <= U` (Theorem Tri-a), sound under an
+explicit noncentrality condition (Tri-b), and worst-case `O(nL)` for
+`O(1)` triples; (ii) on the two-run family at the top triple
+`J = (0,1,L-1)`, cell `(C,A,C)`, the exact noisy values are
+`q_S = (57L+6670)/(216000(L+6))`,
+`q_g = (57L+96046)/(216000(L+6))`, gap `931/(2250(L+6))` (re-derived
+independently for `L = 10..300`), and the family is rejected at
+`n >= 2^15 N*`, with completeness at `2^60 N*` (Theorem TriLag);
+(iii) at one separating cell with `q_S <= 1/400`, gap `>= 931/(4500L)`
+and `|T| = 1`, `(P-sound)` holds at `2^23 N*` for `B > L` and at
+`2^35 N*` for `B = L` (the latter in fact at every `n`; Theorem Tri-c,
+Corollary TriClass); the class contains the family for every `L >= 10`;
+(iv) the four order-3 pairs of psound-lag §5.1 are rejected at `2^17 N*`
+(Theorem TriPairs; all 64 cells rechecked); (v) **OBSTRUCTED**: the
+both-in-class pair `S = AAACAACCCACC`, `g = AAACCACCCAAC` (`L = 6,7`, in
+fact in class with identical triple profiles for every `L = 6..12`) has
+identical marginals at every lag triple and differs at order 4
+(`1/12` vs `1/6` at `(0,1,2,4)`, pattern `CCAC`), so no triple-marginal
+check can be both complete for the truth and uniformly `(P-sound)`
+(Theorem TriObs; the theorem does not rule out order-4 or growing-order
+checks or every `O(nL)` method). What remains open is exactly: order-4
+marginals and beyond, uniform `C·N*` `(P-sound)` beyond the explicit class,
+cross-length pair-marginal separation (census only; the audit's extra
+`L = 9, h <= 12` census has no cross-length collision), `O(mL)` for
+`Phi_L`, `U < L`/`B = L` completeness, KEY-L positivity, and
+`X5(5)`/uniform `(US)`. The audit also records that merged psound-lag §2.1
+has the same `q_g` definition defect; it recommends repairing it in a
+future packet. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
