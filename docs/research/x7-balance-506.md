@@ -288,7 +288,8 @@ in `C_506`.** The same formulas give a family for every `L >= 2`
 
 Verifier [E] reruns the census of [x7-multi-506.md](x7-multi-506.md)
 Sec. 5.3 (binary ring words `S = C^m W`, `3 <= L <= 6`, `L <= p <= 10`,
-`1 <= |W| <= 4`, `1 <= m <= 3`, `S` primitive; 697690 words checked) and
+`1 <= |W| <= 4`, `1 <= m <= 3`, `S` primitive; 697690 `(C,W,m)` tuples,
+148058 distinct `S`) and
 adds (i) the divisibility/support checks of Theorem 2.1 on every
 pair-balanced word, (ii) the template classification, and (iii) a
 singleton-fibre check. For (iii): fix `v0` = first `(L-1)`-mer of `S`;
@@ -597,11 +598,13 @@ sigma = V^{3/2} * 19/20,  sigma^2 = V^3 (19/20)^2 =: rho > 1
 (verifier [F]: `rho > 1` exactly; `h >= K >= L V^{L/2}`).
 Now `sigma^L >= rho^{(L-1)/2}` and `L rho^{(L-1)/2}` is increasing in
 `L` (ratio `((L+1)/L) sqrt(rho) > 1`), with base
-`3 C' * 400 * rho^199 > 300` (verifier [F], exact). Hence
-`n Pr[Y=w*] >= 300 L` for all `L >= 400`. By
-`(1-p)^n <= e^{-np} <= 1/(np)` and a union bound over the at most
-`3L` distinct windows, all clean windows appear among the reads with
-probability `>= 1 - 3L/(300L) = 99/100`. On that event
+`3 C' * 400 * rho^199 > 900` (verifier [F], exact). Hence
+`n Pr[Y=w*] >= 900 L` for all `L >= 400`. The reads that form `Cobs`
+are the `n1` training reads, and `n1 >= n/3` (imported training split),
+so `n1 Pr[Y=w*] >= 300 L`. By
+`(1-p)^{n1} <= e^{-n1 p} <= 1/(n1 p)` and a union bound over the at most
+`3L` distinct windows, all clean windows appear among the training reads
+with probability `>= 1 - 3L/(300L) = 99/100`. On that event
 `|Cobs| >= 2L-1`.
 
 (iii) *Cost.* Each of the `|Cobs|` candidates requires `n1` sums of
@@ -613,7 +616,12 @@ the event. With `n1 >= n/3` the ratio to `nL` is `>= (2L-1)/3`. `[]`
 Scope: the obstruction is for the stated direct-summation
 implementation (and, separately, for the dense transform, whose
 `Theta(LD)` cost exceeds `nL` exactly in the part-(iv) range). It is
-not a lower bound for sparse stages in general. In particular a
+not a lower bound for sparse stages in general. The `L = 400` instance
+checks are at the `C'` scale `n0` of (i), i.e. at a fixed `Q` with
+`C_eff = C'` (e.g. `Q <= 2`); for a general fixed `Q` the part-(iv)
+range `N_7 <= n < 4D` is nonempty only for `L` above a `Q`-dependent
+threshold (at `Q = 1021`, `N_7 > 4^L` already at `L = 400`,
+verifier [F]). In particular a
 fixed-`k` sketch (`k = 9`: table of `4^9` counters, allocated only
 after a runtime guard that passes only when `n` is at the passing
 scale, where `n >> 4^9`) is runtime-feasible inside `O(nL)`, but no

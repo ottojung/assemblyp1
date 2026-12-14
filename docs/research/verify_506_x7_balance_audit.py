@@ -457,6 +457,7 @@ print("== [E] census ==")
 
 found = []
 checked = 0
+distinct_S = set()
 for L in range(3, 7):
     for p in range(L, 11):
         for Ct in product(range(2), repeat=p):
@@ -471,9 +472,11 @@ for L in range(3, 7):
                         if not is_primitive(S):
                             continue
                         checked += 1
+                        distinct_S.add(S)
                         if pair_balanced(S, C, L):
                             found.append((L, p, C, W, m, S, math.gcd(p, wl)))
 check(checked == 697690, f"[E] census enumerated {checked} primitive (C,W,m) tuples")
+check(len(distinct_S) == 148058, f"[E] {len(distinct_S)} distinct S among the tuples")
 check(len(found) == 216 and len({f[5] for f in found}) == 216,
       "[E] exactly 216 pair-balanced entries (216 distinct S)")
 check(all(f[0] == 3 for f in found), "[E] all at L = 3")
