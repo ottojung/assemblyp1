@@ -201,3 +201,19 @@ Not applied (not a small edit): extending BST-GEN to all fixed `b >= 1` requires
 - Failed approaches: none abandoned; the BST-GEN gap is a proof insufficiency identified during this audit, not a failed construction.
 - Recommended next packet: (a) close the BST-GEN class-gap for all fixed `b` (sharper pair-sum analysis or new estimator) or restrict `b`; (b) once BST-GEN is valid, `(P-complete)` for `q_s` follows conditional only on `H_SUM`; (c) `H_SUM` itself (exact `O(nL)` bounded class sums) remains the fundamental open obstruction; (d) `B > L` completeness and `X9'` on `R1reg \ W_R1` remain open.
 - Branch and commit: `research/506-s50-r1soundaudit-20261214`, based on `origin/optimal-noisy` at `721dd505` (already merged into `research/506-s50-r1sound-20261214` at `126f11e8`). Signed commits (Otto Jung, GPG `-S`), co-authored-by the managed agent identity. Push to origin (verified with `git ls-remote`); no merge into `main`; no GitHub post.
+
+## Repair record (2026-12-14, packet r1gapfix; earlier verdicts kept above)
+
+- **Earlier verdict (unchanged):** BST-GEN **FAIL as stated** on the proof
+  examined (§2.2): the merged Lemma GAP `/b_J` step needs the unproved
+  `pairsum_J <= 6`.
+- **Follow-up:** the *statement* is true. Lemma GAP-R of
+  [x10-r1-gap-fix-506.md](x10-r1-gap-fix-506.md) proves
+  `gap_J >= (3/5)/b_max` for every `b` and every `x` (crude for
+  `b_max <= 2`, an overlap bound `pairsum_J <= 10` for `b_max = 3`, a
+  pair-mass bound for `b_max >= 4`), checked exactly in
+  `verify_506_x10_r1_gap_fix.py`.
+- **Consequence:** the audit's FAIL verdict applies to the proof, not to the
+  conclusion; BST-GEN's gap input is restored, and `(P-complete)` of
+  BRANCH-CHI is again conditional only on `H_SUM`.
+- **Branch/commit:** `research/506-s50-r1gapfix-20261214`.

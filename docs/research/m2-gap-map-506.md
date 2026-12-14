@@ -739,6 +739,18 @@ The note `x10-r1-sound-506.md` (branch `research/506-s50-r1sound-20261214`,
 regime `{L < h < 6L/5}`. Every use of `H_SUM` is labeled conditional.
 **O3 proper (`R1reg = {L < h < 6L/5}`) is untouched and stays OPEN.**
 
+**Follow-up (2026-12-14, R1 gap-fix packet).** The class-gap insufficiency
+recorded above is repaired at the level of the *statement*. The merged
+Lemma GAP proof's `/b_J` step needs the unproved `pairsum_J <= 6`; the
+statement `gap_J >= (3/5)/b_max` is nevertheless proved for every `b` and
+every anchor `x` in `x10-r1-gap-fix-506.md` (Lemma GAP-R; exact
+`Fraction` checks in `verify_506_x10_r1_gap_fix.py`): crude bound for
+`b_max <= 2`, an overlap bound `pairsum_J <= 10` for `b_max = 3`, and a
+pair-mass bound for `b_max >= 4`. So Theorem BST-GEN is not refuted, and
+`(P-complete)` of BRANCH-CHI is again conditional only on `H_SUM`. The
+`O(nL)` class-sum hypothesis `H_SUM` remains open. **No leaf changes
+status; O3 stays OPEN.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the

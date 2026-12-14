@@ -666,3 +666,16 @@ floating point in any decision, no randomness). It checks:
   GPG `-S`, co-authored-by the managed agent identity); pushed to
   origin (verified with `git ls-remote`); no merge into `main`; no
   GitHub post.
+
+## Repair notice (2026-12-14, packet r1gapfix)
+
+The audit remark after Lemma GAP (§2) is correct: the merged proof does not
+establish `gap_J >= (3/5)/b` for every fixed `b`. **The statement is,
+however, true and is proved in
+[x10-r1-gap-fix-506.md](x10-r1-gap-fix-506.md) (Lemma GAP-R) for every `b`
+and every anchor `x`.** Hence Theorem BST-GEN's all-`b` tail is not refuted;
+its gap input is restored. This notice is additive: the text above
+(including the audit remark and the `FAIL as stated` verdict of
+[x10-r1-sound-audit-506.md](x10-r1-sound-audit-506.md) on the *proof*) is kept
+as written. The `O(nL)` class-sum hypothesis `H_SUM` remains open, so
+Theorem BRANCH-CHI `(P-complete)` stays conditional on it.
