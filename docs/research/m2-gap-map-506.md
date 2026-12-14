@@ -565,6 +565,41 @@ audited RA2 cutoff). Remaining: `gcd > 1` (existence at `L >= 400` open),
 `L > 87381` sub-threshold non-balanced truths, and part (iv) `D > n/4`
 untouched. O1 stays **OPEN**.
 
+**Audited progress, not a closure (2026-12-14, x7-balance packet).**
+The unmerged note [x7-balance-506.md](x7-balance-506.md) is independently
+audited in [x7-balance-audit-506.md](x7-balance-audit-506.md) §0 (PASS with
+repairs R1-R3 applied there; audit verifier
+[verify_506_x7_balance_audit.py](verify_506_x7_balance_audit.py), all exact
+checks pass; the note's own [verify_506_x7_balance.py](verify_506_x7_balance.py)
+passes). It proves, for part (iii), that pair balance gives
+`p/gcd(p,w) | M_t(C)(a,b)` at every lag `t < L` with at most `gcd(p,w)`
+positive entries per lag (Theorem 2.1); that the period-`p/q` descent from
+divisibility alone is obstructed by a length-14 word (352 subsets of
+`Z_14` with all-even lag counts vs 128 `+7`-invariant, Proposition 2.2);
+and that in the template class (all markers of one base letter at circular
+gaps `>= L` in both `C` and `S`) pair balance + primitivity + `h > p`
+excludes singleton fibre at every `L >= 2` (Theorem 2.5, flower-graph
+loops/excursions). An explicit pair-balanced word at `L = 400` with an
+explicit second fibre element `(A^400 T)^3` is verified finite, so it is
+not in `C_506`. The extended census is finite evidence only (697690
+`(C,W,m)` tuples, 216 pair-balanced, all `L = 3`, 156 template, 60
+non-template, 0 singleton). Non-template pair-balanced singleton
+existence at `L >= 400` stays **OPEN**. For part (b), Lemma 4.1 improves
+the variance `+1` to `+1/4`, the per-group failure is `1/15` under the
+guard `m N_P^2 >= 60 Var U^4`; the strengthened single-cycle method is
+`(P-sound)` at `52500 C_eff` for every truth, and `(P-complete)` at
+`N_P(S)^2 >= 560 Var L/C'`, so `N_P >= 1` suffices for letter patterns up
+to `L <= 8947844` and for any searched pattern up to `L <= 431969`
+(Corollary 4.4, exact cutoffs). Sub-threshold truths beyond these cutoffs
+stay **OPEN** (the majority-shape and triangle-bound joint-pattern routes
+are obstructed for those methods only). For part (iv), direct
+per-candidate sparse inversion costs `>= (2L-1) n1 L` with probability
+`>= 99/100` on the ring family (method obstruction only, at the `C'`
+scale: the part-(iv) range at `n >= N_7` needs `N_7 < 4D`, see R2), so
+the sparse coarse stage stays **OPEN**. Scheduling unchanged: tag 0, no
+new selector call, `Q <= 1021`, `C = 2^4149`. O1 as stated stays
+**OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
