@@ -916,6 +916,27 @@ located probability is `0.442158... < 1/2`, so `ANCHOR` abstains. The slice
 still undecoded, `T_16 \ E_16`, `P \ E_16`, `U \ E_16` are untouched, and
 the full `(P-sound)` for `B > L` remains open. O4 stays **OPEN**.
 
+**Audited partial progress, not a closure (2026-12-14, `X10'` rest packet).**
+The note [x10-rest-506.md](x10-rest-506.md) (branch
+`research/506-s50-x10rest-20261214` at `4b1d9231`) is independently audited in
+[x10-rest-audit-506.md](x10-rest-audit-506.md) (exact verifier
+`verify_506_x10_rest_audit.py`). At `B = L`, `L = 32`, the literal witness
+`S = C A^15 D A^15` is confirmed in `U cap H_SING16` (primitive, `SING`,
+`k* = 16`, `H^(16)`, not `H_R1` and so not `A`; the `H_V`, `H_ACAG^bal`,
+`A_dag`, `NP1-home` classes are vacuous at `L = 32`), so **`U cap H_SING16` is
+nonempty at `L = 32`** - the literal nonemptiness this section recorded as not
+known is settled by one explicit word. The note's stronger claim that `S` lies
+in `E_16^c` is **refuted by the audit**: `Phi_16(S) = 1` exactly (BEST theorem
+with `t_w = 1`, `prod (outdeg-1)! = 1`, `prod mult! = 1`, and brute-force
+circuit enumeration agreeing), so `S in E_16`; the step "two
+non-cyclically-equal `A^15` excursions give `Phi_16 >= 2`" is invalid, and
+Lemma 2.2 of [x10-remainder-506.md](x10-remainder-506.md) applies with `m = 1`
+and predicts uniqueness. Hence the witness lies in the already-decoded `E_16`
+branch, `U cap H_SING16 cap E_16^c` is still not known to be nonempty, and the
+"part of `U \ E_16` inside `H^(16)`" is not certified nonempty. `A`-rich
+`SING` is still undecoded, `T_16 \ E_16`, `P \ E_16`, `U \ E_16` are untouched,
+and the full `(P-sound)` for `B > L` remains open. O4 stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -994,6 +1015,16 @@ packet).** The repaired Theorem A of [x10-anchor-506.md](x10-anchor-506.md)
 `(P-complete)` statement. The slice `(P-sound)` on `H^(16)` (Theorem A') is
 unchanged, and no `(P-sound)` is supplied for `C_506 \ H^(16)`. The pieces
 without a slice `(P-sound)` are unchanged, so O5 stays **OPEN**.
+
+**Audited, no status change (2026-12-14, `X10'` rest packet).** The audit
+[x10-rest-audit-506.md](x10-rest-audit-506.md) of [x10-rest-506.md](x10-rest-506.md)
+confirms the slice `(P-sound)` on `H_SING16` supplied by Theorem A' on
+`H^(16)` at `L = 32`, and confirms `U cap H_SING16` is nonempty at `L = 32`
+(see O4). It refutes the note's additional claim that the witness is in
+`E_16^c` (`Phi_16(S) = 1`, so `S in E_16`), so no `(P-sound)` is supplied for
+`U cap H_SING16 cap E_16^c` or any other part of `C_506 \ H^(16)` beyond what
+Theorem A' already gives. The pieces without a slice `(P-sound)` are
+unchanged, so O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
