@@ -576,8 +576,10 @@ extended census).
 
 **Epistemic class.** New proofs (Theorems Tri-a/Tri-b/Tri-c/TriLag/TriPairs,
 Lemma Tri1/TriCell, Corollary TriClass, Theorem TriObs) plus exact finite
-computations and census (`VERIFIED FINITE`). Not Lean, no audit of this
-note, no benchmark lower bound, no milestone completion.
+computations and census (`VERIFIED FINITE`). Not Lean, no benchmark lower
+bound, no milestone completion; independently audited in
+[psound-triple-audit-506.md](psound-triple-audit-506.md) (PASS with
+repairs R1-R7).
 
 **Assumptions.** The #506 benchmark and scope lock; exactly
 `epsilon = 1/20`; single-strand oriented uniform-start common-length
@@ -612,4 +614,6 @@ plus a dominator/arborescence-uniqueness test.
 **Branch and commit.** `research/506-s50-psound7-20261214`, based on
 `origin/optimal-noisy` at `721dd505`; this note and
 `verify_506_psound_triple.py` are committed on it (signed; see branch
-history).
+history). The audit repairs R1-R7 are applied on
+`research/506-s50-psound7audit-20261214`, with
+[psound-triple-audit-506.md](psound-triple-audit-506.md).
