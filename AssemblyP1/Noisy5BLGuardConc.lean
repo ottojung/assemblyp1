@@ -983,6 +983,413 @@ theorem UMconj_tail {L n u : ℕ} (S : DNAGenome) (hSL : S.len = L) (hL : 2 ≤ 
         have h0 : (0 : ℝ) ≤ (1 / 2 : ℝ) ^ (u + 2) := by positivity
         nlinarith
 
+/-!
+## `(BND)`: concentration of the boundary-lag statistic
+
+The population mean of `xi_{s,a,b}` is `R_S(L-(s+1);a,b)`
+(`expect_xi`, kernel-checked in `AssemblyP1/Noisy5BLGuardPsi`).  Each `xi` is a
+product of two debiasing scores, hence bounded by `alpha5^2`, and the
+per-coordinate Bernstein exponent at `n >= 2^29 L (u+ln L)` pays the
+`16(L-1)`-coordinate union.
+-/
+
+theorem le_two_pow (n : ℕ) : n ≤ 2 ^ n := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ]
+    have h1 : (1 : ℕ) ≤ 2 ^ k := Nat.one_le_pow k 2 (by norm_num)
+    omega
+
+theorem ceilLog2_le (L : ℕ) : ceilLog2 (16 * L) ≤ 16 * L := by
+  unfold ceilLog2
+  rw [Nat.clog_le_iff_le_pow (by norm_num)]
+  exact le_two_pow (16 * L)
+
+/-- `|xi| <= alpha5^2`. -/
+theorem xi_abs_le {L : ℕ} (hL : 0 < L) (Y : DNARead L) (s : Fin (L - 1)) (a b : DNA) :
+    |xi hL Y s a b| ≤ alpha5 ^ 2 := by
+  unfold xi
+  rw [abs_mul]
+  have h1 := M5R_abs_le a (Y ⟨0, hL⟩)
+  have h2 := M5R_abs_le b (Y ⟨L - (s.val + 1), by omega⟩)
+  calc |M5R a (Y ⟨0, hL⟩)| * |M5R b (Y ⟨L - (s.val + 1), by omega⟩)|
+      ≤ alpha5 * alpha5 := mul_le_mul h1 h2 (abs_nonneg _) alpha5_pos.le
+    _ = alpha5 ^ 2 := by ring
+
+/-- The per-coordinate second moment of `xi` around its mean is at most
+`alpha5^4`. -/
+theorem xi_centered_second_moment {L : ℕ} (S : DNAGenome) (hL : 0 < L)
+    (s : Fin (L - 1)) (a b : DNA) :
+    (∑ y : DNARead L,
+        noisy5Law S L y * (xi hL y s a b - lagGenome S (L - (s.val + 1)) a b) ^ 2) ≤
+      alpha5 ^ 4 := by
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hmean : (∑ y : DNARead L, noisy5Law S L y * xi hL y s a b) =
+      lagGenome S (L - (s.val + 1)) a b := expect_xi S hL s a b
+  have hsq : (∑ y : DNARead L, noisy5Law S L y * (xi hL y s a b) ^ 2) ≤ alpha5 ^ 4 := by
+    calc (∑ y : DNARead L, noisy5Law S L y * (xi hL y s a b) ^ 2)
+        ≤ ∑ y : DNARead L, noisy5Law S L y * (alpha5 ^ 2) ^ 2 := by
+          apply Finset.sum_le_sum
+          intro y _
+          apply mul_le_mul_of_nonneg_left _ (hp.1 y)
+          rw [← sq_abs]
+          exact pow_le_pow_left₀ (abs_nonneg _) (xi_abs_le hL y s a b) 2
+      _ = (alpha5 ^ 2) ^ 2 := by
+          rw [← Finset.sum_mul, hp.2, one_mul]
+      _ = alpha5 ^ 4 := by ring
+  have hexp : (∑ y : DNARead L,
+        noisy5Law S L y * (xi hL y s a b - lagGenome S (L - (s.val + 1)) a b) ^ 2) =
+      (∑ y : DNARead L, noisy5Law S L y * (xi hL y s a b) ^ 2) -
+        (lagGenome S (L - (s.val + 1)) a b) ^ 2 := by
+    have hpt : ∀ y : DNARead L, (xi hL y s a b - lagGenome S (L - (s.val + 1)) a b) ^ 2 =
+        (xi hL y s a b) ^ 2 - 2 * lagGenome S (L - (s.val + 1)) a b * xi hL y s a b +
+          (lagGenome S (L - (s.val + 1)) a b) ^ 2 := fun y => by ring
+    simp_rw [hpt, mul_add, mul_sub]
+    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+    rw [show (∑ x : DNARead L,
+          noisy5Law S L x * (2 * lagGenome S (L - (s.val + 1)) a b * xi hL x s a b)) =
+        2 * lagGenome S (L - (s.val + 1)) a b * lagGenome S (L - (s.val + 1)) a b by
+      simp_rw [show ∀ x : DNARead L,
+          noisy5Law S L x * (2 * lagGenome S (L - (s.val + 1)) a b * xi hL x s a b) =
+          2 * lagGenome S (L - (s.val + 1)) a b * (noisy5Law S L x * xi hL x s a b)
+          from fun x => by ring]
+      rw [← Finset.mul_sum, hmean]]
+    rw [show (∑ x : DNARead L,
+          noisy5Law S L x * (lagGenome S (L - (s.val + 1)) a b) ^ 2) =
+        (lagGenome S (L - (s.val + 1)) a b) ^ 2 by
+      rw [← Finset.sum_mul, hp.2, one_mul]]
+    ring
+  rw [hexp]
+  nlinarith [sq_nonneg (lagGenome S (L - (s.val + 1)) a b)]
+
+/-- `tau_B <= 1/500` at the `2^29` threshold. -/
+theorem tauB_le {L n u : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ)) :
+    tauB L n u ≤ 1 / 500 := by
+  have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+  have hn0 : (0 : ℝ) < n := by
+    have h1 : (0 : ℝ) < (2 : ℝ) ^ 29 * (L : ℝ) := by positivity
+    have hu0 : (0 : ℝ) < u := by exact_mod_cast (by omega : 0 < u)
+    have hlog : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ L))
+    have h2 : (0 : ℝ) < (u : ℝ) + Real.log (L : ℝ) := by linarith
+    nlinarith [mul_pos h1 h2]
+  have hc : ((ceilLog2 (16 * L) : ℕ) : ℝ) ≤ 16 * (L : ℝ) := by
+    exact_mod_cast ceilLog2_le L
+  have hu3 : (3 : ℝ) ≤ u := by exact_mod_cast hu
+  have hL2 : (2 : ℝ) ≤ L := by exact_mod_cast hL
+  have hsq : tauB L n u ^ 2 ≤ (1 / 500) ^ 2 := by
+    rw [tauB_sq]
+    rw [div_le_iff₀ hn0]
+    have hn' : (1 / 500) ^ 2 * ((2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ))) ≤
+        (1 / 500) ^ 2 * (n : ℝ) :=
+      mul_le_mul_of_nonneg_left hnth (by norm_num)
+    have hlog : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ L))
+    have hc' : ((u + 4 + ceilLog2 (16 * L) : ℕ) : ℝ) ≤ (u : ℝ) + 4 + 16 * (L : ℝ) := by
+      push_cast
+      linarith
+    nlinarith [hn', hlog, hu3, hL2, hc',
+      mul_nonneg (show (0:ℝ) ≤ L by linarith) (show (0:ℝ) ≤ (u:ℝ) by linarith),
+      mul_nonneg (show (0:ℝ) ≤ L by linarith) hlog]
+  nlinarith [hsq, tauB_nonneg L n u]
+
+/-- The `(BND)` Bernstein exponent is at least `(u+8+ceil(log2(16L))) ln 2`
+at the `2^29` threshold. -/
+theorem BND_exponent_core {L n u : ℕ} (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ)) :
+    ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * Real.log 2 ≤
+      (n : ℝ) * tauB L n u ^ 2 /
+        (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * tauB L n u / 3) := by
+  have hL0 : (0 : ℝ) < L := by exact_mod_cast (by omega : 0 < L)
+  have hn0 : (0 : ℝ) < n := by
+    have h1 : (0 : ℝ) < (2 : ℝ) ^ 29 * (L : ℝ) := by positivity
+    have hu0 : (0 : ℝ) < u := by exact_mod_cast (by omega : 0 < u)
+    have hlog : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ L))
+    have h2 : (0 : ℝ) < (u : ℝ) + Real.log (L : ℝ) := by linarith
+    nlinarith [mul_pos h1 h2]
+  have htau := tauB_le hL hu hnth
+  have htau0 : 0 ≤ tauB L n u := tauB_nonneg L n u
+  have hc0 : (0 : ℝ) ≤ (ceilLog2 (16 * L) : ℕ) := Nat.cast_nonneg _
+  have hu0 : (0 : ℝ) ≤ u := Nat.cast_nonneg _
+  have hc : ((u + 4 + ceilLog2 (16 * L) : ℕ) : ℝ) = (u : ℝ) + 4 + (ceilLog2 (16 * L) : ℕ) := by
+    push_cast
+    ring
+  have hden : 2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * tauB L n u / 3 ≤
+      2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * (1 / 500) / 3 := by
+    have hcoef : (0 : ℝ) ≤ 2 * (2 * alpha5 ^ 2) / 3 := by positivity
+    have h : (2 * (2 * alpha5 ^ 2) / 3) * tauB L n u ≤ (2 * (2 * alpha5 ^ 2) / 3) * (1 / 500) :=
+      mul_le_mul_of_nonneg_left htau hcoef
+    have e1 : 2 * (2 * alpha5 ^ 2) * tauB L n u / 3 = (2 * (2 * alpha5 ^ 2) / 3) * tauB L n u := by
+      ring
+    have e2 : 2 * (2 * alpha5 ^ 2) * (1 / 500) / 3 = (2 * (2 * alpha5 ^ 2) / 3) * (1 / 500) := by
+      ring
+    rw [e1, e2]
+    linarith
+  have hmain : ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * Real.log 2 ≤
+      64 * ((u : ℝ) + 4 + (ceilLog2 (16 * L) : ℕ)) /
+        (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * (1 / 500) / 3) := by
+    have hlog2 : Real.log 2 ≤ 7 / 10 := by linarith [Real.log_two_lt_d9]
+    have h1 : ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * Real.log 2 ≤
+        ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * (7 / 10) :=
+      mul_le_mul_of_nonneg_left hlog2 (by linarith)
+    have h2 : ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * (7 / 10) ≤
+        64 * ((u : ℝ) + 4 + (ceilLog2 (16 * L) : ℕ)) /
+          (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * (1 / 500) / 3) := by
+      rw [le_div_iff₀ (by unfold alpha5; norm_num)]
+      have hDval : 2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * (1 / 500) / 3 ≤ 2.48 := by
+        unfold alpha5
+        norm_num
+      have h0 : (0 : ℝ) ≤ ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * (7 / 10) := by
+        have : (0 : ℝ) ≤ (u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ) := by linarith
+        nlinarith
+      nlinarith [hDval, h0, hu0, hc0]
+    linarith
+  have hsq : tauB L n u ^ 2 = 64 * ((u + 4 + ceilLog2 (16 * L) : ℕ) : ℝ) / (n : ℝ) :=
+    tauB_sq L n u
+  have hratio : (n : ℝ) * tauB L n u ^ 2 /
+        (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * tauB L n u / 3) =
+      64 * ((u : ℝ) + 4 + (ceilLog2 (16 * L) : ℕ)) /
+        (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * (tauB L n u) / 3) := by
+    rw [hsq, hc]
+    have hn' : (n : ℝ) ≠ 0 := ne_of_gt hn0
+    field_simp
+  rw [hratio]
+  calc ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * Real.log 2
+      ≤ 64 * ((u : ℝ) + 4 + (ceilLog2 (16 * L) : ℕ)) /
+          (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * (1 / 500) / 3) := hmain
+    _ ≤ 64 * ((u : ℝ) + 4 + (ceilLog2 (16 * L) : ℕ)) /
+          (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * tauB L n u / 3) := by
+        apply div_le_div_of_nonneg_left (by positivity) (by unfold alpha5; positivity) hden
+
+/-- Classical decidability of the `(BND)` conjunct. -/
+instance decidablePred_BNDconj {L n : ℕ} (u : ℕ) (hL : 0 < L) (g : DNARead L) :
+    DecidablePred (BNDconj (L := L) (n := n) u hL g) :=
+  fun _ => Classical.propDecidable _
+
+/-- Completeness concentration of the `(BND)` conjunct: at `n >= 2^29 L (u+ln L)`,
+all `16(L-1)` boundary coordinates are within `tau_B` of their population means
+with failure at most `2^{-(u+3)}`.  The hypothesis `hlag` is the cyclic lag
+identity connecting the candidate statistic to `expect_xi` (see
+`lagGenome_cyclic` and the note). -/
+theorem BNDconj_tail {L n u : ℕ} (S : DNAGenome) (hL : 0 < L) (hL2 : 2 ≤ L) (hn : 2 ≤ n)
+    (hu : 3 ≤ u)
+    (hnth : (2 : ℝ) ^ 29 * (L : ℝ) * ((u : ℝ) + Real.log (L : ℝ)) ≤ (n : ℝ))
+    (g : DNARead L)
+    (hlag : ∀ (s : Fin (L - 1)) (a b : DNA),
+      lagRead hL g (s.val + 1) b a = lagGenome S (L - (s.val + 1)) a b) :
+    eventProb (noisy5Law S L) n (fun r => ¬ BNDconj u hL g r) ≤ (1 / 2 : ℝ) ^ (u + 3) := by
+  classical
+  have hp : IsPmf (noisy5Law S L) := noisy5Law_isPmf S L
+  have hnpos : (0 : ℝ) < n := by
+    have h1 : (0 : ℝ) < (2 : ℝ) ^ 29 * (L : ℝ) := by positivity
+    have hu0 : (0 : ℝ) < u := by exact_mod_cast (by omega : 0 < u)
+    have hlog : 0 ≤ Real.log (L : ℝ) := Real.log_nonneg (by exact_mod_cast (by omega : 1 ≤ L))
+    have h2 : (0 : ℝ) < (u : ℝ) + Real.log (L : ℝ) := by linarith
+    nlinarith [mul_pos h1 h2]
+  have htau_pos : 0 < tauB L n u := by
+    unfold tauB
+    apply Real.sqrt_pos.mpr
+    apply div_pos _ hnpos
+    have : (0 : ℝ) < ((u + 4 + ceilLog2 (16 * L) : ℕ) : ℝ) := by positivity
+    positivity
+  have hL1 : ((L : ℝ) - 1) ≠ 0 := by
+    have : (1 : ℝ) < L := by exact_mod_cast (by omega : 1 < L)
+    linarith
+  have hcoord : ∀ q : Fin (L - 1) × DNA × DNA,
+      eventProb (noisy5Law S L) n
+        (fun r => tauB L n u <
+          |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|) ≤
+        (1 / 2 : ℝ) ^ (u + 7) / ((L : ℝ) - 1) := by
+    rintro ⟨s, a, b⟩
+    have hlag' := hlag s a b
+    have hmean : (∑ y : DNARead L, noisy5Law S L y * xi hL y s a b) =
+        lagGenome S (L - (s.val + 1)) a b := expect_xi S hL s a b
+    have hmean' : (∑ y : DNARead L, noisy5Law S L y *
+        (xi hL y s a b - lagGenome S (L - (s.val + 1)) a b)) = 0 := by
+      have e : (∑ y : DNARead L, noisy5Law S L y *
+          (xi hL y s a b - lagGenome S (L - (s.val + 1)) a b)) =
+          (∑ y : DNARead L, noisy5Law S L y * xi hL y s a b) -
+            lagGenome S (L - (s.val + 1)) a b * (∑ y : DNARead L, noisy5Law S L y) := by
+        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+        apply Finset.sum_congr rfl
+        intro y _
+        ring
+      rw [e, hmean, hp.2, mul_one, sub_self]
+    have hY : ∀ y : DNARead L,
+        |xi hL y s a b - lagGenome S (L - (s.val + 1)) a b| ≤ 2 * alpha5 ^ 2 := by
+      intro y
+      have h1 := xi_abs_le hL y s a b
+      have h2 : |lagGenome S (L - (s.val + 1)) a b| ≤ 1 := by
+        unfold lagGenome
+        have hlen : (0 : ℝ) < S.len := by exact_mod_cast S.len_pos
+        rw [abs_of_nonneg (by positivity : (0:ℝ) ≤ _), div_le_one hlen]
+        simpa using Finset.card_filter_le (s := (Finset.univ : Finset (Fin S.len)))
+          (fun i => S.sym i = a ∧ S.sym (cycIdx S.len S.len_pos (i.val + (L - (s.val + 1)))) = b)
+      have h3 : (1 : ℝ) ≤ alpha5 ^ 2 := by unfold alpha5; norm_num
+      rw [abs_le] at h1 h2 ⊢
+      constructor <;> linarith [h1.1, h1.2, h2.1, h2.2, h3]
+    have hvar := xi_centered_second_moment S hL s a b
+    have hM : (0 : ℝ) < 2 * alpha5 ^ 2 := by unfold alpha5; positivity
+    have hbern := AssemblyP1.Noisy5BLTail.bernstein_two_sided (noisy5Law S L)
+      (fun y : DNARead L => xi hL y s a b - lagGenome S (L - (s.val + 1)) a b) hp hmean'
+      (2 * alpha5 ^ 2) (alpha5 ^ 4) hM hY hvar n (tauB L n u) htau_pos
+    have hmono : eventProb (noisy5Law S L) n
+        (fun r => tauB L n u <
+          |xibar hL r s a b - lagRead hL g (s.val + 1) b a|) ≤
+        eventProb (noisy5Law S L) n
+          (fun r => (n : ℝ) * tauB L n u ≤
+            |∑ i : Fin n, (xi hL (r i) s a b - lagGenome S (L - (s.val + 1)) a b)|) := by
+      apply AssemblyP1.DirectSpectrumRecovery.eventProb_mono _ hp n
+      intro r hr
+      have hxib : xibar hL r s a b = (1 / (n : ℝ)) * ∑ i : Fin n, xi hL (r i) s a b := rfl
+      have h1 : xibar hL r s a b - lagRead hL g (s.val + 1) b a =
+          (1 / (n : ℝ)) *
+            ∑ i : Fin n, (xi hL (r i) s a b - lagGenome S (L - (s.val + 1)) a b) := by
+        rw [hlag', hxib, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
+        rw [mul_sub, ← mul_assoc, mul_comm (1 / (n : ℝ)) (n : ℝ),
+          mul_one_div_cancel (ne_of_gt hnpos), one_mul]
+      rw [h1] at hr
+      have hn1 : (0 : ℝ) < n := hnpos
+      have h2 : (n : ℝ) * |(1 / (n : ℝ)) *
+          ∑ i : Fin n, (xi hL (r i) s a b - lagGenome S (L - (s.val + 1)) a b)| =
+          |∑ i : Fin n, (xi hL (r i) s a b - lagGenome S (L - (s.val + 1)) a b)| := by
+        rw [abs_mul, abs_of_pos (show (0 : ℝ) < 1 / (n : ℝ) by positivity)]
+        field_simp
+      have h3 := mul_lt_mul_of_pos_left hr hn1
+      rw [h2] at h3
+      exact le_of_lt h3
+    refine hmono.trans (hbern.trans ?_)
+    have hcore := BND_exponent_core hL2 hu hnth
+    have h2eq : 2 * Real.exp (-(((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * Real.log 2)) =
+        (1 / 2 : ℝ) ^ (u + 7) * (1 / 2 : ℝ) ^ (ceilLog2 (16 * L)) := by
+      rw [show ((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) =
+          (((u + 8 + ceilLog2 (16 * L) : ℕ)) : ℝ) by push_cast; ring]
+      rw [show Real.exp (-((((u + 8 + ceilLog2 (16 * L) : ℕ)) : ℝ) * Real.log 2)) =
+          (1 / 2 : ℝ) ^ (u + 8 + ceilLog2 (16 * L)) from (half_pow_eq_exp _).symm]
+      rw [show u + 8 + ceilLog2 (16 * L) = (u + 7) + ceilLog2 (16 * L) + 1 by omega]
+      rw [pow_add, pow_add, pow_one]
+      ring
+    have h2le : (1 / 2 : ℝ) ^ (ceilLog2 (16 * L)) ≤ 1 / ((L : ℝ) - 1) := by
+      have hL1pos : (0 : ℝ) < (L : ℝ) - 1 := by
+        have : (1 : ℝ) < L := by exact_mod_cast (by omega : 1 < L)
+        linarith
+      have hLc : (L : ℝ) ≤ (2 : ℝ) ^ (ceilLog2 (16 * L)) := by
+        have h := Nat.le_pow_clog (by norm_num : 1 < 2) (16 * L)
+        have h' : L ≤ 2 ^ ceilLog2 (16 * L) :=
+          le_trans (Nat.le_mul_of_pos_left L (by norm_num : 0 < 16)) h
+        exact_mod_cast h'
+      have hinv : (1 / 2 : ℝ) ^ (ceilLog2 (16 * L)) =
+          (((2 : ℝ) ^ (ceilLog2 (16 * L)))⁻¹) := by
+        rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, inv_pow]
+      rw [hinv, show (1 : ℝ) / ((L : ℝ) - 1) = ((L : ℝ) - 1)⁻¹ by ring]
+      rw [inv_le_inv₀ (by positivity) hL1pos]
+      linarith
+    calc 2 * Real.exp (-↑n * tauB L n u ^ 2 /
+          (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * tauB L n u / 3))
+        ≤ 2 * Real.exp (-(((u : ℝ) + 8 + (ceilLog2 (16 * L) : ℕ)) * Real.log 2)) := by
+          apply mul_le_mul_of_nonneg_left _ (by norm_num)
+          apply Real.exp_le_exp.mpr
+          rw [show -↑n * tauB L n u ^ 2 /
+              (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * tauB L n u / 3) =
+              -(↑n * tauB L n u ^ 2 /
+                (2 * alpha5 ^ 4 + 2 * (2 * alpha5 ^ 2) * tauB L n u / 3)) by ring]
+          rw [neg_le_neg_iff]
+          exact hcore
+      _ = (1 / 2 : ℝ) ^ (u + 7) * (1 / 2 : ℝ) ^ (ceilLog2 (16 * L)) := h2eq
+      _ ≤ (1 / 2 : ℝ) ^ (u + 7) * (1 / ((L : ℝ) - 1)) :=
+          mul_le_mul_of_nonneg_left h2le (by positivity)
+      _ = (1 / 2 : ℝ) ^ (u + 7) / ((L : ℝ) - 1) := by ring
+
+  have hunion : eventProb (noisy5Law S L) n (fun r => ¬ BNDconj u hL g r) ≤
+      ∑ q : Fin (L - 1) × DNA × DNA, eventProb (noisy5Law S L) n
+        (fun r => tauB L n u <
+          |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|) := by
+    unfold eventProb
+    calc (∑ r : Fin n → DNARead L,
+          (if ¬ BNDconj u hL g r then tupleLikelihood (noisy5Law S L) n r else 0))
+        ≤ ∑ r : Fin n → DNARead L, ∑ q : Fin (L - 1) × DNA × DNA,
+            (if tauB L n u <
+              |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+              then tupleLikelihood (noisy5Law S L) n r else 0) := by
+          apply Finset.sum_le_sum
+          intro r _
+          by_cases h : ¬ BNDconj u hL g r
+          · rw [ite_eq_left h]
+            have hex : ∃ q : Fin (L - 1) × DNA × DNA, tauB L n u <
+                |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1| := by
+              unfold BNDconj at h
+              push Not at h
+              obtain ⟨s, a, b, hq⟩ := h
+              exact ⟨(s, a, b), hq⟩
+            obtain ⟨q0, hq0⟩ := hex
+            have hle : (1 : ℝ) ≤ ∑ q : Fin (L - 1) × DNA × DNA,
+                (if tauB L n u <
+                  |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+                  then (1 : ℝ) else 0) := by
+              have h1 : (if tauB L n u <
+                  |xibar hL r q0.1 q0.2.1 q0.2.2 - lagRead hL g (q0.1.val + 1) q0.2.2 q0.2.1|
+                  then (1 : ℝ) else 0) = 1 := by
+                rw [ite_eq_left hq0]
+              have h2 := Finset.single_le_sum
+                (f := fun q : Fin (L - 1) × DNA × DNA =>
+                  (if tauB L n u <
+                    |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+                    then (1 : ℝ) else 0))
+                (fun q _ => by positivity) (Finset.mem_univ q0)
+              rwa [h1] at h2
+            have hterm : ∀ q : Fin (L - 1) × DNA × DNA,
+                (if tauB L n u <
+                  |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+                  then tupleLikelihood (noisy5Law S L) n r else 0) =
+                tupleLikelihood (noisy5Law S L) n r *
+                  (if tauB L n u <
+                    |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+                    then (1 : ℝ) else 0) := by
+              intro q
+              by_cases hq : tauB L n u <
+                  |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+              · rw [ite_eq_left hq, ite_eq_left hq, mul_one]
+              · rw [ite_eq_right hq, ite_eq_right hq, mul_zero]
+            simp_rw [hterm, ← Finset.mul_sum]
+            have hnk := tupleLikelihood_nonneg (noisy5Law S L) n r hp.1
+            nlinarith
+          · rw [ite_eq_right h]
+            apply Finset.sum_nonneg
+            intro q _
+            by_cases hq : tauB L n u <
+                |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+            · rw [ite_eq_left hq]
+              exact tupleLikelihood_nonneg (noisy5Law S L) n r hp.1
+            · rw [ite_eq_right hq]
+      _ = ∑ q : Fin (L - 1) × DNA × DNA, ∑ r : Fin n → DNARead L,
+            (if tauB L n u <
+              |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|
+              then tupleLikelihood (noisy5Law S L) n r else 0) := Finset.sum_comm
+  refine hunion.trans ?_
+  calc (∑ q : Fin (L - 1) × DNA × DNA, eventProb (noisy5Law S L) n
+        (fun r => tauB L n u <
+          |xibar hL r q.1 q.2.1 q.2.2 - lagRead hL g (q.1.val + 1) q.2.2 q.2.1|))
+      ≤ ∑ _q : Fin (L - 1) × DNA × DNA, (1 / 2 : ℝ) ^ (u + 7) / ((L : ℝ) - 1) :=
+        Finset.sum_le_sum (fun q _ => hcoord q)
+    _ = ((Fintype.card (Fin (L - 1) × DNA × DNA) : ℕ) : ℝ) *
+          ((1 / 2 : ℝ) ^ (u + 7) / ((L : ℝ) - 1)) := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    _ = (16 * ((L : ℝ) - 1)) * ((1 / 2 : ℝ) ^ (u + 7) / ((L : ℝ) - 1)) := by
+        have hcard : ((Fintype.card (Fin (L - 1) × DNA × DNA) : ℕ) : ℝ) = 16 * ((L : ℝ) - 1) := by
+          rw [Fintype.card_prod, Fintype.card_prod, Fintype.card_fin,
+            show Fintype.card DNA = 4 from by decide]
+          push_cast
+          rw [Nat.cast_sub (by omega : 1 ≤ L)]
+          ring
+        rw [hcard]
+    _ = 16 * (1 / 2 : ℝ) ^ (u + 7) := by
+        field_simp
+    _ = (1 / 2 : ℝ) ^ (u + 3) := by
+        rw [show u + 7 = (u + 3) + 4 by omega, pow_add]
+        norm_num
+        ring
+
 end
 
 end AssemblyP1.Noisy5BLGuardConc
