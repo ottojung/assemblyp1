@@ -21,6 +21,7 @@ import AssemblyP1.Noisy5Reversal
 import AssemblyP1.Noisy5BLGuardCore
 import AssemblyP1.Noisy5BLGuardRandom
 import AssemblyP1.Noisy5BLGuardRandomRepair
+import AssemblyP1.Noisy5BLGuardPsi
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1701,3 +1702,74 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRandomRepair.PsiU_eq_true
 #print axioms AssemblyP1.Noisy5BLGuardRandomRepair.PsiU_sound
 #print axioms AssemblyP1.Noisy5BLGuardRandomRepair.PsiU_accept
+#print axioms AssemblyP1.Noisy5BLGuardPsi.ceilLog2
+#print axioms AssemblyP1.Noisy5BLGuardPsi.gate
+#print axioms AssemblyP1.Noisy5BLGuardPsi.gate_eq_true_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.gate_eq_false_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.primitiveOk
+#print axioms AssemblyP1.Noisy5BLGuardPsi.primitiveOk_eq_true_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.primitiveOk_eq_false_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Vhat
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Varhat
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Ustat_eq_sum_Vhat
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Vhat_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Va
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Va_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauV
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauV_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauV_sq
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Vconj
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauUM
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauUM_sq
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauUM_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardPsi.UMconj
+#print axioms AssemblyP1.Noisy5BLGuardPsi.xi
+#print axioms AssemblyP1.Noisy5BLGuardPsi.xibar
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauB
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauB_sq
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauB_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardPsi.BNDconj
+#print axioms AssemblyP1.Noisy5BLGuardPsi.GQ
+#print axioms AssemblyP1.Noisy5BLGuardPsi.qStart
+#print axioms AssemblyP1.Noisy5BLGuardPsi.qStop
+#print axioms AssemblyP1.Noisy5BLGuardPsi.qGroup
+#print axioms AssemblyP1.Noisy5BLGuardPsi.groupXbar
+#print axioms AssemblyP1.Noisy5BLGuardPsi.groupQhat
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Qhat
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauQ
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauQ_sq
+#print axioms AssemblyP1.Noisy5BLGuardPsi.tauQ_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Qconj
+#print axioms AssemblyP1.Noisy5BLGuardPsi.GQ_odd
+#print axioms AssemblyP1.Noisy5BLGuardPsi.otherConj
+#print axioms AssemblyP1.Noisy5BLGuardPsi.OtherFull
+#print axioms AssemblyP1.Noisy5BLGuardPsi.decidablePred_otherConj
+#print axioms AssemblyP1.Noisy5BLGuardPsi.decidablePred_otherFull
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc_eq_true
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc_reject_of_gate
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc_reject_of_not_primitive
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc_sound
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc_accept
+#print axioms AssemblyP1.Noisy5BLGuardPsi.Udecide_accept_strong
+#print axioms AssemblyP1.Noisy5BLGuardPsi.abs_sub_le_two
+#print axioms AssemblyP1.Noisy5BLGuardPsi.UM_gap_le
+#print axioms AssemblyP1.Noisy5BLGuardPsi.BND_gap_le
+#print axioms AssemblyP1.Noisy5BLGuardPsi.len_gt_of_ne
+#print axioms AssemblyP1.Noisy5BLGuardPsi.not_Vconj_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.not_UMconj_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.not_BNDconj_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.not_Qconj_iff
+#print axioms AssemblyP1.Noisy5BLGuardPsi.GQ_pos
+#print axioms AssemblyP1.Noisy5BLGuardPsi.GQ_half_succ
+#print axioms AssemblyP1.Noisy5BLGuardPsi.BND_contra
+#print axioms AssemblyP1.Noisy5BLGuardPsi.UM_contra
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiU_accept_strong
+#print axioms AssemblyP1.Noisy5BLGuardPsi.eventProb_OtherFull_eq
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc_accept_of_other
+#print axioms AssemblyP1.Noisy5BLGuardPsi.PsiUc_accept_strong
+#print axioms AssemblyP1.Noisy5BLGuardPsi.avg_Xbar_div
+#print axioms AssemblyP1.Noisy5BLGuardPsi.avg_Vhat
+#print axioms AssemblyP1.Noisy5BLGuardPsi.expect_xi
+#print axioms AssemblyP1.Noisy5BLGuardPsi.sum_Va
+#print axioms AssemblyP1.Noisy5BLGuardPsi.sum_Va_eq_Theta

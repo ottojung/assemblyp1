@@ -666,6 +666,46 @@ branches, `R0`/`N_rem` by any method, and `X9'` on `R1reg \ W_R1`
 (O3 proper). No leaf changes status. **O3 stays OPEN**; the exact
 remaining set is in the fast note §0.4.
 
+**Progress, not a closure (2026-12-13, R1 pass audit packet).**
+The note [x10-r1-pass-506.md](x10-r1-pass-506.md) was independently
+audited in [x10-r1-pass-audit-506.md](x10-r1-pass-audit-506.md) (mixed
+outcome; exact verifier
+[verify_506_x10_r1_pass_audit.py](verify_506_x10_r1_pass_audit.py), 46
+checks). Confirmed for the `h = L` word family `R1` (disjoint from
+`R1reg` above): Lemma KLREF' gives the exact orthogonal
+`Var_0(B_S) = (9v+(3+2r+m)v^2+kv^3)/L` for `x != a` (automatic on
+`R1`), with uniform bound `< 2^18/L` (the audited bound was
+`2^21/L`), and Theorem LOC' sharpens Theorem LOC's first-stage read
+budget to `n1 <= 2^-20 L ln L`; Lemma THIN gives the exact
+token-thinning variance `(1-p)S_J/(p n |J|^2)`. The audit found that
+Theorem PSK's Gaussian tail comparison is not proved (exact
+counterexample: `Bin(1,1/100)` at five standard deviations has tail
+`1/100 > Phi(-5)`), so the claimed obstruction of the token-thinning
+family is not established; the `2^58` sentence also needs
+`ln(C C_W/b) <= 117`. No leaf changes status. **O3 stays OPEN**; the
+remaining set is the fast note §0.4.
+
+**Repair, not a closure (2026-12-13, PSK restatement packet).**
+Theorem PSK of [x10-r1-pass-506.md](x10-r1-pass-506.md) §4.3 is
+restated as PSK* there (audit repair record §11 in
+[x10-r1-pass-audit-506.md](x10-r1-pass-audit-506.md); exact verifier
+[verify_506_x10_r1_psk_fix.py](verify_506_x10_r1_psk_fix.py), 231
+checks). The original Gaussian-tail proof is withdrawn (audit
+counterexample `Bin(1,1/100)` at five sigma). PSK* proves the
+Horvitz-Thompson token-thinning obstruction on the explicit
+sub-range `n >= 22224 L b^2`, `p n b_min L >= 216000*10^4`
+(single-pair conditional Berry-Esseen argument; pair failure
+probability `2603227/12000000 > 1/8`): success `>= 7/8` within work
+`C_W n L` forces `n >= b L^2/(11354204160000 C_W) - b L/52565760`,
+excluding `(P-complete)` with `N_A <= C N*` for
+`L >= 2^64 C C_W/b` with `ln(C C_W/b) <= 60`, with `N_A` in that
+sub-range and stage 2 confined to the selected class; the
+old `2^58` and unscaled `L >= 2^64` sentences are withdrawn. The
+complementary regimes (small `n`, tiny revealed mean, non-HT
+unbiased members, tie-favourable selection) are open, Lemma THIN
+remains exact for the family, and `ASM-COND` stays conditional.
+No leaf changes status. **O3 stays OPEN**.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
@@ -1126,6 +1166,46 @@ marginals, or a likelihood-ratio test against a best competitor of
 another length) with an `O(nL)` implementation, an `O(mL)` decision for
 `Phi_L`, `U < L`/`B = L` slice completeness, KEY-L positivity at
 `|g| > L`, the general Chernoff conversion, and `X5(5)`/uniform `(US)`.
+O7 remains **OPEN**; E27 keeps its label.
+
+**Lag-aggregated marginals: exact blindness below span `L`, top-lag
+separation, order-3 obstruction; audited (2026-12-13, not merged).** The
+note [psound-lag-506.md](psound-lag-506.md) (verifier
+`verify_506_psound_lag.py`, 27174 exact checks) was independently audited
+in [psound-lag-audit-506.md](psound-lag-audit-506.md) with independent
+exact verifier `verify_506_psound_lag_audit.py` (19082 exact checks, no
+shared code): **PASS with repairs R-L1..R-L4** (Corollary Blind restated
+in terms of span, not coordinate count; the `s^2` lower bound added to
+Lemma Lag1; the §5.2 proof sentence replaced by the acceptance-event
+argument; verdict item 3 relabelled as a sub-requirement). What is now
+proved: (i) `Psi_lag` (all 16 pair cells at each lag of a finite set `K`,
+studentised, header `L <= m <= U`) is complete for every truth with
+`h <= U` (Theorem Lag-a), sound under an explicit noncentrality condition
+(Theorem Lag-b), and worst-case `O(nL)` for `|K| = O(1)`; (ii)
+`D_k(g_L) = 2 D_k(S_L)` for every `1 <= k <= L-1` and
+`|g_L| = 2|S_L|`, so every read marginal of span `<= L-1` is identical
+under `S_L` and `g_L` at any `n`, and the minimal span is exactly `L`
+(Lemma Blind; the minimal coordinate count is `2`, so "order" must be
+read as span); (iii) the top lag `k = L-1`, cell `CC`, has exact
+`q_S = (L+118)/(3600(L+6))`, `q_g = (L+1686)/(3600(L+6))`, gap
+`98/(225(L+6))`, and the family is rejected at `n >= 2^43 N*`, and at
+`2^60 N*` together with completeness for `S_L` (Theorem TopLag); the
+audited `L = 10` pair is rejected for every `n >= 1` (Theorem
+AuditedPair); (iv) uniform `(P-sound)` of any lag-pair check is
+**OBSTRUCTED**, both over all wrong candidates (cross-length `AACACC` vs
+`AACAACCACACC` at `L = 4`) and over class candidates only (same-length
+both-in-class `AACACC` vs `AACCAC` at `L = 4,5`), by pairs with identical
+lag-pair marginals at every lag and first differing marginal at order 3.
+This **corrects** the earlier heuristic remark in this leaf and in
+psound-wide §4.3 that the lag-`(L-1)` marginal has per-read variance
+`O(1/L)`: the per-read variable is a single indicator, so its variance is
+`Theta(1)` (exact `q(1-q) -> 3599/12960000`), and separation comes from
+the header `m <= U`, not from within-read averaging. This is not a
+benchmark lower bound and does not rule out triple or higher marginals.
+What remains open: uniform `C·N*` noncentrality of a complete `O(nL)`
+beyond-width-9 check (triple marginals are the first untested order), the
+general `delta` conversion, `O(mL)` for `Phi_L`, `U < L`/`B = L`
+completeness, KEY-L positivity at `|g| > L`, and `X5(5)`/uniform `(US)`.
 O7 remains **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
