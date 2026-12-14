@@ -1,7 +1,8 @@
 # Triple-marginal self-checks at 5% noise: exact top-triple separation of the two-run family, an explicit sound class, and an order-4 obstruction pair (#506, milestone 2, leaf O7)
 
-Status: **research note, no Lean, no milestone completion, not yet
-audited**. Session 50, 2026-12-14, branch
+Status: **research note, no Lean, no milestone completion, independently
+audited in [psound-triple-audit-506.md](psound-triple-audit-506.md) (PASS
+with repairs R1-R7 applied)**. Session 50, 2026-12-14, branch
 `research/506-s50-psound7-20261214`, based on `origin/optimal-noisy` at
 `721dd505` (merge 159). It continues leaf O7 of
 [m2-gap-map-506.md](m2-gap-map-506.md) §O7 after
@@ -101,7 +102,7 @@ eigenvalues `1` and `14/15`), so `q_W = q_{W'}` on every coordinate set iff
 |---|---|---|
 | (Z1) | for iid `[0,1]` variables `X_i` with mean `q` and variance `sigma^2`, empirical mean `qhat` and variance `s^2`, and `z = ln(4M/eps)`: with probability `>= 1 - eps`, `sigma^2/4 - 4z/n <= s^2 <= 2 sigma^2 + 2z/n` and `|qhat - q| <= sqrt(2 sigma^2 z/n) + (2/3) z/n` | [psound-nonspread-506.md](psound-nonspread-506.md) §2.3 (Lemma Z1), audited in [psound-nonspread-audit-506.md](psound-nonspread-audit-506.md) |
 | (U-disp) | at `n >= C_0 N*` with `C_0 = 2^60` and `U >= L`, the dispatch ceiling `U` satisfies `B <= U` | ibid. §1.2 via [composition3-promise-506.md](composition3-promise-506.md) §X1' (audited) |
-| (X5-2) | `N*(B,L,2^-u) >= B^4 u/(52500 L)` for `B > L` | [composition3-promise-506.md](composition3-promise-506.md) §X5 item 2 (audited) |
+| (X5-2) | `N*(B,L,2^-u) >= B^4 u/(52500 L)` for `B > L` (`c_B = 1/52500`) | [composition3-promise-506.md](composition3-promise-506.md) §X5 item 2 (audited); the explicit `c_B` is the sample constant of [composition3-audit-506.md](composition3-audit-506.md) §2.2 |
 | (X5-3) | `N*(L,L,delta) >= 10^{-8} L (t + ln L)` | ibid. §X5 item 3 (audited) |
 | (Fam) | for every `L >= 10`, `S_L = A^(L+5) C` and `g_L = A^(L+12) C A^(L-2) C` are primitive and both in `C_506(L)`, and `S_L` is non-spread | [psound-wide-506.md](psound-wide-506.md) Proposition 4.1, audited PASS in [psound-wide-audit-506.md](psound-wide-audit-506.md) |
 
@@ -140,8 +141,16 @@ the within-read triple count at `J` averaged over all positions. Over the
 ```
 qhat(J,x) = (1/n) sum_i X_i(J,x),     s^2(J,x) = (1/n) sum_i (X_i - qhat)^2,
 tau(J,x)  = sqrt( 24 (s^2 + 2 z/n) z/n ) + 3 z/n,
-q_g(J,x)  = (1/m) * # { i in Z_m : g_i = x_0, g_{i+a} = x_1, g_{i+b} = x_2 }.
+q_g(J,x)  = sum_{x'} (prod_{j in J} K(x'_j, x_j)) p_g(J,x'),
+            p_g(J,x') = (1/m) * # { i in Z_m : g_{i+j} = x'_j for every j in J }.
 ```
+
+`q_g` is the candidate's *noisy* triple marginal, i.e. the same channel `K`
+applied to its clean marginal (as in §1.1); with the clean marginal instead,
+`q_g = p_S` but `E qhat = q_S != p_S`, and the completeness theorem below is
+false (family of §3, `L = 10`, cell `(C,A,C)`: `q_S = 181/86400`,
+`p_S = 0`). The checks below use `T` nonempty, hence `L >= 3`; for `T` empty
+the check is the bare header test and `z` is not defined.
 
 Then
 
@@ -179,7 +188,7 @@ Apply (Z1) at `b = 1` to the `M` coordinates and take the union bound with
 `4 M e^{-z} = eps`. `[]`
 
 **Theorem Tri-a (completeness; PROVED here from Lemma Tri1).** *Let
-`L >= 2`, `B >= L`, `S in C_506` with `h <= B`, `u >= 3`. If `h <= U`,
+`L >= 3`, `B >= L`, `S in C_506` with `h <= B`, `u >= 3`. If `h <= U`,
 then for every `n >= 1` and every `g in [S]`,*
 
 ```
@@ -196,7 +205,7 @@ holds because `m = h <= U`. `[]`
 
 ### 2.3 Soundness under noncentrality (Theorem Tri-b)
 
-**Theorem Tri-b (PROVED here from Lemma Tri1).** *Let `L >= 2`, `u >= 3`.
+**Theorem Tri-b (PROVED here from Lemma Tri1).** *Let `L >= 3`, `u >= 3`.
 For every truth `S`, every candidate `g` with `m <= U` and every
 coordinate `(J,x)` with*
 
@@ -230,8 +239,8 @@ gap makes acceptance impossible on the event. `[]`
 
 ### 2.4 The explicit class and B-scaled separation (Theorem Tri-c)
 
-**Theorem Tri-c (PROVED here from Theorem Tri-b).** *Let `L >= 2`,
-`m >= L`, `u >= 3`, and suppose that at one triple coordinate*
+**Theorem Tri-c (PROVED here from Theorem Tri-b).** *Let `L >= 3`,
+`m >= L`, `u >= 3`, and suppose that at one triple coordinate `J in T`*
 `q := q_S(J,x) <= Q` *and* `beta := |q_S(J,x) - q_g(J,x)| >= b`. *Then for
 every*
 
@@ -244,12 +253,15 @@ rejects outright, so the header needs no separate case).*
 
 *Proof.* `sigma^2 <= q_S <= Q`. Each of the two terms of Theorem Tri-b is
 at most `b/2`: `(21/2) sqrt(Q z/n) <= b/2` iff `n >= 441 Q z/b^2`, and
-`(27/2) z/n <= b/2` iff `n >= 27 z/b`. `[]`
+`(27/2) z/n <= b/2` iff `n >= 27 z/b`. At equality the first term is in
+fact `< b/2`: `sigma^2 <= q(1-q) <= Q(1-Q) < Q` for `Q < 1`, and
+`sigma^2 <= 1/4 < Q = 1` for `Q = 1`, so the strict hypothesis of
+Theorem Tri-b holds. `[]`
 
 **Corollary TriClass (PROVED here; the B-scaled separation).** *Let
-`Q_0 = 1/400`, `b_0 = 931/4500`, and suppose a pair `(S,g)` with
-`S in C_506`, `L <= m`, has a triple coordinate with `q_S <= Q_0` and
-`|q_S - q_g| >= b_0/L`. Then, for every `u >= 3`,*
+`Q_0 = 1/400`, `b_0 = 931/4500`, `|T| = 1`, and suppose a pair `(S,g)` with
+`S in C_506`, `|S| <= B`, `L <= m`, has a triple coordinate `J in T` with
+`q_S <= Q_0` and `|q_S - q_g| >= b_0/L`. Then, for every `u >= 3`,*
 
 * *if `B > L`: `Pr_S[ Psi_tri accepts g ] <= 2^-u` for every
   `n >= 2^23 N*(B,L,2^-u)`;*
@@ -259,14 +271,22 @@ at most `b/2`: `(21/2) sqrt(Q z/n) <= b/2` iff `n >= 441 Q z/b^2`, and
 (VERIFIED FINITE). Then `z <= (13/5)u` for `u >= 3` (as
 `z = (8 + u) ln 2` for `|T| = 1`, `ln 2 <= 7/10`, and `5.6 <= 1.9 u`), so
 Theorem Tri-c gives rejection at
-`n_0 <= mx L (13/5) u`.
+`n_0 <= L z max(441 Q_0 L/b_0^2, 27/b_0)`
+(the first term carries `L^2`, not `L`).
 
 If `B > L`, (X5-2) gives `N* >= B^4 u/(52500 L) >= L^3 u/52500`, hence
-`n_0 / N* <= mx (13/5) u L * 52500/(L^3 u) = mx (13/5) 52500/L^2
-<= mx * 34125 <= 2^23` for `L >= 2` (VERIFIED FINITE).
+`n_0 / N* <= (13/5) 52500 max(441 Q_0 L/b_0^2, 27/b_0)/L^2
+<= 2^23` for every `L >= 2`: the ratio is decreasing in `L` and at `L = 2`
+it is `33169500000/7448 < 2^23` (VERIFIED FINITE).
 
-If `B = L`, then `h = m = L`, (X5-3) gives `N* >= 10^{-8} L u`, hence
-`n_0 / N* <= mx (13/5) 10^8 <= 2^35` (VERIFIED FINITE). `[]`
+If `B = L`, no `N*` bound is needed. If `U < L` then `Psi_tri` rejects
+every candidate by its header. If `U >= L` then `G' L^4 u <= n L`, i.e.
+`n >= G' L^3 u`, and
+`n_0 <= (13/5) u max(441 Q_0 L^2/b_0^2, 27 L/b_0) <= (3393/10) L^2 u
+<= G' L^3 u` (VERIFIED FINITE), so Theorem Tri-c rejects. Hence the claim
+holds for every `n >= 1`, in particular at `2^35 N*`. (The earlier
+`h = m = L` is wrong: `B = L` forces only `h = L`; the candidate length
+`m` is not bounded by `B`.) `[]`
 
 The class is explicit: it is the set of pairs whose separating triple cell
 is rare (`q_S <= 1/400`) and whose normalised gap is at least
@@ -335,7 +355,7 @@ The noisy values follow from `K(C,C) = 19/20`, `K(A,A) = 19/20` and
 `(L+3, 2, 1)` replaced by `(2L+7, 4, 2)` over `2(L+6)`, giving
 `q_g - q_S = 931/(2250(L+6))`. The two bounds are rational inequalities
 valid for every `L >= 10`: `q_S` is decreasing because
-`q_S(L) - q_S(L+1)` has numerator `330L + 6328 > 0`, so
+`q_S(L) - q_S(L+1)` has numerator `6328 > 0`, so
 `q_S <= q_S(10) = 181/86400`; and
 `931/(2250(L+6)) >= 931/(4500L)` is `2L >= L+6`, i.e. `L >= 6`. Both are
 checked exactly for `L = 10..200`. `[]`
@@ -356,8 +376,9 @@ finite arithmetic VERIFIED FINITE).** *Let `L >= 10`, `u >= 3`,
 `m > U` the check rejects by its header. Otherwise Theorem Tri-c applies
 as soon as `n >= n_0 = max(441 q z/gap^2, 27 z/gap)`. Lemma TriCell gives
 `441 q/gap^2 <= 24 L^2` and `27/gap <= 131 L`, hence `n_0 <= 24 L^2 z`
-for `L >= 10` (as `24 L^2 >= 131 L`), and `z <= (13/5)u`, so
-`n_0 <= (312/5) L^2 u`. By (X5-2) with `B = 2L+12 > L`,
+for `L >= 10` (as `24 L^2 >= 131 L`; `441 q/(gap^2 L^2)` is decreasing in
+`L` and `27/gap = (60750/931)(L+6) <= 131 L` for `L >= 6`), and
+`z <= (13/5)u`, so `n_0 <= (312/5) L^2 u`. By (X5-2) with `B = 2L+12 > L`,
 `N* >= 16 L^3 u/52500`, so
 `2^15 N* >= 2^15 * 16 L^3 u/52500 = (524288/52500) L^3 u
 >= (312/5) L^2 u` for `L >= 10` (VERIFIED FINITE: `(524288/52500) L >=
@@ -377,7 +398,7 @@ triples changes the constants (`M` and `z`) but not the argument.
 ## 4. The order-3 pairs are separated
 
 **Theorem TriPairs (PROVED here modulo exact finite values; VERIFIED
-FINITE).** *Let `T` contain `(0,1,3)`, `u = 3`, and let `(L,S,g)` be one of
+FINITE).** *Let `T = {(0,1,3)}`, `u = 3`, and let `(L,S,g)` be one of
 the four pairs of [psound-lag-506.md](psound-lag-506.md) §5.1:
 `(4, AACACC, AACAACCACACC)`, `(5, AACACC, AACACCAACCAC)` (cross-length) and
 `(4 or 5, AACACC, AACCAC)` (both in `C_506(L)`, same length). Then the
@@ -517,9 +538,11 @@ here; it remains **OPEN** as recorded in [psound-wide-506.md](psound-wide-506.md
 * **[F]** The census table of §5.3 (`L = 3..6` by default; `L = 7, 8` with
   `--extended`, several minutes) and the pair cross-length column of
   §6.
-* **[H]** Theorem Tri-c/Corollary TriClass constants: `mx = 27/b_0`,
-  `mx*34125 <= 2^23`, `mx*(13/5)*10^8 <= 2^35`, and the family's cell
-  condition `q_S <= Q_0`, gap `>= b_0/L`.
+* **[H]** Theorem Tri-c/Corollary TriClass constants: `mx = 27/b_0`, the
+  corrected `B > L` ratio
+  `(13/5) 52500 max(441 Q_0 L/b_0^2, 27/b_0)/L^2 <= 2^23`, the header
+  implication for `B = L` (`U >= L` gives `n >= G' L^3 u >= n_0`), and the
+  family's cell condition `q_S <= Q_0`, gap `>= b_0/L`.
 
 The computations are evidence for the finite instances listed (and, for
 the concrete words, exhaustive decisions); the all-parameter statements

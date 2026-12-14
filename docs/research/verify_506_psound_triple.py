@@ -381,8 +381,12 @@ def block_H():
     b0 = Fraction(931, 4500)
     mx = max(441 * Q0 / b0 ** 2, 27 / b0)
     ok(mx == 27 / b0, "max is 27/b0")
-    ok(mx * 34125 <= 2 ** 23, "C = 2^23 for B > L")
-    ok(mx * Fraction(26, 10) * 10 ** 8 <= 2 ** 35, "C = 2^35 for B = L")
+    ok(all(Fraction(13, 5) * 52500 * max(441 * Q0 * L * L / b0 ** 2,
+                                        27 * L / b0) / L ** 3 <= 2 ** 23
+           for L in range(2, 201)), "C = 2^23 for B > L (corrected ratio)")
+    ok(all(2 ** 23 * L ** 3 >= Fraction(13, 5) * max(441 * Q0 * L * L / b0 ** 2,
+                                                   27 * L / b0)
+           for L in range(2, 201)), "B = L by the header (U >= L implies n >= n0)")
     # the family satisfies the class cell condition for every L >= 10
     for L in range(10, 201):
         qS = Fraction(57 * L + 6670, 216000 * (L + 6))
