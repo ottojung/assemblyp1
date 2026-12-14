@@ -107,7 +107,7 @@ The only statements that `W33` makes false are the two residual sentences repair
 
 ## 6. The `L = 435` `A_dag` computation
 
-I regenerate the lexicographically least binary de Bruijn cycle of order 9 over `{C,G}` with my own FKM implementation and build the exact word of the note: three arcs of 128 letters starting at offsets `0, 150, 300`, each followed by a marker `C, G, T`, prefixed by `A^15` and with one `D` inserted at position 50 of the second block; `L = 435`. I then recompute `W` directly from the cyclic 9-windows as a `Fraction`:
+I regenerate the lexicographically least binary de Bruijn cycle of order 9 over `{C,G}` with my own FKM implementation and build the exact word used by the branch's verifier instance: three arcs of 128 letters starting at offsets `0, 150, 300`, each followed by a marker `C, G, T`, prefixed by `A^15` and with one `D` inserted at position 50 of the second block; `L = 435`. (The note's recipe is underdetermined - any de Bruijn cycle and any three disjoint arcs would do - so the exact fraction is a claim about this instance; I check that instance's word.) I then recompute `W` directly from the cyclic 9-windows as a `Fraction`:
 
 * the 9-mer `AAAAACCCC` occurs exactly once;
 * the exact sum with multiplicities (literally over the `L` windows, the merged definition's reading) is `350267247782597/10077696000000000`, which equals the claimed value, and `20 * 350267247782597 = 7005344955651940 <= 10077696000000000`, so it is `<= 1/20`;
