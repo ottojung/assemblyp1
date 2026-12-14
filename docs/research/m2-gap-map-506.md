@@ -855,6 +855,27 @@ literal `S_SING` of [x10-remainder-506.md](x10-remainder-506.md) has
 `P \ E_16` and `U \ E_16` are untouched, and the full `(P-sound)` for
 `B > L` remains open. O4 stays **OPEN**.
 
+**Repair applied, not a closure (2026-12-14, anchor-consensus repair
+packet).** The note [x10-anchor-506.md](x10-anchor-506.md) is repaired on
+`research/506-s50-x10anchorfix-20261213` (based on the audit branch at
+`980ed78e` with `origin/optimal-noisy` merged) by R-A8 and R-A10--R-A12;
+Section 9 of [x10-anchor-audit-506.md](x10-anchor-audit-506.md) records the
+repair while its Section 0 verdicts stand unedited. The repaired Theorem A
+is `(P-complete)` on `SING cap H^(16)` at `B = L` for **every `L >= 17`**
+(not only `L >= 400`) with `N_q = 4L(u+2) <= 6 x 10^8 N*`, worst-case
+`O(nL)`, error `<= 2^-u` split as
+`2^-(u+1) + 2^-(u+2) + 2^-(u+3) + 2^-(u+3)`: the non-anchor mean is
+`p0 = 4895006685782884121/81920000000000000000 = 0.059753...` by
+per-distance counts (the audit's overcount was `0.175750...`), and the
+located probability is
+`p_loc = 2019089894973348173767/2621440000000000000000 = 0.770221... >= 3/4`
+for `L >= 17`. `L = 16` is **not** `(P-complete)`: for `S = A^15 C` the
+located probability is `0.442158... < 1/2`, so `ANCHOR` abstains. The slice
+`(P-sound)` on `H^(16)` (Theorem A') is unchanged. None of this closes O4:
+`U cap H_SING16` is still not known to be nonempty, `A`-rich `SING` is
+still undecoded, `T_16 \ E_16`, `P \ E_16`, `U \ E_16` are untouched, and
+the full `(P-sound)` for `B > L` remains open. O4 stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -926,6 +947,13 @@ consensus over located reads, since the 16 windows around `c_g` cover only
 `U cap H_SING16` is not known to be nonempty. The pieces without a slice
 `(P-sound)` - `T_16 \ E_16`, `P \ E_16` and the part of `U \ E_16` outside
 `H^(16)` - are unchanged, so O5 stays **OPEN**.
+
+**Repair applied, no status change (2026-12-14, anchor-consensus repair
+packet).** The repaired Theorem A of [x10-anchor-506.md](x10-anchor-506.md)
+(see O4: `L >= 17`, `N_q = 4L(u+2)`, non-anchor mean `0.059753...`) is a
+`(P-complete)` statement. The slice `(P-sound)` on `H^(16)` (Theorem A') is
+unchanged, and no `(P-sound)` is supplied for `C_506 \ H^(16)`. The pieces
+without a slice `(P-sound)` are unchanged, so O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 

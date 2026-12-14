@@ -110,14 +110,16 @@ def main():
     check(p15 > Fraction(46, 100), "[A] (19/20)^15 > 46/100")
 
     # ---------------------------------------------------------------- [C]
-    print("== [C] Hamming-1 window bound ==")
-    total = Fraction(0)
-    for d in range(1, 17):
-        total += 16 * Fraction(19, 20) ** (16 - d) * Fraction(1, 60) ** d
-        total += comb(15, d - 1) * 3 ** d * Fraction(19, 20) ** (16 - d) * Fraction(1, 60) ** d
-    print("    E[count(w)]/n <= sum_d [...] =", show(total))
+    print("== [C] per-distance window bound ==")
+    total = Fraction(19, 20) ** 15 / 60 + 15 * Fraction(19, 20) ** 14 / 60 ** 2 + Fraction(1, 20)
+    print("    E[count(w)]/n <= A_1 + 1/20 =", show(total))
+    check(total < Fraction(1, 16), "[C] non-anchor mean < 1/16 (per-distance counts)")
     check(total < Fraction(1, 4), "[C] non-anchor mean < 1/4")
-    check(total < Fraction(9, 50), "[C] non-anchor mean < 9/50 (margin)")
+    over = Fraction(0)
+    for d in range(1, 17):
+        over += 16 * Fraction(19, 20) ** (16 - d) * Fraction(1, 60) ** d
+        over += comb(15, d - 1) * 3 ** d * Fraction(19, 20) ** (16 - d) * Fraction(1, 60) ** d
+    check(over > total, "[C] the 16-window overcount is strictly larger")
 
     instances = 0
     for L in range(16, 19):
@@ -327,8 +329,10 @@ def main():
     t = Fraction(7, 15)
     ex = t ** 2 / (2 * (Fraction(1, 4) + t / 3))
     print("    Bernstein exponent coefficient (n/L) =", show(ex))
-    C_mult = 3
-    check(ex * C_mult > Fraction(7, 10), "[F] n = 3 L (u+2) gives exponent >= (u+2) ln2")
+    C_mult = 4
+    check(5 * C_mult * ex > Fraction(49, 10),
+          "[F] n = 4 L (u+2) at u=3 gives exponent >= (u+4) ln2 (ln2 <= 7/10)")
+    check(C_mult * ex > Fraction(7, 10), "[F] exponent coefficient in (u+2) exceeds ln2")
     # Pinsker for the anchor step: D(1/4 || 11/25) >= 2 (1/4 - 11/25)^2
     gap = Fraction(11, 25) - Fraction(1, 4)
     print("    Pinsker lower bound on D(1/4||11/25) =", show(2 * gap * gap))
@@ -337,7 +341,7 @@ def main():
     check(2 * (Fraction(1, 4) - Fraction(43, 100)) ** 2 > Fraction(1, 16),
           "[F] D(1/4||43/100) >= 1/16 (Pinsker)")
     check(2 * (Fraction(1, 4) - total) ** 2 > Fraction(1, 100),
-          "[F] D(1/4||0.1757) >= 1/100 (Pinsker at the exact mean bound)")
+          "[F] D(1/4||p0) >= 1/100 (Pinsker; the exact 9/50 is in the fix verifier)")
     # located probability: no corruption, or exactly one corruption away
     # from the marker position p (a corruption at p kills all 16 windows)
     loc = Fraction(19, 20) ** 31 + 30 * Fraction(1, 20) * Fraction(19, 20) ** 30
@@ -345,14 +349,13 @@ def main():
     check(loc > Fraction(1, 2), "[F] a read is located with probability > 1/2")
     cons = 2 * (Fraction(1, 2) - Fraction(1, 20)) ** 2
     check(cons == Fraction(81, 200), "[F] consensus exponent 81/200 per located read")
-    # n = 3 L (u+2) at L=400,u=3 is 6000, so n/2 = 3000, not 600.
-    check(cons * (3 * 400 * 5 // 2) > 8,
+    # n = 4 L (u+2) at L=400,u=3 is 8000, so n/2 = 4000.
+    check(cons * (4 * 400 * 5 // 2) > 8,
           "[F] at L=400,u=3 the consensus exponent (81/200)(n/2) exceeds u ln2 + ln L")
-    # N_q = 3 L (u+2) <= c_q N* with N* >= 10^-8 L (u+ln L): c_q = 3*10^8*2
-    check(Fraction(3 * (3 + 2)) <= 6 * 10 ** 8 * Fraction(1, 10 ** 8) * (3 + 2),
-          "[F] N_q = 3 L (u+2) <= 6*10^8 N* at u=3")
-    check(all(Fraction(3 * (u + 2)) <= 6 * 10 ** 8 * Fraction(1, 10 ** 8) * (u + 2)
-              for u in range(3, 60)), "[F] same for u = 3..59 (linear in u)")
+    # N_q = 4 L (u+2) <= c_q N* with N* >= 10^-8 L (u+ln L), c_q = 6*10^8:
+    # 4(u+2) <= 6(u+ln L), at L=2 worst: 4(u+2) <= 6u + 6 ln 2.
+    check(all(Fraction(4 * (u + 2)) <= 6 * 10 ** 8 * Fraction(1, 10 ** 8) * (u + Fraction(693, 1000))
+              for u in range(3, 60)), "[F] N_q = 4 L (u+2) <= 6*10^8 N* for u = 3..59, L >= 2")
 
     print(f"\nall checks passed ({sum(CHECKS)} recorded checks)")
 

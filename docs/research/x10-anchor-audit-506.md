@@ -370,3 +370,57 @@ statistic, where Lemma 4.4's exact ratio is the quantitative obstacle.
   `origin/research/506-s50-x10anchor-20261213` at `bc4144f6` with
   `origin/optimal-noisy` merged in; signed commits on the branch - see
   `git log`.
+
+## 9. Repair record (2026-12-14): R-A8 and R-A10--R-A12 applied
+
+This section is appended after the audit; the verdicts of Section 0 and the
+statements of Sections 2-7 above are **not edited** and remain the record of
+the audit as delivered. Branch `research/506-s50-x10anchorfix-20261213`,
+based on `origin/research/506-s50-x10anchoraudit-20261213` at `980ed78e`
+with `origin/optimal-noisy` merged in. The repaired note is
+[x10-anchor-506.md](x10-anchor-506.md); the new exact verifier is
+[`verify_506_x10_anchor_fix.py`](verify_506_x10_anchor_fix.py) (82 recorded
+checks, exact integers/Fractions only).
+
+* **R-A10 (applied).** `N_q = 4L(u+2)`. The `N*` comparison
+  `4(u+2) <= 6(u+ln L)` holds for `u >= 3`, `L >= 2` (at `u = 3` it is
+  `ln L >= 1/3`), so `N_q <= 6 x 10^8 N*` by (I-YARD), for `B = L` and, by
+  `X5(1)`, for every `B >= L`. Section 2.3's PASS is unchanged.
+* **R-A11 (applied, with a correction to the audit's value).** The audit's
+  value `0.770221...` for the probability of an uncorrupted anchor window
+  (hence a located read) is the value for **`L >= 17`**;
+  it was computed from the mask DP over the 31 distinct positions
+  `p-15..p+15`, which is the configuration only for `L >= 31`. For
+  `17 <= L <= 30` the windows wrap, and the exact inclusion-exclusion gives
+  the same value
+  `p_loc = 2019089894973348173767/2621440000000000000000 >= 3/4`
+  (verified exactly for each `L = 17..31`). For **`L = 16`** the 16 windows
+  are the whole read, and the located probability is only
+  `(19/20)^16 = 0.440126... < 1/2` as a lower bound; for `S = A^15 C` it is
+  exactly `p16 = (19/20)^16 + 15(19/20)^14/3600 = 0.442158... < 1/2`, so
+  `ANCHOR` abstains with probability `> 2^-u` at `L = 16` and is **not**
+  `(P-complete)` there. The binomial tail is now
+  `P[Bin(n,p_loc) < n/2] <= exp(-n D(1/2||p_loc)) <= exp(-n/7)`, which at
+  `N_q = 4L(u+2)` is `<= 2^{-(u+3)}` for `L >= 17`, `u >= 3`.
+* **R-A12 (applied).** Lemma 3.2 now counts the 16 anchor windows
+  per-distance instead of 16 at every distance, and sums the `c`-free
+  windows exactly: the non-anchor mean is
+  `p0 = A_1 + 1/20 = 4895006685782884121/81920000000000000000 = 0.059753...`
+  (`A_2 + 1/400 = 0.019839...` for `m = 2`, smaller for `m >= 3`), not
+  `0.175750...`. With `D(1/4||p0) >= 9/50` the anchor union closes for
+  `L >= 17` at the original `n/4` threshold (at `L = 16`, `n = 320`, it is
+  also below budget). The audit's Section 2.2 item 2 FAIL at `L = 16` is
+  therefore repaired for the anchor union itself, but `L = 16` still
+  **FAILS** in the located step (R-A11), so `16 <= L < 400` is not left
+  open: `17 <= L < 400` is now established and `L = 16` is refuted.
+* **R-A8 (applied).** Step 4 binary-searches the 16 sorted anchor values, so
+  the work is deterministic worst-case `O(nL)` (no hash table).
+
+**Repaired Theorem A (as now proved).** At the slice `B = L`, `N_q = 4L(u+2)`
+(`u >= 3`), `c_q = 6 x 10^8`, `ANCHOR` is `(P-complete)` on `H_SING16` for
+every `L >= 17` with error at most
+`2^{-(u+1)}` (multiplicity) `+ 2^{-(u+2)}` (anchor set)
+`+ 2^{-(u+3)}` (located tail) `+ 2^{-(u+3)}` (consensus) `= 2^-u`, and
+worst-case `O(nL)` word-RAM. For `2 <= L <= 15` the chain check cannot pass;
+`L = 16` is not `(P-complete)`. The independent re-audit of this repaired
+statement is still open: this record is the repair, not its audit.
