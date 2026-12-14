@@ -392,11 +392,12 @@ stated; at `x = 9` it recovers the setting of Theorem B-stat.
 plain Bernstein union bound over `M-1 = Theta(L/b)` classes; the
 `Theta(1/b)` gap beats the `O(1/sqrt(C_s ln L))` per-class scale, and
 the union costs only `ln L`. This is why the exponent is linear in
-`u` at fixed `b`, and why the argument stops at `b = b(L)`: the gap is
-`Theta(1/b)` and the variance of a class average carries `b` lags, so
-the exponent scales like `n/(b^2 L)`, which is not enough for
-`b -> infinity` (consistent with the audited Theorem T, which refutes
-growing `b`). No statement for growing `b` is made here.
+`u`. For a *fixed* `C_s` the per-class exponent is
+`(9/100000) C_s (u+lnL)/b^2`, which vanishes for `b -> infinity`; that
+is consistent with the audited Theorem T, which refutes growing class
+size for every fixed `C_s`. Theorem BST-GEN only claims fixed `b`
+(with `C_s = 10^7 b^2` depending on `b`), and no statement for growing
+`b` is made here.
 
 ## 3. The branch `q_s` and its schedule
 
@@ -432,7 +433,9 @@ including `n < n0`; at `n = 0`, `O(L)`.
 (I-CHI) says: for every `B >= L`, every `S in C_506` with `|S| <= B`,
 every `u >= 3`, every read-dependent `g` that is not a rotation of `S`,
 and `n >= 2^203 N*(B,L,2^-u)`, `Pr[CHI_u accepts g] <= 2^-u`. Hence
-`(P-sound)` holds with `C_0 = 2^203`. No `H_SUM` is used.
+`(P-sound)` holds with `C_0 = 2^203`. No `H_SUM` is used. For
+`L <= L1` the `CHI` gate rejects at step 0 (fast note Section 0.2), so
+the clause is vacuous; for `L > L1` it is Theorem CHI.
 
 **(P-complete), conditional on `H_SUM`.** Let `S in H_q`, so `S in R1`
 (`3C`), `h = L`, and `B >= |S| = L`. Let `n >= N_q(B,L,u) =
