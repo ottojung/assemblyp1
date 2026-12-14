@@ -105,10 +105,10 @@ def checks() -> list[str]:
     for u in range(3, 60):
         x = F(3150 * (u + 2), 32)
         assert x >= F(7 * (u + 3), 10)  # ln2 <= 7/10
-        y = F(3 * 3150 * (u + 2), 8)  # 3n/(8L) for letter counts
+        y = F(3 * 3150 * (u + 2), 32)  # 3n/(32L) for letter counts
         # the letter-count union has factor 8 = 2^3, so it needs (u+5) ln2
         assert y >= F(7 * (u + 5), 10)
-    out.append("[B] n/(32L) >= (u+3)ln2 and 3n/(8L) >= (u+5)ln2 for u=3..59 (ln2<=7/10)")
+    out.append("[B] n/(32L) >= (u+3)ln2 and 3n/(32L) >= (u+5)ln2 for u=3..59 (ln2<=7/10)")
 
     # [C] N* comparison: N_q(u+2) <= C_0 * 10^-8 L(u+ln L), C_0 = 1.575e12
     C0 = F(1575 * 10**9)
