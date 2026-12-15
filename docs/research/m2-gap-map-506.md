@@ -1191,8 +1191,9 @@ reproduces a located fraction of about `0.0025`, evidence only). The
 `verify_506_x10_anchor_su.py`, 46 checks) proves a position-count
 concentration theorem off-home: for a 16-mer `w` with no partial period, the
 per-read position count `X` satisfies `X <= L/16` and `Var(X) <= E[X]`
-(overlapping occurrences impossible, disjoint ones independent), so
-Bernstein bounds `P[count(w) <= n/4]`. Applied to `S_U` (`w = C G A^14`,
+(overlapping occurrences impossible; disjoint windows are independent only
+given the read start), so Bernstein bounds
+`P[count(w) <= n/4]`. Applied to `S_U` (`w = C G A^14`,
 mean `0.280512...`, exponent `(u+2) * 2.399...`) this closes the `S_U`
 second-word threshold step that the anchor-off re-audit left open: the chain
 clash at `S_U` is now proved exactly as for the `L = 600` witness (whose

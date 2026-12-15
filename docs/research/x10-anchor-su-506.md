@@ -24,7 +24,7 @@ Section 6. No Lean, no manuscript or slide change.
 Companion exact verifier:
 [verify_506_x10_anchor_su.py](verify_506_x10_anchor_su.py) (standard library
 and `fractions.Fraction` only; rational `atanh` log bounds with an explicit
-remainder; no randomness; no floating point in any decision; 39 exact checks
+remainder; no randomness; no floating point in any decision; 46 exact checks
 plus the note-text checks).
 
 Labels: **proved here** (argument from the literal read law and the labelled
@@ -134,21 +134,36 @@ P[count(w) <= n (E[X] - delta)]
 `X = sum_q I_q`. Two occurrences at cyclic distance `h in [1,15]` are
 impossible by the partial-period argument, so `X <= floor(L/16)`.
 
-For the variance, `E[X^2] = sum_{q,q'} P[I_q and I_q']`. For `q = q'` the
-term is `p_q`. For distinct `q, q'` at cyclic distance `h in [1,15]` (in
-either direction) the windows overlap and the term is `0`. For `h in
-[16, L-16]` the two windows are disjoint sets of read positions, and the
-read letters are independent across positions, so `I_q` and `I_q'` are
-independent and the term is `p_q p_q'`. Hence
+For the variance, condition on the start `x` of the read. Given `x`, the
+read letters are independent across positions (each position is
+substituted independently), and `P[I_q | x] = f_x(q)` with
+`f_x(q) = prod_s K(S[x+q+s], w[s]) = phi(x+q)`, where
+`phi(u) = prod_s K(S[u+s], w[s])`. For distinct `q, q'` at cyclic distance
+`h in [1,15]` (in either direction) the windows overlap and
+`P[I_q and I_q' | x] = 0` by the partial-period argument; for `h in
+[16, L-16]` the two windows are disjoint sets of read positions, hence
+independent given `x`, and the term is `f_x(q) f_x(q')`. Therefore
 
 ```
-E[X^2] = sum_q p_q + sum_{q != q', dist >= 16} p_q p_q'
-      <= E[X] + (sum_q p_q)^2 = E[X] + E[X]^2,
+E[X^2 | x] = sum_q f_x(q) + sum_{q != q', dist >= 16} f_x(q) f_x(q')
+          <= E[X | x] + E[X | x]^2,
 ```
 
-which is `Var(X) <= E[X]`. (This uses `L >= 32`, so `[16, L-16]` is
-nonempty and the remaining overlapping distances are exactly `[1,15]` in
-one direction or the other.)
+i.e. `Var(X | x) <= E[X | x]`. Moreover `E[X | x] = sum_q phi(x+q) =
+sum_u phi(u)` does not depend on `x`, because `q` runs over all of `Z_L`;
+so `Var(E[X | x]) = 0` and
+
+```
+Var(X) = E[Var(X | x)] + Var(E[X | x]) = E[Var(X | x)] <= E[E[X | x]] = E[X].
+```
+
+The position indicators are **not** independent unconditionally: under
+the uniform-start mixture the read letters are correlated across
+positions, and for disjoint windows `P[I_q and I_q']` need not equal
+`p_q p_q'` (an exact toy counterexample is in the audit checker). The
+bound above uses only conditional independence given the start. (This
+uses `L >= 32`, so `[16, L-16]` is nonempty and the remaining overlapping
+distances are exactly `[1,15]` in one direction or the other.)
 
 The reads are independent, so over `n` reads `Var(count) <= n E[X]` and
 `X_t - E[X] <= L/16`. Bernstein's inequality for the sum of the independent
@@ -236,12 +251,14 @@ over `d != 0` and using Lemma 3.2 gives `E[M] <= n R`. The bound
 
 **Lemma 3.4 (votes inside a hit span; proved here).** *Assume the chain
 check passed (`Ahat = {W_j}`). Let `Y` be located at `d` with hit set `J`,
-which is an interval `[a,b]` of offsets (`a = min J`, `b = max J`), and with
-span `[-b, 15-a]`. Then `Y[i+u] = S[p+u]` for every `u` in the span. In
-particular, for `r` in the span the vote at counter `r` is exactly `S[p+r]`,
-hence correct; a wrong vote at `r` requires `r` outside the span, and then the
-vote is the corrupted copy of the true letter `S[p-d+r]`, so it is wrong with
-probability at most `(19/20) 1[S[p-d+r] != S[p+r]] + 1/20`.*
+which is an interval `[a,b]` of offsets (`a = min J`, `b = max J`), common
+hit origin `i = t+j = i0 - d`, and span `[-b, 15-a]`. Then
+`Y[i+u] = S[p+u]` for every `u` in the span. In particular, for `r` in the
+span the vote at counter `r` (which is `Y[i+r]`, the anchor-off
+convention) is exactly `S[p+r]`, hence correct; a wrong vote at `r`
+requires `r` outside the span, and then the vote is the corrupted copy of
+the true letter `S[p-d+r]`, so it is wrong with probability at most
+`(19/20) 1[S[p-d+r] != S[p+r]] + 1/20`.*
 
 *Proof.* The hit set is an interval because a hit at `j` and `j'` forces the
 match on `[-max, 15-min]`, which contains `[-j,15-j]` for every intermediate
@@ -253,12 +270,18 @@ probability `1/20`. `[]`
 **What this gives and what it does not.** Write `P_d = P[located at d]` and
 `bad(r) = {d != 0 : S[p+r-d] != S[p+r]}`. On the chain-passing event, with
 `X_r` the number of aligned reads corrupted at `r` (`E[X_r] <= n/20`),
+`E[G_r] >= E[C] - n/20` and `E[V_r] <= sum_{d in bad(r)} E[M_d] + n/20`
+(a located read at `d` votes wrongly unless `d = 0` or `d in bad(r)`, up to
+the corruption at the vote position); using `sum_{d in bad(r)} E[M_d] <=
+E[M] <= n(1-p_loc) <= n/4` and hence `sum_{d in bad(r)} E[M_d] =
+(19/20) sum_{d in bad(r)} E[M_d] + (1/20) sum_{d in bad(r)} E[M_d]
+<= (19/20) sum_{d in bad(r)} E[M_d] + n/80`,
 
 ```
 E[G_r] - E[V_r] >= E[C] - 9n/80 - (19/20) sum_{d in bad(r)} E[M_d],
 ```
 
-(using `p_loc >= 3/4`), and `E[M_d] = n P_d <= n r_d` (Lemma 3.3). The crude FKG-free margin of the
+and `E[M_d] = n P_d <= n r_d` (Lemma 3.3). The crude FKG-free margin of the
 anchor-off packet is `2 p_loc - 1 - R - 1/10`, positive exactly for
 `R < 2 p_loc - 11/10 = 577297894973348173767/1310720000000000000000 =
 0.44044334...` (verifier [A]). Lemma 3.3 rewrites the mislocated term as the
@@ -316,7 +339,7 @@ unchanged (OPEN).
 ## 7. Finite verifier
 
 `python3 docs/research/verify_506_x10_anchor_su.py` (exact `Fraction` and
-integer arithmetic; rational `atanh` bounds for `ln 2`; 39 recorded checks
+integer arithmetic; rational `atanh` bounds for `ln 2`; 46 recorded checks
 plus the note-text checks):
 
 * [A] `q16`; `ln 2 < 7/10`; the exact means and Bernstein exponents of
@@ -374,7 +397,7 @@ completed.
   `B = L`; `L >= 400` for the slice statements (`L >= 32` for Theorem 2.1
   and `L >= 17` for the imports); Definition P/V; imports of Section 1 at
   their scopes.
-- **Evidence.** Sections 2--4; `verify_506_x10_anchor_su.py` (39 exact
+- **Evidence.** Sections 2--4; `verify_506_x10_anchor_su.py` (46 exact
   checks plus note-text checks).
 - **Failed approaches.** Trying to close the vote with the position-count
   concentration alone (it bounds counts of one 16-mer, not the joint shift
