@@ -812,6 +812,33 @@ replication factor, so EQUIV-BLOCK does not settle it. Exact verifier
 (1,000,093 checks). No `(P-complete)` or `(P-sound)` improvement for
 `R1 (3C)` and **no leaf changes status; O3 stays OPEN.**
 
+**Progress, not a closure (2026-12-15, `hsumavg` packet).** The note
+[x10-r1-hsum-avg-506.md](x10-r1-hsum-avg-506.md) (branch
+`research/506-s50-hsumavg-20261215`, based on `origin/optimal-noisy`)
+tests read-law routes around `BLOCK-SUM` at the slice `h = L = B`
+(distinct from the parallel `hsumn0` aggregation route). At that
+slice: radius-`R` local features (`R <= L/7`, including peak lags
+`<= 2000` and the 9-mer spectrum) have identical expectations on
+explicit `R1 (3C)` truths with different spike lags
+(`L=12000, x=1, a0=4000` vs `6000`; Theorem LOCAL-FAIL), so
+method-of-moments reconstruction cannot separate them;
+fixed-frequency Fourier power has signal `O(1)` against averaged
+std `Theta(sqrt(L/log L)) -> infinity` (Proposition FOURIER-FAIL,
+modulo (S-BE)/(I-R1)); the spectrum leaves `Theta(L)` splits
+(Theorem SPECTRUM-FAIL). The global residue-class screen is exactly
+computable in `O(L+s log s)` per read when `s | L` with gap
+`Theta(1/ell)`, but for every FFT-feasible step with
+`ell -> infinity` its argmax fails at branch scale on
+`L = m 2^m` (Theorem RES-FAIL, modulo (S-BE)/(S-CCK)/(S-BT)/
+(S-SUD)/(I-R1)), and for `ell = O(1)` the FFT cost is
+`Theta(L log L)` per read. No `O(nL)` replacement certificate is
+proved; `CHI_u` still verifies given candidates without searching.
+Exact verifier
+[verify_506_x10_r1_hsum_avg.py](verify_506_x10_r1_hsum_avg.py)
+(639,983 checks). This does not contradict EQUIV-BLOCK (different
+functionals; correctness only over the read law) and does not
+settle `H_SUM^eta`. **No leaf changes status; O3 stays OPEN.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
