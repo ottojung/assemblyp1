@@ -15,12 +15,12 @@ and for the `(U')` decision `uOK` built from it.  It proves, by a `Runs`
 derivation in the operational cost model of `AssemblyP1.CleanRAMMachine`:
 
 * the program terminates on every flat read input of `n` reads of length
-  `L` (the reads stored as `n * L` consecutive letter words), with the four
-  sum registers holding `letterSum r a` and the four square-sum registers
-  holding `letterSqSum r a`;
+  `L` (the reads stored as `n * L` consecutive letter words), with the
+  accumulator memory holding `letterSum r a` and `letterSqSum r a`;
 * the `(U')` decision register holds `if uOK r then 1 else 0`, i.e. the same
   accept/reject bit as the `(U')` stage of `psiOK`;
-* the derivation costs at most `64 * (n * L) + 64` primitive RAM steps.
+* the derivation costs `1 + (16 * (n * L) + 136 * n + 13) + 111`, hence at
+  most `256 * (n * L) + 64` primitive RAM steps under the gate.
 
 This is an operational refinement of *named stages only* (the letter pass and
 `(U')`), not of the whole guard; the remaining stages are listed in
