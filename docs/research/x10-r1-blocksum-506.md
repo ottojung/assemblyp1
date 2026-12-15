@@ -31,7 +31,7 @@ entirely?
 | `BLOCK-SUM(b)` computable in `O(L)`? | **Open**, exactly as `BIN-CORR` is: no `O(L)` algorithm is known and no nontrivial lower bound is known. The known upper bounds are `O(min(ML, L log L)) = O(min(L^2/b, L log L))` per read | `§2.3`, `§4` |
 | `H_SUM^eta(b,B0)` after EQUIV-BLOCK | **Still open.** It is solvable using `BLOCK-SUM` (exact sums per read), and `BLOCK-SUM` is solvable using it only at the `Theta(n0)` replication cost; EQUIV-BLOCK does not settle it because that reduction costs `O(n0 L)`, not `O(L)` | `§3` |
 | Packet (a): an algorithm outside kinds (i)-(iv) | **None found.** The polyphase identity reduces `BLOCK-SUM(b)` to `b` convolutions of length `L/b` (`O(L log L)` by FFT, `O(L^2/b)` direct); the `v = u & shift_x(u)` structure gives nothing because the encoding family contains arbitrary `BIN-CORR` instances | `§4` |
-| Packet (c): restricted-model lower bound | **Proved in two stated restricted models**: class-sum-query certificates need `Omega(M)` queries (`O(1)` chosen classes do not suffice), and `q` interval measurements have at most `2q+1` atoms, so `q >= (M-1)/2`. No word-RAM lower bound | `§5` |
+| Packet (c): restricted-model lower bound | **Proved in two stated restricted models (audit repairs R-QS, R-IM)**: class-sum-query certificates need `Omega(M)` queries in the worst case (`O(1)` chosen classes do not suffice; randomized form bounds the worst-case query count), and `q` non-adaptive interval measurements have at most `2q+1` atoms, so `q >= (M-1)/2` (adaptive idealized measurements locate the spike in `O(log M)` queries but presuppose `R`). No word-RAM lower bound | `§5` |
 | Avoid `BLOCK-SUM` on `R1 (3C)`? | **Not proved.** `O(1)` chosen class sums are insufficient (`§5`); a randomized sketch with a proved branch-scale error would itself be an `H_SUM^eta` algorithm, and no `O(L)`-evaluable such sketch is known. `CHI_u` gives `(P-sound)` but not the `argmax` for `(P-complete)` | `§6` |
 
 The decision for this packet: the **exact per-read core is settled as
@@ -345,18 +345,24 @@ where `a0` is the spike lag, `B_J` a known background, `gamma > 0` the
 class gap (`(3/5)/b_max` in the branch, (I-GAPR)). A certificate may
 query classes adaptively and must output the class of `a0`.
 
-**Lemma QS (proved here).** *Deterministically, every certificate makes
-at least `M-1` queries in the worst case. If it has failure probability
-`<= delta` for every `a0`, its expected number of queries is at least
-`(1-delta) M - 1`.*
+**Lemma QS (proved here; randomized form repaired by audit R-QS).**
+*Deterministically, every certificate makes at least `M-1` queries in
+the worst case. Randomized form: an algorithm making at most `q`
+queries on every run (every `a0`, every seed) and correct with
+probability `>= 1-delta` for every `a0` satisfies `q >= (1-delta)M - 1`.
+Remark: the bound is on the worst-case query count; the expected-count
+form is false — random-permutation search uses `(M+1)/2` queries in
+expectation with `delta = 0` (audit checker [D6]).*
 
-*Proof.* After `q <= M-2` queries, at least two classes are unqueried;
-their answer vectors are identical (all `B_J`), so one output cannot be
-correct for both. For the randomized claim, fix the algorithm's
-randomness: a run that queried a set `Q` can be correct for at most
-`|Q| + 1` values of `a0` (the queried classes, plus the one it guesses).
-Averaging over uniform `a0`, `1-delta <= E[(|Q|+1)/M]`, hence
-`E|Q| >= (1-delta)M - 1`. `[]`
+*Proof.* After `q <= M-2` background answers, at least two classes are
+unqueried; their answer vectors are identical (all `B_J`), so one
+output cannot be correct for both (deterministic case). Randomized
+case: fix the seed and let `Q_bg` be the query set on the
+all-background path (every answer `B_J`). Every `a0` outside `Q_bg`
+follows that same path, so this seed is correct for at most
+`|Q_bg| + 1 <= q + 1` values of `a0` (the queried classes, plus the one
+it guesses). Summing `Pr[correct | a0] >= 1-delta` over all `a0` gives
+`M(1-delta) <= q + 1`. `[]`
 
 Verifier [D] checks the combinatorial counts. Consequence: **`O(1)`
 chosen class sums cannot locate the spike**, for any fixed `b`; the
@@ -369,17 +375,30 @@ open part is producing the correlation.
 
 A measurement is `I -> C(I) + gamma [a0 in I]` for an interval `I` of
 lags, `C` known; it is evaluable in `O(L)` from `R` by one prefix scan.
-`q` intervals (adaptive) have an arrangement with at most `2q+1` atoms,
-and the answers depend on `a0` only through its atom.
+A fixed (non-adaptive) set of `q` intervals has an arrangement with at
+most `2q+1` atoms, and the answers depend on `a0` only through its
+atom.
 
-**Lemma IM (proved here).** *To identify `a0` for every `a0`, `q >=
-(M-1)/2`; evaluated one by one from `R`, this is `Omega(ML) =
-Omega(L^2/b)` operations.*
+**Lemma IM (proved here, non-adaptive form; adaptive form repaired by
+audit R-IM).** *For a fixed set of `q` interval measurements to
+identify `a0` for every `a0`, `q >= (M-1)/2`; evaluated one by one from
+`R`, this is `Omega(ML) = Omega(L^2/b)` operations.*
+
+*Remark (adaptive intervals).* Adaptive choice is not covered by the
+atom bound: binary search over the ordered classes locates `a0` in
+`ceil(log2 M)` idealized measurements (audit checker [D7]). This is not
+an avoidance of `BLOCK-SUM`: each measurement presupposes `R`;
+computed from the reads it costs `O(L)` per read via BOUNDARY (ii), so
+adaptive search over `n` reads costs `O(nL log L)`, no better than
+FFT, and the idealized spike model is first-order, so no `O(nL)`
+branch algorithm follows.
 
 `BLOCK-SUM` evaluates the `M` disjoint block intervals in `O(L)` from
-one prefix scan of `R`, so Lemma IM confirms that the obstruction is
-producing `R` (or the block sums directly), not the interval sums.
-Verifier [D] checks `min{q : 2q+1 >= M} = ceil((M-1)/2)`.
+one prefix scan of `R`, so the non-adaptive bound confirms that the
+obstruction is producing `R` (or the block sums directly), not the
+interval sums.
+Verifier [D] checks `min{q : 2q+1 >= M} = ceil((M-1)/2)` and the atom
+bound for fixed interval sets.
 
 ### 5.3 Linear measurements
 
@@ -388,16 +407,21 @@ A measurement is `w . R = sum_t v_t (w * u)(t+x)` (cyclic). If `w` has
 interval, `O(L)` by prefix sums; for general `w` the inner convolution
 `w * u` is itself the open problem (FFT `O(L log L)` per measurement).
 With `s = O(1)` and `q` measurements, the supports cover at most `q s`
-lags, so `q = Omega(M)` is needed to have every possible `a0` in some
-support. Thus no family of `O(L)`-evaluable linear measurements with
-`o(M)` measurements is known.
+lags along any one root-to-leaf path (the all-background path is what
+bounds the count), so `q = Omega(M)` is needed to have every possible
+`a0` in some support. Interval measurements (`s` large) are the
+adaptive case of `§5.2`: `o(M)` of them identify the spike only in the
+idealized model and only given `R`. Thus no family of
+`O(L)`-evaluable-per-read linear measurements with `o(M)` measurements
+avoiding the correlation is known.
 
 ### 5.4 What is not proved
 
 No word-RAM lower bound for `BLOCK-SUM(b)` or `BIN-CORR`. Any
 restricted-model lower bound for `BLOCK-SUM(b)` transfers to `BIN-CORR`
-in the same model by `§2.1`; this note proves only the combinatorial
-lemmas above.
+in a model closed under the `§2.1` encoding; the answer-oracle models
+QS/IM are not obviously such models, and no transfer is claimed for
+them. This note proves only the combinatorial lemmas above.
 
 ## 6. Can the `R1 (3C)` branch avoid `BLOCK-SUM`?
 
@@ -405,10 +429,11 @@ The branch needs, for `(P-complete)`, the class `J*` containing the
 spike lag `a0` (stage 1 is `argmax_J X_J`, stage 2 refines inside it).
 Consider the suggested alternatives:
 
-- **Sums at `O(1)` chosen classes.** Insufficient by Lemma QS: with
-  fewer than `M-1` classes queried, two spike positions have the same
-  transcript. The choice cannot be data-independent (`a0` is unknown)
-  and adaptivity does not help in the idealized model.
+- **Sums at `O(1)` chosen classes.** Insufficient by Lemma QS (R-QS):
+  with fewer than `M-1` classes queried (worst case, also randomized),
+  two spike positions have the same transcript. The choice cannot be
+  data-independent (`a0` is unknown) and adaptivity does not help in
+  the idealized model.
 - **Randomized sketches with proved error at the branch scale.** A
   sketch that outputs all `X~_J` with `max_J |X~_J - X_J| <= eta'` for
   `eta' < gap/2` and failure inside the `2^{-(u+4)}` allocation is an
@@ -425,10 +450,12 @@ Consider the suggested alternatives:
   certificate for `(3C)` is proved in the notes.
 
 So **no avoidance is proved**. The sharpest statement is: the exact
-per-read class-sum core is EQUIV-strength (`§2`), the `O(1)`-class and
-interval routes are ruled out in the stated models (`§5`), and the only
-surviving relaxations are the `n0`-fold branch-scale approximation and
-the average-case read law, both open.
+per-read class-sum core is EQUIV-strength (`§2`); the `O(1)`-class
+route (worst-case queries, R-QS) and the non-adaptive interval route
+(R-IM) are ruled out in the stated models, and adaptive idealized
+intervals presuppose `R` (`§5`); the only surviving relaxations are
+the `n0`-fold branch-scale approximation and the average-case read
+law, both open.
 
 ## 7. Finite evidence
 
@@ -464,9 +491,11 @@ exact integers, no floating point in decisions, no randomness;
   split plus prefix sums. Hence `b >= 2` is EQUIV-strength, no `O(L)`
   algorithm is known, and the known bounds are `O(min(L^2/b, L log L))`.
   `H_SUM^eta` remains open, with the `Theta(n0)` replication factor as
-  the only slack. Restricted models: `Omega(M)` class-sum queries
-  (`O(1)` classes insufficient) and `q >= (M-1)/2` interval
-  measurements. No avoidance of `BLOCK-SUM` on `R1 (3C)` is proved.
+  the only slack. Restricted models (audit repairs R-QS, R-IM):
+  `Omega(M)` class-sum queries in the worst case (`O(1)` classes
+  insufficient) and `q >= (M-1)/2` non-adaptive interval measurements
+  (adaptive idealized search presupposes `R`). No avoidance of
+  `BLOCK-SUM` on `R1 (3C)` is proved.
   No milestone completion.
 - **Epistemic class.** Research note. Theorem EQUIV-BLOCK is **proved
   here** from the imported audited encoding and elementary reductions;

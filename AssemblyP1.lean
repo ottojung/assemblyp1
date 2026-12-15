@@ -24,6 +24,8 @@ import AssemblyP1.Noisy5BLGuardRandomRepair
 import AssemblyP1.Noisy5BLGuardPsi
 import AssemblyP1.Noisy5BLGuardConc
 import AssemblyP1.Noisy5BLGuardLag
+import AssemblyP1.Noisy5BLGuardQ2
+import AssemblyP1.Noisy5BLGuardQ3
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1825,3 +1827,58 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardLag.BNDconj_tail_rotate
 #print axioms AssemblyP1.Noisy5BLGuardLag.otherConj_accept_large_rotate
 #print axioms AssemblyP1.Noisy5BLGuardLag.PsiUc_accept_large_rotate
+#print axioms AssemblyP1.Noisy5BLGuardQ2.expect_sum
+#print axioms AssemblyP1.Noisy5BLGuardQ2.expect_Zstar
+#print axioms AssemblyP1.Noisy5BLGuardQ2.ind
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta_mul
+#print axioms AssemblyP1.Noisy5BLGuardQ2.pow_four_le_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta_pow_four_le
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_sum
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_prod_univ
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_prod_subset
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_coord
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_pair
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_sum_mean_zero
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_sq_sum
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_mul_sum
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_cons_mul
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_pairing
+#print axioms AssemblyP1.Noisy5BLGuardQ3.etaCoord_apply
+#print axioms AssemblyP1.Noisy5BLGuardQ3.chanLaws_isPmf
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_chan_indicator
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_etaCoord
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_etaCoord_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_etaCoord_mul
+#print axioms AssemblyP1.Noisy5BLGuardQ3.baseChannel_self
+#print axioms AssemblyP1.Noisy5BLGuardQ3.baseChannel_ne
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_baseChannel_pow
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_baseChannel_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_baseChannel_cube
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_baseChannel_mul_one_sub
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_etaCoord_sq_apply
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_ab_etaCoord
+#print axioms AssemblyP1.Noisy5BLGuardQ3.baseChannel_le_one
+#print axioms AssemblyP1.Noisy5BLGuardQ3.q_mul_one_sub_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardQ3.q_mul_one_sub_le
+#print axioms AssemblyP1.Noisy5BLGuardQ3.q_mul_le
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sigmaW_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sigmaW_le
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sigmaW_sum
+#print axioms AssemblyP1.Noisy5BLGuardQ3.mW_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardQ3.mW_le
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_mW_erase
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_MW_sq_le
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_chanLaws_eq
+#print axioms AssemblyP1.Noisy5BLGuardQ3.windowMean_eq_avgP
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_baseChannel_eq_window
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_q_eq_mLetter
+#print axioms AssemblyP1.Noisy5BLGuardQ3.Zstar_eq_sum_etaCoord
+#print axioms AssemblyP1.Noisy5BLGuardQ3.windowMean_Zstar
+#print axioms AssemblyP1.Noisy5BLGuardQ3.sum_Mi
+#print axioms AssemblyP1.Noisy5BLGuardQ3.pairing_eta
+#print axioms AssemblyP1.Noisy5BLGuardQ3.avgP_Zw_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ3.windowVar_Zstar_eq
+#print axioms AssemblyP1.Noisy5BLGuardQ3.windowVar_Zstar_le
+#print axioms AssemblyP1.Noisy5BLGuardQ3.varNoisy_Zstar_le
