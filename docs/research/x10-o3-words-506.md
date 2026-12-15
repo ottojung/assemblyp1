@@ -1,12 +1,27 @@
 # O3 all-words bordered lag lemma: exact reformulation, the lag conditions alone do not force spectrum proportionality (exact witness), exhaustive binary search `L <= 12`, `h <= 24` with no counterexample; the lemma stays OPEN (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; unaudited** (no independent
-audit yet). No Lean formalization, no milestone completion. Issue #506,
+Status: **analytical note with exact finite checks; independently audited
+2026-12-15** ([x10-o3-words-506-review.md](x10-o3-words-506-review.md), PASS
+with repairs R-WORDS-1 to R-WORDS-3 below). No Lean formalization, no milestone completion. Issue #506,
 milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3words-20261215`, based on `origin/optimal-noisy` with
 `origin/research/506-s50-o3lagaudit-20261215` (the O3-lag audit, commit
 `7946a3bc`) merged first because `origin/optimal-noisy` did not yet contain it.
+
+**Audit repair note (2026-12-15, R-WORDS-1 to R-WORDS-3).** R-WORDS-1: the
+auxiliary arc-based counts in Sec. 4 (6020 and 2640) are **not** reproduced by
+the companion verifier and their rotation-normalisation counting convention
+was not stated; they are withdrawn as audited numbers and retained only as
+an unreproduced exploratory report. The audited exhaustive result is the
+all-words necklace search of Sec. 4 (190,384 solutions), whose completeness
+does not depend on the arc enumeration. R-WORDS-2: Sec. 7 misstated the
+verifier modes; the code has no `--full` flag -- the default run is the full
+`L <= 12`, `h <= 24` search and `--quick` restricts it to `L <= 8`,
+`h <= 20` (Sec. 7 corrected). R-WORDS-3: the companion verifier's header
+comments misstated the `--quick` range (`L <= 7`) and described Block C as
+checking arcs "except possibly at P's offsets"; the code checks full arcs
+(header corrected). No mathematical statement is changed by R-WORDS-2/3.
 
 This packet continues the all-words bordered lag lemma of
 [x10-o3-lag-506.md](x10-o3-lag-506.md) Sec. 4, independently reviewed in
@@ -213,11 +228,15 @@ starts).
 solution triples have `spectrum(S) = c spectrum(g)`. In particular no solution
 in this range has an `L`-window outside the spectrum of `g`.
 
-**Auxiliary arc-based runs (complete by WORDS-ARC).** With the arc
-enumeration of WORDS-ARC (starts `0 = p_1 < ... < p_c`, overlap consistency,
-all balanced gap fills): `L = 6`, `m in {6,7}`, `c <= 4` (so `h <= 28`) gives
-6020 solutions, and `L = 8`, `m in {8,9}`, `c <= 3` (so `h <= 27`) gives 2640
-solutions; every one has `spectrum(S) = c spectrum(g)`.
+**Auxiliary arc-based runs (complete by WORDS-ARC; see R-WORDS-1).** With the
+arc enumeration of WORDS-ARC (starts `0 = p_1 < ... < p_c`, overlap
+consistency, all balanced gap fills), exploratory runs were reported as:
+`L = 6`, `m in {6,7}`, `c <= 4` (so `h <= 28`) gives 6020 solutions, and
+`L = 8`, `m in {8,9}`, `c <= 3` (so `h <= 27`) gives 2640 solutions; every one
+has `spectrum(S) = c spectrum(g)`. *(Audit repair R-WORDS-1, 2026-12-15:
+these two counts are not reproduced by the companion verifier, their
+counting convention was not stated, and they are not relied on; only the
+all-words necklace search above is audited.)*
 
 **Status.** Finite evidence only. It does not prove the lemma, and it does not
 exclude a counterexample outside the enumerated ranges. It is consistent with
@@ -276,9 +295,10 @@ range and its 190,384 solutions):
 - **C.** Structural identities on displayed solutions: `h = c m`; overlap
   consistency of the arcs; arc agreement with `S`; the gap/overlap balance;
   spectrum proportionality.
-- **D.** Exhaustive binary search, complete for its range (default `L <= 8`,
-  `h <= 20`; with `--full` the reported `L <= 12`, `h <= 24`): necklace counts
-  against the exact formula, and no counterexample.
+- **D.** Exhaustive binary search, complete for its range (default run:
+  the reported `L <= 12`, `h <= 24`; `--quick` restricts it to `L <= 8`,
+  `h <= 20`; there is no `--full` flag): necklace counts against the exact
+  formula, and no counterexample. *(Corrected by R-WORDS-2, 2026-12-15.)*
 - **E.** LAG-TILE instance: `S = g^c` with all gaps `m` is a rotation of
   `g^c`, non-primitive for `c >= 2`, with proportional spectrum.
 

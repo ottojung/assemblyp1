@@ -12,8 +12,8 @@ Blocks
      count is c times g's but the L-spectrum is not; (a) or (b) fails, so it
      is not a counterexample to the lag lemma (the arc structure is used).
   C  Structural identities on displayed solutions: h = c m integral; every
-     arc agrees with g except possibly at P's offsets; the gap/overlap
-     balance sum_gap e = sum_overlap (cover-1) e.
+     arc agrees with g at all offsets (full arc, WORDS-ARC); the
+     gap/overlap balance sum_gap e = sum_overlap (cover-1) e.
   D  Exhaustive binary search, complete for its range: every circular g and
      every circular S (all words, primitive or not) with L <= 12 and
      h = c m <= 24, c >= 2, every count-1 pattern P of g with r <= 3 and
@@ -22,7 +22,8 @@ Blocks
   E  LAG-TILE instance: equal gaps m force S to be a rotation of g^c.
 
 Usage: python3 verify_506_x10_o3_words.py [--quick]
-       --quick restricts Block D to L <= 7, h <= 20.
+       --quick restricts Block D to L <= 8, h <= 20 (audit repair
+       R-WORDS-3, 2026-12-15; the default run is the full L <= 12, h <= 24).
 """
 
 import sys
