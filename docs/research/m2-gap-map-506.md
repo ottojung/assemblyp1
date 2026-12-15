@@ -994,6 +994,67 @@ located probability is `0.442158... < 1/2`, so `ANCHOR` abstains. The slice
 still undecoded, `T_16 \ E_16`, `P \ E_16`, `U \ E_16` are untouched, and
 the full `(P-sound)` for `B > L` remains open. O4 stays **OPEN**.
 
+**Audited partial progress, not a closure (2026-12-14, `X10'` rest packet).**
+The note [x10-rest-506.md](x10-rest-506.md) (branch
+`research/506-s50-x10rest-20261214` at `4b1d9231`) is independently audited in
+[x10-rest-audit-506.md](x10-rest-audit-506.md) (exact verifier
+`verify_506_x10_rest_audit.py`). At `B = L`, `L = 32`, the literal witness
+`S = C A^15 D A^15` is confirmed in `U cap H_SING16` (primitive, `SING`,
+`k* = 16`, `H^(16)`, not `H_R1` and so not `A`; the `H_V`, `H_ACAG^bal`,
+`A_dag`, `NP1-home` classes are vacuous at `L = 32`), so **`U cap H_SING16` is
+nonempty at `L = 32`** - the literal nonemptiness this section recorded as not
+known is settled by one explicit word. The note's stronger claim that `S` lies
+in `E_16^c` is **refuted by the audit**: `Phi_16(S) = 1` exactly (BEST theorem
+with `t_w = 1`, `prod (outdeg-1)! = 1`, `prod mult! = 1`, and brute-force
+circuit enumeration agreeing), so `S in E_16`; the step "two
+non-cyclically-equal `A^15` excursions give `Phi_16 >= 2`" is invalid, and
+Lemma 2.2 of [x10-remainder-506.md](x10-remainder-506.md) applies with `m = 1`
+and predicts uniqueness. Hence the witness lies in the already-decoded `E_16`
+branch, `U cap H_SING16 cap E_16^c` is still not known to be nonempty, and the
+"part of `U \ E_16` inside `H^(16)`" is not certified nonempty. `A`-rich
+`SING` is still undecoded, `T_16 \ E_16`, `P \ E_16`, `U \ E_16` are untouched,
+and the full `(P-sound)` for `B > L` remains open. O4 stays **OPEN**.
+
+**Repair and targeted `E_16^c` search (2026-12-14, `X10'` rest repair packet).**
+The note [x10-rest-506.md](x10-rest-506.md) is repaired on
+`research/506-s50-x10restfix-20261214` per the audit: Theorem 1 is restated as
+`S in U cap H_SING16 cap E_16` (the `E_16^c` half is withdrawn; `Phi_16(S) = 1`
+by BEST and brute force) and the unsupported "certifies the part of
+`U \ E_16` inside `H^(16)`" clause is withdrawn;
+[x10-rest-audit-506.md](x10-rest-audit-506.md) keeps its FAIL verdicts and
+gains a dated repair record. The repair note
+[x10-rest-fix-506.md](x10-rest-fix-506.md) (exact verifier
+`verify_506_x10_rest_fix.py`, 64 checks) exhibits `S' = C A^15 G A^16` at
+`L = 33` with `S' in U cap H_SING16` and `Phi_16(S') = 2` exactly (BEST theorem
+and brute-force enumeration agree), so `U cap H_SING16 cap E_16^c` is
+**nonempty at `L = 33`** and the possible inclusion
+`H_SING16 cap U subset E_16` is refuted. The targeted search over `A`-run
+words with at most two non-`A` letters found no witness for `17 <= L <= 32`.
+No `L >= 400` witness is found: a structured family at `L = 435` satisfies
+every other membership but lies in `A_dag` (exact unique-9-mer false-match
+weight `350267247782597/10077696000000000 < 1/20`), hence is not in `U`.
+Since `L = 33 < 400` is in the `SHORT` range and no `L >= 400` member is known,
+`U cap H_SING16 cap E_16^c` remains **open at `L >= 400`** and O4 stays **OPEN**.
+
+**Audited progress on one piece, not a closure (2026-12-14, break-rate
+packet).** [x10-pe16-506.md](x10-pe16-506.md) (branch
+`research/506-s50-x10pe16-20261214` at `9e1b022b`, unmerged) gives a
+promise-certified branch at `B = L`, `L >= 2000`, on `NP1-home` with
+`C_0 = c_q' = 1.575 x 10^12` and worst-case `O(nL)`: `(P-complete)` is the
+imported near-periodic Theorem 2.1, and `(P-sound)` is new (Theorem A of the
+note). Since `P \ E_16 subset NP1-home`, the `P \ E_16` piece of the
+remainder gains both halves at `B = L` for this branch. It is independently
+audited in [x10-pe16-audit-506.md](x10-pe16-audit-506.md) (PASS with repairs
+R-A1--R-A6: the letter-count test must be centred at the channel image
+`(14/15)m_b + L/60`, the norm argument needs the anagram case, the
+concentration budget needs the `2^3` union factor, and the branch-local
+tests belong to `out_q`, not to the shared `VERIFY_u`). The repaired note is
+re-audited in [x10-pe16-reaudit-506.md](x10-pe16-reaudit-506.md) (PASS with
+repairs R-B1--R-B2: the letter-count Bernstein exponent is `3n/(32L)`, not
+`3n/(8L)`, and the budget still holds; `VERIFY_u` wording). `T_16 \ E_16`, `U \ E_16`, the full `(P-sound)` for `B > L`,
+and the composition of the branch into the selector remain open. O4 stays
+**OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -1072,6 +1133,42 @@ packet).** The repaired Theorem A of [x10-anchor-506.md](x10-anchor-506.md)
 `(P-complete)` statement. The slice `(P-sound)` on `H^(16)` (Theorem A') is
 unchanged, and no `(P-sound)` is supplied for `C_506 \ H^(16)`. The pieces
 without a slice `(P-sound)` are unchanged, so O5 stays **OPEN**.
+
+**Audited, no status change (2026-12-14, `X10'` rest packet).** The audit
+[x10-rest-audit-506.md](x10-rest-audit-506.md) of [x10-rest-506.md](x10-rest-506.md)
+confirms the slice `(P-sound)` on `H_SING16` supplied by Theorem A' on
+`H^(16)` at `L = 32`, and confirms `U cap H_SING16` is nonempty at `L = 32`
+(see O4). It refutes the note's additional claim that the witness is in
+`E_16^c` (`Phi_16(S) = 1`, so `S in E_16`), so no `(P-sound)` is supplied for
+`U cap H_SING16 cap E_16^c` or any other part of `C_506 \ H^(16)` beyond what
+Theorem A' already gives. The pieces without a slice `(P-sound)` are
+unchanged, so O5 stays **OPEN**.
+
+**Repair and targeted `E_16^c` search (2026-12-14, `X10'` rest repair
+packet).** The repaired [x10-rest-506.md](x10-rest-506.md) no longer claims
+that the `H_SING16` slice certificate certifies a nonempty part of
+`U \ E_16` inside `H^(16)`; the certificate on `H_SING16` itself is
+unchanged. [x10-rest-fix-506.md](x10-rest-fix-506.md) gives an exact
+`E_16^c` member of `U cap H_SING16` at `L = 33` (below the `RES` range,
+covered by `SHORT`), and no `L >= 400` member: the scaled family tried at
+`L = 435` lies in `A_dag`. The pieces of `X10'` still without a slice
+`(P-sound)` at `L >= 400` are unchanged, so O5 stays **OPEN**.
+
+**Audited slice certificate for one piece, not a closure (2026-12-14,
+break-rate packet).** [x10-pe16-506.md](x10-pe16-506.md) proves slice
+`(P-sound)` for the new break-rate branch on every `h = L` truth: at the
+decoder's claimed period `p` the check
+`|br_p - (29/300 + 392/(225L))| <= 1/(2L)` plus letter counts forces the
+truth to be one-defect, hence in `NP1-home`, where the imported folding
+decoder is complete. Theorem A has `C_0 = 1.575 x 10^12`, `L >= 2000`,
+`O(nL)`; Theorem B gives `(P-complete)` on `NP1-home` at the same constant.
+The independent audit [x10-pe16-audit-506.md](x10-pe16-audit-506.md) passes
+the break-rate mean and gap (`196/225`), the concentration and acceptance
+arithmetic, Lemma 0.1, the `u+2` wrap, the `O(nL)` count and the `L = 4000`
+instance `S_0 in P \ E_16` (exact `Phi_16 != 1`), with repairs R-A1--R-A6
+(see O4). Hence the `P \ E_16` piece of the `(P-sound)` half is closed at
+`B = L`; `T_16 \ E_16`, `U \ E_16` and `B > L` are untouched, so O5 stays
+**OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
