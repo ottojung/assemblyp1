@@ -321,6 +321,24 @@ on `R1reg \ W_R1`": `H_mark = MARKext ∩ R1reg` is not contained in
 family `A^{h-1}C` outside `W_R1`. The repair is a wording repair, not a
 status change.
 
+**Correction (2026-12-15, O3-arc audit; the text above is kept unchanged).**
+The Arc Lemma remark above needs the anchored reading. The border forced by
+two marker occurrences at cyclic distance `d in (0,|g|)` is a border of the
+*anchored* word `g_P`, not of `g` in the abstract, and a circular word has no
+intrinsic "unbordered" property: at `L = 400`, `g = A^{L-1}C` has `P = AC`
+count 1 with `g_P = A C A^{L-2}` bordered (border `1`), while `P = CAA` has
+`g_P = C A^{L-1}` unbordered (the linear word `A^L C` is unbordered, but it
+is not the anchored word for `AC`). So "already proved for unbordered `g`"
+must read "already proved for anchored-unbordered `g_P`", and "the
+overlapping-arc case ... needs a bordered `g`" must read "needs a bordered
+`g_P`". The latter case is not open: it is refuted exactly in
+[x10-o3-arc-review-506.md](x10-o3-arc-review-506.md) §2 (Theorem ARC-FAIL:
+`g = A^{L-1}C`, `P = AC`, `S = A C A^{L-2} C A^{L-1}` satisfies (a)-(c) with
+difference `0`, with arcs overlapping in one position and one uncovered
+position, and `|S| = 2L != |g|`). The Failed approaches line "Treating the
+Arc Lemma as open for `g_L`: it is proved for every unbordered `g`" has the
+same defect.
+
 ## 5. Repairs applied
 
 | # | Location | Repair |
