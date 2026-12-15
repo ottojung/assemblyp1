@@ -460,6 +460,8 @@ NODE: shared (P-sound) certificate self-check
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §5.2 Remark 3.3''
 STATUS: <<(P-sound) is open for every branch (§6)>>
+AUDIT: [lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md) §0. Verdicts
+AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (joint-profile form correct for the factored deterministic class as defined in note §0 - equal joint profiles on the union give equal acceptance; joint persistence condition (iii_J) made explicit, R-C2); item 3 **PASS with repairs** (thresholds 53/104/257/1155 recompute, failure at L0-1, persistence via (iii_J); middle-factor wording corrected, R-C1; no explicit q>=5 value); item 4 **PASS with repairs** (superseded markers and O7 AUDIT-STATUS added; Lemma W and O7 stay OPEN)>>
 ```
 
 ## 3. Open leaves
@@ -2202,6 +2204,89 @@ still open), and cross-length uniformity loses exactly a factor `L`
 blind `lcm`; the bound is attained in scale by the two-run family at gap
 `4/lcm`, `L = 6..11` verified). Lemma W remains **OPEN**; O7 remains
 **OPEN**; E27 keeps its label.
+
+**`O(1)` candidate-chosen shapes obstructed at every fixed budget;
+audited with repairs (2026-12-15, `lemmawa` packet; audit paragraph
+below).** The note
+[lemmaw-shapes-506.md](lemmaw-shapes-506.md) (verifier
+`verify_506_lemmaw_shapes.py`, 350 exact checks) answers Lemma W route
+(a) negatively for candidate-only shape selection. Proved there
+(Theorem OBS, same-length counting over simple binary necklaces, which
+lie in `C_506(L)` by the de Bruijn-cycle argument): for every fixed
+`q >= 1` and all `L >= L_0(q)` (exact integer thresholds verified for
+`q = 1..6`: `L = 53, 104, 154, 205, 255, 306` at `m = L^2`) there is a
+length-`m` class candidate `g` such that every set `F` of at most `q`
+order-`<=4` shapes admits a distinct length-`m` class truth `S` with
+identical pattern profiles at every shape in `F` — noisy gap exactly
+`0` per shape and identical acceptance event for factored checks, so
+every complete factored `q`-shape check accepts `g` under `S` with
+probability `>= 1 - 2^-u`, violating rejection. This defeats every
+deterministic candidate-only (including most-extreme-profile/moment and
+structure-certified) selection of at most `q` shapes; it does not
+defeat read-dependent shape selection, shape counts growing with `L`,
+order `>= 5`, span-`L` statistics, or `L < L_0(q)` (at `L <= 4` the
+full family has `<= 15` shapes; Theorem L4 above). Cross-length is
+unchanged: the audited factor-`L` `lcm` obstruction (estimator-blind
+`lcm` despite `h_min | h`) still applies, but the same-length
+obstruction already refutes route (a). Verified finite named-rule
+defeats at `L = 8`, `m = 16` (extreme-profile, extreme-moment, fixed
+`(0,1,2,3)`, lag `(0,7)`) with exact noisy-marginal equality are in the
+verifier. Lemma W route (a) candidate-only is closed negatively (for
+this check class; no general lower bound); Lemma W remains **OPEN**
+via data-adaptive/growing-order/span-`L` routes; O7 remains **OPEN**;
+E27 keeps its label.
+
+**Independent audit (2026-12-15, `lemmawaaudit` packet).**
+[lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md) (verifier
+`verify_506_lemmaw_shapes_audit.py`, 11,433 exact checks, no shared
+code): items 1, 2 and 4 **PASS with repairs**; item 3 **FAIL as written,
+repaired** (the identical-joint-law sentence is false — exact
+counterexample at `L = 5`, per-read joint TV `5488/16875` with equal
+per-shape marginals; the acceptance conclusion is restored for factored
+checks by the function-identity argument, and the independent-
+randomized claim is restricted to deterministic rules as in Lemma W).
+Repairs R-A1–R-A5 are applied in the note and its verifier; thresholds
+`L = 53, 104, 154, 205, 255, 306` recompute exactly under the repaired
+condition (i) `L^8 <= 2^{L-3}`, with persistence to all larger `L`.
+Lemma W route (a) candidate-only factored checks remain closed
+negatively; Lemma W and O7 remain **OPEN**; E27 keeps its label.
+
+**Independent re-audit (2026-12-15, `lemmawareaudit` packet).**
+[lemmaw-shapes-reaudit-review-506.md](lemmaw-shapes-reaudit-review-506.md)
+§0. Verdicts (verifier `verify_506_lemmaw_shapes_reaudit.py`, 8,564 exact
+checks, no shared code) re-audited the R-A1-R-A5 repairs of the entry
+above. AUDIT-STATUS: <<items 1 and 3 **PASS**; item 2 **FAIL as written**
+(equal per-shape profiles do not give equal acceptance - exact factored
+check at L = 5; repaired by the joint-profile count, thresholds
+53/104/257/1155 for q = 1..4); item 4 **PASS with repair** (AUDIT-STATUS
+added; Lemma W and O7 stay OPEN)>>. The `L = 5` joint-law counterexample
+recomputes exactly (per-read joint TV `5488/16875`); the persistence
+repair and condition (i) `L^8 <= 2^{L-3}` are correct and the thresholds
+`53, 104, 154, 205, 255, 306` are exact (condition (iii) is the binding
+one); the marginal-to-acceptance step needed a common shape set and is
+false in general, so the factored-check consequence is stated at the
+joint-profile thresholds `L_0^joint(q) = 53, 104, 257, 1155` for
+`q = 1..4` (note §3 correction R-B1). Nothing is upgraded: Lemma W and O7
+remain **OPEN**; E27 keeps its label.
+
+**Independent second re-audit (2026-12-15, `lemmawareaudit2`
+packet).**
+[lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md)
+§0. Verdicts (verifier
+`verify_506_lemmaw_shapes_reaudit2.py`, 6,031 exact checks, no
+shared code) re-audited the R-B1 joint-profile repair.
+AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs**
+(joint-profile form correct for the factored deterministic class as
+defined in note §0 - equal joint profiles on the union give equal
+acceptance; joint persistence condition (iii_J) made explicit,
+R-C2); item 3 **PASS with repairs** (thresholds 53/104/257/1155
+recompute, failure at L0-1, persistence via (iii_J); middle-factor
+wording corrected, R-C1; no explicit q>=5 value); item 4 **PASS
+with repairs** (superseded markers and O7 AUDIT-STATUS added; Lemma
+W and O7 stay OPEN)>>. This supersedes the factored-check sentence
+of the `lemmawa` paragraph above for the general factored class
+(joint thresholds; finiteness only for `q >= 5`). Nothing is
+upgraded: Lemma W and O7 remain **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
