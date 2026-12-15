@@ -1677,7 +1677,8 @@ exactly four coordinates (`A^L: 6/13`, end single-`C`: `1/1` each,
 `CA^(L-2)C: 0/1`), each gap exactly `1/m = 1/lcm`, and every separating
 coordinate has `Var(T_w) = Theta(V^L)` under either truth (`c_w =
 (U0/V), (U0/V)^2, (U0/V)^3`): the width9 §5 `2`-sigma threshold improves
-`695 -> 671` at `C = 2 x 10^15`; (ii) the pair **is** separated at `C N*` by
+from last holding `695` to last holding `670` (`696 -> 671` as first failing
+`L`) at `C = 2 x 10^15`; (ii) the pair **is** separated at `C N*` by
 noisy span-`L` order-2 (pair `(0,L-1)`, cell `CC`, gap `98/(225(L+6))`,
 variance `Theta(1)`) and order-3 (triple `(0,1,L-1)`, cell `CAC`, gap
 `931/(2250(L+6))`) marginals: simple-vs-simple midpoint separation at

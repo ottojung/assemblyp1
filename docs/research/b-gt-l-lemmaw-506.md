@@ -47,7 +47,8 @@ g_L = A^(L+12) C A^(L-2) C (m = 2L+12 = 2h)
 both primitive and in `C_506(L)` (**imported audited**,
 [psound-wide-506.md](psound-wide-506.md) Proposition 4.1), with
 `D_k(g_L) = 2 D_k(S_L)` for every `1 <= k <= L-1` (reproved in §2/§5 of this
-note), so span `L` is the first separating span; `h_min(g_L) = L+6`, and
+note), so span `L` is the first separating span; `h_min(g_L) = L+6` at width
+`9` (at width `L`, `h_min(g_L) = m = 2L+12`), and
 `lcm(h,m) = m = 2L+12`. The packet asks: pin `E[T^2]` for the deconvolved
 width-`L` statistic there, decide the variance asymptotics, and decide
 whether any worst-case `O(nL)` length-blind span-`L` statistic (triple
@@ -89,8 +90,9 @@ deconvolved width-`L` coordinate has per-read variance `Theta(V^L)`,
 `n = O_C(L^5)` the ratio `Var(T_w)/(n * gap^2)` grows exponentially in `L`.
 This pins the quantity left unpinned in width9 §5 (whose lower bound
 `6 V^L/h` omitted the `L U0 V^(L-1)/h` term, larger by a factor `Theta(L)`);
-the width9 `2`-sigma threshold `L_0 = 695` at `C = 2 x 10^15` improves to
-`L_0' = 671` with the exact variance (§2, verifier block G).*
+the width9 `2`-sigma threshold (`V^L <= n h/(24 m^2)` holds iff `L <= 695`)
+improves to `L <= 670` with the exact variance, i.e. the first failing `L`
+moves from `696` to `671` (§2, verifier block G).*
 
 **Theorem P2 (the pair IS separated at `C N*` by noisy span-`L` order-2
 (and order-3) marginals; proved here).** *At the absolute positions
@@ -300,9 +302,11 @@ asymptotics are exponential with base `V = 3307/3136`**, strictly below the
 crude Lemma-A upper-bound base `alpha^2 = (59/56)^2` (width9 §5) but still
 exponential. For the `2`-sigma criterion of width9 §5 at its constants
 (`C = 2 x 10^15`, `t = 3`, `c_B = 1/52500`, `B = m`): the necessary condition
-`Var_S(T_{A^L}) <= n_0 gap^2/4` with `n_0 = C c_B B^4 t/L` holds at
-`L = 670` and fails at every `L = 671..800` checked exactly (block G;
-`L_0' = 671`, improving `695`). The rigorous form of the obstruction for
+`Var_S(T_{A^L}) <= n_0 gap^2/4` with `n_0 = C c_B B^4 t/L` holds iff
+`L <= 670` (exactly checked for `L <= 800`; for `L >= 800` it follows from
+`Var >= (1/2) L U0 V^{L-1}/h` and monotonicity of the ratio), so the first
+failing `L` is `671`, versus `696` for width9's simplified condition
+`V^L <= n h/(24 m^2)` (which holds iff `L <= 695`). The rigorous form of the obstruction for
 the studentised checks `Psi_W`/`Psi_N` is the audited Theorem Obstruction
 (import (Z1/W1) + (Upoly)), item 4 of Theorem P3; the pinning shows the
 variance term itself, not only the range padding `b_L`, is exponential at
@@ -335,7 +339,7 @@ summation over all reads at `L = 3,4,5`). Clean triple table at
 `g_L`: `(A,A,A) = 2L+7`, `(C,A,A) = 1`, `(A,C,A) = 2`, `(A,A,C) = 1`,
 `(C,A,C) = 1` (the both-`C` window). The channel factors to cell `(C,A,C)`
 are `19/72000` (from `(A,A,A)`), `361/24000` (from `(C,A,A)` and
-`(A,A,C)`), `1/216000` (from `(A,C,A)`), `6859/216000` (from `(C,A,C)`);
+`(A,A,C)`), `1/216000` (from `(A,C,A)`), `6859/8000` (from `(C,A,C)`);
 substitution gives the displayed triple values (block D). The per-read
 variables are single indicators (one absolute position-set per read), hence
 Bernoulli with variance `q(1-q)`: `Theta(1)`, *not* deconvolved — no
@@ -351,7 +355,8 @@ Bounds used below (monotone in `L`, checked in block D): pair
 
 For a Bernoulli per-read variable with mean `q` and variance `q(1-q)`,
 Bernstein gives, at deviation `gap/2`, error `<= 2^{-u}` once
-`(7/10) u (2q(1-q) + gap/3)/(gap/2)^2 <= n` (using `ln 2 < 7/10`, block A).
+`(7/10) u (2q(1-q) + gap/3)/(gap/2)^2 <= n` (one-sided Bernstein at the
+midpoint threshold, using `ln 2 < 7/10`, block A).
 Both cells, in both directions (truth `S_L` and truth `g_L`), satisfy this
 with `n >= 2^20 N*(B,L,2^-u)`, `B = 2L+12`, `L >= 10`, `u >= 3`, via (X5-2):
 the required `n` is `O(L^2 u)` (exact rational check for `L = 10..2000`,
@@ -543,7 +548,8 @@ if no, give the exact restricted-model obstruction and what would be needed.
 **Result.** `E[T_w^2]` is pinned exactly for all four separating coordinates
 under both truths (§2.3 closed forms): `Var(T_w) = Theta(V^L)`,
 `V = 3307/3136`, gaps exactly `1/m`; the width9 `2`-sigma threshold improves
-`695 -> 671`. The pair **is** separated at `C N*` by noisy span-`L` order-2
+from last holding `695` to last holding `670` (`696 -> 671` as first failing
+`L`). The pair **is** separated at `C N*` by noisy span-`L` order-2
 (pair `(0,L-1)`, gap `98/(225(L+6))`, variance `Theta(1)`) and order-3
 (triple `(0,1,L-1)`, gap `931/(2250(L+6))`) marginals — simple-vs-simple at
 `2^20 N*` by explicit Bernstein constants proved here, and as length-blind
