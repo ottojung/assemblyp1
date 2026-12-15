@@ -739,6 +739,43 @@ soundness budget is unchanged, and the remainder wording is repaired to
 the sufficient-threshold convention. No leaf is upgraded: O1 stays
 **OPEN**.
 
+**Progress, not a closure (2026-12-15, O1 triple-balanced remainder packet).**
+The note [x7-o1-tb-506.md](x7-o1-tb-506.md) (not independently audited;
+exact verifier [verify_506_x7_o1_tb.py](verify_506_x7_o1_tb.py), 60
+checks) appends a general degree-`r` pattern arm (headline `r = 4`) after
+the triple arm in tag 0: all offset patterns `(0,o_1,...,o_{r-1})`, exact
+numerator `N_P = |p d_h - e_P h|`, variance `r^2 alpha^{2r}/q + 1/4`, guard
+`m N_P^2 >= 60 Var_r U^4`. It is `(P-sound)` for every truth at the
+unchanged `52500 C_eff` scale with no new selector call
+([x7-o1-tb-506.md](x7-o1-tb-506.md) §2.5), and `(P-complete)` at `N_7` on
+the active part `Ar*` ([x7-o1-tb-506.md](x7-o1-tb-506.md) §3.1). For
+`r = 4` the search is `O(nL)` on every input; for `r = 5, 6` it is
+`O(nL)` on the home slice `R3` ([x7-o1-tb-506.md](x7-o1-tb-506.md) §2.4).
+Every annihilating quadruple passes the pure threshold at `L >= 400`
+([x7-o1-tb-506.md](x7-o1-tb-506.md) §3.2). Triple balance forces
+`p' | e_P` at every triple pattern and at most `g = gcd(p,w)` distinct
+triples per offset pair ([x7-o1-tb-506.md](x7-o1-tb-506.md) §4.1), and no
+`PB1` truth is `L`-balanced, so every triple-balanced truth has a minimal
+separating degree `r0 in [4,L]` ([x7-o1-tb-506.md](x7-o1-tb-506.md) §4.2).
+What remains is `TB \ A4*` (all quadruple numerators sub-threshold), whose
+emptiness and whose non-vacuity are both open; degree-4 marginals do not
+separate all words (finite evidence,
+[x7-o1-tb-506.md](x7-o1-tb-506.md) §5.2). No fixed degree is proved
+complete on `TB` and nothing is upgraded. O1 stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-15, O1 triple-balanced remainder audit).**
+Independent audit [x7-o1-tb-review-506.md](x7-o1-tb-review-506.md) §0 of
+[x7-o1-tb-506.md](x7-o1-tb-506.md) (verifier written for the audit,
+[verify_506_x7_o1_tb_audit.py](verify_506_x7_o1_tb_audit.py), 50 exact
+checks): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-TB1-R-TB7 (repairs applied on the audit branch); every packet item
+passes after the repairs and O1 stays OPEN. The degree-4 search is
+`O(nL)` on every input on the passing path (`nL >= 2^28 U^4` from the
+group guard); the `r = 5, 6` arms are home-slice variants only; the
+`r0 >= 4` claim is restricted to triple-balanced truths (`TB` at
+general `L` may contain sub-threshold `r0 = 3` truths). No leaf is
+upgraded: O1 stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -1813,6 +1850,53 @@ registration remain open. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
 
+**Progress, not a closure (2026-12-15, O4 selector-registration packet; unaudited).**
+The note [x10-o4-reg-506.md](x10-o4-reg-506.md) (exact verifier
+`verify_506_x10_o4_reg.py`) registers the audited `PAIRWG` branch in
+the selector as an envelope extension under the free tag `15`, with
+the shared `(g,c)` core and its own audited check (`PAIRW` recompute
+plus `Psi_long` at exponent `u+3`) behind saturated header caps:
+on branch outputs the shared `VERIFY_u` then agrees with
+`VERIFY^{PW}_u`, so the audited `(P-complete)` on `WIDE` at
+`10^18 N*` and full `(P-sound)` at `2^205`/`2^210` transfer verbatim.
+The branch joins the `FULLREAD` family (gate `n >= G_= L (ti+b)`,
+`L >= 2000`), `s = 4` and the final constant `C = 2^4149` unchanged
+(`k = 5 -> 6` at `L >= 2000`, absorbed by `k+1 <= 7 <= 16`;
+affordability `125 * 2^205`, `125 * 10^18 << 2^4148`), and the
+unconditional set of the composed selector grows by exactly `WIDE`
+(Theorem REG there): on `WIDE`, in particular on `S_U^(L)`, the
+whole algorithm now outputs the truth with probability at least
+`1 - delta` at `n >= 2^4148 N*`, with no other branch able to
+override a correct `PAIRWG` output by a wrong accepted word outside
+the union-bounded bad events, in worst-case `O(nL)` work. Gaps above
+`1000`, other marker patterns, non-`A` background, `U \ SING`,
+`L < 2000` decoding and the rest of `X10'` remain open.
+**O4 stays OPEN.**
+
+**Independent audit (2026-12-15, O4 selector-registration audit).**
+[x10-o4-reg-review-506.md](x10-o4-reg-review-506.md) §0 (exact verifier
+`verify_506_x10_o4_reg_audit.py`, written from the definitions and
+sharing no code with the author's) audits
+[x10-o4-reg-506.md](x10-o4-reg-506.md): **PASS with repair R1**
+(applied on the review branch; R1 only lets the author's tag scan skip
+review notes, which discuss tags without registering them). It confirms
+that tag `15` is the unique free tag in `0`-`20` and that no existing
+tag implies `VERIFY^{PW}` (tag `0` would transfer only
+`(P-complete)`, tag `10` caps `L < 400`), that `WIDE subset R0` makes
+`FULLREAD` the right family, the envelope fit at tag `15`, `k = 5 -> 6`
+with `k+1 = 7 <= 16 = 2^4` at the design `s = 4`, and the
+`125`-factor affordability (`125 * 2^205`, `125 * 10^18`,
+`125 * 2^210` all far below `2^4148`; the old `SHORT` term
+`125 * 2^4140 < 2^4147` still binds). `PAIRWG`'s imported
+`(P-sound)` holds for every truth at this scale, not only on `WIDE`, so
+outside the union of the seven bad events every accepted certificate is
+correct and the selector order is irrelevant. Work is `O(nL)`
+including the new branch, and the estimator uses neither `h` nor `B`.
+The unconditional set grows by exactly `WIDE`; no leaf is upgraded and
+**O4 stays OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -2182,6 +2266,50 @@ covering every counter. The universal vote bound stays **OPEN**; nothing is
 upgraded.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**; every packet item passes, and the universal O5 statement stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-15, O5 generalisation packet; unaudited).**
+[x10-o5-gen-506.md](x10-o5-gen-506.md) (exact verifier
+`verify_506_x10_o5_gen.py`) partitions the remaining O5 class
+`{S in SING \ H^(16) : R(S) > 1/4}` at slice `B = L`, `L >= 400`, into
+proved pieces and an exact residual. Proved there: slice `(P-sound)` for
+`R <= 3/8` (extending the imported `1/4` budget by the FKG-free margin at
+`L >= 400`); the two-sided pattern class ARC (any run letter, adjacent
+runs `alpha, beta` giving offset set `J(alpha,beta)`, a run of length at
+least `M(alpha,beta)` with `M(15,15) = 169` clean and `M(15,0) = 292`
+subsuming `TAIL(292)`); and the split-arc classes SPLITF/SPLITCLEAN
+(two disjoint adjacent runs, symmetric sufficient lengths `196` and
+`111`, e.g. `A^199 C G^(L-200)`). The residual `RES` (Definition 6.1
+there) is exactly the complement of those pieces in the class; it is
+nonempty at every `L = 16k >= 400` (the periodic-defect family
+`(A^15 C)^k` with one `A` replaced by `G`, no clean anchor window,
+`R >= 16(k-1) lambda`), and seeded Monte Carlo (evidence only) puts its
+located probability near `0.60 > 1/3`, so the gate route plausibly fails
+there and the majority route remains. No wrong accepted output is known
+and the universal vote bound on `RES` stays **OPEN**; O5 stays **OPEN**.
+Not independently audited at packet time.
+
+**Independent audit (2026-12-15, O5 generalisation audit).**
+[x10-o5-gen-review-506.md](x10-o5-gen-review-506.md) (independent exact
+verifier `verify_506_x10_o5_gen_audit.py`, 468 checks, written from the
+definitions and sharing no code with the packet's verifier) audits the
+paragraph above. All 136 entries of the `M(alpha,beta)` table reproduce
+exactly, with minimality at every entry, reversal symmetry and monotonicity;
+the displayed `alpha = 15` row, `M(15,15) = 169`, `M(10,15) = 197`,
+`M(15,0) = 292` and the singleton worst case `303` at `j = 7, 8` are
+confirmed, as are `F(291) > 1/3 >= F(292)`, `Fclean(168) > 1/3 >=
+Fclean(169)`, the split thresholds `196` and `111` and the split products of
+the examples. The `R <= 3/8` margin and union arithmetic is exact
+(`p_loc > 77/100`, margin `> 13/200`, `ln 2 < 7/10` by the atanh series, base
+case and both steps). The periodic-defect family at `L = 400` has
+`r_{16t} = 16 lambda` exactly for every `t = 1..24`, `R >= 384 lambda > 3/8`,
+no clean anchor window, and satisfies Definition 6.1; the explicit word
+`A^80 C G^80 T^239` is verified in `RES`. The Monte Carlo block is labelled
+evidence only and no proof line uses it. Repair R-O5G-1 records that `RES`
+(conditions 2-3 use the adjacent-run forms) can contain truths already
+covered by the more general Lemmas 3.1-3.2. Nothing is upgraded: the
+universal vote bound on `RES` stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** (R-O5G-1, applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
