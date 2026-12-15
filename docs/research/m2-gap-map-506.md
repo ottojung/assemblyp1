@@ -544,7 +544,7 @@ at `p^2 < L V^L`, count-one pinning, the full-window pattern at
 **OPEN** on that residual.
 
 **Audited progress, not a closure (2026-12-13, tail packet).** The
-unmerged note [x7-tail-506.md](x7-tail-506.md) (independently audited in
+note [x7-tail-506.md](x7-tail-506.md) (independently audited in
 [x7-tail-audit-506.md](x7-tail-audit-506.md) §0, PASS with repairs
 RA1-RA6 applied there; audit verifier
 [verify_506_x7_tail_audit.py](verify_506_x7_tail_audit.py), 80 exact
@@ -571,7 +571,7 @@ remains inside `{L>=400} cap R3` at `n>=N_7` with `D<=n/4`:
 stays **OPEN** on that residual.
 
 **Audited progress, not a closure (2026-12-13, multi-cycle packet).**
-The unmerged note [x7-multi-506.md](x7-multi-506.md) (independently audited
+The note [x7-multi-506.md](x7-multi-506.md) (independently audited
 in [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts, PASS with
 repairs XA1-XA4 applied there; audit verifier
 [verify_506_x7_multi_audit.py](verify_506_x7_multi_audit.py), 104 exact
@@ -598,7 +598,7 @@ audited RA2 cutoff). Remaining: `gcd > 1` (existence at `L >= 400` open),
 untouched. O1 stays **OPEN**.
 
 **Audited progress, not a closure (2026-12-14, x7-balance packet).**
-The unmerged note [x7-balance-506.md](x7-balance-506.md) is independently
+The note [x7-balance-506.md](x7-balance-506.md) is independently
 audited in [x7-balance-audit-506.md](x7-balance-audit-506.md) §0 (PASS with
 repairs R1-R3 applied there; audit verifier
 [verify_506_x7_balance_audit.py](verify_506_x7_balance_audit.py), all exact
@@ -633,8 +633,9 @@ new selector call, `Q <= 1021`, `C = 2^4149`. O1 as stated stays
 **OPEN**.
 
 **Progress, not a closure (2026-12-15, x7-sparse packet).**
-The note [x7-sparse-506.md](x7-sparse-506.md) (not yet independently
-audited; exact verifier
+The note [x7-sparse-506.md](x7-sparse-506.md) (independently audited in
+[x7-sparse-audit-506.md](x7-sparse-audit-506.md) §0. Verdicts, PASS with
+repairs R1-R3 and the scope finding F1; exact verifier
 [verify_506_x7_sparse.py](verify_506_x7_sparse.py), 16093 checks)
 strengthens the part-(iv) obstruction of the x7-balance entry above.
 For the class `S` of coarse stages implementing the monotone interface
@@ -780,7 +781,7 @@ The merged exact-argmax note [x10-r1-argmax-506.md](x10-r1-argmax-506.md)
 (audited, [x10-r1-argmax-audit-506.md](x10-r1-argmax-audit-506.md)) refutes
 exact-argmax `GROW` at `b_max = Theta(log L)` on each mirror (`<= 5/16`
 success), and with [x10-cand3-r1-growing-506.md](x10-cand3-r1-growing-506.md)
-Theorem G it covers every `b_max -> infinity`. The unmerged bounded-class
+Theorem G it covers every `b_max -> infinity`. The bounded-class
 note [x10-r1-bounded-506.md](x10-r1-bounded-506.md), independently audited
 in [x10-r1-bounded-audit-506.md](x10-r1-bounded-audit-506.md) (PASS with
 repairs R-B1-R-B8), settles the remaining fixed-`b` statistical case at the
@@ -1043,7 +1044,7 @@ independent audit
 the mathematics with repairs, which are applied in the note's §10; the
 repaired note is not re-audited. The remainder `T_16`, the `NP1-home`
 piece and the `SUPERLIN` piece at `k* >= 16` stay **OPEN**: the note
-proves no `O(nL)` decoder for any of them. The note is not merged and not
+proves no `O(nL)` decoder for any of them. The note is not
 Lean-checked, so this leaves O4's label OPEN.
 
 **Audited progress, not a closure (2026-12-13, order-16 packet).** The
@@ -1063,9 +1064,8 @@ a general lower bound. The note's remainder display needed repair R1
 (the NP1-home and SUPERLIN pieces must be intersected with `E_16^c`), and
 its verifier's below-gate `O(nL)` needed repair R2. O4 stays **OPEN**:
 `T_16 \ E_16`, the `NP1-home` and `SUPERLIN` pieces at `k* >= 16`, and
-the full `(P-sound)` for `B > L` are not closed. (The sentence above that
-the decoder-half note is "not merged" is stale in the `optimal-noisy`
-sense: it is part of `origin/optimal-noisy` at `7c9a8635`; it is not on
+the full `(P-sound)` for `B > L` are not closed. (The decoder-half note is
+part of `origin/optimal-noisy` at `7c9a8635`; it is not on
 `main` and not Lean-checked.)
 
 **Audited progress, not a closure (2026-12-13, `X10'` remainder packet).**
@@ -1158,7 +1158,8 @@ The note [x10-anchor-506.md](x10-anchor-506.md) (branch
 audited in [x10-anchor-audit-506.md](x10-anchor-audit-506.md): **PASS with
 repairs R-A1--R-A9** (R-A1--R-A7 applied on
 `research/506-s50-x10anchoraudit-20261213`; the constant repairs
-R-A10--R-A12 are recorded but not applied; the repaired note is not
+R-A10--R-A12 are recorded there but not applied in that entry; they are
+applied in the 2026-12-14 repair entry below; the repaired note is not
 re-audited). At `B = L` it proves, for the `SING` part of `U \ E_16`:
 
 - the home class is not empty: `SING cap H^(16)` is nonempty exactly for
@@ -1251,7 +1252,7 @@ Since `L = 33 < 400` is in the `SHORT` range and no `L >= 400` member is known,
 
 **Audited progress on one piece, not a closure (2026-12-14, break-rate
 packet).** [x10-pe16-506.md](x10-pe16-506.md) (branch
-`research/506-s50-x10pe16-20261214` at `9e1b022b`, unmerged) gives a
+`research/506-s50-x10pe16-20261214` at `9e1b022b`) gives a
 promise-certified branch at `B = L`, `L >= 2000`, on `NP1-home` with
 `C_0 = c_q' = 1.575 x 10^12` and worst-case `O(nL)`: `(P-complete)` is the
 imported near-periodic Theorem 2.1, and `(P-sound)` is new (Theorem A of the
@@ -1373,7 +1374,8 @@ exponent; `A^399 C` abstains at the located gate in Monte Carlo (the audit
 reproduces a located fraction of about `0.0025`, evidence only). The
 `U \ E_16` decoder gap is unchanged; O4 stays **OPEN**.
 
-**Progress, not a closure (2026-12-15, anchor-su packet; unaudited).**
+**Progress, not a closure (2026-12-15, anchor-su packet; audited PASS with
+repairs R-1--R-4 in [x10-anchor-su-audit-506.md](x10-anchor-su-audit-506.md)).**
 [x10-anchor-su-506.md](x10-anchor-su-506.md) (exact verifier
 `verify_506_x10_anchor_su.py`, 46 checks) proves a position-count
 concentration theorem off-home: for a 16-mer `w` with no partial period, the
@@ -1496,8 +1498,8 @@ covered by `SHORT`), and no `L >= 400` member: the scaled family tried at
 `verify_506_x10_big_e16.py`; see O4 for the properties), so the `k* = 16`
 slice has an explicit member outside `E_16` at a length where `A_dag` is
 live. This supplies no new `(P-sound)` certificate: the pieces without one
-are unchanged and O5 stays **OPEN**. This entry is **unaudited**; it is
-the subject of the independent audit
+are unchanged and O5 stays **OPEN**. This entry is independently audited
+(all finite claims reproduce) in
 [`x10-big-e16-audit-506.md`](x10-big-e16-audit-506.md).
 
 **Audited slice certificate for one piece, not a closure (2026-12-14,
@@ -1579,7 +1581,8 @@ unbounded (`S_U` 241.5, `L = 600` witness 5.69, and `A^{L-1}C` grows
 linearly). No wrong accepted output is known. O5 stays **OPEN** for the
 universal clause.
 
-**Progress, not a closure (2026-12-15, anchor-su packet; unaudited).**
+**Progress, not a closure (2026-12-15, anchor-su packet; audited PASS with
+repairs R-1--R-4 in [x10-anchor-su-audit-506.md](x10-anchor-su-audit-506.md)).**
 [x10-anchor-su-506.md](x10-anchor-su-506.md) (see O4) addresses the three
 open items of the anchor-off re-audit. (b) is closed: the `S_U`
 second-word threshold step is proved by the position-count Bernstein bound
@@ -1929,7 +1932,8 @@ cross-length pair-marginal separation (census only; the audit's extra
 has the same `q_g` definition defect; it recommends repairing it in a
 future packet. O7 remains **OPEN**; E27 keeps its label.
 
-**Further partial result, not audited (2026-12-15, `B > L` packet).** The note
+**Further partial result, audited in [b-gt-l-audit-506.md](b-gt-l-audit-506.md)
+(2026-12-15, `B > L` packet).** The note
 [b-gt-l-width9-506.md](b-gt-l-width9-506.md) §0. Result attacks this leaf on
 the `B > L` slice with a length-`h` accepting certificate (a check that
 accepts candidates `g` of any length `L <= |g| <= U`, not only `|g| = L`).
@@ -1954,7 +1958,9 @@ variance at `C N*` is below `lcm(h,m)^{-2}`. O7 remains **OPEN**; E27 keeps
 its label.
 
 **Span-`L` piece attacked; exact second moment pinned, pair separated,
-restricted families obstructed, not audited (2026-12-15, `B > L` packet).**
+restricted families obstructed; audited in
+[b-gt-l-lemmaw-audit-506.md](b-gt-l-lemmaw-audit-506.md) (2026-12-15, `B > L`
+packet).**
 The note [b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) (verifier
 `verify_506_b_gt_l_lemmaw.py`, 19,870 exact checks) attacks Lemma W's
 span-`L` decision directly. Proved there: (i) for the deconvolved width-`L`
@@ -1985,7 +1991,8 @@ Lemma W remains **OPEN** in general (adaptive order `>= 4`, a global
 the named remaining routes; a fixed-order-`r` conjecture for all `r` is
 labelled unproved). O7 remains **OPEN**; E27 keeps its label.
 
-**Reflection identity and order-4 census; not audited (2026-12-15,
+**Reflection identity and order-4 census; audited in
+[b-gt-l-lemmaw2-audit-506.md](b-gt-l-lemmaw2-audit-506.md) (2026-12-15,
 `B > L` packet).** The note [b-gt-l-lemmaw2-506.md](b-gt-l-lemmaw2-506.md)
 (verifier `verify_506_b_gt_l_lemmaw2.py`, 544,211 exact checks) continues
 the span-`L` attack on this leaf. Proved there (elementary): Theorem R, the
@@ -2014,8 +2021,9 @@ previous packet remains labelled unproved. O7 remains **OPEN**; E27 keeps
 its label.
 
 **Order-4 census gap closed on the repeated-window regime; conditional
-same-length separation, cross-length and runtime obstructions; not audited
-(2026-12-15, `B > L` packet).** The note [lemmaw4-506.md](lemmaw4-506.md)
+same-length separation, cross-length and runtime obstructions; audited in
+[lemmaw4-audit-506.md](lemmaw4-audit-506.md) (2026-12-15, `B > L` packet).**
+The note [lemmaw4-506.md](lemmaw4-506.md)
 (verifiers `verify_506_lemmaw4.py`, 68,993 exact checks in ~1 min, and the
 separate long search `search_506_lemmaw4.py`) closes the census gap left
 above. Proved there: (i) Theorem L4: at `L <= 4` no both-in-class pair
