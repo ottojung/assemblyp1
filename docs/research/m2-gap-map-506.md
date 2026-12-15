@@ -1074,6 +1074,30 @@ for infinitely many `L` is given, nothing is audited, and no decoder
 consequence follows (`T_16 \ E_16`, `P \ E_16`, `U \ E_16` and the full
 `(P-sound)` for `B > L` are untouched). O4 stays **OPEN** as a leaf.
 
+**Progress, not a closure (2026-12-15, orient packet, unaudited).**
+[x10-orient-506.md](x10-orient-506.md) (exact verifier
+`verify_506_x10_orient.py`, 58 checks) proves at `B = L`, `L >= 400`, with
+`C = 2 x 10^10` and worst-case `O(nL)`: the ordered-pair mean law
+`mu_p = (1/L)[alpha^2 L + alpha beta(m_a+m_c) + beta^2 N_p]` from the literal
+read law with `alpha = 1/60`, `beta = 14/15`; the reversal-transpose law
+`N_p(rev S)(a,c) = N_p(S)(c,a)`; McDiarmid concentration for the candidate
+query at candidate-derived lags `Lambda(g)` (`|Lambda| <= 37`, union factor
+1184) at `n = 200L(u+2)`. The wrapped `ANCHOR` branch (`ANCHOR` at `u+2` plus
+the `VERIFY_ORIENT` filter: force-`SING`, letter counts, ordered pairs at
+`Lambda(g)` within tolerance `196/(675L)`) is `(P-complete)` on `H_SING16`,
+hence on `U cap H_SING16 cap E_16^c` (Theorem COMP), and rejects the reversal
+rival `[rev S]` whenever `Gamma(S) >= 1` (Theorem REV; verified finite on
+`S_U` lag 100, `W33` lag 16, and the `L = 435`/`441` witnesses at lag 1 with
+`Gamma = 8`, and their reversals). Exact obstructions: a primitive pair at
+`L = 33` in `SING \ H^(16)` with equal counts and equal pair matrices at every
+lag of `Lambda(g*)` (steps 2--4 cannot prove `(P-sound)` there; ordered
+triples at `(1,5)` separate the pair finitely); an all-lag-symmetric word
+whose reversal is a distinct class (pair statistics at every lag cannot
+separate it from its reversal); single-lag-100 equality for `S_U`/`S_U'`
+separated only at candidate lag 400. No decoder for `U cap (H^(16))^c` is
+proved (the statistic is a verifier, not an estimator), and the full
+`(P-sound)` clause stays open, so **O4 stays OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -1198,6 +1222,19 @@ instance `S_0 in P \ E_16` (exact `Phi_16 != 1`), with repairs R-A1--R-A6
 (see O4). Hence the `P \ E_16` piece of the `(P-sound)` half is closed at
 `B = L`; `T_16 \ E_16`, `U \ E_16` and `B > L` are untouched, so O5 stays
 **OPEN**.
+
+**Progress, not a closure (2026-12-15, orient packet, unaudited).**
+[x10-orient-506.md](x10-orient-506.md) (see O4) proves at `B = L`, `L >= 400`:
+the branch-local force-`SING` step rejects every candidate under every
+non-`SING` slice truth except with probability at most `2^-(u+2)` at
+`n = 200L(u+2)` (`C = 2 x 10^10` via the imported yardstick), and the
+ordered-pair step rejects the reversal rival `[rev S]` under the explicit
+gap condition `Gamma(S) >= 1` (verified on `S_U`, `W33`, `L = 435`, `L = 441`
+and reversals). With the imported `ANCHOR` slice `(P-sound)` on `H^(16)`
+truths, the `(P-sound)` gap for this branch is exactly truths in
+`SING \ H^(16)` with a wrong non-reversal candidate (plus `B > L`), and the
+note gives an exact `L = 33` pair in `SING \ H^(16)` showing steps 2--4 alone
+cannot close it. Full slice `(P-sound)` stays **OPEN**; O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
