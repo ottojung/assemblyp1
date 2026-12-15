@@ -219,6 +219,43 @@ def middle_lemma(L):
     return L * L * ((L + 1) ** 2 + 1) <= (L + 1) ** 2 * (L * L + 1)
 
 
+# ============================ [C0] rank bound ============================
+# Equality graph for window_s = window_{s+d} on Z_m: edges {x, x+d} for
+# x = s .. s+L-2 (mod m).  Rank = m - (#components); the number of words
+# satisfying the equalities is 2^(m-rank).  Check 2*rank >= L-1
+# exhaustively at (m,L) = (12,7), (10,5), and by brute word count at
+# (10,5) for windows at starts 0 and d.
+def graph_rank(m, L, s, d):
+    parent = list(range(m))
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+
+    for i in range(L - 1):
+        x, y = (s + i) % m, (s + d + i) % m
+        rx, ry = find(x), find(y)
+        if rx != ry:
+            parent[rx] = ry
+    return m - len({find(a) for a in range(m)})
+
+
+for (mm, LL) in ((12, 7), (10, 5)):
+    for s in range(mm):
+        for d in range(1, mm):
+            r = graph_rank(mm, LL, s, d)
+            ok(2 * r >= LL - 1, "rank bound at m=%d L=%d s=%d d=%d" % (mm, LL, s, d))
+for d in range(1, 10):
+    cnt = 0
+    for x in itertools.product((0, 1), repeat=10):
+        if window(x, 0, 4) == window(x, d, 4):
+            cnt += 1
+    ok(cnt == 2 ** (10 - graph_rank(10, 5, 0, d)),
+       "word count = 2^(m-rank) at d=%d" % d)
+print("[C0] rank bound exhaustive at (12,7),(10,5); word counts match")
+
 # ============================ [C] marginal thresholds ============================
 MARG = {1: 53, 2: 104, 3: 154, 4: 205, 5: 255, 6: 306}
 for q, L0 in MARG.items():
