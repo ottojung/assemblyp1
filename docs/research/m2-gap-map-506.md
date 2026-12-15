@@ -1218,6 +1218,24 @@ exponent; `A^399 C` abstains at the located gate in Monte Carlo (the audit
 reproduces a located fraction of about `0.0025`, evidence only). The
 `U \ E_16` decoder gap is unchanged; O4 stays **OPEN**.
 
+**Progress, not a closure (2026-12-15, anchor-su packet; unaudited).**
+[x10-anchor-su-506.md](x10-anchor-su-506.md) (exact verifier
+`verify_506_x10_anchor_su.py`, 46 checks) proves a position-count
+concentration theorem off-home: for a 16-mer `w` with no partial period, the
+per-read position count `X` satisfies `X <= L/16` and `Var(X) <= E[X]`
+(overlapping occurrences impossible; disjoint windows are independent only
+given the read start), so Bernstein bounds
+`P[count(w) <= n/4]`. Applied to `S_U` (`w = C G A^14`,
+mean `0.280512...`, exponent `(u+2) * 2.399...`) this closes the `S_U`
+second-word threshold step that the anchor-off re-audit left open: the chain
+clash at `S_U` is now proved exactly as for the `L = 600` witness (whose
+second word gets the elementary exponent `377.67...`). The note also records
+the exact shift-mass identity `R = sum_{d != 0} r_d`, `r_d =
+sum_j K(W_j^(d), W_j)`, and `P[located at d] <= r_d`, with the vote identity
+inside a hit span; it does not bound the bad-vote mass beyond the crude
+`R < 0.440443...` threshold. No decoder and no `(P-complete)` on `U \ E_16` is
+proved, O4 is unchanged, so **O4 stays OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -1405,6 +1423,22 @@ uncovered set `{S in SING \ H^(16) : R(S) > 1/4}`, is **not** closed: `R` is
 unbounded (`S_U` 241.5, `L = 600` witness 5.69, and `A^{L-1}C` grows
 linearly). No wrong accepted output is known. O5 stays **OPEN** for the
 universal clause.
+
+**Progress, not a closure (2026-12-15, anchor-su packet; unaudited).**
+[x10-anchor-su-506.md](x10-anchor-su-506.md) (see O4) addresses the three
+open items of the anchor-off re-audit. (b) is closed: the `S_U`
+second-word threshold step is proved by the position-count Bernstein bound
+(`count(C G A^14) >= n/4` except with probability `2^{-(u+2)}` at
+`n = 4L(u+2)`), so `S_U` now has the same exact chain clash as the
+`L = 600` witness. (a) is not closed: the shift profile `r_d` sums to `R`
+and dominates the located shift mass, but no bound on
+`sum_{d in bad(r)} r_d` is proved for `R > 0.440443...`, and the set
+`{S in SING \ H^(16) : R(S) > 1/4}` still has no universal `(P-sound)`
+bound. (c) stays open: the conditional `19/20` inequality is exactly
+computed for `A^{L-1}C` at `L = 17..20` (`max_r P[corrupt at r | C] =
+2/89, 44/1775, 959/35348, 2963/100427`, all below `1/20`, no
+counterexample) but neither proved nor refuted. Full slice `(P-sound)`
+stays **OPEN**; O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
