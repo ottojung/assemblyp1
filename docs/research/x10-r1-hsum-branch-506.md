@@ -1,6 +1,8 @@
 # Branch-scale `H_SUM^eta` at `eps = 1/20`: class sums are boundary values of one correlation, an equal-reads sandwich, and the positive `M = O(1)` regime (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note, not yet independently audited.** Packet
+Status: **research note; independently audited in
+[x10-r1-hsum-branch-audit-506.md](x10-r1-hsum-branch-audit-506.md)
+(PASS with repairs R-B1-R-B4).** Packet
 `hsum-branch` (issue #506, milestone 2), branch
 `research/506-s50-hsumbranch-20261215`, based on `origin/optimal-noisy`
 at `d7d7dae` (merge 170). Scope lock:
@@ -27,18 +29,19 @@ sums for the `R1 (3C)` family by another certificate.
 | Item | Verdict | Where |
 |---|---|---|
 | Computability of branch-scale `H_SUM^eta` in `O(nL)` | **Open.** No algorithm is exhibited; no lower bound is proved. The question is reduced exactly to a per-read problem `BLOCK-SUM(b)` (up to the `n0` factor) | Theorems BOUNDARY, SANDWICH; `§5` |
-| Sandwich | **Proved here.** `H_SUM => H_SUM^eta => H_SUM` with a `Theta(B0 n0(L,u))` time blow-up, `n0 = ceil(10^7 b^2 L (u+lnL))` | Theorem SANDWICH (`§3`) |
+| Sandwich | **Proved here.** `H_SUM => H_SUM^eta`, and `H_SUM^eta` re-proves exact `H_SUM` only with a `Theta(B0 n0(L,u))` time blow-up (not `H_SUM` itself), `n0 = ceil(10^7 b^2 L (u+lnL))` | Theorem SANDWICH (`§3`) |
 | Consequence for binary cross-correlation | **Proved here.** `H_SUM^eta` gives BIN-CORR in `O(b^2 L^2 (u+lnL))` word-RAM time, not `O(L)`; no EQUIV-strength proof | Corollary SANDWICH-CORR (`§3.3`) |
-| Positive regime | **Proved here.** All class sums are computable exactly in `(M+1)L + O(L)` operations, `M = ceil((L-2)/b)`; hence `O(nL)` whenever `M = O(1)`, i.e. `b >= (L-2)/K`. For every fixed `b`, `H_SUM(b,B0)` holds for all `L <= (K+1)b`: the asymptotic content of `H_SUM` is exactly `L/b -> infinity` | Theorem M-CONST (`§4`) |
+| Positive regime | **Proved here** (range repaired R-B3). All class sums are computable exactly in `(M+1)L + O(L)` operations, `M = ceil((L-2)/b)`; hence `O(K)L` whenever `M <= K`, i.e. `L <= Kb+2` (equivalently `b >= (L-2)/K`). On `L <= (K+1)b` one still has `M <= K+1` and `O(K)L`. This is a `K`-parameterized family, not the uniform hypothesis `H_SUM`; the remaining open content is the growing-`M` regime `L/b -> infinity` | Theorem M-CONST (`§4`) |
 | Exact core of the open problem | **`BLOCK-SUM(b)`** (`§5`): the `M` block sums of `R(s) = sum_t v_t u_{t+s}` (`v = u & shift_x u`) in `O(L)` per read. Known: `O(ML)`, FFT `O(L log L)`, `O(L)` for `M = O(1)`; at `b = 1` it is EQUIV (imported) | `§5` |
 | Avoid class sums (packet goal (c)) | **Not attempted.** Nothing here changes what BRANCH-CHI uses | `§6` |
 
 So the decision for this packet: **not decided**; the branch-scale
 `H_SUM^eta` is not shown computable in `O(nL)` and not shown
-EQUIV-strength. What is proved here is that it sits strictly between
-exact `H_SUM` (EQUIV, imported) and exact `H_SUM` at a
-`Theta(n0)`-factor, that its per-read core is a precise `M`-output
-problem, and that this core is linear-time exactly when `M = O(1)`.
+EQUIV-strength. What is proved here is that it sits between exact
+`H_SUM` (EQUIV, imported) and exact `H_SUM` at a `Theta(n0)`-factor
+(strictness is not proved), that its per-read core is a precise
+`M`-output problem, and that this core is linear-time in the
+`M = O(1)` regime (for growing `M` it is open, not excluded).
 **No milestone is complete.**
 
 Companion finite verifier:
@@ -127,24 +130,33 @@ read `u in {0,1}^L`. Put `v_t = u_t u_{t+x}` (indices in `Z_L`), let
 extended by `Q(q+L) = Q(q) + |u|`), and define
 
 ```
-G(s) = sum_t v_t Q(t+s),        R(s) = sum_t v_t u_{t+s}      (s in Z).
+G(s) = sum_t v_t Q(t+s)  (s >= 0),   R(s) = sum_t v_t u_{t+s}  (s in Z).
 ```
 
-Both are `L`-periodic in `s`; `G(s) <= L * 2L` and `R(s) <= L` are one
-word (`w = Theta(log(nL))`).
+(`Q` is defined for `q >= 0`; extending it to all integers is possible but
+not needed: `G` is used only at nonnegative arguments.)
+
+`R` is `L`-periodic in `s`; `G` is **not** `L`-periodic in general:
+`G(s+L) = G(s) + |u| sum_t v_t`, so only its difference `R` is periodic.
+On the range used below (`s <= x+L`, `x < L`) one has `Q(t+s) <= 3L`,
+hence `G(s) <= 3L^2` and `R(s) <= L`; both are `O(log L)` bits, i.e. a
+constant number of `Theta(log(nL))` words (repair R-B1).
 
 **Theorem BOUNDARY (proved here).** *Let `J` be one class of the
 balanced partition of `A_x`, with lags `a_1 < ... < a_k` (consecutive in
 `A_x`), and `S_J := sum_{a in J} F_a(u)`. Then*
 
-- *(i) `R(s) = G(s+1) - G(s)` for every `s`;*
+- *(i) `R(s) = G(s+1) - G(s)` for every `s >= 0`;*
 - *(ii) `S_J = G(x + a_k + 1) - G(x + a_1) - [a_1 <= L-x <= a_k] * R(0)`;*
 - *(iii) `S_J = sum_{a in J} R(x+a)`.*
 
 *Hence the whole class-sum vector is determined by the `M+1` values
 `G(x + a^{(1)}), G(x + a^{(2)}), ..., G(x + a^{(M)}+1)` at the class
 boundaries (one `O(L)` scan per value), and equivalently by the block
-sums of `R` over the shifted partition `{(x+a) mod L : a in J}`.*
+sums of `R` over the shifted partition `{(x+a) mod L : a in J}`.* The
+`M+1` arguments are `x+f_1` and `x+l_j+1` for `j = 1..M`, where
+`f_j`/`l_j` are the first/last lag of class `j`; the displayed
+`a^{(1)}, ..., a^{(M)}` is shorthand for these class boundaries.
 
 *Proof.* (i) `G(s+1) - G(s) = sum_t v_t (Q(t+s+1) - Q(t+s)) =
 sum_t v_t u_{t+s}` since `Q(q+1) - Q(q) = u_{q mod L}`. (iii)
@@ -166,10 +178,10 @@ normalized sums `X_J` as exact `Fraction`s on 18,576 checks.
 **Remark 2.1 (index forms).** With `P(q) = Q(q) mod L`-style linear
 prefixes the same identity reads: class sums are differences of the
 correlation of `v` with the prefix array of `u`, i.e. `M+1` entries of a
-Toeplitz matrix-vector product. `G` is `L`-periodic and `R` is its
-difference, so (iii) is a partition of the cyclic correlation `R` into
-`M` blocks (with one point deleted from one block, the one meeting the
-hole).
+Toeplitz matrix-vector product. `R` is `L`-periodic and is the difference
+of `G` (`G(s+1)-G(s) = R(s)`; `G` itself is not periodic, R-B1), so (iii)
+is a partition of the cyclic correlation `R` into `M` blocks (with one
+point deleted from one block, the one meeting the hole).
 
 ## 3. Theorem SANDWICH: branch-scale `eta` is between exact `H_SUM` and its `n0`-fold version
 
@@ -222,10 +234,12 @@ This is quadratic, not linear: it is the precise sense in which the
 branch-scale hypothesis is **not shown EQUIV-strength** here. The
 obstruction to a linear-time replication reduction is arithmetic, not
 conjectural: a legal `H_SUM^eta` instance with `Lambda`-bit reads contains
-`m = n0(Lambda,u)` reads, so writing it costs
-`Omega(m Lambda) = Omega(b^2 Lambda^2 (u + lnLambda))` words/bits before
-any computation. A linear-time reduction making calls of lengths
-`Lambda_1, ..., Lambda_k` therefore has
+`m = n0(Lambda,u)` reads; its input alone is
+`m Lambda = Omega(b^2 Lambda^2 (u + ln Lambda))` bits, and the call's
+`O(nL)` word-RAM budget is `O(m Lambda)` word operations. A linear-time
+reduction making calls of lengths `Lambda_1, ..., Lambda_k` therefore has
+`sum_i m_i Lambda_i = O(L)`, hence
+`sum_i Lambda_i^2 (u + ln Lambda_i) = O(L/b^2)` and a fortiori
 `sum_i Lambda_i^2 <= O(L/(b^2 u))`; in particular the replication route
 `Lambda = Theta(L)` is far outside linear cost. No counting obstruction
 beyond this is proved here: short calls are cheap, and whether some
@@ -237,23 +251,33 @@ reduction assembles a length-`L` convolution from many short instances is
 **Theorem M-CONST (proved here).** *For every `L >= 2`, `x in [1,B0]`,
 `b >= 1` and read `u`, the balanced class sums `S_J` are computable exactly
 in at most `(M+1) L + O(L)` word-RAM additions and `O(L)` extra words,
-`M = ceil((L-2)/b)`. Hence for every `K >= 1` and every `b >= (L-2)/K`,
-all class sums are exact in `(K+1)L + O(L) = O(L)` operations per read,
-and `H_SUM(b,B0)` holds at every `L <= (K+1) b` with constant `O(K)`.*
+`M = ceil((L-2)/b)`. Hence for every `K >= 1` and every `L <= Kb+2`
+(equivalently `b >= (L-2)/K`), all class sums are exact in
+`(K+1)L + O(L) = O(K)L` operations per read. On the larger range
+`L <= (K+1)b` one has `M <= K+1` and cost `(K+2)L + O(L) = O(K)L`.
+This does **not** establish the uniform hypothesis `H_SUM(b,B0)`, whose
+constant may depend only on `(b,B0)`: the displayed constant is `O(K)`
+with `K ~ L/b`.*
 
 *Proof.* By Theorem BOUNDARY (ii) it suffices to evaluate `G` at the
 `M+1` boundaries: each `G(s) = sum_t v_t Q(t+s)` is `L` products and
 additions after one `O(L)` prefix computation, and the `M+1` boundary
 values plus the `M` subtractions (and at most one hole correction
 `R(0)`, one `O(L)` term) cost at most `(M+1)L + O(L)`. With
-`b >= (L-2)/K`, `M = ceil((L-2)/b) <= K`. For fixed `b`, `L <= (K+1)b`
-means `K >= (L-2)/b`, so the bound is `O(L)` with constant depending on
-`(b,B0)` only. `[]` Verifier [D] checks `M <= K` and the cost bound for
-`K in {1,2,3,4,10}` and several `L`.
+`b >= (L-2)/K`, `M = ceil((L-2)/b) <= K`; conversely `M <= K` is exactly
+`L <= Kb+2`. For `L <= (K+1)b`, `M <= K+1`, so the cost is at most
+`(K+2)L + O(L)`. The constant is `O(K)`, i.e. it depends on the ratio
+`L/b`, not only on `(b,B0)`; M-CONST therefore does not prove the uniform
+`H_SUM` hypothesis. `[]` Verifier [D] checks `M <= K` and the cost bound
+at `b = ceil((L-2)/K)` for `K in {1,2,3,4,10}` and several `L` (it does
+not test the larger range `L <= (K+1)b`, where the note's original
+`M <= K` claim fails; audit counterexample `K=1, b=3, L=6, M=2`).
 
-**Remark 4.1.** For a fixed `b`, `H_SUM(b,B0)` is therefore *proved* on
-the finite range `L <= (K+1)b` and open only as `L/b -> infinity`. The
-open problem is exactly "many classes": `M = Theta(L/b)` growing.
+**Remark 4.1.** For a fixed `b`, M-CONST gives an `O(K)L` bound on each
+range `L <= Kb+2` (and `O(K)L` on `L <= (K+1)b`), with a constant that
+grows with `K ~ L/b`. It does not prove the uniform hypothesis
+`H_SUM(b,B0)`. The remaining content is the growing-`M` regime
+`L/b -> infinity`, where `M = Theta(L/b)`.
 
 ## 5. The exact open core: `BLOCK-SUM(b)`
 
@@ -282,12 +306,15 @@ What is known about `BLOCK-SUM(b)`:
 
 The `b = 1` case is the full-strength profile: `F_a = R(x+a)` for all `a`
 is exactly the family of binary correlations (I-EQUIV). The `M = O(1)`
-case is linear. Everything between is the `M`-output block-sum problem
-`O(ML)` vs `O(L log L)` vs an unknown `O(L)`: it is a subset-output
-Toeplitz problem (Remark 2.1), and no method in the notes computes it in
-`O(L)` for unbounded `M`; the imported refutations cover kinds (i)-(iv)
-and the first-stage shapes at the `N*` scale, and the sampling counts of
-the context notes are sufficient-condition counts, not lower bounds.
+case is linear. For general `b` the displayed `O(ML)` and `O(L log L)` are
+**both upper bounds** (the better is `O(min(ML, L log L))`), not a
+lower-upper bracket: neither is a lower bound, and the only trivial lower
+bound is the output size `Omega(M) = Omega(L/b)` (plus reading the input).
+It is a subset-output Toeplitz problem (Remark 2.1), and no method in the
+notes computes it in `O(L)` for unbounded `M`; the imported refutations
+cover kinds (i)-(iv) and the first-stage shapes at the `N*` scale, and the
+sampling counts of the context notes are sufficient-condition counts, not
+lower bounds (repair R-B4).
 
 **Remark 5.1 (sampling shape, for the record).** With `m = n0` reads, a
 per-read estimate of `X_J` from `s` uniformly sampled positions `t`
@@ -310,8 +337,8 @@ coefficient `112500`.
   for BIN-CORR. The sandwich and the cost accounting of `§3.3` are
   reductions and blow-up statements only.
 - No EQUIV-strength proof for `H_SUM^eta`; conversely no proof that it is
-  strictly weaker. `H_SUM => H_SUM^eta => H_SUM` at a `Theta(n0)` factor
-  is all that is proved.
+  strictly weaker. `H_SUM => H_SUM^eta`, and `H_SUM^eta` re-proves exact
+  `H_SUM` only at a `Theta(B0 n0)` time factor, is all that is proved.
 - Packet goal (c) (avoid class sums by another certificate for the
   `R1 (3C)` family) is **not attempted**; BRANCH-CHI's use of class sums
   is unchanged, and `H_SUM^eta` remains its single hypothesis (I-ETA).
@@ -358,20 +385,22 @@ statements are proved in `§§2-5`.
   `M+1` boundary values of `G(s) = sum_t v_t Q(t+s)`, equivalently the
   `M` block sums of the cyclic correlation `R(s) = sum_t v_t u_{t+s}`
   (one hole correction at most). (2) Theorem SANDWICH (**proved here**):
-  `H_SUM => H_SUM^eta => H_SUM` at a `Theta(B0 n0(L,u))` time factor via
-  equal-reads rounding (`|J| eta <= 3/20 < 1/2`), and hence BIN-CORR in
-  `O(b^2 L^2 (u+lnL))`; not EQUIV-strength by this route, with the
-  arithmetic obstruction to linear-time replication recorded. (3)
-  Theorem M-CONST (**proved here**): exact class sums in
-  `(M+1)L + O(L)` operations; linear for `M = O(1)`, so `H_SUM(b,B0)`
-  holds for `L <= (K+1)b` and the open content is `L/b -> infinity`.
-  (4) The exact open core is named `BLOCK-SUM(b)` (`§5`); `b = 1` is
-  EQUIV (imported), `M = O(1)` is linear (proved), general `b` is open
-  between `O(L^2/b)` and FFT `O(L log L)`. No milestone completion.
+  `H_SUM => H_SUM^eta`, and `H_SUM^eta` re-proves exact `H_SUM` only at a
+  `Theta(B0 n0(L,u))` time factor via equal-reads rounding
+  (`|J| eta <= 3/20 < 1/2`), and hence BIN-CORR in `O(b^2 L^2 (u+lnL))`;
+  not EQUIV-strength by this route, with the arithmetic obstruction to
+  linear-time replication recorded. (3) Theorem M-CONST (**proved here**):
+  exact class sums in `(M+1)L + O(L)` operations; `O(K)L` for `M <= K`,
+  i.e. `L <= Kb+2` (and `O(K)L` on `L <= (K+1)b`). This is a
+  `K`-parameterized bound, not the uniform `H_SUM`; the open content is
+  `L/b -> infinity`. (4) The exact open core is named `BLOCK-SUM(b)`
+  (`§5`); `b = 1` is EQUIV (imported), `M = O(1)` is linear (proved),
+  general `b` has the two upper bounds `O(L^2/b)` and FFT `O(L log L)`
+  with no nontrivial lower bound. No milestone completion.
 - **Epistemic class.** Research note. Theorems BOUNDARY, SANDWICH and
   M-CONST are **proved here** from the imported audited facts of `§1.3`;
   finite checks are **verified finite** evidence for listed instances
-  only. Not independently audited; no Lean/kernel check.
+  only. Independently audited (see the audit note); no Lean/kernel check.
 - **Assumptions.** #506 scope lock; exactly `eps = 1/20`; `R1 (3C)` at
   `h = L = B`, `L > L1`, `x in [1,B0]`, fixed `b`; word-RAM
   `Theta(log(nL))` words with reads given as arrays; imports
