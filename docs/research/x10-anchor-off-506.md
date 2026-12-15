@@ -54,9 +54,10 @@ universal statement open:
   `S notin SING` or `R(S) <= 1/4`, at `n = 4L(u+2)`, `L >= 17`, `u >= 3`,
   `ANCHOR` returns a verified `g` that is not a rotation of `S` with
   probability at most `(3/4) 2^-u`. Since `4L(u+2) <= 6 x 10^8 N*` by the
-  audited yardstick, this is Definition P's `(P-sound)` clause with
-  **`C_0 <= 6 x 10^8`** (displayed). This answers the orient audit's R-O3
-  request for a bound on `C_0`, on that class.
+  audited yardstick, this is Definition P's `(P-sound)` clause **restricted
+  to that class**, with **`C_0 <= 6 x 10^8`** (displayed). This answers the
+  orient audit's R-O3 request for a bound on `C_0`, on that class. It does
+  not give `N_A <= 6 x 10^8 N*` (audit repair R-AO4).
 * The class is nonempty inside `SING \ H^(16)`: `S*` of the orient note
   (`L = 33`, `R = 0.05579...`), the word `S40` (`L = 40`, `R = 0.00212...`)
   and, at the packet's scope, a displayed `L = 400` word (Section 4).
@@ -122,7 +123,12 @@ multiplicity `1` of `S` when `S in SING`, and step 1 abstains when
 *Proof.* The mean read count of `W_j` is
 `n sum_e K(e, W_j) >= n K(W_j, W_j) = n (19/20)^16 > (43/100) n`, because
 `W_j` is a window of `S` (the sum is over all windows `e` of `S` and the term
-`e = W_j` is at distance 0). Chernoff at threshold `1/4 < 43/100` gives
+`e = W_j` is at distance 0). Rigorously (audit repair R-AO5), `count(W_j)` is
+at least the number of reads that contain `W_j` at least once; those
+indicators are independent Bernoulli variables with parameter at least
+`(19/20)^16` (the read window at the true position `p-j` is `W_j` unless
+corrupted), so the Chernoff bound below applies to this sum and not to the
+raw position count. Chernoff at threshold `1/4 < 43/100` gives
 `Pr[count(W_j) < n/4] <= exp(-n D(1/4 || 43/100))` and
 `D(1/4 || 43/100) >= 7/100` (exact rational bound, verifier [A]). At
 `n >= 4L(u+2) >= 68(u+2)` (`L >= 17`), `7n/100 >= (u+7) ln 2` (linear, checked
@@ -225,10 +231,17 @@ E[V] <= E[M] + n/20,        E[G] >= (19/20) E[C].
 (`C`), `read[i+r]` equals `S[p+r]` unless position `r` is corrupted
 (probability `1/20`); if it is misaligned (`M`) it may vote wrongly; if not
 located it does not vote. Hence `V <= M + 1[position r corrupted]` and
-`E[V] <= E[M] + n/20`. For `G`, a `C` read votes correctly unless position
-`r` is corrupted, and conditioning on `C` (a decreasing event in the
-corruption set) can only lower the corruption probability (FKG):
-`P[C and not corrupted at r] >= (19/20) P[C]`. `[]`
+`E[V] <= E[M] + n/20`. For `G`, a `C` read votes correctly unless the read
+position aligned with `r` is corrupted. The FKG step `P[C and not corrupted
+at r] >= (19/20) P[C]` needs `C` to be decreasing in the corruption set, and
+that is not established (audit repair R-AO1: a wrong hit can appear when a
+corruption is removed; an exact `k = 3` binary analogue is in the audit).
+What is immediate is `E[G] >= E[C] - n/20` (no conditioning: the expected
+number of corrupted positions is `n/20`). Either way `E[G]-E[V]` is at least
+the margin below; with the FKG-free bound it is `2 p_loc - 1 - R - 1/10 =
+0.19044...` at `R = 1/4`, and the Hoeffding union below holds for `L >= 20`
+(hence for the packet's `L >= 400`). The FKG inequality is needed only for
+`17 <= L <= 19` at `u = 3,4`. `[]`
 
 **Theorem 3 ((P-sound) on the spurious-hit class; proved here).** *Let
 `L >= 17`, `u >= 3`, `n >= 4L(u+2)`. For every `S in C_506(L)` with
@@ -248,21 +261,28 @@ from `S` at some position. By Lemmas 3.3 and 3.4 with `R = R(S) <= 1/4`,
 E[G] - E[V] >= (19/20)(p_loc - R) - (1 - p_loc) - 1/20 >= 0.2144...
 ```
 
-(the value at `R = 1/4`, exact in verifier [F]). The variables `G_t - V_t`
+(the value at `R = 1/4`, exact in verifier [F]; this display uses the FKG
+step of Lemma 3.4, and with the FKG-free bound it is `>= 0.19044...`, for
+which the union below still holds at `L >= 20`). The variables `G_t - V_t`
 are independent over reads, in `[-1,1]`, so Hoeffding gives
 `Pr[majority fails at r] <= exp(-margin^2 n / 2)`, and the union over the `L`
-positions is at most `2^{-(u+3)}` at `n = 4L(u+2)`, `L >= 17` (checked
-exactly at `L = 17, u = 3`; both sides increase in `L` and `u`). The total is
+positions is at most `2^{-(u+3)}` at `n = 4L(u+2)`, `L >= 17` (audit repair
+R-AO3: the ratio `L exp(-margin^2 n/2) / 2^{-(u+3)}` has log-derivative
+`1/L - 2(u+2) margin^2` in `ln L` and `ln 2 - 2L margin^2` in `u`, both
+negative for `L >= 17`, `u >= 3`, and it is `< 1` at `L = 17, u = 3`). The total is
 `2^{-(u+1)} + 2^{-(u+3)} + 2^{-(u+3)} = (3/4) 2^-u`. `[]`
 
 **Corollary 3.5 (`C_0`).** *At the slice, `n = 4L(u+2) <= 6 x 10^8 N*` by
 [I-YARD]: `N* >= 10^-8 L(u+ln L)` and `4(u+2) <= 6(u+ln L)` for `u >= 3`,
 `L >= 2` (at the boundary `u = 3`, `L = 2` this is `20 <= 18 + 6 ln 2`, and
 `ln 2 > 1/3`, verifier [A]). Hence on the class of Theorem 3 the `(P-sound)`
-clause of Definition P holds with `C_0 <= 6 x 10^8`, displayed. Combined
-with [I-ANCHOR-C] (`N_q = 4L(u+2) <= 6 x 10^8 N*`) the branch is
-promise-certified there with `C_0 <= 6 x 10^8` and `c_q = 6 x 10^8`, i.e.
-`N_A <= 6 x 10^8 N*`. (Inside the selector at exponent `u = t+s` the standard
+clause of Definition P, restricted to that class, holds with
+`C_0 <= 6 x 10^8`, displayed. On `H_SING16` the audited [I-ANCHOR-C] gives
+`(P-complete)` for `L >= 400` with `N_q = 4L(u+2) <= 6 x 10^8 N*` and
+`c_q = 6 x 10^8`. This does **not** make the branch promise-certified in
+the sense of Definition P: on `{S in SING \ H^(16) : R(S) > 1/4}` neither
+clause applies, so no bound `N_A <= 6 x 10^8 N*` follows (audit repair
+R-AO4). (Inside the selector at exponent `u = t+s` the standard
 conversion `X2'(c)` of [composition3-promise-506.md](composition3-promise-506.md)
 multiplies by at most `125`; that selector-level factor is not included in
 the displayed branch-level constant.)*
@@ -285,16 +305,21 @@ is labelled in [G].
   at `p = 100`. `mean(C A^15) = 1908826972335310165069/122880000000000000000
   = 15.534073...` and `mean(C G A^14) =
   103408286333690108081/368640000000000000000 = 0.280512...`. Both words have
-  `C` at offset `0` and both means exceed `1/4`; at `n = 4L(u+2)` both are in
-  `Ahat` except with probability at most `2^{-(u+1)}` (Chernoff with the
-  exact exponents `n D(1/4||mean) >= (u+2) ln 2`). Hence the offset map is not
-  injective and `ANCHOR` abstains with probability `>= 1 - 2^{-(u+1)}`.
+  `C` at offset `0`. `C A^15 = W_0` is a truth window, so
+  `count(C A^15) >= Bin(n, (19/20)^16)` and it is in `Ahat` except with
+  probability at most `2^{-(u+2)}`. The second mean is exactly `0.280512...
+  > 1/4`, but the displayed Chernoff exponent `n D(1/4||mean)` is not valid
+  for the position count (a read can contribute up to `L` positions, audit
+  repair R-AO2); this note does not prove that `C G A^14` is in `Ahat`.
   `R(S_U) = 241.503...`.
 * **The `L = 600` witness `A^300 C G A^298`.** `mean(C A^15) =
   1248931555845572395241/276480000000000000000 = 4.5174...` and
   `mean(C G A^14) = 3445451841305859365573/6635520000000000000000 =
-  0.5192...`; both `> 1/2`, so both are in `Ahat` except with probability
-  `<= 2 exp(-n/10)`, and `ANCHOR` abstains. `R = 5.687...`.
+  0.5192...`. `C G A^14 = W_0` is a truth window, so it is in `Ahat` except
+  with probability at most `2^{-(u+2)}`; for `C A^15` the `[0,L]`-scaled
+  Chernoff exponent is `n D(1/(4L) || mean/L) >= 14(u+2) ln 2` (audit
+  repair R-AO2). Hence the offset map is not injective and `ANCHOR`
+  abstains except with probability at most `2^{-(u+1)}`. `R = 5.687...`.
 * **`A^399 C` (`L = 400`).** `A^16` occurs `384` times. In Monte Carlo
   (seeded, [G]) `ANCHOR` abstains at the located gate (`located < n/2`);
   this located-count statement is Monte Carlo only.
@@ -323,9 +348,12 @@ The universal statement on `SING \ H^(16)` is **open**. The exact reduction is:
   located reads. The proved bound is `E[M] <= 1 - p_loc = 0.2298...`; the
   margin of Theorem 3 is positive for every `R < 0.4757...`, and the displayed
   `1/4` is a safe round value.
-* `R` is unbounded on `C_506` (`241.5` at `S_U`), but on the two words where
-  it is large the chain check fails and `ANCHOR` abstains. Whether `R` can be
-  large on the set where the chain passes is **open**.
+* `R` is unbounded on `C_506` (`241.5` at `S_U`; the family `A^{L-1}C` has
+  `R >= 15(L-16)(19/20)^15/60 -> infinity`). On the `L = 600` witness the
+  chain check fails and `ANCHOR` abstains (proved); on `S_U` the exact means
+  are above `n/4` but the threshold membership of the second offset-0 word is
+  not proved (audit R-AO2). Whether `R` can be large on the set where the
+  chain passes is **open**.
 * no truth is known on which `ANCHOR` outputs a wrong verified candidate, so
   no exact obstruction to `(P-sound)` exists in this note. What would settle
   the universal case: (i) a bound `R(S) <= 1/4` over the chain-passing class,
@@ -337,8 +365,10 @@ The universal statement on `SING \ H^(16)` is **open**. The exact reduction is:
 ## 6. Gap-map update
 
 *Gap-map update made by this packet:* a progress paragraph under O5 (and one
-line under O4) in [m2-gap-map-506.md](m2-gap-map-506.md), labelled unaudited;
-O4/O5 labels unchanged (OPEN).
+line under O4) in [m2-gap-map-506.md](m2-gap-map-506.md); audited with
+repairs R-AO1--R-AO5 in
+[x10-anchor-off-audit-506.md](x10-anchor-off-audit-506.md). O4/O5 labels
+unchanged (OPEN).
 
 ## 7. Finite verifier
 
@@ -362,9 +392,12 @@ integer arithmetic everywhere a decision is made; 96 recorded checks):
 ## 8. Honesty
 
 **Proved here (from the labelled audited imports and the literal read law):**
-Lemmas 2.2--2.4, Theorem 1, Corollary 2.5, Lemmas 3.2--3.4, Theorem 3,
-Corollary 3.5 (the `C_0` arithmetic), and the chain-clash abstentions of
-Section 4 (exact means plus Chernoff).
+Lemmas 2.2--2.4, Theorem 1, Corollary 2.5, Lemmas 3.2--3.3, Theorem 3, and
+Corollary 3.5 (the `C_0` arithmetic). Lemma 3.4's FKG step is not proved
+(the audit gives an FKG-free bound that keeps Theorem 3 at `L >= 400`); the
+`L = 600` chain clash of Section 4 is proved, the `S_U` one is not (audit
+R-AO1/R-AO2). See
+[x10-anchor-off-audit-506.md](x10-anchor-off-audit-506.md).
 
 **Verified finite (exact, bounded):** the mean values, `R` values, `p_loc`
 fractions and the small-`L` combinatorial checks of the verifier; evidence
@@ -393,8 +426,9 @@ selector. No general lower bound is claimed and no milestone is completed.
   (Corollary 2.5), and `(P-sound)` with `C_0 <= 6 x 10^8` on every truth with
   `R(S) <= 1/4` (Theorem 3, Corollary 3.5), a class containing `S*` (`L=33`),
   `S40` (`L=40`) and a displayed `L = 400` word. Not proved: the universal
-  statement; `R` is unbounded (`S_U` 241.5, `L=600` 5.69) and on those words
-  the chain fails and `ANCHOR` abstains. No wrong output is known.
+  statement; `R` is unbounded (`S_U` 241.5, `L=600` 5.69) and on the `L=600`
+  witness the chain fails and `ANCHOR` abstains (on `S_U` the second-word
+  threshold step is unproved, audit R-AO2). No wrong output is known.
 - **Epistemic class.** Analytical research note with exact finite
   verification and labelled Monte Carlo: partial positive theorems modulo
   audited imports plus an explicit reduction of the open part; not
