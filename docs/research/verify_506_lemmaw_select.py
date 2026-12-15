@@ -138,7 +138,8 @@ for L in range(6, 33):
     ok(2 * (h * (h - 1) // 2) < 4 ** (L - 1), f"union bound at L={L}")
 # direct exponent sufficient condition at the threshold L=32 (exact N_tot)
 ok(2 ** 31 + 2 > 32 + 31 * n_tot_dna(32), "exponent condition at L=32")
-for L in range(32, 61):
+ok(not (2 ** 23 >= 24 + 23 * n_tot_dna(24)), "exponent cond fails at L=24")
+for L in range(25, 61):
     ok(2 ** (L - 1) >= L + (L - 1) * n_tot_dna(L), f"exponent cond L={L}")
 
 # ---------- [D] finite simple instance h=5, L=3 ----------
