@@ -328,24 +328,36 @@ theorem prefixCount_le {L : ℕ} (Y : DNARead L) (j : ℕ) (a : DNA) : prefixCou
   unfold prefixCount
   exact (List.count_le_length).trans (List.length_take_le j (List.ofFn Y))
 
+theorem addr_ne_of_disj {x y a b : ℕ} (ha : a < 4) (hb : b < 4)
+    (h : x + 4 ≤ y ∨ y + 4 ≤ x) : x + a ≠ y + b := by omega
+
 /-- Registers and memory at the top of one inner iteration, after `j`
-letters of `Y` have been counted from `start`. -/
-structure InnerReady {w L : ℕ} (s : State w) (Y : DNARead L) (start cntBase j : ℕ) : Prop where
+letters of `Y` have been counted from `start`.  The accumulator memories
+are untouched by the inner loop (they live above the counter region), and
+every memory cell outside the counter region still equals `refMem`. -/
+structure InnerReady {w L : ℕ} (s : State w) (Y : DNARead L) (start cntBase j : ℕ)
+    (sumBase sqBase : ℕ) (sums sqs : DNA → ℕ) (refMem : Word w → Word w) : Prop where
   hJ : regVal s rJ = L - j
   hPtr : regVal s rPtr = start + j
   hCnt : CntMem s cntBase (prefixCount Y j)
   hCntReg : regVal s rCnt = cntBase
   hOne : regVal s rOne = 1
   hRead : ∀ t : Fin L, s.mem (encode w (start + t.val)) = encode w (Y t).val
+  hAcc : AccMem s sumBase sqBase sums sqs
+  hFrame : ∀ x : Word w, (∀ b : DNA, x ≠ encode w (cntBase + b.val)) →
+    s.mem x = refMem x
 
 theorem innerBody_runs {w L : ℕ} (s : State w) (Y : DNARead L) (start cntBase j : ℕ)
+    (sumBase sqBase : ℕ) (sums sqs : DNA → ℕ) (refMem : Word w → Word w)
     (hj : j < L) (hLw : L < 2 ^ w) (hstart : start + L < 2 ^ w)
-    (hcnt : cntBase + 4 ≤ 2 ^ w)
+    (_hcnt : cntBase + 4 ≤ 2 ^ w)
     (hdisj : start + L ≤ cntBase ∨ cntBase + 4 ≤ start)
-    (hReady : InnerReady s Y start cntBase j) :
+    (hCS : cntBase + 4 ≤ sumBase) (hCQ : cntBase + 4 ≤ sqBase)
+    (hsum4 : sumBase + 4 ≤ 2 ^ w) (hsq4 : sqBase + 4 ≤ 2 ^ w)
+    (hReady : InnerReady s Y start cntBase j sumBase sqBase sums sqs refMem) :
     ∃ t, Runs innerBody s t (2 * innerStep.length + 1) ∧
-      InnerReady t Y start cntBase (j + 1) := by
-  obtain ⟨hJ, hPtr, hCnt, hCntReg, hOne, hRead⟩ := hReady
+      InnerReady t Y start cntBase (j + 1) sumBase sqBase sums sqs refMem := by
+  obtain ⟨hJ, hPtr, hCnt, hCntReg, hOne, hRead, hAcc, hFrame⟩ := hReady
   have hptr_lt : start + j < 2 ^ w := by omega
   have hletter_lt : (Y ⟨j, hj⟩).val < 2 ^ w := by have := (Y ⟨j, hj⟩).isLt; omega
   have haddr_lt : cntBase + (Y ⟨j, hj⟩).val < 2 ^ w := by
@@ -578,46 +590,75 @@ theorem innerBody_runs {w L : ℕ} (s : State w) (Y : DNARead L) (start cntBase 
         rcases hdisj with h | h <;> omega
     rw [p4other _ hne, p3mem]
     exact hRead t
-  exact ⟨a6, hbody, p6J, p6Ptr, hCnt6, p6CntReg, p6One, hRead6⟩
+  have hAcc6 : AccMem a6 sumBase sqBase sums sqs := by
+    constructor
+    · intro b
+      have hne : encode w (sumBase + b.val) ≠ encode w (cntBase + (Y ⟨j, hj⟩).val) :=
+        encode_ne (lt_of_lt_of_le (Nat.add_lt_add_left b.isLt _) hsum4) haddr_lt
+          (addr_ne_of_disj b.isLt (Y ⟨j, hj⟩).isLt (Or.inr hCS))
+      rw [p6mem, p4other _ hne, p3mem]
+      exact hAcc.1 b
+    · intro b
+      have hne : encode w (sqBase + b.val) ≠ encode w (cntBase + (Y ⟨j, hj⟩).val) :=
+        encode_ne (lt_of_lt_of_le (Nat.add_lt_add_left b.isLt _) hsq4) haddr_lt
+          (addr_ne_of_disj b.isLt (Y ⟨j, hj⟩).isLt (Or.inr hCQ))
+      rw [p6mem, p4other _ hne, p3mem]
+      exact hAcc.2 b
+  have hFrame6 : ∀ x : Word w, (∀ b : DNA, x ≠ encode w (cntBase + b.val)) →
+      a6.mem x = refMem x := by
+    intro x hx
+    rw [p6mem, p4other _ (hx (Y ⟨j, hj⟩)), p3mem]
+    exact hFrame x hx
+  exact ⟨a6, hbody, p6J, p6Ptr, hCnt6, p6CntReg, p6One, hRead6, hAcc6, hFrame6⟩
 
 theorem innerCode_runs {w L : ℕ} (s : State w) (Y : DNARead L) (start cntBase : ℕ)
+    (sumBase sqBase : ℕ) (sums sqs : DNA → ℕ)
     (hLw : L < 2 ^ w) (hstart : start + L < 2 ^ w) (hcnt : cntBase + 4 ≤ 2 ^ w)
     (hdisj : start + L ≤ cntBase ∨ cntBase + 4 ≤ start)
+    (hCS : cntBase + 4 ≤ sumBase) (hCQ : cntBase + 4 ≤ sqBase)
+    (hsum4 : sumBase + 4 ≤ 2 ^ w) (hsq4 : sqBase + 4 ≤ 2 ^ w)
     (hJ : regVal s rJ = L) (hPtr : regVal s rPtr = start)
     (hCnt : CntMem s cntBase (fun _ => 0))
     (hCntReg : regVal s rCnt = cntBase) (hOne : regVal s rOne = 1)
-    (hRead : ∀ t : Fin L, s.mem (encode w (start + t.val)) = encode w (Y t).val) :
+    (hRead : ∀ t : Fin L, s.mem (encode w (start + t.val)) = encode w (Y t).val)
+    (hAcc : AccMem s sumBase sqBase sums sqs) :
     ∃ t, Runs innerCode s t (16 * L + 1) ∧
       regVal t rJ = 0 ∧ regVal t rPtr = start + L ∧
       CntMem t cntBase (fun a => readCount Y a) ∧
       regVal t rCnt = cntBase ∧ regVal t rOne = 1 ∧
-      (∀ u : Fin L, t.mem (encode w (start + u.val)) = encode w (Y u).val) := by
+      (∀ u : Fin L, t.mem (encode w (start + u.val)) = encode w (Y u).val) ∧
+      AccMem t sumBase sqBase sums sqs ∧
+      (∀ x : Word w, (∀ b : DNA, x ≠ encode w (cntBase + b.val)) → t.mem x = s.mem x) := by
   have hzero : prefixCount Y 0 = fun _ => 0 := prefixCount_zero Y
-  have aux : ∀ k (s : State w) j, j + k = L → InnerReady s Y start cntBase j →
+  have aux : ∀ k (s : State w) j (refMem : Word w → Word w), j + k = L →
+      InnerReady s Y start cntBase j sumBase sqBase sums sqs refMem →
       ∃ t, Runs innerCode s t (16 * k + 1) ∧ regVal t rJ = 0 ∧
         regVal t rPtr = start + L ∧ CntMem t cntBase (fun a => readCount Y a) ∧
         regVal t rCnt = cntBase ∧ regVal t rOne = 1 ∧
-        (∀ u : Fin L, t.mem (encode w (start + u.val)) = encode w (Y u).val) := by
+        (∀ u : Fin L, t.mem (encode w (start + u.val)) = encode w (Y u).val) ∧
+        AccMem t sumBase sqBase sums sqs ∧
+        (∀ x : Word w, (∀ b : DNA, x ≠ encode w (cntBase + b.val)) → t.mem x = refMem x) := by
     intro k
     induction k with
     | zero =>
-        intro s j hj hReady
-        obtain ⟨hJs, hPtrs, hCnts, hCntRegs, hOnes, hReads⟩ := hReady
+        intro s j refMem hj hReady
+        obtain ⟨hJs, hPtrs, hCnts, hCntRegs, hOnes, hReads, hAccs, hFrames⟩ := hReady
         have hjl : j = L := by omega
         have h0 : (s.get rJ).val = 0 := hJs.trans (by omega)
-        refine ⟨s, Runs.done h0, h0, ?_, ?_, hCntRegs, hOnes, hReads⟩
+        refine ⟨s, Runs.done h0, h0, ?_, ?_, hCntRegs, hOnes, hReads, hAccs, hFrames⟩
         · rw [hPtrs, hjl]
         · rw [hjl] at hCnts
           rw [prefixCount_eq] at hCnts
           exact hCnts
     | succ k ih =>
-        intro s j hj hReady
+        intro s j refMem hj hReady
         have hjL : j < L := by
           have := hReady.hJ
           omega
         obtain ⟨t, hbody, hReadyT⟩ :=
-          innerBody_runs s Y start cntBase j hjL hLw hstart hcnt hdisj hReady
-        obtain ⟨u, hrest, rest⟩ := ih t (j + 1) (by omega) hReadyT
+          innerBody_runs s Y start cntBase j sumBase sqBase sums sqs refMem
+            hjL hLw hstart hcnt hdisj hCS hCQ hsum4 hsq4 hReady
+        obtain ⟨u, hrest, rest⟩ := ih t (j + 1) refMem (by omega) hReadyT
         have hne : regVal s rJ ≠ 0 := by
           have := hReady.hJ
           omega
@@ -627,9 +668,10 @@ theorem innerCode_runs {w L : ℕ} (s : State w) (Y : DNARead L) (start cntBase 
           rw [innerStep_length]; ring
         rw [hcost] at hm
         exact ⟨u, hm, rest⟩
-  obtain ⟨t, h, hJ', hPtr', hC', hCr', hO', hR'⟩ :=
-    aux L s 0 (by omega) ⟨hJ, hPtr, by rw [hzero]; exact hCnt, hCntReg, hOne, hRead⟩
-  exact ⟨t, h, hJ', hPtr', hC', hCr', hO', hR'⟩
+  obtain ⟨t, h, hJ', hPtr', hC', hCr', hO', hR', hA', hF'⟩ :=
+    aux L s 0 s.mem (by omega)
+      ⟨hJ, hPtr, by rw [hzero]; exact hCnt, hCntReg, hOne, hRead, hAcc, fun x _ => rfl⟩
+  exact ⟨t, h, hJ', hPtr', hC', hCr', hO', hR', hA', hF'⟩
 
 /-! ## 6. Accumulation after one read -/
 
@@ -637,9 +679,6 @@ theorem innerCode_runs {w L : ℕ} (s : State w) (Y : DNARead L) (start cntBase 
 def Regions3 (c su sq : ℕ) : Prop :=
   (c + 4 ≤ su ∨ su + 4 ≤ c) ∧ (c + 4 ≤ sq ∨ sq + 4 ≤ c) ∧
     (su + 4 ≤ sq ∨ sq + 4 ≤ su)
-
-theorem addr_ne_of_disj {x y a b : ℕ} (ha : a < 4) (hb : b < 4)
-    (h : x + 4 ≤ y ∨ y + 4 ≤ x) : x + a ≠ y + b := by omega
 
 set_option maxHeartbeats 1600000 in
 /-- One accumulation step: with `rA2 = a + 1`, add the counter of `a` to
@@ -662,6 +701,9 @@ theorem afterBody_runs {w : ℕ} (s : State w) (a : DNA)
       CntMem t cntBase (Function.update c a 0) ∧
       AccMem t sumBase sqBase (Function.update sums a (sums a + c a))
         (Function.update sqs a (sqs a + (c a) ^ 2)) ∧
+      (∀ x : Word w, x ≠ encode w (cntBase + a.val) →
+        x ≠ encode w (sumBase + a.val) → x ≠ encode w (sqBase + a.val) →
+        t.mem x = s.mem x) ∧
       regVal t rOne = 1 := by
   obtain ⟨hreg_cs, hreg_cq, hreg_sq⟩ := hreg
   obtain ⟨hSumMem, hSqMem⟩ := hAcc
@@ -1050,7 +1092,7 @@ theorem afterBody_runs {w : ℕ} (s : State w) (a : DNA)
   have p13One : regVal a13 rOne = 1 := by
     have h : regVal a13 rOne = regVal a12 rOne := rfl
     rw [h, p12One]
-  refine ⟨a13, hbody, p13A2, ?_, ?_, p13One⟩
+  refine ⟨a13, hbody, p13A2, ?_, ?_, ?_, p13One⟩
   · intro b
     have hb4 : b.val < 4 := b.isLt
     by_cases hb : b = a
@@ -1097,5 +1139,253 @@ theorem afterBody_runs {w : ℕ} (s : State w) (a : DNA)
         have h3 : encode w (sqBase + b.val) ≠ encode w (sumBase + a.val) :=
           encode_ne (hltQ b) (hltS a) (hneQS b a)
         rw [p13other _ h1, p11other _ h2, p6other _ h3, hSqMem b, Function.update_of_ne hb]
+  · intro x h1 h2 h3
+    rw [p13other _ h1, p11other _ h3, p6other _ h2]
+
+/-! ## 7. Register preservation -/
+
+theorem afterBody_preserves {r : Reg} (h1 : r ≠ rA2) (h2 : r ≠ rAdr) (h3 : r ≠ rTmp)
+    (h4 : r ≠ rAdr2) (h5 : r ≠ rTmp2) : preserves r afterBody := by
+  apply preserves_block
+  intro i hi
+  simp only [afterStep, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5 | trivial
+
+theorem afterCode_preserves {r : Reg} (h1 : r ≠ rA2) (h2 : r ≠ rAdr) (h3 : r ≠ rTmp)
+    (h4 : r ≠ rAdr2) (h5 : r ≠ rTmp2) : preserves r afterCode :=
+  afterBody_preserves h1 h2 h3 h4 h5
+
+theorem innerBody_preserves {r : Reg} (h1 : r ≠ rA) (h2 : r ≠ rAdr) (h3 : r ≠ rTmp)
+    (h4 : r ≠ rPtr) (h5 : r ≠ rJ) : preserves r innerBody := by
+  apply preserves_block
+  intro i hi
+  simp only [innerStep, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5 | trivial
+
+theorem innerCode_preserves {r : Reg} (h1 : r ≠ rA) (h2 : r ≠ rAdr) (h3 : r ≠ rTmp)
+    (h4 : r ≠ rPtr) (h5 : r ≠ rJ) : preserves r innerCode :=
+  innerBody_preserves h1 h2 h3 h4 h5
+
+theorem regVal_of_preserves {w : ℕ} {c : Code} {s t : State w} {k : ℕ} {r : Reg}
+    (h : Runs c s t k) (hp : preserves r c) : regVal t r = regVal s r :=
+  congrArg Fin.val (run_frame h hp)
+
+/-! ## 8. Accumulation loop over the four letters -/
+
+set_option maxHeartbeats 800000 in
+theorem afterCode_runs {w : ℕ} (s : State w) (cntBase sumBase sqBase : ℕ)
+    (sums sqs c : DNA → ℕ)
+    (hA2 : regVal s rA2 = 4)
+    (hCntR : regVal s rCnt = cntBase) (hSumB : regVal s rSumBase = sumBase)
+    (hSqB : regVal s rSqBase = sqBase) (hOne : regVal s rOne = 1)
+    (hC : CntMem s cntBase c) (hAcc : AccMem s sumBase sqBase sums sqs)
+    (hreg : Regions3 cntBase sumBase sqBase)
+    (hcb : cntBase + 4 ≤ 2 ^ w) (hsb : sumBase + 4 ≤ 2 ^ w) (hqb : sqBase + 4 ≤ 2 ^ w)
+    (hcB : ∀ b : DNA, c b < 2 ^ w) (hcsB : ∀ b : DNA, sums b + c b < 2 ^ w)
+    (hcqB : ∀ b : DNA, c b * c b < 2 ^ w) (hqsB : ∀ b : DNA, sqs b + (c b) ^ 2 < 2 ^ w) :
+    ∃ t, Runs afterCode s t 121 ∧ regVal t rA2 = 0 ∧
+      CntMem t cntBase (fun _ => 0) ∧
+      AccMem t sumBase sqBase (fun b => sums b + c b) (fun b => sqs b + (c b) ^ 2) ∧
+      regVal t rOne = 1 ∧
+      (∀ x : Word w, (∀ b : DNA, x ≠ encode w (cntBase + b.val)) →
+        (∀ b : DNA, x ≠ encode w (sumBase + b.val)) →
+        (∀ b : DNA, x ≠ encode w (sqBase + b.val)) → t.mem x = s.mem x) ∧
+      (∀ r : Reg, r ∉ [rA2, rAdr, rTmp, rAdr2, rTmp2] → regVal t r = regVal s r) := by
+  have hltC : ∀ b : DNA, cntBase + b.val < 2 ^ w :=
+    fun b => lt_of_lt_of_le (Nat.add_lt_add_left b.isLt _) hcb
+  have hltS : ∀ b : DNA, sumBase + b.val < 2 ^ w :=
+    fun b => lt_of_lt_of_le (Nat.add_lt_add_left b.isLt _) hsb
+  have hltQ : ∀ b : DNA, sqBase + b.val < 2 ^ w :=
+    fun b => lt_of_lt_of_le (Nat.add_lt_add_left b.isLt _) hqb
+  have hA2_3 : regVal s rA2 = (3 : DNA).val + 1 := hA2.trans (by decide)
+  obtain ⟨t1, hb1, hA2_1, hC1, hAcc1, hFrame1, hOne1⟩ :=
+    afterBody_runs s (3 : DNA) cntBase sumBase sqBase sums sqs c
+      hA2_3 hCntR hSumB hSqB hOne hC hAcc hreg (hltC 3) (hltS 3) (hltQ 3)
+      hcb hsb hqb (hcB 3) (hcsB 3) (hcqB 3) (by rw [← pow_two]; exact hqsB 3)
+  have hpCnt1 : regVal t1 rCnt = cntBase :=
+    (regVal_of_preserves hb1 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hCntR
+  have hpSum1 : regVal t1 rSumBase = sumBase :=
+    (regVal_of_preserves hb1 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hSumB
+  have hpSq1 : regVal t1 rSqBase = sqBase :=
+    (regVal_of_preserves hb1 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hSqB
+  have hs2 : (Function.update sums (3 : DNA) (sums 3 + c 3)) (2 : DNA) = sums 2 :=
+    Function.update_of_ne (by decide) _ _
+  have hsqs2 : (Function.update sqs (3 : DNA) (sqs 3 + (c 3) ^ 2)) (2 : DNA) = sqs 2 :=
+    Function.update_of_ne (by decide) _ _
+  have hc2 : (Function.update c (3 : DNA) 0) (2 : DNA) = c 2 :=
+    Function.update_of_ne (by decide) _ _
+  have hA2_2 : regVal t1 rA2 = (2 : DNA).val + 1 := hA2_1.trans (by decide)
+  obtain ⟨t2, hb2, hA2_2', hC2, hAcc2, hFrame2, hOne2⟩ :=
+    afterBody_runs t1 (2 : DNA) cntBase sumBase sqBase _ _ _
+      hA2_2 hpCnt1 hpSum1 hpSq1 hOne1 hC1 hAcc1 hreg (hltC 2) (hltS 2) (hltQ 2)
+      hcb hsb hqb (by rw [hc2]; exact hcB 2) (by rw [hs2, hc2]; exact hcsB 2)
+      (by rw [hc2]; exact hcqB 2) (by rw [hsqs2, hc2, ← pow_two]; exact hqsB 2)
+  have hpCnt2 : regVal t2 rCnt = cntBase :=
+    (regVal_of_preserves hb2 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hpCnt1
+  have hpSum2 : regVal t2 rSumBase = sumBase :=
+    (regVal_of_preserves hb2 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hpSum1
+  have hpSq2 : regVal t2 rSqBase = sqBase :=
+    (regVal_of_preserves hb2 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hpSq1
+  have hs3 : (Function.update (Function.update sums (3 : DNA) (sums 3 + c 3)) (2 : DNA)
+      ((Function.update sums (3 : DNA) (sums 3 + c 3)) 2 + (Function.update c (3 : DNA) 0) 2)) (1 : DNA)
+      = sums 1 := by
+    rw [Function.update_of_ne (show (1 : DNA) ≠ 2 by decide),
+      Function.update_of_ne (show (1 : DNA) ≠ 3 by decide)]
+  have hsqs3 : (Function.update (Function.update sqs (3 : DNA) (sqs 3 + (c 3) ^ 2)) (2 : DNA)
+      ((Function.update sqs (3 : DNA) (sqs 3 + (c 3) ^ 2)) 2 + ((Function.update c (3 : DNA) 0) 2) ^ 2)) (1 : DNA)
+      = sqs 1 := by
+    rw [Function.update_of_ne (show (1 : DNA) ≠ 2 by decide),
+      Function.update_of_ne (show (1 : DNA) ≠ 3 by decide)]
+  have hc3 : (Function.update (Function.update c (3 : DNA) 0) (2 : DNA) 0) (1 : DNA) = c 1 := by
+    rw [Function.update_of_ne (show (1 : DNA) ≠ 2 by decide),
+      Function.update_of_ne (show (1 : DNA) ≠ 3 by decide)]
+  have hA2_1' : regVal t2 rA2 = (1 : DNA).val + 1 := hA2_2'.trans (by decide)
+  obtain ⟨t3, hb3, hA2_3', hC3, hAcc3, hFrame3, hOne3⟩ :=
+    afterBody_runs t2 (1 : DNA) cntBase sumBase sqBase _ _ _
+      hA2_1' hpCnt2 hpSum2 hpSq2 hOne2 hC2 hAcc2 hreg (hltC 1) (hltS 1) (hltQ 1)
+      hcb hsb hqb (by rw [hc3]; exact hcB 1) (by rw [hs3, hc3]; exact hcsB 1)
+      (by rw [hc3]; exact hcqB 1) (by rw [hsqs3, hc3, ← pow_two]; exact hqsB 1)
+  have hpCnt3 : regVal t3 rCnt = cntBase :=
+    (regVal_of_preserves hb3 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hpCnt2
+  have hpSum3 : regVal t3 rSumBase = sumBase :=
+    (regVal_of_preserves hb3 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hpSum2
+  have hpSq3 : regVal t3 rSqBase = sqBase :=
+    (regVal_of_preserves hb3 (afterBody_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hpSq2
+  have hs4 : ∀ (f : DNA → ℕ) (x y z : DNA → ℕ), True := fun _ _ _ _ => trivial
+  have hA2_0' : regVal t3 rA2 = (0 : DNA).val + 1 := hA2_3'.trans (by decide)
+  obtain ⟨t4, hb4, hA2_4, hC4, hAcc4, hFrame4, hOne4⟩ :=
+    afterBody_runs t3 (0 : DNA) cntBase sumBase sqBase _ _ _
+      hA2_0' hpCnt3 hpSum3 hpSq3 hOne3 hC3 hAcc3 hreg (hltC 0) (hltS 0) (hltQ 0)
+      hcb hsb hqb
+      (by
+        rw [Function.update_of_ne (show (0 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 3 by decide)]
+        exact hcB 0)
+      (by
+        simp only [Function.update_of_ne (show (0 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 3 by decide)]
+        exact hcsB 0)
+      (by
+        rw [Function.update_of_ne (show (0 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 3 by decide)]
+        exact hcqB 0)
+      (by
+        simp only [Function.update_of_ne (show (0 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 3 by decide)]
+        rw [← pow_two]
+        exact hqsB 0)
+  have hne1 : (s.get rA2).val ≠ 0 := by
+    intro hh
+    have h0 : regVal s rA2 = 0 := hh
+    rw [hA2] at h0
+    exact absurd h0 (by decide)
+  have hne2 : (t1.get rA2).val ≠ 0 := by
+    intro hh
+    have h0 : regVal t1 rA2 = 0 := hh
+    rw [hA2_1] at h0
+    exact absurd h0 (by decide)
+  have hne3 : (t2.get rA2).val ≠ 0 := by
+    intro hh
+    have h0 : regVal t2 rA2 = 0 := hh
+    rw [hA2_2'] at h0
+    exact absurd h0 (by decide)
+  have hne4 : (t3.get rA2).val ≠ 0 := by
+    intro hh
+    have h0 : regVal t3 rA2 = 0 := hh
+    rw [hA2_3'] at h0
+    exact absurd h0 (by decide)
+  have hdone : (t4.get rA2).val = 0 := hA2_4.trans (by decide)
+  have hm0 : Runs afterCode s t4
+      (1 + (2 * afterStep.length + 1) + (1 + (2 * afterStep.length + 1) +
+        (1 + (2 * afterStep.length + 1) + (1 + (2 * afterStep.length + 1) + 1)))) :=
+    Runs.more hne1 hb1 (Runs.more hne2 hb2 (Runs.more hne3 hb3
+      (Runs.more hne4 hb4 (Runs.done hdone))))
+  have hm : Runs afterCode s t4 121 := by
+    have hcost : (1 + (2 * afterStep.length + 1) + (1 + (2 * afterStep.length + 1) +
+        (1 + (2 * afterStep.length + 1) + (1 + (2 * afterStep.length + 1) + 1)))) = 121 := by
+      rw [afterStep_length]
+    rwa [hcost] at hm0
+  have hfin_cases : ∀ b : DNA, b = 0 ∨ b = 1 ∨ b = 2 ∨ b = 3 := by
+    intro b
+    have hv : b.val = 0 ∨ b.val = 1 ∨ b.val = 2 ∨ b.val = 3 := by
+      have := b.isLt; omega
+    rcases hv with h | h | h | h
+    · exact Or.inl (Fin.ext (by simp [h]))
+    · exact Or.inr (Or.inl (Fin.ext (by simp [h])))
+    · exact Or.inr (Or.inr (Or.inl (Fin.ext (by simp [h]))))
+    · exact Or.inr (Or.inr (Or.inr (Fin.ext (by simp [h]))))
+  refine ⟨t4, hm, hA2_4.trans (by decide), ?_, ?_, hOne4, ?_, ?_⟩
+  · intro b
+    rw [hC4 b]
+    congr 1
+    rcases hfin_cases b with rfl | rfl | rfl | rfl
+    · simp only [Function.update_self]
+    · simp only [Function.update_of_ne (show (1 : DNA) ≠ 0 by decide), Function.update_self]
+    · simp only [Function.update_of_ne (show (2 : DNA) ≠ 0 by decide),
+        Function.update_of_ne (show (2 : DNA) ≠ 1 by decide), Function.update_self]
+    · simp only [Function.update_of_ne (show (3 : DNA) ≠ 0 by decide),
+        Function.update_of_ne (show (3 : DNA) ≠ 1 by decide),
+        Function.update_of_ne (show (3 : DNA) ≠ 2 by decide), Function.update_self]
+  · constructor
+    · intro b
+      rw [hAcc4.1 b]
+      congr 1
+      rcases hfin_cases b with rfl | rfl | rfl | rfl
+      · simp only [Function.update_self,
+          Function.update_of_ne (show (0 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 3 by decide)]
+      · simp only [Function.update_of_ne (show (1 : DNA) ≠ 0 by decide), Function.update_self,
+          Function.update_of_ne (show (1 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (1 : DNA) ≠ 3 by decide)]
+      · simp only [Function.update_of_ne (show (2 : DNA) ≠ 0 by decide),
+          Function.update_of_ne (show (2 : DNA) ≠ 1 by decide), Function.update_self,
+          Function.update_of_ne (show (2 : DNA) ≠ 3 by decide)]
+      · simp only [Function.update_of_ne (show (3 : DNA) ≠ 0 by decide),
+          Function.update_of_ne (show (3 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (3 : DNA) ≠ 2 by decide), Function.update_self]
+    · intro b
+      rw [hAcc4.2 b]
+      congr 1
+      rcases hfin_cases b with rfl | rfl | rfl | rfl
+      · simp only [Function.update_self,
+          Function.update_of_ne (show (0 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (0 : DNA) ≠ 3 by decide)]
+      · simp only [Function.update_of_ne (show (1 : DNA) ≠ 0 by decide), Function.update_self,
+          Function.update_of_ne (show (1 : DNA) ≠ 2 by decide),
+          Function.update_of_ne (show (1 : DNA) ≠ 3 by decide)]
+      · simp only [Function.update_of_ne (show (2 : DNA) ≠ 0 by decide),
+          Function.update_of_ne (show (2 : DNA) ≠ 1 by decide), Function.update_self,
+          Function.update_of_ne (show (2 : DNA) ≠ 3 by decide)]
+      · simp only [Function.update_of_ne (show (3 : DNA) ≠ 0 by decide),
+          Function.update_of_ne (show (3 : DNA) ≠ 1 by decide),
+          Function.update_of_ne (show (3 : DNA) ≠ 2 by decide), Function.update_self]
+  · intro x hc hs hq
+    rw [hFrame4 x (hc 0) (hs 0) (hq 0), hFrame3 x (hc 1) (hs 1) (hq 1),
+      hFrame2 x (hc 2) (hs 2) (hq 2), hFrame1 x (hc 3) (hs 3) (hq 3)]
+  · intro r hr
+    have hp : preserves r afterCode :=
+      afterCode_preserves
+        (fun h => hr (by rw [h]; simp)) (fun h => hr (by rw [h]; simp))
+        (fun h => hr (by rw [h]; simp)) (fun h => hr (by rw [h]; simp))
+        (fun h => hr (by rw [h]; simp))
+    exact regVal_of_preserves hm hp
+
 
 end AssemblyP1.Noisy5BLGuardRAM
