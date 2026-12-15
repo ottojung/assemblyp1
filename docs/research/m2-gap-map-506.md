@@ -725,6 +725,18 @@ sub-threshold truths and part (iv) are unchanged
 ([x7-o1-tag0-506.md](x7-o1-tag0-506.md) §7). The whole of `PB1` is
 not proved and nothing is upgraded. O1 stays **OPEN**.
 
+**AUDIT-STATUS (2026-12-15, O1 tag-0 triple-arm audit).** Independent
+audit [x7-o1-tag0-review-506.md](x7-o1-tag0-review-506.md) §0 of
+[x7-o1-tag0-506.md](x7-o1-tag0-506.md) (verifier written for the audit,
+[verify_506_x7_o1_tag0_audit.py](verify_506_x7_o1_tag0_audit.py), 60
+exact checks): Overall for merge into `optimal-noisy`: **PASS with
+repairs** R1-R5 (repairs applied on this review branch); every packet
+item passes after the repairs and O1 stays OPEN. The triple search is
+`O(nL)` on the passing path (`nL >= 2^28 U^4` from the group guard), the
+soundness budget is unchanged, and the remainder wording is repaired to
+the sufficient-threshold convention. No leaf is upgraded: O1 stays
+**OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
