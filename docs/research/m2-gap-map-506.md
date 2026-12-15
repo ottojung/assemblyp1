@@ -125,6 +125,9 @@ obstruction of its parent.
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
     - `Psi_U` accept-side `(Q)` chain [PROVED-AUDITED] (E40)
+      - `Psi_U` accept side at `h = L`: exact `2^-u` completeness [PROVED-AUDITED] (E41)
+      - `Psi_U` accept side `(S)` conjunct at `L <= 17` [CONDITIONAL] (E42)
+      - `Psi_U` worst-case `O(nL)` runtime [OPEN] (E43)
     - `X10'` decoder remainder [OPEN] (E22)
       - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
       - `E_15` Euler branch [PROVED-AUDITED] (E25)
@@ -315,6 +318,26 @@ NOTE: [lean-506-guard-q5-506.md](lean-506-guard-q5-506.md) §Status
 STATUS: <<Independent review: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts -- **PASS with repairs R1-R3**; the module is independently audited (E40 `PROVED-AUDITED`).>>
 AUDIT: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (repairs applied on this review branch); every packet item passes after the repairs.>>
+
+ENTRY E41
+NODE: Psi_U accept side at h = L: exact 2^-u completeness (sharper (Q) tail)
+LABEL: PROVED-AUDITED
+NOTE: [lean-506-guard-q6-506.md](lean-506-guard-q6-506.md) §Status
+STATUS: <<**research note plus kernel-checked Lean module `AssemblyP1/Noisy5BLGuardQ6.lean`, PROVED-AUDITED** (independent review: [lean-506-guard-q6-review-506.md](lean-506-guard-q6-review-506.md) §Verdicts -- PASS with repairs R1-R2, documentation only)>>
+AUDIT: [lean-506-guard-q6-review-506.md](lean-506-guard-q6-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only; repairs applied on this review branch); every packet item passes after the repairs.>>
+
+ENTRY E42
+NODE: Psi_U accept side (S) conjunct at L <= 17
+LABEL: CONDITIONAL
+NOTE: [lean-506-guard-q6-506.md](lean-506-guard-q6-506.md) §1.2
+STATUS: <<The `(S)` conjunct is CONDITIONAL: the concrete small-`L` test `Psi_{L-1}` is not formalized in Lean, and the assembly theorem `PsiUc_accept_small_rotate` takes its completeness as the explicit hypothesis `hS : 1 - 2^-(u+34) <= Pr[Sconj]`.>>
+
+ENTRY E43
+NODE: Psi_U worst-case O(nL) runtime in a cost model
+LABEL: OPEN
+NOTE: [lean-506-guard-q6-506.md](lean-506-guard-q6-506.md) §2. Item (2): worst-case runtime
+STATUS: <<Runtime is therefore OPEN in Lean: the repository has no cost model for the guard `Psi_U'`.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
