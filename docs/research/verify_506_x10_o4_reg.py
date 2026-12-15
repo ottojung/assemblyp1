@@ -58,6 +58,10 @@ for p in sorted(HERE.glob("*.md")):
     if p.name in ("x10-decoder-half-506.md", "x10-o4-reg-506.md",
                   "m2-gap-map-506.md"):
         continue
+    # repair R1 of x10-o4-reg-review-506.md: a review discusses tags, it
+    # does not register them
+    if p.name.endswith("-review-506.md"):
+        continue
     t = p.read_text(errors="ignore")
     if "tag 15" in t or "tag `15`" in t:
         hits.append(p.name)
