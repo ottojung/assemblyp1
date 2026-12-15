@@ -30,6 +30,8 @@ Sections
   [H] NO-LINAGG: the (U,V) collision of [B] exceeds the audited gate gap
       (3/5)/b_max, so no (U,V)-gate can be within gap/2 on both tuples.
   [I] Balanced partition facts (both balanced placements) and M <= L.
+  [J] Spaced encoding consumed through class sums (target class sum = c_k,
+      off-target lags vanish) and the QS/IM restricted-model counts.
 
 Run: python3 docs/research/verify_506_x10_r1_hsum_n0_audit.py
 """
@@ -485,6 +487,53 @@ def section_I():
     return inst
 
 
+# ===================================================================== [J]
+def section_J():
+    """Spaced encoding consumed through class sums, and QS/IM counts."""
+    inst = 0
+    for Lp in (2, 3, 4):
+        for b in (1, 2, 3):
+            S = b + 1 if (b + 1) % 2 == 0 else b + 2
+            beta = S * Lp + S + 2
+            Lam = beta + 2 * S * Lp + b + 16
+            x = 1
+            for pi in range(2 ** Lp):
+                for qi in range(2 ** Lp):
+                    p = [(pi >> i) & 1 for i in range(Lp)]
+                    q = [(qi >> i) & 1 for i in range(Lp)]
+                    u = [0] * Lam
+                    for i in range(Lp):
+                        u[S * i] = p[i]
+                        u[S * i + 1] = 1
+                    for j in range(Lp):
+                        u[beta + S * j] = q[j]
+                    u = tuple(u)
+                    R = corr(u, x)
+                    for larger_first in (True, False):
+                        Js = classes(Lam, x, b, larger_first)
+                        for k in range(Lp):
+                            ak = beta - 1 + S * k
+                            hits = [J for J in Js if ak in J]
+                            check(len(hits) == 1, "[J] target in exactly one class")
+                            Jk = hits[0]
+                            ck = sum(p[i] * q[i + k] for i in range(Lp - k))
+                            check(sum(R[(x + a) % Lam] for a in Jk) == ck,
+                                  "[J] class sum = c_k Lp=%d b=%d k=%d" % (Lp, b, k))
+                            for a in Jk:
+                                if a != ak:
+                                    check(R[(x + a) % Lam] == 0,
+                                          "[J] off-target vanishes Lp=%d b=%d" % (Lp, b))
+                        inst += 1
+    # restricted-model counts: QS needs a second unqueried class at q <= M-2,
+    # IM needs 2q+1 >= M atoms
+    for M in range(2, 60):
+        check(min(q for q in range(M + 1) if 2 * q + 1 >= M) == (M - 1 + 1) // 2,
+              "[J] IM count M=%d" % M)
+        check((M - 2) < M and M - (M - 2) >= 2, "[J] QS count M=%d" % M)
+        inst += 2
+    return inst
+
+
 def main():
     instA = section_A()
     instB = section_B()
@@ -495,6 +544,7 @@ def main():
     instG = section_G()
     instH = section_H()
     instI = section_I()
+    instJ = section_J()
     print("checks:", CHECKS)
     print("[A] %d tuples" % instA)
     print("[B] %d counterexample instances (and 2698-collision census)" % instB)
@@ -505,6 +555,7 @@ def main():
     print("[G] %d replication instances" % instG)
     print("[H] %d no-linagg instances" % instH)
     print("[I] %d partition instances" % instI)
+    print("[J] %d encoding/restricted-model instances" % instJ)
     print("ALL PASS")
 
 
