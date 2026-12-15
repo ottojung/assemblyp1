@@ -739,6 +739,43 @@ soundness budget is unchanged, and the remainder wording is repaired to
 the sufficient-threshold convention. No leaf is upgraded: O1 stays
 **OPEN**.
 
+**Progress, not a closure (2026-12-15, O1 triple-balanced remainder packet).**
+The note [x7-o1-tb-506.md](x7-o1-tb-506.md) (not independently audited;
+exact verifier [verify_506_x7_o1_tb.py](verify_506_x7_o1_tb.py), 60
+checks) appends a general degree-`r` pattern arm (headline `r = 4`) after
+the triple arm in tag 0: all offset patterns `(0,o_1,...,o_{r-1})`, exact
+numerator `N_P = |p d_h - e_P h|`, variance `r^2 alpha^{2r}/q + 1/4`, guard
+`m N_P^2 >= 60 Var_r U^4`. It is `(P-sound)` for every truth at the
+unchanged `52500 C_eff` scale with no new selector call
+([x7-o1-tb-506.md](x7-o1-tb-506.md) §2.5), and `(P-complete)` at `N_7` on
+the active part `Ar*` ([x7-o1-tb-506.md](x7-o1-tb-506.md) §3.1). For
+`r = 4` the search is `O(nL)` on every input; for `r = 5, 6` it is
+`O(nL)` on the home slice `R3` ([x7-o1-tb-506.md](x7-o1-tb-506.md) §2.4).
+Every annihilating quadruple passes the pure threshold at `L >= 400`
+([x7-o1-tb-506.md](x7-o1-tb-506.md) §3.2). Triple balance forces
+`p' | e_P` at every triple pattern and at most `g = gcd(p,w)` distinct
+triples per offset pair ([x7-o1-tb-506.md](x7-o1-tb-506.md) §4.1), and no
+`PB1` truth is `L`-balanced, so every triple-balanced truth has a minimal
+separating degree `r0 in [4,L]` ([x7-o1-tb-506.md](x7-o1-tb-506.md) §4.2).
+What remains is `TB \ A4*` (all quadruple numerators sub-threshold), whose
+emptiness and whose non-vacuity are both open; degree-4 marginals do not
+separate all words (finite evidence,
+[x7-o1-tb-506.md](x7-o1-tb-506.md) §5.2). No fixed degree is proved
+complete on `TB` and nothing is upgraded. O1 stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-15, O1 triple-balanced remainder audit).**
+Independent audit [x7-o1-tb-review-506.md](x7-o1-tb-review-506.md) §0 of
+[x7-o1-tb-506.md](x7-o1-tb-506.md) (verifier written for the audit,
+[verify_506_x7_o1_tb_audit.py](verify_506_x7_o1_tb_audit.py), 50 exact
+checks): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-TB1-R-TB7 (repairs applied on the audit branch); every packet item
+passes after the repairs and O1 stays OPEN. The degree-4 search is
+`O(nL)` on every input on the passing path (`nL >= 2^28 U^4` from the
+group guard); the `r = 5, 6` arms are home-slice variants only; the
+`r0 >= 4` claim is restricted to triple-balanced truths (`TB` at
+general `L` may contain sub-threshold `r0 = 3` truths). No leaf is
+upgraded: O1 stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
