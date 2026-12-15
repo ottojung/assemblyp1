@@ -30,6 +30,8 @@ import AssemblyP1.Noisy5BLGuardQ4
 import AssemblyP1.Noisy5BLGuardQ5
 import AssemblyP1.Noisy5BLGuardQ6
 import AssemblyP1.Noisy5BLGuardQ7
+import AssemblyP1.Noisy5BLGuardExact
+import AssemblyP1.Noisy5BLGuardCost
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1960,3 +1962,19 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardQ7.SconjSmall_accept_34
 #print axioms AssemblyP1.Noisy5BLGuardQ7.hS_small
 #print axioms AssemblyP1.Noisy5BLGuardQ7.PsiUc_accept_rotate_le_noS
+#print axioms AssemblyP1.Noisy5BLGuardExact.psiOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardExact.vConjOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardExact.uOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardExact.umConjOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardExact.bndConjOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardExact.qConjOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardExact.smallConjOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardExact.primOK_iff
+#print axioms AssemblyP1.Noisy5BLGuardCost.guardCost_le
+#print axioms AssemblyP1.Noisy5BLGuardCost.varFit
+#print axioms AssemblyP1.Noisy5BLGuardCost.umFit
+#print axioms AssemblyP1.Noisy5BLGuardCost.bndFit
+#print axioms AssemblyP1.Noisy5BLGuardCost.qFit
+#print axioms AssemblyP1.Noisy5BLGuardCost.smallFit
+#print axioms AssemblyP1.Noisy5BLGuardCost.uFit
+#print axioms AssemblyP1.Noisy5BLGuardCost.Thresholds_fit
