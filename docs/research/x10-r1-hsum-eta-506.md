@@ -26,7 +26,7 @@ budget over the competitor classes?
 
 | Item | Verdict | Where |
 |---|---|---|
-| `H_SUM^eta(b,B0)` statement | Imported verbatim from the hsum note (`eta = 3/(20b)`, `O(mL)` time, `O(L)` words) | `§1` |
+| `H_SUM^eta(b,B0)` statement | Imported verbatim from the hsum note, repaired by R-H1 (`eta = 3/(20b)`, `O(n0 L)` time at branch scale `m = n0`, `O(L)` words) | `§1` |
 | Hoeffding sufficient triple-sampling total | `sum_J s_J >= (100/9) b L^2 (L-2)(u+5)` binary inspections (lower bound on the *sufficient* count; dropping `ln(2M)`); scope-lock input at capped reads is `<= (10^7 b^2 L(u+ln L)+1)L`; ratio `Theta(L/b)`, unbounded in `L` | Theorem SAMP (`§2`), **proved here** |
 | Position-reuse (`t`-sampling across lags) | Hoeffding sufficient sampled positions `>= (100/9) b^2 L^2 (u+5) > L` for every `b >= 1`, `u >= 3`, `L >= 1`: more positions than exist; exact scan of all `L` positions is cheaper than the sufficient count | Theorem SAMP (`§2`), **proved here** |
 | Union-bound budget | At most `M = ceil((L-2)/b) <= L` competitors; sketch failure `delta_sk` must fit inside the `2^{-(u+4)}` allocation alongside statistical `2^{-(u+5)} + 2^{-(u+5)}` | `§3` |
@@ -61,16 +61,34 @@ partition into `M = ceil((L-2)/b)` classes of size `<= b`, per-read
 triple counts `F_a(u) = #{t : u_t = u_{t+x} = u_{t+x+a} = 1}`, and
 normalized class sums `X_J = (1/m) sum_r (1/|J|) sum_{a in J} F_a^{(r)}`
 are as in [x10-r1-hsum-506.md](x10-r1-hsum-506.md) `§1` (imported).
-Capped reads `m = n_cap = min(n, ceil(C_s L (u + ln L)))`,
-`C_s = 10^7 b^2`, `u >= 3`, are as in ETA-SUFF (imported).
-Hypothesis `H_SUM^eta(b,B0)` (imported verbatim): output `X~_J` for
-every class with `max_J |X~_J - X_J| <= eta := 3/(20b)` in worst-case
-`O(mL)` word-RAM time and `O(L)` words of streaming space, on inputs
-`(reads, L, x, b)` only. Deterministic worst-case error is required as
-stated; a Monte Carlo sketch with failure `delta_sk > 0` satisfies a
-strictly different (randomized) statement `H_SUM^eta-rand`, whose
-failure must be folded into the `2^{-(u+4)}` budget (`§3`); no such
-randomized variant is claimed here.
+Branch-scale reads `m = n0 = ceil(C_s L (u + ln L))`, `C_s = 10^7 b^2`,
+`u >= 3`, are as in ETA-SUFF (imported). The branch abstains for
+`n < n0` (R-H1); when `n >= n0` exactly `n0` reads are supplied to
+`H_SUM^eta`.
+Hypothesis `H_SUM^eta(b,B0)` (imported verbatim from the hsum note,
+repaired by R-H1): defined **only** at the branch scale
+`m = n0(L,u) = ceil(C_s L (u + ln L))`, `C_s = 10^7 b^2` — the only
+scale BRANCH-CHI invokes (stage 1 at `xhat` on `n_cap = n0` reads when
+`n >= n0`). Output `X~_J` for every class with
+`max_J |X~_J - X_J| <= eta := 3/(20b)` in worst-case `O(n0 L)`
+word-RAM time and `O(L)` words of streaming space, on inputs
+`(reads, L, x, b)` with exactly `n0` reads. Deterministic worst-case
+error is required as stated; a Monte Carlo sketch with failure
+`delta_sk > 0` satisfies a strictly different (randomized) statement
+`H_SUM^eta-rand`, whose failure must be folded into the `2^{-(u+4)}`
+budget (`§3`); no such randomized variant is claimed here.
+
+**Branch-scale restriction (R-H1).** The branch abstains for `n < n0`,
+preserving the `O(nL)` work bound (no completeness is required below
+`N_q >= n0`). The universal-`m` variant (every supplied number of reads)
+is *not* the hypothesis used here: at `m = 1`, each `X_J` is an integer
+divided by `|J| <= b`, and an `eta`-accurate `X~_J` satisfies
+`| |J| X~_J - (integer) | <= |J| eta <= 3/20 < 1/2`, so rounding
+recovers the exact class sums in `O(L)`, making universal-`m`
+`H_SUM^eta` EQUIV-strength (exact `H_SUM` iff linear binary
+cross-correlation), not a weakening. This collapse is why the hypothesis
+is restricted to `m = n0`; strictness of the branch-scale version
+relative to EQUIV remains open.
 
 Imports used: (I-GAPR) gap `>= (3/5)/b_max`, (I-VAR) class-difference
 variance `<= 2000L` and range `<= 2L`, (S-BERN) Bernstein,
@@ -112,8 +130,8 @@ s_J >= (L^2/(2 eta^2)) ln(2M/delta) = (200/9) b^2 L^2 ln(2M/delta),
 s_J >= (100/9) b^2 L^2 (u+5),   sum_J s_J >= (100/9) b L^2 (L-2)(u+5).
 ```
 
-*At capped reads the scope-lock input size is
-`m0 L <= (10^7 b^2 L (u + ln L) + 1) L`. At `L = 2^k`,
+*At branch-scale reads (`m = n0`) the scope-lock input size is
+`n0 L <= (10^7 b^2 L (u + ln L) + 1) L`. At `L = 2^k`,
 `ln L < 7k/10` (certified `ln 2 < 7/10`), so*
 
 ```
@@ -200,9 +218,10 @@ counts rechecked here). Whether any `O(nL)` algorithm outside kinds
 
 ## 5. Exact remaining open set
 
-1. **`H_SUM^eta(b,B0)` computability** (weakest form): an `O(mL)`-time,
+1. **`H_SUM^eta(b,B0)` computability** (weakest form): an `O(n0 L)`-time,
    `O(L)`-space algorithm for the normalized class sums to additive
-   error `3/(20b)` at a given anchor, on all inputs, outside kinds
+   error `3/(20b)` at the branch scale `m = n0(L,u)`, on branch-scale
+   inputs (exactly `n0` reads), outside kinds
    (i)-(iv) and the refuted first-stage shapes (I-REF). Single
    hypothesis of BRANCH-CHI `(P-complete)` at the slice. **Open.**
 2. **Exact `H_SUM(b,B0)`**: equivalent to linear-time binary
@@ -258,9 +277,9 @@ ratio doubles per doubling. Finite evidence only.
   sampling cost vs `O(nL)` read budget; union-bound budget
   `2^{-(u+4)}` over competitor classes).
 - **Result.** (1) Theorem SAMP (**proved here**): Hoeffding sufficient
-  binary-inspection total `>= (100/9) b L^2 (L-2)(u+5)` vs capped input
-  `<= (10^7 b^2 L(u+ln L)+1)L`, ratio `Theta(L/b)` unbounded; `t`-reuse
-  sufficient positions exceed `L`. Both are sufficient-condition
+  binary-inspection total `>= (100/9) b L^2 (L-2)(u+5)` vs branch-scale
+  input `<= (10^7 b^2 L(u+ln L)+1)L`, ratio `Theta(L/b)` unbounded;
+  `t`-reuse sufficient positions exceed `L`. Both are sufficient-condition
   counts, not lower bounds. (2) Union budget recorded (`§3`): at most
   `M <= L` competitors; sketch failure must fit inside `2^{-(u+4)}`
   alongside `2^{-(u+5)} + 2^{-(u+5)}`. (3) Replication gives no
@@ -275,7 +294,7 @@ ratio doubles per doubling. Finite evidence only.
   `h = L = B`, `L > L1`, `x in [1,B0]`; imports (I-GAPR), (I-VAR),
   (I-PEAK), (I-CHI), (I-GATE), (I-KINDS), (I-REF), EQUIV, ETA-SUFF at
   their audited scopes; word-RAM model as imported; per-fixed-`b`
-  reading of `H_SUM^eta(b,B0)`.
+  reading of `H_SUM^eta(b,B0)` at branch scale `m = n0(L,u)` (R-H1).
 - **Evidence.** Sections 1-5; verifiers
   [verify_506_x10_r1_hsum_eta.py](verify_506_x10_r1_hsum_eta.py) (47
   exact checks) and
