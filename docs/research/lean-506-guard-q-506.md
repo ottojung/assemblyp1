@@ -55,9 +55,11 @@ when the candidate is a rotation of the truth. The `(Q)` item is unchanged:
 with `R_X(t;a,b) = #{i : X_i = a, X_{i+t} = b}/|X|` cyclic. The only other
 hypothesis on `g` there is the letter-count equality `hg : readCount g a =
 genomeCount S a`. That is not enough: `S = AACC`, `g = ACAC`, `L = 4` have
-equal letter counts, `g` is not a rotation of `S`, and 12 of the `24` lag
-coordinates fail (verifier [A2]). So `hlag` is not a consequence of `hg`, and
-the honest way to discharge it is to assume that `g` is a rotation of `S`.
+equal letter counts, `g` is not a rotation of `S`, and all 12 lag coordinates
+with `a, b` in `{A,C}` fail (12 of the 48 coordinates of the `hlag`
+quantifier; verifier [A2] checks the 12). So `hlag` is not a consequence of
+`hg`, and the honest way to discharge it is to assume that `g` is a rotation
+of `S`.
 
 ### 1.2 The proof
 
@@ -150,6 +152,17 @@ least twice. Hence
 using `sum_a sigma_a^2 <= (29L/300)^2`, `m_{ab} = sum_i q_{i a} q_{i b} <=
 19L/1200` for `a != b`, and `sum_{a != b} m_{ab} = 29L/300`. The numeric bound
 is `0.106 L + 0.0217 L^2 <= L^2/2`.
+
+**[Independent review repair R-2, 2026-12-15.]** The final numeric bound is
+false: exact enumeration at `h = L` gives `Var(Z*) = 7859/22500 = 0.34929`
+for `S = AA`, `L = 2`, above `0.106*2 + 0.0217*4 = 6728/22500 = 0.29902`.
+The preceding display is also not reproduced by a literal evaluation of the
+formula with the `K_i`, `M_i` defined here (`S = AAC`, `L = 3`: `2.642`
+against the exact `0.5358`), so the estimate needs re-derivation. The target
+`Var(Z*) <= L^2/2` is unaffected and remains a **conjecture**: it holds
+exactly in enumeration for all tested truths at `h = L` (`L = 2..6`;
+maximum `Var(Z*)/L^2 = 0.0873`), but no proof of it is given in this note.
+See [lean-506-guard-lag-review.md](lean-506-guard-lag-review.md).
 
 Formalizing this needs (i) the pairing lemma "a product of four one-coordinate
 factors has expectation zero when some index occurs once" (an application of

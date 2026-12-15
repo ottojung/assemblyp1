@@ -1055,7 +1055,7 @@ repairs R-B1--R-B2: the letter-count Bernstein exponent is `3n/(32L)`, not
 and the composition of the branch into the selector remain open. O4 stays
 **OPEN**.
 
-**Explicit `L >= 400` instance, verified finite (2026-12-14, `X10'` big-`E_16` packet, unaudited; supersedes the
+**Explicit `L >= 400` instance, verified finite (2026-12-14, `X10'` big-`E_16` packet; audited PASS in [x10-big-e16-audit-506.md](x10-big-e16-audit-506.md); supersedes the
 "no `L >= 400` member is known" sentence above).**
 [x10-big-e16-506.md](x10-big-e16-506.md) (exact verifier
 `verify_506_x10_big_e16.py`, 45 checks) exhibits an explicit DNA word at
@@ -1070,7 +1070,7 @@ and `NP1-home` are vacuous at `L = 435` and `H_V subset H_R1`. A second
 instance at `L = 441` has `Phi_16 = 5`. Hence the sub-question "is
 `U cap H_SING16 cap E_16^c` nonempty at `L >= 400`" is answered **yes** at
 two explicit lengths and `H_SING16 cap U subset E_16` is refuted; no family
-for infinitely many `L` is given, nothing is audited, and no decoder
+for infinitely many `L` is given, and no decoder
 consequence follows (`T_16 \ E_16`, `P \ E_16`, `U \ E_16` and the full
 `(P-sound)` for `B > L` are untouched). O4 stays **OPEN** as a leaf.
 
@@ -1081,16 +1081,69 @@ reduction of that set (the classes `E_16` and `H^(16)` are incomparable:
 `W33` is in `H^(16) \ E_16` and an `A`-run word at `L = 27` is in
 `E_16 \ H^(16)`), re-derives the exact marker and break means
 `(14/15)m_b + L/60` and `29/300 + (196/225)D_p/L` from the literal read law,
-and proves a force-`SING` step from the marker count at `n = 3150 L (u+2)`
-with the exact four-letter Bernstein union. It then proves two method
-obstructions with exact pairs: a marker-count-only branch cannot be
-`(P-complete)` on `U \ E_16` (`S_U`, `S_U'`, equal counts, distinct classes),
-and no branch whose estimator uses only reversal-invariant statistics - in
-particular the break-rate test at any lags - can be `(P-complete)` there
-(`S_U` and its reversal; also `W33` and its reversal at `L = 33`). It proves
-no decoder: the only complete slice certificate on a sub-piece of `U` is the
-imported `ANCHOR` one on `H_SING16`. `U \ E_16` stays **OPEN**, and O5 is
-unchanged.
+and proves a force-`SING` step from the marker count at
+`n = 3150 L (u+2)` with the exact four-letter Bernstein union. It then proves
+two method obstructions with exact pairs: a marker-count-only branch cannot
+be `(P-complete)` on `U \ E_16` (`S_U`, `S_U'`, equal counts, distinct
+classes), and no branch whose estimator uses only reversal-invariant
+statistics - in particular the break-rate test at any lags - can be
+`(P-complete)` there (`S_U` and its reversal; also `W33` and its reversal at
+`L = 33`). It proves no decoder: the only complete slice certificate on a
+sub-piece of `U` is the imported `ANCHOR` one on `H_SING16`. `U \ E_16` stays
+**OPEN**, and O5 is unchanged.
+
+**Progress, not a closure (2026-12-15, orient packet; audited PASS with
+repairs R-O1--R-O9 in [x10-orient-audit-506.md](x10-orient-audit-506.md),
+repairs re-audited PASS with repairs in
+[x10-orient-reaudit-506.md](x10-orient-reaudit-506.md)).**
+[x10-orient-506.md](x10-orient-506.md) (exact verifier
+`verify_506_x10_orient.py`, 58 checks) proves at `B = L`, `L >= 400`, with
+completeness constant `C = 2 x 10^10` and worst-case `O(nL)`: the ordered-pair mean law
+`mu_p = (1/L)[alpha^2 L + alpha beta(m_a+m_c) + beta^2 N_p]` from the literal
+read law with `alpha = 1/60`, `beta = 14/15`; the reversal-transpose law
+`N_p(rev S)(a,c) = N_p(S)(c,a)`; McDiarmid concentration for the candidate
+query at candidate-derived lags `Lambda(g)` (`|Lambda| <= 37`, union factor
+1184) at `n = 200L(u+2)`. The wrapped `ANCHOR` branch (`ANCHOR` at `u+2` plus
+the `VERIFY_ORIENT` filter: force-`SING`, letter counts, ordered pairs at
+`Lambda(g)` within tolerance `196/(675L)`) is `(P-complete)` on `H_SING16`,
+hence on `U cap H_SING16 cap E_16^c` (Theorem COMP), and rejects the reversal
+rival `[rev S]` whenever `Gamma(S) >= 1` (Theorem REV; verified finite on
+`S_U` lag 100, `W33` lag 16, and the `L = 435`/`441` witnesses at lag 1 with
+`Gamma = 8`, and their reversals). Exact obstructions: a primitive pair at
+`L = 33` in `SING \ H^(16)` with equal counts and equal pair matrices at every
+lag of `Lambda(g*)` (steps 2--4 cannot prove `(P-sound)` there; ordered
+triples at `(1,5)` separate the pair finitely); an all-lag-symmetric word
+whose reversal is a distinct class (pair statistics at every lag cannot
+separate it from its reversal); single-lag-100 equality for `S_U`/`S_U'`
+separated at candidate lag 400 (also at 500, 1500, 1600; audit repair R-O9).
+No decoder for `U cap (H^(16))^c` is
+proved (the statistic is a verifier, not an estimator), and the full
+`(P-sound)` clause stays open, so **O4 stays OPEN**.
+
+**Progress, not a closure (2026-12-15, triple packet; audited PASS with
+repairs R-T1--R-T2 in [x10-triple-audit-506.md](x10-triple-audit-506.md)).**
+[x10-triple-506.md](x10-triple-506.md) (exact verifier
+`verify_506_x10_triple.py`, 44 checks) takes up the orient packet's
+`(P-sound)` residual at `B = L` and answers the ordered-triple question
+negatively inside the bounded pattern class, with the orient claims
+re-derived or labelled unaudited rather than imported. It proves the
+general subset-expansion pattern mean under the literal read law
+(triple case displayed; orient pair law as `k = 2`), conditional
+McDiarmid budgets (natural `Lambda`-derived triples at `n = 1000L(u+2)`,
+yardstick `10^11`, `O(nL)`), and the exact triple gap separating the
+orient `L = 33` pair at offsets `(0,1,6)` (cell `(G,A,G)`, gap
+`931/37125`, finite). Its Theorem OBS is a diagonal obstruction: for
+every fixed `k, M, gamma` and every deterministic candidate-only rule
+outputting at most `M` offset sets, there are `L >= 400` (rule-dependent)
+and `S in SING \ H^(16)`, wrong `g*`, with equal counts, equal pair
+counts at `Lambda(g*)`, equal `k`-pattern counts at all of `R(g*)`, hence
+identical centres, and acceptance of `g*` under `S` with probability
+`>= 1 - 2^{-(u+1)}` at `n = O(L(u+2))`; explicit `L = 600` Golomb-marker
+instance for the natural rule. Scope: bounded deterministic
+candidate-derived pattern-frequency verifiers only — no claim that the
+wrapped `ANCHOR` branch is unsound, no decoder for `U cap (H^(16))^c`,
+no general lower bound. No decoder and no `(P-complete)` on
+`U \ E_16` is proved, O4 is unchanged, so **O4 stays OPEN**.
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
@@ -1191,7 +1244,7 @@ covered by `SHORT`), and no `L >= 400` member: the scaled family tried at
 `L = 435` lies in `A_dag`. The pieces of `X10'` still without a slice
 `(P-sound)` at `L >= 400` are unchanged, so O5 stays **OPEN**.
 
-**Explicit `L >= 400` instance, verified finite (2026-12-14, `X10'` big-`E_16` packet, unaudited).**
+**Explicit `L >= 400` instance, verified finite (2026-12-14, `X10'` big-`E_16` packet; audited PASS in [x10-big-e16-audit-506.md](x10-big-e16-audit-506.md)).**
 [x10-big-e16-506.md](x10-big-e16-506.md) exhibits an explicit word at
 `L = 435` in `U cap H_SING16 cap E_16^c` (exact verifier
 `verify_506_x10_big_e16.py`; see O4 for the properties), so the `k* = 16`
@@ -1216,6 +1269,44 @@ instance `S_0 in P \ E_16` (exact `Phi_16 != 1`), with repairs R-A1--R-A6
 (see O4). Hence the `P \ E_16` piece of the `(P-sound)` half is closed at
 `B = L`; `T_16 \ E_16`, `U \ E_16` and `B > L` are untouched, so O5 stays
 **OPEN**.
+
+**Progress, not a closure (2026-12-15, orient packet; audited PASS with
+repairs R-O1--R-O9 in [x10-orient-audit-506.md](x10-orient-audit-506.md),
+repairs re-audited PASS with repairs in
+[x10-orient-reaudit-506.md](x10-orient-reaudit-506.md)).**
+[x10-orient-506.md](x10-orient-506.md) (see O4) proves at `B = L`, `L >= 400`:
+the branch-local force-`SING` step rejects every candidate under every
+non-`SING` slice truth except with probability at most `2^-(u+2)` at
+`n = 200L(u+2)` (`C = 2 x 10^10` via the imported yardstick), and the
+ordered-pair step rejects the reversal rival `[rev S]` under the explicit
+gap condition `Gamma(S) >= 1` (verified on `S_U`, `W33`, `L = 435`, `L = 441`
+and reversals). With the imported `ANCHOR` slice `(P-sound)` on `H^(16)`
+truths, the `(P-sound)` gap for this branch at the import's read scale
+`C_0 N*` is exactly truths in `SING \ H^(16)` with a wrong candidate outside
+Theorem REV's case (plus `B > L`); at the branch's `n = 200L(u+2)` this needs
+the undisplayed `C_0 <= 2 x 10^10` (re-audit of R-O3). The
+note gives an exact `L = 33` pair in `SING \ H^(16)` showing steps 2--4 alone
+cannot close it. Full slice `(P-sound)` stays **OPEN**; O5 stays **OPEN**.
+
+**Progress, not a closure (2026-12-15, triple packet; audited PASS with
+repairs R-T1--R-T2 in [x10-triple-audit-506.md](x10-triple-audit-506.md)).**
+[x10-triple-506.md](x10-triple-506.md) (see O4) proves that the orient
+branch's `(P-sound)` residual — truths in `SING \ H^(16)` with a wrong
+non-reversal candidate at the slice `B = L` — cannot be closed by adding any
+bounded candidate-derived ordered-`k`-tuple pattern steps (fixed `k`,
+fixed offset-set budget `M`, candidate-only deterministic lags,
+`tolerance gamma/L`, `n = O(L(u+2))`, `O(nL)`): for each such rule an
+exact centre-equal obstructing pair `(S, g*)` exists at some `L >= 400`
+with `S in SING \ H^(16)`, on which the pair-plus-pattern steps accept
+the wrong candidate with probability `>= 1 - 2^{-(u+1)}`. The remaining
+slice `(P-sound)` pieces are therefore exactly: non-`SING` rejection and
+reversal rejection under `Gamma(S) >= 1` (orient packet, audited with repairs),
+`H^(16)` truths (imported `ANCHOR` Theorem A'), and the residual
+`SING \ H^(16)` wrong-non-reversal item, for which any future proof must
+not rest solely on bounded candidate-derived pattern rejection (the
+branch itself is not proved unsound; off-home `ANCHOR` analysis remains
+open). Full slice `(P-sound)`, `B > L`, and composition remain open, so
+O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
@@ -1550,6 +1641,30 @@ cross-length pair-marginal separation (census only; the audit's extra
 `X5(5)`/uniform `(US)`. The audit also records that merged psound-lag §2.1
 has the same `q_g` definition defect; it recommends repairing it in a
 future packet. O7 remains **OPEN**; E27 keeps its label.
+
+**Further partial result, not audited (2026-12-15, `B > L` packet).** The note
+[b-gt-l-width9-506.md](b-gt-l-width9-506.md) §0. Result attacks this leaf on
+the `B > L` slice with a length-`h` accepting certificate (a check that
+accepts candidates `g` of any length `L <= |g| <= U`, not only `|g| = L`).
+Proved there, not independently audited: the normalized order-`k` spectrum,
+`k = min(9,L)`, is recovered to within `1/(4U^2)` uniformly in the truth
+length `h in [L,U]` (Lemma A; variance upper bound
+`(1/n)((2k-1)alpha^{2k}/(L-k+1)+D_w/h)`, not an equality,
+and the promise supplies exactly `G U^4 ti <= nL` and `U >= h`), hence the
+exact rationals `D_w/h`, their support and `h_min = lcm` of denominators are
+exact (Corollary B); and the width-`k` certificate `Psi_k` that rejects `g`
+when some window `w` of `g` has `|p_hat_w - D_w(g)/m| > 1/(4U^2)` is
+deterministic, length-blind, worst-case `O(nL)`, accepts candidates of every
+length `L <= m <= U`, and at `C_0 N*(B,L,2^-u)`, `C_0 = (4/3)G/c_B`, with
+`B > L` decides exactly whether `p_k(g) = p_k(S)` (Theorem C, in its
+stated range `u <= 64`, `L <= 1.6 x 10^6`). It does not
+conclude `g in [S]`: the audited pair `S_L = A^(L+5)C`,
+`g_L = A^(L+12)C A^(L-2)C` of psound-wide §4.2 is both in `C_506(L)` with
+`p_k(g_L) = p_k(S_L)` for every `k <= L-1` (psound-lag §0 Lemma Blind), so
+width `<= L-1` is blind on it and the first separating span is exactly `L`.
+The remaining statement (Lemma W there) is exactly a span-`L` check whose
+variance at `C N*` is below `lcm(h,m)^{-2}`. O7 remains **OPEN**; E27 keeps
+its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
