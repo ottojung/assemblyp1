@@ -1742,6 +1742,29 @@ registration remain open. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
 
+**Progress, not a closure (2026-12-15, O4 selector-registration packet; unaudited).**
+The note [x10-o4-reg-506.md](x10-o4-reg-506.md) (exact verifier
+`verify_506_x10_o4_reg.py`) registers the audited `PAIRWG` branch in
+the selector as an envelope extension under the free tag `15`, with
+the shared `(g,c)` core and its own audited check (`PAIRW` recompute
+plus `Psi_long` at exponent `u+3`) behind saturated header caps:
+on branch outputs the shared `VERIFY_u` then agrees with
+`VERIFY^{PW}_u`, so the audited `(P-complete)` on `WIDE` at
+`10^18 N*` and full `(P-sound)` at `2^205`/`2^210` transfer verbatim.
+The branch joins the `FULLREAD` family (gate `n >= G_= L (ti+b)`,
+`L >= 2000`), `s = 4` and the final constant `C = 2^4149` unchanged
+(`k = 5 -> 6` at `L >= 2000`, absorbed by `k+1 <= 7 <= 16`;
+affordability `125 * 2^205`, `125 * 10^18 << 2^4148`), and the
+unconditional set of the composed selector grows by exactly `WIDE`
+(Theorem REG there): on `WIDE`, in particular on `S_U^(L)`, the
+whole algorithm now outputs the truth with probability at least
+`1 - delta` at `n >= 2^4148 N*`, with no other branch able to
+override a correct `PAIRWG` output by a wrong accepted word outside
+the union-bounded bad events, in worst-case `O(nL)` work. Gaps above
+`1000`, other marker patterns, non-`A` background, `U \ SING`,
+`L < 2000` decoding and the rest of `X10'` remain open.
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
