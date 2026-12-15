@@ -812,6 +812,38 @@ replication factor, so EQUIV-BLOCK does not settle it. Exact verifier
 (1,000,093 checks). No `(P-complete)` or `(P-sound)` improvement for
 `R1 (3C)` and **no leaf changes status; O3 stays OPEN.**
 
+**Progress, not a closure (2026-12-15, `hsumn0` packet).** The note
+[x10-r1-hsum-n0-506.md](x10-r1-hsum-n0-506.md) (branch
+`research/506-s50-hsumn0-20261215`, based on
+`origin/research/506-s50-blocksum-20261215` with `origin/optimal-noisy`
+merged in) attacks the `Theta(n0)` factor separating `H_SUM^eta` from
+`BLOCK-SUM` directly. (a) Aggregate-then-correlate is refuted exactly:
+the tuples `(0^L, 1^L)` and `(even, odd)` (even `L`, even anchor) have
+identical `(U,V)` and identical aggregate correlation but class sums
+differing by `>= L/(2b)`, so no `(U,V)`-only estimator and no
+`(U,V)`-rewrite of the `X_J` gates exists; the product-of-averages
+bias is the full off-diagonal tensor. (b) Read subsampling for the
+*empirical* `X_J` is refuted modulo Hájek's local CLT: success needs
+`s >= m (1 - O((u + ln L)/L))`. A new population variant
+`H_SUM^eta-avg` is defined and proved (Bernstein with the audited
+`Var <= 500L` import, used as `500L <= 1000L`): `s_0 = ceil((1600080/9) b^2 L (u + ln L))`
+reads estimate `mu_J` within `eta` at the branch failure allocation,
+`O(n0 L)` via per-read FFT only as a **bounded-`L`** statement for
+`L <= 2^56` in the normalized (I-KINDS) model (per-read FFT is
+`Theta(L log L)`, so asymptotically the total is `Theta(n0 L log L)`
+and the `O(nL)` time target is not closed) — but this is not the
+imported all-inputs hypothesis and is not plugged into BRANCH-CHI. (c) The sign-per-read sketch is
+unbiased with variance `L^2 (2 - 2/m)` on the all-ones tuple; any
+fixed number of averaged sketches fails with probability `>= 1/544`
+(Paley-Zygmund). Lag hashing is the block-sum problem itself; the
+QS/IM restricted-model counts are reproduced. (d) Replication needs
+`k > 3m/10` copies for rounding and still costs `Theta(n0 Lambda)`:
+the SANDWICH factor is sharp within the replication pattern, while a
+general tighter reduction stays open. Exact verifier
+[verify_506_x10_r1_hsum_n0.py](verify_506_x10_r1_hsum_n0.py)
+(52,588 checks). `H_SUM^eta` computability in `O(n0 L)` remains
+**OPEN**, and **no leaf changes status; O3 stays OPEN.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
