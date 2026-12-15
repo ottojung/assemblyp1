@@ -1922,6 +1922,24 @@ particular gaps above `2000` defeat `PAIRW2` itself. Gaps above
 `2000`, other marker patterns, non-`SING` pieces, `L < 2000`
 decoding and the rest of `X10'` remain open. **O4 stays OPEN.**
 
+**Independent audit (2026-12-15, O4-next audit).**
+[x10-o4-next-review-506.md](x10-o4-next-review-506.md) §0. Verdicts
+(exact verifier `verify_506_x10_o4_next_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-next-506.md](x10-o4-next-506.md): **PASS with repairs R1-R4**
+(applied on the review branch). Theorem CHAR's slice emptiness
+`U_aud''' cap H_10(L) = empty` at `L >= 2000` and the exact residual
+are confirmed (the recorded-readings caveat is honest and confined to
+the non-`SING` summand); Lemma 4.1 gives `2003/8000 <= 1002/4000` at
+`d = 2000, L = 4000`; the type-`BG` forcing, `N_q^G <= 10^18 N*`, the
+full `(P-sound)` at `2^205`/`2^210`, worst-case `O(nL)` and length
+blindness are confirmed; tag `15` is correctly reused in the same
+`FULLREAD` slot with `k = 6`, `s = 4`, `C = 2^4149`; Theorem OBS is
+confirmed as a limit of the named fixed-lag present-set family only,
+not a general lower bound. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

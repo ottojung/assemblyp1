@@ -162,8 +162,8 @@ def member_checks(name, s, mate, expect):
     chk(cnt['T'] == 1, f"[C] {name}: SING via unique T")
     for k in (15, 16):
         cA = Counter(windows(s, k))['A' * k]
-        chk(cA >= 2, f"[C] {name}: A^{k} occurs {cA} times (>1, so k* >= {k+1 if k==15 else 17} in particular k* >= 16)" if k == 15
-            else f"[C] {name}: A^16 occurs {cA} times")
+        chk(cA == expect[f"a{k}"] and cA >= 2,
+            f"[C] {name}: A^{k} occurs exactly {cA} times (expected {expect[f'a{k}']}; >1 gives k* >= 16)")
     # R1mult failure at vertex A^8 (G9).
     outA8 = Counter(w[8] for w in windows(s, 9) if w[:8] == 'A' * 8)
     nonloop = sum(v for ch, v in outA8.items() if ch != 'A')
@@ -197,8 +197,8 @@ def member_checks(name, s, mate, expect):
             cls = Counter(s[r + j * p] for j in range(q))
             tot += q - max(cls.values())
         worst = tot if worst is None or tot < worst else worst
-        ok_np1 = ok_np1 and tot >= 2
-    chk(ok_np1, f"[C] {name}: NP1 fold defect >= 2 for all p|L, 2p<=L (min {worst}; not NP1-home)")
+        ok_np1 = ok_np1 and tot >= expect['np1']
+    chk(ok_np1, f"[C] {name}: NP1 fold defect >= {expect['np1']} for all p|L, 2p<=L (min {worst}; not NP1-home)")
     # E16 failure: mate with equal D16, distinct class.
     chk(Counter(windows(s, 16)) == Counter(windows(mate, 16)),
         f"[C] {name}: D16 equals mate's D16")
@@ -211,7 +211,8 @@ def member_checks(name, s, mate, expect):
 Snext = word_with(4000, {0: 'T', 1500: 'C', 3000: 'G'})
 Snext_mate = word_with(4000, {0: 'T', 1500: 'C', 3200: 'G'})
 member_checks("Snext(L=4000)", Snext, Snext_mate,
-              {'mult': Counter({'A': 3997, 'C': 1, 'G': 1, 'T': 1})})
+              {'mult': Counter({'A': 3997, 'C': 1, 'G': 1, 'T': 1}),
+               'a15': 3955, 'a16': 3952, 'np1': 3})
 # Not in WIDE: gaps 1500,1500 exceed 1000; multiplicities exclude H4.
 ps = present_sets(Snext, [('T', 'C'), ('C', 'G')], 2000)
 chk(ps[('T', 'C')] == {1500} and ps[('C', 'G')] == {1500},
@@ -221,7 +222,8 @@ chk(1500 > 1000, "[C] Snext: gap 1500 > 1000, hence in H2000^TCG \\ WIDE")
 S4G = word_with(2000, {0: 'T', 200: 'G', 400: 'C', 600: 'G'})
 S4G_mate = word_with(2000, {0: 'T', 200: 'G', 400: 'C', 700: 'G'})
 member_checks("S4G(L=2000)", S4G, S4G_mate,
-              {'mult': Counter({'A': 1996, 'C': 1, 'G': 2, 'T': 1})})
+              {'mult': Counter({'A': 1996, 'C': 1, 'G': 2, 'T': 1}),
+               'a15': 1940, 'a16': 1936, 'np1': 4})
 ps = present_sets(S4G, [('T', 'G'), ('G', 'C'), ('C', 'G'),
                         ('T', 'C'), ('C', 'T'), ('G', 'T'), ('C', 'C'), ('G', 'G'), ('T', 'T')], 300)
 chk(ps[('T', 'G')] == {200} and ps[('G', 'C')] == {200} and ps[('C', 'G')] == {200},
