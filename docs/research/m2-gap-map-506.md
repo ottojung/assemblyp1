@@ -778,7 +778,7 @@ upgraded: O1 stays **OPEN**.
 
 **Progress, not a closure (2026-12-15, O1 minimal-separating-degree
 packet).** The note [x7-o1-r0-506.md](x7-o1-r0-506.md) §5 (exact verifier
-[verify_506_x7_o1_r0.py](verify_506_x7_o1_r0.py), 44 checks) does **not**
+[verify_506_x7_o1_r0.py](verify_506_x7_o1_r0.py), 47 checks) does **not**
 settle whether every triple-balanced truth has `r0 = 4`. It proves the
 structural lemmas: support equality at every balanced degree (the *sets* of
 offset projections of `S` and `C` agree, Lemma 3.1/Corollary 3.2), the

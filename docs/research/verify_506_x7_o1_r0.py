@@ -355,6 +355,15 @@ def main():
     check(len(fibre_words(Sb, Lb, cap=3)) == 1, "[C3c] fibre search gives 1")
     check(primitive(Sb), "[C3d] S primitive")
 
+    # The per-correction is needed: 2 1_C + 2 1_Y on two 2-cycles.
+    G2 = collections.defaultdict(collections.Counter)
+    for u, v in [("a", "b"), ("b", "a"), ("a", "c"), ("c", "a")]:
+        G2[u][v] += 2
+    val2, t2 = best_fibre(G2)
+    check(val2 == Fraction(3, 2), "[C5] naive quotient is 3/2 for 2 1_C + 2 1_Y")
+    check(t2 == 4, "[C5b] t_w = 4 there")
+    check(len(euler_type_words(G2, cap=10)) == 2, "[C5c] fibre is 2 words")
+
     # ---------------------------------------------------------------- [D]
     G = collections.defaultdict(collections.Counter)
     for u, v in [("a", "x"), ("x", "a"), ("a", "y"), ("y", "b"),
