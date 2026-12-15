@@ -325,7 +325,7 @@ arithmetic from the code as well (replacing 12 checks so the count stays
 ## 4. (d) `O2` and the gap map
 
 * `python3 docs/research/verify_506_m2_gap_map.py` prints
-  `OK: 705 gap-map checks passed` on this merged tree.
+  `OK: 736 gap-map checks passed` on this merged tree.
 * The `O2` entry `E13` (`X8'` middle-band branch `R2`) is labelled `OPEN`
   in the tree and in the entry; my checker checks both.
 * `git diff origin/optimal-noisy -- docs/research/m2-gap-map-506.md`
@@ -416,7 +416,7 @@ suboptimality ratio `1.28572 x 10^5` and a forced constant `6.750026 x 10^6`
 at `L = 1000`. The comparison with `345/402/431` is correctly scoped:
 `m`-full-read frontier larger at `u = 3, 4`, general total-read bound larger
 at `u = 5`. `O2` stays `OPEN`; no leaf changes status; the gap-map verifier
-prints `OK: 705 gap-map checks passed`.
+prints `OK: 736 gap-map checks passed`.
 
 **Epistemic class.** Re-audit: analytical re-derivation (proofs of the
 corrected condition and of the counterexamples) plus exact finite
@@ -432,7 +432,7 @@ audited instances.
 
 **Evidence.** [verify_506_r2_full_reaudit.py](verify_506_r2_full_reaudit.py),
 113 exact checks, re-derived from the definitions and not using either
-existing verifier; the re-run of the gap-map verifier (705 checks) and of
+existing verifier; the re-run of the gap-map verifier (736 checks) and of
 `scripts/check-research-docs.py`; the proofs in Sec. 1.
 
 **Failed approaches.** (i) Re-deriving the withdrawn `(u-1) ln 2` form: it
