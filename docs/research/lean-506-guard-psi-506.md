@@ -24,7 +24,7 @@ Source and predecessors: the strong guard
 R-1--R-8), the Lean mapping [lean-506-guard-random.md](lean-506-guard-random.md)
 and its two reviews
 [lean-506-guard-random-accept-review.md](lean-506-guard-random-accept-review.md)
-and [lean-506-guard-lag-review.md](lean-506-guard-lag-review.md).
+and [lean-506-guard-random-lag-review.md](lean-506-guard-random-lag-review.md).
 The existing module is `AssemblyP1/Noisy5BLGuardRandomRepair.lean`; the new
 module is `AssemblyP1/Noisy5BLGuardPsi.lean` (namespace
 `AssemblyP1.Noisy5BLGuardPsi`, imported from `AssemblyP1.lean`).
