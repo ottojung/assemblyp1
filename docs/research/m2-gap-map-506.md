@@ -2958,6 +2958,13 @@ candidate-side gate), injectivity at general `L`, and any uniform-in-`L`
 constant. Lemma W remains **OPEN**; O7 remains **OPEN**; E27 keeps its
 label.
 
+**Independent audit (2026-12-15, `o7adaptaudit` packet).**
+[lemmaw-adaptive-506-review.md](lemmaw-adaptive-506-review.md) §0.
+Verdicts (verifier written for the audit,
+[verify_506_lemmaw_adaptive_audit.py](verify_506_lemmaw_adaptive_audit.py),
+999,923 exact checks, no shared code): AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (R-A1: the (B2) batch-2 exponent was `(ti+1) ln 2` with `ti/(ti+1) >= 3/4`; the correct sufficient condition is `(ti+2) ln 2` with `ti/(ti+2) >= 3/5`, weaker than (B1), so the theorem is unaffected); item 3 **PASS**; item 4 **PASS** (968,981 exact checks reproduce; gap-map verifier OK; block [G] checks endpoints only, full linear forms rechecked in the audit verifier, 999,923 exact checks)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.

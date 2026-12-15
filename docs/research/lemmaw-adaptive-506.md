@@ -360,9 +360,13 @@ lambda = 14/15.                                                          (4.1)
   `>= gamma_0/2` (same argument as Theorem A).
 - (B2) Batch-2 error at `w*` at `tau = gamma_0/4`: failure
   `<= 2 exp(-3 n2 gamma_0^2/160) <= 2^{-ti-1}` provided
-  `3 n2 gamma_0^2/160 >= (ti+1) ln 2`; by (4.2) and
-  `ti/(ti+1) >= 3/4` this follows from (B1)'s condition
-  (`3/4 > 3/13` and `ti+1 < ti+10`).
+  `3 n2 gamma_0^2/160 >= (ti+2) ln 2`; by (4.2) and
+  `ti/(ti+2) >= 3/5` this follows from (B1)'s condition
+  (`3/5 > 3/13` and `ti+2 < ti+10`). (Audit repair R-A1, 2026-12-15:
+  the exponent was displayed as `(ti+1) ln 2` with `ti/(ti+1) >= 3/4`;
+  `2 exp(-x) <= 2^{-ti-1}` needs `x >= (ti+2) ln 2`, and
+  `ti/(ti+2) >= 3/5` for `ti >= 3`. The theorem is unaffected: the
+  corrected requirement is weaker than (B1)'s.)
 - (B3) `tau_2 := sqrt(10(ti+6)/n2) <= 1` and `tau_2 < gamma_0/4`:
   `tau_2 <= 1` iff `n2 >= 10(ti+6)`; `n2 >= C_0 c_B B^4 t/(3L)
   >= C_0 t/8889`-scale chain (block [F] coefficient form with
