@@ -349,7 +349,7 @@ arithmetic from the code as well (replacing 12 checks so the count stays
 
 ## 6. Finite checker
 
-[verify_506_r2_full_reaudit.py](verify_506_r2_full_reaudit.py) runs 110
+[verify_506_r2_full_reaudit.py](verify_506_r2_full_reaudit.py) runs 113
 exact checks in about 7 seconds with about 33 MB peak memory, standard
 library only, no floating point in any decision:
 
@@ -366,11 +366,13 @@ library only, no floating point in any decision:
   brackets, the old (misapplied) bracket arithmetic, the exact Bernoulli
   counterexample (`A^2 = 4 eps(1-eps) > 4 eps^2`), the counterexample to
   `TV <= 1-A`, and the `m`-full-read arithmetic.
-* **Block C**: the exact-window `KL` brackets at `L = 400` and `L = 1000`
-  (close-pair enumeration with an exact tail interval), membership checks
-  at both lengths (primitive, every `(L-1)`-mer once, `6L <= 5h`, `h < K`,
-  an explicit distance-2 pair), the `880000` bound, and the corrected
-  constants.
+* **Block C**: a small-instance (`L = 6`) self-test of the method (segment
+  completeness, the tail bound `F <= 57^D f <= F+h/57`, and the `f`-formula
+  against the read-law definition), the exact-window `KL` brackets at
+  `L = 400` and `L = 1000` (close-pair enumeration with an exact tail
+  interval), membership checks at both lengths (primitive, every
+  `(L-1)`-mer once, `6L <= 5h`, `h < K`, an explicit distance-2 pair), the
+  `880000` bound, and the corrected constants.
 * **Block D**: repair completeness in the note, the audit and the gap map,
   and the `O2`/`E13` labels.
 
@@ -429,7 +431,7 @@ the `L = 1000` forced constant; the pair `S`, `T` and the seed word are the
 audited instances.
 
 **Evidence.** [verify_506_r2_full_reaudit.py](verify_506_r2_full_reaudit.py),
-110 exact checks, re-derived from the definitions and not using either
+113 exact checks, re-derived from the definitions and not using either
 existing verifier; the re-run of the gap-map verifier (705 checks) and of
 `scripts/check-research-docs.py`; the proofs in Sec. 1.
 

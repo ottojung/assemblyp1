@@ -298,6 +298,51 @@ def _sceil(x: Fraction) -> int:
     return -((-x.numerator * SCALE) // x.denominator)
 
 
+# ---- method self-test on a small instance (L = 6, v = AGTC, h = 18):
+# segment completeness, the tail bound, and the f-formula against the
+# definition of the read law.
+L_SM = 6
+V_SM = "AGTC"
+S_SM = V_SM + "AC" + V_SM + "GT" + V_SM + "CA"
+T_SM = V_SM + "GT" + V_SM + "AC" + V_SM + "CA"
+H_SM = 3 * L_SM
+W_SM = cyclic_windows(S_SM, L_SM)
+encS_SM = [encode(w) for w in W_SM]
+
+D_SM = 3
+seg_len_sm = -(-L_SM // (D_SM + 1))
+seg_sm = [(s * seg_len_sm, min((s + 1) * seg_len_sm, L_SM)) for s in range(D_SM + 1)]
+ok_seg = True
+for i in range(H_SM):
+    for j in range(H_SM):
+        dd = enc_hamming(encS_SM[i], encS_SM[j], L_SM)
+        if dd <= D_SM:
+            ok_seg &= any(W_SM[i][a:b] == W_SM[j][a:b] for a, b in seg_sm if a < b)
+check(ok_seg, "segment pigeonhole: a pair at distance <= D shares a segment")
+
+ok_tail = True
+for j in range(H_SM):
+    ds = [enc_hamming(e, encS_SM[j], L_SM) for e in encS_SM]
+    f_scaled = sum((Fraction(57) ** (D_SM - dd) for dd in ds), Fraction(0))
+    F = sum(57 ** (D_SM - dd) for dd in ds if dd <= D_SM)
+    ok_tail &= Fraction(F) <= f_scaled <= Fraction(F) + Fraction(H_SM, 57)
+check(ok_tail, "tail bound: F <= 57^D f <= F + h/57")
+
+ok_law = True
+sm_rng = random.Random(506)
+sm_samples = W_SM + ["".join(sm_rng.choices(LETTERS, k=L_SM)) for _ in range(6)]
+for ys in sm_samples:
+    ey = encode(ys)
+    dsum = sum(57 ** (L_SM - enc_hamming(e, ey, L_SM)) for e in encS_SM)
+    formula = Fraction(19, 20) ** L_SM * dsum / (H_SM * 57 ** L_SM)
+    brute = sum(
+        (lambda d: Fraction(19, 20) ** (L_SM - d) * Fraction(1, 60) ** d)(
+            sum(S_SM[(x + i) % H_SM] != ys[i] for i in range(L_SM)))
+        for x in range(H_SM)) / H_SM
+    ok_law &= formula == brute
+check(ok_law, "p_w = (19/20)^L f_w / h agrees with the read-law definition")
+
+
 def exact_window_kl(Lv: int, Vv: str):
     """Rigorous KL bracket for the exact-window statistic at (Lv, Vv)."""
     Hv = 3 * Lv
