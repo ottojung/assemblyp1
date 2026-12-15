@@ -1328,7 +1328,7 @@ repairs R-AO1--R-AO5 in
 [x10-anchor-off-audit-506.md](x10-anchor-off-audit-506.md)).**
 [x10-anchor-off-506.md](x10-anchor-off-506.md) (exact verifier
 `verify_506_x10_anchor_off.py`, 96 checks; independent audit checker
-`verify_506_x10_anchor_off_audit.py`, 277 checks) analyses what `ANCHOR`
+`verify_506_x10_anchor_off_audit.py`, 282 checks) analyses what `ANCHOR`
 outputs off its home class on `SING \ H^(16)` at `B = L`. Proved: chain
 rigidity (on the multiplicity and anchor-count events a passing chain check
 forces `Ahat` to be exactly the truth's 16 windows around its least
@@ -1342,7 +1342,8 @@ re-proved the rigidity and span lemmas, re-derived the `C_0` arithmetic,
 found the vote lemma's FKG step unproved (an FKG-free bound recovers the
 theorem at `L >= 400`) and the second-word threshold step on `S_U` unproved
 (the `L = 600` witness is proved), and rejected the claim `N_A <= 6 x 10^8
-N*`. The universal statement on `SING \ H^(16)` is **not** closed: `R` is
+N*`. The universal statement on `SING \ H^(16)`, in particular on the
+uncovered set `{S in SING \ H^(16) : R(S) > 1/4}`, is **not** closed: `R` is
 unbounded (`S_U` 241.5, `L = 600` witness 5.69, and `A^{L-1}C` grows
 linearly). No wrong accepted output is known. O5 stays **OPEN** for the
 universal clause.

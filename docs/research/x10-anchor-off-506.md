@@ -63,15 +63,19 @@ universal statement open:
   and, at the packet's scope, a displayed `L = 400` word (Section 4).
 * **Not proved: the universal statement on `SING \ H^(16)`.** `R` is
   unbounded: `R = 241.50...` for `S_U` and `5.687...` for the `L = 600`
-  witness. On both, two distinct words with `c` at the same offset both have
-  mean above the threshold, so the chain check fails and `ANCHOR` abstains
-  (proved, with exact means and Chernoff exponents; corroborated by Monte
-  Carlo). No truth is known where `ANCHOR` outputs a wrong verified
+  witness. On both, two distinct words with `c` at the same offset have mean
+  above the threshold. On the `L = 600` witness both are proved to exceed
+  `n/4` except with probability `2^{-(u+1)}` (a truth-window Bernoulli bound
+  and the valid `[0,L]` Chernoff exponent), so the chain check fails and
+  `ANCHOR` abstains; on `S_U` the threshold membership of the second word is
+  **not proved** (audit repair R-AO2: `D(1/4||mean)` is not the exponent of a
+  position count). No truth is known where `ANCHOR` outputs a wrong verified
   candidate, and no exact obstruction to `(P-sound)` is found. What would be
   needed is a bound `R(S) <= 1/4` on the set where the chain passes (or a
   sharper bound on the mislocated located reads); Section 5 states it.
-* `ANCHOR` is **not** `(P-complete)` on `SING \ H^(16)`: the abstentions
-  above are exact, so the O4 decoder gap on `U \ E_16` is untouched.
+* `ANCHOR` is **not** `(P-complete)` on `SING \ H^(16)`: the `L = 600`
+  abstention above is exact, so the O4 decoder gap on `U \ E_16` is
+  untouched.
 
 ## 1. Setting and imports
 
@@ -224,8 +228,10 @@ counter position `r`, and let `G` (resp. `V`) be the number of located reads
 voting `S[p+r]` (resp. something else). Then*
 
 ```
-E[V] <= E[M] + n/20,        E[G] >= (19/20) E[C].
+E[V] <= E[M] + n/20,        E[G] >= E[C] - n/20
 ```
+
+(the FKG form `E[G] >= (19/20) E[C]` is not established; see the proof).
 
 *Proof.* For a read located at `i`, the vote is `read[i+r]`. If it is aligned
 (`C`), `read[i+r]` equals `S[p+r]` unless position `r` is corrupted
