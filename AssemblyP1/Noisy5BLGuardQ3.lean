@@ -114,10 +114,9 @@ theorem avgP_pair {W : Type*} [Fintype W] {n : ℕ} (p : Fin n → W → ℝ)
       (fun r => ∏ k ∈ ({i, j} : Finset (Fin n)),
         (if k = j then g (r k) else f (r k))) := by
     funext r
-    rw [Finset.prod_pair hij]
-    simp [hij, Ne.symm hij]
+    rw [Finset.prod_pair hij, ite_eq_right hij, ite_eq_left rfl]
   rw [hfun, h, Finset.prod_pair hij]
-  simp [hij, Ne.symm hij]
+  simp [hij]
 
 /-- Mean of a sum of centred coordinate functions is zero. -/
 theorem avgP_sum_mean_zero {W : Type*} [Fintype W] {n : ℕ} (p : Fin n → W → ℝ)
@@ -377,6 +376,275 @@ theorem avgP_pairing {W : Type*} [Fintype W] : ∀ (n : ℕ) (p : Fin n → W �
         hD, hU2, hV2, hM, hdiagUV, hdiagM]
       simp only [hpt, hut, hvt] at ih_rest ⊢
       linear_combination ih_rest
+
+/-! ## The centred channel factor at one coordinate -/
+
+/-- The centred indicator of letter `a` at one coordinate, as a function of
+the observed letter at that coordinate. -/
+def etaCoord {L : ℕ} (W : DNARead L) (i : Fin L) (a x : DNA) : ℝ :=
+  (if x = a then (1 : ℝ) else 0) - baseChannel (1 / 20) (W i) a
+
+theorem etaCoord_apply {L : ℕ} (W : DNARead L) (i : Fin L) (a : DNA) (y : DNARead L) :
+    etaCoord W i a (y i) = eta W i a y := rfl
+
+/-- The coordinate laws of the product channel with clean template `W`. -/
+def chanLaws {L : ℕ} (W : DNARead L) (i : Fin L) : DNA → ℝ :=
+  fun a => baseChannel (1 / 20) (W i) a
+
+theorem chanLaws_isPmf {L : ℕ} (W : DNARead L) (i : Fin L) : IsPmf (chanLaws W i) :=
+  ⟨fun a => baseChannel_nonneg (1 / 20) (by norm_num) (by norm_num) _ _,
+    baseChannel_sum _ _⟩
+
+/-- One-position indicator expectation under the channel. -/
+theorem sum_chan_indicator {L : ℕ} (W : DNARead L) (i : Fin L) (a : DNA) :
+    (∑ x : DNA, baseChannel (1 / 20) (W i) x * (if x = a then (1 : ℝ) else 0)) =
+      baseChannel (1 / 20) (W i) a := by
+  rw [Finset.sum_eq_single a]
+  · simp
+  · intro b _ hb
+    rw [ite_eq_right hb, mul_zero]
+  · simp
+
+/-- `etaCoord` has channel mean zero. -/
+theorem sum_etaCoord {L : ℕ} (W : DNARead L) (i : Fin L) (a : DNA) :
+    (∑ x : DNA, chanLaws W i x * etaCoord W i a x) = 0 := by
+  simp only [chanLaws, etaCoord]
+  have hpt : ∀ x : DNA, baseChannel (1 / 20) (W i) x *
+        ((if x = a then (1 : ℝ) else 0) - baseChannel (1 / 20) (W i) a) =
+      baseChannel (1 / 20) (W i) x * (if x = a then (1 : ℝ) else 0) -
+        baseChannel (1 / 20) (W i) a * baseChannel (1 / 20) (W i) x := by
+    intro x
+    ring
+  rw [Finset.sum_congr rfl (fun x _ => hpt x), Finset.sum_sub_distrib,
+    sum_chan_indicator]
+  have h2 : (∑ x : DNA, baseChannel (1 / 20) (W i) a * baseChannel (1 / 20) (W i) x) =
+      baseChannel (1 / 20) (W i) a := by
+    rw [← Finset.mul_sum, baseChannel_sum, mul_one]
+  rw [h2, sub_self]
+
+/-- The channel second moment of `etaCoord`: `E eta^2 = q (1 - q)`. -/
+theorem sum_etaCoord_sq {L : ℕ} (W : DNARead L) (i : Fin L) (a : DNA) :
+    (∑ x : DNA, baseChannel (1 / 20) (W i) x * (etaCoord W i a x) ^ 2) =
+      baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a) := by
+  simp only [etaCoord]
+  set q : ℝ := baseChannel (1 / 20) (W i) a with hq
+  have hpt : ∀ x : DNA, baseChannel (1 / 20) (W i) x *
+        ((if x = a then (1 : ℝ) else 0) - q) ^ 2 =
+      baseChannel (1 / 20) (W i) x * (if x = a then (1 : ℝ) else 0) -
+        2 * q * (baseChannel (1 / 20) (W i) x * (if x = a then (1 : ℝ) else 0)) +
+        q ^ 2 * baseChannel (1 / 20) (W i) x := by
+    intro x
+    by_cases h : x = a <;> simp [h] <;> ring
+  rw [Finset.sum_congr rfl (fun x _ => hpt x), Finset.sum_add_distrib,
+    Finset.sum_sub_distrib, sum_chan_indicator]
+  have h2 : (∑ x : DNA, 2 * q * (baseChannel (1 / 20) (W i) x *
+        (if x = a then (1 : ℝ) else 0))) = 2 * q * q := by
+    rw [← Finset.mul_sum, sum_chan_indicator]
+  have h3 : (∑ x : DNA, q ^ 2 * baseChannel (1 / 20) (W i) x) = q ^ 2 := by
+    rw [← Finset.mul_sum, baseChannel_sum, mul_one]
+  rw [h2, h3]
+  ring
+
+/-- The channel cross moment of two different letters. -/
+theorem sum_etaCoord_mul {L : ℕ} (W : DNARead L) (i : Fin L) {a b : DNA} (hab : a ≠ b) :
+    (∑ x : DNA, baseChannel (1 / 20) (W i) x *
+        (etaCoord W i a x * etaCoord W i b x)) =
+      -(baseChannel (1 / 20) (W i) a * baseChannel (1 / 20) (W i) b) := by
+  simp only [etaCoord]
+  set qa : ℝ := baseChannel (1 / 20) (W i) a with hqa
+  set qb : ℝ := baseChannel (1 / 20) (W i) b with hqb
+  have hpt : ∀ x : DNA, baseChannel (1 / 20) (W i) x *
+        (((if x = a then (1 : ℝ) else 0) - qa) * ((if x = b then (1 : ℝ) else 0) - qb)) =
+      baseChannel (1 / 20) (W i) x *
+          ((if x = a then (1 : ℝ) else 0) * (if x = b then (1 : ℝ) else 0)) -
+        qb * (baseChannel (1 / 20) (W i) x * (if x = a then (1 : ℝ) else 0)) -
+        qa * (baseChannel (1 / 20) (W i) x * (if x = b then (1 : ℝ) else 0)) +
+        qa * qb * baseChannel (1 / 20) (W i) x := by
+    intro x
+    ring
+  rw [Finset.sum_congr rfl (fun x _ => hpt x), Finset.sum_add_distrib,
+    Finset.sum_sub_distrib, Finset.sum_sub_distrib]
+  have h1 : (∑ x : DNA, baseChannel (1 / 20) (W i) x *
+        ((if x = a then (1 : ℝ) else 0) * (if x = b then (1 : ℝ) else 0))) = 0 := by
+    have h0 : ∀ x : DNA, baseChannel (1 / 20) (W i) x *
+        ((if x = a then (1 : ℝ) else 0) * (if x = b then (1 : ℝ) else 0)) = 0 := by
+      intro x
+      by_cases h : x = a
+      · have hnb : x ≠ b := fun hb => hab (h.symm.trans hb)
+        rw [ite_eq_right hnb, mul_zero, mul_zero]
+      · rw [ite_eq_right h, zero_mul, mul_zero]
+    rw [Finset.sum_congr rfl (fun x _ => h0 x)]
+    simp
+  have h2 : (∑ x : DNA, qb * (baseChannel (1 / 20) (W i) x *
+        (if x = a then (1 : ℝ) else 0))) = qb * qa := by
+    rw [← Finset.mul_sum, sum_chan_indicator, ← hqa]
+  have h3 : (∑ x : DNA, qa * (baseChannel (1 / 20) (W i) x *
+        (if x = b then (1 : ℝ) else 0))) = qa * qb := by
+    rw [← Finset.mul_sum, sum_chan_indicator, ← hqb]
+  have h4 : (∑ x : DNA, qa * qb * baseChannel (1 / 20) (W i) x) = qa * qb := by
+    rw [← Finset.mul_sum, baseChannel_sum, mul_one]
+  rw [h1, h2, h3, h4]
+  ring
+
+/-! ## Per-position channel power sums -/
+
+theorem baseChannel_self (c : DNA) : baseChannel (1 / 20) c c = 19 / 20 := by
+  norm_num [baseChannel]
+
+theorem baseChannel_ne {c a : DNA} (h : a ≠ c) : baseChannel (1 / 20) c a = 1 / 60 := by
+  unfold baseChannel
+  rw [ite_eq_right (Ne.symm h)]
+  norm_num
+
+/-- The `k`-th power sum of a 5% channel row: `(19/20)^k + 3 (1/60)^k`. -/
+theorem sum_baseChannel_pow (c : DNA) (k : ℕ) :
+    (∑ a : DNA, (baseChannel (1 / 20) c a) ^ k) =
+      (19 / 20 : ℝ) ^ k + 3 * (1 / 60 : ℝ) ^ k := by
+  classical
+  have hsplit := Finset.add_sum_erase (Finset.univ : Finset DNA)
+    (fun a => (baseChannel (1 / 20) c a) ^ k) (Finset.mem_univ c)
+  rw [← hsplit]
+  have herase : (∑ a ∈ Finset.univ.erase c, (baseChannel (1 / 20) c a) ^ k) =
+      3 * (1 / 60 : ℝ) ^ k := by
+    have hterm : ∀ a ∈ Finset.univ.erase c, (baseChannel (1 / 20) c a) ^ k =
+        (1 / 60 : ℝ) ^ k := by
+      intro a ha
+      have hne : a ≠ c := (Finset.mem_erase.mp ha).1
+      rw [baseChannel_ne hne]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const]
+    have hcard : (Finset.univ.erase c).card = 3 := by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ c), Finset.card_univ]
+      have h4 : Fintype.card DNA = 4 := by decide
+      rw [h4]
+    rw [hcard, nsmul_eq_mul]
+    norm_num
+  rw [herase, baseChannel_self]
+
+theorem sum_baseChannel_sq (c : DNA) :
+    (∑ a : DNA, (baseChannel (1 / 20) c a) ^ 2) = 271 / 300 := by
+  rw [sum_baseChannel_pow]
+  norm_num
+
+theorem sum_baseChannel_cube (c : DNA) :
+    (∑ a : DNA, (baseChannel (1 / 20) c a) ^ 3) = 15433 / 18000 := by
+  rw [sum_baseChannel_pow]
+  norm_num
+
+theorem sum_baseChannel_mul_one_sub (c : DNA) :
+    (∑ a : DNA, baseChannel (1 / 20) c a * (1 - baseChannel (1 / 20) c a)) = 29 / 300 := by
+  have hpt : ∀ a : DNA, baseChannel (1 / 20) c a * (1 - baseChannel (1 / 20) c a) =
+      baseChannel (1 / 20) c a - (baseChannel (1 / 20) c a) ^ 2 := fun a => by ring
+  rw [Finset.sum_congr rfl (fun a _ => hpt a), Finset.sum_sub_distrib,
+    baseChannel_sum, sum_baseChannel_sq]
+  norm_num
+
+/-- Pointwise in the observed letter: `sum_a eta_a(x)^2 = 1 - 2 q_x + sum_a q_a^2`. -/
+theorem sum_etaCoord_sq_apply {L : ℕ} (W : DNARead L) (i : Fin L) (x : DNA) :
+    (∑ a : DNA, (etaCoord W i a x) ^ 2) =
+      1 - 2 * baseChannel (1 / 20) (W i) x +
+        ∑ a : DNA, (baseChannel (1 / 20) (W i) a) ^ 2 := by
+  have hpt : ∀ a : DNA, (etaCoord W i a x) ^ 2 =
+      (if x = a then (1 : ℝ) else 0) -
+        2 * baseChannel (1 / 20) (W i) a * (if x = a then (1 : ℝ) else 0) +
+        (baseChannel (1 / 20) (W i) a) ^ 2 := by
+    intro a
+    unfold etaCoord
+    by_cases h : x = a
+    · rw [ite_eq_left h]
+      ring
+    · rw [ite_eq_right h]
+      ring
+  rw [Finset.sum_congr rfl (fun a _ => hpt a), Finset.sum_add_distrib,
+    Finset.sum_sub_distrib]
+  have h1 : (∑ a : DNA, (if x = a then (1 : ℝ) else 0)) = 1 := by
+    rw [Finset.sum_eq_single x]
+    · simp
+    · intro b _ hb
+      rw [ite_eq_right (Ne.symm hb)]
+    · simp
+  have h2 : (∑ a : DNA, 2 * baseChannel (1 / 20) (W i) a *
+        (if x = a then (1 : ℝ) else 0)) = 2 * baseChannel (1 / 20) (W i) x := by
+    rw [Finset.sum_eq_single x]
+    · simp
+    · intro b _ hb
+      rw [ite_eq_right (Ne.symm hb), mul_zero]
+    · simp
+  rw [h1, h2]
+
+/-- **The summed fourth moment at one position**:
+`sum_{a,b} E[eta_a^2 eta_b^2] = kappa + (29/300)^2` with `kappa = 931/5625`. -/
+theorem sum_ab_etaCoord {L : ℕ} (W : DNARead L) (i : Fin L) :
+    (∑ a : DNA, ∑ b : DNA, ∑ x : DNA, chanLaws W i x *
+        ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) =
+      931 / 5625 + (29 / 300 : ℝ) ^ 2 := by
+  classical
+  set s2 : ℝ := ∑ a : DNA, (baseChannel (1 / 20) (W i) a) ^ 2 with hs2
+  have hs2val : s2 = 271 / 300 := sum_baseChannel_sq _
+  have hswap : (∑ a : DNA, ∑ b : DNA, ∑ x : DNA, chanLaws W i x *
+        ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) =
+      ∑ x : DNA, chanLaws W i x *
+        ((∑ a : DNA, (etaCoord W i a x) ^ 2) * (∑ b : DNA, (etaCoord W i b x) ^ 2)) := by
+    calc (∑ a : DNA, ∑ b : DNA, ∑ x : DNA, chanLaws W i x *
+          ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2))
+        = ∑ b : DNA, ∑ a : DNA, ∑ x : DNA, chanLaws W i x *
+            ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2) := Finset.sum_comm
+      _ = ∑ b : DNA, ∑ x : DNA, ∑ a : DNA, chanLaws W i x *
+            ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2) := by
+          apply Finset.sum_congr rfl
+          intro b _
+          exact Finset.sum_comm
+      _ = ∑ x : DNA, ∑ b : DNA, ∑ a : DNA, chanLaws W i x *
+            ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2) := Finset.sum_comm
+      _ = ∑ x : DNA, ∑ a : DNA, ∑ b : DNA, chanLaws W i x *
+            ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2) := by
+          apply Finset.sum_congr rfl
+          intro x _
+          exact Finset.sum_comm
+      _ = ∑ x : DNA, chanLaws W i x *
+            ((∑ a : DNA, (etaCoord W i a x) ^ 2) *
+              (∑ b : DNA, (etaCoord W i b x) ^ 2)) := by
+          apply Finset.sum_congr rfl
+          intro x _
+          rw [Finset.sum_mul_sum, Finset.mul_sum]
+          apply Finset.sum_congr rfl
+          intro a _
+          rw [Finset.mul_sum]
+  rw [hswap]
+  have hterm : ∀ x : DNA, chanLaws W i x *
+        ((∑ a : DNA, (etaCoord W i a x) ^ 2) * (∑ b : DNA, (etaCoord W i b x) ^ 2)) =
+      (1 + s2) ^ 2 * baseChannel (1 / 20) (W i) x -
+        4 * (1 + s2) * (baseChannel (1 / 20) (W i) x * baseChannel (1 / 20) (W i) x) +
+        4 * (baseChannel (1 / 20) (W i) x * (baseChannel (1 / 20) (W i) x) ^ 2) := by
+    intro x
+    rw [sum_etaCoord_sq_apply W i x, ← hs2]
+    simp only [chanLaws]
+    ring
+  rw [Finset.sum_congr rfl (fun x _ => hterm x), Finset.sum_add_distrib,
+    Finset.sum_sub_distrib]
+  have hq2 : (∑ x : DNA, baseChannel (1 / 20) (W i) x * baseChannel (1 / 20) (W i) x) =
+      s2 := by
+    rw [hs2]
+    apply Finset.sum_congr rfl
+    intro x _
+    rw [pow_two]
+  have hq3 : (∑ x : DNA, baseChannel (1 / 20) (W i) x *
+        (baseChannel (1 / 20) (W i) x) ^ 2) = 15433 / 18000 := by
+    have h3 : ∀ x : DNA, baseChannel (1 / 20) (W i) x *
+        (baseChannel (1 / 20) (W i) x) ^ 2 = (baseChannel (1 / 20) (W i) x) ^ 3 :=
+      fun x => by ring
+    rw [Finset.sum_congr rfl (fun x _ => h3 x)]
+    exact sum_baseChannel_cube _
+  have e1 : (∑ x : DNA, (1 + s2) ^ 2 * baseChannel (1 / 20) (W i) x) = (1 + s2) ^ 2 := by
+    rw [← Finset.mul_sum, baseChannel_sum, mul_one]
+  have e2 : (∑ x : DNA, 4 * (1 + s2) *
+        (baseChannel (1 / 20) (W i) x * baseChannel (1 / 20) (W i) x)) =
+      4 * (1 + s2) * s2 := by
+    rw [← Finset.mul_sum, hq2]
+  have e3 : (∑ x : DNA, 4 * (baseChannel (1 / 20) (W i) x *
+        (baseChannel (1 / 20) (W i) x) ^ 2)) = 4 * (15433 / 18000 : ℝ) := by
+    rw [← Finset.mul_sum, hq3]
+  rw [e1, e2, e3, hs2val]
+  norm_num
 
 end
 
