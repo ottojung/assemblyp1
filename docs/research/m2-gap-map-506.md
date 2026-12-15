@@ -1121,6 +1121,56 @@ open. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with minor repairs** (R-O3, R-O4); item 2 **FAIL as written** -- the pair, the equal marker mean, the proportional width-9 spectrum, the forced tolerances and the union-bound arithmetic are exact, but acceptance under `S_P` does not follow from the two tests: class `M` as defined also contains rules with extra tests, and one such rule is complete on `g_L` and rejects `S_P` (R-O1); the `u >= 2*10^9` range is a proof artefact, not a weakening of the `(P-sound)` refutation for a branch complete at every `u`, and Bernstein lowers it to `3.2*10^6` (R-O2); item 3 **PASS**; item 4 **PASS with repairs**; `O3` stays **OPEN**>>
 
+**Progress and refutation (2026-12-15, O3-arc packet).** The note
+[x10-o3-arc-506.md](x10-o3-arc-506.md) (branch
+`research/506-s50-o3arc-20261215`; exact verifier
+[verify_506_x10_o3_arc.py](verify_506_x10_o3_arc.py), 17,084 checks;
+unaudited) settles the Arc Lemma left open above. For every `L >= 400` the
+pair `g = A^{L-1}C` with pattern `AC` and rival
+`S = A C A^{L-2} C A^{L-1}` (both in `C_506`) satisfies the Arc Lemma's
+hypotheses (a), (b), (c) with difference exactly `0`, with overlapping arcs
+(distance `L-1`) and one uncovered position, yet `|S| = 2L != |g|`: the Arc
+Lemma as stated is false in the bordered case (the audit's unbordered case
+is proved there read as anchored-unbordered: the anchored word `g_P`, not
+`g` in the abstract, must be unbordered). Consequently the `(SOUND_MARK)`
+certificate as specified in the O3-reg note (marker + degree-4 extensions +
+width-9 at its tolerances) is refuted: it accepts the wrong candidate with
+probability at least `7/10` at an explicit sample size at least
+`C0 N*(2L, L, 2^-u)` for every proposed `C0` and gate constant. A repaired
+variant is proved on an explicitly defined part: with an anchored-unbordered
+check and a feasible-span check added, it is `(P-complete)` on the
+all-patterns-qualify home class at `c_q = 1.05*10^15` and `(P-sound)` at
+`C0 = 10^12` in the `B > L` sector for `L >= 400`, in `O(nL)` work; the exact
+remainder (bordered candidates, infeasible spans, the `B = L` sector,
+`L < 400`, selected-arm restriction) is listed in the note. `Rem_R1`
+nonemptiness at `L >= 400` is not decided there: the scaled m-sequence lies
+in `WIN_R1`, and 63 single-defect period-7 words lie in `MARKext`.
+**No leaf changes status; O3 stays OPEN.**
+
+**Audit (2026-12-15, O3-arc packet).** The note above is independently
+audited in [x10-o3-arc-review-506.md](x10-o3-arc-review-506.md) §0 with an
+independent exact verifier
+[verify_506_x10_o3_arc_audit.py](verify_506_x10_o3_arc_audit.py) (30,733
+checks, written from scratch). The exact ARC-FAIL pair is confirmed at
+`L = 400, 401, 1000` ((a)-(c) with difference `0`, arcs at distance `L-1`
+overlapping in one position with one uncovered position, both words
+primitive with singleton fibre under either convention), and Theorem
+ARC-UNB is correct; the merged O3-reg review's "unbordered `g`" remark is
+corrected to anchored-unbordered `g_P` (a dated correction is appended to
+that review: the same circular word `A^{L-1}C` anchors bordered for `AC` and
+unbordered for `CAA`). Theorem OBS-EXT is confirmed: at `u = 40` the exact
+Chebyshev bookkeeping gives failure `<= 1/10` per family, so the wrong
+candidate is accepted with probability `>= 7/10` at `n1 >= C0 N*` and
+`n1 >= K L^2 u`, refuting `(SOUND_MARK)` as specified for every `C0, K`.
+Theorem MARK* stands with one repair (R-ARC-1): the completeness marker
+exponent `43u` is not established (the displayed chain drops the factor `8`
+of `1/Bcap^2` and a `sqrt L`; the correct bound is `2.45u`), but
+`2.45u >= (u+4) ln 2` for `u >= 3`, so the allocation and the theorem are
+unaffected. The remainder list is exact and `Rem_R1` is reported without
+overclaiming. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (ARC-FAIL exact at every `L >= 400`; ARC-UNB correct; the merged review's "unbordered `g`" remark is corrected to anchored-unbordered `g_P`, R-ARC-2); item 2 **PASS** (OBS-EXT refutes `(SOUND_MARK)` as specified for every `C0, K`); item 3 **PASS with repair** (R-ARC-1: the completeness marker exponent `43u` is false, the correct bound `2.45u` still gives the allocation); item 4 **PASS**; item 5 **PASS**; `O3` stays **OPEN**>>
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
@@ -1700,6 +1750,47 @@ R2 limits the discharge to the `(P-sound)` item: selector registration
 is still open. `H_300` remains the only class; **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (applied on this review branch); every packet item passes after the repairs.>>
+
+**Progress, not a closure (2026-12-15, O4 widening packet; unaudited).**
+The note [x10-o4-wide-506.md](x10-o4-wide-506.md) (exact verifier
+`verify_506_x10_o4_wide.py`) widens the candidate stage of the audited
+guarded branch `PAIR300G` to `PAIRW` and composes it with the same audited
+`Psi_long` guard at exponent `u+3`, giving `PAIRWG`. It proves (modulo
+those audited imports) `(P-complete)` on the named class
+`WIDE = H1000^TCG u H1000^TGC u H4_151,300` at
+`N_q^G = 2^29 L (u+3+ceil(log2 L)) <= 10^18 N*` for every `B >= L`,
+`L >= 2000`, and full `(P-sound)` uniformly in `B >= L` with
+`C_0 = 2^205` (integer exponent) / `2^210` (general `delta`), at
+worst-case `O(nL)` work (`PAIRW` stage at most `11100 nL`). `WIDE`
+strictly contains `H_300` (fixed lag bound `1000` in both
+three-singleton cyclic orders, plus a four-marker `T, C, G, C`
+subclass with gaps in `[151,300]`) and contains `S_U^(L)` for every
+`L >= 2000`. Gaps above `1000`, other marker patterns or counts,
+non-`A` background, `U \ SING`, a lag bound growing with `L`,
+`L < 2000` decoding, and the selector registration remain open.
+**O4 stays OPEN.**
+
+**Independent audit (2026-12-15, O4 widening audit).**
+[x10-o4-wide-review-506.md](x10-o4-wide-review-506.md) §0 (exact
+verifier `verify_506_x10_o4_wide_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-wide-506.md](x10-o4-wide-506.md): **PASS with repair R1**
+(applied on the review branch). It confirms the three disjoint
+subclasses `WIDE = H1000^TCG u H1000^TGC u H4_151,300` (strictly
+containing `H_300`, containing `S_U^(L)` at every `L >= 2000`), the
+`PAIRW` classification in both marker orders and for four markers, the
+`502/L` variance bound at every lag `1..1000` (`d <= L/2`), the
+`5504`-test union budget, the slice gate `20000 L(v+2) <= 2*10^12 N*`,
+the cross-exclusion identities `L + a1`/`L + r1`, `N_q^G = 2^29
+L(u+3+ceil(log2 L)) <= 10^18 N*`, the full `(P-sound)` guard
+composition for `B >= L` at `2^205`/`2^210`, and the worst-case
+`11012 nL <= 11100 nL` length-blind work. R1 records the implicit
+position range `a1 + a2 < L` (resp. `r1 + r2 < L`) of Definition 3.1.
+Gaps above `1000`, other marker patterns, non-`A` background,
+`U \ SING`, growing lag bounds, `L < 2000` and the selector
+registration remain open. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
