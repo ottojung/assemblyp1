@@ -124,7 +124,7 @@ obstruction of its parent.
       - `X10'` `H_R1` slice `(P-sound)` [PROVED-AUDITED] (E29)
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
-    - `Psi_U` accept-side `(Q)` chain [OPEN] (E40)
+    - `Psi_U` accept-side `(Q)` chain [PROVED-AUDITED] (E40)
     - `X10'` decoder remainder [OPEN] (E22)
       - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
       - `E_15` Euler branch [PROVED-AUDITED] (E25)
@@ -310,11 +310,11 @@ AUDIT-STATUS: <<**PASS** (Sec. 6)>>
 
 ENTRY E40
 NODE: Psi_U accept-side (Q) chain
-LABEL: OPEN
-NOTE: [lean-506-guard-q4-506.md](lean-506-guard-q4-506.md) §Status
-STATUS: <<`Qconj_tail` and the discharge of `hQ` are still open and are NOT formalized.>>
-AUDIT: [lean-506-guard-q4-review.md](lean-506-guard-q4-review.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs**>>
+LABEL: PROVED-AUDITED
+NOTE: [lean-506-guard-q5-506.md](lean-506-guard-q5-506.md) §Status
+STATUS: <<Independent review: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts -- **PASS with repairs R1-R3**; the module is independently audited (E40 `PROVED-AUDITED`).>>
+AUDIT: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (repairs applied on this review branch); every packet item passes after the repairs.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -608,6 +608,32 @@ scale: the part-(iv) range at `n >= N_7` needs `N_7 < 4D`, see R2), so
 the sparse coarse stage stays **OPEN**. Scheduling unchanged: tag 0, no
 new selector call, `Q <= 1021`, `C = 2^4149`. O1 as stated stays
 **OPEN**.
+
+**Progress, not a closure (2026-12-15, x7-sparse packet).**
+The note [x7-sparse-506.md](x7-sparse-506.md) (not yet independently
+audited; exact verifier
+[verify_506_x7_sparse.py](verify_506_x7_sparse.py), 16093 checks)
+strengthens the part-(iv) obstruction of the x7-balance entry above.
+For the class `S` of coarse stages implementing the monotone interface
+by exact per-candidate full-scan inversion — with **arbitrary**
+candidate generation (any list, even `C = A`, generation cost free) —
+it proves (Theorem 2.1 there) cost `>= s n1 L` with probability
+`>= 127/128 >= 99/100` at `u = 7` on the explicit family
+`S_L = B B G^{L-1}` (`B` binary de Bruijn of order `l'`, `p = 2^{l'}`,
+`s = p + 2L - 2 >= K/3`): ratio to `nL` at least `K/9`, exponential in
+`L`, against the linear `(2L-1)/3` of Proposition 5.1 (which fixed
+`C = Cobs`). The family is in `C_506 cap R3` with `not-(D)` (forced-walk
+singleton fibre; part-(iv) range nonempty at the `C'` scale for all
+`L >= 400`). Pruning to `O(1)` candidates before inversion is
+impossible inside `S`. Subset-truncation shared evaluators have
+error `> tol` at the constant input for `k <= L/16` (all-input
+evaluators only; no read-model obstruction, x7-sparse Sec. 3.2);
+level-`l` sketch support identification is proved inside `O(nL)`
+(completion open).
+Shared-structure exact evaluation in amortized `o(n1L)` per candidate
+is outside `S` and **not** obstructed; part (iv) in general stays
+**OPEN**. No selector change (`C = 2^4149` unchanged). O1 as stated
+stays **OPEN**.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
