@@ -214,6 +214,8 @@ NODE: X7' dense-intermediate branch R3
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<general `H_7` is **OPEN**>>
+AUDIT: [x7-o1-arm-review-506.md](x7-o1-arm-review-506.md) §0. Verdicts
+AUDIT-STATUS: <<Overall: PASS with repairs R1-R4; the arm-union refutation is correct and O1 stays OPEN.>>
 
 ENTRY E11
 NODE: X7' on the (D)+(A)-(E) subclass
@@ -664,6 +666,34 @@ Shared-structure exact evaluation in amortized `o(n1L)` per candidate
 is outside `S` and **not** obstructed; part (iv) in general stays
 **OPEN**. No selector change (`C = 2^4149` unchanged). O1 as stated
 stays **OPEN**.
+
+**Progress, not a closure (2026-12-15, O1 arm-union packet).**
+The note [x7-o1-arm-506.md](x7-o1-arm-506.md) (independently audited in
+[x7-o1-arm-review-506.md](x7-o1-arm-review-506.md) §0. Verdicts, PASS with
+repairs R1-R4; exact verifier
+[verify_506_x7_o1_arm.py](verify_506_x7_o1_arm.py), 72
+checks) shows that the tag-0 arm union is **not** `(P-complete)` on `Res*`
+and settles the pair-balanced `J = 1` risk positively. At `L = 400`,
+`p = 401`, `C = A^397 C A C C`, `W = A^397 C C A C`, `S = C^m W` with
+`m = 17921310237374902377966781967607865937338905871278056212439` and
+`h = (m+1)p = 7186445405187335853564679569010754240872901254382500541188440`:
+`S in C_506` (bouquet-of-two-cycles argument at `p = 401`), `S in R3` with
+`(D)` and `D <= n/4` at `n = N_7`, `C` is the unique heavy cycle,
+`gcd(p,h-mp) = 401 > 1`, pair balance holds at every lag `t < L` (exact at
+`p = 401`, extended to every `m` by the junction identity), and `h`,
+`h-p`, `h-2p` are eligible for every `z` on `E`, so `J = 1`. Every tag-0
+guard fails (`(A)`-`(E)`, singleton, large-gap, span-`p`, strip,
+general/strengthened single-cycle, multi-cycle) and the branch abstains at
+every `n >= N_7`. What remains for the first half is a new arm for
+pair-balanced single-cycle truths (degree-`>=3` patterns or a method using
+the divisibility of [x7-balance-506.md](x7-balance-506.md) Theorem 2.1),
+plus the `J >= 2` clauses and the `L > 87381` sub-threshold truths;
+part (iv) is untouched. The audit re-derives the bouquet fibre argument,
+pair balance, the eligibility boxes and every guard exactly
+([verify_506_x7_o1_arm_audit.py](verify_506_x7_o1_arm_audit.py), 91
+checks), repairs the proof wording of Theorem 2.4 and the abstention
+wording of Theorem 3.1(4), and adds a dated correction to
+[m2-plan-506.md](m2-plan-506.md) §3.3 (Correction). O1 stays **OPEN**.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
