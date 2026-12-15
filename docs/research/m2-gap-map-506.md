@@ -1799,7 +1799,7 @@ gets a dated correction (it is a sufficient route, not an equivalence). The
 universal vote bound on `{S in SING \ H^(16) : R(S) > 1/4}` stays **OPEN**;
 nothing is upgraded.
 
-**Progress, not a closure (2026-12-15, O5 mass packet; unaudited).**
+**Progress, not a closure (2026-12-15, O5 mass packet; audited below).**
 [x10-o5-mass-506.md](x10-o5-mass-506.md) (exact verifier
 `verify_506_x10_o5_mass.py`, 45 checks) decides the nonvacuity question
 left open by the gate theorem above and bounds the located bad mass on
@@ -1817,6 +1817,30 @@ on `A^{399}C` at `d = 16` (insufficient alone), and proves
 off the singleton counters; `P - P_0 <= 0.0331...` at them). The family
 `A^{L-2}CG` is not decided. The universal vote bound beyond these
 families stays **OPEN**; O5 stays **OPEN**.
+
+**Independent audit (2026-12-15, O5 mass audit).**
+[x10-o5-mass-review-506.md](x10-o5-mass-review-506.md) (independent exact
+verifier `verify_506_x10_o5_mass_audit.py`, 93 checks, written from the
+definitions and sharing no code with the packet's verifier) audits the
+paragraph above. All exact values reproduce: the block probability
+`p_24 = 5647542716486874330340328240693/25165824000000000000000000000000`
+(by a different automaton, and bracketed by truncated enumeration), the
+binomial bounds `0.118035692508666...` and `0.143942876035562...`, the
+singleton bounds `0.027122044288440...` and `0.033074953650611...`,
+`p_loc`, `R(A^{399}C) = 47.4735...`, `R(S1) = 45.6528...`, and the `1/57`
+insufficiency sum `0.828118666230...`. The block argument is sound: the
+24-blocks are pairwise disjoint in the origin-aligned word `Z`, whose law is
+the product measure (given the start `x` it is the same product law for
+every `x`), so the block indicators are independent; a success gives a
+distinct ring-active `Q`; hence `S <= X` and `{X = 1} <= {S <= 1}`; and
+`{0 active}` depends only on `[-15,15]`, so it factorises exactly with
+`{S <= 1}` (confirmed exhaustively in a scaled-down `k = 2`, `L = 12` toy).
+The `A^{L-2}CG` family stays undecided. Repairs R-O5M-1 (its `R > 1/4` is a
+good-shift count, not an import) and R-O5M-2 (upper bounds displayed rounded
+up) are applied. No leaf is upgraded and the universal vote bound stays
+open.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5M-1--R-O5M-2 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5V-1--R-O5V-3 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
