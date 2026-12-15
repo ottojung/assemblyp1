@@ -2071,6 +2071,27 @@ upgraded.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**; every packet item passes, and the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-15, O5 generalisation packet; unaudited).**
+[x10-o5-gen-506.md](x10-o5-gen-506.md) (exact verifier
+`verify_506_x10_o5_gen.py`) partitions the remaining O5 class
+`{S in SING \ H^(16) : R(S) > 1/4}` at slice `B = L`, `L >= 400`, into
+proved pieces and an exact residual. Proved there: slice `(P-sound)` for
+`R <= 3/8` (extending the imported `1/4` budget by the FKG-free margin at
+`L >= 400`); the two-sided pattern class ARC (any run letter, adjacent
+runs `alpha, beta` giving offset set `J(alpha,beta)`, a run of length at
+least `M(alpha,beta)` with `M(15,15) = 169` clean and `M(15,0) = 292`
+subsuming `TAIL(292)`); and the split-arc classes SPLITF/SPLITCLEAN
+(two disjoint adjacent runs, symmetric sufficient lengths `196` and
+`111`, e.g. `A^199 C G^(L-200)`). The residual `RES` (Definition 6.1
+there) is exactly the complement of those pieces in the class; it is
+nonempty at every `L = 16k >= 400` (the periodic-defect family
+`(A^15 C)^k` with one `A` replaced by `G`, no clean anchor window,
+`R >= 16(k-1) lambda`), and seeded Monte Carlo (evidence only) puts its
+located probability near `0.60 > 1/3`, so the gate route plausibly fails
+there and the majority route remains. No wrong accepted output is known
+and the universal vote bound on `RES` stays **OPEN**; O5 stays **OPEN**.
+Not independently audited at packet time.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
