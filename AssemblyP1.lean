@@ -26,6 +26,7 @@ import AssemblyP1.Noisy5BLGuardConc
 import AssemblyP1.Noisy5BLGuardLag
 import AssemblyP1.Noisy5BLGuardQ2
 import AssemblyP1.Noisy5BLGuardQ3
+import AssemblyP1.Noisy5BLGuardQ4
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1882,3 +1883,16 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardQ3.windowVar_Zstar_eq
 #print axioms AssemblyP1.Noisy5BLGuardQ3.windowVar_Zstar_le
 #print axioms AssemblyP1.Noisy5BLGuardQ3.varNoisy_Zstar_le
+#print axioms AssemblyP1.Noisy5BLGuardQ4.avgP_congr
+#print axioms AssemblyP1.Noisy5BLGuardQ4.sum_sq_sub_mean_le
+#print axioms AssemblyP1.Noisy5BLGuardQ4.groupQhat_le_groupA
+#print axioms AssemblyP1.Noisy5BLGuardQ4.Qhat_le_groupA
+#print axioms AssemblyP1.Noisy5BLGuardQ4.groupAvg_sub_const
+#print axioms AssemblyP1.Noisy5BLGuardQ4.avgP_groupAvg_centered_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ4.avgP_noisy_groupA_centered_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ4.eventProb_eq_avgP
+#print axioms AssemblyP1.Noisy5BLGuardQ4.avgP_le
+#print axioms AssemblyP1.Noisy5BLGuardQ4.avgP_indicator_le
+#print axioms AssemblyP1.Noisy5BLGuardQ4.avgP_bad_group_le
+#print axioms AssemblyP1.Noisy5BLGuardQ4.GQ_div_le_quarter
+#print axioms AssemblyP1.Noisy5BLGuardQ4.binom_tail_le
