@@ -3,7 +3,8 @@
 Status: **research re-audit note.** Session 50, 2026-12-15, branch
 `research/506-s50-r2fullreaudit-20261215`, based on
 `origin/research/506-s50-r2fullaudit-20261215` at `bf59333c` with
-`origin/optimal-noisy` merged in (it is already an ancestor, `f53a25d4`).
+`origin/optimal-noisy` merged in (`f53a25d4` at the start; re-merged at
+`0a47ebd7` after it advanced during the work).
 Re-audited: the repairs `R1`-`R10` of
 [r2-full-audit-506.md](r2-full-audit-506.md) as applied to
 [r2-full-506.md](r2-full-506.md) and to the `O2` entry of
@@ -450,5 +451,5 @@ direction on `R2_open`.
 
 **Branch and commit.** `research/506-s50-r2fullreaudit-20261215`, based on
 `origin/research/506-s50-r2fullaudit-20261215` at `bf59333c` with
-`origin/optimal-noisy` merged (`f53a25d4`, already an ancestor); see git log
+`origin/optimal-noisy` merged (`f53a25d4`, then `0a47ebd7`); see git log
 for the tip commit.
