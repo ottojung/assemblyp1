@@ -4,7 +4,11 @@ counting obstruction at every fixed shape budget (#506, milestone 2, leaf O7)
 Status: **research note, one proved obstruction (Theorem OBS) plus exact
 finite instances; independently audited with repairs R-A1–R-A5 in
 [lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md) (repairs applied
-here).** Session 50, 2026-12-15,
+here), and re-audited with correction R-B1 in
+[lemmaw-shapes-reaudit-review-506.md](lemmaw-shapes-reaudit-review-506.md)
+(the function-identity step repaired to the joint-profile form; thresholds
+for the factored consequence are the `L_0^joint(q)` of §3).** Session 50,
+2026-12-15,
 branch `research/506-s50-lemmawa-20261215`, based on
 `origin/optimal-noisy` at `0a47ebd7` with `origin/optimal-noisy` at
 `fea3fd86` (including the audited [lemmaw4-506.md](lemmaw4-506.md)
@@ -87,9 +91,15 @@ counts_J(S) = counts_J(g)   for every J in F.
 `0` (per-shape marginal laws agree; joint laws across shapes need not —
 §3), and every complete factored `q`-shape check (`R` any deterministic
 `q`-shape rule) accepts `g` under the truth `S` with probability
-`>= 1 - 2^-u` at `n >= C N*(B,L,2^-u)` — violating rejection at failure
-`2^-u`. The total evaluation cost `O(q n L)` is not the issue; the chosen
-shapes simply do not separate.*
+`>= 1 - 2^-u` at `n >= C N*(B,L,2^-u)` and `L >= L_0^joint(q)` (the
+joint-profile threshold of the §3 correction, with `g` chosen by the
+joint-profile count there: `53, 104, 257, 1155` for
+`q = 1..4`, equal to `L_0(q)` for `q = 1, 2`) — violating rejection at
+failure `2^-u`. For `L_0(q) <= L < L_0^joint(q)` the displayed
+marginal-profile statement still holds, but the factored-check consequence
+is not established by it (§3 correction, repair R-B1). The total
+evaluation cost `O(q n L)` is not the issue; the chosen shapes simply do
+not separate.*
 
 The proof (§§1–2) is a counting argument over *simple* binary necklaces
 (those with pairwise distinct `(L-1)`-windows), which lie in
@@ -102,7 +112,9 @@ are evidence for the mechanism, not the theorem.
 **Exactly which rules are defeated.** Theorem OBS defeats every
 candidate-only (`g`- and `L`-dependent) deterministic selection of at
 most `q` order-`<=4` shapes, for
-each fixed `q`, at all `L >= L_0(q)` — including (i) most-extreme-profile
+each fixed `q`, at all `L >= L_0(q)` for the marginal-profile statement
+and `L >= L_0^joint(q)` for the factored-check consequence (§3
+correction; `q = 1, 2` coincide) — including (i) most-extreme-profile
 rules (largest cell, largest uniform-relative cell, largest moment),
 (ii) fixed families (a single consecutive block, the top lag `(0,L-1)`,
 any fixed `q` shapes), and (iii) shapes certified by any structure
@@ -273,6 +285,44 @@ truth `S in C_506(L)` at `n >= C N*(B,L,2^-u)` (the length headers agree:
 `O(q n L)` for evaluating `q` shapes; Theorem OBS is a statistical
 obstruction for the stated check class, not a runtime lower bound. `[]`
 
+**Re-audit correction (2026-12-15, R-B1: the function identity needs a
+common shape set).** The identity of acceptance functions above is valid
+only when both candidates are evaluated at the *same* shape set `F`. The
+rule gives `F(g)` for candidate `g` and `F(S)` for candidate `S`, while
+`(P-complete)` for the truth `S` is a statement about `F(S)`; so the step
+`Pr_S[accept g] = Pr_S[accept S] >= 1 - 2^-u` is not justified as written.
+Equal per-shape profiles do not even give equal acceptance probabilities
+at a fixed `F`: the empirical profile vector at `F` is a function of the
+per-read joint law across the shapes of `F`, and that joint law can differ
+while every per-shape marginal agrees (the exact joint TV `5488/16875` at
+`L = 5`, verifier block [F] of
+[lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md)). An explicit
+factored check: at `F = {(0,1),(0,2)}` accept iff the empirical count of
+`CA` at `(0,1)` and of `CC` at `(0,2)` are both zero; the predicted
+profiles at `F` are the same for `g = AAAACCACCC` and `S = AAACAACCCC`,
+but the acceptance probability is `(255707/360000)^n` under `g` and
+`(679313/1080000)^n` under `S`
+([verify_506_lemmaw_shapes_reaudit.py](verify_506_lemmaw_shapes_reaudit.py)
+block [B]).
+What *is* true is the joint-profile form: if the partner `S` has the same
+joint pattern profile as `g` on the union of the shapes in `F` (at most
+`4q` coordinates), then the whole empirical `F`-profile vector has the
+same law under the truths `g` and `S`, hence
+`Pr_S[accept g] = Pr_g[accept g] >= 1 - 2^-u` by `(P-complete)` for the
+truth `g` (no use of `F(S)` is needed). The counting of §2 gives such a
+partner with `(m+1)^{16q}` replaced by `(m+1)^{16^q}`: with
+`U_F = union_{J in F} J`, `|U_F| <= 4q`, at most `(m+1)^{2^{|U_F|}}` joint
+profiles are possible, so `|Bad_F| <= (m+1)^{16^q}`, and the union bound
+over the `<= (q+1)(4L^3)^q` sets `F` is condition
+(ii') `(q+1)(4L^3)^q (L^2+1)^{16^q} (2L^2) < 2^{L^2}`; with (i), (iii),
+(iv) as before the smallest `L` is `L_0^joint(q) = 53, 104, 257, 1155` for
+`q = 1..4` (exact integers,
+[verify_506_lemmaw_shapes_reaudit.py](verify_506_lemmaw_shapes_reaudit.py)
+block [D]), and finite for every fixed `q` by the same limit argument.
+For `q = 1` the joint profile is the marginal profile and `q = 2` keeps its
+displayed threshold; the table of §5 remains the exact threshold table of
+the marginal-profile statement.
+
 Remark on the needed scale: at `n >= C N*` a marginal gap must exceed
 roughly the Bernstein scale `sqrt((u + log L)/n) ≍ sqrt(L)/B^2`-type
 threshold to reject with failure `2^-u` (cf. Theorem S); gap exactly
@@ -370,7 +420,9 @@ there is a binary same-length class candidate `g` (length `L^2`,
 simple) such that every `q`-shape set `F` admits another class truth
 `S` (same length, simple) with identical pattern profiles at all shapes
 in `F`: noisy gap exactly `0` per shape, and identical acceptance event
-for factored checks. Every deterministic candidate-only `O(1)`-shape
+for factored checks at the joint-profile threshold `L_0^joint(q)` (§3
+correction; the per-shape thresholds `53, ..., 306` below are the
+marginal-profile ones). Every deterministic candidate-only `O(1)`-shape
 rule (including most-extreme and structure-certified selection) is
 defeated; explicit thresholds `q = 1..6` are verified exactly
 (`L = 53, 104, 154, 205, 255, 306`). Cross-length cannot rescue the
