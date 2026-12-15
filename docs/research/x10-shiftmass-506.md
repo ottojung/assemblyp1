@@ -1,8 +1,8 @@
 # The exact shift mass `R` and a located `ANCHOR` decoder on a shift-mass-small subclass of `U \ E_16` at `B = L` (#506 milestone 2, exactly `eps = 1/20`, gap-map leaf O4)
 
 Status: **research note; partial. It proves the exact shift-mass reduction, a
-promise-certified located `ANCHOR` decoder on an explicitly defined subclass
-`H_SM` of `U cap SING cap E_16^c` with `R(S) <= 1/4`, and an explicit
+located `ANCHOR` decoder that is `(P-complete)` on an explicitly defined
+subclass `H_SM` of `U cap SING cap E_16^c` with `R(S) <= 1/4`, and an explicit
 `L = 451` member of `H_SM` outside `H^(16)`. It does not close O4: the
 `R > 1/4` part of `U \ E_16`, the non-`SING` parts and `B > L` stay open. No
 general lower bound is claimed, no milestone completion is claimed, and it is
@@ -48,7 +48,9 @@ O4.
   bad-vote mass of a located read is at most `R(S)`. This re-proves (and
   re-uses) the reduction of [x10-anchor-su-506.md](x10-anchor-su-506.md)
   Section 3.
-* **Theorem S (Section 4): a promise-certified located `ANCHOR` on `H_SM`.**
+* **Theorem S (Section 4): a located `ANCHOR` that is `(P-complete)` on `H_SM`.**
+  It is not a promise-certified branch of Definition P: `(P-sound)` for every
+  truth is not proved (Section 6).
   Let `H_SM` be the set of primitive length-`L` words `S` with
   `S in U cap SING cap E_16^c`, `R(S) <= 1/4`, and
   `mean_S(w) <= 3/16` for every 16-mer `w` containing the least singleton
@@ -235,6 +237,10 @@ from `g`'s anchor set equals `g`), all in `O(nL)`.
 probability at least `1 - 2^-u`, in worst-case `O(nL)` word-RAM work.
 Moreover `N_q <= C_0 N*(L,L,2^-u)` with `C_0 = 4.4 x 10^9`.*
 
+*Audit (2026-12-15): the `m = 1` concentration step of the proof is open, so
+the first sentence is not established as stated; the `N_q` comparison is
+exact. See [x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md).*
+
 *Proof.* Fix `S in H_SM`, `n >= N_q`, `u >= 3`, and write `n = 32 L (u+2)` for
 the estimates (larger `n` only improves every concentration). Let `c = c*`.
 The failure probability is the sum of the five terms below.
@@ -244,7 +250,10 @@ The failure probability is the sum of the five terms below.
 `c = c*` (`S in SING`).
 
 **(4.2) Anchor set `E2 cap E3`.** For `w = W_j`: `mean_S(W_j) >= q16 >
-43/100`, so by Chernoff `P[count(W_j) < n/4] <= exp(-n D(1/4||43/100))` and
+43/100`. `count(W_j)` is at least the number of reads containing `W_j`, a
+`Bin(n, q16)` variable, so the Bernoulli Chernoff applies (the reduction of
+[x10-anchor-off-506.md](x10-anchor-off-506.md) audit R-AO5):
+`P[count(W_j) < n/4] <= exp(-n D(1/4||43/100))` and
 `D(1/4||43/100) >= 7/100` (exact rational bound). At `n = 32L(u+2)`,
 `7n/100 >= (u+7) ln 2`, so the union over the 16 windows is at most
 `2^{-(u+3)}`.
@@ -267,7 +276,9 @@ mean_S(w) <= B_m := m q^(17-m) 60^{-(m-1)} + (16-m) q^(16-m) 60^{-m}
                    + (L-16) q^(16-m) 60^{-m} + q^(17-m) 60^{-(m-1)},
 ```
 
-and `max_{m>=2} B_m = B_2 = 0.0770... < 1/4` (exact check).
+and at `L = 400` `max_{m>=2} B_m = B_2 = 0.0770... < 1/4` (exact check).
+`B_2 = B_2(L)` is increasing in `L` and `B_2(L) > 1/4` for `L >= 1677`, so
+this is not uniform in `L` (audit repair, 2026-12-15).
 For `m = 1`, `(S3)` gives `mean_S(w) <= 3/16`.
 
 Now `count(w)` is a sum over reads of a position count `X` with
@@ -277,23 +288,29 @@ occurrences at cyclic distance `d < h` would force the partial period `d`
 (Definition 2.0 of [x10-anchor-su-506.md](x10-anchor-su-506.md)), so the starts
 are `h`-separated on the cycle of length `L`. A word with `m` occurrences of
 `c` and partial period `h` satisfies `m >= floor(15/h)` (the `c`-class modulo
-`h` inside `[0,15]` has at least `floor(15/h)` elements). Bernstein at
-threshold `1/4` therefore gives, for `m >= 2`,
+`h` inside `[0,15]` has at least `floor(15/h)` elements). With
+`Var X <= (L/h) E X` and `E X <= B_m`, Bernstein at threshold `1/4` gives
 
 ```
-P[count(w) >= n/4] <= exp(-n (1/4 - B_m)^2 / 2 / (B_m + (L/h)(1/4 - B_m)/3))
-                   <= exp(-(u+3) ln 2 - ln(16 (4^15 - 3^15)))
+P[count(w) >= n/4] <= exp(-n (1/4 - B_m)^2 / (2 M (B_m + (1/4 - B_m)/3))),
+M = L/h.
 ```
 
-for every admissible `(m,h)`, `m >= 2`: the exponent is `aL/(b+cL)` with
-`a,c > 0` (increasing in `L`), its coefficient in `u` is
-`16L (1/4-B_m)^2/(b+cL)`, far above `ln 2`, and the verifier checks the
-boundary `L = 400`, `u = 3` exactly; for `m = 1`, `h >= 8` (a word with a
-single `c` has `h > max(o,15-o) >= 15/2`), and the same display holds with
-`3/16` and `L/8` in place of `B_m` and `L/h`, with the union over the
-`16 * 3^15` single-`c` words. A union over the at most `16 * 4^15` words gives
+*Audit repair (2026-12-15).* The previously displayed denominator
+`2(B_m + (L/h)(1/4 - B_m)/3)` is missing the factor `M = L/h` on `B_m` and
+does not follow from the stated variance bound `Var X <= (L/h) E X`. With the
+justified form above, `m >= 2` still passes at `L = 400, u = 3`, but the
+displayed exponent falls below `(u+3) ln 2 + ln(16(4^15 - 3^15))` at
+`L = 1517`. For `m = 1` (a word with a single `c` has
+`h > max(o,15-o) >= 15/2`, so `h >= 8`; use `3/16` and `L/8`, with the union
+over the `16 * 3^15` single-`c` words) the justified exponent at
+`L = 400, u = 3` is exactly `12 < 23.4106...`, so the `m = 1` case is **not
+established**. See [x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md).
+
+A union over the at most `16 * 4^15` words would give
 `P[E3^c] <= 2^{-(u+3)}`, where
-`E3 = {count(w) < n/4 for every c-word w not in {W_j}}`.
+`E3 = {count(w) < n/4 for every c-word w not in {W_j}}`; the preceding repair
+leaves that step open for `m = 1` and not uniform in `L` for `m >= 2`.
 
 On `E1 cap E2 cap E3` we have `Ahat = {W_j}` by (I-CHAIN), and the chain
 check passes.
@@ -306,8 +323,11 @@ located at `0`, so `P[located] >= p_loc - R >= 0.7702 - 0.25 > 1/2`; in fact
 
 **(4.4) Margin test `E5`.** On `H_SM`, Lemma 2.4 gives
 `E[G_r - V_r] >= n(R_0 - 1/4) = 0.190443... n` for every `r`. The variables
-`G_r - V_r` are sums of independent `[-1,1]` per-read terms over at least
-`n/2` located reads; Hoeffding gives
+`G_r - V_r` are sums over the `n` reads of independent `[-1,1]` per-read
+terms (each read contributes `1`, `-1` or `0`); no conditioning on the
+located set is needed for independence. (Audit note: Lemma 2.4 is proved on
+the chain-passing event, so this display still needs an unconditional
+expectation bound; the independence itself is immediate.) Hoeffding gives
 `P[G_r - V_r < n/100] <= exp(-n (0.190443 - 0.01)^2/2) <= 2^{-(u+4)}/L`
 (exact boundary check at `L = 400`, `u = 3`). Union over `r`:
 `P[E5^c] <= 2^{-(u+4)}`.
@@ -327,7 +347,7 @@ the majority recomputed from them is `g`. The failure probability is at most
 **(4.6) The `N*` comparison.** `N_q = 32L(u+2) <= 4.4 x 10^9 N*` because
 `N* >= 10^-8 L(u+ln L)` (I-YARD) and `32(u+2) <= 44(u+ln L)`: `ln L >= ln 2 >
 2/3` gives the boundary `32(u+2) <= 44(u+2/3)` at `u = 3`
-(`160 <= 162.67`) and the inequality is monotone in `u` (the coefficient
+(`160 <= 161.33 = 484/3`) and the inequality is monotone in `u` (the coefficient
 `32` is below `44`) and in `L`. `[]`
 
 **Remark 4.7 (what is exact and what is loose).** `R_0`, `p_loc`, `q16` and
@@ -372,7 +392,7 @@ CAA
    `H_V subset H_R1` under the audited reading, `not in H_V`.
 4. `S451 not in A_dag`: 155 distinct 9-mers occur exactly once and every one
    of them has exact total false-match weight
-   `W(a) > 1/20`; the minimum is `51023908327/933120000000 = 0.054671...`.
+   `W(a) > 1/20`; the minimum is `51023908327/933120000000 = 0.054680...`.
    `H_ACAG^bal` (`L >= 1600`) and `NP1-home` (`L >= 2000`) are vacuous at
    `L = 451`.
 5. `Phi_16(S451) = 2`: the 451 16-windows have `prod_e mult(e)! = 8` and the
@@ -495,10 +515,12 @@ general lower bound.**
   exact `R` above the threshold and a failure proof for every vote-based
   located decoder.
 - **Result.** Partial, exact, option (a). Proved: `R = sum_{d != 0} r_d` and
-  the located-shift bound; Theorem S, a promise-certified located `ANCHOR`
+  the located-shift bound; Theorem S, a located `ANCHOR` that is
+  `(P-complete)` on `H_SM` (not promise-certified: `(P-sound)` is not proved)
   on `H_SM = {S in U cap SING cap E_16^c : R(S) <= 1/4, mean_S(w) <= 3/16 for
-  every competing c-word}` with `N_q = 32L(u+2) <= 4.4 x 10^9 N*`, failure
-  `2^-u`, worst-case `O(nL)`, certificate `g`. Nonempty at `L = 451` with
+  every competing c-word}` with `N_q = 32L(u+2) <= 4.4 x 10^9 N*`, claimed
+  failure `2^-u` (the `m = 1` step is open; audit), worst-case `O(nL)`,
+  certificate `g`. Nonempty at `L = 451` with
   `k* = 19` (`S451`, `Phi_16 = 2`, `R = 0.026337...`), i.e. outside
   `H_SING16`. Not proved: any bound on the `R > 1/4` part (`S_U`,
   `R = 241.503...`), the `U \ SING` parts, `B > L`, or any impossibility for

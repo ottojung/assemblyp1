@@ -1346,6 +1346,20 @@ worst-case `O(nL)`, certificate `g`. The subclass is nonempty outside
 parts and `B > L` remain open, and no impossibility for vote-based decoders
 is proved, so O4 stays **OPEN**.
 
+**Independent audit (2026-12-15).** [x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md)
+(exact verifier `verify_506_x10_shiftmass_audit.py`) audits the shift-mass
+packet without using its verifier as evidence. The exact shift-mass identity
+and the located-mass bound PASS; the vote margin PASSES (it uses the
+FKG-free bound, not the unproved FKG step of the anchor-off vote lemma);
+Theorem S's interface statement, `N_q` comparison and `O(nL)` accounting
+PASS with repairs, but its failure bound is **FAIL**: the displayed Bernstein
+exponent is not implied by the stated variance bound (at `L = 400`, `u = 3`,
+`m = 1` the justified exponent is `12`, below `23.411...`), even the
+displayed formula drops below its target at `L = 1517`, and `B_2(L) > 1/4`
+for `L >= 1677`. The `S451` memberships PASS with a decimal repair
+(`0.054680`, not `0.054671`), and the imports are at audited scopes.
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
