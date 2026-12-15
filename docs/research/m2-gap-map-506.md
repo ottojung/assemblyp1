@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q8-506.md](lean-506-guard-q8-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: no `CleanRAMMachine.Code` program with a `Runs` derivation computing the guard is in the repository, so the `O(nL)` runtime is not yet operationally refined.>>
-AUDIT: [lean-506-guard-q8-review-506.md](lean-506-guard-q8-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation only; applied on this review branch). `psiOK` is proved to decide the concrete `PsiUc` of `PsiUc_accept_rotate_le_noS`; `guardCost_le` is a proved arithmetic envelope of a model-level accounting with no `Runs` refinement, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q9-506.md](lean-506-guard-q9-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: the letter pass and `(U')` stage now have a `CleanRAMMachine.Code` program with a `Runs` derivation and cost `<= 256 * (n * L) + 64` under the gate (`AssemblyP1/Noisy5BLGuardRAM`), but the remaining stages (gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)`, `(S)`) have no such refinement, so the whole-guard `O(nL)` runtime is not yet operationally refined.>>
+AUDIT: [lean-506-guard-q9-review-506.md](lean-506-guard-q9-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (documentation only, applied on this review branch; Lean module and root rebuilt after the repair). The letter pass and `(U')` stages are genuinely refined operationally; the remaining guard stages are not, so E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -2048,6 +2048,38 @@ not a general lower bound. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (applied on this review branch); every packet item passes after the repairs.>>
 
+**Progress, not a closure (2026-12-15, O4 growing-lag packet; unaudited).**
+The note [x10-o4-grow-506.md](x10-o4-grow-506.md) (exact verifier
+`verify_506_x10_o4_grow.py`) proves a growing-lag impossibility for
+a stated natural kind (Theorem GROW-IMP there): no direct-scan
+present-set front end with read-independent per-lag read subsets
+can be `(P-complete)` on the words with gaps `(d, 1, ...)` for all
+`d <= B(L)` within worst-case `O(nL)` work unless
+`B(L) <= 6*10^6 C_w c_q` for all `L >= 20000` (quantitatively
+`B(L) <= K'(1 + (ln L)/u)` at fixed `u`), via a per-lag lower tail
+bound forcing `E[r_d] >= (49/12500) L u` reads per lag at the
+completeness gate. In particular the tag-`15` slot cannot be
+widened to a growing lag bound inside that kind at any fixed
+constants; `PAIRWG2` at lag bound `2000` remains. Front ends
+outside the kind (convolution at `O(nL log L)`, content-adaptive
+or position-sampling variants) are untouched. **O4 stays OPEN.**
+
+**Independent audit (2026-12-15, O4 growing-lag audit).**
+[x10-o4-grow-506-review.md](x10-o4-grow-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_grow_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-grow-506.md](x10-o4-grow-506.md): **PASS with repairs
+R-A1-R-A8** (applied on the review branch; the repaired note is not
+re-audited). Theorem GROW-IMP, its quantifiers, the `49/12500 L u`
+gate necessity and the final constants are confirmed; kind DS
+covers the `PAIRW2` stage of `PAIRWG2` (tag `15`, `FULLREAD`, work
+`<= 20000 nL`) with repairs to its precision; Lemma LT's used range
+`R >= 288000` is sound after narrowing the unproved small-`R`
+branch and correcting the `1/7` display to `1/2000`, the Gaussian
+Taylor direction and the tail exponent. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1-R-A8 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -2461,6 +2493,28 @@ covered by the more general Lemmas 3.1-3.2. Nothing is upgraded: the
 universal vote bound on `RES` stays **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** (R-O5G-1, applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-15, O5 residual packet; unaudited).**
+[x10-o5-res-506.md](x10-o5-res-506.md) (exact verifier
+`verify_506_x10_o5_res.py`) attacks the residual `RES` of the generalisation
+packet on the majority / `B_r` route. Proved: the hit characterisation for
+the periodic-defect family (every anchor window is `A` except one `G` at
+offset `j` and one `C` at offset `(j+8) mod 16`, so a hit is a cyclic
+16-window `G`/`C`/`A`-pattern); the majority certificate `Phi = p_loc -
+S_sum - 1/10 > 0` (with `S_sum = sum_{sigma != 0} P[hit at sigma]` and the
+Hoeffding union condition) implies slice `(P-sound)` with `C_0 <= 6 x 10^8`,
+because `P_0 >= p_loc - Sigma0` and `P - P_0 <= S1` with
+`Sigma0 + S1 = S_sum`, so `P - 2 B_r >= p_loc - S_sum` at every counter; and
+for the periodic-defect family `S(k) = S(25) + (k-25) T` exactly, giving
+`(P-sound)` at every `25 <= k <= 45` (`L = 400..720`). Repair R-O5G-1 is
+applied: the residual is tightened to `RES'` (the split conditions quantify
+over all disjoint intervals), `RES' subseteq RES`, the family lies in
+`RES'`, and the `L = 800` witness of the repair leaves it. The exact located
+probability and bad mass of the family are only bounded, the family is not
+closed for `k >= 46`, and the universal vote bound on `RES'` stays
+**OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R-1--R-O5R-4 (applied on this review branch); the hit characterisation, the majority certificate and `RES'` pass as proved, the family range `25 <= k <= 45` is correct, and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-res-review-506.md](x10-o5-res-review-506.md), verifier `verify_506_x10_o5_res_audit.py` (912 exact checks): the `k = 46` claim is false with exact logarithms (the exact union condition holds at `46` and fails at `47`; only the conservative `ln L <= 11 ln 2` check fails at `46`), and the `f_e` denominator, the near-value range and the `RES''` boundary were corrected.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
@@ -2995,6 +3049,49 @@ W and O7 stay OPEN)>>. This supersedes the factored-check sentence
 of the `lemmawa` paragraph above for the general factored class
 (joint thresholds; finiteness only for `q >= 5`). Nothing is
 upgraded: Lemma W and O7 remain **OPEN**; E27 keeps its label.
+
+**Read-dependent shape selection attacked; counting obstruction does not
+extend statistically, `L <= 4` DNA separation proved (2026-12-15,
+`o7adapt` packet).** The note
+[lemmaw-adaptive-506.md](lemmaw-adaptive-506.md) (verifier
+`verify_506_lemmaw_adaptive.py`, 968,981 exact checks) formalises the
+two-batch adaptive `q`-shape class (batch 1 chooses shapes
+deterministically from `(g, R1)`, batch 2 is a factored test; `O(nL)`
+total, length-blind) and proves: (i) Theorem A — the all-moments
+adaptive selector (`q = 1`) identifies a coordinate with true noisy gap
+`>= gamma/2` whenever the full order-`<=4` family separates at scale
+`gamma` satisfying `3 n1 gamma^2/160 >= (ti+1) ln 2 + ln(2 N_tot)`
+(Bernstein, audited form), so the Theorem OBS union bound does not
+extend statistically to read-dependent rules (the pools `P_F` for
+different `F` need not share a partner, and a decode-style selector
+steers `F` using batch-1 information correlated with the truth); the
+selector costs `Theta(n1 L^3)` time and `Theta(L^3)` aggregate words
+(audited materialisation bound), so an `O(nL)` selector at general `L`
+remains open (no general lower bound; sketching not ruled out);
+(ii) Theorem B — at fixed `L in {2,3,4}`, for all DNA both-in-class
+pairs (same and cross length), uniformly in `B > L` and
+`0 < delta <= 1/8`, the two-batch adaptive check (`q = 1`, batch 1
+selects the largest-deviation full-window pattern among `4^L <= 256`,
+batch 2 tests it) is complete and sound at `n >= 10^30 N*` in
+worst-case `O(nL)`, via the DNA Theorem L4D (no both-in-class pair at
+`L <= 4` shares a normalised `D_L` law; from audited Theorem R), the
+integrality gap `>= 1/lcm(h,m) >= 1/(BU)`, the channel contraction
+`(14/15)^L/2^L`, and the imported `N* >= c_B B^4 t/L` (`c_B > 1/60000`);
+the cross-length factor `L <= 4` is absorbed into the fixed-length
+constant, while the general-`L` factor-`L` obstruction (audited
+lemmaw4 §4.4) is unchanged. Excluded, honestly: the `B = L` slice,
+candidates outside `C_506(L)` (profile-equal out-of-class candidates
+exist by Theorem E, verified finite at `L = 2`; they need a
+candidate-side gate), injectivity at general `L`, and any uniform-in-`L`
+constant. Lemma W remains **OPEN**; O7 remains **OPEN**; E27 keeps its
+label.
+
+**Independent audit (2026-12-15, `o7adaptaudit` packet).**
+[lemmaw-adaptive-506-review.md](lemmaw-adaptive-506-review.md) §0.
+Verdicts (verifier written for the audit,
+[verify_506_lemmaw_adaptive_audit.py](verify_506_lemmaw_adaptive_audit.py),
+999,923 exact checks, no shared code): AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (R-A1: the (B2) batch-2 exponent was `(ti+1) ln 2` with `ti/(ti+1) >= 3/4`; the correct sufficient condition is `(ti+2) ln 2` with `ti/(ti+2) >= 3/5`, weaker than (B1), so the theorem is unaffected); item 3 **PASS**; item 4 **PASS** (968,981 exact checks reproduce; gap-map verifier OK; block [G] checks endpoints only, full linear forms rechecked in the audit verifier, 999,923 exact checks)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
