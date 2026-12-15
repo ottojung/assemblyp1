@@ -786,6 +786,32 @@ pair-mass bound for `b_max >= 4`. So Theorem BST-GEN is not refuted, and
 `O(nL)` class-sum hypothesis `H_SUM` remains open. **No leaf changes
 status; O3 stays OPEN.**
 
+**Progress, not a closure (2026-12-15, `BLOCK-SUM` packet).** The note
+[x10-r1-blocksum-506.md](x10-r1-blocksum-506.md) (branch
+`research/506-s50-blocksum-20261215`, based on `origin/optimal-noisy`)
+settles the exact per-read core named `BLOCK-SUM(b)` in
+[x10-r1-hsum-branch-506.md](x10-r1-hsum-branch-506.md) §5 is settled: for every
+fixed `b >= 1`, `BLOCK-SUM(b,B0)` is computable in worst-case `O(L)`
+word-RAM time iff `BIN-CORR` is (Theorem EQUIV-BLOCK, using the audited
+spaced encoding of [x10-r1-hsum-506.md](x10-r1-hsum-506.md) §2.1 on one
+read for the forward direction, and profile split plus prefix sums for
+the reverse). Hence `b >= 2` is EQUIV-strength, not easier than `b = 1`;
+an `O(L)` `BLOCK-SUM` for any fixed `b` would be a linear-time
+convolution algorithm, which is not known. The note also proves
+restricted-model lemmas (any class-sum-query certificate needs
+`Omega(M)` queries, so `O(1)` chosen classes cannot locate the spike;
+`q` non-adaptive interval measurements have at most `2q+1` atoms, so
+`q >= (M-1)/2`), and records that no avoidance of `BLOCK-SUM` on
+`R1 (3C)` is proved: `CHI_u` supplies `(P-sound)` but not the `argmax`
+for `(P-complete)`, and an `O(nL)` randomized sketch with proved
+branch-scale error would itself be an `H_SUM^eta` algorithm. The
+branch-scale approximate hypothesis `H_SUM^eta` remains **OPEN**: it
+solves `BLOCK-SUM` and is solved by it only at the `Theta(n0)`
+replication factor, so EQUIV-BLOCK does not settle it. Exact verifier
+[verify_506_x10_r1_blocksum.py](verify_506_x10_r1_blocksum.py)
+(1,000,093 checks). No `(P-complete)` or `(P-sound)` improvement for
+`R1 (3C)` and **no leaf changes status; O3 stays OPEN.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
@@ -1665,6 +1691,38 @@ width `<= L-1` is blind on it and the first separating span is exactly `L`.
 The remaining statement (Lemma W there) is exactly a span-`L` check whose
 variance at `C N*` is below `lcm(h,m)^{-2}`. O7 remains **OPEN**; E27 keeps
 its label.
+
+**Span-`L` piece attacked; exact second moment pinned, pair separated,
+restricted families obstructed, not audited (2026-12-15, `B > L` packet).**
+The note [b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) (verifier
+`verify_506_b_gt_l_lemmaw.py`, 19,870 exact checks) attacks Lemma W's
+span-`L` decision directly. Proved there: (i) for the deconvolved width-`L`
+statistic `T_w`, `E[T_w^2] = (1/h) sum_r V^{match(r,w)} U0^{L-match(r,w)}`
+with `V = 3307/3136`, `U0 = 59/3136`; the pair's width-`L` spectra differ at
+exactly four coordinates (`A^L: 6/13`, end single-`C`: `1/1` each,
+`CA^(L-2)C: 0/1`), each gap exactly `1/m = 1/lcm`, and every separating
+coordinate has `Var(T_w) = Theta(V^L)` under either truth (`c_w =
+(U0/V), (U0/V)^2, (U0/V)^3`): the width9 §5 `2`-sigma threshold improves
+from last holding `695` to last holding `670` (`696 -> 671` as first failing
+`L`) at `C = 2 x 10^15`; (ii) the pair **is** separated at `C N*` by
+noisy span-`L` order-2 (pair `(0,L-1)`, cell `CC`, gap `98/(225(L+6))`,
+variance `Theta(1)`) and order-3 (triple `(0,1,L-1)`, cell `CAC`, gap
+`931/(2250(L+6))`) marginals: simple-vs-simple midpoint separation at
+`2^20 N*` by explicit Bernstein constants proved there, and the audited
+studentised `Psi_lag`/`Psi_tri` forms at `2^43`/`2^15` (rejection) and
+`2^60` (completeness); LLR separates statistically (`KL = Theta(L^{-2})`
+per read via the pair event) but has no proved `O(nL)` implementation
+(naive `O(nmL)`); (iii) **exact restricted obstruction in general**: no
+span-`<L` check (blind on the pair at every `n`), no order-`<=2` check
+(blind on both-in-class `AACACC`/`AACCAC` at `L = 4,5`, verified finite
+with exhaustive fibres), no order-`<=3` check incl. all triple aggregates
+(blind on both-in-class `AAACAACCCACC`/`AAACCACCCAAC` at `L = 6,7`, first
+difference at order 4, verified finite), and no studentised width-`L`
+coordinatewise check (`Psi_W`/`Psi_N`, audited obstruction) can be Lemma W.
+Lemma W remains **OPEN** in general (adaptive order `>= 4`, a global
+`O(nL)` LLR-type algorithm, or a variance-efficient span-`L` functional are
+the named remaining routes; a fixed-order-`r` conjecture for all `r` is
+labelled unproved). O7 remains **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by

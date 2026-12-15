@@ -40,7 +40,7 @@ in any decision).
 | one-position cross `E eta_a eta_b = -q_a q_b` (`a != b`) | **PROVED** | `Noisy5BLGuardQ2.sum_eta_mul` |
 | fourth moment `E eta^4 <= q(1-q)` | **PROVED** | `Noisy5BLGuardQ2.sum_eta_pow_four_le` |
 | pairing lemma (four one-position factors) | **NOT FORMALIZED** | Section 2.3 |
-| `Var(Z*) <= L^2/2` at `h = L` | **NOT FORMALIZED** (derived in Section 2, finitely verified) | Section 2 |
+| `Var(Z*) <= L^2/2` at `h = L` | **NOT FORMALIZED** (paper derivation with corrected constants, Section 2.2 repair; finitely verified) | Section 2 |
 | `Var(A_j) = Var(Z*)/m` for a group | **NOT FORMALIZED** | Section 3 |
 | median step with `C(G,G/2+1) q^(G/2+1) <= 2^-(u+2)` | **NOT FORMALIZED** | Section 3 |
 | `Qconj_tail` | **NOT FORMALIZED** | Section 3 |
@@ -86,10 +86,13 @@ and the `eta_{i .}` are independent over the `L` positions with, per position
 `E eta_{i a} = 0`, `E eta_{i a} eta_{i b} = delta_{ab} q - q_a q_b`,
 `E eta_{i a}^4 <= q(1-q)`.
 
-Note that `q_{i .}` is the channel law *conditioned on the window*; at `h = L`
-the window mixture contributes `Var_t(E[...])` only through `Wblock`, which
-vanishes (`Wblock_eq_zero_of_len_eq`), so the product-measure computation is
-exact for the law of `Z*`.
+Note that `q_{i .}` is the channel law *conditioned on the window*. At `h = L`,
+`Z*` depends only on the read letter counts, whose law is unchanged by
+permuting the window positions; hence the uniform-start mixture over the
+rotations of `S` has the same law of `Z*` as any single fixed window, and the
+fixed-window product-measure computation below is exact for the law of `Z*`.
+(For the individual count variances this is the vanishing of `Wblock`,
+`Wblock_eq_zero_of_len_eq`.)
 
 ### 2.2 The variance identity
 
@@ -102,18 +105,30 @@ and keeping the index patterns in which every index occurs at least twice
 `K_i(a,b) = E[eta_{i a}^2 eta_{i b}^2] - v_{i a} v_{i b}` and
 `M(a,b) = sum_i M_i(a,b)`:
 
-`Var(Z*) = sum_{a,b} [ sum_i K_i(a,b) + 2 M(a,b)^2 - 2 sum_i M_i(a,b)^2 ]`.
+`Var(Z*) = sum_{a,b} [ sum_i K_i(a,b) + 2 M(a,b)^2 - 2 sum_i M_i(a,b)^2 ]`
+(per fixed window; exact at `h = L` by Section 2.1).
 
-Dropping the negative term and bounding `sum_i K_i <= L(29/300 + (29/300)^2)`
-(the diagonal gives `sum_a sigma_a`, the cross terms give at most
-`max_a sigma_a * sum_a sigma_a`):
+**Repair (independent review, `lean-506-guard-q2-review.md`).** The bound on
+the `K` sum previously written here, `sum_i K_i <= L(29/300 + (29/300)^2)`, is
+**false**, and with it the explicit estimate `Var(Z*) <= 0.106 L + 0.0217 L^2`
+that followed. Exact per-position value (every window letter, by the symmetry
+of the channel): `sum_{a,b} K_i(a,b) = 931/5625 ~= 0.16551`, against the claimed
+`29/300 + (29/300)^2 = 9541/90000 ~= 0.10601`. Counterexample to the explicit
+bound: `S = AA`, `L = 2`, `Var(Z*) = 7859/22500 ~= 0.34929 > 0.2988`
+(decimal form; also violated at `L = 1, 3`, and in decimal form at `L = 4`).
+The identity display above is correct (verified exactly, and by the standard
+four-slot expansion); only the `K`-sum estimate was wrong.
 
-`Var(Z*) <= 0.106 L + 0.0217 L^2 <= L^2/2` for every `L >= 1`,
+Corrected constants: `sum_{a,b} sum_i K_i(a,b) = 931 L / 5625` exactly, so
+dropping the negative term and using `sum_a sigma_a^2 <= (29L/300)^2`,
+`sum_{a != b} m_{ab}^2 <= (19L/1200)(29L/300)` with `M(a,a) = sigma_a`,
+`M(a,b) = -m_{ab}` (`a != b`):
 
-using `sum_a sigma_a^2 <= (29L/300)^2`, `sum_{a != b} m_{ab}^2 <= (19L/1200)(29L/300)`
-and `M(a,a) = sigma_a`, `M(a,b) = -m_{ab}` for `a != b`. This is the derivation
-of [lean-506-guard-q-506.md](lean-506-guard-q-506.md) Section 2.3 with the
-constants re-checked; it is a **mathematical derivation, not a Lean proof**.
+`Var(Z*) <= 931 L / 5625 + 87 L^2 / 4000 <= L^2 / 2` for every `L >= 1`
+
+(the last step is `931/5625 <= 1913/4000`). This is a **mathematical
+derivation, not a Lean proof**; the pairing lemma of Section 2.3 is still not
+formalized.
 
 ### 2.3 What is missing in Lean: the pairing lemma
 
@@ -140,9 +155,11 @@ with `Fraction` arithmetic, and checks
 * [C] the same over binary `S in {A,C}^L`, `L = 1..6`.
 
 The largest observed variance is `~0.1 L^2` (`0.1655, 0.3493, 0.5513, 0.7716,
-1.0102, 1.2671` for `L = 1..6`, at `S = A^L`), far below `L^2/2`, consistent
-with the `0.0217 L^2` leading term of Section 2.2. This is a finite
-computation, not a proof of the general bound.
+1.0102, 1.2671` for `L = 1..6`, at `S = A^L`), far below `L^2/2` (largest ratio
+`Var/L^2 = 0.0873` at `L = 2`, decreasing). Note (repair): the values at
+`L = 2, 3` **exceed** the former explicit bound `0.106 L + 0.0217 L^2` of
+Section 2.2, which is false; the bound verified here is `Var(Z*) <= L^2/2`.
+This is a finite computation, not a proof of the general bound.
 
 ## 3. The median step, `Qconj_tail` and `hQ` (NOT FORMALIZED)
 
@@ -197,8 +214,10 @@ module.
 ## 6. Limitations
 
 * Author's note; the Lean module has not been independently reviewed.
-* `Var(Z*) <= L^2/2` is derived and finitely verified, **not** kernel-checked;
-  the pairing lemma and the quartic sum are open Lean work.
+* `Var(Z*) <= L^2/2` is derived on paper (corrected constants, Section 2.2
+  repair: the former explicit bound `0.106 L + 0.0217 L^2` is false) and
+  finitely verified, **not** kernel-checked; the pairing lemma and the quartic
+  sum are open Lean work.
 * The median step, `Qconj_tail` and the discharge of `hQ` are not done;
   `PsiUc_accept_large_rotate` still takes `hQ`.
 * No claim about the strong `(GUARD)` as a whole, Theorem SG-2L, Theorem SG,
@@ -209,14 +228,18 @@ module.
 - **Question.** Formalize the `(Q)` concentration input of `Psi_U'`
   (`Var(Z*) <= L^2/2`, the median step, `Qconj_tail`), so that
   `PsiUc_accept_large_rotate` no longer needs `hQ`.
-- **Result.** `Var(Z*) <= L^2/2` is re-derived with exact constants
-  (`0.106 L + 0.0217 L^2`), exactly verified for every genome at `L <= 5`
-  (`L <= 6` binary), and is **not** formalized; the mean step `E Z* = 29L/300`
-  and the one-position channel moments are kernel-checked. The median step,
-  `Qconj_tail` and the `hQ` discharge are not done.
+- **Result.** `Var(Z*) <= L^2/2` is derived on paper with corrected exact
+  constants (`931 L / 5625 + 87 L^2 / 4000`; the originally claimed explicit
+  bound `0.106 L + 0.0217 L^2` is FALSE, e.g. `S = AA`, `L = 2`:
+  `Var(Z*) = 7859/22500 > 0.2988` -- see the Section 2.2 repair), exactly
+  verified for every genome at `L <= 5` (`L <= 6` binary), and is **not**
+  formalized in Lean; the mean step `E Z* = 29L/300` and the one-position
+  channel moments are kernel-checked. The median step, `Qconj_tail` and the
+  `hQ` discharge are not done.
 - **Epistemic class.** Kernel-checked Lean for the listed endpoints;
-  mathematical derivation and finite exact verification (not proof) for
-  `Var(Z*) <= L^2/2`; nothing for the median step.
+  mathematical derivation (paper proof with corrected constants; not
+  kernel-checked) and finite exact verification for `Var(Z*) <= L^2/2`;
+  nothing for the median step.
 - **Assumptions.** The repository read model and 5% channel, `L >= 2`,
   `h = L` for the `(Q)` input, `u >= 3`.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardQ2.lean`; `lake build --wfail AssemblyP1`
