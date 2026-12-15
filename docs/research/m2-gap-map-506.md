@@ -1600,6 +1600,25 @@ computed for `A^{L-1}C` at `L = 17..20` (`max_r P[corrupt at r | C] =
 counterexample) but neither proved nor refuted. Full slice `(P-sound)`
 stays **OPEN**; O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-15, O5 vote packet).**
+[x10-o5-vote-506.md](x10-o5-vote-506.md) (exact verifier
+`verify_506_x10_o5_vote.py`, 49 checks) attacks the universal vote bound of
+the plan on `SING \ H^(16)`. It proves the singleton-origin bound
+`P[located at d] <= min(r_d, 1/60)` for `d != 0` (every hit at an origin
+forces the read letter there to be `c*`), and it refutes the displayed
+sufficient condition `sum_{d in bad(r)} r_d <= 1/20` exactly on explicit
+truths of the class: at `r = 0` it is `R > 1/20` for every truth with
+`R > 1/4`, and for `S = A^{399}C` at `r = 16` it is
+`r_16 = 0.12354... > 1/20` (min-corrected form `>= 6.63` at `r = 0` and
+`3.73` for `A^{398}CG` at the `G` counter); so that reduction is not a valid
+verifier. It proves `(P-sound)` on the explicit class `{P <= 1/3}` (the
+located gate abstains; no `L >= 400` witness with `R > 1/4` is exhibited)
+and the multiplicity bound `B_r <= (L - mult(S[p+r]))/60` on the bad-vote
+mass, which covers the nonzero counters of near-constant words but not the
+anchor counter. The universal statement on `{R > 1/4}` stays open; the
+remaining object is the located mass `B_r` at bad shifts, i.e. the joint law
+of the hit interval and the shift. Not independently audited.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
