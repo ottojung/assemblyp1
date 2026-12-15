@@ -126,7 +126,7 @@ obstruction of its parent.
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
     - `Psi_U` accept-side `(Q)` chain [PROVED-AUDITED] (E40)
       - `Psi_U` accept side at `h = L`: exact `2^-u` completeness [PROVED-AUDITED] (E41)
-      - `Psi_U` accept side `(S)` conjunct at `L <= 17` [CONDITIONAL] (E42)
+      - `Psi_U` accept side `(S)` conjunct at `L <= 17` [PROVED-AUDITED] (E42)
       - `Psi_U` worst-case `O(nL)` runtime [OPEN] (E43)
     - `X10'` decoder remainder [OPEN] (E22)
       - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
@@ -329,9 +329,11 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 
 ENTRY E42
 NODE: Psi_U accept side (S) conjunct at L <= 17
-LABEL: CONDITIONAL
-NOTE: [lean-506-guard-q6-506.md](lean-506-guard-q6-506.md) §1.2
-STATUS: <<The `(S)` conjunct is CONDITIONAL: the concrete small-`L` test `Psi_{L-1}` is not formalized in Lean, and the assembly theorem `PsiUc_accept_small_rotate` takes its completeness as the explicit hypothesis `hS : 1 - 2^-(u+34) <= Pr[Sconj]`.>>
+LABEL: PROVED-AUDITED
+NOTE: [lean-506-guard-q7-506.md](lean-506-guard-q7-506.md) §Status
+STATUS: <<The concrete small-`L` test `Psi_{L-1}` is formalized in Lean and its completeness at `h = L` is proved (`AssemblyP1/Noisy5BLGuardQ7`, PROVED-AUDITED).>>
+AUDIT: [lean-506-guard-q7-review-506.md](lean-506-guard-q7-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only; repairs applied on this review branch); every packet item passes after the repairs.>>
 
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
