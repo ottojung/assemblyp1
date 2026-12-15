@@ -2183,6 +2183,29 @@ there and the majority route remains. No wrong accepted output is known
 and the universal vote bound on `RES` stays **OPEN**; O5 stays **OPEN**.
 Not independently audited at packet time.
 
+**Independent audit (2026-12-15, O5 generalisation audit).**
+[x10-o5-gen-review-506.md](x10-o5-gen-review-506.md) (independent exact
+verifier `verify_506_x10_o5_gen_audit.py`, 468 checks, written from the
+definitions and sharing no code with the packet's verifier) audits the
+paragraph above. All 136 entries of the `M(alpha,beta)` table reproduce
+exactly, with minimality at every entry, reversal symmetry and monotonicity;
+the displayed `alpha = 15` row, `M(15,15) = 169`, `M(10,15) = 197`,
+`M(15,0) = 292` and the singleton worst case `303` at `j = 7, 8` are
+confirmed, as are `F(291) > 1/3 >= F(292)`, `Fclean(168) > 1/3 >=
+Fclean(169)`, the split thresholds `196` and `111` and the split products of
+the examples. The `R <= 3/8` margin and union arithmetic is exact
+(`p_loc > 77/100`, margin `> 13/200`, `ln 2 < 7/10` by the atanh series, base
+case and both steps). The periodic-defect family at `L = 400` has
+`r_{16t} = 16 lambda` exactly for every `t = 1..24`, `R >= 384 lambda > 3/8`,
+no clean anchor window, and satisfies Definition 6.1; the explicit word
+`A^80 C G^80 T^239` is verified in `RES`. The Monte Carlo block is labelled
+evidence only and no proof line uses it. Repair R-O5G-1 records that `RES`
+(conditions 2-3 use the adjacent-run forms) can contain truths already
+covered by the more general Lemmas 3.1-3.2. Nothing is upgraded: the
+universal vote bound on `RES` stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** (R-O5G-1, applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
