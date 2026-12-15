@@ -6,9 +6,10 @@ block-factorization (independence) lemma, the union bound, `Qconj_tail` and
 an `hQ`-free form of the accept theorem are formalized. The original
 `PsiUc_accept_large_rotate` (with `BQ` and `hQ`) is kept unchanged. No
 milestone completion is claimed. Exactly `epsilon = 1/20`; no other noise
-rate is considered. Independent audit has not yet happened: the
-key endpoint is a kernel-checked statement, and self-audit is not
-independent review.
+rate is considered. Independent review:
+[lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md)
+§Verdicts -- **PASS with repairs R1-R3**; the module is independently
+audited (E40 `PROVED-AUDITED`).
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506,
@@ -42,9 +43,9 @@ The sentence used by the gap map: The (Q) chain items 5-6 are now kernel-checked
 | (5e) `Qconj_tail` | **PROVED** (kernel-checked) | `Qconj_tail`, `Qconj_accept` |
 | (6) discharge of `hQ` | **PROVED** (kernel-checked corollary) | `PsiUc_accept_large_rotate_noQ`, from `PsiUc_accept_large_rotate` |
 
-Every theorem of the module is printed with `#print axioms` in
-`AssemblyP1.lean`; each reports only `[propext, Classical.choice,
-Quot.sound]`. No `sorry`, `admit`, `axiom`, `native_decide`,
+Every registered endpoint theorem of the module (12 of the 31 theorems) is
+printed with `#print axioms` in `AssemblyP1.lean`; each reports only
+`[propext, Classical.choice, Quot.sound]`. No `sorry`, `admit`, `axiom`, `native_decide`,
 `implemented_by`, `unsafe`, `opaque` or `extern` occurs in the module.
 
 ## 1. Item 5a: block factorization
@@ -149,8 +150,9 @@ runtime analysis, the strong `(GUARD)` as a whole, Theorem SG-2L, Theorem SG,
 Proposition SP, any lower bound, any other noise rate, and milestone
 completion. The `(Q)` chain is closed only under the stated hypotheses
 (`h = L`, `u >= 3`, `G_Q <= n`, and the remaining hypotheses of
-`PsiUc_accept_large_rotate`). Independent audit of this note and module has
-not yet happened.
+`PsiUc_accept_large_rotate`). Independent review of this note and module:
+[lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md)
+§Verdicts (PASS with repairs R1-R3).
 
 ## 6. Verification
 
@@ -171,7 +173,8 @@ originals were not modified), so Mathlib was not built from source.
 
 ## 7. Limitations
 
-* Author's note; the module has not been independently reviewed.
+* Author's note; the module has been independently reviewed in
+  [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md).
 * The block factorization is proved for `avgP` (product measure); the
   `eventProb` form is used inside `eventProb_card_qBad_le` rather than as a
   separate endpoint.
@@ -190,8 +193,10 @@ originals were not modified), so Mathlib was not built from source.
   and `Qconj_accept`, and `PsiUc_accept_large_rotate_noQ` (the `hQ`-free
   accept theorem); the original `PsiUc_accept_large_rotate` is kept
   unchanged.
-- **Epistemic class.** Kernel-checked Lean; no independent audit yet; no
-  finite computation is needed or claimed.
+- **Epistemic class.** Kernel-checked Lean; independently reviewed in
+  [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) (PASS
+  with repairs R1-R3), where the numeric content is also checked by exact
+  finite computation.
 - **Assumptions.** The repository read model and 5% channel, `h = L`,
   `u >= 3`, `G_Q <= n` (from the gate in the final theorem), plus the
   remaining explicit hypotheses of `PsiUc_accept_large_rotate` (`18 <= L`,
