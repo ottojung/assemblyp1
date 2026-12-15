@@ -817,8 +817,9 @@ replication factor, so EQUIV-BLOCK does not settle it. Exact verifier
 `research/506-s50-hsumavg-20261215`, based on `origin/optimal-noisy`)
 tests read-law routes around `BLOCK-SUM` at the slice `h = L = B`
 (distinct from the parallel `hsumn0` aggregation route). At that
-slice: radius-`R` local features (`R <= L/7`, including peak lags
-`<= 2000` and the 9-mer spectrum) have identical expectations on
+slice: radius-`R` local features (`R <= L/7`, or more generally with
+all large gaps `>= R`; this covers peak lags `<= 2000` at `L = 12000`
+and the 9-mer spectrum) have identical expectations on
 explicit `R1 (3C)` truths with different spike lags
 (`L=12000, x=1, a0=4000` vs `6000`; Theorem LOCAL-FAIL), so
 method-of-moments reconstruction cannot separate them;
@@ -827,11 +828,11 @@ std `Theta(sqrt(L/log L)) -> infinity` (Proposition FOURIER-FAIL,
 modulo (S-BE)/(I-R1)); the spectrum leaves `Theta(L)` splits
 (Theorem SPECTRUM-FAIL). The global residue-class screen is exactly
 computable in `O(L+s log s)` per read when `s | L` with gap
-`Theta(1/ell)`, but for every FFT-feasible step with
-`ell -> infinity` its argmax fails at branch scale on
-`L = m 2^m` (Theorem RES-FAIL, modulo (S-BE)/(S-CCK)/(S-BT)/
-(S-SUD)/(I-R1)), and for `ell = O(1)` the FFT cost is
-`Theta(L log L)` per read. No `O(nL)` replacement certificate is
+`Theta(1/ell)` on the family (`ell_min/ell_max >= 1/2`), but for
+every FFT-feasible step with `ell -> infinity` its argmax fails at
+branch scale on a subsequence of `L = m 2^m` (Theorem RES-FAIL,
+modulo (S-BE)/(S-CCK)/(S-BT)/(S-SUD)/(I-R1)), and for `ell = O(1)`
+the FFT cost is `Theta(L log L)` per read. No `O(nL)` replacement certificate is
 proved; `CHI_u` still verifies given candidates without searching.
 Exact verifier
 [verify_506_x10_r1_hsum_avg.py](verify_506_x10_r1_hsum_avg.py)

@@ -185,15 +185,19 @@ Scope, stated plainly: this refutes reconstruction from *empirical
 means* of radius-`R` features (the method-of-moments form of idea
 (a)). It does not prove that the full distributions of those
 empirical means are identical, and it does not address features of
-growing radius `R = omega(1)` with `R > L/7`; growing-radius
+growing radius `R = omega(1)` with `R > L/3` (beyond the large gaps
+of the explicit pair; re-audit repair of the earlier `R > L/7`,
+which the weakened hypothesis no longer excludes); growing-radius
 periodic features are treated in `§2.3` (fixed frequency) and `§4`
 (residue classes).
 
 ### 2.2 Peak lags and pair counts at small lags
 
-Pair counts at lags `d <= R` are radius-`R` features in expectation
+Pair counts at lags `d` are radius-`(d+1)` features in expectation
 (they are sums over windows of pattern indicators). In particular
-the peak statistic on lags `1..B0` (`R = B0 = 2000`) has the same
+the peak statistic on lags `1..B0` needs radius at most
+`B0+1 = 2001`, which the repaired Theorem LOCAL-FAIL covers at
+`L = 12000` (`a = 4000 >= 2001`); it has the same
 expectation under both truths in Theorem LOCAL-FAIL at
 `L = 12000`: it identifies `x = 1` under both and nothing about
 `a0`. This is consistent with (I-PEAK), which is only used to find
@@ -271,15 +275,20 @@ pair `a=4000`, `a'=6000` at `L=12000` for `R=9` and `R=2000`.
 
 Consequence for (b): any generation rule whose candidate set is
 determined by radius-`<=2000` features and the 9-mer spectrum has
-the same output distribution under every truth of the split family
-(audit repair R-HA6: these statistics are identically distributed,
-not merely equal in mean: the true local window multisets agree at
-every radius used, and the channel acts positionwise). If
-`|Lambda| = O(1)`, then for a truth drawn uniformly from the family
-`Pr[a0 in Lambda] = O(1/L)`, so some truth has
+the same expected features under every truth of the split family
+(Theorem LOCAL-FAIL (i)). If `|Lambda| = O(1)` and the output
+distribution were the same under every truth of the family, then
+for a truth drawn uniformly from the family
+`Pr[a0 in Lambda] = O(1/L)`, so some truth would have
 `Pr[a0 notin Lambda] >= 1/2`; on it generation fails with constant
 probability (`CHI_u` then rejects the wrong candidate except with the
 soundness probability, so the branch abstains: `(P-complete)` fails).
+(Re-audit R-HA6: identical distribution is **not proved**: equal true
+window multisets give equal means, not equal laws, because the channel
+acts on overlapping windows, and the claim fails at a scaled instance
+- see
+[x10-r1-hsum-avg-reaudit-506.md](x10-r1-hsum-avg-reaudit-506.md).
+The last conclusion is therefore conditional, not established.)
 Testing the anchored triple at every candidate in the family costs,
 per read, one `O(L)` scan per candidate — `Theta(L^2)` naive,
 `Theta(L log L)` by FFT for the whole profile (I-KINDS) — i.e. the
@@ -582,7 +591,8 @@ universal statements are proved in `§§2-5`. No timing claim is made.
   `BLOCK-SUM` using read randomness rather than `hsumn0`-style
   aggregation?
 - **Result.** No such algorithm is proved. (a) Radius-`R` local
-  features (`R <= L/7`, including peak lags and `D9`) have identical
+  features (`R <= L/7`, or more generally with all large gaps
+  `>= R`; this includes peak lags at `L = 12000` and `D9`) have identical
   expectations on explicit `R1` truths with different spike lags
   (Theorem LOCAL-FAIL, **proved here**); fixed-frequency Fourier
   power has vanishing SNR at branch scale (Proposition
