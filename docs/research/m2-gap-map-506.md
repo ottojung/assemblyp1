@@ -338,8 +338,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q6-506.md](lean-506-guard-q6-506.md) §2. Item (2): worst-case runtime
-STATUS: <<Runtime is therefore OPEN in Lean: the repository has no cost model for the guard `Psi_U'`.>>
+NOTE: [lean-506-guard-q8-506.md](lean-506-guard-q8-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: no `CleanRAMMachine.Code` program with a `Runs` derivation computing the guard is in the repository, so the `O(nL)` runtime is not yet operationally refined.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
