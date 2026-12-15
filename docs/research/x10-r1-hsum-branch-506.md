@@ -60,7 +60,8 @@ Labels: **proved here**, **imported audited**, **verified finite**
 
 Word RAM with word size `w = Theta(log(nL))` bits, `n` the number of
 reads; one word holds an integer up to a polynomial in `nL` (counters up
-to `mL <= nL`, prefix values up to `2L`, products `|J| * X~` up to `L`).
+to `mL <= nL`, prefix values up to `3L`, products `|J| * X~` up to
+`bL <= L^2`).
 The input is the `n` reads given as arrays of `L` bits each (hence
 `nL` bits, `Theta(nL/w)` words), plus the integers `L`, `x`, `b` (and, in
 the branch, `u` only through the tuple length). Preprocessing may use
@@ -155,8 +156,11 @@ balanced partition of `A_x`, with lags `a_1 < ... < a_k` (consecutive in
 boundaries (one `O(L)` scan per value), and equivalently by the block
 sums of `R` over the shifted partition `{(x+a) mod L : a in J}`.* The
 `M+1` arguments are `x+f_1` and `x+l_j+1` for `j = 1..M`, where
-`f_j`/`l_j` are the first/last lag of class `j`; the displayed
-`a^{(1)}, ..., a^{(M)}` is shorthand for these class boundaries.
+`f_j`/`l_j` are the first/last lag of class `j`; when the hole `L-x` lies
+strictly between two classes, `x+f_j = x+l_{j-1}+2` and
+`G(x+f_j) = G(x+l_{j-1}+1) + R(0)` is one extra scan, already covered by
+the `O(L)` term; the displayed `a^{(1)}, ..., a^{(M)}` is shorthand for
+these class boundaries.
 
 *Proof.* (i) `G(s+1) - G(s) = sum_t v_t (Q(t+s+1) - Q(t+s)) =
 sum_t v_t u_{t+s}` since `Q(q+1) - Q(q) = u_{q mod L}`. (iii)
@@ -178,10 +182,12 @@ normalized sums `X_J` as exact `Fraction`s on 18,576 checks.
 **Remark 2.1 (index forms).** With `P(q) = Q(q) mod L`-style linear
 prefixes the same identity reads: class sums are differences of the
 correlation of `v` with the prefix array of `u`, i.e. `M+1` entries of a
-Toeplitz matrix-vector product. `R` is `L`-periodic and is the difference
-of `G` (`G(s+1)-G(s) = R(s)`; `G` itself is not periodic, R-B1), so (iii)
-is a partition of the cyclic correlation `R` into `M` blocks (with one
-point deleted from one block, the one meeting the hole).
+Toeplitz matrix-vector product (`M+2` across the hole). `R` is `L`-periodic
+and is the difference of `G` (`G(s+1)-G(s) = R(s)`; `G` itself is not
+periodic, R-B1), so (iii) is a partition of the cyclic correlation `R`
+into `M` blocks (the points `x` and `0` are deleted; `0` lies inside one
+block when the hole is inside a class and on a boundary when it is
+between classes).
 
 ## 3. Theorem SANDWICH: branch-scale `eta` is between exact `H_SUM` and its `n0`-fold version
 
@@ -238,11 +244,13 @@ conjectural: a legal `H_SUM^eta` instance with `Lambda`-bit reads contains
 `m Lambda = Omega(b^2 Lambda^2 (u + ln Lambda))` bits, and the call's
 `O(nL)` word-RAM budget is `O(m Lambda)` word operations. A linear-time
 reduction making calls of lengths `Lambda_1, ..., Lambda_k` therefore has
-`sum_i m_i Lambda_i = O(L)`, hence
-`sum_i Lambda_i^2 (u + ln Lambda_i) = O(L/b^2)` and a fortiori
-`sum_i Lambda_i^2 <= O(L/(b^2 u))`; in particular the replication route
-`Lambda = Theta(L)` is far outside linear cost. No counting obstruction
-beyond this is proved here: short calls are cheap, and whether some
+`sum_i m_i Lambda_i = O(L w) = O(L log L)` in word-RAM units (each call's
+instance is `m_i Lambda_i` bits, i.e. `m_i Lambda_i / w` words,
+`w = Theta(log L)`), hence
+`sum_i Lambda_i^2 (u + ln Lambda_i) = O(L log L / b^2)` and a fortiori
+`sum_i Lambda_i^2 <= O(L log L / (b^2 u))`; in particular the replication
+route `Lambda = Theta(L)` is far outside linear cost. No counting
+obstruction beyond this is proved here: short calls are cheap, and whether some
 reduction assembles a length-`L` convolution from many short instances is
 **open** (none is claimed or refuted here).
 
