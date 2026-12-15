@@ -3113,6 +3113,52 @@ Verdicts (verifier written for the audit,
 999,923 exact checks, no shared code): AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (R-A1: the (B2) batch-2 exponent was `(ti+1) ln 2` with `ti/(ti+1) >= 3/4`; the correct sufficient condition is `(ti+2) ln 2` with `ti/(ti+2) >= 3/5`, weaker than (B1), so the theorem is unaffected); item 3 **PASS**; item 4 **PASS** (968,981 exact checks reproduce; gap-map verifier OK; block [G] checks endpoints only, full linear forms rechecked in the audit verifier, 999,923 exact checks)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Order-4-blind in-class pairs exist at large `L`; Theorem-A-kind
+selectors impossible at any runtime, coordinate-query identification
+costs `omega(nL)` (2026-12-15, `o7select` packet).** The note
+[lemmaw-select-506.md](lemmaw-select-506.md) (verifier
+`verify_506_lemmaw_select.py`, 2,917 exact checks) resolves the
+injectivity residue left open above: (i) Theorem Blind — for every
+`L >= 32` there are same-length DNA words `S, g` of a prime length
+`h in (2^{L-2}, 2^{L-1})`, both in `C_506(L)` (distinct `(L-1)`-windows;
+union bound over the `4^{-(L-1)}` window-collision probability at prime
+length plus Bertrand), in distinct rotation classes, with identical
+normalised order-`<=4` profiles (`gamma = 0`): the order-`<=4` profile
+map is not injective at general `L` (true for `L <= 4` by Theorem L4D,
+open for `5 <= L <= 31` at general `h`; the audited binary census
+`h <= 20` is unaffected, the new pairs have `h = Theta(2^L)`).
+(ii) Theorem Imp-F — no check in the precisely defined class `F_A(q)`
+(arbitrary deterministic batch-1 selection of `<= q` coordinates,
+length header, conjunctive batch-2 per-coordinate threshold test with
+the Theorems A/B per-coordinate completeness bound `2^{-ti-1}/q`)
+satisfies same-length Lemma W soundness at general `L`, at any
+selection runtime: on the blind pair (with `B = h > L` and `U >= B` at
+large `n`) every selected coordinate has identical Bernoulli law under
+both truths, so acceptance is `>= 1 - 2^{-ti-1} > 2^{-ti}`. A fortiori
+no sketching/group-testing selector inside `F_A` proves Lemma W
+same-length, and the `Theta(n1 L^3)` Theorem A selector fails on the
+blind pair (`gamma = 0`); threshold-varying selection-encoding tests
+outside `F_A` are explicitly not covered. (iii) Theorem QL — in the
+stated deterministic oracle coordinate-query model (binary simple
+pairs of length `L^2`, exact coordinate answers, cost `n1` per query),
+identifying a separating shape needs `> L*floor(log2 L)` queries for
+`L >= 4096` (OBS-style pool counting over coordinate sets plus a
+zero-answer adversary), i.e. `omega(n1 L)` work; aggregate queries,
+randomised trees and general word-RAM are outside the model. Lemma W
+outside `F_A`/oracle-query access (span-`L`/width-`L`/growing-order or
+likelihood statistics with uniform `C N*` bounds at `B` close to `L`,
+including separating the blind pair via `D_L`), the `5 <= L <= 31`
+injectivity range, randomised oracle lower bounds, and the
+out-of-class candidate gate remain open. Lemma W remains **OPEN**;
+O7 remains **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-15, `o7selectaudit` packet).**
+[lemmaw-select-506-review.md](lemmaw-select-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_select_audit.py](verify_506_lemmaw_select_audit.py),
+28,020 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS**; item 2 **PASS with repairs** (R2: `F_A` contains Theorem B exactly, but Theorem A's truth-dependent threshold `< gamma/4` is only a fixed threshold of clause (iii) when it is a function of `(g,x,n2,ti)` satisfying the per-coordinate bound, e.g. `tau_2` when `tau_2 < gamma/4`; the theorem is unaffected); item 3 **PASS with repairs** (R1: the correctness clause must exclude `S = [g]`, since no shape separates a truth from its own class; R3: the step from "the zero path has `> Q(L)` queries" to a realised input is now explicit); item 4 **PASS with repairs** (R4: the imported width-`L` variance base is `V = 3307/3136`, not `alpha^2 = (59/56)^2`, and the obstruction is the audited Theorem P3 item 4 for `Psi_W`/`Psi_N`); item 5 **PASS** (2,917 exact checks reproduce; independent verifier 28,020 exact checks, no shared code)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
