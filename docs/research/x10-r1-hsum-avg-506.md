@@ -456,10 +456,11 @@ standardised gaps satisfy
 Let `G_r` be centred Gaussian with the covariance of the
 standardised `Dbar_r`. For distinct competitors,
 `Var(G_r - G_{r'}) = Var(Zbar_r - Zbar_{r'})/(sigma_r sigma_{r'})
->= c_*/C_V =: a0^2 > 0` by RES-VARLO (numerator, since
+>= c_*/C_V =: alpha_0^2 > 0` (audit repair R-HA8: renamed from
+`a0`, which is the spike lag) by RES-VARLO (numerator, since
 `D_r - D_{r'} = Z_r - Z_{r'}`) and RES-VARUP (denominator).
 Sudakov minoration (standard) gives
-`E max_r G_r >= c_S a0 sqrt(ln(s-1)) -> infinity` with absolute
+`E max_r G_r >= c_S alpha_0 sqrt(ln(s-1)) -> infinity` with absolute
 `c_S > 0`. By (S-BT) (scaled variance `1`),
 `Pr[max G_r <= (1/2) E max G_r] <= 2 exp(-(E max)^2/8) -> 0`, so
 eventually `(1/2) E max G_r > sup_r tau_r`. Transfer by (S-CCK)
@@ -523,8 +524,9 @@ witnesses, not a proof that no witness exists.
   `Y_r = sum_{a ≡ r (s)} F_a` with `s` growing (`s ≈ L/log L`) are
   different functionals; computing them exactly in `O(L)` per read
   via one length-`s` convolution does not compute interval blocks,
-  and `§4` shows the spike residue cannot be identified from them
-  at branch scale anyway. For `ell = O(1)` (`s = Theta(L)`) residue
+  and `§4` shows the argmax screen from them fails at branch
+  scale anyway (audit repair R-HA7: "cannot be identified" is more
+  than the argmax theorem proves). For `ell = O(1)` (`s = Theta(L)`) residue
   computation is a length-`Theta(L)` convolution costing
   `Theta(L log L)` by FFT — consistent with, not contradicting,
   EQUIV-BLOCK.
@@ -586,8 +588,9 @@ universal statements are proved in `§§2-5`. No timing claim is made.
   power has vanishing SNR at branch scale (Proposition
   FOURIER-FAIL, **proved here modulo (S-BE), (I-R1)**). The global
   residue-class screen is exactly computable in `O(L+s log s)` per
-  read when `s | L` (Lemma RES-ID) with gap `Theta(1/ell)`
-  (Lemma RES-GAP), but for every FFT-feasible step choice with
+  read when `s | L` (Lemma RES-ID) with gap `Theta(1/ell)` on the
+  family, where `ell_min/ell_max >= 1/2` (Lemma RES-GAP; audit
+  repair R-HA9), but for every FFT-feasible step choice with
   `ell -> infinity` its argmax fails at branch scale on a
   subsequence of the family `L = m2^m` (Theorem RES-FAIL, **proved
   here modulo (S-BE)/(S-CCK)/(S-BT)/(S-SUD)/(I-R1)** as split
