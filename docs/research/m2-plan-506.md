@@ -717,6 +717,15 @@ XA1-XA4), [x7-tail-audit-506.md](x7-tail-audit-506.md) (PASS with RA1-RA6),
 [x7-balance-audit-506.md](x7-balance-audit-506.md) (PASS with R1-R3),
 [x7-sparse-audit-506.md](x7-sparse-audit-506.md) (PASS with R1-R3, F1).
 
+**Correction (2026-12-15, arm-union audit).** The first half is false for
+the current arm union: an explicit pair-balanced `J = 1` truth in `Res*` at
+`L = 400` defeats every tag-0 arm guard
+([x7-o1-arm-506.md](x7-o1-arm-506.md), independently audited in
+[x7-o1-arm-review-506.md](x7-o1-arm-review-506.md) §0. Verdicts). What is
+needed is a new arm for pair-balanced single-cycle truths, not
+completeness of the present union; the pair-balanced `gcd > 1` risk is
+settled positively. O1 stays OPEN (part (iv) untouched).
+
 ### 3.4 O3: extend the `W_R1` cover to `R1reg \ W_R1`
 
 **Statement to prove.** A fixed `O(nL)` branch with `(P-complete)` and

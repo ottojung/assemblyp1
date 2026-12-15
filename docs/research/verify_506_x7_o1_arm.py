@@ -114,6 +114,7 @@ Y = [x for x in w0 if x not in cw]
 check('A6 C windows all multiplicity one in C W', all(wc0[x] == 1 for x in cw))
 check('A7 the complement Y has p windows, all distinct',
       len(Y) == len(set(Y)) == P)
+check('A7b Y is one simple cycle', len({x[:-1] for x in Y}) == P)
 # Y is one cycle: every vertex has in=out=1 in Y and Y is a closed trail.
 yout = Counter(x[:-1] for x in Y)
 yin = Counter(x[1:] for x in Y)
