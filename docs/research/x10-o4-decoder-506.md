@@ -52,12 +52,18 @@ part of `U \ E_16` (the classes the notes call `S_U`, `S_U'`):
 either a sharper joint hit-interval/shift bound making a vote-based
 located decoder succeed there, or an exact obstruction for
 vote-based located decoders on a named class. This note proves the
-obstruction half, for the family `S_U^(L)`:
+obstruction half, for the family `S_U^(L)`. Note that `S_U^(L)` is
+not in `H^(16)` (`A^16` occurs `L-48` times, so it is not in
+`H_SING16 = SING cap H^(16)`); it lies in the second-stage open
+region `U cap (H^(16))^c cap E_16^c`, which is the `R > 1/4` part of
+`U \ E_16` named in the packet. The first-stage sub-piece
+`U cap H_SING16 cap E_16^c` is the `ANCHOR` theorem's home and is
+not the class here.
 
 * **Theorem OBS (Section 4).** Let `S_U^(L)` be `T` at `0`, `C` at
   `100`, `G` at `300`, `A` elsewhere (`L >= 2000`); it lies in
   `U cap SING cap E_16^c` (imported audited, (I-PU)). Let `FV` be
-  the located-vote family of Definition 2.2: decoders whose output
+  the located-vote family of Definition 2.3: decoders whose output
   is any function (possibly randomised, coins independent of the
   reads) of the oracle-located reads with respect to the true
   anchor windows `{W_j}`, abstaining when there is no located read.
@@ -66,15 +72,15 @@ obstruction half, for the family `S_U^(L)`:
   `Pr[output = [S_U^(L)]] <= Ghat(m)`, `m = floor(L/16)`, where
   `Ghat(125) < 61/100 < 7/8 = 1 - 2^-3` and `Ghat(127) <= 1/2`
   exactly (verifier [B]); by the proved ratio bound `9/10` per
-  block, the bound is `< 7/8` for every `L >= 2000` and `<= 1/2`
-  for every `L >= 2032`. Hence no `FV` decoder is `(P-complete)`
-  on this class at this gate, at `u = 3`.
+  block count `m`, the bound is `< 7/8` for every `L >= 2000` and
+  `<= 1/2` for every `L >= 2032`. Hence no `FV` decoder with gate
+  `N_q <= 32L(u+2)` is `(P-complete)` on this class at `u = 3`.
 * **Every fixed gate (Corollary 4.2).** For every fixed integer
   `K >= 1`, at gate `n = 5KL` (`u = 3`), every `FV` decoder has
   `Pr[output = [S]] < 7/8` whenever
   `L >= L0(K) := 16*(128 + floor(9K/56))` (explicit; Bernoulli step
-  checked in verifier [C]). So no `FV` decoder with a gate of the
-  standard form `K L(u+2)` is `(P-complete)` on
+  checked in verifier [C]). So no `FV` decoder with gate at most
+  `K L(u+2)` is `(P-complete)` on
   `{S_U^(L) : L >= 2000}` at `u = 3`, for any fixed `K`.
 * **Mechanism (Section 3).** Spaced blocks: a located read has at
   most one non-special block hit, and the non-special blocks
@@ -281,8 +287,9 @@ independence beyond conditioning on the start is used.
 `Ghat(127) <= 1/2`; and `Ghat(m+1)/Ghat(m) <= 9/10` for all
 `m >= 125`. Hence the probability is `< 7/8 = 1 - 2^-3` for
 every `L >= 2000` and `<= 1/2` for every `L >= 2032`. In
-particular no `FV` decoder is `(P-complete)` on
-`{S_U^(L) : L >= 2000}` at the gate `n = 32L(u+2)`, `u = 3`.*
+particular no `FV` decoder with gate `N_q <= 32L(u+2)` is
+`(P-complete)` on `{S_U^(L) : L >= 2000}` at `u = 3` (then
+`n = 32L(u+2)` is in the quantifier `n >= N_q` of (P-complete)).*
 
 *Proof.* If `D` outputs a word, `Lambda` is nonempty
 (Definition 2.3), so at least one read is located. By a union
@@ -315,9 +322,12 @@ class at the gate; the displayed bound is strictly below
 `n = K L (u+2)`). Every `FV` decoder satisfies*
 `Pr[output = [S_U^(L)]] < 7/8` *for all*
 `L >= L0(K) := 16*(128 + floor(9K/56))`.
-*Hence no `FV` decoder with gate of the form
-`n >= K L (u+2)` for any fixed `K` is `(P-complete)` on
-`{S_U^(L) : L >= 2000}` at `u = 3`.*
+*Hence no `FV` decoder with gate
+`N_q <= K L (u+2)` for any fixed `K` is `(P-complete)` on
+`{S_U^(L) : L >= 2000}` at `u = 3`.* (The quantifier in
+`(P-complete)` is `n >= N_q`, so the bound at `n = K L (u+2)`
+refutes gates up to that size; a gate larger than the threshold's
+`n` is not obstructed by this argument.)
 
 *Proof.* As in Theorem OBS with `160` replaced by `5K`:
 `Pr <= 5K (16m+15) F(m-3) = (K/32) Ghat(m)

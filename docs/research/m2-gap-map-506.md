@@ -1484,6 +1484,29 @@ windows, `U \ SING`, the rest of the `R > 1/4` part, `B > L` and
 the selector composition remain open, and no leaf is upgraded.
 **O4 stays OPEN.**
 
+**Independent audit of the located-vote obstruction (2026-12-15, O4-decoder
+audit packet).** [x10-o4-decoder-review-506.md](x10-o4-decoder-review-506.md)
+(exact verifier `verify_506_x10_o4_decoder_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-decoder-506.md](x10-o4-decoder-506.md): **PASS with repairs R1-R3**
+(applied on the review branch). The class import `S_U^(L) in U \ E_16`
+(audited pu-remainder), the spaced-block lemmas (at most three special
+blocks; independent Bernoulli(`p1`) hits with
+`p1 = (4/15)(19/20)^15 = 16*57^15/60^16`; located implies at most one block
+hit), the binomial bound and the exact `9/10` ratio are confirmed, and the
+every-fixed-gate threshold `L0(K) = 16*(128 + floor(9K/56))` is rechecked
+exactly for `K = 1..3000`. Five exhaustive toys with clustered, wrap-around
+and dense markers (different from the author's) confirm the per-start
+inequality `P[located | x] <= Pr[Bin(N(x), p1)]`; no counterexample was
+found. Repairs: R1 records that `S_U^(L)` is not in `H^(16)` (`A^16` occurs
+`L-48` times) and belongs to the second-stage region
+`U cap (H^(16))^c cap E_16^c`; R2 corrects the gate direction of
+`(P-complete)` (`N_q <= K L(u+2)`, not `n >= K L(u+2)`); R3 fixes two
+wording slips. This is still a method obstruction for the named family
+only, not a lower bound, and **O4 stays OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
