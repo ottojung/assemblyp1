@@ -1510,6 +1510,24 @@ only, not a lower bound, and **O4 stays OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (applied on this review branch); every packet item passes after the repairs.>>
 
+**Progress, not a closure (2026-12-15, non-located bounded-lag pair packet;
+unaudited).** The note
+[x10-o4-nonloc-506.md](x10-o4-nonloc-506.md) (exact verifier
+`verify_506_x10_o4_nonloc.py`) takes up the hard part of
+`U \ E_16` at `B = L` with a non-located estimator. It defines the sparse
+class `H_300` (`T, C, G` singleton markers on an `A` background with
+directed gaps `T -> C` and `C -> G` in `[1, 300]`; `L >= 2000`), which
+contains the family `S_U^(L)` in `U cap (H^(16))^c cap E_16^c`, and proves
+the branch `PAIR300` (letter counts plus ordered-pair statistics at lags
+`1..300` only; no read is located) is `(P-complete)` on `H_300` at
+`N_q = 1000 L (u+2) <= 10^11 N*` with worst-case work at most `1210 nL`,
+and slice `(P-sound)` at `B = L` with `C_0 = 10^11` (on the good event
+every output is correct for every length-`L` truth). This closes the
+named class `H_300` at the slice only: gaps beyond `300`, more markers,
+non-`A` background, `U \ SING`, full `(P-sound)` for `B > L`, and the
+selector composition beyond the slice remain open.
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
