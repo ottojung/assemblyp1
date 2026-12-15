@@ -1698,6 +1698,31 @@ Lemma W remains **OPEN** in general (adaptive order `>= 4`, a global
 the named remaining routes; a fixed-order-`r` conjecture for all `r` is
 labelled unproved). O7 remains **OPEN**; E27 keeps its label.
 
+**Reflection identity and order-4 census; not audited (2026-12-15,
+`B > L` packet).** The note [b-gt-l-lemmaw2-506.md](b-gt-l-lemmaw2-506.md)
+(verifier `verify_506_b_gt_l_lemmaw2.py`, 544,211 exact checks) continues
+the span-`L` attack on this leaf. Proved there (elementary): Theorem R, the
+reflection identity `E_w[J,u] = E_{rev w}[J',rev u]` and
+`counts_J(rev w)[p] = counts_{J'}(w)[rev p]`, hence Corollary R1: every
+check whose shape family is closed under reflection is blind on
+`(w, rev w)` at every order at once, and for every `r` there is a pair
+matching all order-`<=r` moments at reflected shapes. This is the
+structural reason the accepted order-2/order-3 obstruction pairs exist,
+both of which are reversal pairs (verified finite, with first differences
+at `J = (0,1,3)` and `(0,1,2,4)`), so they are not evidence that the order
+must grow. Verified finite: for `h = 4..14`, `L = 4..min(h,8)`, over all
+primitive binary necklaces with pairwise distinct `(L-1)`-windows, the full
+order-`<=4` moment vector is injective (largest instance `h = 14, L = 8`,
+877 words, all distinct), so no order-4-blind pair -- reversal or not --
+exists there; the vector is already non-injective without the distinct-
+window restriction (`h = 8, L = 4`), and the census does not cover words
+with repeated windows. NumPy runs at larger `h` (up to 24) and a quaternary
+necessary screen at `h = 12, 13` found no collision (evidence, not
+shipped). No order-4 obstruction is found, so the fixed-order-`r = 4`
+failure is neither proved nor refuted; the `r = 4` conjecture of the
+previous packet remains labelled unproved. O7 remains **OPEN**; E27 keeps
+its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
