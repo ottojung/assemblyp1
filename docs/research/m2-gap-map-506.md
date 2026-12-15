@@ -1397,6 +1397,71 @@ inside a hit span; it does not bound the bad-vote mass beyond the crude
 `R < 0.440443...` threshold. No decoder and no `(P-complete)` on `U \ E_16` is
 proved, O4 is unchanged, so **O4 stays OPEN**.
 
+**Progress, not a closure (2026-12-15, shift-mass packet; unaudited).**
+[x10-shiftmass-506.md](x10-shiftmass-506.md) (exact verifier
+`verify_506_x10_shiftmass.py`, 66 checks plus note-text checks) takes up the
+bad-vote shift mass on `U \ E_16` at `B = L`. It re-proves the exact
+identity `R(S) = sum_{d != 0} r_d` with `r_d = sum_j K(W_j^(d), W_j)` and
+`P[located at d] <= r_d`, and the vote margin
+`E[G_r] - E[V_r] >= n(R_0 - R)`, `R_0 = 0.440443...`. Its Theorem S is a
+promise-certified located `ANCHOR` decoder on the explicitly defined subclass
+`H_SM = {S in U cap SING cap E_16^c : R(S) <= 1/4, mean_S(w) <= 3/16 for every
+competing c-word}`: `N_q = 32L(u+2) <= 4.4 x 10^9 N*`, failure `2^-u`,
+worst-case `O(nL)`, certificate `g`. The subclass is nonempty outside
+`H^(16)`: the literal `L = 451` word `S451` is checked in
+`U cap SING cap E_16^c` with `k* = 19`, `Phi_16 = 2`, `R = 0.026337...`. The
+`R > 1/4` part of `U \ E_16` (e.g. `S_U`, `R = 241.503...`), the `U \ SING`
+parts and `B > L` remain open, and no impossibility for vote-based decoders
+is proved, so O4 stays **OPEN**.
+
+**Independent audit (2026-12-15).** [x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md)
+(exact verifier `verify_506_x10_shiftmass_audit.py`) audits the shift-mass
+packet without using its verifier as evidence. The exact shift-mass identity
+and the located-mass bound PASS; the vote margin PASSES (it uses the
+FKG-free bound, not the unproved FKG step of the anchor-off vote lemma);
+Theorem S's interface statement, `N_q` comparison and `O(nL)` accounting
+PASS with repairs, but its failure bound is **FAIL**: the displayed Bernstein
+exponent is not implied by the stated variance bound (at `L = 400`, `u = 3`,
+`m = 1` the justified exponent is `12`, below `23.411...`), even the
+displayed formula drops below its target at `L = 1517`, and `B_2(L) > 1/4`
+for `L >= 1677`. The `S451` memberships PASS with a decimal repair
+(`0.054680`, not `0.054671`), and the imports are at audited scopes.
+**O4 stays OPEN.**
+
+**Repair (2026-12-15, shiftmassfix packet; unaudited).**
+[x10-shiftmass-repair-506.md](x10-shiftmass-repair-506.md) records the
+repair of Theorem S in [x10-shiftmass-506.md](x10-shiftmass-506.md)
+(exact verifier `verify_506_x10_shiftmass_repair.py`). The statement is
+unchanged (same `H_SM`, same `N_q = 32L(u+2)`, same failure bound
+`2^-u`, `(P-complete)` on `H_SM` only); the proof is repaired by a
+sharper second moment for a word position count in terms of its least
+partial period, per-class least-period bounds, the `(S3)` cap combined
+with the explicit `B_m(L)` bounds in a cap/finite split uniform in
+`L >= 400`, and an unconditional oracle-localisation form of the margin
+step. `S451` membership is rechecked under the unchanged definition.
+The `R > 1/4` part of `U \ E_16`, the `U \ SING` parts, `B > L` and full
+slice `(P-sound)` remain open, so **O4 stays OPEN**.
+
+**Independent re-audit of the repair (2026-12-15, shiftmassreaudit packet).**
+[x10-shiftmass-reaudit-review-506.md](x10-shiftmass-reaudit-review-506.md)
+(exact verifier `verify_506_x10_shiftmass_reaudit.py`, written from the
+definitions and sharing no code with the author's verifiers) independently
+re-audits the Theorem S repair. Lemma 4.2a is re-derived and survives
+exhaustive DNA and binary toys; Lemma 4.2b's `h_min(m)` table is reproduced
+from chain-length subset sums and checked on all binary 16-mers (every class
+`m = 1..16` is covered and attained); the per-class Bernstein exponent,
+`B_eff`, the `L1(m)` table and all 5219 finite-range instances
+`400 <= L < L1(m)` are recomputed exactly with rational log bounds, and the
+cap/finite split covers every `L >= 400`, `u >= 3`; Lemma 2.4/`E4'`/`E5'` are
+unconditional and nothing downstream uses the old conditional form; every
+audit repair is answered and `S451` is rechecked in `H_SM` outside `H^(16)`.
+Two minor repairs are applied (the `q16` decimal `0.440215` -> `0.440126`,
+and the missing `B_m` comparison step). The `R > 1/4` part of `U \ E_16`, the
+`U \ SING` parts, `B > L` and full slice `(P-sound)` remain open, so **O4
+stays OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
