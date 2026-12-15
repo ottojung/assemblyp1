@@ -2099,6 +2099,24 @@ condition (i) `L^8 <= 2^{L-3}`, with persistence to all larger `L`.
 Lemma W route (a) candidate-only factored checks remain closed
 negatively; Lemma W and O7 remain **OPEN**; E27 keeps its label.
 
+**Independent re-audit (2026-12-15, `lemmawareaudit` packet).**
+[lemmaw-shapes-reaudit-review-506.md](lemmaw-shapes-reaudit-review-506.md)
+§0. Verdicts (verifier `verify_506_lemmaw_shapes_reaudit.py`, 8,564 exact
+checks, no shared code) re-audited the R-A1-R-A5 repairs of the entry
+above. AUDIT-STATUS: <<items 1 and 3 **PASS**; item 2 **FAIL as written**
+(equal per-shape profiles do not give equal acceptance - exact factored
+check at L = 5; repaired by the joint-profile count, thresholds
+53/104/257/1155 for q = 1..4); item 4 **PASS with repair** (AUDIT-STATUS
+added; Lemma W and O7 stay OPEN)>>. The `L = 5` joint-law counterexample
+recomputes exactly (per-read joint TV `5488/16875`); the persistence
+repair and condition (i) `L^8 <= 2^{L-3}` are correct and the thresholds
+`53, 104, 154, 205, 255, 306` are exact (condition (iii) is the binding
+one); the marginal-to-acceptance step needed a common shape set and is
+false in general, so the factored-check consequence is stated at the
+joint-profile thresholds `L_0^joint(q) = 53, 104, 257, 1155` for
+`q = 1..4` (note §3 correction R-B1). Nothing is upgraded: Lemma W and O7
+remain **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
