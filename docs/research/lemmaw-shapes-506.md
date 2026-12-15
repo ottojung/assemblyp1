@@ -4,10 +4,15 @@ counting obstruction at every fixed shape budget (#506, milestone 2, leaf O7)
 Status: **research note, one proved obstruction (Theorem OBS) plus exact
 finite instances; independently audited with repairs R-A1–R-A5 in
 [lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md) (repairs applied
-here), and re-audited with correction R-B1 in
+here), re-audited with correction R-B1 in
 [lemmaw-shapes-reaudit-review-506.md](lemmaw-shapes-reaudit-review-506.md)
 (the function-identity step repaired to the joint-profile form; thresholds
-for the factored consequence are the `L_0^joint(q)` of §3).** Session 50,
+for the factored consequence are the `L_0^joint(q)` of §3), and
+second-re-audited with repairs R-C1–R-C3 in
+[lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md)
+(middle-factor wording corrected; joint persistence condition (iii_J)
+made explicit; superseded paragraph marked; no explicit joint
+threshold asserted for `q >= 5`).** Session 50,
 2026-12-15,
 branch `research/506-s50-lemmawa-20261215`, based on
 `origin/optimal-noisy` at `0a47ebd7` with `origin/optimal-noisy` at
@@ -77,8 +82,10 @@ The rule `R` is deterministic, as is the Lemma W predicate; read-
 independent randomized shape draws are not covered (audit repair R-A1).
 
 **Theorem OBS (same-length obstruction for every fixed `q`; proved
-here).** *For every fixed `q >= 1` there is a threshold `L_0(q)` such
-that for every `L >= L_0(q)`, with `m = L^2`, there is a binary word `g`
+here).** *For every fixed `q >= 1` there is a threshold `L_0(q)` (for
+the factored-check consequence, a joint threshold `L_0^joint(q)`,
+finite for every fixed `q` with no explicit value asserted for
+`q >= 5`; §3) such that for every `L >= L_0(q)`, with `m = L^2`, there is a binary word `g`
 of length `m` in `C_506(L)` such that for every set `F` of at most `q`
 shapes there is a binary word `S` of length `m` in `C_506(L)`, not a
 rotation of `g`, with*
@@ -103,9 +110,11 @@ not separate.*
 
 The proof (§§1–2) is a counting argument over *simple* binary necklaces
 (those with pairwise distinct `(L-1)`-windows), which lie in
-`C_506(L)` (§1). Explicit sufficient thresholds are in §5 (verifier
+`C_506(L)` (§1). Explicit sufficient thresholds for the displayed
+marginal-profile statement are in §5 (verifier
 block [E]): e.g. `q = 1` works from `L = 53` (`m = 2809`), `q = 2` from
-`L = 104`, `q = 6` from `L = 306`. The statements for small `L` are
+`L = 104`, `q = 6` from `L = 306` (the joint thresholds for the
+factored-check consequence are in §3). The statements for small `L` are
 covered by named-rule finite instances (§5, verifier block [C]), which
 are evidence for the mechanism, not the theorem.
 
@@ -245,10 +254,12 @@ persist for all larger `L`:
 (ii) writing (3) as `A(L) < B(L)` with `B(L) = 2^{L^2-1}`, one has
 `B(L+1)/B(L) = 2^{2L+1}` and
 `A(L+1)/A(L) <= ((L+1)/L)^{35q+2}` — using
-`((L+1)^2+1)/(L^2+1) < 1`, hence the ratio is at most
-`((L+1)/L)^{3q+2} <= ((L+1)/L)^{35q+2}` (audit repair R-A3: the
-originally displayed comparison `(L^2+1)/((L+1)^2+1) <= (L/(L+1))^2`
-is reversed) — so under condition (iii)
+`((L+1)^2+1)/(L^2+1) <= ((L+1)/L)^2` (cross-multiplying is
+`L^2 <= (L+1)^2`; the middle factor itself is `> 1`), hence the ratio
+is at most `((L+1)/L)^{3q+2} ((L+1)/L)^{32q} = ((L+1)/L)^{35q+2}`
+(audit repairs R-A3/R-C1: the originally displayed comparison
+`(L^2+1)/((L+1)^2+1) <= (L/(L+1))^2` is reversed, and an earlier
+"`< 1`" phrase for the middle factor was false) — so under condition (iii)
 `(L+1)^{35q+2} <= 2L^{35q+2}` the ratio `A/B` does not increase;
 (iii) `((L+1)/L)^{35q+2}` is decreasing in `L`, so (iii) persists.
 Existence of `L_0(q)` also follows from the limit
@@ -274,7 +285,9 @@ threshold `(14/15)^{|J|}/m`): no shape in `F` can reject `g` against
 The acceptance conclusion uses a factored check, not identical laws
 (audit repair R-A1: per-read *joint* laws across shapes in `F` need not
 agree under `g` and `S` — only the per-shape marginals do; the audit
-verifier block [F] gives an exact counterexample pair). A factored
+verifier block [F] gives an exact counterexample pair).
+(**Superseded in general by the correction below (R-B1/R-C3): the
+common-shape-set step in the next sentence is invalid as written.**) A factored
 `q`-shape check's acceptance event is a fixed function of the empirical
 `F`-profiles and the candidate's predicted `F`-profiles; equal profiles
 make the functions for candidates `g` and `S` identical, so
@@ -314,11 +327,23 @@ partner with `(m+1)^{16q}` replaced by `(m+1)^{16^q}`: with
 `U_F = union_{J in F} J`, `|U_F| <= 4q`, at most `(m+1)^{2^{|U_F|}}` joint
 profiles are possible, so `|Bad_F| <= (m+1)^{16^q}`, and the union bound
 over the `<= (q+1)(4L^3)^q` sets `F` is condition
-(ii') `(q+1)(4L^3)^q (L^2+1)^{16^q} (2L^2) < 2^{L^2}`; with (i), (iii),
-(iv) as before the smallest `L` is `L_0^joint(q) = 53, 104, 257, 1155` for
+(ii') `(q+1)(4L^3)^q (L^2+1)^{16^q} (2L^2) < 2^{L^2}`. Persistence of
+(ii') uses the joint analogue (iii_J)
+`((L+1)/L)^{3q+2+2*16^q} <= 2^{2L+1}` (repair R-C2: the middle-factor
+bound of §2 gives joint ratio exponent `E_q = 3q+2+2*16^q`, not
+`35q+2`, so (iii) as before is not by itself the joint persistence
+condition; (iii_J) first holds at `L = 5, 19, 77, 308` for `q = 1..4`,
+holds at each threshold below, and persists since
+`((L+1)/L)^{E_q}` decreases in `L` while `2^{2L+1}` increases).
+With (i), (ii'), (iii), (iv) (and (iii_J) holding at the point) the
+smallest `L` is `L_0^joint(q) = 53, 104, 257, 1155` for
 `q = 1..4` (exact integers,
 [verify_506_lemmaw_shapes_reaudit.py](verify_506_lemmaw_shapes_reaudit.py)
-block [D]), and finite for every fixed `q` by the same limit argument.
+block [D], independently recomputed in
+[verify_506_lemmaw_shapes_reaudit2.py](verify_506_lemmaw_shapes_reaudit2.py)
+block [D]); for every fixed `q` a threshold is finite (all conditions
+eventually hold simultaneously, then persist by (i), (iv), (iii) and
+(iii_J)), but **no explicit value is asserted for `q >= 5`**.
 For `q = 1` the joint profile is the marginal profile and `q = 2` keeps its
 displayed threshold; the table of §5 remains the exact threshold table of
 the marginal-profile statement.
@@ -326,8 +351,8 @@ the marginal-profile statement.
 Remark on the needed scale: at `n >= C N*` a marginal gap must exceed
 roughly the Bernstein scale `sqrt((u + log L)/n) ≍ sqrt(L)/B^2`-type
 threshold to reject with failure `2^-u` (cf. Theorem S); gap exactly
-`0` is below every positive scale. The function-identity argument above
-needs no scale computation at all.
+`0` is below every positive scale. The joint-profile argument needs
+no scale computation at all.
 
 ## 4. Cross-length and `h_min`
 
@@ -376,7 +401,8 @@ about 6 s; blocks as in the docstring):
 * [D] Window-collision rank bound exhausted at `m = 12`, `L = 7`: for
   every `d != 0`, `#{words : window_0 = window_d} <= 2^{m-(L-1)/2}`
   (exact integer form `cnt^2 2^{L-1} <= 2^{2m}`).
-* [E] Counting thresholds (exact integers; conditions (i)–(iv) of §2):
+* [E] Counting thresholds for the marginal-profile statement (exact
+  integers; conditions (i)–(iv) of §2; joint thresholds in §3):
 
   ```
   q=1: L=53  (m=2809)    q=2: L=104 (m=10816)   q=3: L=154 (m=23716)
@@ -419,23 +445,28 @@ truth `S` not a rotation of `g` is rejected at sample size
 there is a binary same-length class candidate `g` (length `L^2`,
 simple) such that every `q`-shape set `F` admits another class truth
 `S` (same length, simple) with identical pattern profiles at all shapes
-in `F`: noisy gap exactly `0` per shape, and identical acceptance event
-for factored checks at the joint-profile threshold `L_0^joint(q)` (§3
-correction; the per-shape thresholds `53, ..., 306` below are the
-marginal-profile ones). Every deterministic candidate-only `O(1)`-shape
-rule (including most-extreme and structure-certified selection) is
-defeated; explicit thresholds `q = 1..6` are verified exactly
-(`L = 53, 104, 154, 205, 255, 306`). Cross-length cannot rescue the
+in `F`: noisy gap exactly `0` per shape, and equal acceptance
+probability for factored checks at the joint-profile threshold
+`L_0^joint(q)` (§3 correction; the per-shape thresholds
+`53, ..., 306` below are the marginal-profile ones, and no explicit
+joint value is asserted for `q >= 5`). Every deterministic
+candidate-only `O(1)`-shape rule (including most-extreme and
+structure-certified selection) is defeated; explicit marginal
+thresholds `q = 1..6` are verified exactly
+(`L = 53, 104, 154, 205, 255, 306`), as are the joint values
+`53, 104, 257, 1155` for `q = 1..4`. Cross-length cannot rescue the
 route (same-length obstruction; additionally the audited factor-`L`
 `lcm` obstruction, with `h_min` leaving `lcm(b h_min, m)` blind).
 Lemma W and O7 remain OPEN; no closure is claimed.
 
 **Epistemic class.** Theorem OBS and Lemma S: proved here (counting +
 de Bruijn cycle argument; thresholds by exact integer inequalities and
-the §2 ratio persistence). Named-rule instances, thresholds table,
+the §2 ratio persistence, with the joint persistence condition
+(iii_J) of §3). Named-rule instances, thresholds table,
 rank-bound spot check: verified finite. Independently audited with
 repairs R-A1–R-A5 ([lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md);
-repairs applied here). Not
+repairs applied here), re-audited (R-B1/R-B2) and second-re-audited
+(R-C1–R-C3, applied here). Not
 Lean. Not a general lower bound: data-adaptive selection, growing
 shape counts, and higher-order/span-`L` statistics are explicitly
 outside the defeated class.
@@ -456,7 +487,10 @@ defeat instances with exact noisy-marginal equality, [D] rank bound,
 `verify_506_lemmaw_shapes_audit.py` (11,433 exact checks) recomputes
 the thresholds under repaired condition (i), the rank bound by
 union-find, Eulerian singleton fibres, and the joint-law counterexample
-of §3.
+of §3. Second re-audit verifier
+`verify_506_lemmaw_shapes_reaudit2.py` (6,031 exact checks)
+recomputes the `L = 5` factored check, both threshold tables,
+failure at `L_0 - 1`, and the joint persistence condition (iii_J).
 
 **Failed approaches.**
 - A first finite search for a universal `g` (partner for *every* single

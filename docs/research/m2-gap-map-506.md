@@ -458,8 +458,8 @@ NODE: shared (P-sound) certificate self-check
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §5.2 Remark 3.3''
 STATUS: <<(P-sound) is open for every branch (§6)>>
-AUDIT: [lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md) §0. Verdicts
-AUDIT-STATUS: <<items 1, 2 and 4 **PASS with repairs**; item 3 **FAIL as written, repaired** (identical-law step false; factored function-identity repair applied)>>
+AUDIT: [lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md) §0. Verdicts
+AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (joint-profile form correct for the factored deterministic class as defined in note §0 - equal joint profiles on the union give equal acceptance; joint persistence condition (iii_J) made explicit, R-C2); item 3 **PASS with repairs** (thresholds 53/104/257/1155 recompute, failure at L0-1, persistence via (iii_J); middle-factor wording corrected, R-C1; no explicit q>=5 value); item 4 **PASS with repairs** (superseded markers and O7 AUDIT-STATUS added; Lemma W and O7 stay OPEN)>>
 ```
 
 ## 3. Open leaves
@@ -2181,6 +2181,25 @@ false in general, so the factored-check consequence is stated at the
 joint-profile thresholds `L_0^joint(q) = 53, 104, 257, 1155` for
 `q = 1..4` (note §3 correction R-B1). Nothing is upgraded: Lemma W and O7
 remain **OPEN**; E27 keeps its label.
+
+**Independent second re-audit (2026-12-15, `lemmawareaudit2`
+packet).**
+[lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md)
+§0. Verdicts (verifier
+`verify_506_lemmaw_shapes_reaudit2.py`, 6,031 exact checks, no
+shared code) re-audited the R-B1 joint-profile repair.
+AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs**
+(joint-profile form correct for the factored deterministic class as
+defined in note §0 - equal joint profiles on the union give equal
+acceptance; joint persistence condition (iii_J) made explicit,
+R-C2); item 3 **PASS with repairs** (thresholds 53/104/257/1155
+recompute, failure at L0-1, persistence via (iii_J); middle-factor
+wording corrected, R-C1; no explicit q>=5 value); item 4 **PASS
+with repairs** (superseded markers and O7 AUDIT-STATUS added; Lemma
+W and O7 stay OPEN)>>. This supersedes the factored-check sentence
+of the `lemmawa` paragraph above for the general factored class
+(joint thresholds; finiteness only for `q >= 5`). Nothing is
+upgraded: Lemma W and O7 remain **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
