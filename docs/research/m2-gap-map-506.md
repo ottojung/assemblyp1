@@ -2888,6 +2888,42 @@ of the `lemmawa` paragraph above for the general factored class
 (joint thresholds; finiteness only for `q >= 5`). Nothing is
 upgraded: Lemma W and O7 remain **OPEN**; E27 keeps its label.
 
+**Read-dependent shape selection attacked; counting obstruction does not
+extend statistically, `L <= 4` DNA separation proved (2026-12-15,
+`o7adapt` packet).** The note
+[lemmaw-adaptive-506.md](lemmaw-adaptive-506.md) (verifier
+`verify_506_lemmaw_adaptive.py`, 968,981 exact checks) formalises the
+two-batch adaptive `q`-shape class (batch 1 chooses shapes
+deterministically from `(g, R1)`, batch 2 is a factored test; `O(nL)`
+total, length-blind) and proves: (i) Theorem A — the all-moments
+adaptive selector (`q = 1`) identifies a coordinate with true noisy gap
+`>= gamma/2` whenever the full order-`<=4` family separates at scale
+`gamma` satisfying `3 n1 gamma^2/160 >= (ti+1) ln 2 + ln(2 N_tot)`
+(Bernstein, audited form), so the Theorem OBS union bound does not
+extend statistically to read-dependent rules (the pools `P_F` for
+different `F` need not share a partner, and a decode-style selector
+steers `F` using batch-1 information correlated with the truth); the
+selector costs `Theta(n1 L^3)` time and `Theta(L^3)` aggregate words
+(audited materialisation bound), so an `O(nL)` selector at general `L`
+remains open (no general lower bound; sketching not ruled out);
+(ii) Theorem B — at fixed `L in {2,3,4}`, for all DNA both-in-class
+pairs (same and cross length), uniformly in `B > L` and
+`0 < delta <= 1/8`, the two-batch adaptive check (`q = 1`, batch 1
+selects the largest-deviation full-window pattern among `4^L <= 256`,
+batch 2 tests it) is complete and sound at `n >= 10^30 N*` in
+worst-case `O(nL)`, via the DNA Theorem L4D (no both-in-class pair at
+`L <= 4` shares a normalised `D_L` law; from audited Theorem R), the
+integrality gap `>= 1/lcm(h,m) >= 1/(BU)`, the channel contraction
+`(14/15)^L/2^L`, and the imported `N* >= c_B B^4 t/L` (`c_B > 1/60000`);
+the cross-length factor `L <= 4` is absorbed into the fixed-length
+constant, while the general-`L` factor-`L` obstruction (audited
+lemmaw4 §4.4) is unchanged. Excluded, honestly: the `B = L` slice,
+candidates outside `C_506(L)` (profile-equal out-of-class candidates
+exist by Theorem E, verified finite at `L = 2`; they need a
+candidate-side gate), injectivity at general `L`, and any uniform-in-`L`
+constant. Lemma W remains **OPEN**; O7 remains **OPEN**; E27 keeps its
+label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
