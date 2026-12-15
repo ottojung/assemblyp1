@@ -10,13 +10,16 @@ printed diagnostics).  Blocks:
   B  the channel: K and its exact inverse M (diagonal 59/56, off-diagonal
      -1/56);
   C  the union-bound arithmetic of Lemma A:
-     G ti/(32 (9 beta_k + L + b_k/12)) >= k ln4 + u ln2 (with ln2 < 7/10,
-     ln4 < 7/5) for k = 1..9, u in {3,4,8,16,64} and L up to 1.6*10^6;
+     G ti/(32 (9 beta_k + L + b_k/12)) >= k ln4 + (u+1) ln2
+     = (2k+u+1) ln2 (with ln2 < 7/10) for k = 1..9, u in {3,4,8,16,64}
+     and L up to 1.6*10^6;
   D  the two-run pair: D_k(g_L) = 2 D_k(S_L) for every 1 <= k <= L-1 and the
      width-9 equality, and the width-L counts at A^L (6 versus 13);
   E  the width-L second moment: V = 3307/3136, U0 = 59/3136, the lower and
      upper bounds on Var(T), and the exact threshold L0(C);
-  F  h_min: the gcd of the width-9 spectrum entries of S_L (1) and g_L (2);
+  F  h_min: the lcm of the denominators of the width-9 normalized spectrum
+     (16 = L+6 for both S_L and g_L); the gcd of the entries (1 and 2) is
+     printed as a diagnostic and is not h_min;
   G  the gap lemma arithmetic: a nonzero (m a - h b)/(h m) has absolute value
      at least 1/lcm(h,m), exhaustively on a small grid.
 """
@@ -167,7 +170,8 @@ def block_c():
         for L in [2, 10, 100, 10 ** 3, 10 ** 4, 10 ** 5, 10 ** 6, 1600000]:
             lhs = F(G * ti) / (32 * (9 * beta + L + bk / 12))
             for u in [3, 4, 8, 16, 64]:
-                rhs = k * F(7, 5) + u * F(7, 10)   # k ln4 + u ln2 < k*7/5 + u*7/10
+                # k ln4 + (u+1) ln2 = (2k+u+1) ln2 < (2k+u+1) * 7/10
+                rhs = (2 * k + u + 1) * F(7, 10)
                 if lhs <= rhs:
                     good = fail("Lemma A union bound fails at k=%d u=%d L=%d" % (k, u, L))
                 else:
@@ -260,16 +264,24 @@ def block_f():
     L = 10
     S = "A" * (L + 5) + "C"
     g = "A" * (L + 12) + "C" + "A" * (L - 2) + "C"
-    for word, want in ((S, 1), (g, 2)):
+    gcds = []
+    for word in (S, g):
         vals = list(kmer_counts(word, 9).values())
         got = 0
         for v in vals:
             got = math.gcd(got, v)
-        if got != want:
-            good = fail("gcd mismatch for %r: %d != %d" % (word[:8], got, want))
+        gcds.append(got)
+        hm = 1
+        for v in vals:
+            d = F(v, len(word)).denominator
+            hm = hm * d // math.gcd(hm, d)
+        if hm != L + 6:
+            good = fail("h_min mismatch for %r: %d != %d" % (word[:8], hm, L + 6))
         else:
             count()
-    ok("block F: gcd of the width-9 spectrum is 1 for S_L and 2 for g_L")
+    ok("block F: h_min = L+6 = 16 for both S_L and g_L "
+       "(gcd of the width-9 spectrum is %d and %d, which is not h_min)"
+       % (gcds[0], gcds[1]))
     return good
 
 

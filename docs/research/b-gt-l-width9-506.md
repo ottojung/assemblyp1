@@ -226,7 +226,8 @@ Two remarks. First, the statement is about the **normalized** spectrum: the
 raw integer `D_w(S)` is not recovered by this estimator, because it does not
 know `h` (the width-`k` normalized spectrum determines only `D_w/h` and
 `h_min`; `h` itself is determined by the full read law on `C_506` by
-Theorem R of [psound-noncentral-506.md](psound-noncentral-506.md) §3, but
+Theorem R of [psound-noncentral-506.md](psound-noncentral-506.md) §3
+(modulo the audited unique-mer import `(LA-L)`), but
 not by width-`k` marginals — see the scoped statement in §5 of the map
 note). Second, the variance bound `beta_k/(L-k+1)` is uniform in `h`;
 this is the technical content that makes the whole note work at `B > L`,
@@ -405,7 +406,8 @@ needs only `G U^4 ti <= nL` and `U >= h`. (Corollary B) The exact rationals
 exactly, so `h = b h_min`. (Theorem C) The width-`k` certificate `Psi_k`
 accepts any-length candidates `L <= m <= U`, is `O(nL)` on every input, and
 exactly decides `p_k(g) = p_k(S)` versus `p_k(g) != p_k(S)` at
-`C_0 N*(B,L,2^-u)`, `C_0 = (4/3)G/c_B`. What remains is Lemma W, which is
+`C_0 N*(B,L,2^-u)`, `C_0 = (4/3)G/c_B`, in Theorem C's stated range
+`u <= 64`, `L <= 1.6 x 10^6`. What remains is Lemma W, which is
 exactly the width-`L` decision: span `<= L-1` marginals are blind on the
 audited in-class pair `S_L`, `g_L` (Propositions D-E), so `span L` is needed,
 and the deconvolved width-`L` variance carries the factor `alpha^{2L}`.
@@ -429,8 +431,8 @@ constants, the gap-lemma arithmetic, the two-run pair's width equality).
 **Failed approaches.**
 - Recovering the raw integer `D_w(S)` from the width-`k` normalized
   spectrum: this estimator recovers only `D_w/h` and `h_min` (`h` is
-  determined by the full read law on `C_506`, Theorem R, but not by
-  width-`k` marginals).
+  determined by the full read law on `C_506`, Theorem R modulo `(LA-L)`,
+  but not by width-`k` marginals).
 - Rounding `h p_hat` to integers: `h` is not known; `U` does not identify it
   (`h_min` is the exact amount of length information).
 - Concluding `g in [S]` from `p_9(g) = p_9(S)`: refuted by the in-class pair
