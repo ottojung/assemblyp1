@@ -177,12 +177,12 @@ that `L0(K) = 16*(127+j)`.
 **Repair R2 (applied: gate direction).** Definition P quantifies
 `(P-complete)` over `n >= N_q`; an obstruction at `n0` therefore refutes
 gates `N_q <= n0`, not gates `N_q >= n0`. The note's "no `FV` decoder with
-gate of the form `n >= K L (u+2)`" is not what the proof gives, and it is
-not true for very large gates: for every fixed `L` and `K` large enough the
-bound `(K/32)Ghat(m)` exceeds `7/8` (located reads abound), and a
-located-vote decoder can succeed. The exact-gate statement and the
-threshold are unaffected; the note now says `N_q <= K L(u+2)` (and
-`N_q <= 32L(u+2)` in Theorem OBS).
+gate of the form `n >= K L (u+2)`" is not what the proof gives: the displayed
+bound `(K'/32) Ghat(m)` grows linearly in the gate multiple `K'`, so at a
+gate much larger than `L(u+2)` it exceeds `7/8` and proves nothing (a
+located-vote decoder has many located reads there). The exact-gate statement
+and the threshold `L0(K)` are unaffected; the note now says
+`N_q <= K L(u+2)` (and `N_q <= 32L(u+2)` in Theorem OBS).
 
 *Repair R3 (applied, wording).* "Definition 2.2" -> "Definition 2.3" and
 "ratio bound `9/10` per block" -> "per block count `m`".

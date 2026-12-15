@@ -54,10 +54,10 @@ located decoder succeed there, or an exact obstruction for
 vote-based located decoders on a named class. This note proves the
 obstruction half, for the family `S_U^(L)`. Note that `S_U^(L)` is
 not in `H^(16)` (`A^16` occurs `L-48` times, so it is not in
-`H_SING16 = SING cap H^(16)`); it lies in the second-stage open
-region `U cap (H^(16))^c cap E_16^c`, which is the `R > 1/4` part of
-`U \ E_16` named in the packet. The first-stage sub-piece
-`U cap H_SING16 cap E_16^c` is the `ANCHOR` theorem's home and is
+`H_SING16 = SING cap H^(16)`); it lies in the second-stage region
+`U cap (H^(16))^c cap E_16^c`, where the `R > 1/4` part of `U \ E_16`
+named in the packet (the classes `S_U`, `S_U'`) lives. The first-stage
+sub-piece `U cap H_SING16 cap E_16^c` is the `ANCHOR` theorem's home and is
 not the class here.
 
 * **Theorem OBS (Section 4).** Let `S_U^(L)` be `T` at `0`, `C` at
