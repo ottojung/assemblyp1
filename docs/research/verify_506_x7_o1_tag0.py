@@ -113,6 +113,8 @@ check('A9 search-ratio endpoint: 400^2 <= 2^29 * 400^3', 400 ** 2 <= 2 ** 29 * 4
 # N_set^2 = (401^2)^2 >= 560 * Var * L / C'.  It fails by a huge factor.
 var_full = L * L * ALPHA ** (2 * L) + Fraction(1, 4)
 n_set = P * P
+check('A10b at L=400 every triple threshold is < 1: 560*v3max*400 < C\'',
+      560 * v3max * 400 < CPRIME)
 check('A10 full-window generic guard fails on audit family: '
       '560*Var_full*400/C\' > (401^2)^2',
       560 * var_full * L / CPRIME > n_set ** 2)
