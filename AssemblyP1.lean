@@ -24,6 +24,7 @@ import AssemblyP1.Noisy5BLGuardRandomRepair
 import AssemblyP1.Noisy5BLGuardPsi
 import AssemblyP1.Noisy5BLGuardConc
 import AssemblyP1.Noisy5BLGuardLag
+import AssemblyP1.Noisy5BLGuardQ2
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1825,3 +1826,11 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardLag.BNDconj_tail_rotate
 #print axioms AssemblyP1.Noisy5BLGuardLag.otherConj_accept_large_rotate
 #print axioms AssemblyP1.Noisy5BLGuardLag.PsiUc_accept_large_rotate
+#print axioms AssemblyP1.Noisy5BLGuardQ2.expect_sum
+#print axioms AssemblyP1.Noisy5BLGuardQ2.expect_Zstar
+#print axioms AssemblyP1.Noisy5BLGuardQ2.ind
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta_mul
+#print axioms AssemblyP1.Noisy5BLGuardQ2.pow_four_le_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ2.sum_eta_pow_four_le
