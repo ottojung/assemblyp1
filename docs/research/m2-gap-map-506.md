@@ -1422,6 +1422,20 @@ for `L >= 1677`. The `S451` memberships PASS with a decimal repair
 (`0.054680`, not `0.054671`), and the imports are at audited scopes.
 **O4 stays OPEN.**
 
+**Repair (2026-12-15, shiftmassfix packet; unaudited).**
+[x10-shiftmass-repair-506.md](x10-shiftmass-repair-506.md) records the
+repair of Theorem S in [x10-shiftmass-506.md](x10-shiftmass-506.md)
+(exact verifier `verify_506_x10_shiftmass_repair.py`). The statement is
+unchanged (same `H_SM`, same `N_q = 32L(u+2)`, same failure bound
+`2^-u`, `(P-complete)` on `H_SM` only); the proof is repaired by a
+sharper second moment for a word position count in terms of its least
+partial period, per-class least-period bounds, the `(S3)` cap combined
+with the explicit `B_m(L)` bounds in a cap/finite split uniform in
+`L >= 400`, and an unconditional oracle-localisation form of the margin
+step. `S451` membership is rechecked under the unchanged definition.
+The `R > 1/4` part of `U \ E_16`, the `U \ SING` parts, `B > L` and full
+slice `(P-sound)` remain open, so **O4 stays OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

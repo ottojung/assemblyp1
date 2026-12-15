@@ -7,7 +7,17 @@ subclass `H_SM` of `U cap SING cap E_16^c` with `R(S) <= 1/4`, and an explicit
 `R > 1/4` part of `U \ E_16`, the non-`SING` parts and `B > L` stay open. No
 general lower bound is claimed, no milestone completion is claimed, and it is
 not Lean-checked.** Session 50, 2026-12-15, branch
-`research/506-s50-shiftmass-20261215`, based on `origin/optimal-noisy`.
+`research/506-s50-shiftmassfix-20261215`, based on
+`origin/research/506-s50-shiftmassaudit-20261215` (tip `38c5b932`) with
+`origin/optimal-noisy` merged in. This is the repaired version: the
+definition of `H_SM`, the value `N_q = 32L(u+2)`, the constant
+`C_0 = 4.4 x 10^9` and the failure bound `2^-u` of Theorem S are unchanged;
+what changed is the proof of the `E3` concentration step (sharper second
+moment, Section 4.2) and the unconditional form of the margin step
+(Section 4.4), answering the FAIL verdict of
+[x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md) Section 4.3.
+See [x10-shiftmass-repair-506.md](x10-shiftmass-repair-506.md) for the
+item-by-item repair record.
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue
@@ -21,11 +31,16 @@ output). This packet works in the `X10'` slice `B = L` (`h = L`), `L >= 400`,
 exactly `eps = 1/20`. No other noise rate is considered. No merged note is
 edited except the gap-map progress entry of Section 9.
 
-Companion exact verifier:
-[verify_506_x10_shiftmass.py](verify_506_x10_shiftmass.py) (standard library
-and `fractions.Fraction` only; exact integer/`Fraction` arithmetic; rational
-series bounds for `ln 2`; no randomness; no floating point in any decision;
-66 recorded checks plus note-text checks).
+Companion exact verifier (repair):
+[verify_506_x10_shiftmass_repair.py](verify_506_x10_shiftmass_repair.py)
+(standard library and `fractions.Fraction` only; exact integer/`Fraction`
+arithmetic; rational series bounds with explicit remainders for every log
+comparison; no randomness; no floating point in any decision). It supersedes
+[verify_506_x10_shiftmass.py](verify_506_x10_shiftmass.py) for the
+concentration claims of Theorem S (whose three defects are recorded in
+[x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md) Section 7); the
+witness checks of Section 5 are redone by the repair verifier from the
+literal word.
 
 Labels: **proved here** (argument from the literal read law and the labelled
 audited imports), **imported audited** (proved in a named merged note with an
@@ -96,7 +111,9 @@ independent substitutions given `x`).
 | (I-ANCHOR-M) | `|mhat_a - m_a| < 1/2` for all `a` w.p. `>= 1 - 2^{-(u+1)}`, `n >= 4L(u+2)` | [x10-anchor-506.md](x10-anchor-506.md) Lemma 3.4 | imported audited |
 | (I-PLOC) | `p_loc = 2019089894973348173767/2621440000000000000000 = 0.770221...`, `P(some W_j clean) = p_loc` for `L >= 17` | [x10-anchor-506.md](x10-anchor-506.md) Lemma 3.5 + audit R-A11 | imported audited |
 | (I-AO-SPAN) | hit spans: a located read agrees with `S` on `[-max J, 15-min J]` | [x10-anchor-off-506.md](x10-anchor-off-506.md) Lemma 2.4 + audit | imported audited |
-| (I-AO-LOC) | `E[M] <= n(1-p_loc)` for the mislocated located reads | [x10-anchor-off-506.md](x10-anchor-off-506.md) Lemma 3.3 + audit | imported audited |
+| (I-AO-SPUR) | expected number of spurious hits of one read is exactly `R(S)`; a hit with underlying window `!= W_j` is misaligned | [x10-anchor-off-506.md](x10-anchor-off-506.md) Lemma 3.2 + audit | imported audited |
+| (I-AO-LOC) | `E[M] <= n(1-p_loc)` for the mislocated (“oracle-located”, Lemma 2.4) reads | [x10-anchor-off-506.md](x10-anchor-off-506.md) Lemma 3.3 + audit; the oracle form is re-proved in Lemma 2.4 below | imported audited |
+| (I-BERN) | one-sided Bernstein: for iid `X_t` with mean `mu`, variance `sigma^2` and `X_t - mu <= b`, `P[sum (X_t-mu) >= n delta] <= exp(-n delta^2 / (2(sigma^2 + b delta/3)))` for `delta > 0` | standard Bernstein inequality, in the form used in [x10-anchor-su-506.md](x10-anchor-su-506.md) Theorem 2.1 + audit | imported audited (form) |
 | (I-CHAIN) | chain rigidity: on `E1 cap E2`, chain pass forces `Ahat = {W_j}` | [x10-anchor-off-506.md](x10-anchor-off-506.md) Theorem 1 + audit | imported audited |
 
 No unaudited statement is used as a premise. The evidence of the `R > 1/4`
@@ -145,39 +162,55 @@ inside the span the vote is correct, and outside the span the vote is the
 The first sentence is Lemma 2.4 of [x10-anchor-off-506.md](x10-anchor-off-506.md)
 (audited); the vote reading is the convention of its Section 3.
 
-**Lemma 2.4 (vote margin with `R`; proved here).** *Assume `Ahat = {W_j}`. Fix
-a counter `r`, let `G` (resp. `V`) be the number of located reads voting
-`S[p+r]` (resp. something else), let `C` be the number located at shift `0`
-and `M_d` the number located at shift `d != 0`. Then*
+**Lemma 2.4 (unconditional oracle vote margin with `R`; proved here).**
+*Localise reads with the true anchor set `{W_j}` (the oracle localisation,
+independent of the reads): a read is oracle-located if it has a hit and
+every hit has the same origin `t+j`. Fix a counter `r`, let `G°` (resp.
+`V°`) be the number of oracle-located reads voting `S[p+r]` (resp.
+something else), let `C°` be the number oracle-located at shift `0` and
+`M°_d` the number oracle-located at shift `d != 0`. Then, unconditionally
+(no assumption on `Ahat`)*
 
 ```
-E[V]      <= sum_{d in bad(r)} E[M_d] + n/20,
-E[G]      >= E[C] - n/20,
-E[C]      >= n(p_loc - R),
-E[G]-E[V] >= n(2 p_loc - 1 - R - 1/10) = n(R_0 - R),
-R_0       = 2 p_loc - 11/10 = 577297894973348173767/1310720000000000000000
-          = 0.440443...
+E[V°]      <= E[M°] + n/20,
+E[G°]      >= E[C°] - n/20,
+E[C°]      >= n(p_loc - R),
+E[M°]      <= n(1 - p_loc),
+E[G°]-E[V°] >= n(2 p_loc - 1 - R - 1/10) = n(R_0 - R),
+R_0        = 2 p_loc - 11/10 = 577297894973348173767/1310720000000000000000
+           = 0.440443...
 ```
 
-*where `bad(r) = {d != 0 : S[p-d+r] != S[p+r]}`.*
+*where `M° = sum_{d != 0} M°_d`. On the event `Ahat = {W_j}` the decoder's
+located reads and votes coincide with the oracle ones, so the same
+displays hold for them there; the unconditional form is what Section 4.4
+uses.*
 
-*Proof.* For a located read at `d`, the vote at `r` is `Y[i+r]`, the corrupted
-copy of `S[p-d+r]` (Lemma 2.3: the read position `i+r` corresponds to truth
-position `p-d+r`). It is wrong only if it is corrupted (probability `1/20`
-over the read and the channel) or `d in bad(r)`; hence
-`E[V] <= sum_bad E[M_d] + n/20`. A read counted in `C` votes correctly unless
-position `r` is corrupted, so `E[G] >= E[C] - n/20`. A read with a clean hit
-and no spurious hit is located at `0`; `P(clean hit) = p_loc` (I-PLOC) and
-`P(spurious hit) <= R` (Lemma 2.1 and the spurious-hit identity of
-[x10-anchor-off-506.md](x10-anchor-off-506.md) Lemma 3.2), so
-`E[C] >= n(p_loc - R)`. Finally `sum_bad E[M_d] <= E[M] <= n(1-p_loc)`
-(I-AO-LOC), and the three displays give
-`E[G]-E[V] >= n[(p_loc - R) - (1 - p_loc) - 1/10] = n(2 p_loc - 1 - R - 1/10)`.
+*Proof.* Each read is handled with the true hits `W_j`, so no property of
+`Ahat` is used. For a read with start `x`, call its read position
+`(p+r-x) mod L` the `p+r`-position (it carries truth position `p+r`);
+it is corrupted with probability `1/20` for every `x`, so the expected
+number of reads corrupted at their `p+r`-position is exactly `n/20`.
+An oracle-located read at `d = 0` votes `Y[i+r]` at that position, so it
+votes wrongly only if that position is corrupted; every other wrong
+vote comes from a mislocated read (`d != 0`), at most `M°` of them.
+Hence `V° <= M° + #{corrupted at the p+r-position}` pointwise, and
+`E[V°] <= E[M°] + n/20`; likewise `E[G°] >= E[C°] - n/20`, since a `C°`
+read votes correctly unless its `p+r`-position is corrupted (the
+FKG-free bound; no conditioning on the located set). A read with a
+clean hit and no spurious hit is oracle-located at `0`;
+`P(clean hit) = p_loc` (I-PLOC) and `P(spurious hit) <= R` (I-AO-SPUR,
+Markov), so `E[C°] >= n(p_loc - R)`. An oracle-located read at
+`d != 0` has no clean hit: a clean hit would be a hit at origin
+`i0 = p-x`, while location at `d != 0` puts every hit at origin
+`i0-d != i0` (Lemma 2.3). Hence `E[M°] <= n(1-p_loc)` (the content of
+I-AO-LOC, for oracle localisation). The three displays give
+`E[G°]-E[V°] >= n[(p_loc - R) - (1 - p_loc) - 1/10] = n(2 p_loc - 1 - R - 1/10)`.
 `[]`
 
-The cruder alternative `sum_bad E[M_d] <= nR` (Lemma 2.2) gives
-`n(p_loc - 1/10 - 2R)`; at `R = 1/4` the displayed bound `R_0 - 1/4 =
-0.190443...` is the better of the two and the one used.
+Using `E[M°] <= nR` (Lemma 2.2) instead of `E[M°] <= n(1-p_loc)` would
+give the weaker `n(p_loc - 1/10 - 2R)`; at `R = 1/4` the displayed bound
+`R_0 - 1/4 = 0.190443...` is the better of the two and the one used.
 
 ## 3. The subclass `H_SM` and the decoder `ANCHOR-SM`
 
@@ -237,13 +270,17 @@ from `g`'s anchor set equals `g`), all in `O(nL)`.
 probability at least `1 - 2^-u`, in worst-case `O(nL)` word-RAM work.
 Moreover `N_q <= C_0 N*(L,L,2^-u)` with `C_0 = 4.4 x 10^9`.*
 
-*Audit (2026-12-15): the `m = 1` concentration step of the proof is open, so
-the first sentence is not established as stated; the `N_q` comparison is
-exact. See [x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md).*
-
-*Proof.* Fix `S in H_SM`, `n >= N_q`, `u >= 3`, and write `n = 32 L (u+2)` for
-the estimates (larger `n` only improves every concentration). Let `c = c*`.
-The failure probability is the sum of the five terms below.
+*Proof (repaired 2026-12-15; see the repair record
+[x10-shiftmass-repair-506.md](x10-shiftmass-repair-506.md)).* Fix
+`S in H_SM`, `n >= N_q`, `u >= 3`, and write `nu = n/(32L) >= u+2` for the
+estimates (every exponent below is proportional to `n` with the stated
+`nu`, and the `E1` import applies at every `n >= 4L(u+2)`, so larger `n`
+only improves each term). Let `c = c*`. Define the unconditional events
+`E1`, `E2`, `E3` below and the oracle events `E4°`, `E5°` of (4.3)-(4.4)
+(oracle localisation with the true `{W_j}`). On `E1 cap E2 cap E3` the
+decoder's anchor set is `{W_j}`, so its located reads, located count and
+votes coincide with the oracle ones. The failure probability is at most
+the sum of the five complementary probabilities below.
 
 **(4.1) Multiplicity event `E1`.** By (I-ANCHOR-M), with probability at least
 `1 - 2^{-(u+1)}`, `|mhat_a - m_a| < 1/2` for all letters; then step 1 selects
@@ -254,90 +291,219 @@ The failure probability is the sum of the five terms below.
 `Bin(n, q16)` variable, so the Bernoulli Chernoff applies (the reduction of
 [x10-anchor-off-506.md](x10-anchor-off-506.md) audit R-AO5):
 `P[count(W_j) < n/4] <= exp(-n D(1/4||43/100))` and
-`D(1/4||43/100) >= 7/100` (exact rational bound). At `n = 32L(u+2)`,
-`7n/100 >= (u+7) ln 2`, so the union over the 16 windows is at most
-`2^{-(u+3)}`.
+`D(1/4||43/100) >= 7/100` (exact rational bound, verifier [C]). Since
+`n >= 32L(u+2) >= 12800(u+2)`, `7n/100 >= 896(u+2) >= (7/10)(u+7) >=
+(u+7) ln 2` (value at `u = 3` and slope, both exact; verifier [C]), so the
+union over the 16 windows is at most `2^{-(u+3)}`.
 
-For a 16-mer `w` containing `c` with `w not in {W_j}` let `m` be the number of
-occurrences of `c` in `w`. Split the windows `e` of `S` (each once):
+For a competing word `w` (containing `c`, `w not in {W_j}`) let `m` be the
+number of occurrences of `c` in `w` and `Q` their positions. Write
+`q = 19/20`, `p = 1/60`. Split the windows `e` of `S` (each start once):
 
-* the 16 windows containing `c` are exactly the `W_j` and they are pairwise
-  distinct ([x10-anchor-off-506.md](x10-anchor-off-506.md) Lemma 2.3);
-  `d(W_j,w) >= m - [j in Q]` and
-  `>= 1` where `Q` is the set of `c`-positions of `w` (Lemma 3.2(a) of
-  [x10-anchor-506.md](x10-anchor-506.md));
-* a window `e` not containing `c` has `K(e,w) <= (19/20)^{16-m}(1/60)^m`
-  (at the `m` positions of `c` in `w` the letter of `e` is not `c`).
+* the 16 windows containing `c` are exactly the `W_j`, once each (unique
+  `c*`); `d(W_j,w) >= m - [j in Q]` (differ at every offset of `Q` except
+  possibly `j`), and `d(W_j,w) >= 1`;
+* a window `e` not containing `c` has `d(e,w) >= m` (at the `m` positions
+  of `c` in `w` the letter of `e` is not `c`), so
+  `K(e,w) <= q^{16-m} p^m`.
 
-Hence, for `m >= 2`,
-
-```
-mean_S(w) <= B_m := m q^(17-m) 60^{-(m-1)} + (16-m) q^(16-m) 60^{-m}
-                   + (L-16) q^(16-m) 60^{-m} + q^(17-m) 60^{-(m-1)},
-```
-
-and at `L = 400` `max_{m>=2} B_m = B_2 = 0.0770... < 1/4` (exact check).
-`B_2 = B_2(L)` is increasing in `L` and `B_2(L) > 1/4` for `L >= 1677`, so
-this is not uniform in `L` (audit repair, 2026-12-15).
-For `m = 1`, `(S3)` gives `mean_S(w) <= 3/16`.
-
-Now `count(w)` is a sum over reads of a position count `X` with
-`E X = mean_S(w)`, range `X <= L/h(w)` and `Var X <= E[X^2] <= (L/h(w)) E X`,
-where `h(w)` is the least partial period of `w` (`h = 16` if none): two
-occurrences at cyclic distance `d < h` would force the partial period `d`
-(Definition 2.0 of [x10-anchor-su-506.md](x10-anchor-su-506.md)), so the starts
-are `h`-separated on the cycle of length `L`. A word with `m` occurrences of
-`c` and partial period `h` satisfies `m >= floor(15/h)` (the `c`-class modulo
-`h` inside `[0,15]` has at least `floor(15/h)` elements). With
-`Var X <= (L/h) E X` and `E X <= B_m`, Bernstein at threshold `1/4` gives
+Hence for `m >= 2` (where `m-1 >= 1`),
 
 ```
-P[count(w) >= n/4] <= exp(-n (1/4 - B_m)^2 / (2 M (B_m + (1/4 - B_m)/3))),
-M = L/h.
+mean_S(w) <= B_m(L) := (m+1) q^{17-m} p^{m-1} + (L-m) q^{16-m} p^m,
 ```
 
-*Audit repair (2026-12-15).* The previously displayed denominator
-`2(B_m + (L/h)(1/4 - B_m)/3)` is missing the factor `M = L/h` on `B_m` and
-does not follow from the stated variance bound `Var X <= (L/h) E X`. With the
-justified form above, `m >= 2` still passes at `L = 400, u = 3`, but the
-displayed exponent falls below `(u+3) ln 2 + ln(16(4^15 - 3^15))` at
-`L = 1517`. For `m = 1` (a word with a single `c` has
-`h > max(o,15-o) >= 15/2`, so `h >= 8`; use `3/16` and `L/8`, with the union
-over the `16 * 3^15` single-`c` words) the justified exponent at
-`L = 400, u = 3` is exactly `12 < 23.4106...`, so the `m = 1` case is **not
-established**. See [x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md).
+the displayed sum in the pre-repair note. `B_m(L)` grows linearly in `L`
+(e.g. `B_2(L) > 1/4` for `L >= 1677`), so it is **not** used beyond
+`3/16`: condition `(S3)` gives `mean_S(w) <= 3/16` for every competing
+`w`, hence with
 
-A union over the at most `16 * 4^15` words would give
-`P[E3^c] <= 2^{-(u+3)}`, where
-`E3 = {count(w) < n/4 for every c-word w not in {W_j}}`; the preceding repair
-leaves that step open for `m = 1` and not uniform in `L` for `m >= 2`.
+```
+B_eff(m,L) := 3/16                       (m = 1),
+B_eff(m,L) := min(B_m(L), 3/16)          (m >= 2),
+```
 
-On `E1 cap E2 cap E3` we have `Ahat = {W_j}` by (I-CHAIN), and the chain
-check passes.
+every competing word of class `m` has `mu := mean_S(w) <= B_eff(m,L)`.
 
-**(4.3) Located count `E4`.** A read with a clean hit and no spurious hit is
-located at `0`, so `P[located] >= p_loc - R >= 0.7702 - 0.25 > 1/2`; in fact
-`P[located] >= p_loc - R >= 0.52`. By the binomial tail (Pinsker,
+**Lemma 4.2a (sharper second moment; proved here).** *Let `L >= 32` and
+`w` a 16-mer, `h = h(w)` its least partial period: the least `h in [1,15]` with
+`w[s] = w[s+h]` for all `s <= 15-h`, and `h = 16` if there is none. Let
+`Y` be one read, `X = #{q in Z_L : Y[q..q+15] = w}` (cyclic positions in
+the read), `mu = E X = mean_S(w)`. Then `X <= L/h` and*
+
+```
+E[X^2] <= (33 - 2h) mu + mu^2,   Var X <= (33 - 2h) mu.
+```
+
+*Here `h` is a property of `w` alone (not of `S` or `L`).*
+
+*Proof.* Condition on the read start `x in Z_L`. Given `x`, the read
+letters are independent; write `I_q = 1[Y[q..q+15]=w]` and
+`f_x(q) = P[I_q | x] = prod_s K(S[x+q+s], w[s])`. As `q` runs over `Z_L`,
+`x+q` runs over `Z_L`, so `E[X|x] = sum_q f_x(q) = mean_S(w) = mu`,
+independent of `x`. Two occurrences at forward cyclic distance
+`d in [1,15]` force the partial period `d`: at the overlapping read
+positions `q+s` (`s = d..15`) the two windows read `w[s]` and `w[s-d]`,
+so `w[s] = w[s-d]` for all `s >= d`. Hence, given any `x`, the joint
+probability of two occurrences at forward distance `d < h` (or backward
+distance `< h`, symmetrically) is `0`. Now
+
+```
+E[X^2|x] = sum_q f_x(q) + sum_{q != q'} P[I_q I_{q'} | x].
+```
+
+Split the ordered pairs `q != q'`: if the two length-16 arcs on `Z_L`
+(read positions, modulo `L`) are disjoint (cyclic distance in
+`[16, L-16]`), the events are independent given `x` and the term is
+`f_x(q) f_x(q')`; their sum is at most `(sum_q f_x(q))^2 = mu^2`. If the
+arcs intersect, the term is at most `f_x(q)`, and it is `0` unless the
+forward distance lies in `[h,15]` or the backward distance in `[h,15]`
+(at most `2(16-h)` partners per `q`, and `0` if `h = 16`). The
+intersecting sum is therefore at most `2(16-h) mu`. With the diagonal
+this gives `E[X^2|x] <= (33 - 2h) mu + mu^2`, and
+`Var X = E[Var(X|x)] + Var(E[X|x]) <= (33 - 2h) mu` since `E[X|x] = mu`
+is constant. Finally the occurrence starts in cyclic order have
+consecutive gaps summing to `L`, each gap `>= h` (a gap `< h` is `<= 15`
+and would force that partial period), so `Xh <= L`. `[]`
+
+**Lemma 4.2b (least period per class; proved here, table exact).** *If
+`w` has least partial period `h <= 15` and exactly `m` occurrences of a
+letter `c`, then `m` is a sum of whole chain lengths
+`ell_r(h) = #{s in [0,15] : s = r mod h}` (`r = 0..h-1`). Consequently
+`h >= h_min(m)` with*
+
+```
+m:       1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16
+h_min(m):9  6  5  4  3  3  5  2  5  3  3  4  5  6  9  1
+```
+
+*(and trivially if `h = 16`).*
+
+*Proof.* Period `h` makes `w` constant on each class `r mod h`; a class
+containing `c` is entirely `c`, so `m` is a subset sum of the chain
+lengths. For every `m` and every `h < h_min(m)` in the table `m` is not
+such a subset sum (finite exact check over the 15 chain-length lists;
+verifier [B]). `[]`
+
+Now apply (I-BERN) to `count(w) = sum_t X_t` (`n` iid copies). Put
+`C_m = 33 - 2 h_min(m)`, `t_B = 1/4 - B_eff(m,L) >= 1/16`,
+`delta = 1/4 - mu >= t_B`. By Lemma 4.2a and `h >= h_min(m)`,
+`Var X <= C_m mu <= C_m B_eff`, and `X - mu <= L/h <= L/h_min(m)`. The
+function `delta |-> delta^2/(sigma^2 + b delta/3)` is increasing in
+`delta > 0` (derivative `delta(2 sigma^2 + b delta/3)/(sigma^2 + b
+delta/3)^2 >= 0`) and decreasing in `sigma^2` and in `b`; replacing
+`(delta, sigma^2, b)` by the larger/smaller bounds (`t_B`, `C_m B_eff`,
+`L/h_min(m)`) therefore gives, with `nu = n/(32L)`,
+
+```
+P[count(w) >= n/4] <= exp(-nu K_{m,L}),
+K_{m,L} := 32L t_B^2 / (2 (C_m B_eff + (L/h_min(m)) t_B/3))
+        = 16L t_B^2 / (C_m B_eff + (L/h_min(m)) t_B/3).
+```
+
+(The case `mu = 0` is trivial: `X = 0` a.s.) This is the repaired
+Bernstein step: the variance bound is Lemma 4.2a's `(33-2h) mu`, not
+`(L/h) mu`, and the factor `M = L/h_min(m)` appears only on the
+`t_B/3` term, as Bernstein requires.
+
+**Uniform exponent (proved here modulo the finite table).** Let
+`N_m = C(16,m) 3^{16-m}` (an upper bound on the number of competing
+words of class `m`). We show
+
+```
+(u+2) K_{m,L} >= (u+7) ln 2 + ln N_m   for all L >= 400, u >= 3, m.
+```
+
+For fixed `m, L`, `K_{m,L}` as a function of `B = 1/4 - t` is increasing
+in `t`: with `D(t) = C_m/4 + t(L/(3 h_min(m)) - C_m)`, the derivative of
+`t^2/D(t)` is `t(C_m/2 + t(L/(3h_min(m)) - C_m))/D(t)^2 >=
+t(C_m/4)/D(t)^2 > 0` for `t in (0,1/4]`. Since `B_eff <= 3/16`,
+`K_{m,L} >= Kcap_m(L) := L/(3 C_m + L/(3 h_min(m)))`, the value at
+`B = 3/16`; `1/Kcap_m(L) = 3C_m/L + 1/(3 h_min(m))` is decreasing in
+`L`, so `Kcap_m` is increasing with limit `3 h_min(m)`. Let `L1(m)` be
+given by the table
+
+```
+m:       1   2   3   4    5    6    7   8    9   10  11  12   13  14  15  16
+L1(m): 400 489 601 768 1135 1085 555 2730 487 730 627 412 400 400 400 400
+```
+
+namely the least integer `>= 400` satisfying the two displayed
+inequalities below with the verifier's rational upper bounds in place
+of `ln 2` and `ln N_m`: `Kcap_m(L1(m)) >= ln 2` and
+`5 Kcap_m(L1(m)) >= 10 ln 2 + ln N_m`. Existence (for the true logs) is
+from `15 h_min(m) > 10 ln 2 + ln N_m` for every `m` (tightest at
+`m = 8`: `30 > 25.18...`), and the verifier checks
+`15 h_min(m) >= 10 ln2^+ + ln^+ N_m` with those upper bounds, hence
+strictly above the true target; it also recomputes each `L1(m)` by
+search with the upper bounds and confirms the table. The inequalities
+at the table values therefore hold for the true logs a fortiori
+(verifier [B]). For `L >= L1(m)`, `(u+2)K - (u+7) ln 2 - ln N_m`
+is affine in `u` with slope `K - ln 2 >= 0` and nonnegative value at
+`u = 3`, hence nonnegative for all `u >= 3`. For the remaining integers
+`400 <= L < L1(m)` (only `m = 2..12`), the verifier evaluates
+`K_{m,L}` exactly (with `B_eff(m,L)`) and confirms
+`K_{m,L} >= ln 2` and `5 K_{m,L} >= 10 ln 2 + ln N_m` at every such
+`L`, again with rational log upper bounds; the same affine argument
+closes those `L`. Since `nu >= u+2`, `nu K_{m,L}` satisfies the same
+bound. A union bound over the class gives
+`P[count(w) >= n/4 for some competing w of class m] <= N_m
+exp(-nu K_{m,L}) <= 2^{-(u+7)}`, and summing over `m = 1..16`,
+
+```
+P[E3^c] <= 16 * 2^{-(u+7)} = 2^{-(u+3)},
+E3 = {count(w) < n/4 for every competing c-word w not in {W_j}}.
+```
+
+On `E1 cap E2 cap E3`: `E2` puts every `W_j` in `Ahat` (16 distinct
+words, one per `c`-offset) and `E3` excludes every other `c`-word, so
+`Ahat = {W_j}` (I-CHAIN) and the chain check passes.
+
+**(4.3) Oracle located count `E4°`.** A read with a clean hit and no
+spurious hit is oracle-located at `0`, so unconditionally
+`P[oracle-located] >= p_loc - R >= 0.7702 - 0.25 > 1/2`; in fact
+`P[oracle-located] >= p_loc - R >= 0.52` (Lemma 2.4's proof, per read).
+The oracle-located count is `Bin(n, p°)` with `p° >= 0.52`; by the
+binomial tail (`D(1/2||p)` is increasing in `p >= 1/2`, and Pinsker gives
 `D(1/2||0.52) >= 2(0.02)^2 = 1/1250`),
-`P[fewer than n/2 located] <= exp(-n/1250) <= 2^{-(u+3)}`.
+`P[E4°^c] = P[fewer than n/2 oracle-located] <= exp(-n/1250)`. Since
+`n >= 12800(u+2)`, `n/1250 >= (256/25)(u+2) >= (7/10)(u+3) >= (u+3) ln 2`
+(value at `u = 3` and slope, verifier [C]), so `P[E4°^c] <= 2^{-(u+3)}`.
 
-**(4.4) Margin test `E5`.** On `H_SM`, Lemma 2.4 gives
-`E[G_r - V_r] >= n(R_0 - 1/4) = 0.190443... n` for every `r`. The variables
-`G_r - V_r` are sums over the `n` reads of independent `[-1,1]` per-read
-terms (each read contributes `1`, `-1` or `0`); no conditioning on the
-located set is needed for independence. (Audit note: Lemma 2.4 is proved on
-the chain-passing event, so this display still needs an unconditional
-expectation bound; the independence itself is immediate.) Hoeffding gives
-`P[G_r - V_r < n/100] <= exp(-n (0.190443 - 0.01)^2/2) <= 2^{-(u+4)}/L`
-(exact boundary check at `L = 400`, `u = 3`). Union over `r`:
-`P[E5^c] <= 2^{-(u+4)}`.
+**(4.4) Oracle margin test `E5°` (unconditional).** Lemma 2.4 is proved
+for the oracle localisation, unconditionally: for every counter `r`,
+`E[G°_r - V°_r] >= n(R_0 - 1/4) > (19/100) n` on `H_SM`. Each
+`G°_r - V°_r` is a sum over the `n` reads of independent per-read terms
+in `[-1,1]` (`+1` correct oracle vote, `-1` wrong oracle vote, `0`
+unlocated) — functions of the independent reads, so Hoeffding applies
+unconditionally, with no conditioning on the located set and no
+chain-passing assumption. Hoeffding at threshold `n/100` gives
 
-**(4.5) Output.** On `E1 cap E2 cap E3 cap E4 cap E5`, `Ahat = {W_j}`, the
-chain passed, at least `n/2` reads are located, and `G_r - V_r >= n/100 > 0`
-at every counter, so the majority word is `g = S[p+.]` (the rotation of `S`
-with `c` at position 0) and the certificate conditions of step 5 hold: `g`
-has the unique letter `c` at `0`, its 16 anchor windows are `W_j = Ahat`, and
-the majority recomputed from them is `g`. The failure probability is at most
+```
+P[G°_r - V°_r < n/100] <= exp(-n (19/100 - 1/100)^2 / 2)
+                       = exp(-(324/625) L nu),   nu = n/(32L) >= u+2.
+```
+
+The exponent `(324/625)L(u+2)` exceeds `(u+4) ln 2 + ln L` for all
+`L >= 400`, `u >= 3`: as a function of `L` its excess over
+`(u+4) ln 2 + ln L` has derivative `(324/625)(u+2) - 1/L > 0`, and at
+`L = 400` it is affine in `u` with slope `400*324/625 - ln 2 > 0`, so
+the minimum is at `L = 400, u = 3`, where the inequality holds by a wide
+exact margin (verifier [C], rational log upper bounds). Union over
+`r in Z_L`: `P[E5°^c] <= 2^{-(u+4)}`, where
+`E5° = {G°_r - V°_r >= n/100 for every r}`. On `E1 cap E2 cap E3` the
+decoder's votes equal the oracle votes, so `E5°` is exactly the margin
+condition the decoder tests there.
+
+**(4.5) Output.** On `E1 cap E2 cap E3 cap E4° cap E5°`, `Ahat = {W_j}`,
+the chain passed, at least `n/2` reads are (oracle-, hence
+decoder-) located, and `G_r - V_r = G°_r - V°_r >= n/100 > 0` at every
+counter, so the majority word is `g = S[p+.]` (the rotation of `S` with
+`c` at position 0) and the certificate conditions of step 5 hold: `g`
+has the unique letter `c` at `0`, its 16 anchor windows are
+`W_j = Ahat`, and the majority recomputed from them is `g`. The failure
+probability is at most the sum of the five complementary probabilities
+(`E1` by (I-ANCHOR-M); `E2`, `E3`, `E4°`, `E5°` above):
 
 ```
 2^{-(u+1)} + 3 * 2^{-(u+3)} + 2^{-(u+4)}
@@ -352,9 +518,13 @@ the majority recomputed from them is `g`. The failure probability is at most
 
 **Remark 4.7 (what is exact and what is loose).** `R_0`, `p_loc`, `q16` and
 `N_q` are exact; `C_0` is the rounded comparison constant of (4.6). The
-exponent estimates are verified exactly at the boundary `L = 400, u = 3` and
-extended by explicit monotonicity; the verifier checks every one of them.
-No step uses `E_16`; the class `H_SM` is simply declared inside `E_16^c`.
+`E3` exponent is proved uniformly in `L` by the cap/finite split of
+Section 4.2 (analytic monotonicity plus exact evaluation on the bounded
+ranges `400 <= L < L1(m) <= 2730`); the other exponents are reduced to
+explicit boundary/slope checks. No step uses `E_16`; the class `H_SM` is
+simply declared inside `E_16^c`. The repaired statement is neither weaker
+nor stronger than the pre-repair statement: `H_SM`, `N_q`, `C_0` and the
+failure bound are identical; only the proof changed.
 
 ## 5. An explicit witness outside `H^(16)` at `L = 451`
 
@@ -379,7 +549,9 @@ CAA
 `sup_{c-words w not in W(S)} mean_S(w) <= 15181127029874798299/983040000000000000000
 + 451 (19/20)^14 (1/60)^2 = 0.015443... + 0.061094... = 0.076537... <= 3/16`.*
 
-*Proof (each item an exact computation of the verifier, block [C]).*
+*Proof (each item an exact computation of the repair verifier, block
+[E]; the definition of `H_SM` is unchanged by the repair, and `S451` is
+rechecked under it).*
 
 1. `L = 451`, DNA letters, counts as displayed, primitive (451 = 11 * 41;
    no period 1, 11, 41), `SING` with the unique singleton `T`, so
@@ -401,7 +573,7 @@ CAA
    16 are single cycles, so the BEST count is 16 and `Phi_16 = 16/8 = 2`.
    Hence `S451 not in E_16`.
 6. `R(S451)` is the displayed fraction `<= 1/4`; the identity
-   `R = sum_{d != 0} r_d` is checked for it (block [D]).
+   `R = sum_{d != 0} r_d` is checked for it (block [E]).
 7. `(S3)`: for any 16-mer `w` containing `c*`, `mean_S(w)` is at most the
    exact sum over windows at Hamming distance 0 or 1, plus the tail
    `451 (19/20)^14 (1/60)^2`; the maximum at distance `<= 1` over
@@ -451,59 +623,85 @@ of its pieces and proves no closure.
 
 ## 7. Finite verifier
 
-`python3 docs/research/verify_506_x10_shiftmass.py` (standard library and
-`fractions.Fraction`; exact integer/`Fraction` arithmetic; rational series
-bounds for `ln 2`; no randomness; no floating point in any decision; 66
-recorded checks plus note-text checks):
+`python3 docs/research/verify_506_x10_shiftmass_repair.py` (standard library
+and `fractions.Fraction`; exact integer/`Fraction` arithmetic; rational
+series bounds with explicit remainders for every log comparison; no
+randomness; no floating point in any decision; 181 recorded checks):
 
-* [A] `K M = I`; `q16` exact and `> 43/100`; `p_loc` by the exact
-  nearest-corruption sum (equals the recorded fraction and `>= 3/4`); the
-  margin at `R = 1/4` (`249617894973348173767/1310720000000000000000`) and the
-  threshold `R_0` (`577297894973348173767/1310720000000000000000`); rational
+* [A] `q16` exact and `> 43/100`; `p_loc` by the exact inclusion-exclusion
+  sum over the 16 anchor windows (equals the recorded fraction and
+  `>= 3/4`); `R_0` and the margin at `R = 1/4`
+  (`249617894973348173767/1310720000000000000000 > 19/100`); rational
   `ln 2` bounds `2/3 < ln 2 < 7/10`.
-* [B] every concentration inequality of Theorem S at `L = 400`, `u = 3`,
-  `n = 64000`: E2, the `m = 1` and `m >= 2` extra-word exponents, the located
-  tail, the margin test and the failure budget `(15/16) 2^-u <= 2^-u`, plus
-  the `N_q` comparison `32(u+2) <= 44(u+ln L)`.
-* [C] the witness `S451`: length, letters, counts, primitivity, `SING`,
-  `c* = T` at `p = 287`, `k* = 19`, the `H^(16..19)` pattern, `R1mult`
-  failure, exact `A_dag` weights (155 unique 9-mers, minimum
-  `51023908327/933120000000`), `Phi_16 = 2` (7 branch vertices, 128 systems,
-  16 single cycles, `prod mult! = 8`), `R(S451)` exact, the `(S3)` bound, and
-  the vacuity of `H_ACAG^bal`/`NP1-home`.
-* [D] `R = sum_{d != 0} r_d` and `R = sum_j mean(W_j) - 16 q16` on `S451`,
-  with every `r_d >= 0`.
-* [E] the span identity exhaustively over all `2^17` reads of `S = A^16 C`
-  (alphabet `{A,C}`): every located read agrees with `S` on its hit span.
-* [F] note-text checks.
+* [B] the uniform `E3` exponent: the `h_min(m)` table from exact
+  chain-length subset sums; for each `m` the limit check
+  `15 h_min(m) >= 10 ln2 + ln N_m`, the threshold `L1(m)` (least
+  `>= 400` with the capped exponent sufficient, values as in Section
+  4.2), the identity `Kcap = kappa(3/16)`, and the exact exponent
+  `K_{m,L}` at every integer `L` in `[400, L1(m))` (all comparisons
+  against rational log upper bounds).
+* [C] the other boundaries: `D(1/4||43/100) >= 7/100` and the `E2`
+  coefficient check; `D(1/2||13/25) >= 1/1250` and the `E4°` coefficient
+  check; the `E5°` boundary at `L = 400, u = 3`, `L`-derivative and
+  `u`-slope checks; the failure budget `(15/16) 2^-u <= 2^-u`; the `N_q`
+  comparison (`160 <= 484/3` and slope).
+* [D] finite toy instances (evidence for the displayed instances): the
+  literal DNA vote chain (`P[located at d] <= r_d`, `E[C]`, `E[M]`, the
+  FKG-free margin chain), the corrected hit-span toy on `A^16 C` over
+  `{A,C}` exhaustively, and the sharper second-moment bound
+  `E[X^2] <= (2(k-h)+1)mu + mu^2` with `X <= L/h` on binary toys at
+  `k = 4`, by exact enumeration.
+* [E] the witness `S451` rechecked from the literal word: length,
+  letters, counts, primitivity, `SING`, `c* = T` at `p = 287`,
+  `k* = 19`, the `H^(16..19)` pattern, `R1mult` failure, exact `A_dag`
+  weights (155 unique 9-mers, minimum `51023908327/933120000000 =
+  0.054680...`), `Phi_16 = 2` (BEST plus Matrix-Tree determinant:
+  `t_w = 16`, `prod (outdeg-1)! = 1`, `prod mult! = 8`), `R(S451)`
+  exact, `R = sum_{d != 0} r_d` with every `r_d >= 0`, and the `(S3)`
+  bound `0.076537... <= 3/16`.
+* [F] note-text, repair-record and gap-map status checks (including the
+  `L1(m)` table values and the absence of the pre-repair open-step
+  wording).
 
 ## 8. Honesty
 
 **Proved here (from the literal read law and the labelled audited imports):**
-Lemmas 2.1, 2.2, 2.4 and Theorem S.
+Lemmas 2.1, 2.2, 2.4 (unconditional oracle form), 4.2a (sharper second
+moment), 4.2b (least-period table) and Theorem S. The uniform-exponent
+step of Theorem S combines proved monotonicity with the exact finite
+evaluations of verifier block [B] over the bounded ranges
+`400 <= L < L1(m)`; those evaluations are part of the proof, not
+sampling evidence.
 
 **Imported audited:** the statements of the Section 1 table at their scopes
-(`ANCHOR` and its definition, `p_loc`, `E[M] <= n(1-p_loc)`, the hit-span
-lemma, chain rigidity, the multiplicity estimate, the class definitions and
-the yardstick). The displayed `R(S_U) = 241.503...` is the exact value of the
-anchor-off verifier (exact finite arithmetic); it is not re-derived here.
+(`ANCHOR` and its definition, `p_loc`, the oracle mislocated bound, the
+spurious-hit identity, the hit-span lemma, chain rigidity, the
+multiplicity estimate, the class definitions, the yardstick, and the
+Bernstein form (I-BERN)). The displayed `R(S_U) = 241.503...` is the exact
+value of the anchor-off verifier (exact finite arithmetic); it is not
+re-derived here.
 
 **Verified finite (exact, bounded; evidence only for the displayed
-instances):** the witness `S451` and its memberships, `Phi_16 = 2`, the exact
-`A_dag` minimum, the exact `R` and `(S3)` values; the toy span check.
+instances):** the toy instances of verifier block [D] (vote chain, hit
+span, second moment on binary toys). The `S451` memberships are exact
+finite computations used as a theorem hypothesis instance (Theorem W),
+not merely evidence.
 
 **Open:** any bound on `R` below `1/4` uniformly on `U \ E_16`; any decoder
 for the `R > 1/4` part or for `U \ SING`; an impossibility for vote-based
 decoders (part (b) of the packet) -- not attempted; the full `(P-sound)` at
 the slice; `B > L`; the selector composition.
 
-**Not Lean-checked, not independently audited, no milestone completion, no
-general lower bound.**
+**Not Lean-checked. The repair itself has not been independently audited
+(the pre-repair note was audited in
+[x10-shiftmass-audit-506.md](x10-shiftmass-audit-506.md)); no milestone
+completion, no general lower bound.**
 
 ## 9. Gap-map update
 
-*Gap-map update made by this packet:* one progress paragraph under O4 in
-[m2-gap-map-506.md](m2-gap-map-506.md). The O4 label is unchanged (OPEN).
+*Gap-map update made by this packet:* one repair progress paragraph under
+O4 in [m2-gap-map-506.md](m2-gap-map-506.md), after the audit paragraph.
+The O4 label is unchanged (OPEN).
 
 ## Ledger
 
@@ -514,27 +712,44 @@ general lower bound.**
   `ANCHOR`-type decoder with exact constants, or (b) explicit truths with
   exact `R` above the threshold and a failure proof for every vote-based
   located decoder.
-- **Result.** Partial, exact, option (a). Proved: `R = sum_{d != 0} r_d` and
-  the located-shift bound; Theorem S, a located `ANCHOR` that is
-  `(P-complete)` on `H_SM` (not promise-certified: `(P-sound)` is not proved)
-  on `H_SM = {S in U cap SING cap E_16^c : R(S) <= 1/4, mean_S(w) <= 3/16 for
-  every competing c-word}` with `N_q = 32L(u+2) <= 4.4 x 10^9 N*`, claimed
-  failure `2^-u` (the `m = 1` step is open; audit), worst-case `O(nL)`,
-  certificate `g`. Nonempty at `L = 451` with
-  `k* = 19` (`S451`, `Phi_16 = 2`, `R = 0.026337...`), i.e. outside
-  `H_SING16`. Not proved: any bound on the `R > 1/4` part (`S_U`,
-  `R = 241.503...`), the `U \ SING` parts, `B > L`, or any impossibility for
-  vote-based decoders (option (b)).
+- **Result.** Partial, exact, option (a), repaired. Proved: `R = sum_{d != 0} r_d`
+  and the located-shift bound; Theorem S, a located `ANCHOR` that is
+  `(P-complete)` on `H_SM` (not a promise-certified branch: `(P-sound)` for
+  every truth is not proved) on
+  `H_SM = {S in U cap SING cap E_16^c : R(S) <= 1/4, mean_S(w) <= 3/16 for
+  every competing c-word}` with `N_q = 32L(u+2) <= 4.4 x 10^9 N*`, proved
+  failure `<= 2^-u` for every `L >= 400`, `u >= 3` (sharper second moment
+  Lemma 4.2a, per-class least-period Lemma 4.2b, cap/finite uniform
+  exponent, unconditional oracle margin Lemma 2.4), worst-case `O(nL)`,
+  certificate `g`. The statement is unchanged from the pre-repair note (same
+  `H_SM`, `N_q`, `C_0`, failure bound); the repair is in the proof only.
+  Nonempty at `L = 451` with `k* = 19` (`S451`, `Phi_16 = 2`,
+  `R = 0.026337...`), i.e. outside `H_SING16`; membership rechecked under
+  the unchanged definition. Not proved: any bound on the `R > 1/4` part
+  (`S_U`, `R = 241.503...`), the `U \ SING` parts, `B > L`, full
+  `(P-sound)`, or any impossibility for vote-based decoders (option (b)).
+  O4 stays **OPEN**.
 - **Epistemic class.** Analytical research note with exact finite
-  verification: a partial positive theorem on an explicitly defined subclass,
-  modulo audited imports; not Lean-checked, not independently audited, no
-  milestone completion, no general lower bound.
+  verification (including exact finite evaluations inside the uniform
+  exponent proof over bounded `L` ranges): a partial positive theorem on an
+  explicitly defined subclass, modulo audited imports; not Lean-checked, the
+  repair not yet independently audited, no milestone completion, no general
+  lower bound.
 - **Assumptions.** Exactly `eps = 1/20`; the #506 scope lock; slice `B = L`;
   `L >= 400`; `u >= 3`; Definition P/V; the imports of Section 1 at their
   scopes.
-- **Evidence.** Sections 2--5; `verify_506_x10_shiftmass.py` (66 exact checks
-  plus note-text checks).
-- **Failed approaches.** Trying to certify `R <= 1/4` from the read counts of
+- **Evidence.** Sections 2--5; `verify_506_x10_shiftmass_repair.py` (exact
+  checks in blocks [A]--[F], including every integer `L` in the bounded
+  ranges `[400, L1(m))` for the `E3` exponent).
+- **Failed approaches.** The pre-repair Bernstein step: with only
+  `Var X <= (L/h) E X` the `m = 1` exponent at `L = 400, u = 3` is exactly
+  `12`, below its target, and the displayed (factor-`M`-dropping) formula
+  fails at `L = 1517` (audit Section 4.3; no counterexample to Theorem S was
+  claimed or found). The capped bound `B <= 3/16` alone is also insufficient
+  at `L = 400` for most `m >= 2`; the repair therefore uses `B_m(L)` only on
+  the finite ranges where it is below the cap and the capped exponent
+  beyond `L1(m)`. Raising `N_q` or weakening `(S3)` was not needed: the
+  statement is unchanged. Trying to certify `R <= 1/4` from the read counts of
   the anchor windows alone: the per-window fluctuation at `n = 4L(u+2)` is of
   the same order as the excess `mean(W_j) - q16` (up to `0.027` on the A-rich
   witnesses), so a count test at threshold `q16 + delta` either fails to pass
@@ -545,12 +760,15 @@ general lower bound.**
   16-mer without keeping the `A_dag` exclusion (a first substitution-created
   repeat at `L = 435` fell into `A_dag`, `W_min = 0.0406... < 1/20`; scratch
   computation, not in the verifier).
-- **Recommended next packet.** The `R > 1/4` part of `U \ E_16` (`S_U`,
-  `S_U'`, `A^{L-1}C`-type truths): a proof that every vote-based located
-  decoder fails, or a sharper bound exploiting the joint law of the hit
-  interval and the shift (the `1/57`-per-mismatch factor inside the span); the
-  `U \ SING` parts; an independent audit of Theorem S and of the `S451`
-  memberships; the `R <= 1/4` count test at a larger sample size.
-- **Branch and commit.** `research/506-s50-shiftmass-20261215`, based on
-  `origin/optimal-noisy`; signed commits per `AGENTS.md`, pushed to `origin`
-  by the ssh URL.
+- **Recommended next packet.** An independent audit of this repair (in
+  particular Lemma 4.2a, Lemma 4.2b, the cap/finite uniform exponent and
+  the unconditional oracle margin) and of the `S451` memberships; then the
+  `R > 1/4` part of `U \ E_16` (`S_U`, `S_U'`, `A^{L-1}C`-type truths): a
+  proof that every vote-based located decoder fails, or a sharper bound
+  exploiting the joint law of the hit interval and the shift (the
+  `1/57`-per-mismatch factor inside the span); the `U \ SING` parts; the
+  `R <= 1/4` count test at a larger sample size.
+- **Branch and commit.** `research/506-s50-shiftmassfix-20261215`, based on
+  `origin/research/506-s50-shiftmassaudit-20261215` with
+  `origin/optimal-noisy` merged in; signed commits per `AGENTS.md`, pushed
+  to `origin` by the ssh URL.
