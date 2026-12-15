@@ -438,6 +438,12 @@ check("Lambda_u" in NOTE and "estimate" in NOTE,
       "note: Lambda_u and the estimate label are present")
 check("not directly comparable" in NOTE,
       "note: the m-full-read comparison is scoped")
+check("101 exact checks" in NOTE and "96 exact checks" not in NOTE,
+      "note: the ledger check count is the repaired 101")
+check("not proved in this note" in NOTE,
+      "note: the sup-norm ball radius is labelled not proved")
+check("first connector letter" in NOTE,
+      "note: the repaired common-window sentence is present")
 
 start = GAP.index("### O2.")
 end = GAP.index("### O3.")
