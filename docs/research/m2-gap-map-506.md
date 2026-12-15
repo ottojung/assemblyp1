@@ -1247,7 +1247,7 @@ obstruction (proved from the audited B-L-FAIL): Theorem B-L-GATE, in the
 `B = L` (the explicit pair is accepted with probability `>= 997/1000` at the
 gate), and the threshold is exact (`Bcap <= L/16` iff `G <= 1/1024` at
 `n = G L^3 u`); Corollary B-L-CQ, a promise-certified branch of this family
-needs `c_q >= L^2/(1024*15000*(1+ln L/u))`, so no fixed `c_q` or `C_0`
+needs `c_q >= L^2/(1024*15000*(1+ln L/u))`, so no fixed `c_q`
 works. Audited subpart coverage (imported): on `H_SING16 = SING ∩ H^(16)`
 the `ANCHOR` branch is `(P-complete)` at `B = L` with `N_q <= 6*10^8 N*`
 and slice `(P-sound)` on `H^(16)` ([x10-anchor-506.md](x10-anchor-506.md),
