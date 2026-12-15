@@ -800,7 +800,7 @@ an `O(L)` `BLOCK-SUM` for any fixed `b` would be a linear-time
 convolution algorithm, which is not known. The note also proves
 restricted-model lemmas (any class-sum-query certificate needs
 `Omega(M)` queries, so `O(1)` chosen classes cannot locate the spike;
-`q` interval measurements have at most `2q+1` atoms, so
+`q` non-adaptive interval measurements have at most `2q+1` atoms, so
 `q >= (M-1)/2`), and records that no avoidance of `BLOCK-SUM` on
 `R1 (3C)` is proved: `CHI_u` supplies `(P-sound)` but not the `argmax`
 for `(P-complete)`, and an `O(nL)` randomized sketch with proved
