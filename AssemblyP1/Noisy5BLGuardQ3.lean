@@ -810,6 +810,331 @@ theorem sum_MW_sq_le {L : ℕ} (W : DNARead L) :
       551 * (L : ℝ) ^ 2 / 90000 := by ring
   linarith
 
+/-! ## The window variance identity and the bound `Var(Z*) <= L^2/2` -/
+
+theorem avgP_chanLaws_eq {L : ℕ} (W : DNARead L) (f : DNARead L → ℝ) :
+    avgP (fun i => baseChannel (1 / 20) (W i)) f = avgP (chanLaws W) f := rfl
+
+theorem windowMean_eq_avgP {L : ℕ} (S : DNAGenome) (f : DNARead L → ℝ) (t : Fin S.len) :
+    windowMean S f t = avgP (chanLaws (S.window L t)) f := by
+  unfold windowMean avgP chanLaws
+  simp only [readChannel]
+
+/-- The channel mean count at one window. -/
+theorem sum_baseChannel_eq_window {L : ℕ} (W : DNARead L) (a : DNA) :
+    (∑ i : Fin L, baseChannel (1 / 20) (W i) a) =
+      (L : ℝ) / 60 + lam5 * (readCount W a : ℝ) := by
+  have hpt : ∀ i : Fin L, baseChannel (1 / 20) (W i) a =
+      1 / 60 + lam5 * (if W i = a then (1 : ℝ) else 0) := by
+    intro i
+    by_cases h : W i = a
+    · have hca : baseChannel (1 / 20) (W i) a = 19 / 20 := by
+        rw [h]
+        exact baseChannel_self _
+      rw [hca, ite_eq_left h]
+      norm_num [lam5]
+    · rw [baseChannel_ne (Ne.symm h), ite_eq_right h]
+      norm_num
+  rw [Finset.sum_congr rfl (fun i _ => hpt i), Finset.sum_add_distrib,
+    ← Finset.mul_sum, ← readCount_cast, Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  ring
+
+/-- At `h = L` every window has the same channel letter means `mLetter`. -/
+theorem sum_q_eq_mLetter {L : ℕ} (S : DNAGenome) (hSL : S.len = L) (t : Fin S.len) (a : DNA) :
+    (∑ i : Fin L, baseChannel (1 / 20) (S.window L t i) a) = mLetter S L a := by
+  rw [sum_baseChannel_eq_window]
+  have hrc : readCount (S.window L t) a = genomeCount S a := by
+    rw [← hSL]
+    exact readCount_window_full S t a
+  rw [hrc]
+  have hL0 : (L : ℝ) ≠ 0 := by
+    rw [← hSL]
+    exact_mod_cast (Nat.ne_of_gt S.len_pos)
+  unfold mLetter genomeFreq
+  rw [hSL]
+  field_simp
+
+/-- At `h = L`, `Z*` of one read is the sum of squared centred sums. -/
+theorem Zstar_eq_sum_etaCoord {L : ℕ} (S : DNAGenome) (hSL : S.len = L) (t : Fin S.len)
+    (y : DNARead L) :
+    Zstar S y = ∑ a : DNA, (∑ i : Fin L, etaCoord (S.window L t) i a (y i)) ^ 2 := by
+  unfold Zstar
+  apply Finset.sum_congr rfl
+  intro a _
+  congr 1
+  rw [readCount_cast, ← sum_q_eq_mLetter S hSL t a, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rfl
+
+/-- The window mean of `Z*` at `h = L` is `29L/300`. -/
+theorem windowMean_Zstar {L : ℕ} (S : DNAGenome) (hSL : S.len = L) (t : Fin S.len) :
+    windowMean S (Zstar (L := L) S) t = 29 * (L : ℝ) / 300 := by
+  rw [windowMean_eq_avgP]
+  have hfun : (Zstar (L := L) S) =
+      (fun y => ∑ a : DNA, (∑ i : Fin L, etaCoord (S.window L t) i a (y i)) ^ 2) :=
+    funext fun y => Zstar_eq_sum_etaCoord S hSL t y
+  rw [hfun, avgP_sum _ (fun i => chanLaws_isPmf _ i)]
+  have hterm : ∀ a : DNA, avgP (chanLaws (S.window L t))
+        (fun y => (∑ i : Fin L, etaCoord (S.window L t) i a (y i)) ^ 2) =
+      sigmaW (S.window L t) a := by
+    intro a
+    rw [avgP_sq_sum _ (fun i => chanLaws_isPmf _ i) _ (fun i => sum_etaCoord _ i a)]
+    unfold sigmaW
+    apply Finset.sum_congr rfl
+    intro i _
+    simp only [chanLaws]
+    exact sum_etaCoord_sq _ i a
+  rw [Finset.sum_congr rfl (fun a _ => hterm a)]
+  exact sigmaW_sum _
+
+/-- The one-position covariance `M_i(a,b) = E[eta_{ia} eta_{ib}]`. -/
+def Mi {L : ℕ} (W : DNARead L) (i : Fin L) (a b : DNA) : ℝ :=
+  ∑ x : DNA, chanLaws W i x * (etaCoord W i a x * etaCoord W i b x)
+
+theorem sum_Mi {L : ℕ} (W : DNARead L) (a b : DNA) :
+    (∑ i : Fin L, Mi W i a b) = MW W a b := by
+  classical
+  by_cases hab : a = b
+  · subst hab
+    have hMW : MW W a a = sigmaW W a := ite_eq_left rfl
+    rw [hMW]
+    unfold Mi sigmaW
+    apply Finset.sum_congr rfl
+    intro i _
+    simp only [chanLaws]
+    simp_rw [← pow_two]
+    exact sum_etaCoord_sq W i a
+  · have hMW : MW W a b = -mW W a b := ite_eq_right hab
+    rw [hMW]
+    unfold Mi mW
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    simp only [chanLaws]
+    exact sum_etaCoord_mul W i hab
+
+/-- The pairing lemma specialized to `etaCoord`. -/
+theorem pairing_eta {L : ℕ} (W : DNARead L) (a b : DNA) :
+    avgP (chanLaws W) (fun y => (∑ i : Fin L, etaCoord W i a (y i)) ^ 2 *
+        (∑ i : Fin L, etaCoord W i b (y i)) ^ 2) =
+      (∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+          ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) +
+      (sigmaW W a * sigmaW W b -
+        ∑ i : Fin L, (baseChannel (1 / 20) (W i) a *
+            (1 - baseChannel (1 / 20) (W i) a)) *
+          (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b))) +
+      2 * ((MW W a b) ^ 2 - ∑ i : Fin L, (Mi W i a b) ^ 2) := by
+  have h : avgP (chanLaws W) (fun y => (∑ i : Fin L, etaCoord W i a (y i)) ^ 2 *
+        (∑ i : Fin L, etaCoord W i b (y i)) ^ 2) =
+      (∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+          ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) +
+      ((∑ i : Fin L, ∑ x : DNA, chanLaws W i x * (etaCoord W i a x) ^ 2) *
+        (∑ i : Fin L, ∑ x : DNA, chanLaws W i x * (etaCoord W i b x) ^ 2) -
+        ∑ i : Fin L, (∑ x : DNA, chanLaws W i x * (etaCoord W i a x) ^ 2) *
+          (∑ x : DNA, chanLaws W i x * (etaCoord W i b x) ^ 2)) +
+      2 * ((∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+            (etaCoord W i a x * etaCoord W i b x)) ^ 2 -
+        ∑ i : Fin L, (∑ x : DNA, chanLaws W i x *
+            (etaCoord W i a x * etaCoord W i b x)) ^ 2) :=
+    avgP_pairing L (chanLaws W) (fun i => chanLaws_isPmf W i)
+      (fun i x => etaCoord W i a x) (fun i x => etaCoord W i b x)
+      (fun i => sum_etaCoord W i a) (fun i => sum_etaCoord W i b)
+  rw [h]
+  have hv : ∀ (i : Fin L) (c : DNA), (∑ x : DNA, chanLaws W i x *
+        (etaCoord W i c x) ^ 2) =
+      baseChannel (1 / 20) (W i) c * (1 - baseChannel (1 / 20) (W i) c) := by
+    intro i c
+    simp only [chanLaws]
+    exact sum_etaCoord_sq W i c
+  have hMi : ∀ i : Fin L, (∑ x : DNA, chanLaws W i x *
+        (etaCoord W i a x * etaCoord W i b x)) = Mi W i a b := fun _ => rfl
+  simp_rw [hv, hMi]
+  rw [show (∑ i : Fin L, baseChannel (1 / 20) (W i) a *
+        (1 - baseChannel (1 / 20) (W i) a)) = sigmaW W a from rfl,
+    show (∑ i : Fin L, baseChannel (1 / 20) (W i) b *
+        (1 - baseChannel (1 / 20) (W i) b)) = sigmaW W b from rfl,
+    ← sum_Mi W a b]
+
+theorem avgP_Zw_sq {L : ℕ} (W : DNARead L) :
+    avgP (chanLaws W) (fun y => (∑ a : DNA, (∑ i : Fin L, etaCoord W i a (y i)) ^ 2) ^ 2) =
+      (L : ℝ) * (931 / 5625 + (29 / 300 : ℝ) ^ 2) +
+        ((29 * (L : ℝ) / 300) ^ 2 - (L : ℝ) * (29 / 300 : ℝ) ^ 2) +
+        2 * ((∑ a : DNA, ∑ b : DNA, (MW W a b) ^ 2) -
+          ∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, (Mi W i a b) ^ 2) := by
+  classical
+  have hT1 : (∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+        ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) =
+      (L : ℝ) * (931 / 5625 + (29 / 300 : ℝ) ^ 2) := by
+    have hswap1 : (∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+          ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) =
+        ∑ i : Fin L, ∑ a : DNA, ∑ b : DNA, ∑ x : DNA, chanLaws W i x *
+          ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2) := by
+      calc (∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+              ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2))
+          = ∑ a : DNA, ∑ i : Fin L, ∑ b : DNA, ∑ x : DNA, chanLaws W i x *
+              ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2) := by
+            apply Finset.sum_congr rfl
+            intro a _
+            exact Finset.sum_comm
+        _ = ∑ i : Fin L, ∑ a : DNA, ∑ b : DNA, ∑ x : DNA, chanLaws W i x *
+              ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2) := Finset.sum_comm
+    rw [hswap1]
+    have hterm : ∀ i : Fin L, (∑ a : DNA, ∑ b : DNA, ∑ x : DNA, chanLaws W i x *
+          ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) =
+        931 / 5625 + (29 / 300 : ℝ) ^ 2 := fun i => sum_ab_etaCoord W i
+    rw [Finset.sum_congr rfl (fun i _ => hterm i), Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
+  have hT2a : (∑ a : DNA, ∑ b : DNA, sigmaW W a * sigmaW W b) =
+      (29 * (L : ℝ) / 300) ^ 2 := by
+    rw [← Finset.sum_mul_sum, sigmaW_sum, pow_two]
+  have hT2b : (∑ a : DNA, ∑ b : DNA, ∑ i : Fin L,
+        (baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)) *
+        (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b))) =
+      (L : ℝ) * (29 / 300 : ℝ) ^ 2 := by
+    have hswap2 : (∑ a : DNA, ∑ b : DNA, ∑ i : Fin L,
+          (baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)) *
+          (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b))) =
+        ∑ i : Fin L, ∑ a : DNA, ∑ b : DNA,
+          (baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)) *
+          (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b)) := by
+      calc (∑ a : DNA, ∑ b : DNA, ∑ i : Fin L,
+              (baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)) *
+              (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b)))
+          = ∑ a : DNA, ∑ i : Fin L, ∑ b : DNA,
+              (baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)) *
+              (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b)) := by
+            apply Finset.sum_congr rfl
+            intro a _
+            exact Finset.sum_comm
+        _ = ∑ i : Fin L, ∑ a : DNA, ∑ b : DNA,
+              (baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)) *
+              (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b)) :=
+            Finset.sum_comm
+    rw [hswap2]
+    have hterm : ∀ i : Fin L, (∑ a : DNA, ∑ b : DNA,
+          (baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)) *
+          (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b))) =
+        (29 / 300 : ℝ) ^ 2 := by
+      intro i
+      rw [← Finset.sum_mul_sum, sum_baseChannel_mul_one_sub, pow_two]
+    rw [Finset.sum_congr rfl (fun i _ => hterm i), Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul]
+  have hT2 : (∑ a : DNA, ∑ b : DNA, (sigmaW W a * sigmaW W b -
+        ∑ i : Fin L, (baseChannel (1 / 20) (W i) a *
+            (1 - baseChannel (1 / 20) (W i) a)) *
+          (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b)))) =
+      (29 * (L : ℝ) / 300) ^ 2 - (L : ℝ) * (29 / 300 : ℝ) ^ 2 := by
+    simp_rw [Finset.sum_sub_distrib]
+    rw [hT2a, hT2b]
+  have hT3 : (∑ a : DNA, ∑ b : DNA, 2 * ((MW W a b) ^ 2 -
+        ∑ i : Fin L, (Mi W i a b) ^ 2)) =
+      2 * ((∑ a : DNA, ∑ b : DNA, (MW W a b) ^ 2) -
+        ∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, (Mi W i a b) ^ 2) := by
+    simp_rw [← Finset.mul_sum, Finset.sum_sub_distrib]
+  have hfun : (fun y : DNARead L => (∑ a : DNA, (∑ i : Fin L, etaCoord W i a (y i)) ^ 2) ^ 2) =
+      (fun y => ∑ a : DNA, ∑ b : DNA,
+        (∑ i : Fin L, etaCoord W i a (y i)) ^ 2 *
+          (∑ i : Fin L, etaCoord W i b (y i)) ^ 2) := by
+    funext y
+    rw [sq, Finset.sum_mul_sum]
+  calc avgP (chanLaws W) (fun y => (∑ a : DNA, (∑ i : Fin L, etaCoord W i a (y i)) ^ 2) ^ 2)
+      = ∑ a : DNA, ∑ b : DNA, avgP (chanLaws W)
+          (fun y => (∑ i : Fin L, etaCoord W i a (y i)) ^ 2 *
+            (∑ i : Fin L, etaCoord W i b (y i)) ^ 2) := by
+        rw [hfun, avgP_sum _ (fun i => chanLaws_isPmf W i)]
+        apply Finset.sum_congr rfl
+        intro a _
+        exact avgP_sum _ (fun i => chanLaws_isPmf W i) _ _
+    _ = ∑ a : DNA, ∑ b : DNA, ((∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+            ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) +
+          (sigmaW W a * sigmaW W b -
+            ∑ i : Fin L, (baseChannel (1 / 20) (W i) a *
+                (1 - baseChannel (1 / 20) (W i) a)) *
+              (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b))) +
+          2 * ((MW W a b) ^ 2 - ∑ i : Fin L, (Mi W i a b) ^ 2)) := by
+        apply Finset.sum_congr rfl
+        intro a _
+        apply Finset.sum_congr rfl
+        intro b _
+        exact pairing_eta W a b
+    _ = (∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, ∑ x : DNA, chanLaws W i x *
+            ((etaCoord W i a x) ^ 2 * (etaCoord W i b x) ^ 2)) +
+          (∑ a : DNA, ∑ b : DNA, (sigmaW W a * sigmaW W b -
+            ∑ i : Fin L, (baseChannel (1 / 20) (W i) a *
+                (1 - baseChannel (1 / 20) (W i) a)) *
+              (baseChannel (1 / 20) (W i) b * (1 - baseChannel (1 / 20) (W i) b)))) +
+          (∑ a : DNA, ∑ b : DNA, 2 * ((MW W a b) ^ 2 -
+            ∑ i : Fin L, (Mi W i a b) ^ 2)) := by
+        simp_rw [Finset.sum_add_distrib]
+    _ = (L : ℝ) * (931 / 5625 + (29 / 300 : ℝ) ^ 2) +
+          ((29 * (L : ℝ) / 300) ^ 2 - (L : ℝ) * (29 / 300 : ℝ) ^ 2) +
+          2 * ((∑ a : DNA, ∑ b : DNA, (MW W a b) ^ 2) -
+            ∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, (Mi W i a b) ^ 2) := by
+        rw [hT1, hT2, hT3]
+
+/-- **The variance identity** at one window: `Var_W(Z*)` in centred form. -/
+theorem windowVar_Zstar_eq {L : ℕ} (S : DNAGenome) (hSL : S.len = L) (t : Fin S.len) :
+    windowVar S (Zstar (L := L) S) t =
+      (931 / 5625) * (L : ℝ) + 2 * ((∑ a : DNA, ∑ b : DNA, (MW (S.window L t) a b) ^ 2) -
+        ∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, (Mi (S.window L t) i a b) ^ 2) := by
+  rw [windowVar_eq_avgP]
+  simp only [avgP_chanLaws_eq]
+  have hmean : avgP (chanLaws (S.window L t)) (Zstar S) = 29 * (L : ℝ) / 300 := by
+    rw [← windowMean_eq_avgP]
+    exact windowMean_Zstar S hSL t
+  rw [hmean]
+  have hpt : ∀ y : DNARead L, (Zstar S y - 29 * (L : ℝ) / 300) ^ 2 =
+      (∑ a : DNA, (∑ i : Fin L, etaCoord (S.window L t) i a (y i)) ^ 2) ^ 2 -
+        (2 * (29 * (L : ℝ) / 300)) *
+          (∑ a : DNA, (∑ i : Fin L, etaCoord (S.window L t) i a (y i)) ^ 2) +
+        (29 * (L : ℝ) / 300) ^ 2 := by
+    intro y
+    rw [Zstar_eq_sum_etaCoord S hSL t y]
+    ring
+  rw [funext hpt, avgP_add, avgP_sub, avgP_mul,
+    avgP_const (chanLaws (S.window L t)) (fun i => chanLaws_isPmf _ i)]
+  have hmean2 : avgP (chanLaws (S.window L t))
+        (fun y => ∑ a : DNA, (∑ i : Fin L, etaCoord (S.window L t) i a (y i)) ^ 2) =
+      29 * (L : ℝ) / 300 := by
+    rw [← windowMean_eq_avgP]
+    have hfun : (fun y : DNARead L =>
+          ∑ a : DNA, (∑ i : Fin L, etaCoord (S.window L t) i a (y i)) ^ 2) =
+        (Zstar S) :=
+      funext fun y => (Zstar_eq_sum_etaCoord S hSL t y).symm
+    rw [hfun]
+    exact windowMean_Zstar S hSL t
+  rw [hmean2, avgP_Zw_sq]
+  ring
+
+/-- **The window variance bound**: `Var_W(Z*) <= L^2/2` at `h = L`. -/
+theorem windowVar_Zstar_le {L : ℕ} (S : DNAGenome) (hSL : S.len = L) (t : Fin S.len) :
+    windowVar S (Zstar (L := L) S) t ≤ (L : ℝ) ^ 2 / 2 := by
+  rw [windowVar_Zstar_eq S hSL t]
+  have hMi_nn : 0 ≤ ∑ a : DNA, ∑ b : DNA, ∑ i : Fin L, (Mi (S.window L t) i a b) ^ 2 :=
+    Finset.sum_nonneg (fun a _ => Finset.sum_nonneg (fun b _ =>
+      Finset.sum_nonneg (fun i _ => sq_nonneg _)))
+  have hMW := sum_MW_sq_le (S.window L t)
+  have hL1nat : 1 ≤ L := by
+    have h := S.len_pos
+    omega
+  have hL1 : (1 : ℝ) ≤ (L : ℝ) := by exact_mod_cast hL1nat
+  have hLnn : (0 : ℝ) ≤ (L : ℝ) := Nat.cast_nonneg _
+  have hLle : (L : ℝ) ≤ (L : ℝ) ^ 2 := by
+    have h := mul_nonneg hLnn (by linarith : (0 : ℝ) ≤ (L : ℝ) - 1)
+    nlinarith
+  have h2 : (931 : ℝ) / 5625 * (L : ℝ) ≤ (931 / 5625 : ℝ) * (L : ℝ) ^ 2 :=
+    mul_le_mul_of_nonneg_left hLle (by norm_num)
+  have hL2nn : (0 : ℝ) ≤ (L : ℝ) ^ 2 := sq_nonneg _
+  linarith
+
+/-- **The variance bound behind `(Q)`**: `Var(Z*) <= L^2/2` at `h = L`. -/
+theorem varNoisy_Zstar_le {L : ℕ} (S : DNAGenome) (hSL : S.len = L) :
+    varNoisy S (Zstar (L := L) S) ≤ (L : ℝ) ^ 2 / 2 :=
+  varNoisy_le_of_window S (Zstar (L := L) S) (29 * (L : ℝ) / 300) ((L : ℝ) ^ 2 / 2)
+    (fun t => windowMean_Zstar S hSL t) (fun t => windowVar_Zstar_le S hSL t)
+
 end
 
 end AssemblyP1.Noisy5BLGuardQ3
