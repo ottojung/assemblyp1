@@ -778,6 +778,40 @@ group guard); the `r = 5, 6` arms are home-slice variants only; the
 general `L` may contain sub-threshold `r0 = 3` truths). No leaf is
 upgraded: O1 stays **OPEN**.
 
+**Progress, not a closure (2026-12-15, O1 minimal-separating-degree
+packet).** The note [x7-o1-r0-506.md](x7-o1-r0-506.md) §5 (exact verifier
+[verify_506_x7_o1_r0.py](verify_506_x7_o1_r0.py), 47 checks) does **not**
+settle whether every triple-balanced truth has `r0 = 4`. It proves the
+structural lemmas: support equality at every balanced degree (the *sets* of
+offset projections of `S` and `C` agree, Lemma 3.1/Corollary 3.2), the
+insertion decomposition `c_S = (m-1) 1_C + R` with `R` an Eulerian
+circulation balanced against `C` (Lemma 3.3), the Euler-fibre identity
+`t_w prod (out-1)! = prod c(e)!` for the own-length-`L` fibre (Theorem 3.4,
+elementary BEST), the two-petal reduction (Theorem 3.5: `r0` is the minimal
+separating degree of the light cycle), and the mixture lemma at degree 4
+(Lemma 5.2). The exact exhaustive searches (complete only for their stated
+bounds) find **no triple-balanced truth** at `(L,q,nmax) = (4,2,16),
+(5,2,16), (6,2,21), (3,4,10)`; **no equal-`2,3` pair of simple cycles
+sharing exactly one vertex** at `(5,2,18), (6,2,18), (7,2,16), (5,3,12)`;
+and every such pair has unequal degree-4 marginals, i.e. `r0 = 4`. The
+homometric family `0^k 100 1^j 011` / `0^k 110 1^j 001` explains the pairs
+and never shares exactly one vertex. `r0 = 4` for every triple-balanced
+truth stays a conjecture (Conjecture 5.1 there); O1 stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-15, O1 minimal-separating-degree audit).**
+Independent audit [x7-o1-r0-review-506.md](x7-o1-r0-review-506.md) §0 of
+[x7-o1-r0-506.md](x7-o1-r0-506.md) (verifier written for the audit,
+[verify_506_x7_o1_r0_audit.py](verify_506_x7_o1_r0_audit.py), 74 exact
+checks): Overall for merge into `optimal-noisy`: **PASS with repairs** R-r0-1-R-r0-6 (repairs applied on the audit branch); every packet item passes after the repairs and O1 stays OPEN. The Euler-fibre identity is correct
+(including the `per(T)` correction); the two-petal reduction needed two
+statement repairs (the missing `m2` factor and the singleton sentence,
+which fails for `m2 >= 2`); the example sentence `t_w = k` is not a
+theorem; all eight exhaustive searches reproduce exactly on independent
+code (singleton counts 1040, 3955, 106657, 105658 with zero
+triple-balanced truths; pair tables 12, 21, 6, 3 with no shared-one pair
+and no equal degree-4 pair); the homometric family table reproduces. No
+leaf is upgraded: O1 stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
