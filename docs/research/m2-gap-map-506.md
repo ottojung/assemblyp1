@@ -712,6 +712,45 @@ the full read, not sub-read; the `345` frontier is a necessary condition
 for `m`-full-read branches only (R2). Items 1 and 3 PASS, item 4 PASS with
 wording repairs R3-R4; no branch and no shrinkage.
 
+**Progress (session 50, 2026-12-15, `research/506-s50-r2full-20261215`).**
+[r2-full-506.md](r2-full-506.md) follows the sub-read obstruction with the
+full-read question and constructs no certificate; `O2` stays **OPEN**. It
+proves a necessary condition for every branch, full-read or not: if a
+branch is complete on a truth `g` and sound against another truth `S` at
+`n` reads, then `TV(q_S^n, q_g^n) >= 1 - 2^{1-u}`, hence, with
+`Lambda_u = -ln(2 sqrt(2^-u (1-2^-u)))`,
+`n D_B(q_S,q_g) >= Lambda_u` (Theorem 3.1, corrected form; the originally
+claimed `(u-1) ln 2` form used a false `TV <= 1-A^n` step and is
+withdrawn -- see [r2-full-audit-506.md](r2-full-audit-506.md)). At the
+explicit pair of [r2-mass-506.md](r2-mass-506.md) Theorem 4.2
+(`S, T in R2_open` at `L = 400`, `TV = 49/22500`) this gives `n >= 190`
+at `u = 3`, `333` at `u = 4`, `485` at `u = 5` total reads (Corollary
+3.2); compare the `345/402/431` *fully-read* reads of the `m`-full-read
+frontier of [r2-open-506.md](r2-open-506.md) (a different count, for a
+narrower interface class). The pair's
+structure is computed exactly: its two `L`-spectra agree on `1197` windows,
+the six differing windows are `(letter) v (letter)`, the signed difference
+is `(1/h) R (x) P_v` with `rank R = 2` and `max |R| = 196/225`. For the
+exact-window multiplicity kind (reads hashed once as full `L`-mers and
+compared with the candidate's window multiset) the per-read `KL` between
+`S` and `T` is bracketed in `(7.30, 7.31) x 10^-12`, so the kind needs at
+least `1.1 x 10^11` reads at `u = 3` where `880000` reads suffice for the
+optimal test; at `L = 1000` the bracketed `KL` is `1.2587 x 10^-25`, so
+`max(c_q,C_0) >= 6.7 x 10^6` against `(Upoly)` (growth of this ratio in
+`L`, like `(20/19)^L`, is an estimate, not proved for general `L`). A
+refutation at the promise scale is shown to be exactly a statement about
+an upper bound on `N*` at `B > L`; with the audited `(Upoly)`
+`N* <= 4B^4(B+u)` the exact-window kind is not refuted at `L = 400`
+(forced constant of order `10^-5`), and for histogram-ball
+kinds the exact obstruction is the total variation itself. This is a
+statement about stated interface kinds, not a lower bound for general
+`O(nL)` algorithms. Independent audit (session 50):
+[r2-full-audit-506.md](r2-full-audit-506.md) -- item 1 **FAIL as stated**
+(the `TV <= 1-A^n` step is reversed; corrected frontier
+`190/333/485`), items 2 and 4 PASS, items 3 and 5 PASS with repairs
+(corrected constants; `L`-growth labelled an estimate); no branch and
+no shrinkage; `O2` stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
@@ -1973,6 +2012,34 @@ shipped). No order-4 obstruction is found, so the fixed-order-`r = 4`
 failure is neither proved nor refuted; the `r = 4` conjecture of the
 previous packet remains labelled unproved. O7 remains **OPEN**; E27 keeps
 its label.
+
+**Order-4 census gap closed on the repeated-window regime; conditional
+same-length separation, cross-length and runtime obstructions; not audited
+(2026-12-15, `B > L` packet).** The note [lemmaw4-506.md](lemmaw4-506.md)
+(verifiers `verify_506_lemmaw4.py`, 68,993 exact checks in ~1 min, and the
+separate long search `search_506_lemmaw4.py`) closes the census gap left
+above. Proved there: (i) Theorem L4: at `L <= 4` no both-in-class pair
+(same or cross length, any `h`) has equal normalised order-`<=4` moment
+vectors — Walsh inversion recovers the normalised `D_L` law, and the
+cross-length case is discharged by the audited Theorem R of
+psound-noncentral (identical read laws force the longer word out of class);
+(ii) verified finite: over all primitive binary necklaces (repeated
+`(L-1)`-windows allowed) with `h <= 18` (`L = 5..12`, shipped verifier) and
+`h <= 20` (long search, `L = 5..12`), no normalised order-4 moment class
+contains two `C_506(L)` members — so unlike orders 2 and 3, no explicit
+both-in-class pair obstructs order-`<=4` marginal checks on this range
+(binary alphabet; quaternary injectivity remains open beyond the earlier
+screen). Quantitative step (2), proved there conditional on injectivity at
+the instance: on the binary same-length class (`B > L`) the order-4 check
+separates at `C N*` with `C = 3 x 10^6` (parity gap `2/h`, channel
+eigenvalue `14/15`, Bernstein; theorem S). Named obstructions, also proved
+there: the full-family check is not `O(nL)` (`Theta(L^3)` shapes — an
+`O(nL)` version needs `O(1)` candidate-chosen shapes, Lemma W route (a),
+still open), and cross-length uniformity loses exactly a factor `L`
+(integrality gap `1/lcm(h,m)` against the `B^4/L` scale of `N*`; estimator-
+blind `lcm`; the bound is attained in scale by the two-run family at gap
+`4/lcm`, `L = 6..11` verified). Lemma W remains **OPEN**; O7 remains
+**OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
