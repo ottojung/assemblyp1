@@ -826,11 +826,13 @@ bias is the full off-diagonal tensor. (b) Read subsampling for the
 *empirical* `X_J` is refuted modulo Hájek's local CLT: success needs
 `s >= m (1 - O((u + ln L)/L))`. A new population variant
 `H_SUM^eta-avg` is defined and proved (Bernstein with the audited
-`Var <= 500L` import): `s_0 = ceil((1600080/9) b^2 L (u + ln L))`
+`Var <= 500L` import, used as `500L <= 1000L`): `s_0 = ceil((1600080/9) b^2 L (u + ln L))`
 reads estimate `mu_J` within `eta` at the branch failure allocation,
-`O(n0 L)` via per-read FFT for `L <= 2^56` in the normalized
-(I-KINDS) model — but this is not the imported all-inputs hypothesis
-and is not plugged into BRANCH-CHI. (c) The sign-per-read sketch is
+`O(n0 L)` via per-read FFT only as a **bounded-`L`** statement for
+`L <= 2^56` in the normalized (I-KINDS) model (per-read FFT is
+`Theta(L log L)`, so asymptotically the total is `Theta(n0 L log L)`
+and the `O(nL)` time target is not closed) — but this is not the
+imported all-inputs hypothesis and is not plugged into BRANCH-CHI. (c) The sign-per-read sketch is
 unbiased with variance `L^2 (2 - 2/m)` on the all-ones tuple; any
 fixed number of averaged sketches fails with probability `>= 1/544`
 (Paley-Zygmund). Lag hashing is the block-sum problem itself; the
