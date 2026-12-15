@@ -2029,6 +2029,38 @@ not a general lower bound. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (applied on this review branch); every packet item passes after the repairs.>>
 
+**Progress, not a closure (2026-12-15, O4 growing-lag packet; unaudited).**
+The note [x10-o4-grow-506.md](x10-o4-grow-506.md) (exact verifier
+`verify_506_x10_o4_grow.py`) proves a growing-lag impossibility for
+a stated natural kind (Theorem GROW-IMP there): no direct-scan
+present-set front end with read-independent per-lag read subsets
+can be `(P-complete)` on the words with gaps `(d, 1, ...)` for all
+`d <= B(L)` within worst-case `O(nL)` work unless
+`B(L) <= 6*10^6 C_w c_q` for all `L >= 20000` (quantitatively
+`B(L) <= K'(1 + (ln L)/u)` at fixed `u`), via a per-lag lower tail
+bound forcing `E[r_d] >= (49/12500) L u` reads per lag at the
+completeness gate. In particular the tag-`15` slot cannot be
+widened to a growing lag bound inside that kind at any fixed
+constants; `PAIRWG2` at lag bound `2000` remains. Front ends
+outside the kind (convolution at `O(nL log L)`, content-adaptive
+or position-sampling variants) are untouched. **O4 stays OPEN.**
+
+**Independent audit (2026-12-15, O4 growing-lag audit).**
+[x10-o4-grow-506-review.md](x10-o4-grow-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_grow_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-grow-506.md](x10-o4-grow-506.md): **PASS with repairs
+R-A1-R-A8** (applied on the review branch; the repaired note is not
+re-audited). Theorem GROW-IMP, its quantifiers, the `49/12500 L u`
+gate necessity and the final constants are confirmed; kind DS
+covers the `PAIRW2` stage of `PAIRWG2` (tag `15`, `FULLREAD`, work
+`<= 20000 nL`) with repairs to its precision; Lemma LT's used range
+`R >= 288000` is sound after narrowing the unproved small-`R`
+branch and correcting the `1/7` display to `1/2000`, the Gaussian
+Taylor direction and the tail exponent. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1-R-A8 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
