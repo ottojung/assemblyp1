@@ -124,7 +124,7 @@ obstruction of its parent.
       - `X10'` `H_R1` slice `(P-sound)` [PROVED-AUDITED] (E29)
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
-    - `Psi_U` accept-side `(Q)` chain [OPEN] (E40)
+    - `Psi_U` accept-side `(Q)` chain [PROVED-AUDITED] (E40)
     - `X10'` decoder remainder [OPEN] (E22)
       - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
       - `E_15` Euler branch [PROVED-AUDITED] (E25)
@@ -310,11 +310,11 @@ AUDIT-STATUS: <<**PASS** (Sec. 6)>>
 
 ENTRY E40
 NODE: Psi_U accept-side (Q) chain
-LABEL: OPEN
-NOTE: [lean-506-guard-q4-506.md](lean-506-guard-q4-506.md) §Status
-STATUS: <<`Qconj_tail` and the discharge of `hQ` are still open and are NOT formalized.>>
-AUDIT: [lean-506-guard-q4-review.md](lean-506-guard-q4-review.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs**>>
+LABEL: PROVED-AUDITED
+NOTE: [lean-506-guard-q5-506.md](lean-506-guard-q5-506.md) §Status
+STATUS: <<Independent review: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts -- **PASS with repairs R1-R3**; the module is independently audited (E40 `PROVED-AUDITED`).>>
+AUDIT: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (repairs applied on this review branch); every packet item passes after the repairs.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
