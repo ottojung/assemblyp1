@@ -4,8 +4,9 @@ same-length quantitative separation at `C N*` with explicit `C`, cross-length
 and runtime obstructions named (#506, milestone 2)
 
 Status: **research note, one general theorem (`L <= 4`), one conditional
-quantitative separation on a stated class, and exact finite censuses; not
-independently audited.** Session 50, 2026-12-15, branch
+quantitative separation on a stated class, and exact finite censuses;
+independently audited with repairs R1-R6 in
+[lemmaw4-audit-506.md](lemmaw4-audit-506.md).** Session 50, 2026-12-15, branch
 `research/506-s50-lemmaw4-20261215`, based on `origin/optimal-noisy` at
 `8142e481`. It attacks packet steps (1) and (2): close the repeated-window
 gap of the order-4 census of [b-gt-l-lemmaw2-506.md](b-gt-l-lemmaw2-506.md),
@@ -80,7 +81,9 @@ own-length `L`-fibre of `S`, which is `[S]` since `S in C_506(L)`,
 contradiction. If `h != m` the noisy read laws agree, because
 `q_w(y) = sum_v (D_L(w)[v]/h) prod_i K(v_i, y_i)`; by the imported audited
 Theorem R of [psound-noncentral-506.md](psound-noncentral-506.md) §3
-(distinct-length words with identical read laws have the longer word outside
+(proved there modulo the unique-mer import `(LA-L)` — nstar8 Lemma A
+item 3, audited PASS with repair R1, the `u_S >= 1` conclusion used there
+standing; distinct-length words with identical read laws have the longer word outside
 `C_506(L)`), the longer of `S, g` is not in `C_506(L)`, contradiction. `[]`
 
 So at `L <= 4` the repeated-window question is closed in general, at every
@@ -92,8 +95,12 @@ length `h <= 18` (including every word with repeated `(L-1)`-windows) and
 `L = 5..12`, and over lengths `h <= 20` in the separate long search
 (`L = 5..12`, §3), no normalised order-4 moment class — same length or cross
 length — contains two distinct members of `C_506(L)`.* That is, combined
-with Theorem L4: on the stated range there is **no both-in-class
-order-4-blind pair at any `L >= 2`**, binary alphabet. In particular the
+with Theorem L4: on the stated range (`L <= 4` at every length by
+Theorem L4; `5 <= L <= 12` with `h <= 20` by the census and long search;
+`13 <= L <= 20` with `h <= 20` by the independent audit, which found no
+collision at all there — [lemmaw4-audit-506.md](lemmaw4-audit-506.md); for
+`L > 20` the condition `h >= L` already excludes `h <= 20`) there is **no
+both-in-class order-4-blind pair at any `L >= 2`**, binary alphabet. In particular the
 restricted class of checks defeated by the order-2 and order-3 obstruction
 pairs (every order-`<=r` marginal check, [b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md)
 §5.2) is **not** defeated at `r = 4` by any pair in this range; whether it is
@@ -157,7 +164,7 @@ the order-4 route is the pair (integrality `1/lcm` vs the `B^4/L` scale of
 `N*`, estimator-blind `lcm`). The `B = L` slice is excluded throughout:
 the recorded `N*` lower bound needs `B > L`, and at `B = L` the imported
 scale `N*(L,L,delta) = Theta(L(t + ln L))`
-([composition3-promise-506.md](composition3-promise-506.md) §2.4) is below
+([composition3-promise-506.md](composition3-promise-506.md) X5 item 3) is below
 the order-4 requirement `≍ L^2 (u + log L)` by a factor `≍ L`. This matches
 Lemma W's `B > L` slice ([b-gt-l-width9-506.md](b-gt-l-width9-506.md) §0).
 
@@ -190,7 +197,11 @@ sound: summing window letter-counts gives `L` times the word's counts.)
 
 Imported audited inputs used: (i) Theorem R of
 [psound-noncentral-506.md](psound-noncentral-506.md) §3 (audited in
-[psound-noncentral-audit-506.md](psound-noncentral-audit-506.md)): distinct-
+[psound-noncentral-audit-506.md](psound-noncentral-audit-506.md), proved there
+modulo `(LA-L)` — [nstar8-cross-length-us-506.md](nstar8-cross-length-us-506.md)
+Lemma A item 3, audited PASS with repair R1 in
+[nstar8-audit-506.md](nstar8-audit-506.md), at the `u_S >= 1` conclusion):
+distinct-
 length words with identical read laws have the longer word outside
 `C_506(L)`; both-in-class distinct-length pairs therefore have distinct read
 laws, and `N*` is finite. (ii) The recorded adjacent-length bound
@@ -198,7 +209,7 @@ laws, and `N*` is finite. (ii) The recorded adjacent-length bound
 `v_5 = 45472/855` ([bounded-defect-all-lengths-506.md](bounded-defect-all-lengths-506.md)
 §7; the `g = B-1` form audited in [nstar-audit-506.md](nstar-audit-506.md)
 §1b). (iii) The `B = L` scale `N*(L,L,delta) = Theta(L(t + ln L))`
-([composition3-promise-506.md](composition3-promise-506.md) §2.4). (iv) The
+([composition3-promise-506.md](composition3-promise-506.md) X5 item 3). (iv) The
 order-`r` marginal-check model and the order-2/order-3 obstruction pairs of
 [b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) §5.2 (recomputed in verifier
 block D). (v) Theorem R / Corollary R1 of
@@ -277,7 +288,11 @@ on this range a collision group never contains two `C_506(L)` members —
 same length or cross length. At `L = 5` only 68 of the 22,422 collided
 words are class members, and no two share a group. Combined with Theorem
 L4, there is no both-in-class order-4-blind pair for binary words with
-`h <= 18` (verifier) / `h <= 20` (long search), any `L >= 2`. The alphabet
+`h <= 18` (verifier) / `h <= 20` (long search) and `L <= 12`; the
+independent audit extends the finite range to `13 <= L <= 20` with
+`h <= 20`, where it found no normalised-moment collision at all
+([lemmaw4-audit-506.md](lemmaw4-audit-506.md)), and for `L > 20` the
+condition `h >= L` excludes `h <= 20` vacuously. The alphabet
 restriction is explicit: quaternary injectivity beyond the
 [b-gt-l-lemmaw2-506.md](b-gt-l-lemmaw2-506.md) screen is not covered here.
 
@@ -329,10 +344,13 @@ With the imported bound §1(ii), `C N*(B,L,2^{-u}) >= C c_B B^4 u/L`, and
 `B^4/L >= B^2 (L+2)` for `B >= L+1`, the choice `C = 3 x 10^6`
 (`C c_B > 50` since `c_B > 1/60000`, block G(v)) dominates: it suffices that
 `50 (L+2) u >= (20/3)((7/10)(u+4) + 3L/2)`, using `ln 2 < 7/10` and
-`ln L <= L/2` (both from `e > 65/24`, block G(iv),(viii)); indeed
-`u (50L + 100 - 14/3) >= 3 (50L + 95) > 10L + 28/3` for `u >= 3, L >= 2`
-(chain checked on a finite grid in block G(vii); the inequality itself is the
-two-line display above). At general `0 < delta <= 1/8` run at
+`ln L <= L/2` (both from `e > 65/24`, block G(iv),(viii)); indeed, moving
+the `u`- and `L`-terms across, the required inequality is
+`u (50L + 100 - 14/3) >= 10L + 56/3`, and for `u >= 3` the left side is at
+least `3 (50L + 100 - 14/3) = 150L + 286 > 10L + 56/3` (chain checked on a
+finite grid in block G(vii); the inequality itself is the two-line display
+above, and the audit checker block F verifies the linearity step for all
+`L >= 2`, `u >= 3`). At general `0 < delta <= 1/8` run at
 `u = ceil(max(3, log2(1/delta)))` as in
 [b-gt-l-width9-506.md](b-gt-l-width9-506.md) §0; the constant changes by the
 usual factor only. This proves Theorem S. The runtime obstruction is
@@ -343,7 +361,9 @@ separate (§4.5); Theorem S is not Lemma W.
 For `h != m` the gap is only `>= (14/15)^4 / lcm(h,m)`. A length-blind check
 cannot use `lcm(h,m)` as a threshold scale: it does not know `h`. Width-9
 recovery determines `h_min` exactly at the promise scale
-([b-gt-l-width9-506.md](b-gt-l-width9-506.md) Corollary B, imported), and
+([b-gt-l-width9-506.md](b-gt-l-width9-506.md) Corollary B — an unaudited
+import; only the algebra `h_min | h` from its definition is used here, not
+its recovery-event hypotheses), and
 `h = b h_min`, but `lcm(b h_min, m)` still depends on the unknown `b`; the
 best computable majorant is `h m <= U m` (resp. `B m` for `m <= B`
 candidates). Soundness at `C N*` would need (Bernstein, §4.3 form)
@@ -354,7 +374,9 @@ candidates. Hence **no uniform `C` follows from the integrality bound**, for
 either the `m <= B` or the `m <= U` candidate range. This is a statement
 about the bound, and the bound cannot be improved as a rational statement:
 the two-run family `S_L = A^{L+5}C`, `g_L = A^{L+12} C A^{L-2} C` (both in
-`C_506(L)`, imported audited) has max order-4 normalised moment gap exactly
+`C_506(L)` for `L >= 10`, imported audited via
+[psound-wide-506.md](psound-wide-506.md) Proposition 4.1; membership at
+`6 <= L <= 9` is verified finite in the audit checker, block F) has max order-4 normalised moment gap exactly
 `4/lcm(h,m)` for `L = 6..11` (verifier block G(iii); `lcm = m` there, so the
 scale is `Theta(1/B)` and that family is not a counterexample — it shows the
 `1/lcm` scale is attained). What is **open**: both-in-class cross-length
@@ -376,8 +398,10 @@ The shape family `{J : 0 in J, 1 <= |J| <= 4}` has
 write `Omega(N_sh)` words; at `n = 1` the worst-case `O(nL)` budget is
 `O(L) < N_sh` for `L >= 5`, and the straightforward computation is
 `Theta(n L^4)` (per read, per shape, `Theta(L)` starts). Candidate-side
-moments for all shapes cost `Theta(m L^3)`, within budget at the promise
-scale (`m <= U`, `n >= C N*`) but not the binding constraint. Conclusion:
+moments for all shapes cost `Theta(m L^3)` by the straightforward per-start
+computation (whether that fits the `O(nL)` budget at the promise scale is
+not asserted here and is not needed: the empirical-side obstruction above
+is the binding one). Conclusion:
 **the full-family order-4 check is not an `O(nL)` Lemma W predicate.**
 An `O(nL)` order-4 check must select `O(1)` shapes from the candidate (and
 read length) alone; that no such selection is known to separate every
