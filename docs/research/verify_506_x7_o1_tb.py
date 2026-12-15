@@ -204,6 +204,46 @@ def main():
     tours, outd = fibre_tours(C + W, L)
     check(tours == 4 and outd == 1, "[C9] fibre tours = 4 (not singleton)")
 
+    # A second two-cycle pair at L = 7: equal 2,3 marginals, disjoint windows,
+    # but exactly two shared vertices, so fibre 2.
+    X7 = "AAAACAACCCCACC"
+    Y7 = "AAAACCACCCCAAC"
+    L7 = 7
+    check(primitive(X7) and primitive(Y7), "[C10] L=7 pair primitive")
+    ok = all(marginal(X7, (0, t)) == marginal(Y7, (0, t)) for t in range(L7))
+    ok &= all(
+        marginal(X7, (0, s1, t)) == marginal(Y7, (0, s1, t))
+        for s1 in range(1, L7)
+        for t in range(s1 + 1, L7)
+    )
+    check(ok, "[C10b] L=7 pair: equal 2,3 marginals")
+    wX7, wY7 = windows(X7, L7), windows(Y7, L7)
+    check(not (set(wX7) & set(wY7)), "[C10c] L=7 pair: windows disjoint")
+    vX7 = set(w[:-1] for w in wX7) | set(w[1:] for w in wX7)
+    vY7 = set(w[:-1] for w in wY7) | set(w[1:] for w in wY7)
+    check(len(vX7 & vY7) == 2, "[C10d] L=7 pair: exactly 2 shared vertices")
+    check(windows(X7 + Y7, L7) == wX7 + wY7 and primitive(X7 + Y7),
+          "[C10e] L=7 pair: two-cycle form")
+    tours, outd = fibre_tours(X7 + Y7, L7)
+    check(tours == 2 and outd == 1, "[C10f] L=7 pair: fibre tours = 2")
+
+    # Parity of the shared-vertex count is not a general fact: a ternary pair
+    # with an odd count.
+    XT = "AAACAACAC"
+    YT = "AAACACAAC"
+    LT = 5
+    check(primitive(XT) and primitive(YT), "[C11] ternary pair primitive")
+    ok = all(marginal(XT, (0, t)) == marginal(YT, (0, t)) for t in range(LT))
+    ok &= all(
+        marginal(XT, (0, s1, t)) == marginal(YT, (0, s1, t))
+        for s1 in range(1, LT)
+        for t in range(s1 + 1, LT)
+    )
+    check(ok, "[C11b] ternary pair: equal 2,3 marginals")
+    vXT = set(w[:-1] for w in windows(XT, LT)) | set(w[1:] for w in windows(XT, LT))
+    vYT = set(w[:-1] for w in windows(YT, LT)) | set(w[1:] for w in windows(YT, LT))
+    check(len(vXT & vYT) == 7, "[C11c] ternary pair: 7 (odd) shared vertices")
+
     # ---------------------------------------------------------------- [D]
     # Explicit degree-2/3/4 marginal collision at n = 12, offsets < 6.
     X = "AAAAACAAAACC"
