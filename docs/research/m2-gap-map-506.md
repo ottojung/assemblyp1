@@ -1799,6 +1799,25 @@ gets a dated correction (it is a sufficient route, not an equivalence). The
 universal vote bound on `{S in SING \ H^(16) : R(S) > 1/4}` stays **OPEN**;
 nothing is upgraded.
 
+**Progress, not a closure (2026-12-15, O5 mass packet; unaudited).**
+[x10-o5-mass-506.md](x10-o5-mass-506.md) (exact verifier
+`verify_506_x10_o5_mass.py`, 45 checks) decides the nonvacuity question
+left open by the gate theorem above and bounds the located bad mass on
+two named families at slice `B = L`, `L >= 400`. For `A^{L-1}C` and for
+the one-defect-plus-one class `S1` it proves `S in SING \ H^(16)` with
+`R` growing linearly (exact values `47.4735...` and `45.6528...` at
+`L = 400`) and one-read located probability `P <= 0.1439... <= 1/3`, by
+counting active windows in disjoint 24-blocks (exact block probability
+`0.224413184980029...`); hence `{P <= 1/3} cap {R > 1/4}` is nonempty
+at every `L >= 400` and the imported gate gives slice `(P-sound)` on
+those families. It also proves the `1/57`-per-mismatch span bound for
+`P[located at d with interval J]`, shows its sum is `0.828... > 1/20`
+on `A^{399}C` at `d = 16` (insufficient alone), and proves
+`B_r <= 1/20` for every counter on the two families (multiplicity bound
+off the singleton counters; `P - P_0 <= 0.0331...` at them). The family
+`A^{L-2}CG` is not decided. The universal vote bound beyond these
+families stays **OPEN**; O5 stays **OPEN**.
+
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5V-1--R-O5V-3 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
