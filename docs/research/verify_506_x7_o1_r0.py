@@ -443,7 +443,8 @@ def main():
             for cyc in simple_cycles_word(Sg, Lg):
                 if len(cyc) < Lg or len(cyc) == n:
                     continue
-                if balanced(Sg, cyc, Lg, 3):
+                cycle_word = tuple(v[0] for v in cyc)
+                if balanced(Sg, cycle_word, Lg, 3):
                     hits += 1
     check(hits == 0, "[G3] no triple-balanced truth at L=4 q=2 n<=10")
 

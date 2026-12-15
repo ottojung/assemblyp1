@@ -798,6 +798,20 @@ homometric family `0^k 100 1^j 011` / `0^k 110 1^j 001` explains the pairs
 and never shares exactly one vertex. `r0 = 4` for every triple-balanced
 truth stays a conjecture (Conjecture 5.1 there); O1 stays **OPEN**.
 
+**AUDIT-STATUS (2026-12-15, O1 minimal-separating-degree audit).**
+Independent audit [x7-o1-r0-review-506.md](x7-o1-r0-review-506.md) §0 of
+[x7-o1-r0-506.md](x7-o1-r0-506.md) (verifier written for the audit,
+[verify_506_x7_o1_r0_audit.py](verify_506_x7_o1_r0_audit.py), 74 exact
+checks): Overall for merge into `optimal-noisy`: **PASS with repairs** R-r0-1-R-r0-6 (repairs applied on the audit branch); every packet item passes after the repairs and O1 stays OPEN. The Euler-fibre identity is correct
+(including the `per(T)` correction); the two-petal reduction needed two
+statement repairs (the missing `m2` factor and the singleton sentence,
+which fails for `m2 >= 2`); the example sentence `t_w = k` is not a
+theorem; all eight exhaustive searches reproduce exactly on independent
+code (singleton counts 1040, 3955, 106657, 105658 with zero
+triple-balanced truths; pair tables 12, 21, 6, 3 with no shared-one pair
+and no equal degree-4 pair); the homometric family table reproduces. No
+leaf is upgraded: O1 stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
