@@ -1145,6 +1145,30 @@ nonemptiness at `L >= 400` is not decided there: the scaled m-sequence lies
 in `WIN_R1`, and 63 single-defect period-7 words lie in `MARKext`.
 **No leaf changes status; O3 stays OPEN.**
 
+**Audit (2026-12-15, O3-arc packet).** The note above is independently
+audited in [x10-o3-arc-review-506.md](x10-o3-arc-review-506.md) §0 with an
+independent exact verifier
+[verify_506_x10_o3_arc_audit.py](verify_506_x10_o3_arc_audit.py) (30,733
+checks, written from scratch). The exact ARC-FAIL pair is confirmed at
+`L = 400, 401, 1000` ((a)-(c) with difference `0`, arcs at distance `L-1`
+overlapping in one position with one uncovered position, both words
+primitive with singleton fibre under either convention), and Theorem
+ARC-UNB is correct; the merged O3-reg review's "unbordered `g`" remark is
+corrected to anchored-unbordered `g_P` (a dated correction is appended to
+that review: the same circular word `A^{L-1}C` anchors bordered for `AC` and
+unbordered for `CAA`). Theorem OBS-EXT is confirmed: at `u = 40` the exact
+Chebyshev bookkeeping gives failure `<= 1/10` per family, so the wrong
+candidate is accepted with probability `>= 7/10` at `n1 >= C0 N*` and
+`n1 >= K L^2 u`, refuting `(SOUND_MARK)` as specified for every `C0, K`.
+Theorem MARK* stands with one repair (R-ARC-1): the completeness marker
+exponent `43u` is not established (the displayed chain drops the factor `8`
+of `1/Bcap^2` and a `sqrt L`; the correct bound is `2.45u`), but
+`2.45u >= (u+4) ln 2` for `u >= 3`, so the allocation and the theorem are
+unaffected. The remainder list is exact and `Rem_R1` is reported without
+overclaiming. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (ARC-FAIL exact at every `L >= 400`; ARC-UNB correct; the merged review's "unbordered `g`" remark is corrected to anchored-unbordered `g_P`, R-ARC-2); item 2 **PASS** (OBS-EXT refutes `(SOUND_MARK)` as specified for every `C0, K`); item 3 **PASS with repair** (R-ARC-1: the completeness marker exponent `43u` is false, the correct bound `2.45u` still gives the allocation); item 4 **PASS**; item 5 **PASS**; `O3` stays **OPEN**>>
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
