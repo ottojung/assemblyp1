@@ -8,6 +8,11 @@ floating point in any decision; no randomness (the long word of Block D is
 generated from a fixed seed, which is a deterministic construction, and
 every check on it is exact).  The checks are finite instances and exact
 arithmetic only: they do not check any analytical proof.
+
+The script also reads docs/research/r2-full-506.md (next to it) and exits
+nonzero if any number it computes is not displayed there: the displayed
+frontier 190/333/485, the pair constants, the exact-window KL brackets and
+the derived constants.
 """
 
 from __future__ import annotations
@@ -16,6 +21,7 @@ import random
 from collections import Counter
 from fractions import Fraction
 from itertools import product
+from pathlib import Path
 
 CHECKS = 0
 
@@ -25,6 +31,20 @@ def check(condition: bool, message: str) -> None:
     CHECKS += 1
     if not condition:
         raise SystemExit(f"FAIL: {message}")
+
+
+HERE = Path(__file__).resolve().parent
+NOTE_TEXT = " ".join((HERE / "r2-full-506.md").read_text(encoding="utf-8").split())
+
+
+def note_displays(fragments, message: str) -> None:
+    """One aggregate check: every fragment is displayed in the note.
+
+    Markdown line wrapping is normalized to single spaces; any fragment the
+    note no longer displays makes the script exit nonzero.
+    """
+    missing = [f for f in fragments if " ".join(f.split()) not in NOTE_TEXT]
+    check(not missing, f"{message}; missing from the note: {missing}")
 
 
 # ------------------------------------------------------------------ field
@@ -168,6 +188,17 @@ def _nth_root_bracket(num: int, den: int, k: int,
     return lo, lo + Fraction(1, scale)
 
 
+def lambda_bracket(u: int) -> tuple[Fraction, Fraction]:
+    """Bracket Lambda_u = -ln(2 sqrt(eps(1-eps))), eps = 2^-u.
+
+    Lambda_u = (u-1) ln 2 - (1/2) ln(2^u - 1)
+             = (1/2) ln(2^(2u-2)/(2^u-1)).
+    """
+    eps = Fraction(1, 2**u)
+    s_lo, s_hi = _sqrt_bracket(4 * eps * (1 - eps), digits=60)
+    return -ln_bracket(s_hi)[1], -ln_bracket(s_lo)[0]
+
+
 def _square_bracket(a: tuple[Fraction, Fraction]) -> tuple[Fraction, Fraction]:
     lo, hi = a
     if lo <= 0 <= hi:
@@ -271,16 +302,22 @@ Delta = max_R * Fraction(19, 20) ** (L - 2) / H
 check(Delta < Fraction(1, 10**12), "Delta_inf < 10^-12")
 check(Delta > Fraction(98, 10**14), "Delta_inf > 98/10^14")
 
-# -ln(1-TV) >= TV and the frontier n >= (u-1) ln 2 / (-ln(1-TV)).
+# U = -ln(1-TV) and the corrected frontier n >= Lambda_u / U
+# (r2-full-506.md Corollary 3.2; the withdrawn (u-1) ln 2 arithmetic is gone).
 U_lo, U_hi = ln_bracket(1 - TV)
 U_lo, U_hi = -U_hi, -U_lo          # U = -ln(1-TV) in [U_lo, U_hi]
 check(U_lo > TV, "-ln(1-TV) > TV")
-l2_lo, l2_hi = _LN2
-for u, n_min in ((3, 636), (4, 954), (5, 1272)):
-    check(n_min - 1 < (u - 1) * l2_lo / U_hi, f"u={u}: n = {n_min-1} is excluded")
-    check(n_min >= (u - 1) * l2_hi / U_lo, f"u={u}: n = {n_min} is not excluded")
-    check(n_min * U_lo >= (u - 1) * l2_hi, f"u={u}: n={n_min} satisfies n U >= (u-1) ln 2")
-    check((n_min - 1) * U_hi < (u - 1) * l2_lo, f"u={u}: n={n_min-1} violates it")
+FRONTIER = {}
+for u in (3, 4, 5):
+    lam_lo, lam_hi = lambda_bracket(u)
+    n_min = 1
+    while n_min * U_lo < lam_hi:   # smallest n with n U >= Lambda_u
+        n_min += 1
+    check((n_min - 1) * U_hi < lam_lo, f"u={u}: n = {n_min-1} is excluded")
+    check(lam_hi <= n_min * U_lo, f"u={u}: n = {n_min} is not excluded")
+    FRONTIER[u] = n_min
+print(f"   frontier: n >= {FRONTIER[3]} (u=3), {FRONTIER[4]} (u=4), "
+      f"{FRONTIER[5]} (u=5)")
 
 
 # ================================================================ Block B
@@ -397,7 +434,8 @@ for y in support:
     h2_lo_i += sfloor(lo)
     h2_hi_i += sceil(hi)
 h2_lo, h2_hi = Fraction(h2_lo_i, SC), Fraction(h2_hi_i, SC)
-check(h2_lo <= h2_hi, "H^2 bracket ordered")
+check(h2_lo <= h2_hi and h2_lo > Fraction(197, 1000)
+      and h2_hi < Fraction(1971, 10000), "H^2 bracket ordered, ~ 0.19706")
 aff_lo, aff_hi = 1 - h2_hi / 2, 1 - h2_lo / 2
 l1, l2 = ln_bracket(aff_lo)
 l3, l4 = ln_bracket(aff_hi)
@@ -441,7 +479,8 @@ check(sum(min(qS[y], qT[y]) for y in support) == 1 - TV_small,
 print("[D] exact-window multiplicity test: per-read KL and the needed constant")
 
 
-def exact_window_instance(Lv: int, Vv: str, tag: str) -> Fraction:
+def exact_window_instance(Lv: int, Vv: str, tag: str,
+                          kl_display: tuple[Fraction, Fraction]):
     Hv = 3 * Lv
     Sv = Vv + "AC" + Vv + "GT" + Vv + "CA"
     Tv = Vv + "GT" + Vv + "AC" + Vv + "CA"
@@ -449,8 +488,12 @@ def exact_window_instance(Lv: int, Vv: str, tag: str) -> Fraction:
     connector = {Lv - 2, Lv - 1, 2 * Lv - 2, 2 * Lv - 1, 3 * Lv - 2, 3 * Lv - 1}
     shift_mismatch = [sum(Vv[t] != Vv[(t + s) % n_v] for t in range(n_v))
                       for s in range(n_v)]
-    check(min(shift_mismatch[1:]) >= 14,
-          f"{tag}: every nonzero shift of v has >= 14 mismatches")
+    if Lv == 400:
+        check(min(shift_mismatch[1:]) == 272,
+              f"{tag}: min nonzero shift mismatch of v is 272")
+    else:
+        check(min(shift_mismatch[1:]) >= 14,
+              f"{tag}: every nonzero shift of v has >= 14 mismatches")
     Swin = Counter(cyclic_windows(Sv, Lv))
     Twin = Counter(cyclic_windows(Tv, Lv))
     check(len(Swin) == Hv and len(Twin) == Hv, f"{tag}: h distinct windows each")
@@ -518,23 +561,31 @@ def exact_window_instance(Lv: int, Vv: str, tag: str) -> Fraction:
     kl_hi += sceil(max(cand))
     KL = (Fraction(kl_lo, SC), Fraction(kl_hi, SC))
     check(KL[0] <= KL[1], f"{tag}: KL bracket ordered")
-    # D_B <= KL/2 by Jensen (A = E_p sqrt(q/p) >= exp(-KL/2)), so
-    # n >= (u-1) ln 2 / D_B >= 2 (u-1) ln 2 / KL.
-    n_win_lo = (4 * l2_lo) / KL[1]
+    check(kl_display[0] < KL[0] and KL[1] < kl_display[1],
+          f"{tag}: KL inside the displayed bracket")
+    # D_B <= KL/2 by Jensen (A = E_p sqrt(q/p) >= exp(-KL/2)) and
+    # n D_B >= Lambda_u (Theorem 3.1), so n >= 2 Lambda_u / KL.
+    lam3_lo, _ = lambda_bracket(3)
+    n_win_lo = 2 * lam3_lo / KL[1]
     n_ub = 4 * Hv**4 * (Hv + 3)
     print(f"   {tag}: KL bracket = ({float(KL[0]):.4e}, {float(KL[1]):.4e}), "
           f"n_win >= {float(n_win_lo):.4e}, N_ub = {n_ub}, "
           f"n_win/N_ub >= {float(n_win_lo / n_ub):.4e}")
-    return n_win_lo / n_ub
+    return KL, n_win_lo, n_win_lo / n_ub
 
 
-ratio_400 = exact_window_instance(400, V_BLOCK, "L=400")
+KL_400, n_win_400, ratio_400 = exact_window_instance(
+    400, V_BLOCK, "L=400", (Fraction(730, 10**14), Fraction(731, 10**14)))
+check(n_win_400 >= Fraction(11, 10) * 10**11, "L=400: n_win >= 1.1 x 10^11")
+check(n_win_400 < Fraction(12, 10) * 10**11, "L=400: n_win < 1.2 x 10^11")
+check(n_win_400 / 880000 > 128000, "L=400: suboptimality > 1.28 x 10^5")
 check(ratio_400 < 1, "L=400: no constraint from (Upoly)")
 random.seed(506)
 V_1000 = "".join(random.Random(506).choices("ACGT", k=998))
-ratio_1000 = exact_window_instance(1000, V_1000, "L=1000")
-check(ratio_1000 > 1, "L=1000: max(c_q,C_0) > 1 for the exact-window kind")
-check(ratio_1000 > 10**5, "L=1000: max(c_q,C_0) > 10^5")
+KL_1000, n_win_1000, ratio_1000 = exact_window_instance(
+    1000, V_1000, "L=1000", (Fraction(12587, 10**29), Fraction(12588, 10**29)))
+check(4 * 3000**4 * 3003 == 972972000000000000, "(Upoly) at B=h=3000 is 9.73 x 10^17")
+check(ratio_1000 > 67 * 10**5, "L=1000: max(c_q,C_0) >= 6.7 x 10^6")
 
 
 # ================================================================ Block E
@@ -556,7 +607,8 @@ def sup_ratio(Lv: int) -> tuple[Fraction, Fraction]:
 
 
 r400_lo, r400_hi = sup_ratio(400)
-check(r400_lo > 4 * 10**11, "L = 400: the full ball ratio > 4*10^11")
+check(r400_lo > 4 * 10**11 and r400_lo * 4 * 1200**4 * 1203 > 10**27,
+      "L = 400: the full ball ratio > 4*10^11 and n_K > 10^27")
 check(r400_lo < r400_hi, "ratio bracket ordered")
 prev_hi = r400_hi
 for Lv in (1000, 2000, 5000):
@@ -575,5 +627,37 @@ for Bv, uv in ((2, 3), (400, 3), (1200, 3), (1200, 64), (10**6, 3)):
     lhs_hi = (Bv + 1) * ln4_hi + uv * _LN2[1]
     check(lhs_hi <= Fraction(392, 225) * (Bv + uv),
           f"(Upoly) arithmetic at B={Bv}, u={uv}")
+
+
+# ================================================= note/verifier agreement
+# One aggregate check: every number this script computes and the note
+# displays is present verbatim (whitespace-normalized) in the note.
+note_displays(
+    (
+        "1197",
+        "49/22500",
+        "196/225",
+        "392/75",
+        "rank R = 2",
+        "9.8830... x 10^-13",
+        *(f"n >= {FRONTIER[u]} (u = {u})" for u in (3, 4, 5)),
+        *(f"{FRONTIER[u] - 1} U < Lambda_{u} < {FRONTIER[u]} U"
+          for u in (3, 4, 5)),
+        "(7.30, 7.31) x 10^-12",
+        "1.2587 x 10^-25",
+        "272",
+        "98/675",
+        "0.4809",
+        "0.19706",
+        "0.10373",
+        "10^27",
+        "1.1 x 10^11",
+        "1.28 x 10^5",
+        "6.7 x 10^6",
+        "880000",
+        "9.73 x 10^17",
+    ),
+    "the note displays every number this verifier computes",
+)
 
 print(f"all {CHECKS} exact checks passed")

@@ -74,7 +74,10 @@ exact integers and `Fraction`s; every logarithm is a rigorous rational
 fixed-point bracket; no floating point in any decision; no random
 decisions -- the second long word of Block D is a fixed-seed deterministic
 construction; 101 exact checks). It checks the finite instances and exact arithmetic
-listed in Sec. 6; it does not check any analytical proof.
+listed in Sec. 6, and it reads this note and exits nonzero if any number it
+computes is not displayed here; it does not check any analytical proof. The
+cleanup of the script is recorded in
+[r2full-cleanup-506.md](r2full-cleanup-506.md).
 
 ## 0. Verdicts, in packet order
 
@@ -321,7 +324,7 @@ where `n` is any read count at which both clauses apply (e.g.
 *Proof.* `n >= Lambda_u / D_B >= Lambda_u / (-ln(1-TV))`; with
 `U = -ln(1-TV)` the brackets `189 U < Lambda_3 < 190 U`,
 `332 U < Lambda_4 < 333 U`, `484 U < Lambda_5 < 485 U` are checked with
-rigorous `ln` brackets in the audit checker (Block A). `[]`
+rigorous `ln` brackets in the companion verifier (Block A). `[]`
 
 Comparison. [r2-open-506.md](r2-open-506.md) Proposition 4.2 gives
 `m >= 345` (`u = 3`), `402` (`u = 4`), `431` (`u = 5`) *fully-read reads*
@@ -495,10 +498,10 @@ roots by integer roots of scaled integers; no randomness):
   three `+`/three `-` gaps of one; the six differing windows have middle `v`
   and the connector pairs of Theorem 2.1; `R` with `max |R| = 196/225`,
   `||R||_1 = 392/75`, `rank R = 2`; `TV = 49/22500`;
-  `Delta_inf < 10^-12`; `-ln(1-TV) > TV`; and the pre-repair frontier
-  bracket arithmetic (arithmetically correct on its own terms, but the
-  inequality it was fed into was false; the corrected frontier brackets
-  are in the audit checker).
+  `Delta_inf < 10^-12`; `-ln(1-TV) > TV`; and the corrected frontier
+  brackets `189 U < Lambda_3 < 190 U`, `332 U < Lambda_4 < 333 U`,
+  `484 U < Lambda_5 < 485 U` with `U = -ln(1-TV)`, i.e.
+  `n >= 190/333/485`.
 * **Block B.** `R2_open` membership: `dmin(S) = dmin(T) = 2 < 127`,
   primitive, every `(L-1)`-mer once, `6L <= 5h`, `h < K` (exact
   integers).
@@ -513,9 +516,10 @@ roots by integer roots of scaled integers; no randomness):
   bracketed in `(7.30, 7.31) x 10^-12`) and at a second instance
   `L = 1000` (a fixed seed word, `KL = 1.2587 x 10^-25`), with the
   membership checks (`h in R2`, primitive, `(L-1)`-mers unique,
-  `dmin <= 2`) at both lengths. (The script's printed `n_win` values use
-  the pre-repair numerator; corrected values are in Theorem 4.1 and in
-  the audit checker.)
+  `dmin <= 2`) at both lengths, and the corrected constants
+  `n_win >= 1.1 x 10^11` at `L = 400` (suboptimality `> 1.28 x 10^5`
+  against the sufficient `880000`) and `max(c_q,C_0) >= 6.7 x 10^6` at
+  `L = 1000` against `(Upoly) = 9.73 x 10^17`.
 * **Block E.** The sup-norm ball arithmetic: `n_K > 10^27`,
   `n_K/N_ub > 4 x 10^11` at `L = 400`, monotone growth of the bracket in
   `L`, and `> 2^4149` at `L = 30000` (the scaling of the formula; the
