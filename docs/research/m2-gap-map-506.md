@@ -1642,6 +1642,30 @@ cross-length pair-marginal separation (census only; the audit's extra
 has the same `q_g` definition defect; it recommends repairing it in a
 future packet. O7 remains **OPEN**; E27 keeps its label.
 
+**Further partial result, not audited (2026-12-15, `B > L` packet).** The note
+[b-gt-l-width9-506.md](b-gt-l-width9-506.md) §0. Result attacks this leaf on
+the `B > L` slice with a length-`h` accepting certificate (a check that
+accepts candidates `g` of any length `L <= |g| <= U`, not only `|g| = L`).
+Proved there, not independently audited: the normalized order-`k` spectrum,
+`k = min(9,L)`, is recovered to within `1/(4U^2)` uniformly in the truth
+length `h in [L,U]` (Lemma A; variance upper bound
+`(1/n)((2k-1)alpha^{2k}/(L-k+1)+D_w/h)`, not an equality,
+and the promise supplies exactly `G U^4 ti <= nL` and `U >= h`), hence the
+exact rationals `D_w/h`, their support and `h_min = lcm` of denominators are
+exact (Corollary B); and the width-`k` certificate `Psi_k` that rejects `g`
+when some window `w` of `g` has `|p_hat_w - D_w(g)/m| > 1/(4U^2)` is
+deterministic, length-blind, worst-case `O(nL)`, accepts candidates of every
+length `L <= m <= U`, and at `C_0 N*(B,L,2^-u)`, `C_0 = (4/3)G/c_B`, with
+`B > L` decides exactly whether `p_k(g) = p_k(S)` (Theorem C, in its
+stated range `u <= 64`, `L <= 1.6 x 10^6`). It does not
+conclude `g in [S]`: the audited pair `S_L = A^(L+5)C`,
+`g_L = A^(L+12)C A^(L-2)C` of psound-wide §4.2 is both in `C_506(L)` with
+`p_k(g_L) = p_k(S_L)` for every `k <= L-1` (psound-lag §0 Lemma Blind), so
+width `<= L-1` is blind on it and the first separating span is exactly `L`.
+The remaining statement (Lemma W there) is exactly a span-`L` check whose
+variance at `C N*` is below `lcm(h,m)^{-2}`. O7 remains **OPEN**; E27 keeps
+its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
