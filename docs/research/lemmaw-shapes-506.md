@@ -4,7 +4,9 @@ counting obstruction at every fixed shape budget (#506, milestone 2, leaf O7)
 Status: **research note, one proved obstruction (Theorem OBS) plus exact
 finite instances; not independently audited.** Session 50, 2026-12-15,
 branch `research/506-s50-lemmawa-20261215`, based on
-`origin/optimal-noisy` at `0a47ebd7`. It answers route (a) of the Lemma W
+`origin/optimal-noisy` at `0a47ebd7` with `origin/optimal-noisy` at
+`fea3fd86` (including the audited [lemmaw4-506.md](lemmaw4-506.md)
+packet) merged in. It answers route (a) of the Lemma W
 question — shapes chosen from the candidate alone — in the negative for
 every fixed shape budget, on the binary same-length class. It does **not**
 prove Lemma W, does not close O7, proves no general lower bound (the
@@ -411,7 +413,8 @@ determination theorem separating via full-window likelihood with an
 `lcm`/`h_min` threshold problem of §4.
 
 **Branch and commit.** `research/506-s50-lemmawa-20261215`, based on
-`origin/optimal-noisy` at `0a47ebd7`; this note,
+`origin/optimal-noisy` at `0a47ebd7` with `origin/optimal-noisy` at
+`fea3fd86` merged in; this note,
 `verify_506_lemmaw_shapes.py`, and the §O7 progress entry are committed
 on it (signed; see branch history). Not merged into `optimal-noisy` or
 `main` by this packet.

@@ -2041,6 +2041,36 @@ blind `lcm`; the bound is attained in scale by the two-run family at gap
 `4/lcm`, `L = 6..11` verified). Lemma W remains **OPEN**; O7 remains
 **OPEN**; E27 keeps its label.
 
+**`O(1)` candidate-chosen shapes obstructed at every fixed budget; not
+audited (2026-12-15, `lemmawa` packet).** The note
+[lemmaw-shapes-506.md](lemmaw-shapes-506.md) (verifier
+`verify_506_lemmaw_shapes.py`, 350 exact checks) answers Lemma W route
+(a) negatively for candidate-only shape selection. Proved there
+(Theorem OBS, same-length counting over simple binary necklaces, which
+lie in `C_506(L)` by the de Bruijn-cycle argument): for every fixed
+`q >= 1` and all `L >= L_0(q)` (exact integer thresholds verified for
+`q = 1..6`: `L = 53, 104, 154, 205, 255, 306` at `m = L^2`) there is a
+length-`m` class candidate `g` such that every set `F` of at most `q`
+order-`<=4` shapes admits a distinct length-`m` class truth `S` with
+identical pattern profiles at every shape in `F` — noisy gap exactly
+`0` and identical acceptance law, so every complete `q`-shape check
+accepts `g` under `S` with probability `>= 1 - 2^-u`, violating
+rejection. This defeats every deterministic or independent-randomized
+candidate-only (including most-extreme-profile/moment and
+structure-certified) selection of at most `q` shapes; it does not
+defeat read-dependent shape selection, shape counts growing with `L`,
+order `>= 5`, span-`L` statistics, or `L < L_0(q)` (at `L <= 4` the
+full family has `<= 15` shapes; Theorem L4 above). Cross-length is
+unchanged: the audited factor-`L` `lcm` obstruction (estimator-blind
+`lcm` despite `h_min | h`) still applies, but the same-length
+obstruction already refutes route (a). Verified finite named-rule
+defeats at `L = 8`, `m = 16` (extreme-profile, extreme-moment, fixed
+`(0,1,2,3)`, lag `(0,7)`) with exact noisy-marginal equality are in the
+verifier. Lemma W route (a) candidate-only is closed negatively (for
+this check class; no general lower bound); Lemma W remains **OPEN**
+via data-adaptive/growing-order/span-`L` routes; O7 remains **OPEN**;
+E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
