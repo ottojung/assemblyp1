@@ -370,8 +370,8 @@ NODE: X9' near-full branch R1
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<The verified form is **OPEN**; no branch covers all of `R1`>>
-AUDIT: [x10-o3-border-review-506.md](x10-o3-border-review-506.md) §0. Verdicts
-AUDIT-STATUS: <<item 1 **PASS** (ARC-WIDTH, OBS-PRIM and LAG-L re-derived; OBS-PRIM's `q_S = q_g` is exact under the primitive-only convention, which is not the operative all-words convention; the LAG-L gap `1/(2L)` vs `0` recomputed); item 2 **PASS with repair** R-B2 (B-L-FAIL exact: the pair is in `C_506`, the wrong-acceptance probability is `>= 997/1000` at `n1 = K L^2 u >= C0 N*(L,L,2^-u)` for every `C0, K`; the merged sentence in [x10-o3-reg-506.md](x10-o3-reg-506.md) Section 5 claiming the same Bernstein bounds at `B = L` is false and is marked by a dated correction); item 3 **PASS with repair** R-B1 (MARK** soundness at `B = L` re-derived with gate `10^8 L^3 u`; the "B = L sector closed" wording is repaired to the soundness half; the constants fit the selector budget); item 4 **PASS** (O3 stays OPEN, open parts exact, method obstructions labelled, nothing upgraded)>>
+AUDIT: [x10-o3-lag-review-506.md](x10-o3-lag-review-506.md) §0. Verdicts
+AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
 
 ENTRY E17
 NODE: X9' (P-complete) on W_R1
@@ -1251,15 +1251,40 @@ needs `c_q >= L^2/(1024*15000*(1+ln L/u))`, so no fixed `c_q`
 works. Audited subpart coverage (imported): on `H_SING16 = SING ∩ H^(16)`
 the `ANCHOR` branch is `(P-complete)` at `B = L` with `N_q <= 6*10^8 N*`
 and slice `(P-sound)` on `H^(16)` ([x10-anchor-506.md](x10-anchor-506.md),
-audited PASS with repairs), and the tag-12 branch is promise-certified on
-`H_R1` at `c_R1 = C_0 = 3*10^12` ([x10-decoder-506.md](x10-decoder-506.md),
-audited PASS with repairs); neither covers the whole anchored-unbordered
+audited PASS with repairs), and the tag-12 branch is `(P-complete)` on
+`H_R1` for every `B >= L` at `c_R1 = 3*10^12` and slice `(P-sound)` at
+`C_0 = 3*10^12` ([x10-decoder-506.md](x10-decoder-506.md),
+audited PASS with repairs; full promise-certification needs the conditional
+guard composite F12, audit repair R-LAG-3); neither covers the whole anchored-unbordered
 feasible-span part, and the remainder is O4, unchanged. All-words bordered
 lag lemma: stays **OPEN**; LAG-TILE and LAG-FIBRE are proved (a
 counterexample needs a gap `!= m`, and `spectrum(S) != c spectrum(g)`), the
 primitive-only pair is excluded because `g^2` is an all-words rival, and
 exhaustive binary search at `L <= 7` finds no counterexample (finite
 evidence only). **No leaf changes status; O3 stays OPEN.**
+
+**Audit (2026-12-15, O3-lag packet).** The note above is independently
+audited in [x10-o3-lag-review-506.md](x10-o3-lag-review-506.md) §0 with an
+independent exact verifier
+[verify_506_x10_o3_lag_audit.py](verify_506_x10_o3_lag_audit.py) (20,830
+checks, written from scratch). Lemma B-L-EXACT and Lemma B-L-LEN are
+re-derived and recomputed exactly (the tolerance-`1/(16L)` integer forcing
+at `m = h = L`, the explicit `L0(c)` threshold by squaring, and a binary
+tolerance-`1/L` sharpness witness). Theorem B-L-GATE is exact for
+`G < 1/1024`, with one boundary repair (R-LAG-2): the boundary
+`G = 1/1024` is also refuted along `1024 | L` (equality `L = 1024 K`), so
+soundness of the sparse family needs `G > 1/1024`; the `c_q` bound of
+Corollary B-L-CQ is unchanged and scoped to that family, and the Sec. 3.3
+marker threshold is `4.52*10^13`, not `4.5*10^5` (R-LAG-1). The imported
+coverage constants recompute (`6*10^8`, `3*10^12`, `1.4*10^12`), with
+scope repairs (R-LAG-3: tag-12 is `(P-complete)` plus slice `(P-sound)`,
+not unconditional promise-certification; R-LAG-4: ANCHOR needs `L >= 17`,
+class empty for `L > 3^16+16`). LAG-TILE and LAG-FIBRE are proved and the
+exhaustive binary search `L <= 7` is recomputed independently (no
+counterexample; extended range `L <= 5`, `h <= 3L` also empty). **O3 stays
+OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
 
 **Closes M2 if proved?** One of the four; see O1.
 
