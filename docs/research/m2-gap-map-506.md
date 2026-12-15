@@ -1034,6 +1034,49 @@ Exact verifier
 functionals; correctness only over the read law) and does not
 settle `H_SUM^eta`. **No leaf changes status; O3 stays OPEN.**
 
+**Progress, not a closure (2026-12-15, O3-reg packet).** The note
+[x10-o3-reg-506.md](x10-o3-reg-506.md) (branch
+`research/506-s50-o3reg-20261215`, based on `origin/optimal-noisy`; exact
+verifier [verify_506_x10_o3_reg.py](verify_506_x10_o3_reg.py), 873,406
+checks; unaudited) proves two things on `R1reg \ W_R1`. (i) Proposition 2.1:
+the audited `MARKext` decoder with a deterministic structural certificate
+(band, primitivity, marker unique in the candidate) is `(P-complete)` on
+`H_mark = MARKext ∩ R1reg` at `c_q = 5.25*10^14`, `O(nL)` work — including
+the `A^{h-1}C` family at `h = L+1` outside `W_R1` — with no `(P-sound)`
+clause claimed. (ii) Theorem OBS: no candidate-conditioned certificate
+whose acceptance implies the placement-averaged marker-length interval test
+and width-9 spectrum agreement (class `ℳ` of the note, arbitrary tolerance
+schedules) can be `(P-sound)`: for `L >= 400` and `u >= 2*10^9` it accepts
+the wrong candidate `A^L C` under the proportional rival
+`A^x C A^{2L-x} C` (both in `C_506`, identical marker mean and width-9
+frequencies) with probability `> 7/8` at an explicit
+`n1 >= C0 N*(2L+2, L, 2^-u)`, for every `C0`. The remaining open statement
+is `(SOUND_MARK)`: a degree-≤4 extension-pattern certificate, whose
+missing combinatorial core is the Arc Lemma stated in the note.
+**No leaf changes status; O3 stays OPEN.**
+
+**Audit (2026-12-15, O3-reg packet).** The note above is independently
+audited in [x10-o3-reg-review-506.md](x10-o3-reg-review-506.md) §0. Verdicts
+with independent exact verifier
+[verify_506_x10_o3_reg_audit.py](verify_506_x10_o3_reg_audit.py) (1,543,022
+checks, written from scratch). Proposition 2.1 stands with minor repairs
+(the `A^{h-1}C` family is in `H_mark` for `L > 5`; the exposed selected arm
+is an interface extension of Theorem 5.1; `H_mark` is a home class in
+`R1reg` meeting `R1reg \ W_R1` at `A^{h-1}C`, not contained in it). Theorem
+OBS is **not established as written**: the pair, the equal marker mean, the
+proportional width-9 spectrum, the forced tolerances and the union-bound
+arithmetic are exact, but class `M` (`accepts only if`) also contains rules
+with extra tests, one of which is complete on `g_L` and rejects `S_P`, so
+acceptance under `S_P` does not follow (repair R-O1 restricts `M` to rules
+accepting whenever both tests hold). The `u >= 2*10^9` range is a
+Chebyshev/union-bound artefact: since `(P-sound)` is universal in `u`, it
+does not weaken the refutation for a branch complete at every `u`, and
+Bernstein lowers it to `3.2*10^6` (R-O2). The Arc Lemma is already proved
+for unbordered `g` (in particular `g_L = A^L C`); the general case stays
+open. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS with minor repairs** (R-O3, R-O4); item 2 **FAIL as written** -- the pair, the equal marker mean, the proportional width-9 spectrum, the forced tolerances and the union-bound arithmetic are exact, but acceptance under `S_P` does not follow from the two tests: class `M` as defined also contains rules with extra tests, and one such rule is complete on `g_L` and rejects `S_P` (R-O1); the `u >= 2*10^9` range is a proof artefact, not a weakening of the `(P-sound)` refutation for a branch complete at every `u`, and Bernstein lowers it to `3.2*10^6` (R-O2); item 3 **PASS**; item 4 **PASS with repairs**; `O3` stays **OPEN**>>
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
