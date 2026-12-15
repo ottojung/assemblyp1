@@ -1,8 +1,9 @@
 # The accept side of `Psi_U'` at `h = L`: exact `2^-u` completeness, the `(S)`-conditional small-`L` assembly, and the runtime/`(GUARD)` status (#506 milestone 3, exactly `epsilon = 1/20`)
 
 Status: **research note plus kernel-checked Lean module
-`AssemblyP1/Noisy5BLGuardQ6.lean`, PROVED-UNAUDITED** (author's note; no
-independent review yet). Session 50, 2026-12-15, branch
+`AssemblyP1/Noisy5BLGuardQ6.lean`, PROVED-AUDITED** (independent review:
+[lean-506-guard-q6-review-506.md](lean-506-guard-q6-review-506.md) §Verdicts --
+PASS with repairs R1-R2, documentation only). Session 50, 2026-12-15, branch
 `research/506-s50-leanq6-20261215`, based on `origin/optimal-noisy`
 (`995e4282`). Exactly `epsilon = 1/20`; no other noise rate is considered.
 No milestone completion, `(GUARD)`, Theorem SG/SP or general lower bound is
@@ -209,14 +210,16 @@ originals were not modified), so Mathlib was not built from source.
 
 ## 6. Limitations
 
-* Author's note; the module has no independent review yet (PROVED-UNAUDITED).
+* The module has an independent review:
+  [lean-506-guard-q6-review-506.md](lean-506-guard-q6-review-506.md) (PASS
+  with repairs R1-R2, documentation only).
 * The `(S)` conjunct is not discharged: `hS` is a hypothesis and the concrete
   `Psi_{L-1}` test is not in Lean.
 * No runtime statement in any cost model.
 * No `(GUARD)`, Theorem SG-2L, Theorem SG, Proposition SP, lower bound or
   milestone completion is claimed.
-* The sharper `(Q)` tail is proved, not audited; the finite verifier is only a
-  cross-check of the exact arithmetic.
+* The sharper `(Q)` tail is proved and reviewed; the finite verifier is a
+  cross-check of the exact arithmetic, not a proof.
 
 ## Ledger
 
@@ -230,8 +233,8 @@ originals were not modified), so Mathlib was not built from source.
   accept side at `h = L` is proved at the exact `2^-u` completeness for every
   `L >= 2` (`PsiUc_accept_rotate_le`, with `hS` at `L <= 17`). Runtime and
   `(GUARD)` are not formalized.
-- **Epistemic class.** Kernel-checked Lean (PROVED-UNAUDITED) plus exact
-  finite computation; no independent audit yet.
+- **Epistemic class.** Kernel-checked Lean (independently reviewed:
+  PROVED-AUDITED) plus exact finite computation.
 - **Assumptions.** The repository read model at exactly 5% symmetric
   substitution; `h = L`; `L >= 2`, `u >= 3`, the two `n`-thresholds, the gate,
   primitivity and `g` a rotation of `S`; `hS` on the `L <= 17` branch (the

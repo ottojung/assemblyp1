@@ -125,7 +125,7 @@ obstruction of its parent.
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
     - `Psi_U` accept-side `(Q)` chain [PROVED-AUDITED] (E40)
-      - `Psi_U` accept side at `h = L`: exact `2^-u` completeness [PROVED-UNAUDITED] (E41)
+      - `Psi_U` accept side at `h = L`: exact `2^-u` completeness [PROVED-AUDITED] (E41)
       - `Psi_U` accept side `(S)` conjunct at `L <= 17` [CONDITIONAL] (E42)
       - `Psi_U` worst-case `O(nL)` runtime [OPEN] (E43)
     - `X10'` decoder remainder [OPEN] (E22)
@@ -321,9 +321,11 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 
 ENTRY E41
 NODE: Psi_U accept side at h = L: exact 2^-u completeness (sharper (Q) tail)
-LABEL: PROVED-UNAUDITED
+LABEL: PROVED-AUDITED
 NOTE: [lean-506-guard-q6-506.md](lean-506-guard-q6-506.md) §Status
-STATUS: <<**research note plus kernel-checked Lean module `AssemblyP1/Noisy5BLGuardQ6.lean`, PROVED-UNAUDITED** (author's note; no independent review yet)>>
+STATUS: <<**research note plus kernel-checked Lean module `AssemblyP1/Noisy5BLGuardQ6.lean`, PROVED-AUDITED** (independent review: [lean-506-guard-q6-review-506.md](lean-506-guard-q6-review-506.md) §Verdicts -- PASS with repairs R1-R2, documentation only)>>
+AUDIT: [lean-506-guard-q6-review-506.md](lean-506-guard-q6-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only; repairs applied on this review branch); every packet item passes after the repairs.>>
 
 ENTRY E42
 NODE: Psi_U accept side (S) conjunct at L <= 17

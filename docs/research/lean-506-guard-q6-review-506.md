@@ -29,7 +29,7 @@ Independent checker: [verify_506_guard_q6_review.py](verify_506_guard_q6_review.
 | (2) `#print axioms` on every new endpoint | **PASS** | 11 endpoints at `AssemblyP1.lean:1913-1923`; each reports only `[propext, Classical.choice, Quot.sound]`. No `sorryAx`. |
 | (3) Forbidden constructs | **PASS** | Grep hits only the module doc comment (`Noisy5BLGuardQ6.lean:31-32`); a comment-stripped scan finds no code occurrence of `sorry`/`admit`/`axiom`/`native_decide`/`implemented_by`/`unsafe`/`opaque`/`extern`. |
 | (4) Statements mean what the note says | **PASS** | Sections 3-4: the `(S)` conjunct is already `L <= 17`-only in the research guard note, `hS` is a genuine hypothesis and is labelled, the small-`L` theorems are non-vacuous, the `2^-(u+4)` tail holds exactly for `u = 3..200`, and the five-term totals are `15*2^-(u+4)` and `(7/8)2^-u + 2^-(u+34)`, both `<= 2^-u`. |
-| (5) Docs and gap map honest; verifier on the merged tree | **PASS with repairs** | R1-R2: the source note still said "no independent review yet" and E41 was `PROVED-UNAUDITED`; both are updated. `verify_506_m2_gap_map.py` prints `OK: 724 gap-map checks passed`; `check-research-docs.py` passes. |
+| (5) Docs and gap map honest; verifier on the merged tree | **PASS with repairs** | R1-R2: the source note still said "no independent review yet" and E41 was `PROVED-UNAUDITED`; both are updated. `verify_506_m2_gap_map.py` prints `OK: 731 gap-map checks passed` (724 before R2); `check-research-docs.py` passes. |
 
 Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2
 (documentation only; repairs applied on this review branch); every packet
@@ -166,7 +166,7 @@ computation plus the standard primitive-word argument, not a kernel check.
 * The note's Section 5 job counts (9164 module, 10048 root), verifier `OK`
   and clean grep reproduce on the merged tree.
 * `python3 docs/research/verify_506_m2_gap_map.py` prints
-  `OK: 724 gap-map checks passed` on the tree merged with
+  `OK: 731 gap-map checks passed` (724 before R2) on the tree merged with
   `origin/optimal-noisy`, and `python3 scripts/check-research-docs.py` passes.
 * `git merge-tree --write-tree origin/optimal-noisy HEAD` is clean.
 
