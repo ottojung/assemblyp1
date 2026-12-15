@@ -2388,6 +2388,28 @@ universal vote bound on `RES` stays **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** (R-O5G-1, applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-15, O5 residual packet; unaudited).**
+[x10-o5-res-506.md](x10-o5-res-506.md) (exact verifier
+`verify_506_x10_o5_res.py`) attacks the residual `RES` of the generalisation
+packet on the majority / `B_r` route. Proved: the hit characterisation for
+the periodic-defect family (every anchor window is `A` except one `G` at
+offset `j` and one `C` at offset `(j+8) mod 16`, so a hit is a cyclic
+16-window `G`/`C`/`A`-pattern); the majority certificate `Phi = p_loc -
+S_sum - 1/10 > 0` (with `S_sum = sum_{sigma != 0} P[hit at sigma]` and the
+Hoeffding union condition) implies slice `(P-sound)` with `C_0 <= 6 x 10^8`,
+because `P_0 >= p_loc - Sigma0` and `P - P_0 <= S1` with
+`Sigma0 + S1 = S_sum`, so `P - 2 B_r >= p_loc - S_sum` at every counter; and
+for the periodic-defect family `S(k) = S(25) + (k-25) T` exactly, giving
+`(P-sound)` at every `25 <= k <= 45` (`L = 400..720`). Repair R-O5G-1 is
+applied: the residual is tightened to `RES'` (the split conditions quantify
+over all disjoint intervals), `RES' subseteq RES`, the family lies in
+`RES'`, and the `L = 800` witness of the repair leaves it. The exact located
+probability and bad mass of the family are only bounded, the family is not
+closed for `k >= 46`, and the universal vote bound on `RES'` stays
+**OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R-1--R-O5R-4 (applied on this review branch); the hit characterisation, the majority certificate and `RES'` pass as proved, the family range `25 <= k <= 45` is correct, and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-res-review-506.md](x10-o5-res-review-506.md), verifier `verify_506_x10_o5_res_audit.py` (912 exact checks): the `k = 46` claim is false with exact logarithms (the exact union condition holds at `46` and fails at `47`; only the conservative `ln L <= 11 ln 2` check fails at `46`), and the `f_e` denominator, the near-value range and the `RES''` boundary were corrected.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
