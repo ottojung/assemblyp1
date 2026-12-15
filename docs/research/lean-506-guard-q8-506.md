@@ -40,9 +40,12 @@ point in any decision).
 | Word sizes: state the assumption and check every counter and threshold | **PROVED**: `width n L = 16 * W n L`, `W n L = Nat.log 2 (n * L + L + 2) + 8`; under the gate `W >= 35`; `2^28`, `2^29`, `Lambda = 10^5`, `C_G = 10^6`, `10^7` and every comparison cross product fit (`Thresholds_fit`, `varFit`, `umFit`, `bndFit`, `qFit`, `smallFit`, `uFit`). |
 | E43 | **stays OPEN**: there is no `CleanRAMMachine.Code` program with a `Runs` derivation for the guard, so the operational refinement of the cost function is missing (Section 2). |
 
-New kernel-checked endpoints (registered with `#print axioms` in
-`AssemblyP1.lean`, each reporting only
-`[propext, Classical.choice, Quot.sound]`):
+New kernel-checked endpoints.  The sixteen registered with `#print axioms` in
+`AssemblyP1.lean` are `psiOK_iff`, `vConjOK_iff`, `uOK_iff`, `umConjOK_iff`,
+`bndConjOK_iff`, `qConjOK_iff`, `smallConjOK_iff`, `primOK_iff`,
+`guardCost_le`, `varFit`, `umFit`, `bndFit`, `qFit`, `smallFit`, `uFit` and
+`Thresholds_fit`; each reports only `[propext, Classical.choice, Quot.sound]`.
+The remaining rows are checked by the module build but are not registered:
 
 | Result | Endpoint |
 |---|---|
@@ -133,9 +136,12 @@ stageCost n L u =
 guardCost n L u = if gate L u n then stageCost n L u else 4 + L
 ```
 
-Each summand is a deliberate upper bound of the corresponding stage's
-primitive operations (constants are loose, as in `CleanLinearRuntime`).  The
-gate short-circuits: below it only the candidate is read (`4 + L`).
+Each summand is a deliberate accounting estimate of the corresponding stage's
+primitive operations (constants are loose, as in `CleanLinearRuntime`); the
+estimates are not proved against `psiOK`, and the `(Q)` charge `8u + 8` is
+even below `G_Q = 6u + 25` for `u <= 8` (see the review
+[lean-506-guard-q8-review-506.md](lean-506-guard-q8-review-506.md) Section 3).
+The gate short-circuits: below it only the candidate is read (`4 + L`).
 
 **Theorem (`guardCost_le`).** For every `n >= 1`, `L >= 2`, `u >= 3`,
 
@@ -215,8 +221,8 @@ a time.  `.lake` was copied from `/home/lubko/ap1-506/check` with `cp -a`
 * **E43 stays OPEN.** The cost function is not refined to a
   `CleanRAMMachine.Code` program with `Runs`; there is no instruction-level
   derivation, so the cost is a model-level bound, not an executed count.
-* The per-stage constants are accounting choices (loose upper bounds), as in
-  `CleanLinearRuntime`; they are not measured or compiled.
+* The per-stage constants are accounting choices (not verified upper
+  bounds), as in `CleanLinearRuntime`; they are not measured or compiled.
 * `psiOK_iff` assumes `2 <= n` (the guard's gate makes this automatic above
   the gate, but the equivalence is stated with the hypothesis).
 * `(BND)` and `(UM)` are exact decisions for all `L`, matching `otherConj`,

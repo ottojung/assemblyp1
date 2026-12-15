@@ -10,7 +10,7 @@ cost model.  Two layers are used, exactly as in the clean pipeline:
 * **Stage costs** in the style of `AssemblyP1.CleanLinearRuntime`
   (`costAlong`, `auditedCost`): each stage is charged by an explicit
   operation count (`guardCost` below), the gate short-circuits below the
-  sample threshold, and the total is bounded by `8192 * (n * L) + L + 32`
+  sample threshold, and the total is bounded by `1024 * (n * L) + L + 64`
   word operations for every input with `n >= 1`, `L >= 2`, `u >= 3`.
 * **Word size** in the style of `AssemblyP1.CleanRAMArithmetic`:
   `width n L = 16 * W n L` with `W n L = Nat.log 2 (n * L + L + 2) + 8`.
