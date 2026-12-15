@@ -285,7 +285,8 @@ def afterCode : Code := .loop rA2 afterBody
 def outerBody : Code :=
   .seq (block [.mov rJ rL])
     (.seq innerCode
-      (.seq afterCode (block [.bin .sub rI rI rOne])))
+      (.seq (block [.imm rA2 4])
+        (.seq afterCode (block [.bin .sub rI rI rOne]))))
 
 def outerCode : Code := .loop rI outerBody
 
@@ -315,9 +316,7 @@ def setupSqs : List Instr :=
    .bin .add rAdr rAdr rOne, .store rAdr rTmp,
    .bin .add rAdr rAdr rOne, .store rAdr rTmp]
 
-def setupCode : Code :=
-  .seq (block setupInit) (.seq (block setupCounters)
-    (.seq (block setupSums) (block setupSqs)))
+def setupCode : Code := block setupInit
 
 /-- The letter pass program: setup then scan every read. -/
 def letterPass : Code := .seq setupCode outerCode
@@ -1386,6 +1385,512 @@ theorem afterCode_runs {w : ℕ} (s : State w) (cntBase sumBase sqBase : ℕ)
         (fun h => hr (by rw [h]; simp)) (fun h => hr (by rw [h]; simp))
         (fun h => hr (by rw [h]; simp))
     exact regVal_of_preserves hm hp
+
+
+/-! ## 9. Count bounds, setup, and read-region framing -/
+
+theorem readCount_le {L : ℕ} (Y : DNARead L) (a : DNA) : readCount Y a ≤ L := by
+  have h := prefixCount_le Y L a
+  rw [prefixCount_eq] at h
+  exact h
+
+theorem sumL_le {L : ℕ} (rs : List (DNARead L)) (a : DNA) :
+    sumL rs a ≤ rs.length * L := by
+  induction rs with
+  | nil => simp [sumL]
+  | cons Y rs ih =>
+      rw [sumL_cons]
+      have h1 := readCount_le Y a
+      have h2 := ih
+      rw [List.length_cons, Nat.add_mul, one_mul]
+      omega
+
+theorem sqL_le {L : ℕ} (rs : List (DNARead L)) (a : DNA) :
+    sqL rs a ≤ rs.length * (L * L) := by
+  induction rs with
+  | nil => simp [sqL]
+  | cons Y rs ih =>
+      rw [sqL_cons]
+      have h1 : (readCount Y a) ^ 2 ≤ L * L := by
+        rw [pow_two (readCount Y a)]
+        exact Nat.mul_le_mul (readCount_le Y a) (readCount_le Y a)
+      have h2 := ih
+      rw [List.length_cons, Nat.add_mul, one_mul]
+      omega
+
+theorem ReadsMem_frame {w L : ℕ} {s t : State w} {cb sb qb : ℕ}
+    (hframe : ∀ x : Word w, (∀ b : DNA, x ≠ encode w (cb + b.val)) →
+      (∀ b : DNA, x ≠ encode w (sb + b.val)) →
+      (∀ b : DNA, x ≠ encode w (qb + b.val)) → t.mem x = s.mem x)
+    (hcb : ∀ b : DNA, cb + b.val < 2 ^ w) (hsb : ∀ b : DNA, sb + b.val < 2 ^ w)
+    (hqb : ∀ b : DNA, qb + b.val < 2 ^ w) (hsbge : cb ≤ sb) (hqbge : cb ≤ qb) :
+    ∀ {rs : List (DNARead L)} {start : ℕ}, start + rs.length * L ≤ cb →
+      start + rs.length * L < 2 ^ w → ReadsMem s start rs → ReadsMem t start rs
+  | [], _, _, _, _ => trivial
+  | Y :: rs, start, hle, hlt, hRead => by
+      obtain ⟨hY, hRest⟩ := hRead
+      have hlen : (Y :: rs).length * L = L + rs.length * L := by
+        simp only [List.length_cons, Nat.add_mul, one_mul]
+        ring
+      refine ⟨?_, ?_⟩
+      · intro j
+        have hjlt : start + j.val < 2 ^ w := by
+          rw [hlen] at hlt
+          have := j.isLt
+          omega
+        have h1 : ∀ b : DNA, encode w (start + j.val) ≠ encode w (cb + b.val) := by
+          intro b
+          apply encode_ne hjlt (hcb b)
+          rw [hlen] at hle
+          have := j.isLt
+          have := b.isLt
+          omega
+        have h2 : ∀ b : DNA, encode w (start + j.val) ≠ encode w (sb + b.val) := by
+          intro b
+          apply encode_ne hjlt (hsb b)
+          rw [hlen] at hle
+          have := j.isLt
+          have := b.isLt
+          omega
+        have h3 : ∀ b : DNA, encode w (start + j.val) ≠ encode w (qb + b.val) := by
+          intro b
+          apply encode_ne hjlt (hqb b)
+          rw [hlen] at hle
+          have := j.isLt
+          have := b.isLt
+          omega
+        rw [hframe _ h1 h2 h3]
+        exact hY j
+      · apply ReadsMem_frame hframe hcb hsb hqb hsbge hqbge (rs := rs) (start := start + L)
+        · rw [hlen] at hle
+          omega
+        · rw [hlen] at hlt
+          omega
+        · exact hRest
+
+theorem setup_runs {w : ℕ} (s : State w) (n L rb cb sb qb : ℕ)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hBase : regVal s rBase = rb)
+    (hCntR : regVal s rCnt = cb) (hSumB : regVal s rSumBase = sb)
+    (hSqB : regVal s rSqBase = qb) (hw1 : 1 < 2 ^ w) :
+    ∃ t, Runs setupCode s t 11 ∧
+      regVal t rI = n ∧ regVal t rJ = L ∧ regVal t rPtr = rb ∧ regVal t rOne = 1 ∧
+      regVal t rCnt = cb ∧ regVal t rSumBase = sb ∧ regVal t rSqBase = qb ∧
+      regVal t rL = L ∧ regVal t rN = n ∧ regVal t rBase = rb ∧ t.mem = s.mem := by
+  have hlen : setupInit.length = 5 := rfl
+  let a0 := (Instr.mov rI rN).exec s
+  let a1 := (Instr.mov rJ rL).exec a0
+  let a2 := (Instr.mov rPtr rBase).exec a1
+  let a3 := (Instr.imm rOne 1).exec a2
+  let a4 := (Instr.imm rTmp 0).exec a3
+  have hbody : Runs setupCode s a4 11 := by
+    have h := block_runs setupInit s
+    have he : execBlock setupInit s = a4 := rfl
+    rw [he, hlen] at h
+    exact h
+  have p0I : regVal a0 rI = n := by
+    have h : regVal a0 rI = (s.get rN).val := at_put_same s rI _
+    rw [h]; exact hN
+  have p0Cnt : regVal a0 rCnt = cb := by
+    simpa [a0, Instr.exec, at_put_other] using hCntR
+  have p0SumB : regVal a0 rSumBase = sb := by
+    simpa [a0, Instr.exec, at_put_other] using hSumB
+  have p0SqB : regVal a0 rSqBase = qb := by
+    simpa [a0, Instr.exec, at_put_other] using hSqB
+  have p0L : regVal a0 rL = L := by
+    simpa [a0, Instr.exec, at_put_other] using hLr
+  have p0N : regVal a0 rN = n := by
+    simpa [a0, Instr.exec, at_put_other] using hN
+  have p0Base : regVal a0 rBase = rb := by
+    simpa [a0, Instr.exec, at_put_other] using hBase
+  have p1J : regVal a1 rJ = L := by
+    have h : regVal a1 rJ = (a0.get rL).val := at_put_same a0 rJ _
+    rw [h]
+    exact p0L
+  have p1I : regVal a1 rI = n := by
+    simpa [a1, Instr.exec, at_put_other] using p0I
+  have p1Cnt : regVal a1 rCnt = cb := by
+    simpa [a1, Instr.exec, at_put_other] using p0Cnt
+  have p1SumB : regVal a1 rSumBase = sb := by
+    simpa [a1, Instr.exec, at_put_other] using p0SumB
+  have p1SqB : regVal a1 rSqBase = qb := by
+    simpa [a1, Instr.exec, at_put_other] using p0SqB
+  have p1L : regVal a1 rL = L := by
+    simpa [a1, Instr.exec, at_put_other] using p0L
+  have p1N : regVal a1 rN = n := by
+    simpa [a1, Instr.exec, at_put_other] using p0N
+  have p1Base : regVal a1 rBase = rb := by
+    simpa [a1, Instr.exec, at_put_other] using p0Base
+  have p2Ptr : regVal a2 rPtr = rb := by
+    have h : regVal a2 rPtr = (a1.get rBase).val := at_put_same a1 rPtr _
+    rw [h]
+    exact p1Base
+  have p2I : regVal a2 rI = n := by
+    simpa [a2, Instr.exec, at_put_other] using p1I
+  have p2J : regVal a2 rJ = L := by
+    simpa [a2, Instr.exec, at_put_other] using p1J
+  have p2Cnt : regVal a2 rCnt = cb := by
+    simpa [a2, Instr.exec, at_put_other] using p1Cnt
+  have p2SumB : regVal a2 rSumBase = sb := by
+    simpa [a2, Instr.exec, at_put_other] using p1SumB
+  have p2SqB : regVal a2 rSqBase = qb := by
+    simpa [a2, Instr.exec, at_put_other] using p1SqB
+  have p2L : regVal a2 rL = L := by
+    simpa [a2, Instr.exec, at_put_other] using p1L
+  have p2N : regVal a2 rN = n := by
+    simpa [a2, Instr.exec, at_put_other] using p1N
+  have p2Base : regVal a2 rBase = rb := by
+    simpa [a2, Instr.exec, at_put_other] using p1Base
+  have p3One : regVal a3 rOne = 1 := by
+    have h : regVal a3 rOne = (encode w 1).val := at_put_same a2 rOne _
+    rw [h]
+    exact encode_exact w 1 hw1
+  have p3I : regVal a3 rI = n := by
+    simpa [a3, Instr.exec, at_put_other] using p2I
+  have p3J : regVal a3 rJ = L := by
+    simpa [a3, Instr.exec, at_put_other] using p2J
+  have p3Ptr : regVal a3 rPtr = rb := by
+    simpa [a3, Instr.exec, at_put_other] using p2Ptr
+  have p3Cnt : regVal a3 rCnt = cb := by
+    simpa [a3, Instr.exec, at_put_other] using p2Cnt
+  have p3SumB : regVal a3 rSumBase = sb := by
+    simpa [a3, Instr.exec, at_put_other] using p2SumB
+  have p3SqB : regVal a3 rSqBase = qb := by
+    simpa [a3, Instr.exec, at_put_other] using p2SqB
+  have p3L : regVal a3 rL = L := by
+    simpa [a3, Instr.exec, at_put_other] using p2L
+  have p3N : regVal a3 rN = n := by
+    simpa [a3, Instr.exec, at_put_other] using p2N
+  have p3Base : regVal a3 rBase = rb := by
+    simpa [a3, Instr.exec, at_put_other] using p2Base
+  have fI : regVal a4 rI = n := by
+    simpa [a4, Instr.exec, at_put_other] using p3I
+  have fJ : regVal a4 rJ = L := by
+    simpa [a4, Instr.exec, at_put_other] using p3J
+  have fPtr : regVal a4 rPtr = rb := by
+    simpa [a4, Instr.exec, at_put_other] using p3Ptr
+  have fOne : regVal a4 rOne = 1 := by
+    simpa [a4, Instr.exec, at_put_other] using p3One
+  have fCnt : regVal a4 rCnt = cb := by
+    simpa [a4, Instr.exec, at_put_other] using p3Cnt
+  have fSumB : regVal a4 rSumBase = sb := by
+    simpa [a4, Instr.exec, at_put_other] using p3SumB
+  have fSqB : regVal a4 rSqBase = qb := by
+    simpa [a4, Instr.exec, at_put_other] using p3SqB
+  have fL : regVal a4 rL = L := by
+    simpa [a4, Instr.exec, at_put_other] using p3L
+  have fN : regVal a4 rN = n := by
+    simpa [a4, Instr.exec, at_put_other] using p3N
+  have fBase : regVal a4 rBase = rb := by
+    simpa [a4, Instr.exec, at_put_other] using p3Base
+  have fmem : a4.mem = s.mem := rfl
+  exact ⟨a4, hbody, fI, fJ, fPtr, fOne, fCnt, fSumB, fSqB, fL, fN, fBase, fmem⟩
+
+/-! ## 10. One read: count its letters and accumulate -/
+
+set_option maxHeartbeats 800000 in
+theorem outerBody_runs {w L : ℕ} (s : State w) (Y : DNARead L)
+    (start cb sb qb i : ℕ) (sums sqs : DNA → ℕ)
+    (hLw : L < 2 ^ w) (hstart : start + L < 2 ^ w) (hdisjRead : start + L ≤ cb)
+    (hcb4 : cb + 4 ≤ 2 ^ w) (hsb4 : sb + 4 ≤ 2 ^ w) (hqb4 : qb + 4 ≤ 2 ^ w)
+    (hCS : cb + 4 ≤ sb) (hCQ : cb + 4 ≤ qb) (hSQ : sb + 4 ≤ qb)
+    (hLr : regVal s rL = L) (hPtr : regVal s rPtr = start) (hI : regVal s rI = i)
+    (hCntR : regVal s rCnt = cb) (hSumB : regVal s rSumBase = sb)
+    (hSqB : regVal s rSqBase = qb) (hOne : regVal s rOne = 1)
+    (hCnt0 : CntMem s cb (fun _ => 0)) (hAcc : AccMem s sb qb sums sqs)
+    (hRead : ∀ t : Fin L, s.mem (encode w (start + t.val)) = encode w (Y t).val)
+    (hcsB : ∀ b : DNA, sums b + readCount Y b < 2 ^ w)
+    (hqsB : ∀ b : DNA, sqs b + (readCount Y b) ^ 2 < 2 ^ w)
+    (hc2 : L * L < 2 ^ w) (h4w : 4 < 2 ^ w) :
+    ∃ t, Runs outerBody s t (16 * L + 135) ∧
+      regVal t rI = i - 1 ∧ regVal t rPtr = start + L ∧
+      AccMem t sb qb (fun b => sums b + readCount Y b) (fun b => sqs b + (readCount Y b) ^ 2) ∧
+      CntMem t cb (fun _ => 0) ∧ regVal t rOne = 1 ∧
+      regVal t rCnt = cb ∧ regVal t rSumBase = sb ∧ regVal t rSqBase = qb ∧
+      regVal t rL = L ∧
+      (∀ x : Word w, (∀ b : DNA, x ≠ encode w (cb + b.val)) →
+        (∀ b : DNA, x ≠ encode w (sb + b.val)) →
+        (∀ b : DNA, x ≠ encode w (qb + b.val)) → t.mem x = s.mem x) := by
+  -- A: mov rJ rL
+  let tA := execBlock [.mov rJ rL] s
+  have hA : Runs (block [.mov rJ rL]) s tA 3 := block_runs [.mov rJ rL] s
+  have hAJ : regVal tA rJ = L := by
+    have h : regVal tA rJ = (s.get rL).val := at_put_same s rJ _
+    rw [h]; exact hLr
+  have hAPtr : regVal tA rPtr = start :=
+    (at_put_other s rJ rPtr _ (by decide)).trans hPtr
+  have hACnt : regVal tA rCnt = cb :=
+    (at_put_other s rJ rCnt _ (by decide)).trans hCntR
+  have hASumB : regVal tA rSumBase = sb :=
+    (at_put_other s rJ rSumBase _ (by decide)).trans hSumB
+  have hASqB : regVal tA rSqBase = qb :=
+    (at_put_other s rJ rSqBase _ (by decide)).trans hSqB
+  have hAOne : regVal tA rOne = 1 :=
+    (at_put_other s rJ rOne _ (by decide)).trans hOne
+  have hAI : regVal tA rI = i :=
+    (at_put_other s rJ rI _ (by decide)).trans hI
+  have hAL : regVal tA rL = L :=
+    (at_put_other s rJ rL _ (by decide)).trans hLr
+  have hAmem : tA.mem = s.mem := rfl
+  -- B: inner loop
+  obtain ⟨tB, hB, hBJ, hBPtr, hBCnt, hBCntR, hBOne, hBRead, hBAcc, hBFrame⟩ :=
+    innerCode_runs tA Y start cb sb qb sums sqs hLw hstart hcb4 (Or.inl hdisjRead)
+      hCS hCQ hsb4 hqb4 hAJ hAPtr hCnt0 hACnt hAOne hRead hAcc
+  have hBSumB : regVal tB rSumBase = sb :=
+    (regVal_of_preserves hB (innerCode_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hASumB
+  have hBSqB : regVal tB rSqBase = qb :=
+    (regVal_of_preserves hB (innerCode_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hASqB
+  have hBL : regVal tB rL = L :=
+    (regVal_of_preserves hB (innerCode_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hAL
+  have hBI : regVal tB rI = i :=
+    (regVal_of_preserves hB (innerCode_preserves (by decide) (by decide) (by decide)
+      (by decide) (by decide))).trans hAI
+  -- C: imm rA2 4
+  let tC := execBlock [.imm rA2 4] tB
+  have hC : Runs (block [.imm rA2 4]) tB tC 3 := block_runs [.imm rA2 4] tB
+  have hCA2 : regVal tC rA2 = 4 := by
+    have h : regVal tC rA2 = (encode w 4).val := at_put_same tB rA2 _
+    rw [h]
+    exact encode_exact w 4 h4w
+  have hCCnt : regVal tC rCnt = cb :=
+    (at_put_other tB rA2 rCnt _ (by decide)).trans hBCntR
+  have hCSumB : regVal tC rSumBase = sb :=
+    (at_put_other tB rA2 rSumBase _ (by decide)).trans hBSumB
+  have hCSqB : regVal tC rSqBase = qb :=
+    (at_put_other tB rA2 rSqBase _ (by decide)).trans hBSqB
+  have hCOne : regVal tC rOne = 1 :=
+    (at_put_other tB rA2 rOne _ (by decide)).trans hBOne
+  have hCPtr : regVal tC rPtr = start + L :=
+    (at_put_other tB rA2 rPtr _ (by decide)).trans hBPtr
+  have hCI : regVal tC rI = i :=
+    (at_put_other tB rA2 rI _ (by decide)).trans hBI
+  have hCL : regVal tC rL = L :=
+    (at_put_other tB rA2 rL _ (by decide)).trans hBL
+  have hCmem : tC.mem = tB.mem := rfl
+  -- D: accumulation loop
+  obtain ⟨tD, hD, hDA2, hDCnt, hDAcc, hDOne, hDFrame, hDPres⟩ :=
+    afterCode_runs tC cb sb qb sums sqs (readCount Y) hCA2 hCCnt hCSumB hCSqB hCOne
+      hBCnt hBAcc ⟨Or.inl hCS, Or.inl hCQ, Or.inl hSQ⟩ hcb4 hsb4 hqb4
+      (fun b => lt_of_le_of_lt (readCount_le Y b) hLw) hcsB
+      (fun b => lt_of_le_of_lt (Nat.mul_le_mul (readCount_le Y b) (readCount_le Y b)) hc2)
+      hqsB
+  have hDPtr : regVal tD rPtr = start + L :=
+    (hDPres rPtr (by decide)).trans hCPtr
+  have hDCntR : regVal tD rCnt = cb :=
+    (hDPres rCnt (by decide)).trans hCCnt
+  have hDSumB : regVal tD rSumBase = sb :=
+    (hDPres rSumBase (by decide)).trans hCSumB
+  have hDSqB : regVal tD rSqBase = qb :=
+    (hDPres rSqBase (by decide)).trans hCSqB
+  have hDL : regVal tD rL = L :=
+    (hDPres rL (by decide)).trans hCL
+  have hDI : regVal tD rI = i :=
+    (hDPres rI (by decide)).trans hCI
+  -- E: sub rI
+  let tE := execBlock [.bin .sub rI rI rOne] tD
+  have hE : Runs (block [.bin .sub rI rI rOne]) tD tE 3 :=
+    block_runs [.bin .sub rI rI rOne] tD
+  have hEI : regVal tE rI = i - 1 := by
+    have h : regVal tE rI = (Bin.sub.eval (tD.get rI) (tD.get rOne)).val :=
+      at_put_same tD rI _
+    rw [h]
+    show (CleanRAMArithmetic.sub (tD.get rI) (tD.get rOne)).val = _
+    rw [sub_exact]
+    change regVal tD rI - regVal tD rOne = _
+    rw [hDI, hDOne]
+  have hEPtr : regVal tE rPtr = start + L :=
+    (at_put_other tD rI rPtr _ (by decide)).trans hDPtr
+  have hEOne : regVal tE rOne = 1 :=
+    (at_put_other tD rI rOne _ (by decide)).trans hDOne
+  have hECnt : regVal tE rCnt = cb :=
+    (at_put_other tD rI rCnt _ (by decide)).trans hDCntR
+  have hESumB : regVal tE rSumBase = sb :=
+    (at_put_other tD rI rSumBase _ (by decide)).trans hDSumB
+  have hESqB : regVal tE rSqBase = qb :=
+    (at_put_other tD rI rSqBase _ (by decide)).trans hDSqB
+  have hEL : regVal tE rL = L :=
+    (at_put_other tD rI rL _ (by decide)).trans hDL
+  have hEmem : tE.mem = tD.mem := rfl
+  have hm0 : Runs outerBody s tE
+      (1 + 3 + (1 + (16 * L + 1) + (1 + 3 + (1 + 121 + 3)))) :=
+    Runs.seq hA (Runs.seq hB (Runs.seq hC (Runs.seq hD hE)))
+  have hm : Runs outerBody s tE (16 * L + 135) := by
+    have hcost : (1 + 3 + (1 + (16 * L + 1) + (1 + 3 + (1 + 121 + 3)))) = 16 * L + 135 := by ring
+    rwa [hcost] at hm0
+  refine ⟨tE, hm, hEI, hEPtr, hDAcc, hDCnt, hEOne, hECnt, hESumB, hESqB, hEL, ?_⟩
+  intro x hc hs hq
+  rw [hEmem, hDFrame x hc hs hq, hCmem, hBFrame x hc, hAmem]
+
+
+/-! ## 11. The letter pass over all reads -/
+
+set_option maxHeartbeats 1200000 in
+theorem letterPass_runs {w L n : ℕ} (s : State w) (r : Fin n → DNARead L) (rb : ℕ)
+    (hLw : L < 2 ^ w) (hlayout : rb + n * L + 12 ≤ 2 ^ w)
+    (hfitS : n * L + L < 2 ^ w) (hfitQ : n * (L * L) + L * L < 2 ^ w)
+    (hfit2 : L * L < 2 ^ w) (hw1 : 1 < 2 ^ w)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hBase : regVal s rBase = rb)
+    (hCntR : regVal s rCnt = rb + n * L) (hSumB : regVal s rSumBase = rb + n * L + 4)
+    (hSqB : regVal s rSqBase = rb + n * L + 8)
+    (hReads : ReadsFlat s rb r) (hCnt0 : CntMem s (rb + n * L) (fun _ => 0))
+    (hAcc0 : AccMem s (rb + n * L + 4) (rb + n * L + 8) (fun _ => 0) (fun _ => 0)) :
+    ∃ t, Runs letterPass s t (16 * (n * L) + 136 * n + 13) ∧
+      AccMem t (rb + n * L + 4) (rb + n * L + 8) (letterSum r) (letterSqSum r) ∧
+      CntMem t (rb + n * L) (fun _ => 0) ∧ regVal t rOne = 1 ∧
+      regVal t rCnt = rb + n * L ∧ regVal t rSumBase = rb + n * L + 4 ∧
+      regVal t rSqBase = rb + n * L + 8 ∧ regVal t rL = L ∧ regVal t rI = 0 := by
+  obtain ⟨t0, hsetup, hI0, hJ0, hPtr0, hOne0, hCntR0, hSumB0, hSqB0, hL0, _hN0, _hBase0,
+      hmem0⟩ :=
+    setup_runs s n L rb (rb + n * L) (rb + n * L + 4) (rb + n * L + 8)
+      hN hLr hBase hCntR hSumB hSqB hw1
+  have hReads0 : ReadsFlat t0 rb r := by
+    intro i j
+    rw [hmem0]
+    exact hReads i j
+  have hCnt00 : CntMem t0 (rb + n * L) (fun _ => 0) := by
+    intro b
+    rw [hmem0]
+    exact hCnt0 b
+  have hAcc00 : AccMem t0 (rb + n * L + 4) (rb + n * L + 8) (fun _ => 0) (fun _ => 0) := by
+    constructor
+    · intro b
+      rw [hmem0]
+      exact hAcc0.1 b
+    · intro b
+      rw [hmem0]
+      exact hAcc0.2 b
+  have readsMem0 : ReadsMem t0 rb (List.ofFn r) := readsMem_ofFn hReads0
+  have aux : ∀ (rs : List (DNARead L)) (done : List (DNARead L)) (s : State w),
+      done ++ rs = List.ofFn r → regVal s rI = rs.length →
+      regVal s rPtr = rb + done.length * L → regVal s rCnt = rb + n * L →
+      regVal s rSumBase = rb + n * L + 4 → regVal s rSqBase = rb + n * L + 8 →
+      regVal s rL = L → regVal s rOne = 1 → CntMem s (rb + n * L) (fun _ => 0) →
+      AccMem s (rb + n * L + 4) (rb + n * L + 8) (fun a => sumL done a)
+        (fun a => sqL done a) →
+      ReadsMem s (rb + done.length * L) rs →
+      ∃ t, Runs outerCode s t ((16 * L + 136) * rs.length + 1) ∧
+        AccMem t (rb + n * L + 4) (rb + n * L + 8) (letterSum r) (letterSqSum r) ∧
+        CntMem t (rb + n * L) (fun _ => 0) ∧ regVal t rOne = 1 ∧
+        regVal t rCnt = rb + n * L ∧ regVal t rSumBase = rb + n * L + 4 ∧
+        regVal t rSqBase = rb + n * L + 8 ∧ regVal t rL = L ∧ regVal t rI = 0 := by
+    intro rs
+    induction rs with
+    | nil =>
+        intro done s hdone hI hPtr hCntR hSumB hSqB hLr hOne hCnt0 hAcc _hReads
+        have hdone' : done = List.ofFn r := by simpa using hdone
+        have hf1 : (fun a => sumL done a) = letterSum r :=
+          funext fun a => by rw [hdone']; exact sumL_ofFn r a
+        have hf2 : (fun a => sqL done a) = letterSqSum r :=
+          funext fun a => by rw [hdone']; exact sqL_ofFn r a
+        rw [hf1, hf2] at hAcc
+        exact ⟨s, Runs.done hI, hAcc, hCnt0, hOne, hCntR, hSumB, hSqB, hLr, hI⟩
+    | cons Y rs ih =>
+        intro done s hdone hI hPtr hCntR hSumB hSqB hLr hOne hCnt0 hAcc hReads
+        obtain ⟨hYwords, hRest⟩ := hReads
+        have hlen : done.length + (Y :: rs).length = n := by
+          have h := congrArg List.length hdone
+          simpa using h
+        have hdn : done.length + 1 ≤ n := by
+          have h := hlen
+          simp only [List.length_cons] at h
+          omega
+        have hstartL : (rb + done.length * L) + L ≤ rb + n * L := by
+          have h1 : (done.length + 1) * L ≤ n * L := Nat.mul_le_mul_right L hdn
+          have h2 : (rb + done.length * L) + L = rb + (done.length + 1) * L := by ring
+          omega
+        obtain ⟨t1, hOuter, hI1, hPtr1, hAcc1, hCnt1, hOne1, hCntR1, hSumB1, hSqB1,
+            hL1, hFrame1⟩ :=
+          outerBody_runs s Y (rb + done.length * L) (rb + n * L) (rb + n * L + 4)
+            (rb + n * L + 8) ((Y :: rs).length) (fun a => sumL done a) (fun a => sqL done a)
+            hLw (by omega) hstartL (by omega) (by omega) (by omega)
+            (by omega) (by omega) (by omega) hLr hPtr hI hCntR hSumB hSqB hOne
+            hCnt0 hAcc hYwords
+            (fun b => by
+              show sumL done b + readCount Y b < 2 ^ w
+              have h1 := sumL_le done b
+              have h2 := readCount_le Y b
+              have h3 : done.length * L ≤ n * L := Nat.mul_le_mul_right L (by omega)
+              omega)
+            (fun b => by
+              show sqL done b + (readCount Y b) ^ 2 < 2 ^ w
+              have h1 := sqL_le done b
+              have h2 : (readCount Y b) ^ 2 ≤ L * L := by
+                rw [pow_two (readCount Y b)]
+                exact Nat.mul_le_mul (readCount_le Y b) (readCount_le Y b)
+              have h3 : done.length * (L * L) ≤ n * (L * L) :=
+                Nat.mul_le_mul_right (L * L) (by omega)
+              omega)
+            hfit2 (by omega)
+        have hAcc1' : AccMem t1 (rb + n * L + 4) (rb + n * L + 8)
+            (fun a => sumL (done ++ [Y]) a) (fun a => sqL (done ++ [Y]) a) := by
+          obtain ⟨hA1, hA2⟩ := hAcc1
+          refine ⟨fun b => ?_, fun b => ?_⟩
+          · rw [hA1 b]
+            congr 1
+            simp [sumL]
+          · rw [hA2 b]
+            congr 1
+            simp [sqL]
+        have hRest1 : ReadsMem t1 (rb + (done ++ [Y]).length * L) rs := by
+          have hlen2 : rb + (done ++ [Y]).length * L = rb + done.length * L + L := by
+            simp
+            ring
+          rw [hlen2]
+          have hstartEq : (rb + done.length * L + L) + rs.length * L = rb + n * L := by
+            have h2 : done.length + rs.length + 1 = n := by
+              have h := hlen
+              simp only [List.length_cons] at h
+              omega
+            calc (rb + done.length * L + L) + rs.length * L
+                = rb + (done.length + rs.length + 1) * L := by ring
+              _ = rb + n * L := by rw [h2]
+          exact ReadsMem_frame hFrame1
+            (fun b => by have := b.isLt; omega) (fun b => by have := b.isLt; omega)
+            (fun b => by have := b.isLt; omega) (by omega) (by omega)
+            (le_of_eq hstartEq) (by rw [hstartEq]; omega) hRest
+        have hI1' : regVal t1 rI = rs.length := by
+          rw [hI1]
+          simp
+        have hPtr1' : regVal t1 rPtr = rb + (done ++ [Y]).length * L := by
+          rw [hPtr1]
+          simp
+          ring
+        obtain ⟨t2, hRest2, hAcc2, hCnt2, hOne2, hCntR2, hSumB2, hSqB2, hL2, hI2⟩ :=
+          ih (done ++ [Y]) t1 (by rw [List.append_assoc]; exact hdone) hI1' hPtr1'
+            hCntR1 hSumB1 hSqB1 hL1 hOne1 hCnt1 hAcc1' hRest1
+        have hne : (s.get rI).val ≠ 0 := by
+          intro hh
+          have h0 : regVal s rI = 0 := hh
+          rw [hI] at h0
+          simp at h0
+        have hm0 : Runs outerCode s t2
+            (1 + (16 * L + 135) + ((16 * L + 136) * rs.length + 1)) :=
+          Runs.more hne hOuter hRest2
+        have hm : Runs outerCode s t2 ((16 * L + 136) * (Y :: rs).length + 1) := by
+          have hcost : (1 + (16 * L + 135) + ((16 * L + 136) * rs.length + 1)) =
+              (16 * L + 136) * (Y :: rs).length + 1 := by
+            simp only [List.length_cons]
+            ring
+          rwa [hcost] at hm0
+        exact ⟨t2, hm, hAcc2, hCnt2, hOne2, hCntR2, hSumB2, hSqB2, hL2, hI2⟩
+  have hAccInit : AccMem t0 (rb + n * L + 4) (rb + n * L + 8)
+      (fun a => sumL ([] : List (DNARead L)) a) (fun a => sqL ([] : List (DNARead L)) a) := by
+    simpa [sumL, sqL] using hAcc00
+  obtain ⟨t1, houter, hAcc1, hCnt1, hOne1, hCntR1, hSumB1, hSqB1, hL1, hI1⟩ :=
+    aux (List.ofFn r) [] t0 (by simp)
+      (by rw [hI0]; simp) (by simpa using hPtr0) hCntR0 hSumB0 hSqB0 hL0 hOne0
+      hCnt00 hAccInit (by simpa using readsMem0)
+  have hm0 : Runs letterPass s t1 (1 + 11 + ((16 * L + 136) * (List.ofFn r).length + 1)) :=
+    Runs.seq hsetup houter
+  have hm : Runs letterPass s t1 (16 * (n * L) + 136 * n + 13) := by
+    have hcost : (1 + 11 + ((16 * L + 136) * (List.ofFn r).length + 1)) =
+        16 * (n * L) + 136 * n + 13 := by
+      rw [List.length_ofFn]
+      ring
+    rwa [hcost] at hm0
+  exact ⟨t1, hm, hAcc1, hCnt1, hOne1, hCntR1, hSumB1, hSqB1, hL1, hI1⟩
 
 
 end AssemblyP1.Noisy5BLGuardRAM
