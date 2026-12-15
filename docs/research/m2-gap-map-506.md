@@ -1116,6 +1116,30 @@ separated only at candidate lag 400. No decoder for `U cap (H^(16))^c` is
 proved (the statistic is a verifier, not an estimator), and the full
 `(P-sound)` clause stays open, so **O4 stays OPEN**.
 
+**Progress, not a closure (2026-12-15, triple packet, unaudited).**
+[x10-triple-506.md](x10-triple-506.md) (exact verifier
+`verify_506_x10_triple.py`, 44 checks) takes up the orient packet's
+`(P-sound)` residual at `B = L` and answers the ordered-triple question
+negatively inside the bounded pattern class, with the orient claims
+re-derived or labelled unaudited rather than imported. It proves the
+general subset-expansion pattern mean under the literal read law
+(triple case displayed; orient pair law as `k = 2`), conditional
+McDiarmid budgets (natural `Lambda`-derived triples at `n = 1000L(u+2)`,
+yardstick `10^11`, `O(nL)`), and the exact triple gap separating the
+orient `L = 33` pair at offsets `(0,1,6)` (cell `(G,A,G)`, gap
+`931/37125`, finite). Its Theorem OBS is a diagonal obstruction: for
+every fixed `k, M, gamma` and every deterministic candidate-only rule
+outputting at most `M` offset sets, there are `L >= 400` (rule-dependent)
+and `S in SING \ H^(16)`, wrong `g*`, with equal counts, equal pair
+counts at `Lambda(g*)`, equal `k`-pattern counts at all of `R(g*)`, hence
+identical centres, and acceptance of `g*` under `S` with probability
+`>= 1 - 2^{-(u+1)}` at `n = O(L(u+2))`; explicit `L = 600` Golomb-marker
+instance for the natural rule. Scope: bounded deterministic
+candidate-derived pattern-frequency verifiers only — no claim that the
+wrapped `ANCHOR` branch is unsound, no decoder for `U cap (H^(16))^c`,
+no general lower bound. No decoder and no `(P-complete)` on
+`U \ E_16` is proved, O4 is unchanged, so **O4 stays OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -1253,6 +1277,25 @@ truths, the `(P-sound)` gap for this branch is exactly truths in
 `SING \ H^(16)` with a wrong non-reversal candidate (plus `B > L`), and the
 note gives an exact `L = 33` pair in `SING \ H^(16)` showing steps 2--4 alone
 cannot close it. Full slice `(P-sound)` stays **OPEN**; O5 stays **OPEN**.
+
+**Progress, not a closure (2026-12-15, triple packet, unaudited).**
+[x10-triple-506.md](x10-triple-506.md) (see O4) proves that the orient
+branch's `(P-sound)` residual — truths in `SING \ H^(16)` with a wrong
+non-reversal candidate at the slice `B = L` — cannot be closed by adding any
+bounded candidate-derived ordered-`k`-tuple pattern steps (fixed `k`,
+fixed offset-set budget `M`, candidate-only deterministic lags,
+`tolerance gamma/L`, `n = O(L(u+2))`, `O(nL)`): for each such rule an
+exact centre-equal obstructing pair `(S, g*)` exists at some `L >= 400`
+with `S in SING \ H^(16)`, on which the pair-plus-pattern steps accept
+the wrong candidate with probability `>= 1 - 2^{-(u+1)}`. The remaining
+slice `(P-sound)` pieces are therefore exactly: non-`SING` rejection and
+reversal rejection under `Gamma(S) >= 1` (orient packet, unaudited),
+`H^(16)` truths (imported `ANCHOR` Theorem A'), and the residual
+`SING \ H^(16)` wrong-non-reversal item, for which any future proof must
+not rest solely on bounded candidate-derived pattern rejection (the
+branch itself is not proved unsound; off-home `ANCHOR` analysis remains
+open). Full slice `(P-sound)`, `B > L`, and composition remain open, so
+O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
