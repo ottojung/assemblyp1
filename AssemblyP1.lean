@@ -29,6 +29,7 @@ import AssemblyP1.Noisy5BLGuardQ3
 import AssemblyP1.Noisy5BLGuardQ4
 import AssemblyP1.Noisy5BLGuardQ5
 import AssemblyP1.Noisy5BLGuardQ6
+import AssemblyP1.Noisy5BLGuardQ7
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1921,3 +1922,41 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardQ6.PsiUc_accept_small_rotate_le
 #print axioms AssemblyP1.Noisy5BLGuardQ6.PsiUc_accept_rotate_le
 #print axioms AssemblyP1.Noisy5BLGuardQ6.otherConj_congr_of_large
+#print axioms AssemblyP1.Noisy5BLGuardQ7.linPos_injective
+#print axioms AssemblyP1.Noisy5BLGuardQ7.xIdx_eq_linPos_zero
+#print axioms AssemblyP1.Noisy5BLGuardQ7.abs_Zsmall_le
+#print axioms AssemblyP1.Noisy5BLGuardQ7.abs_Tsmall_le
+#print axioms AssemblyP1.Noisy5BLGuardQ7.gateSmall_eq_true_iff
+#print axioms AssemblyP1.Noisy5BLGuardQ7.mem_suppSmall
+#print axioms AssemblyP1.Noisy5BLGuardQ7.countSmall_pos_of_mem
+#print axioms AssemblyP1.Noisy5BLGuardQ7.Fsmall_pos
+#print axioms AssemblyP1.Noisy5BLGuardQ7.Fsmall_ge_inv
+#print axioms AssemblyP1.Noisy5BLGuardQ7.Fsmall_le_one
+#print axioms AssemblyP1.Noisy5BLGuardQ7.Bsmall_le_six
+#print axioms AssemblyP1.Noisy5BLGuardQ7.tauLin_nonneg
+#print axioms AssemblyP1.Noisy5BLGuardQ7.tauLin_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ7.expect_prod_M
+#print axioms AssemblyP1.Noisy5BLGuardQ7.prod_ite_one
+#print axioms AssemblyP1.Noisy5BLGuardQ7.sum_ite_one
+#print axioms AssemblyP1.Noisy5BLGuardQ7.sum_ite_one_shift
+#print axioms AssemblyP1.Noisy5BLGuardQ7.cycl_mod_add
+#print axioms AssemblyP1.Noisy5BLGuardQ7.window_linPos_eq_cycl
+#print axioms AssemblyP1.Noisy5BLGuardQ7.expect_Zsmall_eq_card
+#print axioms AssemblyP1.Noisy5BLGuardQ7.nodeWindow_rotate_apply
+#print axioms AssemblyP1.Noisy5BLGuardQ7.countSmall_eq_card_Pnode
+#print axioms AssemblyP1.Noisy5BLGuardQ7.expect_Tsmall
+#print axioms AssemblyP1.Noisy5BLGuardQ7.alpha5_pow_le_three
+#print axioms AssemblyP1.Noisy5BLGuardQ7.abs_Tsmall_sub_Fsmall_le
+#print axioms AssemblyP1.Noisy5BLGuardQ7.half_pow_eq_exp
+#print axioms AssemblyP1.Noisy5BLGuardQ7.lin_tau_mul_sq
+#print axioms AssemblyP1.Noisy5BLGuardQ7.lin_tau_le_half
+#print axioms AssemblyP1.Noisy5BLGuardQ7.lin_exponent
+#print axioms AssemblyP1.Noisy5BLGuardQ7.lin_tail
+#print axioms AssemblyP1.Noisy5BLGuardQ7.um_exponent
+#print axioms AssemblyP1.Noisy5BLGuardQ7.um_letter_tail
+#print axioms AssemblyP1.Noisy5BLGuardQ7.eventProb_exists_le'
+#print axioms AssemblyP1.Noisy5BLGuardQ7.gateSmall_of_threshold
+#print axioms AssemblyP1.Noisy5BLGuardQ7.SconjSmall_accept
+#print axioms AssemblyP1.Noisy5BLGuardQ7.SconjSmall_accept_34
+#print axioms AssemblyP1.Noisy5BLGuardQ7.hS_small
+#print axioms AssemblyP1.Noisy5BLGuardQ7.PsiUc_accept_rotate_le_noS

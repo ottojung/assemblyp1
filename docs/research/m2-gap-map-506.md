@@ -126,7 +126,7 @@ obstruction of its parent.
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
     - `Psi_U` accept-side `(Q)` chain [PROVED-AUDITED] (E40)
       - `Psi_U` accept side at `h = L`: exact `2^-u` completeness [PROVED-AUDITED] (E41)
-      - `Psi_U` accept side `(S)` conjunct at `L <= 17` [CONDITIONAL] (E42)
+      - `Psi_U` accept side `(S)` conjunct at `L <= 17` [PROVED-AUDITED] (E42)
       - `Psi_U` worst-case `O(nL)` runtime [OPEN] (E43)
     - `X10'` decoder remainder [OPEN] (E22)
       - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
@@ -329,9 +329,11 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 
 ENTRY E42
 NODE: Psi_U accept side (S) conjunct at L <= 17
-LABEL: CONDITIONAL
-NOTE: [lean-506-guard-q6-506.md](lean-506-guard-q6-506.md) §1.2
-STATUS: <<The `(S)` conjunct is CONDITIONAL: the concrete small-`L` test `Psi_{L-1}` is not formalized in Lean, and the assembly theorem `PsiUc_accept_small_rotate` takes its completeness as the explicit hypothesis `hS : 1 - 2^-(u+34) <= Pr[Sconj]`.>>
+LABEL: PROVED-AUDITED
+NOTE: [lean-506-guard-q7-506.md](lean-506-guard-q7-506.md) §Status
+STATUS: <<The concrete small-`L` test `Psi_{L-1}` is formalized in Lean and its completeness at `h = L` is proved (`AssemblyP1/Noisy5BLGuardQ7`, PROVED-AUDITED).>>
+AUDIT: [lean-506-guard-q7-review-506.md](lean-506-guard-q7-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only; repairs applied on this review branch); every packet item passes after the repairs.>>
 
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
@@ -458,6 +460,8 @@ NODE: shared (P-sound) certificate self-check
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §5.2 Remark 3.3''
 STATUS: <<(P-sound) is open for every branch (§6)>>
+AUDIT: [lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md) §0. Verdicts
+AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (joint-profile form correct for the factored deterministic class as defined in note §0 - equal joint profiles on the union give equal acceptance; joint persistence condition (iii_J) made explicit, R-C2); item 3 **PASS with repairs** (thresholds 53/104/257/1155 recompute, failure at L0-1, persistence via (iii_J); middle-factor wording corrected, R-C1; no explicit q>=5 value); item 4 **PASS with repairs** (superseded markers and O7 AUDIT-STATUS added; Lemma W and O7 stay OPEN)>>
 ```
 
 ## 3. Open leaves
@@ -1357,7 +1361,6 @@ No decoder for `U cap (H^(16))^c` is
 proved (the statistic is a verifier, not an estimator), and the full
 `(P-sound)` clause stays open, so **O4 stays OPEN**.
 
-
 **Progress, not a closure (2026-12-15, triple packet; audited PASS with
 repairs R-T1--R-T2 in [x10-triple-audit-506.md](x10-triple-audit-506.md)).**
 [x10-triple-506.md](x10-triple-506.md) (exact verifier
@@ -1480,6 +1483,53 @@ and the missing `B_m` comparison step). The `R > 1/4` part of `U \ E_16`, the
 stays OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (applied on this review branch); every packet item passes after the repairs.>>
+
+**Exact obstruction for located-vote decoders, not a closure (2026-12-15,
+O4-decoder packet; unaudited).** The note
+[x10-o4-decoder-506.md](x10-o4-decoder-506.md) (exact verifier
+`verify_506_x10_o4_decoder.py`) takes up the `R > 1/4` part of
+`U \ E_16` at `B = L` via the packet's option (3). On the named class
+`S_U^(L)` (`T, C, G` at `0, 100, 300`, `A` elsewhere; in `U \ E_16`
+for every `L >= 2000` by the audited pu-remainder entry above) it
+proves a spaced-block joint bound: a located read has at most one
+non-special block hit, the at least `floor(L/16)-3` non-special
+blocks are independent Bernoulli(`p1`) hits given the read start
+with `p1 = (4/15)(19/20)^15`, so one read is located with
+probability at most `Pr[Bin(floor(L/16)-3, p1) <= 1]`. Consequently
+every located-vote decoder (any function of the oracle-located
+reads, abstaining on empty - in particular `ANCHOR`/`ANCHOR-SM`
+consensus with perfect anchors) outputs `[S_U^(L)]` with
+probability `< 7/8` at `u = 3`, `n = 160L` (at most `1/2` for
+`L >= 2032`), and `< 7/8` at every fixed gate `n = K L (u+2)` for
+`L >= 16*(128 + floor(9K/56))`; no such decoder is `(P-complete)`
+on this class at any such gate. This is a method obstruction for
+the named family only: non-located estimators, longer anchor
+windows, `U \ SING`, the rest of the `R > 1/4` part, `B > L` and
+the selector composition remain open, and no leaf is upgraded.
+**O4 stays OPEN.**
+
+**Independent audit of the located-vote obstruction (2026-12-15, O4-decoder
+audit packet).** [x10-o4-decoder-review-506.md](x10-o4-decoder-review-506.md)
+(exact verifier `verify_506_x10_o4_decoder_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-decoder-506.md](x10-o4-decoder-506.md): **PASS with repairs R1-R3**
+(applied on the review branch). The class import `S_U^(L) in U \ E_16`
+(audited pu-remainder), the spaced-block lemmas (at most three special
+blocks; independent Bernoulli(`p1`) hits with
+`p1 = (4/15)(19/20)^15 = 16*57^15/60^16`; located implies at most one block
+hit), the binomial bound and the exact `9/10` ratio are confirmed, and the
+every-fixed-gate threshold `L0(K) = 16*(128 + floor(9K/56))` is rechecked
+exactly for `K = 1..3000`. Five exhaustive toys with clustered, wrap-around
+and dense markers (different from the author's) confirm the per-start
+inequality `P[located | x] <= Pr[Bin(N(x), p1)]`; no counterexample was
+found. Repairs: R1 records that `S_U^(L)` is not in `H^(16)` (`A^16` occurs
+`L-48` times) and belongs to the second-stage region
+`U cap (H^(16))^c cap E_16^c`; R2 corrects the gate direction of
+`(P-complete)` (`N_q <= K L(u+2)`, not `n >= K L(u+2)`); R3 fixes two
+wording slips. This is still a method obstruction for the named family
+only, not a lower bound, and **O4 stays OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (applied on this review branch); every packet item passes after the repairs.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
@@ -1685,6 +1735,92 @@ computed for `A^{L-1}C` at `L = 17..20` (`max_r P[corrupt at r | C] =
 2/89, 44/1775, 959/35348, 2963/100427`, all below `1/20`, no
 counterexample) but neither proved nor refuted. Full slice `(P-sound)`
 stays **OPEN**; O5 stays **OPEN**.
+
+**Progress, not a closure (2026-12-15, cond19 packet; unaudited).**
+[x10-cond19-506.md](x10-cond19-506.md) (exact verifier
+`verify_506_x10_cond19.py`) states item (c) precisely as
+`P[corrupt at r | C] <= 1/20` and proves it on two explicit families in
+`SING \ H^(16)`: for `A^{L-1}C` at every `L >= 17` (finite gap-automaton
+DP for `L <= 57`, radius-20 window factorisation for `L >= 58`; the
+maxima rise from `2/89` at `L = 17` to an overshoot `0.04491...` near
+`L = 30` and computed convergence towards `0.04386668252...`, all below
+`1/20`), and for the one-defect-plus-one class with circular distance
+`>= 49` between the two non-`A` sites (`L >= 98`, `O(L)` membership test;
+sigma-offset window checks at windows 41 and 49). On those classes the
+vote margin threshold improves from `R < 0.440443340281...` (FKG-free,
+all of `SING`) to `R < R* = 0.475718165025...` (for each fixed
+`R0 < R*`); the families themselves have `R` growing linearly in `L`, so
+(c) alone gives no new slice `(P-sound)` there at `L >= 400`. Item (a)
+(bad shift mass) is separate; (c) for general `SING \ H^(16)` beyond the
+two families, `(P-complete)` on `U \ E_16`, `B > L` and composition
+remain open. Full slice `(P-sound)` stays **OPEN**; O5 stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-15, cond19 audit).** Independent audit
+[x10-cond19-review-506.md](x10-cond19-review-506.md) of
+[x10-cond19-506.md](x10-cond19-506.md) (verifier written for the audit,
+`verify_506_x10_cond19_audit.py`, 1084 exact checks): item (c) is stated
+exactly as the anchor-off vote lemma's FKG step needs it (same event,
+conditioning and quantifier); Lemma 2.1 is correct and checked for
+**every** `D` at `L = 17..20`; the DP values `2/89, 44/1775, 959/35348,
+2963/100427` are reproduced by two independent methods and the `L <= 120`
+maximum is `0.047959480759...` at `L = 32` (the packet's "near `L = 30`"
+is corrected; the decision `max < 1/20` is unaffected); the radius-20/24
+factorisation is valid for all `L >= 58` at every boundary type, with two
+verifier repairs (the near none case and the `d = 0` NONE corrupt weight,
+both holding when computed) and the `W = 49` step shown necessary
+(`W = 41` fails at sigma offsets `13..16`); the `S1` reduction to
+`(1,1,58)` is correct and `S1 subset SING \ H^(16)` is primitive with
+`R >= 45` at `L = 400`; `R*` is exact and gives no new slice
+`(P-sound)` on the families at `L >= 400`. Item verdicts: PASS, PASS,
+PASS with repairs, PASS, PASS. No leaf is upgraded: O5 stays **OPEN**.
+
+**Progress, not a closure (2026-12-15, O5 vote packet).**
+[x10-o5-vote-506.md](x10-o5-vote-506.md) (exact verifier
+`verify_506_x10_o5_vote.py`, 53 checks) attacks the universal vote bound of
+the plan on `SING \ H^(16)`. It proves the singleton-origin bound
+`P[located at d] <= min(r_d, 1/60)` for `d != 0` (every hit at an origin
+forces the read letter there to be `c*`), and it refutes the displayed
+sufficient condition `sum_{d in bad(r)} r_d <= 1/20` exactly on explicit
+truths of the class: at `r = 0` it is `R > 1/20` for every truth with
+`R > 1/4`, and for `S = A^{399}C` at `r = 16` it is
+`r_16 = 0.12354... > 1/20` (min-corrected form `>= 6.63` at `r = 0` and
+`3.73` for `A^{398}CG` at the `G` counter); so that reduction is not a valid
+verifier. It proves `(P-sound)` on the explicit class `{P <= 1/3}` (the
+located gate abstains; no `L >= 400` witness with `R > 1/4` is exhibited)
+and the multiplicity bound `B_r <= (L - mult(S[p+r]))/60` on the bad-vote
+mass, which covers the nonzero counters of near-constant words but not the
+anchor counter. The universal statement on `{R > 1/4}` stays open; the
+remaining object is the located mass `B_r` at bad shifts, i.e. the joint law
+of the hit interval and the shift. Not independently audited at packet
+time; see the independent audit below.
+
+**Independent audit (2026-12-15, O5 vote audit).**
+[x10-o5-vote-review-506.md](x10-o5-vote-review-506.md) (independent exact
+verifier `verify_506_x10_o5_vote_audit.py`, 83 checks, written from the
+definitions and sharing no code with the packet's verifier) audits the
+paragraph above. All finite values reproduce exactly: `A^{399}C` and
+`A^{398}CG` are primitive `SING \ H^(16)` words at `L = 400` with
+`R = 5833547812900836967421/122880000000000000000 = 47.4735...` and
+`24792334186858730067289/6635520000000000000000 = 3.7363...`, so at `r = 0`
+the displayed sum is `R > 1/20` for every target truth; `r_16 =
+15181127029874798299/122880000000000000000 > 1/20`, and the min-corrected
+sums are `6.6361...` at `r = 0` and `3.7363...` at the `G` counter. The
+singleton-origin lemma and the multiplicity bound
+`B_r <= (L - mult(S[p+r]))/60` are re-proved (the Hamming-distance version
+is invalid: `A^{398}CG`, `r = 1`, has `|bad| = 399` but Hamming distance
+`3`). The conditional gate theorem is repaired in R-O5V-1: the
+`E1 cap E2` failure costs `2^{-(u+1)} + 2^{-(u+3)}`, so the abstention bound
+is `1 - 3 x 2^{-(u+2)} >= 1 - 2^-u` at `L >= 400`, `S in SING`; R-O5V-2
+corrects the packet's ledger check count `51` to `53`. The hypothesis
+`P <= 1/3` is not proved for any class member (the class is confined to
+`R >= p_loc - 1/3 = 0.436888...` by the audited `P_0 >= p_loc - R`, and the
+Monte Carlo located fraction `0.0025` of `A^{399}C` is evidence only), so
+the conditional theorem does not advance O5. The plan §3.1 `equivalently`
+gets a dated correction (it is a sufficient route, not an equivalence). The
+universal vote bound on `{S in SING \ H^(16) : R(S) > 1/4}` stays **OPEN**;
+nothing is upgraded.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5V-1--R-O5V-3 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
@@ -2136,6 +2272,89 @@ still open), and cross-length uniformity loses exactly a factor `L`
 blind `lcm`; the bound is attained in scale by the two-run family at gap
 `4/lcm`, `L = 6..11` verified). Lemma W remains **OPEN**; O7 remains
 **OPEN**; E27 keeps its label.
+
+**`O(1)` candidate-chosen shapes obstructed at every fixed budget;
+audited with repairs (2026-12-15, `lemmawa` packet; audit paragraph
+below).** The note
+[lemmaw-shapes-506.md](lemmaw-shapes-506.md) (verifier
+`verify_506_lemmaw_shapes.py`, 350 exact checks) answers Lemma W route
+(a) negatively for candidate-only shape selection. Proved there
+(Theorem OBS, same-length counting over simple binary necklaces, which
+lie in `C_506(L)` by the de Bruijn-cycle argument): for every fixed
+`q >= 1` and all `L >= L_0(q)` (exact integer thresholds verified for
+`q = 1..6`: `L = 53, 104, 154, 205, 255, 306` at `m = L^2`) there is a
+length-`m` class candidate `g` such that every set `F` of at most `q`
+order-`<=4` shapes admits a distinct length-`m` class truth `S` with
+identical pattern profiles at every shape in `F` — noisy gap exactly
+`0` per shape and identical acceptance event for factored checks, so
+every complete factored `q`-shape check accepts `g` under `S` with
+probability `>= 1 - 2^-u`, violating rejection. This defeats every
+deterministic candidate-only (including most-extreme-profile/moment and
+structure-certified) selection of at most `q` shapes; it does not
+defeat read-dependent shape selection, shape counts growing with `L`,
+order `>= 5`, span-`L` statistics, or `L < L_0(q)` (at `L <= 4` the
+full family has `<= 15` shapes; Theorem L4 above). Cross-length is
+unchanged: the audited factor-`L` `lcm` obstruction (estimator-blind
+`lcm` despite `h_min | h`) still applies, but the same-length
+obstruction already refutes route (a). Verified finite named-rule
+defeats at `L = 8`, `m = 16` (extreme-profile, extreme-moment, fixed
+`(0,1,2,3)`, lag `(0,7)`) with exact noisy-marginal equality are in the
+verifier. Lemma W route (a) candidate-only is closed negatively (for
+this check class; no general lower bound); Lemma W remains **OPEN**
+via data-adaptive/growing-order/span-`L` routes; O7 remains **OPEN**;
+E27 keeps its label.
+
+**Independent audit (2026-12-15, `lemmawaaudit` packet).**
+[lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md) (verifier
+`verify_506_lemmaw_shapes_audit.py`, 11,433 exact checks, no shared
+code): items 1, 2 and 4 **PASS with repairs**; item 3 **FAIL as written,
+repaired** (the identical-joint-law sentence is false — exact
+counterexample at `L = 5`, per-read joint TV `5488/16875` with equal
+per-shape marginals; the acceptance conclusion is restored for factored
+checks by the function-identity argument, and the independent-
+randomized claim is restricted to deterministic rules as in Lemma W).
+Repairs R-A1–R-A5 are applied in the note and its verifier; thresholds
+`L = 53, 104, 154, 205, 255, 306` recompute exactly under the repaired
+condition (i) `L^8 <= 2^{L-3}`, with persistence to all larger `L`.
+Lemma W route (a) candidate-only factored checks remain closed
+negatively; Lemma W and O7 remain **OPEN**; E27 keeps its label.
+
+**Independent re-audit (2026-12-15, `lemmawareaudit` packet).**
+[lemmaw-shapes-reaudit-review-506.md](lemmaw-shapes-reaudit-review-506.md)
+§0. Verdicts (verifier `verify_506_lemmaw_shapes_reaudit.py`, 8,564 exact
+checks, no shared code) re-audited the R-A1-R-A5 repairs of the entry
+above. AUDIT-STATUS: <<items 1 and 3 **PASS**; item 2 **FAIL as written**
+(equal per-shape profiles do not give equal acceptance - exact factored
+check at L = 5; repaired by the joint-profile count, thresholds
+53/104/257/1155 for q = 1..4); item 4 **PASS with repair** (AUDIT-STATUS
+added; Lemma W and O7 stay OPEN)>>. The `L = 5` joint-law counterexample
+recomputes exactly (per-read joint TV `5488/16875`); the persistence
+repair and condition (i) `L^8 <= 2^{L-3}` are correct and the thresholds
+`53, 104, 154, 205, 255, 306` are exact (condition (iii) is the binding
+one); the marginal-to-acceptance step needed a common shape set and is
+false in general, so the factored-check consequence is stated at the
+joint-profile thresholds `L_0^joint(q) = 53, 104, 257, 1155` for
+`q = 1..4` (note §3 correction R-B1). Nothing is upgraded: Lemma W and O7
+remain **OPEN**; E27 keeps its label.
+
+**Independent second re-audit (2026-12-15, `lemmawareaudit2`
+packet).**
+[lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md)
+§0. Verdicts (verifier
+`verify_506_lemmaw_shapes_reaudit2.py`, 6,031 exact checks, no
+shared code) re-audited the R-B1 joint-profile repair.
+AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs**
+(joint-profile form correct for the factored deterministic class as
+defined in note §0 - equal joint profiles on the union give equal
+acceptance; joint persistence condition (iii_J) made explicit,
+R-C2); item 3 **PASS with repairs** (thresholds 53/104/257/1155
+recompute, failure at L0-1, persistence via (iii_J); middle-factor
+wording corrected, R-C1; no explicit q>=5 value); item 4 **PASS
+with repairs** (superseded markers and O7 AUDIT-STATUS added; Lemma
+W and O7 stay OPEN)>>. This supersedes the factored-check sentence
+of the `lemmawa` paragraph above for the general factored class
+(joint thresholds; finiteness only for `q >= 5`). Nothing is
+upgraded: Lemma W and O7 remain **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by

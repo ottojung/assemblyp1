@@ -655,6 +655,19 @@ different verifier for that class.
 (PASS with R-1-R-4), and the audited `H^(16)` slice certificate
 ([x10-anchor-audit-506.md](x10-anchor-audit-506.md)).
 
+**Correction (2026-12-15, independent O5 vote audit).** The `equivalently`
+above is not an equivalence, and the displayed `r_d` condition is false on the
+whole target class: for every `S` with `R(S) > 1/4` the counter `r = 0` has
+`bad(0) = {d != 0}`, so its sum is `R(S) > 1/20`; for `S = A^{399}C` at
+`r = 16` it is `15181127029874798299/122880000000000000000 > 1/20`, and the
+min-corrected sums `min(r_d, 1/60)` are `6.636...` at `r = 0` and `3.736...`
+for `A^{398}CG` at the `G` counter
+([x10-o5-vote-review-506.md](x10-o5-vote-review-506.md) Section 1). The
+condition is a sufficient route to the vote bound, not an equivalent form of
+it, so this refutes the reduction and not the universal statement, which
+stays **OPEN**; the displayed `R = sum_{d != 0} r_d` and
+`P[located at d] <= r_d` remain correct.
+
 ### 3.2 O4: compose a decoder for `U \ E_16`
 
 **Statement to prove.** A fixed `O(nL)` length-blind branch on
