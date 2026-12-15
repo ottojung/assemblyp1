@@ -1579,6 +1579,22 @@ remain open. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
 
+**Progress, not a closure (2026-12-15, O4 h-guard packet; unaudited).**
+The note [x10-o4-hguard-506.md](x10-o4-hguard-506.md) (exact verifier
+`verify_506_x10_o4_hguard.py`) composes the audited `PAIR300` branch
+with the audited whole-read guard `Psi_long` at exponent `u+3` on its
+candidate, giving `PAIR300G`. It proves (modulo those audited imports)
+`(P-complete)` on `H_300` at
+`N_q^G = 2^29 L (u+3+ceil(log2 L)) <= 10^18 N*` for every `B >= L`,
+`L >= 2000`, and full `(P-sound)` uniformly in `B >= L` with
+`C_0 = 2^205` (integer exponent) / `2^210` (general `delta`), at
+worst-case `O(nL)` work; the guard's `h > L` half is imported audited,
+and a population computation shows the slice proof's spacing step
+fails for `h > L`. The class stays `H_300` (gaps at most `300`):
+gaps beyond `300`, more markers, non-`A` background, `U \ SING`,
+`L < 2000` decoding, and the selector registration of the composite
+verifier remain open. **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
