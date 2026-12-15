@@ -220,8 +220,13 @@ whenever the triple count differs and the three pair counts at lags
 `p, q, p+q` agree between `S` and `g` (the last agreement is already
 supplied by the pair steps when `p+q in Lambda(g)`), with gap
 `>= beta^3/L = (2744/3375)/L`. Tolerance `tau3_L = beta^3/(3L) =
-2744/(10125 L)` then sits at one third of the minimum nonzero gap, exactly
-as `tau_L` does for pairs.
+2744/(10125 L)` is one third of that guaranteed gap, exactly as `tau_L`
+is for pairs under equal counts and equal pair counts. Without the
+sub-pair agreement the smallest nonzero triple centre gap can be as
+small as `alpha^2 beta/L = 14/(54000 L)` or `alpha beta^2/L =
+49/(3375 L)`, both below `tau3_L`; then the triple step need not reject,
+and the pair step at `p+q` covers it only when `p+q in Lambda(g)`.
+(Audit repair R-T2; this does not affect the budget or Theorem OBS.)
 
 Concentration for patterns is Lemma 4.1 below: at `n = 1000 L (u+2)` the
 union over at most `1369` offset sets and `64` letter triples (factor
@@ -319,8 +324,8 @@ outputting at most `M` offset sets of size `k` per candidate (§0). Then
 there exist `L >= 400` and primitive length-`L` words `S, g*` at the slice
 `B = L` such that:*
 
-1. *`S in SING \ H^(16)`, `[S] != [g*]`, and `S, g*` have equal letter
-   counts;*
+1. *`S in SING \ H^(16)`, `[S] != [g*]`, `[g*] != [rev S]`, and `S, g*` have
+   equal letter counts;*
 2. *pair counts of `S` and `g*` agree at every lag of `Lambda(g*)`;*
 3. *for every `D in R(g*)` and every sub-offset set `D' subseteq D`, and
    every letter tuple, `N_{D'}(S) = N_{D'}(g*)`; hence by Lemma 2.2 all
@@ -369,7 +374,12 @@ both words lie in `C_506` at the slice by [I-SPEC]; `S in SING` via `T`.
 since `x' <= L-18`), so the cyclic 16-window `A^16` occurs at starts
 `x'+1` and `x'+2`. `[S] != [g*]`: `T` is unique in both, so any rotation
 taking `S` to `g*` must fix position `0`, where the words differ (at `x`
-and `x'`). Conditions (i)–(ii) of Lemma 4.3 hold by the choices of `x`
+and `x'`). The same argument gives `[g*] != [rev S]`: `T` is unique and at
+`0` in both, so a rotation taking `rev S` to `g*` would fix `0`; but
+`rev S` has a `G` at `L - y` for every `y in F0 \ {x}` (at least one, as
+`J >= 2`), and `L - y >= L - N > N` while every `G` of `g*` lies in
+`[0, N]`, so the `G`-sets differ. (Audit repair R-T1.) Conditions
+(i)–(ii) of Lemma 4.3 hold by the choices of `x`
 (uncovered) and `x'` (isolated, and `±(x'-x) notin Delta`); the fixed
 skeleton is `F0 \ {x}`. Lemma 4.3 with `Delta` covering the pair patterns
 and every `D in R(g*)` and their subpatterns gives claims 2–3, and
