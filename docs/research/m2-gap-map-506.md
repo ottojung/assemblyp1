@@ -661,6 +661,27 @@ is outside `S` and **not** obstructed; part (iv) in general stays
 **OPEN**. No selector change (`C = 2^4149` unchanged). O1 as stated
 stays **OPEN**.
 
+**Progress, not a closure (2026-12-15, O1 arm-union packet).**
+The note [x7-o1-arm-506.md](x7-o1-arm-506.md) (not independently audited;
+exact verifier [verify_506_x7_o1_arm.py](verify_506_x7_o1_arm.py), 71
+checks) shows that the tag-0 arm union is **not** `(P-complete)` on `Res*`
+and settles the pair-balanced `J = 1` risk positively. At `L = 400`,
+`p = 401`, `C = A^397 C A C C`, `W = A^397 C C A C`, `S = C^m W` with
+`m = 17921310237374902377966781967607865937338905871278056212439` and
+`h = (m+1)p = 7186445405187335853564679569010754240872901254382500541188440`:
+`S in C_506` (bouquet-of-two-cycles argument at `p = 401`), `S in R3` with
+`(D)` and `D <= n/4` at `n = N_7`, `C` is the unique heavy cycle,
+`gcd(p,h-mp) = 401 > 1`, pair balance holds at every lag `t < L` (exact at
+`p = 401`, extended to every `m` by the junction identity), and `h`,
+`h-p`, `h-2p` are eligible for every `z` on `E`, so `J = 1`. Every tag-0
+guard fails (`(A)`-`(E)`, singleton, large-gap, span-`p`, strip,
+general/strengthened single-cycle, multi-cycle) and the branch abstains at
+every `n >= N_7`. What remains for the first half is a new arm for
+pair-balanced single-cycle truths (degree-`>=3` patterns or a method using
+the divisibility of [x7-balance-506.md](x7-balance-506.md) Theorem 2.1),
+plus the `J >= 2` clauses and the `L > 87381` sub-threshold truths;
+part (iv) is untouched. O1 stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
