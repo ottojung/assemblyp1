@@ -1460,6 +1460,30 @@ stays OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (applied on this review branch); every packet item passes after the repairs.>>
 
+**Exact obstruction for located-vote decoders, not a closure (2026-12-15,
+O4-decoder packet; unaudited).** The note
+[x10-o4-decoder-506.md](x10-o4-decoder-506.md) (exact verifier
+`verify_506_x10_o4_decoder.py`) takes up the `R > 1/4` part of
+`U \ E_16` at `B = L` via the packet's option (3). On the named class
+`S_U^(L)` (`T, C, G` at `0, 100, 300`, `A` elsewhere; in `U \ E_16`
+for every `L >= 2000` by the audited pu-remainder entry above) it
+proves a spaced-block joint bound: a located read has at most one
+non-special block hit, the at least `floor(L/16)-3` non-special
+blocks are independent Bernoulli(`p1`) hits given the read start
+with `p1 = (4/15)(19/20)^15`, so one read is located with
+probability at most `Pr[Bin(floor(L/16)-3, p1) <= 1]`. Consequently
+every located-vote decoder (any function of the oracle-located
+reads, abstaining on empty - in particular `ANCHOR`/`ANCHOR-SM`
+consensus with perfect anchors) outputs `[S_U^(L)]` with
+probability `< 7/8` at `u = 3`, `n = 160L` (at most `1/2` for
+`L >= 2032`), and `< 7/8` at every fixed gate `n = K L (u+2)` for
+`L >= 16*(128 + floor(9K/56))`; no such decoder is `(P-complete)`
+on this class at any such gate. This is a method obstruction for
+the named family only: non-located estimators, longer anchor
+windows, `U \ SING`, the rest of the `R > 1/4` part, `B > L` and
+the selector composition remain open, and no leaf is upgraded.
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
