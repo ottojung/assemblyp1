@@ -633,6 +633,36 @@ constant cap (r2-budget-506.md); two non-search interfaces miss the target
 (r2-residual-band-audit-506.md). Under Definition 3.1 the regime is
 refuted at `L >= 400` (composition3 §6.1).
 
+**Progress (session 50, 2026-12-15, `research/506-s50-r2open-20261215`).**
+[r2-open-506.md](r2-open-506.md) does not shrink `R2_open`, constructs no
+branch and proves neither half of `X8'`. It records two exact facts and one
+interface obstruction. `R2_open` is nonempty for every `h in R2` at every
+`L >= 400`: the family `A^{h-1}C` lies in `C_506 cap R2_open` (Theorem 2.2
+there). At `L = 400` it contains the explicit pair `S`, `T` of
+[r2-mass-506.md](r2-mass-506.md) Theorem 4.2, which has
+`N_{L-1}(S) = N_{L-1}(T)` (Theorem 2.1 there). The obstruction: no branch
+whose producer **and** verifier are sub-read -- on every read, the union of
+the positions they inspect has extent at most `L-1` -- is promise-certified
+on a home class containing `S` or `T` (Theorem 3.2 there), because
+`(P-complete)` on one truth transfers through the blindness to a verified
+wrong output on the other, contradicting `(P-sound)`. In particular
+read-local content confined to one interval of length `L-1` per read cannot
+certify a branch (Corollary 3.3), while a full read-local de Bruijn walk is
+not sub-read and is not excluded by this obstruction; and the quantitative
+frontier is that at `u = 3` a certified `m`-full-read branch must have
+`m >= 345` (Proposition 4.2; necessary, not shown tight). This is a
+statement about a stated interface class, not a lower bound for general
+`O(nL)` algorithms; `O2` stays **OPEN**.
+Independent audit (session 50):
+[r2-open-audit-506.md](r2-open-audit-506.md) -- item 2 **FAIL as stated,
+PASS with repair R1**: sub-read must bound the union of all queries on a
+read (two extent-`1` queries at positions `0` and `L-1` recover the
+extent-`L` two-block statistic), the branch interface as a whole must be
+sub-read, and the full `(L-1)`-mer profile / read-local de Bruijn walk is
+the full read, not sub-read; the `345` frontier is a necessary condition
+for `m`-full-read branches only (R2). Items 1 and 3 PASS, item 4 PASS with
+wording repairs R3-R4; no branch and no shrinkage.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
