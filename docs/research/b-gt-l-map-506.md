@@ -70,8 +70,13 @@ Separating them is the first thing this map does.
 
 **MAP 1 (reading 2 is not new content).** For a truth `S` with `|S| = L`
 and a ceiling `B > L`, `N*(B,L,delta) >= N*(L,L,delta)` by `X5(1)`, so a
-statement proved at `B = L` at `C_0 N*(L,L,2^-u)` holds at `B > L` at
-`C_0 N*(B,L,2^-u)` as well. composition3 §5.1 records this use: "`X5(1)`
+`(P-sound)`-type statement (an error bound under a hypothesis
+`n >= C_0 N*(B,L,2^-u)`) proved at `B = L` holds at `B > L` at
+`C_0 N*(B,L,2^-u)` as well, because the hypothesis only strengthens.
+`(P-complete)`-type statements do not transfer by this argument alone:
+their hypothesis `n >= N_q(B,L,u)` changes with `B` and their proofs may
+use the `B = L` dispatch, so the `B = L` rows of §3.2 are read at face
+value, not transferred. composition3 §5.1 records this use: "`X5(1)`
 monotonicity of `N*` in `B` (the `h = L`, `B > L` sub-case)". Hence the
 genuine `B > L` obligations are the `h > L` ones.
 
@@ -114,8 +119,11 @@ two-sided polynomial bounds, but they do not match uniformly in `L`.
   §7 and [gap-elimination-markers-506.md](gap-elimination-markers-506.md)
   §6 (cited in [nstar-scale-506.md](nstar-scale-506.md) §1).
 * Lower, sharpened at the adjacent one-`C` pair:
-  `N*(B,L,2^-t) >= (t-2) ln2 * (2/(1.1 v5)) * B^4/L` for `B >= 1000 L`,
-  `v5 = 45472/855`, `t >= 3` (nstar-scale §2 Theorem A, audited there).
+  `N*(B,L,2^-t) >= (t-2) ln2 * (2/(1.1 v5)) * (B-1)^4/L` for
+  `B-1 >= 1000 L`, `v5 = 45472/855`, `t >= 3` (the `B^4` form holds with
+  an extra factor `0.998` for `B >= 1000L+1`; nstar-scale §2 Theorem A
+  as repaired in nstar-audit item 1b: the pair is `(B-1,B)`, the KL
+  bracket is evaluated at `h = B-1`).
 * Upper, `B`-polynomial: `N*(B,L,2^-u) <= 4 B^4 (B+u)` for all
   `B >= L >= 2`, `u >= 3` ([psound-wide-506.md](psound-wide-506.md) §4.1
   Lemma Upoly, audited in [psound-wide-audit-506.md](psound-wide-audit-506.md)
@@ -131,7 +139,9 @@ path: every `B > L` branch runs at `c_q B^4 t/L` and is compared against the
 
 **MAP (what the bounds say together).** For every fixed `L`,
 `N* = Theta_L(B^4 t/L)` for `B > L` (nstar-scale §5). Uniformly in `L`,
-`c B^4 t/L <= N* <= min(4B^4(B+u), O(B^4 t V^L))`, so the proved upper-to-lower
+`c B^4 t/L <= N* <= min(4B^4(B+u), O(B^4 t V^L))` (the second term for
+`B >= 2L`, per the §5 ledger; for `B < 2L` only the `O_L(B^4 t)` form is
+recorded), so the proved upper-to-lower
 ratio is at most `O(min((B+u) L/t, L V^L/t))`: polynomial in `B`, exponential
 in `L`. No note on `origin/optimal-noisy` proves a uniform
 upper bound of order `B^4 t/L`, and none proves that the order cannot hold.
@@ -240,15 +250,25 @@ that accepts length-`h` candidates and remains open." This is the precise
 statement that the length-`h` accepting certificate of the packet would
 have to satisfy.
 
-**`h` itself is not recoverable from the read law.** The notes record exact
-collisions: equal normalised pair spectra and equal read laws for
-`S = AACC` versus `g = AAACCCAC` at `L = 2` (psound-crosslength §0, audited);
-identical pair signatures for lengths `7k` and `14k` at `L = 4k+1`
+**`h` is not determined by low-order marginals, nor by the width-`k`
+normalized spectrum; on `C_506` the full read law does determine it.** The
+notes record exact collisions: identical pair signatures for lengths `7k`
+and `14k` at `L = 4k+1`, both primitive singleton-fibre truths
 (pair-length-collision, coverage-map O6); `h = 2^k - 1` versus `2h` at
-`L = 2k+1` for degree-`r` marginals (linear-degree-length-collision,
-coverage-map O7). So no estimator, certificate or guard can learn `h`; every
-`B > L` argument must be phrased in terms of `U` and of the candidate's own
-spectrum.
+`L = 2k+1` for degree-`r` marginals, both in class
+(linear-degree-length-collision, coverage-map O7); and, over unrestricted
+primitive words, equal normalised pair spectra and equal read laws for
+`S = AACC` versus `g = AAACCCAC` at `L = 2` (psound-crosslength §0,
+audited; here `g notin C_506(2)` by Theorem R(1) below). On the class
+itself, distinct-length words have distinct read laws (Theorem R(3) of
+[psound-noncentral-506.md](psound-noncentral-506.md) §3, audited modulo
+`(LA-L)`), so `h` is in principle identifiable from the full law on
+`C_506`, and class ML recovers `S`, hence `h`, at sufficiently large `n`.
+What is not available to a length-blind width-`k` argument is `h` itself:
+Lemma A of the attack recovers exactly the normalized spectrum and
+`h_min` (with `h = b h_min`, `b` undetermined by that spectrum). Every
+`B > L` width-`k` argument must therefore be phrased in terms of `U` and
+of the candidate's own spectrum.
 
 ## 6. What the map implies for the attack
 
@@ -320,7 +340,9 @@ only results are the `N*` sandwich, the `V`/`ACAG`/`Euler`/near-periodic
 soundness slices, the `B = L` composition, and the `X10'` remainder. The
 `B > L` leaves are O1, O2, O3, O7, O8 and the `(P-sound)` part of O4. The
 estimator's only length information is the ceiling `U >= B`; `h` is not
-recoverable from the read law; and a verifier that only accepts `|g| = L`
+determined by low-order marginals or by the width-`k` normalized spectrum
+(it is determined by the full read law on `C_506`, Theorem R); and a
+verifier that only accepts `|g| = L`
 cannot be `(P-complete)` for `h > L`.
 
 **Epistemic class.** Reconciliation of accepted notes (no new mathematics);

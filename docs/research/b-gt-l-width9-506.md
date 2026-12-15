@@ -65,7 +65,7 @@ bound holds for every `h in [L,U]` with the same constants.* The explicit
 condition is
 
 ```
-G ti / (32 (9 beta_k + L + b_k/12)) >= k ln 4 + u ln 2,
+G ti / (32 (9 beta_k + L + b_k/12)) >= k ln 4 + (u+1) ln 2,
 beta_k = (2k-1) alpha^{2k},  b_k = alpha^k,
 ```
 
@@ -81,7 +81,8 @@ gives `1/(4U^2) < 1/(2U^2)`). Consequently the support `{w : D_w(S) > 0}` is exa
 `b >= 1`, and `L <= h <= U`.*
 
 **Theorem C (the width-`k` certificate decides the cross-length gap at
-`B > L`; proved here).** *Let `C_0 >= (4/3) G / c_B`, `B > L`,
+`B > L`; proved here).** *Let `C_0 >= (4/3) G / c_B`, `B > L`, `u <= 64`, `L <= 1.6 x 10^6` (so
+that Lemma A's displayed condition holds, §2),
 `0 < delta <= 1/8`, `u >= max(3, ceil(log2(1/delta)))`, `n >= C_0 N*(B,L,2^-u)`,
 `S in C_506` with `h <= B`, and let `g` be any candidate with
 `L <= m <= U` (read-dependent allowed). Consider the deterministic predicate*
@@ -215,15 +216,19 @@ least
   >= G ti / (32 (9 beta_k + L + b_k/12)).
 ```
 
-A union bound over the `4^k` coordinates needs this `>= k ln 4 + u ln 2`. The
+A union bound over the `4^k` coordinates needs this
+`>= k ln 4 + (u+1) ln 2` (the leading factor `2` in Bernstein). The
 exact `Fraction` check of the condition for `k = 1..9`, `u` up to `64` and
 `L = 2..10^6` (sampled at `2, 10, 100, 10^3, 10^4, 10^5, 10^6` and the worst
 `L = 1.6*10^6`) is verifier block C. []
 
 Two remarks. First, the statement is about the **normalized** spectrum: the
-raw integer `D_w(S)` is not recoverable, because the algorithm does not know
-`h` (Section 5 of the map note records that `h` is not identifiable from the
-read law). Second, the variance bound `beta_k/(L-k+1)` is uniform in `h`;
+raw integer `D_w(S)` is not recovered by this estimator, because it does not
+know `h` (the width-`k` normalized spectrum determines only `D_w/h` and
+`h_min`; `h` itself is determined by the full read law on `C_506` by
+Theorem R of [psound-noncentral-506.md](psound-noncentral-506.md) §3, but
+not by width-`k` marginals — see the scoped statement in §5 of the map
+note). Second, the variance bound `beta_k/(L-k+1)` is uniform in `h`;
 this is the technical content that makes the whole note work at `B > L`,
 where `n` is large enough for the precision `1/(4U^2)` but the truth length is
 unknown.
@@ -241,18 +246,21 @@ exact. `h_min` is the lcm of the exact denominators in lowest terms, and
 
 Remark. `h = b h_min` is the exact amount of length information a
 length-blind certificate can have from the width-`k` spectrum. The pair of
-Proposition D has `h_min = h` for both words (`gcd` of the `9`-spectrum
-entries is `1` for `S_L` and `2` for `g_L`, verifier block F), so `h_min` does
-not separate them either.
+Proposition D has identical normalized `9`-spectra, hence identical
+denominators and `h_min(S_L) = h_min(g_L) = L+6` (at `L = 10`: `b = 1` for
+`S_L`, `b = 2` for `g_L`), so `h_min` does not separate them either.
 
 ## 4. Theorem C: the certified decision at `B > L`
 
-**Proof of Theorem C.** Work: counting all `k`-mers of all reads is `O(nL)`;
-the inversion is `O(k 4^k) = O(1)` for `k <= 9`; for each of the at most `m`
-cyclic windows `w` of `g` we compute `D_w(g)` by a hash table in `O(1)`
-expected (or `O(m L)` deterministic, which is `O(nL)` because `m <= U <=
-n+L+1`), and compare with `p_hat_w`. Length-blindness: `U` is a function of
-`n, L` only, and `g`'s own windows are used.
+**Proof of Theorem C.** Work: first reject in `O(1)` from the length header
+if `m < L` or `m > U` (so the bound holds on every input, Definition V);
+counting all `k`-mers of all reads into the `4^k` array is deterministic
+`O(nL)`; the inversion is `O(k 4^k) = O(1)` for `k <= 9`; for each of the at
+most `m` cyclic windows `w` of `g` compute `D_w(g)` by naive rescan in
+deterministic `O(m^2)`, and `m <= U` with `G U^4 ti <= nL` gives
+`m^2 <= sqrt(nL/(G ti)) <= nL` for `n >= 1`; then compare with `p_hat_w`.
+Length-blindness: `U` is a function of `n, L` only, and `g`'s own windows
+are used.
 
 Acceptance of the truth: if `g` is a rotation of `S` then `D_w(g) = D_w(S)`
 for every `w`, so `D_w(g)/m = p_w` and no coordinate exceeds
@@ -261,8 +269,12 @@ for every `w`, so `D_w(g)/m = p_w` and no coordinate exceeds
 The two implications: if `Psi_k` rejects on `w` then
 `|p_w - D_w(g)/m| >= |p_hat_w - D_w(g)/m| - |p_hat_w - p_w| > 0`, so the two
 normalized spectra differ at `w`. If `Psi_k` accepts, then
-`|p_w - D_w(g)/m| <= 1/(2U^2)` for every `w`; Lemma G says the difference is
-`0` or at least `1/lcm(h,m) >= 1/(hm) >= 1/U^2 > 1/(2U^2)`, so it is `0`. The
+`|p_w - D_w(g)/m| <= 1/(2U^2)` for every window `w` of `g`; Lemma G says the
+difference there is `0` or at least `1/lcm(h,m) >= 1/(hm) >= 1/U^2 >
+1/(2U^2)`, so it is `0` on every window of `g`. For `w` not occurring in
+`g`, `D_w(g) = 0`, and `sum_w p_w(S) = 1 = sum_w D_w(g)/m` with equality
+already on the support of `g` forces `p_w(S) = 0` there too. Hence
+`p_k(g) = p_k(S)` for every `w`. The
 last sentence: `D_k(g) = D_k(S)` with `p_k(g) = p_k(S)` gives `m = h` because
 `sum_w D_k(g) = m` and `sum_w D_k(S) = h`. []
 
@@ -308,6 +320,10 @@ sqrt(V) = 1.02690...
 The average over `n` reads has standard deviation `sqrt(Var(T)/n)`, and the
 separating gap at `A^L` is `1/m`. A necessary condition for the coordinate to
 separate at `2` standard deviations is therefore
+`6 V^L/h - 36/h^2 <= n/(4 m^2)`, i.e.
+`V^L <= n h / (24 m^2) + 6/h`; at the threshold below the additive `6/h` is
+negligible against the exponential margin, and the clean condition recorded
+is
 
 ```
 V^L <= n h / (24 m^2),
@@ -317,8 +333,9 @@ and with `n >= C N* >= C c_B B^4 t/L`, `B = m = 2L+12`, `h = L+6`, this
 fails for every `L > L_0(C)`: the exact threshold is `L_0 = 695` at
 `C = 2 x 10^15`, `t = 3`, `c_B = 1/52500` (verifier block E, exact
 `Fraction` comparison `3307^L / 3136^L` against the rational right-hand
-side). So at `B = 2L+12` this width-`L` coordinate provably cannot separate
-the pair at `C N*` for `L > 695`. This is an obstruction for that coordinate
+side). So at `B = 2L+12` this width-`L` coordinate cannot separate the pair
+by the `2`-standard-deviation criterion at `C N*` for `L > 695`
+(at `C = 2 x 10^15`). This is an obstruction for that coordinate
 only: it is not a minimax lower bound and it does not rule out another
 span-`L` statistic. Lemma A's upper bound there is `(2L-1) alpha^{2L}`
 (`alpha^2 = 1.109...`), so the exact width-`L` variance lies between the two
@@ -379,7 +396,9 @@ exact residual?
 **Result.** Three things are proved at `B > L` with explicit constants and
 no length gate. (Lemma A) The normalized order-`k` spectrum `D_w(S)/h`,
 `k = min(9,L)`, is recovered to within `1/(4U^2)` uniformly in the truth
-length `h in [L,U]`, with the exact variance `(2k-1) alpha^{2k}/(n(L-k+1))`;
+length `h in [L,U]`, with the variance upper bound
+`(1/n) ((2k-1) alpha^{2k}/(L-k+1) + D_w/h)` (an upper bound, not an
+equality; §2);
 this is the `h`-uniform form of the full-read exact-recovery argument and it
 needs only `G U^4 ti <= nL` and `U >= h`. (Corollary B) The exact rationals
 `p_w = D_w/h`, their support and `h_min = lcm` denominators are recovered
@@ -408,8 +427,10 @@ checks of `verify_506_b_gt_l_width9.py` (channel inverse, variance and union
 constants, the gap-lemma arithmetic, the two-run pair's width equality).
 
 **Failed approaches.**
-- Recovering the raw integer `D_w(S)` instead of the normalized `D_w/h`:
-  impossible, `h` is not identifiable from the read law.
+- Recovering the raw integer `D_w(S)` from the width-`k` normalized
+  spectrum: this estimator recovers only `D_w/h` and `h_min` (`h` is
+  determined by the full read law on `C_506`, Theorem R, but not by
+  width-`k` marginals).
 - Rounding `h p_hat` to integers: `h` is not known; `U` does not identify it
   (`h_min` is the exact amount of length information).
 - Concluding `g in [S]` from `p_9(g) = p_9(S)`: refuted by the in-class pair
