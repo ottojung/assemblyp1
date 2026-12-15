@@ -31,6 +31,8 @@ open AssemblyP1.Noisy5BLGuardRandom
 open AssemblyP1.Noisy5BLGuardRandomRepair
 open AssemblyP1.Noisy5BLGuardPsi
 open AssemblyP1.Noisy5BLStatistic
+open AssemblyP1.Noisy5BLUpperConcentration
+open AssemblyP1.Noisy5BLGuardQ7
 open AssemblyP1.ResearchQuestions
 open AssemblyP1.SourceFaithfulIs
 
@@ -371,6 +373,238 @@ theorem umConjOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARea
   unfold umConjOK UMconj
   rw [decide_eq_true_eq]
   exact forall_congr' (fun a => umOK_iff hn hL u g r a)
+
+/-! ## 7. Stage `(BND)`: the all-boundary-lag test -/
+
+/-- The integer numerator of the inverse-channel score `M5R a y = mInt a y / 56`. -/
+def mInt (a y : DNA) : ℤ := if a = y then 59 else -1
+
+theorem mInt_val (a y : DNA) : M5R a y = (mInt a y : ℝ) / 56 := by
+  unfold M5R mInt
+  split <;> norm_num
+
+/-- The integer numerator of the boundary score `xi = xiInt / 3136`. -/
+def xiInt {L : ℕ} (hL : 0 < L) (Y : DNARead L) (s : Fin (L - 1)) (a b : DNA) : ℤ :=
+  mInt a (Y ⟨0, hL⟩) * mInt b (Y ⟨L - (s.val + 1), by have := s.isLt; omega⟩)
+
+theorem xiInt_val {L : ℕ} (hL : 0 < L) (Y : DNARead L) (s : Fin (L - 1)) (a b : DNA) :
+    xi hL Y s a b = (xiInt hL Y s a b : ℝ) / 3136 := by
+  unfold xi xiInt
+  rw [mInt_val, mInt_val]
+  push_cast
+  ring
+
+/-- Total integer boundary score over the reads. -/
+def xiSum {L n : ℕ} (hL : 0 < L) (r : Fin n → DNARead L) (s : Fin (L - 1))
+    (a b : DNA) : ℤ :=
+  ∑ i : Fin n, xiInt hL (r i) s a b
+
+theorem xibar_eq {L n : ℕ} (hL : 0 < L) (r : Fin n → DNARead L) (s : Fin (L - 1))
+    (a b : DNA) :
+    xibar hL r s a b = (xiSum hL r s a b : ℝ) / (3136 * (n : ℝ)) := by
+  unfold xibar xiSum
+  simp_rw [xiInt_val hL]
+  rw [Finset.mul_sum]
+  push_cast
+  rw [Finset.sum_div]
+  ring
+
+/-- The cyclic lag count of the candidate: `lagRead hL g t aa bb = lagCount / L`. -/
+def lagCount {L : ℕ} (hL : 0 < L) (g : DNARead L) (t : ℕ) (aa bb : DNA) : ℕ :=
+  (Finset.univ.filter (fun i : Fin L =>
+    g i = aa ∧ g (cycIdx L hL (i.val + t)) = bb)).card
+
+theorem lagRead_eq {L : ℕ} (hL : 0 < L) (g : DNARead L) (t : ℕ) (aa bb : DNA) :
+    lagRead hL g t aa bb = (lagCount hL g t aa bb : ℝ) / (L : ℝ) := rfl
+
+/-- The exact fractional form of `xibar - lagRead`. -/
+def bndDiff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (g : DNARead L)
+    (r : Fin n → DNARead L) (s : Fin (L - 1)) (a b : DNA) : Frac where
+  num := (L : ℤ) * xiSum hL r s a b - 3136 * (n : ℤ) * (lagCount hL g (s.val + 1) b a : ℤ)
+  den := 3136 * n * L
+  den_pos := Nat.mul_pos (Nat.mul_pos (by decide) hn) hL
+
+theorem bndDiff_val {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (g : DNARead L)
+    (r : Fin n → DNARead L) (s : Fin (L - 1)) (a b : DNA) :
+    (bndDiff hn hL g r s a b).val =
+      xibar hL r s a b - lagRead hL g (s.val + 1) b a := by
+  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
+  have hLR : (L : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hL)
+  unfold Frac.val bndDiff
+  rw [xibar_eq, lagRead_eq]
+  push_cast
+  field_simp
+
+/-- The exact fractional form of `tau_B^2 = 64 (u + 4 + ceil(log2 (16L))) / n`. -/
+def tauBSq (L n u : ℕ) (hn : 0 < n) : Frac where
+  num := 64 * ((u + 4 + ceilLog2 (16 * L) : ℕ) : ℤ)
+  den := n
+  den_pos := hn
+
+theorem tauBSq_val {L n u : ℕ} (hn : 0 < n) :
+    (tauBSq L n u hn).val = tauB L n u ^ 2 := by
+  unfold Frac.val tauBSq
+  rw [tauB_sq]
+  push_cast
+  ring
+
+/-- The exact integer decision of one `(BND)` coordinate. -/
+def bndOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (s : Fin (L - 1)) (a b : DNA) : Bool :=
+  (bndDiff hn hL g r s a b).absLeSqrt (tauBSq L n u hn)
+
+theorem bndOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (s : Fin (L - 1)) (a b : DNA) :
+    bndOK hn hL u g r s a b = true ↔
+      |xibar hL r s a b - lagRead hL g (s.val + 1) b a| ≤ tauB L n u := by
+  unfold bndOK
+  have ht : 0 ≤ (tauBSq L n u hn).val := by
+    rw [tauBSq_val hn]
+    exact sq_nonneg _
+  rw [Frac.absLeSqrt_iff _ _ ht, bndDiff_val hn hL, tauBSq_val hn,
+    Real.sqrt_sq (tauB_nonneg L n u)]
+
+/-- The `(BND)` conjunct as an exact integer decision. -/
+def bndConjOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) : Bool :=
+  decide (∀ s : Fin (L - 1), ∀ a b : DNA, bndOK hn hL u g r s a b = true)
+
+theorem bndConjOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) :
+    bndConjOK hn hL u g r = true ↔ BNDconj u hL g r := by
+  unfold bndConjOK BNDconj
+  rw [decide_eq_true_eq]
+  exact forall_congr' (fun s => forall_congr' (fun a => forall_congr' (fun b =>
+    bndOK_iff hn hL u g r s a b)))
+
+/-! ## 8. Stage `(Q)`: the median-of-means letter statistic -/
+
+/-- Generic finset form of the centred sum-of-squares identity. -/
+theorem sum_sq_sub_mean_finset {ι : Type*} [DecidableEq ι] (s : Finset ι) (f : ι → ℝ)
+    (hs : s.card ≠ 0) :
+    ∑ i ∈ s, (f i - (1 / (s.card : ℝ)) * ∑ j ∈ s, f j) ^ 2 =
+      (∑ i ∈ s, f i ^ 2) - (∑ i ∈ s, f i) ^ 2 / (s.card : ℝ) := by
+  have hcard : (s.card : ℝ) ≠ 0 := by exact_mod_cast hs
+  set m : ℝ := (1 / (s.card : ℝ)) * ∑ j ∈ s, f j with hm
+  have hx : ∀ i : ι, (f i - m) ^ 2 = f i ^ 2 + m * (m - 2 * f i) := fun i => by ring
+  rw [Finset.sum_congr rfl (fun i _ => hx i), Finset.sum_add_distrib, ← Finset.mul_sum]
+  have he : ∑ i ∈ s, (m - 2 * f i) = (s.card : ℝ) * m - 2 * ∑ i ∈ s, f i := by
+    rw [Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul]
+    simp only [← Finset.mul_sum]
+  rw [he, hm]
+  field_simp
+  ring
+
+/-- Per-group letter sum. -/
+def groupLetterSum {L n : ℕ} (r : Fin n → DNARead L) (s : Finset (Fin n)) (a : DNA) : ℕ :=
+  ∑ i ∈ s, readCount (r i) a
+
+/-- Per-group squared letter sum. -/
+def groupLetterSqSum {L n : ℕ} (r : Fin n → DNARead L) (s : Finset (Fin n)) (a : DNA) : ℕ :=
+  ∑ i ∈ s, (readCount (r i) a) ^ 2
+
+theorem groupQhat_eq {L n : ℕ} (r : Fin n → DNARead L) (s : Finset (Fin n))
+    (hs : s.card ≠ 0) :
+    groupQhat r s =
+      ((∑ a : DNA, ((s.card : ℝ) * (groupLetterSqSum r s a : ℝ) -
+        (groupLetterSum r s a : ℝ) ^ 2))) / (s.card : ℝ) ^ 2 := by
+  have hcard : (s.card : ℝ) ≠ 0 := by exact_mod_cast hs
+  unfold groupQhat groupXbar
+  rw [Finset.sum_comm]
+  have hterm : ∀ a : DNA,
+      ∑ i ∈ s, ((readCount (r i) a : ℝ) -
+          (1 / (s.card : ℝ)) * ∑ j ∈ s, (readCount (r j) a : ℝ)) ^ 2 =
+        ((s.card : ℝ) * (groupLetterSqSum r s a : ℝ) -
+          (groupLetterSum r s a : ℝ) ^ 2) / (s.card : ℝ) := by
+    intro a
+    rw [sum_sq_sub_mean_finset s (fun i => (readCount (r i) a : ℝ)) hs]
+    unfold groupLetterSqSum groupLetterSum
+    push_cast
+    field_simp
+  rw [Finset.sum_congr rfl (fun a _ => hterm a), ← Finset.sum_div]
+  field_simp
+
+/-- The exact fractional form of `Qhat_j - 29L/300` for a nonempty group. -/
+def groupDiff {L n : ℕ} (r : Fin n → DNARead L) (s : Finset (Fin n))
+    (hs : 0 < s.card) : Frac where
+  num := 300 * ∑ a : DNA, ((s.card : ℤ) * (groupLetterSqSum r s a : ℤ) -
+      (groupLetterSum r s a : ℤ) ^ 2) - 29 * (L : ℤ) * (s.card : ℤ) ^ 2
+  den := 300 * s.card ^ 2
+  den_pos := Nat.mul_pos (by decide) (Nat.pow_pos hs)
+
+theorem groupDiff_val {L n : ℕ} (r : Fin n → DNARead L) (s : Finset (Fin n))
+    (hs : 0 < s.card) :
+    (groupDiff r s hs).val = groupQhat r s - 29 * (L : ℝ) / 300 := by
+  have hcard : (s.card : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hs)
+  unfold Frac.val groupDiff
+  rw [groupQhat_eq r s (Nat.ne_of_gt hs)]
+  push_cast
+  field_simp
+
+/-- The exact fractional form of `tau_Q^2 = 49 L^2 (u+2) / n`. -/
+def tauQSq (L n u : ℕ) (hn : 0 < n) : Frac where
+  num := 49 * (L : ℤ) ^ 2 * ((u : ℤ) + 2)
+  den := n
+  den_pos := hn
+
+theorem tauQSq_val {L n u : ℕ} (hn : 0 < n) :
+    (tauQSq L n u hn).val = tauQ L n u ^ 2 := by
+  unfold Frac.val tauQSq
+  rw [tauQ_sq]
+  push_cast
+  ring
+
+/-- The exact integer decision of one `(Q)` group: `Qhat_j <= 29L/300 + tau_Q`.
+An empty group has `Qhat = 0` and always passes. -/
+def groupOK {L n : ℕ} (hn : 0 < n) (u : ℕ) (r : Fin n → DNARead L)
+    (j : Fin (GQ u)) : Bool :=
+  let s := qGroup n (GQ u) j.val
+  if hs : 0 < s.card then (groupDiff r s hs).leSqrt (tauQSq L n u hn) else true
+
+theorem groupOK_iff {L n : ℕ} (hn : 0 < n) (u : ℕ) (r : Fin n → DNARead L)
+    (j : Fin (GQ u)) :
+    groupOK hn u r j = true ↔
+      Qhat u r j ≤ 29 * (L : ℝ) / 300 + tauQ L n u := by
+  unfold groupOK
+  by_cases hs : 0 < (qGroup n (GQ u) j.val).card
+  · rw [dite_eq_left hs]
+    have ht : 0 ≤ (tauQSq L n u hn).val := by
+      rw [tauQSq_val hn]
+      exact sq_nonneg _
+    have hdiff : (groupDiff r (qGroup n (GQ u) j.val) hs).val =
+        Qhat u r j - 29 * (L : ℝ) / 300 := groupDiff_val r _ hs
+    rw [Frac.leSqrt_iff _ _ ht, hdiff, tauQSq_val hn,
+      Real.sqrt_sq (tauQ_nonneg L n u)]
+    constructor <;> intro h <;> linarith
+  · rw [dite_eq_right hs]
+    have hcard : (qGroup n (GQ u) j.val).card = 0 := by omega
+    have hempty : qGroup n (GQ u) j.val = ∅ := Finset.card_eq_zero.mp hcard
+    have hq : Qhat u r j = 0 := by
+      unfold Qhat groupQhat
+      rw [hempty]
+      simp
+    rw [hq]
+    have hnn : (0 : ℝ) ≤ 29 * (L : ℝ) / 300 + tauQ L n u := by
+      have h1 : 0 ≤ tauQ L n u := tauQ_nonneg L n u
+      positivity
+    exact iff_of_true rfl hnn
+
+/-- The `(Q)` conjunct as an exact integer decision. -/
+def qConjOK {L n : ℕ} (hn : 0 < n) (u : ℕ) (r : Fin n → DNARead L) : Bool :=
+  decide ((GQ u) / 2 + 1 ≤
+    (Finset.univ.filter (fun j : Fin (GQ u) => groupOK hn u r j = true)).card)
+
+theorem qConjOK_iff {L n : ℕ} (hn : 0 < n) (u : ℕ) (r : Fin n → DNARead L) :
+    qConjOK hn u r = true ↔ Qconj u r := by
+  unfold qConjOK Qconj
+  rw [decide_eq_true_eq]
+  have hfilter : (Finset.univ.filter (fun j : Fin (GQ u) => groupOK hn u r j = true)) =
+      Finset.univ.filter (fun j : Fin (GQ u) =>
+        Qhat u r j ≤ 29 * (L : ℝ) / 300 + tauQ L n u) := by
+    apply Finset.filter_congr
+    intro j _
+    exact groupOK_iff hn u r j
+  rw [hfilter]
 
 end
 
