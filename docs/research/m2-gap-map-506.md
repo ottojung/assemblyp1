@@ -1231,6 +1231,36 @@ variant `VERIFY_ext**` (gate `10^8 L^3 u`) `(P-complete)` on `H_mark*` and
 anchored-unbordered feasible-span part (Sec. 3.2). Infeasible spans remain
 open (Sec. 4). **No leaf changes status; O3 stays OPEN.**
 
+**Progress and exact obstruction (2026-12-15, O3-lag packet).** The note
+[x10-o3-lag-506.md](x10-o3-lag-506.md) (branch
+`research/506-s50-o3lag-20261215`; exact verifier
+[verify_506_x10_o3_lag.py](verify_506_x10_o3_lag.py), 20,772 checks;
+unaudited) addresses the `B = L` completeness remainder and the all-words
+bordered lag lemma. `B = L`, structure (proved): Lemma B-L-LEN, under the
+target promise `n >= C N*(B,L,2^-u)`, `C >= 1`, for each fixed `c` and
+`L >= L0(c)` the range `n <= c N*(L,L,2^-u)` forces `B = L`, hence
+`h = L`; Lemma B-L-EXACT, at `m = h = L`, exact `(a)` and `(b)` at tolerance
+`1/(16L)` force `S` a rotation of `g` (no border, fibre, primitivity or lag
+hypothesis): the combinatorial core at `B = L` is empty. `B = L`, exact
+obstruction (proved from the audited B-L-FAIL): Theorem B-L-GATE, in the
+`VERIFY_ext` family with gate `G L^3 u` every `G < 1/1024` is refuted at
+`B = L` (the explicit pair is accepted with probability `>= 997/1000` at the
+gate), and the threshold is exact (`Bcap <= L/16` iff `G <= 1/1024` at
+`n = G L^3 u`); Corollary B-L-CQ, a promise-certified branch of this family
+needs `c_q >= L^2/(1024*15000*(1+ln L/u))`, so no fixed `c_q` or `C_0`
+works. Audited subpart coverage (imported): on `H_SING16 = SING ∩ H^(16)`
+the `ANCHOR` branch is `(P-complete)` at `B = L` with `N_q <= 6*10^8 N*`
+and slice `(P-sound)` on `H^(16)` ([x10-anchor-506.md](x10-anchor-506.md),
+audited PASS with repairs), and the tag-12 branch is promise-certified on
+`H_R1` at `c_R1 = C_0 = 3*10^12` ([x10-decoder-506.md](x10-decoder-506.md),
+audited PASS with repairs); neither covers the whole anchored-unbordered
+feasible-span part, and the remainder is O4, unchanged. All-words bordered
+lag lemma: stays **OPEN**; LAG-TILE and LAG-FIBRE are proved (a
+counterexample needs a gap `!= m`, and `spectrum(S) != c spectrum(g)`), the
+primitive-only pair is excluded because `g^2` is an all-words rival, and
+exhaustive binary search at `L <= 7` finds no counterexample (finite
+evidence only). **No leaf changes status; O3 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
