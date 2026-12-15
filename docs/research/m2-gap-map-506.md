@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q8-506.md](lean-506-guard-q8-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: no `CleanRAMMachine.Code` program with a `Runs` derivation computing the guard is in the repository, so the `O(nL)` runtime is not yet operationally refined.>>
-AUDIT: [lean-506-guard-q8-review-506.md](lean-506-guard-q8-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation only; applied on this review branch). `psiOK` is proved to decide the concrete `PsiUc` of `PsiUc_accept_rotate_le_noS`; `guardCost_le` is a proved arithmetic envelope of a model-level accounting with no `Runs` refinement, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q9-506.md](lean-506-guard-q9-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: the letter pass and `(U')` stage now have a `CleanRAMMachine.Code` program with a `Runs` derivation and cost `<= 256 * (n * L) + 64` under the gate (`AssemblyP1/Noisy5BLGuardRAM`), but the remaining stages (gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)`, `(S)`) have no such refinement, so the whole-guard `O(nL)` runtime is not yet operationally refined.>>
+AUDIT: [lean-506-guard-q9-review-506.md](lean-506-guard-q9-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (documentation only, applied on this review branch; Lean module and root rebuilt after the repair). The letter pass and `(U')` stages are genuinely refined operationally; the remaining guard stages are not, so E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -370,8 +370,8 @@ NODE: X9' near-full branch R1
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<The verified form is **OPEN**; no branch covers all of `R1`>>
-AUDIT: [x10-o3-border-review-506.md](x10-o3-border-review-506.md) §0. Verdicts
-AUDIT-STATUS: <<item 1 **PASS** (ARC-WIDTH, OBS-PRIM and LAG-L re-derived; OBS-PRIM's `q_S = q_g` is exact under the primitive-only convention, which is not the operative all-words convention; the LAG-L gap `1/(2L)` vs `0` recomputed); item 2 **PASS with repair** R-B2 (B-L-FAIL exact: the pair is in `C_506`, the wrong-acceptance probability is `>= 997/1000` at `n1 = K L^2 u >= C0 N*(L,L,2^-u)` for every `C0, K`; the merged sentence in [x10-o3-reg-506.md](x10-o3-reg-506.md) Section 5 claiming the same Bernstein bounds at `B = L` is false and is marked by a dated correction); item 3 **PASS with repair** R-B1 (MARK** soundness at `B = L` re-derived with gate `10^8 L^3 u`; the "B = L sector closed" wording is repaired to the soundness half; the constants fit the selector budget); item 4 **PASS** (O3 stays OPEN, open parts exact, method obstructions labelled, nothing upgraded)>>
+AUDIT: [x10-o3-lag-review-506.md](x10-o3-lag-review-506.md) §0. Verdicts
+AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
 
 ENTRY E17
 NODE: X9' (P-complete) on W_R1
@@ -1265,6 +1265,61 @@ variant `VERIFY_ext**` (gate `10^8 L^3 u`) `(P-complete)` on `H_mark*` and
 anchored-unbordered feasible-span part (Sec. 3.2). Infeasible spans remain
 open (Sec. 4). **No leaf changes status; O3 stays OPEN.**
 
+**Progress and exact obstruction (2026-12-15, O3-lag packet).** The note
+[x10-o3-lag-506.md](x10-o3-lag-506.md) (branch
+`research/506-s50-o3lag-20261215`; exact verifier
+[verify_506_x10_o3_lag.py](verify_506_x10_o3_lag.py), 20,772 checks;
+unaudited) addresses the `B = L` completeness remainder and the all-words
+bordered lag lemma. `B = L`, structure (proved): Lemma B-L-LEN, under the
+target promise `n >= C N*(B,L,2^-u)`, `C >= 1`, for each fixed `c` and
+`L >= L0(c)` the range `n <= c N*(L,L,2^-u)` forces `B = L`, hence
+`h = L`; Lemma B-L-EXACT, at `m = h = L`, exact `(a)` and `(b)` at tolerance
+`1/(16L)` force `S` a rotation of `g` (no border, fibre, primitivity or lag
+hypothesis): the combinatorial core at `B = L` is empty. `B = L`, exact
+obstruction (proved from the audited B-L-FAIL): Theorem B-L-GATE, in the
+`VERIFY_ext` family with gate `G L^3 u` every `G < 1/1024` is refuted at
+`B = L` (the explicit pair is accepted with probability `>= 997/1000` at the
+gate), and the threshold is exact (`Bcap <= L/16` iff `G <= 1/1024` at
+`n = G L^3 u`); Corollary B-L-CQ, a promise-certified branch of this family
+needs `c_q >= L^2/(1024*15000*(1+ln L/u))`, so no fixed `c_q`
+works. Audited subpart coverage (imported): on `H_SING16 = SING ∩ H^(16)`
+the `ANCHOR` branch is `(P-complete)` at `B = L` with `N_q <= 6*10^8 N*`
+and slice `(P-sound)` on `H^(16)` ([x10-anchor-506.md](x10-anchor-506.md),
+audited PASS with repairs), and the tag-12 branch is `(P-complete)` on
+`H_R1` for every `B >= L` at `c_R1 = 3*10^12` and slice `(P-sound)` at
+`C_0 = 3*10^12` ([x10-decoder-506.md](x10-decoder-506.md),
+audited PASS with repairs; full promise-certification needs the conditional
+guard composite F12, audit repair R-LAG-3); neither covers the whole anchored-unbordered
+feasible-span part, and the remainder is O4, unchanged. All-words bordered
+lag lemma: stays **OPEN**; LAG-TILE and LAG-FIBRE are proved (a
+counterexample needs a gap `!= m`, and `spectrum(S) != c spectrum(g)`), the
+primitive-only pair is excluded because `g^2` is an all-words rival, and
+exhaustive binary search at `L <= 7` finds no counterexample (finite
+evidence only). **No leaf changes status; O3 stays OPEN.**
+
+**Audit (2026-12-15, O3-lag packet).** The note above is independently
+audited in [x10-o3-lag-review-506.md](x10-o3-lag-review-506.md) §0 with an
+independent exact verifier
+[verify_506_x10_o3_lag_audit.py](verify_506_x10_o3_lag_audit.py) (20,830
+checks, written from scratch). Lemma B-L-EXACT and Lemma B-L-LEN are
+re-derived and recomputed exactly (the tolerance-`1/(16L)` integer forcing
+at `m = h = L`, the explicit `L0(c)` threshold by squaring, and a binary
+tolerance-`1/L` sharpness witness). Theorem B-L-GATE is exact for
+`G < 1/1024`, with one boundary repair (R-LAG-2): the boundary
+`G = 1/1024` is also refuted along `1024 | L` (equality `L = 1024 K`), so
+soundness of the sparse family needs `G > 1/1024`; the `c_q` bound of
+Corollary B-L-CQ is unchanged and scoped to that family, and the Sec. 3.3
+marker threshold is `4.52*10^13`, not `4.5*10^5` (R-LAG-1). The imported
+coverage constants recompute (`6*10^8`, `3*10^12`, `1.4*10^12`), with
+scope repairs (R-LAG-3: tag-12 is `(P-complete)` plus slice `(P-sound)`,
+not unconditional promise-certification; R-LAG-4: ANCHOR needs `L >= 17`,
+class empty for `L > 3^16+16`). LAG-TILE and LAG-FIBRE are proved and the
+exhaustive binary search `L <= 7` is recomputed independently (no
+counterexample; extended range `L <= 5`, `h <= 3L` also empty). **O3 stays
+OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
@@ -1973,6 +2028,38 @@ confirmed as a limit of the named fixed-lag present-set family only,
 not a general lower bound. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (applied on this review branch); every packet item passes after the repairs.>>
+
+**Progress, not a closure (2026-12-15, O4 growing-lag packet; unaudited).**
+The note [x10-o4-grow-506.md](x10-o4-grow-506.md) (exact verifier
+`verify_506_x10_o4_grow.py`) proves a growing-lag impossibility for
+a stated natural kind (Theorem GROW-IMP there): no direct-scan
+present-set front end with read-independent per-lag read subsets
+can be `(P-complete)` on the words with gaps `(d, 1, ...)` for all
+`d <= B(L)` within worst-case `O(nL)` work unless
+`B(L) <= 6*10^6 C_w c_q` for all `L >= 20000` (quantitatively
+`B(L) <= K'(1 + (ln L)/u)` at fixed `u`), via a per-lag lower tail
+bound forcing `E[r_d] >= (49/12500) L u` reads per lag at the
+completeness gate. In particular the tag-`15` slot cannot be
+widened to a growing lag bound inside that kind at any fixed
+constants; `PAIRWG2` at lag bound `2000` remains. Front ends
+outside the kind (convolution at `O(nL log L)`, content-adaptive
+or position-sampling variants) are untouched. **O4 stays OPEN.**
+
+**Independent audit (2026-12-15, O4 growing-lag audit).**
+[x10-o4-grow-506-review.md](x10-o4-grow-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_grow_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-grow-506.md](x10-o4-grow-506.md): **PASS with repairs
+R-A1-R-A8** (applied on the review branch; the repaired note is not
+re-audited). Theorem GROW-IMP, its quantifiers, the `49/12500 L u`
+gate necessity and the final constants are confirmed; kind DS
+covers the `PAIRW2` stage of `PAIRWG2` (tag `15`, `FULLREAD`, work
+`<= 20000 nL`) with repairs to its precision; Lemma LT's used range
+`R >= 288000` is sound after narrowing the unproved small-`R`
+branch and correcting the `1/7` display to `1/2000`, the Gaussian
+Taylor direction and the tail exponent. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1-R-A8 (applied on this review branch); every packet item passes after the repairs.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
@@ -2963,6 +3050,49 @@ W and O7 stay OPEN)>>. This supersedes the factored-check sentence
 of the `lemmawa` paragraph above for the general factored class
 (joint thresholds; finiteness only for `q >= 5`). Nothing is
 upgraded: Lemma W and O7 remain **OPEN**; E27 keeps its label.
+
+**Read-dependent shape selection attacked; counting obstruction does not
+extend statistically, `L <= 4` DNA separation proved (2026-12-15,
+`o7adapt` packet).** The note
+[lemmaw-adaptive-506.md](lemmaw-adaptive-506.md) (verifier
+`verify_506_lemmaw_adaptive.py`, 968,981 exact checks) formalises the
+two-batch adaptive `q`-shape class (batch 1 chooses shapes
+deterministically from `(g, R1)`, batch 2 is a factored test; `O(nL)`
+total, length-blind) and proves: (i) Theorem A — the all-moments
+adaptive selector (`q = 1`) identifies a coordinate with true noisy gap
+`>= gamma/2` whenever the full order-`<=4` family separates at scale
+`gamma` satisfying `3 n1 gamma^2/160 >= (ti+1) ln 2 + ln(2 N_tot)`
+(Bernstein, audited form), so the Theorem OBS union bound does not
+extend statistically to read-dependent rules (the pools `P_F` for
+different `F` need not share a partner, and a decode-style selector
+steers `F` using batch-1 information correlated with the truth); the
+selector costs `Theta(n1 L^3)` time and `Theta(L^3)` aggregate words
+(audited materialisation bound), so an `O(nL)` selector at general `L`
+remains open (no general lower bound; sketching not ruled out);
+(ii) Theorem B — at fixed `L in {2,3,4}`, for all DNA both-in-class
+pairs (same and cross length), uniformly in `B > L` and
+`0 < delta <= 1/8`, the two-batch adaptive check (`q = 1`, batch 1
+selects the largest-deviation full-window pattern among `4^L <= 256`,
+batch 2 tests it) is complete and sound at `n >= 10^30 N*` in
+worst-case `O(nL)`, via the DNA Theorem L4D (no both-in-class pair at
+`L <= 4` shares a normalised `D_L` law; from audited Theorem R), the
+integrality gap `>= 1/lcm(h,m) >= 1/(BU)`, the channel contraction
+`(14/15)^L/2^L`, and the imported `N* >= c_B B^4 t/L` (`c_B > 1/60000`);
+the cross-length factor `L <= 4` is absorbed into the fixed-length
+constant, while the general-`L` factor-`L` obstruction (audited
+lemmaw4 §4.4) is unchanged. Excluded, honestly: the `B = L` slice,
+candidates outside `C_506(L)` (profile-equal out-of-class candidates
+exist by Theorem E, verified finite at `L = 2`; they need a
+candidate-side gate), injectivity at general `L`, and any uniform-in-`L`
+constant. Lemma W remains **OPEN**; O7 remains **OPEN**; E27 keeps its
+label.
+
+**Independent audit (2026-12-15, `o7adaptaudit` packet).**
+[lemmaw-adaptive-506-review.md](lemmaw-adaptive-506-review.md) §0.
+Verdicts (verifier written for the audit,
+[verify_506_lemmaw_adaptive_audit.py](verify_506_lemmaw_adaptive_audit.py),
+999,923 exact checks, no shared code): AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (R-A1: the (B2) batch-2 exponent was `(ti+1) ln 2` with `ti/(ti+1) >= 3/4`; the correct sufficient condition is `(ti+2) ln 2` with `ti/(ti+2) >= 3/5`, weaker than (B1), so the theorem is unaffected); item 3 **PASS**; item 4 **PASS** (968,981 exact checks reproduce; gap-map verifier OK; block [G] checks endpoints only, full linear forms rechecked in the audit verifier, 999,923 exact checks)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
