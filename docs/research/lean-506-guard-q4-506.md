@@ -33,7 +33,7 @@ the all-`u` argument for the binomial tail used in item 4).
 |---|---|---|
 | (1) `Qhat_j <= A_j` over `qGroup` | **PROVED** (kernel-checked) | `Qhat_le_groupA`, from `groupQhat_le_groupA` and `sum_sq_sub_mean_le` |
 | (2) block factorization, `E[(A_j - E Z*)^2] = Var(Z*)/m` | **PROVED** (kernel-checked) | `avgP_noisy_groupA_centered_sq`, from `avgP_groupAvg_centered_sq` and `groupAvg_sub_const` |
-| (3) Chebyshev for one group, `Pr[A_j - E Z* > tau_Q] <= G_Q/(49(u+2))` | **PROVED** (kernel-checked, under `n <= 2 G_Q m`) | `avgP_bad_group_le`, plus `GQ_div_le_quarter` |
+| (3) Chebyshev for one group, `Pr[A_j - E Z* > tau_Q] <= G_Q/(49(u+2))` | **PROVED** (kernel-checked, under `m != 0`, `n > 0`, `n <= 2 G_Q m`, `h = L`) | `avgP_bad_group_le`, plus `GQ_div_le_quarter` |
 | (4) `C(G_Q,G_Q/2+1) q^(G_Q/2+1) <= 2^-(u+2)` for all `u >= 3` | **PROVED** (kernel-checked) | `binom_tail_le` |
 | (5) `Qconj_tail` | **NOT FORMALIZED** | Section 5 |
 | (6) discharge of `hQ` in `PsiUc_accept_large_rotate` | **NOT FORMALIZED** | Section 5 |
@@ -163,14 +163,15 @@ originals were not modified), so Mathlib was not built from source.
 * `lake build --wfail AssemblyP1.Noisy5BLGuardQ4` -- success, 9162 jobs, no
   warnings.
 * `lake build --wfail AssemblyP1` -- success, 10046 jobs, no warnings, with
-  the `#print axioms` block for all 12 Q4 theorems in `AssemblyP1.lean`
-  (lines 1885-1899); each reports only `[propext, Classical.choice,
+  the `#print axioms` block for all 13 Q4 theorems in `AssemblyP1.lean`
+  (lines 1886-1898); each reports only `[propext, Classical.choice,
   Quot.sound]`.
 * Forbidden-construct grep over the module: clean.
 
 ## 7. Limitations
 
-* Author's note; the module has not been independently reviewed.
+* Independent review: [lean-506-guard-q4-review.md](lean-506-guard-q4-review.md)
+  (items 1-4 PASS; items 5-6 OPEN).
 * Items 5-6 (independence over group blocks, `Qconj_tail`, `hQ` discharge)
   are not formalized.
 * Item 3 is stated for a general group with the size hypothesis

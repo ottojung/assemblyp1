@@ -313,6 +313,8 @@ NODE: Psi_U accept-side (Q) chain
 LABEL: OPEN
 NOTE: [lean-506-guard-q4-506.md](lean-506-guard-q4-506.md) §Status
 STATUS: <<`Qconj_tail` and the discharge of `hQ` are still open and are NOT formalized.>>
+AUDIT: [lean-506-guard-q4-review.md](lean-506-guard-q4-review.md) §Verdicts
+AUDIT-STATUS: <<**PASS with repairs** for items 1-4; items 5-6 remain OPEN>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
