@@ -1602,7 +1602,7 @@ stays **OPEN**; O5 stays **OPEN**.
 
 **Progress, not a closure (2026-12-15, O5 vote packet).**
 [x10-o5-vote-506.md](x10-o5-vote-506.md) (exact verifier
-`verify_506_x10_o5_vote.py`, 49 checks) attacks the universal vote bound of
+`verify_506_x10_o5_vote.py`, 53 checks) attacks the universal vote bound of
 the plan on `SING \ H^(16)`. It proves the singleton-origin bound
 `P[located at d] <= min(r_d, 1/60)` for `d != 0` (every hit at an origin
 forces the read letter there to be `c*`), and it refutes the displayed
