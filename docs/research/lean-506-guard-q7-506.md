@@ -1,8 +1,9 @@
 # The concrete small-`L` test `Psi_{L-1}` in Lean, its completeness at `h = L`, and the `hS`-free accept side (#506 milestone 3, exactly `epsilon = 1/20`)
 
 Status: **research note plus kernel-checked Lean module
-`AssemblyP1/Noisy5BLGuardQ7.lean`, PROVED-UNAUDITED** (no independent review
-of this module yet). Session 50, 2026-12-15, branch
+`AssemblyP1/Noisy5BLGuardQ7.lean`, PROVED-AUDITED** (independent review:
+[lean-506-guard-q7-review-506.md](lean-506-guard-q7-review-506.md), PASS with
+repairs R1-R2, documentation only). Session 50, 2026-12-15, branch
 `research/506-s50-leanq7-20261215`, based on `origin/optimal-noisy`
 (`0a47ebd7`). Exactly `epsilon = 1/20`; no other noise rate is considered.
 No milestone completion, `(GUARD)`, Theorem SG/SP or general lower bound is
@@ -10,7 +11,7 @@ claimed.
 
 The concrete small-`L` test `Psi_{L-1}` is formalized in Lean and its
 completeness at `h = L` is proved (`AssemblyP1/Noisy5BLGuardQ7`,
-PROVED-UNAUDITED).
+PROVED-AUDITED).
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue #506,
@@ -41,7 +42,7 @@ randomness; no floating point in any decision).
 |---|---|
 | Define the concrete `Psi_{L-1}` exactly as guard3 Proposition 3.3 does | **DONE in Lean** (`SconjSmall`, with the statistic, thresholds, `Lambda = 10^5`, `Lambda_1 = 256`, `C_G = 10^6`, `B_w = ceil(log2(2/F_w))`). |
 | Prove its completeness at `h = L`, `L <= 17` | **PROVED in Lean**: `SconjSmall_accept` gives `1 - 2^-u <= Pr[Psi_{L-1} accepts]` at `n >= 10^6 L (u + ln L)` (plus the gate, which is discharged at the `2^29` scale); `PsiUc_accept_rotate_le_noS` integrates it and removes the `hS` hypothesis of `PsiUc_accept_rotate_le`. |
-| Independent review | **NOT DONE**: PROVED-UNAUDITED. |
+| Independent review | **DONE**: [lean-506-guard-q7-review-506.md](lean-506-guard-q7-review-506.md), PASS with repairs R1-R2 (documentation only). |
 
 New kernel-checked results in `AssemblyP1/Noisy5BLGuardQ7.lean`:
 
@@ -178,7 +179,7 @@ originals were not modified), so Mathlib was not built from source.
 
 ## 6. Limitations
 
-* **No independent review**: PROVED-UNAUDITED.
+* Independent review: [lean-506-guard-q7-review-506.md](lean-506-guard-q7-review-506.md) -- PASS with repairs R1-R2 (documentation only).
 * The completeness proof uses crude moment bounds (`M = 4`, `sigma^2 = 16`,
   `sigma^2 = 1`) rather than the note's sharp variance estimates; the test
   is unchanged, only the proof is less sharp.
@@ -202,8 +203,9 @@ originals were not modified), so Mathlib was not built from source.
   proved at `n >= 10^6 L (u+ln L)` (gate discharged at `2^29`), and
   `PsiUc_accept_rotate_le_noS` removes `hS` from `PsiUc_accept_rotate_le`
   for every `L >= 2`.
-- **Epistemic class.** Kernel-checked Lean, PROVED-UNAUDITED (no independent
-  review yet), plus exact finite computation.
+- **Epistemic class.** Kernel-checked Lean, PROVED-AUDITED (independent
+  review: [lean-506-guard-q7-review-506.md](lean-506-guard-q7-review-506.md)),
+  plus exact finite computation.
 - **Assumptions.** The repository read model at exactly 5% symmetric
   substitution; `h = L`; `L >= 2`, `u >= 3`, `n >= 1`, the `2^28`/`2^29`
   thresholds, the gate, primitivity and `g` a rotation of `S`.

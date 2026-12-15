@@ -24,8 +24,8 @@ thresholds and constants, and proves its completeness at `h = L` for
 * `expect_Tsmall`: `E[T_w] = F_w(g)` at `h = L`, i.e. the linear statistic is
   exactly centred at the candidate frequency;
 * `abs_Tsmall_le`: the crude uniform bound `|T_w| <= alpha^{L-1} <= 3`;
-* `lin_tail`: Bernstein at the note's threshold `tau_w`, failure `2^-(u+40)`;
-* `um_tail`: the letter-mean part, failure `2^-(u+40)` per letter;
+* `lin_tail`: Bernstein at the note's threshold `tau_w`, failure `2^-(u+5)`;
+* `um_letter_tail`: the letter-mean part, failure `2^-(u+5)` per letter;
 * `gateSmall_of_threshold`: the gate is implied at the `2^29` sample scale;
 * `SconjSmall_accept`: `Pr[Psi_{L-1} accepts] >= 1 - 2^-u` at
   `n >= 10^6 L (u + ln L)`;
