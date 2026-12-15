@@ -1142,6 +1142,15 @@ wrapped `ANCHOR` branch is unsound, no decoder for `U cap (H^(16))^c`,
 no general lower bound. No decoder and no `(P-complete)` on
 `U \ E_16` is proved, O4 is unchanged, so **O4 stays OPEN**.
 
+**Progress, not a closure (2026-12-15, anchor-off packet, unaudited).**
+Off-home `ANCHOR` on `SING \ H^(16)` cannot be `(P-complete)`: on `S_U` and
+on the `L = 600` witness the anchor set contains two distinct words with `c`
+at the same offset (exact means above `n/4` with explicit Chernoff
+exponents), so the chain check fails and `ANCHOR` abstains (Section 4 of
+[x10-anchor-off-506.md](x10-anchor-off-506.md)); `A^399 C` abstains at the
+located gate in Monte Carlo. The `U \ E_16` decoder gap is unchanged; O4
+stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -1298,6 +1307,24 @@ not rest solely on bounded candidate-derived pattern rejection (the
 branch itself is not proved unsound; off-home `ANCHOR` analysis remains
 open). Full slice `(P-sound)`, `B > L`, and composition remain open, so
 O5 stays **OPEN**.
+
+**Progress, not a closure (2026-12-15, anchor-off packet, unaudited).**
+[x10-anchor-off-506.md](x10-anchor-off-506.md) (exact verifier
+`verify_506_x10_anchor_off.py`, 96 checks) analyses what `ANCHOR` outputs off
+its home class on `SING \ H^(16)` at `B = L`. Proved: chain rigidity (on the
+multiplicity and anchor-count events a passing chain check forces `Ahat` to
+be exactly the truth's 16 windows around its least singleton letter - no
+`H^(16)` needed); every located read agrees with the truth on the span of its
+hits (in particular at offset 0); hence accepted outputs agree with the
+truth on 31 positions. With `R(S)` the exact spurious-hit mass, `(P-sound)`
+with `C_0 <= 6 x 10^8` (displayed) is proved for every truth with
+`R(S) <= 1/4`, a class containing `A^16 C` (`L = 17`), `S*` (`L = 33`),
+`S40` (`L = 40`) and a displayed `L = 400` word. The universal statement on
+`SING \ H^(16)` is **not** closed: `R` is unbounded (`S_U` 241.5, `L = 600`
+witness 5.69) and on those words two distinct offset-0 words both exceed the
+threshold, so the chain fails and `ANCHOR` abstains (exact means; Monte Carlo
+corroborates). No wrong accepted output is known. O5 stays **OPEN** for the
+universal clause.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
