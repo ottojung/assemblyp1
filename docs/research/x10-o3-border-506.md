@@ -429,9 +429,14 @@ certificate is exactly:
    (Theorem OBS-PRIM) and must be handled by deterministic rejection /
    arm selection, not by statistics.
 2. **Infeasible-span candidates** (`span + m >= 2L`): open (Sec. 4).
-3. **`B = L` sector**: **closed for the repaired gate** on the
-   anchored-unbordered feasible part (Theorem MARK**); **refuted for the
-   original gate** (Theorem B-L-FAIL).
+3. **`B = L` sector**: the **`(P-sound)` half** is closed for the repaired
+   gate on the anchored-unbordered feasible part (Theorem MARK**); **refuted
+   for the original gate** (Theorem B-L-FAIL). `(P-complete)` at `B = L` is
+   not claimed: with `c_q = 1.05*10^15` and `N_q = C1 L^3 (u+1)`, `N_q`
+   exceeds `c_q N*(L,L,2^-u)` by `(I-X5(34))`'s lower bound.
+
+   *(Audit repair R-B1: the original wording said the sector was "closed"
+   without restricting to the soundness half.)*
 4. **`L < 400`**: untouched (SHORT tag territory in the gap map).
 5. **Completeness remainder**: truths in `MARKext` where the decoder's
    selected arm is bordered or infeasible-span although another count-1

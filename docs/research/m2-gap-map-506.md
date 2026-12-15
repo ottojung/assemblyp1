@@ -370,6 +370,8 @@ NODE: X9' near-full branch R1
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<The verified form is **OPEN**; no branch covers all of `R1`>>
+AUDIT: [x10-o3-border-review-506.md](x10-o3-border-review-506.md) §0. Verdicts
+AUDIT-STATUS: <<item 1 **PASS** (ARC-WIDTH, OBS-PRIM and LAG-L re-derived; OBS-PRIM's `q_S = q_g` is exact under the primitive-only convention, which is not the operative all-words convention; the LAG-L gap `1/(2L)` vs `0` recomputed); item 2 **PASS with repair** R-B2 (B-L-FAIL exact: the pair is in `C_506`, the wrong-acceptance probability is `>= 997/1000` at `n1 = K L^2 u >= C0 N*(L,L,2^-u)` for every `C0, K`; the merged sentence in [x10-o3-reg-506.md](x10-o3-reg-506.md) Section 5 claiming the same Bernstein bounds at `B = L` is false and is marked by a dated correction); item 3 **PASS with repair** R-B1 (MARK** soundness at `B = L` re-derived with gate `10^8 L^3 u`; the "B = L sector closed" wording is repaired to the soundness half; the constants fit the selector budget); item 4 **PASS** (O3 stays OPEN, open parts exact, method obstructions labelled, nothing upgraded)>>
 
 ENTRY E17
 NODE: X9' (P-complete) on W_R1
