@@ -1528,6 +1528,27 @@ non-`A` background, `U \ SING`, full `(P-sound)` for `B > L`, and the
 selector composition beyond the slice remain open.
 **O4 stays OPEN.**
 
+**Independent audit (2026-12-15, non-located bounded-lag pair audit).**
+[x10-o4-nonloc-review-506.md](x10-o4-nonloc-review-506.md) §0
+(exact verifier `verify_506_x10_o4_nonloc_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-nonloc-506.md](x10-o4-nonloc-506.md): **PASS with repair R1**
+(`n = 0` guard, applied on the review branch). It confirms length
+blindness and worst-case work at most `1210 nL` for `n >= 1` (exact
+count `n(1204L-180600)+604+L <= 1206 nL`); the pair mean law, the `17/L`
+variance bound, both
+Bernstein coefficients and the `604`-test union budget; `N_q =
+1000 L (u+2) <= 10^11 N*` from the audited `N*` lower bound and
+`ln L > 2`; and the slice `(P-sound)` at `B = L` for every length-`L`
+truth, not only `H_300`. `S_U^(L) in H_300` is checked literally at
+`L = 2000, 2001, 2048, 4096` (the `U` and `E_16^c` memberships remain
+audited imports), and the packet is consistent with the located-vote
+obstruction because `PAIR300` never locates a read. `B > L`, gaps beyond
+`300`, more markers, non-`A` background and the selector composition
+remain open. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

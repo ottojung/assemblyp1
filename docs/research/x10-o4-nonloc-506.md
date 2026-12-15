@@ -324,7 +324,7 @@ tolerances are exactly half the separations:
 **Definition 3.2 (`PAIR300`, a branch; no read is located).** On
 input `(n, L, Y_1..Y_n)`:
 
-0. If `L < 2000`, abstain.
+0. If `L < 2000` or `n = 0`, abstain (at `n = 0` in `O(1)`).
 1. **Letter counts.** Compute the total count of each letter over
    all reads; `freq_a = total_a/(nL)`.
 2. **Bounded-lag pair counts.** For each `d = 1..300` and each
