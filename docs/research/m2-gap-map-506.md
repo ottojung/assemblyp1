@@ -1929,6 +1929,47 @@ The unconditional set grows by exactly `WIDE`; no leaf is upgraded and
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
 
+**Progress, not a closure (2026-12-15, O4-next packet; unaudited).**
+The note [x10-o4-next-506.md](x10-o4-next-506.md) (exact verifier
+`verify_506_x10_o4_next.py`) characterises the residual exactly at
+`L >= 2000`: `U_aud'''` is empty at the slice, so
+`U \ (E_16 u U_aud''' u WIDE) = {k* >= 16, Phi_16 > 1, in SUPERLIN
+(recorded readings) outside NP1-home u A, outside WIDE}` (Theorem
+CHAR there; the non-`SING` summand is under the recorded readings),
+with explicit checked members `Snext` at `L = 4000` and `S4G` at
+`L = 2000`. It widens `PAIRWG` to `PAIRWG2` (lag bound `2000` for
+the three-singleton classes at `L >= 4000`, plus the repeated-`G`
+four-marker class `H4G_151,300`), `(P-complete)` on
+`WIDE2` strictly containing `WIDE` at `10^18 N*` and fully
+`(P-sound)` uniformly in `B >= L` at `2^205`/`2^210`, worst-case
+`O(nL)`, length-blind, registered by reusing tag `15` in the same
+`FULLREAD` slot (`k = 6`, `s = 4`, `C = 2^4149` unchanged; Theorem
+REG2 there), so the unconditional set grows to
+`U_aud''' u WIDE2`. It also proves a fixed-lag obstruction
+(Theorem OBS there): every fixed lag bound `D` is defeated within
+the named fixed-lag present-set family by gaps `(D+1, 1, ...)`, in
+particular gaps above `2000` defeat `PAIRW2` itself. Gaps above
+`2000`, other marker patterns, non-`SING` pieces, `L < 2000`
+decoding and the rest of `X10'` remain open. **O4 stays OPEN.**
+
+**Independent audit (2026-12-15, O4-next audit).**
+[x10-o4-next-review-506.md](x10-o4-next-review-506.md) §0. Verdicts
+(exact verifier `verify_506_x10_o4_next_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-next-506.md](x10-o4-next-506.md): **PASS with repairs R1-R4**
+(applied on the review branch). Theorem CHAR's slice emptiness
+`U_aud''' cap H_10(L) = empty` at `L >= 2000` and the exact residual
+are confirmed (the recorded-readings caveat is honest and confined to
+the non-`SING` summand); Lemma 4.1 gives `2003/8000 <= 1002/4000` at
+`d = 2000, L = 4000`; the type-`BG` forcing, `N_q^G <= 10^18 N*`, the
+full `(P-sound)` at `2^205`/`2^210`, worst-case `O(nL)` and length
+blindness are confirmed; tag `15` is correctly reused in the same
+`FULLREAD` slot with `k = 6`, `s = 4`, `C = 2^4149`; Theorem OBS is
+confirmed as a limit of the named fixed-lag present-set family only,
+not a general lower bound. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
