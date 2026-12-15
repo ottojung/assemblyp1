@@ -3113,6 +3113,13 @@ injectivity range, randomised oracle lower bounds, and the
 out-of-class candidate gate remain open. Lemma W remains **OPEN**;
 O7 remains **OPEN**; E27 keeps its label.
 
+**Independent audit (2026-12-15, `o7selectaudit` packet).**
+[lemmaw-select-506-review.md](lemmaw-select-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_select_audit.py](verify_506_lemmaw_select_audit.py),
+28,020 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS**; item 2 **PASS with repairs** (R2: `F_A` contains Theorem B exactly, but Theorem A's truth-dependent threshold `< gamma/4` is only a fixed threshold of clause (iii) when it is a function of `(g,x,n2,ti)` satisfying the per-coordinate bound, e.g. `tau_2` when `tau_2 < gamma/4`; the theorem is unaffected); item 3 **PASS with repairs** (R1: the correctness clause must exclude `S = [g]`, since no shape separates a truth from its own class; R3: the step from "the zero path has `> Q(L)` queries" to a realised input is now explicit); item 4 **PASS with repairs** (R4: the imported width-`L` variance base is `V = 3307/3136`, not `alpha^2 = (59/56)^2`, and the obstruction is the audited Theorem P3 item 4 for `Psi_W`/`Psi_N`); item 5 **PASS** (2,917 exact checks reproduce; independent verifier 28,020 exact checks, no shared code)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.

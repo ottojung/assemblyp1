@@ -122,8 +122,8 @@ loophole of §3, explicitly excluded here and absent from Theorems A/B).
 pairs of length `m = L^2`; a query returns the exact count difference at
 one binary coordinate; cost `n1` per query; the selector outputs one
 shape), any selector that outputs a separating shape for every simple
-truth must make `> L*floor(log2 L)` queries on some input, for every
-`L >= 4096`. Hence its work exceeds `n1 L floor(log2 L) = omega(n1 L)`
+truth `S` distinct from the candidate's class `[g]` must make
+`> L*floor(log2 L)` queries on some input, for every `L >= 4096`. Hence its work exceeds `n1 L floor(log2 L) = omega(n1 L)`
 as `L -> infinity`, uniformly in `n1 >= 1`.*
 
 Theorem QL is a lower bound **in that model only**: aggregate/sketch
@@ -270,8 +270,13 @@ by (J1) the failure probability is `<= 2 exp(-3(ti+6)) <= 2^{-ti-1}`,
 since `3(ti+6) >= (ti+2) ln 2` follows from `ln 2 < 7/10`
 (`(65/24)^7 > 2^10`, verifier blocks [E]/[C] style). Theorem A's
 batch-2 test at a threshold `< gamma/4` has the same per-coordinate
-form conditional on its gap. Tests whose thresholds lack the uniform
-per-coordinate bound are **outside** `F_A` (see loophole below).
+form; it is a check of `F_A` when the threshold is a function of
+`(g,x,n2,ti)` satisfying the bound (for example `tau_2` whenever
+`tau_2 < gamma/4`), whereas a threshold read off the unknown `gamma`
+itself is not fixed in the sense of clause (iii) (audit repair R2,
+2026-12-15: the earlier sentence said only "conditional on its gap").
+Tests whose thresholds lack the uniform per-coordinate bound are
+**outside** `F_A` (see loophole below).
 
 *Proof of Theorem Imp-F.* Fix `L >= 32`, a Theorem Blind pair
 `S, g` (length `h`, `B := h > L`), `delta <= 1/8`, `ti`. Suppose a check
@@ -324,7 +329,10 @@ only through an oracle: query `x` returns the exact integer
 tree (each node queries one coordinate; the leaf outputs one shape);
 its cost is `n1` per query (one batch-1 scan to evaluate a coordinate,
 the Theorem A charging). It is *correct* if the output shape `J`
-satisfies `counts_J(S) != counts_J(g)` for every `S in G`. Randomised
+satisfies `counts_J(S) != counts_J(g)` for every `S in G` with
+`S != [g]` (`S = [g]` is excluded: no shape separates a truth from its
+own rotation class, and the counting argument below already uses
+`S != [g]`; audit repair R1, 2026-12-15). Randomised
 trees, aggregate queries and direct read access are outside Model Q.
 
 **Counting lemma.** *Let `ell = floor(log2 L)`, `Q(L) = L*ell`,
@@ -357,9 +365,12 @@ the (deterministic, `g`-dependent) tree is correct with at most
 some `S in G`, `S != [g]`, matches `g` on `X`. On input `S` every
 oracle answer along the path is `0` (matching on `X_0`), by induction
 the tree follows the zero path and outputs `J_out`, whose counts agree
-— not separating, contradiction. Hence a correct tree queries
-`> Q(L) = L*floor(log2 L)` coordinates on some input, work
-`> n1 L floor(log2 L)`. Since `floor(log2 L) -> infinity`, this is
+— not separating, contradiction. Hence the zero-answer path has
+`> Q(L)` queries; an input consistent with its first `Q(L)+1 <= Q'`
+answers exists by the counting lemma, so a correct tree queries
+`> Q(L) = L*floor(log2 L)` coordinates on some input (audit repair R3,
+2026-12-15: this bridge from the zero path to a realised input was
+implicit), work `> n1 L floor(log2 L)`. Since `floor(log2 L) -> infinity`, this is
 `omega(n1 L)` uniformly in `n1 >= 1`. [] (The counting permits larger
 `Q` (up to order `L^2/log L` with sharper bookkeeping); only `omega(nL)`
 is claimed, and the gap to the `Theta(n1 L^3)` all-coordinates upper
@@ -398,10 +409,15 @@ The blind pair is separated by its full `D_L` laws (distinct classes
 in `C_506(L)` have distinct own-length spectra), i.e. by span-`L` /
 width-`L` information in principle (`q_S != q_g` as read laws) —
 none of which is in `F_A`. The imported obstructions to those
-routes are unchanged: the coordinatewise width-`L` studentised check
-has variance `Theta(alpha^{2L})` on separating coordinates and fails
-uniform `C N*` noncentrality when `B` is close to `L` (J4;
-[b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) §5, audited); whether any
+routes are unchanged: the coordinatewise width-`L` deconvolved
+statistic has per-coordinate variance `Theta(V^L)` with
+`V = 3307/3136` on separating coordinates (the audited exact pinning;
+`V < alpha^2 = (59/56)^2` is only the crude upper-bound base) and the
+audited restricted-model obstruction (Theorem P3 item 4) fails the
+named studentised width-`L` checks `Psi_W`/`Psi_N` at `C N*` (J4;
+[b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) §5, audited; audit repair
+R4, 2026-12-15: the variance base and the scope of the obstruction were
+corrected); whether any
 span-`L` functional separates uniformly at `C N*` with an `O(nL)`
 implementation is open, and no such separation is proved here for the
 blind pair's scale either (its `D_L` laws differ, but the noisy
