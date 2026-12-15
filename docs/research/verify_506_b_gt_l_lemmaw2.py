@@ -17,13 +17,14 @@ point; no shared code with verify_506_b_gt_l_lemmaw.py.
     with the explicit J and pattern counts.
 
 [C] Exhaustive binary census h=4..14, L=4..min(h,8): over all primitive
-    binary necklaces with pairwise distinct (L-1)-windows (a necessary
-    condition for a singleton own-length fibre), the full order-<=4 moment
-    vector is injective: no two distinct necklaces agree, in particular no
-    chiral necklace is order-4-blind to its reverse.
+    binary necklaces with pairwise distinct (L-1)-windows (a sufficient
+    condition for a singleton own-length fibre; not necessary, e.g. AAC at
+    L=2), the full order-<=4 moment vector is injective: no two distinct
+    necklaces agree, in particular no chiral necklace is order-4-blind to
+    its reverse.
 
-[D] One fibre instance: at h=12, L=8 the width-8 spectrum fibre of
-    CCAAAACAAAAA has exactly two classes, [S] and [reverse S].
+[D] One fibre instance: at h=12, L=7 the width-7 spectrum fibre of
+    CAACAAACAAAA has exactly two classes, [S] and [reverse S].
 
 Larger-h binary runs and the quaternary screen quoted in the note were
 computed with the same algorithms using NumPy (not shipped here); they are

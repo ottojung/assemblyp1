@@ -1704,13 +1704,16 @@ labelled unproved). O7 remains **OPEN**; E27 keeps its label.
 the span-`L` attack on this leaf. Proved there (elementary): Theorem R, the
 reflection identity `E_w[J,u] = E_{rev w}[J',rev u]` and
 `counts_J(rev w)[p] = counts_{J'}(w)[rev p]`, hence Corollary R1: every
-check whose shape family is closed under reflection is blind on
-`(w, rev w)` at every order at once, and for every `r` there is a pair
-matching all order-`<=r` moments at reflected shapes. This is the
-structural reason the accepted order-2/order-3 obstruction pairs exist,
-both of which are reversal pairs (verified finite, with first differences
-at `J = (0,1,3)` and `(0,1,2,4)`), so they are not evidence that the order
-must grow. Verified finite: for `h = 4..14`, `L = 4..min(h,8)`, over all
+check whose shape family is closed under reflection and whose statistic is
+invariant under pattern reversal is blind on `(w, rev w)` at every order at
+once, and for every `r` there is a pair matching all order-`<=r` moments at
+reflected shapes (the invariance is needed: without it a full-window
+profile check separates chiral `w` from `rev w`). The reflection identity
+is half of the reason the accepted order-2/order-3 obstruction pairs exist:
+both are reversal pairs (verified finite, with first differences at
+`J = (0,1,3)` and `(0,1,2,4)`), their full marginal agreement being an
+extra self-symmetry. Whether that recurs at higher orders is a heuristic,
+so they neither support nor refute the order-must-grow conjecture. Verified finite: for `h = 4..14`, `L = 4..min(h,8)`, over all
 primitive binary necklaces with pairwise distinct `(L-1)`-windows, the full
 order-`<=4` moment vector is injective (largest instance `h = 14, L = 8`,
 877 words, all distinct), so no order-4-blind pair -- reversal or not --

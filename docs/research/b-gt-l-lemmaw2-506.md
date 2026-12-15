@@ -74,22 +74,34 @@ counts_J(rev(w))[p] = counts_{J'}(w)[rev(p)].
 is the same substitution pattern by pattern (`p` at `J` under `rev(w)`
 corresponds to `rev(p)` at `J'` under `w`). `[]`
 
-**Corollary R1 (reflection-closed families are blind on `(w, rev w)` at
-every order; proved here).** *If a check uses only moments (or profiles) at
-a family `F` of shapes closed under `J -> J'` (for example all shapes inside
-`[0,k-1]`, all shapes of a fixed size, or any single symmetric shape
-`J = J'`), then its acceptance event, as a function of the read marginal at
-those shapes, is the same under `w` and under `rev(w)`, at every order and
-every sample size. In particular for every `r` there is a pair
-`(w, rev(w))` matching at all reflected shape pairs up to order `r`.*
+**Corollary R1 (reflection-closed families with reversal-invariant
+statistics are blind on `(w, rev w)` at every order; proved here).** *If a
+check uses only moments (or profiles) at a family `F` of shapes closed under
+`J -> J'` (for example all shapes inside `[0,k-1]`, all shapes of a fixed
+size, or any single symmetric shape `J = J'`) and its statistic is invariant
+under the induced map `(J,u) -> (J', rev u)` (resp. `(J,p) -> (J', rev p)`)
+-- in particular if it aggregates the family symmetrically -- then its
+acceptance event is the same under `w` and under `rev(w)`, at every order
+and every sample size. In particular for every `r` and every `w` the pair
+`(w, rev(w))` matches at all reflected shape pairs up to order `r`
+(Theorem R), which is weaker than matching at all shapes.* The invariance
+hypothesis cannot be dropped: at the symmetric shape `J = [0,L-1]` the
+profile of `rev w` is the reversal of that of `w`, so a check that compares
+the full-window profile with the candidate's prediction separates `w` from
+`rev w` whenever `D_L(w) != D_L(rev w)` (verifier block F).
 
-This is the structural reason the accepted order-2 and order-3 obstruction
-pairs of [b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) §5.2 exist, and it
-shows they are not evidence that the order must grow: the reversal
-mechanism produces blind pairs at *every* fixed order at once at
-reflection-closed families. It does not by itself produce blindness at
-*all* shapes: the two accepted pairs happen to be blind everywhere (verified
-finite), and both are reversal pairs, `g in rot(rev(S))`:
+Theorem R supplies the reflection half of the structural reason for the
+accepted order-2 and order-3 obstruction pairs of
+[b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) §5.2: both are reversal pairs,
+`g in rot(rev(S))` (verified finite), and their full marginal agreement is
+the additional self-symmetry `counts_J(S)[p] = counts_{J'}(S)[rev p]` up to
+the stated order (equivalently symmetric lag matrices, cf. Lemma Rev of
+[psound-lag-506.md](psound-lag-506.md) §5.1). It does not by itself produce
+blindness at *all* shapes: the two accepted pairs happen to be blind
+everywhere (verified finite). That the same self-symmetry recurs at higher
+orders is a heuristic extrapolation, not a theorem: those pairs remain
+genuine obstructions at orders 2 and 3, and they neither support nor refute
+the order-must-grow conjecture. The two pairs:
 
 * `S = AACACC`, `g = AACCAC`: all order-`<=2` marginals agree at `L = 4, 5`,
   first difference at `J = (0,1,3)` in the `AAA` cell (`1` vs `0`), at both
@@ -169,7 +181,8 @@ For a fixed `h` and `L`, enumerate primitive binary necklaces (canonical
 rotation representatives). For each, compute the order-`<=4` moment vector:
 shapes are subsets of `[0,L-1]` of size `1..4` containing offset `0`
 (translation invariance of the moment), with `u = (1,...,1)`. Group by the
-vector and assert every group is a single necklace. The vector is a
+vector and assert every group among distinct-window words is a single
+necklace (the unfiltered vector collides at `h = 8, L = 4`). The vector is a
 necessary condition for order-4 profile blindness (moments are linear
 aggregates of profiles), so injectivity rules out every order-4-blind pair,
 reversal or not, in the enumerated range. Necklace representatives and the
