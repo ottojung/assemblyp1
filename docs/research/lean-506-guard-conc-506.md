@@ -85,9 +85,14 @@ for the `(Q)` accept bound; the `(S)` conjunct is vacuous for `L >= 18`
 - **The cyclic lag identity** `hlag : lagRead g (s+1) b a = lagGenome S (L-(s+1)) a b`
   for `g` a rotation of `S` at `h = L` is a hypothesis of `BNDconj_tail`.  It is
   the composition of rotation invariance of `lagRead` and the cyclic symmetry
-  `R_S(d;a,b) = R_S(h-d;b,a)`.  The symmetry is finite-checked in
-  `verify_506_guard_psi.py` block [E] and is listed as not formalized in the
-  predecessor note; it is not proved here.
+  `R_S(d;a,b) = R_S(h-d;b,a)`.  **Now formalized** in
+  [lean-506-guard-q-506.md](lean-506-guard-q-506.md) /
+  `AssemblyP1/Noisy5BLGuardLag.lean` (`lagGenome_cyclic`, `lagRead_rotate`,
+  `hlag_of_rotate`), with the assembled `_rotate` forms of `BNDconj_tail`,
+  `otherConj_accept_large` and `PsiUc_accept_large` that take no `hlag`.
+  Note that as stated with only the letter-count hypothesis `hg`, `hlag` is
+  false (`S = AACC`, `g = ACAC`, `L = 4`); the rotation hypothesis is the
+  correct one.
 - **Theorem SG-2L, Theorem SG, Proposition SP, the `O(nL)` runtime proof**
   and the `h >= 2L` long-guard regime are untouched.
 
