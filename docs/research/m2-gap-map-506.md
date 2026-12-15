@@ -1720,6 +1720,28 @@ non-`A` background, `U \ SING`, a lag bound growing with `L`,
 `L < 2000` decoding, and the selector registration remain open.
 **O4 stays OPEN.**
 
+**Independent audit (2026-12-15, O4 widening audit).**
+[x10-o4-wide-review-506.md](x10-o4-wide-review-506.md) §0 (exact
+verifier `verify_506_x10_o4_wide_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-wide-506.md](x10-o4-wide-506.md): **PASS with repair R1**
+(applied on the review branch). It confirms the three disjoint
+subclasses `WIDE = H1000^TCG u H1000^TGC u H4_151,300` (strictly
+containing `H_300`, containing `S_U^(L)` at every `L >= 2000`), the
+`PAIRW` classification in both marker orders and for four markers, the
+`502/L` variance bound at every lag `1..1000` (`d <= L/2`), the
+`5504`-test union budget, the slice gate `20000 L(v+2) <= 2*10^12 N*`,
+the cross-exclusion identities `L + a1`/`L + r1`, `N_q^G = 2^29
+L(u+3+ceil(log2 L)) <= 10^18 N*`, the full `(P-sound)` guard
+composition for `B >= L` at `2^205`/`2^210`, and the worst-case
+`11012 nL <= 11100 nL` length-blind work. R1 records the implicit
+position range `a1 + a2 < L` (resp. `r1 + r2 < L`) of Definition 3.1.
+Gaps above `1000`, other marker patterns, non-`A` background,
+`U \ SING`, growing lag bounds, `L < 2000` and the selector
+registration remain open. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (applied on this review branch); every packet item passes after the repair.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
