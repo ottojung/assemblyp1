@@ -646,6 +646,170 @@ theorem sum_ab_etaCoord {L : ℕ} (W : DNARead L) (i : Fin L) :
   rw [e1, e2, e3, hs2val]
   norm_num
 
+/-! ## The summed covariances `sigmaW`, `mW`, `MW` and their bound -/
+
+/-- `sigma_a = sum_i q_{ia} (1 - q_{ia})`: the window variance of `X_a`. -/
+def sigmaW {L : ℕ} (W : DNARead L) (a : DNA) : ℝ :=
+  ∑ i : Fin L, baseChannel (1 / 20) (W i) a * (1 - baseChannel (1 / 20) (W i) a)
+
+/-- `m_{ab} = sum_i q_{ia} q_{ib}` for `a != b`. -/
+def mW {L : ℕ} (W : DNARead L) (a b : DNA) : ℝ :=
+  ∑ i : Fin L, baseChannel (1 / 20) (W i) a * baseChannel (1 / 20) (W i) b
+
+/-- The summed covariance `M_{ab} = sigma_a` on the diagonal, `-m_{ab}` off it. -/
+def MW {L : ℕ} (W : DNARead L) (a b : DNA) : ℝ :=
+  if a = b then sigmaW W a else -mW W a b
+
+theorem baseChannel_le_one (c a : DNA) : baseChannel (1 / 20) c a ≤ 1 := by
+  by_cases h : c = a
+  · rw [h, baseChannel_self]
+    norm_num
+  · rw [baseChannel_ne (Ne.symm h)]
+    norm_num
+
+theorem q_mul_one_sub_nonneg (c a : DNA) :
+    0 ≤ baseChannel (1 / 20) c a * (1 - baseChannel (1 / 20) c a) := by
+  apply mul_nonneg (baseChannel_nonneg (1 / 20) (by norm_num) (by norm_num) _ _)
+  have h := baseChannel_le_one c a
+  linarith
+
+theorem q_mul_one_sub_le (c a : DNA) :
+    baseChannel (1 / 20) c a * (1 - baseChannel (1 / 20) c a) ≤ 19 / 400 := by
+  by_cases h : c = a
+  · subst h
+    rw [baseChannel_self]
+    norm_num
+  · rw [baseChannel_ne (Ne.symm h)]
+    norm_num
+
+theorem q_mul_le {a b : DNA} (hab : a ≠ b) (c : DNA) :
+    baseChannel (1 / 20) c a * baseChannel (1 / 20) c b ≤ 19 / 1200 := by
+  by_cases ha : c = a
+  · have hb : c ≠ b := fun h => hab (ha.symm.trans h)
+    have hca : baseChannel (1 / 20) c a = 19 / 20 := by
+      rw [ha]
+      exact baseChannel_self a
+    rw [hca, baseChannel_ne (Ne.symm hb)]
+    norm_num
+  · by_cases hb : c = b
+    · have hcb : baseChannel (1 / 20) c b = 19 / 20 := by
+        rw [hb]
+        exact baseChannel_self b
+      rw [baseChannel_ne (Ne.symm ha), hcb]
+      norm_num
+    · rw [baseChannel_ne (Ne.symm ha), baseChannel_ne (Ne.symm hb)]
+      norm_num
+
+theorem sigmaW_nonneg {L : ℕ} (W : DNARead L) (a : DNA) : 0 ≤ sigmaW W a :=
+  Finset.sum_nonneg (fun _i _ => q_mul_one_sub_nonneg _ _)
+
+theorem sigmaW_le {L : ℕ} (W : DNARead L) (a : DNA) :
+    sigmaW W a ≤ 19 * (L : ℝ) / 400 := by
+  unfold sigmaW
+  calc (∑ i : Fin L, baseChannel (1 / 20) (W i) a *
+        (1 - baseChannel (1 / 20) (W i) a))
+      ≤ ∑ _i : Fin L, (19 / 400 : ℝ) :=
+        Finset.sum_le_sum (fun _i _ => q_mul_one_sub_le _ _)
+    _ = 19 * (L : ℝ) / 400 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        ring
+
+theorem sigmaW_sum {L : ℕ} (W : DNARead L) :
+    (∑ a : DNA, sigmaW W a) = 29 * (L : ℝ) / 300 := by
+  unfold sigmaW
+  rw [Finset.sum_comm]
+  have hterm : ∀ i : Fin L, (∑ a : DNA, baseChannel (1 / 20) (W i) a *
+      (1 - baseChannel (1 / 20) (W i) a)) = 29 / 300 :=
+    fun i => sum_baseChannel_mul_one_sub _
+  rw [Finset.sum_congr rfl (fun i _ => hterm i), Finset.sum_const, Finset.card_univ,
+    Fintype.card_fin, nsmul_eq_mul]
+  ring
+
+theorem mW_nonneg {L : ℕ} (W : DNARead L) (a b : DNA) : 0 ≤ mW W a b :=
+  Finset.sum_nonneg (fun _i _ => mul_nonneg
+    (baseChannel_nonneg (1 / 20) (by norm_num) (by norm_num) _ _)
+    (baseChannel_nonneg (1 / 20) (by norm_num) (by norm_num) _ _))
+
+theorem mW_le {L : ℕ} (W : DNARead L) {a b : DNA} (hab : a ≠ b) :
+    mW W a b ≤ 19 * (L : ℝ) / 1200 := by
+  unfold mW
+  calc (∑ i : Fin L, baseChannel (1 / 20) (W i) a * baseChannel (1 / 20) (W i) b)
+      ≤ ∑ _i : Fin L, (19 / 1200 : ℝ) :=
+        Finset.sum_le_sum (fun _i _ => q_mul_le hab _)
+    _ = 19 * (L : ℝ) / 1200 := by
+        rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+        ring
+
+theorem sum_mW_erase {L : ℕ} (W : DNARead L) (a : DNA) :
+    (∑ b ∈ Finset.univ.erase a, mW W a b) = sigmaW W a := by
+  classical
+  unfold mW sigmaW
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← Finset.mul_sum]
+  have hsplit : baseChannel (1 / 20) (W i) a +
+      (∑ b ∈ Finset.univ.erase a, baseChannel (1 / 20) (W i) b) = 1 := by
+    rw [Finset.add_sum_erase _ _ (Finset.mem_univ a)]
+    exact baseChannel_sum _ _
+  have hinner : (∑ b ∈ Finset.univ.erase a, baseChannel (1 / 20) (W i) b) =
+      1 - baseChannel (1 / 20) (W i) a := by linarith
+  rw [hinner]
+
+/-- **The `M` bound**: `sum_{a,b} M_{ab}^2 <= 551 L^2 / 90000`. -/
+theorem sum_MW_sq_le {L : ℕ} (W : DNARead L) :
+    (∑ a : DNA, ∑ b : DNA, (MW W a b) ^ 2) ≤ 551 * (L : ℝ) ^ 2 / 90000 := by
+  classical
+  have hsplit : (∑ a : DNA, ∑ b : DNA, (MW W a b) ^ 2) =
+      (∑ a : DNA, (sigmaW W a) ^ 2) +
+        ∑ a : DNA, ∑ b ∈ Finset.univ.erase a, (mW W a b) ^ 2 := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro a _
+    have h := Finset.add_sum_erase (Finset.univ : Finset DNA)
+      (fun b => (MW W a b) ^ 2) (Finset.mem_univ a)
+    rw [← h]
+    have hdiag : MW W a a = sigmaW W a := ite_eq_left rfl
+    rw [hdiag]
+    congr 1
+    apply Finset.sum_congr rfl
+    intro b hb
+    have hbne : b ≠ a := (Finset.mem_erase.mp hb).1
+    have hMW : MW W a b = -mW W a b := ite_eq_right (Ne.symm hbne)
+    rw [hMW]
+    ring
+  rw [hsplit]
+  have hdiag_le : (∑ a : DNA, (sigmaW W a) ^ 2) ≤
+      (19 * (L : ℝ) / 400) * (29 * (L : ℝ) / 300) := by
+    calc (∑ a : DNA, (sigmaW W a) ^ 2)
+        ≤ ∑ a : DNA, (19 * (L : ℝ) / 400) * sigmaW W a := by
+          apply Finset.sum_le_sum
+          intro a _
+          rw [sq]
+          exact mul_le_mul_of_nonneg_right (sigmaW_le W a) (sigmaW_nonneg W a)
+      _ = (19 * (L : ℝ) / 400) * (∑ a : DNA, sigmaW W a) := by rw [Finset.mul_sum]
+      _ = (19 * (L : ℝ) / 400) * (29 * (L : ℝ) / 300) := by rw [sigmaW_sum]
+  have hoff_le : (∑ a : DNA, ∑ b ∈ Finset.univ.erase a, (mW W a b) ^ 2) ≤
+      (19 * (L : ℝ) / 1200) * (29 * (L : ℝ) / 300) := by
+    have hterm : ∀ a : DNA, (∑ b ∈ Finset.univ.erase a, (mW W a b) ^ 2) ≤
+        (19 * (L : ℝ) / 1200) * sigmaW W a := by
+      intro a
+      rw [← sum_mW_erase W a, Finset.mul_sum]
+      apply Finset.sum_le_sum
+      intro b hb
+      have hbne : b ≠ a := (Finset.mem_erase.mp hb).1
+      rw [sq]
+      exact mul_le_mul_of_nonneg_right (mW_le W (Ne.symm hbne)) (mW_nonneg W a b)
+    calc (∑ a : DNA, ∑ b ∈ Finset.univ.erase a, (mW W a b) ^ 2)
+        ≤ ∑ a : DNA, (19 * (L : ℝ) / 1200) * sigmaW W a :=
+          Finset.sum_le_sum (fun a _ => hterm a)
+      _ = (19 * (L : ℝ) / 1200) * (∑ a : DNA, sigmaW W a) := by rw [Finset.mul_sum]
+      _ = (19 * (L : ℝ) / 1200) * (29 * (L : ℝ) / 300) := by rw [sigmaW_sum]
+  have hearith : (19 * (L : ℝ) / 400) * (29 * (L : ℝ) / 300) +
+        (19 * (L : ℝ) / 1200) * (29 * (L : ℝ) / 300) =
+      551 * (L : ℝ) ^ 2 / 90000 := by ring
+  linarith
+
 end
 
 end AssemblyP1.Noisy5BLGuardQ3
