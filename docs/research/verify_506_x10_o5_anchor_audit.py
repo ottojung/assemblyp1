@@ -232,7 +232,7 @@ def toy_independence(L, k):
     I = [k+1, L-k]; exhaustively over all 3^L category sequences."""
     I = list(range(k + 1, L - k + 1))
     lo = I[0]
-    t1 = inact = both = viol = 0
+    t1 = inact = both = viol = one = 0
     for tup in itertools.product(range(3), repeat=L):
         w = 1
         z = []
@@ -257,6 +257,8 @@ def toy_independence(L, k):
                 and all(z[q - i] == "A" for i in range(1, k)))
         if len(active) == 1 and T > 1:
             viol += 1
+        if len(active) == 1:
+            one += w
         if T <= 1:
             t1 += w
         if 0 not in active:
@@ -267,6 +269,7 @@ def toy_independence(L, k):
     return dict(viol=viol,
                 factorised=Fraction(both, D) == Fraction(t1, D) * Fraction(inact, D),
                 law=Fraction(t1, D) == tail_le1(len(I), k - 1),
+                located_le=Fraction(one, D) <= Fraction(t1, D),
                 t1=Fraction(t1, D), inact=Fraction(inact, D))
 
 
@@ -396,6 +399,7 @@ def main():
           (float(toy["t1"]), float(toy["inact"])))
     expect(toy["t1"] < 1, "[F] toy: P[T_I <= 1] is nontrivial")
     expect(toy["viol"] == 0, "[F] toy: X = 1 implies T_I <= 1")
+    expect(toy["located_le"], "[F] toy: P[X = 1] <= P[T_I <= 1]")
     expect(toy["factorised"], "[F] toy: P[T_I<=1, 0 not active] = P[T_I<=1] P[0 not active]")
     expect(toy["law"], "[F] toy: T_I law equals the tail DP with k-1 preceding A's")
 
