@@ -1595,6 +1595,25 @@ gaps beyond `300`, more markers, non-`A` background, `U \ SING`,
 `L < 2000` decoding, and the selector registration of the composite
 verifier remain open. **O4 stays OPEN.**
 
+**Independent audit (2026-12-15, O4 h-guard audit).**
+[x10-o4-hguard-review-506.md](x10-o4-hguard-review-506.md) §0 (exact
+verifier `verify_506_x10_o4_hguard_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-hguard-506.md](x10-o4-hguard-506.md): **PASS with repairs
+R1-R2** (applied on the review branch). It confirms every import at its
+audited scope (`PAIR300` at `B = L`; `Psi_long` completeness at `h = L`
+and the existential strong guard for all `h > L` from SG-LONG + SG-2L),
+the `u+3` budget split, `N_q^G = 2^29 L(u+3+ceil(log2 L)) <= 10^18 N*`
+from `X5(3)`/`X5(1)`/`X2'(c)`, the `h = L` and `h > L` cases of
+Theorem GS with the `(M1)/(M2)` subset steps, the `2^205`/`2^210`
+general-`delta` conversion, the `h = L+1` population example, and
+worst-case `O(nL)` length-blind work. R1 replaces the example's weak
+`2 tau_L` letter margin by the exact `< tau_L` (and fixes its sign).
+R2 limits the discharge to the `(P-sound)` item: selector registration
+is still open. `H_300` remains the only class; **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

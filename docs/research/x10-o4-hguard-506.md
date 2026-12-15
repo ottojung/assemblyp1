@@ -88,9 +88,9 @@ comparison.
   and pair means change (denominators `h`, not `L`), and the slice
   proof's spacing deduction fails at the population level: for the
   length-`(L+1)` word with singleton `T, C, G` on an `A` background
-  (gaps `100`, `200`), every letter mean is within `2 tau_L` of the
-  `PAIR300` target and the present lag at each directed gap is strictly
-  above the `PAIR300` midpoint, so the population classification
+  (gaps `100`, `200`), every letter mean is within `tau_L` of the
+  `PAIR300` target (a fortiori within `2 tau_L`) and the present lag at
+  each directed gap is strictly above the `PAIR300` midpoint, so the population classification
   outputs the length-`L` gap word, which is not a rotation of the
   length-`(L+1)` truth. This is a population statement about the
   `604` means, not a probabilistic lower bound; it shows the slice
@@ -186,9 +186,11 @@ and let `S'` be any length-`(L+1)` word with
 `g(T->C) = 100`, `g(C->G) = 200` (e.g. `T, C, G` at positions
 `0, 100, 300`, `A` elsewhere; `S'` is primitive since the singleton
 `T` has multiplicity `1`). Then every letter mean of `S'` is within
-`2 tau_L` of the slice target: for a singleton letter the difference
-is `beta (1/L - 1/(L+1)) = beta/(L(L+1))`, and for `A` it is
-`3 beta/(L(L+1))`, both `< beta/L = 2 tau_L`. For the pair `(T,C)` at
+`tau_L` of the slice target (a fortiori within `2 tau_L`): for a
+singleton letter `|E[X_a] - mu_a^*| = beta (1/L - 1/(L+1)) =
+beta/(L(L+1))`, and for `A` it is `3 beta/(L(L+1))`; both are
+`< beta/(2L) = tau_L` for `L >= 6` (singleton: `1 < (L+1)/2`;
+`A`: `3 < (L+1)/2`). For the pair `(T,C)` at
 the true gap `d = 100` (`N_d = 1`, `m_T + m_C = 2`),
 
 ```
@@ -378,10 +380,11 @@ Together Theorems GC and GS make `PAIR300G` a promise-certified
 branch in the sense of Definition P (with verifier
 `VERIFY^{PG}_u`): home class `H_q = H_300`, `c_q = 10^18`,
 `C_0 = 2^205` (integer-`u` form) / `2^210` (general-`delta` form),
-for its two clauses at their stated scopes. This discharges exactly
-the two items Section 6.2 of the `PAIR300` note left open for this
-branch — full `(P-sound)` for `B > L` in place of the slice-only
-clause — and nothing else (Section 8).
+for its two clauses at their stated scopes. This discharges the
+`(P-sound)` item Section 6.2 of the `PAIR300` note left open for this
+branch (full `(P-sound)` for `B > L` in place of the slice-only
+clause), and nothing else: the selector registration of Section 6.2
+remains open (Section 8).
 
 ## 7. Runtime and length blindness
 
