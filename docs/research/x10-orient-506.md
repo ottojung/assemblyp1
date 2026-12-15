@@ -46,8 +46,9 @@ Section 1), and a read is a full noisy rotation, `q_S` its law (Lemma 2.1).
 satisfies `q_{rev S}(y) = q_S(rev y)` and the ordered-pair mean law is
 reversal-transpose (Lemma 2.3), so `[rev S] != [S]` is a distinct rival
 whenever the reversal is not a rotation (repair R-O8: the read law itself is
-not reversal-invariant; `q_{ACG} != q_{CGA}` as distributions on oriented
-reads).
+not reversal-invariant; `q_{ACG} != q_{AGC}` as distributions on oriented
+reads, while `q_{ACG} = q_{CGA}` because `CGA` is a rotation of `ACG`; re-audit
+correction of the example).
 
 **Derived lag set.** For a candidate word `g` of length `L` let `SingPos(g)`
 be the positions `x` with `m_{g_x}(g) = 1` (at most four such positions, one
@@ -121,9 +122,9 @@ reversal rival `[rev S]` is rejected except with probability at most
 `ANCHOR` on `H^(16)` truths ([I-ANCHOR-S], absolute but undisplayed constant
 `C_0`; the wrapper only abstains more, so at the same read count it cannot
 increase the wrong-output probability there), the `(P-sound)` gap for this
-branch at the slice is the truths in `SING \ H^(16)` (with a wrong candidate
-that is not a reversal rival satisfying the gap condition), plus all of
-`B > L`. The `H^(16)` part is at the read scale `C_0 N*` of that import and is
+branch at the slice, at the import's read scale `C_0 N*`, is the truths in
+`SING \ H^(16)` (with a wrong candidate that is either non-reversal or a
+reversal rival with `Gamma(S) = 0`), plus all of `B > L`. The `H^(16)` part is at the read scale `C_0 N*` of that import and is
 not proved at `n = 200 L (u+2)`: the displayed comparison
 `200 L (u+2) <= 2 x 10^10 N*` is only the completeness one against the lower
 yardstick, so unless `C_0 <= 2 x 10^10` is displayed the statement at the
@@ -140,7 +141,7 @@ residual `SING \ H^(16)` is nonempty).
 | (I-PV) | Definition P, Definition V, `C_506`, `H_10`, `N*` | [composition3-promise-506.md](composition3-promise-506.md) §§1, 1.2, 3.2 + audit | imported audited |
 | (I-SPEC) | at `h = L`, `C_506(L) = H_10(L)` = primitive words | composition3 §1.1 | imported audited |
 | (I-YARD) | `10^-8 L(t+ln L) <= N*(L,L,delta)`, `t = log2(1/delta)` | composition3 X5(3) | imported audited |
-| (I-ANCHOR-C) | `ANCHOR` `(P-complete)` on `H_SING16`, `L >= 400` (the audited range; the source note states `L >= 17`, its audit certifies `L >= 400`), `N_q = 4L(u+2) <= 6x10^8 N*`, `O(nL)`, error `<= 2^-u` | [x10-anchor-506.md](x10-anchor-506.md) Theorem A + [audit](x10-anchor-audit-506.md) | imported audited |
+| (I-ANCHOR-C) | `ANCHOR` `(P-complete)` on `H_SING16`, `L >= 400` (the range certified by the independent audit; the source note states `L >= 17`, and the audit's later repair appendix also claims it but records that its re-audit is still open), `N_q = 4L(u+2) <= 6x10^8 N*`, `O(nL)`, error `<= 2^-u` | [x10-anchor-506.md](x10-anchor-506.md) Theorem A + [audit](x10-anchor-audit-506.md) | imported audited |
 | (I-ANCHOR-S) | `ANCHOR` slice `(P-sound)` on `H^(16)`, absolute undisplayed `C_0` | [x10-anchor-506.md](x10-anchor-506.md) Theorem A' | imported audited (constant not displayed) |
 | (I-BIG) | `L = 435` and `L = 441` words in `U ∩ H_SING16 ∩ E_16^c` outside `A_dag` | [x10-big-e16-506.md](x10-big-e16-506.md) Theorem 2 + [audit](x10-big-e16-audit-506.md) PASS | imported audited |
 | (I-PU) | `S_U`, `S_U'` distinct classes in `U \ E_16`, equal `D_16` | [x10-pu-remainder-506.md](x10-pu-remainder-506.md) Theorem B + audit | imported audited |
@@ -401,7 +402,8 @@ only): empirical `F_16(C,G) = 0.027644` vs exact mean `0.027618` within
 
 **Proved here (from labelled audited imports and Lemma 2.1):** Lemmas
 2.1–2.4, 4.1; Theorems COMP, REV, SOUND-PART; the `O(nL)` count; the
-constant `C = 2 x 10^10` at the slice.
+completeness constant `C = 2 x 10^10` at the slice (the soundness side has
+the undisplayed imported `C_0`; see Theorem SOUND-PART).
 
 **Verified finite (exact, bounded):** witness gaps and memberships of
 Section 0/6, the 3376-case mean enumeration, the ternary census, the

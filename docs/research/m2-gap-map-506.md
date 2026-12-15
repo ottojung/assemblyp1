@@ -1095,7 +1095,7 @@ sub-piece of `U` is the imported `ANCHOR` one on `H_SING16`. `U \ E_16` stays
 **Progress, not a closure (2026-12-15, orient packet, unaudited).**
 [x10-orient-506.md](x10-orient-506.md) (exact verifier
 `verify_506_x10_orient.py`, 58 checks) proves at `B = L`, `L >= 400`, with
-`C = 2 x 10^10` and worst-case `O(nL)`: the ordered-pair mean law
+completeness constant `C = 2 x 10^10` and worst-case `O(nL)`: the ordered-pair mean law
 `mu_p = (1/L)[alpha^2 L + alpha beta(m_a+m_c) + beta^2 N_p]` from the literal
 read law with `alpha = 1/60`, `beta = 14/15`; the reversal-transpose law
 `N_p(rev S)(a,c) = N_p(S)(c,a)`; McDiarmid concentration for the candidate
@@ -1250,8 +1250,10 @@ non-`SING` slice truth except with probability at most `2^-(u+2)` at
 ordered-pair step rejects the reversal rival `[rev S]` under the explicit
 gap condition `Gamma(S) >= 1` (verified on `S_U`, `W33`, `L = 435`, `L = 441`
 and reversals). With the imported `ANCHOR` slice `(P-sound)` on `H^(16)`
-truths, the `(P-sound)` gap for this branch is exactly truths in
-`SING \ H^(16)` with a wrong non-reversal candidate (plus `B > L`), and the
+truths, the `(P-sound)` gap for this branch at the import's read scale
+`C_0 N*` is exactly truths in `SING \ H^(16)` with a wrong candidate outside
+Theorem REV's case (plus `B > L`); at the branch's `n = 200L(u+2)` this needs
+the undisplayed `C_0 <= 2 x 10^10` (re-audit of R-O3). The
 note gives an exact `L = 33` pair in `SING \ H^(16)` showing steps 2--4 alone
 cannot close it. Full slice `(P-sound)` stays **OPEN**; O5 stays **OPEN**.
 
