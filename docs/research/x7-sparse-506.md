@@ -70,7 +70,7 @@ Labels: **proved here** (argument below from the Sec. 1.3 imports),
 |---|---|---|
 | 1 | Class `S` (arbitrary candidate generation + per-candidate full-scan exact inversion) on part (iv) | **OBSTRUCTED, stronger than Proposition 5.1** (Theorem 2.1): cost `>= s n1 L >= (K/3) n1 L`, probability `>= 127/128`, on the explicit de Bruijn-squared family; ratio to `nL` exponential in `L`. Class strictly larger (any candidate list, generation cost free) and bound exponentially larger (`p` vs `2L-1`). |
 | 2 | Pruning to `O(1)` candidates before inversion | **Impossible inside `S`** (correctness forces `C ⊇ A`, `\lvert A\rvert = s` on the family). A pruning statistic that itself determines the support is a different stage (Sec. 3.3, open). |
-| 3 | Single shared pass / compressed count structure answering every candidate | **Not obstructed** (outside `S`); **no such evaluator is proved here**. Dense zeta transform `Theta(LD)` and trie DP are costed in Sec. 3.1 and fail there; subset-truncation evaluation is obstructed in-window (Sec. 3.2). |
+| 3 | Single shared pass / compressed count structure answering every candidate | **Not obstructed** (outside `S`); **no such evaluator is proved here**. Dense zeta transform `Theta(LD)` and trie DP are costed in Sec. 3.1 and fail there; subset-truncation evaluation is obstructed at the constant input (Sec. 3.2; scope there: all-input evaluators only, no read-model obstruction). |
 | 4 | Level-`l` sketch support identification | **PROVED here** (Lemma 3.4) inside `O(nL)` at the `C'` scale; completion to level `L` **OPEN** in general. |
 | 5 | Part (iv) in general / leaf O1 | **OPEN** (outside class `S`). No closure claim. |
 | 6 | Milestone 2 / Lean / manuscript | **NOT CLAIMED / NOT DONE / NOT CHANGED** |
@@ -408,9 +408,12 @@ in `sum_j C(L,j) p^j (1-p)^{L-j} = 1`) gives
 `err >= (60/56)^L 2^{-L/24} / (2L(L+1))`, with `(60/56)^L >= 2^{L/11}`
 (`(15/14)^{11} >= 2`, verifier [D]), while
 `1/(64K) <= 2^{-L/30}/(64L)` (`(21/20)^{15} >= 2`, verifier [D]);
-`err/tol >= 2^{109L/1320} * 32/(L+1) > 1` for `L >= 400`
-(`109/1320 > 1/20` and `2^{1/20} > (L+1)/L` since
-`(1+1/L)^L < 3 < 2^{20}`). The three cases cover `1 <= k <= L/16`.
+`err/tol >= 2^{109L/1320} * 32/(L+1) > 1` for `L >= 400`: with
+`f(L) = 2^{109L/1320} * 32/(L+1)`, `f` is increasing for `L >= 400`
+(`2^{109/1320} > 402/401`, exact) and `f(400) > 1`
+(`2^{43600} * 32^{1320} > 401^{1320}`, exact) (audit repair R1; the bare
+`109/1320 > 1/20` and `2^{1/20} > (L+1)/L`, from `(1+1/L)^L < 3 < 2^{20}`,
+give only `> 32/L`). The three cases cover `1 <= k <= L/16`.
 Verifier [C] recomputes the grid `k <= L/16` exactly for
 `L <= 100` (minimal admissible `k` there is in fact `>= L/8`) and
 [D] the endpoint `err(400, 25) > 1/(64K(400))`. Subset count:
@@ -422,6 +425,12 @@ terms per candidate; `floor(L/16)/L >= 0.06` for `L >= 400` and
 Scope: this obstructs subset-truncation evaluators (with granted
 `O(1)` queries). It does not obstruct shared structures of other forms,
 nor exact shared evaluation in amortized `o(n1 L)` per candidate.
+The error bound is at the constant read multiset: it obstructs
+evaluators required to be accurate on every input multiset. Under the
+probabilistic interface of Sec. 1.2 the constant multiset has
+probability at most `h^{-n1}` under any truth, so no read-model
+obstruction follows from this proposition, and none is claimed
+(audit repair R2).
 
 ### 3.3 Level-`l` sketch: support proved, completion open
 
@@ -555,7 +564,7 @@ of [x7-balance-506.md](x7-balance-506.md) (class enlarged from
 inversion is impossible inside `S`. The shared-structure escape is
 outside `S` and is **not** obstructed in general: dense zeta and trie
 DP are costed (Sec. 3.1), subset-truncation evaluators are obstructed
-in-window (Proposition 3.1). Level-`l` sketch support identification
+at the constant input (Proposition 3.1; read-model scope open, Sec. 3.2). Level-`l` sketch support identification
 is proved inside `O(nL)` (Lemma 3.4); its completion step is open.
 Part (iv) outside class `S` remains **OPEN**; O1 stays **OPEN**. No
 closure claim, no general lower bound, no milestone claim.

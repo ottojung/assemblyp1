@@ -193,7 +193,7 @@ def entry_blocks(text):
 
 def parse_citation(value):
     """Return (note, section-or-None) from a NOTE/AUDIT field."""
-    m = re.match(r"^\[[^\]]*\]\(([^)]+-506\.md)\)(?:\s*§\s*(.+))?$", value)
+    m = re.match(r"^\[[^\]]*\]\(([^)]+-(?:506|review)\.md)\)(?:\s*§\s*(.+))?$", value)
     if not m:
         return None, None
     return m.group(1), (m.group(2).strip() if m.group(2) else None)
@@ -207,7 +207,7 @@ def main():
     text = MAP.read_text()
 
     # ---- global note and section citations --------------------------------
-    for m in re.finditer(r"\[[^\]]*\]\(([^)]+-506\.md)\)(?:\s*§\s*([^\s,;)\]]+))?", text):
+    for m in re.finditer(r"\[[^\]]*\]\(([^)]+-(?:506|review)\.md)\)(?:\s*§\s*([^\s,;)\]]+))?", text):
         name, section = m.group(1), m.group(2)
         path, good = check_note(name)
         ok &= good

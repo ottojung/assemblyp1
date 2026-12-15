@@ -314,7 +314,7 @@ LABEL: OPEN
 NOTE: [lean-506-guard-q4-506.md](lean-506-guard-q4-506.md) §Status
 STATUS: <<`Qconj_tail` and the discharge of `hQ` are still open and are NOT formalized.>>
 AUDIT: [lean-506-guard-q4-review.md](lean-506-guard-q4-review.md) §Verdicts
-AUDIT-STATUS: <<**PASS with repairs** for items 1-4; items 5-6 remain OPEN>>
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs**>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -625,9 +625,11 @@ it proves (Theorem 2.1 there) cost `>= s n1 L` with probability
 `C = Cobs`). The family is in `C_506 cap R3` with `not-(D)` (forced-walk
 singleton fibre; part-(iv) range nonempty at the `C'` scale for all
 `L >= 400`). Pruning to `O(1)` candidates before inversion is
-impossible inside `S`. Subset-truncation shared evaluators are
-obstructed in-window (error `> tol` for `k <= L/16`); level-`l` sketch
-support identification is proved inside `O(nL)` (completion open).
+impossible inside `S`. Subset-truncation shared evaluators have
+error `> tol` at the constant input for `k <= L/16` (all-input
+evaluators only; no read-model obstruction, x7-sparse Sec. 3.2);
+level-`l` sketch support identification is proved inside `O(nL)`
+(completion open).
 Shared-structure exact evaluation in amortized `o(n1L)` per candidate
 is outside `S` and **not** obstructed; part (iv) in general stays
 **OPEN**. No selector change (`C = 2^4149` unchanged). O1 as stated
