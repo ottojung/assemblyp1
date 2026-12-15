@@ -2,7 +2,9 @@
 counting obstruction at every fixed shape budget (#506, milestone 2, leaf O7)
 
 Status: **research note, one proved obstruction (Theorem OBS) plus exact
-finite instances; not independently audited.** Session 50, 2026-12-15,
+finite instances; independently audited with repairs R-A1–R-A5 in
+[lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md) (repairs applied
+here).** Session 50, 2026-12-15,
 branch `research/506-s50-lemmawa-20261215`, based on
 `origin/optimal-noisy` at `0a47ebd7` with `origin/optimal-noisy` at
 `fea3fd86` (including the audited [lemmaw4-506.md](lemmaw4-506.md)
@@ -59,13 +61,16 @@ x_{t+j}` for the `+-1` moment (`x = +1` on `A`, `-1` on `C`), and
 A *candidate-chosen `q`-shape rule* is a map
 `R: (g, L) -> F(g) subset shapes` (it may also depend on fixed parameters
 such as `u`, `n`, `delta`, but on nothing read- or truth-dependent) with
-`|F(g)| <= q` for a fixed absolute `q >= 1`. A *`q`-shape check* based on
-`R` accepts or rejects `g` from the reads only through the empirical
-pattern profiles at the shapes in `F(g)` (and the candidate `g` itself);
-this includes the threshold/moment form of Theorem S restricted to
-`F(g)`, and any most-extreme-profile or structure-certified selection of
-the shapes. Randomized rules whose shape draw is independent of the
-reads are included (every realization is a deterministic rule).
+`|F(g)| <= q` for a fixed absolute `q >= 1`. A *factored `q`-shape check*
+based on `R` accepts or rejects `g` through a fixed function of the
+empirical pattern profiles at the shapes in `F(g)`, the predicted pattern
+profiles of the candidate `g` at those shapes, and fixed parameters
+(`L`, `u`, `n`, `delta`): the candidate enters only through its predicted
+`F(g)`-profiles (plus its length header); this includes the
+threshold/moment form of Theorem S restricted to `F(g)`, and any
+most-extreme-profile or structure-certified selection of the shapes.
+The rule `R` is deterministic, as is the Lemma W predicate; read-
+independent randomized shape draws are not covered (audit repair R-A1).
 
 **Theorem OBS (same-length obstruction for every fixed `q`; proved
 here).** *For every fixed `q >= 1` there is a threshold `L_0(q)` such
@@ -79,12 +84,12 @@ counts_J(S) = counts_J(g)   for every J in F.
 ```
 
 *Consequently the noisy marginal gap at every shape of `F` is exactly
-`0`, the law of the empirical profiles at `F` is identical under `S` and
-under `g`, and every complete `q`-shape check (`R` any `q`-shape rule)
-accepts `g` under the truth `S` with probability `>= 1 - 2^-u` at
-`n >= C N*(B,L,2^-u)` — violating rejection at failure `2^-u`. The total
-evaluation cost `O(q n L)` is not the issue; the chosen shapes simply do
-not separate.*
+`0` (per-shape marginal laws agree; joint laws across shapes need not —
+§3), and every complete factored `q`-shape check (`R` any deterministic
+`q`-shape rule) accepts `g` under the truth `S` with probability
+`>= 1 - 2^-u` at `n >= C N*(B,L,2^-u)` — violating rejection at failure
+`2^-u`. The total evaluation cost `O(q n L)` is not the issue; the chosen
+shapes simply do not separate.*
 
 The proof (§§1–2) is a counting argument over *simple* binary necklaces
 (those with pairwise distinct `(L-1)`-windows), which lie in
@@ -95,8 +100,8 @@ covered by named-rule finite instances (§5, verifier block [C]), which
 are evidence for the mechanism, not the theorem.
 
 **Exactly which rules are defeated.** Theorem OBS defeats every
-candidate-only (`g`- and `L`-dependent) deterministic or
-independent-randomized selection of at most `q` order-`<=4` shapes, for
+candidate-only (`g`- and `L`-dependent) deterministic selection of at
+most `q` order-`<=4` shapes, for
 each fixed `q`, at all `L >= L_0(q)` — including (i) most-extreme-profile
 rules (largest cell, largest uniform-relative cell, largest moment),
 (ii) fixed families (a single consecutive block, the top lag `(0,L-1)`,
@@ -170,7 +175,10 @@ length `m` and `d != 0 (mod m)`, the event that the `(L-1)`-windows at
 starts `s` and `s+d` agree imposes the `L-1` equalities
 `w_{s+i} = w_{s+d+i}`, `i = 0..L-2`. The equality graph on `Z_m` has
 edges `{x, x+d}` for `x` in an interval `I` of `L-1` consecutive
-residues. On each of the `g_0 = gcd(d,m)` step-`d` cosets (cycles of
+residues; the `L-1` edges are distinct, since a repeated unordered edge
+would require `2d = 0 (mod m)` with both endpoints in `I`, impossible as
+`L-1 < m/2` for `m = L^2`, `L >= 5`. On each of the `g_0 = gcd(d,m)`
+step-`d` cosets (cycles of
 length `c = m/g_0 >= 2`), the `e_r` edges present form a subgraph of the
 cycle: a forest of rank `e_r` if `e_r < c`, and rank `c-1` if `e_r = c`.
 Hence the total rank is `(L-1) - #{r : e_r = c} >= (L-1)/2`, because
@@ -182,7 +190,9 @@ over the `< m^2` pairs `(s,d)`:
 #{non-simple linear words} / 2^m  <=  m^2 2^{-(L-1)/2} = L^4 2^{-(L-1)/2}.
 ```
 
-Condition (i) `L^8 <= 2^{L-2}` makes this `<= 1/2`. Each simple necklace
+Condition (i) `L^8 <= 2^{L-3}` makes this `<= 1/2` (audit repair R-A2:
+the originally stated `L^8 <= 2^{L-2}` gives only `<= 2^{-1/2}`). Each
+simple necklace
 has exactly `m` linear representatives, so
 
 ```
@@ -217,14 +227,16 @@ existence in Theorem OBS modulo the threshold analysis.
 **Thresholds.** With `m = L^2`, (3) is condition (ii) of §5:
 `(q+1)(4L^3)^q (L^2+1)^{16q} (2L^2) < 2^{L^2-1}`. The three conditions
 persist for all larger `L`:
-(i) `C(L) = 2^{L-2}/L^8` satisfies
+(i) `C(L) = 2^{L-3}/L^8` satisfies
 `C(L+1)/C(L) = 2L^8/(L+1)^8 >= 1` under condition (iv)
 `(L+1)^8 <= 2L^8`;
 (ii) writing (3) as `A(L) < B(L)` with `B(L) = 2^{L^2-1}`, one has
 `B(L+1)/B(L) = 2^{2L+1}` and
 `A(L+1)/A(L) <= ((L+1)/L)^{35q+2}` — using
-`(L^2+1)/((L+1)^2+1) <= (L/(L+1))^2` (cross-multiplying:
-`L^2 <= (L+1)^2`) — so under condition (iii)
+`((L+1)^2+1)/(L^2+1) < 1`, hence the ratio is at most
+`((L+1)/L)^{3q+2} <= ((L+1)/L)^{35q+2}` (audit repair R-A3: the
+originally displayed comparison `(L^2+1)/((L+1)^2+1) <= (L/(L+1))^2`
+is reversed) — so under condition (iii)
 `(L+1)^{35q+2} <= 2L^{35q+2}` the ratio `A/B` does not increase;
 (iii) `((L+1)/L)^{35q+2}` is decreasing in `L`, so (iii) persists.
 Existence of `L_0(q)` also follows from the limit
@@ -232,7 +244,7 @@ Existence of `L_0(q)` also follows from the limit
 exact integer thresholds for `q = 1..6` and checks (i)–(iv) there and
 on the next 50 values. `[]`
 
-## 3. From equal profiles to zero gap and identical acceptance law
+## 3. From equal profiles to zero gap and identical acceptance event
 
 Fix `g` as in Theorem OBS, a rule `R`, `F = F(g)`, and the partner `S`
 for this `F` (same length `m`, so `B = m > L` is in Lemma W's slice).
@@ -247,21 +259,24 @@ separation scale of Theorem S (`>= 2(14/15)^4/B` at a separating shape,
 threshold `(14/15)^{|J|}/m`): no shape in `F` can reject `g` against
 `S` by a marginal gap at any `n`.
 
-More strongly, the per-read vectors of `J`-marginals over `J in F` are
-iid with identical laws under `g` and `S` (same start law `Z_m`, same
-clean profiles, same channel), so the empirical profiles at `F` — hence
-every `q`-shape check statistic and acceptance event — have identical
-law under both truths. If the check is `(P-complete)` for the truth
-`g in C_506(L)`, it accepts `g` with probability `>= 1 - 2^-u` at
-`n >= C N*(B,L,2^-u)`; the same holds under `S`, contradicting
-`(P-sound)` (acceptance `<= 2^-u` for `u >= 3`). The runtime is
+The acceptance conclusion uses a factored check, not identical laws
+(audit repair R-A1: per-read *joint* laws across shapes in `F` need not
+agree under `g` and `S` — only the per-shape marginals do; the audit
+verifier block [F] gives an exact counterexample pair). A factored
+`q`-shape check's acceptance event is a fixed function of the empirical
+`F`-profiles and the candidate's predicted `F`-profiles; equal profiles
+make the functions for candidates `g` and `S` identical, so
+`Pr_S[accept g] = Pr_S[accept S] >= 1 - 2^-u` by `(P-complete)` for the
+truth `S in C_506(L)` at `n >= C N*(B,L,2^-u)` (the length headers agree:
+`|g| = |S| = m <= U` at the promise scale), contradicting `(P-sound)`
+(acceptance `<= 2^-u` for `u >= 3`). The runtime is
 `O(q n L)` for evaluating `q` shapes; Theorem OBS is a statistical
 obstruction for the stated check class, not a runtime lower bound. `[]`
 
 Remark on the needed scale: at `n >= C N*` a marginal gap must exceed
 roughly the Bernstein scale `sqrt((u + log L)/n) ≍ sqrt(L)/B^2`-type
 threshold to reject with failure `2^-u` (cf. Theorem S); gap exactly
-`0` is below every positive scale. The acceptance-law argument above
+`0` is below every positive scale. The function-identity argument above
 needs no scale computation at all.
 
 ## 4. Cross-length and `h_min`
@@ -354,10 +369,10 @@ truth `S` not a rotation of `g` is rejected at sample size
 there is a binary same-length class candidate `g` (length `L^2`,
 simple) such that every `q`-shape set `F` admits another class truth
 `S` (same length, simple) with identical pattern profiles at all shapes
-in `F`: noisy gap exactly `0`, identical acceptance law. Every
-candidate-only `O(1)`-shape rule (deterministic or independent-
-randomized, including most-extreme and structure-certified selection)
-is defeated; explicit thresholds `q = 1..6` are verified exactly
+in `F`: noisy gap exactly `0` per shape, and identical acceptance event
+for factored checks. Every deterministic candidate-only `O(1)`-shape
+rule (including most-extreme and structure-certified selection) is
+defeated; explicit thresholds `q = 1..6` are verified exactly
 (`L = 53, 104, 154, 205, 255, 306`). Cross-length cannot rescue the
 route (same-length obstruction; additionally the audited factor-`L`
 `lcm` obstruction, with `h_min` leaving `lcm(b h_min, m)` blind).
@@ -366,7 +381,9 @@ Lemma W and O7 remain OPEN; no closure is claimed.
 **Epistemic class.** Theorem OBS and Lemma S: proved here (counting +
 de Bruijn cycle argument; thresholds by exact integer inequalities and
 the §2 ratio persistence). Named-rule instances, thresholds table,
-rank-bound spot check: verified finite. Not independently audited. Not
+rank-bound spot check: verified finite. Independently audited with
+repairs R-A1–R-A5 ([lemmaw-shapes-review-506.md](lemmaw-shapes-review-506.md);
+repairs applied here). Not
 Lean. Not a general lower bound: data-adaptive selection, growing
 shape counts, and higher-order/span-`L` statistics are explicitly
 outside the defeated class.
@@ -383,7 +400,11 @@ audit PASS R1–R6), eigenvalue `14/15` (same audit §4), interface
 **Evidence.** §§1–4 proofs; `verify_506_lemmaw_shapes.py` (350 exact
 checks): [A] pool counts, [B] singleton fibres, [C] four named-rule
 defeat instances with exact noisy-marginal equality, [D] rank bound,
-[E] thresholds `q = 1..6`, [F] zero gaps.
+[E] thresholds `q = 1..6`, [F] zero gaps. Independent audit verifier
+`verify_506_lemmaw_shapes_audit.py` (11,433 exact checks) recomputes
+the thresholds under repaired condition (i), the rank bound by
+union-find, Eulerian singleton fibres, and the joint-law counterexample
+of §3.
 
 **Failed approaches.**
 - A first finite search for a universal `g` (partner for *every* single

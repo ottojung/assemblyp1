@@ -270,12 +270,12 @@ print("[D] window-collision counts at m=12,L=7 all within 2^{m-(L-1)/2}")
 
 # ---------- [E] counting thresholds (exact integers) ----------
 # Conditions at (q, L), m = L^2 (Section 2 of the note):
-#  (i)   L^8 <= 2^{L-2}                                  [simple fraction >= 1/2]
+#  (i)   L^8 <= 2^{L-3}                                  [simple fraction >= 1/2; audit repair R-A2]
 #  (ii)  (q+1)*(4L^3)^q*(L^2+1)^{16q} * (2L^2) < 2^{L^2-1}   [union bound < |G|]
 #  (iii) (L+1)^{35q+2} <= 2*L^{35q+2}                    [ratio monotonicity]
 #  (iv)  (L+1)^8 <= 2*L^8                                [(i) persists]
 def conds(q, L):
-    c1 = L ** 8 <= (1 << (L - 2))
+    c1 = L >= 3 and L ** 8 <= (1 << (L - 3))
     lhs2 = (q + 1) * (4 * L ** 3) ** q * (L * L + 1) ** (16 * q) * (2 * L * L)
     c2 = lhs2 < (1 << (L * L - 1))
     c3 = (L + 1) ** (35 * q + 2) <= 2 * L ** (35 * q + 2)
