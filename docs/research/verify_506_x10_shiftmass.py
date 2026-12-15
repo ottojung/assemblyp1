@@ -378,7 +378,6 @@ check(sum(1 for v in prefw if prefw[v] - loopsw.get(v, 0) > 1) == 102,
       "[C] 102 distinct 8-mer vertices have non-loop out-multiplicity > 1")
 
 ok_dag, wmin, nuniq = adag_min(S451)
-check(not ok_dag is False, "[C] A_dag check executed")
 check(ok_dag, "[C] S451 not in A_dag (every unique 9-mer has W > 1/20)")
 check(nuniq == 155, "[C] 155 unique 9-mers")
 check(wmin == Fraction(51023908327, 933120000000), "[C] min exact W = 51023908327/933120000000")

@@ -25,7 +25,7 @@ Companion exact verifier:
 [verify_506_x10_shiftmass.py](verify_506_x10_shiftmass.py) (standard library
 and `fractions.Fraction` only; exact integer/`Fraction` arithmetic; rational
 series bounds for `ln 2`; no randomness; no floating point in any decision;
-67 recorded checks plus note-text checks).
+66 recorded checks plus note-text checks).
 
 Labels: **proved here** (argument from the literal read law and the labelled
 audited imports), **imported audited** (proved in a named merged note with an
@@ -62,8 +62,8 @@ O4.
 * **Nonempty outside `H^(16)` (Section 5).** The literal DNA word `S451`
   (`L = 451`) is checked exactly to lie in
   `U cap SING cap E_16^c` with `k* = 19`, `Phi_16 = 2`,
-  `R(S451) = 0.026337... <= 1/4` and `sup_{c-words} mean <= 0.076537... <=
-  3/16`. Hence `H_SM` is nonempty and meets `U \ E_16` outside
+  `R(S451) = 0.026337... <= 1/4` and `sup over competing c-words of mean <=
+  0.076537... <= 3/16`. Hence `H_SM` is nonempty and meets `U \ E_16` outside
   `H_SING16 = SING cap H^(16)`.
 * **What is covered (Section 6).** `H_SM` is a proper subclass of
   `U cap SING cap E_16^c`: it contains no truth with `R > 1/4` (`S_U` has
@@ -204,7 +204,7 @@ every member of `H_SM` passes those tests with probability at least
 `1 - 2^-u`. The two spectrum-side inequalities `(S2)` and `(S3)` are promises
 which the tests do not decide exactly; `(S3)` is tested by the chain check at
 the threshold `n/4` (Section 4.2) and `(S2)` enters only through the margin,
-which is tested directly (step 6 below).
+which is tested directly (step 3 of Definition 3.2).
 
 **Definition 3.2 (`ANCHOR-SM`, a branch at exponent `u`).** On input
 `(n, L, Y_1..Y_n)`:
@@ -285,8 +285,10 @@ P[count(w) >= n/4] <= exp(-n (1/4 - B_m)^2 / 2 / (B_m + (L/h)(1/4 - B_m)/3))
                    <= exp(-(u+3) ln 2 - ln(16 (4^15 - 3^15)))
 ```
 
-for every admissible `(m,h)`, `m >= 2` (exact boundary check at `L = 400`,
-`u = 3` and monotonicity in `L` and `u`); for `m = 1`, `h >= 8` (a word with a
+for every admissible `(m,h)`, `m >= 2`: the exponent is `aL/(b+cL)` with
+`a,c > 0` (increasing in `L`), its coefficient in `u` is
+`16L (1/4-B_m)^2/(b+cL)`, far above `ln 2`, and the verifier checks the
+boundary `L = 400`, `u = 3` exactly; for `m = 1`, `h >= 8` (a word with a
 single `c` has `h > max(o,15-o) >= 15/2`), and the same display holds with
 `3/16` and `L/8` in place of `B_m` and `L/h`, with the union over the
 `16 * 3^15` single-`c` words. A union over the at most `16 * 4^15` words gives
@@ -462,8 +464,9 @@ Lemmas 2.1, 2.2, 2.4 and Theorem S.
 
 **Imported audited:** the statements of the Section 1 table at their scopes
 (`ANCHOR` and its definition, `p_loc`, `E[M] <= n(1-p_loc)`, the hit-span
-lemma, chain rigidity, the multiplicity estimate, the class definitions, the
-yardstick, and the exact `R(S_U) = 241.503...` of the anchor-off verifier).
+lemma, chain rigidity, the multiplicity estimate, the class definitions and
+the yardstick). The displayed `R(S_U) = 241.503...` is the exact value of the
+anchor-off verifier (exact finite arithmetic); it is not re-derived here.
 
 **Verified finite (exact, bounded; evidence only for the displayed
 instances):** the witness `S451` and its memberships, `Phi_16 = 2`, the exact
@@ -507,7 +510,7 @@ general lower bound.**
 - **Assumptions.** Exactly `eps = 1/20`; the #506 scope lock; slice `B = L`;
   `L >= 400`; `u >= 3`; Definition P/V; the imports of Section 1 at their
   scopes.
-- **Evidence.** Sections 2--5; `verify_506_x10_shiftmass.py` (67 exact checks
+- **Evidence.** Sections 2--5; `verify_506_x10_shiftmass.py` (66 exact checks
   plus note-text checks).
 - **Failed approaches.** Trying to certify `R <= 1/4` from the read counts of
   the anchor windows alone: the per-window fluctuation at `n = 4L(u+2)` is of

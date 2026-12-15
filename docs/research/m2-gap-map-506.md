@@ -1305,7 +1305,7 @@ proved, O4 is unchanged, so **O4 stays OPEN**.
 
 **Progress, not a closure (2026-12-15, shift-mass packet; unaudited).**
 [x10-shiftmass-506.md](x10-shiftmass-506.md) (exact verifier
-`verify_506_x10_shiftmass.py`, 67 checks plus note-text checks) takes up the
+`verify_506_x10_shiftmass.py`, 66 checks plus note-text checks) takes up the
 bad-vote shift mass on `U \ E_16` at `B = L`. It re-proves the exact
 identity `R(S) = sum_{d != 0} r_d` with `r_d = sum_j K(W_j^(d), W_j)` and
 `P[located at d] <= r_d`, and the vote margin
