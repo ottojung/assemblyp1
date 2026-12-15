@@ -1081,16 +1081,16 @@ reduction of that set (the classes `E_16` and `H^(16)` are incomparable:
 `W33` is in `H^(16) \ E_16` and an `A`-run word at `L = 27` is in
 `E_16 \ H^(16)`), re-derives the exact marker and break means
 `(14/15)m_b + L/60` and `29/300 + (196/225)D_p/L` from the literal read law,
-and proves a force-`SING` step from the marker count at `n = 3150 L (u+2)`
-with the exact four-letter Bernstein union. It then proves two method
-obstructions with exact pairs: a marker-count-only branch cannot be
-`(P-complete)` on `U \ E_16` (`S_U`, `S_U'`, equal counts, distinct classes),
-and no branch whose estimator uses only reversal-invariant statistics - in
-particular the break-rate test at any lags - can be `(P-complete)` there
-(`S_U` and its reversal; also `W33` and its reversal at `L = 33`). It proves
-no decoder: the only complete slice certificate on a sub-piece of `U` is the
-imported `ANCHOR` one on `H_SING16`. `U \ E_16` stays **OPEN**, and O5 is
-unchanged.
+and proves a force-`SING` step from the marker count at
+`n = 3150 L (u+2)` with the exact four-letter Bernstein union. It then proves
+two method obstructions with exact pairs: a marker-count-only branch cannot
+be `(P-complete)` on `U \ E_16` (`S_U`, `S_U'`, equal counts, distinct
+classes), and no branch whose estimator uses only reversal-invariant
+statistics - in particular the break-rate test at any lags - can be
+`(P-complete)` there (`S_U` and its reversal; also `W33` and its reversal at
+`L = 33`). It proves no decoder: the only complete slice certificate on a
+sub-piece of `U` is the imported `ANCHOR` one on `H_SING16`. `U \ E_16` stays
+**OPEN**, and O5 is unchanged.
 
 **Progress, not a closure (2026-12-15, orient packet, unaudited).**
 [x10-orient-506.md](x10-orient-506.md) (exact verifier
@@ -1112,9 +1112,11 @@ lag of `Lambda(g*)` (steps 2--4 cannot prove `(P-sound)` there; ordered
 triples at `(1,5)` separate the pair finitely); an all-lag-symmetric word
 whose reversal is a distinct class (pair statistics at every lag cannot
 separate it from its reversal); single-lag-100 equality for `S_U`/`S_U'`
-separated only at candidate lag 400. No decoder for `U cap (H^(16))^c` is
+separated at candidate lag 400 (also at 500, 1500, 1600; audit repair R-O9).
+No decoder for `U cap (H^(16))^c` is
 proved (the statistic is a verifier, not an estimator), and the full
 `(P-sound)` clause stays open, so **O4 stays OPEN**.
+
 
 **Progress, not a closure (2026-12-15, triple packet, unaudited).**
 [x10-triple-506.md](x10-triple-506.md) (exact verifier

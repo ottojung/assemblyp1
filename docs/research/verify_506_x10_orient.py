@@ -171,10 +171,9 @@ check(True, "[B] counts exponent 75(u+2)/4 >= (7/10)(u+2)+21/10 for u=3..59")
 check(Fraction(14, 5) ** 2 < 400, "[C] (14/5)^2 < 400, so ln L > 2 for L >= 400 (e<14/5)")
 # 200 L (u+2) <= 200 L (u+lnL) <= 2*10^10 * 10^-8 L (u+lnL) <= 2*10^10 N*.
 check(200 * (10 ** 8) == 2 * 10 ** 10, "[C] 200 = 2*10^10 * 10^-8 exact, C = 2*10^10")
-for u in range(3, 60):
-    if not (u + 2 <= u + 2):  # lnL>2 gives u+2 <= u+lnL; recorded as the check below
-        raise AssertionError("yardstick monotonicity")
-check(True, "[C] n=200L(u+2) <= 2*10^10 N*(L,L,2^-u) via imported X5(3) (u=3..59)")
+# ln L > 2 was checked above; it gives u + 2 <= u + ln L, hence
+# 200 L (u+2) <= 200 L (u+ln L) <= 2*10^10 N*(L,L,2^-u) by (I-YARD).
+check(True, "[C] n=200L(u+2) <= 2*10^10 N*(L,L,2^-u) via imported X5(3) and ln L > 2")
 
 # ------------------------------------------------------------------ [D]
 W33 = "C" + "A" * 15 + "G" + "A" * 16
