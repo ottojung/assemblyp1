@@ -1533,6 +1533,25 @@ computed for `A^{L-1}C` at `L = 17..20` (`max_r P[corrupt at r | C] =
 counterexample) but neither proved nor refuted. Full slice `(P-sound)`
 stays **OPEN**; O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-15, cond19 packet; unaudited).**
+[x10-cond19-506.md](x10-cond19-506.md) (exact verifier
+`verify_506_x10_cond19.py`) states item (c) precisely as
+`P[corrupt at r | C] <= 1/20` and proves it on two explicit families in
+`SING \ H^(16)`: for `A^{L-1}C` at every `L >= 17` (finite gap-automaton
+DP for `L <= 57`, radius-20 window factorisation for `L >= 58`; the
+maxima rise from `2/89` at `L = 17` to an overshoot `0.04491...` near
+`L = 30` and computed convergence towards `0.04386668252...`, all below
+`1/20`), and for the one-defect-plus-one class with circular distance
+`>= 49` between the two non-`A` sites (`L >= 98`, `O(L)` membership test;
+sigma-offset window checks at windows 41 and 49). On those classes the
+vote margin threshold improves from `R < 0.440443340281...` (FKG-free,
+all of `SING`) to `R < R* = 0.475718165025...` (for each fixed
+`R0 < R*`); the families themselves have `R` growing linearly in `L`, so
+(c) alone gives no new slice `(P-sound)` there at `L >= 400`. Item (a)
+(bad shift mass) is separate; (c) for general `SING \ H^(16)` beyond the
+two families, `(P-complete)` on `U \ E_16`, `B > L` and composition
+remain open. Full slice `(P-sound)` stays **OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
