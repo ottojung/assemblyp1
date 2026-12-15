@@ -642,6 +642,15 @@ the quantitative frontier is that at `u = 3` a certified branch must
 inspect at least `345` reads as full `L`-mers (Proposition 4.2). This is a
 statement about a stated interface class, not a lower bound for general
 `O(nL)` algorithms; `O2` stays **OPEN**.
+Independent audit (session 50):
+[r2-open-audit-506.md](r2-open-audit-506.md) -- item 2 **FAIL as stated,
+PASS with repair R1**: sub-read must bound the union of all queries on a
+read (two extent-`1` queries at positions `0` and `L-1` recover the
+extent-`L` two-block statistic), the branch interface as a whole must be
+sub-read, and the full `(L-1)`-mer profile / read-local de Bruijn walk is
+the full read, not sub-read; the `345` frontier is a necessary condition
+for `m`-full-read branches only (R2). Items 1 and 3 PASS, item 4 PASS with
+wording repairs R3-R4; no branch and no shrinkage.
 
 **Closes M2 if proved?** One of the four; see O1.
 
