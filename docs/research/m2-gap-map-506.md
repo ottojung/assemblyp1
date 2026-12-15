@@ -1303,6 +1303,23 @@ inside a hit span; it does not bound the bad-vote mass beyond the crude
 `R < 0.440443...` threshold. No decoder and no `(P-complete)` on `U \ E_16` is
 proved, O4 is unchanged, so **O4 stays OPEN**.
 
+**Progress, not a closure (2026-12-15, shift-mass packet; unaudited).**
+[x10-shiftmass-506.md](x10-shiftmass-506.md) (exact verifier
+`verify_506_x10_shiftmass.py`, 67 checks plus note-text checks) takes up the
+bad-vote shift mass on `U \ E_16` at `B = L`. It re-proves the exact
+identity `R(S) = sum_{d != 0} r_d` with `r_d = sum_j K(W_j^(d), W_j)` and
+`P[located at d] <= r_d`, and the vote margin
+`E[G_r] - E[V_r] >= n(R_0 - R)`, `R_0 = 0.440443...`. Its Theorem S is a
+promise-certified located `ANCHOR` decoder on the explicitly defined subclass
+`H_SM = {S in U cap SING cap E_16^c : R(S) <= 1/4, mean_S(w) <= 3/16 for every
+competing c-word}`: `N_q = 32L(u+2) <= 4.4 x 10^9 N*`, failure `2^-u`,
+worst-case `O(nL)`, certificate `g`. The subclass is nonempty outside
+`H^(16)`: the literal `L = 451` word `S451` is checked in
+`U cap SING cap E_16^c` with `k* = 19`, `Phi_16 = 2`, `R = 0.026337...`. The
+`R > 1/4` part of `U \ E_16` (e.g. `S_U`, `R = 241.503...`), the `U \ SING`
+parts and `B > L` remain open, and no impossibility for vote-based decoders
+is proved, so O4 stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

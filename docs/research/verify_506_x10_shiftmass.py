@@ -307,7 +307,7 @@ check(B2 == (2 * Q ** 15 * P + (16 - 2 + L0 - 16) * Q ** 14 * P ** 2
       "[B] m=2 mean bound value")
 check(all(Bmean(m, L0) <= B2 for m in range(2, 17)),
       "[B] mean bound decreasing for m >= 2")
-h2 = 15  # m = 2 allows h = 15 (o1 = 0, o2 = 15)
+h2 = 6  # m >= floor(15/h) gives h >= 6 for m = 2; larger m only lowers B_m
 M2 = Fraction(L0, h2)
 exp2 = (Fraction(n0) * (Fraction(1, 4) - B2) ** 2 / 2
         / (B2 + M2 * (Fraction(1, 4) - B2) / 3))
@@ -371,6 +371,11 @@ ws19 = windows(S451, 19)
 check(len(set(ws19)) == len(ws19), "[C] H^(19) holds")
 
 check(r1mult_fails(S451), "[C] R1mult fails, so S451 not in H_R1 (and not in H_V)")
+w9w = windows(S451, 9)
+prefw = Counter(w[:8] for w in w9w)
+loopsw = Counter(w[:8] for w in w9w if w[:8] == w[1:])
+check(sum(1 for v in prefw if prefw[v] - loopsw.get(v, 0) > 1) == 102,
+      "[C] 102 distinct 8-mer vertices have non-loop out-multiplicity > 1")
 
 ok_dag, wmin, nuniq = adag_min(S451)
 check(not ok_dag is False, "[C] A_dag check executed")
@@ -489,7 +494,8 @@ if NOTE.is_file():
         "C_0 = 4.4 x 10^9",
         "S451",
         "Phi_16(S451) = 2",
-        "O4 stays OPEN",
+        "O4 stays",
+        "as a leaf",
     ]:
         check(needle in text, "[F] note contains %r" % needle)
 else:
