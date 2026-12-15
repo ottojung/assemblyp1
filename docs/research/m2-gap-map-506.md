@@ -1952,6 +1952,21 @@ good-shift count, not an import) and R-O5M-2 (upper bounds displayed rounded
 up) are applied. No leaf is upgraded and the universal vote bound stays
 open.
 
+**Progress, not a closure (2026-12-15, O5 anchor packet; unaudited).**
+[x10-o5-anchor-506.md](x10-o5-anchor-506.md) decides the
+`A^{L-2}CG` family at slice `B = L`, `L >= 400`: it lies in
+`SING \ H^(16)` with `R > 1/4`, its hit origins are characterised
+exactly, and a tail-pattern automaton over an arc of `L-32` truth-`A`
+positions gives `P <= 0.20381 <= 1/3` and `B_r <= 1/20` at every
+counter (at the singleton counters `B_r = P - P_0 <= 0.04684`), so the
+imported gate gives slice `(P-sound)` there. It also proves slice
+`(P-sound)` via the same gate on the explicit tail-run class
+`TAIL(292)` (an `A^15` before `c*` and a `292`-arc of `A`), nonempty
+at every `L >= 400` via the subfamily with a `350`-run of `A` followed
+by `C G^{L-351}`; no `B_r` bound is claimed on that class. The
+universal vote bound beyond these named classes stays **OPEN**; O5
+stays **OPEN**.
+
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5M-1--R-O5M-2 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5V-1--R-O5V-3 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>

@@ -277,6 +277,27 @@ def main():
         expect(all(prx["r"][(prx["p"] - c) % Lx] >= lam for c in centres_x),
                f"[E] big family L={Lx} r_d >= lambda on good centres")
 
+    # [F] note-text and gap-map checks
+    note = (HERE / "x10-o5-anchor-506.md").read_text(encoding="utf-8")
+    gap = (HERE / "m2-gap-map-506.md").read_text(encoding="utf-8")
+    text_checks = [
+        ("0.33177" in note, "[F] note displays F(292) bound 0.33177"),
+        ("0.20381" in note, "[F] note displays F(368) bound 0.20381"),
+        ("0.04684" in note, "[F] note displays singleton product bound 0.04684"),
+        ("TAIL(292)" in note, "[F] note defines TAIL(292)"),
+        ("A^{350} C G^{L-351}" in note, "[F] note states the subfamily"),
+        ("24792334186858730067289/6635520000000000000000" in note,
+         "[F] note displays exact R(A^398CG)"),
+        ("least for this tail route" in note, "[F] note states 292 minimality scope"),
+        ("P - P_0" in note, "[F] note states singleton-counter identity"),
+        ("3 x 2^{-(u+2)}" in note, "[F] note displays repaired gate bound"),
+        ("stays **OPEN**" in note, "[F] note keeps O5 OPEN"),
+        ("unaudited" in note, "[F] note marks itself unaudited"),
+        ("O5 anchor packet" in gap, "[F] gap map gains the O5 anchor paragraph"),
+    ]
+    for cond, msg in text_checks:
+        expect(cond, msg)
+
     print(f"{CHECKS} checks, {len(FAILURES)} failed")
     return 1 if FAILURES else 0
 
