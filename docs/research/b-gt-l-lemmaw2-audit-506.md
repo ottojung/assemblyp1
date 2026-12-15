@@ -326,7 +326,8 @@ fixed-order-`r = 4` question stays open in both directions.
 
 **Question.** Independently audit the #506 milestone-2 partial result in
 [b-gt-l-lemmaw2-506.md](b-gt-l-lemmaw2-506.md) - Theorem R (reflection
-identity), Corollary R1 (reflection-closed families are blind), the
+identity), Corollary R1 (reflection-closed families with reversal-invariant
+statistics are blind), the
 reversal-pair reading of the accepted order-2/3 obstruction pairs, and the
 exact order-`<=4` moment census (`h <= 14`, `L <= 8`, `877` words at
 `(14,8)`, `(8,4)` collision) - before merging it into `optimal-noisy`, and

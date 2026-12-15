@@ -97,8 +97,9 @@ accepted order-2 and order-3 obstruction pairs of
 the additional self-symmetry `counts_J(S)[p] = counts_{J'}(S)[rev p]` up to
 the stated order (equivalently symmetric lag matrices, cf. Lemma Rev of
 [psound-lag-506.md](psound-lag-506.md) §5.1). It does not by itself produce
-blindness at *all* shapes: the two accepted pairs happen to be blind
-everywhere (verified finite). That the same self-symmetry recurs at higher
+blindness at *all* shapes: the two accepted pairs are blind at every shape
+of order `<= r` (verified finite; the first difference is at order `r+1`,
+see below). That the same self-symmetry recurs at higher
 orders is a heuristic extrapolation, not a theorem: those pairs remain
 genuine obstructions at orders 2 and 3, and they neither support nor refute
 the order-must-grow conjecture. The two pairs:
@@ -238,14 +239,15 @@ with the truth up to order `L-1` -- or does every fixed order `r` fail (at
 least `r = 4`) with explicit blind pairs?
 
 **Result.** Theorem R (reflection identity) and Corollary R1 are proved:
-reversal pairs are blind at every reflection-closed family, at every fixed
-order. Both accepted blind pairs (`r = 2, 3`) are reversal pairs and blind at
-all shapes (verified finite, with the first difference at `J = (0,1,3)` and
-`(0,1,2,4)` respectively). The exact order-4 census over simple de Bruijn
-binary necklaces (`h <= 14`, `L <= 8`) finds no collision at all; larger
-ranges and a quaternary screen give the same negative outcome as evidence.
-No order-4 blind pair is found, so the `r = 4` failure is neither proved nor
-refuted; the fixed-order-4 route remains **OPEN**.
+at every reflection-closed family and every fixed order, reversal pairs are
+blind for statistics invariant under pattern reversal. Both accepted blind
+pairs (`r = 2, 3`) are reversal pairs and blind at every shape of order
+`<= r` (verified finite, with the first difference at order `r+1`, at
+`J = (0,1,3)` and `(0,1,2,4)` respectively). The exact order-4 census over
+simple de Bruijn binary necklaces (`h <= 14`, `L <= 8`) finds no collision
+at all; larger ranges and a quaternary screen give the same negative
+outcome as evidence. No order-4 blind pair is found, so the `r = 4` failure
+is neither proved nor refuted; the fixed-order-4 route remains **OPEN**.
 
 **Epistemic class.** Theorem R and Corollary R1: proved here (elementary).
 Census: verified finite at the shipped verifier's scope. Larger computations:
