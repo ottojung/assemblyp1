@@ -1338,7 +1338,6 @@ No decoder for `U cap (H^(16))^c` is
 proved (the statistic is a verifier, not an estimator), and the full
 `(P-sound)` clause stays open, so **O4 stays OPEN**.
 
-
 **Progress, not a closure (2026-12-15, triple packet; audited PASS with
 repairs R-T1--R-T2 in [x10-triple-audit-506.md](x10-triple-audit-506.md)).**
 [x10-triple-506.md](x10-triple-506.md) (exact verifier
@@ -1704,6 +1703,54 @@ both holding when computed) and the `W = 49` step shown necessary
 `R >= 45` at `L = 400`; `R*` is exact and gives no new slice
 `(P-sound)` on the families at `L >= 400`. Item verdicts: PASS, PASS,
 PASS with repairs, PASS, PASS. No leaf is upgraded: O5 stays **OPEN**.
+
+**Progress, not a closure (2026-12-15, O5 vote packet).**
+[x10-o5-vote-506.md](x10-o5-vote-506.md) (exact verifier
+`verify_506_x10_o5_vote.py`, 53 checks) attacks the universal vote bound of
+the plan on `SING \ H^(16)`. It proves the singleton-origin bound
+`P[located at d] <= min(r_d, 1/60)` for `d != 0` (every hit at an origin
+forces the read letter there to be `c*`), and it refutes the displayed
+sufficient condition `sum_{d in bad(r)} r_d <= 1/20` exactly on explicit
+truths of the class: at `r = 0` it is `R > 1/20` for every truth with
+`R > 1/4`, and for `S = A^{399}C` at `r = 16` it is
+`r_16 = 0.12354... > 1/20` (min-corrected form `>= 6.63` at `r = 0` and
+`3.73` for `A^{398}CG` at the `G` counter); so that reduction is not a valid
+verifier. It proves `(P-sound)` on the explicit class `{P <= 1/3}` (the
+located gate abstains; no `L >= 400` witness with `R > 1/4` is exhibited)
+and the multiplicity bound `B_r <= (L - mult(S[p+r]))/60` on the bad-vote
+mass, which covers the nonzero counters of near-constant words but not the
+anchor counter. The universal statement on `{R > 1/4}` stays open; the
+remaining object is the located mass `B_r` at bad shifts, i.e. the joint law
+of the hit interval and the shift. Not independently audited at packet
+time; see the independent audit below.
+
+**Independent audit (2026-12-15, O5 vote audit).**
+[x10-o5-vote-review-506.md](x10-o5-vote-review-506.md) (independent exact
+verifier `verify_506_x10_o5_vote_audit.py`, 83 checks, written from the
+definitions and sharing no code with the packet's verifier) audits the
+paragraph above. All finite values reproduce exactly: `A^{399}C` and
+`A^{398}CG` are primitive `SING \ H^(16)` words at `L = 400` with
+`R = 5833547812900836967421/122880000000000000000 = 47.4735...` and
+`24792334186858730067289/6635520000000000000000 = 3.7363...`, so at `r = 0`
+the displayed sum is `R > 1/20` for every target truth; `r_16 =
+15181127029874798299/122880000000000000000 > 1/20`, and the min-corrected
+sums are `6.6361...` at `r = 0` and `3.7363...` at the `G` counter. The
+singleton-origin lemma and the multiplicity bound
+`B_r <= (L - mult(S[p+r]))/60` are re-proved (the Hamming-distance version
+is invalid: `A^{398}CG`, `r = 1`, has `|bad| = 399` but Hamming distance
+`3`). The conditional gate theorem is repaired in R-O5V-1: the
+`E1 cap E2` failure costs `2^{-(u+1)} + 2^{-(u+3)}`, so the abstention bound
+is `1 - 3 x 2^{-(u+2)} >= 1 - 2^-u` at `L >= 400`, `S in SING`; R-O5V-2
+corrects the packet's ledger check count `51` to `53`. The hypothesis
+`P <= 1/3` is not proved for any class member (the class is confined to
+`R >= p_loc - 1/3 = 0.436888...` by the audited `P_0 >= p_loc - R`, and the
+Monte Carlo located fraction `0.0025` of `A^{399}C` is evidence only), so
+the conditional theorem does not advance O5. The plan §3.1 `equivalently`
+gets a dated correction (it is a sufficient route, not an equivalence). The
+universal vote bound on `{S in SING \ H^(16) : R(S) > 1/4}` stays **OPEN**;
+nothing is upgraded.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5V-1--R-O5V-3 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
