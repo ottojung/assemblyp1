@@ -119,26 +119,29 @@ fixed constant `C0` is under discussion.
 For a word `S` let `W_R(S)` be the multiset of its `L` cyclic binary
 windows of length `R` (starts in `Z_L`).
 
-**Lemma SUBSTR (proved here).** *Let `L >= 14`, `R >= 1` with
-`R <= L/7`, `x = 1`, `a = floor(L/3)`, `a' = floor(L/2)` (adjusted by
-at most `1` so all gaps below are integers `> 2R`), and
-`S, S'` the `3C` words with gaps `(1,a,L-1-a)`,
-`(1,a',L-1-a')`. Then `W_R(S) = W_R(S')`.*
+**Lemma SUBSTR (proved here).** *Let `L >= 14`, `R >= 1`, `x = 1`,
+`a = floor(L/3)`, `a' = floor(L/2)` (adjusted by at most `1` so that
+`a, a', L-1-a, L-1-a' >= R`; this holds in particular when
+`R <= L/7`), and `S, S'` the `3C` words with gaps `(1,a,L-1-a)`,
+`(1,a',L-1-a')`. Then `W_R(S) = W_R(S')`.* (Audit repair R-HA1: the
+proof needs only `a, L-1-a >= R`, not `> 2R`, so the explicit
+instance `R = B0 = 2000` at `L = 12000` is covered although
+`2000 > 12000/7`.)
 
 *Proof.* The cyclic consecutive gaps of `S` are `1, a, L-1-a`, all
-except the first `> 2R` (for `R <= L/7`: `a ≈ L/3 > 2R`,
-`L-1-a ≈ 2L/3 > 2R`; similarly `S'`). A length-`R` window contains
+except the first `>= R` (for `R <= L/7`: `a ≈ L/3 > R`,
+`L-1-a ≈ 2L/3 > R`; similarly `S'`). A length-`R` window contains
 two `C`'s only if it covers two consecutive `C`'s at forward
 distance `< R`; the only such forward distance is `1` (the pair
 `{0,1}` in suitable rotation). Windows meeting the pair cluster
 meet no other `C` (distance from the cluster to the third `C` in
-either direction is `> 2R > R`), and their patterns are determined
+either direction is `>= R`), and their patterns are determined
 by the offsets of `{0,1}`: for offset `d = 0..R-2` one window with
 ones at `{d,d+1}`, plus `R+1` windows total meeting the cluster
 (starts from `-(R-1)` to `1` relative to the first `C`). Windows
 meeting the isolated `C` are `R` windows with a single `1` at each
 offset `0..R-1`, disjoint from the cluster windows since
-`a, L-1-a > 2R`. All remaining `L-2R-1` windows are all-zero.
+`a, L-1-a >= R`. All remaining `L-2R-1` windows are all-zero.
 Counts depend only on `(L,R)` and the cluster types (one adjacent
 pair, one isolated `C`), which are the same for `S'`. For `R = 1`
 read the same statement as: clusters are three isolated symbols,
@@ -147,7 +150,8 @@ all windows are single bits, counts depend only on the number of
 `L = 12000, R = 2000`, `x = 1`, `a = 4000` vs `6000`.
 
 **Theorem LOCAL-FAIL (proved here).** *Fix `R` with `1 <= R <= L/7`
-and bounded window features `f(u_t,...,u_{t+R-1})`, `|f| <= 1`.
+(or, more generally, with `a, a', L-1-a, L-1-a' >= R` as in Lemma
+SUBSTR) and bounded window features `f(u_t,...,u_{t+R-1})`, `|f| <= 1`.
 For `S, S'` as in Lemma SUBSTR (both in `R1 (3C)` for `L` large
 enough that `a,a',c,c' > B0`; e.g. `L = 12000`, `x = 1`,
 `a = 4000`, `a' = 6000`):*
@@ -228,7 +232,9 @@ verifier [F] checks the formula at `L=4` by enumeration). Hence
 survive), and `|E eps_t^3| = sigma_t^2 |1-2p_t| <= sigma_t^2`, so
 `|Cov(|Z|^2, 2 Re(mu-bar Z))| <= 4|mu| S2 <= 12 S2`. Therefore
 `Var(Y) >= S2^2 - (3*19/400 + 12) S2 >= S2^2 - 13 S2`. For
-`L >= 5000`, `S2 >= 59L/3600 >= 81`, so `Var(Y) >= 0.84 S2^2`.
+`L >= 5000`, `S2 >= 59L/3600 >= 1475/18`, hence
+`13/S2 <= 234/1475 <= 4/25`, so `Var(Y) >= (21/25) S2^2 = 0.84 S2^2`
+(audit repair R-HA2: `S2 >= 81` alone gives only `68/81 < 0.84`).
 `Y` is a degree-`<=2` polynomial in the `eps_t` (using
 `eps_t^2 = (1-2p_t) eps_t + sigma_t^2` for Bernoulli bits), so
 (I-R1) gives `E|Y-EY|^3 <= 20000 Var(Y)^{3/2}`. Berry-Esseen (S-BE)
@@ -246,7 +252,8 @@ scans one anchored triple at `(x_g, a_g)`. Generation is separate.
 **Theorem SPECTRUM-FAIL (proved here).** *Fix `x = 1` and `L` large.
 Every candidate `g_a` with gaps `(1,a,L-1-a)`, `a, L-1-a > B0`, has
 the same binary 9-window multiset `W_9(g_a)`. There are
-`L - 2*B0 - 1 = Theta(L)` such candidates, each the spike
+`L - 2 - 2*B0 = Theta(L)` such candidates (audit repair R-HA5: the
+earlier display said `L - 2*B0 - 1`), each the spike
 configuration of an `R1 (3C)` truth. Hence the spectrum step of
 `CHI_u` cannot restrict the spike lag to `o(L)` values; the anchored
 triple step distinguishes a correct candidate (gap `Delta`, (I-C3))
@@ -263,12 +270,15 @@ binary window multiset. The count of splits is
 pair `a=4000`, `a'=6000` at `L=12000` for `R=9` and `R=2000`.
 
 Consequence for (b): any generation rule whose candidate set is
-determined by radius-`<=2000` features and the 9-mer spectrum (both
-constant in expectation on the whole split family) outputs a set
-`Lambda` independent of the true split in expectation. If
-`|Lambda| = O(1)`, choose a truth in the family with
-`a0 notin Lambda` (possible for large `L`); generation fails on that
-truth (`CHI_u` then rejects the wrong candidate except with the
+determined by radius-`<=2000` features and the 9-mer spectrum has
+the same output distribution under every truth of the split family
+(audit repair R-HA6: these statistics are identically distributed,
+not merely equal in mean: the true local window multisets agree at
+every radius used, and the channel acts positionwise). If
+`|Lambda| = O(1)`, then for a truth drawn uniformly from the family
+`Pr[a0 in Lambda] = O(1/L)`, so some truth has
+`Pr[a0 notin Lambda] >= 1/2`; on it generation fails with constant
+probability (`CHI_u` then rejects the wrong candidate except with the
 soundness probability, so the branch abstains: `(P-complete)` fails).
 Testing the anchored triple at every candidate in the family costs,
 per read, one `O(L)` scan per candidate — `Theta(L^2)` naive,
@@ -457,8 +467,13 @@ applied exactly as in bounded note `§3.3` (coordinates
 `r != r*`, `Q = s-1 <= L`, `m_reads >= L ln L`, standardised
 moments from (I-R1)): the transfer error is `<= 1/8` for all large
 `L` (threshold depending on `C0, C_CCK`). Hence
-`Pr[max_r Dbar_r/sigma_r >= tau_r] -> 1`, i.e. some competitor
-residue beats `r*`. `[]`
+`Pr[max_r Dbar_r > 0] -> 1`, i.e. some competitor residue beats
+`r*` (audit repair R-HA3: with
+`X_r = (Dbar_r - E Dbar_r)/sigma_r` and
+`tau_r = (E Z_{r*} - E Z_r)/sigma_r`, `Dbar_r/sigma_r = X_r - tau_r`
+and `max_r X_r >= sup_r tau_r` eventually, so the maximising `r`
+has `X_r - tau_r >= sup_r tau_r - tau_r >= 0`; the earlier display
+`max_r Dbar_r/sigma_r >= tau_r` was not the event proved). `[]`
 
 *Bounded `ell`.* If `ell = O(1)` the gap is constant (RES-GAP) and
 Bernstein with the crude (I-VAR) bound `Var <= 2000L` identifies the
@@ -573,9 +588,11 @@ universal statements are proved in `§§2-5`. No timing claim is made.
   residue-class screen is exactly computable in `O(L+s log s)` per
   read when `s | L` (Lemma RES-ID) with gap `Theta(1/ell)`
   (Lemma RES-GAP), but for every FFT-feasible step choice with
-  `ell -> infinity` its argmax fails at branch scale on the family
-  `L = m2^m` (Theorem RES-FAIL, **proved here modulo
-  (S-BE)/(S-CCK)/(S-BT)/(S-SUD)/(I-R1)** as split there), and for
+  `ell -> infinity` its argmax fails at branch scale on a
+  subsequence of the family `L = m2^m` (Theorem RES-FAIL, **proved
+  here modulo (S-BE)/(S-CCK)/(S-BT)/(S-SUD)/(I-R1)** as split
+  there; audit repair R-HA4: the failure is along a subsequence,
+  which is all a uniform-success refutation needs), and for
   `ell = O(1)` the FFT cost is `Theta(L log L)` per read.
   (b) The 9-mer spectrum leaves `Theta(L)` candidates
   (Theorem SPECTRUM-FAIL, **proved here**). (c) The named cheap
