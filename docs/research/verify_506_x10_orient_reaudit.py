@@ -377,6 +377,8 @@ for name, w, lam_want, asym in [
           "[D] %s Gamma = 8 at lag 1: (A,C) %d vs %d" % (name, asym[0], asym[1]))
     check(primitive(w) and not rot_eq(w, rev(w)),
           "[D] %s primitive with a distinct reversal class" % name)
+    check(min(Counter(w).values()) == 1 and hamming16_windows(w) == len(w),
+          "[D] %s in SING and in H^(16)" % name)
 
 S400 = "AACACGC" + "A" * 393
 lam400 = lam_note(S400)
