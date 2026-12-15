@@ -13,10 +13,11 @@ This note answers packet O2 of [m2-gap-map-506.md](m2-gap-map-506.md):
 `L >= 400`. It does not construct a branch and does not shrink
 `R2_open`. It proves an obstruction for a clearly stated class of
 interfaces, the *sub-read* interfaces: any branch whose producer and whose
-certificate verifier together never inspect `L` consecutive positions of one
-read is not promise-certified on any home class that contains one of two
-explicit truths. The obstruction is not superseded by the blindness
-statements on record: those bound the *law of a statistic*, whereas
+certificate verifier together inspect, on every read, only positions whose
+union has extent at most `L-1` is not promise-certified on any home class
+that contains one of two explicit truths. The obstruction is not
+superseded by the blindness statements on record: those bound the *law of
+a statistic*, whereas
 Theorem 3.2 rules out the *promise-certified branch interface itself*, i.e.
 the conjunction of `(P-complete)` and `(P-sound)` of
 [composition3-promise-506.md](composition3-promise-506.md) §3.2. It also
@@ -321,10 +322,11 @@ extended by increasing the extent alone.
 
 ## 4. The quantitative frontier: how many full reads are needed
 
-Theorem 3.2 excludes interfaces that never read `L` consecutive positions
-of a read. Here I quantify how many reads an `m`-full-read interface must
-inspect fully before the argument stops. The computation of `TV` is exact;
-the resulting threshold is a necessary condition, not shown tight.
+Theorem 3.2 excludes interfaces whose union of inspected positions on any
+one read has extent at most `L-1`. Here I quantify how many reads an
+`m`-full-read interface must inspect fully before the argument stops. The
+computation of `TV` is exact; the resulting threshold is a necessary
+condition, not shown tight.
 
 ### 4.1 The exact signed mixture and its total variation
 
@@ -467,12 +469,12 @@ obstruction for a clearly stated interface class stronger than those on
 record.
 
 **Result.** No branch and no shrinkage. A new obstruction for the sub-read
-interface class: no branch whose whole interface never inspects `L`
-consecutive positions of a read is promise-certified on a home class
-containing one of two explicit truths, both in `C_506 cap R2_open` at
-`L = 400` (Theorem 3.2). Read-local content confined to one interval of
-length `L-1` per read is sub-read; a full read-local de Bruijn walk is not
-(Corollary 3.3). A quantitative frontier: every certified `m`-full-read
+interface class: no branch whose whole interface inspects, on every read,
+only positions whose union has extent at most `L-1` is promise-certified on
+a home class containing one of two explicit truths, both in
+`C_506 cap R2_open` at `L = 400` (Theorem 3.2). Read-local content confined
+to one interval of length `L-1` per read is sub-read; a full read-local de
+Bruijn walk is not (Corollary 3.3). A quantitative frontier: every certified `m`-full-read
 branch has `m >= 345` at `u = 3` (Proposition 4.2; necessary, not shown
 tight). `R2_open` is nonempty for every `L >= 400` and every
 `h in R2` (Theorem 2.2).

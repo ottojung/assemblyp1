@@ -632,14 +632,16 @@ interface obstruction. `R2_open` is nonempty for every `h in R2` at every
 there). At `L = 400` it contains the explicit pair `S`, `T` of
 [r2-mass-506.md](r2-mass-506.md) Theorem 4.2, which has
 `N_{L-1}(S) = N_{L-1}(T)` (Theorem 2.1 there). The obstruction: no branch
-whose producer **and** verifier are sub-read -- they never inspect `L`
-consecutive positions of one read -- is promise-certified on a home class
-containing `S` or `T` (Theorem 3.2 there), because `(P-complete)` on one
-truth transfers through the blindness to a verified wrong output on the
-other, contradicting `(P-sound)`. In particular read-local de Bruijn-walk
-certificates with `k <= L-1` cannot certify a branch (Corollary 3.3), and
-the quantitative frontier is that at `u = 3` a certified branch must
-inspect at least `345` reads as full `L`-mers (Proposition 4.2). This is a
+whose producer **and** verifier are sub-read -- on every read, the union of
+the positions they inspect has extent at most `L-1` -- is promise-certified
+on a home class containing `S` or `T` (Theorem 3.2 there), because
+`(P-complete)` on one truth transfers through the blindness to a verified
+wrong output on the other, contradicting `(P-sound)`. In particular
+read-local content confined to one interval of length `L-1` per read cannot
+certify a branch (Corollary 3.3), while a full read-local de Bruijn walk is
+not sub-read and is not excluded by this obstruction; and the quantitative
+frontier is that at `u = 3` a certified `m`-full-read branch must have
+`m >= 345` (Proposition 4.2; necessary, not shown tight). This is a
 statement about a stated interface class, not a lower bound for general
 `O(nL)` algorithms; `O2` stays **OPEN**.
 Independent audit (session 50):
