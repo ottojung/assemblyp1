@@ -786,6 +786,32 @@ pair-mass bound for `b_max >= 4`. So Theorem BST-GEN is not refuted, and
 `O(nL)` class-sum hypothesis `H_SUM` remains open. **No leaf changes
 status; O3 stays OPEN.**
 
+**Progress, not a closure (2026-12-15, `BLOCK-SUM` packet).** The note
+[x10-r1-blocksum-506.md](x10-r1-blocksum-506.md) (branch
+`research/506-s50-blocksum-20261215`, based on `origin/optimal-noisy`)
+settles the exact per-read core named `BLOCK-SUM(b)` in
+[x10-r1-hsum-branch-506.md](x10-r1-hsum-branch-506.md) §5 is settled: for every
+fixed `b >= 1`, `BLOCK-SUM(b,B0)` is computable in worst-case `O(L)`
+word-RAM time iff `BIN-CORR` is (Theorem EQUIV-BLOCK, using the audited
+spaced encoding of [x10-r1-hsum-506.md](x10-r1-hsum-506.md) §2.1 on one
+read for the forward direction, and profile split plus prefix sums for
+the reverse). Hence `b >= 2` is EQUIV-strength, not easier than `b = 1`;
+an `O(L)` `BLOCK-SUM` for any fixed `b` would be a linear-time
+convolution algorithm, which is not known. The note also proves
+restricted-model lemmas (any class-sum-query certificate needs
+`Omega(M)` queries, so `O(1)` chosen classes cannot locate the spike;
+`q` non-adaptive interval measurements have at most `2q+1` atoms, so
+`q >= (M-1)/2`), and records that no avoidance of `BLOCK-SUM` on
+`R1 (3C)` is proved: `CHI_u` supplies `(P-sound)` but not the `argmax`
+for `(P-complete)`, and an `O(nL)` randomized sketch with proved
+branch-scale error would itself be an `H_SUM^eta` algorithm. The
+branch-scale approximate hypothesis `H_SUM^eta` remains **OPEN**: it
+solves `BLOCK-SUM` and is solved by it only at the `Theta(n0)`
+replication factor, so EQUIV-BLOCK does not settle it. Exact verifier
+[verify_506_x10_r1_blocksum.py](verify_506_x10_r1_blocksum.py)
+(1,000,093 checks). No `(P-complete)` or `(P-sound)` improvement for
+`R1 (3C)` and **no leaf changes status; O3 stays OPEN.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
