@@ -252,10 +252,10 @@ def euler_circuits_up_to_rotation(edges: Counter, start: str, total: int) -> set
     return out
 
 
-Lf, Hf = 5, 7
+Lf, Hf = 9, 11
 Af = "A" * (Hf - 1) + "C"
 wins = Counter(cyclic_windows(Af, Lf))
-expected = Counter({"AAAAA": Hf - Lf})
+expected = Counter({"A" * Lf: Hf - Lf})
 for k in range(Lf):
     expected["A" * (Lf - 1 - k) + "C" + "A" * k] += 1
 check(wins == expected, "A^{h-1}C: L-spectrum multiplicities")

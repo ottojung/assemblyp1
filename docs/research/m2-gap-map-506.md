@@ -124,6 +124,7 @@ obstruction of its parent.
       - `X10'` `H_R1` slice `(P-sound)` [PROVED-AUDITED] (E29)
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
+    - `Psi_U` accept-side `(Q)` chain [PROVED-AUDITED] (E40)
     - `X10'` decoder remainder [OPEN] (E22)
       - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
       - `E_15` Euler branch [PROVED-AUDITED] (E25)
@@ -306,6 +307,14 @@ NOTE: [x7-multi-506.md](x7-multi-506.md) §5.1 The obstruction
 STATUS: <<**Theorem 5.1 (proved here).**>>
 AUDIT: [x7-multi-audit-506.md](x7-multi-audit-506.md) §0. Verdicts
 AUDIT-STATUS: <<**PASS** (Sec. 6)>>
+
+ENTRY E40
+NODE: Psi_U accept-side (Q) chain
+LABEL: PROVED-AUDITED
+NOTE: [lean-506-guard-q5-506.md](lean-506-guard-q5-506.md) §Status
+STATUS: <<Independent review: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts -- **PASS with repairs R1-R3**; the module is independently audited (E40 `PROVED-AUDITED`).>>
+AUDIT: [lean-506-guard-q5-review-506.md](lean-506-guard-q5-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (repairs applied on this review branch); every packet item passes after the repairs.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -632,16 +641,27 @@ interface obstruction. `R2_open` is nonempty for every `h in R2` at every
 there). At `L = 400` it contains the explicit pair `S`, `T` of
 [r2-mass-506.md](r2-mass-506.md) Theorem 4.2, which has
 `N_{L-1}(S) = N_{L-1}(T)` (Theorem 2.1 there). The obstruction: no branch
-whose producer **and** verifier are sub-read -- they never inspect `L`
-consecutive positions of one read -- is promise-certified on a home class
-containing `S` or `T` (Theorem 3.2 there), because `(P-complete)` on one
-truth transfers through the blindness to a verified wrong output on the
-other, contradicting `(P-sound)`. In particular read-local de Bruijn-walk
-certificates with `k <= L-1` cannot certify a branch (Corollary 3.3), and
-the quantitative frontier is that at `u = 3` a certified branch must
-inspect at least `345` reads as full `L`-mers (Proposition 4.2). This is a
+whose producer **and** verifier are sub-read -- on every read, the union of
+the positions they inspect has extent at most `L-1` -- is promise-certified
+on a home class containing `S` or `T` (Theorem 3.2 there), because
+`(P-complete)` on one truth transfers through the blindness to a verified
+wrong output on the other, contradicting `(P-sound)`. In particular
+read-local content confined to one interval of length `L-1` per read cannot
+certify a branch (Corollary 3.3), while a full read-local de Bruijn walk is
+not sub-read and is not excluded by this obstruction; and the quantitative
+frontier is that at `u = 3` a certified `m`-full-read branch must have
+`m >= 345` (Proposition 4.2; necessary, not shown tight). This is a
 statement about a stated interface class, not a lower bound for general
 `O(nL)` algorithms; `O2` stays **OPEN**.
+Independent audit (session 50):
+[r2-open-audit-506.md](r2-open-audit-506.md) -- item 2 **FAIL as stated,
+PASS with repair R1**: sub-read must bound the union of all queries on a
+read (two extent-`1` queries at positions `0` and `L-1` recover the
+extent-`L` two-block statistic), the branch interface as a whole must be
+sub-read, and the full `(L-1)`-mer profile / read-local de Bruijn walk is
+the full read, not sub-read; the `345` frontier is a necessary condition
+for `m`-full-read branches only (R2). Items 1 and 3 PASS, item 4 PASS with
+wording repairs R3-R4; no branch and no shrinkage.
 
 **Progress (session 50, 2026-12-15, `research/506-s50-r2full-20261215`).**
 [r2-full-506.md](r2-full-506.md) follows the sub-read obstruction with the
@@ -890,6 +910,34 @@ general tighter reduction stays open. Exact verifier
 [verify_506_x10_r1_hsum_n0.py](verify_506_x10_r1_hsum_n0.py)
 (52,588 checks). `H_SUM^eta` computability in `O(n0 L)` remains
 **OPEN**, and **no leaf changes status; O3 stays OPEN.**
+
+**Progress, not a closure (2026-12-15, `hsumavg` packet).** The note
+[x10-r1-hsum-avg-506.md](x10-r1-hsum-avg-506.md) (branch
+`research/506-s50-hsumavg-20261215`, based on `origin/optimal-noisy`)
+tests read-law routes around `BLOCK-SUM` at the slice `h = L = B`
+(distinct from the parallel `hsumn0` aggregation route). At that
+slice: radius-`R` local features (`R <= L/7`, or more generally with
+all large gaps `>= R`; this covers peak lags `<= 2000` at `L = 12000`
+and the 9-mer spectrum) have identical expectations on
+explicit `R1 (3C)` truths with different spike lags
+(`L=12000, x=1, a0=4000` vs `6000`; Theorem LOCAL-FAIL), so
+method-of-moments reconstruction cannot separate them;
+fixed-frequency Fourier power has signal `O(1)` against averaged
+std `Theta(sqrt(L/log L)) -> infinity` (Proposition FOURIER-FAIL,
+modulo (S-BE)/(I-R1)); the spectrum leaves `Theta(L)` splits
+(Theorem SPECTRUM-FAIL). The global residue-class screen is exactly
+computable in `O(L+s log s)` per read when `s | L` with gap
+`Theta(1/ell)` on the family (`ell_min/ell_max >= 1/2`), but for
+every FFT-feasible step with `ell -> infinity` its argmax fails at
+branch scale on a subsequence of `L = m 2^m` (Theorem RES-FAIL,
+modulo (S-BE)/(S-CCK)/(S-BT)/(S-SUD)/(I-R1)), and for `ell = O(1)`
+the FFT cost is `Theta(L log L)` per read. No `O(nL)` replacement certificate is
+proved; `CHI_u` still verifies given candidates without searching.
+Exact verifier
+[verify_506_x10_r1_hsum_avg.py](verify_506_x10_r1_hsum_avg.py)
+(639,983 checks). This does not contradict EQUIV-BLOCK (different
+functionals; correctness only over the read law) and does not
+settle `H_SUM^eta`. **No leaf changes status; O3 stays OPEN.**
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 

@@ -13,16 +13,16 @@ This note answers packet O2 of [m2-gap-map-506.md](m2-gap-map-506.md):
 `L >= 400`. It does not construct a branch and does not shrink
 `R2_open`. It proves an obstruction for a clearly stated class of
 interfaces, the *sub-read* interfaces: any branch whose producer and whose
-certificate verifier never inspect `L` consecutive positions of one read
-is not promise-certified on any home class that contains one of two
-explicit truths. The obstruction is stronger than the blindness statements
-on record in the following exact sense: those bound the *law of a
-statistic* (the estimated mass is biased), whereas Theorem 3.2 rules out the
-*promise-certified branch interface itself*, i.e. the conjunction of
-`(P-complete)` and `(P-sound)` of
+certificate verifier together inspect, on every read, only positions whose
+union has extent at most `L-1` is not promise-certified on any home class
+that contains one of two explicit truths. The obstruction is not
+superseded by the blindness statements on record: those bound the *law of
+a statistic*, whereas
+Theorem 3.2 rules out the *promise-certified branch interface itself*, i.e.
+the conjunction of `(P-complete)` and `(P-sound)` of
 [composition3-promise-506.md](composition3-promise-506.md) §3.2. It also
-gives an exact quantitative frontier: a certified branch must inspect at
-least `345` reads as full `L`-mers at `u = 3` (Proposition 4.2).
+quantifies the frontier: every certified `m`-full-read branch has `m >= 345`
+at `u = 3` (Proposition 4.2; a necessary condition, not shown tight).
 
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (owner
@@ -46,7 +46,7 @@ arithmetic listed in §6; it does not check any analytical proof.
 |---|---|---|
 | 1 | A branch on `R2_open` with `(P-complete)`, `(P-sound)` and a certificate | **NOT DELIVERED (OPEN).** No branch on `R2_open` is constructed. |
 | 2 | Shrink `R2_open` to an explicit smaller residual with a proved branch on the rest | **NOT DELIVERED.** The residual is not shrunk; §2 shows it is nonempty for every `L >= 400` and every `h in R2`, and it contains the explicit pair of [r2-mass-506.md](r2-mass-506.md) Theorem 4.2. |
-| 3 | An obstruction for a clearly stated interface class, stronger than those on record | **DELIVERED for the sub-read class.** Theorem 3.2: no branch with a sub-read producer and a sub-read verifier is promise-certified on a home class containing one of the two explicit truths `S`, `T` of §2.1. Corollary 3.3 covers read-local de Bruijn-walk certificates with `k <= L-1` (packet idea (a)). Proposition 4.2 quantifies the frontier: at least `345` full reads at `u = 3`. |
+| 3 | An obstruction for a clearly stated interface class, stronger than those on record | **DELIVERED for the sub-read class (after audit repair R1).** Theorem 3.2: no branch whose whole interface (producer and verifier together) is sub-read is promise-certified on a home class containing one of the two explicit truths `S`, `T` of §2.1. Corollary 3.3 covers read-local content confined to one interval of length `L-1` per read; a full read-local de Bruijn walk is not sub-read. Proposition 4.2: every certified `m`-full-read branch has `m >= 345` at `u = 3` (necessary, not shown tight). |
 
 Nothing open is called proved. No lower bound for general `O(nL)`
 word-RAM algorithms is claimed: the obstruction is for a stated interface
@@ -183,8 +183,10 @@ obstruction on the residual band rather than on `R2` alone.
 
 ### 2.2 An explicit infinite family in `R2_open`
 
-**Theorem 2.2 (proved here).** For every `L >= 2` and every `h` with
-`6L/5 <= h < K`, the word `A^{h-1}C` lies in `C_506 cap R2_open`.
+**Theorem 2.2 (proved here).** For every `L >= 400` and every `h` with
+`6L/5 <= h < K`, the word `A^{h-1}C` lies in `C_506 cap R2_open`. (At
+`L < 400` the definitions of `W_band` and `H_gamma3` have no members, so
+the statement extends trivially if `R2_open` is read as `R2` there.)
 
 *Proof.* `A^{h-1}C` contains exactly one `C`, so it is primitive (a period
 `p < h` would put `C` at two positions). Its `L`-spectrum multiset is
@@ -197,7 +199,8 @@ taken at `A^{L-1}`, and the path leaves and returns to it once, so every
 Eulerian circuit is (loops)`^a`, path, (loops)`^{h-L-a}` cyclically; these
 are all rotations of one word. Hence the `L`-spectrum determines
 `A^{h-1}C` up to rotation: the fibre is a singleton. Finally `A^L` occurs
-`h-L >= 1` times (`h > L`), so `dmin = 0` (two equal windows), which is
+`h-L` times; on `R2` one has `h-L >= 2` (`h >= 6L/5`, and `R2` is empty for
+`L <= 8`), so `dmin = 0` (two equal windows), which is
 below every tier threshold and below `2L/5 - 1`. ∎
 
 So `R2_open` is nonempty in every length `h` of `R2` at every `L >= 400`,
@@ -207,10 +210,17 @@ and it is not an artefact of one adversarial pair.
 
 ### 3.1 Blindness, per read and across reads
 
-**Definition 3.1 (extent).** A query of an algorithm on a read `Y` is a
-tuple of positions `p_1 < ... < p_s` of that read; its *extent* is
-`p_s - p_1 + 1`. A *sub-read* algorithm is one all of whose queries on
-every read have extent at most `L-1`.
+**Definition 3.1 (extent; repaired in audit R1).** A query of an algorithm on
+a read `Y` is a tuple of positions `p_1 < ... < p_s` of that read; its
+*extent* is `p_s - p_1 + 1`. A *sub-read* algorithm is one for which, on
+every read, the union of all positions it ever queries has extent at most
+`L-1` (equivalently: every read is queried only inside a single interval of
+length `L-1`, which may depend on the run). The weaker per-query condition
+("every query has extent at most `L-1`") is not sufficient: two extent-`1`
+queries at positions `0` and `L-1` recover the extent-`L` two-block statistic
+of Proposition 3.4, which is not blind
+([r2-open-audit-506.md](r2-open-audit-506.md) §2). A query of the full read
+has extent `L` and is not sub-read.
 
 **Lemma 3.1 (per-read blindness; imported audited).** Let `S`, `T` be
 cyclic words of equal length `h` with `N_{k0}(S) = N_{k0}(T)`,
@@ -222,25 +232,33 @@ audited).
 
 **Theorem 3.1 (cross-read blindness; proved here).** Let
 `S, T` be as in Lemma 3.1 with `k0 = L-1`, and let `A` be any algorithm
-(randomized or not, adaptive or not) that is sub-read. Then the transcript
+(randomized or not, adaptive or not) that is sub-read in the sense of
+Definition 3.1 (repaired). Then the transcript
 of `A` on `n` iid reads has the same law under `S` and under `T`, for every
 `n >= 1`.
 
-*Proof.* The reads are iid and independent across indices, and by
-Lemma 3.1 the law of the extent-`<= L-1` content of one read is the same
-under `S` and `T`. Hence the joint law of the extent-`<= L-1` content of
-all `n` reads is the same. An adaptive sub-read algorithm's transcript is
-a function of that content and of its coins (by induction on the query
-index: the next query is determined by the transcript so far, which has
-the same law; the answer's conditional law given the transcript is the
-same by the joint law equality). Condition on the coins. ∎
+*Proof.* Fix a read index `j`. By Definition 3.1 every position ever queried
+on read `j` lies in one interval `I_j` of length `L-1` (in the run). By
+Lemma 3.1 the joint law of the letters of a read in any fixed interval of
+length `L-1` is the same under `S` and `T`, and the reads are independent,
+so the joint law of the contents of `(I_1, ..., I_n)` is the same under `S`
+and `T` for every fixed tuple of intervals. Condition on the coin sequence
+of `A`. By induction on the query index, the transcript so far has the same
+law under `S` and `T`; the next query is a deterministic function of the
+transcript (given the coins), and the conditional law of its answer given
+the transcript is a ratio of marginals of the extent-`<= L-1` joint law on
+that read (all positions queried so far and the next query lie in the same
+`I_j`), hence is the same under `S` and `T`. Averaging over the coins
+concludes. ∎
 
 ### 3.2 The obstruction
 
 **Theorem 3.2 (no promise-certified sub-read branch; proved here).** Let
 `L = 400` and let `S`, `T` be the pair of §2.1, so that `S, T in C_506`
 and both have length `h = 1200`. Let `q = (H_q, N_q, out_q)` be a branch
-with a sub-read producer `out_q` and a sub-read verifier `VERIFY_u`.
+whose whole interface is sub-read: the union, over the producer `out_q` and
+the verifier `VERIFY_u`, of all positions ever queried on any one read has
+extent at most `L-1` (Definition 3.1, repaired).
 Then `q` is not promise-certified if `H_q` contains `S` or `T`.
 
 *Proof.* Suppose `S in H_q` (the other case is symmetric, since the pair is
@@ -249,7 +267,9 @@ symmetric in the blindness statement). Fix `B >= 1200`, `u >= 3`, and
 hypothesis at `S` and the `(P-sound)` hypothesis at `T` apply to the same
 `n`. By `(P-complete)`, with probability at least `1 - 2^-u` over the reads
 of `S` and the coins, the producer returns `(g,C)` with `g` a rotation of
-`S` and `VERIFY_u(C, Y, L)` accepting. By Theorem 3.1, the joint law of the
+`S` and `VERIFY_u(C, Y, L)` accepting. Apply Theorem 3.1 to the algorithm
+that runs the producer and then the verifier: it is sub-read, so the joint
+law of the
 producer's output and the verifier's acceptance is the same under `T`'s
 reads. Hence under `T`, with probability at least `1 - 2^-u`, the same
 event occurs: a verified pair `(g,C)` with `g` a rotation of `S`. Since
@@ -269,23 +289,28 @@ bound is `2^-u < 1 - 2^-u`. ∎
 3. It applies to every `B >= 1200` and every `u >= 3`; no constant is
    optimized.
 
-### 3.3 Read-local de Bruijn certificates are sub-read (packet idea (a))
+### 3.3 Read-local single-interval certificates are sub-read (packet idea (a))
 
-**Corollary 3.3 (proved here).** Consider a certificate whose acceptance
-is a function of the candidate `g` and of the per-read `k`-mer content for
-some `k <= L-1` -- this includes a read-local de Bruijn walk, overlapping
-`k`-mer consistency inside each read, and the full `(L-1)`-mer profile of
-every read -- and a producer that likewise uses only such content. Then no
+**Corollary 3.3 (proved here, repaired in audit R1).** Consider a
+certificate whose acceptance
+is a function of the candidate `g` and, on each read, of the letters in one
+interval of length at most `L-1` -- this includes one `k`-mer window per
+read for `k <= L-1`, at a fixed or adaptively chosen offset, and
+overlapping `k`-mer consistency inside such an interval -- and a producer
+that likewise uses only such content. Then no
 branch with this producer and verifier is promise-certified on a home
 class containing `S` or `T`; in particular none covers `R2_open`.
 
-*Proof.* A `k`-mer with `k <= L-1` is a query of extent `k <= L-1`; a
-collection of them inside one read has extent at most `L-1`; the
+*Proof.* The whole per-read view lies in one interval of length `L-1`; the
 conclusion is Theorem 3.2. ∎
 
-This is exactly the "read-internal overlap consistency" interface of
-packet idea (a): it is blind, because all `(L-1)`-mer content of both
-truths agrees while their `L`-spectra differ.
+The full `(L-1)`-mer profile of a read, and a read-local de Bruijn walk over
+all `k`-mers of a read, are **not** of this form: the two `(L-1)`-mer windows
+at offsets `0` and `1` already span all `L` positions and determine the read,
+so such a walk reads the full `L`-mer. This is the "read-internal overlap
+consistency" interface of packet idea (a), restricted to a single interval
+per read: it is blind, because all content of both truths inside one
+interval of length `L-1` agrees while their `L`-spectra differ.
 
 ### 3.4 Sharpness at extent `L`
 
@@ -297,14 +322,16 @@ extended by increasing the extent alone.
 
 ## 4. The quantitative frontier: how many full reads are needed
 
-Theorem 3.2 excludes interfaces that never read `L` consecutive positions
-of a read. Here I quantify how many reads an interface must inspect fully
-before the argument stops. The computation is exact.
+Theorem 3.2 excludes interfaces whose union of inspected positions on any
+one read has extent at most `L-1`. Here I quantify how many reads an
+`m`-full-read interface must inspect fully before the argument stops. The
+computation of `TV` is exact; the resulting threshold is a necessary
+condition, not shown tight.
 
 ### 4.1 The exact signed mixture and its total variation
 
 **Lemma 4.1 (proved here; finite instance checked).** For the pair of
-§2.1, `N_L(S) - N_L(T)` is supported on six windows with multiplicity
+§2.1 (`L = 400`, `h = 1200`), `N_L(S) - N_L(T)` is supported on six windows with multiplicity
 `+1` (three windows) and `-1` (three windows), and every one of the six has
 `v` as its middle `L-2` letters. Write the signed terms as
 `(a_j, b_j, eps_j)`, `j = 1..6`, where `a_j` and `b_j` are the first and
@@ -341,11 +368,13 @@ enumeration of all `4^L` reads (Block C). ∎
 ### 4.2 At most `m` full reads
 
 **Definition 4.1.** An *`m`-full-read* algorithm is a sub-read algorithm
+(Definition 3.1, repaired: one interval of length `L-1` per read)
 that may in addition query the full `L` letters of at most `m` reads
 (adaptively chosen; `m` may depend on `n, L, u`).
 
-**Proposition 4.2 (proved here).** Let `q` be a branch whose producer and
-verifier are `m`-full-read, with the pair `S`, `T` of §2.1. If
+**Proposition 4.2 (proved here).** Let `q` be a branch whose whole
+interface (producer and verifier) is `m`-full-read, with the pair `S`, `T`
+of §2.1. If
 
 ```
 m * (49/22500) < 1 - 2^(1-u),
@@ -353,7 +382,8 @@ m * (49/22500) < 1 - 2^(1-u),
 
 then `q` is not promise-certified on a home class containing `S` or `T`.
 At `u = 3` this excludes every `m <= 344`; at `u = 4`, every `m <= 401`; at
-`u = 5`, every `m <= 430`.
+`u = 5`, every `m <= 430`. Equivalently, every certified `m`-full-read
+branch has `m >= 345` at `u = 3` (and `m >= 402`, `m >= 431` at `u = 4, 5`).
 
 *Proof.* Let `E` be the event "the producer returns `(g,C)`, `g` is a
 rotation of `S`, and `VERIFY_u` accepts". By a coupling argument, the
@@ -371,15 +401,17 @@ verified word that is not a rotation of `T`, contradicting `(P-sound)`.
 The arithmetic with `TV = 49/22500` is exact:
 `344 * 49/22500 < 3/4 <= 345 * 49/22500`, and similarly at `u = 4, 5`. ∎
 
-The bound is a bound on how much full-read content an interface needs; it
-does not exclude full-read verifiers, and it is not an improvement of the
-open branch.
+The bound is a bound on how much full-read content an `m`-full-read
+interface needs; it does not exclude full-read verifiers, it says nothing
+about branches that are not `m`-full-read for any small `m`, it is not shown
+tight (no branch at `m = 345` is constructed), and it is not an improvement
+of the open branch.
 
 ## 5. What is proved, imported, finite, open
 
 **Proved here.** Theorem 3.1 (cross-read blindness); Theorem 3.2 (no
-promise-certified sub-read branch); Corollary 3.3 (read-local de Bruijn
-certificates are sub-read); Lemma 4.1 (exact signed mixture and
+promise-certified sub-read branch); Corollary 3.3 (read-local
+single-interval content is sub-read); Lemma 4.1 (exact signed mixture and
 `TV = 49/22500`); Proposition 4.2 (`m`-full-read frontier); Theorem 2.2
 (the family `A^{h-1}C` lies in `R2_open`); the `dmin <= 2` half of
 Theorem 2.1.
@@ -423,7 +455,8 @@ this argument).
   family of extent `<= L-1`, the joint letter law is computed from `S` and
   from `T` with exact `Fraction`s and is equal; at extent `L` it differs;
   and the brute-force `TV` over all `4^6` reads equals `||R||_1/(2h)`.
-* **Block D.** `A^{h-1}C` at `L = 5`, `h = 7`: the spectrum multiplicities,
+* **Block D.** `A^{h-1}C` at `L = 9`, `h = 11` (a real `R2` instance): the
+  spectrum multiplicities,
   primitivity, a unique Eulerian circuit up to rotation by exhaustive
   enumeration, and `dmin = 0`; the integer checks `6L <= 5h`, `h < K` at
   `L = 400`, `h = 480`.
@@ -436,13 +469,14 @@ obstruction for a clearly stated interface class stronger than those on
 record.
 
 **Result.** No branch and no shrinkage. A new obstruction for the sub-read
-interface class: no branch whose producer and verifier never inspect `L`
-consecutive positions of a read is promise-certified on a home class
-containing one of two explicit truths, both in `C_506 cap R2_open` at
-`L = 400` (Theorem 3.2). Read-local de Bruijn-walk certificates with
-`k <= L-1` are sub-read (Corollary 3.3). A quantitative frontier: at
-`u = 3` a certified branch must inspect at least `345` reads fully
-(Proposition 4.2). `R2_open` is nonempty for every `L >= 400` and every
+interface class: no branch whose whole interface inspects, on every read,
+only positions whose union has extent at most `L-1` is promise-certified on
+a home class containing one of two explicit truths, both in
+`C_506 cap R2_open` at `L = 400` (Theorem 3.2). Read-local content confined
+to one interval of length `L-1` per read is sub-read; a full read-local de
+Bruijn walk is not (Corollary 3.3). A quantitative frontier: every certified `m`-full-read
+branch has `m >= 345` at `u = 3` (Proposition 4.2; necessary, not shown
+tight). `R2_open` is nonempty for every `L >= 400` and every
 `h in R2` (Theorem 2.2).
 
 **Epistemic class.** The obstruction and the frontier are proved here
@@ -459,13 +493,14 @@ Definitions V and P as in composition3 §3.2; `L >= 400` for the
 **Evidence.** [verify_506_r2_open.py](verify_506_r2_open.py), 65 exact
 checks, standard library only; the audited imports listed in §5.
 
-**Failed approaches.** The sub-read interface (Theorem 3.2); read-local
-de Bruijn certificates (Corollary 3.3). Not repeated here: the fixed-point
+**Failed approaches.** The sub-read interface (Theorem 3.2); the full
+read-local de Bruijn profile, which is not sub-read (Corollary 3.3). Not
+repeated here: the fixed-point
 contraction, the capped trie DFS mass interface, the two non-search
 interfaces, the finite `Clust` obstruction and the score self-check (§1.4).
 
-**Recommended next packet.** A branch on `R2_open` must use full-read
-statistics of at least `345` reads; the natural next question is whether
+**Recommended next packet.** An `m`-full-read branch on `R2_open` must have
+`m >= 345` at `u = 3`; the natural next question is whether
 the full-read content can be used in an `O(nL)` certificate that is not
 fooled by the explicit pair, e.g. by a verifier that tests the exact `L`-mer
 multiplicity structure of the candidate against the reads (the open
