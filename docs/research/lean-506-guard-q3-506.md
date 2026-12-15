@@ -101,12 +101,13 @@ formalized in Lean (Section 2) and checked exactly on small `L` under the
 literal read law (Section 2.1).
 
 **Downstream constant.** The Chebyshev step needs
-`q := c * G_Q/(49(u+2)) <= 1/4` (since `Var(A_j) <= c L^2 / m` with
-`m >= n/(2 G_Q)` and `tau_Q^2 = 49 L^2 (u+2)/n`). At `c = 1/2`:
+`q := 2 c G_Q/(49(u+2)) <= 1/4` (since `Var(A_j) <= c L^2 / m` with
+`m >= n/(2 G_Q)` and `tau_Q^2 = 49 L^2 (u+2)/n`; the factor `2` is from
+`m >= n/(2 G_Q)`). At `c = 1/2`:
 `4(6u+25) <= 49(u+2)` iff `2 <= 25u`, so `q <= 1/4` for all `u >= 1`, and
-`C(G_Q, G_Q/2+1) q^(G_Q/2+1) <= 2^{-(u+2)}` holds (checked exactly for
-`u = 3..500` in the verifier; see Section 3 — this step is **not**
-formalized). The largest `c` keeping `q <= 1/4` for all `u >= 3` is
+`C(G_Q, G_Q/2+1) q^(G_Q/2+1) <= 2^{-(u+2)}` is checked exactly for
+`u = 3..500` in the verifier (see Section 3: this step is **not**
+formalized, and `u > 500` is not checked here). The largest `c` keeping `q <= 1/4` for all `u >= 3` is
 `49*5/(8*43) = 245/344 ≈ 0.712` (attained at `u = 3`), so `c = 1/2` has
 margin; even `c = 0.7` would do. The proved bound `7999/45000 ≈ 0.1778`
 is far inside this.
