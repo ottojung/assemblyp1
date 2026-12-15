@@ -567,8 +567,10 @@ range above `K` is nonempty for all `L>=400` at `u=3`, and the
 remains inside `{L>=400} cap R3` at `n>=N_7` with `D<=n/4`:
 `J>=2` with `lcm>=L`; `J>=2` with `L0<=L-1` and `Delta<=127L/128`;
 `J=1` with `p>=L` and all degree-`<=2` numerators sub-threshold;
-`D>n/4` at the given `n`; and `L<400` for this branch. O1 as stated
-stays **OPEN** on that residual.
+`D>n/4` at the given `n`. (`L<400` is not part of the residual: the
+`SHORT` tag 10 is promise-certified on `R0 u R1 u R2 u R3` at `L<400`,
+[short-read-shared-verify-506.md](short-read-shared-verify-506.md) §2.)
+O1 as stated stays **OPEN** on that residual.
 
 **Audited progress, not a closure (2026-12-13, multi-cycle packet).**
 The note [x7-multi-506.md](x7-multi-506.md) (independently audited
@@ -869,8 +871,6 @@ unbiased members, tie-favourable selection) are open, Lemma THIN
 remains exact for the family, and `ASM-COND` stays conditional.
 No leaf changes status. **O3 stays OPEN**.
 
-**Closes M2 if proved?** One of the four; see O1.
-
 **Progress, not a closure (2026-12-14, R1 sound audit packet).**
 The note `x10-r1-sound-506.md` (branch `research/506-s50-r1sound-20261214`,
 `126f11e8`) and its independent audit `x10-r1-sound-audit-506.md` address the
@@ -999,6 +999,8 @@ Exact verifier
 (639,983 checks). This does not contradict EQUIV-BLOCK (different
 functionals; correctness only over the read law) and does not
 settle `H_SUM^eta`. **No leaf changes status; O3 stays OPEN.**
+
+**Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
