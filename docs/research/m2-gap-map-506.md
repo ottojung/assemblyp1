@@ -2410,6 +2410,26 @@ closed for `k >= 46`, and the universal vote bound on `RES'` stays
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R-1--R-O5R-4 (applied on this review branch); the hit characterisation, the majority certificate and `RES'` pass as proved, the family range `25 <= k <= 45` is correct, and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-res-review-506.md](x10-o5-res-review-506.md), verifier `verify_506_x10_o5_res_audit.py` (912 exact checks): the `k = 46` claim is false with exact logarithms (the exact union condition holds at `46` and fails at `47`; only the conservative `ln L <= 11 ln 2` check fails at `46`), and the `f_e` denominator, the near-value range and the `RES''` boundary were corrected.>>
 
+**Progress, not a closure (2026-12-15, O5 next packet; unaudited).**
+[x10-o5-next-506.md](x10-o5-next-506.md) (exact verifier
+`verify_506_x10_o5_next.py`) pushes the certified range of the
+periodic-defect family past `k = 46`. Theorem 2.2, with rigorous rational
+log bounds: the Hoeffding union condition
+`2 L (u+2) Phi^2 >= ln L + (u+3) ln 2` holds for every `25 <= k <= 46` and
+every `u >= 3`, and at `k = 47` exactly for `u >= 21` (it fails at `u = 20`);
+so slice `(P-sound)` holds on `S_k` there with `C_0 <= 6 x 10^8`. At
+`k = 48` the condition fails for **every** `u`, because `2 L Phi^2 < ln 2`
+(while `Phi(48) > 0`), and `Phi(49) < 0`. A `B_r` bound from the joint law of
+the hit interval and the shift is proved in general (`P_d <= f(d) - J(0,d)`;
+`P_d <= f(d)(1-p_loc) prod (1-f(u))` over a disjoint chain of origins) but
+certifies only `25 <= k <= 42` on the family, because the located-mass lower
+bound `p_loc - Sigma0` is the bottleneck. A located-mass obstruction proves
+`P = P[N=1] < 1/10` for every `k >= 414`, so the majority route cannot
+extend there. The exact cyclic trace that would decide `P` and `B_r` is
+reduced to `P_d = trace(M_d^L)/L` over the 208 Aho-Corasick nodes times the
+offset classes, and is not evaluated. The universal vote bound on `RES'`
+stays **OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
