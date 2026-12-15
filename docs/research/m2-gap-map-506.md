@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q8-506.md](lean-506-guard-q8-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: no `CleanRAMMachine.Code` program with a `Runs` derivation computing the guard is in the repository, so the `O(nL)` runtime is not yet operationally refined.>>
-AUDIT: [lean-506-guard-q8-review-506.md](lean-506-guard-q8-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation only; applied on this review branch). `psiOK` is proved to decide the concrete `PsiUc` of `PsiUc_accept_rotate_le_noS`; `guardCost_le` is a proved arithmetic envelope of a model-level accounting with no `Runs` refinement, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q9-506.md](lean-506-guard-q9-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: the letter pass and `(U')` stage now have a `CleanRAMMachine.Code` program with a `Runs` derivation and cost `<= 256 * (n * L) + 64` under the gate (`AssemblyP1/Noisy5BLGuardRAM`), but the remaining stages (gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)`, `(S)`) have no such refinement, so the whole-guard `O(nL)` runtime is not yet operationally refined.>>
+AUDIT: [lean-506-guard-q9-review-506.md](lean-506-guard-q9-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (documentation only, applied on this review branch; Lean module and root rebuilt after the repair). The letter pass and `(U')` stages are genuinely refined operationally; the remaining guard stages are not, so E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
