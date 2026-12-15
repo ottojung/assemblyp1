@@ -1171,6 +1171,27 @@ overclaiming. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (ARC-FAIL exact at every `L >= 400`; ARC-UNB correct; the merged review's "unbordered `g`" remark is corrected to anchored-unbordered `g_P`, R-ARC-2); item 2 **PASS** (OBS-EXT refutes `(SOUND_MARK)` as specified for every `C0, K`); item 3 **PASS with repair** (R-ARC-1: the completeness marker exponent `43u` is false, the correct bound `2.45u` still gives the allocation); item 4 **PASS**; item 5 **PASS**; `O3` stays **OPEN**>>
 
+**Progress, refutation and repair (2026-12-15, O3-border packet).** The note
+[x10-o3-border-506.md](x10-o3-border-506.md) (branch
+`research/506-s50-o3border-20261215`; exact verifier
+[verify_506_x10_o3_border.py](verify_506_x10_o3_border.py), 11,466 checks;
+unaudited) addresses the bordered-candidate and `B = L` remainders. For
+bordered anchored candidates it proves a deterministic width lemma ((a) +
+width-`L` support frequencies force rotation under the operative all-words
+fibre convention, Sec. 2.1 of the note), an exact obstruction under the
+primitive-only convention (`m = L+1` pair with identical read laws, so no
+read statistic can be complete-and-sound there, Sec. 2.2), and lag-`L-1`
+separation of the `m = L` ARC-FAIL family (Sec. 2.3); the general all-words
+lag lemma and an `O(nL)` polynomial-scale implementation of the width
+hypothesis remain open (Sec. 2.4). For the `B = L` sector it refutes
+`VERIFY_ext*` as stated for every `C0, K` (explicit length-`L` pair
+`B A^{L-4} C^3` vs `A^{L-3} C^3` with pattern `CCC`, wrong acceptance
+`>= 997/1000` at `n = K L^2 u`, Sec. 3.1) and proves the repaired-gate
+variant `VERIFY_ext**` (gate `10^8 L^3 u`) `(P-complete)` on `H_mark*` and
+`(P-sound)` at `C0 = 10^12` for all `B >= L` including `B = L`, on the
+anchored-unbordered feasible-span part (Sec. 3.2). Infeasible spans remain
+open (Sec. 4). **No leaf changes status; O3 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
