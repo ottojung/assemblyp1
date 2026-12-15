@@ -124,7 +124,7 @@ is computed (verifier [E]); this note does not re-derive it.
 **Notation.** For `S in SING`, `c*` is the least letter of multiplicity `1`,
 at position `p`; `W_j = S[p-j .. p-j+15]` (`j = 0..15`, cyclic); for a shift
 `d in Z_L`, `W_j^(d) = S[p-j-d .. p-j-d+15]`; `q16 = (19/20)^16 =
-288441413567621167681/655360000000000000000 = 0.440215...`. A read `Y` starts
+288441413567621167681/655360000000000000000 = 0.440126...`. A read `Y` starts
 at `x` and `i0 = p - x` is its true alignment. A hit of `Y` is a pair `(j,t)`
 with `Y[t..t+15] = W_j`; it is at shift `d = i0 - (t+j)`, and `Y` is *located
 at `d`* if it has a hit and every hit has the same `t+j`, equal to `i0 - d`.
@@ -310,10 +310,13 @@ number of occurrences of `c` in `w` and `Q` their positions. Write
 Hence for `m >= 2` (where `m-1 >= 1`),
 
 ```
-mean_S(w) <= B_m(L) := (m+1) q^{17-m} p^{m-1} + (L-m) q^{16-m} p^m,
+mean_S(w) <= m q^{17-m} p^{m-1} + (L-16) q^{16-m} p^m
+           <= B_m(L) := (m+1) q^{17-m} p^{m-1} + (L-m) q^{16-m} p^m,
 ```
 
-the displayed sum in the pre-repair note. `B_m(L)` grows linearly in `L`
+the displayed sum in the pre-repair note (the second inequality is
+`q >= (16-m) p`; the sharper first bound would only improve the exponents
+below, and the table is kept as displayed). `B_m(L)` grows linearly in `L`
 (e.g. `B_2(L) > 1/4` for `L >= 1677`), so it is **not** used beyond
 `3/16`: condition `(S3)` gives `mean_S(w) <= 3/16` for every competing
 `w`, hence with

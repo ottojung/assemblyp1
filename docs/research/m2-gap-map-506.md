@@ -1436,6 +1436,26 @@ step. `S451` membership is rechecked under the unchanged definition.
 The `R > 1/4` part of `U \ E_16`, the `U \ SING` parts, `B > L` and full
 slice `(P-sound)` remain open, so **O4 stays OPEN**.
 
+**Independent re-audit of the repair (2026-12-15, shiftmassreaudit packet).**
+[x10-shiftmass-reaudit-review-506.md](x10-shiftmass-reaudit-review-506.md)
+(exact verifier `verify_506_x10_shiftmass_reaudit.py`, written from the
+definitions and sharing no code with the author's verifiers) independently
+re-audits the Theorem S repair. Lemma 4.2a is re-derived and survives
+exhaustive DNA and binary toys; Lemma 4.2b's `h_min(m)` table is reproduced
+from chain-length subset sums and checked on all binary 16-mers (every class
+`m = 1..16` is covered and attained); the per-class Bernstein exponent,
+`B_eff`, the `L1(m)` table and all 5219 finite-range instances
+`400 <= L < L1(m)` are recomputed exactly with rational log bounds, and the
+cap/finite split covers every `L >= 400`, `u >= 3`; Lemma 2.4/`E4'`/`E5'` are
+unconditional and nothing downstream uses the old conditional form; every
+audit repair is answered and `S451` is rechecked in `H_SM` outside `H^(16)`.
+Two minor repairs are applied (the `q16` decimal `0.440215` -> `0.440126`,
+and the missing `B_m` comparison step). The `R > 1/4` part of `U \ E_16`, the
+`U \ SING` parts, `B > L` and full slice `(P-sound)` remain open, so **O4
+stays OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
