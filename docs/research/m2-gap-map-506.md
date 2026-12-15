@@ -1987,7 +1987,7 @@ good-shift count, not an import) and R-O5M-2 (upper bounds displayed rounded
 up) are applied. No leaf is upgraded and the universal vote bound stays
 open.
 
-**Progress, not a closure (2026-12-15, O5 anchor packet; unaudited).**
+**Progress, not a closure (2026-12-15, O5 anchor packet; audited below).**
 [x10-o5-anchor-506.md](x10-o5-anchor-506.md) decides the
 `A^{L-2}CG` family at slice `B = L`, `L >= 400`: it lies in
 `SING \ H^(16)` with `R > 1/4`, its hit origins are characterised
@@ -2005,6 +2005,27 @@ stays **OPEN**.
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5M-1--R-O5M-2 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5V-1--R-O5V-3 (applied on this review branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
+
+**Independent audit (2026-12-15, O5 anchor audit).**
+[x10-o5-anchor-review-506.md](x10-o5-anchor-review-506.md) (independent exact
+verifier `verify_506_x10_o5_anchor_audit.py`, 102 checks, written from the
+definitions and sharing no code with the packet's verifier) audits the
+anchor paragraph above: all five items PASS and no repair is needed. Every
+value reproduces exactly: the tail DP gives `F(291) = 0.333821... > 1/3 >=
+F(292) = 0.331769...`, `F(368) = 0.203807... < 0.20381`;
+`p_loc = (19/20)^16 (7/4) = 2019089894973348173767/2621440000000000000000`
+by two independent routes, `F(368)(1-p_loc) = 0.046830... < 0.04684`,
+`368 lambda = 2.841519... > 2.84` and `320 lambda = 2.470886... > 2.47`;
+`R(A^{398}CG) = 24792334186858730067289/6635520000000000000000` at
+`L = 400`, and the `368` resp. `320` good centres are exact. The hit-origin
+characterisation is re-enumerated exhaustively at small `(L,k)` and on
+`L = 400` instances, and the singleton-counter independence is re-checked in
+`Z`-coordinates on a scaled exhaustive toy. `TAIL(292)` implies
+`P <= F(292) <= 1/3`, so the gate gives `(P-sound)` there by abstention,
+covering every counter. The universal vote bound stays **OPEN**; nothing is
+upgraded.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**; every packet item passes, and the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
