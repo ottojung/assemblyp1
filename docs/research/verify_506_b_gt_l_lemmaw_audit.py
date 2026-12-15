@@ -309,10 +309,7 @@ def block_D():
     ck(fac[("A", "C", "A")] == Fraction(1, 216000), "D factor ACA")
     ck(fac[("C", "A", "C")] == Fraction(6859, 8000), "D factor CAC")
     ck(fac[("C", "A", "C")] != Fraction(6859, 216000),
-       "D note's displayed CAC factor is not the exact factor")
-    note("b-gt-l-lemmaw-506.md §3.1 displays the (C,A,C) channel factor as "
-         "6859/216000; the exact factor is (19/20)^3 = 6859/8000 (the displayed "
-         "q_g formula itself is correct).")
+       "D 6859/216000 is not the CAC factor")
     prev = None
     for L in range(10, 121):
         h = L + 6
@@ -489,13 +486,10 @@ def block_G():
         else:
             break
     ck(lb_last == 692, f"G lower-bound threshold is 692 (got {lb_last})")
-    note(f"2-sigma threshold conventions: width9's simplified condition "
+    note(f"2-sigma thresholds at C=2e15: width9's simplified condition "
          f"V^L <= n h/(24m^2) holds iff L <= 695; the exact-variance condition "
-         f"Var_S(T_A^L) <= n/(4m^2) holds iff L <= 670 (fails from 671); the "
-         f"lower-bound condition 6V^L/h - 36/h^2 <= n/(4m^2) holds iff "
-         f"L <= 692. The note's '695 -> 671' compares a last-holding to a "
-         f"first-failing index; the correct comparison is 695 -> 670 "
-         f"(last holding) or 696 -> 671 (first failing).")
+         f"Var_S(T_A^L) <= n/(4m^2) holds iff L <= 670; the lower-bound "
+         f"condition 6V^L/h - 36/h^2 <= n/(4m^2) holds iff L <= 692.")
 
 
 # ---------------------------------------------------------------- block H
