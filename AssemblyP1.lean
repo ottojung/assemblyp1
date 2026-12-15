@@ -28,6 +28,7 @@ import AssemblyP1.Noisy5BLGuardQ2
 import AssemblyP1.Noisy5BLGuardQ3
 import AssemblyP1.Noisy5BLGuardQ4
 import AssemblyP1.Noisy5BLGuardQ5
+import AssemblyP1.Noisy5BLGuardQ6
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -1909,3 +1910,14 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardQ5.Qconj_tail
 #print axioms AssemblyP1.Noisy5BLGuardQ5.Qconj_accept
 #print axioms AssemblyP1.Noisy5BLGuardQ5.PsiUc_accept_large_rotate_noQ
+#print axioms AssemblyP1.Noisy5BLGuardQ6.binom_tail_le_four
+#print axioms AssemblyP1.Noisy5BLGuardQ6.Qconj_tail_four
+#print axioms AssemblyP1.Noisy5BLGuardQ6.Qconj_accept_four
+#print axioms AssemblyP1.Noisy5BLGuardQ6.otherConj_accept_large_four
+#print axioms AssemblyP1.Noisy5BLGuardQ6.PsiUc_accept_large_rotate_noQ_le
+#print axioms AssemblyP1.Noisy5BLGuardQ6.small_threshold_le
+#print axioms AssemblyP1.Noisy5BLGuardQ6.otherConj_accept_small
+#print axioms AssemblyP1.Noisy5BLGuardQ6.PsiUc_accept_small_rotate
+#print axioms AssemblyP1.Noisy5BLGuardQ6.PsiUc_accept_small_rotate_le
+#print axioms AssemblyP1.Noisy5BLGuardQ6.PsiUc_accept_rotate_le
+#print axioms AssemblyP1.Noisy5BLGuardQ6.otherConj_congr_of_large
