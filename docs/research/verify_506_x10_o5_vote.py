@@ -10,8 +10,10 @@ scaling.  The checks support:
   [A] the exact shift profile r_d of A^(L-1)C at L = 400 (r_16, R) and of
       A^(L-2)CG, the bad sets bad(0), bad(16), bad(1), and the comparisons
       that refute the displayed condition sum_{d in bad(r)} r_d <= 1/20;
-  [B] the Hamming bound B_r <= D(r)/60: exact D(r) values and the
-      arithmetic of the corrected sufficient condition;
+  [B] the letter-multiplicity bound B_r <= (L - mult(S[p+r]))/60:
+      exact bad-set sizes and the arithmetic of the corrected
+      sufficient condition (the earlier Hamming-distance version is not
+      a valid set-size identity);
   [C] the singleton-origin lemma P_d <= min(r_d, K(S[p-d], c*)) on a
       quaternary toy (L = 5, k = 2) by full enumeration of the literal read
       law; the rigorous vote inequalities Q_a - P/20 <= P[vote = a] <=
