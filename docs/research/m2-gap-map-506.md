@@ -609,6 +609,30 @@ the sparse coarse stage stays **OPEN**. Scheduling unchanged: tag 0, no
 new selector call, `Q <= 1021`, `C = 2^4149`. O1 as stated stays
 **OPEN**.
 
+**Progress, not a closure (2026-12-15, x7-sparse packet).**
+The note [x7-sparse-506.md](x7-sparse-506.md) (not yet independently
+audited; exact verifier
+[verify_506_x7_sparse.py](verify_506_x7_sparse.py), 16093 checks)
+strengthens the part-(iv) obstruction of the x7-balance entry above.
+For the class `S` of coarse stages implementing the monotone interface
+by exact per-candidate full-scan inversion — with **arbitrary**
+candidate generation (any list, even `C = A`, generation cost free) —
+it proves (Theorem 2.1 there) cost `>= s n1 L` with probability
+`>= 127/128 >= 99/100` at `u = 7` on the explicit family
+`S_L = B B G^{L-1}` (`B` binary de Bruijn of order `l'`, `p = 2^{l'}`,
+`s = p + 2L - 2 >= K/3`): ratio to `nL` at least `K/9`, exponential in
+`L`, against the linear `(2L-1)/3` of Proposition 5.1 (which fixed
+`C = Cobs`). The family is in `C_506 cap R3` with `not-(D)` (forced-walk
+singleton fibre; part-(iv) range nonempty at the `C'` scale for all
+`L >= 400`). Pruning to `O(1)` candidates before inversion is
+impossible inside `S`. Subset-truncation shared evaluators are
+obstructed in-window (error `> tol` for `k <= L/16`); level-`l` sketch
+support identification is proved inside `O(nL)` (completion open).
+Shared-structure exact evaluation in amortized `o(n1L)` per candidate
+is outside `S` and **not** obstructed; part (iv) in general stays
+**OPEN**. No selector change (`C = 2^4149` unchanged). O1 as stated
+stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
