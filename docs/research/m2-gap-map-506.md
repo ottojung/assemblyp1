@@ -1112,7 +1112,8 @@ lag of `Lambda(g*)` (steps 2--4 cannot prove `(P-sound)` there; ordered
 triples at `(1,5)` separate the pair finitely); an all-lag-symmetric word
 whose reversal is a distinct class (pair statistics at every lag cannot
 separate it from its reversal); single-lag-100 equality for `S_U`/`S_U'`
-separated only at candidate lag 400. No decoder for `U cap (H^(16))^c` is
+separated at candidate lag 400 (also at 500, 1500, 1600; audit repair R-O9).
+No decoder for `U cap (H^(16))^c` is
 proved (the statistic is a verifier, not an estimator), and the full
 `(P-sound)` clause stays open, so **O4 stays OPEN**.
 

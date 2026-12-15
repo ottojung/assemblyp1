@@ -43,8 +43,11 @@ as in [composition3-promise-506.md](composition3-promise-506.md) §§1, 1.2, 3.2
 `C_506(L) = H_10(L)` is the set of primitive length-`L` words ([I-SPEC],
 Section 1), and a read is a full noisy rotation, `q_S` its law (Lemma 2.1).
 `[S]` is the rotation class; the target is rotation-only, while the read law
-is reversal-symmetric (Lemma 2.3), so `[rev S] != [S]` is a distinct rival
-whenever the reversal is not a rotation.
+satisfies `q_{rev S}(y) = q_S(rev y)` and the ordered-pair mean law is
+reversal-transpose (Lemma 2.3), so `[rev S] != [S]` is a distinct rival
+whenever the reversal is not a rotation (repair R-O8: the read law itself is
+not reversal-invariant; `q_{ACG} != q_{CGA}` as distributions on oriented
+reads).
 
 **Derived lag set.** For a candidate word `g` of length `L` let `SingPos(g)`
 be the positions `x` with `m_{g_x}(g) = 1` (at most four such positions, one
@@ -53,13 +56,17 @@ per letter), and
 ```
 Lambda(g) = {1}
   u { (y-x) mod L : x, y in SingPos(g), x != y }
-  u { d(x,b), -d(x,b) : x in SingPos(g), b present in g, b != g_x },
+  u { d(x,b), -e(x,b) : x in SingPos(g), b present in g, b != g_x },
 ```
 
-where `d(x,b)` is the smallest `d >= 1` with `g_{x+d} = b` (cyclically).
-`Lambda(g)` depends only on `[g]`, is negation-closed in the sense
-`Lambda(rev g) = {L-p : p in Lambda(g)}` (Lemma 2.3), and
-`|Lambda(g)| <= 1 + 12 + 24 = 37`. For lag `p` and letters `a, c` let
+where `d(x,b)` is the smallest `d >= 1` with `g_{x+d} = b` and `e(x,b)` is the
+smallest `e >= 1` with `g_{x-e} = b` (cyclically), so the two are the forward
+lags of the nearest occurrence of `b` after and before `x` (repair R-O1: the
+previously printed `{ d(x,b), -d(x,b) }` omitted the backward direction and is
+not what the companion verifier computes; the recorded `Lambda` values in
+Section 8 are the repaired set). `Lambda(g)` depends only on `[g]`, and for
+`S in SING` it is reversal-antisymmetric: `Lambda(rev g) = {L-p : p in
+Lambda(g)}` (Lemma 2.3), and `|Lambda(g)| <= 1 + 12 + 24 = 37`. For lag `p` and letters `a, c` let
 `F_p(a,c) = (1/(nL)) #{(read, i) : y_i = a, y_{i+p} = c}` (cyclic `i`), an
 orientation-sensitive statistic: `F_p` of reversed reads is the transpose
 matrix, unlike every break rate.
@@ -111,13 +118,20 @@ the `L = 441` witness at lag 1 (`Gamma = 8`), each with `[S] != [rev S]`
 except with probability at most `2^-(u+2)`; (b) if `Gamma(S) >= 1` the
 reversal rival `[rev S]` is rejected except with probability at most
 `2^-(u+2)` (Theorem REV). Together with the imported slice `(P-sound)` of
-`ANCHOR` on `H^(16)` truths ([I-ANCHOR-S], absolute but undisplayed constant;
-the wrapper only abstains more, so it cannot increase the wrong-output
-probability there), the `(P-sound)` gap for this branch at the slice is
-exactly the truths in `SING \ H^(16)` (with a wrong candidate that is not a
-reversal rival satisfying the gap condition), plus all of `B > L`. Full
-`(P-sound)` for every truth is **not** proved (Section 6 gives the exact
-obstruction pair for steps 2–4).
+`ANCHOR` on `H^(16)` truths ([I-ANCHOR-S], absolute but undisplayed constant
+`C_0`; the wrapper only abstains more, so at the same read count it cannot
+increase the wrong-output probability there), the `(P-sound)` gap for this
+branch at the slice is the truths in `SING \ H^(16)` (with a wrong candidate
+that is not a reversal rival satisfying the gap condition), plus all of
+`B > L`. The `H^(16)` part is at the read scale `C_0 N*` of that import and is
+not proved at `n = 200 L (u+2)`: the displayed comparison
+`200 L (u+2) <= 2 x 10^10 N*` is only the completeness one against the lower
+yardstick, so unless `C_0 <= 2 x 10^10` is displayed the statement at the
+branch's `n` is method-level (repair R-O3). Full `(P-sound)` for every truth
+is **not** proved (Section 6 gives the exact obstruction pair for steps
+2–4; the audit adds the `SING` witness `AACACGC A^393` at `L = 400` with
+`Gamma = 0` and `[S] != [rev S]`, so even the reversal sub-case of the
+residual `SING \ H^(16)` is nonempty).
 
 ## 1. Imports
 
@@ -126,7 +140,7 @@ obstruction pair for steps 2–4).
 | (I-PV) | Definition P, Definition V, `C_506`, `H_10`, `N*` | [composition3-promise-506.md](composition3-promise-506.md) §§1, 1.2, 3.2 + audit | imported audited |
 | (I-SPEC) | at `h = L`, `C_506(L) = H_10(L)` = primitive words | composition3 §1.1 | imported audited |
 | (I-YARD) | `10^-8 L(t+ln L) <= N*(L,L,delta)`, `t = log2(1/delta)` | composition3 X5(3) | imported audited |
-| (I-ANCHOR-C) | `ANCHOR` `(P-complete)` on `H_SING16`, `L >= 17`, `N_q = 4L(u+2) <= 6x10^8 N*`, `O(nL)`, error `<= 2^-u` | [x10-anchor-506.md](x10-anchor-506.md) Theorem A + [audit](x10-anchor-audit-506.md) | imported audited |
+| (I-ANCHOR-C) | `ANCHOR` `(P-complete)` on `H_SING16`, `L >= 400` (the audited range; the source note states `L >= 17`, its audit certifies `L >= 400`), `N_q = 4L(u+2) <= 6x10^8 N*`, `O(nL)`, error `<= 2^-u` | [x10-anchor-506.md](x10-anchor-506.md) Theorem A + [audit](x10-anchor-audit-506.md) | imported audited |
 | (I-ANCHOR-S) | `ANCHOR` slice `(P-sound)` on `H^(16)`, absolute undisplayed `C_0` | [x10-anchor-506.md](x10-anchor-506.md) Theorem A' | imported audited (constant not displayed) |
 | (I-BIG) | `L = 435` and `L = 441` words in `U ∩ H_SING16 ∩ E_16^c` outside `A_dag` | [x10-big-e16-506.md](x10-big-e16-506.md) Theorem 2 + [audit](x10-big-e16-audit-506.md) PASS | imported audited |
 | (I-PU) | `S_U`, `S_U'` distinct classes in `U \ E_16`, equal `D_16` | [x10-pu-remainder-506.md](x10-pu-remainder-506.md) Theorem B + audit | imported audited |
@@ -180,16 +194,23 @@ changes `mu_p` by `(196/225)(k/L) = 3k * tau_L` (verifier block [A]).
 N_p(rev S)(a,c) = N_p(S)(c,a),   mu_p(rev S)(a,c) = (1/L)[alpha^2 L + alpha beta(m_a+m_c) + beta^2 N_p(S)(c,a)].
 ```
 
-*Hence `Lambda(rev g) = {L-p : p in Lambda(g)}`, and
-`Gamma(rev S) = Gamma(S)`.*
+*If moreover `S in SING`, then `Lambda(rev g) = {L-p : p in Lambda(g)}`, and
+`Gamma(rev S) = Gamma(S)`.* (Without `SING`, `Lambda = {1}` can fail the
+negation identity: `AAA` at `L = 3` has `Lambda = {1}` but `-Lambda = {2}`;
+that case is irrelevant to Theorem REV because step 2 rejects both `S` and
+`rev S`. Repair R-O1.)
 
 *Proof.* `N_p(rev S)(a,c) = #{x : S_{-x} = a, S_{-x-p} = c}`; substituting
 `y = -x-p` gives `#{y : S_y = c, S_{y+p} = a} = N_p(S)(c,a)`. Singleton
-positions negate (`x -> -x`), next-letter distances in `rev g` are
+positions negate (`x -> -x`); next-letter distances in `rev g` are
 prev-letter distances in `g` and conversely, and singleton-pair distances
-negate; since `Lambda` contains both directions, the set negates. Asymmetry
-at lag `L-p` has the same absolute value as at lag `p` (reindex
-`x -> x-p`), so `Gamma` is preserved. `[]`
+negate. A forward lag to an occurrence of `b` in `g` becomes, in `rev g`, the
+forward lag to the same occurrence read from the other side, so the set of
+forward lags to the nearest occurrence in each direction negates; if `S` has
+a singleton at `x`, the predecessor of `x` is a different letter, so `L-1`
+is in `Lambda` and the base element `1` also negates. Asymmetry at lag `L-p`
+has the same absolute value as at lag `p` (reindex `x -> x-p`), so `Gamma`
+is preserved. `[]`
 
 **Lemma 2.4 (binary scope; proved here).** *If `S` uses only two letters,
 `N_p(S)(a,c) = N_p(S)(c,a)` for every `p` and every pair `(a,c)`.*
@@ -222,13 +243,17 @@ Pr[ |F_p(a,c) - mu_p(S)(a,c)| > tau_L ] <= 2 exp(-tau_L^2 n L / 2),
 *and the union over `p in Lambda(g)` (`<= 37` lags) and 16 letter pairs is at
 most `1184 exp(-tau_L^2 n L / 2)`.*
 
-*Proof.* The total pair count is a function of the `nL` independent read
-coordinates (rotation and channel coins). Changing one coordinate of one
-read changes at most the two lag-`p` pair indicators starting at `i-p` and
-`i`, so each bounded difference is `2` in count units. McDiarmid at deviation
-`t = tau_L n L` gives `2 exp(-2 t^2/(4 nL)) = 2 exp(-tau_L^2 n L/2)`. The
-union factor is `2 * 37 * 16 = 1184` (the leading 2 from McDiarmid).
-`[]`
+*Proof.* Condition on the vector of the `n` read rotations; the `nL`
+channel coordinates are then independent, and the pair count is a function of
+them. Changing one coordinate of one read changes at most the two lag-`p`
+pair indicators starting at `i-p` and `i`, so each bounded difference is `2`
+in count units. McDiarmid at deviation `t = tau_L n L` gives
+`2 exp(-2 t^2/(4 nL)) = 2 exp(-tau_L^2 n L/2)`, uniformly in the rotation
+vector, hence unconditionally. The lag set `Lambda(g)` is data-dependent; the
+bound `1184 exp(-tau_L^2 n L/2)` is uniform over every set of at most `37`
+lags, so conditioning on the value of `g` (a function of the reads) gives the
+same bound for the random set. The union factor is `2 * 37 * 16 = 1184` (the
+leading 2 from McDiarmid). `[]`
 
 **Lemma 4.2 (counts; imported [I-PE16]).** *For every letter `b`,
 `Pr[|C_b/n - mhat_b(S)| > 1/4] <= 2 exp(-3n/(32L))`; union over four letters
@@ -255,11 +280,14 @@ event (some `b` has `m_b(S) = 1`, and its centre `(14/15 + L/60)` equals
 passes on the pairs event (`mu_p(g) = mu_p(S)` by Lemma 2.2). Failure is at
 most `3 * 2^-(u+2) < 2^-u`. Work by Section 3. `[]`
 
-*Proof of Theorem REV.* Let `g = [rev S]`. By Lemma 2.3,
-`mu_p(g)(a,c) - mu_p(S)(a,c) = (beta^2/L)(N_p(S)(c,a) - N_p(S)(a,c))`; at the
-witnessing lag `p in Lambda(g)` (which exists when `Gamma(S) >= 1`, by the
-negation-closure of Lemma 2.3) the centre gap is at least
-`(196/225)(1/L) = 3 tau_L`. On the pairs event
+*Proof of Theorem REV.* If `S notin SING` then `rev S notin SING`, and step 2
+rejects `g = [rev S]` on the counts event, whose failure probability is at
+most `2^-(u+2)` (Lemma 4.2 budget). Let `S in SING`. Let `g = [rev S]`. By
+Lemma 2.3, `mu_p(g)(a,c) - mu_p(S)(a,c) = (beta^2/L)(N_p(S)(c,a) - N_p(S)(a,c))`.
+At the witnessing lag `p0 in Lambda(S)` of `Gamma(S) >= 1`, the lag
+`p = L-p0` lies in `Lambda(rev S) = Lambda(g)` by Lemma 2.3, and the
+asymmetry at `p` equals that at `p0` (reindexing), so the centre gap is at
+least `(196/225)(1/L) = 3 tau_L`. On the pairs event
 `|F_p - mu_p(S)| <= tau_L` for all `p in Lambda(g)`, step 4 rejects `g`
 because `|F_p - mu_p(g)| >= 3 tau_L - tau_L = 2 tau_L > tau_L`. The pairs
 event fails with probability at most `2^-(u+2)` (Lemma 4.1 budget). `[]`
@@ -289,10 +317,12 @@ g* = GAAAAAATAAAAGAAAAGAAAAAGAAAAAAAAA
 satisfy: `S* in SING \ H^(16)` (31 distinct cyclic 16-windows), and
 `Lambda(g*) = [1, 5, 26, 32]` with `N_p(S*)(a,c) = N_p(g*)(a,c)` at every
 `p in Lambda(g*)` — hence identical centres `mu_p` (verifier block [J], exact
-integers). On truth `S*` the verifier therefore accepts the wrong candidate
-`g*` whenever it accepts it under truth `g*` (probability
-`>= 1 - 2^-(u+2) - 2^-(u+2)` by the completeness events): **no proof using
-only steps 2–4 can reject `g*` under `S*`**. Soundness on `SING \ H^(16)`
+integers). On truth `S*` the verifier therefore accepts the wrong candidate `g*` with
+probability `>= 1 - 2^-(u+2) - 2^-(u+2)`: the counts and the centres at
+`Lambda(g*)` are identical under the two truths, so the same concentration
+bounds apply under `S*` as under `g*` (repair R-O5: the original "whenever it
+accepts it under truth `g*`" is not a valid coupling; the probability bound is
+what is used): **no proof using only steps 2–4 can reject `g*` under `S*`**. Soundness on `SING \ H^(16)`
 must come from elsewhere (estimator analysis off its home class, or a
 stronger statistic: ordered triples at lags `(1,5)` already separate this
 pair, verified finite in block [J] — a labelled remark for a next packet, not
@@ -305,11 +335,16 @@ letters `a, c` (block [G]); steps 3–4 (counts and pairs at any lag set) have
 identical centres for `CW` and `rev CW`. An exhaustive census over
 `{A,C,G}` words of length `8..10` finds 288 such primitive words using all
 three letters (evidence, block [G]). `CW notin SING`, so step 2 does reject
-it — the obstruction is scoped to pair/count checks, and shows no pair-only
-verifier can be reversal-complete on all of `SING` either without an extra
-argument (whether a `SING` all-lag-symmetric word with distinct reversal
-exists is open; a seeded search over 264921 marker words found none, finite
-evidence only).
+it — the obstruction is scoped to pair/count checks. For `SING` the all-lag
+version cannot happen: if `b` is the singleton at `x`, symmetry at lag `p`
+for the pair `(b, S_{x+p})` forces `S_{x+p} = S_{x-p}`, so `S` is invariant
+under the reflection about `x` and `[S] = [rev S]` (repair R-O2; this replaces
+an unrecorded seeded-search remark). The `Lambda`-restricted version does
+happen: the audit verifier records the `L = 400` witness `S = AACACGC A^393`,
+primitive and `SING` with `[S] != [rev S]` but `Gamma(S) = 0` on
+`Lambda(S) = {1,2,398,399}` (block [K] of
+[verify_506_x10_orient_audit.py](verify_506_x10_orient_audit.py)), so
+Theorem REV's hypothesis is genuinely needed.
 
 **Single-lag insufficiency, multi-lag sufficiency on the named pair.**
 `S_U` and `S_U'` (markers `T,C,G` at `0,100,300` resp. `0,100,500`, `L = 2000`,
