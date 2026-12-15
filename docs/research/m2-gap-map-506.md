@@ -643,6 +643,34 @@ inspect at least `345` reads as full `L`-mers (Proposition 4.2). This is a
 statement about a stated interface class, not a lower bound for general
 `O(nL)` algorithms; `O2` stays **OPEN**.
 
+**Progress (session 50, 2026-12-15, `research/506-s50-r2full-20261215`).**
+[r2-full-506.md](r2-full-506.md) follows the sub-read obstruction with the
+full-read question and constructs no certificate; `O2` stays **OPEN**. It
+proves a necessary condition for every branch, full-read or not: if a
+branch is complete on a truth `g` and sound against another truth `S` at
+`n` reads, then `TV(q_S^n, q_g^n) >= 1 - 2^{1-u}`, hence
+`n D_B(q_S,q_g) >= (u-1) ln 2` (Theorem 3.1). At the explicit pair of
+[r2-mass-506.md](r2-mass-506.md) Theorem 4.2 (`S, T in R2_open` at
+`L = 400`, `TV = 49/22500`) this gives `n >= 636` at `u = 3`, `954` at
+`u = 4`, `1272` at `u = 5` (Corollary 3.2), improving the `345/402/431` of
+the `m`-full-read frontier of [r2-open-506.md](r2-open-506.md). The pair's
+structure is computed exactly: its two `L`-spectra agree on `1197` windows,
+the six differing windows are `(letter) v (letter)`, the signed difference
+is `(1/h) R (x) P_v` with `rank R = 2` and `max |R| = 196/225`. For the
+exact-window multiplicity kind (reads hashed once as full `L`-mers and
+compared with the candidate's window multiset) the per-read `KL` between
+`S` and `T` is bracketed in `(7.30, 7.31) x 10^-12`, so the kind needs at
+least `3.79 x 10^11` reads where the optimal test needs at most
+`5.85 x 10^5`; at `L = 1000` the bracketed `KL` is `1.2587 x 10^-25`, so
+`max(c_q,C_0) >= 2.26 x 10^7` against `(Upoly)`, and the ratio grows like
+`(20/19)^L`. A refutation at the promise scale is shown to be exactly a
+statement about an upper bound on `N*` at `B > L`; with the audited
+`(Upoly)` `N* <= 4B^4(B+u)` the exact-window kind is not refuted at
+`L = 400` (`3.8 x 10^-5` of the needed constant), and for histogram-ball
+kinds the exact obstruction is the total variation itself. This is a
+statement about stated interface kinds, not a lower bound for general
+`O(nL)` algorithms.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
