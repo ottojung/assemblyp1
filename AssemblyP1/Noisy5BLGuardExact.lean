@@ -606,6 +606,316 @@ theorem qConjOK_iff {L n : ℕ} (hn : 0 < n) (u : ℕ) (r : Fin n → DNARead L)
     exact groupOK_iff hn u r j
   rw [hfilter]
 
+/-! ## 9. Stage 1: primitivity of the candidate (trial division) -/
+
+/-- `g` is `H`-periodic: every letter equals the letter at its residue mod `H`. -/
+abbrev repAt {L : ℕ} (g : DNARead L) (H : ℕ) : Prop :=
+  ∀ i : Fin L, g i = g ⟨i.val % H, lt_of_le_of_lt (Nat.mod_le i.val H) i.isLt⟩
+
+/-- Boolean `H`-periodicity check over the `L` positions. -/
+def repAtB {L : ℕ} (g : DNARead L) (H : ℕ) : Bool :=
+  (List.finRange L).all fun i =>
+    decide (g i = g ⟨i.val % H, lt_of_le_of_lt (Nat.mod_le i.val H) i.isLt⟩)
+
+theorem repAtB_iff {L : ℕ} (g : DNARead L) (H : ℕ) :
+    repAtB g H = true ↔ repAt g H := by
+  simp [repAtB, repAt]
+
+/-- Exact trial-division primitivity test: no proper period `H < L` dividing `L`. -/
+def primOK {L : ℕ} (g : DNARead L) : Bool :=
+  (List.range (L + 1)).all fun H =>
+    !(decide (L % H = 0) && decide (H < L) && repAtB g H)
+
+theorem primOK_iff {L : ℕ} (g : DNARead L) :
+    primOK g = true ↔ PopulationReduction.IsPrimitive g := by
+  have h1 : primOK g = true ↔
+      ∀ H : ℕ, H ≤ L → ¬ (L % H = 0 ∧ H < L ∧ repAt g H) := by
+    unfold primOK
+    rw [List.all_eq_true]
+    constructor
+    · intro h H hHL hcon
+      obtain ⟨hd, hl, hr⟩ := hcon
+      have hrB : repAtB g H = true := (repAtB_iff g H).mpr hr
+      have hh := h H (List.mem_range.mpr (by omega))
+      simp [hd, hl, hrB] at hh
+    · intro h H hHmem
+      have hHL : H ≤ L := by
+        have := List.mem_range.mp hHmem
+        omega
+      by_cases hd : L % H = 0
+      · by_cases hl : H < L
+        · by_cases hrB : repAtB g H = true
+          · exact absurd ⟨hd, hl, (repAtB_iff g H).mp hrB⟩ (h H hHL)
+          · simp [hd, hl, hrB]
+        · simp [hd, hl]
+      · simp [hd]
+  rw [h1]
+  constructor
+  · intro hprim hrep
+    obtain ⟨H, hH0, U, q, hq, hlen, hrepU⟩ := hrep
+    have hHlt : H < L := by
+      have h1 : H < H * q := by
+        have hqq : H * q = H + H * (q - 1) := by
+          cases q with
+          | zero => omega
+          | succ q' => simp [Nat.mul_succ]; ring
+        rw [hqq]
+        have hpos : 0 < H * (q - 1) := Nat.mul_pos hH0 (by omega)
+        omega
+      omega
+    have hdiv : L % H = 0 := by
+      rw [← hlen, Nat.mul_mod_right]
+    have hrepAt : repAt g H := by
+      intro i
+      have e1 := hrepU i
+      have e2 := hrepU ⟨i.val % H, lt_of_le_of_lt (Nat.mod_le i.val H) i.isLt⟩
+      rw [e1, e2]
+      congr 1
+      apply Fin.ext
+      simp
+    exact hprim H (le_of_lt hHlt) ⟨hdiv, hHlt, hrepAt⟩
+  · intro hprim H hHL hcon
+    obtain ⟨hdiv, hHlt, hisrep⟩ := hcon
+    have hH1 : 1 ≤ H := Nat.pos_of_ne_zero (fun h0 => by
+      subst h0
+      simp at hdiv
+      omega)
+    have hL0 : 0 < L := by omega
+    have hdvd : H ∣ L := Nat.dvd_of_mod_eq_zero hdiv
+    have hqq : H * (L / H) = L := Nat.mul_div_cancel' hdvd
+    have hq1 : 1 < L / H := by
+      by_contra hc
+      have hc : L / H ≤ 1 := Nat.le_of_not_gt hc
+      have hle : L ≤ H := by
+        calc L = H * (L / H) := hqq.symm
+          _ ≤ H * 1 := Nat.mul_le_mul_left H hc
+          _ = H := by ring
+      omega
+    apply hprim
+    exact ⟨H, by omega, fun k => g ⟨k.val, lt_of_lt_of_le k.isLt (le_of_lt hHlt)⟩,
+      L / H, hq1, hqq, fun i => hisrep i⟩
+
+/-! ## 10. Stage `(S)`: the concrete small-`L` test `Psi_{L-1}` -/
+
+/-- The integer numerator of `Zsmall`: `Zsmall = zInt / 56^(L-1)`. -/
+def zInt {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2) : ℤ :=
+  ∏ j : Fin (L - 1), mInt (w j) (Y (linPos hL x j))
+
+theorem zInt_eq {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2) :
+    Zsmall w Y hL x = (zInt w Y hL x : ℝ) / (56 : ℝ) ^ (L - 1) := by
+  unfold Zsmall zInt
+  simp_rw [mInt_val]
+  rw [Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+  push_cast
+  rfl
+
+/-- The integer numerator of `Tsmall`: `Tsmall = tInt / (2 * 56^(L-1))`. -/
+def tInt {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) : ℤ :=
+  zInt w Y hL 0 + zInt w Y hL 1
+
+theorem Tsmall_eq {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) :
+    Tsmall w Y hL = (tInt w Y hL : ℝ) / (2 * (56 : ℝ) ^ (L - 1)) := by
+  unfold Tsmall tInt
+  rw [zInt_eq, zInt_eq]
+  push_cast
+  ring
+
+/-- Total integer small-`L` score over the reads. -/
+def fhatInt {L n : ℕ} (w : Kmer L) (r : Fin n → DNARead L) (hL : 2 ≤ L) : ℤ :=
+  ∑ i : Fin n, tInt w (r i) hL
+
+theorem fhat_eq {L n : ℕ} (hn : 0 < n) (hL : 2 ≤ L) (w : Kmer L)
+    (r : Fin n → DNARead L) :
+    fhatSmall hL w r = (fhatInt w r hL : ℝ) / ((n : ℝ) * (2 * (56 : ℝ) ^ (L - 1))) := by
+  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
+  have h56 : (56 : ℝ) ^ (L - 1) ≠ 0 := by positivity
+  unfold fhatSmall fhatInt
+  simp_rw [Tsmall_eq]
+  rw [← Finset.sum_div]
+  push_cast
+  field_simp
+
+/-- The exact fractional form of `fhat_w - F_w`. -/
+def diffSmall {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (g : DNARead L)
+    (w : Kmer L) (r : Fin n → DNARead L) : Frac where
+  num := (L : ℤ) * fhatInt w r hL2 -
+    (countSmall hL g w : ℤ) * (n : ℤ) * ((2 * 56 ^ (L - 1) : ℕ) : ℤ)
+  den := L * n * (2 * 56 ^ (L - 1))
+  den_pos := Nat.mul_pos (Nat.mul_pos hL hn)
+    (Nat.mul_pos (by decide) (Nat.pow_pos (by norm_num)))
+
+theorem diffSmall_val {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L)
+    (g : DNARead L) (w : Kmer L) (r : Fin n → DNARead L) :
+    (diffSmall hn hL hL2 g w r).val = fhatSmall hL2 w r - Fsmall hL g w := by
+  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
+  have hLR : (L : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hL)
+  have h56 : ((2 * 56 ^ (L - 1) : ℕ) : ℝ) ≠ 0 := by positivity
+  unfold Frac.val diffSmall
+  rw [fhat_eq hn hL2]
+  unfold Fsmall
+  push_cast
+  field_simp
+
+/-- The exact fractional form of `tau_w^2 = 10^5 (F_w + 1/L) (u + B_w) / n`. -/
+def tauLinSq {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (w : Kmer L) : Frac where
+  num := 10 ^ 5 * ((countSmall hL g w : ℤ) + 1) * ((u : ℤ) + (Bsmall hL g w : ℤ))
+  den := L * n
+  den_pos := Nat.mul_pos hL hn
+
+theorem tauLinSq_val {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (w : Kmer L) :
+    (tauLinSq hn hL u g w).val = tauLin hL u n g w ^ 2 := by
+  have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hn)
+  have hLR : (L : ℝ) ≠ 0 := by exact_mod_cast (Nat.ne_of_gt hL)
+  unfold Frac.val tauLinSq
+  rw [tauLin_sq hL u n g w]
+  unfold Fsmall
+  push_cast
+  field_simp
+  ring
+
+/-- The exact integer decision of one linear small-`L` coordinate. -/
+def smallOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (w : Kmer L) (r : Fin n → DNARead L) : Bool :=
+  (diffSmall hn hL hL2 g w r).absLeSqrt (tauLinSq hn hL u g w)
+
+theorem smallOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (w : Kmer L) (r : Fin n → DNARead L) :
+    smallOK hn hL hL2 u g w r = true ↔
+      |fhatSmall hL2 w r - Fsmall hL g w| ≤ tauLin hL u n g w := by
+  unfold smallOK
+  have ht : 0 ≤ (tauLinSq hn hL u g w).val := by
+    rw [tauLinSq_val hn hL]
+    exact sq_nonneg _
+  rw [Frac.absLeSqrt_iff _ _ ht, diffSmall_val hn hL hL2, tauLinSq_val hn hL,
+    Real.sqrt_sq (tauLin_nonneg hL u n g w)]
+
+/-- The exact fractional form of the `UMsmall` threshold `256 u / (n L)`. -/
+def tauUMsmallSq (L n u : ℕ) (hn : 0 < n) (hL : 0 < L) : Frac where
+  num := 256 * (u : ℤ)
+  den := n * L
+  den_pos := Nat.mul_pos hn hL
+
+theorem tauUMsmallSq_val {L n u : ℕ} (hn : 0 < n) (hL : 0 < L) :
+    (tauUMsmallSq L n u hn hL).val = 256 * (u : ℝ) / ((n : ℝ) * (L : ℝ)) := by
+  unfold Frac.val tauUMsmallSq
+  push_cast
+  ring
+
+/-- The exact integer decision of one `UMsmall` letter coordinate (same
+difference fraction as `(UM)`, different threshold). -/
+def umSmallOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) : Bool :=
+  (umDiff hn hL g r a).absLeSqrt (tauUMsmallSq L n u hn hL)
+
+theorem umSmallOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) :
+    umSmallOK hn hL u g r a = true ↔
+      |Xbar r a / (L : ℝ) - (lam5 * readFreq g a + 1 / 60)| ≤
+        Real.sqrt (256 * (u : ℝ) / ((n : ℝ) * (L : ℝ))) := by
+  unfold umSmallOK
+  have ht : 0 ≤ (tauUMsmallSq L n u hn hL).val := by
+    rw [tauUMsmallSq_val hn hL]
+    positivity
+  rw [Frac.absLeSqrt_iff _ _ ht, umDiff_val hn hL, tauUMsmallSq_val hn hL]
+
+/-- The `UMsmall` conjunct as an exact integer decision. -/
+def umSmallConjOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) : Bool :=
+  decide (∀ a : DNA, umSmallOK hn hL u g r a = true)
+
+theorem umSmallConjOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) :
+    umSmallConjOK hn hL u g r = true ↔ UMsmall u n g r := by
+  unfold umSmallConjOK UMsmall
+  rw [decide_eq_true_eq]
+  exact forall_congr' (fun a => umSmallOK_iff hn hL u g r a)
+
+/-- The linear small-`L` conjunct over the support, as an exact decision. -/
+def smallLinOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) : Bool :=
+  decide (∀ w ∈ suppSmall hL g, smallOK hn hL hL2 u g w r = true)
+
+theorem smallLinOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) :
+    smallLinOK hn hL hL2 u g r = true ↔
+      ∀ w ∈ suppSmall hL g,
+        |fhatSmall hL2 w r - Fsmall hL g w| ≤ tauLin hL u n g w := by
+  unfold smallLinOK
+  rw [decide_eq_true_eq]
+  exact forall_congr' (fun w => forall_congr' (fun _ => smallOK_iff hn hL hL2 u g w r))
+
+/-- The concrete `(S)` conjunct `SconjSmall` as an exact integer decision. -/
+def smallConjOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) : Bool :=
+  gateSmall L u n && umSmallConjOK hn hL u g r && smallLinOK hn hL hL2 u g r
+
+theorem smallConjOK_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) :
+    smallConjOK hn hL hL2 u g r = true ↔ SconjSmall hL hL2 u n g r := by
+  unfold smallConjOK SconjSmall
+  simp only [Bool.and_eq_true]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    exact ⟨h1, (umSmallConjOK_iff hn hL u g r).mp h2,
+      (smallLinOK_iff hn hL hL2 u g r).mp h3⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨⟨h1, (umSmallConjOK_iff hn hL u g r).mpr h2⟩,
+      (smallLinOK_iff hn hL hL2 u g r).mpr h3⟩
+
+/-! ## 11. Assembly: the exact decision of `Psi_U'` -/
+
+/-- The exact integer decision of the whole guard `Psi_U'` with the concrete
+small-`L` test at exponent `u + 34` (the instantiation of
+`PsiUc_accept_rotate_le_noS`).  Stages are short-circuited; the `(S)` stage
+runs only for `L <= 17` and `(UM)`/`(BND)`/`(Q)` only for `18 <= L`. -/
+def psiOK {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) : Bool :=
+  gate L u n && primOK g && vConjOK hn (u + 2) g r &&
+    (if L ≤ 17 then smallConjOK hn hL hL2 (u + 34) g r else true) &&
+    (if 18 ≤ L then umConjOK hn hL u g r && bndConjOK hn hL u g r &&
+      qConjOK hn u r else true) &&
+    uOK r
+
+theorem psiOK_iff {L n : ℕ} (hn : 2 ≤ n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) :
+    psiOK (by omega) hL hL2 u g r = true ↔
+      PsiUc u hL (fun r => SconjSmall hL hL2 (u + 34) n g r) g r = true := by
+  have hn0 : 0 < n := by omega
+  rw [PsiUc_eq_true]
+  unfold psiOK otherConj
+  simp only [Bool.and_eq_true]
+  constructor
+  · rintro ⟨⟨⟨⟨⟨hg, hprim⟩, hv⟩, hs⟩, hbig⟩, hu⟩
+    refine ⟨hg, ?_, ⟨?_, ?_, ?_⟩, (uOK_iff hn r).mp hu⟩
+    · exact (primitiveOk_eq_true_iff g).mpr ((primOK_iff g).mp hprim)
+    · exact (vConjOK_iff hn0 (u + 2) g r).mp hv
+    · intro hL17
+      rw [ite_eq_left hL17] at hs
+      exact (smallConjOK_iff hn0 hL hL2 (u + 34) g r).mp hs
+    · intro h18
+      rw [ite_eq_left h18] at hbig
+      simp only [Bool.and_eq_true] at hbig
+      obtain ⟨⟨hum, hbnd⟩, hq⟩ := hbig
+      exact ⟨(umConjOK_iff hn0 hL u g r).mp hum,
+        (bndConjOK_iff hn0 hL u g r).mp hbnd, (qConjOK_iff hn0 u r).mp hq⟩
+  · rintro ⟨hg, hprim, ⟨hv, hs, hbig⟩, hu⟩
+    refine ⟨⟨⟨⟨⟨hg, ?_⟩, ?_⟩, ?_⟩, ?_⟩, (uOK_iff hn r).mpr hu⟩
+    · exact (primOK_iff g).mpr ((primitiveOk_eq_true_iff g).mp hprim)
+    · exact (vConjOK_iff hn0 (u + 2) g r).mpr hv
+    · by_cases hL17 : L ≤ 17
+      · rw [ite_eq_left hL17]
+        exact (smallConjOK_iff hn0 hL hL2 (u + 34) g r).mpr (hs hL17)
+      · rw [ite_eq_right hL17]
+    · by_cases h18 : 18 ≤ L
+      · rw [ite_eq_left h18]
+        obtain ⟨hum, hbnd, hq⟩ := hbig h18
+        simp only [Bool.and_eq_true]
+        exact ⟨⟨(umConjOK_iff hn0 hL u g r).mpr hum,
+          (bndConjOK_iff hn0 hL u g r).mpr hbnd⟩, (qConjOK_iff hn0 u r).mpr hq⟩
+      · rw [ite_eq_right h18]
+
 end
 
 end AssemblyP1.Noisy5BLGuardExact
