@@ -124,7 +124,7 @@ obstruction of its parent.
       - `X10'` `H_R1` slice `(P-sound)` [PROVED-AUDITED] (E29)
     - `X10'` guard half for `|S| > L` (`Psi_long`) [PROVED-AUDITED] (E20)
     - `X10'` `Psi_U` guard route [REFUTED] (E21)
-    - `Psi_U` accept-side `(Q)` chain [OPEN] (E40)
+    - `Psi_U` accept-side `(Q)` chain [PROVED-UNAUDITED] (E40)
     - `X10'` decoder remainder [OPEN] (E22)
       - `X10'` slice `{k* = 15}` closed by `out_inv16` (I16) [PROVED-UNAUDITED] (E30)
       - `E_15` Euler branch [PROVED-AUDITED] (E25)
@@ -310,9 +310,9 @@ AUDIT-STATUS: <<**PASS** (Sec. 6)>>
 
 ENTRY E40
 NODE: Psi_U accept-side (Q) chain
-LABEL: OPEN
-NOTE: [lean-506-guard-q4-506.md](lean-506-guard-q4-506.md) §Status
-STATUS: <<`Qconj_tail` and the discharge of `hQ` are still open and are NOT formalized.>>
+LABEL: PROVED-UNAUDITED
+NOTE: [lean-506-guard-q5-506.md](lean-506-guard-q5-506.md) §Status
+STATUS: <<The (Q) chain items 5-6 are now kernel-checked in Lean (PROVED, not yet independently audited).>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
