@@ -695,6 +695,48 @@ checks), repairs the proof wording of Theorem 2.4 and the abstention
 wording of Theorem 3.1(4), and adds a dated correction to
 [m2-plan-506.md](m2-plan-506.md) §3.3 (Correction). O1 stays **OPEN**.
 
+**Progress, not a closure (2026-12-15, O1 tag-0 triple-arm packet).**
+The note [x7-o1-tag0-506.md](x7-o1-tag0-506.md) (not independently
+audited; exact verifier
+[verify_506_x7_o1_tag0.py](verify_506_x7_o1_tag0.py), 37 checks) adds a
+degree-3 single-cycle arm inside the tag-0 branch, after the
+strengthened arm: all triple patterns at offsets `(0,s,t)`,
+`1 <= s < t <= L-1`, exact numerator `N_P = |p d_h - e_P h|`, variance
+`9 alpha^6/q + 1/4`, guard `m N_P^2 >= 60 Var_P U^4`. It is
+`(P-sound)` for every truth at the unchanged `52500 C_eff` scale with
+worst-case `O(nL)` work and no new selector call
+([x7-o1-tag0-506.md](x7-o1-tag0-506.md) §3), and `(P-complete)` at
+`N_7` on the triple-active part `A3*` of the pair-balanced `J = 1`
+part `PB1` of `Res*` (some triple numerator with
+`N_P^2 >= 560 Var_P L/C'`), including every truth with an annihilating
+triple pattern ([x7-o1-tag0-506.md](x7-o1-tag0-506.md) §4). The audit
+counterexample family lies in `A3*`: the pattern at offsets `(0,1,3)`
+with letters `CCC` occurs in `C^m W` for every `m` and in no
+`C`-window at `p = 401` (general insertion lemma plus finite check,
+[x7-o1-tag0-506.md](x7-o1-tag0-506.md) §5). The suggested
+`C`-window-count route is examined and not proved: the generic
+full-window variance guard fails on the audit family (verified
+finite) and direct evaluation costs `Theta(pL)` per read
+([x7-o1-tag0-506.md](x7-o1-tag0-506.md) §6). What remains in `PB1` is
+exactly `PB1 \ A3*` (every triple numerator sub-threshold; at
+`L = 400` exactly the triple-balanced case), whose existence in
+`C_506` is open; the `J >= 2` clauses, the `L > 87381`
+sub-threshold truths and part (iv) are unchanged
+([x7-o1-tag0-506.md](x7-o1-tag0-506.md) §7). The whole of `PB1` is
+not proved and nothing is upgraded. O1 stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-15, O1 tag-0 triple-arm audit).** Independent
+audit [x7-o1-tag0-review-506.md](x7-o1-tag0-review-506.md) §0 of
+[x7-o1-tag0-506.md](x7-o1-tag0-506.md) (verifier written for the audit,
+[verify_506_x7_o1_tag0_audit.py](verify_506_x7_o1_tag0_audit.py), 60
+exact checks): Overall for merge into `optimal-noisy`: **PASS with
+repairs** R1-R5 (repairs applied on this review branch); every packet
+item passes after the repairs and O1 stays OPEN. The triple search is
+`O(nL)` on the passing path (`nL >= 2^28 U^4` from the group guard), the
+soundness budget is unchanged, and the remainder wording is repaired to
+the sufficient-threshold convention. No leaf is upgraded: O1 stays
+**OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
