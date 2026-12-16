@@ -2554,6 +2554,28 @@ closed for `k >= 46`, and the universal vote bound on `RES'` stays
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R-1--R-O5R-4 (applied on this review branch); the hit characterisation, the majority certificate and `RES'` pass as proved, the family range `25 <= k <= 45` is correct, and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-res-review-506.md](x10-o5-res-review-506.md), verifier `verify_506_x10_o5_res_audit.py` (912 exact checks): the `k = 46` claim is false with exact logarithms (the exact union condition holds at `46` and fails at `47`; only the conservative `ln L <= 11 ln 2` check fails at `46`), and the `f_e` denominator, the near-value range and the `RES''` boundary were corrected.>>
 
+**Progress, not a closure (2026-12-15, O5 next packet; unaudited).**
+[x10-o5-next-506.md](x10-o5-next-506.md) (exact verifier
+`verify_506_x10_o5_next.py`) pushes the certified range of the
+periodic-defect family past `k = 46`. Theorem 2.2, with rigorous rational
+log bounds: the Hoeffding union condition
+`2 L (u+2) Phi^2 >= ln L + (u+3) ln 2` holds for every `25 <= k <= 46` and
+every `u >= 3`, and at `k = 47` exactly for `u >= 21` (it fails at `u = 20`);
+so slice `(P-sound)` holds on `S_k` there with `C_0 <= 6 x 10^8`. At
+`k = 48` the condition fails for **every** `u`, because `2 L Phi^2 < ln 2`
+(while `Phi(48) > 0`), and `Phi(49) < 0`. A `B_r` bound from the joint law of
+the hit interval and the shift is proved in general (`P_d <= f(d) - J(0,d)`;
+`P_d <= f(d)(1-p_loc) prod (1-f(u))` over a disjoint chain of origins) but
+certifies only `25 <= k <= 42` on the family, because the located-mass lower
+bound `p_loc - Sigma0` is the bottleneck. A located-mass obstruction proves
+`P = P[N=1] < 1/10` for every `k >= 414`, so the majority route cannot
+extend there. The exact cyclic trace that would decide `P` and `B_r` is
+reduced to `P_d = trace(M_d^L)/L` over the 208 Aho-Corasick nodes times the
+offset classes, and is not evaluated. The universal vote bound on `RES'`
+stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5N-1--R-O5N-4 (applied on this review branch); Theorem 2.2, the located-mass obstruction, the trace scheme and the scope pass, the joint-law `B_r` bound is proved but its certified range is repaired from `25..42` to `25..40` (the packet's paired run automaton loses runs across its scan boundary, so `J(0,s)`, `Sigma0`, `P_lower`, `B_max` and the `Psi` values were wrong, and the union condition must be imposed at `Psi`), and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-next-506-review.md](x10-o5-next-506-review.md), verifier `verify_506_x10_o5_next_audit.py` (375 exact checks).>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
@@ -3175,6 +3197,32 @@ O7 remains **OPEN**; E27 keeps its label.
 (verifier written for the audit,
 [verify_506_lemmaw_select_audit.py](verify_506_lemmaw_select_audit.py),
 28,020 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS**; item 2 **PASS with repairs** (R2: `F_A` contains Theorem B exactly, but Theorem A's truth-dependent threshold `< gamma/4` is only a fixed threshold of clause (iii) when it is a function of `(g,x,n2,ti)` satisfying the per-coordinate bound, e.g. `tau_2` when `tau_2 < gamma/4`; the theorem is unaffected); item 3 **PASS with repairs** (R1: the correctness clause must exclude `S = [g]`, since no shape separates a truth from its own class; R3: the step from "the zero path has `> Q(L)` queries" to a realised input is now explicit); item 4 **PASS with repairs** (R4: the imported width-`L` variance base is `V = 3307/3136`, not `alpha^2 = (59/56)^2`, and the obstruction is the audited Theorem P3 item 4 for `Psi_W`/`Psi_N`); item 5 **PASS** (2,917 exact checks reproduce; independent verifier 28,020 exact checks, no shared code)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Span-`L` outside `F_A`: same-length separation at exponential `B`
+(including the Blind pair), studentised width-`L` obstruction near
+`B ~ L` (2026-12-16, `o7span` packet).** The note
+[lemmaw-span-506.md](lemmaw-span-506.md) (verifier
+`verify_506_lemmaw_span.py`, 2,552 exact checks) proves: (i) Theorem
+SpanPos — same-length Lemma W with read-dependent candidates for
+`L >= 32`, `B > 2^{L-2}`, by a subsampled deconvolved width-`L`
+coordinate check with fixed threshold `1/(4U)`, worst-case `O(nL)` for
+all `n >= 1`; the Theorem Blind pair is separated exactly (population
+gap `>= 1/h` at a support coordinate). (ii) Theorem SpanObs — the
+studentised width-`L` coordinatewise classes SD/PD_c/SN/PN_c (containing
+`Psi_W`/`Psi_N`; PD_c via the exact variance base `V = 3307/3136`) are
+defeated at `B = 2L+12` near `B ~ L` at `n >= C N*` for every fixed
+`C, c`, same-length and cross-length, by a typicality argument
+(`Pdec(w) ≈ 0` at `n = poly(L)`). Cross-length Lemma W at general `L`
+is not proved (same-length only in (i); the audited `lcm` obstruction
+is unchanged). Lemma W in general and O7 remain **OPEN**; E27 keeps
+its label.
+
+**Independent audit (2026-12-16, `o7spanaudit` packet).**
+[lemmaw-span-506-review.md](lemmaw-span-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_span_audit.py](verify_506_lemmaw_span_audit.py),
+10,482 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (R-SPAN-2 dispatch arithmetic, R-SPAN-3 arbitrary-delta extension via (J8), R-SPAN-5 word-RAM runtime accounting; theorem SpanPos and the Theorem Blind gap `>= 1/h` are correct); item 2 **PASS with repairs** (R-SPAN-4 precise class definitions and Psi_W/Psi_N membership, R-SPAN-6 g'_L membership; obstruction at `B = 2L+12` for every fixed `C,c`, same- and cross-length, correct and not a general lower bound); item 3 **PASS with repairs** (R-SPAN-1: Lemma F2's `Var >= V^L/|x| - 1` holds only for `w in supp(p_x)`; false outside support with exact `L=100` counterexample; imports (J1)-(J8) at audited scopes); item 4 **PASS** (Lemma W general and O7 stay **OPEN**, cross-length Lemma W at general `L` not claimed, E27 label unchanged, no other leaf upgraded); item 5 **PASS** (packet verifier reruns `OK (2552 exact checks)` in about 7.6 s and tests stated claims; minor inert tautology in `find_L`; independent audit verifier 10,482 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
