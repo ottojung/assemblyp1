@@ -2152,6 +2152,24 @@ Taylor direction and the tail exponent. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1-R-A8 (applied on this review branch); every packet item passes after the repairs.>>
 
+**Progress, not a closure (2026-12-16, O4 position-list packet; unaudited).**
+The note [x10-o4-lagpl-506.md](x10-o4-lagpl-506.md) (exact verifier
+`verify_506_x10_o4_lagpl.py`) decomposes the `GROW-IMP` proof into the
+seven properties (P1)-(P7) it uses about kind DS, and proves a precise
+obstruction (Theorem GROW-IMP-PL there) for the strictly wider kind
+DS+: content-independent subsets, exact `Zbar` statistics,
+position-list evaluation (forward/backward, arbitrary side choice),
+present-set decisions. No DS+ front end with worst-case work
+`<= C_w nL` is `(P-complete)` on the words with gaps `(d, 1, ...)` for
+all `d <= B(L)` at gate `<= c_q N*` unless
+`B(L) <= 10^9 C_w c_q` for all `L >= 20000` (the full-loop property
+(P3) is dropped at a factor `<= 150`; (P1)/(P5)/sequential choice and
+(P2)/(P4) are droppable only by leaving the kind, with the proof
+breaking at Lemma LT / implication (1); one `T`-conditioned
+enrichment computation is labelled heuristic). This is a method
+obstruction for DS+ only, not a general lower bound, and no decoder
+outside DS/WIDE2 is constructed. **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
