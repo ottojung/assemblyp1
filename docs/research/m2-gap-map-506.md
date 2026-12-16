@@ -2226,6 +2226,32 @@ bound. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** L-A1-L-A3 (applied on this review branch); every packet item passes after the repairs.>>
 
+**Progress, not a closure (2026-12-16, O4 sequential-elimination packet; unaudited).**
+The note [x10-o4-seq-506.md](x10-o4-seq-506.md) (exact verifier
+`verify_506_x10_o4_seq.py`) takes the bandit-style route recommended by
+the position-list audit. It defines the class SEQ-TC: front ends that
+scan a fixed lag set, choose **fresh** read subsets adaptively from all
+past lag statistics, compute exactly the target-pair `Zbar_d^{T,C}`,
+evaluate by full loop or position list (min-side cost floor), and decide
+by **any** rule. Relative to the `GROW-IMP` decomposition (P1)-(P7) it
+drops (P1) content-independence, (P3) full-loop cost, (P4) present-set
+decisions and (P6) sequential independence, and keeps (P2), (P5), (P7).
+Proved: the per-read KL bound `739/(1200 L)` in both directions
+(Lemma INFO), the exact per-lag KL budget
+`KL(P||Q) = sum_e E_P[r_e KL_e(P,Q)]` (Lemma BANDIT-KL) and its
+two-point form (Theorem KLB). The tempting single-lag attribution
+("place the reference truth outside the scanned range so only arm `d`
+differs") is **refuted exactly at `L = 8`**: the target-pair counts do
+coincide at the other scanned lags (Lemma SD), but the full per-step
+laws do not. A `D(L) = O(1)` conclusion follows only under the
+explicit off-diagonal information bound (Info-Off), which is a
+**conjecture** here (exact `L = 8` ratio `<= 0.0023`); conditionally on
+it, `D(L) - 1 <= 5.4*10^6 Kappa C_w c_q` and
+`D(L) - 1 > 2.7*10^4 Kappa C` implies `N_q > C N*`. No unconditional
+lower bound for adaptive sequential elimination is proved. This is a
+method obstruction for SEQ-TC only, **not a general lower bound**, and
+no decoder is constructed. **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
