@@ -41,7 +41,7 @@ open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regV
 open AssemblyP1.CleanRAMRegisterFrame
 open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_sub_val
   bin_lt_val bin_eq_val mem_execBlock_of_all regVal_execBlock_of_preserves preserves_of_all
-  mulP mulPle addP constP lePw_of_pow bit_add_lt)
+  mulP mulPle addP constP lePw_of_pow bit_add_lt AgreeExcept)
 open AssemblyP1.Noisy5BLGuardRAM4 (execBlock_succ regVal_carry mov_val)
 open AssemblyP1.Noisy5BLGuardRAM (regVal_of_preserves)
 open AssemblyP1.CleanScoreWidth
@@ -516,5 +516,157 @@ theorem qPre_runs {n L u base : ℕ} (s : State (width n L)) (hf : QFits n L u)
       refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hBase
   · exact (regVal_of_preserves hSuf1 (by
       refine ⟨?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hG1
+
+
+/-! ## 6. The per-group table loads -/
+
+/-- Load the group cardinality and the four letter sums, advancing the pointer. -/
+def qSeg1a : List Instr :=
+  [.load rCard rPtr, .bin .add rPtr rPtr rOne,
+   .load rS0 rPtr, .bin .add rPtr rPtr rOne,
+   .load rS1 rPtr, .bin .add rPtr rPtr rOne,
+   .load rS2 rPtr, .bin .add rPtr rPtr rOne,
+   .load rS3 rPtr, .bin .add rPtr rPtr rOne]
+
+/-- Load the four group squared letter sums, advancing the pointer. -/
+def qSeg1b : List Instr :=
+  [.load rQ0 rPtr, .bin .add rPtr rPtr rOne,
+   .load rQ1 rPtr, .bin .add rPtr rPtr rOne,
+   .load rQ2 rPtr, .bin .add rPtr rPtr rOne,
+   .load rQ3 rPtr, .bin .add rPtr rPtr rOne]
+
+theorem qSeg1a_length : qSeg1a.length = 10 := rfl
+theorem qSeg1b_length : qSeg1b.length = 8 := rfl
+
+theorem qSeg1a_preserves {r : Reg} (h : r ∉ [rCard, rS0, rS1, rS2, rS3, rPtr]) :
+    preserves r (block qSeg1a) := by
+  apply preserves_block
+  intro i hi
+  simp only [qSeg1a, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or, not_false_eq_true] at h
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;>
+    first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5 | exact h6
+
+theorem qSeg1b_preserves {r : Reg} (h : r ∉ [rQ0, rQ1, rQ2, rQ3, rPtr]) :
+    preserves r (block qSeg1b) := by
+  apply preserves_block
+  intro i hi
+  simp only [qSeg1b, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or, not_false_eq_true] at h
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;>
+    first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
+
+set_option maxHeartbeats 400000 in
+theorem qSeg1a_runs {w : ℕ} (s : State w) (p card s0 s1 s2 s3 : ℕ)
+    (hPtr : regVal s rPtr = p) (hOne : regVal s rOne = 1)
+    (hM0 : s.mem (encode w p) = encode w card)
+    (hM1 : s.mem (encode w (p + 1)) = encode w s0)
+    (hM2 : s.mem (encode w (p + 2)) = encode w s1)
+    (hM3 : s.mem (encode w (p + 3)) = encode w s2)
+    (hM4 : s.mem (encode w (p + 4)) = encode w s3)
+    (hp : p + 5 < 2 ^ w)
+    (hc : card < 2 ^ w) (h0 : s0 < 2 ^ w) (h1 : s1 < 2 ^ w) (h2 : s2 < 2 ^ w)
+    (h3 : s3 < 2 ^ w) :
+    ∃ t, Runs (block qSeg1a) s t 21 ∧ regVal t rCard = card ∧ regVal t rS0 = s0 ∧
+      regVal t rS1 = s1 ∧ regVal t rS2 = s2 ∧ regVal t rS3 = s3 ∧
+      regVal t rPtr = p + 5 ∧ AgreeExcept s t [rCard, rS0, rS1, rS2, rS3, rPtr] := by
+  let a0 := (Instr.load rCard rPtr).exec s
+  let a1 := (Instr.bin .add rPtr rPtr rOne).exec a0
+  let a2 := (Instr.load rS0 rPtr).exec a1
+  let a3 := (Instr.bin .add rPtr rPtr rOne).exec a2
+  let a4 := (Instr.load rS1 rPtr).exec a3
+  let a5 := (Instr.bin .add rPtr rPtr rOne).exec a4
+  let a6 := (Instr.load rS2 rPtr).exec a5
+  let a7 := (Instr.bin .add rPtr rPtr rOne).exec a6
+  let a8 := (Instr.load rS3 rPtr).exec a7
+  let a9 := (Instr.bin .add rPtr rPtr rOne).exec a8
+  have hbody : Runs (block qSeg1a) s a9 21 := by
+    have h := block_runs qSeg1a s
+    have he : execBlock qSeg1a s = a9 := rfl
+    rw [he] at h
+    rwa [qSeg1a_length] at h
+  have q0 : regVal a0 rCard = card := by rw [load_val s rCard rPtr p card hPtr hM0 hc]
+  have q0Ptr : regVal a0 rPtr = p := by simpa [a0, Instr.exec, at_put_other] using hPtr
+  have q1 : regVal a1 rPtr = p + 1 := bin_add_val a0 rPtr rPtr rOne p 1
+    (by simpa [a0, Instr.exec, at_put_other] using hPtr)
+    (by simpa [a0, Instr.exec, at_put_other] using hOne) (by omega)
+  have p0 : regVal a2 rS0 = s0 := load_val a1 rS0 rPtr (p + 1) s0 q1 hM1 h0
+  have p1 : regVal a3 rPtr = p + 2 := bin_add_val a2 rPtr rPtr rOne (p + 1) 1
+    (by simpa [a2, a1, Instr.exec, at_put_other] using q1)
+    (regVal_carry qSeg1a s (j := 0) (k := 3) (by decide) hOne (by decide)) (by omega)
+  have p2 : regVal a4 rS1 = s1 := load_val a3 rS1 rPtr (p + 2) s1 p1 hM2 h1
+  have p3 : regVal a5 rPtr = p + 3 := bin_add_val a4 rPtr rPtr rOne (p + 2) 1
+    (by simpa [a4, a3, Instr.exec, at_put_other] using p1)
+    (regVal_carry qSeg1a s (j := 0) (k := 5) (by decide) hOne (by decide)) (by omega)
+  have p4 : regVal a6 rS2 = s2 := load_val a5 rS2 rPtr (p + 3) s2 p3 hM3 h2
+  have p5 : regVal a7 rPtr = p + 4 := bin_add_val a6 rPtr rPtr rOne (p + 3) 1
+    (by simpa [a6, a5, Instr.exec, at_put_other] using p3)
+    (regVal_carry qSeg1a s (j := 0) (k := 7) (by decide) hOne (by decide)) (by omega)
+  have p6 : regVal a8 rS3 = s3 := load_val a7 rS3 rPtr (p + 4) s3 p5 hM4 h3
+  have p7 : regVal a9 rPtr = p + 5 := bin_add_val a8 rPtr rPtr rOne (p + 4) 1
+    (by simpa [a8, a7, a6, a5, a4, a3, a2, a1, Instr.exec, at_put_other] using p5)
+    (regVal_carry qSeg1a s (j := 0) (k := 9) (by decide) hOne (by decide)) (by omega)
+  have f : AgreeExcept s a9 [rCard, rS0, rS1, rS2, rS3, rPtr] := fun rr hr =>
+    regVal_of_preserves hbody (qSeg1a_preserves hr)
+  refine ⟨a9, hbody, ?_, ?_, ?_, ?_, ?_, ?_, f⟩
+  · exact regVal_carry' qSeg1a s (j := 0) (k := 10) (by decide) q0 (by decide)
+  · exact regVal_carry' qSeg1a s (j := 2) (k := 10) (by decide) p0 (by decide)
+  · exact regVal_carry' qSeg1a s (j := 4) (k := 10) (by decide) p2 (by decide)
+  · exact regVal_carry' qSeg1a s (j := 6) (k := 10) (by decide) p4 (by decide)
+  · exact regVal_carry' qSeg1a s (j := 8) (k := 10) (by decide) p6 (by decide)
+  · exact regVal_carry' qSeg1a s (j := 9) (k := 10) (by decide) p7 (by decide)
+
+set_option maxHeartbeats 400000 in
+theorem qSeg1b_runs {w : ℕ} (s : State w) (p v0 v1 v2 v3 : ℕ)
+    (hPtr : regVal s rPtr = p) (hOne : regVal s rOne = 1)
+    (hM0 : s.mem (encode w p) = encode w v0)
+    (hM1 : s.mem (encode w (p + 1)) = encode w v1)
+    (hM2 : s.mem (encode w (p + 2)) = encode w v2)
+    (hM3 : s.mem (encode w (p + 3)) = encode w v3)
+    (hp : p + 4 < 2 ^ w)
+    (h0 : v0 < 2 ^ w) (h1 : v1 < 2 ^ w) (h2 : v2 < 2 ^ w) (h3 : v3 < 2 ^ w) :
+    ∃ t, Runs (block qSeg1b) s t 17 ∧ regVal t rQ0 = v0 ∧ regVal t rQ1 = v1 ∧
+      regVal t rQ2 = v2 ∧ regVal t rQ3 = v3 ∧ regVal t rPtr = p + 4 ∧
+      AgreeExcept s t [rQ0, rQ1, rQ2, rQ3, rPtr] := by
+  let a0 := (Instr.load rQ0 rPtr).exec s
+  let a1 := (Instr.bin .add rPtr rPtr rOne).exec a0
+  let a2 := (Instr.load rQ1 rPtr).exec a1
+  let a3 := (Instr.bin .add rPtr rPtr rOne).exec a2
+  let a4 := (Instr.load rQ2 rPtr).exec a3
+  let a5 := (Instr.bin .add rPtr rPtr rOne).exec a4
+  let a6 := (Instr.load rQ3 rPtr).exec a5
+  let a7 := (Instr.bin .add rPtr rPtr rOne).exec a6
+  have hbody : Runs (block qSeg1b) s a7 17 := by
+    have h := block_runs qSeg1b s
+    have he : execBlock qSeg1b s = a7 := rfl
+    rw [he] at h
+    rwa [qSeg1b_length] at h
+  have c0 : regVal a0 rQ0 = v0 := load_val s rQ0 rPtr p v0 hPtr hM0 h0
+  have q1 : regVal a1 rPtr = p + 1 := bin_add_val a0 rPtr rPtr rOne p 1
+    (by simpa [a0, Instr.exec, at_put_other] using hPtr)
+    (by simpa [a0, Instr.exec, at_put_other] using hOne) (by omega)
+  have p0 : regVal a2 rQ1 = v1 := load_val a1 rQ1 rPtr (p + 1) v1 q1 hM1 h1
+  have p1 : regVal a3 rPtr = p + 2 := bin_add_val a2 rPtr rPtr rOne (p + 1) 1
+    (by simpa [a2, a1, Instr.exec, at_put_other] using q1)
+    (regVal_carry qSeg1b s (j := 0) (k := 3) (by decide) hOne (by decide)) (by omega)
+  have p2 : regVal a4 rQ2 = v2 := load_val a3 rQ2 rPtr (p + 2) v2 p1 hM2 h2
+  have p3 : regVal a5 rPtr = p + 3 := bin_add_val a4 rPtr rPtr rOne (p + 2) 1
+    (by simpa [a4, a3, Instr.exec, at_put_other] using p1)
+    (regVal_carry qSeg1b s (j := 0) (k := 5) (by decide) hOne (by decide)) (by omega)
+  have p4 : regVal a6 rQ3 = v3 := load_val a5 rQ3 rPtr (p + 3) v3 p3 hM3 h3
+  have p5 : regVal a7 rPtr = p + 4 := bin_add_val a6 rPtr rPtr rOne (p + 3) 1
+    (by simpa [a6, a5, Instr.exec, at_put_other] using p3)
+    (regVal_carry qSeg1b s (j := 0) (k := 7) (by decide) hOne (by decide)) (by omega)
+  have f : AgreeExcept s a7 [rQ0, rQ1, rQ2, rQ3, rPtr] := fun rr hr =>
+    regVal_of_preserves hbody (qSeg1b_preserves hr)
+  refine ⟨a7, hbody, ?_, ?_, ?_, ?_, p5, f⟩
+  · exact regVal_carry' qSeg1b s (j := 0) (k := 8) (by decide) c0 (by decide)
+  · exact regVal_carry' qSeg1b s (j := 2) (k := 8) (by decide) p0 (by decide)
+  · exact regVal_carry' qSeg1b s (j := 4) (k := 8) (by decide) p2 (by decide)
+  · exact regVal_carry' qSeg1b s (j := 6) (k := 8) (by decide) p4 (by decide)
 
 end AssemblyP1.Noisy5BLGuardRAM5
