@@ -19,8 +19,27 @@ research agenda. Protect against scope creep.
 ## 5% research handoff
 
 The [optimal-noisy branch](https://github.com/ottojung/assemblyp1/tree/optimal-noisy)
-holds ongoing work for milestones 2–4. These links pin the reviewed evidence
-at `5bb7580`.
+holds ongoing work for milestones 2–4. The
+[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/m2-gap-map-506.md)
+at the December 16 snapshot records the strongest audited scope for each
+branch and lists the remaining proof obligations.
+
+- The input-linear composition is still conditional. Its uncovered cases
+  include the dense-intermediate and middle bands, the near-full band,
+  and the full-read decoder and soundness requirements (O1–O5).
+- The order-15 Euler branch's connectivity lemma (O6) is closed. The
+  shared soundness certificate (O7) is open, and even a proof of it would
+  leave branch completeness to establish. The uniform minimax upper bound
+  labelled O8 is open and is outside the composition's critical path.
+- The December 16 audits narrowed specific claims without closing a
+  branch. See the
+  [near-full audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o3-crot-506-review.md),
+  the [full-read information audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o4-info-506-review.md),
+  and the [full-read soundness audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o5-gate-506-review.md).
+  The [partial Lean gate](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/lean-506-guard-q14-review-506.md)
+  leaves end-to-end runtime obligation E43 open.
+
+The earlier reviewed evidence below remains pinned to `5bb7580`.
 
 - The [shared verifier and selector audit](https://github.com/ottojung/assemblyp1/blob/5bb75804e85072613e94e1f315d3dc76a2ca14b7/docs/research/shared-verify-composition-audit-506.md)
   verifies the input-linear composition on the union of covered classes.
