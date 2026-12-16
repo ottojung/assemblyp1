@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q10-506.md](lean-506-guard-q10-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet adds the fixed `(V)`/`(UM)` program, the proved word-fit bundle `VumFits` under the gate and a `Runs` derivation for its read block (`readCode_runs`, cost 15), but the `(V)` and `(UM)` decision blocks have no completed `Runs` derivation, so no additional named stage of `psiOK` is fully refined and the whole-guard `O(nL)` runtime is not operationally refined.>>
-AUDIT: [lean-506-guard-q10-review-506.md](lean-506-guard-q10-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch; Lean module and root rebuilt after R1). `readCode_runs` is a genuine 15-step `Runs` derivation and `vumFits_of_gate` a genuine word-fit bundle under the gate, with satisfiable hypotheses; no needed word fit is missing. The `(V)` bridge is real but conditional and there is no `(UM)` bridge; the `(V)`/`(UM)` decision blocks have no `Runs` derivation, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q11-506.md](lean-506-guard-q11-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet completes the `Runs` derivations of the `(V)` and `(UM)` decision blocks and of the four-letter loop (`vCode_runs` 57, `umCode_runs` 41, `vumLoop_runs` 465), but the 26-instruction prelude, the epilogue and the composition `vumCode_runs` are not done, so no additional named stage of `psiOK` is fully refined and the whole-guard `O(nL)` runtime is not operationally refined.>>
+AUDIT: [lean-506-guard-q11-review-506.md](lean-506-guard-q11-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only, applied on this review branch). `vCode_runs` (57), `umCode_runs` (41), `vumBody_runs` (115) and `vumLoop_runs` (465) are genuine `Runs` derivations of the fixed q10 program, bridged to the `varOK`/`umOK` bits and to `vConjOK`/`umConjOK`; the `VumInv` hypotheses are satisfiable (kernel-checked instance). The prelude, the epilogue and `vumCode_runs` are still missing, so E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -2341,6 +2341,56 @@ fixed-`u` display is completed for `u < 6 ln L` from the uniform
 bound. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** L-A1-L-A3 (applied on this review branch); every packet item passes after the repairs.>>
+
+**Progress, not a closure (2026-12-16, O4 sequential-elimination packet; unaudited).**
+The note [x10-o4-seq-506.md](x10-o4-seq-506.md) (exact verifier
+`verify_506_x10_o4_seq.py`) takes the bandit-style route recommended by
+the position-list audit. It defines the class SEQ-TC: front ends that
+scan a fixed lag set, choose **fresh** read subsets adaptively from all
+past lag statistics, compute exactly the target-pair `Zbar_d^{T,C}`,
+evaluate by full loop or position list (min-side cost floor), and decide
+by **any** rule. Relative to the `GROW-IMP` decomposition (P1)-(P7) it
+drops (P1) content-independence, (P3) full-loop cost, (P4) present-set
+decisions and (P6) sequential independence, and keeps (P2), (P5), (P7).
+Proved: the per-read KL bound `739/(1200 L)` in both directions
+(Lemma INFO), the exact per-lag KL budget
+`KL(P||Q) = sum_e E_P[r_e KL_e(P,Q)]` (Lemma BANDIT-KL) and its
+two-point form (Theorem KLB). The tempting single-lag attribution
+("place the reference truth outside the scanned range so only arm `d`
+differs") is **refuted exactly at `L = 8`**: the target-pair counts do
+coincide at the other scanned lags (Lemma SD), but the full per-step
+laws do not. A `D = O(1)` conclusion follows only under the
+explicit off-diagonal information bound (Info-Off) and a diagonal
+upper bound (Info-Upper), both **conjectures** here (exact `L = 8`
+ratio `<= 0.0023`); conditionally on both,
+`D - 1 <= 8.7*10^6 (Kappa+1) U C_w c_q` and
+`D - 1 > 45000 (Kappa+1) U C` implies `N_q > C N*` at the instantiated
+`u` (repaired constants; the audit below withdrew the original
+`5.4*10^6` / `2.7*10^4` forms). No unconditional
+lower bound for adaptive sequential elimination is proved. This is a
+method obstruction for SEQ-TC only, **not a general lower bound**, and
+no decoder is constructed. **O4 stays OPEN.**
+
+**Independent audit (2026-12-16, O4 sequential-elimination audit).**
+[x10-o4-seq-506-review.md](x10-o4-seq-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_seq_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-seq-506.md](x10-o4-seq-506.md): **PASS with repairs
+S-A1-S-A7** (applied on the review branch; the repaired note is not
+re-audited). The SEQ-TC definition, the (P1)-(P7) drop/keep table
+against the repaired lagpl decomposition, Lemma INFO
+(`KL >= 739/(1200L)` both ways), Lemma SD, Lemma BANDIT-KL for the
+per-read target transcript, Theorem KLB at fixed `n >= N_q`, and the
+exact `L = 8` refutation of single-lag attribution are confirmed
+after narrowing the theorems to target-measurable policies and
+repairing the variance proof. Corollary 6.2 as originally stated
+**fails**: its proof inverted Lemma INFO's lower bound where an
+upper bound is needed; the repaired corollary is conditional on
+(Info-Off) and the new conjecture (Info-Upper) with constants
+`8.7*10^6 (Kappa+1) U C_w c_q` / threshold `45000 (Kappa+1) U C`.
+No unconditional adaptive lower bound is proved. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** S-A1-S-A7 (applied on this review branch); item 4 fails as written and is repaired by narrowing to (Info-Off) + (Info-Upper).>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
