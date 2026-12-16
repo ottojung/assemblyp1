@@ -864,6 +864,55 @@ over the degree-4 pairs), and the shared-one scans including DNA `(4,4,12)`
 with 24 degree-2 pairs, none degree-3 equal. No leaf is upgraded: O1 stays
 **OPEN**.
 
+**Progress, not a closure (2026-12-16, O1 two-petal fibre packet).**
+The note [x10-o1-fibre-506.md](x10-o1-fibre-506.md) (not independently
+audited; exact verifier
+[verify_506_x10_o1_fibre.py](verify_506_x10_o1_fibre.py), 114 checks)
+settles Conjecture 5.2+ of
+[x10-o1-share-506.md](x10-o1-share-506.md): for two distinct simple cycles
+`C, Y` with disjoint edge sets sharing `k >= 2` vertices, the fibre is
+`F(m 1_C + m2 1_Y) >= 2` for **all** multiplicities `m, m2 >= 1`
+(Theorem 2.1 there; for `m, m2 >= 2` it is the audited necklace bound, and
+for `min(m,m2) = 1` two explicit Euler circuits `(P Q)^m R T` and
+`P T R Q (P Q)^{m-1}` are constructed and shown distinct). Consequently
+the conditional reduction "no two-petal truth is triple-balanced" for
+edge-disjoint petals now needs Conjecture 5.1 alone (Corollary 4.1 there),
+and unconditionally a two-petal singleton-fibre truth with edge-disjoint
+petals sharing `k >= 2` vertices is not triple-balanced (Corollary 4.2
+there). The shared-one exclusion
+(Conjecture 5.1 of [x10-o1-share-506.md](x10-o1-share-506.md)) is proved
+for `L = 3` and `L = 4` for every alphabet (Theorem 3.2 there) and stays
+**OPEN** for `L >= 5`; exact searches find no counterexample, including
+the complete universes `B(2,k)` for `k <= 5` (reproducing the audited
+`B(2,5)` data: 30176 cycles, 29384 equal-`2,3` pairs, minimum 4 shared
+vertices), a partial `B(2,6)` run to cycle length 24 (163225 cycles,
+386 equal-`2,3` pairs, none sharing exactly one vertex) and an auxiliary
+exact searcher extending it to cycle length 33 (5054722 cycles, 95017
+equal-`2,3` pairs, none sharing exactly one vertex; §3.4 there). O1
+stays **OPEN**: no branch, selector or constant changes.
+
+**AUDIT-STATUS (2026-12-16, O1 two-petal fibre audit).** Independent audit
+[x10-o1-fibre-506-review.md](x10-o1-fibre-506-review.md) §0. Verdicts of
+[x10-o1-fibre-506.md](x10-o1-fibre-506.md) (verifier written for the audit,
+[verify_506_x10_o1_fibre_audit.py](verify_506_x10_o1_fibre_audit.py), 3508
+exact checks; the packet verifier reruns green at 114 checks): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-F1-R-F2 (repairs applied
+on this audit branch); every packet item passes after the repairs and O1
+stays OPEN. Theorem 2.1 is correct: the two circuits are Euler circuits of
+`m 1_C + 1_Y`, distinct as cyclic words, on all 488 edge-disjoint
+`k >= 2` pairs of `B(2,3)` and `B(2,4)` at `m = 1, 2, 3`; the necklace bound
+is used only at its repaired shared-vertex scope. The only substantive
+repair is R-F1: Corollaries 4.1-4.2 need the edge-disjoint hypothesis of
+their proofs (two-petal form alone does not give it), so the shared-edge
+case is not covered; R-F2 corrects the bouquet citation. Theorem 3.2 is
+correct at `L = 3, 4` for every alphabet. All finite evidence reproduces
+independently: complete `B(2,k)`, `k <= 5` (30176 cycles, 29384 equal pairs,
+minimum 4 shared vertices at `k = 5`), the partial `B(2,6)` run to length 24
+(163225 cycles, 386 pairs, none shared-one), and the committed Go searcher
+reruns to exactly 5054722 cycles / 95017 pairs / 0 shared-one at length 33.
+Conjecture 5.1 stays OPEN for `L >= 5`; no leaf is upgraded.
+
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -2264,6 +2313,56 @@ fixed-`u` display is completed for `u < 6 ln L` from the uniform
 bound. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** L-A1-L-A3 (applied on this review branch); every packet item passes after the repairs.>>
+
+**Progress, not a closure (2026-12-16, O4 sequential-elimination packet; unaudited).**
+The note [x10-o4-seq-506.md](x10-o4-seq-506.md) (exact verifier
+`verify_506_x10_o4_seq.py`) takes the bandit-style route recommended by
+the position-list audit. It defines the class SEQ-TC: front ends that
+scan a fixed lag set, choose **fresh** read subsets adaptively from all
+past lag statistics, compute exactly the target-pair `Zbar_d^{T,C}`,
+evaluate by full loop or position list (min-side cost floor), and decide
+by **any** rule. Relative to the `GROW-IMP` decomposition (P1)-(P7) it
+drops (P1) content-independence, (P3) full-loop cost, (P4) present-set
+decisions and (P6) sequential independence, and keeps (P2), (P5), (P7).
+Proved: the per-read KL bound `739/(1200 L)` in both directions
+(Lemma INFO), the exact per-lag KL budget
+`KL(P||Q) = sum_e E_P[r_e KL_e(P,Q)]` (Lemma BANDIT-KL) and its
+two-point form (Theorem KLB). The tempting single-lag attribution
+("place the reference truth outside the scanned range so only arm `d`
+differs") is **refuted exactly at `L = 8`**: the target-pair counts do
+coincide at the other scanned lags (Lemma SD), but the full per-step
+laws do not. A `D = O(1)` conclusion follows only under the
+explicit off-diagonal information bound (Info-Off) and a diagonal
+upper bound (Info-Upper), both **conjectures** here (exact `L = 8`
+ratio `<= 0.0023`); conditionally on both,
+`D - 1 <= 8.7*10^6 (Kappa+1) U C_w c_q` and
+`D - 1 > 45000 (Kappa+1) U C` implies `N_q > C N*` at the instantiated
+`u` (repaired constants; the audit below withdrew the original
+`5.4*10^6` / `2.7*10^4` forms). No unconditional
+lower bound for adaptive sequential elimination is proved. This is a
+method obstruction for SEQ-TC only, **not a general lower bound**, and
+no decoder is constructed. **O4 stays OPEN.**
+
+**Independent audit (2026-12-16, O4 sequential-elimination audit).**
+[x10-o4-seq-506-review.md](x10-o4-seq-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_seq_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-seq-506.md](x10-o4-seq-506.md): **PASS with repairs
+S-A1-S-A7** (applied on the review branch; the repaired note is not
+re-audited). The SEQ-TC definition, the (P1)-(P7) drop/keep table
+against the repaired lagpl decomposition, Lemma INFO
+(`KL >= 739/(1200L)` both ways), Lemma SD, Lemma BANDIT-KL for the
+per-read target transcript, Theorem KLB at fixed `n >= N_q`, and the
+exact `L = 8` refutation of single-lag attribution are confirmed
+after narrowing the theorems to target-measurable policies and
+repairing the variance proof. Corollary 6.2 as originally stated
+**fails**: its proof inverted Lemma INFO's lower bound where an
+upper bound is needed; the repaired corollary is conditional on
+(Info-Off) and the new conjecture (Info-Upper) with constants
+`8.7*10^6 (Kappa+1) U C_w c_q` / threshold `45000 (Kappa+1) U C`.
+No unconditional adaptive lower bound is proved. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** S-A1-S-A7 (applied on this review branch); item 4 fails as written and is repaired by narrowing to (Info-Off) + (Info-Upper).>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
