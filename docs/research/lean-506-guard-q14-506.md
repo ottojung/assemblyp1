@@ -1,8 +1,10 @@
 # Operational word-RAM refinement of the guard's gate test (#506 milestone 3, exactly `epsilon = 1/20`, E43)
 
 Status: **research note plus kernel-checked Lean module
-`AssemblyP1/Noisy5BLGuardRAM4.lean`, partial stage refinement** (no
-independent review yet; E43 remains OPEN). Session 50, 2026-12-16, branch
+`AssemblyP1/Noisy5BLGuardRAM4.lean`, partial stage refinement**
+(independently reviewed in
+[lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md);
+E43 remains OPEN). Session 50, 2026-12-16, branch
 `research/506-s50-leanq14-20261216`, based on
 `origin/research/506-s50-leanq13chk-20261216` (tip `77fa3f0a`) and merged
 with `origin/optimal-noisy` (`3fb451f3`). Exactly `epsilon = 1/20`; no
@@ -146,14 +148,18 @@ that every register index is a `Fin 32` register, that the register table has
 no duplicate index and that only modelled instructions and operations are
 used; recomputes the block costs (`2k+1`), the exact whole cost
 `10 * clog2 L + 49` and the bound `<= 10 * (n L) + 49` for `L = 2..299` and
-several `n`; checks `gate_iff_fails` exactly (as an integer identity, not
-from the Lean proof) on an exhaustive box of 9160 cases including
-`n` around `k * 10^7`, and simulates the whole `gateCode` tree exactly
-(registers, mod-`2^32` word arithmetic, control flow, dispatch and step
-count) on 762 deterministic inputs, checking the decision against
-`gate L u n`, the step count against `10 * clog2 L + 49` and the loop
-against exactly `clog2 L` iterations. It reports
-`OK: 13944 checks passed (arithmetic cases: 9160, simulated inputs: 762)`.
+several `n`; checks `gate_iff_fails` exactly (with `Nat` truncated
+subtraction modeled explicitly, not from the Lean proof) on an exhaustive
+box of 9160 cases including `n` around `k * 10^7`, and simulates the whole
+`gateCode` tree exactly (registers, mod-`2^32` word arithmetic, control
+flow, dispatch and step count) on 804 deterministic inputs, checking the
+decision against `gate L u n`, the step count against
+`10 * clog2 L + 49` and the loop against exactly `clog2 L` iterations. The
+grid contains both accepting and rejecting inputs: for `L` in
+`2, 3, 4, 5, 7, 16, 17` and `u` in `0, 1` it includes the gate threshold
+`10^7 * L * (u + clog2 L + 3)` and its two neighbours (when they fit in 32
+bits), so both branches of the decision bit are exercised. It reports
+`OK: 14072 checks passed (arithmetic cases: 9160, simulated inputs: 804)`.
 Its limits are honest: it reconstructs the tree from the Lean definitions
 (it does not extract it), and it checks no proof term - the build does. It is
 not a proof of the general theorem, which is `gateCode_runs`.
@@ -174,7 +180,9 @@ not a proof of the general theorem, which is `gateCode_runs`.
   for `AssemblyP1`; registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus an exact finite
   simulation of the program and of the comparison chain in the verifier.
-  No independent review of this packet yet.
+  Independently reviewed in
+  [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md)
+  (PASS with repairs, E43 still OPEN).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial and
   does not use the noise rate); `n >= 1`, `L >= 2`; word width `width n L`;
   `regVal s rN = n`, `regVal s rL = L`, `regVal s rU = u`. The gate
