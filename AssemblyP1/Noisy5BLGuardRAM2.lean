@@ -1081,4 +1081,91 @@ theorem vSeg4_runs {w : ℕ} (s : State w) (D b5 rv le : ℕ)
     by simpa [d7, d6, Instr.exec, at_put_other] using p5P, p7T1, rfl,
     fun rr h1 h2 h3 h4 h5 => regVal_of_preserves hbody (vSeg4_preserves h1 h2 h3 h4 h5)⟩
 
+/-! ## 9. `vCode_runs` -/
+
+set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 800000 in
+theorem vCode_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) (hn : 0 < n) (hfits : VumFits n L u r g)
+    (hN : regVal s rN = n)
+    (hS : regVal s rS = letterSum r a) (hQ : regVal s rQ = letterSqSum r a)
+    (hC : regVal s rC = readCount g a)
+    (h5N : regVal s r5N = 5 * n) (h59L : regVal s r59L = 59 * L)
+    (hRHSv : regVal s rRHSv = 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2) :
+    ∃ t, Runs vCode s t 57 ∧
+      regVal t rT1 = (if varOK hn (u + 2) g r a then 1 else 0) ∧
+      (∀ rr, rr ≠ rP → rr ≠ rM → rr ≠ rD → rr ≠ rT1 → rr ≠ rT2 →
+        regVal t rr = regVal s rr) ∧ t.mem = s.mem := by
+  let P : ℕ := 3600 * (n * letterSqSum r a)
+  let M : ℕ := 3600 * (letterSum r a * letterSum r a) +
+    n * n * (112 * readCount g a + 59 * L)
+  let D : ℕ := (P - M) + (M - P)
+  let le : ℕ := (if P < M then 1 else 0) + (if P = M then 1 else 0)
+  have hW : 35 ≤ W n L := hfits.hW
+  have hw1 : 1 < 2 ^ (width n L) := hfits.hw1
+  have hw2 : 2 < 2 ^ (width n L) := two_lt_width hW
+  have h3600 : 3600 < 2 ^ (width n L) := const_lt_width hW (by norm_num)
+  have h112 : 112 < 2 ^ (width n L) := const_lt_width hW (by norm_num)
+  have hP6 : P ≤ Pw n L ^ 6 := by
+    dsimp only [P]
+    exact le_pw_of_le (by norm_num) (hfits.hPle a)
+  have hM6 : M ≤ Pw n L ^ 6 := by
+    dsimp only [M]
+    exact hfits.hMle a
+  obtain ⟨t1, hR1, hP1, hM1, hT1_1, hmem1, hfr1⟩ :=
+    vSeg1_runs s (letterSum r a) (letterSqSum r a) hN hS hQ h3600 (hfits.hnq a)
+      (hfits.hP a) (hfits.hss a) (hfits.hM1 a)
+  have q1N : regVal t1 rN = n := (hfr1 rN (by decide) (by decide) (by decide)).trans hN
+  have q1C : regVal t1 rC = readCount g a :=
+    (hfr1 rC (by decide) (by decide) (by decide)).trans hC
+  have q1_59 : regVal t1 r59L = 59 * L :=
+    (hfr1 r59L (by decide) (by decide) (by decide)).trans h59L
+  have q1_5N : regVal t1 r5N = 5 * n :=
+    (hfr1 r5N (by decide) (by decide) (by decide)).trans h5N
+  have q1RHS : regVal t1 rRHSv = 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2 :=
+    (hfr1 rRHSv (by decide) (by decide) (by decide)).trans hRHSv
+  obtain ⟨t2, hR2, hT2_2, hT1_2, hM2', hmem2, hfr2⟩ :=
+    vSeg2_runs t1 (readCount g a) (3600 * (letterSum r a * letterSum r a))
+      q1C q1_59 q1N hM1 h112 (hfits.hc112 a) (hfits.hT a) hfits.hn2 (hfits.hM2 a)
+      (hfits.hM a)
+  have hP2 : regVal t2 rP = P :=
+    (hfr2 rP (by decide) (by decide) (by decide)).trans hP1
+  have hM2 : regVal t2 rM = M := hM2'
+  obtain ⟨t3, hR3, hT1_3, hT2_3, hD3, hP3, hM3, hmem3, hfr3⟩ :=
+    vSeg3_runs t2 P M hP2 hM2 hw1 hw2 (hfits.hP a) (hfits.hM a)
+  have q3_5N : regVal t3 r5N = 5 * n :=
+    (hfr3 r5N (by decide) (by decide) (by decide)).trans
+      ((hfr2 r5N (by decide) (by decide) (by decide)).trans q1_5N)
+  have q3RHS : regVal t3 rRHSv = 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2 :=
+    (hfr3 rRHSv (by decide) (by decide) (by decide)).trans
+      ((hfr2 rRHSv (by decide) (by decide) (by decide)).trans q1RHS)
+  have hDle : D ≤ Pw n L ^ 6 := by
+    have h1 : P ≤ Pw n L ^ 6 := hP6
+    have h2 : M ≤ Pw n L ^ 6 := hM6
+    show (P - M) + (M - P) ≤ Pw n L ^ 6
+    omega
+  have hD5 : D * D * (5 * n) < 2 ^ (width n L) := hfits.hd5 D hDle
+  have hle1 : le ≤ 1 := by
+    show (if P < M then 1 else 0) + (if P = M then 1 else 0) ≤ 1
+    split_ifs <;> omega
+  obtain ⟨t4, sq, hR4, hDsq, hsq4, hM4, hP4, hT1_4, hmem4, hfr4⟩ :=
+    vSeg4_runs t3 D (5 * n) (9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2) le
+      hD3 q3_5N q3RHS hT1_3 (hfits.hdd D hDle) hD5 hw1 hw2 hle1
+  have hRuns : Runs vCode s t4 57 := Runs.seq hR1 (Runs.seq hR2 (Runs.seq hR3 hR4))
+  have hsq1 : sq ≤ 1 := by rw [hsq4]; split_ifs <;> omega
+  have hT1val : regVal t4 rT1 = le + sq * (1 - le) := by
+    rw [hT1_4]
+    exact or_bit le sq hle1 hsq1
+  have hsqB : sq = (if D ^ 2 * (5 * n) < 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2 then 1 else 0) +
+      (if D ^ 2 * (5 * n) = 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2 then 1 else 0) := by
+    rw [hsq4]
+    simp only [pow_two]
+  have hbridge : le + sq * (1 - le) = (if varOK hn (u + 2) g r a then 1 else 0) :=
+    vCastBridge hn (u + 2) g r a rfl rfl rfl rfl rfl hsqB
+  refine ⟨t4, hRuns, hT1val.trans hbridge, ?_,
+    hmem4.trans (hmem3.trans (hmem2.trans hmem1))⟩
+  intro rr h1 h2 h3 h4 h5
+  exact (hfr4 rr h3 h5 h2 h1 h4).trans ((hfr3 rr h4 h5 h3).trans
+    ((hfr2 rr h5 h4 h2).trans (hfr1 rr h1 h4 h2)))
+
 end AssemblyP1.Noisy5BLGuardRAM2
