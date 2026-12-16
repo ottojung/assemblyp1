@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q11-506.md](lean-506-guard-q11-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet completes the `Runs` derivations of the `(V)` and `(UM)` decision blocks and of the four-letter loop (`vCode_runs` 57, `umCode_runs` 41, `vumLoop_runs` 465), but the 26-instruction prelude, the epilogue and the composition `vumCode_runs` are not done, so no additional named stage of `psiOK` is fully refined and the whole-guard `O(nL)` runtime is not operationally refined.>>
-AUDIT: [lean-506-guard-q11-review-506.md](lean-506-guard-q11-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only, applied on this review branch). `vCode_runs` (57), `umCode_runs` (41), `vumBody_runs` (115) and `vumLoop_runs` (465) are genuine `Runs` derivations of the fixed q10 program, bridged to the `varOK`/`umOK` bits and to `vConjOK`/`umConjOK`; the `VumInv` hypotheses are satisfiable (kernel-checked instance). The prelude, the epilogue and `vumCode_runs` are still missing, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q12-506.md](lean-506-guard-q12-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet completes the prelude, the epilogue and the composition `vumCode_runs` (525 steps) of the `(V)`/`(UM)` stage, so that stage is now fully refined, but primitivity, the `(S)` branch, `(Q)`, `(BND)`, the gate test and the short-circuit assembly of the whole guard `psiOK` are still not operationally refined, so the whole-guard `O(nL)` runtime is not proved.>>
+AUDIT: [lean-506-guard-q12-review-506.md](lean-506-guard-q12-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch). `vumPre_runs` (53), `vumEpi_runs` (5) and `vumCode_runs` (525) are genuine `Runs` derivations of the `Code` `vumCode` (prelude, loop, epilogue) with the `vConjOK`/`umConjOK` output bits and `525 <= 256 * (n * L) + 64`; a kernel-checked instance inhabits the hypotheses. E43 stays OPEN: primitivity, `(S)`, `(Q)`, `(BND)`, the gate test and the assembly are still not refined.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -2902,6 +2902,50 @@ the range `25..40`, the exact `P_0` table, the range `25..72` with the
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-TRA-1--R-TRA-2 (applied on this review branch); the joint-block repair, the margin identity, the exact `P_0` trace and the certified range pass, and the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-16, O5 far packet; unaudited).**
+[x10-o5-far-506.md](x10-o5-far-506.md) (exact verifier
+`verify_506_x10_o5_far.py`) identifies the exact blocker of the trace
+packet's stop at `k = 76` and pushes the certified range of the
+periodic-defect family `S_k` to `k = 132`. At `k = 76` the old uniform
+bound `Bmax_ub = 0.151073791...` at the exempt counter `r = 0`
+(`|r| < 16`, rigidity) decomposes into near `0.006273414...`, far
+class-0 `0.139827049...` (92.6%), far class-8 `0.003735487...` and the
+remaining far classes: the far class-0 `P_d` bound terms at the `r = 0`
+grouping are the blocker, not the exact `P_0` trace. Grouping `B_r` by
+counter letter type (Lemma 3.1 there: `C`-counters exclude class 0;
+`A`-counters take one residue class plus the defect origin) gives
+`Bworst16(76) = 0.007145644...`; with `P_0(k)` exact to `k = 146`
+(CRT, 614 primes) the margin `Psi*(k) = P_0(k) - Bworst16(k) - 1/10`
+certifies slice `(P-sound)` on `S_k` with `C_0 <= 6 x 10^8` for every
+`25 <= k <= 126` and every `u >= 3`, at `k = 127..132` exactly for
+`u >= 5/6/9/14/27/92`, and stops at `133` (`A = 2L Psi*^2 < ln 2` at
+`133..140` while `Psi* > 0`; `Psi* < 0` at `141..146` evaluated). The
+majority route provably cannot reach `K0 = 414` at any `u` (imported
+located-mass obstruction `P < 1/10` for `k >= 414`, value rechecked
+exactly); for `133 <= k <= 413` the true margin is unknown and the gate
+route is unproved on the family. The universal vote bound on `RES'`
+stays **OPEN**; O5 stays **OPEN**.
+
+**Independent audit (2026-12-16, O5 far audit).**
+[x10-o5-far-506-review.md](x10-o5-far-506-review.md) (independent exact
+verifier `verify_506_x10_o5_far_audit.py`, written from the definitions
+with no shared code: my own run DP for the near/joint law, my own
+611-prime prefix from `6500000`, direct full-product checks of the period
+decomposition, and every displayed decimal and every exact minimal `u`
+recomputed) audits the paragraph above: all six items PASS, with four
+repairs R-O5F-1 (the far class-0 count/mean and the remaining far class
+sum displays), R-O5F-2 (the exact `u` thresholds are `0` through
+`k = 120` and `1, 1, 1, 2, 3, 3` at `121..126`, not `0` through `126`),
+R-O5F-3 (the gate is unproved on `133..413`, not on the whole family:
+`P < 1/10` at `k >= 414` proves its hypothesis) and R-O5F-4 (the
+`k >= 414` step is Cor. 4.2). Every displayed constant, the range
+`25..126` at every `u >= 3`, the thresholds `5/6/9/14/27/92` at
+`127..132`, the stop at `133` and `Psi* < 0` at `141..146` reproduce
+exactly; `P_0(76) = 0.267536319910` and `Bworst16(76) = 0.007145643596`
+are confirmed. The universal O5 statement stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5F-1--R-O5F-4 (applied on this review branch); the blocker decomposition, the counter-type grouping, the extended certified range with the exact `P_0` trace, the `K0 = 414` obstruction and the scope pass after the repairs, and the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
@@ -3620,6 +3664,36 @@ This is not an obstruction to DF checks themselves: `mu` is sufficient,
 not necessary, and near-event separation stays **open** with an exact
 criterion stated. Lemma W in general and O7 remain **OPEN**; E27 keeps its
 label.
+
+**Bernstein-scale far-average analysis; in-window DF checks reduced to a
+precise `phi`-gap criterion, uniform closure still open (2026-12-16,
+`o7chern` packet, unaudited).** The note
+[lemmaw-chern-506.md](lemmaw-chern-506.md) §0 (exact verifier
+[verify_506_lemmaw_chern.py](verify_506_lemmaw_chern.py))
+re-derives the DF window of [lemmaw-near-506.md](lemmaw-near-506.md) §3.3
+at the Bernstein fluctuation scale `eta_L/sqrt(n)` (`eta_L =
+(59/56)^L 59^{-(floor(L/25)+1)}`, the far-per-read envelope) instead of
+the Hoeffding scale `e^{-L/10}/sqrt(n)`: thresholds above the window are
+inert on the far event (so rejection of a wrong truth must come from
+in-window coordinates), below-window thresholds fail completeness (in
+particular `tau_w = kappa p_g(w)` for fixed `kappa < 1` at large `L`),
+all-above thresholds fail soundness (in particular the SD/PD_c floors).
+A complete in-window check must satisfy `ell_w <= phi_g(w) + s_H` at every
+tested coordinate (explicit `s_H`, tail `1/32`), and is unsound unless its
+thresholds thread a `phi`-gap of explicit size `s_H + s_B` at some tested
+coordinate (union tail `1/(32|T|)`); by the imported MU-obs bound no such
+gap can be exploited at Hoeffding scale, and at Bernstein scale its
+existence is pair-dependent and uncomputed in general. The uniform
+in-window DF decision is therefore still open, with the exact criterion
+stated in [lemmaw-chern-506.md](lemmaw-chern-506.md) §6.
+Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-16, `o7chernaudit` packet).**
+[lemmaw-chern-506-review.md](lemmaw-chern-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_chern_audit.py](verify_506_lemmaw_chern_audit.py),
+72,583 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (DF0 = DF exactly: candidate-only T(g) subset supp(p_g), read-independent tau_w, header L <= |g| <= U, u = 3, B_L = 2L+12, n_L >= C0 N*(B_L,L,1/8); R-CH-7: m' = |g| is undefined and p_g >= 1/m', |T(g)| <= m' <= 2L+12 hold for the fixed in-class two-run witness candidates, which is how the obstruction instantiates g; the threaded-gap subclass is exactly the complement of the obstructed cases and is delimited, not closed); item 2 **PASS with repairs** (Lemma 2.1 correct: |F| <= eta_L, E F^2 <= eta_L^2, eta_L/e^{-gamma L} = 59^{frac(L/25)-1} in [1/59,1], eta_L <= eps_L/2 at L >= 100; J10 Lemma Typ, J5 Lemma Upoly, JNEAR NearDF setup, JMU Theorem MU/gamma >= 11/100/e^{11/4} <= 16/window decomposition correct at their audited scopes, and the unnormalised e^{-gamma L} form is the R-MU-4-compliant one; R-CH-4: MU-obs rules out the sufficient mu-condition with constant 2 sqrt(32), not every phi-gap); item 3 **PASS with repairs** (all proof lines rechecked; R-CH-1: centred range of F is exactly (60/59)eta_L, so Bernstein gives 2 exp(-n t^2/(2 eta_L^2 + (40/59) eta_L t)), and both s_H (tail 1/32) and s_B (tail 1/(32|T|) under 49n >= 24+4 bitlen) still follow; R-CH-2: U_w - eta_L >= 2/m' - 2/(2L+12) >= 0 only; R-CH-3: near spikes have sign (-1)^k; R-CH-5: threading is necessary, not sufficient; R-CH-6: (iii) only needs tau_w >= p_g - eps_L, and Lemma 4.1's rejection sentence holds on Z_w; the conclusions of CHERN-1--3 and Lemma 4.1 stand); item 4 **PASS** (O7 stays OPEN, E27 unchanged, Section 6 labelled open, no general lower bound, no other leaf upgraded, scope lock respected; R-CH-8 withdraws "no near-spike route is left open"); item 5 **PASS with repairs** (packet verifier reruns OK (233 exact checks) in about 0.6 s, not vacuous overall after R-CH-9; independent audit verifier 72,583 exact checks, no shared code)>>
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
