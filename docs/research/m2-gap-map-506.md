@@ -921,7 +921,7 @@ for `L = 3` and `L = 4` for arbitrary pairs including shared-edge petals
 (Theorem 2.1 there: the fibre-note proof never uses edge-disjointness),
 and pinpoints exactly where the `L = 3, 4` method stops at `L >= 5`
 (Proposition 3.1 there): no offset triple is a vertex, and triple counts
-are not forced to 1 (ternary `L = 5` pair `000110111001 / 000100111011`
+are not forced to 1 (binary `L = 5` pair `000110111001 / 000100111011`
 with all pinning counts 2 at the shared vertex `0011`), so no degree-3
 route to vertex-multiset equality exists; length rigidity and the
 triple-support combinatorics stay open. (b) It settles the shared-edge
