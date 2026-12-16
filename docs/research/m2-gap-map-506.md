@@ -1669,6 +1669,26 @@ upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repair** R-O3CROT-A4 (GEN-LOW re-derived from C2-DEFECT at its audited scope and checked independently for 38459 instances: every u at m<=10, necklaces above, both G>=L and G<L, m<=14; the d=1 triviality re-derives; the packet's Block A exercises the T_s term at only one (m,L,d,s)); item 2 **PASS with repairs** R-O3CROT-A1, R-O3CROT-A2 (LOW-ROT reproduced to m<=24 with the capped V_low = {D_s = 0, s <= min(L-1,G-d)}: 184 V_low words, all rotations, V_low != V_full in 14 instances; without the cap V_full subset V_low fails; C2-ROT follows from (a)+(b) but is not equivalent to it, and (a) is OPEN as a universal statement); item 3 **PASS** (HIGH-SPEC reproduced exactly: 107645 instances, 1450 hold/hold, 106195 fail/fail, 0 mixed; PREF-EXT reproduced for 2513100 gap words over 467983 instances to m<=20 including G<d, with D_G = 0 => z = P); item 4 **PASS with repair** R-O3CROT-A5 (the committed -ge-l log reproduces byte-identically, 362/13/0/0; my own census gets 53868/6/0/0 and 204 valid words over every u at m<=24, and matches every per-L row of the audited table and every row of Sec. 5.3 for m=25..28; m=29,30 full rows not reproduced; at the four d=3 multis g_0=2, g_1=1, so END-LAG has the single equation TOP_2=0 and END-SPEC one slot t=1, resolved by (B) for u=011 and by (A) for u=001); item 5 **PASS with repair** R-O3CROT-A3 (single-lag non-isolation checked; the displayed m=14, L=12, d=4, u=0111 example gives D=lin=quad=0, the numbers -7=-8+1 occur (first in the m<=18 scan) at m=15, L=13, d=14, u=01011011011011, s=12); item 6 **PASS with repair** R-O3CROT-A2 (O3 stays OPEN, no leaf upgraded, the G<L multiset identity and c>=3 are OPEN; (a) and (b) now both explicitly OPEN); item 7 **PASS with repair** R-O3CROT-A6 (packet verifier rerun: 3102664 checks in about 2 minutes; per-block 13437/114/2981084/107646/315/68; mutations in every block are caught; block D is 107645 instances plus one range assertion); `O3` stays **OPEN**>>
 
+**Progress and refutation of the two-step reduction (2026-12-16, O3-step
+packet).** The note [x10-o3-step-506.md](x10-o3-step-506.md) (branch
+`research/506-s50-o3step-20261216`; exact verifier
+[verify_506_x10_o3_step.py](verify_506_x10_o3_step.py), 34849 checks,
+unaudited) refutes both steps of the `C2-ROT` reduction of the O3-crot
+packet. Step (a) fails at `m = 25`, `L = 21`, `d = 4`, `u = 101`: the exact
+`V_low` is `{742741, 873813, 873814, 1398101, 1398102, 1398106}`, containing
+the non-rotation `873814` (it satisfies every low lag and fails only at
+`s = 18, 19, 20`) and the rotations `rot_{+-2}(P)`; the sharp range
+`V_low = {P, rot_{+d}, rot_{-d}}` is computed for every `G >= L` instance
+with `m <= 24` and every `u`. Step (b) fails at `m = 31`, `L = 26`, `d = 4`,
+`u = 0101`: the rotations `rot_{+-2}(P)` are lag-valid and spectrum-good,
+outside the end-swap orbit (further witnesses at `m = 33, 35, 41`).
+Proved: Lemma ZERO-LAG (`d | m`, `G >= 2d`: lag `d` forces `z = P`,
+settling `C2-ROT` and the spectrum conclusion for `c = 2`, `G >= L`,
+`d | m`) and Lemma HIGH-ID (for `z = P`, `G < L`, `m >= 2d`:
+`D_{m-k} = A(k+r) + A(k-r) - 2A(k) + T_{d-k}`, the exact `G < L` high-lag
+system). The `G < L` multiset identity and `C2-ROT` stay **OPEN**. **No leaf
+changes status; O3 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
