@@ -1,0 +1,43 @@
+# m=2 valid=0 multi=0 nonrot=0 bad=0 perL
+# m=3 valid=0 multi=0 nonrot=0 bad=0 perL
+# m=4 valid=0 multi=0 nonrot=0 bad=0 perL
+# m=5 valid=0 multi=0 nonrot=0 bad=0 perL
+# m=6 valid=0 multi=0 nonrot=0 bad=0 perL
+# m=7 valid=2 multi=0 nonrot=0 bad=0 perL 6:2
+# m=8 valid=2 multi=0 nonrot=0 bad=0 perL 7:2
+# m=9 valid=2 multi=0 nonrot=0 bad=0 perL 8:2
+# m=10 valid=2 multi=0 nonrot=0 bad=0 perL 9:2
+# m=11 valid=2 multi=0 nonrot=0 bad=0 perL 10:2
+# m=12 valid=2 multi=0 nonrot=0 bad=0 perL 11:2
+# m=13 valid=7 multi=0 nonrot=0 bad=0 perL 11:5 12:2
+# m=14 valid=7 multi=0 nonrot=0 bad=0 perL 12:5 13:2
+# m=15 valid=7 multi=0 nonrot=0 bad=0 perL 13:5 14:2
+# m=16 valid=7 multi=0 nonrot=0 bad=0 perL 14:5 15:2
+# m=17 valid=7 multi=0 nonrot=0 bad=0 perL 15:5 16:2
+# m=18 valid=7 multi=0 nonrot=0 bad=0 perL 16:5 17:2
+MULTI m=19 L=16 d=2 u=1 G=17 count=3 z=1101010101010101 k=2 z=10101010101010101 k=0 z=10101010101010110 k=15
+# m=19 valid=18 multi=1 nonrot=0 bad=0 perL 16:11 17:5 18:2
+# m=20 valid=16 multi=0 nonrot=0 bad=0 perL 17:9 18:5 19:2
+MULTI m=21 L=18 d=2 u=1 G=19 count=3 z=110101010101010101 k=2 z=1010101010101010101 k=0 z=1010101010101010110 k=17
+# m=21 valid=18 multi=1 nonrot=0 bad=0 perL 18:11 19:5 20:2
+# m=22 valid=16 multi=0 nonrot=0 bad=0 perL 19:9 20:5 21:2
+MULTI m=23 L=20 d=2 u=1 G=21 count=3 z=11010101010101010101 k=2 z=101010101010101010101 k=0 z=101010101010101010110 k=19
+# m=23 valid=18 multi=1 nonrot=0 bad=0 perL 20:11 21:5 22:2
+# m=24 valid=16 multi=0 nonrot=0 bad=0 perL 21:9 22:5 23:2
+MULTI m=25 L=21 d=2 u=1 G=23 count=3 z=1101010101010101010101 k=2 z=10101010101010101010101 k=0 z=10101010101010101010110 k=21
+MULTI m=25 L=22 d=2 u=1 G=23 count=3 z=1101010101010101010101 k=2 z=10101010101010101010101 k=0 z=10101010101010101010110 k=21
+MULTI m=25 L=21 d=3 u=11 G=22 count=3 z=111011011011011011011 k=3 z=1011011011011011011011 k=0 z=1011011011011011011101 k=19
+# m=25 valid=37 multi=3 nonrot=0 bad=0 perL 21:19 22:11 23:5 24:2
+MULTI m=26 L=22 d=3 u=1 G=23 count=3 z=101001001001001001001 k=3 z=1001001001001001001001 k=0 z=1001001001001001001010 k=20
+# m=26 valid=33 multi=1 nonrot=0 bad=0 perL 22:17 23:9 24:5 25:2
+MULTI m=27 L=23 d=2 u=1 G=25 count=3 z=110101010101010101010101 k=2 z=1010101010101010101010101 k=0 z=1010101010101010101010110 k=23
+MULTI m=27 L=24 d=2 u=1 G=25 count=3 z=110101010101010101010101 k=2 z=1010101010101010101010101 k=0 z=1010101010101010101010110 k=23
+# m=27 valid=35 multi=2 nonrot=0 bad=0 perL 23:17 24:11 25:5 26:2
+MULTI m=28 L=24 d=3 u=11 G=25 count=3 z=111011011011011011011011 k=3 z=1011011011011011011011011 k=0 z=1011011011011011011011101 k=22
+# m=28 valid=33 multi=1 nonrot=0 bad=0 perL 24:17 25:9 26:5 27:2
+MULTI m=29 L=25 d=2 u=1 G=27 count=3 z=11010101010101010101010101 k=2 z=101010101010101010101010101 k=0 z=101010101010101010101010110 k=25
+MULTI m=29 L=26 d=2 u=1 G=27 count=3 z=11010101010101010101010101 k=2 z=101010101010101010101010101 k=0 z=101010101010101010101010110 k=25
+MULTI m=29 L=25 d=3 u=1 G=26 count=3 z=101001001001001001001001 k=3 z=1001001001001001001001001 k=0 z=1001001001001001001001010 k=23
+# m=29 valid=37 multi=3 nonrot=0 bad=0 perL 25:19 26:11 27:5 28:2
+# m=30 valid=31 multi=0 nonrot=0 bad=0 perL 26:15 27:9 28:5 29:2
+TOTAL valid=362 multi=13 nonrot=0 bad=0

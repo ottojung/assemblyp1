@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q13-506.md](lean-506-guard-q13-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the primitivity stage (`primCode_runs` at cost at most `64 (n L) + 64`, decision bit `primOK`) with the border-pass design and its decision equivalence `isPrimitive_iff_lb`, but `(Q)`, `(BND)`, the `(S)` branch, the gate test and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved.>>
-AUDIT: [lean-506-guard-q13-review-506.md](lean-506-guard-q13-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch). `primCode_runs` is a genuine `Runs` derivation of the fixed 39-instruction `primCode` with cost at most `64 (n L) + 64` and output bit `primOK`, `isPrimitive_iff_lb`/`primOK_eq_decision` identify the decision with the guard's predicate, and a kernel-checked instance inhabits the layout hypotheses. E43 stays OPEN: `(Q)`, `(BND)`, `(S)`, the gate test and the assembly are still not refined.>>
+NOTE: [lean-506-guard-q14-506.md](lean-506-guard-q14-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the gate test (`gateCode_runs`, cost `10 * clog 2 L + 49 <= 10 * (n L) + 49`, decision bit `gate L u n`) with `gate_iff_fails`, while the earlier q13 primitivity stage remains the audited `primCode_runs` (cost at most `64 (n L) + 64`, decision bit `primOK`); `(Q)`, `(BND)`, the `(S)` branch and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved. The gate stage of this packet is not yet independently audited.>>
+AUDIT: [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and evidence-script only, applied on this review branch).>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -436,6 +436,8 @@ NODE: X10' slice (P-sound) at B=L
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<(P-sound) is **OPEN** on the slice `B = L`>>
+AUDIT: [x10-o5-gate-506-review.md](x10-o5-gate-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-GATE-1 (applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
 
 ENTRY E24
 NODE: (H_conn) connectivity hypothesis
@@ -1622,6 +1624,50 @@ proved theorem or finite count is weakened otherwise. **O3 stays OPEN;
 nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (ROT-BQ, LIN, ROT-SHIFT, SLOT and MATCH re-derived; all identities rerun over every `u`, not only necklaces: 296 end-swap instances at `m <= 26`, 1044 nonzero slot defect vectors, 4688 window-equality cases; no repair); item 2 **PASS** (END-LAG and END-SPEC re-derived; the census `U`/`V`/`Zp` forms and the `p`-identity checked over every `u` at `m <= 26`; 216 TOP instances with proportional spectra, 128 of them vacuous; the three `m = 19` words are exactly `P`, `rot_{+2}(P)`, `rot_{-2}(P)` with `h = 2d-1`); item 3 **PASS with repair** R-O3ROT-1 (the identity `D_G = -ham` is verified exhaustively for every `u` and gap word at `m <= 16`, including the `m < 2d` range, and on fixed families at `m = 17..20`; the proof uses `m >= 2d`, so the theorem statement is narrowed to `m >= 2d` and `G < d` is marked open); item 4 **PASS with repairs** R-O3ROT-2, R-O3ROT-3 (C2-ROT reproduced: 150 necklace instances, 156 valid words, multi-solutions exactly at `m = 19, 21, 23`; over every `u`: 192 instances, 204 valid words, all `P`/`rot_{+d}`/`rot_{-d}` and spectrum-proportional; the counting convention is stated and the `m <= 28` scratch claims are narrowed to `m <= 24`); item 5 **PASS** (arbitrary-`z` C2-ROT, the `G < L` multiset identity, `G < d` and `c >= 3` stay OPEN, WORDS-LAG stays OPEN for `c = 2`, `O3` stays OPEN, no leaf upgraded); item 6 **PASS with repair** R-O3ROT-1 (packet verifier rerun: 98527 checks in about 8 s, mutations in Blocks A, D, E and G are caught; Block G skips `m < 2d` and Block E enumerates `u` up to rotation, both recorded); `O3` stays **OPEN**>>
+
+**Progress, reduction and census extension (2026-12-16, O3-crot packet).**
+The note [x10-o3-crot-506.md](x10-o3-crot-506.md) §0 (branch
+`research/506-s50-o3crot-20261216`; exact verifier
+[verify_506_x10_o3_crot.py](verify_506_x10_o3_crot.py), 3102664 checks,
+unaudited) proves Lemma GEN-LOW (the general-gap defect identity
+`D_s = F_s + lin_s + cross_s + quad_s` for `s <= G - d`) and reduces
+arbitrary-`z` C2-ROT to two exact steps: low lags force the rotation orbit
+(computed to `m <= 24`, with `V_low != V_full` occurring) and rotations
+are classified (open except the end-swap orbit closed by END-LAG/END-SPEC).
+It records HIGH-SPEC (high lags hold iff the spectrum is proportional for
+`z = P`, all `107645` instances with `m <= 18`: `1450` hold/hold,
+`106195` fail/fail, never mixed) and PREF-EXT (`D_G = -ham` for every gap
+word to `m <= 20` including `G < d`) as finite computations, with the
+non-telescoping obstructions stated. The committed rerunnable Go searcher
+[verify_506_x10_o3_crot_census.go](verify_506_x10_o3_crot_census.go)
+extends the census to `m <= 30`: in `G >= L`, `362` lag-valid gap words,
+all `P`/`rot_{+-d}` with proportional spectra, multi-solutions exactly the
+`13` listed triples (four with non-vacuous `TOP_2 = 0` at `d = 3`); full
+range `0` non-rotations, `0` bad spectra throughout. C2-ROT, the `G < L`
+multiset identity, `G < d` and `c >= 3` stay **OPEN**. **No leaf changes
+status; O3 stays OPEN.**
+
+**Audit (2026-12-16, O3-crot packet).** The note
+[x10-o3-crot-506.md](x10-o3-crot-506.md) §0 is independently audited in
+[x10-o3-crot-506-review.md](x10-o3-crot-506-review.md) §0 with a
+from-scratch exact verifier
+[verify_506_x10_o3_crot_audit.py](verify_506_x10_o3_crot_audit.py)
+(`3127770` checks, `OK`, about 2 minutes; no code shared with the packet
+verifier). Lemma GEN-LOW is re-derived from C2-DEFECT at its audited scope
+and checked at wider scope than the packet; LOW-ROT (`m <= 24`), HIGH-SPEC
+(`107645` instances, `1450`/`106195`/`0`) and PREF-EXT (`m <= 20`
+including `G < d`) are reproduced exactly as computations. The committed
+`G >= L` census log reproduces byte-identically (`362`/`13`/`0`/`0`), and
+the full labelled census is reproduced by an independent census through
+`m = 28` (every `m <= 24` row equals the audited twoarc table; `53868`/`6`
+over every `u`, `204` valid words in `G >= L`); the `m = 29, 30` full rows
+are not independently reproduced. The displayed `D = -7 = -8 + 1`
+witness is false and is replaced, `V_low` needs its `L-1` cap, and the
+reduction to steps (a)+(b) is an implication with both steps OPEN. No
+proved theorem or finite count is weakened. **O3 stays OPEN; nothing is
+upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS with repair** R-O3CROT-A4 (GEN-LOW re-derived from C2-DEFECT at its audited scope and checked independently for 38459 instances: every u at m<=10, necklaces above, both G>=L and G<L, m<=14; the d=1 triviality re-derives; the packet's Block A exercises the T_s term at only one (m,L,d,s)); item 2 **PASS with repairs** R-O3CROT-A1, R-O3CROT-A2 (LOW-ROT reproduced to m<=24 with the capped V_low = {D_s = 0, s <= min(L-1,G-d)}: 184 V_low words, all rotations, V_low != V_full in 14 instances; without the cap V_full subset V_low fails; C2-ROT follows from (a)+(b) but is not equivalent to it, and (a) is OPEN as a universal statement); item 3 **PASS** (HIGH-SPEC reproduced exactly: 107645 instances, 1450 hold/hold, 106195 fail/fail, 0 mixed; PREF-EXT reproduced for 2513100 gap words over 467983 instances to m<=20 including G<d, with D_G = 0 => z = P); item 4 **PASS with repair** R-O3CROT-A5 (the committed -ge-l log reproduces byte-identically, 362/13/0/0; my own census gets 53868/6/0/0 and 204 valid words over every u at m<=24, and matches every per-L row of the audited table and every row of Sec. 5.3 for m=25..28; m=29,30 full rows not reproduced; at the four d=3 multis g_0=2, g_1=1, so END-LAG has the single equation TOP_2=0 and END-SPEC one slot t=1, resolved by (B) for u=011 and by (A) for u=001); item 5 **PASS with repair** R-O3CROT-A3 (single-lag non-isolation checked; the displayed m=14, L=12, d=4, u=0111 example gives D=lin=quad=0, the numbers -7=-8+1 occur (first in the m<=18 scan) at m=15, L=13, d=14, u=01011011011011, s=12); item 6 **PASS with repair** R-O3CROT-A2 (O3 stays OPEN, no leaf upgraded, the G<L multiset identity and c>=3 are OPEN; (a) and (b) now both explicitly OPEN); item 7 **PASS with repair** R-O3CROT-A6 (packet verifier rerun: 3102664 checks in about 2 minutes; per-block 13437/114/2981084/107646/315/68; mutations in every block are caught; block D is 107645 instances plus one range assertion); `O3` stays **OPEN**>>
 
 **Closes M2 if proved?** One of the four; see O1.
 
@@ -3059,6 +3105,59 @@ exactly; `P_0(76) = 0.267536319910` and `Bworst16(76) = 0.007145643596`
 are confirmed. The universal O5 statement stays **OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5F-1--R-O5F-4 (applied on this review branch); the blocker decomposition, the counter-type grouping, the extended certified range with the exact `P_0` trace, the `K0 = 414` obstruction and the scope pass after the repairs, and the universal O5 statement stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-16, O5 gate packet; unaudited).**
+[x10-o5-gate-506.md](x10-o5-gate-506.md) (exact verifier
+`verify_506_x10_o5_gate.py`) replaces the majority step on the
+periodic-defect family `S_k` (`L = 16k`) for `k >= 133` by the gate
+route. It proves a decomposition of the total located mass
+`P(k)` into one augmented regular-origin sum (all 16 residue
+classes), one summed near-origin block (32 origins), and the no-hit
+trace, and evaluates `P(k)` exactly by CRT traces for
+`133 <= k <= 206` (865 primes, bound `60^L`): `P(133) = 0.186871...`
+falling to `P(206) = 0.080085...`, in particular `P(k) <= 1/3` at
+every such `k`. For `k >= 206` the imported located-mass bound gives
+`P(k) <= Pup(m(k))` with exact `Pup(102) = 0.329800... <= 1/3` and a
+checked monotonicity step, so `P(k) <= 1/3` for all larger `k` (exact
+Pup crossing at `k = 206`). The imported gate theorem therefore
+gives slice `(P-sound)` on `S_k` for every `k >= 133` at every
+`u >= 3` with `C_0 <= 6 x 10^8`, by located-gate abstention inside
+`ANCHOR` (`O(nL)`, length-blind, same `n = 4L(u+2)`); combined with
+the far packet the family record is `25..126` at every `u >= 3`,
+`127..132` at the exact thresholds, and `133..infinity` by the gate
+(in particular every `k >= 25` at `u >= 92`). Exact `P(k)` also
+measures the true majority margin on `133..206`: the upper bound
+`P(k) - 1/10` crosses zero at `k = 188` (exact),
+so the majority itself, not only its certificates, fails there by
+located-mass decay (float class traces: class 0 carries about 98% of
+`P`, the true worst bad mass is about `0.002`, the union requirement
+is crossed between `k = 160` and `175` in float evidence; the exact
+lower bound with `Bworst16` certifies the union at `u = 3`
+contiguously to `159`), while the
+gate fails at `k = 25` where `P >= P_0(25) > 1/3` exactly. The
+universal vote/gate bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
+
+**Independent audit (2026-12-16, O5 gate audit).**
+[x10-o5-gate-506-review.md](x10-o5-gate-506-review.md) (independent exact
+verifier `verify_506_x10_o5_gate_audit.py`, written from the definitions
+with no shared code: its own Aho-Corasick construction, its own
+near/joint run DP, and its own prime list, 875 primes below
+`5 x 10^6`) audits the paragraph above: all seven items PASS, with one
+repair R-GATE-1 (the "every other class `<= 0.000041`" float display at
+`k = 133`; the independent class sums give `0.00004145` at class 4,
+narrowed to `0.000042`; no decision changes). The decomposition is
+re-validated as an identity at `k = 3` for all 48 origins against direct
+per-step traces; `P(k)` is reproduced exactly for every `133 <= k <= 206`
+from the different prime set (all residues checked, `3 N_k <= 60^L`
+exact at every `k`); `Pup(102) = 0.3298... <= 1/3` and the monotonicity
+step hold exactly for every `m >= 102` (so every `k >= 206`, including
+beyond `413`), with `Pup(101) > 1/3` so the crossing at `206` is exact;
+the (I-GATE) hypotheses are exactly met and the `C_0` corner is exact;
+the seam `126..133` has no gap and the `k = 132` threshold is
+independently re-derived as `92`; the `P - 1/10` crossing is exactly at
+`188`, the `u = 3` union bound exactly to `159`, and
+`P_0(25) = 0.548783258 > 1/3` exactly. The packet verifier reruns to
+`547 checks, 0 failed`. The universal O5 statement stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
