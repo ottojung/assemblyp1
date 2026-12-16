@@ -49,7 +49,7 @@ only).
 | # | Item | Verdict |
 |---|---|---|
 | 1 | Conjecture 5.2+ of [x10-o1-share-506.md](x10-o1-share-506.md): edge-disjoint simple cycles sharing `k >= 2` vertices have `F(m 1_C + m2 1_Y) >= 2` for **all** `m, m2 >= 1` | **PROVED here** (Theorem 2.1) |
-| 2 | Conjecture 5.1 of [x10-o1-share-506.md](x10-o1-share-506.md) (shared-one exclusion) | **OPEN** in general; **PROVED here for `L = 3` and `L = 4`** (every alphabet, Theorem 3.1); no counterexample in the exact searches of Sec. 3.4 |
+| 2 | Conjecture 5.1 of [x10-o1-share-506.md](x10-o1-share-506.md) (shared-one exclusion) | **OPEN** in general; **PROVED here for `L = 3` and `L = 4`** (every alphabet, Theorem 3.2); no counterexample in the exact searches of Sec. 3.4 |
 | 3 | The conditional reduction of [x10-o1-share-506.md](x10-o1-share-506.md) Sec. 5 (no two-petal truth is triple-balanced) | now conditional on **Conjecture 5.1 alone** (Corollary 4.1; Conjecture 5.2+ is Theorem 2.1) |
 | 4 | Unconditional consequence: a two-petal singleton-fibre truth with `k >= 2` shared vertices is **not** triple-balanced | **PROVED here** (Corollary 4.2) |
 | 5 | O1 / Milestone 2 / Lean / manuscript | **OPEN / NOT CLAIMED / NOT DONE / NOT CHANGED** |
@@ -274,6 +274,17 @@ committed script (the cycle count grows from 179 at `k = 4` and 30176 at
 `k = 5` to tens of millions by length 41), so this run is partial and is
 evidence only.
 
+An auxiliary exact Go searcher
+([verify_506_x10_o1_fibre_search.go](verify_506_x10_o1_fibre_search.go))
+extends the same scan to cycles of length `<= 33`: 5054722 cycles, 95017
+equal-`2,3` pairs, **none** sharing exactly one vertex.  It groups by
+64-bit hashes of the exact normalized degree-`2,3` data (equal marginals
+always give equal hashes, so there are no false negatives), and agrees
+with the Python verifier at length caps 17 (6377 cycles, 8 pairs) and 21
+(42826 cycles, 64 pairs).  A first attempt to extend this run to length
+41 was killed (SIGKILL) without output and is not used; the complete
+`B(2,6)` universe remains unenumerated.
+
 Finite checks are evidence for the named instances only. The general
 exclusion at `L >= 5` remains open.
 
@@ -289,8 +300,9 @@ the single word `S` is connected, so the petals share a vertex. If they
 shared `k >= 2` vertices, Theorem 2.1 would give `F(c_S) >= 2`, a
 contradiction; so `k = 1`. Then
 [x10-o1-share-506.md](x10-o1-share-506.md) Theorem 4.3(2) gives equal
-normalized degree-`2,3` marginals of `Y` and `C`, contradicting
-Conjecture 3.1. `[]`
+normalized degree-`2,3` marginals of `Y` and `C` (hence also equal
+degree-`1` marginals, so the `gcd(|C|,|Y|) > 1` hypothesis of Conjecture 3.1
+is automatic for the primitive `C, Y`), contradicting Conjecture 3.1. `[]`
 
 **Corollary 4.2 (unconditional).** A two-petal `PB1` truth with singleton
 fibre whose petals share `k >= 2` vertices is not triple-balanced.
@@ -370,7 +382,10 @@ scopes; fixed `Q <= 1021` with `C = 2^4149`.
 
 **Evidence.** Proofs in Secs. 2-4; the exact searches of Sec. 3.4 and the
 fibre computations of the verifier (114 checks, all passing). The complete
-`B(2,6)` universe was not enumerated; the committed run is partial.
+`B(2,6)` universe was not enumerated; the committed runs are partial (length
+`<= 24` in the Python verifier, length `<= 33` in the auxiliary Go searcher
+[verify_506_x10_o1_fibre_search.go](verify_506_x10_o1_fibre_search.go), both
+with zero shared-one equal-`2,3` pairs).
 
 **Failed approaches.** (i) Proving the shared-one exclusion at `L >= 5` by
 pinning the shared vertex with a degree-3 pattern: impossible, since a
@@ -381,8 +396,13 @@ equals the fibre, but it depends on the exact arborescence count of the
 pair and is not uniformly `>= 2`; the direct construction is what proves
 the theorem. (iii) Completing the `B(2,6)` universe: the cycle count grows
 from 179 (`k = 4`) and 30176 (`k = 5`) and already exceeds 163000 cycles of
-length `<= 24` (committed verifier), so exhaustiveness is not attainable in
-the time bound; the search was capped and is labelled partial.
+length `<= 24` (committed verifier; length `<= 33` in the auxiliary
+searcher), so exhaustiveness is not attainable in the time bound; the
+search was capped and is labelled partial.  A run to length 41 was killed
+(SIGKILL) without output and contributed nothing.  An early version of the
+auxiliary searcher had a transposed degree-3 index; it was caught by
+cross-validation against the Python verifier and fixed before any number
+from it was used.
 
 **Recommended next packet.** (a) The shared-one exclusion at `L >= 5` --
 the only remaining ingredient of the conditional two-petal reduction --
@@ -396,4 +416,5 @@ two-petal truth and the degree-4 arm's remainder question changes.
 **Branch and commit.** `research/506-s50-o1fibre-20261216`, based on
 `origin/optimal-noisy` at `44bdfb90` with
 `origin/research/506-s50-o1shareaudit-20261216` merged first; this note,
-its verifier and the O1 gap-map update are committed on it (signed).
+its verifier, the auxiliary search program and the O1 gap-map update are
+committed on it (signed).

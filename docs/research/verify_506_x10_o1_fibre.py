@@ -27,13 +27,13 @@ Checks
     distinct cyclic words;
 [D] the Euler-fibre quotient Q = t_w prod(out-1)! / prod c! at
     (m,1), m = 1..4: Q = m+1 on the L = 4 pair and Q = (m+1)(m^2+1) on
-    the L = 6 mechanism (finite values only), and F(m,1) >= Q(m);
+    the L = 6 mechanism (finite values only), and F(m,1) = Q(m);
 [E] complete de Bruijn universes B(2,k), k = 1..5 (L = k+1): no pair of
     distinct simple cycles with gcd > 1, equal normalized degree-2 and
     degree-3 marginals and exactly one shared vertex; for k = 5 the counts
     reproduce the audited B(2,5) data (30176 cycles, 29384 equal-2,3
     pairs, minimum shared vertices 4);
-[F] partial B(2,6) universe (L = 7), simple cycles of length <= CAP+1:
+[F] partial B(2,6) universe (L = 7), simple cycles of length <= CAP_LEN:
     same exclusion, no shared-one equal-2,3 pair; the run is partial (the
     complete universe is out of reach in this script), so it is evidence
     only.
@@ -357,7 +357,7 @@ def sec_D():
             Q, tw = euler_quotient(cnt)
             check(Q == formula(m), f"[D] quotient at (m,1), m = {m}: {Q} == {formula(m)}")
             F = len(fibre(cnt))
-            check(F >= Q, f"[D] F = {F} >= Q = {Q} (m = {m})")
+            check(F == Q, f"[D] F = {F} == Q = {Q} (m = {m})")
 
 
 def sec_E():

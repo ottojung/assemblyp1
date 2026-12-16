@@ -884,8 +884,10 @@ for `L = 3` and `L = 4` for every alphabet (Theorem 3.2 there) and stays
 **OPEN** for `L >= 5`; exact searches find no counterexample, including
 the complete universes `B(2,k)` for `k <= 5` (reproducing the audited
 `B(2,5)` data: 30176 cycles, 29384 equal-`2,3` pairs, minimum 4 shared
-vertices) and a partial `B(2,6)` run to cycle length 24 (163225 cycles,
-386 equal-`2,3` pairs, none sharing exactly one vertex; §3.4 there). O1
+vertices), a partial `B(2,6)` run to cycle length 24 (163225 cycles,
+386 equal-`2,3` pairs, none sharing exactly one vertex) and an auxiliary
+exact searcher extending it to cycle length 33 (5054722 cycles, 95017
+equal-`2,3` pairs, none sharing exactly one vertex; §3.4 there). O1
 stays **OPEN**: no branch, selector or constant changes.
 
 
