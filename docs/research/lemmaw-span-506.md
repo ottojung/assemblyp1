@@ -10,7 +10,9 @@ coordinate check with a fixed threshold) and one proved obstruction for a
 precisely defined studentised width-`L` coordinatewise class
 (Theorem SpanObs: at `B = 2L+12` those checks accept a wrong in-class
 candidate with probability `>= 7/8` at `n >= C N*` for every fixed `C`),
-both modulo the audited imports of §1; not independently audited.**
+both modulo the audited imports of §1; independently audited in
+[lemmaw-span-506-review.md](lemmaw-span-506-review.md) §0 (PASS with
+repairs R-SPAN-1–R-SPAN-6, 2026-12-16, applied inline).**
 Session 50, 2026-12-16, branch `research/506-s50-o7span-20261215`, based
 on `origin/optimal-noisy` at `33ea2364` (which contains the audited
 `o7select` packet: Theorem Blind, Theorem Imp-F, Theorem QL, with
@@ -77,6 +79,16 @@ every candidate `g` of length `m` (read-dependent allowed):*
 - *(sound, same length) if `m = h` and `g` is not a rotation of `S`,
   `Pr[Psi_span accepts g] <= 2^{-u}`.*
 
+*(Arbitrary `delta`; audit repair R-SPAN-3, 2026-12-16.)* For every
+`0 < delta <= 1/8`, put `u = ceil(log2(1/delta)) >= 3` and run
+`Psi_span(..., u)`. Then `2^{-u} <= delta < 2^{-(u-1)}`, the same
+worst-case `O(nL)` bound holds, and for every `n >= 5 C_1 N*(B,L,delta)`
+the completeness and same-length soundness conclusions hold with
+`2^{-u}` replaced by `delta`: indeed (J8) at `s' = u - log2(1/delta) in
+[0,1)` gives `N*(B,L,2^{-u}) <= 5^{ceil(s'/2)} N*(B,L,delta) <=
+5 N*(B,L,delta)`, so `n >= C_1 N*(B,L,2^{-u})` and the dyadic theorem
+applies (the factor `5` is the absolute constant absorbed into `C_1`).
+
 *In particular `Psi_span` satisfies the same-length clause of Lemma W
 ([b-gt-l-width9-506.md](b-gt-l-width9-506.md) §0) on the named class
 `L >= 32`, `B > 2^{L-2}`. The Theorem Blind pair of
@@ -93,21 +105,39 @@ deconvolved variance bases `b_L^2 = (961/784)^L < (5/4)^L` and
 
 ### Theorem SpanObs (studentised width-`L` coordinate checks fail near `B ~ L`; proved here modulo §1 imports)
 
-*Define (at `u = 3`, `z = ln(4m/eps)`, `eps = 1/8`, header `m <= U'` with
-`U'` the `G' = 2^23` dispatch ceiling of `Psi_W`) the four
-width-`L` coordinatewise check classes of §4: deconvolved with thresholds
-`tau_w >= 3 b_L z/n` (SD, containing `Psi_W`), deconvolved population-
-studentised `tau_w >= c sqrt(Var_g(T_w) z/n)` for a fixed `c > 0`
-(PD_c), noisy with `tau_w >= 3z/n` (SN, containing `Psi_N`), and noisy
-population-studentised `tau_w >= c sqrt(q_g(w)(1-q_g(w)) z/n)` (PN_c),
-each a conjunction over any subset `T(g) subset supp(p_g)`. For every
-fixed `C > 0` and `c > 0` there are `L >= 10`, `B = 2L+12` and
-`n >= C N*(B,L,1/8)` at which every check in these classes accepts the
-wrong in-class candidate with probability `>= 7/8`: both for the
-cross-length two-run pair `S_L = A^(L+5)C`, `g_L = A^(L+12)CA^(L-2)C`
-and for the same-length pair `S_L`, `g'_L = A^(L+5)G` (both in
-`C_506(L)`). Hence no check in classes SD/PD_c/SN/PN_c satisfies Lemma W
-(same-length or cross-length) uniformly near `B ~ L`.*
+*Fix `L >= 2`, `u = 3` (`eps = 1/8`), `z = ln(4m/eps) = ln(32m)`,
+`q_g(w) = sum_{v in Sigma^L} p_g(v) prod_{i=0}^{L-1} K(v_i,w_i)`,
+`qhat(w) = (1/n) sum_{i=1}^n 1[Y_i = w]`,
+`Pdec(w) = (1/n) sum_{i=1}^n T_w(Y_i)` (all `n` reads), and header
+`L <= m <= U'` where
+`U' = max{u0 in [0,n+L+1] : 3*2^23*u0^4 <= nL}` is the `G' = 2^23`
+dispatch ceiling of `Psi_W` at `u = 3`. A width-`L` coordinatewise check
+is specified by a subset `T(g) subset supp(p_g)` (possibly empty or
+read-dependent) and deterministic read-dependent thresholds `tau_w`
+satisfying the class lower bound below on every input; it accepts iff
+the header passes and its acceptance condition holds for every
+`w in T(g)`. The four classes of §4 are:*
+- *SD (deconvolved): acceptance `|Pdec(w)-p_g(w)| <= tau_w` with
+  `tau_w >= 3 b_L z/n`; contains `Psi_W` on the Lemma W candidate domain
+  `L <= m <= U'` (take `T(g)=supp(p_g)` and its empirical-variance
+  threshold);*
+- *PD_c (deconvolved population-studentised, fixed `c > 0`): same
+  acceptance condition with `tau_w >= c sqrt(Var_g(T_w) z/n)` (`Var_g`
+  under the candidate read law);*
+- *SN (noisy): acceptance `|qhat(w)-q_g(w)| <= tau_w` with
+  `tau_w >= 3 z/n`; contains `Psi_N` on `L <= m <= U'`
+  (`T(g)=supp(p_g)`);*
+- *PN_c (noisy population-studentised, fixed `c > 0`): same acceptance
+  with `tau_w >= c sqrt(q_g(w)(1-q_g(w)) z/n)`.*
+
+*For every fixed `C > 0` and `c > 0` there are `L >= 10`, `B = 2L+12`
+and `n >= C N*(B,L,1/8)` at which every check in these classes accepts
+each of the wrong in-class candidates separately with probability
+`>= 7/8`: for the cross-length two-run pair
+`S_L = A^(L+5)C`, `g_L = A^(L+12)CA^(L-2)C` and for the same-length pair
+`S_L`, `g'_L = A^(L+5)G` (both candidates in `C_506(L)`; the `>= 7/8`
+bound is per candidate). Hence no check in classes SD/PD_c/SN/PN_c
+satisfies Lemma W (same-length or cross-length) uniformly near `B ~ L`.*
 
 The proof (§§3–4) is a typicality argument: at `n = poly(L)` reads, with
 probability `>= 7/8` every deconvolved coordinate value on every read has
@@ -170,6 +200,12 @@ Imported audited inputs used, at their stated scopes:
 - (J7) Theorem Blind of [lemmaw-select-506.md](lemmaw-select-506.md)
   (audited PASS with repairs R1–R4): blind pairs at `L >= 32` with
   prime `h in (2^{L-2}, 2^{L-1})`, used in §2 only as the test instance.
+- (J8) `N*` exponent-shift stability (`X2'(c)` of
+  [composition3-promise-506.md](composition3-promise-506.md) §X2';
+  PROVED and audited): for every `s' >= 0`,
+  `N*(B,L,t+s') <= 5^{ceil(s'/2)} N*(B,L,t)` uniformly in `B,L`. Used
+  in §2 to extend the dyadic failure `2^{-u}` to all
+  `0 < delta <= 1/8` with factor `5`.
 
 Everything else is proved here or is finite (verifier). The elementary
 bounds `ln(1+x) <= x`, `ln x <= 2(sqrt(x)-1)`, `e^x >= x^k/k!`, and the
@@ -193,14 +229,33 @@ Pdec(w) = (1/n_1) sum_{i<=n_1} prod_{j=0}^{L-1} M(w_j, Y_{i,j}),
 and accept iff `|Pdec(w) - p_g(w)| <= 1/(4U)` for all `w in W_g`.
 It is deterministic and length-blind (uses only `n, L, u, g`, the reads).
 
-**Runtime (all `n >= 1`).** On header-passing inputs `L <= m <= U`, so
-`m^4 <= U^4 <= nL/(Gu)` and `m^2 <= sqrt(nL/(Gu)) <= nL` (the last step
-uses `nL >= Gu*U^4 >= Gu >= 1` on such inputs, since `U >= m >= L >= 32`)
-— the width9 §4 accounting. Hence the window list costs
-`O(mL) <= O(m^2) <= O(nL)`, and the frequencies cost
-`O(n_1 * |W_g| * L) <= O(n_1 m L) <= O(nL/2)` by `n_1 <= n/(2m)`.
-Header-failing inputs cost `O(log(n+L+1))`. Total worst-case `O(nL)`
-(verifier block [G] instances).
+**Runtime (all `n >= 1`; audit repair R-SPAN-5, 2026-12-16).** On
+header-passing inputs `L <= m <= U`, so `m^4 <= U^4 <= nL/(Gu)` and,
+since `U >= m >= L`, `Gu L^3 <= n`; in particular `L <= n` and
+`m^2 <= sqrt(nL/(Gu)) <= n`. The `m` cyclic `L`-windows of `g` are
+listed and deduplicated deterministically (for example by sorting or
+pairwise comparison of length-`L` strings) in `O(m^2 L) <= O(nL)` word
+operations. For the exact deconvolved frequencies, each factor is
+`M(w_j,Y_{i,j}) = 59/56` on a match and `-1/56` on a mismatch, so with
+`k_{i,w} = #{j : w_j != Y_{i,j}}`,
+
+```
+T_w(Y_i) = (-1)^{k_{i,w}} 59^{L-k_{i,w}} / 56^L.
+```
+
+Precompute the integer numerators `c_k = (-1)^k 59^{L-k}`
+(`0 <= k <= L`) and `56^L` by repeated multiplication by one-word
+constants (`O(L^2)` word operations, dominated by `O(nL)` since
+`L^2 <= L^3 <= n <= nL` here); scan each pair `(i,w)` once to count
+`k_{i,w}` (`O(L)` word operations), accumulate
+`S_w = sum_i c_{k_{i,w}}` as an `O(L + log n)`-bit integer (the
+addition costs `O((L + log n)/word + 1) <= O(L)` word operations under
+the `Theta(log(nL+2))`-bit word-RAM model, subsumed by the scan), and
+test `|S_w m - n_1 56^L D_w(g)| * 4U <= n_1 56^L m` exactly. The
+frequencies cost `O(n_1 * |W_g| * L) <= O(n_1 m L) <= O(nL/2)` by
+`n_1 <= n/(2m)`; the final `|W_g| <= m <= n` comparisons cost
+`O(mL) <= O(nL)`. Header-failing inputs cost `O(log(n+L+1))`. Total
+worst-case `O(nL)` (verifier block [G] instances).
 
 **Uniform event.** Fix the truth `S` (`h <= B`). For each candidate
 length `m' in [L,U]` let `n_1' = floor(n/(2m'))` and `Pdec_{n_1'}(w)`
@@ -238,9 +293,10 @@ since `b_L >= 1`, `U >= 2`, `u >= 3`, `L >= 32`), (a)–(c) give
 `n_1' >= n/(2U)-1 >= 3max(A,B_0)-1 >= A+B_0 >= (160/3)b_L^2U^2 E'`.
 
 Now assume `L >= 32`, `B > 2^{L-2}`, `n >= C_1 N*(B,L,2^{-u})` with
-`C_1 = 10^15`. By (J3)–(J4) (`C_1 c_B >= 8*10^13 * (4/3) >= (4/3)G` —
-exact form: `(4/3)*10^9*60000 = 8*10^13 <= 10^15`, verifier [H]) and
-`B > 2^{L-2} > L`, we have `U >= B > 2^{L-2}`. Also
+`C_1 = 10^15`. By (J3)–(J4) (`C_1 c_B > 10^15/60000 = 5/3*10^10 >
+(4/3)*10^9 = (4/3)G`, equivalently
+`C_1 >= (4/3)G*60000 = 8*10^13` — audit repair R-SPAN-2, 2026-12-16;
+verifier [H]) and `B > 2^{L-2} > L`, we have `U >= B > 2^{L-2}`. Also
 `n >= G u U^4/L` by definition of `U`, so `n/(2U) >= G u U^3/(2L)`.
 
 - (a) `G u U^3/(2L) >= 160 b_L^2 U^2 (u+1)` follows from
@@ -307,9 +363,12 @@ thresholds at order `<= 4`).
 from clean window `v` and pattern `w`, with
 `T_w(Y) = prod_i M(w_i,Y_i)`,*
 `E[T_w(Y)^2 | v] = prod_i f(v_i,w_i)` *where `f = V = 3307/3136` if
-`v_i = w_i` and `f = U0 = 59/3136` otherwise. Hence for a truth `x`,*
+`v_i = w_i` and `f = U0 = 59/3136` otherwise. Hence for a truth `x`
+and `w in supp(p_x)`,*
 `E_x[T_w^2] >= p_x(w) V^L` *and*
-`Var_x(T_w) >= p_x(w) V^L - p_x(w)^2 >= V^L/|x| - 1`.
+`Var_x(T_w) >= p_x(w) V^L - p_x(w)^2 >= V^L/|x| - 1`;
+*the final lower bound is asserted only for `w in supp(p_x)` (audit
+repair R-SPAN-1, 2026-12-16).*
 
 *Proof.* Given `v`, the `Y_i` are independent, so
 `E[T_w^2|v] = prod_i sum_a M(w_i,a)^2 K(v_i,a)`. The per-position sums
@@ -317,7 +376,12 @@ are `V`/`U0` by direct `Fraction` computation over the four letters
 (verifier block [A]; the identity is also the audited Lemma F of
 [b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md) §2, imported audited at
 that scope). Terms with `v = w` contribute `p_x(w) V^L`; all terms are
-positive. `Var = E[T^2] - p_x(w)^2` and `p_x(w)^2 <= 1`. []
+positive. `Var = E[T^2] - p_x(w)^2`, `p_x(w)^2 <= 1`, and for
+`w in supp(p_x)` we have `p_x(w) >= 1/|x|`; this is where the support
+restriction is used. Outside the support `p_x(w)=0`, `E_x[T_w]=0`, and
+the displayed lower bound can fail: at `L = |x| = 100`,
+`x = A^99 C`, `w = G^100`, `Var_x(T_w) = U0^100` while
+`V^100/100 - 1 > 0` (verifier block [A]). []
 (Finite exhaustive instance at `L = 3`: verifier [A].)*
 
 **Lemma Typ (typicality; proved here).** *Let `x` be any circular word
@@ -353,18 +417,36 @@ For the noisy statement,
 
 ## 4. Theorem SpanObs: studentised width-`L` checks fail near `B ~ L`
 
-**Classes (precise).** Run at `u = 3` (`eps = 1/8`), `z = ln(32m)`,
-header `m <= U'` where `U' = max{u0 <= n+L+1 : 3*2^23*u0^4 <= nL}`.
-A *deconvolved width-`L` coordinatewise check* accepts iff the header
-passes and `|Pdec(w)-p_g(w)| <= tau_w` for all `w` in a subset
-`T(g) subset supp(p_g)` (possibly empty), where `Pdec` uses all `n`
-reads. It is in class SD if `tau_w >= 3 b_L z/n` for all `w`; in class
-PD_c if `tau_w >= c sqrt(Var_g(T_w) z/n)` (`Var_g` under the candidate
-law, fixed `c > 0`). Noisy analogues (SN: `tau_w >= 3z/n`; PN_c:
-`tau_w >= c sqrt(q_g(w)(1-q_g(w)) z/n)`, empirical frequencies
-`qhat(w)`) define SN/PN_c. `Psi_W` is in SD and `Psi_N` in SN by their
-definitions ([psound-wide-506.md](psound-wide-506.md) §2.1: the
-`+3b_L z/n` resp. `+3z/n` terms).
+**Classes (precise; audit repair R-SPAN-4, 2026-12-16).** Run at
+`u = 3` (`eps = 1/8`), `z = ln(4m/eps) = ln(32m)`, header
+`L <= m <= U'` where
+`U' = max{u0 in [0,n+L+1] : 3*2^23*u0^4 <= nL}`. For a candidate word
+`g` of length `m >= L`, let `p_g(w)=D_w(g)/m`,
+`q_g(w) = sum_{v in Sigma^L} p_g(v) prod_{i=0}^{L-1} K(v_i,w_i)`,
+`Pdec(w) = (1/n) sum_{i=1}^n T_w(Y_i)` (all `n` reads), and
+`qhat(w) = (1/n) sum_{i=1}^n 1[Y_i = w]`; let
+`supp(p_g) = {w : p_g(w) > 0}`. A width-`L` coordinatewise check is
+specified by a subset `T(g) subset supp(p_g)` (possibly empty or
+read-dependent) and deterministic read-dependent thresholds `tau_w`
+satisfying the class lower bound below on every input. It accepts iff
+the header passes and its acceptance condition holds for every
+`w in T(g)`. Deconvolved acceptance is
+`|Pdec(w)-p_g(w)| <= tau_w`; noisy acceptance is
+`|qhat(w)-q_g(w)| <= tau_w`. Thus:
+- class **SD**: deconvolved acceptance with `tau_w >= 3 b_L z/n`;
+- class **PD_c** (fixed `c > 0`): deconvolved acceptance with
+  `tau_w >= c sqrt(Var_g(T_w) z/n)`, where `Var_g` is the variance
+  under the read law of `g`;
+- class **SN**: noisy acceptance with `tau_w >= 3 z/n`;
+- class **PN_c** (fixed `c > 0`): noisy acceptance with
+  `tau_w >= c sqrt(q_g(w)(1-q_g(w)) z/n)`.
+
+On the Lemma W candidate domain `L <= m <= U'`, `Psi_W` belongs to SD
+(take `T(g)=supp(p_g)`; its empirical-variance threshold
+`sqrt(24(s_x^2+2b_L^2 z/n)z/n)+3b_L z/n >= 3b_L z/n`) and `Psi_N`
+belongs to SN (same support and
+`sqrt(24(sN_x^2+2z/n)z/n)+3z/n >= 3z/n`), by their definitions
+([psound-wide-506.md](psound-wide-506.md) §2.1).
 
 **Theorem SpanObs.** *For every fixed `C > 0`, `c > 0` there exist
 `L >= 10`, `B = 2L+12`, and `n >= C N*(B,L,1/8)` such that every check
@@ -406,10 +488,17 @@ verifier [D]:
   `binom(L,9)(1/19)^9 >= (4L*nbound(L))/(2c^2)`. (Also
   `q_g(w) <= (19/20)^L <= 1/2` for `L >= 14`, verifier [B].)
 
-Membership: `S_L, g_L in C_506(L)` by (J6); `g'_L = A^(L+5)G` is
-primitive of length `L+6` with Parikh vector `(L+5,0,1,0)`, whose words
-are exactly its rotations, so `g'_L in C_506(L)` and `[g'_L] != [S_L]`
-(verifier [C] finite spectra). Both candidates are wrong for `S_L`.
+Membership (audit repair R-SPAN-6, 2026-12-16): `S_L, g_L in C_506(L)`
+by (J6). For `g'_L = A^(L+5)G` of length `m=L+6`: the width-`L`
+spectrum of a circular word determines its letter multiplicities, since
+each position lies in exactly `L` cyclic `L`-windows, so summing letter
+counts over the `m` windows gives `L` times the Parikh vector; hence any
+word in the own-length width-`L` fibre of `g'_L` has Parikh vector
+`(L+5,0,1,0)`, i.e. it is `A^(L+5)G` up to rotation. Thus the fibre is
+the singleton `[g'_L]`; `g'_L` is primitive (its unique `G` rules out a
+nontrivial rotational period), so `g'_L in C_506(L)`, and
+`[g'_L] != [S_L]` (different Parikh vector; verifier [C] finite
+spectra). Both candidates are wrong for `S_L`.
 
 Acceptance on typical events. Deconvolved: by Lemma Typ with
 `W = supp(p_g)` (`m <= 4L`), with probability `>= 7/8` (T1)
@@ -435,8 +524,8 @@ empirical deviations are `<= 1 + e^{-L/10}`. The SD padding base is
 *Relation to the audited obstruction.* Theorem SpanObs reproves, for
 the two-run pair, the audited Theorem Obstruction for `Psi_W`/`Psi_N`
 ([psound-wide-506.md](psound-wide-506.md) §4.3; Theorem P3 item 4 of
-[b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md)) — SD/SN/signalling above
-contain both checks — by the independent typicality route, and extends
+[b-gt-l-lemmaw-506.md](b-gt-l-lemmaw-506.md)) — SD/SN above contain
+both checks — by the independent typicality route, and extends
 it to PD_c/PN_c, arbitrary coordinate subsets, and the same-length pair
 (`S_L`, `g'_L`). It is not a benchmark lower bound: the read laws
 differ (`TV >= 14/(15B^2)` by (J5)'s proof), pair/triple span-`L`
@@ -535,10 +624,12 @@ in a precise class (via the width-`L` variance base `V = 3307/3136`)?
 
 **Result.** Both horns, on named classes. (i) Theorem SpanPos (proved
 here modulo §1 imports): same-length Lemma W with read-dependent
-candidates for `L >= 32`, `B > 2^{L-2}`, by the subsampled fixed-
-threshold deconvolved width-`L` check `Psi_span` (`O(nL)` for all
-`n >= 1`); the Theorem Blind pair is separated exactly (population gap
-`>= 1/h` at a support coordinate, threshold `1/(4U)`). (ii) Theorem
+candidates for `L >= 32`, `B > 2^{L-2}`, uniformly for `0 < delta <= 1/8`
+(dyadic `2^{-u}` at `C_1 N*`; arbitrary `delta` at `5 C_1 N*` via (J8)),
+by the subsampled fixed-threshold deconvolved width-`L` check `Psi_span`
+(`O(nL)` for all `n >= 1`); the Theorem Blind pair is separated exactly
+(population gap `>= 1/h` at a support coordinate, threshold `1/(4U)`).
+(ii) Theorem
 SpanObs (proved here modulo §1 imports): the studentised width-`L`
 coordinatewise classes SD/PD_c/SN/PN_c (§4; SD ⊃ `Psi_W`, SN ⊃ `Psi_N`;
 PD_c via the exact `V = 3307/3136` lower bound
@@ -551,7 +642,7 @@ other leaf is upgraded.
 
 **Epistemic class.** Theorems SpanPos, SpanObs, Lemmas F2 and Typ:
 proved here (exact rational/integer arithmetic; constants and
-thresholds in verifier blocks [A]–[H]). Imports (J1)–(J7): audited at
+thresholds in verifier blocks [A]–[H]). Imports (J1)–(J8): audited at
 the scopes cited. Finite instances (spectra, fibres, thresholds,
 runtime tuples): verified finite. Near-`B` non-studentised span-`L`
 functionals, growing-order `O(nL)` selectors, `O(nL)` LLR, injectivity

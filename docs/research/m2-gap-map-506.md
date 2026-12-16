@@ -3178,6 +3178,13 @@ is not proved (same-length only in (i); the audited `lcm` obstruction
 is unchanged). Lemma W in general and O7 remain **OPEN**; E27 keeps
 its label.
 
+**Independent audit (2026-12-16, `o7spanaudit` packet).**
+[lemmaw-span-506-review.md](lemmaw-span-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_span_audit.py](verify_506_lemmaw_span_audit.py),
+10,482 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (R-SPAN-2 dispatch arithmetic, R-SPAN-3 arbitrary-delta extension via (J8), R-SPAN-5 word-RAM runtime accounting; theorem SpanPos and the Theorem Blind gap `>= 1/h` are correct); item 2 **PASS with repairs** (R-SPAN-4 precise class definitions and Psi_W/Psi_N membership, R-SPAN-6 g'_L membership; obstruction at `B = 2L+12` for every fixed `C,c`, same- and cross-length, correct and not a general lower bound); item 3 **PASS with repairs** (R-SPAN-1: Lemma F2's `Var >= V^L/|x| - 1` holds only for `w in supp(p_x)`; false outside support with exact `L=100` counterexample; imports (J1)-(J8) at audited scopes); item 4 **PASS** (Lemma W general and O7 stay **OPEN**, cross-length Lemma W at general `L` not claimed, E27 label unchanged, no other leaf upgraded); item 5 **PASS** (packet verifier reruns `OK (2552 exact checks)` in about 7.6 s and tests stated claims; minor inert tautology in `find_L`; independent audit verifier 10,482 exact checks, no shared code)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
