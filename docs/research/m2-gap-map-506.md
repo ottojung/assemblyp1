@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q13-506.md](lean-506-guard-q13-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the primitivity stage (`primCode_runs` at cost at most `64 (n L) + 64`, decision bit `primOK`) with the border-pass design and its decision equivalence `isPrimitive_iff_lb`, but `(Q)`, `(BND)`, the `(S)` branch, the gate test and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved.>>
-AUDIT: [lean-506-guard-q13-review-506.md](lean-506-guard-q13-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch). `primCode_runs` is a genuine `Runs` derivation of the fixed 39-instruction `primCode` with cost at most `64 (n L) + 64` and output bit `primOK`, `isPrimitive_iff_lb`/`primOK_eq_decision` identify the decision with the guard's predicate, and a kernel-checked instance inhabits the layout hypotheses. E43 stays OPEN: `(Q)`, `(BND)`, `(S)`, the gate test and the assembly are still not refined.>>
+NOTE: [lean-506-guard-q14-506.md](lean-506-guard-q14-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the gate test (`gateCode_runs`, cost `10 * clog 2 L + 49 <= 10 * (n L) + 49`, decision bit `gate L u n`) with `gate_iff_fails`, while the earlier q13 primitivity stage remains the audited `primCode_runs` (cost at most `64 (n L) + 64`, decision bit `primOK`); `(Q)`, `(BND)`, the `(S)` branch and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved. The gate stage of this packet is not yet independently audited.>>
+AUDIT: [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and evidence-script only, applied on this review branch).>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -2454,6 +2454,43 @@ upper bound is needed; the repaired corollary is conditional on
 No unconditional adaptive lower bound is proved. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** S-A1-S-A7 (applied on this review branch); item 4 fails as written and is repaired by narrowing to (Info-Off) + (Info-Upper).>>
+
+**Progress, not a closure (2026-12-16, O4 information-budget packet; unaudited).**
+The note [x10-o4-info-506.md](x10-o4-info-506.md) (exact verifier
+`verify_506_x10_o4_info.py`, `268` exact checks) tests the two missing
+steps (Info-Off) and (Info-Upper) that the repaired Corollary 6.2 is
+conditional on. It quotes both conjectures exactly as the audit needs
+them, proves a new exact `e = 1` cycle/mixture identity (Lemma I1:
+the start-averaged linear count law is an exact mixture of the
+`O(L*K)` cycle-count law), and reports exact rational KL intervals at
+all reachable small `L` (`L <= 32` full `(d,e)` matrices): every
+off-diagonal ratio is far below `1` (max `0.0023` at `L = 8`,
+shrinking with `L`; no counterexample), while the diagonal `L*KL`
+grows (`2.8` at `L = 8` to `18.8` at `L = 32`, `e = 1`). Float
+computation at `e = 1` to `L = 65536` shows `L*KL` peaking at `~1110`
+near `L = 4096` and declining toward `~700`, consistent with
+(Info-Upper) with `U` of order `10^3` — evidence only, not a proof.
+Neither step is proved or refuted; Corollary 6.2 stays conditional;
+no decoder is constructed. **O4 stays OPEN.**
+
+**Independent audit (2026-12-16, O4 information-budget audit).**
+The note [x10-o4-info-506.md](x10-o4-info-506.md) (exact verifier
+`verify_506_x10_o4_info.py`, `268` exact checks) is independently
+audited in [x10-o4-info-506-review.md](x10-o4-info-506-review.md) §0
+(exact verifier `verify_506_x10_o4_info_audit.py`, `8072` checks,
+written from the definitions and sharing no code with the author's):
+**PASS with repairs** R-AUD1-R-AUD3 (applied on this review branch;
+the repaired note is not re-audited). Lemma I1 is proved and exactly
+confirmed (including exhaustive per-read counting); the off-diagonal
+mean equality is exact with the second-order mechanism derived; all
+exact numbers reproduce (max ratio `0.00223`, diagonal `L*KL`
+`2.82 -> 18.83`); the float table spot-checks match with
+evidence-only labelling intact. Section 5 was committed truncated
+mid-sentence and is repaired by narrowing (R-AUD1, R-AUD3); the
+reverse-orientation wording is narrowed (R-AUD2). Both steps stay
+conjectures, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-AUD1-R-AUD3 (applied on this review branch); the repaired note is not re-audited.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
