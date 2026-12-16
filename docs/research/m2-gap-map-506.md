@@ -466,8 +466,8 @@ NODE: shared (P-sound) certificate self-check
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §5.2 Remark 3.3''
 STATUS: <<(P-sound) is open for every branch (§6)>>
-AUDIT: [lemmaw-shapes-reaudit2-review-506.md](lemmaw-shapes-reaudit2-review-506.md) §0. Verdicts
-AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (joint-profile form correct for the factored deterministic class as defined in note §0 - equal joint profiles on the union give equal acceptance; joint persistence condition (iii_J) made explicit, R-C2); item 3 **PASS with repairs** (thresholds 53/104/257/1155 recompute, failure at L0-1, persistence via (iii_J); middle-factor wording corrected, R-C1; no explicit q>=5 value); item 4 **PASS with repairs** (superseded markers and O7 AUDIT-STATUS added; Lemma W and O7 stay OPEN)>>
+AUDIT: [lemmaw-mu-506-review.md](lemmaw-mu-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<items 1 **PASS with repairs** (Lemmas 2.1-2.4, Theorem 2.5 and the L=4..24 ratios independently recomputed; R-MU-6: the spectral remark is narrowed, R-MU-9); item 2 **PASS with repairs** (Theorem MU and gamma correct; R-MU-1: E20^2304 >= 10^1000, not >= 10; R-MU-2: margin 16.0048, not 16.0057; R-MU-3: gamma < 0.11092; R-MU-8: the numerical limit is not computed); item 3 **PASS with repairs** (Corollary 4.1 correct under (E-obs); R-MU-4: (E-obs) omitted in §0, the `n <=` line is an `N*`-interval statement, `<=` not `<`, explicit L >= 2880; the conclusion is confined to the mu-route, not Lemma W); item 4 **PASS with repairs** (Lemma 5.1 and the exact means correct; R-MU-5: B=L+1 and the order-2 pairs at L=4,5 overstate the uniform conclusion); item 5 **PASS** (O7 stays OPEN, E27 unchanged, Section 6 labelled open, scope lock respected); item 6 **PASS with repairs** (packet verifier reruns OK (10,426 exact checks) and is not vacuous overall, but one check does not test its claim and two guards would skip silently; independent audit verifier 10,676 exact checks, no shared code)>>
 ```
 
 ## 3. Open leaves
@@ -863,6 +863,55 @@ separating at degree 5; fibre-quotient minima exactly 4 overall and 2048
 over the degree-4 pairs), and the shared-one scans including DNA `(4,4,12)`
 with 24 degree-2 pairs, none degree-3 equal. No leaf is upgraded: O1 stays
 **OPEN**.
+
+**Progress, not a closure (2026-12-16, O1 two-petal fibre packet).**
+The note [x10-o1-fibre-506.md](x10-o1-fibre-506.md) (not independently
+audited; exact verifier
+[verify_506_x10_o1_fibre.py](verify_506_x10_o1_fibre.py), 114 checks)
+settles Conjecture 5.2+ of
+[x10-o1-share-506.md](x10-o1-share-506.md): for two distinct simple cycles
+`C, Y` with disjoint edge sets sharing `k >= 2` vertices, the fibre is
+`F(m 1_C + m2 1_Y) >= 2` for **all** multiplicities `m, m2 >= 1`
+(Theorem 2.1 there; for `m, m2 >= 2` it is the audited necklace bound, and
+for `min(m,m2) = 1` two explicit Euler circuits `(P Q)^m R T` and
+`P T R Q (P Q)^{m-1}` are constructed and shown distinct). Consequently
+the conditional reduction "no two-petal truth is triple-balanced" for
+edge-disjoint petals now needs Conjecture 5.1 alone (Corollary 4.1 there),
+and unconditionally a two-petal singleton-fibre truth with edge-disjoint
+petals sharing `k >= 2` vertices is not triple-balanced (Corollary 4.2
+there). The shared-one exclusion
+(Conjecture 5.1 of [x10-o1-share-506.md](x10-o1-share-506.md)) is proved
+for `L = 3` and `L = 4` for every alphabet (Theorem 3.2 there) and stays
+**OPEN** for `L >= 5`; exact searches find no counterexample, including
+the complete universes `B(2,k)` for `k <= 5` (reproducing the audited
+`B(2,5)` data: 30176 cycles, 29384 equal-`2,3` pairs, minimum 4 shared
+vertices), a partial `B(2,6)` run to cycle length 24 (163225 cycles,
+386 equal-`2,3` pairs, none sharing exactly one vertex) and an auxiliary
+exact searcher extending it to cycle length 33 (5054722 cycles, 95017
+equal-`2,3` pairs, none sharing exactly one vertex; §3.4 there). O1
+stays **OPEN**: no branch, selector or constant changes.
+
+**AUDIT-STATUS (2026-12-16, O1 two-petal fibre audit).** Independent audit
+[x10-o1-fibre-506-review.md](x10-o1-fibre-506-review.md) §0. Verdicts of
+[x10-o1-fibre-506.md](x10-o1-fibre-506.md) (verifier written for the audit,
+[verify_506_x10_o1_fibre_audit.py](verify_506_x10_o1_fibre_audit.py), 3508
+exact checks; the packet verifier reruns green at 114 checks): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-F1-R-F2 (repairs applied
+on this audit branch); every packet item passes after the repairs and O1
+stays OPEN. Theorem 2.1 is correct: the two circuits are Euler circuits of
+`m 1_C + 1_Y`, distinct as cyclic words, on all 488 edge-disjoint
+`k >= 2` pairs of `B(2,3)` and `B(2,4)` at `m = 1, 2, 3`; the necklace bound
+is used only at its repaired shared-vertex scope. The only substantive
+repair is R-F1: Corollaries 4.1-4.2 need the edge-disjoint hypothesis of
+their proofs (two-petal form alone does not give it), so the shared-edge
+case is not covered; R-F2 corrects the bouquet citation. Theorem 3.2 is
+correct at `L = 3, 4` for every alphabet. All finite evidence reproduces
+independently: complete `B(2,k)`, `k <= 5` (30176 cycles, 29384 equal pairs,
+minimum 4 shared vertices at `k = 5`), the partial `B(2,6)` run to length 24
+(163225 cycles, 386 pairs, none shared-one), and the committed Go searcher
+reruns to exactly 5054722 cycles / 95017 pairs / 0 shared-one at length 33.
+Conjecture 5.1 stays OPEN for `L >= 5`; no leaf is upgraded.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
@@ -1443,6 +1492,45 @@ counterexample. The exhaustive enumeration is reproduced independently:
 130,810,706 checked tuples, 53,868 lag solutions, 12 non-prefix certificates
 (first at `m = 19`), 0 bad tuples. The packet verifier reruns quick (73
 checks) and full (81 checks). **O3 stays OPEN; nothing is upgraded.**
+
+**Progress, reduction and a refuted strengthening (2026-12-16, O3-c2
+packet).** The note [x10-o3-c2-506.md](x10-o3-c2-506.md) §0 (branch
+`research/506-s50-o3c2-20261216`; exact verifier
+[verify_506_x10_o3_c2.py](verify_506_x10_o3_c2.py), 8330 checks, unaudited)
+attacks the remaining `c = 2` steps. New exact results: the whole two-arc
+problem is the comparison `S = X A` versus `T = X X` with `A` an anagram of
+`X` (Lemma C2-FORM), and the lag conditions are the exact quadratic defect
+equations `n_11(S,s) - n_11(T,s) = sum_j b_j (w_{j-s}+w_{j+s}) + sum_{j<m-s}
+b_j b_{j+s}`, `b = A - X` (Lemma C2-DEFECT). The anagram strengthening is
+**false**: at `m = 7`, `L = 6`, `X = 0001011`, `A = 0001101` (primitive `X`)
+all lags agree with `X X` and the spectra differ, and `m = 7` is minimal;
+so the arc-specific relation between `A` and `X` is essential. In the
+regime `G >= L` the slip decomposition is made rigorous (the pure
+`p`-part is automatic; the one-slip identity reduces to a head/tail
+equation). Exact finite findings: every lag-valid gap word is a rotation
+of `P` in all 54 instances with `m <= 18` (CONJECTURE, not proved), at
+`m = 19`, `L = 16`, `d = 2` exactly 3 of 24310 gap words are lag-valid and
+all are rotations of `P`, and `P`'s circular spectrum is not sufficient
+(at `m = 13`, `L = 11`, `d = 2`, `u = 01`, ten of eleven spectrum-mates are
+bad). For `G < L` the high-lag step stays **OPEN** (the prefix window
+identity is not automatic; exact `K >= 1` instance `m = 4`, `L = 4`,
+`d = 3`, `u = 001`), although the high lags alone already force `z = P` in
+all 2102 instances with `m <= 12` (finite evidence for Conjecture C2-PREF).
+The `c = 3` classification is only set up (period relations and balance
+proved). **No leaf changes status; O3 stays OPEN.**
+
+**Audit (2026-12-16, O3-c2 packet).** The note above is independently
+audited in [x10-o3-c2-506-review.md](x10-o3-c2-506-review.md) §0 with a
+from-scratch exact verifier
+[verify_506_x10_o3_c2_audit.py](verify_506_x10_o3_c2_audit.py)
+(3,233,368 checks, `OK`, under a minute), and the repairs R-O3C2-1..7 are
+applied in the note. Both lemmas are rechecked at wider scope than the
+packet verifier; the anagram witness, the minimality, the slip
+decomposition and every finite count are reproduced independently. No
+theorem or finite count is weakened. **O3 stays OPEN; nothing is
+upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (C2-FORM and C2-DEFECT re-derived; the defect identity is rechecked for every binary `X` and anagram `A` at `m <= 10` and every `s` including `0`, while the packet verifier checks only arc-shaped pairs at `m <= 8` and `s >= 1`, a coverage repair); item 2 **PASS with repair** R-O3C2-4 (`m = 7`, `L = 6` witness recomputed with full pair counters, primitive `X`, no arc-family member for any `d <= m`, minimality exhaustive over every `X` at `m <= 6`, where every lag-valid pair has `A = X`; only a `d = m` parenthetical is narrowed); item 3 **PASS with repair** R-O3C2-5 (slip decomposition re-derived, pure `p`-part automatic, conditions sufficient and explicitly not necessary, both sufficient conditions failing at `m = 19` while the spectrum holds; the `h = m-L` notation is disambiguated from `h = |S|`); item 4 **PASS with repairs** R-O3C2-1, R-O3C2-2, R-O3C2-7 (C2-ROT reproduced for every `u`: 60 instances, 54 canonical, exactly one lag-valid `z` per instance at `m <= 18` and it is `P`; `m = 19` exactly 3 of 24310 for both `u`, all rotations; `m = 13` fibre 11 mates, 10 bad; C2-PREF reproduced for every `u`: 16160 instances, 2102 canonical, 307 with a solution, every solution `z = P`; the stale `6212` count and the unproved necessity sentence are corrected); item 5 **PASS with repair** R-O3C2-3 (C3-PER, C3-BAL and C3-TILE re-derived; the C3-PER overlap chain is corrected for the wrap-around orientation; the displayed example has one overlap, a gap of length 3 and balanced multisets); item 6 **PASS** (neither `c = 2` step claimed proved, WORDS-LAG OPEN for `c = 2`, `O3` stays OPEN, `B = L` unchanged, no leaf upgraded); item 7 **PASS with repairs** R-O3C2-1, R-O3C2-6 (packet verifier rerun: 8330 checks in about 1.2 s; mutations in Blocks A--D are caught; the displayed `m = 4` bad prefix and the `d = m` arc-family case are not tested by it, both checked in [verify_506_x10_o3_c2_audit.py](verify_506_x10_o3_c2_audit.py)); `O3` stays **OPEN**>>
 
 **Closes M2 if proved?** One of the four; see O1.
 
@@ -3440,6 +3528,36 @@ Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
 [verify_506_lemmaw_near_audit.py](verify_506_lemmaw_near_audit.py),
 154303 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (R-NEAR-1: the SpanObs subsumption is narrowed to candidate-only subsets - SpanObs also allows read-dependent subsets, which are outside NF; Theorem NearNF itself, its completeness forcing and the 7/8 soundness failure, is correct); item 2 **PASS with repairs** (Lemma DF-small and DF-large correct; R-NEAR-2: the trichotomy misses mixed thresholds - a threshold above the window is inert on the far event and does not by itself fail soundness, so the necessary form is tau_w >= p_g(w)-e^{-L/10} for all tested w with at least one in-window threshold; R-NEAR-3: the mu-condition is sufficient by Hoeffding and necessary only up to constants, and §0's 4 disagreed with §3.3's 2 sqrt(32); the exact constant is open); item 3 **PASS with repairs** (R-NEAR-4: H2^{sl} must require a differing profile at a tested lag k in [1,L-1]; R-NEAR-5: h_min >= 1 simplifies (HMIN) only at moderate L (L z0/u <~ 5 x 10^5), not in the huge-L obstruction range; runtime O(nL), the C1 = 8 x 10^13 / 5 C1 delta-uniform bounds, the 1/lcm gap and the h_min threshold are correct); item 4 **PASS** (imports (J1),(J3)-(J6),(J8),(J10),(J11) at their audited scopes; width-9 recovery labelled unaudited and not relied on); item 5 **PASS** (Lemma W in general and O7 stay OPEN, E27 unchanged, no general lower bound, no other leaf upgraded); item 6 **PASS with repairs** (packet verifier reruns OK (3295 exact checks); two checks were tautologies (`or True`) and are replaced by substantive ones with the count unchanged; independent audit verifier 154303 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Far-conditional means exponentially below the window; the `mu`-condition
+fails at `C N*` (2026-12-16, `o7mu` packet; audited PASS with repairs
+R-MU-1--R-MU-9 in
+[lemmaw-mu-506-review.md](lemmaw-mu-506-review.md)).** The note
+[lemmaw-mu-506.md](lemmaw-mu-506.md) §0 (exact verifier
+[verify_506_lemmaw_mu.py](verify_506_lemmaw_mu.py), 10,426 exact checks;
+independent audit verifier
+[verify_506_lemmaw_mu_audit.py](verify_506_lemmaw_mu_audit.py), 10,676
+exact checks)
+attacks the `mu`-window left open by Theorem NearDF. Proved there: the
+far-conditional mean of [lemmaw-near-506.md](lemmaw-near-506.md) §3.3 is
+exactly `mu_x(w) = e^{aL} sum_v p_x(v) G_v / Pr[k > L/25]` (a weighted
+alternating width-`L` window spectrum; with the mean identity
+`E_x[T_w] = p_x(w)`), and uniformly
+`|mu_x(w)| <= e^{-gamma L}/(1 - e^{-L/1250})` with
+`gamma = ln 56 - (24/25) ln 59 = 0.110915... >= 11/100`: `mu` is below the
+window width `e^{-L/10}` by the factor `e^{-(gamma-1/10)L}`. Hence for every
+fixed `C` (verified for `C <= 10^13`), `B <= 4L`, `L >= 5000`, `n >= C N*`
+and `u` in the verified (E-obs) range (e.g. `u <= 10^24` at `C = 1`), the
+sufficient `mu`-separation condition
+`mu_g - mu_S > 2 e^{-L/10} sqrt(32/n)` fails for every pair
+(`|S|, |g| >= L`) and window, so
+the `mu`-route to same-length Lemma W is impossible on the polynomial-`B`
+slice. Also, distinct same-length in-class pairs have different width-`L`
+spectra, so the Blind pairs (prime `h`) differ by `>= 1/h` at some window.
+This is not an obstruction to DF checks themselves: `mu` is sufficient,
+not necessary, and near-event separation stays **open** with an exact
+criterion stated. Lemma W in general and O7 remain **OPEN**; E27 keeps its
+label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
