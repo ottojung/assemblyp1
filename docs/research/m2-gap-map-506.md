@@ -2558,6 +2558,31 @@ stays **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5N-1--R-O5N-4 (applied on this review branch); Theorem 2.2, the located-mass obstruction, the trace scheme and the scope pass, the joint-law `B_r` bound is proved but its certified range is repaired from `25..42` to `25..40` (the packet's paired run automaton loses runs across its scan boundary, so `J(0,s)`, `Sigma0`, `P_lower`, `B_max` and the `Psi` values were wrong, and the union condition must be imposed at `Psi`), and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-next-506-review.md](x10-o5-next-506-review.md), verifier `verify_506_x10_o5_next_audit.py` (375 exact checks).>>
 
+The exact cyclic trace is now evaluated for `P_0` on the family
+[x10-o5-trace-506.md](x10-o5-trace-506.md) (exact verifier
+`verify_506_x10_o5_trace.py`): the packet verifier's joint block is repaired
+(cyclic signed-offset near joints, exact reflection symmetry
+`J(0,s) = J(0,L-s)`, union condition at `Psi`; corrected constants and range
+`25..40` confirmed, 253 checks). The margin identity
+`P - 2 B_r = P_0 - B_r + Good_r >= P_0 - B_r` (worst counter `r = 0` on the
+family, since `G` is unique) gives the uniform margin
+`Psi_lb(k) = P_0(k) - Bmax_ub(k) - 1/10` with `Bmax_ub` the packet joint-law
+bound. `P_0(k)` is computed exactly (CRT cyclic Aho-Corasick trace, a priori
+bound `208 * 60^L`, 337 primes at `k = 80`) for every `25 <= k <= 80`:
+`P_0(25) = 0.548783257...`, `P_0(72) = 0.283044523...`. Hence slice
+`(P-sound)` on `S_k` with `C_0 <= 6 x 10^8` for every `25 <= k <= 72` and
+every `u >= 3`, at `k = 73` exactly for `u >= 4`, `k = 74` exactly for
+`u >= 7`, and `k = 75` exactly for `u >= 25` (exact thresholds with rigorous
+log brackets). This bound stops at `k = 76`: `Psi_lb` is still positive
+(`Psi_lb(76) = 0.016462528...`) but `2 L Psi_lb^2 < ln 2`, so the union
+condition fails for every `u` at `76 <= k <= 79`; `Psi_lb(80) < 0`; for
+`k > 80` the bound is unevaluated and the `k >= 414` located-mass obstruction
+is unchanged. A general `RES'` margin lemma (`Psi_r >= P0_lb - B_r^ub - 1/10`)
+is proved, but a uniform clustered-hit improvement of `P0_lb` on `RES'` was
+attempted and failed (no claim); the exact trace is family-specific. The
+universal vote bound on `RES'` stays **OPEN**; O5 stays **OPEN**. This packet
+is unaudited.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
