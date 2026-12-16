@@ -229,12 +229,14 @@ const pageLoadTimeoutMs = 30_000
 // Let WebDriver report the page-load error before the HTTP request expires.
 const driverCommandTimeoutMs = pageLoadTimeoutMs + 5_000
 const driverCleanupTimeoutMs = 5_000
+const driverExitGraceMs = 2_000
 
 async function withChromedriver(fn) {
   // Port 0 lets ChromeDriver bind a free port without a probe-and-bind race.
   const child = spawn('chromedriver', ['--port=0'], {
     stdio: ['ignore', 'pipe', 'inherit'],
   })
+  const exited = new Promise(resolveExit => child.once('exit', resolveExit))
   const lines = createInterface({ input: child.stdout })
   let startupTimer
   try {
@@ -252,7 +254,15 @@ async function withChromedriver(fn) {
     await fn(`http://127.0.0.1:${port}`)
   } finally {
     lines.close()
-    child.kill('SIGTERM')
+    child.stdout.destroy()
+    if (child.kill('SIGTERM')) {
+      const forceExit = setTimeout(() => child.kill('SIGKILL'), driverExitGraceMs)
+      try {
+        await exited
+      } finally {
+        clearTimeout(forceExit)
+      }
+    }
   }
 }
 
@@ -264,15 +274,16 @@ async function browserChecks(base, driverUrl) {
   const call = async (method, path, body) => {
     const timeoutMs = method === 'DELETE' ? driverCleanupTimeoutMs : driverCommandTimeoutMs
     const signal = AbortSignal.timeout(timeoutMs)
+    let response
     let text
     try {
-      const res = await fetch(`${driverUrl}${path}`, {
+      response = await fetch(`${driverUrl}${path}`, {
         method,
         headers: { 'content-type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal,
       })
-      text = await res.text()
+      text = await response.text()
     } catch (error) {
       if (!signal.aborted) throw error
       throw new Error(`${method} ${path}: ChromeDriver did not respond within ${timeoutMs / 1000} seconds`, { cause: error })
@@ -281,10 +292,16 @@ async function browserChecks(base, driverUrl) {
     try {
       json = JSON.parse(text)
     } catch {
-      json = { raw: text }
+      json = null
     }
-    if (json.value && json.value.error) {
+    if (json?.value?.error) {
       throw new Error(`${method} ${path}: ${json.value.error} ${(json.value.message ?? '').slice(0, 160)}`)
+    }
+    if (!response.ok) {
+      throw new Error(`${method} ${path}: ChromeDriver returned HTTP ${response.status}`)
+    }
+    if (!json || !Object.hasOwn(json, 'value')) {
+      throw new Error(`${method} ${path}: ChromeDriver returned an invalid WebDriver response`)
     }
     return json.value
   }
@@ -440,7 +457,8 @@ async function browserChecks(base, driverUrl) {
     if (!viewerReady) return
 
     // Vite can fall back to its direct upstream socket. A successful slide
-    // change alone therefore cannot validate the preview gateway.
+    // change alone cannot validate the gateway. The Vite greeting also
+    // confirms that frames reach the audience after the upgrade.
     const socketScheme = pageUrl.protocol === 'https:' ? 'wss:' : 'ws:'
     const expectedSocket = socketScheme + '//' + pageUrl.host + basePath + '/'
     const sockets = new Map()
@@ -459,6 +477,15 @@ async function browserChecks(base, driverUrl) {
             socket.protocol = Object.entries(params.response.headers)
               .find(([name]) => name.toLowerCase() === 'sec-websocket-protocol')?.[1]
           }
+        } else if (method === 'Network.webSocketFrameReceived') {
+          const socket = sockets.get(params.requestId)
+          if (socket?.location === expectedSocket && params.response.opcode === 1) {
+            try {
+              if (JSON.parse(params.response.payloadData)?.type === 'connected') socket.connected = true
+            } catch {
+              // Only Vite's JSON greeting establishes HMR readiness.
+            }
+          }
         } else if (method === 'Network.webSocketClosed') {
           const socket = sockets.get(params.requestId)
           if (socket) socket.closed = true
@@ -466,9 +493,9 @@ async function browserChecks(base, driverUrl) {
       }
       return [...sockets.values()].some(socket =>
         socket.location === expectedSocket && socket.status === 101
-        && socket.protocol === 'vite-hmr' && !socket.closed)
+        && socket.protocol === 'vite-hmr' && socket.connected && !socket.closed)
     }, 5000)
-    check('preview: audience WebSocket upgrades through the preview base', Boolean(upgraded),
+    check('preview: audience receives the Vite HMR greeting through the preview base', Boolean(upgraded),
       upgraded ? '' : JSON.stringify({ expected: expectedSocket, observed: [...sockets.values()] }))
     if (previewAudienceOnly) return
 
