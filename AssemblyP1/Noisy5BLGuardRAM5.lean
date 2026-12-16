@@ -822,4 +822,140 @@ theorem qSeg2b_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
   exact ⟨a1, hbody, by rw [pm, Nat.mul_comm],
     by simpa [a1, Instr.exec, at_put_other] using p0⟩
 
+/-! ## 8. The group `card * sqs` sum -/
+
+/-- `A = sum_a card * sqs_a`. -/
+def qSeg3a : List Instr :=
+  [.bin .mul rA rCard rQ0,
+   .bin .mul rY rCard rQ1, .bin .add rA rA rY,
+   .bin .mul rY rCard rQ2, .bin .add rA rA rY,
+   .bin .mul rY rCard rQ3, .bin .add rA rA rY]
+
+/-- `A = 300 * A`. -/
+def qSeg3b : List Instr := [.imm rT2 300, .bin .mul rA rA rT2]
+
+theorem qSeg3a_length : qSeg3a.length = 7 := rfl
+theorem qSeg3b_length : qSeg3b.length = 2 := rfl
+
+theorem QFits.mulCardQ {n L u : ℕ} {c q : ℕ} (hf : QFits n L u) (hc : c ≤ Pw n L)
+    (hq : q ≤ Pw n L ^ 2) : c * q ≤ Pw n L ^ 3 := by
+  calc c * q ≤ Pw n L * Pw n L ^ 2 := Nat.mul_le_mul hc hq
+    _ = Pw n L ^ 3 := by ring
+
+theorem QFits.add4Le3 {n L u : ℕ} {a b c d : ℕ} (hf : QFits n L u) (ha : a ≤ Pw n L ^ 3)
+    (hb : b ≤ Pw n L ^ 3) (hc : c ≤ Pw n L ^ 3) (hd : d ≤ Pw n L ^ 3) :
+    ((a + b) + c) + d ≤ Pw n L ^ 4 := by
+  have h : ((a + b) + c) + d ≤ ((Pw n L ^ 3 + Pw n L ^ 3) + Pw n L ^ 3) + Pw n L ^ 3 :=
+    Nat.add_le_add (Nat.add_le_add (Nat.add_le_add ha hb) hc) hd
+  have e : ((Pw n L ^ 3 + Pw n L ^ 3) + Pw n L ^ 3) + Pw n L ^ 3 = Pw n L ^ 3 * 4 := by ring
+  have h4 : Pw n L ^ 3 * 4 ≤ Pw n L ^ 4 := by
+    calc Pw n L ^ 3 * 4 ≤ Pw n L ^ 3 * Pw n L := Nat.mul_le_mul_left _ (hf.const_le 4 (by norm_num))
+      _ = Pw n L ^ 4 := by ring
+  calc ((a + b) + c) + d ≤ ((Pw n L ^ 3 + Pw n L ^ 3) + Pw n L ^ 3) + Pw n L ^ 3 := h
+    _ = Pw n L ^ 3 * 4 := e
+    _ ≤ Pw n L ^ 4 := h4
+
+theorem qSeg3a_preserves {r : Reg} (h : r ∉ [rA, rY]) : preserves r (block qSeg3a) := by
+  apply preserves_block
+  intro i hi
+  simp only [qSeg3a, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or, not_false_eq_true] at h
+  obtain ⟨h1, h2⟩ := h
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2
+
+theorem qSeg3b_preserves {r : Reg} (h : r ∉ [rA, rT2]) : preserves r (block qSeg3b) := by
+  apply preserves_block
+  intro i hi
+  simp only [qSeg3b, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or, not_false_eq_true] at h
+  obtain ⟨h1, h2⟩ := h
+  rcases hi with rfl | rfl <;> simp only [preservesInstr] <;> first | exact h1 | exact h2
+
+set_option maxHeartbeats 800000 in
+theorem qSeg3a_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (card q0 q1 q2 q3 : ℕ) (hCard : regVal s rCard = card)
+    (hQ0 : regVal s rQ0 = q0) (hQ1 : regVal s rQ1 = q1)
+    (hQ2 : regVal s rQ2 = q2) (hQ3 : regVal s rQ3 = q3)
+    (bc : card ≤ Pw n L) (b0 : q0 ≤ Pw n L ^ 2) (b1 : q1 ≤ Pw n L ^ 2)
+    (b2 : q2 ≤ Pw n L ^ 2) (b3 : q3 ≤ Pw n L ^ 2) :
+    ∃ t, Runs (block qSeg3a) s t 15 ∧
+      regVal t rA = (((card * q0 + card * q1) + card * q2) + card * q3) ∧
+      AgreeExcept s t [rA, rY] := by
+  let a0 := (Instr.bin .mul rA rCard rQ0).exec s
+  let a1 := (Instr.bin .mul rY rCard rQ1).exec a0
+  let a2 := (Instr.bin .add rA rA rY).exec a1
+  let a3 := (Instr.bin .mul rY rCard rQ2).exec a2
+  let a4 := (Instr.bin .add rA rA rY).exec a3
+  let a5 := (Instr.bin .mul rY rCard rQ3).exec a4
+  let a6 := (Instr.bin .add rA rA rY).exec a5
+  have hbody : Runs (block qSeg3a) s a6 15 := by
+    have h := block_runs qSeg3a s
+    have he : execBlock qSeg3a s = a6 := rfl
+    rw [he] at h
+    rwa [qSeg3a_length] at h
+  have c0 : card * q0 ≤ Pw n L ^ 3 := hf.mulCardQ bc b0
+  have f0 : card * q0 < 2 ^ (width n L) := lt_of_le_of_lt c0 (hf.hlt 3 (by norm_num))
+  have p0 : regVal a0 rA = card * q0 := bin_mul_val s rA rCard rQ0 card q0 hCard hQ0 f0
+  have c1 : card * q1 ≤ Pw n L ^ 3 := hf.mulCardQ bc b1
+  have f1 : card * q1 < 2 ^ (width n L) := lt_of_le_of_lt c1 (hf.hlt 3 (by norm_num))
+  have p1 : regVal a1 rY = card * q1 := bin_mul_val a0 rY rCard rQ1 card q1
+    (regVal_carry qSeg3a s (j := 0) (k := 1) (by decide) hCard (by decide))
+    (regVal_carry qSeg3a s (j := 0) (k := 1) (by decide) hQ1 (by decide)) f1
+  have f2 : card * q0 + card * q1 < 2 ^ (width n L) := by
+    have h : card * q0 + card * q1 ≤ Pw n L ^ 4 :=
+      hf.addPow (card * q0) (card * q1) 3 c0 c1
+    exact lt_of_le_of_lt h (hf.hlt 4 (by norm_num))
+  have p2 : regVal a2 rA = card * q0 + card * q1 := bin_add_val a1 rA rA rY _ _
+    (regVal_carry' qSeg3a s (j := 0) (k := 2) (by decide) p0 (by decide))
+    (regVal_carry' qSeg3a s (j := 1) (k := 2) (by decide) p1 (by decide)) f2
+  have c2 : card * q2 ≤ Pw n L ^ 3 := hf.mulCardQ bc b2
+  have f3 : card * q2 < 2 ^ (width n L) := lt_of_le_of_lt c2 (hf.hlt 3 (by norm_num))
+  have p3 : regVal a3 rY = card * q2 := bin_mul_val a2 rY rCard rQ2 card q2
+    (regVal_carry qSeg3a s (j := 0) (k := 3) (by decide) hCard (by decide))
+    (regVal_carry qSeg3a s (j := 0) (k := 3) (by decide) hQ2 (by decide)) f3
+  have f4 : (card * q0 + card * q1) + card * q2 < 2 ^ (width n L) := by
+    have z3 : (0 : ℕ) ≤ Pw n L ^ 3 := by positivity
+    have h := hf.add4Le3 c0 c1 c2 z3
+    exact lt_of_le_of_lt (by simpa using h) (hf.hlt 4 (by norm_num))
+  have p4 : regVal a4 rA = (card * q0 + card * q1) + card * q2 :=
+    bin_add_val a3 rA rA rY _ _
+      (regVal_carry' qSeg3a s (j := 2) (k := 4) (by decide) p2 (by decide))
+      (regVal_carry' qSeg3a s (j := 3) (k := 4) (by decide) p3 (by decide)) f4
+  have c3 : card * q3 ≤ Pw n L ^ 3 := hf.mulCardQ bc b3
+  have f5 : card * q3 < 2 ^ (width n L) := lt_of_le_of_lt c3 (hf.hlt 3 (by norm_num))
+  have p5 : regVal a5 rY = card * q3 := bin_mul_val a4 rY rCard rQ3 card q3
+    (regVal_carry qSeg3a s (j := 0) (k := 5) (by decide) hCard (by decide))
+    (regVal_carry qSeg3a s (j := 0) (k := 5) (by decide) hQ3 (by decide)) f5
+  have f6 : ((card * q0 + card * q1) + card * q2) + card * q3 < 2 ^ (width n L) :=
+    lt_of_le_of_lt (hf.add4Le3 c0 c1 c2 c3) (hf.hlt 4 (by norm_num))
+  have p6 : regVal a6 rA = ((card * q0 + card * q1) + card * q2) + card * q3 :=
+    bin_add_val a5 rA rA rY _ _
+      (regVal_carry' qSeg3a s (j := 4) (k := 6) (by decide) p4 (by decide))
+      (regVal_carry' qSeg3a s (j := 5) (k := 6) (by decide) p5 (by decide)) f6
+  exact ⟨a6, hbody, p6, fun rr hr => regVal_of_preserves hbody (qSeg3a_preserves hr)⟩
+
+theorem qSeg3b_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (sa : ℕ) (hA : regVal s rA = sa) (ba : sa ≤ Pw n L ^ 4) :
+    ∃ t, Runs (block qSeg3b) s t 5 ∧ regVal t rA = 300 * sa ∧
+      regVal t rT2 = 300 := by
+  let a0 := (Instr.imm rT2 300).exec s
+  let a1 := (Instr.bin .mul rA rA rT2).exec a0
+  have hbody : Runs (block qSeg3b) s a1 5 := by
+    have h := block_runs qSeg3b s
+    have he : execBlock qSeg3b s = a1 := rfl
+    rw [he] at h
+    rwa [qSeg3b_length] at h
+  have p0 : regVal a0 rT2 = 300 := imm_val s rT2 300 (hf.const 300 (by norm_num))
+  have p0A : regVal a0 rA = sa := by simpa [a0, Instr.exec, at_put_other] using hA
+  have f : sa * 300 < 2 ^ (width n L) := by
+    have h1 : 300 ≤ Pw n L := hf.const_le 300 (by norm_num)
+    have h : sa * 300 ≤ Pw n L ^ 5 := by
+      calc sa * 300 ≤ Pw n L ^ 4 * Pw n L := Nat.mul_le_mul ba h1
+        _ = Pw n L ^ 5 := by ring
+    exact lt_of_le_of_lt h (hf.hlt 5 (by norm_num))
+  have pm : regVal a1 rA = sa * 300 := bin_mul_val a0 rA rA rT2 sa 300 p0A p0 f
+  exact ⟨a1, hbody, by rw [pm, Nat.mul_comm],
+    by simpa [a1, Instr.exec, at_put_other] using p0⟩
+
 end AssemblyP1.Noisy5BLGuardRAM5
