@@ -2,7 +2,9 @@
 
 Status: **research note; new proofs here modulo the audited imports named
 below; exact finite searches as evidence; no Lean; no manuscript change;
-not independently audited.** Session 50, 2026-12-16, branch
+independently audited 2026-12-16 (PASS with repairs R-F1-R-F2;
+[x10-o1-fibre-506-review.md](x10-o1-fibre-506-review.md); repairs applied
+in place below).** Session 50, 2026-12-16, branch
 `research/506-s50-o1fibre-20261216`, based on `origin/optimal-noisy` at
 `44bdfb90` with `origin/research/506-s50-o1shareaudit-20261216` (`52fbf1f1`)
 merged first. Exactly `epsilon = 1/20` symmetric substitution; no other
@@ -50,8 +52,8 @@ only).
 |---|---|---|
 | 1 | Conjecture 5.2+ of [x10-o1-share-506.md](x10-o1-share-506.md): edge-disjoint simple cycles sharing `k >= 2` vertices have `F(m 1_C + m2 1_Y) >= 2` for **all** `m, m2 >= 1` | **PROVED here** (Theorem 2.1) |
 | 2 | Conjecture 5.1 of [x10-o1-share-506.md](x10-o1-share-506.md) (shared-one exclusion) | **OPEN** in general; **PROVED here for `L = 3` and `L = 4`** (every alphabet, Theorem 3.2); no counterexample in the exact searches of Sec. 3.4 |
-| 3 | The conditional reduction of [x10-o1-share-506.md](x10-o1-share-506.md) Sec. 5 (no two-petal truth is triple-balanced) | now conditional on **Conjecture 5.1 alone** (Corollary 4.1; Conjecture 5.2+ is Theorem 2.1) |
-| 4 | Unconditional consequence: a two-petal singleton-fibre truth with `k >= 2` shared vertices is **not** triple-balanced | **PROVED here** (Corollary 4.2) |
+| 3 | The conditional reduction of [x10-o1-share-506.md](x10-o1-share-506.md) Sec. 5 (no two-petal truth is triple-balanced) | now conditional on **Conjecture 5.1 alone**, for edge-disjoint petals (Corollary 4.1, as repaired R-F1; Conjecture 5.2+ is Theorem 2.1) |
+| 4 | Unconditional consequence: a two-petal singleton-fibre truth with `k >= 2` shared vertices is **not** triple-balanced | **PROVED here** for edge-disjoint petals (Corollary 4.2, as repaired R-F1) |
 | 5 | O1 / Milestone 2 / Lean / manuscript | **OPEN / NOT CLAIMED / NOT DONE / NOT CHANGED** |
 
 The honest summary: the `k >= 2` half of the two-petal reduction is now a
@@ -161,8 +163,14 @@ verifier checks `F(1,1) = 2`, `F(2,1) = F(1,2) = 3`, `F(3,1) = F(1,3) = 4`
 and `F(2,2) = 10` there.
 
 **Remark 2.3 (`k = 1` gives no such bound; imported).** At one shared
-vertex the two petals are a bouquet, and the audited bouquet theorem gives
-`F(m 1_C + m2 1_Y) = N(m,m2)`, which is `1` whenever `min(m,m2) = 1`. The
+vertex the two petals are a bouquet, and the audited bouquet argument
+([x7-o1-r0-506.md](x7-o1-r0-506.md) Theorem 3.5(1), general;
+[x7-o1-arm-506.md](x7-o1-arm-506.md) Theorem 2.4 for the `p = 401`
+singleton) gives
+`F(m 1_C + m2 1_Y) = N(m,m2)`, which is `1` whenever `min(m,m2) = 1`.
+[Audit repair R-F2 (2026-12-16): the general `F = N` statement is Theorem
+3.5(1) of the r0 note; the arm theorem is the `p = 401`, `m2 = 1`
+singleton instance and does not by itself give it.] The
 verifier checks this at `L = 2` (`C = 01`, `Y = 02`): `F(1,1) = F(2,1) =
 F(1,2) = 1` while `F(2,2) = 2`. So `k >= 2` is exactly what Theorem 2.1
 needs, and it cannot be relaxed.
@@ -291,8 +299,13 @@ exclusion at `L >= 5` remains open.
 ## 4. What this changes
 
 **Corollary 4.1 (conditional reduction; sharpened form of
-[x10-o1-share-506.md](x10-o1-share-506.md) Sec. 5).** Assume Conjecture 3.1
-(shared-one exclusion). Then no two-petal `PB1` truth is triple-balanced.
+[x10-o1-share-506.md](x10-o1-share-506.md) Sec. 5; edge-disjoint petals).**
+Assume Conjecture 3.1 (shared-one exclusion). Then no two-petal `PB1`
+truth with edge-disjoint petals is triple-balanced. [Audit repair R-F1
+(2026-12-16): the edge-disjointness hypothesis was in the proof but not in
+the statement. It is needed: Theorem 2.1 and [x10-o1-share-506.md](x10-o1-share-506.md)
+Theorem 4.3 both assume it, and a two-petal truth can have petals sharing
+an edge (the example `S = 0011001` at `L = 3` of [x7-o1-r0-506.md](x7-o1-r0-506.md) Sec. 3.3 has singleton fibre and petals sharing edges). The shared-edge case is not covered.]
 
 *Proof.* Let `S in PB1` have two-petal form with edge-disjoint petals and
 `F(c_S) = 1`, and suppose `S` is triple-balanced. The spectrum graph of
@@ -304,8 +317,11 @@ normalized degree-`2,3` marginals of `Y` and `C` (hence also equal
 degree-`1` marginals, so the `gcd(|C|,|Y|) > 1` hypothesis of Conjecture 3.1
 is automatic for the primitive `C, Y`), contradicting Conjecture 3.1. `[]`
 
-**Corollary 4.2 (unconditional).** A two-petal `PB1` truth with singleton
-fibre whose petals share `k >= 2` vertices is not triple-balanced.
+**Corollary 4.2 (unconditional; edge-disjoint petals).** A two-petal
+`PB1` truth with singleton fibre, edge-disjoint petals sharing `k >= 2`
+vertices is not triple-balanced. [Audit repair R-F1 (2026-12-16):
+edge-disjointness added to the statement; it is what Theorem 2.1
+requires.]
 
 This is the same argument up to the contradiction with Theorem 2.1.
 
@@ -313,7 +329,8 @@ What changes precisely:
 
 * **Conjecture 5.2+ of [x10-o1-share-506.md](x10-o1-share-506.md) is now a
   theorem** (Theorem 2.1), so the conditional "no two-petal truth is
-  triple-balanced" reduction depends on **Conjecture 5.1 alone**;
+  triple-balanced" reduction for **edge-disjoint** petals depends on
+  **Conjecture 5.1 alone**;
 * the previous conditional also needed the `t_w` estimate / Conjecture
   5.2+ at the truth's own multiplicities; that requirement is gone;
 * **O1 does not change status**: it stays **OPEN**. No selector change, no
@@ -360,10 +377,11 @@ simple cycles sharing `k >= 2` vertices, `F(m 1_C + m2 1_Y) >= 2` for all
 `m, m2 >= 1`. The proof is direct: for `m, m2 >= 2` the audited necklace
 bound applies; for `min(m,m2) = 1` two explicit Euler circuits
 `(P Q)^m R T` and `P T R Q (P Q)^{m-1}` are constructed and shown distinct.
-This makes the "no two-petal truth is triple-balanced" reduction
-conditional on Conjecture 5.1 alone (Corollary 4.1), and gives
-unconditionally that a two-petal singleton-fibre truth with `k >= 2` is not
-triple-balanced (Corollary 4.2). Conjecture 5.1 is **proved for `L = 3, 4`**
+This makes the "no two-petal truth is triple-balanced" reduction for
+edge-disjoint petals conditional on Conjecture 5.1 alone (Corollary 4.1
+as repaired R-F1), and gives unconditionally that a two-petal
+singleton-fibre truth with edge-disjoint petals and `k >= 2` shared
+vertices is not triple-balanced (Corollary 4.2 as repaired R-F1). Conjecture 5.1 is **proved for `L = 3, 4`**
 for every alphabet (Theorem 3.2) and stays **OPEN** for `L >= 5`; exact
 searches find no counterexample, now including the complete universes
 `B(2,k)` for `k <= 5` (reproducing the audited `B(2,5)` data) and a partial
