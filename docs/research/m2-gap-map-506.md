@@ -1645,6 +1645,28 @@ range `0` non-rotations, `0` bad spectra throughout. C2-ROT, the `G < L`
 multiset identity, `G < d` and `c >= 3` stay **OPEN**. **No leaf changes
 status; O3 stays OPEN.**
 
+**Audit (2026-12-16, O3-crot packet).** The note
+[x10-o3-crot-506.md](x10-o3-crot-506.md) §0 is independently audited in
+[x10-o3-crot-506-review.md](x10-o3-crot-506-review.md) §0 with a
+from-scratch exact verifier
+[verify_506_x10_o3_crot_audit.py](verify_506_x10_o3_crot_audit.py)
+(`3127770` checks, `OK`, about 2 minutes; no code shared with the packet
+verifier). Lemma GEN-LOW is re-derived from C2-DEFECT at its audited scope
+and checked at wider scope than the packet; LOW-ROT (`m <= 24`), HIGH-SPEC
+(`107645` instances, `1450`/`106195`/`0`) and PREF-EXT (`m <= 20`
+including `G < d`) are reproduced exactly as computations. The committed
+`G >= L` census log reproduces byte-identically (`362`/`13`/`0`/`0`), and
+the full labelled census is reproduced by an independent census through
+`m = 28` (every `m <= 24` row equals the audited twoarc table; `53868`/`6`
+over every `u`, `204` valid words in `G >= L`); the `m = 29, 30` full rows
+are not independently reproduced. The displayed `D = -7 = -8 + 1`
+witness is false and is replaced, `V_low` needs its `L-1` cap, and the
+reduction to steps (a)+(b) is an implication with both steps OPEN. No
+proved theorem or finite count is weakened. **O3 stays OPEN; nothing is
+upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS with repair** R-O3CROT-A4 (GEN-LOW re-derived from C2-DEFECT at its audited scope and checked independently for 38459 instances: every u at m<=10, necklaces above, both G>=L and G<L, m<=14; the d=1 triviality re-derives; the packet's Block A exercises the T_s term at only one (m,L,d,s)); item 2 **PASS with repairs** R-O3CROT-A1, R-O3CROT-A2 (LOW-ROT reproduced to m<=24 with the capped V_low = {D_s = 0, s <= min(L-1,G-d)}: 184 V_low words, all rotations, V_low != V_full in 14 instances; without the cap V_full subset V_low fails; C2-ROT follows from (a)+(b) but is not equivalent to it, and (a) is OPEN as a universal statement); item 3 **PASS** (HIGH-SPEC reproduced exactly: 107645 instances, 1450 hold/hold, 106195 fail/fail, 0 mixed; PREF-EXT reproduced for 2513100 gap words over 467983 instances to m<=20 including G<d, with D_G = 0 => z = P); item 4 **PASS with repair** R-O3CROT-A5 (the committed -ge-l log reproduces byte-identically, 362/13/0/0; my own census gets 53868/6/0/0 and 204 valid words over every u at m<=24, and matches every per-L row of the audited table and every row of Sec. 5.3 for m=25..28; m=29,30 full rows not reproduced; at the four d=3 multis g_0=2, g_1=1, so END-LAG has the single equation TOP_2=0 and END-SPEC one slot t=1, resolved by (B) for u=011 and by (A) for u=001); item 5 **PASS with repair** R-O3CROT-A3 (single-lag non-isolation checked; the displayed m=14, L=12, d=4, u=0111 example gives D=lin=quad=0, the numbers -7=-8+1 occur (first in the m<=18 scan) at m=15, L=13, d=14, u=01011011011011, s=12); item 6 **PASS with repair** R-O3CROT-A2 (O3 stays OPEN, no leaf upgraded, the G<L multiset identity and c>=3 are OPEN; (a) and (b) now both explicitly OPEN); item 7 **PASS with repair** R-O3CROT-A6 (packet verifier rerun: 3102664 checks in about 2 minutes; per-block 13437/114/2981084/107646/315/68; mutations in every block are caught; block D is 107645 instances plus one range assertion); `O3` stays **OPEN**>>
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
