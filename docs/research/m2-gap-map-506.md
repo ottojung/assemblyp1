@@ -3484,6 +3484,29 @@ not necessary, and near-event separation stays **open** with an exact
 criterion stated. Lemma W in general and O7 remain **OPEN**; E27 keeps its
 label.
 
+**Bernstein-scale far-average analysis; in-window DF checks reduced to a
+precise `phi`-gap criterion, uniform closure still open (2026-12-16,
+`o7chern` packet, unaudited).** The note
+[lemmaw-chern-506.md](lemmaw-chern-506.md) §0 (exact verifier
+[verify_506_lemmaw_chern.py](verify_506_lemmaw_chern.py))
+re-derives the DF window of [lemmaw-near-506.md](lemmaw-near-506.md) §3.3
+at the Bernstein fluctuation scale `eta_L/sqrt(n)` (`eta_L =
+(59/56)^L 59^{-(floor(L/25)+1)}`, the far-per-read envelope) instead of
+the Hoeffding scale `e^{-L/10}/sqrt(n)`: thresholds above the window are
+inert on the far event (so rejection of a wrong truth must come from
+in-window coordinates), below-window thresholds fail completeness (in
+particular `tau_w = kappa p_g(w)` for fixed `kappa < 1` at large `L`),
+all-above thresholds fail soundness (in particular the SD/PD_c floors).
+A complete in-window check must satisfy `ell_w <= phi_g(w) + s_H` at every
+tested coordinate (explicit `s_H`, tail `1/32`), and is unsound unless its
+thresholds thread a `phi`-gap of explicit size `s_H + s_B` at some tested
+coordinate (union tail `1/(32|T|)`); by the imported MU-obs bound no such
+gap can be exploited at Hoeffding scale, and at Bernstein scale its
+existence is pair-dependent and uncomputed in general. The uniform
+in-window DF decision is therefore still open, with the exact criterion
+stated in [lemmaw-chern-506.md](lemmaw-chern-506.md) §6.
+Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
