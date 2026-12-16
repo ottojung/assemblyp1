@@ -160,10 +160,10 @@ verifier are too small. Its automaton scans one cycle starting at
 `min(sigmas) - 15` with the run state initialised to `0`, so a matching run
 that straddles the scan boundary is lost: for `s` close to `L` the completing
 window ends past the scan end and the flag test `s <= v <= s + 15` never
-fires at the wrapped representative. Concretely it prints
-`J(0,L-16) = 0.005947...` and `J(0,8) = 0` for the wrapped `L-8`, while for
-the non-wrapped `s = 16` it prints `0.010776...` and for `s = 8`
-`0.000109...`.
+fires at the wrapped representative. Concretely at `k = 25` (`L = 400`) it
+prints `J(0,384) = 0.005947...` and `J(0,392) = 0`, while the exact values
+are `0.010776...` and `0.000109...` (the same as `J(0,16)` and `J(0,8)`, by
+the symmetry).
 
 That these values are wrong is provable inside the note's own model: the
 family satisfies `S[(14-i) mod L] = S[i]` for every `i` (checked exactly at
@@ -190,9 +190,10 @@ Psi(44) = -0.008665...
 Psi(46) = -0.037231...                     (packet: -0.054823...)
 ```
 
-`P_lower` moves down by `0.004945...` (the missing mass of the wrapped joints)
-and `B_max` down as well (the near-`d` bound `min(f(d) - J(0,d), 1/60)` is
-smaller with the larger exact `J`), so `Psi` moves up by `0.005048...`.
+`P_lower` moves down by `0.005048...` (the missing mass of the wrapped joints)
+and `B_max` down as well by `0.005048...` (the near-`d` bound
+`min(f(d) - J(0,d), 1/60)` is smaller with the larger exact `J`), so `Psi`
+moves up by `0.005048...`.
 
 **The union condition must use `Psi`, not `Phi`.** The packet's `[C]` scan
 advances its range when `Psi > 0` and `union_ok(k, 3)`, but `union_ok` tests
@@ -204,7 +205,7 @@ the condition at `Phi(k)`. The joint-law certificate needs
 condition fails, and `Psi(44) < 0`). The scan of the packet covers `k` up to
 `59`; for `k >= 65` the margin is negative without any `B_r` bound
 (`Psi(k) <= P_lower(k) - 1/10 <= P_lower(65) - 1/10 < 0`, since
-`P_lower(65) = 0.086... < 1/10` and `P_lower` decreases by
+`P_lower(65) = 0.0796... < 1/10` and `P_lower` decreases by
 `p_loc T = 0.010780...` per unit of `k`), and my scan covers `25..65`
 exactly, so `25..40` is the exact range.
 
