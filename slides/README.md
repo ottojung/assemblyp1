@@ -171,15 +171,16 @@ node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assemb
 
 The browser checks the first two presenter notes against this checkout's
 `slides/biologists.md` as it steps forward and back, and verifies that the
-audience tab follows in both directions. It also checks that the audience's
-Vite WebSocket upgrades at the preview URL, since a direct connection to
-Slidev can otherwise conceal a broken gateway. When the server uses another
-checkout, pass its deck Markdown path with `--preview-deck`.
+audience tab follows in both directions. It requires Vite's initial
+`connected` message on a WebSocket at the preview URL so the check covers
+the gateway as well as Slidev. When the server uses another checkout,
+pass its deck Markdown path with `--preview-deck`.
 The test sets the audience tab to receive only, matching the gateway's
 behavior when the presenter is controlling the rehearsal.
 CI also runs `node scripts/test-preview-gateway.mjs http://localhost:3030/dev/assembly/`
-against the isolated preview to verify that the checker detects a gateway
-that serves HTTP but refuses WebSocket upgrades.
+against the isolated preview. The fixture checks two failures after HTTP
+loads successfully. The gateway can refuse the WebSocket upgrade or complete
+the upgrade and leave the socket idle.
 
 ## Build
 

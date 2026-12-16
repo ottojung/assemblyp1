@@ -457,7 +457,8 @@ async function browserChecks(base, driverUrl) {
     if (!viewerReady) return
 
     // Vite can fall back to its direct upstream socket. A successful slide
-    // change alone therefore cannot validate the preview gateway.
+    // change alone cannot validate the gateway. The Vite greeting also
+    // confirms that frames reach the audience after the upgrade.
     const socketScheme = pageUrl.protocol === 'https:' ? 'wss:' : 'ws:'
     const expectedSocket = socketScheme + '//' + pageUrl.host + basePath + '/'
     const sockets = new Map()
@@ -476,6 +477,15 @@ async function browserChecks(base, driverUrl) {
             socket.protocol = Object.entries(params.response.headers)
               .find(([name]) => name.toLowerCase() === 'sec-websocket-protocol')?.[1]
           }
+        } else if (method === 'Network.webSocketFrameReceived') {
+          const socket = sockets.get(params.requestId)
+          if (socket?.location === expectedSocket && params.response.opcode === 1) {
+            try {
+              if (JSON.parse(params.response.payloadData)?.type === 'connected') socket.connected = true
+            } catch {
+              // Only Vite's JSON greeting establishes HMR readiness.
+            }
+          }
         } else if (method === 'Network.webSocketClosed') {
           const socket = sockets.get(params.requestId)
           if (socket) socket.closed = true
@@ -483,9 +493,9 @@ async function browserChecks(base, driverUrl) {
       }
       return [...sockets.values()].some(socket =>
         socket.location === expectedSocket && socket.status === 101
-        && socket.protocol === 'vite-hmr' && !socket.closed)
+        && socket.protocol === 'vite-hmr' && socket.connected && !socket.closed)
     }, 5000)
-    check('preview: audience WebSocket upgrades through the preview base', Boolean(upgraded),
+    check('preview: audience receives the Vite HMR greeting through the preview base', Boolean(upgraded),
       upgraded ? '' : JSON.stringify({ expected: expectedSocket, observed: [...sockets.values()] }))
     if (previewAudienceOnly) return
 

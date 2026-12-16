@@ -252,6 +252,9 @@ async function runWithFakeDriver(t, sessionStatus) {
     { method: 'Network.webSocketHandshakeResponseReceived', params: {
       requestId: '1', response: { status: 101, headers: { 'Sec-WebSocket-Protocol': 'vite-hmr' } },
     } },
+    { method: 'Network.webSocketFrameReceived', params: {
+      requestId: '1', response: { opcode: 1, payloadData: '{"type":"connected"}' },
+    } },
   ].map(message => ({ message: JSON.stringify({ message }) }))
 
   await writeFile(join(bin, 'chromedriver'), '#!' + process.execPath + '\n' + `
