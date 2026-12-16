@@ -862,6 +862,55 @@ over the degree-4 pairs), and the shared-one scans including DNA `(4,4,12)`
 with 24 degree-2 pairs, none degree-3 equal. No leaf is upgraded: O1 stays
 **OPEN**.
 
+**Progress, not a closure (2026-12-16, O1 two-petal fibre packet).**
+The note [x10-o1-fibre-506.md](x10-o1-fibre-506.md) (not independently
+audited; exact verifier
+[verify_506_x10_o1_fibre.py](verify_506_x10_o1_fibre.py), 114 checks)
+settles Conjecture 5.2+ of
+[x10-o1-share-506.md](x10-o1-share-506.md): for two distinct simple cycles
+`C, Y` with disjoint edge sets sharing `k >= 2` vertices, the fibre is
+`F(m 1_C + m2 1_Y) >= 2` for **all** multiplicities `m, m2 >= 1`
+(Theorem 2.1 there; for `m, m2 >= 2` it is the audited necklace bound, and
+for `min(m,m2) = 1` two explicit Euler circuits `(P Q)^m R T` and
+`P T R Q (P Q)^{m-1}` are constructed and shown distinct). Consequently
+the conditional reduction "no two-petal truth is triple-balanced" for
+edge-disjoint petals now needs Conjecture 5.1 alone (Corollary 4.1 there),
+and unconditionally a two-petal singleton-fibre truth with edge-disjoint
+petals sharing `k >= 2` vertices is not triple-balanced (Corollary 4.2
+there). The shared-one exclusion
+(Conjecture 5.1 of [x10-o1-share-506.md](x10-o1-share-506.md)) is proved
+for `L = 3` and `L = 4` for every alphabet (Theorem 3.2 there) and stays
+**OPEN** for `L >= 5`; exact searches find no counterexample, including
+the complete universes `B(2,k)` for `k <= 5` (reproducing the audited
+`B(2,5)` data: 30176 cycles, 29384 equal-`2,3` pairs, minimum 4 shared
+vertices), a partial `B(2,6)` run to cycle length 24 (163225 cycles,
+386 equal-`2,3` pairs, none sharing exactly one vertex) and an auxiliary
+exact searcher extending it to cycle length 33 (5054722 cycles, 95017
+equal-`2,3` pairs, none sharing exactly one vertex; §3.4 there). O1
+stays **OPEN**: no branch, selector or constant changes.
+
+**AUDIT-STATUS (2026-12-16, O1 two-petal fibre audit).** Independent audit
+[x10-o1-fibre-506-review.md](x10-o1-fibre-506-review.md) §0. Verdicts of
+[x10-o1-fibre-506.md](x10-o1-fibre-506.md) (verifier written for the audit,
+[verify_506_x10_o1_fibre_audit.py](verify_506_x10_o1_fibre_audit.py), 3508
+exact checks; the packet verifier reruns green at 114 checks): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-F1-R-F2 (repairs applied
+on this audit branch); every packet item passes after the repairs and O1
+stays OPEN. Theorem 2.1 is correct: the two circuits are Euler circuits of
+`m 1_C + 1_Y`, distinct as cyclic words, on all 488 edge-disjoint
+`k >= 2` pairs of `B(2,3)` and `B(2,4)` at `m = 1, 2, 3`; the necklace bound
+is used only at its repaired shared-vertex scope. The only substantive
+repair is R-F1: Corollaries 4.1-4.2 need the edge-disjoint hypothesis of
+their proofs (two-petal form alone does not give it), so the shared-edge
+case is not covered; R-F2 corrects the bouquet citation. Theorem 3.2 is
+correct at `L = 3, 4` for every alphabet. All finite evidence reproduces
+independently: complete `B(2,k)`, `k <= 5` (30176 cycles, 29384 equal pairs,
+minimum 4 shared vertices at `k = 5`), the partial `B(2,6)` run to length 24
+(163225 cycles, 386 pairs, none shared-one), and the committed Go searcher
+reruns to exactly 5054722 cycles / 95017 pairs / 0 shared-one at length 33.
+Conjecture 5.1 stays OPEN for `L >= 5`; no leaf is upgraded.
+
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -2263,6 +2312,56 @@ bound. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** L-A1-L-A3 (applied on this review branch); every packet item passes after the repairs.>>
 
+**Progress, not a closure (2026-12-16, O4 sequential-elimination packet; unaudited).**
+The note [x10-o4-seq-506.md](x10-o4-seq-506.md) (exact verifier
+`verify_506_x10_o4_seq.py`) takes the bandit-style route recommended by
+the position-list audit. It defines the class SEQ-TC: front ends that
+scan a fixed lag set, choose **fresh** read subsets adaptively from all
+past lag statistics, compute exactly the target-pair `Zbar_d^{T,C}`,
+evaluate by full loop or position list (min-side cost floor), and decide
+by **any** rule. Relative to the `GROW-IMP` decomposition (P1)-(P7) it
+drops (P1) content-independence, (P3) full-loop cost, (P4) present-set
+decisions and (P6) sequential independence, and keeps (P2), (P5), (P7).
+Proved: the per-read KL bound `739/(1200 L)` in both directions
+(Lemma INFO), the exact per-lag KL budget
+`KL(P||Q) = sum_e E_P[r_e KL_e(P,Q)]` (Lemma BANDIT-KL) and its
+two-point form (Theorem KLB). The tempting single-lag attribution
+("place the reference truth outside the scanned range so only arm `d`
+differs") is **refuted exactly at `L = 8`**: the target-pair counts do
+coincide at the other scanned lags (Lemma SD), but the full per-step
+laws do not. A `D = O(1)` conclusion follows only under the
+explicit off-diagonal information bound (Info-Off) and a diagonal
+upper bound (Info-Upper), both **conjectures** here (exact `L = 8`
+ratio `<= 0.0023`); conditionally on both,
+`D - 1 <= 8.7*10^6 (Kappa+1) U C_w c_q` and
+`D - 1 > 45000 (Kappa+1) U C` implies `N_q > C N*` at the instantiated
+`u` (repaired constants; the audit below withdrew the original
+`5.4*10^6` / `2.7*10^4` forms). No unconditional
+lower bound for adaptive sequential elimination is proved. This is a
+method obstruction for SEQ-TC only, **not a general lower bound**, and
+no decoder is constructed. **O4 stays OPEN.**
+
+**Independent audit (2026-12-16, O4 sequential-elimination audit).**
+[x10-o4-seq-506-review.md](x10-o4-seq-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_seq_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-seq-506.md](x10-o4-seq-506.md): **PASS with repairs
+S-A1-S-A7** (applied on the review branch; the repaired note is not
+re-audited). The SEQ-TC definition, the (P1)-(P7) drop/keep table
+against the repaired lagpl decomposition, Lemma INFO
+(`KL >= 739/(1200L)` both ways), Lemma SD, Lemma BANDIT-KL for the
+per-read target transcript, Theorem KLB at fixed `n >= N_q`, and the
+exact `L = 8` refutation of single-lag attribution are confirmed
+after narrowing the theorems to target-measurable policies and
+repairing the variance proof. Corollary 6.2 as originally stated
+**fails**: its proof inverted Lemma INFO's lower bound where an
+upper bound is needed; the repaired corollary is conditional on
+(Info-Off) and the new conjecture (Info-Upper) with constants
+`8.7*10^6 (Kappa+1) U C_w c_q` / threshold `45000 (Kappa+1) U C`.
+No unconditional adaptive lower bound is proved. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** S-A1-S-A7 (applied on this review branch); item 4 fails as written and is repaired by narrowing to (Info-Off) + (Info-Upper).>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -3481,6 +3580,36 @@ This is not an obstruction to DF checks themselves: `mu` is sufficient,
 not necessary, and near-event separation stays **open** with an exact
 criterion stated. Lemma W in general and O7 remain **OPEN**; E27 keeps its
 label.
+
+**Bernstein-scale far-average analysis; in-window DF checks reduced to a
+precise `phi`-gap criterion, uniform closure still open (2026-12-16,
+`o7chern` packet, unaudited).** The note
+[lemmaw-chern-506.md](lemmaw-chern-506.md) §0 (exact verifier
+[verify_506_lemmaw_chern.py](verify_506_lemmaw_chern.py))
+re-derives the DF window of [lemmaw-near-506.md](lemmaw-near-506.md) §3.3
+at the Bernstein fluctuation scale `eta_L/sqrt(n)` (`eta_L =
+(59/56)^L 59^{-(floor(L/25)+1)}`, the far-per-read envelope) instead of
+the Hoeffding scale `e^{-L/10}/sqrt(n)`: thresholds above the window are
+inert on the far event (so rejection of a wrong truth must come from
+in-window coordinates), below-window thresholds fail completeness (in
+particular `tau_w = kappa p_g(w)` for fixed `kappa < 1` at large `L`),
+all-above thresholds fail soundness (in particular the SD/PD_c floors).
+A complete in-window check must satisfy `ell_w <= phi_g(w) + s_H` at every
+tested coordinate (explicit `s_H`, tail `1/32`), and is unsound unless its
+thresholds thread a `phi`-gap of explicit size `s_H + s_B` at some tested
+coordinate (union tail `1/(32|T|)`); by the imported MU-obs bound no such
+gap can be exploited at Hoeffding scale, and at Bernstein scale its
+existence is pair-dependent and uncomputed in general. The uniform
+in-window DF decision is therefore still open, with the exact criterion
+stated in [lemmaw-chern-506.md](lemmaw-chern-506.md) §6.
+Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-16, `o7chernaudit` packet).**
+[lemmaw-chern-506-review.md](lemmaw-chern-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_chern_audit.py](verify_506_lemmaw_chern_audit.py),
+72,583 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (DF0 = DF exactly: candidate-only T(g) subset supp(p_g), read-independent tau_w, header L <= |g| <= U, u = 3, B_L = 2L+12, n_L >= C0 N*(B_L,L,1/8); R-CH-7: m' = |g| is undefined and p_g >= 1/m', |T(g)| <= m' <= 2L+12 hold for the fixed in-class two-run witness candidates, which is how the obstruction instantiates g; the threaded-gap subclass is exactly the complement of the obstructed cases and is delimited, not closed); item 2 **PASS with repairs** (Lemma 2.1 correct: |F| <= eta_L, E F^2 <= eta_L^2, eta_L/e^{-gamma L} = 59^{frac(L/25)-1} in [1/59,1], eta_L <= eps_L/2 at L >= 100; J10 Lemma Typ, J5 Lemma Upoly, JNEAR NearDF setup, JMU Theorem MU/gamma >= 11/100/e^{11/4} <= 16/window decomposition correct at their audited scopes, and the unnormalised e^{-gamma L} form is the R-MU-4-compliant one; R-CH-4: MU-obs rules out the sufficient mu-condition with constant 2 sqrt(32), not every phi-gap); item 3 **PASS with repairs** (all proof lines rechecked; R-CH-1: centred range of F is exactly (60/59)eta_L, so Bernstein gives 2 exp(-n t^2/(2 eta_L^2 + (40/59) eta_L t)), and both s_H (tail 1/32) and s_B (tail 1/(32|T|) under 49n >= 24+4 bitlen) still follow; R-CH-2: U_w - eta_L >= 2/m' - 2/(2L+12) >= 0 only; R-CH-3: near spikes have sign (-1)^k; R-CH-5: threading is necessary, not sufficient; R-CH-6: (iii) only needs tau_w >= p_g - eps_L, and Lemma 4.1's rejection sentence holds on Z_w; the conclusions of CHERN-1--3 and Lemma 4.1 stand); item 4 **PASS** (O7 stays OPEN, E27 unchanged, Section 6 labelled open, no general lower bound, no other leaf upgraded, scope lock respected; R-CH-8 withdraws "no near-spike route is left open"); item 5 **PASS with repairs** (packet verifier reruns OK (233 exact checks) in about 0.6 s, not vacuous overall after R-CH-9; independent audit verifier 72,583 exact checks, no shared code)>>
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
