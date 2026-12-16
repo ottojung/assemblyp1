@@ -1,8 +1,10 @@
 # Operational word-RAM refinement of the guard's `(V)`/`(UM)` stage: prelude, epilogue and composition (#506 milestone 3, exactly `epsilon = 1/20`, E43)
 
 Status: **research note plus kernel-checked Lean module
-`AssemblyP1/Noisy5BLGuardRAM2.lean`, PROVED-UNAUDITED, partial stage
-refinement** (no independent review of this packet yet). Session 50,
+`AssemblyP1/Noisy5BLGuardRAM2.lean`, PROVED-AUDITED for the `(V)`/`(UM)`
+stage, partial stage refinement** (independent review:
+[lean-506-guard-q12-review-506.md](lean-506-guard-q12-review-506.md);
+E43 remains OPEN). Session 50,
 2026-12-16, branch `research/506-s50-leanq12-20261216`, based on
 `origin/research/506-s50-leanq11chk-20261216` (tip `f586ee38`) and merged
 with `origin/optimal-noisy`. Exactly `epsilon = 1/20`; no other noise
@@ -45,7 +47,7 @@ bits equal to the conjunctions `psiOK` uses.
 
 | Packet item | State in this note |
 |---|---|
-| `CleanRAMMachine.Code` program for `psiOK` or an explicitly named set of stages, with a `Runs` derivation proving the same accept/reject on every input | **PROVED for the `(V)`/`(UM)` stage**: `vumPre_runs` (prelude, 53 steps, establishes `VumInv` from the q10 input layout), `vumEpi_runs` (epilogue, 5 steps) and `vumCode_runs` (the composition, 525 steps, output bits `vConjOK` at `u+2` and `umConjOK` at `u`). The other stages of `psiOK` (primitivity, `(S)`, `(Q)`, `(BND)`, `(U')`) and the assembly are **not** refined. |
+| `CleanRAMMachine.Code` program for `psiOK` or an explicitly named set of stages, with a `Runs` derivation proving the same accept/reject on every input | **PROVED for the `(V)`/`(UM)` stage**: `vumPre_runs` (prelude, 53 steps, establishes `VumInv` from the q10 input layout), `vumEpi_runs` (epilogue, 5 steps) and `vumCode_runs` (the composition, 525 steps, output bits `vConjOK` at `u+2` and `umConjOK` at `u`). The other stages of `psiOK` (primitivity, `(S)`, `(Q)`, `(BND)`, the gate test) and the assembly are **not** refined; the `(U')` stage was refined earlier (`guardLetterUOK_runs`). |
 | Cost bound `cost <= C (nL) + overheads` | **PROVED for the stage under the gate**: `vumCode_runs` gives the exact `Runs` cost `525` and `525 <= 256 * (n * L) + 64` for `n >= 1`, `L >= 2`. This is a constant stage cost, not a whole-guard bound. |
 | Word sizes | **PROVED under the gate** (q10): `VumFits` bundles every loop invariant, per-letter intermediate and both squared-comparison cross products below `2 ^ (width n L)`, and `vumFits_of_gate` proves the bundle from `gate L u n = true`, `L >= 2`, `u >= 3`. The prelude derivations also use it for every intermediate product. |
 | E43 | **stays OPEN** (Section 2). |
@@ -106,14 +108,15 @@ composition 525). The stage cost is a constant independent of `n` and
 E43 stays OPEN: this packet completes the prelude, the epilogue and the
 composition `vumCode_runs` (525 steps) of the `(V)`/`(UM)` stage, so that
 stage is now fully refined, but primitivity, the `(S)` branch, `(Q)`,
-`(BND)`, `(U')` and the short-circuit assembly of the whole guard
+`(BND)`, the gate test and the short-circuit assembly of the whole guard
 `psiOK` are still not operationally refined, so the whole-guard `O(nL)`
 runtime is not proved.
 
 What remains. Primitivity, `(Q)` at `16u+64`, `(BND)` at
-`64(nL)+64L^2+64`, the `(S)` branch and the short-circuit assembly of
-`psiOK`, as in the q9/q10 notes. The gate test is already covered by the
-q7/q10 notes; `(U')` by the q9/q10 notes (`guardLetterUOK_runs`, cost
+`64(nL)+64L^2+64`, the `(S)` branch, the gate test and the short-circuit
+assembly of `psiOK`, as in the q9/q10 notes (the `16u+64` and
+`64(nL)+64L^2+64` figures are accounting charges, not proved `Runs`
+costs). The `(U')` stage is refined by `guardLetterUOK_runs` (cost
 `<= 256 * (n * L) + 64`).
 
 ## Ledger
@@ -127,15 +130,18 @@ q7/q10 notes; `(U')` by the q9/q10 notes (`guardLetterUOK_runs`, cost
   `vumEpi_runs` (5) normalises them, and `vumCode_runs` (525) composes
   them with the output bits `vConjOK`/`umConjOK` that `psiOK` uses. The
   remaining stages of `psiOK` and the assembly are not refined, so E43
-  stays OPEN. The q11 review of the loop is unchanged and no review of
-  this packet exists yet.
+  stays OPEN. The q11 review of the loop is unchanged; this packet is
+  reviewed in
+  [lean-506-guard-q12-review-506.md](lean-506-guard-q12-review-506.md).
 - **Epistemic class.** Kernel-checked Lean for all three `Runs`
   derivations (`lake build --wfail` clean for the module and for
   `AssemblyP1`; registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus exact finite
   arithmetic in the verifier (instruction counts, cost arithmetic, an
   exact simulation of the prelude on 64 `(n, L, u)` points and the
-  epilogue on the four 0/1 pairs). No independent review yet.
+  epilogue on the four 0/1 pairs). Independently reviewed in
+  [lean-506-guard-q12-review-506.md](lean-506-guard-q12-review-506.md)
+  (PASS with repairs R1-R4, documentation only).
 - **Assumptions.** Exactly `epsilon = 1/20`; `n >= 1`, `L >= 2`,
   `u >= 3`; `gate L u n = true` for the word fits; the q10 input layout
   (letter-pass accumulator memory at `n*L+4`/`n*L+8`, candidate counts at

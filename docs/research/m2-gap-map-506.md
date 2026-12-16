@@ -341,7 +341,9 @@ ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 NOTE: [lean-506-guard-q12-506.md](lean-506-guard-q12-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet completes the prelude, the epilogue and the composition `vumCode_runs` (525 steps) of the `(V)`/`(UM)` stage, so that stage is now fully refined, but primitivity, the `(S)` branch, `(Q)`, `(BND)`, `(U')` and the short-circuit assembly of the whole guard `psiOK` are still not operationally refined, so the whole-guard `O(nL)` runtime is not proved.>>
+STATUS: <<E43 stays OPEN: this packet completes the prelude, the epilogue and the composition `vumCode_runs` (525 steps) of the `(V)`/`(UM)` stage, so that stage is now fully refined, but primitivity, the `(S)` branch, `(Q)`, `(BND)`, the gate test and the short-circuit assembly of the whole guard `psiOK` are still not operationally refined, so the whole-guard `O(nL)` runtime is not proved.>>
+AUDIT: [lean-506-guard-q12-review-506.md](lean-506-guard-q12-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch). `vumPre_runs` (53), `vumEpi_runs` (5) and `vumCode_runs` (525) are genuine `Runs` derivations of the `Code` `vumCode` (prelude, loop, epilogue) with the `vConjOK`/`umConjOK` output bits and `525 <= 256 * (n * L) + 64`; a kernel-checked instance inhabits the hypotheses. E43 stays OPEN: primitivity, `(S)`, `(Q)`, `(BND)`, the gate test and the assembly are still not refined.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
