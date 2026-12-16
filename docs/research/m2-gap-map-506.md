@@ -2888,6 +2888,26 @@ exactly); for `133 <= k <= 413` the true margin is unknown and the gate
 route is unproved on the family. The universal vote bound on `RES'`
 stays **OPEN**; O5 stays **OPEN**.
 
+**Independent audit (2026-12-16, O5 far audit).**
+[x10-o5-far-506-review.md](x10-o5-far-506-review.md) (independent exact
+verifier `verify_506_x10_o5_far_audit.py`, written from the definitions
+with no shared code: my own run DP for the near/joint law, my own
+611-prime prefix from `6500000`, direct full-product checks of the period
+decomposition, and every displayed decimal and every exact minimal `u`
+recomputed) audits the paragraph above: all six items PASS, with four
+repairs R-O5F-1 (the far class-0 count/mean and the remaining far class
+sum displays), R-O5F-2 (the exact `u` thresholds are `0` through
+`k = 120` and `1, 1, 1, 2, 3, 3` at `121..126`, not `0` through `126`),
+R-O5F-3 (the gate is unproved on `133..413`, not on the whole family:
+`P < 1/10` at `k >= 414` proves its hypothesis) and R-O5F-4 (the
+`k >= 414` step is Cor. 4.2). Every displayed constant, the range
+`25..126` at every `u >= 3`, the thresholds `5/6/9/14/27/92` at
+`127..132`, the stop at `133` and `Psi* < 0` at `141..146` reproduce
+exactly; `P_0(76) = 0.267536319910` and `Bworst16(76) = 0.007145643596`
+are confirmed. The universal O5 statement stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5F-1--R-O5F-4 (applied on this review branch); the blocker decomposition, the counter-type grouping, the extended certified range with the exact `P_0` trace, the `K0 = 414` obstruction and the scope pass after the repairs, and the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
