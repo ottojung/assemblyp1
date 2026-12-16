@@ -2455,6 +2455,24 @@ No unconditional adaptive lower bound is proved. **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** S-A1-S-A7 (applied on this review branch); item 4 fails as written and is repaired by narrowing to (Info-Off) + (Info-Upper).>>
 
+**Progress, not a closure (2026-12-16, O4 information-budget packet; unaudited).**
+The note [x10-o4-info-506.md](x10-o4-info-506.md) (exact verifier
+`verify_506_x10_o4_info.py`, `268` exact checks) tests the two missing
+steps (Info-Off) and (Info-Upper) that the repaired Corollary 6.2 is
+conditional on. It quotes both conjectures exactly as the audit needs
+them, proves a new exact `e = 1` cycle/mixture identity (Lemma I1:
+the start-averaged linear count law is an exact mixture of the
+`O(L*K)` cycle-count law), and reports exact rational KL intervals at
+all reachable small `L` (`L <= 32` full `(d,e)` matrices): every
+off-diagonal ratio is far below `1` (max `0.0023` at `L = 8`,
+shrinking with `L`; no counterexample), while the diagonal `L*KL`
+grows (`2.8` at `L = 8` to `18.8` at `L = 32`, `e = 1`). Float
+computation at `e = 1` to `L = 65536` shows `L*KL` peaking at `~1110`
+near `L = 4096` and declining toward `~700`, consistent with
+(Info-Upper) with `U` of order `10^3` — evidence only, not a proof.
+Neither step is proved or refuted; Corollary 6.2 stays conditional;
+no decoder is constructed. **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
