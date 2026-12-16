@@ -84,11 +84,29 @@ the tree from the recorded path. Otherwise reinstall with `npm ci` in the
 live checkout. Restart the running Slidev process so it uses the restored
 files, or bring it up if it is down.
 
+If all three services exit with status 127, inspect the launcher as well as
+the Slidev checkout. A missing `/workspace/config-server-assembly-preview/scripts/dev-gateway/client.sh`
+prevents the server, gateway, and tunnel from starting. Their logs are
+`server.log`, `gateway.log`, and `tunnel.log` under
+`~/.local/state/assembly-preview/`.
+
+When a checkout contains Janise notices, check the recorded bin paths before
+rebuilding. If the bin entries are gone, preserve the remaining directories
+under new names so any local edits and notices are available for inspection.
+Re-create the missing checkouts from their corresponding Git remotes at the
+last known good revisions. If the rehearsal revision is unavailable, use the
+published AssemblyP1 `main` revision and record that choice. Run `npm ci` in
+the restored `slides/` directory. Before starting the services, confirm the
+live deck, Slidev executable, and config-server launcher all exist at their
+expected paths.
+
 ```sh
 # After restoring node_modules, for a running service
 s6-svc -t /run/service/assembly-preview-server
-# For a stopped service
-s6-svc -u /run/service/assembly-preview-server
+# Bring up the full stack after restoring both checkouts
+for service in assembly-preview-server dev-gateway dev-gateway-tunnel; do
+  s6-svc -u "/run/service/$service"
+done
 ```
 
 Verify the presenter notes and audience sync through the gateway. Run the

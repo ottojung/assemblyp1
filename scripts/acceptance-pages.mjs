@@ -339,22 +339,31 @@ async function browserChecks(base, driverUrl) {
     return messages.filter(({ source }) => source === 'javascript').map(({ message }) => message)
   }
 
-  function readPresenterNote(slide, notes) {
+  function presenterNoteProblem(slide, notes) {
     return sh(String.raw`
-      const note = document.querySelector('.slidev-note')
-      if (!note?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null
-      const content = note.innerText.trim()
-      if (!content || /^No notes\b/.test(content)) return null
-
       const [slide, total, expected] = arguments
-      if (location.hash.split('?')[0] !== '#/presenter/' + slide) return false
+      if (location.hash.split('?')[0] !== '#/presenter/' + slide) {
+        return 'presenter is on a different slide'
+      }
+      const note = document.querySelector('.slidev-note')
+      if (!note?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+        return 'speaker note is not visible'
+      }
+      const content = note.innerText.trim()
+      if (!content || /^No notes\b/.test(content)) return 'speaker note is empty'
+
       // Slidev omits the counter on the cover.
       const counter = document.querySelector('[aria-label="Slide number"]')
       const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
-      if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) return false
+      if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) {
+        return 'slide counter differs from the selected deck'
+      }
       const normalize = text => text.replace(/\s+/g, ' ').trim()
       const expectedNote = new DOMParser().parseFromString(expected, 'text/html')
-      return normalize(content) === normalize(expectedNote.body.textContent)
+      if (normalize(content) !== normalize(expectedNote.body.textContent)) {
+        return 'speaker note differs from the selected deck'
+      }
+      return null
     `, [slide, notes.length, notes[slide - 1]])
   }
 
@@ -368,8 +377,8 @@ async function browserChecks(base, driverUrl) {
     return null
   }
 
-  function waitForPresenterNote(slide, notes) {
-    return waitFor(() => readPresenterNote(slide, notes), 5000)
+  function waitForPresenterNote(slide, notes, timeoutMs = 5000) {
+    return waitFor(async () => (await presenterNoteProblem(slide, notes)) === null, timeoutMs)
   }
 
   async function checkPresenterTraversal(notes, from, to, shortcut, step) {
@@ -392,7 +401,11 @@ async function browserChecks(base, driverUrl) {
     const { handle: viewer } = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
     const switchTo = (handle) => call('POST', `/session/${sid}/window`, { handle })
     const currentSlide = (slide) => sh(`return window.__slidev__?.nav.currentSlideNo === ${slide}`)
-    const failureDetail = async () => JSON.stringify({
+    const failureDetail = async (slide) => JSON.stringify({
+      ...(slide === undefined ? {} : {
+        deck: resolve(previewDeck ?? join(here, '..', 'slides', 'biologists.md')),
+        note: await presenterNoteProblem(slide, notes) ?? 'speaker note matched on retry',
+      }),
       failedResources: (await failedResources()).slice(0, 5),
       javascriptErrors: (await javascriptErrors()).slice(0, 5),
     })
@@ -410,8 +423,8 @@ async function browserChecks(base, driverUrl) {
 
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)
-    const firstNote = await waitFor(() => readPresenterNote(1, notes), 30000)
-    check('preview: first presenter note matches the deck source', Boolean(firstNote), firstNote ? '' : await failureDetail())
+    const firstNote = await waitForPresenterNote(1, notes, 30000)
+    check('preview: first presenter note matches the deck source', Boolean(firstNote), firstNote ? '' : await failureDetail(1))
     if (!firstNote) return
 
     const navRequests = () => sh(String.raw`
@@ -430,7 +443,7 @@ async function browserChecks(base, driverUrl) {
       await key(shortcut)
       const note = await waitForPresenterNote(slide, notes)
       check(`preview: ${direction} navigation shows the source note for slide ${slide}`,
-        Boolean(note), note ? '' : await failureDetail())
+        Boolean(note), note ? '' : await failureDetail(slide))
       if (!note) return
 
       const sync = await waitFor(async () => {
