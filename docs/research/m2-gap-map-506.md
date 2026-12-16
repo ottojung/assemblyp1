@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q8-506.md](lean-506-guard-q8-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: no `CleanRAMMachine.Code` program with a `Runs` derivation computing the guard is in the repository, so the `O(nL)` runtime is not yet operationally refined.>>
-AUDIT: [lean-506-guard-q8-review-506.md](lean-506-guard-q8-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation only; applied on this review branch). `psiOK` is proved to decide the concrete `PsiUc` of `PsiUc_accept_rotate_le_noS`; `guardCost_le` is a proved arithmetic envelope of a model-level accounting with no `Runs` refinement, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q9-506.md](lean-506-guard-q9-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: the letter pass and `(U')` stage now have a `CleanRAMMachine.Code` program with a `Runs` derivation and cost `<= 256 * (n * L) + 64` under the gate (`AssemblyP1/Noisy5BLGuardRAM`), but the remaining stages (gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)`, `(S)`) have no such refinement, so the whole-guard `O(nL)` runtime is not yet operationally refined.>>
+AUDIT: [lean-506-guard-q9-review-506.md](lean-506-guard-q9-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (documentation only, applied on this review branch; Lean module and root rebuilt after the repair). The letter pass and `(U')` stages are genuinely refined operationally; the remaining guard stages are not, so E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -370,8 +370,8 @@ NODE: X9' near-full branch R1
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<The verified form is **OPEN**; no branch covers all of `R1`>>
-AUDIT: [x10-o3-lag-review-506.md](x10-o3-lag-review-506.md) §0. Verdicts
-AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
+AUDIT: [x10-o3-words-506-review.md](x10-o3-words-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<item 1 **PASS** (WORDS-INT, WORDS-ARC and WORDS-BAL re-derived, including `L = 2` and `h = m`); item 2 **PASS** (LAG-SEP witness recomputed exactly: all lags proportional, spectrum not, no count-1 pattern gives (a) and (b); not presented as a counterexample to the full lemma); item 3 **PASS** (OBS-PRIM pair spectrum-proportional with `g^2` rival, not an all-words counterexample); item 4 **PASS with repair** R-WORDS-1 (exhaustive binary search `L <= 12`, `h <= 24` reproduced independently: 190,384 solutions, all spectrum-proportional, finite evidence only; auxiliary arc counts withdrawn as unaudited); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, LAG-TILE/LAG-FIBRE at audited scope); item 6 **PASS with repairs** R-WORDS-2, R-WORDS-3 (packet verifier rerun quick and full, checks non-vacuous; mode and header wording corrected); `O3` stays **OPEN**>>
 
 ENTRY E17
 NODE: X9' (P-complete) on W_R1
@@ -1348,6 +1348,45 @@ counterexample; extended range `L <= 5`, `h <= 3L` also empty). **O3 stays
 OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
+
+**Progress, not a closure (2026-12-15, O3-words packet).** The note
+[x10-o3-words-506.md](x10-o3-words-506.md) (branch
+`research/506-s50-o3words-20261215`; exact verifier
+[verify_506_x10_o3_words.py](verify_506_x10_o3_words.py)) continues the
+all-words bordered lag lemma. Proved exactly: `(a)` forces `h = c m` with
+`c in Z_{>=1}`; every `P`-occurrence of `S` carries a *full* length-`m` arc
+`S[p+x] = g[theta+x]` for all `x in Z_m` (so the arc enumeration is
+complete); the gap/overlap balance
+`multiset(gap letters) = sum_{cover>=2} (cover-1) e_{S[y]}`; and the lemma
+holds for `L = 2` and for `h = m`. Refuted exactly: the lag conditions alone
+do not force `spectrum(S) = c spectrum(g)` (explicit `L = 6`, `m = 7`,
+`c = 3` witness `g = 0001011`, `S = 000101100100101000111`), so a proof must
+use the arc structure or the fibre property. The primitive-only OBS-PRIM pair
+is not an all-words counterexample (its spectrum is proportional; `g^2` is
+the rival). Exhaustive binary search over all words for `L <= 12`, `h <= 24`
+finds no counterexample (190,384 solutions, all spectrum-proportional; finite
+evidence only). The lemma stays **OPEN**; no leaf changes status. **O3 stays
+OPEN.**
+
+**Audit (2026-12-15, O3-words packet).** The note above is independently
+audited in [x10-o3-words-506-review.md](x10-o3-words-506-review.md) §0 with
+an independent exact verifier
+[verify_506_x10_o3_words_audit.py](verify_506_x10_o3_words_audit.py)
+(quick 46,725 checks; full 408,202 checks, written from scratch). WORDS-INT,
+WORDS-ARC and WORDS-BAL are re-derived, including the `L = 2` and `h = m`
+cases (also brute-forced over all binary words at `L = 2`). The LAG-SEP
+witness recomputes exactly (all lags proportional, spectrum not, none of
+the 63 count-1 patterns gives `(a)` and `(b)`) and is correctly not
+presented as a counterexample to the full lemma, the fibre property being
+unused. The OBS-PRIM pair is spectrum-proportional with a `g^2` rival, so
+it is not an all-words counterexample. The exhaustive binary search
+`L <= 12`, `h <= 24` is reproduced independently (190,384 solutions, all
+spectrum-proportional; finite evidence only), with the auxiliary arc
+counts (6020/2640) withdrawn as unaudited (R-WORDS-1); the packet verifier
+reruns quick (25,161) and full (380,901) with mode/header wording
+corrected (R-WORDS-2, R-WORDS-3). LAG-TILE and LAG-FIBRE are used at their
+audited scope; no leaf changes status. **O3 stays OPEN; nothing is
+upgraded.**
 
 **Closes M2 if proved?** One of the four; see O1.
 
@@ -2526,6 +2565,28 @@ closed for `k >= 46`, and the universal vote bound on `RES'` stays
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R-1--R-O5R-4 (applied on this review branch); the hit characterisation, the majority certificate and `RES'` pass as proved, the family range `25 <= k <= 45` is correct, and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-res-review-506.md](x10-o5-res-review-506.md), verifier `verify_506_x10_o5_res_audit.py` (912 exact checks): the `k = 46` claim is false with exact logarithms (the exact union condition holds at `46` and fails at `47`; only the conservative `ln L <= 11 ln 2` check fails at `46`), and the `f_e` denominator, the near-value range and the `RES''` boundary were corrected.>>
 
+**Progress, not a closure (2026-12-15, O5 next packet; unaudited).**
+[x10-o5-next-506.md](x10-o5-next-506.md) (exact verifier
+`verify_506_x10_o5_next.py`) pushes the certified range of the
+periodic-defect family past `k = 46`. Theorem 2.2, with rigorous rational
+log bounds: the Hoeffding union condition
+`2 L (u+2) Phi^2 >= ln L + (u+3) ln 2` holds for every `25 <= k <= 46` and
+every `u >= 3`, and at `k = 47` exactly for `u >= 21` (it fails at `u = 20`);
+so slice `(P-sound)` holds on `S_k` there with `C_0 <= 6 x 10^8`. At
+`k = 48` the condition fails for **every** `u`, because `2 L Phi^2 < ln 2`
+(while `Phi(48) > 0`), and `Phi(49) < 0`. A `B_r` bound from the joint law of
+the hit interval and the shift is proved in general (`P_d <= f(d) - J(0,d)`;
+`P_d <= f(d)(1-p_loc) prod (1-f(u))` over a disjoint chain of origins) but
+certifies only `25 <= k <= 42` on the family, because the located-mass lower
+bound `p_loc - Sigma0` is the bottleneck. A located-mass obstruction proves
+`P = P[N=1] < 1/10` for every `k >= 414`, so the majority route cannot
+extend there. The exact cyclic trace that would decide `P` and `B_r` is
+reduced to `P_d = trace(M_d^L)/L` over the 208 Aho-Corasick nodes times the
+offset classes, and is not evaluated. The universal vote bound on `RES'`
+stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5N-1--R-O5N-4 (applied on this review branch); Theorem 2.2, the located-mass obstruction, the trace scheme and the scope pass, the joint-law `B_r` bound is proved but its certified range is repaired from `25..42` to `25..40` (the packet's paired run automaton loses runs across its scan boundary, so `J(0,s)`, `Sigma0`, `P_lower`, `B_max` and the `Psi` values were wrong, and the union condition must be imposed at `Psi`), and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-next-506-review.md](x10-o5-next-506-review.md), verifier `verify_506_x10_o5_next_audit.py` (375 exact checks).>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
@@ -3101,6 +3162,52 @@ label.
 Verdicts (verifier written for the audit,
 [verify_506_lemmaw_adaptive_audit.py](verify_506_lemmaw_adaptive_audit.py),
 999,923 exact checks, no shared code): AUDIT-STATUS: <<items 1 **PASS**; item 2 **PASS with repairs** (R-A1: the (B2) batch-2 exponent was `(ti+1) ln 2` with `ti/(ti+1) >= 3/4`; the correct sufficient condition is `(ti+2) ln 2` with `ti/(ti+2) >= 3/5`, weaker than (B1), so the theorem is unaffected); item 3 **PASS**; item 4 **PASS** (968,981 exact checks reproduce; gap-map verifier OK; block [G] checks endpoints only, full linear forms rechecked in the audit verifier, 999,923 exact checks)>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Order-4-blind in-class pairs exist at large `L`; Theorem-A-kind
+selectors impossible at any runtime, coordinate-query identification
+costs `omega(nL)` (2026-12-15, `o7select` packet).** The note
+[lemmaw-select-506.md](lemmaw-select-506.md) (verifier
+`verify_506_lemmaw_select.py`, 2,917 exact checks) resolves the
+injectivity residue left open above: (i) Theorem Blind — for every
+`L >= 32` there are same-length DNA words `S, g` of a prime length
+`h in (2^{L-2}, 2^{L-1})`, both in `C_506(L)` (distinct `(L-1)`-windows;
+union bound over the `4^{-(L-1)}` window-collision probability at prime
+length plus Bertrand), in distinct rotation classes, with identical
+normalised order-`<=4` profiles (`gamma = 0`): the order-`<=4` profile
+map is not injective at general `L` (true for `L <= 4` by Theorem L4D,
+open for `5 <= L <= 31` at general `h`; the audited binary census
+`h <= 20` is unaffected, the new pairs have `h = Theta(2^L)`).
+(ii) Theorem Imp-F — no check in the precisely defined class `F_A(q)`
+(arbitrary deterministic batch-1 selection of `<= q` coordinates,
+length header, conjunctive batch-2 per-coordinate threshold test with
+the Theorems A/B per-coordinate completeness bound `2^{-ti-1}/q`)
+satisfies same-length Lemma W soundness at general `L`, at any
+selection runtime: on the blind pair (with `B = h > L` and `U >= B` at
+large `n`) every selected coordinate has identical Bernoulli law under
+both truths, so acceptance is `>= 1 - 2^{-ti-1} > 2^{-ti}`. A fortiori
+no sketching/group-testing selector inside `F_A` proves Lemma W
+same-length, and the `Theta(n1 L^3)` Theorem A selector fails on the
+blind pair (`gamma = 0`); threshold-varying selection-encoding tests
+outside `F_A` are explicitly not covered. (iii) Theorem QL — in the
+stated deterministic oracle coordinate-query model (binary simple
+pairs of length `L^2`, exact coordinate answers, cost `n1` per query),
+identifying a separating shape needs `> L*floor(log2 L)` queries for
+`L >= 4096` (OBS-style pool counting over coordinate sets plus a
+zero-answer adversary), i.e. `omega(n1 L)` work; aggregate queries,
+randomised trees and general word-RAM are outside the model. Lemma W
+outside `F_A`/oracle-query access (span-`L`/width-`L`/growing-order or
+likelihood statistics with uniform `C N*` bounds at `B` close to `L`,
+including separating the blind pair via `D_L`), the `5 <= L <= 31`
+injectivity range, randomised oracle lower bounds, and the
+out-of-class candidate gate remain open. Lemma W remains **OPEN**;
+O7 remains **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-15, `o7selectaudit` packet).**
+[lemmaw-select-506-review.md](lemmaw-select-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_select_audit.py](verify_506_lemmaw_select_audit.py),
+28,020 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS**; item 2 **PASS with repairs** (R2: `F_A` contains Theorem B exactly, but Theorem A's truth-dependent threshold `< gamma/4` is only a fixed threshold of clause (iii) when it is a function of `(g,x,n2,ti)` satisfying the per-coordinate bound, e.g. `tau_2` when `tau_2 < gamma/4`; the theorem is unaffected); item 3 **PASS with repairs** (R1: the correctness clause must exclude `S = [g]`, since no shape separates a truth from its own class; R3: the step from "the zero path has `> Q(L)` queries" to a realised input is now explicit); item 4 **PASS with repairs** (R4: the imported width-`L` variance base is `V = 3307/3136`, not `alpha^2 = (59/56)^2`, and the obstruction is the audited Theorem P3 item 4 for `Psi_W`/`Psi_N`); item 5 **PASS** (2,917 exact checks reproduce; independent verifier 28,020 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
