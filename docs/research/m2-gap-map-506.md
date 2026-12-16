@@ -1359,6 +1359,24 @@ corrected (R-WORDS-2, R-WORDS-3). LAG-TILE and LAG-FIBRE are used at their
 audited scope; no leaf changes status. **O3 stays OPEN; nothing is
 upgraded.**
 
+**Progress, classification not closure (2026-12-16, O3-twoarc packet).**
+The note [x10-o3-twoarc-506.md](x10-o3-twoarc-506.md) (branch
+`research/506-s50-o3twoarc-20261215`; exact verifier
+[verify_506_x10_o3_twoarc.py](verify_506_x10_o3_twoarc.py); unaudited)
+classifies every two-arc (`c = 2`) configuration exactly (Theorem
+TWO-ARC-CLASS: arc distance `d`, `w` with linear period `d` and border
+`G = m-d`, `w = u^q u[:r]`, gap word `z` a multiset permutation of `w[:G]`,
+`S = w + w[G:m] + z`). Spectrum proportionality is proved for tiling, for
+aligned `r = 0` with prefix gap, and for prefix gap with `G >= L`
+(slip-count proof). Prefix forcing is refuted at the threshold by an exact
+`m = 19`, `L = 16` non-prefix lag-valid, spectrum-proportional example
+(`G >= L` regime). Exhaustive labelled arc enumeration for binary words
+extends the finite search to `m <= 24` (`h <= 48`): 130,810,706 checked
+tuples, 53,868 lag-solution certificates, 0 bad tuples (finite evidence
+only). The full `c = 2` implication (high lags for `G < L`; arbitrary gap
+words for `G >= L`) stays **OPEN**; `c >= 3` is untouched. **No leaf
+changes status; O3 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
