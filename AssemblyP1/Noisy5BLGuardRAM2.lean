@@ -19,17 +19,19 @@ Both stages are intended to consume the accumulator memory produced by
 the letter pass (`letterSum r a`, `letterSqSum r a`) and the candidate's
 letter counts (`readCount g a`), and to produce two 0/1 decision registers
 equal to the `(V)` and `(UM)` components of `psiOK`.  The fixed
-`CleanRAMMachine.Code` program for the stage is defined here, and two
-things are proved: the word-fit bundle `VumFits` under the gate
-(`vumFits_of_gate`) and a `Runs` derivation for the shared read block
-(`readCode_runs`, exactly 15 steps).  The `(V)` and `(UM)` decision blocks
-(`vCode`, `umCode`) have **no completed `Runs` derivation** in this module,
-so the equal-to-`psiOK` claim is not proved and the stage cost is only
-instruction-count arithmetic.
+`CleanRAMMachine.Code` program for the stage is defined here, and the
+following are proved: the word-fit bundle `VumFits` under the gate
+(`vumFits_of_gate`); the shared read block (`readCode_runs`, exactly 15
+steps); the `(V)` decision block (`vCode_runs`, 57 steps, output bit
+`varOK`); the `(UM)` decision block (`umCode_runs`, 41 steps, accumulator
+multiplied by `umOK` and by the `(V)` bit); and the four-letter loop
+(`vumLoop_runs`, 465 steps, both conjunctions).  The 26-instruction
+prelude, the epilogue and the composition `vumCode_runs` are **not** yet
+derived, so the equal-to-`psiOK` claim for the whole stage is not proved.
 
 This is an operational refinement of named sub-blocks only, not of the
 whole guard; the remaining stages are listed in
-`docs/research/lean-506-guard-q10-506.md`, and E43 stays OPEN.
+`docs/research/lean-506-guard-q11-506.md`, and E43 stays OPEN.
 -/
 
 set_option autoImplicit false
