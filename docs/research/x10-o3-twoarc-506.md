@@ -1,6 +1,8 @@
 # O3 two-arc case (`c = 2`): exact classification, reduction to periodic-prefix block substitutions, and exhaustive arc enumeration beyond `h = 24` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; unaudited.** No Lean
+Status: **analytical note with exact finite checks; independently audited
+2026-12-16** ([x10-o3-twoarc-506-review.md](x10-o3-twoarc-506-review.md),
+PASS with repairs R-TWOARC-1 to R-TWOARC-5 below). No Lean
 formalization, no milestone completion. Issue #506, milestone 2, exactly
 `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
@@ -17,6 +19,26 @@ WORDS-ARC and WORDS-BAL of [x10-o3-words-506.md](x10-o3-words-506.md) (audit
 [x10-o3-words-506-review.md](x10-o3-words-506-review.md)) and LAG-TILE,
 LAG-FIBRE of [x10-o3-lag-506.md](x10-o3-lag-506.md) (audit
 [x10-o3-lag-review-506.md](x10-o3-lag-review-506.md)). **O3 stays OPEN.**
+
+**Audit repair note (2026-12-16, R-TWOARC-1 to R-TWOARC-5).** Independently
+audited in [x10-o3-twoarc-506-review.md](x10-o3-twoarc-506-review.md); all
+finite counts are reproduced by
+[verify_506_x10_o3_twoarc_audit.py](verify_506_x10_o3_twoarc_audit.py)
+(written from scratch). R-TWOARC-1: the Sec. 2.2 description of `S` and `T` as
+concatenations of length-`m` prefixes of `p` starting at phase `0` is
+corrected: the second segment starts at phase `r = m mod d` (the exact
+decompositions are `S = p[0:m+d] + p[0:G]` and `T = p[0:m] + p[0:m]`).
+R-TWOARC-2: the pure-window phase count in Sec. 3.1(3) is corrected; the
+conclusion `spectrum(S) = spectrum(T)` for `z = w[:G]`, `G >= L` is unchanged
+and verified exhaustively. R-TWOARC-3: in the Sec. 3.2 proposition the excess
+pure phases are the complement of the cyclic interval `[r, r+h] mod d` (not
+`h+1..d-1` when `r != 0`); the multiset identity and the `K = 0` case are
+verified. R-TWOARC-4: the Sec. 4.2 parenthetical on the `m <= 12` all-word
+comparison is narrowed to what is checked. R-TWOARC-5: the Sec. 4.1
+sentence on full pair-counter checks is corrected (they are checked on the
+displayed examples and, through Block B, on all solutions for `m <= 8`;
+the fast search itself uses the exact `11`-count equivalence). No theorem
+statement is weakened; no finite count changed.
 
 Companion finite verifier:
 [`verify_506_x10_o3_twoarc.py`](verify_506_x10_o3_twoarc.py) (standard
@@ -106,9 +128,9 @@ When `z = w[:G]`, the classified word becomes
 S = w + w[G:m] + w[:G] = w + rot_G(w),      T = w + w.
 ```
 Since `w` is the length-`m` prefix of the infinite `d`-periodic word
-`p = u^infty`, `S` is the concatenation of the two length-`m` prefixes of
-`p` starting at phases `0` and `G` (modulo `d`, `G = m-d ≡ r`), while `T`
-concatenates two prefixes starting at phase `0`. Writing `w = u + P` with
+`p = u^infty`, the exact decompositions are `S = p[0:m+d] + p[0:G]` (using
+`w[G:m] = p[G:m] = p[m:m+d]`) and `T = p[0:m] + p[0:m]`; the second segment
+starts at phase `r = m mod d`, not at phase `0`. Writing `w = u + P` with
 `|u| = d`, `|P| = G`, and `v = rot_r(u) = w[G:m]`, we have
 `S = u P v P` and `T = u P u P`. Thus `S` and `T` agree everywhere except on
 the contiguous block `D = [m, m+d)` of the second half, where `S` has
@@ -160,13 +182,16 @@ The following are proved here (in fact the last two need no lag hypothesis).
      the length-`t` suffix of a segment (phases `r-t,...,r-1`) followed by a
      length-`(L-t)` prefix `p[0:L-t]`. Both words have exactly two slips, so
      these counts and contents agree (`2` per `t`).
-   - *Pure (no-slip) windows.* `T` contributes, per segment, starts at offsets
-     `0..m-L` with phase `i mod d`. `S` contributes offsets `0..m+d-L` (length
-     `m+d` segment) and `0..G-L` (length `G` segment). Putting `N = m-L >= 0`
-     (note `N >= d` exactly when `G >= L`), the first interval `[0,N+d]` has
-     one more offset of every residue mod `d` than `[0,N]`, and the second
-     `[0,N-d]` has one fewer; hence the per-phase pure counts in `S` equal
-     those in `T` (`2 * #{0<=i<=N, i≡a (mod d)}` for every phase `a`).
+   - *Pure (no-slip) windows.* Put `N = m-L >= 0` (note `N >= d` exactly when
+     `G >= L`). `T` contributes starts at offsets `i = 0..N` in each of its two
+     length-`m` segments, with phases `i mod d` in the first and `(r+i) mod d`
+     in the second (the second segment starts at phase `r`, not `0`). `S`
+     contributes offsets `0..N+d` in the length-`m+d` segment (phases
+     `i mod d`) and `0..N-d` in the length-`G` segment (phases `(r+i) mod d`).
+     The interval `[0,N+d]` has one more offset of every residue mod `d` than
+     `[0,N]`, and `[0,N-d]` has one fewer; the shifted second intervals cancel
+     between `S` and `T`, hence the per-phase pure counts in `S` equal those
+     in `T`.
    Therefore `spectrum_L(S) = spectrum_L(T) = 2 spectrum_L(w)` whenever
    `z = w[:G]` and `G >= L`, for every period word `u` and every alphabet.
    (Spectrum equality then also gives every lag `s < L` by taking length-`L`
@@ -197,10 +222,12 @@ equalities of circular pair counts between `S = p[0:m+d] + z` and
   `h = m-L` (so `0 <= h < d`) and `K = d-h-1 = L-G-1 >= 0`. Classify
   length-`L` windows by starting phase and slip offsets (Sec. 3.1). Then,
   relative to `T`:
-  - `S` has exactly `K` excess pure windows, one of each phase
-    `a = h+1, ..., d-1` (pure starts in the length-`m+d` segment at offsets
+  - `S` has exactly `K` excess pure windows, one of each phase outside the
+    cyclic interval `[r, r+h] mod d` (for `r = 0` these are exactly
+    `a = h+1, ..., d-1`): pure starts in the length-`m+d` segment at offsets
     `0..d+h`, versus offsets `0..h` in each of the two length-`m`
-    segments of `T`; the length-`G` segment contributes no pure window);
+    segments of `T`, the second starting at phase `r` (the length-`G`
+    segment contributes no pure window);
   - `S` has exactly `K` two-slip windows, indexed by `t = 1..K` (the number
     of letters before the first slip; the second slip is internal exactly
     when `t < L-G`);
@@ -287,8 +314,9 @@ the total number of `1`s (`s = 0`, which holds automatically because `z` has
 the same multiset as `w[:G]`): with `N_1` ones in each word, the counts are
 `n_11`, `n_10 = N_1 - n_11`, `n_01 = N_1 - n_11`,
 `n_00 = 2m - 2N_1 + n_11`. The verifier uses this exact equivalence for the
-fast search and checks full pair counters and circular window multisets on
-all reported solutions and on displayed examples.
+fast search; it checks circular window multisets on all reported solutions,
+and full pair counters on the displayed examples and (through Block B) on
+all solutions for `m <= 8`.
 
 ### 4.2 Results
 
@@ -329,9 +357,10 @@ solutions) the full range has **130,810,706** checked tuples and **53,868**
 lag-solution certificates. No bad certificate occurs anywhere in the range;
 non-prefix lag solutions first occur at `m = 19` (Sec. 3.3), total `12`
 (`4` at each of `m = 19,21,23`), and are included in the totals above.
-(The `m <= 12` counts also agree with the
-all-word enumeration convention for every allowed `L`; Block B checks the
-arc enumeration against direct all-word enumeration for `m <= 8`.)
+(Block B checks the arc enumeration against a direct enumeration over all
+arc words `w` for `m <= 8`; for `m <= 12` the entries use the same labelled
+convention as the table, and completeness over all words is WORDS-ARC,
+audited.)
 
 *(Implementation note: the verifier's fast binary search checks equality of
 `11` pair counts at each lag; the equivalence to full `(a,b)` pair-count
@@ -420,7 +449,8 @@ OPEN; no leaf upgraded.**
 statements marked proved in Sec. 3; exact finite computation as evidence
 (complete for the stated labelled range, not a proof beyond it); imported
 WORDS-INT/ARC/BAL and LAG-TILE/LAG-FIBRE at their audited scope. No general
-lower bound, no Lean, no milestone completion; unaudited.
+lower bound, no Lean, no milestone completion; independently audited
+2026-12-16 with repairs R-TWOARC-1 to R-TWOARC-5.
 
 **Assumptions.** #506 scope lock; exactly `eps = 1/20`; all-words fibre
 convention of `C_506`; exact arithmetic in `(a)`, `(b)`, `(lag)`; binary
