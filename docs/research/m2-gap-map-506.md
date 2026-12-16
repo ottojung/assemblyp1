@@ -3341,6 +3341,29 @@ Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
 154303 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (R-NEAR-1: the SpanObs subsumption is narrowed to candidate-only subsets - SpanObs also allows read-dependent subsets, which are outside NF; Theorem NearNF itself, its completeness forcing and the 7/8 soundness failure, is correct); item 2 **PASS with repairs** (Lemma DF-small and DF-large correct; R-NEAR-2: the trichotomy misses mixed thresholds - a threshold above the window is inert on the far event and does not by itself fail soundness, so the necessary form is tau_w >= p_g(w)-e^{-L/10} for all tested w with at least one in-window threshold; R-NEAR-3: the mu-condition is sufficient by Hoeffding and necessary only up to constants, and §0's 4 disagreed with §3.3's 2 sqrt(32); the exact constant is open); item 3 **PASS with repairs** (R-NEAR-4: H2^{sl} must require a differing profile at a tested lag k in [1,L-1]; R-NEAR-5: h_min >= 1 simplifies (HMIN) only at moderate L (L z0/u <~ 5 x 10^5), not in the huge-L obstruction range; runtime O(nL), the C1 = 8 x 10^13 / 5 C1 delta-uniform bounds, the 1/lcm gap and the h_min threshold are correct); item 4 **PASS** (imports (J1),(J3)-(J6),(J8),(J10),(J11) at their audited scopes; width-9 recovery labelled unaudited and not relied on); item 5 **PASS** (Lemma W in general and O7 stay OPEN, E27 unchanged, no general lower bound, no other leaf upgraded); item 6 **PASS with repairs** (packet verifier reruns OK (3295 exact checks); two checks were tautologies (`or True`) and are replaced by substantive ones with the count unchanged; independent audit verifier 154303 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Far-conditional means exponentially below the window; the `mu`-condition
+fails at `C N*` (2026-12-16, `o7mu` packet; unaudited).** The note
+[lemmaw-mu-506.md](lemmaw-mu-506.md) §0 (exact verifier
+[verify_506_lemmaw_mu.py](verify_506_lemmaw_mu.py), 10,426 exact checks)
+attacks the `mu`-window left open by Theorem NearDF. Proved there: the
+far-conditional mean of [lemmaw-near-506.md](lemmaw-near-506.md) §3.3 is
+exactly `mu_x(w) = e^{aL} sum_v p_x(v) G_v / Pr[k > L/25]` (a weighted
+alternating width-`L` window spectrum; with the mean identity
+`E_x[T_w] = p_x(w)`), and uniformly
+`|mu_x(w)| <= e^{-gamma L}/(1 - e^{-L/1250})` with
+`gamma = ln 56 - (24/25) ln 59 = 0.11092... >= 11/100`: `mu` is below the
+window width `e^{-L/10}` by the factor `e^{-(gamma-1/10)L}`. Hence for every
+fixed `C` (verified for `C <= 10^13`), `B <= 4L`, `L >= 5000` and
+`C N* <= n <= 4 C B^4(B+u)`, the sufficient `mu`-separation condition
+`mu_g - mu_S > 2 e^{-L/10} sqrt(32/n)` fails for every pair and window, so
+the `mu`-route to same-length Lemma W is impossible on the polynomial-`B`
+slice. Also, distinct same-length in-class pairs have different width-`L`
+spectra, so the Blind pairs (prime `h`) differ by `>= 1/h` at some window.
+This is not an obstruction to DF checks themselves: `mu` is sufficient,
+not necessary, and near-event separation stays **open** with an exact
+criterion stated. Lemma W in general and O7 remain **OPEN**; E27 keeps its
+label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
