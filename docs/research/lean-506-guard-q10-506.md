@@ -64,12 +64,22 @@ endpoints include `mulP`, `mulPle`, `addP`, `constP`, `imm_val`,
 `AssemblyP1/Noisy5BLGuardRAM2.lean` works over the same
 `CleanRAMMachine` (`Reg = Fin 32`, `State w` with registers, a memory
 function and a bit tape; every `Instr` and control dispatch costs 1) and
-reuses the registers of `AssemblyP1/Noisy5BLGuardRAM` (`rN = 0`,
-`rL = 1`, `rOne = 10`, `rA2 = 13`, `rSumBase = 15`, `rSqBase = 16`,
-`rAdr = 9`). New registers:
+keeps the shared registers of `AssemblyP1/Noisy5BLGuardRAM` with the same
+meaning (`rN = 0`, `rL = 1`, `rOne = 10`, `rA2 = 13`, `rSumBase = 15`,
+`rSqBase = 16`). The other indices are not new: the register file is
+finite, so this stage reuses q9 register indices with different roles
+(`rV = 2` = q9 `rI`, `rU = 3` = `rJ`, `rNL = 4` = `rPtr`, `rDenV = 5` =
+`rBase`, `rTauV = 6` = `rCnt`, `rDenV2 = 7` = `rTmp`, `rTauUM = 8` = `rA`,
+`rAdr2 = 9` = `rAdr`, `rDenUM = 11` = `rTmp2`, `rDenUM2 = 12` = `rOK`,
+`rN2 = 14` = `rAdr2`, `rCntG = 17` = `rLHS`, `rOKV = 18` = `rRHS`,
+`rOKU = 19` = `rU`; only `20..31` are unused by q9). This is sound only
+for a sequential composition in which the q9 register results are dead
+(the q9 outputs later stages need are in memory); no whole-guard assembly
+exists yet, so that condition is not checked. Registers used here:
 
-* inputs: `rV = 2` (`v = u+2`), `rU = 3` (`u`), `rCntG = 17` (base of the
-  candidate's four letter counts);
+* inputs: `rV = 2` (`v = u+2`), `rU = 3` (`u`, reserved but not read by
+  this program), `rCntG = 17` (base of the candidate's four letter
+  counts);
 * outputs: `rOKV = 18` (`(V)` decision), `rOKU = 19` (`(UM)` decision);
 * loop invariants: `r5N = 20`, `r59L = 21`, `rRHSv = 22`, `rRHSu = 23`,
   `rNL = 4`, `rN2 = 14`, `rTauV = 6`, `rDenV = 5`, `rDenV2 = 7`,
@@ -126,21 +136,24 @@ proved in the module: `natAbs_sub_add` (`((P:Z) - M).natAbs =
 (`(x<y)+(x=y) = (x<=y)` as 0/1 words), `or_bit` and `bit_or`
 (`x + y*(1-x) = (x = 1 or y = 1)` for 0/1 `x,y`), and `vbit_eq`, which
 proves `le + sq*(1-le) = (if varOK ... then 1 else 0)` from the Frac-level
-identities. The `(UM)` analogue is the same `le_bit`/`int_sq_natAbs`
-pattern.
+identities. Only this `(V)` bridge is included: there is no `(UM)` analogue
+(an `umOK` version of the bit lemma) in the module, consistent with the
+absence of a `umCode` `Runs` derivation.
 
 ## 2. Runtime
 
 Word fits (PROVED). Under the gate (`gate L u n = true`, `L >= 2`,
 `u >= 3`), `gate_facts` gives `W n L >= 35` and `n`, `L`, `u`, `n * L`
-below `Pw n L = 2 ^ (W n L)`. The `VumFits` bundle records, for every
+below `Pw n L = 2 ^ (W n L)`. The `VumFits` bundle records (or makes
+immediately derivable), for every
 letter `a`, that every intermediate of the program is bounded by a
 `Pw` power with exponent at most `14 < 16`: the letter sums `<= Pw`,
 square sums `<= Pw^2`, counts `<= Pw`, `P <= Pw^4`, `M <= Pw^6`,
 `D <= Pw^6`, `D^2 <= Pw^12`, `D^2 * 5n <= Pw^14`, `A <= Pw^2`,
 `B <= Pw^4`, `|A-B|^2 nL <= Pw^9`, `rRHSv <= Pw^12`, `rRHSu <= Pw^7`,
-plus the prelude invariants (`9 L^3 v <= Pw^6`, `(3600n^2)^2 <= Pw^6`,
-`256(u+3) <= Pw^3`, `(900nL)^2 <= Pw^4`, `5n, 59L, nL <= Pw^2`). Since
+plus the prelude invariants (`9 L^3 v <= Pw^6`, `(3600n^2)^2 <= Pw^6`
+(derived from `hRHSv`), `256(u+3) <= Pw^3`, `(900nL)^2 <= Pw^4`,
+`5n, 59L, nL <= Pw^2`). Since
 `Pw^k < 2 ^ (16 W) = 2 ^ (width n L)` for `k < 16`
 (`pw_pow_lt_width`), each multiplication is one word operation; this is
 `vumFits_of_gate` (PROVED, kernel-checked).

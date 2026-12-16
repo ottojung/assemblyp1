@@ -15,16 +15,20 @@ per-letter comparison stages of `psiOK`:
   `|Xbar r a / L - (lam5 * readFreq g a + 1/60)| <= tauUM L n u`, decided
   exactly as `(umDiff ...).absLeSqrt (tauUMSq ...)`.
 
-Both stages consume the accumulator memory produced by the letter pass
-(`letterSum r a`, `letterSqSum r a`) and the candidate's letter counts
-(`readCount g a`), and produce two 0/1 decision registers equal to the
-`(V)` and `(UM)` components of `psiOK`.  The program is a fixed
-`CleanRAMMachine.Code` with a `Runs` derivation and a constant cost
-bound (the loop is over the four letters only, so the cost does not
-depend on `n` or `L`).
+Both stages are intended to consume the accumulator memory produced by
+the letter pass (`letterSum r a`, `letterSqSum r a`) and the candidate's
+letter counts (`readCount g a`), and to produce two 0/1 decision registers
+equal to the `(V)` and `(UM)` components of `psiOK`.  The fixed
+`CleanRAMMachine.Code` program for the stage is defined here, and two
+things are proved: the word-fit bundle `VumFits` under the gate
+(`vumFits_of_gate`) and a `Runs` derivation for the shared read block
+(`readCode_runs`, exactly 15 steps).  The `(V)` and `(UM)` decision blocks
+(`vCode`, `umCode`) have **no completed `Runs` derivation** in this module,
+so the equal-to-`psiOK` claim is not proved and the stage cost is only
+instruction-count arithmetic.
 
-This is an operational refinement of named stages only, not of the whole
-guard; the remaining stages are listed in
+This is an operational refinement of named sub-blocks only, not of the
+whole guard; the remaining stages are listed in
 `docs/research/lean-506-guard-q10-506.md`, and E43 stays OPEN.
 -/
 
