@@ -2908,6 +2908,37 @@ are confirmed. The universal O5 statement stays **OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5F-1--R-O5F-4 (applied on this review branch); the blocker decomposition, the counter-type grouping, the extended certified range with the exact `P_0` trace, the `K0 = 414` obstruction and the scope pass after the repairs, and the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-16, O5 gate packet; unaudited).**
+[x10-o5-gate-506.md](x10-o5-gate-506.md) (exact verifier
+`verify_506_x10_o5_gate.py`) replaces the majority step on the
+periodic-defect family `S_k` (`L = 16k`) for `k >= 133` by the gate
+route. It proves a decomposition of the total located mass
+`P(k)` into one augmented regular-origin sum (all 16 residue
+classes), one summed near-origin block (32 origins), and the no-hit
+trace, and evaluates `P(k)` exactly by CRT traces for
+`133 <= k <= 206` (865 primes, bound `60^L`): `P(133) = 0.186871...`
+falling to `P(206) = 0.080085...`, in particular `P(k) <= 1/3` at
+every such `k`. For `k >= 206` the imported located-mass bound gives
+`P(k) <= Pup(m(k))` with exact `Pup(102) = 0.329800... <= 1/3` and a
+checked monotonicity step, so `P(k) <= 1/3` for all larger `k` (exact
+Pup crossing at `k = 206`). The imported gate theorem therefore
+gives slice `(P-sound)` on `S_k` for every `k >= 133` at every
+`u >= 3` with `C_0 <= 6 x 10^8`, by located-gate abstention inside
+`ANCHOR` (`O(nL)`, length-blind, same `n = 4L(u+2)`); combined with
+the far packet the family record is `25..126` at every `u >= 3`,
+`127..132` at the exact thresholds, and `133..infinity` by the gate
+(in particular every `k >= 25` at `u >= 92`). Exact `P(k)` also
+measures the true majority margin on `133..206`: the upper bound
+`P(k) - 1/10` crosses zero at `k = 188` (exact),
+so the majority itself, not only its certificates, fails there by
+located-mass decay (float class traces: class 0 carries about 98% of
+`P`, the true worst bad mass is about `0.002`, the union requirement
+is crossed between `k = 160` and `175` in float evidence; the exact
+lower bound with `Bworst16` certifies the union at `u = 3`
+contiguously to `159`), while the
+gate fails at `k = 25` where `P >= P_0(25) > 1/3` exactly. The
+universal vote/gate bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
