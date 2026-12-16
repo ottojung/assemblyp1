@@ -2,7 +2,10 @@
 # universal exponential bound, and failure of single-coordinate
 # threading at `B ~ L` (#506, milestone 2, leaf O7)
 
-Status: **research note, unaudited.** Session 50, 2026-12-16, branch
+Status: **research note; independently audited 2026-12-16, PASS with
+repairs R-P1--R-P13 in
+[lemmaw-phi-margin-506-review.md](lemmaw-phi-margin-506-review.md).**
+Session 50, 2026-12-16, branch
 `research/506-s50-o7phi-20261216`, based on `origin/optimal-noisy` at
 `3a4db6e0`. It attacks the open `phi`-margin question left by
 [lemmaw-chern-506.md](lemmaw-chern-506.md) Section 6 item 1 and the O7
@@ -97,8 +100,8 @@ max_{tested} Delta = u_L max(V,-V,W),  min_{tested} Delta = u_L min(V,-V,W).
 (`d >= 1`) with `beta = (1121/1120)^L`, `V = V0 := 1 - beta (56/57)^2`,
 `W = -V1 := -beta (1/57)(56/57)^2`, `max_{all w} Delta = u_L max(V0,V1)`,
 `min_{all w} Delta = -u_L max(V0,V1)` (closed forms; exact values in
-Section 3). The family is in class only for `L >= 10` (imported (J6));
-smaller `L` are margin arithmetic only.*
+Section 5). The family is in class for `L >= 10` (imported (J6); repair
+R-P1); smaller `L` are margin arithmetic only.*
 
 **Theorem T2 (universal exponential bound; proved here).** *For every
 `L >= 5000` and every `0 <= d <= L`, `|a_d| <= 100 e^{-L/4000}`.
@@ -112,20 +115,27 @@ Consequently, for every pair of circular words `(S,g)`, every `w`,*
 Section 1.2 regime; proved here modulo audited chern/near imports).**
 *Fix `C0 > 0`. For every `L` in the obstruction regime of
 [lemmaw-near-506.md](lemmaw-near-506.md) Section 1.2 (in particular
-`L >= 10`, (T-D) and the header condition, which hold for
-`L >= L_D(C0) := 163872 * 5040 * 1250^7 * max(C0,1)`), every tested
-coordinate of the two-run pair satisfies*
+`L >= 10` and (T-D), which hold for
+`L >= L_D(C0) := 163872 * 5040 * 1250^7 * max(C0,1)`; the header
+`G m'^4 * 3 <= n_L L` holds for
+`L >= max(L_D(C0), 27387/sqrt(C0))` and is **not** implied by
+`L >= L_D(C0)` for `0 < C0 < 2.42*10^{-54}` (repair R-P13)), every
+tested coordinate of the two-run pair satisfies*
 
 ```
 Delta(w) < s_H(n_L) <= s_H(n_L) + s_B(n_L,|T|),
 ```
 
-*so (THREAD) fails at every tested `w`: no DF0 check at `n_L` separates
-`S_L` from `g_L` by the single-coordinate Bernstein criterion. By (UB)
-the same holds for every in-class pair at `B_L`: the threaded-gap route
-at Bernstein scale fails at `B ~ L` (in the precise single-coordinate
-sense above; multi-coordinate amplification and anti-concentration
-remain open, chern Section 6 item 2, unchanged).*
+*so (THREAD) fails at every tested `w`, and a fortiori every sufficient
+single-coordinate Bernstein form requiring `Delta(w) >= s_H(n_L)` fails:
+no DF0 check at `n_L` separates `S_L` from `g_L` by the (THREAD) form of
+the single-coordinate Bernstein criterion. By (UB)
+the same holds for every in-class pair at `B_L`: the (THREAD) sufficient
+form of the threaded-gap route at Bernstein scale fails at `B ~ L` (in
+the precise single-coordinate sense above; an `ell_w` optimised between
+the two one-sided Bernstein tails, which can need less than `s_H`
+(repair R-P6), multi-coordinate amplification and anti-concentration
+remain open, chern Section 6 items 1--2, unchanged).*
 
 **Finite margins (verified finite).** At `L = 2..24` the exact two-run
 tested maxima `Delta/eta_L` decrease from `0.109812` (`L=2`) to
@@ -173,11 +183,13 @@ Imported audited inputs, at their stated scopes:
   criterion (iv) / Section 6 item 1.
 - (JMU) Theorem 2.5 (far-mean decomposition), Lemma 2.1
   (`T_w(Y) = (59/56)^L (-1/59)^k`), Lemma 2.3 (mismatch law) and
-  Theorem MU (`|phi_x(w)| <= e^{-gamma L}`, hence `|a_d| <= 1` after
-  the `eta_L` normalisation via `eta_L >= e^{-gamma L}/59`) of
+  Theorem MU (`|phi_x(w)| <= e^{-gamma L}`) of
   [lemmaw-mu-506.md](lemmaw-mu-506.md) (audited PASS with repairs).
   The `Phi_d` notation above is Theorem 2.5 regrouped by Hamming
-  distance `d(v,w)`, on which `P_d` depends only.
+  distance `d(v,w)`, on which `P_d` depends only. The sharper pointwise
+  bound `|F| <= eta_L` (Lemma 2.1 of (JC), same proof as MU) gives
+  `|a_d| <= 1` directly (repair R-P2: the `e^{-gamma L}` form together
+  with `eta_L >= e^{-gamma L}/59` gives only `|a_d| <= 59`).
 - (JNEAR) Section 1.2 of [lemmaw-near-506.md](lemmaw-near-506.md)
   (audited PASS with repairs R-NEAR-1--R-NEAR-5): `B_L = 2L+12`,
   `n_L = ceil(4 C0 B_L^4 (B_L+3)) >= C0 N*(B_L,L,1/8)`,
@@ -432,12 +444,15 @@ Corollary to Lemma 4.3 (which needs `L >= 5000`), every tested
 `Delta(w) <= 200 eta_L e^{-L/4000}`. The inequality
 `200 e^{-L/4000} < 3 sqrt((33/8)/(5121 M L^5))` is implied (both
 sides positive; square) by `e^{L/2000} > C_* M L^5` with
-`C_* = 40000 * 5121 * 8/33 = 182080000/33 <= 10^7`. It suffices that
+`C_* = 182080000/33 = 40000 * 5121 * 8/297 <= 10^7` (repair R-P3: the
+displayed `40000 * 5121 * 8/33` is `9 C_* > 10^7`). It suffices that
 `L/2000 >= (1617/100) + ln M + 5 ln L` (using `ln C_* <= 7 ln 10
 <= 1617/100`). For `L >= L0(C0) := 10^6 (1 + ln M)`:
-`L/2000 >= 500 (1 + ln M)`, while
-`ln L <= ln 10^6 + ln(1 + ln M) <= 1386/100 + ln M` (using
-`ln(1+x) <= x`), so the right side is at most
+`L/2000 >= 500 (1 + ln M)`, while at `L = L0`
+`ln L0 <= ln 10^6 + ln(1 + ln M) <= 1386/100 + ln M` (using
+`ln(1+x) <= x`; `L/2000 - 5 ln L` is increasing for `L >= 10000`
+(repair R-P4), so the bound at `L0` covers every `L >= L0`), so the
+right side is at most
 `1617/100 + ln M + 5(1386/100 + ln M) = 8547/100 + 6 ln M
 <= 500 + 500 ln M`. Finally `L_D(C0) >= L0(C0)` for every `C0 > 0`:
 `L_D >= (10^5)(5*10^3)(10^3)^7 M >= 10^6 M >= 10^6 (1 + ln M) = L0`
@@ -445,17 +460,26 @@ sides positive; square) by `e^{L/2000} > C_* M L^5` with
 `ln M <= M - 1`). Hence every `L` in the regime satisfies the
 displayed inequality, and (THREAD) fails at every tested `w`. With
 the DF0 choice `ell_w = phi_g(w) - s_B(n_L,|T|)` (admissible: a
-function of `(g,w,n_L,u,L)`), completeness is certified by (JC)
-union bound exactly as in Lemma 4.1(iv) there, but the rejection
-side needs `Delta(w) >= s_H + s_B`, which fails; no other choice of
-`ell_w` is certified by the single-coordinate Bernstein bounds of
-(JC) either, since soundness at one coordinate needs
-`ell_w >= phi_S(w) + s_H` and completeness needs
-`ell_w <= phi_g(w) - s_B` up to the same tails (Lemma 4.1(iii)--(iv)
-of (JC)). []*
+function of `(g,w,n_L,u,L)`), completeness at a single tested
+coordinate is certified by (JC) (union bound as in Lemma 4.1, `29/32`
+at `w`; joint completeness over `|T|` coordinates is `27/32` in
+general, repair R-P7), but the rejection side needs
+`Delta(w) >= s_H + s_B`, which fails. The symmetric choice is not
+certified at the `s_H` level either: completeness at one coordinate
+needs `ell_w <= phi_g(w) - s_H` and rejection of `S` needs
+`ell_w >= phi_S(w) + s_H`, so `Delta(w) >= 2 s_H` suffices and
+`(THREAD)` is the choice `ell_w = phi_g - s_B`, weaker since
+`s_B >= s_H`; `Delta < s_H` rules out both (repair R-P6). An `ell_w`
+optimised between the two one-sided tails needs only
+`x(t) >= ln 16` on each side, `x(t) = n t^2/(2 eta_L^2 + (40/59) eta_L t)`,
+i.e. `t ~ 0.385 s_H` and `Delta >~ 0.77 s_H` at large `n`; that
+weaker form is not decided by `(UB)` as stated (T3 puts the
+universal bound below `s_H` at the claimed `L`, but no explicit
+comparison against the optimised threshold is made here). []*
 
 *Scope of the failure (precise).* This rules out the
-single-coordinate threaded-gap separation certified by the
+single-coordinate threaded-gap sufficient forms requiring
+`Delta >= s_H` (in particular `(THREAD)`) certified by the
 Bernstein bounds (JC) at `n_L` in the Section 1.2 regime, for the
 two-run pair and (by universality) for every in-class pair at
 `B_L`. It does **not** prove that every DF0 check fails there:
@@ -463,10 +487,9 @@ Lemma 4.1(iv) of (JC) only forces a threaded interval
 `phi_S - s_B < ell_w < phi_g + s_H` (which is nonempty whenever
 `Delta > -(s_H+s_B)`, compatible with (UB)), and multi-coordinate
 amplification or exact-quantile (anti-concentration) arguments are
-outside (JC) (its Section 6 items 2--3, unchanged). The route that
-fails is exactly the one the chern note left open in item 1:
-exhibiting a tested coordinate with `Delta >= s_H + s_B` in the
-regime. None exists there, for any pair.
+outside (JC) (its Section 6 items 2--3, unchanged). The sufficient
+form the chern note states in item 1 fails: no tested coordinate has
+`Delta >= s_H + s_B` in the regime, for any pair.
 
 **Finite instances (verified finite; block [F]).** Exact two-run
 tested maxima `Delta_max/eta_L` (all-window maxima in parentheses;
@@ -531,14 +554,18 @@ never occur at `B ~ L`. At their own `B = h`: `n >= C0 N*(h,L,1/8)
 block [G] checks the `L = 32` instance exactly). The near event
 therefore occurs with overwhelming probability and the
 far-average reduction (JC) is vacuous at this `n`; moreover (UB)
-gives only `Delta <= 200 eta_L e^{-L/4000}` while
-`(s_H+s_B)/eta_L >= 6 sqrt((33/8)/(C0 * 4 h^4 (h+3)))` by (JC)+(J5),
-and `200 e^{-L/4000}` exceeds this lower bound by a factor
-`~ h^{5/2} e^{-L/4000} -> infinity` (block [G], `L = 32` instance):
-(UB) does not decide (THREAD) at `B = h`. No lower bound on
-`Delta` for the existential Blind pairs is proved here (Section
-8, failed approaches). Status: **open** at own `B`, inapplicable
-at `B ~ L`.
+gives only `Delta <= 200 eta_L e^{-L/4000}` while at every
+`n >= C0 h^4/(20000 L)` (J3 at `u = 3`) the threshold is at most
+`(s_H+s_B)/eta_L <= 3 (sqrt(42/10) + sqrt(42/10 + (7/10) L))
+sqrt(20000 L/(C0 h^4))` by (JC) (using `|T| <= m' <= h` and
+`ln h < (L-1) ln 2`), and `200 e^{-L/4000}` exceeds this
+upper bound by a factor `~ h^2 e^{-L/4000} -> infinity` (block [G],
+`L = 32` instance; repair R-P8: the former lower bound from the (J5)
+upper bound on `n` went in the wrong direction and could not show
+non-decision): (UB) does not decide (THREAD) at `B = h`. No lower
+bound on `Delta` for the existential Blind pairs is proved here
+(Section 8, failed approaches). Status: **open** at own `B`,
+inapplicable at `B ~ L`.
 
 ## 6. What would pass Lemma W at Bernstein scale (precise subclass)
 
@@ -552,16 +579,19 @@ Section 1.2 regime at `(n_L, B_L)`: `L >= 10`, (T-D)
 upper-side estimate `U_w >= eta_L` of (JC) Section 3; (iii) a
 tested `w in T(g)` with `Delta(w) >= s_H(n_L) + s_B(n_L,|T|)`.
 Under (i)--(iii) the check with thresholds
-`tau_w = p_g(w) - phi_g(w) + s_B` at that `w` (and
-`tau_w = p_g(w) - phi_g(w) + s_B` at all tested `w`) is complete
-and rejects `S` with probability `>= 7/8` by (JC) Lemma 4.1 and
-Theorems CHERN-1--2. Theorem T3 shows (iii) holds for **no**
+`tau_w = p_g(w) - phi_g(w) + s_B` at every tested `w` rejects `S` at
+the coordinate of (iii) with probability `>= 29/32` and is complete
+at a single tested coordinate (`>= 29/32`) by (JC) Lemma 4.1 and
+Theorems CHERN-1--2; its joint completeness over all tested `w` is
+`>= 27/32` in general (repair R-P7: `1 - |T| n_L e^{-L/1250} - 1/32`
+with `|T| n_L e^{-L/1250} <= 1/8`, which is `>= 7/8` only for
+`|T| <= m'/2`). Theorem T3 shows (iii) holds for **no**
 in-class pair at `B_L` in regime (ii), for arbitrarily large `L`
-at every fixed `C0`. Hence **no subclass passes Lemma W via this
-route at `B ~ L`**; the finite instances of Section 5 meet (iii)
-arithmetically but fail (ii). This is the plain negative answer
-for the two-run, Blind-at-`B~L`, and (hypothetical large-`L`)
-order-2 families alike.
+at every fixed `C0`. Hence **no subclass passes Lemma W via the
+(THREAD) sufficient form of this route at `B ~ L`**; the finite
+instances of Section 5 meet (iii) arithmetically but fail (ii). This
+is the plain negative answer for the two-run, Blind-at-`B~L`, and
+(hypothetical large-`L`) order-2 families alike.
 
 ## 7. Finite verifier
 
@@ -585,8 +615,9 @@ any decision; prints `OK (789 exact checks)`):
   `(2718/1000)^{231} >= 10^{100}`; `(1631/600)^{69} <= 2^{100}`;
   `600*120^{120} >= 1631*119^{120}`; `56^{25} >= 16*59^{24}`;
   coefficient `409/2500 - (27/28)(63/1250) - (17/5)/28 = -9/1400`;
-  ratio `25/1121 + 25/28 <= 23/25`; the `L0(C0)` sufficient
-  inequality and `L_D(C0) >= L0(C0)` on the grid
+  ratio `25/1121 + 25/28 <= 23/25`; the `L0(C0)` chain
+  `f(10^6) >= 1617/100 + ln M` with `f(L) = L/2000 - 5 ln L`
+  increasing for `L >= 10^6`, and `L_D(C0) >= L0(C0)` on the grid
   `C0 in {1, 10^6, 8*10^13}` (with rational `ln` upper bounds).
 - [F] Rational bounds `s_lo <= (s_H+s_B)/eta_L <= s_up` at
   `n_L(C0)` (square-root bounds by integer `isqrt` at scale
@@ -594,9 +625,10 @@ any decision; prints `OK (789 exact checks)`):
   two-run margins `L = 2..24` and order-2 margins meet `s_up` on
   the grid (finite instances; regime hypotheses not asserted).
 - [G] Blind arithmetic: `2^{L-2} > 2L+12` (`L = 8..40`); at
-  `L = 32`, `h = 2^{30}+1`, `C0 = 1`: `200(1 - 32/4000) >=
-  (s_H+s_B)/eta_L` lower bound at `B = h` (non-decision), and
-  `h^4 (1 - 32/1250)/(20000*32) > 1` (near event at own `B`).
+  `L = 32`, `h = 2^{30}+1`, `C0 = 1`: `200(1 - 32/4000) >=`
+  the threshold upper bound at `B = h` from `n >= h^4/(20000 L)`
+  (J3) (non-decision), and `h^4 (1 - 32/1250)/(20000*32) > 1`
+  (near event at own `B`).
 
 The all-parameter statements are Lemmas 2.1, 3.1, 3.2, 4.1--4.3
 and Theorems T1--T3 above.
@@ -626,9 +658,12 @@ below `s_H` alone, hence below `s_H + s_B`; the shortfall factor
 `L <= 24` margins meet the threshold at `n_L(C0)` but are outside
 the regime ((T-D) fails); order-2 finite margins likewise. Blind
 pairs are inapplicable at `B ~ L` and undecided (regime vacuous)
-at own `B`. No subclass passes Lemma W via single-coordinate
-Bernstein threading at `B ~ L`. Lemma W in general and O7 remain
-**OPEN**; E27 keeps its label; no other leaf is upgraded.
+at own `B`. No subclass passes Lemma W via the (THREAD)
+sufficient form of single-coordinate Bernstein threading at
+`B ~ L`; a threshold optimised between the two one-sided tails is
+not decided by the stated bound (repair R-P6). Lemma W in general
+and O7 remain **OPEN**; E27 keeps its label; no other leaf is
+upgraded.
 
 **Epistemic class.** Proved here modulo audited imports:
 Lemma 2.1 (`K_L=0` forms and (ID)), Lemma 3.1, Lemma 3.2,
@@ -705,3 +740,72 @@ criterion at exponential `n` is separate from (THREAD).
 `verify_506_lemmaw_phi_margin.py`, and the O7 gap-map entry are
 committed on it (signed; see branch history). Not merged into
 `optimal-noisy` or `main` by this packet.
+
+## 9. Audit repairs (2026-12-16)
+
+Applied by the independent audit
+[lemmaw-phi-margin-506-review.md](lemmaw-phi-margin-506-review.md)
+(PASS with repairs R-P1--R-P13); the audit's independent verifier is
+[`verify_506_lemmaw_phi_margin_audit.py`](verify_506_lemmaw_phi_margin_audit.py)
+(no shared code with `verify_506_lemmaw_phi_margin.py`).
+
+- **R-P1 (§0 T1).** (J6) asserts two-run membership for `L >= 10`; it
+  does not assert non-membership below, so "only" is removed. The
+  cross-reference for the exact values now points to Section 5.
+- **R-P2 (§1, (JMU)).** `|a_d| <= 1` does not follow from
+  `|phi_x(w)| <= e^{-gamma L}` and `eta_L >= e^{-gamma L}/59`; that
+  gives only `|a_d| <= 59`. It follows from the sharper pointwise
+  `|F| <= eta_L` of (JC) Lemma 2.1 (the same estimate as in the MU
+  proof), and the parenthetical now says so.
+- **R-P3 (§5, T3 proof).** The displayed
+  `C_* = 40000 * 5121 * 8/33` equals `9 * 182080000/33 > 10^7`, so
+  `ln C_* <= 7 ln 10` would not follow. Correct:
+  `C_* = 182080000/33 = 40000 * 5121 * 8/297 <= 10^7`.
+- **R-P4 (§5, T3 proof).** `ln L <= ln 10^6 + ln(1 + ln M)` holds at
+  `L = L0`, not for every `L >= L0`. The chain is now stated at `L0`,
+  with `L/2000 - 5 ln L` increasing for `L >= 10000`.
+- **R-P5 (§0 T3).** Failure of `(THREAD)` does not rule out every
+  single-coordinate Bernstein certificate; the sentence is narrowed
+  to sufficient forms requiring `Delta >= s_H`.
+- **R-P6 (§5, T3 proof).** The roles of `s_H` and `s_B` were
+  interchanged. Completeness at one coordinate needs
+  `ell_w <= phi_g(w) - s_H`, rejection of `S` needs
+  `ell_w >= phi_S(w) + s_H`, so `Delta >= 2 s_H` suffices, and
+  `(THREAD)` is the choice `ell_w = phi_g - s_B` (weaker since
+  `s_B >= s_H`); `Delta < s_H` rules out both. An `ell_w` optimised
+  between the two one-sided tails needs `x(t) >= ln 16` on each side
+  with `x(t) = n t^2/(2 eta_L^2 + (40/59) eta_L t)`, i.e.
+  `t ~ 0.385 s_H` and `Delta >~ 0.77 s_H` at large `n`; that form is
+  not excluded by `Delta < s_H`, and the text now says so.
+- **R-P7 (§5/§6, completeness).** Joint completeness over `|T|`
+  tested coordinates is
+  `1 - |T| n_L e^{-L/1250} - 1/32 >= 27/32`, not `7/8`, unless
+  `|T| <= m'/2` (at a single coordinate it is `29/32`).
+- **R-P8 (§5, Blind).** The non-decision comparison cited (J5), an
+  *upper* bound on `n`, which gives a *lower* bound on the threshold;
+  non-decision needs the reverse. Replaced by the threshold upper
+  bound from the (J3) lower bound `n >= C0 h^4/(20000 L)`, with
+  ratio `~ h^2 e^{-L/4000}` (not `h^{5/2}`).
+- **R-P9 (§8 Result).** The route-failure sentence is narrowed to
+  the (THREAD) sufficient form.
+- **R-P10 (packet verifier).** Block [D]'s
+  `rec = {4: dt, 5: dt}; check(rec[L] == dt)` was a tautology;
+  replaced by a check at the note's named window (`AACC` at `L = 4`,
+  `AACCA` at `L = 5`). The minimum check is now `dn == -da` for both
+  `L` (the `L = 5` case only checked `dn < 0`). Block [G]'s Blind
+  check now tests the threshold upper bound (R-P8). Block [E]'s
+  `L0` check is now at the correct endpoint `f(10^6)`; the old check
+  was evaluated at `L0v >= L0`, where `f` is larger, so it did not
+  establish the claim. Count unchanged at 789.
+- **R-P11 (status line).** "unaudited" is replaced by the audit
+  reference.
+- **R-P12 (§7 [E], [G]).** The verifier-block descriptions are
+  updated to the repaired checks.
+- **R-P13 (§0 T3).** The header condition `G m'^4 * 3 <= n_L L` is not
+  implied by `L >= L_D(C0)` for very small `C0`: at `m' = B_L` it needs
+  `C0 L (2L+15) >= 7.5*10^8`, which holds at `L = L_D(C0)` only for
+  `C0 >= 2.42*10^{-54}`; in general it holds for
+  `L >= max(L_D(C0), 27387/sqrt(C0))`. The parenthetical is narrowed.
+  T3 itself only uses `L >= 5000`, `n_L <= 5121 max(C0,1) L^5` and the
+  quantiles, so it is unaffected.
+

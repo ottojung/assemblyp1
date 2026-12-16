@@ -11,8 +11,9 @@ multi-coordinate question left open by
 [lemmaw-phi-margin-506.md](lemmaw-phi-margin-506.md) Section 5, building on
 the audited chern note (PASS with repairs R-CH-1--R-CH-9 in
 [lemmaw-chern-506-review.md](lemmaw-chern-506-review.md)) and on the
-unaudited phi-margin note (its statements are treated as
-proved-unaudited and re-derived where used). It does **not** prove Lemma W
+phi-margin note, which was unaudited when this packet read it and was
+independently audited (PASS with repairs R-P1--R-P13) on `optimal-noisy`
+while it ran; nothing below relies on it. It does **not** prove Lemma W
 in general, does not close O7 (O7 stays **OPEN**, E27 keeps its label),
 proves no general lower bound, and claims no milestone completion.
 Exactly `epsilon = 1/20`; no Lean.
@@ -34,7 +35,8 @@ R-NEAR-1--R-NEAR-5); Theorem MU, Theorem 2.5, Lemmas 2.1--2.4 of
 R-MU-1--R-MU-9); Theorems CHERN-1--CHERN-3 and Lemma 4.1 of
 [lemmaw-chern-506.md](lemmaw-chern-506.md) (audited as repaired);
 Theorems T1--T3 of [lemmaw-phi-margin-506.md](lemmaw-phi-margin-506.md)
-(proved-unaudited).
+(audited on `optimal-noisy` after this packet read it; used as context
+only).
 
 Companion finite verifier:
 [`verify_506_lemmaw_multi.py`](verify_506_lemmaw_multi.py) (standard
@@ -195,8 +197,8 @@ Imported audited inputs, at their stated scopes:
   `n_L <= 5121 max(C0,1) L^5` for `L >= 10`.
 - (JPHI) Theorems T1--T3 of
   [lemmaw-phi-margin-506.md](lemmaw-phi-margin-506.md) are used only as
-  context, not as a proof input (they are proved-unaudited); M1--M4 below
-  are independent of them.
+  context, not as a proof input (independently audited on `optimal-noisy`
+  after this packet read them); M1--M4 below are independent of them.
 
 Everything else is proved here or finite (verifier). The per-read identity
 `T_w(Y) = (59/56)^L (-1/59)^{k(Y,w)}` is (JMU) Lemma 2.1.
