@@ -45,7 +45,7 @@ by keeping the statistic values as atoms. The prelude and epilogue of
 | Packet item | State in this note |
 |---|---|
 | `CleanRAMMachine.Code` program for `psiOK` or an explicitly named set of stages, with a `Runs` derivation proving the same accept/reject on every input | **PARTIAL**: `vCode_runs` (the `(V)` block, 25 instructions, cost 57, output bit `varOK`), `umCode_runs` (the `(UM)` block, 19 instructions, cost 41, accumulator multiplied by `umOK` and by the `(V)` bit) and `vumLoop_runs` (the four-letter loop, cost 465, both conjunctions) are PROVED. The 26-instruction prelude, the epilogue and the composition `vumCode_runs` are **not** done. |
-| Cost bound `cost <= C (nL) + overheads` | **PROVED for the refined blocks**: `57`, `41`, `115` (body) and `465` (loop) are `Runs` costs of the fixed `Code`, independent of `n` and `L`; the whole stage would be `525`. Not a complete stage bound, because the prelude/epilogue derivations are missing. |
+| Cost bound `cost <= C (nL) + overheads` | **PROVED for the refined blocks**: `57`, `41`, `115` (body) and `465` (loop) are `Runs` costs of the fixed `Code`, independent of `n` and `L`; the whole stage would be `525` by the same instruction-count arithmetic (**not** a `Runs` cost, since the prelude/epilogue derivations are missing). Not a complete stage bound. |
 | Word sizes | **PROVED under the gate** (q10): `VumFits` bundles every loop invariant, per-letter intermediate and both squared-comparison cross products below `2 ^ (width n L)`, and `vumFits_of_gate` proves the bundle from `gate L u n = true`, `L >= 2`, `u >= 3`. The new derivations consume `VumFits` as hypotheses. |
 | E43 | **stays OPEN** (Section 2). |
 
@@ -100,7 +100,8 @@ E43 stays OPEN: this packet completes the `Runs` derivations of the `(V)` and `(
 
 What remains. The prelude (26 instructions) and the epilogue (2
 instructions) of `vumCode`, and their composition with the loop
-(`vumCode_runs`, cost 525); then primitivity, `(Q)` at `16u+64`, `(BND)`
+(`vumCode_runs`; `525` by instruction-count arithmetic, not yet a `Runs`
+cost); then primitivity, `(Q)` at `16u+64`, `(BND)`
 at `64(nL)+64L^2+64`, `(S)` and the short-circuit assembly of `psiOK`, as
 in the q9/q10 notes. The gate test is already covered by the q7/q10
 notes.
@@ -145,11 +146,12 @@ notes.
   whose left side is a beta-redex (`?b 3 * ...`) does not match the
   unfolded `if` expression; bind the function with `let` first.
 - **Recommended next packet.** Prove the prelude `block vumPre` and the
-  epilogue, compose `vumCode_runs` (cost 525) with `VumInv`, then
+  epilogue, compose `vumCode_runs` (`525` by instruction-count arithmetic)
+with `VumInv`, then
   primitivity, `(Q)` at `16u+64`, `(BND)` at `64(nL)+64L^2+64` and the
   short-circuit assembly.
 - **Branch and commit.** `research/506-s50-leanq11-20261216`, based on
   `origin/research/506-s50-leanq10-20261215` (`a17de8c5`); Lean phase
   commits `28dc31ed` (bridge), `7540743b` (segments), `2a11c51c`
   (`vCode_runs`), `1b02132b` (`(UM)`), `e4c87f2d` (body), `7703cec5`
-  (loop); the note and verifier are in the tip commit.
+  (loop); the note and verifier are in commit `ab6ee146`.

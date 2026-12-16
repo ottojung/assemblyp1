@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 NOTE: [lean-506-guard-q11-506.md](lean-506-guard-q11-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet completes the `Runs` derivations of the `(V)` and `(UM)` decision blocks and of the four-letter loop (`vCode_runs` 57, `umCode_runs` 41, `vumLoop_runs` 465), but the 26-instruction prelude, the epilogue and the composition `vumCode_runs` are not done, so no additional named stage of `psiOK` is fully refined and the whole-guard `O(nL)` runtime is not operationally refined.>>
-AUDIT: [lean-506-guard-q10-review-506.md](lean-506-guard-q10-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch; Lean module and root rebuilt after R1). `readCode_runs` is a genuine 15-step `Runs` derivation and `vumFits_of_gate` a genuine word-fit bundle under the gate, with satisfiable hypotheses; no needed word fit is missing. The `(V)` bridge is real but conditional and there is no `(UM)` bridge; the `(V)`/`(UM)` decision blocks have no `Runs` derivation, so E43 stays OPEN.>>
+AUDIT: [lean-506-guard-q11-review-506.md](lean-506-guard-q11-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only, applied on this review branch). `vCode_runs` (57), `umCode_runs` (41), `vumBody_runs` (115) and `vumLoop_runs` (465) are genuine `Runs` derivations of the fixed q10 program, bridged to the `varOK`/`umOK` bits and to `vConjOK`/`umConjOK`; the `VumInv` hypotheses are satisfiable (kernel-checked instance). The prelude, the epilogue and `vumCode_runs` are still missing, so E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
