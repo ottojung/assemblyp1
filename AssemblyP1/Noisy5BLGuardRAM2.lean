@@ -1493,4 +1493,121 @@ theorem umCode_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
   · intro rr h1 h2 h3 h4 h5 h6 h7
     exact (hfr2 rr h6 h7 h3 h4 h2).trans (hfr1 rr h1 h3 h5 h4 h6)
 
+
+/-! ## 12. The per-letter body and the four-letter loop -/
+
+/-- Registers outside a list keep their values. -/
+def AgreeExcept {w : ℕ} (s t : State w) (rs : List Reg) : Prop :=
+  ∀ rr, rr ∉ rs → regVal t rr = regVal s rr
+
+theorem readCode_preserves {r : Reg} (h1 : r ≠ rA2) (h2 : r ≠ rAdr2) (h3 : r ≠ rS)
+    (h4 : r ≠ rQ) (h5 : r ≠ rC) : preserves r readCode := by
+  apply preserves_block
+  intro i hi
+  simp only [readStep, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
+
+set_option maxHeartbeats 1000000 in
+theorem vumBody_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) (cb : ℕ) (hn : 0 < n) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hfits : VumFits n L u r g)
+    (hA2 : regVal s rA2 = a.val + 1)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L)
+    (h5N : regVal s r5N = 5 * n) (h59L : regVal s r59L = 59 * L)
+    (hNL : regVal s rNL = n * L)
+    (hRHSv : regVal s rRHSv = 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2)
+    (hRHSu : regVal s rRHSu = 256 * (u + 3) * (900 * (n * L)) ^ 2)
+    (hOKV : regVal s rOKV ≤ 1) (hOKU : regVal s rOKU ≤ 1)
+    (hOne : regVal s rOne = 1)
+    (hSumB : regVal s rSumBase = n * L + 4) (hSqB : regVal s rSqBase = n * L + 8)
+    (hCntG : regVal s rCntG = cb) (hcb4 : cb + 4 ≤ 2 ^ (width n L))
+    (hCnt : CntMem s cb (fun a => readCount g a))
+    (hAcc : AccMem s (n * L + 4) (n * L + 8) (letterSum r) (letterSqSum r)) :
+    ∃ t, Runs vumBody s t 115 ∧
+      regVal t rA2 = a.val ∧
+      regVal t rOKV = regVal s rOKV * (if varOK hn (u + 2) g r a then 1 else 0) ∧
+      regVal t rOKU = regVal s rOKU * (if umOK hn (by omega) u g r a then 1 else 0) ∧
+      regVal t rOKV ≤ 1 ∧ regVal t rOKU ≤ 1 ∧
+      AgreeExcept s t [rOKV, rOKU, rT1, rT2, rP, rM, rD, rS, rQ, rC, rA2, rAdr2] ∧
+      t.mem = s.mem := by
+  have hsb : n * L + 4 + a.val < 2 ^ (width n L) := by
+    have h := hfits.hsb4; have ha := a.isLt; omega
+  have hqb : n * L + 8 + a.val < 2 ^ (width n L) := by
+    have h := hfits.hqb4; have ha := a.isLt; omega
+  have hcb : cb + a.val < 2 ^ (width n L) := by have ha := a.isLt; omega
+  obtain ⟨t1, hread, hA2_1, hS1, hQ1, hC1, hOne1, hmem1⟩ :=
+    readCode_runs s a (n * L + 4) (n * L + 8) cb (letterSum r) (letterSqSum r)
+      (fun a => readCount g a) hA2 hSumB hSqB hCntG hOne
+      (hAcc.1 a) (hAcc.2 a) (hCnt a) (hfits.hs a) (hfits.hq a) (hfits.hc a)
+      hsb hqb hcb
+  have hpres1 : ∀ rr, rr ≠ rA2 → rr ≠ rAdr2 → rr ≠ rS → rr ≠ rQ → rr ≠ rC →
+      regVal t1 rr = regVal s rr :=
+    fun rr h1 h2 h3 h4 h5 => regVal_of_preserves hread (readCode_preserves h1 h2 h3 h4 h5)
+  have hN1 : regVal t1 rN = n := (hpres1 rN (by decide) (by decide) (by decide) (by decide) (by decide)).trans hN
+  have h5N1 : regVal t1 r5N = 5 * n :=
+    (hpres1 r5N (by decide) (by decide) (by decide) (by decide) (by decide)).trans h5N
+  have h59L1 : regVal t1 r59L = 59 * L :=
+    (hpres1 r59L (by decide) (by decide) (by decide) (by decide) (by decide)).trans h59L
+  have hRHSv1 : regVal t1 rRHSv = 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2 :=
+    (hpres1 rRHSv (by decide) (by decide) (by decide) (by decide) (by decide)).trans hRHSv
+  have hOKV1 : regVal t1 rOKV ≤ 1 :=
+    (hpres1 rOKV (by decide) (by decide) (by decide) (by decide) (by decide)).trans_le hOKV
+  have hOKU1 : regVal t1 rOKU ≤ 1 :=
+    (hpres1 rOKU (by decide) (by decide) (by decide) (by decide) (by decide)).trans_le hOKU
+  obtain ⟨t2, hv, hT1_2, hfr2, hmem2⟩ :=
+    vCode_runs t1 g r a hn hfits hN1 hS1 hQ1 hC1 h5N1 h59L1 hRHSv1
+  have hT1le : regVal t2 rT1 ≤ 1 := by rw [hT1_2]; split_ifs <;> omega
+  have hOKV2 : regVal t2 rOKV = regVal s rOKV :=
+    (hfr2 rOKV (by decide) (by decide) (by decide) (by decide) (by decide)).trans
+      (hpres1 rOKV (by decide) (by decide) (by decide) (by decide) (by decide))
+  have hOKU2 : regVal t2 rOKU = regVal s rOKU :=
+    (hfr2 rOKU (by decide) (by decide) (by decide) (by decide) (by decide)).trans
+      (hpres1 rOKU (by decide) (by decide) (by decide) (by decide) (by decide))
+  have hS2 : regVal t2 rS = letterSum r a := by
+    rw [hfr2 rS (by decide) (by decide) (by decide) (by decide) (by decide)]
+    exact hS1
+  have hC2 : regVal t2 rC = readCount g a := by
+    rw [hfr2 rC (by decide) (by decide) (by decide) (by decide) (by decide)]
+    exact hC1
+  have hN2 : regVal t2 rN = n := by
+    rw [hfr2 rN (by decide) (by decide) (by decide) (by decide) (by decide)]
+    exact hN1
+  have hL2 : regVal t2 rL = L := by
+    rw [hfr2 rL (by decide) (by decide) (by decide) (by decide) (by decide)]
+    exact (hpres1 rL (by decide) (by decide) (by decide) (by decide) (by decide)).trans hLr
+  have hNL2 : regVal t2 rNL = n * L := by
+    rw [hfr2 rNL (by decide) (by decide) (by decide) (by decide) (by decide)]
+    exact (hpres1 rNL (by decide) (by decide) (by decide) (by decide) (by decide)).trans hNL
+  have hRHSu2 : regVal t2 rRHSu = 256 * (u + 3) * (900 * (n * L)) ^ 2 := by
+    rw [hfr2 rRHSu (by decide) (by decide) (by decide) (by decide) (by decide)]
+    exact (hpres1 rRHSu (by decide) (by decide) (by decide) (by decide) (by decide)).trans hRHSu
+  obtain ⟨t3, hum, hOKV3, hOKU3, hfr3, hmem3⟩ :=
+    umCode_runs t2 g r a hn hL hu hfits hS2 hC2 hN2 hL2 hNL2 hRHSu2
+      (by rw [hOKV2]; exact hOKV) (by rw [hOKU2]; exact hOKU) hT1le
+  refine ⟨t3, Runs.seq hread (Runs.seq hv hum), ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hfr3 rA2 (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide),
+      hfr2 rA2 (by decide) (by decide) (by decide) (by decide) (by decide)]
+    exact hA2_1
+  · rw [hOKV3, hOKV2, hT1_2]
+  · rw [hOKU3, hOKU2]
+  · rw [hOKV3, hOKV2, hT1_2]
+    have h1 : regVal s rOKV ≤ 1 := hOKV
+    have h2 : (if varOK hn (u + 2) g r a then 1 else 0) ≤ 1 := by split_ifs <;> omega
+    calc regVal s rOKV * (if varOK hn (u + 2) g r a then 1 else 0) ≤ 1 * 1 :=
+          Nat.mul_le_mul h1 h2
+      _ = 1 := by norm_num
+  · rw [hOKU3, hOKU2]
+    have h1 : regVal s rOKU ≤ 1 := hOKU
+    have h2 : (if umOK hn (by omega) u g r a then 1 else 0) ≤ 1 := by split_ifs <;> omega
+    calc regVal s rOKU * (if umOK hn (by omega) u g r a then 1 else 0) ≤ 1 * 1 :=
+          Nat.mul_le_mul h1 h2
+      _ = 1 := by norm_num
+  · intro rr hr
+    simp only [List.mem_cons, List.mem_nil_iff, not_or, not_false_eq_true, and_true] at hr
+    obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩ := hr
+    exact (hfr3 rr h1 h2 h3 h4 h5 h6 h7).trans ((hfr2 rr h5 h6 h7 h3 h4).trans
+      (hpres1 rr h11 h12 h8 h9 h10))
+  · exact hmem3.trans (hmem2.trans hmem1)
+
 end AssemblyP1.Noisy5BLGuardRAM2
