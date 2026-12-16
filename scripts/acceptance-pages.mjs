@@ -229,12 +229,14 @@ const pageLoadTimeoutMs = 30_000
 // Let WebDriver report the page-load error before the HTTP request expires.
 const driverCommandTimeoutMs = pageLoadTimeoutMs + 5_000
 const driverCleanupTimeoutMs = 5_000
+const driverExitGraceMs = 2_000
 
 async function withChromedriver(fn) {
   // Port 0 lets ChromeDriver bind a free port without a probe-and-bind race.
   const child = spawn('chromedriver', ['--port=0'], {
     stdio: ['ignore', 'pipe', 'inherit'],
   })
+  const exited = new Promise(resolveExit => child.once('exit', resolveExit))
   const lines = createInterface({ input: child.stdout })
   let startupTimer
   try {
@@ -252,7 +254,15 @@ async function withChromedriver(fn) {
     await fn(`http://127.0.0.1:${port}`)
   } finally {
     lines.close()
-    child.kill('SIGTERM')
+    child.stdout.destroy()
+    if (child.kill('SIGTERM')) {
+      const forceExit = setTimeout(() => child.kill('SIGKILL'), driverExitGraceMs)
+      try {
+        await exited
+      } finally {
+        clearTimeout(forceExit)
+      }
+    }
   }
 }
 
@@ -264,15 +274,16 @@ async function browserChecks(base, driverUrl) {
   const call = async (method, path, body) => {
     const timeoutMs = method === 'DELETE' ? driverCleanupTimeoutMs : driverCommandTimeoutMs
     const signal = AbortSignal.timeout(timeoutMs)
+    let response
     let text
     try {
-      const res = await fetch(`${driverUrl}${path}`, {
+      response = await fetch(`${driverUrl}${path}`, {
         method,
         headers: { 'content-type': 'application/json' },
         body: body === undefined ? undefined : JSON.stringify(body),
         signal,
       })
-      text = await res.text()
+      text = await response.text()
     } catch (error) {
       if (!signal.aborted) throw error
       throw new Error(`${method} ${path}: ChromeDriver did not respond within ${timeoutMs / 1000} seconds`, { cause: error })
@@ -281,10 +292,16 @@ async function browserChecks(base, driverUrl) {
     try {
       json = JSON.parse(text)
     } catch {
-      json = { raw: text }
+      json = null
     }
-    if (json.value && json.value.error) {
+    if (json?.value?.error) {
       throw new Error(`${method} ${path}: ${json.value.error} ${(json.value.message ?? '').slice(0, 160)}`)
+    }
+    if (!response.ok) {
+      throw new Error(`${method} ${path}: ChromeDriver returned HTTP ${response.status}`)
+    }
+    if (!json || !Object.hasOwn(json, 'value')) {
+      throw new Error(`${method} ${path}: ChromeDriver returned an invalid WebDriver response`)
     }
     return json.value
   }
