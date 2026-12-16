@@ -43,6 +43,7 @@ open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_
   bin_lt_val bin_eq_val mem_execBlock_of_all regVal_execBlock_of_preserves preserves_of_all
   mulP mulPle addP constP lePw_of_pow bit_add_lt)
 open AssemblyP1.Noisy5BLGuardRAM4 (execBlock_succ regVal_carry mov_val)
+open AssemblyP1.Noisy5BLGuardRAM (regVal_of_preserves)
 open AssemblyP1.CleanScoreWidth
 open AssemblyP1.Noisy5BLGuardPsi
 open AssemblyP1.Noisy5BLGuardExact
@@ -129,16 +130,16 @@ def qPre1 : List Instr :=
 def qPre2 : List Instr :=
   [.imm rT2 3, .bin .mul rHalf rT2 rU, .imm rT2 13, .bin .add rHalf rHalf rT2]
 
-def qPre3 : List Instr :=
+def qPre3a : List Instr :=
   [.bin .mul rT rL rL, .imm rT2 2, .bin .add rT2 rU rT2]
 
-def qPre4 : List Instr :=
+def qPre3b : List Instr :=
   [.imm rY 49, .bin .mul rT rT rY, .bin .mul rT rT rT2]
 
-def qPre5 : List Instr :=
+def qPre4 : List Instr :=
   [.mov rPtr rBase, .mov rRem rG, .imm rCount 0]
 
-def qPre : List Instr := qPre1 ++ qPre2 ++ qPre3 ++ qPre4 ++ qPre5
+def qPre : List Instr := qPre1 ++ qPre2 ++ qPre3a ++ qPre3b ++ qPre4
 
 /-- One group: load its nine table words, decide `groupOK` exactly by the
 saturated-difference comparison and add the bit to the count. -/
@@ -222,7 +223,7 @@ theorem QFits.hw2 {n L u : ℕ} (hf : QFits n L u) : 2 < 2 ^ (width n L) := by
   exact lt_of_le_of_lt h (hf.hlt 1 (by norm_num))
 
 set_option maxHeartbeats 800000 in
-theorem QFits.const {n L u c : ℕ} (hf : QFits n L u) (hc : c ≤ 2 ^ 35) :
+theorem QFits.const {n L u : ℕ} (hf : QFits n L u) (c : ℕ) (hc : c ≤ 2 ^ 35) :
     c < 2 ^ (width n L) := by
   have h : c ≤ Pw n L ^ 1 := by
     rw [pow_one]
@@ -243,13 +244,13 @@ theorem QFits.le_pow {n L u : ℕ} (hf : QFits n L u) (x a b : ℕ) (hx : x ≤ 
   hx.trans (Nat.pow_le_pow_right (lt_of_lt_of_le (by norm_num : 0 < 2) hf.hP2) hab)
 
 set_option maxHeartbeats 800000 in
-theorem QFits.const_le {n L u c : ℕ} (hf : QFits n L u) (hc : c ≤ 2 ^ 35) :
+theorem QFits.const_le {n L u : ℕ} (hf : QFits n L u) (c : ℕ) (hc : c ≤ 2 ^ 35) :
     c ≤ Pw n L :=
   hc.trans (Nat.pow_le_pow_right (by norm_num) hf.hW)
 
 theorem QFits.const_le_pow {n L u : ℕ} (hf : QFits n L u) (c k : ℕ) (hc : c ≤ 2 ^ 35)
     (hk : 1 ≤ k) : c ≤ Pw n L ^ k :=
-  hf.le_pow c 1 k (by rw [pow_one]; exact hf.const_le hc) hk
+  hf.le_pow c 1 k (by rw [pow_one]; exact hf.const_le c hc) hk
 
 /-! ## 4. Carry helper -/
 
@@ -285,5 +286,235 @@ theorem QFits.addPow {n L u : ℕ} (hf : QFits n L u) (x y k : ℕ) (hx : x ≤ 
     _ = Pw n L ^ k * 2 := by ring
     _ ≤ Pw n L ^ k * Pw n L := Nat.mul_le_mul_left _ hf.hP2
     _ = Pw n L ^ (k + 1) := by ring
+
+
+/-- The prelude as a nested `Code` (the flat list `qPre` holds the same instructions). -/
+def qPreCode : Code := .seq (block qPre1) (.seq (block qPre2) (.seq (block qPre3a) (.seq (block qPre3b) (block qPre4))))
+
+theorem qPre1_length : qPre1.length = 5 := rfl
+theorem qPre2_length : qPre2.length = 4 := rfl
+theorem qPre3a_length : qPre3a.length = 3 := rfl
+theorem qPre3b_length : qPre3b.length = 3 := rfl
+theorem qPre4_length : qPre4.length = 3 := rfl
+
+/-- A block preserves a register when no instruction writes it. -/
+theorem preserves_of_dests {r : Reg} {is : List Instr}
+    (h : is.all (fun i => decide (preservesInstr r i)) = true) : preserves r (block is) :=
+  preserves_block r is (fun i hi => of_decide_eq_true (List.all_eq_true.mp h i hi))
+
+theorem lePw1 {n L u : ℕ} (hf : QFits n L u) : u ≤ Pw n L ^ 1 := by
+  rw [pow_one]; exact hf.huP
+
+set_option maxHeartbeats 400000 in
+theorem qPre1_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (hU : regVal s rU = u) :
+    ∃ t, Runs (block qPre1) s t 11 ∧ regVal t rOne = 1 ∧ regVal t rG = 6 * u + 25 := by
+  let a0 := (Instr.imm rOne 1).exec s
+  let a1 := (Instr.imm rT2 6).exec a0
+  let a2 := (Instr.bin .mul rG rT2 rU).exec a1
+  let a3 := (Instr.imm rT2 25).exec a2
+  let a4 := (Instr.bin .add rG rG rT2).exec a3
+  have hbody : Runs (block qPre1) s a4 11 := by
+    have h := block_runs qPre1 s
+    have he : execBlock qPre1 s = a4 := rfl
+    rw [he] at h
+    rwa [qPre1_length] at h
+  have p0 : regVal a0 rOne = 1 := imm_val s rOne 1 hf.hw1
+  have p0U : regVal a0 rU = u := by simpa [a0, Instr.exec, at_put_other] using hU
+  have p1 : regVal a1 rT2 = 6 := imm_val a0 rT2 6 (hf.const 6 (by norm_num))
+  have p1U : regVal a1 rU = u := by simpa [a1, Instr.exec, at_put_other] using p0U
+  have h6u : 6 * u < 2 ^ (width n L) := by
+    have h : 6 * u ≤ Pw n L ^ 2 := by
+      rw [pow_two]
+      exact Nat.mul_le_mul (hf.const_le 6 (by norm_num)) hf.huP
+    exact lt_of_le_of_lt h (hf.hlt 2 (by norm_num))
+  have p2 : regVal a2 rG = 6 * u := bin_mul_val a1 rG rT2 rU 6 u p1 p1U h6u
+  have p2T2 : regVal a2 rT2 = 6 := by simpa [a2, Instr.exec, at_put_other] using p1
+  have p3 : regVal a3 rT2 = 25 := imm_val a2 rT2 25 (hf.const 25 (by norm_num))
+  have p3G : regVal a3 rG = 6 * u := by simpa [a3, Instr.exec, at_put_other] using p2
+  have hG : 6 * u + 25 < 2 ^ (width n L) := by
+    have h1 : 6 * u ≤ Pw n L ^ 2 := by
+      rw [pow_two]
+      exact Nat.mul_le_mul (hf.const_le 6 (by norm_num)) hf.huP
+    have h2 : 25 ≤ Pw n L ^ 2 := hf.const_le_pow 25 2 (by norm_num) (by norm_num)
+    exact lt_of_le_of_lt (hf.addPow (6 * u) 25 2 h1 h2) (hf.hlt 3 (by norm_num))
+  have p4 : regVal a4 rG = 6 * u + 25 := bin_add_val a3 rG rG rT2 (6 * u) 25 p3G p3 hG
+  have p4one : regVal a4 rOne = 1 := by
+    have q2 : regVal a2 rOne = 1 := by simpa [a2, a1, Instr.exec, at_put_other] using p0
+    have q3 : regVal a3 rOne = 1 := by simpa [a3, Instr.exec, at_put_other] using q2
+    simpa [a4, Instr.exec, at_put_other] using q3
+  exact ⟨a4, hbody, p4one, p4⟩
+
+set_option maxHeartbeats 400000 in
+theorem qPre2_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (hU : regVal s rU = u) :
+    ∃ t, Runs (block qPre2) s t 9 ∧ regVal t rHalf = 3 * u + 13 := by
+  let a0 := (Instr.imm rT2 3).exec s
+  let a1 := (Instr.bin .mul rHalf rT2 rU).exec a0
+  let a2 := (Instr.imm rT2 13).exec a1
+  let a3 := (Instr.bin .add rHalf rHalf rT2).exec a2
+  have hbody : Runs (block qPre2) s a3 9 := by
+    have h := block_runs qPre2 s
+    have he : execBlock qPre2 s = a3 := rfl
+    rw [he] at h
+    rwa [qPre2_length] at h
+  have p0 : regVal a0 rT2 = 3 := imm_val s rT2 3 (hf.const 3 (by norm_num))
+  have p0U : regVal a0 rU = u := by simpa [a0, Instr.exec, at_put_other] using hU
+  have h3u : 3 * u < 2 ^ (width n L) := by
+    have h : 3 * u ≤ Pw n L ^ 2 := by
+      rw [pow_two]
+      exact Nat.mul_le_mul (hf.const_le 3 (by norm_num)) hf.huP
+    exact lt_of_le_of_lt h (hf.hlt 2 (by norm_num))
+  have p1 : regVal a1 rHalf = 3 * u := bin_mul_val a0 rHalf rT2 rU 3 u p0 p0U h3u
+  have p2 : regVal a2 rT2 = 13 := imm_val a1 rT2 13 (hf.const 13 (by norm_num))
+  have p2H : regVal a2 rHalf = 3 * u := by simpa [a2, Instr.exec, at_put_other] using p1
+  have hH : 3 * u + 13 < 2 ^ (width n L) := by
+    have h1 : 3 * u ≤ Pw n L ^ 2 := by
+      rw [pow_two]
+      exact Nat.mul_le_mul (hf.const_le 3 (by norm_num)) hf.huP
+    have h2 : 13 ≤ Pw n L ^ 2 := hf.const_le_pow 13 2 (by norm_num) (by norm_num)
+    exact lt_of_le_of_lt (hf.addPow (3 * u) 13 2 h1 h2) (hf.hlt 3 (by norm_num))
+  exact ⟨a3, hbody, bin_add_val a2 rHalf rHalf rT2 (3 * u) 13 p2H p2 hH⟩
+
+set_option maxHeartbeats 400000 in
+theorem qPre3a_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (hU : regVal s rU = u) (hL : regVal s rL = L) :
+    ∃ t, Runs (block qPre3a) s t 7 ∧ regVal t rT = L * L ∧ regVal t rT2 = u + 2 := by
+  let a0 := (Instr.bin .mul rT rL rL).exec s
+  let a1 := (Instr.imm rT2 2).exec a0
+  let a2 := (Instr.bin .add rT2 rU rT2).exec a1
+  have hbody : Runs (block qPre3a) s a2 7 := by
+    have h := block_runs qPre3a s
+    have he : execBlock qPre3a s = a2 := rfl
+    rw [he] at h
+    rwa [qPre3a_length] at h
+  have hL2 : L * L ≤ Pw n L ^ 2 := by
+    rw [pow_two]
+    exact Nat.mul_le_mul hf.hLP hf.hLP
+  have p0 : regVal a0 rT = L * L :=
+    bin_mul_val s rT rL rL L L hL hL (lt_of_le_of_lt hL2 (hf.hlt 2 (by norm_num)))
+  have p0U : regVal a0 rU = u := by simpa [a0, Instr.exec, at_put_other] using hU
+  have p1 : regVal a1 rT2 = 2 := imm_val a0 rT2 2 (hf.const 2 (by norm_num))
+  have p1U : regVal a1 rU = u := by simpa [a1, Instr.exec, at_put_other] using p0U
+  have hu2 : u + 2 < 2 ^ (width n L) := by
+    have h := hf.addPow u 2 1 (lePw1 hf) (hf.const_le_pow 2 1 (by norm_num) (by norm_num))
+    exact lt_of_le_of_lt (by simpa using h) (hf.hlt 2 (by norm_num))
+  exact ⟨a2, hbody, by simpa [a2, a1, Instr.exec, at_put_other] using p0,
+    bin_add_val a1 rT2 rU rT2 u 2 p1U p1 hu2⟩
+
+set_option maxHeartbeats 400000 in
+theorem qPre3b_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (hT : regVal s rT = L * L) (hT2 : regVal s rT2 = u + 2) :
+    ∃ t, Runs (block qPre3b) s t 7 ∧ regVal t rT = 49 * L ^ 2 * (u + 2) := by
+  let a0 := (Instr.imm rY 49).exec s
+  let a1 := (Instr.bin .mul rT rT rY).exec a0
+  let a2 := (Instr.bin .mul rT rT rT2).exec a1
+  have hbody : Runs (block qPre3b) s a2 7 := by
+    have h := block_runs qPre3b s
+    have he : execBlock qPre3b s = a2 := rfl
+    rw [he] at h
+    rwa [qPre3b_length] at h
+  have p0 : regVal a0 rY = 49 := imm_val s rY 49 (hf.const 49 (by norm_num))
+  have p0T : regVal a0 rT = L * L := by simpa [a0, Instr.exec, at_put_other] using hT
+  have p0T2 : regVal a0 rT2 = u + 2 := by simpa [a0, Instr.exec, at_put_other] using hT2
+  have hL49 : (L * L) * 49 < 2 ^ (width n L) := by
+    have h : (L * L) * 49 ≤ Pw n L ^ 3 := by
+      have h1 : L * L ≤ Pw n L ^ 2 := by
+        rw [pow_two]; exact Nat.mul_le_mul hf.hLP hf.hLP
+      have h2 : 49 ≤ Pw n L := hf.const_le 49 (by norm_num)
+      calc (L * L) * 49 ≤ Pw n L ^ 2 * Pw n L := Nat.mul_le_mul h1 h2
+        _ = Pw n L ^ 3 := by ring
+    exact lt_of_le_of_lt h (hf.hlt 3 (by norm_num))
+  have p1 : regVal a1 rT = (L * L) * 49 := bin_mul_val a0 rT rT rY (L * L) 49 p0T p0 hL49
+  have p1T2 : regVal a1 rT2 = u + 2 := by simpa [a1, Instr.exec, at_put_other] using p0T2
+  have hT5 : ((L * L) * 49) * (u + 2) < 2 ^ (width n L) := by
+    have hu2 : u + 2 ≤ Pw n L ^ 2 := by
+      have h := hf.addPow u 2 1 (lePw1 hf) (hf.const_le_pow 2 1 (by norm_num) (by norm_num))
+      simpa using h
+    have h : ((L * L) * 49) * (u + 2) ≤ Pw n L ^ 5 := by
+      have h1 : (L * L) * 49 ≤ Pw n L ^ 3 := by
+        have h1' : L * L ≤ Pw n L ^ 2 := by
+          rw [pow_two]; exact Nat.mul_le_mul hf.hLP hf.hLP
+        have h2 : 49 ≤ Pw n L := hf.const_le 49 (by norm_num)
+        calc (L * L) * 49 ≤ Pw n L ^ 2 * Pw n L := Nat.mul_le_mul h1' h2
+          _ = Pw n L ^ 3 := by ring
+      calc ((L * L) * 49) * (u + 2) ≤ Pw n L ^ 3 * Pw n L ^ 2 := Nat.mul_le_mul h1 hu2
+        _ = Pw n L ^ 5 := by ring
+    exact lt_of_le_of_lt h (hf.hlt 5 (by norm_num))
+  have p2 : regVal a2 rT = ((L * L) * 49) * (u + 2) :=
+    bin_mul_val a1 rT rT rT2 ((L * L) * 49) (u + 2) p1 p1T2 hT5
+  refine ⟨a2, hbody, ?_⟩
+  rw [p2]
+  ring
+
+theorem qPre4_runs {n L u base : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (hG : regVal s rG = 6 * u + 25) (hB : regVal s rBase = base) :
+    ∃ t, Runs (block qPre4) s t 7 ∧ regVal t rPtr = base ∧
+      regVal t rRem = 6 * u + 25 ∧ regVal t rCount = 0 := by
+  let a0 := (Instr.mov rPtr rBase).exec s
+  let a1 := (Instr.mov rRem rG).exec a0
+  let a2 := (Instr.imm rCount 0).exec a1
+  have hbody : Runs (block qPre4) s a2 7 := by
+    have h := block_runs qPre4 s
+    have he : execBlock qPre4 s = a2 := rfl
+    rw [he] at h
+    rwa [qPre4_length] at h
+  have p0 : regVal a0 rPtr = base := by rw [mov_val]; exact hB
+  have p1 : regVal a1 rRem = 6 * u + 25 := by rw [mov_val]; exact hG
+  have p2 : regVal a2 rCount = 0 := imm_val a1 rCount 0 (by positivity)
+  exact ⟨a2, hbody, p0, p1, p2⟩
+
+set_option maxHeartbeats 400000 in
+theorem qPre_runs {n L u base : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hU : regVal s rU = u)
+    (hBase : regVal s rBase = base) :
+    ∃ t, Runs qPreCode s t 45 ∧ QPreInv t n L u base := by
+  obtain ⟨t1, h1, hOne1, hG1⟩ := qPre1_runs s hf hU
+  have hU1 : regVal t1 rU = u :=
+    (regVal_of_preserves h1 (preserves_of_dests (r := rU) (is := qPre1) (by decide))).trans hU
+  have hL1 : regVal t1 rL = L :=
+    (regVal_of_preserves h1 (preserves_of_dests (r := rL) (is := qPre1) (by decide))).trans hLr
+  obtain ⟨t2, h2, hHalf2⟩ := qPre2_runs t1 hf hU1
+  have hU2 : regVal t2 rU = u :=
+    (regVal_of_preserves h2 (preserves_of_dests (r := rU) (is := qPre2) (by decide))).trans hU1
+  have hL2 : regVal t2 rL = L :=
+    (regVal_of_preserves h2 (preserves_of_dests (r := rL) (is := qPre2) (by decide))).trans hL1
+  obtain ⟨t3, h3, hT3, hT23⟩ := qPre3a_runs t2 hf hU2 hL2
+  obtain ⟨t4, h4, hT4⟩ := qPre3b_runs t3 hf hT3 hT23
+  have hG4 : regVal t4 rG = 6 * u + 25 :=
+    ((regVal_of_preserves h4 (preserves_of_dests (r := rG) (is := qPre3b) (by decide))).trans
+      ((regVal_of_preserves h3 (preserves_of_dests (r := rG) (is := qPre3a) (by decide))).trans
+        ((regVal_of_preserves h2 (preserves_of_dests (r := rG) (is := qPre2) (by decide))).trans hG1)))
+  have hBase4 : regVal t4 rBase = base :=
+    ((regVal_of_preserves h4 (preserves_of_dests (r := rBase) (is := qPre3b) (by decide))).trans
+      ((regVal_of_preserves h3 (preserves_of_dests (r := rBase) (is := qPre3a) (by decide))).trans
+        ((regVal_of_preserves h2 (preserves_of_dests (r := rBase) (is := qPre2) (by decide))).trans
+          ((regVal_of_preserves h1 (preserves_of_dests (r := rBase) (is := qPre1) (by decide))).trans hBase))))
+  obtain ⟨t5, h5, hPtr5, hRem5, hCount5⟩ := qPre4_runs t4 hf hG4 hBase4
+  have hAll : Runs qPreCode s t5 45 := Runs.seq h1 (Runs.seq h2 (Runs.seq h3 (Runs.seq h4 h5)))
+  have hSuf1 : Runs (.seq (block qPre2) (.seq (block qPre3a) (.seq (block qPre3b) (block qPre4))))
+      t1 t5 33 := Runs.seq h2 (Runs.seq h3 (Runs.seq h4 h5))
+  have hSuf2 : Runs (.seq (block qPre3a) (.seq (block qPre3b) (block qPre4))) t2 t5 23 :=
+    Runs.seq h3 (Runs.seq h4 h5)
+  have hOne5 : regVal t5 rOne = 1 :=
+    (regVal_of_preserves hSuf1 (by
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hOne1
+  have hHalf5 : regVal t5 rHalf = 3 * u + 13 :=
+    (regVal_of_preserves hSuf2 (by
+      refine ⟨?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hHalf2
+  have hT5 : regVal t5 rT = 49 * L ^ 2 * (u + 2) :=
+    (regVal_of_preserves h5 (preserves_of_dests (r := rT) (is := qPre4) (by decide))).trans hT4
+  refine ⟨t5, hAll, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, hOne5, ?_, hHalf5, hT5, hPtr5, hRem5, hCount5⟩
+  · exact (regVal_of_preserves hAll (by
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hN
+  · exact (regVal_of_preserves hAll (by
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hLr
+  · exact (regVal_of_preserves hAll (by
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hU
+  · exact (regVal_of_preserves hAll (by
+      refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hBase
+  · exact (regVal_of_preserves hSuf1 (by
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> exact preserves_of_dests (by decide))).trans hG1
 
 end AssemblyP1.Noisy5BLGuardRAM5
