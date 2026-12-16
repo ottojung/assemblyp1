@@ -154,69 +154,83 @@ def readCode : Code := block readStep
 /-- The `(V)` arithmetic for one letter: the exact decision
 `num <= 0 or num^2 * (5n) <= 9 L^3 v (3600 n^2)^2` with
 `num = P - M`, `P = 3600 n q` and `M = 3600 s^2 + n^2 (112 c + 59 L)`,
-computed on unsigned words and accumulated into `rOKV`. -/
-def vStep : List Instr :=
+computed on unsigned words.  The result bit (the `(V)` coordinate) is left
+in `rT1`. -/
+def vStep1 : List Instr :=
   [.bin .mul rP rN rQ,                  -- 1  n q
    .imm rT1 3600,                       -- 2
    .bin .mul rP rT1 rP,                 -- 3  P = 3600 n q
    .bin .mul rM rS rS,                  -- 4  s^2
-   .bin .mul rM rT1 rM,                 -- 5  3600 s^2
-   .imm rT2 112,                       -- 6
-   .bin .mul rT2 rT2 rC,                -- 7  112 c
-   .bin .add rT2 rT2 r59L,              -- 8  112 c + 59 L
-   .bin .mul rT1 rN rN,                 -- 9  n^2
-   .bin .mul rT2 rT1 rT2,               -- 10 n^2 (112 c + 59 L)
-   .bin .add rM rM rT2,                 -- 11 M
-   .bin .lt rT1 rP rM,                  -- 12 P < M
-   .bin .eq rT2 rP rM,                  -- 13 P = M
-   .bin .add rT1 rT1 rT2,               -- 14 le
-   .bin .sub rD rP rM,                  -- 15 P - M
-   .bin .sub rT2 rM rP,                 -- 16 M - P
-   .bin .add rD rD rT2,                 -- 17 |P - M|
-   .bin .mul rD rD rD,                  -- 18 d^2
-   .bin .mul rD rD r5N,                 -- 19 d^2 * 5n
-   .bin .lt rT2 rD rRHSv,               -- 20
-   .bin .eq rM rD rRHSv,                -- 21
-   .bin .add rT2 rT2 rM,                -- 22 sq
-   .bin .sub rM rOne rT1,               -- 23 1 - le
-   .bin .mul rM rT2 rM,                 -- 24 sq * (1 - le)
-   .bin .add rT1 rT1 rM,                -- 25 V bit
-   .bin .mul rOKV rOKV rT1]             -- 26 accumulate
+   .bin .mul rM rT1 rM]                 -- 5  3600 s^2
 
-def vCode : Code := block vStep
+def vStep2 : List Instr :=
+  [.imm rT2 112,                       -- 1
+   .bin .mul rT2 rT2 rC,                -- 2  112 c
+   .bin .add rT2 rT2 r59L,              -- 3  112 c + 59 L
+   .bin .mul rT1 rN rN,                 -- 4  n^2
+   .bin .mul rT2 rT1 rT2,               -- 5  n^2 (112 c + 59 L)
+   .bin .add rM rM rT2]                 -- 6  M
+
+def vStep3 : List Instr :=
+  [.bin .lt rT1 rP rM,                  -- 1  P < M
+   .bin .eq rT2 rP rM,                  -- 2  P = M
+   .bin .add rT1 rT1 rT2,               -- 3  le
+   .bin .sub rD rP rM,                  -- 4  P - M
+   .bin .sub rT2 rM rP,                 -- 5  M - P
+   .bin .add rD rD rT2]                 -- 6  |P - M|
+
+def vStep4 : List Instr :=
+  [.bin .mul rD rD rD,                  -- 1  d^2
+   .bin .mul rD rD r5N,                 -- 2  d^2 * 5n
+   .bin .lt rT2 rD rRHSv,               -- 3
+   .bin .eq rM rD rRHSv,                -- 4
+   .bin .add rT2 rT2 rM,                -- 5  sq
+   .bin .sub rP rP rP,                  -- 6  zero
+   .bin .add rT2 rT1 rT2,               -- 7  le + sq
+   .bin .lt rT1 rP rT2]                 -- 8  V bit = (0 < le + sq)
+
+def vSeg1 : Code := block vStep1
+def vSeg2 : Code := block vStep2
+def vSeg3 : Code := block vStep3
+def vSeg4 : Code := block vStep4
+
+def vCode : Code := .seq vSeg1 (.seq vSeg2 (.seq vSeg3 vSeg4))
 
 /-- The `(UM)` arithmetic for one letter: the exact decision
 `num^2 * (nL) <= 256 (u+3) (900 n L)^2` with `num = A - B`,
-`A = 900 s` and `B = 840 n c + 15 n L`, accumulated into `rOKU`. -/
-def umStep : List Instr :=
-  [.imm rT1 900,                       -- 1
-   .bin .mul rP rT1 rS,                -- 2  A = 900 s
-   .imm rT2 840,                       -- 3
-   .bin .mul rT2 rT2 rN,               -- 4  840 n
-   .bin .mul rT2 rT2 rC,               -- 5  840 n c
-   .imm rM 15,                         -- 6
-   .bin .mul rM rM rN,                 -- 7  15 n
-   .bin .mul rM rM rL,                 -- 8  15 n L
-   .bin .add rT2 rT2 rM,               -- 9  B
-   .bin .sub rM rP rT2,                -- 10 A - B
-   .bin .sub rD rT2 rP,                -- 11 B - A
-   .bin .add rM rM rD,                 -- 12 |A - B|
-   .bin .mul rM rM rM,                 -- 13 d^2
-   .bin .mul rM rM rNL,                -- 14 d^2 * n L
-   .bin .lt rT1 rM rRHSu,              -- 15
-   .bin .eq rT2 rM rRHSu,              -- 16
-   .bin .add rT1 rT1 rT2,              -- 17 UM bit
-   .bin .mul rOKU rOKU rT1]            -- 18 accumulate
+`A = 900 s` and `B = 840 n c + 15 n L`, accumulated into `rOKU`; the first
+instruction also accumulates the `(V)` bit from `rT1` into `rOKV`. -/
+def umStep1 : List Instr :=
+  [.bin .mul rOKV rOKV rT1,            -- 1  accumulate (V) bit
+   .imm rT1 900,                       -- 2
+   .bin .mul rP rT1 rS,                -- 3  A = 900 s
+   .imm rT2 840,                       -- 4
+   .bin .mul rT2 rT2 rN,               -- 5  840 n
+   .bin .mul rT2 rT2 rC,               -- 6  840 n c
+   .imm rM 15,                         -- 7
+   .bin .mul rM rM rN,                 -- 8  15 n
+   .bin .mul rM rM rL,                 -- 9  15 n L
+   .bin .add rT2 rT2 rM]               -- 10 B
 
-def umCode : Code := block umStep
+def umStep2 : List Instr :=
+  [.bin .sub rM rP rT2,                -- 1  A - B
+   .bin .sub rD rT2 rP,                -- 2  B - A
+   .bin .add rM rM rD,                 -- 3  |A - B|
+   .bin .mul rM rM rM,                 -- 4  d^2
+   .bin .mul rM rM rNL,                -- 5  d^2 * n L
+   .bin .lt rT1 rM rRHSu,              -- 6
+   .bin .eq rT2 rM rRHSu,              -- 7
+   .bin .add rT1 rT1 rT2,              -- 8  UM bit
+   .bin .mul rOKU rOKU rT1]            -- 9  accumulate
+
+def umSeg1 : Code := block umStep1
+def umSeg2 : Code := block umStep2
+def umCode : Code := .seq umSeg1 umSeg2
 
 /-- The full per-letter body: read, `(V)`, `(UM)`. -/
 def vumBody : Code := .seq readCode (.seq vCode umCode)
 
-/-- The 51 instructions of the body, flat (read 7, `(V)` 26, `(UM)` 18). -/
-def vumStep : List Instr := readStep ++ vStep ++ umStep
 
-theorem vumStep_length : vumStep.length = 51 := rfl
 
 /-- Four iterations, one per letter. -/
 def vumLoop : Code := .loop rA2 vumBody
@@ -277,7 +291,7 @@ structure VumFits (n L u : ℕ) (r : Fin n → DNARead L) (g : DNARead L) : Prop
   hM : ∀ a : DNA, 3600 * (letterSum r a * letterSum r a) +
       n * n * (112 * readCount g a + 59 * L) < 2 ^ (width n L)
   hdd : ∀ x : ℕ, x ≤ Pw n L ^ 6 → x * x < 2 ^ (width n L)
-  hd5 : ∀ x : ℕ, x ≤ Pw n L ^ 6 → x * x * 5 * n < 2 ^ (width n L)
+  hd5 : ∀ x : ℕ, x ≤ Pw n L ^ 6 → x * x * (5 * n) < 2 ^ (width n L)
   hA : ∀ a : DNA, 900 * letterSum r a < 2 ^ (width n L)
   h840n : 840 * n < 2 ^ (width n L)
   h840c : ∀ a : DNA, 840 * n * readCount g a < 2 ^ (width n L)
@@ -442,10 +456,8 @@ theorem vumFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
     exact mulP hW35 hx hx (by norm_num)
   · intro x hx
     have hxx : x * x ≤ Pw n L ^ 12 := mulPle hx hx
-    have h14 : x * x * 5 * n ≤ Pw n L ^ 14 := by
-      have h : x * x * (5 * n) ≤ Pw n L ^ (12 + 2) := mulPle hxx h5n
-      rw [show x * x * 5 * n = x * x * (5 * n) from by ring]
-      rwa [show (12 + 2 : ℕ) = 14 from rfl] at h
+    have h14 : x * x * (5 * n) ≤ Pw n L ^ 14 :=
+      (mulPle hxx h5n).trans_eq (by norm_num)
     exact lt_of_le_of_lt h14 (pw_pow_lt_width (by norm_num) (by omega))
   · intro a; exact lt_of_le_of_lt (hA a) (hlt 2 (by norm_num))
   · exact lt_of_le_of_lt h840n (hlt 2 (by norm_num))
@@ -635,5 +647,146 @@ theorem readCode_runs {w : ℕ} (s : State w) (a : DNA) (sb qb cb : ℕ)
   have q6A2 : regVal a6 rA2 = a.val := by simpa [a6, Instr.exec, at_put_other] using q5A2
   have q6One : regVal a6 rOne = 1 := by simpa [a6, Instr.exec, at_put_other] using q5One
   exact ⟨a6, hbody, q6A2, q6S, q6Q, p6C, q6One, rfl⟩
+
+/-! ## 6. Arithmetic bridges -/
+
+theorem natAbs_sub_add (P M : ℕ) : (((P : ℤ) - M).natAbs) = (P - M) + (M - P) := by
+  rcases le_total M P with h | h
+  · have hz : (P : ℤ) - M = ((P - M : ℕ) : ℤ) := by
+      rw [Nat.cast_sub h]
+    rw [hz]
+    simp [Int.natAbs_natCast, Nat.sub_eq_zero_of_le h]
+  · have hz : (P : ℤ) - M = -(((M - P : ℕ)) : ℤ) := by
+      rw [show ((M - P : ℕ) : ℤ) = (M : ℤ) - P by rw [Nat.cast_sub h]]
+      ring
+    rw [hz]
+    simp [Int.natAbs_neg, Int.natAbs_natCast, Nat.sub_eq_zero_of_le h]
+
+theorem int_sq_natAbs (z : ℤ) : z ^ 2 = ((z.natAbs : ℕ) : ℤ) ^ 2 :=
+  (Int.natAbs_eq_iff_sq_eq (a := z) (b := ((z.natAbs : ℕ) : ℤ))).mp
+    (by rw [Int.natAbs_natCast])
+
+theorem bit_or (x y : ℕ) (hx : x ≤ 1) (hy : y ≤ 1) :
+    x + y * (1 - x) = if x = 1 ∨ y = 1 then 1 else 0 := by
+  interval_cases x <;> interval_cases y <;> rfl
+
+theorem or_bit (x y : ℕ) (hx : x ≤ 1) (hy : y ≤ 1) :
+    (if 0 < x + y then (1 : ℕ) else 0) = x + y * (1 - x) := by
+  interval_cases x <;> interval_cases y <;> rfl
+
+theorem le_bit (x y : ℕ) :
+    (if x < y then 1 else 0) + (if x = y then 1 else 0) = if x ≤ y then 1 else 0 := by
+  split_ifs <;> omega
+
+/-- If the integer numerator and the cross products of the `(V)` comparison are
+`P - M` and the word-level values, the 0/1 word `le + sq * (1 - le)` is the
+indicator of `varOK`. -/
+theorem vbit_eq {L n : ℕ} (hn : 0 < n) (v : ℕ) (g : DNARead L) (r : Fin n → DNARead L)
+    (a : DNA) {P M lhs Rv le sq : ℕ}
+    (hnum : (varDiff hn g r a).num = (P : ℤ) - M)
+    (hlhs : (lhs : ℤ) = (varDiff hn g r a).num ^ 2 * (tauVSq L n v hn).den)
+    (hRv : (Rv : ℤ) = (tauVSq L n v hn).num * (varDiff hn g r a).den ^ 2)
+    (hle : le = (if P < M then 1 else 0) + (if P = M then 1 else 0))
+    (hsq : sq = (if lhs < Rv then 1 else 0) + (if lhs = Rv then 1 else 0)) :
+    le + sq * (1 - le) = (if varOK hn v g r a then 1 else 0) := by
+  have hleEq : le = if P ≤ M then 1 else 0 := by
+    rw [hle]; exact le_bit P M
+  have hsqEq : sq = if lhs ≤ Rv then 1 else 0 := by
+    rw [hsq]; exact le_bit lhs Rv
+  have hcross : lhs ≤ Rv ↔ (varDiff hn g r a).sqLe (tauVSq L n v hn) = true := by
+    unfold Frac.sqLe
+    rw [decide_eq_true_eq]
+    constructor
+    · intro h; rw [← hlhs, ← hRv]; exact_mod_cast h
+    · intro h; rw [← hlhs, ← hRv] at h; exact_mod_cast h
+  have hzero : (varDiff hn g r a).leZero = true ↔ P ≤ M := by
+    unfold Frac.leZero
+    rw [decide_eq_true_eq]
+    constructor
+    · intro h; rw [hnum] at h; omega
+    · intro h; rw [hnum]; omega
+  have hbool : (varDiff hn g r a).leSqrt (tauVSq L n v hn) = true ↔ P ≤ M ∨ lhs ≤ Rv := by
+    rw [Frac.leSqrt, Bool.or_eq_true, hzero, hcross]
+  have hle1 : le ≤ 1 := by rw [hleEq]; split <;> omega
+  have hsq1 : sq ≤ 1 := by rw [hsqEq]; split <;> omega
+  rw [bit_or le sq hle1 hsq1]
+  have hbits_iff : (le = 1 ∨ sq = 1) ↔ P ≤ M ∨ lhs ≤ Rv := by
+    rw [hleEq, hsqEq]
+    constructor
+    · rintro (h | h)
+      · split_ifs at h
+        omega
+      · split_ifs at h
+        omega
+    · rintro (h | h)
+      · exact Or.inl (by rw [ite_eq_left h])
+      · exact Or.inr (by rw [ite_eq_left h])
+  unfold varOK
+  by_cases hcase : P ≤ M ∨ lhs ≤ Rv
+  · rw [ite_eq_left (hbits_iff.mpr hcase), ite_eq_left (hbool.mpr hcase)]
+  · rw [ite_eq_right (fun hc => hcase (hbits_iff.mp hc)),
+      ite_eq_right (fun hc => hcase (hbool.mp hc))]
+
+theorem vCode_preserves {r : Reg} (h1 : r ≠ rP) (h2 : r ≠ rT1) (h3 : r ≠ rM)
+    (h4 : r ≠ rT2) (h5 : r ≠ rD) : preserves r vCode := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · apply preserves_block
+    intro i hi
+    simp only [vStep1, List.mem_cons, List.mem_nil_iff, or_false] at hi
+    rcases hi with rfl | rfl | rfl | rfl | rfl <;>
+      simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3
+  · apply preserves_block
+    intro i hi
+    simp only [vStep2, List.mem_cons, List.mem_nil_iff, or_false] at hi
+    rcases hi with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3 | exact h4
+  · apply preserves_block
+    intro i hi
+    simp only [vStep3, List.mem_cons, List.mem_nil_iff, or_false] at hi
+    rcases hi with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h4 | exact h5
+  · apply preserves_block
+    intro i hi
+    simp only [vStep4, List.mem_cons, List.mem_nil_iff, or_false] at hi
+    rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
+
+theorem bit_add_lt {w : ℕ} (hw : 2 < 2 ^ w) (p q : Prop) [Decidable p] [Decidable q] :
+    (if p then 1 else 0) + (if q then 1 else 0) < 2 ^ w := by
+  have h1 : (if p then (1 : ℕ) else 0) ≤ 1 := by split_ifs <;> omega
+  have h2 : (if q then (1 : ℕ) else 0) ≤ 1 := by split_ifs <;> omega
+  omega
+
+theorem vSeg1_preserves {r : Reg} (h1 : r ≠ rP) (h2 : r ≠ rT1) (h3 : r ≠ rM) :
+    preserves r vSeg1 := by
+  apply preserves_block
+  intro i hi
+  simp only [vStep1, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3
+
+theorem vSeg2_preserves {r : Reg} (h1 : r ≠ rT2) (h2 : r ≠ rT1) (h3 : r ≠ rM) :
+    preserves r vSeg2 := by
+  apply preserves_block
+  intro i hi
+  simp only [vStep2, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3
+
+theorem vSeg3_preserves {r : Reg} (h1 : r ≠ rT1) (h2 : r ≠ rT2) (h3 : r ≠ rD) :
+    preserves r vSeg3 := by
+  apply preserves_block
+  intro i hi
+  simp only [vStep3, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3
+
+theorem vSeg4_preserves {r : Reg} (h1 : r ≠ rD) (h2 : r ≠ rT2) (h3 : r ≠ rM)
+    (h4 : r ≠ rP) (h5 : r ≠ rT1) : preserves r vSeg4 := by
+  apply preserves_block
+  intro i hi
+  simp only [vStep4, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
 
 end AssemblyP1.Noisy5BLGuardRAM2
