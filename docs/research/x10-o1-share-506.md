@@ -166,7 +166,7 @@ pattern-subset of `C`, not the converse. It is the exact rigidity available
 at degree 3, and it is what makes the shared-one configuration special: a
 vertex shared by `C` and `Y` is an `(L-1)`-mer present in both, and at
 degree `L-1` (not available) the containment would be the vertex containment.
-The searches of Sec. 6.4 show the direction is sharp at degree 3: unbalanced
+The verifier [D2-D3] shows the direction is sharp at degree 3: unbalanced
 pairs do have triples of `Y` absent from `C`.
 
 ## 4. The fibre of a two-petal multiset
