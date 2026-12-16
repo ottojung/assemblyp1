@@ -2,7 +2,9 @@
 # per-read law, and the Hellinger criterion that a negative resolution needs
 # (#506, milestone 2, leaf O7)
 
-Status: **research note; unaudited.** Session 50, 2026-12-16, branch
+Status: **research note; independently audited in
+[lemmaw-llt-506-review.md](lemmaw-llt-506-review.md) §0 (PASS with repairs
+R-LLT-1--R-LLT-7, 2026-12-16, applied inline; see Section 10).** Session 50, 2026-12-16, branch
 `research/506-s50-o7llt-20261216`, based on
 `origin/research/506-s50-o7multiaudit-20261216` (tip `e72b53fd`) with
 `origin/optimal-noisy` merged in. It attacks gap-map leaf O7 (Lemma W
@@ -79,7 +81,8 @@ criterion of [lemmaw-multi-506.md](lemmaw-multi-506.md) Section 6 is
 
 So (6.1) is, up to the explicit `1/8` far-event slack, exactly a
 conjunction of one-sided lower bounds on `A`, not a genuinely two-sided
-box: every complete box has its upper side above `max A = eta_L`.
+box: every complete box has its upper side above `A` (since `A <= eta_L`
+pointwise).
 
 **Theorem LLT-2 (Hellinger criterion; proved here).** *Let `H^2` be the
 squared Hellinger distance of the per-read law of the vector
@@ -99,9 +102,9 @@ proof that the per-read `H^2` decays faster than `L^{-5}` up to the
 identity verified finite).** *For every truth `x`, window `w`:*
 
 ```
-law_x(F_w) = sum_{d=0}^{L} p_x(d) P_d,   p_x(d) = sum_{v : d_H(v,w)=d} p_x(v),
+law_x(k(Y,w)) = sum_{d=0}^{L} p_x(d) P_d,   p_x(d) = sum_{v : d_H(v,w)=d} p_x(v),
 P_d(k) = [z^k] (19+z)^{L-d}(1+59z)^d / (20^{L-d} 60^d),
-F_w/eta_L = (-1)^k 59^{-k} on {k > K_L}, and 0 on {k <= K_L},
+law_x(F_w) is its pushforward: F_w/eta_L = (-1)^k 59^{K_L+1-k} on {k > K_L}, 0 on {k <= K_L},
 E_x[T_w] = p_x(w),          (mean identity)
 phi_x(w) = p_x(w) - E_x[T_w 1[k <= K_L]].   (far mean = clean mass - near bias)
 ```
@@ -130,8 +133,10 @@ proved for all `L` by the identity itself.*
 two-run family the normalised per-read covariance `M_g/eta_L^2` satisfies
 `lambda_min(M_g/eta_L^2) >= 1/(24L)` with all pivots `>= 1/40`
 (exact `LDL^T`) at `L = 4..10`, and the middle-window block satisfies
-`Var - Cov >= 1/(24L)` at `L = 4..16`. It is **open** in general; the
-middle block has the exact eigenvalue structure of Section 6.*
+`Var - Cov >= 1/(24L)` at `L = 4..16` (a necessary condition only, since
+`lambda_min(M) <= lambda_min(block)`; `d - c = 0.036699` at `L = 4`,
+`0.037145` at `L = 5`, `0.027659` at `L = 16`). It is **open** in general;
+the middle block has the exact eigenvalue structure of Section 6.*
 
 **What this packet does and does not settle.**
 
@@ -141,7 +146,8 @@ middle block has the exact eigenvalue structure of Section 6.*
 - It does **not** settle (6.1). The exact bounds proved here give only
   `H^2 <= chi^2 <= (6/5)/L^2` for the two-run family at `L = 4..24`
   (verified finite; Section 5), which is far too weak: at
-  `n = 5121 L^5` it gives `n H^2 <= 6145 L^3`, not `< 9/16`. Even the
+  `n = 5121 max(C0,1) L^5` it gives
+  `n H^2 <= 6145.2 L^3 = (30726/5) L^3`, not `< 9/16`. Even the
   exact two-sided brackets `lo <= H^2 <= hi` decay polynomially at the
   computed range. Faster (exponential) decay is suggested by float
   computation up to `L = 10^4` (labelled **evidence** only, Section 5)
@@ -186,7 +192,9 @@ used: `K M = I_4`; `sum_v p_x(v) = 1`; `p_g(w) >= 1/m'` on
 
 ## 2. The box normal form (Theorem LLT-1)
 
-Throughout this section `L >= L_D(C0)`, `n = n_L`, `B = B_L = 2L+12`,
+Throughout this section `L >= L_D(C0) := 163872*5040*1250^7 max(C0,1)`
+(the sufficient (T-D) threshold of (JNEAR), so `L >= L_D(C0)` implies
+`L >= 100`), `n = n_L`, `B = B_L = 2L+12`,
 `u = 3`, `T = T(g)` and `m' = |g| <= 2L+12` (witness scope).
 
 **Lemma 2.1 (far event covers the box; imported audited (JC) + (JNEAR)).**
@@ -220,9 +228,10 @@ for every `w in T` and `L >= 100`, then `U_w := p_g(w) + tau_w >= eta_L`.*
   `Pr_g[A >= ell] >= Pr_g[box] - Pr_g[Z^c] >= 7/8 - 1/8 = 3/4` and
   `Pr_S[A >= ell] <= Pr_S[box] + Pr_S[Z^c] <= 1/8 + 1/8 = 1/4`.
 - (ii) Assume `ell` with `Pr_g[A >= ell] >= 7/8` and
-  `Pr_S[A >= ell] <= 1/8`. Since `A(w) <= eta_L` and `Pr_g > 0`, we may
-  assume `ell_w <= eta_L` (raising a coordinate above `eta_L` only
-  decreases both probabilities). Also `eta_L <= p_g(w)` on support (JC).
+  `Pr_S[A >= ell] <= 1/8`. Since `A(w) <= eta_L` pointwise and
+  `Pr_g[A >= ell] > 0`, necessarily `ell_w <= eta_L` for every `w`
+  (otherwise the conjunction is empty). Also `eta_L <= p_g(w)` on
+  support (JC).
   Put `tau_w = p_g(w) - ell_w >= 0`. Then
   `p_g + tau_w = 2p_g - ell_w >= p_g >= eta_L`, so
   `Pr_x[A in box] = Pr_x[A >= ell]` for both truths. []
@@ -250,16 +259,14 @@ count is `Bin(L-d,1/20) + Bin(d,59/60)` with `d = d_H(v,w)` (JMU Lemma
 `(19+z)^{L-d}(1+59z)^d`. []
 
 **Lemma 3.2 (atoms; proved here).** *On `{k > K_L}`,
-`F_w/eta_L = (-1)^k 59^{-k}`; on `{k <= K_L}`, `F_w = 0`.*
+`F_w/eta_L = (-1)^k 59^{K_L+1-k}`; on `{k <= K_L}`, `F_w = 0`.*
 
 *Proof.* `F_w/eta_L = (59/56)^L (-1/59)^k /((59/56)^L 59^{-(K_L+1)})
-= (-1)^k 59^{K_L+1-k}`; for `k > K_L` this is `(-1)^k 59^{-(k-K_L-1)}`
--- wait, the note's convention in Section 0 writes the value as
-`eta_L(-1)^j 59^{-j}` in the shifted index; in the unshifted index the
-value is `(59/56)^L (-1/59)^k`. Both forms are the same number; this note
-uses the unshifted `(-1)^k 59^{-k}` after dividing by `eta_L 59^{K_L+1}`
-where convenient, and the verifier uses `fbar(k) = (-1)^k 59^{-k}` for
-`k > K_L`. []
+= (-1)^k 59^{K_L+1-k}`. Up to the common positive factor `59^{K_L+1}` this
+is `(-1)^k 59^{-k}`; the factor cancels in every normalised (conditional)
+law and is restored explicitly in the covariance rescaling, so the
+verifier may use `fbar(k) = (-1)^k 59^{-k}` for `k > K_L`.
+(Repair R-LLT-3, 2026-12-16: the earlier display omitted the factor.) []
 
 **Lemma 3.3 (mean identity and far-mean form; proved here/(JMU)
 Theorem 2.5).** *`E_x[T_w] = p_x(w)` and
@@ -286,13 +293,13 @@ identity verified finite `L = 2..40`).** *With `P_d` as in Lemma 3.1 and
 `P_0(1-R)^2 = 20^{-L}(19+z)^L (56(1-z)/(3(19+z)))^2`. []
 
 *Consequence (collected, exact).* For the two-run pair at `w = A^L` the
-profile difference is `+u_L` at `d = 0`, `-2u_L` at `d = 1` where
-`u_L = 1/(2L+12)`... (the four-word form is imported from (JMULTI)/(JPHI):
-`+u_L` on `A^L` and `CA^{L-2}C`, `-u_L` on `CA^{L-1}` and `A^{L-1}C`;
-the `d`-profile at `w = A^L` is `+u_L` at `d = 0`, `+u_L` at `d = 2`,
-`-2u_L` at `d = 1`). Hence
+`d`-profile difference is `+u_L` at `d = 0`, `-2u_L` at `d = 1`, `+u_L`
+at `d = 2`, where `u_L = 1/(2L+12)` (the four-word form is imported from
+(JMULTI)/(JPHI): `+u_L` on `A^L` and `CA^{L-2}C`, `-u_L` on `CA^{L-1}`
+and `A^{L-1}C`). Hence
 `P_g - P_S = u_L (P_0 - 2P_1 + P_2) = u_L 20^{-L}(56^2/9)(19+z)^{L-2}(1-z)^2`,
 the exact starting point of every Hellinger and chi-square bound below.
+(Repair R-LLT-3, 2026-12-16: the earlier paragraph contradicted itself.)
 
 ## 4. The `n`-fold comparison and what a negative resolution needs
 ## (Theorem LLT-2)
@@ -306,7 +313,10 @@ Then `H_n^2 = 1 - (1-H^2)^n`.*
 `aff(P^n,Q^n) = aff(P,Q)^n`, and `H^2 = 2 - 2 aff`. []
 
 **Lemma 4.2 (TV sandwich; imported standard).** *For any two laws,
-`H^2 <= TV <= H` (with `TV = (1/2) sum |P-Q|`).*
+`H^2/2 <= TV <= H` (with `TV = (1/2) sum |P-Q|`; equivalently
+`H^2 <= 2 TV`). The left half is sharp: at `P = (1/2,1/2)`, `Q = (1,0)`,
+`H^2 = 2 - sqrt 2 > 1/2 = TV`. (Repair R-LLT-2, 2026-12-16: the earlier
+`H^2 <= TV` is false; only `TV <= H` is used below.)*
 
 **Proof of Theorem LLT-2.** A box `I` in (6.1) is an event of the read
 sigma-field through `A`, with `Pr_g[I] - Pr_S[I] >= 7/8 - 1/8 = 3/4`;
@@ -333,8 +343,13 @@ All values are exact rationals or exact rational brackets computed in
 [`verify_506_lemmaw_llt.py`](verify_506_lemmaw_llt.py); decimal display is
 `float()` of the exact value.
 
-**Two-run family, far-only per-read law of `F_w` at `w = A^L`**
-(`K_L = 0` for `L <= 24`, so the far region is `k >= 1`). The exact
+**Two-run family, conditional far law of `k(Y,w)` at `w = A^L`**
+(`K_L = 0` for `L <= 24`, so the far region is `k >= 1`; the law is
+conditioned on the far event and renormalised, so the `H^2` below is the
+`H^2` of the conditional law, not of the law of `F_w`; the exact bracket
+of the actual law of `F_w` is still `L^2 hi <= 6/5` at `L = 4..10`, with
+`hi = 0.036694` at `L = 4` and `0.003959` at `L = 10`; repair R-LLT-5,
+2026-12-16). The exact
 bracket `lo <= H^2 <= hi` uses
 `(p-q)^2/(2(p+q)) <= (sqrt p - sqrt q)^2 <= (p-q)^2/q`.
 
@@ -358,8 +373,8 @@ Verified finite there: `lo <= hi`, `hi` strictly decreasing in `L`, and
 `-0.0393089` (`L = 4`) to `-0.0046972` (`L = 24`).
 
 *What the table does and does not show.* The exact certificates give only
-`H^2 <= (6/5)/L^2` on the computed range; at `n = 5121 L^5` this is
-`n H^2 <= 6145 L^3`, far above `9/16`. The table is therefore **not**
+`H^2 <= (6/5)/L^2` on the computed range; at `n = 5121 max(C0,1) L^5`
+this is `n H^2 <= 6145.2 L^3 = (30726/5) L^3`, far above `9/16`. The table is therefore **not**
 enough for Theorem LLT-2. The apparent fast decay of both brackets is
 consistent with exponential decay but does not prove it: even the exact
 lower bracket `lo` decays (`L^2 lo` from `0.215` to `0.0163`).
@@ -367,8 +382,11 @@ lower bracket `lo` decays (`L^2 lo` from `0.215` to `0.0163`).
 **Float evidence (evidence only; not exact, not part of the verifier).**
 With log-domain floating point (standard library `math.lgamma`) the same
 far-only `H^2` for the two-run family at `w = A^L` continues to decrease:
-`L = 100: 1.4e-07`, `L = 1000: 2.2e-11`, `L = 10000: 4.2e-15`
-(about `8e-20` per unit `L` at the last point). At `n = 5121 L^5` this
+`L = 100: 1.9e-07` (corrected by audit R-LLT-6, 2026-12-16: the earlier
+`1.4e-07` lies below the exact bracket `[1.864029e-07, 7.462771e-07]`),
+`L = 1000: 2.2e-11` (consistent with the exact bracket
+`[2.241029e-11, 8.964234e-11]`), `L = 10000: 4.2e-15` (unreproduced in the
+audit; evidence only). At `n = 5121 L^5` this
 still gives `n H^2 ~ 2*10^9` at `L = 10^4`, so even the float data do not
 reach the `9/16` criterion at accessible `L`. No asymptotic rate is
 claimed: the data are equally consistent with polynomial and exponential
@@ -388,33 +406,41 @@ proved.
 `lambda_min(M_g/eta_L^2) >= 1/(24L)` on the per-read covariance of
 `(F_w)_{w in T(g)}`.
 
-**Lemma 6.1 (middle block; proved here).** *For the two-run family with
-`T(g) = supp(p_g)`, all middle windows `A^a C A^{L-1-a}` (`1 <= a <= L-2`)
-have the same distance profile to every window of `T(g)` and pairwise
-distance `2`; hence their covariance submatrix has constant diagonal `d`
-and constant off-diagonal `c`, with eigenvalues `d-c` (multiplicity
-`L-3`) and `d + (L-3)c` (multiplicity one). In particular
-`lambda_min <= d - c`, and `(H-cov)` on the middle block is
-`d - c >= 1/(24L)`.*
+**Lemma 6.1 (middle block; eigenvalue part proved here, constancy
+verified finite).** *For the two-run family with `T(g) = supp(p_g)`, the
+middle windows `A^a C A^{L-1-a}` (`1 <= a <= L-2`) have pairwise distance
+`2`. Their covariance submatrix has constant diagonal `d` and constant
+off-diagonal `c` (verified finite: all pairs at `L = 4..10`, sampled pairs
+at `L = 11..16`; not proved in general), and then its eigenvalues are
+`d-c` (multiplicity `L-3`) and `d + (L-3)c` (multiplicity one). Since
+`lambda_min(M) <= lambda_min(block)`, `d - c >= 1/(24L)` is a necessary
+condition for `(H-cov)`, not equivalent to it.*
 
-*Proof.* Direct cyclic counting: each middle word is a rotation-type
-`A^a C A^{L-1-a}`; the distance to `A^L` is `1`, to `CA^{L-2}C` is `3`,
-to `CA^{L-1}` and `A^{L-1}C` is `2`, and between two middles is `2`. Since
-`E_v[F_w F_{w'}]` depends on `v` only through `(d(v,w), d(v,w'))`, the
-rows are equal for equal distance pairs, and the matrix of a constant
-diagonal/off-diagonal block has the displayed eigenvalues. []
+*Proof of the eigenvalue part.* The block is `(d-c)I + cJ` of size
+`L-2`: on `e_i - e_{i+1}` it is `d-c`, and on the all-ones vector it is
+`d-c + c(L-2) = d + (L-3)c`. Constancy of `d` and `c` is not proved: by
+rotation invariance the covariance depends only on the cyclic separation
+of the two windows, and its independence of the separation is only
+verified finite. (Repair R-LLT-4, 2026-12-16: the earlier arguments via
+`(d(v,w), d(v,w'))`, and "all middle windows have the same distance
+profile", are not sufficient - the joint law depends on the finer counts
+of `v_i` in `{w_i, w'_i, other}`, and at `L = 4` the rows of `ACAA` and
+`AACA` over `T(g)` differ.) []*
 
 **Verified finite.** The exact `LDL^T` pivots of
 `M_g/eta_L^2 - (1/(24L)) I` are all nonnegative with minimum pivot
-`>= 1/40` at `L = 4..10` (verifier block [D]); the middle-block check
-`d - c >= 1/(24L)` holds at `L = 4..16`. This extends the audited range
-`L = 4..12` of R-AUD4 for the middle block and reproduces the audited
-conclusion on `L = 4..10` independently.
+`>= 1/40` at `L = 4..10` (verifier block [D]; audit minima
+`0.031965, 0.035713, 0.036753, 0.036570, 0.035759, 0.034611, 0.033286`);
+the middle-block check `d - c >= 1/(24L)` holds at `L = 4..16`
+(`d - c = 0.036699` at `L = 4`, `0.037145` at `L = 5`, `0.027659` at
+`L = 16`). This extends the audited range `L = 4..12` of R-AUD4 for the
+middle block and reproduces the audited conclusion on `L = 4..10`
+independently.
 
 **Open in general.** The exact middle-block values `d - c` decrease
-slowly with `L` (`0.0324` at `L = 4` to `0.0257` at `L = 15` in the
-normalised units of the earlier verifier's runs, evidence of a decreasing
-margin), while the threshold `1/(24L)` decreases only polynomially. No
+slowly with `L` (`0.036699` at `L = 4`, `0.037145` at `L = 5`, `0.027659`
+at `L = 16`; not monotone at the start), while the threshold `1/(24L)`
+decreases only polynomially. No
 proof that `d - c >= 1/(24L)` for all `L` is given, and no failure is
 exhibited. (H-cov) stays **open** in general, verified finite on the
 recorded range.
@@ -476,6 +502,16 @@ decision; independent code):
 
 The computations are the finite instances and exact constants listed; the
 all-parameter statements are the lemmas and theorems of Sections 2--6.
+
+The audit (2026-12-16) notes three spots of the verifier that do not test
+their claim: the [B] "profile formula" check compares two regroupings of
+the same `mismatch_law` sum (it cannot fail), the [E] loop is guarded by the
+assertion it makes, and the [F] `p_g(w) >= 1/m'` instance compares
+`1/h >= 1/h`; the [F] surrogate also sets `eta` equal to `eps` instead of
+`eps/2` (stronger, but mislabelled). The independent audit verifier
+`verify_506_lemmaw_llt_audit.py` (`OK (5621 exact checks)`) replaces them
+by complete read enumeration and exact bracket comparisons; the packet
+verifier itself is left unchanged. (Repair R-LLT-7.)
 
 ## 9. Ledger
 
@@ -550,3 +586,48 @@ variance lower bound.
 `origin/optimal-noisy` merged in; this note, its verifier and the O7
 gap-map entry are committed on it (signed; see branch history). Not
 merged into `optimal-noisy` or `main` by this packet.
+
+## 10. Audit repairs (2026-12-16)
+
+Independent audit: [lemmaw-llt-506-review.md](lemmaw-llt-506-review.md)
+(PASS with repairs; audit verifier `verify_506_lemmaw_llt_audit.py`,
+`OK (5621 exact checks)`, no shared code). The repairs below are applied
+inline above; each is a narrowing or correction, and none changes a
+conclusion of the note.
+
+- **R-LLT-1** (LLT-1): `L_D(C0) = 163872*5040*1250^7 max(C0,1)` is defined
+  in Section 2 (it is not a symbol of lemmaw-near); part (ii) now argues
+  `ell_w <= eta_L` from `Pr_g[A >= ell] > 0` and `A <= eta_L`; "`max A =
+  eta_L`" is narrowed to "`A <= eta_L`".
+- **R-LLT-2** (LLT-2): Lemma 4.2 is corrected to `H^2/2 <= TV <= H`: the
+  earlier `H^2 <= TV` is false, with the exact witness `P = (1/2,1/2)`,
+  `Q = (1,0)`, `H^2 = 2 - sqrt 2 > 1/2 = TV`. Only `TV <= H` is used in
+  the proof of LLT-2, which is unchanged.
+- **R-LLT-3** (LLT-3): Lemma 3.2's atom value is
+  `F_w/eta_L = (-1)^k 59^{K_L+1-k}`, not `(-1)^k 59^{-k}` (the two differ
+  by the common factor `59^{K_L+1}`); the display `law_x(F_w) = ...` is
+  the law of `k` and is now identified as such, with `F_w` its
+  pushforward; the `wait` aside and the self-contradictory `d`-profile
+  sentence are removed.
+- **R-LLT-4** (LLT-4): Lemma 6.1's "same distance profile" is false as a
+  vector statement (at `L = 4` the rows of `ACAA` and `AACA` over `T(g)`
+  differ) and the `(d(v,w), d(v,w'))` argument is insufficient; the
+  constancy of `d` and `c` is therefore relabelled verified finite (all
+  pairs at `L = 4..10`, sampled at `L = 11..16`) and only the eigenvalue
+  part is proved; the middle-block check `d - c >= 1/(24L)` is labelled a
+  necessary condition for (H-cov), not equivalent to it; the values
+  `0.0324`/`0.0257` are replaced by the exact `0.036699` (`L = 4`),
+  `0.037145` (`L = 5`), `0.027659` (`L = 16`).
+- **R-LLT-5** (Section 5): the Hellinger table is the conditional far law
+  of `k`, not the law of `F_w`; the exact actual-law brackets are recorded
+  (`hi = 0.036694` at `L = 4`, `0.003959` at `L = 10`, still
+  `L^2 hi <= 6/5`); `6145 L^3` is corrected to
+  `6145.2 L^3 = (30726/5) L^3` at `n = 5121 max(C0,1) L^5`.
+- **R-LLT-6** (Section 5, float evidence): `L = 100` is corrected to
+  `1.9e-7` because the exact bracket is `[1.864029e-07, 7.462771e-07]`;
+  `L = 1000` (`2.2e-11`) is consistent with the exact bracket
+  `[2.241029e-11, 8.964234e-11]`; `L = 10^4` is marked unreproduced.
+  These values are evidence only and enter no proof.
+- **R-LLT-7** (Section 8): the three tautological spots and the `eta = eps`
+  surrogate of the packet verifier are recorded; the audit verifier is
+  separate.
