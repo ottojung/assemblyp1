@@ -224,10 +224,13 @@ before deciding:
    by the read contents (e.g. the cheaper side); the statistic
    is the same either way, and the cost in a read is the number
    of positions of the chosen side, hence at least
-   `min(count_a^{<L-d}, count_c^{>=d})` and at most `L-d`.
-   (Inclusion: kind DS is contained in DS+, since the full loop
-   computes the same values at cost `L-d >= min-side` per read.
-   `PAIRW2`, hence the stage of `PAIRWG2`, is in DS+.)
+   `min(count_a^{<L-d}, count_c^{>=d})` and at most `L-d`. The
+   full double loop over every `i < L-d` (cost `L-d`) is also an
+   admissible evaluation mode: clause 2 is a cost floor (exact
+   value, cost at least the min-side), not a restriction to one
+   side. (Inclusion: kind DS is contained in DS+, since the full
+   loop computes the same values at cost `L-d >= min-side` per
+   read. `PAIRW2`, hence the stage of `PAIRWG2`, is in DS+.)
 3. **Present sets and candidates.** Exactly as in `PAIRW2`:
    present iff `Zbar_d^{a,c} > mu0^{V*} + tau_P`; candidates by
    letter tests plus present-set patterns plus gap constraints;
@@ -300,14 +303,20 @@ equal means,
 
 ```
 E[min(X,Z)] = E[X] - E[(X-Z)^+]
-            >= E[X] - (1/2) sqrt(Var X + Var Z)
-            >= L/80 - (1/2) sqrt(L/2 + 1/2) >= L/200
+            >= E[X] - (1/2) sqrt(Var(X - Z))
+            >= E[X] - sqrt((Var X + Var Z)/2)
+            >= L/80 - sqrt(L/4 + 1/4) >= L/200
 ```
 
-for `L >= 20000`: the last step is the sufficient inequality
-`3L/400 >= sqrt(L/2+1/2)/2`, i.e. `9L^2 >= 20000 L + 20000` after
-squaring, true at `L = 20000` (`3.6*10^9 >= 4.02*10^8`) and
-increasing for `L >= 20000` (verifier [A]).
+for `L >= 20000`: `Var(X - Z) <= 2(Var X + Var Z)` because
+`|Cov(X,Z)| <= sqrt(Var X Var Z)`; the last step is the sufficient
+inequality `3L/400 >= sqrt(L+1)/2`, i.e.
+`9L^2 >= 40000 L + 40000` after squaring, true at `L = 20000`
+(`3.6*10^9 >= 8.0004*10^8`) and increasing for `L >= 20000`
+(verifier [A]). The sharper intermediate inequality
+`Var(X - Z) <= Var X + Var Z` is not available: at `L = 20000`,
+`d = 5000`, truth `H_1`, the exact covariance is
+`-3203701/1125000 < 0` (audit verifier [B]).
 
 Now take expectations over reads from `H_{d0}` and coins. By
 hypothesis (i) the expected work at `n0` is at most `C_w n0 L`
@@ -335,7 +344,9 @@ At `u >= 6 ln L` the last factor is `<= 7/6`, giving
 `15000*200*12500/49 * 7/6 = 6250000000/7 = 8.93*10^8`). For the
 forward-only variant, (3) replaces `L/200` by `L/80`, giving
 `2500000000/7 <= 4*10^8`. The fixed-`u` display is the same
-computation without the `7/6` step. `[]`
+computation without the `7/6` step when `u >= 6 ln L`; for
+`u < 6 ln L` it follows from the uniform bound just proved, since
+then `7/6 <= 1 + (ln L)/u`. `[]`
 
 **Corollary (tag 15).** *No DS+ stage with fixed work/gate
 constants can replace `PAIRWG2` in the tag-`15` slot with lag
@@ -501,10 +512,39 @@ normal-approximation estimate for the `T`-conditioned statistic.
 **Imported audited:** the Section 1 table at their scopes.
 **Standard (labelled):** Wald's identity for a
 content-independent random sum; Cauchy-Schwarz for
-`E|X-Z| <= sqrt(Var X + Var Z)` at equal means.
+`E|X-Z| <= sqrt(Var(X - Z))` at equal means, with
+`Var(X - Z) <= 2(Var X + Var Z)`.
 
 **Open:** every item of Sections 5.2-5.3 and 6. **This note has
 not been independently audited and is not Lean-checked.**
+
+## 10. Repairs from the independent audit (2026-12-16)
+
+The independent audit
+[x10-o4-lagpl-506-review.md](x10-o4-lagpl-506-review.md) (verifier
+[verify_506_x10_o4_lagpl_audit.py](verify_506_x10_o4_lagpl_audit.py))
+confirms the decomposition (P1)-(P7), Theorem GROW-IMP-PL, the
+droppability analysis and the scope, with the following repairs (the
+repaired note is not re-audited):
+
+* **L-A1** (Section 3): clause 2 of DS+ is now a cost floor rather
+  than a restriction to one-sided position lists: the full double
+  loop (cost `L-d`) is also admissible, so kind DS, and the
+  `PAIRW2` stage of `PAIRWG2`, are literally contained. The lower
+  bound only uses that every admissible mode costs at least the
+  min-side.
+* **L-A2** (Section 4): the min-side chain bounded `E[(X-Z)^+]` by
+  `(1/2) sqrt(Var X + Var Z)`, which needs
+  `Var(X - Z) <= Var X + Var Z`; that inequality is false in
+  general (exact covariance `-3203701/1125000` at `L = 20000`,
+  `d = 5000`, truth `H_1`). The chain now uses
+  `Var(X - Z) <= 2(Var X + Var Z)` and the sufficient inequality
+  `9L^2 >= 40000 L + 40000`; the conclusion
+  `E[min(X,Z)] >= L/200` is unchanged.
+* **L-A3** (Section 4): the fixed-`u` display at `u < 6 ln L` and
+  `L > 10^400` is not covered by the direct `q_d` computation; it
+  follows from the uniform bound, since then
+  `7/6 <= 1 + (ln L)/u`. The display itself is unchanged.
 
 ## Ledger
 
