@@ -109,10 +109,18 @@ for service in assembly-preview-server dev-gateway dev-gateway-tunnel; do
 done
 ```
 
-Verify the presenter notes and audience sync through the gateway. Run the
-browser check from an up-to-date AssemblyP1 checkout on Marceline with the
-locked slide dependencies installed. Point it at the source served by the
-live checkout so any rehearsal edits are used for the note comparisons.
+During a rehearsal, check that the audience view renders and connects through
+the gateway using the receive-only browser check.
+
+```sh
+node scripts/acceptance-pages.mjs \
+  --preview-url http://127.0.0.1:3031/dev/assembly/ --preview-audience-only
+```
+
+The full check opens a presenter and changes the shared slide. Use it when the
+live rehearsal is idle or on an isolated preview. Run it from an up-to-date
+AssemblyP1 checkout on Marceline with the locked slide dependencies installed.
+Point it at the source served by Slidev to verify the notes used for rehearsal.
 
 ```sh
 node scripts/acceptance-pages.mjs \
@@ -163,10 +171,15 @@ node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assemb
 
 The browser checks the first two presenter notes against this checkout's
 `slides/biologists.md` as it steps forward and back, and verifies that the
-audience tab follows in both directions. When the server uses another
+audience tab follows in both directions. It also checks that the audience's
+Vite WebSocket upgrades at the preview URL, since a direct connection to
+Slidev can otherwise conceal a broken gateway. When the server uses another
 checkout, pass its deck Markdown path with `--preview-deck`.
 The test sets the audience tab to receive only, matching the gateway's
 behavior when the presenter is controlling the rehearsal.
+CI also runs `node scripts/test-preview-gateway.mjs http://localhost:3030/dev/assembly/`
+against the isolated preview to verify that the checker detects a gateway
+that serves HTTP but refuses WebSocket upgrades.
 
 ## Build
 
