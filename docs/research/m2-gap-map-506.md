@@ -3679,6 +3679,32 @@ pairs do not occur at `B ~ L` (`h > 2^{L-2}`) and their margin at own
 amplification remains open. Lemma W in general and O7 remain
 **OPEN**; E27 keeps its label.
 
+**Multi-coordinate far averages at Bernstein scale; linear amplification
+bounded, `(H-cov)` and the nonlinear case open (2026-12-16, `o7multi`
+packet, unaudited).** The note [lemmaw-multi-506.md](lemmaw-multi-506.md) §0
+(exact verifier [verify_506_lemmaw_multi.py](verify_506_lemmaw_multi.py),
+1050 exact checks) decides the multi-coordinate question left open by
+[lemmaw-chern-506.md](lemmaw-chern-506.md) §6 items 1--2 and
+[lemmaw-phi-margin-506.md](lemmaw-phi-margin-506.md) §5 for linear
+far-average statistics: a sharpened universal far-mean bound
+`|phi_g(w) - phi_S(w)| <= 4 eta_L e^{-L/1000}` (proved by an exact ratio
+induction on the first binomial tail term), a far-average
+anti-concentration bound `Var_g(F_w) >= (1/(16L)) e^{-L/550} eta_L^2` for
+`L >= 10^5` (the variance lower bound of chern §6 item 2), the exact-scale
+single-coordinate obstruction `Delta^2/Var <= 256 L e^{-L/5500}` with
+`SNR^2 < 1` beyond `L = 600000`, and, under the explicit covariance
+hypothesis `(H-cov) lambda_min(M_g) >= 1/(24L)`, the linear
+multi-coordinate obstruction `SNR^2 <= 3.93*10^6 L^7 e^{-L/500} < 1` for
+`L >= 10^5`. Exact covariances for the two-run family `L = 4..10` show the
+oracle gain over the best single window is `<= 1.40` (decreasing from
+`L = 5`; participation ratio `<= 1.67`), the uniform far average being
+`14x` worse at `L = 10`; the order-2 pair `AACACC`/`AACCAC` gains `2.36`,
+`4.84` at `L = 4,5`. The Blind prime-`h` family has no small-`L` instance
+and is inapplicable at `B ~ L`. `(H-cov)` is verified finite and open in
+general; the nonlinear conjunction case reduces to the explicit criterion
+(6.1) and stays open. Lemma W in general and O7 remain **OPEN**; E27 keeps
+its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
