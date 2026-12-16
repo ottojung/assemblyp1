@@ -3120,6 +3120,25 @@ O7 remains **OPEN**; E27 keeps its label.
 28,020 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS**; item 2 **PASS with repairs** (R2: `F_A` contains Theorem B exactly, but Theorem A's truth-dependent threshold `< gamma/4` is only a fixed threshold of clause (iii) when it is a function of `(g,x,n2,ti)` satisfying the per-coordinate bound, e.g. `tau_2` when `tau_2 < gamma/4`; the theorem is unaffected); item 3 **PASS with repairs** (R1: the correctness clause must exclude `S = [g]`, since no shape separates a truth from its own class; R3: the step from "the zero path has `> Q(L)` queries" to a realised input is now explicit); item 4 **PASS with repairs** (R4: the imported width-`L` variance base is `V = 3307/3136`, not `alpha^2 = (59/56)^2`, and the obstruction is the audited Theorem P3 item 4 for `Psi_W`/`Psi_N`); item 5 **PASS** (2,917 exact checks reproduce; independent verifier 28,020 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Span-`L` outside `F_A`: same-length separation at exponential `B`
+(including the Blind pair), studentised width-`L` obstruction near
+`B ~ L` (2026-12-16, `o7span` packet).** The note
+[lemmaw-span-506.md](lemmaw-span-506.md) (verifier
+`verify_506_lemmaw_span.py`, 2,552 exact checks) proves: (i) Theorem
+SpanPos — same-length Lemma W with read-dependent candidates for
+`L >= 32`, `B > 2^{L-2}`, by a subsampled deconvolved width-`L`
+coordinate check with fixed threshold `1/(4U)`, worst-case `O(nL)` for
+all `n >= 1`; the Theorem Blind pair is separated exactly (population
+gap `>= 1/h` at a support coordinate). (ii) Theorem SpanObs — the
+studentised width-`L` coordinatewise classes SD/PD_c/SN/PN_c (containing
+`Psi_W`/`Psi_N`; PD_c via the exact variance base `V = 3307/3136`) are
+defeated at `B = 2L+12` near `B ~ L` at `n >= C N*` for every fixed
+`C, c`, same-length and cross-length, by a typicality argument
+(`Pdec(w) ≈ 0` at `n = poly(L)`). Cross-length Lemma W at general `L`
+is not proved (same-length only in (i); the audited `lcm` obstruction
+is unchanged). Lemma W in general and O7 remain **OPEN**; E27 keeps
+its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
