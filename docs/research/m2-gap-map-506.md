@@ -26,7 +26,7 @@ Companion mechanical check:
 [`verify_506_m2_gap_map.py`](verify_506_m2_gap_map.py) (standard library
 only). It checks that every note and section cited here exists, that every
 quoted status string occurs verbatim in the cited note and section, and that
-every label in the tree is one of the six labels and is supported by the
+every label in the tree is one of the five labels and is supported by the
 quoted status of its settling entry. It does not check the mathematics of the
 cited notes.
 
@@ -35,7 +35,7 @@ cited notes.
 `C_506 = C_506(L)` is the truth class of the scope lock: primitive circular
 DNA words `S` of length `h = |S| >= L` whose own-length `L`-spectrum fibre is
 a singleton. `N*(B,L,delta)` is the minimax requirement with a comparator
-that knows `B` but not `h` (composition3 §1.2). The labels are exactly:
+that knows `B` but not `h` (composition3 §1.2). The five labels are:
 
 * **PROVED-AUDITED** -- a complete argument exists at the stated scope and an
   independent audit records a PASS (possibly with repairs, which are applied).
