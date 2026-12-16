@@ -233,7 +233,7 @@ def block_D():
             return comb(L, 9) >= target * L ** 6
 
         lo, hi = 10, 10 ** 12
-        chk(not ok(10 ** 6) or True, "search sanity (inert)")
+        chk(not ok(10), "L = 10 is below the (T-N) threshold")
         # find hi with ok(hi)
         while not ok(hi):
             hi *= 4
@@ -370,7 +370,7 @@ def block_H():
         while Fraction(1, 2 ** u) > delta:
             u += 1
         chk(Fraction(1, 2 ** u) <= delta, "dyadic u below delta")
-        chk(u == 3 or Fraction(1, 2 ** (u - 1)) > delta or u < 3 or True, "u minimality form")
+        chk(u >= 3 and Fraction(1, 2 ** (u - 1)) > delta, "u minimality")
         if u > 3:
             chk(Fraction(1, 2 ** (u - 1)) > delta, "u minimal")
     # s' in [0,1): 5^{ceil(s'/2)} <= 5

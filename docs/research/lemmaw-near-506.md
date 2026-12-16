@@ -3,8 +3,10 @@
 # aggregated order-2 span-`L` check proving same-length Lemma W on the
 # order-2-separated class (#506, milestone 2, leaf O7)
 
-Status: **research note, not independently audited; proved here modulo the
-audited imports of Section 1.** Session 50, 2026-12-16, branch
+Status: **research note, independently audited in
+[lemmaw-near-506-review.md](lemmaw-near-506-review.md) §0 (PASS with
+repairs R-NEAR-1--R-NEAR-5, 2026-12-16, applied inline); proved here
+modulo the audited imports of Section 1.** Session 50, 2026-12-16, branch
 `research/506-s50-o7near-20261216`, based on `origin/research/506-s50-o7spanaudit-20261215`
 at `417f0d10` (which contains `origin/optimal-noisy` at `8acd440d` merged and
 the audited `o7span`/`o7spanaudit` packets). It attacks gap-map leaf O7
@@ -86,7 +88,9 @@ forces the threshold to cover.*
 
 This extends Theorem SpanObs's SN/PN_c obstruction from threshold floors
 (`tau_w >= 3z/n`, resp. population-studentised) to **every**
-read-independent threshold rule, and it refutes packet candidate (a)
+read-independent threshold rule on candidate-only subsets (SpanObs also
+allows read-dependent subsets, which are outside NF, Section 6 item 2;
+audit repair R-NEAR-1, 2026-12-16), and it refutes packet candidate (a)
 (`p_g`-adaptive thresholds) for noisy coordinates in both directions:
 `tau_w < q_g(w)` fails completeness, `tau_w >= q_g(w)` fails soundness.
 
@@ -101,13 +105,20 @@ Lemma Typ event `|Pdec(w)| <= e^{-L/10}`, which has probability
 in class DF with all tested thresholds `tau_w >= p_g(w) + e^{-L/10}`
 fails soundness under every wrong truth (same typical event). Hence a
 DF check complete and sound near `B ~ L` must have every tested
-threshold in the window `[p_g(w) - e^{-L/10}, p_g(w) + e^{-L/10}]`, and
-separation inside the window is possible only through the
+threshold `>= p_g(w) - e^{-L/10}`, and at least one tested threshold
+`<= p_g(w) + e^{-L/10}`: a threshold above the window is inert on the
+far event and cannot by itself cause rejection, so if all are above the
+check is unsound. Separation at the in-window coordinates is possible
+only through the
 far-conditional means `mu_x(w) = E_x[T_w(Y) | d_H(Y,w) > L/25]`
-(`|mu_x(w)| <= e^{-L/10}`): separation at `w` under truth `S` requires
-`mu_g(w) - mu_S(w) > 4 e^{-L/10} / sqrt(n)` (up to the explicit Hoeffding
-slack of Section 3.3). Whether such `mu`-separation occurs for in-class
-pairs near `B ~ L` is **open** (Section 6, item 1).*
+(`|mu_x(w)| <= e^{-L/10}`): separation at `w` under truth `S` is
+implied by
+`mu_g(w) - mu_S(w) > 2 sqrt(32) e^{-L/10} / sqrt(n)` (the Hoeffding
+form of Section 3.3; the exact necessary constant is not claimed and
+the condition is necessary only up to the explicit Hoeffding
+constants; audit repairs R-NEAR-2/R-NEAR-3, 2026-12-16). Whether such
+`mu`-separation occurs for in-class pairs near `B ~ L` is **open**
+(Section 6, item 1).*
 
 Consequences: the SD/PD_c classes of Theorem SpanObs are re-obstructed
 by the large-threshold half (their floors exceed `p_g(w) + e^{-L/10}` at
@@ -137,13 +148,16 @@ every truth `S in C_506(L)` with `h = |S| <= B`:*
   `h <= U`);*
 - *(sound on `H2^{sl}`) if `|g| = |S| = h`, `g` is not a rotation of
   `S`, and the normalised clean order-2 pair profiles of `S` and `g`
-  differ at some lag/cell, then
+  differ at some lag `1 <= k <= L-1` and cell, then
   `Pr[Psi_{lag1} accepts g] <= 2^{-u}` (read-dependent `g` allowed).*
 
 *For arbitrary `0 < delta <= 1/8` the same holds at `n >= 5 C1
 N*(B,L,delta)` by running at `u = ceil(log2(1/delta))` and import (J8).*
 
-The class `H2^{sl}` (same-length, order-2-separated) is genuinely
+The class `H2^{sl}` is the set of same-length pairs `(S,g)` whose
+normalised clean pair profiles differ at some tested lag
+`1 <= k <= L-1` and cell (audit repair R-NEAR-4, 2026-12-16). It is
+genuinely
 partial: order-2-equal distinct in-class pairs exist (finite audited
 instances in [psound-lag-506.md](psound-lag-506.md) Section 5, e.g.
 `AACACC`/`AACCAC` at `L = 4,5`), and outside `H2^{sl}` the check may
@@ -342,11 +356,13 @@ soundness at `u = 3`. The argument is per candidate. []
 
 *Remarks.* (i) The identical proof with `Pdec` replaced by a subsampled
 frequency over `n_1 <= n` reads gives the same conclusion for
-subsampled variants (the bounds only improve). (ii) Theorem SpanObs's
-SN/PN_c are subsumed: their floors (`3z/n`, resp.
-`c sqrt(q_g(1-q_g)z/n)`) are read-independent thresholds, hence in NF;
-the present theorem needs no floor hypothesis because completeness
-itself forces `tau_w >= q_g(w) > 0` on `T(g)`. (iii) The class is
+subsampled variants (the bounds only improve). (ii) The candidate-only-subset
+members of Theorem SpanObs's SN/PN_c are subsumed: their floors
+(`3z/n`, resp. `c sqrt(q_g(1-q_g)z/n)`) are read-independent
+thresholds, hence in NF (SpanObs additionally allows read-dependent
+subsets, which are outside NF, Section 6 item 2; audit repair
+R-NEAR-1, 2026-12-16); the present theorem needs no floor hypothesis
+because completeness itself forces `tau_w >= q_g(w) > 0` on `T(g)`. (iii) The class is
 exactly the width-`L` noisy coordinatewise checks with candidate-only
 subsets and read-independent thresholds; aggregated marginal checks
 (`Psi_{lag1}` of Section 4), read-dependent thresholds, and
@@ -422,15 +438,15 @@ and Section 3.3. Verifier block [G] rechecks (A1)/(A2) on a grid.
 ### 3.3 The residual window and far-conditional means
 
 Combine Sections 3.1--3.2: a DF check complete and sound at
-`n = n_L` must satisfy, for every tested `w`,
-
-```
-p_g(w) - e^{-L/10} <= tau_w <= p_g(w) + e^{-L/10}     (window)
-```
-
-and separation under a wrong truth `S` at `w` must occur on the
+`n = n_L` must satisfy `tau_w >= p_g(w) - e^{-L/10}` for every tested
+`w`, and must have some tested `tau_w <= p_g(w) + e^{-L/10}` (if every
+tested threshold is above the window, DF-large gives acceptance w.h.p.
+under every truth); call the latter coordinates *in-window*. A tested
+threshold above the window is inert on the far event `F_w` (the
+coordinate accepts there), so separation under a wrong truth `S` must
+occur at an in-window coordinate, on the
 atypical event or through the conditional behaviour on the typical
-event. Make this precise. For a truth `x` and pattern `w` let
+event (audit repair R-NEAR-2, 2026-12-16). Make this precise. For a truth `x` and pattern `w` let
 `mu_x(w) = E_x[T_w(Y) | d_H(Y,w) > L/25]`. On the conditioning event
 `|T_w| <= e^{-L/10} =: eps_L`, so `|mu_x(w)| <= eps_L` for every `x, w`.
 Conditioned on `cap_i F_w(Y_i)` the reads are iid from the conditional
@@ -447,14 +463,19 @@ Completeness at `g` (per coordinate: acceptance implies
 `Pr_g[F_w^all] >= 15/16` gives `ell_w <= mu_g(w) + t_0` for every
 `w in T(g)` (else `Pr_g[accept] <= 1/16 + exp(-16) < 7/8`).
 Contrapositively, rejection under `S` at `w` with probability
-`> 1/8` requires `mu_S(w) < ell_w - t_0 <= mu_g(w) - 2 t_0 + ...`,
-i.e.
+`> 1/8` requires `mu_S(w) < ell_w - t_0` (same Hoeffding tail); with
+`ell_w <= mu_g(w) + t_0` this gives `mu_S(w) < mu_g(w)`, and using the
+sharper tails available on each side gives a positive margin of order
+`eps_L/sqrt(n)` with an absolute constant strictly below `2 sqrt(32)`.
+Conversely the displayed condition is sufficient to place a separating
+threshold between the two means:
 
 ```
-mu_g(w) - mu_S(w) > 2 eps_L sqrt(32/n)          (mu-separation, necessary)
+mu_g(w) - mu_S(w) > 2 eps_L sqrt(32/n)     (mu-separation, sufficient)
 ```
 
-(up to the displayed explicit slack). Since `|mu| <= eps_L`, any
+The exact necessary-and-sufficient constant is not claimed (audit
+repair R-NEAR-3, 2026-12-16). Since `|mu| <= eps_L`, any
 DF-window separation signal is exponentially small; whether it is
 realised with the required sign and size for in-class pairs near
 `B ~ L` is **open** (Section 6, item 1). No DF obstruction is claimed
@@ -467,13 +488,16 @@ inside the window.
 (run at `u = 3`) either has a tested threshold below
 `p_g(w) - e^{-L/10}` (hence fails completeness at `g`), or has all
 tested thresholds above `p_g(w) + e^{-L/10}` (hence fails soundness
-under every wrong truth), or lies entirely in the window of
-Section 3.3, where separation is equivalent to the
-`mu`-separation condition there (open). In particular SD and PD_c of
-Theorem SpanObs fail by the second alternative; every
+under every wrong truth), or has every tested threshold
+`>= p_g(w) - e^{-L/10}` and at least one tested threshold
+`<= p_g(w) + e^{-L/10}`; in the last case thresholds above the window
+are inert on the far event and separation is governed by the
+`mu`-condition at the in-window coordinates (open). In particular SD
+and PD_c of Theorem SpanObs fail by the second alternative; every
 `p_g`-scaled adaptive deconvolved rule of Section 3.1 fails by the
-first; and no DF check outside the window satisfies Lemma W near
-`B ~ L`.*
+first; and no DF check with a tested threshold below the window, or
+with all tested thresholds above it, satisfies Lemma W near
+`B ~ L` (audit repair R-NEAR-2, 2026-12-16).*
 
 ## 4. Theorem NearPos: the single-offset all-lags pair check
 
@@ -682,9 +706,11 @@ h_min >= B^2 / Lambda = sqrt( 60000 K_* L z0 / (C1 u) ).   (HMIN)
 
 With `C1 = 8 x 10^13` and `K_* <= 2400` the threshold is
 `h_min >= 0.0014 sqrt(L z0/u)`-scale (verifier block [E] instances):
-for the `L` in the obstruction range the condition is already implied
-by `h_min >= 1` at moderate `L`, and becomes a genuine restriction
-only once `60000 K_* L z0 > C1 u`, i.e. `L z0/u >~ 5 x 10^5`. This is a
+for moderate `L` (precisely while `60000 K_* L z0 <= C1 u`, i.e.
+`L z0/u <~ 5 x 10^5`, up to about `L ~ 6 x 10^4`) the condition is
+already implied by `h_min >= 1`, and it becomes a genuine restriction
+for larger `L`, including the obstruction range of Sections 2--3
+(audit repair R-NEAR-5, 2026-12-16). This is a
 class property of the pair (no width-9 recovery by the estimator is
 used or needed; in particular the unaudited width-9 recovery of
 [b-gt-l-width9-506.md](b-gt-l-width9-506.md) is not imported).
@@ -911,3 +937,31 @@ merged first, already an ancestor via `aabd0010`); this note,
 `verify_506_lemmaw_near.py`, and the O7 progress entry are committed
 on it (signed; see branch history). Not merged into `optimal-noisy` or
 `main` by this packet.
+
+## Appendix: audit repairs (independent audit, 2026-12-16, `o7nearaudit`)
+
+Applied inline above; details and verdicts in
+[lemmaw-near-506-review.md](lemmaw-near-506-review.md) §0--§1.
+
+- **R-NEAR-1.** The subsumption of Theorem SpanObs's `SN`/`PN_c` is
+  narrowed to candidate-only subsets: SpanObs also allows read-dependent
+  subsets, which are outside `NF` (Section 6, item 2). The threshold
+  extension itself (from floors to all read-independent thresholds) is
+  correct.
+- **R-NEAR-2.** The DF trichotomy is narrowed: a tested threshold above
+  the window is inert on the far event and does not by itself make a
+  check unsound. A complete and sound DF check must have every tested
+  threshold `>= p_g(w) - e^{-L/10}` and at least one
+  `<= p_g(w) + e^{-L/10}`; separation is driven by the in-window
+  coordinates. The earlier text claimed every tested threshold must lie
+  in the window, which is too strong.
+- **R-NEAR-3.** The far-conditional-mean condition
+  `mu_g(w) - mu_S(w) > 2 eps_L sqrt(32/n)` is a sufficient condition
+  (Hoeffding) for a separating threshold, not an exactly necessary one;
+  §0's earlier constant `4` disagreed with §3.3's `2 sqrt(32)`. The exact
+  constant is open.
+- **R-NEAR-4.** `H2^{sl}` is defined to require a differing pair profile
+  at a *tested* lag `1 <= k <= L-1` (the check sees only those lags).
+- **R-NEAR-5.** The `h_min >= 1` simplification of (HMIN) is narrowed to
+  moderate `L` (`L z0/u <~ 5 x 10^5`); for larger `L`, including the
+  obstruction range of Sections 2--3, (HMIN) is a genuine restriction.
