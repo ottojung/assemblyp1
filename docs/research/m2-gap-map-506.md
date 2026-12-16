@@ -912,6 +912,59 @@ minimum 4 shared vertices at `k = 5`), the partial `B(2,6)` run to length 24
 reruns to exactly 5054722 cycles / 95017 pairs / 0 shared-one at length 33.
 Conjecture 5.1 stays OPEN for `L >= 5`; no leaf is upgraded.
 
+**Progress, not a closure (2026-12-16, O1 L=5 + shared-edge packet).**
+The note [x10-o1-l5-506.md](x10-o1-l5-506.md) (not independently audited;
+exact verifier
+[verify_506_x10_o1_l5.py](verify_506_x10_o1_l5.py), 76 checks) takes the
+two next steps the fibre audit recommends. (a) It proves Conjecture 5.1
+for `L = 3` and `L = 4` for arbitrary pairs including shared-edge petals
+(Theorem 2.1 there: the fibre-note proof never uses edge-disjointness),
+and pinpoints exactly where the `L = 3, 4` method stops at `L >= 5`
+(Proposition 3.1 there): no offset triple is a vertex, and triple counts
+are not forced to 1 (binary `L = 5` pair `000110111001 / 000100111011`
+with all pinning counts 2 at the shared vertex `0011`), so no degree-3
+route to vertex-multiset equality exists; length rigidity and the
+triple-support combinatorics stay open. (b) It settles the shared-edge
+two-petal case as far as the fibre route allows: `S = 0011001` at `L = 3`
+has singleton fibre with `k = 3` shared vertices and shared edges
+(refuting the edge-disjoint-free fibre bound), and the strongest true
+replacement is proved -- conditionally, a triple-balanced two-petal
+singleton-fibre truth has shared-edge petals with `k >= 2` (Corollary 4.2
+there), unconditionally a disjunction (Corollary 4.3 there); the
+shared-edge `k >= 2` triple-balance residual has no example and no
+refutation. (c) New exact censuses at `L = 5, 6` over ternary and
+quaternary alphabets (up to 9.3M cycles; 258 + 24 + 6 + 6 equal-`2,3`
+pairs, none shared-one; auxiliary searcher
+[verify_506_x10_o1_l5_search.go](verify_506_x10_o1_l5_search.go)), with
+both searchers reproducing the audited `B(2,4)` and partial-`B(2,6)`
+numbers exactly. O1 stays **OPEN**: no branch, selector or constant
+changes.
+
+**AUDIT-STATUS (2026-12-16, O1 L=5 + shared-edge audit).** Independent audit
+[x10-o1-l5-506-review.md](x10-o1-l5-506-review.md) §0. Verdicts of
+[x10-o1-l5-506.md](x10-o1-l5-506.md) (verifiers written for the audit,
+[verify_506_x10_o1_l5_audit.py](verify_506_x10_o1_l5_audit.py), 113 exact
+checks, and [verify_506_x10_o1_l5_audit_search.go](verify_506_x10_o1_l5_audit_search.go),
+a two-pass streaming census searcher; the packet verifier reruns green at
+76 checks): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-L5-1-R-L5-4 (repairs applied on this audit branch); every packet item
+passes after the repairs and O1 stays OPEN. Lemma 1.1 and Theorem 2.1 are
+correct: Conjecture 5.1 at `L = 3, 4` holds for arbitrary pairs including
+shared-edge petals, the fibre-note proof never using edge-disjointness
+(R-L5-1 makes the length-1 loop subcase explicit). Proposition 3.1 and
+Exhibit P5 are exact (all-offset marginals, all pinning counts 2 at
+`0011`). Exhibit S refutes the edge-disjoint-free fibre bound exactly as
+claimed (R-L5-2 narrows the quotient wording to the tabulated range);
+Remark 4.1, Corollary 4.2 (conditional) and Corollary 4.3 (unconditional
+disjunction) are correct, with the shared-edge `k >= 2` triple-balance
+residual labelled open. All Sec. 5 censuses reproduce on independent code
+(ternary `L = 5` to 18: 9,336,856 cycles, 258 pairs; ternary `L = 6` to 16:
+24 pairs; quaternary `L = 5, 6` to 12: 6 pairs each; quaternary `L = 4` to
+12: 0 pairs; zero shared-one pairs everywhere; `B(2,4)` and partial
+`B(2,6)` reproduced exactly), and the degree-3-only coincidences in
+`B(2,4)`, `B(2,5)` and ternary cap 14 are now backed by audit `[E]`/`[F]`/
+`[G]` (R-L5-3). No leaf is upgraded: O1 stays **OPEN**.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
