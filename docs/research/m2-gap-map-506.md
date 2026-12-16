@@ -1530,6 +1530,28 @@ decomposition and every finite count are reproduced independently. No
 theorem or finite count is weakened. **O3 stays OPEN; nothing is
 upgraded.**
 
+**Progress, end-swap equivalence and one-lag prefix (2026-12-16, O3-rot
+packet).** The note [x10-o3-rot-506.md](x10-o3-rot-506.md) §0 (branch
+`research/506-s50-o3rot-20261216`; exact verifier
+[verify_506_x10_o3_rot.py](verify_506_x10_o3_rot.py), 98527 checks,
+unaudited) proves from the defect equations, for `G >= L`: the exact
+rotation defect `b = Delta ++ 0 ++ -Delta` with residue sums and
+truncated autocorrelations (Lemma ROT-BQ), the end-swap lag formula and
+lag `<=>` TOP equivalence (Theorem END-LAG), the rotation shift
+identifying the two end-swaps (Lemma ROT-SHIFT), the slot lemma and the
+four window equalities both ways (Lemmas SLOT, MATCH), and the end-swap
+spectrum theorem with exact window census (Theorem END-SPEC), hence
+lag `<=>` TOP `<=>` spectrum for `rot_{+-d}(P)`; the three `m = 19`,
+`L = 16`, `d = 2` instances are the vacuous-TOP boundary `h = 2d-1`
+(exactly `{P, rot_{+2}, rot_{-2}}`, all spectrum-good). It proves
+`D_G(z) = -ham(z, P)` (Theorem C2-PREF-STRONG), so the single lag
+`s = G` forces `z = P` in `G < L` (C2-PREF a fortiori). Finite
+evidence: C2-ROT to `m <= 24` (`150` instances, `156` valid words,
+all rotations with proportional spectra; multi-solutions exactly at
+`m = 19, 21, 23`). Open: C2-ROT for arbitrary gap words, the `G < L`
+multiset identity from the high lags, `c >= 3`. **No leaf changes
+status; O3 stays OPEN.**
+
 AUDIT-STATUS: <<item 1 **PASS** (C2-FORM and C2-DEFECT re-derived; the defect identity is rechecked for every binary `X` and anagram `A` at `m <= 10` and every `s` including `0`, while the packet verifier checks only arc-shaped pairs at `m <= 8` and `s >= 1`, a coverage repair); item 2 **PASS with repair** R-O3C2-4 (`m = 7`, `L = 6` witness recomputed with full pair counters, primitive `X`, no arc-family member for any `d <= m`, minimality exhaustive over every `X` at `m <= 6`, where every lag-valid pair has `A = X`; only a `d = m` parenthetical is narrowed); item 3 **PASS with repair** R-O3C2-5 (slip decomposition re-derived, pure `p`-part automatic, conditions sufficient and explicitly not necessary, both sufficient conditions failing at `m = 19` while the spectrum holds; the `h = m-L` notation is disambiguated from `h = |S|`); item 4 **PASS with repairs** R-O3C2-1, R-O3C2-2, R-O3C2-7 (C2-ROT reproduced for every `u`: 60 instances, 54 canonical, exactly one lag-valid `z` per instance at `m <= 18` and it is `P`; `m = 19` exactly 3 of 24310 for both `u`, all rotations; `m = 13` fibre 11 mates, 10 bad; C2-PREF reproduced for every `u`: 16160 instances, 2102 canonical, 307 with a solution, every solution `z = P`; the stale `6212` count and the unproved necessity sentence are corrected); item 5 **PASS with repair** R-O3C2-3 (C3-PER, C3-BAL and C3-TILE re-derived; the C3-PER overlap chain is corrected for the wrap-around orientation; the displayed example has one overlap, a gap of length 3 and balanced multisets); item 6 **PASS** (neither `c = 2` step claimed proved, WORDS-LAG OPEN for `c = 2`, `O3` stays OPEN, `B = L` unchanged, no leaf upgraded); item 7 **PASS with repairs** R-O3C2-1, R-O3C2-6 (packet verifier rerun: 8330 checks in about 1.2 s; mutations in Blocks A--D are caught; the displayed `m = 4` bad prefix and the `d = m` arc-family case are not tested by it, both checked in [verify_506_x10_o3_c2_audit.py](verify_506_x10_o3_c2_audit.py)); `O3` stays **OPEN**>>
 
 **Closes M2 if proved?** One of the four; see O1.
