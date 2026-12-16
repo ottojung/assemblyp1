@@ -3613,6 +3613,28 @@ Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
 72,583 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (DF0 = DF exactly: candidate-only T(g) subset supp(p_g), read-independent tau_w, header L <= |g| <= U, u = 3, B_L = 2L+12, n_L >= C0 N*(B_L,L,1/8); R-CH-7: m' = |g| is undefined and p_g >= 1/m', |T(g)| <= m' <= 2L+12 hold for the fixed in-class two-run witness candidates, which is how the obstruction instantiates g; the threaded-gap subclass is exactly the complement of the obstructed cases and is delimited, not closed); item 2 **PASS with repairs** (Lemma 2.1 correct: |F| <= eta_L, E F^2 <= eta_L^2, eta_L/e^{-gamma L} = 59^{frac(L/25)-1} in [1/59,1], eta_L <= eps_L/2 at L >= 100; J10 Lemma Typ, J5 Lemma Upoly, JNEAR NearDF setup, JMU Theorem MU/gamma >= 11/100/e^{11/4} <= 16/window decomposition correct at their audited scopes, and the unnormalised e^{-gamma L} form is the R-MU-4-compliant one; R-CH-4: MU-obs rules out the sufficient mu-condition with constant 2 sqrt(32), not every phi-gap); item 3 **PASS with repairs** (all proof lines rechecked; R-CH-1: centred range of F is exactly (60/59)eta_L, so Bernstein gives 2 exp(-n t^2/(2 eta_L^2 + (40/59) eta_L t)), and both s_H (tail 1/32) and s_B (tail 1/(32|T|) under 49n >= 24+4 bitlen) still follow; R-CH-2: U_w - eta_L >= 2/m' - 2/(2L+12) >= 0 only; R-CH-3: near spikes have sign (-1)^k; R-CH-5: threading is necessary, not sufficient; R-CH-6: (iii) only needs tau_w >= p_g - eps_L, and Lemma 4.1's rejection sentence holds on Z_w; the conclusions of CHERN-1--3 and Lemma 4.1 stand); item 4 **PASS** (O7 stays OPEN, E27 unchanged, Section 6 labelled open, no general lower bound, no other leaf upgraded, scope lock respected; R-CH-8 withdraws "no near-spike route is left open"); item 5 **PASS with repairs** (packet verifier reruns OK (233 exact checks) in about 0.6 s, not vacuous overall after R-CH-9; independent audit verifier 72,583 exact checks, no shared code)>>
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Exact `phi`-margin at Bernstein scale; two-run threading fails in the
+Section 1.2 regime, Blind at own `B` open (2026-12-16, `o7phi` packet,
+unaudited).** The note
+[lemmaw-phi-margin-506.md](lemmaw-phi-margin-506.md) (exact verifier
+[verify_506_lemmaw_phi_margin.py](verify_506_lemmaw_phi_margin.py),
+789 exact checks) computes `phi_g(w) - phi_S(w)` exactly for the
+two-run family (four-word spectrum difference; tested margins
+`u_L max(V,-V,W)` in general, closed forms `+-u_L max(V0,V1)` over all
+windows for `L <= 24`) and for the order-2-equal pair at `L = 4,5`
+(tested maxima `0.252402 eta_L`, `0.104212 eta_L`), proves the
+universal bound `|phi_g(w) - phi_S(w)| <= 200 eta_L e^{-L/4000}` for
+`L >= 5000` and every pair, and concludes that in the Section 1.2
+regime at `B_L = 2L+12` every tested margin is `< s_H(n_L) <= s_H+s_B`
+at every fixed `C0`: the single-coordinate threaded-gap criterion of
+[lemmaw-chern-506.md](lemmaw-chern-506.md) cannot be met there by any
+in-class pair, finite small-`L` margins meeting the threshold
+arithmetically being outside the `(T-D)` regime. Blind prime-`h`
+pairs do not occur at `B ~ L` (`h > 2^{L-2}`) and their margin at own
+`B = h` stays open (far-average regime vacuous there). Multi-coordinate
+amplification remains open. Lemma W in general and O7 remain
+**OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
