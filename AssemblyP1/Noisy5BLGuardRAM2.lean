@@ -1168,4 +1168,329 @@ theorem vCode_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
   exact (hfr4 rr h3 h5 h2 h1 h4).trans ((hfr3 rr h4 h5 h3).trans
     ((hfr2 rr h5 h4 h2).trans (hfr1 rr h1 h4 h2)))
 
+
+/-! ## 10. Segment `Runs` derivations for `(UM)` -/
+
+theorem umSeg1_preserves {r : Reg} (h1 : r ≠ rOKV) (h2 : r ≠ rT1) (h3 : r ≠ rP)
+    (h4 : r ≠ rT2) (h5 : r ≠ rM) : preserves r umSeg1 := by
+  apply preserves_block
+  intro i hi
+  simp only [umStep1, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
+
+set_option maxHeartbeats 600000 in
+theorem umSeg1_runs {w n L : ℕ} (s : State w) (s0 c o vb : ℕ)
+    (hS : regVal s rS = s0) (hC : regVal s rC = c) (hN : regVal s rN = n)
+    (hLr : regVal s rL = L) (hOKV : regVal s rOKV = o) (hT1 : regVal s rT1 = vb)
+    (h900 : 900 < 2 ^ w) (h840 : 840 < 2 ^ w) (h15 : 15 < 2 ^ w)
+    (hovb : o * vb < 2 ^ w) (hA : 900 * s0 < 2 ^ w) (h840n : 840 * n < 2 ^ w)
+    (h840c : 840 * n * c < 2 ^ w) (h15n : 15 * n < 2 ^ w)
+    (h15nL : 15 * n * L < 2 ^ w) (hB : 840 * n * c + 15 * n * L < 2 ^ w) :
+    ∃ t, Runs umSeg1 s t 21 ∧ regVal t rOKV = o * vb ∧ regVal t rP = 900 * s0 ∧
+      regVal t rT2 = 840 * n * c + 15 * n * L ∧ regVal t rM = 15 * n * L ∧
+      t.mem = s.mem ∧
+      (∀ rr, rr ≠ rOKV → rr ≠ rT1 → rr ≠ rP → rr ≠ rT2 → rr ≠ rM →
+        regVal t rr = regVal s rr) := by
+  let u0 := (Instr.bin .mul rOKV rOKV rT1).exec s
+  let u1 := (Instr.imm rT1 900).exec u0
+  let u2 := (Instr.bin .mul rP rT1 rS).exec u1
+  let u3 := (Instr.imm rT2 840).exec u2
+  let u4 := (Instr.bin .mul rT2 rT2 rN).exec u3
+  let u5 := (Instr.bin .mul rT2 rT2 rC).exec u4
+  let u6 := (Instr.imm rM 15).exec u5
+  let u7 := (Instr.bin .mul rM rM rN).exec u6
+  let u8 := (Instr.bin .mul rM rM rL).exec u7
+  let u9 := (Instr.bin .add rT2 rT2 rM).exec u8
+  have hbody : Runs umSeg1 s u9 21 := by
+    have h := block_runs umStep1 s
+    have he : execBlock umStep1 s = u9 := rfl
+    rw [he] at h
+    have hl : umStep1.length = 10 := rfl
+    rw [hl] at h
+    exact h
+  have p0OKV : regVal u0 rOKV = o * vb := bin_mul_val s rOKV rOKV rT1 o vb hOKV hT1 hovb
+  have p1T1 : regVal u1 rT1 = 900 := imm_val u0 rT1 900 h900
+  have p1S : regVal u1 rS = s0 := by simpa [u1, u0, Instr.exec, at_put_other] using hS
+  have p2P : regVal u2 rP = 900 * s0 := bin_mul_val u1 rP rT1 rS 900 s0 p1T1 p1S hA
+  have p3T2 : regVal u3 rT2 = 840 := imm_val u2 rT2 840 h840
+  have p2N : regVal u2 rN = n := by simpa [u2, u1, u0, Instr.exec, at_put_other] using hN
+  have p3N : regVal u3 rN = n := by simpa [u3, Instr.exec, at_put_other] using p2N
+  have p4T2 : regVal u4 rT2 = 840 * n := bin_mul_val u3 rT2 rT2 rN 840 n p3T2 p3N h840n
+  have p4C : regVal u4 rC = c := by
+    have h : regVal u0 rC = c := by simpa [u0, Instr.exec, at_put_other] using hC
+    simpa [u4, u3, u2, u1, Instr.exec, at_put_other] using h
+  have p5T2 : regVal u5 rT2 = 840 * n * c :=
+    bin_mul_val u4 rT2 rT2 rC (840 * n) c p4T2 p4C h840c
+  have p6M : regVal u6 rM = 15 := imm_val u5 rM 15 h15
+  have p6N : regVal u6 rN = n := by simpa [u6, u5, u4, u3, u2, u1, u0, Instr.exec,
+    at_put_other] using hN
+  have p7M : regVal u7 rM = 15 * n := bin_mul_val u6 rM rM rN 15 n p6M p6N h15n
+  have p7L : regVal u7 rL = L := by
+    have h : regVal u5 rL = L := by simpa [u5, u4, u3, u2, u1, u0, Instr.exec,
+      at_put_other] using hLr
+    simpa [u7, u6, Instr.exec, at_put_other] using h
+  have p8M : regVal u8 rM = 15 * n * L := bin_mul_val u7 rM rM rL (15 * n) L p7M p7L h15nL
+  have p8T2 : regVal u8 rT2 = 840 * n * c := by
+    have h : regVal u5 rT2 = 840 * n * c := p5T2
+    simpa [u8, u7, u6, Instr.exec, at_put_other] using h
+  have p9T2 : regVal u9 rT2 = 840 * n * c + 15 * n * L :=
+    bin_add_val u8 rT2 rT2 rM (840 * n * c) (15 * n * L) p8T2 p8M hB
+  have p2OKV : regVal u2 rOKV = o * vb := by
+    simpa [u2, u1, Instr.exec, at_put_other] using p0OKV
+  have p5OKV : regVal u5 rOKV = o * vb := by
+    simpa [u5, u4, u3, Instr.exec, at_put_other] using p2OKV
+  have p9OKV : regVal u9 rOKV = o * vb := by
+    simpa [u9, u8, u7, u6, Instr.exec, at_put_other] using p5OKV
+  have p5P : regVal u5 rP = 900 * s0 := by
+    simpa [u5, u4, u3, Instr.exec, at_put_other] using p2P
+  have p9P : regVal u9 rP = 900 * s0 := by
+    simpa [u9, u8, u7, u6, Instr.exec, at_put_other] using p5P
+  have p9M : regVal u9 rM = 15 * n * L := by
+    simpa [u9, Instr.exec, at_put_other] using p8M
+  exact ⟨u9, hbody, p9OKV, p9P, p9T2, p9M, rfl,
+    fun rr h1 h2 h3 h4 h5 => regVal_of_preserves hbody (umSeg1_preserves h1 h2 h3 h4 h5)⟩
+
+
+theorem umSeg2_preserves {r : Reg} (h1 : r ≠ rM) (h2 : r ≠ rD) (h3 : r ≠ rT1)
+    (h4 : r ≠ rT2) (h5 : r ≠ rOKU) : preserves r umSeg2 := by
+  apply preserves_block
+  intro i hi
+  simp only [umStep2, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
+
+set_option maxHeartbeats 600000 in
+theorem umSeg2_runs {w : ℕ} (s : State w) (A B nL Ru ou : ℕ)
+    (hP : regVal s rP = A) (hT2 : regVal s rT2 = B)
+    (hNL : regVal s rNL = nL) (hRHS : regVal s rRHSu = Ru)
+    (hOKU : regVal s rOKU = ou)
+    (hAw : A < 2 ^ w) (hBw : B < 2 ^ w)
+    (hdd : ((A - B) + (B - A)) * ((A - B) + (B - A)) < 2 ^ w)
+    (hdnl : ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL < 2 ^ w)
+    (hw1 : 1 < 2 ^ w) (hw2 : 2 < 2 ^ w) (hou : ou ≤ 1) :
+    ∃ t umb, Runs umSeg2 s t 19 ∧
+      umb = (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL < Ru then 1 else 0) +
+        (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL = Ru then 1 else 0) ∧
+      regVal t rOKU = ou * umb ∧
+      regVal t rM = ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL ∧
+      regVal t rT2 =
+        (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL = Ru then 1 else 0) ∧
+      regVal t rT1 = umb ∧ t.mem = s.mem ∧
+      (∀ rr, rr ≠ rM → rr ≠ rD → rr ≠ rT1 → rr ≠ rT2 → rr ≠ rOKU →
+        regVal t rr = regVal s rr) := by
+  let w0 := (Instr.bin .sub rM rP rT2).exec s
+  let w1 := (Instr.bin .sub rD rT2 rP).exec w0
+  let w2 := (Instr.bin .add rM rM rD).exec w1
+  let w3 := (Instr.bin .mul rM rM rM).exec w2
+  let w4 := (Instr.bin .mul rM rM rNL).exec w3
+  let w5 := (Instr.bin .lt rT1 rM rRHSu).exec w4
+  let w6 := (Instr.bin .eq rT2 rM rRHSu).exec w5
+  let w7 := (Instr.bin .add rT1 rT1 rT2).exec w6
+  let w8 := (Instr.bin .mul rOKU rOKU rT1).exec w7
+  let umb : ℕ := (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL < Ru then 1 else 0) +
+    (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL = Ru then 1 else 0)
+  have hbody : Runs umSeg2 s w8 19 := by
+    have h := block_runs umStep2 s
+    have he : execBlock umStep2 s = w8 := rfl
+    rw [he] at h
+    have hl : umStep2.length = 9 := rfl
+    rw [hl] at h
+    exact h
+  have q0M : regVal w0 rM = A - B := bin_sub_val s rM rP rT2 A B hP hT2
+  have q0T2 : regVal w0 rT2 = B := by simpa [w0, Instr.exec, at_put_other] using hT2
+  have q0P : regVal w0 rP = A := by simpa [w0, Instr.exec, at_put_other] using hP
+  have q1D : regVal w1 rD = B - A := bin_sub_val w0 rD rT2 rP B A q0T2 q0P
+  have q1M : regVal w1 rM = A - B := by simpa [w1, Instr.exec, at_put_other] using q0M
+  have q2M : regVal w2 rM = (A - B) + (B - A) :=
+    bin_add_val w1 rM rM rD (A - B) (B - A) q1M q1D (by omega)
+  have q3M : regVal w3 rM = ((A - B) + (B - A)) * ((A - B) + (B - A)) :=
+    bin_mul_val w2 rM rM rM _ _ q2M q2M hdd
+  have q2NL : regVal w2 rNL = nL := by
+    simpa [w2, w1, w0, Instr.exec, at_put_other] using hNL
+  have q3NL : regVal w3 rNL = nL := by simpa [w3, Instr.exec, at_put_other] using q2NL
+  have q4M : regVal w4 rM =
+      ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL :=
+    bin_mul_val w3 rM rM rNL _ _ q3M q3NL hdnl
+  have q2RHS : regVal w2 rRHSu = Ru := by
+    simpa [w2, w1, w0, Instr.exec, at_put_other] using hRHS
+  have q4RHS : regVal w4 rRHSu = Ru := by
+    simpa [w4, w3, Instr.exec, at_put_other] using q2RHS
+  have q5T1 : regVal w5 rT1 =
+      (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL < Ru then 1 else 0) :=
+    bin_lt_val w4 rT1 rM rRHSu _ _ q4M q4RHS hw1
+  have q5M : regVal w5 rM =
+      ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL := by
+    simpa [w5, Instr.exec, at_put_other] using q4M
+  have q5RHS : regVal w5 rRHSu = Ru := by simpa [w5, Instr.exec, at_put_other] using q4RHS
+  have q6T2 : regVal w6 rT2 =
+      (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL = Ru then 1 else 0) :=
+    bin_eq_val w5 rT2 rM rRHSu _ _ q5M q5RHS hw1
+  have q6T1 : regVal w6 rT1 =
+      (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL < Ru then 1 else 0) := by
+    simpa [w6, Instr.exec, at_put_other] using q5T1
+  have q7T1 : regVal w7 rT1 = umb := by
+    have h := bin_add_val w6 rT1 rT1 rT2 _ _ q6T1 q6T2 (bit_add_lt hw2 _ _)
+    rw [h]
+  have q2OKU : regVal w2 rOKU = ou := by
+    simpa [w2, w1, w0, Instr.exec, at_put_other] using hOKU
+  have q5OKU : regVal w5 rOKU = ou := by
+    simpa [w5, w4, w3, Instr.exec, at_put_other] using q2OKU
+  have q7OKU : regVal w7 rOKU = ou := by
+    simpa [w7, w6, Instr.exec, at_put_other] using q5OKU
+  have humb1 : umb ≤ 1 := by
+    show (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL < Ru then 1 else 0) +
+      (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL = Ru then 1 else 0) ≤ 1
+    split_ifs <;> omega
+  have hounb : ou * umb < 2 ^ w := by
+    have h : ou * umb ≤ 1 := by
+      calc ou * umb ≤ 1 * 1 := Nat.mul_le_mul hou humb1
+        _ = 1 := by norm_num
+    exact lt_of_le_of_lt h hw1
+  have q8OKU : regVal w8 rOKU = ou * umb :=
+    bin_mul_val w7 rOKU rOKU rT1 ou umb q7OKU q7T1 hounb
+  have q8M : regVal w8 rM =
+      ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL := by
+    simpa [w8, w7, w6, Instr.exec, at_put_other] using q5M
+  have q8T2 : regVal w8 rT2 =
+      (if ((A - B) + (B - A)) * ((A - B) + (B - A)) * nL = Ru then 1 else 0) := by
+    simpa [w8, w7, Instr.exec, at_put_other] using q6T2
+  have q8T1 : regVal w8 rT1 = umb := by simpa [w8, Instr.exec, at_put_other] using q7T1
+  exact ⟨w8, umb, hbody, rfl, q8OKU, q8M, q8T2, q8T1, rfl,
+    fun rr h1 h2 h3 h4 h5 => regVal_of_preserves hbody (umSeg2_preserves h1 h2 h3 h4 h5)⟩
+
+/-! ## 11. `(UM)` cast bridge and `umCode_runs` -/
+
+theorem umDiff_num_eq {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) :
+    (umDiff hn hL g r a).num = (900 * letterSum r a : ℤ) -
+      (840 * n * readCount g a + 15 * n * L) := by
+  unfold umDiff
+  push_cast
+  ring
+
+theorem um_lhs_eq {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) {D nL : ℕ}
+    (hD : (D : ℤ) = ((umDiff hn hL g r a).num).natAbs) (hnL : nL = n * L) :
+    ((D * D * nL : ℕ) : ℤ) =
+      (umDiff hn hL g r a).num ^ 2 * (tauUMSq L n u hn hL).den := by
+  have hden : (tauUMSq L n u hn hL).den = n * L := rfl
+  have hsq : (D : ℤ) * (D : ℤ) = (umDiff hn hL g r a).num ^ 2 := by
+    rw [hD, ← pow_two, ← int_sq_natAbs]
+  calc ((D * D * nL : ℕ) : ℤ) = (D : ℤ) * (D : ℤ) * (nL : ℤ) := by push_cast; ring
+    _ = (umDiff hn hL g r a).num ^ 2 * (tauUMSq L n u hn hL).den := by
+        rw [hsq, hnL, hden]
+
+theorem um_rhs_eq {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) {Ru : ℕ}
+    (hRu : Ru = 256 * (u + 3) * (900 * (n * L)) ^ 2) :
+    (Ru : ℤ) = (tauUMSq L n u hn hL).num * (umDiff hn hL g r a).den ^ 2 := by
+  rw [hRu]
+  unfold tauUMSq umDiff
+  push_cast
+  ring
+
+theorem ubit_eq {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) {lhs Rv sq : ℕ}
+    (hlhs : (lhs : ℤ) = (umDiff hn hL g r a).num ^ 2 * (tauUMSq L n u hn hL).den)
+    (hRv : (Rv : ℤ) = (tauUMSq L n u hn hL).num * (umDiff hn hL g r a).den ^ 2)
+    (hsq : sq = (if lhs < Rv then 1 else 0) + (if lhs = Rv then 1 else 0)) :
+    sq = (if umOK hn hL u g r a then 1 else 0) := by
+  have hsqEq : sq = if lhs ≤ Rv then 1 else 0 := by
+    rw [hsq]; exact le_bit lhs Rv
+  have hcross : lhs ≤ Rv ↔ (umDiff hn hL g r a).sqLe (tauUMSq L n u hn hL) = true := by
+    unfold Frac.sqLe
+    rw [decide_eq_true_eq]
+    constructor
+    · intro h; rw [← hlhs, ← hRv]; exact_mod_cast h
+    · intro h; rw [← hlhs, ← hRv] at h; exact_mod_cast h
+  unfold umOK Frac.absLeSqrt
+  rw [hsqEq]
+  by_cases h : lhs ≤ Rv
+  · rw [ite_eq_left h, ite_eq_left (hcross.mp h)]
+  · rw [ite_eq_right h, ite_eq_right (fun hc => h (hcross.mpr hc))]
+
+/-- The `(UM)` bit as computed by `umCode` equals the exact decision
+`umOK`, with `A`, `B`, `D`, `Ru` as atoms. -/
+theorem umCastBridge {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) {A B D Ru sq : ℕ}
+    (hA : A = 900 * letterSum r a)
+    (hB : B = 840 * n * readCount g a + 15 * n * L)
+    (hD : D = (A - B) + (B - A))
+    (hRu : Ru = 256 * (u + 3) * (900 * (n * L)) ^ 2)
+    (hsq : sq = (if D * D * (n * L) < Ru then 1 else 0) +
+      (if D * D * (n * L) = Ru then 1 else 0)) :
+    sq = (if umOK hn hL u g r a then 1 else 0) := by
+  have hnum : (umDiff hn hL g r a).num = (A : ℤ) - B := by
+    rw [hA, hB]
+    exact umDiff_num_eq hn hL g r a
+  have hD' : (D : ℤ) = ((umDiff hn hL g r a).num).natAbs := by
+    rw [hnum, natAbs_sub_add, ← hD]
+  exact ubit_eq hn hL u g r a (um_lhs_eq hn hL u g r a hD' rfl) (um_rhs_eq hn hL u g r a hRu) hsq
+
+set_option maxHeartbeats 800000 in
+theorem umCode_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) (hn : 0 < n) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hfits : VumFits n L u r g)
+    (hS : regVal s rS = letterSum r a) (hC : regVal s rC = readCount g a)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hNL : regVal s rNL = n * L)
+    (hRHSu : regVal s rRHSu = 256 * (u + 3) * (900 * (n * L)) ^ 2)
+    (hOKV : regVal s rOKV ≤ 1) (hOKU : regVal s rOKU ≤ 1) (hT1 : regVal s rT1 ≤ 1) :
+    ∃ t, Runs umCode s t 41 ∧
+      regVal t rOKV = regVal s rOKV * regVal s rT1 ∧
+      regVal t rOKU = regVal s rOKU * (if umOK hn (by omega : 0 < L) u g r a then 1 else 0) ∧
+      (∀ rr, rr ≠ rOKV → rr ≠ rOKU → rr ≠ rT1 → rr ≠ rT2 → rr ≠ rP → rr ≠ rM
+        → rr ≠ rD → regVal t rr = regVal s rr) ∧ t.mem = s.mem := by
+  let A : ℕ := 900 * letterSum r a
+  let B : ℕ := 840 * n * readCount g a + 15 * n * L
+  have hW : 35 ≤ W n L := hfits.hW
+  have hw1 : 1 < 2 ^ (width n L) := hfits.hw1
+  have hw2 : 2 < 2 ^ (width n L) := two_lt_width hW
+  have h900 : 900 < 2 ^ (width n L) := const_lt_width hW (by norm_num)
+  have h840 : 840 < 2 ^ (width n L) := const_lt_width hW (by norm_num)
+  have h15 : 15 < 2 ^ (width n L) := const_lt_width hW (by norm_num)
+  have hovb : regVal s rOKV * regVal s rT1 < 2 ^ (width n L) := by
+    have h : regVal s rOKV * regVal s rT1 ≤ 1 := by
+      calc regVal s rOKV * regVal s rT1 ≤ 1 * 1 := Nat.mul_le_mul hOKV hT1
+        _ = 1 := by norm_num
+    exact lt_of_le_of_lt h hw1
+  have hAle : A ≤ Pw n L ^ 2 := by
+    dsimp only [A]
+    exact hfits.hAle a
+  have hBle : B ≤ Pw n L ^ 4 := by
+    dsimp only [B]
+    exact hfits.hBle a
+  obtain ⟨t1, hR1, hOKV1, hP1, hT2_1, hM1, hmem1, hfr1⟩ :=
+    umSeg1_runs s (letterSum r a) (readCount g a) (regVal s rOKV) (regVal s rT1)
+      hS hC hN hLr rfl rfl h900 h840 h15 hovb
+      (lt_of_le_of_lt hAle (hfits.hlt 2 (by norm_num))) (hfits.h840n) (hfits.h840c a)
+      (hfits.h15n) (hfits.h15nL) (hfits.hB a)
+  have hP1' : regVal t1 rP = A := hP1
+  have hT2' : regVal t1 rT2 = B := hT2_1
+  have hNL1 : regVal t1 rNL = n * L :=
+    (hfr1 rNL (by decide) (by decide) (by decide) (by decide) (by decide)).trans hNL
+  have hRHSu1 : regVal t1 rRHSu = 256 * (u + 3) * (900 * (n * L)) ^ 2 :=
+    (hfr1 rRHSu (by decide) (by decide) (by decide) (by decide) (by decide)).trans hRHSu
+  have hOKU1 : regVal t1 rOKU ≤ 1 :=
+    (hfr1 rOKU (by decide) (by decide) (by decide) (by decide) (by decide)).trans_le hOKU
+  have hdle : ((A - B) + (B - A)) ≤ Pw n L ^ 4 := by
+    have h1 : A ≤ Pw n L ^ 4 := le_pw_of_le (by norm_num) hAle
+    have h2 : B ≤ Pw n L ^ 4 := hBle
+    omega
+  obtain ⟨t2, umb, hR2, humb, hOKU2, hM2, hT2_2, hT1_2, hmem2, hfr2⟩ :=
+    umSeg2_runs t1 A B (n * L) (256 * (u + 3) * (900 * (n * L)) ^ 2) (regVal t1 rOKU)
+      hP1' hT2' hNL1 hRHSu1 rfl
+      (lt_of_le_of_lt hAle (hfits.hlt 2 (by norm_num))) (hfits.hB a)
+      (hfits.hdd4 _ hdle) (hfits.hd2nl _ hdle) hw1 hw2 hOKU1
+  have hOKUeq : regVal t1 rOKU = regVal s rOKU :=
+    hfr1 rOKU (by decide) (by decide) (by decide) (by decide) (by decide)
+  have hOKUval : regVal t2 rOKU =
+      regVal s rOKU * (if umOK hn (by omega : 0 < L) u g r a then 1 else 0) := by
+    rw [hOKU2, hOKUeq, humb.trans (umCastBridge hn (by omega) u g r a rfl rfl rfl rfl rfl)]
+  have hRuns : Runs umCode s t2 41 := Runs.seq hR1 hR2
+  refine ⟨t2, hRuns, ?_, hOKUval, ?_, hmem2.trans hmem1⟩
+  · rw [hfr2 rOKV (by decide) (by decide) (by decide) (by decide) (by decide), hOKV1]
+  · intro rr h1 h2 h3 h4 h5 h6 h7
+    exact (hfr2 rr h6 h7 h3 h4 h2).trans (hfr1 rr h1 h3 h5 h4 h6)
+
 end AssemblyP1.Noisy5BLGuardRAM2
