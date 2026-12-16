@@ -2864,6 +2864,30 @@ the range `25..40`, the exact `P_0` table, the range `25..72` with the
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-TRA-1--R-TRA-2 (applied on this review branch); the joint-block repair, the margin identity, the exact `P_0` trace and the certified range pass, and the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-16, O5 far packet; unaudited).**
+[x10-o5-far-506.md](x10-o5-far-506.md) (exact verifier
+`verify_506_x10_o5_far.py`) identifies the exact blocker of the trace
+packet's stop at `k = 76` and pushes the certified range of the
+periodic-defect family `S_k` to `k = 132`. At `k = 76` the old uniform
+bound `Bmax_ub = 0.151073791...` at the exempt counter `r = 0`
+(`|r| < 16`, rigidity) decomposes into near `0.006273414...`, far
+class-0 `0.139827049...` (92.6%), far class-8 `0.003735487...` and the
+remaining far classes: the far class-0 `P_d` bound terms at the `r = 0`
+grouping are the blocker, not the exact `P_0` trace. Grouping `B_r` by
+counter letter type (Lemma 3.1 there: `C`-counters exclude class 0;
+`A`-counters take one residue class plus the defect origin) gives
+`Bworst16(76) = 0.007145644...`; with `P_0(k)` exact to `k = 146`
+(CRT, 614 primes) the margin `Psi*(k) = P_0(k) - Bworst16(k) - 1/10`
+certifies slice `(P-sound)` on `S_k` with `C_0 <= 6 x 10^8` for every
+`25 <= k <= 126` and every `u >= 3`, at `k = 127..132` exactly for
+`u >= 5/6/9/14/27/92`, and stops at `133` (`A = 2L Psi*^2 < ln 2` at
+`133..140` while `Psi* > 0`; `Psi* < 0` at `141..146` evaluated). The
+majority route provably cannot reach `K0 = 414` at any `u` (imported
+located-mass obstruction `P < 1/10` for `k >= 414`, value rechecked
+exactly); for `133 <= k <= 413` the true margin is unknown and the gate
+route is unproved on the family. The universal vote bound on `RES'`
+stays **OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
