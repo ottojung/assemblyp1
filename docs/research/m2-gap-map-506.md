@@ -2473,6 +2473,25 @@ near `L = 4096` and declining toward `~700`, consistent with
 Neither step is proved or refuted; Corollary 6.2 stays conditional;
 no decoder is constructed. **O4 stays OPEN.**
 
+**Independent audit (2026-12-16, O4 information-budget audit).**
+The note [x10-o4-info-506.md](x10-o4-info-506.md) (exact verifier
+`verify_506_x10_o4_info.py`, `268` exact checks) is independently
+audited in [x10-o4-info-506-review.md](x10-o4-info-506-review.md) §0
+(exact verifier `verify_506_x10_o4_info_audit.py`, `8072` checks,
+written from the definitions and sharing no code with the author's):
+**PASS with repairs** R-AUD1-R-AUD3 (applied on this review branch;
+the repaired note is not re-audited). Lemma I1 is proved and exactly
+confirmed (including exhaustive per-read counting); the off-diagonal
+mean equality is exact with the second-order mechanism derived; all
+exact numbers reproduce (max ratio `0.00223`, diagonal `L*KL`
+`2.82 -> 18.83`); the float table spot-checks match with
+evidence-only labelling intact. Section 5 was committed truncated
+mid-sentence and is repaired by narrowing (R-AUD1, R-AUD3); the
+reverse-orientation wording is narrowed (R-AUD2). Both steps stay
+conjectures, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-AUD1-R-AUD3 (applied on this review branch); the repaired note is not re-audited.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
