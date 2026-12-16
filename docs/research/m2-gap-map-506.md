@@ -2203,6 +2203,29 @@ enrichment computation is labelled heuristic). This is a method
 obstruction for DS+ only, not a general lower bound, and no decoder
 outside DS/WIDE2 is constructed. **O4 stays OPEN.**
 
+**Independent audit (2026-12-16, O4 position-list audit).**
+[x10-o4-lagpl-506-review.md](x10-o4-lagpl-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_lagpl_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-lagpl-506.md](x10-o4-lagpl-506.md): **PASS with repairs
+L-A1-L-A3** (applied on the review branch; the repaired note is not
+re-audited). The decomposition (P1)-(P7) of what `GROW-IMP` uses
+about kind DS matches the audited proof (including R-A1-R-A8);
+Theorem GROW-IMP-PL, its constants `K_PL = 6250000000/7` and
+`37500000000/49`, and the instantiation
+`u = max(3600, ceil(6 ln L))` are confirmed; the
+`15000 L(u+ln L)` gate and the imports are at their audited scopes.
+Repairs: the DS+ clause-2 cost floor now also admits the full double
+loop (so DS and `PAIRW2` are really contained); the min-side display
+used `Var(X-Z) <= Var X + Var Z`, which fails (exact covariance
+`-3203701/1125000` at `L=20000`, `d=5000`, `H_1`), and now uses
+`Var(X-Z) <= 2(Var X + Var Z)` with the sufficient inequality
+`9L^2 >= 40000 L + 40000`, the conclusion `L/200` unchanged; the
+fixed-`u` display is completed for `u < 6 ln L` from the uniform
+bound. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** L-A1-L-A3 (applied on this review branch); every packet item passes after the repairs.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
