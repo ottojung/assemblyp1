@@ -258,6 +258,34 @@ def block_D():
                         found = (m, L, d, u)
     check(found is not None, "D: a prefix instance with K >= 1 is spectrum-bad")
 
+    # (3) the high lags s = G+1..L-1 alone force z = P, for m <= 12.
+    instances = 0
+    with_sol = 0
+    for m in range(3, 13):
+        for L in range((5 * m) // 6 + 1, m + 1):
+            for d in range(1, m):
+                G = m - d
+                if G >= L:
+                    continue
+                K = d - (m - L) - 1
+                if K < 1:
+                    continue
+                for u in itertools.product((0, 1), repeat=d):
+                    if u != min(u[i:] + u[:i] for i in range(d)):
+                        continue
+                    w, P, v, r = arc_data(m, d, u)
+                    T = w + w
+                    t11 = [n11(T, s) for s in range(L)]
+                    high = range(G + 1, L)
+                    sols = {z for z in anagrams(P)
+                            if all(n11(w + v + z, s) == t11[s] for s in high)}
+                    check(sols <= {P}, "D: high lags allow z != P m=%d L=%d d=%d" % (m, L, d))
+                    if sols:
+                        with_sol += 1
+                    instances += 1
+    check(instances == 2102, "D: high-lag range covers 2102 instances")
+    check(with_sol == 307, "D: 307 instances have a high-lag solution")
+
 
 # ---------------------------------------------------------------------------
 # Block E: c = 3 setup identities

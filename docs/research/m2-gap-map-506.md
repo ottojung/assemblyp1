@@ -1447,7 +1447,7 @@ checks) and full (81 checks). **O3 stays OPEN; nothing is upgraded.**
 **Progress, reduction and a refuted strengthening (2026-12-16, O3-c2
 packet).** The note [x10-o3-c2-506.md](x10-o3-c2-506.md) §0 (branch
 `research/506-s50-o3c2-20261216`; exact verifier
-[verify_506_x10_o3_c2.py](verify_506_x10_o3_c2.py), 6226 checks, unaudited)
+[verify_506_x10_o3_c2.py](verify_506_x10_o3_c2.py), 8330 checks, unaudited)
 attacks the remaining `c = 2` steps. New exact results: the whole two-arc
 problem is the comparison `S = X A` versus `T = X X` with `A` an anagram of
 `X` (Lemma C2-FORM), and the lag conditions are the exact quadratic defect
@@ -1465,8 +1465,10 @@ all are rotations of `P`, and `P`'s circular spectrum is not sufficient
 (at `m = 13`, `L = 11`, `d = 2`, `u = 01`, ten of eleven spectrum-mates are
 bad). For `G < L` the high-lag step stays **OPEN** (the prefix window
 identity is not automatic; exact `K >= 1` instance `m = 4`, `L = 4`,
-`d = 3`, `u = 001`). The `c = 3` classification is only set up (period
-relations and balance proved). **No leaf changes status; O3 stays OPEN.**
+`d = 3`, `u = 001`), although the high lags alone already force `z = P` in
+all 2102 instances with `m <= 12` (finite evidence for Conjecture C2-PREF).
+The `c = 3` classification is only set up (period relations and balance
+proved). **No leaf changes status; O3 stays OPEN.**
 
 **Closes M2 if proved?** One of the four; see O1.
 
