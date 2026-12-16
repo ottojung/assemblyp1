@@ -13,7 +13,10 @@ Checks:
       for every u (2 L Phi^2 < ln 2), Phi positive exactly for k <= 48;
   [C] the wrong-shift bound from the joint law: P_d <= f(-d) - J(0,-d), the far
       factorisation, the disjoint-chain product, and the exact B_r upper
-      values for the family (which do not extend its range);
+      values for the family (which do not extend its range).  Repaired
+      2026-12-16: near joints are computed cyclically (signed offsets), the
+      reflection symmetry J(0,s) = J(0,L-s) is checked exactly, and the union
+      condition is imposed at Psi, not Phi (certified range 25..40);
   [D] the located-mass obstruction: P = P[N=1] <= (1-f_0)^m + m f_0
       (1-f_0)^(m-1) from m independent far origins, hence P < 1/10 for
       k >= K0 and no majority certificate there;
@@ -80,15 +83,29 @@ def hit_prob(S, sigma):
 
 
 def joint_hit_prob(S, sigmas):
-    """Exact P[hit at every sigma in sigmas]; one full cycle scanned."""
+    """Exact P[hit at every sigma in sigmas] (repaired 2026-12-16).
+
+    Each sigma is mapped to a signed representative relative to sigmas[0]
+    (cyclic offset in (-L/2, L/2]), and the run DP is run over the finite
+    integer interval [min-15, max+15] covering every relevant window, with
+    truth letters Z[v % L].  The previous version scanned lo..lo+L-1 with
+    flags s <= v <= s+15 and lost every window wrapping past the scan end
+    (e.g. sigma = L-1 needed positions up to L+14); the reflection check
+    J(0, s) == J(0, L-s) in block [C] detects that loss."""
     Z, c, p = Ztruth(S)
     L = len(Z)
-    lo = min(sigmas) - 15
+    base = sigmas[0]
+    reps = []
+    for s in sigmas:
+        delta = ((s - base + L // 2) % L) - L // 2
+        reps.append(base + delta)
+    lo = min(reps) - 15
+    hi = max(reps) + 15
     m = len(sigmas)
     st = {((0,) * m, (0,) * m): Fr(1)}
-    for v in range(lo, lo + L):
+    for v in range(lo, hi + 1):
         t = Z[v % L]
-        needs = [Z[(v - s) % L] for s in sigmas]
+        needs = [Z[(v - s) % L] for s in reps]
         new = {}
         for (runs, flags), pr in st.items():
             for obs in "ACGT":
@@ -97,7 +114,7 @@ def joint_hit_prob(S, sigmas):
                     continue
                 nr = list(runs)
                 nf = list(flags)
-                for i, s in enumerate(sigmas):
+                for i, s in enumerate(reps):
                     if obs == needs[i]:
                         nr[i] = min(16, runs[i] + 1)
                         if nr[i] == 16 and s <= v <= s + 15:
@@ -275,20 +292,47 @@ for kk in (46, 47, 48):
 
 # ------------------------------- [C] wrong-shift bound from the joint law
 print("== [C] wrong-shift bound")
-near_dep = list(range(1, 31)) + list(range(L - 30, L))
-J_near = {s: joint_hit_prob(S, (0, s)) for s in near_dep}
-for s in near_dep:
-    check(J_near[s] <= f_at(s), "[C] joint <= marginal at s=%d" % s)
+near_signed = list(range(-30, 0)) + list(range(1, 31))
+J_signed = {t: joint_hit_prob(S, (0, t % L)) for t in near_signed}
+f_signed = {t: hit_prob(S, t % L) for t in near_signed}
+for t in near_signed:
+    check(J_signed[t] <= f_signed[t], "[C] joint <= marginal at signed t=%d" % t)
+for s in range(1, 31):
+    check(J_signed[s] == J_signed[-s],
+          "[C] reflection J(0,%d) = J(0,L-%d) exactly" % (s, s))
+    check(f_signed[s] == f_signed[-s],
+          "[C] reflection f(%d) = f(L-%d) exactly" % (s, s))
+# near values are k-independent by locality (windows lie within +-45 of the
+# defect); spot-checked at k=26, including wrapped (negative) offsets
+S26 = truth_per(26)
+for t in (1, 8, 16, 30, -1, -8, -16, -30):
+    check(joint_hit_prob(S26, (0, t % len(S26))) == J_signed[t],
+          "[C] near joint k-independent at signed t=%d" % t)
+    check(hit_prob(S26, t % len(S26)) == f_signed[t],
+          "[C] near f k-independent at signed t=%d" % t)
+# far class values are k-independent by 16-periodicity away from the defect
+for kk in (26, 40):
+    Skk = truth_per(kk)
+    for d in (48, 100, 16 * kk - 48):
+        check(hit_prob(Skk, d) == fe[d % 16],
+              "[C] far f class value at k=%d d=%d" % (kk, d))
 # far factorisation at sample points (disjoint windows)
 for s in [40, 100]:
     check(joint_hit_prob(S, (0, s)) == ploc * hit_prob(S, s),
           "[C] far independence at s=%d" % s)
 
-Sn = sum(f_at(s) for s in near_dep)
-sum0n = sum(J_near.values())
+Sn = sum(f_signed.values())
+sum0n = sum(J_signed.values())
+Cconst = sum0n - ploc * Sn
 Sigma0_25 = ploc * (S25 - Sn) + sum0n
 P_lower_25 = ploc - Sigma0_25
 check(P_lower_25 > Fr(1, 2), "[C] P_lower(25) > 1/2")
+check(Fr(357136, 10 ** 9) < Cconst < Fr(357137, 10 ** 9),
+      "[C] C = sum0n - p_loc Sn = 0.000357136...")
+check(Fr(2593923, 10 ** 7) < Sigma0_25 < Fr(2593924, 10 ** 7),
+      "[C] Sigma0(25) = 0.259392...")
+check(Fr(5108293, 10 ** 7) < P_lower_25 < Fr(5108294, 10 ** 7),
+      "[C] P_lower(25) = 0.510829...")
 
 
 def Sigma0_of_k(kk):
@@ -314,22 +358,32 @@ def chain_len(d, Lk):
 f0 = fe[0]
 
 
+_BOUND_CACHE = {}
+
+
+def bound_profile(kk):
+    """bound[d] = Lemma 3.1/3.2 upper bound on P_d at length 16k (repaired:
+    signed near offsets, so wrapped shifts use J(0,-t), not J_near[d % 400]
+    of the k=25 scan; far shifts use the class value fe[d % 16])."""
+    if kk in _BOUND_CACHE:
+        return _BOUND_CACHE[kk]
+    Lk = 16 * kk
+    bound = [Fr(0)] * Lk
+    for d in range(1, Lk):
+        if min(d, Lk - d) >= 31:
+            bound[d] = fe[d % 16] * (1 - ploc) * (1 - f0) ** chain_len(d, Lk)
+        else:
+            t = d if d <= 30 else d - Lk
+            bound[d] = min(f_signed[t] - J_signed[t], Fr(1, 60))
+    _BOUND_CACHE[kk] = bound
+    return bound
+
+
 def B_ub(r, kk, Skk):
     """Upper bound on B_r = sum_{d in bad(r)} P_d: Lemma 3.1 for the 60
     dependent shifts, Lemma 3.2 on the disjoint chain for the others."""
-    Lk = len(Skk)
-    tot = Fr(0)
-    for d in bad_of(Skk, r):
-        fd = f_at(d)
-        if min(d, Lk - d) >= 31:
-            m = chain_len(d, Lk)
-            tot += fd * (1 - ploc) * (1 - f0) ** m
-        else:
-            j = J_near.get(d % L)
-            if j is None:
-                j = Fr(0)
-            tot += min(fd - j, Fr(1, 60))
-    return tot
+    bound = bound_profile(kk)
+    return sum(bound[d] for d in bad_of(Skk, r))
 
 
 def bad_of(Skk, r):
@@ -339,30 +393,60 @@ def bad_of(Skk, r):
 
 
 Bmax25 = max(B_ub(r, 25, S) for r in range(L))
+check(Bmax25 == sum(bound_profile(25)[1:]),
+      "[C] Bmax(25) attained at r=0 (unique G: bad(0) = all d != 0)")
+check(Fr(68331, 10 ** 6) < Bmax25 < Fr(68332, 10 ** 6),
+      "[C] Bmax(25) = 0.068331...")
 Phi25 = Phi(25)
 Psi25 = P_lower_25 - 2 * Bmax25 - Fr(1, 10)
 print("   Bmax(25) =", float(Bmax25), " Phi(25) =", float(Phi25),
       " Psi(25) =", float(Psi25))
 check(Psi25 < Phi25, "[C] the joint-law bound is weaker than Phi at k=25")
+check(Fr(27416, 100000) < Psi25 < Fr(27417, 100000),
+      "[C] Psi(25) = 0.27416...")
 
-# scan: the joint-law certificate Psi(k) > 0 with the union condition
+
+def union_ok_psi(kk, u, psi):
+    """Union condition imposed at Psi (repaired: the previous scan imposed
+    it at Phi via union_ok, extending the range spuriously to 42)."""
+    if psi <= 0:
+        return False
+    Lk = 16 * kk
+    lhs = 2 * Lk * (u + 2) * psi * psi
+    return lhs >= ln_bounds(Lk)[1] + (u + 3) * LN2[1]
+
+
+# scan: the joint-law certificate Psi(k) > 0 with the union condition at Psi.
+# Bmax(kk) = B_ub(0) = sum of bound_profile(kk)[1:], since bad(0) is every
+# d != 0 (the G at p is unique) and every bad(r) is a subset of {d != 0};
+# the brute-force maximum over r is checked at kk = 25 above and kk = 26.
+check(max(B_ub(r, 26, truth_per(26)) for r in range(16 * 26))
+      == sum(bound_profile(26)[1:]),
+      "[C] Bmax(26) attained at r=0")
 Psi_of_k = {}
 KmaxC = 24
 for kk in range(25, 60):
-    Skk = truth_per(kk)
-    Psi = ploc - Sigma0_of_k(kk) - 2 * max(B_ub(r, kk, Skk) for r in range(16 * kk)) - Fr(1, 10)
+    Psi = ploc - Sigma0_of_k(kk) - 2 * sum(bound_profile(kk)[1:]) - Fr(1, 10)
     Psi_of_k[kk] = Psi
-    if Psi > 0 and union_ok(kk, 3) and kk == KmaxC + 1:
+    if Psi > 0 and union_ok_psi(kk, 3, Psi) and kk == KmaxC + 1:
         KmaxC = kk
-print("   joint-law certificate range: k <=", KmaxC,
+print("   joint-law certificate range (union at Psi): k <=", KmaxC,
       " Psi(K) =", float(Psi_of_k[KmaxC]),
       " Psi(K+1) =", float(Psi_of_k[KmaxC + 1]),
       " Psi(46) =", float(Psi_of_k[46]))
-check(KmaxC >= 25, "[C] the joint-law bound certifies at least S_25")
-check(KmaxC < 47, "[C] the joint-law bound does NOT extend the family range")
+check(KmaxC == 40,
+      "[C] repaired joint-law certificate covers exactly 25..40 for every u >= 3")
+check(Psi_of_k[40] > 0 and union_ok_psi(40, 3, Psi_of_k[40]),
+      "[C] union condition at Psi holds at k=40, u=3")
+check(Psi_of_k[41] > 0 and not union_ok_psi(41, 3, Psi_of_k[41]),
+      "[C] Psi(41) > 0 but the union condition at Psi fails at u=3")
+check(Fr(4916, 100000) < Psi_of_k[40] < Fr(4917, 100000),
+      "[C] Psi(40) = 0.04916...")
+check(Fr(3334, 100000) < Psi_of_k[41] < Fr(3335, 100000),
+      "[C] Psi(41) = 0.03334...")
+check(Psi_of_k[43] > 0 and Psi_of_k[44] < 0,
+      "[C] Psi > 0 exactly through k=43")
 check(Psi_of_k[46] < 0, "[C] Psi(46) < 0: located mass is the bottleneck")
-check(Psi_of_k[KmaxC] > 0 and Psi_of_k[KmaxC + 1] <= 0,
-      "[C] K is the exact boundary of the joint-law certificate")
 
 # ------------------------------- [D] located-mass obstruction
 print("== [D] located-mass obstruction")
