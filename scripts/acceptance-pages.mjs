@@ -4,7 +4,7 @@
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
 //   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE] [--expected-site-checksums-file FILE]
-//   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/ [--preview-deck FILE]
+//   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/ [--preview-deck FILE | --preview-audience-only]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
@@ -40,8 +40,12 @@ function argValue(flag) {
 const distDir = resolve(argValue('--dist') ?? join(here, '..', 'slides', 'dist'))
 const liveUrl = argValue('--url')?.replace(/\/+$/, '')
 const previewUrl = argValue('--preview-url')?.replace(/\/+$/, '')
-if (args.includes('--preview-url') && (!previewUrl || liveUrl || args.includes('--paper-only'))) {
+if (args.includes('--preview-url') && (!previewUrl || previewUrl.startsWith('--') || liveUrl || args.includes('--paper-only'))) {
   throw new Error('--preview-url requires a Slidev development URL and runs on its own')
+}
+const previewAudienceOnly = args.includes('--preview-audience-only')
+if (previewAudienceOnly && (!previewUrl || args.includes('--preview-deck'))) {
+  throw new Error('--preview-audience-only requires --preview-url and cannot be combined with --preview-deck')
 }
 const previewDeck = argValue('--preview-deck')
 if (args.includes('--preview-deck') && (!previewUrl || !previewDeck || previewDeck.startsWith('--'))) {
@@ -221,11 +225,18 @@ function staticChecks() {
 }
 
 // ---------------------------------------------------------------- chromedriver
+const pageLoadTimeoutMs = 30_000
+// Let WebDriver report the page-load error before the HTTP request expires.
+const driverCommandTimeoutMs = pageLoadTimeoutMs + 5_000
+const driverCleanupTimeoutMs = 5_000
+const driverExitGraceMs = 2_000
+
 async function withChromedriver(fn) {
   // Port 0 lets ChromeDriver bind a free port without a probe-and-bind race.
   const child = spawn('chromedriver', ['--port=0'], {
     stdio: ['ignore', 'pipe', 'inherit'],
   })
+  const exited = new Promise(resolveExit => child.once('exit', resolveExit))
   const lines = createInterface({ input: child.stdout })
   let startupTimer
   try {
@@ -243,7 +254,15 @@ async function withChromedriver(fn) {
     await fn(`http://127.0.0.1:${port}`)
   } finally {
     lines.close()
-    child.kill('SIGTERM')
+    child.stdout.destroy()
+    if (child.kill('SIGTERM')) {
+      const forceExit = setTimeout(() => child.kill('SIGKILL'), driverExitGraceMs)
+      try {
+        await exited
+      } finally {
+        clearTimeout(forceExit)
+      }
+    }
   }
 }
 
@@ -253,20 +272,36 @@ async function browserChecks(base, driverUrl) {
 
   let sid = null
   const call = async (method, path, body) => {
-    const res = await fetch(`${driverUrl}${path}`, {
-      method,
-      headers: { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-    const text = await res.text()
+    const timeoutMs = method === 'DELETE' ? driverCleanupTimeoutMs : driverCommandTimeoutMs
+    const signal = AbortSignal.timeout(timeoutMs)
+    let response
+    let text
+    try {
+      response = await fetch(`${driverUrl}${path}`, {
+        method,
+        headers: { 'content-type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      })
+      text = await response.text()
+    } catch (error) {
+      if (!signal.aborted) throw error
+      throw new Error(`${method} ${path}: ChromeDriver did not respond within ${timeoutMs / 1000} seconds`, { cause: error })
+    }
     let json
     try {
       json = JSON.parse(text)
     } catch {
-      json = { raw: text }
+      json = null
     }
-    if (json.value && json.value.error) {
+    if (json?.value?.error) {
       throw new Error(`${method} ${path}: ${json.value.error} ${(json.value.message ?? '').slice(0, 160)}`)
+    }
+    if (!response.ok) {
+      throw new Error(`${method} ${path}: ChromeDriver returned HTTP ${response.status}`)
+    }
+    if (!json || !Object.hasOwn(json, 'value')) {
+      throw new Error(`${method} ${path}: ChromeDriver returned an invalid WebDriver response`)
     }
     return json.value
   }
@@ -281,11 +316,15 @@ async function browserChecks(base, driverUrl) {
     const { sessionId } = await call('POST', '/session', {
       capabilities: {
         alwaysMatch: {
-          'goog:loggingPrefs': { browser: 'SEVERE' },
+          'goog:loggingPrefs': {
+            browser: 'SEVERE',
+            ...(previewUrl ? { performance: 'ALL' } : {}),
+          },
           'goog:chromeOptions': {
             binary: process.env.CHROME_BIN ?? execSync('which chromium').toString().trim(),
             args: ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900'],
           },
+          timeouts: { pageLoad: pageLoadTimeoutMs },
         },
       },
     })
@@ -294,7 +333,11 @@ async function browserChecks(base, driverUrl) {
   }
 
   async function goto(url, waitMs = 2200) {
-    await call('POST', `/session/${sid}/url`, { url })
+    try {
+      await call('POST', `/session/${sid}/url`, { url })
+    } catch (error) {
+      throw new Error(`Could not load ${new URL(url).pathname}: ${error.message}`, { cause: error })
+    }
     await sleep(waitMs)
   }
 
@@ -320,22 +363,31 @@ async function browserChecks(base, driverUrl) {
     return messages.filter(({ source }) => source === 'javascript').map(({ message }) => message)
   }
 
-  function readPresenterNote(slide, notes) {
+  function presenterNoteProblem(slide, notes) {
     return sh(String.raw`
-      const note = document.querySelector('.slidev-note')
-      if (!note?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return null
-      const content = note.innerText.trim()
-      if (!content || /^No notes\b/.test(content)) return null
-
       const [slide, total, expected] = arguments
-      if (location.hash.split('?')[0] !== '#/presenter/' + slide) return false
+      if (location.hash.split('?')[0] !== '#/presenter/' + slide) {
+        return 'presenter is on a different slide'
+      }
+      const note = document.querySelector('.slidev-note')
+      if (!note?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+        return 'speaker note is not visible'
+      }
+      const content = note.innerText.trim()
+      if (!content || /^No notes\b/.test(content)) return 'speaker note is empty'
+
       // Slidev omits the counter on the cover.
       const counter = document.querySelector('[aria-label="Slide number"]')
       const match = counter?.textContent.trim().match(/^(\d+)\s*\/\s*(\d+)$/)
-      if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) return false
+      if (slide > 1 && (!match || Number(match[1]) !== slide || Number(match[2]) !== total)) {
+        return 'slide counter differs from the selected deck'
+      }
       const normalize = text => text.replace(/\s+/g, ' ').trim()
       const expectedNote = new DOMParser().parseFromString(expected, 'text/html')
-      return normalize(content) === normalize(expectedNote.body.textContent)
+      if (normalize(content) !== normalize(expectedNote.body.textContent)) {
+        return 'speaker note differs from the selected deck'
+      }
+      return null
     `, [slide, notes.length, notes[slide - 1]])
   }
 
@@ -349,8 +401,8 @@ async function browserChecks(base, driverUrl) {
     return null
   }
 
-  function waitForPresenterNote(slide, notes) {
-    return waitFor(() => readPresenterNote(slide, notes), 5000)
+  function waitForPresenterNote(slide, notes, timeoutMs = 5000) {
+    return waitFor(async () => (await presenterNoteProblem(slide, notes)) === null, timeoutMs)
   }
 
   async function checkPresenterTraversal(notes, from, to, shortcut, step) {
@@ -364,35 +416,93 @@ async function browserChecks(base, driverUrl) {
   }
 
   async function checkPreview() {
-    const basePath = new URL(base).pathname
+    const pageUrl = new URL(base)
+    const basePath = pageUrl.pathname
     if (basePath === '/') throw new Error('Slidev preview must run under a non-root base path')
-    const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
-    const notes = loadBiologistsNotes(previewDeck)
-
-    const presenter = await call('GET', `/session/${sid}/window`)
-    const { handle: viewer } = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
     const switchTo = (handle) => call('POST', `/session/${sid}/window`, { handle })
+    let presenter
+    let viewer
+    let notes
+    if (!previewAudienceOnly) {
+      const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
+      notes = loadBiologistsNotes(previewDeck)
+      presenter = await call('GET', `/session/${sid}/window`)
+      const tab = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
+      viewer = tab.handle
+      await switchTo(viewer)
+    }
     const currentSlide = (slide) => sh(`return window.__slidev__?.nav.currentSlideNo === ${slide}`)
-    const failureDetail = async () => JSON.stringify({
+    const failureDetail = async (slide) => JSON.stringify({
+      ...(slide === undefined ? {} : {
+        deck: resolve(previewDeck ?? join(here, '..', 'slides', 'biologists.md')),
+        note: await presenterNoteProblem(slide, notes) ?? 'speaker note matched on retry',
+      }),
       failedResources: (await failedResources()).slice(0, 5),
       javascriptErrors: (await javascriptErrors()).slice(0, 5),
     })
 
-    await switchTo(viewer)
+    // Make the audience receive-only before Slidev initializes on loopback.
+    await call('POST', `/session/${sid}/goog/cdp/execute`, {
+      cmd: 'Page.addScriptToEvaluateOnNewDocument',
+      params: {
+        source: `localStorage.setItem('slidev-sync-directions', '{"viewerSend":false}')`,
+      },
+    })
     await goto(`${base}/#/1`, 0)
-    // On loopback URLs Slidev also lets the audience send navigation updates.
-    // Give the audience its gateway role so it cannot echo a stale slide back
-    // to the presenter between the forward and backward steps.
-    await sh(`localStorage.setItem('slidev-sync-directions', JSON.stringify({ viewerSend: false }))`)
-    await call('POST', `/session/${sid}/refresh`, {})
-    const viewerReady = await waitFor(() => currentSlide(1), 30000)
-    check('preview: audience tab starts on slide one', Boolean(viewerReady), viewerReady ? '' : await failureDetail())
+    const viewerReady = await waitFor(() => previewAudienceOnly
+      ? sh('return window.__slidev__?.nav.currentSlideNo > 0')
+      : currentSlide(1), 30000)
+    const viewerCheck = previewAudienceOnly ? 'audience renders a slide' : 'audience tab starts on slide one'
+    check(`preview: ${viewerCheck}`, Boolean(viewerReady), viewerReady ? '' : await failureDetail())
     if (!viewerReady) return
+
+    // Vite can fall back to its direct upstream socket. A successful slide
+    // change alone cannot validate the gateway. The Vite greeting also
+    // confirms that frames reach the audience after the upgrade.
+    const socketScheme = pageUrl.protocol === 'https:' ? 'wss:' : 'ws:'
+    const expectedSocket = socketScheme + '//' + pageUrl.host + basePath + '/'
+    const sockets = new Map()
+    const upgraded = await waitFor(async () => {
+      const entries = await call('POST', `/session/${sid}/se/log`, { type: 'performance' })
+      for (const entry of entries) {
+        const { method, params } = JSON.parse(entry.message).message
+        if (method === 'Network.webSocketCreated') {
+          const url = new URL(params.url)
+          // Vite puts its socket token in the query string. Keep only routing information.
+          sockets.set(params.requestId, { location: url.origin + url.pathname })
+        } else if (method === 'Network.webSocketHandshakeResponseReceived') {
+          const socket = sockets.get(params.requestId)
+          if (socket) {
+            socket.status = params.response.status
+            socket.protocol = Object.entries(params.response.headers)
+              .find(([name]) => name.toLowerCase() === 'sec-websocket-protocol')?.[1]
+          }
+        } else if (method === 'Network.webSocketFrameReceived') {
+          const socket = sockets.get(params.requestId)
+          if (socket?.location === expectedSocket && params.response.opcode === 1) {
+            try {
+              if (JSON.parse(params.response.payloadData)?.type === 'connected') socket.connected = true
+            } catch {
+              // Only Vite's JSON greeting establishes HMR readiness.
+            }
+          }
+        } else if (method === 'Network.webSocketClosed') {
+          const socket = sockets.get(params.requestId)
+          if (socket) socket.closed = true
+        }
+      }
+      return [...sockets.values()].some(socket =>
+        socket.location === expectedSocket && socket.status === 101
+        && socket.protocol === 'vite-hmr' && socket.connected && !socket.closed)
+    }, 5000)
+    check('preview: audience receives the Vite HMR greeting through the preview base', Boolean(upgraded),
+      upgraded ? '' : JSON.stringify({ expected: expectedSocket, observed: [...sockets.values()] }))
+    if (previewAudienceOnly) return
 
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)
-    const firstNote = await waitFor(() => readPresenterNote(1, notes), 30000)
-    check('preview: first presenter note matches the deck source', Boolean(firstNote), firstNote ? '' : await failureDetail())
+    const firstNote = await waitForPresenterNote(1, notes, 30000)
+    check('preview: first presenter note matches the deck source', Boolean(firstNote), firstNote ? '' : await failureDetail(1))
     if (!firstNote) return
 
     const navRequests = () => sh(String.raw`
@@ -411,7 +521,7 @@ async function browserChecks(base, driverUrl) {
       await key(shortcut)
       const note = await waitForPresenterNote(slide, notes)
       check(`preview: ${direction} navigation shows the source note for slide ${slide}`,
-        Boolean(note), note ? '' : await failureDetail())
+        Boolean(note), note ? '' : await failureDetail(slide))
       if (!note) return
 
       const sync = await waitFor(async () => {

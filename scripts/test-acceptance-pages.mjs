@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -238,4 +238,68 @@ test('rejects dot segments in asset paths before making a request', async (t) =>
     assert.match(error.stderr, /invalid or duplicate Pages checksum entry/)
     return true
   })
+})
+
+
+async function runWithFakeDriver(t, sessionStatus) {
+  const bin = await mkdtemp(join(tmpdir(), 'assemblyp1-driver-fixture-'))
+  t.after(() => rm(bin, { recursive: true, force: true }))
+  const pidFile = join(bin, 'pid')
+  const preview = 'http://127.0.0.1:3030/dev/assembly/'
+  const socket = 'ws://127.0.0.1:3030/dev/assembly/'
+  const events = [
+    { method: 'Network.webSocketCreated', params: { requestId: '1', url: socket } },
+    { method: 'Network.webSocketHandshakeResponseReceived', params: {
+      requestId: '1', response: { status: 101, headers: { 'Sec-WebSocket-Protocol': 'vite-hmr' } },
+    } },
+    { method: 'Network.webSocketFrameReceived', params: {
+      requestId: '1', response: { opcode: 1, payloadData: '{"type":"connected"}' },
+    } },
+  ].map(message => ({ message: JSON.stringify({ message }) }))
+
+  await writeFile(join(bin, 'chromedriver'), '#!' + process.execPath + '\n' + `
+    const { writeFileSync } = require('node:fs')
+    const { createServer } = require('node:http')
+    writeFileSync(${JSON.stringify(pidFile)}, String(process.pid))
+    process.on('SIGTERM', () => {})
+    setTimeout(() => process.exit(), 12000).unref()
+    const responses = {
+      'POST /session': { sessionId: 'fixture' },
+      'POST /session/fixture/execute/sync': true,
+      'POST /session/fixture/se/log': ${JSON.stringify(events)},
+    }
+    const server = createServer((req, res) => {
+      if (req.url === '/session' && ${sessionStatus} !== 200) {
+        res.writeHead(${sessionStatus}, { 'Content-Type': 'text/html' }).end('Unavailable')
+        return
+      }
+      const value = responses[req.method + ' ' + req.url] ?? null
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ value }))
+    })
+    server.listen(0, '127.0.0.1', () => {
+      console.log('ChromeDriver was started successfully on port ' + server.address().port + '.')
+    })
+  `, { mode: 0o700 })
+  const result = await run(process.execPath,
+    [acceptance, '--preview-url', preview, '--preview-audience-only'], {
+      env: { ...process.env, CHROME_BIN: '/dev/null', PATH: bin + ':' + process.env.PATH },
+      timeout: 7000,
+      killSignal: 'SIGKILL',
+    }).catch(error => error)
+  const pid = Number(await readFile(pidFile, 'utf8'))
+  assert.throws(() => process.kill(pid, 0), { code: 'ESRCH' },
+    'the checker exited without reaping its ChromeDriver')
+  return result
+}
+
+test('finishes a successful browser check when ChromeDriver ignores SIGTERM', async (t) => {
+  const result = await runWithFakeDriver(t, 200)
+  assert.equal(result.code, undefined, result.stderr)
+  assert.match(result.stdout, /== summary: 2 passed, 0 failed ==/)
+})
+
+test('reports a non-JSON ChromeDriver gateway error and reaps the driver', async (t) => {
+  const result = await runWithFakeDriver(t, 503)
+  assert.equal(result.code, 1, result.stderr)
+  assert.match(result.stderr, /POST \/session: ChromeDriver returned HTTP 503/)
 })
