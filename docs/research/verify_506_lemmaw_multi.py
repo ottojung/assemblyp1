@@ -125,9 +125,9 @@ def joint_second(x, w, wp, L):
                 else:
                     fac = {(0, 0): Fr(1, 60), (1, 1): Fr(59, 60)}
             elif vi == wi:
-                fac = {(0, 1): Fr(19, 20), (1, 0): Fr(1, 60), (1, 1): Fr(1, 15)}
+                fac = {(0, 1): Fr(19, 20), (1, 0): Fr(1, 60), (1, 1): Fr(1, 30)}
             elif vi == wpi:
-                fac = {(0, 1): Fr(1, 60), (1, 0): Fr(19, 20), (1, 1): Fr(1, 15)}
+                fac = {(0, 1): Fr(1, 60), (1, 0): Fr(19, 20), (1, 1): Fr(1, 30)}
             else:
                 fac = {(0, 1): Fr(1, 60), (1, 0): Fr(1, 60), (1, 1): Fr(29, 30)}
             poly = poly_mul_factor(poly, fac, L)
@@ -301,16 +301,17 @@ def block_B():
         tr2 = sum(M[(w, wp)] ** 2 for w in W for wp in W)
         check(tr**2 / tr2 <= 2, f"[B1] participation ratio <= 2 L={L}")
         if L == 10:
-            check(snr_or / snr_avg >= 14, "[B1] far average 14x worse at L=10")
+            check(snr_or / snr_avg >= 13, "[B1] far average 13.5x worse at L=10")
             ext = abs(Delta["A" * L])
             mid = abs(Delta["A" * 5 + "C" + "A" * 4])
             check(Fr(65, 100) <= mid / ext <= Fr(66, 100),
                   "[B1] middle/extreme margin ratio at L=10")
-    # the oracle gain decreases with L from L = 5 on
-    for i in range(1, len(ratios) - 1):
-        check(ratios[i + 1] <= ratios[i], "[B1] gain decreasing")
-    # displayed three-decimal table values (L = 4..10)
-    shown = ["1.387", "1.396", "1.395", "1.388", "1.377", "1.364", "1.350"]
+    # the oracle gain peaks at L = 6 and is nonincreasing from L = 6 on
+    check(ratios[1] <= ratios[2], "[B1] peak at L=6")
+    for i in range(2, len(ratios) - 1):
+        check(ratios[i + 1] <= ratios[i], "[B1] nonincreasing from L=6")
+    # displayed three-decimal table values (L = 4..10; audit R-AUD6)
+    shown = ["1.341", "1.352", "1.353", "1.348", "1.339", "1.328", "1.316"]
     for i, sval in enumerate(shown):
         check(abs(ratios[i] - Fr(sval)) <= Fr(1, 2000), f"[B1] table L={4+i}")
 

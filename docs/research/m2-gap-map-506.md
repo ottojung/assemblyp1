@@ -3789,18 +3789,27 @@ induction on the first binomial tail term), a far-average
 anti-concentration bound `Var_g(F_w) >= (1/(16L)) e^{-L/550} eta_L^2` for
 `L >= 10^5` (the variance lower bound of chern §6 item 2), the exact-scale
 single-coordinate obstruction `Delta^2/Var <= 256 L e^{-L/5500}` with
-`SNR^2 < 1` beyond `L = 600000`, and, under the explicit covariance
-hypothesis `(H-cov) lambda_min(M_g) >= 1/(24L)`, the linear
-multi-coordinate obstruction `SNR^2 <= 3.93*10^6 L^7 e^{-L/500} < 1` for
+`SNR^2 < 1` beyond `L = 600000` (the `C0 = 1` slice; the standardised
+mean-gap comparison, not a no-separation proof), and, under the explicit
+normalised covariance hypothesis `(H-cov) lambda_min(M_g/eta_L^2) >=
+1/(24L)`, the linear multi-coordinate obstruction
+`SNR^2 <= 3.93*10^6 L^7 e^{-L/500} < 1` for
 `L >= 10^5`. Exact covariances for the two-run family `L = 4..10` show the
-oracle gain over the best single window is `<= 1.40` (decreasing from
-`L = 5`; participation ratio `<= 1.67`), the uniform far average being
-`14x` worse at `L = 10`; the order-2 pair `AACACC`/`AACCAC` gains `2.36`,
-`4.84` at `L = 4,5`. The Blind prime-`h` family has no small-`L` instance
-and is inapplicable at `B ~ L`. `(H-cov)` is verified finite and open in
-general; the nonlinear conjunction case reduces to the explicit criterion
-(6.1) and stays open. Lemma W in general and O7 remain **OPEN**; E27 keeps
-its label.
+oracle gain over the best single window is `<= 1.36` (peaking at `L = 6`;
+participation ratio in `[1.57, 1.65]`), the uniform far average being
+`13.5x` worse at `L = 10`; the order-2 pair `AACACC`/`AACCAC` gains
+`2.399`, `4.981` at `L = 4,5`. The Blind prime-`h` family has no small-`L`
+instance and is inapplicable at `B ~ L`. `(H-cov)` is verified finite and
+open in general; the nonlinear conjunction case reduces to the explicit
+criterion (6.1) and stays open. Lemma W in general and O7 remain **OPEN**;
+E27 keeps its label. (Numbers corrected by audit R-AUD5/R-AUD6, 2026-12-16.)
+
+**Independent audit (2026-12-16, `o7multiaudit` packet).**
+[lemmaw-multi-506-review.md](lemmaw-multi-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_multi_audit.py](verify_506_lemmaw_multi_audit.py),
+5959 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the ratio bound Lemma 2.1, the alternating bound Lemma 2.2 and the 25-step upper ratio certificate Lemma 2.3 rechecked step by step and re-implemented independently; the M1 bound holds with large margins on exact small-L scans; R-AUD1: the sentence `P_d(K+1) <= P_0(K+1)` from stochastic dominance is false as stated - exact counterexample `P_1(3) = 0.263 > 0.220 = P_0(3)` at `L = 50, d = 1` - and is replaced by a likelihood-ratio-order argument valid for `L >= 106, d <= L/50` with the exact boundary check, the `L <= 693` paragraph covering the rest; unimodality now via log-concavity of `P_d`; the mean constant is `103/1500`, not `0.0687`; `|a_d| <= 1` is direct, not via Theorem MU); item 2 **PASS with repairs** (Lemmas 3.1-3.2 and the M2 variance chain rechecked; the conclusion holds with large margins; R-AUD2: the lower-bound exponential conversion via `600/1631` is invalid since `e = 2.71828... < 1631/600 = 2.71833...`, so `e^{-1/22} <= (600/1631)^{1/22}` is false; replaced by the `e >= 65/24` chain with `(500/483)^{22} <= 65/24` and the `(24/65)` base at `L = 10000..10024`, all exact); item 3 **PASS with repairs** (the inequality `Delta^2/Var_g <= 256 L e^{-L/5500}` and `SNR^2 < 1` at `L = 600000, n <= 5121 L^5` recomputed exactly with huge margins; R-AUD3: the sentence `So no single-coordinate far test separates there, even at the exact optimal threshold` is narrowed - an exact two-atom counterexample with equal means, equal variances and a 29/32-vs-0 interval separation proves `n Delta^2/Var < 1` alone never rules out a threshold test, so the mean-shift route is obstructed at the exact scale but separation is not disproved without shape (LLT) input; and the sample range is labelled as the `C0 = 1` slice of (JNEAR)); item 4 **PASS with repairs** (the conditional inequality recomputed; R-AUD4: (H-cov) is the normalised `lambda_min(M_g/eta_L^2) >= 1/(24L)`, without which the stated form is dimensionally inconsistent; the `no linear test separates` gloss is narrowed as in R-AUD3; the bound is stated for the two-run witness family with `K <= L+2`; (H-cov) verified finite at `L = 4..12` exact, open in general, not refuted); item 5 **PASS with repairs** (every display recomputed from the corrected joint law; R-AUD5/R-AUD6: the packet's mixed-case joint weights summed to `31/30`, the correct `(1,1)` weight is `1/30`; corrected gains `1.341, 1.352, 1.353, 1.348, 1.339, 1.328, 1.316`, peaking at `L = 6`, all `<= 1.36`; participation in `[1.57, 1.65]`; `L = 10` oracle `0.019442` vs far average `0.001436`, `13.5x`; corrected prefix growth and order-2 gains `2.399, 4.981`; diagonals and `Delta` unchanged; the no-amplification thesis stands); item 6 **PASS** (Blind inapplicable at `B ~ L` and open at own `B = h`; (6.1) left open; O7 OPEN, E27 unchanged; no general lower bound; no milestone claim; imports at audited scopes; (JPHI) context-only); item 7 **PASS with repairs** (packet verifier reruns `OK (1050 exact checks)`; all checks substantive, no tautologies found, but the joint-law bug and uncovered display values required R-AUD6 (verifier fixed in place, count unchanged) and R-AUD7 (note Status/`§7` pointer); independent audit verifier `OK (5959 exact checks)`, no shared code)>>
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
