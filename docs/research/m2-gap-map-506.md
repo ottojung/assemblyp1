@@ -912,6 +912,34 @@ minimum 4 shared vertices at `k = 5`), the partial `B(2,6)` run to length 24
 reruns to exactly 5054722 cycles / 95017 pairs / 0 shared-one at length 33.
 Conjecture 5.1 stays OPEN for `L >= 5`; no leaf is upgraded.
 
+**Progress, not a closure (2026-12-16, O1 L=5 + shared-edge packet).**
+The note [x10-o1-l5-506.md](x10-o1-l5-506.md) (not independently audited;
+exact verifier
+[verify_506_x10_o1_l5.py](verify_506_x10_o1_l5.py), 76 checks) takes the
+two next steps the fibre audit recommends. (a) It proves Conjecture 5.1
+for `L = 3` and `L = 4` for arbitrary pairs including shared-edge petals
+(Theorem 2.1 there: the fibre-note proof never uses edge-disjointness),
+and pinpoints exactly where the `L = 3, 4` method stops at `L >= 5`
+(Proposition 3.1 there): no offset triple is a vertex, and triple counts
+are not forced to 1 (ternary `L = 5` pair `000110111001 / 000100111011`
+with all pinning counts 2 at the shared vertex `0011`), so no degree-3
+route to vertex-multiset equality exists; length rigidity and the
+triple-support combinatorics stay open. (b) It settles the shared-edge
+two-petal case as far as the fibre route allows: `S = 0011001` at `L = 3`
+has singleton fibre with `k = 3` shared vertices and shared edges
+(refuting the edge-disjoint-free fibre bound), and the strongest true
+replacement is proved -- conditionally, a triple-balanced two-petal
+singleton-fibre truth has shared-edge petals with `k >= 2` (Corollary 4.2
+there), unconditionally a disjunction (Corollary 4.3 there); the
+shared-edge `k >= 2` triple-balance residual has no example and no
+refutation. (c) New exact censuses at `L = 5, 6` over ternary and
+quaternary alphabets (up to 9.3M cycles; 258 + 24 + 6 + 6 equal-`2,3`
+pairs, none shared-one; auxiliary searcher
+[verify_506_x10_o1_l5_search.go](verify_506_x10_o1_l5_search.go)), with
+both searchers reproducing the audited `B(2,4)` and partial-`B(2,6)`
+numbers exactly. O1 stays **OPEN**: no branch, selector or constant
+changes.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
