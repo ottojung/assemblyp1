@@ -370,8 +370,8 @@ NODE: X9' near-full branch R1
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<The verified form is **OPEN**; no branch covers all of `R1`>>
-AUDIT: [x10-o3-lag-review-506.md](x10-o3-lag-review-506.md) §0. Verdicts
-AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
+AUDIT: [x10-o3-words-506-review.md](x10-o3-words-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<item 1 **PASS** (WORDS-INT, WORDS-ARC and WORDS-BAL re-derived, including `L = 2` and `h = m`); item 2 **PASS** (LAG-SEP witness recomputed exactly: all lags proportional, spectrum not, no count-1 pattern gives (a) and (b); not presented as a counterexample to the full lemma); item 3 **PASS** (OBS-PRIM pair spectrum-proportional with `g^2` rival, not an all-words counterexample); item 4 **PASS with repair** R-WORDS-1 (exhaustive binary search `L <= 12`, `h <= 24` reproduced independently: 190,384 solutions, all spectrum-proportional, finite evidence only; auxiliary arc counts withdrawn as unaudited); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, LAG-TILE/LAG-FIBRE at audited scope); item 6 **PASS with repairs** R-WORDS-2, R-WORDS-3 (packet verifier rerun quick and full, checks non-vacuous; mode and header wording corrected); `O3` stays **OPEN**>>
 
 ENTRY E17
 NODE: X9' (P-complete) on W_R1
@@ -1319,6 +1319,45 @@ counterexample; extended range `L <= 5`, `h <= 3L` also empty). **O3 stays
 OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (B-L-EXACT and B-L-LEN re-derived; the tolerance-`1/(16L)` integer forcing and the explicit `L0(c)` threshold recomputed exactly, the `1/L` sharpness witness exhibited); item 2 **PASS with repairs** R-LAG-1, R-LAG-2 (B-L-GATE exact for `G < 1/1024`; the boundary `G = 1/1024` is also refuted along `1024 | L`, so soundness needs `G > 1/1024`; the `c_q` bound is unchanged and is scoped to the sparse `VERIFY_ext` family; the Sec. 3.3 threshold is `4.52*10^13`, not `4.5*10^5`); item 3 **PASS with repairs** R-LAG-3, R-LAG-4 (ANCHOR `6*10^8 N*` for `L >= 17`, class empty for `L > 3^16+16`; tag-12 is `(P-complete)` plus slice `(P-sound)`, not unconditional promise-certification; `k`-mer `1.4*10^12` with no certificate); item 4 **PASS** (LAG-TILE, LAG-FIBRE proved; exhaustive binary search `L <= 7` recomputed independently, no counterexample; extended range `L <= 5`, `h <= 3L` also empty); item 5 **PASS**; `O3` stays **OPEN**>>
+
+**Progress, not a closure (2026-12-15, O3-words packet).** The note
+[x10-o3-words-506.md](x10-o3-words-506.md) (branch
+`research/506-s50-o3words-20261215`; exact verifier
+[verify_506_x10_o3_words.py](verify_506_x10_o3_words.py)) continues the
+all-words bordered lag lemma. Proved exactly: `(a)` forces `h = c m` with
+`c in Z_{>=1}`; every `P`-occurrence of `S` carries a *full* length-`m` arc
+`S[p+x] = g[theta+x]` for all `x in Z_m` (so the arc enumeration is
+complete); the gap/overlap balance
+`multiset(gap letters) = sum_{cover>=2} (cover-1) e_{S[y]}`; and the lemma
+holds for `L = 2` and for `h = m`. Refuted exactly: the lag conditions alone
+do not force `spectrum(S) = c spectrum(g)` (explicit `L = 6`, `m = 7`,
+`c = 3` witness `g = 0001011`, `S = 000101100100101000111`), so a proof must
+use the arc structure or the fibre property. The primitive-only OBS-PRIM pair
+is not an all-words counterexample (its spectrum is proportional; `g^2` is
+the rival). Exhaustive binary search over all words for `L <= 12`, `h <= 24`
+finds no counterexample (190,384 solutions, all spectrum-proportional; finite
+evidence only). The lemma stays **OPEN**; no leaf changes status. **O3 stays
+OPEN.**
+
+**Audit (2026-12-15, O3-words packet).** The note above is independently
+audited in [x10-o3-words-506-review.md](x10-o3-words-506-review.md) §0 with
+an independent exact verifier
+[verify_506_x10_o3_words_audit.py](verify_506_x10_o3_words_audit.py)
+(quick 46,725 checks; full 408,202 checks, written from scratch). WORDS-INT,
+WORDS-ARC and WORDS-BAL are re-derived, including the `L = 2` and `h = m`
+cases (also brute-forced over all binary words at `L = 2`). The LAG-SEP
+witness recomputes exactly (all lags proportional, spectrum not, none of
+the 63 count-1 patterns gives `(a)` and `(b)`) and is correctly not
+presented as a counterexample to the full lemma, the fibre property being
+unused. The OBS-PRIM pair is spectrum-proportional with a `g^2` rival, so
+it is not an all-words counterexample. The exhaustive binary search
+`L <= 12`, `h <= 24` is reproduced independently (190,384 solutions, all
+spectrum-proportional; finite evidence only), with the auxiliary arc
+counts (6020/2640) withdrawn as unaudited (R-WORDS-1); the packet verifier
+reruns quick (25,161) and full (380,901) with mode/header wording
+corrected (R-WORDS-2, R-WORDS-3). LAG-TILE and LAG-FIBRE are used at their
+audited scope; no leaf changes status. **O3 stays OPEN; nothing is
+upgraded.**
 
 **Closes M2 if proved?** One of the four; see O1.
 
