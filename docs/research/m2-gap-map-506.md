@@ -3185,6 +3185,39 @@ its label.
 10,482 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (R-SPAN-2 dispatch arithmetic, R-SPAN-3 arbitrary-delta extension via (J8), R-SPAN-5 word-RAM runtime accounting; theorem SpanPos and the Theorem Blind gap `>= 1/h` are correct); item 2 **PASS with repairs** (R-SPAN-4 precise class definitions and Psi_W/Psi_N membership, R-SPAN-6 g'_L membership; obstruction at `B = 2L+12` for every fixed `C,c`, same- and cross-length, correct and not a general lower bound); item 3 **PASS with repairs** (R-SPAN-1: Lemma F2's `Var >= V^L/|x| - 1` holds only for `w in supp(p_x)`; false outside support with exact `L=100` counterexample; imports (J1)-(J8) at audited scopes); item 4 **PASS** (Lemma W general and O7 stay **OPEN**, cross-length Lemma W at general `L` not claimed, E27 label unchanged, no other leaf upgraded); item 5 **PASS** (packet verifier reruns `OK (2552 exact checks)` in about 7.6 s and tests stated claims; minor inert tautology in `find_L`; independent audit verifier 10,482 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Progress, not a closure (2026-12-16, `o7near` packet; unaudited).** The
+note [lemmaw-near-506.md](lemmaw-near-506.md) §0. Result (exact verifier
+[verify_506_lemmaw_near.py](verify_506_lemmaw_near.py), 3295 exact checks)
+attacks Lemma W near `B ~ L` outside `F_A` in the two width-`L`
+coordinatewise classes with candidate-only subsets and
+**read-independent** thresholds (class NF noisy, class DF
+deconvolved). Theorem NearNF (proved there modulo audited imports):
+**every** NF check fails Lemma W at `B = 2L+12` for every fixed `C` —
+completeness forces `tau_w >= q_g(w)` on `T(g)`, and typically
+`qhat(w) = 0` under any truth, so the check accepts the wrong
+same-length candidate `A^(L+5)G` (and the cross-length two-run
+candidate) under `A^(L+5)C` with probability `>= 7/8` at
+`n >= C N*`; this extends Theorem SpanObs's SN/PN_c from studentised
+floors to all threshold rules and refutes `p_g`-adaptive noisy
+thresholds. Theorem NearDF: DF checks with any tested
+`tau_w < p_g(w) - e^{-L/10}` fail completeness (hence every
+`p_g`-scaled rule, e.g. `kappa p_g(w)`, `kappa < 1`, and Poisson-scale
+studentisation, is refuted for completeness near `B ~ L`), and DF
+checks with all `tau_w >= p_g(w) + e^{-L/10}` fail soundness (hence
+SD/PD_c re-obstructed); inside-window DF separation is reduced to an
+open far-conditional-mean (`mu`) condition, stated precisely there.
+Positive part: the single-offset all-lags pair check `Psi_{lag1}`
+(`O(nL)` for all lags, unlike the within-read averaged `Psi_lag`)
+proves same-length Lemma W at `C1 = 8 x 10^13` (`5 C1` arbitrary
+`delta`, `0 < delta <= 1/8`) on the order-2-separated class `H2^{sl}`
+(pairs whose clean order-2 profiles differ; noisy gap
+`>= 49/(225h)`), and cross-length on the explicit class
+`lcm(h,m) <= Lambda` (sharp gap `1/lcm`, replacing psound-lag
+Section 6's lossy `1/(hm)`), with the `h_min` sufficient condition
+`h_min >= sqrt(60000 K_* L z0/(C1 u))` under width-9 agreement; the
+`lcm > Lambda` cross-length residual and the DF window stay open.
+Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
