@@ -1610,4 +1610,170 @@ theorem vumBody_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
       (hpres1 rr h11 h12 h8 h9 h10))
   · exact hmem3.trans (hmem2.trans hmem1)
 
+
+/-- The invariant of the `(V)`/`(UM)` letter loop: input memory layout,
+precomputed thresholds, and the two 0/1 accumulators. -/
+structure VumInv (L n u : ℕ) (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (cb : ℕ) : Prop where
+  hN : regVal s rN = n
+  hLr : regVal s rL = L
+  h5N : regVal s r5N = 5 * n
+  h59L : regVal s r59L = 59 * L
+  hNL : regVal s rNL = n * L
+  hRHSv : regVal s rRHSv = 9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2
+  hRHSu : regVal s rRHSu = 256 * (u + 3) * (900 * (n * L)) ^ 2
+  hSumB : regVal s rSumBase = n * L + 4
+  hSqB : regVal s rSqBase = n * L + 8
+  hCntG : regVal s rCntG = cb
+  hcb4 : cb + 4 ≤ 2 ^ (width n L)
+  hOne : regVal s rOne = 1
+  hCnt : CntMem s cb (fun a => readCount g a)
+  hAcc : AccMem s (n * L + 4) (n * L + 8) (letterSum r) (letterSqSum r)
+  hOKV : regVal s rOKV ≤ 1
+  hOKU : regVal s rOKU ≤ 1
+
+theorem AgreeExcept.trans {w : ℕ} {s t u : State w} {l : List Reg}
+    (h1 : AgreeExcept s t l) (h2 : AgreeExcept t u l) : AgreeExcept s u l :=
+  fun r hr => (h2 r hr).trans (h1 r hr)
+
+set_option maxHeartbeats 1000000 in
+theorem vumBody_inv {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) (cb : ℕ) (hn : 0 < n) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hfits : VumFits n L u r g) (hA2 : regVal s rA2 = a.val + 1)
+    (inv : VumInv L n u s g r cb) :
+    ∃ t, Runs vumBody s t 115 ∧ regVal t rA2 = a.val ∧
+      regVal t rOKV = regVal s rOKV * (if varOK hn (u + 2) g r a then 1 else 0) ∧
+      regVal t rOKU = regVal s rOKU * (if umOK hn (by omega) u g r a then 1 else 0) ∧
+      VumInv L n u t g r cb ∧
+      AgreeExcept s t [rOKV, rOKU, rT1, rT2, rP, rM, rD, rS, rQ, rC, rA2, rAdr2] ∧
+      t.mem = s.mem := by
+  obtain ⟨hN, hLr, h5N, h59L, hNL, hRHSv, hRHSu, hSumB, hSqB, hCntG, hcb4,
+    hOne, hCnt, hAcc, hOKV, hOKU⟩ := inv
+  obtain ⟨t, hRuns, hA2t, hOKVt, hOKUt, hOKVb, hOKUb, hfr, hmem⟩ :=
+    vumBody_runs s g r a cb hn hL hu hfits hA2 hN hLr h5N h59L hNL hRHSv hRHSu
+      hOKV hOKU hOne hSumB hSqB hCntG hcb4 hCnt hAcc
+  refine ⟨t, hRuns, hA2t, hOKVt, hOKUt, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hcb4,
+    ?_, ?_, ?_, hOKVb, hOKUb⟩, hfr, hmem⟩
+  · exact (hfr rN (by decide)).trans hN
+  · exact (hfr rL (by decide)).trans hLr
+  · exact (hfr r5N (by decide)).trans h5N
+  · exact (hfr r59L (by decide)).trans h59L
+  · exact (hfr rNL (by decide)).trans hNL
+  · exact (hfr rRHSv (by decide)).trans hRHSv
+  · exact (hfr rRHSu (by decide)).trans hRHSu
+  · exact (hfr rSumBase (by decide)).trans hSumB
+  · exact (hfr rSqBase (by decide)).trans hSqB
+  · exact (hfr rCntG (by decide)).trans hCntG
+  · exact (hfr rOne (by decide)).trans hOne
+  · intro b
+    rw [hmem]
+    exact hCnt b
+  · refine ⟨fun b => ?_, fun b => ?_⟩
+    · rw [hmem]; exact hAcc.1 b
+    · rw [hmem]; exact hAcc.2 b
+
+theorem prod_bit_eq (b : DNA → ℕ) (hb : ∀ a, b a ≤ 1) :
+    b 3 * b 2 * b 1 * b 0 = if ∀ a, b a = 1 then 1 else 0 := by
+  by_cases h : ∀ a, b a = 1
+  · rw [ite_eq_left h, h 3, h 2, h 1, h 0]
+  · rw [ite_eq_right h]
+    have hcases : ∀ a : DNA, a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by
+      intro a; fin_cases a <;> simp
+    push Not at h
+    obtain ⟨a, ha⟩ := h
+    have ha0 : b a = 0 := by have := hb a; omega
+    rcases hcases a with h0 | h0 | h0 | h0 <;> rw [h0] at ha0 <;> simp [ha0]
+
+set_option maxHeartbeats 1200000 in
+theorem vumLoop_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (cb : ℕ) (hn : 0 < n) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hfits : VumFits n L u r g)
+    (hA2 : regVal s rA2 = 4) (hOKV : regVal s rOKV = 1) (hOKU : regVal s rOKU = 1)
+    (inv : VumInv L n u s g r cb) :
+    ∃ t, Runs vumLoop s t 465 ∧
+      regVal t rOKV = (if vConjOK hn (u + 2) g r then 1 else 0) ∧
+      regVal t rOKU = (if umConjOK hn (by omega) u g r then 1 else 0) ∧
+      regVal t rA2 = 0 ∧
+      AgreeExcept s t [rOKV, rOKU, rT1, rT2, rP, rM, rD, rS, rQ, rC, rA2, rAdr2] ∧
+      t.mem = s.mem := by
+  obtain ⟨t1, hR1, hA2_1, hOKV_1, hOKU_1, hinv1, hag1, hmem1⟩ :=
+    vumBody_inv s g r (3 : DNA) cb hn hL hu hfits (by rw [hA2]; rfl) inv
+  obtain ⟨t2, hR2, hA2_2, hOKV_2, hOKU_2, hinv2, hag2, hmem2⟩ :=
+    vumBody_inv t1 g r (2 : DNA) cb hn hL hu hfits (by rw [hA2_1]; rfl) hinv1
+  obtain ⟨t3, hR3, hA2_3, hOKV_3, hOKU_3, hinv3, hag3, hmem3⟩ :=
+    vumBody_inv t2 g r (1 : DNA) cb hn hL hu hfits (by rw [hA2_2]; rfl) hinv2
+  obtain ⟨t4, hR4, hA2_4, hOKV_4, hOKU_4, hinv4, hag4, hmem4⟩ :=
+    vumBody_inv t3 g r (0 : DNA) cb hn hL hu hfits (by rw [hA2_3]; rfl) hinv3
+  have hne1 : (s.get rA2).val ≠ 0 := by
+    intro hh; have h0 : regVal s rA2 = 0 := hh; rw [hA2] at h0; norm_num at h0
+  have hne2 : (t1.get rA2).val ≠ 0 := by
+    intro hh; have h0 : regVal t1 rA2 = 0 := hh; rw [hA2_1] at h0; norm_num at h0
+  have hne3 : (t2.get rA2).val ≠ 0 := by
+    intro hh; have h0 : regVal t2 rA2 = 0 := hh; rw [hA2_2] at h0; norm_num at h0
+  have hne4 : (t3.get rA2).val ≠ 0 := by
+    intro hh; have h0 : regVal t3 rA2 = 0 := hh; rw [hA2_3] at h0; norm_num at h0
+  have hdone : (t4.get rA2).val = 0 := hA2_4
+  have hloop : Runs vumLoop s t4 (1 + 115 + (1 + 115 + (1 + 115 + (1 + 115 + 1)))) :=
+    Runs.more hne1 hR1 (Runs.more hne2 hR2 (Runs.more hne3 hR3
+      (Runs.more hne4 hR4 (Runs.done hdone))))
+  have hloop' : Runs vumLoop s t4 465 := by
+    have hc : 1 + 115 + (1 + 115 + (1 + 115 + (1 + 115 + 1))) = 465 := by norm_num
+    rwa [hc] at hloop
+  let bV : DNA → ℕ := fun a => if varOK hn (u + 2) g r a then 1 else 0
+  let bU : DNA → ℕ := fun a => if umOK hn (by omega) u g r a then 1 else 0
+  have hVfin : regVal t4 rOKV = bV 3 * bV 2 * bV 1 * bV 0 := by
+    rw [hOKV_4, hOKV_3, hOKV_2, hOKV_1, hOKV, one_mul]
+  have hUfin : regVal t4 rOKU = bU 3 * bU 2 * bU 1 * bU 0 := by
+    rw [hOKU_4, hOKU_3, hOKU_2, hOKU_1, hOKU, one_mul]
+  have hconjV : (if ∀ a, bV a = 1 then 1 else 0) =
+      (if vConjOK hn (u + 2) g r then 1 else 0) := by
+    have hiff : (∀ a, bV a = 1) ↔ ∀ a, varOK hn (u + 2) g r a = true := by
+      constructor
+      · intro h a
+        have hh := h a
+        change (if varOK hn (u + 2) g r a then 1 else 0) = 1 at hh
+        by_cases hc : varOK hn (u + 2) g r a = true
+        · exact hc
+        · rw [ite_eq_right hc] at hh
+          exact absurd hh Nat.zero_ne_one
+      · intro h a
+        change (if varOK hn (u + 2) g r a then 1 else 0) = 1
+        rw [h a]
+        rfl
+    have hdec : vConjOK hn (u + 2) g r =
+        decide (∀ a, varOK hn (u + 2) g r a = true) := rfl
+    rw [hdec]
+    by_cases h : ∀ a, varOK hn (u + 2) g r a = true
+    · rw [ite_eq_left (hiff.mpr h), ite_eq_left (decide_eq_true h)]
+    · rw [ite_eq_right (fun hh => h (hiff.mp hh)),
+        ite_eq_right (fun hh => h (of_decide_eq_true hh))]
+  have hconjU : (if ∀ a, bU a = 1 then 1 else 0) =
+      (if umConjOK hn (by omega) u g r then 1 else 0) := by
+    have hiff : (∀ a, bU a = 1) ↔ ∀ a, umOK hn (by omega) u g r a = true := by
+      constructor
+      · intro h a
+        have hh := h a
+        change (if umOK hn (by omega) u g r a then 1 else 0) = 1 at hh
+        by_cases hc : umOK hn (by omega) u g r a = true
+        · exact hc
+        · rw [ite_eq_right hc] at hh
+          exact absurd hh Nat.zero_ne_one
+      · intro h a
+        change (if umOK hn (by omega) u g r a then 1 else 0) = 1
+        rw [h a]
+        rfl
+    have hdec : umConjOK hn (by omega) u g r =
+        decide (∀ a, umOK hn (by omega) u g r a = true) := rfl
+    rw [hdec]
+    by_cases h : ∀ a, umOK hn (by omega) u g r a = true
+    · rw [ite_eq_left (hiff.mpr h), ite_eq_left (decide_eq_true h)]
+    · rw [ite_eq_right (fun hh => h (hiff.mp hh)),
+        ite_eq_right (fun hh => h (of_decide_eq_true hh))]
+  refine ⟨t4, hloop', ?_, ?_, hA2_4, ?_, hmem4.trans (hmem3.trans (hmem2.trans hmem1))⟩
+  · rw [hVfin, prod_bit_eq bV (fun a => by dsimp only [bV]; split_ifs <;> omega)]
+    exact hconjV
+  · rw [hUfin, prod_bit_eq bU (fun a => by dsimp only [bU]; split_ifs <;> omega)]
+    exact hconjU
+  · exact hag1.trans (hag2.trans (hag3.trans hag4))
+
 end AssemblyP1.Noisy5BLGuardRAM2
