@@ -4,7 +4,7 @@
 // Usage:
 //   node scripts/acceptance-pages.mjs [--dist slides/dist] [--url URL] [--shots DIR] [--require-paper] [--expected-commit SHA]
 //   node scripts/acceptance-pages.mjs --url URL --paper-only [--expected-commit SHA] [--expected-build-record FILE] [--expected-site-checksums-file FILE]
-//   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/ [--preview-deck FILE]
+//   node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/ [--preview-deck FILE | --preview-audience-only]
 //
 // Without --url the script serves the built dist/ tree locally under the
 // /assemblyp1/ project prefix (mirroring GitHub Pages) and runs there.
@@ -40,8 +40,12 @@ function argValue(flag) {
 const distDir = resolve(argValue('--dist') ?? join(here, '..', 'slides', 'dist'))
 const liveUrl = argValue('--url')?.replace(/\/+$/, '')
 const previewUrl = argValue('--preview-url')?.replace(/\/+$/, '')
-if (args.includes('--preview-url') && (!previewUrl || liveUrl || args.includes('--paper-only'))) {
+if (args.includes('--preview-url') && (!previewUrl || previewUrl.startsWith('--') || liveUrl || args.includes('--paper-only'))) {
   throw new Error('--preview-url requires a Slidev development URL and runs on its own')
+}
+const previewAudienceOnly = args.includes('--preview-audience-only')
+if (previewAudienceOnly && (!previewUrl || args.includes('--preview-deck'))) {
+  throw new Error('--preview-audience-only requires --preview-url and cannot be combined with --preview-deck')
 }
 const previewDeck = argValue('--preview-deck')
 if (args.includes('--preview-deck') && (!previewUrl || !previewDeck || previewDeck.startsWith('--'))) {
@@ -370,19 +374,24 @@ async function browserChecks(base, driverUrl) {
     const pageUrl = new URL(base)
     const basePath = pageUrl.pathname
     if (basePath === '/') throw new Error('Slidev preview must run under a non-root base path')
-    const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
-    const notes = loadBiologistsNotes(previewDeck)
-
-    const presenter = await call('GET', `/session/${sid}/window`)
-    const { handle: viewer } = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
     const switchTo = (handle) => call('POST', `/session/${sid}/window`, { handle })
+    let presenter
+    let viewer
+    let notes
+    if (!previewAudienceOnly) {
+      const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
+      notes = loadBiologistsNotes(previewDeck)
+      presenter = await call('GET', `/session/${sid}/window`)
+      const tab = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
+      viewer = tab.handle
+      await switchTo(viewer)
+    }
     const currentSlide = (slide) => sh(`return window.__slidev__?.nav.currentSlideNo === ${slide}`)
     const failureDetail = async () => JSON.stringify({
       failedResources: (await failedResources()).slice(0, 5),
       javascriptErrors: (await javascriptErrors()).slice(0, 5),
     })
 
-    await switchTo(viewer)
     // Make the audience receive-only before Slidev initializes on loopback.
     await call('POST', `/session/${sid}/goog/cdp/execute`, {
       cmd: 'Page.addScriptToEvaluateOnNewDocument',
@@ -391,8 +400,11 @@ async function browserChecks(base, driverUrl) {
       },
     })
     await goto(`${base}/#/1`, 0)
-    const viewerReady = await waitFor(() => currentSlide(1), 30000)
-    check('preview: audience tab starts on slide one', Boolean(viewerReady), viewerReady ? '' : await failureDetail())
+    const viewerReady = await waitFor(() => previewAudienceOnly
+      ? sh('return window.__slidev__?.nav.currentSlideNo > 0')
+      : currentSlide(1), 30000)
+    const viewerCheck = previewAudienceOnly ? 'audience renders a slide' : 'audience tab starts on slide one'
+    check(`preview: ${viewerCheck}`, Boolean(viewerReady), viewerReady ? '' : await failureDetail())
     if (!viewerReady) return
 
     // Vite can fall back to its direct upstream socket. A successful slide
@@ -426,6 +438,7 @@ async function browserChecks(base, driverUrl) {
     }, 5000)
     check('preview: audience WebSocket upgrades through the preview base', Boolean(upgraded),
       upgraded ? '' : JSON.stringify({ expected: expectedSocket, observed: [...sockets.values()] }))
+    if (previewAudienceOnly) return
 
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)

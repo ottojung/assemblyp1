@@ -10,7 +10,11 @@ const run = promisify(execFile)
 
 // Preserve HTTP requests, including the navigation POSTs, but refuse Vite's
 // WebSocket upgrade so the browser falls back to the direct Slidev socket.
+let navigationWrites = 0
 const gateway = createServer((req, res) => {
+  if (req.method === 'POST' && /\/@server-(reactive|ref)\/nav(?:\?|$)/.test(req.url)) {
+    navigationWrites += 1
+  }
   const forwarded = request({
     hostname: upstream.hostname,
     port: upstream.port,
@@ -45,6 +49,20 @@ try {
     return true
   }, 'the checker accepted a preview whose gateway refused WebSocket upgrades')
   console.log('Preview acceptance rejected the HTTP-only gateway even though the audience followed the presenter.')
+  assert.ok(navigationWrites > 0, 'the full check should generate navigation POSTs')
+  navigationWrites = 0
+
+  await assert.rejects(run(process.execPath,
+    [acceptance, '--preview-url', previewUrl, '--preview-audience-only'], { timeout: 60000 }), error => {
+    const output = error.stdout + '\n' + error.stderr
+    assert.equal(error.code, 1, output)
+    assert.match(output, /PASS  preview: audience renders a slide/, output)
+    assert.match(output, /FAIL  preview: audience WebSocket upgrades through the preview base/, output)
+    assert.match(output, /== summary: 1 passed, 1 failed ==/, output)
+    return true
+  }, 'the audience-only checker accepted a gateway whose WebSocket is broken')
+  assert.equal(navigationWrites, 0, 'the audience-only check sent navigation POSTs')
+  console.log('Audience-only acceptance detected the broken upgrade without sending navigation POSTs.')
 } finally {
   await new Promise(resolve => gateway.close(resolve))
 }

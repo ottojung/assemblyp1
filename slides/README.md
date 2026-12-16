@@ -91,10 +91,18 @@ s6-svc -t /run/service/assembly-preview-server
 s6-svc -u /run/service/assembly-preview-server
 ```
 
-Verify the presenter notes and audience sync through the gateway. Run the
-browser check from an up-to-date AssemblyP1 checkout on Marceline with the
-locked slide dependencies installed. Point it at the source served by the
-live checkout so any rehearsal edits are used for the note comparisons.
+During a rehearsal, check that the audience view renders and connects through
+the gateway using the receive-only browser check.
+
+```sh
+node scripts/acceptance-pages.mjs \
+  --preview-url http://127.0.0.1:3031/dev/assembly/ --preview-audience-only
+```
+
+The full check opens a presenter and changes the shared slide. Use it when the
+live rehearsal is idle or on an isolated preview. Run it from an up-to-date
+AssemblyP1 checkout on Marceline with the locked slide dependencies installed.
+Point it at the source served by Slidev to verify the notes used for rehearsal.
 
 ```sh
 node scripts/acceptance-pages.mjs \
