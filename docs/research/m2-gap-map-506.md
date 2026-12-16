@@ -940,6 +940,31 @@ both searchers reproducing the audited `B(2,4)` and partial-`B(2,6)`
 numbers exactly. O1 stays **OPEN**: no branch, selector or constant
 changes.
 
+**AUDIT-STATUS (2026-12-16, O1 L=5 + shared-edge audit).** Independent audit
+[x10-o1-l5-506-review.md](x10-o1-l5-506-review.md) §0. Verdicts of
+[x10-o1-l5-506.md](x10-o1-l5-506.md) (verifiers written for the audit,
+[verify_506_x10_o1_l5_audit.py](verify_506_x10_o1_l5_audit.py), 113 exact
+checks, and [verify_506_x10_o1_l5_audit_search.go](verify_506_x10_o1_l5_audit_search.go),
+a two-pass streaming census searcher; the packet verifier reruns green at
+76 checks): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-L5-1-R-L5-4 (repairs applied on this audit branch); every packet item
+passes after the repairs and O1 stays OPEN. Lemma 1.1 and Theorem 2.1 are
+correct: Conjecture 5.1 at `L = 3, 4` holds for arbitrary pairs including
+shared-edge petals, the fibre-note proof never using edge-disjointness
+(R-L5-1 makes the length-1 loop subcase explicit). Proposition 3.1 and
+Exhibit P5 are exact (all-offset marginals, all pinning counts 2 at
+`0011`). Exhibit S refutes the edge-disjoint-free fibre bound exactly as
+claimed (R-L5-2 narrows the quotient wording to the tabulated range);
+Remark 4.1, Corollary 4.2 (conditional) and Corollary 4.3 (unconditional
+disjunction) are correct, with the shared-edge `k >= 2` triple-balance
+residual labelled open. All Sec. 5 censuses reproduce on independent code
+(ternary `L = 5` to 18: 9,336,856 cycles, 258 pairs; ternary `L = 6` to 16:
+24 pairs; quaternary `L = 5, 6` to 12: 6 pairs each; quaternary `L = 4` to
+12: 0 pairs; zero shared-one pairs everywhere; `B(2,4)` and partial
+`B(2,6)` reproduced exactly), and the degree-3-only coincidences in
+`B(2,4)`, `B(2,5)` and ternary cap 14 are now backed by audit `[E]`/`[F]`/
+`[G]` (R-L5-3). No leaf is upgraded: O1 stays **OPEN**.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
