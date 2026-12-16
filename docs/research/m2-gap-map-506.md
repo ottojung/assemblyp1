@@ -340,10 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q13-506.md](lean-506-guard-q13-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the primitivity stage (`primCode_runs` at cost at most `64 (n L) + 64`, decision bit `primOK`) with the border-pass design and its decision equivalence `isPrimitive_iff_lb`, but `(Q)`, `(BND)`, the `(S)` branch, the gate test and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved.>>
-AUDIT: [lean-506-guard-q13-review-506.md](lean-506-guard-q13-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch). `primCode_runs` is a genuine `Runs` derivation of the fixed 39-instruction `primCode` with cost at most `64 (n L) + 64` and output bit `primOK`, `isPrimitive_iff_lb`/`primOK_eq_decision` identify the decision with the guard's predicate, and a kernel-checked instance inhabits the layout hypotheses. E43 stays OPEN: `(Q)`, `(BND)`, `(S)`, the gate test and the assembly are still not refined.>>
+NOTE: [lean-506-guard-q14-506.md](lean-506-guard-q14-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the gate test (`gateCode_runs`, cost `10 * clog 2 L + 49 <= 10 * (n L) + 49`, decision bit `gate L u n`) with `gate_iff_fails`, while the earlier q13 primitivity stage remains the audited `primCode_runs` (cost at most `64 (n L) + 64`, decision bit `primOK`); `(Q)`, `(BND)`, the `(S)` branch and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved. The gate stage of this packet is not yet independently audited.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
