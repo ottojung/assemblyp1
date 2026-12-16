@@ -342,6 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 NOTE: [lean-506-guard-q14-506.md](lean-506-guard-q14-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet refines the gate test (`gateCode_runs`, cost `10 * clog 2 L + 49 <= 10 * (n L) + 49`, decision bit `gate L u n`) with `gate_iff_fails`, while the earlier q13 primitivity stage remains the audited `primCode_runs` (cost at most `64 (n L) + 64`, decision bit `primOK`); `(Q)`, `(BND)`, the `(S)` branch and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved. The gate stage of this packet is not yet independently audited.>>
+AUDIT: [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and evidence-script only, applied on this review branch).>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2

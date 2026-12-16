@@ -18,9 +18,12 @@ a fixed deterministic sample, no randomness.  The checks are:
      negated truncated comparisons on `n / 10^7 / L`;
   D. an exact step-by-step simulation of the whole `gateCode` tree
      (registers with mod-2^w word arithmetic, control flow, dispatch and
-     step count) at w = 32 on a deterministic grid of (n, L, u), checking
-     that the decision register is `gate L u n`, the step count is exactly
-     `10 * clog2 L + 49`, and the loop runs exactly `clog2 L` iterations.
+     step count) at w = 32 on a deterministic grid of (n, L, u) that
+     contains both accepting and rejecting inputs (the gate threshold
+     `10^7 * L * (u + clog2 L + 3)` and its neighbours are included
+     wherever they fit in 32 bits), checking that the decision register is
+     `gate L u n`, the step count is exactly `10 * clog2 L + 49`, and the
+     loop runs exactly `clog2 L` iterations.
 
 It does not check any Lean proof term; those are checked by `lake build`.
 """
@@ -150,9 +153,10 @@ for L in range(2, 300):
 # C. the arithmetic decision gate_iff_fails
 
 def fails(L, u, n):
+    # explicit Nat truncated subtraction, exactly as in the Lean statement
     q = n // 10 ** 7
     d = q // L if L else 0
-    return [q < L, d < 3, d - 3 < u, d - 3 - u < clog2(L)]
+    return [q < L, d < 3, max(d - 3, 0) < u, max(d - 3 - u, 0) < clog2(L)]
 
 
 cases = 0
@@ -275,6 +279,14 @@ grid = [(n, L, u)
         for L in (2, 3, 4, 5, 7, 16, 17, 18, 100)
         for u in (0, 1, 2, 3, 8, 40)]
 grid += [(n, L, u) for n in (1, 2, 3) for L in range(2, 66) for u in (0, 3)]
+# both branches of the decision: the gate threshold and its neighbours,
+# restricted to inputs that fit in a 32-bit word
+for L in (2, 3, 4, 5, 7, 16, 17):
+    for u in (0, 1):
+        thr = 10 ** 7 * L * (u + clog2(L) + 3)
+        grid += [(n, L, u) for n in (thr - 1, thr, thr + 1) if n < 2 ** 32]
+check(any(gate(L, u, n) for n, L, u in grid), "D: the grid has no accepting input")
+check(any(not gate(L, u, n) for n, L, u in grid), "D: the grid has no rejecting input")
 
 sims = 0
 for n, L, u in grid:
