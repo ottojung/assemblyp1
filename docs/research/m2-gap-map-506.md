@@ -1444,6 +1444,30 @@ counterexample. The exhaustive enumeration is reproduced independently:
 (first at `m = 19`), 0 bad tuples. The packet verifier reruns quick (73
 checks) and full (81 checks). **O3 stays OPEN; nothing is upgraded.**
 
+**Progress, reduction and a refuted strengthening (2026-12-16, O3-c2
+packet).** The note [x10-o3-c2-506.md](x10-o3-c2-506.md) §0 (branch
+`research/506-s50-o3c2-20261216`; exact verifier
+[verify_506_x10_o3_c2.py](verify_506_x10_o3_c2.py), 6226 checks, unaudited)
+attacks the remaining `c = 2` steps. New exact results: the whole two-arc
+problem is the comparison `S = X A` versus `T = X X` with `A` an anagram of
+`X` (Lemma C2-FORM), and the lag conditions are the exact quadratic defect
+equations `n_11(S,s) - n_11(T,s) = sum_j b_j (w_{j-s}+w_{j+s}) + sum_{j<m-s}
+b_j b_{j+s}`, `b = A - X` (Lemma C2-DEFECT). The anagram strengthening is
+**false**: at `m = 7`, `L = 6`, `X = 0001011`, `A = 0001101` (primitive `X`)
+all lags agree with `X X` and the spectra differ, and `m = 7` is minimal;
+so the arc-specific relation between `A` and `X` is essential. In the
+regime `G >= L` the slip decomposition is made rigorous (the pure
+`p`-part is automatic; the one-slip identity reduces to a head/tail
+equation). Exact finite findings: every lag-valid gap word is a rotation
+of `P` in all 54 instances with `m <= 18` (CONJECTURE, not proved), at
+`m = 19`, `L = 16`, `d = 2` exactly 3 of 24310 gap words are lag-valid and
+all are rotations of `P`, and `P`'s circular spectrum is not sufficient
+(at `m = 13`, `L = 11`, `d = 2`, `u = 01`, ten of eleven spectrum-mates are
+bad). For `G < L` the high-lag step stays **OPEN** (the prefix window
+identity is not automatic; exact `K >= 1` instance `m = 4`, `L = 4`,
+`d = 3`, `u = 001`). The `c = 3` classification is only set up (period
+relations and balance proved). **No leaf changes status; O3 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
