@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q10-506.md](lean-506-guard-q10-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet adds the fixed `(V)`/`(UM)` program, the proved word-fit bundle `VumFits` under the gate and a `Runs` derivation for its read block (`readCode_runs`, cost 15), but the `(V)` and `(UM)` decision blocks have no completed `Runs` derivation, so no additional named stage of `psiOK` is fully refined and the whole-guard `O(nL)` runtime is not operationally refined.>>
+NOTE: [lean-506-guard-q11-506.md](lean-506-guard-q11-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet completes the `Runs` derivations of the `(V)` and `(UM)` decision blocks and of the four-letter loop (`vCode_runs` 57, `umCode_runs` 41, `vumLoop_runs` 465), but the 26-instruction prelude, the epilogue and the composition `vumCode_runs` are not done, so no additional named stage of `psiOK` is fully refined and the whole-guard `O(nL)` runtime is not operationally refined.>>
 AUDIT: [lean-506-guard-q9-review-506.md](lean-506-guard-q9-review-506.md) §Verdicts
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (documentation only, applied on this review branch; Lean module and root rebuilt after the repair). The letter pass and `(U')` stages are genuinely refined operationally; the remaining guard stages are not, so E43 stays OPEN.>>
 

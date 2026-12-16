@@ -1430,7 +1430,7 @@ theorem umCastBridge {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARea
 
 set_option maxHeartbeats 800000 in
 theorem umCode_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
-    (r : Fin n → DNARead L) (a : DNA) (hn : 0 < n) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (r : Fin n → DNARead L) (a : DNA) (hn : 0 < n) (hL : 2 ≤ L) (_hu : 3 ≤ u)
     (hfits : VumFits n L u r g)
     (hS : regVal s rS = letterSum r a) (hC : regVal s rC = readCount g a)
     (hN : regVal s rN = n) (hLr : regVal s rL = L) (hNL : regVal s rNL = n * L)
