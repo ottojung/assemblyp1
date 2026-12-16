@@ -3606,6 +3606,13 @@ in-window DF decision is therefore still open, with the exact criterion
 stated in [lemmaw-chern-506.md](lemmaw-chern-506.md) §6.
 Lemma W in general and O7 remain **OPEN**; E27 keeps its label.
 
+**Independent audit (2026-12-16, `o7chernaudit` packet).**
+[lemmaw-chern-506-review.md](lemmaw-chern-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_chern_audit.py](verify_506_lemmaw_chern_audit.py),
+72,583 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (DF0 = DF exactly: candidate-only T(g) subset supp(p_g), read-independent tau_w, header L <= |g| <= U, u = 3, B_L = 2L+12, n_L >= C0 N*(B_L,L,1/8); R-CH-7: m' = |g| is undefined and p_g >= 1/m', |T(g)| <= m' <= 2L+12 hold for the fixed in-class two-run witness candidates, which is how the obstruction instantiates g; the threaded-gap subclass is exactly the complement of the obstructed cases and is delimited, not closed); item 2 **PASS with repairs** (Lemma 2.1 correct: |F| <= eta_L, E F^2 <= eta_L^2, eta_L/e^{-gamma L} = 59^{frac(L/25)-1} in [1/59,1], eta_L <= eps_L/2 at L >= 100; J10 Lemma Typ, J5 Lemma Upoly, JNEAR NearDF setup, JMU Theorem MU/gamma >= 11/100/e^{11/4} <= 16/window decomposition correct at their audited scopes, and the unnormalised e^{-gamma L} form is the R-MU-4-compliant one; R-CH-4: MU-obs rules out the sufficient mu-condition with constant 2 sqrt(32), not every phi-gap); item 3 **PASS with repairs** (all proof lines rechecked; R-CH-1: centred range of F is exactly (60/59)eta_L, so Bernstein gives 2 exp(-n t^2/(2 eta_L^2 + (40/59) eta_L t)), and both s_H (tail 1/32) and s_B (tail 1/(32|T|) under 49n >= 24+4 bitlen) still follow; R-CH-2: U_w - eta_L >= 2/m' - 2/(2L+12) >= 0 only; R-CH-3: near spikes have sign (-1)^k; R-CH-5: threading is necessary, not sufficient; R-CH-6: (iii) only needs tau_w >= p_g - eps_L, and Lemma 4.1's rejection sentence holds on Z_w; the conclusions of CHERN-1--3 and Lemma 4.1 stand); item 4 **PASS** (O7 stays OPEN, E27 unchanged, Section 6 labelled open, no general lower bound, no other leaf upgraded, scope lock respected; R-CH-8 withdraws "no near-spike route is left open"); item 5 **PASS with repairs** (packet verifier reruns OK (233 exact checks) in about 0.6 s, not vacuous overall after R-CH-9; independent audit verifier 72,583 exact checks, no shared code)>>
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.

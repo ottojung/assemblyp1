@@ -168,9 +168,13 @@ def block_C():
                 acc += F(1, h) * Gv
             check(far_t == M ** L * acc, "far-mean decomposition")
             check(abs(far_t) <= e, "|phi| <= eta_L")
-            check(mu == far_t / far_p, "mu = phi/Pr[far]")
-            if mu != 0:
-                check((mu > 0) == ((Kc + 1) % 2 == 0), "sign of mu")
+            # mu cross-checked against the aggregate mismatch law (not the
+            # definition far_t/far_p, which would be a tautology)
+            far_mass = sum(dist[k] for k in range(Kc + 1, L + 1))
+            mu_agg = sum(dist[k] * M ** L * (F(-1, 59)) ** k
+                         for k in range(Kc + 1, L + 1)) / far_mass
+            check(mu == mu_agg, "mu = far mean / far mass (aggregate law)")
+            check(mu != 0 and (mu > 0) == ((Kc + 1) % 2 == 0), "sign of mu")
             phis[which] = far_t
         margin = abs(phis["g"] - phis["S"])
         # below 0.15*eta_L, which upper-bounds s_H(10^4)+s_B(10^4,m'):

@@ -2,7 +2,9 @@
 # in-window margins, and the precise open `phi`-gap criterion
 # (#506, milestone 2, leaf O7)
 
-Status: **research note, not yet independently audited.** Session 50,
+Status: **research note; independently audited 2026-12-16, PASS with
+repairs R-CH-1--R-CH-9 in
+[lemmaw-chern-506-review.md](lemmaw-chern-506-review.md).** Session 50,
 2026-12-16, branch `research/506-s50-o7chern-20261216`, based on
 `origin/optimal-noisy`. It attacks gap-map leaf O7 (Lemma W outside `F_A`,
 at `B` near `L`), building on Theorem NearDF of
@@ -73,11 +75,15 @@ Bernstein statement).** *`A(w) = (1/n) sum_i F(Y_i)` satisfies, for every
 truth `x`, every `w` and every `t > 0`:*
 
 ```
-Pr_x[ |A(w) - phi_x(w)| >= t ] <= 2 exp(-n t^2/(2 eta_L^2 + 2 eta_L t/3)).
+Pr_x[ |A(w) - phi_x(w)| >= t ] <= 2 exp(-n t^2/(2 eta_L^2 + (40/59) eta_L t)).
 ```
 
-*In particular, with `s_H(n) = 3 eta_L sqrt(ln 64/n)`, for every `n >= 1`
-the tail at `s_H(n)` is at most `1/32`; and with
+*Here the centred summand `F(Y) - phi_x(w)` has variance proxy `eta_L^2`
+and centred range exactly `(60/59) eta_L` (Lemma 2.1 and the repair
+R-CH-1: `F` takes the values `(59/56)^L (-1)^j 59^{-(K_L+1+j)}`,
+`0 <= j <= L-K_L-1`, so its maximum minus minimum is
+`eta_L (1 + 1/59)`). In particular, with `s_H(n) = 3 eta_L sqrt(ln 64/n)`,
+for every `n >= 1` the tail at `s_H(n)` is at most `1/32`; and with
 `s_B(n,T) = 3 eta_L sqrt(ln(64|T|)/n)` the tail is at most `1/(32|T|)`
 whenever `49n >= 24 + 4 bitlen(|T|)` (`bitlen` = bit length). The envelope
 facts `|F| <= eta_L`, `E[F^2] <= eta_L^2` and
@@ -89,10 +95,13 @@ for bounded summands is an imported standard tool.*
 with `B(w) = (1/n) sum_i N(Y_i)`; `B(w) = 0` on `Z_w`; on `Z_w`,
 `Pdec(w) = A(w)` and `|Pdec(w)| <= eps_L`. Per coordinate
 `Pr_x[Z_w^c] <= n e^{-L/1250}` (imported Lemma Typ); jointly
-`Pr_x[union_w Z_w^c] <= |T(g)| n e^{-L/1250} <= 1/8` under (T-D). Near
-reads are huge positive spikes, so they can only add rejections: both the
-completeness and the soundness analysis reduce to the far average `A`
-plus the counted near-event probability.*
+`Pr_x[union_w Z_w^c] <= |T(g)| n e^{-L/1250} <= 1/8` under (T-D). A near
+read contributes `(59/56)^L (-1/59)^k/n`, `k <= L/25`, a huge spike of sign
+`(-1)^k` (positive for even `k`, negative for odd `k`; repair R-CH-3); both
+signs can only add rejections at in-window thresholds, and the near event is
+counted in `Pr[Z_w^c]` under every truth: both the completeness and the
+soundness analysis reduce to the far average `A` plus the counted
+near-event probability.*
 
 **Theorem CHERN-3 (in-window margins; proved here).** *Let
 `ell_w = p_g(w) - tau_w`, `U_w = p_g(w) + tau_w`. On `Z_w`, acceptance at
@@ -107,23 +116,27 @@ for `L >= 100` (`U_w >= eta_L >= A(w)`; verified finite base plus
 - *(ii) If every tested `tau_w > p_g(w) + eps_L`, the check accepts under
   every truth with probability `>= 7/8` (unsound); the SD/PD_c floors of
   Theorem SpanObs fail by this alternative (imported audited).*
-- *(iii) In-window (`tau_w in [p_g(w) - eps_L, p_g(w) + eps_L]` for all
-  tested `w`): above-window coordinates are inert on `Z_w` (they accept
-  under every truth), so rejection of a wrong truth must come from an
+- *(iii) In-window in the weak sense (`tau_w >= p_g(w) - eps_L` for all
+  tested `w`, at least one `tau_w <= p_g(w) + eps_L`; repair R-CH-6):
+  above-window coordinates are inert on `Z_w` (they accept under every
+  truth), so rejection of a wrong truth on `Z_w` must come from an
   in-window coordinate. Completeness (joint acceptance under `g`
   `>= 7/8`) forces `ell_w < phi_g(w) + s_H(n)` at every tested `w`.*
-- *(iv) A complete in-window check whose thresholds satisfy
+- *(iv) A complete check (hence (iii)) whose thresholds satisfy
   `ell_w <= phi_S(w) - s_B(n,|T|)` at every tested `w` accepts a wrong
   truth `S` with probability `>= 13/16` (soundness fails). Hence a
-  complete and sound in-window check must thread a `phi`-gap:
+  complete and sound check must thread a `phi`-gap:
   at some tested `w`,
   `phi_S(w) - s_B < ell_w < phi_g(w) + s_H`.
-  The sufficient `mu`-condition of Theorem NearDF is dead at Hoeffding
-  scale (imported MU-obs); at the Bernstein scale used here its
-  exploitability is exactly the open `phi`-margin question of Section 6:
-  it needs `phi_g(w) - phi_S(w)` positive of order `eta_L/sqrt(n)`,
-  while the imported uniform upper bound is `2e^{-gamma L}`, i.e. larger
-  by a factor of order `sqrt(n)` — neither horn is decided uniformly.*
+  This is necessary, not sufficient for separation. The sufficient
+  `mu`-condition of Theorem NearDF is dead at Hoeffding scale (imported
+  MU-obs, which rules out that condition with its constant `2 sqrt(32)`,
+  not every use of a `phi`-gap; repair R-CH-4); at the Bernstein scale
+  used here its exploitability is exactly the open `phi`-margin question
+  of Section 6: it needs `phi_g(w) - phi_S(w)` positive of order
+  `eta_L/sqrt(n)`, while the imported uniform upper bound is
+  `2e^{-gamma L}`, i.e. larger by a factor of order `sqrt(n)` — neither
+  horn is decided uniformly.*
 
 *Consequences (imported audited, re-derived in the `Z_w` language).*
 SD and PD_c of Theorem SpanObs fail by alternative (ii); every
@@ -144,7 +157,12 @@ as in [b-gt-l-width9-506.md](b-gt-l-width9-506.md) Sections 0--1 and
 [composition3-promise-506.md](composition3-promise-506.md) Sections 1--3
 (imported at their audited scopes). Class DF0 is class DF of
 [lemmaw-near-506.md](lemmaw-near-506.md) Section 1.1 (candidate-only
-subsets, read-independent thresholds); Lemma W itself stays **OPEN**.
+subsets, read-independent thresholds, header `L <= |g| <= U`); Lemma W
+itself stays **OPEN**. Throughout, `m' = |g|` is the length of the
+candidate under test; the obstruction instantiates `g` as one of the
+two-run witnesses `g'_L = A^{L+5}G` or `g_L = A^{L+12}CA^{L-2}C` (in class
+by (J6)), so for the witness `L <= m' <= 2L+12` (repair R-CH-7); the
+check class itself is all of DF0, with candidates of length up to `U`.
 
 Imported audited inputs, at their stated scopes:
 
@@ -189,30 +207,40 @@ for `L >= 100` since `e^{L/100} >= 2` (from `e >= E20 >= 5/2`;
 verifier block [B]). []
 
 **Theorem CHERN-1.** *Bernstein's inequality for bounded summands
-(imported standard tool, explicit constants) applied to the iid summands
-`F(Y_i)` (range `eta_L`, variance proxy `eta_L^2`) gives, with
+(imported standard tool, exact hypotheses below) applied to the iid
+summands `X_i = F(Y_i) - phi_x(w)` gives, with
 `A(w) = (1/n) sum_i F(Y_i)` and `phi_x(w) = E_x[F]`:*
 
 ```
-Pr_x[ |A(w) - phi_x(w)| >= t ] <= 2 exp(-n t^2/(2 eta_L^2 + 2 eta_L t/3)).
+Pr_x[ |A(w) - phi_x(w)| >= t ] <= 2 exp(-n t^2/(2 eta_L^2 + (40/59) eta_L t)).
 ```
 
+*The textbook statement used is: for independent `X_i` with
+`E X_i = 0`, `|X_i| <= D` almost surely and `sum_i E X_i^2 <= v`,*
+`Pr[|sum_i X_i| >= s] <= 2 exp(-s^2/(2v + 2Ds/3))`. *Here `X_i` are iid,
+`E X_i = 0`, `E X_i^2 = Var(F) <= eta_L^2` so `v = n eta_L^2`, and the
+centred range is `D = (60/59) eta_L`, not `eta_L` (repair R-CH-1: the
+values of `F` are `(59/56)^L (-1)^j 59^{-(K_L+1+j)}` for
+`0 <= j <= L-K_L-1`, so `max F - min F = eta_L (1 + 1/59)`).*
 *With `s_H(n) = 3 eta_L sqrt(ln 64/n)` the exponent is at least `ln 64`
 for every `n >= 1` (numerator `9 eta_L^2 ln 64`; denominator
-`2 eta_L^2 (1 + sqrt(ln 64/n)) <= 2 eta_L^2 (1 + 2.1)` using
-`ln 64 = 6 ln 2 <= 4.2` from `ln 2 <= 0.7` and `ln 64 >= 33/8` from
-`e^{11/4} <= 16`; verifier block [B]), so the tail is at most
-`1/32`. With `s_B(n,T) = 3 eta_L sqrt(ln(64|T|)/n)` the exponent is at
-least `ln(64|T|)` whenever `ln(64|T|) <= 12.25n`, in particular when
-`49n >= 24 + 4 bitlen(|T|)` (using `ln z <= log2 z`; verifier [B]),
-so the per-coordinate tail is at most `1/(32|T|)`. The upper-side
-threshold `U_w` needs no tail bound at all (Section 3). []
+`eta_L^2 (2 + (120/59) sqrt(ln 64/n)) <= eta_L^2 (2 + (120/59)(21/10))`
+using `ln 64 = 6 ln 2 <= 4.2` from `ln 2 <= 0.7` and
+`ln 64 >= 33/8` from `e^{11/4} <= 16`; verifier block [B]), so the tail
+is at most `1/32`. With `s_B(n,T) = 3 eta_L sqrt(ln(64|T|)/n)` the
+exponent is at least `ln(64|T|)` whenever
+`ln(64|T|) <= n (413/120)^2 = 11.845... n`, in particular when
+`49n >= 24 + 4 bitlen(|T|)` (using `ln 64 <= 4.2` and
+`ln |T| <= bitlen(|T|) ln 2 <= (7/10) bitlen(|T|)`; verifier [B]), so the
+per-coordinate tail is at most `1/(32|T|)`. The upper-side threshold
+`U_w` needs no tail bound at all (Section 3). []
 
 *Remark (scale; proved here).* The Hoeffding form used in
 [lemmaw-near-506.md](lemmaw-near-506.md) Section 3.3 has range `eps_L`;
-the Bernstein range here is `eta_L <= e^{-gamma L}`, smaller by the
-factor `e^{-(gamma-1/10)L} <= e^{-L/100}`. The fluctuation scale drops
-from `eps_L/sqrt(n)` to `eta_L/sqrt(n)`. Since
+the Bernstein centred range here is `(60/59) eta_L <= (60/59) e^{-gamma L}`
+(repair R-CH-1), smaller by the factor
+`(60/59) e^{-(gamma-1/10)L} <= e^{-L/100}` for `L >= 100`. The
+fluctuation scale drops from `eps_L/sqrt(n)` to `eta_L/sqrt(n)`. Since
 `eta_L >= e^{-gamma L}/59`, the new scale is tight up to the absolute
 factor `59`.
 
@@ -226,18 +254,22 @@ factor `59`.
 `1/16` uses (T-D) with `m' >= 2`); jointly over `T(g)`,
 `Pr_x[union_w Z_w^c] <= |T(g)| n e^{-L/1250} <= 1/8` by (T-D) of
 (JNEAR). A near read contributes `(59/56)^L (-1/59)^k/n` with
-`k <= L/25`, i.e. a huge positive spike for small `k`; such spikes can
-only push `Pdec` upward, hence only add rejections (upper side). Both
-sides of the analysis therefore reduce to the far average `A` plus the
-counted `Pr[Z^c]` terms. The upper acceptance side needs no concentration
-bound in the in-window (or above-window) regime: for `L >= 100` and
-`tau_w >= p_g(w) - eps_L`,
-`U_w - eta_L >= 2p_g(w) - eps_L - eta_L >= 1/m' > 0` (since
+`k <= L/25`, a huge spike of sign `(-1)^k` (positive for even `k`,
+negative for odd `k`; repair R-CH-3); both signs only add rejections at
+in-window thresholds, and the near event is counted in `Pr[Z^c]` under
+every truth. Both sides of the analysis therefore reduce to the far
+average `A` plus the counted `Pr[Z^c]` terms. The upper acceptance side
+needs no concentration bound in the in-window (or above-window) regime:
+for `L >= 100`, `tau_w >= p_g(w) - eps_L` and `m' = |g| <= 2L+12`,
+`U_w - eta_L >= 2p_g(w) - eps_L - eta_L >= 1/m'` is **not** what the
+hypotheses give (repair R-CH-2); they give
+`2p_g(w) - eps_L - eta_L >= 2/m' - 2/(2L+12) >= 0` (since
 `p_g(w) >= 1/m'` on support and `eps_L + eta_L <= 2/(2L+12)`; verifier
 block [E] base at residues `5000..5024` plus 25-step induction with
-factors `(24/65)^2 <= 7/50` and `59^{24} <= 56^{25}/16`), so on `Z_w`
-(with `A(w) <= eta_L` pointwise) the upper side never rejects; its only
-failure mode is the counted `Pr[Z_w^c]`. []*
+factors `(24/65)^2 <= 7/50` and `59^{24} <= 56^{25}/16`), which suffices:
+on `Z_w` (with `A(w) <= eta_L` pointwise) `A(w) <= eta_L <= U_w`, so the
+upper side never rejects; its only failure mode is the counted
+`Pr[Z_w^c]`. []*
 
 ## 4. In-window margins
 
@@ -251,7 +283,8 @@ tested coordinate with `tau_w < p_g(w) - eps_L` rejects truth `g`
 (`|A(w)| <= eps_L`, deviation `>= p_g(w) - eps_L > tau_w`). Hence (i)
 and (ii) of Theorem CHERN-3, and: a complete check with every tested
 `tau_w >= p_g(w) - eps_L` can only reject a wrong truth at an in-window
-coordinate.*
+coordinate on the far event `Z_w` (off it rejection is charged to the
+counted `Pr[Z_w^c]`; repair R-CH-6).*
 
 *Proof of (i).* `Pr_g[accept] <= Pr_g[Z_w] + ... `: rejection at `w`
 occurs on all of `Z_w`, so `Pr_g[accept] <= Pr_g[Z_w^c] <= 1/16 < 7/8`.
@@ -272,7 +305,8 @@ forces the conclusion. []
 *Proof of (iv).* Assume completeness (so (iii) holds) and
 `ell_w <= phi_S(w) - s_B(n,|T|)` at every tested `w` (the `s_B` validity
 condition `49n >= 24 + 4 bitlen(|T|)` holds with wide margin since
-`n = n_L >= 4 B_L^4 (B_L+3)` while `|T| <= m' <= 2L+12`). Joint acceptance
+`n = n_L >= 4 B_L^4 (B_L+3)` and `|T| <= 4^L`, so
+`bitlen(|T|) <= 2L + 1`). Joint acceptance
 under `S` satisfies
 `>= 1 - sum_w Pr_S[Z_w^c] - sum_w Pr_S[A(w) < ell_w] - sum_w Pr_S[A(w) > U_w]`.
 The first sum is `<= 1/8` by (T-D); each middle term is `<= 1/(32|T|)`
@@ -282,9 +316,11 @@ by Theorem CHERN-1 (total `<= 1/32`); each upper term is `0` on `Z_w`
 complete and sound in-window check threads the gap at some tested `w`:
 `phi_S(w) - s_B < ell_w < phi_g(w) + s_H`. []
 
-**Comparison with MU-obs (imported).** By (JMUb) no `phi`-gap can be
-exploited at Hoeffding scale on the polynomial-`B` slice (`L >= 5000`,
-`C <= 10^13`). At the Bernstein scale here, threading needs
+**Comparison with MU-obs (imported).** By (JMUb) the sufficient
+`mu`-separation condition with its constant `2 sqrt(32)` cannot hold at
+Hoeffding scale on the polynomial-`B` slice (`L >= 5000`, `C <= 10^13`);
+MU-obs does not rule out every possible use of a `phi`-gap (repair
+R-CH-4). At the Bernstein scale here, threading needs
 `phi_g(w) - phi_S(w)` positive of order `eta_L/sqrt(n)` (up to the
 explicit `s_H + s_B` constants and the union width), while the imported
 uniform upper bound is `|phi_g - phi_S| <= 2e^{-gamma L}` (from (JMU),
@@ -305,11 +341,14 @@ Two-run family `S_L = A^{L+5}C`, `g_L = A^{L+12}CA^{L-2}C`,
 re-evaluation as in [lemmaw-mu-506.md](lemmaw-mu-506.md) Section 2),
 `|phi| <= eta_L`, mean identity `E[T] = p`, sign `(-1)^{K_L+1}`,
 margin `|phi_g - phi_S| <= 3 eta_L/20`, which upper-bounds
-`s_H(10^4) + s_B(10^4, m')` (evidence only; verifier block [C]). Fixed-`kappa` DF-small instances
+`s_H(10^4) + s_B(10^4, |T|)` (evidence only; verifier block [C]; the pair
+is certified in class only at `L = 10` by (J6), smaller `L` are
+illustrative). Fixed-`kappa` DF-small instances
 `L in {100, 200, 300}`, `kappa in {1/2, 9/10}`:
 `(1-kappa)/(2L+12) >= 2(24/65)^{L/10}` (exact), plus the induction step
 `24(2L+32) <= 65(2L+12)` at `L = 100` with the ratio
-`(2L+32)/(2L+12)` decreasing in `L` (verifier block [D]), so
+`(2L+32)/(2L+12)` decreasing in `L` (verifier block [D]), so for the
+witness candidate (`m' <= 2L+12`, repair R-CH-7)
 `tau_w = kappa p_g(w)` fails completeness for all `L >= 100` at those
 `kappa`. Obstruction-regime instances: exhibited
 `L* = 163872·5040·1250^7`, header `3·10^9 m'^4 <= n_L L`, and the
@@ -321,19 +360,24 @@ margin `|phi_g - phi_S| <= 3 eta_L/20`, which upper-bounds
 1. **The `phi`-margin at Bernstein scale.** Whether
    `phi_g(w) - phi_S(w) >= s_H(n) + s_B(n,|T|)` holds at a tested
    in-window coordinate for some in-class pair `(S,g)` near `B ~ L`
-   (equivalently, whether any in-window DF check threads the gap and
-   separates uniformly at `C N*`). Typicality plus Bernstein cannot
-   decide it: the signal, if any, is the exact far-mean difference at
-   resolution `eta_L/sqrt(n)`, exponentially below the window width.
+   (a sufficient form of threading; threading itself needs only
+   `phi_g - phi_S > -(s_H + s_B)` at some tested `w`, and it is
+   necessary, not sufficient, for separation; repair R-CH-5).
+   Typicality plus Bernstein cannot decide it: the signal, if any, is
+   the exact far-mean difference at resolution `eta_L/sqrt(n)`,
+   exponentially below the window width.
 2. **Anti-concentration of the far average.** A lower bound on the
    spread of `A(w)` (variance lower bound on `F` restricted to an
    in-class family) would sharpen the necessary side (iii) from
    `s_H(n)` toward the exact quantile; none is proved here.
-3. **Upper-tail (near-spike) separation.** Near reads are huge positive
-   spikes; they only add rejections at in-window thresholds, so they
-   cannot rescue an unsound check, but a check deliberately using the
-   upper side (thresholds below the window) is incomplete by (i). No
-   near-spike route is left open by (i)--(iv).
+3. **Upper-tail (near-spike) separation.** Near reads are huge spikes of
+   sign `(-1)^k` (repair R-CH-3); they only add rejections at in-window
+   thresholds and the near event has probability `<= 1/8` under every
+   truth, so they cannot by themselves supply the `7/8` rejection that
+   soundness needs; a check deliberately using the upper side
+   (thresholds below the window) is incomplete by (i). The near-event
+   asymmetry between `S` and `g` is counted in (i)--(iv), not separated:
+   whether it can sharpen the far-average criterion is not analysed.
 4. **Unchanged residues:** read-dependent thresholds/subsets (outside
    DF0 by definition, as in [lemmaw-near-506.md](lemmaw-near-506.md)
    Section 6); the cross-length `lcm` residual; order-`>= 3` uniform
@@ -367,9 +411,11 @@ decision):
 - [C] Two-run instances `L = 4..10`, `w = A^L`: mean identity
   `E_x[T] = p_x`; Theorem 2.5 far-mean re-evaluation
   (`far_t == M^L sum_v p(v) G_v`); `|phi| <= eta_L`;
-  `mu = phi/Pr[far]`; sign `(-1)^{K_L+1}`; margin
+  `mu` cross-checked against the aggregate mismatch law
+  (`far mean / far mass`, repair R-CH-9); sign `(-1)^{K_L+1}` with
+  `mu != 0` unguarded; margin
   `|phi_g - phi_S| <= 3 eta_L/20`, which upper-bounds
-  `s_H(10^4) + s_B(10^4, m')` via `(21/10)^2 >= 42/10`,
+  `s_H(10^4) + s_B(10^4, |T|)` via `(21/10)^2 >= 42/10`,
   `(29/10)^2 >= 84/10` and `ln 2 <= 0.7` (evidence only).
 - [D] DF-small `kappa` instances: exact
   `(1-kappa)·65^{L/10} >= 2(2L+12)·24^{L/10}` for
@@ -404,7 +450,7 @@ imports and one textbook Bernstein statement): the far-per-read envelope
 `e^{-gamma L}/59 <= eta_L <= e^{-gamma L}`; far-average tails at scale
 `eta_L/sqrt(n)` with explicit quantiles `s_H(n)` (tail `1/32`) and
 `s_B(n,|T|)` (tail `1/(32|T|)`); `Pdec = A + B` with `B = 0` on `Z_w`
-and near spikes only adding rejections; above-window thresholds inert on
+and near spikes of sign `(-1)^k` only adding rejections; above-window thresholds inert on
 `Z_w` (rejection must come from in-window coordinates); below-window
 fails completeness, all-above fails soundness (SD/PD_c by the latter,
 every `p_g`-scaled rule by the former; finite `kappa` instances plus
@@ -452,11 +498,11 @@ arithmetic).
   uniform upper bound by `~sqrt(n)`, so neither horn closes uniformly.
   Sharpening the scale was necessary and is done here; closing the gap
   needs pair-dependent `phi` computations, not better concentration.
-- *Upper-tail (near-spike) separation.* Near reads are huge positive
-  spikes, but they occur with probability `<= n e^{-L/1250}` (counted),
-  and at in-window thresholds they only add rejections; they cannot
-  rescue an unsound check, and exploiting them deliberately (thresholds
-  below the window) is incomplete by (i).
+- *Upper-tail (near-spike) separation.* Near reads are huge spikes of
+  sign `(-1)^k`, but they occur with probability `<= n e^{-L/1250}`
+  (counted), and at in-window thresholds they only add rejections; they
+  cannot by themselves rescue an unsound check, and exploiting them
+  deliberately (thresholds below the window) is incomplete by (i).
 - *Union-free soundness argument.* A single in-window coordinate with
   threshold near its far mean accepts/rejects with intermediate
   probability under both truths; joint soundness over `|T|` coordinates
@@ -484,3 +530,68 @@ Out-of-class candidate gate (`Phi_L` decision in `O(mL)`), unchanged.
 `origin/optimal-noisy`; this note, `verify_506_lemmaw_chern.py`, and the
 O7 gap-map entry are committed on it (signed; see branch history). Not
 merged into `optimal-noisy` or `main` by this packet.
+
+## 9. Audit repairs (2026-12-16)
+
+Applied by the independent audit
+[lemmaw-chern-506-review.md](lemmaw-chern-506-review.md) (PASS with
+repairs R-CH-1--R-CH-9); the audit's independent verifier is
+[`verify_506_lemmaw_chern_audit.py`](verify_506_lemmaw_chern_audit.py)
+(no shared code with `verify_506_lemmaw_chern.py`).
+
+- **R-CH-1 (Bernstein centred range, §0 and §2).** The summand
+  `F(Y) - phi_x(w)` has centred range `(60/59) eta_L`, not `eta_L`: the
+  values of `F` are `(59/56)^L (-1)^j 59^{-(K_L+1+j)}`,
+  `0 <= j <= L-K_L-1`, so `max F - min F = eta_L (1 + 1/59)`. The quoted
+  textbook statement (independent `X_i`, `E X_i = 0`, `|X_i| <= D`,
+  `sum E X_i^2 <= v`: `Pr[|sum X_i| >= s] <= 2exp(-s^2/(2v+2Ds/3))`) gives
+  `2 exp(-n t^2/(2 eta_L^2 + (40/59) eta_L t))`, not
+  `2 exp(-n t^2/(2 eta_L^2 + 2 eta_L t/3))`. Both tail conclusions are
+  unchanged: the `s_H` exponent is `9 Lambda/(2 + (120/59) sqrt(Lambda/n))`
+  `>= Lambda` because `sqrt(Lambda) <= 21/10` implies
+  `(120/59) sqrt(Lambda) <= 4.272 <= 7`; for `s_B` the union condition
+  `49n >= 24 + 4 bitlen(|T|)` still suffices with
+  `ln(64|T|) <= 4.2 + (7/10) bitlen(|T|)`. The scale remark becomes
+  `(60/59) e^{-(gamma-1/10)L} <= e^{-L/100}` for `L >= 100`.
+- **R-CH-2 (`U_w` upper side, §3).** `U_w - eta_L >= 1/m'` does not follow
+  from `p_g(w) >= 1/m'` and `eps_L + eta_L <= 2/(2L+12)`; it gives
+  `2/m' - 2/(2L+12) >= 0` (with equality possible at `m' = 2L+12`). That
+  non-strict bound is all the proof uses (`A(w) <= eta_L <= U_w` on
+  `Z_w`).
+- **R-CH-3 (sign of near spikes, §0 and §3).** `T_w 1_near =
+  (59/56)^L (-1/59)^k 1[k <= L/25]` is a huge spike of sign `(-1)^k`,
+  positive only for even `k`; it is not always positive. Both signs only
+  add rejections at in-window thresholds, and the near event is counted
+  in `Pr[Z_w^c]`, so the reductions to `A` plus counted terms stand.
+- **R-CH-4 (scope of MU-obs, §4).** Corollary MU-obs rules out the
+  sufficient `mu`-separation condition with its constant `2 sqrt(32)`
+  (at `L >= 5000`, `C <= 10^13`, `B <= 4L`), not every possible use of a
+  `phi`-gap at Hoeffding scale; the sentence is narrowed.
+- **R-CH-5 (§6 item 1).** Threading needs `phi_g - phi_S > -(s_H + s_B)`
+  at some tested `w` and is necessary, not sufficient, for separation;
+  the displayed positive-margin condition is a sufficient form, and
+  "equivalently" is removed.
+- **R-CH-6 (Theorem CHERN-3(iii) hypothesis, §0 and §4).** The proof
+  uses only `tau_w >= p_g(w) - eps_L` for every tested `w` (mixed
+  above-window/in-window thresholds), not that all thresholds are
+  in-window; the statement is narrowed to the weak in-window sense. In
+  the same direction Lemma 4.1's phrase "can only reject a wrong truth at
+  an in-window coordinate" is qualified to the far event `Z_w`; off it
+  the near event is counted.
+- **R-CH-7 (`m'`, §1 and §5).** `m'` was undefined. It is `|g|` for the
+  candidate under test, and the obstruction fixes the in-class two-run
+  witnesses `g'_L = A^{L+5}G` or `g_L = A^{L+12}CA^{L-2}C`, of length
+  `<= 2L+12`; this is what justifies `p_g(w) >= 1/m'` and
+  `|T(g)| <= m' <= 2L+12`. The check class remains the full DF0, with
+  candidates of length `L <= |g| <= U`.
+- **R-CH-8 (§6 item 3).** The near-event asymmetry between `S` and `g`
+  is counted in (i)--(iv), not separated; the near event has probability
+  `<= 1/8` under every truth, so it cannot by itself supply the `7/8`
+  rejection that soundness needs, but whether it can sharpen the
+  far-average criterion is not analysed. "No near-spike route is left
+  open" is withdrawn.
+- **R-CH-9 (packet verifier [C]).** Fourteen checks of the form
+  `mu == far_t / far_p` were tautologies (the function returns exactly
+  that quotient). They now compare `mu` with the far mean over the far
+  mass computed from the aggregate mismatch law, and the sign check is
+  unguarded (`mu != 0` is part of the check). The count stays `233`.
