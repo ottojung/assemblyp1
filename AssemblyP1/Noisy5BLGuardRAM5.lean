@@ -280,6 +280,44 @@ structure QPreInv {w : ℕ} (s : State w) (n L u base : ℕ) : Prop where
   hCount : regVal s rCount = 0
 
 set_option maxHeartbeats 800000 in
+theorem QFits.hPpos {n L u : ℕ} (hf : QFits n L u) : 0 < Pw n L :=
+  lt_of_lt_of_le (by norm_num) hf.hP2
+
+theorem QFits.sqPw {n L u : ℕ} (hf : QFits n L u) {x : ℕ} (h : x ≤ Pw n L) :
+    x * x ≤ Pw n L ^ 2 := by
+  rw [pow_two]
+  exact Nat.mul_le_mul h h
+
+theorem QFits.sqLt {n L u : ℕ} (hf : QFits n L u) {x : ℕ} (h : x ≤ Pw n L) :
+    x * x < 2 ^ (width n L) :=
+  lt_of_le_of_lt (hf.sqPw h) (hf.hlt 2 (by norm_num))
+
+theorem QFits.sum2Le {n L u : ℕ} (hf : QFits n L u) {a b : ℕ} (ha : a ≤ Pw n L)
+    (hb : b ≤ Pw n L) : a * a + b * b ≤ Pw n L ^ 3 := by
+  calc a * a + b * b ≤ Pw n L ^ 2 + Pw n L ^ 2 := Nat.add_le_add (hf.sqPw ha) (hf.sqPw hb)
+    _ = Pw n L ^ 2 * 2 := by ring
+    _ ≤ Pw n L ^ 2 * Pw n L := Nat.mul_le_mul_left _ hf.hP2
+    _ = Pw n L ^ 3 := by ring
+
+theorem QFits.sum4Le {n L u : ℕ} (hf : QFits n L u) {a b c d : ℕ} (ha : a ≤ Pw n L)
+    (hb : b ≤ Pw n L) (hc : c ≤ Pw n L) (hd : d ≤ Pw n L) :
+    ((a * a + b * b) + c * c) + d * d ≤ Pw n L ^ 4 := by
+  have h3 : ((a * a + b * b) + c * c) + d * d ≤
+      ((Pw n L ^ 2 + Pw n L ^ 2) + Pw n L ^ 2) + Pw n L ^ 2 :=
+    Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (hf.sqPw ha) (hf.sqPw hb)) (hf.sqPw hc))
+      (hf.sqPw hd)
+  have e : ((Pw n L ^ 2 + Pw n L ^ 2) + Pw n L ^ 2) + Pw n L ^ 2 = Pw n L ^ 2 * 4 := by ring
+  have h4 : Pw n L ^ 2 * 4 ≤ Pw n L ^ 4 := by
+    have h4p : 4 ≤ Pw n L := hf.const_le 4 (by norm_num)
+    calc Pw n L ^ 2 * 4 ≤ Pw n L ^ 2 * Pw n L := Nat.mul_le_mul_left _ h4p
+      _ = Pw n L ^ 3 := by ring
+      _ ≤ Pw n L ^ 4 := Nat.pow_le_pow_right hf.hPpos (by norm_num)
+  calc ((a * a + b * b) + c * c) + d * d
+      ≤ ((Pw n L ^ 2 + Pw n L ^ 2) + Pw n L ^ 2) + Pw n L ^ 2 := h3
+    _ = Pw n L ^ 2 * 4 := e
+    _ ≤ Pw n L ^ 4 := h4
+
+set_option maxHeartbeats 800000 in
 theorem QFits.addPow {n L u : ℕ} (hf : QFits n L u) (x y k : ℕ) (hx : x ≤ Pw n L ^ k)
     (hy : y ≤ Pw n L ^ k) : x + y ≤ Pw n L ^ (k + 1) := by
   calc x + y ≤ Pw n L ^ k + Pw n L ^ k := Nat.add_le_add hx hy
@@ -668,5 +706,120 @@ theorem qSeg1b_runs {w : ℕ} (s : State w) (p v0 v1 v2 v3 : ℕ)
   · exact regVal_carry' qSeg1b s (j := 2) (k := 8) (by decide) p0 (by decide)
   · exact regVal_carry' qSeg1b s (j := 4) (k := 8) (by decide) p2 (by decide)
   · exact regVal_carry' qSeg1b s (j := 6) (k := 8) (by decide) p4 (by decide)
+
+/-! ## 7. The group sum of squares -/
+
+/-- `X = sum_a sum_a^2`. -/
+def qSeg2a : List Instr :=
+  [.bin .mul rX rS0 rS0,
+   .bin .mul rY rS1 rS1, .bin .add rX rX rY,
+   .bin .mul rY rS2 rS2, .bin .add rX rX rY,
+   .bin .mul rY rS3 rS3, .bin .add rX rX rY]
+
+/-- `X = 300 * X`. -/
+def qSeg2b : List Instr := [.imm rT2 300, .bin .mul rX rX rT2]
+
+theorem qSeg2a_length : qSeg2a.length = 7 := rfl
+theorem qSeg2b_length : qSeg2b.length = 2 := rfl
+
+theorem qSeg2a_preserves {r : Reg} (h : r ∉ [rX, rY]) : preserves r (block qSeg2a) := by
+  apply preserves_block
+  intro i hi
+  simp only [qSeg2a, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or, not_false_eq_true] at h
+  obtain ⟨h1, h2⟩ := h
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [preservesInstr] <;> first | exact h1 | exact h2
+
+theorem qSeg2b_preserves {r : Reg} (h : r ∉ [rX, rT2]) : preserves r (block qSeg2b) := by
+  apply preserves_block
+  intro i hi
+  simp only [qSeg2b, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or, not_false_eq_true] at h
+  obtain ⟨h1, h2⟩ := h
+  rcases hi with rfl | rfl <;> simp only [preservesInstr] <;> first | exact h1 | exact h2
+
+set_option maxHeartbeats 800000 in
+theorem qSeg2a_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (s0 s1 s2 s3 : ℕ) (hS0 : regVal s rS0 = s0) (hS1 : regVal s rS1 = s1)
+    (hS2 : regVal s rS2 = s2) (hS3 : regVal s rS3 = s3)
+    (b0 : s0 ≤ Pw n L) (b1 : s1 ≤ Pw n L) (b2 : s2 ≤ Pw n L) (b3 : s3 ≤ Pw n L) :
+    ∃ t, Runs (block qSeg2a) s t 15 ∧
+      regVal t rX = ((s0 * s0 + s1 * s1) + s2 * s2) + s3 * s3 ∧
+      AgreeExcept s t [rX, rY] := by
+  let a0 := (Instr.bin .mul rX rS0 rS0).exec s
+  let a1 := (Instr.bin .mul rY rS1 rS1).exec a0
+  let a2 := (Instr.bin .add rX rX rY).exec a1
+  let a3 := (Instr.bin .mul rY rS2 rS2).exec a2
+  let a4 := (Instr.bin .add rX rX rY).exec a3
+  let a5 := (Instr.bin .mul rY rS3 rS3).exec a4
+  let a6 := (Instr.bin .add rX rX rY).exec a5
+  have hbody : Runs (block qSeg2a) s a6 15 := by
+    have h := block_runs qSeg2a s
+    have he : execBlock qSeg2a s = a6 := rfl
+    rw [he] at h
+    rwa [qSeg2a_length] at h
+  have f0 : s0 * s0 < 2 ^ (width n L) := hf.sqLt b0
+  have p0 : regVal a0 rX = s0 * s0 := bin_mul_val s rX rS0 rS0 s0 s0 hS0 hS0 f0
+  have f1 : s1 * s1 < 2 ^ (width n L) := hf.sqLt b1
+  have p1 : regVal a1 rY = s1 * s1 := bin_mul_val a0 rY rS1 rS1 s1 s1
+    (regVal_carry qSeg2a s (j := 0) (k := 1) (by decide) hS1 (by decide))
+    (regVal_carry qSeg2a s (j := 0) (k := 1) (by decide) hS1 (by decide)) f1
+  have f2 : s0 * s0 + s1 * s1 < 2 ^ (width n L) :=
+    lt_of_le_of_lt (hf.sum2Le b0 b1) (hf.hlt 3 (by norm_num))
+  have p2 : regVal a2 rX = s0 * s0 + s1 * s1 := bin_add_val a1 rX rX rY _ _
+    (regVal_carry' qSeg2a s (j := 0) (k := 2) (by decide) p0 (by decide))
+    (regVal_carry' qSeg2a s (j := 1) (k := 2) (by decide) p1 (by decide)) f2
+  have f3 : s2 * s2 < 2 ^ (width n L) := hf.sqLt b2
+  have p3 : regVal a3 rY = s2 * s2 := bin_mul_val a2 rY rS2 rS2 s2 s2
+    (regVal_carry qSeg2a s (j := 0) (k := 3) (by decide) hS2 (by decide))
+    (regVal_carry qSeg2a s (j := 0) (k := 3) (by decide) hS2 (by decide)) f3
+  have f4 : (s0 * s0 + s1 * s1) + s2 * s2 < 2 ^ (width n L) :=
+    lt_of_le_of_lt
+      (Nat.add_le_add (hf.sum2Le b0 b1) (hf.sqPw b2) |>.trans (by
+        calc Pw n L ^ 3 + Pw n L ^ 2 ≤ Pw n L ^ 3 + Pw n L ^ 3 :=
+              Nat.add_le_add_left (Nat.pow_le_pow_right hf.hPpos (by norm_num)) _
+          _ ≤ Pw n L ^ 4 := by
+            have h : Pw n L ^ 3 * 2 ≤ Pw n L ^ 3 * Pw n L := Nat.mul_le_mul_left _ hf.hP2
+            calc Pw n L ^ 3 + Pw n L ^ 3 = Pw n L ^ 3 * 2 := by ring
+              _ ≤ Pw n L ^ 3 * Pw n L := h
+              _ = Pw n L ^ 4 := by ring)) (hf.hlt 4 (by norm_num))
+  have p4 : regVal a4 rX = (s0 * s0 + s1 * s1) + s2 * s2 := bin_add_val a3 rX rX rY _ _
+    (regVal_carry' qSeg2a s (j := 2) (k := 4) (by decide) p2 (by decide))
+    (regVal_carry' qSeg2a s (j := 3) (k := 4) (by decide) p3 (by decide)) f4
+  have f5 : s3 * s3 < 2 ^ (width n L) := hf.sqLt b3
+  have p5 : regVal a5 rY = s3 * s3 := bin_mul_val a4 rY rS3 rS3 s3 s3
+    (regVal_carry qSeg2a s (j := 0) (k := 5) (by decide) hS3 (by decide))
+    (regVal_carry qSeg2a s (j := 0) (k := 5) (by decide) hS3 (by decide)) f5
+  have f6 : ((s0 * s0 + s1 * s1) + s2 * s2) + s3 * s3 < 2 ^ (width n L) :=
+    lt_of_le_of_lt (hf.sum4Le b0 b1 b2 b3) (hf.hlt 4 (by norm_num))
+  have p6 : regVal a6 rX = ((s0 * s0 + s1 * s1) + s2 * s2) + s3 * s3 :=
+    bin_add_val a5 rX rX rY _ _
+      (regVal_carry' qSeg2a s (j := 4) (k := 6) (by decide) p4 (by decide))
+      (regVal_carry' qSeg2a s (j := 5) (k := 6) (by decide) p5 (by decide)) f6
+  exact ⟨a6, hbody, p6, fun rr hr => regVal_of_preserves hbody (qSeg2a_preserves hr)⟩
+
+theorem qSeg2b_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (sx : ℕ) (hX : regVal s rX = sx) (bx : sx ≤ Pw n L ^ 3) :
+    ∃ t, Runs (block qSeg2b) s t 5 ∧ regVal t rX = 300 * sx ∧
+      regVal t rT2 = 300 := by
+  let a0 := (Instr.imm rT2 300).exec s
+  let a1 := (Instr.bin .mul rX rX rT2).exec a0
+  have hbody : Runs (block qSeg2b) s a1 5 := by
+    have h := block_runs qSeg2b s
+    have he : execBlock qSeg2b s = a1 := rfl
+    rw [he] at h
+    rwa [qSeg2b_length] at h
+  have p0 : regVal a0 rT2 = 300 := imm_val s rT2 300 (hf.const 300 (by norm_num))
+  have p0X : regVal a0 rX = sx := by simpa [a0, Instr.exec, at_put_other] using hX
+  have f : 300 * sx < 2 ^ (width n L) := by
+    have h1 : 300 ≤ Pw n L := hf.const_le 300 (by norm_num)
+    have h : 300 * sx ≤ Pw n L ^ 4 := by
+      calc 300 * sx ≤ Pw n L * Pw n L ^ 3 := Nat.mul_le_mul h1 bx
+        _ = Pw n L ^ 4 := by ring
+    exact lt_of_le_of_lt h (hf.hlt 4 (by norm_num))
+  have pm : regVal a1 rX = sx * 300 := bin_mul_val a0 rX rX rT2 sx 300 p0X p0 (by rwa [Nat.mul_comm] at f)
+  exact ⟨a1, hbody, by rw [pm, Nat.mul_comm],
+    by simpa [a1, Instr.exec, at_put_other] using p0⟩
 
 end AssemblyP1.Noisy5BLGuardRAM5
