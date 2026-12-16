@@ -2492,6 +2492,30 @@ conjectures, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-AUD1-R-AUD3 (applied on this review branch); the repaired note is not re-audited.>>
 
+**Progress, not a closure (2026-12-16, O4 upper-bound packet; unaudited).**
+The note [x10-o4-upper-506.md](x10-o4-upper-506.md) (exact verifier
+`verify_506_x10_o4_upper.py`, `169` exact checks) continues the
+information-budget line on the two missing SEQ-TC steps (Info-Off) and
+(Info-Upper). Proved: the chain decomposition of the one-read count law
+at the slice (the count is a sum of independent residue-chain counts,
+Lemma U1) and KL subadditivity over the chains (Lemma U2). Verified
+finite (`L <= 32`): the exact mean structure (the start-averaged mean is
+the same for every `d != e` including `D'`, and the diagonal exceeds it
+by exactly `98(L-e)/(225L)`, i.e. the `Zbar` gap is exactly
+`tau_P = 98/(225L)`), the exact diagonal KL intervals (`L*KL` `2.82,
+7.59, 18.83` at `e = 1`), pointwise domination of every off-diagonal
+term by the diagonal, and the `e = 1` cycle identity. Computed float
+(general `e`, `L <= 1024`): `L*KL` decreases in `e`, is largest at
+`e = O(1)` and between two fifths and a half at `e = L/4`, so a single
+`U` of order `10^3` is plausible. Two routes are blocked and the
+obstruction measured: the chi-square between the two diagonal laws is
+`2.70, 3.42, 3.78` at `L = 64, 128, 256` (`Theta(1)`, not `O(1/L)`), so
+no `KL <= chi-square` argument can reach `U/L`; and the chain-product
+bound measures `Theta(1)` (`1.019` at `L = 64`, `e = 1`), showing no
+`1/L` decay. The dense-rate argument of the paper does not transfer to
+this class. Both steps stay **conjectures**, Corollary 6.2 stays
+conditional, and **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
