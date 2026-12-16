@@ -225,6 +225,11 @@ function staticChecks() {
 }
 
 // ---------------------------------------------------------------- chromedriver
+const pageLoadTimeoutMs = 30_000
+// Let WebDriver report the page-load error before the HTTP request expires.
+const driverCommandTimeoutMs = pageLoadTimeoutMs + 5_000
+const driverCleanupTimeoutMs = 5_000
+
 async function withChromedriver(fn) {
   // Port 0 lets ChromeDriver bind a free port without a probe-and-bind race.
   const child = spawn('chromedriver', ['--port=0'], {
@@ -257,12 +262,21 @@ async function browserChecks(base, driverUrl) {
 
   let sid = null
   const call = async (method, path, body) => {
-    const res = await fetch(`${driverUrl}${path}`, {
-      method,
-      headers: { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-    const text = await res.text()
+    const timeoutMs = method === 'DELETE' ? driverCleanupTimeoutMs : driverCommandTimeoutMs
+    const signal = AbortSignal.timeout(timeoutMs)
+    let text
+    try {
+      const res = await fetch(`${driverUrl}${path}`, {
+        method,
+        headers: { 'content-type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal,
+      })
+      text = await res.text()
+    } catch (error) {
+      if (!signal.aborted) throw error
+      throw new Error(`${method} ${path}: ChromeDriver did not respond within ${timeoutMs / 1000} seconds`, { cause: error })
+    }
     let json
     try {
       json = JSON.parse(text)
@@ -293,6 +307,7 @@ async function browserChecks(base, driverUrl) {
             binary: process.env.CHROME_BIN ?? execSync('which chromium').toString().trim(),
             args: ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900'],
           },
+          timeouts: { pageLoad: pageLoadTimeoutMs },
         },
       },
     })
@@ -301,7 +316,11 @@ async function browserChecks(base, driverUrl) {
   }
 
   async function goto(url, waitMs = 2200) {
-    await call('POST', `/session/${sid}/url`, { url })
+    try {
+      await call('POST', `/session/${sid}/url`, { url })
+    } catch (error) {
+      throw new Error(`Could not load ${new URL(url).pathname}: ${error.message}`, { cause: error })
+    }
     await sleep(waitMs)
   }
 
