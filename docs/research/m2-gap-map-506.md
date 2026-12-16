@@ -3811,6 +3811,25 @@ E27 keeps its label. (Numbers corrected by audit R-AUD5/R-AUD6, 2026-12-16.)
 5959 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the ratio bound Lemma 2.1, the alternating bound Lemma 2.2 and the 25-step upper ratio certificate Lemma 2.3 rechecked step by step and re-implemented independently; the M1 bound holds with large margins on exact small-L scans; R-AUD1: the sentence `P_d(K+1) <= P_0(K+1)` from stochastic dominance is false as stated - exact counterexample `P_1(3) = 0.263 > 0.220 = P_0(3)` at `L = 50, d = 1` - and is replaced by a likelihood-ratio-order argument valid for `L >= 106, d <= L/50` with the exact boundary check, the `L <= 693` paragraph covering the rest; unimodality now via log-concavity of `P_d`; the mean constant is `103/1500`, not `0.0687`; `|a_d| <= 1` is direct, not via Theorem MU); item 2 **PASS with repairs** (Lemmas 3.1-3.2 and the M2 variance chain rechecked; the conclusion holds with large margins; R-AUD2: the lower-bound exponential conversion via `600/1631` is invalid since `e = 2.71828... < 1631/600 = 2.71833...`, so `e^{-1/22} <= (600/1631)^{1/22}` is false; replaced by the `e >= 65/24` chain with `(500/483)^{22} <= 65/24` and the `(24/65)` base at `L = 10000..10024`, all exact); item 3 **PASS with repairs** (the inequality `Delta^2/Var_g <= 256 L e^{-L/5500}` and `SNR^2 < 1` at `L = 600000, n <= 5121 L^5` recomputed exactly with huge margins; R-AUD3: the sentence `So no single-coordinate far test separates there, even at the exact optimal threshold` is narrowed - an exact two-atom counterexample with equal means, equal variances and a 29/32-vs-0 interval separation proves `n Delta^2/Var < 1` alone never rules out a threshold test, so the mean-shift route is obstructed at the exact scale but separation is not disproved without shape (LLT) input; and the sample range is labelled as the `C0 = 1` slice of (JNEAR)); item 4 **PASS with repairs** (the conditional inequality recomputed; R-AUD4: (H-cov) is the normalised `lambda_min(M_g/eta_L^2) >= 1/(24L)`, without which the stated form is dimensionally inconsistent; the `no linear test separates` gloss is narrowed as in R-AUD3; the bound is stated for the two-run witness family with `K <= L+2`; (H-cov) verified finite at `L = 4..12` exact, open in general, not refuted); item 5 **PASS with repairs** (every display recomputed from the corrected joint law; R-AUD5/R-AUD6: the packet's mixed-case joint weights summed to `31/30`, the correct `(1,1)` weight is `1/30`; corrected gains `1.341, 1.352, 1.353, 1.348, 1.339, 1.328, 1.316`, peaking at `L = 6`, all `<= 1.36`; participation in `[1.57, 1.65]`; `L = 10` oracle `0.019442` vs far average `0.001436`, `13.5x`; corrected prefix growth and order-2 gains `2.399, 4.981`; diagonals and `Delta` unchanged; the no-amplification thesis stands); item 6 **PASS** (Blind inapplicable at `B ~ L` and open at own `B = h`; (6.1) left open; O7 OPEN, E27 unchanged; no general lower bound; no milestone claim; imports at audited scopes; (JPHI) context-only); item 7 **PASS with repairs** (packet verifier reruns `OK (1050 exact checks)`; all checks substantive, no tautologies found, but the joint-law bug and uncovered display values required R-AUD6 (verifier fixed in place, count unchanged) and R-AUD7 (note Status/`§7` pointer); independent audit verifier `OK (5959 exact checks)`, no shared code)>>
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Nonlinear criterion (6.1): box normal form and the Hellinger criterion,
+unsettled (2026-12-16, `o7llt` packet, unaudited).** The note
+[lemmaw-llt-506.md](lemmaw-llt-506.md) §0 (exact verifier
+[verify_506_lemmaw_llt.py](verify_506_lemmaw_llt.py), 955 exact checks,
+no shared code) proves: (i) the box normal form (Theorem LLT-1) -- at
+`n = n_L`, `B_L = 2L+12` and `L >= L_D(C0)`, a box (6.1) exists iff, up
+to an explicit `1/8` far-event slack, a conjunction of one-sided lower
+bounds on `A` exists, since every complete box has its upper side above
+`max A = eta_L`; (ii) the Hellinger criterion (Theorem LLT-2) --
+`n H^2 < 9/16` implies (6.1) is false, with the exact per-read law
+(Theorem LLT-3) and the second-difference collapse of the two-run
+profile; (iii) (H-cov) verified finite with exact `LDL^T` pivots at
+`L = 4..10` and the middle-block `d - c >= 1/(24L)` at `L = 4..16`,
+open in general (Theorem LLT-4). It does not settle (6.1): the exact
+finite brackets give only `H^2 <= (6/5)/L^2` at `L = 4..24` (too weak at
+`n = 5121 L^5`), and float evidence to `L = 10^4` suggests faster decay
+without proving it. Lemma W in general and O7 remain **OPEN**; E27 keeps
+its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
