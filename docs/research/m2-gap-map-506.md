@@ -2517,6 +2517,8 @@ reduced to `P_d = trace(M_d^L)/L` over the 208 Aho-Corasick nodes times the
 offset classes, and is not evaluated. The universal vote bound on `RES'`
 stays **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5N-1--R-O5N-4 (applied on this review branch); Theorem 2.2, the located-mass obstruction, the trace scheme and the scope pass, the joint-law `B_r` bound is proved but its certified range is repaired from `25..42` to `25..40` (the packet's paired run automaton loses runs across its scan boundary, so `J(0,s)`, `Sigma0`, `P_lower`, `B_max` and the `Psi` values were wrong, and the union condition must be imposed at `Psi`), and the universal O5 statement stays **OPEN**. Independent audit [x10-o5-next-506-review.md](x10-o5-next-506-review.md), verifier `verify_506_x10_o5_next_audit.py` (375 exact checks).>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
