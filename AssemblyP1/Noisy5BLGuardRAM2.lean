@@ -25,9 +25,10 @@ following are proved: the word-fit bundle `VumFits` under the gate
 steps); the `(V)` decision block (`vCode_runs`, 57 steps, output bit
 `varOK`); the `(UM)` decision block (`umCode_runs`, 41 steps, accumulator
 multiplied by `umOK` and by the `(V)` bit); and the four-letter loop
-(`vumLoop_runs`, 465 steps, both conjunctions).  The 26-instruction
-prelude, the epilogue and the composition `vumCode_runs` are **not** yet
-derived, so the equal-to-`psiOK` claim for the whole stage is not proved.
+(`vumLoop_runs`, 465 steps, both conjunctions), the 26-instruction prelude
+(`vumPre_runs`, 53 steps, establishing `VumInv` from the q10 input layout),
+the 2-instruction epilogue (`vumEpi_runs`, 5 steps) and the composition
+(`vumCode_runs`, 525 steps, both conjunctions at the input).
 
 This is an operational refinement of named sub-blocks only, not of the
 whole guard; the remaining stages are listed in
@@ -1781,5 +1782,391 @@ theorem vumLoop_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
   · rw [hUfin, prod_bit_eq bU (fun a => by dsimp only [bU]; split_ifs <;> omega)]
     exact hconjU
   · exact hag1.trans (hag2.trans (hag3.trans hag4))
+
+/-! ## 13. The prelude, the epilogue and the composed `(V)`/`(UM)` stage -/
+
+theorem vumPre_length : vumPre.length = 26 := rfl
+
+/-- State after the first `k` instructions of the prelude. -/
+def preState {w : ℕ} (s : State w) (k : ℕ) : State w := execBlock (vumPre.take k) s
+
+theorem preState_zero {w : ℕ} (s : State w) : preState s 0 = s := rfl
+
+theorem preState_succ {w : ℕ} (s : State w) (k : ℕ) (hk : k < 26) :
+    preState s (k + 1) =
+      (vumPre.get ⟨k, by simpa [vumPre_length] using hk⟩).exec (preState s k) := by
+  show execBlock (vumPre.take (k + 1)) s = _
+  rw [List.take_add_one]
+  simp only [execBlock, List.foldl_append]
+  rw [List.getElem?_eq_getElem (by simpa [vumPre_length] using hk), List.get_eq_getElem]
+  rfl
+
+theorem execBlock_take_drop {w : ℕ} (l : List Instr) (m : ℕ) (s : State w) :
+    execBlock (l.drop m) (execBlock (l.take m) s) = execBlock l s := by
+  unfold execBlock
+  rw [← List.foldl_append, List.take_append_drop]
+
+instance decPreservesInstr (r : Reg) (i : Instr) : Decidable (preservesInstr r i) := by
+  cases i <;> simp only [preservesInstr] <;> infer_instance
+
+theorem preserves_of_all {is : List Instr} {r : Reg}
+    (h : is.all (fun i => decide (preservesInstr r i)) = true) :
+    ∀ i ∈ is, preservesInstr r i := by
+  intro i hi
+  exact of_decide_eq_true (List.all_eq_true.mp h i hi)
+
+theorem regVal_execBlock_of_preserves {w : ℕ} (is : List Instr) (s : State w) (r : Reg)
+    (h : ∀ i ∈ is, preservesInstr r i) : regVal (execBlock is s) r = regVal s r := by
+  induction is generalizing s with
+  | nil => rfl
+  | cons i is ih =>
+    have hi : preservesInstr r i := h i (by simp)
+    have h1 : regVal (i.exec s) r = regVal s r := congrArg Fin.val (instr_frame r i s hi)
+    have h2 : regVal (execBlock is (i.exec s)) r = regVal (i.exec s) r :=
+      ih (i.exec s) (fun j hj => h j (by simp [hj]))
+    exact h2.trans h1
+
+theorem preState_fold {w : ℕ} (s : State w) {j k : ℕ} (hjk : j ≤ k) :
+    execBlock ((vumPre.take k).drop j) (preState s j) = preState s k := by
+  have h := execBlock_take_drop (vumPre.take k) j s
+  rwa [List.take_take, min_eq_left hjk] at h
+
+theorem preState_carry {w : ℕ} (s : State w) {r : Reg} {j k x : ℕ}
+    (h : regVal (preState s j) r = x) (hjk : j ≤ k) (_hk : k ≤ 26)
+    (hpres : ((vumPre.take k).drop j).all (fun i => decide (preservesInstr r i)) = true) :
+    regVal (preState s k) r = x := by
+  rw [← preState_fold s hjk, regVal_execBlock_of_preserves _ _ _ (preserves_of_all hpres), h]
+
+def memSafe : Instr → Bool
+  | .store _ _ => false
+  | _ => true
+
+theorem mem_execBlock_of_all {w : ℕ} (is : List Instr) (s : State w)
+    (h : is.all memSafe = true) : (execBlock is s).mem = s.mem := by
+  induction is generalizing s with
+  | nil => rfl
+  | cons i is ih =>
+    have hi : memSafe i = true := List.all_eq_true.mp h i (by simp)
+    have h2 : (execBlock is (i.exec s)).mem = (i.exec s).mem :=
+      ih (i.exec s) (List.all_eq_true.mpr (fun j hj => List.all_eq_true.mp h j (by simp [hj])))
+    have hmem : (i.exec s).mem = s.mem := by
+      cases i with
+      | imm d k => rfl
+      | mov d src => rfl
+      | bin op d a b => rfl
+      | load d a => rfl
+      | store a src => simp [memSafe] at hi
+      | readBit d ok =>
+        cases hs : s.bits with
+        | nil => simp only [Instr.exec, hs, State.put]
+        | cons b bs => simp only [Instr.exec, hs, State.put]
+    exact h2.trans hmem
+
+theorem vumPre_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (cb : ℕ) (hn : 0 < n) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hfits : VumFits n L u r g)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hV : regVal s rV = u + 2)
+    (hOne : regVal s rOne = 1)
+    (hSumB : regVal s rSumBase = n * L + 4)
+    (hSqB : regVal s rSqBase = n * L + 8)
+    (hCntG : regVal s rCntG = cb) (hcb4 : cb + 4 ≤ 2 ^ (width n L))
+    (hCnt : CntMem s cb (fun a => readCount g a))
+    (hAcc : AccMem s (n * L + 4) (n * L + 8) (letterSum r) (letterSqSum r)) :
+    ∃ t, Runs (block vumPre) s t 53 ∧ regVal t rA2 = 4 ∧ regVal t rOKV = 1 ∧
+      regVal t rOKU = 1 ∧ VumInv L n u t g r cb := by
+  have hW : 35 ≤ W n L := hfits.hW
+  have hw1 : 1 < 2 ^ (width n L) := hfits.hw1
+  have hn1 : 1 ≤ n := by omega
+  have hL1 : 1 ≤ L := by omega
+  have hv1 : 1 ≤ u + 2 := by omega
+  have hmul1 : ∀ a b : ℕ, 1 ≤ b → a ≤ a * b := by
+    intro a b hb
+    calc a = a * 1 := by ring
+      _ ≤ a * b := Nat.mul_le_mul_left _ hb
+  have h9L : 9 * L < 2 ^ (width n L) := by
+    have h2 : 1 ≤ L * L * (u + 2) := by
+      have h := Nat.mul_le_mul (Nat.mul_le_mul hL1 hL1) hv1
+      simpa using h
+    have h1 : 9 * L ≤ 9 * L * L * L * (u + 2) := by
+      calc 9 * L ≤ (9 * L) * (L * L * (u + 2)) := hmul1 _ _ h2
+        _ = 9 * L * L * L * (u + 2) := by ring
+    exact lt_of_le_of_lt h1 hfits.h9L3v
+  have h9LL : (9 * L) * L < 2 ^ (width n L) := by
+    have h2 : 1 ≤ L * (u + 2) := by
+      have h := Nat.mul_le_mul hL1 hv1
+      simpa using h
+    have h1 : (9 * L) * L ≤ 9 * L * L * L * (u + 2) := by
+      calc (9 * L) * L ≤ ((9 * L) * L) * (L * (u + 2)) := hmul1 _ _ h2
+        _ = 9 * L * L * L * (u + 2) := by ring
+    exact lt_of_le_of_lt h1 hfits.h9L3v
+  have h9LLL : ((9 * L) * L) * L < 2 ^ (width n L) := by
+    have h2 : 1 ≤ u + 2 := hv1
+    have h1 : ((9 * L) * L) * L ≤ 9 * L * L * L * (u + 2) := by
+      calc ((9 * L) * L) * L ≤ (((9 * L) * L) * L) * (u + 2) := hmul1 _ _ h2
+        _ = 9 * L * L * L * (u + 2) := by ring
+    exact lt_of_le_of_lt h1 hfits.h9L3v
+  have hdenVsq : (3600 * n * n) * (3600 * n * n) < 2 ^ (width n L) := by
+    have h1 : (3600 * n * n) * (3600 * n * n) ≤
+        9 * L * L * L * (u + 2) * ((3600 * n * n) * (3600 * n * n)) := by
+      have hc : 1 ≤ 9 * L * L * L * (u + 2) := by
+        have h := Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul
+          (Nat.mul_le_mul (by norm_num : 1 ≤ 9) hL1) hL1) hL1) hv1
+        simpa using h
+      calc (3600 * n * n) * (3600 * n * n)
+          = (3600 * n * n) * (3600 * n * n) * 1 := by ring
+        _ ≤ (3600 * n * n) * (3600 * n * n) * (9 * L * L * L * (u + 2)) :=
+            Nat.mul_le_mul_left _ hc
+        _ = 9 * L * L * L * (u + 2) * ((3600 * n * n) * (3600 * n * n)) := by ring
+    exact lt_of_le_of_lt h1 hfits.hRHSv
+  have hdenV : 3600 * n * n < 2 ^ (width n L) := by
+    have hx1 : 1 ≤ 3600 * n * n := by
+      have h := Nat.mul_le_mul (Nat.mul_le_mul (by norm_num : 1 ≤ 3600) hn1) hn1
+      simpa using h
+    have hx : 3600 * n * n ≤ (3600 * n * n) * (3600 * n * n) := by
+      calc 3600 * n * n = (3600 * n * n) * 1 := by ring
+        _ ≤ (3600 * n * n) * (3600 * n * n) := Nat.mul_le_mul_left _ hx1
+    exact lt_of_le_of_lt hx hdenVsq
+  have hdenV2 : ((3600 * n) * n) * ((3600 * n) * n) < 2 ^ (width n L) := by
+    have h := hdenVsq
+    rw [show 3600 * n * n = (3600 * n) * n by ring] at h
+    exact h
+  have h3600n : 3600 * n < 2 ^ (width n L) := by
+    have h := hdenV
+    have h2 : 3600 * n ≤ 3600 * n * n := by
+      calc 3600 * n = 3600 * n * 1 := by ring
+        _ ≤ 3600 * n * n := Nat.mul_le_mul_left _ hn1
+    exact lt_of_le_of_lt h2 h
+  have hT1 : (u + 2) + 1 < 2 ^ (width n L) := by
+    have h := hfits.h256u3
+    have h2 : (u + 2) + 1 = u + 3 := by omega
+    rw [h2]
+    omega
+  have h256u3 : 256 * ((u + 2) + 1) < 2 ^ (width n L) := by
+    have h := hfits.h256u3
+    have h2 : (u + 2) + 1 = u + 3 := by omega
+    rwa [h2]
+  have hRHSu : 256 * ((u + 2) + 1) * ((900 * (n * L)) * (900 * (n * L))) <
+      2 ^ (width n L) := by
+    have h := hfits.hRHSu
+    have h2 : (u + 2) + 1 = u + 3 := by omega
+    rwa [h2] at h
+  have hN0 : regVal (preState s 0) rN = n := hN
+  have hL0 : regVal (preState s 0) rL = L := hLr
+  have hV0 : regVal (preState s 0) rV = u + 2 := hV
+  have hOne0 : regVal (preState s 0) rOne = 1 := hOne
+  have q1 : regVal (preState s 2) rT1 = 5 := by
+    rw [preState_succ s 1 (by norm_num)]
+    exact imm_val (preState s 1) rT1 5 (const_lt_width hW (by norm_num))
+  have q2 : regVal (preState s 3) r5N = 5 * n := by
+    rw [preState_succ s 2 (by norm_num)]
+    exact bin_mul_val (preState s 2) r5N rT1 rN 5 n q1
+      (preState_carry s hN0 (by decide) (by decide) (by decide)) hfits.h5n
+  have q3 : regVal (preState s 4) rT1 = 59 := by
+    rw [preState_succ s 3 (by norm_num)]
+    exact imm_val (preState s 3) rT1 59 (const_lt_width hW (by norm_num))
+  have q4 : regVal (preState s 5) r59L = 59 * L := by
+    rw [preState_succ s 4 (by norm_num)]
+    exact bin_mul_val (preState s 4) r59L rT1 rL 59 L q3
+      (preState_carry s hL0 (by decide) (by decide) (by decide)) hfits.h59L
+  have q5 : regVal (preState s 6) rNL = n * L := by
+    rw [preState_succ s 5 (by norm_num)]
+    exact bin_mul_val (preState s 5) rNL rN rL n L
+      (preState_carry s hN0 (by decide) (by decide) (by decide))
+      (preState_carry s hL0 (by decide) (by decide) (by decide)) hfits.hNL
+  have q6 : regVal (preState s 7) rT1 = 9 := by
+    rw [preState_succ s 6 (by norm_num)]
+    exact imm_val (preState s 6) rT1 9 (const_lt_width hW (by norm_num))
+  have q7 : regVal (preState s 8) rTauV = 9 * L := by
+    rw [preState_succ s 7 (by norm_num)]
+    exact bin_mul_val (preState s 7) rTauV rT1 rL 9 L q6
+      (preState_carry s hL0 (by decide) (by decide) (by decide)) h9L
+  have q8 : regVal (preState s 9) rTauV = (9 * L) * L := by
+    rw [preState_succ s 8 (by norm_num)]
+    exact bin_mul_val (preState s 8) rTauV rTauV rL (9 * L) L q7
+      (preState_carry s hL0 (by decide) (by decide) (by decide)) h9LL
+  have q9 : regVal (preState s 10) rTauV = ((9 * L) * L) * L := by
+    rw [preState_succ s 9 (by norm_num)]
+    exact bin_mul_val (preState s 9) rTauV rTauV rL ((9 * L) * L) L q8
+      (preState_carry s hL0 (by decide) (by decide) (by decide)) h9LLL
+  have q10 : regVal (preState s 11) rTauV = ((9 * L) * L) * L * (u + 2) := by
+    rw [preState_succ s 10 (by norm_num)]
+    exact bin_mul_val (preState s 10) rTauV rTauV rV (((9 * L) * L) * L) (u + 2) q9
+      (preState_carry s hV0 (by decide) (by decide) (by decide)) hfits.h9L3v
+  have q11 : regVal (preState s 12) rT1 = 3600 := by
+    rw [preState_succ s 11 (by norm_num)]
+    exact imm_val (preState s 11) rT1 3600 (const_lt_width hW (by norm_num))
+  have q12 : regVal (preState s 13) rDenV = 3600 * n := by
+    rw [preState_succ s 12 (by norm_num)]
+    exact bin_mul_val (preState s 12) rDenV rT1 rN 3600 n q11
+      (preState_carry s hN0 (by decide) (by decide) (by decide)) h3600n
+  have q13 : regVal (preState s 14) rDenV = (3600 * n) * n := by
+    rw [preState_succ s 13 (by norm_num)]
+    exact bin_mul_val (preState s 13) rDenV rDenV rN (3600 * n) n q12
+      (preState_carry s hN0 (by decide) (by decide) (by decide)) hdenV
+  have q14 : regVal (preState s 15) rDenV2 =
+      ((3600 * n) * n) * ((3600 * n) * n) := by
+    rw [preState_succ s 14 (by norm_num)]
+    exact bin_mul_val (preState s 14) rDenV2 rDenV rDenV ((3600 * n) * n) ((3600 * n) * n)
+      q13 q13 hdenV2
+  have q15 : regVal (preState s 16) rRHSv =
+      (((9 * L) * L) * L * (u + 2)) * (((3600 * n) * n) * ((3600 * n) * n)) := by
+    rw [preState_succ s 15 (by norm_num)]
+    exact bin_mul_val (preState s 15) rRHSv rTauV rDenV2
+      (((9 * L) * L) * L * (u + 2)) (((3600 * n) * n) * ((3600 * n) * n))
+      (preState_carry s q10 (by decide) (by decide) (by decide))
+      (preState_carry s q14 (by decide) (by decide) (by decide)) hfits.hRHSv
+  have q16 : regVal (preState s 17) rT1 = (u + 2) + 1 := by
+    rw [preState_succ s 16 (by norm_num)]
+    exact bin_add_val (preState s 16) rT1 rV rOne (u + 2) 1
+      (preState_carry s hV0 (by decide) (by decide) (by decide))
+      (preState_carry s hOne0 (by decide) (by decide) (by decide)) hT1
+  have q17 : regVal (preState s 18) rT2 = 256 := by
+    rw [preState_succ s 17 (by norm_num)]
+    exact imm_val (preState s 17) rT2 256 (const_lt_width hW (by norm_num))
+  have q18 : regVal (preState s 19) rTauUM = 256 * ((u + 2) + 1) := by
+    rw [preState_succ s 18 (by norm_num)]
+    exact bin_mul_val (preState s 18) rTauUM rT2 rT1 256 ((u + 2) + 1) q17
+      (preState_carry s q16 (by decide) (by decide) (by decide)) h256u3
+  have q19 : regVal (preState s 20) rT1 = 900 := by
+    rw [preState_succ s 19 (by norm_num)]
+    exact imm_val (preState s 19) rT1 900 (const_lt_width hW (by norm_num))
+  have q20 : regVal (preState s 21) rDenUM = 900 * (n * L) := by
+    rw [preState_succ s 20 (by norm_num)]
+    exact bin_mul_val (preState s 20) rDenUM rT1 rNL 900 (n * L) q19
+      (preState_carry s q5 (by decide) (by decide) (by decide)) hfits.h900nL
+  have q21 : regVal (preState s 22) rDenUM2 =
+      (900 * (n * L)) * (900 * (n * L)) := by
+    rw [preState_succ s 21 (by norm_num)]
+    exact bin_mul_val (preState s 21) rDenUM2 rDenUM rDenUM (900 * (n * L)) (900 * (n * L))
+      q20 q20 hfits.hDenUM
+  have q22 : regVal (preState s 23) rRHSu =
+      (256 * ((u + 2) + 1)) * ((900 * (n * L)) * (900 * (n * L))) := by
+    rw [preState_succ s 22 (by norm_num)]
+    exact bin_mul_val (preState s 22) rRHSu rTauUM rDenUM2
+      (256 * ((u + 2) + 1)) ((900 * (n * L)) * (900 * (n * L)))
+      (preState_carry s q18 (by decide) (by decide) (by decide))
+      (preState_carry s q21 (by decide) (by decide) (by decide)) hRHSu
+  have q23 : regVal (preState s 24) rOKV = 1 := by
+    rw [preState_succ s 23 (by norm_num)]
+    exact imm_val (preState s 23) rOKV 1 hw1
+  have q24 : regVal (preState s 25) rOKU = 1 := by
+    rw [preState_succ s 24 (by norm_num)]
+    exact imm_val (preState s 24) rOKU 1 hw1
+  have q25 : regVal (preState s 26) rA2 = 4 := by
+    rw [preState_succ s 25 (by norm_num)]
+    exact imm_val (preState s 25) rA2 4 (const_lt_width hW (by norm_num))
+  have q15' : regVal (preState s 16) rRHSv =
+      9 * L ^ 3 * (u + 2) * (3600 * n ^ 2) ^ 2 := by
+    rw [q15]; ring
+  have q22' : regVal (preState s 23) rRHSu =
+      256 * (u + 3) * (900 * (n * L)) ^ 2 := by
+    rw [q22]
+    have h2 : (u + 2) + 1 = u + 3 := by omega
+    rw [h2]; ring
+  have hbody : Runs (block vumPre) s (preState s 26) 53 := by
+    have h := block_runs vumPre s
+    have he : execBlock vumPre s = preState s 26 := rfl
+    rw [he, vumPre_length] at h
+    norm_num at h
+    exact h
+  have hmem : (preState s 26).mem = s.mem :=
+    mem_execBlock_of_all (vumPre.take 26) s (by decide)
+  have hOKV26 : regVal (preState s 26) rOKV = 1 :=
+    preState_carry s q23 (by decide) (by decide) (by decide)
+  have hOKU26 : regVal (preState s 26) rOKU = 1 :=
+    preState_carry s q24 (by decide) (by decide) (by decide)
+  refine ⟨preState s 26, hbody, q25, hOKV26, hOKU26, ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    hcb4, ?_, ?_, ?_, ?_, ?_⟩⟩
+  · exact preState_carry s hN0 (by decide) (by decide) (by decide)
+  · exact preState_carry s hL0 (by decide) (by decide) (by decide)
+  · exact preState_carry s q2 (by decide) (by decide) (by decide)
+  · exact preState_carry s q4 (by decide) (by decide) (by decide)
+  · exact preState_carry s q5 (by decide) (by decide) (by decide)
+  · exact preState_carry s q15' (by decide) (by decide) (by decide)
+  · exact preState_carry s q22' (by decide) (by decide) (by decide)
+  · exact preState_carry s (j := 0) hSumB (by decide) (by decide) (by decide)
+  · exact preState_carry s (j := 0) hSqB (by decide) (by decide) (by decide)
+  · exact preState_carry s (j := 0) hCntG (by decide) (by decide) (by decide)
+  · exact preState_carry s (j := 0) hOne0 (by decide) (by decide) (by decide)
+  · intro a; rw [hmem]; exact hCnt a
+  · exact ⟨fun a => by rw [hmem]; exact hAcc.1 a, fun a => by rw [hmem]; exact hAcc.2 a⟩
+  · rw [hOKV26]
+  · rw [hOKU26]
+
+/-- Epilogue: normalise the two accumulators to 0/1 (they are already 0/1). -/
+def vumEpi : List Instr :=
+  [.bin .eq rOKV rOKV rOne, .bin .eq rOKU rOKU rOne]
+
+theorem vumEpi_runs {w : ℕ} (s : State w) (hw1 : 1 < 2 ^ w)
+    (hOKV : regVal s rOKV ≤ 1) (hOKU : regVal s rOKU ≤ 1) (hOne : regVal s rOne = 1) :
+    ∃ t, Runs (block vumEpi) s t 5 ∧ regVal t rOKV = regVal s rOKV ∧
+      regVal t rOKU = regVal s rOKU ∧
+      (∀ rr, rr ≠ rOKV → rr ≠ rOKU → regVal t rr = regVal s rr) ∧ t.mem = s.mem := by
+  let a0 := (Instr.bin .eq rOKV rOKV rOne).exec s
+  let a1 := (Instr.bin .eq rOKU rOKU rOne).exec a0
+  have hbody : Runs (block vumEpi) s a1 5 := by
+    have h := block_runs vumEpi s
+    have he : execBlock vumEpi s = a1 := rfl
+    rw [he] at h
+    norm_num [vumEpi] at h
+    exact h
+  have p0V : regVal a0 rOKV = regVal s rOKV := by
+    have h := bin_eq_val s rOKV rOKV rOne (regVal s rOKV) 1 rfl hOne hw1
+    rw [h]
+    split_ifs with hc
+    · exact hc.symm
+    · omega
+  have p0U : regVal a0 rOKU = regVal s rOKU := by
+    simp [a0, Instr.exec, at_put_other]
+  have p1V : regVal a1 rOKV = regVal a0 rOKV := by
+    simp [a1, Instr.exec, at_put_other]
+  have p1U : regVal a1 rOKU = regVal a0 rOKU := by
+    have h := bin_eq_val a0 rOKU rOKU rOne (regVal a0 rOKU) 1 rfl
+      (by simpa [a0, Instr.exec, at_put_other] using hOne) hw1
+    rw [h]
+    have h0 : regVal a0 rOKU ≤ 1 := by rw [p0U]; exact hOKU
+    split_ifs with hc
+    · exact hc.symm
+    · omega
+  refine ⟨a1, hbody, p1V.trans p0V, p1U.trans p0U, ?_, rfl⟩
+  intro rr h1 h2
+  have h0 : regVal a0 rr = regVal s rr :=
+    at_put_other s rOKV rr (Bin.eq.eval (s.get rOKV) (s.get rOne)) h1
+  have h1' : regVal a1 rr = regVal a0 rr :=
+    at_put_other a0 rOKU rr (Bin.eq.eval (a0.get rOKU) (a0.get rOne)) h2
+  exact h1'.trans h0
+
+theorem vumCode_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (cb : ℕ) (hn : 0 < n) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hgate : gate L u n = true)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hV : regVal s rV = u + 2)
+    (hOne : regVal s rOne = 1)
+    (hSumB : regVal s rSumBase = n * L + 4)
+    (hSqB : regVal s rSqBase = n * L + 8)
+    (hCntG : regVal s rCntG = cb) (hcb4 : cb + 4 ≤ 2 ^ (width n L))
+    (hCnt : CntMem s cb (fun a => readCount g a))
+    (hAcc : AccMem s (n * L + 4) (n * L + 8) (letterSum r) (letterSqSum r)) :
+    ∃ t, Runs vumCode s t 525 ∧
+      regVal t rOKV = (if vConjOK hn (u + 2) g r then 1 else 0) ∧
+      regVal t rOKU = (if umConjOK hn (by omega : 0 < L) u g r then 1 else 0) ∧
+      525 ≤ 256 * (n * L) + 64 := by
+  have hfits : VumFits n L u r g := vumFits_of_gate hgate hL hu r g
+  obtain ⟨t1, hR1, hA21, hOKV1, hOKU1, hinv1⟩ :=
+    vumPre_runs s g r cb hn hL hu hfits hN hLr hV hOne hSumB hSqB hCntG hcb4 hCnt hAcc
+  obtain ⟨t2, hR2, hKV, hKU, _hA22, hag2, _hmem2⟩ :=
+    vumLoop_runs t1 g r cb hn hL hu hfits hA21 hOKV1 hOKU1 hinv1
+  have hOne2 : regVal t2 rOne = 1 :=
+    (hag2 rOne (by decide)).trans hinv1.hOne
+  obtain ⟨t3, hR3, hOKV3, hOKU3, _hfr3, _hmem3⟩ :=
+    vumEpi_runs t2 hfits.hw1 (by rw [hKV]; split_ifs <;> omega)
+      (by rw [hKU]; split_ifs <;> omega) hOne2
+  refine ⟨t3, Runs.seq hR1 (Runs.seq hR2 hR3), ?_, ?_, ?_⟩
+  · rw [hOKV3, hKV]
+  · rw [hOKU3, hKU]
+  · have h2 : 2 ≤ n * L := by
+      have h := Nat.mul_le_mul (by omega : 1 ≤ n) hL
+      simpa using h
+    omega
+
 
 end AssemblyP1.Noisy5BLGuardRAM2
