@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
+import { lookup } from 'node:dns'
 import { createServer, request } from 'node:http'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
@@ -15,9 +16,9 @@ const gateway = createServer((req, res) => {
   if (req.method === 'POST' && /\/@server-(reactive|ref)\/nav(?:\?|$)/.test(req.url)) {
     navigationWrites += 1
   }
-  const forwarded = request({
-    hostname: upstream.hostname,
-    port: upstream.port,
+  const forwarded = request(upstream, {
+    // Keep IPv6 loopback eligible on machines with no other IPv6 address.
+    lookup: (hostname, options, callback) => lookup(hostname, { ...options, hints: 0 }, callback),
     method: req.method,
     path: req.url,
     headers: { ...req.headers, host: upstream.host },
