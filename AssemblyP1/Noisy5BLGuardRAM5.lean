@@ -1222,4 +1222,12 @@ theorem qSeg5_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
   · exact (regVal_carry' qSeg5 s (j := 3) (k := 8) (by decide) p3 (by decide))
   · exact (regVal_carry' qSeg5 s (j := 5) (k := 8) (by decide) p5 (by decide))
 
+
+/-! ## 11. The flat programs are the segment concatenations -/
+
+theorem qPre_eq_segments : qPre = qPre1 ++ qPre2 ++ qPre3a ++ qPre3b ++ qPre4 := rfl
+
+theorem qBody_eq_segments :
+    qBody = qSeg1a ++ qSeg1b ++ qSeg2a ++ qSeg2b ++ qSeg3a ++ qSeg3b ++ qSeg4 ++ qSeg5 := rfl
+
 end AssemblyP1.Noisy5BLGuardRAM5
