@@ -789,4 +789,80 @@ theorem vSeg4_preserves {r : Reg} (h1 : r ≠ rD) (h2 : r ≠ rT2) (h3 : r ≠ r
   rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp only [preservesInstr] <;> first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
 
+/-! ## 7. Cast bridges with the statistic values kept as atoms
+
+The q10 attempt expanded `P`, `M`, `D` and `Rv` before `ring`, which made the
+final bridge exceed 1.6M heartbeats.  Here the word-level values are opaque
+atoms: each cast identity is a separate small lemma, and `vCastBridge`
+only assembles them through `vbit_eq`. -/
+
+theorem const_lt_width {n L c : ℕ} (hW : 35 ≤ W n L) (hc : c ≤ 2 ^ 35) :
+    c < 2 ^ (width n L) :=
+  lt_of_le_of_lt (const_le_pw hc hW) (pw_pow_lt_width (by norm_num) (by omega))
+
+theorem two_lt_width {n L : ℕ} (hW : 35 ≤ W n L) : 2 < 2 ^ (width n L) := by
+  have h1 : (2 : ℕ) ≤ Pw n L := lePw_of_pow hW
+  have h2 : Pw n L ^ 1 < 2 ^ (width n L) :=
+    pw_pow_lt_width (a := 1) (by norm_num) (by omega)
+  have h2' : Pw n L < 2 ^ (width n L) := by simpa using h2
+  exact lt_of_le_of_lt h1 h2'
+
+/-- The `(V)` numerator in the word-level atoms
+`P = 3600 n q`, `M = 3600 s^2 + n^2 (112 c + 59 L)`. -/
+theorem varDiff_num_eq {L n : ℕ} (hn : 0 < n) (g : DNARead L) (r : Fin n → DNARead L)
+    (a : DNA) {P M : ℕ} (hP : P = 3600 * (n * letterSqSum r a))
+    (hM : M = 3600 * (letterSum r a * letterSum r a) +
+      n * n * (112 * readCount g a + 59 * L)) :
+    (varDiff hn g r a).num = (P : ℤ) - M := by
+  rw [hP, hM]
+  unfold varDiff
+  push_cast
+  ring
+
+theorem varDiff_den_eq {L n : ℕ} (hn : 0 < n) (g : DNARead L) (r : Fin n → DNARead L)
+    (a : DNA) : (varDiff hn g r a).den = 3600 * n ^ 2 := rfl
+
+/-- Left cross product of `(V)`: `D^2 * 5n` is `num^2 * tauVSq.den` once
+`D` is the absolute value of the integer numerator. -/
+theorem v_lhs_eq {L n : ℕ} (hn : 0 < n) (v : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) {D : ℕ}
+    (hD : (D : ℤ) = ((varDiff hn g r a).num).natAbs) :
+    ((D ^ 2 * (5 * n) : ℕ) : ℤ) =
+      (varDiff hn g r a).num ^ 2 * (tauVSq L n v hn).den := by
+  have hden : (tauVSq L n v hn).den = 5 * n := rfl
+  have hsq : (D : ℤ) ^ 2 = (varDiff hn g r a).num ^ 2 := by
+    rw [hD, ← int_sq_natAbs]
+  calc ((D ^ 2 * (5 * n) : ℕ) : ℤ) = (D : ℤ) ^ 2 * ((5 * n : ℕ) : ℤ) := by
+        push_cast; ring
+    _ = (varDiff hn g r a).num ^ 2 * (tauVSq L n v hn).den := by rw [hsq, ← hden]
+
+/-- Right cross product of `(V)`: the word-level right side is
+`tauVSq.num * varDiff.den^2`. -/
+theorem v_rhs_eq {L n : ℕ} (hn : 0 < n) (v : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) {Rv : ℕ}
+    (hRv : Rv = 9 * L ^ 3 * v * (3600 * n ^ 2) ^ 2) :
+    (Rv : ℤ) = (tauVSq L n v hn).num * (varDiff hn g r a).den ^ 2 := by
+  rw [hRv]
+  unfold tauVSq varDiff
+  push_cast
+  ring
+
+/-- The `(V)` bit as computed by `vCode` equals the exact decision
+`varOK`, with `P`, `M`, `D`, `Rv` as atoms. -/
+theorem vCastBridge {L n : ℕ} (hn : 0 < n) (v : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (a : DNA) {P M D Rv le sq : ℕ}
+    (hP : P = 3600 * (n * letterSqSum r a))
+    (hM : M = 3600 * (letterSum r a * letterSum r a) +
+      n * n * (112 * readCount g a + 59 * L))
+    (hD : D = (P - M) + (M - P))
+    (hRv : Rv = 9 * L ^ 3 * v * (3600 * n ^ 2) ^ 2)
+    (hle : le = (if P < M then 1 else 0) + (if P = M then 1 else 0))
+    (hsq : sq = (if D ^ 2 * (5 * n) < Rv then 1 else 0) +
+      (if D ^ 2 * (5 * n) = Rv then 1 else 0)) :
+    le + sq * (1 - le) = (if varOK hn v g r a then 1 else 0) := by
+  have hnum : (varDiff hn g r a).num = (P : ℤ) - M := varDiff_num_eq hn g r a hP hM
+  have hD' : (D : ℤ) = ((varDiff hn g r a).num).natAbs := by
+    rw [hnum, natAbs_sub_add, ← hD]
+  exact vbit_eq hn v g r a hnum (v_lhs_eq hn v g r a hD') (v_rhs_eq hn v g r a hRv) hle hsq
+
 end AssemblyP1.Noisy5BLGuardRAM2
