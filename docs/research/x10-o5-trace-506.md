@@ -347,9 +347,17 @@ position `16`,
 (resp. `B_no`) is the 16-step product over `t = 0..15` with origin-0 outputs
 allowed (resp. none, defect letter `Z[0] = G` included), and `Q` is the
 no-output product over one defect-free period `t = 16..31` (letters
-`A^9 C A^6`). The remaining blocks repeat `Q` because `Z[t+16] = Z[t]` for
-`t >= 1` (the family is 16-periodic away from the defect; verifier `[B]`
-checks all 79 blocks at `k = 80`).
+`A^9 C A^6`). The remaining blocks repeat `Q`: every block `[16b, 16b+15]`
+with `b >= 1` equals `[16, 31]` letter by letter (for offset `j >= 1` both
+indices are congruent mod `16` and not the defect, so the letters are the
+defect-free periodic ones; at offset `0` both are `A`, the unique `G` being
+`Z[0]`); verifier `[B]` checks all 79 blocks at `k = 80`.
+
+*Repair note (2026-12-16, independent audit R-TRA-1).* The earlier sentence
+"`Z[t+16] = Z[t]` for `t >= 1`" is literally false at `t = L-16`
+(`Z[L] = Z[0] = G` while `Z[L-16] = A`); the block equality used here holds
+by the letter-by-letter argument above. The trace and all its values are
+unchanged.
 
 Let `D_k = T_0 - W` (integer, `0 <= D_k <= 208 * 60^{16k}` since every
 diagonal entry of either product is at most its row sum `<= 60^{16k}`), so
@@ -371,7 +379,7 @@ Selected exact values (verifier `[D]`; decimals are displays):
 
 | `k` | `P_0(k)` | `Bmax_ub(k)` | `Psi_lb(k)` |
 |---|---|---|---|
-| 25 | 0.548783258 | 0.068331296 | +0.380451962 |
+| 25 | 0.548783258 | 0.068331296 | +0.380451961 |
 | 40 | 0.444253464 | 0.099979711 | +0.244273753 |
 | 46 | 0.408246820 | 0.110835888 | +0.197410932 |
 | 47 | 0.402536076 | 0.113252741 | +0.189283335 |
@@ -382,7 +390,14 @@ Selected exact values (verifier `[D]`; decimals are displays):
 | 76 | 0.267536320 | 0.151073791 | +0.016462528 |
 | 80 | 0.252877821 | 0.154912491 | -0.002034670 |
 
-The verifier prints the full table `25..80`. Monte Carlo (evidence only,
+The verifier prints the full table `25..80`.
+
+*Repair note (2026-12-16, independent audit R-TRA-2).* The `Psi_lb(25)` cell
+was a transcription error, corrected from `+0.380451962` to `+0.380451961`
+(the exact value is `0.380451961...`; the packet verifier prints
+`+0.380451961`).
+
+Monte Carlo (evidence only,
 verifier `[H]`, `N = 4000`, seed `12345`, labelled not used): located
 fraction `~0.6022`, `P_0 ~0.5477` against exact `0.548783...` at `k = 25`.
 
@@ -498,6 +513,11 @@ the arguments above.
 
 **Repair:** R-TR-1 (Section 2) applied to
 `verify_506_x10_o5_next.py` on this branch.
+
+**Repairs by the independent audit (2026-12-16):** R-TRA-1 (the
+block-repetition justification of Section 5.2 is narrowed to the true
+letter-by-letter statement), R-TRA-2 (the `Psi_lb(25)` table cell). See
+[x10-o5-trace-506-review.md](x10-o5-trace-506-review.md).
 
 **Attempted/failed:** a uniform clustered-hit improvement of `P0_lb` on
 general `RES'` (Section 4); no claim.

@@ -2581,7 +2581,24 @@ is unchanged. A general `RES'` margin lemma (`Psi_r >= P0_lb - B_r^ub - 1/10`)
 is proved, but a uniform clustered-hit improvement of `P0_lb` on `RES'` was
 attempted and failed (no claim); the exact trace is family-specific. The
 universal vote bound on `RES'` stays **OPEN**; O5 stays **OPEN**. This packet
-is unaudited.
+is audited below.
+
+**Independent audit (2026-12-16, O5 trace audit).**
+[x10-o5-trace-506-review.md](x10-o5-trace-506-review.md) (independent exact
+verifier `verify_506_x10_o5_trace_audit.py`, written from the definitions
+with no shared code: an Aho-Corasick-state DP for the hit and joint law, an
+int64 CRT over a different prime prefix, exhaustive toy enumeration and
+independent log brackets) audits the paragraph above: all six items PASS,
+with two repairs R-TRA-1 (the block-repetition justification
+"`Z[t+16] = Z[t]` for `t >= 1`" is false at `t = L-16` and is narrowed; the
+conclusion is unchanged) and R-TRA-2 (the `Psi_lb(25)` table cell was
+`+0.380451962`, the exact value is `+0.380451961`). Every displayed constant,
+the range `25..40`, the exact `P_0` table, the range `25..72` with the
+`73/74/75` thresholds and the stop at `k = 76` reproduce exactly, and
+`P_0(25) = 0.548783257...` is confirmed. The universal O5 statement stays
+**OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-TRA-1--R-TRA-2 (applied on this review branch); the joint-block repair, the margin identity, the exact `P_0` trace and the certified range pass, and the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
