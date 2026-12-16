@@ -865,4 +865,220 @@ theorem vCastBridge {L n : ℕ} (hn : 0 < n) (v : ℕ) (g : DNARead L)
     rw [hnum, natAbs_sub_add, ← hD]
   exact vbit_eq hn v g r a hnum (v_lhs_eq hn v g r a hD') (v_rhs_eq hn v g r a hRv) hle hsq
 
+/-! ## 8. Segment `Runs` derivations for `(V)` -/
+
+set_option maxHeartbeats 400000 in
+theorem vSeg1_runs {w n : ℕ} (s : State w) (s0 q : ℕ)
+    (hN : regVal s rN = n) (hS : regVal s rS = s0) (hQ : regVal s rQ = q)
+    (h3600 : 3600 < 2 ^ w) (hnq : n * q < 2 ^ w)
+    (hP : 3600 * (n * q) < 2 ^ w) (hss : s0 * s0 < 2 ^ w)
+    (hM1 : 3600 * (s0 * s0) < 2 ^ w) :
+    ∃ t, Runs vSeg1 s t 11 ∧ regVal t rP = 3600 * (n * q) ∧
+      regVal t rM = 3600 * (s0 * s0) ∧ regVal t rT1 = 3600 ∧ t.mem = s.mem ∧
+      (∀ rr, rr ≠ rP → rr ≠ rT1 → rr ≠ rM → regVal t rr = regVal s rr) := by
+  let a0 := (Instr.bin .mul rP rN rQ).exec s
+  let a1 := (Instr.imm rT1 3600).exec a0
+  let a2 := (Instr.bin .mul rP rT1 rP).exec a1
+  let a3 := (Instr.bin .mul rM rS rS).exec a2
+  let a4 := (Instr.bin .mul rM rT1 rM).exec a3
+  have hbody : Runs vSeg1 s a4 11 := by
+    have h := block_runs vStep1 s
+    have he : execBlock vStep1 s = a4 := rfl
+    rw [he] at h
+    have hl : vStep1.length = 5 := rfl
+    rw [hl] at h
+    exact h
+  have p0P : regVal a0 rP = n * q := bin_mul_val s rP rN rQ n q hN hQ hnq
+  have p0S : regVal a0 rS = s0 := by simpa [a0, Instr.exec, at_put_other] using hS
+  have p1T1 : regVal a1 rT1 = 3600 := imm_val a0 rT1 3600 h3600
+  have p1P : regVal a1 rP = n * q := by simpa [a1, Instr.exec, at_put_other] using p0P
+  have p2P : regVal a2 rP = 3600 * (n * q) :=
+    bin_mul_val a1 rP rT1 rP 3600 (n * q) p1T1 p1P hP
+  have p2S : regVal a2 rS = s0 := by
+    have h : regVal a1 rS = s0 := by simpa [a1, Instr.exec, at_put_other] using p0S
+    simpa [a2, Instr.exec, at_put_other] using h
+  have p3M : regVal a3 rM = s0 * s0 := bin_mul_val a2 rM rS rS s0 s0 p2S p2S hss
+  have p2T1 : regVal a2 rT1 = 3600 := by simpa [a2, Instr.exec, at_put_other] using p1T1
+  have p3T1 : regVal a3 rT1 = 3600 := by simpa [a3, Instr.exec, at_put_other] using p2T1
+  have p4M : regVal a4 rM = 3600 * (s0 * s0) :=
+    bin_mul_val a3 rM rT1 rM 3600 (s0 * s0) p3T1 p3M hM1
+  have p3P : regVal a3 rP = 3600 * (n * q) := by simpa [a3, Instr.exec, at_put_other] using p2P
+  have p4P : regVal a4 rP = 3600 * (n * q) := by simpa [a4, Instr.exec, at_put_other] using p3P
+  have p4T1 : regVal a4 rT1 = 3600 := by simpa [a4, Instr.exec, at_put_other] using p3T1
+  exact ⟨a4, hbody, p4P, p4M, p4T1, rfl,
+    fun rr h1 h2 h3 => regVal_of_preserves hbody (vSeg1_preserves h1 h2 h3)⟩
+
+set_option maxHeartbeats 400000 in
+theorem vSeg2_runs {w n L : ℕ} (s : State w) (c m0 : ℕ)
+    (hC : regVal s rC = c) (h59 : regVal s r59L = 59 * L) (hN : regVal s rN = n)
+    (hM : regVal s rM = m0)
+    (h112w : 112 < 2 ^ w) (h112c : 112 * c < 2 ^ w)
+    (hT : 112 * c + 59 * L < 2 ^ w) (hn2 : n * n < 2 ^ w)
+    (hM2 : n * n * (112 * c + 59 * L) < 2 ^ w)
+    (hMfin : m0 + n * n * (112 * c + 59 * L) < 2 ^ w) :
+    ∃ t, Runs vSeg2 s t 13 ∧
+      regVal t rT2 = n * n * (112 * c + 59 * L) ∧ regVal t rT1 = n * n ∧
+      regVal t rM = m0 + n * n * (112 * c + 59 * L) ∧ t.mem = s.mem ∧
+      (∀ rr, rr ≠ rT2 → rr ≠ rT1 → rr ≠ rM → regVal t rr = regVal s rr) := by
+  let b0 := (Instr.imm rT2 112).exec s
+  let b1 := (Instr.bin .mul rT2 rT2 rC).exec b0
+  let b2 := (Instr.bin .add rT2 rT2 r59L).exec b1
+  let b3 := (Instr.bin .mul rT1 rN rN).exec b2
+  let b4 := (Instr.bin .mul rT2 rT1 rT2).exec b3
+  let b5 := (Instr.bin .add rM rM rT2).exec b4
+  have hbody : Runs vSeg2 s b5 13 := by
+    have h := block_runs vStep2 s
+    have he : execBlock vStep2 s = b5 := rfl
+    rw [he] at h
+    have hl : vStep2.length = 6 := rfl
+    rw [hl] at h
+    exact h
+  have p0T2 : regVal b0 rT2 = 112 := imm_val s rT2 112 h112w
+  have p0C : regVal b0 rC = c := by simpa [b0, Instr.exec, at_put_other] using hC
+  have p1T2 : regVal b1 rT2 = 112 * c := bin_mul_val b0 rT2 rT2 rC 112 c p0T2 p0C h112c
+  have p1_59 : regVal b1 r59L = 59 * L := by
+    have h : regVal b0 r59L = 59 * L := by simpa [b0, Instr.exec, at_put_other] using h59
+    simpa [b1, Instr.exec, at_put_other] using h
+  have p2T2 : regVal b2 rT2 = 112 * c + 59 * L :=
+    bin_add_val b1 rT2 rT2 r59L (112 * c) (59 * L) p1T2 p1_59 hT
+  have p2N : regVal b2 rN = n := by
+    have h : regVal b1 rN = n := by
+      have h0 : regVal b0 rN = n := by simpa [b0, Instr.exec, at_put_other] using hN
+      simpa [b1, Instr.exec, at_put_other] using h0
+    simpa [b2, Instr.exec, at_put_other] using h
+  have p3T1 : regVal b3 rT1 = n * n := bin_mul_val b2 rT1 rN rN n n p2N p2N hn2
+  have p3T2 : regVal b3 rT2 = 112 * c + 59 * L := by simpa [b3, Instr.exec, at_put_other] using p2T2
+  have p4T2 : regVal b4 rT2 = n * n * (112 * c + 59 * L) :=
+    bin_mul_val b3 rT2 rT1 rT2 (n * n) (112 * c + 59 * L) p3T1 p3T2 hM2
+  have p2M : regVal b2 rM = m0 := by simpa [b2, b1, b0, Instr.exec, at_put_other] using hM
+  have p4M : regVal b4 rM = m0 := by simpa [b4, b3, Instr.exec, at_put_other] using p2M
+  have p5M : regVal b5 rM = m0 + n * n * (112 * c + 59 * L) :=
+    bin_add_val b4 rM rM rT2 m0 (n * n * (112 * c + 59 * L)) p4M p4T2 hMfin
+  have p4T1 : regVal b4 rT1 = n * n := by simpa [b4, Instr.exec, at_put_other] using p3T1
+  have p5T1 : regVal b5 rT1 = n * n := by simpa [b5, Instr.exec, at_put_other] using p4T1
+  have p5T2 : regVal b5 rT2 = n * n * (112 * c + 59 * L) := by
+    simpa [b5, Instr.exec, at_put_other] using p4T2
+  exact ⟨b5, hbody, p5T2, p5T1, p5M, rfl,
+    fun rr h1 h2 h3 => regVal_of_preserves hbody (vSeg2_preserves h1 h2 h3)⟩
+
+set_option maxHeartbeats 400000 in
+theorem vSeg3_runs {w : ℕ} (s : State w) (P M : ℕ)
+    (hP : regVal s rP = P) (hM : regVal s rM = M)
+    (hw1 : 1 < 2 ^ w) (hw2 : 2 < 2 ^ w) (hPw : P < 2 ^ w) (hMw : M < 2 ^ w) :
+    ∃ t, Runs vSeg3 s t 13 ∧
+      regVal t rT1 = (if P < M then 1 else 0) + (if P = M then 1 else 0) ∧
+      regVal t rT2 = M - P ∧ regVal t rD = (P - M) + (M - P) ∧
+      regVal t rP = P ∧ regVal t rM = M ∧ t.mem = s.mem ∧
+      (∀ rr, rr ≠ rT1 → rr ≠ rT2 → rr ≠ rD → regVal t rr = regVal s rr) := by
+  let e0 := (Instr.bin .lt rT1 rP rM).exec s
+  let e1 := (Instr.bin .eq rT2 rP rM).exec e0
+  let e2 := (Instr.bin .add rT1 rT1 rT2).exec e1
+  let e3 := (Instr.bin .sub rD rP rM).exec e2
+  let e4 := (Instr.bin .sub rT2 rM rP).exec e3
+  let e5 := (Instr.bin .add rD rD rT2).exec e4
+  have hbody : Runs vSeg3 s e5 13 := by
+    have h := block_runs vStep3 s
+    have he : execBlock vStep3 s = e5 := rfl
+    rw [he] at h
+    have hl : vStep3.length = 6 := rfl
+    rw [hl] at h
+    exact h
+  have p0T1 : regVal e0 rT1 = (if P < M then 1 else 0) := bin_lt_val s rT1 rP rM P M hP hM hw1
+  have p1T1 : regVal e1 rT1 = (if P < M then 1 else 0) := by
+    simpa [e1, Instr.exec, at_put_other] using p0T1
+  have p0P : regVal e0 rP = P := by simpa [e0, Instr.exec, at_put_other] using hP
+  have p0M : regVal e0 rM = M := by simpa [e0, Instr.exec, at_put_other] using hM
+  have p1T2 : regVal e1 rT2 = (if P = M then 1 else 0) :=
+    bin_eq_val e0 rT2 rP rM P M p0P p0M hw1
+  have p2T1 : regVal e2 rT1 = (if P < M then 1 else 0) + (if P = M then 1 else 0) :=
+    bin_add_val e1 rT1 rT1 rT2 _ _ p1T1 p1T2 (bit_add_lt hw2 _ _)
+  have p2P : regVal e2 rP = P := by
+    simpa [e2, e1, e0, Instr.exec, at_put_other] using hP
+  have p2M : regVal e2 rM = M := by
+    simpa [e2, e1, e0, Instr.exec, at_put_other] using hM
+  have p3D : regVal e3 rD = P - M := bin_sub_val e2 rD rP rM P M p2P p2M
+  have p2T2 : regVal e2 rT2 = (if P = M then 1 else 0) := by
+    simpa [e2, Instr.exec, at_put_other] using p1T2
+  have p3T2 : regVal e3 rT2 = (if P = M then 1 else 0) := by
+    simpa [e3, Instr.exec, at_put_other] using p2T2
+  have p3P : regVal e3 rP = P := by simpa [e3, Instr.exec, at_put_other] using p2P
+  have p3M : regVal e3 rM = M := by simpa [e3, Instr.exec, at_put_other] using p2M
+  have p4T2 : regVal e4 rT2 = M - P := bin_sub_val e3 rT2 rM rP M P p3M p3P
+  have p4D : regVal e4 rD = P - M := by simpa [e4, Instr.exec, at_put_other] using p3D
+  have p5D : regVal e5 rD = (P - M) + (M - P) :=
+    bin_add_val e4 rD rD rT2 (P - M) (M - P) p4D p4T2 (by omega)
+  have p5T1 : regVal e5 rT1 = (if P < M then 1 else 0) + (if P = M then 1 else 0) := by
+    simpa [e5, e4, e3, Instr.exec, at_put_other] using p2T1
+  have p5T2 : regVal e5 rT2 = M - P := by simpa [e5, Instr.exec, at_put_other] using p4T2
+  have p5P : regVal e5 rP = P := by simpa [e5, e4, e3, Instr.exec, at_put_other] using p2P
+  have p5M : regVal e5 rM = M := by simpa [e5, e4, e3, Instr.exec, at_put_other] using p2M
+  exact ⟨e5, hbody, p5T1, p5T2, p5D, p5P, p5M, rfl,
+    fun rr h1 h2 h3 => regVal_of_preserves hbody (vSeg3_preserves h1 h2 h3)⟩
+
+set_option maxHeartbeats 400000 in
+theorem vSeg4_runs {w : ℕ} (s : State w) (D b5 rv le : ℕ)
+    (hD : regVal s rD = D) (h5N : regVal s r5N = b5) (hRHS : regVal s rRHSv = rv)
+    (hT1 : regVal s rT1 = le)
+    (hDD : D * D < 2 ^ w) (hD5 : D * D * b5 < 2 ^ w)
+    (hw1 : 1 < 2 ^ w) (hw2 : 2 < 2 ^ w) (hle1 : le ≤ 1) :
+    ∃ t sq, Runs vSeg4 s t 17 ∧ regVal t rD = D * D * b5 ∧
+      sq = (if D * D * b5 < rv then 1 else 0) + (if D * D * b5 = rv then 1 else 0) ∧
+      regVal t rM = (if D * D * b5 = rv then 1 else 0) ∧ regVal t rP = 0 ∧
+      regVal t rT1 = (if 0 < le + sq then 1 else 0) ∧ t.mem = s.mem ∧
+      (∀ rr, rr ≠ rD → rr ≠ rT2 → rr ≠ rM → rr ≠ rP → rr ≠ rT1 →
+        regVal t rr = regVal s rr) := by
+  let d0 := (Instr.bin .mul rD rD rD).exec s
+  let d1 := (Instr.bin .mul rD rD r5N).exec d0
+  let d2 := (Instr.bin .lt rT2 rD rRHSv).exec d1
+  let d3 := (Instr.bin .eq rM rD rRHSv).exec d2
+  let d4 := (Instr.bin .add rT2 rT2 rM).exec d3
+  let d5 := (Instr.bin .sub rP rP rP).exec d4
+  let d6 := (Instr.bin .add rT2 rT1 rT2).exec d5
+  let d7 := (Instr.bin .lt rT1 rP rT2).exec d6
+  let sq := (if D * D * b5 < rv then 1 else 0) + (if D * D * b5 = rv then 1 else 0)
+  have hbody : Runs vSeg4 s d7 17 := by
+    have h := block_runs vStep4 s
+    have he : execBlock vStep4 s = d7 := rfl
+    rw [he] at h
+    have hl : vStep4.length = 8 := rfl
+    rw [hl] at h
+    exact h
+  have p0D : regVal d0 rD = D * D := bin_mul_val s rD rD rD D D hD hD hDD
+  have p0_5N : regVal d0 r5N = b5 := by simpa [d0, Instr.exec, at_put_other] using h5N
+  have p1D : regVal d1 rD = D * D * b5 :=
+    bin_mul_val d0 rD rD r5N (D * D) b5 p0D p0_5N hD5
+  have p0RHS : regVal d0 rRHSv = rv := by simpa [d0, Instr.exec, at_put_other] using hRHS
+  have p1RHS : regVal d1 rRHSv = rv := by simpa [d1, Instr.exec, at_put_other] using p0RHS
+  have pd2 : regVal d2 rD = D * D * b5 := by simpa [d2, Instr.exec, at_put_other] using p1D
+  have p2T2 : regVal d2 rT2 = (if D * D * b5 < rv then 1 else 0) :=
+    bin_lt_val d1 rT2 rD rRHSv (D * D * b5) rv p1D p1RHS hw1
+  have p2RHS : regVal d2 rRHSv = rv := by simpa [d2, Instr.exec, at_put_other] using p1RHS
+  have p3M : regVal d3 rM = (if D * D * b5 = rv then 1 else 0) :=
+    bin_eq_val d2 rM rD rRHSv (D * D * b5) rv pd2 p2RHS hw1
+  have p3T2 : regVal d3 rT2 = (if D * D * b5 < rv then 1 else 0) := by
+    simpa [d3, Instr.exec, at_put_other] using p2T2
+  have p4T2 : regVal d4 rT2 = sq :=
+    bin_add_val d3 rT2 rT2 rM _ _ p3T2 p3M (bit_add_lt hw2 _ _)
+  have p4T1 : regVal d4 rT1 = le := by
+    have h : regVal d1 rT1 = le := by simpa [d1, d0, Instr.exec, at_put_other] using hT1
+    simpa [d4, d3, d2, Instr.exec, at_put_other] using h
+  have p5P : regVal d5 rP = 0 := by
+    have h := bin_sub_val d4 rP rP rP (regVal d4 rP) (regVal d4 rP) rfl rfl
+    rw [h, Nat.sub_self]
+  have p5T2 : regVal d5 rT2 = sq := by simpa [d5, Instr.exec, at_put_other] using p4T2
+  have p5T1 : regVal d5 rT1 = le := by simpa [d5, Instr.exec, at_put_other] using p4T1
+  have hsum : le + sq < 2 ^ w := by
+    have hsq1 : sq ≤ 1 := by
+      show (if D * D * b5 < rv then 1 else 0) + (if D * D * b5 = rv then 1 else 0) ≤ 1
+      split_ifs <;> omega
+    omega
+  have p6T2 : regVal d6 rT2 = le + sq :=
+    bin_add_val d5 rT2 rT1 rT2 le sq p5T1 p5T2 hsum
+  have p6P : regVal d6 rP = 0 := by simpa [d6, Instr.exec, at_put_other] using p5P
+  have p7T1 : regVal d7 rT1 = (if 0 < le + sq then 1 else 0) :=
+    bin_lt_val d6 rT1 rP rT2 0 (le + sq) p6P p6T2 hw1
+  exact ⟨d7, sq, hbody, p1D, rfl, p3M,
+    by simpa [d7, d6, Instr.exec, at_put_other] using p5P, p7T1, rfl,
+    fun rr h1 h2 h3 h4 h5 => regVal_of_preserves hbody (vSeg4_preserves h1 h2 h3 h4 h5)⟩
+
 end AssemblyP1.Noisy5BLGuardRAM2
