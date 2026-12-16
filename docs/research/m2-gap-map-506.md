@@ -436,6 +436,8 @@ NODE: X10' slice (P-sound) at B=L
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<(P-sound) is **OPEN** on the slice `B = L`>>
+AUDIT: [x10-o5-gate-506-review.md](x10-o5-gate-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-GATE-1 (applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
 
 ENTRY E24
 NODE: (H_conn) connectivity hypothesis
@@ -3029,6 +3031,28 @@ lower bound with `Bworst16` certifies the union at `u = 3`
 contiguously to `159`), while the
 gate fails at `k = 25` where `P >= P_0(25) > 1/3` exactly. The
 universal vote/gate bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
+
+**Independent audit (2026-12-16, O5 gate audit).**
+[x10-o5-gate-506-review.md](x10-o5-gate-506-review.md) (independent exact
+verifier `verify_506_x10_o5_gate_audit.py`, written from the definitions
+with no shared code: its own Aho-Corasick construction, its own
+near/joint run DP, and its own prime list, 875 primes below
+`5 x 10^6`) audits the paragraph above: all seven items PASS, with one
+repair R-GATE-1 (the "every other class `<= 0.000041`" float display at
+`k = 133`; the independent class sums give `0.00004145` at class 4,
+narrowed to `0.000042`; no decision changes). The decomposition is
+re-validated as an identity at `k = 3` for all 48 origins against direct
+per-step traces; `P(k)` is reproduced exactly for every `133 <= k <= 206`
+from the different prime set (all residues checked, `3 N_k <= 60^L`
+exact at every `k`); `Pup(102) = 0.3298... <= 1/3` and the monotonicity
+step hold exactly for every `m >= 102` (so every `k >= 206`, including
+beyond `413`), with `Pup(101) > 1/3` so the crossing at `206` is exact;
+the (I-GATE) hypotheses are exactly met and the `C_0` corner is exact;
+the seam `126..133` has no gap and the `k = 132` threshold is
+independently re-derived as `92`; the `P - 1/10` crossing is exactly at
+`188`, the `u = 3` union bound exactly to `159`, and
+`P_0(25) = 0.548783258 > 1/3` exactly. The packet verifier reruns to
+`547 checks, 0 failed`. The universal O5 statement stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
