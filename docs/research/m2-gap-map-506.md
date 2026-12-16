@@ -2331,14 +2331,38 @@ two-point form (Theorem KLB). The tempting single-lag attribution
 ("place the reference truth outside the scanned range so only arm `d`
 differs") is **refuted exactly at `L = 8`**: the target-pair counts do
 coincide at the other scanned lags (Lemma SD), but the full per-step
-laws do not. A `D(L) = O(1)` conclusion follows only under the
-explicit off-diagonal information bound (Info-Off), which is a
-**conjecture** here (exact `L = 8` ratio `<= 0.0023`); conditionally on
-it, `D(L) - 1 <= 5.4*10^6 Kappa C_w c_q` and
-`D(L) - 1 > 2.7*10^4 Kappa C` implies `N_q > C N*`. No unconditional
+laws do not. A `D = O(1)` conclusion follows only under the
+explicit off-diagonal information bound (Info-Off) and a diagonal
+upper bound (Info-Upper), both **conjectures** here (exact `L = 8`
+ratio `<= 0.0023`); conditionally on both,
+`D - 1 <= 8.7*10^6 (Kappa+1) U C_w c_q` and
+`D - 1 > 45000 (Kappa+1) U C` implies `N_q > C N*` at the instantiated
+`u` (repaired constants; the audit below withdrew the original
+`5.4*10^6` / `2.7*10^4` forms). No unconditional
 lower bound for adaptive sequential elimination is proved. This is a
 method obstruction for SEQ-TC only, **not a general lower bound**, and
 no decoder is constructed. **O4 stays OPEN.**
+
+**Independent audit (2026-12-16, O4 sequential-elimination audit).**
+[x10-o4-seq-506-review.md](x10-o4-seq-506-review.md) §0 (exact
+verifier `verify_506_x10_o4_seq_audit.py`, written from the
+definitions and sharing no code with the author's) audits
+[x10-o4-seq-506.md](x10-o4-seq-506.md): **PASS with repairs
+S-A1-S-A7** (applied on the review branch; the repaired note is not
+re-audited). The SEQ-TC definition, the (P1)-(P7) drop/keep table
+against the repaired lagpl decomposition, Lemma INFO
+(`KL >= 739/(1200L)` both ways), Lemma SD, Lemma BANDIT-KL for the
+per-read target transcript, Theorem KLB at fixed `n >= N_q`, and the
+exact `L = 8` refutation of single-lag attribution are confirmed
+after narrowing the theorems to target-measurable policies and
+repairing the variance proof. Corollary 6.2 as originally stated
+**fails**: its proof inverted Lemma INFO's lower bound where an
+upper bound is needed; the repaired corollary is conditional on
+(Info-Off) and the new conjecture (Info-Upper) with constants
+`8.7*10^6 (Kappa+1) U C_w c_q` / threshold `45000 (Kappa+1) U C`.
+No unconditional adaptive lower bound is proved. **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** S-A1-S-A7 (applied on this review branch); item 4 fails as written and is repaired by narrowing to (Info-Off) + (Info-Upper).>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
