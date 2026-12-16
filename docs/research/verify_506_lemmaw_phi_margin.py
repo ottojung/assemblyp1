@@ -22,9 +22,10 @@ point in any decision.  Blocks correspond to Section 7 of the note:
       ln 2 <= 7/10, ln 2 >= 69/100, ln 59 <= 409/100, ln 30 >= 17/5,
       ln(1180/1122) >= 63/1250, ln(120/119) >= 1/120, e <= 1631/600,
       E20 >= 2718/1000, (6/5)^5 <= e, and the rational exponent
-      arithmetic of the case split (d <= L/28 versus d > L/28); the
-      L0(C0) sufficient inequality on the grid C0 in {1, 10^6, 8*10^13};
-      the (T-D) threshold dominating L0(C0) on that grid.
+      arithmetic of the case split (d <= L/28 versus d > L/28);
+      the L0(C0) chain: f(10^6) >= 1617/100 + ln M with
+      f(L) = L/2000 - 5 ln L increasing for L >= 10^6, on the grid
+      C0 in {1, 10^6, 8*10^13}; the (T-D) threshold dominating L0(C0).
   [F] Threshold comparisons at n_L(C0) = ceil(4 C0 (2L+12)^4 (2L+15)):
       exact rational bounds s_lo <= (s_H+s_B)/eta_L <= s_up (Bernstein
       quantiles of lemmaw-chern-506.md with R-CH-1); two-run margins
@@ -34,9 +35,9 @@ point in any decision.  Blocks correspond to Section 7 of the note:
   [G] Blind-pair arithmetic: 2^{L-2} > 2L+12 for L = 8..40; at L = 32,
       C0 = 1, h = 2^30+1 (smallest prime-h window is larger, only the
       bound h >= 2^{L-2}+1 is used), the universal upper bound
-      200 e^{-L/4000} eta_L still exceeds the s_H+s_B lower bound at
-      B = h (non-decision arithmetic), and n e^{-L/1250} > 1 already
-      at the J3 lower bound n >= h^4/(20000 L).
+      200 e^{-L/4000} eta_L still exceeds the threshold upper bound at
+      B = h (from the J3 lower bound n >= h^4/(20000 L); non-decision
+      arithmetic), and n e^{-L/1250} > 1 already at that lower bound.
 """
 
 from fractions import Fraction as F
@@ -270,10 +271,12 @@ def block_D():
         da = max(delta(S, g, w, L) for w in allw)
         dn = min(delta(S, g, w, L) for w in allw)
         check(da == dt if L == 4 else da > dt, "order-2 all-window vs tested max")
-        check(dn == -da if L == 4 else dn < 0, "order-2 all-window min sign")
+        check(dn == -da, "order-2 all-window min = -max")
         # recorded exact tested maxima (eta-normalised numerators)
-        rec = {4: dt, 5: dt}
-        check(rec[L] == dt, "order-2 tested max recorded")
+        # (repair R-P10: the former rec = {4: dt, 5: dt}; check(rec[L] == dt)
+        # was a tautology; test the note's named windows instead)
+        check(delta(S, g, "AACC" if L == 4 else "AACCA", L) == dt,
+              "order-2 tested max at the recorded window")
 
 
 def block_E():
@@ -307,11 +310,14 @@ def block_E():
     grid = {1: F(0), 10 ** 6: 6 * ln10_up, 8 * 10 ** 13: 3 * F(7, 10) + 13 * ln10_up}
     for C0, lnM_up in grid.items():
         L0v = F(10 ** 6) * (1 + lnM_up)          # upper bound for the real L0
-        lnL_up = 6 * ln10_up + lnM_up            # ln L0 <= ln 10^6 + ln(1+ln M)
-        check(L0v / 2000 >= F(1617, 100) + lnM_up + 5 * lnL_up,
-              "L0(C0) sufficient inequality")
+        check(F(163872 * 5040 * 1250 ** 7 * max(C0, 1)) >= L0v,
+              "L_D(C0) >= L0(C0)")
+        # f(L) = L/2000 - 5 ln L is increasing for L >= 10^6 (1/2000 >=
+        # 5/10^6), so f(L) >= f(10^6) >= 500 - 5 (6 ln 10) for every
+        # L >= 10^6, which already covers L >= L0(C0).
+        check(F(500) - 5 * 6 * ln10_up >= F(1617, 100) + lnM_up,
+              "f(10^6) >= 1617/100 + ln M")
         LD = 163872 * 5040 * 1250 ** 7 * max(C0, 1)
-        check(F(LD) >= L0v, "(T-D) threshold dominates L0(C0)")
         check(F(LD) >= 5000, "(T-D) threshold >= 5000 (universal bound range)")
 
 
@@ -351,17 +357,23 @@ def block_F():
 def block_G():
     for L in range(8, 41):
         check(2 ** (L - 2) > 2 * L + 12, "2^{L-2} > B_L for L >= 8")
-    # L = 32, C0 = 1, h = 2^30 + 1: universal upper bound on |Delta|/eta
-    # (200 e^{-L/4000}, with e^{-t} >= 1-t) still exceeds the lower bound
-    # on (s_H+s_B)/eta at B = h, n <= 4 h^4 (h+3) (Upoly ceiling).
+    # L = 32, C0 = 1, h = 2^30 + 1: the universal upper bound on |Delta|/eta
+    # is 200 e^{-L/4000} >= 200(1 - L/4000); the threshold at every
+    # n >= h^4/(20000 L) (J3 at u = 3) is at most
+    # 3 (sqrt(ln 64) + sqrt(ln(64(L+2)))) sqrt(20000 L / h^4).
+    # (repair R-P8: the former check used the J5 *upper* bound on n, which
+    # bounds the threshold from below and cannot show non-decision.)
     L, C0 = 32, 1
     h = 2 ** 30 + 1
-    ub_n = 4 * h ** 4 * (h + 3)
-    _, sqhi = sqrt_bounds(F(ub_n))
-    sq64lo, _ = sqrt_bounds(F(33, 8))
-    s_lo = 6 * sq64lo / sqhi / C0  # sqrt(C0)=1
-    delta_ub = 200 * (1 - F(L, 4000))
-    check(delta_ub >= s_lo, "Blind own-B non-decision arithmetic (L=32)")
+    n_lo = F(h ** 4, 20000 * L)
+    _, sqn_hi = sqrt_bounds(1 / n_lo)
+    ln64_up = F(42, 10)
+    lnT_up = ln64_up + F(7, 10) * L  # |T| <= m' <= h < 2^{L-1}
+    _, sq64_hi = sqrt_bounds(ln64_up)
+    _, sqT_hi = sqrt_bounds(lnT_up)
+    thr_hi = 3 * (sq64_hi + sqT_hi) * sqn_hi
+    check(200 * (1 - F(L, 4000)) >= thr_hi,
+          "Blind own-B non-decision arithmetic (L=32, J3)")
     # near-event at own B: n >= h^4/(20000 L) (J3 at u=3) gives
     # n e^{-L/1250} > 1 already at L = 32 (e^{-t} >= 1-t).
     lhs = F(h ** 4, 20000 * L) * (1 - F(L, 1250))
