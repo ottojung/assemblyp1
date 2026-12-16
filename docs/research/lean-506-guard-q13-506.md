@@ -1,8 +1,10 @@
 # Operational word-RAM refinement of the guard's primitivity stage: an `O(L)` border pass (#506 milestone 3, exactly `epsilon = 1/20`, E43)
 
 Status: **research note plus kernel-checked Lean module
-`AssemblyP1/Noisy5BLGuardRAM3.lean`, PROVED-UNAUDITED, partial stage
-refinement** (no independent review of this packet yet). Session 50,
+`AssemblyP1/Noisy5BLGuardRAM3.lean`, PROVED-AUDITED for the primitivity
+stage, partial stage refinement** (independent review:
+[lean-506-guard-q13-review-506.md](lean-506-guard-q13-review-506.md);
+E43 remains OPEN). Session 50,
 2026-12-16, branch `research/506-s50-leanq13-20261216`, based on
 `origin/research/506-s50-leanq12chk-20261216` (tip `6582e026`). Exactly
 `epsilon = 1/20`; no other noise rate is considered. No milestone
@@ -103,6 +105,26 @@ so the layout assumption is `gBase + 2L < 2^w` (both regions inside the
 word) plus `GMem s gBase g` (the candidate is flat, one letter word per
 cell) and `rL = L`, `rG = gBase`.
 
+**Layout satisfiability and coexistence with the earlier stages.** The
+hypothesis is satisfiable for every `n >= 1`, `L >= 2`: the eight slack
+bits of `wordBits` give `128 * (nL + L + 2) < 2^(W n L)`, hence
+`gBase + 2L < 2^(width n L)` for `gBase = nL + 12` (`gBase_add_two_mul_lt`
+in the review instance). The failure array `[gBase + L, gBase + 2L)` then
+starts above every cell the `(V)`/`(UM)` stage relies on: that stage
+reads the flat reads at `[0, nL)`, the candidate counts at `[cb, cb+4)`,
+the letter sums at `[nL+4, nL+8)` and the square sums at
+`[nL+8, nL+12)` (with `cb + 4 <= nL`), all below `nL + 12`; the only
+stores of `primCode` target `rF`/`rFi`, i.e. `[gBase+L, gBase+2L)`. The
+review instance
+[verify_506_guard_q13_review_instance.lean](verify_506_guard_q13_review_instance.lean)
+kernel-checks both stages on the same memory at `n = 140000000`, `L = 2`,
+`u = 3`, `cb = 0` (`gate 2 3 140000000 = true`): `prim_instance` applies
+`primCode_runs` and `vum_instance` applies `vumCode_runs` to two states
+sharing that memory. The stages reuse registers (`rG = rV = 2`,
+`rI = rU = 3`, ...), so they must run sequentially, and the final
+placement of `gBase` in the assembled guard still needs checking at
+assembly time.
+
 **Pure theory.** `IsBorder t w` is `t <= |w|` and `take t w = drop (|w|-t) w`;
 `isBorder_take` shows a border of a border is a border, `isBorder_succ`
 gives the extension recurrence
@@ -129,13 +151,15 @@ The `O(L)` accounting inside the proof is:
   `54 * (L - i) + 20 * lb_i` telescopes: `primOuterLoop_runs` gives
   `K + 20 lb w <= 20 lb (take i) + 54 * (L - i) + 1`, and at `i = 1`
   (`lb (take 1) = 0`) this is `K <= 54 L`.
-* setup `15`, final `19` and the three `seq` dispatches add `36`, so
+* setup `15`, final `19` and the two `seq` dispatches add `36`, so
   `K <= 54 L + 36 <= 64 (n L) + 64` for `n >= 1`, `L >= 2`.
 
 STATUS: <<E43 stays OPEN: this packet refines the primitivity stage (`primCode_runs` at cost at most `64 (n L) + 64`, decision bit `primOK`) with the border-pass design and its decision equivalence `isPrimitive_iff_lb`, but `(Q)`, `(BND)`, the `(S)` branch, the gate test and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved.>>
 
-What remains: `(Q)` at `16u+64`, `(BND)` at `64(nL)+64L^2+64`, the `(S)`
-branch, the gate test and the short-circuit assembly with `(U')`
+What remains: the q9 accounting charges for `(Q)` (`16u+64`) and
+`(BND)` (`64(nL)+64L^2+64`) -- accounting requirements, not proved `Runs`
+costs -- plus the `(S)` branch, the gate test and the short-circuit
+assembly with `(U')`
 (`guardLetterUOK_runs`, cost `<= 256 * (n * L) + 64`) and the `(V)`/`(UM)`
 stage (`vumCode_runs`, 525).
 
@@ -169,8 +193,11 @@ steps obey `steps <= 64 (n L) + 64` at `n = 1`. It reports
   derivation (`lake build --wfail` clean for the module and for
   `AssemblyP1`; registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus an exact finite
-  simulation of the program on 1597 words in the verifier. No independent
-  review yet.
+  simulation of the program on 1597 words in the verifier, and the layout
+  instance of
+  [verify_506_guard_q13_review_instance.lean](verify_506_guard_q13_review_instance.lean).
+  Independent review:
+  [lean-506-guard-q13-review-506.md](lean-506-guard-q13-review-506.md).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial
   and does not use the noise rate); `n >= 1`, `L >= 2`; word width
   `width n L`; the candidate is flat in memory at `gBase` and
@@ -179,8 +206,9 @@ steps obey `steps <= 64 (n L) + 64` at `n = 1`. It reports
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM3.lean`;
   `AssemblyP1.lean` registration;
   [verify_506_guard_q13.py](verify_506_guard_q13.py) (`OK: 7221 checks
-  passed`); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
-  `python3 docs/research/verify_506_m2_gap_map.py` (`OK`);
+  passed`); [verify_506_guard_q13_review_instance.lean](verify_506_guard_q13_review_instance.lean)
+  (layout instance, kernel-checked); [m2-gap-map-506.md](m2-gap-map-506.md)
+  entry E43; `python3 docs/research/verify_506_m2_gap_map.py` (`OK`);
   `python3 scripts/check-research-docs.py` (pass).
 - **Failed approaches.** (1) `omega` cannot see facts that live in a
   structure field: `min_eq_left (by omega)` failed to prove `k <= L` from
