@@ -91,9 +91,16 @@ s6-svc -t /run/service/assembly-preview-server
 s6-svc -u /run/service/assembly-preview-server
 ```
 
-Run the browser check from [Local development](#local-development) against
-`http://127.0.0.1:3031/dev/assembly/` to verify the presenter notes and audience
-sync through the gateway.
+Verify the presenter notes and audience sync through the gateway. Run the
+browser check from an up-to-date AssemblyP1 checkout on Marceline with the
+locked slide dependencies installed. Point it at the source served by the
+live checkout so any rehearsal edits are used for the note comparisons.
+
+```sh
+node scripts/acceptance-pages.mjs \
+  --preview-url http://127.0.0.1:3031/dev/assembly/ \
+  --preview-deck /workspace/assemblyp1-live/slides/biologists.md
+```
 
 The services run the gateway scripts in
 `/workspace/config-server-assembly-preview`, a checkout of
@@ -136,9 +143,10 @@ Chromium and ChromeDriver versions.
 node scripts/acceptance-pages.mjs --preview-url http://localhost:3030/dev/assembly/
 ```
 
-Run this from the checkout that serves the preview. The browser checks the
-first two presenter notes against that checkout's slide source as it steps
-forward and back, and verifies that the audience tab follows in both directions.
+The browser checks the first two presenter notes against this checkout's
+`slides/biologists.md` as it steps forward and back, and verifies that the
+audience tab follows in both directions. When the server uses another
+checkout, pass its deck Markdown path with `--preview-deck`.
 The test sets the audience tab to receive only, matching the gateway's
 behavior when the presenter is controlling the rehearsal.
 
