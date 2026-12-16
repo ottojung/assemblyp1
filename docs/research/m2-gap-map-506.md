@@ -864,6 +864,31 @@ over the degree-4 pairs), and the shared-one scans including DNA `(4,4,12)`
 with 24 degree-2 pairs, none degree-3 equal. No leaf is upgraded: O1 stays
 **OPEN**.
 
+**Progress, not a closure (2026-12-16, O1 two-petal fibre packet).**
+The note [x10-o1-fibre-506.md](x10-o1-fibre-506.md) (not independently
+audited; exact verifier
+[verify_506_x10_o1_fibre.py](verify_506_x10_o1_fibre.py), 114 checks)
+settles Conjecture 5.2+ of
+[x10-o1-share-506.md](x10-o1-share-506.md): for two distinct simple cycles
+`C, Y` with disjoint edge sets sharing `k >= 2` vertices, the fibre is
+`F(m 1_C + m2 1_Y) >= 2` for **all** multiplicities `m, m2 >= 1`
+(Theorem 2.1 there; for `m, m2 >= 2` it is the audited necklace bound, and
+for `min(m,m2) = 1` two explicit Euler circuits `(P Q)^m R T` and
+`P T R Q (P Q)^{m-1}` are constructed and shown distinct). Consequently
+the conditional reduction "no two-petal truth is triple-balanced" now
+needs Conjecture 5.1 alone (Corollary 4.1 there), and unconditionally a
+two-petal singleton-fibre truth with `k >= 2` shared vertices is not
+triple-balanced (Corollary 4.2 there). The shared-one exclusion
+(Conjecture 5.1 of [x10-o1-share-506.md](x10-o1-share-506.md)) is proved
+for `L = 3` and `L = 4` for every alphabet (Theorem 3.2 there) and stays
+**OPEN** for `L >= 5`; exact searches find no counterexample, including
+the complete universes `B(2,k)` for `k <= 5` (reproducing the audited
+`B(2,5)` data: 30176 cycles, 29384 equal-`2,3` pairs, minimum 4 shared
+vertices) and a partial `B(2,6)` run to cycle length 24 (163225 cycles,
+386 equal-`2,3` pairs, none sharing exactly one vertex; §3.4 there). O1
+stays **OPEN**: no branch, selector or constant changes.
+
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
