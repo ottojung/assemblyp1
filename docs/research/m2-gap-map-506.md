@@ -841,6 +841,29 @@ The truth searches extend to `(7,2,20)` (95970 singleton-fibre words,
 5.1-5.2, no two-petal truth is triple-balanced. Conjecture 5.1 of the r0
 note stays **OPEN** and O1 stays **OPEN**.
 
+**AUDIT-STATUS (2026-12-16, O1 shared-one audit).** Independent audit
+[x10-o1-share-506-review.md](x10-o1-share-506-review.md) §0 of
+[x10-o1-share-506.md](x10-o1-share-506.md) (verifier written for the audit,
+[verify_506_x10_o1_share_audit.py](verify_506_x10_o1_share_audit.py), 139
+exact checks; the packet verifier reruns green at 75 checks): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-S1-R-S8 (repairs applied
+on this audit branch); every packet item passes after the repairs and O1
+stays OPEN. Support containment (Lemma 3.1/Corollary 3.2) is correct; the
+necklace bound (Lemma 4.1) is correct only as repaired with a shared-vertex
+hypothesis (without it, `C = 01`, `Y = 23` at `L = 2` give fibre 0); the
+conditional reduction now correctly assumes Conjectures 5.1 and the
+strengthened 5.2+ at the truth's own multiplicities, and the `t_w >= 2`
+step is superseded only for `m, m2 >= 2`. All finite evidence reproduces on
+independent code: truth search `(7,2,20)` (95970 singleton-fibre words,
+92209 distinct cycles tested, zero triple-balanced; the `(4,2,16)` /
+`(5,2,16)` tested tallies are corrected to the distinct counts 1232 / 5126),
+the complete `B(2,5)` universe (32 vertices; 29384 equal-`2,3` pairs, none
+sharing one vertex; 336 degree-4-equal pairs, all edge-sharing and all
+separating at degree 5; fibre-quotient minima exactly 4 overall and 2048
+over the degree-4 pairs), and the shared-one scans including DNA `(4,4,12)`
+with 24 degree-2 pairs, none degree-3 equal. No leaf is upgraded: O1 stays
+**OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
