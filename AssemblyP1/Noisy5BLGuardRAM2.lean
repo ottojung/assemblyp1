@@ -100,7 +100,8 @@ def rDenUM : Reg := 11
 def rDenUM2 : Reg := 12
 
 attribute [local simp] rV rU rCntG rOKV rOKU r5N r59L rRHSv rRHSu rS rQ rC rP rM rD
-  rT1 rT2 rAdr2 rN2 rNL rTauV rDenV rDenV2 rTauUM rDenUM rDenUM2
+  rT1 rT2 rAdr2 rN2 rNL rTauV rDenV rDenV2 rTauUM rDenUM rDenUM2 rN rL rOne rA2 rSumBase
+  rSqBase AssemblyP1.Noisy5BLGuardRAM.rAdr
 
 /-! ## 2. The fixed program -/
 
@@ -136,70 +137,86 @@ def vumPre : List Instr :=
    .imm rOKU 1,
    .imm rA2 4]
 
-/-- One letter of the two comparison stages.  The loop counter `rA2`
-runs `4,3,2,1`; the body decrements it first so the letter is `3,2,1,0`.
-Every decision is computed with unsigned words only: the `(V)` bit is
-the disjunction `num <= 0 or num^2 * (5n) <= 9 L^3 v (3600 n^2)^2`
-computed as `le + sq * (1 - le)` on 0/1 words, and the `(UM)` bit is
-`num^2 * (n L) <= 256 (u+3) (900 n L)^2`; `|num|` is `(P-M) + (M-P)`
-with truncated subtraction. -/
-def vumStep : List Instr :=
-  [.bin .sub rA2 rA2 rOne,               -- 1  next letter
-   .bin .add rAdr2 rSumBase rA2,         -- 2
-   .load rS rAdr2,                      -- 3  s = letterSum a
-   .bin .add rAdr2 rSqBase rA2,          -- 4
-   .load rQ rAdr2,                      -- 5  q = letterSqSum a
-   .bin .add rAdr2 rCntG rA2,            -- 6
-   .load rC rAdr2,                      -- 7  c = readCount g a
-   .bin .mul rP rN rQ,                  -- 8  n q
-   .imm rT1 3600,                       -- 9
-   .bin .mul rP rT1 rP,                 -- 10 P = 3600 n q
-   .bin .mul rM rS rS,                  -- 11 s^2
-   .bin .mul rM rT1 rM,                 -- 12 3600 s^2
-   .imm rT2 112,                       -- 13
-   .bin .mul rT2 rT2 rC,                -- 14 112 c
-   .bin .add rT2 rT2 r59L,              -- 15 112 c + 59 L
-   .bin .mul rT1 rN rN,                 -- 16 n^2
-   .bin .mul rT2 rT1 rT2,               -- 17 n^2 (112 c + 59 L)
-   .bin .add rM rM rT2,                 -- 18 M
-   .bin .lt rT1 rP rM,                  -- 19 P < M
-   .bin .eq rT2 rP rM,                  -- 20 P = M
-   .bin .add rT1 rT1 rT2,               -- 21 le
-   .bin .sub rD rP rM,                  -- 22 P - M
-   .bin .sub rT2 rM rP,                 -- 23 M - P
-   .bin .add rD rD rT2,                 -- 24 |P - M|
-   .bin .mul rD rD rD,                  -- 25 d^2
-   .bin .mul rD rD r5N,                 -- 26 d^2 * 5n
-   .bin .lt rT2 rD rRHSv,               -- 27
-   .bin .eq rM rD rRHSv,                -- 28
-   .bin .add rT2 rT2 rM,                -- 29 sq
-   .bin .sub rM rOne rT1,               -- 30 1 - le
-   .bin .mul rM rT2 rM,                 -- 31 sq * (1 - le)
-   .bin .add rT1 rT1 rM,                -- 32 V bit
-   .bin .mul rOKV rOKV rT1,             -- 33 accumulate
-   .imm rT1 900,                       -- 34
-   .bin .mul rP rT1 rS,                 -- 35 A = 900 s
-   .imm rT2 840,                       -- 36
-   .bin .mul rT2 rT2 rN,                -- 37 840 n
-   .bin .mul rT2 rT2 rC,                -- 38 840 n c
-   .imm rM 15,                         -- 39
-   .bin .mul rM rM rN,                  -- 40 15 n
-   .bin .mul rM rM rL,                  -- 41 15 n L
-   .bin .add rT2 rT2 rM,                -- 42 B
-   .bin .sub rM rP rT2,                 -- 43 A - B
-   .bin .sub rD rT2 rP,                 -- 44 B - A
-   .bin .add rM rM rD,                  -- 45 |A - B|
-   .bin .mul rM rM rM,                  -- 46 d^2
-   .bin .mul rM rM rNL,                 -- 47 d^2 * n L
-   .bin .lt rT1 rM rRHSu,               -- 48
-   .bin .eq rT2 rM rRHSu,               -- 49
-   .bin .add rT1 rT1 rT2,               -- 50 UM bit
-   .bin .mul rOKU rOKU rT1]             -- 51 accumulate
+/-- Read the three per-letter words from memory: `s = letterSum a`,
+`q = letterSqSum a`, `c = readCount g a`.  Also advances the letter
+index `rA2` from `a+1` to `a`. -/
+def readStep : List Instr :=
+  [.bin .sub rA2 rA2 rOne,
+   .bin .add rAdr2 rSumBase rA2,
+   .load rS rAdr2,
+   .bin .add rAdr2 rSqBase rA2,
+   .load rQ rAdr2,
+   .bin .add rAdr2 rCntG rA2,
+   .load rC rAdr2]
+
+def readCode : Code := block readStep
+
+/-- The `(V)` arithmetic for one letter: the exact decision
+`num <= 0 or num^2 * (5n) <= 9 L^3 v (3600 n^2)^2` with
+`num = P - M`, `P = 3600 n q` and `M = 3600 s^2 + n^2 (112 c + 59 L)`,
+computed on unsigned words and accumulated into `rOKV`. -/
+def vStep : List Instr :=
+  [.bin .mul rP rN rQ,                  -- 1  n q
+   .imm rT1 3600,                       -- 2
+   .bin .mul rP rT1 rP,                 -- 3  P = 3600 n q
+   .bin .mul rM rS rS,                  -- 4  s^2
+   .bin .mul rM rT1 rM,                 -- 5  3600 s^2
+   .imm rT2 112,                       -- 6
+   .bin .mul rT2 rT2 rC,                -- 7  112 c
+   .bin .add rT2 rT2 r59L,              -- 8  112 c + 59 L
+   .bin .mul rT1 rN rN,                 -- 9  n^2
+   .bin .mul rT2 rT1 rT2,               -- 10 n^2 (112 c + 59 L)
+   .bin .add rM rM rT2,                 -- 11 M
+   .bin .lt rT1 rP rM,                  -- 12 P < M
+   .bin .eq rT2 rP rM,                  -- 13 P = M
+   .bin .add rT1 rT1 rT2,               -- 14 le
+   .bin .sub rD rP rM,                  -- 15 P - M
+   .bin .sub rT2 rM rP,                 -- 16 M - P
+   .bin .add rD rD rT2,                 -- 17 |P - M|
+   .bin .mul rD rD rD,                  -- 18 d^2
+   .bin .mul rD rD r5N,                 -- 19 d^2 * 5n
+   .bin .lt rT2 rD rRHSv,               -- 20
+   .bin .eq rM rD rRHSv,                -- 21
+   .bin .add rT2 rT2 rM,                -- 22 sq
+   .bin .sub rM rOne rT1,               -- 23 1 - le
+   .bin .mul rM rT2 rM,                 -- 24 sq * (1 - le)
+   .bin .add rT1 rT1 rM,                -- 25 V bit
+   .bin .mul rOKV rOKV rT1]             -- 26 accumulate
+
+def vCode : Code := block vStep
+
+/-- The `(UM)` arithmetic for one letter: the exact decision
+`num^2 * (nL) <= 256 (u+3) (900 n L)^2` with `num = A - B`,
+`A = 900 s` and `B = 840 n c + 15 n L`, accumulated into `rOKU`. -/
+def umStep : List Instr :=
+  [.imm rT1 900,                       -- 1
+   .bin .mul rP rT1 rS,                -- 2  A = 900 s
+   .imm rT2 840,                       -- 3
+   .bin .mul rT2 rT2 rN,               -- 4  840 n
+   .bin .mul rT2 rT2 rC,               -- 5  840 n c
+   .imm rM 15,                         -- 6
+   .bin .mul rM rM rN,                 -- 7  15 n
+   .bin .mul rM rM rL,                 -- 8  15 n L
+   .bin .add rT2 rT2 rM,               -- 9  B
+   .bin .sub rM rP rT2,                -- 10 A - B
+   .bin .sub rD rT2 rP,                -- 11 B - A
+   .bin .add rM rM rD,                 -- 12 |A - B|
+   .bin .mul rM rM rM,                 -- 13 d^2
+   .bin .mul rM rM rNL,                -- 14 d^2 * n L
+   .bin .lt rT1 rM rRHSu,              -- 15
+   .bin .eq rT2 rM rRHSu,              -- 16
+   .bin .add rT1 rT1 rT2,              -- 17 UM bit
+   .bin .mul rOKU rOKU rT1]            -- 18 accumulate
+
+def umCode : Code := block umStep
+
+/-- The full per-letter body: read, `(V)`, `(UM)`. -/
+def vumBody : Code := .seq readCode (.seq vCode umCode)
+
+/-- The 51 instructions of the body, flat (read 7, `(V)` 26, `(UM)` 18). -/
+def vumStep : List Instr := readStep ++ vStep ++ umStep
 
 theorem vumStep_length : vumStep.length = 51 := rfl
-
-/-- The letter loop body. -/
-def vumBody : Code := block vumStep
 
 /-- Four iterations, one per letter. -/
 def vumLoop : Code := .loop rA2 vumBody
@@ -278,6 +295,11 @@ structure VumFits (n L u : ℕ) (r : Fin n → DNARead L) (g : DNARead L) : Prop
   h256u3 : 256 * (u + 3) < 2 ^ (width n L)
   h900nL : 900 * (n * L) < 2 ^ (width n L)
   hDenUM : (900 * (n * L)) * (900 * (n * L)) < 2 ^ (width n L)
+  hPle : ∀ a : DNA, 3600 * (n * letterSqSum r a) ≤ Pw n L ^ 4
+  hMle : ∀ a : DNA, 3600 * (letterSum r a * letterSum r a) +
+      n * n * (112 * readCount g a + 59 * L) ≤ Pw n L ^ 6
+  hAle : ∀ a : DNA, 900 * letterSum r a ≤ Pw n L ^ 2
+  hBle : ∀ a : DNA, 840 * n * readCount g a + 15 * n * L ≤ Pw n L ^ 4
 
 set_option maxHeartbeats 800000 in
 theorem vumFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
@@ -400,7 +422,7 @@ theorem vumFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
   have hRHSu : 256 * (u + 3) * ((900 * (n * L)) * (900 * (n * L))) ≤ Pw n L ^ 7 :=
     (Nat.mul_le_mul h256u3 hDenUM).trans_eq (by ring)
   refine ⟨hW35, hlt, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact (by norm_num : (1 : ℕ) < 2 ^ 1).trans_le (Nat.pow_le_pow_right (by norm_num) (by unfold width; omega))
   · exact (by omega : n * L + 4 + 4 ≤ n * L + 12).trans (hPw12.trans_lt (hlt 2 (by norm_num))).le
   · exact (hPw12.trans_lt (hlt 2 (by norm_num))).le
@@ -447,5 +469,171 @@ theorem vumFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
   · exact lt_of_le_of_lt h256u3 (hlt 3 (by norm_num))
   · exact lt_of_le_of_lt h900nL (hlt 2 (by norm_num))
   · exact lt_of_le_of_lt hDenUM (hlt 4 (by norm_num))
+  · exact hP
+  · exact hM
+  · exact hA
+  · exact hB
+
+/-! ## 4. Instruction-level helpers -/
+
+theorem imm_val {w : ℕ} (s : State w) (d : Reg) (k : ℕ) (hk : k < 2 ^ w) :
+    regVal ((Instr.imm d k).exec s) d = k := by
+  have h : regVal ((Instr.imm d k).exec s) d = (encode w k).val := at_put_same s d _
+  rw [h]
+  exact encode_exact w k hk
+
+theorem load_val {w : ℕ} (s : State w) (d a : Reg) (α x : ℕ)
+    (ha : regVal s a = α) (hm : s.mem (encode w α) = encode w x) (hx : x < 2 ^ w) :
+    regVal ((Instr.load d a).exec s) d = x := by
+  have h : regVal ((Instr.load d a).exec s) d = (s.mem (s.get a)).val := at_put_same s d _
+  rw [h, get_of_regVal s a α ha (ha ▸ (s.get a).isLt), hm]
+  exact encode_exact w x hx
+
+theorem bin_add_val {w : ℕ} (s : State w) (d a b : Reg) (x y : ℕ)
+    (ha : regVal s a = x) (hb : regVal s b = y) (h : x + y < 2 ^ w) :
+    regVal ((Instr.bin .add d a b).exec s) d = x + y := by
+  have h1 : regVal ((Instr.bin .add d a b).exec s) d = (Bin.add.eval (s.get a) (s.get b)).val :=
+    at_put_same s d _
+  rw [h1]
+  show (CleanRAMArithmetic.add (s.get a) (s.get b)).val = _
+  rw [add_exact _ _ (by change regVal s a + regVal s b < 2 ^ w; rw [ha, hb]; exact h)]
+  change regVal s a + regVal s b = _
+  rw [ha, hb]
+
+theorem bin_mul_val {w : ℕ} (s : State w) (d a b : Reg) (x y : ℕ)
+    (ha : regVal s a = x) (hb : regVal s b = y) (h : x * y < 2 ^ w) :
+    regVal ((Instr.bin .mul d a b).exec s) d = x * y := by
+  have h1 : regVal ((Instr.bin .mul d a b).exec s) d = (Bin.mul.eval (s.get a) (s.get b)).val :=
+    at_put_same s d _
+  rw [h1]
+  show (CleanRAMArithmetic.mul (s.get a) (s.get b)).val = _
+  rw [mul_exact _ _ (by change regVal s a * regVal s b < 2 ^ w; rw [ha, hb]; exact h)]
+  change regVal s a * regVal s b = _
+  rw [ha, hb]
+
+theorem bin_sub_val {w : ℕ} (s : State w) (d a b : Reg) (x y : ℕ)
+    (ha : regVal s a = x) (hb : regVal s b = y) :
+    regVal ((Instr.bin .sub d a b).exec s) d = x - y := by
+  have h1 : regVal ((Instr.bin .sub d a b).exec s) d = (Bin.sub.eval (s.get a) (s.get b)).val :=
+    at_put_same s d _
+  rw [h1]
+  show (CleanRAMArithmetic.sub (s.get a) (s.get b)).val = _
+  rw [sub_exact]
+  change regVal s a - regVal s b = _
+  rw [ha, hb]
+
+theorem bin_lt_val {w : ℕ} (s : State w) (d a b : Reg) (x y : ℕ)
+    (ha : regVal s a = x) (hb : regVal s b = y) (h1 : 1 < 2 ^ w) :
+    regVal ((Instr.bin .lt d a b).exec s) d = (if x < y then 1 else 0) := by
+  have h : regVal ((Instr.bin .lt d a b).exec s) d =
+      (Bin.lt.eval (s.get a) (s.get b)).val := at_put_same s d _
+  rw [h]
+  show (encode w (if (s.get a).val < (s.get b).val then 1 else 0)).val = _
+  rw [show (s.get a).val = x from ha, show (s.get b).val = y from hb]
+  split_ifs with hlt
+  · exact encode_exact w 1 h1
+  · exact encode_exact w 0 (by positivity)
+
+theorem bin_eq_val {w : ℕ} (s : State w) (d a b : Reg) (x y : ℕ)
+    (ha : regVal s a = x) (hb : regVal s b = y) (h1 : 1 < 2 ^ w) :
+    regVal ((Instr.bin .eq d a b).exec s) d = (if x = y then 1 else 0) := by
+  have h : regVal ((Instr.bin .eq d a b).exec s) d =
+      (Bin.eq.eval (s.get a) (s.get b)).val := at_put_same s d _
+  rw [h]
+  show (encode w (if s.get a = s.get b then 1 else 0)).val = _
+  have ha' : (s.get a).val = x := ha
+  have hb' : (s.get b).val = y := hb
+  have hiff : s.get a = s.get b ↔ x = y := by
+    constructor
+    · intro he
+      have hv := congrArg Fin.val he
+      rw [ha', hb'] at hv
+      exact hv
+    · intro he
+      exact Fin.ext (by rw [ha', hb', he])
+  by_cases he : x = y
+  · rw [ite_eq_left (hiff.mpr he), ite_eq_left he]
+    exact encode_exact w 1 h1
+  · rw [ite_eq_right (fun hc => he (hiff.mp hc)), ite_eq_right he]
+    exact encode_exact w 0 (by positivity)
+
+/-! ## 5. The read stage -/
+
+theorem readStep_length : readStep.length = 7 := rfl
+
+theorem readCode_runs {w : ℕ} (s : State w) (a : DNA) (sb qb cb : ℕ)
+    (sums sqs cnt : DNA → ℕ)
+    (hA2 : regVal s rA2 = a.val + 1) (hSb : regVal s rSumBase = sb)
+    (hQb : regVal s rSqBase = qb) (hCb : regVal s rCntG = cb)
+    (hOne : regVal s rOne = 1)
+    (hsum : s.mem (encode w (sb + a.val)) = encode w (sums a))
+    (hsq : s.mem (encode w (qb + a.val)) = encode w (sqs a))
+    (hcnt : s.mem (encode w (cb + a.val)) = encode w (cnt a))
+    (hsf : sums a < 2 ^ w) (hqf : sqs a < 2 ^ w) (hcf : cnt a < 2 ^ w)
+    (hsb : sb + a.val < 2 ^ w) (hqb : qb + a.val < 2 ^ w) (hcb : cb + a.val < 2 ^ w) :
+    ∃ t, Runs readCode s t 15 ∧ regVal t rA2 = a.val ∧ regVal t rS = sums a ∧
+      regVal t rQ = sqs a ∧ regVal t rC = cnt a ∧ regVal t rOne = 1 ∧ t.mem = s.mem := by
+  let a0 := (Instr.bin .sub rA2 rA2 rOne).exec s
+  let a1 := (Instr.bin .add rAdr2 rSumBase rA2).exec a0
+  let a2 := (Instr.load rS rAdr2).exec a1
+  let a3 := (Instr.bin .add rAdr2 rSqBase rA2).exec a2
+  let a4 := (Instr.load rQ rAdr2).exec a3
+  let a5 := (Instr.bin .add rAdr2 rCntG rA2).exec a4
+  let a6 := (Instr.load rC rAdr2).exec a5
+  have hbody : Runs readCode s a6 15 := by
+    have h := block_runs readStep s
+    have he : execBlock readStep s = a6 := rfl
+    rw [he] at h
+    rwa [readStep_length] at h
+  have p0A2 : regVal a0 rA2 = a.val := by
+    have h := bin_sub_val s rA2 rA2 rOne (a.val + 1) 1 hA2 hOne
+    rw [h]
+    omega
+  have q0One : regVal a0 rOne = 1 := by simpa [a0, Instr.exec, at_put_other] using hOne
+  have q0Sb : regVal a0 rSumBase = sb := by simpa [a0, Instr.exec, at_put_other] using hSb
+  have q0Qb : regVal a0 rSqBase = qb := by simpa [a0, Instr.exec, at_put_other] using hQb
+  have q0Cb : regVal a0 rCntG = cb := by simpa [a0, Instr.exec, at_put_other] using hCb
+  have p1Adr : regVal a1 rAdr2 = sb + a.val := by
+    have h := bin_add_val a0 rAdr2 rSumBase rA2 sb a.val q0Sb p0A2 hsb
+    rw [h]
+  have q1A2 : regVal a1 rA2 = a.val := by simpa [a1, Instr.exec, at_put_other] using p0A2
+  have q1One : regVal a1 rOne = 1 := by simpa [a1, Instr.exec, at_put_other] using q0One
+  have q1Qb : regVal a1 rSqBase = qb := by simpa [a1, Instr.exec, at_put_other] using q0Qb
+  have q1Cb : regVal a1 rCntG = cb := by simpa [a1, Instr.exec, at_put_other] using q0Cb
+  have p2S : regVal a2 rS = sums a :=
+    load_val a1 rS rAdr2 (sb + a.val) (sums a) p1Adr hsum hsf
+  have q2Adr : regVal a2 rAdr2 = sb + a.val := by simpa [a2, Instr.exec, at_put_other] using p1Adr
+  have q2A2 : regVal a2 rA2 = a.val := by simpa [a2, Instr.exec, at_put_other] using q1A2
+  have q2One : regVal a2 rOne = 1 := by simpa [a2, Instr.exec, at_put_other] using q1One
+  have q2Qb : regVal a2 rSqBase = qb := by simpa [a2, Instr.exec, at_put_other] using q1Qb
+  have q2Cb : regVal a2 rCntG = cb := by simpa [a2, Instr.exec, at_put_other] using q1Cb
+  have p3Adr : regVal a3 rAdr2 = qb + a.val := by
+    have h := bin_add_val a2 rAdr2 rSqBase rA2 qb a.val q2Qb q2A2 hqb
+    rw [h]
+  have q3S : regVal a3 rS = sums a := by simpa [a3, Instr.exec, at_put_other] using p2S
+  have q3A2 : regVal a3 rA2 = a.val := by simpa [a3, Instr.exec, at_put_other] using q2A2
+  have q3One : regVal a3 rOne = 1 := by simpa [a3, Instr.exec, at_put_other] using q2One
+  have q3Cb : regVal a3 rCntG = cb := by simpa [a3, Instr.exec, at_put_other] using q2Cb
+  have p4Q : regVal a4 rQ = sqs a :=
+    load_val a3 rQ rAdr2 (qb + a.val) (sqs a) p3Adr hsq hqf
+  have q4Adr : regVal a4 rAdr2 = qb + a.val := by simpa [a4, Instr.exec, at_put_other] using p3Adr
+  have q4S : regVal a4 rS = sums a := by simpa [a4, Instr.exec, at_put_other] using q3S
+  have q4A2 : regVal a4 rA2 = a.val := by simpa [a4, Instr.exec, at_put_other] using q3A2
+  have q4One : regVal a4 rOne = 1 := by simpa [a4, Instr.exec, at_put_other] using q3One
+  have q4Cb : regVal a4 rCntG = cb := by simpa [a4, Instr.exec, at_put_other] using q3Cb
+  have p5Adr : regVal a5 rAdr2 = cb + a.val := by
+    have h := bin_add_val a4 rAdr2 rCntG rA2 cb a.val q4Cb q4A2 hcb
+    rw [h]
+  have q5Q : regVal a5 rQ = sqs a := by simpa [a5, Instr.exec, at_put_other] using p4Q
+  have q5S : regVal a5 rS = sums a := by simpa [a5, Instr.exec, at_put_other] using q4S
+  have q5A2 : regVal a5 rA2 = a.val := by simpa [a5, Instr.exec, at_put_other] using q4A2
+  have q5One : regVal a5 rOne = 1 := by simpa [a5, Instr.exec, at_put_other] using q4One
+  have p6C : regVal a6 rC = cnt a :=
+    load_val a5 rC rAdr2 (cb + a.val) (cnt a) p5Adr hcnt hcf
+  have q6Q : regVal a6 rQ = sqs a := by simpa [a6, Instr.exec, at_put_other] using q5Q
+  have q6S : regVal a6 rS = sums a := by simpa [a6, Instr.exec, at_put_other] using q5S
+  have q6A2 : regVal a6 rA2 = a.val := by simpa [a6, Instr.exec, at_put_other] using q5A2
+  have q6One : regVal a6 rOne = 1 := by simpa [a6, Instr.exec, at_put_other] using q5One
+  exact ⟨a6, hbody, q6A2, q6S, q6Q, p6C, q6One, rfl⟩
 
 end AssemblyP1.Noisy5BLGuardRAM2
