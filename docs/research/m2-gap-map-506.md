@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q9-506.md](lean-506-guard-q9-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: the letter pass and `(U')` stage now have a `CleanRAMMachine.Code` program with a `Runs` derivation and cost `<= 256 * (n * L) + 64` under the gate (`AssemblyP1/Noisy5BLGuardRAM`), but the remaining stages (gate, primitivity, `(V)`, `(UM)`, `(BND)`, `(Q)`, `(S)`) have no such refinement, so the whole-guard `O(nL)` runtime is not yet operationally refined.>>
-AUDIT: [lean-506-guard-q9-review-506.md](lean-506-guard-q9-review-506.md) §Verdicts
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1 (documentation only, applied on this review branch; Lean module and root rebuilt after the repair). The letter pass and `(U')` stages are genuinely refined operationally; the remaining guard stages are not, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q10-506.md](lean-506-guard-q10-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet adds the fixed `(V)`/`(UM)` program, the proved word-fit bundle `VumFits` under the gate and a `Runs` derivation for its read block (`readCode_runs`, cost 15), but the `(V)` and `(UM)` decision blocks have no completed `Runs` derivation, so no additional named stage of `psiOK` is fully refined and the whole-guard `O(nL)` runtime is not operationally refined.>>
+AUDIT: [lean-506-guard-q10-review-506.md](lean-506-guard-q10-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation only, applied on this review branch; Lean module and root rebuilt after R1). `readCode_runs` is a genuine 15-step `Runs` derivation and `vumFits_of_gate` a genuine word-fit bundle under the gate, with satisfiable hypotheses; no needed word fit is missing. The `(V)` bridge is real but conditional and there is no `(UM)` bridge; the `(V)`/`(UM)` decision blocks have no `Runs` derivation, so E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
