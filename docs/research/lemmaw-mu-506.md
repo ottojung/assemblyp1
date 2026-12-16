@@ -3,7 +3,9 @@
 # `mu`-condition fails at `C N*` on the polynomial-`B` slice
 # (#506, milestone 2, leaf O7)
 
-Status: **research note, not yet independently audited. Proved here modulo
+Status: **research note; independently audited 2026-12-16, PASS with
+repairs R-MU-1--R-MU-9 in
+[lemmaw-mu-506-review.md](lemmaw-mu-506-review.md). Proved here modulo
 the audited imports of Section 1.** Session 50, 2026-12-16, branch
 `research/506-s50-o7mu-20261216`, based on `origin/optimal-noisy`. It
 attacks gap-map leaf O7 (Lemma W outside `F_A`, at `B` near `L`) and the
@@ -79,19 +81,21 @@ eps_L = e^{-L/10}.
 only the imported Lemma Typ `Pr_x[k <= L/25] <= e^{-L/1250}`.*
 
 Since `gamma > 1/10`, `mu` is smaller than the window width `eps_L` by an
-exponential factor `e^{-(gamma - 1/10)L}`; precisely `mu` is at most
-`e^{-0.11092 L}` in the exponent.
+exponential factor `e^{-(gamma - 1/10)L}`; precisely
+`|mu| <= (10/9) e^{-gamma L}` with `gamma > 0.11091`, so the exponent is at
+most `-0.11091 L` up to the `10/9` prefactor.
 
 **Corollary MU-obs (proved here; the `mu`-route obstruction).** Let
 `C >= 1`, `B >= L`, `u >= 3`, `delta = 2^{-u}` and
 `n >= C N*(B,L,delta)`. By the imported Lemma Upoly,
-`n <= 4 C B^4 (B+u)`. Then for `L >= L1 := 5000`, `B <= 4L` and
-`C <= 10^13`, every pair `(S,g)` (in class or not), every width-`L` `w`
+`C N* <= 4 C B^4 (B+u)`, so the interval below is nonempty. Assume
+(E-obs) of Section 4. Then for `L >= L1 := 5000`, `B <= 4L` and
+`C <= 10^13`, every pair `(S,g)` with `|S|, |g| >= L`, every width-`L` `w`
 and every `n'` with `C N*(B,L,delta) <= n' <= 4 C B^4 (B+u)` satisfy
 
 ```
 |mu_g(w) - mu_S(w)| <= (20/9) e^{-gamma L}
-                    <  2 e^{-L/10} sqrt(32/n'),
+                    <= 2 e^{-L/10} sqrt(32/n'),
 ```
 
 i.e. the sufficient `mu`-separation condition of Theorem NearDF
@@ -178,6 +182,18 @@ Imported audited inputs, at their stated scopes:
   `u >= 3`; for general `0 < delta <= 1/8` the same bound holds with
   `u = ceil(log2(1/delta))` (monotonicity of `N*` in `delta`, as in
   [lemmaw-near-506.md](lemmaw-near-506.md) Section 5).
+- (J12) Theorem NearDF of [lemmaw-near-506.md](lemmaw-near-506.md)
+  Sections 3.3--3.4 (audited PASS with repairs R-NEAR-1--R-NEAR-5): the
+  in-window `mu`-separation condition
+  `mu_g(w) - mu_S(w) > 2 eps_L sqrt(32/n)` is sufficient; the exact
+  constant is not claimed (R-NEAR-3).
+- (J13) Theorem Blind of [lemmaw-select-506.md](lemmaw-select-506.md)
+  (audited): for every `L >= 32` there are primitive same-length in-class
+  pairs in distinct rotation classes with identical order-`<=4` profiles.
+- (J14) The order-2 equality of `AACACC`/`AACCAC` at `L = 4,5` in
+  [psound-lag-506.md](psound-lag-506.md) Section 5 (audited PASS with
+  repair R-L2): all lag-pair marginals agree and the minimal subset-size
+  order is `3`.
 - (J8) `N*` exponent-shift stability (`X2'(c)` of
   [composition3-promise-506.md](composition3-promise-506.md) Section X2',
   PROVED and audited) is not used here.
@@ -195,7 +211,7 @@ M(a,a) = 59/56,  M(a,b) = -1/56 (a != b),  T_w(Y) = (59/56)^L (-1/59)^{k(Y,w)}.
 
 *Proof.* `(14/15) + 4(1/60) = 1`, `(15/14) - 4(1/56) = 1`, and
 `(15/14)(14/15) = 1`, `-(1/56)(14/15) + (15/14)(1/60) - 4(1/56)(1/60)
-= -1/60 + 1/56 - 1/210 = 0`. The product form is immediate. []
+= -1/60 + 1/56 - 1/840 = 0`. The product form is immediate. []
 
 **Lemma 2.2 (mean identity; proved here).** *For every circular `x` with
 `h >= L` and every width-`L` `w`: `E_x[T_w] = p_x(w)`.*
@@ -238,13 +254,17 @@ mu_x(w)             = e^{a L} sum_v p_x(v) G_v / Pr_x[k > L/25] .
 average by Lemma 2.3 and exchange the finite sums. []
 
 *Remark.* `G_w = (56/59)^L - S_w` and `G_v = -S_v` for `v != w`
-(Lemma 2.4). Each `S_v` is dominated by its `k = K_L` term with sign
-`(-1)^{K_L}` and `G_w` by its `k = K_L+1` term with sign `(-1)^{K_L+1}`,
-so the weights `P_v(K_L)` in the sum `sum_v p_x(v) G_v` are largest for
-windows `v` at small Hamming distance from `w`; `mu_x(w)` is an order-`L`
-spectral functional, not a function of `p_x(w)` alone (verified finite:
-the exact ratio `mu_x(w)/(p_x(w) R_L / Pr[k>L/25])` exceeds `2` on the
-two-run family for every `L = 4..24`; verifier block [C]).
+(Lemma 2.4). The last included term of `S_v` has sign `(-1)^{K_L}` and the
+first tail term of `G_w` has sign `(-1)^{K_L+1}`. No termwise domination is
+claimed: since `K_L < L/20`, the pmf can still be increasing at `K_L`
+(e.g. `L = 24`, `v = w`: `P(0) = 0.292 < P(1) = 0.369`), so `S_v` is not
+dominated by its `k = K_L` term in general. Heuristically the weights are
+largest for windows `v` at small Hamming distance from `w`; `mu_x(w)` is
+an order-`L` spectral functional and is not proportional to `p_x(w)`
+(verified finite: the exact ratio `mu_x(w)/(p_x(w) R_L / Pr[k>L/25])`
+exceeds `2` and differs between the two members of the two-run family for
+every `L = 4..24`; verifier block [C]). Whether `mu_x(w)` is a function of
+`p_x(w)` alone is not decided here.
 
 ## 3. Theorem MU: the uniform bound
 
@@ -275,18 +295,22 @@ Now `a L - (K_L+1) ln 59 = -gamma L + (L/25 - K_L - 1) ln 59` by
 *Proof.* `1 - e^{-L/1250} >= 9/10` at `L >= 2880`: `e^{-2304/1000} <= 1/10`
 because `e^{2304/1000} >= 10`, checked exactly from
 `e >= E20 := sum_{j=0}^{20} 1/j!` by the integer inequality
-`E20^{2304} >= 10` (verifier block [B]). `gamma >= 11/100`: by
+`E20^{2304} >= 10^{1000}` (verifier block [B]; the weaker
+`E20^{2304} >= 10` does not imply `e^{2.304} >= 10`). `gamma >= 11/100`: by
 `gamma = ln 56 - (24/25) ln 59` this is `56^25/59^24 >= e^{11/4}`, and
 `e^{11/4} <= 16` (partial sum plus remainder bound), so the exact
 integer inequality `56^25 >= 16 * 59^24` suffices (verifier block [B];
-margin `56^25/59^24 = 16.0057...`). []
+margin `56^25/59^24 = 16.004879...`). []
 
 **Remark 3.3 (sharpness of the exponent; evidence).** The exponent
 `gamma` is exact as a saddle point: `e^{aL} 59^{-L/25} = e^{-gamma L}`.
 The true `|mu|` is of the same exponential order for generic `x, w`
-(numerically `ln|R_L|/L -> -gamma` for `R_L = sum_{k>K_L}
-Bin(L,1/20)(k)(-1/59)^k`, slowly from above; and `mu` is bounded below by
-the `v = w` term). No matching lower bound is proved here.
+(evidence only: for `R_L = sum_{k>K_L} Bin(L,1/20)(k)(-1/59)^k`,
+`ln|R_L|/L` is still increasing at accessible `L` and below `-gamma`
+(exact values `-0.471` at `L = 10`, `-0.160` at `L = 24`, `-0.128` at
+`L = 400`, `-0.120` at `L = 800`, `-0.116` at `L = 1600`); the limit is
+not computed; and `mu` is bounded below by the `v = w` term). No matching
+lower bound is proved here.
 
 ## 4. The `mu`-condition at `C N*`
 
@@ -301,19 +325,23 @@ as a *sufficient* condition, with the exact constant left open
 
 **Corollary 4.1 (MU-obs; proved here).** *Let `C >= 1`, `u >= 3`,
 `0 < delta <= 1/8` with `u = ceil(log2(1/delta))`, `B >= L`,
-`n >= C N*(B,L,delta)`, and `B <= 4L`. If*
+`n >= C N*(B,L,delta)`, `B <= 4L` and `L >= 2880`. If*
 
 ```
 e^{L/100} >= (40 sqrt 2/9) sqrt(C) L^2 sqrt(4L+u)                (E-obs)
 ```
 
-*then (mu-sep) fails at every `w`, every pair `(S,g)` and every `n'`
-with `C N*(B,L,delta) <= n' <= 4 C B^4 (B+u)`. Condition (E-obs) holds for all `L >= 5000`
-when `C <= 10^13` and `u <= (e^{0.01L}/((40 sqrt 2/9) sqrt(C)
+*then (mu-sep) fails at every `w`, every pair `(S,g)` with `|S|, |g| >= L`
+and every `n'` with `C N*(B,L,delta) <= n' <= 4 C B^4 (B+u)`. Condition
+(E-obs) holds for all
+`L >= 5000` when `C <= 10^13` and `u <= (e^{0.01L}/((40 sqrt 2/9) sqrt(C)
 L^2))^2 - 4L` (e.g. `u <= 10^24` at `L = 5000`, `C = 1`).*
 
-*Proof.* By Lemma Upoly, `n <= 4 C B^4 (B+u) <= 4 C (4L)^4 (4L+u)`, so
-`sqrt(32/n) >= sqrt(2)/(8 sqrt(C) L^2 sqrt(4L+u))`. The left side of
+*Proof.* By Lemma Upoly, `C N* <= 4 C B^4 (B+u)`; for every
+`n' <= 4 C B^4 (B+u)` we have `n' <= 4 C (4L)^4 (4L+u)`, so
+`sqrt(32/n') >= sqrt(2)/(8 sqrt(C) L^2 sqrt(4L+u))`; the top of the
+interval is the worst case, since larger `n'` only decreases the right
+side. The left side of
 (mu-sep) is at most `2 (10/9) e^{-gamma L} <= 2 (10/9) e^{-L/10} e^{-L/100}`
 by Corollary 3.2, so (mu-sep) would force
 `e^{L/100} < (40 sqrt 2/9) sqrt(C) L^2 sqrt(4L+u)`, contradicting
@@ -355,10 +383,12 @@ profiles agree.
   threshold `2 eps_L sqrt(32/n)` is far below `e^{-gamma L}` (since
   `N* >= c_B B^4 u/L` is exponentially large in `L`), so the bound
   does **not** exclude `mu`-separation there; it remains **open** for the
-  Blind pairs at their own `B`. But Lemma W is uniform in `B >= L`, and
-  the same check must also succeed at `B = L+1`, where Corollary 4.1
-  excludes it. The Blind pairs therefore do not provide a `mu`-route
-  beyond the polynomial-`B` obstruction.
+  Blind pairs at their own `B`. Lemma W is uniform in `B >= L`, and on
+  the polynomial-`B` slice (`B <= 4L`) Corollary 4.1 excludes the
+  `mu`-condition for every pair in the class; the Blind pair itself has
+  `h = Theta(2^L) > B` there, so it is not an instance at `B = L+1`.
+  Hence the Blind pairs give no `mu`-route on the polynomial-`B` slice,
+  while a `mu`-route at `B >= h` is not decided by this note.
 - *Order-2-equal pairs.* For `S = AACACC`, `g = AACCAC` at `L = 4`
   (`h = 6`, both in class, order-2 profiles equal: imported audited from
   [psound-lag-506.md](psound-lag-506.md) Section 5), the width-4 spectra
@@ -366,7 +396,9 @@ profiles agree.
   at `w = AACC`: `mu_g = -8.705783 x 10^{-4}`,
   `mu_S = -6.052916 x 10^{-3}` (difference `5.18 x 10^{-3}`);
   at L = 5 the widest difference is `2.18 x 10^{-3}` (verifier block [D]).
-  These are finite instances; the uniform bound covers all `L`.
+  These are finite instances at `L = 4,5`, where Corollary 4.1
+  (`L >= 2880`) does not apply; no uniform conclusion is drawn from them
+  beyond Theorem MU itself.
 
 ## 6. What is not decided: the near-event loophole
 
@@ -429,7 +461,7 @@ arithmetic; no randomness; no floating point in any decision):
   `gamma >= 11/100` via `e^{11/4} <= 16` (exact rational series) and the
   integer inequality `56^25 >= 16 * 59^24`; `e^{-2304/1000} <= 1/10` via
   `e >= E20 = sum_{j<=20} 1/j!` and the exact integer power comparison
-  `E20^{2304} >= 10`; `K_L >= L/25 - 24/25` for `L = 2..10^4`.
+  `E20^{2304} >= 10^{1000}`; `K_L >= L/25 - 24/25` for `L = 2..10^4`.
 - [C] Exact instances `L = 4..24`, two-run family
   `S_L = A^{L+5}C`, `g_L = A^{L+12}CA^{L-2}C`, `w = A^L`: mean identity
   `E_x[T_w] = p_x(w)`; `sum_v p_x(v) = 1`; the exact far mean equals
@@ -454,6 +486,10 @@ The computations are the finite instances and exact constants listed; the
 all-parameter statements are Theorem 2.5, Theorem 3.1, Corollary 3.2,
 Corollary 4.1, Lemma 5.1.
 
+Independently audited: [`verify_506_lemmaw_mu_audit.py`](verify_506_lemmaw_mu_audit.py)
+(10,676 exact checks, no shared code with the verifier above) in
+[lemmaw-mu-506-review.md](lemmaw-mu-506-review.md).
+
 ## 8. Ledger
 
 **Question.** At exactly `epsilon = 1/20`, near `B ~ L`: decide the DF
@@ -466,44 +502,50 @@ Specifically for the Theorem Blind pairs and the order-2-equal pairs that
 
 **Result.** `mu_x(w)` is bounded and structured: exactly
 `mu_x(w) = e^{aL} sum_v p_x(v) G_v / Pr[k > L/25]` (weighted alternating
-window spectrum, weights decaying in `d(v,w)`), and uniformly
+window spectrum; the weights are heuristically concentrated at small
+`d(v,w)`), and uniformly
 `|mu_x(w)| <= e^{-gamma L}/(1 - e^{-L/1250})` with
-`gamma = ln 56 - (24/25) ln 59 = 0.11092... > 1/10`. Hence `mu` is
+`gamma = ln 56 - (24/25) ln 59 = 0.110915... > 1/10`. Hence `mu` is
 exponentially below the window width `e^{-L/10}`, and the `mu`-condition
 fails at `n = C N*` for every pair when `B <= 4L`, `C <= 10^13`,
-`L >= 5000` (Corollary 4.1). Route (a) of the packet is impossible on the
+`L >= 5000`, `u` in the verified range (E-obs; e.g. `u <= 10^24` at
+`C = 1`; Corollary 4.1). Route (a) of the packet is impossible on the
 polynomial-`B` slice; the answer is the negative horn (b) for the
 `mu`-route. DF checks themselves are not obstructed (Section 6: `mu` is
 sufficient, not necessary; near-event separation is labelled open).
 Blind pairs: width-`L` spectra differ though order-`<=4` profiles agree;
-the uniform bound applies; at `B = h` the condition is not excluded but
-the uniform-in-`B` requirement kills the route anyway. Order-2-equal
-pairs: exact far-mean values at `L = 4,5` recorded.
+the uniform bound applies; at `B = h` the condition is not excluded, and
+a `mu`-route there is not decided. Order-2-equal pairs: exact far-mean
+values at `L = 4,5` recorded.
 
 **Epistemic class.** Proved here modulo audited imports: Lemmas 2.1--2.4,
 Theorem 2.5, Theorem 3.1, Corollary 3.2 (finite part in verifier),
 Corollary 4.1, Lemma 5.1. Imported audited: Lemma Typ (J10), Lemma Upoly
-(J5), Theorem NearDF's window statement, Theorem Blind and the
-`AACACC`/`AACCAC` order-2 equality. Verified finite: verifier blocks
-[A]--[F]. Heuristic/conjecture: the near-event criterion and the order-3
-remark (Section 6), explicitly open.
+(J5), Theorem NearDF's window statement (J12), Theorem Blind (J13) and the
+`AACACC`/`AACCAC` order-2 equality (J14). Verified finite: verifier blocks
+[A]--[F]; independently re-verified in
+[lemmaw-mu-506-review.md](lemmaw-mu-506-review.md) by
+`verify_506_lemmaw_mu_audit.py`. Heuristic/conjecture: the near-event
+criterion and the order-3 remark (Section 6), explicitly open.
 
 **Assumptions.** Scope lock of
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md);
 exactly `epsilon = 1/20`; Lemma W quantifiers of Section 1; the `mu`
 condition as stated (sufficient form of Theorem NearDF, constant not
-claimed exact); `B <= 4L` for the `n_max` bound (the polynomial-`B`
-slice, which is where `B ~ L` lives).
+claimed exact); `B <= 4L` (the polynomial-`B` slice) for the Lemma Upoly
+comparison.
 
 **Evidence.** Sections 2--5 proofs; `verify_506_lemmaw_mu.py` blocks
-[A]--[F] (exact rational/integer arithmetic).
+[A]--[F] and the independent
+`verify_506_lemmaw_mu_audit.py` (exact rational/integer arithmetic).
 
 **Failed approaches.**
-- *Proportionality of `mu` to `p_x(w)`.* False at moderate `L`: windows
-  `v` at small Hamming distance from `w` dominate the weighted sum, and
-  the exact ratio `mu_x(w)/(p_x(w) R_L/Pr[k>L/25])` exceeds `2` on the
-  two-run family for every `L = 4..24` (block [C]); `mu` is an order-`L`
-  spectral functional.
+- *Proportionality of `mu` to `p_x(w)`.* False at moderate `L`:
+  heuristically windows `v` at small Hamming distance from `w` dominate
+  the weighted sum, and
+  the exact ratio `mu_x(w)/(p_x(w) R_L/Pr[k>L/25])` exceeds `2` and differs
+  between the two members of the two-run family for every `L = 4..24`
+  (block [C]); `mu` is an order-`L` spectral functional.
 - *A matching lower bound `|mu| >= e^{-gamma L}/poly`.* Not proved; the
   alternating sums can cancel and the lower bound would need the
   `k = L/25` term to dominate, which is plausible but not shown.
@@ -528,3 +570,62 @@ decision in `O(mL)`), unchanged.
 `origin/optimal-noisy`; this note, `verify_506_lemmaw_mu.py` and the O7
 gap-map update are committed on it (signed; see branch history). Not
 merged into `optimal-noisy` or `main` by this packet.
+
+## 9. Audit repairs (2026-12-16)
+
+Applied by the independent audit
+[lemmaw-mu-506-review.md](lemmaw-mu-506-review.md) (PASS with repairs
+R-MU-1--R-MU-9); the audit's independent verifier is
+[`verify_506_lemmaw_mu_audit.py`](verify_506_lemmaw_mu_audit.py) (no shared
+code with `verify_506_lemmaw_mu.py`).
+
+- **R-MU-1 (constant certificate, §3.2 and §7 [B]).** `E20^{2304} >= 10`
+  does not imply `e^{2.304} >= 10` (it gives only
+  `e^{2.304} >= 10^{1/1000}`). Replaced by the exact
+  `E20^{2304} >= 10^{1000}`, which does; it holds with margin
+  `E20^{2304} = 10^{1000.614...}`.
+- **R-MU-2 (§3.2 margin).** `56^25/59^24 = 16.004879...`, not
+  `16.0057...`.
+- **R-MU-3 (§0 exponent).** Since `gamma = 0.1109157445... < 0.11092`, the
+  bound `|mu| <= e^{-0.11092 L}` is false; replaced by
+  `|mu| <= (10/9)e^{-gamma L}` with `gamma > 0.11091`.
+- **R-MU-4 (§0 and §4, Corollary MU-obs).** (i) The summary omitted
+  condition (E-obs); it is now carried explicitly and the `u` bound is
+  stated as a sufficient range for it. (ii) `n >= C N*` plus Lemma Upoly
+  does **not** give `n <= 4 C B^4(B+u)`; it gives that
+  `C N* <= 4 C B^4(B+u)` (so the interval is nonempty), and the
+  obstruction is stated for `n'` in `[C N*, 4 C B^4(B+u)]`; beyond the
+  top of the interval it is not claimed (the threshold decreases). (iii)
+  The displayed comparison is `<=`, not `<`, at exact
+  equality in (E-obs); since (mu-sep) is strict, `<=` suffices. (iv)
+  Corollary 4.1 uses Corollary 3.2 and therefore needs `L >= 2880`; the
+  hypothesis is now explicit (the applications use `L >= 5000`). (v) The
+  pairs are restricted to `|S|, |g| >= L`, where `mu` is defined. The
+  conclusion is unchanged: it concerns the stated `mu`-separation
+  condition, not DF checks and not Lemma W.
+- **R-MU-5 (§5, Blind and order-2 pairs).** At `B = L+1` the Blind pair
+  (length `h = Theta(2^L)`) is not in the Lemma W class `|S| <= B`, so it
+  cannot be an instance there; and the `AACACC`/`AACCAC` instances are at
+  `L = 4,5`, below Corollary 4.1's `L >= 2880`. The paragraph now claims
+  only what the quantifiers give: no `mu`-route on the polynomial-`B`
+  slice from the Blind pairs, and a `mu`-route at `B >= h` is undecided.
+- **R-MU-6 (§2 Remark).** The termwise domination of `S_v` by its
+  `k = K_L` term is false in general: `K_L < L/20` is below the mode, and
+  at `L = 24`, `v = w`, `P(0) = 0.292 < P(1) = 0.369`. The remark now says
+  only what Lemma 2.4 gives, states the decay in `d(v,w)` as a heuristic,
+  and replaces "not a function of `p_x(w)` alone" by the proved finite
+  statement "not proportional to `p_x(w)`" (whether it is a function of
+  `p_x(w)` alone is not decided).
+- **R-MU-7 (§1 imports).** Theorem NearDF (J12), Theorem Blind (J13) and
+  the `AACACC`/`AACCAC` order-2 equality (J14) were used but not listed as
+  imported audited inputs; they are listed now, so "everything else is
+  proved here or finite" is correct.
+- **R-MU-8 (Remark 3.3).** The claim `ln|R_L|/L -> -gamma`, "slowly from
+  above", is not computed and is not supported: the exact values are
+  `-0.471` (`L = 10`), `-0.160` (`24`), `-0.128` (`400`), `-0.120` (`800`),
+  `-0.116` (`1600`), all below `-gamma` and still increasing; the limit is
+  not computed. The remark is now labelled evidence with those finite
+  values.
+- **R-MU-9 (Lemma 2.1 proof).** The arithmetic slip
+  `-1/60 + 1/56 - 1/210 = 0` is corrected to
+  `-1/60 + 1/56 - 1/840 = 0` (`4(1/56)(1/60) = 1/840`).
