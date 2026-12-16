@@ -436,6 +436,8 @@ NODE: X10' slice (P-sound) at B=L
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<(P-sound) is **OPEN** on the slice `B = L`>>
+AUDIT: [x10-o5-gate-506-review.md](x10-o5-gate-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-GATE-1 (applied on this review branch); every packet item passes after the repair, and the universal O5 statement stays **OPEN**.>>
 
 ENTRY E24
 NODE: (H_conn) connectivity hypothesis
@@ -3035,6 +3037,59 @@ exactly; `P_0(76) = 0.267536319910` and `Bworst16(76) = 0.007145643596`
 are confirmed. The universal O5 statement stays **OPEN**.
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5F-1--R-O5F-4 (applied on this review branch); the blocker decomposition, the counter-type grouping, the extended certified range with the exact `P_0` trace, the `K0 = 414` obstruction and the scope pass after the repairs, and the universal O5 statement stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-16, O5 gate packet; unaudited).**
+[x10-o5-gate-506.md](x10-o5-gate-506.md) (exact verifier
+`verify_506_x10_o5_gate.py`) replaces the majority step on the
+periodic-defect family `S_k` (`L = 16k`) for `k >= 133` by the gate
+route. It proves a decomposition of the total located mass
+`P(k)` into one augmented regular-origin sum (all 16 residue
+classes), one summed near-origin block (32 origins), and the no-hit
+trace, and evaluates `P(k)` exactly by CRT traces for
+`133 <= k <= 206` (865 primes, bound `60^L`): `P(133) = 0.186871...`
+falling to `P(206) = 0.080085...`, in particular `P(k) <= 1/3` at
+every such `k`. For `k >= 206` the imported located-mass bound gives
+`P(k) <= Pup(m(k))` with exact `Pup(102) = 0.329800... <= 1/3` and a
+checked monotonicity step, so `P(k) <= 1/3` for all larger `k` (exact
+Pup crossing at `k = 206`). The imported gate theorem therefore
+gives slice `(P-sound)` on `S_k` for every `k >= 133` at every
+`u >= 3` with `C_0 <= 6 x 10^8`, by located-gate abstention inside
+`ANCHOR` (`O(nL)`, length-blind, same `n = 4L(u+2)`); combined with
+the far packet the family record is `25..126` at every `u >= 3`,
+`127..132` at the exact thresholds, and `133..infinity` by the gate
+(in particular every `k >= 25` at `u >= 92`). Exact `P(k)` also
+measures the true majority margin on `133..206`: the upper bound
+`P(k) - 1/10` crosses zero at `k = 188` (exact),
+so the majority itself, not only its certificates, fails there by
+located-mass decay (float class traces: class 0 carries about 98% of
+`P`, the true worst bad mass is about `0.002`, the union requirement
+is crossed between `k = 160` and `175` in float evidence; the exact
+lower bound with `Bworst16` certifies the union at `u = 3`
+contiguously to `159`), while the
+gate fails at `k = 25` where `P >= P_0(25) > 1/3` exactly. The
+universal vote/gate bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
+
+**Independent audit (2026-12-16, O5 gate audit).**
+[x10-o5-gate-506-review.md](x10-o5-gate-506-review.md) (independent exact
+verifier `verify_506_x10_o5_gate_audit.py`, written from the definitions
+with no shared code: its own Aho-Corasick construction, its own
+near/joint run DP, and its own prime list, 875 primes below
+`5 x 10^6`) audits the paragraph above: all seven items PASS, with one
+repair R-GATE-1 (the "every other class `<= 0.000041`" float display at
+`k = 133`; the independent class sums give `0.00004145` at class 4,
+narrowed to `0.000042`; no decision changes). The decomposition is
+re-validated as an identity at `k = 3` for all 48 origins against direct
+per-step traces; `P(k)` is reproduced exactly for every `133 <= k <= 206`
+from the different prime set (all residues checked, `3 N_k <= 60^L`
+exact at every `k`); `Pup(102) = 0.3298... <= 1/3` and the monotonicity
+step hold exactly for every `m >= 102` (so every `k >= 206`, including
+beyond `413`), with `Pup(101) > 1/3` so the crossing at `206` is exact;
+the (I-GATE) hypotheses are exactly met and the `C_0` corner is exact;
+the seam `126..133` has no gap and the `k = 132` threshold is
+independently re-derived as `92`; the `P - 1/10` crossing is exactly at
+`188`, the `u = 3` union bound exactly to `159`, and
+`P_0(25) = 0.548783258 > 1/3` exactly. The packet verifier reruns to
+`547 checks, 0 failed`. The universal O5 statement stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
