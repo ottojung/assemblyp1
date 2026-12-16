@@ -74,6 +74,7 @@ jobs:
           curl --fail --silent --output /dev/null --retry 30 \
             --retry-connrefused --retry-delay 1 --max-time 5 "$preview_url"
           node scripts/acceptance-pages.mjs --preview-url "$preview_url"
+          node scripts/test-preview-gateway.mjs "$preview_url"
 
       - name: Build both decks and the portal, then validate the output
         working-directory: slides

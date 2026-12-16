@@ -281,7 +281,10 @@ async function browserChecks(base, driverUrl) {
     const { sessionId } = await call('POST', '/session', {
       capabilities: {
         alwaysMatch: {
-          'goog:loggingPrefs': { browser: 'SEVERE' },
+          'goog:loggingPrefs': {
+            browser: 'SEVERE',
+            ...(previewUrl ? { performance: 'ALL' } : {}),
+          },
           'goog:chromeOptions': {
             binary: process.env.CHROME_BIN ?? execSync('which chromium').toString().trim(),
             args: ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--window-size=1280,900'],
@@ -364,7 +367,8 @@ async function browserChecks(base, driverUrl) {
   }
 
   async function checkPreview() {
-    const basePath = new URL(base).pathname
+    const pageUrl = new URL(base)
+    const basePath = pageUrl.pathname
     if (basePath === '/') throw new Error('Slidev preview must run under a non-root base path')
     const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
     const notes = loadBiologistsNotes(previewDeck)
@@ -379,15 +383,49 @@ async function browserChecks(base, driverUrl) {
     })
 
     await switchTo(viewer)
+    // Make the audience receive-only before Slidev initializes on loopback.
+    await call('POST', `/session/${sid}/goog/cdp/execute`, {
+      cmd: 'Page.addScriptToEvaluateOnNewDocument',
+      params: {
+        source: `localStorage.setItem('slidev-sync-directions', '{"viewerSend":false}')`,
+      },
+    })
     await goto(`${base}/#/1`, 0)
-    // On loopback URLs Slidev also lets the audience send navigation updates.
-    // Give the audience its gateway role so it cannot echo a stale slide back
-    // to the presenter between the forward and backward steps.
-    await sh(`localStorage.setItem('slidev-sync-directions', JSON.stringify({ viewerSend: false }))`)
-    await call('POST', `/session/${sid}/refresh`, {})
     const viewerReady = await waitFor(() => currentSlide(1), 30000)
     check('preview: audience tab starts on slide one', Boolean(viewerReady), viewerReady ? '' : await failureDetail())
     if (!viewerReady) return
+
+    // Vite can fall back to its direct upstream socket. A successful slide
+    // change alone therefore cannot validate the preview gateway.
+    const socketScheme = pageUrl.protocol === 'https:' ? 'wss:' : 'ws:'
+    const expectedSocket = socketScheme + '//' + pageUrl.host + basePath + '/'
+    const sockets = new Map()
+    const upgraded = await waitFor(async () => {
+      const entries = await call('POST', `/session/${sid}/se/log`, { type: 'performance' })
+      for (const entry of entries) {
+        const { method, params } = JSON.parse(entry.message).message
+        if (method === 'Network.webSocketCreated') {
+          const url = new URL(params.url)
+          // Vite puts its socket token in the query string. Keep only routing information.
+          sockets.set(params.requestId, { location: url.origin + url.pathname })
+        } else if (method === 'Network.webSocketHandshakeResponseReceived') {
+          const socket = sockets.get(params.requestId)
+          if (socket) {
+            socket.status = params.response.status
+            socket.protocol = Object.entries(params.response.headers)
+              .find(([name]) => name.toLowerCase() === 'sec-websocket-protocol')?.[1]
+          }
+        } else if (method === 'Network.webSocketClosed') {
+          const socket = sockets.get(params.requestId)
+          if (socket) socket.closed = true
+        }
+      }
+      return [...sockets.values()].some(socket =>
+        socket.location === expectedSocket && socket.status === 101
+        && socket.protocol === 'vite-hmr' && !socket.closed)
+    }, 5000)
+    check('preview: audience WebSocket upgrades through the preview base', Boolean(upgraded),
+      upgraded ? '' : JSON.stringify({ expected: expectedSocket, observed: [...sockets.values()] }))
 
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)
