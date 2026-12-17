@@ -46,11 +46,18 @@ antonina board feed --page 1
 ```
 
 Use `antonina board show --id ISSUE_ID --page 1` for the selected issue.
-If the board read fails, record the CLI version and the error without
-printing credentials. Continue from the repository's open issues, pull
-requests, and current handoff documents while board access is restored.
-An access failure leaves the queue's state unknown. Board creation and
-storage migration are separate operator actions.
+If the board read fails, record the output of `antonina --version` and
+the error. Keep credential values out of logs. After a storage cutover,
+check that the CLI and the provisioned credential match the deployment.
+The [grant transport](https://github.com/ottojung/antonina/commit/d8d79122638e1a9a4062cf4466d34998d3092fb9)
+requires the grant-backed credential for the existing board. A credential
+with the retired `storageCapability` field produces a malformed
+credential error on that client.
+
+An access failure leaves the queue's state unknown. Continue from the
+repository's open issues, pull requests, and current handoff documents
+while the board operator restores access. Board creation and storage
+migration are separate operator actions.
 
 Inspect existing delegated agents and durable research artifacts before
 launching replacements. Use available execution capacity opportunistically
