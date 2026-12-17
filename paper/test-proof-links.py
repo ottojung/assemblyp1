@@ -134,6 +134,12 @@ class CommitLocationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing from the reproducibility appendix"):
             verifier.verify_commit_location(text, {3}, self.url)
 
+    def test_rejects_a_visible_url_that_only_starts_with_the_expected_url(self):
+        for suffix in ("f", "/files", "?view=full", "#readme"):
+            text = f"Title page\fC Reproducing the results\nExact source revision:\n{self.url}{suffix}\n"
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "missing from the reproducibility appendix"):
+                verifier.verify_commit_location(text, {2}, self.url)
+
     def test_visible_url_requires_an_annotation_on_its_page(self):
         text = f"Title page\fC Reproducing the results\nExact source revision:\n{self.url}\fOther"
         for links in (set(), {3}):

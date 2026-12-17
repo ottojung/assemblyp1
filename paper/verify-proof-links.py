@@ -52,7 +52,11 @@ def verify_commit_location(text: str, link_pages: set[int], url: str) -> None:
     next_appendix = re.search(rf"(?m)(?:^|(?<=\f))[ \t]*{next_label}\s+(?=\S)", tail)
     scope = tail[:next_appendix.start()] if next_appendix else tail
     wrapped_url = r"\s*".join(map(re.escape, url))
-    block = re.search(r"Exact\s+source\s+revision:\s*(" + wrapped_url + ")", scope)
+    # The manuscript prints the URL on its own line, with possible line wraps.
+    block = re.search(
+        r"Exact\s+source\s+revision:\s*(" + wrapped_url + r")(?=[ \t]*(?:\r?\n|\f|\Z))",
+        scope,
+    )
     if block is None:
         raise ValueError("Full source revision URL is missing from the reproducibility appendix")
     start = appendix.end() + block.start(1)
