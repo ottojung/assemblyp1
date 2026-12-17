@@ -20,9 +20,9 @@ research agenda. Protect against scope creep.
 
 The [optimal-noisy branch](https://github.com/ottojung/assemblyp1/tree/optimal-noisy)
 holds ongoing work for milestones 2–4. The
-[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/e3ba3aae95b26b09673ab31ea3e60b17fa8e17b1/docs/research/m2-gap-map-506.md)
-at the December 16 snapshot records the strongest audited scope for each
-branch and lists the remaining proof obligations.
+[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/67bd1cb73b8bf1dbdd1f11dfaaa8332e8ab4f453/docs/research/m2-gap-map-506.md)
+records the strongest audited scope at that revision and lists the remaining
+proof obligations.
 
 - The input-linear composition is still conditional. Its uncovered cases
   include the dense-intermediate and middle bands, the near-full band,
@@ -44,6 +44,11 @@ branch and lists the remaining proof obligations.
   C2-ROT and O3 remain open. The [local-limit audit](https://github.com/ottojung/assemblyp1/blob/1dcd34264435f1694234b5c83f5b24221d3acd18/docs/research/lemmaw-llt-506-review.md)
   verifies a conditional criterion with repairs. The required estimate
   (6.1), Lemma W, and O7 remain open, and E27 keeps its existing label.
+
+- The [O5 residual-class audit](https://github.com/ottojung/assemblyp1/blob/67bd1cb73b8bf1dbdd1f11dfaaa8332e8ab4f453/docs/research/x10-o5-res2-506-review.md)
+  independently confirms four finite cases outside the two available
+  certificates. Their true vote margins and the universal full-read
+  soundness obligation O5 remain open.
 
 The earlier reviewed evidence below remains pinned to `5bb7580`.
 
