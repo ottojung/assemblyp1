@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q15-506.md](lean-506-guard-q15-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the (Q) stage only partially - the prelude (qPre_runs, 45 steps) and the eight per-group body segments qSeg1a/qSeg1b/qSeg2a/qSeg2b/qSeg3a/qSeg3b/qSeg4/qSeg5 (112 steps per group) each have a Runs derivation with exact register values, but the per-group composition qBody_runs, the G_Q-group loop, the final median comparison, the arithmetic bridge from the word comparison to groupOK, and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+NOTE: [lean-506-guard-q16-506.md](lean-506-guard-q16-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: the (Q) stage is now refined end to end - QTabMem table layout, the composed per-group qBody_runs (105 steps), the G_Q-group loop qLoop_runs with the passing-count invariant (106 steps per group), the median comparison qFin_runs, the arithmetic bridge groupBit_eq to groupOK, and the assembled qCode_runs with exact cost 636u+2703 <= 3339*(nL) under the gate and output bit qConjOK (the Qconj predicate) - but the (BND) stage, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
 AUDIT: [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and evidence-script only, applied on this review branch).>>
 
