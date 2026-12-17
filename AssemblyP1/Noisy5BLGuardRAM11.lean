@@ -32,6 +32,12 @@ open AssemblyP1.Noisy5BLGuardRAM2 (imm_val bin_add_val bin_sub_val bin_lt_val)
 open AssemblyP1.Noisy5BLGuardRAM4
 open AssemblyP1.Noisy5BLGuardQ7 (gateSmall gateSmall_eq_true_iff)
 open AssemblyP1.Noisy5BLGuardPsi (ceilLog2)
+open AssemblyP1.Noisy5BLGuardRAM (CntMem AccMem)
+open AssemblyP1.Noisy5BLGuardCore (readCount)
+open AssemblyP1.ResearchQuestions (DNARead DNA)
+open AssemblyP1.Noisy5BLGuardRAM2 (vumPre vumLoop vumPre_runs vumLoop_runs VumFits VumInv)
+open AssemblyP1.Noisy5BLGuardExact (umOK umSmallOK umConjOK umSmallConjOK tauUMSq tauUMsmallSq
+  umDiff letterSum letterSqSum)
 open AssemblyP1.CleanScoreWidth
 
 attribute [local simp] rN rL rU rOK rOne rZero rTwo rTenM rQ rD rF rX rC rCond rT
@@ -401,5 +407,92 @@ theorem gateSmallCode_cost_le {L : ℕ} (hL : L ≤ 17) {K : ℕ}
   have hcl : Nat.clog 2 L ≤ 5 :=
     Nat.clog_le_of_le_pow (show L ≤ 2 ^ 5 by omega)
   omega
+
+/-- Two `0/1` tests on equivalent propositions agree. -/
+theorem if_eq_if {P Q : Prop} [Decidable P] [Decidable Q] (h : P ↔ Q) :
+    (if P then 1 else 0) = (if Q then 1 else 0) := by
+  by_cases hp : P
+  · rw [ite_eq_left hp, ite_eq_left (h.mp hp)]
+  · rw [ite_eq_right hp, ite_eq_right (fun hq => hp (h.mpr hq))]
+
+/-! ## 6. The `(S)` letter-mean stage: `UMsmall` on the `(UM)` machine -/
+
+/-- The `(UM)` registers under local names (the `(S)` machine reuses the
+same register file). -/
+abbrev uN : Reg := AssemblyP1.Noisy5BLGuardRAM.rN
+abbrev uL : Reg := AssemblyP1.Noisy5BLGuardRAM.rL
+abbrev uV : Reg := AssemblyP1.Noisy5BLGuardRAM2.rV
+abbrev uOne : Reg := AssemblyP1.Noisy5BLGuardRAM.rOne
+abbrev uSumBase : Reg := AssemblyP1.Noisy5BLGuardRAM.rSumBase
+abbrev uSqBase : Reg := AssemblyP1.Noisy5BLGuardRAM.rSqBase
+abbrev uCntG : Reg := AssemblyP1.Noisy5BLGuardRAM2.rCntG
+abbrev uOKU : Reg := AssemblyP1.Noisy5BLGuardRAM2.rOKU
+
+/-- The `(UM)` decision at exponent `u-3` is exactly the `UMsmall` decision
+at exponent `u`: the two threshold fractions have the same numerator and
+denominator. -/
+theorem umOK_sub_three {L n u : ℕ} (hn : 0 < n) (hL : 0 < L) (hu : 3 ≤ u)
+    (g : DNARead L) (r : Fin n → DNARead L) (a : DNA) :
+    umOK hn hL (u - 3) g r a = umSmallOK hn hL u g r a := by
+  show (umDiff hn hL g r a).absLeSqrt (tauUMSq L n (u - 3) hn hL) =
+    (umDiff hn hL g r a).absLeSqrt (tauUMsmallSq L n u hn hL)
+  have hfrac : tauUMSq L n (u - 3) hn hL = tauUMsmallSq L n u hn hL := by
+    have h1 : ((u - 3 : ℕ) : ℤ) + 3 = (u : ℤ) := by
+      omega
+    simp only [tauUMSq, tauUMsmallSq, h1]
+  rw [hfrac]
+
+/-- The `(UM)` conjunct at exponent `u-3` is the `UMsmall` conjunct at `u`. -/
+theorem umConjOK_sub_three {L n u : ℕ} (hn : 0 < n) (hL : 0 < L) (hu : 3 ≤ u)
+    (g : DNARead L) (r : Fin n → DNARead L) :
+    umConjOK hn hL (u - 3) g r = umSmallConjOK hn hL u g r := by
+  have h : (∀ a, umOK hn hL (u - 3) g r a = true) ↔
+      ∀ a, umSmallOK hn hL u g r a = true :=
+    forall_congr' (fun a => by rw [umOK_sub_three hn hL hu g r a])
+  unfold umConjOK umSmallConjOK
+  by_cases hp : (∀ a, umOK hn hL (u - 3) g r a = true)
+  · rw [decide_eq_true hp, decide_eq_true (h.mp hp)]
+  · have hq : ¬ (∀ a, umSmallOK hn hL u g r a = true) := fun hq => hp (h.mpr hq)
+    rw [decide_eq_false hp, decide_eq_false hq]
+
+/-- The width requirements of `VumFits` are monotone in the exponent. -/
+theorem VumFits_mono {n L u u' : ℕ} {r : Fin n → DNARead L} {g : DNARead L}
+    (hu : u' ≤ u) (h : VumFits n L u r g) : VumFits n L u' r g := by
+  refine { h with
+    h9L3v := ?_, hRHSv := ?_, hRHSu := ?_, h256u3 := ?_ }
+  · exact lt_of_le_of_lt (Nat.mul_le_mul_left _ (by omega)) h.h9L3v
+  · exact lt_of_le_of_lt
+      (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))) h.hRHSv
+  · exact lt_of_le_of_lt
+      (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))) h.hRHSu
+  · exact lt_of_le_of_lt (Nat.mul_le_mul_left _ (by omega)) h.h256u3
+
+/-- The `(S)` letter-mean stage: run `(UM)` at exponent `u-3`, i.e.
+`UMsmall` at exponent `u`, over the four letters.  Cost `519`. -/
+theorem umSmallStage_runs {L n u : ℕ} (s : State (width n L)) (g : DNARead L)
+    (r : Fin n → DNARead L) (cb : ℕ) (hn : 0 < n) (hL : 2 ≤ L) (hu : 6 ≤ u)
+    (hfits : VumFits n L u r g)
+    (hN : regVal s uN = n) (hLr : regVal s uL = L) (hV : regVal s uV = u - 1)
+    (hOne : regVal s uOne = 1)
+    (hSumB : regVal s uSumBase = n * L + 4) (hSqB : regVal s uSqBase = n * L + 8)
+    (hCntG : regVal s uCntG = cb) (hcb4 : cb + 4 ≤ 2 ^ (width n L))
+    (hCnt : CntMem s cb (fun a => readCount g a))
+    (hAcc : AccMem s (n * L + 4) (n * L + 8) (letterSum r) (letterSqSum r)) :
+    ∃ t, Runs (.seq (block vumPre) vumLoop) s t 519 ∧
+      regVal t uOKU = (if umSmallConjOK hn (by omega : 0 < L) u g r then 1 else 0) := by
+  have hu3 : 3 ≤ u - 3 := by omega
+  have hfits' : VumFits n L (u - 3) r g := VumFits_mono (by omega) hfits
+  have hV' : regVal s uV = (u - 3) + 2 := by
+    rw [show (u - 3) + 2 = u - 1 by omega]
+    exact hV
+  obtain ⟨t1, hpre, hA2, hOKV1, hOKU1, hinv⟩ :=
+    vumPre_runs s g r cb hn hL hu3 hfits' hN hLr hV' hOne hSumB hSqB hCntG hcb4 hCnt hAcc
+  obtain ⟨t2, hloop, hOKV2, hOKU2, _, _, _⟩ :=
+    vumLoop_runs t1 g r cb hn hL hu3 hfits' hA2 hOKV1 hOKU1 hinv
+  refine ⟨t2, Runs.seq hpre hloop, ?_⟩
+  have hbit : regVal t2 uOKU =
+      (if umConjOK hn (by omega : 0 < L) (u - 3) g r then 1 else 0) := hOKU2
+  rw [hbit]
+  exact if_eq_if (by rw [umConjOK_sub_three hn (by omega) (by omega) g r])
 
 end AssemblyP1.Noisy5BLGuardRAM11
