@@ -41,6 +41,7 @@ import AssemblyP1.Noisy5BLGuardRAM6
 import AssemblyP1.Noisy5BLGuardRAM7
 import AssemblyP1.Noisy5BLGuardRAM8
 import AssemblyP1.Noisy5BLGuardRAM9
+import AssemblyP1.Noisy5BLGuardRAM10
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2041,3 +2042,14 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM9.lagScan_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM9.lagPref_eq_lagCount
 #print axioms AssemblyP1.Noisy5BLGuardRAM9.lagScan_cost_le
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.coordSlice_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.xiPre_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.lagPre_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.storeAdv_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.preLag_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.storeStep
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.drvStep
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.drvLoop_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.bndSetup_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.bndStage_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.bndStage_cost_le
