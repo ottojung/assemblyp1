@@ -1841,6 +1841,41 @@ count `254008` in the entry above is stale), with 9 of 12 meaningful
 mutations caught. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repair** R-RC1-1 (Lemma D-D re-derived by hand: `b = Delta ++ e`, the index ranges `[0,d)`, `[d,m-d)`, `[m-d,m)` need `G >= d`, which the regime `G >= L > d` gives; the boundary term is `e_t (p_{t-r} - p_t)` on `t in [G-d,G)`; the `Delta^2 + 2 Delta p` telescoping and `2 sum e_t P_t = -sum e_t^2` from the anagram property are exact; independently checked for every `(m,L,d,u,k)` with `m <= 20`, every `u`, every `k` including `0`); item 2 **PASS** (Theorem ROT-CLS-ZERO re-derived: `q | m` gives `q | r` and `Delta = 0`; `2xy <= x^2 + y^2` gives `D_d <= 0`; equality forces `e_t = e_{t+d}`, `e = 0` on `[0,d)` and `[G-d,G)`, and propagation gives `e = 0`, i.e. `z = P`; conversely `z = P` makes `k` a period of the circular `P`, whose minimal period is `q`, so `q | k`; the `q = 1` vacuity and `q = 2` completeness remarks are correct; independently checked for every `q | m` instance with `m <= 26` and every `u`); item 3 **PASS with repair** R-RC1-2 (correctly OPEN; the three examples reproduced exactly: `D_6 = 0` and `D_2 = 1` at `m = 37, L = 31, d = 6, u = 010010, k = 2`, `D_20 = 0` at `m = 25`, `D_3 = 1` at `m = 20`; the scan reproduces `16458` instances and `218734` lag-valid rotations at `m <= 72`, `1024`/`18689` at `m <= 40`, `4328`/`75556` at `m <= 56`, with both `q`-orbit forms and proportional spectra; but it enumerates one representative `u` per rotation class and that reduction is not proved - it is false as an invariance statement at `m = 25`, `L = 21`, `d = 3` (`u = 001` has `{0,3,19}`, `u = 100` has `{0}`) - so the wording is narrowed; the audit's all-`u` scan (`97200` instances, `401416` lag-valid rotations, every `u`, `m <= 72`) finds no counterexample and no bad spectrum, with `3196` differing rotation classes); item 4 **PASS with repairs** R-RC1-3, R-RC1-4, R-RC1-6 (the census setup is exact: the `T` window multiset is `2` copies of the `w`-interior plus `2 {J_o}`, and the `S` multiset splits into good `p`-windows, `{K_o}`, `{K'_o}` and `z`-interior; `K_o` is the window at `m+d-o` only for `o <= d`, for `o > d` the same word crosses `m`; the `w`-`v` junction windows are `p`-windows; `J_1 = J_14` at `q = 5`, `u = 00101`, `r = 3` with offsets differing by `3 mod 5`; `J_4 = 00100` (not `00`) is a `p`-window at `q = 3`, `u = 001`, `r = 1`; `00011011` and `00100111` have equal letter counts and equal `n_11` at every lag but different `3`-mer multisets; the capped search to `m = 36` is `120` tested anagrams, all lag-valid and all spectrum-proportional, and "exhaustive" is narrowed to the cap `20000`); item 5 **PASS** (`O3` stays OPEN, no leaf upgraded, no earlier merged theorem contradicted: ROT-CLS-ZERO generalises the `r = 0` rigidity of ZERO-LAG without contradicting it, and the `m = 31` non-rotation lies outside its `q | m` hypothesis; the failed approaches and the recommended next step are correctly stated, `sum_t Delta_t = 0` verified, and the weighted-lag combination is explicitly a promising shape, not a result); item 6 **PASS with repair** R-RC1-5 and caveats (the packet verifier reruns `254011` checks in `10.2` s and `720051` checks with `--max-m 72 --spectrum-m 72` in `66.6` s; per-block counts `5404/58305/190163/2/6/10/121` reproduced; 9 of 12 meaningful mutations caught, not caught: a reduced `k` range in Block A, since the check count is printed but not asserted, and the `e_zero = (k % q == 0)` mutation, which is equivalent on the range because `z = P` iff `q | k` there); O3 stays **OPEN**>>
+**Progress, the `q ∤ m` case of `q`-orbit necessity (2026-12-17,
+O3-rotcls2 packet).** The note [x10-o3-rotcls2-506.md](x10-o3-rotcls2-506.md)
+§0 (branch `research/506-s50-o3rotcls2-20261217`; exact verifier
+[verify_506_x10_o3_rotcls2.py](verify_506_x10_o3_rotcls2.py), 59590 checks,
+unaudited) continues the `q ∤ m` case of `ROT-CLS-(1)` after the audited
+`q | m` theorem. New exact structure: the `q`-shift identity E-ID
+(`D_{s+q} - D_s` = band difference + `Delta` boundary, computed for every
+`u`, `m <= 16`), its corollary E-SYSTEM (proved: lag-valid implies
+`E_s = 0` for `1 <= s <= L-q-1`), and Q-BLOCK (the sum of `q` consecutive
+`D`'s has no `p`-only part). The weighted-combination route is blocked
+exactly: no nonzero `q`-periodic weight removes the surviving `p·e` boundary
+term (exact rational elimination), and no negative semidefinite lag
+combination was found by a cone search (not a proof of impossibility). Two
+single-lag observations: `s = G-d` separates every non-orbit `k` in range
+(`m <= 26`) and `-D_{G-d}` is a connected nonnegative Laplacian for
+non-orbit `k` (`m <= 17`) -- the shape of a proof for `h < 2d`, not proved.
+`ROT-CLS-(1)` for `q ∤ m` stays **OPEN**; the all-`u` exact scan to `m = 72`
+(97200 instances, 401416 lag-valid rotations) finds no counterexample.
+`(S-spectrum)`/`(BAD-FIBRE)` and `K = 1` of HIGH-ID are not started.
+**Audit (2026-12-17, O3-rotcls2 packet).** The note above is independently
+audited in [x10-o3-rotcls2-506-review.md](x10-o3-rotcls2-506-review.md) §0
+with the independent exact verifier
+[verify_506_x10_o3_rotcls2_audit.py](verify_506_x10_o3_rotcls2_audit.py)
+(`60057` checks, about `4` s at the default bounds, `413709` with
+`--all-u-m 72 --e-m 30`, written from scratch, no code shared with the packet
+verifier). All eight items pass with repairs R-O3RC2-1 to R-O3RC2-5
+(applied to the note with a dated repair note): E-SYSTEM is proved from
+lag-validity alone, not from E-ID; the no-kernel elimination is narrowed to
+`a0 = 1` (the kernel is one-dimensional at `a0 = 7`); the uniform `p·e`
+coefficient is corrected; the weight formula's range is narrowed to
+`G >= 10`, `G ≡ 1 mod 3`; and Block H's count is corrected. The packet
+verifier's `59590`/`413242` checks are reproduced, with `9` of `12`
+mutations caught. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (E-ID reproduced exactly with independent code: `6258` checks, every `u`, every `k`, every `0 <= s <= G-q`, `m <= 16`; no hand proof: the identity is not a polynomial identity in the gap difference `e` - it fails for a non-binary `e in {-1,0,1}^G` with `sum e_t = 0` at `m = 13, L = 11, d = 2, u = 10` - so a proof must use that `z` is a binary anagram of `P`, and none is attempted); item 2 **PASS with repair** R-O3RC2-1 (the proof is correct but uses only lag-validity: `D_s = D_{s+q} = 0` for `1 <= s <= L-q-1`; E-ID is not used, so the corollary is unconditional, not conditional on the computed E-ID); item 3 **PASS with repairs** R-O3RC2-2, R-O3RC2-3 (Q-BLOCK reproduced by exact finite differences for every `u`, every `a0 in [1, L-q]`, `m <= 16`; the `e·e` part is exactly the band and there is no `e_t^2`; the no-kernel elimination has rank `q` at `a0 = 1` but the kernel is one-dimensional at `a0 = 7` of the same instance, so the claim is narrowed to `a0 = 1`; the uniform `p·e` coefficient is `2` at every `(t,c)`, i.e. `2 (sum_c p_c) sum_t e_t`, not `2|u|_1 sum_t e_t`); item 4 **PASS with caveat** (correctly a documented search and explicitly not an impossibility proof; not reproducible from the packet - no code is committed and the constraint set on `e` is not specified; it is not used as evidence); item 5 **PASS** (reproduced with independent code: `s = G-d` is nonzero off the orbit for every `u`, `m <= 26`; `-D_{G-d}` is a Laplacian with nonnegative integer doubled weights, connected off the orbit, `m <= 17`; `s = L-1` separates for `h >= 2d`, `m <= 32`; the pinned `(8,10,6)` and the formula `((G-4)/3, (G-1)/3, (G-7)/3)` at `G = 16, 19, 22` (R-O3RC2-4); the `s = L-1` failure at `m = 28, L = 24, d = 4, u = 1000, k = 18`); item 6 **PASS** (the all-`u` scan reproduces exactly `97200` instances and `401416` lag-valid rotations at `m <= 72`, `5592`/`49774` at `m <= 48`, and the E-system exclusion `2472` at `m <= 30`, with no counterexample; the instance count also equals `sum_m sum_L sum_d 2^d` computed directly); item 7 **PASS** (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, `(S-spectrum)`/`(BAD-FIBRE)` and `K = 1` are not started, `O3` stays OPEN, no leaf upgraded, no repaired claim of the earlier audits is reintroduced, and `ROT-CLS-ZERO`/`ZERO-LAG` are not contradicted); item 8 **PASS with caveats** (packet verifier rerun: `59590` checks `OK`, `413242` checks with `--all-u-m 72 --e-m 30`, `OK`; per-block counts `102/6258/1375/49774/1605/462/10/4`; `9` of `12` mutations caught, not caught: a reduced `k` range in Block A, a reduced `s` range in Block B and a reduced `a0` range in Block C, all because the per-block counts are printed but never asserted, and Block H contains one `ck(True)`); `O3` stays **OPEN**>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
@@ -2814,6 +2849,48 @@ conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** F-A1-F-A5 (applied on this review branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-17, O4 full-count-law packet; unaudited).**
+The note [x10-o4-law-506.md](x10-o4-law-506.md) (exact verifier
+[verify_506_x10_o4_law.py](verify_506_x10_o4_law.py)) works with the full
+exact count law, the zero atom split by orientation. Proved: the exact
+two-component decomposition at `L = m e` (Lemma L1), the pooled law is
+`(1/2)(u_d (x) gA^{e-3} + v_d (x) gT^{e-3})` with `u, v` the start-averaged
+marker laws and `gA, gT` the all-`A`/all-`T` chain laws, checked exactly
+against the full window DP. Verified finite: the all-`e` diagonal table at
+`L <= 32`, the exact anchor `L*KL = 974.886250494` at `L = 2048, e = 1`
+(rigorous interval, width `8.2*10^-67`), and `L*KL = 95.062268` at
+`L = 256, e = 64`. Computed float (validated exactly at `L <= 256`): the
+diagonal at `e = L/4` to `L = 8192`, where `L*KL` is still rising
+(`565`), so the diagonal family does not refute (Info-Upper) and does not
+prove it either. The documented obstruction is the missing uniform
+second-order local limit expansion at bulk mean `lambda = L/3600 >= 5.5`.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
+**Independent audit (2026-12-17, O4 full-count-law audit).**
+The note [x10-o4-law-506.md](x10-o4-law-506.md) is independently
+audited in [x10-o4-law-506-review.md](x10-o4-law-506-review.md) §0 (own
+exact verifier [verify_506_x10_o4_law_audit.py](verify_506_x10_o4_law_audit.py),
+`406` exact checks, no shared code): **PASS with repairs** R-L1-R-L5
+(applied on this audit branch; the repaired note is not re-audited).
+Lemma L1 is re-derived and holds as an exact identity in 127 independent
+`(L,e,d)` cases, including `e = 3`, `e = L` and marker-coincidence cases;
+all `23` table entries reproduce with rigorous log intervals; both
+anchors reproduce (`L*KL = 974.886250494` with an own interval of width
+`1.3*10^-149`, and `95.062268` at `L = 256, e = 64`); the float table and
+the `e = 1` floats reproduce. The exact `L = 4096, e = 1` value is
+`1109.8428627876` (the packet's exact run was killed), so the rise to the
+peak is exact and only the decline is float. Repairs: R-L1 the committed
+verifier runs at 60 digits with a `10^-50` margin, so its width is
+`8.2*10^-47`, not `8.2*10^-67`; R-L2 the worst-case bulk mean is `4.2` at
+`e = L/4`, not `5.5`; R-L3 the marker laws have `O(m)` support; R-L4
+`k_t <= 3`; R-L5 the verifier checks the zero-atom dominance, not the
+split identity. The projection-dual failed approach is not recorded on
+the branch. (Info-Upper) stays a **conjecture**, Corollary 6.2 stays
+conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-L1-R-L5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -3477,6 +3554,46 @@ and `R > 3/8` all reproduce; `RES''` is nonempty and R-A2 is resolved; the
 `Bworst16` comparison in Remark 4.5 is false and is narrowed to the
 multiplicity bound) and R-W2 (the partial-sum bound `152*p^2` and the
 `152^2`-term reduction display). The universal O5 statement stays **OPEN**.
+
+**Progress, not a closure (2026-12-17, O5 res3 packet; unaudited).**
+[x10-o5-res3-506.md](x10-o5-res3-506.md) (exact verifier
+`verify_506_x10_o5_res3.py`) replaces the refuted certificate dichotomy by
+a true-margin statement on `RES''`. Proved: the exact margin decomposition
+`M_r = P - 2 B_r - 1/10 = 2 G_r - P - 1/10 = 2 P_0 - P - 1/10 + 2 G'_r`, where
+`G_r = sum_{q in Pos(S[p+r])} P_{p+r-q}` is the located mass over the shifts
+at which the candidate at counter `r` agrees with the truth, and the
+aggregate identity `sum_r G_r = sum_d agree(d) P_d`. Hence the class
+`RED_pos = {2 P_0 > P + 1/10}` lies in `RED_exact` (every true margin is
+`>= 2 P_0 - P - 1/10 > 0`, and the (I-VOTE) union condition holds at an
+explicit `u` whenever `2L (2P_0-P-1/10)^2 > ln 2`), so
+`RES''' = RES'' \ RED_exact` satisfies `RES''' subseteq {S in RES' :
+P > 1/3, 2 P_0 <= P + 1/10}` (up to the `2L Psi^2 <= ln 2` boundary) and a
+fortiori `P_0 <= 0.55`. The four witnesses are in `RED_pos \ RED` with
+`2 P_0 - P - 1/10 = +0.145793/+0.145643/+0.117662/+0.070119` exact. A new
+exact anchor `Y7095 = A^70 C G^95 T^234 in RES'' cap RED_pos`
+(`P = 0.343283019986378`, `P_0 = 0.251557332901542`, min margin
+`+0.136998`) is computed by 105-prime CRT. No `RES'''` member exists on the
+scanned ranges (grid `A^a C G^g T^t`, the periodic-defect family and random
+run-structured words; float, evidence only): every `P > 1/3` word has margin
+`>= 0.0690`, and the margin crosses zero only at `P ~ 0.27`. The true-margin
+dichotomy (`RES''' = empty`) is neither proved nor refuted; the universal
+O5 statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-R3-1--R-R3-4 (applied on this audit branch); the margin decomposition, the aggregate identity, the `RED_pos` certificate with its side condition, the `RES'''` reduction and the exact anchor pass, and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res3-506-review.md](x10-o5-res3-506-review.md), verifier
+`verify_506_x10_o5_res3_audit.py` (no shared code, a CRT prime set disjoint
+from the packet's 105 primes below 6,000,000): Lemma 2.1 and Lemma 2.2 are
+re-proved and re-enumerated on toys; the `RED_pos` margin bound and the
+`u(0)` formula are checked; `RES''' subseteq {P > 1/3, 2P_0 <= P+1/10} union
+{P > 1/3, 0 < Psi <= sqrt(ln 2/(2L))}` is re-derived; the four witnesses'
+`2P_0 - P - 1/10` and the anchor `Y7095` (`N`, `P`, `P_0`, min/max margins,
+`S_sum`, `Phi`) reproduce exactly with my own CRT and my own 31-window DP;
+three float scan rows reproduce to 6 decimals. Repairs: R-R3-1 (the
+`RED_pos cap RES' subseteq RED_exact` sentence needs `2L Psi_0^2 > ln 2`),
+R-R3-2 ((DICH)'s equivalence with `RES''' = empty` needs the sign `Psi > 0`),
+R-R3-3 (`P_0 <= 0.55` only on the `2P_0 <= P+1/10` set), R-R3-4 (the packet
+verifier's `R` profile used `171^k` instead of `57^k`; fixed, no decision
+changes). The universal O5 statement stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
