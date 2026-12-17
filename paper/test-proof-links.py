@@ -10,6 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from tex_source import strip_comments
@@ -139,6 +140,25 @@ class CommitLocationTests(unittest.TestCase):
             text = f"Title page\fC Reproducing the results\nExact source revision:\n{self.url}{suffix}\n"
             with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "missing from the reproducibility appendix"):
                 verifier.verify_commit_location(text, {2}, self.url)
+
+    def test_location_does_not_make_an_unrelated_annotation_sufficient(self):
+        xml = (
+            f'<pdf2xml><page number="2"><text><a href="https://example.invalid">{self.url}</a></text>'
+            f'<text><a href="{self.url}">Source metadata</a></text></page></pdf2xml>'
+        )
+        with patch.object(verifier.shutil, "which", return_value="pdftohtml"), \
+             patch.object(verifier.subprocess, "check_output", return_value=xml):
+            with self.assertRaisesRegex(ValueError, "printed source revision URL does not link"):
+                verifier.verify_clickable_commit(Path("paper.pdf"), {2}, self.url)
+
+    def test_wrapped_clickable_url_can_use_more_than_one_annotation(self):
+        xml = (
+            f'<pdf2xml><page number="2"><text><a href="{self.url}">{self.url[:48]}</a></text>'
+            f'<text><a href="{self.url}">{self.url[48:]}</a></text></page></pdf2xml>'
+        )
+        with patch.object(verifier.shutil, "which", return_value="pdftohtml"), \
+             patch.object(verifier.subprocess, "check_output", return_value=xml):
+            verifier.verify_clickable_commit(Path("paper.pdf"), {2}, self.url)
 
     def test_visible_url_requires_an_annotation_on_its_page(self):
         text = f"Title page\fC Reproducing the results\nExact source revision:\n{self.url}\fOther"

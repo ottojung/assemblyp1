@@ -6,6 +6,7 @@ import argparse
 import re
 import shutil
 import subprocess
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 PREFIX = "https://github.com/ottojung/assemblyp1/blob/"
@@ -34,7 +35,39 @@ def pdf_url_pages(path: Path) -> dict[str, set[int]]:
     return pages
 
 
-def verify_commit_location(text: str, link_pages: set[int], url: str) -> None:
+def verify_clickable_commit(path: Path, pages: set[int], url: str) -> None:
+    """Check the printed URL itself is linked to the exact source revision."""
+    if shutil.which("pdftohtml"):
+        output = subprocess.check_output([
+            "pdftohtml", "-f", str(min(pages)), "-l", str(max(pages)),
+            "-xml", "-i", "-stdout", str(path),
+        ], text=True)
+        fragments = [
+            "".join(link.itertext())
+            for page in ET.fromstring(output).findall("page")
+            if int(page.attrib["number"]) in pages
+            for link in page.iter("a")
+            if link.get("href") == url
+        ]
+    else:
+        import pymupdf
+        with pymupdf.open(path) as doc:
+            fragments = []
+            for number in sorted(pages):
+                page = doc[number - 1]
+                boxes = sorted(
+                    (link["from"] for link in page.get_links() if link.get("uri") == url),
+                    key=lambda box: (box.y0, box.x0),
+                )
+                fragments.extend(page.get_textbox(box) for box in boxes)
+
+    # PDF tools may expose separate annotations for a URL that wraps.
+    normalized = ["".join(fragment.split()) for fragment in fragments]
+    if url not in normalized and "".join(normalized) != url:
+        raise ValueError("The printed source revision URL does not link to the exact source revision")
+
+
+def verify_commit_location(text: str, link_pages: set[int], url: str) -> set[int]:
     first_page = text.partition("\f")[0]
     if 1 in link_pages or url in re.sub(r"\s+", "", first_page):
         raise ValueError("Source revision URL appears on the title page")
@@ -64,6 +97,7 @@ def verify_commit_location(text: str, link_pages: set[int], url: str) -> None:
     visible_pages = set(range(text.count("\f", 0, start) + 1, text.count("\f", 0, end) + 2))
     if not link_pages or not link_pages <= visible_pages:
         raise ValueError("Source revision URL annotation does not match its visible appendix location")
+    return visible_pages
 
 
 def verify_visible_revision(text: str, date: str, edition: str, lean: str, mathlib: str) -> None:
@@ -122,7 +156,8 @@ def main() -> None:
     page1 = all_text.partition("\f")[0]
     if date[1] not in " ".join(page1.split()):
         raise ValueError("Full revision date missing from title page")
-    verify_commit_location(all_text, url_pages.get(commit[1], set()), commit[1])
+    visible_pages = verify_commit_location(all_text, url_pages.get(commit[1], set()), commit[1])
+    verify_clickable_commit(args.pdf, visible_pages, commit[1])
     verify_visible_revision(all_text, date[1], edition[1], lean[1], mathlib[1])
     if expected != actual:
         raise ValueError(f"Missing links: {sorted(expected-actual)}; unexpected links: {sorted(actual-expected)}")
