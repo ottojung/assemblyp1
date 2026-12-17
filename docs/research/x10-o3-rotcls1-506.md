@@ -1,10 +1,39 @@
 # O3 `c = 2`: `q`-orbit necessity in the `q | m` subcase (proved), exact rotation scans to `m = 72`, and the junction census obstruction to `(S-spectrum)` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; not yet independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
+Status: **analytical note with exact finite checks; independently audited
+2026-12-17** ([x10-o3-rotcls1-506-review.md](x10-o3-rotcls1-506-review.md),
+PASS with repairs R-RC1-1 to R-RC1-6 below). No Lean formalization, no
+milestone completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3rotcls1-20261217`, based on `origin/optimal-noisy`.
+
+**Audit repair note (2026-12-17, R-RC1-1 to R-RC1-6).** Independently audited
+in [x10-o3-rotcls1-506-review.md](x10-o3-rotcls1-506-review.md) with
+[verify_506_x10_o3_rotcls1_audit.py](verify_506_x10_o3_rotcls1_audit.py)
+(written from scratch, no code shared with the packet verifier).
+R-RC1-1: Sec. 1 wrote `w = u^q u[:r]`, but `q` there is the minimal period of
+`u`, not the exponent; the length-`m` prefix is `w = u^{floor(m/d)} u[:r]`
+(as the verifier's `normal_form` computes it).
+R-RC1-2: the rotation scan enumerates one representative `u` per rotation
+class, and the rotation reduction is not a proved symmetry (it is false as an
+invariance statement: `m = 25`, `L = 21`, `d = 3` has lag-valid set
+`{0, 3, 19}` for `u = 001` and `{0}` for `u = 100`); the "every `G >= L`
+instance" wording is narrowed to "(m,L,d), one representative `u` per
+rotation class". The audit's independent all-`u` scan (every `u`, `m <= 72`)
+does verify the conclusions for every instance: `97200` instances,
+`401416` lag-valid rotations, both `q`-orbit forms and proportional spectra,
+`3196` rotation classes whose lag-valid set differs between rotations.
+R-RC1-3: Sec. 3.2 said `J_4 = 00`; the junction word is `J_4 = 00100`
+(length `L-1 = 5`).
+R-RC1-4: verdict item 5 said the search to `m = 36` is "exhaustive"; it is
+exhaustive only over the capped anagram spaces (`C(G, ones) <= 20000`).
+R-RC1-5: Sec. 5's timings are narrowed to the measured ones (`10.2` s
+default, `66.6` s with `--max-m 72 --spectrum-m 72` on billy-dev).
+R-RC1-6: in the Sec. 3.2 census, `K_o` is the window starting at `m+d-o`
+only for `o <= d`; for `o > d` the same word is the window starting at
+`m-(o-d)`, crossing `m` (it is not "S's junction at `m+d`"). The multiset
+equation itself is unchanged. No theorem or finite count changes.
 
 This packet continues the `c = 2` chain after the lag-fibre packet
 [x10-o3-lagfib-506.md](x10-o3-lagfib-506.md) (audited,
@@ -42,9 +71,9 @@ packet requires.
 |---|---|---|
 | 1 | General lag-`d` defect identity (boundary form) | **PROVED HERE** (Lemma D-D, Sec. 2.1) |
 | 2 | `ROT-CLS-(1)` when `q = minperiod(u)` divides `m` | **PROVED HERE** (Theorem ROT-CLS-ZERO, Sec. 2.2): `D_d = -sum e_t^2 + sum_{t<G-d} e_t e_{t+d} <= 0`, equality iff `z = P` |
-| 3 | `ROT-CLS-(1)` in general (`q` not dividing `m`) | **OPEN**: the lag-`d` route stops (Sec. 2.3); exact scan over every `G >= L` instance with `m <= 72` finds no counterexample (Sec. 2.4, computed, finite range) |
+| 3 | `ROT-CLS-(1)` in general (`q` not dividing `m`) | **OPEN**: the lag-`d` route stops (Sec. 2.3); exact scan over every `(m,L,d)` with `G >= L` and one representative `u` per rotation class, `m <= 72`, finds no counterexample (Sec. 2.4, computed, finite range); the audit's all-`u` scan also finds none |
 | 4 | A single lag as a proof of `ROT-CLS-(1)` | **REFUTED** (exact): `m = 37`, `L = 31`, `d = 6`, `u = 010010`, `k = 2` has `D_6 = 0` with `q ∤ k` and `q ∤ (G-k)` (and `D_2 = 1`); imported O3-rotcls/O3-lagfib single-lag counterexamples at `s = L-1` |
-| 5 | `(S-spectrum)` / `(BAD-FIBRE)` at `c = 2` | **OPEN**: the junction census is set up, two exact obstructions exhibited (Sec. 3.2); no bad-spectrum lag-valid word found to `m = 36` in the exhaustive search (computed, finite range) |
+| 5 | `(S-spectrum)` / `(BAD-FIBRE)` at `c = 2` | **OPEN**: the junction census is set up, two exact obstructions exhibited (Sec. 3.2); no bad-spectrum lag-valid word found to `m = 36` in the search over the capped anagram spaces (computed, finite range) |
 | 6 | Generalised `END-SPEC` census for tail length `k` | **NOT PROVED**: the multiset equation of `(L-1)`-windows is stated (Sec. 3.2); junction-word collisions and junction words that are `p`-windows block the naive matching (exact examples) |
 | 7 | Bad-spectrum lag-valid gap word | **NONE FOUND** in the searched range (`m <= 36`, anagram spaces `<= 20000`); the `m <= 32` committed census has `bad = 0` (imported) |
 | 8 | `K = 1` equation of `HIGH-ID` | **NOT STARTED** (items 3 and 5 are open) |
@@ -54,7 +83,7 @@ packet requires.
 
 The `c = 2` normal form of Theorem `TWO-ARC-CLASS` with the reduction
 `S = X A`, `T = X X`: `m` with `5m < 6L`, `d in [1, m)`, `G = m - d`,
-`r = m mod d`, `u = w[:d] in {0,1}^d`, `w = u^q u[:r]` the length-`m` prefix of
+`r = m mod d`, `u = w[:d] in {0,1}^d`, `w = u^{floor(m/d)} u[:r]` the length-`m` prefix of
 the `d`-periodic word `p = u^infty` (here `q` is the minimal period of `u`,
 equivalently of `p`, so `q | d`), `P = w[:G]`, `v = w[G:m]`, `z` a multiset
 permutation of `P` (the gap word), `S = w + v + z`, `T = w + w`. The
@@ -181,9 +210,10 @@ So no single fixed lag proves `ROT-CLS-(1)`; the exact witness set depends on
 
 ### 2.4 Exact scan (computed, finite range)
 
-The verifier's Block C scans every `G >= L` instance, every `L`, every
-`d <= h`, one representative `u` per rotation class, and every `k in [0,G)`,
-with exact Python integers (no `uint64` truncation). For `m <= 72`:
+The verifier's Block C scans every `(m, L, d)` with `G >= L` and `5m < 6L`,
+every `d <= h`, one representative `u` per rotation class, and every
+`k in [0,G)`, with exact Python integers (no `uint64` truncation). For
+`m <= 72`:
 
 - `16458` instances and `218734` lag-valid rotations;
 - every lag-valid rotation satisfies `q | k` **or** `q | (G-k)` (the
@@ -192,7 +222,10 @@ with exact Python integers (no `uint64` truncation). For `m <= 72`:
   `--max-m 72 --spectrum-m 72`), every lag-valid rotation has
   `spectrum_L(S) = 2 spectrum_L(w)`.
 
-No counterexample to `ROT-CLS-(1)` exists in that range. This is finite
+No counterexample to `ROT-CLS-(1)` exists in that range, for the represented
+`u`; the independent audit repeats the scan for every `u` (not only a
+representative) with `97200` instances and `401416` lag-valid rotations and
+finds no counterexample either (R-RC1-2). This is finite
 evidence only; it is not a proof beyond `m = 72`, and `ROT-CLS-(1)` stays
 open in general. (The `m <= 40` range of the O3-lagfib note is reproduced:
 `1024` instances, `18689` lag-valid rotations.)
@@ -245,7 +278,8 @@ offset `o in [1,L-2]`
 
 ```
 J_o  = p_{r-o..r-1} ++ p_{0..L-2-o}      (T's junction at m and at 2m),
-K_o  = p_{r-o..r-1} ++ z_{0..L-2-o}      (S's junction at m+d),
+K_o  = p_{r-o..r-1} ++ z_{0..L-2-o}      (o <= d: S's junction at m+d;
+                                         o > d: the window crossing m)
 K'_o = z_{G-o..G-1} ++ p_{0..L-2-o}      (S's junction at 2m),
 ```
 
@@ -258,7 +292,7 @@ obstruct the naive matching (computed, verifier Block E; `q ∤ r` assumed):
    `L-1 = 15`: `J_1 = J_14`.
 2. **Junction words that are `p`-windows.** `J_o` can equal a window of
    `p`, merging a junction count with the good-window count. Explicitly
-   `q = 3`, `u = 001`, `r = 1`, `L-1 = 5`: `J_4 = 00` is a `p`-window.
+   `q = 3`, `u = 001`, `r = 1`, `L-1 = 5`: `J_4 = 00100` is a `p`-window.
 
 Both have to be resolved (e.g. by a refined slip-position bookkeeping or by
 showing that the multiset equality forces the ambiguous cases into
@@ -297,8 +331,9 @@ being settled. `ROT-CLS-(1)` is open in general and `(S-spectrum)` /
 
 `python3 docs/research/verify_506_x10_o3_rotcls1.py` (standard library only,
 exact integers, no randomness, no floating point in any decision; default
-`254011` checks, `OK`, under `10` s; `--quick` for small bounds;
-`--max-m 72 --spectrum-m 72` gives `720051` checks, `OK`, under a minute).
+`254011` checks, `OK`, about `10` s; `--quick` for small bounds;
+`--max-m 72 --spectrum-m 72` gives `720051` checks, `OK`, about a minute
+(`66.6` s measured)).
 Blocks:
 
 - **A** (`5404`). Lemma D-D: the identity of Sec. 2.1 for every `m <= 26`,
@@ -339,9 +374,11 @@ obstruction.
 `q ∤ k` implies `D_d < 0`). For `q ∤ m` it is **open**: Lemma D-D has
 unsigned boundary terms, `D_d` can vanish outside the `q`-orbit
 (`m = 37`, `L = 31`, `d = 6`, `u = 010010`, `k = 2`), and the exact scan
-over every `G >= L` instance with `m <= 72` (`16458` instances, `218734`
+over every `(m,L,d)` with `G >= L`, one representative `u` per rotation
+class, `m <= 72` (`16458` instances, `218734`
 lag-valid rotations) finds no counterexample and confirms both `q`-orbit
-forms. (2) **Not settled.** The junction census program is set up and two
+forms (the all-`u` scan in the audit: `97200` instances, `401416` rotations,
+no counterexample). (2) **Not settled.** The junction census program is set up and two
 exact obstructions to its naive matching are exhibited (junction-word
 collisions with offsets differing mod `q`; junction words that are
 `p`-windows), and the failed step (pairwise lags do not give
