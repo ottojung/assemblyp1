@@ -20,7 +20,7 @@ research agenda. Protect against scope creep.
 
 The [optimal-noisy branch](https://github.com/ottojung/assemblyp1/tree/optimal-noisy)
 holds ongoing work for milestones 2–4. The
-[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/67bd1cb73b8bf1dbdd1f11dfaaa8332e8ab4f453/docs/research/m2-gap-map-506.md)
+[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/13448babb7cd329e7d0411255c824c624c8d8173/docs/research/m2-gap-map-506.md)
 records the strongest audited scope at that revision and lists the remaining
 proof obligations.
 
@@ -49,6 +49,10 @@ proof obligations.
   independently confirms four finite cases outside the two available
   certificates. Their true vote margins and the universal full-read
   soundness obligation O5 remain open.
+- [PR #631](https://github.com/ottojung/assemblyp1/pull/631) added the
+  audited upper-bound evidence to the gap map. The audit accepted scoped
+  results with repairs. The full-read decoder obligation O4 and milestone 2
+  both remain open.
 
 The earlier reviewed evidence below remains pinned to `5bb7580`.
 
