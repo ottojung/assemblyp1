@@ -3427,6 +3427,35 @@ observation, not an `A/G`-run swap), R-A6 (the dominance door needs
 the read model, `F_J` and the union arithmetic but do not pin the exact
 displayed values. No leaf is upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-17, O5 witness packet; unaudited).**
+[x10-o5-wit-506.md](x10-o5-wit-506.md) (exact verifier
+`verify_506_x10_o5_wit.py`) decides the four `RES'` obstruction witnesses of
+the res2 packet by the exact located mass, evaluated by CRT traces of
+`P_d = (T_d - W)/60^L` (105 primes below `6 x 10^6`, a priori bound
+`60^L`, every residue checked): `P = 0.440339/0.439076/0.410281/0.355799 >
+1/3` exactly on `X8050/X10030/X6080/XGEN`, so the gate hypothesis fails on
+all four and `RES''` is **nonempty** (repair R-A2 resolved; Theorem 4.1).
+The exact bad masses give the true majority margins (minimum
+`+0.219197/+0.185195/+0.199429/+0.162959` at pinned counters; `P_0` also
+exact and pinned), positive at every counter with the `u = 3` union
+condition, so slice `(P-sound)` is proved on all four by (I-VOTE) in the
+exact-margin class `RED_exact` (Definition 4.3): the witnesses refute the
+gate/majority *certificate* dichotomy (Cor. 4.4) but not its true-margin
+form (Remark 4.5), which stays **OPEN** in general; the smallest remaining
+class is `RES''' = RES'' \ RED_exact` (Definition 4.6), with no known member.
+The universal vote bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-W1--R-W2 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-wit-506-review.md](x10-o5-wit-506-review.md), verifier
+`verify_506_x10_o5_wit_audit.py` (3380 exact checks, no shared code, a CRT
+prime set disjoint from the packet's): the four exact `P` and `P_0`, the
+minima and maxima of the true majority margins at their counters, `Phi <= 0`
+and `R > 3/8` all reproduce; `RES''` is nonempty and R-A2 is resolved; the
+`u = 3` union condition and the `C_0` conversion hold. Repairs: R-W1 (the
+`Bworst16` comparison in Remark 4.5 is false and is narrowed to the
+multiplicity bound) and R-W2 (the partial-sum bound `152*p^2` and the
+`152^2`-term reduction display). The universal O5 statement stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
@@ -4297,6 +4326,9 @@ Lemma W and O7 stay **OPEN**; E27 keeps its label.
 2278 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS** (Lemma 1 and Theorem S1 re-derived by hand and recomputed exactly from the genome profile, L = 2..30); item 2 **PASS** (binomial central moments interpolated exactly and checked beyond the interpolation range, E[Q2^2] = 722L(L-1) as an exact polynomial identity); item 3 **PASS** (both two-sided bounds and the derived Theta(L^-2) estimates checked exactly, L = 2..50); item 4 **PASS with repairs** (R-SAD-1: `0.214/L^4` is not implied by `K1/179520 = 0.213575...`, the decimal must round down; R-SAD-2: the displayed chain gives only `2K1/L^4`, the stated `K1/(2L^4)` follows from the sharp upper bound; R-SAD-3: the `2e^{-80}` step only holds for `L <= 2.8*10^8`, monotonicity covers all `L >= 10^5`; R-SAD-4: the interior minimum `Q2 >= -19L-81` is needed and the rational factor is `9930.666...`, not `9930.55...`); item 5 **PASS** (`n_L = ceil(4 C0 B_L^4 (B_L+3))` from the audited (JNEAR) with `B_L = 2L+12`, `C0 >= 1` gives `n_L >= 128 C0 L^5` and `n_L h^2 >= 27 L`; the closure covers exactly the Hellinger and KL certificates for this pair, single coordinate and vector); item 6 **PASS with repairs** (the necessary direction `(6.1) => sup Gap >= 1/2` is correct; R-SAD-6: `sup Gap >= 3/4` does NOT imply (6.1) - LLT-1(ii) needs a `(7/8,1/8)` witness; R-SAD-7: the Gaussian comparison is false for product laws, `H_n -> 1` forces `TV_n -> 1` via `min(x,1) <= sqrt(x)`, and the float `L^2 S = 9826` is `673.0` at `L = 10^5`); item 7 **PASS** (O7 stays OPEN, E27 unchanged, no earlier audited theorem contradicted, imports at audited scopes; R-SAD-8: M5 is verified finite, not proved); item 8 **PASS with repairs** (1752 checks rerun OK, block counts [A] 630, [B] 27, [C] 236, [D] 12, [E] 507, [F] 18, [G] 322; 14 mutations tried, 10 killed; the exact `K1` is pinned by no check, the [E] `h2 <= Hk2` check is only the necessary direction, and the [E] pushforward check is repaired from `hiF >= lo-(a+b)` to the rigorous `loF >= hi-(a+b)`, count unchanged). Independent audit verifier 2278 exact checks, no shared code.>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Box (product) comparison obstructed at the two-run pair; exact support and product distances (2026-12-17, `o7joint` packet, unaudited).** The note [x10-o7-joint-506.md](x10-o7-joint-506.md) §0 (exact verifier [verify_506_x10_o7_joint.py](verify_506_x10_o7_joint.py), 10939 exact checks) attacks `(6.1*)` of [lemmaw-saddle-506.md](lemmaw-saddle-506.md) §5 as repaired R-SAD-6. Proved: the per-read count vector `(k_w)_{w in T(g)}` has exactly `3^L` support points with an injective ternary parametrisation (Theorem J1); at `L >= 10^5` the per-read joint law of `(F_w)` is at Hellinger distance `>= 7/5` and TV `>= 91/100` from the product of its marginals (Theorem J2(b), via the two-coordinate band `|k_{C A^{L-2} C} - k_{A^L}| <= 2` and a collision bound), so the `n`-fold comparison error is `>= 1-(3/10)^n`; and the Hellinger product identity is `H_n^2 = 2-2(1-H^2/2)^n`, not `1-(1-H^2)^n` (Lemma J5; LLT-2's criterion is unaffected). Verified finite, `L = 4..8`: `TV >= 19/20`, product mass on the joint support `<= 1/20`, `H^2 >= 8/5`, mixed pairwise correlations `>= 4/5` and `<= -2/3`; at `L = 4, n = 1` the product-law box sup is `3635989777/33750000000 = 0.107733...` against the joint box sup `931/12500 = 0.07448`. `(6.1*)` is not decided; `(H-cov)` in general was not reached (ordered stop at the first obstruction). Lemma W and O7 remain **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-17, `o7jointaudit` packet).** [x10-o7-joint-506-review.md](x10-o7-joint-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_joint_audit.py](verify_506_x10_o7_joint_audit.py), 18557 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS** (the `3^L` support and the injective ternary parametrisation are re-derived by hand and checked for every `t` at `L = 2..7`); item 2 **PASS** (every constant and the `L` threshold of Theorem J2(b) and Corollary J3 are rechecked; the collision bound is checked exactly at `L = 13..60` for both truths); item 3 **PASS with repairs** (all finite values are reproduced with my own exact code, including rigorous `H^2` lower brackets at `L = 4..8` and the exact box sups; R-J1: the packet's `H^2` bracket had the wrong direction - `sqrt_lower` gives an upper bracket of `H^2` - and block [E] covered only `L = 4..6`; the verifier is repaired, 10939 checks); item 4 **PASS with repairs** (Lemma J5 is correct; R-J3: the wrong form also occurs at lemmaw-llt-506.md lines 89 and 324, in its review line 85 and in lemmaw-saddle-506.md line 377, not only at Lemma 4.1 line 310; the LLT note is repaired on this branch and LLT-2's criterion is unaffected); item 5 **PASS with repairs** (R-J2: "not close to any product law" is narrowed to the product of the marginals; `(H-cov)` in general is correctly reported as not reached; the FKG/negative-association and Hellinger/TV failed approaches are correctly stated); item 6 **PASS** (O7 stays OPEN, E27 keeps its label, `(6.1*)` is undecided, no claim removed by the saddle audit is reintroduced); item 7 **PASS with repairs** (the repaired verifier reruns `OK (10939 exact checks)`, block counts recorded, 11 of 12 mutations killed, the survivor a slack-bound mutation; block [G] alone is 9806 of the checks)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
