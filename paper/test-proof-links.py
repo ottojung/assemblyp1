@@ -437,6 +437,32 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
         self.assertEqual(archive_path.read_bytes(), rolling_archive)
 
+        # Move HEAD while the build reads the timestamp. Both commits have the
+        # same manuscript files, so matching source bytes cannot detect this.
+        self.git("restore", "paper/main.tex")
+        successor = subprocess.check_output(
+            ["git", "-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+             "commit-tree", "HEAD^{tree}", "-p", self.revision, "-m", "New revision"],
+            cwd=self.repo, text=True, env={**os.environ, "GIT_AUTHOR_DATE": "2001-01-01T00:00:00Z",
+                                          "GIT_COMMITTER_DATE": "2001-01-01T00:00:00Z"},
+        ).strip()
+        git = shutil.which("git")
+        shim = profile / "bin/git"
+        shim.write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = show ] && [ "$2" = -s ] && [ "$3" = --format=%ct ]; then\n'
+            f'  "{git}" update-ref HEAD "{successor}"\n'
+            "fi\n"
+            f'exec "{git}" "$@"\n'
+        )
+        shim.chmod(0o755)
+        with patch.dict(os.environ, {"PATH": str(shim.parent) + os.pathsep + os.environ["PATH"]}):
+            racing = build("", publication=True)
+        self.assertEqual(racing.returncode, 0, racing.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), successor)
+        self.assertEqual(pdf.read_text(), tagged_build)
+        self.assertEqual(archive_path.read_bytes(), rolling_archive)
+
     def test_changed_sources_do_not_replace_existing_outputs(self):
         self.archive.write_bytes(b"existing zip")
         links = self.paper / "lean-proof-links.tex"
@@ -476,6 +502,35 @@ class ArchiveTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual("claimstatus:draft" in (self.paper / "lean-proof-links.tex").read_text(),
                                  expected)
+
+    def test_archive_checks_proof_links_outside_the_ledger(self):
+        body = self.section.with_name("body.tex")
+        main = self.paper / "main.tex"
+        main.write_text(main.read_text().replace(
+            r"\end{document}", "\\input{sections/body}\n\\end{document}",
+        ))
+        cases = (
+            ("\\LeanProof\n  {Example}{demo}\n"
+             "% \\LeanProof{Example}{ignored}\n"
+             r"\\LeanProof{literal text}" "\n", None),
+            (r"\LeanProof{Example}{missing}", "unlisted Lean proof Example.missing"),
+            (r"\LeanProof{Example}", "malformed Lean proof reference"),
+        )
+        for body_text, diagnostic in cases:
+            with self.subTest(body=body_text):
+                body.write_text("Opening paragraph.\n" + body_text + "\n")
+                self.git("add", "paper/main.tex", "paper/sections")
+                self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                         "-c", "commit.gpgsign=false", "commit", "-qm", "Manuscript proof reference")
+                existing = self.archive.read_bytes() if self.archive.exists() else None
+                result = self.package()
+                if diagnostic is None:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertTrue(self.archive.exists())
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"paper/sections/body.tex:2: {diagnostic}", result.stderr)
+                    self.assertEqual(self.archive.read_bytes(), existing)
 
     def test_commented_tex_does_not_add_dependencies_or_proof_links(self):
         main = self.paper / "main.tex"

@@ -94,9 +94,20 @@ test('accepts the published paper, entry pages and deck assets from the build', 
   assert.match(result.stdout, /acceptance: ALL PASS/)
 })
 
+test('accepts a versioned paper edition in a standalone build record', async (t) => {
+  const base = await withSite(t, (files) => {
+    files.get(recordPath).body = JSON.stringify({ ...buildRecord, edition: 'paper-v1.2.3' })
+  })
+  const result = await checkSite(base)
+  assert.match(result.stdout, /acceptance: ALL PASS/)
+})
+
 test('rejects incomplete or unreproducible build records even when the artifacts match', async (t) => {
   for (const [field, value] of [
     ['edition', undefined],
+    ['edition', 'Nightly'],
+    ['edition', 'paper-v1.2'],
+    ['edition', 'Development revision\n'],
     ['source_date_epoch', undefined],
     ['source_date_epoch', 0.5],
     ['pdftex_version', undefined],
