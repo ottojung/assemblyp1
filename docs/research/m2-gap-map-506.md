@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q14-506.md](lean-506-guard-q14-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the gate test (`gateCode_runs`, cost `10 * clog 2 L + 49 <= 10 * (n L) + 49`, decision bit `gate L u n`) with `gate_iff_fails`, while the earlier q13 primitivity stage remains the audited `primCode_runs` (cost at most `64 (n L) + 64`, decision bit `primOK`); `(Q)`, `(BND)`, the `(S)` branch and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved. The gate stage of this packet is not yet independently audited.>>
-AUDIT: [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and evidence-script only, applied on this review branch).>>
+NOTE: [lean-506-guard-q15-506.md](lean-506-guard-q15-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the (Q) stage only partially - the prelude (qPre_runs, 45 steps) and the eight per-group body segments qSeg1a/qSeg1b/qSeg2a/qSeg2b/qSeg3a/qSeg3b/qSeg4/qSeg5 (112 steps per group) each have a Runs derivation with exact register values, but the per-group composition qBody_runs, the G_Q-group loop, the final median comparison, the arithmetic bridge from the word comparison to groupOK, and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+AUDIT: [lean-506-guard-q15-review-506.md](lean-506-guard-q15-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only) plus one new kernel-checked evidence file; every packet item passes, and E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -1669,7 +1669,46 @@ upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repair** R-O3CROT-A4 (GEN-LOW re-derived from C2-DEFECT at its audited scope and checked independently for 38459 instances: every u at m<=10, necklaces above, both G>=L and G<L, m<=14; the d=1 triviality re-derives; the packet's Block A exercises the T_s term at only one (m,L,d,s)); item 2 **PASS with repairs** R-O3CROT-A1, R-O3CROT-A2 (LOW-ROT reproduced to m<=24 with the capped V_low = {D_s = 0, s <= min(L-1,G-d)}: 184 V_low words, all rotations, V_low != V_full in 14 instances; without the cap V_full subset V_low fails; C2-ROT follows from (a)+(b) but is not equivalent to it, and (a) is OPEN as a universal statement); item 3 **PASS** (HIGH-SPEC reproduced exactly: 107645 instances, 1450 hold/hold, 106195 fail/fail, 0 mixed; PREF-EXT reproduced for 2513100 gap words over 467983 instances to m<=20 including G<d, with D_G = 0 => z = P); item 4 **PASS with repair** R-O3CROT-A5 (the committed -ge-l log reproduces byte-identically, 362/13/0/0; my own census gets 53868/6/0/0 and 204 valid words over every u at m<=24, and matches every per-L row of the audited table and every row of Sec. 5.3 for m=25..28; m=29,30 full rows not reproduced; at the four d=3 multis g_0=2, g_1=1, so END-LAG has the single equation TOP_2=0 and END-SPEC one slot t=1, resolved by (B) for u=011 and by (A) for u=001); item 5 **PASS with repair** R-O3CROT-A3 (single-lag non-isolation checked; the displayed m=14, L=12, d=4, u=0111 example gives D=lin=quad=0, the numbers -7=-8+1 occur (first in the m<=18 scan) at m=15, L=13, d=14, u=01011011011011, s=12); item 6 **PASS with repair** R-O3CROT-A2 (O3 stays OPEN, no leaf upgraded, the G<L multiset identity and c>=3 are OPEN; (a) and (b) now both explicitly OPEN); item 7 **PASS with repair** R-O3CROT-A6 (packet verifier rerun: 3102664 checks in about 2 minutes; per-block 13437/114/2981084/107646/315/68; mutations in every block are caught; block D is 107645 instances plus one range assertion); `O3` stays **OPEN**>>
 
+**Progress and refutation of the two-step reduction (2026-12-16, O3-step
+packet).** The note [x10-o3-step-506.md](x10-o3-step-506.md) (branch
+`research/506-s50-o3step-20261216`; exact verifier
+[verify_506_x10_o3_step.py](verify_506_x10_o3_step.py), 34849 checks,
+unaudited) refutes both steps of the `C2-ROT` reduction of the O3-crot
+packet. Step (a) fails at `m = 25`, `L = 21`, `d = 4`, `u = 101`: the exact
+`V_low` is `{742741, 873813, 873814, 1398101, 1398102, 1398106}`, containing
+the non-rotation `873814` (it satisfies every low lag and fails only at
+`s = 18, 19, 20`) and the rotations `rot_{+-2}(P)`; the sharp range
+`V_low = {P, rot_{+d}, rot_{-d}}` is computed for every `G >= L` instance
+with `m <= 24` and every `u`. Step (b) fails at `m = 31`, `L = 26`, `d = 4`,
+`u = 0101`: the rotations `rot_{+-2}(P)` are lag-valid and spectrum-good,
+outside the end-swap orbit (further witnesses at `m = 33, 35, 41`).
+Proved: Lemma ZERO-LAG (`d | m`, `G >= 2d`: lag `d` forces `z = P`,
+settling `C2-ROT` and the spectrum conclusion for `c = 2`, `G >= L`,
+`d | m`) and Lemma HIGH-ID (for `z = P`, `G < L`, `m >= 2d`:
+`D_{m-k} = A(k+r) + A(k-r) - 2A(k) + T_{d-k}`, the exact `G < L` high-lag
+system). The `G < L` multiset identity and `C2-ROT` stay **OPEN**. **No leaf
+changes status; O3 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; see O1.
+
+**Audit (2026-12-17, O3-step packet).** The note above is independently
+audited in [x10-o3-step-506-review.md](x10-o3-step-506-review.md) §0. Verdicts
+with independent exact verifier
+[verify_506_x10_o3_step_audit.py](verify_506_x10_o3_step_audit.py) (34849
+exact checks, written from scratch, no code shared with the packet
+verifier). All eight items pass: step (a) refuted at `m = 25`, `L = 21`,
+`d = 4`, `u = 101` (exact `V_low` `{742741, 873813, 873814, 1398101,
+1398102, 1398106}`; non-rotation `873814` confirmed; failing lags `18, 19,
+20` with `D = 1, -2, 3`); step (b) refuted at `m = 31`, `L = 26`, `d = 4`,
+`u = 0101` (`rot_{+-2}(P)` lag-valid, spectrum-proportional, outside the
+end-swap orbit; further witnesses at `m = 33, 35, 41`); Lemma ZERO-LAG
+proved with its scope correctly limited to `r = 0`, `G >= L`, `d | m`;
+Lemma HIGH-ID proved and tested exactly; `C2-ROT` and `O3` stay OPEN, no
+leaf upgraded, no earlier merged theorem contradicted; the 34849 checks are
+non-vacuous. No wrong statement was found in the note, so no repair is
+needed. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (step (a) refuted: exact V_low {742741, 873813, 873814, 1398101, 1398102, 1398106} at m = 25, L = 21, d = 4, u = 101; non-rotation 873814 confirmed; failing lags 18, 19, 20 with D = 1, -2, 3); item 2 **PASS** (sharp range V_low = {P, rot_{+d}, rot_{-d}} for every G >= L instance with m <= 24 and every u; m = 25 is the first failure); item 3 **PASS** (step (b) refuted: rot_{+-2}(P) lag-valid and spectrum-proportional, outside the end-swap orbit, at m = 31, L = 26, d = 4, u = 0101; further witnesses at m = 33, 35, 41); item 4 **PASS** (Lemma ZERO-LAG proved; consequence correctly scoped to r = 0, G >= L, d | m); item 5 **PASS** (Lemma HIGH-ID proved and tested exactly on instances); item 6 **PASS** (refutations refute only the reduction route; C2-ROT and O3 stay OPEN; no leaf upgraded; no earlier merged theorem contradicted); item 7 **PASS** (failed approaches correctly stated; imports used only at audited scopes); item 8 **PASS** (34849 exact checks, non-vacuous, testing the stated claims). Overall: PASS; no repairs needed.>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
@@ -3180,6 +3219,44 @@ independently re-derived as `92`; the `P - 1/10` crossing is exactly at
 `188`, the `u = 3` union bound exactly to `159`, and
 `P_0(25) = 0.548783258 > 1/3` exactly. The packet verifier reruns to
 `547 checks, 0 failed`. The universal O5 statement stays **OPEN**.
+
+**Progress, not a closure (2026-12-16, O5 res2 packet; unaudited).**
+[x10-o5-res2-506.md](x10-o5-res2-506.md) (exact verifier
+`verify_506_x10_o5_res2.py`) classifies general `RES'` at slice `B = L`,
+`L >= 400`, by the two routes' statistics. Proved: a dominance lemma
+(`S_sum`-dominance inherits the family majority certificate with the same
+`(n, u, C_0)`) and the class `RED` (`Phi > 0` plus the union condition at
+an explicit `u`), with exact members `R4030` (dominance door,
+`S_sum = 0.309881`; also `R`-budget covered), `R4050`/`R6030`
+(`Phi = +0.205772`) and `R6050`/`R8030` (`Phi = +0.051204`, union at
+`u = 3` checked exactly); on `R6050`/`R8030` the gate provably fails
+(`P >= 0.334418/0.334421 > 1/3` exact). Proved: a far/near coupling lemma
+(`P0l > 1/3` forces `S_far < 0.5673`). Four exact `RES'` witnesses where
+both routes fail as certificates: `X8050`/`X10030` (`Phi = -0.103364`),
+`X6080` (`Phi = -0.180649`), `XGEN` (`Phi = -0.335217`), each with
+`P0l <= 1/3` and best proved `P`-upper above `1/3` (all exact); they are
+isolated as the exactly-defined nonempty `RES'' = RES' \ RED \
+{P <= 1/3}`. True margins on `RES''` stay open; no wrong accepted output
+is exhibited. The universal vote bound on `RES'` stays **OPEN**; O5 stays
+**OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1--R-A6 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res2-506-review.md](x10-o5-res2-506-review.md), verifier
+`verify_506_x10_o5_res2_audit.py` (396 exact checks, no shared code): every
+exact value reproduces independently (`p_loc`, `S(25)`, the nine candidates'
+`R`/`S_sum`/`Phi`/`Sig0`/`P0l`/`Pupper`, the `F` thresholds and the union
+conditions); the two pre-commit bugs are absent from the committed code
+(the joint-DP scan is 15 positions wider than needed on one side but exactly
+probability-neutral, and the `F_J` end decision is correct and
+mutation-sensitive); the imports are at their audited scopes. Repairs:
+R-A1 (displays `1.042226 -> 1.042227` and `169.4... -> 169.368...`),
+R-A2 (`RES''` nonemptiness is not proved: it needs `P > 1/3` on a witness),
+R-A3 (the dichotomy is not established, not refuted), R-A4 (`S_far <
+0.5673`, `S_near > 0.1030`), R-A5 (the exact `S_sum` equality is an
+observation, not an `A/G`-run swap), R-A6 (the dominance door needs
+`R - S_sum > 0.0386`). The packet verifier's 217 checks are non-vacuous for
+the read model, `F_J` and the union arithmetic but do not pin the exact
+displayed values. No leaf is upgraded: O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
