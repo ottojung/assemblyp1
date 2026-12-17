@@ -3320,6 +3320,17 @@ form (Remark 4.5), which stays **OPEN** in general; the smallest remaining
 class is `RES''' = RES'' \ RED_exact` (Definition 4.6), with no known member.
 The universal vote bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-W1--R-W2 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-wit-506-review.md](x10-o5-wit-506-review.md), verifier
+`verify_506_x10_o5_wit_audit.py` (3380 exact checks, no shared code, a CRT
+prime set disjoint from the packet's): the four exact `P` and `P_0`, the
+minima and maxima of the true majority margins at their counters, `Phi <= 0`
+and `R > 3/8` all reproduce; `RES''` is nonempty and R-A2 is resolved; the
+`u = 3` union condition and the `C_0` conversion hold. Repairs: R-W1 (the
+`Bworst16` comparison in Remark 4.5 is false and is narrowed to the
+multiplicity bound) and R-W2 (the partial-sum bound `152*p^2` and the
+`152^2`-term reduction display). The universal O5 statement stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
