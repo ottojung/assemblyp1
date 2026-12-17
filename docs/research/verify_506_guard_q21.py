@@ -9,8 +9,12 @@ the sources and then checks
   * the register scope of ``Noisy5BLGuardRAM4`` (indices below 32,
     pairwise distinct for the registers the two blocks use);
   * the exact instruction sequences of ``gateSmallSetup`` and
-    ``gateSmallPrep`` as parsed opcode/operand tuples, and the exact code
-    tree ``gateSmallCode``;
+    ``gateSmallPrep`` (parsed opcode/operand tuples compared with the
+    expected canonical sequence, so reorderings are rejected), and the
+    exact code tree ``gateSmallCode``;
+  * the exact statements of the eleven new theorems (the signature text
+    between the theorem name and ``:= by``, whitespace-normalized), so a
+    changed conclusion, output bit or hypothesis is rejected;
   * semantic invariants of the parsed blocks: the immediates are exactly
     ``10^6``, ``1``, ``0``, ``0``; the bounded division chain
     ``rQ = rN / rTenM`` and ``rD = rQ / rL`` is present with the parsed
@@ -23,13 +27,16 @@ the sources and then checks
     recomputed from the parsed code tree (``block k = 2k+1``,
     ``seq = 1 + a + b``, ``clogLoop = 10 * clog 2 L + 1``);
   * ``519 = 1 + 53 + 465`` and ``Nat.clog 2 L <= 5`` for every
-    ``2 <= L <= 17``, hence ``10 * clog 2 L + 53 <= 103``;
+    ``2 <= L <= 17``, hence ``10 * clog 2 L + 53 <= 103``; the stated bound
+    is exactly ``103`` and is attained at ``L = 17`` (a weaker bound is
+    rejected);
   * the arithmetic identities behind the two output bits, exhaustively:
     ``10^6 L k <= n <-> k <= n / 10^6 / L`` and ``finish_small_value``;
   * no ``sorry``/``admit``/``axiom``/``native_decide``/``unsafe``/
     ``partial``/``extern``/``implemented_by``/``opaque`` in the module;
-  * a mutation suite (immediate, opcode, destination, loop, cost, bound)
-    is rejected.
+  * a mutation suite of 21 mutations (immediate, opcode, destination,
+    operand, loop, cost, bound, input write, prep swap, eleven
+    statement-level mutations and a program reordering) is rejected.
 
 It checks no proof term; those are checked by ``lake build``.
 """
@@ -354,6 +361,61 @@ def runs_cost(sig: str) -> int:
 FORBIDDEN = ["sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
              "extern", "implemented_by", "opaque"]
 
+# The canonical instruction sequences of the two new blocks.
+EXPECTED_SETUP = [
+    ("imm", "rTenM", 1000000),
+    ("imm", "rTwo", 2),
+    ("imm", "rOne", 1),
+    ("imm", "rZero", 0),
+    ("imm", "rOK", 0),
+    ("bin", "div", "rQ", "rN", "rTenM"),
+    ("bin", "div", "rD", "rQ", "rL"),
+    ("mov", "rX", "rL"),
+    ("imm", "rC", 0),
+    ("bin", "lt", "rCond", "rOne", "rX"),
+]
+
+EXPECTED_PREP = [
+    ("imm", "rT", 1),
+    ("bin", "add", "rF", "rC", "rT"),
+    ("bin", "lt", "rB1", "rD", "rF"),
+    ("bin", "sub", "rF", "rD", "rF"),
+    ("imm", "rB2", 0),
+    ("imm", "rB3", 0),
+    ("mov", "rC", "rU"),
+]
+
+# The exact statements of the eleven new endpoints (whitespace-normalized
+# signatures, from `theorem NAME` to `:= by`).
+EXPECTED_SIGNATURES = {
+    "gateSmall_iff":
+        "(L u n : ℕ) (hL : 1 ≤ L) : gateSmall L u n = true ↔ u + Nat.clog 2 L + 1 ≤ n / 10 ^ 6 / L",
+    "finish_small_value":
+        "(d c u : ℕ) : (if (if d < c + 1 then 1 else 0) = 0 ∧ (if d - (c + 1) < u then 1 else 0) = 0 then 1 else 0) = (if u + c + 1 ≤ d then 1 else 0)",
+    "gateSmallSetup_spec":
+        "{n L u : ℕ} (s : State (width n L)) (hN : regVal s rN = n) (hL : regVal s rL = L) (_hU : regVal s rU = u) : regVal (execBlock gateSmallSetup s) rTenM = 10 ^ 6 ∧ regVal (execBlock gateSmallSetup s) rTwo = 2 ∧ regVal (execBlock gateSmallSetup s) rOne = 1 ∧ regVal (execBlock gateSmallSetup s) rZero = 0 ∧ regVal (execBlock gateSmallSetup s) rOK = 0 ∧ regVal (execBlock gateSmallSetup s) rQ = n / 10 ^ 6 ∧ regVal (execBlock gateSmallSetup s) rD = n / 10 ^ 6 / L ∧ regVal (execBlock gateSmallSetup s) rX = L ∧ regVal (execBlock gateSmallSetup s) rC = 0 ∧ regVal (execBlock gateSmallSetup s) rCond = (if 1 < L then 1 else 0)",
+    "gateSmallPrep_spec":
+        "{w : ℕ} (s : State w) {c d u : ℕ} (hC : regVal s rC = c) (hD : regVal s rD = d) (hU : regVal s rU = u) (h1w : 1 < 2 ^ w) (hcw : c + 1 < 2 ^ w) : regVal (execBlock gateSmallPrep s) rF = d - (c + 1) ∧ regVal (execBlock gateSmallPrep s) rB1 = (if d < c + 1 then 1 else 0) ∧ regVal (execBlock gateSmallPrep s) rB2 = 0 ∧ regVal (execBlock gateSmallPrep s) rB3 = 0 ∧ regVal (execBlock gateSmallPrep s) rC = u",
+    "gateSmallCode_runs":
+        "{n L u : ℕ} (s : State (width n L)) (hn : 1 ≤ n) (hL2 : 2 ≤ L) (hN : regVal s rN = n) (hL : regVal s rL = L) (hU : regVal s rU = u) : ∃ t K, Runs gateSmallCode s t K ∧ regVal t rOK = (if gateSmall L u n then 1 else 0) ∧ K = 10 * Nat.clog 2 L + 53",
+    "gateSmallCode_cost_le":
+        "{L : ℕ} (hL : L ≤ 17) {K : ℕ} (hK : K = 10 * Nat.clog 2 L + 53) : K ≤ 103",
+    "if_eq_if":
+        "{P Q : Prop} [Decidable P] [Decidable Q] (h : P ↔ Q) : (if P then 1 else 0) = (if Q then 1 else 0)",
+    "umOK_sub_three":
+        "{L n u : ℕ} (hn : 0 < n) (hL : 0 < L) (hu : 3 ≤ u) (g : DNARead L) (r : Fin n → DNARead L) (a : DNA) : umOK hn hL (u - 3) g r a = umSmallOK hn hL u g r a",
+    "umConjOK_sub_three":
+        "{L n u : ℕ} (hn : 0 < n) (hL : 0 < L) (hu : 3 ≤ u) (g : DNARead L) (r : Fin n → DNARead L) : umConjOK hn hL (u - 3) g r = umSmallConjOK hn hL u g r",
+    "VumFits_mono":
+        "{n L u u' : ℕ} {r : Fin n → DNARead L} {g : DNARead L} (hu : u' ≤ u) (h : VumFits n L u r g) : VumFits n L u' r g",
+    "umSmallStage_runs":
+        "{L n u : ℕ} (s : State (width n L)) (g : DNARead L) (r : Fin n → DNARead L) (cb : ℕ) (hn : 0 < n) (hL : 2 ≤ L) (hu : 6 ≤ u) (hfits : VumFits n L u r g) (hN : regVal s uN = n) (hLr : regVal s uL = L) (hV : regVal s uV = u - 1) (hOne : regVal s uOne = 1) (hSumB : regVal s uSumBase = n * L + 4) (hSqB : regVal s uSqBase = n * L + 8) (hCntG : regVal s uCntG = cb) (hcb4 : cb + 4 ≤ 2 ^ (width n L)) (hCnt : CntMem s cb (fun a => readCount g a)) (hAcc : AccMem s (n * L + 4) (n * L + 8) (letterSum r) (letterSqSum r)) : ∃ t, Runs (.seq (block vumPre) vumLoop) s t 519 ∧ regVal t uOKU = (if umSmallConjOK hn (by omega : 0 < L) u g r then 1 else 0)",
+}
+
+
+def normalize(s: str) -> str:
+    return re.sub(r"\s+", " ", s).strip()
+
 
 def parse_registers(src: str):
     regs = {}
@@ -373,6 +435,8 @@ def verify_text(src11: str, src4: str, src2: str):
     # ---- parse the two blocks and the code tree ---------------------------
     setup = parse_instr_list(src11, "gateSmallSetup")
     prep = parse_instr_list(src11, "gateSmallPrep")
+    check(setup == EXPECTED_SETUP, f"gateSmallSetup sequence {setup}")
+    check(prep == EXPECTED_PREP, f"gateSmallPrep sequence {prep}")
     lengths = {"gateSmallSetup": len(setup), "gateSmallPrep": len(prep),
                "gateFinish": 6}
     gate_finish = parse_instr_list(src4, "gateFinish")
@@ -436,8 +500,11 @@ def verify_text(src11: str, src4: str, src2: str):
     m = re.search(r"K\s*≤\s*(\d+)", sig)
     check(m is not None, "gateSmallCode_cost_le has no bound")
     bound = int(m.group(1))
+    check(bound == 103, f"the stated bound is {bound}, not 103")
     check(all((10 * clog2(L) + 53) <= bound for L in range(2, 18)),
           f"the cost bound {bound} fails for some L <= 17")
+    check(any((10 * clog2(L) + 53) == bound for L in range(2, 18)),
+          f"the cost bound {bound} is not attained for L <= 17")
 
     # ---- the UMsmall stage ----------------------------------------------
     cost_pre = runs_cost(theorem_signature(src2, "vumPre_runs"))
@@ -465,6 +532,11 @@ def verify_text(src11: str, src4: str, src2: str):
     for L in range(0, 20):
         check(clog2(L) == (0 if L <= 1 else len(bin(L - 1)) - 2),
               f"clog2 mismatch at L={L}")
+
+    # ---- the exact statements -------------------------------------------
+    for name, expected in EXPECTED_SIGNATURES.items():
+        got = normalize(theorem_signature(src11, name))
+        check(got == expected, f"statement of {name} changed: {got}")
 
     # ---- forbidden tokens -------------------------------------------------
     for tok in FORBIDDEN:
@@ -496,6 +568,42 @@ def mutations(src11: str, src4: str, src2: str):
     yield ("bound", src11.replace("K ≤ 103", "K ≤ 102", 1), src4, src2)
     yield ("write-input", src11.replace(".mov rX rL", ".mov rX rN", 1), src4, src2)
     yield ("prep-swap", src11.replace(".bin .sub rF rD rF", ".bin .sub rF rF rD", 1), src4, src2)
+    # statement-level mutations (the q20 review found these missing)
+    yield ("stmt-gate-output-bit",
+           src11.replace("regVal t rOK = (if gateSmall L u n then 1 else 0)",
+                         "regVal t rOK = (if gateSmall L u n then 0 else 0)", 1), src4, src2)
+    yield ("stmt-gate-small-iff-false",
+           src11.replace("gateSmall L u n = true ↔ u + Nat.clog 2 L + 1 ≤ n / 10 ^ 6 / L",
+                         "gateSmall L u n = false ↔ u + Nat.clog 2 L + 1 ≤ n / 10 ^ 6 / L", 1),
+           src4, src2)
+    yield ("stmt-gate-runs-code",
+           src11.replace("∃ t K, Runs gateSmallCode s t K ∧",
+                         "∃ t K, Runs (.skip) s t K ∧", 1), src4, src2)
+    yield ("stmt-finish-rhs",
+           src11.replace("(if u + c + 1 ≤ d then 1 else 0) := by",
+                         "(if u + c ≤ d then 1 else 0) := by", 1), src4, src2)
+    yield ("stmt-um-output-bit",
+           src11.replace(
+               "regVal t uOKU = (if umSmallConjOK hn (by omega : 0 < L) u g r then 1 else 0)",
+               "regVal t uOKU = (if umSmallConjOK hn (by omega : 0 < L) u g r then 0 else 0)", 1),
+           src4, src2)
+    yield ("stmt-um-hu", src11.replace("(hu : 6 ≤ u)", "(hu : 3 ≤ u)", 1), src4, src2)
+    yield ("stmt-gate-hL2", src11.replace("(hL2 : 2 ≤ L)", "(hL2 : 1 ≤ L)", 1), src4, src2)
+    yield ("stmt-um-hOne", src11.replace("(hOne : regVal s uOne = 1)",
+                                        "(hOne : regVal s uOne = 2)", 1), src4, src2)
+    yield ("stmt-bound-weaker", src11.replace("K ≤ 103", "K ≤ 104", 1), src4, src2)
+    yield ("stmt-umok-u-not-sub",
+           src11.replace("umOK hn hL (u - 3) g r a = umSmallOK hn hL u g r a",
+                         "umOK hn hL u g r a = umSmallOK hn hL u g r a", 1), src4, src2)
+    yield ("stmt-vumfits-arg",
+           src11.replace(
+               "(hu : u' ≤ u) (h : VumFits n L u r g) : VumFits n L u' r g",
+               "(hu : u ≤ u') (h : VumFits n L u r g) : VumFits n L u' r g", 1),
+           src4, src2)
+    # program-level mutation: reorder two setup instructions
+    yield ("prog-setup-reorder",
+           src11.replace(".imm rTenM 1000000,\n   .imm rTwo 2,",
+                         ".imm rTwo 2,\n   .imm rTenM 1000000,", 1), src4, src2)
 
 
 def main() -> int:
@@ -508,7 +616,9 @@ def main() -> int:
         print("FAIL:", e)
         return 1
     rejected = 0
+    total = 0
     for name, m11, m4, m2 in mutations(src11, src4, src2):
+        total += 1
         try:
             verify_text(m11, m4, m2)
         except Fail:
@@ -516,7 +626,7 @@ def main() -> int:
             continue
         print(f"FAIL: mutation {name} was accepted")
         return 1
-    check(rejected == 9, "not every mutation was rejected")
+    check(rejected == total, "not every mutation was rejected")
     print(f"OK: {CHECKS} checks passed ({rejected} mutations rejected)")
     return 0
 

@@ -340,7 +340,7 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q20-review-506.md](lean-506-guard-q20-review-506.md) §Verdict
+AUDIT: [lean-506-guard-q21-review-506.md](lean-506-guard-q21-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (verifier and documentation only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
 NOTE: [lean-506-guard-q22-506.md](lean-506-guard-q22-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet refines three word-level pieces of the (S) branch's linear conjunct smallLinOK operationally - the exact absLeSqrt comparison of one support word as the word test d^2 (L n) <= t den^2 executed by the reused q20 block at cost 15 with the smallOK bit (linCmp_runs), the multiplicity-dependent constant B_w = clog 2 ((2L+c-1)/c) computed from c at cost 10*clog 2 ((2L+c-1)/c)+19, at most 79 for L <= 17 (bsmallCode_runs, bsmallCode_cost_le), and the threshold numerator 10^5 (c+1)(u+B) at cost 11 with every intermediate word proved below 2^width under the gate (tauNumStage_runs, tauNum_fits) - but the per-read accumulation of fhatInt, the multiplicity countSmall and the absolute numerator d are not refined and remain prepared inputs, so the (S) branch is not assembled and the short-circuit assembly of psiOK is not done, hence the whole-guard O(nL) runtime is not proved.>>
