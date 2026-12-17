@@ -1944,6 +1944,25 @@ and no zero at `minperiod(p) = q`. No counterexample to `ROT-CLS-(1)` is
 known and no proof is obtained. `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**;
 **O3 stays OPEN; no leaf upgraded.**
 
+**Audit (2026-12-17, O3-rotcls4 packet).** The note above is independently
+audited in [x10-o3-rotcls4-506-review.md](x10-o3-rotcls4-506-review.md) §0 with
+the independent exact verifier
+[verify_506_x10_o3_rotcls4_audit.py](verify_506_x10_o3_rotcls4_audit.py)
+(`611795` checks, about `13` s at the default bounds, `612659` with
+`--extended`, written from scratch, no code shared with the packet verifier).
+Theorem SLIP-ZERO is re-derived line by line and reproduced for `q in [2,8]`;
+the `T`-independence of `C` and the `G`-difference identity reproduce, with
+the `D0`-independence holding for `k < q` only; the `1008` certificate and
+both kernel counterexamples are recomputed exactly; the all-`p` scan to
+`q = 13` reproduces. Seven wording repairs R-O3R4-1..7 are applied (the
+`k < d` summary narrowed to `k < q`, the unsupported `T`-propagation and the
+reduction scope narrowed, the `q = 2` scan moved to the audit verifier, the
+`100100` word/mask clarified, a dated repair note added to
+[x10-o3-rotcls3-506.md](x10-o3-rotcls3-506.md), the timings updated). No
+theorem or finite count changes. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (Theorem SLIP-ZERO re-derived line by line: with `rho = 0`, `Delta = 0` and `e = f_k`; the five zone sums are `R1 = 0`, `R2 = 2(d/q)(S_k-|p|)`, `R3 = (d/q)(2|p|-2S_k)`, `R4 = 2((G-3d)/q)(S_k-|p|)`, `R5 = 4(d/q)(S_k-|p|)` (over `2d` terms), whose sum is `2(G-d)/q (S_k-|p|) = -((G-d)/q) cut_A`; independently checked for `q in [2,8]`, `D0 in {1,2}`, `T in {5D0+1,5D0+2}`, every `k in [0,G)` and every `p`: `D = -(T-D0) cut_A`, `D <= 0`, `D = 0` iff `p` invariant under `k` iff `minperiod(p) | gcd(q,k)`; `1260` forms); item 2 **PASS with repairs** R-O3R4-1..3 (the coefficient `(s-rho)/q = T-D0` and the `T`-slope `A_k` of `w` are reproduced, `C = w-(T-D0)A_k` is independent of `T` for every scanned `(q,rho,D0,k)` with `q in [2,7]`; the `D0`-independence holds for `k < q` and fails at `k >= q`, e.g. `q = 3`, `rho = 1`, `k = 5` has `C(D0=1) != C(D0=2)`, so the summary "`k < d`" is narrowed to "`k < q`"; Block C scans `3 <= q <= 6`, not every `q <= 6`, so `q = 2` is moved to the audit verifier, where it holds; "propagates to every `T >= 5D0`" is not supported by the scanned `T in {5D0,...,5D0+3}`); item 3 **PASS with repair** R-O3R4-4 (the identity `D(G+q)-D(G) = -cut_A` is reproduced for `q in [2,7]`, `D0 in {1,2}`, every `rho`, `T in {5D0,5D0+1}` (`rho > 0` at `T = 5D0`), every `k in [1,3q)` and every `p`, and it is labelled COMPUTED exact; the telescoping to `G = 5d+rho` is rechecked at `T0+1..T0+3` for samples, but the consequences "for every `T >= 5D0`" and for every `k` are narrowed to the scanned range); item 4 **PASS** (the weights `w = {01:0, 02:17/2, 03:1/2, 12:-1/2, 13:15/2, 23:0}`, `v^T M v = 1008` for `v = (119,-9,126,0)`, and `max_{binary p} D = 0` at `{0,5,10,15}` are recomputed exactly; the certificate refutes only the negative-semidefinite reading, the binary statement survives); item 5 **PASS with repair** R-O3R4-5 (the two kernel counterexamples reproduce: `q = 6`, `m = 37`, `k = 2` has kernel `{0,21,42,63}` and `D(mask 36) = -16` at period `3`; `q = 4`, `m = 25`, `k = 19` has kernel `{0,5,10,15}` with `gcd(4,19) = 1`; the note's "`p = 100100`" is mask `36` = the word `001001` in position order, the literal word `100100` (mask `9`) has `D = -17`, also period `3`; the all-`p` scan at `q = 11,12,13`, `T = 5` is reproduced independently: `730` forms, no positive value, no zero at minimal period `q`); item 6 **PASS with repair** R-O3R4-6 (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, O3 stays OPEN, no leaf upgraded, no earlier audited claim is reintroduced, `ROT-CLS-ZERO` is not contradicted; the missing dated repair note for the corrected `D = -T A_k - C` and the "negative semidefinite" summary is added to [x10-o3-rotcls3-506.md](x10-o3-rotcls3-506.md)); item 7 **PASS with caveats** (packet verifier rerun: `129531` checks default, `130683` with `--extended`, `OK`; `11` of `14` mutations caught, the `3` uncaught ones are semantically equivalent on the checked data: dropping the kernel equality (`val <= 0` still holds), `minperiod <= q` (always true) and strictness `val < 0 -> <= 0` (no zero with minimal period `q` exists)); `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the

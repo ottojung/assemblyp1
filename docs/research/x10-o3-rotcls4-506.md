@@ -1,10 +1,37 @@
 # O3 `c = 2`, `q ∤ m`: the slip-corrected residue count is `D = -((s-rho)/q) A_k - C`, the semidefinite reading of the corrected Laplacian conjecture is refuted exactly, and the binary kernel claims are narrowed (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; not yet independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
-Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
+Status: **analytical note with exact finite checks; independently audited
+2026-12-17** ([x10-o3-rotcls4-506-review.md](x10-o3-rotcls4-506-review.md),
+PASS with repairs R-O3R4-1 to R-O3R4-7 below). No Lean formalization, no
+milestone completion, no leaf upgraded. Issue #506, milestone 2, exactly
+`eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3rotcls4-20261217`, based on `origin/optimal-noisy`.
+
+**Audit repair note (2026-12-17, R-O3R4-1 to R-O3R4-7).** Independently
+audited in [x10-o3-rotcls4-506-review.md](x10-o3-rotcls4-506-review.md) with
+[verify_506_x10_o3_rotcls4_audit.py](verify_506_x10_o3_rotcls4_audit.py)
+(written from scratch, no code shared with the packet verifier).
+R-O3R4-1: the summary "for `k < d` it is also independent of `D0`" (verdict
+row 2, ledger) is narrowed to `k < q`: `d = q D0` depends on `D0`, and the
+independence already fails at `k >= q` (`q = 3`, `rho = 1`, `k = 5`: `C`
+differs at `D0 = 1` and `D0 = 2`). R-O3R4-2: "By the `T`-independence of the
+first statement, the second propagates to every `T >= 5D0`" is narrowed: the
+`T`-independence is scanned only for `T in {5D0, 5D0+1, 5D0+2, 5D0+3}`, and
+the `D0` comparison is checked directly at `T = 5D0+5`. R-O3R4-3: "for every
+`q <= 6`" is narrowed to the scanned `3 <= q <= 6`; `q = 2` is checked in
+the audit verifier (it holds). R-O3R4-4: the reduction's consequences "for
+every `T >= 5D0`" and for every `k` are narrowed to the scanned identity
+range (`T in {5D0, 5D0+1}`, `k in [1,3q)`); the telescoping is rechecked in
+the audit at further samples. R-O3R4-5: "`p = 100100` (mask `100100`)" is
+clarified: the checked word is mask `36`, i.e. `p_2 = p_5 = 1` (the word
+`001001` in position order); the literal word `100100` (mask `9`) has
+`D = -17`, also at period `3`. R-O3R4-6: a dated repair note for the
+corrected split `D = -T A_k - C` and for the "negative semidefinite"
+summary is added to [x10-o3-rotcls3-506.md](x10-o3-rotcls3-506.md).
+R-O3R4-7: the timings are narrowed to the measured ones (about `33` s
+default, `82` s with `--extended`). No theorem, proof step or finite count
+changes otherwise.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) (R-A1..R-A4),
@@ -34,7 +61,7 @@ What is obtained:
 
 - the exact leading term of the defect at this lag is
   `-((s-rho)/q) A_k`, not `-T A_k`, and the correction `C` is **independent
-  of `T`** (`d = q D0`), computed exactly over the stated ranges (for `k < d`
+  of `T`** (`d = q D0`), computed exactly over the stated ranges (for `k < q`
   it is also independent of `D0`);
 - the `G`-difference identity `D(G+q) - D(G) = -cut_A` reduces the binary
   statement to the base family `G = 5d + rho` (`T = 5 D0`), computed exactly;
@@ -62,7 +89,7 @@ What is obtained:
 | # | Item | Verdict |
 |---|---|---|
 | 1 | `D_{G-d} = -T A_k - C` (packet's stated leading term) | **CORRECTED**: the exact leading coefficient is `(s-rho)/q = T - D0`, i.e. `D = -((s-rho)/q) A_k - C` (COMPUTED exact, Sec. 2.4) |
-| 2 | `C` is independent of `T` (and of `D0` for `k < d`) | **COMPUTED exact** over the ranges of Sec. 2.3 (every `p`; the form depends only on `q`) |
+| 2 | `C` is independent of `T` (and of `D0` for `k < q`) | **COMPUTED exact** over the ranges of Sec. 2.3 (every `p`; the form depends only on `q`) |
 | 3 | `rho = 0` (`q \| G`): exact closed form | **PROVED HERE**: `D = -(T-D0) sum_c (p_c-p_{c+k})^2` (Sec. 2.1) |
 | 4 | `D_{G-d}` is negative semidefinite as a quadratic form | **REFUTED** exactly at `m = 25`, `L = 21`, `d = 4`, `k = 2` (Sec. 3): `v = (119,-9,126,0)` has `v^T M v = 1008` |
 | 5 | `D_{G-d}(p) <= 0` on the binary cube | **COMPUTED exact**, no counterexample: audited range `m <= 64`, extended here to `q = 11, 12, 13` at `T = 5` (Sec. 5). Not proved |
@@ -194,7 +221,7 @@ are `q`-periodic and every range except R4 shifts by a full period when `G`
 grows by `q`, but the slip pattern inside R4's added period is not
 transcribed by hand.
 
-### 2.3 The correction is independent of `T` (and of `D0` for `k < d`) (COMPUTED exact)
+### 2.3 The correction is independent of `T` (and of `D0` for `k < q`) (COMPUTED exact)
 
 Write `w_{ij}` for the weights of `D = -sum_{i<j} w_{ij}(p_i-p_j)^2` (they are
 rational; the representation is unique because the functions
@@ -208,15 +235,16 @@ C := w - (T - D0) A_k.
 **Statement.** `C` is independent of `T` in the scanned range. For `k < q`
 (hence `k < d` for every `D0`) it is also independent of `D0`.
 
-**Status.** COMPUTED exact (Sec. 7, Block C): for every `q <= 6`, every
-`rho`, every `D0 in {1,2}`, every `k in [1,3q)` and `T in {5D0, 5D0+1,
-5D0+2, 5D0+3}` (`T = 5D0` only for `rho > 0`), `C` is the same at fixed
-`D0` and `k`; and for every `k in [1,q)`, `C` is the same at
-`D0 in {1,2,3}` (`T = 5D0+5`). By the `T`-independence of the first
-statement, the second propagates to every `T >= 5D0`. The restriction
-`k < q` is necessary in the second statement: at `k = 2q` and `D0 = 2` one
-has `k = d`, while at `D0 = 1` one has `k = 2d`, and the slip correction is
-piecewise in the comparisons of `k` with `d`, `2d`, `G-2d`. A proof is not
+**Status.** COMPUTED exact (Sec. 7, Block C): for every `q` in `[3,6]`
+(the scanned range), every `rho`, every `D0 in {1,2}`, every `k in [1,3q)`
+and `T in {5D0, 5D0+1, 5D0+2, 5D0+3}` (`T = 5D0` only for `rho > 0`), `C` is
+the same at fixed `D0` and `k`; and for every `k in [1,q)`, `C` is the same
+at `D0 in {1,2,3}` (`T = 5D0+5`). The `T`-independence is scanned for those
+four values only; the `D0` comparison is checked directly at `T = 5D0+5`.
+The restriction `k < q` is necessary in the second statement: at `k = 2q`
+and `D0 = 2` one has `k = d`, while at `D0 = 1` one has `k = 2d`, and the
+slip correction is piecewise in the comparisons of `k` with `d`, `2d`,
+`G-2d`. A proof is not
 completed here; the slip-correction bookkeeping of the rotcls3 packet
 (Sec. 4.2 there, COMPUTED only) is the missing step.
 
@@ -245,7 +273,9 @@ D_{G}(p) = D_{G_0}(p) - (T - 5 D0) cut_A(p).
 ```
 
 (For `rho = 0` use `G_0 = 5d + q`, where the theorem of Sec. 2.1 already
-applies.) Consequently:
+applies.) Consequently (in the scanned identity range `T in {5D0, 5D0+1}` and
+`k in [1,3q)`; the telescoping is rechecked in the audit at further samples
+only):
 
 - if `D_{G_0} <= 0` on the binary cube for every base instance, then
   `D_G <= 0` for every `T >= 5 D0`;
@@ -300,7 +330,10 @@ Define `Ker_bin := {p in {0,1}^q : D(p) = 0}`.
 - `Ker_bin` is **not** the set of words of period `< q`. At `q = 6`,
   `m = 37`, `L = 31`, `d = 6`, `k = 2` (`G = 31`, `T = 5`, `rho = 1`) the
   `Ker_bin` is `{000000, 010101, 101010, 111111}` (periods `1, 2, 2, 1`),
-  while `p = 100100` (mask `100100`, period `3 < 6`) has `D(p) = -16`.
+  while mask `36` (bit `t` = letter `t`, i.e. `p_2 = p_5 = 1`, the word
+  `001001` in position order; written as a mask, `100100`) has period
+  `3 < 6` and `D = -16` (the literal word `100100`, mask `9`, has `D = -17`,
+  also period `3`).
 - `Ker_bin` is **not** the set of words invariant under the shift `k`. At
   `q = 4`, `m = 25`, `L = 21`, `d = 4`, `k = 19` (`G = 21`, `rho = 1`) the
   `Ker_bin` is `{0000, 0101, 1010, 1111}`, but `gcd(4,19) = 1`, so `0101` is
@@ -379,9 +412,9 @@ decision):
   class), every non-orbit `k in [0,G)`: `D(u^infty) <= 0`, and
   `D(u^infty) < 0` when `minperiod(u) = q`.
 
-Default run: `129531` checks, `OK`, about `17` s. `--extended` adds `q = 13`
-to Block F (about `51` s total on billy-dev). Peak memory is dominated by
-the `q <= 13` cube arrays (a few MB), far below `2 GB`.
+Default run: `129531` checks, `OK`, about `33` s. `--extended` adds `q = 13`
+to Block F (about `82` s total). Peak memory is dominated by the
+`q <= 13` cube arrays (`14` MB measured), far below `2 GB`.
 
 ## 8. Ledger
 
@@ -397,7 +430,7 @@ E-system forces the `q`-orbit; (4) only after a full proof of
 
 **Result.** (1) **Not settled; the semidefinite reading is refuted.** The
 exact leading coefficient is `(s-rho)/q = T-D0`, not `T`, and the correction
-`C` is independent of `T` (and of `D0` for `k < d`) (COMPUTED). The
+`C` is independent of `T` (and of `D0` for `k < q`) (COMPUTED). The
 `G`-difference identity reduces the binary statement to the base family
 `G = 5d+rho` (`T = 5 D0`), COMPUTED. The quadratic form is not negative
 semidefinite (`m = 25`, `L = 21`, `d = 4`, `k = 2`: `v = (119,-9,126,0)`,
