@@ -3656,6 +3656,26 @@ earlier O5 verifiers) finds no member: three words lie in
 `P > 1/3` is known, so the `P_0`-poor part of `RES''` has no member and
 `RES'''` emptiness stays **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R4-1--R-O5R4-4 (applied on this audit branch); no leaf is upgraded and the universal O5 statement stays OPEN**>> Independent audit
+[x10-o5-res4-506-review.md](x10-o5-res4-506-review.md), verifier
+`verify_506_x10_o5_res4_audit.py` (8502 exact checks, no shared code, a CRT
+prime set disjoint from the packet's): the margin decomposition is
+re-derived and checked exactly on toys; the swap symmetry holds exactly on all
+400 masses for the pairs `(80,50)/(50,80)`, `(15,150)/(150,15)`,
+`(50,115)/(115,50)` with `P`, `P_0` and `P_0/P` equal, and the margin multiset
+is pointwise reflected; `P(15,150) != P(50,115)` exactly; `W_Q` is certified in
+`RED_exact` by the `G'` bound and `W_P` fails only the union condition; the
+2400 exact origin masses and the classifications reproduce. The packet
+verifier's default and `--full` runs both pass (2547 and 3002 checks) and nine
+mutations of it are caught. Repairs: R-O5R4-1 (`W_C` has exact `P > 1/3`, so it
+is in `RES'' cap RED_exact`: four words, not three, and only `W_P`, `W_Q` are
+below the gate), R-O5R4-2 (Lemma 4.1 needs a run-length hypothesis; its
+multiplicity form is refuted by an exact `L = 33` counterexample),
+R-O5R4-3 (the pinned-value checks are skipped because the optional pins file
+is absent, and two checks are vacuous), R-O5R4-4 (the margin-multiset
+consequence needs the bad-set reflection). No leaf is upgraded: O5 stays
+**OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
