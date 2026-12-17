@@ -14,15 +14,52 @@ PATTERN = re.compile(re.escape(PREFIX) + r"[0-9a-f]{40}/AssemblyP1/[A-Za-z0-9_/]
 EDITION_PATTERN = re.compile(r"Development revision|paper-v[0-9]+\.[0-9]+\.[0-9]+")
 
 
-def pdf_urls(path: Path) -> set[str]:
+def pdf_url_pages(path: Path) -> dict[str, set[int]]:
+    pages: dict[str, set[int]] = {}
     if shutil.which("pdfinfo"):
         output = subprocess.check_output(["pdfinfo", "-url", str(path)], text=True)
-        return set(re.findall(r"(?:" + re.escape(PREFIX) + "|" + re.escape(COMMIT_PREFIX) + r")\S+", output))
-    # Convenient local alternative; CI uses Poppler.
-    import pymupdf
-    with pymupdf.open(path) as doc:
-        return {link["uri"] for page in doc for link in page.get_links()
-                if link.get("uri", "").startswith((PREFIX, COMMIT_PREFIX))}
+        for line in output.splitlines():
+            fields = line.split(maxsplit=2)
+            if len(fields) == 3 and fields[0].isdigit() and fields[2].startswith((PREFIX, COMMIT_PREFIX)):
+                pages.setdefault(fields[2], set()).add(int(fields[0]))
+    else:
+        # Convenient local alternative; CI uses Poppler.
+        import pymupdf
+        with pymupdf.open(path) as doc:
+            for page_number, page in enumerate(doc, 1):
+                for link in page.get_links():
+                    uri = link.get("uri", "")
+                    if uri.startswith((PREFIX, COMMIT_PREFIX)):
+                        pages.setdefault(uri, set()).add(page_number)
+    return pages
+
+
+def verify_commit_location(text: str, link_pages: set[int], url: str) -> None:
+    first_page = text.partition("\f")[0]
+    if 1 in link_pages or url in re.sub(r"\s+", "", first_page):
+        raise ValueError("Source revision URL appears on the title page")
+
+    headings = list(re.finditer(
+        r"(?m)(?:^|(?<=\f))[ \t]*([A-Z])\s+Reproducing the results[ \t]*(?=$|\f)",
+        text,
+    ))
+    if not headings:
+        raise ValueError("Missing reproducibility appendix")
+    # The table of contents can also print the same heading.
+    appendix = headings[-1]
+    next_label = chr(ord(appendix[1]) + 1)
+    tail = text[appendix.end():]
+    next_appendix = re.search(rf"(?m)(?:^|(?<=\f))[ \t]*{next_label}\s+(?=\S)", tail)
+    scope = tail[:next_appendix.start()] if next_appendix else tail
+    wrapped_url = r"\s*".join(map(re.escape, url))
+    block = re.search(r"Exact\s+source\s+revision:\s*(" + wrapped_url + ")", scope)
+    if block is None:
+        raise ValueError("Full source revision URL is missing from the reproducibility appendix")
+    start = appendix.end() + block.start(1)
+    end = appendix.end() + block.end(1)
+    visible_pages = set(range(text.count("\f", 0, start) + 1, text.count("\f", 0, end) + 2))
+    if not link_pages or not link_pages <= visible_pages:
+        raise ValueError("Source revision URL annotation does not match its visible appendix location")
 
 
 def verify_visible_revision(text: str, date: str, edition: str, lean: str, mathlib: str) -> None:
@@ -70,22 +107,18 @@ def main() -> None:
     if lean is None or mathlib is None:
         raise ValueError("Invalid or absent frozen Lean and Mathlib metadata")
     expected.add(commit[1])
-    actual = pdf_urls(args.pdf)
-    # Verify visible source URL and date, not merely a hidden PDF annotation.
+    url_pages = pdf_url_pages(args.pdf)
+    actual = set(url_pages)
     if shutil.which("pdftotext"):
-        page1 = subprocess.check_output(["pdftotext", "-f", "1", "-l", "1", str(args.pdf), "-"], text=True)
         all_text = subprocess.check_output(["pdftotext", str(args.pdf), "-"], text=True)
     else:
         import pymupdf
         with pymupdf.open(args.pdf) as doc:
-            page1 = doc[0].get_text()
-            all_text = "\n".join(p.get_text() for p in doc)
+            all_text = "\f".join(p.get_text() for p in doc)
+    page1 = all_text.partition("\f")[0]
     if date[1] not in " ".join(page1.split()):
         raise ValueError("Full revision date missing from title page")
-    if commit[1] not in re.sub(r"\s+", "", all_text):
-        raise ValueError("Full source URL is not visibly printed")
-    if "Exact source revision:" not in all_text:
-        raise ValueError("Missing source revision caption")
+    verify_commit_location(all_text, url_pages.get(commit[1], set()), commit[1])
     verify_visible_revision(all_text, date[1], edition[1], lean[1], mathlib[1])
     if expected != actual:
         raise ValueError(f"Missing links: {sorted(expected-actual)}; unexpected links: {sorted(actual-expected)}")
