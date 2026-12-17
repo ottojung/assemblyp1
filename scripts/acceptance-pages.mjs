@@ -431,11 +431,32 @@ async function browserChecks(base, driverUrl) {
       viewer = tab.handle
       await switchTo(viewer)
     }
-    const currentSlide = (slide) => sh(`return window.__slidev__?.nav.currentSlideNo === ${slide}`)
-    const failureDetail = async (slide) => JSON.stringify({
-      ...(slide === undefined ? {} : {
+    const audienceSlideProblem = (expected) => sh(`
+      const [expected] = arguments
+      const slide = window.__slidev__?.nav.currentSlideNo
+      if (!Number.isInteger(slide) || slide < 1) return 'audience has no active slide'
+      if (expected !== null && slide !== expected) {
+        return 'audience is on slide ' + slide + ', expected slide ' + expected
+      }
+      // Slidev can update its navigation state before the slide component renders.
+      const layout = document.querySelector('#slide-content [data-slidev-no="' + slide + '"] .slidev-layout')
+      if (layout?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) {
+        const { width, height, left, right, top, bottom } = layout.getBoundingClientRect()
+        if (width > 0 && height > 0 && right > 0 && bottom > 0
+          && left < innerWidth && top < innerHeight) return null
+      }
+      return 'audience slide ' + slide + ' has no visible content'
+    `, [expected])
+    const waitForAudienceSlide = (slide, timeoutMs) => waitFor(
+      async () => (await audienceSlideProblem(slide)) === null, timeoutMs,
+    )
+    const failureDetail = async ({ presenterSlide, audienceSlide } = {}) => JSON.stringify({
+      ...(presenterSlide === undefined ? {} : {
         deck: resolve(previewDeck ?? join(here, '..', 'slides', 'biologists.md')),
-        note: await presenterNoteProblem(slide, notes) ?? 'speaker note matched on retry',
+        note: await presenterNoteProblem(presenterSlide, notes) ?? 'speaker note matched on retry',
+      }),
+      ...(audienceSlide === undefined ? {} : {
+        audience: await audienceSlideProblem(audienceSlide) ?? 'audience slide became visible on retry',
       }),
       failedResources: (await failedResources()).slice(0, 5),
       javascriptErrors: (await javascriptErrors()).slice(0, 5),
@@ -449,11 +470,11 @@ async function browserChecks(base, driverUrl) {
       },
     })
     await goto(`${base}/#/1`, 0)
-    const viewerReady = await waitFor(() => previewAudienceOnly
-      ? sh('return window.__slidev__?.nav.currentSlideNo > 0')
-      : currentSlide(1), 30000)
+    const initialSlide = previewAudienceOnly ? null : 1
+    const viewerReady = await waitForAudienceSlide(initialSlide, 30000)
     const viewerCheck = previewAudienceOnly ? 'audience renders a slide' : 'audience tab starts on slide one'
-    check(`preview: ${viewerCheck}`, Boolean(viewerReady), viewerReady ? '' : await failureDetail())
+    check(`preview: ${viewerCheck}`, Boolean(viewerReady),
+      viewerReady ? '' : await failureDetail({ audienceSlide: initialSlide }))
     if (!viewerReady) return
 
     // Vite can fall back to its direct upstream socket. A successful slide
@@ -502,7 +523,8 @@ async function browserChecks(base, driverUrl) {
     await switchTo(presenter)
     await goto(`${base}/#/presenter/1`, 0)
     const firstNote = await waitForPresenterNote(1, notes, 30000)
-    check('preview: first presenter note matches the deck source', Boolean(firstNote), firstNote ? '' : await failureDetail(1))
+    check('preview: first presenter note matches the deck source', Boolean(firstNote),
+      firstNote ? '' : await failureDetail({ presenterSlide: 1 }))
     if (!firstNote) return
 
     const navRequests = () => sh(String.raw`
@@ -521,7 +543,7 @@ async function browserChecks(base, driverUrl) {
       await key(shortcut)
       const note = await waitForPresenterNote(slide, notes)
       check(`preview: ${direction} navigation shows the source note for slide ${slide}`,
-        Boolean(note), note ? '' : await failureDetail(slide))
+        Boolean(note), note ? '' : await failureDetail({ presenterSlide: slide }))
       if (!note) return
 
       const sync = await waitFor(async () => {
@@ -534,9 +556,9 @@ async function browserChecks(base, driverUrl) {
         JSON.stringify(requests))
 
       await switchTo(viewer)
-      const audienceMoved = await waitFor(() => currentSlide(slide), 10000)
+      const audienceMoved = await waitForAudienceSlide(slide, 10000)
       check(`preview: audience follows the presenter to slide ${slide}`,
-        Boolean(audienceMoved), audienceMoved ? '' : await failureDetail())
+        Boolean(audienceMoved), audienceMoved ? '' : await failureDetail({ audienceSlide: slide }))
       await switchTo(presenter)
     }
   }

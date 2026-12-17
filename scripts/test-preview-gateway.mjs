@@ -10,10 +10,10 @@ const upstream = new URL(process.argv[2])
 const acceptance = fileURLToPath(new URL('./acceptance-pages.mjs', import.meta.url))
 const run = promisify(execFile)
 
-// Preserve HTTP, including navigation POSTs. The socket fixture can reject
-// the upgrade or complete it without forwarding Vite's greeting.
+// Preserve HTTP, including navigation POSTs, unless testing a hidden slide.
 let navigationWrites = 0
-let acceptWithoutFrames = false
+let socketMode = 'refuse'
+let hideSlide = false
 const idleSockets = new Set()
 const gateway = createServer((req, res) => {
   if (req.method === 'POST' && /\/@server-(reactive|ref)\/nav(?:\?|$)/.test(req.url)) {
@@ -24,8 +24,18 @@ const gateway = createServer((req, res) => {
     lookup: (hostname, options, callback) => lookup(hostname, { ...options, hints: 0 }, callback),
     method: req.method,
     path: req.url,
-    headers: { ...req.headers, host: upstream.host },
+    headers: { ...req.headers, host: upstream.host, 'accept-encoding': 'identity' },
   }, response => {
+    if (hideSlide && response.statusCode === 200 && response.headers['content-type']?.startsWith('text/html')) {
+      let html = ''
+      response.setEncoding('utf8')
+      response.on('data', chunk => { html += chunk })
+      response.on('end', () => {
+        const hidden = html.replace('</head>', '<style>#slide-content { display: none !important }</style></head>')
+        res.writeHead(200, { 'Content-Type': response.headers['content-type'] }).end(hidden)
+      })
+      return
+    }
     res.writeHead(response.statusCode, response.headers)
     response.pipe(res)
   })
@@ -33,7 +43,7 @@ const gateway = createServer((req, res) => {
   req.pipe(forwarded)
 })
 gateway.on('upgrade', (req, socket) => {
-  if (!acceptWithoutFrames) {
+  if (socketMode === 'refuse') {
     socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n')
     return
   }
@@ -48,7 +58,11 @@ gateway.on('upgrade', (req, socket) => {
     'Sec-WebSocket-Protocol: vite-hmr',
     '', '',
   ].join('\r\n'))
-  // Keep the upgraded connection open without relaying any Vite frames.
+  if (socketMode === 'greet') {
+    const greeting = Buffer.from('{"type":"connected"}')
+    socket.write(Buffer.concat([Buffer.from([0x81, greeting.length]), greeting]))
+  }
+  // Keep the upgraded connection open until the browser leaves.
   idleSockets.add(socket)
   socket.on('end', () => socket.destroy())
   socket.on('error', () => socket.destroy())
@@ -77,7 +91,7 @@ try {
   navigationWrites = 0
 
   for (const idleUpgrade of [false, true]) {
-    acceptWithoutFrames = idleUpgrade
+    socketMode = idleUpgrade ? 'idle' : 'refuse'
     const condition = idleUpgrade ? 'an idle upgraded socket' : 'a refused upgrade'
     await assert.rejects(run(process.execPath,
       [acceptance, '--preview-url', previewUrl, '--preview-audience-only'], { timeout: 60000 }), error => {
@@ -92,6 +106,19 @@ try {
     assert.equal(navigationWrites, 0, 'the audience-only check sent navigation POSTs')
     console.log('Audience-only acceptance rejected ' + condition + ' without sending navigation POSTs.')
   }
+
+  socketMode = 'greet'
+  hideSlide = true
+  await assert.rejects(run(process.execPath,
+    [acceptance, '--preview-url', previewUrl, '--preview-audience-only'], { timeout: 60000 }), error => {
+    const output = error.stdout + '\n' + error.stderr
+    assert.equal(error.code, 1, output)
+    assert.match(output, /FAIL  preview: audience renders a slide.*audience slide 1 has no visible content/, output)
+    assert.match(output, /== summary: 0 passed, 1 failed ==/, output)
+    return true
+  }, 'the audience-only checker accepted a hidden slide with working navigation state and HMR')
+  assert.equal(navigationWrites, 0, 'the hidden-slide check sent navigation POSTs')
+  console.log('Audience-only acceptance rejected a hidden slide without sending navigation POSTs.')
 } finally {
   for (const socket of idleSockets) socket.destroy()
   await new Promise(resolve => gateway.close(resolve))
