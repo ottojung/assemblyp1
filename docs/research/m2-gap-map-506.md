@@ -2035,6 +2035,30 @@ and `C = D + (T-D0) cut_A` satisfies
 `k < G0` (scanned, not proved). `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**;
 **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
 
+**Audit (2026-12-17, O3-base6 packet).** The note above is independently
+audited in [x10-o3-base6-506-review.md](x10-o3-base6-506-review.md) §0 with
+the independent exact verifier
+[verify_506_x10_o3_base6_audit.py](verify_506_x10_o3_base6_audit.py)
+(`2970460` checks in about `8`-`17` s at the default bounds, `33029696` with
+`--extended`, written from scratch, no code shared with the packet
+verifier; the definitional `n_11` defect on bitmask circular words). Lemma
+E-FIX is re-derived and checked for every `t in [0,G)`; Theorem FIX-K is
+re-derived zone by zone and reproduced on every mask for `q <= 6`,
+`D0 <= 2`, every `rho` and every `K in (0,d)`; FIX-MONO and C-K-STEP are
+checked on every mask. The base scans reproduce exactly (`5982`/`13990`
+forms/zeros default, `20097`/`59424` extended) and stay COMPUTED, not
+proved; the three reductions stay refuted. Five repairs R-O3B6-1..5 are
+applied to the note: the `m = 25` weight sentence, the rotcls5-remainder
+parenthetical (it is the family step `k -> k+q`), the range bookkeeping of
+the closure claim (RED covers `k <= 4d+rho`, FIX-K covers `k > G-d`, the
+range in between is covered by neither for `T > 5D0`), the `G-2d = 3d+rho`
+equality, and the displayed C1 formula (the checked statement is the
+increment). The packet verifier reruns `60404` / `119953` checks, `OK`;
+`7` of `7` built-in mutations are caught, while reduced scan ranges and the
+sampled e-invariance loop are not. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (Lemma E-FIX re-derived: at `(G+q,k+q)` the indicator is `[t >= K]`, `f_{k+q} = f_k` and `Delta` is `q`-periodic; the closed form is checked against the direct `z_t - P_t` for every `t in [0,G)`, not only at `t < q`); item 2 **PASS with repair** R-O3B6-4 (Theorem FIX-K re-derived zone by zone: `R2` unchanged, `R1`/`R3`/`R5` shift by a full period with every argument above `K`, `R4` gains one full period, and the added period gives `-2#{a : p_a = 1, p_{a-K} = 0}`; the equality case is re-derived in both directions; the proof's `G-2d = 3d+rho` is an equality only at `G0`, the general bound is `G-2d >= 3d+rho > K`; the identity is reproduced on every mask for `q <= 6`, `D0 <= 2`, every `rho`, every `K in (0,d)`, `690` forms); item 3 **PASS** (FIX-MONO and C-K-STEP follow from FIX-K and the audited `C = D + (T-D0) cut_A`; the equality case `minperiod(p) | gcd(q,K)` and the `T`-independence of `C - T(cut_A - 2N)` are checked on every mask); item 4 **PASS as labelled** (the base statement is only COMPUTED, not proved; the scan reproduces exactly `5982`/`13990` and `20097`/`59424` forms/zeros with the definitional defect; the three reduction attempts are refuted, not proved; `rho = 0` is the `q | m` case covered by `ROT-CLS-ZERO`); item 5 **PASS with repairs** R-O3B6-1, R-O3B6-5 (C2 and C3 reproduce exactly, `+2` at mask `5` and mask `1` with `D(5d) = -8`, `D(5d+rho) = -6`; C1's increment is `(3,4,4)` against `(4,4,4)` and the orbit witness `2,0` reproduces, but the note's `m = 25` sentence attributes `-1/2` to `{1,3}` as well as `{1,2}` (exact: `-1/2` on `{1,2}`, `15/2` on `{1,3}`, the balancing pair is `+1/2` on `{0,3}`), and the displayed `w(D0) = 4D0 1 + w(1)` is inconsistent at `D0 = 1` (the checked statement is the increment)); item 6 **PASS with repair** R-O3B6-3 (given the base on `k < G0`, RED covers `k <= 4d+rho` and FIX-K covers `k > G-d`, but the intermediate range is not covered for `T > 5D0`; the claim that the base alone remains is narrowed); item 7 **PASS** (`ROT-CLS-(1)` for `q ∤ m` and O3 stay OPEN, no leaf upgraded, the repaired statements of R-O3RC2-1..5, R-O3RC3-1..6, R-O3R4-1..7, R-O3R5-1..6 are used as repaired, no merged theorem contradicted); item 8 **PASS with caveats** (packet verifier rerun: `60404` checks default, `119953` with `--extended`, `OK`; `7/7` built-in mutations caught, but extra mutations of the scan ranges, the `t` range of the e-invariance loop and the `G`-independence check are not caught, and the `minperiod` mutation is a direct helper test; `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
