@@ -273,7 +273,7 @@ def block_d(limit_m, cap):
 
 
 def block_e():
-    """Junction-word obstructions of the general census."""
+    """Junction-word obstructions and the pairwise/3-mer non-determination."""
     # collision J_1 = J_14 at q=5, u=00101, r=3, ell=15
     q, u, r, ell = 5, (0, 0, 1, 0, 1), 3, 15
     p = [u[i % q] for i in range(4 * q + ell + 10)]
@@ -293,6 +293,15 @@ def block_e():
     word = J2(4)
     check(any(word == tuple(p[(t + i) % q] for i in range(ell)) for t in range(q)),
           "junction word is a p-window")
+
+    # pairwise lag counts (equivalently n_11 and the letter count) do not
+    # determine the 3-mer multiset: W1 = 00011011, W2 = 00100111 at N = 8.
+    W1, W2, N = 0b11011000, 0b11100100, 8
+    check(W1.bit_count() == W2.bit_count(), "pairwise example: equal letter count")
+    check(all(n11(W1, s, N) == n11(W2, s, N) for s in range(N)),
+          "pairwise example: equal n_11 at every lag")
+    check(window_counts(W1, 3, N) != window_counts(W2, 3, N),
+          "pairwise example: different 3-mer multisets")
 
 
 def block_f():
@@ -362,7 +371,8 @@ def block_g(limit_m, cap):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--max-m", type=int, default=56, help="rotation scan bound (default 56; 72 is about 30 s)")
+    ap.add_argument("--max-m", type=int, default=56, help="rotation scan bound (default 56; 72 takes about a minute)")
+    ap.add_argument("--spectrum-m", type=int, default=48, help="spectrum checks are done for m <= this (default 48)")
     ap.add_argument("--quick", action="store_true", help="small bounds")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
@@ -372,7 +382,7 @@ def main():
         limit = 30
     block_a(26 if not args.quick else 18)
     block_b(40 if not args.quick else 26)
-    block_c(limit, 48 if not args.quick else 30, args.verbose)
+    block_c(limit, args.spectrum_m if not args.quick else 30, args.verbose)
     block_d(18 if not args.quick else 14, 2000)
     block_e()
     block_f()
