@@ -104,7 +104,12 @@ class RollingReleaseTests(unittest.TestCase):
         self.inputs = [self.root / name for name in ("main.pdf", *ASSETS[1:])]
         self.inputs[0].write_bytes(b"%PDF-fixture\n")
         self.inputs[1].write_bytes(b"source fixture\n")
-        self.inputs[2].write_bytes(b'{"record":"fixture"}\n')
+        self.inputs[2].write_text(json.dumps({
+            "commit": NEW,
+            "edition": "Development revision",
+            "sha256": hashlib.sha256(self.inputs[0].read_bytes()).hexdigest(),
+            "source_zip_sha256": hashlib.sha256(self.inputs[1].read_bytes()).hexdigest(),
+        }))
 
     def publish(self):
         return subprocess.run(
@@ -115,6 +120,32 @@ class RollingReleaseTests(unittest.TestCase):
                  "TEST_RELEASE_STATE": str(self.state)},
             capture_output=True, text=True, check=False,
         )
+
+    def test_rejects_build_record_mismatches_before_publishing(self):
+        original_record = self.inputs[2].read_text()
+        original_state = self.state.read_text()
+        mismatches = {
+            "commit": OLD,
+            "edition": "paper-v1.2.3",
+            "sha256": "0" * 64,
+            "source_zip_sha256": "0" * 64,
+        }
+        for field, value in mismatches.items():
+            with self.subTest(field=field):
+                self.inputs[2].write_text(json.dumps({**json.loads(original_record), field: value}))
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(field, result.stderr)
+                self.assertEqual(self.state.read_text(), original_state)
+
+    def test_rejects_multiple_build_records_before_publishing(self):
+        original_state = self.state.read_text()
+        record = self.inputs[2].read_text()
+        self.inputs[2].write_text(record + "\n" + record)
+        result = self.publish()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("expected one white-paper build record", result.stderr)
+        self.assertEqual(self.state.read_text(), original_state)
 
     def test_moves_tag_only_after_github_reports_all_expected_digests(self):
         state = json.loads(self.state.read_text())
