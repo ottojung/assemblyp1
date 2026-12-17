@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q17-review-506.md](lean-506-guard-q17-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q18-506.md](lean-506-guard-q18-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the xiSum half of the (BND) table build - the indicator prefix xiInd (15 steps), the accumulator correction block xiAcc (19 steps, with the correction identity corr_L), the read body xiBody at 41 steps re-establishing the XiInv invariant, and the loop xiLoop at 42 i + 1 steps leaving bX = 3481 n L + L xiSum (XiInv.acc_eq_bX) - so that per coordinate the boundary-score word is computed from the flat read region in O(n) words, but the lagCount scan, the driver and table writes, BTabMem, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+NOTE: [lean-506-guard-q19-506.md](lean-506-guard-q19-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the lagCount word of the (BND) table build for one coordinate - the pair-indicator block lagInd (15 steps), the counter block lagInc (11 steps, with q = (p+t) mod L recomputed by one addition and one mod), the 27-step body re-establishing the LagInv invariant, and the loop lagLoop at 28 j + 1 steps leaving lagCount in the counter (lagScan_runs, lagPref_eq_lagCount) - so that with q18 both table words are computed per coordinate from the flat input in O(nL) under the gate, but the driver over the 16(L-1) coordinates and the table writes, BTabMem, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
