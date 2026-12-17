@@ -2726,6 +2726,24 @@ conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** F-A1-F-A5 (applied on this review branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-17, O4 full-count-law packet; unaudited).**
+The note [x10-o4-law-506.md](x10-o4-law-506.md) (exact verifier
+[verify_506_x10_o4_law.py](verify_506_x10_o4_law.py)) works with the full
+exact count law, the zero atom split by orientation. Proved: the exact
+two-component decomposition at `L = m e` (Lemma L1), the pooled law is
+`(1/2)(u_d (x) gA^{e-3} + v_d (x) gT^{e-3})` with `u, v` the start-averaged
+marker laws and `gA, gT` the all-`A`/all-`T` chain laws, checked exactly
+against the full window DP. Verified finite: the all-`e` diagonal table at
+`L <= 32`, the exact anchor `L*KL = 974.886250494` at `L = 2048, e = 1`
+(rigorous interval, width `8.2*10^-67`), and `L*KL = 95.062268` at
+`L = 256, e = 64`. Computed float (validated exactly at `L <= 256`): the
+diagonal at `e = L/4` to `L = 8192`, where `L*KL` is still rising
+(`565`), so the diagonal family does not refute (Info-Upper) and does not
+prove it either. The documented obstruction is the missing uniform
+second-order local limit expansion at bulk mean `lambda = L/3600 >= 5.5`.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
