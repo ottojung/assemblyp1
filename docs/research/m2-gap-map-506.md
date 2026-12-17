@@ -3155,6 +3155,24 @@ isolated as the exactly-defined nonempty `RES'' = RES' \ RED \
 is exhibited. The universal vote bound on `RES'` stays **OPEN**; O5 stays
 **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1--R-A6 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res2-506-review.md](x10-o5-res2-506-review.md), verifier
+`verify_506_x10_o5_res2_audit.py` (396 exact checks, no shared code): every
+exact value reproduces independently (`p_loc`, `S(25)`, the nine candidates'
+`R`/`S_sum`/`Phi`/`Sig0`/`P0l`/`Pupper`, the `F` thresholds and the union
+conditions); the two pre-commit bugs are absent from the committed code
+(the joint-DP scan is 15 positions wider than needed on one side but exactly
+probability-neutral, and the `F_J` end decision is correct and
+mutation-sensitive); the imports are at their audited scopes. Repairs:
+R-A1 (displays `1.042226 -> 1.042227` and `169.4... -> 169.368...`),
+R-A2 (`RES''` nonemptiness is not proved: it needs `P > 1/3` on a witness),
+R-A3 (the dichotomy is not established, not refuted), R-A4 (`S_far <
+0.5673`, `S_near > 0.1030`), R-A5 (the exact `S_sum` equality is an
+observation, not an `A/G`-run swap), R-A6 (the dominance door needs
+`R - S_sum > 0.0386`). The packet verifier's 217 checks are non-vacuous for
+the read model, `F_J` and the union arithmetic but do not pin the exact
+displayed values. No leaf is upgraded: O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
