@@ -37,6 +37,7 @@ open CleanRAMMachine CleanRAMArithmetic
 open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regVal)
 open AssemblyP1.CleanRAMRegisterFrame
 open AssemblyP1.Noisy5BLGuardRAM2 (AgreeExcept mulP mulPle addP constP lePw_of_pow
+  imm_val load_val bin_add_val bin_mul_val bin_sub_val bin_lt_val
   memSafe mem_execBlock_of_all regVal_execBlock_of_preserves preserves_of_all)
 open AssemblyP1.Noisy5BLGuardRAM4 (execBlock_succ regVal_carry mov_val bin_div_val)
 open AssemblyP1.Noisy5BLGuardRAM5
@@ -46,6 +47,9 @@ open AssemblyP1.Noisy5BLGuardPsi
 open AssemblyP1.Noisy5BLGuardExact
 open AssemblyP1.Noisy5BLGuardCost
 open scoped BigOperators
+
+attribute [local simp] rN rL rU rOK rOne rT2 rG rHalf rRem rPtr rBase rCount rCard rC2
+  rC4 rA rB rX rY rD rT rDen rLHS rRHS rS0 rS1 rS2 rS3 rQ0 rQ1 rQ2 rQ3
 
 /-! ## 1. Determinism of the operational derivation -/
 
@@ -718,5 +722,137 @@ theorem qLoop_runs {n L u base : ℕ} (s : State (width n L)) (r : Fin n → DNA
         ring
   have hj : j ≤ GQ u := inv.hj
   exact aux (GQ u - j) s j count (by omega) inv
+
+/-! ## 7. The final median comparison -/
+
+/-- `G_Q/2 + 1 = 3u + 13`. -/
+theorem half_eq (u : ℕ) : GQ u / 2 + 1 = 3 * u + 13 := by
+  unfold GQ
+  omega
+
+/-- The final block: `OK = 1 - (count < half) = (half <= count)`. -/
+theorem qFin_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
+    (count : ℕ) (hCount : regVal s rCount = count) (hOne : regVal s rOne = 1)
+    (hHalf : regVal s rHalf = 3 * u + 13) :
+    ∃ t, Runs (block qFin) s t 5 ∧
+      regVal t rOK = (if 3 * u + 13 ≤ count then 1 else 0) := by
+  let a0 := (Instr.bin .lt rT2 rCount rHalf).exec s
+  let a1 := (Instr.bin .sub rOK rOne rT2).exec a0
+  have hbody : Runs (block qFin) s a1 5 := by
+    have h := block_runs qFin s
+    have he : execBlock qFin s = a1 := rfl
+    rw [he] at h
+    rwa [qFin_length] at h
+  have p0 : regVal a0 rT2 = (if count < 3 * u + 13 then 1 else 0) :=
+    bin_lt_val s rT2 rCount rHalf count (3 * u + 13) hCount hHalf hf.hw1
+  have p0one : regVal a0 rOne = 1 := by simpa [a0, Instr.exec, at_put_other] using hOne
+  have p1 : regVal a1 rOK = 1 - (if count < 3 * u + 13 then 1 else 0) :=
+    bin_sub_val a0 rOK rOne rT2 1 _ p0one p0
+  refine ⟨a1, hbody, ?_⟩
+  rw [p1]
+  by_cases h : count < 3 * u + 13
+  · rw [ite_eq_left h, ite_eq_right (by omega)]
+  · rw [ite_eq_right h, ite_eq_left (by omega), Nat.sub_zero]
+
+/-! ## 8. The assembled `(Q)` stage -/
+
+/-- The assembled `(Q)` program: the prelude, the group loop and the median
+comparison (the same instruction sequence as `qCode` of
+`AssemblyP1/Noisy5BLGuardRAM5`, with the prelude kept as the nested
+`qPreCode` whose `Runs` derivation is proved). -/
+def qCode6 : Code := .seq qPreCode (.seq qLoop (block qFin))
+
+set_option maxHeartbeats 800000 in
+/-- The `(Q)` stage: the prelude, the `G_Q`-group loop and the median
+comparison, with exact cost `636u + 2703` (at most `3339 * (n*L)` under the
+gate) and output bit `qConjOK`. -/
+theorem qCode_runs {n L u base : ℕ} (s : State (width n L)) (r : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hU : regVal s rU = u)
+    (hBase : regVal s rBase = base) (hbase : base + 9 * GQ u < 2 ^ width n L)
+    (htab : QTabMem s base n L u r) :
+    ∃ t K, Runs qCode6 s t K ∧
+      regVal t rOK = (if qConjOK hn u r then 1 else 0) ∧
+      K = 636 * u + 2703 ∧ K ≤ 3339 * (n * L) := by
+  have hf : QFits n L u := qFits_of_gate hgate hL hu
+  obtain ⟨hW, _, hnP, hLP, hNLP, huP, h35⟩ := gate_facts hgate hL hu
+  -- the threshold numerator fits
+  have hT4 : qT L u ≤ Pw n L ^ 4 := by
+    have hg : 10 ^ 7 * L * (u + ceilLog2 L + 3) ≤ n := (gate_eq_true_iff L u n).mp hgate
+    have hLu : L * (u + 2) ≤ n := by
+      calc L * (u + 2) ≤ L * (u + ceilLog2 L + 3) := Nat.mul_le_mul_left L (by omega)
+        _ ≤ 10 ^ 7 * (L * (u + ceilLog2 L + 3)) :=
+            Nat.le_mul_of_pos_left (L * (u + ceilLog2 L + 3)) (by norm_num : 0 < 10 ^ 7)
+        _ = 10 ^ 7 * L * (u + ceilLog2 L + 3) := by ring
+        _ ≤ n := hg
+    have hLLu : L * (L * (u + 2)) ≤ Pw n L := by
+      calc L * (L * (u + 2)) ≤ L * n := Nat.mul_le_mul_left L hLu
+        _ = n * L := by ring
+        _ ≤ Pw n L := hNLP
+    unfold qT
+    calc 49 * L ^ 2 * (u + 2) = 49 * (L * (L * (u + 2))) := by ring
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul (hf.const_le 49 (by norm_num)) hLLu
+      _ = Pw n L ^ 2 := by ring
+      _ ≤ Pw n L ^ 4 := Nat.pow_le_pow_right hf.hPpos (by norm_num)
+  obtain ⟨t1, hpre, inv⟩ := qPre_runs s hf hN hLr hU hBase
+  have hms : memSafeCode qPreCode := by
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> exact memSafeCode_block (by decide)
+  have hmem1 : t1.mem = s.mem := Runs.mem_eq hpre hms
+  have htab1 : QTabMem t1 base n L u r := fun i => by rw [hmem1]; exact htab i
+  -- the loop invariant at zero groups
+  have hinv : QLoopInv t1 n L u base r hn 0 0 := by
+    refine ⟨inv.hN, inv.hLr, inv.hOne, inv.hT, inv.hHalf, ?_, ?_, inv.hCount, ?_, ?_,
+      htab1, ?_⟩
+    · rw [inv.hPtr]
+      rfl
+    · rw [inv.hRem]
+      rfl
+    · exact Nat.zero_le _
+    · have hempty : (Finset.univ.filter (fun i : Fin (GQ u) =>
+          i.val < 0 ∧ groupOK hn u r i = true)) = ∅ := by
+        apply Finset.filter_eq_empty_iff.mpr
+        intro i _ h
+        omega
+      rw [hempty]
+      simp
+    · exact Nat.zero_le _
+  obtain ⟨t2, K2, hloop, hK2, hcount2, hrem2, hptr2, hone2, hhalf2, hN2, hL2, hT2⟩ :=
+    qLoop_runs t1 r hf hn hbase hT4 0 0 hinv
+  have hcountB2 : (Finset.univ.filter (fun i : Fin (GQ u) => groupOK hn u r i = true)).card ≤
+      Pw n L ^ 2 :=
+    (Finset.card_le_univ _).trans_eq (Fintype.card_fin (GQ u)) |>.trans (GQ_le_pw2 hf)
+  obtain ⟨t3, hfin, hOK⟩ := qFin_runs t2 hf _ hcount2 hone2 hhalf2
+  refine ⟨t3, 1 + 45 + (1 + K2 + 5), Runs.seq hpre (Runs.seq hloop hfin), ?_, ?_, ?_⟩
+  · rw [hOK]
+    have hhalf : 3 * u + 13 = GQ u / 2 + 1 := (half_eq u).symm
+    rw [hhalf]
+    unfold qConjOK
+    by_cases h : (GQ u / 2 + 1 ≤
+        (Finset.univ.filter (fun j : Fin (GQ u) => groupOK hn u r j = true)).card)
+    · rw [decide_eq_true_eq.mpr h, ite_eq_left h]
+      rfl
+    · rw [decide_eq_false h, ite_eq_right h]
+      rfl
+  · rw [hK2]
+    unfold GQ
+    omega
+  · rw [hK2]
+    have hu_n : u ≤ n := by
+      calc u ≤ u + ceilLog2 L + 3 := by omega
+        _ ≤ (10 ^ 7 * L) * (u + ceilLog2 L + 3) :=
+            Nat.le_mul_of_pos_left _ (Nat.mul_pos (by norm_num) (by omega))
+        _ = 10 ^ 7 * L * (u + ceilLog2 L + 3) := rfl
+        _ ≤ n := (gate_eq_true_iff L u n).mp hgate
+    have hu_nL : u ≤ n * L := by
+      calc u = u * 1 := by ring
+        _ ≤ u * L := Nat.mul_le_mul_left u (by omega)
+        _ ≤ n * L := Nat.mul_le_mul_right L hu_n
+    have hnL1 : 1 ≤ n * L := Nat.succ_le_of_lt (Nat.mul_pos hn (by omega))
+    calc 1 + 45 + (1 + (106 * (GQ u - 0) + 1) + 5)
+        = 636 * u + 2703 := by unfold GQ; omega
+      _ ≤ 636 * (n * L) + 2703 := Nat.add_le_add_right (Nat.mul_le_mul_left 636 hu_nL) _
+      _ ≤ 636 * (n * L) + 2703 * (n * L) :=
+          Nat.add_le_add_left (Nat.mul_le_mul_left 2703 hnL1) _
+      _ = 3339 * (n * L) := by ring
 
 end AssemblyP1.Noisy5BLGuardRAM6
