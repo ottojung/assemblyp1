@@ -69,6 +69,10 @@ const siteEntries = {
   'index.html': '/',
   'programmers/index.html': '/programmers/',
   'biologists/index.html': '/biologists/',
+  'programmers/404.html': '/programmers/404.html',
+  'programmers/_redirects': '/programmers/_redirects',
+  'biologists/404.html': '/biologists/404.html',
+  'biologists/_redirects': '/biologists/_redirects',
 }
 const deckAssetPath = /^(programmers|biologists)\/assets\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/
 const expectedSiteChecksums = readSiteChecksums()
@@ -890,7 +894,7 @@ function parseSiteChecksums(manifest) {
     if (asset && (ext === '.js' || ext === '.css')) bundleTypes.add(`${asset[1]}/${ext}`)
   }
   if (!Object.keys(siteEntries).every((file) => checksums.has(file)) || bundleTypes.size !== 4) {
-    throw new Error('expected SHA-256 checksums for all three HTML pages and JavaScript and CSS for both decks')
+    throw new Error('expected SHA-256 checksums for all entry pages, deck fallbacks and redirects, and JavaScript and CSS for both decks')
   }
   return checksums
 }
@@ -922,7 +926,7 @@ async function checkPublishedSite(base, query) {
   }
   await Promise.all(Array.from({ length: Math.min(parallelDownloads, files.length) }, checkNextFiles))
   if (next < files.length) errors.push(`timed out before checking ${files.length - next} files`)
-  check(`public HTML and deck assets match the Pages artifact (${files.length} files)`, errors.length === 0,
+  check(`public HTML, redirects and deck assets match the Pages artifact (${files.length} files)`, errors.length === 0,
     errors.length ? `${errors.length} errors\n  ${errors.sort().slice(0, 8).join('\n  ')}` : '')
 }
 
