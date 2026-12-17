@@ -275,7 +275,7 @@ For extensions at candidate offsets `x<L`, the single-placement
 statistic measures the extension at offset `x` from a true marker.
 For `x>=L`, the rotated representative instead measures the
 letter at offset `x-m` from a true marker. The latter offset is
-not interchangeable with `x` on a truth of length `h).
+not interchangeable with `x` on a truth of length `h`.
 Together these measured offsets are exactly the interval
 `[-a,L)` of length `m`. Move the arc start from the marker to
 `-a` relative to it. The new marker has offsets
