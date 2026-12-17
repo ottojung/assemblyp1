@@ -93,6 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          bash scripts/verify-whitepaper-build.sh downloaded-paper 'Development revision'
           cp downloaded-paper/main.pdf slides/dist/assemblyp1-white-paper.pdf
           cp downloaded-paper/assemblyp1-arxiv-source.zip \
             downloaded-paper/assemblyp1-white-paper.json slides/dist/
