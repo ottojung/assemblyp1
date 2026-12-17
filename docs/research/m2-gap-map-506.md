@@ -4491,6 +4491,36 @@ Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Independent audit (2026-12-17, `o7jointaudit` packet).** [x10-o7-joint-506-review.md](x10-o7-joint-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_joint_audit.py](verify_506_x10_o7_joint_audit.py), 18557 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS** (the `3^L` support and the injective ternary parametrisation are re-derived by hand and checked for every `t` at `L = 2..7`); item 2 **PASS** (every constant and the `L` threshold of Theorem J2(b) and Corollary J3 are rechecked; the collision bound is checked exactly at `L = 13..60` for both truths); item 3 **PASS with repairs** (all finite values are reproduced with my own exact code, including rigorous `H^2` lower brackets at `L = 4..8` and the exact box sups; R-J1: the packet's `H^2` bracket had the wrong direction - `sqrt_lower` gives an upper bracket of `H^2` - and block [E] covered only `L = 4..6`; the verifier is repaired, 10939 checks); item 4 **PASS with repairs** (Lemma J5 is correct; R-J3: the wrong form also occurs at lemmaw-llt-506.md lines 89 and 324, in its review line 85 and in lemmaw-saddle-506.md line 377, not only at Lemma 4.1 line 310; the LLT note is repaired on this branch and LLT-2's criterion is unaffected); item 5 **PASS with repairs** (R-J2: "not close to any product law" is narrowed to the product of the marginals; `(H-cov)` in general is correctly reported as not reached; the FKG/negative-association and Hellinger/TV failed approaches are correctly stated); item 6 **PASS** (O7 stays OPEN, E27 keeps its label, `(6.1*)` is undecided, no claim removed by the saddle audit is reintroduced); item 7 **PASS with repairs** (the repaired verifier reruns `OK (10939 exact checks)`, block counts recorded, 11 of 12 mutations killed, the survivor a slack-bound mutation; block [G] alone is 9806 of the checks)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Lower-orthant bounds at the two-run pair: exact boxes for `L = 4..80`,
+marginal certificate obstructed at `L >= 600000` (2026-12-17, `o7anti`
+packet; unaudited).** The note [x10-o7-anti-506.md](x10-o7-anti-506.md)
+(exact verifier [verify_506_x10_o7_anti.py](verify_506_x10_o7_anti.py),
+3422 exact checks) answers question 1 of the follow-up to the joint note.
+Proved there: the exact profile structure at `A^L`
+(`p_S = (6, L)/(L+6)` and `p_g = (13, 2L-2, 1)/(2L+12)` by start distance,
+hence `p_g(A^L) - p_S(A^L) = 1/(2L+12)` and the exact margin
+`Delta(A^L) = (1/(2L+12))(1 - (3136/3249)(1121/1120)^L)` for `L <= 24`);
+the band reduction (every orthant whose thresholds spread more than
+`2 eta_L` equals its clipped form at `max_w ell_w - 2 eta_L`); and the
+obstruction at the top: for `L >= 600000`, `C0 >= 1` and
+`n <= 5121 C0 L^5`, the single-coordinate Bernstein exponent is at most
+`163872 C0 L^6 e^{-L/5500} < 21/10 < ln 8` (from the audited M3), so the
+mean-shift certificate cannot produce a `(7/8,1/8)` witness there.
+Verified finite, exact: explicit `(7/8,1/8)` boxes at the pair for
+`L = 4..80` (single-coordinate thresholds at the exact midpoint;
+`n_box(L) <= 4 B_L^4(B_L+3) <= n_L`, with `n_box(4) = 3025` and
+`n_box(10) = 20659`), so `(6.1)` holds for the pair on that range; and the
+exact `n = 1` box table at `L = 4` (box sup `931/12500`, attained by one
+coordinate, product sup `3635989777/33750000000`, projection-plus-union
+bound `11137741/3600000`, i.e. `11137741/268128 = 41.53...` times the true
+value; corrected by the audit R-A4). What remains
+is the band statement of the note, **open**: `sup {Gap(ell) : spread <=
+2 eta_L} >= 1/2` or `< 1/2` outside the certified range. `(H-cov)` and
+`(6.1)` in general are not reached by this packet. Lemma W and O7 stay
+**OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-17, `o7antiaudit` packet).** [x10-o7-anti-506-review.md](x10-o7-anti-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti_audit.py](verify_506_x10_o7_anti_audit.py), 688 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the closed form is re-derived and reproduces for L = 2..24, every constant and the K_L = 0 range are correct; R-A1: the hypothetical L = 40 value is -0.00030, not -0.00033); item 2 **PASS with repairs** (the exact best-coordinate Delta, the Bernstein certificate and n_box <= 4 B^4 (B+3) reproduce for every L = 4..80, with n_box(4) = 3025 and n_box(10) = 20659; the box sides tau >= 0 and p_g + tau >= eta_L are checked exactly; R-A2: the displayed w_L = C A^(L-2) C is not a maximiser at L = 25 and fails the upper side at L = 18..24, and LLT-1(ii) is cited outside its audited scope L >= L_D(C0)); item 3 **PASS** (the band proof is correct, an exhaustive L = 4 check confirms the reduction, and the band-restricted box supremum equals the full one); item 4 **PASS with repairs** (the constants, the threshold 600000 and the M3 scope are correct; R-A3: the chain `< 21/10 < ln 8` is false since ln 8 < 21/10, and the true bound is < 2 < ln 8); item 5 **PASS with repairs** (the box supremum 931/12500, the single-coordinate supremum 931/12500 and the product supremum 3635989777/33750000000 reproduce; R-A4: the projection-plus-union supremum is 11137741/3600000, ratio 11137741/268128 = 41.53..., not 6 and 80.55...); item 6 **PASS** (O7 stays OPEN, E27 keeps its label, no leaf upgraded, (6.1*) outside [4,80], (H-cov) and (6.1) in general are not claimed; the failed approaches are correctly scoped after R-A5); item 7 **PASS with repairs** (the 3422 checks rerun OK and six real mutations are killed, but R-V1--R-V4: block [G]'s mutation tests are constant-level tautologies, one check was literally vacuous, projection_sup implemented the wrong formula, and [F] checks 50 corners, not every corner; the independent audit verifier has 688 exact checks, no shared code)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
