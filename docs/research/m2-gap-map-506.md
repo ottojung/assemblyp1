@@ -1069,6 +1069,18 @@ no shrinkage; `O2` stays **OPEN**.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
 
+**Exact marked lag lemma (2026-12-17, analytical proof pending audit).**
+The [singleton-fibre proof](x10-o3-marker-tiles-506.md) derives `c=1`
+and rotation equality from the exact marker and labelled lag counts.
+Permuting the marker-to-marker segments in the read-spectrum graph
+leaves at most two segment types, one occurring once. The lag equal
+to the overlap fixes the gaps, and signed window counts then force
+spectrum equality for both spacing families. The
+[two-arc proof](x10-o3-two-arc-closure-506.md) also establishes spectrum
+equality for `c=2` without the singleton-fibre hypothesis. This is a
+new analytical subresult, not yet an independent audit, a Lean result,
+or an estimator-level closure of O3.
+
 **Statement.** The same promise-certified-branch statement on
 `R1 = {L < h < 6L/5}` for the full class; currently only `(P-complete)` on
 `W_R1` is proved (E17), with no `(P-sound)`.
