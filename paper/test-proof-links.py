@@ -437,6 +437,32 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
         self.assertEqual(archive_path.read_bytes(), rolling_archive)
 
+        # Move HEAD while the build reads the timestamp. Both commits have the
+        # same manuscript files, so matching source bytes cannot detect this.
+        self.git("restore", "paper/main.tex")
+        successor = subprocess.check_output(
+            ["git", "-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+             "commit-tree", "HEAD^{tree}", "-p", self.revision, "-m", "New revision"],
+            cwd=self.repo, text=True, env={**os.environ, "GIT_AUTHOR_DATE": "2001-01-01T00:00:00Z",
+                                          "GIT_COMMITTER_DATE": "2001-01-01T00:00:00Z"},
+        ).strip()
+        git = shutil.which("git")
+        shim = profile / "bin/git"
+        shim.write_text(
+            "#!/bin/sh\n"
+            'if [ "$1" = show ] && [ "$2" = -s ] && [ "$3" = --format=%ct ]; then\n'
+            f'  "{git}" update-ref HEAD "{successor}"\n'
+            "fi\n"
+            f'exec "{git}" "$@"\n'
+        )
+        shim.chmod(0o755)
+        with patch.dict(os.environ, {"PATH": str(shim.parent) + os.pathsep + os.environ["PATH"]}):
+            racing = build("", publication=True)
+        self.assertEqual(racing.returncode, 0, racing.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD").strip(), successor)
+        self.assertEqual(pdf.read_text(), tagged_build)
+        self.assertEqual(archive_path.read_bytes(), rolling_archive)
+
     def test_changed_sources_do_not_replace_existing_outputs(self):
         self.archive.write_bytes(b"existing zip")
         links = self.paper / "lean-proof-links.tex"

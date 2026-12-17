@@ -92,8 +92,11 @@ def main() -> None:
     mode.add_argument("--links-only", action="store_true",
                       help="verify committed manuscript inputs and write only the frozen TeX links")
     mode.add_argument("--stage", type=Path, help="write and extract the verified source ZIP in a build directory")
+    parser.add_argument("--revision", help="package this exact Git commit (default: HEAD)")
     options = parser.parse_args()
-    revision = git("rev-parse", "HEAD").decode().strip()
+    revision = options.revision or git("rev-parse", "HEAD").decode().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        parser.error("--revision must be a full Git commit SHA")
     target = options.output.resolve()
     try:
         inputs = read_manuscript(revision)
