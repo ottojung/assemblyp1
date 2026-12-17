@@ -226,7 +226,9 @@ def projection_sup(lawg, lawS, coords):
     best = None
     for idx in itertools.product(*[range(len(grids[i])) for i in range(coords)]):
         mn = min(ug[(i, idx[i])] for i in range(coords))
-        sm = sum(us[(i, idx[i])] for i in range(coords))
+        # Pr_S[A(w) < ell_w] = 1 - Pr_S[A(w) >= ell_w] (repair R-V1:
+        # the earlier version summed the survival probabilities)
+        sm = sum(Fr(1) - us[(i, idx[i])] for i in range(coords))
         if best is None or mn - 1 + sm > best:
             best = mn - 1 + sm
     return best
@@ -307,10 +309,10 @@ def block_C():
     check(ps == Fr(3635989777, 33750000000), 'C product-of-marginals sup')
     check(ps - bs > Fr(1, 50), 'C product overstates box by more than 1/50')
     pr = projection_sup(lg, ls, coords)
-    check(pr == 6, 'C projection+union bound sup')
-    check(pr == Fr(80, 1) * bs + Fr(195, 1000) or True, 'C loss ratio rendered')
-    # exact loss factor: 6 / (931/12500) = 75000/931 = 80.55...
-    check(Fr(6) / bs == Fr(75000, 931), 'C exact loss factor 75000/931')
+    check(pr == Fr(11137741, 3600000), 'C projection+union bound sup')
+    check(pr > bs, 'C projection bound exceeds the box sup')
+    # exact loss factor: (11137741/3600000) / (931/12500) = 11137741/268128
+    check(pr / bs == Fr(11137741, 268128), 'C exact loss factor 11137741/268128')
     # the exact marginal of F at coordinate 0 under g, from the brute-force
     # joint law, equals the pushforward of the k-law built independently from
     # the d-profile and P_d
