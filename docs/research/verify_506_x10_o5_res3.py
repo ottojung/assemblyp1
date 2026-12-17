@@ -602,6 +602,70 @@ check(abs(2 * P0Y - PY - Fr(1, 10) - Fr(59832, 10 ** 6)) < Fr(1, 2 * 10 ** 6),
 print("   Y7095: P = %.15f  P0 = %.15f  min margin %+.6f  max margin %+.6f"
       % (float(PY), float(P0Y), float(minY[1]), float(maxY[1])))
 
+# ------------------------- [C2] S_sum and Phi of Y7095 (not in RED)
+print("== [C2] S_sum and Phi of Y7095 by the exact 31-window DP")
+
+
+def hit_num(st, sigma, p):
+    """Numerator of f(sigma) = P[hit at origin sigma] over 60^31, mod p."""
+    L, w, n = st["L"], st["w"], st["n"]
+    Z, trans, outs = st["Z"], st["trans"], st["outs"]
+    gp = []
+    for ci in range(4):
+        tgt = np.array([trans[s][ci] for s in range(n)])
+        od = np.argsort(tgt, kind="stable")
+        ts = tgt[od]
+        stt = np.flatnonzero(np.r_[True, ts[1:] != ts[:-1]])
+        gp.append((od, stt, ts))
+    dp = np.zeros((n, 2), dtype=np.int64)
+    dp[0, 0] = 1
+    for t in range(sigma - w + 1, sigma + w):
+        v = t % L
+        zt = Z[v]
+        jhit = sigma - (t - w + 1)
+        ndp = np.zeros((n, 2), dtype=np.int64)
+        for ci in range(4):
+            wt = 57 if ALPH[ci] == zt else 1
+            od, stt, tgts = gp[ci]
+            X = dp[od] * wt
+            if 0 <= jhit < w:
+                hitrows = np.array([jhit in outs[tg] for tg in tgts])
+                if hitrows.any():
+                    X[hitrows, 1] += X[hitrows, 0]
+                    X[hitrows, 0] = 0
+            Y = np.zeros((n, 2), dtype=np.int64)
+            Y[tgts[stt]] = np.add.reduceat(X, stt, axis=0)
+            ndp += Y
+        dp = np.mod(ndp, p)
+    return int(dp[:, 1].sum()) % p
+
+
+SS_PRIMES, _ = primes_for(L_Y)
+SS_PRIMES = SS_PRIMES[:10]
+SS_BOUND = (L_Y - 1) * 60 ** 31
+SS_PMOD = 1
+for q in SS_PRIMES:
+    SS_PMOD *= q
+check(SS_PMOD > SS_BOUND, "[C2] ten-prime product exceeds 399 * 60^31")
+res_f = {q: [hit_num(stY, s, q) for s in range(L_Y)] for q in SS_PRIMES}
+f0num, _ = crt([res_f[q][0] for q in SS_PRIMES], SS_PRIMES, SS_BOUND)
+check(Fr(f0num, 60 ** 31) == P_LOC,
+      "[C2] f(0) = p_loc exactly (the 31-window DP reproduces the constant)")
+ss_nums = []
+for s in range(1, L_Y):
+    x2, M2 = crt([res_f[q][s] for q in SS_PRIMES], SS_PRIMES, SS_BOUND)
+    check(M2 > SS_BOUND and 0 <= x2 <= SS_BOUND,
+          "[C2] origin %d: CRT unique and in range" % s)
+    ss_nums.append(x2)
+S_SUM_Y = Fr(sum(ss_nums), 60 ** 31)
+PHI_Y = P_LOC - S_SUM_Y - Fr(1, 10)
+check(PHI_Y <= 0, "[C2] Y7095: Phi <= 0, so it is not in RED")
+check(abs(S_SUM_Y - Fr(1044080562, 10 ** 9)) < Fr(1, 2 * 10 ** 9),
+      "[C2] Y7095: S_sum display 1.044080562 pinned (rounding)")
+check(abs(PHI_Y - Fr(-373858892, 10 ** 9)) < Fr(1, 2 * 10 ** 9),
+      "[C2] Y7095: Phi display -0.373858892 pinned (rounding)")
+print("   Y7095: S_sum = %.9f  Phi = %.9f" % (float(S_SUM_Y), float(PHI_Y)))
+
 # ============================================= [D] the scan table (float only)
 print("== [D] the scan table (computed float, evidence only)")
 # (a, g) -> (P, P_0, min margin) at L = 400, S = A^a C G^g T^(399-a-g), 6 decimals
@@ -708,7 +772,8 @@ if os.path.exists(NOTE):
     for val in ("0.440338687", "0.343066020", "+0.145793", "+0.145643",
                 "+0.117662", "+0.070119", "0.219197", "0.185195", "0.199429",
                 "0.162959", "0.343283019986378", "0.251557332901542",
-                "+0.136998", "+0.243283", "+0.059832", "0.0690", "0.3142",
+                "+0.136998", "+0.243283", "+0.059832", "1.044080562", "-0.373859",
+                "0.0690", "0.3142",
                 "+0.0299", "0.2730", "-0.0011", "0.0294"):
         check(val in _t, "[F] note displays %s" % val)
     for name in WITNESS:
