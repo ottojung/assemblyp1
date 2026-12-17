@@ -34,7 +34,11 @@ namespace AssemblyP1.Noisy5BLGuardRAM7
 open CleanRAMMachine CleanRAMArithmetic
 open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regVal)
 open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_sub_val
-  bin_lt_val bin_eq_val)
+  bin_lt_val bin_eq_val AgreeExcept)
+open AssemblyP1.Noisy5BLGuardRAM5 (regVal_carry')
+open AssemblyP1.Noisy5BLGuardRAM6 (agree_trans)
+open AssemblyP1.CleanRAMRegisterFrame
+open AssemblyP1.Noisy5BLGuardRAM (regVal_of_preserves)
 open AssemblyP1.ResearchQuestions
 open AssemblyP1.CleanScoreWidth
 open AssemblyP1.Noisy5BLGuardExact
@@ -209,6 +213,16 @@ def bndAbs : List Instr :=
 
 theorem bndAbs_length : bndAbs.length = 7 := rfl
 
+theorem bndAbs_preserves {r : Reg} (h : r ∉ [rTmp, rY, rTmp2, rA, rB, rD]) :
+    preserves r (block bndAbs) := by
+  apply preserves_block
+  intro i hi
+  simp only [bndAbs, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or] at h
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [preservesInstr] <;>
+    first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5 | exact h6
+
 theorem bndAbs_runs {w : ℕ} (s : State w) (xp lag n c : ℕ)
     (hX : regVal s rX = xp) (hLag : regVal s rLag = lag) (hN : regVal s rN = n)
     (hC : regVal s rC = c)
@@ -216,7 +230,8 @@ theorem bndAbs_runs {w : ℕ} (s : State w) (xp lag n c : ℕ)
     (h2 : 3136 * n * lag < 2 ^ w) (h3 : 3136 * n * lag + c < 2 ^ w)
     (h4 : xp < 2 ^ w) :
     ∃ t, Runs (block bndAbs) s t 15 ∧
-      regVal t rD = Nat.dist xp (3136 * n * lag + c) := by
+      regVal t rD = Nat.dist xp (3136 * n * lag + c) ∧
+      AgreeExcept s t [rTmp, rY, rTmp2, rA, rB, rD] := by
   let a0 := (Instr.imm rTmp 3136).exec s
   let a1 := (Instr.bin .mul rY rTmp rN).exec a0
   let a2 := (Instr.bin .mul rY rY rLag).exec a1
@@ -253,7 +268,7 @@ theorem bndAbs_runs {w : ℕ} (s : State w) (xp lag n c : ℕ)
     bin_sub_val a4 rB rTmp2 rX _ xp p4T p4X
   have p5A : regVal a5 rA = xp - (3136 * n * lag + c) := by
     simpa [a5, Instr.exec, at_put_other] using p4
-  refine ⟨a6, hbody, ?_⟩
+  refine ⟨a6, hbody, ?_, fun rr hr => regVal_of_preserves hbody (bndAbs_preserves hr)⟩
   have hfit : (xp - (3136 * n * lag + c)) + ((3136 * n * lag + c) - xp) < 2 ^ w := by
     have hmax : max xp (3136 * n * lag + c) < 2 ^ w := max_lt h4 h3
     have hle : (xp - (3136 * n * lag + c)) + ((3136 * n * lag + c) - xp) ≤
@@ -284,13 +299,24 @@ theorem bndCmp_length : bndCmp.length = 7 := rfl
 
 /-- **The comparison block.**  From `d`, `n`, `bT`, `bDen` and the word fits of
 `bndFit`, the bit register becomes the indicator of `d^2 * n <= bT * bDen^2`. -/
+theorem bndCmp_preserves {r : Reg} (h : r ∉ [rA, rB, rTmp, rTmp2, rBit]) :
+    preserves r (block bndCmp) := by
+  apply preserves_block
+  intro i hi
+  simp only [bndCmp, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or] at h
+  obtain ⟨h1, h2, h3, h4, h5⟩ := h
+  rcases hi with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp only [preservesInstr] <;>
+    first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5
+
 theorem bndCmp_runs {w : ℕ} (s : State w) (d n t den : ℕ)
     (hD : regVal s rD = d) (hN : regVal s rN = n) (hT : regVal s rT = t)
     (hDen : regVal s rDen = den)
     (h1 : d * d < 2 ^ w) (h2 : d * d * n < 2 ^ w)
     (h3 : t * den < 2 ^ w) (h4 : t * den * den < 2 ^ w) (hw1 : 1 < 2 ^ w) :
     ∃ t', Runs (block bndCmp) s t' 15 ∧
-      regVal t' rBit = (if d ^ 2 * n ≤ t * den ^ 2 then 1 else 0) := by
+      regVal t' rBit = (if d ^ 2 * n ≤ t * den ^ 2 then 1 else 0) ∧
+      AgreeExcept s t' [rA, rB, rTmp, rTmp2, rBit] := by
   let a0 := (Instr.bin .mul rA rD rD).exec s
   let a1 := (Instr.bin .mul rA rA rN).exec a0
   let a2 := (Instr.bin .mul rB rT rDen).exec a1
@@ -332,7 +358,7 @@ theorem bndCmp_runs {w : ℕ} (s : State w) (d n t den : ℕ)
       · rw [ite_eq_left h2]
       · rw [ite_eq_right h2]
         omega
-  refine ⟨a6, hbody, ?_⟩
+  refine ⟨a6, hbody, ?_, fun rr hr => regVal_of_preserves hbody (bndCmp_preserves hr)⟩
   have p6 : regVal a6 rBit =
       (if d * d * n < t * den * den then 1 else 0) +
         (if d * d * n = t * den * den then 1 else 0) :=
@@ -422,6 +448,88 @@ theorem bD_eq_dist {L n : ℕ} (hL : 0 < L) (r : Fin n → DNARead L)
   exact h
 
 set_option maxHeartbeats 800000 in
+/-- Number of `(BND)` coordinates: `16 (L-1)` pairs `(s, a, b)`. -/
+def GB (L : ℕ) : ℕ := 16 * (L - 1)
+
+/-- The coordinate of a flat table index: `j = 16 s + 4 a + b`. -/
+def coordAt (L : ℕ) (j : Fin (GB L)) : Fin (L - 1) × DNA × DNA :=
+  (⟨j.val / 16, by
+      have hj := j.isLt
+      unfold GB at hj
+      exact Nat.div_lt_of_lt_mul hj⟩,
+   ⟨(j.val % 16) / 4, Nat.div_lt_of_lt_mul (Nat.mod_lt _ (by norm_num))⟩,
+   ⟨j.val % 4, Nat.mod_lt _ (by norm_num)⟩)
+
+/-- The flat index of a coordinate. -/
+def coordIdx {L : ℕ} (s : Fin (L - 1)) (a b : DNA) : ℕ := s.val * 16 + a.val * 4 + b.val
+
+theorem coordIdx_coordAt (L : ℕ) (j : Fin (GB L)) :
+    coordIdx (coordAt L j).1 (coordAt L j).2.1 (coordAt L j).2.2 = j.val := by
+  have h1 : 16 * (j.val / 16) + j.val % 16 = j.val := Nat.div_add_mod ..
+  have h2 : 4 * (j.val % 16 / 4) + (j.val % 16) % 4 = j.val % 16 := Nat.div_add_mod ..
+  have h3 : (j.val % 16) % 4 = j.val % 4 := by
+    rw [show (16 : ℕ) = 4 * 4 from rfl, Nat.mod_mul_right_mod]
+  have h1' : j.val / 16 * 16 + j.val % 16 = j.val := by rw [Nat.mul_comm]; exact h1
+  have h2' : j.val % 16 / 4 * 4 + (j.val % 16) % 4 = j.val % 16 := by
+    rw [Nat.mul_comm]; exact h2
+  unfold coordIdx coordAt
+  show j.val / 16 * 16 + j.val % 16 / 4 * 4 + j.val % 4 = j.val
+  omega
+
+theorem coordIdx_lt {L : ℕ} (s : Fin (L - 1)) (a b : DNA) : coordIdx s a b < GB L := by
+  have h1 := s.isLt
+  have h2 := a.isLt
+  have h3 := b.isLt
+  unfold coordIdx GB
+  omega
+
+theorem coordAt_coordIdx {L : ℕ} (s : Fin (L - 1)) (a b : DNA) :
+    coordAt L ⟨coordIdx s a b, coordIdx_lt s a b⟩ = (s, a, b) := by
+  have hj : coordIdx s a b = s.val * 16 + (a.val * 4 + b.val) := by
+    unfold coordIdx
+    ring
+  have hlt : a.val * 4 + b.val < 16 := by
+    have h1 := a.isLt
+    have h2 := b.isLt
+    omega
+  have ha := a.isLt
+  have hb := b.isLt
+  simp only [coordAt]
+  apply Prod.ext
+  · apply Fin.ext
+    show coordIdx s a b / 16 = s.val
+    omega
+  · apply Prod.ext
+    · apply Fin.ext
+      show coordIdx s a b % 16 / 4 = a.val
+      omega
+    · apply Fin.ext
+      show coordIdx s a b % 4 = b.val
+      omega
+
+/-- The table of the `(BND)` stage: two words per coordinate, the offset
+numerator `bX` and the lag count. -/
+def BTabMem {w : ℕ} (st : State w) (base : ℕ) {L n : ℕ} (hL : 0 < L)
+    (g : DNARead L) (r : Fin n → DNARead L) : Prop :=
+  ∀ j : Fin (GB L),
+    st.mem (encode w (base + 2 * j.val)) =
+      encode w (bX n L (xiSum hL r (coordAt L j).1 (coordAt L j).2.1 (coordAt L j).2.2)) ∧
+    st.mem (encode w (base + 2 * j.val + 1)) =
+      encode w (lagCount hL g ((coordAt L j).1.val + 1) (coordAt L j).2.2 (coordAt L j).2.1)
+
+/-- The pass bit of coordinate `j`. -/
+def coordOK {L n : ℕ} (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (j : Fin (GB L)) : Bool :=
+  bPass n L u (xiSum hL r (coordAt L j).1 (coordAt L j).2.1 (coordAt L j).2.2)
+    (lagCount hL g ((coordAt L j).1.val + 1) (coordAt L j).2.2 (coordAt L j).2.1)
+
+theorem coordOK_eq {L n : ℕ} (hL : 0 < L) (u : ℕ) (g : DNARead L)
+    (r : Fin n → DNARead L) (s : Fin (L - 1)) (a b : DNA) :
+    coordOK hL u g r ⟨coordIdx s a b, coordIdx_lt s a b⟩ =
+      bPass n L u (xiSum hL r s a b) (lagCount hL g (s.val + 1) b a) := by
+  unfold coordOK
+  rw [coordAt_coordIdx]
+
 /-- The offset word stays a two-word value. -/
 theorem bX_lt {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u)
     (r : Fin n → DNARead L) (s : Fin (L - 1)) (a b : DNA) :
@@ -484,5 +592,107 @@ theorem bY_lt {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 �
     _ ≤ Pw n L * Pw n L := Nat.mul_le_mul hconst le_rfl
     _ = Pw n L ^ 2 := by ring
     _ < 2 ^ width n L := pw_pow_lt_width (by norm_num) (by omega)
+
+/-! ## 7. The load block and the whole coordinate body -/
+
+/-- Load the two table words of the current coordinate and advance the
+pointer by two. -/
+def bndLoad : List Instr :=
+  [.load rX rPtr, .bin .add rPtr rPtr rOne, .load rLag rPtr, .bin .add rPtr rPtr rOne]
+
+theorem bndLoad_length : bndLoad.length = 4 := rfl
+
+theorem bndLoad_preserves {r : Reg} (h : r ∉ [rX, rPtr, rLag]) : preserves r (block bndLoad) := by
+  apply preserves_block
+  intro i hi
+  simp only [bndLoad, List.mem_cons, List.mem_nil_iff, or_false] at hi
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or] at h
+  obtain ⟨h1, h2, h3⟩ := h
+  rcases hi with rfl | rfl | rfl | rfl <;> simp only [preservesInstr] <;>
+    first | exact h1 | exact h2 | exact h3
+
+theorem bndLoad_runs {w : ℕ} (s : State w) (p xp lag : ℕ)
+    (hPtr : regVal s rPtr = p) (hOne : regVal s rOne = 1)
+    (hM0 : s.mem (encode w p) = encode w xp)
+    (hM1 : s.mem (encode w (p + 1)) = encode w lag)
+    (hp : p + 2 < 2 ^ w) (hxp : xp < 2 ^ w) (hlag : lag < 2 ^ w) :
+    ∃ t, Runs (block bndLoad) s t 9 ∧
+      regVal t rX = xp ∧ regVal t rLag = lag ∧ regVal t rPtr = p + 2 ∧
+      AgreeExcept s t [rX, rPtr, rLag] := by
+  let a0 := (Instr.load rX rPtr).exec s
+  let a1 := (Instr.bin .add rPtr rPtr rOne).exec a0
+  let a2 := (Instr.load rLag rPtr).exec a1
+  let a3 := (Instr.bin .add rPtr rPtr rOne).exec a2
+  have hbody : Runs (block bndLoad) s a3 9 := by
+    have h := block_runs bndLoad s
+    have he : execBlock bndLoad s = a3 := rfl
+    rw [he] at h
+    rwa [bndLoad_length] at h
+  have p0 : regVal a0 rX = xp := load_val s rX rPtr p xp hPtr hM0 hxp
+  have p0Ptr : regVal a0 rPtr = p := by simpa [a0, Instr.exec, at_put_other] using hPtr
+  have p0One : regVal a0 rOne = 1 := by simpa [a0, Instr.exec, at_put_other] using hOne
+  have p1 : regVal a1 rPtr = p + 1 := bin_add_val a0 rPtr rPtr rOne p 1 p0Ptr p0One (by omega)
+  have p2 : regVal a2 rLag = lag := load_val a1 rLag rPtr (p + 1) lag p1 hM1 hlag
+  have p2Ptr : regVal a2 rPtr = p + 1 := by simpa [a2, Instr.exec, at_put_other] using p1
+  have p2One : regVal a2 rOne = 1 := by
+    simpa [a2, a1, a0, Instr.exec, at_put_other] using hOne
+  have p3 : regVal a3 rPtr = p + 2 :=
+    bin_add_val a2 rPtr rPtr rOne (p + 1) 1 p2Ptr p2One (by omega)
+  refine ⟨a3, hbody, ?_, ?_, p3, fun rr hr => regVal_of_preserves hbody (bndLoad_preserves hr)⟩
+  · exact regVal_carry' bndLoad s (j := 0) (k := 4) (by decide) p0 (by decide)
+  · exact regVal_carry' bndLoad s (j := 2) (k := 4) (by decide) p2 (by decide)
+
+/-- The whole per-coordinate body: load, absolute numerator, comparison. -/
+def bndCoord : Code := .seq (block bndLoad) (.seq (block bndAbs) (block bndCmp))
+
+/-- **The coordinate body.**  From a state holding the two table words of one
+coordinate, `d = Nat.dist xp (3136 n lag + c)`, the threshold numerator `t`,
+the denominator `den` and the fits, the body runs in `41` steps, leaves the
+pointer advanced by two, the comparison bit in `rBit`, and preserves the
+persistent registers. -/
+theorem bndBody_runs {w : ℕ} (s : State w) (p xp lag n t den c ok L u : ℕ)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hU : regVal s rU = u)
+    (hT : regVal s rT = t) (hDen : regVal s rDen = den)
+    (hC : regVal s rC = c) (hOne : regVal s rOne = 1) (hOK : regVal s rOK = ok)
+    (hPtr : regVal s rPtr = p)
+    (hM0 : s.mem (encode w p) = encode w xp)
+    (hM1 : s.mem (encode w (p + 1)) = encode w lag)
+    (hp2 : p + 2 < 2 ^ w) (hw1 : 1 < 2 ^ w) (hxp : xp < 2 ^ w) (hlag : lag < 2 ^ w)
+    (h3136 : 3136 < 2 ^ w) (h3136n : 3136 * n < 2 ^ w)
+    (h3136nl : 3136 * n * lag < 2 ^ w) (hct : 3136 * n * lag + c < 2 ^ w)
+    (hd2 : Nat.dist xp (3136 * n * lag + c) * Nat.dist xp (3136 * n * lag + c) < 2 ^ w)
+    (hd2n : Nat.dist xp (3136 * n * lag + c) ^ 2 * n < 2 ^ w)
+    (htd : t * den < 2 ^ w) (htdd : t * den * den < 2 ^ w) :
+    ∃ t', Runs bndCoord s t' 41 ∧
+      regVal t' rPtr = p + 2 ∧
+      regVal t' rBit =
+        (if Nat.dist xp (3136 * n * lag + c) ^ 2 * n ≤ t * den ^ 2 then 1 else 0) ∧
+      regVal t' rOK = ok ∧ regVal t' rN = n ∧ regVal t' rL = L ∧ regVal t' rU = u ∧
+      regVal t' rC = c ∧ regVal t' rT = t ∧ regVal t' rDen = den ∧
+      regVal t' rOne = 1 := by
+  obtain ⟨s1, hR1, hX1, hLag1, hPtr1, hA1⟩ :=
+    bndLoad_runs s p xp lag hPtr hOne hM0 hM1 hp2 hxp hlag
+  obtain ⟨s2, hR2, hD2, hA2⟩ :=
+    bndAbs_runs s1 xp lag n c hX1 hLag1
+      (hA1 rN (by decide) |>.trans hN) (hA1 rC (by decide) |>.trans hC)
+      h3136 h3136n h3136nl hct hxp
+  obtain ⟨s3, hR3, hBit3, hA3⟩ :=
+    bndCmp_runs s2 (Nat.dist xp (3136 * n * lag + c)) n t den
+      hD2 (hA2 rN (by decide) |>.trans (hA1 rN (by decide) |>.trans hN))
+      (hA2 rT (by decide) |>.trans (hA1 rT (by decide) |>.trans hT))
+      (hA2 rDen (by decide) |>.trans (hA1 rDen (by decide) |>.trans hDen))
+      hd2 (by simpa [pow_two] using hd2n) htd htdd hw1
+  have hAgr := agree_trans hA1 (agree_trans hA2 hA3)
+  have hPtr3 : regVal s3 rPtr = p + 2 :=
+    (hA3 rPtr (by decide)).trans ((hA2 rPtr (by decide)).trans hPtr1)
+  refine ⟨s3, Runs.seq hR1 (Runs.seq hR2 hR3), hPtr3, hBit3, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact (hAgr rOK (by decide)).trans hOK
+  · exact (hAgr rN (by decide)).trans hN
+  · exact (hAgr rL (by decide)).trans hLr
+  · exact (hAgr rU (by decide)).trans hU
+  · exact (hAgr rC (by decide)).trans hC
+  · exact (hAgr rT (by decide)).trans hT
+  · exact (hAgr rDen (by decide)).trans hDen
+  · exact (hAgr rOne (by decide)).trans hOne
 
 end AssemblyP1.Noisy5BLGuardRAM7
