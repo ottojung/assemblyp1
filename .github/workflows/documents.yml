@@ -98,7 +98,7 @@ jobs:
           exit 1
 
       - name: Build white paper
-        run: bash ./paper/build.sh -norc
+        run: bash ./paper/build.sh --publication
 
       - name: Record the source revision and document checksums
         shell: bash

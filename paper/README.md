@@ -101,12 +101,15 @@ versioned edition from a checkout, fetch the edition tag and set
 `ASSEMBLYP1_PAPER_TAG` to its name when packaging or building. The Documents
 workflow sets this variable for versioned tag builds. The tag must point to
 the commit being built, and the PDF build checks that the manuscript inputs
-match that commit before running LaTeX. A tagged build uses that commit's
-committer timestamp as SOURCE_DATE_EPOCH. It typesets the manuscript in a
-fresh directory using the same inputs as the standalone ZIP. It skips
-automatically loaded latexmk configuration and leaves existing preview
-auxiliary files in place. With the same TeX environment it reproduces the
-published bytes even if an interrupted draft build left incomplete files.
+match that commit before running LaTeX.
+
+For a rolling publication build, run `sh paper/build.sh --publication`.
+The Documents workflow uses this mode for both rolling and tagged builds.
+Publication builds use the commit's committer timestamp as
+`SOURCE_DATE_EPOCH` and typeset the standalone ZIP's inputs in a fresh
+directory. They skip automatically loaded latexmk configuration and leave
+preview auxiliary files in place. With the same TeX environment they
+reproduce the published bytes even after an interrupted draft build.
 
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.
 arXiv handles the bibliography with Biber directly from references.bib;

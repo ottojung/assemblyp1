@@ -9,12 +9,18 @@ set -eu
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$here"
 
-tagged_build=
-if [ -n "${ASSEMBLYP1_PAPER_TAG:-}" ]; then
-  tagged_build=$(mktemp -d "$here/.tagged-build.XXXXXX")
-  trap 'rm -rf -- "$tagged_build"' EXIT
+publication=
+if [ "${1:-}" = --publication ]; then
+  publication=1
+  shift
+fi
+
+publication_dir=
+if [ -n "$publication" ] || [ -n "${ASSEMBLYP1_PAPER_TAG:-}" ]; then
+  publication_dir=$(mktemp -d "$here/.publication-build.XXXXXX")
+  trap 'rm -rf -- "$publication_dir"' EXIT
   trap 'exit 1' HUP INT TERM
-  python3 package-arxiv.py --stage "$tagged_build"
+  python3 package-arxiv.py --stage "$publication_dir"
   # Match the published build record, even when a local shell sets another epoch.
   SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
   export SOURCE_DATE_EPOCH
@@ -35,12 +41,12 @@ set +u
 . "$profile/etc/profile"
 set -u
 
-if [ -n "$tagged_build" ]; then
+if [ -n "$publication_dir" ]; then
   # Compile from the same input set as the source ZIP, with no preview auxiliaries.
-  (cd "$tagged_build" && latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex "$@")
-  test -s "$tagged_build/main.pdf"
-  mv -f "$tagged_build/lean-proof-links.tex" "$here/lean-proof-links.tex"
-  mv -f "$tagged_build/main.pdf" "$here/main.pdf"
+  (cd "$publication_dir" && latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex "$@")
+  test -s "$publication_dir/main.pdf"
+  mv -f "$publication_dir/lean-proof-links.tex" "$here/lean-proof-links.tex"
+  mv -f "$publication_dir/main.pdf" "$here/main.pdf"
 else
   exec latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex "$@"
 fi
