@@ -20,7 +20,7 @@ research agenda. Protect against scope creep.
 
 The [optimal-noisy branch](https://github.com/ottojung/assemblyp1/tree/optimal-noisy)
 holds ongoing work for milestones 2–4. The
-[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/1dcd34264435f1694234b5c83f5b24221d3acd18/docs/research/m2-gap-map-506.md)
+[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/e3ba3aae95b26b09673ab31ea3e60b17fa8e17b1/docs/research/m2-gap-map-506.md)
 at the December 16 snapshot records the strongest audited scope for each
 branch and lists the remaining proof obligations.
 
@@ -36,8 +36,9 @@ branch and lists the remaining proof obligations.
   [near-full audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o3-crot-506-review.md),
   the [full-read information audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o4-info-506-review.md),
   and the [full-read soundness audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o5-gate-506-review.md).
-  The [partial Lean gate](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/lean-506-guard-q14-review-506.md)
-  leaves end-to-end runtime obligation E43 open.
+  The [q15 Lean guard audit](https://github.com/ottojung/assemblyp1/blob/e3ba3aae95b26b09673ab31ea3e60b17fa8e17b1/docs/research/lean-506-guard-q15-review-506.md)
+  adds kernel-checked evidence for parts of the guard. The whole-guard
+  runtime obligation E43 remains open.
 - The latest [near-full reduction audit](https://github.com/ottojung/assemblyp1/blob/1dcd34264435f1694234b5c83f5b24221d3acd18/docs/research/x10-o3-step-506-review.md)
   confirms counterexamples to both proposed reduction steps for C2-ROT.
   C2-ROT and O3 remain open. The [local-limit audit](https://github.com/ottojung/assemblyp1/blob/1dcd34264435f1694234b5c83f5b24221d3acd18/docs/research/lemmaw-llt-506-review.md)
