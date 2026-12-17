@@ -27,12 +27,19 @@ const site = {
 }
 const pdf = Buffer.from('%PDF-1.7\n%%EOF\n')
 const zip = Buffer.from([0x50, 0x4b, 0x03, 0x04])
+const buildRecord = {
+  commit: 'a'.repeat(40),
+  edition: 'Development revision',
+  source_date_epoch: 1797477829,
+  pdftex_version: 'pdfTeX 3.141592653-2.6-1.40.27 (TeX Live 2025/GNU Guix)',
+  sha256: sha256(pdf),
+  source_zip_sha256: sha256(zip),
+}
+const recordPath = '/assemblyp1/assemblyp1-white-paper.json'
 const downloads = [
   ['/assemblyp1/assemblyp1-white-paper.pdf', 'application/pdf', pdf],
   ['/assemblyp1/assemblyp1-arxiv-source.zip', 'application/zip', zip],
-  ['/assemblyp1/assemblyp1-white-paper.json', 'application/json', JSON.stringify({
-    commit: 'a'.repeat(40), sha256: sha256(pdf), source_zip_sha256: sha256(zip),
-  })],
+  [recordPath, 'application/json', JSON.stringify(buildRecord)],
 ]
 let dist
 let manifest
@@ -85,6 +92,28 @@ test('accepts the published paper, entry pages and deck assets from the build', 
   const result = await checkSite(await withSite(t))
   assert.match(result.stdout, /deck assets match the Pages artifact.*10 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
+})
+
+test('rejects incomplete or unreproducible build records even when the artifacts match', async (t) => {
+  for (const [field, value] of [
+    ['edition', undefined],
+    ['source_date_epoch', undefined],
+    ['source_date_epoch', 0.5],
+    ['pdftex_version', undefined],
+    ['pdftex_version', 'pdfTeX fixture\u0000hidden'],
+    ['pdftex_version', 'pdfTeX fixture\nsecond line'],
+  ]) {
+    await t.test(`${field}: ${JSON.stringify(value)}`, async (subtest) => {
+      const base = await withSite(subtest, (files) => {
+        files.get(recordPath).body = JSON.stringify({ ...buildRecord, [field]: value })
+      })
+      await assert.rejects(checkSite(base), (error) => {
+        assert.match(error.stdout, /FAIL\s+root: paper build record identifies the revision and both checksums/)
+        assert.match(error.stdout, new RegExp(field))
+        return true
+      })
+    })
+  }
 })
 
 test('reads a checksum manifest larger than a Linux command-line argument from disk', async (t) => {

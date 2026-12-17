@@ -15,7 +15,7 @@ if ! fields=$(jq -ers '
   if length == 1 then .[0] else empty end
   | select(
       (.source_date_epoch | type == "number" and . >= 0 and . <= 9007199254740991 and floor == .)
-      and (.pdftex_version | type == "string" and startswith("pdfTeX ") and (test("[\\r\\n\\t]") | not))
+      and (.pdftex_version | type == "string" and startswith("pdfTeX ") and (explode | all(. >= 32 and . != 127)))
       and (.source_zip_sha256 | type == "string" and test("^[a-f0-9]{64}\\z"))
       and (.sha256 | type == "string" and test("^[a-f0-9]{64}\\z"))
     )

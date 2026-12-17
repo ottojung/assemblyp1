@@ -30,8 +30,9 @@ jq -es --arg commit "$GITHUB_SHA" --arg edition "$edition" --argjson epoch "$sou
     | if .commit != $commit then error("build record commit differs from the build revision")
       elif .edition != $edition then error("build record edition differs from the release edition")
       elif .source_date_epoch != $epoch then error("build record source_date_epoch differs from the commit timestamp")
-      elif (.pdftex_version | type != "string" or (startswith("pdfTeX ") | not))
-        then error("build record pdftex_version must identify pdfTeX")
+      elif (.pdftex_version
+        | (type == "string" and startswith("pdfTeX ") and (explode | all(. >= 32 and . != 127))) | not)
+        then error("build record pdftex_version must be a single pdfTeX version line")
       elif .sha256 != $pdf then error("build record sha256 differs from the PDF checksum")
       elif .source_zip_sha256 != $source then error("build record source_zip_sha256 differs from the archive checksum")
       else true

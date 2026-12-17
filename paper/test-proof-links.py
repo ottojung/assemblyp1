@@ -527,6 +527,7 @@ printf '%s\\n' '%PDF-fixture' > main.pdf
 
             for changes, message in (
                 ({"source_date_epoch": 0.5}, "Expected one complete white-paper build record"),
+                ({"pdftex_version": "pdfTeX fixture\0"}, "Expected one complete white-paper build record"),
                 ({"source_zip_sha256": "a" * 64}, archive.name + ": FAILED"),
                 ({"sha256": "a" * 64}, pdf.name + ": FAILED"),
             ):
