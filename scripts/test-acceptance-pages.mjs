@@ -17,6 +17,10 @@ const site = {
   'index.html': ['/assemblyp1/', 'text/html', '<h1>Portal</h1>'],
   'programmers/index.html': ['/assemblyp1/programmers/', 'text/html', '<h1>Programmers</h1>'],
   'biologists/index.html': ['/assemblyp1/biologists/', 'text/html', '<h1>Biologists</h1>'],
+  'programmers/404.html': ['/assemblyp1/programmers/404.html', 'text/html', '<h1>Programmers fallback</h1>'],
+  'biologists/404.html': ['/assemblyp1/biologists/404.html', 'text/html', '<h1>Biologists fallback</h1>'],
+  'programmers/_redirects': ['/assemblyp1/programmers/_redirects', 'application/octet-stream', '/programmers/* /programmers/index.html 200'],
+  'biologists/_redirects': ['/assemblyp1/biologists/_redirects', 'application/octet-stream', '/biologists/* /biologists/index.html 200'],
   'programmers/assets/index.js': ['/assemblyp1/programmers/assets/index.js', 'text/javascript', 'export const deck = 1'],
   'programmers/assets/index.css': ['/assemblyp1/programmers/assets/index.css', 'text/css', 'body { color: black }'],
   'biologists/assets/index.js': ['/assemblyp1/biologists/assets/index.js', 'application/javascript', 'export const deck = 2'],
@@ -90,7 +94,7 @@ function checkSite(base, checksums = manifest) {
 
 test('accepts the published paper, entry pages and deck assets from the build', async (t) => {
   const result = await checkSite(await withSite(t))
-  assert.match(result.stdout, /deck assets match the Pages artifact.*10 files/)
+  assert.match(result.stdout, /deck assets match the Pages artifact.*14 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
 })
 
@@ -141,7 +145,7 @@ test('reads a checksum manifest larger than a Linux command-line argument from d
   const result = await run(process.execPath,
     [acceptance, '--url', base, '--paper-only', '--expected-site-checksums-file', path],
     { timeout: 10000 })
-  assert.match(result.stdout, /deck assets match the Pages artifact.*1410 files/)
+  assert.match(result.stdout, /deck assets match the Pages artifact.*1414 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
 })
 
@@ -203,7 +207,7 @@ test('retries an interrupted asset response and checks the replacement against t
     }
   })
   const result = await checkSite(base)
-  assert.match(result.stdout, /deck assets match the Pages artifact.*10 files/)
+  assert.match(result.stdout, /deck assets match the Pages artifact.*14 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
   assert.equal(requests.length, 2)
   assert.notEqual(requests[0], requests[1], 'retry must bypass the partial response')
@@ -253,7 +257,16 @@ test('rejects a manifest missing the programmers stylesheet', async (t) => {
   const incomplete = manifest.split('\n').filter(line => !line.endsWith('programmers/assets/index.css')).join('\n')
   await assert.rejects(checkSite(await withSite(t), incomplete), error => {
     assert.equal(error.code, 1)
-    assert.match(error.stderr, /for all three HTML pages and JavaScript and CSS for both decks/)
+    assert.match(error.stderr, /for all entry pages, deck fallbacks and redirects, and JavaScript and CSS for both decks/)
+    return true
+  })
+})
+
+test('rejects a manifest that omits a generated deck fallback', async (t) => {
+  const incomplete = manifest.split('\n').filter(line => !line.endsWith('biologists/404.html')).join('\n')
+  await assert.rejects(checkSite(await withSite(t), incomplete), error => {
+    assert.equal(error.code, 1)
+    assert.match(error.stderr, /deck fallbacks and redirects/)
     return true
   })
 })
@@ -267,6 +280,19 @@ test('rejects an absent font and a changed image even when all code bundles matc
     assert.equal(error.code, 1)
     assert.match(error.stdout, /math\/KaTeX\.woff2: HTTP 404/)
     assert.match(error.stdout, /logo\.png: download [0-9a-f]{64}, artifact [0-9a-f]{64}/)
+    return true
+  })
+})
+
+test('rejects a changed deck fallback and missing redirect file', async (t) => {
+  const base = await withSite(t, files => {
+    files.get('/assemblyp1/biologists/404.html').body = '<h1>Old fallback</h1>'
+    files.delete('/assemblyp1/programmers/_redirects')
+  })
+  await assert.rejects(checkSite(base), error => {
+    assert.equal(error.code, 1)
+    assert.match(error.stdout, /biologists\/404\.html: download [0-9a-f]{64}, artifact [0-9a-f]{64}/)
+    assert.match(error.stdout, /programmers\/_redirects: HTTP 404/)
     return true
   })
 })
