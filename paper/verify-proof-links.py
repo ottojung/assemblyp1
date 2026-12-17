@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+from collections import defaultdict
 from pathlib import Path
 
 PREFIX = "https://github.com/ottojung/assemblyp1/blob/"
@@ -35,36 +36,88 @@ def pdf_url_pages(path: Path) -> dict[str, set[int]]:
     return pages
 
 
-def verify_clickable_commit(path: Path, pages: set[int], url: str) -> None:
-    """Check the printed URL itself is linked to the exact source revision."""
+def pdf_link_fragments(path: Path, url_pages: dict[str, set[int]]) -> dict[str, list[str]]:
+    """Collect visible text attached to each relevant PDF target, in reading order."""
+    pages = set().union(*url_pages.values())
+    fragments: dict[str, list[str]] = defaultdict(list)
+    if not pages:
+        return fragments
     if shutil.which("pdftohtml"):
         output = subprocess.check_output([
             "pdftohtml", "-f", str(min(pages)), "-l", str(max(pages)),
             "-xml", "-i", "-stdout", str(path),
         ], text=True)
-        fragments = [
-            "".join(link.itertext())
-            for page in ET.fromstring(output).findall("page")
-            if int(page.attrib["number"]) in pages
-            for link in page.iter("a")
-            if link.get("href") == url
-        ]
+        for page in ET.fromstring(output).findall("page"):
+            number = int(page.attrib["number"])
+            for link in page.iter("a"):
+                url = link.get("href", "")
+                if url in url_pages and number in url_pages[url]:
+                    fragments[url].append("".join(link.itertext()))
     else:
         import pymupdf
         with pymupdf.open(path) as doc:
-            fragments = []
             for number in sorted(pages):
                 page = doc[number - 1]
-                boxes = sorted(
-                    (link["from"] for link in page.get_links() if link.get("uri") == url),
-                    key=lambda box: (box.y0, box.x0),
-                )
-                fragments.extend(page.get_textbox(box) for box in boxes)
+                links = sorted(page.get_links(), key=lambda link: (link["from"].y0, link["from"].x0))
+                # A link rectangle can overlap glyph edges of adjacent prose.
+                # Use glyph centers so that prose is excluded from the label.
+                glyphs = []
+                for block in page.get_text("rawdict")["blocks"]:
+                    for line in block.get("lines", []):
+                        for span in line["spans"]:
+                            for char in span["chars"]:
+                                left, top, right, bottom = char["bbox"]
+                                glyphs.append(((left + right) / 2, (top + bottom) / 2, char["c"]))
+                for link in links:
+                    url = link.get("uri", "")
+                    if url in url_pages and number in url_pages[url]:
+                        box = link["from"]
+                        fragments[url].append("".join(
+                            char for x, y, char in glyphs if box.x0 <= x <= box.x1 and box.y0 <= y <= box.y1
+                        ))
+    return fragments
 
+
+def verify_clickable_commit(fragments: list[str], url: str) -> None:
+    """Check the printed URL itself is linked to the exact source revision."""
     # PDF tools may expose separate annotations for a URL that wraps.
     normalized = ["".join(fragment.split()) for fragment in fragments]
     if url not in normalized and "".join(normalized) != url:
         raise ValueError("The printed source revision URL does not link to the exact source revision")
+
+
+def declaration_labels(frozen: str) -> dict[str, set[str]]:
+    labels: dict[str, set[str]] = defaultdict(set)
+    for target, label in re.findall(r"\\href\{([^}]+)\}\{\\nolinkurl\{([^}]+)\}\}", frozen):
+        labels[target.replace(r"\#", "#")].add(label)
+    if not labels or len(re.findall(r"\\href\{", frozen)) != sum(map(len, labels.values())):
+        raise ValueError("Invalid or absent frozen source links")
+    if any(not PATTERN.fullmatch(url) for url in labels):
+        raise ValueError("Invalid or absent frozen source links")
+    return labels
+
+
+def verify_declaration_labels(
+    expected: dict[str, set[str]], fragments: dict[str, list[str]],
+) -> None:
+    # Wrapped identifiers have several fragments. Poppler may also attach
+    # adjacent punctuation to an annotation, so allow it between occurrences.
+    punctuation = re.compile(r"[,.;:()\[\]]*")
+    for target, labels in expected.items():
+        text = "".join("".join(fragment.split()) for fragment in fragments.get(target, []))
+        alternatives = sorted(labels, key=lambda label: (-len(label), label))
+        pattern = re.compile("|".join(map(re.escape, alternatives)))
+        found = set()
+        offset = 0
+        for match in pattern.finditer(text):
+            if not punctuation.fullmatch(text[offset:match.start()]):
+                break
+            found.add(match[0])
+            offset = match.end()
+        else:
+            if found == labels and punctuation.fullmatch(text[offset:]):
+                continue
+        raise ValueError(f"Wrong clickable declaration text at {target}: expected {sorted(labels)}, found {text[:240]!r}")
 
 
 def verify_commit_location(text: str, link_pages: set[int], url: str) -> set[int]:
@@ -123,9 +176,7 @@ def main() -> None:
     p.add_argument("--expected-revision", help="require the frozen metadata to name this full commit SHA")
     args = p.parse_args()
     frozen = args.source.read_text(encoding="utf-8")
-    expected = {url.replace(r"\#", "#") for url in re.findall(r"\\href\{([^}]+)\}", frozen)}
-    if not expected or any(not PATTERN.fullmatch(url) for url in expected):
-        raise ValueError("Invalid or absent frozen source links")
+    labels = declaration_labels(frozen)
     commit = re.search(r"\\newcommand\{\\AssemblyCommitURL\}\{([^}]+)\}", frozen)
     date = re.search(r"\\newcommand\{\\AssemblyRevisionDate\}\{([^}]+)\}", frozen)
     edition = re.search(r"\\newcommand\{\\AssemblyPaperTag\}\{([^}]+)\}", frozen)
@@ -138,15 +189,17 @@ def main() -> None:
     sha = commit[1].rsplit("/", 1)[1]
     if args.expected_revision is not None and sha != args.expected_revision:
         raise ValueError(f"Frozen revision {sha} differs from requested revision {args.expected_revision}")
-    if any(not url.startswith(PREFIX + sha + "/") for url in expected):
+    if any(not url.startswith(PREFIX + sha + "/") for url in labels):
         raise ValueError("Declaration links disagree with manuscript revision")
     lean = re.search(r"\\newcommand\{\\AssemblyLeanToolchain\}\{([A-Za-z0-9.\-]+)\}", frozen)
     mathlib = re.search(r"\\newcommand\{\\AssemblyMathlibRevision\}\{([0-9a-f]{40})\}", frozen)
     if lean is None or mathlib is None:
         raise ValueError("Invalid or absent frozen Lean and Mathlib metadata")
-    expected.add(commit[1])
+    expected = {*labels, commit[1]}
     url_pages = pdf_url_pages(args.pdf)
     actual = set(url_pages)
+    if expected != actual:
+        raise ValueError(f"Missing links: {sorted(expected-actual)}; unexpected links: {sorted(actual-expected)}")
     if shutil.which("pdftotext"):
         all_text = subprocess.check_output(["pdftotext", str(args.pdf), "-"], text=True)
     else:
@@ -157,11 +210,11 @@ def main() -> None:
     if date[1] not in " ".join(page1.split()):
         raise ValueError("Full revision date missing from title page")
     visible_pages = verify_commit_location(all_text, url_pages.get(commit[1], set()), commit[1])
-    verify_clickable_commit(args.pdf, visible_pages, commit[1])
+    fragments = pdf_link_fragments(args.pdf, {**url_pages, commit[1]: visible_pages})
+    verify_clickable_commit(fragments.get(commit[1], []), commit[1])
     verify_visible_revision(all_text, date[1], edition[1], lean[1], mathlib[1])
-    if expected != actual:
-        raise ValueError(f"Missing links: {sorted(expected-actual)}; unexpected links: {sorted(actual-expected)}")
-    print(f"{args.pdf}: verified {len(expected)-1} declaration links, visible revision and toolchain for {edition[1]}")
+    verify_declaration_labels(labels, fragments)
+    print(f"{args.pdf}: verified {len(labels)} declaration links, visible revision and toolchain for {edition[1]}")
 
 
 if __name__ == "__main__":
