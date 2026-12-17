@@ -3406,6 +3406,35 @@ observation, not an `A/G`-run swap), R-A6 (the dominance door needs
 the read model, `F_J` and the union arithmetic but do not pin the exact
 displayed values. No leaf is upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-17, O5 witness packet; unaudited).**
+[x10-o5-wit-506.md](x10-o5-wit-506.md) (exact verifier
+`verify_506_x10_o5_wit.py`) decides the four `RES'` obstruction witnesses of
+the res2 packet by the exact located mass, evaluated by CRT traces of
+`P_d = (T_d - W)/60^L` (105 primes below `6 x 10^6`, a priori bound
+`60^L`, every residue checked): `P = 0.440339/0.439076/0.410281/0.355799 >
+1/3` exactly on `X8050/X10030/X6080/XGEN`, so the gate hypothesis fails on
+all four and `RES''` is **nonempty** (repair R-A2 resolved; Theorem 4.1).
+The exact bad masses give the true majority margins (minimum
+`+0.219197/+0.185195/+0.199429/+0.162959` at pinned counters; `P_0` also
+exact and pinned), positive at every counter with the `u = 3` union
+condition, so slice `(P-sound)` is proved on all four by (I-VOTE) in the
+exact-margin class `RED_exact` (Definition 4.3): the witnesses refute the
+gate/majority *certificate* dichotomy (Cor. 4.4) but not its true-margin
+form (Remark 4.5), which stays **OPEN** in general; the smallest remaining
+class is `RES''' = RES'' \ RED_exact` (Definition 4.6), with no known member.
+The universal vote bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-W1--R-W2 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-wit-506-review.md](x10-o5-wit-506-review.md), verifier
+`verify_506_x10_o5_wit_audit.py` (3380 exact checks, no shared code, a CRT
+prime set disjoint from the packet's): the four exact `P` and `P_0`, the
+minima and maxima of the true majority margins at their counters, `Phi <= 0`
+and `R > 3/8` all reproduce; `RES''` is nonempty and R-A2 is resolved; the
+`u = 3` union condition and the `C_0` conversion hold. Repairs: R-W1 (the
+`Bworst16` comparison in Remark 4.5 is false and is narrowed to the
+multiplicity bound) and R-W2 (the partial-sum bound `152*p^2` and the
+`152^2`-term reduction display). The universal O5 statement stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
