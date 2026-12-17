@@ -93,8 +93,9 @@ checkout, prepare the ZIP (including frozen revision date, commit URL, dependenc
     python3 paper/package-arxiv.py
 
 The archive contains the exact manuscript inputs and proof links for the
-checked-out commit. Commit manuscript edits before packaging. The local
-PDF build below also works with manuscript drafts.
+checked-out commit. Packaging checks that Lean proof references in the main
+document and its sections resolve to Appendix B entries. Commit manuscript
+edits before packaging. The local PDF build below also works with manuscript drafts.
 
 Local builds use the label “Development revision” by default. To reproduce a
 versioned edition from a checkout, fetch the edition tag and set
