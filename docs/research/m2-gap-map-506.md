@@ -1799,6 +1799,49 @@ committed log to `m = 26`. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (FIBRE-EXCL re-derived: S primitive with minimal period 62, spectrum_26(S) = spectrum_26(w^2) = 2 spectrum_26(w), w^2 non-primitive and not a rotation of S, so the all-words fibre is not a singleton; the LAG-FIBRE remark needs neither (a) nor (b); the m <= 32 claim: audited census m <= 30, the committed searcher rerun at m = 31, 32 reproduces 73/8/1/0 and 60/3/0/0 byte-identically, own independent census identical to the committed log to m = 26); item 2 **PASS** (MARKER-PASS reproduced with a complete labelled-pattern enumeration: 2306 patterns, 180 legal markers, every legal marker has count_S = 2, 74 satisfy (b); the marker (0,6,8)/(0,0,1) works and 11 fails (b) at (26,0); w[:G] has 29 offsets and is not a legal marker); item 3 **PASS** (the corrected condition q | k or q | (G-k) is re-derived; the full m <= 40 scan is reproduced independently: 1024 instances, 18689 lag-valid rotations, all in the q-orbit in both forms, all spectrum-proportional, valid offsets {0,q,...,tq}; the r = 0 case via ZERO-LAG is read and regressed; the single-lag counterexample m = 25, L = 21, d = 4, u = 1000, k = 2 is reproduced; ROT-CLS-(1) is correctly stated; the residue-marginal and Go-run remarks are session-only and were not reproduced); item 4 **PASS** (DICHOTOMY re-derived from LAG-FIBRE and primitivity; the m = 13, L = 11, d = 2, u = 01 example is reproduced: eleven rotations share P's spectrum, ten have a bad S-spectrum, only P is lag-valid; (S-spectrum)/(BAD-FIBRE) are the right missing forms and the downstream need is the spectrum conclusion, as the O3-rotcls note itself says); item 5 **PASS with repair** R-LF1 (ROT-GEN/ROT-PER are used at their repaired scope; R-A2's Q_s identity is not actually used, so "are used" is narrowed; N10-ID is not used; the 2m > 64 guard is real: the uint64 emulation at m = 33 gives a BADSPEC for z = P where exact arithmetic is proportional; the m = 31, 32 census rows are reproduced exactly); item 6 **PASS** (O3 stays OPEN, no leaf upgraded, no earlier merged theorem contradicted: the count-one correction refines the audited O3-rotcls reasoning while its conclusion stands, and the m = 31 witness is still inadmissible); item 7 **PASS with caveats** (the packet verifier reruns 57587 checks, OK; 12 of 14 mutations caught; not caught: the lag-range check is insensitive to s >= L-1, and shrinking the Block G width list has no effect since Python integers are exact anyway); O3 stays **OPEN**>>
 
+**Progress, the `q | m` subcase of `q`-orbit necessity (2026-12-17,
+O3-rotcls1 packet).** The note [x10-o3-rotcls1-506.md](x10-o3-rotcls1-506.md)
+§0 (branch `research/506-s50-o3rotcls1-20261217`; exact verifier
+[verify_506_x10_o3_rotcls1.py](verify_506_x10_o3_rotcls1.py), 254008 checks,
+unaudited) proves the general lag-`d` defect identity
+`D_d = -sum e_t^2 + sum_{t<G-d} e_t e_{t+d} + sum_{j<d} Delta_j e_j
++ sum_{t=G-d}^{G-1} e_t (p_{t-r} - p_t)` and, when `q | m`, the sign
+`D_d <= 0` with equality iff `z = P`; hence `ROT-CLS-(1)` holds for every
+`q | m` instance (Theorem ROT-CLS-ZERO). For `q ∤ m` it stays **OPEN**:
+the boundary terms are unsigned (`D_d = 0` outside the `q`-orbit at
+`m = 37`, `L = 31`, `d = 6`, `u = 010010`, `k = 2`), and the exact scan over
+every `G >= L` instance with `m <= 72` (16458 instances, 218734 lag-valid
+rotations, exact Python integers) finds no counterexample and confirms both
+`q`-orbit forms. `(S-spectrum)`/`(BAD-FIBRE)` stay **OPEN**: the junction
+census is set up and two exact obstructions are exhibited (a junction-word
+collision `J_1 = J_14` at `q = 5`, `u = 00101`, `r = 3`; a junction word
+that is a `p`-window at `q = 3`, `u = 001`, `r = 1`), and no lag-valid
+bad-spectrum word is found for `m <= 36` on capped anagram spaces. `K = 1`
+of HIGH-ID is not started. **O3 stays OPEN; no leaf upgraded; milestone 2
+not complete.**
+
+**Audit (2026-12-17, O3-rotcls1 packet).** The note above is independently
+audited in [x10-o3-rotcls1-506-review.md](x10-o3-rotcls1-506-review.md) §0
+with the independent exact verifier
+[verify_506_x10_o3_rotcls1_audit.py](verify_506_x10_o3_rotcls1_audit.py)
+(`676542` checks, about `112` s, written from scratch, no code shared with
+the packet verifier). All six items pass with repairs R-RC1-1 to R-RC1-6
+(applied to the note with a dated repair note): the notation `w = u^q u[:r]`
+is corrected to `u^{floor(m/d)} u[:r]`; the rotation scan's "every instance"
+is narrowed because it enumerates one representative `u` per rotation class
+and that reduction is not an invariant (at `m = 25`, `L = 21`, `d = 3`,
+`u = 001` has lag-valid `{0,3,19}` while `u = 100` has `{0}`) - the audit's
+all-`u` scan (`97200` instances, `401416` lag-valid rotations, `m <= 72`)
+finds no counterexample and no bad spectrum; `J_4 = 00` is corrected to
+`J_4 = 00100`; "exhaustive" for the `m <= 36` bad-spectrum search is
+narrowed to the capped anagram spaces; the timings are narrowed to the
+measured `10.2` s / `66.6` s; and the `K_o` description is corrected for
+`o > d`. The packet verifier's `254011`/`720051` checks are reproduced (the
+count `254008` in the entry above is stale), with 9 of 12 meaningful
+mutations caught. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS with repair** R-RC1-1 (Lemma D-D re-derived by hand: `b = Delta ++ e`, the index ranges `[0,d)`, `[d,m-d)`, `[m-d,m)` need `G >= d`, which the regime `G >= L > d` gives; the boundary term is `e_t (p_{t-r} - p_t)` on `t in [G-d,G)`; the `Delta^2 + 2 Delta p` telescoping and `2 sum e_t P_t = -sum e_t^2` from the anagram property are exact; independently checked for every `(m,L,d,u,k)` with `m <= 20`, every `u`, every `k` including `0`); item 2 **PASS** (Theorem ROT-CLS-ZERO re-derived: `q | m` gives `q | r` and `Delta = 0`; `2xy <= x^2 + y^2` gives `D_d <= 0`; equality forces `e_t = e_{t+d}`, `e = 0` on `[0,d)` and `[G-d,G)`, and propagation gives `e = 0`, i.e. `z = P`; conversely `z = P` makes `k` a period of the circular `P`, whose minimal period is `q`, so `q | k`; the `q = 1` vacuity and `q = 2` completeness remarks are correct; independently checked for every `q | m` instance with `m <= 26` and every `u`); item 3 **PASS with repair** R-RC1-2 (correctly OPEN; the three examples reproduced exactly: `D_6 = 0` and `D_2 = 1` at `m = 37, L = 31, d = 6, u = 010010, k = 2`, `D_20 = 0` at `m = 25`, `D_3 = 1` at `m = 20`; the scan reproduces `16458` instances and `218734` lag-valid rotations at `m <= 72`, `1024`/`18689` at `m <= 40`, `4328`/`75556` at `m <= 56`, with both `q`-orbit forms and proportional spectra; but it enumerates one representative `u` per rotation class and that reduction is not proved - it is false as an invariance statement at `m = 25`, `L = 21`, `d = 3` (`u = 001` has `{0,3,19}`, `u = 100` has `{0}`) - so the wording is narrowed; the audit's all-`u` scan (`97200` instances, `401416` lag-valid rotations, every `u`, `m <= 72`) finds no counterexample and no bad spectrum, with `3196` differing rotation classes); item 4 **PASS with repairs** R-RC1-3, R-RC1-4, R-RC1-6 (the census setup is exact: the `T` window multiset is `2` copies of the `w`-interior plus `2 {J_o}`, and the `S` multiset splits into good `p`-windows, `{K_o}`, `{K'_o}` and `z`-interior; `K_o` is the window at `m+d-o` only for `o <= d`, for `o > d` the same word crosses `m`; the `w`-`v` junction windows are `p`-windows; `J_1 = J_14` at `q = 5`, `u = 00101`, `r = 3` with offsets differing by `3 mod 5`; `J_4 = 00100` (not `00`) is a `p`-window at `q = 3`, `u = 001`, `r = 1`; `00011011` and `00100111` have equal letter counts and equal `n_11` at every lag but different `3`-mer multisets; the capped search to `m = 36` is `120` tested anagrams, all lag-valid and all spectrum-proportional, and "exhaustive" is narrowed to the cap `20000`); item 5 **PASS** (`O3` stays OPEN, no leaf upgraded, no earlier merged theorem contradicted: ROT-CLS-ZERO generalises the `r = 0` rigidity of ZERO-LAG without contradicting it, and the `m = 31` non-rotation lies outside its `q | m` hypothesis; the failed approaches and the recommended next step are correctly stated, `sum_t Delta_t = 0` verified, and the weighted-lag combination is explicitly a promising shape, not a result); item 6 **PASS with repair** R-RC1-5 and caveats (the packet verifier reruns `254011` checks in `10.2` s and `720051` checks with `--max-m 72 --spectrum-m 72` in `66.6` s; per-block counts `5404/58305/190163/2/6/10/121` reproduced; 9 of 12 meaningful mutations caught, not caught: a reduced `k` range in Block A, since the check count is printed but not asserted, and the `e_zero = (k % q == 0)` mutation, which is equivalent on the range because `z = P` iff `q | k` there); O3 stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
