@@ -275,6 +275,8 @@ It checks no proof term; those are checked by `lake build`.
   `origin/research/506-s50-leanq22-20261217` (`c093acc2`) with
   `origin/optimal-noisy` (`d3c0f038`) merged.  Lean commits: `6d47bb80`
   (the pair layer), `f3b0f294` (the window body), `51ad1d23` (the loop,
-  setup and split), `386546d8` (the window stage), `58646371` (the read loop
-  and the `fhatInt` stage); the tip is pushed as
+  setup and split), `ef8e1d1a` (the window stage), `386546d8` (the read loop
+  body), `58646371` (the read loop and the `fhatInt` stage), the merge
+  `6e61185d`, and `ba00b22b` (registrations, this note, the verifier and
+  the E43 entry).  The tip is pushed as
   `origin/research/506-s50-leanq23-20261217`.
