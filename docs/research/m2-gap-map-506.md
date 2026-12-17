@@ -3520,6 +3520,46 @@ and `R > 3/8` all reproduce; `RES''` is nonempty and R-A2 is resolved; the
 multiplicity bound) and R-W2 (the partial-sum bound `152*p^2` and the
 `152^2`-term reduction display). The universal O5 statement stays **OPEN**.
 
+**Progress, not a closure (2026-12-17, O5 res3 packet; unaudited).**
+[x10-o5-res3-506.md](x10-o5-res3-506.md) (exact verifier
+`verify_506_x10_o5_res3.py`) replaces the refuted certificate dichotomy by
+a true-margin statement on `RES''`. Proved: the exact margin decomposition
+`M_r = P - 2 B_r - 1/10 = 2 G_r - P - 1/10 = 2 P_0 - P - 1/10 + 2 G'_r`, where
+`G_r = sum_{q in Pos(S[p+r])} P_{p+r-q}` is the located mass over the shifts
+at which the candidate at counter `r` agrees with the truth, and the
+aggregate identity `sum_r G_r = sum_d agree(d) P_d`. Hence the class
+`RED_pos = {2 P_0 > P + 1/10}` lies in `RED_exact` (every true margin is
+`>= 2 P_0 - P - 1/10 > 0`, and the (I-VOTE) union condition holds at an
+explicit `u` whenever `2L (2P_0-P-1/10)^2 > ln 2`), so
+`RES''' = RES'' \ RED_exact` satisfies `RES''' subseteq {S in RES' :
+P > 1/3, 2 P_0 <= P + 1/10}` (up to the `2L Psi^2 <= ln 2` boundary) and a
+fortiori `P_0 <= 0.55`. The four witnesses are in `RED_pos \ RED` with
+`2 P_0 - P - 1/10 = +0.145793/+0.145643/+0.117662/+0.070119` exact. A new
+exact anchor `Y7095 = A^70 C G^95 T^234 in RES'' cap RED_pos`
+(`P = 0.343283019986378`, `P_0 = 0.251557332901542`, min margin
+`+0.136998`) is computed by 105-prime CRT. No `RES'''` member exists on the
+scanned ranges (grid `A^a C G^g T^t`, the periodic-defect family and random
+run-structured words; float, evidence only): every `P > 1/3` word has margin
+`>= 0.0690`, and the margin crosses zero only at `P ~ 0.27`. The true-margin
+dichotomy (`RES''' = empty`) is neither proved nor refuted; the universal
+O5 statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-R3-1--R-R3-4 (applied on this audit branch); the margin decomposition, the aggregate identity, the `RED_pos` certificate with its side condition, the `RES'''` reduction and the exact anchor pass, and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res3-506-review.md](x10-o5-res3-506-review.md), verifier
+`verify_506_x10_o5_res3_audit.py` (no shared code, a CRT prime set disjoint
+from the packet's 105 primes below 6,000,000): Lemma 2.1 and Lemma 2.2 are
+re-proved and re-enumerated on toys; the `RED_pos` margin bound and the
+`u(0)` formula are checked; `RES''' subseteq {P > 1/3, 2P_0 <= P+1/10} union
+{P > 1/3, 0 < Psi <= sqrt(ln 2/(2L))}` is re-derived; the four witnesses'
+`2P_0 - P - 1/10` and the anchor `Y7095` (`N`, `P`, `P_0`, min/max margins,
+`S_sum`, `Phi`) reproduce exactly with my own CRT and my own 31-window DP;
+three float scan rows reproduce to 6 decimals. Repairs: R-R3-1 (the
+`RED_pos cap RES' subseteq RED_exact` sentence needs `2L Psi_0^2 > ln 2`),
+R-R3-2 ((DICH)'s equivalence with `RES''' = empty` needs the sign `Psi > 0`),
+R-R3-3 (`P_0 <= 0.55` only on the `2P_0 <= P+1/10` set), R-R3-4 (the packet
+verifier's `R` profile used `171^k` instead of `57^k`; fixed, no decision
+changes). The universal O5 statement stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
