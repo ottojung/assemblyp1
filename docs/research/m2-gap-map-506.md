@@ -3316,8 +3316,9 @@ exact and pinned), positive at every counter with the `u = 3` union
 condition, so slice `(P-sound)` is proved on all four by (I-VOTE) in the
 exact-margin class `RED_exact` (Definition 4.3): the witnesses refute the
 gate/majority *certificate* dichotomy (Cor. 4.4) but not its true-margin
-form (Remark 4.5), which stays **OPEN** in general. The universal vote bound
-on `RES'` stays **OPEN**; O5 stays **OPEN**.
+form (Remark 4.5), which stays **OPEN** in general; the smallest remaining
+class is `RES''' = RES'' \ RED_exact` (Definition 4.6), with no known member.
+The universal vote bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 

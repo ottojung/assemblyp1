@@ -771,6 +771,7 @@ if NOTE.exists():
     _t = NOTE.read_text()
     check("O5 stays **OPEN**" in _t, "[F] note keeps O5 OPEN")
     check("verify_506_x10_o5_wit.py" in _t, "[F] note cites its verifier")
+    check("RES'''" in _t, "[F] note isolates RES'''")
     for name in WIT:
         check(name in _t, "[F] note discusses %s" % name)
         # the displayed values are generated from the exact ones, not
