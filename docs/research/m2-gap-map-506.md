@@ -2697,6 +2697,35 @@ total KL (`P(C_e=0)` is `0.365` under `H_{D'}` and `0.037` under `H_1` at
 at computable `L`. (Info-Upper) stays a **conjecture**, Corollary 6.2
 stays conditional, and **O4 stays OPEN.**
 
+**Independent audit (2026-12-17, O4 Fisher-information audit).**
+The note [x10-o4-fisher-506.md](x10-o4-fisher-506.md) (exact verifier
+`verify_506_x10_o4_fisher.py`, `232` exact checks) is independently
+audited in [x10-o4-fisher-506-review.md](x10-o4-fisher-506-review.md) §0
+(exact verifier `verify_506_x10_o4_fisher_audit.py`, `201` checks,
+written from the definitions and sharing no code with the author's):
+**PASS with repairs** F-A1-F-A5 (applied on this review branch; the
+repaired note is not re-audited). Lemma F3 is re-derived exactly (the
+`+1` reverse term) and needs `L >= 5`: it fails at `L = 4`, `d = 2`,
+`e = 1` (`29/1200` against `421/1200`); the mean is `~L/124.1` (not
+`L/128.6`), the mean-shift baseline `~11.8` and the gap `98(L-e)/(225L)`
+are confirmed. Lemmas F1/F2 hold with their hypotheses. Every exact value
+reproduces (`L*KL` `2.82 -> 18.83`, chi-square `0.51 -> 2.02`, the ten KL
+intervals); the float `e = 1` curve reproduces at all six `L` (`225.4,
+418.7, 689.3, 974.9, 1109.8, 996.0`), the peak at `L = 4096` and
+`chi2 = 0.51` at `L = 8192` included. The chi-square route is narrowed:
+`chi2` is bounded above by `3.78` but is still `0.51` at `L = 8192`, so it
+is not shown to be `O(1/L)` and the route stays blocked in order unless
+it is. The per-step range is `0.32-0.81` (not `0.54-0.81`), and the
+crossing step in the telescoping direction (`KL(H_2||H_1)`) is also
+within `0.1%` of the target, so the no-contraction conclusion is scoped to
+the naive telescoping. The `k = 0` atom carries more than the whole KL and
+is dominated by the forward orientation (`0.729` against `5.5*10^-9` at
+`L = 1024`), so the sparse-Poisson reading stays heuristic and
+unconfirmed. (Info-Upper) stays a **conjecture**, Corollary 6.2 stays
+conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** F-A1-F-A5 (applied on this review branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

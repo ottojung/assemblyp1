@@ -1,8 +1,10 @@
 # The Fisher-information baseline for (Info-Upper) at the `B = L` slice: an exact mean lemma, the chi-square and chain obstructions, and an independent reproduction of the `e = 1` curve (#506 milestone 2, exactly `eps = 1/20`, gap-map leaf O4)
 
-Status: **research note; partial and unaudited. (Info-Upper) is neither
-proved nor refuted here**, and it stays a **conjecture** in this note; no
-leaf is upgraded and O4 stays **OPEN**. What is proved is a new exact
+Status: **research note; partial; independently audited 2026-12-17 with
+repairs F-A1-F-A5 applied (Section 8); the repaired note is not
+re-audited. (Info-Upper) is neither proved nor refuted here**, and it
+stays a **conjecture** in this note; no leaf is upgraded and O4 stays
+**OPEN**. What is proved is a new exact
 closed-form mean lemma (Lemma F3, Section 2) and the elementary
 chi-square bound `KL <= log(1+chi2)` (Lemma F1, Section 3). What is
 verified finite (exact, `L <= 32`) is the mean lemma against the exact
@@ -74,14 +76,19 @@ direction, with no closure:
    diagonal laws is `0.51` to `2.02` at `L <= 32` (verified finite), and
    float `3.78, 3.63, 3.15, 2.35, 1.34, 0.51` at
    `L = 256, ..., 8192` (`e = 1`, computed float). So `L*chi2` peaks near
-   `5.5*10^3` and the route gives a valid KL bound with a constant of
-   that order: it is **not** blocked in order, contrary to the
-   "`Theta(1)`" reading of the preceding note (at `L = 8192` the
-   chi-square is `0.51`, below one). It is blocked in practice: bounding
-   the chi-square uniformly requires the same full-law control as the
-   KL itself, and no such bound is available.
+   `5.5*10^3` on the computed range and at those `L` the route gives a KL
+   bound with a constant of that order (`10^3-10^4`, the same order as the
+   plausible `U`). It does not follow that the route is unblocked in
+   order: the chi-square is still `0.51` at `L = 8192` (not `o(1)`), so
+   the "`Theta(1)`" reading of the preceding note is not refuted, and the
+   route remains blocked in order unless `chi2 = O(1/L)`, which is not
+   established. It is also blocked in practice: bounding the chi-square
+   uniformly requires the same full-law control as the KL itself, and no
+   such bound is available.
 3. **Chain along `d` (Section 4).** For `e = 1` the per-step KLs are
-   `0.54`-`0.81` for the step `(1,2)`, `~10^-7` for `(2,3)` and `~10^-13`
+   `0.32`-`0.81` for the step `(1,2)` (`0.54`-`0.81` only for
+   `L = 64..512`; it falls to `0.5001` and `0.3151` at `L = 1024, 2048`,
+   repair F-A3), `~10^-7` for `(2,3)` and `~10^-13`
    for `(3,4)` (`L = 64..2048`, computed float): the law depends on `d`
    only through the jump at `d = e`. A telescoping (martingale/Fisher)
    bound along `d` is therefore dominated by the single step that
@@ -137,8 +144,8 @@ Theorem KLB.
 ## 2. Lemma F3: the exact mean of the count (proved here)
 
 **Lemma F3 (proved here).** In the setting of Section 1, for
-`1 <= e <= L/4` and `1 <= d <= L/2`, pooled over the uniform start and the
-uniform orientation,
+`L >= 5`, `1 <= e <= L/4` and `1 <= d <= L/2`, pooled over the uniform
+start and the uniform orientation,
 ```
 E[C_e | H_d] = (L-e) ( alpha^2 + alpha beta/2
                         + beta^2 ([d = e] + 1)/(2L) ).
@@ -163,8 +170,9 @@ position `p+e = d` and the `T` position `p = 0`). In the reverse
 orientation the pair `(a,c) = (T,C)` on the reverse-complement window is
 the pair `(G,A)` on `H_d`: `m_G = 1`, `m_A = L-3`, and `N_e(G,A) = 1` for
 every `e` because the unique `G` at `d+1` is followed at distance `e` by
-a letter that is `A` (for `e <= L/4` the position `d+1+e` is not `0`, `d`
-or `d+1` modulo `L` when `d <= L/2`). Averaging the two orientations gives
+a letter that is `A` (for `L >= 5`, `e <= L/4` and `d <= L/2` the
+position `d+1+e <= 3L/4+1` is not `0`, `d` or `d+1` modulo `L`;
+at `L = 4` the lemma is false, repair F-A4). Averaging the two orientations gives
 `(m_a+m_c)/2 = L/(2L) = 1/2` and `(N_e + 1)/2 = ([d=e]+1)/2`, hence the
 claim. `[]`
 
@@ -233,11 +241,13 @@ L       chi2        L*log(1+chi2)   L*KL
 
 Reading: `L*chi2` rises to `~5.5*10^3` near `L = 4096` and `L*chi2 = 4162`
 at `L = 8192`; the chi-square is `0.51 < 1` at `L = 8192`. So `chi2` is
-**not** shown to be `Theta(1)`: the earlier note's obstruction reading is
-sharpened here to "the chi-square route gives a valid bound with constant
-of order `10^3-10^4`, but it needs the full count laws". The constant is
-about 3 times the target's (`3478` against `1110` at `L = 4096`) and no
-uniform bound on `chi2` is available.
+bounded above by `3.78` on the computed range but no decay rate is
+established: it is not shown to be `O(1/L)`, so the `Theta(1)`
+obstruction reading of the earlier note is neither refuted nor proved;
+what is sharpened is only that, *if* `L*chi2` stayed bounded, the bound
+would have constant `10^3-10^4`. The constant is about 3 times the
+target's (`3478` against `1110` at `L = 4096`) and no uniform bound on
+`chi2` is available.
 
 ## 4. The chain along `d`: why a Fisher/martingale telescoping cannot contract (computed float)
 
@@ -304,9 +314,12 @@ L       KL       k=0 term   P(C=0) H_{D'}   P(C=0) H_e   sum of |terms| at k>=10
 
 The `k = 0` term exceeds the total KL at every row (the `k = 1, 2, ...`
 terms are negative). And the zero probabilities are not small: the law is
-far from Poisson at these `L` (the large zero atom comes from the reverse
-orientation contributing `L-3` `T`'s against one `C`, and from the
-forward orientation's single sparse pair). The sparse-Poisson mechanism
+far from Poisson at these `L`. The zero atom is dominated by the
+*forward* orientation (repair F-A5: at `L = 1024`, `P(C = 0)` is `0.729`
+forward against `5.5*10^-9` reverse, pooled `0.365`), where the single
+sparse pair usually produces nothing; the *reverse* orientation, with its
+`L-3` `T`'s against one `C`, carries the large mean but has an essentially
+vanishing zero atom. The sparse-Poisson mechanism
 favoured by the preceding notes is therefore not yet the right local
 model at computable `L`; whether it becomes correct at `L >= 20000` is
 exactly the kind of uniformity question (Info-Upper) needs answered.
@@ -341,7 +354,8 @@ proved in this note, so (Info-Upper) remains **conjecture**.
   Fisher-information argument, and what exactly blocks it?
 - **Result.** Not reached. Proved here: the exact mean Lemma F3
   (including the reverse-orientation constant that makes the mean
-  `~L/128.6`) and the chi-square bound Lemma F1 (+ Lemma F2). Verified
+  `~L/124.1`, repair F-A1) and the chi-square bound Lemma F1
+  (+ Lemma F2). Verified
   finite: Lemma F3 on the exact laws, exact diagonal KL intervals,
   exact chi-square and the `KL <= log(1+chi2)` inequality at
   `L <= 32`. Computed float: the `e = 1` curve (reproduced and extended
@@ -349,7 +363,8 @@ proved in this note, so (Info-Upper) remains **conjecture**.
   per-count decomposition. (Info-Upper) stays a **conjecture**.
 - **Epistemic class.** Analytical research note with two small proved
   lemmas, exact finite verification and float evidence; not Lean-checked;
-  unaudited.
+  independently audited 2026-12-17 with repairs F-A1-F-A5 (Section 8),
+  not re-audited.
 - **Assumptions.** Exactly `eps = 1/20`; the #506 scope lock; `B = L`
   slice; `1 <= e <= D <= L/4`, `D' = L//4+1`; the `H_d` family; the
   audited SEQ-TC framework at its audited scope.
@@ -373,3 +388,39 @@ proved in this note, so (Info-Upper) remains **conjecture**.
 - **Branch and commit.** `research/506-s50-o4fisher-20261212-20261217`,
   based on `origin/optimal-noisy` (`13448bab`) with a signed commit per
   `AGENTS.md`; pushed to `origin` by the ssh URL.
+
+## 8. Repairs from the independent audit (2026-12-17)
+
+Independent audit: [x10-o4-fisher-506-review.md](x10-o4-fisher-506-review.md)
+(own verifier
+[verify_506_x10_o4_fisher_audit.py](verify_506_x10_o4_fisher_audit.py), no
+shared code). Five statements are narrowed; no theorem count, no
+conclusion and no label changes.
+
+* **F-A1** (Ledger, Result). The mean scale is `~L/124.1`
+  (`3600/29 = 124.14`), not `3600/28 = 128.57` (which drops the
+  `alpha^2` term). Section 2 already gave the correct value; the Ledger
+  is corrected.
+* **F-A2** (Section 0 item 2, Section 3 Reading). The claim that the
+  route was unblocked in order is too strong. The measured chi-square is
+  `3.78` down to `0.51`, i.e. bounded above by `3.78` and still of order
+  one at `L = 8192`; `L*chi2` reaches `5.5*10^3` and no bound on it is
+  shown. The route remains blocked in order unless `chi2 = O(1/L)`,
+  which is not established; what is sharpened is only the size of the
+  constant (`10^3-10^4`) if `L*chi2` stayed bounded.
+* **F-A3** (Section 0 item 3). The per-step `KL(H_1||H_2)` is
+  `0.32`-`0.81` over `L = 64..2048`, not `0.54`-`0.81`: the table's own
+  values are `0.5001` at `L = 1024` and `0.3151` at `L = 2048`.
+* **F-A4** (Lemma F3). The lemma needs `L >= 5`: at `L = 4`, `d = 2`,
+  `e = 1` the position `d+1+e = 4` wraps onto the `T` at `0`, so the
+  reverse-orientation `(G,A)` pair count is `0`, not `1`, and the mean
+  formula fails (`mean 29/1200` against `formula 421/1200`, exact). The
+  statement and the proof's parenthetical now carry the hypothesis; the
+  exact verifier's grid starts at `L = 8`, so no verified value changes.
+* **F-A5** (Section 5, per-count paragraph). The zero atom was attributed
+  partly to the reverse orientation. It is not: at `L = 1024`, the
+  forward-only law has `P(C = 0) = 0.729` and the reverse-only law
+  `5.5*10^-9` (pooled `0.365`, computed float, reproduced by the audit
+  verifier). The reverse orientation (`L-3` `T`'s against one `C`) carries
+  the large mean, not the zero atom. The paragraph is narrowed; it stays a
+  labelled heuristic and is used nowhere as a premise.
