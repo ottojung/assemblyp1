@@ -374,4 +374,218 @@ theorem bsmallCode_cost_le {L c : ℕ} (hL : L ≤ 17) (hc0 : 0 < c) {K : ℕ}
       _ ≤ 2 ^ 6 := by norm_num
   omega
 
+/-! ## 4. The threshold numerator and denominator -/
+
+/-- The multiplicity register. -/
+abbrev tCnt : Reg := bCnt
+/-- Constant one. -/
+abbrev tOne : Reg := bOne
+/-- The confidence exponent. -/
+abbrev tU : Reg := AssemblyP1.Noisy5BLGuardRAM4.rU
+/-- The computed `B_w`. -/
+abbrev tB : Reg := bC
+/-- The threshold numerator output (the comparison block's `rT`). -/
+abbrev tT : Reg := AssemblyP1.Noisy5BLGuardRAM7.rT
+/-- The denominator output (the comparison block's `rDen`). -/
+abbrev tDen : Reg := AssemblyP1.Noisy5BLGuardRAM7.rDen
+/-- Read length. -/
+abbrev tL : Reg := bL
+/-- Number of reads. -/
+abbrev tN : Reg := AssemblyP1.Noisy5BLGuardRAM7.rN
+/-- The prepared constant `2 * 56^(L-1)`. -/
+abbrev tB2 : Reg := 26
+/-- Scratch. -/
+abbrev tTmp : Reg := 24
+/-- Scratch. -/
+abbrev tTmp2 : Reg := 25
+
+/-- `t = 10^5 (c+1) (u+B)`, the numerator of `tau_w^2`. -/
+def tauNumPrep : List Instr :=
+  [.bin .add tTmp tCnt tOne,
+   .bin .add tTmp2 tU tB,
+   .bin .mul tTmp tTmp tTmp2,
+   .imm tTmp2 100000,
+   .bin .mul tT tTmp tTmp2]
+
+/-- `den = L n (2 * 56^(L-1))`, the denominator of `fhat_w - F_w`. -/
+def linDenPrep : List Instr :=
+  [.bin .mul tDen tL tN,
+   .bin .mul tDen tDen tB2]
+
+theorem tauNumPrep_length : tauNumPrep.length = 5 := rfl
+theorem linDenPrep_length : linDenPrep.length = 2 := rfl
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 800000 in
+/-- The numerator block computes `10^5 (c+1) (u+B)`. -/
+theorem tauNumPrep_spec {w : ℕ} (s : State w) {c u B : ℕ}
+    (hCnt : regVal s tCnt = c) (hOne : regVal s tOne = 1)
+    (hU : regVal s tU = u) (hB : regVal s tB = B)
+    (h1 : c + 1 < 2 ^ w) (h2 : u + B < 2 ^ w)
+    (h3 : (c + 1) * (u + B) < 2 ^ w) (h4 : 100000 < 2 ^ w)
+    (h5 : (c + 1) * (u + B) * 100000 < 2 ^ w) :
+    regVal (execBlock tauNumPrep s) tT = 10 ^ 5 * (c + 1) * (u + B) := by
+  -- step 0: rTmp = c+1
+  have v0 : regVal (execBlock (tauNumPrep.take 1) s) tTmp = c + 1 := by
+    rw [show execBlock (tauNumPrep.take 1) s =
+      (Instr.bin .add tTmp tCnt tOne).exec (execBlock (tauNumPrep.take 0) s) from
+        execBlock_succ tauNumPrep s 0 (by decide)]
+    exact bin_add_val _ tTmp tCnt tOne c 1
+      (regVal_carry tauNumPrep s (j := 0) (k := 0) (by decide) hCnt (by decide))
+      (regVal_carry tauNumPrep s (j := 0) (k := 0) (by decide) hOne (by decide)) h1
+  -- step 1: rTmp2 = u+B
+  have v1 : regVal (execBlock (tauNumPrep.take 2) s) tTmp2 = u + B := by
+    rw [show execBlock (tauNumPrep.take 2) s =
+      (Instr.bin .add tTmp2 tU tB).exec (execBlock (tauNumPrep.take 1) s) from
+        execBlock_succ tauNumPrep s 1 (by decide)]
+    exact bin_add_val _ tTmp2 tU tB u B
+      (regVal_carry tauNumPrep s (j := 0) (k := 1) (by decide) hU (by decide))
+      (regVal_carry tauNumPrep s (j := 0) (k := 1) (by decide) hB (by decide)) h2
+  -- step 2: rTmp = (c+1)(u+B)
+  have v2 : regVal (execBlock (tauNumPrep.take 3) s) tTmp = (c + 1) * (u + B) := by
+    rw [show execBlock (tauNumPrep.take 3) s =
+      (Instr.bin .mul tTmp tTmp tTmp2).exec (execBlock (tauNumPrep.take 2) s) from
+        execBlock_succ tauNumPrep s 2 (by decide)]
+    exact bin_mul_val _ tTmp tTmp tTmp2 _ _
+      (regVal_carry tauNumPrep s (j := 1) (k := 2) (by decide) v0 (by decide))
+      (regVal_carry tauNumPrep s (j := 2) (k := 2) (by decide) v1 (by decide)) h3
+  -- step 3: rTmp2 = 100000
+  have v3 : regVal (execBlock (tauNumPrep.take 4) s) tTmp2 = 100000 := by
+    rw [show execBlock (tauNumPrep.take 4) s =
+      (Instr.imm tTmp2 100000).exec (execBlock (tauNumPrep.take 3) s) from
+        execBlock_succ tauNumPrep s 3 (by decide)]
+    exact imm_val _ _ _ h4
+  -- step 4: rT = (c+1)(u+B) * 10^5
+  have v4 : regVal (execBlock (tauNumPrep.take 5) s) tT = (c + 1) * (u + B) * 10 ^ 5 := by
+    rw [show execBlock (tauNumPrep.take 5) s =
+      (Instr.bin .mul tT tTmp tTmp2).exec (execBlock (tauNumPrep.take 4) s) from
+        execBlock_succ tauNumPrep s 4 (by decide)]
+    exact bin_mul_val _ tT tTmp tTmp2 _ _
+      (regVal_carry tauNumPrep s (j := 3) (k := 4) (by decide) v2 (by decide))
+      (regVal_carry tauNumPrep s (j := 4) (k := 4) (by decide) v3 (by decide))
+      (by rw [show (10 ^ 5 : ℕ) = 100000 by norm_num]; exact h5)
+  have ht : tauNumPrep.take 5 = tauNumPrep :=
+    List.take_of_length_le (by rw [tauNumPrep_length])
+  rw [ht] at v4
+  rw [v4]
+  ring
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 800000 in
+/-- The denominator block computes `L n B2`. -/
+theorem linDenPrep_spec {w : ℕ} (s : State w) {L n B2 : ℕ}
+    (hL : regVal s tL = L) (hN : regVal s tN = n) (hB2 : regVal s tB2 = B2)
+    (h1 : L * n < 2 ^ w) (h2 : L * n * B2 < 2 ^ w) :
+    regVal (execBlock linDenPrep s) tDen = L * n * B2 := by
+  -- step 0: rDen = L*n
+  have v0 : regVal (execBlock (linDenPrep.take 1) s) tDen = L * n := by
+    rw [show execBlock (linDenPrep.take 1) s =
+      (Instr.bin .mul tDen tL tN).exec (execBlock (linDenPrep.take 0) s) from
+        execBlock_succ linDenPrep s 0 (by decide)]
+    exact bin_mul_val _ tDen tL tN L n
+      (regVal_carry linDenPrep s (j := 0) (k := 0) (by decide) hL (by decide))
+      (regVal_carry linDenPrep s (j := 0) (k := 0) (by decide) hN (by decide)) h1
+  -- step 1: rDen = (L*n)*B2
+  have v1 : regVal (execBlock (linDenPrep.take 2) s) tDen = L * n * B2 := by
+    rw [show execBlock (linDenPrep.take 2) s =
+      (Instr.bin .mul tDen tDen tB2).exec (execBlock (linDenPrep.take 1) s) from
+        execBlock_succ linDenPrep s 1 (by decide)]
+    exact bin_mul_val _ tDen tDen tB2 _ _
+      (regVal_carry linDenPrep s (j := 1) (k := 1) (by decide) v0 (by decide))
+      (regVal_carry linDenPrep s (j := 0) (k := 1) (by decide) hB2 (by decide)) h2
+  have ht : linDenPrep.take 2 = linDenPrep :=
+    List.take_of_length_le (by rw [linDenPrep_length])
+  rw [ht] at v1
+  exact v1
+
+/-- Under the gate and `L <= 17`, every word of the threshold numerator fits:
+the final `10^5 (c+1)(u+B)` is `tauLinSq.num`, and every intermediate is
+smaller. -/
+theorem tauNum_fits {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (_hn : 0 < n) (_h17 : L ≤ 17) (g : DNARead L) (w : Kmer L) :
+    countSmall (by omega : 0 < L) g w + 1 < 2 ^ width n L ∧
+      u + Bsmall (by omega : 0 < L) g w < 2 ^ width n L ∧
+      (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) <
+        2 ^ width n L ∧
+      100000 < 2 ^ width n L ∧
+      (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) *
+        100000 < 2 ^ width n L := by
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := gate_facts hgate hL hu
+  have hc : ∀ c : ℕ, c ≤ 2 ^ 35 → c ≤ Pw n L ^ 1 := fun c hc => const_le_pw hc hW
+  have hcc : countSmall (by omega : 0 < L) g w + 1 ≤ Pw n L ^ 2 := by
+    calc countSmall (by omega : 0 < L) g w + 1 ≤ Pw n L + Pw n L := by
+          apply Nat.add_le_add _ _
+          · exact (countSmall_le (by omega) g w).trans hLP
+          · exact le_trans (by norm_num : (1 : ℕ) ≤ 2 ^ 35) h35P
+      _ = 2 * Pw n L ^ 1 := by rw [pow_one]; ring
+      _ ≤ Pw n L ^ 2 := two_mul_pw_le hW
+  have hB : Bsmall (by omega : 0 < L) g w ≤ Pw n L ^ 3 := by
+    calc Bsmall (by omega : 0 < L) g w ≤ 3 * L + 3 := Bsmall_le (by omega) g w
+      _ ≤ Pw n L ^ 2 + Pw n L ^ 2 := by
+          apply Nat.add_le_add
+          · calc 3 * L ≤ Pw n L ^ 1 * Pw n L ^ 1 :=
+                  Nat.mul_le_mul (hc 3 (by norm_num)) (by rwa [pow_one] : L ≤ Pw n L ^ 1)
+              _ = Pw n L ^ 2 := by rw [← pow_add]
+          · exact le_pw_of_le (by norm_num) (hc 3 (by norm_num))
+      _ ≤ Pw n L ^ 3 := add_le_pw_succ (a := 2) hW le_rfl le_rfl
+  have huB : u + Bsmall (by omega : 0 < L) g w ≤ Pw n L ^ 4 := by
+    have h1 : u ≤ Pw n L ^ 3 := le_pw_of_le (a := 1) (b := 3) (by norm_num) (by rwa [pow_one])
+    calc u + Bsmall (by omega : 0 < L) g w ≤ Pw n L ^ 3 + Pw n L ^ 3 :=
+          Nat.add_le_add h1 hB
+      _ ≤ Pw n L ^ 4 := add_le_pw_succ (a := 3) hW le_rfl le_rfl
+  have hmid : (countSmall (by omega : 0 < L) g w + 1) *
+      (u + Bsmall (by omega : 0 < L) g w) ≤ Pw n L ^ 6 := by
+    have h := mul_le_pw hcc huB
+    rwa [show (2 + 4 : ℕ) = 6 by norm_num] at h
+  have hfinal : 10 ^ 5 * ((countSmall (by omega : 0 < L) g w + 1) *
+      (u + Bsmall (by omega : 0 < L) g w)) ≤ Pw n L ^ 7 := by
+    have h := mul_le_pw (hc (10 ^ 5) (by norm_num)) hmid
+    rwa [show (1 + 6 : ℕ) = 7 by norm_num] at h
+  have hlt : Pw n L ^ 7 < 2 ^ width n L :=
+    pw_pow_lt_width (n := n) (L := L) (a := 7) (by norm_num) (by omega : 1 ≤ W n L)
+  have hfin : 10 ^ 5 * ((countSmall (by omega : 0 < L) g w + 1) *
+      (u + Bsmall (by omega : 0 < L) g w)) < 2 ^ width n L := lt_of_le_of_lt hfinal hlt
+  have ha : 1 ≤ countSmall (by omega : 0 < L) g w + 1 := by omega
+  have hb : 1 ≤ u + Bsmall (by omega : 0 < L) g w := by omega
+  have hab : 1 ≤ (countSmall (by omega : 0 < L) g w + 1) *
+      (u + Bsmall (by omega : 0 < L) g w) := Nat.mul_pos (by omega) (by omega)
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · calc countSmall (by omega : 0 < L) g w + 1
+        = (countSmall (by omega : 0 < L) g w + 1) * 1 := by ring
+      _ ≤ (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) :=
+          Nat.mul_le_mul_left _ hb
+      _ ≤ 10 ^ 5 * ((countSmall (by omega : 0 < L) g w + 1) *
+          (u + Bsmall (by omega : 0 < L) g w)) := Nat.le_mul_of_pos_left _ (by norm_num)
+      _ < 2 ^ width n L := hfin
+  · calc u + Bsmall (by omega : 0 < L) g w
+        = 1 * (u + Bsmall (by omega : 0 < L) g w) := by ring
+      _ ≤ (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) :=
+          Nat.mul_le_mul_right _ ha
+      _ ≤ 10 ^ 5 * ((countSmall (by omega : 0 < L) g w + 1) *
+          (u + Bsmall (by omega : 0 < L) g w)) := Nat.le_mul_of_pos_left _ (by norm_num)
+      _ < 2 ^ width n L := hfin
+  · exact lt_of_le_of_lt (Nat.le_mul_of_pos_left _ (by norm_num : 0 < 10 ^ 5)) hfin
+  · exact (Thresholds_fit hW).2.2.1
+  · calc (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) * 100000
+        = 10 ^ 5 * ((countSmall (by omega : 0 < L) g w + 1) *
+            (u + Bsmall (by omega : 0 < L) g w)) := by ring
+      _ < 2 ^ width n L := hfin
+
+/-- **The threshold-numerator stage.**  From the multiplicity and the
+computed `B_w`, the program computes `tauLinSq.num` at cost `11`. -/
+theorem tauNumStage_runs {L n u : ℕ} (s : State (width n L))
+    (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n)
+    (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L)
+    (hCnt : regVal s tCnt = countSmall (by omega : 0 < L) g w)
+    (hOne : regVal s tOne = 1)
+    (hU : regVal s tU = u) (hB : regVal s tB = Bsmall (by omega : 0 < L) g w) :
+    ∃ t, Runs (block tauNumPrep) s t 11 ∧
+      regVal t tT = (tauLinSq hn (by omega) u g w).num := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := tauNum_fits hgate hL hu hn h17 g w
+  have h := block_runs tauNumPrep s
+  rw [show 2 * tauNumPrep.length + 1 = 11 by rw [tauNumPrep_length]] at h
+  refine ⟨execBlock tauNumPrep s, h, ?_⟩
+  rw [tauNumPrep_spec s hCnt hOne hU hB h1 h2 h3 h4 h5]
+  rfl
+
 end AssemblyP1.Noisy5BLGuardRAM12
