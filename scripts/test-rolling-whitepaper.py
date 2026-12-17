@@ -20,7 +20,8 @@ ASSETS = (
     "assemblyp1-arxiv-source.zip",
     "assemblyp1-white-paper.json",
 )
-OLD, NEW = "a" * 40, "b" * 40
+OLD = "a" * 40
+REPOSITORY = SCRIPT.parent.parent
 SERVER = "https://github.com"
 PDF_URL = f"https://github.com/{REPO}/releases/download/{TAG}/{ASSETS[0]}"
 
@@ -37,6 +38,7 @@ def recorded_asset(name, content):
 def fake_gh(args):
     path = Path(os.environ["TEST_RELEASE_STATE"])
     state = json.loads(path.read_text())
+    commit = os.environ["GITHUB_SHA"]
     if args == ["release", "view", TAG, "--repo", REPO]:
         if state.get("missing_release"):
             sys.exit(1)
@@ -48,9 +50,9 @@ def fake_gh(args):
         create = args[1] == "create"
         if create:
             assert state.pop("missing_release") and "--latest=false" in args
-            assert args[args.index("--target") + 1] == NEW
+            assert args[args.index("--target") + 1] == commit
             if state["tag_commit"] is None:
-                state["tag_commit"] = NEW
+                state["tag_commit"] = commit
         paths = args[3:args.index("--target" if create else "--clobber")]
         for arg in paths:
             upload = Path(arg)
@@ -76,7 +78,7 @@ def fake_curl(args):
     url = urlsplit(args[-1])
     prefix = f"/{REPO}/releases/download/{TAG}/"
     assert f"{url.scheme}://{url.netloc}" == SERVER and url.path.startswith(prefix)
-    assert url.query.startswith(f"verify={NEW}-")
+    assert url.query.startswith(f"verify={os.environ['GITHUB_SHA']}-")
     name = url.path.removeprefix(prefix)
     assert name in ASSETS and any(asset["name"] == name for asset in state["assets"])
     state["events"].append(f"download {name}")
@@ -89,6 +91,14 @@ def fake_curl(args):
 
 
 class RollingReleaseTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.commit, epoch = subprocess.check_output(
+            ["git", "show", "-s", "--format=%H %ct", "HEAD"],
+            cwd=REPOSITORY, text=True,
+        ).split()
+        cls.epoch = int(epoch)
+
     def setUp(self):
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -105,18 +115,20 @@ class RollingReleaseTests(unittest.TestCase):
         self.inputs[0].write_bytes(b"%PDF-fixture\n")
         self.inputs[1].write_bytes(b"source fixture\n")
         self.inputs[2].write_text(json.dumps({
-            "commit": NEW,
+            "commit": self.commit,
             "edition": "Development revision",
+            "source_date_epoch": self.epoch,
+            "pdftex_version": "pdfTeX fixture",
             "sha256": hashlib.sha256(self.inputs[0].read_bytes()).hexdigest(),
             "source_zip_sha256": hashlib.sha256(self.inputs[1].read_bytes()).hexdigest(),
         }))
 
     def publish(self):
         return subprocess.run(
-            ["bash", str(SCRIPT), str(self.root)],
+            ["bash", str(SCRIPT), str(self.root)], cwd=REPOSITORY,
             env={**os.environ, "PATH": f"{self.root}:{os.environ['PATH']}",
                  "GH_TOKEN": "fixture", "GITHUB_REPOSITORY": REPO,
-                 "GITHUB_SERVER_URL": SERVER, "GITHUB_SHA": NEW,
+                 "GITHUB_SERVER_URL": SERVER, "GITHUB_SHA": self.commit,
                  "TEST_RELEASE_STATE": str(self.state)},
             capture_output=True, text=True, check=False,
         )
@@ -127,6 +139,8 @@ class RollingReleaseTests(unittest.TestCase):
         mismatches = {
             "commit": OLD,
             "edition": "paper-v1.2.3",
+            "source_date_epoch": self.epoch + 1,
+            "pdftex_version": None,
             "sha256": "0" * 64,
             "source_zip_sha256": "0" * 64,
         }
@@ -167,7 +181,7 @@ class RollingReleaseTests(unittest.TestCase):
         state = json.loads(self.state.read_text())
         downloads = [f"download {name}" for name in ASSETS]
         self.assertEqual(state["events"], [*ASSETS, ASSETS[1], *downloads, "move tag"])
-        self.assertEqual(state["tag_commit"], NEW)
+        self.assertEqual(state["tag_commit"], self.commit)
 
     def test_stale_public_download_keeps_tag_and_retry_reuses_uploaded_assets(self):
         state = json.loads(self.state.read_text())
@@ -188,7 +202,7 @@ class RollingReleaseTests(unittest.TestCase):
         self.assertEqual(retry.returncode, 0, retry.stderr)
         state = json.loads(self.state.read_text())
         self.assertEqual(state["events"], [*ASSETS, *(downloads[:2] * 5), *downloads, "move tag"])
-        self.assertEqual(state["tag_commit"], NEW)
+        self.assertEqual(state["tag_commit"], self.commit)
 
     def test_creates_missing_rolling_release(self):
         self.state.write_text(json.dumps({
@@ -199,7 +213,7 @@ class RollingReleaseTests(unittest.TestCase):
         state = json.loads(self.state.read_text())
         downloads = [f"download {name}" for name in ASSETS]
         self.assertEqual(state["events"], [*ASSETS, *downloads, "move tag"])
-        self.assertEqual(state["tag_commit"], NEW)
+        self.assertEqual(state["tag_commit"], self.commit)
 
 
 if __name__ == "__main__":

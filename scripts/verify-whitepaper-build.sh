@@ -20,7 +20,8 @@ fi
 
 pdf_checksum=$(sha256sum < "$pdf")
 source_checksum=$(sha256sum < "$source_zip")
-jq -es --arg commit "$GITHUB_SHA" --arg edition "$edition" \
+source_epoch=$(git show -s --format=%ct "$GITHUB_SHA")
+jq -es --arg commit "$GITHUB_SHA" --arg edition "$edition" --argjson epoch "$source_epoch" \
   --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" '
     if length != 1 or (.[0] | type) != "object" then
       error("expected one white-paper build record")
@@ -28,6 +29,9 @@ jq -es --arg commit "$GITHUB_SHA" --arg edition "$edition" \
     end
     | if .commit != $commit then error("build record commit differs from the build revision")
       elif .edition != $edition then error("build record edition differs from the release edition")
+      elif .source_date_epoch != $epoch then error("build record source_date_epoch differs from the commit timestamp")
+      elif (.pdftex_version | type != "string" or (startswith("pdfTeX ") | not))
+        then error("build record pdftex_version must identify pdfTeX")
       elif .sha256 != $pdf then error("build record sha256 differs from the PDF checksum")
       elif .source_zip_sha256 != $source then error("build record source_zip_sha256 differs from the archive checksum")
       else true

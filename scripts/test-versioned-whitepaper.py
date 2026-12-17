@@ -84,6 +84,8 @@ class PublishTests(unittest.TestCase):
         record = {
             "commit": self.commit,
             "edition": TAG,
+            "source_date_epoch": int(self.git("show", "-s", "--format=%ct", self.commit)),
+            "pdftex_version": "pdfTeX fixture",
             "sha256": hashlib.sha256((self.build / "main.pdf").read_bytes()).hexdigest(),
             "source_zip_sha256": hashlib.sha256((self.build / SOURCE).read_bytes()).hexdigest(),
         }
