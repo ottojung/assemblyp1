@@ -38,6 +38,7 @@ asset_matches() {
   ' <<<"$release" >/dev/null
 }
 
+bash "$script_dir/verify-whitepaper-build.sh" "$directory" "$tag"
 bash "$script_dir/verify-whitepaper-tag.sh" "$tag"
 release=$(find_release)
 if jq -e '.draft == false' <<<"$release" >/dev/null; then
@@ -48,10 +49,6 @@ fi
 pdf="$directory/assemblyp1-white-paper.pdf"
 source="$directory/assemblyp1-arxiv-source.zip"
 record="$directory/assemblyp1-white-paper.json"
-test -s "$directory/main.pdf" && test -s "$source" && test -s "$record" || {
-  printf 'Versioned paper build is missing a required asset.\n' >&2
-  exit 1
-}
 cp "$directory/main.pdf" "$pdf"
 
 if [[ "$release" == '{}' ]]; then
