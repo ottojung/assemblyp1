@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q17-506.md](lean-506-guard-q17-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the (BND) stage's table walk in the prepared-input sense - the arithmetic bridge bndOK_eq_bPass, the absolute-numerator block bndAbs_runs, the bounded comparison bndCmp_runs, the coordinate body bndBody_runs at 47 steps, the GB = 16(L-1)-coordinate loop bndLoop_runs at 48 steps per coordinate plus the final test, and the decision bridge bndConjOK_eq_coordOK/bndLoop_conj - with the loop cost 48*GB+1 = 768L-767 <= 768*(nL) under the gate, but the table build (the xiSum and lagCount words from the reads and the genome), the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
-AUDIT: [lean-506-guard-q17-review-506.md](lean-506-guard-q17-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
+AUDIT: [lean-506-guard-q19-review-506.md](lean-506-guard-q19-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (verifier and documentation only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q19-506.md](lean-506-guard-q19-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the lagCount word of the (BND) table build for one coordinate - the pair-indicator block lagInd (15 steps), the counter block lagInc (11 steps, with q = (p+t) mod L recomputed by one addition and one mod), the 27-step body re-establishing the LagInv invariant, and the loop lagLoop at 28 j + 1 steps leaving lagCount in the counter (lagScan_runs, lagPref_eq_lagCount) - so that with q18 both table words are computed per coordinate from the flat input in O(nL) under the gate, but the driver over the 16(L-1) coordinates and the table writes, BTabMem, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -1920,6 +1920,49 @@ kernel lag corrected to `G-d`. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3RC3-1, R-O3RC3-2 (the `m = 25` weights `w_01 = 0`, `w_02 = 17/2`, `w_03 = 1/2`, `w_12 = -1/2`, `w_13 = 15/2`, `w_23 = 0` and the `m = 28` weights `w_02 = w_13 = 10` are reproduced with exact rationals; they are first occurrences over the full scan `m <= 40`, every `u`, every `k`; but the thresholds are not monotone: no negative weight at `m = 28` and no disconnected non-orbit positive graph at `m = 29`, and for an orbit `k` the positive graph is already disconnected at `m = 13`, `L = 11`, `d = 2`, `u = 1`, `k = 1`); item 2 **PASS** (the `m <= 24` scan reproduces `1983` forms: nonnegative for every `k`, connected for every non-orbit `k`); item 3 **PASS with repair** R-O3RC3-3 (the zone identity is exact for every `u`, `k`, `p`, `m <= 40`; the proof's termwise step `Delta_j (p_{j+r}+p_j) = p_{j+r}^2 - p_j^2 = 0` is false for binary `p`, the true term is `Delta_j`, and only the sum vanishes); item 4 **PASS** (negative semidefiniteness and kernel containment reproduced for `m <= 40` and `m <= 64`; finite evidence only); item 5 **PASS with repairs** R-O3RC3-5, R-O3RC3-6 (the `G`-slope of `w` is the cycle Laplacian of `<k>`, with `sum_{i<j} a_ij (p_i-p_j)^2 = sum_c (p_c-p_{c+k})^2`, no factor `1/2`; the uniform part of the residue counting is exact but the slip correction is not transcribed, so the closed form is COMPUTED only); item 6 **PASS** (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, goals 2-4 not started, `O3` stays OPEN, no leaf upgraded, `E-ID` is not used as proved, `ROT-CLS-ZERO` is not contradicted); item 7 **PASS with repairs** (packet verifier rerun: `45865` checks default, `1341158` with `--extended`, `OK`; `8` of `11` mutations caught, not caught: the Block F kernel lag `21-4-4 = 13` instead of the stated `G-d = 17` (repaired to `G-d`), a reduced `k` range in Block A, and reduced bounds in `main`, since per-block counts are printed but never asserted); `O3` stays **OPEN**>>
 
+**Progress, not a closure (2026-12-17, O3-rotcls4 packet).** The note
+[x10-o3-rotcls4-506.md](x10-o3-rotcls4-506.md) §2, §3 and §4 (branch
+`research/506-s50-o3rotcls4-20261217`; exact verifier
+[verify_506_x10_o3_rotcls4.py](verify_506_x10_o3_rotcls4.py), `129531`
+checks, `OK`, about `17` s default; `--extended` about `51` s) continues the
+`q ∤ m` case of `ROT-CLS-(1)` at the lag `s = G-d`. The exact leading
+coefficient is `(s-rho)/q = T-D0`, not `T` (correcting the packet's
+`D = -T A_k - C`), and the correction is independent of `T` (of `D0` for
+`k < d`) (COMPUTED exact); the `G`-difference identity
+`D(G+q)-D(G) = -cut_A` reduces the binary statement to the base family
+`G = 5d+rho` (COMPUTED exact). The semidefinite reading of the corrected
+Laplacian conjecture is **REFUTED** exactly: at `m = 25`, `L = 21`, `d = 4`,
+`k = 2` the form has `v^T M v = 1008 > 0` for `v = (119,-9,126,0)`, although
+the binary maximum is `0`, at the words of period `< 4`. The `rho = 0` case
+is **PROVED** (`D = -(T-D0) A_k`, kernel exactly the shift-invariant words;
+this is the `q | m` case). The two natural exact kernel descriptions fail
+(`p = 100100` at `q = 6`, `k = 2` has period `3 < 6` and `D = -16`;
+`p = 0101` at `q = 4`, `k = 19` is a zero although `gcd(4,19) = 1`), so only
+the containment `D(p) = 0 => minperiod(p) < q` is supported (COMPUTED). An
+all-`p` scan to `q = 13` at `T = 5` (beyond `m = 64`) finds no positive value
+and no zero at `minperiod(p) = q`. No counterexample to `ROT-CLS-(1)` is
+known and no proof is obtained. `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**;
+**O3 stays OPEN; no leaf upgraded.**
+
+**Audit (2026-12-17, O3-rotcls4 packet).** The note above is independently
+audited in [x10-o3-rotcls4-506-review.md](x10-o3-rotcls4-506-review.md) §0 with
+the independent exact verifier
+[verify_506_x10_o3_rotcls4_audit.py](verify_506_x10_o3_rotcls4_audit.py)
+(`611795` checks, about `13` s at the default bounds, `612659` with
+`--extended`, written from scratch, no code shared with the packet verifier).
+Theorem SLIP-ZERO is re-derived line by line and reproduced for `q in [2,8]`;
+the `T`-independence of `C` and the `G`-difference identity reproduce, with
+the `D0`-independence holding for `k < q` only; the `1008` certificate and
+both kernel counterexamples are recomputed exactly; the all-`p` scan to
+`q = 13` reproduces. Seven wording repairs R-O3R4-1..7 are applied (the
+`k < d` summary narrowed to `k < q`, the unsupported `T`-propagation and the
+reduction scope narrowed, the `q = 2` scan moved to the audit verifier, the
+`100100` word/mask clarified, a dated repair note added to
+[x10-o3-rotcls3-506.md](x10-o3-rotcls3-506.md), the timings updated). No
+theorem or finite count changes. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (Theorem SLIP-ZERO re-derived line by line: with `rho = 0`, `Delta = 0` and `e = f_k`; the five zone sums are `R1 = 0`, `R2 = 2(d/q)(S_k-|p|)`, `R3 = (d/q)(2|p|-2S_k)`, `R4 = 2((G-3d)/q)(S_k-|p|)`, `R5 = 4(d/q)(S_k-|p|)` (over `2d` terms), whose sum is `2(G-d)/q (S_k-|p|) = -((G-d)/q) cut_A`; independently checked for `q in [2,8]`, `D0 in {1,2}`, `T in {5D0+1,5D0+2}`, every `k in [0,G)` and every `p`: `D = -(T-D0) cut_A`, `D <= 0`, `D = 0` iff `p` invariant under `k` iff `minperiod(p) | gcd(q,k)`; `1260` forms); item 2 **PASS with repairs** R-O3R4-1..3 (the coefficient `(s-rho)/q = T-D0` and the `T`-slope `A_k` of `w` are reproduced, `C = w-(T-D0)A_k` is independent of `T` for every scanned `(q,rho,D0,k)` with `q in [2,7]`; the `D0`-independence holds for `k < q` and fails at `k >= q`, e.g. `q = 3`, `rho = 1`, `k = 5` has `C(D0=1) != C(D0=2)`, so the summary "`k < d`" is narrowed to "`k < q`"; Block C scans `3 <= q <= 6`, not every `q <= 6`, so `q = 2` is moved to the audit verifier, where it holds; "propagates to every `T >= 5D0`" is not supported by the scanned `T in {5D0,...,5D0+3}`); item 3 **PASS with repair** R-O3R4-4 (the identity `D(G+q)-D(G) = -cut_A` is reproduced for `q in [2,7]`, `D0 in {1,2}`, every `rho`, `T in {5D0,5D0+1}` (`rho > 0` at `T = 5D0`), every `k in [1,3q)` and every `p`, and it is labelled COMPUTED exact; the telescoping to `G = 5d+rho` is rechecked at `T0+1..T0+3` for samples, but the consequences "for every `T >= 5D0`" and for every `k` are narrowed to the scanned range); item 4 **PASS** (the weights `w = {01:0, 02:17/2, 03:1/2, 12:-1/2, 13:15/2, 23:0}`, `v^T M v = 1008` for `v = (119,-9,126,0)`, and `max_{binary p} D = 0` at `{0,5,10,15}` are recomputed exactly; the certificate refutes only the negative-semidefinite reading, the binary statement survives); item 5 **PASS with repair** R-O3R4-5 (the two kernel counterexamples reproduce: `q = 6`, `m = 37`, `k = 2` has kernel `{0,21,42,63}` and `D(mask 36) = -16` at period `3`; `q = 4`, `m = 25`, `k = 19` has kernel `{0,5,10,15}` with `gcd(4,19) = 1`; the note's "`p = 100100`" is mask `36` = the word `001001` in position order, the literal word `100100` (mask `9`) has `D = -17`, also period `3`; the all-`p` scan at `q = 11,12,13`, `T = 5` is reproduced independently: `730` forms, no positive value, no zero at minimal period `q`); item 6 **PASS with repair** R-O3R4-6 (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, O3 stays OPEN, no leaf upgraded, no earlier audited claim is reintroduced, `ROT-CLS-ZERO` is not contradicted; the missing dated repair note for the corrected `D = -T A_k - C` and the "negative semidefinite" summary is added to [x10-o3-rotcls3-506.md](x10-o3-rotcls3-506.md)); item 7 **PASS with caveats** (packet verifier rerun: `129531` checks default, `130683` with `--extended`, `OK`; `11` of `14` mutations caught, the `3` uncaught ones are semantically equivalent on the checked data: dropping the kernel equality (`val <= 0` still holds), `minperiod <= q` (always true) and strictness `val < 0 -> <= 0` (no zero with minimal period `q` exists)); `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
@@ -2904,8 +2947,9 @@ against the full window DP. Verified finite: the all-`e` diagonal table at
 (rigorous interval, width `8.2*10^-67`), and `L*KL = 95.062268` at
 `L = 256, e = 64`. Computed float (validated exactly at `L <= 256`): the
 diagonal at `e = L/4` to `L = 8192`, where `L*KL` is still rising
-(`565`), so the diagonal family does not refute (Info-Upper) and does not
-prove it either. The documented obstruction is the missing uniform
+(`565`; superseded by the exact peak and decline, see the second-packet
+entry below), so the diagonal family does not refute (Info-Upper) and
+does not prove it either. The documented obstruction is the missing uniform
 second-order local limit expansion at bulk mean `lambda = L/3600 >= 5.5`.
 (Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
 **O4 stays OPEN.**
@@ -2933,6 +2977,53 @@ the branch. (Info-Upper) stays a **conjecture**, Corollary 6.2 stays
 conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-L1-R-L5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-17, O4 diagonal count-law second packet;
+unaudited).** The note [x10-o4-law2-506.md](x10-o4-law2-506.md) (exact
+verifier [verify_506_x10_o4_law2.py](verify_506_x10_o4_law2.py)) pushes the
+exact count-law computation past the float frontier. Computed exact
+(certified intervals, not floats): the `e = L/4` family of `L*KL` from
+`L = 256` to `L = 65536`, including the conjecture's threshold `L = 20000`
+and the bulk-mean points `lambda = 4, 6`; it **peaks at `L = 8192`**
+(`564.8591463703`) and then **declines** (`547.95, 531.11, 521.83` at
+`16384, 32768, 65536`), so the `e = Theta(L)` family is bounded by `565`
+on that range and does not grow - the earlier float reading "still
+rising" was limited to `L <= 8192` and is superseded. Also exact: at
+`L = 8192` the values `913.09, 844.37, 732.85, 564.86` for
+`e = L/32, L/16, L/8, L/4` (decreasing in `e`), and the `e = 1` curve to
+`L = 4096` (`1109.8428627876`, the maximum exact value known). The exact
+`e = 1` value at `L = 8192` remains resource-limited (killed by the
+environment's resource limit in every attempt, also with two processes).
+The exact Taylor analysis at `e = L/4` locates the missing input of
+(Info-Upper): the second-order term is `chi^2/2` with `KL/T_2` in
+`[0.76, 0.85]`, the exact `chi^2` is consistent with `~1430/L` but is
+**not proved** `O(1/L)`, and `max |p/q - 1| = 2.025 > 1` is outside the
+termwise geometric region. (Info-Upper) stays a **conjecture**,
+Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-17, O4 diagonal count-law second-packet
+audit).** The note [x10-o4-law2-506.md](x10-o4-law2-506.md) is
+independently audited in
+[x10-o4-law2-506-review.md](x10-o4-law2-506-review.md) §0 (own exact
+verifier
+[verify_506_x10_o4_law2_audit.py](verify_506_x10_o4_law2_audit.py),
+`76` exact checks, no shared code): **PASS with repairs** R-A1-R-A4
+(applied on this audit branch; the repaired note is not re-audited).
+All twelve `e = L/4` rows reproduce exactly (`95.0622683203187` to
+`521.8313945016136`; in five rows the last printed digit is a float
+rounding, R-A1), as do the three further `L = 8192` lags
+(`913.0888258589, 844.3722484650, 732.8482950688`) and `e = 1` at
+`L = 1024, 2048, 4096` (`689.3274350342168, 974.8862504942775,
+1109.8428627876213`; the last printed digit differs, R-A1). The
+third-order column is `-T_3`, not `-T_3/6` (R-A2), and the
+direct-convolution check is in the audit's verifier, not the committed
+one (R-A3). The "still rising" float reading of
+[x10-o4-law-506.md](x10-o4-law-506.md) is superseded there by a dated
+note (R-A4). The `e = 1` value at `L = 8192` remains resource-limited.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional,
+and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1-R-A4 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
