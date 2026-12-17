@@ -1,6 +1,8 @@
 # X10 O7 joint: the box (product) comparison at the two-run pair is obstructed, exactly
 
-Status: **research note; unaudited.** Session 50, 2026-12-17, branch
+Status: **research note; independently audited in
+[x10-o7-joint-506-review.md](x10-o7-joint-506-review.md) §0 (PASS with
+repairs R-J1--R-J4, 2026-12-17, applied inline; see Section 9).** Session 50, 2026-12-17, branch
 `research/506-s50-o7joint-20261217`, based on `origin/optimal-noisy`. It
 attacks `(6.1*)` of [lemmaw-saddle-506.md](lemmaw-saddle-506.md) Section 5
 (as repaired, R-SAD-6) using the box normal form LLT-1, the Hellinger
@@ -36,7 +38,7 @@ Companion finite verifier:
 [`verify_506_x10_o7_joint.py`](verify_506_x10_o7_joint.py) (standard
 library only; integers and `Fraction`s only; no randomness; no floating
 point in any decision; no code shared with any other 506 verifier;
-`OK (10937 exact checks)` in about 31 s).
+`OK (10939 exact checks)` in about 45 s).
 
 Labels: **proved here**, **imported audited** (named note with independent
 PASS audit, at that scope), **imported standard** (textbook inequality in
@@ -112,8 +114,9 @@ is unchanged (it follows from `H_n^2 -> 2` and `TV >= H^2/2`).*
 
 **What this does and does not settle.** It documents exactly where the box
 comparison of `(6.1*)` loses: the per-read joint law of the counts is not
-close to any product law (TV `>= 19/20` finite, `>= 91/100` proved at large
-`L`), so the `n`-fold comparison error is `1-o(1)` at the target `n = n_L`,
+close to the product of its marginals (TV `>= 19/20` finite, `>= 91/100`
+proved at large `L`; the proved statement is about that product law, not
+about every product law, R-J2), so the `n`-fold comparison error is `1-o(1)` at the target `n = n_L`,
 of the same size as the entire gap `(6.1*)` asks about; and the exact
 `n = 1` table (Section 4) shows the product gap exceeding the joint gap by
 more than `1/50`. It does **not** decide `(6.1*)`: neither
@@ -244,7 +247,8 @@ on every pair, `TV_n >= H_n^2/2`. With `H^2 >= 8/5` (finite, `L = 4`),
 arithmetic in the verifier (blocks [C]--[E]), truth `g_L`; `TV` is
 `TV(P_x,Q_x)`, `q_in` the product mass on the joint support and `H^2_low`
 a rigorous rational lower bracket of `H^2` (40-digit `isqrt` brackets of
-the atom square roots). The last two columns are the largest positive and
+the atom square roots; R-J1: the packet verifier's [E] block now brackets
+in this direction and covers `L = 4..8`). The last two columns are the largest positive and
 the most negative pairwise correlations of `(F_w)` (block [I]); decimals
 are renderings of exact rationals.
 
@@ -282,8 +286,9 @@ additive gain of a factor `1.45` from combining coordinates. So the
 comparison does not merely have an uncontrolled error: at `n = 1` it
 already overstates the achievable box gap by more than `1/50`. This is
 the finite shadow of Theorem J2: the coordinates are strongly dependent
-(Theorem J4), in both directions, so no product law can track the lower
-orthants.
+(Theorem J4), in both directions, so the product-of-marginals law cannot
+track the lower orthants (R-J2: other product laws are not excluded by the
+proved bound).
 
 For completeness: the exact values of the per-read `H^2` in the table are
 consistent with the limit `H^2 -> 2` (mutual singularity); no asymptotic
@@ -299,7 +304,11 @@ agree to first order in `H^2` and differ at second order; the identity
 Exact two-atom witness: `P = (1/2,1/2)`, `Q = (1,0)`, `H^2 = 2-sqrt 2`.
 Then `H_2^2 = 2-2(1/2) = 1` exactly (affinity `1/sqrt 2`), while
 `1-(1-H^2)^2 = 0.8284...`, a difference of `> 1/10` (verified exactly with
-square-root brackets, block [F]).
+square-root brackets, block [F]). Concretely the wrong form occurs at
+[lemmaw-llt-506.md](lemmaw-llt-506.md) lines 89 (LLT-2 statement), 310
+(Lemma 4.1) and 324 (its proof), in
+[lemmaw-llt-506-review.md](lemmaw-llt-506-review.md) line 85, and in
+[lemmaw-saddle-506.md](lemmaw-saddle-506.md) line 377 (R-J3).
 
 This affects no conclusion: LLT-2 uses only `H_n^2 <= n H^2`, which
 Bernoulli's inequality still gives; and in the saddle note `n_L h^2 -> infty`
@@ -332,8 +341,8 @@ No general lower bound is claimed. O7 stays **OPEN**.
 
 `python3 docs/research/verify_506_x10_o7_joint.py` (exact
 integer/`Fraction` arithmetic; square roots bracketed with `isqrt` at 40
-decimal digits; no randomness; independent code), `OK (10937 exact
-checks)` in about 31 s, peak memory well below 2 GB:
+decimal digits; no randomness; independent code), `OK (10939 exact
+checks)` in about 45 s, peak memory well below 2 GB:
 
 - [A] `|T(g)| = L+2` and the explicit window shape, `L = 4..8`;
 - [B] the ternary parametrisation for every `t`, `L = 4..6`, with `3^L`
@@ -343,7 +352,7 @@ checks)` in about 31 s, peak memory well below 2 GB:
   dictionaries, normalised), and the support identity at `L = 4`;
 - [D] `TV >= 19/20`, `q_in <= 1/20` and `TV = 1-q_in` when the product
   atom is dominated, `L = 4..8`;
-- [E] the exact Hellinger lower bracket `>= 8/5`, `L = 4..6`;
+- [E] the exact Hellinger lower bracket `>= 8/5`, `L = 4..8` (R-J1);
 - [F] the two-atom witness: `H_2^2 = 1` exactly, the alternative formula off
   by `>= 1/10`, and the `L = 4` bracket fed through the correct formula;
 - [G] the band `|k(Y,C A^{L-2} C) - k(Y,A^L)| <= 2` for every ternary `t`,
@@ -415,3 +424,35 @@ middle-block formula, which this packet did not reach.
 `origin/optimal-noisy`; this note, its verifier and the O7 gap-map entry
 are committed on it (signed; see branch history). Not merged into
 `optimal-noisy` or `main` by this packet.
+
+## 9. Audit repairs (2026-12-17)
+
+Independent audit: [x10-o7-joint-506-review.md](x10-o7-joint-506-review.md)
+§0 (verifier
+[verify_506_x10_o7_joint_audit.py](verify_506_x10_o7_joint_audit.py),
+18557 exact checks, no shared code). The repairs applied inline are:
+
+- **R-J1** (Theorem J2(a), Section 7 block [E]). In the packet verifier
+  `hellinger2_lower` summed `sqrt_lower(p q)`, so it returned
+  `2 - 2 aff_lower >= H^2`: an *upper* bracket of `H^2`, not a lower one;
+  and [E] covered only `L = 4..6` while the table claims `H^2 >= 8/5` at
+  `L = 4..8`. Repaired to `sqrt_upper` (a rigorous lower bracket) and to
+  `L = 4..8`; the check count is 10939. No value changes.
+- **R-J2** (Section 0, Section 4). "Not close to any product law" is
+  narrowed to the product of the marginals `Q_x = tensor_w P_{x,w}`. A
+  point mass is a product law and is at exact TV `671431/1440000 =
+  0.46627...` from the `L = 4` joint law under `g`, so the literal "any"
+  is false; only `Q_x` is bounded.
+- **R-J3** (Lemma J5, Section 5). The wrong form `1-(1-H^2)^n` is not only
+  in Lemma 4.1 of the LLT note: it is at
+  [lemmaw-llt-506.md](lemmaw-llt-506.md) lines 89 (LLT-2 statement), 310
+  (Lemma 4.1) and 324 (its proof), in
+  [lemmaw-llt-506-review.md](lemmaw-llt-506-review.md) line 85, and in
+  [lemmaw-saddle-506.md](lemmaw-saddle-506.md) line 377. The LLT note is
+  repaired on this branch (R-J5 there, its Section 10). Effects: LLT-2's
+  criterion is unaffected (`H_n^2 <= n H^2` holds in either form); the
+  saddle note's displayed limit `H_n^2 -> 1` should read `H_n^2 -> 2`,
+  while its conclusion `TV_n -> 1` is unaffected (it is proved from the
+  affinity product in the same bullet, R-SAD-7); the LLT review's verdict
+  is unaffected.
+- **R-J4** (Status). The Status line records this audit.

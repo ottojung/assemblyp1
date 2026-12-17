@@ -124,6 +124,13 @@ def sqrt_lower(f, digits=40):
     return Fraction(math.isqrt(num // den), 10 ** digits)
 
 
+def sqrt_upper(f, digits=40):
+    """A rigorous rational upper bound of sqrt(f) for f >= 0 (repair R-J1)."""
+    num = f.numerator * 10 ** (2 * digits)
+    den = f.denominator
+    return Fraction(math.isqrt(num // den) + 1, 10 ** digits)
+
+
 def tv_product(joint, K):
     """Exact TV(joint, product of marginals) and product mass on the support."""
     marg = [defaultdict(Fraction) for _ in range(K)]
@@ -145,6 +152,12 @@ def tv_product(joint, K):
 
 
 def hellinger2_lower(joint, K):
+    """A rigorous rational LOWER bound of H^2 = 2 - 2 sum sqrt(p q).
+
+    sqrt_upper gives aff_upper >= aff, hence 2 - 2 aff_upper <= H^2.
+    (Repair R-J1, 2026-12-17: the earlier sqrt_lower gave 2 - 2 aff_lower
+    >= H^2, an upper bracket.)
+    """
     marg = [defaultdict(Fraction) for _ in range(K)]
     for vec, p in joint.items():
         for i in range(K):
@@ -154,7 +167,7 @@ def hellinger2_lower(joint, K):
         q = Fraction(1)
         for i in range(K):
             q *= marg[i][vec[i]]
-        aff += sqrt_lower(p * q)
+        aff += sqrt_upper(p * q)
     return 2 - 2 * aff
 
 
@@ -217,7 +230,9 @@ tv_table = {}
 for L in range(4, 9):
     S, g = two_run(L)
     T = T_order(L)
-    j = joints[(L, "g")] if (L, "g") in joints else per_read_joint(g, T, L)
+    if (L, "g") not in joints:
+        joints[(L, "g")] = per_read_joint(g, T, L)
+    j = joints[(L, "g")]
     tv, q_in, dominated = tv_product(j, len(T))
     tv_table[L] = (tv, q_in)
     check(tv >= Fraction(19, 20), "TV >= 19/20 at L=%d" % L)
@@ -228,10 +243,10 @@ for L in range(4, 9):
 # ---------------------------------------------------------------- [E]
 print("[E] exact Hellinger lower brackets")
 h2_table = {}
-for L in range(4, 7):
+for L in range(4, 9):
     S, g = two_run(L)
     T = T_order(L)
-    j = joints[(L, "g")] if (L, "g") in joints else per_read_joint(g, T, L)
+    j = joints[(L, "g")]
     h2 = hellinger2_lower(j, len(T))
     h2_table[L] = h2
     check(h2 >= Fraction(8, 5), "H^2 >= 8/5 at L=%d" % L)
