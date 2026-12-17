@@ -36,8 +36,7 @@ records the audited scope and remaining proof obligations at that revision.
   the [full-read information audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o4-info-506-review.md),
   and the [full-read soundness audit](https://github.com/ottojung/assemblyp1/blob/31014e761f2df625e8cc9510550918a97b73facd/docs/research/x10-o5-gate-506-review.md).
   The [q15 Lean guard audit](https://github.com/ottojung/assemblyp1/blob/e3ba3aae95b26b09673ab31ea3e60b17fa8e17b1/docs/research/lean-506-guard-q15-review-506.md)
-  adds kernel-checked evidence for parts of the guard. The whole-guard
-  runtime obligation E43 remains open.
+  adds kernel-checked evidence for parts of the guard.
 - The latest [near-full reduction audit](https://github.com/ottojung/assemblyp1/blob/1dcd34264435f1694234b5c83f5b24221d3acd18/docs/research/x10-o3-step-506-review.md)
   confirms counterexamples to both proposed reduction steps for C2-ROT.
   C2-ROT and O3 remain open. The [local-limit audit](https://github.com/ottojung/assemblyp1/blob/1dcd34264435f1694234b5c83f5b24221d3acd18/docs/research/lemmaw-llt-506-review.md)
@@ -55,7 +54,7 @@ records the audited scope and remaining proof obligations at that revision.
 
 The December 17 audits add scoped evidence for the near-full band (O3),
 the full-read decoder and soundness obligations (O4 and O5), and the
-shared soundness certificate (O7). All four obligations remain open.
+shared soundness certificate (O7).
 The [q17 Lean audit](https://github.com/ottojung/assemblyp1/blob/e56d87f7c5b59a5621eea768c69059b75451649d/docs/research/lean-506-guard-q17-review-506.md)
 extends the checked parts of the guard. The whole-guard runtime obligation
 E43 remains open.
