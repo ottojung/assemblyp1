@@ -1185,8 +1185,14 @@ theorem winStage_WinIn {L n : ℕ} (st : State (width n L)) (g : DNARead L)
 /-- The tail of one read: advance the pointer and decrement the counter. -/
 def readTail : List Instr := [.bin .add rPtr rPtr rL, .bin .sub rI rI rOne]
 
+/-- The window stage at `x = 0`. -/
+def winStage0 : Code := .seq (block (winSetup 0)) (.seq winLoop (block winSplit))
+
+/-- The window stage at `x = 1`. -/
+def winStage1 : Code := .seq (block (winSetup 1)) (.seq winLoop (block winSplit))
+
 /-- One read: the two window stages and the tail. -/
-def readBody : Code := .seq (winStage 0) (.seq (winStage 1) (block readTail))
+def readBody : Code := .seq winStage0 (.seq winStage1 (block readTail))
 
 /-- Invariant of the read loop: `i` reads remain, the pointer is past the
 first `n-i`, and the accumulators hold the positive and negative sums of the
