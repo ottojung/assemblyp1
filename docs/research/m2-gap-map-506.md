@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q19-review-506.md](lean-506-guard-q19-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (verifier and documentation only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q19-506.md](lean-506-guard-q19-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the lagCount word of the (BND) table build for one coordinate - the pair-indicator block lagInd (15 steps), the counter block lagInc (11 steps, with q = (p+t) mod L recomputed by one addition and one mod), the 27-step body re-establishing the LagInv invariant, and the loop lagLoop at 28 j + 1 steps leaving lagCount in the counter (lagScan_runs, lagPref_eq_lagCount) - so that with q18 both table words are computed per coordinate from the flat input in O(nL) under the gate, but the driver over the 16(L-1) coordinates and the table writes, BTabMem, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+NOTE: [lean-506-guard-q20-506.md](lean-506-guard-q20-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the coordinate driver of the (BND) table build end to end - for each of the 16(L-1) coordinates it runs q18's xiSum loop and q19's lagCount scan (recomputing rT = s+1 after the xi loop, since q18's rI is q17's rT), stores the two words at base + 2j and base + 2j + 1, proves the resulting memory is BTabMem, and composes with q17's bndLoop into one (BND) stage derivation in (42 n + 28 L + 114) GB + 25 steps (at most 2944 nL + 25 under the gate) whose output bit is the (BND) conjunct bndConjOK of psiOK - but the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
