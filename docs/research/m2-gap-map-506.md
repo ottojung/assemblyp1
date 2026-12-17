@@ -2977,6 +2977,24 @@ conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-L1-R-L5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-17, O4 chi-square-route packet; unaudited).**
+The note [x10-o4-law3-506.md](x10-o4-law3-506.md) (exact verifier
+[verify_506_x10_o4_law3.py](verify_506_x10_o4_law3.py)) attacks (Info-Upper) through
+`KL <= log(1+chi^2) <= chi^2`, which needs `L*chi^2` bounded; it does **not** prove that
+bound. Proved: the exact reduction of the forward chi-square to the kernel of the bulk
+convolution power, `chi^2 = sum_{j,j'>=1} c_j c_{j'} T_{j,j'}` with
+`T_{j,j'} = sum_k A_{k-j}A_{k-j'}/A_k`, `A = gA_m^{e-3}` (Lemma X1); and
+`T_{j,j'} >= (1199/1200)^2` in the displayed entries (Lemma X3, from log-concavity and
+Markov). Computed exact: at `e = L/4` the pooled `L*chi^2` is
+`213.71, 423.61, 741.54, 1132.46, 1423.58, 1429.61` at `L = 256..8192`, and
+`S_1(N)-1 = (1200+o(1))/N`. The missing input is an explicit `C_{j,j'}` with
+`T_{j,j'}(N)-1 <= C_{j,j'}/N`. A float scan over `e = L/m`, `m = 4..32`, shows the peak
+of `L*chi^2` growing with `m` (`1429.6, 2400.2, 3391.6, 4209.6`) and the peak of `L*KL`
+growing (`564.9, 743.3, 891.0, 987.9`), `e = 1` still giving the largest exact value
+(`1109.8428627876` at `L = 4096`); whether these peaks stay bounded is open.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
