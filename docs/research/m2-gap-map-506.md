@@ -340,11 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q20-review-506.md](lean-506-guard-q20-review-506.md) §Verdict
+AUDIT: [lean-506-guard-q21-review-506.md](lean-506-guard-q21-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (verifier and documentation only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q20-506.md](lean-506-guard-q20-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the coordinate driver of the (BND) table build end to end - for each of the 16(L-1) coordinates it runs q18's xiSum loop and q19's lagCount scan (recomputing rT = s+1 after the xi loop, since q18's rI is q17's rT), stores the two words at base + 2j and base + 2j + 1, proves the resulting memory is BTabMem, and composes with q17's bndLoop into one (BND) stage derivation in (42 n + 28 L + 114) GB + 25 steps (at most 2944 nL + 25 under the gate) whose output bit is the (BND) conjunct bndConjOK of psiOK - but the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
-
+NOTE: [lean-506-guard-q21-506.md](lean-506-guard-q21-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines two of the three conjuncts of the (S) branch operationally - the gate gateSmall L u n as a fixed program with the bounded division chain q = n/10^6, d = q/L, q14's ceil-halving count of Nat.clog 2 L and the truncated comparison u + clog + 1 <= d, in 10 * clog 2 L + 53 steps (at most 103 for L <= 17), and the letter-mean test UMsmall by running q12's (UM) machine at exponent u-3, in 519 steps - with output bits equal to the corresponding (S) conjuncts; but smallLinOK over suppSmall is not refined operationally, so the (S) branch is not assembled, and the short-circuit assembly of psiOK is not done, so the whole-guard O(nL) runtime is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
