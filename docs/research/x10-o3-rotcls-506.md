@@ -1,11 +1,37 @@
 # O3 `c = 2`, `G >= L`: the period family of lag-valid rotations, and a full-lag non-rotation at `m = 31` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; not yet independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
-Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
+Status: **analytical note with exact finite checks; independently audited
+2026-12-17** ([x10-o3-rotcls-506-review.md](x10-o3-rotcls-506-review.md), PASS
+with repairs R-A1 to R-A4 below). No Lean formalization, no milestone
+completion, no leaf upgraded. Issue #506, milestone 2, exactly `eps = 1/20`,
+under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3rotcls-20261217`, based on `origin/optimal-noisy`
 (`1dcd3426`, which contains the audited O3-step packet).
+
+**Audit repair note (2026-12-17, R-A1 to R-A4).** Independently audited in
+[x10-o3-rotcls-506-review.md](x10-o3-rotcls-506-review.md) with
+[verify_506_x10_o3_rotcls_audit.py](verify_506_x10_o3_rotcls_audit.py)
+(written from scratch, no code shared with the packet verifier).
+R-A1: the parenthetical in Corollary ROT-PER `(for k = 0, z = P and b = 0)`
+is false; for `k = 0` the defect is `b = Delta ++ 0^G`, which is zero only
+when `q | r` (counterexample `m = 13`, `d = 2`, `u = 10`, in regime:
+`b = [-1, 1, 0^11]`). R-A2: the `Q_s` identity of Lemma ROT-PER-RES is
+narrowed to `1 <= s <= m-k`; for `s > m-k` the head-to-tail pairs are not of
+the `TOP` form and the identity fails (in-regime counterexample
+`m = 13, d = 2, u = 10, k = 2, s = 12`: `Q_12 = 1`, printed right-hand side
+`0`). R-A3: Lemma N10-ID as printed is false; the boundary correction must
+contain `B` in both factors. It is replaced by the corrected identity below
+(proved), with the in-regime counterexample
+`m = 13, L = 11, d = 2, u = 01, z = 11111000000, s = 7`: `D_7 = -4`, printed
+right-hand side `-3`. The printed identity happens to hold on the packet
+verifier's range (`m <= 12`, `d <= 4`), where the correction term is
+identically zero, so Block F does not exercise it. R-A4: the Sec. 7
+description of Block B says it checks the residue sums of Lemma
+ROT-PER-RES; it checks the defect shape and the `Q_s` pieces only (the
+residue sums are checked in the audit verifier). All other statements of
+the note were re-derived and reproduced; no theorem or finite count
+changes.
 
 This packet continues the `c = 2` chain after the classification packet
 [x10-o3-twoarc-506.md](x10-o3-twoarc-506.md), the reduction packet
@@ -121,7 +147,8 @@ difference of the periodic word `p` and spans `G-k` positions.
 
 **Statement.** Let the rotation class of `z = rot_k(P)` meet the `q`-orbit,
 i.e. `q | min(k, G-k)`, and take the representative with `0 < k <= G` and
-`q | k` (for `k = 0`, `z = P` and `b = 0`). Then
+`q | k` (for `k = 0`, `z = P` and `b = Delta ++ 0^G`, which is zero iff
+`q | r`; R-A1). Then
 
 ```
 b = Delta  on [0, d),   0 on [d, m-k),   -Delta  on [m-k, m),
@@ -153,7 +180,8 @@ classification: the converse is Conjecture ROT-CLS in Sec. 3.
 **Statement.** In the setting of Corollary ROT-PER with `0 < k <= G` and
 `k = j d` (a full number of periods), the residue sums of the defect are
 `B_rho := sum_{j' = rho mod d} b_{j'} = Delta_rho - j Delta_{rho-r}`, and the quadratic
-pieces are
+pieces are, for `1 <= s <= m-k` (R-A2; the range is what the proof needs,
+`g = m-k-s >= 0`),
 
 ```
 Q_s = 1_{s<d} T_s + 1_{s<k} sum_{t<k-s} Delta_t Delta_{t+s} - 1_{G-k<s<=m-k} TOP_{m-k-s},
@@ -348,12 +376,12 @@ a mathematical finding. The exact census range of the tool is therefore
 `m <= 32`. (The rotation-level checks in Sec. 3 use arbitrary-precision
 integers and are unaffected.)
 
-### 4.4 Lemma N10-ID (proved here)
+### 4.4 Lemma N10-ID (corrected here, R-A3)
 
 **Statement.** With `B := v z` (an anagram of `w`), for every `s in [1,m)`,
 
 ```
-D_s = n_10(w,s) - n_10(B,s) - sum_{i<s} w_{m-s+i} (w_i - B_i),
+D_s = n_10(w,s) - n_10(B,s) - sum_{i<s} (w_{m-s+i} - B_{m-s+i}) (w_i - B_i),
 ```
 
 where `n_10(W,s) := #{j : W_j = 1, W_{j+s} = 0}` (circular).
@@ -361,17 +389,24 @@ where `n_10(W,s) := #{j : W_j = 1, W_{j+s} = 0}` (circular).
 **Proof.** `n_11(W,s) = o - n_10(W,s)` for a word `W` of weight `o`, and `S`,
 `T` have the same weight `2 o` (`o = |w|_1`), so
 `D_s = n_10(T,s) - n_10(S,s)`. `T = w + w` is `m`-periodic, so
-`n_10(T,s) = 2 n_10(w,s)`. For `S = w + B`,
-`n_10(S,s) = n_10(w,s) + n_10(B,s) + sum_{j=m-s}^{m-1} w_j (w_{j+s-m} - B_{j+s-m})`,
-splitting the pairs `(j,j+s)` with `j < m-s` (inside `w` then inside `B`) from
-the `s` crossing pairs. Substituting `i = j+s-m` gives the displayed
-correction. `[]`
+`n_10(T,s) = 2 n_10(w,s)`. For `S = w + B`, splitting the circular pairs
+`(j,j+s)` into inside-`w`, inside-`B`, `w`-to-`B` and `B`-to-`w`:
+`n_10(S,s) = n_10(w,s) + n_10(B,s) - sum_i w_{m-s+i}(1 - w_i) - sum_i B_{m-s+i}(1 - B_i) + sum_i w_{m-s+i}(1 - B_i) + sum_i B_{m-s+i}(1 - w_i)`,
+since the wrap-around pairs of the circular counts of `w` and `B` are not
+inside pairs of `S`. Collecting,
+`D_s = n_10(w,s) - n_10(B,s) - sum_i (w_{m-s+i} - B_{m-s+i})(w_i - B_i)`. `[]`
 
-The identity is checked for every `G >= L` instance with `m <= 12`, `d <= 4`
-and every anagram in Block F. It shows what a non-rotation proof would have
-to use: the boundary correction `sum_i w_{m-s+i}(w_i - B_i)` couples `B` to
-`w` only through `s` letters, so the lags alone constrain `B` only weakly
-there. That is exactly why a non-rotation survives at `m = 31`.
+The printed form of the previous version, `sum_i w_{m-s+i}(w_i - B_i)`, is
+false: `m = 13, L = 11, d = 2, u = 01, z = 11111000000, s = 7` gives
+`D_7 = -4` but the printed right-hand side `-3`. The identity is checked for
+every `G >= L` instance with `m <= 12`, `d <= 4` and every anagram in Block F
+of the packet verifier; on that range the correction term is identically
+zero, so Block F checks only the uncorrected part. The corrected identity is
+checked in the audit verifier. It shows what a non-rotation proof would have
+to use: the boundary correction `sum_i (w_{m-s+i} - B_{m-s+i})(w_i - B_i)`
+couples `B` to `w` only through the last and first `s` letters, so the lags
+alone constrain `B` only weakly there. That is exactly why a non-rotation
+survives at `m = 31`.
 
 ### 4.5 Status of `C2-ROT`
 
@@ -437,8 +472,8 @@ about 2 minutes):
 - **A** (`294`). Lemma ROT-GEN for every `G >= L` instance with `m <= 14`,
   `d <= 6`, every `u` and every rotation.
 - **B** (`1936`). Corollary ROT-PER (defect shape) and Lemma ROT-PER-RES
-  (residue sums, quadratic pieces) for the same range and every `q`-orbit
-  `k`.
+  (quadratic pieces for `s <= m-k`; the residue sums are not checked here,
+  R-A4) for the same range and every `q`-orbit `k`.
 - **C** (`222`). Proposition ROT-PER-LOW: `D_s = 0` for `s <= G-k`, every
   `G >= L` instance with `m <= 16`, `d <= 5`, every `q`-orbit `k <= G/2`.
 - **D** (`1352`). Rotation classification in range (`m <= 20`, `d <= 5`,
@@ -454,7 +489,9 @@ about 2 minutes):
   its top failures `(18,1), (19,-2), (20,3)` and `V_full = {P}` (`P` count
   `3`).
 - **F** (`102`). Lemma N10-ID for every `G >= L` instance with `m <= 12`,
-  `d <= 4`, every anagram and every `s`.
+  `d <= 4`, every anagram and every `s`. On this range the correction term is
+  identically zero (R-A3), so the check tests only the uncorrected part; the
+  corrected identity is checked in the audit verifier.
 
 The `m = 31, 32` census rows of Sec. 4.3 are the committed Go searcher
 ([verify_506_x10_o3_crot_census.go](verify_506_x10_o3_crot_census.go)) run
@@ -503,8 +540,9 @@ the witnesses (complete for the stated ranges, not proof beyond them); one
 exact counterexample (the `m = 31` non-rotation) refuting a normal-form
 conjecture; imported at audited scope: END-LAG, END-SPEC, ROT-BQ,
 C2-DEFECT, GEN-LOW, C2-PREF-STRONG, ZERO-LAG, HIGH-ID and the census through
-`m = 30`. No general lower bound, no Lean, no milestone completion, no
-independent audit yet.
+`m = 30`. No general lower bound, no Lean, no milestone completion. The
+independent audit is [x10-o3-rotcls-506-review.md](x10-o3-rotcls-506-review.md)
+(PASS with repairs R-A1 to R-A4, 2026-12-17).
 
 **Assumptions.** #506 scope lock; exactly `eps = 1/20`; the all-words fibre
 convention of `C_506`; exact arithmetic; `5m < 6L`; binary alphabet in the
