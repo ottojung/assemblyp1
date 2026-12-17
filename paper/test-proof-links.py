@@ -347,7 +347,7 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn("must name the manuscript revision", result.stderr)
         self.assertFalse(self.archive.exists())
 
-    def test_versioned_pdf_build_uses_committed_inputs_and_timestamp(self):
+    def test_publication_pdf_builds_use_committed_inputs_and_timestamp(self):
         self.git("tag", "paper-v1.0.0")
         profile = self.paper / ".guix-profile"
         (profile / "etc").mkdir(parents=True)
@@ -365,14 +365,16 @@ class ArchiveTests(unittest.TestCase):
         latexmk.chmod(0o755)
         pdf = self.paper / "main.pdf"
         links = self.paper / "lean-proof-links.tex"
+        archive_path = self.paper / "assemblyp1-arxiv-source.zip"
 
-        def build(tag, epoch=None, fail=False):
+        def build(tag, epoch=None, fail=False, publication=False):
             env = {**os.environ, "ASSEMBLYP1_PAPER_TAG": tag,
                    "TEST_FAIL_LATEXMK": str(int(fail))}
             env.pop("SOURCE_DATE_EPOCH", None)
             if epoch is not None:
                 env["SOURCE_DATE_EPOCH"] = epoch
-            return subprocess.run(["sh", str(self.paper / "build.sh"), "-silent"],
+            mode = ["--publication"] if publication else []
+            return subprocess.run(["sh", str(self.paper / "build.sh"), *mode, "-silent"],
                                   cwd=self.repo, capture_output=True, text=True, env=env)
 
         first = build("paper-v1.0.0")
@@ -383,6 +385,10 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(pdf.read_text(), tagged_build)
         frozen = links.read_bytes()
         self.assertIn(rb"\AssemblyPaperTag}{paper-v1.0.0}", frozen)
+        tagged_archive = archive_path.read_bytes()
+        with ZipFile(archive_path) as archive:
+            self.assertEqual(archive.read("lean-proof-links.tex"), frozen)
+            self.assertEqual(archive.read("main.tex"), (self.paper / "main.tex").read_bytes())
 
         aux = self.paper / "main.aux"
         aux.write_text(r"\newlabel{interrupted-build}{{1}{")
@@ -392,28 +398,44 @@ class ArchiveTests(unittest.TestCase):
         self.assertNotEqual(failed.returncode, 0)
         self.assertEqual(pdf.read_text(), "Existing preview PDF")
         self.assertEqual(links.read_text(), "Existing preview links")
-        self.assertFalse(list(self.paper.glob(".tagged-build.*")))
+        self.assertEqual(archive_path.read_bytes(), tagged_archive)
+        self.assertFalse(list(self.paper.glob(".publication-build.*")))
 
         repeated = build("paper-v1.0.0", epoch="1")
         self.assertEqual(repeated.returncode, 0, repeated.stderr)
         self.assertEqual(pdf.read_text(), tagged_build)
         self.assertEqual(links.read_bytes(), frozen)
+        self.assertEqual(archive_path.read_bytes(), tagged_archive)
         self.assertEqual(aux.read_text(), r"\newlabel{interrupted-build}{{1}{")
-        self.assertFalse(list(self.paper.glob(".tagged-build.*")))
+        self.assertFalse(list(self.paper.glob(".publication-build.*")))
+
+        rolling = build("", epoch="1", publication=True)
+        self.assertEqual(rolling.returncode, 0, rolling.stderr)
+        rolling_archive = archive_path.read_bytes()
+        self.assertNotEqual(rolling_archive, tagged_archive)
+        with ZipFile(archive_path) as archive:
+            self.assertEqual(archive.read("lean-proof-links.tex"), links.read_bytes())
+        self.assertEqual(pdf.read_text(), tagged_build)
+        self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
+        self.assertEqual(aux.read_text(), r"\newlabel{interrupted-build}{{1}{")
+        self.assertFalse(list(self.paper.glob(".publication-build.*")))
 
         with (self.paper / "main.tex").open("a") as draft:
             draft.write("% Local manuscript draft\n")
-        rejected = build("paper-v1.0.0")
-        self.assertNotEqual(rejected.returncode, 0)
-        self.assertIn("Uncommitted manuscript input: main.tex", rejected.stderr)
+        for tag, publication in (("paper-v1.0.0", False), ("", True)):
+            rejected = build(tag, publication=publication)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn("Uncommitted manuscript input: main.tex", rejected.stderr)
         self.assertEqual(pdf.read_text(), tagged_build)
-        self.assertEqual(links.read_bytes(), frozen)
+        self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
+
+        self.assertEqual(archive_path.read_bytes(), rolling_archive)
 
         preview = build("", epoch="1")
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertEqual(pdf.read_text(), tagged_build + f"1: {options} -silent\n")
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
-        self.assertFalse((self.paper / "assemblyp1-arxiv-source.zip").exists())
+        self.assertEqual(archive_path.read_bytes(), rolling_archive)
 
     def test_changed_sources_do_not_replace_existing_outputs(self):
         self.archive.write_bytes(b"existing zip")

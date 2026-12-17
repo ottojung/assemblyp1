@@ -54,9 +54,6 @@ jobs:
             printf 'ASSEMBLYP1_PAPER_TAG=%s\n' "$GITHUB_REF_NAME" >> "$GITHUB_ENV"
           fi
 
-      - name: Package standalone arXiv LaTeX sources
-        run: python3 paper/package-arxiv.py
-
       - name: Install verified GNU Guix binary
         shell: bash
         run: |
@@ -97,8 +94,8 @@ jobs:
           done
           exit 1
 
-      - name: Build white paper
-        run: bash ./paper/build.sh -norc
+      - name: Build white paper and standalone LaTeX sources
+        run: bash ./paper/build.sh --publication
 
       - name: Record the source revision and document checksums
         shell: bash

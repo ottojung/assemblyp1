@@ -21,6 +21,7 @@ ROOT = PAPER.parent
 MAIN = Path("main.tex")
 MAIN_INPUTS = (MAIN, Path("preamble.tex"), Path("references.bib"))
 LINKS = Path("lean-proof-links.tex")
+ARCHIVE_NAME = "assemblyp1-arxiv-source.zip"
 INPUT = re.compile(r"\\(?:input|include|addbibresource)\s*\{([^}]+)\}")
 
 
@@ -87,10 +88,10 @@ def write_archive(target: Path, inputs: dict[Path, bytes]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--output", type=Path, default=PAPER / "assemblyp1-arxiv-source.zip")
+    mode.add_argument("--output", type=Path, default=PAPER / ARCHIVE_NAME)
     mode.add_argument("--links-only", action="store_true",
                       help="verify committed manuscript inputs and write only the frozen TeX links")
-    mode.add_argument("--stage", type=Path, help="write verified inputs to a clean build directory")
+    mode.add_argument("--stage", type=Path, help="write and extract the verified source ZIP in a build directory")
     options = parser.parse_args()
     revision = git("rev-parse", "HEAD").decode().strip()
     target = options.output.resolve()
@@ -104,17 +105,16 @@ def main() -> None:
                             "--revision", revision, "--output", str(generated)], check=True)
             inputs[LINKS] = generated.read_bytes()
             validate(inputs)
-            if options.stage is not None:
-                for relative, contents in inputs.items():
-                    path = output_directory / relative
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_bytes(contents)
-                return
             if options.links_only:
                 generated.replace(PAPER / LINKS)
                 return
-            archive = Path(directory) / "manuscript.zip"
+            archive = Path(directory) / ARCHIVE_NAME
             write_archive(archive, inputs)
+            if options.stage is not None:
+                with ZipFile(archive) as packaged:
+                    packaged.extractall(output_directory)
+                archive.replace(output_directory / ARCHIVE_NAME)
+                return
             (PAPER / LINKS).write_bytes(inputs[LINKS])
             archive.replace(target)
     except ValueError as error:
