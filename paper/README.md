@@ -105,10 +105,11 @@ match that commit before running LaTeX.
 
 For a rolling publication build, run `sh paper/build.sh --publication`.
 The Documents workflow uses this mode for both rolling and tagged builds.
-Publication builds use the commit's committer timestamp as
-`SOURCE_DATE_EPOCH` and typeset the standalone ZIP's inputs in a fresh
-directory. They skip automatically loaded latexmk configuration and leave
-preview auxiliary files in place. With the same TeX environment they
+Each publication build creates the standalone source ZIP, extracts it into
+a fresh directory, and uses the commit's committer timestamp as
+`SOURCE_DATE_EPOCH`. On a successful compile it outputs both the PDF and the
+ZIP. Publication builds skip automatically loaded latexmk configuration and
+leave preview auxiliary files in place. With the same TeX environment they
 reproduce the published bytes even after an interrupted draft build.
 
 Upload paper/assemblyp1-arxiv-source.zip to arXiv and select pdfLaTeX.

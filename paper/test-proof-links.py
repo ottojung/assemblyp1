@@ -365,6 +365,7 @@ class ArchiveTests(unittest.TestCase):
         latexmk.chmod(0o755)
         pdf = self.paper / "main.pdf"
         links = self.paper / "lean-proof-links.tex"
+        archive_path = self.paper / "assemblyp1-arxiv-source.zip"
 
         def build(tag, epoch=None, fail=False, publication=False):
             env = {**os.environ, "ASSEMBLYP1_PAPER_TAG": tag,
@@ -384,6 +385,10 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(pdf.read_text(), tagged_build)
         frozen = links.read_bytes()
         self.assertIn(rb"\AssemblyPaperTag}{paper-v1.0.0}", frozen)
+        tagged_archive = archive_path.read_bytes()
+        with ZipFile(archive_path) as archive:
+            self.assertEqual(archive.read("lean-proof-links.tex"), frozen)
+            self.assertEqual(archive.read("main.tex"), (self.paper / "main.tex").read_bytes())
 
         aux = self.paper / "main.aux"
         aux.write_text(r"\newlabel{interrupted-build}{{1}{")
@@ -393,17 +398,23 @@ class ArchiveTests(unittest.TestCase):
         self.assertNotEqual(failed.returncode, 0)
         self.assertEqual(pdf.read_text(), "Existing preview PDF")
         self.assertEqual(links.read_text(), "Existing preview links")
+        self.assertEqual(archive_path.read_bytes(), tagged_archive)
         self.assertFalse(list(self.paper.glob(".publication-build.*")))
 
         repeated = build("paper-v1.0.0", epoch="1")
         self.assertEqual(repeated.returncode, 0, repeated.stderr)
         self.assertEqual(pdf.read_text(), tagged_build)
         self.assertEqual(links.read_bytes(), frozen)
+        self.assertEqual(archive_path.read_bytes(), tagged_archive)
         self.assertEqual(aux.read_text(), r"\newlabel{interrupted-build}{{1}{")
         self.assertFalse(list(self.paper.glob(".publication-build.*")))
 
         rolling = build("", epoch="1", publication=True)
         self.assertEqual(rolling.returncode, 0, rolling.stderr)
+        rolling_archive = archive_path.read_bytes()
+        self.assertNotEqual(rolling_archive, tagged_archive)
+        with ZipFile(archive_path) as archive:
+            self.assertEqual(archive.read("lean-proof-links.tex"), links.read_bytes())
         self.assertEqual(pdf.read_text(), tagged_build)
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
         self.assertEqual(aux.read_text(), r"\newlabel{interrupted-build}{{1}{")
@@ -418,11 +429,13 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(pdf.read_text(), tagged_build)
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
 
+        self.assertEqual(archive_path.read_bytes(), rolling_archive)
+
         preview = build("", epoch="1")
         self.assertEqual(preview.returncode, 0, preview.stderr)
         self.assertEqual(pdf.read_text(), tagged_build + f"1: {options} -silent\n")
         self.assertIn(rb"\AssemblyPaperTag}{Development revision}", links.read_bytes())
-        self.assertFalse((self.paper / "assemblyp1-arxiv-source.zip").exists())
+        self.assertEqual(archive_path.read_bytes(), rolling_archive)
 
     def test_changed_sources_do_not_replace_existing_outputs(self):
         self.archive.write_bytes(b"existing zip")

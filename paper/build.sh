@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# PDF build for the AssemblyP1 white paper.
+# PDF build for the AssemblyP1 white paper, with the source ZIP in publication mode.
 #
 # Uses a Guix manifest and a local profile (kept inside this directory
 # and ignored by git, so no writable per-user Guix profile is required).
@@ -46,6 +46,7 @@ if [ -n "$publication_dir" ]; then
   (cd "$publication_dir" && latexmk -norc -pdf -interaction=nonstopmode -halt-on-error main.tex "$@")
   test -s "$publication_dir/main.pdf"
   mv -f "$publication_dir/lean-proof-links.tex" "$here/lean-proof-links.tex"
+  mv -f "$publication_dir/assemblyp1-arxiv-source.zip" "$here/assemblyp1-arxiv-source.zip"
   mv -f "$publication_dir/main.pdf" "$here/main.pdf"
 else
   exec latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex "$@"
