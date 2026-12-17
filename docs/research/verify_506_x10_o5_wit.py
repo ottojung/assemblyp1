@@ -554,7 +554,8 @@ for name, S in WIT.items():
             best = (r, marg, Brnum)
     EXACT[name] = dict(N=N, P=P, W=Wint, D=D, min_r=worst[0], min_margin=worst[1],
                        min_Br=Fr(worst[2], 60 ** L), max_r=best[0],
-                       max_margin=best[1], max_Br=Fr(best[2], 60 ** L))
+                       max_margin=best[1], max_Br=Fr(best[2], 60 ** L),
+                       P0=Fr(D[0], 60 ** L))
     gate_fail = 3 * N > 60 ** L
     gate_pass = 3 * N <= 60 ** L
     check(gate_fail or gate_pass, "[C] %s: the gate is decided exactly" % name)
