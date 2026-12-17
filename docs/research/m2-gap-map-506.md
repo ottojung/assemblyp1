@@ -2577,6 +2577,52 @@ conjectures, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-AUD1-R-AUD3 (applied on this review branch); the repaired note is not re-audited.>>
 
+**Progress, not a closure (2026-12-16, O4 upper-bound packet; unaudited).**
+The note [x10-o4-upper-506.md](x10-o4-upper-506.md) (exact verifier
+`verify_506_x10_o4_upper.py`, `169` exact checks) continues the
+information-budget line on the two missing SEQ-TC steps (Info-Off) and
+(Info-Upper). Proved: the chain decomposition of the one-read count law
+at the slice (the count is a sum of independent residue-chain counts,
+Lemma U1) and KL subadditivity over the chains (Lemma U2). Verified
+finite (`L <= 32`): the exact mean structure (the start-averaged mean is
+the same for every `d != e` including `D'`, and the diagonal exceeds it
+by exactly `98(L-e)/(225L)`, i.e. the `Zbar` gap is exactly
+`tau_P = 98/(225L)`), the exact diagonal KL intervals (`L*KL` `2.82,
+7.59, 18.83` at `e = 1`), pointwise domination of every off-diagonal
+term by the diagonal, and the `e = 1` cycle identity. Computed float
+(general `e`, `L <= 1024`): `L*KL` decreases in `e`, is largest at
+`e = O(1)` and between two fifths and a half at `e = L/4`, so a single
+`U` of order `10^3` is plausible. Two routes are blocked and the
+obstruction measured: the chi-square between the two diagonal laws is
+`2.70, 3.42, 3.78` at `L = 64, 128, 256` (`Theta(1)`, not `O(1/L)`), so
+no `KL <= chi-square` argument can reach `U/L`; and the chain-product
+bound measures `Theta(1)` (`1.019` at `L = 64`, `e = 1`), showing no
+`1/L` decay. The dense-rate argument of the paper does not transfer to
+this class. Both steps stay **conjectures**, Corollary 6.2 stays
+conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-17, O4 upper-bound audit).**
+The note [x10-o4-upper-506.md](x10-o4-upper-506.md) (exact verifier
+`verify_506_x10_o4_upper.py`, `169` exact checks) is independently
+audited in [x10-o4-upper-506-review.md](x10-o4-upper-506-review.md) §0
+(exact verifier `verify_506_x10_o4_upper_audit.py`, `2620` checks,
+written from the definitions and sharing no code with the author's):
+**PASS with repairs** U1-A1, U2-A1, U-A2 (applied on this review
+branch; the repaired note is not re-audited). Lemma U1 is correct with
+the success state repaired to `0` (exhaustive brute force at `L = 4, 6,
+8`); Lemma U2 is correct per start and the pooled use adds the
+convexity step; every exact finite value reproduces (the mean structure
+also at `L = 32` for all `e`, not only `e = 1, 2`; `L*KL` `2.82, 7.59,
+18.83`; pointwise domination; the `e = 1` cycle identity); the float
+rows at `L = 128, 256` reproduce (the `L = 512` row was not reproduced
+in this environment), with the `e = L/4` ratio narrowed to
+`0.3865`/`0.4218`; the chi-square (`2.7035, 3.4168, 3.7791`) and
+chain-product (`1.0194`, `0.9273` against `0.7072`, `0.8805`)
+measurements reproduce. Both steps stay conjectures, Corollary 6.2
+stays conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** U1-A1, U2-A1, U-A2 (applied on this review branch); the repaired note is not re-audited.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
