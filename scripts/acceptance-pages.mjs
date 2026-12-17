@@ -844,8 +844,9 @@ function parsePaperBuildRecord(data) {
     || typeof record.source_zip_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.source_zip_sha256)) {
     throw new Error('build record must contain a full Git commit and two SHA-256 checksums')
   }
-  if (typeof record.edition !== 'string' || !record.edition.trim()) {
-    throw new Error('edition must be a nonempty string')
+  if (typeof record.edition !== 'string'
+    || !/^(?:Development revision|paper-v[0-9]+\.[0-9]+\.[0-9]+)$/.test(record.edition)) {
+    throw new Error('edition must be Development revision or a paper-vMAJOR.MINOR.PATCH tag')
   }
   if (!Number.isSafeInteger(record.source_date_epoch) || record.source_date_epoch < 0) {
     throw new Error('source_date_epoch must be a nonnegative safe integer')
