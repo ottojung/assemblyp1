@@ -20,9 +20,8 @@ research agenda. Protect against scope creep.
 
 The [optimal-noisy branch](https://github.com/ottojung/assemblyp1/tree/optimal-noisy)
 holds ongoing work for milestones 2–4. The
-[milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/13448babb7cd329e7d0411255c824c624c8d8173/docs/research/m2-gap-map-506.md)
-records the strongest audited scope at that revision and lists the remaining
-proof obligations.
+[December 17 milestone 2 gap map](https://github.com/ottojung/assemblyp1/blob/e56d87f7c5b59a5621eea768c69059b75451649d/docs/research/m2-gap-map-506.md)
+records the audited scope and remaining proof obligations at that revision.
 
 - The input-linear composition is still conditional. Its uncovered cases
   include the dense-intermediate and middle bands, the near-full band,
@@ -53,6 +52,13 @@ proof obligations.
   audited upper-bound evidence to the gap map. The audit accepted scoped
   results with repairs. The full-read decoder obligation O4 and milestone 2
   both remain open.
+
+The December 17 audits add scoped evidence for the near-full band (O3),
+the full-read decoder and soundness obligations (O4 and O5), and the
+shared soundness certificate (O7). All four obligations remain open.
+The [q17 Lean audit](https://github.com/ottojung/assemblyp1/blob/e56d87f7c5b59a5621eea768c69059b75451649d/docs/research/lean-506-guard-q17-review-506.md)
+extends the checked parts of the guard. The whole-guard runtime obligation
+E43 remains open.
 
 The earlier reviewed evidence below remains pinned to `5bb7580`.
 
