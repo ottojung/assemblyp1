@@ -1,8 +1,9 @@
 # Operational word-RAM refinement of the guard's `(Q)` stage (#506 milestone 3, exactly `epsilon = 1/20`, E43)
 
 Status: **research note plus kernel-checked Lean module
-`AssemblyP1/Noisy5BLGuardRAM5.lean`, partial stage refinement** (no
-independent review yet; E43 remains OPEN). Session 50, 2026-12-16, branch
+`AssemblyP1/Noisy5BLGuardRAM5.lean`, partial stage refinement** (reviewed in
+[lean-506-guard-q15-review-506.md](lean-506-guard-q15-review-506.md): PASS
+with repairs R1-R2; E43 remains OPEN). Session 50, 2026-12-16, branch
 `research/506-s50-leanq15-20261216`, based on
 `origin/research/506-s50-leanq14-20261216` (tip `f11e2d2f`). Exactly
 `epsilon = 1/20`; no other noise rate is considered. No milestone
@@ -113,7 +114,11 @@ What is refined operationally, with exact `Runs` derivations (word width
 * per group, eight segments with `Runs` costs
   `21 + 17 + 15 + 5 + 15 + 5 + 17 + 17 = 112` and exact final register
   values: after the segments the body leaves `rCount` increased by the
-  `(Q)` bit of the group and `rRem` decremented.
+  `(Q)` bit of the group and `rRem` decremented. The 112 is the plain sum
+  of the eight separate block costs: composing them with `Runs.seq` would
+  cost `112 + 7 = 119` (one dispatch per `seq`), running `qBody` as one
+  block of 52 instructions costs `2*52+1 = 105`, and each loop iteration
+  adds one more (`Runs.loop` costs `1 + body + rest`).
 
 The word-fit bundle `QFits` (proved from `gate_facts` by
 `qFits_of_gate`) records `n, L, nL, u <= Pw = 2^(W n L)`, `2 <= Pw`, and
@@ -126,8 +131,8 @@ loop `qLoop_runs` over the `G_Q` groups with the invariant
 arithmetic bridge `groupBit_eq` from the word comparison to `groupOK`,
 and the short-circuit assembly with the other stages. The q9 charge
 `16u+64` remains a lower-bound accounting charge, not the cost of a
-faithful program: the proved per-group body alone costs 112 steps (and
-the intended loop dispatches add one per group), so the honest charge is
+faithful program: the proved per-group body alone costs at least 105 steps
+(112 as eight separate blocks, 119 when nested), so the honest charge is
 larger than `16u+64`; no total `(Q)` cost is claimed.
 
 STATUS: <<E43 stays OPEN: this packet refines the (Q) stage only partially - the prelude (qPre_runs, 45 steps) and the eight per-group body segments qSeg1a/qSeg1b/qSeg2a/qSeg2b/qSeg3a/qSeg3b/qSeg4/qSeg5 (112 steps per group) each have a Runs derivation with exact register values, but the per-group composition qBody_runs, the G_Q-group loop, the final median comparison, the arithmetic bridge from the word comparison to groupOK, and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
@@ -160,7 +165,9 @@ proof term; those are checked by `lake build`.
   segment `Runs` derivations (`lake build --wfail` clean for the module
   and for `AssemblyP1`; registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural check of
-  the program text and costs in the verifier. No independent review.
+  the program text and costs in the verifier. Independently reviewed in
+  [lean-506-guard-q15-review-506.md](lean-506-guard-q15-review-506.md)
+  (PASS with repairs R1-R2).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial
   and does not use the noise rate); `n >= 1`, `L >= 2`, `u >= 3`; word
   width `width n L`; the input register values and, for the per-group
