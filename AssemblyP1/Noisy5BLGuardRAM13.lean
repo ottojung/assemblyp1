@@ -884,7 +884,7 @@ theorem winSetup_preserves {w : ℕ} (s : State w) (xo : ℕ) (r : Reg)
   simp only [winSetup, List.mem_cons, List.mem_nil_iff, or_false] at hii
   rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr] <;>
-    exact fun hh => h (by simp [hh])
+    exact fun hh => h (by rw [hh]; decide)
 
 /-- The window stage: setup, loop, parity split. -/
 def winStage (xo : ℕ) : Code := .seq (block (winSetup xo)) (.seq winLoop (block winSplit))
@@ -992,5 +992,390 @@ theorem winStage_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : D
       omega
     rwa [hC] at h
   exact hRun
+
+/-! ## 6. The per-read sums -/
+
+/-- The positive part of one read's two window scores. -/
+def readPos {L : ℕ} (wv : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) : ℕ :=
+  zPos L (pairsMatch (winPairs wv Y hL 0)) + zPos L (pairsMatch (winPairs wv Y hL 1))
+
+/-- The negative part of one read's two window scores. -/
+def readNeg {L : ℕ} (wv : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) : ℕ :=
+  zNeg L (pairsMatch (winPairs wv Y hL 0)) + zNeg L (pairsMatch (winPairs wv Y hL 1))
+
+/-- The positive part summed over a list of reads. -/
+def posLSum {L : ℕ} (wv : Kmer L) (l : List (DNARead L)) (hL : 2 ≤ L) : ℕ :=
+  (l.map (fun Y => readPos wv Y hL)).sum
+
+/-- The negative part summed over a list of reads. -/
+def negLSum {L : ℕ} (wv : Kmer L) (l : List (DNARead L)) (hL : 2 ≤ L) : ℕ :=
+  (l.map (fun Y => readNeg wv Y hL)).sum
+
+/-- The integer read statistic summed over a list of reads. -/
+def fhatLSum {L : ℕ} (wv : Kmer L) (l : List (DNARead L)) (hL : 2 ≤ L) : ℤ :=
+  (l.map (fun Y => tInt wv Y hL)).sum
+
+theorem window_match_le {L : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (Y : DNARead L) (x : Fin 2) :
+    pairsMatch (winPairs wv Y hL x) ≤ L - 1 := by
+  have := pairsMatch_le_length (winPairs wv Y hL x)
+  rwa [winPairs_length] at this
+
+theorem zPos_le (L m : ℕ) (hm : m ≤ L - 1) : zPos L m ≤ 59 ^ (L - 1) := by
+  unfold zPos
+  split
+  · exact Nat.pow_le_pow_right (by norm_num) hm
+  · exact Nat.zero_le _
+
+theorem zNeg_le (L m : ℕ) (hm : m ≤ L - 1) : zNeg L m ≤ 59 ^ (L - 1) := by
+  unfold zNeg
+  split
+  · exact Nat.zero_le _
+  · exact Nat.pow_le_pow_right (by norm_num) hm
+
+theorem readPos_le {L : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (Y : DNARead L) :
+    readPos wv Y hL ≤ 2 * 59 ^ (L - 1) := by
+  unfold readPos
+  have h1 := zPos_le L _ (window_match_le hL wv Y 0)
+  have h2 := zPos_le L _ (window_match_le hL wv Y 1)
+  omega
+
+theorem readNeg_le {L : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (Y : DNARead L) :
+    readNeg wv Y hL ≤ 2 * 59 ^ (L - 1) := by
+  unfold readNeg
+  have h1 := zNeg_le L _ (window_match_le hL wv Y 0)
+  have h2 := zNeg_le L _ (window_match_le hL wv Y 1)
+  omega
+
+theorem posLSum_append {L : ℕ} (wv : Kmer L) (a b : List (DNARead L)) (hL : 2 ≤ L) :
+    posLSum wv (a ++ b) hL = posLSum wv a hL + posLSum wv b hL := by
+  unfold posLSum
+  rw [List.map_append, List.sum_append]
+
+theorem negLSum_append {L : ℕ} (wv : Kmer L) (a b : List (DNARead L)) (hL : 2 ≤ L) :
+    negLSum wv (a ++ b) hL = negLSum wv a hL + negLSum wv b hL := by
+  unfold negLSum
+  rw [List.map_append, List.sum_append]
+
+theorem posLSum_le {L : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (l : List (DNARead L)) :
+    posLSum wv l hL ≤ l.length * (2 * 59 ^ (L - 1)) := by
+  induction l with
+  | nil => simp [posLSum]
+  | cons Y ys ih =>
+      show readPos wv Y hL + posLSum wv ys hL ≤ (ys.length + 1) * (2 * 59 ^ (L - 1))
+      calc readPos wv Y hL + posLSum wv ys hL
+          ≤ 2 * 59 ^ (L - 1) + ys.length * (2 * 59 ^ (L - 1)) :=
+            Nat.add_le_add (readPos_le hL wv Y) ih
+        _ = (ys.length + 1) * (2 * 59 ^ (L - 1)) := by ring
+
+theorem negLSum_le {L : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (l : List (DNARead L)) :
+    negLSum wv l hL ≤ l.length * (2 * 59 ^ (L - 1)) := by
+  induction l with
+  | nil => simp [negLSum]
+  | cons Y ys ih =>
+      show readNeg wv Y hL + negLSum wv ys hL ≤ (ys.length + 1) * (2 * 59 ^ (L - 1))
+      calc readNeg wv Y hL + negLSum wv ys hL
+          ≤ 2 * 59 ^ (L - 1) + ys.length * (2 * 59 ^ (L - 1)) :=
+            Nat.add_le_add (readNeg_le hL wv Y) ih
+        _ = (ys.length + 1) * (2 * 59 ^ (L - 1)) := by ring
+
+theorem tInt_eq_readPos_sub {L : ℕ} (wv : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) :
+    tInt wv Y hL = (readPos wv Y hL : ℤ) - (readNeg wv Y hL : ℤ) := by
+  unfold tInt readPos readNeg
+  rw [zInt_eq_pos_sub_neg, zInt_eq_pos_sub_neg]
+  push_cast
+  ring
+
+theorem fhatLSum_eq {L : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (l : List (DNARead L)) :
+    fhatLSum wv l hL = (posLSum wv l hL : ℤ) - (negLSum wv l hL : ℤ) := by
+  induction l with
+  | nil => simp [fhatLSum, posLSum, negLSum]
+  | cons Y ys ih =>
+      have h1 : fhatLSum wv (Y :: ys) hL = tInt wv Y hL + fhatLSum wv ys hL := rfl
+      have h2 : posLSum wv (Y :: ys) hL = readPos wv Y hL + posLSum wv ys hL := rfl
+      have h3 : negLSum wv (Y :: ys) hL = readNeg wv Y hL + negLSum wv ys hL := rfl
+      rw [h1, h2, h3, ih, tInt_eq_readPos_sub]
+      push_cast
+      ring
+
+theorem fhatLSum_ofFn {L n : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (rr : Fin n → DNARead L) :
+    fhatLSum wv (List.ofFn rr) hL = fhatInt wv rr hL := by
+  unfold fhatLSum fhatInt
+  rw [List.map_ofFn, List.sum_ofFn]
+  rfl
+
+/-! ## 7. Static facts under a run -/
+
+/-- A run of a code that preserves the static registers and the memory keeps
+`WinIn`. -/
+theorem WinIn.of_preserves {w : ℕ} {c : Code} {st t : State w} {k : ℕ} {L n : ℕ}
+    {g : DNARead L} {rr : Fin n → DNARead L} {rb gb : ℕ} (ctx : WinIn st L n g rr rb gb)
+    (hrun : Runs c st t k)
+    (hL : AssemblyP1.CleanRAMRegisterFrame.preserves rL c)
+    (hOne : AssemblyP1.CleanRAMRegisterFrame.preserves rOne c)
+    (hTwo : AssemblyP1.CleanRAMRegisterFrame.preserves rTwo c)
+    (hC58 : AssemblyP1.CleanRAMRegisterFrame.preserves rC58 c)
+    (hGb : AssemblyP1.CleanRAMRegisterFrame.preserves rGb c)
+    (hmem : AssemblyP1.Noisy5BLGuardRAM6.memSafeCode c) : WinIn t L n g rr rb gb := by
+  have h1 := congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun hL)
+  have h2 := congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun hOne)
+  have h3 := congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun hTwo)
+  have h4 := congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun hC58)
+  have h5 := congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun hGb)
+  have hm := AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq hrun hmem
+  exact ⟨h1.trans ctx.hLr, h2.trans ctx.hOne, h3.trans ctx.hTwo, h4.trans ctx.hC58,
+    h5.trans ctx.hGb, by intro ii jj; rw [hm]; exact ctx.hReads ii jj,
+    by intro jj; rw [hm]; exact ctx.hGenome jj⟩
+
+/-- The window stage preserves every register outside its written set. -/
+theorem winStage_preserves {xo : ℕ} (r : Reg)
+    (h : r ∉ [rXo, rM, rFp, rF, rOff, rQ, rJ, rAdr, rA, rB, rT, rK, rPar, rTmp2, rAccP, rAccN]) :
+    AssemblyP1.CleanRAMRegisterFrame.preserves r (winStage xo) := by
+  have h1 : AssemblyP1.CleanRAMRegisterFrame.preserves r (block (winSetup xo)) := by
+    apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+    rw [List.all_eq_true]
+    intro ii hii
+    simp only [winSetup, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (rw [decide_eq_true_iff]
+       simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+       exact fun hh => h (by rw [hh]; decide))
+  have h2 : AssemblyP1.CleanRAMRegisterFrame.preserves r (block winBody) := by
+    apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+    rw [List.all_eq_true]
+    intro ii hii
+    simp only [winBody, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (rw [decide_eq_true_iff]
+       simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+       exact fun hh => h (by rw [hh]; decide))
+  have h3 : AssemblyP1.CleanRAMRegisterFrame.preserves r (block winSplit) := by
+    apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+    rw [List.all_eq_true]
+    intro ii hii
+    simp only [winSplit, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (rw [decide_eq_true_iff]
+       simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+       exact fun hh => h (by rw [hh]; decide))
+  unfold winStage winLoop
+  exact ⟨h1, h2, h3⟩
+
+theorem winStage_WinIn {L n : ℕ} (st : State (width n L)) (g : DNARead L)
+    (rr : Fin n → DNARead L) (rb gb xo : ℕ) (ctx : WinIn st L n g rr rb gb)
+    (t : State (width n L)) (hrun : Runs (winStage xo) st t (28 * L + 7)) :
+    WinIn t L n g rr rb gb :=
+  WinIn.of_preserves ctx hrun
+    (winStage_preserves rL (by decide))
+    (winStage_preserves rOne (by decide))
+    (winStage_preserves rTwo (by decide))
+    (winStage_preserves rC58 (by decide))
+    (winStage_preserves rGb (by decide))
+    (by
+      unfold winStage winLoop
+      refine ⟨?_, ?_, ?_⟩
+      · apply AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block
+        simp [winSetup, AssemblyP1.Noisy5BLGuardRAM2.memSafe]
+      · apply AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block
+        simp [winBody, AssemblyP1.Noisy5BLGuardRAM2.memSafe]
+      · apply AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block
+        simp [winSplit, AssemblyP1.Noisy5BLGuardRAM2.memSafe])
+
+/-! ## 8. The read loop -/
+
+/-- The tail of one read: advance the pointer and decrement the counter. -/
+def readTail : List Instr := [.bin .add rPtr rPtr rL, .bin .sub rI rI rOne]
+
+/-- One read: the two window stages and the tail. -/
+def readBody : Code := .seq (winStage 0) (.seq (winStage 1) (block readTail))
+
+/-- Invariant of the read loop: `i` reads remain, the pointer is past the
+first `n-i`, and the accumulators hold the positive and negative sums of the
+processed prefix. -/
+structure RdInv {w : ℕ} (st : State w) (L n : ℕ) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ) (i : ℕ) : Prop where
+  hi : i ≤ n
+  hI : regVal st rI = i
+  hPtr : regVal st rPtr = rb + (n - i) * L
+  hAccP : regVal st rAccP = posLSum wv ((List.ofFn rr).take (n - i)) hL
+  hAccN : regVal st rAccN = negLSum wv ((List.ofFn rr).take (n - i)) hL
+  hP : regVal st rP = p
+  hCtx : WinIn st L n g rr rb gb
+
+theorem readPos_two {L : ℕ} (hL : 2 ≤ L) (wv : Kmer L) (Y : DNARead L) :
+    readPos wv Y hL ≤ 2 * 59 ^ (L - 1) := readPos_le hL wv Y
+
+theorem readTail_runs {L n : ℕ} (st : State (width n L)) (i rb : ℕ)
+    (hL : regVal st rL = L) (hOne : regVal st rOne = 1) (hI : regVal st rI = i)
+    (hPtr : regVal st rPtr = rb) (hfit : rb + L < 2 ^ width n L) :
+    ∃ t, Runs (block readTail) st t 5 ∧
+      regVal t rPtr = rb + L ∧ regVal t rI = i - 1 := by
+  let t0 := st
+  let t1 := (Instr.bin .add rPtr rPtr rL).exec t0
+  let t2 := (Instr.bin .sub rI rI rOne).exec t1
+  have hrun : Runs (block readTail) st t2 5 := by
+    have h := block_runs readTail st
+    have he : execBlock readTail st = t2 := rfl
+    rw [he] at h
+    rwa [show readTail.length = 2 from rfl] at h
+  have h1 : regVal t1 rPtr = rb + L := bin_add_val t0 rPtr rPtr rL _ _ hPtr hL hfit
+  have hOne1 : regVal t1 rOne = 1 := by
+    simp (config := { decide := true }) [t1, t0, Instr.exec, at_put_other]
+    exact hOne
+  have hI1 : regVal t1 rI = i := by
+    simp (config := { decide := true }) [t1, t0, Instr.exec, at_put_other]
+    exact hI
+  have h2 : regVal t2 rI = i - 1 := bin_sub_val t1 rI rI rOne _ _ hI1 hOne1
+  have hPtr2 : regVal t2 rPtr = rb + L := by
+    simp (config := { decide := true }) [t2, Instr.exec, at_put_other]
+    exact h1
+  exact ⟨t2, hrun, hPtr2, h2⟩
+
+set_option maxHeartbeats 800000 in
+/-- **One read.**  From the invariant at `i > 0` the body runs in `56 L + 21`
+steps and re-establishes it at `i - 1`. -/
+theorem readBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ)
+    (fits : FhFits n L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (i : ℕ) (hi0 : 0 < i) (hin : i ≤ n)
+    (inv : RdInv st L n hL g rr wv rb gb p i) :
+    ∃ t, Runs readBody st t (56 * L + 21) ∧ RdInv t L n hL g rr wv rb gb p (i - 1) := by
+  have hi : n - i < n := by omega
+  have hPtr0 : regVal st rPtr = rb + (n - i) * L := inv.hPtr
+  have hAccP0 : regVal st rAccP = posLSum wv ((List.ofFn rr).take (n - i)) hL := inv.hAccP
+  have hAccN0 : regVal st rAccN = negLSum wv ((List.ofFn rr).take (n - i)) hL := inv.hAccN
+  have hPle : posLSum wv ((List.ofFn rr).take (n - i)) hL ≤ (n - i) * (2 * 59 ^ (L - 1)) := by
+    have := posLSum_le hL wv ((List.ofFn rr).take (n - i))
+    rwa [List.length_take, List.length_ofFn, Nat.min_eq_left (by omega)] at this
+  have hNle : negLSum wv ((List.ofFn rr).take (n - i)) hL ≤ (n - i) * (2 * 59 ^ (L - 1)) := by
+    have := negLSum_le hL wv ((List.ofFn rr).take (n - i))
+    rwa [List.length_take, List.length_ofFn, Nat.min_eq_left (by omega)] at this
+  have hPW0 : regVal st rAccP + 59 ^ (L - 1) < 2 ^ width n L := by
+    rw [hAccP0]
+    refine lt_of_le_of_lt ?_ fits.hacc
+    have h1 : (n - i) * (2 * 59 ^ (L - 1)) ≤ n * (2 * 59 ^ (L - 1)) :=
+      Nat.mul_le_mul_right _ (by omega)
+    have h2 : 59 ^ (L - 1) ≤ 2 * 59 ^ (L - 1) := by omega
+    omega
+  have hNW0 : regVal st rAccN + 59 ^ (L - 1) < 2 ^ width n L := by
+    rw [hAccN0]
+    refine lt_of_le_of_lt ?_ fits.hacc
+    have h1 : (n - i) * (2 * 59 ^ (L - 1)) ≤ n * (2 * 59 ^ (L - 1)) :=
+      Nat.mul_le_mul_right _ (by omega)
+    have h2 : 59 ^ (L - 1) ≤ 2 * 59 ^ (L - 1) := by omega
+    omega
+  -- first window
+  obtain ⟨t1, hrun1, hP1, hN1⟩ :=
+    winStage_runs st hL g rr wv 0 0 rb gb p ⟨n - i, hi⟩ fits hGenW (le_of_lt hReadW) hp hwv rfl inv.hCtx
+      hPtr0 inv.hP (regVal st rAccP) (regVal st rAccN) rfl rfl hPW0 hNW0
+  have hPtr1 : regVal t1 rPtr = rb + (n - i) * L :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1
+      (winStage_preserves rPtr (by decide)))).trans hPtr0
+  have hP1le : regVal t1 rAccP ≤ (n - i) * (2 * 59 ^ (L - 1)) + 59 ^ (L - 1) := by
+    rw [hP1]
+    have hz := zPos_le L _ (window_match_le hL wv (rr ⟨n - i, hi⟩) 0)
+    omega
+  have h2 : (n - i) * (2 * 59 ^ (L - 1)) + 59 ^ (L - 1) + 59 ^ (L - 1) ≤
+      n * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) := by
+    have h1 : (n - i) * (2 * 59 ^ (L - 1)) ≤ n * (2 * 59 ^ (L - 1)) :=
+      Nat.mul_le_mul_right _ (by omega)
+    calc (n - i) * (2 * 59 ^ (L - 1)) + 59 ^ (L - 1) + 59 ^ (L - 1)
+        = (n - i) * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) := by ring
+      _ ≤ n * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) := Nat.add_le_add_right h1 _
+  have hPW1 : regVal t1 rAccP + 59 ^ (L - 1) < 2 ^ width n L := by
+    refine lt_of_le_of_lt ?_ fits.hacc
+    calc regVal t1 rAccP + 59 ^ (L - 1)
+        ≤ ((n - i) * (2 * 59 ^ (L - 1)) + 59 ^ (L - 1)) + 59 ^ (L - 1) :=
+          Nat.add_le_add_right hP1le _
+      _ = (n - i) * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) := by ring
+      _ ≤ n * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) :=
+          Nat.add_le_add_right (Nat.mul_le_mul_right _ (by omega)) _
+  have hN1le : regVal t1 rAccN ≤ (n - i) * (2 * 59 ^ (L - 1)) + 59 ^ (L - 1) := by
+    rw [hN1]
+    have hz := zNeg_le L _ (window_match_le hL wv (rr ⟨n - i, hi⟩) 0)
+    omega
+  have hNW1 : regVal t1 rAccN + 59 ^ (L - 1) < 2 ^ width n L := by
+    refine lt_of_le_of_lt ?_ fits.hacc
+    calc regVal t1 rAccN + 59 ^ (L - 1)
+        ≤ ((n - i) * (2 * 59 ^ (L - 1)) + 59 ^ (L - 1)) + 59 ^ (L - 1) :=
+          Nat.add_le_add_right hN1le _
+      _ = (n - i) * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) := by ring
+      _ ≤ n * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) :=
+          Nat.add_le_add_right (Nat.mul_le_mul_right _ (by omega)) _
+  have hP1' : regVal t1 rP = p :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1
+      (winStage_preserves rP (by decide)))).trans inv.hP
+  -- second window
+  obtain ⟨t2, hrun2, hP2, hN2⟩ :=
+    winStage_runs t1 hL g rr wv 1 1 rb gb p ⟨n - i, hi⟩ fits hGenW (le_of_lt hReadW) hp hwv rfl
+      (winStage_WinIn st g rr rb gb 0 inv.hCtx t1 hrun1) hPtr1 hP1'
+      (regVal t1 rAccP) (regVal t1 rAccN) rfl rfl hPW1 hNW1
+  have hPtr2 : regVal t2 rPtr = rb + (n - i) * L :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun2
+      (winStage_preserves rPtr (by decide)))).trans hPtr1
+  have hI2 : regVal t2 rI = i :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun2
+      (winStage_preserves rI (by decide)))).trans
+      ((congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1
+        (winStage_preserves rI (by decide)))).trans inv.hI)
+  have ctx2 : WinIn t2 L n g rr rb gb :=
+    winStage_WinIn t1 g rr rb gb 1 (winStage_WinIn st g rr rb gb 0 inv.hCtx t1 hrun1) t2 hrun2
+  have hfit : regVal t2 rPtr + L < 2 ^ width n L := by
+    rw [hPtr2]
+    have hmul : (n - i) * L ≤ n * L := Nat.mul_le_mul_right L (by omega)
+    calc rb + (n - i) * L + L = rb + ((n - i) * L + L) := by omega
+      _ ≤ rb + (n * L + L) := Nat.add_le_add_left (Nat.add_le_add_right hmul L) rb
+      _ = rb + n * L + L := by omega
+      _ < 2 ^ width n L := hReadW
+  obtain ⟨t3, htail, hPtr3, hI3⟩ :=
+    readTail_runs t2 i (rb + (n - i) * L) ctx2.hLr ctx2.hOne hI2 hPtr2 (by rw [← hPtr2]; exact hfit)
+  have hP2' : regVal t2 rP = p :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun2
+      (winStage_preserves rP (by decide)))).trans hP1'
+  have hP3 : regVal t3 rP = p :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame htail
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rP) (is := readTail) (by decide)))).trans
+      hP2'
+  have ctx3 : WinIn t3 L n g rr rb gb :=
+    WinIn.of_preserves ctx2 htail
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rL) (is := readTail) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rOne) (is := readTail) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rTwo) (is := readTail) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rC58) (is := readTail) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rGb) (is := readTail) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  refine ⟨t3, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have h := Runs.seq hrun1 (Runs.seq hrun2 htail)
+    have hC : 1 + (28 * L + 7) + (1 + (28 * L + 7) + 5) = 56 * L + 21 := by ring
+    rwa [hC] at h
+  · omega
+  · exact hI3
+  · rw [hPtr3]
+    have hk' : n - (i - 1) = n - i + 1 := by omega
+    rw [hk']
+    ring
+  · have hAccP3 : regVal t3 rAccP = regVal t2 rAccP :=
+      congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame htail
+        (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rAccP) (is := readTail)
+          (by decide)))
+    rw [hAccP3, hP2, hP1, hAccP0]
+    have hk' : n - (i - 1) = n - i + 1 := by omega
+    rw [hk', AssemblyP1.Noisy5BLGuardRAM.take_succ_eq (List.ofFn rr) (by simp; omega),
+      posLSum_append]
+    simp [posLSum, readPos]
+    ring
+  · have hAccN3 : regVal t3 rAccN = regVal t2 rAccN :=
+      congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame htail
+        (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rAccN) (is := readTail)
+          (by decide)))
+    rw [hAccN3, hN2, hN1, hAccN0]
+    have hk' : n - (i - 1) = n - i + 1 := by omega
+    rw [hk', AssemblyP1.Noisy5BLGuardRAM.take_succ_eq (List.ofFn rr) (by simp; omega),
+      negLSum_append]
+    simp [negLSum, readNeg]
+    ring
+  · exact hP3
+  · exact ctx3
 
 end AssemblyP1.Noisy5BLGuardRAM13
