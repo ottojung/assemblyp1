@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -12,6 +12,7 @@ import { promisify } from 'node:util'
 const run = promisify(execFile)
 const acceptance = fileURLToPath(new URL('./acceptance-pages.mjs', import.meta.url))
 const siteChecksums = fileURLToPath(new URL('./pages-site-checksums.sh', import.meta.url))
+const verifyPagesArchive = fileURLToPath(new URL('./verify-pages-artifact.py', import.meta.url))
 const sha256 = (body) => createHash('sha256').update(body).digest('hex')
 const site = {
   'index.html': ['/assemblyp1/', 'text/html', '<h1>Portal</h1>'],
@@ -99,6 +100,56 @@ function checkSite(base, checksums = manifest) {
   return run(process.execPath, [acceptance, '--url', base, '--paper-only', '--expected-site-checksums', checksums],
     { timeout: 10000 })
 }
+
+test('verifies the uploaded tar before deployment', async (t) => {
+  const paperName = 'assemblyp1-white-paper.pdf'
+  const assetName = 'biologists/assets/lazy-slide.js'
+  const fixtures = await mkdtemp(join(tmpdir(), 'assemblyp1-pages-upload-'))
+  t.after(() => rm(fixtures, { recursive: true, force: true }))
+  const paper = join(fixtures, 'paper')
+  const expectedManifest = join(fixtures, 'archive-checksums.sha256')
+  await writeFile(expectedManifest, manifest)
+  await mkdir(paper)
+  for (const [path, , body] of downloads) {
+    const filename = path.split('/').at(-1)
+    await writeFile(join(paper, filename === paperName ? 'main.pdf' : filename), body)
+  }
+
+  for (const [name, mutate, expectedError] of [
+    ['matching archive', async () => {}, null],
+    ['changed lazy slide', async tree => writeFile(join(tree, assetName), 'changed'),
+      /SHA-256 mismatch.*lazy-slide\.js/],
+    ['missing slide', async tree => rm(join(tree, assetName)),
+      /Files missing.*lazy-slide\.js/],
+    ['unexpected file', async tree => writeFile(join(tree, 'other.html'), 'unexpected'),
+      /Unexpected or duplicate file.*other\.html/],
+    ['paper from another build', async tree => writeFile(join(tree, paperName), 'old paper'),
+      /SHA-256 mismatch.*assemblyp1-white-paper\.pdf/],
+    ['different build record', async tree => writeFile(join(tree, recordPath.split('/').at(-1)), '{}'),
+      /SHA-256 mismatch.*assemblyp1-white-paper\.json/],
+    ['duplicate archive member', async () => {}, /Unexpected or duplicate file.*lazy-slide\.js/],
+  ]) {
+    await t.test(name, async () => {
+      const root = await mkdtemp(join(fixtures, 'fixture-'))
+      const tree = join(root, 'site')
+      const tar = join(root, 'artifact.tar')
+      await cp(dist, tree, { recursive: true })
+      await mutate(tree)
+      // Mirror the Linux packaging in actions/upload-pages-artifact@v3.
+      await run('tar', ['--dereference', '--hard-dereference', '--directory', tree,
+        '-cf', tar, '--exclude=.git', '--exclude=.github', '.'])
+      if (name === 'duplicate archive member') {
+        await run('tar', ['--directory', tree, '-rf', tar, assetName])
+      }
+      const result = run('python3', [verifyPagesArchive, tar, expectedManifest, paper])
+      if (expectedError) {
+        await assert.rejects(result, { code: 1, stderr: expectedError })
+      } else {
+        assert.match((await result).stdout, /Verified 20 files in the uploaded Pages archive/)
+      }
+    })
+  }
+})
 
 test('accepts the published paper, entry pages and deck assets from the build', async (t) => {
   const result = await checkSite(await withSite(t))

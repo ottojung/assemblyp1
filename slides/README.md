@@ -253,8 +253,9 @@ to the exact build artifacts from that run. This includes the portal, deck
 entry pages, generated bundles, and files copied from public directories.
 The build uploads the checksum manifest as a workflow artifact
 named for the same build attempt as the Pages artifact. The deployment
-downloads that manifest, including when only the deploy job is rerun,
-and retries verification while the deployment propagates.
+downloads that manifest and verifies the actual uploaded archive against it
+and the paper artifact before deploying. The same check runs on a deploy-only
+rerun. Public verification retries while the deployment propagates.
 
 To run the suite after the slide build, install Chromium and matching
 ChromeDriver, then run `node scripts/acceptance-pages.mjs` from the repository
