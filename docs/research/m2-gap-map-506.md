@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q14-506.md](lean-506-guard-q14-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the gate test (`gateCode_runs`, cost `10 * clog 2 L + 49 <= 10 * (n L) + 49`, decision bit `gate L u n`) with `gate_iff_fails`, while the earlier q13 primitivity stage remains the audited `primCode_runs` (cost at most `64 (n L) + 64`, decision bit `primOK`); `(Q)`, `(BND)`, the `(S)` branch and the short-circuit assembly of the whole guard `psiOK` are still not refined, so the whole-guard `O(nL)` runtime is not proved. The gate stage of this packet is not yet independently audited.>>
-AUDIT: [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and evidence-script only, applied on this review branch).>>
+NOTE: [lean-506-guard-q15-506.md](lean-506-guard-q15-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the (Q) stage only partially - the prelude (qPre_runs, 45 steps) and the eight per-group body segments qSeg1a/qSeg1b/qSeg2a/qSeg2b/qSeg3a/qSeg3b/qSeg4/qSeg5 (112 steps per group) each have a Runs derivation with exact register values, but the per-group composition qBody_runs, the G_Q-group loop, the final median comparison, the arithmetic bridge from the word comparison to groupOK, and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+AUDIT: [lean-506-guard-q15-review-506.md](lean-506-guard-q15-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only) plus one new kernel-checked evidence file; every packet item passes, and E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -3173,6 +3173,44 @@ independently re-derived as `92`; the `P - 1/10` crossing is exactly at
 `188`, the `u = 3` union bound exactly to `159`, and
 `P_0(25) = 0.548783258 > 1/3` exactly. The packet verifier reruns to
 `547 checks, 0 failed`. The universal O5 statement stays **OPEN**.
+
+**Progress, not a closure (2026-12-16, O5 res2 packet; unaudited).**
+[x10-o5-res2-506.md](x10-o5-res2-506.md) (exact verifier
+`verify_506_x10_o5_res2.py`) classifies general `RES'` at slice `B = L`,
+`L >= 400`, by the two routes' statistics. Proved: a dominance lemma
+(`S_sum`-dominance inherits the family majority certificate with the same
+`(n, u, C_0)`) and the class `RED` (`Phi > 0` plus the union condition at
+an explicit `u`), with exact members `R4030` (dominance door,
+`S_sum = 0.309881`; also `R`-budget covered), `R4050`/`R6030`
+(`Phi = +0.205772`) and `R6050`/`R8030` (`Phi = +0.051204`, union at
+`u = 3` checked exactly); on `R6050`/`R8030` the gate provably fails
+(`P >= 0.334418/0.334421 > 1/3` exact). Proved: a far/near coupling lemma
+(`P0l > 1/3` forces `S_far < 0.5673`). Four exact `RES'` witnesses where
+both routes fail as certificates: `X8050`/`X10030` (`Phi = -0.103364`),
+`X6080` (`Phi = -0.180649`), `XGEN` (`Phi = -0.335217`), each with
+`P0l <= 1/3` and best proved `P`-upper above `1/3` (all exact); they are
+isolated as the exactly-defined nonempty `RES'' = RES' \ RED \
+{P <= 1/3}`. True margins on `RES''` stay open; no wrong accepted output
+is exhibited. The universal vote bound on `RES'` stays **OPEN**; O5 stays
+**OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1--R-A6 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res2-506-review.md](x10-o5-res2-506-review.md), verifier
+`verify_506_x10_o5_res2_audit.py` (396 exact checks, no shared code): every
+exact value reproduces independently (`p_loc`, `S(25)`, the nine candidates'
+`R`/`S_sum`/`Phi`/`Sig0`/`P0l`/`Pupper`, the `F` thresholds and the union
+conditions); the two pre-commit bugs are absent from the committed code
+(the joint-DP scan is 15 positions wider than needed on one side but exactly
+probability-neutral, and the `F_J` end decision is correct and
+mutation-sensitive); the imports are at their audited scopes. Repairs:
+R-A1 (displays `1.042226 -> 1.042227` and `169.4... -> 169.368...`),
+R-A2 (`RES''` nonemptiness is not proved: it needs `P > 1/3` on a witness),
+R-A3 (the dichotomy is not established, not refuted), R-A4 (`S_far <
+0.5673`, `S_near > 0.1030`), R-A5 (the exact `S_sum` equality is an
+observation, not an `A/G`-run swap), R-A6 (the dominance door needs
+`R - S_sum > 0.0386`). The packet verifier's 217 checks are non-vacuous for
+the read model, `F_J` and the union arithmetic but do not pin the exact
+displayed values. No leaf is upgraded: O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
