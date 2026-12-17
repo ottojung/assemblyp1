@@ -33,6 +33,38 @@ class VisibleRevisionTests(unittest.TestCase):
     def verify(self, text, edition="Development revision"):
         verifier.verify_visible_revision(text, self.date, edition, self.lean, self.mathlib)
 
+    def test_title_date_must_match_exactly_in_the_title_block(self):
+        verifier.verify_title_date(f"Title\n Author\n   {self.date}\n\nAbstract\nSummary", self.date)
+        for title, abstract in [
+            ("Wrong date", self.date),
+            (self.date + " (draft)", "Summary"),
+            ("", self.date),
+        ]:
+            with self.subTest(title=title, abstract=abstract), self.assertRaisesRegex(ValueError, "title page"):
+                verifier.verify_title_date(f"Title\n Author\n{title}\n\nAbstract\n{abstract}", self.date)
+
+        with self.assertRaisesRegex(ValueError, "title page"):
+            verifier.verify_title_date(f"Title\n{self.date}\nAbstract\nSummary", "1 December 2026")
+
+    def test_pdf_creation_time_uses_the_full_timestamp(self):
+        for value, error in [
+            ("D:20261217140109Z", None),
+            ("D:20261217070109-07'00'", None),
+            ("D:20261217140110Z", "expected build timestamp"),
+            ("D:20261217140109", "missing a time zone"),
+            ("D:202612171401Z", "missing a complete CreationDate"),
+            ("D:20261317140109Z", "Invalid PDF CreationDate"),
+            ("", "missing a complete CreationDate"),
+        ]:
+            metadata = "Title: Paper\n" + (f"CreationDate: {value}\n" if value else "")
+            with self.subTest(value=value), patch.object(verifier.shutil, "which", return_value="pdfinfo"), \
+                 patch.object(verifier.subprocess, "check_output", return_value=metadata):
+                if error:
+                    with self.assertRaisesRegex(ValueError, error):
+                        verifier.verify_creation_time(Path("paper.pdf"), 1797516069)
+                else:
+                    verifier.verify_creation_time(Path("paper.pdf"), 1797516069)
+
     def test_wrapped_revision_block_identifies_the_toolchain(self):
         self.verify(
             f"Revision date: {self.date}.\nVersion: Development\nrevision. Lean: {self.lean}.\n"
