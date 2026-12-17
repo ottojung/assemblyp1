@@ -223,7 +223,7 @@ open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regV
 open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_sub_val
   bin_lt_val bin_eq_val AgreeExcept regVal_execBlock_of_preserves)
 open AssemblyP1.Noisy5BLGuardRAM3 (bin_mod_val)
-open AssemblyP1.Noisy5BLGuardRAM4 (regVal_carry execBlock_succ)
+open AssemblyP1.Noisy5BLGuardRAM4 (regVal_carry execBlock_succ mov_val)
 open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
 open AssemblyP1.Noisy5BLGuardRAM (ReadsFlat)
 open AssemblyP1.CleanScoreWidth
@@ -416,6 +416,19 @@ theorem winBody_agree {w : ℕ} (st : State w) :
     rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
       (intro h; subst h; exact absurd (by decide) hrr))
 
+/-- The body preserves the static input facts. -/
+theorem winBody_WinIn {L n : ℕ} (st : State (width n L)) (g : DNARead L)
+    (rr : Fin n → DNARead L) (rb gb : ℕ) (ctx : WinIn st L n g rr rb gb) :
+    WinIn (execBlock winBody st) L n g rr rb gb := by
+  have h := winBody_agree st
+  have hmem : (execBlock winBody st).mem = st.mem :=
+    AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq (block_runs winBody st)
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  exact ⟨(h rL (by decide)).trans ctx.hLr, (h rOne (by decide)).trans ctx.hOne,
+    (h rTwo (by decide)).trans ctx.hTwo, (h rC58 (by decide)).trans ctx.hC58,
+    (h rGb (by decide)).trans ctx.hGb, by unfold ReadsFlat; rw [hmem]; exact ctx.hReads,
+    by unfold GenomeFlat; rw [hmem]; exact ctx.hGenome⟩
+
 set_option maxHeartbeats 800000 in
 /-- **One comparison.**  From the invariant at `k < L-1` the thirteen-instruction
 body runs in `27` steps and re-establishes it at `k+1`. -/
@@ -426,8 +439,8 @@ theorem winBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DN
     (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
     (hk : k < L - 1) (ctx : WinIn st L n g rr rb gb)
     (inv : WinInv st L n hL g rr wv x rb p k i) :
-    ∃ t, Runs (block winBody) st t 27 ∧
-      WinInv t L n hL g rr wv x rb p (k + 1) i := by
+    Runs (block winBody) st (execBlock winBody st) 27 ∧
+      WinInv (execBlock winBody st) L n hL g rr wv x rb p (k + 1) i := by
   have hqlt : (p + k) % L < L := Nat.mod_lt _ (by omega)
   have hk1 : k + 1 ≤ L - 1 := by omega
   have hxk : x.val + k < L := by have := x.isLt; omega
@@ -626,7 +639,9 @@ theorem winBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DN
       simp [pairsPow]]
     rw [if_congr hpaircond.symm rfl rfl]
     by_cases hc : ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val <;> simp [hc]
-  refine ⟨b13, hrun, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  have he : execBlock winBody st = b13 := rfl
+  rw [he]
+  refine ⟨hrun, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show k + 1 ≤ L - 1
     omega
   · rw [hP13]; exact inv.hP
@@ -644,5 +659,205 @@ theorem winBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DN
     exact p6M
   · rw [hcarryF, hFfin]
     exact p9Fp
+
+/-- The window loop. -/
+def winLoop : Code := .loop rJ (block winBody)
+
+/-- **The window loop.**  From the invariant at `k <= L-1` the loop runs in
+`28 (L-1-k) + 1` steps and reaches `k = L-1`. -/
+theorem winLoop_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (x : Fin 2) (rb gb p : ℕ) (i : Fin n)
+    (fits : FhFits n L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (hReadW : rb + n * L + L ≤ 2 ^ width n L)
+    (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (ctx : WinIn st L n g rr rb gb) (k : ℕ) (hk : k ≤ L - 1)
+    (inv : WinInv st L n hL g rr wv x rb p k i) :
+    ∃ t K, Runs winLoop st t K ∧ K = 28 * (L - 1 - k) + 1 ∧
+      WinInv t L n hL g rr wv x rb p (L - 1) i := by
+  have aux : ∀ j k' : ℕ, k' = L - 1 - j → j ≤ L - 1 →
+      ∀ (s' : State (width n L)), WinIn s' L n g rr rb gb →
+      WinInv s' L n hL g rr wv x rb p k' i →
+      ∃ t K, Runs winLoop s' t K ∧ K = 28 * j + 1 ∧
+        WinInv t L n hL g rr wv x rb p (L - 1) i := by
+    intro j
+    induction j with
+    | zero =>
+        intro k' hk' _ s' _ inv'
+        have hJ0 : regVal s' rJ = 0 := by rw [inv'.hJ, hk']; omega
+        exact ⟨s', 1, Runs.done hJ0, by omega, by simpa [show k' = L - 1 from by omega] using inv'⟩
+    | succ j ih =>
+        intro k' hk' hjle s' ctx' inv'
+        have hjk : k' < L - 1 := by omega
+        have hk'' : k' + 1 = L - 1 - j := by omega
+        obtain ⟨hrun, invt⟩ :=
+          winBody_runs s' hL g rr wv x rb gb p k' i fits hGenW hReadW hp hwv hjk ctx' inv'
+        obtain ⟨t', K', hrest, hK', hfin⟩ := ih (k' + 1) hk'' (by omega)
+          (execBlock winBody s') (winBody_WinIn s' g rr rb gb ctx') invt
+        exact ⟨t', 1 + 27 + K', Runs.more (by
+          have h : (s'.get rJ).val = (L - 1) - k' := inv'.hJ
+          rw [h]
+          omega) hrun hrest, by omega, hfin⟩
+  exact aux (L - 1 - k) k (by omega) (by omega) st ctx inv
+
+/-! ## 5. The window stage: setup, loop, parity split -/
+
+/-- Set the window start, the counters and the loop state. -/
+def winSetup (xo : ℕ) : List Instr :=
+  [.imm rXo xo,
+   .imm rM 0,
+   .imm rFp 1,
+   .mov rOff rXo,
+   .mov rQ rP,
+   .mov rJ rL,
+   .bin .sub rJ rJ rOne]
+
+theorem winSetup_length (xo : ℕ) : (winSetup xo).length = 7 := rfl
+
+theorem winSetup_spec {w : ℕ} (s : State w) (xo : ℕ) {p L : ℕ}
+    (_hp : p < L) (hL : regVal s rL = L) (hOne : regVal s rOne = 1)
+    (hP : regVal s rP = p)
+    (hxo : xo < 2 ^ w) (h1w : 1 < 2 ^ w) :
+    regVal (execBlock (winSetup xo) s) rXo = xo ∧
+      regVal (execBlock (winSetup xo) s) rM = 0 ∧
+      regVal (execBlock (winSetup xo) s) rFp = 1 ∧
+      regVal (execBlock (winSetup xo) s) rOff = xo ∧
+      regVal (execBlock (winSetup xo) s) rQ = p ∧
+      regVal (execBlock (winSetup xo) s) rJ = L - 1 := by
+  let t0 := s
+  let t1 := (Instr.imm rXo xo).exec t0
+  let t2 := (Instr.imm rM 0).exec t1
+  let t3 := (Instr.imm rFp 1).exec t2
+  let t4 := (Instr.mov rOff rXo).exec t3
+  let t5 := (Instr.mov rQ rP).exec t4
+  let t6 := (Instr.mov rJ rL).exec t5
+  let t7 := (Instr.bin .sub rJ rJ rOne).exec t6
+  have e : execBlock (winSetup xo) s = t7 := rfl
+  have v1 : regVal t1 rXo = xo := imm_val _ _ _ hxo
+  have v2 : regVal t2 rM = 0 := imm_val _ _ _ (by omega)
+  have v3 : regVal t3 rFp = 1 := imm_val _ _ _ h1w
+  have v4 : regVal t4 rOff = xo := by
+    rw [show t4 = (Instr.mov rOff rXo).exec t3 from rfl, mov_val]
+    exact v1
+  have v5 : regVal t5 rQ = p := by
+    rw [show t5 = (Instr.mov rQ rP).exec t4 from rfl, mov_val]
+    simp (config := { decide := true }) [t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hP
+  have v6 : regVal t6 rJ = L := by
+    rw [show t6 = (Instr.mov rJ rL).exec t5 from rfl, mov_val]
+    simp (config := { decide := true }) [t5, t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hL
+  have v6one : regVal t6 rOne = 1 := by
+    simp (config := { decide := true }) [t6, t5, t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hOne
+  have v7 : regVal t7 rJ = L - 1 := by
+    rw [show t7 = (Instr.bin .sub rJ rJ rOne).exec t6 from rfl]
+    exact bin_sub_val t6 rJ rJ rOne _ _ v6 v6one
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [e]
+    simp (config := { decide := true }) [t7, t6, t5, t4, t3, t2, t1, Instr.exec, at_put_other]
+    exact v1
+  · rw [e]
+    simp (config := { decide := true }) [t7, t6, t5, t4, t3, Instr.exec, at_put_other]
+    exact v2
+  · rw [e]
+    simp (config := { decide := true }) [t7, t6, t5, t4, Instr.exec, at_put_other]
+    exact v3
+  · rw [e]
+    simp (config := { decide := true }) [t7, t6, t5, Instr.exec, at_put_other]
+    exact v4
+  · rw [e]
+    simp (config := { decide := true }) [t7, t6, Instr.exec, at_put_other]
+    exact v5
+  · exact v7
+
+/-- Split the power into the positive and negative accumulators by parity. -/
+def winSplit : List Instr :=
+  [.bin .sub rK rL rOne,
+   .bin .sub rK rK rM,
+   .bin .mod rPar rK rTwo,
+   .bin .sub rTmp2 rOne rPar,
+   .bin .mul rTmp2 rTmp2 rFp,
+   .bin .mul rFp rFp rPar,
+   .bin .add rAccP rAccP rTmp2,
+   .bin .add rAccN rAccN rFp]
+
+theorem winSplit_length : winSplit.length = 8 := rfl
+
+/-- **The parity split.**  From the match count `m` and the power `f = 59^m`
+the eight-instruction block adds the positive part to `rAccP` and the
+negative part to `rAccN`, at cost `17`. -/
+theorem winSplit_runs {L n : ℕ} (s : State (width n L)) (m f accP accN : ℕ)
+    (hL : regVal s rL = L) (hOne : regVal s rOne = 1) (hTwo : regVal s rTwo = 2)
+    (hM : regVal s rM = m) (hF : regVal s rFp = f) (hf : f = 59 ^ m) (hm : m ≤ L - 1)
+    (hP : regVal s rAccP = accP) (hN : regVal s rAccN = accN)
+    (hPW : accP + 59 ^ (L - 1) < 2 ^ width n L)
+    (hNW : accN + 59 ^ (L - 1) < 2 ^ width n L)
+    (hfw : 59 ^ (L - 1) < 2 ^ width n L) :
+    ∃ t, Runs (block winSplit) s t 17 ∧
+      regVal t rAccP = accP + zPos L m ∧
+      regVal t rAccN = accN + zNeg L m := by
+  let t0 := s
+  let t1 := (Instr.bin .sub rK rL rOne).exec t0
+  let t2 := (Instr.bin .sub rK rK rM).exec t1
+  let t3 := (Instr.bin .mod rPar rK rTwo).exec t2
+  let t4 := (Instr.bin .sub rTmp2 rOne rPar).exec t3
+  let t5 := (Instr.bin .mul rTmp2 rTmp2 rFp).exec t4
+  let t6 := (Instr.bin .mul rFp rFp rPar).exec t5
+  let t7 := (Instr.bin .add rAccP rAccP rTmp2).exec t6
+  let t8 := (Instr.bin .add rAccN rAccN rFp).exec t7
+  have hrun : Runs (block winSplit) s t8 17 := by
+    have h := block_runs winSplit s
+    have he : execBlock winSplit s = t8 := rfl
+    rw [he] at h
+    rwa [winSplit_length] at h
+  have v1 : regVal t1 rK = L - 1 := bin_sub_val t0 rK rL rOne _ _ hL hOne
+  have v2 : regVal t2 rK = L - 1 - m := bin_sub_val t1 rK rK rM _ _ v1 hM
+  have v3 : regVal t3 rPar = (L - 1 - m) % 2 := bin_mod_val t2 rPar rK rTwo _ _ v2 hTwo
+  have hpar2 : (L - 1 - m) % 2 < 2 := Nat.mod_lt _ (by norm_num)
+  have v4 : regVal t4 rTmp2 = 1 - (L - 1 - m) % 2 := bin_sub_val t3 rTmp2 rOne rPar _ _ hOne v3
+  have v5 : regVal t5 rTmp2 = (1 - (L - 1 - m) % 2) * f :=
+    bin_mul_val t4 rTmp2 rTmp2 rFp _ _ v4 hF (by
+      have hfm : f ≤ 59 ^ (L - 1) := by
+        rw [hf]
+        exact Nat.pow_le_pow_right (by norm_num) hm
+      have hle : (1 - (L - 1 - m) % 2) * f ≤ 1 * 59 ^ (L - 1) := by
+        have h1 : 1 - (L - 1 - m) % 2 ≤ 1 := by omega
+        exact Nat.mul_le_mul h1 hfm
+      omega)
+  have v6 : regVal t6 rFp = f * ((L - 1 - m) % 2) :=
+    bin_mul_val t5 rFp rFp rPar _ _ (by
+      simp (config := { decide := true }) [t5, t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+      exact hF) v3 (by
+      have : f * ((L - 1 - m) % 2) ≤ 59 ^ (L - 1) := by
+        calc f * ((L - 1 - m) % 2) ≤ f * 1 := Nat.mul_le_mul_left _ (by omega)
+          _ = 59 ^ m := by rw [hf, Nat.mul_one]
+          _ ≤ 59 ^ (L - 1) := Nat.pow_le_pow_right (by norm_num) hm
+      omega)
+  have v7 : regVal t7 rAccP = accP + (1 - (L - 1 - m) % 2) * f :=
+    bin_add_val t6 rAccP rAccP rTmp2 _ _ (by
+      simp (config := { decide := true }) [t6, t5, t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+      exact hP) v5 (by
+      have : (1 - (L - 1 - m) % 2) * f ≤ 59 ^ (L - 1) := by
+        have h1 : 1 - (L - 1 - m) % 2 ≤ 1 := by omega
+        calc (1 - (L - 1 - m) % 2) * f ≤ 1 * f := Nat.mul_le_mul h1 le_rfl
+          _ = 59 ^ m := by rw [hf, Nat.one_mul]
+          _ ≤ 59 ^ (L - 1) := Nat.pow_le_pow_right (by norm_num) hm
+      omega)
+  have v8 : regVal t8 rAccN = accN + f * ((L - 1 - m) % 2) :=
+    bin_add_val t7 rAccN rAccN rFp _ _ (by
+      simp (config := { decide := true }) [t7, t6, t5, t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+      exact hN) v6 (by
+      have : f * ((L - 1 - m) % 2) ≤ 59 ^ (L - 1) := by
+        calc f * ((L - 1 - m) % 2) ≤ f * 1 := Nat.mul_le_mul_left _ (by omega)
+          _ = 59 ^ m := by rw [hf, Nat.mul_one]
+          _ ≤ 59 ^ (L - 1) := Nat.pow_le_pow_right (by norm_num) hm
+      omega)
+  obtain ⟨hpz, hnz⟩ := pos_neg_words L m f hf
+  have v7' : regVal t8 rAccP = accP + (1 - (L - 1 - m) % 2) * f := by
+    simp (config := { decide := true }) [t8, Instr.exec, at_put_other]
+    exact v7
+  refine ⟨t8, hrun, ?_, ?_⟩
+  · rw [v7', mul_comm, hpz]
+  · rw [v8, hnz]
 
 end AssemblyP1.Noisy5BLGuardRAM13
