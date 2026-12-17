@@ -431,8 +431,8 @@ NODE: X10' decoder remainder
 LABEL: OPEN
 NOTE: [x10-decoder-506.md](x10-decoder-506.md) §7. What remains of `X10'`, exactly
 STATUS: <<After Sections 4-6, `X10'` (both clauses on the full `H_10`) is open with the following exact remaining content at `L>=400`.>>
-AUDIT: [x10-t16-audit-506.md](x10-t16-audit-506.md) §0
-AUDIT-STATUS: <<The mathematics of Theorem E16, Proposition 2.1, Theorems Ek and O16 is, in my judgement, correct; the recorded finite values all reproduce exactly on my own code.>>
+AUDIT: [x10-o4-law3-506-review.md](x10-o4-law3-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X3-1-R-X3-11 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
 ENTRY E23
 NODE: X10' slice (P-sound) at B=L
@@ -3068,6 +3068,50 @@ note (R-A4). The `e = 1` value at `L = 8192` remains resource-limited.
 and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1-R-A4 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+**Progress, not a closure (2026-12-17, O4 chi-square-route packet; unaudited).**
+The note [x10-o4-law3-506.md](x10-o4-law3-506.md) (exact verifier
+[verify_506_x10_o4_law3.py](verify_506_x10_o4_law3.py)) attacks (Info-Upper) through
+`KL <= log(1+chi^2) <= chi^2`, which needs `L*chi^2` bounded; it does **not** prove that
+bound. Proved: the exact reduction of the forward chi-square to the kernel of the bulk
+convolution power, `chi^2 = sum_{j,j'>=1} c_j c_{j'} T_{j,j'}` with
+`T_{j,j'} = sum_k A_{k-j}A_{k-j'}/A_k`, `A = gA_m^{e-3}` (Lemma X1); and
+`T_{j,j'} >= (1199/1200)^2` in the displayed entries (Lemma X3, from log-concavity and
+Markov). Computed exact: at `e = L/4` the pooled `L*chi^2` is
+`213.71, 423.61, 741.54, 1132.46, 1423.58, 1429.61` at `L = 256..8192`, and
+`N*(S_1-1) = 1200.84` at `N = 20`, decreasing toward `1200`. The missing input is an explicit `C_{j,j'}` with
+`T_{j,j'}(N)-1 <= C_{j,j'}/N`. A float scan over `e = L/m`, `m = 4..32`, shows the peak
+of `L*chi^2` growing with `m` (`1429.6, 2400.2, 3391.6, 4209.6`) and the peak of `L*KL`
+growing (`564.9, 743.3, 891.0, 987.9`), `e = 1` still giving the largest exact value
+(`1109.8428627876` at `L = 4096`); whether these peaks stay bounded is open.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
+**Independent audit (2026-12-17, O4 chi-square-route audit).**
+The note [x10-o4-law3-506.md](x10-o4-law3-506.md) is independently
+audited in [x10-o4-law3-506-review.md](x10-o4-law3-506-review.md) §0 (own
+exact verifier [verify_506_x10_o4_law3_audit.py](verify_506_x10_o4_law3_audit.py),
+`354` exact checks, no shared code): **PASS with repairs** R-X3-1-R-X3-11
+(applied on this audit branch; the repaired note is not re-audited). The
+residue-chain decomposition is checked against a direct full-read DP;
+Lemma X1 and Lemma X2 exactly on instances; Lemma X3's proof and its
+exact instances; and the pooled `L*chi^2` at `e = L/4` reproduces
+independently at `L = 256..4096`
+(`213.71, 423.61, 741.54, 1132.46, 1423.58`; `L = 8192` not reproduced,
+resource-limited) as does the `S_1` table. Repairs: R-X3-1 the Lemma C0
+proof used the wrong Jensen weights (the lemma is true with weights
+`p`); R-X3-2 the Lemma X1 positivity hypothesis; R-X3-3 `U'_0, V'_0 > 0`
+in Lemma X2; R-X3-4 the Lemma X3 scope `j, j' <= 3` and its
+side-information reading; R-X3-5 `1/Var(gA_4) = 12960000/10793 =
+1200.778`, not `1200`; R-X3-6 the `L = 1024` pooled/forward agreement is
+`5.4*10^-4`; R-X3-7 the reverse-only value is `2.6*10^-11` (the
+`1.3*10^-11` is not reproduced); R-X3-8 the missing input is narrowed to
+the two-sided `|T_{j,j'}(N)-1| <= b_j b_{j'}/N` (the one-sided form does
+not suffice); R-X3-9 there is no Lemma X4; R-X3-10 only
+`L = 256..1024` are exact in the note; R-X3-11 the Gaussian heuristic.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional,
+and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X3-1-R-X3-11 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
