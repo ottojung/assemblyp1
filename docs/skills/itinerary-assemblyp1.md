@@ -13,7 +13,8 @@ Before acting, study and obey:
 - `AGENTS.md`;
 - `docs/open-problem.md`;
 - `docs/research-orchestration.md`;
-- Antonina's canonical board-orchestrator skill: <https://github.com/ottojung/antonina/blob/main/docs/skills/orchestrator.md>;
+- Antonina's current [board CLI documentation](https://github.com/ottojung/antonina#board);
+- [the scheduled research guide](scheduled.md) for ownership and recovery;
 - `docs/skills/research-orchestrator.md` when the selected work is broad or benefits from multiple workers;
 - `docs/skills/exploration.md` whenever the best next direction is uncertain or several approaches deserve comparison;
 - the narrower skill under `docs/skills/` appropriate to the selected packet;
@@ -23,7 +24,11 @@ Consult `docs/formalization-plan.md` when the current work concerns formalizatio
 
 AssemblyP1's preferred execution target is `lubko://marceline-dev`. Lubko's canonical skill is the operational authority for reaching it: follow the Supabase job transport, `lubko-agent` lifecycle when available, polling/liveness, and execution-safety rules rather than improvising a direct shell connection. `marceline-dev` has Git and Guix available. Before Lean work, follow `docs/skills/lean-on-marceline-dev.md` and verify that the exact repository-pinned toolchain is available; do not treat an arbitrary Guix Lean version as project verification. Do not silently make `phoebe-dev` primary again for new work; use it only for explicit recovery/diagnosis of pre-migration state or a separately justified fallback. AssemblyP1-specific rules in this itinerary still govern research selection, the repository-wide five-agent cap, and direct integration into `main`.
 
-Antonina's canonical orchestrator skill owns queue selection, claims, recovery, append-only progress, blockers, handoff, and board completion. `docs/research-orchestration.md` owns the generic research graph, delegation, epistemic-status, and reconciliation protocol. This itinerary contains only AssemblyP1-specific research, integration, and completion policy; do not restate those shared mechanics here.
+The [scheduled research guide](scheduled.md) defines durable ownership and
+recovery for GitHub-tracked work. `docs/research-orchestration.md` defines
+the research graph, delegation, evidence levels, and reconciliation.
+Use the Antonina queue for board priorities and issue threads for board
+progress and handoffs.
 
 **The scheduled ChatGPT task must never be paused, stopped, or disabled. There will always be useful work to do until the published open problem is faithfully settled, whether by advancing the current frontier, recovering or reconciling prior work, testing assumptions, improving the formal model, investigating literature, or discovering a better research direction.**
 
@@ -33,9 +38,24 @@ The ultimate goal is to settle the published open problem faithfully. The orches
 
 ## Work selection
 
-After the Antonina board has selected the primary issue, inspect existing delegated agents and durable research artifacts before launching replacements. Use available execution capacity opportunistically, but pool bookkeeping is not a gate on issue work, PR repair, proof search, CI diagnosis, or local exploration.
+Read the board on the execution host:
 
-Apply Antonina's canonical orchestrator skill and `docs/research-orchestration.md`, with these AssemblyP1-specific choices.
+```sh
+antonina board list --page 1
+antonina board feed --page 1
+```
+
+Use `antonina board show --id ISSUE_ID --page 1` for the selected issue.
+If the board read fails, record the CLI version and the error without
+printing credentials. Continue from the repository's open issues, pull
+requests, and current handoff documents while board access is restored.
+An access failure leaves the queue's state unknown. Board creation and
+storage migration are separate operator actions.
+
+Inspect existing delegated agents and durable research artifacts before
+launching replacements. Use available execution capacity opportunistically
+and continue issue work, PR repair, and local exploration when pool telemetry
+is unavailable.
 
 Prefer existing durable work before inventing duplicate work for the orchestrator's own coordination/recovery attention:
 
@@ -131,4 +151,7 @@ A scheduled AssemblyP1 work item is complete when:
 
 Completion does not mechanically require a merge when there is a concrete reason to leave a PR open, but a reviewed and verified PR may be merged directly into `main` by the orchestrator; it need not wait for separate human promotion.
 
-After those conditions hold, append the completed Antonina board comment, close the board issue, verify that it has left the queue, and continue future recurring invocations from the board.
+For board-tracked work, append the completion comment, close the issue, and
+verify that it has left the queue. If board access is unavailable, record
+the result in the associated GitHub issue or PR and leave the board update
+pending for reconciliation.
