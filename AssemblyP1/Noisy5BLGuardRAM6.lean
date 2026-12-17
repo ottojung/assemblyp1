@@ -855,4 +855,28 @@ theorem qCode_runs {n L u base : ℕ} (s : State (width n L)) (r : Fin n → DNA
           Nat.add_le_add_left (Nat.mul_le_mul_left 2703 hnL1) _
       _ = 3339 * (n * L) := by ring
 
+set_option maxHeartbeats 800000 in
+/-- The `(Q)` output bit is the `(Q)` predicate `Qconj` that `psiOK` uses
+(`qConjOK_iff`). -/
+theorem qCode_conj {n L u base : ℕ} (s : State (width n L)) (r : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hU : regVal s rU = u)
+    (hBase : regVal s rBase = base) (hbase : base + 9 * GQ u < 2 ^ width n L)
+    (htab : QTabMem s base n L u r) :
+    ∃ t K, Runs qCode6 s t K ∧ (regVal t rOK = 1 ↔ Qconj u r) ∧
+      K = 636 * u + 2703 ∧ K ≤ 3339 * (n * L) := by
+  obtain ⟨t, K, hrun, hOK, hK, hKle⟩ := qCode_runs s r hgate hL hu hn hN hLr hU hBase hbase htab
+  refine ⟨t, K, hrun, ?_, hK, hKle⟩
+  rw [hOK]
+  constructor
+  · intro h1
+    have hq : qConjOK hn u r = true := by
+      cases hb : qConjOK hn u r with
+      | false => rw [hb] at h1; simp at h1
+      | true => rfl
+    exact (qConjOK_iff hn u r).mp hq
+  · intro hc
+    rw [(qConjOK_iff hn u r).mpr hc]
+    rfl
+
 end AssemblyP1.Noisy5BLGuardRAM6
