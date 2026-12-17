@@ -270,6 +270,29 @@ test('rejects dot segments in asset paths before making a request', async (t) =>
 })
 
 
+test('checks speaker note dependencies before starting a browser', async (t) => {
+  const checkout = await mkdtemp(join(tmpdir(), 'assemblyp1-browser-preflight-'))
+  t.after(() => rm(checkout, { recursive: true, force: true }))
+  const script = join(checkout, 'scripts', 'acceptance-pages.mjs')
+  const notes = join(checkout, 'slides', 'scripts', 'speaker-notes.mjs')
+  await mkdir(dirname(script), { recursive: true })
+  await mkdir(dirname(notes), { recursive: true })
+  await writeFile(script, await readFile(acceptance))
+  await writeFile(notes, await readFile(new URL('../slides/scripts/speaker-notes.mjs', import.meta.url)))
+  const driverRan = join(checkout, 'driver-ran')
+  await writeFile(join(checkout, 'chromedriver'), '#!/bin/sh\ntouch "$DRIVER_RAN"\n', { mode: 0o700 })
+
+  await assert.rejects(run(process.execPath, [script, '--url', 'http://127.0.0.1:1/assemblyp1'], {
+    env: { ...process.env, CHROME_BIN: '/dev/null', DRIVER_RAN: driverRan, PATH: checkout + ':' + process.env.PATH },
+    timeout: 7000,
+  }), (error) => {
+    assert.equal(error.code, 1)
+    assert.match(error.stderr, /npm ci --prefix slides/)
+    return true
+  })
+  await assert.rejects(readFile(driverRan), { code: 'ENOENT' })
+})
+
 async function runWithFakeDriver(t, sessionStatus) {
   const bin = await mkdtemp(join(tmpdir(), 'assemblyp1-driver-fixture-'))
   t.after(() => rm(bin, { recursive: true, force: true }))
