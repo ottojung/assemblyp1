@@ -1920,6 +1920,30 @@ kernel lag corrected to `G-d`. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3RC3-1, R-O3RC3-2 (the `m = 25` weights `w_01 = 0`, `w_02 = 17/2`, `w_03 = 1/2`, `w_12 = -1/2`, `w_13 = 15/2`, `w_23 = 0` and the `m = 28` weights `w_02 = w_13 = 10` are reproduced with exact rationals; they are first occurrences over the full scan `m <= 40`, every `u`, every `k`; but the thresholds are not monotone: no negative weight at `m = 28` and no disconnected non-orbit positive graph at `m = 29`, and for an orbit `k` the positive graph is already disconnected at `m = 13`, `L = 11`, `d = 2`, `u = 1`, `k = 1`); item 2 **PASS** (the `m <= 24` scan reproduces `1983` forms: nonnegative for every `k`, connected for every non-orbit `k`); item 3 **PASS with repair** R-O3RC3-3 (the zone identity is exact for every `u`, `k`, `p`, `m <= 40`; the proof's termwise step `Delta_j (p_{j+r}+p_j) = p_{j+r}^2 - p_j^2 = 0` is false for binary `p`, the true term is `Delta_j`, and only the sum vanishes); item 4 **PASS** (negative semidefiniteness and kernel containment reproduced for `m <= 40` and `m <= 64`; finite evidence only); item 5 **PASS with repairs** R-O3RC3-5, R-O3RC3-6 (the `G`-slope of `w` is the cycle Laplacian of `<k>`, with `sum_{i<j} a_ij (p_i-p_j)^2 = sum_c (p_c-p_{c+k})^2`, no factor `1/2`; the uniform part of the residue counting is exact but the slip correction is not transcribed, so the closed form is COMPUTED only); item 6 **PASS** (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, goals 2-4 not started, `O3` stays OPEN, no leaf upgraded, `E-ID` is not used as proved, `ROT-CLS-ZERO` is not contradicted); item 7 **PASS with repairs** (packet verifier rerun: `45865` checks default, `1341158` with `--extended`, `OK`; `8` of `11` mutations caught, not caught: the Block F kernel lag `21-4-4 = 13` instead of the stated `G-d = 17` (repaired to `G-d`), a reduced `k` range in Block A, and reduced bounds in `main`, since per-block counts are printed but never asserted); `O3` stays **OPEN**>>
 
+**Progress, not a closure (2026-12-17, O3-rotcls4 packet).** The note
+[x10-o3-rotcls4-506.md](x10-o3-rotcls4-506.md) §2, §3 and §4 (branch
+`research/506-s50-o3rotcls4-20261217`; exact verifier
+[verify_506_x10_o3_rotcls4.py](verify_506_x10_o3_rotcls4.py), `129531`
+checks, `OK`, about `17` s default; `--extended` about `51` s) continues the
+`q ∤ m` case of `ROT-CLS-(1)` at the lag `s = G-d`. The exact leading
+coefficient is `(s-rho)/q = T-D0`, not `T` (correcting the packet's
+`D = -T A_k - C`), and the correction is independent of `T` (of `D0` for
+`k < d`) (COMPUTED exact); the `G`-difference identity
+`D(G+q)-D(G) = -cut_A` reduces the binary statement to the base family
+`G = 5d+rho` (COMPUTED exact). The semidefinite reading of the corrected
+Laplacian conjecture is **REFUTED** exactly: at `m = 25`, `L = 21`, `d = 4`,
+`k = 2` the form has `v^T M v = 1008 > 0` for `v = (119,-9,126,0)`, although
+the binary maximum is `0`, at the words of period `< 4`. The `rho = 0` case
+is **PROVED** (`D = -(T-D0) A_k`, kernel exactly the shift-invariant words;
+this is the `q | m` case). The two natural exact kernel descriptions fail
+(`p = 100100` at `q = 6`, `k = 2` has period `3 < 6` and `D = -16`;
+`p = 0101` at `q = 4`, `k = 19` is a zero although `gcd(4,19) = 1`), so only
+the containment `D(p) = 0 => minperiod(p) < q` is supported (COMPUTED). An
+all-`p` scan to `q = 13` at `T = 5` (beyond `m = 64`) finds no positive value
+and no zero at `minperiod(p) = q`. No counterexample to `ROT-CLS-(1)` is
+known and no proof is obtained. `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**;
+**O3 stays OPEN; no leaf upgraded.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
