@@ -3973,6 +3973,31 @@ its label.
 5621 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (both directions of LLT-1 are correct and the `1/8` slack is spent exactly in the two far-event terms; R-LLT-1: `L_D(C0)` is not defined in lemmaw-near, part (ii) has a confused sentence, and `max A = eta_L` is only `A <= eta_L`); item 2 **PASS with repairs** (the criterion is correct: box gives TV >= 3/4, TV <= H_n, H_n^2 <= n H^2, and 9/16 = (3/4)^2; R-LLT-2: Lemma 4.2's `H^2 <= TV` is false - exact two-atom witness H^2 = 2-sqrt2 > TV = 1/2 - the correct left half is H^2 <= 2TV, and only TV <= H is used); item 3 **PASS with repairs** (the profile formula, mean identity, alternating sum and (SD) are correct, (SD) verified exactly for L = 2..40 and symbolically for all L; R-LLT-3: the atom formula is `F_w/eta_L = (-1)^k 59^(K+1-k)`, not `(-1)^k 59^-k`, the displayed `law_x(F_w) = sum p_x(d) P_d` is the law of k, the `wait` aside and the self-contradictory `d`-profile sentence are cleaned); item 4 **PASS with repairs** (LDL^T pivots >= 1/40 at L = 4..10 and `d-c >= 1/(24L)` at L = 4..16 reproduce independently; R-LLT-4: the distance-profile sentence is false (vectors differ), the constancy of d and c is verified finite only (all pairs L = 4..10, sampled L = 11..16) since the `(d1,d2)` argument is insufficient, `d-c >= thr` is necessary but not sufficient for (H-cov), and the values 0.0324/0.0257 are not this verifier's units); item 5 **PASS with repairs** (all displayed brackets reproduce to 7 digits, `L^2 hi <= 6/5`, and the too-weak arithmetic is correct; R-LLT-5: the table is the conditional far law, not the law of F_w, and 6145 L^3 should be 6145.2 L^3 = 30726/5 L^3 with n = 5121 max(C0,1) L^5); item 6 **PASS with repairs** (labelled evidence only and used in no proof; R-LLT-6: the L = 100 value 1.4e-7 is contradicted by the exact bracket [1.864029e-07, 7.462771e-07], the L = 1000 value 2.2e-11 is consistent with [2.241029e-11, 8.964234e-11], and L = 10^4 could not be reproduced in the audit's memory limit); item 7 **PASS** (DF0, u = 3, n_L, B_L, m' <= 2L+12 (R-CH-7) and R-AUD3/R-AUD4 are used at their audited scopes); item 8 **PASS** (O7 stays OPEN, E27 unchanged, no general lower bound, no milestone claim); item 9 **PASS with repairs** (955 checks rerun OK; R-LLT-7: the [B] profile check is a regrouping tautology, the [E] loop is a guarded tautology and the [F] `p_g >= 1/m'` instance is `1/h >= 1/h`; independent audit verifier 5621 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Coefficient saddle: per-read rate `Theta(L^-4)` and the Hellinger
+certificate closed (2026-12-17, `o7saddle` packet, unaudited).** The note
+[lemmaw-saddle-506.md](lemmaw-saddle-506.md) §0 (exact verifier
+[verify_506_lemmaw_saddle.py](verify_506_lemmaw_saddle.py), 1752 exact
+checks, no shared code) evaluates the coefficient saddle left open by the
+LLT note §7 item 1 for the two-run pair at `w = A^L`: with the exact
+`R = P_0 - 2P_1 + P_2` and `Q = P_S`,
+`S(L) = sum_k R(k)^2/Q(k) = C_L E[Q2(K)^2/(L+1120K+342)]` over
+`K ~ Bin(L,1/20)`, and `E[Q2(K)^2] = 722 L(L-1)` exactly, giving
+`K1 (L+6)/(L(L-1)(1121L+342)) <= S(L) <= K1 (L+6)/(L(L-1)(L+342))` with
+`K1 = 57*722*(3136/3249)^2`, i.e. `S(L) = Theta(L^-2)`, not exponential.
+Hence the per-read chi-square and Hellinger distance are `Theta(L^-4)`
+with explicit constants (`0.427/L^4 <= H_k^2 <= 19171/L^4` for `L >= 20000`
+and `0.214/L^4 <= h^2 <= 19171/L^4` for `L >= 10^5`, `h^2` for the actual
+law of `F_w`), so `n_L h^2 >= 27 L -> infinity`: the Hellinger criterion
+`n_L H^2 < 9/16` of LLT-2 can never be met for this family, for the single
+coordinate or for the full vector. This is a proved obstruction to the
+Hellinger certificate family, not a resolution of (6.1); the remaining
+inequality is
+`sup_ell (Pr_g[A >= ell] - Pr_S[A >= ell]) >= 1/2` (necessary for (6.1))
+or `>= 3/4` (sufficient), and the evidence points weakly against (6.1)
+for this pair (mean shift below the spread, M3/M5; finite oracle gain
+`<= 1.36`) without a proof either way.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
