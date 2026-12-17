@@ -11,7 +11,7 @@ Standard library only.  It checks, with exact string matching only:
   * every ``STATUS``/``AUDIT-STATUS`` quote in the settling entries occurs
     verbatim in the cited note and section (markdown line wrapping is
     treated as one space);
-  * every label is one of the six allowed labels, and its quoted status
+  * every label is one of the five allowed labels, and its quoted status
     contains the fixed token(s) for that label;
   * every tree line names a defined entry and agrees with that entry's
     label, and every entry is used exactly once in the tree.
@@ -107,13 +107,6 @@ def fail(msg):
     return False
 
 
-def headings(text):
-    return [
-        (len(m.group(1)), m.group(2).strip())
-        for m in re.finditer(r"^(#+)\s+(.*)$", text, re.M)
-    ]
-
-
 def section_text(text, section):
     """Return the normalized text of a named section, or None."""
     if section == "Status":
@@ -138,7 +131,9 @@ def section_text(text, section):
         if not m:
             continue
         head = norm(m.group(2))
-        if head.startswith(wanted):
+        if head in (wanted, wanted + ".", wanted + ":") or head.startswith(
+            (wanted + " ", wanted + ". ", wanted + ": ")
+        ):
             start, level = i, len(m.group(1))
             break
     if start is None:
@@ -180,12 +175,17 @@ def entry_blocks(text):
             i += 1
             continue
         eid = m.group(1)
+        if eid in blocks:
+            raise ValueError("duplicate entry " + eid)
         fields = {}
         i += 1
         while i < len(lines) and lines[i].strip() and not lines[i].startswith("ENTRY "):
             fm = re.match(r"^(NODE|LABEL|NOTE|STATUS|AUDIT|AUDIT-STATUS):\s*(.*)$", lines[i])
             if fm:
-                fields[fm.group(1)] = fm.group(2).strip()
+                key = fm.group(1)
+                if key in fields:
+                    raise ValueError("%s duplicate %s field" % (eid, key))
+                fields[key] = fm.group(2).strip()
             i += 1
         blocks[eid] = fields
     return blocks
@@ -233,7 +233,11 @@ def main():
         m = re.match(r"^\s*- .*\[([A-Z-]+)\] \((E\d+)\)\s*$", line)
         if m:
             tree.append((m.group(1), m.group(2)))
-    entries = entry_blocks(text)
+    try:
+        entries = entry_blocks(text)
+    except ValueError as error:
+        fail(str(error))
+        return 1
     count(len(tree))
     used = {}
     for label, eid in tree:
@@ -256,7 +260,7 @@ def main():
     # ---- settling entries -------------------------------------------------
     for eid, fields in entries.items():
         for key in ("NODE", "LABEL", "NOTE", "STATUS"):
-            if key not in fields:
+            if not fields.get(key):
                 ok &= fail("%s missing %s" % (eid, key))
         if "LABEL" in fields and fields["LABEL"] not in LABELS:
             ok &= fail("%s has invalid label %r" % (eid, fields["LABEL"]))
@@ -278,7 +282,11 @@ def main():
                                    % (eid, note, section))
                     else:
                         count()
+        if "AUDIT-STATUS" in fields and "AUDIT" not in fields:
+            ok &= fail("%s AUDIT-STATUS has no AUDIT citation" % eid)
         if "AUDIT" in fields:
+            if not norm(fields.get("AUDIT-STATUS", "")):
+                ok &= fail("%s missing AUDIT-STATUS" % eid)
             note, section = parse_citation(fields["AUDIT"])
             if note is None:
                 ok &= fail("%s AUDIT is not a note citation" % eid)
