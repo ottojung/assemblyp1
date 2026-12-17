@@ -3113,6 +3113,30 @@ and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X3-1-R-X3-11 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-17, O4 law4 packet; unaudited).**
+The note [x10-o4-law4-506.md](x10-o4-law4-506.md) (exact verifier
+[verify_506_x10_o4_law4.py](verify_506_x10_o4_law4.py), `3016` exact checks, `8` of
+`8` mutations caught) attacks the two-sided (MI) of the repaired law3 Section 6 at
+`e = L/4` (`m = 4`, `N = e-3`, `A = gA_4^N`). Proved: the exact Riccati
+recurrence `rho(k) = k p_0/(p_1(N-k+1) + p_2(2N-k+2) rho(k-1))` for the ratios
+`rho(k) = A_{k-1}/A_k` (Lemma Q1); the binomial comparison
+`A_k >= s^N Bin(N, p_1/s)_k` with the exact counterexample
+`A_2 > s^2 B_2` at `N = 2` to its reverse (Lemma Q2); the whole `j = 0` row of
+(MI) with `b_0 = 1` (Lemma Z0, `T_{0,j} = 1 - tau_j` and `N tau_j <= 1`); the
+lower half `T_{j,j'} >= (1-tau_j)(1-tau_{j'})` of (MI) for every pair
+(Lemma Z2); and `U'_0, V'_0 >= (39/400)^{3(m-1)}` uniformly on the family
+(Lemma Z3, `7.9*10^-10` at `m = 4`; exact values `0.322088, 0.286460` at `d = e`
+and `0.974392, 0.286521` at `d = e+1`, `e = 64`). Computed exact: with
+`b_j^2 = sup_{3 <= N <= 20, 50, 100} N(T_{j,j}-1)` (`1201.32, 1.31062*10^6,
+3.20289*10^9, ...` for `j = 1..9`) the two-sided (MI) holds on that whole range
+for every `j, j' <= 9`; the supremum is at `N = 3` for `j <= 6`. **Not proved:
+the upper half for `j, j' >= 1`** (the missing input is a two-sided ratio estimate
+in the far tail: the plain binomial upper bound is false, the MGF route needs
+the unproved Gaussian second-difference inequality and `N >> 1200(j+j')^2`, and
+Chernoff/Markov lose a factor `R_1(M) ~ 10^{15} N`); goal 3 stays conditional.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
