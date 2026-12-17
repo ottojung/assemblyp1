@@ -12,7 +12,8 @@ Standard library only.  It checks, with exact string matching only:
     verbatim in the cited note and section (markdown line wrapping is
     treated as one space);
   * every label is one of the five allowed labels, and its quoted status
-    contains the fixed token(s) for that label;
+    contains the fixed token(s) for that label; audited proofs also cite
+    a specific audit section and quote its evidence;
   * the tree has at least one node, each tree line names a defined entry
     and agrees with its label, and every entry is used exactly once.
 
@@ -270,9 +271,9 @@ def main():
             note, section = parse_citation(fields["NOTE"])
             if note is None:
                 ok &= fail("%s NOTE is not a note citation: %r" % (eid, fields["NOTE"]))
+            elif section is None:
+                ok &= fail("%s NOTE has no section" % eid)
             else:
-                if section is None:
-                    ok &= fail("%s NOTE has no section" % eid)
                 path, good = check_note(note)
                 ok &= good
                 if path is not None:
@@ -284,27 +285,31 @@ def main():
                                    % (eid, note, section))
                     elif status:
                         count()
+        label = fields.get("LABEL")
+        if label == "PROVED-AUDITED" and "AUDIT" not in fields:
+            ok &= fail("%s PROVED-AUDITED requires an AUDIT citation" % eid)
         if "AUDIT-STATUS" in fields and "AUDIT" not in fields:
             ok &= fail("%s AUDIT-STATUS has no AUDIT citation" % eid)
         if "AUDIT" in fields:
-            if not norm(fields.get("AUDIT-STATUS", "")):
+            audit_status = norm(fields.get("AUDIT-STATUS", ""))
+            if not audit_status:
                 ok &= fail("%s missing AUDIT-STATUS" % eid)
             note, section = parse_citation(fields["AUDIT"])
             if note is None:
                 ok &= fail("%s AUDIT is not a note citation" % eid)
+            elif section is None:
+                ok &= fail("%s AUDIT has no section" % eid)
             else:
                 path, good = check_note(note)
                 ok &= good
                 if path is not None:
                     ok &= check_section(path, section)
-                    astatus = fields.get("AUDIT-STATUS", "")
                     body = section_text(path.read_text(), section) or ""
-                    if norm(astatus) not in body:
+                    if audit_status and audit_status not in body:
                         ok &= fail("%s AUDIT-STATUS not found verbatim in %s §%s"
                                    % (eid, note, section))
-                    else:
+                    elif audit_status:
                         count()
-        label = fields.get("LABEL")
         if label in LABEL_TOKENS:
             blob = fields.get("STATUS", "") + " " + fields.get("AUDIT-STATUS", "")
             if not any(tok in blob for tok in LABEL_TOKENS[label]):

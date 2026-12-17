@@ -354,8 +354,10 @@ STATUS: <<The verified form is **OPEN**; the residual `R = {not WinSep, not (C),
 ENTRY E14
 NODE: X8' on W_band
 LABEL: PROVED-AUDITED
-NOTE: [middle-band3-audit-506.md](middle-band3-audit-506.md) §Summary of verdicts
-STATUS: <<(O0) main theorem: two-pass clustering, `m <= n/U`, `O(nL)` work, error `2^-t` on `WinSep` | PASS with stated repairs>>
+NOTE: [middle-band3-clustering-chernoff-506.md](middle-band3-clustering-chernoff-506.md) §Status
+STATUS: <<the (O0) clustering theorem on `WinSep` passes with the repairs in its section A.2>>
+AUDIT: [middle-band3-audit-506.md](middle-band3-audit-506.md) §Summary of verdicts
+AUDIT-STATUS: <<(O0) main theorem: two-pass clustering, `m <= n/U`, `O(nL)` work, error `2^-t` on `WinSep` | PASS with stated repairs>>
 
 ENTRY E15
 NODE: X8' on H_gamma3 (composed selector)
@@ -376,8 +378,10 @@ AUDIT-STATUS: <<item 1 **PASS** (TWO-ARC-CLASS statement, hypotheses and proof r
 ENTRY E17
 NODE: X9' (P-complete) on W_R1
 LABEL: PROVED-AUDITED
-NOTE: [regime-r1-cover-audit-506.md](regime-r1-cover-audit-506.md) §0. Verdicts
-STATUS: <<**PASS with stated repairs** (same amplification repair; state the `VERIFY_u` interface)>>
+NOTE: [regime-r1-cover-506.md](regime-r1-cover-506.md) §0. Verdicts
+STATUS: <<Self-check: (P-complete) on `W_R1` | **PROVED HERE** (Sec. 6.1)>>
+AUDIT: [regime-r1-cover-audit-506.md](regime-r1-cover-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with stated repairs** (same amplification repair; state the `VERIFY_u` interface)>>
 
 ENTRY E18
 NODE: X10' full-read branch R0

@@ -64,6 +64,18 @@ AUDIT-STATUS: <<PASS>>
         with self.assertRaisesRegex(ValueError, "E01 duplicate STATUS field"):
             gap_map.entry_blocks(ledger)
 
+    def test_audited_label_requires_a_cited_audit(self):
+        ledger = self.audited_entry.split("AUDIT:", 1)[0]
+        result, output = self.run_ledger(ledger)
+        self.assertEqual(result, 1)
+        self.assertIn("E01 PROVED-AUDITED requires an AUDIT citation", output)
+
+    def test_audit_citation_requires_a_section(self):
+        ledger = self.audited_entry.replace("AUDIT: [audit](audit-506.md) §1", "AUDIT: [audit](audit-506.md)")
+        result, output = self.run_ledger(ledger)
+        self.assertEqual(result, 1)
+        self.assertIn("E01 AUDIT has no section", output)
+
     def test_audit_citation_requires_quoted_evidence(self):
         result, output = self.run_ledger(self.audited_entry.replace("AUDIT-STATUS: <<PASS>>\n", ""))
         self.assertEqual(result, 1)
