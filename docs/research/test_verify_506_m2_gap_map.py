@@ -42,6 +42,18 @@ AUDIT-STATUS: <<PASS>>
         note += "\n## 1. Intended section\nCorrect evidence"
         self.assertEqual(gap_map.section_text(note, "1"), "Correct evidence")
 
+    def test_fenced_examples_cannot_define_cited_sections(self):
+        note = "# Note\n```md\n## 1. Illustrative heading\nExample evidence\n```\n"
+        note += "## 2. A real section\nReal evidence\n"
+        self.assertIsNone(gap_map.section_text(note, "1"))
+        self.assertEqual(gap_map.section_text(note, "2"), "Real evidence")
+
+    def test_fenced_heading_does_not_end_a_real_section(self):
+        note = "# Note\n## 1. Status\n~~~md\n## 2. Example heading\n~~~\n"
+        note += "Audited result\n## 2. Conclusion\nOther text\n"
+        self.assertIn("Audited result", gap_map.section_text(note, "1"))
+        self.assertEqual(gap_map.section_text(note, "2"), "Other text")
+
     def test_duplicate_entries_cannot_overwrite_evidence(self):
         ledger = "ENTRY E01\nLABEL: OPEN\n\nENTRY E01\nLABEL: CONDITIONAL\n"
         with self.assertRaisesRegex(ValueError, "duplicate entry E01"):

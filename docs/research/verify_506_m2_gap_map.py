@@ -107,44 +107,44 @@ def fail(msg):
     return False
 
 
+def markdown_headings(lines):
+    """Yield the line, level and text of headings outside fenced examples."""
+    fence = None
+    for index, line in enumerate(lines):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker:
+            run, suffix = marker.groups()
+            if fence is None:
+                if run[0] == "~" or "`" not in suffix:
+                    fence = run
+            elif run[0] == fence[0] and len(run) >= len(fence) and not suffix.strip():
+                fence = None
+            continue
+        if fence is None:
+            heading = re.match(r"^ {0,3}(#{1,6})\s+(.*)$", line)
+            if heading:
+                yield index, len(heading.group(1)), norm(heading.group(2))
+
+
 def section_text(text, section):
     """Return the normalized text of a named section, or None."""
-    if section == "Status":
-        lines = text.splitlines()
-        out = []
-        started = False
-        for line in lines:
-            if line.startswith("#"):
-                if started:
-                    break
-                started = True
-                continue
-            if started:
-                out.append(line)
-        return norm("\n".join(out))
     lines = text.splitlines()
-    level = None
-    start = None
+    headings = list(markdown_headings(lines))
+    if section == "Status" and headings:
+        end = headings[1][0] if len(headings) > 1 else len(lines)
+        return norm("\n".join(lines[headings[0][0] + 1:end]))
+
     wanted = norm(section)
-    for i, line in enumerate(lines):
-        m = re.match(r"^(#+)\s+(.*)$", line)
-        if not m:
-            continue
-        head = norm(m.group(2))
+    for position, (start, level, head) in enumerate(headings):
         if head in (wanted, wanted + ".", wanted + ":") or head.startswith(
             (wanted + " ", wanted + ". ", wanted + ": ")
         ):
-            start, level = i, len(m.group(1))
-            break
-    if start is None:
-        return None
-    out = []
-    for line in lines[start + 1:]:
-        m = re.match(r"^(#+)\s+", line)
-        if m and len(m.group(1)) <= level:
-            break
-        out.append(line)
-    return norm("\n".join(out))
+            end = next(
+                (index for index, depth, _ in headings[position + 1:] if depth <= level),
+                len(lines),
+            )
+            return norm("\n".join(lines[start + 1:end]))
+    return None
 
 
 def check_note(name):
