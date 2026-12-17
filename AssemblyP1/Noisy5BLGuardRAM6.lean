@@ -87,6 +87,50 @@ theorem execBlock_append {w : ℕ} (a b : List Instr) (s : State w) :
     execBlock (a ++ b) s = execBlock b (execBlock a s) :=
   List.foldl_append ..
 
+/-- A code that never stores: its memory is untouched. -/
+def memSafeCode : Code → Prop
+  | .skip => True
+  | .prim i => memSafe i = true
+  | .seq a b => memSafeCode a ∧ memSafeCode b
+  | .branch _ a b => memSafeCode a ∧ memSafeCode b
+  | .loop _ b => memSafeCode b
+
+/-- The bit-reading instruction does not touch the memory. -/
+theorem readBit_mem {w : ℕ} (s : State w) (d ok : Reg) :
+    ((Instr.readBit d ok).exec s).mem = s.mem := by
+  simp only [Instr.exec]
+  split <;> rfl
+
+/-- A store-free code leaves the memory unchanged. -/
+theorem Runs.mem_eq {w : ℕ} {c : Code} {s t : State w} {k : ℕ} (h : Runs c s t k) :
+    memSafeCode c → t.mem = s.mem := by
+  induction h with
+  | skip => exact fun _ => rfl
+  | prim i s =>
+      cases i with
+      | imm d k => exact fun _ => rfl
+      | mov d src => exact fun _ => rfl
+      | bin op d a b => exact fun _ => rfl
+      | load d a => exact fun _ => rfl
+      | store a src => exact fun hp => by simp [memSafeCode, memSafe] at hp
+      | readBit d ok => exact fun _ => readBit_mem s d ok
+  | seq ha hb iha ihb => exact fun hp => (ihb hp.2).trans (iha hp.1)
+  | yes hne ha iha => exact fun hp => iha hp.1
+  | no hz hb ihb => exact fun hp => ihb hp.2
+  | done => exact fun _ => rfl
+  | more hne hbody hrest ihbody ihrest => exact fun hp => (ihrest hp).trans (ihbody hp)
+
+/-- A block of store-free instructions is memory-safe. -/
+theorem memSafeCode_block {is : List Instr} (h : is.all memSafe = true) :
+    memSafeCode (block is) := by
+  induction is with
+  | nil => trivial
+  | cons i is ih =>
+      have hi : memSafe i = true := List.all_eq_true.mp h i (by simp)
+      have his : is.all memSafe = true :=
+        List.all_eq_true.mpr (fun j hj => List.all_eq_true.mp h j (by simp [hj]))
+      exact ⟨hi, ih his⟩
+
 /-- Two agreements compose, with the concatenated register list. -/
 theorem agree_trans {w : ℕ} {s t u : State w} {l₁ l₂ : List Reg}
     (h1 : AgreeExcept s t l₁) (h2 : AgreeExcept t u l₂) : AgreeExcept s u (l₁ ++ l₂) := by
@@ -466,5 +510,213 @@ theorem groupBit_eq {L n u : ℕ} (hn : 0 < n) (r : Fin n → DNARead L) (j : Fi
       rw [hA0, hB0]
       simp
     rw [hL0, ite_eq_right (by omega), Nat.sub_zero, ite_eq_left rfl]
+
+/-! ## 6. The group loop -/
+
+/-- Splitting the passing count when one more group is decided: the filter over
+`i < j+1` is the filter over `i < j` plus the group `j` itself. -/
+theorem filter_count_succ {G : ℕ} (P : Fin G → Bool) (j : ℕ) (hj : j < G) :
+    (Finset.univ.filter (fun i : Fin G => i.val < j + 1 ∧ P i = true)).card =
+    (Finset.univ.filter (fun i : Fin G => i.val < j ∧ P i = true)).card +
+      (if P ⟨j, hj⟩ = true then 1 else 0) := by
+  have hset : Finset.univ.filter (fun i : Fin G => i.val < j + 1 ∧ P i = true) =
+      if P ⟨j, hj⟩ = true then
+        insert ⟨j, hj⟩ (Finset.univ.filter (fun i : Fin G => i.val < j ∧ P i = true))
+      else Finset.univ.filter (fun i : Fin G => i.val < j ∧ P i = true) := by
+    by_cases h : P ⟨j, hj⟩ = true
+    · rw [ite_eq_left h]
+      ext i
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+      constructor
+      · rintro ⟨hlt, hp⟩
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with h' | h'
+        · exact Or.inr ⟨h', hp⟩
+        · exact Or.inl (Fin.ext h')
+      · rintro (h' | ⟨hlt, hp⟩)
+        · subst h'
+          exact ⟨by simp, h⟩
+        · exact ⟨by omega, hp⟩
+    · rw [ite_eq_right h]
+      ext i
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨hlt, hp⟩
+        rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with h' | h'
+        · exact ⟨h', hp⟩
+        · exact absurd (Fin.ext (show i.val = (⟨j, hj⟩ : Fin G).val from h') ▸ hp) h
+      · rintro ⟨hlt, hp⟩
+        exact ⟨by omega, hp⟩
+  rw [hset]
+  by_cases h : P ⟨j, hj⟩ = true
+  · rw [ite_eq_left h, ite_eq_left h, Finset.card_insert_of_notMem]
+    simp
+  · rw [ite_eq_right h, ite_eq_right h, Nat.add_zero]
+
+/-- The nine table words of group `j` satisfy the word bounds of
+`QGroupWords`: the cardinality is at most `n`, the letter sums at most `nL`,
+the squared letter sums at most `nL^2`, and the scaled variance sum fits one
+`Pw^3`. -/
+theorem qGroupWords {n L u : ℕ} (hf : QFits n L u) (r : Fin n → DNARead L) (j : Fin (GQ u)) :
+    QGroupWords n L (qGroup n (GQ u) j.val).card
+      (fun a => groupLetterSum r (qGroup n (GQ u) j.val) a)
+      (fun a => groupLetterSqSum r (qGroup n (GQ u) j.val) a) := by
+  have hcardn : (qGroup n (GQ u) j.val).card ≤ n :=
+    (Finset.card_le_univ _).trans_eq (Fintype.card_fin n)
+  have hcard : (qGroup n (GQ u) j.val).card ≤ Pw n L := hcardn.trans hf.hnP
+  have hcL : (qGroup n (GQ u) j.val).card * L ≤ Pw n L :=
+    (Nat.mul_le_mul hcardn le_rfl).trans hf.hNLP
+  refine ⟨hcard, ?_, ?_, ?_⟩
+  · intro a
+    exact (groupLetterSum_le r _ a).trans hcL
+  · intro a
+    calc groupLetterSqSum r (qGroup n (GQ u) j.val) a
+        ≤ (qGroup n (GQ u) j.val).card * L * L := groupLetterSqSum_le r _ a
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul hcL hf.hLP
+      _ = Pw n L ^ 2 := by ring
+  · have hsum : (∑ a : DNA, groupLetterSqSum r (qGroup n (GQ u) j.val) a) ≤
+        4 * ((qGroup n (GQ u) j.val).card * L * L) := by
+      calc (∑ a : DNA, groupLetterSqSum r (qGroup n (GQ u) j.val) a)
+          ≤ ∑ _a : DNA, (qGroup n (GQ u) j.val).card * L * L :=
+            Finset.sum_le_sum (fun a _ => groupLetterSqSum_le r _ a)
+        _ = 4 * ((qGroup n (GQ u) j.val).card * L * L) := by
+            simp [Finset.sum_const, Finset.card_univ]
+    have hsq2 : (qGroup n (GQ u) j.val).card * L * ((qGroup n (GQ u) j.val).card * L) ≤
+        Pw n L ^ 2 := by
+      rw [pow_two]
+      exact Nat.mul_le_mul hcL hcL
+    calc (qGroup n (GQ u) j.val).card *
+          (∑ a : DNA, groupLetterSqSum r (qGroup n (GQ u) j.val) a)
+        ≤ (qGroup n (GQ u) j.val).card * (4 * ((qGroup n (GQ u) j.val).card * L * L)) :=
+          Nat.mul_le_mul_left _ hsum
+      _ = 4 * ((qGroup n (GQ u) j.val).card * L * ((qGroup n (GQ u) j.val).card * L)) := by ring
+      _ ≤ 4 * Pw n L ^ 2 := Nat.mul_le_mul_left 4 hsq2
+      _ ≤ Pw n L * Pw n L ^ 2 := Nat.mul_le_mul_right _ (hf.const_le 4 (by norm_num))
+      _ = Pw n L ^ 3 := by ring
+
+/-- `G_Q = 6u+25` fits in a squared word. -/
+theorem GQ_le_pw2 {n L u : ℕ} (hf : QFits n L u) : GQ u ≤ Pw n L ^ 2 := by
+  have h7 : 7 ≤ Pw n L := hf.const_le 7 (by norm_num)
+  have hu : 6 * u ≤ 6 * Pw n L := Nat.mul_le_mul_left 6 hf.huP
+  calc GQ u = 6 * u + 25 := rfl
+    _ ≤ 6 * Pw n L + 25 := Nat.add_le_add_right hu 25
+    _ ≤ 7 * Pw n L := by
+        have : 25 ≤ Pw n L := hf.const_le 25 (by norm_num)
+        nlinarith
+    _ ≤ Pw n L * Pw n L := Nat.mul_le_mul h7 le_rfl
+    _ = Pw n L ^ 2 := by ring
+
+/-- The loop invariant: `j` groups are done, `rem = G_Q - j`, the table
+pointer is `base + 9j`, and the passing count is the number of passing groups
+among the first `j`. -/
+structure QLoopInv {w : ℕ} (s : State w) (n L u base : ℕ) (r : Fin n → DNARead L)
+    (hn : 0 < n) (j count : ℕ) : Prop where
+  hN : regVal s rN = n
+  hL : regVal s rL = L
+  hOne : regVal s rOne = 1
+  hT : regVal s rT = qT L u
+  hHalf : regVal s rHalf = 3 * u + 13
+  hPtr : regVal s rPtr = base + 9 * j
+  hRem : regVal s rRem = GQ u - j
+  hCount : regVal s rCount = count
+  hcountB : count ≤ Pw n L ^ 2
+  hcountEq : count =
+    (Finset.univ.filter (fun i : Fin (GQ u) => i.val < j ∧ groupOK hn u r i = true)).card
+  htab : QTabMem s base n L u r
+  hj : j ≤ GQ u
+
+set_option maxHeartbeats 800000 in
+/-- The loop over the `G_Q` groups: from the invariant at `j` it runs
+`G_Q - j` groups, costing `106` per group plus the final test, and leaves
+the passing count over the whole group family. -/
+theorem qLoop_runs {n L u base : ℕ} (s : State (width n L)) (r : Fin n → DNARead L)
+    (hf : QFits n L u) (hn : 0 < n) (hbase : base + 9 * GQ u < 2 ^ width n L)
+    (hT4 : qT L u ≤ Pw n L ^ 4)
+    (j count : ℕ) (inv : QLoopInv s n L u base r hn j count) :
+    ∃ t K, Runs qLoop s t K ∧ K = 106 * (GQ u - j) + 1 ∧
+      regVal t rCount =
+        (Finset.univ.filter (fun i : Fin (GQ u) => groupOK hn u r i = true)).card ∧
+      regVal t rRem = 0 ∧ regVal t rPtr = base + 9 * GQ u ∧
+      regVal t rOne = 1 ∧ regVal t rHalf = 3 * u + 13 ∧ regVal t rN = n ∧
+      regVal t rL = L ∧ regVal t rT = qT L u := by
+  have hG2 : GQ u ≤ Pw n L ^ 2 := GQ_le_pw2 hf
+  have aux : ∀ k, ∀ (st : State (width n L)) (jj cc : ℕ), jj + k = GQ u →
+      QLoopInv st n L u base r hn jj cc →
+      ∃ t K, Runs qLoop st t K ∧ K = 106 * k + 1 ∧
+        regVal t rCount =
+          (Finset.univ.filter (fun i : Fin (GQ u) => groupOK hn u r i = true)).card ∧
+        regVal t rRem = 0 ∧ regVal t rPtr = base + 9 * GQ u ∧
+        regVal t rOne = 1 ∧ regVal t rHalf = 3 * u + 13 ∧ regVal t rN = n ∧
+        regVal t rL = L ∧ regVal t rT = qT L u := by
+    intro k
+    induction k with
+    | zero =>
+        intro st jj cc hjk inv
+        have hjG : jj = GQ u := by omega
+        have hrem0 : regVal st rRem = 0 := by rw [inv.hRem, hjG]; omega
+        refine ⟨st, 1, Runs.done hrem0, by omega, ?_, hrem0, ?_, inv.hOne, inv.hHalf,
+          inv.hN, inv.hL, inv.hT⟩
+        · rw [inv.hCount, inv.hcountEq, hjG]
+          congr 1
+          apply Finset.filter_congr
+          intro i _
+          simp [i.isLt]
+        · rw [inv.hPtr, hjG]
+    | succ k ih =>
+        intro st jj cc hjk inv
+        have hjlt : jj < GQ u := by omega
+        obtain ⟨invN, invL, invOne, invT, invHalf, invPtr, invRem, invCount, invCountB,
+          invCountEq, invTab, invj⟩ := inv
+        have hremB : GQ u - jj ≤ Pw n L ^ 2 := (Nat.sub_le _ _).trans hG2
+        have hpw : base + 9 * jj + 9 < 2 ^ width n L := by omega
+        obtain ⟨t, hbody, hptr, hcount, hrem, hone, hLt, hNt, hTt⟩ :=
+          qBody_runs (s := st) (hf := hf) (p := base + 9 * jj)
+            (card := (qGroup n (GQ u) jj).card) (count := cc) (rem := GQ u - jj)
+            (sm := fun a => groupLetterSum r (qGroup n (GQ u) jj) a)
+            (sq := fun a => groupLetterSqSum r (qGroup n (GQ u) jj) a)
+            invPtr invOne invL invN invT hT4 invCount invRem invCountB hremB
+            (by simpa using invTab.card ⟨jj, hjlt⟩)
+            (fun a => by simpa using invTab.sum ⟨jj, hjlt⟩ a)
+            (fun a => by simpa using invTab.sq ⟨jj, hjlt⟩ a)
+            hpw (qGroupWords hf r ⟨jj, hjlt⟩)
+        have hmemt : t.mem = st.mem := Runs.mem_eq hbody (memSafeCode_block (by decide))
+        have hbit : (1 - (if qRHS L u (qGroup n (GQ u) jj).card <
+            qLHS n (qGroup n (GQ u) jj).card L
+              (fun a => groupLetterSum r (qGroup n (GQ u) jj) a)
+              (fun a => groupLetterSqSum r (qGroup n (GQ u) jj) a) then 1 else 0)) =
+            (if groupOK hn u r ⟨jj, hjlt⟩ = true then 1 else 0) :=
+          groupBit_eq hn r ⟨jj, hjlt⟩
+        have hcount' : cc + (1 - (if qRHS L u (qGroup n (GQ u) jj).card <
+            qLHS n (qGroup n (GQ u) jj).card L
+              (fun a => groupLetterSum r (qGroup n (GQ u) jj) a)
+              (fun a => groupLetterSqSum r (qGroup n (GQ u) jj) a) then 1 else 0)) =
+            (Finset.univ.filter (fun i : Fin (GQ u) => i.val < jj + 1 ∧
+              groupOK hn u r i = true)).card := by
+          rw [hbit, filter_count_succ (fun i => groupOK hn u r i) jj hjlt, invCountEq]
+        have htabt : QTabMem t base n L u r := fun i => by rw [hmemt]; exact invTab i
+        have hhalf : regVal t rHalf = regVal st rHalf :=
+          AssemblyP1.Noisy5BLGuardRAM.regVal_of_preserves hbody (preserves_of_dests (by decide))
+        have hinv : QLoopInv t n L u base r hn (jj + 1)
+            (cc + (1 - (if qRHS L u (qGroup n (GQ u) jj).card <
+              qLHS n (qGroup n (GQ u) jj).card L
+                (fun a => groupLetterSum r (qGroup n (GQ u) jj) a)
+                (fun a => groupLetterSqSum r (qGroup n (GQ u) jj) a) then 1 else 0))) := by
+          refine ⟨hNt, hLt, hone, hTt, ?_, ?_, ?_, hcount, ?_, hcount', htabt, by omega⟩
+          · rw [hhalf]
+            exact invHalf
+          · rw [hptr]
+            ring
+          · rw [hrem]
+            omega
+          · rw [hcount']
+            exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin (GQ u)) |>.trans hG2
+        have hne : regVal st rRem ≠ 0 := by rw [invRem]; omega
+        obtain ⟨t', K', hrest, hK', hcountF, hremF, hptrF, honeF, hhalfF, hNF, hLF, hTF⟩ :=
+          ih t (jj + 1) _ (by omega) hinv
+        refine ⟨t', 1 + 105 + K', Runs.more hne hbody hrest, ?_, hcountF, hremF, hptrF,
+          honeF, hhalfF, hNF, hLF, hTF⟩
+        rw [hK']
+        ring
+  have hj : j ≤ GQ u := inv.hj
+  exact aux (GQ u - j) s j count (by omega) inv
 
 end AssemblyP1.Noisy5BLGuardRAM6
