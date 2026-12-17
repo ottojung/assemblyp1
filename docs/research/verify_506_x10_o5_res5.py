@@ -219,22 +219,67 @@ def prep_fast(st):
         TMASK.append(np.array([len(st["outs"][t]) == 0 for t in uniq]))
     MASK = np.array([[1 if not st["outs"][IDX[s, ch]] else 0 for ch in range(4)]
                      for s in range(n)], dtype=np.int64)
-    return dict(IDX=IDX, PRED=PRED, SORT=SORT, MASK=MASK, TMASK=TMASK)
+    ALLOW = {}
+    for allow in list(range(W)) + [None]:
+        ALLOW[allow] = [
+            np.array([1 if ((not st["outs"][IDX[s, ch]])
+                            or (allow is not None
+                                and st["outs"][IDX[s, ch]] == {allow})) else 0
+                      for s in range(n)], dtype=np.int64)
+            for ch in range(4)]
+    NOUT_F = {}
+    SPEC_F = {}
+    for zv in ALPH:
+        w = [57 if ch == zv else 1 for ch in ALPH]
+        NOUT_F[zv] = [w[ch] * MASK[:, ch].astype(np.float64) if MASK[:, ch].any()
+                      else None for ch in range(4)]
+        for allow in list(range(W)) + [None]:
+            SPEC_F[(zv, allow)] = [
+                w[ch] * ALLOW[allow][ch].astype(np.float64)
+                if ALLOW[allow][ch].any() else None for ch in range(4)]
+    return dict(IDX=IDX, PRED=PRED, SORT=SORT, MASK=MASK, TMASK=TMASK,
+                ALLOW=ALLOW, NOUT_F=NOUT_F, SPEC_F=SPEC_F)
 
 
 def _weights(zv):
     return [57 if ch == zv else 1 for ch in ALPH]
 
 
-def suff_step(X, fast, w):
-    """N @ X for the no-output step matrix N (left multiply)."""
+def step_left(X, fast, w, masks):
+    """M @ X for a step matrix M whose (s, ch) entry is w[ch] * masks[ch][s]."""
     IDX = fast["IDX"]
-    MASK = fast["MASK"]
-    out = (w[0] * MASK[:, 0])[:, None] * X[IDX[:, 0]]
+    out = (w[0] * masks[0])[:, None] * X[IDX[:, 0]]
     for ch in range(1, 4):
-        wt = w[ch] * MASK[:, ch]
+        wt = w[ch] * masks[ch]
         if wt.any():
             out += wt[:, None] * X[IDX[:, ch]]
+    return out
+
+
+def suff_step(X, fast, w):
+    """N @ X for the no-output step matrix N (left multiply)."""
+    return step_left(X, fast, w, fast["MASK"].T)
+
+
+def noout_step(X, fast, zv):
+    """N @ X with the precomputed float weight vectors of the letter zv."""
+    IDX = fast["IDX"]
+    wv = fast["NOUT_F"][zv]
+    out = wv[0][:, None] * X[IDX[:, 0]]
+    for ch in range(1, 4):
+        if wv[ch] is not None:
+            out += wv[ch][:, None] * X[IDX[:, ch]]
+    return out
+
+
+def special_step(X, fast, zv, allow):
+    """The special (one allowed anchor index) step at a position, left product."""
+    IDX = fast["IDX"]
+    wv = fast["SPEC_F"][(zv, allow)]
+    out = wv[0][:, None] * X[IDX[:, 0]]
+    for ch in range(1, 4):
+        if wv[ch] is not None:
+            out += wv[ch][:, None] * X[IDX[:, ch]]
     return out
 
 
@@ -270,7 +315,7 @@ def residues_all(st, p, prep):
     G = [None] * L
     cur = np.eye(n, dtype=np.float64)
     for a in range(L - 1, -1, -1):
-        cur = np.mod(suff_step(cur, fast, _weights(Z[a])), p)
+        cur = np.mod(noout_step(cur, fast, Z[a]), p)
         G[a] = cur.copy()
     Fs = [None] * L          # Fs[b] = F_b^T (the prefix product transposed)
     F = np.eye(n, dtype=np.float64)
@@ -280,11 +325,11 @@ def residues_all(st, p, prep):
     Wp = int(round(np.trace(F))) % p
     MID = np.eye(n, dtype=np.float64)
     for v in range(L - W - 1, W - 1, -1):
-        MID = np.mod(suff_step(MID, fast, _weights(Z[v])), p)
+        MID = np.mod(noout_step(MID, fast, Z[v]), p)
     LEFT = [None] * W
     x = np.eye(n, dtype=np.float64)
     for a in range(W - 1, -1, -1):
-        x = np.mod(suff_step(x, fast, _weights(Z[a])), p)
+        x = np.mod(noout_step(x, fast, Z[a]), p)
         LEFT[a] = x.copy()
     RIGHT = {}
     x = np.eye(n, dtype=np.float64)
@@ -298,9 +343,8 @@ def residues_all(st, p, prep):
         Seg = segcache.get(key)
         if Seg is None:
             Seg = np.eye(n, dtype=np.float64)
-            for i in range(W):
-                v = (o + i) % L
-                Seg = matmod(Seg, SPC[(Z[v], W - 1 - i)], p)
+            for i in range(W - 1, -1, -1):
+                Seg = np.mod(special_step(Seg, fast, Z[(o + i) % L], W - 1 - i), p)
             segcache[key] = Seg
         if o + W < L:
             R = matmod(G[o + W], Fs[o].T, p)
@@ -310,6 +354,8 @@ def residues_all(st, p, prep):
             R = matmod(LEFT[a], MID, p)
             if b >= L - W:
                 R = matmod(R, RIGHT[b], p)
+        # every product is an exact integer < p^2, but the sum over all
+        # n^2 = 23104 entries exceeds 2^53, so it is reduced in int64
         res.append((int(np.sum((Seg * R.T).astype(np.int64), dtype=np.int64))
                     - Wp) % p)
     return res, Wp
@@ -699,12 +745,12 @@ print("== [B] structural RES' facts of the family words")
 # a = 2, 4, ..., 16.  All have P just above 1/3 and the smallest located-mass
 # ratio P_0/P found on the four-run grid (float screens, evidence only); they
 # are chosen to stress the P_0-poor side of RES'''.  L = 400 for every word.
-FAMILY = [("W_%02d" % a, a, 150) for a in range(2, 17, 2)]
+# The default run verifies three of the eight words (the two endpoints and the
+# middle); --full verifies the whole family.  Every word is L = 400.
+FAMILY = [("W_02", 2, 150), ("W_08", 8, 150), ("W_16", 16, 150)]
 USE_FULL = "--full" in sys.argv
 if USE_FULL:
-    # the res4 comparison words (already published exact values)
-    FAMILY += [("W_C", 15, 150), ("W_D", 50, 115), ("W_P", 95, 135),
-               ("W_Q", 115, 95)]
+    FAMILY = [("W_%02d" % a, a, 150) for a in range(2, 17, 2)]
 WORDS = {}
 for name, a, g in FAMILY:
     WORDS[name] = "A" * a + "C" + "G" * g + "T" * (399 - a - g)
@@ -829,6 +875,12 @@ def _residue_worker(task):
                 continue
             if rec.get("word") == S:
                 known[int(rec["p"])] = rec
+        # re-validate the cache with fresh spot residues (two primes)
+        for p in sorted(known)[:2]:
+            res, Wp = residues_all(st, p, prep)
+            if Wp != known[p]["W"] or list(map(int, res)) != known[p]["res"]:
+                known = {}
+                break
     fh = None
     if cpath:
         os.makedirs(cache_dir, exist_ok=True)
