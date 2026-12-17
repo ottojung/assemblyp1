@@ -4663,6 +4663,35 @@ keeps its label.
 
 **Independent audit (2026-12-17, `o7anti2audit` packet).** [x10-o7-anti2-506-review.md](x10-o7-anti2-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti2_audit.py](verify_506_x10_o7_anti2_audit.py), 236860 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the generating function, full_d, the m_d formula and the a_d formula are correct and independently reproduce the direct sums; R-O7A2-1: the displayed e_L recurrence misses the factor 59^{-(K_L+1)} in both cases - the packet verifier implements the correct one; R-O7A2-2: 59 e_L is not 59^{K+1} e_L and no T is defined in Section 0; R-O7A2-9: O(K_L) holds for d = O(1), as used; the L=4 values Var_g/eta_L^2 and Var_S/eta_L^2 are correct, recomputed exactly and matched against the brute-force variance); item 2 **PASS** (the exact sweep L=4..600 is independently reproduced: envelope range [4,419], first failure 420, failure intervals [420,421],[464,466],[508,511],[552,555] and no others, both box sides at every L, variance range [4,464], failure only at 465, recovery at 466; the extension of the audited [4,80] is strict; x_25 matches the audited pin but is not tested by the packet verifier); item 3 **PASS with repairs** (the per-coordinate inequality, the band sandwich with 2/x_L and the per-lambda Bernstein step are correct; R-O7A2-3: t_w <= Delta_w is not proved for an arbitrary witness - it is exact for the D1 box; R-O7A2-4: the displayed lambda_* and best exponent are not optimal, the correct bound is (n/2) t^T M_S^{-1} t; R-O7A2-5: (H-cov) is stated for M_g only, the M_S analogue is a separate hypothesis (verified finite L=4..10 here), |Delta|^2 needs max_w |Delta_w|, and the factor against n x_L^2/8 is 96 L(L+2), not 24 L(L+2)(1+c_*/3); R-O7A2-7: the exact oracle gain is 1.3762 at L=4, not <= 1.36, because verify_506_lemmaw_multi.py's joint second moment omits the sign (-1)^{k+k'}; the n=1 joint box sup 931/12500 is exact); item 4 **PASS with repairs** (the note states it as a report of attempts; R-O7A2-6 narrows the gap map's can extend); item 5 **PASS** (O7 stays OPEN, E27 keeps its label, (6.1*) outside the range, (H-cov) and (6.1) in general remain open, no leaf upgraded, no removed claim reintroduced, no merged theorem contradicted; the note names research/506-s50-o7anti2-20261217 and 20261717 occurs nowhere in the repository); item 6 **PASS with repairs** (the verifier reruns OK (5010 exact checks) in 2m14s at 34 MB and kills 9 of 10 real mutations, the survivor a slack n-bound; R-O7A2-8: [A]'s normalisation and [G]'s m_d check are constant-level, x_25 is not pinned, the variance recovery at 466 and the separate box sides are not checked, [H] is missing from the Section 7 list)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Exact Chernoff squeeze and band ledger (2026-12-17, `o7anti3` packet;
+unaudited).** The note [x10-o7-anti3-506.md](x10-o7-anti3-506.md) §0 (exact
+verifier [verify_506_x10_o7_anti3.py](verify_506_x10_o7_anti3.py), 140 exact
+checks) continues the anti2 packet on the non-Chernoff joint question. Proved:
+the exact per-read Chernoff reduction with the exact MGF (E1); the squeeze
+`Bernstein <= exact Chernoff <= Gauss + O(t^3 m_3/v^3)` for one coordinate
+(E2), so the non-Bernstein tilt cannot extend the range qualitatively (the
+optimal tilt is `t/v_x -> 0`, `t = x_L/2`); the exact band sandwich
+`Gap <= sup_t [Pr_g[A(w*) >= t] - Pr_S[A(w*) >= t + 2 eta_L]]`, whose right
+side is `>= 7/8` at the `g`-quantile, so it cannot refute `(6.1)` (E3); and
+translation invariance of the middle block, `M(w_a, w_{a'}) = c_{a'-a}` (E5).
+Verified finite exact: the audited sweep `L = 4..600` is independently
+reproduced (envelope failure intervals `[420,421]`, `[464,466]`,
+`[508,511]`, `[552,555]`; variance range `[4,464]` with the single failure at
+`465`, recovery at `466`), the split certificate has the same range, and the
+exact Chernoff certificate holds at `L = 4,10,25,100,466,600` and provably
+fails at `465` for every tilt (the Bernstein exponent is an upper bound);
+`(H-cov)` is re-verified for `M_g` at `L = 4..8` and `M_S` at `L = 4..6` with
+positive exact `LDL^T` pivots, and the middle block `d - c >= 1/(24L)` at
+`L = 4..8`. The three genuinely non-Chernoff routes are documented as
+**open** with their precise missing statements: a uniform Edgeworth
+expansion with explicit error at `n_L`; a computable comparison law (the
+product law is obstructed by J2, the Gaussian route needs the LLT, the
+per-coordinate sandwich is off by `2/x_L >= 26.6` at `L = 4`); and a
+polynomial exact recursion (the per-read support is `3^L`, J1, with no
+factorisation). `(6.1*)` outside `[4,464]`, `(H-cov)` in general and `(6.1)`
+in general remain **OPEN**. Lemma W and O7 stay **OPEN**; E27 keeps its
+label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
