@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q16-506.md](lean-506-guard-q16-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: the (Q) stage is now refined end to end - QTabMem table layout, the composed per-group qBody_runs (105 steps), the G_Q-group loop qLoop_runs with the passing-count invariant (106 steps per group), the median comparison qFin_runs, the arithmetic bridge groupBit_eq to groupOK, and the assembled qCode_runs with exact cost 636u+2703 <= 3339*(nL) under the gate and output bit qConjOK (the Qconj predicate) - but the (BND) stage, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
-AUDIT: [lean-506-guard-q16-review-506.md](lean-506-guard-q16-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and verifier only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q17-506.md](lean-506-guard-q17-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the (BND) stage's table walk in the prepared-input sense - the arithmetic bridge bndOK_eq_bPass, the absolute-numerator block bndAbs_runs, the bounded comparison bndCmp_runs, the coordinate body bndBody_runs at 47 steps, the GB = 16(L-1)-coordinate loop bndLoop_runs at 48 steps per coordinate plus the final test, and the decision bridge bndConjOK_eq_coordOK/bndLoop_conj - with the loop cost 48*GB+1 = 768L-767 <= 768*(nL) under the gate, but the table build (the xiSum and lagCount words from the reads and the genome), the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+AUDIT: [lean-506-guard-q17-review-506.md](lean-506-guard-q17-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -1753,6 +1753,51 @@ overflow was confirmed by exact emulation. No leaf changes status. **O3
 stays OPEN.**
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-A1, R-A2 (ROT-GEN, ROT-PER for 0 < k <= G with q | k and the negative representative, and the residue sums re-derived and checked exactly; the k = 0 parenthetical b = 0 is false, b = Delta ++ 0^G; the Q_s identity needs 1 <= s <= m-k); item 2 **FAIL as printed, repaired** R-A3 (N10-ID is false: m = 13, L = 11, d = 2, u = 01, z = 11111000000, s = 7 gives D = -4 against the printed -3; the corrected identity with (w - B)(w - B) is proved and checked); item 3 **PASS** (ROT-PER-LOW is stated as computed, not proved; 1064 cases reproduced for m <= 18, d <= 6, 598 with k != d; k = d is END-LAG at its audited scope); item 4 **PASS** (threshold refutation m = 25, L = 21, d = 3, u = 110 with V_rot = {0, +-3}, h-d+1 = 2, TOP_2 = 0; end-swap refutations m = 31, d = 4 and m = 33, d = 2 recomputed); item 5 **PASS** (the m = 31 witness is an anagram, all 25 lags vanish with first failure at s = 26, not a rotation, S primitive of period 62, spectrum proportional, P count 2; the admissibility argument is correct: P is not count-1 in g = w, so it refutes C2-ROT only in the normal form and WORDS-LAG stays open); item 6 **PASS** (own census reproduces m = 31: 73/8/1/0 with perL 26:36 27:19 28:11 29:5 30:2, and m = 32 for d <= 3: 40/3/0/0 with all three MULTI lines; the m = 33 uint64 overflow is confirmed by exact emulation: z = P for u = 11111 is BADSPEC only under the truncated arithmetic); item 7 **PASS** (O3 stays OPEN, no leaf upgraded, C2-ROT in the actual class and LAG-FIBRE at c = 2 stay open, no earlier merged theorem contradicted); item 8 **PASS with caveats** (the packet verifier reruns 30729 checks; mutations in A, B, C, D, E are caught; Block F's correction term is identically zero on its range so its sign or removal is not caught, and the D2 balanced-offset mutation is not caught); O3 stays **OPEN**>>
+
+**Progress, admissibility and the exact state of `LAG-FIBRE` at `c = 2`
+(2026-12-17, O3-lagfib packet).** The note
+[x10-o3-lagfib-506.md](x10-o3-lagfib-506.md) §0 (branch
+`research/506-s50-o3lagfib-20261217`; exact verifier
+[verify_506_x10_o3_lagfib.py](verify_506_x10_o3_lagfib.py), 57587 checks,
+unaudited) settles the admissibility question for the `m = 31`, `L = 26`,
+`d = 2`, `u = 10` full-lag non-rotation of the O3-rotcls packet: it is
+excluded by the **singleton-fibre** constraint (it is primitive with period
+`62` and `spectrum_26(S) = spectrum_26(w^2)`, so `w^2` is a distinct rival;
+Proposition FIBRE-EXCL, proved), while the **count-one** constraint does
+*not* exclude it (`74` legal markers with `count_g = 1`, `count_S = 2` and
+condition `(b)`, e.g. offsets `(0,6,8)`; the printed argument used the word
+`w[:G]`, which has `G = 29` offsets and is not a legal marker with `r <= 3`).
+No admissible variant exists for `m <= 32` (audited census `m <= 30`; the
+committed searcher run here at `m = 31, 32` gives `73/8/1/0` and `60/3/0/0`,
+`bad = 0`). The `q`-orbit necessity of the lag-valid rotations stays
+**OPEN**: with the corrected condition `q | k` or `q | (G-k)`, the exact scan
+here (every `G >= L` instance, `m <= 40`, `1024` instances, `18689`
+lag-valid rotations) finds every lag-valid rotation in the `q`-orbit (both
+forms), spectrum-proportional, with valid offsets `{0,q,...,tq}`; the
+`r = 0` case is proved (ZERO-LAG), and a single lag cannot prove the
+condition (`m = 25`, `L = 21`, `d = 4`, `u = 1000`, `k = 2` has `D_{L-1} = 0`
+and is not lag-valid). For `LAG-FIBRE` at `c = 2`: an admissible instance
+must have a **bad** spectrum (proved from LAG-FIBRE), no lag-valid
+bad-spectrum word is known to `m = 32`, and END-SPEC covers only the
+end-swap orbit (the `m = 13`, `L = 11`, `d = 2`, `u = 01` fibre example has
+ten bad rotations, so `q`-orbit membership alone does not extend it). The
+exact missing statements are `(S-spectrum)` and `(BAD-FIBRE)` in the note.
+**O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-17, O3-lagfib packet).** The note above is independently
+audited in [x10-o3-lagfib-506-review.md](x10-o3-lagfib-506-review.md) §0 with
+the independent exact verifier
+[verify_506_x10_o3_lagfib_audit.py](verify_506_x10_o3_lagfib_audit.py)
+(`57874` checks, about `8` s, written from scratch, no code shared with the
+packet verifier). All seven items pass with repairs R-LF1 to R-LF2: R-LF1
+narrows the sentence saying the O3-rotcls repairs R-A1/R-A2 are "used"
+(the `Q_s` identity of ROT-PER-RES is not used); R-LF2 narrows the "singleton
+fibre" characterisation of a `c = 2` counterexample to `S in C_506`
+(singleton fibre and primitive `S`). The `m = 31, 32` census rows were rerun
+here and are byte-identical, and an independent census agrees with the
+committed log to `m = 26`. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (FIBRE-EXCL re-derived: S primitive with minimal period 62, spectrum_26(S) = spectrum_26(w^2) = 2 spectrum_26(w), w^2 non-primitive and not a rotation of S, so the all-words fibre is not a singleton; the LAG-FIBRE remark needs neither (a) nor (b); the m <= 32 claim: audited census m <= 30, the committed searcher rerun at m = 31, 32 reproduces 73/8/1/0 and 60/3/0/0 byte-identically, own independent census identical to the committed log to m = 26); item 2 **PASS** (MARKER-PASS reproduced with a complete labelled-pattern enumeration: 2306 patterns, 180 legal markers, every legal marker has count_S = 2, 74 satisfy (b); the marker (0,6,8)/(0,0,1) works and 11 fails (b) at (26,0); w[:G] has 29 offsets and is not a legal marker); item 3 **PASS** (the corrected condition q | k or q | (G-k) is re-derived; the full m <= 40 scan is reproduced independently: 1024 instances, 18689 lag-valid rotations, all in the q-orbit in both forms, all spectrum-proportional, valid offsets {0,q,...,tq}; the r = 0 case via ZERO-LAG is read and regressed; the single-lag counterexample m = 25, L = 21, d = 4, u = 1000, k = 2 is reproduced; ROT-CLS-(1) is correctly stated; the residue-marginal and Go-run remarks are session-only and were not reproduced); item 4 **PASS** (DICHOTOMY re-derived from LAG-FIBRE and primitivity; the m = 13, L = 11, d = 2, u = 01 example is reproduced: eleven rotations share P's spectrum, ten have a bad S-spectrum, only P is lag-valid; (S-spectrum)/(BAD-FIBRE) are the right missing forms and the downstream need is the spectrum conclusion, as the O3-rotcls note itself says); item 5 **PASS with repair** R-LF1 (ROT-GEN/ROT-PER are used at their repaired scope; R-A2's Q_s identity is not actually used, so "are used" is narrowed; N10-ID is not used; the 2m > 64 guard is real: the uint64 emulation at m = 33 gives a BADSPEC for z = P where exact arithmetic is proportional; the m = 31, 32 census rows are reproduced exactly); item 6 **PASS** (O3 stays OPEN, no leaf upgraded, no earlier merged theorem contradicted: the count-one correction refines the audited O3-rotcls reasoning while its conclusion stands, and the m = 31 witness is still inadmissible); item 7 **PASS with caveats** (the packet verifier reruns 57587 checks, OK; 12 of 14 mutations caught; not caught: the lag-range check is insensitive to s >= L-1, and shrinking the Block G width list has no effect since Python integers are exact anyway); O3 stays **OPEN**>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
@@ -3379,6 +3424,35 @@ observation, not an `A/G`-run swap), R-A6 (the dominance door needs
 the read model, `F_J` and the union arithmetic but do not pin the exact
 displayed values. No leaf is upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-17, O5 witness packet; unaudited).**
+[x10-o5-wit-506.md](x10-o5-wit-506.md) (exact verifier
+`verify_506_x10_o5_wit.py`) decides the four `RES'` obstruction witnesses of
+the res2 packet by the exact located mass, evaluated by CRT traces of
+`P_d = (T_d - W)/60^L` (105 primes below `6 x 10^6`, a priori bound
+`60^L`, every residue checked): `P = 0.440339/0.439076/0.410281/0.355799 >
+1/3` exactly on `X8050/X10030/X6080/XGEN`, so the gate hypothesis fails on
+all four and `RES''` is **nonempty** (repair R-A2 resolved; Theorem 4.1).
+The exact bad masses give the true majority margins (minimum
+`+0.219197/+0.185195/+0.199429/+0.162959` at pinned counters; `P_0` also
+exact and pinned), positive at every counter with the `u = 3` union
+condition, so slice `(P-sound)` is proved on all four by (I-VOTE) in the
+exact-margin class `RED_exact` (Definition 4.3): the witnesses refute the
+gate/majority *certificate* dichotomy (Cor. 4.4) but not its true-margin
+form (Remark 4.5), which stays **OPEN** in general; the smallest remaining
+class is `RES''' = RES'' \ RED_exact` (Definition 4.6), with no known member.
+The universal vote bound on `RES'` stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-W1--R-W2 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-wit-506-review.md](x10-o5-wit-506-review.md), verifier
+`verify_506_x10_o5_wit_audit.py` (3380 exact checks, no shared code, a CRT
+prime set disjoint from the packet's): the four exact `P` and `P_0`, the
+minima and maxima of the true majority margins at their counters, `Phi <= 0`
+and `R > 3/8` all reproduce; `RES''` is nonempty and R-A2 is resolved; the
+`u = 3` union condition and the `C_0` conversion hold. Repairs: R-W1 (the
+`Bworst16` comparison in Remark 4.5 is false and is narrowed to the
+multiplicity bound) and R-W2 (the partial-sum bound `152*p^2` and the
+`152^2`-term reduction display). The universal O5 statement stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
@@ -4249,6 +4323,9 @@ Lemma W and O7 stay **OPEN**; E27 keeps its label.
 2278 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS** (Lemma 1 and Theorem S1 re-derived by hand and recomputed exactly from the genome profile, L = 2..30); item 2 **PASS** (binomial central moments interpolated exactly and checked beyond the interpolation range, E[Q2^2] = 722L(L-1) as an exact polynomial identity); item 3 **PASS** (both two-sided bounds and the derived Theta(L^-2) estimates checked exactly, L = 2..50); item 4 **PASS with repairs** (R-SAD-1: `0.214/L^4` is not implied by `K1/179520 = 0.213575...`, the decimal must round down; R-SAD-2: the displayed chain gives only `2K1/L^4`, the stated `K1/(2L^4)` follows from the sharp upper bound; R-SAD-3: the `2e^{-80}` step only holds for `L <= 2.8*10^8`, monotonicity covers all `L >= 10^5`; R-SAD-4: the interior minimum `Q2 >= -19L-81` is needed and the rational factor is `9930.666...`, not `9930.55...`); item 5 **PASS** (`n_L = ceil(4 C0 B_L^4 (B_L+3))` from the audited (JNEAR) with `B_L = 2L+12`, `C0 >= 1` gives `n_L >= 128 C0 L^5` and `n_L h^2 >= 27 L`; the closure covers exactly the Hellinger and KL certificates for this pair, single coordinate and vector); item 6 **PASS with repairs** (the necessary direction `(6.1) => sup Gap >= 1/2` is correct; R-SAD-6: `sup Gap >= 3/4` does NOT imply (6.1) - LLT-1(ii) needs a `(7/8,1/8)` witness; R-SAD-7: the Gaussian comparison is false for product laws, `H_n -> 1` forces `TV_n -> 1` via `min(x,1) <= sqrt(x)`, and the float `L^2 S = 9826` is `673.0` at `L = 10^5`); item 7 **PASS** (O7 stays OPEN, E27 unchanged, no earlier audited theorem contradicted, imports at audited scopes; R-SAD-8: M5 is verified finite, not proved); item 8 **PASS with repairs** (1752 checks rerun OK, block counts [A] 630, [B] 27, [C] 236, [D] 12, [E] 507, [F] 18, [G] 322; 14 mutations tried, 10 killed; the exact `K1` is pinned by no check, the [E] `h2 <= Hk2` check is only the necessary direction, and the [E] pushforward check is repaired from `hiF >= lo-(a+b)` to the rigorous `loF >= hi-(a+b)`, count unchanged). Independent audit verifier 2278 exact checks, no shared code.>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Box (product) comparison obstructed at the two-run pair; exact support and product distances (2026-12-17, `o7joint` packet, unaudited).** The note [x10-o7-joint-506.md](x10-o7-joint-506.md) §0 (exact verifier [verify_506_x10_o7_joint.py](verify_506_x10_o7_joint.py), 10939 exact checks) attacks `(6.1*)` of [lemmaw-saddle-506.md](lemmaw-saddle-506.md) §5 as repaired R-SAD-6. Proved: the per-read count vector `(k_w)_{w in T(g)}` has exactly `3^L` support points with an injective ternary parametrisation (Theorem J1); at `L >= 10^5` the per-read joint law of `(F_w)` is at Hellinger distance `>= 7/5` and TV `>= 91/100` from the product of its marginals (Theorem J2(b), via the two-coordinate band `|k_{C A^{L-2} C} - k_{A^L}| <= 2` and a collision bound), so the `n`-fold comparison error is `>= 1-(3/10)^n`; and the Hellinger product identity is `H_n^2 = 2-2(1-H^2/2)^n`, not `1-(1-H^2)^n` (Lemma J5; LLT-2's criterion is unaffected). Verified finite, `L = 4..8`: `TV >= 19/20`, product mass on the joint support `<= 1/20`, `H^2 >= 8/5`, mixed pairwise correlations `>= 4/5` and `<= -2/3`; at `L = 4, n = 1` the product-law box sup is `3635989777/33750000000 = 0.107733...` against the joint box sup `931/12500 = 0.07448`. `(6.1*)` is not decided; `(H-cov)` in general was not reached (ordered stop at the first obstruction). Lemma W and O7 remain **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-17, `o7jointaudit` packet).** [x10-o7-joint-506-review.md](x10-o7-joint-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_joint_audit.py](verify_506_x10_o7_joint_audit.py), 18557 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS** (the `3^L` support and the injective ternary parametrisation are re-derived by hand and checked for every `t` at `L = 2..7`); item 2 **PASS** (every constant and the `L` threshold of Theorem J2(b) and Corollary J3 are rechecked; the collision bound is checked exactly at `L = 13..60` for both truths); item 3 **PASS with repairs** (all finite values are reproduced with my own exact code, including rigorous `H^2` lower brackets at `L = 4..8` and the exact box sups; R-J1: the packet's `H^2` bracket had the wrong direction - `sqrt_lower` gives an upper bracket of `H^2` - and block [E] covered only `L = 4..6`; the verifier is repaired, 10939 checks); item 4 **PASS with repairs** (Lemma J5 is correct; R-J3: the wrong form also occurs at lemmaw-llt-506.md lines 89 and 324, in its review line 85 and in lemmaw-saddle-506.md line 377, not only at Lemma 4.1 line 310; the LLT note is repaired on this branch and LLT-2's criterion is unaffected); item 5 **PASS with repairs** (R-J2: "not close to any product law" is narrowed to the product of the marginals; `(H-cov)` in general is correctly reported as not reached; the FKG/negative-association and Hellinger/TV failed approaches are correctly stated); item 6 **PASS** (O7 stays OPEN, E27 keeps its label, `(6.1*)` is undecided, no claim removed by the saddle audit is reintroduced); item 7 **PASS with repairs** (the repaired verifier reruns `OK (10939 exact checks)`, block counts recorded, 11 of 12 mutations killed, the survivor a slack-bound mutation; block [G] alone is 9806 of the checks)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by

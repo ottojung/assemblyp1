@@ -86,8 +86,10 @@ pointwise).
 
 **Theorem LLT-2 (Hellinger criterion; proved here).** *Let `H^2` be the
 squared Hellinger distance of the per-read law of the vector
-`(F_w)_{w in T(g)}` under `g` and under `S`, and `H_n^2 = 1 - (1-H^2)^n`
-its `n`-fold product value. Then `TV(law_g(A), law_S(A)) <= H_n`, and
+`(F_w)_{w in T(g)}` under `g` and under `S`, and `H_n^2 = 2 - 2(1-H^2/2)^n`
+its `n`-fold product value (repair R-J5, 2026-12-17: the earlier
+`1-(1-H^2)^n` is the identity of the normalisation `H^2 = 1-aff`). Then
+`TV(law_g(A), law_S(A)) <= H_n`, and
 (6.1) implies `H_n >= 3/4`, i.e.*
 
 ```
@@ -307,7 +309,9 @@ the exact starting point of every Hellinger and chi-square bound below.
 **Lemma 4.1 (Hellinger is multiplicative over reads; proved here).** *For
 probability laws `P, Q` on one read, let `H^2(P,Q) = sum_cell
 (sqrt(P)-sqrt(Q))^2` and `H_n^2` be the value for the `n`-fold product.
-Then `H_n^2 = 1 - (1-H^2)^n`.*
+Then `H_n^2 = 2 - 2(1-H^2/2)^n`.*  (Repair R-J5, 2026-12-17: the earlier
+`1-(1-H^2)^n` is wrong for this normalisation, as the proof below already
+shows; it is correct only for `H^2 = 1-aff`.)
 
 *Proof.* The Hellinger affinity is multiplicative,
 `aff(P^n,Q^n) = aff(P,Q)^n`, and `H^2 = 2 - 2 aff`. []
@@ -321,7 +325,7 @@ Then `H_n^2 = 1 - (1-H^2)^n`.*
 **Proof of Theorem LLT-2.** A box `I` in (6.1) is an event of the read
 sigma-field through `A`, with `Pr_g[I] - Pr_S[I] >= 7/8 - 1/8 = 3/4`;
 hence `TV(law_g(A), law_S(A)) >= 3/4`. By Lemma 4.2,
-`TV <= H_n = sqrt(H_n^2)`. Now `H_n^2 = 1-(1-H^2)^n <= n H^2`
+`TV <= H_n = sqrt(H_n^2)`. Now `H_n^2 = 2-2(1-H^2/2)^n <= n H^2`
 (Bernoulli inequality), so `nH^2 < 9/16` gives `H_n < 3/4`, a
 contradiction. []
 
@@ -631,3 +635,13 @@ conclusion of the note.
 - **R-LLT-7** (Section 8): the three tautological spots and the `eta = eps`
   surrogate of the packet verifier are recorded; the audit verifier is
   separate.
+- **R-J5** (LLT-2 statement and Lemma 4.1, 2026-12-17, from the `o7joint`
+  audit [x10-o7-joint-506-review.md](x10-o7-joint-506-review.md)): the
+  `n`-fold Hellinger value of the standard normalisation
+  `H^2 = 2 - 2 aff` is `H_n^2 = 2 - 2(1-H^2/2)^n`, not `1-(1-H^2)^n`
+  (which is the identity for `H^2 = 1-aff`). The error is in the formula
+  only: the proof of LLT-2 uses `H_n^2 <= n H^2`, which Bernoulli gives
+  in either form, so the criterion `n H^2 < 9/16 => (6.1) false` and every
+  conclusion of the note are unchanged. Two-atom witness:
+  `P = (1/2,1/2)`, `Q = (1,0)` gives `H_2^2 = 1` exactly while
+  `1-(1-H^2)^2 = 0.8284...`.
