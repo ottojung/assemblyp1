@@ -5,7 +5,7 @@ formalization, no milestone completion, no leaf upgraded. Issue #506,
 milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3lagfib-20261217`, based on `origin/optimal-noisy`
-(`c0e570dd`).
+(`c0e570dd`, merged to `9841eaae` before pushing).
 
 This packet continues the `c = 2` chain after the classification packet
 [x10-o3-twoarc-506.md](x10-o3-twoarc-506.md) (audited,
@@ -19,11 +19,10 @@ R-O3ROT-1..3), the general-gap packet [x10-o3-crot-506.md](x10-o3-crot-506.md)
 R-O3CROT-A1..A6), the reduction-steps packet
 [x10-o3-step-506.md](x10-o3-step-506.md) (audited 2026-12-17,
 [x10-o3-step-506-review.md](x10-o3-step-506-review.md)) and the rotation
-classification packet `x10-o3-rotcls-506.md` (branch
-`research/506-s50-o3rotcls-20261217`, audited on
-`research/506-s50-o3rotclsaudit-20261217` with repairs R-A1..R-A4; not yet
-merged into `optimal-noisy` at the base of this branch, so it is cited by
-name, not by link). It imports at their audited scope WORDS-INT/ARC/BAL
+classification packet [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) (merged
+into `optimal-noisy`; audited in
+[x10-o3-rotcls-506-review.md](x10-o3-rotcls-506-review.md) with repairs
+R-A1..R-A4). It imports at their audited scope WORDS-INT/ARC/BAL
 ([x10-o3-words-506.md](x10-o3-words-506.md), repairs R-WORDS-1..3),
 Theorem TWO-ARC-CLASS with R-TWOARC-1..5, Lemmas C2-FORM and C2-DEFECT with
 R-O3C2-1..7, LAG-TILE and LAG-FIBRE ([x10-o3-lag-506.md](x10-o3-lag-506.md),
@@ -506,5 +505,6 @@ singleton fibre would refute WORDS-LAG; none is known). (iii) Only then the
 
 **Branch and commit.**
 `research/506-s50-o3lagfib-20261217`, based on `origin/optimal-noisy`
-(`c0e570dd`); this note, its verifier and the O3 gap-map update are committed
-on that branch (signed commit; `Co-authored-by` per AGENTS.md).
+(`c0e570dd`, merged up to `9841eaae` before pushing); this note, its
+verifier and the O3 gap-map update are committed on that branch (signed
+commits; `Co-authored-by` per AGENTS.md).

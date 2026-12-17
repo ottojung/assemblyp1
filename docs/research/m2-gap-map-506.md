@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-NOTE: [lean-506-guard-q15-506.md](lean-506-guard-q15-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines the (Q) stage only partially - the prelude (qPre_runs, 45 steps) and the eight per-group body segments qSeg1a/qSeg1b/qSeg2a/qSeg2b/qSeg3a/qSeg3b/qSeg4/qSeg5 (112 steps per group) each have a Runs derivation with exact register values, but the per-group composition qBody_runs, the G_Q-group loop, the final median comparison, the arithmetic bridge from the word comparison to groupOK, and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
-AUDIT: [lean-506-guard-q15-review-506.md](lean-506-guard-q15-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only) plus one new kernel-checked evidence file; every packet item passes, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q16-506.md](lean-506-guard-q16-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: the (Q) stage is now refined end to end - QTabMem table layout, the composed per-group qBody_runs (105 steps), the G_Q-group loop qLoop_runs with the passing-count invariant (106 steps per group), the median comparison qFin_runs, the arithmetic bridge groupBit_eq to groupOK, and the assembled qCode_runs with exact cost 636u+2703 <= 3339*(nL) under the gate and output bit qConjOK (the Qconj predicate) - but the (BND) stage, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+AUDIT: [lean-506-guard-q16-review-506.md](lean-506-guard-q16-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and verifier only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -1714,6 +1714,46 @@ needed. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (step (a) refuted: exact V_low {742741, 873813, 873814, 1398101, 1398102, 1398106} at m = 25, L = 21, d = 4, u = 101; non-rotation 873814 confirmed; failing lags 18, 19, 20 with D = 1, -2, 3); item 2 **PASS** (sharp range V_low = {P, rot_{+d}, rot_{-d}} for every G >= L instance with m <= 24 and every u; m = 25 is the first failure); item 3 **PASS** (step (b) refuted: rot_{+-2}(P) lag-valid and spectrum-proportional, outside the end-swap orbit, at m = 31, L = 26, d = 4, u = 0101; further witnesses at m = 33, 35, 41); item 4 **PASS** (Lemma ZERO-LAG proved; consequence correctly scoped to r = 0, G >= L, d | m); item 5 **PASS** (Lemma HIGH-ID proved and tested exactly on instances); item 6 **PASS** (refutations refute only the reduction route; C2-ROT and O3 stay OPEN; no leaf upgraded; no earlier merged theorem contradicted); item 7 **PASS** (failed approaches correctly stated; imports used only at audited scopes); item 8 **PASS** (34849 exact checks, non-vacuous, testing the stated claims). Overall: PASS; no repairs needed.>>
 
+**Progress, rotation families and a full-lag non-rotation (2026-12-17,
+O3-rotcls packet).** The note [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) §0
+(branch `research/506-s50-o3rotcls-20261217`; exact verifier
+[verify_506_x10_o3_rotcls.py](verify_506_x10_o3_rotcls.py), 30729 checks,
+unaudited) goes beyond the two refuted steps. Proved: Lemma ROT-GEN (a
+rotation `z = rot_k(P)` has defect `b = Delta ++ f_{k mod d} ++ f_{(k-r) mod d}`)
+and Corollary ROT-PER (`k` in the `q`-orbit, `q` the minimal period of `u`,
+gives the ROT-BQ shape `Delta ++ 0 ++ (-Delta)` with tail length `k`), with
+residue sums and quadratic pieces (Lemma ROT-PER-RES); low-lag vanishing is
+computed for general `k`. Computed over `2148` `G >= L` instances (`m <= 40`,
+`d <= 8`, every `u`): every lag-valid rotation is a `q`-orbit rotation, the
+valid offsets are `{0, q, ..., t q}`, and every one is spectrum-good; the
+threshold closure is refuted (`m = 25`, `L = 21`, `d = 3`, `u = 110`).
+**With the full lag set a non-rotation is explicit** at `m = 31`, `L = 26`,
+`d = 2`, `u = 10`, `z = 01101010101010101010101010110`: anagram of `P`, all
+lags `s < 26` vanish, not a rotation, `S` primitive, spectrum proportional;
+it refutes CONJECTURE C2-ROT in the normal form (`P` is not count-1 there,
+so WORDS-LAG for the actual class is not refuted). `LAG-FIBRE` at `c = 2`
+and `C2-ROT` stay **OPEN**, no leaf upgraded, and the `K` equations of
+HIGH-ID are not started. **O3 stays OPEN.**
+
+
+**Audit (2026-12-17, O3-rotcls packet).** The note above is independently
+audited in [x10-o3-rotcls-506-review.md](x10-o3-rotcls-506-review.md) §0 with
+the independent exact verifier
+[verify_506_x10_o3_rotcls_audit.py](verify_506_x10_o3_rotcls_audit.py)
+(18456 fast checks, about 3 s, written from scratch, no code shared with the
+packet verifier; opt-in census modes rerun the m = 31 and m = 32 rows). All
+eight items pass with repairs R-A1 to R-A4: R-A1 the `k = 0` parenthetical of
+ROT-PER is `b = Delta ++ 0^G`, not `b = 0`; R-A2 the `Q_s` identity of
+ROT-PER-RES needs `1 <= s <= m-k`; R-A3 N10-ID is false as printed
+(`m = 13, L = 11, d = 2, u = 01, z = 11111000000, s = 7`: `D = -4` against
+`-3`) and is replaced by the corrected proved identity; R-A4 Block B does not
+check the residue sums. The `m = 31` census row and the `m = 32` row up to
+`d = 3` were reproduced by an independent census, and the `m = 33` uint64
+overflow was confirmed by exact emulation. No leaf changes status. **O3
+stays OPEN.**
+
+AUDIT-STATUS: <<item 1 **PASS with repairs** R-A1, R-A2 (ROT-GEN, ROT-PER for 0 < k <= G with q | k and the negative representative, and the residue sums re-derived and checked exactly; the k = 0 parenthetical b = 0 is false, b = Delta ++ 0^G; the Q_s identity needs 1 <= s <= m-k); item 2 **FAIL as printed, repaired** R-A3 (N10-ID is false: m = 13, L = 11, d = 2, u = 01, z = 11111000000, s = 7 gives D = -4 against the printed -3; the corrected identity with (w - B)(w - B) is proved and checked); item 3 **PASS** (ROT-PER-LOW is stated as computed, not proved; 1064 cases reproduced for m <= 18, d <= 6, 598 with k != d; k = d is END-LAG at its audited scope); item 4 **PASS** (threshold refutation m = 25, L = 21, d = 3, u = 110 with V_rot = {0, +-3}, h-d+1 = 2, TOP_2 = 0; end-swap refutations m = 31, d = 4 and m = 33, d = 2 recomputed); item 5 **PASS** (the m = 31 witness is an anagram, all 25 lags vanish with first failure at s = 26, not a rotation, S primitive of period 62, spectrum proportional, P count 2; the admissibility argument is correct: P is not count-1 in g = w, so it refutes C2-ROT only in the normal form and WORDS-LAG stays open); item 6 **PASS** (own census reproduces m = 31: 73/8/1/0 with perL 26:36 27:19 28:11 29:5 30:2, and m = 32 for d <= 3: 40/3/0/0 with all three MULTI lines; the m = 33 uint64 overflow is confirmed by exact emulation: z = P for u = 11111 is BADSPEC only under the truncated arithmetic); item 7 **PASS** (O3 stays OPEN, no leaf upgraded, C2-ROT in the actual class and LAG-FIBRE at c = 2 stay open, no earlier merged theorem contradicted); item 8 **PASS with caveats** (the packet verifier reruns 30729 checks; mutations in A, B, C, D, E are caught; Block F's correction term is identically zero on its range so its sign or removal is not caught, and the D2 balanced-offset mutation is not caught); O3 stays **OPEN**>>
+
 **Progress, admissibility and the exact state of `LAG-FIBRE` at `c = 2`
 (2026-12-17, O3-lagfib packet).** The note
 [x10-o3-lagfib-506.md](x10-o3-lagfib-506.md) §0 (branch
@@ -2656,6 +2696,65 @@ measurements reproduce. Both steps stay conjectures, Corollary 6.2
 stays conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** U1-A1, U2-A1, U-A2 (applied on this review branch); the repaired note is not re-audited.>>
+
+**Progress, not a closure (2026-12-17, O4 Fisher-information packet;
+unaudited).** The note [x10-o4-fisher-506.md](x10-o4-fisher-506.md) (exact
+verifier `verify_506_x10_o4_fisher.py`, `232` exact checks) takes the
+Fisher-information direction on (Info-Upper). Proved: the exact pooled
+mean of the count, `E[C_e | H_d] = (L-e)(alpha^2 + alpha beta/2 +
+beta^2([d=e]+1)/(2L))` (Lemma F3), whose `+1` is the reverse orientation
+(the reverse complement of `H_d` has `L-3` letters `T` and its `G` is
+followed at distance `e` by an `A` for every `e`); the diagonal gap is
+again exactly `98(L-e)/(225L)`, and the mean is `~L/128.6`, not
+`L/3600`, so the mean-shift Fisher baseline is only `U ~ 12`. Also
+proved: `KL <= log(1+chi2)` (Lemma F1) and the Poisson chi-square
+identity (Lemma F2). Verified finite (`L <= 32`): Lemma F3 on the exact
+laws, the exact diagonal KL intervals (`L*KL` `2.82 -> 18.83` at
+`e = 1`), the exact chi-square (`0.51`-`2.02`) and the
+`KL <= log(1+chi2)` inequality. Computed float (`e = 1`, `L <= 8192`):
+the diagonal curve is independently reproduced (`225.4, 418.7, 689.3`
+at `L = 256, 512, 1024`, matching the accepted information note) and
+extended (`974.9, 1109.8, 996.0`); the chi-square is
+`3.78, 3.63, 3.15, 2.35, 1.34, 0.51`, so `L*chi2` peaks near `5.5*10^3`
+and the chi-square route is **not** blocked in order (the `Theta(1)`
+reading is not established: `chi2 = 0.51` at `L = 8192`) but needs the
+full laws; the per-step KL along `d` is `0.54`-`0.81` for the step
+`(1,2)` and `~10^-7`, `~10^-13` for `(2,3)`, `(3,4)`, so a telescoping
+chain is dominated by the single step across `d = e` and does not
+contract. The per-count decomposition shows the `k = 0` term exceeds the
+total KL (`P(C_e=0)` is `0.365` under `H_{D'}` and `0.037` under `H_1` at
+`L = 1024`), so the sparse-Poisson local model is not yet the right one
+at computable `L`. (Info-Upper) stays a **conjecture**, Corollary 6.2
+stays conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-17, O4 Fisher-information audit).**
+The note [x10-o4-fisher-506.md](x10-o4-fisher-506.md) (exact verifier
+`verify_506_x10_o4_fisher.py`, `232` exact checks) is independently
+audited in [x10-o4-fisher-506-review.md](x10-o4-fisher-506-review.md) §0
+(exact verifier `verify_506_x10_o4_fisher_audit.py`, `201` checks,
+written from the definitions and sharing no code with the author's):
+**PASS with repairs** F-A1-F-A5 (applied on this review branch; the
+repaired note is not re-audited). Lemma F3 is re-derived exactly (the
+`+1` reverse term) and needs `L >= 5`: it fails at `L = 4`, `d = 2`,
+`e = 1` (`29/1200` against `421/1200`); the mean is `~L/124.1` (not
+`L/128.6`), the mean-shift baseline `~11.8` and the gap `98(L-e)/(225L)`
+are confirmed. Lemmas F1/F2 hold with their hypotheses. Every exact value
+reproduces (`L*KL` `2.82 -> 18.83`, chi-square `0.51 -> 2.02`, the ten KL
+intervals); the float `e = 1` curve reproduces at all six `L` (`225.4,
+418.7, 689.3, 974.9, 1109.8, 996.0`), the peak at `L = 4096` and
+`chi2 = 0.51` at `L = 8192` included. The chi-square route is narrowed:
+`chi2` is bounded above by `3.78` but is still `0.51` at `L = 8192`, so it
+is not shown to be `O(1/L)` and the route stays blocked in order unless
+it is. The per-step range is `0.32-0.81` (not `0.54-0.81`), and the
+crossing step in the telescoping direction (`KL(H_2||H_1)`) is also
+within `0.1%` of the target, so the no-contraction conclusion is scoped to
+the naive telescoping. The `k = 0` atom carries more than the whole KL and
+is dominated by the forward orientation (`0.729` against `5.5*10^-9` at
+`L = 1024`), so the sparse-Poisson reading stays heuristic and
+unconfirmed. (Info-Upper) stays a **conjecture**, Corollary 6.2 stays
+conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** F-A1-F-A5 (applied on this review branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
