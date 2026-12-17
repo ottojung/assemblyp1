@@ -1,10 +1,39 @@
 # O3 `c = 2`, `q ∤ m`: the `q`-shift identity of the defect, `q`-block cancellation, and the exact obstruction to closing `ROT-CLS-(1)` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; not independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
+Status: **analytical note with exact finite checks; independently audited
+2026-12-17** ([x10-o3-rotcls2-506-review.md](x10-o3-rotcls2-506-review.md),
+PASS with repairs R-O3RC2-1 to R-O3RC2-5 below). No Lean formalization, no
+milestone completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3rotcls2-20261217`, based on `origin/optimal-noisy`.
+
+**Audit repair note (2026-12-17, R-O3RC2-1 to R-O3RC2-5).** Independently
+audited in [x10-o3-rotcls2-506-review.md](x10-o3-rotcls2-506-review.md) with
+[verify_506_x10_o3_rotcls2_audit.py](verify_506_x10_o3_rotcls2_audit.py)
+(written from scratch, no code shared with the packet verifier).
+R-O3RC2-1: the verdict table said Corollary E-SYSTEM is "proved from E-ID",
+but its proof uses only lag-validity (`D_s = D_{s+q} = 0` for
+`1 <= s <= L-q-1`); E-ID is not used, so the corollary is unconditional, not
+conditional on the computed E-ID.
+R-O3RC2-2: the no-kernel elimination was run at `a0 = 1` only; the kernel is
+`0` there, but at `a0 = 7` of the same instance it is one-dimensional (the
+weight `(-4, 0, 4)` makes the `p·e`, the `p`-only and the `e`-linear part of
+`sum_i alpha_i D_{a0+i}` vanish; only an `e·e` band survives). The claim is
+narrowed to `a0 = 1`.
+R-O3RC2-3: in Q-BLOCK the uniform part of the `p·e` coefficients of the
+`q`-block sum is `2` at every `(t, c)`, i.e. `2 (sum_c p_c) sum_t e_t`, not
+`2|u|_1 sum_t e_t` (they differ when `q < d`, e.g. `q = 2`, `d = 4`,
+`u = 1010` has `|u|_1 = 2` and one `1` per period). Both vanish for an
+anagram; only the coefficient description is corrected.
+R-O3RC2-4: the weight formula `w01 = (G-4)/3`, `w02 = (G-1)/3`,
+`w12 = (G-7)/3` is stated for `rho = 1` (`G ≡ 1 mod 3`); in the normal-form
+regime with `q = d = 3` one has `m > 6d`, hence `G >= 16`, so "positive for
+`G >= 8`" is narrowed to "positive at every relevant `G ≡ 1 mod 3`
+(`G >= 16`; checked at `G = 16, 19, 22`)".
+R-O3RC2-5: Block H has `4` counted checks but one of them is `ck(True)`
+(a documented non-check); it holds `3` real mutation tests.
+No theorem, proof step or finite count changes.
 
 This packet continues the `c = 2` chain after the rotation-classification
 packet [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) (audited,
@@ -44,9 +73,9 @@ The all-`u` exact scan for `ROT-CLS-(1)` is reproduced to `m = 72`
 | # | Item | Verdict |
 |---|---|---|
 | 1 | Lemma E-ID: `D_{s+q} - D_s` = band difference + `Delta` boundary | **COMPUTED** (exact, every `u`, `m <= 16`, all `k`, all `0 <= s <= G-q`) |
-| 2 | Corollary E-SYSTEM: lag-valid implies `E_s = 0` for `1 <= s <= L-q-1` | **PROVED** (from E-ID and lag-validity; the range is a definition) |
+| 2 | Corollary E-SYSTEM: lag-valid implies `E_s = 0` for `1 <= s <= L-q-1` | **PROVED** (from lag-validity alone: `D_s = D_{s+q} = 0`; E-ID is not used; the range is a definition) |
 | 3 | Lemma Q-BLOCK: the sum of `q` consecutive `D`'s has no `p`-only part | **COMPUTED** (exact symbolic, every `u`, `m <= 16`, every `a0 in [1, L-q]`) |
-| 4 | No `q`-periodic weight removes the `p·e` term of a `q`-block sum | **COMPUTED** (exact rational linear algebra; kernel `0` modulo `sum e_t = 0`, on the `m = 19` family) |
+| 4 | No `q`-periodic weight removes the `p·e` term of a `q`-block sum | **COMPUTED** (exact rational linear algebra; kernel `0` modulo `sum e_t = 0`, at `a0 = 1` of `m = 19`, `d = 3`, `u = 100`; see R-O3RC2-2) |
 | 5 | A lag combination with negative semidefinite form | **NOT FOUND** (documented cone search; not a proof of impossibility) |
 | 6 | `ROT-CLS-(1)` for `q ∤ m` | **OPEN**; no counterexample for every `u` with `m <= 72` (COMPUTED) |
 | 7 | Single lag `s = G - d` | **COMPUTED**: nonzero for every non-orbit `k` whenever `1 <= G-d < L`, `m <= 26`; the form of `-D_{G-d}` is a Laplacian with nonnegative weights, connected for non-orbit `k`, `m <= 17` (COMPUTED) |
@@ -118,7 +147,7 @@ the band part of `sum_s alpha_s E_s` cancels up to the boundary terms at
 exactly where the slip `rho` lives: this is why the `q | m` case (`rho = 0`,
 so no slip) closes while the general case leaves a remainder.
 
-### 2.2 Corollary E-SYSTEM (proved from E-ID)
+### 2.2 Corollary E-SYSTEM (proved from lag-validity)
 
 **Statement.** If `rot_k(P)` is lag-valid and `L - q - 1 >= 1`, then
 `E_s := D_{s+q} - D_s = 0` for every `1 <= s <= L-q-1`.
@@ -140,7 +169,8 @@ no `p`-quadratic part: it is a sum of `p·e` cross terms and `e·e` terms.
 `G >= L` instance with `m <= 16`, every `a0 in [1, L-q]` (verifier Block C,
 `1375` checks at the default bounds). The `e·e` part is the band
 `sum_{a=a0}^{a0+q-1} sum_{t<G-a} e_t e_{t+a}`; the `p·e` part contains
-`2|u|_1 sum_t e_t` (which vanishes because `z` is an anagram of `P`) plus a
+`2 (sum_c p_c) sum_t e_t` (which vanishes because `z` is an anagram of `P`;
+it is `2|u|_1 sum_t e_t` when `q = d`, R-O3RC2-3) plus a
 boundary correction supported near `t = a0` and `t = G-a0`.
 
 So a `q`-block sum of lags is exactly the "boundary terms only" object the
@@ -149,11 +179,13 @@ packet asked for: all the `p`-only content cancels. What survives is the
 
 ### 2.4 The obstruction: no `q`-periodic weight removes the `p·e` term
 
-For `m = 19`, `d = 3`, `u = 100` (`q = 3`, `G = 16`, `rho = 1`) the `p·e`
-coefficients of `sum_{i<q} alpha_i D_{a0+i}` were collected as a linear
-function of `alpha in Q^q`, modulo the exact relation `sum_t e_t = 0`
-(anagram). The kernel is `{0}`: **no nonzero `q`-periodic weight kills the
-`p·e` term** (exact rational elimination, verifier Block C). Since the
+For `m = 19`, `d = 3`, `u = 100` (`q = 3`, `G = 16`, `rho = 1`) and
+`a0 = 1` the `p·e` coefficients of `sum_{i<q} alpha_i D_{a0+i}` were
+collected as a linear function of `alpha in Q^q`, modulo the exact relation
+`sum_t e_t = 0` (anagram). The kernel is `{0}`: **no nonzero `q`-periodic
+weight kills the `p·e` term** (exact rational elimination, verifier Block C).
+The `a0`-dependence is real (R-O3RC2-2): at `a0 = 7` the kernel is
+one-dimensional. Since the
 `p`-only part already cancels (Q-BLOCK), this is the precise obstruction of
 the "weighted combination" route as proposed: weights must be non-`q`-periodic,
 or the `p·e` term must be handled by the specific structure of `e`.
@@ -190,8 +222,8 @@ that the cone is empty; it is recorded as a failed approach.
   stays COMPUTED.
 - Explicit weights for `q = d = 3`, `rho = 1`, `k = 2`
   (`m = G + 3`): `w_{01} = (G-4)/3`, `w_{02} = (G-1)/3`, `w_{12} = (G-7)/3`
-  (exact; the `G = 16` case is pinned in verifier Block E; positive for
-  `G >= 8`).
+  (exact; the `G = 16` case is pinned in verifier Block E; positive at every
+  relevant `G ≡ 1 mod 3`, `G >= 16`, R-O3RC2-4).
 
 ### 2.6 Finite evidence: the all-`u` scan
 
@@ -248,7 +280,9 @@ exact Python integers, no randomness, no floating point in any decision):
   by `5`; `J_4 = 00100` is a `p`-window at `q = 3`, `u = 001`, `r = 1`; the
   length-`8` pair `00011011`, `00100111` with equal pair counts at every lag
   and different `3`-mer multisets.
-- **H** (`4`). Mutation tests: a witness with `q | (G-k)` and `q ∤ k` exists
+- **H** (`4`, of which `3` are mutation tests and the fourth is a documented
+  non-check `ck(True)`, R-O3RC2-5). Mutation tests: a witness with
+  `q | (G-k)` and `q ∤ k` exists
   (so the `q | k`-only mutation of the orbit condition is a real weakening);
   the E-ID with the `Delta` sign flipped fails somewhere; `s = L-1` is not a
   universal witness.

@@ -1860,7 +1860,22 @@ non-orbit `k` (`m <= 17`) -- the shape of a proof for `h < 2d`, not proved.
 `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**; the all-`u` exact scan to `m = 72`
 (97200 instances, 401416 lag-valid rotations) finds no counterexample.
 `(S-spectrum)`/`(BAD-FIBRE)` and `K = 1` of HIGH-ID are not started.
-**O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+**Audit (2026-12-17, O3-rotcls2 packet).** The note above is independently
+audited in [x10-o3-rotcls2-506-review.md](x10-o3-rotcls2-506-review.md) §0
+with the independent exact verifier
+[verify_506_x10_o3_rotcls2_audit.py](verify_506_x10_o3_rotcls2_audit.py)
+(`60057` checks, about `4` s at the default bounds, `413709` with
+`--all-u-m 72 --e-m 30`, written from scratch, no code shared with the packet
+verifier). All eight items pass with repairs R-O3RC2-1 to R-O3RC2-5
+(applied to the note with a dated repair note): E-SYSTEM is proved from
+lag-validity alone, not from E-ID; the no-kernel elimination is narrowed to
+`a0 = 1` (the kernel is one-dimensional at `a0 = 7`); the uniform `p·e`
+coefficient is corrected; the weight formula's range is narrowed to
+`G >= 10`, `G ≡ 1 mod 3`; and Block H's count is corrected. The packet
+verifier's `59590`/`413242` checks are reproduced, with `9` of `12`
+mutations caught. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (E-ID reproduced exactly with independent code: `6258` checks, every `u`, every `k`, every `0 <= s <= G-q`, `m <= 16`; no hand proof: the identity is not a polynomial identity in the gap difference `e` - it fails for a non-binary `e in {-1,0,1}^G` with `sum e_t = 0` at `m = 13, L = 11, d = 2, u = 10` - so a proof must use that `z` is a binary anagram of `P`, and none is attempted); item 2 **PASS with repair** R-O3RC2-1 (the proof is correct but uses only lag-validity: `D_s = D_{s+q} = 0` for `1 <= s <= L-q-1`; E-ID is not used, so the corollary is unconditional, not conditional on the computed E-ID); item 3 **PASS with repairs** R-O3RC2-2, R-O3RC2-3 (Q-BLOCK reproduced by exact finite differences for every `u`, every `a0 in [1, L-q]`, `m <= 16`; the `e·e` part is exactly the band and there is no `e_t^2`; the no-kernel elimination has rank `q` at `a0 = 1` but the kernel is one-dimensional at `a0 = 7` of the same instance, so the claim is narrowed to `a0 = 1`; the uniform `p·e` coefficient is `2` at every `(t,c)`, i.e. `2 (sum_c p_c) sum_t e_t`, not `2|u|_1 sum_t e_t`); item 4 **PASS with caveat** (correctly a documented search and explicitly not an impossibility proof; not reproducible from the packet - no code is committed and the constraint set on `e` is not specified; it is not used as evidence); item 5 **PASS** (reproduced with independent code: `s = G-d` is nonzero off the orbit for every `u`, `m <= 26`; `-D_{G-d}` is a Laplacian with nonnegative integer doubled weights, connected off the orbit, `m <= 17`; `s = L-1` separates for `h >= 2d`, `m <= 32`; the pinned `(8,10,6)` and the formula `((G-4)/3, (G-1)/3, (G-7)/3)` at `G = 16, 19, 22` (R-O3RC2-4); the `s = L-1` failure at `m = 28, L = 24, d = 4, u = 1000, k = 18`); item 6 **PASS** (the all-`u` scan reproduces exactly `97200` instances and `401416` lag-valid rotations at `m <= 72`, `5592`/`49774` at `m <= 48`, and the E-system exclusion `2472` at `m <= 30`, with no counterexample; the instance count also equals `sum_m sum_L sum_d 2^d` computed directly); item 7 **PASS** (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, `(S-spectrum)`/`(BAD-FIBRE)` and `K = 1` are not started, `O3` stays OPEN, no leaf upgraded, no repaired claim of the earlier audits is reintroduced, and `ROT-CLS-ZERO`/`ZERO-LAG` are not contradicted); item 8 **PASS with caveats** (packet verifier rerun: `59590` checks `OK`, `413242` checks with `--all-u-m 72 --e-m 30`, `OK`; per-block counts `102/6258/1375/49774/1605/462/10/4`; `9` of `12` mutations caught, not caught: a reduced `k` range in Block A, a reduced `s` range in Block B and a reduced `a0` range in Block C, all because the per-block counts are printed but never asserted, and Block H contains one `ck(True)`); `O3` stays **OPEN**>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
