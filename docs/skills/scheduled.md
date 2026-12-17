@@ -1,13 +1,10 @@
 # Scheduled research orchestrator
 
-This guide is adapted from Lubko's reusable scheduled-orchestrator protocol. It defines the durable coordination mechanics for recurring ChatGPT invocations working on assemblyp1. Project-specific work selection and completion policy live in [`docs/skills/itinerary-assemblyp1.md`](itinerary-assemblyp1.md); research decomposition and reconciliation live in `docs/research-orchestration.md` and `docs/skills/research-orchestrator.md`.
+This guide defines how recurring AssemblyP1 runs record ownership, progress, and recovery state. Project-specific work selection and completion policy live in [`docs/skills/itinerary-assemblyp1.md`](itinerary-assemblyp1.md); research decomposition and reconciliation live in `docs/research-orchestration.md` and `docs/skills/research-orchestrator.md`.
 
-Canonical Lubko references:
-
-- <https://github.com/ottojung/lubko/blob/main/docs/SKILL.md>
-- <https://github.com/ottojung/lubko/blob/main/docs/skills/scheduled.md>
-
-Every scheduled AssemblyP1 run operates through Lubko for worker-pool discovery even if its eventual local task is tiny. Read and obey the canonical Lubko instructions as well as this repository's `AGENTS.md`.
+Scheduled AssemblyP1 runs use Lubko for worker-pool discovery. Follow
+[Lubko's execution instructions](https://github.com/ottojung/lubko/blob/main/docs/SKILL.md)
+and this repository's `AGENTS.md`.
 
 ## Lightweight startup: inspect and opportunistically fill the Lubko pool
 
