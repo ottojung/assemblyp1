@@ -31,24 +31,48 @@ owned_draft() {
 }
 
 asset_matches() {
-  local asset=$1 checksum
+  local asset=$1 name=$2 checksum
   checksum=$(sha256sum < "$asset") || return 1
-  jq -e --arg name "${asset##*/}" --arg digest "sha256:${checksum%% *}" '
+  jq -e --arg name "$name" --arg digest "sha256:${checksum%% *}" '
     any(.assets[]; .name == $name and .state == "uploaded" and .digest == $digest)
   ' <<<"$release" >/dev/null
 }
 
-bash "$script_dir/verify-whitepaper-build.sh" "$directory" "$tag"
-bash "$script_dir/verify-whitepaper-tag.sh" "$tag"
-release=$(find_release)
-if jq -e '.draft == false' <<<"$release" >/dev/null; then
-  printf 'Edition %s is already published. Checking its public assets next.\n' "$tag"
-  exit 0
-fi
+verify_assets() {
+  if ! jq -e '.assets | length == 3' <<<"$release" >/dev/null; then
+    printf 'Edition %s must contain exactly the three manuscript assets.\n' "$tag" >&2
+    return 1
+  fi
+  local asset source_path
+  for asset in "${assets[@]}"; do
+    source_path=$asset
+    if [[ "$asset" == "$pdf" ]]; then
+      source_path="$directory/main.pdf"
+    fi
+    if ! asset_matches "$source_path" "${asset##*/}"; then
+      printf 'Edition %s is missing the verified asset %s.\n' "$tag" "${asset##*/}" >&2
+      return 1
+    fi
+  done
+}
 
 pdf="$directory/assemblyp1-white-paper.pdf"
 source="$directory/assemblyp1-arxiv-source.zip"
 record="$directory/assemblyp1-white-paper.json"
+assets=("$pdf" "$source" "$record")
+bash "$script_dir/verify-whitepaper-build.sh" "$directory" "$tag"
+bash "$script_dir/verify-whitepaper-tag.sh" "$tag"
+release=$(find_release)
+if jq -e '.draft == false' <<<"$release" >/dev/null; then
+  if ! jq -e '.prerelease == false' <<<"$release" >/dev/null; then
+    printf 'Edition %s is already published as a prerelease.\n' "$tag" >&2
+    exit 1
+  fi
+  verify_assets
+  printf 'Edition %s is already published with the verified manuscript assets.\n' "$tag"
+  exit 0
+fi
+
 cp "$directory/main.pdf" "$pdf"
 
 if [[ "$release" == '{}' ]]; then
@@ -62,10 +86,9 @@ if ! owned_draft "$release"; then
 fi
 release_id=$(jq -er '.id | numbers' <<<"$release")
 
-assets=("$pdf" "$source" "$record")
 upload=()
 for asset in "${assets[@]}"; do
-  if ! asset_matches "$asset"; then
+  if ! asset_matches "$asset" "${asset##*/}"; then
     upload+=("$asset")
   fi
 done
@@ -74,15 +97,10 @@ if (( ${#upload[@]} )); then
 fi
 
 release=$(gh api "$releases/$release_id")
-if ! owned_draft "$release" || ! jq -e '.assets | length == 3' <<<"$release" >/dev/null; then
-  printf 'Draft %s must contain exactly the three manuscript assets.\n' "$tag" >&2
+if ! owned_draft "$release"; then
+  printf 'Release %s is no longer the expected workflow draft.\n' "$tag" >&2
   exit 1
 fi
-for asset in "${assets[@]}"; do
-  if ! asset_matches "$asset"; then
-    printf 'Draft %s is missing the verified asset %s.\n' "$tag" "${asset##*/}" >&2
-    exit 1
-  fi
-done
+verify_assets
 bash "$script_dir/verify-whitepaper-tag.sh" "$tag"
 gh api --method PATCH "$releases/$release_id" -F draft=false --jq .html_url
