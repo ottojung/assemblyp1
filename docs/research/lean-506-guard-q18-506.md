@@ -2,7 +2,8 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM8.lean`, partial stage refinement of the
-`(BND)` table build** (no independent review; E43 remains OPEN).
+`(BND)` table build** (independently reviewed in
+[lean-506-guard-q18-review-506.md](lean-506-guard-q18-review-506.md); E43 remains OPEN).
 Session 50, 2026-12-17, branch `research/506-s50-leanq18-20261217`, based on
 `origin/research/506-s50-leanq17-20261217` (tip `2b86b5da`). Exactly
 `epsilon = 1/20`; no other noise rate is considered. No milestone
@@ -43,9 +44,10 @@ actual input.
 | (3) short-circuit assembly of `psiOK` | **NOT DONE**. |
 | E43 | **stays OPEN** (Section 2). |
 
-New registered endpoints (each reports only
-`[propext, Classical.choice, Quot.sound]`): `xiInd_runs`, `xiAcc_runs`,
-`xiBody_runs`, `xiLoop_runs`, `XiInv.acc_eq_bX`, `corr_L`.  Supporting
+New registered endpoints: `xiInd_runs`, `xiAcc_runs`, `xiBody_runs`,
+`xiLoop_runs` and `XiInv.acc_eq_bX` report only
+`[propext, Classical.choice, Quot.sound]`; `corr_L` reports only
+`[propext]` (a subset of the three).  Supporting
 module-checked (not separately registered) endpoints include the
 registers, `xiLSum` with `xiLSum_ofFn`, `xiLSum_take_succ` and
 `xiLSum_natAbs_le`, the `3481` per-read bound `xiInt_natAbs_le`, the
@@ -112,16 +114,23 @@ STATUS: <<E43 stays OPEN: this packet refines the xiSum half of the (BND) table 
 
 [verify_506_guard_q18.py](verify_506_guard_q18.py) parses the module and
 checks with exact integer arithmetic: the register table (every register
-index below 32 and pairwise distinct), the instruction-list lengths
-(`xiInd` 7, `xiAcc` 9, `xiTail` 2), the block costs `2k+1` (15, 19, 5),
-the body cost `41 = 1 + 15 + (1 + 19 + 5)`, the loop cost
+index below 32 and pairwise distinct), the instruction lists (`xiInd` 7,
+`xiAcc` 9, `xiTail` 2) including their exact opcode and operand
+sequences against the intended program of the note and the code tree
+`xiCoord = seq (block xiInd) (seq (block xiAcc) (block xiTail))` with
+`xiLoop = loop rI xiCoord`, the block costs `2k+1` (15, 19, 5) and the
+`Runs` statements carrying exactly those costs, the body cost
+`41 = 1 + 15 + (1 + 19 + 5)`, the loop cost `K = 42 i + 1` with
 `42 i + 1 <= 42 n + 1 <= 42 nL + 1` under `L >= 1`, the correction
 identity `(c=0 ? L : 0) - (c=1 ? 59L : 0) + pm (3481L) = L xiInt`
 exhaustively for all indicator pairs and `L <= 8`, the boundary-sum
-recurrence `xiLSum (take (k+1)) = xiLSum (take k) + xiInt` for small read
-lists, the per-read bound `|xiInt| <= 3481`, and that the module contains
-no `sorry`, `admit` or `axiom`. It checks no proof term; those are
-checked by `lake build`.
+definition `xiLSum` as the list sum of `xiInt` and the recurrence
+`xiLSum_take_succ` as stated in the module, the per-read bound
+`59 * 59 = 3481` (exhaustive over all boundary letter pairs and
+attained), the invariant's accumulator form with the bound
+`6962 = 2 * 3481`, and that the module contains no `sorry`, `admit` or
+`axiom`. It checks no proof term; those are checked by `lake build`.
+Mutation-tested against 14 module mutations (all caught).
 
 ## Ledger
 
@@ -139,8 +148,9 @@ checked by `lake build`.
   (`lake build --wfail` clean for the module and for `AssemblyP1`;
   registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  arithmetic check of the program text and costs in the verifier.  No
-  independent review.
+  arithmetic check of the program text and costs in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q18-review-506.md](lean-506-guard-q18-review-506.md).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial
   and does not use the noise rate); `n >= 1`, `L >= 2`, `u >= 3`; word
   width `width n L`; the flat read region `ReadsFlat st rb r` with
@@ -178,5 +188,6 @@ checked by `lake build`.
   `(S)` branch and the short-circuit assembly of all stages with an
   `O(nL)` total cost and output bit `psiOK`.
 - **Branch and commit.** `research/506-s50-leanq18-20261217`, based on
-  `origin/research/506-s50-leanq17-20261217` (`2b86b5da`).  Lean commits:
+  `origin/research/506-s50-leanq17-20261217` (`2b86b5da`) and merged with
+  `origin/optimal-noisy` (`c6578c1d`).  Lean commits:
   the module checkpoint (list sums, invariant); the xi accumulation loop.
