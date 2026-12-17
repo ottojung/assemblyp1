@@ -777,6 +777,10 @@ if NOTE.exists():
               "[F] note displays the exact minimum margin of %s" % name)
         check("%.6f" % float(EXACT[name]["max_margin"]) in _t,
               "[F] note displays the exact maximum margin of %s" % name)
+        check("%.15f" % float(EXACT[name]["P0"]) in _t,
+              "[F] note displays the exact P_0 of %s" % name)
+        check("%d digits" % len(str(EXACT[name]["N"])) in _t,
+              "[F] note states the exact digit count of N for %s" % name)
 if MAP.exists():
     _m = MAP.read_text()
     check("x10-o5-wit-506.md" in _m, "[F] gap map cites the wit note")
