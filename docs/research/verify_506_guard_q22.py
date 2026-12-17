@@ -15,6 +15,11 @@ The script does not restate the Lean programs by substring search.  It
     ``bsmallCode = .seq (block bsmallPrep) clogLoop``;
   * the full declarations (binders and type) of every registered endpoint,
     compared verbatim after whitespace normalisation -- not by substring;
+  * the exact target of every local register alias, the full declarations
+    (statement and body) of the stage definitions ``linD``/``linT``/
+    ``linDen``/``linPass``, and the three length lemmas;
+  * the exact list of ``#print axioms AssemblyP1.Noisy5BLGuardRAM12.*``
+    registrations in ``AssemblyP1.lean``;
   * every ``Runs`` cost stated in the module, recomputed from the parsed
     programs (``block k = 2k+1``, ``seq = 1 + a + b``,
     ``clogLoop = 10 * clog 2 x + 1``): ``bsmallCode`` costs
@@ -43,6 +48,7 @@ ROOT = HERE.parent.parent
 RAM12 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM12.lean"
 RAM7 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM7.lean"
 RAM4 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM4.lean"
+AP1 = ROOT / "AssemblyP1.lean"
 
 CHECKS = 0
 
@@ -267,6 +273,18 @@ def theorem_signature(src: str, name: str) -> str:
     return norm(rest[:end.start()])
 
 
+def def_text(src: str, name: str) -> str:
+    """The full declaration of a `def`, up to the next blank line."""
+    m = re.search(r"^def\s+" + re.escape(name) + r"\b", src, re.M)
+    if not m:
+        raise Fail(f"definition {name} not found")
+    rest = src[m.start():]
+    end = rest.find("\n\n")
+    if end < 0:
+        end = len(rest)
+    return norm(rest[:end])
+
+
 EXPECTED = {
     "smallOK_eq_linPass":
         "{L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ) (g : DNARead L) "
@@ -318,6 +336,16 @@ EXPECTED = {
         "{w : ℕ} (s : State w) {L n B2 : ℕ} (hL : regVal s tL = L) "
         "(hN : regVal s tN = n) (hB2 : regVal s tB2 = B2) (h1 : L * n < 2 ^ w) "
         "(h2 : L * n * B2 < 2 ^ w) : regVal (execBlock linDenPrep s) tDen = L * n * B2",
+    "tauNum_fits":
+        "{L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) "
+        "(_hn : 0 < n) (_h17 : L ≤ 17) (g : DNARead L) (w : Kmer L) : "
+        "countSmall (by omega : 0 < L) g w + 1 < 2 ^ width n L ∧ "
+        "u + Bsmall (by omega : 0 < L) g w < 2 ^ width n L ∧ "
+        "(countSmall (by omega : 0 < L) g w + 1) * "
+        "(u + Bsmall (by omega : 0 < L) g w) < 2 ^ width n L ∧ "
+        "100000 < 2 ^ width n L ∧ "
+        "(countSmall (by omega : 0 < L) g w + 1) * "
+        "(u + Bsmall (by omega : 0 < L) g w) * 100000 < 2 ^ width n L",
     "tauNumStage_runs":
         "{L n u : ℕ} (s : State (width n L)) (hgate : gate L u n = true) "
         "(hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n) (h17 : L ≤ 17) (g : DNARead L) "
@@ -327,6 +355,62 @@ EXPECTED = {
         "Runs (block tauNumPrep) s t 11 ∧ "
         "regVal t tT = (tauLinSq hn (by omega) u g w).num",
 }
+
+# The stage definitions themselves, pinned in full (declaration and body).
+EXPECTED_DEFS = {
+    "linD":
+        "def linD {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (g : DNARead L) "
+        "(w : Kmer L) (r : Fin n → DNARead L) : ℕ := "
+        "(diffSmall hn hL hL2 g w r).num.natAbs",
+    "linT":
+        "def linT {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (u : ℕ) (g : DNARead L) "
+        "(w : Kmer L) : ℕ := (tauLinSq hn hL u g w).num.natAbs",
+    "linDen":
+        "def linDen {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (g : DNARead L) "
+        "(w : Kmer L) (r : Fin n → DNARead L) : ℕ := (diffSmall hn hL hL2 g w r).den",
+    "linPass":
+        "def linPass {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ) "
+        "(g : DNARead L) (w : Kmer L) (r : Fin n → DNARead L) : Bool := "
+        "decide (linD hn hL hL2 g w r ^ 2 * (L * n) ≤ "
+        "linT hn hL u g w * linDen hn hL hL2 g w r ^ 2)",
+}
+
+# The length lemmas the cost arithmetic rewrites with.
+EXPECTED_LENGTHS = {
+    "bsmallPrep_length": "bsmallPrep.length = 8",
+    "tauNumPrep_length": "tauNumPrep.length = 5",
+    "linDenPrep_length": "linDenPrep.length = 2",
+}
+
+# Local register aliases: each must resolve to the same index as its target.
+EXPECTED_ALIASES = {
+    "bL": "AssemblyP1.Noisy5BLGuardRAM4.rL",
+    "bOne": "AssemblyP1.Noisy5BLGuardRAM4.rOne",
+    "bTwo": "AssemblyP1.Noisy5BLGuardRAM4.rTwo",
+    "bX": "AssemblyP1.Noisy5BLGuardRAM4.rX",
+    "bC": "AssemblyP1.Noisy5BLGuardRAM4.rC",
+    "bCond": "AssemblyP1.Noisy5BLGuardRAM4.rCond",
+    "bT": "AssemblyP1.Noisy5BLGuardRAM4.rT",
+    "bCnt": "23",
+    "tCnt": "bCnt",
+    "tOne": "bOne",
+    "tU": "AssemblyP1.Noisy5BLGuardRAM4.rU",
+    "tB": "bC",
+    "tT": "AssemblyP1.Noisy5BLGuardRAM7.rT",
+    "tDen": "AssemblyP1.Noisy5BLGuardRAM7.rDen",
+    "tL": "bL",
+    "tN": "AssemblyP1.Noisy5BLGuardRAM7.rN",
+    "tB2": "26",
+    "tTmp": "24",
+    "tTmp2": "25",
+}
+
+# The registered endpoints in AssemblyP1.lean, in file order.
+ENDPOINTS = [
+    "smallOK_eq_linPass", "linPass_bit", "linCmp_runs", "div_bsmall_le",
+    "Bsmall_eq_clog", "bsmallPrep_spec", "bsmallCode_runs", "bsmallCode_cost_le",
+    "tauNumPrep_spec", "linDenPrep_spec", "tauNum_fits", "tauNumStage_runs",
+]
 
 PROGRAMS = {
     "bsmallPrep": [
@@ -369,7 +453,7 @@ FORBIDDEN = ["sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
              "extern", "implemented_by", "opaque"]
 
 
-def verify_text(src12: str, src4: str, src7: str):
+def verify_text(src12: str, src4: str, src7: str, srcap1: str):
     regs4 = parse_registers(src4)
     regs7 = parse_registers(src7)
     aliases = parse_aliases(src12)
@@ -417,6 +501,31 @@ def verify_text(src12: str, src4: str, src7: str):
         got = theorem_signature(src12, name)
         check(got == norm(expected), f"statement of {name} changed:\n  got {got}")
 
+    # the length lemmas the cost arithmetic rewrites with
+    for name, expected in EXPECTED_LENGTHS.items():
+        got = theorem_signature(src12, name).removeprefix(":").strip()
+        check(got == expected, f"statement of {name} changed:\n  got {got}")
+
+    # the stage definitions, declaration and body
+    for name, expected in EXPECTED_DEFS.items():
+        got = def_text(src12, name)
+        check(got == norm(expected), f"definition of {name} changed:\n  got {got}")
+
+    # alias targets, resolved through the same register tables
+    check(set(aliases) == set(EXPECTED_ALIASES),
+          f"alias set changed: {sorted(set(aliases) ^ set(EXPECTED_ALIASES))}")
+    for name, target in EXPECTED_ALIASES.items():
+        check(resolve(aliases, regs4, regs7, name) ==
+              resolve(aliases, regs4, regs7, target),
+              f"alias {name} no longer resolves to {target}")
+
+    # the registered endpoints in AssemblyP1.lean, exactly and in order
+    registered = re.findall(
+        r"^#print axioms AssemblyP1\.Noisy5BLGuardRAM12\.([A-Za-z0-9_]+)\s*$",
+        srcap1, re.M)
+    check(registered == ENDPOINTS,
+          f"registered endpoints {registered} != {ENDPOINTS}")
+
     # the arithmetic, exhaustively on the (S) branch
     for L in range(2, 18):
         for c in range(1, L + 1):
@@ -436,7 +545,7 @@ def verify_text(src12: str, src4: str, src7: str):
 
 
 def verify():
-    verify_text(read(RAM12), read(RAM4), read(RAM7))
+    verify_text(read(RAM12), read(RAM4), read(RAM7), read(AP1))
 
 
 # ---------------------------------------------------------------------------
@@ -469,14 +578,35 @@ def mutations(src12: str, src4: str, src7: str):
                                      "Runs (block bndCmp) s t 16"), src4, src7)
     yield ("statement-prep-output", m12("regVal (execBlock bsmallPrep s) bX =",
                                         "regVal (execBlock bsmallPrep s) bL ="), src4, src7)
+    yield ("statement-fits-100001",
+           m12("2 ^ width n L ∧\n      100000 < 2 ^ width n L ∧",
+               "2 ^ width n L ∧\n      100001 < 2 ^ width n L ∧"), src4, src7)
+    yield ("statement-fits-h17", m12("(_h17 : L ≤ 17) (g : DNARead L)",
+                                     "(_h17 : L ≤ 16) (g : DNARead L)"), src4, src7)
+    yield ("alias-tT", m12("abbrev tT : Reg := AssemblyP1.Noisy5BLGuardRAM7.rT",
+                           "abbrev tT : Reg := AssemblyP1.Noisy5BLGuardRAM7.rA"), src4, src7)
+    yield ("alias-tCnt", m12("abbrev tCnt : Reg := bCnt", "abbrev tCnt : Reg := 27"),
+           src4, src7)
+    yield ("length-bsmallPrep",
+           m12("theorem bsmallPrep_length : bsmallPrep.length = 8",
+               "theorem bsmallPrep_length : bsmallPrep.length = 9"), src4, src7)
+    yield ("length-tauNumPrep",
+           m12("theorem tauNumPrep_length : tauNumPrep.length = 5",
+               "theorem tauNumPrep_length : tauNumPrep.length = 6"), src4, src7)
+    yield ("length-linDenPrep",
+           m12("theorem linDenPrep_length : linDenPrep.length = 2",
+               "theorem linDenPrep_length : linDenPrep.length = 3"), src4, src7)
+    yield ("def-linPass-le", m12("decide (linD hn hL hL2 g w r ^ 2 * (L * n) ≤",
+                                 "decide (linD hn hL hL2 g w r ^ 2 * (L * n) <"), src4, src7)
 
 
 def main() -> int:
     src12 = read(RAM12)
     src4 = read(RAM4)
     src7 = read(RAM7)
+    srcap1 = read(AP1)
     try:
-        verify_text(src12, src4, src7)
+        verify_text(src12, src4, src7, srcap1)
     except Fail as e:
         print("FAIL:", e)
         return 1
@@ -488,11 +618,22 @@ def main() -> int:
             print(f"FAIL: mutation {name} did not apply")
             return 1
         try:
-            verify_text(m12, m4, m7)
+            verify_text(m12, m4, m7, srcap1)
         except Fail:
             rejected += 1
             continue
         print(f"FAIL: mutation {name} was accepted")
+        return 1
+    # a dropped registration must be rejected as well
+    dropline = "#print axioms AssemblyP1.Noisy5BLGuardRAM12.tauNum_fits\n"
+    check(dropline in srcap1, "registration line to mutate is missing")
+    nmut += 1
+    try:
+        verify_text(src12, src4, src7, srcap1.replace(dropline, "", 1))
+    except Fail:
+        rejected += 1
+    else:
+        print("FAIL: mutation drop-registration was accepted")
         return 1
     check(rejected == nmut, "not every mutation was rejected")
     print(f"OK: {CHECKS} checks passed ({rejected} mutations rejected)")
