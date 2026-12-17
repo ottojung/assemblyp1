@@ -340,7 +340,7 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q20-review-506.md](lean-506-guard-q20-review-506.md) §Verdict
+AUDIT: [lean-506-guard-q21-review-506.md](lean-506-guard-q21-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (verifier and documentation only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
 NOTE: [lean-506-guard-q21-506.md](lean-506-guard-q21-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet refines two of the three conjuncts of the (S) branch operationally - the gate gateSmall L u n as a fixed program with the bounded division chain q = n/10^6, d = q/L, q14's ceil-halving count of Nat.clog 2 L and the truncated comparison u + clog + 1 <= d, in 10 * clog 2 L + 53 steps (at most 103 for L <= 17), and the letter-mean test UMsmall by running q12's (UM) machine at exponent u-3, in 519 steps - with output bits equal to the corresponding (S) conjuncts; but smallLinOK over suppSmall is not refined operationally, so the (S) branch is not assembled, and the short-circuit assembly of psiOK is not done, so the whole-guard O(nL) runtime is not proved.>>

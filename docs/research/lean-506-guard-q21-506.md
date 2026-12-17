@@ -2,8 +2,11 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM11.lean`, the `gateSmall` and `UMsmall`
-conjuncts of the `(S)` branch refined operationally**.  No independent
-review of this packet exists yet.  Session 50, 2026-12-17, branch
+conjuncts of the `(S)` branch refined operationally**, independently
+reviewed in
+[lean-506-guard-q21-review-506.md](lean-506-guard-q21-review-506.md)
+(PASS with repairs R1-R2: verifier and documentation only; no Lean
+statement changed).  Session 50, 2026-12-17, branch
 `research/506-s50-leanq21-20261217`, based on
 `origin/research/506-s50-leanq20-20261217` (tip `790017ce`) with
 `origin/optimal-noisy` merged in.  Exactly `epsilon = 1/20`; no other noise
@@ -152,21 +155,38 @@ checks with exact integer arithmetic:
 * the register scope of `Noisy5BLGuardRAM4` and the local aliases
   (`Reg = Fin 32`, pairwise distinct);
 * the exact opcode and operand sequence of `gateSmallSetup` and
-  `gateSmallPrep`, and the exact code tree `gateSmallCode` (a small parser,
-  not a substring search);
-* the `Runs` costs stated in the module against the parsed programs
-  (`21`, `10 * clog 2 L + 1`, `15`, `13`, `10 * clog 2 L + 53`, `53`,
-  `465`, `519`), as exact polynomials in `clog 2 L`;
-* the exact constant: `519 = 1 + 53 + 465` and `Nat.clog 2 L <= 5` for
-  every `2 <= L <= 17`, hence `10 * clog 2 L + 53 <= 103`;
-* the arithmetic identities `10^6 L k <= n ↔ k <= n/10^6/L` and
-  `finish_small_value` exhaustively on small ranges;
-* no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`,
-  `extern`, `implemented_by` or `opaque` occurs in the module;
-* a mutation suite (altered opcode, altered operand, altered cost,
-  altered loop constant, altered bound) is rejected.
+  `gateSmallPrep` (parsed instruction tuples compared with the canonical
+  sequence, so a reordering is rejected too), and the exact code tree
+  `gateSmallCode` (a small parser, not a substring search);
+* the exact statements of the eleven new endpoints (whitespace-normalized
+  signatures from `theorem NAME` to `:= by`), so a changed conclusion,
+  output bit, cost equation or hypothesis is rejected;
+* the semantic invariants of the parsed blocks: the immediates are exactly
+  `10^6`, `1`, `0`, `0`; the bounded division chain `rQ = rN / rTenM` and
+  `rD = rQ / rL` is present with the parsed `rTenM = 10^6`; `rX = rL`;
+  `rC = 0`; `rCond = (rOne < rX)`; `rF = rC + 1` then `rF = rD - rF`;
+  `rB1 = (rD < rF)`; `rB2 = rB3 = 0`; `rC = rU`; no instruction writes the
+  inputs `rN` or `rL`;
+* every `Runs` cost stated in the module and in the reused q14/q12
+  stages, as an exact pair `(constant, coefficient of Nat.clog 2 L)`,
+  recomputed from the parsed code tree (`block k = 2k+1`,
+  `seq = 1 + a + b`, `clogLoop = 10 * clog 2 L + 1`);
+* `519 = 1 + 53 + 465` and `Nat.clog 2 L <= 5` for every
+  `2 <= L <= 17`, hence `10 * clog 2 L + 53 <= 103`; the stated bound is
+  exactly `103` and is attained at `L = 17` (a weaker bound is rejected);
+* the arithmetic identities behind the two output bits, exhaustively:
+  `10^6 L k <= n <-> k <= n / 10^6 / L` and `finish_small_value`;
+* no `sorry`/`admit`/`axiom`/`native_decide`/`unsafe`/`partial`/
+  `extern`/`implemented_by`/`opaque` in the module;
+* a mutation suite of 21 mutations (immediate, opcode, destination,
+  operand, loop, cost, bound, input write, prep swap, eleven
+  statement-level mutations and a program reordering) is rejected; the
+  repaired verifier reports `OK: 181179 checks passed (21 mutations
+  rejected)`.
 
-It checks no proof term; those are checked by `lake build`.
+It checks no proof term; those are checked by `lake build`.  The check
+count is cumulative over the mutation replays, as in the earlier packet
+verifiers.
 
 ## Ledger
 
@@ -182,8 +202,10 @@ It checks no proof term; those are checked by `lake build`.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   the module and for `AssemblyP1`; registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  arithmetic check of the parsed programs and costs in the verifier.  Not
-  yet independently reviewed.
+  arithmetic check of the parsed programs, statements and costs in the
+  verifier.  Independently reviewed in
+  [lean-506-guard-q21-review-506.md](lean-506-guard-q21-review-506.md)
+  (PASS with repairs R1-R3, no Lean statement changed).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stages are combinatorial
   and do not use the noise rate); `n >= 1`, `2 <= L`; word width `w`;
   for `umSmallStage_runs`, `u >= 6` and `VumFits n L u r g`; the letter
