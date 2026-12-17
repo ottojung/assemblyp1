@@ -380,6 +380,9 @@ structure WinInv {w : ℕ} (st : State w) (L n : ℕ) (hL : 2 ≤ L) (g : DNARea
   hJ : regVal st rJ = (L - 1) - k
   hM : regVal st rM = pairsMatch ((winPairs wv (rr i) hL x).take k)
   hF : regVal st rFp = pairsPow ((winPairs wv (rr i) hL x).take k)
+  hLr : regVal st rL = L
+  hOne : regVal st rOne = 1
+  hTwo : regVal st rTwo = 2
 
 /-- One comparison of a window: load the candidate and read letters, update
 the match count and the power, advance the cyclic genome index and the read
@@ -641,7 +644,7 @@ theorem winBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DN
     by_cases hc : ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val <;> simp [hc]
   have he : execBlock winBody st = b13 := rfl
   rw [he]
-  refine ⟨hrun, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hrun, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · show k + 1 ≤ L - 1
     omega
   · rw [hP13]; exact inv.hP
@@ -659,6 +662,18 @@ theorem winBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DN
     exact p6M
   · rw [hcarryF, hFfin]
     exact p9Fp
+  · have h : regVal b13 rL = regVal b0 rL := by
+      simp (config := { decide := true }) [b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2,
+        b1, b0, Instr.exec, at_put_other]
+    rw [h]; exact ctx.hLr
+  · have h : regVal b13 rOne = regVal b0 rOne := by
+      simp (config := { decide := true }) [b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2,
+        b1, b0, Instr.exec, at_put_other]
+    rw [h]; exact ctx.hOne
+  · have h : regVal b13 rTwo = regVal b0 rTwo := by
+      simp (config := { decide := true }) [b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2,
+        b1, b0, Instr.exec, at_put_other]
+    rw [h]; exact ctx.hTwo
 
 /-- The window loop. -/
 def winLoop : Code := .loop rJ (block winBody)
@@ -859,5 +874,123 @@ theorem winSplit_runs {L n : ℕ} (s : State (width n L)) (m f accP accN : ℕ)
   refine ⟨t8, hrun, ?_, ?_⟩
   · rw [v7', mul_comm, hpz]
   · rw [v8, hnz]
+
+/-- The setup preserves every register it does not write. -/
+theorem winSetup_preserves {w : ℕ} (s : State w) (xo : ℕ) (r : Reg)
+    (h : r ∉ [rXo, rM, rFp, rOff, rQ, rJ]) :
+    regVal (execBlock (winSetup xo) s) r = regVal s r := by
+  apply AssemblyP1.Noisy5BLGuardRAM2.regVal_execBlock_of_preserves
+  intro ii hii
+  simp only [winSetup, List.mem_cons, List.mem_nil_iff, or_false] at hii
+  rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr] <;>
+    exact fun hh => h (by simp [hh])
+
+/-- The window stage: setup, loop, parity split. -/
+def winStage (xo : ℕ) : Code := .seq (block (winSetup xo)) (.seq winLoop (block winSplit))
+
+/-- **The window stage.**  For one window `x` of one read the stage runs in
+`28 L + 7` steps and adds the window's positive and negative parts to the two
+accumulators. -/
+theorem winStage_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (x : Fin 2) (xo rb gb p : ℕ) (i : Fin n)
+    (fits : FhFits n L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (hReadW : rb + n * L + L ≤ 2 ^ width n L)
+    (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (hxo : xo = x.val) (ctx : WinIn st L n g rr rb gb)
+    (hPtr : regVal st rPtr = rb + i.val * L) (hP : regVal st rP = p)
+    (accP accN : ℕ) (hAccP : regVal st rAccP = accP) (hAccN : regVal st rAccN = accN)
+    (hPW : accP + 59 ^ (L - 1) < 2 ^ width n L)
+    (hNW : accN + 59 ^ (L - 1) < 2 ^ width n L) :
+    ∃ t, Runs (winStage xo) st t (28 * L + 7) ∧
+      regVal t rAccP = accP + zPos L (pairsMatch (winPairs wv (rr i) hL x)) ∧
+      regVal t rAccN = accN + zNeg L (pairsMatch (winPairs wv (rr i) hL x)) := by
+  have hxoW : xo < 2 ^ width n L := by
+    rw [hxo]
+    have := x.isLt
+    have h4 := fits.h4
+    omega
+  obtain ⟨hXo, hM, hFp, hOff, hQ, hJ⟩ :=
+    winSetup_spec st xo hp ctx.hLr ctx.hOne hP hxoW fits.hw1
+  have hms : (winSetup xo).all AssemblyP1.Noisy5BLGuardRAM2.memSafe = true := by
+    simp [winSetup, AssemblyP1.Noisy5BLGuardRAM2.memSafe]
+  have hmem : (execBlock (winSetup xo) st).mem = st.mem :=
+    AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq (block_runs (winSetup xo) st)
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block hms)
+  have hPtr' : regVal (execBlock (winSetup xo) st) rPtr = rb + i.val * L := by
+    rw [winSetup_preserves st xo rPtr (by decide)]; exact hPtr
+  have hP' : regVal (execBlock (winSetup xo) st) rP = p := by
+    rw [winSetup_preserves st xo rP (by decide)]; exact hP
+  have hLr' : regVal (execBlock (winSetup xo) st) rL = L := by
+    rw [winSetup_preserves st xo rL (by decide)]; exact ctx.hLr
+  have hOne' : regVal (execBlock (winSetup xo) st) rOne = 1 := by
+    rw [winSetup_preserves st xo rOne (by decide)]; exact ctx.hOne
+  have hTwo' : regVal (execBlock (winSetup xo) st) rTwo = 2 := by
+    rw [winSetup_preserves st xo rTwo (by decide)]; exact ctx.hTwo
+  have hC58' : regVal (execBlock (winSetup xo) st) rC58 = 58 := by
+    rw [winSetup_preserves st xo rC58 (by decide)]; exact ctx.hC58
+  have hGb' : regVal (execBlock (winSetup xo) st) rGb = gb := by
+    rw [winSetup_preserves st xo rGb (by decide)]; exact ctx.hGb
+  have hReads' : ReadsFlat (execBlock (winSetup xo) st) rb rr := by
+    intro ii jj
+    rw [hmem]
+    exact ctx.hReads ii jj
+  have hGenome' : GenomeFlat (execBlock (winSetup xo) st) gb g := by
+    intro jj
+    rw [hmem]
+    exact ctx.hGenome jj
+  have hAccP' : regVal (execBlock (winSetup xo) st) rAccP = accP := by
+    rw [winSetup_preserves st xo rAccP (by decide)]; exact hAccP
+  have hAccN' : regVal (execBlock (winSetup xo) st) rAccN = accN := by
+    rw [winSetup_preserves st xo rAccN (by decide)]; exact hAccN
+  have ctx' : WinIn (execBlock (winSetup xo) st) L n g rr rb gb :=
+    ⟨hLr', hOne', hTwo', hC58', hGb', hReads', hGenome'⟩
+  have inv0 : WinInv (execBlock (winSetup xo) st) L n hL g rr wv x rb p 0 i :=
+    ⟨by omega, hP', by rw [hXo, hxo], hPtr',
+     by rw [hOff, hxo, Nat.add_zero],
+     by rw [hQ, Nat.add_zero, Nat.mod_eq_of_lt hp],
+     by rw [hJ, Nat.sub_zero],
+     by rw [hM]; rfl,
+     by rw [hFp]; rfl,
+     hLr', hOne', hTwo'⟩
+  obtain ⟨t1, K1, hrun1, hK1, inv1⟩ :=
+    winLoop_runs (execBlock (winSetup xo) st) hL g rr wv x rb gb p i fits hGenW hReadW hp hwv
+      ctx' 0 (by omega) inv0
+  have hm : pairsMatch (winPairs wv (rr i) hL x) ≤ L - 1 := by
+    have := pairsMatch_le_length (winPairs wv (rr i) hL x)
+    rwa [winPairs_length] at this
+  have hM1 : regVal t1 rM = pairsMatch (winPairs wv (rr i) hL x) := by
+    rw [inv1.hM, ← winPairs_length wv (rr i) hL x, List.take_length]
+  have hF1 : regVal t1 rFp = pairsPow (winPairs wv (rr i) hL x) := by
+    rw [inv1.hF, ← winPairs_length wv (rr i) hL x, List.take_length]
+  have hpresP : AssemblyP1.CleanRAMRegisterFrame.preserves rAccP winLoop :=
+    AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rAccP) (is := winBody) (by decide)
+  have hpresN : AssemblyP1.CleanRAMRegisterFrame.preserves rAccN winLoop :=
+    AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rAccN) (is := winBody) (by decide)
+  have hAccP1 : regVal t1 rAccP = accP :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1 hpresP)).trans hAccP'
+  have hAccN1 : regVal t1 rAccN = accN :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1 hpresN)).trans hAccN' 
+  obtain ⟨t2, hrun2, hAccP2, hAccN2⟩ :=
+    winSplit_runs t1 (pairsMatch (winPairs wv (rr i) hL x)) (pairsPow (winPairs wv (rr i) hL x))
+      accP accN inv1.hLr inv1.hOne inv1.hTwo hM1 hF1 (pairsPow_eq_pow_match _) hm
+      hAccP1 hAccN1
+      (by
+        have := hPW
+        omega)
+      (by
+        have := hNW
+        omega)
+      fits.h59
+  refine ⟨t2, ?_, hAccP2, hAccN2⟩
+  have hRun : Runs (winStage xo) st t2 (28 * L + 7) := by
+    have h := Runs.seq (block_runs (winSetup xo) st) (Runs.seq hrun1 hrun2)
+    have h15 : 2 * (winSetup xo).length + 1 = 15 := by rw [winSetup_length]
+    rw [h15] at h
+    have hC : 1 + 15 + (1 + K1 + 17) = 28 * L + 7 := by
+      rw [hK1]
+      omega
+    rwa [hC] at h
+  exact hRun
 
 end AssemblyP1.Noisy5BLGuardRAM13
