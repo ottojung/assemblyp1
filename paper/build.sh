@@ -20,9 +20,10 @@ if [ -n "$publication" ] || [ -n "${ASSEMBLYP1_PAPER_TAG:-}" ]; then
   publication_dir=$(mktemp -d "$here/.publication-build.XXXXXX")
   trap 'rm -rf -- "$publication_dir"' EXIT
   trap 'exit 1' HUP INT TERM
-  python3 package-arxiv.py --stage "$publication_dir"
-  # Match the published build record, even when a local shell sets another epoch.
-  SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+  # Use one revision for both the source ZIP and the PDF timestamp.
+  revision=$(git rev-parse HEAD)
+  python3 package-arxiv.py --stage "$publication_dir" --revision "$revision"
+  SOURCE_DATE_EPOCH=$(git show -s --format=%ct "$revision")
   export SOURCE_DATE_EPOCH
 else
   python3 generate-proof-links.py
