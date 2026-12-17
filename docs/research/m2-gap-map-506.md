@@ -3520,6 +3520,24 @@ and `R > 3/8` all reproduce; `RES''` is nonempty and R-A2 is resolved; the
 multiplicity bound) and R-W2 (the partial-sum bound `152*p^2` and the
 `152^2`-term reduction display). The universal O5 statement stays **OPEN**.
 
+**Progress, not a closure (2026-12-17, O5 res4 packet; unaudited).**
+[x10-o5-res4-506.md](x10-o5-res4-506.md) (exact verifier
+`verify_506_x10_o5_res4.py`) attacks `RES'''` after the res3 reduction
+(repaired forms R-R3-1--R-R3-3). Proved: the margin decomposition in the
+origin convention; the exact swap symmetry `P_d(a,g) = P_{-d}(g,a)` of the
+four-run family `A^a C G^g T^t` (so `P`, `P_0` and `P_0/P` are exactly
+invariant under `(a,g) -> (g,a)`, and `P_0/P` is exactly symmetric about
+`a = 82.5` on the line `a + g = 165`), the matching exact `S_sum` swap
+invariance, and the `G'_r` bound `Psi >= Psi_0 + 2 min(A_m, B_m)` on words
+whose non-`c*` letters have multiplicity at least `m`, which certifies
+`RED_exact` on a `P_0`-poor instance. The flatness along the line is shown to
+be non-exact by exact values. An exact search of `RES'''` over six explicit
+words (2400 origin masses by 104-prime CRT, prime set disjoint from all
+earlier O5 verifiers) finds no member: three words lie in
+`RES'' cap RED_exact`, three are below the gate. No `P_0`-poor word with
+`P > 1/3` is known, so the `P_0`-poor part of `RES''` has no member and
+`RES'''` emptiness stays **OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
