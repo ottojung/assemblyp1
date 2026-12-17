@@ -261,3 +261,44 @@ that width to the first differing lag when necessary. There are
 largest qualifying width. Equality at that width implies equality
 at each smaller width by prefix marginalization. These are finite
 checks, not a proof for the family.
+
+
+## 7. Applying the lemma to the feasible-span verifier
+
+The exact reduction also handles the cyclic representatives in
+[VERIFY_ext*](x10-o3-arc-506.md). This requires tracking where the
+extension was measured on a truth of length `h`, which may differ
+from the candidate length `m`.
+
+Write `a=m-L` and suppose `a+span(P)<L`, as in that verifier.
+For extensions at candidate offsets `x<L`, the single-placement
+statistic measures the extension at offset `x` from a true marker.
+For `x>=L`, the rotated representative instead measures the
+letter at offset `x-m` from a true marker. The latter offset is
+not interchangeable with `x` on a truth of length `h).
+Together these measured offsets are exactly the interval
+`[-a,L)` of length `m`. Move the arc start from the marker to
+`-a` relative to it. The new marker has offsets
+`a+d_i`, all in `[0,L)`, and the candidate arc is now
+`g[L:m] g[:L]` in the original marker-anchored coordinates.
+The exact proof above uses only that the marker offsets lie in
+`[0,L)`; it does not require a label at offset zero.
+The tested extension identities are exactly WORDS-ARC for the
+shifted marker, and rotating the candidate leaves its own
+lag frequencies unchanged.
+
+For a truth of length `h<=Bcap`, the marker error bound strictly
+below `1/(m Bcap)` implies the exact identity: multiply
+`|count_S(P)/h-1/m|` by `mh` to bound the integer
+`|m count_S(P)-h|` by a number below one. Hence `h=cm`.
+Each extension or labelled lag frequency difference, multiplied
+by `h`, is then an integer. A true error strictly below
+`1/Bcap` makes it zero. Thus, on the simultaneous accuracy event,
+the proposed pair tests at all lags below `L`, together with the
+existing marker and feasible-span extension tests, imply exact
+rotation equality without the anchored-unbordered check.
+
+This is a deterministic soundness implication on an accuracy event.
+The branch still needs an end-to-end audit of concentration, sample
+competitiveness, runtime and coverage of truths outside the
+feasible-span marker class.
