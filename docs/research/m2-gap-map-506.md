@@ -3406,6 +3406,30 @@ observation, not an `A/G`-run swap), R-A6 (the dominance door needs
 the read model, `F_J` and the union arithmetic but do not pin the exact
 displayed values. No leaf is upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-17, O5 res3 packet; unaudited).**
+[x10-o5-res3-506.md](x10-o5-res3-506.md) (exact verifier
+`verify_506_x10_o5_res3.py`) replaces the refuted certificate dichotomy by
+a true-margin statement on `RES''`. Proved: the exact margin decomposition
+`M_r = P - 2 B_r - 1/10 = 2 G_r - P - 1/10 = 2 P_0 - P - 1/10 + 2 G'_r`, where
+`G_r = sum_{q in Pos(S[p+r])} P_{p+r-q}` is the located mass over the shifts
+at which the candidate at counter `r` agrees with the truth, and the
+aggregate identity `sum_r G_r = sum_d agree(d) P_d`. Hence the class
+`RED_pos = {2 P_0 > P + 1/10}` lies in `RED_exact` (every true margin is
+`>= 2 P_0 - P - 1/10 > 0`, and the (I-VOTE) union condition holds at an
+explicit `u` whenever `2L (2P_0-P-1/10)^2 > ln 2`), so
+`RES''' = RES'' \ RED_exact` satisfies `RES''' subseteq {S in RES' :
+P > 1/3, 2 P_0 <= P + 1/10}` (up to the `2L Psi^2 <= ln 2` boundary) and a
+fortiori `P_0 <= 0.55`. The four witnesses are in `RED_pos \ RED` with
+`2 P_0 - P - 1/10 = +0.145793/+0.145643/+0.117662/+0.070119` exact. A new
+exact anchor `Y7095 = A^70 C G^95 T^234 in RES'' cap RED_pos`
+(`P = 0.343283019986378`, `P_0 = 0.251557332901542`, min margin
+`+0.136998`) is computed by 105-prime CRT. No `RES'''` member exists on the
+scanned ranges (grid `A^a C G^g T^t`, the periodic-defect family and random
+run-structured words; float, evidence only): every `P > 1/3` word has margin
+`>= 0.0690`, and the margin crosses zero only at `P ~ 0.27`. The true-margin
+dichotomy (`RES''' = empty`) is neither proved nor refuted; the universal
+O5 statement stays **OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
