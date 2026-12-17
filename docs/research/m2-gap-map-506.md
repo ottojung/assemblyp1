@@ -1710,6 +1710,27 @@ needed. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (step (a) refuted: exact V_low {742741, 873813, 873814, 1398101, 1398102, 1398106} at m = 25, L = 21, d = 4, u = 101; non-rotation 873814 confirmed; failing lags 18, 19, 20 with D = 1, -2, 3); item 2 **PASS** (sharp range V_low = {P, rot_{+d}, rot_{-d}} for every G >= L instance with m <= 24 and every u; m = 25 is the first failure); item 3 **PASS** (step (b) refuted: rot_{+-2}(P) lag-valid and spectrum-proportional, outside the end-swap orbit, at m = 31, L = 26, d = 4, u = 0101; further witnesses at m = 33, 35, 41); item 4 **PASS** (Lemma ZERO-LAG proved; consequence correctly scoped to r = 0, G >= L, d | m); item 5 **PASS** (Lemma HIGH-ID proved and tested exactly on instances); item 6 **PASS** (refutations refute only the reduction route; C2-ROT and O3 stay OPEN; no leaf upgraded; no earlier merged theorem contradicted); item 7 **PASS** (failed approaches correctly stated; imports used only at audited scopes); item 8 **PASS** (34849 exact checks, non-vacuous, testing the stated claims). Overall: PASS; no repairs needed.>>
 
+**Progress, rotation families and a full-lag non-rotation (2026-12-17,
+O3-rotcls packet).** The note [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) §0
+(branch `research/506-s50-o3rotcls-20261217`; exact verifier
+[verify_506_x10_o3_rotcls.py](verify_506_x10_o3_rotcls.py), 30729 checks,
+unaudited) goes beyond the two refuted steps. Proved: Lemma ROT-GEN (a
+rotation `z = rot_k(P)` has defect `b = Delta ++ f_{k mod d} ++ f_{(k-r) mod d}`)
+and Corollary ROT-PER (`k` in the `q`-orbit, `q` the minimal period of `u`,
+gives the ROT-BQ shape `Delta ++ 0 ++ (-Delta)` with tail length `k`), with
+residue sums and quadratic pieces (Lemma ROT-PER-RES); low-lag vanishing is
+computed for general `k`. Computed over `2148` `G >= L` instances (`m <= 40`,
+`d <= 8`, every `u`): every lag-valid rotation is a `q`-orbit rotation, the
+valid offsets are `{0, q, ..., t q}`, and every one is spectrum-good; the
+threshold closure is refuted (`m = 25`, `L = 21`, `d = 3`, `u = 110`).
+**With the full lag set a non-rotation is explicit** at `m = 31`, `L = 26`,
+`d = 2`, `u = 10`, `z = 01101010101010101010101010110`: anagram of `P`, all
+lags `s < 26` vanish, not a rotation, `S` primitive, spectrum proportional;
+it refutes CONJECTURE C2-ROT in the normal form (`P` is not count-1 there,
+so WORDS-LAG for the actual class is not refuted). `LAG-FIBRE` at `c = 2`
+and `C2-ROT` stay **OPEN**, no leaf upgraded, and the `K` equations of
+HIGH-ID are not started. **O3 stays OPEN.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
