@@ -4125,6 +4125,14 @@ for this pair (mean shift below the spread, M3/M5; finite oracle gain
 `<= 1.36`) without a proof either way.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Independent audit (2026-12-17, `o7saddleaudit` packet).**
+[lemmaw-saddle-506-review.md](lemmaw-saddle-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_saddle_audit.py](verify_506_lemmaw_saddle_audit.py),
+2278 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS** (Lemma 1 and Theorem S1 re-derived by hand and recomputed exactly from the genome profile, L = 2..30); item 2 **PASS** (binomial central moments interpolated exactly and checked beyond the interpolation range, E[Q2^2] = 722L(L-1) as an exact polynomial identity); item 3 **PASS** (both two-sided bounds and the derived Theta(L^-2) estimates checked exactly, L = 2..50); item 4 **PASS with repairs** (R-SAD-1: `0.214/L^4` is not implied by `K1/179520 = 0.213575...`, the decimal must round down; R-SAD-2: the displayed chain gives only `2K1/L^4`, the stated `K1/(2L^4)` follows from the sharp upper bound; R-SAD-3: the `2e^{-80}` step only holds for `L <= 2.8*10^8`, monotonicity covers all `L >= 10^5`; R-SAD-4: the interior minimum `Q2 >= -19L-81` is needed and the rational factor is `9930.666...`, not `9930.55...`); item 5 **PASS** (`n_L = ceil(4 C0 B_L^4 (B_L+3))` from the audited (JNEAR) with `B_L = 2L+12`, `C0 >= 1` gives `n_L >= 128 C0 L^5` and `n_L h^2 >= 27 L`; the closure covers exactly the Hellinger and KL certificates for this pair, single coordinate and vector); item 6 **PASS with repairs** (the necessary direction `(6.1) => sup Gap >= 1/2` is correct; R-SAD-6: `sup Gap >= 3/4` does NOT imply (6.1) - LLT-1(ii) needs a `(7/8,1/8)` witness; R-SAD-7: the Gaussian comparison is false for product laws, `H_n -> 1` forces `TV_n -> 1` via `min(x,1) <= sqrt(x)`, and the float `L^2 S = 9826` is `673.0` at `L = 10^5`); item 7 **PASS** (O7 stays OPEN, E27 unchanged, no earlier audited theorem contradicted, imports at audited scopes; R-SAD-8: M5 is verified finite, not proved); item 8 **PASS with repairs** (1752 checks rerun OK, block counts [A] 630, [B] 27, [C] 236, [D] 12, [E] 507, [F] 18, [G] 322; 14 mutations tried, 10 killed; the exact `K1` is pinned by no check, the [E] `h2 <= Hk2` check is only the necessary direction, and the [E] pushforward check is repaired from `hiF >= lo-(a+b)` to the rigorous `loF >= hi-(a+b)`, count unchanged). Independent audit verifier 2278 exact checks, no shared code.>>.
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.

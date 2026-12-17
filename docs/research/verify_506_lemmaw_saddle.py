@@ -235,7 +235,7 @@ def main():
         check(loF <= hiF, f"[E] F bracket order L={L}")
         check(loF > 0, f"[E] F H2 positive L={L}")
         check(loF <= hi, f"[E] h2 <= Hk2 L={L}")
-        check(hiF >= lo - (a + b), f"[E] pushforward bound L={L}")
+        check(loF >= hi - (a + b), f"[E] pushforward bound L={L}")
         check(lo <= hi, f"[E] bracket order L={L}")
         check(hi <= chi, f"[E] H2 <= chi2 L={L}")
         check(tv * tv <= lo, f"[E] TV^2 <= H2 L={L}")

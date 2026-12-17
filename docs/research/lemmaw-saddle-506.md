@@ -1,6 +1,9 @@
 # The coefficient saddle near `B ~ L`: exact per-read rate of the two-run pair and closure of the Hellinger certificate for (6.1)
 
-Status: **research note; unaudited.** Session 50, 2026-12-17, branch
+Status: **research note; independently audited in
+[lemmaw-saddle-506-review.md](lemmaw-saddle-506-review.md) §0 (PASS with
+repairs R-SAD-1--R-SAD-8, 2026-12-17, applied inline; see Section 9).**
+Session 50, 2026-12-17, branch
 `research/506-s50-o7saddle-20261217`, based on `origin/optimal-noisy`.
 It attacks the coefficient-saddle question of
 [lemmaw-llt-506.md](lemmaw-llt-506.md) Section 7 item 1 (the LLT in
@@ -100,7 +103,8 @@ K1/(89760 L^4)  <=  H_k^2  <=  K1/(2 L^4),
 K1/(179520 L^4)  <=  h^2  <=  K1/(2 L^4),
 ```
 
-*i.e. `0.214/L^4 <= h^2 <= 19171/L^4` (exact constants). The lower bound
+*i.e. `0.2135/L^4 <= h^2 <= 19171/L^4` (decimals rounded outward;
+`K1/179520 = 0.213575...`; audit repair R-SAD-1). The lower bound
 for `h^2` holds for the vector law `(F_w)_{w in T(g_L)}` as well.*
 
 **Corollary S4 (the Hellinger certificate is closed; proved here).**
@@ -115,9 +119,10 @@ satisfied in this family, for the single coordinate or for the full vector.
 This is a proved obstruction to the Hellinger family of certificates, not a
 resolution of (6.1) and not a general lower bound.*
 
-What remains is stated exactly in Section 6: the two inequalities
+What remains is stated exactly in Section 6: the inequality
 `sup_ell (Pr_g[A >= ell] - Pr_S[A >= ell]) >= 1/2` (necessary for (6.1))
-and `>= 3/4` (sufficient for (6.1)). The evidence recorded there points
+and the `(7/8, 1/8)` witness (sufficient for (6.1); `Gap >= 3/4` alone is
+not sufficient, audit repair R-SAD-6). The evidence recorded there points
 weakly against (6.1) for this family; nothing is proved either way.
 
 ## 1. Setting and imports
@@ -185,10 +190,14 @@ exact law `P_d` (block [A]).
 
 The verifier checks the identity against the direct rational sum
 `sum_k R(k)^2/Q(k)` for `L = 4..30` (block [B]). Float evidence from the
-same expectation (not exact, not in the verifier): `L^2 S(L)` approaches
-about `9826` at `L = 10^5`, so the true saddle value is about
-`9826/L^2`, inside the proved bracket `[34.2/L^2, 306729/L^2]`
-(**evidence**).
+same expectation (not exact, not in the verifier; recomputed in the
+audit): `L^2 S(L)` is `405.4` at `L = 10`, `1579.5` at `L = 100`,
+`713.642` at `L = 1000` and `692.515` at `L = 2000` (these two exact, from
+the audit verifier), `676.5` at `L = 10^4`, `673.0` at `L = 10^5` and
+`672.7` at `L = 10^6`, consistent with the limit
+`722 (3136/3249)^2 = 672.66...`; the value is inside the proved bracket
+`[34.2/L^2, 306729/L^2]` (**evidence**; audit repair R-SAD-5: the earlier
+`9826` at `L = 10^5` is wrong by a factor `~14.6`).
 
 **Lemma 2 (binomial moments; proved here).** *For `K ~ Bin(L,1/20)` and
 `W = K - L/20`: `E W = 0`, `E W^2 = 19L/400`,
@@ -238,7 +247,10 @@ u_L (R/P_0)/(Q/P_0)
 ```
 
 `Q2` is convex in `k` with `Q2(0) = L(L-1)` and
-`Q2(L) = 361 L(L-1)`, so `|Q2(k)| <= 361 L(L-1)` on `[0,L]`; also
+`Q2(L) = 361 L(L-1)`, so `max Q2 = 361 L(L-1)` on `[0,L]`, while the
+vertex value is `Q2 >= -19L - 81 >= -361 L(L-1)` for `L >= 2`; hence
+`|Q2(k)| <= 361 L(L-1)` on `[0,L]` (audit repair R-SAD-4: the interior
+minimum needs this line); also
 `L+1120k+342 >= L+342`. Hence the ratio is at most
 
 ```
@@ -247,7 +259,7 @@ u_L (R/P_0)/(Q/P_0)
 
 for `L >= 20000`: since `2L+12 = 2(L+6)`, the last expression equals
 `9931/(L+342)` (up to the exact rational factor, which is
-`(3136/3249)*361*57/2 = 9930.55... < 9931`), and that is at most `1/2`
+`(3136/3249)*361*57/2 = 9930.666... < 9931`), and that is at most `1/2`
 as soon as `L+342 >= 19862`, i.e. `L >= 19520`. []
 
 The verifier checks the ratio bound and the two exact endpoint values
@@ -271,9 +283,15 @@ the pushforward). For the lower bound on `H_k^2` use
 `p+q <= (5/2) q`, so `H_k^2 >= (1/2)(2/5) chi^2 = chi^2/5`. Then
 `u_L^2 >= 1/(16L^2)` for `L >= 6`, `S(L) >= K1/(1122L^2)` for
 `L >= 342`, so `H_k^2 >= K1/(5*16*1122 L^4) = K1/(89760 L^4)`; and
-`u_L^2 <= 1/(4L^2)`, `S(L) <= 8K1/L^2`, so `H_k^2 <= 2K1/L^4`. For `h^2`
-subtract `2e^{-L/1250}` (Lemma 4): at `L >= 10^5`,
-`2e^{-L/1250} <= 2e^{-80} < K1/(179520 L^4)`. []
+`u_L^2 S(L) <= K1/(4(L+6)L(L-1)(L+342)) <= K1/(2L^4)` because
+`2(L+6)(L-1)(L+342) = L^3 + 694L^2 + 3408L - 4104 >= L^3` for `L >= 2`
+(audit repair R-SAD-2: the earlier display `u_L^2 <= 1/(4L^2)` with
+`S(L) <= 8K1/L^2` gives only `2K1/L^4`, not the claimed `K1/(2L^4)`).
+For `h^2` subtract `2e^{-L/1250}` (Lemma 4): at `L >= 10^5`,
+`2e^{-L/1250} <= 2e^{-80} < K1/(179520 L^4)`; the middle inequality is
+checked at `L = 10^5`, and since `e^{-L/1250} L^4` is decreasing for
+`L >= 5000` it holds for every `L >= 10^5` (audit repair R-SAD-3: the
+literal chain `2e^{-80} < K1/(179520L^4)` fails for `L > 2.8*10^8`). []
 
 The verifier brackets `H_k^2` with integer square roots at `L = 4..60`
 (block [E]) and checks `H_k^2 <= chi^2`, `TV^2 <= H_k^2`,
@@ -330,19 +348,25 @@ and Pr_S[ A(w) >= ell_w for all w in T(g) ] <= 1/8 .
 
 Writing `Gap(ell) = Pr_g[A >= ell] - Pr_S[A >= ell]`, LLT-1 gives:
 `(6.1) => sup_ell Gap(ell) >= 1/2`, and
-`sup_ell Gap(ell) >= 3/4 => (6.1)`. The remaining open inequality is
-therefore
+`(exists ell: Pr_g[A >= ell] >= 7/8 and Pr_S[A >= ell] <= 1/8) => (6.1)`
+(audit repair R-SAD-6: `Gap(ell) >= 3/4` alone gives only
+`Pr_g[A >= ell] >= 3/4` and `Pr_S[A >= ell] <= 1/4`, which is the
+necessary side, not LLT-1(ii); explicit survival functions with
+`sup Gap = 3/4` and no `(7/8, 1/8)` witness are checked in the audit
+verifier). The remaining open inequality is therefore
 
 ```
 (6.1*)   is   sup_ell Gap(ell) >= 1/2   or   < 1/2 ?
 ```
 
-(a proof of `sup Gap < 1/2` would refute (6.1) for this pair; a proof of
-`sup Gap >= 3/4` would prove it). No proof of either side is given here.
+(a proof of `sup Gap < 1/2` would refute (6.1) for this pair; a proof of a
+`(7/8, 1/8)` witness would prove it). No proof of either side is given
+here.
 
 Evidence recorded, each in its own class:
 
-- **Proved (imported audited, M3/M5):** at the exact scale of `A(w)` the
+- **Proved (M3; M5 is verified finite), both imported audited:** at the
+  exact scale of `A(w)` the
   single-coordinate mean shift is below the spread
   (`Delta^2/Var_g <= 256 L e^{-L/5500}`, `SNR^2 < 1` beyond
   `L = 600000`, the `C0 = 1` slice of (JNEAR)), and the finite
@@ -351,10 +375,14 @@ Evidence recorded, each in its own class:
   excluded (R-AUD3).
 - **Proved here:** the per-read Hellinger and chi-square are both
   `Theta(L^{-4})`; `n_L h^2 -> infinity`; hence `H_n^2 = 1-(1-h^2)^n -> 1`
-  for the `n`-fold product. This does **not** say that the `n`-fold laws
-  are far in total variation: for two Gaussians with a fixed mean gap the
-  `n`-fold Hellinger distance also tends to `1` while the total variation
-  stays bounded by the (constant) mean gap. The Hellinger data are
+  for the `n`-fold product. This does **not** give a separation bound for
+  the scalar statistic `A`: in fact `min(x,1) <= sqrt(x)` and
+  `E_Q[sqrt(dP/dQ)] = 1 - H^2/2` give
+  `1 - TV_n <= prod (1 - H_i^2/2) <= exp(-n h^2/2) -> 0`, so the `n`-fold
+  laws are also far in total variation (audit repair R-SAD-7: the earlier
+  Gaussian parenthetical claimed the opposite, which is impossible for
+  product laws). What fails is the step from the full product law to
+  `Gap`, which concerns one statistic `A`; the Hellinger data are
   therefore uninformative about `Gap`.
 - **Verified finite:** for every `w in T(g_L)` at `L = 4..10`, the
   per-coordinate `H_k^2` and `chi^2` are positive with
@@ -374,9 +402,10 @@ Corollary S4 is given.
 
 ## 6. What remains open (precise)
 
-1. **The box gap (6.1*).** Decide whether `sup_ell Gap(ell) >= 1/2` (then
-   (6.1) is possible, and `>= 3/4` would prove it) or `< 1/2` (then (6.1)
-   is refuted for this pair). A proof of `< 1/2` needs a joint-law
+1. **The box gap (6.1*).** Decide whether `sup_ell Gap(ell) >= 1/2`
+   (necessary for (6.1), not sufficient) or `< 1/2` (then (6.1) is
+   refuted for this pair); a `(7/8, 1/8)` witness would prove (6.1)
+   (audit repair R-SAD-6). A proof of `< 1/2` needs a joint-law
    comparison of order-statistic type; the Hellinger/TV-from-Hellinger
    route is closed by Corollary S4.
 2. **The general pair.** Nothing here is uniform over all in-class pairs:
@@ -470,3 +499,42 @@ pair at its own `B = h`, where the far-average regime is vacuous.
 this note, its verifier and the O7 gap-map entry are committed on it
 (signed; see branch history). Not merged into `optimal-noisy` or `main` by
 this packet.
+
+## 9. Audit repairs (2026-12-17)
+
+Independent audit: [lemmaw-saddle-506-review.md](lemmaw-saddle-506-review.md)
+§0 (verifier
+[verify_506_lemmaw_saddle_audit.py](verify_506_lemmaw_saddle_audit.py),
+2278 exact checks, no shared code).  The verdicts and the evidence are in
+the review; the repairs applied inline are:
+
+- **R-SAD-1** (Theorem S3): the decimal `0.214/L^4` is not implied by
+  `K1/179520 = 0.213575...`; a lower bound rounds down, so it now reads
+  `0.2135/L^4`.
+- **R-SAD-2** (proof of Theorem S3): the displayed `u_L^2 <= 1/(4L^2)`
+  and `S(L) <= 8K1/L^2` give only `H_k^2 <= 2K1/L^4`.  The stated
+  `K1/(2L^4)` follows from the sharp upper bound
+  `u_L^2 S <= K1/(4(L+6)L(L-1)(L+342))` and
+  `2(L+6)(L-1)(L+342) >= L^3`.
+- **R-SAD-3** (proof of Theorem S3): the literal chain
+  `2e^{-80} < K1/(179520L^4)` fails for `L > 2.8*10^8`; since
+  `e^{-L/1250} L^4` is decreasing for `L >= 5000`, the inequality at
+  `L = 10^5` gives it for every `L >= 10^5`.
+- **R-SAD-4** (Lemma 3): the interior minimum `Q2 >= -19L-81` is needed
+  for `|Q2| <= 361L(L-1)`; and `(3136/3249)*361*57/2 = 9930.666...`, not
+  `9930.55...` (both still `< 9931`).
+- **R-SAD-5** (Section 3, float evidence): `L^2 S(L)` at `L = 10^5` is
+  `673.0`, not `9826`; exact values `713.642` at `L = 1000` and `692.515`
+  at `L = 2000`; the limit is `722(3136/3249)^2 = 672.66...`.
+- **R-SAD-6** (Section 0, Section 5, Section 6 item 1): `Gap(ell) >= 3/4`
+  does not imply (6.1).  LLT-1(ii) needs a `(7/8, 1/8)` witness;
+  `Gap >= 3/4` gives only `Pr_g >= 3/4`, `Pr_S <= 1/4` (explicit
+  survival-function counterexample in the audit verifier).
+- **R-SAD-7** (Section 5): for product laws `H_n -> 1` forces
+  `TV_n -> 1` (`min(x,1) <= sqrt(x)`), so the Gaussian parenthetical was
+  false; what is uninformative is the step to the scalar statistic `A`.
+- **R-SAD-8** (Section 5): M5 is verified finite, not proved; the bullet
+  is relabelled.
+
+No statement of O7's status changed: Lemma W and O7 stay **OPEN** and
+E27 keeps its label.
