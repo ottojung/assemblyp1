@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
 import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
-from datetime import datetime
 from pathlib import Path
 
 PREFIX = "https://github.com/ottojung/assemblyp1/blob/"
@@ -127,7 +127,7 @@ def verify_creation_time(path: Path, expected_epoch: int) -> None:
     if not date[1]:
         raise ValueError("PDF CreationDate is missing a time zone")
     try:
-        created = datetime.strptime(value.replace("'", ""), "D:%Y%m%d%H%M%S%z")
+        created = datetime.datetime.strptime(value.replace("'", ""), "D:%Y%m%d%H%M%S%z")
     except ValueError as error:
         raise ValueError(f"Invalid PDF CreationDate: {value}") from error
     if created.timestamp() != expected_epoch:
