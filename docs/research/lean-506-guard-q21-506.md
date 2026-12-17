@@ -5,7 +5,7 @@ Status: **research note plus kernel-checked Lean module
 conjuncts of the `(S)` branch refined operationally**, independently
 reviewed in
 [lean-506-guard-q21-review-506.md](lean-506-guard-q21-review-506.md)
-(PASS with repairs R1-R2: verifier and documentation only; no Lean
+(PASS with repairs R1-R3: verifier and documentation only; no Lean
 statement changed).  Session 50, 2026-12-17, branch
 `research/506-s50-leanq21-20261217`, based on
 `origin/research/506-s50-leanq20-20261217` (tip `790017ce`) with
