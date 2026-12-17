@@ -1378,4 +1378,135 @@ theorem readBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : D
   · exact hP3
   · exact ctx3
 
+/-- **The read loop.**  From the invariant at `i <= n` the loop runs in
+`i (56 L + 22) + 1` steps and reaches `i = 0`. -/
+theorem readLoop_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ)
+    (fits : FhFits n L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (i : ℕ) (hin : i ≤ n) (inv : RdInv st L n hL g rr wv rb gb p i) :
+    ∃ t K, Runs (.loop rI readBody) st t K ∧ K = i * (56 * L + 22) + 1 ∧
+      RdInv t L n hL g rr wv rb gb p 0 := by
+  have aux : ∀ i' : ℕ, i' ≤ n → ∀ (s' : State (width n L)),
+      RdInv s' L n hL g rr wv rb gb p i' →
+      ∃ t K, Runs (.loop rI readBody) s' t K ∧ K = i' * (56 * L + 22) + 1 ∧
+        RdInv t L n hL g rr wv rb gb p 0 := by
+    intro i'
+    induction i' with
+    | zero =>
+        intro _ s' inv'
+        exact ⟨s', 1, Runs.done inv'.hI, by omega, inv'⟩
+    | succ k ih =>
+        intro hk s' inv'
+        obtain ⟨t, hrun, invt⟩ :=
+          readBody_runs s' hL g rr wv rb gb p fits hGenW hReadW hp hwv (k + 1) (by omega) hk inv'
+        obtain ⟨t', K', hrest, hK', hfin⟩ := ih (by omega) t invt
+        exact ⟨t', 1 + (56 * L + 21) + K', Runs.more (by
+          have h : (s'.get rI).val = k + 1 := inv'.hI
+          rw [h]
+          omega) hrun hrest, by rw [Nat.succ_mul, hK']; ring, hfin⟩
+  exact aux i hin st inv
+
+/-- The setup of the read loop. -/
+def initBlock : List Instr := [.mov rI rN, .mov rPtr rRb, .imm rAccP 0, .imm rAccN 0]
+
+theorem initBlock_length : initBlock.length = 4 := rfl
+
+theorem initBlock_spec {L n : ℕ} (st : State (width n L)) (rb : ℕ)
+    (hN : regVal st rN = n) (hRb : regVal st rRb = rb) (h1w : 1 < 2 ^ width n L) :
+    regVal (execBlock initBlock st) rI = n ∧
+      regVal (execBlock initBlock st) rPtr = rb ∧
+      regVal (execBlock initBlock st) rAccP = 0 ∧
+      regVal (execBlock initBlock st) rAccN = 0 := by
+  let t0 := st
+  let t1 := (Instr.mov rI rN).exec t0
+  let t2 := (Instr.mov rPtr rRb).exec t1
+  let t3 := (Instr.imm rAccP 0).exec t2
+  let t4 := (Instr.imm rAccN 0).exec t3
+  have e : execBlock initBlock st = t4 := rfl
+  have v1 : regVal t1 rI = n := by
+    rw [show t1 = (Instr.mov rI rN).exec t0 from rfl, mov_val]
+    exact hN
+  have v2 : regVal t2 rPtr = rb := by
+    rw [show t2 = (Instr.mov rPtr rRb).exec t1 from rfl, mov_val]
+    rw [show t1 = (Instr.mov rI rN).exec t0 from rfl, Instr.exec,
+      AssemblyP1.Noisy5BLGuardRAM.regVal_put, ite_eq_right (by decide)]
+    exact hRb
+  have v3 : regVal t3 rAccP = 0 := imm_val _ _ _ (by omega)
+  have v4 : regVal t4 rAccN = 0 := imm_val _ _ _ (by omega)
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [e]
+    simp (config := { decide := true }) [t4, t3, t2, t1, Instr.exec, at_put_other]
+    exact v1
+  · rw [e]
+    simp (config := { decide := true }) [t4, t3, t2, Instr.exec, at_put_other]
+    exact v2
+  · rw [e]
+    have h : regVal t4 rAccP = regVal t3 rAccP := by
+      rw [show t4 = (Instr.imm rAccN 0).exec t3 from rfl, Instr.exec,
+        AssemblyP1.Noisy5BLGuardRAM.regVal_put, ite_eq_right (by decide)]
+    rw [h]
+    exact v3
+  · exact v4
+
+/-- The full `fhatInt` stage: setup then the read loop. -/
+def fhatCode : Code := .seq (block initBlock) (.loop rI readBody)
+
+set_option maxHeartbeats 800000 in
+/-- **The `fhatInt` stage.**  From the flat input regions and the window start
+the stage runs in `n (56 L + 22) + 11` steps and leaves the two accumulators
+whose difference is `fhatInt w r hL`. -/
+theorem fhatStage_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ)
+    (fits : FhFits n L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (ctx : WinIn st L n g rr rb gb) (hP : regVal st rP = p)
+    (hN : regVal st rN = n) (hRb : regVal st rRb = rb) :
+    ∃ t K, Runs fhatCode st t K ∧ K = n * (56 * L + 22) + 11 ∧
+      ((regVal t rAccP : ℤ) - regVal t rAccN) = fhatInt wv rr hL := by
+  have h1w : 1 < 2 ^ width n L := fits.hw1
+  obtain ⟨hI0, hPtr0, hP0, hN0⟩ := initBlock_spec st rb hN hRb h1w
+  have hctx0 : WinIn (execBlock initBlock st) L n g rr rb gb :=
+    WinIn.of_preserves ctx (block_runs initBlock st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rL) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rOne) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rTwo) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rC58) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rGb) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  have hP' : regVal (execBlock initBlock st) rP = p := by
+    have h := AssemblyP1.CleanRAMRegisterFrame.run_frame (block_runs initBlock st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rP) (is := initBlock) (by decide))
+    exact (congrArg Fin.val h).trans hP
+  have inv0 : RdInv (execBlock initBlock st) L n hL g rr wv rb gb p n :=
+    ⟨by omega, hI0, by rw [Nat.sub_self, Nat.zero_mul, Nat.add_zero]; exact hPtr0,
+     by rw [Nat.sub_self]; exact (by simp [posLSum] : posLSum wv [] hL = 0) ▸ hP0,
+     by rw [Nat.sub_self]; exact (by simp [negLSum] : negLSum wv [] hL = 0) ▸ hN0,
+     hP', hctx0⟩
+  obtain ⟨t, K1, hloop, hK1, inv1⟩ :=
+    readLoop_runs (execBlock initBlock st) hL g rr wv rb gb p fits hGenW hReadW hp hwv n
+      (by omega) inv0
+  refine ⟨t, n * (56 * L + 22) + 11, ?_, rfl, ?_⟩
+  · have h := Runs.seq (block_runs initBlock st) hloop
+    have hC : 1 + (2 * initBlock.length + 1) + K1 = n * (56 * L + 22) + 11 := by
+      rw [hK1, initBlock_length]
+      ring
+    rwa [hC] at h
+  · rw [inv1.hAccP, inv1.hAccN]
+    simp only [Nat.sub_zero]
+    rw [List.take_of_length_le (by simp),
+      ← fhatLSum_eq hL wv (List.ofFn rr), fhatLSum_ofFn hL wv rr]
+
+/-- The `fhatInt` stage is `O(nL)` with the explicit constant: at most
+`78 n L + 11`. -/
+theorem fhatStage_cost_le {n L : ℕ} (hL : 2 ≤ L) {K : ℕ}
+    (hK : K = n * (56 * L + 22) + 11) : K ≤ 78 * n * L + 11 := by
+  rw [hK]
+  have h : 56 * L + 22 ≤ 78 * L := by omega
+  have h1 := Nat.mul_le_mul_left n h
+  have h2 : n * (78 * L) = 78 * n * L := by ring
+  omega
+
 end AssemblyP1.Noisy5BLGuardRAM13
