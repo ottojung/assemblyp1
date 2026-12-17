@@ -65,16 +65,22 @@ if (args.includes('--expected-build-record') && (!paperOnly || !expectedRecordPa
 const requirePaper = Boolean(liveUrl || expectedCommit) || args.includes('--require-paper')
 const shotsDir = resolve(argValue('--shots') ?? join(here, '..', 'acceptance-shots'))
 const prefix = '/assemblyp1'
-const siteEntries = {
-  'index.html': '/',
-  'programmers/index.html': '/programmers/',
-  'biologists/index.html': '/biologists/',
-  'programmers/404.html': '/programmers/404.html',
-  'programmers/_redirects': '/programmers/_redirects',
-  'biologists/404.html': '/biologists/404.html',
-  'biologists/_redirects': '/biologists/_redirects',
-}
-const deckAssetPath = /^(programmers|biologists)\/assets\/(?:[\w-][\w.-]*\/)*[\w-][\w.-]*$/
+const requiredSiteFiles = [
+  'index.html',
+  'programmers/index.html',
+  'biologists/index.html',
+  'programmers/404.html',
+  'programmers/_redirects',
+  'biologists/404.html',
+  'biologists/_redirects',
+]
+const pdfName = 'assemblyp1-white-paper.pdf'
+const zipName = 'assemblyp1-arxiv-source.zip'
+const recordName = 'assemblyp1-white-paper.json'
+const paperFiles = new Set([pdfName, zipName, recordName])
+const siteFilePath = /^(?:[^/\\\p{Cc}]+\/)*[^/\\\p{Cc}]+$/u
+const dotSegment = /(?:^|\/)\.{1,2}(?:\/|$)/
+const deckBundle = /^(programmers|biologists)\/assets\/.+\.(js|css)$/
 const expectedSiteChecksums = readSiteChecksums()
 const deckTitles = {
   programmers: 'The Most Likely Genome - Slidev',
@@ -826,10 +832,6 @@ async function fetchPublishedFile(url, acceptedTypes, deadline) {
   return download(retryUrl, false)
 }
 
-const pdfName = 'assemblyp1-white-paper.pdf'
-const zipName = 'assemblyp1-arxiv-source.zip'
-const recordName = 'assemblyp1-white-paper.json'
-
 async function checkPaperLinks(base, browserEval) {
   for (const [label, filename] of [
     ['white paper links to the project PDF', pdfName],
@@ -883,17 +885,17 @@ function readSiteChecksums() {
 function parseSiteChecksums(manifest) {
   const checksums = new Map()
   const bundleTypes = new Set()
-  for (const line of manifest.trim().split('\n')) {
-    const match = /^([0-9a-f]{64})  (\S+)$/.exec(line)
-    const asset = match && deckAssetPath.exec(match[2])
-    if (!match || (!Object.hasOwn(siteEntries, match[2]) && !asset) || checksums.has(match[2])) {
+  for (const line of manifest.replace(/\n$/, '').split('\n')) {
+    const [, digest, file] = /^([0-9a-f]{64})  (.+)$/u.exec(line) ?? []
+    if (!siteFilePath.test(file ?? '') || dotSegment.test(file)
+      || paperFiles.has(file) || checksums.has(file)) {
       throw new Error(`invalid or duplicate Pages checksum entry: ${line}`)
     }
-    checksums.set(match[2], match[1])
-    const ext = extname(match[2])
-    if (asset && (ext === '.js' || ext === '.css')) bundleTypes.add(`${asset[1]}/${ext}`)
+    checksums.set(file, digest)
+    const bundle = deckBundle.exec(file)
+    if (bundle) bundleTypes.add(`${bundle[1]}/${bundle[2]}`)
   }
-  if (!Object.keys(siteEntries).every((file) => checksums.has(file)) || bundleTypes.size !== 4) {
+  if (!requiredSiteFiles.every((file) => checksums.has(file)) || bundleTypes.size !== 4) {
     throw new Error('expected SHA-256 checksums for all entry pages, deck fallbacks and redirects, and JavaScript and CSS for both decks')
   }
   return checksums
@@ -909,7 +911,8 @@ async function checkPublishedSite(base, query) {
   async function checkNextFiles() {
     while (!deadline.aborted && next < files.length) {
       const [file, expected] = files[next++]
-      const route = siteEntries[file] ?? `/${file}`
+      const encodedPath = file.split('/').map(encodeURIComponent).join('/')
+      const route = `/${encodedPath}`.replace(/\/index\.html$/, '/')
       const extension = extname(file).toLowerCase()
       const mime = MIME[extension]?.split(';')[0]
       const acceptedTypes = extension === '.js'
@@ -926,7 +929,7 @@ async function checkPublishedSite(base, query) {
   }
   await Promise.all(Array.from({ length: Math.min(parallelDownloads, files.length) }, checkNextFiles))
   if (next < files.length) errors.push(`timed out before checking ${files.length - next} files`)
-  check(`public HTML, redirects and deck assets match the Pages artifact (${files.length} files)`, errors.length === 0,
+  check(`public site files match the Pages artifact (${files.length} files)`, errors.length === 0,
     errors.length ? `${errors.length} errors\n  ${errors.sort().slice(0, 8).join('\n  ')}` : '')
 }
 

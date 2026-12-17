@@ -27,6 +27,9 @@ const site = {
   'biologists/assets/index.css': ['/assemblyp1/biologists/assets/index.css', 'text/css', 'body { color: blue }'],
   'biologists/assets/lazy-slide.js': ['/assemblyp1/biologists/assets/lazy-slide.js', 'text/javascript', 'export const note = "Updated"'],
   'programmers/assets/math/KaTeX.woff2': ['/assemblyp1/programmers/assets/math/KaTeX.woff2', 'font/woff2', Buffer.from([0x77, 0x4f, 0x46, 0x32])],
+  'resources/récap 100%.css': ['/assemblyp1/resources/r%C3%A9cap%20100%25.css', 'text/css', 'a { color: navy }'],
+  'programmers/handout/index.html': ['/assemblyp1/programmers/handout/', 'text/html', '<h1>Handout</h1>'],
+  'biologists/handouts/intro.json': ['/assemblyp1/biologists/handouts/intro.json', 'application/json', '{}'],
   'biologists/assets/logo.png': ['/assemblyp1/biologists/assets/logo.png', 'image/png', Buffer.from([0x89, 0x50, 0x4e, 0x47])],
 }
 const pdf = Buffer.from('%PDF-1.7\n%%EOF\n')
@@ -54,6 +57,11 @@ before(async () => {
     await mkdir(dirname(target), { recursive: true })
     await writeFile(target, body)
   }
+  for (const [path, , body] of downloads) {
+    await writeFile(join(dist, path.split('/').at(-1)), body)
+  }
+  await mkdir(join(dist, '.github'))
+  await writeFile(join(dist, '.github', 'not-published.yml'), '')
   const { stdout } = await run('bash', [siteChecksums], { cwd: dist })
   manifest = stdout.trim()
 })
@@ -94,7 +102,7 @@ function checkSite(base, checksums = manifest) {
 
 test('accepts the published paper, entry pages and deck assets from the build', async (t) => {
   const result = await checkSite(await withSite(t))
-  assert.match(result.stdout, /deck assets match the Pages artifact.*14 files/)
+  assert.match(result.stdout, /site files match the Pages artifact.*17 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
 })
 
@@ -145,7 +153,7 @@ test('reads a checksum manifest larger than a Linux command-line argument from d
   const result = await run(process.execPath,
     [acceptance, '--url', base, '--paper-only', '--expected-site-checksums-file', path],
     { timeout: 10000 })
-  assert.match(result.stdout, /deck assets match the Pages artifact.*1414 files/)
+  assert.match(result.stdout, /site files match the Pages artifact.*1417 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
 })
 
@@ -207,7 +215,7 @@ test('retries an interrupted asset response and checks the replacement against t
     }
   })
   const result = await checkSite(base)
-  assert.match(result.stdout, /deck assets match the Pages artifact.*14 files/)
+  assert.match(result.stdout, /site files match the Pages artifact.*17 files/)
   assert.match(result.stdout, /acceptance: ALL PASS/)
   assert.equal(requests.length, 2)
   assert.notEqual(requests[0], requests[1], 'retry must bypass the partial response')
@@ -280,6 +288,19 @@ test('rejects an absent font and a changed image even when all code bundles matc
     assert.equal(error.code, 1)
     assert.match(error.stdout, /math\/KaTeX\.woff2: HTTP 404/)
     assert.match(error.stdout, /logo\.png: download [0-9a-f]{64}, artifact [0-9a-f]{64}/)
+    return true
+  })
+})
+
+test('rejects stale or missing published files outside the generated asset folders', async (t) => {
+  const base = await withSite(t, files => {
+    files.get('/assemblyp1/programmers/handout/').body = '<h1>Old handout</h1>'
+    files.delete('/assemblyp1/biologists/handouts/intro.json')
+  })
+  await assert.rejects(checkSite(base), error => {
+    assert.equal(error.code, 1)
+    assert.match(error.stdout, /programmers\/handout\/: download [0-9a-f]{64}, artifact [0-9a-f]{64}/)
+    assert.match(error.stdout, /biologists\/handouts\/intro\.json: HTTP 404/)
     return true
   })
 })
