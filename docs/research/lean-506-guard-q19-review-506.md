@@ -173,7 +173,7 @@ Each hypothesis of `lagScan_runs` and where it comes from:
 at `(n, L, t, gb) = (3, 2, 1, 0)`, the all-zero genome and memory,
 `aa = bb = 0`, word width `width 3 2 = 176`: it proves the register values
 of `st`, `GenomeFlat st 0 G`, all five side conditions, collects the
-sixteen hypotheses in `lagScan_hypotheses`, and applies `lagScan_runs` in
+seventeen hypotheses in `lagScan_hypotheses`, and applies `lagScan_runs` in
 `lagScan_conclusion`. `#print axioms` reports only
 `[propext, Classical.choice, Quot.sound]` for both.
 
