@@ -360,4 +360,111 @@ theorem qBody_runs {n L u : ℕ} (s : State (width n L)) (hf : QFits n L u)
   · exact (hA8 rN (by decide)).trans hN
   · exact (hA8 rT (by decide)).trans hT
 
+/-! ## 5. The arithmetic bridge from the word comparison to `groupOK` -/
+
+set_option maxHeartbeats 800000 in
+/-- The word `(Q)` bit of one group equals the exact decision `groupOK`:
+the saturated difference comparison decides the `Frac.leSqrt` test, and an
+empty group (which has zero sums) always passes. -/
+theorem groupBit_eq {L n u : ℕ} (hn : 0 < n) (r : Fin n → DNARead L) (j : Fin (GQ u)) :
+    1 - (if qRHS L u (qGroup n (GQ u) j.val).card <
+      qLHS n (qGroup n (GQ u) j.val).card L
+        (fun a => groupLetterSum r (qGroup n (GQ u) j.val) a)
+        (fun a => groupLetterSqSum r (qGroup n (GQ u) j.val) a) then 1 else 0) =
+    (if groupOK hn u r j = true then 1 else 0) := by
+  set g := qGroup n (GQ u) j.val with hg
+  set card := g.card with hcard
+  set sm : DNA → ℕ := fun a => groupLetterSum r g a with hsm
+  set sq : DNA → ℕ := fun a => groupLetterSqSum r g a with hsq
+  unfold groupOK
+  by_cases hs : 0 < card
+  · have hgc : 0 < g.card := by omega
+    rw [dite_eq_left hgc]
+    have hnum : (groupDiff r g hgc).num = (qA card sq : ℤ) - (qB L card sm : ℤ) := by
+      unfold groupDiff qA qB
+      rw [hcard, hsm, hsq]
+      push_cast
+      rw [Finset.sum_sub_distrib, mul_sub, ← Finset.mul_sum]
+      ring
+    have hden : (groupDiff r g hgc).den = 300 * card ^ 2 := by
+      unfold groupDiff
+      rw [hcard]
+    have htnum : (tauQSq L n u hn).num = (qT L u : ℤ) := by
+      unfold tauQSq qT
+      push_cast
+      ring
+    have htden : (tauQSq L n u hn).den = n := rfl
+    have hleZero : (groupDiff r g hgc).leZero = true ↔ qA card sq ≤ qB L card sm := by
+      unfold Frac.leZero
+      rw [decide_eq_true_eq, hnum]
+      constructor <;> intro h <;> omega
+    have hsqLe : qB L card sm < qA card sq →
+        ((groupDiff r g hgc).sqLe (tauQSq L n u hn) = true ↔
+          qLHS n card L sm sq ≤ qRHS L u card) := by
+      intro hBA
+      unfold Frac.sqLe
+      rw [decide_eq_true_eq, hnum, hden, htnum, htden]
+      have hcoe : ∀ x : ℕ, (↑x : ℤ) = Int.ofNat x := fun x => rfl
+      simp only [hcoe]
+      have e1 : (Int.ofNat (qA card sq) - Int.ofNat (qB L card sm)) ^ 2 * Int.ofNat n =
+          Int.ofNat ((qA card sq - qB L card sm) ^ 2 * n) := by
+        rw [← hcoe (qA card sq), ← hcoe (qB L card sm), ← hcoe n,
+          ← hcoe ((qA card sq - qB L card sm) ^ 2 * n), ← Nat.cast_sub (le_of_lt hBA)]
+        push_cast
+        ring
+      have e2 : Int.ofNat (qT L u) * (Int.ofNat (300 * card ^ 2)) ^ 2 =
+          Int.ofNat (qRHS L u card) := by
+        have hr : qRHS L u card = card * card * (card * card) * 90000 * qT L u := rfl
+        have h2' : qT L u * (300 * card ^ 2) ^ 2 =
+            card * card * (card * card) * 90000 * qT L u := by ring
+        rw [hr, ← h2', ← hcoe (qT L u), ← hcoe (300 * card ^ 2),
+          ← hcoe (qT L u * (300 * card ^ 2) ^ 2), Nat.cast_mul, Nat.cast_pow]
+        rfl
+      rw [e1, e2]
+      simp only [← hcoe]
+      exact Int.ofNat_le
+    have hleSqrt : (groupDiff r g hgc).leSqrt (tauQSq L n u hn) = true ↔
+        qLHS n card L sm sq ≤ qRHS L u card := by
+      rw [Frac.leSqrt, Bool.or_eq_true, hleZero]
+      constructor
+      · rintro (h | h)
+        · rw [qLHS, qD, Nat.sub_eq_zero_of_le h]
+          simp
+        · by_cases hBA : qB L card sm < qA card sq
+          · exact (hsqLe hBA).mp h
+          · rw [qLHS, qD, Nat.sub_eq_zero_of_le (by omega)]
+            simp
+      · intro h
+        by_cases hBA : qB L card sm < qA card sq
+        · exact Or.inr ((hsqLe hBA).mpr h)
+        · exact Or.inl (by omega)
+    have hbit : (1 - (if qRHS L u card < qLHS n card L sm sq then 1 else 0)) =
+        (if (groupDiff r g hgc).leSqrt (tauQSq L n u hn) = true then 1 else 0) := by
+      by_cases h : qLHS n card L sm sq ≤ qRHS L u card
+      · rw [ite_eq_right (by omega), ite_eq_left (hleSqrt.mpr h), Nat.sub_zero]
+      · rw [ite_eq_left (by omega), ite_eq_right (fun hh => h (hleSqrt.mp hh)), Nat.sub_self]
+    exact hbit
+  · have hgc : ¬ 0 < g.card := by omega
+    rw [dite_eq_right hgc]
+    have hg0 : g = ∅ := Finset.card_eq_zero.mp (by omega)
+    have hsm0 : ∀ a, sm a = 0 := by
+      intro a
+      rw [hsm]
+      simp [groupLetterSum, hg0]
+    have hsq0 : ∀ a, sq a = 0 := by
+      intro a
+      rw [hsq]
+      simp [groupLetterSqSum, hg0]
+    have hA0 : qA card sq = 0 := by
+      unfold qA
+      simp [hcard, hsq0]
+    have hB0 : qB L card sm = 0 := by
+      unfold qB
+      simp [hcard, hg0, hsm0]
+    have hL0 : qLHS n card L sm sq = 0 := by
+      unfold qLHS qD
+      rw [hA0, hB0]
+      simp
+    rw [hL0, ite_eq_right (by omega), Nat.sub_zero, ite_eq_left rfl]
+
 end AssemblyP1.Noisy5BLGuardRAM6
