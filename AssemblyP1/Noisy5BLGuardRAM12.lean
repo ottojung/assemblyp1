@@ -25,9 +25,10 @@ where `fhat_w` is the average over the reads of the inverse-channel product
 * `bsmallPrep`/`bsmallCode_runs`: `B_w = Nat.clog 2 ((2 L + c - 1)/c)` is
   computed from the window multiplicity `c` by the bounded division and
   `AssemblyP1/Noisy5BLGuardRAM4.lean`'s ceil-halving loop, at cost
-  `10 * Nat.clog 2 ((2 L + c - 1)/c) + 17` (at most `77` for `L <= 17`);
-* `tauNumStage_runs`/`linDenStage_runs`: the threshold numerator
-  `10^5 (c+1) (u+B)` and denominator `L n` are computed from `c`, `u`, `B`.
+  `10 * Nat.clog 2 ((2 L + c - 1)/c) + 19` (at most `79` for `L <= 17`);
+* `tauNumStage_runs`/`linDenPrep_spec`: the threshold numerator
+  `10^5 (c+1) (u+B)` and denominator `L n (2 * 56^(L-1))` are computed from
+  `c`, `u`, `B` and from `L`, `n`, the prepared `2 * 56^(L-1)`.
 
 What is **not** done: the per-read accumulation of `fhatInt` (the products of
 `M5R` over the reads), the support/multiplicity enumeration `countSmall`, the
