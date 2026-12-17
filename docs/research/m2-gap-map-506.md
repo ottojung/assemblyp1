@@ -2008,6 +2008,34 @@ AUDIT-STATUS: <<item 1 **PASS with repair** R-O3R5-1 (the transcription is re-de
 
 AUDIT-STATUS: <<item 1 **PASS** (Theorem SLIP-ZERO re-derived line by line: with `rho = 0`, `Delta = 0` and `e = f_k`; the five zone sums are `R1 = 0`, `R2 = 2(d/q)(S_k-|p|)`, `R3 = (d/q)(2|p|-2S_k)`, `R4 = 2((G-3d)/q)(S_k-|p|)`, `R5 = 4(d/q)(S_k-|p|)` (over `2d` terms), whose sum is `2(G-d)/q (S_k-|p|) = -((G-d)/q) cut_A`; independently checked for `q in [2,8]`, `D0 in {1,2}`, `T in {5D0+1,5D0+2}`, every `k in [0,G)` and every `p`: `D = -(T-D0) cut_A`, `D <= 0`, `D = 0` iff `p` invariant under `k` iff `minperiod(p) | gcd(q,k)`; `1260` forms); item 2 **PASS with repairs** R-O3R4-1..3 (the coefficient `(s-rho)/q = T-D0` and the `T`-slope `A_k` of `w` are reproduced, `C = w-(T-D0)A_k` is independent of `T` for every scanned `(q,rho,D0,k)` with `q in [2,7]`; the `D0`-independence holds for `k < q` and fails at `k >= q`, e.g. `q = 3`, `rho = 1`, `k = 5` has `C(D0=1) != C(D0=2)`, so the summary "`k < d`" is narrowed to "`k < q`"; Block C scans `3 <= q <= 6`, not every `q <= 6`, so `q = 2` is moved to the audit verifier, where it holds; "propagates to every `T >= 5D0`" is not supported by the scanned `T in {5D0,...,5D0+3}`); item 3 **PASS with repair** R-O3R4-4 (the identity `D(G+q)-D(G) = -cut_A` is reproduced for `q in [2,7]`, `D0 in {1,2}`, every `rho`, `T in {5D0,5D0+1}` (`rho > 0` at `T = 5D0`), every `k in [1,3q)` and every `p`, and it is labelled COMPUTED exact; the telescoping to `G = 5d+rho` is rechecked at `T0+1..T0+3` for samples, but the consequences "for every `T >= 5D0`" and for every `k` are narrowed to the scanned range); item 4 **PASS** (the weights `w = {01:0, 02:17/2, 03:1/2, 12:-1/2, 13:15/2, 23:0}`, `v^T M v = 1008` for `v = (119,-9,126,0)`, and `max_{binary p} D = 0` at `{0,5,10,15}` are recomputed exactly; the certificate refutes only the negative-semidefinite reading, the binary statement survives); item 5 **PASS with repair** R-O3R4-5 (the two kernel counterexamples reproduce: `q = 6`, `m = 37`, `k = 2` has kernel `{0,21,42,63}` and `D(mask 36) = -16` at period `3`; `q = 4`, `m = 25`, `k = 19` has kernel `{0,5,10,15}` with `gcd(4,19) = 1`; the note's "`p = 100100`" is mask `36` = the word `001001` in position order, the literal word `100100` (mask `9`) has `D = -17`, also period `3`; the all-`p` scan at `q = 11,12,13`, `T = 5` is reproduced independently: `730` forms, no positive value, no zero at minimal period `q`); item 6 **PASS with repair** R-O3R4-6 (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, O3 stays OPEN, no leaf upgraded, no earlier audited claim is reintroduced, `ROT-CLS-ZERO` is not contradicted; the missing dated repair note for the corrected `D = -T A_k - C` and the "negative semidefinite" summary is added to [x10-o3-rotcls3-506.md](x10-o3-rotcls3-506.md)); item 7 **PASS with caveats** (packet verifier rerun: `129531` checks default, `130683` with `--extended`, `OK`; `11` of `14` mutations caught, the `3` uncaught ones are semantically equivalent on the checked data: dropping the kernel equality (`val <= 0` still holds), `minperiod <= q` (always true) and strictness `val < 0 -> <= 0` (no zero with minimal period `q` exists)); `O3` stays **OPEN**>>
 
+**Progress, not a closure (2026-12-17, O3-base6 packet).** The note
+[x10-o3-base6-506.md](x10-o3-base6-506.md) (branch
+`research/506-s50-o3base6-20261217`; exact verifier
+[verify_506_x10_o3_base6.py](verify_506_x10_o3_base6.py), `60404` checks,
+`OK`, about `13` s default, `119953` with `--extended`, not yet audited)
+attacks the base statement at `G0 = 5d + rho`. It stays **OPEN**: the full
+scan over every `p`, every `rho` and every `k in [1,G0)` finds no positive
+value and no zero at `minperiod = q` for non-orbit `k` for `q <= 12`,
+`D0 <= 3` (`q <= 10`, `D0 <= 2` default), extending the audited
+`q <= 12`, `D0 <= 2` range to `D0 = 3` (COMPUTED exact, not a proof). Three
+natural reductions are **REFUTED** exactly: the base weights are not
+`4D0` times the `k`-cycle plus the `D0 = 1` weights (`q = 3`, `rho = 1`,
+`k = 5`: increment `(3,4,4)` not `(4,4,4)`), the base form is not monotone
+in `D0` (`q = 4`, `rho = 1`, `k = 6`: increment `+2` at `p = 0101`), and
+`D(5d+rho)` is not bounded by the proved `rho = 0` value (`q = 3`,
+`D0 = 1`, `rho = 1`, `k = 4`: difference `+2` at `p = 100`). What **is
+proved** is the goal-2 step identity for the failed range `k > G-d`: along
+`k = G-K` with `K = G-k in (0,d)` fixed, the slip function is literally
+unchanged by `G -> G+q`, and
+`D(G+q,k+q) - D(G,k) = -2 #{a : p_a = 1, p_{a-K} = 0} <= 0`, with equality
+iff `minperiod(p) | gcd(q,K)`. Hence `D` is nonincreasing along the family
+and `C = D + (T-D0) cut_A` satisfies
+`C(G+q,k+q) - C(G,k) = cut_A - 2 #{a : p_a = 1, p_{a-K} = 0}`, so `C` minus
+`T` times this step value is `T`-independent. The remaining input for
+`ROT-CLS-(1)` at this lag is the base statement on the full range
+`k < G0` (scanned, not proved). `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**;
+**O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
