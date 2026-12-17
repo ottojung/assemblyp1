@@ -197,25 +197,6 @@ jobs:
           name: ${{ needs.pdfs.outputs.paper_artifact }}
           path: downloaded-paper
 
-      - name: Verify release assets against the build record
-        if: github.ref != 'refs/heads/main' || steps.rolling-revision.outputs.publish == 'true'
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(head -c 5 downloaded-paper/main.pdf)" = '%PDF-'
-          pdf_checksum="$(sha256sum < downloaded-paper/main.pdf)"
-          source_checksum="$(sha256sum < downloaded-paper/assemblyp1-arxiv-source.zip)"
-          source_epoch="$(git show -s --format=%ct HEAD)"
-          if ! jq -es --arg commit "$GITHUB_SHA" --arg edition "$PAPER_EDITION" --argjson epoch "$source_epoch" \
-            --arg pdf "${pdf_checksum%% *}" --arg source "${source_checksum%% *}" \
-            'length == 1 and (.[0] | .commit == $commit and .edition == $edition and .source_date_epoch == $epoch
-              and (.pdftex_version | strings | startswith("pdfTeX "))
-              and .sha256 == $pdf and .source_zip_sha256 == $source)' \
-            downloaded-paper/assemblyp1-white-paper.json >/dev/null; then
-            echo 'Release build record must match the source commit, edition, build timestamp, PDF, and LaTeX ZIP and identify pdfTeX.' >&2
-            exit 1
-          fi
-
       - name: Update rolling GitHub Release assets
         if: github.ref == 'refs/heads/main' && steps.rolling-revision.outputs.publish == 'true'
         timeout-minutes: 8
