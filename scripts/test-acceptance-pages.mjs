@@ -265,7 +265,8 @@ async function runWithFakeDriver(t, sessionStatus) {
     setTimeout(() => process.exit(), 12000).unref()
     const responses = {
       'POST /session': { sessionId: 'fixture' },
-      'POST /session/fixture/execute/sync': true,
+      // The audience DOM probe returns null when the active slide is visible.
+      'POST /session/fixture/execute/sync': null,
       'POST /session/fixture/se/log': ${JSON.stringify(events)},
     }
     const server = createServer((req, res) => {
