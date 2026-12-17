@@ -12,10 +12,14 @@ The checks are, against AssemblyP1/Noisy5BLGuardRAM7.lean:
   C. the block costs 2k+1 (9, 15, 15, 5) and the body cost
      47 = 1+9+(1+15+(1+15+5)) of bndCoord = seq (block bndLoad)
      (seq (block bndAbs) (seq (block bndCmp) (block bndMul)));
-  D. the loop: GB = 16(L-1), one step 48 = 1+47, K = 48 GB + 1 = 768L-767,
-     and K <= 768*(n*L) whenever L <= n*L;
-  E. the offset arithmetic: bOff = 3481 n L, 3481+3136 = 6617 (the bY
-     bound), 3481+3481 = 6962 (the bX bound), and bY = bOff + 3136 n lag;
+  D. the loop: GB = 16(L-1) (parsed from the module), one step 48 = 1+47,
+     K = 48 GB + 1 = 768L-767, and K <= 768*(n*L) whenever L <= n*L;
+  E. the constants, parsed from the module's own definitions: bOff =
+     3481 n L, bDen = 3136 n L, bT = 64 (u+4+ceilLog2(16L)), bNum =
+     L xi - 3136 n lag, bY = bOff + 3136 n lag, bX = (bOff + L xi).toNat,
+     bPass = decide (bD^2 n <= bT bDen^2); 3481+3136 = 6617 and
+     3481+3481 = 6962; the bndAbs immediate is the bDen constant; the
+     offset dominates |L xi| for |xi| <= 3481 n;
   F. exhaustive small checks: Nat.dist a b = |a-b|; the lt/eq indicator
      identity (if a<b then 1 else 0)+(if a=b then 1 else 0) =
      (if a<=b then 1 else 0); and d^2 <= d^2 n for n >= 1;
@@ -54,7 +58,7 @@ source = MODULE.read_text(encoding="utf-8")
 REGISTERS = {}
 for m in re.finditer(r"^def\s+(r[A-Za-z0-9]+)\s*:\s*Reg\s*:=\s*(\d+)\s*$", source, re.M):
     REGISTERS[m.group(1)] = int(m.group(2))
-check(len(REGISTERS) >= 20, "too few registers parsed")
+check(len(REGISTERS) == 22, "expected the 22 register definitions")
 check(all(v < 32 for v in REGISTERS.values()), "a register index is not below 32")
 check(len(set(REGISTERS.values())) == len(REGISTERS), "register indices are not distinct")
 for word in ("sorry", "admit", "axiom"):
@@ -79,6 +83,22 @@ for name, expected in LISTS.items():
             check(word in REGISTERS, "%s uses undefined register %s" % (name, word))
 
 # ---------------------------------------------------------------------------
+# B2. the definitions, parsed from the module text
+
+FLAT = " ".join(source.split())
+
+
+def definition(name):
+    m = re.search(r"^def\s+" + name + r"\b.*?:=\s*(.*?)(?=\n\S|\Z)", source, re.M | re.S)
+    check(m is not None, "definition %s not found" % name)
+    return " ".join(m.group(1).split()) if m else ""
+
+
+DEFS = {name: definition(name)
+        for name in ("bT", "bDen", "bNum", "bD", "bPass", "bOff", "bX", "bY", "GB",
+                     "bndLoop", "bndCoord")}
+
+# ---------------------------------------------------------------------------
 # C. costs
 
 for name, k in LISTS.items():
@@ -90,9 +110,15 @@ cost_body = 1 + cost_load + (1 + cost_abs + (1 + cost_cmp + cost_mul))
 check(cost_body == 47, "body cost is not 47")
 check(re.search(r"Runs bndCoord s t' 47", source) is not None,
       "the module does not state the 47-step body")
+check(DEFS["bndCoord"] ==
+      ".seq (block bndLoad) (.seq (block bndAbs) (.seq (block bndCmp) (block bndMul)))",
+      "bndCoord is not the stated composition")
+check(DEFS["bndLoop"] == ".loop rRem bndCoord", "bndLoop is not loop rRem bndCoord")
 
 # ---------------------------------------------------------------------------
 # D. the loop and its O(nL) bound
+
+check(DEFS["GB"] == "16 * (L - 1)", "GB is not 16 * (L - 1)")
 
 
 def GB(L):
@@ -109,15 +135,51 @@ for L in range(2, 60):
             check(K <= 768 * (n * L), "O(nL) loop bound fails at n=%d L=%d" % (n, L))
 
 # ---------------------------------------------------------------------------
-# E. offsets
+# E. the constants, parsed from the module definitions
 
-check(3481 + 3136 == 6617, "bY bound constant")
-check(3481 + 3481 == 6962, "bX bound constant")
-for n in range(1, 6):
-    for L in range(2, 6):
-        for lag in range(0, 6):
-            check(3481 * n * L + 3136 * n * lag == 3481 * n * L + 3136 * n * lag,
-                  "bY definition")
+m = re.search(r"(\d+) \* n \* L", DEFS["bOff"])
+check(m is not None, "bOff does not have the shape c * n * L")
+OFF = int(m.group(1)) if m else 0
+m = re.search(r"(\d+) \* n \* L", DEFS["bDen"])
+check(m is not None, "bDen does not have the shape c * n * L")
+DEN = int(m.group(1)) if m else 0
+
+check(OFF == 3481, "the offset constant is not 3481 (the xiSum_abs bound)")
+check(DEN == 3136, "the denominator constant is not 3136")
+check(OFF + DEN == 6617, "bY bound constant")
+check(OFF + OFF == 6962, "bX bound constant")
+check(DEFS["bY"] == "bOff n L + %d * n * lag" % DEN, "bY is not bOff + 3136 n lag")
+check(DEFS["bX"] == "((bOff n L : ℤ) + (L : ℤ) * xi).toNat",
+      "bX is not the offset plus L xi")
+check(DEFS["bT"] == "64 * (u + 4 + ceilLog2 (16 * L))",
+      "bT is not 64 * (u + 4 + ceilLog2 (16L))")
+check(DEFS["bNum"] == "(L : ℤ) * xi - %d * (n : ℤ) * (lag : ℤ)" % DEN,
+      "bNum is not L xi - 3136 n lag")
+check(DEFS["bD"] == "(bNum n L xi lag).natAbs", "bD is not the absolute numerator")
+check(DEFS["bPass"] == "decide (bD n L xi lag ^ 2 * n ≤ bT L u * bDen n L ^ 2)",
+      "bPass is not the word comparison")
+
+m = re.search(r"\.imm rTmp (\d+)", " ".join(PARSED["bndAbs"]))
+check(m is not None and int(m.group(1)) == DEN,
+      "bndAbs does not form 3136 n lag from the denominator constant")
+
+for name, pat in (
+        ("bndOK_eq_bPass", r"bndOK hn hL u g r s a b = bPass n L u"),
+        ("bndLoop_runs", r"K = 48 \* \(GB L - i\) \+ 1"),
+        ("bndLoop_conj", r"regVal t rOK = 1 ↔ bndConjOK hn hL0 u g r = true"),
+):
+    check(re.search(pat, FLAT) is not None, "the module does not state %s" % name)
+
+# the offset dominates |L xi|: for |xi| <= 3481 n the stored word
+# bOff + L xi is nonnegative (the `Int.toNat` of bX).
+for n in (1, 2):
+    for L in range(2, 18):
+        if n == 2 and L > 5:
+            continue
+        samples = range(-3481 * n, 3481 * n + 1) if n == 1 else (-3481 * n, -1, 0, 1, 3481 * n)
+        for xi in samples:
+            check(OFF * n * L + L * xi >= 0, "the offset does not dominate at n=%d L=%d xi=%d"
+                  % (n, L, xi))
 
 # ---------------------------------------------------------------------------
 # F. exhaustive small checks
