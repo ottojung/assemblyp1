@@ -1,6 +1,12 @@
 # The two missing SEQ-TC information steps at the `B = L` slice: exact structure, general-`e` evidence, and the precise obstructions (#506 milestone 2, exactly `eps = 1/20`, gap-map leaf O4)
 
-Status: **research note; unaudited.** Neither (Info-Upper) nor (Info-Off)
+Status: **research note; independently audited 2026-12-17 with repairs
+applied.** The audit
+[x10-o4-upper-506-review.md](x10-o4-upper-506-review.md) (own verifier
+[`verify_506_x10_o4_upper_audit.py`](verify_506_x10_o4_upper_audit.py),
+2620 checks, no shared code) returns PASS with repairs U1-A1, U2-A1, U-A2,
+applied here (Section 10); the repaired note is not re-audited. Neither
+(Info-Upper) nor (Info-Off)
 is proved or refuted here; both stay **conjectures** and O4 stays **OPEN**.
 What is proved is the exact product/chain structure of the one-read count
 law at the slice (Lemma U1) and the KL subadditivity over the residue
@@ -70,8 +76,10 @@ continues that line with three additions and no closure.
    (`L = 8`, `e = 2`: equal means, different exact laws).
 3. **General-`e` evidence (computed float, Section 4).** At
    `L = 128, 256, 512, 1024` the diagonal `L*KL` is largest at `e = 1-2`
-   and falls monotonically in `e`, reaching between two fifths and a half of
-   its `e = 1` value at `e = L/4`. So `e = O(1)` is the worst case on this range and a
+   and falls monotonically in `e`, reaching between about 0.39 and 0.45 of
+   its `e = 1` value at `e = L/4` (0.3865 at `L = 128`, 0.4218 at
+   `L = 256`; the `L = 128` row is just below two fifths, repair U-A2). So
+   `e = O(1)` is the worst case on this range and a
    single `U` of order `10^3` is plausible; this is evidence only.
 4. **Obstructions (Section 5).** For `L = 64, 128, 256` the chi-square
    between the two diagonal count laws is `2.70, 3.42, 3.78`
@@ -153,7 +161,8 @@ chain letters `b_r, b_{r+e}, b_{r+2e}, ...` with state `a = [Y = T]` at
 the previous chain letter: the initial state has mass
 `(1-alpha-beta[b_r = T], alpha+beta[b_r = T])`, and at each later chain
 letter `b` the weights are `alpha+beta[b = C]` on a success step from
-state `T` (new state `[b = T]`), `alpha+beta[b = T]` into state `T`, and
+state `T` (new state `0`, since a success forces `Y = C`; repair U1-A1),
+`alpha+beta[b = T]` into state `T`, and
 `1 - P(Y=T) - P(Y=C)` into state `0`.
 
 *Proof.* The sets `{i, i+e}` for `i in J_r` lie inside the chain
@@ -170,6 +179,16 @@ the earlier one is `T`. Summing over `r` gives `C_e`. `[]`
 summation, so data processing gives `KL(C_e) <= KL(joint)`; by Lemma U1
 the joint law is the product of the `e` marginal laws, and `KL` of a
 product is the sum of the `KL`s. `[]`
+
+For a fixed start and orientation the two laws above are the exact
+per-start laws (verified). The pooled (start- and orientation-averaged)
+laws used in Sections 3-5 are mixtures, and the same bound holds for them
+by joint convexity of `KL` followed by averaging the per-start bound
+(repair U2-A1): `KL(pooled C_e) <= avg_t KL(C_e at t) <= avg_t sum_r
+KL(K_r at t)`. The measured chain-product number of Section 5 is the
+right-hand side `avg_t sum_r KL(K_r at t)`; the sum of the *pooled*
+marginal KLs is at most that number (convexity) and is not what is
+measured.
 
 Lemma U2 is a true but weak bound: the sum over chains keeps the
 information of each chain, while the pooled count loses it. Section 5
@@ -225,7 +244,10 @@ The `e = 1` row agrees with the accepted information note's curve
 (`225.4, 418.7, 689.3` at `256, 512, 1024`), which continues to a peak
 `~1110` near `L = 4096` and `709` at `L = 65536`. Reading: at fixed `L`,
 `L*KL` decreases in `e` on the whole computed range, and at `e = L/4` it
-is between about two fifths and a half of the `e = 1` value. So the worst
+is between about 0.39 and 0.45 of the `e = 1` value (0.3865 at `L = 128`,
+0.4218 at `L = 256`, 0.4485 at `L = 512` from this table; repair U-A2: the
+`L = 128` row is just below two fifths, so "between two fifths and a half"
+was too strong). So the worst
 scanned lag is `e = O(1)` on this range, and a single constant `U` of
 order `10^3` is plausible. This is **computed float** evidence only (`L`
 far below `20000`, finitely many points, general `e` only to `L = 1024`),
@@ -336,6 +358,28 @@ One progress paragraph is added under O4 in
 line, recording the exact structure, the general-`e` evidence and the two
 obstructions. The O4 label is unchanged (**OPEN**).
 
+## 10. Repairs from the independent audit (2026-12-17)
+
+Independent audit: [x10-o4-upper-506-review.md](x10-o4-upper-506-review.md)
+(own verifier
+[`verify_506_x10_o4_upper_audit.py`](verify_506_x10_o4_upper_audit.py), 2620
+checks, no shared code). Three statements are narrowed; no theorem count or
+conclusion changes.
+
+* **U1-A1** (Section 2, Lemma U1). The success step from state `T` had
+  "new state `[b = T]`"; a success forces `Y_{i+e} = C`, so the new state
+  is `0`. Checked exhaustively over all `4^m` chain contents for
+  `m <= 4`: the literal reading mismatches the 4-state chain law on 128
+  instances, the corrected reading on none. The weights themselves were
+  correct.
+* **U2-A1** (Section 2, Lemma U2). The proof as written is for a fixed
+  start and orientation; the pooled laws used in Sections 3-5 need the
+  joint-convexity step, now added. The measured chain-product number is
+  the average of the per-start sums, which is what the bound justifies.
+* **U-A2** (Status, Section 4, Ledger). "Between two fifths and a half" at
+  `e = L/4` is too strong: the `L = 128` row is 0.3865. Narrowed to
+  "between about 0.39 and 0.45" with the reproduced values.
+
 ## Ledger
 
 - **Question.** At exactly `eps = 1/20`, gap-map leaf O4, the `B = L`
@@ -349,8 +393,8 @@ obstructions. The O4 label is unchanged (**OPEN**).
   equality, diagonal gap `tau_P (L-e)`), exact KL to `L = 32` with
   pointwise off-diagonal domination, and the `e = 1` cycle identity.
   Computed float: `L*KL` decreases in `e`, largest at `e = O(1)`, between
-  two fifths and a half at `e = L/4`; a single `U` of order `10^3` is
-  plausible. Two
+  about 0.39 and 0.45 at `e = L/4` (repair U-A2); a single `U` of order
+  `10^3` is plausible. Two
   routes are blocked with the obstruction measured: chi-square is
   `Theta(1)` (not `O(1/L)`) and the chain-product bound is `Theta(1)`.
 - **Epistemic class.** Analytical research note with two small proved
