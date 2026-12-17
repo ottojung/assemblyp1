@@ -11,10 +11,9 @@ packet [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) (audited,
 [x10-o3-rotcls-506-review.md](x10-o3-rotcls-506-review.md), repairs R-A1..R-A4),
 the lag-fibre packet [x10-o3-lagfib-506.md](x10-o3-lagfib-506.md) (audited,
 [x10-o3-lagfib-506-review.md](x10-o3-lagfib-506-review.md), repairs R-LF1..R-LF2)
-and the `q | m` packet `x10-o3-rotcls1-506.md` (audited in
-`x10-o3-rotcls1-506-review.md`, repairs R-RC1-1..R-RC1-6; both are on the
-audit branch `research/506-s50-o3rotcls1audit-20261217`, being merged into
-`optimal-noisy`, so they are cited by name, not linked). It uses **only the repaired statements**: Lemma D-D and
+and the `q | m` packet [x10-o3-rotcls1-506.md](x10-o3-rotcls1-506.md)
+(audited, [x10-o3-rotcls1-506-review.md](x10-o3-rotcls1-506-review.md), repairs
+R-RC1-1..R-RC1-6). It uses **only the repaired statements**: Lemma D-D and
 Theorem ROT-CLS-ZERO (`ROT-CLS-(1)` when `q = minperiod(u)` divides `m`) hold;
 the `q ∤ m` case is open; the junction census is narrowed, not resolved.
 
@@ -24,7 +23,7 @@ R-O3C2-1..7), `ZERO-LAG` ([x10-o3-step-506.md](x10-o3-step-506.md)),
 `ROT-GEN`/`ROT-PER` ([x10-o3-rotcls-506.md](x10-o3-rotcls-506.md), as
 repaired), `LAG-FIBRE` ([x10-o3-lag-506.md](x10-o3-lag-506.md), repairs
 R-LAG-1..4) and Lemma D-D / Theorem ROT-CLS-ZERO
-(`x10-o3-rotcls1-506.md`). **O3 stays OPEN.**
+([x10-o3-rotcls1-506.md](x10-o3-rotcls1-506.md)). **O3 stays OPEN.**
 
 The packet asked, in order: (1) prove `ROT-CLS-(1)` when `q` does not divide
 `m` with a weighted combination of lags whose boundary terms cancel, or find
@@ -108,7 +107,7 @@ every `s` in range, for every `G >= L` instance with `m <= 16` (verifier
 Block B, `6258` checks at the default bounds). No proof is attempted here;
 the check is complete for the stated range only. It is a family in `s`: a
 shift by a full period `q` of the lag system, whereas Lemma D-D of
-`x10-o3-rotcls1-506.md` is the one-lag identity at `s = d`. It exhibits the
+[x10-o3-rotcls1-506.md](x10-o3-rotcls1-506.md) is the one-lag identity at `s = d`. It exhibits the
 two structures used below: the `e`-band difference and the `Delta` boundary
 term.
 
@@ -301,7 +300,7 @@ in the combinatorial statements.
 **Evidence.** Secs. 2-2.6 and
 [verify_506_x10_o3_rotcls2.py](verify_506_x10_o3_rotcls2.py) (`59590` exact
 checks at default bounds, `OK`; `413242` with `--all-u-m 72 --e-m 30`, `OK`);
-the audited statements of `x10-o3-rotcls1-506.md`.
+the audited statements of [x10-o3-rotcls1-506.md](x10-o3-rotcls1-506.md).
 
 **Failed approaches.** (i) Proving `ROT-CLS-(1)` by a single fixed lag: `s = d`
 and `s = L-1` are refuted (imported; `s = L-1` regressed here), and although
