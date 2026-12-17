@@ -2,7 +2,9 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM9.lean`, one more stage refinement of the
-`(BND)` table build** (no independent review; E43 remains OPEN).
+`(BND)` table build** (independent review:
+[lean-506-guard-q19-review-506.md](lean-506-guard-q19-review-506.md)
+§Verdicts -- PASS with repairs R1-R3; E43 remains OPEN).
 Session 50, 2026-12-17, branch `research/506-s50-leanq19-20261217`, based on
 `origin/research/506-s50-leanq18-20261217` (tip `07947cfd`) with
 `origin/optimal-noisy` merged in. Exactly `epsilon = 1/20`; no other noise
@@ -45,8 +47,9 @@ packet refines the `lagCount` word from the flat genome region.
 | (4) short-circuit assembly of `psiOK` | **NOT DONE**. |
 | E43 | **stays OPEN** (Section 2). |
 
-New registered endpoints (each reports only
-`[propext, Classical.choice, Quot.sound]`): `lagInd_runs`, `lagInc_runs`,
+New registered endpoints (each reports only axioms among
+`[propext, Classical.choice, Quot.sound]`; `lagScan_cost_le` reports just
+`[propext, Quot.sound]`): `lagInd_runs`, `lagInc_runs`,
 `lagStep`, `lagLoop_runs`, `lagScan_runs`, `lagPref_eq_lagCount`,
 `lagScan_cost_le`.  Supporting module-checked (not separately registered)
 endpoints include `GenomeFlat`, `lagP`, `lagPref` with `lagPref_succ`,
@@ -99,9 +102,11 @@ What is refined operationally, with exact `Runs` derivations:
   start `28 L + 1` steps for one coordinate;
 * under the gate `L <= n`, `28 L + 1 <= 28 n L + 1` (`lagScan_cost_le`).
 
-Together with q18's `42 n + 1` for the boundary score, one coordinate costs
-`42 n + 28 L + 3` before the table writes, which is `O(nL)` under the gate;
-for all `16(L-1)` coordinates this would be `O(nL)` as well.  **Only the two
+Together with q18's `42 n + 1` for the boundary score, the two loops cost
+`42 n + 28 L + 2` before the table writes (a driver that sequences them
+would add at least one dispatch, and no driver is refined), which is
+`O(nL)` under the gate; for all `16(L-1)` coordinates this would be
+`O(nL)` as well.  **Only the two
 per-coordinate word computations are refined in Lean**; the driver, the
 writes, `BTabMem`, `(S)` and the assembly are not.
 
@@ -110,19 +115,28 @@ STATUS: <<E43 stays OPEN: this packet refines the lagCount word of the (BND) tab
 ## 3. What the verifier checks
 
 [verify_506_guard_q19.py](verify_506_guard_q19.py) parses the module and
-checks with exact integer arithmetic: the register table (every index below
-32, distinct within each defining module), the instruction-list lengths
-(`lagInd` 7, `lagInc` 5), the block costs `2k+1` (15, 11), the body cost
-`27 = 1 + 15 + 11`, the loop cost `28 j + 1`, the gate accounting
-`28 L + 1 <= 28 n L + 1` and the per-coordinate `42 n + 28 L + 3` bound for
-small `n, L` with `L <= n`, the position predicate (value form equals `Fin`
-form, and the indicator product equals the indicator) exhaustively over all
-genomes of length `L <= 4`, every shift `t <= 2L`, every letter pair, the
-prefix recurrence `lagPref (k+1) = lagPref k + indicator`, the bound
-`lagPref k <= k`, and `lagPref L = lagCount` (the filtered cardinality)
-exhaustively on the same finite family.  It also checks that the module
-contains no `sorry`, `admit` or `axiom`.  It checks no proof term; those are
-checked by `lake build`.
+checks with exact integer arithmetic: the register scope as Lean resolves
+it (q18's table, then q17 only for names q18 does not define), every index
+below 32, the registers q19 uses pairwise distinct, the constant registers
+never written, and no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`,
+`partial`, `extern`, `implemented_by` or `opaque`; the exact opcode and
+operand sequence of `lagInd` (7) and `lagInc` (5), with only `bin` and
+`load` instructions; the code trees `lagBody` and `lagLoop`; the `Runs`
+costs stated in the module (15 = 2*7+1, 11 = 2*5+1, the body
+`27 = 1 + 15 + 11`, the loop `28 j + 1`, the scan `28 L + 1`) and the gate
+inequality `28 L + 1 <= 28 n L + 1`; the `LagInv` fields and the
+`lagScan_runs` start registers `p = 0`, `q = t % L`, `j = L`, counter `0`;
+the position predicate (the module's `lagP` is the value form of the `Fin`
+form used by `lagCount`, and the indicator product equals the indicator)
+exhaustively over all genomes of length `L <= 4`, every shift `t <= 2L`,
+every letter pair; the prefix recurrence
+`lagPref (k+1) = lagPref k + indicator`, the bound `lagPref k <= k`, and
+`lagPref L = lagCount` (the filtered cardinality) exhaustively on the same
+finite family.  It checks no proof term; those are checked by `lake build`.
+It reports `OK: 778056 checks passed`, and the review's mutation suite
+([lean-506-guard-q19-review-506.md](lean-506-guard-q19-review-506.md) §8)
+finds that all 29 program, cost, invariant and definition mutations are
+rejected.
 
 ## Ledger
 
@@ -140,8 +154,9 @@ checked by `lake build`.
   (`lake build --wfail` clean for the module and for `AssemblyP1`;
   registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  arithmetic check of the program text and costs in the verifier.  No
-  independent review.
+  arithmetic check of the program text and costs in the verifier.
+  Independently reviewed: [lean-506-guard-q19-review-506.md](lean-506-guard-q19-review-506.md)
+  §Verdicts -- PASS with repairs R1-R3.
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial
   and does not use the noise rate); `0 < L`; word width `w`; the flat
   genome region `GenomeFlat st gb g` with `gb + L <= 2^w`, `4 <= 2^w`,
@@ -150,7 +165,7 @@ checked by `lake build`.
   used only for the word fits and the final `O(nL)` accounting.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM9.lean`; the seven
   `#print axioms` registrations in `AssemblyP1.lean`;
-  [verify_506_guard_q19.py](verify_506_guard_q19.py) (778103 checks, OK);
+  [verify_506_guard_q19.py](verify_506_guard_q19.py) (778056 checks, OK);
   [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
@@ -178,4 +193,7 @@ checked by `lake build`.
   `origin/research/506-s50-leanq18-20261217` (`07947cfd`) with
   `origin/optimal-noisy` merged.  Lean commit: `6a655638` (the module, the
   verifier and the seven endpoint registrations); the note and the E43
-  update follow in the next commit.
+  update follow in the next commit.  The independent review is on
+  `research/506-s50-leanq19chk-20261217`, which merges
+  `origin/optimal-noisy` (tip `e4b925df`, including the q18 review) into
+  the packet tip.

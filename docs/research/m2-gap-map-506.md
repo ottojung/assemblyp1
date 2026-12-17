@@ -340,7 +340,7 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q18-review-506.md](lean-506-guard-q18-review-506.md) §Verdict
+AUDIT: [lean-506-guard-q19-review-506.md](lean-506-guard-q19-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (verifier and documentation only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
 NOTE: [lean-506-guard-q19-506.md](lean-506-guard-q19-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet refines the lagCount word of the (BND) table build for one coordinate - the pair-indicator block lagInd (15 steps), the counter block lagInc (11 steps, with q = (p+t) mod L recomputed by one addition and one mod), the 27-step body re-establishing the LagInv invariant, and the loop lagLoop at 28 j + 1 steps leaving lagCount in the counter (lagScan_runs, lagPref_eq_lagCount) - so that with q18 both table words are computed per coordinate from the flat input in O(nL) under the gate, but the driver over the 16(L-1) coordinates and the table writes, BTabMem, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
