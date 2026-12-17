@@ -39,6 +39,18 @@ instead of the stated `s = G-d = 17` (both happen to vanish). The verifier is
 repaired to use `G - d`; no count changes. No theorem, proof step or finite
 count changes otherwise.
 
+**Later repair note (2026-12-17, R-O3R4-6).** The split
+`D_{G-d} = -T A_k - C` of Sec. 4.3 defines `C`; with the slip-corrected
+correction the exact leading coefficient is `(T-D0) A_k`, i.e.
+`C := w - (T-D0) A_k` ([x10-o3-rotcls4-506.md](x10-o3-rotcls4-506.md)
+Sec. 2.4, audited in
+[x10-o3-rotcls4-506-review.md](x10-o3-rotcls4-506-review.md)). The
+introduction's summary sentence "negative semidefinite" is too strong: the
+quadratic form is not negative semidefinite at `m = 25`, `L = 21`, `d = 4`,
+`k = 2` (`v = (119,-9,126,0)`, `v^T M v = 1008 > 0`), and only the binary
+reading `D_{G-d}(p) <= 0` for `p in {0,1}^q` is supported. No theorem, proof
+step or finite count of this note changes.
+
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) (R-A1..R-A4),
 [x10-o3-lagfib-506.md](x10-o3-lagfib-506.md) (R-LF1..R-LF2),

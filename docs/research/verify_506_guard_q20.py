@@ -95,6 +95,11 @@ def read(path: Path) -> str:
     return strip_comments(path.read_text(encoding="utf-8"))
 
 
+def norm(s: str) -> str:
+    """Collapse whitespace so a statement can be compared exactly."""
+    return " ".join(s.split())
+
+
 # ---------------------------------------------------------------------------
 # polynomials over the atoms n, L, G (GB L), i, j
 # ---------------------------------------------------------------------------
@@ -404,6 +409,40 @@ def theorem_stmt(src: str, name: str) -> str:
     return src[start:k]
 
 
+def theorem_concl(src: str, name: str) -> str:
+    """The normalized conclusion of a theorem, after the final binder colon."""
+    stmt = theorem_stmt(src, name)
+    if " :\n" in stmt:
+        return norm(stmt.rsplit(" :\n", 1)[-1])
+    return norm(stmt.rsplit(" : ", 1)[-1])
+
+
+def struct_fields(src: str, name: str) -> dict[str, str]:
+    """The named fields of a structure, each normalized, in source order."""
+    m = re.search(r"structure\s+" + re.escape(name) + r"\b", src)
+    if not m:
+        raise Fail(f"structure {name} not found")
+    k = src.find("where\n", m.end())
+    if k < 0:
+        raise Fail(f"structure {name} has no 'where'")
+    lines = src[k + len("where\n"):].split("\n")
+    body = []
+    for line in lines:
+        if line and not line[0].isspace():
+            break
+        body.append(line)
+    parts = re.split(r"(?m)^\s+(h[A-Za-z0-9_']+) :", "\n".join(body))
+    fields = {}
+    for k in range(1, len(parts), 2):
+        fields[parts[k]] = norm(parts[k + 1])
+    return fields
+
+
+def field_conj(fields: dict[str, str], name: str) -> list[str]:
+    """The conjuncts of a field whose value is a conjunction."""
+    return [norm(p) for p in fields[name].split("∧")]
+
+
 def verify_module(text: str, ram7: str, ram8: str, ram9: str) -> None:
     # register scope of the two sources
     regs8 = parse_regs(ram8)
@@ -485,6 +524,130 @@ def verify_module(text: str, ram7: str, ram8: str, ram9: str) -> None:
     check(trees["bndStage"] == ("seq", ("atom", "drvLoop"),
                                ("seq", ("block", "bndSetup"), ("atom", "bndLoop"))),
           "bndStage code tree")
+
+    # ---- the exact statements: invariants, fields and conclusions ----
+    inv_fields = struct_fields(text, "DrvInv")
+    expected_inv = {
+        "hN": "regVal st rN = n",
+        "hLr": "regVal st rL = L",
+        "hOne": "regVal st rOne = 1",
+        "hZero": "regVal st rZero = 0",
+        "hC0": "regVal st rC0 = 3481 * L",
+        "hL59": "regVal st rL59 = 59 * L",
+        "hBase": "regVal st rBase = base",
+        "hRb": "regVal st rRb = rb",
+        "hGb": "regVal st rGb = gb",
+        "hAi": "regVal st rAi = bT L u",
+        "hBi": "regVal st rBi = bDen n L",
+        "hTwo": "regVal st rTwo = u",
+        "hS": "regVal st rS = i",
+        "hOut": "regVal st rOut = base + 2 * i",
+        "hRem": "regVal st rRem = GB L - i",
+        "hi": "i ≤ GB L",
+        "hReads": "ReadsFlat st rb r",
+        "hGenome": "GenomeFlat st gb g",
+        "hTab": norm(
+            "∀ j : Fin (GB L), j.val < i → st.mem (encode w (base + 2 * j.val)) ="
+            " encode w (bX n L (xiSum hL0 r (coordAt L j).1 (coordAt L j).2.1 (coordAt L j).2.2)) ∧"
+            " st.mem (encode w (base + 2 * j.val + 1)) ="
+            " encode w (lagCount hL0 g ((coordAt L j).1.val + 1) (coordAt L j).2.2 (coordAt L j).2.1)"),
+    }
+    check(inv_fields == expected_inv,
+          "DrvInv has exactly the expected fields (the two BTabMem words)")
+    fit_fields = struct_fields(text, "DrvFits")
+    expected_fits = {
+        "hL2": "2 ≤ L",
+        "hn": "0 < n",
+        "hw": "256 ≤ 2 ^ w",
+        "hRbW": "rb + n * L + L < 2 ^ w",
+        "hGbW": "gb + L ≤ 2 ^ w",
+        "hLw": "L < 2 ^ w",
+        "h2w": "2 * L < 2 ^ w",
+        "hL59": "59 * L < 2 ^ w",
+        "hC0": "3481 * L < 2 ^ w",
+        "hBig": "14000 * n * L < 2 ^ w",
+        "hBaseW": "base + 2 * GB L < 2 ^ w",
+        "hDisjR": "base + 2 * GB L ≤ rb",
+        "hDisjG": "rb + n * L ≤ gb",
+    }
+    check(fit_fields == expected_fits, "DrvFits has exactly the expected fields")
+
+    check(theorem_concl(text, "DrvInv.btab") == "BTabMem st base hL0 g r",
+          "DrvInv.btab concludes BTabMem")
+    check(theorem_concl(text, "preLag_runs") == norm(
+        "∃ t, Runs preLag st t (42 * n + 28 * L + 51) ∧"
+        " DrvInv t n L u base rb gb g r hL0 i ∧ t.mem = st.mem ∧"
+        " regVal t rAcc = bX n L (xiSum hL0 r (coordAt L ⟨i, hi⟩).1 (coordAt L ⟨i, hi⟩).2.1"
+        " (coordAt L ⟨i, hi⟩).2.2) ∧"
+        " regVal t rCnt = lagCount hL0 g ((coordAt L ⟨i, hi⟩).1.val + 1)"
+        " (coordAt L ⟨i, hi⟩).2.2 (coordAt L ⟨i, hi⟩).2.1"),
+        "preLag_runs states the memory, bX and lagCount conclusions")
+    check(theorem_concl(text, "drvStep") == norm(
+        "∃ t, Runs drvBody st t (42 * n + 28 * L + 65) ∧"
+        " DrvInv t n L u base rb gb g r hL0 (i + 1)"),
+        "drvStep re-establishes the invariant at i+1")
+    check(theorem_concl(text, "storeStep") == norm(
+        "∃ t, Runs (block storeAdv) st t 13 ∧"
+        " DrvInv t n L u base rb gb g r hL0 (i + 1)"),
+        "storeStep re-establishes the invariant at i+1")
+    check(theorem_concl(text, "drvLoop_runs") == norm(
+        "∃ t K, Runs drvLoop st t K ∧"
+        " K = (42 * n + 28 * L + 66) * (GB L - i) + 1 ∧"
+        " DrvInv t n L u base rb gb g r hL0 (GB L)"),
+        "drvLoop_runs leaves the invariant at GB")
+    check(theorem_concl(text, "bndStage_runs") == norm(
+        "∃ t K, Runs bndStage st t K ∧"
+        " K = (42 * n + 28 * L + 114) * GB L + 25 ∧"
+        " (regVal t wOK = 1 ↔ bndConjOK hn hL0 u g r = true)"),
+        "bndStage_runs outputs exactly the (BND) bit")
+    check(theorem_stmt(text, "bndStage_cost_le").lstrip().startswith(
+        "{n L : ℕ} (hL : 2 ≤ L) (hLn : L ≤ n) :"),
+        "bndStage_cost_le takes the gate's L <= n")
+    check("(hS0 : regVal st rS = 0) (hOut0 : regVal st rOut = base)"
+          " (hRem0 : regVal st rRem = GB L)" in norm(theorem_stmt(text, "bndStage_runs")),
+          "bndStage_runs starts the driver at i = 0")
+    check(theorem_concl(text, "GB_le_mul") == "GB L ≤ 16 * L",
+          "GB_le_mul states GB L <= 16 L")
+    check(theorem_concl(text, "bX_le") ==
+          "bX n L (xiSum hL r s a b) ≤ 6962 * n * L", "bX_le states 6962 n L")
+
+    def conj(name: str) -> list[str]:
+        return [norm(p) for p in theorem_concl(text, name).split("∧")]
+
+    for wanted in ("regVal (execBlock coordSlice st) rJ = i / 16",
+                   "regVal (execBlock coordSlice st) rP = i % 16 / 4",
+                   "regVal (execBlock coordSlice st) rQ = i % 16 % 4"):
+        check(wanted in conj("coordSlice_runs"), f"coordSlice_runs has {wanted}")
+    for wanted in ("regVal (execBlock xiPre st) rOff = L - (s + 1)",
+                   "regVal (execBlock xiPre st) rA = a",
+                   "regVal (execBlock xiPre st) rB = b",
+                   "regVal (execBlock xiPre st) rI = n",
+                   "regVal (execBlock xiPre st) rPtr = rb",
+                   "regVal (execBlock xiPre st) rAcc = 0"):
+        check(wanted in conj("xiPre_runs"), f"xiPre_runs has {wanted}")
+    for wanted in ("regVal (execBlock lagPre st) rT = s + 1",
+                   "regVal (execBlock lagPre st) rA = b",
+                   "regVal (execBlock lagPre st) rB = a",
+                   "regVal (execBlock lagPre st) rP = 0",
+                   "regVal (execBlock lagPre st) rQ = (s + 1) % L",
+                   "regVal (execBlock lagPre st) rJ = L",
+                   "regVal (execBlock lagPre st) rCnt = 0"):
+        check(wanted in conj("lagPre_runs"), f"lagPre_runs has {wanted}")
+    for wanted in ("(execBlock storeAdv st).mem (encode w out) = encode w acc",
+                   "(execBlock storeAdv st).mem (encode w (out + 1)) = encode w cnt",
+                   "regVal (execBlock storeAdv st) rOut = out + 2",
+                   "regVal (execBlock storeAdv st) rS = i + 1",
+                   "regVal (execBlock storeAdv st) rRem = rem - 1"):
+        check(wanted in conj("storeAdv_runs"), f"storeAdv_runs has {wanted}")
+    for wanted in ("regVal (execBlock bndSetup st) wT = bT L u",
+                   "regVal (execBlock bndSetup st) wDen = bDen n L",
+                   "regVal (execBlock bndSetup st) wU = u",
+                   "regVal (execBlock bndSetup st) wC = bOff n L",
+                   "regVal (execBlock bndSetup st) wPtr = base",
+                   "regVal (execBlock bndSetup st) wRem = GB L",
+                   "regVal (execBlock bndSetup st) wOK = 1",
+                   "regVal (execBlock bndSetup st) wOne = 1"):
+        check(wanted in conj("bndSetup_runs"), f"bndSetup_runs has {wanted}")
 
     # loop costs, parsed from the predecessor modules
     m = re.search(r"theorem xiLoop_runs\b.*?K = (42 \* i \+ 1) ∧", ram8, re.S)
@@ -646,6 +809,41 @@ MUTATIONS = [
      "(.seq (block lagPre) lagLoop)", "(.seq (block lagPre) xiLoop)", 1),
     ("register collision", "AssemblyP1/Noisy5BLGuardRAM8.lean",
      "abbrev rQ : Reg := 20", "abbrev rQ : Reg := 2", 1),
+    ("DrvInv hTab odd address", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "st.mem (encode w (base + 2 * j.val + 1)) =",
+     "st.mem (encode w (base + 2 * j.val + 2)) =", 1),
+    ("DrvInv hTab bX -> lagCount", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "encode w (bX n L (xiSum hL0 r (coordAt L j).1 (coordAt L j).2.1 (coordAt L j).2.2)) ∧",
+     "encode w (lagCount hL0 g ((coordAt L j).1.val + 1) (coordAt L j).2.2 (coordAt L j).2.1) ∧", 1),
+    ("DrvInv.btab base+1", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "BTabMem st base hL0 g r := by", "BTabMem st (base + 1) hL0 g r := by", 1),
+    ("drvLoop_runs GB-1", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "DrvInv t n L u base rb gb g r hL0 (GB L) := by",
+     "DrvInv t n L u base rb gb g r hL0 (GB L - 1) := by", 2),
+    ("bndStage_runs bit = false", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "(regVal t wOK = 1 ↔ bndConjOK hn hL0 u g r = true)",
+     "(regVal t wOK = 1 ↔ bndConjOK hn hL0 u g r = false)", 1),
+    ("storeStep index i", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "Runs (block storeAdv) st t 13 ∧ DrvInv t n L u base rb gb g r hL0 (i + 1)",
+     "Runs (block storeAdv) st t 13 ∧ DrvInv t n L u base rb gb g r hL0 i", 1),
+    ("lagPre_runs rT = s", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "regVal (execBlock lagPre st) rT = s + 1 ∧",
+     "regVal (execBlock lagPre st) rT = s ∧", 1),
+    ("preLag_runs mem", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "t.mem = st.mem ∧", "t.mem = t.mem ∧", 1),
+    ("DrvFits hBig 13000", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "hBig : 14000 * n * L < 2 ^ w", "hBig : 13000 * n * L < 2 ^ w", 1),
+    ("bndStage_cost_le hLn weak", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "(hL : 2 ≤ L) (hLn : L ≤ n) :", "(hL : 2 ≤ L) (hLn : L ≤ n + 1) :", 1),
+    ("GB_le_mul 15", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "theorem GB_le_mul (L : ℕ) : GB L ≤ 16 * L", "theorem GB_le_mul (L : ℕ) : GB L ≤ 15 * L", 1),
+    ("coordSlice_runs rJ/15", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     "regVal (execBlock coordSlice st) rJ = i / 16",
+     "regVal (execBlock coordSlice st) rJ = i / 15", 1),
+    ("lagPre mod -> div", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     ".bin .mod rQ rQ rL,", ".bin .div rQ rQ rL,", 1),
+    ("xiPre ptr -> rBase", "AssemblyP1/Noisy5BLGuardRAM10.lean",
+     ".mov rPtr rRb,", ".mov rPtr rBase,", 1),
 ]
 
 
