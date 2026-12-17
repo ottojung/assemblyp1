@@ -10,6 +10,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from tex_source import strip_comments
@@ -107,6 +108,63 @@ class VisibleRevisionTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 1)
                 self.assertIn("Invalid or absent frozen Lean and Mathlib metadata", result.stderr)
+
+
+class CommitLocationTests(unittest.TestCase):
+    url = verifier.COMMIT_PREFIX + "a" * 40
+
+    def test_wrapped_visible_url_is_on_the_annotated_appendix_page(self):
+        text = (
+            "Title page\fC Reproducing the results\fBody\nC\n\nReproducing the results\f"
+            f"Exact source revision:\n{self.url[:48]}\n{self.url[48:]}\n"
+            "D\nThe historical likelihood referent"
+        )
+        verifier.verify_commit_location(text, {4}, self.url)
+
+    def test_rejects_a_title_page_copy_or_annotation(self):
+        appendix = f"\fC\nReproducing the results\nExact source revision:\n{self.url}\n"
+        for title, links in (("Title " + self.url, {2}), ("Title", {1, 2})):
+            with self.subTest(title=title, links=links), self.assertRaisesRegex(ValueError, "title page"):
+                verifier.verify_commit_location(title + appendix, links, self.url)
+
+    def test_rejects_a_url_printed_in_the_following_appendix(self):
+        text = (
+            "Title page\fC\nReproducing the results\nBuild instructions\f"
+            f"D\nThe historical likelihood referent\nExact source revision:\n{self.url}"
+        )
+        with self.assertRaisesRegex(ValueError, "missing from the reproducibility appendix"):
+            verifier.verify_commit_location(text, {3}, self.url)
+
+    def test_rejects_a_visible_url_that_only_starts_with_the_expected_url(self):
+        for suffix in ("f", "/files", "?view=full", "#readme"):
+            text = f"Title page\fC Reproducing the results\nExact source revision:\n{self.url}{suffix}\n"
+            with self.subTest(suffix=suffix), self.assertRaisesRegex(ValueError, "missing from the reproducibility appendix"):
+                verifier.verify_commit_location(text, {2}, self.url)
+
+    def test_location_does_not_make_an_unrelated_annotation_sufficient(self):
+        xml = (
+            f'<pdf2xml><page number="2"><text><a href="https://example.invalid">{self.url}</a></text>'
+            f'<text><a href="{self.url}">Source metadata</a></text></page></pdf2xml>'
+        )
+        with patch.object(verifier.shutil, "which", return_value="pdftohtml"), \
+             patch.object(verifier.subprocess, "check_output", return_value=xml):
+            with self.assertRaisesRegex(ValueError, "printed source revision URL does not link"):
+                verifier.verify_clickable_commit(Path("paper.pdf"), {2}, self.url)
+
+    def test_wrapped_clickable_url_can_use_more_than_one_annotation(self):
+        xml = (
+            f'<pdf2xml><page number="2"><text><a href="{self.url}">{self.url[:48]}</a></text>'
+            f'<text><a href="{self.url}">{self.url[48:]}</a></text></page></pdf2xml>'
+        )
+        with patch.object(verifier.shutil, "which", return_value="pdftohtml"), \
+             patch.object(verifier.subprocess, "check_output", return_value=xml):
+            verifier.verify_clickable_commit(Path("paper.pdf"), {2}, self.url)
+
+    def test_visible_url_requires_an_annotation_on_its_page(self):
+        text = f"Title page\fC Reproducing the results\nExact source revision:\n{self.url}\fOther"
+        for links in (set(), {3}):
+            with self.subTest(links=links), self.assertRaisesRegex(ValueError, "annotation does not match"):
+                verifier.verify_commit_location(text, links, self.url)
 
 
 class DeclarationTests(unittest.TestCase):
