@@ -1,10 +1,13 @@
 # Operational word-RAM refinement of the guard's `(Q)` stage, composed (#506 milestone 3, exactly `epsilon = 1/20`, E43)
 
 Status: **research note plus kernel-checked Lean module
-`AssemblyP1/Noisy5BLGuardRAM6.lean`, partial stage refinement** (no
-independent review yet; E43 remains OPEN). Session 50, 2026-12-17, branch
+`AssemblyP1/Noisy5BLGuardRAM6.lean`, partial stage refinement**
+(independently reviewed in
+[lean-506-guard-q16-review-506.md](lean-506-guard-q16-review-506.md):
+PASS with repairs R1-R3; E43 remains OPEN). Session 50, 2026-12-17, branch
 `research/506-s50-leanq16-20261217`, based on
-`origin/research/506-s50-leanq15-20261216` (tip `3fae82a3`). Exactly
+`origin/research/506-s50-leanq15-20261216` (tip `3fae82a3`), with
+`origin/optimal-noisy` merged in. Exactly
 `epsilon = 1/20`; no other noise rate is considered. No milestone
 completion, `(GUARD)`, Theorem SG/SP, whole-guard runtime theorem or
 general lower bound is claimed, and **E43 remains OPEN** (Section 2).
@@ -67,9 +70,11 @@ exact integer test
 
 **Input layout (`QTabMem`).** For group `j`, nine consecutive words at
 `base + 9j` hold the cardinality of `qGroup n G_Q j`, the four group letter
-sums and the four group squared letter sums. The address space hypothesis
-is `base + 9 G_Q < 2^width`. The table is read-only for the whole stage
-(`Runs.mem_eq`).
+sums and the four group squared letter sums. This is the prepared-input
+sense: the table is already in memory as a hypothesis on the input state
+(`QTabMem`), and this program only reads it; it does not compute the
+statistics. The address space hypothesis is `base + 9 G_Q < 2^width`. The
+table is read-only for the whole stage (`Runs.mem_eq`).
 
 **The composed blocks.** `AssemblyP1/Noisy5BLGuardRAM6.lean` proves, in the
 word width `width n L`:
@@ -129,9 +134,11 @@ STATUS: <<E43 stays OPEN: the (Q) stage is now refined end to end - QTabMem tabl
 ## 3. What the verifier checks
 
 [verify_506_guard_q16.py](verify_506_guard_q16.py) parses the module and
-checks with exact integer arithmetic: the register table (32 registers,
-`0..31`), the instruction lists of the reused segments (`qPre*` 18,
-`qSeg*` 52 in total), the block-cost arithmetic (`2k+1` for a block of `k`
+checks with exact integer arithmetic: the register table of
+`AssemblyP1/Noisy5BLGuardRAM5.lean` (32 registers, `0..31`), the
+instruction lists of the reused segments (`qPre*` 18, `qSeg*` 52 in
+total) with the concatenation identities `qBody = qSeg1a ++ ... ++ qSeg5`
+and `qPre = qPre1 ++ ... ++ qPre4`, the block-cost arithmetic (`2k+1` for a block of `k`
 instructions: the flat body `105`, the final block `5`, the prelude `45`),
 the loop cost `106 = 1 + 105` per group and the total
 `636u + 2703 = 2 + 45 + (636u + 2651) + 5` for a range of `u`, the bound
@@ -140,8 +147,10 @@ the loop cost `106 = 1 + 105` per group and the total
 `filter_count_succ` exhaustively for small `G`, the median arithmetic
 `1 - (count < half) = (half <= count)`, the bridge identity
 `(300 card^2)^2 = card^4 * 90000` and the case split of the word bit
-against the `leSqrt` decision for a range of small values, and that the
-module contains no `sorry`, `admit` or `axiom`. It checks no proof term;
+against the `leSqrt` decision on samples that exercise both outcomes
+(2548 passing and 454 rejecting among the fixed deterministic samples),
+including the empty group and a boundary sample with `rhs = lhs` exactly,
+and that the module contains no `sorry`, `admit` or `axiom`. It checks no proof term;
 those are checked by `lake build`.
 
 ## Ledger
@@ -160,8 +169,10 @@ those are checked by `lake build`.
   (`lake build --wfail` clean for the module and for `AssemblyP1`;
   registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  arithmetic check of the program text and costs in the verifier. No
-  independent review.
+  arithmetic check of the program text and costs in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q16-review-506.md](lean-506-guard-q16-review-506.md)
+  (PASS with repairs R1-R3).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial
   and does not use the noise rate); `n >= 1`, `L >= 2`, `u >= 3`; word
   width `width n L`; input register values `n`, `L`, `u`, `base`; the
@@ -170,6 +181,8 @@ those are checked by `lake build`.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM6.lean`; the six `#print
   axioms` registrations in `AssemblyP1.lean`;
   [verify_506_guard_q16.py](verify_506_guard_q16.py);
+  [verify_506_guard_q16_review_instance.lean](verify_506_guard_q16_review_instance.lean);
+  [lean-506-guard-q16-review-506.md](lean-506-guard-q16-review-506.md);
   [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
