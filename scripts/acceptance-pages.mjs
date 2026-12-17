@@ -11,7 +11,8 @@
 // Live checks require the PDF, LaTeX ZIP, and build record. For a local
 // full-site check, put all three in dist/ and pass --require-paper.
 //
-// Requires chromedriver and chromium on PATH. Each browser run starts its own driver.
+// Browser checks require chromedriver and chromium on PATH. Presenter checks also
+// require the locked slide dependencies (npm ci --prefix slides).
 
 import { execSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
@@ -267,7 +268,20 @@ async function withChromedriver(fn) {
 }
 
 // ---------------------------------------------------------------- browser checks
-async function browserChecks(base, driverUrl) {
+async function runBrowserChecks(base) {
+  let notes
+  if (!previewAudienceOnly) {
+    const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs').catch((error) => {
+      if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error
+      throw new Error('Speaker note dependencies are missing. Run npm ci --prefix slides from the repository root.',
+        { cause: error })
+    })
+    notes = loadBiologistsNotes(previewDeck)
+  }
+  await withChromedriver((driverUrl) => browserChecks(base, driverUrl, notes))
+}
+
+async function browserChecks(base, driverUrl, notes) {
   console.log(`\n== browser acceptance (${base}) ==`)
 
   let sid = null
@@ -422,10 +436,7 @@ async function browserChecks(base, driverUrl) {
     const switchTo = (handle) => call('POST', `/session/${sid}/window`, { handle })
     let presenter
     let viewer
-    let notes
     if (!previewAudienceOnly) {
-      const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
-      notes = loadBiologistsNotes(previewDeck)
       presenter = await call('GET', `/session/${sid}/window`)
       const tab = await call('POST', `/session/${sid}/window/new`, { type: 'tab' })
       viewer = tab.handle
@@ -691,8 +702,6 @@ async function browserChecks(base, driverUrl) {
       const ptitle = await sh('return document.title')
       check(`deck ${label}: presenter mode loads`, ptitle.includes('Presenter'), ptitle)
       if (label === 'biologists') {
-        const { loadBiologistsNotes } = await import('../slides/scripts/speaker-notes.mjs')
-        const notes = loadBiologistsNotes()
         check('deck biologists: first speaker note matches the deck source',
           Boolean(await waitForPresenterNote(1, notes)))
 
@@ -1019,7 +1028,7 @@ if (paperOnly) {
     expectedSiteChecksums && checkPublishedSite(liveUrl, query),
   ])
 } else if (liveUrl || previewUrl) {
-  await withChromedriver((driverUrl) => browserChecks(liveUrl ?? previewUrl, driverUrl))
+  await runBrowserChecks(liveUrl ?? previewUrl)
 } else {
   staticChecks()
   if (failures > 0) {
@@ -1028,7 +1037,7 @@ if (paperOnly) {
   }
   const { server, url } = await startLocalServer()
   try {
-    await withChromedriver((driverUrl) => browserChecks(url, driverUrl))
+    await runBrowserChecks(url)
   } finally {
     server.close()
   }
