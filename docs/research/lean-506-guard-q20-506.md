@@ -2,8 +2,10 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM10.lean`, the coordinate driver of the `(BND)`
-table build composed with the table walk**.  No independent review of this
-packet exists yet.  Session 50, 2026-12-17, branch
+table build composed with the table walk**.  Independently reviewed in
+[lean-506-guard-q20-review-506.md](lean-506-guard-q20-review-506.md)
+(PASS with repairs R1-R3, verifier and documentation only).  Session 50,
+2026-12-17, branch
 `research/506-s50-leanq20-20261217`, based on
 `origin/research/506-s50-leanq19chk-20261217` (tip `a0dc2f3a`) with
 `origin/optimal-noisy` merged in.  Exactly `epsilon = 1/20`; no other noise
@@ -157,6 +159,14 @@ checks with exact integer arithmetic:
   (`2 k + 1` for a `k`-instruction block, `42 n + 1`, `28 L + 1`,
   `42 n + 28 L + 51`, `42 n + 28 L + 65`, `(42 n + 28 L + 66)(GB - i) + 1`,
   `(42 n + 28 L + 114) GB + 25`), as exact polynomials in `n`, `L`, `GB`;
+* the exact statements: the full `DrvInv` field dictionary (including the
+  two `BTabMem` words at `base + 2j` and `base + 2j + 1`), the full
+  `DrvFits` field dictionary, the conclusions of `preLag_runs`, `drvStep`,
+  `storeStep`, `drvLoop_runs`, `bndStage_runs` and `DrvInv.btab`, the
+  `bndStage_cost_le` signature `L ≤ n`, `GB_le_mul`, `bX_le`, the
+  conjuncts of `coordSlice_runs`, `xiPre_runs`, `lagPre_runs`,
+  `storeAdv_runs` and `bndSetup_runs`, and the `bndStage_runs` start
+  registers `rS = 0`, `rOut = base`, `rRem = GB`;
 * the `O(nL)` constant: the exact polynomial certificate
   `2944 nL - (42n+28L+114)(16(L-1)) = 448 L (n-L) + L(1824 n - 1376) + 672 n + 1824`,
   all terms nonnegative for `n >= L >= 2`;
@@ -168,10 +178,13 @@ checks with exact integer arithmetic:
   every prefix entry `j < i`;
 * no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`,
   `extern`, `implemented_by` or `opaque` occurs in the module;
-* a mutation suite (altered opcode, altered operand, altered cost, altered
-  loop constant, altered bound) is rejected.
+* a mutation suite of 26 mutations (altered opcode, altered operand,
+  altered cost, altered loop constant, altered bound, a code tree, a
+  register collision, an altered invariant word, an altered conclusion) is
+  rejected.
 
-It checks no proof term; those are checked by `lake build`.
+It checks no proof term; those are checked by `lake build`.  It reports
+`OK: 29404 checks passed, 26 mutations rejected`.
 
 ## Ledger
 
@@ -190,8 +203,10 @@ It checks no proof term; those are checked by `lake build`.
   (`lake build --wfail` clean for the module and for `AssemblyP1`;
   registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  arithmetic check of the parsed programs and costs in the verifier.  Not
-  yet independently reviewed.
+  arithmetic check of the parsed programs, costs and statements in the
+  verifier.  Independently reviewed in
+  [lean-506-guard-q20-review-506.md](lean-506-guard-q20-review-506.md)
+  (PASS with repairs R1-R3, verifier and documentation only).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial and
   does not use the noise rate); `n >= 1`, `2 <= L`, `0 < L`; word width
   `w`; the flat regions `ReadsFlat st rb r` and `GenomeFlat st gb g`; the
@@ -228,5 +243,6 @@ It checks no proof term; those are checked by `lake build`.
   explicit total cost.
 - **Branch and commit.** `research/506-s50-leanq20-20261217`, based on
   `origin/research/506-s50-leanq19chk-20261217` (`a0dc2f3a`) with
-  `origin/optimal-noisy` merged.  Lean commit: `0c43f022` (the module and
-  the eleven endpoint registrations).
+  `origin/optimal-noisy` merged.  Lean commits: `9bc5ab3c` (the module and
+  the eleven endpoint registrations) and `790017ce` (the note, verifier and
+  E43 entry); reviewed on `research/506-s50-leanq20chk-20261217`.
