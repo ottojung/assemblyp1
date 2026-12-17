@@ -98,7 +98,16 @@ jobs:
           cp downloaded-paper/assemblyp1-arxiv-source.zip \
             downloaded-paper/assemblyp1-white-paper.json slides/dist/
 
-      - name: Run browser acceptance against the built site
+      - name: Generate the Pages checksum manifest
+        id: pages-artifact
+        shell: bash
+        working-directory: slides/dist
+        run: |
+          set -euo pipefail
+          bash "$GITHUB_WORKSPACE/scripts/pages-site-checksums.sh" > "$RUNNER_TEMP/pages-site.sha256"
+          printf 'name=github-pages-attempt-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+
+      - name: Run acceptance against the built site
         timeout-minutes: 5
         shell: bash
         env:
@@ -108,7 +117,8 @@ jobs:
           export PATH="$CHROMEWEBDRIVER:$PATH"
           CHROME_BIN="$(command -v google-chrome)"
           export CHROME_BIN
-          args=(--shots "$RUNNER_TEMP/assemblyp1-pages-acceptance")
+          args=(--shots "$RUNNER_TEMP/assemblyp1-pages-acceptance"
+            --expected-site-checksums-file "$RUNNER_TEMP/pages-site.sha256")
           if [[ "$EVENT_NAME" != pull_request ]]; then
             args+=(--require-paper --expected-commit "$GITHUB_SHA")
           fi
@@ -119,16 +129,6 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-
-      - name: Generate the Pages checksum manifest
-        if: github.event_name != 'pull_request'
-        id: pages-artifact
-        shell: bash
-        working-directory: slides/dist
-        run: |
-          set -euo pipefail
-          bash "$GITHUB_WORKSPACE/scripts/pages-site-checksums.sh" > "$RUNNER_TEMP/pages-site.sha256"
-          printf 'name=github-pages-attempt-%s\n' "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
 
       - name: Upload the Pages checksum manifest
         if: github.event_name != 'pull_request'
