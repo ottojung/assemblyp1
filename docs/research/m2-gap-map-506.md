@@ -4633,6 +4633,36 @@ is the band statement of the note, **open**: `sup {Gap(ell) : spread <=
 
 **Independent audit (2026-12-17, `o7antiaudit` packet).** [x10-o7-anti-506-review.md](x10-o7-anti-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti_audit.py](verify_506_x10_o7_anti_audit.py), 688 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the closed form is re-derived and reproduces for L = 2..24, every constant and the K_L = 0 range are correct; R-A1: the hypothetical L = 40 value is -0.00030, not -0.00033); item 2 **PASS with repairs** (the exact best-coordinate Delta, the Bernstein certificate and n_box <= 4 B^4 (B+3) reproduce for every L = 4..80, with n_box(4) = 3025 and n_box(10) = 20659; the box sides tau >= 0 and p_g + tau >= eta_L are checked exactly; R-A2: the displayed w_L = C A^(L-2) C is not a maximiser at L = 25 and fails the upper side at L = 18..24, and LLT-1(ii) is cited outside its audited scope L >= L_D(C0)); item 3 **PASS** (the band proof is correct, an exhaustive L = 4 check confirms the reduction, and the band-restricted box supremum equals the full one); item 4 **PASS with repairs** (the constants, the threshold 600000 and the M3 scope are correct; R-A3: the chain `< 21/10 < ln 8` is false since ln 8 < 21/10, and the true bound is < 2 < ln 8); item 5 **PASS with repairs** (the box supremum 931/12500, the single-coordinate supremum 931/12500 and the product supremum 3635989777/33750000000 reproduce; R-A4: the projection-plus-union supremum is 11137741/3600000, ratio 11137741/268128 = 41.53..., not 6 and 80.55...); item 6 **PASS** (O7 stays OPEN, E27 keeps its label, no leaf upgraded, (6.1*) outside [4,80], (H-cov) and (6.1) in general are not claimed; the failed approaches are correctly scoped after R-A5); item 7 **PASS with repairs** (the 3422 checks rerun OK and six real mutations are killed, but R-V1--R-V4: block [G]'s mutation tests are constant-level tautologies, one check was literally vacuous, projection_sup implemented the wrong formula, and [F] checks 50 corners, not every corner; the independent audit verifier has 688 exact checks, no shared code)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Range extension and joint band analysis; the joint route is capped
+(2026-12-17, `o7anti2` packet; unaudited).** The note
+[x10-o7-anti2-506.md](x10-o7-anti2-506.md) §0 (exact verifier
+[verify_506_x10_o7_anti2.py](verify_506_x10_o7_anti2.py), 5010 exact
+checks) continues the anti packet. Verified finite, exact: the
+single-coordinate Bernstein box of Theorem A2 (both box sides checked
+directly, no LLT-1(ii)) gives a `(7/8,1/8)` witness at `n = n_L`,
+`B = B_L` for every `L = 4..419` - hence `(6.1)` at the two-run pair on
+that range, extending the audited `[4,80]` - and for `L = 4..464` with the
+exact per-coordinate variance `Var_x(F_w)` in place of the envelope
+`eta_L^2`. The envelope certificate fails exactly at `L = 420` (and on
+`[420,421]`, `[464,466]`, `[508,511]`, `[552,555]` up to `L = 600`); the
+variance certificate fails at `L = 465` and holds again at `466`. Proved:
+the exact per-coordinate second moment `m_d` in `O(K_L)` form (Theorem
+D3); and the joint band analysis (Theorem D2): every coordinate of a
+`(7/8,1/8)` orthant must reach its own `7/8` quantile under `g`
+(`Pr_g[O] <= Pr_g[A(w) >= ell_w]`), the band orthant is sandwiched
+between two single-coordinate events `2 eta_L` apart, and the joint
+Chernoff exponent is at most `(n/2) t^T M_S^{-1} t/(1-c_*/3)` with
+`t_w <= Delta_w`, i.e. at most `24L(L+2)(1+c_*/3)` times the
+single-coordinate exponent under `(H-cov)`. The finite oracle gain is
+`<= 1.36` (M5, `L = 4..10`) and at `n = 1, L = 4` the joint box sup equals
+the single-coordinate sup (`931/12500`) exactly. So no joint
+lower-orthant Chernoff bound of this class was found to extend the
+range qualitatively; `(6.1*)` outside `[4,419]`, `(H-cov)` in general and
+`(6.1)` in general remain **OPEN**. Lemma W and O7 stay **OPEN**; E27
+keeps its label.
+
+**Independent audit (2026-12-17, `o7anti2audit` packet).** [x10-o7-anti2-506-review.md](x10-o7-anti2-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti2_audit.py](verify_506_x10_o7_anti2_audit.py), 236860 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the generating function, full_d, the m_d formula and the a_d formula are correct and independently reproduce the direct sums; R-O7A2-1: the displayed e_L recurrence misses the factor 59^{-(K_L+1)} in both cases - the packet verifier implements the correct one; R-O7A2-2: 59 e_L is not 59^{K+1} e_L and no T is defined in Section 0; R-O7A2-9: O(K_L) holds for d = O(1), as used; the L=4 values Var_g/eta_L^2 and Var_S/eta_L^2 are correct, recomputed exactly and matched against the brute-force variance); item 2 **PASS** (the exact sweep L=4..600 is independently reproduced: envelope range [4,419], first failure 420, failure intervals [420,421],[464,466],[508,511],[552,555] and no others, both box sides at every L, variance range [4,464], failure only at 465, recovery at 466; the extension of the audited [4,80] is strict; x_25 matches the audited pin but is not tested by the packet verifier); item 3 **PASS with repairs** (the per-coordinate inequality, the band sandwich with 2/x_L and the per-lambda Bernstein step are correct; R-O7A2-3: t_w <= Delta_w is not proved for an arbitrary witness - it is exact for the D1 box; R-O7A2-4: the displayed lambda_* and best exponent are not optimal, the correct bound is (n/2) t^T M_S^{-1} t; R-O7A2-5: (H-cov) is stated for M_g only, the M_S analogue is a separate hypothesis (verified finite L=4..10 here), |Delta|^2 needs max_w |Delta_w|, and the factor against n x_L^2/8 is 96 L(L+2), not 24 L(L+2)(1+c_*/3); R-O7A2-7: the exact oracle gain is 1.3762 at L=4, not <= 1.36, because verify_506_lemmaw_multi.py's joint second moment omits the sign (-1)^{k+k'}; the n=1 joint box sup 931/12500 is exact); item 4 **PASS with repairs** (the note states it as a report of attempts; R-O7A2-6 narrows the gap map's can extend); item 5 **PASS** (O7 stays OPEN, E27 keeps its label, (6.1*) outside the range, (H-cov) and (6.1) in general remain open, no leaf upgraded, no removed claim reintroduced, no merged theorem contradicted; the note names research/506-s50-o7anti2-20261217 and 20261717 occurs nowhere in the repository); item 6 **PASS with repairs** (the verifier reruns OK (5010 exact checks) in 2m14s at 34 MB and kills 9 of 10 real mutations, the survivor a slack n-bound; R-O7A2-8: [A]'s normalisation and [G]'s m_d check are constant-level, x_25 is not pinned, the variance recovery at 466 and the separate box sides are not checked, [H] is missing from the Section 7 list)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
