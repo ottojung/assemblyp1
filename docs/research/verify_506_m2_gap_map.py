@@ -13,8 +13,8 @@ Standard library only.  It checks, with exact string matching only:
     treated as one space);
   * every label is one of the five allowed labels, and its quoted status
     contains the fixed token(s) for that label;
-  * every tree line names a defined entry and agrees with that entry's
-    label, and every entry is used exactly once in the tree.
+  * the tree has at least one node, each tree line names a defined entry
+    and agrees with its label, and every entry is used exactly once.
 
 It does not check any mathematical claim, any proof, or whether a quoted
 note is itself correct.
@@ -230,9 +230,11 @@ def main():
     # ---- tree -------------------------------------------------------------
     tree = []
     for line in text.splitlines():
-        m = re.match(r"^\s*- .*\[([A-Z-]+)\] \((E\d+)\)\s*$", line)
+        m = re.match(r"^\s*- .*\[([^\]]*)\] \((E\d+)\)\s*$", line)
         if m:
             tree.append((m.group(1), m.group(2)))
+    if not tree:
+        ok &= fail("gap map has no tree entries")
     try:
         entries = entry_blocks(text)
     except ValueError as error:
@@ -260,7 +262,7 @@ def main():
     # ---- settling entries -------------------------------------------------
     for eid, fields in entries.items():
         for key in ("NODE", "LABEL", "NOTE", "STATUS"):
-            if not fields.get(key):
+            if not norm(fields.get(key, "")):
                 ok &= fail("%s missing %s" % (eid, key))
         if "LABEL" in fields and fields["LABEL"] not in LABELS:
             ok &= fail("%s has invalid label %r" % (eid, fields["LABEL"]))
@@ -275,12 +277,12 @@ def main():
                 ok &= good
                 if path is not None:
                     ok &= check_section(path, section)
-                    status = fields.get("STATUS", "")
+                    status = norm(fields.get("STATUS", ""))
                     body = section_text(path.read_text(), section) or ""
-                    if norm(status) not in body:
+                    if status and status not in body:
                         ok &= fail("%s STATUS not found verbatim in %s §%s"
                                    % (eid, note, section))
-                    else:
+                    elif status:
                         count()
         if "AUDIT-STATUS" in fields and "AUDIT" not in fields:
             ok &= fail("%s AUDIT-STATUS has no AUDIT citation" % eid)
