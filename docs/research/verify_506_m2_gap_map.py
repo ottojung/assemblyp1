@@ -12,9 +12,10 @@ Standard library only.  It checks, with exact string matching only:
     verbatim in the cited note and section (markdown line wrapping is
     treated as one space);
   * every label is one of the five allowed labels, and its quoted status
-    contains the fixed token(s) for that label;
-  * every tree line names a defined entry and agrees with that entry's
-    label, and every entry is used exactly once in the tree.
+    contains the fixed token(s) for that label; audited proofs also cite
+    a specific audit section and quote its evidence;
+  * the tree has at least one node, each tree line names a defined entry
+    and agrees with its label, and every entry is used exactly once.
 
 It does not check any mathematical claim, any proof, or whether a quoted
 note is itself correct.
@@ -107,44 +108,44 @@ def fail(msg):
     return False
 
 
+def markdown_headings(lines):
+    """Yield the line, level and text of headings outside fenced examples."""
+    fence = None
+    for index, line in enumerate(lines):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if marker:
+            run, suffix = marker.groups()
+            if fence is None:
+                if run[0] == "~" or "`" not in suffix:
+                    fence = run
+            elif run[0] == fence[0] and len(run) >= len(fence) and not suffix.strip():
+                fence = None
+            continue
+        if fence is None:
+            heading = re.match(r"^ {0,3}(#{1,6})\s+(.*)$", line)
+            if heading:
+                yield index, len(heading.group(1)), norm(heading.group(2))
+
+
 def section_text(text, section):
     """Return the normalized text of a named section, or None."""
-    if section == "Status":
-        lines = text.splitlines()
-        out = []
-        started = False
-        for line in lines:
-            if line.startswith("#"):
-                if started:
-                    break
-                started = True
-                continue
-            if started:
-                out.append(line)
-        return norm("\n".join(out))
     lines = text.splitlines()
-    level = None
-    start = None
+    headings = list(markdown_headings(lines))
+    if section == "Status" and headings:
+        end = headings[1][0] if len(headings) > 1 else len(lines)
+        return norm("\n".join(lines[headings[0][0] + 1:end]))
+
     wanted = norm(section)
-    for i, line in enumerate(lines):
-        m = re.match(r"^(#+)\s+(.*)$", line)
-        if not m:
-            continue
-        head = norm(m.group(2))
+    for position, (start, level, head) in enumerate(headings):
         if head in (wanted, wanted + ".", wanted + ":") or head.startswith(
             (wanted + " ", wanted + ". ", wanted + ": ")
         ):
-            start, level = i, len(m.group(1))
-            break
-    if start is None:
-        return None
-    out = []
-    for line in lines[start + 1:]:
-        m = re.match(r"^(#+)\s+", line)
-        if m and len(m.group(1)) <= level:
-            break
-        out.append(line)
-    return norm("\n".join(out))
+            end = next(
+                (index for index, depth, _ in headings[position + 1:] if depth <= level),
+                len(lines),
+            )
+            return norm("\n".join(lines[start + 1:end]))
+    return None
 
 
 def check_note(name):
@@ -230,9 +231,11 @@ def main():
     # ---- tree -------------------------------------------------------------
     tree = []
     for line in text.splitlines():
-        m = re.match(r"^\s*- .*\[([A-Z-]+)\] \((E\d+)\)\s*$", line)
+        m = re.match(r"^\s*- .*\[([^\]]*)\] \((E\d+)\)\s*$", line)
         if m:
             tree.append((m.group(1), m.group(2)))
+    if not tree:
+        ok &= fail("gap map has no tree entries")
     try:
         entries = entry_blocks(text)
     except ValueError as error:
@@ -260,7 +263,7 @@ def main():
     # ---- settling entries -------------------------------------------------
     for eid, fields in entries.items():
         for key in ("NODE", "LABEL", "NOTE", "STATUS"):
-            if not fields.get(key):
+            if not norm(fields.get(key, "")):
                 ok &= fail("%s missing %s" % (eid, key))
         if "LABEL" in fields and fields["LABEL"] not in LABELS:
             ok &= fail("%s has invalid label %r" % (eid, fields["LABEL"]))
@@ -268,41 +271,45 @@ def main():
             note, section = parse_citation(fields["NOTE"])
             if note is None:
                 ok &= fail("%s NOTE is not a note citation: %r" % (eid, fields["NOTE"]))
+            elif section is None:
+                ok &= fail("%s NOTE has no section" % eid)
             else:
-                if section is None:
-                    ok &= fail("%s NOTE has no section" % eid)
                 path, good = check_note(note)
                 ok &= good
                 if path is not None:
                     ok &= check_section(path, section)
-                    status = fields.get("STATUS", "")
+                    status = norm(fields.get("STATUS", ""))
                     body = section_text(path.read_text(), section) or ""
-                    if norm(status) not in body:
+                    if status and status not in body:
                         ok &= fail("%s STATUS not found verbatim in %s §%s"
                                    % (eid, note, section))
-                    else:
+                    elif status:
                         count()
+        label = fields.get("LABEL")
+        if label == "PROVED-AUDITED" and "AUDIT" not in fields:
+            ok &= fail("%s PROVED-AUDITED requires an AUDIT citation" % eid)
         if "AUDIT-STATUS" in fields and "AUDIT" not in fields:
             ok &= fail("%s AUDIT-STATUS has no AUDIT citation" % eid)
         if "AUDIT" in fields:
-            if not norm(fields.get("AUDIT-STATUS", "")):
+            audit_status = norm(fields.get("AUDIT-STATUS", ""))
+            if not audit_status:
                 ok &= fail("%s missing AUDIT-STATUS" % eid)
             note, section = parse_citation(fields["AUDIT"])
             if note is None:
                 ok &= fail("%s AUDIT is not a note citation" % eid)
+            elif section is None:
+                ok &= fail("%s AUDIT has no section" % eid)
             else:
                 path, good = check_note(note)
                 ok &= good
                 if path is not None:
                     ok &= check_section(path, section)
-                    astatus = fields.get("AUDIT-STATUS", "")
                     body = section_text(path.read_text(), section) or ""
-                    if norm(astatus) not in body:
+                    if audit_status and audit_status not in body:
                         ok &= fail("%s AUDIT-STATUS not found verbatim in %s §%s"
                                    % (eid, note, section))
-                    else:
+                    elif audit_status:
                         count()
-        label = fields.get("LABEL")
         if label in LABEL_TOKENS:
             blob = fields.get("STATUS", "") + " " + fields.get("AUDIT-STATUS", "")
             if not any(tok in blob for tok in LABEL_TOKENS[label]):
