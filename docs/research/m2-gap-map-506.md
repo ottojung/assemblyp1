@@ -1691,6 +1691,25 @@ changes status; O3 stays OPEN.**
 
 **Closes M2 if proved?** One of the four; see O1.
 
+**Audit (2026-12-17, O3-step packet).** The note above is independently
+audited in [x10-o3-step-506-review.md](x10-o3-step-506-review.md) §0. Verdicts
+with independent exact verifier
+[verify_506_x10_o3_step_audit.py](verify_506_x10_o3_step_audit.py) (34849
+exact checks, written from scratch, no code shared with the packet
+verifier). All eight items pass: step (a) refuted at `m = 25`, `L = 21`,
+`d = 4`, `u = 101` (exact `V_low` `{742741, 873813, 873814, 1398101,
+1398102, 1398106}`; non-rotation `873814` confirmed; failing lags `18, 19,
+20` with `D = 1, -2, 3`); step (b) refuted at `m = 31`, `L = 26`, `d = 4`,
+`u = 0101` (`rot_{+-2}(P)` lag-valid, spectrum-proportional, outside the
+end-swap orbit; further witnesses at `m = 33, 35, 41`); Lemma ZERO-LAG
+proved with its scope correctly limited to `r = 0`, `G >= L`, `d | m`;
+Lemma HIGH-ID proved and tested exactly; `C2-ROT` and `O3` stay OPEN, no
+leaf upgraded, no earlier merged theorem contradicted; the 34849 checks are
+non-vacuous. No wrong statement was found in the note, so no repair is
+needed. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (step (a) refuted: exact V_low {742741, 873813, 873814, 1398101, 1398102, 1398106} at m = 25, L = 21, d = 4, u = 101; non-rotation 873814 confirmed; failing lags 18, 19, 20 with D = 1, -2, 3); item 2 **PASS** (sharp range V_low = {P, rot_{+d}, rot_{-d}} for every G >= L instance with m <= 24 and every u; m = 25 is the first failure); item 3 **PASS** (step (b) refuted: rot_{+-2}(P) lag-valid and spectrum-proportional, outside the end-swap orbit, at m = 31, L = 26, d = 4, u = 0101; further witnesses at m = 33, 35, 41); item 4 **PASS** (Lemma ZERO-LAG proved; consequence correctly scoped to r = 0, G >= L, d | m); item 5 **PASS** (Lemma HIGH-ID proved and tested exactly on instances); item 6 **PASS** (refutations refute only the reduction route; C2-ROT and O3 stay OPEN; no leaf upgraded; no earlier merged theorem contradicted); item 7 **PASS** (failed approaches correctly stated; imports used only at audited scopes); item 8 **PASS** (34849 exact checks, non-vacuous, testing the stated claims). Overall: PASS; no repairs needed.>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
