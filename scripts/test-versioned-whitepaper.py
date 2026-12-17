@@ -72,8 +72,8 @@ class PublishTests(unittest.TestCase):
         fake.symlink_to(Path(__file__).resolve())
         self.build = self.root / "build"
         self.build.mkdir()
-        for filename in ("main.pdf", SOURCE, RECORD):
-            (self.build / filename).write_text(f"Fixture {filename}\n")
+        (self.build / "main.pdf").write_bytes(b"%PDF-fixture\n")
+        (self.build / SOURCE).write_bytes(b"source fixture\n")
         self.git("init", "-q")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
@@ -81,6 +81,15 @@ class PublishTests(unittest.TestCase):
         self.git("-c", "tag.gpgSign=false", "tag", "-a", TAG, "-m", "Edition")
         self.git("remote", "add", "origin", str(self.root))
         self.commit = self.git("rev-parse", "HEAD").strip()
+        record = {
+            "commit": self.commit,
+            "edition": TAG,
+            "source_date_epoch": int(self.git("show", "-s", "--format=%ct", self.commit)),
+            "pdftex_version": "pdfTeX fixture",
+            "sha256": hashlib.sha256((self.build / "main.pdf").read_bytes()).hexdigest(),
+            "source_zip_sha256": hashlib.sha256((self.build / SOURCE).read_bytes()).hexdigest(),
+        }
+        (self.build / RECORD).write_text(json.dumps(record))
 
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.root, text=True)
@@ -101,6 +110,13 @@ class PublishTests(unittest.TestCase):
 
     def update_state(self, **fields):
         self.state.write_text(json.dumps({**self.read_state(), **fields}))
+
+    def test_rejects_a_corrupt_source_before_creating_a_draft(self):
+        (self.build / SOURCE).write_bytes(b"tampered source\n")
+        before = self.read_state()
+        result = self.run_publish(code=1)
+        self.assertIn("source_zip_sha256", result.stderr)
+        self.assertEqual(self.read_state(), before)
 
     def test_retries_partial_upload_without_replacing_matching_asset(self):
         self.update_state(interrupt=True)
