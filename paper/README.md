@@ -77,6 +77,9 @@ not an immutable citation. New builds from signed `paper-vX.Y.Z` tags
 publish a versioned PDF, standalone LaTeX source, and build record. Before
 publication, the workflow verifies the annotated edition tag against the
 repository's pinned signing keys and checks that it names the built commit.
+When a rerun finds an already published edition, it checks the three asset
+names, upload states, and SHA-256 digests against the verified build. The
+workflow then downloads the public files and compares them byte for byte.
 The complete repository source is available from each signed tag.
 
 The main manuscript keeps the proofs and principal theorem statements.

@@ -129,8 +129,10 @@ class PublishTests(unittest.TestCase):
         self.assertEqual(self.read_state()["events"], ["create", PDF, SOURCE, RECORD, "publish"])
 
         published = self.read_state()
+        (self.build / PDF).unlink()
         self.run_publish()
         self.assertEqual(self.read_state(), published)
+        self.assertFalse((self.build / PDF).exists())
 
     def test_wrong_uploaded_digest_blocks_publication_and_is_repaired_on_retry(self):
         self.update_state(bad_digest=SOURCE)
@@ -140,6 +142,30 @@ class PublishTests(unittest.TestCase):
         self.update_state(bad_digest=None)
         self.run_publish()
         self.assertEqual(self.read_state()["events"], ["create", PDF, SOURCE, RECORD, SOURCE, "publish"])
+
+    def test_rejects_changes_to_an_already_published_edition(self):
+        self.run_publish()
+        published = self.read_state()
+        changes = {
+            "missing asset": ({"assets": published["release"]["assets"][:-1]}, "exactly the three manuscript assets"),
+            "extra asset": ({
+                "assets": published["release"]["assets"] + [{"name": "unexpected.txt"}],
+            }, "exactly the three manuscript assets"),
+            "changed digest": ({
+                "assets": [
+                    {**asset, "digest": "sha256:" + "0" * 64} if asset["name"] == PDF else asset
+                    for asset in published["release"]["assets"]
+                ],
+            }, "missing the verified asset " + PDF),
+            "prerelease": ({"prerelease": True}, "already published as a prerelease"),
+        }
+        for reason, (fields, diagnostic) in changes.items():
+            with self.subTest(reason=reason):
+                before = {**published, "release": {**published["release"], **fields}}
+                self.state.write_text(json.dumps(before))
+                result = self.run_publish(code=1)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertEqual(self.read_state(), before)
 
     def test_unrelated_draft_is_left_alone(self):
         self.update_state(interrupt=True)
