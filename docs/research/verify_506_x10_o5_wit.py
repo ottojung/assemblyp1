@@ -31,6 +31,10 @@ Blocks:
   [F] note text and gap map.
 
 Prints a check count and OK on success. Peak memory ~ 200 MB.
+
+An optional development checkpoint cache (O5_WIT_CACHE=<dir>) stores each
+prime's residues so an interrupted long run resumes; it changes no decision
+(cached records are re-validated by range checks and fresh spot residues).
 """
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
