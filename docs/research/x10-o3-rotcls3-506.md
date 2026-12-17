@@ -1,11 +1,43 @@
-# O3 `c = 2`, `q ∤ m`: the single-lag Laplacian claim at `s = G-d` is false from `m = 25`; exact counterexamples, the exact surviving range, and the corrected negative-definiteness statement (#506 milestone 2, exactly `eps = 1/20`)
+# O3 `c = 2`, `q ∤ m`: the single-lag Laplacian claim at `s = G-d` first fails at `m = 25`; exact counterexamples, the exact surviving range, and the corrected negative-definiteness statement (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; unaudited.** No Lean
-formalization, no milestone completion, no leaf upgraded. Issue #506,
-milestone 2, exactly `eps = 1/20`, under the scope lock in
+Status: **analytical note with exact finite checks; independently audited
+2026-12-17** ([x10-o3-rotcls3-506-review.md](x10-o3-rotcls3-506-review.md),
+PASS with repairs R-O3RC3-1 to R-O3RC3-6 below). No Lean formalization, no
+milestone completion, no leaf upgraded. Issue #506, milestone 2, exactly
+`eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3rotcls3-20261217`, based on the integration tip that
 contains `origin/optimal-noisy`.
+
+**Audit repair note (2026-12-17, R-O3RC3-1 to R-O3RC3-6).** Independently
+audited in [x10-o3-rotcls3-506-review.md](x10-o3-rotcls3-506-review.md) with
+[verify_506_x10_o3_rotcls3_audit.py](verify_506_x10_o3_rotcls3_audit.py)
+(written from scratch, no code shared with the packet verifier).
+R-O3RC3-1: connectivity of `{w > 0}` is claimed only for non-orbit `k`
+(Sec. 3 says so, the verdict table and the ledger did not); for an orbit `k`
+it already fails at `m = 13`, `L = 11`, `d = 2`, `u = 1`, `k = 1` (`q = 2`).
+Nonnegativity does hold for every `k`.
+R-O3RC3-2: "from `m = 25` on" and "from `m = 28` on" are first occurrences,
+not monotone thresholds: in the scan `m <= 40` no negative weight occurs at
+`m = 28` and no disconnected non-orbit positive graph at `m = 29` (the
+disconnectedness recurs only at `m = 32, 36, 38, 40`). The title, the
+verdict rows and the failed-approaches line (which said `m = 27` for
+disconnectedness) are narrowed accordingly.
+R-O3RC3-3: in the Sec. 4.1 proof the termwise equality
+`Delta_j (p_{j+r}+p_j) = p_{j+r}^2 - p_j^2 = 0` is false for binary `p`; the
+correct termwise value is `Delta_j`. The sum over `j < d` vanishes because
+`Delta` is `q`-periodic with `sum_{j<q} Delta_j = 0`.
+R-O3RC3-4: the sentence "Block B-F use the identity" is false: the packet
+verifier's blocks use the `C2-DEFECT` formula, not the zone identity. The
+identity is checked independently in the audit verifier (Block D).
+R-O3RC3-5: the Sec. 4.3 identity `sum_{edges} (p_i-p_j)^2 = (1/2) sum_c
+(p_c-p_{c+k})^2` has a spurious factor `1/2`: with edge multiplicities
+`a_ij`, `sum_{i<j} a_ij (p_i-p_j)^2 = sum_c (p_c-p_{c+k})^2 = -p^T a p`
+(at `q = 3`, `k = 1`, `p = (1,0,0)` both sides are `2`).
+R-O3RC3-6: the packet verifier's Block F kernel regression used `s = 13`
+instead of the stated `s = G-d = 17` (both happen to vanish). The verifier is
+repaired to use `G - d`; no count changes. No theorem, proof step or finite
+count changes otherwise.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) (R-A1..R-A4),
@@ -28,10 +60,12 @@ proved for `q ∤ m`, start the junction census.
 
 What is obtained: (1) is **REFUTED in general**. The Laplacian shape
 `-D_{G-d} = sum_{i<j} w_ij (p_i - p_j)^2` holds with *rational* weights, but
-the weights are **not all nonnegative** from `m = 25` on, and `{w > 0}` is
-**not always connected** from `m = 28` on; exact counterexamples are given in
-Sec. 2. The claim does hold for **every** instance with `m <= 24` (Sec. 3,
-exhaustive over every `u` and every `k`). The form is nevertheless
+the weights are **not all nonnegative** (first at `m = 25`; not monotone,
+no negative weight occurs at `m = 28`), and `{w > 0}` is **not always
+connected for non-orbit `k`** (first at `m = 28`; for orbit `k` already at
+`m = 13`); exact counterexamples are given in Sec. 2. The claim does hold for
+**every** instance with `m <= 24` (Sec. 3, exhaustive over every `u` and
+every `k`; connectedness only for non-orbit `k`). The form is nevertheless
 **negative semidefinite with kernel contained in the words of period `< q`**
 in every scanned instance, so `D_{G-d} < 0` still holds at `p = u^infty` for
 every non-orbit `k`; this is verified for every `u` up to `m = 40` (default)
@@ -45,8 +79,8 @@ OPEN.**
 | # | Item | Verdict |
 |---|---|---|
 | 1 | `-D_{G-d}` is a Laplacian with `w_ij >= 0` for every instance | **REFUTED** in general: first counterexample `m = 25`, `L = 21`, `d = 4`, `u = 1000`, `k = 2`, `w_12 = -1/2` (COMPUTED exact, Sec. 2.1) |
-| 2 | `{w > 0}` is connected for every non-orbit `k` | **REFUTED** in general: first counterexample `m = 28`, `L = 24`, `d = 4`, `u = 1000`, `k = 2`, two components (COMPUTED exact, Sec. 2.2) |
-| 3 | The same two statements for every instance with `m <= 24`, every `u`, every `k` | **HOLDS** (COMPUTED exact, exhaustive; `1983` forms, Sec. 3) |
+| 2 | `{w > 0}` is connected for every non-orbit `k` | **REFUTED** in general: first non-orbit counterexample `m = 28`, `L = 24`, `d = 4`, `u = 1000`, `k = 2`, two components (COMPUTED exact, Sec. 2.2); for orbit `k` it already fails at `m = 13`, `L = 11`, `d = 2`, `u = 1`, `k = 1` |
+| 3 | The same two statements for every instance with `m <= 24`, every `u`, every `k` | **HOLDS** for nonnegativity with every `k`, and for connectedness with every non-orbit `k` (COMPUTED exact, exhaustive; `1983` forms, Sec. 3); connectedness for orbit `k` is false from `m = 13` |
 | 4 | `-D_{G-d} = sum w_ij (p_i - p_j)^2` with rational (signed) weights | **HOLDS** in every scanned instance; `w` is affine in `G` and its `G`-slope is the cycle Laplacian of `<k>` (COMPUTED exact, Sec. 4) |
 | 5 | `D_{G-d}(p) <= 0` for every binary `q`-periodic `p`, with equality only for `minperiod(p) < q` | **COMPUTED exact** for every `u` and every non-orbit `k`, `m <= 40` (default) and `m <= 64` (extended), Sec. 5. Not proved |
 | 6 | `D_{G-d}(u^infty) < 0` for every non-orbit `k` (single-lag separation) | **COMPUTED exact**, every `u`, `m <= 40` / `m <= 64`; extends the imported `m <= 26` range |
@@ -115,7 +149,7 @@ The previous packet's verifier confirms the same: its own
 `laplacian_data` helper returns `None` on this instance (its checked range is
 `m <= 17`).
 
-### 2.2 First disconnected positive graph: `m = 28`
+### 2.2 First disconnected positive graph for a non-orbit `k`: `m = 28`
 
 **COMPUTED exact.** For `m = 28`, `L = 24`, `d = 4`, `u = 1000`
 (`q = 4`, `G = 24`, `r = 0`, `s = 20`) and `k = 2` (non-orbit: `k mod q = 2`,
@@ -129,7 +163,8 @@ The graph `{w > 0}` has the two components `{0,2}` and `{1,3}`. The word
 `p = u^infty = 1000 1000 ...` is non-constant on the component `{0,2}`
 (`p_0 = 1`, `p_2 = 0`), so `D = -10 < 0` still holds. This shows that
 connectedness of `{w > 0}` also fails beyond the audited range, independently
-of the sign failure.
+of the sign failure (first for a non-orbit `k` at `m = 28`; for an orbit `k`
+it already fails at `m = 13`).
 
 ### 2.3 What the refutation does and does not show
 
@@ -139,11 +174,15 @@ no lag-valid non-orbit rotation exists in the scanned range. It refutes the
 claim that this single lag is a Laplacian with nonnegative weights, which was
 the proposed proof shape for `h < 2d` (rotcls2 note Sec. 2.5, verdict item 7).
 The audited statement there was explicitly COMPUTED for `m <= 17`; the exact
-threshold is now known: `24`.
+thresholds are now known: the nonnegative-Laplacian statement holds exactly
+through `m = 24` (first failure `m = 25`) and connectedness for non-orbit `k`
+through `m = 27` (first failure `m = 28`); neither statement is monotone in
+`m`.
 
 ## 3. The exact surviving range: `m <= 24`
 
-**COMPUTED exact, exhaustive over every `u` and every `k`.** For every
+**COMPUTED exact, exhaustive over every `u` and every `k`** (connectedness:
+every non-orbit `k`). For every
 `G >= L` instance with `5m < 6L`, every `d in [1, h]`, every
 `u in {0,1}^d \ {0}` and every `k in [0, G)` such that `1 <= G-d < L`
 (`h < 2d`) and `m <= 24`:
@@ -179,11 +218,14 @@ all `p` and `Delta` indices modulo `d` (equivalently modulo `q`).
 `d <= j < 2d` terms carry `b_j = e_{j-d}`; the quadratic part `Q_s` has
 `m - s = 2d` terms, `sum_{j<2d} b_j b_{j+m-2d}`, i.e. `sum_{j<d} Delta_j
 e_{G-2d+j} + sum_{t<d} e_t e_{G-d+t}`. Finally `Delta_j (p_{j+r} + p_j)
-= p_{j+r}^2 - p_j^2 = 0` for binary `p`. `[]`
+= p_{j+r}^2 - p_j^2 = Delta_j` for binary `p`, and `sum_{j<d} Delta_j = 0`
+because `Delta` is `q`-periodic with zero period sum. `[]`
 
-The identity is checked exactly (verifier Block A of the previous packets
-regresses `C2-DEFECT`; the present verifier Block A compares `C2-DEFECT`
-with the direct `2m`-circular-word count, and Block B-F use the identity).
+The identity is checked exactly in this audit's verifier (Block D compares
+it with `C2-DEFECT` for every `u`, `k` and binary `q`-periodic `p` with
+`m <= 40`). The present packet verifier does not test the identity itself:
+its Block A compares `C2-DEFECT` with the direct `2m`-circular-word count, and
+Blocks B-F use the `C2-DEFECT` formula, not the zone identity.
 
 ### 4.2 Residue counting (PROOF SKETCH)
 
@@ -222,7 +264,7 @@ is shorter). Equivalently
 
 ```
 D_{G-d} = -T A_k - C,   A_k = cycle Laplacian of <k>,
-sum_{edges of <k>} (p_i - p_j)^2 = (1/2) sum_c (p_c - p_{c+k})^2,
+sum_{i<j} a_ij (p_i - p_j)^2 = sum_c (p_c - p_{c+k})^2 = -p^T a p,
 and the kernel of A_k is the space of words invariant under the shift by k
 (dimension gcd(q,k)).
 ```
@@ -321,9 +363,10 @@ start the junction census.
 **Result.** (1) **Refuted in general.** `-D_{G-d}` is a Laplacian with
 rational weights, but the weights are negative at `m = 25` (`L = 21`,
 `d = 4`, `u = 1000`, `k = 2`: `w_12 = -1/2`) and the positive graph is
-disconnected at `m = 28` (`L = 24`, `d = 4`, `u = 1000`, `k = 2`:
-`w_02 = w_13 = 10`). The claim holds exhaustively for `m <= 24` (every `u`,
-every `k`, `1983` forms). The correct surviving statement is negative
+disconnected at `m = 28` for a non-orbit `k` (`L = 24`, `d = 4`,
+`u = 1000`, `k = 2`: `w_02 = w_13 = 10`). The claim holds exhaustively for
+`m <= 24` (every `u`; nonnegativity for every `k`, connectedness for every
+non-orbit `k`; `1983` forms). The correct surviving statement is negative
 semidefiniteness with kernel the words of period `< q`: verified for every
 `u` and non-orbit `k`, `m <= 40` (default) and `m <= 64` (extended), which
 also gives `D_{G-d}(u^infty) < 0` (single-lag separation, extending
@@ -355,8 +398,10 @@ The imported statements are the audited ones of
 [x10-o3-rotcls2-506.md](x10-o3-rotcls2-506.md) and their reviews.
 
 **Failed approaches.** (i) The single-lag `s = G-d` Laplacian as a proof of
-`ROT-CLS-(1)` for `h < 2d`: refuted beyond `m = 24` (negative weights) and
-`m = 27` (disconnected positive graph). (ii) Reading `-D_{G-d}` as a
+`ROT-CLS-(1)` for `h < 2d`: refuted beyond `m = 24` (negative weights, first
+at `m = 25`) and beyond `m = 27` (disconnected positive graph for non-orbit
+`k`, first at `m = 28`; neither failure is monotone). (ii) Reading
+`-D_{G-d}` as a
 nonnegative Laplacian in general: the exact `m = 25` counterexample above.
 (iii) A `q`-periodic weighted lag combination (imported): the `p·e` boundary
 survives. (iv) The E-system as a complete sufficient system (imported): not

@@ -1898,6 +1898,27 @@ computed to be the cycle Laplacian of `<k>` (`q <= 7`). `ROT-CLS-(1)` for
 `q ∤ m` stays **OPEN**; `(S-spectrum)`/`(BAD-FIBRE)` and `K = 1` are not
 started. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
 
+**Audit (2026-12-17, O3-rotcls3 packet).** The note above is independently
+audited in [x10-o3-rotcls3-506-review.md](x10-o3-rotcls3-506-review.md) §0
+with the independent exact verifier
+[verify_506_x10_o3_rotcls3_audit.py](verify_506_x10_o3_rotcls3_audit.py)
+(`1255479` checks in about `2m23s` at the default bounds, `2550772` with
+`--extended`, written from scratch, no code shared with the packet verifier).
+Both counterexamples are reproduced with exact rationals and are first
+occurrences over the full scan `m <= 40` (they are not monotone thresholds),
+the `m <= 24` surviving range reproduces `1983` forms, the zone identity is
+checked exactly for every `u`, `k`, `p` with `m <= 40`, and the
+negative-semidefiniteness/kernel scans reproduce at `m <= 40` and `m <= 64`
+(finite evidence only). The packet verifier reruns `45865` checks default
+and `1341158` with `--extended`, `OK`; `8` of `11` mutations are caught. Six
+repairs R-O3RC3-1..6 are applied to the note: connectivity only for
+non-orbit `k` (orbit `k` fails at `m = 13`), the thresholds narrowed to
+first occurrences, the last step of the zone proof corrected (`Delta_j`,
+zero only in sum), a false sentence about the verifier's blocks removed, the
+spurious factor `1/2` in the edge-sum identity removed, and the Block F
+kernel lag corrected to `G-d`. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3RC3-1, R-O3RC3-2 (the `m = 25` weights `w_01 = 0`, `w_02 = 17/2`, `w_03 = 1/2`, `w_12 = -1/2`, `w_13 = 15/2`, `w_23 = 0` and the `m = 28` weights `w_02 = w_13 = 10` are reproduced with exact rationals; they are first occurrences over the full scan `m <= 40`, every `u`, every `k`; but the thresholds are not monotone: no negative weight at `m = 28` and no disconnected non-orbit positive graph at `m = 29`, and for an orbit `k` the positive graph is already disconnected at `m = 13`, `L = 11`, `d = 2`, `u = 1`, `k = 1`); item 2 **PASS** (the `m <= 24` scan reproduces `1983` forms: nonnegative for every `k`, connected for every non-orbit `k`); item 3 **PASS with repair** R-O3RC3-3 (the zone identity is exact for every `u`, `k`, `p`, `m <= 40`; the proof's termwise step `Delta_j (p_{j+r}+p_j) = p_{j+r}^2 - p_j^2 = 0` is false for binary `p`, the true term is `Delta_j`, and only the sum vanishes); item 4 **PASS** (negative semidefiniteness and kernel containment reproduced for `m <= 40` and `m <= 64`; finite evidence only); item 5 **PASS with repairs** R-O3RC3-5, R-O3RC3-6 (the `G`-slope of `w` is the cycle Laplacian of `<k>`, with `sum_{i<j} a_ij (p_i-p_j)^2 = sum_c (p_c-p_{c+k})^2`, no factor `1/2`; the uniform part of the residue counting is exact but the slip correction is not transcribed, so the closed form is COMPUTED only); item 6 **PASS** (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, goals 2-4 not started, `O3` stays OPEN, no leaf upgraded, `E-ID` is not used as proved, `ROT-CLS-ZERO` is not contradicted); item 7 **PASS with repairs** (packet verifier rerun: `45865` checks default, `1341158` with `--extended`, `OK`; `8` of `11` mutations caught, not caught: the Block F kernel lag `21-4-4 = 13` instead of the stated `G-d = 17` (repaired to `G-d`), a reduced `k` range in Block A, and reduced bounds in `main`, since per-block counts are printed but never asserted); `O3` stays **OPEN**>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 

@@ -333,7 +333,7 @@ def block_F():
     ck(defect(u, q, m, d, k, L - 1) == 0, 'm25 D_L-1 = 0')
     n += 2
     # m = 25, d = 4, k = 19: p = 0101 has D_{G-d} = 0 although gcd(4,19) = 1
-    ck(defect(0b1010, 4, 25, 4, 19, 21 - 4 - 4) == 0, 'm25 k19 zero')
+    ck(defect(0b1010, 4, 25, 4, 19, G - d) == 0, 'm25 k19 zero')
     n += 1
     # m = 28, L = 24, d = 4, u = 1000, k = 18: D_{L-1} = 0
     m, L, d, u, k = 28, 24, 4, 0b0001, 18
