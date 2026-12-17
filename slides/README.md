@@ -239,18 +239,19 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 - the same-run paper PDF, LaTeX source ZIP, and build record are deployed
   together and linked from the portal. GitHub Release downloads remain available.
 
-CI runs Chromium acceptance before uploading the assembled Pages artifact.
-The suite follows the portal link to the biologists’ presenter view and checks
+Before uploading the assembled Pages artifact, CI verifies the checksum
+manifest against the locally served build and runs Chromium acceptance.
+The browser follows the portal link to the biologists’ presenter view and checks
 that each slide visibly renders the complete speaker note from its source
 Markdown while navigating through the whole deck in both directions. It also
 checks that the second note survives reloading its presenter URL.
 On deployment builds it checks the served PDF and ZIP against the Documents
 job's checksums and verifies that the record names the commit being deployed.
 After deployment, CI repeats the revision and checksum checks against the
-public Pages endpoint and compares the public record, all three HTML entry
-pages, and every file under both decks’ `assets/` directories to the exact
-build artifacts from that run. This includes JavaScript, CSS, fonts, and
-images. The build uploads the checksum manifest as a workflow artifact
+public Pages endpoint and compares the public record and every static file
+to the exact build artifacts from that run. This includes the portal, deck
+entry pages, generated bundles, and files copied from public directories.
+The build uploads the checksum manifest as a workflow artifact
 named for the same build attempt as the Pages artifact. The deployment
 downloads that manifest, including when only the deploy job is rerun,
 and retries verification while the deployment propagates.
