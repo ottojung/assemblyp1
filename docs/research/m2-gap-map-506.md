@@ -2947,8 +2947,9 @@ against the full window DP. Verified finite: the all-`e` diagonal table at
 (rigorous interval, width `8.2*10^-67`), and `L*KL = 95.062268` at
 `L = 256, e = 64`. Computed float (validated exactly at `L <= 256`): the
 diagonal at `e = L/4` to `L = 8192`, where `L*KL` is still rising
-(`565`), so the diagonal family does not refute (Info-Upper) and does not
-prove it either. The documented obstruction is the missing uniform
+(`565`; superseded by the exact peak and decline, see the second-packet
+entry below), so the diagonal family does not refute (Info-Upper) and
+does not prove it either. The documented obstruction is the missing uniform
 second-order local limit expansion at bulk mean `lambda = L/3600 >= 5.5`.
 (Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
 **O4 stays OPEN.**
@@ -2976,6 +2977,53 @@ the branch. (Info-Upper) stays a **conjecture**, Corollary 6.2 stays
 conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-L1-R-L5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-17, O4 diagonal count-law second packet;
+unaudited).** The note [x10-o4-law2-506.md](x10-o4-law2-506.md) (exact
+verifier [verify_506_x10_o4_law2.py](verify_506_x10_o4_law2.py)) pushes the
+exact count-law computation past the float frontier. Computed exact
+(certified intervals, not floats): the `e = L/4` family of `L*KL` from
+`L = 256` to `L = 65536`, including the conjecture's threshold `L = 20000`
+and the bulk-mean points `lambda = 4, 6`; it **peaks at `L = 8192`**
+(`564.8591463703`) and then **declines** (`547.95, 531.11, 521.83` at
+`16384, 32768, 65536`), so the `e = Theta(L)` family is bounded by `565`
+on that range and does not grow - the earlier float reading "still
+rising" was limited to `L <= 8192` and is superseded. Also exact: at
+`L = 8192` the values `913.09, 844.37, 732.85, 564.86` for
+`e = L/32, L/16, L/8, L/4` (decreasing in `e`), and the `e = 1` curve to
+`L = 4096` (`1109.8428627876`, the maximum exact value known). The exact
+`e = 1` value at `L = 8192` remains resource-limited (killed by the
+environment's resource limit in every attempt, also with two processes).
+The exact Taylor analysis at `e = L/4` locates the missing input of
+(Info-Upper): the second-order term is `chi^2/2` with `KL/T_2` in
+`[0.76, 0.85]`, the exact `chi^2` is consistent with `~1430/L` but is
+**not proved** `O(1/L)`, and `max |p/q - 1| = 2.025 > 1` is outside the
+termwise geometric region. (Info-Upper) stays a **conjecture**,
+Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-17, O4 diagonal count-law second-packet
+audit).** The note [x10-o4-law2-506.md](x10-o4-law2-506.md) is
+independently audited in
+[x10-o4-law2-506-review.md](x10-o4-law2-506-review.md) §0 (own exact
+verifier
+[verify_506_x10_o4_law2_audit.py](verify_506_x10_o4_law2_audit.py),
+`76` exact checks, no shared code): **PASS with repairs** R-A1-R-A4
+(applied on this audit branch; the repaired note is not re-audited).
+All twelve `e = L/4` rows reproduce exactly (`95.0622683203187` to
+`521.8313945016136`; in five rows the last printed digit is a float
+rounding, R-A1), as do the three further `L = 8192` lags
+(`913.0888258589, 844.3722484650, 732.8482950688`) and `e = 1` at
+`L = 1024, 2048, 4096` (`689.3274350342168, 974.8862504942775,
+1109.8428627876213`; the last printed digit differs, R-A1). The
+third-order column is `-T_3`, not `-T_3/6` (R-A2), and the
+direct-convolution check is in the audit's verifier, not the committed
+one (R-A3). The "still rising" float reading of
+[x10-o4-law-506.md](x10-o4-law-506.md) is superseded there by a dated
+note (R-A4). The `e = 1` value at `L = 8192` remains resource-limited.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional,
+and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1-R-A4 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
