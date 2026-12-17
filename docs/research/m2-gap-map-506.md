@@ -2789,6 +2789,30 @@ second-order local limit expansion at bulk mean `lambda = L/3600 >= 5.5`.
 (Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
 **O4 stays OPEN.**
 
+**Independent audit (2026-12-17, O4 full-count-law audit).**
+The note [x10-o4-law-506.md](x10-o4-law-506.md) is independently
+audited in [x10-o4-law-506-review.md](x10-o4-law-506-review.md) §0 (own
+exact verifier [verify_506_x10_o4_law_audit.py](verify_506_x10_o4_law_audit.py),
+`406` exact checks, no shared code): **PASS with repairs** R-L1-R-L5
+(applied on this audit branch; the repaired note is not re-audited).
+Lemma L1 is re-derived and holds as an exact identity in 127 independent
+`(L,e,d)` cases, including `e = 3`, `e = L` and marker-coincidence cases;
+all `23` table entries reproduce with rigorous log intervals; both
+anchors reproduce (`L*KL = 974.886250494` with an own interval of width
+`1.3*10^-149`, and `95.062268` at `L = 256, e = 64`); the float table and
+the `e = 1` floats reproduce. The exact `L = 4096, e = 1` value is
+`1109.8428627876` (the packet's exact run was killed), so the rise to the
+peak is exact and only the decline is float. Repairs: R-L1 the committed
+verifier runs at 60 digits with a `10^-50` margin, so its width is
+`8.2*10^-47`, not `8.2*10^-67`; R-L2 the worst-case bulk mean is `4.2` at
+`e = L/4`, not `5.5`; R-L3 the marker laws have `O(m)` support; R-L4
+`k_t <= 3`; R-L5 the verifier checks the zero-atom dominance, not the
+split identity. The projection-dual failed approach is not recorded on
+the branch. (Info-Upper) stays a **conjecture**, Corollary 6.2 stays
+conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-L1-R-L5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
