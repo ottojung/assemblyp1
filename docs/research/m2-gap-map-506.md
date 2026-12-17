@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 NOTE: [lean-506-guard-q17-506.md](lean-506-guard-q17-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet refines the (BND) stage's table walk in the prepared-input sense - the arithmetic bridge bndOK_eq_bPass, the absolute-numerator block bndAbs_runs, the bounded comparison bndCmp_runs, the coordinate body bndBody_runs at 47 steps, the GB = 16(L-1)-coordinate loop bndLoop_runs at 48 steps per coordinate plus the final test, and the decision bridge bndConjOK_eq_coordOK/bndLoop_conj - with the loop cost 48*GB+1 = 768L-767 <= 768*(nL) under the gate, but the table build (the xiSum and lagCount words from the reads and the genome), the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
-AUDIT: [lean-506-guard-q16-review-506.md](lean-506-guard-q16-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and verifier only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
+AUDIT: [lean-506-guard-q17-review-506.md](lean-506-guard-q17-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only, no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2

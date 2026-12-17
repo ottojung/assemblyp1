@@ -23,8 +23,10 @@ It also proves the word-cost budget of the `(BND)` charge: the honest
 accounting `64(nL) + 64L^2 + 64` is `O(nL)` under the gate
 (`bndCharge_le`), using `L^2 <= nL` (`L_sq_le_nL_of_gate`).
 
-This is a partial refinement of one named stage; no `Runs` derivation of a
-`(BND)` program is given yet, so E43 stays OPEN.
+This is a partial refinement of one named stage: the table walk is refined
+(`bndBody_runs`, `bndLoop_runs`), but the table build (the `xiSum` and
+`lagCount` words from the reads and the genome), the `(S)` branch and the
+short-circuit assembly of `psiOK` are not, so E43 stays OPEN.
 -/
 
 set_option autoImplicit false
@@ -174,7 +176,7 @@ def rTmp2 : Reg := 8
 def rA : Reg := 9
 /-- Scratch. -/
 def rB : Reg := 10
-/-- The offset numerator `59 n L + L xi`. -/
+/-- The offset numerator `3481 n L + L xi`. -/
 def rX : Reg := 11
 /-- Scratch. -/
 def rY : Reg := 12
@@ -192,7 +194,7 @@ def rOK : Reg := 17
 def rHalf : Reg := 18
 /-- Constant one. -/
 def rOne : Reg := 20
-/-- The offset `59 n L`. -/
+/-- The offset `3481 n L`. -/
 def rC : Reg := 21
 /-- Current cardinality / scratch. -/
 def rCard : Reg := 22

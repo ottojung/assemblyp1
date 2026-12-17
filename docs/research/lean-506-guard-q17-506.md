@@ -2,7 +2,9 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM7.lean`, partial stage refinement of the
-`(BND)` table walk** (no independent review yet; E43 remains OPEN).
+`(BND)` table walk**, independently reviewed in
+[lean-506-guard-q17-review-506.md](lean-506-guard-q17-review-506.md)
+(E43 remains OPEN).
 Session 50, 2026-12-17, branch `research/506-s50-leanq17-20261217`, based on
 `origin/research/506-s50-leanq16-20261217` (tip `7b16b3e8`). Exactly
 `epsilon = 1/20`; no other noise rate is considered. No milestone
@@ -71,7 +73,11 @@ is `coordAt L j = (s, a, b)` with `j = 16 s.val + 4 a.val + b.val`
 (`coordIdx`); the round trips `coordIdx_coordAt` and `coordAt_coordIdx`
 are proved.  The table stores two words per coordinate, `bX n L xiSum` and
 `lagCount`, at `base + 2j` and `base + 2j + 1`; the address space
-hypothesis is `base + 2 GB < 2^width`.
+hypothesis is `base + 2 GB < 2^width`.  This is a **prepared input**:
+`BTabMem` is a hypothesis on the state, and the program only `load`s those
+two words per coordinate (it never computes `xiSum` or `lagCount` and never
+writes the table).  Producing the table from the reads and the genome is the
+table build, which is not done here.
 
 **The blocks.**  In the word width `width n L`:
 
@@ -122,17 +128,22 @@ STATUS: <<E43 stays OPEN: this packet refines the (BND) stage's table walk in th
 ## 3. What the verifier checks
 
 [verify_506_guard_q17.py](verify_506_guard_q17.py) parses the module and
-checks with exact integer arithmetic: the register table (all 32 registers
-below 32, pairwise distinct), the instruction-list lengths (`bndLoad` 4,
-`bndAbs` 7, `bndCmp` 7, `bndMul` 2), the block costs (`2k+1`: 9, 15, 15, 5),
-the body cost `47 = 1 + 9 + (1 + 15 + (1 + 15 + 5))`, the loop step `48`,
-`GB = 16(L-1)` and `K = 48 GB + 1 = 768 L - 767 <= 768 (nL)` under `L <= nL`,
-the offset identities `3481 + 3136 = 6617`, `3481 + 3481 = 6962` and
-`bY = bOff + 3136 n lag`, the `dist` identity `Nat.dist a b = |a - b|`
-exhaustively for small values, the `lt`/`eq` indicator identity exhaustively,
-`d^2 <= d^2 n` for `n >= 1`, and that the module contains no `sorry`,
-`admit` or `axiom`. It checks no proof term; those are checked by
-`lake build`.
+checks with exact integer arithmetic: the register table (the 22 defined
+registers all below 32, pairwise distinct), the instruction-list lengths
+(`bndLoad` 4, `bndAbs` 7, `bndCmp` 7, `bndMul` 2), the block costs (`2k+1`:
+9, 15, 15, 5), the body cost `47 = 1 + 9 + (1 + 15 + (1 + 15 + 5))` and the
+definitions of `bndCoord` and `bndLoop`, the loop step `48`,
+`GB = 16(L-1)` parsed from the module and `K = 48 GB + 1 = 768 L - 767 <=
+768 (nL)` under `L <= nL`, the constants parsed from the module's own
+definitions (`bOff = 3481 n L`, `bDen = 3136 n L`, `bT`, `bNum`, `bY =
+bOff + 3136 n lag`, `bX`, `bPass`) with the offset identities
+`3481 + 3136 = 6617` and `3481 + 3481 = 6962`, the `bndAbs` immediate equal
+to the `bDen` constant, the `dist` identity `Nat.dist a b = |a - b|`
+exhaustively for small values, the `lt`/`eq` indicator identity
+exhaustively, `d^2 <= d^2 n` for `n >= 1`, that the offset dominates
+`|L xi|` for `|xi| <= 3481 n`, and that the module contains no `sorry`,
+`admit` or `axiom`.  It checks no proof term; those are checked by
+`lake build`.  121303 checks pass.
 
 ## Ledger
 
@@ -149,8 +160,10 @@ exhaustively for small values, the `lt`/`eq` indicator identity exhaustively,
   coordinate body, the loop and the decision bridge (`lake build --wfail`
   clean for the module and for `AssemblyP1`; registered endpoints report
   only `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  arithmetic check of the program text and costs in the verifier. No
-  independent review.
+  arithmetic check of the program text and costs in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q17-review-506.md](lean-506-guard-q17-review-506.md)
+  (PASS with repairs R1-R4, documentation and verifier only).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stage is combinatorial and
   does not use the noise rate); `n >= 1`, `L >= 2`, `u >= 3`; word width
   `width n L`; input register values `n`, `L`, `u`, `bT`, the offset and
@@ -178,6 +191,7 @@ exhaustively for small values, the `lt`/`eq` indicator identity exhaustively,
   short-circuit assembly of all stages with an `O(nL)` total cost and
   output bit `psiOK`.
 - **Branch and commit.** `research/506-s50-leanq17-20261217`, based on
-  `origin/research/506-s50-leanq16-20261217` (`7b16b3e8`). Lean commits:
+  `origin/research/506-s50-leanq16-20261217` (`7b16b3e8`), with
+  `origin/optimal-noisy` merged (tip `2b86b5da`). Lean commits:
   the BND arithmetic bridge and blocks; the table enumeration and the
   coordinate body; the table loop and the decision bridge; registration.
