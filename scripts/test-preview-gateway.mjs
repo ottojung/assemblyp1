@@ -14,6 +14,7 @@ const run = promisify(execFile)
 let navigationWrites = 0
 let socketMode = 'refuse'
 let hideSlide = false
+let outdatedViteDependency = false
 const idleSockets = new Set()
 const gateway = createServer((req, res) => {
   if (req.method === 'POST' && /\/@server-(reactive|ref)\/nav(?:\?|$)/.test(req.url)) {
@@ -24,8 +25,11 @@ const gateway = createServer((req, res) => {
     lookup: (hostname, options, callback) => lookup(hostname, { ...options, hints: 0 }, callback),
     method: req.method,
     path: req.url,
-    headers: { ...req.headers, host: upstream.host, 'accept-encoding': 'identity' },
+    headers: { ...req.headers, host: upstream.host, ...(hideSlide && { 'accept-encoding': 'identity' }) },
   }, response => {
+    if (response.statusCode === 504 && response.statusMessage === 'Outdated Optimize Dep') {
+      outdatedViteDependency = true
+    }
     if (hideSlide && response.statusCode === 200 && response.headers['content-type']?.startsWith('text/html')) {
       let html = ''
       response.setEncoding('utf8')
@@ -75,9 +79,25 @@ await new Promise((resolve, reject) => {
 })
 
 const previewUrl = 'http://127.0.0.1:' + gateway.address().port + upstream.pathname
+
+async function runThroughGateway(args, timeout) {
+  const runBrowser = () => run(process.execPath, [acceptance, '--preview-url', previewUrl, ...args], { timeout })
+  outdatedViteDependency = false
+  try {
+    return await runBrowser()
+  } catch (error) {
+    // Cold Vite can invalidate a module URL while optimizing another import.
+    // With HMR intentionally unavailable, start one fresh browser to fetch the new URL.
+    if (!outdatedViteDependency || !/FAIL  preview: audience .*audience has no active slide/.test(error.stdout)) {
+      throw error
+    }
+    console.log('Retrying the gateway check after Vite replaced an optimized dependency.')
+    return runBrowser()
+  }
+}
+
 try {
-  await assert.rejects(run(process.execPath, [acceptance, '--preview-url', previewUrl],
-    { timeout: 90000 }), error => {
+  await assert.rejects(runThroughGateway([], 90000), error => {
     const output = error.stdout + '\n' + error.stderr
     assert.equal(error.code, 1, output)
     assert.match(output, /FAIL  preview: audience receives the Vite HMR greeting through the preview base/, output)
@@ -93,8 +113,7 @@ try {
   for (const idleUpgrade of [false, true]) {
     socketMode = idleUpgrade ? 'idle' : 'refuse'
     const condition = idleUpgrade ? 'an idle upgraded socket' : 'a refused upgrade'
-    await assert.rejects(run(process.execPath,
-      [acceptance, '--preview-url', previewUrl, '--preview-audience-only'], { timeout: 60000 }), error => {
+    await assert.rejects(runThroughGateway(['--preview-audience-only'], 60000), error => {
       const output = error.stdout + '\n' + error.stderr
       assert.equal(error.code, 1, output)
       assert.match(output, /PASS  preview: audience renders a slide/, output)
@@ -109,8 +128,7 @@ try {
 
   socketMode = 'greet'
   hideSlide = true
-  await assert.rejects(run(process.execPath,
-    [acceptance, '--preview-url', previewUrl, '--preview-audience-only'], { timeout: 60000 }), error => {
+  await assert.rejects(runThroughGateway(['--preview-audience-only'], 60000), error => {
     const output = error.stdout + '\n' + error.stderr
     assert.equal(error.code, 1, output)
     assert.match(output, /FAIL  preview: audience renders a slide.*audience slide 1 has no visible content/, output)
