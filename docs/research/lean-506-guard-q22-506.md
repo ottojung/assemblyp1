@@ -3,8 +3,11 @@
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM12.lean`, the comparison, the
 multiplicity-dependent constant `B_w` and the threshold words of
-`smallLinOK` refined operationally**.  No independent review of this
-packet exists yet.  Session 50, 2026-12-17, branch
+`smallLinOK` refined operationally**.  Independently reviewed in
+[lean-506-guard-q22-review-506.md](lean-506-guard-q22-review-506.md):
+PASS with repairs R1-R4 (documentation, verifier and one comment-only
+Lean docstring; no Lean statement changes), E43 stays OPEN.  Session 50,
+2026-12-17, branch
 `research/506-s50-leanq22-20261217`, based on
 `origin/research/506-s50-leanq21-20261217` (tip `a8de7fed`) with
 `origin/optimal-noisy` merged in.  Exactly `epsilon = 1/20`; no other noise
@@ -127,7 +130,7 @@ What is refined operationally, with exact `Runs` derivations:
 | `clogLoop` on `x = (2L+c-1)/c` | `10 * clog 2 x + 1` (q14) |
 | `bsmallCode` | `10 * clog 2 x + 19` (at most `79` for `L <= 17`) |
 | `tauNumPrep` (5) | `11 = 2*5 + 1` |
-| `linDenPrep` (2) | `5 = 2*2 + 1` |
+| `linDenPrep` (2) | `5 = 2*2 + 1` (spec only: `linDenPrep_spec` is an `execBlock` statement, the `Runs` is immediate from `block_runs` but is not registered) |
 | `bndCmp` (7, reused q20 block) | `15 = 2*7 + 1` |
 
 On the `(S)` branch `L <= 17` every `L`-dependent factor here is a
@@ -141,12 +144,15 @@ the multiplicity `c = countSmall hL g w`, the signed absolute numerator
 bits, and the short-circuit assembly of `psiOK`.
 
 Inputs still prepared rather than computed in this module: the
-multiplicity `c`; the positive and negative parts of the read sum (not
-used in Lean yet); the word `B2 = 2 * 56^(L-1)`; and, for `linCmp_runs`,
-the four words `d`, `L n`, `t` and `den`.  The support `suppSmall` is not
-enumerated.
+multiplicity `c`; the read sums (the positive and negative parts of the
+read sum, not used in Lean yet); the word `B2 = 2 * 56^(L-1)`; and the
+absolute numerator `d`.  For `linCmp_runs` the four register words `d`,
+`L n`, `t` and `den` are hypotheses; `t` and `den` are produced by
+`tauNumStage_runs` and `linDenPrep_spec` elsewhere in the module, while
+`d` and `L n` are not computed by any registered stage.  The support
+`suppSmall` is not enumerated.
 
-STATUS: <<E43 stays OPEN: this packet refines three word-level pieces of the (S) branch's linear conjunct smallLinOK operationally - the exact absLeSqrt comparison of one support word as the word test d^2 (L n) <= t den^2 executed by the reused q20 block at cost 15 with the smallOK bit (linCmp_runs), the multiplicity-dependent constant B_w = clog 2 ((2L+c-1)/c) computed from c at cost 10*clog 2 ((2L+c-1)/c)+19, at most 79 for L <= 17 (bsmallCode_runs, bsmallCode_cost_le), and the threshold numerator 10^5 (c+1)(u+B) at cost 11 with every intermediate word proved below 2^width under the gate (tauNumStage_runs, tauNum_fits) - but the per-read accumulation of fhatInt, the multiplicity countSmall and the absolute numerator d are not refined and remain prepared inputs, so the (S) branch is not assembled and the short-circuit assembly of psiOK is not done, hence the whole-guard O(nL) runtime is not proved.>>
+STATUS: <<E43 stays OPEN: this packet refines three word-level pieces of the (S) branch's linear conjunct smallLinOK operationally - the exact absLeSqrt comparison of one support word as the word test d^2 (L n) <= t den^2 executed by the reused q20 block at cost 15 with the smallOK bit (linCmp_runs), the multiplicity-dependent constant B_w = clog 2 ((2L+c-1)/c) computed from c at cost 10*clog 2 ((2L+c-1)/c)+19, at most 79 for L <= 17 (bsmallCode_runs, bsmallCode_cost_le), and the threshold numerator 10^5 (c+1)(u+B) at cost 11 with every intermediate word proved below 2^width under the gate (tauNumStage_runs, tauNum_fits) - but the per-read accumulation of fhatInt, the multiplicity countSmall, the absolute numerator d and the constant B2 = 2*56^(L-1) are not refined and remain prepared inputs, so the (S) branch is not assembled and the short-circuit assembly of psiOK is not done, hence the whole-guard O(nL) runtime is not proved.>>
 
 ## 3. What the verifier checks
 
@@ -160,9 +166,14 @@ checks with exact integer arithmetic:
   `linDenPrep`, and the exact code tree
   `bsmallCode = .seq (block bsmallPrep) clogLoop` (a small parser, not a
   substring search);
+* the exact target of every local register alias (resolved through the
+  same register tables), the full declarations (statement and body) of
+  `linD`, `linT`, `linDen` and `linPass`, and the three length lemmas;
 * the full declarations (binders and type) of twelve registered
   endpoints, compared verbatim after whitespace normalisation - not by
   substring;
+* the exact list of `#print axioms AssemblyP1.Noisy5BLGuardRAM12.*`
+  registrations in `AssemblyP1.lean`, in file order;
 * the `Runs` costs stated in the module against the parsed programs
   (`17`, `10 * clog 2 x + 1`, `10 * clog 2 x + 19`, `11`, `5`, `15`);
 * `(2L+c-1)/c <= 2L`, `clog 2 ((2L+c-1)/c) <= 6` and
@@ -171,9 +182,16 @@ checks with exact integer arithmetic:
 * no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`,
   `extern`, `implemented_by` or `opaque` occurs in the module;
 * a mutation suite (immediate, opcode, operand, dropped instruction,
-  code tree, cost, bound, and six statement-level mutations) is rejected.
+  code tree, cost, bound, statement-level, alias, definition, length and
+  registration mutations) is rejected.
 
-It checks no proof term; those are checked by `lake build`.
+It reports `OK: 1126 checks passed (22 mutations rejected)`.  It checks
+no proof term; those are checked by `lake build`.  An independent probe
+of 16 further mutations (statement-level, definition-level, alias,
+length and registration changes, plus a q14 and a q20 change) is caught
+15 times; the one escape is a change to q14's `clogLoop` cost equation,
+which the verifier only takes as a named atom because q14 is a reviewed
+predecessor outside this packet.
 
 ## Ledger
 
@@ -193,7 +211,9 @@ It checks no proof term; those are checked by `lake build`.
   the module and for `AssemblyP1`; registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural,
   statement-level and arithmetic check of the parsed programs and
-  declarations in the verifier.  Not yet independently reviewed.
+  declarations in the verifier.  Independently reviewed in
+  [lean-506-guard-q22-review-506.md](lean-506-guard-q22-review-506.md)
+  (PASS with repairs R1-R4, E43 stays OPEN).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stages are combinatorial
   and do not use the noise rate); `n >= 1`, `2 <= L <= 17` where the
   `(S)` branch applies; word width `w = width n L`; `gate L u n = true`
