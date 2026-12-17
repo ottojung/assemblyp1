@@ -354,7 +354,7 @@ def FJ(m, J):
 
 
 def Rprofile(S):
-    """R(S) = sum_{d != 0} r_d, r_d = sum_j 171^k(d,j) / 60^16 (exact)."""
+    """R(S) = sum_{d != 0} r_d, r_d = sum_j 57^k(d,j) / 60^16 (exact)."""
     L = len(S)
     cnt = {a: S.count(a) for a in set(S)}
     c = [a for a in cnt if cnt[a] == 1][0]
@@ -365,7 +365,7 @@ def Rprofile(S):
         for j in range(16):
             wd = "".join(S[(p - j - d + i) % L] for i in range(16))
             k = sum(1 for i in range(16) if wd[i] == W[j][i])
-            num += 171 ** k
+            num += 57 ** k
     return Fr(num, 60 ** 16)
 
 

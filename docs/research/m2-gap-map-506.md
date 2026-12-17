@@ -3502,6 +3502,22 @@ run-structured words; float, evidence only): every `P > 1/3` word has margin
 dichotomy (`RES''' = empty`) is neither proved nor refuted; the universal
 O5 statement stays **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-R3-1--R-R3-4 (applied on this audit branch); the margin decomposition, the aggregate identity, the `RED_pos` certificate with its side condition, the `RES'''` reduction and the exact anchor pass, and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res3-506-review.md](x10-o5-res3-506-review.md), verifier
+`verify_506_x10_o5_res3_audit.py` (no shared code, a CRT prime set disjoint
+from the packet's 105 primes below 6,000,000): Lemma 2.1 and Lemma 2.2 are
+re-proved and re-enumerated on toys; the `RED_pos` margin bound and the
+`u(0)` formula are checked; `RES''' subseteq {P > 1/3, 2P_0 <= P+1/10} union
+{P > 1/3, 0 < Psi <= sqrt(ln 2/(2L))}` is re-derived; the four witnesses'
+`2P_0 - P - 1/10` and the anchor `Y7095` (`N`, `P`, `P_0`, min/max margins,
+`S_sum`, `Phi`) reproduce exactly with my own CRT and my own 31-window DP;
+three float scan rows reproduce to 6 decimals. Repairs: R-R3-1 (the
+`RED_pos cap RES' subseteq RED_exact` sentence needs `2L Psi_0^2 > ln 2`),
+R-R3-2 ((DICH)'s equivalence with `RES''' = empty` needs the sign `Psi > 0`),
+R-R3-3 (`P_0 <= 0.55` only on the `2P_0 <= P+1/10` set), R-R3-4 (the packet
+verifier's `R` profile used `171^k` instead of `57^k`; fixed, no decision
+changes). The universal O5 statement stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
