@@ -26,7 +26,7 @@ Companion mechanical check:
 [`verify_506_m2_gap_map.py`](verify_506_m2_gap_map.py) (standard library
 only). It checks that every note and section cited here exists, that every
 quoted status string occurs verbatim in the cited note and section, and that
-every label in the tree is one of the six labels and is supported by the
+every label in the tree is one of the five labels and is supported by the
 quoted status of its settling entry. It does not check the mathematics of the
 cited notes.
 
@@ -35,7 +35,7 @@ cited notes.
 `C_506 = C_506(L)` is the truth class of the scope lock: primitive circular
 DNA words `S` of length `h = |S| >= L` whose own-length `L`-spectrum fibre is
 a singleton. `N*(B,L,delta)` is the minimax requirement with a comparator
-that knows `B` but not `h` (composition3 §1.2). The labels are exactly:
+that knows `B` but not `h` (composition3 §1.2). The five labels are:
 
 * **PROVED-AUDITED** -- a complete argument exists at the stated scope and an
   independent audit records a PASS (possibly with repairs, which are applied).
@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 NOTE: [lean-506-guard-q16-506.md](lean-506-guard-q16-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: the (Q) stage is now refined end to end - QTabMem table layout, the composed per-group qBody_runs (105 steps), the G_Q-group loop qLoop_runs with the passing-count invariant (106 steps per group), the median comparison qFin_runs, the arithmetic bridge groupBit_eq to groupOK, and the assembled qCode_runs with exact cost 636u+2703 <= 3339*(nL) under the gate and output bit qConjOK (the Qconj predicate) - but the (BND) stage, the (S) branch and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
-AUDIT: [lean-506-guard-q14-review-506.md](lean-506-guard-q14-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and evidence-script only, applied on this review branch).>>
+AUDIT: [lean-506-guard-q15-review-506.md](lean-506-guard-q15-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation only) plus one new kernel-checked evidence file; every packet item passes, and E43 stays OPEN.>>
 
 ENTRY E13
 NODE: X8' middle-band branch R2
@@ -354,8 +354,10 @@ STATUS: <<The verified form is **OPEN**; the residual `R = {not WinSep, not (C),
 ENTRY E14
 NODE: X8' on W_band
 LABEL: PROVED-AUDITED
-NOTE: [middle-band3-audit-506.md](middle-band3-audit-506.md) §Summary of verdicts
-STATUS: <<(O0) main theorem: two-pass clustering, `m <= n/U`, `O(nL)` work, error `2^-t` on `WinSep` | PASS with stated repairs>>
+NOTE: [middle-band3-clustering-chernoff-506.md](middle-band3-clustering-chernoff-506.md) §Status
+STATUS: <<the (O0) clustering theorem on `WinSep` passes with the repairs in its section A.2>>
+AUDIT: [middle-band3-audit-506.md](middle-band3-audit-506.md) §Summary of verdicts
+AUDIT-STATUS: <<(O0) main theorem: two-pass clustering, `m <= n/U`, `O(nL)` work, error `2^-t` on `WinSep` | PASS with stated repairs>>
 
 ENTRY E15
 NODE: X8' on H_gamma3 (composed selector)
@@ -376,8 +378,10 @@ AUDIT-STATUS: <<item 1 **PASS** (TWO-ARC-CLASS statement, hypotheses and proof r
 ENTRY E17
 NODE: X9' (P-complete) on W_R1
 LABEL: PROVED-AUDITED
-NOTE: [regime-r1-cover-audit-506.md](regime-r1-cover-audit-506.md) §0. Verdicts
-STATUS: <<**PASS with stated repairs** (same amplification repair; state the `VERIFY_u` interface)>>
+NOTE: [regime-r1-cover-506.md](regime-r1-cover-506.md) §0. Verdicts
+STATUS: <<Self-check: (P-complete) on `W_R1` | **PROVED HERE** (Sec. 6.1)>>
+AUDIT: [regime-r1-cover-audit-506.md](regime-r1-cover-audit-506.md) §0. Verdicts
+AUDIT-STATUS: <<**PASS with stated repairs** (same amplification repair; state the `VERIFY_u` interface)>>
 
 ENTRY E18
 NODE: X10' full-read branch R0
@@ -1669,7 +1673,46 @@ upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repair** R-O3CROT-A4 (GEN-LOW re-derived from C2-DEFECT at its audited scope and checked independently for 38459 instances: every u at m<=10, necklaces above, both G>=L and G<L, m<=14; the d=1 triviality re-derives; the packet's Block A exercises the T_s term at only one (m,L,d,s)); item 2 **PASS with repairs** R-O3CROT-A1, R-O3CROT-A2 (LOW-ROT reproduced to m<=24 with the capped V_low = {D_s = 0, s <= min(L-1,G-d)}: 184 V_low words, all rotations, V_low != V_full in 14 instances; without the cap V_full subset V_low fails; C2-ROT follows from (a)+(b) but is not equivalent to it, and (a) is OPEN as a universal statement); item 3 **PASS** (HIGH-SPEC reproduced exactly: 107645 instances, 1450 hold/hold, 106195 fail/fail, 0 mixed; PREF-EXT reproduced for 2513100 gap words over 467983 instances to m<=20 including G<d, with D_G = 0 => z = P); item 4 **PASS with repair** R-O3CROT-A5 (the committed -ge-l log reproduces byte-identically, 362/13/0/0; my own census gets 53868/6/0/0 and 204 valid words over every u at m<=24, and matches every per-L row of the audited table and every row of Sec. 5.3 for m=25..28; m=29,30 full rows not reproduced; at the four d=3 multis g_0=2, g_1=1, so END-LAG has the single equation TOP_2=0 and END-SPEC one slot t=1, resolved by (B) for u=011 and by (A) for u=001); item 5 **PASS with repair** R-O3CROT-A3 (single-lag non-isolation checked; the displayed m=14, L=12, d=4, u=0111 example gives D=lin=quad=0, the numbers -7=-8+1 occur (first in the m<=18 scan) at m=15, L=13, d=14, u=01011011011011, s=12); item 6 **PASS with repair** R-O3CROT-A2 (O3 stays OPEN, no leaf upgraded, the G<L multiset identity and c>=3 are OPEN; (a) and (b) now both explicitly OPEN); item 7 **PASS with repair** R-O3CROT-A6 (packet verifier rerun: 3102664 checks in about 2 minutes; per-block 13437/114/2981084/107646/315/68; mutations in every block are caught; block D is 107645 instances plus one range assertion); `O3` stays **OPEN**>>
 
+**Progress and refutation of the two-step reduction (2026-12-16, O3-step
+packet).** The note [x10-o3-step-506.md](x10-o3-step-506.md) (branch
+`research/506-s50-o3step-20261216`; exact verifier
+[verify_506_x10_o3_step.py](verify_506_x10_o3_step.py), 34849 checks,
+unaudited) refutes both steps of the `C2-ROT` reduction of the O3-crot
+packet. Step (a) fails at `m = 25`, `L = 21`, `d = 4`, `u = 101`: the exact
+`V_low` is `{742741, 873813, 873814, 1398101, 1398102, 1398106}`, containing
+the non-rotation `873814` (it satisfies every low lag and fails only at
+`s = 18, 19, 20`) and the rotations `rot_{+-2}(P)`; the sharp range
+`V_low = {P, rot_{+d}, rot_{-d}}` is computed for every `G >= L` instance
+with `m <= 24` and every `u`. Step (b) fails at `m = 31`, `L = 26`, `d = 4`,
+`u = 0101`: the rotations `rot_{+-2}(P)` are lag-valid and spectrum-good,
+outside the end-swap orbit (further witnesses at `m = 33, 35, 41`).
+Proved: Lemma ZERO-LAG (`d | m`, `G >= 2d`: lag `d` forces `z = P`,
+settling `C2-ROT` and the spectrum conclusion for `c = 2`, `G >= L`,
+`d | m`) and Lemma HIGH-ID (for `z = P`, `G < L`, `m >= 2d`:
+`D_{m-k} = A(k+r) + A(k-r) - 2A(k) + T_{d-k}`, the exact `G < L` high-lag
+system). The `G < L` multiset identity and `C2-ROT` stay **OPEN**. **No leaf
+changes status; O3 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; see O1.
+
+**Audit (2026-12-17, O3-step packet).** The note above is independently
+audited in [x10-o3-step-506-review.md](x10-o3-step-506-review.md) §0. Verdicts
+with independent exact verifier
+[verify_506_x10_o3_step_audit.py](verify_506_x10_o3_step_audit.py) (34849
+exact checks, written from scratch, no code shared with the packet
+verifier). All eight items pass: step (a) refuted at `m = 25`, `L = 21`,
+`d = 4`, `u = 101` (exact `V_low` `{742741, 873813, 873814, 1398101,
+1398102, 1398106}`; non-rotation `873814` confirmed; failing lags `18, 19,
+20` with `D = 1, -2, 3`); step (b) refuted at `m = 31`, `L = 26`, `d = 4`,
+`u = 0101` (`rot_{+-2}(P)` lag-valid, spectrum-proportional, outside the
+end-swap orbit; further witnesses at `m = 33, 35, 41`); Lemma ZERO-LAG
+proved with its scope correctly limited to `r = 0`, `G >= L`, `d | m`;
+Lemma HIGH-ID proved and tested exactly; `C2-ROT` and `O3` stay OPEN, no
+leaf upgraded, no earlier merged theorem contradicted; the 34849 checks are
+non-vacuous. No wrong statement was found in the note, so no repair is
+needed. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (step (a) refuted: exact V_low {742741, 873813, 873814, 1398101, 1398102, 1398106} at m = 25, L = 21, d = 4, u = 101; non-rotation 873814 confirmed; failing lags 18, 19, 20 with D = 1, -2, 3); item 2 **PASS** (sharp range V_low = {P, rot_{+d}, rot_{-d}} for every G >= L instance with m <= 24 and every u; m = 25 is the first failure); item 3 **PASS** (step (b) refuted: rot_{+-2}(P) lag-valid and spectrum-proportional, outside the end-swap orbit, at m = 31, L = 26, d = 4, u = 0101; further witnesses at m = 33, 35, 41); item 4 **PASS** (Lemma ZERO-LAG proved; consequence correctly scoped to r = 0, G >= L, d | m); item 5 **PASS** (Lemma HIGH-ID proved and tested exactly on instances); item 6 **PASS** (refutations refute only the reduction route; C2-ROT and O3 stay OPEN; no leaf upgraded; no earlier merged theorem contradicted); item 7 **PASS** (failed approaches correctly stated; imports used only at audited scopes); item 8 **PASS** (34849 exact checks, non-vacuous, testing the stated claims). Overall: PASS; no repairs needed.>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
@@ -2538,6 +2581,52 @@ conjectures, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-AUD1-R-AUD3 (applied on this review branch); the repaired note is not re-audited.>>
 
+**Progress, not a closure (2026-12-16, O4 upper-bound packet; unaudited).**
+The note [x10-o4-upper-506.md](x10-o4-upper-506.md) (exact verifier
+`verify_506_x10_o4_upper.py`, `169` exact checks) continues the
+information-budget line on the two missing SEQ-TC steps (Info-Off) and
+(Info-Upper). Proved: the chain decomposition of the one-read count law
+at the slice (the count is a sum of independent residue-chain counts,
+Lemma U1) and KL subadditivity over the chains (Lemma U2). Verified
+finite (`L <= 32`): the exact mean structure (the start-averaged mean is
+the same for every `d != e` including `D'`, and the diagonal exceeds it
+by exactly `98(L-e)/(225L)`, i.e. the `Zbar` gap is exactly
+`tau_P = 98/(225L)`), the exact diagonal KL intervals (`L*KL` `2.82,
+7.59, 18.83` at `e = 1`), pointwise domination of every off-diagonal
+term by the diagonal, and the `e = 1` cycle identity. Computed float
+(general `e`, `L <= 1024`): `L*KL` decreases in `e`, is largest at
+`e = O(1)` and between two fifths and a half at `e = L/4`, so a single
+`U` of order `10^3` is plausible. Two routes are blocked and the
+obstruction measured: the chi-square between the two diagonal laws is
+`2.70, 3.42, 3.78` at `L = 64, 128, 256` (`Theta(1)`, not `O(1/L)`), so
+no `KL <= chi-square` argument can reach `U/L`; and the chain-product
+bound measures `Theta(1)` (`1.019` at `L = 64`, `e = 1`), showing no
+`1/L` decay. The dense-rate argument of the paper does not transfer to
+this class. Both steps stay **conjectures**, Corollary 6.2 stays
+conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-17, O4 upper-bound audit).**
+The note [x10-o4-upper-506.md](x10-o4-upper-506.md) (exact verifier
+`verify_506_x10_o4_upper.py`, `169` exact checks) is independently
+audited in [x10-o4-upper-506-review.md](x10-o4-upper-506-review.md) §0
+(exact verifier `verify_506_x10_o4_upper_audit.py`, `2620` checks,
+written from the definitions and sharing no code with the author's):
+**PASS with repairs** U1-A1, U2-A1, U-A2 (applied on this review
+branch; the repaired note is not re-audited). Lemma U1 is correct with
+the success state repaired to `0` (exhaustive brute force at `L = 4, 6,
+8`); Lemma U2 is correct per start and the pooled use adds the
+convexity step; every exact finite value reproduces (the mean structure
+also at `L = 32` for all `e`, not only `e = 1, 2`; `L*KL` `2.82, 7.59,
+18.83`; pointwise domination; the `e = 1` cycle identity); the float
+rows at `L = 128, 256` reproduce (the `L = 512` row was not reproduced
+in this environment), with the `e = L/4` ratio narrowed to
+`0.3865`/`0.4218`; the chi-square (`2.7035, 3.4168, 3.7791`) and
+chain-product (`1.0194`, `0.9273` against `0.7072`, `0.8805`)
+measurements reproduce. Both steps stay conjectures, Corollary 6.2
+stays conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** U1-A1, U2-A1, U-A2 (applied on this review branch); the repaired note is not re-audited.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -3134,6 +3223,44 @@ independently re-derived as `92`; the `P - 1/10` crossing is exactly at
 `188`, the `u = 3` union bound exactly to `159`, and
 `P_0(25) = 0.548783258 > 1/3` exactly. The packet verifier reruns to
 `547 checks, 0 failed`. The universal O5 statement stays **OPEN**.
+
+**Progress, not a closure (2026-12-16, O5 res2 packet; unaudited).**
+[x10-o5-res2-506.md](x10-o5-res2-506.md) (exact verifier
+`verify_506_x10_o5_res2.py`) classifies general `RES'` at slice `B = L`,
+`L >= 400`, by the two routes' statistics. Proved: a dominance lemma
+(`S_sum`-dominance inherits the family majority certificate with the same
+`(n, u, C_0)`) and the class `RED` (`Phi > 0` plus the union condition at
+an explicit `u`), with exact members `R4030` (dominance door,
+`S_sum = 0.309881`; also `R`-budget covered), `R4050`/`R6030`
+(`Phi = +0.205772`) and `R6050`/`R8030` (`Phi = +0.051204`, union at
+`u = 3` checked exactly); on `R6050`/`R8030` the gate provably fails
+(`P >= 0.334418/0.334421 > 1/3` exact). Proved: a far/near coupling lemma
+(`P0l > 1/3` forces `S_far < 0.5673`). Four exact `RES'` witnesses where
+both routes fail as certificates: `X8050`/`X10030` (`Phi = -0.103364`),
+`X6080` (`Phi = -0.180649`), `XGEN` (`Phi = -0.335217`), each with
+`P0l <= 1/3` and best proved `P`-upper above `1/3` (all exact); they are
+isolated as the exactly-defined nonempty `RES'' = RES' \ RED \
+{P <= 1/3}`. True margins on `RES''` stay open; no wrong accepted output
+is exhibited. The universal vote bound on `RES'` stays **OPEN**; O5 stays
+**OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-A1--R-A6 (applied on this audit branch); every packet item passes after the repairs and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res2-506-review.md](x10-o5-res2-506-review.md), verifier
+`verify_506_x10_o5_res2_audit.py` (396 exact checks, no shared code): every
+exact value reproduces independently (`p_loc`, `S(25)`, the nine candidates'
+`R`/`S_sum`/`Phi`/`Sig0`/`P0l`/`Pupper`, the `F` thresholds and the union
+conditions); the two pre-commit bugs are absent from the committed code
+(the joint-DP scan is 15 positions wider than needed on one side but exactly
+probability-neutral, and the `F_J` end decision is correct and
+mutation-sensitive); the imports are at their audited scopes. Repairs:
+R-A1 (displays `1.042226 -> 1.042227` and `169.4... -> 169.368...`),
+R-A2 (`RES''` nonemptiness is not proved: it needs `P > 1/3` on a witness),
+R-A3 (the dichotomy is not established, not refuted), R-A4 (`S_far <
+0.5673`, `S_near > 0.1030`), R-A5 (the exact `S_sum` equality is an
+observation, not an `A/G`-run swap), R-A6 (the dominance door needs
+`R - S_sum > 0.0386`). The packet verifier's 217 checks are non-vacuous for
+the read model, `F_J` and the union arithmetic but do not pin the exact
+displayed values. No leaf is upgraded: O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
@@ -3945,6 +4072,32 @@ E27 keeps its label. (Numbers corrected by audit R-AUD5/R-AUD6, 2026-12-16.)
 (verifier written for the audit,
 [verify_506_lemmaw_multi_audit.py](verify_506_lemmaw_multi_audit.py),
 5959 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the ratio bound Lemma 2.1, the alternating bound Lemma 2.2 and the 25-step upper ratio certificate Lemma 2.3 rechecked step by step and re-implemented independently; the M1 bound holds with large margins on exact small-L scans; R-AUD1: the sentence `P_d(K+1) <= P_0(K+1)` from stochastic dominance is false as stated - exact counterexample `P_1(3) = 0.263 > 0.220 = P_0(3)` at `L = 50, d = 1` - and is replaced by a likelihood-ratio-order argument valid for `L >= 106, d <= L/50` with the exact boundary check, the `L <= 693` paragraph covering the rest; unimodality now via log-concavity of `P_d`; the mean constant is `103/1500`, not `0.0687`; `|a_d| <= 1` is direct, not via Theorem MU); item 2 **PASS with repairs** (Lemmas 3.1-3.2 and the M2 variance chain rechecked; the conclusion holds with large margins; R-AUD2: the lower-bound exponential conversion via `600/1631` is invalid since `e = 2.71828... < 1631/600 = 2.71833...`, so `e^{-1/22} <= (600/1631)^{1/22}` is false; replaced by the `e >= 65/24` chain with `(500/483)^{22} <= 65/24` and the `(24/65)` base at `L = 10000..10024`, all exact); item 3 **PASS with repairs** (the inequality `Delta^2/Var_g <= 256 L e^{-L/5500}` and `SNR^2 < 1` at `L = 600000, n <= 5121 L^5` recomputed exactly with huge margins; R-AUD3: the sentence `So no single-coordinate far test separates there, even at the exact optimal threshold` is narrowed - an exact two-atom counterexample with equal means, equal variances and a 29/32-vs-0 interval separation proves `n Delta^2/Var < 1` alone never rules out a threshold test, so the mean-shift route is obstructed at the exact scale but separation is not disproved without shape (LLT) input; and the sample range is labelled as the `C0 = 1` slice of (JNEAR)); item 4 **PASS with repairs** (the conditional inequality recomputed; R-AUD4: (H-cov) is the normalised `lambda_min(M_g/eta_L^2) >= 1/(24L)`, without which the stated form is dimensionally inconsistent; the `no linear test separates` gloss is narrowed as in R-AUD3; the bound is stated for the two-run witness family with `K <= L+2`; (H-cov) verified finite at `L = 4..12` exact, open in general, not refuted); item 5 **PASS with repairs** (every display recomputed from the corrected joint law; R-AUD5/R-AUD6: the packet's mixed-case joint weights summed to `31/30`, the correct `(1,1)` weight is `1/30`; corrected gains `1.341, 1.352, 1.353, 1.348, 1.339, 1.328, 1.316`, peaking at `L = 6`, all `<= 1.36`; participation in `[1.57, 1.65]`; `L = 10` oracle `0.019442` vs far average `0.001436`, `13.5x`; corrected prefix growth and order-2 gains `2.399, 4.981`; diagonals and `Delta` unchanged; the no-amplification thesis stands); item 6 **PASS** (Blind inapplicable at `B ~ L` and open at own `B = h`; (6.1) left open; O7 OPEN, E27 unchanged; no general lower bound; no milestone claim; imports at audited scopes; (JPHI) context-only); item 7 **PASS with repairs** (packet verifier reruns `OK (1050 exact checks)`; all checks substantive, no tautologies found, but the joint-law bug and uncovered display values required R-AUD6 (verifier fixed in place, count unchanged) and R-AUD7 (note Status/`§7` pointer); independent audit verifier `OK (5959 exact checks)`, no shared code)>>
+Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Nonlinear criterion (6.1): box normal form and the Hellinger criterion,
+unsettled (2026-12-16, `o7llt` packet, unaudited).** The note
+[lemmaw-llt-506.md](lemmaw-llt-506.md) §0 (exact verifier
+[verify_506_lemmaw_llt.py](verify_506_lemmaw_llt.py), 955 exact checks,
+no shared code) proves: (i) the box normal form (Theorem LLT-1) -- at
+`n = n_L`, `B_L = 2L+12` and `L >= L_D(C0)`, a box (6.1) exists iff, up
+to an explicit `1/8` far-event slack, a conjunction of one-sided lower
+bounds on `A` exists, since every complete box has its upper side above
+`max A = eta_L`; (ii) the Hellinger criterion (Theorem LLT-2) --
+`n H^2 < 9/16` implies (6.1) is false, with the exact per-read law
+(Theorem LLT-3) and the second-difference collapse of the two-run
+profile; (iii) (H-cov) verified finite with exact `LDL^T` pivots at
+`L = 4..10` and the middle-block `d - c >= 1/(24L)` at `L = 4..16`,
+open in general (Theorem LLT-4). It does not settle (6.1): the exact
+finite brackets give only `H^2 <= (6/5)/L^2` at `L = 4..24` (too weak at
+`n = 5121 L^5`), and float evidence to `L = 10^4` suggests faster decay
+without proving it. Lemma W in general and O7 remain **OPEN**; E27 keeps
+its label.
+
+**Independent audit (2026-12-16, `o7lltaudit` packet).**
+[lemmaw-llt-506-review.md](lemmaw-llt-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_lemmaw_llt_audit.py](verify_506_lemmaw_llt_audit.py),
+5621 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (both directions of LLT-1 are correct and the `1/8` slack is spent exactly in the two far-event terms; R-LLT-1: `L_D(C0)` is not defined in lemmaw-near, part (ii) has a confused sentence, and `max A = eta_L` is only `A <= eta_L`); item 2 **PASS with repairs** (the criterion is correct: box gives TV >= 3/4, TV <= H_n, H_n^2 <= n H^2, and 9/16 = (3/4)^2; R-LLT-2: Lemma 4.2's `H^2 <= TV` is false - exact two-atom witness H^2 = 2-sqrt2 > TV = 1/2 - the correct left half is H^2 <= 2TV, and only TV <= H is used); item 3 **PASS with repairs** (the profile formula, mean identity, alternating sum and (SD) are correct, (SD) verified exactly for L = 2..40 and symbolically for all L; R-LLT-3: the atom formula is `F_w/eta_L = (-1)^k 59^(K+1-k)`, not `(-1)^k 59^-k`, the displayed `law_x(F_w) = sum p_x(d) P_d` is the law of k, the `wait` aside and the self-contradictory `d`-profile sentence are cleaned); item 4 **PASS with repairs** (LDL^T pivots >= 1/40 at L = 4..10 and `d-c >= 1/(24L)` at L = 4..16 reproduce independently; R-LLT-4: the distance-profile sentence is false (vectors differ), the constancy of d and c is verified finite only (all pairs L = 4..10, sampled L = 11..16) since the `(d1,d2)` argument is insufficient, `d-c >= thr` is necessary but not sufficient for (H-cov), and the values 0.0324/0.0257 are not this verifier's units); item 5 **PASS with repairs** (all displayed brackets reproduce to 7 digits, `L^2 hi <= 6/5`, and the too-weak arithmetic is correct; R-LLT-5: the table is the conditional far law, not the law of F_w, and 6145 L^3 should be 6145.2 L^3 = 30726/5 L^3 with n = 5121 max(C0,1) L^5); item 6 **PASS with repairs** (labelled evidence only and used in no proof; R-LLT-6: the L = 100 value 1.4e-7 is contradicted by the exact bracket [1.864029e-07, 7.462771e-07], the L = 1000 value 2.2e-11 is consistent with [2.241029e-11, 8.964234e-11], and L = 10^4 could not be reproduced in the audit's memory limit); item 7 **PASS** (DF0, u = 3, n_L, B_L, m' <= 2L+12 (R-CH-7) and R-AUD3/R-AUD4 are used at their audited scopes); item 8 **PASS** (O7 stays OPEN, E27 unchanged, no general lower bound, no milestone claim); item 9 **PASS with repairs** (955 checks rerun OK; R-LLT-7: the [B] profile check is a regrouping tautology, the [E] loop is a guarded tautology and the [F] `p_g >= 1/m'` instance is `1/h >= 1/h`; independent audit verifier 5621 exact checks, no shared code)>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
