@@ -809,19 +809,49 @@ print("   %d primes in [%d, %d] (%d bits)"
 
 
 def _residue_worker(task):
-    """(T_o - W) mod p for every origin o, and W mod p, for the given primes."""
-    name, S, primes = task
+    """(T_o - W) mod p for every origin o, and W mod p, for the given primes.
+
+    An optional development checkpoint cache (O5_RES5_CACHE=<dir>) stores each
+    prime's residues so an interrupted run resumes; it changes no decision
+    (cached records are re-validated by the word identity and by fresh spot
+    residues below).  The delivered run uses no cache.
+    """
+    name, S, primes, cache_dir = task
     st = setup_word(S)
     prep = prep_mats(st)
+    cpath = os.path.join(cache_dir, name + ".jsonl") if cache_dir else None
+    known = {}
+    if cpath and os.path.exists(cpath):
+        for line in open(cpath):
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if rec.get("word") == S:
+                known[int(rec["p"])] = rec
+    fh = None
+    if cpath:
+        os.makedirs(cache_dir, exist_ok=True)
+        fh = open(cpath, "a")
     out = {}
     for p in primes:
+        if p in known:
+            out[p] = (known[p]["res"], known[p]["W"])
+            continue
         res, Wp = residues_all(st, p, prep)
-        out[p] = (res, Wp)
+        out[p] = (list(map(int, res)), Wp)
+        if fh:
+            fh.write(json.dumps({"word": S, "p": p, "W": Wp,
+                                 "res": out[p][0]}) + "\n")
+            fh.flush()
+    if fh:
+        fh.close()
     return name, out
 
 
 WORKERS = 2 if len(WORDS) > 1 else 1
-TASKS = [(name, WORDS[name], PRIMES) for name in WORDS]
+CACHE_DIR = os.environ.get("O5_RES5_CACHE")
+TASKS = [(name, WORDS[name], PRIMES, CACHE_DIR) for name in WORDS]
 t0 = time.time()
 RAW = {}
 with concurrent.futures.ProcessPoolExecutor(max_workers=WORKERS) as ex:
