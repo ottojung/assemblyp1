@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import subprocess
 import xml.etree.ElementTree as ET
+from datetime import datetime
 from pathlib import Path
 
 PREFIX = "https://github.com/ottojung/assemblyp1/blob/"
@@ -100,6 +102,38 @@ def verify_commit_location(text: str, link_pages: set[int], url: str) -> set[int
     return visible_pages
 
 
+def verify_title_date(text: str, date: str) -> None:
+    first_page = text.partition("\f")[0]
+    abstract = re.search(r"(?m)^[ \t]*Abstract[ \t]*$", first_page)
+    title = first_page[:abstract.start()] if abstract else ""
+    lines = title.rstrip().splitlines()
+    if not lines or " ".join(lines[-1].split()) != date:
+        raise ValueError(f"PDF title page does not show the expected revision date: {date}")
+
+
+def verify_creation_time(path: Path, expected_epoch: int) -> None:
+    if shutil.which("pdfinfo"):
+        output = subprocess.check_output(["pdfinfo", "-rawdates", str(path)], text=True)
+        match = re.search(r"(?m)^CreationDate:[ \t]*(.+)$", output)
+        value = match[1].strip() if match else ""
+    else:
+        import pymupdf
+        with pymupdf.open(path) as doc:
+            value = doc.metadata.get("creationDate") or ""
+
+    date = re.fullmatch(r"D:[0-9]{14}(Z|[+-][0-9]{2}'?[0-9]{2}'?)?", value)
+    if date is None:
+        raise ValueError("PDF is missing a complete CreationDate")
+    if not date[1]:
+        raise ValueError("PDF CreationDate is missing a time zone")
+    try:
+        created = datetime.strptime(value.replace("'", ""), "D:%Y%m%d%H%M%S%z")
+    except ValueError as error:
+        raise ValueError(f"Invalid PDF CreationDate: {value}") from error
+    if created.timestamp() != expected_epoch:
+        raise ValueError(f"PDF CreationDate {value} differs from the expected build timestamp {expected_epoch}")
+
+
 def verify_visible_revision(text: str, date: str, edition: str, lean: str, mathlib: str) -> None:
     revision = f"Revision date: {date}. Version: {edition}."
     _, found, dependencies = " ".join(text.split()).partition(revision)
@@ -121,6 +155,8 @@ def main() -> None:
     p.add_argument("pdf", type=Path)
     p.add_argument("--expected-edition", help="require the frozen metadata to name this edition")
     p.add_argument("--expected-revision", help="require the frozen metadata to name this full commit SHA")
+    p.add_argument("--expected-source-date-epoch", type=int, default=os.environ.get("SOURCE_DATE_EPOCH"),
+                   help="require this PDF CreationDate in Unix seconds (defaults to SOURCE_DATE_EPOCH)")
     args = p.parse_args()
     frozen = args.source.read_text(encoding="utf-8")
     expected = {url.replace(r"\#", "#") for url in re.findall(r"\\href\{([^}]+)\}", frozen)}
@@ -153,9 +189,9 @@ def main() -> None:
         import pymupdf
         with pymupdf.open(args.pdf) as doc:
             all_text = "\f".join(p.get_text() for p in doc)
-    page1 = all_text.partition("\f")[0]
-    if date[1] not in " ".join(page1.split()):
-        raise ValueError("Full revision date missing from title page")
+    verify_title_date(all_text, date[1])
+    if args.expected_source_date_epoch is not None:
+        verify_creation_time(args.pdf, args.expected_source_date_epoch)
     visible_pages = verify_commit_location(all_text, url_pages.get(commit[1], set()), commit[1])
     verify_clickable_commit(args.pdf, visible_pages, commit[1])
     verify_visible_revision(all_text, date[1], edition[1], lean[1], mathlib[1])

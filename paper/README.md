@@ -61,8 +61,9 @@ use below. It rebuilds the standalone ZIP in a separate directory and checks
 that the rebuilt PDF and the repository PDF have the same SHA-256 checksum.
 Both builds use the same TeX environment and the source commit's Unix
 timestamp as `SOURCE_DATE_EPOCH`. Before publication, the workflow checks
-that the PDF shows the requested edition, names the pinned Lean toolchain
-and Mathlib commit, and links to the exact build commit.
+that the PDF shows the requested edition and revision date, records the
+timestamp from `SOURCE_DATE_EPOCH` in its CreationDate, names the pinned
+Lean toolchain and Mathlib commit, and links to the exact build commit.
 The Lean CI job also compares each manuscript proof link with the defining
 module and source line recorded by Lean.
 
