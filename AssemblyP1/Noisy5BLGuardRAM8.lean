@@ -392,8 +392,8 @@ theorem xiAcc_runs {w : ℕ} (st : State w) (L c pm acc : ℕ)
     (hL : regVal st rL = L) (hL59 : regVal st rL59 = 59 * L)
     (hC0 : regVal st rC0 = 3481 * L) (hZero : regVal st rZero = 0)
     (hOne : regVal st rOne = 1) (hC : regVal st rC = c) (hPm : regVal st rPm = pm)
-    (hAcc : regVal st rAcc = acc) (hc : c ≤ 2) (hpm : pm ≤ 1)
-    (hL59w : 59 * L < 2 ^ w) (hC0w : 3481 * L < 2 ^ w) (hw1 : 1 < 2 ^ w)
+    (hAcc : regVal st rAcc = acc) (_hc : c ≤ 2) (hpm : pm ≤ 1)
+    (_hL59w : 59 * L < 2 ^ w) (hC0w : 3481 * L < 2 ^ w) (hw1 : 1 < 2 ^ w)
     (hbig : acc + 3481 * L + L + 3481 * L < 2 ^ w) :
     Runs (block xiAcc) st (execBlock xiAcc st) 19 ∧
       regVal (execBlock xiAcc st) rAcc =
@@ -537,7 +537,7 @@ steps and re-establishes it at `i - 1`. -/
 theorem xiBody_runs {w : ℕ} (st : State w) (n L : ℕ) (hL : 0 < L) (r : Fin n → DNARead L)
     (s : Fin (L - 1)) (a b : DNA) (rb i : ℕ)
     (hI0 : 0 < i) (haddr : rb + n * L + L < 2 ^ w) (hw4 : 4 ≤ 2 ^ w)
-    (hLw : L < 2 ^ w) (hL59 : 59 * L < 2 ^ w) (hC0w : 3481 * L < 2 ^ w)
+    (_hLw : L < 2 ^ w) (hL59 : 59 * L < 2 ^ w) (hC0w : 3481 * L < 2 ^ w)
     (hbig : 14000 * n * L < 2 ^ w)
     (inv : XiInv st n L hL r s a b rb i) :
     ∃ t, Runs xiCoord st t 41 ∧ XiInv t n L hL r s a b rb (i - 1) := by
