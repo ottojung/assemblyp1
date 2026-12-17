@@ -4276,6 +4276,33 @@ Lemma W and O7 stay **OPEN**; E27 keeps its label.
 2278 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS** (Lemma 1 and Theorem S1 re-derived by hand and recomputed exactly from the genome profile, L = 2..30); item 2 **PASS** (binomial central moments interpolated exactly and checked beyond the interpolation range, E[Q2^2] = 722L(L-1) as an exact polynomial identity); item 3 **PASS** (both two-sided bounds and the derived Theta(L^-2) estimates checked exactly, L = 2..50); item 4 **PASS with repairs** (R-SAD-1: `0.214/L^4` is not implied by `K1/179520 = 0.213575...`, the decimal must round down; R-SAD-2: the displayed chain gives only `2K1/L^4`, the stated `K1/(2L^4)` follows from the sharp upper bound; R-SAD-3: the `2e^{-80}` step only holds for `L <= 2.8*10^8`, monotonicity covers all `L >= 10^5`; R-SAD-4: the interior minimum `Q2 >= -19L-81` is needed and the rational factor is `9930.666...`, not `9930.55...`); item 5 **PASS** (`n_L = ceil(4 C0 B_L^4 (B_L+3))` from the audited (JNEAR) with `B_L = 2L+12`, `C0 >= 1` gives `n_L >= 128 C0 L^5` and `n_L h^2 >= 27 L`; the closure covers exactly the Hellinger and KL certificates for this pair, single coordinate and vector); item 6 **PASS with repairs** (the necessary direction `(6.1) => sup Gap >= 1/2` is correct; R-SAD-6: `sup Gap >= 3/4` does NOT imply (6.1) - LLT-1(ii) needs a `(7/8,1/8)` witness; R-SAD-7: the Gaussian comparison is false for product laws, `H_n -> 1` forces `TV_n -> 1` via `min(x,1) <= sqrt(x)`, and the float `L^2 S = 9826` is `673.0` at `L = 10^5`); item 7 **PASS** (O7 stays OPEN, E27 unchanged, no earlier audited theorem contradicted, imports at audited scopes; R-SAD-8: M5 is verified finite, not proved); item 8 **PASS with repairs** (1752 checks rerun OK, block counts [A] 630, [B] 27, [C] 236, [D] 12, [E] 507, [F] 18, [G] 322; 14 mutations tried, 10 killed; the exact `K1` is pinned by no check, the [E] `h2 <= Hk2` check is only the necessary direction, and the [E] pushforward check is repaired from `hiF >= lo-(a+b)` to the rigorous `loF >= hi-(a+b)`, count unchanged). Independent audit verifier 2278 exact checks, no shared code.>>.
 Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
+**Lower-orthant bounds at the two-run pair: exact boxes for `L = 4..80`,
+marginal certificate obstructed at `L >= 600000` (2026-12-17, `o7anti`
+packet; unaudited).** The note [x10-o7-anti-506.md](x10-o7-anti-506.md)
+(exact verifier [verify_506_x10_o7_anti.py](verify_506_x10_o7_anti.py),
+3422 exact checks) answers question 1 of the follow-up to the joint note.
+Proved there: the exact profile structure at `A^L`
+(`p_S = (6, L)/(L+6)` and `p_g = (13, 2L-2, 1)/(2L+12)` by start distance,
+hence `p_g(A^L) - p_S(A^L) = 1/(2L+12)` and the exact margin
+`Delta(A^L) = (1/(2L+12))(1 - (3136/3249)(1121/1120)^L)` for `L <= 24`);
+the band reduction (every orthant whose thresholds spread more than
+`2 eta_L` equals its clipped form at `max_w ell_w - 2 eta_L`); and the
+obstruction at the top: for `L >= 600000`, `C0 >= 1` and
+`n <= 5121 C0 L^5`, the single-coordinate Bernstein exponent is at most
+`163872 C0 L^6 e^{-L/5500} < 21/10 < ln 8` (from the audited M3), so the
+mean-shift certificate cannot produce a `(7/8,1/8)` witness there.
+Verified finite, exact: explicit `(7/8,1/8)` boxes at the pair for
+`L = 4..80` (single-coordinate thresholds at the exact midpoint;
+`n_box(L) <= 4 B_L^4(B_L+3) <= n_L`, with `n_box(4) = 3025` and
+`n_box(10) = 20659`), so `(6.1)` holds for the pair on that range; and the
+exact `n = 1` box table at `L = 4` (box sup `931/12500`, attained by one
+coordinate, product sup `3635989777/33750000000`, projection-plus-union
+bound `6`, i.e. `75000/931 = 80.55...` times the true value). What remains
+is the band statement of the note, **open**: `sup {Gap(ell) : spread <=
+2 eta_L} >= 1/2` or `< 1/2` outside the certified range. `(H-cov)` and
+`(6.1)` in general are not reached by this packet. Lemma W and O7 stay
+**OPEN**; E27 keeps its label.
+
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
