@@ -2623,6 +2623,36 @@ stays conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** U1-A1, U2-A1, U-A2 (applied on this review branch); the repaired note is not re-audited.>>
 
+**Progress, not a closure (2026-12-17, O4 Fisher-information packet;
+unaudited).** The note [x10-o4-fisher-506.md](x10-o4-fisher-506.md) (exact
+verifier `verify_506_x10_o4_fisher.py`, `232` exact checks) takes the
+Fisher-information direction on (Info-Upper). Proved: the exact pooled
+mean of the count, `E[C_e | H_d] = (L-e)(alpha^2 + alpha beta/2 +
+beta^2([d=e]+1)/(2L))` (Lemma F3), whose `+1` is the reverse orientation
+(the reverse complement of `H_d` has `L-3` letters `T` and its `G` is
+followed at distance `e` by an `A` for every `e`); the diagonal gap is
+again exactly `98(L-e)/(225L)`, and the mean is `~L/128.6`, not
+`L/3600`, so the mean-shift Fisher baseline is only `U ~ 12`. Also
+proved: `KL <= log(1+chi2)` (Lemma F1) and the Poisson chi-square
+identity (Lemma F2). Verified finite (`L <= 32`): Lemma F3 on the exact
+laws, the exact diagonal KL intervals (`L*KL` `2.82 -> 18.83` at
+`e = 1`), the exact chi-square (`0.51`-`2.02`) and the
+`KL <= log(1+chi2)` inequality. Computed float (`e = 1`, `L <= 8192`):
+the diagonal curve is independently reproduced (`225.4, 418.7, 689.3`
+at `L = 256, 512, 1024`, matching the accepted information note) and
+extended (`974.9, 1109.8, 996.0`); the chi-square is
+`3.78, 3.63, 3.15, 2.35, 1.34, 0.51`, so `L*chi2` peaks near `5.5*10^3`
+and the chi-square route is **not** blocked in order (the `Theta(1)`
+reading is not established: `chi2 = 0.51` at `L = 8192`) but needs the
+full laws; the per-step KL along `d` is `0.54`-`0.81` for the step
+`(1,2)` and `~10^-7`, `~10^-13` for `(2,3)`, `(3,4)`, so a telescoping
+chain is dominated by the single step across `d = e` and does not
+contract. The per-count decomposition shows the `k = 0` term exceeds the
+total KL (`P(C_e=0)` is `0.365` under `H_{D'}` and `0.037` under `H_1` at
+`L = 1024`), so the sparse-Poisson local model is not yet the right one
+at computable `L`. (Info-Upper) stays a **conjecture**, Corollary 6.2
+stays conditional, and **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
