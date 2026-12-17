@@ -390,6 +390,5 @@ with the conclusion `(S-spectrum)`. (iii) Only then the `K = 1`
 equation of `HIGH-ID`. (iv) `c = 3` not started.
 
 **Branch and commit.** `research/506-s50-o3rotcls1-20261217`, based on
-`origin/optimal-noisy` (`49d0716b`, merged up to the current tip before
-pushing); this note, its verifier and the O3 gap-map update are committed on
+`origin/optimal-noisy` (`49d0716b`, merged to `c7b44983` before pushing); this note, its verifier and the O3 gap-map update are committed on
 that branch (signed commits; `Co-authored-by` per AGENTS.md).
