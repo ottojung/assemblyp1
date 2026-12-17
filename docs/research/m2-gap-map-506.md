@@ -1784,6 +1784,21 @@ ten bad rotations, so `q`-orbit membership alone does not extend it). The
 exact missing statements are `(S-spectrum)` and `(BAD-FIBRE)` in the note.
 **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
 
+**Audit (2026-12-17, O3-lagfib packet).** The note above is independently
+audited in [x10-o3-lagfib-506-review.md](x10-o3-lagfib-506-review.md) §0 with
+the independent exact verifier
+[verify_506_x10_o3_lagfib_audit.py](verify_506_x10_o3_lagfib_audit.py)
+(`57874` checks, about `8` s, written from scratch, no code shared with the
+packet verifier). All seven items pass with repairs R-LF1 to R-LF2: R-LF1
+narrows the sentence saying the O3-rotcls repairs R-A1/R-A2 are "used"
+(the `Q_s` identity of ROT-PER-RES is not used); R-LF2 narrows the "singleton
+fibre" characterisation of a `c = 2` counterexample to `S in C_506`
+(singleton fibre and primitive `S`). The `m = 31, 32` census rows were rerun
+here and are byte-identical, and an independent census agrees with the
+committed log to `m = 26`. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (FIBRE-EXCL re-derived: S primitive with minimal period 62, spectrum_26(S) = spectrum_26(w^2) = 2 spectrum_26(w), w^2 non-primitive and not a rotation of S, so the all-words fibre is not a singleton; the LAG-FIBRE remark needs neither (a) nor (b); the m <= 32 claim: audited census m <= 30, the committed searcher rerun at m = 31, 32 reproduces 73/8/1/0 and 60/3/0/0 byte-identically, own independent census identical to the committed log to m = 26); item 2 **PASS** (MARKER-PASS reproduced with a complete labelled-pattern enumeration: 2306 patterns, 180 legal markers, every legal marker has count_S = 2, 74 satisfy (b); the marker (0,6,8)/(0,0,1) works and 11 fails (b) at (26,0); w[:G] has 29 offsets and is not a legal marker); item 3 **PASS** (the corrected condition q | k or q | (G-k) is re-derived; the full m <= 40 scan is reproduced independently: 1024 instances, 18689 lag-valid rotations, all in the q-orbit in both forms, all spectrum-proportional, valid offsets {0,q,...,tq}; the r = 0 case via ZERO-LAG is read and regressed; the single-lag counterexample m = 25, L = 21, d = 4, u = 1000, k = 2 is reproduced; ROT-CLS-(1) is correctly stated; the residue-marginal and Go-run remarks are session-only and were not reproduced); item 4 **PASS** (DICHOTOMY re-derived from LAG-FIBRE and primitivity; the m = 13, L = 11, d = 2, u = 01 example is reproduced: eleven rotations share P's spectrum, ten have a bad S-spectrum, only P is lag-valid; (S-spectrum)/(BAD-FIBRE) are the right missing forms and the downstream need is the spectrum conclusion, as the O3-rotcls note itself says); item 5 **PASS with repair** R-LF1 (ROT-GEN/ROT-PER are used at their repaired scope; R-A2's Q_s identity is not actually used, so "are used" is narrowed; N10-ID is not used; the 2m > 64 guard is real: the uint64 emulation at m = 33 gives a BADSPEC for z = P where exact arithmetic is proportional; the m = 31, 32 census rows are reproduced exactly); item 6 **PASS** (O3 stays OPEN, no leaf upgraded, no earlier merged theorem contradicted: the count-one correction refines the audited O3-rotcls reasoning while its conclusion stands, and the m = 31 witness is still inadmissible); item 7 **PASS with caveats** (the packet verifier reruns 57587 checks, OK; 12 of 14 mutations caught; not caught: the lag-range check is insensitive to s >= L-1, and shrinking the Block G width list has no effect since Python integers are exact anyway); O3 stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the

@@ -1,11 +1,25 @@
 # O3 `c = 2`: the `m = 31` full-lag non-rotation is excluded by the fibre constraint, not by count-one; `q`-orbit necessity and the exact state of `LAG-FIBRE` at `c = 2` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; unaudited.** No Lean
+Status: **analytical note with exact finite checks; independently audited
+2026-12-17** ([x10-o3-lagfib-506-review.md](x10-o3-lagfib-506-review.md),
+PASS with repairs R-LF1 to R-LF2 below). No Lean
 formalization, no milestone completion, no leaf upgraded. Issue #506,
 milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3lagfib-20261217`, based on `origin/optimal-noisy`
 (`c0e570dd`, merged to `9841eaae` before pushing).
+
+**Audit repair note (2026-12-17, R-LF1 to R-LF2).** Independently audited in
+[x10-o3-lagfib-506-review.md](x10-o3-lagfib-506-review.md) with
+[verify_506_x10_o3_lagfib_audit.py](verify_506_x10_o3_lagfib_audit.py)
+(written from scratch, no code shared with the packet verifier).
+R-LF1: Sec. 3.1 said the repairs R-A1 and R-A2 of the O3-rotcls packet "are
+used"; this note quotes ROT-PER only for its defect shape and does not use
+the `Q_s` identity of ROT-PER-RES, so the sentence is narrowed to say they
+are respected. R-LF2: Sec. 4.1's "exactly a lag-valid gap word with a bad
+spectrum and a singleton fibre" omits primitivity; a singleton fibre alone
+does not put `S` in `C_506`, so it is narrowed to `S in C_506` (singleton
+fibre and primitive `S`). No theorem or finite count changes.
 
 This packet continues the `c = 2` chain after the classification packet
 [x10-o3-twoarc-506.md](x10-o3-twoarc-506.md) (audited,
@@ -223,7 +237,9 @@ Corollary ROT-PER for `0 < k <= G` with `q | k` (and the negative
 representative `k = -j`, `j > 0`, `q | j`): `b = Delta ++ 0 ++ (-Delta)`
 with tail length `k`. Repairs R-A1 (the `k = 0` parenthetical `b = 0` is
 false; `b = Delta ++ 0^G`, zero iff `q | r`) and R-A2 (the `Q_s` identity of
-ROT-PER-RES holds only for `1 <= s <= m-k`) are used.
+ROT-PER-RES holds only for `1 <= s <= m-k`) are respected (R-LF1): this note
+quotes ROT-PER only for its defect shape, and it does not use the `Q_s`
+identity.
 
 The `q`-orbit condition of ROT-PER membership is therefore
 
@@ -328,8 +344,9 @@ normal-form lag hypotheses with `S in C_506`. Then
 `[]`
 
 Consequently a `c = 2` counterexample to WORDS-LAG (a lag-valid, admissible
-instance) is exactly a lag-valid gap word with a **bad** spectrum and a
-singleton fibre. The census to `m = 32` has `bad = 0`, so no such instance
+instance) is exactly a lag-valid gap word with a **bad** spectrum and
+`S in C_506` (a singleton fibre and primitive `S`, R-LF2). The census to
+`m = 32` has `bad = 0`, so no such instance
 exists there; whether one exists for larger `m` is open.
 
 ### 4.2 What `END-SPEC` covers, and why `q`-orbit membership does not extend it
@@ -464,7 +481,9 @@ audited scope (LAG-FIBRE, LAG-TILE, ZERO-LAG, END-LAG, END-SPEC, ROT-BQ,
 C2-FORM, C2-DEFECT, TWO-ARC-CLASS, WORDS-INT/ARC/BAL, the committed census);
 the O3-rotcls packet statements (ROT-GEN, ROT-PER, ROT-PER-RES, the corrected
 N10-ID) as repaired, unaudited here beyond reading the audit. No general
-lower bound, no Lean, no milestone completion.
+lower bound, no Lean, no milestone completion. The independent audit is
+[x10-o3-lagfib-506-review.md](x10-o3-lagfib-506-review.md) (PASS with repairs
+R-LF1 to R-LF2, 2026-12-17).
 
 **Assumptions.** #506 scope lock; exactly `eps = 1/20`; the all-words fibre
 convention of `C_506`; exact arithmetic in `(a)`, `(b)`, `(lag)`; `5m < 6L`;
