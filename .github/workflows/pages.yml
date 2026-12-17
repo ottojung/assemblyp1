@@ -171,6 +171,17 @@ jobs:
           name: ${{ needs.build.outputs.pages_artifact }}-checksums
           path: downloaded-site-checksums
 
+      - name: Download the exact Pages archive selected for deployment
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.build.outputs.pages_artifact }}
+          path: downloaded-pages
+
+      - name: Verify the uploaded Pages archive before deploying
+        run: |
+          python3 scripts/verify-pages-artifact.py downloaded-pages/artifact.tar \
+            downloaded-site-checksums/pages-site.sha256 downloaded-paper
+
       # A deploy-only rerun can retain an earlier successful publish job.
       # The rolling Release assets can change even when the tag still points
       # to the same commit (for example, after a partial replacement).
