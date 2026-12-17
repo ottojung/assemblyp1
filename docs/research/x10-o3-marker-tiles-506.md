@@ -302,3 +302,33 @@ This is a deterministic soundness implication on an accuracy event.
 The branch still needs an end-to-end audit of concentration, sample
 competitiveness, runtime and coverage of truths outside the
 feasible-span marker class.
+
+
+The added pair tests themselves fit the existing high-sample gate.
+For `1 <= s < L` and each ordered label pair `(alpha,beta)`,
+use the fixed placement product
+`M(alpha,Y[0]) M(beta,Y[s])`; at lag zero use the single-letter
+inverse-channel statistics for diagonal labels and zero for the
+others. These are unbiased for the corresponding true frequencies.
+Their absolute values are below `9/8` at 5% symmetric
+substitution. Hoeffding's inequality and a union bound give
+probability at most
+
+```text
+32 L exp(-n / (162 Bcap^2))
+```
+
+that any one of the at most `16L` means differs by more than
+`1/(8Bcap)` from its true value. The bound is independent of the
+candidate. From `64 Bcap^4 u <= nL` and the existing gate
+`n >= 10^6 L^2 u` we get
+`n/Bcap^2 >= 8000 sqrt(L) u`. Hence the probability is below
+`2^-u` for `L >= 400, u >= 3`. The pair tests can use the same
+`1/(8Bcap)` acceptance tolerance. Combining this event with
+the marker and extension events requires the usual confidence split.
+
+Computing the sums costs `O(nL)` with fixed-denominator
+inverse-channel scores. Computing candidate frequencies by direct
+circular pairs costs `O(mL)`, also `O(nL)` at the stated gate.
+This accounts for the added tests, not the sample competitiveness
+or coverage of the entire O3 branch.
