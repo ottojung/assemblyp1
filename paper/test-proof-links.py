@@ -477,6 +477,35 @@ class ArchiveTests(unittest.TestCase):
                 self.assertEqual("claimstatus:draft" in (self.paper / "lean-proof-links.tex").read_text(),
                                  expected)
 
+    def test_archive_checks_proof_links_outside_the_ledger(self):
+        body = self.section.with_name("body.tex")
+        main = self.paper / "main.tex"
+        main.write_text(main.read_text().replace(
+            r"\end{document}", "\\input{sections/body}\n\\end{document}",
+        ))
+        cases = (
+            ("\\LeanProof\n  {Example}{demo}\n"
+             "% \\LeanProof{Example}{ignored}\n"
+             r"\\LeanProof{literal text}" "\n", None),
+            (r"\LeanProof{Example}{missing}", "unlisted Lean proof Example.missing"),
+            (r"\LeanProof{Example}", "malformed Lean proof reference"),
+        )
+        for body_text, diagnostic in cases:
+            with self.subTest(body=body_text):
+                body.write_text("Opening paragraph.\n" + body_text + "\n")
+                self.git("add", "paper/main.tex", "paper/sections")
+                self.git("-c", "user.name=Archive Test", "-c", "user.email=archive-test@example.invalid",
+                         "-c", "commit.gpgsign=false", "commit", "-qm", "Manuscript proof reference")
+                existing = self.archive.read_bytes() if self.archive.exists() else None
+                result = self.package()
+                if diagnostic is None:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertTrue(self.archive.exists())
+                else:
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"paper/sections/body.tex:2: {diagnostic}", result.stderr)
+                    self.assertEqual(self.archive.read_bytes(), existing)
+
     def test_commented_tex_does_not_add_dependencies_or_proof_links(self):
         main = self.paper / "main.tex"
         main.write_text(main.read_text().replace(
