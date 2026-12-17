@@ -152,6 +152,18 @@ class RollingReleaseTests(unittest.TestCase):
                 self.assertIn(field, result.stderr)
                 self.assertEqual(self.state.read_text(), original_state)
 
+    def test_rejects_pdftex_version_with_control_characters(self):
+        record = json.loads(self.inputs[2].read_text())
+        original_state = self.state.read_text()
+        for character in ("\t", "\r", "\n", "\0"):
+            with self.subTest(character=character):
+                record["pdftex_version"] = f"pdfTeX fixture{character}extra text"
+                self.inputs[2].write_text(json.dumps(record))
+                result = self.publish()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("pdftex_version", result.stderr)
+                self.assertEqual(self.state.read_text(), original_state)
+
     def test_rejects_multiple_build_records_before_publishing(self):
         original_state = self.state.read_text()
         record = self.inputs[2].read_text()

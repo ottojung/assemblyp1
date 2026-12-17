@@ -835,13 +835,15 @@ function parsePaperBuildRecord(data) {
     || typeof record.source_zip_sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(record.source_zip_sha256)) {
     throw new Error('build record must contain a full Git commit and two SHA-256 checksums')
   }
-  if (Object.hasOwn(record, 'source_date_epoch')
-    && (!Number.isSafeInteger(record.source_date_epoch) || record.source_date_epoch < 0)) {
-    throw new Error('source_date_epoch must be a nonnegative integer')
+  if (typeof record.edition !== 'string' || !record.edition.trim()) {
+    throw new Error('edition must be a nonempty string')
   }
-  if (Object.hasOwn(record, 'pdftex_version')
-    && (typeof record.pdftex_version !== 'string' || !record.pdftex_version.startsWith('pdfTeX '))) {
-    throw new Error('pdftex_version must identify the pdfTeX version')
+  if (!Number.isSafeInteger(record.source_date_epoch) || record.source_date_epoch < 0) {
+    throw new Error('source_date_epoch must be a nonnegative safe integer')
+  }
+  if (typeof record.pdftex_version !== 'string' || !record.pdftex_version.startsWith('pdfTeX ')
+    || /[\x00-\x1f\x7f]/.test(record.pdftex_version)) {
+    throw new Error('pdftex_version must be a single pdfTeX version line')
   }
   return record
 }
