@@ -1714,6 +1714,36 @@ needed. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (step (a) refuted: exact V_low {742741, 873813, 873814, 1398101, 1398102, 1398106} at m = 25, L = 21, d = 4, u = 101; non-rotation 873814 confirmed; failing lags 18, 19, 20 with D = 1, -2, 3); item 2 **PASS** (sharp range V_low = {P, rot_{+d}, rot_{-d}} for every G >= L instance with m <= 24 and every u; m = 25 is the first failure); item 3 **PASS** (step (b) refuted: rot_{+-2}(P) lag-valid and spectrum-proportional, outside the end-swap orbit, at m = 31, L = 26, d = 4, u = 0101; further witnesses at m = 33, 35, 41); item 4 **PASS** (Lemma ZERO-LAG proved; consequence correctly scoped to r = 0, G >= L, d | m); item 5 **PASS** (Lemma HIGH-ID proved and tested exactly on instances); item 6 **PASS** (refutations refute only the reduction route; C2-ROT and O3 stay OPEN; no leaf upgraded; no earlier merged theorem contradicted); item 7 **PASS** (failed approaches correctly stated; imports used only at audited scopes); item 8 **PASS** (34849 exact checks, non-vacuous, testing the stated claims). Overall: PASS; no repairs needed.>>
 
+**Progress, admissibility and the exact state of `LAG-FIBRE` at `c = 2`
+(2026-12-17, O3-lagfib packet).** The note
+[x10-o3-lagfib-506.md](x10-o3-lagfib-506.md) §0 (branch
+`research/506-s50-o3lagfib-20261217`; exact verifier
+[verify_506_x10_o3_lagfib.py](verify_506_x10_o3_lagfib.py), 57587 checks,
+unaudited) settles the admissibility question for the `m = 31`, `L = 26`,
+`d = 2`, `u = 10` full-lag non-rotation of the O3-rotcls packet: it is
+excluded by the **singleton-fibre** constraint (it is primitive with period
+`62` and `spectrum_26(S) = spectrum_26(w^2)`, so `w^2` is a distinct rival;
+Proposition FIBRE-EXCL, proved), while the **count-one** constraint does
+*not* exclude it (`74` legal markers with `count_g = 1`, `count_S = 2` and
+condition `(b)`, e.g. offsets `(0,6,8)`; the printed argument used the word
+`w[:G]`, which has `G = 29` offsets and is not a legal marker with `r <= 3`).
+No admissible variant exists for `m <= 32` (audited census `m <= 30`; the
+committed searcher run here at `m = 31, 32` gives `73/8/1/0` and `60/3/0/0`,
+`bad = 0`). The `q`-orbit necessity of the lag-valid rotations stays
+**OPEN**: with the corrected condition `q | k` or `q | (G-k)`, the exact scan
+here (every `G >= L` instance, `m <= 40`, `1024` instances, `18689`
+lag-valid rotations) finds every lag-valid rotation in the `q`-orbit (both
+forms), spectrum-proportional, with valid offsets `{0,q,...,tq}`; the
+`r = 0` case is proved (ZERO-LAG), and a single lag cannot prove the
+condition (`m = 25`, `L = 21`, `d = 4`, `u = 1000`, `k = 2` has `D_{L-1} = 0`
+and is not lag-valid). For `LAG-FIBRE` at `c = 2`: an admissible instance
+must have a **bad** spectrum (proved from LAG-FIBRE), no lag-valid
+bad-spectrum word is known to `m = 32`, and END-SPEC covers only the
+end-swap orbit (the `m = 13`, `L = 11`, `d = 2`, `u = 01` fibre example has
+ten bad rotations, so `q`-orbit membership alone does not extend it). The
+exact missing statements are `(S-spectrum)` and `(BAD-FIBRE)` in the note.
+**O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
