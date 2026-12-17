@@ -2891,6 +2891,29 @@ conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-L1-R-L5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-17, O4 diagonal count-law second packet;
+unaudited).** The note [x10-o4-law2-506.md](x10-o4-law2-506.md) (exact
+verifier [verify_506_x10_o4_law2.py](verify_506_x10_o4_law2.py)) pushes the
+exact count-law computation past the float frontier. Computed exact
+(certified intervals, not floats): the `e = L/4` family of `L*KL` from
+`L = 256` to `L = 65536`, including the conjecture's threshold `L = 20000`
+and the bulk-mean points `lambda = 4, 6`; it **peaks at `L = 8192`**
+(`564.8591463703`) and then **declines** (`547.95, 531.11, 521.83` at
+`16384, 32768, 65536`), so the `e = Theta(L)` family is bounded by `565`
+on that range and does not grow - the earlier float reading "still
+rising" was limited to `L <= 8192` and is superseded. Also exact: at
+`L = 8192` the values `913.09, 844.37, 732.85, 564.86` for
+`e = L/32, L/16, L/8, L/4` (decreasing in `e`), and the `e = 1` curve to
+`L = 4096` (`1109.8428627876`, the maximum exact value known). The exact
+`e = 1` value at `L = 8192` remains resource-limited (killed by the
+environment's resource limit in every attempt, also with two processes).
+The exact Taylor analysis at `e = L/4` locates the missing input of
+(Info-Upper): the second-order term is `chi^2/2` with `KL/T_2` in
+`[0.76, 0.85]`, the exact `chi^2` is consistent with `~1430/L` but is
+**not proved** `O(1/L)`, and `max |p/q - 1| = 2.025 > 1` is outside the
+termwise geometric region. (Info-Upper) stays a **conjecture**,
+Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
