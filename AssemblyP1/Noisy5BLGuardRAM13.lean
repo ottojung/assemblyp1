@@ -35,11 +35,11 @@ open AssemblyP1.ResearchQuestions
 
 /-! ## 1. The comparison pairs of a window -/
 
-/-- The comparison pairs `(w j, Y (x + j))` of the `x`-th linear
-`(L-1)`-window of a read. -/
+/-- The comparison pairs `(Y (x + j), w j)` of the `x`-th linear
+`(L-1)`-window of a read (read letter first, as the machine compares them). -/
 def winPairs {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2) :
     List (DNA × DNA) :=
-  List.ofFn (fun j : Fin (L - 1) => (w j, Y (linPos hL x j)))
+  List.ofFn (fun j : Fin (L - 1) => (Y (linPos hL x j), w j))
 
 theorem winPairs_length {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2) :
     (winPairs w Y hL x).length = L - 1 := by
@@ -49,7 +49,7 @@ theorem winPairs_length {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x
 theorem winPairs_getElem {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2)
     (k : ℕ) (hk : k < L - 1) :
     (winPairs w Y hL x)[k]'(by rw [winPairs_length]; exact hk) =
-      (w ⟨k, hk⟩, Y (linPos hL x ⟨k, hk⟩)) := by
+      (Y (linPos hL x ⟨k, hk⟩), w ⟨k, hk⟩) := by
   unfold winPairs
   rw [List.getElem_ofFn]
 
@@ -57,31 +57,31 @@ theorem winPairs_getElem {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (
 theorem winPairs_take_succ {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2)
     (k : ℕ) (hk : k < L - 1) :
     (winPairs w Y hL x).take (k + 1) =
-      (winPairs w Y hL x).take k ++ [(w ⟨k, hk⟩, Y (linPos hL x ⟨k, hk⟩))] := by
+      (winPairs w Y hL x).take k ++ [(Y (linPos hL x ⟨k, hk⟩), w ⟨k, hk⟩)] := by
   rw [AssemblyP1.Noisy5BLGuardRAM.take_succ_eq _ (by rw [winPairs_length]; exact hk),
     winPairs_getElem]
 
-/-- The number of matching pairs. -/
+/-- The number of matching pairs (letter values compared). -/
 def pairsMatch : List (DNA × DNA) → ℕ
   | [] => 0
-  | q :: qs => (if q.1 = q.2 then 1 else 0) + pairsMatch qs
+  | q :: qs => (if q.1.val = q.2.val then 1 else 0) + pairsMatch qs
 
 /-- The product of `59` over matching pairs and `1` otherwise. -/
 def pairsPow : List (DNA × DNA) → ℕ
   | [] => 1
-  | q :: qs => (if q.1 = q.2 then 59 else 1) * pairsPow qs
+  | q :: qs => (if q.1.val = q.2.val then 59 else 1) * pairsPow qs
 
 /-- The signed product `59`/`-1` of the pairs. -/
 def pairsProd : List (DNA × DNA) → ℤ
   | [] => 1
-  | q :: qs => (if q.1 = q.2 then (59 : ℤ) else -1) * pairsProd qs
+  | q :: qs => (if q.1.val = q.2.val then (59 : ℤ) else -1) * pairsProd qs
 
 theorem pairsMatch_le_length (l : List (DNA × DNA)) : pairsMatch l ≤ l.length := by
   induction l with
   | nil => simp [pairsMatch]
   | cons q qs ih =>
       rw [pairsMatch, List.length_cons]
-      have h : (if q.1 = q.2 then 1 else 0) ≤ 1 := by split <;> omega
+      have h : (if q.1.val = q.2.val then 1 else 0) ≤ 1 := by split <;> omega
       omega
 
 theorem pairsMatch_append (a b : List (DNA × DNA)) :
@@ -108,15 +108,14 @@ theorem pairsPow_eq_pow_match (l : List (DNA × DNA)) :
   | nil => simp [pairsPow, pairsMatch]
   | cons q qs ih =>
       rw [pairsPow, pairsMatch, ih]
-      by_cases h : q.1 = q.2
-      · simp only [h, ite_true]
-        rw [show 1 + pairsMatch qs = pairsMatch qs + 1 from by omega, pow_succ]
+      by_cases h : q.1.val = q.2.val
+      · rw [ite_eq_left h, ite_eq_left h,
+          show 1 + pairsMatch qs = pairsMatch qs + 1 from by omega, pow_succ]
         ring
-      · simp only [h, ite_false]
-        rw [Nat.one_mul, Nat.zero_add]
+      · rw [ite_eq_right h, ite_eq_right h, Nat.one_mul, Nat.zero_add]
 
 theorem pairsProd_eq_prod (l : List (DNA × DNA)) :
-    pairsProd l = (l.map (fun q => if q.1 = q.2 then (59 : ℤ) else -1)).prod := by
+    pairsProd l = (l.map (fun q => if q.1.val = q.2.val then (59 : ℤ) else -1)).prod := by
   induction l with
   | nil => rfl
   | cons q qs ih => rw [pairsProd, ih]; rfl
@@ -140,7 +139,7 @@ theorem pairsProd_eq_signed (l : List (DNA × DNA)) :
       set m := pairsMatch qs
       set len := qs.length
       have hm : m ≤ len := pairsMatch_le_length qs
-      by_cases h : q.1 = q.2
+      by_cases h : q.1.val = q.2.val
       · simp only [h, ite_true]
         rw [show len + 1 - (1 + m) = len - m from by omega,
           show 1 + m = m + 1 from by omega, pow_succ]
@@ -156,12 +155,12 @@ theorem zInt_eq_pairsProd {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L)
   rw [pairsProd_eq_prod, List.map_ofFn, List.prod_ofFn]
   apply Finset.prod_congr rfl
   intro j _
-  unfold AssemblyP1.Noisy5BLGuardExact.mInt
+  rw [AssemblyP1.Noisy5BLGuardRAM8.mInt_eq_val]
   rfl
 
 /-- The match count as a list sum of indicators. -/
 theorem pairsMatch_eq_sum (l : List (DNA × DNA)) :
-    pairsMatch l = (l.map (fun q => if q.1 = q.2 then 1 else 0)).sum := by
+    pairsMatch l = (l.map (fun q => if q.1.val = q.2.val then 1 else 0)).sum := by
   induction l with
   | nil => rfl
   | cons q qs ih => rw [pairsMatch, ih]; rfl
@@ -169,7 +168,8 @@ theorem pairsMatch_eq_sum (l : List (DNA × DNA)) :
 /-- The match count of the window. -/
 theorem pairsMatch_winPairs {L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L)
     (x : Fin 2) :
-    pairsMatch (winPairs w Y hL x) = ∑ j : Fin (L - 1), if w j = Y (linPos hL x j) then 1 else 0 := by
+    pairsMatch (winPairs w Y hL x) =
+      ∑ j : Fin (L - 1), if (Y (linPos hL x j)).val = (w j).val then 1 else 0 := by
   rw [pairsMatch_eq_sum, winPairs, List.map_ofFn, List.sum_ofFn]
   rfl
 
@@ -215,5 +215,434 @@ theorem pos_neg_words (L m f : ℕ) (hf : f = 59 ^ m) :
   have hlt := Nat.mod_lt (L - 1 - m) (by norm_num : 0 < 2)
   rcases (by omega : (L - 1 - m) % 2 = 0 ∨ (L - 1 - m) % 2 = 1) with h | h <;>
     simp [zPos, zNeg, h, hf]
+
+/-! ## 3. Registers and word fits -/
+
+open CleanRAMMachine CleanRAMArithmetic
+open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regVal)
+open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_sub_val
+  bin_lt_val bin_eq_val AgreeExcept regVal_execBlock_of_preserves)
+open AssemblyP1.Noisy5BLGuardRAM3 (bin_mod_val)
+open AssemblyP1.Noisy5BLGuardRAM4 (regVal_carry execBlock_succ)
+open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
+open AssemblyP1.Noisy5BLGuardRAM (ReadsFlat)
+open AssemblyP1.CleanScoreWidth
+open AssemblyP1.Noisy5BLGuardPsi (gate)
+open AssemblyP1.Noisy5BLGuardCost (Pw gate_facts pw_pow_lt_width two_le_pw mul_le_pw add_le_pw_succ
+  const_le_pw le_pw_of_le pow59_le_pw)
+
+/-- Number of reads. -/
+abbrev rN : Reg := 0
+/-- Read length. -/
+abbrev rL : Reg := 1
+/-- Constant one. -/
+abbrev rOne : Reg := 2
+/-- Constant zero. -/
+abbrev rZero : Reg := 3
+/-- Read pointer. -/
+abbrev rPtr : Reg := 4
+/-- Reads remaining. -/
+abbrev rI : Reg := 5
+/-- Positive accumulator. -/
+abbrev rAccP : Reg := 6
+/-- Negative accumulator. -/
+abbrev rAccN : Reg := 7
+/-- `L - 1 - m`. -/
+abbrev rK : Reg := 8
+/-- The parity of `L - 1 - m`. -/
+abbrev rPar : Reg := 9
+/-- The loaded candidate letter. -/
+abbrev rA : Reg := 10
+/-- The loaded read letter. -/
+abbrev rB : Reg := 11
+/-- An indicator. -/
+abbrev rT : Reg := 12
+/-- Scratch. -/
+abbrev rTmp2 : Reg := 13
+/-- The match count. -/
+abbrev rM : Reg := 14
+/-- The match factor `58 t + 1`. -/
+abbrev rF : Reg := 15
+/-- The running power `59 ^ m`. -/
+abbrev rFp : Reg := 16
+/-- The window start `x in {0,1}`. -/
+abbrev rXo : Reg := 17
+/-- Address scratch. -/
+abbrev rAdr : Reg := 18
+/-- The window start `p` in the genome. -/
+abbrev rP : Reg := 19
+/-- The cyclic genome index. -/
+abbrev rQ : Reg := 20
+/-- Comparisons remaining. -/
+abbrev rJ : Reg := 21
+/-- Read offset `x + j`. -/
+abbrev rOff : Reg := 22
+/-- Read region base. -/
+abbrev rRb : Reg := 24
+/-- Genome region base. -/
+abbrev rGb : Reg := 25
+/-- Constant 58. -/
+abbrev rC58 : Reg := 26
+/-- Constant two. -/
+abbrev rTwo : Reg := 31
+
+/-- The word fits of the `(S)` branch under the gate. -/
+structure FhFits (n L : ℕ) : Prop where
+  hW : 35 ≤ W n L
+  hLw : L < 2 ^ width n L
+  hw1 : 1 < 2 ^ width n L
+  h4 : 4 ≤ 2 ^ width n L
+  h59 : 59 ^ (L - 1) < 2 ^ width n L
+  h59one : 59 < 2 ^ width n L
+  h59L : 59 ^ L < 2 ^ width n L
+  hacc : n * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) < 2 ^ width n L
+
+theorem pow59_L_lt_width {n L : ℕ} (hW : 35 ≤ W n L) (h17 : L ≤ 17) (hL : 1 ≤ L) :
+    59 ^ L < 2 ^ width n L := by
+  have h := pow59_le_pw hW h17
+  have h2 : 59 ^ L = 59 * 59 ^ (L - 1) := by
+    conv_lhs => rw [show L = L - 1 + 1 by omega]
+    rw [pow_succ]
+    ring
+  rw [h2]
+  calc 59 * 59 ^ (L - 1) ≤ Pw n L * Pw n L ^ 3 :=
+        Nat.mul_le_mul (by
+          have h59 : 59 ≤ Pw n L := by
+            have h := const_le_pw (n := n) (L := L) (c := 59) (by norm_num) hW
+            rwa [pow_one] at h
+          exact h59) h.1
+    _ = Pw n L ^ 4 := by ring
+    _ < 2 ^ width n L := pw_pow_lt_width (n := n) (L := L) (a := 4) (by norm_num) (by omega)
+
+theorem acc_lt_width {n L : ℕ} (hW : 35 ≤ W n L) (h17 : L ≤ 17) (hn : n ≤ Pw n L) :
+    n * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1) < 2 ^ width n L := by
+  obtain ⟨h59, h56, h59f⟩ := pow59_le_pw hW h17
+  calc n * (2 * 59 ^ (L - 1)) + 2 * 59 ^ (L - 1)
+      ≤ Pw n L * Pw n L ^ 3 + Pw n L ^ 3 :=
+        Nat.add_le_add (Nat.mul_le_mul hn h59f) h59f
+    _ = Pw n L ^ 4 + Pw n L ^ 3 := by ring
+    _ ≤ Pw n L ^ 5 :=
+        add_le_pw_succ (n := n) (L := L) (a := 4) (x := Pw n L ^ 4) (y := Pw n L ^ 3)
+          hW le_rfl (le_pw_of_le (by norm_num : 3 ≤ 4) le_rfl)
+    _ < 2 ^ width n L := pw_pow_lt_width (n := n) (L := L) (a := 5) (by norm_num) (by omega)
+
+theorem fhFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (h17 : L ≤ 17) : FhFits n L := by
+  have hg := gate_facts hgate hL hu
+  have hW := hg.1
+  refine ⟨hW, ?_, ?_, ?_, ?_, ?_, ?_, acc_lt_width hW h17 hg.2.2.1⟩
+  · calc L ≤ Pw n L := hg.2.2.2.1
+      _ ≤ Pw n L ^ 3 := Nat.le_self_pow (n := 3) (by norm_num) (Pw n L)
+      _ < 2 ^ width n L := pw_pow_lt_width (n := n) (L := L) (a := 3) (by norm_num) (by omega)
+  · exact lt_of_lt_of_le (by norm_num : (1:ℕ) < 2 ^ 1)
+      (Nat.pow_le_pow_right (by norm_num) (by unfold width; omega))
+  · have h : (2:ℕ) ^ 2 ≤ 2 ^ width n L :=
+      Nat.pow_le_pow_right (by norm_num) (by unfold width; omega)
+    simpa using h
+  · exact lt_of_le_of_lt (pow59_le_pw hW h17).1
+      (pw_pow_lt_width (n := n) (L := L) (a := 3) (by norm_num) (by omega))
+  · have h : 59 ^ 1 ≤ 59 ^ (L - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    exact lt_of_le_of_lt h (lt_of_le_of_lt (pow59_le_pw hW h17).1
+      (pw_pow_lt_width (n := n) (L := L) (a := 3) (by norm_num) (by omega)))
+  · exact pow59_L_lt_width hW h17 (by omega)
+
+/-! ## 4. The window loop -/
+
+open AssemblyP1.Noisy5BLGuardRAM8 (carry)
+open AssemblyP1.OrientedRigidity (nodeWindow)
+
+/-- The cyclic window letter, unfolded. -/
+theorem nodeWindow_apply {L : ℕ} (hL : 0 < L) (g : DNARead L) (p : Fin L)
+    (k : Fin (L - 1)) :
+    nodeWindow hL g p k = g ⟨(p.val + k.val) % L, Nat.mod_lt _ hL⟩ := rfl
+
+/-- Static input facts of the window loop. -/
+structure WinIn {w : ℕ} (st : State w) (L n : ℕ) (g : DNARead L)
+    (rr : Fin n → DNARead L) (rb gb : ℕ) : Prop where
+  hLr : regVal st rL = L
+  hOne : regVal st rOne = 1
+  hTwo : regVal st rTwo = 2
+  hC58 : regVal st rC58 = 58
+  hGb : regVal st rGb = gb
+  hReads : ReadsFlat st rb rr
+  hGenome : GenomeFlat st gb g
+
+/-- Dynamic facts of the window loop after `k` comparisons of window `x`
+of read `i`. -/
+structure WinInv {w : ℕ} (st : State w) (L n : ℕ) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (x : Fin 2) (rb p k : ℕ) (i : Fin n) : Prop where
+  hk : k ≤ L - 1
+  hP : regVal st rP = p
+  hXo : regVal st rXo = x.val
+  hPtr : regVal st rPtr = rb + i.val * L
+  hOff : regVal st rOff = x.val + k
+  hQ : regVal st rQ = (p + k) % L
+  hJ : regVal st rJ = (L - 1) - k
+  hM : regVal st rM = pairsMatch ((winPairs wv (rr i) hL x).take k)
+  hF : regVal st rFp = pairsPow ((winPairs wv (rr i) hL x).take k)
+
+/-- One comparison of a window: load the candidate and read letters, update
+the match count and the power, advance the cyclic genome index and the read
+offset. -/
+def winBody : List Instr :=
+  [.bin .add rAdr rGb rQ,
+   .load rA rAdr,
+   .bin .add rAdr rPtr rOff,
+   .load rB rAdr,
+   .bin .eq rT rB rA,
+   .bin .add rM rM rT,
+   .bin .mul rF rT rC58,
+   .bin .add rF rF rOne,
+   .bin .mul rFp rFp rF,
+   .bin .add rQ rQ rOne,
+   .bin .mod rQ rQ rL,
+   .bin .add rOff rOff rOne,
+   .bin .sub rJ rJ rOne]
+
+theorem winBody_length : winBody.length = 13 := rfl
+
+/-- The match factor `58 t + 1` is `59` on a match and `1` otherwise. -/
+theorem match_factor (t : ℕ) (ht : t = 0 ∨ t = 1) :
+    ((if t = 1 then (59 : ℕ) else 1)) = 58 * t + 1 := by
+  rcases ht with rfl | rfl <;> norm_num
+
+/-- The body writes exactly its nine work registers. -/
+theorem winBody_agree {w : ℕ} (st : State w) :
+    AgreeExcept st (execBlock winBody st)
+      [rAdr, rA, rB, rT, rM, rF, rFp, rQ, rOff, rJ] :=
+  AssemblyP1.Noisy5BLGuardRAM8.agreeExcept_block (by
+    intro ii hii rr hrr
+    simp only [winBody, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (intro h; subst h; exact absurd (by decide) hrr))
+
+set_option maxHeartbeats 800000 in
+/-- **One comparison.**  From the invariant at `k < L-1` the thirteen-instruction
+body runs in `27` steps and re-establishes it at `k+1`. -/
+theorem winBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (rr : Fin n → DNARead L) (wv : Kmer L) (x : Fin 2) (rb gb p k : ℕ) (i : Fin n)
+    (fits : FhFits n L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (hReadW : rb + n * L + L ≤ 2 ^ width n L)
+    (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (hk : k < L - 1) (ctx : WinIn st L n g rr rb gb)
+    (inv : WinInv st L n hL g rr wv x rb p k i) :
+    ∃ t, Runs (block winBody) st t 27 ∧
+      WinInv t L n hL g rr wv x rb p (k + 1) i := by
+  have hqlt : (p + k) % L < L := Nat.mod_lt _ (by omega)
+  have hk1 : k + 1 ≤ L - 1 := by omega
+  have hxk : x.val + k < L := by have := x.isLt; omega
+  have h1w : 1 < 2 ^ width n L := by have := fits.hLw; omega
+  have h4w : 4 ≤ 2 ^ width n L := fits.h4
+  have hLp1 : L + 1 ≤ 2 ^ width n L := by
+    have h4 := fits.h4; have hLw := fits.hLw; omega
+  have hX2 : 2 ≤ 2 ^ width n L := by have h4 := fits.h4; omega
+  have h59m : 59 ^ (L - 1) * 59 < 2 ^ width n L := by
+    rw [show 59 ^ (L - 1) * 59 = 59 ^ L from by
+      conv_rhs => rw [show L = L - 1 + 1 by omega]
+      rw [pow_succ]]
+    exact fits.h59L
+  have hwv' : wv ⟨k, hk⟩ = g ⟨(p + k) % L, hqlt⟩ := by
+    rw [hwv, nodeWindow_apply]
+  let b0 := st
+  let b1 := (Instr.bin .add rAdr rGb rQ).exec b0
+  let b2 := (Instr.load rA rAdr).exec b1
+  let b3 := (Instr.bin .add rAdr rPtr rOff).exec b2
+  let b4 := (Instr.load rB rAdr).exec b3
+  let b5 := (Instr.bin .eq rT rB rA).exec b4
+  let b6 := (Instr.bin .add rM rM rT).exec b5
+  let b7 := (Instr.bin .mul rF rT rC58).exec b6
+  let b8 := (Instr.bin .add rF rF rOne).exec b7
+  let b9 := (Instr.bin .mul rFp rFp rF).exec b8
+  let b10 := (Instr.bin .add rQ rQ rOne).exec b9
+  let b11 := (Instr.bin .mod rQ rQ rL).exec b10
+  let b12 := (Instr.bin .add rOff rOff rOne).exec b11
+  let b13 := (Instr.bin .sub rJ rJ rOne).exec b12
+  have hrun : Runs (block winBody) st b13 27 := by
+    have h := block_runs winBody st
+    have he : execBlock winBody st = b13 := rfl
+    rw [he] at h
+    rwa [winBody_length] at h
+  have hmG : b0.mem (encode (width n L) (gb + (p + k) % L)) =
+      encode (width n L) (g ⟨(p + k) % L, hqlt⟩).val := ctx.hGenome ⟨_, hqlt⟩
+  have hmR : b0.mem (encode (width n L) (rb + i.val * L + (x.val + k))) =
+      encode (width n L) ((rr i) ⟨x.val + k, hxk⟩).val := by
+    have h := ctx.hReads i ⟨x.val + k, hxk⟩
+    simpa [Nat.add_assoc] using h
+  have p1Adr : regVal b1 rAdr = gb + (p + k) % L :=
+    bin_add_val b0 rAdr rGb rQ _ _ ctx.hGb inv.hQ (by omega)
+  have hletG : (g ⟨(p + k) % L, hqlt⟩).val < 2 ^ width n L :=
+    lt_of_lt_of_le (g _).isLt h4w
+  have p2A : regVal b2 rA = (wv ⟨k, hk⟩).val := by
+    rw [hwv']
+    exact load_val b1 rA rAdr _ _ p1Adr hmG hletG
+  have p2Ptr : regVal b2 rPtr = rb + i.val * L := by
+    simp (config := { decide := true }) [b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hPtr
+  have p2Off : regVal b2 rOff = x.val + k := by
+    simp (config := { decide := true }) [b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hOff
+  have hRR : rb + i.val * L + (x.val + k) < 2 ^ width n L := by
+    have hmul : i.val * L ≤ n * L := Nat.mul_le_mul_right L (le_of_lt i.isLt)
+    have hx1 : x.val ≤ 1 := by have := x.isLt; omega
+    have hk' : k ≤ L - 1 := by omega
+    omega
+  have p3Adr : regVal b3 rAdr = rb + i.val * L + (x.val + k) :=
+    bin_add_val b2 rAdr rPtr rOff _ _ p2Ptr p2Off hRR
+  have hletR : ((rr i) ⟨x.val + k, hxk⟩).val < 2 ^ width n L :=
+    lt_of_lt_of_le ((rr i) _).isLt h4w
+  have p4B : regVal b4 rB = ((rr i) ⟨x.val + k, hxk⟩).val :=
+    load_val b3 rB rAdr _ _ p3Adr hmR hletR
+  have p4A : regVal b4 rA = (wv ⟨k, hk⟩).val := by
+    simp (config := { decide := true }) [b4, b3, b2, Instr.exec, at_put_other]
+    exact p2A
+  have p5T : regVal b5 rT =
+      (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) :=
+    bin_eq_val b4 rT rB rA _ _ p4B p4A h1w
+  have p5M : regVal b5 rM = pairsMatch ((winPairs wv (rr i) hL x).take k) := by
+    simp (config := { decide := true }) [b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hM
+  have hMle : pairsMatch ((winPairs wv (rr i) hL x).take k) ≤ L - 1 := by
+    have hlen := winPairs_length wv (rr i) hL x
+    have := pairsMatch_le_length ((winPairs wv (rr i) hL x).take k)
+    rw [List.length_take] at this
+    omega
+  have p6M : regVal b6 rM = pairsMatch ((winPairs wv (rr i) hL x).take k) +
+      (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) :=
+    bin_add_val b5 rM rM rT _ _ p5M p5T (by
+      have ht : (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) ≤ 1 := by
+        split <;> omega
+      have : pairsMatch ((winPairs wv (rr i) hL x).take k) +
+          (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) ≤ L := by omega
+      exact lt_of_le_of_lt this fits.hLw)
+  have p6T : regVal b6 rT =
+      (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) := by
+    simp (config := { decide := true }) [b6, Instr.exec, at_put_other]
+    exact p5T
+  have p7F : regVal b7 rF =
+      (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 :=
+    bin_mul_val b6 rF rT rC58 _ _ p6T ctx.hC58 (by
+      have ht : (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) ≤ 1 := by
+        split <;> omega
+      have h58 : (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 ≤ 58 := by
+        omega
+      exact lt_of_le_of_lt h58 (by have h := fits.h59one; omega))
+  have p7One : regVal b7 rOne = 1 := by
+    simp (config := { decide := true }) [b7, Instr.exec, at_put_other]
+    exact ctx.hOne
+  have p8F : regVal b8 rF =
+      (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 + 1 :=
+    bin_add_val b7 rF rF rOne _ _ p7F p7One (by
+      have ht : (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) ≤ 1 := by
+        split <;> omega
+      have h59 : (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 + 1 ≤ 59 := by
+        omega
+      exact lt_of_le_of_lt h59 fits.h59one)
+  have p8Fp : regVal b8 rFp = pairsPow ((winPairs wv (rr i) hL x).take k) := by
+    simp (config := { decide := true }) [b8, b7, Instr.exec, at_put_other]
+    exact inv.hF
+  have hFple : pairsPow ((winPairs wv (rr i) hL x).take k) ≤ 59 ^ (L - 1) := by
+    rw [pairsPow_eq_pow_match]
+    exact Nat.pow_le_pow_right (by norm_num) hMle
+  have hFact : (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 + 1 ≤ 59 := by
+    split <;> omega
+  have p9Fp : regVal b9 rFp = pairsPow ((winPairs wv (rr i) hL x).take k) *
+      ((if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 + 1) :=
+    bin_mul_val b8 rFp rFp rF _ _ p8Fp p8F (by
+      calc pairsPow ((winPairs wv (rr i) hL x).take k) *
+            ((if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 + 1)
+          ≤ 59 ^ (L - 1) * 59 := Nat.mul_le_mul hFple hFact
+        _ < 2 ^ width n L := h59m)
+  have p9Q : regVal b9 rQ = (p + k) % L := by
+    simp (config := { decide := true }) [b9, b8, b7, b6, b5, b4, b3, Instr.exec, at_put_other]
+    exact inv.hQ
+  have p9L : regVal b9 rL = L := by
+    simp (config := { decide := true }) [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, Instr.exec,
+      at_put_other]
+    exact ctx.hLr
+  have p9One : regVal b9 rOne = 1 := by
+    simp (config := { decide := true }) [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, Instr.exec,
+      at_put_other]
+    exact ctx.hOne
+  have p10Q : regVal b10 rQ = (p + k) % L + 1 :=
+    bin_add_val b9 rQ rQ rOne _ _ p9Q p9One (by omega)
+  have p10L : regVal b10 rL = L := by
+    simp (config := { decide := true }) [b10, Instr.exec, at_put_other]
+    exact p9L
+  have p11Q : regVal b11 rQ = ((p + k) % L + 1) % L :=
+    bin_mod_val b10 rQ rQ rL _ _ p10Q p10L
+  have p9Off : regVal b9 rOff = x.val + k := by
+    simp (config := { decide := true }) [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, Instr.exec,
+      at_put_other]
+    exact inv.hOff
+  have p11One : regVal b11 rOne = 1 := by
+    simp (config := { decide := true }) [b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0,
+      Instr.exec, at_put_other]
+    exact ctx.hOne
+  have p12Off : regVal b12 rOff = x.val + k + 1 :=
+    bin_add_val b11 rOff rOff rOne _ _ p9Off p11One (by omega)
+  have p9J : regVal b9 rJ = (L - 1) - k := by
+    simp (config := { decide := true }) [b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, Instr.exec,
+      at_put_other]
+    exact inv.hJ
+  have p12J : regVal b12 rJ = (L - 1) - k := by
+    simp (config := { decide := true }) [b12, b11, b10, Instr.exec, at_put_other]
+    exact p9J
+  have p12One : regVal b12 rOne = 1 := by
+    simp (config := { decide := true }) [b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0,
+      Instr.exec, at_put_other]
+    exact ctx.hOne
+  have p13J : regVal b13 rJ = (L - 1) - k - 1 :=
+    bin_sub_val b12 rJ rJ rOne _ _ p12J p12One
+  have hP13 : regVal b13 rP = regVal b0 rP := by
+    simp (config := { decide := true }) [b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1,
+      b0, Instr.exec, at_put_other]
+  have hXo13 : regVal b13 rXo = regVal b0 rXo := by
+    simp (config := { decide := true }) [b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1,
+      b0, Instr.exec, at_put_other]
+  have hPtr13 : regVal b13 rPtr = regVal b0 rPtr := by
+    simp (config := { decide := true }) [b13, b12, b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1,
+      b0, Instr.exec, at_put_other]
+  have hcarryM : regVal b13 rM = regVal b6 rM := by
+    simp (config := { decide := true }) [b13, b12, b11, b10, b9, b8, b7, b6, Instr.exec,
+      at_put_other]
+  have hcarryF : regVal b13 rFp = regVal b9 rFp := by
+    simp (config := { decide := true }) [b13, b12, b11, b10, b9, Instr.exec, at_put_other]
+  have hpaircond : ((rr i ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val) ↔
+      ((rr i (linPos hL x ⟨k, hk⟩)).val = (wv ⟨k, hk⟩).val) := Iff.rfl
+  have hMfin : pairsMatch ((winPairs wv (rr i) hL x).take (k + 1)) =
+      pairsMatch ((winPairs wv (rr i) hL x).take k) +
+        (if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) := by
+    rw [winPairs_take_succ wv (rr i) hL x k hk, pairsMatch_append]
+    rw [show pairsMatch [(rr i (linPos hL x ⟨k, hk⟩), wv ⟨k, hk⟩)] =
+        (if ((rr i) (linPos hL x ⟨k, hk⟩)).val = (wv ⟨k, hk⟩).val then 1 else 0) by
+      simp [pairsMatch]]
+    rw [if_congr hpaircond.symm rfl rfl]
+  have hFfin : pairsPow ((winPairs wv (rr i) hL x).take (k + 1)) =
+      pairsPow ((winPairs wv (rr i) hL x).take k) *
+        ((if ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val then 1 else 0) * 58 + 1) := by
+    rw [winPairs_take_succ wv (rr i) hL x k hk, pairsPow_append]
+    rw [show pairsPow [(rr i (linPos hL x ⟨k, hk⟩), wv ⟨k, hk⟩)] =
+        (if ((rr i) (linPos hL x ⟨k, hk⟩)).val = (wv ⟨k, hk⟩).val then 59 else 1) by
+      simp [pairsPow]]
+    rw [if_congr hpaircond.symm rfl rfl]
+    by_cases hc : ((rr i) ⟨x.val + k, hxk⟩).val = (wv ⟨k, hk⟩).val <;> simp [hc]
+  refine ⟨b13, hrun, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · show k + 1 ≤ L - 1
+    omega
+  · rw [hP13]; exact inv.hP
+  · rw [hXo13]; exact inv.hXo
+  · rw [hPtr13]; exact inv.hPtr
+  · rw [show x.val + (k + 1) = x.val + k + 1 by omega]
+    exact p12Off
+  · rw [show (p + (k + 1)) % L = ((p + k) % L + 1) % L from by
+      rw [show p + (k + 1) = (p + k) + 1 by omega, Nat.add_mod,
+        Nat.mod_eq_of_lt (by omega : 1 < L)]]
+    exact p11Q
+  · rw [show (L - 1) - (k + 1) = (L - 1) - k - 1 by omega]
+    exact p13J
+  · rw [hcarryM, hMfin]
+    exact p6M
+  · rw [hcarryF, hFfin]
+    exact p9Fp
 
 end AssemblyP1.Noisy5BLGuardRAM13
