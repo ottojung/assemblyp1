@@ -126,10 +126,11 @@ at the recorded commit pins the Guix binary by checksum and builds the
 bash paper/reproduce-published-pdf.sh /path/to/downloads
 ```
 
-The [reproduction command](reproduce-published-pdf.sh) checks the ZIP checksum
-and pdfTeX version, builds in a temporary
-directory with the recorded commit timestamp, and compares the rebuilt PDF
-with the recorded checksum. If the download directory also contains
+The [reproduction command](reproduce-published-pdf.sh) checks the ZIP checksum,
+compares the recorded commit and edition with the manuscript metadata in the
+ZIP, and verifies the pdfTeX version. It builds in a temporary directory with
+the recorded commit timestamp and compares the rebuilt PDF with the recorded
+checksum. If the download directory also contains
 `assemblyp1-white-paper.pdf`, it checks that copy before building.
 
 Historical editions `paper-v1.7.0`, `paper-v1.8.0`, and `paper-v1.9.0`

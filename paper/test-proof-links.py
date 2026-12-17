@@ -487,13 +487,22 @@ class PublishedPdfReproductionTests(unittest.TestCase):
             root = Path(directory)
             downloads = root / "downloads with spaces"
             downloads.mkdir()
+            commit = "a" * 40
+            edition = "paper-v2.0.0"
             archive = downloads / "assemblyp1-arxiv-source.zip"
             with ZipFile(archive, "w") as bundle:
                 bundle.writestr("main.tex", "fixture")
+                bundle.writestr(
+                    "lean-proof-links.tex",
+                    f"\\newcommand{{\\AssemblyCommitURL}}{{https://github.com/ottojung/assemblyp1/commit/{commit}}}\n"
+                    f"\\newcommand{{\\AssemblyPaperTag}}{{{edition}}}\n",
+                )
             pdf = downloads / "assemblyp1-white-paper.pdf"
             pdf.write_bytes(b"%PDF-fixture\n")
             record = downloads / "assemblyp1-white-paper.json"
             expected = {
+                "commit": commit,
+                "edition": edition,
                 "source_date_epoch": 1797130592,
                 "pdftex_version": "pdfTeX fixture",
                 "source_zip_sha256": hashlib.sha256(archive.read_bytes()).hexdigest(),
@@ -526,6 +535,10 @@ printf '%s\\n' '%PDF-fixture' > main.pdf
             self.assertIn("main.pdf: OK", result.stdout)
 
             for changes, message in (
+                ({"commit": None}, "Expected one complete white-paper build record"),
+                ({"edition": None}, "Expected one complete white-paper build record"),
+                ({"commit": "b" * 40}, "differs from the frozen manuscript revision"),
+                ({"edition": "Development revision"}, "differs from the frozen manuscript edition"),
                 ({"source_date_epoch": 0.5}, "Expected one complete white-paper build record"),
                 ({"pdftex_version": "pdfTeX fixture\0"}, "Expected one complete white-paper build record"),
                 ({"source_zip_sha256": "a" * 64}, archive.name + ": FAILED"),
