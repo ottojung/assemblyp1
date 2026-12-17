@@ -222,5 +222,7 @@ It checks no proof term; those are checked by `lake build`.
   enumeration and the `(S)` assembly.
 - **Branch and commit.** `research/506-s50-leanq22-20261217`, based on
   `origin/research/506-s50-leanq21-20261217` (`a8de7fed`) with
-  `origin/optimal-noisy` merged.  Lean commits: `91cb8a1e` (the
-  comparison and `B_w` stages) and `bb131b2d` (the threshold words).
+  `origin/optimal-noisy` merged.  Commits: `91cb8a1e` (the comparison and
+  `B_w` stages), `bb131b2d` (the threshold words), `f82d77ec` (this note,
+  the verifier and the E43 entry) and the merge `4df6a817`; the tip is
+  pushed as `origin/research/506-s50-leanq22-20261217`.
