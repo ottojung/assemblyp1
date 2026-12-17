@@ -1,6 +1,8 @@
 # O3 `c = 2`, `q ∤ m`: the `G`-difference identity is proved for `k <= G-d` (slip transcription), it fails for `k > G-d`, and the correction form `C` is `T`-independent in that range (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; not yet audited.** No Lean
+Status: **analytical note with exact finite checks; independently audited
+2026-12-17** ([x10-o3-rotcls5-506-review.md](x10-o3-rotcls5-506-review.md),
+PASS with repairs R-O3R5-1 to R-O3R5-6 below). No Lean
 formalization, no milestone completion, no leaf upgraded. Issue #506,
 milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
@@ -8,6 +10,28 @@ milestone 2, exactly `eps = 1/20`, under the scope lock in
 `origin/research/506-s50-o3rotcls4audit-20261217` (the rotcls4 review branch,
 since [x10-o3-rotcls4-506-review.md](x10-o3-rotcls4-506-review.md) was not yet
 on `origin/optimal-noisy`), with `origin/optimal-noisy` merged before pushing.
+
+**Audit repair note (2026-12-17, R-O3R5-1 to R-O3R5-6).** Independently
+audited in [x10-o3-rotcls5-506-review.md](x10-o3-rotcls5-506-review.md) with
+[verify_506_x10_o3_rotcls5_audit.py](verify_506_x10_o3_rotcls5_audit.py)
+(written from scratch, no code shared with the packet verifier). R-O3R5-1:
+in `X_t` the slip term is `Delta_{t+k-d} = Delta_{t+k}`, not
+`Delta_{t+k-rho}` (the `e_{G-d+t}` slip is `Delta_{G-d+t+k-rho}`, and
+`G-d ≡ rho`); the note-literal formula fails on `3656` of `33640` checked
+instances (e.g. `q = 2`, `D0 = 1`, `rho = 1`, `T = 5`, `k = 10`, `p = 10`),
+the corrected one holds on all; Theorem G-DIFF-POS is unaffected because
+`I` is empty for `k <= G-d`. R-O3R5-2: the counterexample's second value is
+`D(22) = -9` (`m = G+q+d = 22`), not `D(25)` (`D(25) = -11`). R-O3R5-3: the
+minimality parenthetical attributes the `m < 19` scan to Block C, which does
+not contain it; the scan (every legal instance, `75` forms) is in the audit
+verifier and finds no counterexample, so the claim stands. R-O3R5-4: Block C
+never scans `q = 2`, and the audit finds `q = 2` counterexamples from
+`m = 25` (pinned below), so "no counterexample is known for `q = 2`" is
+narrowed. R-O3R5-5: the reported failure values `-16`/`-18` are the rotcls4
+weight correction `w - (T-D0) A_k`; the note's own `C = D + (T-D0) cut_A`
+is `+16`/`+18` (and `w = (T-D0) A_k - C`). R-O3R5-6: Sec. 4.3's
+consequences inherit the base scan's range (`q <= 10`, `q <= 12` extended,
+`D0 <= 2`), which the bullets did not restate.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-rotcls-506.md](x10-o3-rotcls-506.md) (R-A1..R-A4),
@@ -56,7 +80,8 @@ What is obtained:
   `D_G <= 0` for **every** `T >= 5 D0` follows from the base scan
   `D_{G0} <= 0` (COMPUTED for `q <= 10`, `--extended` `q <= 12`, `D0 <= 2`);
   and for `T > 5 D0` every zero at a non-orbit `k` has `minperiod(p) < q`
-  **PROVED** (because `cut_A(p) = 0` already forces `minperiod(p) | gcd(q,k)`),
+  **PROVED given the base scan** (because `cut_A(p) = 0` already forces
+  `minperiod(p) | gcd(q,k)`),
   so only the base `T = 5 D0` kernel statement still needs the scan
   (Sec. 4). The base case itself (`D_{G0} <= 0` as a theorem, and its kernel
   exactly) is **not proved**; `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**.
@@ -71,11 +96,11 @@ What is obtained:
 | 1 | Slip transcription: the exact remainder formula for `D(G+q) - D(G) + cut_A` | **PROVED HERE** by the zone index arithmetic of Sec. 2.1-2.2 (Lemma REM-FORM); exactly checked for every `p` in the scanned range (verifier Block A) |
 | 2 | `G`-difference identity `D(G+q) - D(G) = -cut_A` for every binary `q`-periodic `p` and `k <= G-d` | **PROVED HERE** (Theorem G-DIFF-POS, Sec. 2.3) |
 | 3 | The same identity for all `k` | **FALSE**: minimal exact counterexample `m = 19`, `L = 16`, `d = 3`, `u = 010`, `k = 14`, `p = 010` (Sec. 2.4, COMPUTED exact) |
-| 4 | `C := D + (T-D0) cut_A` is independent of `T` | **PROVED** for `k <= G-d` (Corollary C-IND, Sec. 3.1); **FALSE in general** for `k > G-d` (`q = 2`, `D0 = 2`, `rho = 1`, `k = 19`: `C = -16` at `G = 21`, `-18` at `G = 27`, COMPUTED exact) |
+| 4 | `C := D + (T-D0) cut_A` is independent of `T` | **PROVED** for `k <= G-d` (Corollary C-IND, Sec. 3.1); **FALSE in general** for `k > G-d` (`q = 2`, `D0 = 2`, `rho = 1`, `k = 19`: `C = 16` at `G = 21`, `18` at `G = 27`; the rotcls4 weight correction `w - (T-D0) A_k` is `-16`, `-18`; COMPUTED exact, R-O3R5-5) |
 | 5 | `C` independent of `D0` for `k < q` | **COMPUTED** (imported R-O3R4-1 as narrowed: it fails for `k >= q`, regressed) |
 | 6 | Reduction `D_G = D_{G0} - (T-5D0) cut_A` for `k <= 4d+rho` | **PROVED HERE** from Theorem G-DIFF-POS (Corollary RED, Sec. 4.1) |
 | 7 | Base case `T = 5 D0`: `D_{G0}(p) <= 0` on the binary cube | **COMPUTED exact** for `q <= 10` (`q <= 12` with `--extended`), `D0 <= 2`, every `p`, every `k`; not proved |
-| 8 | Base case kernel: for non-orbit `k`, `D_{G0}(p) = 0` implies `minperiod(p) < q` | **COMPUTED exact**, same range; not proved. For `T > 5 D0` it is **PROVED** from 6 and 7 (Sec. 4.3) |
+| 8 | Base case kernel: for non-orbit `k`, `D_{G0}(p) = 0` implies `minperiod(p) < q` | **COMPUTED exact**, same range; not proved. For `T > 5 D0` it follows from 6 and 7 (Sec. 4.3), conditional on the same base range `q <= 10` (`12`), `D0 <= 2` (R-O3R5-6) |
 | 9 | `ROT-CLS-(1)` for `q ∤ m` | **OPEN**: no proof, no counterexample |
 | 10 | O3 / leaves | **UNCHANGED, O3 OPEN**; no leaf upgraded, milestone 2 not complete |
 
@@ -167,8 +192,11 @@ e_{G-d+t} = sum_{t in I} Delta_{t+k-rho} e_{G-d+t}`. Since
 
 ```
 Delta R2 + Delta R3 = sum_{t in I} Delta_{t+k-rho} X_t,
-X_t := p_t + p_{t+rho+k} - [t >= d-k] Delta_{t+k-rho}.
+X_t := p_t + p_{t+rho+k} - [t >= d-k] Delta_{t+k-d},
 ```
+
+with `Delta_{t+k-d} = Delta_{t+k}` (R-O3R5-1: the slip of `e_{G-d+t}` is
+`Delta_{G-d+t+k-rho}` and `G-d ≡ rho` modulo `q`).
 
 **`R4` (PROVED).** With `M0 := [max(d,G-k), G-2d)` and
 `M1 := [max(d,G+q-k), G+q-2d)`, the same substitution gives
@@ -232,17 +260,21 @@ soon as `G-k < d`.
 
 - **Minimal counterexample.** `m = 19`, `L = 16`, `d = 3`, `u = 010`
   (`q = 3`, `G = 16`, `T = 5`, `D0 = 1`, `rho = 1`), `k = 14`, `p = 010`
-  (so `z = rot_14(P)`, `p = u^infty`): `D(G) = -8`, `D(G+q) = D(25) = -9`,
-  and `cut_A = 2`; so `D(G+q) - D(G) = -1 != -2 = -cut_A`. The instance is a
+  (so `z = rot_14(P)`, `p = u^infty`): `D(G) = -8`, `D(G+q) = D(22) = -9`
+  (`m = G+q+d = 22`, R-O3R5-2), and `cut_A = 2`; so
+  `D(G+q) - D(G) = -1 != -2 = -cut_A`. The instance is a
   legal normal-form instance (`m = 19 > 6d = 18`, `G = 16 >= L`, `h = 3 = d`).
-  No counterexample exists with `m < 19` (the exact scan covers every
-  `(q, D0, rho, T, k, p)` with `m < 19`; the `rho = 0` cases are proved by
-  Theorem SLIP-ZERO).
+  No counterexample exists with `m < 19` (the complete scan of every legal
+  instance with `m < 19` - necessarily `q = 2`, `d = 2`, `m` from `13` to
+  `18` - is in the audit verifier Block 5, not in Block C (R-O3R5-3); it
+  finds none; the `rho = 0` cases are also proved by Theorem SLIP-ZERO).
 - **Per instance.** For every `q in [3,4]`, `D0 in [1,2]`, `rho != 0` and
   `T in {5D0, 5D0+1}` there is some `k > G-d` and some `p` where the identity
   fails (Block C asserts this instance by instance).
-- The `q = 2` case is not asserted here: no counterexample is known for
-  `q = 2` in the scanned range, and no claim beyond the scan is made.
+- The `q = 2` case is not scanned by Block C; the audit verifier scans it
+  and finds counterexamples from `m = 25` on (R-O3R5-4): `q = 2`, `D0 = 2`,
+  `rho = 1`, `T = 10`, `k = 19`, `p = 10` has `D(G+q) - D(G) = 0 != -2 =
+  -cut_A`, so the failure beyond `k = G-d` is not confined to `q >= 3`.
 
 This does not contradict the rotcls4 COMPUTED identity
 [x10-o3-rotcls4-506.md](x10-o3-rotcls4-506.md) Sec. 2.2, which was scanned at
@@ -263,12 +295,14 @@ C(G+q) = D(G+q) + (T+1-D0) cut_A = D(G) - cut_A + (T+1-D0) cut_A = C(G).
 
 So `C` is independent of `T` for `k <= G-d` (PROVED). When `D` has Laplacian
 shape at both `G` and `G+q`, this is the weight statement
-`w(G+q) - w(G) = A_k`, i.e. `w = (T-D0) A_k + C`, the corrected split of
+`w(G+q) - w(G) = A_k`, i.e. `w = (T-D0) A_k - C` (R-O3R5-5; the rotcls4
+weight correction is `w - (T-D0) A_k = -C`), the corrected split of
 [x10-o3-rotcls4-506.md](x10-o3-rotcls4-506.md) Sec. 2.4.
 
 For `k > G-d` it is **FALSE in general** (COMPUTED exact, verifier Block D):
 `q = 2`, `D0 = 2`, `rho = 1`, `k = 19`, at `G = 21` (`T = 10`, `m = 25`) the
-correction is `C = -16` and at `G = 27` (`T = 13`, `m = 31`) it is `C = -18`.
+form is `C = 16` (weight correction `-16`) and at `G = 27` (`T = 13`,
+`m = 31`) it is `C = 18` (weight correction `-18`) (R-O3R5-5).
 Note `k = 19 > G-d = 17` at the first instance. (At `rho = 0` it is
 identically `0`, so the failure needs `rho != 0`.)
 
@@ -318,12 +352,14 @@ Combining Sec. 4.1 with the base scan (so: PROVED from a finite computed
 base):
 
 - `D_G(p) <= 0` for **every** `T >= 5 D0` (not only the scanned `T`), every
-  binary `p`, every `k <= 4d + rho`;
-- for `T > 5 D0`, `D_G(p) = 0` implies `D_{G0}(p) = (T-5D0) cut_A(p) >= 0`,
-  hence `D_{G0}(p) = cut_A(p) = 0`, hence `p_c = p_{c+k}` for all `c` and
-  `minperiod(p)` divides `gcd(q,k)`. For a non-orbit `k`
-  (`k mod q != 0`) this is `minperiod(p) < q`, **without any scan at the
-  larger `T`**.
+  binary `p`, every `k <= 4d + rho`, for the base scan's range `q <= 10`
+  (`q <= 12` with `--extended`), `D0 <= 2` (R-O3R5-6);
+- for `T > 5 D0`, `D_G(p) = 0` implies
+  `D_{G0}(p) = (T-5D0) cut_A(p) >= 0`, hence `D_{G0}(p) = cut_A(p) = 0`,
+  hence `p_c = p_{c+k}` for all `c` and `minperiod(p)` divides `gcd(q,k)`.
+  For a non-orbit `k` (`k mod q != 0`) this is `minperiod(p) < q`, **without
+  any scan at the larger `T`** (same base range; the base scan is the only
+  finite input).
 
 So the kernel containment at non-orbit `k` is now proved for all `T > 5D0`
 given the base, and only the base `T = 5 D0` itself remains computed. This is
@@ -398,7 +434,8 @@ beyond (exact failure at `q = 2`, `D0 = 2`, `k = 19`). The reduction
 `k`) give `D <= 0` and, off the `q`-orbit, zeros only at `minperiod < q`, for
 `q <= 10` (`q <= 12` extended), `D0 <= 2` (COMPUTED). Via Corollary RED this
 now yields `D_G <= 0` for all `T` at `k <= 4d+rho`, and kernel containment
-for all `T > 5D0` off the orbit **without further scans**. (3), (4) not done.
+for all `T > 5D0` off the orbit **without further scans**, in the same base
+range (R-O3R5-6). (3), (4) not done.
 `ROT-CLS-(1)` for `q ∤ m` stays **OPEN**. **O3 stays OPEN; no leaf upgraded;
 milestone 2 not complete.**
 
