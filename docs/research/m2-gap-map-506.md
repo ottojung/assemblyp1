@@ -1877,6 +1877,28 @@ mutations caught. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (E-ID reproduced exactly with independent code: `6258` checks, every `u`, every `k`, every `0 <= s <= G-q`, `m <= 16`; no hand proof: the identity is not a polynomial identity in the gap difference `e` - it fails for a non-binary `e in {-1,0,1}^G` with `sum e_t = 0` at `m = 13, L = 11, d = 2, u = 10` - so a proof must use that `z` is a binary anagram of `P`, and none is attempted); item 2 **PASS with repair** R-O3RC2-1 (the proof is correct but uses only lag-validity: `D_s = D_{s+q} = 0` for `1 <= s <= L-q-1`; E-ID is not used, so the corollary is unconditional, not conditional on the computed E-ID); item 3 **PASS with repairs** R-O3RC2-2, R-O3RC2-3 (Q-BLOCK reproduced by exact finite differences for every `u`, every `a0 in [1, L-q]`, `m <= 16`; the `e·e` part is exactly the band and there is no `e_t^2`; the no-kernel elimination has rank `q` at `a0 = 1` but the kernel is one-dimensional at `a0 = 7` of the same instance, so the claim is narrowed to `a0 = 1`; the uniform `p·e` coefficient is `2` at every `(t,c)`, i.e. `2 (sum_c p_c) sum_t e_t`, not `2|u|_1 sum_t e_t`); item 4 **PASS with caveat** (correctly a documented search and explicitly not an impossibility proof; not reproducible from the packet - no code is committed and the constraint set on `e` is not specified; it is not used as evidence); item 5 **PASS** (reproduced with independent code: `s = G-d` is nonzero off the orbit for every `u`, `m <= 26`; `-D_{G-d}` is a Laplacian with nonnegative integer doubled weights, connected off the orbit, `m <= 17`; `s = L-1` separates for `h >= 2d`, `m <= 32`; the pinned `(8,10,6)` and the formula `((G-4)/3, (G-1)/3, (G-7)/3)` at `G = 16, 19, 22` (R-O3RC2-4); the `s = L-1` failure at `m = 28, L = 24, d = 4, u = 1000, k = 18`); item 6 **PASS** (the all-`u` scan reproduces exactly `97200` instances and `401416` lag-valid rotations at `m <= 72`, `5592`/`49774` at `m <= 48`, and the E-system exclusion `2472` at `m <= 30`, with no counterexample; the instance count also equals `sum_m sum_L sum_d 2^d` computed directly); item 7 **PASS** (`ROT-CLS-(1)` for `q ∤ m` stays OPEN, `(S-spectrum)`/`(BAD-FIBRE)` and `K = 1` are not started, `O3` stays OPEN, no leaf upgraded, no repaired claim of the earlier audits is reintroduced, and `ROT-CLS-ZERO`/`ZERO-LAG` are not contradicted); item 8 **PASS with caveats** (packet verifier rerun: `59590` checks `OK`, `413242` checks with `--all-u-m 72 --e-m 30`, `OK`; per-block counts `102/6258/1375/49774/1605/462/10/4`; `9` of `12` mutations caught, not caught: a reduced `k` range in Block A, a reduced `s` range in Block B and a reduced `a0` range in Block C, all because the per-block counts are printed but never asserted, and Block H contains one `ck(True)`); `O3` stays **OPEN**>>
 
+**Progress, the single-lag Laplacian at `s = G-d` is refuted beyond `m = 24`
+(2026-12-17, O3-rotcls3 packet).** The note
+[x10-o3-rotcls3-506.md](x10-o3-rotcls3-506.md) §0 (branch
+`research/506-s50-o3rotcls3-20261217`; exact verifier
+[verify_506_x10_o3_rotcls3.py](verify_506_x10_o3_rotcls3.py), 45865 checks,
+unaudited) tests the proposed proof shape for `h < 2d`: `-D_{G-d}` is a
+Laplacian `sum w_ij (p_i - p_j)^2` with rational weights, but the weights are
+**not nonnegative in general**. First counterexample: `m = 25`, `L = 21`,
+`d = 4`, `u = 1000`, `k = 2` has `w_12 = -1/2` (the previous packet's own
+`laplacian_data` returns `None` there); `{w > 0}` is first disconnected at
+`m = 28`, `L = 24`, `d = 4`, `u = 1000`, `k = 2` (`w_02 = w_13 = 10`, two
+components). Both statements do hold exhaustively for every `u` and every
+`k` with `m <= 24` (1983 forms). The form is still negative semidefinite with
+kernel contained in the words of period `< q`: for every `u` and every
+non-orbit `k` with `m <= 40` (default) / `m <= 64` (extended),
+`D_{G-d}(p) <= 0` for every `p`, and `D_{G-d}(u^infty) < 0` (single-lag
+separation, extending the imported `m <= 26`). The `G`-slope of `w` is
+computed to be the cycle Laplacian of `<k>` (`q <= 7`). `ROT-CLS-(1)` for
+`q ∤ m` stays **OPEN**; `(S-spectrum)`/`(BAD-FIBRE)` and `K = 1` are not
+started. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
