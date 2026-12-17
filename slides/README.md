@@ -239,8 +239,9 @@ official `configure-pages` / `upload-pages-artifact` / `deploy-pages` actions:
 - the same-run paper PDF, LaTeX source ZIP, and build record are deployed
   together and linked from the portal. GitHub Release downloads remain available.
 
-CI runs Chromium acceptance before uploading the assembled Pages artifact.
-The suite follows the portal link to the biologists’ presenter view and checks
+Before uploading the assembled Pages artifact, CI verifies the checksum
+manifest against the locally served build and runs Chromium acceptance.
+The browser follows the portal link to the biologists’ presenter view and checks
 that each slide visibly renders the complete speaker note from its source
 Markdown while navigating through the whole deck in both directions. It also
 checks that the second note survives reloading its presenter URL.
