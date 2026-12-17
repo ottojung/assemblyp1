@@ -87,7 +87,8 @@ environment with `SIGKILL` (the same failure mode the audited note
 records for its `L = 8192, e = 1` run; the exact mechanism is outside the
 process and not identified here), so the evidence is logged per block:
 `A-C,H` `35` checks in 1.3 s, `D` `12` checks, `E` `3`, `F` `6`, `G`
-`20` (1 min 38 s), `76` in total.
+`20` (1 min 38 s), `76` in total; a complete single run later passed:
+`OK: 76 exact checks passed in 378.5 s`.
 
 ## 2. Item 1: the two lemmas (PASS)
 
