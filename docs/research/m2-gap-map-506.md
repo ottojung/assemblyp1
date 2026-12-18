@@ -2330,6 +2330,28 @@ route-necessity wording of Sec. 5. `E-ID` and E-FORCE for `rho != 0`,
 
 AUDIT-STATUS: <<item 1 **PASS** (E-ID is exactly the q-shift expansion the O3 chain needs through E-SYSTEM: its range [0,G-q] contains [1,L-q-1] since G >= L, and E-RHO0 is its rho = 0 case; the pinned e-only witness reproduces exactly -- at m = 13, L = 11, d = 2, u = 10, q = 2, G = 11, rho = 1, k = 3, s = 0 the true shift D_q - D_0 is 0 while the e-only RHS is -2, and e' = (-1,0,1,0,...) sums to 0 but is not a difference of binary anagrams; E-ID independently reproduced for m <= 18 and extended to m <= 22); item 2 **PASS** (POS-CORR proof re-derived line by line: T contributes 2 C_W(s) + 2 C_W(s-m), S contributes C_W(s) + C_V(s) + C_WV(s-m) + C_VW(s-m), and C_VW(s-m) = C_WV(m-s); |V| = |W| holds because v z is a permutation of w; independently checked every u, k, s in [0,2m) at m <= 12); item 3 **PASS** (E-RHO0 proof re-derived: at rho = 0, q | m, w and e are q-periodic and Delta = 0, so the linear part vanishes termwise and the truncated quadratic window [G-s-q,G-s) is exactly one q-period; the boundary cases s = 0 and s = L-q are valid, and the full stated range 0 <= s <= L-q is independently checked at m <= 24, m <= 28 with --wide); item 4 **PASS with repair** R-O3E-1 (E-FORCE-0 proof correct: all E_s = 0 gives R(s) = 0 for 1 <= s <= q-1, the circulant is R(0) I, its eigenvalue at omega = 1 is |hat e(1)|^2 = (sum e)^2 = 0, hence R(0) = sum e^2 = 0 and e = 0, so minperiod(p) | gcd(q,k) < q because q does not divide k; no other eigenvalue is needed and there is no equality case; the flat-word check is redundant since the Fourier argument proves the lemma for every q and every real e; own exhaustive rho = 0 E-system search over every normal-form instance to m <= 80, 30208 instances and 72401688 forms, finds no non-orbit solution); item 5 **PASS with repair** R-O3E-2 (the ring form is exactly equivalent to E-ID: [x^t] (x^q-1)A = D_{t-q} - D_t, [x^t] (x^q-1)EE^- = B(t) - B(t-q), [x^t]x^G E^- Delta = sum_c Delta_c e_{G-t+c} and [x^t]x^q E Delta^- = sum_c Delta_c e_{t-q+c}, so ring LHS minus RHS = -(E-ID LHS minus RHS) term by term; checked for every instance m <= 13 and the three pins, every k and t, together with [x^s]A = D_s for 1 <= s < m; the RHS is Delta-only, i.e. the slip boundary, and it vanishes at rho = 0; the all-u scan is reproduced exactly at m <= 50: 7600 instances and 4917996 forms, no non-orbit k with all E_s = 0; the counts include rho = 0 -- the rho != 0 split is 1158/426744 at m <= 40 and 5090/3634590 at m <= 50, the rho = 0 split 990/222436 and 2510/1283406 -- so the rho != 0 attribution in Sec. 4.3 is narrowed); item 6 **PASS with repair** R-O3E-3 (E-ID and E-FORCE stay OPEN for rho != 0, ROT-CLS-(1) stays OPEN for h >= 2d, c = 3 is untouched, O3 stays OPEN, no leaf is upgraded and milestone 2 is not complete; no claim removed by an earlier audit is reintroduced -- E-SYSTEM is unconditional, R3-RANGE and BAND-BOUND are not restated, the fixed-k monotonicity of R-O3B11-3 is not used -- and no merged theorem is contradicted; the "only available bridge" / "a proof ... needs either" sentences of Sec. 5 are narrowed to a route observation, since no necessity is proved); item 7 **PASS with caveats** (packet verifier rerun unchanged: default 80988 checks OK, --mutate 6/6 caught, --wide 208652 checks OK, 15 MB peak; statement-level mutations in copies: removing the E-system assertion in Block E survives, removing the m <= 20 fast-defect cross-check survives, shortening Block F's autocorrelation range survives because R is even, while reducing the E-ID, E-RHO0 or ring t ranges and changing the pinned witness are caught by the asserted counts and pins; the value assertions and the built-in mutations are tight); `O3` stays **OPEN**>>
 
+**Progress and exact reduction (2026-12-18, O3-ring packet).** The note
+[x10-o3-ring-506.md](x10-o3-ring-506.md) (exact verifier
+[verify_506_x10_o3_ring.py](verify_506_x10_o3_ring.py), `15192` checks
+default, `183310` with `--wide`, `6/6` semantic mutations caught, `16` MB
+peak) extends the audited `E-ID` range from `m <= 22` to `m <= 30` (every
+`u`, every `k`, every `0 <= s <= G-q`; no counterexample) and reduces
+`E-FORCE` for `rho != 0` to an explicit span identity of quadratic forms:
+if `cut_A = sum_c (p_c - p_{c+k})^2` lies in the `Q`-span of
+`{E_s = D_{s+q} - D_s : 1 <= s <= L-q-1}`, then the E-system forces the
+`q`-orbit (PROVED, Theorem E-FORCE-SPAN). The span statement is verified
+exactly for `504` instances (`q <= 6`, `D0 <= 2`, `T in {5D0, 5D0+1}`,
+every `rho`, every non-orbit `1 <= k <= 2q`, `L` minimal and `L = G`), with
+no counterexample; in each instance some single `E_s` is already a nonzero
+multiple of `cut_A` (COMPUTED exact; e.g. `E_2 = cut_A/2` at `q = 3`,
+`d = 3`, `G = 16`, `k = 2`, and `E_3 = cut_A/2` at `q = 6`, `d = 6`,
+`G = 31`, `k = 2`). The span statement itself is not proved. A proved
+implication records that `E-FORCE` implies `ROT-CLS-(1)` for **every** `h`
+(Theorem EFORCE-ROTCLS), so the `h >= 2d` regime reduces to `E-FORCE`
+too. `E-ID` and `E-FORCE` for `rho != 0` stay OPEN, `ROT-CLS-(1)` for
+`h >= 2d` stays OPEN, `c = 3` is not started. **O3 stays OPEN; no leaf
+upgraded; milestone 2 not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
