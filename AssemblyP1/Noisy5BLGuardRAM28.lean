@@ -42,6 +42,10 @@ open CleanRAMMachine CleanRAMArithmetic
 open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same)
 open AssemblyP1.Noisy5BLGuardRAM (regVal_put)
 open AssemblyP1.Noisy5BLGuardRAM15 (memVal memVal_def)
+open AssemblyP1.Noisy5BLGuardRAM (CntMem AccMem ReadsFlat)
+open AssemblyP1.Noisy5BLGuardRAM3 (GMem)
+open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
+open AssemblyP1.ResearchQuestions (DNA DNARead)
 
 /-! ## 1. The footprint scan -/
 
@@ -431,5 +435,151 @@ theorem sBranch_memVal_of_six {L n : ℕ} {s t : State (width n L)} {k : ℕ}
     (h : Runs sBranchCode s t k) {a : ℕ} (ha : a < 2 ^ width n L) (h6 : 6 ≤ a) :
     memVal t a = memVal s a :=
   sBranch_mem_frame h a ha (not_mem_one_five h6)
+
+/-! ## 5. Register destinations -/
+
+/-- The registers written by an instruction. -/
+def instrDests : Instr → List Reg
+  | .imm d _ => [d]
+  | .mov d _ => [d]
+  | .bin _ d _ _ => [d]
+  | .load d _ => [d]
+  | .store _ _ => []
+  | .readBit d ok => [d, ok]
+
+/-- The registers written anywhere in a code. -/
+def codeDests : Code → List Reg
+  | .skip => []
+  | .prim i => instrDests i
+  | .seq a b => codeDests a ++ codeDests b
+  | .branch _ a b => codeDests a ++ codeDests b
+  | .loop _ b => codeDests b
+
+/-- An instruction that does not write `r` leaves `r` alone. -/
+theorem instr_get_dests {w : ℕ} (i : Instr) (s : State w) {r : Reg}
+    (h : r ∉ instrDests i) : (i.exec s).get r = s.get r := by
+  cases i with
+  | imm d k => exact get_put_other _ _ _ _ (by simpa [instrDests] using h)
+  | mov d src => exact get_put_other _ _ _ _ (by simpa [instrDests] using h)
+  | bin op d a b => exact get_put_other _ _ _ _ (by simpa [instrDests] using h)
+  | load d a => exact get_put_other _ _ _ _ (by simpa [instrDests] using h)
+  | store a src => rfl
+  | readBit d ok =>
+      have h' : r ≠ d ∧ r ≠ ok := by simpa [instrDests] using h
+      unfold Instr.exec
+      cases s.bits with
+      | nil => rw [get_put_other _ _ _ _ h'.2, get_put_other _ _ _ _ h'.1]
+      | cons b bs =>
+          rw [get_put_other _ _ _ _ h'.2, get_put_other _ _ _ _ h'.1]
+          rfl
+
+/-- A run of a code that never writes `r` leaves `r` alone. -/
+theorem Runs.get_frame {w : ℕ} {c : Code} {s t : State w} {k : ℕ} (h : Runs c s t k) :
+    ∀ r, r ∉ codeDests c → t.get r = s.get r := by
+  induction h with
+  | skip => intro r _; rfl
+  | prim i s => intro r hr; exact instr_get_dests i s hr
+  | seq ha hb iha ihb =>
+      intro r hr
+      rw [codeDests, List.mem_append, not_or] at hr
+      exact (ihb r hr.2).trans (iha r hr.1)
+  | yes hne ha iha =>
+      intro r hr
+      rw [codeDests, List.mem_append, not_or] at hr
+      exact iha r hr.1
+  | no hz hb ihb =>
+      intro r hr
+      rw [codeDests, List.mem_append, not_or] at hr
+      exact ihb r hr.2
+  | done hz => intro r _; rfl
+  | more hne hbody hrest ihbody ihrest =>
+      intro r hr
+      exact (ihrest r hr).trans (ihbody r hr)
+
+/-- The `(S)` branch preserves the length register `1`. -/
+theorem sBranch_get_one {L n : ℕ} {s t : State (width n L)} {k : ℕ}
+    (h : Runs sBranchCode s t k) : t.get 1 = s.get 1 :=
+  Runs.get_frame h 1 (by decide)
+
+/-- The `(S)` branch does write the read-count register `0`. -/
+theorem sBranch_dests_zero : (0 : Reg) ∈ codeDests sBranchCode := by decide
+
+/-! ## 6. Memory transfer across the `(S)` branch -/
+
+/-- A word is the encoding of its value. -/
+theorem encode_val {w : ℕ} (x : Word w) : encode w x.val = x :=
+  Fin.ext (encode_exact w x.val x.isLt)
+
+/-- The `(S)` branch preserves one memory cell outside `{1, 5}`. -/
+theorem sBranch_mem_addr {L n : ℕ} {s t : State (width n L)} {k : ℕ}
+    (h : Runs sBranchCode s t k) {a : ℕ} (ha : a < 2 ^ width n L)
+    (haA : a ∉ ({1, 5} : Finset ℕ)) :
+    t.mem (encode (width n L) a) = s.mem (encode (width n L) a) := by
+  have hv := sBranch_mem_frame h a ha haA
+  calc t.mem (encode (width n L) a)
+      = encode (width n L) (memVal t a) := (encode_val _).symm
+    _ = encode (width n L) (memVal s a) := by rw [hv]
+    _ = s.mem (encode (width n L) a) := encode_val _
+
+/-- The `(S)` branch preserves a count table. -/
+theorem sBranch_CntMem {L n : ℕ} {s t : State (width n L)} {k : ℕ}
+    (h : Runs sBranchCode s t k) {base : ℕ} {c' : DNA → ℕ}
+    (h6 : ∀ a : DNA, 6 ≤ base + a.val) (hw : ∀ a : DNA, base + a.val < 2 ^ width n L)
+    (hm : CntMem s base c') : CntMem t base c' := by
+  intro a
+  rw [sBranch_mem_addr h (hw a) (not_mem_one_five (h6 a))]
+  exact hm a
+
+/-- The `(S)` branch preserves the two letter accumulators. -/
+theorem sBranch_AccMem {L n : ℕ} {s t : State (width n L)} {k : ℕ}
+    (h : Runs sBranchCode s t k) {sumBase sqBase : ℕ} {sums sqs : DNA → ℕ}
+    (h6s : ∀ a : DNA, 6 ≤ sumBase + a.val) (hws : ∀ a : DNA, sumBase + a.val < 2 ^ width n L)
+    (h6q : ∀ a : DNA, 6 ≤ sqBase + a.val) (hwq : ∀ a : DNA, sqBase + a.val < 2 ^ width n L)
+    (hm : AccMem s sumBase sqBase sums sqs) : AccMem t sumBase sqBase sums sqs :=
+  ⟨fun a => by
+      rw [sBranch_mem_addr h (hws a) (not_mem_one_five (h6s a))]
+      exact hm.1 a,
+   fun a => by
+      rw [sBranch_mem_addr h (hwq a) (not_mem_one_five (h6q a))]
+      exact hm.2 a⟩
+
+/-- The `(S)` branch preserves the primitivity genome copy. -/
+theorem sBranch_GMem {L n : ℕ} {s t : State (width n L)} {k : ℕ}
+    (h : Runs sBranchCode s t k) {gBase : ℕ} {g : DNARead L}
+    (h6 : 6 ≤ gBase) (hw : gBase + L < 2 ^ width n L)
+    (hm : GMem s gBase g) :
+    GMem t gBase g := by
+  intro j
+  rw [sBranch_mem_addr h (by have := j.isLt; omega) (not_mem_one_five (by omega))]
+  exact hm j
+
+/-- The read-region index stays inside the read region. -/
+theorem read_index_lt {n L : ℕ} (i : Fin n) (j : Fin L) : i.val * L + j.val < n * L := by
+  have h1 : i.val * L + j.val < i.val * L + L := by have := j.isLt; omega
+  have h2 : i.val * L + L = (i.val + 1) * L := by ring
+  have h3 : (i.val + 1) * L ≤ n * L := Nat.mul_le_mul_right L (by have := i.isLt; omega)
+  rw [h2] at h1
+  exact lt_of_lt_of_le h1 h3
+
+/-- The `(S)` branch preserves the flat read region. -/
+theorem sBranch_ReadsFlat {L n : ℕ} {s t : State (width n L)} {k : ℕ}
+    (h : Runs sBranchCode s t k) {rb : ℕ} {rr : Fin n → DNARead L}
+    (h6 : 6 ≤ rb) (hw : rb + n * L < 2 ^ width n L)
+    (hm : ReadsFlat s rb rr) :
+    ReadsFlat t rb rr := by
+  intro i j
+  have hi := read_index_lt i j
+  rw [sBranch_mem_addr h (by omega) (not_mem_one_five (by omega))]
+  exact hm i j
+
+/-- The `(S)` branch preserves the flat genome region. -/
+theorem sBranch_GenomeFlat {L n : ℕ} {s t : State (width n L)} {k : ℕ}
+    (h : Runs sBranchCode s t k) {gb : ℕ} {g : DNARead L}
+    (h6 : 6 ≤ gb) (hw : gb + L < 2 ^ width n L)
+    (hm : GenomeFlat s gb g) :
+    GenomeFlat t gb g := by
+  intro j
+  rw [sBranch_mem_addr h (by have := j.isLt; omega) (not_mem_one_five (by omega))]
+  exact hm j
 
 end AssemblyP1.Noisy5BLGuardRAM28
