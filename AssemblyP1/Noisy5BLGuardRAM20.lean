@@ -33,7 +33,7 @@ open CleanRAMMachine CleanRAMArithmetic
 open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regVal)
 open AssemblyP1.CleanRAMRegisterFrame
 open AssemblyP1.Noisy5BLGuardRAM (encode_inj encode_ne CntMem AccMem
-  ReadsFlat regVal_of_preserves mem_put)
+  ReadsFlat regVal_of_preserves mem_put regVal_put)
 open AssemblyP1.Noisy5BLGuardRAM6 (memSafeCode memSafeCode_block Runs.mem_eq)
 open AssemblyP1.Noisy5BLGuardRAM15 (memVal memVal_def load_memVal
   memVal_store_same memVal_store_other lt_pow_width one_lt_pow_width)
@@ -56,6 +56,11 @@ open AssemblyP1.Noisy5BLGuardRAM7 (rC GB)
 open AssemblyP1.Noisy5BLGuardRAM10 (wOK wU wT wDen wPtr wRem wOne wC bndStage
   bndStage_runs bndStage_cost_le)
 open AssemblyP1.ResearchQuestions (DNARead)
+open AssemblyP1.Noisy5BLGuardPsi (gate gate_eq_true_iff ceilLog2)
+open AssemblyP1.Noisy5BLGuardRAM4 (execBlock_succ)
+open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_sub_val bin_lt_val
+  bin_eq_val regVal_execBlock_of_preserves mem_execBlock_of_all preserves_of_all)
+open AssemblyP1.Noisy5BLGuardExact (qConjOK vConjOK umConjOK primOK bndConjOK)
 
 /-! ## 2. Extended input bundle -/
 
@@ -89,6 +94,23 @@ structure GuardIn20 {w : ℕ} (st : State w) (L n u : ℕ)
   hBndW : bndBase + 2 * GB L < 2 ^ width n L
   hRbW : rb + n * L + L < 2 ^ width n L
   hGbW : gb + L ≤ 2 ^ width n L
+  /-- The low scratch cells are below the table. -/
+  hLow : 17 ≤ bndBase
+  /-- The high scratch region is above the table. -/
+  hSB : bndBase + 2 * GB L ≤ SB
+  /-- The count table is outside the table. -/
+  hCbOut : cb + 4 ≤ bndBase ∨ bndBase + 2 * GB L ≤ cb
+  /-- The first letter accumulator interval is outside the table. -/
+  hAcc4Out : n * L + 8 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 4
+  /-- The second letter accumulator interval is outside the table. -/
+  hAcc8Out : n * L + 12 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 8
+  /-- The letter accumulator cells fit a word. -/
+  hAccW : n * L + 12 < 2 ^ width n L
+  /-- The `(Q)` table is outside the table. -/
+  hQOut : qbase + 9 * AssemblyP1.Noisy5BLGuardPsi.GQ u ≤ bndBase ∨
+    bndBase + 2 * GB L ≤ qbase
+  /-- The genome-copy region used by primitivity is outside the table. -/
+  hGBaseOut : gBase + 2 * L ≤ bndBase ∨ bndBase + 2 * GB L ≤ gBase
 
 /-! ## 3. The `(BND)` setup block -/
 
@@ -377,5 +399,299 @@ theorem drvLoop_frame {w n L u base rb gb : ℕ} (st : State w) (g : DNARead L)
       ring
   have hik : i ≤ GB L := inv.hi
   exact aux (GB L - i) (by omega) st i (by omega) inv (fun a _ _ => rfl)
+
+/-! ## 6. The `(BND)` stage with its memory frame -/
+
+open AssemblyP1.Noisy5BLGuardRAM7 (bndLoop bndCoord BLoopInv bndLoop_conj)
+open AssemblyP1.Noisy5BLGuardRAM10 (bndSetup bndSetup_runs)
+
+/-- The `(BND)` walk is store-free. -/
+theorem memSafeCode_bndLoop : memSafeCode bndLoop := by
+  unfold bndLoop bndCoord
+  exact ⟨memSafeCode_block (is := AssemblyP1.Noisy5BLGuardRAM7.bndLoad) (by decide),
+    ⟨memSafeCode_block (is := AssemblyP1.Noisy5BLGuardRAM7.bndAbs) (by decide),
+     ⟨memSafeCode_block (is := AssemblyP1.Noisy5BLGuardRAM7.bndCmp) (by decide),
+      memSafeCode_block (is := AssemblyP1.Noisy5BLGuardRAM7.bndMul) (by decide)⟩⟩⟩
+
+/-- **The `(BND)` stage, framed.**  Same as `bndStage_runs`, plus: every cell
+outside the table `[base, base + 2 GB)` is unchanged. -/
+theorem bndStage_runs_frame {n L u base rb gb : ℕ} (hgate : gate L u n = true)
+    (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n) (hL0 : 0 < L)
+    (g : DNARead L) (r : Fin n → DNARead L) (st : State (width n L))
+    (hN : regVal st rN = n) (hLr : regVal st rL = L) (hOne : regVal st rOne = 1)
+    (hZero : regVal st rZero = 0) (hC0 : regVal st rC0 = 3481 * L)
+    (hL59 : regVal st rL59 = 59 * L) (hBase : regVal st rBase = base)
+    (hRb : regVal st rRb = rb) (hGb : regVal st rGb = gb)
+    (hAi : regVal st rAi = AssemblyP1.Noisy5BLGuardRAM7.bT L u)
+    (hBi : regVal st rBi = AssemblyP1.Noisy5BLGuardRAM7.bDen n L)
+    (hTwo : regVal st rTwo = u) (hS0 : regVal st rS = 0)
+    (hOut0 : regVal st rOut = base) (hRem0 : regVal st rRem = GB L)
+    (hRbW : rb + n * L + L < 2 ^ width n L)
+    (hGbW : gb + L ≤ 2 ^ width n L)
+    (hBaseW : base + 2 * GB L < 2 ^ width n L)
+    (hDisjR : base + 2 * GB L ≤ rb) (hDisjG : rb + n * L ≤ gb)
+    (hReads : ReadsFlat st rb r) (hGenome : AssemblyP1.Noisy5BLGuardRAM9.GenomeFlat st gb g) :
+    ∃ t K, Runs bndStage st t K ∧ K = (42 * n + 28 * L + 114) * GB L + 25 ∧
+      (regVal t wOK = 1 ↔ AssemblyP1.Noisy5BLGuardExact.bndConjOK hn hL0 u g r = true) ∧
+      (∀ a : ℕ, a < 2 ^ width n L →
+        (∀ j : Fin (GB L), a ≠ base + 2 * j.val ∧ a ≠ base + 2 * j.val + 1) →
+        t.mem (encode (width n L) a) = st.mem (encode (width n L) a)) := by
+  have fits := drvFits_of_gate hgate hL hu g r hL0 hRbW hGbW hBaseW hDisjR hDisjG
+  have inv0 : DrvInv st n L u base rb gb g r hL0 0 :=
+    ⟨hN, hLr, hOne, hZero, hC0, hL59, hBase, hRb, hGb, hAi, hBi, hTwo, hS0,
+     by rw [hOut0]; ring, by rw [hRem0]; omega, by omega, hReads, hGenome,
+     fun j hj => by omega⟩
+  obtain ⟨t1, K1, hR1, hK1, inv1, hfr1⟩ := drvLoop_frame st g r hL0 fits 0 inv0
+  set t2 : State (width n L) := execBlock bndSetup t1 with ht2
+  obtain ⟨hR2, hT2, hDen2, hU2, hC2, hPtr2, hRem2, hOK2, hOne2, hAgr2⟩ :=
+    bndSetup_runs t1 n L u base inv1.hAi inv1.hBi inv1.hTwo inv1.hC0 inv1.hN inv1.hBase
+      inv1.hLr inv1.hOne fits.hw16
+      (by
+        have h1 : GB L ≤ 2 * GB L := by omega
+        have h2 : 2 * GB L ≤ base + 2 * GB L := Nat.le_add_left _ _
+        have h3 : (L - 1) * 16 = GB L := by unfold GB; ring
+        rw [h3]
+        exact lt_of_le_of_lt (le_trans h1 h2) fits.hBaseW)
+      (by
+        have h : 3481 * L * n ≤ 14000 * n * L := by
+          rw [show 3481 * L * n = 3481 * (n * L) by ring,
+            show 14000 * n * L = 14000 * (n * L) by ring]
+          exact Nat.mul_le_mul_right _ (by norm_num)
+        exact lt_of_le_of_lt h fits.hBig)
+      fits.hw1
+  have htab2 : AssemblyP1.Noisy5BLGuardRAM7.BTabMem t2 base hL0 g r := by
+    have hm2 : t2.mem = t1.mem :=
+      Runs.mem_eq hR2 (memSafeCode_block (by decide))
+    intro j
+    rw [hm2]
+    exact (inv1.btab rfl) j
+  have invB : BLoopInv t2 n L u base g r hL0 0 1 :=
+    ⟨inv1.hN, inv1.hLr, hU2, hC2, hT2, hDen2, hOne2, hPtr2, hRem2, hOK2,
+     by
+      rw [ite_eq_left (by intro j hj; omega)],
+     htab2, by omega⟩
+  obtain ⟨t3, K3, hR3, hK3, hiff, hRem3, hPtr3⟩ :=
+    bndLoop_conj t2 g r hgate hL hu hn hL0 hBaseW 0 1 invB
+  have hRun : Runs bndStage st t3 ((42 * n + 28 * L + 114) * GB L + 25) := by
+    have h := Runs.seq hR1 (Runs.seq hR2 hR3)
+    have hK : 1 + K1 + (1 + 21 + K3) = (42 * n + 28 * L + 114) * GB L + 25 := by
+      rw [hK1, hK3, Nat.sub_zero]
+      ring
+    exact hK ▸ h
+  refine ⟨t3, _, hRun, rfl, hiff, ?_⟩
+  intro a ha hnin
+  have hm3 : t3.mem = t2.mem := Runs.mem_eq hR3 memSafeCode_bndLoop
+  have hm2 : t2.mem = t1.mem := Runs.mem_eq hR2 (memSafeCode_block (by decide))
+  rw [hm3, hm2]
+  exact hfr1 a ha hnin
+
+
+/-! ## 7. Memory transfer across the table build -/
+
+theorem frame_low {base B a : ℕ} (ha : a < base) (j : Fin B) :
+    a ≠ base + 2 * j.val ∧ a ≠ base + 2 * j.val + 1 := by omega
+
+theorem frame_high {base B a : ℕ} (ha : base + 2 * B ≤ a) (j : Fin B) :
+    a ≠ base + 2 * j.val ∧ a ≠ base + 2 * j.val + 1 := by
+  have := j.isLt
+  omega
+
+/-- A memory cell outside the table keeps its value. -/
+theorem memVal_frame {w : ℕ} {st t : State w} {base B : ℕ}
+    (hfr : ∀ a : ℕ, a < 2 ^ w →
+      (∀ j : Fin B, a ≠ base + 2 * j.val ∧ a ≠ base + 2 * j.val + 1) →
+      t.mem (encode w a) = st.mem (encode w a))
+    {a : ℕ} (ha : a < 2 ^ w) (hout : a < base ∨ base + 2 * B ≤ a) :
+    memVal t a = memVal st a := by
+  unfold memVal
+  rw [hfr a ha (by rcases hout with h | h; exact frame_low h; exact frame_high h)]
+
+/-- A memory word outside the table keeps its value. -/
+theorem mem_frame {w : ℕ} {st t : State w} {base B : ℕ}
+    (hfr : ∀ a : ℕ, a < 2 ^ w →
+      (∀ j : Fin B, a ≠ base + 2 * j.val ∧ a ≠ base + 2 * j.val + 1) →
+      t.mem (encode w a) = st.mem (encode w a))
+    {a : ℕ} (ha : a < 2 ^ w) (hout : a < base ∨ base + 2 * B ≤ a) :
+    t.mem (encode w a) = st.mem (encode w a) :=
+  hfr a ha (by rcases hout with h | h; exact frame_low h; exact frame_high h)
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 800000 in
+/-- `GuardIn` transfers across a table write that avoids all its regions. -/
+theorem GuardIn.of_frame {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
+    {st t : State (width n L)} {g : DNARead L} {rr : Fin n → DNARead L}
+    (hin : GuardIn st L n u B2 rb gb cb gBase qbase g rr)
+    (hfr : ∀ a : ℕ, a < 2 ^ width n L →
+      (∀ j : Fin (GB L), a ≠ bndBase + 2 * j.val ∧ a ≠ bndBase + 2 * j.val + 1) →
+      t.mem (encode (width n L) a) = st.mem (encode (width n L) a))
+    (hLow : 17 ≤ bndBase) (hSB : bndBase + 2 * GB L ≤ SB)
+    (hDisjR : bndBase + 2 * GB L ≤ rb) (hDisjG : rb + n * L ≤ gb)
+    (hRbW : rb + n * L + L < 2 ^ width n L) (hGbW : gb + L ≤ 2 ^ width n L)
+    (hGw : gBase + 2 * L < 2 ^ width n L)
+    (hCbOut : cb + 4 ≤ bndBase ∨ bndBase + 2 * GB L ≤ cb)
+    (hAcc4Out : n * L + 8 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 4)
+    (hAcc8Out : n * L + 12 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 8)
+    (hAccW : n * L + 12 < 2 ^ width n L)
+    (hQOut : qbase + 9 * AssemblyP1.Noisy5BLGuardPsi.GQ u ≤ bndBase ∨
+      bndBase + 2 * GB L ≤ qbase)
+    (hQw : qbase + 9 * AssemblyP1.Noisy5BLGuardPsi.GQ u < 2 ^ width n L)
+    (hGBaseOut : gBase + 2 * L ≤ bndBase ∨ bndBase + 2 * GB L ≤ gBase)
+    (hN : regVal t 0 = n) (hL : regVal t 1 = L) :
+    GuardIn t L n u B2 rb gb cb gBase qbase g rr := by
+  have hcell : ∀ a : ℕ, a < 17 → a < 2 ^ width n L := fun a ha => lt_pow_width (by omega)
+  have hSBcell : ∀ k : ℕ, k < 32 → SB + k < 2 ^ width n L := fun k hk => SB_add_lt_width n L k hk
+  have hlow : ∀ a : ℕ, a < 17 → a < bndBase ∨ bndBase + 2 * GB L ≤ a :=
+    fun a ha => Or.inl (by omega)
+  have hhigh : ∀ a : ℕ, SB ≤ a → a < bndBase ∨ bndBase + 2 * GB L ≤ a :=
+    fun a ha => Or.inr (le_trans hSB ha)
+  refine ⟨hN, hL, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [memVal_frame hfr (hcell 1 (by norm_num)) (hlow 1 (by norm_num))]
+    exact hin.hU
+  · rw [memVal_frame hfr (hSBcell 0 (by norm_num)) (hhigh SB (by omega))]
+    exact hin.hCb
+  · rw [memVal_frame hfr (hSBcell 1 (by norm_num)) (hhigh (SB + 1) (by omega))]
+    exact hin.hGBase
+  · rw [memVal_frame hfr (hSBcell 2 (by norm_num)) (hhigh (SB + 2) (by omega))]
+    exact hin.hQBase
+  · rw [memVal_frame hfr (hSBcell 3 (by norm_num)) (hhigh (SB + 3) (by omega))]
+    exact hin.hNL4
+  · rw [memVal_frame hfr (hSBcell 4 (by norm_num)) (hhigh (SB + 4) (by omega))]
+    exact hin.hNL8
+  · rw [memVal_frame hfr (hSBcell 5 (by norm_num)) (hhigh (SB + 5) (by omega))]
+    exact hin.hU2
+  · rw [memVal_frame hfr (hSBcell 7 (by norm_num)) (hhigh (SB + 7) (by omega))]
+    exact hin.hOne
+  · intro a b
+    have hlt : rb + a.val * L + b.val < 2 ^ width n L := by
+      have h1 : a.val * L + b.val < n * L := by
+        have h2 : a.val * L + b.val < (a.val + 1) * L := by
+          rw [Nat.add_mul, one_mul]; omega
+        have h3 : a.val + 1 ≤ n := by have := a.isLt; omega
+        exact lt_of_lt_of_le h2 (Nat.mul_le_mul_right L h3)
+      omega
+    have hout : rb + a.val * L + b.val < bndBase ∨
+        bndBase + 2 * GB L ≤ rb + a.val * L + b.val :=
+      Or.inr (by have := a.isLt; have := b.isLt; omega)
+    rw [mem_frame hfr hlt hout]
+    exact hin.hReads a b
+  · intro j
+    have hout : gb + j.val < bndBase ∨ bndBase + 2 * GB L ≤ gb + j.val :=
+      Or.inr (by have := j.isLt; omega)
+    rw [mem_frame hfr (by have := j.isLt; omega) hout]
+    exact hin.hGenome j
+  · intro j
+    have hout : gBase + j.val < bndBase ∨ bndBase + 2 * GB L ≤ gBase + j.val := by
+      rcases hGBaseOut with h | h
+      · exact Or.inl (by have := j.isLt; omega)
+      · exact Or.inr (by have := j.isLt; omega)
+    rw [mem_frame hfr (by have := j.isLt; omega) hout]
+    exact hin.hGMem j
+  · intro a
+    have hout : cb + a.val < bndBase ∨ bndBase + 2 * GB L ≤ cb + a.val := by
+      rcases hCbOut with h | h
+      · exact Or.inl (by have := a.isLt; omega)
+      · exact Or.inr (by have := a.isLt; omega)
+    rw [mem_frame hfr (by have := a.isLt; have := hin.hCb4; omega) hout]
+    exact hin.hCnt a
+  · obtain ⟨h1, h2⟩ := hin.hAcc
+    constructor
+    · intro a
+      have hout : n * L + 4 + a.val < bndBase ∨ bndBase + 2 * GB L ≤ n * L + 4 + a.val := by
+        rcases hAcc4Out with h | h
+        · exact Or.inl (by have := a.isLt; omega)
+        · exact Or.inr (by have := a.isLt; omega)
+      rw [mem_frame hfr (by have := a.isLt; omega) hout]
+      exact h1 a
+    · intro a
+      have hout : n * L + 8 + a.val < bndBase ∨ bndBase + 2 * GB L ≤ n * L + 8 + a.val := by
+        rcases hAcc8Out with h | h
+        · exact Or.inl (by have := a.isLt; omega)
+        · exact Or.inr (by have := a.isLt; omega)
+      rw [mem_frame hfr (by have := a.isLt; omega) hout]
+      exact h2 a
+  · intro j
+    obtain ⟨h0, h1, h2⟩ := hin.hQTab j
+    have hj := j.isLt
+    have hQ1 : qbase + 9 * j.val < qbase + 9 * AssemblyP1.Noisy5BLGuardPsi.GQ u := by
+      omega
+    refine ⟨?_, ?_, ?_⟩
+    · rw [mem_frame hfr (by omega) (by
+        rcases hQOut with h | h
+        · exact Or.inl (by omega)
+        · exact Or.inr (by omega))]
+      exact h0
+    · intro a
+      rw [mem_frame hfr (by omega) (by
+        rcases hQOut with h | h
+        · exact Or.inl (by omega)
+        · exact Or.inr (by omega))]
+      exact h1 a
+    · intro a
+      rw [mem_frame hfr (by omega) (by
+        rcases hQOut with h | h
+        · exact Or.inl (by omega)
+        · exact Or.inr (by omega))]
+      exact h2 a
+  · exact hin.hCb4
+  · exact hin.hQw
+  · exact hin.hGw
+
+/-! ## 8. The equality test and the guard reload -/
+
+/-- Test the `(BND)` bit against `1`. -/
+def bndEqTest : List Instr := [.imm 7 1, .bin .eq 7 wOK 7]
+
+theorem bndEqTest_length : bndEqTest.length = 2 := rfl
+
+theorem bndEqTest_runs {L n : ℕ} (st : State (width n L)) :
+    Runs (block bndEqTest) st (execBlock bndEqTest st) 5 := by
+  have h := block_runs bndEqTest st
+  rwa [show 2 * bndEqTest.length + 1 = 5 by rw [bndEqTest_length]] at h
+
+set_option maxRecDepth 8000 in
+theorem bndEqTest_val {L n : ℕ} (st : State (width n L)) :
+    regVal (execBlock bndEqTest st) 7 = (if regVal st wOK = 1 then 1 else 0) := by
+  have e0 : execBlock (bndEqTest.take 1) st = (Instr.imm 7 1).exec st := by
+    rw [execBlock_succ bndEqTest st 0 (by rw [bndEqTest_length]; omega)]
+    rfl
+  have e1 : execBlock bndEqTest st = (Instr.bin .eq 7 wOK 7).exec (execBlock (bndEqTest.take 1) st) := by
+    have h := execBlock_succ bndEqTest st 1 (by rw [bndEqTest_length]; omega)
+    rwa [show bndEqTest.take (1 + 1) = bndEqTest from
+      List.take_of_length_le (by rw [bndEqTest_length])] at h
+  rw [e1]
+  refine bin_eq_val _ 7 wOK 7 (regVal st wOK) 1 ?_ ?_ (one_lt_pow_width n L)
+  · rw [e0]
+    rw [show (Instr.imm 7 1).exec st = st.put 7 (encode (width n L) 1) from rfl, regVal_put]
+    rw [ite_eq_right (by decide)]
+  · rw [e0]; exact imm_val _ _ _ (one_lt_pow_width n L)
+
+/-- The guard reload: restore the registers `0` and `1` from the scratch
+cells after the table build. -/
+def guardLd : List (Reg × ℕ) := [(0, cellN), (1, SB + 16)]
+
+theorem guardLd_length : guardLd.length = 2 := rfl
+
+theorem guardLd_spec {L n : ℕ} (st : State (width n L))
+    (h0 : memVal st cellN = n) (h1 : memVal st (SB + 16) = L) :
+    regVal (execBlock (ldList guardLd) st) 0 = n ∧
+      regVal (execBlock (ldList guardLd) st) 1 = L ∧
+      (execBlock (ldList guardLd) st).mem = st.mem := by
+  have h := ldList_spec st guardLd (fun r => if r = 0 then n else L) (by decide) (by decide)
+    (by
+      intro a ha
+      obtain ⟨r, hr⟩ := ha
+      simp only [guardLd, List.mem_cons, List.not_mem_nil, or_false] at hr
+      rcases hr with ⟨_, rfl⟩ | ⟨_, rfl⟩
+      · exact lt_pow_width (by norm_num)
+      · exact SB_add_lt_width n L 16 (by norm_num))
+    (by
+      intro r a hr
+      simp only [guardLd, List.mem_cons, List.not_mem_nil, or_false] at hr
+      rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · rw [h0]; rfl
+      · rw [h1]; rfl)
+  refine ⟨?_, ?_, h.2⟩
+  · exact (h.1 0 cellN (by decide)).trans (by simp)
+  · exact (h.1 1 (SB + 16) (by decide)).trans (by simp)
 
 end AssemblyP1.Noisy5BLGuardRAM20
