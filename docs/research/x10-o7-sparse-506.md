@@ -142,8 +142,9 @@ for large `L` is **not decided here** and stays **OPEN**.*
   general; the full width-`L` spectrum over `T(g)` costs `O(nL^2)`.*
 
 **What changes.** Nothing merged is wrong. The anti7 Section 5 heuristic
-"`Pr[j] ~ t_x (4/5)^j` and `n t_x -> 0`" is only true with `t_x` the
-**entrance pmf** `T_L`; the far-event mass itself tends to `1` (Theorem 1).
+"`Pr[j] ~ t_x (4/5)^j` and `n t_x -> 0`" is consistent only if `t_x` denotes
+the **entrance pmf** `T_L`; the far-event mass itself tends to `1`
+(Theorem 1), so the small parameter may not be read as `n` times it.
 The anti7 conjecture "(6.1) expected false for all large `L`" stays
 **conjectured** (the sparse route is not completed; the evidence in
 Section 4 is a max-type comparison with relative intensity shift `O(1/L)`,
