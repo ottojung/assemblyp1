@@ -35,6 +35,8 @@ fourteen family words.  --skip-crt: everything except [C].
 """
 
 import sys
+import os
+import json
 import time
 import pathlib
 from fractions import Fraction as Fr
@@ -658,55 +660,84 @@ if not SKIP_CRT:
                                             for b in tgt])
                     per_ch.append(ok)
                 masks[allow] = per_ch
-            return trans, masks
+            # grouping for the transpose step N^T @ X (noout): allowed sources
+            # grouped by target, for reduceat along rows
+            groups = []
+            for ch in range(4):
+                srcs = np.flatnonzero(out_empty[trans[:, ch]])
+                tgt = trans[srcs, ch]
+                order = np.argsort(tgt, kind="stable")
+                perm = srcs[order]
+                ts = tgt[order]
+                if len(ts):
+                    starts = np.flatnonzero(np.r_[True, ts[1:] != ts[:-1]])
+                else:
+                    starts = np.zeros(0, dtype=np.int64)
+                uniq = ts[starts] if len(ts) else np.zeros(0, dtype=np.int64)
+                groups.append((perm, starts, uniq))
+            masks["IDX"] = trans.T.reshape(-1)
+            return trans, masks, groups
 
         def step_inplace(X, zv, allow, trans, masks, p):
-            """Return (s_allow @ X) mod p for the step at truth letter zv."""
-            out = np.zeros_like(X)
-            for ch in range(4):
-                w = 57 if ALPH[ch] == zv else 1
-                msk = masks[allow][ch]
-                if not msk.any():
-                    continue
-                term = X[trans[:, ch]]
-                term *= msk[:, None]
-                if w != 1:
-                    term *= w
-                out += term
+            """Return (s_allow @ X) mod p for the step at truth letter zv.
+
+            int32: entries < p <= 6299987, weights <= 57, so every sum of four
+            terms is < 4*57*p < 2^31 (the per-prime bound checked in [C]).
+            """
+            WV = [((57 if ALPH[ch] == zv else 1)
+                   * masks[allow][ch].astype(np.int32)) for ch in range(4)]
+            n = X.shape[0]
+            G = np.take(X, masks["IDX"], axis=0).reshape(4, n, n)
+            out = G[0] * WV[0][:, None]
+            out += G[1] * WV[1][:, None]
+            out += G[2] * WV[2][:, None]
+            out += G[3] * WV[3][:, None]
             return np.mod(out, p)
 
         def suffix_table(wd, trans, masks, p):
             n = len(wd.trans)
             SUF = [None] * (wd.L + 1)
-            G = np.eye(n, dtype=np.int64)
+            G = np.eye(n, dtype=np.int32)
             SUF[wd.L] = G
             for a in range(wd.L - 1, -1, -1):
                 G = step_inplace(G, wd.Z[a], None, trans, masks, p)
                 SUF[a] = G
             return SUF
 
-        def origin_residues(wd, p, trans, masks, SUF):
+        def step_T(X, zv, groups, p):
+            """N_v^T @ X mod p (noout), via allowed sources grouped by target."""
+            out = np.zeros_like(X)
+            for ch in range(4):
+                perm, starts, uniq = groups[ch]
+                if len(perm) == 0:
+                    continue
+                w = 57 if ALPH[ch] == zv else 1
+                Y = np.mod(np.add.reduceat(X[perm], starts, axis=0), p)
+                out[uniq] += w * Y
+            return np.mod(out, p)
+
+        def origin_residues(wd, p, trans, masks, groups, SUF):
             L = wd.L
             n = len(wd.trans)
             Z = wd.Z
             Wp = int(np.trace(SUF[0])) % p
             res = [0] * L
-            PRE = np.eye(n, dtype=np.int64)
-            EARLY = []
+            # PT_d = PRE[d]^T = (N_0 ... N_{d-1})^T, updated as N_d^T @ PT_d;
+            # the pairing is trace(Y @ PRE[d]) = sum(Y * PT_d)
+            PT = np.eye(n, dtype=np.int32)
             for d in range(L):
-                if d < 16:
-                    EARLY.append(PRE)
-                a = (d + 16) % L
                 if d + 16 <= L:
-                    # complement is [d+16, L-1] u [0, d-1]
+                    # complement is [d+16, L-1] u [0, d-1]; SUF[L] = I
+                    a = d + 16
                     Y = SUF[a]
                     for i in range(15, -1, -1):
                         Y = step_inplace(Y, Z[(d + i) % L], 15 - i,
                                          trans, masks, p)
-                    val = int(np.sum(Y * PRE.T, dtype=np.int64))
+                    val = int(np.sum(Y.astype(np.int64) * PT, dtype=np.int64))
                 else:
                     # wrap: trace(MID @ Seg), MID = N_a..N_{d-1}, built directly
-                    Y = np.eye(n, dtype=np.int64)
+                    a = d + 16 - L
+                    Y = np.eye(n, dtype=np.int32)
                     for i in range(15, -1, -1):
                         Y = step_inplace(Y, Z[(d + i) % L], 15 - i,
                                          trans, masks, p)
@@ -714,7 +745,7 @@ if not SKIP_CRT:
                         Y = step_inplace(Y, Z[t], None, trans, masks, p)
                     val = int(np.trace(Y))
                 res[d] = (val - Wp) % p
-                PRE = step_inplace(PRE, Z[d], None, trans, masks, p)
+                PT = step_T(PT, Z[d], groups, p)
             return res, Wp
 
         # validate the prefix/suffix/wrap decomposition against a direct dense
@@ -735,9 +766,9 @@ if not SKIP_CRT:
                     "A" * 4 + "C" + "G" * 7 + "T" * 3 + "A" * 9 + "G" * 5 + "T" * 12):
             wd = Word(S40)
             for pp in (101, 1009):
-                trans, masks = prep(wd, pp)
+                trans, masks, groups = prep(wd, pp)
                 SUF = suffix_table(wd, trans, masks, pp)
-                res, Wp = origin_residues(wd, pp, trans, masks, SUF)
+                res, Wp = origin_residues(wd, pp, trans, masks, groups, SUF)
                 n = len(wd.trans)
                 Wm = np.eye(n, dtype=np.int64)
                 for v in range(wd.L):
@@ -761,32 +792,68 @@ if not SKIP_CRT:
                   "[C] %s exactness bound n p^2 < 2^63 (int64)" % name)
         print("   starting residue pass at %s" % time.strftime("%H:%M:%S"))
         t0 = time.time()
+        CACHE_DIR = os.environ.get("O5A_CACHE")
+        CHUNK = int(os.environ.get("O5A_CHUNK", "0") or 0)
         RAW = {}
+
+        def work(name):
+            wd = WDS[name]
+            trans, masks, groups = prep(wd, None)
+            cpath = os.path.join(CACHE_DIR, name + ".jsonl") if CACHE_DIR else None
+            known = {}
+            if cpath and os.path.exists(cpath):
+                for line in open(cpath):
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    if rec.get("word") == wd.S:
+                        known[int(rec["p"])] = rec
+                # re-validate two cached primes by fresh recomputation
+                for p in sorted(known)[:2]:
+                    SUF = suffix_table(wd, trans, masks, p)
+                    rr, Wp = origin_residues(wd, p, trans, masks, groups, SUF)
+                    if Wp != known[p]["W"] or list(map(int, rr)) != known[p]["res"]:
+                        known = {}
+                        break
+            fh = None
+            if cpath:
+                os.makedirs(CACHE_DIR, exist_ok=True)
+                fh = open(cpath, "a")
+            out = {}
+            done = 0
+            for p in PRIMES:
+                if p in known:
+                    out[p] = (known[p]["res"], known[p]["W"])
+                    continue
+                if CHUNK and done >= CHUNK:
+                    break
+                SUF = suffix_table(wd, trans, masks, p)
+                rr, Wp = origin_residues(wd, p, trans, masks, groups, SUF)
+                out[p] = (list(map(int, rr)), Wp)
+                done += 1
+                if fh:
+                    fh.write(json.dumps({"word": wd.S, "p": p, "W": Wp,
+                                         "res": out[p][0]}) + "\n")
+                    fh.flush()
+            if fh:
+                fh.close()
+            return name, out
+
         if len(WORDS) > 1:
             import concurrent.futures
-
-            def work(name):
-                wd = WDS[name]
-                trans, masks = prep(wd, None)
-                out = {}
-                for p in PRIMES:
-                    SUF = suffix_table(wd, trans, masks, p)
-                    out[p] = origin_residues(wd, p, trans, masks, SUF)
-                return name, out
 
             with concurrent.futures.ProcessPoolExecutor(max_workers=2) as ex:
                 for name, out in ex.map(work, list(WORDS)):
                     RAW[name] = out
         else:
-            name = list(WORDS)[0]
-            wd = WDS[name]
-            trans, masks = prep(wd, None)
-            out = {}
-            for p in PRIMES:
-                SUF = suffix_table(wd, trans, masks, p)
-                out[p] = origin_residues(wd, p, trans, masks, SUF)
+            name, out = work(list(WORDS)[0])
             RAW[name] = out
-        print("   residue pass %.1f s" % (time.time() - t0))
+        print("   residue pass %.1f s (%d primes per word)"
+              % (time.time() - t0, len(next(iter(RAW.values())))))
+        if CHUNK:
+            print("   chunk mode: stopping before the CRT pass")
+            sys.exit(0)
 
         def crt(reslist, primes, bound):
             x, M = 0, 1
