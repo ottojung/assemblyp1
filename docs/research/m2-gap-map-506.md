@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q32-q33-review-506.md](lean-506-guard-q32-q33-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R5 (documentation and verifier only; no Lean statement changes); all eleven packet items pass after the repairs; the q32 width core is exactly the `hfits` input of the `(S)` branch and the q33 `GateFacts` refactor preserves every old statement (22 wrappers verbatim, `tauNum_fits` alpha-renamed, seven twins strengthened by dropped hypotheses); the strong gate at `u + 34` is genuinely stronger than `gateSmall` there (for `10^6 L (u + 35 + ceilLog2 L) <= n < 10^7 L (u + 37 + ceilLog2 L)` the weak gate holds and the strong one fails), the `(S)` chain, `sBranch_runsW` and `lGuard_runsW` now use only `gateSmall` at `u + 34`, but the common gate/primitivity/`(V)`/`(U')` stages are not assembled into one `Runs` outputting `psiOK`, the guard bundle has no inhabited state (and the fixed `SB = 2^100` is an obstruction), the derived tables remain prepared inputs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q33-506.md](lean-506-guard-q33-506.md) §7. E43
-STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the (S) chain and restates sBranch_runs and lGuard_runs with gateSmall there (GateFacts.of_gateSmall, sBranch_runsW, lGuard_runsW), but the common gate/primitivity/(V)/(U') stages are not assembled into one Runs outputting psiOK, the GuardIn20 layout and the derived tables remain unfinished, so this is not the E43 theorem.>>
+AUDIT: [lean-506-guard-q34-review-506.md](lean-506-guard-q34-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (R1 is a Lean statement strengthening; R2-R4 are evidence, verifier and documentation); all ten packet items pass after the repairs; the large-`L` branch is one genuine `Runs` of `uSetup; uCode; branch (U') lGuard fail` costing at most `800000 (nL + 1)` and outputting exactly `psiOK` for `18 <= L`, `uSetup` loads exactly the three scratch cells without changing memory, `(U')` preserves registers `0`/`1`, and `gate L u n` with `2 <= L` implies `gateSmall L (u + 34) n`; `SBw = Pw^2` makes the q33 fixed-`SB` clash impossible, `SBw_add_lt_width` now covers `k < 32` (the `GuardIn20` scratch range) and the address layout is satisfiable for every `GateFacts` instance; the small-`L` branch, an inhabited `GuardIn20` bundle with width-dependent `SB`, the derived tables and the exact E43 theorem with explicit `C` are still not done, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q34-506.md](lean-506-guard-q34-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard into one Runs whose output bit is exactly psiOK (bigCode_runs, cost at most 800000 (nL + 1)) and gives a width-dependent scratch base SBw with a satisfiable address layout (exists_scratchBelowLayoutW, SBw_ne_acc; SBw_add_lt_width now covers the GuardIn20 range k < 32), but the small-L branch, an inhabited GuardIn20 bundle and the derived tables are not done, so this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -474,6 +474,12 @@ STATUS: <<(P-sound) is open for every branch (§6)>>
 AUDIT: [lemmaw-mu-506-review.md](lemmaw-mu-506-review.md) §0. Verdicts
 AUDIT-STATUS: <<items 1 **PASS with repairs** (Lemmas 2.1-2.4, Theorem 2.5 and the L=4..24 ratios independently recomputed; R-MU-6: the spectral remark is narrowed, R-MU-9); item 2 **PASS with repairs** (Theorem MU and gamma correct; R-MU-1: E20^2304 >= 10^1000, not >= 10; R-MU-2: margin 16.0048, not 16.0057; R-MU-3: gamma < 0.11092; R-MU-8: the numerical limit is not computed); item 3 **PASS with repairs** (Corollary 4.1 correct under (E-obs); R-MU-4: (E-obs) omitted in §0, the `n <=` line is an `N*`-interval statement, `<=` not `<`, explicit L >= 2880; the conclusion is confined to the mu-route, not Lemma W); item 4 **PASS with repairs** (Lemma 5.1 and the exact means correct; R-MU-5: B=L+1 and the order-2 pairs at L=4,5 overstate the uniform conclusion); item 5 **PASS** (O7 stays OPEN, E27 unchanged, Section 6 labelled open, scope lock respected); item 6 **PASS with repairs** (packet verifier reruns OK (10,426 exact checks) and is not vacuous overall, but one check does not test its claim and two guards would skip silently; independent audit verifier 10,676 exact checks, no shared code)>>
 ```
+
+Further delimitation of E27 (2026-12-18, `o7sparse` packet; the label stays OPEN): the
+multi-coordinate far-average criterion `(6.1)`, on which the shared `(P-sound)`
+self-check depends, is not decided for large `L`; the width-`L` window-coordinate
+form is excluded at the two-run pair for `L >= 594` (see the O7 entry and
+[x10-o7-sparse-506.md](x10-o7-sparse-506.md) §0).
 
 ## 3. Open leaves
 
@@ -3706,6 +3712,68 @@ Theorem 7.5 is retired and no merged claim relies on it. The upper half of
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X8-1-R-X8-6 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law9 packet; unaudited).** The note
+[x10-o4-law9-506.md](x10-o4-law9-506.md) (verifier
+[verify_506_x10_o4_law9.py](verify_506_x10_o4_law9.py), 12 of 12 mutations
+caught) works on the same `B = L`, `e = L/4` slice. Proved: the exact
+reformulations of `S_1` (the shifted form, the chi-square identity
+`S_1 - 1 = chi^2(A(. - 1) || A) + A_0 - 2 A_M`, `E_A[rho] = 1 - A_M`, the
+shift identity, and the mgf identity
+`sum_k A_k e^{c(k-N mu)} = e^{-cN mu} phi(c)^N`); and Proposition 9.3, the
+half-step saddle point: if `rho(k) <= exp((k - 1/2 - N mu)/V + eta)` for all
+`k` then `S_1 <= e^{2 eta} exp(1/V + N sum_{r>=3} kappa_r (2/V)^r/r!)`. The
+half-step Gaussian value `e^{1/V}` is exact for the Gaussian and
+`1 + 1/V` for the Poisson. Computed certified interval: even with
+`eta = 0` the saddle-point bound is below `1 + 1225/N` only from
+`N = 110450` (above at 110449, margin `2.4*10^-11`; below at 110450,
+margin `-2.0*10^-9`), which improves the Edgeworth route's `2.1*10^8` by
+three orders of magnitude but is still a route-level bound. The comparison
+is then refuted: `max_k (log rho(k) - Phi(k)) = 0.182191863...` at `N = 3000`
+(exact rational brackets, `k = 3`), `0.0591...` at `N = 10^4` and
+`0.0199...` at `N = 3*10^4` (certified stream), so `N * max` is
+`546.6, 591.4, 599.6` and does not vanish; with that `eta` the conditional
+bound exceeds the target at the three computed points, so a first-order
+saddle point cannot close the gap. The exact value has
+`N(S_1-1) = 1/kappa_2 + 1.21/N + ...`: the `N^{-2}` coefficient is a
+cancellation among Edgeworth terms that a uniform pointwise comparison
+cannot see (the obstruction). Proved: Theorem 9.4, the Riccati
+denominator bound `S_1 <= (p_0/p_1)^2 (E X^2/N^2 + 2 E X^3/N^3 +
+Q E X^4/N^4) + (N p_1/p_2)^2 (2N+1) e^{-N(4c-(psi(4)-1))}` with `c = 1/16`
+and `Q = 3.2711...`, which is `<= 1 + 1225/N` for every `278 <= N <= 57401`
+(computed exact) and fails at `277` and `57402`. The certified `(MI)` table
+is extended to every `N` in `[41,4000]` and the ladder `5000..10^5`, both
+bulk laws, with `N(S_1-1) = 1200.779494...` at `N = 1000` and
+`1200.778294...` at `N = 10^5`. Hence `S_1 <= 1 + b_1^2/N` holds for every
+`3 <= N <= 57401` (proved or certified) and the diagonal bound remains
+**not proved** for `N >= 57402`; `(Info-Upper)` stays a **conjecture**,
+Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-18, O4 law9 audit).** The note
+[x10-o4-law9-506.md](x10-o4-law9-506.md) is independently audited in
+[x10-o4-law9-506-review.md](x10-o4-law9-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law9_audit.py](verify_506_x10_o4_law9_audit.py),
+80626 exact checks, 79.7 s default, 37 MB peak, no shared code with the
+author's): item 1 (Lemma 9.1) **PASS**; item 2 (Lemma 9.2) **PASS**; item 3
+(Proposition 9.3 and the crossover) **PASS with repair R-O4L9-5** (the
+comparison hypothesis is for `1 <= k <= M`, not every `k` with `A_k > 0`);
+item 4 (the obstruction) **PASS with repairs R-O4L9-1, R-O4L9-2**
+(`N(S_1-1) = 1200.778686...` at `N = 3000`, not `1208.23`; the `H_3`
+increment is `-599.6/N`, not `-54.7/N`; the comparison is false at
+`N = 3000`, `k = 3` by an exact rational bracket, and `e^{2 eta}` exceeds
+`24.2217/N` at all three computed points); item 5 (Theorem 9.4) **PASS**
+(the range `[278, 57401]` recomputed exactly at every `N`, both endpoints
+failing, the worst margin `-2.086e-9` at `57401`); item 6 (the certified
+table) **PASS with repairs R-O4L9-3, R-O4L9-4** (the `gT_4` rows used
+`gA_4`'s Cramer rate; after the repair `[41,600]` passes both laws, and the
+audit's own stream certifies 151 points of `[41,4000]` and the ladder
+points `1000, 5000, 10^5`); item 7 (scope) **PASS**; item 8 (the verifier)
+**PASS with repairs R-O4L9-3, R-O4L9-4**, with the substring pins and the
+dead `else` branch recorded, the note's `12 of 12` mutations corrected (14
+defined, 13 caught), and the default run and `--pin 10^5` killed by the
+environment. No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
+**O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L9-1-R-O4L9-5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -5589,6 +5657,10 @@ label.
 
 **The four-coordinate certificate is not uniform in `L`; the Berry-Esseen error diverges (2026-12-18, `o7anti7` packet; unaudited).** The note [x10-o7-anti7-506.md](x10-o7-anti7-506.md) §0 (exact verifier [verify_506_x10_o7_anti7.py](verify_506_x10_o7_anti7.py), 377 exact checks, no shared code, about 90 s at 23 MB) attacks the uniform-in-`L` question left by anti6. Proved for `L >= 5000` with `T_L = Bin(L,1/20)(K_L+1)`: the exact profiles `(12,2L)/m`, `(13,2L-2,1)/m`, `(4,12,2L-4)/m`, `(1,2,13,2L-4)/m`, `(2,12,2L-2)/m`, `(1,14,2L-3)/m` at the four tested windows (`m = 2L+12`); `T_L <= exp(1-L/888)`; `P_d(K_L+1) = T_L G_d` with `G_0 = 1`, `3/4 <= G_1 <= 9/10`, `2/5 <= G_d <= 9/10` (`d = 2,3`); `a_d = P_d(K_L+1)(1 +- 1/42)` and `m_d = P_d(K_L+1)(1 +- 1/2500)`; `T_L/8 <= Var_x(F_{w_i})/eta_L^2 <= (11/10)T_L` and `|s_i-1| <= 2/(5L)`; `|d_i| <= sqrt(n_L T_L)/(2 sqrt2 B_L)`; and the third-moment ratio `rho_1 >= 1/(25 sqrt T_L)`. Hence the explicit Berry-Esseen error of anti5 Theorem 1 (repaired constants) is at least `(1/27)/sqrt(T_L n_L)`, which is `>= 1/8` for every `L >= 80000`: no choice of the smoothing parameter makes the four-coordinate bound uniform, and there is no `L_2` for which it certifies `(6.1)` false on all `L >= L_2` (with error `>= 1/8` the chain's best possible conclusion is `< 1/8`, not `> 1/8`). The bound can be non-vacuous only on a bounded window: exact computation gives `|d_i| <= 1/100` at `L = 30000`, while the exact error lower bound is `0.096` at `L = 50000` and `17.8` at `L = 60000`. The error bound is uniform in the candidate `g` at `w = A^L` (it uses only the truth `S_L`), so no pair family repairs the Gaussian comparison. In the sparse regime `n_L T_L -> 0` (exact `n_L T_L = 0.157` at `L = 50000`) the comparison law is compound Poisson/max-type; the exact intensity ratios are `|p_g(j)/p_S(j)-1| <= 1/100` at `L = 60000`, so `(6.1)` is expected to be false for all large `L` - **conjectured**, not proved. The O7 slice line should therefore be read with this obstruction: an `A`-based `B`-scaled separation lemma cannot be uniform at `B ~ L` for large `L`. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 **Independent audit (2026-12-18, `o7anti7audit` packet).** [x10-o7-anti7-506-review.md](x10-o7-anti7-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti7_audit.py](verify_506_x10_o7_anti7_audit.py), 560 exact checks, no shared code, about 200 s at 105 MB): AUDIT-STATUS: <<overall all eight items **PASS with repairs** (R-O7A7-1--R-O7A7-14; O7 remains OPEN)>>. Independently reproduced: the window profiles at `L = 2..12` for both truths, `T_L G_d` with the `(SD)` identity, the `G_d` brackets, `T/8 <= Var <= 11T/10`, `|s_i-1| <= 2/(5L)`, `rho_1 >= 1/(25 sqrt T_L)`, the Berry-Esseen error lower bound `>= (1/27)/sqrt(T_L n_L) >= 1/8` for every `L >= 80000` (exact `E_lb = 727` at `80000`), and the Section 4 table after the repairs. The note's line `|t_0-2t_1+t_2| <= T/100` is false (exact closed form, `<= T/25` for `L >= 5000`), so Lemmas 3.5 and 3.6 are repaired with their conclusions unchanged; three table entries, the `x_L` column label, the non-vacuous window (roughly `[2.5e4, 5.1e4]`, not `[2.8e4, 4.6e4]`) and Theorem 3's scope are repaired; the packet verifier prints 377 checks (the note said 372) in about 110 s. No merged claim relied on the chain being uniform in `L`: the only such places are the anti6 Section 8(i) recommendation and its repetition in the anti6 review, both hypothetical and superseded. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Sparse regime: the far mass saturates and the width-`L` spectrum is exponentially weak; the max-type comparison stays open (2026-12-18, `o7sparse` packet; unaudited).** The note [x10-o7-sparse-506.md](x10-o7-sparse-506.md) §0 (exact verifier [verify_506_x10_o7_sparse.py](verify_506_x10_o7_sparse.py), 319 exact checks, no shared code, about 3 s) attacks the sparse-regime comparison recommended by anti7 §5 and the width-`L` spectrum statistic. Proved there: the near event is a lower binomial tail, `Pr_x[k <= K_L] <= exp(-L D(K_L/L || 1/20))`, so the far-event mass tends to `1` (exact `0.938884...` at `L = 1000`) and the sparse parameter is the entrance pmf `n T_L` (certified `<= 1` at `L = 67603`, `<= 1/5` at `70000`), not `n` times the far mass; the weighted atom sum `sum_j 59^{-j} N_j` has mean `<= 1.023 n_L T_L`; the quantile form of `(6.1)`; and `TV < 3/4` would refute `(6.1)`, while the concentration route to it is not excluded and the Hellinger route is closed (saddle Corollary S4). The remaining weighted-truncation route needs the pointwise intensity bound (W) `|p_g(j)/p_S(j)-1| <= c/L` uniformly in `j`; the exact maxima of `L|p_g(j)/p_S(j)-1|` are `8.596, 8.752, 8.814, 8.832, 8.845` at `L = 10, 25, 60, 100, 200` (**evidence only**; no proof; corrected by the audit R-O7SP-7). Hence `(6.1)` at the pair for large `L` stays **OPEN** (anti7's conjecture is neither proved nor refuted) and no merged statement is narrowed. For the width-`L` spectrum: at `A^L` the noisy coordinate has exact masses `(19/20)^L 2(L+342)/(57m)` and `(19/20)^L(114L+42124)/(3249m)` with gap `(56/57)^2(19/20)^L/m`, and standardised signal `< 1` for every `L >= 594` at `n <= 5121 L^5` (deconvolved: `L >= 162`, in particular `484`, after the audit; the earlier crude threshold was `484` on a false variance step, R-O7SP-5), so no width-`L` window coordinate can give an O7 certificate; the aggregated top-lag and top-triple cells do separate the pair (Theorem TopLag, Theorem TriLag) but remain obstructed in general at order 2 and order 3. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-18, `o7sparseaudit` packet).** [x10-o7-sparse-506-review.md](x10-o7-sparse-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_sparse_audit.py](verify_506_x10_o7_sparse_audit.py), 1034 exact checks, no shared code, about 283 s at 63 MB): AUDIT-STATUS: <<overall **PASS with repairs** R-O7SP-1--R-O7SP-10 (O7 remains OPEN, E27 keeps its label); the lower-tail theorem, the quantile form, the TV criterion and the width-`L` noisy certificate are correct; the repairs concern the proof of the binomial domination, the exact far-mass truth, the `L >= 5000` scope of the atom-sum bound, the direction of the zero-mass inequality, the second-moment base (and the 484 deconvolution certificate), the (W) evidence maxima, and two scope/convention details of the quantile lemma>>. Independently reproduced: the read law by full four-letter enumeration; the profiles and their second difference; the mean identity; Lemma 2.1's domination by exact CDFs; the exact far masses `0.938884...` (`S`) and `0.938882...` (`g`) at `L = 1000`; the `T_L` point-mass Chernoff and the `n_L T_L` thresholds (exact boundary plus monotonicity; `n_L T_L = 0.157293...` at `50000`); the `103/100` atom-sum constant for `L >= 5000` (it fails at `L = 10, 25`); the quantile criterion on toy laws; the width-`L` masses, gap, top-lag cell and brute-force second moment; the noisy threshold `594`. The note's `Pr[A = 0] <= (1-t_x)^n` is false (the containment gives `>=`): the concentration route is not excluded; `Var_S >= V''^L - 1` is false from `L = 8` (the correct `c_L V''^L - 1` keeps the `484` deconvolution certificate via the exact `Delta^2`); the (W) maxima were off by one; the atom-sum bound needs `L >= 5000`; the `15.2` display needs the `2L/(57m)` bound. The packet verifier reruns `OK (319 exact checks)` and six further mutations are killed, but it does not pin the far-mass digits and does not check the (W) evidence. `(6.1)` for `L > 600` stays **OPEN**; O7 and E27 are unchanged.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
