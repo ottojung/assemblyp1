@@ -4453,6 +4453,21 @@ R-O5R7-2 (the merged res6 Corollary 2.2 display: the needed step is
 `Q <= 1 - p_loc`, not `S1 <= 1 - p_loc`; conclusion unchanged). No leaf is
 upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-18, O5 res8 packet; unaudited).**
+[x10-o5-res8-506.md](x10-o5-res8-506.md) (exact verifier
+`verify_506_x10_o5_res8.py`) takes up `RES'''` after the res7 audit. Proved:
+the exact characterisation `RES''' = {S in RES' : P > 1/3, Psi <= sqrt(ln 2/(2L))}`
+(hence `Psi_0 <= sqrt(ln 2/(2L))` and `P_0 <= 0.3593` on `RES'''`, and an
+upper bound on `T_exact` cannot empty the second branch: the remaining
+statement is exactly `Psi > sqrt(ln 2/(2L))`); and the far-singleton
+reduction (a singleton letter at distance `>= 16` from `p` gives
+`T_exact = 0`, `Psi = Psi_0`, so `RES'''` there is exactly
+`{P > 1/3, Psi_0 <= sqrt(ln 2/(2L))}`). Computed exact: `S1 <= 1 - p_loc` is
+**refuted** on `X6080`, `XGEN` and `V_02_151` (with `X8050` a control below
+it), so the res6 display cannot be restored and R-O5R7-2 is necessary; and a
+fourteen-word exact search finds no `RES'''` member and no `P_0`-poor word
+with `P > 1/3`. O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
