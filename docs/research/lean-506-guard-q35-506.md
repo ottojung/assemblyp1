@@ -2,9 +2,12 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM28.lean`; the `(S)` branch now has a proved
-memory and register footprint**.  Not yet independently reviewed.  Session
-50, 2026-12-18, branch `research/506-s50-leanq35-20261218`, based on
-`origin/optimal-noisy` (tip `9955bdd8`).  Exactly `epsilon = 1/20`; no other
+memory and register footprint**.  Independently reviewed in
+[lean-506-guard-q35-review-506.md](lean-506-guard-q35-review-506.md)
+(PASS with repairs R1-R6).  Session 50, 2026-12-18, branch
+`research/506-s50-leanq35-20261218`, based on `origin/optimal-noisy` (tip
+`9955bdd8` at the time of writing; `origin/optimal-noisy` has since advanced
+to `9e35e05b`, merged into the branch in `e368b456`).  Exactly `epsilon = 1/20`; no other
 noise rate is considered.  No milestone completion, `(GUARD)`, Theorem
 SG/SP, whole-guard runtime theorem or general lower bound is claimed, and
 **E43 remains OPEN** (Section 7).
@@ -38,7 +41,7 @@ than matching by substring, and rejects a statement-level mutation suite).
 
 | Packet item | State in this note |
 |---|---|
-| (1) Assemble the small-`L` branch (`L <= 17`) so that it is one `Runs` whose output is exactly `psiOK` | **PARTIAL: the footprint prerequisite is DONE.** `Noisy5BLGuardRAM28.sBranch_mem_frame` proves that the `(S)` branch stores only to the scratch cells `1` and `5`, so it preserves `SB + 16`, cell `0` and every cell `>= 6` (`sBranch_memVal_SB16`, `sBranch_memVal_zero`, `sBranch_memVal_of_six`); `Runs.get_frame` gives the register footprint (`sBranch_get_one`: register `1` is preserved, `sBranch_dests_zero`: register `0` is written); `sBranch_CntMem`, `sBranch_AccMem`, `sBranch_GMem`, `sBranch_ReadsFlat`, `sBranch_GenomeFlat` transfer the prepared memory predicates across it.  The small branch itself is **not** assembled: no `Runs` with output `psiOK` and `L <= 17` exists. |
+| (1) Assemble the small-`L` branch (`L <= 17`) so that it is one `Runs` whose output is exactly `psiOK` | **PARTIAL: the footprint prerequisite is DONE.** `Noisy5BLGuardRAM28.sBranch_mem_frame` proves that the `(S)` branch stores only to the scratch cells `1` and `5`, so it preserves `SB + 16`, cell `0` and every cell `>= 6` (`sBranch_memVal_SB16`, `sBranch_memVal_zero`, `sBranch_memVal_of_six`); `Runs.get_frame` gives the register footprint (`sBranch_get_one`: register `1` is preserved, `sBranch_dests_zero`: register `0` is written); `sBranch_CntMem`, `sBranch_AccMem`, `sBranch_GMem`, `sBranch_ReadsFlat`, `sBranch_GenomeFlat` transfer the prepared memory predicates across it.  The small branch itself is **not** assembled: no `Runs` whose output is `psiOK` on `L <= 17` is proved here. |
 | (2) Re-parameterise `GuardIn20` to a width-dependent `SB` and inhabit it | **NOT DONE** (q34 proved the arithmetic core `SBw`, `SBw_ne_acc`, `exists_scratchBelowLayoutW`; the bundle is unchanged and no state is constructed). |
 | (3) Build the derived tables inside the guard in `O(nL)` | **NOT DONE.** They remain prepared inputs. |
 | (4) The exact E43 theorem with an explicit `C` | **NOT DONE.** E43 remains OPEN (Section 7). |
@@ -95,9 +98,10 @@ registers) and forgets everything after it.  `writesOnly A c` is
 ### 1.3 Soundness
 
 `scanBlock_frame` proves, by induction over the instruction list, that if
-`scanBlock A kn is = some kn'`, the registers match `kn` in the state `s`
-and every `imm` literal in `is` fits the word, then `kn'` matches the
-executed block and every cell outside `A` is unchanged.  The register
+`scanBlock A kn is = some kn'`, the registers match `kn` on the values in `A`
+(`kn r = some v → v ∈ A → regVal s r = v`) and `hA : ∀ v ∈ A, v < 2 ^ w`,
+then `kn'` matches the executed block and every cell outside `A` is
+unchanged.  The register
 invariant is restricted to the values that matter,
 `kn r = some v → v ∈ A → regVal s r = v`, with `hA : ∀ v ∈ A, v < 2 ^ w`:
 this is what keeps huge immediates (the scratch address `SB = 2 ^ 100`
@@ -122,9 +126,11 @@ cell), and every `a >= 6` (`sBranch_memVal_of_six`).
 `instrDests`/`codeDests` collect the written registers, and
 `Runs.get_frame` shows that a register not in `codeDests c` is untouched by
 a run of `c`.  For the `(S)` branch, register `1` (the read length) is
-preserved (`sBranch_get_one`) while register `0` (the read count) is
-written (`sBranch_dests_zero`), and `sBranch_preserved_regs` proves that
-register `1` is the *only* preserved register.
+preserved (`sBranch_get_one`) while register `0` (the read count) is in the
+destination set (`sBranch_dests_zero`), and `sBranch_preserved_regs` proves
+that `1` is the *only* register outside `codeDests sBranchCode`: every other
+register has a write somewhere in the tree, so the uniform destination
+analysis certifies no other register as preserved on every run.
 
 ### 1.6 Memory transfers
 
@@ -138,7 +144,8 @@ obvious lower bound (`6 <= base`) and word bound on the addresses.
 
 ## 2. Runtime
 
-No program is added and no cost changes: the module proves no `Runs` and
+No program is added and no cost changes: the module constructs no new
+`Runs` derivation (the two `Runs` theorems frame an existing one) and
 introduces no `Code`.  The `decide` proofs evaluate finite scans (hundreds
 of instructions) at elaboration time; they are verification cost, not a
 runtime claim.
@@ -157,6 +164,9 @@ checks, with exact integer arithmetic:
 * that the scan's store rule only accepts a known address in `A`, that the
   branch rule checks both arms, and that the loop rule scans the body from
   the empty environment;
+* the exact definitions of the footprint's subject, `bumpU` and
+  `sBranchCode`, in `RAM22`, so that a redefined (vacuous) branch is
+  rejected;
 * that `sBranchCode_writesOnly` names the set `{1, 5}` and the `(S)`
   branch, and that the transfer lemmas all conclude with the same predicate
   they assume;
@@ -185,9 +195,10 @@ order from the q34 note can now be made concrete:
    `0`, `1` and `SB + 0`, and register `1` is preserved throughout
    (`sBranch_get_one`).
 
-The `(S)`-last order is forced: `sBranch_preserved_regs` shows that
-register `1` is the only register the `(S)` branch preserves, so four
-earlier decision bits cannot be stashed in registers.
+The `(S)`-last order is the one the uniform destination analysis supports:
+`sBranch_preserved_regs` shows that `1` is the only register outside
+`codeDests sBranchCode`, so a stash of four earlier decision bits would need
+a per-path case analysis that this analysis does not provide.
 
 The primitivity failure array `[gBase + L, gBase + 2L)` is written after
 the `(S)` chain in this order, so it can no longer disturb it; what remains
@@ -255,7 +266,9 @@ STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sB
   endpoints report only subsets of
   `[propext, Classical.choice, Quot.sound]`), plus a structural,
   statement-level and mutation check of the parsed declarations in the
-  verifier.  No independent review yet.
+  verifier.  Independently reviewed in
+  [lean-506-guard-q35-review-506.md](lean-506-guard-q35-review-506.md)
+  (PASS with repairs R1-R6).
 - **Assumptions.** Exactly `epsilon = 1/20`; `n >= 1`, `2 <= L`;
   `hA : ∀ v ∈ A, v < 2 ^ w` for the footprint set (`A = {1, 5}` at
   `w = width n L`), and the stated address bounds for the transfers.
@@ -280,6 +293,7 @@ STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sB
   cell `5`), then re-parameterise the guard bundle to `SBw n L` and
   construct an inhabited state.
 - **Branch and commit.** `research/506-s50-leanq35-20261218`, based on
-  `origin/optimal-noisy` (`9955bdd8`).  Lean commits: `4a60ccad` (the
-  footprint metatheorem and its `(S)` instantiation) and `06064837`
+  `origin/optimal-noisy` (`9955bdd8` at the time of writing; the branch
+  merged the later `9e35e05b` in `e368b456`).  Lean commits: `4a60ccad`
+  (the footprint metatheorem and its `(S)` instantiation) and `06064837`
   (register destinations and the memory transfers).

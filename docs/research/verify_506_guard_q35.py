@@ -10,6 +10,8 @@ The script does not restate the Lean declarations by substring search.  It
   * the exact definitions of ``scanBlock``, ``codeScan``, ``writesOnly`` and
     ``CodeWritesOnly`` (so the store rule, the two-arm branch rule and the
     from-empty loop rule are compared as a whole);
+  * the exact definitions of the footprint's subject ``bumpU`` and
+    ``sBranchCode`` in ``RAM22`` (so a redefined, vacuous branch is rejected);
   * the exact declarations (binders and type) of ``scanBlock_frame``,
     ``Runs.mem_frame``, ``sBranchCode_writesOnly``, ``sBranch_mem_frame``,
     ``sBranch_memVal_SB16``, ``sBranch_memVal_zero``,
@@ -40,6 +42,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 RAM28 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM28.lean"
+RAM22 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM22.lean"
 MAIN = ROOT / "AssemblyP1.lean"
 
 CHECKS = 0
@@ -169,6 +172,17 @@ EXPECTED_DEFS = {
     "CodeWritesOnly": "writesOnly A c = true",
 }
 
+# The subject of the footprint lives in RAM22: pin it so that a redefinition of
+# the `(S)` branch (e.g. to `.skip`, which would make every footprint statement
+# vacuous) is rejected rather than silently passing every RAM28 check.
+EXPECTED_DEFS22 = {
+    "bumpU":
+        "[.imm rSetA 1, .load rSetV rSetA, .imm rSetB 34, "
+        ".bin .add rSetV rSetV rSetB, .store rSetA rSetV, .mov 2 rSetV, "
+        ".imm rSetB (SB + 0), .load 17 rSetB]",
+    "sBranchCode": "(block bumpU).seq sConjCode",
+}
+
 EXPECTED_DECLS = {
     "scanBlock_frame":
         "{w : ℕ} (A : Finset ℕ) (hA : ∀ v ∈ A, v < 2 ^ w) : "
@@ -271,6 +285,9 @@ def check_definitions():
     src = read(RAM28)
     for name, expected in EXPECTED_DEFS.items():
         check(definition(src, name) == expected, f"definition {name} differs")
+    src22 = read(RAM22)
+    for name, expected in EXPECTED_DEFS22.items():
+        check(definition(src22, name) == expected, f"definition RAM22 {name} differs")
 
 
 def check_store_rule():
@@ -414,6 +431,17 @@ def mutation_tests():
         mut = sig.replace("(hm : " + head + " s ", "(hm : " + head + " t ")
         must_fail(name + " assumption", lambda m=mut, nm=name: check(
             m == EXPECTED_DECLS[nm], "sig"))
+
+    # the subject of the footprint, parsed from RAM22
+    src22 = read(RAM22)
+    must_fail("sBranchCode emptied", lambda: check(
+        definition(src22, "sBranchCode").replace(
+            "(block bumpU).seq sConjCode", ".skip") ==
+        EXPECTED_DEFS22["sBranchCode"], "def"))
+    must_fail("bumpU store moved", lambda: check(
+        definition(src22, "bumpU").replace(
+            ".store rSetA rSetV", ".store rSetB rSetV") ==
+        EXPECTED_DEFS22["bumpU"], "def"))
 
     # registrations: mutate the list actually parsed from AssemblyP1.lean
     regs = registration_lines()
