@@ -325,9 +325,12 @@ def block_B():
         phi_hi = (F(P0, DEN) + F(P1, DEN) * t_hi + F(P2, DEN) * t_hi * t_hi) ** N
         check(lhs_lo <= phi_hi, "mgf identity (bracket) N=%d" % N)
         # the certified stream against the exact diagonal
-        S_lo, S_hi, tau = kernel_diagonals(N)
+        diag = kernel_diagonals(N)
         exact = sum(F(A[k - 1] ** 2, A[k]) for k in range(1, M + 1)) / D
-        check(S_lo[1] <= exact <= S_hi[1], "stream contains the exact S_1 N=%d" % N)
+        (an, ad), (bn, bd), _ = diag[1]
+        check(exact.numerator * ad >= an * exact.denominator
+              and exact.numerator * bd <= bn * exact.denominator,
+              "stream contains the exact S_1 N=%d" % N)
 
 
 # ---------------------------------------------------------------------------
@@ -388,29 +391,28 @@ def kernel_diagonals(N, law=(P0, P1, P2), prec=PREC):
     D = Decimal(DEN) ** N
     eps = 12 * M * d
     one = Decimal(1)
-    S_lo = [F(1)] * (JMAX + 1)
-    S_hi = [F(1)] * (JMAX + 1)
-    R = [F(0)] * (JMAX + 1)
-    tau = [F(1)] * (JMAX + 1)
+    out = []
     full = DEN ** N
     for j in range(JMAX + 1):
-        if j <= M:
-            R[j] = F(top[j], top[0])
-            tau[j] = min(F(1), F(sum(top[:j]), full))
-    for j in range(1, JMAX + 1):
         if j > M:
-            S_lo[j] = S_hi[j] = F(0)
+            out.append(((0, 1), (0, 1), (1, 1)))
             continue
-        partial_lo = acc[j] * (one - eps) / (D * (one + eps))
-        partial_hi = acc[j] * (one + eps) / (D * (one - eps))
+        # tau_j = sum of the last j atoms, as a raw pair over the full mass
+        tn, td = sum(top[:j]), full
+        if tn > td:
+            tn, td = 1, 1        # tail of the middle, as a raw pair
         if K + 1 > N // 1200:
             ilow = max(F(0), cramer_rate_lower(F(K - j + 1, N)))
-            tail = R[j] * min(F(1), F(M + 1) * exp_neg_upper(N * ilow))
+            w = min(F(1), F(M + 1) * exp_neg_upper(N * ilow))
+            tnum, tden = top[j] * w.numerator, top[0] * w.denominator
         else:
-            tail = R[j]
-        S_lo[j] = frac(partial_lo)
-        S_hi[j] = frac(partial_hi) + tail
-    return S_lo, S_hi, tau
+            tnum, tden = top[j], top[0]
+        partial_lo = acc[j] * (one - eps) / (D * (one + eps))
+        partial_hi = acc[j] * (one + eps) / (D * (one - eps))
+        an, ad = partial_lo.as_integer_ratio()
+        bn, bd = partial_hi.as_integer_ratio()
+        out.append(((an, ad), (bn * tden + tnum * bd, bd * tden), (tn, td)))
+    return out
 
 
 _PSI8 = {}
@@ -439,24 +441,39 @@ def exp_neg_upper(a):
 
 
 def certify(N, law, sup, store=None):
-    S_lo, S_hi, tau = kernel_diagonals(N, law)
-    S = S_hi
+    diag = kernel_diagonals(N, law)
     for j in range(1, JMAX + 1):
-        check(S[j] - 1 <= F(B[j] * B[j], N), "diagonal upper N=%d j=%d" % (N, j))
-        check(tau[j] + tau[j] <= F(B[j] * B[j], N), "diagonal lower N=%d j=%d" % (N, j))
-        check(S_lo[j] >= 0, "kernel positive N=%d j=%d" % (N, j))
-        sup[j] = max(sup[j], N * (S[j] - 1))
+        (an, ad), (bn, bd), (tn, td) = diag[j]
+        check((bn - bd) * N <= B[j] * B[j] * bd,
+              "diagonal upper N=%d j=%d" % (N, j))
+        check(2 * tn * N <= B[j] * B[j] * td,
+              "diagonal lower N=%d j=%d" % (N, j))
+        check(an >= 0 and bn >= 0, "kernel positive N=%d j=%d" % (N, j))
+        # sup = max N (S_1 - 1), kept as a raw pair
+        vn, vd = N * (bn - bd), bd
+        if vn * sup[j][1] > sup[j][0] * vd:
+            sup[j] = (vn, vd)
+    var = []
     for j in range(1, JMAX + 1):
-        varj = S[j] - (1 - tau[j]) ** 2
-        check(varj >= 0, "variance nonnegative N=%d j=%d" % (N, j))
+        (an, ad), (bn, bd), (tn, td) = diag[j]
+        vn = bn * td * td - bd * (td - tn) ** 2
+        vd = bd * td * td
+        check(vn >= 0, "variance nonnegative N=%d j=%d" % (N, j))
+        var.append((vn, vd))
+    for j in range(1, JMAX + 1):
+        a, b = var[j - 1]
+        (_, _, (tn, td)) = diag[j]
         for jp in range(j, JMAX + 1):
-            varjp = S[jp] - (1 - tau[jp]) ** 2
-            check(varj * varjp * N * N <= F(B[j] * B[jp]) ** 2,
+            c, d = var[jp - 1]
+            (_, _, (tpn, tpd)) = diag[jp]
+            R2 = B[j] * B[jp]
+            check(a * c * N * N <= R2 * R2 * b * d,
                   "pair upper N=%d (%d,%d)" % (N, j, jp))
-            check(tau[j] + tau[jp] <= F(B[j] * B[jp], N),
+            check((tn * tpd + tpn * td) * N <= R2 * td * tpd,
                   "pair lower N=%d (%d,%d)" % (N, j, jp))
     if store is not None:
-        store[N] = (S_lo[1], S_hi[1], tau[1])
+        (an, ad), (bn, bd), (tn, td) = diag[1]
+        store[N] = (an, ad, bn, bd)
 
 
 def exact_all_pairs():
@@ -491,7 +508,7 @@ def block_C():
         check(F(B[j] - 1) ** 2 < gA[j], "b_%d is the ceiling" % j)
     check(B == [1, 35, 1145, 56595, 4243763, 491171278, 80608723056,
                 1960195539707, 334804958323590, 8068046294131618], "displayed b_j")
-    supA = [F(0)] * (JMAX + 1)
+    supA = [(0, 1)] * (JMAX + 1)
     pinned = {EXT_MAX, 1000} | set(LADDER)
     for N in range(41, EXT_MAX + 1):
         certify(N, (P0, P1, P2), supA, store=S1_AT if N in pinned else None)
@@ -500,7 +517,8 @@ def block_C():
         certify(N, (P0, P1, P2), supA, store=S1_AT if N in pinned else None)
         certify(N, G_T, supA)
     for j in range(1, JMAX + 1):
-        check(supA[j] <= F(B[j]) ** 2, "swept supremum <= b_%d^2" % j)
+        check(F(supA[j][0], supA[j][1]) <= F(B[j]) ** 2,
+              "swept supremum <= b_%d^2" % j)
     # exact pins at fixed N: a shortened range or ladder loses one of them
     windows = [(1000, F(1200779, 1000), F(1200780, 1000)),
                (EXT_MAX, F(1200784, 1000), F(1200785, 1000)) if EXT_MAX <= 1000
@@ -508,14 +526,14 @@ def block_C():
                (LADDER[-1], F(1200778, 1000), F(1200780, 1000))]
     for N, lo, hi in windows:
         check(N in S1_AT, "N=%d certified" % N)
-        s_lo, s_hi, tau = S1_AT[N]
-        check(lo < N * (s_lo - 1) and N * (s_hi - 1) < hi,
+        an, ad, bn, bd = S1_AT[N]
+        check(lo < N * (F(an, ad) - 1) and N * (F(bn, bd) - 1) < hi,
               "certified N(S_1-1) at N=%d in the displayed window" % N)
     print("certified sweep [41,%d] and ladder %s, both laws (%.1f s); "
           "N(S_1-1): 1000 -> %.6f, %d -> %.6f"
           % (EXT_MAX, list(LADDER), time.time() - t0,
-             float(1000 * (S1_AT[1000][0] - 1)), EXT_MAX,
-             float(EXT_MAX * (S1_AT[EXT_MAX][0] - 1))))
+             float(1000 * (F(S1_AT[1000][0], S1_AT[1000][1]) - 1)), EXT_MAX,
+             float(EXT_MAX * (F(S1_AT[EXT_MAX][0], S1_AT[EXT_MAX][1]) - 1))))
 
 
 # ---------------------------------------------------------------------------
@@ -668,6 +686,8 @@ NOTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "x10-o4-law9-506
 
 PINS = [
     "110450",
+    "57401",
+    "278 <= N",
     "0.182191863",
     "k_T = 46.21",
     "1200.779494",
@@ -684,6 +704,72 @@ def block_F():
     text = open(NOTE, encoding="utf-8").read()
     for pin in PINS:
         check(pin in text, "note pin %r" % pin)
+
+
+# ---------------------------------------------------------------------------
+# [G] the Riccati denominator bound: a proved finite range
+# ---------------------------------------------------------------------------
+C_SPLIT = F(1, 16)
+
+
+def raw_moments(N, law=(P0, P1, P2)):
+    """Exact (E X^2, E X^3, E X^4) for X = sum of N iid copies of `law`."""
+    p0, p1, p2 = (F(x, DEN) for x in law)
+    m1 = p1 + 2 * p2
+    m2 = p1 + 4 * p2
+    m3 = p1 + 8 * p2
+    m4 = p1 + 16 * p2
+    k2 = m2 - m1 ** 2
+    k3 = m3 - 3 * m2 * m1 + 2 * m1 ** 3
+    k4 = m4 - 4 * m3 * m1 - 3 * m2 ** 2 + 12 * m2 * m1 ** 2 - 6 * m1 ** 4
+    K1, K2, K3, K4 = N * m1, N * k2, N * k3, N * k4
+    return (K2 + K1 ** 2, K3 + 3 * K2 * K1 + K1 ** 3,
+            K4 + 4 * K3 * K1 + 3 * K2 ** 2 + 6 * K2 * K1 ** 2 + K1 ** 4)
+
+
+def moment_bound(N, law=(P0, P1, P2)):
+    """Rigorous upper bound of S_1(N), for c = 1/16 and N >= 2.
+
+    For 1 <= k <= N+1 the Riccati recurrence (Lemma Q1) gives
+    rho(k) <= k p0/(p1 (N-k+1)) (the denominator is positive and the
+    other terms nonnegative).  With K0 = floor(c N):
+      sum_{k<=K0} A_k (k/(N-k+1))^2 <= (1/N^2) sum_{k<=K0} A_k k^2
+        (1-k/N)^{-2} <= (1/N^2) [E X^2 + 2 E X^3/N + Q E X^4/N^2],
+      Q = (3-2c)/(1-c)^2, since (1-x)^{-2} <= 1 + 2x + Q x^2 on [0,c];
+    and, rho being nondecreasing with rho(M) = N p1/p2,
+      sum_{k>K0} A_k rho(k)^2 <= (N p1/p2)^2 P(X > K0)
+        <= (N p1/p2)^2 (M+1) exp(-N (4c - (psi(4)-1)))
+    by Theorem 7.4 and the tilt s = 4.
+    """
+    p0, p1, p2 = (F(x, DEN) for x in law)
+    EX2, EX3, EX4 = raw_moments(N, law)
+    Q = (3 - 2 * C_SPLIT) / (1 - C_SPLIT) ** 2
+    main = (p0 / p1) ** 2 * (EX2 / N ** 2 + 2 * EX3 / N ** 3 + Q * EX4 / N ** 4)
+    e4 = exp_upper(F(4))
+    psi4 = (F(law[0]) + F(law[1]) * e4 + F(law[2]) * e4 * e4) / DEN
+    IL = 4 * C_SPLIT - (psi4 - 1)
+    return main + (N * p1 / p2) ** 2 * (2 * N + 1) * exp_neg_upper(N * IL)
+
+
+MOM_LO, MOM_HI = 278, 57401
+
+
+def block_G():
+    # the moment formulas against the exact coefficients at N = 3
+    A = exact_coefficients(3)
+    D = DEN ** 3
+    direct = tuple(sum(F(A[k] * k ** s, D) for k in range(len(A))) for s in (2, 3, 4))
+    check(direct == raw_moments(3), "raw moments at N=3")
+    lo, hi = MOM_LO, MOM_HI
+    rng = range(lo, lo + 200) if QUICK else range(lo, hi + 1)
+    for N in rng:
+        check(moment_bound(N) <= 1 + F(1225, N),
+              "moment bound at N=%d" % N)
+    if not QUICK:
+        check(moment_bound(hi) <= 1 + F(1225, hi), "moment bound at N=hi")
+    check(moment_bound(lo - 1) > 1 + F(1225, lo - 1), "moment bound fails at N=lo-1")
+    check(moment_bound(hi + 1) > 1 + F(1225, hi + 1), "moment bound fails at N=hi+1")
+    print("moment bound: (D1) proved for %d <= N <= %d" % (lo, hi))
 
 
 # ---------------------------------------------------------------------------
@@ -704,6 +790,8 @@ MUTATIONS = [
     ("check(S1 == alt,", "check(S1 == alt + 1,"),
     ("ck = (Decimal(a) * cm1 + Decimal(b) * cm2) / (Decimal(k) * p0)",
      "ck = (Decimal(a) * cm1 + Decimal(b) * cm2) / (Decimal(k) * p0 + 1)"),
+    ("MOM_LO, MOM_HI = 278, 57401", "MOM_LO, MOM_HI = 278, 5740"),
+    ("Q = (3 - 2 * C_SPLIT) / (1 - C_SPLIT) ** 2", "Q = (3 - 2 * C_SPLIT) / (1 - C_SPLIT)"),
 ]
 
 
@@ -743,7 +831,7 @@ def main():
     if "--far" in sys.argv:
         N = int(sys.argv[sys.argv.index("--far") + 1])
         t0 = time.time()
-        sup = [F(0)] * (JMAX + 1)
+        sup = [(0, 1)] * (JMAX + 1)
         for law in ((P0, P1, P2), G_T):
             certify(N, law, sup)
         print("far N=%d: (MI) certified for every pair, both laws (%.1f s)"
@@ -756,6 +844,7 @@ def main():
     block_C()
     block_D()
     block_E()
+    block_G()
     block_F()
     print("OK: %d exact checks passed in %.1f s" % (CHECKS[0], time.time() - t0))
 
