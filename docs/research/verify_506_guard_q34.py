@@ -179,7 +179,7 @@ EXPECTED_SBW_DECLS = {
     "nL_lt_SBw": "(n L : ℕ) : n * L + 4 < SBw n L",
     "SBw_ne_acc": "(n L : ℕ) : SBw n L + 3 ≠ n * L + 4",
     "fixed_SB_clash_at": ": AssemblyP1.Noisy5BLGuardRAM19.SB + 3 = 1 * (2 ^ 100 - 1) + 4",
-    "SBw_add_lt_width": "(n L k : ℕ) (hk : k < 16) : SBw n L + k < 2 ^ width n L",
+    "SBw_add_lt_width": "(n L k : ℕ) (hk : k < 32) : SBw n L + k < 2 ^ width n L",
     "exists_scratchBelowLayoutW": "{n L u : ℕ} (hF : GateFacts n L u) : "
         "∃ bndBase rb gb cb qbase gBase : ℕ, "
         "ScratchBelowLayoutW n L u bndBase rb gb cb qbase gBase",
@@ -222,15 +222,21 @@ def check_bigcode_content():
     check("Runs bigCode" in sig, "bigCode_runs does not run bigCode")
 
 
+def registration_lines() -> list[str]:
+    lines = [l.strip() for l in MAIN.read_text(encoding="utf-8").splitlines()]
+    return [l for l in lines
+            if l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM26.")
+            or l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM27.")]
+
+
 def check_registrations():
     lines = [l.strip() for l in MAIN.read_text(encoding="utf-8").splitlines()]
-    found = [l for l in lines
-             if l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM26.")
-             or l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM27.")]
+    found = registration_lines()
     check(found == EXPECTED_REGISTRATIONS,
           "registration list differs: %r" % (found,))
-    check("import AssemblyP1.Noisy5BLGuardRAM26" in lines,
-          "RAM26 is not imported by AssemblyP1.lean")
+    for module in ("RAM26", "RAM27"):
+        check("import AssemblyP1.Noisy5BLGuard%s" % module in lines,
+              "%s is not imported by AssemblyP1.lean" % module)
 
 
 def check_forbidden():
@@ -290,9 +296,15 @@ def mutation_tests():
     # program-level
     must_fail("uSetup cell", lambda: check(
         definition(src, "uSetup").replace("SB + 7", "SB + 8") == EXPECTED_USETUP, "prog"))
+    must_fail("uSetup drops a pair", lambda: check(
+        definition(src, "uSetup").replace(", (rSqBase, SB + 4)", "") == EXPECTED_USETUP,
+        "prog"))
     must_fail("bigCode branch register", lambda: check(
         definition(src, "bigCode").replace(".branch rOK", ".branch rL") == EXPECTED_BIGCODE,
         "prog"))
+    must_fail("bigCode branch order", lambda: check(
+        definition(src, "bigCode").replace("lGuardCode failCode", "failCode lGuardCode") ==
+        EXPECTED_BIGCODE, "prog"))
     must_fail("bigCode drops fail", lambda: check(
         definition(src, "bigCode").replace(" failCode", "") == EXPECTED_BIGCODE, "prog"))
 
@@ -345,14 +357,23 @@ def mutation_tests():
     must_fail("layout W hSB", lambda: check(
         fields == [(k, v.replace("SB", "SBw n L")) for k, v in
                    struct_fields(read(RAM24), "ScratchBelowLayout")], "fields"))
+    must_fail("SBw_add_lt_width range", lambda: check(
+        signature(src27, "SBw_add_lt_width").replace("k < 32", "k < 16") ==
+        EXPECTED_SBW_DECLS["SBw_add_lt_width"], "sig"))
 
-    # registrations
-    must_fail("registrations", lambda: check(
-        EXPECTED_REGISTRATIONS[:-1] == EXPECTED_REGISTRATIONS, "regs"))
+    # registrations: mutate the list actually parsed from AssemblyP1.lean
+    regs = registration_lines()
+    must_fail("registrations drop", lambda: check(
+        regs[:-1] == EXPECTED_REGISTRATIONS, "regs"))
+    must_fail("registrations rename", lambda: check(
+        regs[:-1] + [regs[-1].replace("exists_scratchBelowLayoutW",
+                                     "exists_scratchBelowLayout")] ==
+        EXPECTED_REGISTRATIONS, "regs"))
 
-    # forbidden token injection
+    # forbidden token injection into the real source
     must_fail("forbidden", lambda: check(
-        not re.search(r"\b" + "sorry" + r"\b", "theorem x : True := sorry"), "sorry"))
+        not re.search(r"\b" + "sorry" + r"\b",
+                      src + "\ntheorem injected : True := sorry"), "sorry"))
 
 
 # ---------------------------------------------------------------------------

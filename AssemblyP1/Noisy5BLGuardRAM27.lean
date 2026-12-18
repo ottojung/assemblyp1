@@ -10,8 +10,8 @@ The q34 packet, on the fixed-`SB` obstruction of packet item (2):
 * `nL_lt_SBw`: every low region (in particular the letter accumulators at
   `nL + 4`) is strictly below `SBw`, so the clash
   `SB + 3 = n L + 4` of `GuardIn20High.not_inhabited_at` cannot occur;
-* `SBw_add_lt_width`: the high scratch cells `SBw + k`, `k < 16`, still fit
-  a word;
+* `SBw_add_lt_width`: the high scratch cells `SBw + k`, `k < 32`, still fit
+  a word (the same range as `SB_add_lt_width`; `GuardIn20` uses `SB + 16`);
 * `ScratchBelowLayoutW`: the q33 address-only layout predicate with `SB`
   replaced by `SBw`;
 * `exists_scratchBelowLayoutW`: it is satisfiable for every admissible
@@ -43,9 +43,9 @@ open AssemblyP1.Noisy5BLGuardRAM15 (width_ge_128)
 word modulus.  It is far below `2 ^ width` and far above every low region. -/
 def SBw (n L : ℕ) : ℕ := Pw n L ^ 2
 
-/-- Every low region, in particular the accumulator at `n L + 4`, lies
-strictly below `SBw`.  Hence the fixed-`SB` clash `SB + 3 = n L + 4` cannot
-happen with a width-dependent base. -/
+/-- The first letter-accumulator cell `n L + 4` lies strictly below `SBw`.
+Hence the fixed-`SB` clash `SB + 3 = n L + 4` cannot happen with a
+width-dependent base. -/
 theorem nL_lt_SBw (n L : ℕ) : n * L + 4 < SBw n L := by
   have h1 : n * L + L + 2 < Pw n L := nL_le_word n L
   have hP : 2 ≤ Pw n L := by omega
@@ -65,8 +65,10 @@ theorem fixed_SB_clash_at : AssemblyP1.Noisy5BLGuardRAM19.SB + 3 = 1 * (2 ^ 100 
   unfold AssemblyP1.Noisy5BLGuardRAM19.SB
   norm_num
 
-/-- The high scratch cells above `SBw` fit a word. -/
-theorem SBw_add_lt_width (n L k : ℕ) (hk : k < 16) : SBw n L + k < 2 ^ width n L := by
+/-- The high scratch cells above `SBw` fit a word.  The bound is `k < 32`, the
+same range as `SB_add_lt_width`: `GuardIn20` uses the cells `SB + 0` through
+`SB + 16`, so `k < 16` would not cover `SB + 16`. -/
+theorem SBw_add_lt_width (n L k : ℕ) (hk : k < 32) : SBw n L + k < 2 ^ width n L := by
   have hW8 : 8 ≤ W n L := by
     unfold W AssemblyP1.CleanTableCost.wordBits
     omega
@@ -74,10 +76,17 @@ theorem SBw_add_lt_width (n L k : ℕ) (hk : k < 16) : SBw n L + k < 2 ^ width n
   have hP8 : 256 ≤ Pw n L := by
     have h := Nat.pow_le_pow_right (by norm_num : 0 < 2) hW8
     simpa [Pw] using h
-  have hk16 : k ≤ 16 := by omega
+  have hk32 : k ≤ 32 := by omega
   have h32 : SBw n L + k ≤ Pw n L ^ 3 := by
     unfold SBw
-    have h16 : Pw n L ^ 2 + 16 ≤ Pw n L ^ 3 := by nlinarith [hP8]
+    have hP2 : 2 ≤ Pw n L := by omega
+    have h16 : Pw n L ^ 2 + 32 ≤ Pw n L ^ 3 := by
+      calc Pw n L ^ 2 + 32 ≤ Pw n L ^ 2 + Pw n L ^ 2 := by
+            have : 32 ≤ Pw n L ^ 2 := by nlinarith [hP8]
+            omega
+        _ = 2 * Pw n L ^ 2 := by ring
+        _ ≤ Pw n L * Pw n L ^ 2 := Nat.mul_le_mul_right _ hP2
+        _ = Pw n L ^ 3 := by ring
     omega
   exact lt_of_le_of_lt h32 (pw_pow_lt_width (by norm_num) hW1)
 
