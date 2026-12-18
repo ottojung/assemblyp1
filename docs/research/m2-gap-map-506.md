@@ -3712,6 +3712,68 @@ Theorem 7.5 is retired and no merged claim relies on it. The upper half of
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X8-1-R-X8-6 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law9 packet; unaudited).** The note
+[x10-o4-law9-506.md](x10-o4-law9-506.md) (verifier
+[verify_506_x10_o4_law9.py](verify_506_x10_o4_law9.py), 12 of 12 mutations
+caught) works on the same `B = L`, `e = L/4` slice. Proved: the exact
+reformulations of `S_1` (the shifted form, the chi-square identity
+`S_1 - 1 = chi^2(A(. - 1) || A) + A_0 - 2 A_M`, `E_A[rho] = 1 - A_M`, the
+shift identity, and the mgf identity
+`sum_k A_k e^{c(k-N mu)} = e^{-cN mu} phi(c)^N`); and Proposition 9.3, the
+half-step saddle point: if `rho(k) <= exp((k - 1/2 - N mu)/V + eta)` for all
+`k` then `S_1 <= e^{2 eta} exp(1/V + N sum_{r>=3} kappa_r (2/V)^r/r!)`. The
+half-step Gaussian value `e^{1/V}` is exact for the Gaussian and
+`1 + 1/V` for the Poisson. Computed certified interval: even with
+`eta = 0` the saddle-point bound is below `1 + 1225/N` only from
+`N = 110450` (above at 110449, margin `2.4*10^-11`; below at 110450,
+margin `-2.0*10^-9`), which improves the Edgeworth route's `2.1*10^8` by
+three orders of magnitude but is still a route-level bound. The comparison
+is then refuted: `max_k (log rho(k) - Phi(k)) = 0.182191863...` at `N = 3000`
+(exact rational brackets, `k = 3`), `0.0591...` at `N = 10^4` and
+`0.0199...` at `N = 3*10^4` (certified stream), so `N * max` is
+`546.6, 591.4, 599.6` and does not vanish; with that `eta` the conditional
+bound exceeds the target at the three computed points, so a first-order
+saddle point cannot close the gap. The exact value has
+`N(S_1-1) = 1/kappa_2 + 1.21/N + ...`: the `N^{-2}` coefficient is a
+cancellation among Edgeworth terms that a uniform pointwise comparison
+cannot see (the obstruction). Proved: Theorem 9.4, the Riccati
+denominator bound `S_1 <= (p_0/p_1)^2 (E X^2/N^2 + 2 E X^3/N^3 +
+Q E X^4/N^4) + (N p_1/p_2)^2 (2N+1) e^{-N(4c-(psi(4)-1))}` with `c = 1/16`
+and `Q = 3.2711...`, which is `<= 1 + 1225/N` for every `278 <= N <= 57401`
+(computed exact) and fails at `277` and `57402`. The certified `(MI)` table
+is extended to every `N` in `[41,4000]` and the ladder `5000..10^5`, both
+bulk laws, with `N(S_1-1) = 1200.779494...` at `N = 1000` and
+`1200.778294...` at `N = 10^5`. Hence `S_1 <= 1 + b_1^2/N` holds for every
+`3 <= N <= 57401` (proved or certified) and the diagonal bound remains
+**not proved** for `N >= 57402`; `(Info-Upper)` stays a **conjecture**,
+Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-18, O4 law9 audit).** The note
+[x10-o4-law9-506.md](x10-o4-law9-506.md) is independently audited in
+[x10-o4-law9-506-review.md](x10-o4-law9-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law9_audit.py](verify_506_x10_o4_law9_audit.py),
+80626 exact checks, 79.7 s default, 37 MB peak, no shared code with the
+author's): item 1 (Lemma 9.1) **PASS**; item 2 (Lemma 9.2) **PASS**; item 3
+(Proposition 9.3 and the crossover) **PASS with repair R-O4L9-5** (the
+comparison hypothesis is for `1 <= k <= M`, not every `k` with `A_k > 0`);
+item 4 (the obstruction) **PASS with repairs R-O4L9-1, R-O4L9-2**
+(`N(S_1-1) = 1200.778686...` at `N = 3000`, not `1208.23`; the `H_3`
+increment is `-599.6/N`, not `-54.7/N`; the comparison is false at
+`N = 3000`, `k = 3` by an exact rational bracket, and `e^{2 eta}` exceeds
+`24.2217/N` at all three computed points); item 5 (Theorem 9.4) **PASS**
+(the range `[278, 57401]` recomputed exactly at every `N`, both endpoints
+failing, the worst margin `-2.086e-9` at `57401`); item 6 (the certified
+table) **PASS with repairs R-O4L9-3, R-O4L9-4** (the `gT_4` rows used
+`gA_4`'s Cramer rate; after the repair `[41,600]` passes both laws, and the
+audit's own stream certifies 151 points of `[41,4000]` and the ladder
+points `1000, 5000, 10^5`); item 7 (scope) **PASS**; item 8 (the verifier)
+**PASS with repairs R-O4L9-3, R-O4L9-4**, with the substring pins and the
+dead `else` branch recorded, the note's `12 of 12` mutations corrected (14
+defined, 13 caught), and the default run and `--pin 10^5` killed by the
+environment. No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
+**O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L9-1-R-O4L9-5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
