@@ -4552,6 +4552,25 @@ the exact CRT run on the two default words of a fourteen-word search family
 (`ACA_b60` in `RED cap RED_exact`, `X6080` in `RES'' cap RED_exact`) finds
 no `RES'''` member and no `P_0`-poor word with `P > 1/3`. O5 stays **OPEN**.
 
+**Independent audit (2026-12-18, O5 res8 audit).**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R8-1-R-O5R8-7 (applied on this audit branch); every packet item passes after the repairs, the delivered exact values are independently reproduced with a disjoint prime set, the family-definition defects are narrowed, and the universal O5 statement stays OPEN**>>
+Independent audit [x10-o5-res8-506-review.md](x10-o5-res8-506-review.md),
+verifier `verify_506_x10_o5_res8_audit.py` (my own AC construction, toy traces,
+run DP for `f`/`J`, int64 modular trace validated against a direct dense
+trace, CRT with 105 primes in `[6298421, 6299987]` disjoint from the packet's
+`[6698383, 6699977]`): the `S1` refutation reproduces exactly on `X6080`,
+`XGEN`, `V_02_151` (control `X8050` below `1 - p_loc`), and the delivered rows
+of the packet's tables reproduce with my own code (the packet verifier's
+default rerun: 4077 checks, 0 failed, `OK`; nine mutations, seven caught, the
+`u*` cell and the O5-entry label pin noted as weak). Repairs: R-O5R8-1 (the
+Section 0(b) `RED_exact` display used `Psi_0` for `Psi`), R-O5R8-2 (the merged
+res6 review's `S1 <= 1 - p_loc` step; `Q = P - P_0 <= 1 - p_loc` is the true
+step and the conclusion is unchanged), R-O5R8-3 (the `CGAT` words are length
+401), R-O5R8-4 (`ACA_b20` has `R < 3/8` and is not in `RES'`), R-O5R8-5 (only
+the `ACA` words have a far singleton), R-O5R8-6 (the prime set is
+`[6698383, 6699977]`), R-O5R8-7 (`sqrt(ln 2/800) = 0.029434...`, not
+`0.029431...`). No leaf is upgraded: O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED

@@ -579,7 +579,9 @@ for name, S in FAMILY:
     wd = Word(S)
     WDS[name] = wd
     L, p = wd.L, wd.p
-    check(L == 400, "[B] %s has length 400" % name)
+    # the repaired length facts (R-O5R8-3): the two CGAT words are 401 long
+    L_EXPECT = 401 if name.startswith("CGAT") else 400
+    check(L == L_EXPECT, "[B] %s has length %d (R-O5R8-3)" % (name, L_EXPECT))
     check(wd.c == "C" and S.count("C") == 1,
           "[B] %s SING with c* = C (least singleton)" % name)
     check(cyclic_runs(S) == RUN_PIN[name], "[B] %s exact cyclic runs" % name)
@@ -588,11 +590,21 @@ for name, S in FAMILY:
     check(len(set(wd.W)) == 16, "[B] %s 16 distinct anchor windows" % name)
     R = anchor_R(wd)
     wd.R = R
-    check(R > Fr(3, 8), "[B] %s R > 3/8 (R = %.12f)" % (name, float(R)))
+    # the repaired R fact (R-O5R8-4): ACA_b20 has R < 3/8 and is not in RES'
+    if name == "ACA_b20":
+        check(R < Fr(3, 8),
+              "[B] %s R = %.12f < 3/8, so not in RES' (R-O5R8-4)" % (name, float(R)))
+    else:
+        check(R > Fr(3, 8), "[B] %s R > 3/8 (R = %.12f)" % (name, float(R)))
     # far singleton (for Theorem 3.2): a singleton letter at cyclic distance >= 16
     far = [qq for qq in range(L) if wd.cnt[S[qq]] == 1 and qq != p
            and min((qq - p) % L, (p - qq) % L) >= 16]
     wd.far = far
+    # the repaired far-singleton count (R-O5R8-5): exactly the five ACA words
+    if name.startswith("ACA"):
+        check(len(far) >= 1, "[B] %s has a far singleton (Theorem 3.2 applies)" % name)
+    else:
+        check(len(far) == 0, "[B] %s has no far singleton (R-O5R8-5)" % name)
     print("   %s: R = %.12f  far singletons: %d" % (name, float(R), len(far)))
 
 # =========================================== [C] exact located masses by CRT
@@ -602,7 +614,7 @@ if not SKIP_CRT:
     if np is None:
         check(False, "[C] numpy is required for the modular trace")
     else:
-        L_W = 400
+        L_W = max(len(S) for _, S in FAMILY)
 
         def is_prime(nn):
             if nn < 2:
@@ -1075,6 +1087,8 @@ def row_ok(t, name, vals):
 
 
 for name, ex in EXACT.items():
+    if name not in ("ACA_b60", "X6080"):
+        continue  # F_02_151 is a res7 family word, pinned against res7 below
     vals = [(2, "%.15f" % float(ex["P"])), (3, "%.15f" % float(ex["P0"])),
             (4, "%+.6f" % float(ex["psi0"])), (5, "%+.6f" % float(ex["psi"])),
             (6, "%d" % ex["argmin"]), (7, "%.6f" % float(ex["T_exact"]))]
@@ -1083,6 +1097,14 @@ for name, ex in EXACT.items():
     mut = pc[:-1] + str((int(pc[-1]) + 1) % 10)
     check(not row_ok(text, name, [(2, mut)]),
           "[E] a one-digit mutation of the P cell of %s is rejected" % name)
+# F_02_151 = the res7 family word V_02_151: cross-pin against the res7 note
+RES7 = pathlib.Path(__file__).with_name("x10-o5-res7-506.md")
+if "F_02_151" in EXACT and RES7.exists():
+    t7 = RES7.read_text()
+    ex = EXACT["F_02_151"]
+    check(row_ok(t7, "V_02_151", [(2, "%.15f" % float(ex["P"])),
+                                  (3, "%.15f" % float(ex["P0"]))]),
+          "[E] F_02_151 reproduces the res7 V_02_151 P and P_0")
 for nm, v in S1V.items():
     check(row_ok(text, "S1_" + nm,
                  [(2, "%.15f" % float(v["S1"])),
