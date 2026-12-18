@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q30-review-506.md](lean-506-guard-q30-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only; no Lean statement changes); all ten packet items pass after the repairs; the count table, letter accumulators, (Q) table and derived scratch constants are prepared inputs that the E43 input model does not allow and remain unbuilt; GuardIn20's layout satisfiability is not proved; E43 stays OPEN.>>
-NOTE: [lean-506-guard-q30-506.md](lean-506-guard-q30-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet adds (BND) to the whole-guard assembly - drvLoop_frame proves the (BND) driver writes only its table region, bndStage_runs_frame gives the framed (BND) stage, GuardIn.of_frame transfers the q29 input bundle across it, and bndGuard_runs chains the table build, a reload, the (BND) bit test and guardMid_runs into one Runs of cost at most 7000 (nL + 1) with output bit gate && qConjOK && vConjOK && umConjOK && primOK && bndConjOK - but the (S) chain, the L-conditional structure of psiOK and (U') are not assembled, and the derived tables and scratch constants are still prepared inputs; it builds none of them.>>
+AUDIT: [lean-506-guard-q31-review-506.md](lean-506-guard-q31-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R5 (documentation and verifier only; no Lean statement changes); all ten packet items pass after the repairs; the strong gate at `u + 34` is a real extra hypothesis (for `10^6 L (u + 35 + ceilLog2 L) <= n < 10^7 L (u + 37 + ceilLog2 L)` the weak gate holds while the strong one fails, and this regime is in E43's scope), so the output is not yet `psiOK`; the count table, letter accumulators, (Q) table and derived scratch constants remain prepared inputs, `GuardIn20` is unsatisfiable for `L > 2^95` with the fixed `SB = 2^100` (so the endpoints taking it are vacuous there) and its layout is not otherwise constructed; E43 stays OPEN.>>
+NOTE: [lean-506-guard-q31-506.md](lean-506-guard-q31-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet assembles the L-conditional guard fragment - lGuardCode branches on L < 18, sBranch_runs runs the (S) chain at exponent u + 34 after bumpU raises the exponent cell and register 2 and reloads the count base, and lGuard_runs bounds the fragment by 400000 (nL + 1) with output bit SconjSmall at u + 34 for L <= 17 and allOK for 18 <= L - but the strong gate at u + 34 is an extra hypothesis (psiOK only tests gateSmall there), the gate/primitivity/(V) conjuncts at u and (U') are not in the assembled output, GuardIn20's layout satisfiability and the derived tables remain unproved, and this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -4515,6 +4515,45 @@ every counter, and the packet verifier's default rerun reports 9419 checks,
 are caught). Repair: R-O5R6-1 (Section 7's exactness bullet: the AC state
 count is 178 or 152, not 208, and `6.9 x 10^6` does not fail
 `n p^2 < 2^53` on any family word). No leaf is upgraded: O5 stays **OPEN**.
+
+**Progress, not a closure (2026-12-18, O5 res7 packet; unaudited).**
+[x10-o5-res7-506.md](x10-o5-res7-506.md) (exact verifier
+`verify_506_x10_o5_res7.py`) takes up `RES'''` on the `P_0`-poor part after
+the res6 audit repair R-O5R6-1. Goal 1 is **not** decided (neither branch).
+Proved: a joint-law ceiling - the exact tuple
+`(P, P_0, S_sum, Sigma0) = (2/5, 1/4, 7/10, 11/20)` satisfies every located
+bound, the joint-law inequality with `Phi < 0`, `S_sum = Sigma0 + S1` and
+`S1 <= 1 - p_loc`, with `P > 1/3` and `Psi_0 = 0` - so no chain of them
+proves `Psi_0 > 0` on `{P > 1/3}`; the repair of a res6 display
+(`Q = P - P_0 <= 1 - p_loc` follows from the disjointness of the `N = 1`
+origin events, whereas the displayed `S1 <= 1 - p_loc` is not justified as
+written); and the sharpened covering `RES''' subseteq {1/3 < P <= c} u
+{1/3 < P, 0 < Psi <= sqrt(ln2/(2L))} subseteq {P <= 0.5891}` at `L >= 400`
+(against the res6 `{P < 61/100}`). The exact search over twelve four-run
+words at `L = 400` (105-prime CRT in `[6798413, 6799999]`, disjoint from
+every earlier O5 prime set, exactness bound `n p^2 < 2^53` checked per word)
+finds no `RES'''` member and no `P_0`-poor word with `P > 1/3`: five words
+are in `RES'' cap RED_exact` and seven are below the gate. The smallest
+above-gate true margin is `+0.046290` (`1.57` times `sqrt(ln2/800)`), and
+`Psi_0` stays `>= +0.0460` on the above-gate words, crossing `0` only at
+`P <= 0.2635`. `RES''' = empty` stays neither proved nor refuted; O5 stays
+**OPEN**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R7-1-R-O5R7-2 (applied on this audit branch); every packet item passes after the repairs, the twelve-word search and the covering are independently reproduced with a disjoint prime set, and the universal O5 statement stays OPEN**>> Independent audit
+[x10-o5-res7-506-review.md](x10-o5-res7-506-review.md), verifier
+`verify_506_x10_o5_res7_audit.py` (my own AC construction, step application,
+prefix/suffix factorisation, CRT, 31-window DP and `F_J` DP, 108 primes in
+`[7098293, 7099991]` disjoint from the packet's `[6798413, 6799999]`): all
+twelve table rows reproduce to every printed digit, the ceiling tuple is
+checked against every located bound (including the repaired
+`Q = P - P_0 <= 1 - p_loc`), the covering constant `0.5891` is re-certified
+exactly, and the packet verifier's default rerun reports 6032 checks,
+0 failed, `OK` (six mutations, five caught; the gap-map single-word pin is
+noted as a substring test). Repairs: R-O5R7-1 (the dropped-word threshold is
+per word: `6.780 x 10^6` for `n = 196`, `6.581 x 10^6` for `n = 208`) and
+R-O5R7-2 (the merged res6 Corollary 2.2 display: the needed step is
+`Q <= 1 - p_loc`, not `S1 <= 1 - p_loc`; conclusion unchanged). No leaf is
+upgraded: O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
