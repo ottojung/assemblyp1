@@ -2288,6 +2288,48 @@ stay OPEN. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B11-1, R-O3B11-2 (every range of Theorem BASE-11 re-derived: [1,q) by Lemma RESID, [d,2d) and (3d+rho,4d+rho) by the weight bounds with E_F+E_H >= Q(rho), [4d+rho,G0) by R3 and the pointwise |Delta_{a+k-rho}| <= |F(a)|+|H(a)|, [2d,3d+rho] the audited WIN-BASE-EXT, and the band [q,d) by AFF-D0 and BAND-BOUND; the BAND-BOUND proof's "at most 2 Q(j)" step is false for k >= q and is repaired by splitting k = (C-1)q+k2 and using E-SUM on the full periods and RESID on the remainder; R3-RANGE is scoped to G = G0, where it is used, since (iii) fails at G > G0; an independent exhaustive search finds no counterexample to BASE-11 (value or kernel) for q <= 11, D0 <= 3 (12,975,876 instances) or q <= 12, D0 <= 2 (15,851,392), with WEIGHTS, R3-RANGE, RESID, AFF-D0, BAND-BOUND and the exact BASE-BAND bound clean in the same runs); item 2 **PASS** (MID-CLOSED-U follows exactly: at T* = 5D0 the descent lands at k0 in [2d,4d+rho], inside BASE-11, at T* > 5D0 it is the audited END-WINDOW; kernel and orbit condition propagate; independently reproduced on the middle range for q <= 8, D0 <= 3); item 3 **PASS with repair** R-O3B11-3 (the fixed-k monotonicity for k >= 2d does not follow from FIX-K-GEN; the repaired case split -- G-DIFF-POS for k <= 4d+rho, the shifted FIX-K-GEN descent for k > G-d, MID-CLOSED-U for the middle range -- proves the same nonvanishing at the lag G-d; h >= 2d, E-ID, the E-system forcing and c = 3 stay OPEN); item 4 **PASS** (each failed-approach claim checked: the crude (7D0-C)Q(j)-E_H arithmetic, the non-affinity pin -9,-16,-24, the b-form route not completed, the exact NSD proof still open); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, milestone 2 not complete, no repaired claim reintroduced, no merged theorem contradicted); item 6 **PASS with caveats** (packet verifier rerun: default 10220492 checks OK, --wide 30967276 OK, --mutate 8/8; statement-level mutations: D <= -1 is caught, but removing the kernel assertion, A-EFIX, A-weights, E-affine or B-Hwin survives, as in earlier audits); `O3` stays **OPEN**>>
 
+**Progress and exact obstructions (2026-12-18, O3-EID packet).** The note
+[x10-o3-eid-506.md](x10-o3-eid-506.md) (exact verifier
+[verify_506_x10_o3_eid.py](verify_506_x10_o3_eid.py), `80988` checks, `OK`,
+`6/6` mutations caught) attacks the last inputs of the `ROT-CLS-(1)` route
+at `q ∤ m` and separates them exactly. New structural lemma POS-CORR
+(PROVED): the defect is a difference of one-position autocorrelations,
+`D_s = C_V(s) - C_W(s) + C_{WV}(s-m) + C_{WV}(m-s) - 2 C_W(s-m)`, with `W`
+the one-positions of `w` and `V` those of `v z`. `E-ID` (the exact
+`q`-shift identity of the defect at a general lag, restated in Sec. 3.1) is
+**PROVED for `rho = 0`** (Lemma E-RHO0: `D_{s+q}-D_s = -sum_c e_c e_{c+s}`)
+and **OPEN for `rho != 0`**; it is not a polynomial identity in the gap
+word `e` alone (pinned witness), which is the exact content of the recorded
+`b`-form obstruction. A ring form exactly equivalent to E-ID is isolated
+(Sec. 3.3). The E-system forcing is **PROVED for `rho = 0`** (Theorem
+E-FORCE-0: the autocorrelation equations on a full period force `e = 0` by
+the circulant/Fourier argument, hence `minperiod(p) | gcd(q,k) < q`) and
+**OPEN for `rho != 0`**; the exact scan over every `u` finds no non-orbit
+`k` with all `E_s = 0` for `m <= 40` (`2148` instances, `649180` forms) and
+`m <= 50` (`7600` instances, `4917996` forms), extending the audited
+`m <= 30` scan. For `ROT-CLS-(1)`: `h < 2d` is the audited Corollary
+ROT-CLS-11; `h >= 2d` stays OPEN with the exact obstruction that the
+witness lag `s0 = G-d` is `>= L` and the E-system cannot step from `s0`
+back into `[1,L)` (it needs `s0 <= L-1`). `c = 3` is not started. **O3
+stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-18, O3-EID packet).** The note above is independently
+audited in [x10-o3-eid-506-review.md](x10-o3-eid-506-review.md) with
+[verify_506_x10_o3_eid_audit.py](verify_506_x10_o3_eid_audit.py) (written from
+scratch, no code shared with the packet verifier; `104507` checks default,
+`1,686,787` with `--wide --deep`, `7/7` mutations caught, `15.5` MB peak). The
+E-ID statement is the exact `q`-shift form the chain needs; POS-CORR, E-RHO0
+and E-FORCE-0 are re-derived and correct; the ring form is exactly equivalent
+to E-ID; the all-`u` scan is reproduced at `m <= 50` (`7600` instances,
+`4,917,996` forms) and the `rho = 0` E-system search extends to `m <= 80`
+(`30,208` instances, `72,401,688` forms) with no counterexample. Three repairs
+are applied to the note: the redundant finite check in the E-FORCE-0 proof (the
+Fourier argument is complete), the `rho` split of the E-scan counts, and the
+route-necessity wording of Sec. 5. `E-ID` and E-FORCE for `rho != 0`,
+`ROT-CLS-(1)` for `h >= 2d` and `c = 3` stay OPEN.
+
+AUDIT-STATUS: <<item 1 **PASS** (E-ID is exactly the q-shift expansion the O3 chain needs through E-SYSTEM: its range [0,G-q] contains [1,L-q-1] since G >= L, and E-RHO0 is its rho = 0 case; the pinned e-only witness reproduces exactly -- at m = 13, L = 11, d = 2, u = 10, q = 2, G = 11, rho = 1, k = 3, s = 0 the true shift D_q - D_0 is 0 while the e-only RHS is -2, and e' = (-1,0,1,0,...) sums to 0 but is not a difference of binary anagrams; E-ID independently reproduced for m <= 18 and extended to m <= 22); item 2 **PASS** (POS-CORR proof re-derived line by line: T contributes 2 C_W(s) + 2 C_W(s-m), S contributes C_W(s) + C_V(s) + C_WV(s-m) + C_VW(s-m), and C_VW(s-m) = C_WV(m-s); |V| = |W| holds because v z is a permutation of w; independently checked every u, k, s in [0,2m) at m <= 12); item 3 **PASS** (E-RHO0 proof re-derived: at rho = 0, q | m, w and e are q-periodic and Delta = 0, so the linear part vanishes termwise and the truncated quadratic window [G-s-q,G-s) is exactly one q-period; the boundary cases s = 0 and s = L-q are valid, and the full stated range 0 <= s <= L-q is independently checked at m <= 24, m <= 28 with --wide); item 4 **PASS with repair** R-O3E-1 (E-FORCE-0 proof correct: all E_s = 0 gives R(s) = 0 for 1 <= s <= q-1, the circulant is R(0) I, its eigenvalue at omega = 1 is |hat e(1)|^2 = (sum e)^2 = 0, hence R(0) = sum e^2 = 0 and e = 0, so minperiod(p) | gcd(q,k) < q because q does not divide k; no other eigenvalue is needed and there is no equality case; the flat-word check is redundant since the Fourier argument proves the lemma for every q and every real e; own exhaustive rho = 0 E-system search over every normal-form instance to m <= 80, 30208 instances and 72401688 forms, finds no non-orbit solution); item 5 **PASS with repair** R-O3E-2 (the ring form is exactly equivalent to E-ID: [x^t] (x^q-1)A = D_{t-q} - D_t, [x^t] (x^q-1)EE^- = B(t) - B(t-q), [x^t]x^G E^- Delta = sum_c Delta_c e_{G-t+c} and [x^t]x^q E Delta^- = sum_c Delta_c e_{t-q+c}, so ring LHS minus RHS = -(E-ID LHS minus RHS) term by term; checked for every instance m <= 13 and the three pins, every k and t, together with [x^s]A = D_s for 1 <= s < m; the RHS is Delta-only, i.e. the slip boundary, and it vanishes at rho = 0; the all-u scan is reproduced exactly at m <= 50: 7600 instances and 4917996 forms, no non-orbit k with all E_s = 0; the counts include rho = 0 -- the rho != 0 split is 1158/426744 at m <= 40 and 5090/3634590 at m <= 50, the rho = 0 split 990/222436 and 2510/1283406 -- so the rho != 0 attribution in Sec. 4.3 is narrowed); item 6 **PASS with repair** R-O3E-3 (E-ID and E-FORCE stay OPEN for rho != 0, ROT-CLS-(1) stays OPEN for h >= 2d, c = 3 is untouched, O3 stays OPEN, no leaf is upgraded and milestone 2 is not complete; no claim removed by an earlier audit is reintroduced -- E-SYSTEM is unconditional, R3-RANGE and BAND-BOUND are not restated, the fixed-k monotonicity of R-O3B11-3 is not used -- and no merged theorem is contradicted; the "only available bridge" / "a proof ... needs either" sentences of Sec. 5 are narrowed to a route observation, since no necessity is proved); item 7 **PASS with caveats** (packet verifier rerun unchanged: default 80988 checks OK, --mutate 6/6 caught, --wide 208652 checks OK, 15 MB peak; statement-level mutations in copies: removing the E-system assertion in Block E survives, removing the m <= 20 fast-defect cross-check survives, shortening Block F's autocorrelation range survives because R is even, while reducing the E-ID, E-RHO0 or ring t ranges and changing the pinned witness are caught by the asserted counts and pins; the value assertions and the built-in mutations are tight); `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
