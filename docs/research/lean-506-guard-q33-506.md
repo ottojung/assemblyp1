@@ -60,7 +60,9 @@ New registered endpoints (each reports only axioms among
 `Noisy5BLGuardRAM25.GuardIn.of_frameHigh`,
 `Noisy5BLGuardRAM25.bndGuard_runsHigh`,
 `Noisy5BLGuardRAM25.GuardIn20High.of_mem_eq`,
-`Noisy5BLGuardRAM25.lGuard_runsWHigh`.
+`Noisy5BLGuardRAM25.lGuard_runsWHigh`,
+`Noisy5BLGuardRAM25.GuardIn20High.not_of_acc_clash`,
+`Noisy5BLGuardRAM25.GuardIn20High.not_inhabited_at`.
 
 ## 1. What is established
 
@@ -202,6 +204,16 @@ table).  `exists_scratchBelowLayout` proves it for every admissible `n, L`, and
 not the word size.  Porting `GuardIn20` and the `Runs` theorems to this
 direction is packet item (3)'s remaining work.
 
+The direction is not the whole obstruction.  `SB` is still a fixed
+constant, and the scratch cells `SB + k` can collide with the low regions:
+`GuardIn20High.not_of_acc_clash` shows that if `SB + 3 = n L + 4` then the
+bundle demands both `n L + 4` and `letterSum rr 0` of the same cell, and
+`GuardIn20High.not_inhabited_at` instantiates this at `n = 1`,
+`L = 2 ^ 100 - 1` and the constant read of letter `1` (where
+`letterSum rr 0 = 0`): no `GuardIn20High` bundle is inhabited there, for any
+`u` and table bases.  So making `SB` depend on `width n L` (not just
+flipping the order) is necessary for packet item (3), as the packet states.
+
 Operational note: the owner asked for every process below 1.5 GB, but a
 single-threaded Lean build of this project peaks at about 7 GB resident
 (measured with `resource.getrusage`), so the Lean builds were run one at a
@@ -254,10 +266,11 @@ Paused by the owner on 2026-12-18 (work resumes Tuesday).
   as wrappers, and `RAM24` proves `GateFacts.of_gateSmall`, `sBranch_runsW`,
   `lGuard_runsW`, `psiOK_small_iff`, `psiOK_big_iff`, the layout
   arithmetic `exists_scratchBelowLayout`, and (in `RAM25`) the
-  scratch-below bundle `GuardIn20High` with `lGuard_runsWHigh`.  The
-  remaining packet items (2)-(5), in particular the one-`Runs` `psiOK`
-  assembly, an inhabited `GuardIn20High` state and the exact E43 theorem,
-  are not done.
+  scratch-below bundle `GuardIn20High` with `lGuard_runsWHigh`, plus the
+  clash `GuardIn20High.not_inhabited_at` showing that a width-dependent
+  `SB` (not only the flipped direction) is necessary.  The remaining packet
+  items (2)-(5), in particular the one-`Runs` `psiOK` assembly, an inhabited
+  guard bundle and the exact E43 theorem, are not done.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   `Noisy5BLGuardRAM24` and for `AssemblyP1`; the three new registered
   endpoints report only `[propext, Classical.choice, Quot.sound]`), plus a

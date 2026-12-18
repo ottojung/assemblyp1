@@ -50,13 +50,13 @@ open AssemblyP1.Noisy5BLGuardRAM23 (gateSmall_facts gateSmall_facts_at_u34
 open AssemblyP1.Noisy5BLGuardRAM24 (GateFacts.of_gateSmall sBranch_runsW lGuard_runsW
   psiOK_small_iff psiOK_big_iff)
 open AssemblyP1.Noisy5BLGuardCost (GateFacts Pw pw_pow_lt_width add_le_pw_succ
-  two_mul_pw_le const_le_pw le_pw_of_le two_le_pw)
+  two_mul_pw_le const_le_pw le_pw_of_le two_le_pw letterSum_le)
 open AssemblyP1.Noisy5BLGuardQ7 (SconjSmall gateSmall gateSmall_eq_true_iff)
 open AssemblyP1.Noisy5BLGuardPsi (gate gate_eq_true_iff ceilLog2 GQ)
 open AssemblyP1.Noisy5BLGuardExact (letterSum letterSqSum psiOK smallConjOK
   smallConjOK_iff primOK uOK vConjOK bndConjOK qConjOK umConjOK)
 open AssemblyP1.Noisy5BLGuardCore (readCount)
-open AssemblyP1.ResearchQuestions (DNARead)
+open AssemblyP1.ResearchQuestions (DNARead DNA)
 
 /-! ## 1. The corrected bundle -/
 
@@ -678,5 +678,43 @@ theorem exists_scratchBelowLayout {n L u : ℕ} (hF : GateFacts n L u) :
       have := h2L2
       omega
     exact lt_of_le_of_lt this (pw_pow_lt_width (n := n) (L := L) (a := 2) (by norm_num) (by omega))
+
+/-! ## 2. The accumulator/scratch clash at the fixed `SB` -/
+
+/-- The fixed scratch cell `SB + 3` and the letter accumulator at `n L + 4`
+collide when `n L = SB - 1`: `GuardIn20High` then demands two values of the
+same memory cell.  This is why `SB` has to depend on the word width. -/
+theorem GuardIn20High.not_of_acc_clash {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
+    {st : State (width n L)}
+    {g : DNARead L} {rr : Fin n → DNARead L}
+    (hin : GuardIn20High st L n u B2 rb gb cb gBase qbase bndBase g rr)
+    (h : SB + 3 = n * L + 4) (hsum : letterSum rr 0 ≠ n * L + 4) : False := by
+  have h1 : memVal st (SB + 3) = n * L + 4 := hin.hNL4
+  rw [h] at h1
+  have hlt : letterSum rr 0 < 2 ^ width n L :=
+    lt_of_le_of_lt (letterSum_le rr 0) (by have := hin.hRbW; omega)
+  have h2 : memVal st (n * L + 4) = letterSum rr 0 := by
+    unfold memVal
+    simpa [encode_exact (width n L) (letterSum rr 0) hlt] using congrArg Fin.val (hin.hAcc.1 0)
+  exact hsum (h2.symm.trans h1)
+
+/-- The clash is realizable: for `n = 1`, `L = 2 ^ 100 - 1` and the constant
+read of letter `1`, no `GuardIn20High` bundle is inhabited, although
+`L >= 2` and `n >= 1`.  (The statement is uniform in `u` and the table bases;
+the bundle is a hypothesis of every `RAM25` endpoint.) -/
+theorem GuardIn20High.not_inhabited_at (u : ℕ) :
+    ¬ ∃ (st : State (width 1 (2 ^ 100 - 1))) (B2 rb gb cb gBase qbase bndBase : ℕ)
+        (g : DNARead (2 ^ 100 - 1)),
+      GuardIn20High st (2 ^ 100 - 1) 1 u B2 rb gb cb gBase qbase bndBase g
+        (fun _ _ => (1 : DNA)) := by
+  rintro ⟨st, B2, rb, gb, cb, gBase, qbase, bndBase, g, hin⟩
+  have h : SB + 3 = 1 * (2 ^ 100 - 1) + 4 := by unfold SB; norm_num
+  have hsum : letterSum (L := 2 ^ 100 - 1) (n := 1) (fun _ _ => (1 : DNA)) (0 : DNA) ≠
+      1 * (2 ^ 100 - 1) + 4 := by
+    have h0 : letterSum (L := 2 ^ 100 - 1) (n := 1) (fun _ _ => (1 : DNA)) (0 : DNA) = 0 := by
+      simp [letterSum, readCount]
+    rw [h0]
+    norm_num
+  exact GuardIn20High.not_of_acc_clash (n := 1) (L := 2 ^ 100 - 1) hin h hsum
 
 end AssemblyP1.Noisy5BLGuardRAM25

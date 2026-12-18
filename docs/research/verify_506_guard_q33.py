@@ -196,6 +196,18 @@ SCRATCH_FIELDS = [
     ("hGw", "gBase + 2 * L < 2 ^ width n L"),
 ]
 
+EXPECTED_CLASH = (
+    "{L n u B2 rb gb cb gBase qbase bndBase : ℕ} {st : State (width n L)} "
+    "{g : DNARead L} {rr : Fin n → DNARead L} "
+    "(hin : GuardIn20High st L n u B2 rb gb cb gBase qbase bndBase g rr) "
+    "(h : SB + 3 = n * L + 4) (hsum : letterSum rr 0 ≠ n * L + 4) : False")
+
+EXPECTED_NOT_INHABITED = (
+    "(u : ℕ) : ¬ ∃ (st : State (width 1 (2 ^ 100 - 1))) "
+    "(B2 rb gb cb gBase qbase bndBase : ℕ) (g : DNARead (2 ^ 100 - 1)), "
+    "GuardIn20High st (2 ^ 100 - 1) 1 u B2 rb gb cb gBase qbase bndBase g "
+    "(fun _ _ => (1 : DNA))")
+
 EXPECTED_EXISTS_LAYOUT = ("{n L u : ℕ} (hF : GateFacts n L u) : ∃ bndBase rb gb cb qbase gBase : ℕ, "
                           "ScratchBelowLayout n L u bndBase rb gb cb qbase gBase")
 
@@ -267,6 +279,8 @@ EXPECTED_REGISTRATIONS = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM25.bndGuard_runsHigh",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM25.GuardIn20High.of_mem_eq",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM25.lGuard_runsWHigh",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM25.GuardIn20High.not_of_acc_clash",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM25.GuardIn20High.not_inhabited_at",
 ]
 
 # Statement-level ports: (source module, old name, target module, new name,
@@ -374,6 +388,14 @@ def check_layout():
           "ScratchBelowLayout fields differ")
     check(signature(src, "exists_scratchBelowLayout") == EXPECTED_EXISTS_LAYOUT,
           "exists_scratchBelowLayout statement differs")
+
+
+def check_clash():
+    src = read(RAM25)
+    check(signature(src, "GuardIn20High.not_of_acc_clash") == EXPECTED_CLASH,
+          "GuardIn20High.not_of_acc_clash statement differs")
+    check(signature(src, "GuardIn20High.not_inhabited_at") == EXPECTED_NOT_INHABITED,
+          "GuardIn20High.not_inhabited_at statement differs")
 
 
 def check_psiOK_interface():
@@ -539,6 +561,16 @@ def mutation_tests():
               lambda: check(nsig == expected.replace("(hbin : GuardIn20High st", "(hbin : GuardIn20 st"),
                             "sig"))
 
+    # clash mutations
+    sig = signature(read(RAM25), "GuardIn20High.not_of_acc_clash")
+    for mut in (sig.replace("SB + 3 = n * L + 4", "SB + 3 = n * L + 5"),
+                sig.replace("letterSum rr 0 ≠ n * L + 4", "letterSum rr 0 ≠ n * L + 5"),
+                sig.replace(": False", ": True")):
+        must_fail("clash " + mut[:40], lambda m=mut: check(m == EXPECTED_CLASH, "sig"))
+    must_fail("not inhabited L",
+              lambda: check(signature(read(RAM25), "GuardIn20High.not_inhabited_at").replace(
+                  "(2 ^ 100 - 1)", "(2 ^ 100)") == EXPECTED_NOT_INHABITED, "sig"))
+
     # registration list
     must_fail("registrations", lambda: check(EXPECTED_REGISTRATIONS[1:] == EXPECTED_REGISTRATIONS,
                                             "regs"))
@@ -557,6 +589,7 @@ def main() -> int:
         check_psiOK_interface()
         check_layout()
         check_high_port()
+        check_clash()
         check_branch_rewrites()
         check_twins()
         check_ram24_empty()
