@@ -101,12 +101,10 @@ registers) and forgets everything after it.  `writesOnly A c` is
 `scanBlock A kn is = some kn'`, the registers match `kn` on the values in `A`
 (`kn r = some v → v ∈ A → regVal s r = v`) and `hA : ∀ v ∈ A, v < 2 ^ w`,
 then `kn'` matches the executed block and every cell outside `A` is
-unchanged.  The register
-invariant is restricted to the values that matter,
-`kn r = some v → v ∈ A → regVal s r = v`, with `hA : ∀ v ∈ A, v < 2 ^ w`:
-this is what keeps huge immediates (the scratch address `SB = 2 ^ 100`
-appears as an `imm` in `bumpU`) out of the arithmetic - a literal is only
-required to fit when it is a store address in `A`, and `{1, 5}` are small.
+unchanged.  Restricting the invariant to `A` and bounding `A` by the word
+is what keeps huge immediates (the scratch address `SB = 2 ^ 100` appears
+as an `imm` in `bumpU`) out of the arithmetic - a literal is only required
+to fit when it is a store address in `A`, and `{1, 5}` are small.
 `Runs.mem_frame` lifts this to `Runs c s t k` for a `Code` satisfying
 `CodeWritesOnly`, by induction over the `Runs` derivation (the loop case
 re-uses the body footprint at every iteration).
