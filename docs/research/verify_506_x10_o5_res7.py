@@ -679,6 +679,22 @@ check(LN2_HI / 800 < (Fr(5891, 10000) - C_THR) ** 2,
 check(LN2_LO / 800 > (Fr(5889, 10000) - C_THR) ** 2,
       "[0] the bound is sharp at two decimals (0.5889 is not enough)")
 
+# the ceiling tuple of Theorem 2.1: every located bound, the joint-law
+# inequality, S_sum = Sigma0 + S1 and S1 <= 1 - p_loc hold with P > 1/3 and
+# Psi_0 = 0, so no chain of them proves Psi_0 > 0 on {P > 1/3}
+P_T, P0_T, SS_T, SG_T = Fr(2, 5), Fr(1, 4), Fr(7, 10), Fr(11, 20)
+S1_T = SS_T - SG_T
+check(P0_T >= P_LOC - SG_T and P0_T >= P_T - S1_T and P_T <= P_LOC + S1_T
+      and 2 * P0_T - P_T >= P_LOC - SS_T and P0_T <= min(P_T, P_LOC),
+      "[0] ceiling tuple satisfies every located bound")
+check(P_T > Fr(1, 3) and 2 * P0_T - P_T - Fr(1, 10) == 0,
+      "[0] ceiling tuple has P > 1/3 and Psi_0 = 0")
+check(SS_T - SG_T == Fr(3, 20), "[0] ceiling tuple: S_sum - Sigma0 = S1 = 3/20")
+check(S1_T <= 1 - P_LOC, "[0] ceiling tuple: S1 <= 1 - p_loc")
+PHI_T = P_LOC - SS_T - Fr(1, 10)
+check(PHI_T < 0 and 2 * P0_T - P_T - Fr(1, 10) >= PHI_T,
+      "[0] ceiling tuple: joint-law inequality with Phi < 0")
+
 # ===================================================== [A] trace vs brute force
 print("== [A] trace machinery vs brute force; margin identities on toys")
 TOYS = [("AACAA", 2), ("AACAGC", 3), ("ACACG", 2), ("ACACCG", 2),
