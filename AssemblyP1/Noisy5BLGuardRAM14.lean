@@ -210,6 +210,8 @@ abbrev rB : Reg := 11
 abbrev rC : Reg := 29
 /-- Scratch for `L-1`. -/
 abbrev rT2 : Reg := 30
+/-- The number of reads. -/
+abbrev rN : Reg := AssemblyP1.Noisy5BLGuardRAM13.rN
 /-- The positive accumulator of the `fhatInt` stage. -/
 abbrev rAccP : Reg := AssemblyP1.Noisy5BLGuardRAM13.rAccP
 /-- The negative accumulator of the `fhatInt` stage. -/
@@ -885,3 +887,234 @@ theorem cntStage_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : D
     rwa [hC] at h
   · rw [invt.hC]
     exact countStarts_eq_countSmall (by omega) g p hp
+
+/-! ## 4. The absolute numerator `d = |L fhatInt - c n B2|` -/
+
+open AssemblyP1.Noisy5BLGuardPsi (gate)
+open AssemblyP1.Noisy5BLGuardCost (Pw gate_facts pw_pow_lt_width pow59_le_pw)
+
+/-- The prepared constant `2 * 56^(L-1)`. -/
+abbrev rB2 : Reg := 23
+/-- The numerator output. -/
+abbrev rdD : Reg := 30
+/-- The second term `L N + c n B2`. -/
+abbrev rdE : Reg := 27
+/-- Scratch. -/
+abbrev rdX : Reg := 28
+/-- Scratch. -/
+abbrev rdY : Reg := 26
+
+/-- The numerator block: `L P`, `L N + c n B2`, and the absolute difference. -/
+def dCode : List Instr :=
+  [.bin .mul rdD rAccP rL,
+   .bin .mul rdE rAccN rL,
+   .bin .mul rdX rC rN,
+   .bin .mul rdX rdX rB2,
+   .bin .add rdE rdE rdX,
+   .bin .sub rdX rdD rdE,
+   .bin .sub rdY rdE rdD,
+   .bin .add rdD rdX rdY]
+
+theorem dCode_length : dCode.length = 8 := rfl
+
+/-- The absolute value of an integer difference of naturals is the sum of the
+two truncated differences. -/
+theorem natAbs_nat_sub (a b : ℕ) :
+    ((a : ℤ) - (b : ℤ)).natAbs = (a - b) + (b - a) := by
+  rcases le_total b a with h | h
+  · have h1 : (a : ℤ) - (b : ℤ) = ((a - b : ℕ) : ℤ) := by omega
+    rw [h1, Int.natAbs_natCast, Nat.sub_eq_zero_of_le h, Nat.add_zero]
+  · have h1 : (a : ℤ) - (b : ℤ) = -(((b - a : ℕ)) : ℤ) := by omega
+    rw [h1, Int.natAbs_neg, Int.natAbs_natCast, Nat.sub_eq_zero_of_le h, Nat.zero_add]
+
+set_option maxHeartbeats 800000 in
+/-- The first numerator term `P L` fits the word. -/
+theorem mul_L_lt_width {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (h17 : L ≤ 17) {P : ℕ} (hPle : P ≤ n * (2 * 59 ^ (L - 1))) :
+    P * L < 2 ^ width n L := by
+  have hg := gate_facts hgate hL hu
+  have hW := hg.1
+  have hnP : n ≤ Pw n L := hg.2.2.1
+  have hLP : L ≤ Pw n L := hg.2.2.2.1
+  obtain ⟨h59, h56, h259⟩ := pow59_le_pw hW h17
+  have hPw5 : P ≤ Pw n L ^ 5 := by
+    calc P ≤ n * (2 * 59 ^ (L - 1)) := hPle
+      _ ≤ Pw n L * Pw n L ^ 3 := Nat.mul_le_mul hnP h259
+      _ = Pw n L ^ 4 := by ring
+      _ ≤ Pw n L ^ 5 := Nat.pow_le_pow_right (by positivity) (by norm_num)
+  have hlt : Pw n L ^ 6 < 2 ^ width n L :=
+    pw_pow_lt_width (n := n) (L := L) (a := 6) (by norm_num) (by omega)
+  calc P * L ≤ Pw n L ^ 5 * Pw n L := Nat.mul_le_mul hPw5 hLP
+    _ = Pw n L ^ 6 := by ring
+    _ < 2 ^ width n L := hlt
+
+set_option maxHeartbeats 800000 in
+/-- The second numerator term `N L + c n B2` fits the word. -/
+theorem eTerm_lt_width {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (h17 : L ≤ 17) {N c B2 : ℕ}
+    (hNle : N ≤ n * (2 * 59 ^ (L - 1))) (hcL : c ≤ L)
+    (hB2def : B2 = 2 * 56 ^ (L - 1)) :
+    N * L + c * n * B2 < 2 ^ width n L := by
+  have hg := gate_facts hgate hL hu
+  have hW := hg.1
+  have hnP : n ≤ Pw n L := hg.2.2.1
+  have hLP : L ≤ Pw n L := hg.2.2.2.1
+  have hP35 : (2 : ℕ) ^ 35 ≤ Pw n L := hg.2.2.2.2.2.2
+  have hP2 : 2 ≤ Pw n L := le_trans (by norm_num) hP35
+  have hPP : 0 < Pw n L := by omega
+  obtain ⟨h59, h56, h259⟩ := pow59_le_pw hW h17
+  have hNw5 : N ≤ Pw n L ^ 5 := by
+    calc N ≤ n * (2 * 59 ^ (L - 1)) := hNle
+      _ ≤ Pw n L * Pw n L ^ 3 := Nat.mul_le_mul hnP h259
+      _ = Pw n L ^ 4 := by ring
+      _ ≤ Pw n L ^ 5 := Nat.pow_le_pow_right hPP (by norm_num)
+  have h2 : c * n * B2 ≤ Pw n L ^ 5 := by
+    rw [hB2def]
+    calc c * n * (2 * 56 ^ (L - 1)) ≤ L * n * (2 * 56 ^ (L - 1)) := by
+          apply Nat.mul_le_mul_right
+          exact Nat.mul_le_mul_right n hcL
+      _ ≤ Pw n L * Pw n L * Pw n L ^ 3 := by
+          apply Nat.mul_le_mul
+          · exact Nat.mul_le_mul hLP hnP
+          · exact h56
+      _ = Pw n L ^ 5 := by ring
+  have h1 : N * L ≤ Pw n L ^ 6 := by
+    calc N * L ≤ Pw n L ^ 5 * Pw n L := Nat.mul_le_mul hNw5 hLP
+      _ = Pw n L ^ 6 := by ring
+  have h2' : c * n * B2 ≤ Pw n L ^ 6 :=
+    h2.trans (Nat.pow_le_pow_right hPP (by norm_num : 5 ≤ 6))
+  have hsum : N * L + c * n * B2 ≤ Pw n L ^ 7 := by
+    calc N * L + c * n * B2 ≤ Pw n L ^ 6 + Pw n L ^ 6 := Nat.add_le_add h1 h2'
+      _ = 2 * Pw n L ^ 6 := by ring
+      _ ≤ Pw n L * Pw n L ^ 6 := Nat.mul_le_mul_right _ hP2
+      _ = Pw n L ^ 7 := by ring
+  have hlt : Pw n L ^ 7 < 2 ^ width n L :=
+    pw_pow_lt_width (n := n) (L := L) (a := 7) (by norm_num) (by omega)
+  exact lt_of_le_of_lt hsum hlt
+
+/-- The absolute difference of two words fits. -/
+theorem absDiff_lt_width {W D E : ℕ} (hD : D < 2 ^ W) (hE : E < 2 ^ W) :
+    (D - E) + (E - D) < 2 ^ W := by
+  rcases le_total E D with h | h
+  · have h0 : E - D = 0 := Nat.sub_eq_zero_of_le h
+    have h1 : D - E ≤ D := Nat.sub_le _ _
+    omega
+  · have h0 : D - E = 0 := Nat.sub_eq_zero_of_le h
+    have h1 : E - D ≤ E := Nat.sub_le _ _
+    omega
+
+set_option maxHeartbeats 800000 in
+/-- **The numerator stage.**  From `P, N` with `(P : Z) - N = fhatInt`, the
+multiplicity `c`, and the prepared `B2`, the eight-instruction block runs in
+`17` steps and leaves `d = |L fhatInt - c n B2|`. -/
+theorem dStage_runs {L n u : ℕ} (st : State (width n L)) (hgate : gate L u n = true)
+    (hL : 2 ≤ L) (hu : 3 ≤ u) (h17 : L ≤ 17) (P N c B2 : ℕ)
+    (hP : regVal st rAccP = P) (hN : regVal st rAccN = N)
+    (hC : regVal st rC = c) (hNn : regVal st rN = n) (hLr : regVal st rL = L)
+    (hB2 : regVal st rB2 = B2) (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hPle : P ≤ n * (2 * 59 ^ (L - 1)))
+    (hNle : N ≤ n * (2 * 59 ^ (L - 1))) (hcL : c ≤ L) :
+    ∃ t, Runs (block dCode) st t 17 ∧
+      regVal t rdD = ((L : ℤ) * ((P : ℤ) - (N : ℤ)) - (c : ℤ) * (n : ℤ) * (B2 : ℤ)).natAbs := by
+  have hDlt := mul_L_lt_width hgate hL hu h17 hPle
+  have hElt := eTerm_lt_width hgate hL hu h17 hNle hcL hB2def
+  have hXYlt : (P * L - (N * L + c * n * B2)) + ((N * L + c * n * B2) - P * L) <
+      2 ^ width n L := absDiff_lt_width hDlt hElt
+  have hNLlt : N * L < 2 ^ width n L :=
+    lt_of_le_of_lt (Nat.le_add_right _ _) hElt
+  have hB2pos : 0 < B2 := by rw [hB2def]; positivity
+  have hcnB2lt : c * n * B2 < 2 ^ width n L :=
+    lt_of_le_of_lt (Nat.le_add_left _ _) hElt
+  have hcnlt : c * n < 2 ^ width n L :=
+    lt_of_le_of_lt (Nat.le_mul_of_pos_right _ hB2pos) hcnB2lt
+  let b0 := st
+  let b1 := (Instr.bin .mul rdD rAccP rL).exec b0
+  let b2 := (Instr.bin .mul rdE rAccN rL).exec b1
+  let b3 := (Instr.bin .mul rdX rC rN).exec b2
+  let b4 := (Instr.bin .mul rdX rdX rB2).exec b3
+  let b5 := (Instr.bin .add rdE rdE rdX).exec b4
+  let b6 := (Instr.bin .sub rdX rdD rdE).exec b5
+  let b7 := (Instr.bin .sub rdY rdE rdD).exec b6
+  let b8 := (Instr.bin .add rdD rdX rdY).exec b7
+  have hrun : Runs (block dCode) st b8 17 := by
+    have h := block_runs dCode st
+    have he : execBlock dCode st = b8 := rfl
+    rw [he] at h
+    rwa [dCode_length] at h
+  have v1 : regVal b1 rdD = P * L := bin_mul_val b0 rdD rAccP rL _ _ hP hLr hDlt
+  have v1N : regVal b1 rN = n := by
+    simp (config := { decide := true }) [b1, b0, Instr.exec, at_put_other]
+    exact hNn
+  have v1C : regVal b1 rC = c := by
+    simp (config := { decide := true }) [b1, b0, Instr.exec, at_put_other]
+    exact hC
+  have v1L : regVal b1 rL = L := by
+    simp (config := { decide := true }) [b1, b0, Instr.exec, at_put_other]
+    exact hLr
+  have v1B2 : regVal b1 rB2 = B2 := by
+    simp (config := { decide := true }) [b1, b0, Instr.exec, at_put_other]
+    exact hB2
+  have v2 : regVal b2 rdE = N * L := bin_mul_val b1 rdE rAccN rL _ _ (by
+      exact regVal_exec_of_preserves b1 (Instr.bin .mul rdE rAccN rL) rAccN (by decide) ▸ hN)
+      v1L hNLlt
+  have v2D : regVal b2 rdD = P * L := by
+    simp (config := { decide := true }) [b2, b1, b0, Instr.exec, at_put_other]
+    exact v1
+  have v2C : regVal b2 rC = c := by
+    simp (config := { decide := true }) [b2, b1, b0, Instr.exec, at_put_other]
+    exact v1C
+  have v2N : regVal b2 rN = n := by
+    have h : regVal b2 rN = regVal b1 rN :=
+      regVal_exec_of_preserves b1 (Instr.bin .mul rdE rAccN rL) rN (by decide)
+    rw [h]
+    exact v1N
+  have v2B2 : regVal b2 rB2 = B2 := by
+    simp (config := { decide := true }) [b2, b1, b0, Instr.exec, at_put_other]
+    exact v1B2
+  have v3 : regVal b3 rdX = c * n := bin_mul_val b2 rdX rC rN _ _ v2C v2N (by
+      exact hcnlt)
+  have v3D : regVal b3 rdD = P * L := by
+    simp (config := { decide := true }) [b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v2D
+  have v3E : regVal b3 rdE = N * L := by
+    simp (config := { decide := true }) [b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v2
+  have v3B2 : regVal b3 rB2 = B2 := by
+    simp (config := { decide := true }) [b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v2B2
+  have v4 : regVal b4 rdX = c * n * B2 := bin_mul_val b3 rdX rdX rB2 _ _ v3 v3B2 (by
+      exact hcnB2lt)
+  have v4D : regVal b4 rdD = P * L := by
+    simp (config := { decide := true }) [b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v3D
+  have v4E : regVal b4 rdE = N * L := by
+    simp (config := { decide := true }) [b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v3E
+  have v5 : regVal b5 rdE = N * L + c * n * B2 :=
+    bin_add_val b4 rdE rdE rdX _ _ v4E v4 (by omega)
+  have v5D : regVal b5 rdD = P * L := by
+    simp (config := { decide := true }) [b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v4D
+  have v6 : regVal b6 rdX = P * L - (N * L + c * n * B2) :=
+    bin_sub_val b5 rdX rdD rdE _ _ v5D v5
+  have v6E : regVal b6 rdE = N * L + c * n * B2 := by
+    simp (config := { decide := true }) [b6, b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v5
+  have v6D : regVal b6 rdD = P * L := by
+    simp (config := { decide := true }) [b6, b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v5D
+  have v7 : regVal b7 rdY = (N * L + c * n * B2) - P * L :=
+    bin_sub_val b6 rdY rdE rdD _ _ v6E v6D
+  have v7X : regVal b7 rdX = P * L - (N * L + c * n * B2) := by
+    simp (config := { decide := true }) [b7, b6, b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact v6
+  refine ⟨b8, hrun, ?_⟩
+  have v8 : regVal b8 rdD =
+      (P * L - (N * L + c * n * B2)) + ((N * L + c * n * B2) - P * L) :=
+    bin_add_val b7 rdD rdX rdY _ _ v7X v7 hXYlt
+  rw [v8, ← natAbs_nat_sub (P * L) (N * L + c * n * B2)]
+  congr 1
+  push_cast
+  ring
+
+end AssemblyP1.Noisy5BLGuardRAM14
