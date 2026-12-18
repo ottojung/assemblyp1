@@ -3944,6 +3944,27 @@ printed digit. Repair: R-O5R5-1 (Lemma 3.1's proof justified the two shift
 families with the wrong letters; statement unchanged). No leaf is upgraded:
 O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-18, O5 res6 packet; unaudited).**
+[x10-o5-res6-506.md](x10-o5-res6-506.md) (exact verifier
+`verify_506_x10_o5_res6.py`) takes up `RES'''` on the `P_0`-poor part after
+the res5 audit repair R-O5R5-1. Proved: the exact good-set minimum
+`Psi = Psi_0 + 2 T_exact(S)` with `T_exact = min_{|r|>=16} G'_r` and
+`T_run(S) <= T_exact(S)` (the run form is a certified lower bound and the
+exact form is the value); the located bounds `P_0 >= p_loc - Sigma0`,
+`P_0 >= P - S1`, `P <= p_loc + S1`, `2P_0 - P >= p_loc - S_sum`,
+`P_0 <= min(P, p_loc)` with `S1 = S_sum - Sigma0`, hence
+`{P > 0.559556...} subseteq RED_pos` and `{P >= 61/100} subseteq RED_exact`
+at every `L >= 400`; and an exact tuple satisfying every located bound with
+`P > 1/3` and `Psi_0 = 0`, so those bounds alone cannot decide goal 1. The
+exact search of `RES'''` extends the res5 eight-word family by
+`W_18 = A^77 C G^92 T^230`, `W_20 = A^47 C G^122 T^230` and the control
+`W_P = A^95 C G^135 T^169` (all `L = 400`, 105-prime CRT in
+`[6498343, 6499991]`, disjoint from every earlier O5 prime set, exactness
+bound `n p^2 < 2^53` checked): `W_02`, `W_18`, `W_20` are in
+`RES'' cap RED_exact` and `W_P` is below the gate (`P <= 1/3`); no member of
+`RES'''` and no `P_0`-poor member of `RES''` is found. `RES''' = empty` stays
+neither proved nor refuted; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
