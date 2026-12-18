@@ -3367,6 +3367,66 @@ far faster than their bound, so `S_c = 24.43` (dominated by `j = 1`, not
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X4-1-R-X4-12 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law5 packet; unaudited).** The note
+[x10-o4-law5-506.md](x10-o4-law5-506.md) (exact verifier
+[verify_506_x10_o4_law5.py](verify_506_x10_o4_law5.py), `3015` exact checks,
+`9` of `9` mutations caught) restates the two-sided (MI) at `e = L/4`
+(`m = 4`, `N = e-3`, `A = gA_4^N`) at its audited scope and adds: the exact
+counterexample to the plain binomial upper bound with its exact integer values
+`A_2 = 142495206 > 116596804 = s^2 B_2`; the Gaussian second-difference
+inequality `log R_1(k) <= (k-mu)/V` checked as labelled computational evidence
+for all `k` at `N = 3..200` (worst margin `-3.212` at `N = 200, k = 1`) and
+at `k = 1` for `N = 3..5000` (tightest margin `-0.000648` at `N = 1201`), never
+used as a premise; and the exact diagnosis of why a direct Riccati induction
+stalls (the recurrence puts `rho(k-1)` in the denominator, so an upper bound on
+`rho(k-1)` yields a lower bound on `rho(k)`, not an upper bound). The upper half
+of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+**Progress, not a closure (2026-12-18, O4 law6 packet; unaudited).** The note
+[x10-o4-law6-506.md](x10-o4-law6-506.md) (exact verifier
+[verify_506_x10_o4_law6.py](verify_506_x10_o4_law6.py), `101` exact checks,
+`4` of `4` mutations caught, about `20` s) attacks the upper half of (MI) by
+the Fourier route. Proved: the exact `|phi|^2` identity for a three-term bulk
+law and the exponential bound `|phi(t)| <= exp(-c t^2)` on `|t| <= pi` with
+`c = p_1(p_0+p_2)/5 ~ 1.66497*10^-4` for `gA_4`; the Cauchy remainder
+`C_rem < 4.52*10^-10` for `log phi` at `|t| <= 1`; and an explicit lattice
+local limit theorem with error
+`Eta(N,K) = exp(K^2/2 + Ee(N,K)) - 1`, effective (`< 1`) at `N0 = 60000`,
+`K = 1`. The obstruction is structural: `N Ee(N,1) >= 23 sqrt(N)` because
+the third cumulant `kappa_3 = 1077901/1296000000` is non-zero, so this route
+gives only `T_{j,j'} - 1 = O(N^(-1/2))` and can never give the `O(1/N)` of
+(MI) (the exact `N Ee(N,1)/sqrt(N)` is `25.34, 24.82, 23.80, 23.65` at
+`N = 60000, 10^5, 6*10^5, 10^6`). Exact computation on `3 <= N <= 200` gives
+`b_j^2 = sup N(S_j-1) = 1201.3237, 1.3106*10^6, ..., 6.5093*10^31` for
+`j = 1..9` (both bulk laws) and the two-sided (MI) table is verified for
+`3 <= N <= 100`, all `j, j' <= 9`; the conditional `L chi^2` constant with
+the proved coefficient bounds is `3.95*10^27` (the exact `c_j` of audit
+R-X4-7 give far smaller values). The exact gap is `200 < N < 60000`. The
+upper half of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)`
+stays a **conjecture**, Corollary 6.2 stays conditional, and **O4 stays
+OPEN.**
+
+**Independent audit (2026-12-18, O4 law5 + law6 audit).** The notes
+[x10-o4-law5-506.md](x10-o4-law5-506.md) and
+[x10-o4-law6-506.md](x10-o4-law6-506.md) are independently audited in
+[x10-o4-law6-506-review.md](x10-o4-law6-506-review.md) §0 (own exact
+verifier [verify_506_x10_o4_law6_audit.py](verify_506_x10_o4_law6_audit.py),
+`3564` exact checks, about `40 s`, no shared code): law5 **PASS** (all five
+proved lemmas, the `U'_0, V'_0` values and the Riccati obstruction
+re-derived); law6 **PASS with repairs** R-X6-1-R-X6-10 (applied in the
+note's Section 11 and in law5 Section 6; the repaired notes are not
+re-audited). The `|phi|^2` identity, the exponential constant `c =
+p_1(p_0+p_2)/5`, the Cauchy remainder and the corrected LLT error
+(`Ee(60000,1) = 0.114608`, `Eta(60000,1) = 0.8489 < 1` instead of `0.829`)
+reproduce; the `sqrt(N)` obstruction holds with the corrected cubic
+constant `> 25`; the `b_j^2` suprema on `3 <= N <= 200` and the two-sided
+(MI) table on `3 <= N <= 100` reproduce for both bulk laws. The upper half
+of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
+**conjecture**, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X6-1-R-X6-10 (applied on this audit branch); law5 passes as written apart from the shared display repair R-X6-7, and every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
