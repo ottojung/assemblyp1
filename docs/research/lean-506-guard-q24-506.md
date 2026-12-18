@@ -3,7 +3,10 @@
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM14.lean`, the multiplicity `countSmall` and the
 absolute numerator `d` refined operationally and composed with the q23
-`fhatInt` stage**.  No independent review of this packet exists yet.
+`fhatInt` stage**.  Independently reviewed in
+[lean-506-guard-q24-review-506.md](lean-506-guard-q24-review-506.md): PASS
+with repairs R1-R2 (documentation and verifier; no Lean statement
+changes), E43 stays OPEN.
 Session 50, 2026-12-17/18, branch `research/506-s50-leanq24-20261217`,
 based on `origin/research/506-s50-leanq23-20261217` (tip `74e50ee6`) with
 `origin/optimal-noisy` merged in.  Exactly `epsilon = 1/20`; no other noise
@@ -176,8 +179,8 @@ What is refined operationally, with exact `Runs` derivations:
 | composed `cntCode; fhatCode; dCode` | `24 L^2 + 4 L + 9 + (n (56 L + 22) + 11) + 19` |
 
 Under `L <= 17` the counting stage is a constant (`24 * 17^2 + 4 * 17 + 9
-= 7012`), and the composed cost is at most `78 n L + 7012 + 11 + 17 + 2 =
-78 n L + 7042`: linear in `n L` with an explicit constant, plus the
+= 7013`), and the composed cost is at most `78 n L + 7013 + 11 + 17 + 2 =
+78 n L + 7043`: linear in `n L` with an explicit constant, plus the
 address bound.  What is **not** proved: the support enumeration, the
 per-word loop, the `smallLinOK` bit, the `(S)` conjunction of the three
 bits and the short-circuit assembly of `psiOK`.
@@ -189,7 +192,7 @@ denominator `L n B2` (computed by q22 from `c`, `u`, `B`), and the
 comparison bit itself (`linCmp_runs` of q22 consumes `d`, `L n`, `t`,
 `den`).
 
-STATUS: <<E43 stays OPEN: this packet refines the window multiplicity countSmall (the cyclic start count, one Runs cntCode of cost 24 L^2 + 4 L + 9) and the absolute numerator d = |L fhatInt - c n B2| (the eight-instruction dCode in 17 steps, with the word fits under the gate and L <= 17), composed with the q23 fhatInt stage into one Runs of cost 24 L^2 + 4 L + 9 + (n (56 L + 22) + 11) + 19 leaving countSmall and linD; but the support enumeration, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+STATUS: <<E43 stays OPEN: this packet refines the window multiplicity countSmall (the cyclic start count, one Runs cntCode of cost 24 L^2 + 4 L + 9) and the absolute numerator d = |L fhatInt - c n B2| (the eight-instruction dCode in 17 steps, with the word fits under the gate and L <= 17), composed with the q23 fhatInt stage into one Runs of cost 24 L^2 + 4 L + 9 + (n (56 L + 22) + 11) + 19 leaving countSmall and linD, with B2 = 2 * 56^(L-1) a prepared register input; but the support enumeration, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
 
 ## 3. What the verifier checks
 
@@ -197,15 +200,18 @@ STATUS: <<E43 stays OPEN: this packet refines the window multiplicity countSmall
 checks with exact integer arithmetic:
 
 * the register aliases of `Noisy5BLGuardRAM14`, resolving the aliases that
-  point into `Noisy5BLGuardRAM13` through that module's parsed table (each
-  resolves to an index below `32`, and the registers used together in one
-  block are pairwise distinct);
+  point into `Noisy5BLGuardRAM13` through that module's parsed table (the
+  complete alias table is pinned exactly, each resolves to an index below
+  `32`, and the registers used together in one block are pairwise distinct);
 * the exact opcode and operand sequence of `cntBody`, `cntSetup`,
   `cntTail`, `cntInit` and `dCode`, and the exact code trees `cntLoop`,
   `cntOuterBody` and `cntCode` (a small parser, not a substring search);
 * the full declarations (binders and type) of the thirteen registered
   endpoints, compared verbatim after whitespace normalisation - not by
-  substring;
+  substring - and the auxiliary declarations that carry the multiplicity
+  semantics (`cmpMatch`, `startInd`, `countStarts`, the three invariants
+  `CntIn`/`CntJInv`/`CntInv`, and their specification, length and
+  word-fit lemmas);
 * the `Runs` costs stated in the module against the parsed programs
   (`23`, `24 (L-1-k) + 1`, `11`, `13`, `24 L + 3`, `i (24 L + 4) + 1`,
   `7`, `24 L^2 + 4 L + 9`, `17`) and the composed total, for every
@@ -230,18 +236,20 @@ It checks no proof term; those are checked by `lake build`.
   in the clean word-RAM cost model, composed with the q23 `fhatInt`
   stage, and what part of E43 does this packet close?
 - **Result.** Yes for both: `cntStage_runs` (one `Runs cntCode` of cost
-  `24 L^2 + 4 L + 9`, at most `7012` under `L <= 17`, leaving
+  `24 L^2 + 4 L + 9`, at most `7013` under `L <= 17`, leaving
   `countSmall`) and `dStage_runs` (17 steps, leaving `|L P - (L N + c n
   B2)|`), composed in `fhatCntDStage_runs` with the q23 stage into one
   `Runs` of cost `24 L^2 + 4 L + 9 + (n (56 L + 22) + 11) + 19` (at most
-  `78 n L + 7042`), every intermediate word below `2^width` under the
+  `78 n L + 7043`), every intermediate word below `2^width` under the
   gate and `L <= 17`.  The support loop, the `smallLinOK` bit, the `(S)`
   assembly and the whole-guard assembly are not done, so E43 stays OPEN.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   the module and for `AssemblyP1`; the thirteen registered endpoints
   report only `[propext, Classical.choice, Quot.sound]`), plus a
   structural, statement-level and arithmetic check of the parsed programs
-  and declarations in the verifier.  Not yet independently reviewed.
+  and declarations in the verifier.  Independently reviewed in
+  [lean-506-guard-q24-review-506.md](lean-506-guard-q24-review-506.md):
+  PASS with repairs R1-R2 (documentation and verifier).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stages are combinatorial
   and do not use the noise rate); `n >= 1`, `2 <= L <= 17` where the `(S)`
   branch applies; word width `width n L`; `gate L u n = true` where the
@@ -250,8 +258,8 @@ It checks no proof term; those are checked by `lake build`.
   `p < L`; `B2 = 2 * 56^(L-1)` is a prepared register input.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM14.lean`; the thirteen
   `#print axioms` registrations in `AssemblyP1.lean`;
-  [verify_506_guard_q24.py](verify_506_guard_q24.py) (OK, 17093 checks,
-  19 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry
+  [verify_506_guard_q24.py](verify_506_guard_q24.py) (OK, 21832 checks,
+  23 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry
   E43; `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
 - **Failed approaches.** (1) Giving `Pw n L ^ a < 2 ^ width n L` to
