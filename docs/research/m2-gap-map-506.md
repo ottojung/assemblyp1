@@ -3774,6 +3774,33 @@ environment. No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
 **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L9-1-R-O4L9-5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law10 packet; unaudited).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) (verifier
+[verify_506_x10_o4_law10.py](verify_506_x10_o4_law10.py), `756` exact checks
+in the default run, `9` of `9` statement-level mutations caught) proves the
+diagonal bound `S_1(N) <= 1 + b_1^2/N` (`b_1 = 35`) for **every** `N >= 4001`
+and both bulk laws (Theorem 10.2), hence with the certified table for every
+`N >= 3`: the open range `N >= 57402` of the law9 note is closed for the
+diagonal. The route is a sharpened Riccati moment bound: the two-step lower
+bound `l(k-1)` for `rho` keeps the `p_2` denominator term to first order; a
+Bernstein-certified polynomial majorant `h_5 <= g` on `[0,1/8]`; the exact
+`1/(1-x)^2` truncation; the discrete correction `q = 1/2`; and a final
+polynomial certificate `(1 + 1224/N - F(N)) N^18 >= 0` for `N >= 4001`,
+checked coefficientwise on `G(4001+u)` in exact rational arithmetic. The
+majorant constant at the mean is `0.999999931426...` (below `1`) for `gA_4`,
+where the law9 truncation is `1.0003708...` (above `1`), and the tail
+`3 (p_1/p_2)^2 N^3 e^{-lam N}` with `lam > 1/40` is below `1/N`. Hence the
+`(1,1)` entry of (MI) holds for every `N >= 3`. The `j >= 2` diagonals are
+only certified on `[4001,10^7]` (finite Bernstein certificates), so the
+two-sided (MI) is **still not proved**; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+Computed certified interval: the ladder points `N = 10^4, 2*10^4, 5*10^4`
+are re-certified by the repaired final law9 verifier (`16.5 s`, `45.2 s`,
+`148.0 s`, both laws, all pairs), completing the ladder `5000..10^5` with the
+final revision (`10^6` by the law8 stream, `43 MB`); the sweep of
+`[41,4000]` costs `O(N)` per `N` (`75.9 s` for `[2042,2100]`), so the rest is
+left to the proof above.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
