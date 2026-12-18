@@ -3221,6 +3221,22 @@ far faster than their bound, so `S_c = 24.43` (dominated by `j = 1`, not
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X4-1-R-X4-12 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law5 packet; unaudited).** The note
+[x10-o4-law5-506.md](x10-o4-law5-506.md) (exact verifier
+[verify_506_x10_o4_law5.py](verify_506_x10_o4_law5.py), `3015` exact checks,
+`9` of `9` mutations caught) restates the two-sided (MI) at `e = L/4`
+(`m = 4`, `N = e-3`, `A = gA_4^N`) at its audited scope and adds: the exact
+counterexample to the plain binomial upper bound with its exact integer values
+`A_2 = 142495206 > 116596804 = s^2 B_2`; the Gaussian second-difference
+inequality `log R_1(k) <= (k-mu)/V` checked as labelled computational evidence
+for all `k` at `N = 3..200` (worst margin `-3.212` at `N = 200, k = 1`) and
+at `k = 1` for `N = 3..5000` (tightest margin `-0.000648` at `N = 1201`), never
+used as a premise; and the exact diagnosis of why a direct Riccati induction
+stalls (the recurrence puts `rho(k-1)` in the denominator, so an upper bound on
+`rho(k-1)` yields a lower bound on `rho(k)`, not an upper bound). The upper half
+of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
