@@ -636,6 +636,32 @@ theorem GuardIn.of_frame {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
   · exact hin.hQw
   · exact hin.hGw
 
+/-- `GuardIn` is determined by the memory image plus the two register values. -/
+theorem GuardIn.of_mem_eq {L n u B2 rb gb cb gBase qbase : ℕ}
+    {st t : State (width n L)} {g : DNARead L} {rr : Fin n → DNARead L}
+    (hin : GuardIn st L n u B2 rb gb cb gBase qbase g rr) (hmem : t.mem = st.mem)
+    (hN : regVal t 0 = n) (hL : regVal t 1 = L) :
+    GuardIn t L n u B2 rb gb cb gBase qbase g rr := by
+  refine ⟨hN, hL, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [memVal_def, hmem]; exact hin.hU
+  · rw [memVal_def, hmem]; exact hin.hCb
+  · rw [memVal_def, hmem]; exact hin.hGBase
+  · rw [memVal_def, hmem]; exact hin.hQBase
+  · rw [memVal_def, hmem]; exact hin.hNL4
+  · rw [memVal_def, hmem]; exact hin.hNL8
+  · rw [memVal_def, hmem]; exact hin.hU2
+  · rw [memVal_def, hmem]; exact hin.hOne
+  · intro a b; rw [hmem]; exact hin.hReads a b
+  · intro j; rw [hmem]; exact hin.hGenome j
+  · intro j; rw [hmem]; exact hin.hGMem j
+  · intro a; rw [hmem]; exact hin.hCnt a
+  · obtain ⟨h1, h2⟩ := hin.hAcc
+    exact ⟨fun a => by rw [hmem]; exact h1 a, fun a => by rw [hmem]; exact h2 a⟩
+  · intro j; rw [hmem]; exact hin.hQTab j
+  · exact hin.hCb4
+  · exact hin.hQw
+  · exact hin.hGw
+
 /-! ## 8. The equality test and the guard reload -/
 
 /-- Test the `(BND)` bit against `1`. -/
