@@ -15,8 +15,9 @@ The script does not restate the Lean programs by substring search.  It
     with the stage costs ``bndStage <= 2944 nL + 25`` and
     ``guardMidCode <= 4000 (nL + 1)``, checking the bound ``7000 (nL+1)``
     for ``1 <= n <= 32`` and ``2 <= L <= 17``;
-  * the full declarations (binders and type) of nine registered endpoints,
-    compared verbatim after whitespace normalisation -- not by substring;
+  * the full declarations (binders and type) of the eleven registered
+    endpoints (and of ``allOK_eq``), compared verbatim after whitespace
+    normalisation -- not by substring;
   * no ``sorry``/``admit``/``axiom``/``native_decide``/``unsafe``/
     ``partial``/``extern``/``implemented_by``/``opaque`` in either module;
   * the exact ordered registration list in ``AssemblyP1.lean``;
@@ -351,6 +352,9 @@ def parse_instr_def(src: str, name: str) -> str:
 
 
 EXPECTED = {
+    "Runs.det":
+        '{w : ℕ} {c : Code} {s t u : State w} {j k : ℕ} (h1 : Runs c s t j) '
+        '(h2 : Runs c s u k) : t = u',
     "bndSetup20_spec":
         '{L n u B2 rb gb cb gBase qbase bndBase : ℕ} (st : State (width n L)) '
         '(g : DNARead L) (rr : Fin n → DNARead L) '
@@ -392,12 +396,36 @@ EXPECTED = {
         '(∀ a : ℕ, a < 2 ^ width n L → '
         '(∀ j : Fin (GB L), a ≠ base + 2 * j.val ∧ a ≠ base + 2 * j.val + 1) → '
         't.mem (encode (width n L) a) = st.mem (encode (width n L) a))',
+    "GuardIn.of_frame":
+        '{L n u B2 rb gb cb gBase qbase bndBase : ℕ} {st t : State (width n L)} '
+        '{g : DNARead L} {rr : Fin n → DNARead L} '
+        '(hin : GuardIn st L n u B2 rb gb cb gBase qbase g rr) '
+        '(hfr : ∀ a : ℕ, a < 2 ^ width n L → '
+        '(∀ j : Fin (GB L), a ≠ bndBase + 2 * j.val ∧ a ≠ bndBase + 2 * j.val + 1) → '
+        't.mem (encode (width n L) a) = st.mem (encode (width n L) a)) '
+        '(hLow : 17 ≤ bndBase) (hSB : bndBase + 2 * GB L ≤ SB) '
+        '(hDisjR : bndBase + 2 * GB L ≤ rb) (hDisjG : rb + n * L ≤ gb) '
+        '(hRbW : rb + n * L + L < 2 ^ width n L) (hGbW : gb + L ≤ 2 ^ width n L) '
+        '(hGw : gBase + 2 * L < 2 ^ width n L) '
+        '(hCbOut : cb + 4 ≤ bndBase ∨ bndBase + 2 * GB L ≤ cb) '
+        '(hAcc4Out : n * L + 8 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 4) '
+        '(hAcc8Out : n * L + 12 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 8) '
+        '(hAccW : n * L + 12 < 2 ^ width n L) '
+        '(hQOut : qbase + 9 * AssemblyP1.Noisy5BLGuardPsi.GQ u ≤ bndBase ∨ '
+        'bndBase + 2 * GB L ≤ qbase) '
+        '(hQw : qbase + 9 * AssemblyP1.Noisy5BLGuardPsi.GQ u < 2 ^ width n L) '
+        '(hGBaseOut : gBase + 2 * L ≤ bndBase ∨ bndBase + 2 * GB L ≤ gBase) '
+        '(hN : regVal t 0 = n) (hL : regVal t 1 = L) : '
+        'GuardIn t L n u B2 rb gb cb gBase qbase g rr',
     "GuardIn.of_mem_eq":
         '{L n u B2 rb gb cb gBase qbase : ℕ} {st t : State (width n L)} '
         '{g : DNARead L} {rr : Fin n → DNARead L} '
         '(hin : GuardIn st L n u B2 rb gb cb gBase qbase g rr) (hmem : t.mem = st.mem) '
         '(hN : regVal t 0 = n) (hL : regVal t 1 = L) : '
         'GuardIn t L n u B2 rb gb cb gBase qbase g rr',
+    "bndEqTest_runs":
+        '{L n : ℕ} (st : State (width n L)) : '
+        'Runs (block bndEqTest) st (execBlock bndEqTest st) 5',
     "bndEqTest_val":
         '{L n : ℕ} (st : State (width n L)) : '
         'regVal (execBlock bndEqTest st) 7 = (if regVal st wOK = 1 then 1 else 0)',
@@ -545,7 +573,9 @@ def verify_text(src20: str, src21: str, src_main: str) -> None:
     code_defs2 = dict(code_defs)
     code_defs2["bndGuardCode"] = code_defs["bndGuardCode"].replace(
         "block (ldList guardLd)", "block guardLdBlock")
-    verify_cost(code_defs2, {"bndSetup20": 31, "guardLdBlock": 2, "bndEqTest": 2})
+    # guardLd is `ldList [(0, cellN), (1, SB + 16)]`, i.e. four instructions
+    # (`ldFrom` = imm + load per pair), cost 2 * 4 + 1 = 9.
+    verify_cost(code_defs2, {"bndSetup20": 31, "guardLdBlock": 4, "bndEqTest": 2})
 
 
 def verify() -> None:
