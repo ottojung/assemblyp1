@@ -44,7 +44,7 @@ than matching by substring, and rejects a statement-level mutation suite).
 |---|---|
 | (1) Refactor the q15-q17 `(S)` stages onto `gateSmall_facts`/`VumFits`, then restate `sConj_runs`, `sBranch_runs`, `lGuard_runs` without the strong gate | **DONE for the `(S)` chain.** A bundle `GateFacts` (`Noisy5BLGuardCost`) replaces `hgate` in 23 declarations of the `(S)` subtree (`Cost`, `RAM5`, `RAM12`-`RAM18`), each old statement being kept as a wrapper; `RAM24` proves `GateFacts.of_gateSmall` from q32's `gateSmall_facts`, and `sBranch_runsW` / `lGuard_runsW` replace `gate L (u + 34) n` by `gateSmall L (u + 34) n`. |
 | (2) Add gate, primitivity and `(V)` at `u` to the small branch and `(U')` to the assembly, so one `Runs` outputs exactly `psiOK`, with an explicit cost polynomial | **PARTIAL (interface only).** `psiOK_small_iff` and `psiOK_big_iff` prove that `psiOK` is exactly the branch output conjoined with the remaining common bits (`psiOK = gate ∧ primOK ∧ vConjOK ∧ uOK ∧ SconjSmall` for `L <= 17`, `psiOK = allOK ∧ uOK` for `18 <= L`); the common stages are not assembled into one `Runs`. Cost unchanged (Section 2). |
-| (3) A `GuardIn20` layout with `SB` depending on the word width, satisfied for every admissible `n, L` | **NOT DONE.** `SB = 2 ^ 100` is still fixed; no layout is constructed. |
+| (3) A `GuardIn20` layout with `SB` depending on the word width, satisfied for every admissible `n, L` | **PARTIAL (arithmetic core).** `ScratchBelowLayout` is the address-field part of `GuardIn20` with the scratch region *below* the table (`SB + 32 <= bndBase`), and `exists_scratchBelowLayout` proves it satisfiable for every admissible `n, L`.  The `GuardIn20` bundle itself still has the fixed `SB = 2 ^ 100` field and the `Runs` theorems are not ported to the new direction. |
 | (4) Build the derived tables inside the guard program in `O(nL)`, or state which remain prepared | **NOT DONE.** They remain prepared inputs (Section 5). |
 | (5) The exact E43 theorem with an explicit `C` | **NOT DONE.** E43 remains OPEN (Section 7). |
 
@@ -54,7 +54,8 @@ New registered endpoints (each reports only axioms among
 `Noisy5BLGuardRAM24.sBranch_runsW`,
 `Noisy5BLGuardRAM24.lGuard_runsW`,
 `Noisy5BLGuardRAM24.psiOK_small_iff`,
-`Noisy5BLGuardRAM24.psiOK_big_iff`.
+`Noisy5BLGuardRAM24.psiOK_big_iff`,
+`Noisy5BLGuardRAM24.exists_scratchBelowLayout`.
 
 ## 1. What is established
 
@@ -166,13 +167,26 @@ and `hB2def` (`B2 = 2 * 56 ^ (L - 1)`) is an extra hypothesis, as in q28.
 
 ## 6. Layout satisfiability and vacuity
 
-Unchanged from q31: `GuardIn20` is a hypothesis bundle and no concrete
-layout is exhibited.  With `GB L = 16 (L - 1)` and `SB = 2 ^ 100`,
-`exists_bndBase` and `GuardIn20.not_of_SB_lt` show the two layout fields
-are satisfiable exactly on `32 L - 15 <= 2 ^ 100`; for `L > 2 ^ 95` the
-bundle is unsatisfiable and every endpoint taking it is vacuous.  The
-structural fix (make `SB` depend on `width n L`) is packet item (3), not
-attempted here.
+With `GB L = 16 (L - 1)` and `SB = 2 ^ 100`, `exists_bndBase` and
+`GuardIn20.not_of_SB_lt` show the table-below-scratch fields are
+satisfiable exactly on `32 L - 15 <= 2 ^ 100`; for `L > 2 ^ 95` the
+`GuardIn20` bundle is unsatisfiable and every endpoint taking it is vacuous.
+
+`ScratchBelowLayout` (`RAM24`) keeps every address field of `GuardIn20`
+but flips that one: `SB + 32 <= bndBase` (the scratch region below the
+table).  `exists_scratchBelowLayout` proves it for every admissible `n, L`,
+with the explicit witness
+`bndBase = SB + 32 + (nL + 16) + (2L + 32) + (22 + 9 GQ u)`,
+`rb = bndBase + 2 GB L`, `gb = rb + nL`, `cb = 17`, `qbase = 21`,
+`gBase = 25`; the table then fits because `bndBase + 2 GB L <= Pw^4 <
+2 ^ width`.  So the obstruction is the *direction* of the current field,
+not the word size.  Porting `GuardIn20` and the `Runs` theorems to this
+direction is packet item (3)'s remaining work.
+
+Operational note: the owner asked for every process below 1.5 GB, but a
+single-threaded Lean build of this project peaks at about 7 GB resident
+(measured with `resource.getrusage`), so the Lean builds were run one at a
+time in the foreground and the limit could not be met for them.
 
 ## 7. E43
 
@@ -219,9 +233,10 @@ Paused by the owner on 2026-12-18 (work resumes Tuesday).
 - **Result.** Yes for the chain and the two assembled theorems: 23 `(S)`
   declarations now take a `GateFacts` bundle and keep their old statements
   as wrappers, and `RAM24` proves `GateFacts.of_gateSmall`, `sBranch_runsW`,
-  `lGuard_runsW`, `psiOK_small_iff` and `psiOK_big_iff`.  The remaining
-  packet items (2)-(5), in particular the one-`Runs` `psiOK` assembly and
-  the exact E43 theorem, are not done.
+  `lGuard_runsW`, `psiOK_small_iff`, `psiOK_big_iff` and the layout
+  arithmetic `exists_scratchBelowLayout`.  The remaining packet items
+  (2)-(5), in particular the one-`Runs` `psiOK` assembly, the `GuardIn20`
+  port and the exact E43 theorem, are not done.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   `Noisy5BLGuardRAM24` and for `AssemblyP1`; the three new registered
   endpoints report only `[propext, Classical.choice, Quot.sound]`), plus a

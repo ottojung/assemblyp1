@@ -31,7 +31,7 @@ open AssemblyP1.Noisy5BLGuardRAM (encode_inj encode_ne ReadsFlat CntMem AccMem
   regVal_of_preserves)
 open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_lt_val
   regVal_execBlock_of_preserves mem_execBlock_of_all preserves_of_all VumFits
-  vumFits_of_gate)
+  vumFits_of_gate mulP mulPle lePw_of_pow)
 open AssemblyP1.Noisy5BLGuardRAM4 (execBlock_succ mov_val)
 open AssemblyP1.Noisy5BLGuardRAM7 (GB)
 open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
@@ -47,9 +47,10 @@ open AssemblyP1.Noisy5BLGuardRAM22 (sBranchCode bumpU bumpU_runs bumpU_spec
   GuardIn20.of_mem_eq)
 open AssemblyP1.Noisy5BLGuardRAM23 (gateSmall_facts gateSmall_facts_at_u34
   vumFits_at_u34_of_gateSmall)
-open AssemblyP1.Noisy5BLGuardCost (GateFacts)
+open AssemblyP1.Noisy5BLGuardCost (GateFacts Pw pw_pow_lt_width add_le_pw_succ two_mul_pw_le
+  const_le_pw le_pw_of_le two_le_pw)
 open AssemblyP1.Noisy5BLGuardQ7 (SconjSmall gateSmall gateSmall_eq_true_iff)
-open AssemblyP1.Noisy5BLGuardPsi (gate gate_eq_true_iff ceilLog2)
+open AssemblyP1.Noisy5BLGuardPsi (gate gate_eq_true_iff ceilLog2 GQ)
 open AssemblyP1.Noisy5BLGuardExact (letterSum letterSqSum psiOK smallConjOK smallConjOK_iff
   primOK uOK vConjOK)
 open AssemblyP1.Noisy5BLGuardCore (readCount)
@@ -258,5 +259,185 @@ theorem psiOK_big_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u :
   rw [ite_eq_right (by omega), ite_eq_left h18]
   simp only [Bool.and_eq_true]
   tauto
+
+/-! ## 4. The layout with the scratch region below the `(BND)` table -/
+
+/-- The address-only layout fields of `GuardIn20`, with the scratch region
+moved below the `(BND)` table: `SB + 32 <= bndBase` instead of
+`bndBase + 2 * GB L <= SB`.  This is the direction that can be met for every
+admissible `n, L`; the fields are exactly those of `GuardIn20` (and
+`GuardIn`) that constrain addresses. -/
+structure ScratchBelowLayout (n L u bndBase rb gb cb qbase gBase : ℕ) : Prop where
+  hLow : 17 ≤ bndBase
+  hSB : SB + 32 ≤ bndBase
+  hBndDisjR : bndBase + 2 * GB L ≤ rb
+  hDisjG : rb + n * L ≤ gb
+  hBndW : bndBase + 2 * GB L < 2 ^ width n L
+  hRbW : rb + n * L + L < 2 ^ width n L
+  hGbW : gb + L ≤ 2 ^ width n L
+  hCbOut : cb + 4 ≤ bndBase ∨ bndBase + 2 * GB L ≤ cb
+  hAcc4Out : n * L + 8 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 4
+  hAcc8Out : n * L + 12 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 8
+  hAccW : n * L + 12 < 2 ^ width n L
+  hQOut : qbase + 9 * GQ u ≤ bndBase ∨ bndBase + 2 * GB L ≤ qbase
+  hQw : qbase + 9 * GQ u < 2 ^ width n L
+  hGBaseOut : gBase + 2 * L ≤ bndBase ∨ bndBase + 2 * GB L ≤ gBase
+  hGw : gBase + 2 * L < 2 ^ width n L
+
+/-- The explicit scratch-below layout: the table sits just above `SB` and
+above every low region, the read and genome regions above it. -/
+def scratchBelowBase (n L u : ℕ) : ℕ :=
+  SB + 32 + (n * L + 16) + (2 * L + 32) + (22 + 9 * GQ u)
+
+set_option maxHeartbeats 800000 in
+/-- **The layout is not vacuous in the corrected direction.**  For every
+admissible `n, L` (the `GateFacts` bundle) there are `bndBase`, `rb`, `gb`,
+`cb`, `qbase`, `gBase` satisfying every address field of `GuardIn20` with the
+scratch region below the table.  This is the arithmetic core of packet item
+(3); it does not construct a state nor port the `Runs` theorems. -/
+theorem exists_scratchBelowLayout {n L u : ℕ} (hF : GateFacts n L u) :
+    ∃ bndBase rb gb cb qbase gBase : ℕ,
+      ScratchBelowLayout n L u bndBase rb gb cb qbase gBase := by
+  have hW := hF.hW
+  have hP2 : 2 ≤ Pw n L := lePw_of_pow hW
+  have hPpos : 0 < Pw n L := by omega
+  have hP35 : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
+  have hP301 : 301 ≤ Pw n L := (by norm_num : 301 ≤ 2 ^ 35).trans hP35
+  -- the four summand bounds
+  have hSB3 : SB + 32 ≤ Pw n L ^ 3 := by
+    have h1 : SB + 32 ≤ (2 : ℕ) ^ 105 := by unfold SB; norm_num
+    have h2 : (2 : ℕ) ^ 105 ≤ Pw n L ^ 3 := by
+      have h := Nat.pow_le_pow_left hP35 3
+      rwa [show ((2 : ℕ) ^ 35) ^ 3 = 2 ^ 105 by rw [← pow_mul]] at h
+    exact h1.trans h2
+  have hnL2 : n * L + 16 ≤ Pw n L ^ 2 := by
+    have h16 : 16 ≤ Pw n L := (by norm_num : 16 ≤ 2 ^ 35).trans hP35
+    calc n * L + 16 ≤ Pw n L + Pw n L := by
+          have := hF.hnLP; omega
+      _ = Pw n L * 2 := by ring
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul_left _ hP2
+      _ = Pw n L ^ 2 := by ring
+  have h2L2 : 2 * L + 32 ≤ Pw n L ^ 2 := by
+    have h3 : 3 ≤ Pw n L := by omega
+    calc 2 * L + 32 ≤ Pw n L + Pw n L + Pw n L := by
+          have := hF.hLP
+          have h32 : 32 ≤ Pw n L := le_trans (by norm_num : 32 ≤ 301) hP301
+          omega
+      _ = 3 * Pw n L := by ring
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul (by omega) le_rfl
+      _ = Pw n L ^ 2 := by ring
+  have hGQ2 : 22 + 9 * GQ u ≤ Pw n L ^ 2 := by
+    have huP := hF.huP
+    have hGQ : GQ u ≤ 6 * Pw n L + 25 := by
+      unfold GQ
+      nlinarith
+    calc 22 + 9 * GQ u ≤ 22 + 9 * (6 * Pw n L + 25) := by
+          exact Nat.add_le_add_left (Nat.mul_le_mul_left 9 hGQ) 22
+      _ = 54 * Pw n L + 247 := by ring
+      _ ≤ 55 * Pw n L := by
+          have h247 : 247 ≤ Pw n L := le_trans (by norm_num : 247 ≤ 301) hP301
+          omega
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul (by omega) le_rfl
+      _ = Pw n L ^ 2 := by ring
+  have hGB2 : 2 * GB L ≤ Pw n L ^ 2 := by
+    have h32 : 32 ≤ Pw n L := le_trans (by norm_num : 32 ≤ 301) hP301
+    have h32L : 32 * L ≤ Pw n L ^ 2 := by
+      calc 32 * L ≤ Pw n L * Pw n L := Nat.mul_le_mul h32 hF.hLP
+        _ = Pw n L ^ 2 := by ring
+    have heq : 2 * GB L = 32 * (L - 1) := by unfold GB; ring
+    rw [heq]
+    exact (Nat.mul_le_mul_left 32 (by omega : L - 1 ≤ L)).trans h32L
+  -- the table fits below the word: bndBase + 2 GB <= Pw^4
+  have hbase4 : scratchBelowBase n L u + 2 * GB L ≤ Pw n L ^ 4 := by
+    unfold scratchBelowBase
+    have h5 : Pw n L ^ 3 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 ≤
+        Pw n L ^ 4 := by
+      have h1 : Pw n L ^ 2 ≤ Pw n L ^ 3 :=
+        Nat.pow_le_pow_right hPpos (by norm_num : 2 ≤ 3)
+      calc Pw n L ^ 3 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2
+          ≤ Pw n L ^ 3 + Pw n L ^ 3 + Pw n L ^ 3 + Pw n L ^ 3 + Pw n L ^ 3 := by omega
+        _ = 5 * Pw n L ^ 3 := by ring
+        _ ≤ Pw n L * Pw n L ^ 3 := Nat.mul_le_mul_right _ (by omega : 5 ≤ Pw n L)
+        _ = Pw n L ^ 4 := by ring
+    have hsum : SB + 32 + (n * L + 16) + (2 * L + 32) + (22 + 9 * GQ u) + 2 * GB L ≤
+        Pw n L ^ 3 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 := by
+      have := hSB3
+      have := hnL2
+      have := h2L2
+      have := hGQ2
+      have := hGB2
+      omega
+    exact hsum.trans h5
+  refine ⟨scratchBelowBase n L u, scratchBelowBase n L u + 2 * GB L,
+    scratchBelowBase n L u + 2 * GB L + n * L, 17, 21, 25, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · -- hLow
+    unfold scratchBelowBase
+    omega
+  · -- hSB
+    unfold scratchBelowBase
+    omega
+  · -- hBndDisjR
+    omega
+  · -- hDisjG
+    omega
+  · -- hBndW
+    exact lt_of_le_of_lt hbase4 (pw_pow_lt_width (n := n) (L := L) (a := 4) (by norm_num) (by omega))
+  · -- hRbW
+    have h6 : Pw n L ^ 4 + n * L + L ≤ Pw n L ^ 5 := by
+      have h1 : n * L + L ≤ Pw n L + Pw n L := by have := hF.hnLP; have := hF.hLP; omega
+      have h2 : Pw n L ^ 4 + Pw n L ^ 4 ≤ Pw n L ^ 5 := by
+        calc Pw n L ^ 4 + Pw n L ^ 4 = Pw n L ^ 4 * 2 := by ring
+          _ ≤ Pw n L ^ 4 * Pw n L := Nat.mul_le_mul_left _ hP2
+          _ = Pw n L ^ 5 := by ring
+      have h3 : Pw n L + Pw n L ≤ Pw n L ^ 4 := by
+        have h5 : Pw n L ^ 4 = Pw n L ^ 2 * Pw n L ^ 2 := by ring
+        nlinarith [hP2, hPpos]
+      omega
+    have := hbase4
+    exact lt_of_le_of_lt (show (scratchBelowBase n L u + 2 * GB L) + n * L + L ≤ Pw n L ^ 5 by omega)
+      (pw_pow_lt_width (n := n) (L := L) (a := 5) (by norm_num) (by omega))
+  · -- hGbW
+    have h6 : Pw n L ^ 4 + n * L + L ≤ Pw n L ^ 5 := by
+      have h1 : n * L + L ≤ Pw n L + Pw n L := by have := hF.hnLP; have := hF.hLP; omega
+      have h2 : Pw n L ^ 4 + Pw n L ^ 4 ≤ Pw n L ^ 5 := by
+        calc Pw n L ^ 4 + Pw n L ^ 4 = Pw n L ^ 4 * 2 := by ring
+          _ ≤ Pw n L ^ 4 * Pw n L := Nat.mul_le_mul_left _ hP2
+          _ = Pw n L ^ 5 := by ring
+      have h3 : Pw n L + Pw n L ≤ Pw n L ^ 4 := by
+        have h5 : Pw n L ^ 4 = Pw n L ^ 2 * Pw n L ^ 2 := by ring
+        nlinarith [hP2, hPpos]
+      omega
+    have := hbase4
+    exact le_of_lt (lt_of_le_of_lt
+      (show (scratchBelowBase n L u + 2 * GB L) + n * L + L ≤ Pw n L ^ 5 by omega)
+      (pw_pow_lt_width (n := n) (L := L) (a := 5) (by norm_num) (by omega)))
+  · -- hCbOut
+    exact Or.inl (by unfold scratchBelowBase; omega)
+  · -- hAcc4Out
+    exact Or.inl (by unfold scratchBelowBase; omega)
+  · -- hAcc8Out
+    exact Or.inl (by unfold scratchBelowBase; omega)
+  · -- hAccW
+    have : n * L + 12 ≤ Pw n L ^ 2 := by
+      calc n * L + 12 ≤ Pw n L + Pw n L := by have := hF.hnLP; omega
+        _ = Pw n L * 2 := by ring
+        _ ≤ Pw n L * Pw n L := Nat.mul_le_mul_left _ hP2
+        _ = Pw n L ^ 2 := by ring
+    exact lt_of_le_of_lt this (pw_pow_lt_width (n := n) (L := L) (a := 2) (by norm_num) (by omega))
+  · -- hQOut
+    exact Or.inl (by unfold scratchBelowBase; omega)
+  · -- hQw
+    have : 21 + 9 * GQ u ≤ Pw n L ^ 2 := by
+      have := hGQ2
+      omega
+    exact lt_of_le_of_lt this (pw_pow_lt_width (n := n) (L := L) (a := 2) (by norm_num) (by omega))
+  · -- hGBaseOut
+    exact Or.inl (by unfold scratchBelowBase; omega)
+  · -- hGw
+    have : 25 + 2 * L ≤ Pw n L ^ 2 := by
+      have := h2L2
+      omega
+    exact lt_of_le_of_lt this (pw_pow_lt_width (n := n) (L := L) (a := 2) (by norm_num) (by omega))
 
 end AssemblyP1.Noisy5BLGuardRAM24

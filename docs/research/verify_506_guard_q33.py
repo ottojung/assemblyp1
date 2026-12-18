@@ -176,6 +176,27 @@ def any_binder_of_type(sig: str, ty: str) -> bool:
 # exact expected data
 # ---------------------------------------------------------------------------
 
+SCRATCH_FIELDS = [
+    ("hLow", "17 ≤ bndBase"),
+    ("hSB", "SB + 32 ≤ bndBase"),
+    ("hBndDisjR", "bndBase + 2 * GB L ≤ rb"),
+    ("hDisjG", "rb + n * L ≤ gb"),
+    ("hBndW", "bndBase + 2 * GB L < 2 ^ width n L"),
+    ("hRbW", "rb + n * L + L < 2 ^ width n L"),
+    ("hGbW", "gb + L ≤ 2 ^ width n L"),
+    ("hCbOut", "cb + 4 ≤ bndBase ∨ bndBase + 2 * GB L ≤ cb"),
+    ("hAcc4Out", "n * L + 8 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 4"),
+    ("hAcc8Out", "n * L + 12 ≤ bndBase ∨ bndBase + 2 * GB L ≤ n * L + 8"),
+    ("hAccW", "n * L + 12 < 2 ^ width n L"),
+    ("hQOut", "qbase + 9 * GQ u ≤ bndBase ∨ bndBase + 2 * GB L ≤ qbase"),
+    ("hQw", "qbase + 9 * GQ u < 2 ^ width n L"),
+    ("hGBaseOut", "gBase + 2 * L ≤ bndBase ∨ bndBase + 2 * GB L ≤ gBase"),
+    ("hGw", "gBase + 2 * L < 2 ^ width n L"),
+]
+
+EXPECTED_EXISTS_LAYOUT = ("{n L u : ℕ} (hF : GateFacts n L u) : ∃ bndBase rb gb cb qbase gBase : ℕ, "
+                          "ScratchBelowLayout n L u bndBase rb gb cb qbase gBase")
+
 GATEFACTS_FIELDS = [
     ("hW", "35 ≤ W n L"),
     ("hn0", "0 < n"),
@@ -238,6 +259,7 @@ EXPECTED_REGISTRATIONS = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.lGuard_runsW",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.psiOK_small_iff",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.psiOK_big_iff",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM24.exists_scratchBelowLayout",
 ]
 
 FORBIDDEN = ("sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
@@ -248,10 +270,10 @@ FORBIDDEN = ("sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
 # checks
 # ---------------------------------------------------------------------------
 
-def gatefacts_fields(src: str) -> list[tuple[str, str]]:
-    m = re.search(r"^structure GateFacts\b.*?\bwhere\b", src, re.M | re.S)
+def struct_fields(src: str, name: str) -> list[tuple[str, str]]:
+    m = re.search(r"^structure " + re.escape(name) + r"\b.*?\bwhere\b", src, re.M | re.S)
     if not m:
-        raise Fail("GateFacts structure not found")
+        raise Fail(name + " structure not found")
     rest = src[m.end():]
     fields = []
     for line in rest.splitlines():
@@ -268,8 +290,8 @@ def gatefacts_fields(src: str) -> list[tuple[str, str]]:
 
 def check_gatefacts_fields():
     src = read(COST)
-    check(gatefacts_fields(src) == GATEFACTS_FIELDS,
-          "GateFacts fields differ: %r" % (gatefacts_fields(src),))
+    check(struct_fields(src, "GateFacts") == GATEFACTS_FIELDS,
+          "GateFacts fields differ: %r" % (struct_fields(src, "GateFacts"),))
     # of_gate
     check(signature(src, "GateFacts.of_gate") == EXPECTED_OF_GATE,
           "GateFacts.of_gate statement differs")
@@ -288,6 +310,14 @@ def check_of_gatesmall():
     src = read(RAM24)
     check(signature(src, "GateFacts.of_gateSmall") == EXPECTED_OF_GATESMALL,
           "GateFacts.of_gateSmall statement differs")
+
+
+def check_layout():
+    src = read(RAM24)
+    check(struct_fields(src, "ScratchBelowLayout") == SCRATCH_FIELDS,
+          "ScratchBelowLayout fields differ")
+    check(signature(src, "exists_scratchBelowLayout") == EXPECTED_EXISTS_LAYOUT,
+          "exists_scratchBelowLayout statement differs")
 
 
 def check_psiOK_interface():
@@ -340,8 +370,9 @@ def check_twins():
 
 def check_ram24_empty():
     src = read(RAM24)
-    check(not re.search(r"^(def|abbrev|opaque)\s", src, re.M),
-          "RAM24 declares a def/abbrev/opaque")
+    defs = re.findall(r"^(?:def|abbrev|opaque)\s+([A-Za-z0-9_.']+)", src, re.M)
+    check(defs == ["scratchBelowBase"],
+          "RAM24 declares something other than the numeric scratchBelowBase: %r" % (defs,))
     check(not re.search(r"\bCode\b", src), "RAM24 mentions Code")
     # The only statements that mention Runs are the two copied branch theorems;
     # no new program or Runs derivation is introduced.
@@ -383,7 +414,7 @@ def mutation_tests():
         raise Fail("mutation not rejected: " + name)
 
     # field-level
-    fields = gatefacts_fields(src_cost)
+    fields = struct_fields(src_cost, "GateFacts")
     fields[9] = ("hLc", "L * (u + ceilLog2 L + 4) ≤ n")
     must_fail("GateFacts field", lambda: check(fields == GATEFACTS_FIELDS, "fields"))
 
@@ -424,6 +455,17 @@ def mutation_tests():
     for mut in (sig.replace("allOK", "midOK"), sig.replace("∧ uOK r = true", "")):
         must_fail("psiOK_big " + mut[:40], lambda m=mut: check(m == EXPECTED_PSIOK_BIG, "sig"))
 
+    # layout mutations: back to the unsatisfiable direction, and a dropped field
+    fields = struct_fields(src24, "ScratchBelowLayout")
+    fields[1] = ("hSB", "bndBase + 2 * GB L ≤ SB")
+    must_fail("layout hSB", lambda: check(fields == SCRATCH_FIELDS, "fields"))
+    must_fail("layout drop", lambda: check(fields[:-1] == SCRATCH_FIELDS, "fields"))
+    sig = signature(src24, "exists_scratchBelowLayout")
+    for mut in (sig.replace("GateFacts n L u", "gate L u n = true"),
+                sig.replace("qbase gBase : ℕ", "qbase : ℕ")):
+        must_fail("exists layout " + mut[:40],
+                  lambda m=mut: check(m == EXPECTED_EXISTS_LAYOUT, "sig"))
+
     # registration list
     must_fail("registrations", lambda: check(EXPECTED_REGISTRATIONS[1:] == EXPECTED_REGISTRATIONS,
                                             "regs"))
@@ -440,6 +482,7 @@ def main() -> int:
         check_gatefacts_fields()
         check_of_gatesmall()
         check_psiOK_interface()
+        check_layout()
         check_branch_rewrites()
         check_twins()
         check_ram24_empty()
