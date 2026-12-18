@@ -194,6 +194,17 @@ EXPECTED_OF_GATE = "{n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu
 EXPECTED_OF_GATESMALL = ("{n L u : ℕ} (hgate : gateSmall L u n = true) (hL : 2 ≤ L) "
                         "(hu : 34 ≤ u) : GateFacts n L u")
 
+EXPECTED_PSIOK_SMALL = (
+    "{L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ) (g : DNARead L) "
+    "(r : Fin n → DNARead L) (h17 : L ≤ 17) : psiOK hn hL hL2 u g r = true ↔ "
+    "gate L u n = true ∧ primOK g = true ∧ vConjOK hn (u + 2) g r = true ∧ "
+    "uOK r = true ∧ SconjSmall hL hL2 (u + 34) n g r")
+
+EXPECTED_PSIOK_BIG = (
+    "{L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ) (g : DNARead L) "
+    "(r : Fin n → DNARead L) (h18 : 18 ≤ L) : psiOK hn hL hL2 u g r = true ↔ "
+    "allOK L n u hn hL g r = true ∧ uOK r = true")
+
 # (module, old declaration, GateFacts twin)
 TWINS = [
     ("Noisy5BLGuardCost", "smallFit", "smallFit_of_gateFacts"),
@@ -225,6 +236,8 @@ EXPECTED_REGISTRATIONS = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.GateFacts.of_gateSmall",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.sBranch_runsW",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.lGuard_runsW",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM24.psiOK_small_iff",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM24.psiOK_big_iff",
 ]
 
 FORBIDDEN = ("sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
@@ -275,6 +288,14 @@ def check_of_gatesmall():
     src = read(RAM24)
     check(signature(src, "GateFacts.of_gateSmall") == EXPECTED_OF_GATESMALL,
           "GateFacts.of_gateSmall statement differs")
+
+
+def check_psiOK_interface():
+    src = read(RAM24)
+    check(signature(src, "psiOK_small_iff") == EXPECTED_PSIOK_SMALL,
+          "psiOK_small_iff statement differs")
+    check(signature(src, "psiOK_big_iff") == EXPECTED_PSIOK_BIG,
+          "psiOK_big_iff statement differs")
 
 
 def check_branch_rewrites():
@@ -393,6 +414,16 @@ def mutation_tests():
                 expected.replace("allOK L n u hn hL0 g rr", "allOK L n (u + 1) hn hL0 g rr")):
         must_fail("lGuard " + mut[:40], lambda m=mut: check(nsig == m, "sig"))
 
+    # psiOK interface mutations
+    sig = signature(src24, "psiOK_small_iff")
+    for mut in (sig.replace("gate L u n = true", "gateSmall L u n = true"),
+                sig.replace("(u + 34)", "(u + 33)"),
+                sig.replace("uOK r = true ∧ ", "")):
+        must_fail("psiOK_small " + mut[:40], lambda m=mut: check(m == EXPECTED_PSIOK_SMALL, "sig"))
+    sig = signature(src24, "psiOK_big_iff")
+    for mut in (sig.replace("allOK", "midOK"), sig.replace("∧ uOK r = true", "")):
+        must_fail("psiOK_big " + mut[:40], lambda m=mut: check(m == EXPECTED_PSIOK_BIG, "sig"))
+
     # registration list
     must_fail("registrations", lambda: check(EXPECTED_REGISTRATIONS[1:] == EXPECTED_REGISTRATIONS,
                                             "regs"))
@@ -408,6 +439,7 @@ def main() -> int:
     try:
         check_gatefacts_fields()
         check_of_gatesmall()
+        check_psiOK_interface()
         check_branch_rewrites()
         check_twins()
         check_ram24_empty()

@@ -43,7 +43,7 @@ than matching by substring, and rejects a statement-level mutation suite).
 | Packet item | State in this note |
 |---|---|
 | (1) Refactor the q15-q17 `(S)` stages onto `gateSmall_facts`/`VumFits`, then restate `sConj_runs`, `sBranch_runs`, `lGuard_runs` without the strong gate | **DONE for the `(S)` chain.** A bundle `GateFacts` (`Noisy5BLGuardCost`) replaces `hgate` in 23 declarations of the `(S)` subtree (`Cost`, `RAM5`, `RAM12`-`RAM18`), each old statement being kept as a wrapper; `RAM24` proves `GateFacts.of_gateSmall` from q32's `gateSmall_facts`, and `sBranch_runsW` / `lGuard_runsW` replace `gate L (u + 34) n` by `gateSmall L (u + 34) n`. |
-| (2) Add gate, primitivity and `(V)` at `u` to the small branch and `(U')` to the assembly, so one `Runs` outputs exactly `psiOK`, with an explicit cost polynomial | **NOT DONE.** `lGuard_runsW` still outputs only the `L`-conditional component (`SconjSmall` at `u + 34`, or `allOK`); the common gate/primitivity/`(V)`/`(U')` stages are not assembled onto the small branch. Cost unchanged (Section 2). |
+| (2) Add gate, primitivity and `(V)` at `u` to the small branch and `(U')` to the assembly, so one `Runs` outputs exactly `psiOK`, with an explicit cost polynomial | **PARTIAL (interface only).** `psiOK_small_iff` and `psiOK_big_iff` prove that `psiOK` is exactly the branch output conjoined with the remaining common bits (`psiOK = gate ∧ primOK ∧ vConjOK ∧ uOK ∧ SconjSmall` for `L <= 17`, `psiOK = allOK ∧ uOK` for `18 <= L`); the common stages are not assembled into one `Runs`. Cost unchanged (Section 2). |
 | (3) A `GuardIn20` layout with `SB` depending on the word width, satisfied for every admissible `n, L` | **NOT DONE.** `SB = 2 ^ 100` is still fixed; no layout is constructed. |
 | (4) Build the derived tables inside the guard program in `O(nL)`, or state which remain prepared | **NOT DONE.** They remain prepared inputs (Section 5). |
 | (5) The exact E43 theorem with an explicit `C` | **NOT DONE.** E43 remains OPEN (Section 7). |
@@ -52,7 +52,9 @@ New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`):
 `Noisy5BLGuardRAM24.GateFacts.of_gateSmall`,
 `Noisy5BLGuardRAM24.sBranch_runsW`,
-`Noisy5BLGuardRAM24.lGuard_runsW`.
+`Noisy5BLGuardRAM24.lGuard_runsW`,
+`Noisy5BLGuardRAM24.psiOK_small_iff`,
+`Noisy5BLGuardRAM24.psiOK_big_iff`.
 
 ## 1. What is established
 
@@ -148,11 +150,12 @@ It checks no proof term; those are checked by `lake build --wfail`.
 `psiOK` is `gate L u n && primOK g && vConjOK hn (u + 2) g r` and then the
 `L`-conditional part (`smallConjOK` at `u + 34` for `L <= 17`, the
 `(UM)`/`(BND)`/`(Q)` conjunction for `18 <= L`) and `uOK r`.  On the small
-branch `lGuard_runsW` now yields exactly `smallConjOK`'s value (via
-`smallConjOK_iff`) without the strong gate at `u + 34`, but it does not run
-the common gate, primitivity, `(V)` or `(U')` stages, and on the large
-branch `allOK` still lacks `uOK`.  Assembling those into one `Runs` whose
-output bit is `psiOK` is packet item (2), not done here.
+branch `lGuard_runsW` now yields exactly `SconjSmall` at `u + 34` without
+the strong gate there, and `psiOK_small_iff` / `psiOK_big_iff` identify
+exactly what is still missing: on the small branch the common gate,
+primitivity, `(V)` and `(U')` bits, and on the large branch `uOK`.  It does
+not run those stages.  Assembling them into one `Runs` whose output bit is
+`psiOK` is packet item (2), not done here.
 
 ## 5. Prepared inputs
 
@@ -188,9 +191,10 @@ STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the
   `gateSmall` that `psiOK` actually tests there?
 - **Result.** Yes for the chain and the two assembled theorems: 23 `(S)`
   declarations now take a `GateFacts` bundle and keep their old statements
-  as wrappers, and `RAM24` proves `GateFacts.of_gateSmall`, `sBranch_runsW`
-  and `lGuard_runsW`.  The remaining packet items (2)-(5), in particular the
-  one-`Runs` `psiOK` assembly and the exact E43 theorem, are not done.
+  as wrappers, and `RAM24` proves `GateFacts.of_gateSmall`, `sBranch_runsW`,
+  `lGuard_runsW`, `psiOK_small_iff` and `psiOK_big_iff`.  The remaining
+  packet items (2)-(5), in particular the one-`Runs` `psiOK` assembly and
+  the exact E43 theorem, are not done.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   `Noisy5BLGuardRAM24` and for `AssemblyP1`; the three new registered
   endpoints report only `[propext, Classical.choice, Quot.sound]`), plus a

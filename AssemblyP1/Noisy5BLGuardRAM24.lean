@@ -41,7 +41,7 @@ open AssemblyP1.Noisy5BLGuardRAM18 (sConjCode sConj_runs sConj_runsW)
 open AssemblyP1.Noisy5BLGuardRAM19 (SB SB_add_lt_width ldList ldList_length cellN outOK
   GuardIn)
 open AssemblyP1.Noisy5BLGuardRAM20 (GuardIn20 GuardIn.of_mem_eq)
-open AssemblyP1.Noisy5BLGuardRAM21 (bndGuardCode bndGuard_runs allOK)
+open AssemblyP1.Noisy5BLGuardRAM21 (bndGuardCode bndGuard_runs allOK midOK)
 open AssemblyP1.Noisy5BLGuardRAM22 (sBranchCode bumpU bumpU_runs bumpU_spec
   mem_eq_of_memVal_eq lGuardCode testL17 testL17_runs testL17_val rLt SupIn.of_mem_eq
   GuardIn20.of_mem_eq)
@@ -50,7 +50,8 @@ open AssemblyP1.Noisy5BLGuardRAM23 (gateSmall_facts gateSmall_facts_at_u34
 open AssemblyP1.Noisy5BLGuardCost (GateFacts)
 open AssemblyP1.Noisy5BLGuardQ7 (SconjSmall gateSmall gateSmall_eq_true_iff)
 open AssemblyP1.Noisy5BLGuardPsi (gate gate_eq_true_iff ceilLog2)
-open AssemblyP1.Noisy5BLGuardExact (letterSum letterSqSum)
+open AssemblyP1.Noisy5BLGuardExact (letterSum letterSqSum psiOK smallConjOK smallConjOK_iff
+  primOK uOK vConjOK)
 open AssemblyP1.Noisy5BLGuardCore (readCount)
 open AssemblyP1.ResearchQuestions (DNARead)
 
@@ -230,5 +231,32 @@ theorem lGuard_runsW {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
     refine ⟨t, 1 + 5 + (1 + K), Runs.seq hrun0 (Runs.no hzero' hrun1), ?_, ?_⟩
     · omega
     · rw [hout1, ite_eq_right h17]
+
+/-! ## 3. The `psiOK` interface of the branch output -/
+
+/-- On the small branch `psiOK` is exactly the conjunction the guard has to
+compute there: the three common bits, the `(U')` bit and the `(S)` bit at
+`u + 34` (which `lGuard_runsW` leaves in `outOK`). -/
+theorem psiOK_small_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) (h17 : L ≤ 17) :
+    psiOK hn hL hL2 u g r = true ↔
+      gate L u n = true ∧ primOK g = true ∧ vConjOK hn (u + 2) g r = true ∧
+        uOK r = true ∧ SconjSmall hL hL2 (u + 34) n g r := by
+  have hc := smallConjOK_iff hn hL hL2 (u + 34) g r
+  unfold psiOK
+  rw [ite_eq_left h17, ite_eq_right (by omega)]
+  simp only [Bool.and_eq_true]
+  tauto
+
+/-- On the large branch `psiOK` is exactly `allOK` (gate, `(Q)`, `(V)`,
+`(UM)`, primitivity and `(BND)`) together with `(U')`; `lGuard_runsW` leaves
+`allOK` in `outOK`. -/
+theorem psiOK_big_iff {L n : ℕ} (hn : 0 < n) (hL : 0 < L) (hL2 : 2 ≤ L) (u : ℕ)
+    (g : DNARead L) (r : Fin n → DNARead L) (h18 : 18 ≤ L) :
+    psiOK hn hL hL2 u g r = true ↔ allOK L n u hn hL g r = true ∧ uOK r = true := by
+  unfold psiOK allOK midOK
+  rw [ite_eq_right (by omega), ite_eq_left h18]
+  simp only [Bool.and_eq_true]
+  tauto
 
 end AssemblyP1.Noisy5BLGuardRAM24
