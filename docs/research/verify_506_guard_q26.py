@@ -13,6 +13,10 @@ The script does not restate the Lean programs by substring search.  It
   * the exact instruction sequences of ``tauPrep``, ``denPrep``,
     ``accBlock`` and ``incBlock`` as parsed opcode/operand tuples, and their
     declared lengths;
+  * the exact right-hand sides of the stage ``Code`` definitions
+    ``bStage``, ``tauStage``, ``denStage``, ``cmpStage``, ``accStage``,
+    ``incStage`` and ``supSuffix`` (whitespace-normalised full text, not a
+    substring);
   * the full declarations (binders and type) of the seven registered
     endpoints, compared verbatim after whitespace normalisation -- not by
     substring;
@@ -139,6 +143,23 @@ def parse_instr_list(src: str, name: str):
     return out
 
 
+def parse_code_def(src: str, name: str) -> str:
+    m = re.search(r"^def\s+" + re.escape(name) + r"\s*:\s*Code\s*:=\s*", src, re.M)
+    if not m:
+        raise Fail(f"code definition {name} not found")
+    lines = src[m.end():].split("\n")
+    out = []
+    for idx, line in enumerate(lines):
+        if idx == 0:
+            out.append(line)
+            continue
+        if line.strip() == "" or line.startswith((" ", "\t")):
+            out.append(line)
+        else:
+            break
+    return norm(" ".join(out))
+
+
 # ---------------------------------------------------------------------------
 # registers and statements
 # ---------------------------------------------------------------------------
@@ -258,6 +279,8 @@ EXPECTED = {
         'regVal t sT = linT hn hL0 u g (nodeWindow hL0 g ⟨i, hi⟩) ∧ '
         'regVal t sDen = linDen hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr ∧ '
         '(∀ a : ℕ, a < 2 ^ width n L → a ≠ 5 → memVal t a = memVal st a)',
+    "memVal_congr":
+        '{w : ℕ} {s t : State w} {a : ℕ} (h : t.mem = s.mem) : memVal t a = memVal s a',
 }
 
 # Exact resolved indices of the new register aliases of Noisy5BLGuardRAM16.
@@ -273,6 +296,20 @@ EXPECTED_PROGRAMS = {
 
 EXPECTED_LENGTHS = {"tauPrep_length": ("tauPrep", 3), "denPrep_length": ("denPrep", 2),
                     "accBlock_length": ("accBlock", 4), "incBlock_length": ("incBlock", 2)}
+
+EXPECTED_CODES = {
+    "bStage": "Code.seq (Code.prim (Instr.mov sBCnt sC)) "
+              "AssemblyP1.Noisy5BLGuardRAM12.bsmallCode",
+    "tauStage": "(block tauPrep).seq (block AssemblyP1.Noisy5BLGuardRAM12.tauNumPrep)",
+    "denStage": "(block denPrep).seq (block AssemblyP1.Noisy5BLGuardRAM12.linDenPrep)",
+    "cmpStage": "Code.seq (Code.prim (Instr.bin .mul sN sL sN)) "
+                "(Code.seq (Code.prim (Instr.mov sCmpD sD)) "
+                "(block AssemblyP1.Noisy5BLGuardRAM7.bndCmp))",
+    "accStage": "block accBlock",
+    "incStage": "block incBlock",
+    "supSuffix": "bStage.seq (tauStage.seq (denStage.seq (cmpStage.seq "
+                 "(accStage.seq incStage))))",
+}
 
 REGISTERED = [
     "tauPrep_spec",
@@ -313,6 +350,10 @@ def verify_text(src16: str, src_main: str) -> None:
         m = re.search(r"^theorem\s+" + re.escape(lemma) + r"\s*:\s*" + re.escape(name) +
                       r"\.length\s*=\s*(\d+)", src16, re.M)
         check(m is not None and int(m.group(1)) == length, f"{lemma} changed")
+
+    for name, expected in EXPECTED_CODES.items():
+        got = parse_code_def(src16, name)
+        check(got == expected, f"code definition {name} changed:\n  got {got}")
 
     for name, sig in EXPECTED.items():
         got = theorem_signature(src16, name)
@@ -358,6 +399,12 @@ def mutations() -> int:
          "abbrev sBOne : Reg := AssemblyP1.Noisy5BLGuardRAM4.rTwo")
     case("register sDenB2", "abbrev sDenB2 : Reg := AssemblyP1.Noisy5BLGuardRAM12.tB2",
          "abbrev sDenB2 : Reg := AssemblyP1.Noisy5BLGuardRAM12.tTmp")
+    case("code bStage mov", "Code.seq (Code.prim (Instr.mov sBCnt sC))",
+         "Code.seq (Code.prim (Instr.mov sBCnt sBCnt))")
+    case("code tauStage block", "AssemblyP1.Noisy5BLGuardRAM12.tauNumPrep",
+         "AssemblyP1.Noisy5BLGuardRAM12.linDenPrep")
+    case("code supSuffix order", "accStage.seq incStage", "incStage.seq accStage")
+    case("statement memVal_congr", "memVal t a = memVal s a", "memVal t a = memVal s (a + 1)")
     case("statement bStage cost",
          "K = 10 * Nat.clog 2 ((2 * L + c - 1) / c) + 21",
          "K = 10 * Nat.clog 2 ((2 * L + c - 1) / c) + 20")

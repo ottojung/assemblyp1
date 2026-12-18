@@ -13,8 +13,10 @@ The script does not restate the Lean programs by substring search.  It
     ``supBody``, ``supLoop`` and ``supLinCode`` (whitespace-normalised full
     text, not a substring);
   * the full declarations (binders and type) of the eight registered
-    endpoints, compared verbatim after whitespace normalisation -- not by
-    substring;
+    endpoints and of the five auxiliary declarations it relies on
+    (``supCond_preserves_sP``, ``supCond_preserves_sL``, ``mul_eq_one``,
+    ``ite_one_eq_one``, ``ok_mul_bit``), compared verbatim after whitespace
+    normalisation -- not by substring;
   * the arithmetic behind the cost bound: the Python ``clog2`` self-test,
     ``clog 2 ((2 L + c - 1)/c) <= 6`` for ``L <= 17`` and ``c >= 1``, the
     prefix bound ``24 L^2 + 4 L + n (56 L + 22) + 10 C + 153 <=
@@ -232,6 +234,17 @@ EXPECTED = {
         '∃ t K, Runs supLinCode st t K ∧ K ≤ L * (974 * n + 7222) + 5 ∧ '
         'memVal t 5 = (if smallLinOK hn hL0 hL u g rr then 1 else 0) ∧ '
         'SupIn t L n u B2 rb gb g rr',
+    "supCond_preserves_sP":
+        '{w : ℕ} (s : State w) : regVal (execBlock supCond s) sP = regVal s sP',
+    "supCond_preserves_sL":
+        '{w : ℕ} (s : State w) : regVal (execBlock supCond s) sL = regVal s sL',
+    "mul_eq_one":
+        '{a b : ℕ} (ha : a ≤ 1) (hb : b ≤ 1) : a * b = 1 ↔ a = 1 ∧ b = 1',
+    "ite_one_eq_one":
+        '{P : Prop} [Decidable P] : (if P then 1 else 0) = 1 ↔ P',
+    "ok_mul_bit":
+        '{P Q : Prop} [Decidable P] {ok : ℕ} (hokle : ok ≤ 1) '
+        '(hsem : ok = 1 ↔ Q) : ok * (if P then 1 else 0) = 1 ↔ Q ∧ P',
 }
 
 EXPECTED_PROGRAMS = {
@@ -361,6 +374,12 @@ def mutations() -> int:
     case("statement bit lemma",
          "ok = (if smallLinOK hn hL0 hL u g rr then 1 else 0)",
          "ok = (if smallLinOK hn hL0 hL u g rr then 1 else 1)")
+    case("aux mul_eq_one", "a * b = 1 ↔ a = 1 ∧ b = 1",
+         "a * b = 1 ↔ a = 1 ∧ b ≤ 1")
+    case("aux supCond preserves sP", "regVal (execBlock supCond s) sP = regVal s sP",
+         "regVal (execBlock supCond s) sP = regVal s sP + 0")
+    case("aux ok_mul_bit", "ok * (if P then 1 else 0) = 1 ↔ Q ∧ P",
+         "ok * (if P then 1 else 0) = 1 ↔ Q ∨ P")
     case("registration order",
          "#print axioms AssemblyP1.Noisy5BLGuardRAM17.supLoop_runs\n"
          "#print axioms AssemblyP1.Noisy5BLGuardRAM17.supLinOK_runs",
