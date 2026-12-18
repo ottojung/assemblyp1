@@ -23,6 +23,8 @@ finite ranges; the scans are complete for their ranges, not proofs):
      (a wider range, definitional).
   D  sharpness and regressions: the closed forms j = 0, j = rho, rho = 0;
      the failure of D <= -D0 Q outside the window; pinned earlier witnesses.
+  F  the bound D <= -D0 Q(rho) at the window on a wider (q, D0) range
+     (the fast form only; the full battery is Block A).
   E  mutation tests (--mutate).
 
 Usage:
