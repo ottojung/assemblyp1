@@ -2112,7 +2112,7 @@ AUDIT-STATUS: <<item 1 **PASS** (Lemma E-FIX in `G`-free form re-derived: at `(G
 `research/506-s50-o3base8-20261218`, based on the audited base7 tip; exact
 verifier [verify_506_x10_o3_base8.py](verify_506_x10_o3_base8.py),
 `494759` checks, `OK`, about `2.5` min, `11/11` mutations caught,
-unaudited) proves two new statements and extends the scans. **Theorem
+audited below) proves two new statements and extends the scans. **Theorem
 CORNER-G (PROVED** from the audited G-DIFF-POS): at `d = q`,
 `0 <= k < q`, `D(G+q,q,k)-D(G,q,k) = -cut_A <= 0`, with equality iff `p`
 is `k`-invariant (one of the four facts of the base7 reduction). **Lemma
@@ -2130,6 +2130,28 @@ case unknown), D-INV and BASE-1; even all four give the base only at
 `q <= 4`, `m <= 18` (`42936` forms), not proved. `ROT-CLS-(1)` for
 `q ∤ m` stays **OPEN**; **O3 stays OPEN; no leaf upgraded; milestone 2
 not complete.**
+
+**Audit (2026-12-18, O3-base8 packet).** The note above is independently
+audited in [x10-o3-base8-506-review.md](x10-o3-base8-506-review.md) §0 with
+[verify_506_x10_o3_base8_audit.py](verify_506_x10_o3_base8_audit.py)
+(written from scratch, no code shared with the packet verifier; the
+definitional `n_11` defect on `q`-periodic words; `455856` exact checks,
+`OK`, about `13` s, `15` MB, `8/8` mutations). All nine packet items pass
+with three repairs R-O3B8-1..3, applied to the note: (iii)'s single
+`G`-step at `rho = 0` is at `m = 6d`, outside G-DIFF-POS, and is
+SLIP-ZERO; `T* = max(5D0,...)` is floored at `5D0`, so the attained range
+is `[5D0,max(5D0,T-2D0)]`, not `[3D0,T-2D0]`; and the E-ID scan is
+`7 <= m <= 18`. WINDOW-BASE (both monotonicities, the identity and the
+domination on every mask over the full `T*` range), MID-CLOSED
+(conditional; unconditional and reproduced exhaustively at `rho = 0`),
+CORNER-G (a different-method reproduction), COMP-INV/CUT-CRIT and the
+`rho = 0` SLIP-ZERO base are reproduced by the independent verifier. The
+labels are correct: D-INV, band MONO-ALL and BASE-1 stay COMPUTED, and
+even with all four the reduction reaches the base only for `k <= d` at
+`T = 5D0`, so the base on `k < G0` remains **OPEN**. `ROT-CLS-(1)` for
+`q ∤ m` and O3 stay **OPEN**.
+
+AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B8-1, R-O3B8-2 (WINDOW-BASE re-derived: (i) is FIX-K-GEN at fixed `K` with the right direction and scope, (ii) is G-DIFF-POS summed with `k <= G-d`, (iv) uses (ii) at fixed `k*`; reproduced on every mask for `q <= 5` ((iii)), `q <= 4` ((i), (ii), (iv)): `2288`/`4576`/`31656`/`1128` checks, `10056` equal steps all with `minperiod | gcd(q,K)`, strict domination exercised; but (iii)'s single step at `rho = 0` has `m = 6d`, outside G-DIFF-POS, and is SLIP-ZERO; and `T* = max(5D0, ...)` lies in `[5D0, max(5D0,T-2D0)]`, not `[3D0,T-2D0]`); item 2 **PASS** (MID-CLOSED re-derived: the only hypothesis is the base statement at `T = 5D0` (value and kernel), the two cases `T* = 5D0` and `T* > 5D0` are correct, the kernel propagates because every inequality is an equality, and the orbit condition is preserved since `k* = k (mod q)`; at `rho = 0` the base is SLIP-ZERO, reproduced exhaustively for `q <= 5`, `D0 <= 3`, `T in [5D0,5D0+2]`, every `k`, every `p`: `24804` forms, `7578` zeros, kernel exact; the middle range at `rho = 0` reproduced for `q <= 6`, `D0 <= 2`, `T in [5D0,5D0+3]`: `7680` middle forms, `3024` off-orbit zeros all at `minperiod < q`); item 3 **PASS** (CORNER-G proof re-derived line by line; reproduced by a different method, the definitional defect: `q <= 6`, every `rho`, `k < q`, `T in {5,6,7}`, `10344` mask checks, identity exact, `2544` equalities each iff `k`-invariant); item 4 **PASS** (COMP-INV proof re-derived (`N-2|X|_1`, `|S|_1 = 2|w|_1 = |T|_1`), CUT-CRIT re-derived; reproduced for `q <= 4`, `D0 <= 2`: `4128` complement checks, `1188` row sums zero, `4128` cut identities, and `D <= 0` exactly when the cut weight is `>= 0` on every mask); item 5 **PASS** (D-INV, band MONO-ALL and BASE-1 are labelled COMPUTED only and their ranges match the packet verifier; the narrowed claim is the base7 proposition's range `k <= d` at `T = 5D0`, and RED is vacuous there while FIX-K gives no upper bound on `D(G0,k)`, so no listed result covers `d < k < G0-d`); item 6 **PASS** (the R-O3B7-6 witness reproduces exactly: `q = 4`, `D0 = 1`, `rho = 2`, `T = 5`, `k = 1`, `p = 1100`, `D = -8,-8`, `K = 21`, not `K`-invariant; the b-form attempt at E-ID records no explicit counterexample); item 7 **PASS with repair** R-O3B8-3 (E-ID reproduced over the full packet range by a different method, the definitional lag defect and direct `e`, `Delta`: `42936` forms, no failure; the form count is reproduced from the loops; labelled COMPUTED, not proved; the scan is `7 <= m <= 18`, the lower bound was unstated); item 8 **PASS** (`ROT-CLS-(1)` for `q ∤ m` and O3 stay OPEN, no leaf upgraded, no earlier-audited claim reintroduced, no merged theorem contradicted); item 9 **PASS with caveats** (packet verifier rerun `494759` checks, `OK`, `128` s, `15` MB; `11/11` built-in mutations caught; my extra mutations: reduced ranges in B/C/E/F/H/J and the E step `k -> k+1` are caught, while a reduced `T` range in block D and removal of the COMP-INV, C-equality, G/H-kernel or window/base-nonpositivity assertions survive, the kernel branches being exercised with `17792`/`11772` off-orbit zeros); `O3` stays **OPEN**>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
