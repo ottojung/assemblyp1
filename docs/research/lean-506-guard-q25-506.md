@@ -28,8 +28,9 @@ Predecessors: [lean-506-guard-q21-506.md](lean-506-guard-q21-506.md) (the
 [lean-506-guard-q23-506.md](lean-506-guard-q23-506.md),
 [lean-506-guard-q24-506.md](lean-506-guard-q24-506.md) (the per-read window
 products, `fhatInt`, the multiplicity and the absolute numerator), with
-and the q23 review
-[lean-506-guard-q23-review-506.md](lean-506-guard-q23-review-506.md).
+and the q23 and q24 reviews
+[lean-506-guard-q23-review-506.md](lean-506-guard-q23-review-506.md),
+[lean-506-guard-q24-review-506.md](lean-506-guard-q24-review-506.md).
 The clean operational model is that of
 `AssemblyP1/CleanRAMMachine.lean` (`Code`, `Runs`, `Instr`, `Bin`); the
 exact decision `smallOK` and the `Frac` test are those of
