@@ -3189,6 +3189,38 @@ Chernoff/Markov lose a factor `R_1(M) ~ 10^{15} N`); goal 3 stays conditional.
 (Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
 **O4 stays OPEN.**
 
+**Independent audit (2026-12-18, O4 law4 audit).**
+The note [x10-o4-law4-506.md](x10-o4-law4-506.md) is independently
+audited in [x10-o4-law4-506-review.md](x10-o4-law4-506-review.md) §0 (own
+exact verifier
+[verify_506_x10_o4_law4_audit.py](verify_506_x10_o4_law4_audit.py),
+`11471` exact checks, about `35 s`, `15 MB` peak memory, `6` of `6`
+mutations caught, no shared code): **PASS with repairs** R-X4-1-R-X4-12
+(applied on this audit branch; the repaired note is not re-audited). The
+`e = 64` values `0.322088, 0.286460, 0.974392, 0.286521` reproduce by an
+independent full-zero-atom route, as do `b_j^2` (`1201.32, 1.31062*10^6,
+...`), the supremum locations (`N = 3` for `j <= 6`; `4, 4, 5` for
+`j = 7, 8, 9`), the two-sided (MI) on the whole range for **both** bulk
+laws `gA_4` and `gT_4`, the Chebyshev lower half for every pair
+`j, j' <= 9`, the Riccati recurrence to `N = 100`, and the exact
+counterexample `A_2 = 142495206 > 116596804 = s^2 B_2`. Repairs: R-X4-1
+Lemma Z3's product identity is false (the conclusion is reproved at
+`m = 4`, the only case used); R-X4-2 `N tau_j <= 1` fails for `j > M`
+(exact at `N = 3, j = 9`) and the sum display lacked `60^{-4N}`; R-X4-3
+`rho` is nondecreasing, not nonincreasing (the same slip as in law3's
+Lemma X3, whose conclusion is correct); R-X4-4 three `j = 1` table entries
+(`1201.15, 1201.07, 1200.80` at `N = 4, 5, 50`); R-X4-5 `2000` pair checks
+(not `2700`) and `3016` exact checks (not `3007`); R-X4-6 the companion
+verifier checks `gA_4` only; R-X4-7 the exact `e = 512` coefficients decay
+far faster than their bound, so `S_c = 24.43` (dominated by `j = 1`, not
+`j = 9`) and the conditional bound is `9.0*10^12` with the proved `u_0` or
+`2.3*10^4` with the exact `U'_0, V'_0` (not `2*10^27` / `10^12`); R-X4-8
+`R_1(M) = 10798 N` (not `10^{15} N`); R-X4-9-R-X4-12 minor corrections.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X4-1-R-X4-12 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
