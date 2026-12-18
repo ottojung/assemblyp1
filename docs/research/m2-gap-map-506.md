@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q27-review-506.md](lean-506-guard-q27-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and verifier; no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
+AUDIT: [lean-506-guard-q30-review-506.md](lean-506-guard-q30-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only; no Lean statement changes); all ten packet items pass after the repairs; the count table, letter accumulators, (Q) table and derived scratch constants are prepared inputs that the E43 input model does not allow and remain unbuilt; GuardIn20's layout satisfiability is not proved; E43 stays OPEN.>>
 NOTE: [lean-506-guard-q30-506.md](lean-506-guard-q30-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet adds (BND) to the whole-guard assembly - drvLoop_frame proves the (BND) driver writes only its table region, bndStage_runs_frame gives the framed (BND) stage, GuardIn.of_frame transfers the q29 input bundle across it, and bndGuard_runs chains the table build, a reload, the (BND) bit test and guardMid_runs into one Runs of cost at most 7000 (nL + 1) with output bit gate && qConjOK && vConjOK && umConjOK && primOK && bndConjOK - but the (S) chain, the L-conditional structure of psiOK and (U') are not assembled, and the derived tables and scratch constants are still prepared inputs; it builds none of them.>>
 ENTRY E13

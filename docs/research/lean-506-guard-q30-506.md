@@ -158,10 +158,11 @@ checks with exact integer arithmetic:
   `bndEqTest = [.imm 7 1, .bin .eq 7 wOK 7]`;
 * the exact right-hand sides of the `Code` definitions `tailCode` and
   `bndGuardCode` (full normalised text, not a substring);
-* the full declarations (binders and type) of the nine registered
-  endpoints `bndSetup20_spec`, `drvLoop_frame`, `bndStage_runs_frame`,
-  `GuardIn.of_mem_eq`, `bndEqTest_val`, `guardLd_spec`, `tail_runs`,
-  `bndGuard_runs` and `allOK_eq`, compared verbatim after whitespace
+* the full declarations (binders and type) of the eleven registered
+  endpoints `Runs.det`, `bndSetup20_spec`, `drvLoop_frame`,
+  `bndStage_runs_frame`, `GuardIn.of_frame`, `GuardIn.of_mem_eq`,
+  `bndEqTest_runs`, `bndEqTest_val`, `guardLd_spec`, `tail_runs`,
+  `bndGuard_runs`, and of `allOK_eq`, compared verbatim after whitespace
   normalisation;
 * the cost tree: it parses `tailCode` and `bndGuardCode` and evaluates the
   exact `Runs` cost from the stage costs (`bndStage <= 2944 nL + 25`,
@@ -172,7 +173,7 @@ checks with exact integer arithmetic:
 * the exact ordered list of `#print axioms
   AssemblyP1.Noisy5BLGuardRAM2[01].*` registrations in `AssemblyP1.lean`;
 * a mutation suite (instruction, code, statement-level, cost, registration
-  and forbidden-token mutations) is rejected: `OK (1712 checks, 25
+  and forbidden-token mutations) is rejected: `OK (1745 checks, 25
   mutations rejected)`.
 
 It checks no proof term; those are checked by `lake build`.
@@ -201,7 +202,7 @@ It checks no proof term; those are checked by `lake build`.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM20.lean`,
   `AssemblyP1/Noisy5BLGuardRAM21.lean`; the eleven `#print axioms`
   registrations in `AssemblyP1.lean`;
-  [verify_506_guard_q30.py](verify_506_guard_q30.py) (OK, 1712 checks,
+  [verify_506_guard_q30.py](verify_506_guard_q30.py) (OK, 1745 checks,
   25 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
