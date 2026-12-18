@@ -46,6 +46,8 @@ ROOT = HERE.parent.parent
 COST = ROOT / "AssemblyP1" / "Noisy5BLGuardCost.lean"
 RAM22 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM22.lean"
 RAM24 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM24.lean"
+RAM25 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM25.lean"
+RAM20 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM20.lean"
 MAIN = ROOT / "AssemblyP1.lean"
 
 CHECKS = 0
@@ -260,7 +262,61 @@ EXPECTED_REGISTRATIONS = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.psiOK_small_iff",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.psiOK_big_iff",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM24.exists_scratchBelowLayout",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM25.bndSetup20_specHigh",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM25.GuardIn.of_frameHigh",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM25.bndGuard_runsHigh",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM25.GuardIn20High.of_mem_eq",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM25.lGuard_runsWHigh",
 ]
+
+# Statement-level ports: (source module, old name, target module, new name,
+# list of (old text, new text) single replacements).
+PORTS = [
+    ("Noisy5BLGuardRAM20", "GuardIn.of_frame", "Noisy5BLGuardRAM25", "GuardIn.of_frameHigh",
+     [("(hLow : 17 ≤ bndBase)", "(_hLow : 17 ≤ bndBase)"),
+      ("(hSB : bndBase + 2 * GB L ≤ SB)", "(hSB : SB + 32 ≤ bndBase)")]),
+    ("Noisy5BLGuardRAM20", "bndSetup20_spec", "Noisy5BLGuardRAM25", "bndSetup20_specHigh",
+     [("GuardIn20 st", "GuardIn20High st")]),
+    ("Noisy5BLGuardRAM21", "bndGuard_runs", "Noisy5BLGuardRAM25", "bndGuard_runsHigh",
+     [("GuardIn20 st", "GuardIn20High st")]),
+    ("Noisy5BLGuardRAM22", "GuardIn20.of_mem_eq", "Noisy5BLGuardRAM25",
+     "GuardIn20High.of_mem_eq",
+     [("GuardIn20 st", "GuardIn20High st"), ("GuardIn20 t", "GuardIn20High t")]),
+    ("Noisy5BLGuardRAM24", "lGuard_runsW", "Noisy5BLGuardRAM25", "lGuard_runsWHigh",
+     [("GuardIn20 st", "GuardIn20High st")]),
+]
+
+
+def retype(sig: str, old: str, new: str) -> str:
+    if sig.count(old) != 1:
+        raise Fail("expected exactly one occurrence of %r" % (old,))
+    return sig.replace(old, new)
+
+
+def check_high_port():
+    for smod, sname, tmod, tname, subs in PORTS:
+        osig = signature(read(ROOT / "AssemblyP1" / (smod + ".lean")), sname)
+        nsig = signature(read(ROOT / "AssemblyP1" / (tmod + ".lean")), tname)
+        expected = osig
+        for old, new in subs:
+            expected = retype(expected, old, new)
+        check(nsig == expected, f"{tname} is not the declared port of {sname}: {nsig}")
+    # The corrected bundle keeps every field of GuardIn20 but flips hSB.
+    low = struct_fields(read(RAM20), "GuardIn20")
+    high = struct_fields(read(RAM25), "GuardIn20High")
+    check(len(low) == len(high) and [f[0] for f in low] == [f[0] for f in high],
+          "GuardIn20High does not have exactly GuardIn20's fields")
+    check(dict(low)["hSB"] == "bndBase + 2 * GB L ≤ SB" and
+          dict(high)["hSB"] == "SB + 32 ≤ bndBase",
+          "GuardIn20High's hSB is not the flipped field")
+    check({f[0]: f[1] for f in low if f[0] != "hSB"} ==
+          {f[0]: f[1] for f in high if f[0] != "hSB"},
+          "GuardIn20High changed a field other than hSB")
+    src = read(RAM25)
+    m = re.search(r"^structure GuardIn20High\b.*?\bextends\b(.*?)\bwhere\b", src, re.M | re.S)
+    check(m is not None and norm(m.group(1)) ==
+          "GuardIn st L n u B2 rb gb cb gBase qbase g rr",
+          "GuardIn20High does not extend GuardIn")
 
 FORBIDDEN = ("sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
             "extern", "implemented_by", "opaque")
@@ -390,7 +446,9 @@ def check_forbidden():
 
 def check_registrations():
     lines = [l.strip() for l in MAIN.read_text(encoding="utf-8").splitlines()]
-    found = [l for l in lines if l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM24.")]
+    found = [l for l in lines
+             if l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM24.")
+             or l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM25.")]
     check(found == EXPECTED_REGISTRATIONS,
           "registration list differs: %r" % (found,))
 
@@ -466,6 +524,21 @@ def mutation_tests():
         must_fail("exists layout " + mut[:40],
                   lambda m=mut: check(m == EXPECTED_EXISTS_LAYOUT, "sig"))
 
+    # high-port mutations
+    low = struct_fields(read(RAM20), "GuardIn20")
+    high = struct_fields(read(RAM25), "GuardIn20High")
+    mut = list(high)
+    mut[1] = ("hSB", "bndBase + 2 * GB L ≤ SB")
+    must_fail("high hSB", lambda: check(mut == high and mut[1][1] == "SB + 32 ≤ bndBase", "fields"))
+    osig = signature(read(RAM24), "lGuard_runsW")
+    nsig = signature(read(RAM25), "lGuard_runsWHigh")
+    expected = osig.replace("GuardIn20 st", "GuardIn20High st")
+    must_fail("high lGuard cost",
+              lambda: check(nsig == expected.replace("400000", "399999"), "sig"))
+    must_fail("high lGuard binder",
+              lambda: check(nsig == expected.replace("(hbin : GuardIn20High st", "(hbin : GuardIn20 st"),
+                            "sig"))
+
     # registration list
     must_fail("registrations", lambda: check(EXPECTED_REGISTRATIONS[1:] == EXPECTED_REGISTRATIONS,
                                             "regs"))
@@ -483,6 +556,7 @@ def main() -> int:
         check_of_gatesmall()
         check_psiOK_interface()
         check_layout()
+        check_high_port()
         check_branch_rewrites()
         check_twins()
         check_ram24_empty()

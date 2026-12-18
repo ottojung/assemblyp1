@@ -44,7 +44,7 @@ than matching by substring, and rejects a statement-level mutation suite).
 |---|---|
 | (1) Refactor the q15-q17 `(S)` stages onto `gateSmall_facts`/`VumFits`, then restate `sConj_runs`, `sBranch_runs`, `lGuard_runs` without the strong gate | **DONE for the `(S)` chain.** A bundle `GateFacts` (`Noisy5BLGuardCost`) replaces `hgate` in 23 declarations of the `(S)` subtree (`Cost`, `RAM5`, `RAM12`-`RAM18`), each old statement being kept as a wrapper; `RAM24` proves `GateFacts.of_gateSmall` from q32's `gateSmall_facts`, and `sBranch_runsW` / `lGuard_runsW` replace `gate L (u + 34) n` by `gateSmall L (u + 34) n`. |
 | (2) Add gate, primitivity and `(V)` at `u` to the small branch and `(U')` to the assembly, so one `Runs` outputs exactly `psiOK`, with an explicit cost polynomial | **PARTIAL (interface only).** `psiOK_small_iff` and `psiOK_big_iff` prove that `psiOK` is exactly the branch output conjoined with the remaining common bits (`psiOK = gate ∧ primOK ∧ vConjOK ∧ uOK ∧ SconjSmall` for `L <= 17`, `psiOK = allOK ∧ uOK` for `18 <= L`); the common stages are not assembled into one `Runs`. Cost unchanged (Section 2). |
-| (3) A `GuardIn20` layout with `SB` depending on the word width, satisfied for every admissible `n, L` | **PARTIAL (arithmetic core).** `ScratchBelowLayout` is the address-field part of `GuardIn20` with the scratch region *below* the table (`SB + 32 <= bndBase`), and `exists_scratchBelowLayout` proves it satisfiable for every admissible `n, L`.  The `GuardIn20` bundle itself still has the fixed `SB = 2 ^ 100` field and the `Runs` theorems are not ported to the new direction. |
+| (3) A `GuardIn20` layout with `SB` depending on the word width, satisfied for every admissible `n, L` | **PARTIAL (arithmetic core plus ported `Runs`).** `ScratchBelowLayout` is the address-field part of `GuardIn20` with the scratch region *below* the table (`SB + 32 <= bndBase`), and `exists_scratchBelowLayout` proves it satisfiable for every admissible `n, L`.  `GuardIn20High` is the corresponding bundle and the whole `(BND)`/`L`-conditional chain is re-proved for it (`lGuard_runsWHigh`).  What is missing is an inhabited state for the bundle. |
 | (4) Build the derived tables inside the guard program in `O(nL)`, or state which remain prepared | **NOT DONE.** They remain prepared inputs (Section 5). |
 | (5) The exact E43 theorem with an explicit `C` | **NOT DONE.** E43 remains OPEN (Section 7). |
 
@@ -55,7 +55,12 @@ New registered endpoints (each reports only axioms among
 `Noisy5BLGuardRAM24.lGuard_runsW`,
 `Noisy5BLGuardRAM24.psiOK_small_iff`,
 `Noisy5BLGuardRAM24.psiOK_big_iff`,
-`Noisy5BLGuardRAM24.exists_scratchBelowLayout`.
+`Noisy5BLGuardRAM24.exists_scratchBelowLayout`,
+`Noisy5BLGuardRAM25.bndSetup20_specHigh`,
+`Noisy5BLGuardRAM25.GuardIn.of_frameHigh`,
+`Noisy5BLGuardRAM25.bndGuard_runsHigh`,
+`Noisy5BLGuardRAM25.GuardIn20High.of_mem_eq`,
+`Noisy5BLGuardRAM25.lGuard_runsWHigh`.
 
 ## 1. What is established
 
@@ -110,6 +115,19 @@ also untouched.
 chain still needs it, and `psiOK` itself has `gate L u n` as its first
 conjunct).  The output bits are unchanged: `SconjSmall` at `u + 34` for
 `L <= 17`, `allOK` otherwise.
+
+### 1.4 The scratch-below bundle
+
+`Noisy5BLGuardRAM25` defines `GuardIn20High`, which extends `GuardIn` with
+exactly `GuardIn20`'s fields except that the scratch/table field is
+`SB + 32 <= bndBase` (scratch below the table) instead of
+`bndBase + 2 * GB L <= SB`.  The `(BND)` chain and the `L`-conditional guard
+are ported to it: `bndSetup20_specHigh` (the setup loads, unchanged),
+`GuardIn.of_frameHigh` (the table frame, with the scratch cells now below
+the table), `bndGuard_runsHigh`, `GuardIn20High.of_mem_eq` and
+`lGuard_runsWHigh`, the last being `lGuard_runsW` with `GuardIn20` replaced
+by `GuardIn20High` and the same cost `400000 * (nL + 1)` and output bits.
+The address layout of the bundle is the `ScratchBelowLayout` of Section 6.
 
 ## 2. Runtime
 
@@ -174,8 +192,9 @@ satisfiable exactly on `32 L - 15 <= 2 ^ 100`; for `L > 2 ^ 95` the
 
 `ScratchBelowLayout` (`RAM24`) keeps every address field of `GuardIn20`
 but flips that one: `SB + 32 <= bndBase` (the scratch region below the
-table).  `exists_scratchBelowLayout` proves it for every admissible `n, L`,
-with the explicit witness
+table).  `exists_scratchBelowLayout` proves it for every admissible `n, L`, and
+`RAM25` ports the `(BND)`/`L`-conditional chain to the corresponding bundle
+`GuardIn20High`.  The witness is
 `bndBase = SB + 32 + (nL + 16) + (2L + 32) + (22 + 9 GQ u)`,
 `rb = bndBase + 2 GB L`, `gb = rb + nL`, `cb = 17`, `qbase = 21`,
 `gBase = 25`; the table then fits because `bndBase + 2 GB L <= Pw^4 <
@@ -233,10 +252,12 @@ Paused by the owner on 2026-12-18 (work resumes Tuesday).
 - **Result.** Yes for the chain and the two assembled theorems: 23 `(S)`
   declarations now take a `GateFacts` bundle and keep their old statements
   as wrappers, and `RAM24` proves `GateFacts.of_gateSmall`, `sBranch_runsW`,
-  `lGuard_runsW`, `psiOK_small_iff`, `psiOK_big_iff` and the layout
-  arithmetic `exists_scratchBelowLayout`.  The remaining packet items
-  (2)-(5), in particular the one-`Runs` `psiOK` assembly, the `GuardIn20`
-  port and the exact E43 theorem, are not done.
+  `lGuard_runsW`, `psiOK_small_iff`, `psiOK_big_iff`, the layout
+  arithmetic `exists_scratchBelowLayout`, and (in `RAM25`) the
+  scratch-below bundle `GuardIn20High` with `lGuard_runsWHigh`.  The
+  remaining packet items (2)-(5), in particular the one-`Runs` `psiOK`
+  assembly, an inhabited `GuardIn20High` state and the exact E43 theorem,
+  are not done.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   `Noisy5BLGuardRAM24` and for `AssemblyP1`; the three new registered
   endpoints report only `[propext, Classical.choice, Quot.sound]`), plus a
