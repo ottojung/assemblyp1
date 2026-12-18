@@ -206,8 +206,14 @@ and `hB2def` (`B2 = 2 * 56 ^ (L - 1)`) is an extra hypothesis, as in q28.
 The review of q30 already observed that `SB = 2 ^ 100` is fixed and that
 `hLow : 17 <= bndBase` together with `hSB : bndBase + 2 GB L <= SB` force
 `2 GB L <= 2 ^ 100 - 17`, so for `L` above about `2 ^ 95` the bundle is
-unsatisfiable and every endpoint taking it is vacuous.  This packet adds
-no layout proof.  The structural fix is to make the scratch region (and
+unsatisfiable and every endpoint taking it is vacuous.  This packet
+kernel-checks the exact form of that obstruction in the module:
+`exists_bndBase` shows the two fields are satisfiable exactly when
+`2 GB L + 17 <= SB` (witness `bndBase = 17`), and `GuardIn20.not_of_SB_lt`
+shows they are contradictory when `SB < 2 GB L + 17`.  Since
+`GB L = 16 (L - 1)` and `SB = 2 ^ 100`, this is `32 L - 15 <= 2 ^ 100`.
+The rest of the bundle (the semantic memory predicates) is still not
+constructed.  The structural fix is to make the scratch region (and
 hence `SB`) depend on the word width `width n L` instead of being the
 constant `2 ^ 100`; that changes `Noisy5BLGuardRAM19` and every module
 using `SB`, so it is left to a dedicated packet.
@@ -243,7 +249,9 @@ STATUS: <<E43 stays OPEN: this packet assembles the L-conditional guard fragment
   word width `width n L`; `1 < cb`; `u + 34 < 2 ^ width n L`; the
   `GuardIn`/`GuardIn20` input bundle and `SupIn`; `B2 = 2 * 56 ^ (L - 1)`.
   `GuardIn20`'s satisfiability is not proved.
-- **Evidence.** `AssemblyP1/Noisy5BLGuardRAM22.lean`; the seven
+- **Evidence.** `AssemblyP1/Noisy5BLGuardRAM22.lean` (including the
+  auxiliary obstruction lemmas `exists_bndBase` and
+  `GuardIn20.not_of_SB_lt`); the seven
   `#print axioms` registrations in `AssemblyP1.lean`;
   [verify_506_guard_q31.py](verify_506_guard_q31.py);
   [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;

@@ -33,6 +33,7 @@ open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_lt_val
   regVal_execBlock_of_preserves mem_execBlock_of_all preserves_of_all VumFits
   vumFits_of_gate)
 open AssemblyP1.Noisy5BLGuardRAM4 (execBlock_succ mov_val)
+open AssemblyP1.Noisy5BLGuardRAM7 (GB)
 open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
 open AssemblyP1.Noisy5BLGuardRAM15 (SupIn memVal memVal_def memVal_store_same
   memVal_store_other load_memVal lt_pow_width one_lt_pow_width)
@@ -407,4 +408,25 @@ theorem lGuard_runs {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
     refine ⟨t, 1 + 5 + (1 + K), Runs.seq hrun0 (Runs.no hzero' hrun1), ?_, ?_⟩
     · omega
     · rw [hout1, ite_eq_right h17]
+/-! ## 4. The `(BND)`-table/scratch obstruction -/
+
+/-- The table-below-scratch constraints of `GuardIn20` are satisfiable exactly
+when the table fits below `SB`. -/
+theorem exists_bndBase {L : ℕ} (h : 2 * GB L + 17 ≤ SB) :
+    ∃ bndBase : ℕ, 17 ≤ bndBase ∧ bndBase + 2 * GB L ≤ SB :=
+  ⟨17, le_rfl, by omega⟩
+
+/-- Conversely, if the table does not fit below `SB`, no `GuardIn20` bundle is
+inhabited: the layout fields `17 <= bndBase` and `bndBase + 2 GB L <= SB`
+already contradict it.  (With `GB L = 16 (L - 1)` and `SB = 2 ^ 100` this
+excludes `L` above about `2 ^ 95`.) -/
+theorem GuardIn20.not_of_SB_lt {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (h : SB < 2 * GB L + 17) :
+    ¬ GuardIn20 st L n u B2 rb gb cb gBase qbase bndBase g rr := by
+  intro hbin
+  have h1 := hbin.hLow
+  have h2 := hbin.hSB
+  omega
+
 end AssemblyP1.Noisy5BLGuardRAM22
