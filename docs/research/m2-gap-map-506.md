@@ -2107,6 +2107,30 @@ applied to the note. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (Lemma E-FIX in `G`-free form re-derived: at `(G+q,k+q)` the threshold is `K`, `F`/`H` are `q`-periodic, and the closed form is checked against the direct `z_t - P_t` for every `t in [0,G)`, `1752` forms); item 2 **PASS with repair** R-O3B7-1 (Theorem FIX-K-GEN re-derived zone by zone: every hypothesis used is `x >= K`, exactly `K <= G-2d`; the identity, the sign and both directions of the equality case are reproduced on every mask for `q <= 5`, `D0 <= 2`, every `rho`, `T in {5D0,5D0+1}`, every `K in (0,G-2d]` including the endpoint, `1160` forms; the Sec. 3 sentence `m > 6d` is `m >= 6d`, equality at `T = 5D0`, `rho = 0`, which is the `rho = 0` SLIP-ZERO case); item 3 **PASS** (FIX-MONO-GEN and C-K-STEP-GEN follow from FIX-K-GEN and `C = D + (T-D0) cut_A`; the exact step and the `T`-independence of `C - T(cut_A - 2N)` are checked on every mask, `620` forms); item 4 **PASS with repair** R-O3B7-3 (the descent arithmetic `T* = max(5D0, ceil((K+2d-rho)/q))`, `k* in [2d,2d+q)` is correct and the window scan is reproduced exactly: `360` forms, no violation; but `T*` ranges over `[3D0,T-2D0]` and the window form depends on `T`, so the scan at `T in {5D0,5D0+1}` does not cover every endpoint); item 5 **PASS with repair** R-O3B7-4 (the witness `q = 4`, `D0 = 1`, `rho = 2`, `T = 5`, `k = 1`, `p = 1100` is exact: `D(G) = D(G+q) = -8`, `K = 21`, `K mod q = 1`, not invariant; it does show the equality case fails in the band `k < 2d`, but the descent chain never enters that band, and within it the FIX-K-GEN equality case makes the kernel propagate, so the claimed obstruction is refuted); item 6 **PASS** (D-INV `380`, MONO-ALL `1808`, CORNER-G `180`, BASE-1 `4364` reproduced exactly with the definitional defect, each labelled COMPUTED exact, not proved); item 7 **PASS with repair** R-O3B7-5 (the reduction proposition is correct, but for `q < k0 <= d` the text's `H2 then H3 then H4` is invalid; `H4` covers every `k0 in [1,G0)` directly; the stated conclusion is unchanged); item 8 **PASS** (`ROT-CLS-(1)` for `q ∤ m` and O3 stay OPEN, no leaf upgraded, no repaired claim reintroduced, no merged theorem contradicted); item 9 **PASS with caveats** (packet verifier rerun: `129189` checks, `OK`, `7/7` built-in mutations; all block range reductions are caught by the asserted form counts, but the one-sided `K_invariant` equality checks and a reduced mask loop are not caught); `O3` stays **OPEN**>>
 
+**Progress, window reduction (2026-12-18, O3-base8 packet).** The note
+[x10-o3-base8-506.md](x10-o3-base8-506.md) (branch
+`research/506-s50-o3base8-20261218`, based on the audited base7 tip; exact
+verifier [verify_506_x10_o3_base8.py](verify_506_x10_o3_base8.py),
+`494759` checks, `OK`, about `2.5` min, `11/11` mutations caught,
+unaudited) proves two new statements and extends the scans. **Theorem
+CORNER-G (PROVED** from the audited G-DIFF-POS): at `d = q`,
+`0 <= k < q`, `D(G+q,q,k)-D(G,q,k) = -cut_A <= 0`, with equality iff `p`
+is `k`-invariant (one of the four facts of the base7 reduction). **Lemma
+COMP-INV (PROVED):** `D(1-p) = D(p)`, so the form matrix has zero row sums
+and `D(p) = -sum_{a<b} M_ab (p_a-p_b)^2` on the cube. **Theorem
+WINDOW-BASE (PROVED):** the endpoint window at every `T*` is dominated by
+the window at `T = 5D0+1`, which equals the base form minus `cut_A`;
+hence the endpoint window for every `T*` follows from the base statement,
+and then the middle range `4d+rho < k <= G-d` is closed for every
+`T > 5D0` with its kernel (Corollary MID-CLOSED; unconditional at
+`rho = 0` by SLIP-ZERO). The window at `5D0+1` is not proved for
+`rho > 0`. Still missing: MONO-ALL in the band `k < 2d` (exact equality
+case unknown), D-INV and BASE-1; even all four give the base only at
+`k <= d`, so the base on `k < G0` stays **OPEN**. `E-ID` is recomputed for
+`q <= 4`, `m <= 18` (`42936` forms), not proved. `ROT-CLS-(1)` for
+`q ∤ m` stays **OPEN**; **O3 stays OPEN; no leaf upgraded; milestone 2
+not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
