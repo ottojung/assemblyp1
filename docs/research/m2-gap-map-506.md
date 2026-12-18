@@ -3429,25 +3429,37 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-
 
 **Progress, not a closure (2026-12-18, O4 law7 packet; unaudited).** The note
 [x10-o4-law7-506.md](x10-o4-law7-506.md) (exact verifier
-[verify_506_x10_o4_law7.py](verify_506_x10_o4_law7.py), `43582` exact checks,
-`9` of `9` statement-level mutations caught, about `2m20`) attacks the upper
+[verify_506_x10_o4_law7.py](verify_506_x10_o4_law7.py), `43584` exact checks
+(audit R-X7-6: the note said `43582`), about 3 min 35 s; its `--mutations`
+mode aborts on a stale mutation after six caught) attacks the upper
 half of (MI) by the second-order Edgeworth route. Proved: the exact
 decomposition `T_{j,j'} = E_G[r_j r_{j'} E_{k-j} E_{k-j'}/E_k]` with
 `E_k = A_k/G_k`; the second-order Edgeworth with an explicit exponential
-remainder (`Ee(60000,1) = 2.15*10^-3`, `Ee(10^6,1) = 1.01*10^-5`, the Taylor
-part `O(N^{-3/2})`); the exact fact that the odd `n = 3` correction does
+remainder (the Taylor part `O(N^{-3/2})`; repair R-X7-1: without the
+spurious `(nmax+1)!` in the Cauchy term, `Ee(60000,1) = 0.1218` and
+`Ee(10^6,1) = 4.41*10^-4`, so the earlier `2.15*10^-3` and `1.01*10^-5` are
+not established); the exact fact that the odd `n = 3` correction does
 **not** cancel in `T_{j,j'}-1` (its Gaussian coefficient is
 `-3 c_3 jj'(j+j')/V^{3/2}`, i.e. `-1.44*10^6/N^2` at `(1,1)`, six orders of
 magnitude above the exact `N^{-2}` coefficient `1.21`, so it cancels against
 the other terms of the same order, not against `1/V`); the Gaussian main term
 `e^{jj'/V}` alone exceeds the `(MI)` margin for `N < 29763` with `b_1 = 35`
-(and for `N < 1321801` with `b_1^2 = 1201.3237`); the Cramer tail
-`A_k <= exp(-N I(k/N))` with the exact rate `I`; and the uniform Fisher bound
-`S_1 <= 1207.2195...` for every `N` from `I_d(P*Q) <= I_d(P)`. Exact: the
+(and for `N < 1321802` with `b_1^2 = 1201.3237`; `N_main` is *increasing*
+when `b_1` is sharpened, repair R-X7-5); the Cramer tail
+`A_k <= exp(-N I(k/N))` with the exact rate `I`; and the Fisher identity
+`S_1 - 1 = I_d + A_0 - 2 A_M` (with the last atom, R-X7-4). The claimed
+uniform Fisher bound `S_1 <= 1207.2195...` for every `N` from
+`I_d(P*Q) <= I_d(P)` is **not proved**: the convolution step is false
+(`P = Q = (1/2,1/2)` gives `I_d(P*P) = 3/8 > 0 = I_d(P)`) and the constant
+is computed exact only on `1 <= N <= 40`; Theorem 7.5 is **retired** in
+[x10-o4-law8-506.md](x10-o4-law8-506.md). Exact: the
 two-sided (MI) table on `3 <= N <= 200` for both bulk laws, with
 `b_1 = 35, b_2 = 1145, b_3 = 56595, ..., b_9 = 8068046294131618`. With the
-explicit remainder the certified `N0'` is of order `10^5`-`10^6`, beyond
-exact reach, so the exact gap `200 < N < 29763` (at the very best) remains.
+explicit remainder the certified `N0'` is far beyond exact reach: the
+`n = 5` floor alone is `343.6... K^5 N^{-3/2}`, so at `K = 4` it exceeds
+the `(1,1)` margin below `N = 2.1*10^8` ([x10-o4-law8-506.md](x10-o4-law8-506.md));
+the Gaussian-main-term gap is `200 < N < 29763` with `b_1 = 35` and
+`200 < N < 1321802` with the sharpest `b_1^2 = 1201.3237`.
 The upper half of (MI) for `j, j' >= 1` remains **not proved**;
 `(Info-Upper)` stays a **conjecture**, Corollary 6.2 stays conditional, and
 **O4 stays OPEN.**
@@ -3474,6 +3486,30 @@ half of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays
 a **conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X7-1-R-X7-6 (applied on this audit branch); every packet item passes after the repairs except item 5, Theorem 7.5, which is FAIL as stated and is repaired by narrowing it to a finite computation, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-18, O4 law8 packet; unaudited).** The note
+[x10-o4-law8-506.md](x10-o4-law8-506.md) (verifier
+[verify_506_x10_o4_law8.py](verify_506_x10_o4_law8.py), `10` of `10`
+statement-level mutations caught) works on the same `B = L`, `e = L/4` slice.
+Proved: Proposition 8.1, the reduction of the two-sided (MI) for every pair to
+the diagonal bounds `Var_A(A_{K-j}/A_K) <= b_j^2/N` (the `j = 0` row is Lemma
+Z0 and the lower half is Lemma Z2). Computed exact: all 55 pairs of the (MI)
+table on `3 <= N <= 40` for both bulk laws by the integer coefficient
+recurrence; `N(S_1-1) = 1201.323686...` at `N = 3`; the true `N^{-2}`
+coefficient in `(1.21,1.22)` at `N = 1000`. Computed certified interval: (MI)
+for every pair at every `N` in `[41,3000]` and at the ladder
+`5000, 10^4, 2*10^4, 5*10^4, 10^5` for both laws, and at `N = 10^6` with its
+`--far` flag (`N(S_1-1) = 1200.778283...`, `43 MB` peak); the stream is
+`O(N)` time and `O(N)` digits per `N`, stopped at `k = N+1` where the forward
+recurrence has no cancellation, with the top coefficients exact and the
+omitted middle bounded by Theorem 7.4 (Cramer). Theorem 7.5 is retired (the
+convolution step is false and a uniform constant could not give the `1/N`
+order). The repaired Edgeworth constants do not close the gap: the `n = 5`
+floor is `343.6... K^5 N^{-3/2}`, so at `K = 4` the central error alone
+exceeds the `(1,1)` margin `24.2217/N` for every `N < 2.1*10^8`, and with the
+crude Cramer tail no `K <= 20` closes at `N = 10^4, 10^6, 10^8`. The upper half
+of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
