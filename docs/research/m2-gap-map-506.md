@@ -4670,6 +4670,45 @@ the `ACA` words have a far singleton), R-O5R8-6 (the prime set is
 `[6698383, 6699977]`), R-O5R8-7 (`sqrt(ln 2/800) = 0.029434...`, not
 `0.029431...`). No leaf is upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-18, O5 res9 packet; unaudited).**
+[x10-o5-res9-506.md](x10-o5-res9-506.md) (exact verifier
+`verify_506_x10_o5_res9.py`) takes up `RES'''` beyond the far-singleton class.
+Route analysis (proved): the first branch of the res7 case split in its
+side-condition form is already empty on `RES'''` (the audited res8 characterisation); an upper
+bound on `T_exact` cannot contradict `2L Psi^2 > ln 2` on the second branch,
+where `2L Psi^2 <= ln 2` already holds; and the joint law supplies only the
+floor `P_0 >= p_loc - Sigma0`, which exact `Sigma0` shows `<= 0` on seven of
+the nine family words (so it is no `P_0` upper bound). A new two-sided run
+bound `G'_r >= min(A_m, B_m)` with `m = floor((len-1)/2)` gives the necessary
+condition `min(A_m, B_m) <= (s - Psi_0)/2` for every `RES'''` member. The
+exact search over nine words at `L = 400` (108 primes in
+`[4198333, 4199989]`, a prime set disjoint from every O5 set on record) finds
+no `RES'''` member and no above-gate word with `Psi <= s`; the margin boundary
+is crossed only below the gate: `N_02_160` is the closest approach, with
+`P = 0.314101 < 1/3` but `Psi = 0.029780 > s`. The universal O5 statement
+stays **OPEN**; O5 stays **OPEN**.
+
+**Independent audit (2026-12-18, O5 res9 audit).**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R9-1-R-O5R9-9 (applied on this audit branch); every item passes after the repairs, three family words are independently reproduced with a disjoint prime set, and the universal O5 statement stays OPEN**>>
+Independent audit [x10-o5-res9-506-review.md](x10-o5-res9-506-review.md),
+verifier `verify_506_x10_o5_res9_audit.py` (my own automaton, dense integer
+toys checked against brute force, sliding-window modular trace, 107 primes in
+`[4598203, 4599989]` disjoint from the packet's `[4198333, 4199989]`, my own
+hit/joint DPs): the three default words `N_02_160`, `N5_02_150_12` and
+`N_02_168` reproduce every table cell (`P`, `P_0`, `Psi_0`, `Psi` and its
+argmin, `T_run`, `T_exact`, `u*`, `S_sum`, `Phi`, `Sigma0`, `S1`,
+`p_loc - Sigma0`, and the `RED`/`RES''`/`RED_exact`/`RES'''` decisions); the
+packet verifier's default rerun reports 6009 checks, 0 failed, `OK` (seven
+mutations tried: five caught, the unpinned Section 0 prose and one weakened
+floor check not). Repairs: R-O5R9-1 (`s = 0.029435...`, not `0.029434...`;
+`N_02_160` exceeds `s` by `0.000345`, and `1.64` times `s` stays right),
+R-O5R9-2 (the "in particular `sum P_d <= s - Psi_0`" step is invalid),
+R-O5R9-3 (Lemma 3.1's remaining case is empty for every `len`), R-O5R9-4
+(Remark 3.2a: `Tau < T_run` on the exact family and the condition fails when
+`Psi_0 > s`), R-O5R9-5 (`X6080` is in `RES''`, not `RED`), R-O5R9-6
+(`0.851343`), R-O5R9-7 (the O5 prime sets descend below `5998481`), R-O5R9-8
+(`2L Psi^2 = 0.70947`). No leaf is upgraded: O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
