@@ -2354,6 +2354,25 @@ too. `E-ID` and `E-FORCE` for `rho != 0` stay OPEN, `ROT-CLS-(1)` for
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3R-1, R-O3R-2 (E-ID reproduced exactly with an independent list-based definitional verifier: `183310` checks over nonzero `u` at `m <= 30` -- the packet's count -- and `240966` including `u = 0`, plus `406744` at `m <= 32`; the audited `m <= 22` count `39152` is reproduced; the non-binary witness is `(0,-2)` exactly; the finite-word-period diagnosis is correct: `010` has finite period `2` but infinite period `3`, E-ID fails at `s = 0` with `q = 2` and holds with `q = 3`; but Block B1 only covers `13 <= m <= 16`, `L = G`, `u != 0`, so "the complete range `m <= 16`" is not what the verifier checks -- the audit covers every in-scope instance `m <= 16` (`960` anagram checks over `38` instances, no failure) and E-ID holds for every binary `z` at `m <= 13` (`32640` forms), so the anagram hypothesis is not needed); item 2 **PASS** (CUT-JQ re-derived: `cut_T = 2 sum_{t<m} |w_t - w_{t+s mod m}| = 2jQ(rho)` since `q | s` and `m = rho (mod q)`, and `cut_S` splits into `0 + Y_1 + cross_1 + cross_2`; CUT-A-KERNEL is the square sum with `minperiod | gcd(q,k)`; CUT-JQ independently checked for every `u` including `0`, `m <= 16`: `5852` forms); item 3 **PASS** (E-FORCE-SPAN is valid: the span identity at a primitive non-orbit `p` with all `E_s = 0` gives `cut_A(p) = 0`, hence `p` is `k`-invariant and `minperiod(p) | gcd(q,k) < q` because `q` does not divide `k`); item 4 **PASS with repairs** R-O3R-4, R-O3R-5 (`504` instances reproduced independently by exact elimination on evaluation vectors over all binary `p`, not symbolic matrices: `cut_A` in the span `504/504` and some single `E_s = c cut_A`, `c != 0`, `504/504`; the pins `E_2 = cut_A/2` at `q = 3`, `d = 3`, `G = 16`, `k = 2` and `E_3 = cut_A/2` at `q = 6`, `d = 6`, `G = 31`, `k = 2` are exact; `--deep` extends to `912` instances at `q <= 7` with the same result; the span statement is labelled COMPUTED, not proved; `D_{jq} = -j cut_A` and `E_{jq} = -cut_A` are correctly reported false, but no exact counterexample was given -- the audit's: at `q = 2`, `d = 2`, `G = 11`, `rho = 1`, `k = 1`, `p = 10`, `D_2 = 1 != -2 = -cut_A` and `E_2 = 2 != -2 = -cut_A`, while at `rho = 0` both hold); item 5 **PASS with repair** R-O3R-3 (EFORCE-ROTCLS is valid: lag-validity plus E-SYSTEM gives `E_s = 0` for `1 <= s <= L-q-1`, contradicting E-FORCE at primitive `p` and non-orbit `k`; the E-SYSTEM side condition `L-q-1 >= 1` is automatic since `q < m/6` and `L > 5m/6` give `L-q-1 > 2m/3-1 >= 1`; `ROT-CLS-(1)` is proved for `q | m` (ROT-CLS-ZERO) and `q` not dividing `m` with `h < 2d` (ROT-CLS-11), open for `q` not dividing `m` with `h >= 2d`, exactly as stated); item 6 **PASS** (O3 stays OPEN, `c = 3` not started, no leaf upgraded, milestone 2 not claimed complete, no repaired claim reintroduced, no merged theorem contradicted); item 7 **PASS with repair** R-O3R-6 (packet verifier rerun: default `15192`/`OK`, `--wide` `183310`/`OK`, `--mutate` `6/6`/`OK`; the counts match the note; but the claim that every block asserts its form count is false and a Block A E-ID failure is non-fatal -- flipping the `Delta` sign makes Block A print "caught at (13, 11, 2, 1, 1)" and the run still prints `OK` with exit `0`; surviving mutations: span range `q <= 5`, Block H `m <= 12`, B1 `m <= 14`, one `s` less in `eid_check`, dropping a ring pin, Block E accepting `c = 0`, weakening the Block F pin, dropping the span assertion, and the `m = 6d` boundary; the `in_span`-always-true mutation is caught only by `--mutate`); `O3` stays **OPEN**>>
 
+**Progress and refutation (2026-12-18, O3-span packet).** The note
+[x10-o3-span-506.md](x10-o3-span-506.md) (exact verifier
+[verify_506_x10_o3_span.py](verify_506_x10_o3_span.py), `212144` form
+evaluations against the definitional defect by default, `7/7` semantic
+mutations caught, `16` MB peak) refutes the **general** span statement of
+the O3-ring entry: at `q = 4`, `d = 4`, `G = 21`, `L = G`, `k = 19` the exact
+ranks are `rank{E_s} = 3 < 4 = rank{E_s, cut_A}`, and at `q = 6`, `d = 6`,
+`G = 31`, `L = G`, `k = 28` they are `6 < 7` (COMPUTED exact, a finite
+refutation). The `k <= 2q` family of the entry above is reproduced (`504`
+instances, `912` at `q <= 7`). The failure does not refute `E-FORCE`: at
+those instances the common zeros of the `E_s` on the binary cube are only
+the constant words, where `cut_A = 0`, so only the linear certificate fails.
+The subfamily behind the scan is pinned exactly (COMPUTED, not proved):
+`E_s = -cut_A` for `s = G (mod q)` in `[k, G-k-q]` (`rho != 0`) and in
+`[q, G-q]` (`rho = 0`), with `E_{s+q} = E_s` on the overlapping range.
+`E-FORCE` for `rho != 0` stays OPEN (no counterexample), `ROT-CLS-(1)` for
+`h >= 2d` stays OPEN, `c = 3` is not started. **O3 stays OPEN; no leaf
+upgraded; milestone 2 not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the

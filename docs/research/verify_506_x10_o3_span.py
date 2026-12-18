@@ -460,6 +460,30 @@ def block_F():
     return "F: %d/%d semantic mutations caught" % (caught, total)
 
 
+def block_G():
+    """Lemma M-IND (COMPUTED): E_s as a form is the same for every G = rho (mod q)
+    with G >= s + q + k, at the pinned families."""
+    comparisons = 0
+    for (q, d, k, rho, s) in MIND_FAMILIES:
+        base = None
+        seen = 0
+        for j in range(MIND_OFFSETS, MIND_OFFSETS + MIND_COUNT):
+            G = rho + j * q if rho else j * q
+            if G < s + q + k:
+                continue
+            forms = forms_all_s(q, d, G, k)
+            val = evalvec(form_at(forms, s, q), q)
+            if base is None:
+                base = val
+            else:
+                check(val == base, "G: E_s depends on m at %r G=%d" % ((q, d, k, rho, s), G))
+                comparisons += 1
+            seen += 1
+        check(seen >= 2, "G: family %r has fewer than two G" % ((q, d, k, rho, s),))
+    check(comparisons == PINS[("G", 0)], "G count %d != pinned %d" % (comparisons, PINS[("G", 0)]))
+    return "G: %d m-independence comparisons over %d families" % (comparisons, len(MIND_FAMILIES))
+
+
 # ---------------------------------------------------------------------------
 # pinned exact values (every count reported above is asserted against these)
 
@@ -469,8 +493,20 @@ PINS = {
     ("B", 5): 1180, ("B", 6): 2210,
     ("C", 5): 4441, ("C", 6): 9704,
     ("D", 6): 504, ("D", 7): 912,
-    ("E", 0): 3, ("F", 0): 7,
+    ("E", 0): 3, ("F", 0): 7, ("G", 0): 18,
 }
+
+MIND_OFFSETS = 5
+MIND_COUNT = 4
+MIND_FAMILIES = [
+    # q, d, k, rho, s
+    (3, 3, 2, 1, 4),
+    (3, 3, 2, 1, 7),
+    (3, 3, 1, 0, 3),
+    (4, 4, 3, 2, 6),
+    (5, 5, 2, 1, 6),
+    (6, 6, 2, 1, 13),
+]
 
 CEXAMPLES = [
     # q, d, G, k, L, rank{E_s}, rank{E_s, cut_A}: the two ranks differ
@@ -490,6 +526,7 @@ def main():
     print(block_D(7 if deep else 6, 2, 2))
     print(block_E())
     print(block_F())
+    print(block_G())
     print("OK")
 
 
