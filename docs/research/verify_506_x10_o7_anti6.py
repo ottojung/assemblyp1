@@ -500,12 +500,94 @@ def main():
     b34, d34, s34, a34 = pair_chain(W3, W4, E34)
     check(b12 >= Fr(22, 100), "Pr_S[w1,w2] >= 22/100")
     check(b34 >= Fr(96, 100), "Pr_S[w3,w4] >= 96/100")
-    check(Fr(22, 100) + Fr(96, 100) - 1 == Fr(18, 100), "union arithmetic")
-    check(Fr(18, 100) > Fr(1, 8), "union > 1/8")
+    pin(b12, "0.234524347211")
+    pin(b34, "0.968358378796")
+    pin(d12[0][0], "0.989132261753")
+    pin(d12[1][0], "1.284112989096")
+    pin(d34[0][0], "-1.112305404952")
+    pin(E12, "0.005522839275")
+    pin(E34, "0.006210578931")
+    ub = b12 + b34 - 1
+    check(ub > Fr(1, 8), "union bound > 1/8 (exact)")
+    pin(ub, "0.202882726007")
     if SHOW:
         print("chain12 >=", float(b12), " chain34 >=", float(b34))
         print("d12", [[float(a), float(b)] for a, b in d12])
         print("d34", [[float(a), float(b)] for a, b in d34])
+
+    # [F2] sup Gap >= 1/2 at an explicit two-coordinate threshold vector
+    # (all other coordinates at -eta_L, where A >= -eta_L is certain,
+    # so Gap(full) equals the two-coordinate Gap exactly)
+    rhS_lo, rhS_hi = Fr(0), Fr(2, 1000)
+    rhG_lo, rhG_hi = -Fr(1, 1000), Fr(0)
+    check(CS12 / VS1 <= rhS_hi and CS12 / VS1 >= rhS_lo, "rho_S(w1,w2) bracket")
+    check(CG12 / VG1 <= rhG_hi and CG12 / VG1 >= rhG_lo, "rho_g(w1,w2) bracket")
+    check(rhS_hi < Fr(1, 2) and -rhG_lo < Fr(1, 2), "|rho| <= 1/2 for the bivariate bound")
+    Z1 = -Fr(43, 125)
+    Z2 = Fr(181, 500)
+
+    def gap_bound(z1, z2, E):
+        lo_phi = []
+        for (dlo, dhi), W, z in zip(d12, (W1, W2), (z1, z2)):
+            slo, shi = sqrt_bracket(var("g", W) / var("S", W))
+            a_lo = (dlo - z) / shi
+            lo_phi.append(Phi_bracket(a_lo)[0])
+        h1, h2 = Phi_bracket(-z1)[1], Phi_bracket(-z2)[1]
+        lo_g = lo_phi[0] * lo_phi[1] - (-rhG_lo) / 5 - E
+        hi_S = h1 * h2 + rhS_hi / 5 + E
+        return lo_g - hi_S
+
+    gb = gap_bound(Z1, Z2, E12)
+    check(gb > Fr(1, 2), "sup Gap >= 1/2 (certified)")
+    pin(gb, "0.507530767121")
+    if SHOW:
+        print("Gap lower bound at", float(Z1), float(Z2), ":", float(gb))
+    must_fail_gap = gap_bound(Z1 + 1, Z2, E12) > Fr(1, 2)
+    check(not must_fail_gap, "mutation killed: z1 + 1 (Gap bound)")
+    check(not (gap_bound(Z1, Z2, Fr(1, 2)) > Fr(1, 2)),
+          "mutation killed: E -> 1/2 (Gap bound)")
+
+    # [F3] the weaker pairs are NOT excluded by this chain (honest limit)
+    def q_lower(c, E):
+        """qlo with Phi(qlo) <= c - E (hence qlo <= Phi^{-1}(c - E))."""
+        target = c - E
+        lo, hi = Fr(-2), Fr(2)
+        check(Phi_bracket(lo)[1] <= target < Phi_bracket(hi)[0], "q bisection bracket")
+        for _ in range(12):
+            mid = (lo + hi) / 2
+            if Phi_bracket(mid)[1] <= target:
+                lo = mid
+            else:
+                hi = mid
+        return lo
+
+    def union_u(c):
+        tot = Fr(0)
+        for Ws, E in ((( W1, W2), E12), ((W3, W4), E34)):
+            q = q_lower(c, E)
+            prod = Fr(1)
+            for W, (dlo, dhi) in zip(Ws, pair_d(Ws)):
+                slo, shi = sqrt_bracket(var("g", W) / var("S", W))
+                prod *= Phi_bracket(q * slo - dhi)[0]
+            tot += prod
+        return tot - 1
+
+    def pair_d(Ws):
+        out = []
+        for W in Ws:
+            delta = mean("g", W) - mean("S", W)
+            snlo, snhi = sqrt_bracket(Fr(N_L))
+            slo, shi = sqrt_bracket(var("S", W))
+            vals = [snlo * delta / shi, snhi * delta / shi, snlo * delta / slo, snhi * delta / slo]
+            out.append((min(vals), max(vals)))
+        return out
+
+    U2 = union_u(Fr(3, 4))
+    U1 = union_u(Fr(1, 2))
+    check(U2 < Fr(1, 4), "u = 2 not excluded (bound < 1/4)")
+    check(U1 < Fr(1, 2), "u = 1 not excluded (bound < 1/2)")
+    if SHOW:
+        print("u=2 bound", float(U2), " u=1 bound", float(U1))
 
     # [G] real mutations: each must break a named condition
     def must_fail(fn, what):
@@ -517,9 +599,8 @@ def main():
 
     # K -> K+1 changes the per-read law (a_d pin fails)
     must_fail(lambda: a_coeff(0) == Fr(A_SHOWN[0]), "K+1 (a_d pin)")
-    # n -> 2n: d doubles in magnitude, the pinned d bracket fails
-    sn = math.isqrt(N_L * 2)
-    check(sn > math.isqrt(N_L), "2n sqrt larger")
+    # n -> 2n: d doubles, the pinned d_1 bracket [0.98,0.99] fails
+    must_fail(lambda: 2 * d12[0][0] <= Fr(99, 100), "n -> 2n (d_1 pin)")
     # Delta sign flip: the endpoint d becomes positive, chain34 needs d <= -1
     delta_flip = x
     dd = sqrt_bracket(Fr(N_L))[0] * delta_flip / sqrt_bracket(VS3)[1]
@@ -532,8 +613,18 @@ def main():
     # s -> 1/2: chain34 fails
     must_fail(lambda: Phi_bracket(Fr(111, 100) * Fr(1, 2) - d34[0][1])[0] ** 2
               - E34 >= Fr(96, 100), "s_g -> 1/2 (chain34)")
-    # Var_S3 + 1e-9: the d bracket pin fails
-    must_fail(lambda: VS3 + Fr(1, 10 ** 9) == VS3, "Var_S3 + 1e-9")
+    # Var_S3 + 1e-9 moves d_34 by about 1.5e-8: the 12-digit pin fails
+    def trunc_str(fr, nd=12):
+        scale = 10 ** nd
+        v = fr * scale
+        if v >= 0:
+            t = v.numerator // v.denominator
+        else:
+            t = -((-v.numerator) // v.denominator)
+        return str(Fr(t, scale))
+
+    d34_mut = -sqrt_bracket(Fr(N_L))[0] * x / sqrt_bracket(VS3 + Fr(1, 10 ** 9))[1]
+    must_fail(lambda: trunc_str(d34_mut) == trunc_str(d34[0][0]), "Var_S3 + 1e-9 (d_34 pin)")
     # eta with exponent K instead of K+1 fails the eta pin
     eta_bad = Fr(59, 56) ** L / Fr(59) ** K
     must_fail(lambda: eta_bad >= Fr("0.0000000000000000000000078")
