@@ -2274,6 +2274,20 @@ unconditional** (Corollary MID-CLOSED-U; the landing range
 forcing stay OPEN. `E-ID` is not advanced. **O3 stays OPEN; no leaf
 upgraded; milestone 2 not complete.**
 
+**Audit (2026-12-18, O3-base11 packet).** The note above is independently
+audited in [x10-o3-base11-506-review.md](x10-o3-base11-506-review.md) with
+[verify_506_x10_o3_base11_audit.py](verify_506_x10_o3_base11_audit.py)
+(written from scratch; `10,389,281` checks default, `26,937,555` with
+`--wide`, `15` MB peak). BASE-11 is re-derived range by range (value and
+kernel), MID-CLOSED-U follows exactly, and three repairs are applied to the
+note: the BAND-BOUND proof step, the R3-RANGE scope at `G = G0`, and the
+ROT-CLS-11 case split (statements unchanged). An independent exhaustive
+search finds no counterexample to BASE-11 for `q <= 11`, `D0 <= 3` or
+`q <= 12`, `D0 <= 2`. `E-ID`, the E-system forcing, `h >= 2d` and `c = 3`
+stay OPEN. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B11-1, R-O3B11-2 (every range of Theorem BASE-11 re-derived: [1,q) by Lemma RESID, [d,2d) and (3d+rho,4d+rho) by the weight bounds with E_F+E_H >= Q(rho), [4d+rho,G0) by R3 and the pointwise |Delta_{a+k-rho}| <= |F(a)|+|H(a)|, [2d,3d+rho] the audited WIN-BASE-EXT, and the band [q,d) by AFF-D0 and BAND-BOUND; the BAND-BOUND proof's "at most 2 Q(j)" step is false for k >= q and is repaired by splitting k = (C-1)q+k2 and using E-SUM on the full periods and RESID on the remainder; R3-RANGE is scoped to G = G0, where it is used, since (iii) fails at G > G0; an independent exhaustive search finds no counterexample to BASE-11 (value or kernel) for q <= 11, D0 <= 3 (12,975,876 instances) or q <= 12, D0 <= 2 (15,851,392), with WEIGHTS, R3-RANGE, RESID, AFF-D0, BAND-BOUND and the exact BASE-BAND bound clean in the same runs); item 2 **PASS** (MID-CLOSED-U follows exactly: at T* = 5D0 the descent lands at k0 in [2d,4d+rho], inside BASE-11, at T* > 5D0 it is the audited END-WINDOW; kernel and orbit condition propagate; independently reproduced on the middle range for q <= 8, D0 <= 3); item 3 **PASS with repair** R-O3B11-3 (the fixed-k monotonicity for k >= 2d does not follow from FIX-K-GEN; the repaired case split -- G-DIFF-POS for k <= 4d+rho, the shifted FIX-K-GEN descent for k > G-d, MID-CLOSED-U for the middle range -- proves the same nonvanishing at the lag G-d; h >= 2d, E-ID, the E-system forcing and c = 3 stay OPEN); item 4 **PASS** (each failed-approach claim checked: the crude (7D0-C)Q(j)-E_H arithmetic, the non-affinity pin -9,-16,-24, the b-form route not completed, the exact NSD proof still open); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, milestone 2 not complete, no repaired claim reintroduced, no merged theorem contradicted); item 6 **PASS with caveats** (packet verifier rerun: default 10220492 checks OK, --wide 30967276 OK, --mutate 8/8; statement-level mutations: D <= -1 is caught, but removing the kernel assertion, A-EFIX, A-weights, E-affine or B-Hwin survives, as in earlier audits); `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
