@@ -132,6 +132,23 @@ def parse_instr_list(src: str, name: str):
     return out
 
 
+def parse_decl(src: str, header: str) -> str:
+    m = re.search(r"^" + re.escape(header) + r"\b", src, re.M)
+    if not m:
+        raise Fail(f"declaration {header} not found")
+    lines = src[m.start():].split("\n")
+    out = []
+    for idx, line in enumerate(lines):
+        if idx == 0:
+            out.append(line)
+            continue
+        if line.strip() == "" or line.startswith((" ", "\t")):
+            out.append(line)
+        else:
+            break
+    return norm(" ".join(out))
+
+
 def parse_code_def(src: str, name: str) -> str:
     m = re.search(r"^def\s+" + re.escape(name) + r"\s*:\s*Code\s*:=\s*", src, re.M)
     if not m:
@@ -374,6 +391,28 @@ EXPECTED = {
         '(hfits : VumFits n L u rr g) : '
         '∃ t K, Runs sConjCode st t K ∧ K ≤ L * (974 * n + 7222) + 669 ∧ '
         'regVal t outOK = (if SconjSmall hL0 hL2 u n g rr then 1 else 0)',
+    "gateSmall_preserves":
+        '{r : Reg} (hr : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 7) : preserves r gateSmallCode',
+    "gateSmall_memSafe": ': memSafeCode gateSmallCode',
+    "umStage_memSafe": ': memSafeCode umStageCode',
+    "umStage_preserves_one": ': preserves 1 umStageCode',
+    "sLinSetup_P":
+        '{L n : ℕ} (st : State (width n L)) : regVal (execBlock sLinSetup st) sP = 0',
+    "sStash_save":
+        '{L n : ℕ} (st : State (width n L)) : '
+        'regVal (execBlock sStash st) rSave = regVal st uCntG',
+    "nL_lt_width": '(n L : ℕ) (hL : 2 ≤ L) : n * L < 2 ^ width n L',
+    "sLinSetup_mem_at":
+        '{L n addr : ℕ} (st : State (width n L)) (haddr : addr ≠ 5) '
+        '(hadw : addr < 2 ^ width n L) : '
+        '(execBlock sLinSetup st).mem (encode (width n L) addr) = '
+        'st.mem (encode (width n L) addr)',
+}
+
+EXPECTED_DECLS = {
+    "abbrev gOK": "abbrev gOK : Reg := AssemblyP1.Noisy5BLGuardRAM4.rOK",
+    "abbrev outOK": "abbrev outOK : Reg := AssemblyP1.Noisy5BLGuardRAM.rOK",
+    "abbrev rSave": "abbrev rSave : Reg := AssemblyP1.Noisy5BLGuardRAM4.rThree",
 }
 
 EXPECTED_PROGRAMS = {
@@ -475,6 +514,10 @@ def verify_text(src: str, src_main: str) -> None:
         got = theorem_signature(src, name)
         check(got == sig, f"statement of {name} changed:\n  got {got}")
 
+    for header, expected in EXPECTED_DECLS.items():
+        got = parse_decl(src, header)
+        check(got == expected, f"declaration {header} changed:\n  got {got}")
+
     found = re.findall(
         r"^#print axioms AssemblyP1\.Noisy5BLGuardRAM18\.(\w+)$", src_main, re.M)
     check(found == REGISTERED, f"registration list changed: {found}")
@@ -540,6 +583,14 @@ def mutations() -> int:
          "#print axioms AssemblyP1.Noisy5BLGuardRAM18.sUMYes_runs", True)
     case("registration dropped",
          "#print axioms AssemblyP1.Noisy5BLGuardRAM18.sOut_val\n", "", True)
+    case("alias rSave", "abbrev rSave : Reg := AssemblyP1.Noisy5BLGuardRAM4.rThree",
+         "abbrev rSave : Reg := AssemblyP1.Noisy5BLGuardRAM4.rOne")
+    case("alias outOK", "abbrev outOK : Reg := AssemblyP1.Noisy5BLGuardRAM.rOK",
+         "abbrev outOK : Reg := AssemblyP1.Noisy5BLGuardRAM.rN")
+    case("registered gate preserves", "(hr : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 7)",
+         "(hr : r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 8)")
+    case("aux setup P", "regVal (execBlock sLinSetup st) sP = 0",
+         "regVal (execBlock sLinSetup st) sP = 1")
     case("forbidden token", "theorem sOut_val", "axiom sOut_val")
     rejected = 0
     for name, old, new, main in cases:

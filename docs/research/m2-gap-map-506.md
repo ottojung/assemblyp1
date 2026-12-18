@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q27-review-506.md](lean-506-guard-q27-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and verifier; no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
+AUDIT: [lean-506-guard-q29-review-506.md](lean-506-guard-q29-review-506.md) §Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier; no Lean statement changes); every packet item passes after the repairs, E43 stays OPEN, and the q28/q29 modules, the 30 registrations and the instance file `verify_506_guard_q29_review_instance.lean` build with only `propext, Classical.choice, Quot.sound`.>>
 NOTE: [lean-506-guard-q29-506.md](lean-506-guard-q29-506.md) §2. Runtime
 STATUS: <<E43 stays OPEN: this packet starts the whole-guard assembly - guardMid_runs chains the gate, (Q), (V)/(UM) and primitivity with short-circuit branches into one Runs of cost at most 4000 (nL + 1), with output bit gate && qConjOK && vConjOK && umConjOK && primOK, and re-establishes every stage's register inputs itself - but (BND), (S) and (U') are not assembled, the L-conditional structure of psiOK is not encoded, and the count table, the letter accumulators, the (Q) table and the derived scratch constants are taken as prepared inputs; it builds none of them.>>
 ENTRY E13

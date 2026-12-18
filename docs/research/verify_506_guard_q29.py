@@ -146,6 +146,23 @@ def parse_instr_alias(src: str, name: str) -> str:
     return norm(m.group(1))
 
 
+def parse_decl(src: str, header: str) -> str:
+    m = re.search(r"^" + re.escape(header) + r"\b", src, re.M)
+    if not m:
+        raise Fail(f"declaration {header} not found")
+    lines = src[m.start():].split("\n")
+    out = []
+    for idx, line in enumerate(lines):
+        if idx == 0:
+            out.append(line)
+            continue
+        if line.strip() == "" or line.startswith((" ", "\t")):
+            out.append(line)
+        else:
+            break
+    return norm(" ".join(out))
+
+
 def parse_code_def(src: str, name: str) -> str:
     m = re.search(r"^def\s+" + re.escape(name) + r"\s*:\s*Code\s*:=\s*", src, re.M)
     if not m:
@@ -418,6 +435,71 @@ EXPECTED = {
         '∃ t K, Runs guardMidCode st t K ∧ K ≤ 4000 * (n * L + 1) ∧ '
         'regVal t outOK = (if (gate L u n && qConjOK hn u rr && vConjOK hn (u + 2) g rr && '
         'umConjOK hn hL0 u g rr && primOK g) then 1 else 0)',
+    "ldFrom_spec":
+        '{w : ℕ} (st : State w) (r : Reg) (a v : ℕ) (ha : a < 2 ^ w) '
+        '(hm : memVal st a = v) : '
+        'regVal (execBlock (ldFrom r a) st) r = v ∧ (execBlock (ldFrom r a) st).mem = st.mem',
+    "ldList_preserves":
+        '(xs : List (Reg × ℕ)) {r : Reg} (htmp : r ≠ rLdTmp) '
+        '(hnot : r ∉ xs.map Prod.fst) : preserves r (block (ldList xs))',
+    "qSetup_spec":
+        '{L n qbase : ℕ} (st : State (width n L)) (hQ : memVal st (SB + 2) = qbase) : '
+        'regVal (execBlock (ldList qSetup) st) 10 = qbase ∧ '
+        '(execBlock (ldList qSetup) st).mem = st.mem',
+    "primSetup_spec":
+        '{L n gBase : ℕ} (st : State (width n L)) (hG : memVal st (SB + 1) = gBase) : '
+        'regVal (execBlock (ldList primSetup) st) 2 = gBase ∧ '
+        '(execBlock (ldList primSetup) st).mem = st.mem',
+    "gateCode_preserves":
+        '{r : Reg} (hr : r = 0 ∨ r = 1 ∨ r = 2) : '
+        'preserves r AssemblyP1.Noisy5BLGuardRAM4.gateCode',
+    "gateCode_memSafe":
+        ': memSafeCode AssemblyP1.Noisy5BLGuardRAM4.gateCode',
+    "qCode6_preserves":
+        '{r : Reg} (hr : r = 0 ∨ r = 1) : '
+        'preserves r AssemblyP1.Noisy5BLGuardRAM6.qCode6',
+    "qCode6_memSafe": ': memSafeCode AssemblyP1.Noisy5BLGuardRAM6.qCode6',
+    "vumCode_preserves_one":
+        ': preserves 1 AssemblyP1.Noisy5BLGuardRAM2.vumCode',
+    "vumCode_memSafe": ': memSafeCode AssemblyP1.Noisy5BLGuardRAM2.vumCode',
+    "fail_runs":
+        '{w : ℕ} (st : State w) : Runs failCode st (execBlock [.imm outOK 0] st) 3',
+    "fail_val":
+        '{L n : ℕ} (st : State (width n L)) : '
+        'regVal (execBlock [.imm outOK 0] st) outOK = 0',
+    "succ_runs":
+        '{w : ℕ} (st : State w) : Runs succCode st (execBlock [.imm outOK 1] st) 3',
+    "succ_val":
+        '{L n : ℕ} (st : State (width n L)) : '
+        'regVal (execBlock [.imm outOK 1] st) outOK = 1',
+    "SB_add_lt_width":
+        '(n L k : ℕ) (hk : k < 32) : SB + k < 2 ^ width n L',
+}
+
+EXPECTED_DECLS = {
+    "abbrev SB": "abbrev SB : ℕ := 2 ^ 100",
+    "abbrev rLdTmp": "abbrev rLdTmp : Reg := 30",
+    "abbrev outOK": "abbrev outOK : Reg := AssemblyP1.Noisy5BLGuardRAM.rOK",
+    "def ldFrom":
+        "def ldFrom (r : Reg) (a : ℕ) : List Instr := [.imm rLdTmp a, .load r rLdTmp]",
+    "def valsOf":
+        'def valsOf (xs : List (Reg × ℕ)) : Reg → ℕ := '
+        'fun r => match xs.find? (fun p => p.1 = r) with '
+        '| some p => p.2 '
+        '| none => 0',
+    "structure GuardIn":
+        'structure GuardIn {w : ℕ} (st : State w) (L n u : ℕ) '
+        '(B2 rb gb cb gBase qbase : ℕ) (g : DNARead L) (rr : Fin n → DNARead L) : Prop where '
+        'hN : regVal st 0 = n hL : regVal st 1 = L hU : memVal st 1 = u '
+        'hCb : memVal st (SB + 0) = cb hGBase : memVal st (SB + 1) = gBase '
+        'hQBase : memVal st (SB + 2) = qbase hNL4 : memVal st (SB + 3) = n * L + 4 '
+        'hNL8 : memVal st (SB + 4) = n * L + 8 hU2 : memVal st (SB + 5) = u + 2 '
+        'hOne : memVal st (SB + 7) = 1 hReads : ReadsFlat st rb rr '
+        'hGenome : GenomeFlat st gb g hGMem : GMem st gBase g '
+        'hCnt : CntMem st cb (fun a => readCount g a) '
+        'hAcc : AccMem st (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr) '
+        'hQTab : QTabMem st qbase n L u rr hCb4 : cb + 4 ≤ 2 ^ width n L '
+        'hQw : qbase + 9 * GQ u < 2 ^ width n L hGw : gBase + 2 * L < 2 ^ width n L',
 }
 
 EXPECTED_SETUPS = {
@@ -539,6 +621,10 @@ def verify_text(src: str, src_main: str) -> None:
         got = theorem_signature(src, name)
         check(got == sig, f"statement of {name} changed:\n  got {got}")
 
+    for header, expected in EXPECTED_DECLS.items():
+        got = parse_decl(src, header)
+        check(got == expected, f"declaration {header} changed:\n  got {got}")
+
     found = re.findall(
         r"^#print axioms AssemblyP1\.Noisy5BLGuardRAM19\.(\w+)$", src_main, re.M)
     check(found == REGISTERED, f"registration list changed: {found}")
@@ -601,6 +687,21 @@ def mutations() -> int:
          "#print axioms AssemblyP1.Noisy5BLGuardRAM19.afterQ_runs", True)
     case("registration dropped",
          "#print axioms AssemblyP1.Noisy5BLGuardRAM19.succ_val\n", "", True)
+    case("alias SB", "abbrev SB : ℕ := 2 ^ 100", "abbrev SB : ℕ := 2 ^ 99")
+    case("alias rLdTmp", "abbrev rLdTmp : Reg := 30", "abbrev rLdTmp : Reg := 31")
+    case("alias outOK", "abbrev outOK : Reg := AssemblyP1.Noisy5BLGuardRAM.rOK",
+         "abbrev outOK : Reg := AssemblyP1.Noisy5BLGuardRAM.rN")
+    case("GuardIn field", "hU2 : memVal st (SB + 5) = u + 2",
+         "hU2 : memVal st (SB + 5) = u + 3")
+    case("ldFrom body",
+         "def ldFrom (r : Reg) (a : ℕ) : List Instr := [.imm rLdTmp a, .load r rLdTmp]",
+         "def ldFrom (r : Reg) (a : ℕ) : List Instr := [.load r rLdTmp, .imm rLdTmp a]")
+    case("registered ldFrom spec", "regVal (execBlock (ldFrom r a) st) r = v",
+         "regVal (execBlock (ldFrom r a) st) r = v + 1")
+    case("registered qSetup cell", "regVal (execBlock (ldList qSetup) st) 10 = qbase",
+         "regVal (execBlock (ldList qSetup) st) 10 = qbase + 1")
+    case("aux scratch bound", "(hk : k < 32)", "(hk : k < 31)")
+    case("def valsOf lookup", "xs.find? (fun p => p.1 = r)", "xs.find? (fun p => p.2 = r)")
     case("forbidden token", "theorem succ_val", "axiom succ_val")
 
     rejected = 0

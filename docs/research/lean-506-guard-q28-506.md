@@ -2,7 +2,9 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM18.lean`; the `(S)` short-circuit assembly**.
-Not yet independently reviewed.  Session 50, 2026-12-18, branch
+Independently reviewed (PASS with repairs R1-R4) in
+[lean-506-guard-q29-review-506.md](lean-506-guard-q29-review-506.md).
+Session 50, 2026-12-18, branch
 `research/506-s50-leanq28-20261218`, based on
 `origin/research/506-s50-leanq27-20261218` (tip `1a4f4d70`).
 Exactly `epsilon = 1/20`; no other noise rate is considered.  No milestone
@@ -50,7 +52,7 @@ short-circuit `Runs`.
 
 | Packet item | State in this note |
 |---|---|
-| (1) The `(S)` assembly: branch on the `gateSmall` bit, then run `UMsmall`, then `supLinCode`, short-circuit, as one `Runs` with output bit `SconjSmall` and explicit `O(nL)` cost; discharge the prepared inputs of `supLinOK_runs` | **DONE.** `sConj_runs`: one `Runs sConjCode` of cost at most `L (974 n + 7222) + 669` leaves `regVal t outOK = (if SconjSmall ... then 1 else 0)`.  The assembly computes the window start `sP = 0`, the accumulator cell `5 = 1`, the count base, the two letter-table bases, the constant one and the exponent `u - 1` itself (Section 1.3). |
+| (1) The `(S)` assembly: branch on the `gateSmall` bit, then run `UMsmall`, then `supLinCode`, short-circuit, as one `Runs` with output bit `SconjSmall` and explicit `O(nL)` cost; discharge the prepared inputs of `supLinOK_runs` | **DONE.** `sConj_runs`: one `Runs sConjCode` of cost at most `L (974 n + 7222) + 669` leaves `regVal t outOK = (if SconjSmall ... then 1 else 0)`.  The assembly computes the window start `sP = 0`, the accumulator cell `5 = 1`, the two letter-table bases, the constant one and the exponent `u - 1`, and stashes and restores the count base (Section 1.3). |
 | (2) Short-circuit assembly of every refined stage (`vum`, `prim`, `gate`, `Q`, `BND`, `S`) into one `Runs` for the whole guard with an explicit `O(nL)` bound | **NOT DONE.** |
 | E43 | **stays OPEN** (Section 2). |
 
@@ -183,10 +185,13 @@ checks with exact integer arithmetic:
 * the exact right-hand sides of the `Code` definitions `umStageCode`,
   `sLinBranch`, `sUMBranch`, `sUMYes` and `sConjCode` (full normalised
   text, not a substring);
-* the full declarations (binders and type) of the eight theorems
+* the full declarations (binders and type) of the sixteen theorems
   `nL_add_four_lt_width`, `nL_add_eight_lt_width`, `sUMRestore_spec`,
-  `sLinSetup_mem5`, `sLinSetup_SupIn`, `sOut_val`, `sUMYes_runs` and
-  `sConj_runs`, compared verbatim after whitespace normalisation;
+  `sLinSetup_mem5`, `sLinSetup_SupIn`, `sOut_val`, `sUMYes_runs`,
+  `sConj_runs`, `gateSmall_preserves`, `gateSmall_memSafe`,
+  `umStage_memSafe`, `umStage_preserves_one`, `sLinSetup_P`, `sStash_save`,
+  `nL_lt_width` and `sLinSetup_mem_at`, and of the register aliases `gOK`,
+  `outOK` and `rSave`, compared verbatim after whitespace normalisation;
 * the cost tree: it parses the code definitions of the assembly and
   evaluates the exact `Runs` cost of `sConjCode` from the stage costs
   (`gateSmallCode = 103`, `umStageCode = 519`,
@@ -215,8 +220,8 @@ It checks no proof term; those are checked by `lake build`.
   and `sConj_runs` branches on the gate bit and assembles the whole
   `(S)` branch, with output bit `SconjSmall`, in at most
   `L (974 n + 7222) + 669` steps.  The assembly computes the window start,
-  the accumulator cell `5`, the count base, the two letter-table bases,
-  the constant one and the exponent `u - 1`.  The whole-guard assembly is
+  the accumulator cell `5`, the two letter-table bases, the constant one
+  and the exponent `u - 1`, and stashes and restores the count base.  The whole-guard assembly is
   not done, so E43 stays OPEN.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   the module and for `AssemblyP1`; the registered endpoints report only
@@ -233,8 +238,8 @@ It checks no proof term; those are checked by `lake build`.
   `cb` and `nL+4`, `nL+8`; `VumFits n L u rr g`.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM18.lean`; the nine
   `#print axioms` registrations in `AssemblyP1.lean`;
-  [verify_506_guard_q28.py](verify_506_guard_q28.py) (OK, 3728 checks,
-  21 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
+  [verify_506_guard_q28.py](verify_506_guard_q28.py) (OK, 3896 checks,
+  25 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
 - **Failed approaches.** (1) The gate clobbers the letter-mean register

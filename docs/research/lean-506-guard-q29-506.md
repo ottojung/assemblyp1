@@ -3,7 +3,9 @@
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM19.lean`; the first whole-guard short-circuit
 assembly, covering the stages `gate`, `(Q)`, `(V)`, `(UM)` and `prim`**.
-Not yet independently reviewed.  Session 50, 2026-12-18, branch
+Independently reviewed (PASS with repairs R1-R4) in
+[lean-506-guard-q29-review-506.md](lean-506-guard-q29-review-506.md).
+Session 50, 2026-12-18, branch
 `research/506-s50-leanq29-20261218`, based on
 `origin/research/506-s50-leanq28-20261218` (tip `ccccd691`).
 Exactly `epsilon = 1/20`; no other noise rate is considered.  No milestone
@@ -210,6 +212,8 @@ checks with exact integer arithmetic:
   `succCode`, `bPrim`, `afterPrim`, `bUM`, `bV`, `afterVum`, `bQ`, `afterQ`,
   `bGate` and `guardMidCode` (full normalised text, not a substring);
 * the full declarations (binders and type) of the registered endpoints,
+  of the register aliases `SB`, `rLdTmp` and `outOK`, of the `ldFrom` body
+  and `valsOf`, and of the `GuardIn` structure,
   compared verbatim after whitespace normalisation;
 * the cost tree: it parses the code definitions and evaluates the exact
   `Runs` cost of `guardMidCode` from the stage costs
