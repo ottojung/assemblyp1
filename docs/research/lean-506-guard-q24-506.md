@@ -280,8 +280,9 @@ It checks no proof term; those are checked by `lake build`.
   `(S)` short-circuit assembly.
 - **Branch and commit.** `research/506-s50-leanq24-20261217`, based on
   `origin/research/506-s50-leanq23-20261217` (`74e50ee6`) with
-  `origin/optimal-noisy` merged.  Lean commits: `c258ccc5` (the window
-  comparison and the start count), `ad3591d1` (the counting stage),
-  `66fbb25e` (the numerator stage), `9fead801` (the composition), and the
-  registration/note/verifier commit.  The tip is pushed as
-  `origin/research/506-s50-leanq24-20261217`.
+  `origin/optimal-noisy` (`ad4efd6b`) merged.  Lean commits: `c258ccc5`
+  (the window comparison and the start count), `ad3591d1` (the counting
+  stage), `66fbb25e` (the numerator stage), `9fead801` (the composition),
+  `1c064a16` (registrations, this note, the verifier and the E43 entry),
+  and the merge `e6f36ecf`; the ledger update follows.  The tip is pushed
+  as `origin/research/506-s50-leanq24-20261217`.
