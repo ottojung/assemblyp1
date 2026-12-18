@@ -504,6 +504,13 @@ theorem sBranch_get_one {L n : ℕ} {s t : State (width n L)} {k : ℕ}
 /-- The `(S)` branch does write the read-count register `0`. -/
 theorem sBranch_dests_zero : (0 : Reg) ∈ codeDests sBranchCode := by decide
 
+/-- The only register the `(S)` branch preserves is register `1` (the read
+length): a stash of four earlier decision bits in registers is impossible,
+so the small branch must run the `(S)` chain last. -/
+theorem sBranch_preserved_regs :
+    (List.finRange 32).filter (fun r => !(codeDests sBranchCode).contains r) = [1] := by
+  decide
+
 /-! ## 6. Memory transfer across the `(S)` branch -/
 
 /-- A word is the encoding of its value. -/

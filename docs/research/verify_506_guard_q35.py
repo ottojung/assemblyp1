@@ -204,6 +204,8 @@ EXPECTED_DECLS = {
         "{L n : ℕ} {s t : State (width n L)} {k : ℕ} (h : Runs sBranchCode s t k) : "
         "t.get 1 = s.get 1",
     "sBranch_dests_zero": ": (0 : Reg) ∈ codeDests sBranchCode",
+    "sBranch_preserved_regs":
+        ": (List.finRange 32).filter (fun r => !(codeDests sBranchCode).contains r) = [1]",
     "sBranch_mem_addr":
         "{L n : ℕ} {s t : State (width n L)} {k : ℕ} (h : Runs sBranchCode s t k) "
         "{a : ℕ} (ha : a < 2 ^ width n L) (haA : a ∉ ({1, 5} : Finset ℕ)) : "
@@ -248,6 +250,7 @@ EXPECTED_REGISTRATIONS = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM28.Runs.get_frame",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM28.sBranch_get_one",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM28.sBranch_dests_zero",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM28.sBranch_preserved_regs",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM28.sBranch_mem_addr",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM28.sBranch_CntMem",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM28.sBranch_AccMem",
@@ -394,6 +397,10 @@ def mutation_tests():
     sig = signature(src, "sBranch_dests_zero")
     must_fail("dests zero", lambda: check(
         sig.replace("0", "1") == EXPECTED_DECLS["sBranch_dests_zero"], "sig"))
+
+    sig = signature(src, "sBranch_preserved_regs")
+    must_fail("preserved regs", lambda: check(
+        sig.replace("= [1]", "= [0, 1]") == EXPECTED_DECLS["sBranch_preserved_regs"], "sig"))
 
     sig = signature(src, "sBranch_get_one")
     must_fail("get one", lambda: check(

@@ -57,6 +57,7 @@ New registered endpoints (each reports only axioms among
 `Noisy5BLGuardRAM28.Runs.get_frame`,
 `Noisy5BLGuardRAM28.sBranch_get_one`,
 `Noisy5BLGuardRAM28.sBranch_dests_zero`,
+`Noisy5BLGuardRAM28.sBranch_preserved_regs`,
 `Noisy5BLGuardRAM28.sBranch_mem_addr`,
 `Noisy5BLGuardRAM28.sBranch_CntMem`,
 `Noisy5BLGuardRAM28.sBranch_AccMem`,
@@ -122,7 +123,8 @@ cell), and every `a >= 6` (`sBranch_memVal_of_six`).
 `Runs.get_frame` shows that a register not in `codeDests c` is untouched by
 a run of `c`.  For the `(S)` branch, register `1` (the read length) is
 preserved (`sBranch_get_one`) while register `0` (the read count) is
-written (`sBranch_dests_zero`).
+written (`sBranch_dests_zero`), and `sBranch_preserved_regs` proves that
+register `1` is the *only* preserved register.
 
 ### 1.6 Memory transfers
 
@@ -173,14 +175,19 @@ On `L <= 17`, `psiOK_small_iff` says `psiOK = gate && primOK && vConjOK
 (u+2) && uOK && SconjSmall (u+34)`.  With the footprint, the recommended
 order from the q34 note can now be made concrete:
 
-1. run `bumpU; sConjCode` first; its bit stays in `outOK` **and** in cell
-   `5` (the linear test writes it there, `supLinOK_runs`), and the footprint
-   says cell `5` survives every later stage;
-2. restore the registers `0`, `1`, `2` from the preserved cells `0`,
-   `SB + 16` and `1` (the last holds `u + 34`, so subtract `34`);
-3. run the gate, then `(V)`, then primitivity, then `(U')`, each guarded by
-   a nested branch on its bit with a failure leaf clearing `outOK`;
-4. load `outOK` from cell `5` on the success path.
+1. run the gate, then `(V)`, then primitivity, then `(U')`, each guarded
+   by a nested branch on its bit with a failure leaf clearing `outOK`;
+2. run `bumpU; sConjCode` last: the nested branches already ensure the four
+   earlier bits, so the final output is exactly the `(S)` bit when every
+   branch succeeded;
+3. before the `(S)` chain, restore registers `0`, `2` and `17` (the read
+   count, the exponent and the count-table base) from the preserved cells
+   `0`, `1` and `SB + 0`, and register `1` is preserved throughout
+   (`sBranch_get_one`).
+
+The `(S)`-last order is forced: `sBranch_preserved_regs` shows that
+register `1` is the only register the `(S)` branch preserves, so four
+earlier decision bits cannot be stashed in registers.
 
 The primitivity failure array `[gBase + L, gBase + 2L)` is written after
 the `(S)` chain in this order, so it can no longer disturb it; what remains
@@ -222,7 +229,7 @@ STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sB
 - **Done.** The `(S)` branch footprint: `sBranchCode_writesOnly` and
   `sBranch_mem_frame` (cells `1` and `5` only), the register footprint
   `Runs.get_frame`, and the memory transfers.  `lake build --wfail` is
-  clean for `RAM28` and for `AssemblyP1`; the eighteen registered endpoints
+  clean for `RAM28` and for `AssemblyP1`; the nineteen registered endpoints
   report only subsets of `[propext, Classical.choice, Quot.sound]`.
 - **Not done.** The small-`L` branch assembly (Section 4), the inhabited
   width-dependent guard bundle, the derived tables and the exact E43
@@ -239,11 +246,12 @@ STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sB
 - **Result.** Yes for the footprint and the transfers: the `(S)` branch
   stores only to cells `1` and `5` (`sBranch_mem_frame`), preserves
   register `1` and writes register `0` (`sBranch_get_one`,
-  `sBranch_dests_zero`), and the prepared predicates `CntMem`, `AccMem`,
+  `sBranch_dests_zero`), with `1` the only preserved register
+  (`sBranch_preserved_regs`), and the prepared predicates `CntMem`, `AccMem`,
   `GMem`, `ReadsFlat`, `GenomeFlat` transfer across it.  The small-`L`
   branch itself is not assembled.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
-  `Noisy5BLGuardRAM28` and for `AssemblyP1`; the eighteen registered
+  `Noisy5BLGuardRAM28` and for `AssemblyP1`; the nineteen registered
   endpoints report only subsets of
   `[propext, Classical.choice, Quot.sound]`), plus a structural,
   statement-level and mutation check of the parsed declarations in the
@@ -251,7 +259,7 @@ STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sB
 - **Assumptions.** Exactly `epsilon = 1/20`; `n >= 1`, `2 <= L`;
   `hA : ∀ v ∈ A, v < 2 ^ w` for the footprint set (`A = {1, 5}` at
   `w = width n L`), and the stated address bounds for the transfers.
-- **Evidence.** `AssemblyP1/Noisy5BLGuardRAM28.lean`; the eighteen
+- **Evidence.** `AssemblyP1/Noisy5BLGuardRAM28.lean`; the nineteen
   `#print axioms` registrations in `AssemblyP1.lean`;
   [verify_506_guard_q35.py](verify_506_guard_q35.py);
   [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
