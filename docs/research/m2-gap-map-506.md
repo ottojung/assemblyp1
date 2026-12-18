@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q32-q33-review-506.md](lean-506-guard-q32-q33-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R5 (documentation and verifier only; no Lean statement changes); all eleven packet items pass after the repairs; the q32 width core is exactly the `hfits` input of the `(S)` branch and the q33 `GateFacts` refactor preserves every old statement (22 wrappers verbatim, `tauNum_fits` alpha-renamed, seven twins strengthened by dropped hypotheses); the strong gate at `u + 34` is genuinely stronger than `gateSmall` there (for `10^6 L (u + 35 + ceilLog2 L) <= n < 10^7 L (u + 37 + ceilLog2 L)` the weak gate holds and the strong one fails), the `(S)` chain, `sBranch_runsW` and `lGuard_runsW` now use only `gateSmall` at `u + 34`, but the common gate/primitivity/`(V)`/`(U')` stages are not assembled into one `Runs` outputting `psiOK`, the guard bundle has no inhabited state (and the fixed `SB = 2^100` is an obstruction), the derived tables remain prepared inputs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q33-506.md](lean-506-guard-q33-506.md) §7. E43
-STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the (S) chain and restates sBranch_runs and lGuard_runs with gateSmall there (GateFacts.of_gateSmall, sBranch_runsW, lGuard_runsW), but the common gate/primitivity/(V)/(U') stages are not assembled into one Runs outputting psiOK, the GuardIn20 layout and the derived tables remain unfinished, so this is not the E43 theorem.>>
+AUDIT: [lean-506-guard-q34-review-506.md](lean-506-guard-q34-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (R1 is a Lean statement strengthening; R2-R4 are evidence, verifier and documentation); all ten packet items pass after the repairs; the large-`L` branch is one genuine `Runs` of `uSetup; uCode; branch (U') lGuard fail` costing at most `800000 (nL + 1)` and outputting exactly `psiOK` for `18 <= L`, `uSetup` loads exactly the three scratch cells without changing memory, `(U')` preserves registers `0`/`1`, and `gate L u n` with `2 <= L` implies `gateSmall L (u + 34) n`; `SBw = Pw^2` makes the q33 fixed-`SB` clash impossible, `SBw_add_lt_width` now covers `k < 32` (the `GuardIn20` scratch range) and the address layout is satisfiable for every `GateFacts` instance; the small-`L` branch, an inhabited `GuardIn20` bundle with width-dependent `SB`, the derived tables and the exact E43 theorem with explicit `C` are still not done, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q34-506.md](lean-506-guard-q34-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard into one Runs whose output bit is exactly psiOK (bigCode_runs, cost at most 800000 (nL + 1)) and gives a width-dependent scratch base SBw with a satisfiable address layout (exists_scratchBelowLayoutW, SBw_ne_acc; SBw_add_lt_width now covers the GuardIn20 range k < 32), but the small-L branch, an inhabited GuardIn20 bundle and the derived tables are not done, so this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -2383,6 +2383,12 @@ upgraded; milestone 2 not complete.**
 
 AUDIT-STATUS: <<item 1 **PASS** (the four counterexamples recomputed independently with exact rational ranks -- `(6,31,28)` is `6 < 7`, `(6,31,29)` `4 < 5`, `(4,21,19)` `3 < 4`, `(6,33,31)` `4 < 5` -- all in scope (`5m < 6L`, `G >= L`, binary `p`, non-orbit `k`) and outside the audited family (`k > 2q`); the `504`/`912` family reproduced exactly with a proportional witness in every instance and exact ranks at `q <= 5` (`244`)); item 2 **PASS** (at every counterexample the common binary zeros of the `E_s` are exactly the two constant words, with `minperiod = 1` and `cut_A = 0`, so the span failure does not refute `E-FORCE`; the note claims no more); item 3 **PASS with repairs** R-O3S-1, R-O3S-2 (the counts `1180`/`2210` and `4441`/`9704` and the set equality inside the family are reproduced independently, the pins `E_4 = E_7 = E_10 = -cut_A` and `E_7 = E_13 = E_19 = -cut_A` are exact, and both are labelled COMPUTED not proved; but the exactness sentences are family-bound: at `(3,3,16,11)` the window is empty yet `E_7 = -cut_A`, and at `(3,3,16,8)` the window is empty yet `E_1 = E_4`); item 4 **PASS with repair** R-O3S-3 (M-IND is labelled unproved and is reproduced on the pinned `18` comparisons and in a broader `2160`-comparison scan; but the reduction has a gap -- M-IND at the shifted instance `G' = s+d` needs `k <= d-q`, and `E_s(m') = E_{G'}(m')` needs a `d`-step periodicity at `m'` whose last step is never in the computed window; witness `(q,d,k,rho,s) = (3,3,2,1,13)`: `G' = 16 < s+q+k = 18`, `E_13` differs at `G = 16` and `G = 19`, while `E_16(16) = -cut_A`); item 5 **PASS with repairs** R-O3S-4, R-O3S-5 (E-FORCE-SPAN and EFORCE-ROTCLS are valid implications unaffected by the refuted premise; the observed `G-k` set `{2,3,5}` is not reproduced -- my scans give `{2,3}` at `L = G` and `{2,6}` at the minimal `L`; the merged ring wording "the general span statement is still open" is narrowed); item 6 **PASS** (`ROT-CLS-(1)` PROVED for `q | m` and `q ∤ m` with `h < 2d`, OPEN for `q ∤ m` with `h >= 2d`; `c = 3` not started; O3 stays OPEN; no leaf upgraded; milestone 2 not complete; no repaired claim reintroduced); item 7 **PASS with caveats** (packet verifier rerun: default `212144`/`OK`, `--wide --deep` `1015216`/`OK`, counts matching the note; `22` further mutations, `13` caught including the semantic ones, `9` survived: A check, B outside-window, C check, D span, D proportional, D range, E definitional, G admissibility, F zero-witness); `O3` stays **OPEN**>>
 
+**Progress and two exact obstructions (2026-12-18, O3-mind packet; UNAUDITED).** The note [x10-o3-mind-506.md](x10-o3-mind-506.md) (exact verifier [verify_506_x10_o3_mind.py](verify_506_x10_o3_mind.py), `OK` about `1.5` min default and `5.5` min with `--deep`, `18` MB peak, `8/8` semantic mutations caught) has **not** been independently audited. It attacks the M-IND bridge and the `E-FORCE` zero set. (1) The M-IND bridge is **not closed**: the audited Theorem G-DIFF-POS is a kernel-lag comparison across `m` and `m+q` (`D_{G+q-d}` at `m+q` minus `D_{G-d}` at `m` equals `-cut_A`), not the same-instance form `D_{G+q} - D_G = -cut_A` used by the span-note reduction; the same-instance form is **REFUTED** exactly at `(q,d,G,k) = (4,8,45,14)`, `p = 0101` (`-4 != 0 = -cut_A`), and at the shifted instances of the reduction it also fails: with a valid lag and each instance's own residue, `55` of `121` exact checks fail (`55` of `55` on the `s = G (mod q)` slice; R-O3M-1 corrects the packet's `364`/`765`). Lemma INSERT (`b(G+q)` is `b(G)` with one `q`-period of `f_k` inserted at `m-k`) is PROVED. M-IND stays OPEN: the exact scan has no failure whenever `G >= s+q+k` (`30745` comparisons default, `54755` deep) and `13349`/`25887` failures outside. (2) `E-FORCE` for `rho != 0` is not settled. The strong containment "common zeros are `k`-invariant" is **FALSE**: at `(q,d,G,k,L) = (4,4,27,25,26)` and `p = 0101` all `E_s` vanish while `minperiod(p) = 2`, `cut_A(p) = 4`, `gcd(q,k) = 1`. The correct criterion (PROVED) is that `E-FORCE` at an instance is "no primitive common zero", and no primitive zero occurs in the scan (`0` of `12138` zeros default, `0` of `29876` deep; the `rho = 0` and `rho != 0` parts are kept distinct, and at `rho = 0` every zero is `k`-invariant as E-FORCE-0 implies). Theorem IDEAL-FORCE (PROVED: a certificate `cut_A = sum g_s E_s + sum h_i (p_i^2 - p_i)` implies `E-FORCE`) is instantiated by exact degree-2 certificates at the four span-failure instances (coefficients pinned) and is impossible at the counterexample instance at any degree. `E-FORCE` for `rho != 0`, `ROT-CLS-(1)` for `h >= 2d` and `c = 3` stay OPEN. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-18, O3-mind packet).** The note above is independently audited in [x10-o3-mind-506-review.md](x10-o3-mind-506-review.md) with [verify_506_x10_o3_mind_audit.py](verify_506_x10_o3_mind_audit.py) (written from scratch, no code shared with the packet verifier; `OK` about `100` s default and `6` min with `--deep`, `26` MB peak). Every finite count is reproduced by a different route (definitional circular defect, exact multilinear forms over the binary cube, independent exact RREF): `26852`/`67424` kernel-lag comparisons, `4780`/`38260` insertions, `30745`/`54755` M-IND comparisons inside the range with `13349`/`25887` failures outside, `5867`/`14482` zero-set instances with `12138`/`29876` zeros, `0` primitive zeros and `44`/`110` non-primitive containment violations, `4` degree-2 certificates with the same canonical coefficients (`11`/`41`/`44`/`42`) and exact polynomial identity at `(4,4,21,19)`, and the impossibility at `(4,4,27,25,26)`. Three repairs are applied: the shifted-instance tally (R-O3M-1: `55`/`121` with valid lags and the shifted residue, `55`/`55` on the reduction slice), the deep-mode pin gap (R-O3M-2: the exact solution tuple is unpinned in `--deep`), and the `E_16(16)` witness (R-O3M-3: boundary lag, not an `E_s`). `E-FORCE` for `rho != 0`, `ROT-CLS-(1)` for `h >= 2d` and `c = 3` stay OPEN. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (the kernel-lag reading of `G-DIFF-POS` is the audited one, `D(p) := D_s` at `s = G-d`, and `D(G+q) - D(G) = -cut_A` is reproduced independently in `26852` default / `67424` deep comparisons with no failure); item 2 **PASS with repair** R-O3M-1 (the same-instance reading is refuted exactly at `(4,8,45,14)`, `p = 0101`: `D_{G+q} - D_G = -4 != 0 = -cut_A`, and `6/16` at that instance; but the shifted-instance tally `364/765` is not the stated claim -- it reuses the unshifted `rho` and counts lags `G'+q >= m'` where `E_{G'}` is undefined; with each instance's own `rho` and a valid lag it is `55/121`, and `55/55` on the `s = G (mod q)` slice; the refutation and the `R-O3S-3` gap stand); item 3 **PASS** (`M-IND` stays OPEN; the exact symbolic scan reproduces `30745`/`13349` default and `54755`/`25887` deep, no failure inside `G >= s+q+k`, and every in-scope check lies in the E-system range); item 4 **PASS** (Lemma INSERT re-derived line by line; the exact check `4780`/`38260` reproduced); item 5 **PASS** (the note claims no closure; `R-O3S-3` stays in force); items 6-8 **PASS** (the criterion is the definition; the strong containment is false at `(4,4,27,25,26)`, `p = 0101`, re-checked definitionally: all `21` `E_s` vanish, `minperiod 2`, `cut_A 4`, `gcd 1`, not `k`-invariant; at `rho = 0` every scanned zero is `k`-invariant and `CUT-A-KERNEL` is not contradicted); items 9-12 **PASS** (no primitive zero, `0` of `12138`/`29876`; `IDEAL-FORCE` proof correct; the four degree-2 certificates re-solved independently with the same canonical coefficients `11/41/44/42` and verified on the cube, the one at `(4,4,21,19)` an exact polynomial identity; impossibility at `(4,4,27,25,26)` complete at any degree; `E-FORCE` for `rho != 0` stays OPEN); items 13-14 and scope **PASS** (`ROT-CLS-(1)` `PROVED` for `q | m` and `q ∤ m` with `h < 2d`, `OPEN` for `q ∤ m` with `h >= 2d`; `c = 3` not started; `O3` OPEN; no leaf upgraded; milestone 2 not complete; `eps = 1/20`; no new axiom, sorry or admit); item 9 of the packet (the verifier) **PASS with repair** R-O3M-2 (default and `--deep` rerun `OK`, `18.1`/`18.0` MB; `10` further mutations including statement-level ones all caught; every literal counted name is pinned in default, but `E_solution_4_4_21_19` is unpinned in `--deep`); the gap-map entry is accurate apart from R-O3M-1 and stays labelled `UNAUDITED` before this audit; `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
@@ -3711,6 +3717,68 @@ Theorem 7.5 is retired and no merged claim relies on it. The upper half of
 **conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X8-1-R-X8-6 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-18, O4 law9 packet; unaudited).** The note
+[x10-o4-law9-506.md](x10-o4-law9-506.md) (verifier
+[verify_506_x10_o4_law9.py](verify_506_x10_o4_law9.py), 12 of 12 mutations
+caught) works on the same `B = L`, `e = L/4` slice. Proved: the exact
+reformulations of `S_1` (the shifted form, the chi-square identity
+`S_1 - 1 = chi^2(A(. - 1) || A) + A_0 - 2 A_M`, `E_A[rho] = 1 - A_M`, the
+shift identity, and the mgf identity
+`sum_k A_k e^{c(k-N mu)} = e^{-cN mu} phi(c)^N`); and Proposition 9.3, the
+half-step saddle point: if `rho(k) <= exp((k - 1/2 - N mu)/V + eta)` for all
+`k` then `S_1 <= e^{2 eta} exp(1/V + N sum_{r>=3} kappa_r (2/V)^r/r!)`. The
+half-step Gaussian value `e^{1/V}` is exact for the Gaussian and
+`1 + 1/V` for the Poisson. Computed certified interval: even with
+`eta = 0` the saddle-point bound is below `1 + 1225/N` only from
+`N = 110450` (above at 110449, margin `2.4*10^-11`; below at 110450,
+margin `-2.0*10^-9`), which improves the Edgeworth route's `2.1*10^8` by
+three orders of magnitude but is still a route-level bound. The comparison
+is then refuted: `max_k (log rho(k) - Phi(k)) = 0.182191863...` at `N = 3000`
+(exact rational brackets, `k = 3`), `0.0591...` at `N = 10^4` and
+`0.0199...` at `N = 3*10^4` (certified stream), so `N * max` is
+`546.6, 591.4, 599.6` and does not vanish; with that `eta` the conditional
+bound exceeds the target at the three computed points, so a first-order
+saddle point cannot close the gap. The exact value has
+`N(S_1-1) = 1/kappa_2 + 1.21/N + ...`: the `N^{-2}` coefficient is a
+cancellation among Edgeworth terms that a uniform pointwise comparison
+cannot see (the obstruction). Proved: Theorem 9.4, the Riccati
+denominator bound `S_1 <= (p_0/p_1)^2 (E X^2/N^2 + 2 E X^3/N^3 +
+Q E X^4/N^4) + (N p_1/p_2)^2 (2N+1) e^{-N(4c-(psi(4)-1))}` with `c = 1/16`
+and `Q = 3.2711...`, which is `<= 1 + 1225/N` for every `278 <= N <= 57401`
+(computed exact) and fails at `277` and `57402`. The certified `(MI)` table
+is extended to every `N` in `[41,4000]` and the ladder `5000..10^5`, both
+bulk laws, with `N(S_1-1) = 1200.779494...` at `N = 1000` and
+`1200.778294...` at `N = 10^5`. Hence `S_1 <= 1 + b_1^2/N` holds for every
+`3 <= N <= 57401` (proved or certified) and the diagonal bound remains
+**not proved** for `N >= 57402`; `(Info-Upper)` stays a **conjecture**,
+Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+**Independent audit (2026-12-18, O4 law9 audit).** The note
+[x10-o4-law9-506.md](x10-o4-law9-506.md) is independently audited in
+[x10-o4-law9-506-review.md](x10-o4-law9-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law9_audit.py](verify_506_x10_o4_law9_audit.py),
+80626 exact checks, 79.7 s default, 37 MB peak, no shared code with the
+author's): item 1 (Lemma 9.1) **PASS**; item 2 (Lemma 9.2) **PASS**; item 3
+(Proposition 9.3 and the crossover) **PASS with repair R-O4L9-5** (the
+comparison hypothesis is for `1 <= k <= M`, not every `k` with `A_k > 0`);
+item 4 (the obstruction) **PASS with repairs R-O4L9-1, R-O4L9-2**
+(`N(S_1-1) = 1200.778686...` at `N = 3000`, not `1208.23`; the `H_3`
+increment is `-599.6/N`, not `-54.7/N`; the comparison is false at
+`N = 3000`, `k = 3` by an exact rational bracket, and `e^{2 eta}` exceeds
+`24.2217/N` at all three computed points); item 5 (Theorem 9.4) **PASS**
+(the range `[278, 57401]` recomputed exactly at every `N`, both endpoints
+failing, the worst margin `-2.086e-9` at `57401`); item 6 (the certified
+table) **PASS with repairs R-O4L9-3, R-O4L9-4** (the `gT_4` rows used
+`gA_4`'s Cramer rate; after the repair `[41,600]` passes both laws, and the
+audit's own stream certifies 151 points of `[41,4000]` and the ladder
+points `1000, 5000, 10^5`); item 7 (scope) **PASS**; item 8 (the verifier)
+**PASS with repairs R-O4L9-3, R-O4L9-4**, with the substring pins and the
+dead `else` branch recorded, the note's `12 of 12` mutations corrected (14
+defined, 13 caught), and the default run and `--pin 10^5` killed by the
+environment. No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
+**O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L9-1-R-O4L9-5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
