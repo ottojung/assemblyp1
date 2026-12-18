@@ -2253,6 +2253,41 @@ counterexample. The base at `T = 5D0` on `[1,2d)` and `(3d+rho,G0)` stays
 
 AUDIT-STATUS: <<item 1 **PASS with repair** R-O3B10-1 (WIN-BASE re-derived line by line: 2D = cut_T - cut_S from the anagram, cut_T = 4 D0 Q(rho), the four-block identity with R3 = 0 at the window and on [2d,3d+rho], the weight rearrangement, E_F + E_H >= Q(rho) from B_rho = A_{rho-j}(B_j - B_{j-rho}), and the kernel both ways; the one wrong step is Sec. 4.2's upper bound, w_a <= 3D0+2 and w'_a >= 5D0-2 being false (pinned: q = 2, D0 = 1, rho = 1, K = 7, w_0 = 7; q = 2, D0 = 2, rho = 0, K = 11, w'_0 = 6), while the repaired w_a <= 5D0+2 (a < rho), w_a <= 5D0 (a >= rho) with the totals still gives w'_a >= 3D0; reproduced on every mask by a from-scratch bitset verifier: the full window battery q <= 10, D0 <= 2 (339952 forms), the bound at q <= 11, D0 <= 2 (835568) and ad hoc q <= 14, D0 <= 2 (11206640), the definitional kernel q <= 12, D0 <= 2 (2015216), the weights with both bounds q <= 12, D0 <= 3; no counterexample in any scanned range, equality cases exercised); item 2 **PASS** (WIN-BASE-EXT: R3 = 0, the weight bounds at K in [2d,3d+rho], cut_T k-independent and the kernel reproduced for q <= 9, D0 <= 2, every k (278496 forms); the sharpness witness q = 8, rho = 1, k = 2, alternating p has D = 0, Q = 8, and at the same point w'_0 = 1 < 3D0, so the bound is provably false below 2d); item 3 **PASS with repair** R-O3B10-2 (END-WINDOW re-derived from the audited WINDOW-BASE (i)-(iv) and WIN-BASE, kernel by equality propagation; reproduced definitionally for q <= 6, D0 <= 2, T <= 5D0+2; MID-WINDOW re-derived with the descent bookkeeping, reproduced on the middle range; but the descent lands in the window [2d,2d+q) only for T* > 5D0, at T* = 5D0 it lands at k0 in [2d,4d+rho]; the ROT-CLS-(1) instance at the lag s = G-d follows for h < 2d, rho != 0, primitive p; still OPEN: the base at T = 5D0 on [1,2d) and (3d+rho,G0), the E-system forcing); item 4 **PASS with narrowing** (the NSD observation is reproduced exactly for q <= 8 (203 form matrices, all NSD) but is a finite observation, not a proof; Y is not NSD on the cube and M + L_rho is not NSD as a form (17 of 203 cases); D is not rotation invariant (q = 3, D0 = 1, rho = 1, j = 2, p = 001: -9 against -7 for 010); the weight argument fails outside [2d,3d+rho] as pinned; the b-form route is not completed; the "not diagonal in the interval basis" sub-claim was not reproduced); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, milestone 2 not claimed complete, no earlier-audited claim reintroduced, no merged theorem contradicted); item 6 **PASS with repair** R-O3B10-3 (packet verifier rerun 756540 checks, OK, 90 s, 9/9 built-in mutations; ranges match the note; 10 of 12 statement-level mutations caught, the removed kernel-converse check and a weakened Block D pin survive; the docstring does not list Block F); O3 stays **OPEN**>>
 
+**Progress, the base at `T = 5D0` PROVED (2026-12-18, O3-base11 packet).** The
+note [x10-o3-base11-506.md](x10-o3-base11-506.md) (branch
+`research/506-s50-o3base11-20261218`, based on the audited base10 tip; exact
+verifier [verify_506_x10_o3_base11.py](verify_506_x10_o3_base11.py),
+`10220492` checks, `OK`, under `2` min, `8/8` mutations caught) extends the
+cut count of base10 beyond the window. **Theorem BASE-11 (PROVED):** at
+`T = 5D0`, for every `q >= 2`, `D0 >= 1`, `rho`, every binary `q`-periodic
+`p` and every `k in [1,G0)`, `D <= 0`, and a zero at a non-orbit `k` forces
+`minperiod(p) < q`. The new ranges are `[1,q)` (residual inequality
+`Delta_k <= 3 Q(k) + Hwin`), `[d,2d)` and `(3d+rho,4d+rho)` (weight bounds
+`w_a, w'_a >= D0` with `E_F + E_H >= Q(rho)`), `[4d+rho,G0)` (`R3` plus the
+weights), and the band `[q,d)` (the exact affine law
+`D = -4 D0 Q(j) + c(k,p)` with `c <= (ceil(k/q)+1) Q(j)`); `[2d,3d+rho]` is
+the audited WIN-BASE-EXT. Consequence: **the middle-range closure is
+unconditional** (Corollary MID-CLOSED-U; the landing range
+`k0 in [2d,4d+rho]` of R-O3B10-2 is covered). For `ROT-CLS-(1)` with
+`q ∤ m`: at the lag `s = G-d`, primitive `p` and non-orbit `k` now have
+`D_s != 0` for every `T >= 5D0` when `h < 2d`; `h >= 2d` and the E-system
+forcing stay OPEN. `E-ID` is not advanced. **O3 stays OPEN; no leaf
+upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-18, O3-base11 packet).** The note above is independently
+audited in [x10-o3-base11-506-review.md](x10-o3-base11-506-review.md) with
+[verify_506_x10_o3_base11_audit.py](verify_506_x10_o3_base11_audit.py)
+(written from scratch; `10,389,281` checks default, `26,937,555` with
+`--wide`, `15` MB peak). BASE-11 is re-derived range by range (value and
+kernel), MID-CLOSED-U follows exactly, and three repairs are applied to the
+note: the BAND-BOUND proof step, the R3-RANGE scope at `G = G0`, and the
+ROT-CLS-11 case split (statements unchanged). An independent exhaustive
+search finds no counterexample to BASE-11 for `q <= 11`, `D0 <= 3` or
+`q <= 12`, `D0 <= 2`. `E-ID`, the E-system forcing, `h >= 2d` and `c = 3`
+stay OPEN. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B11-1, R-O3B11-2 (every range of Theorem BASE-11 re-derived: [1,q) by Lemma RESID, [d,2d) and (3d+rho,4d+rho) by the weight bounds with E_F+E_H >= Q(rho), [4d+rho,G0) by R3 and the pointwise |Delta_{a+k-rho}| <= |F(a)|+|H(a)|, [2d,3d+rho] the audited WIN-BASE-EXT, and the band [q,d) by AFF-D0 and BAND-BOUND; the BAND-BOUND proof's "at most 2 Q(j)" step is false for k >= q and is repaired by splitting k = (C-1)q+k2 and using E-SUM on the full periods and RESID on the remainder; R3-RANGE is scoped to G = G0, where it is used, since (iii) fails at G > G0; an independent exhaustive search finds no counterexample to BASE-11 (value or kernel) for q <= 11, D0 <= 3 (12,975,876 instances) or q <= 12, D0 <= 2 (15,851,392), with WEIGHTS, R3-RANGE, RESID, AFF-D0, BAND-BOUND and the exact BASE-BAND bound clean in the same runs); item 2 **PASS** (MID-CLOSED-U follows exactly: at T* = 5D0 the descent lands at k0 in [2d,4d+rho], inside BASE-11, at T* > 5D0 it is the audited END-WINDOW; kernel and orbit condition propagate; independently reproduced on the middle range for q <= 8, D0 <= 3); item 3 **PASS with repair** R-O3B11-3 (the fixed-k monotonicity for k >= 2d does not follow from FIX-K-GEN; the repaired case split -- G-DIFF-POS for k <= 4d+rho, the shifted FIX-K-GEN descent for k > G-d, MID-CLOSED-U for the middle range -- proves the same nonvanishing at the lag G-d; h >= 2d, E-ID, the E-system forcing and c = 3 stay OPEN); item 4 **PASS** (each failed-approach claim checked: the crude (7D0-C)Q(j)-E_H arithmetic, the non-affinity pin -9,-16,-24, the b-form route not completed, the exact NSD proof still open); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, milestone 2 not complete, no repaired claim reintroduced, no merged theorem contradicted); item 6 **PASS with caveats** (packet verifier rerun: default 10220492 checks OK, --wide 30967276 OK, --mutate 8/8; statement-level mutations: D <= -1 is caught, but removing the kernel assertion, A-EFIX, A-weights, E-affine or B-Hwin survives, as in earlier audits); `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
@@ -3474,6 +3509,54 @@ of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
 **conjecture**, and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X6-1-R-X6-10 (applied on this audit branch); law5 passes as written apart from the shared display repair R-X6-7, and every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-18, O4 law7 packet; unaudited).** The note
+[x10-o4-law7-506.md](x10-o4-law7-506.md) (exact verifier
+[verify_506_x10_o4_law7.py](verify_506_x10_o4_law7.py), `43582` exact checks,
+`9` of `9` statement-level mutations caught, about `2m20`) attacks the upper
+half of (MI) by the second-order Edgeworth route. Proved: the exact
+decomposition `T_{j,j'} = E_G[r_j r_{j'} E_{k-j} E_{k-j'}/E_k]` with
+`E_k = A_k/G_k`; the second-order Edgeworth with an explicit exponential
+remainder (`Ee(60000,1) = 2.15*10^-3`, `Ee(10^6,1) = 1.01*10^-5`, the Taylor
+part `O(N^{-3/2})`); the exact fact that the odd `n = 3` correction does
+**not** cancel in `T_{j,j'}-1` (its Gaussian coefficient is
+`-3 c_3 jj'(j+j')/V^{3/2}`, i.e. `-1.44*10^6/N^2` at `(1,1)`, six orders of
+magnitude above the exact `N^{-2}` coefficient `1.21`, so it cancels against
+the other terms of the same order, not against `1/V`); the Gaussian main term
+`e^{jj'/V}` alone exceeds the `(MI)` margin for `N < 29763` with `b_1 = 35`
+(and for `N < 1321801` with `b_1^2 = 1201.3237`); the Cramer tail
+`A_k <= exp(-N I(k/N))` with the exact rate `I`; and the uniform Fisher bound
+`S_1 <= 1207.2195...` for every `N` from `I_d(P*Q) <= I_d(P)`. Exact: the
+two-sided (MI) table on `3 <= N <= 200` for both bulk laws, with
+`b_1 = 35, b_2 = 1145, b_3 = 56595, ..., b_9 = 8068046294131618`. With the
+explicit remainder the certified `N0'` is of order `10^5`-`10^6`, beyond
+exact reach, so the exact gap `200 < N < 29763` (at the very best) remains.
+The upper half of (MI) for `j, j' >= 1` remains **not proved**;
+`(Info-Upper)` stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
+**Independent audit (2026-12-18, O4 law7 audit).** The note
+[x10-o4-law7-506.md](x10-o4-law7-506.md) is independently audited in
+[x10-o4-law7-506-review.md](x10-o4-law7-506-review.md) §0 (own exact
+verifier [verify_506_x10_o4_law7_audit.py](verify_506_x10_o4_law7_audit.py),
+`43766` exact checks, about `2m30`, no shared code): **PASS with repairs**
+R-X7-1-R-X7-6 (applied in the note's Section 11; the repaired note is not
+re-audited). Confirmed: the `q_3, q_4` Edgeworth coefficients and
+`C_rem`; `N_main` both with `b_1 = 35` (`29763.96...`) and with
+`b_1^2 = 1201.3237` (`1321801.87...`); the odd-correction identity
+`-3 c_3 jj'(j+j')/V^{3/2}`; the Cramer bound with its exact rate; and the
+two-sided `(MI)` table on `3 <= N <= 200` for **both** bulk laws with
+exactly the displayed `b_j`. The companion verifier prints `43584` checks
+(not `43582`) in 3 min 35 s (not `2m20`), and its `--mutations` mode
+aborts on a stale mutation after six caught. Theorem 7.5 is **FAIL as
+stated**: its convolution inequality is false (`P = Q = (1/2,1/2)` gives
+`I_d(P*P) = 3/8 > 0 = I_d(P)`) and the uniform constant is only computed
+exact on `1 <= N <= 40`; Theorem 7.1's Cauchy remainder needs the
+`(nmax+1)!` removed (`Ee(60000,1) = 0.1218`, not `< 3*10^-3`). The upper
+half of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays
+a **conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X7-1-R-X7-6 (applied on this audit branch); every packet item passes after the repairs except item 5, Theorem 7.5, which is FAIL as stated and is repaired by narrowing it to a finite computation, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
@@ -5282,6 +5365,10 @@ label.
 **Two-dimensional Berry-Esseen bound with explicit constants; the two-coordinate witness at `L = 465` excluded for `(7/8,1/8)` (2026-12-18, `o7anti5` packet; unaudited).** The note [x10-o7-anti5-506.md](x10-o7-anti5-506.md) §0 (exact verifier [verify_506_x10_o7_anti5.py](verify_506_x10_o7_anti5.py), 76 exact checks, no shared code) re-checks the anti4 ledger (correct; Lemma 2.2's forward direction is not proved - the correct inequality is `Pr_S[two] >= Pr_S[all]`) and proves Theorem 1, a two-dimensional Berry-Esseen bound for quadrants with explicit constants (Stein interpolation, uniform smoothing, 1-D Berry-Esseen: `3 eps (2/5)/sigma_1 + 2 C_1 rho_1/sqrt(n) + (1/6) rho/sqrt(n) + (5/12) tr(Sigma) rho^{1/3}/sqrt(n) + (13/75) E|X|^4/n`), and Theorem 2: at `L = 465`, `Pr_g[A(w_1) >= a, A(w_2) >= b] >= 7/8` implies `Pr_S[...] >= 0.2287 > 1/8`, so the two-coordinate sufficient route to `(6.1)` is excluded for the `(7/8,1/8)` pair (certified `E <= 71/10000`); `(15/16,1/16)` is likewise excluded, while the chain does not exclude `u <= 2`. `(6.1)` at `L = 465` remains **OPEN** (conjectured false; the remaining gap is a multi-coordinate orthant lower bound). The exact range stays `[4,464]`, first gap `465`; `(6.1*)` outside it, `(H-cov)` in general and `(6.1)` in general remain **OPEN**. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Independent audit (2026-12-18, `o7anti5audit` packet).** [x10-o7-anti5-506-review.md](x10-o7-anti5-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti5_audit.py](verify_506_x10_o7_anti5_audit.py), 690 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the anti4 window ledger, moment tables, exact variances/covariances, `x`, `y`, `d_1`, `d_2`, correlation brackets and two-coordinate caps reproduce independently; R-O7A5-1: Theorem 2 and Lemma 2.2 overclaim - containment proves only `Pr_g[two] >= 7/8`, and `Pr_S[two] >= Pr_S[all]` gives no upper bound, so `Pr_S[two] <= 1/8` does not follow; with anti5 Theorem 2 the claimed equivalence would refute `(6.1)` at `L = 465`, which neither note claims; a two-coordinate witness is sufficient, not necessary; R-O7A5-4: the verifier does not test this direction); item 2 **PASS with repairs** (anti5's re-check of anti4, Theorem 2 and the status sections are correct; R-O7A5-2: Theorem 1 has `(5/6) tr(Sigma)` and `E|X|^4/(15n)` in §0 but `(5/12)` and `13/75` in §3/§4/§8 (verifier `13/150`), so §0 must match the proved bound; R-O7A5-3: Lemma 3.1's final `d/dt` display is not the integral of its Taylor terms - recomputing gives `(1/6) rho`, `(1/3) tr(Sigma) rho^{1/3}` and `(1/24) E|X|^4`, all tighter, so `E <= 71/10000` is unaffected; R-O7A5-6: `0.0913` and `0.0081` are the chain at the upper `q` bracket, the certified lower bounds are `0.0891` and `0.0076`, and the non-exclusions still hold); item 3 **PASS with repairs** (R-O7A5-1; the converse two-coordinate to full witness is complete); item 4 **PASS with repairs** (Lemma 3.1's Stein, exchangeability and Taylor steps are correct up to R-O7A5-3; Lemma 3.2 is correct; Lemma 3.3's constants hold, with suprema `0.39894`, `0.24197`, `0.39894`, `0.55059`, `1.19683`, and the `nabla^3` display mis-attributes `(3/5)(2/5)` where the term is `(2/5)(2/5)`, R-O7A5-5); item 5 **PASS with repairs** (the chain reproduces: `Phi(111/100) < 7/8 - 71/10000 <= Phi(113/100)`, the `d_1`, `d_2` fine brackets, `|rho_S|/5`, final `> 0.2287 > 22/100` for `u = 3` and `> 1/16` for `u = 4`; the exact `rho_S` bracket is essential, `2/1000` gives only `0.228632`; R-O7A5-6 for the displayed `u = 2, 1` values); item 6 **PASS** (`(6.1)` at `L = 465` stays OPEN and conjectured false; `(6.1*)`, `(H-cov)` and `(6.1)` in general stay open; `[4,464]` unchanged; `u <= 2` not excluded; no merged statement depends on `465`); item 7 **PASS** (the remaining gap is exactly a multi-coordinate orthant lower bound under `Pr_g >= 7/8`, or an explicit witness; the Toeplitz/DFT route rests on the audited Lemma E5; anti4's two-dimensional Berry-Esseen recommendation is delivered by anti5); item 8 **PASS** (exactly `epsilon = 1/20`, circular singleton own-length fibre, `N_A <= C N*(B,L,delta)` uniformly in `B >= L`, `0 < delta <= 1/8`, worst-case `O(nL)`; O7 OPEN, E27 keeps its label, no Lean); item 9 **PASS with repairs** (both packet verifiers rerun `OK (81)` and `OK (76)` and their mutations are real and killed; R-O7A5-4: the anti4 verifier does not test the Lemma 2.2 direction and the anti5 verifier does not pin the §0 constants; the independent audit verifier `OK (690 exact checks)` in about 20 s at 18 MB, no shared code)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**`(6.1)` REFUTED at `L = 465` by a four-coordinate orthant bound; `sup Gap >= 1/2` (2026-12-18, `o7anti6` packet; unaudited).** The note [x10-o7-anti6-506.md](x10-o7-anti6-506.md) §0 (exact verifier [verify_506_x10_o7_anti6.py](verify_506_x10_o7_anti6.py), 138 exact checks, no shared code) decides `(6.1)` at the two-run pair at `L = 465` **negatively**. Proved: for every threshold vector `ell` on the `L+2 = 467` tested windows, `Pr_g[A >= ell] >= 7/8` forces `Pr_S[A >= ell] >= 0.2028 > 1/8`, so no `(7/8,1/8)` witness exists and `(6.1)` is FALSE at the pair (the anti4 Gaussian evidence is now a theorem at this `L`). The proof is a union bound `Pr_S[all] >= Pr_S[w_1,w_2] + Pr_S[w_3,w_4] - 1` with two 2-D Berry-Esseen chains (anti5 Theorem 1, repaired constants: `E_12 <= 0.0055`, `E_34 <= 0.0062`): at `(A^L, C A^{L-2} C)` (`Delta = +x`) the certified bound is `0.2345`, at the two endpoint windows `(C A^{L-1}, A^{L-1} C)` (`Delta = -x`) it is `0.9684`. Also certified: `sup_ell Gap(ell) >= 0.5075 > 1/2` at an explicit `ell`, so `(6.1*)` at `465` is settled on the `>= 1/2` side and the necessary condition of lemmaw-saddle §5 holds while the sufficient witness fails; the weaker pairs `u = 2, 1` are not excluded (`0.0222 < 1/4`, `< 0 < 1/2`). The exact range `[4,464]` stays valid and `465` is an isolated failure (`466` certified again by the audited sweep). No replacement pair with a uniform proof for all `L >= 465` was found; `(H-cov)` in general is not reached. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Independent audit (2026-12-18, `o7anti6audit` packet).** [x10-o7-anti6-506-review.md](x10-o7-anti6-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti6_audit.py](verify_506_x10_o7_anti6_audit.py), 159 exact checks, no shared code, under 7 minutes at 192 MB): AUDIT-STATUS: <<item 1 **PASS with repairs** (Theorem A and Lemmas 4.1-4.2 re-derived line by line: the marginal bound, the reverse Berry-Esseen direction, Slepian for rho_S >= 0 and the union bound are correct; R-O7A6-1: the smoothing boundary term is 0.0055228... at w_1 and 0.006210... at w_3, not <= 0.00523 - display corrected, totals unaffected; R-O7A6-2: det Sigma > 0 is not checked by the packet verifier although §2 says it is - true exactly for all four pairs, checked in the audit); item 2 **PASS with repairs** (Theorem B reproduced independently by exact rational arithmetic: sup Gap >= 0.507530767121 > 1/2 at z = (-43/125, 181/500) with the other coordinates at -eta_L, which resolves (6.1*) as stated on the >= 1/2 side - the question is a disjunction and the certificate proves its first alternative, not a weaker form; the u = 2 bound 0.02216 < 1/4 and the u = 1 bound < 0 are correctly reported as non-exclusions); item 3 **PASS with repairs** (my own exact sweep over L = 4..600 reproduces [4,464], the single failure at 465 and [466,600], so the range claims are right; R-O7A6-3: the sentence "every merged note states it open outside [4,464]" is inaccurate for (6.1) at [466,600], where the sweep certifies it - only L > 600 is open; no merged theorem is contradicted: LLT-1 and saddle §5 use (6.1) only conditionally, and the positive ranges asserted are [4,80], [4,419], [4,464] and [466,600], none at 465); item 4 **PASS** (the L = 4 brute force over all 4^4 reads and all start windows reproduces the profiles and the joint second moment of the production function); item 5 **PASS with repairs** (the failed approaches are real, with R-O7A6-6 narrowing the Hellinger scope to L >= 10^5; the recommendation is sound: a uniform-in-L four-coordinate bound needs uniform brackets for d_i, s_i and E_i, a replacement pair family needs a uniform (7/8,1/8) witness or orthant bound, and the full 467-coordinate route needs the Toeplitz DFT and (H-cov)); item 6 **PASS** (O7 stays OPEN, E27 keeps its label, Lemma W untouched, no leaf upgraded, no claim removed by an earlier audit reintroduced); item 7 **PASS with repairs** (the packet verifier reruns OK (138 exact checks) in 177 s at 21 MB and is substantive, but R-O7A6-4: five of its ten "mutations" are already false unmutated, and R-O7A6-5: its L = 4 brute force validates a parallel joint_moment_at, not the production joint_moment, and it pins only the lower bracket end of d_i); independent audit verifier OK (159 exact checks), no shared code, under 7 minutes, 192 MB.>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
