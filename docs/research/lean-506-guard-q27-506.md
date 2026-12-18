@@ -2,7 +2,9 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM17.lean`; the per-start loop and the
-`smallLinOK` accumulator bit**.  Not yet independently reviewed.  Session
+`smallLinOK` accumulator bit**.  Independently reviewed in
+[lean-506-guard-q27-review-506.md](lean-506-guard-q27-review-506.md)
+(PASS with repairs R1-R3, documentation and verifier).  Session
 50, 2026-12-18, branch `research/506-s50-leanq27-20261218`, based on
 `origin/research/506-s50-leanq26-20261218` (tip `787895cf`).
 Exactly `epsilon = 1/20`; no other noise rate is considered.  No milestone
@@ -133,7 +135,7 @@ halving count is at most `6` at `L <= 17` (`clog_six`), so each prefix is
 `974 n + 7217` (`supPrefix_cost_le`).  Since `L <= 17` on this branch, the
 whole loop is `O(nL)` with the explicit constants above.
 
-STATUS: <<E43 stays OPEN: this packet closes the per-start loop of the (S) linear test - supLoop_runs carries SupInv from a start i to i = L, multiplying the accumulator by each smallOK bit, in at most (L - i)(974 n + 7222) + 1 steps, and supLinOK_runs (entry test included) leaves the accumulator bit equal to smallLinOK in at most L(974 n + 7222) + 5 steps, so O(nL) at L <= 17 - but the (S) short-circuit assembly of gateSmall, UMsmall and smallLinOK, and the whole-guard assembly, are not refined, so the whole-guard O(nL) runtime is not proved. The loop takes the flat read and genome regions, the scratch constants 0..4, B2, the window start and the accumulator 1 as prepared inputs; it computes none of them.>>
+STATUS: <<E43 stays OPEN: this packet closes the per-start loop of the (S) linear test - supLoop_runs carries SupInv from a start i to i = L, multiplying the accumulator by each smallOK bit, in at most (L - i)(974 n + 7222) + 1 steps, and supLinOK_runs (entry test included) leaves the accumulator bit equal to smallLinOK in at most L(974 n + 7222) + 5 steps, so O(nL) at L <= 17 - but the (S) short-circuit assembly of gateSmall, UMsmall and smallLinOK, and the whole-guard assembly, are not refined, so the whole-guard O(nL) runtime is not proved. The loop takes the flat read and genome regions, the scratch cells 0..5 (n, u, B2, rb, gb, and the accumulator bit), the read length in sL, the window start and the accumulator 1 as prepared inputs; it computes none of them.>>
 
 ## 3. What the verifier checks
 
@@ -146,7 +148,10 @@ checks with exact integer arithmetic:
 * the full declarations (binders and type) of the eight theorems
   `supCond_spec`, `supPrefixCode_preserves_sL`, `clog_six`,
   `supPrefix_cost_le`, `ok_final_eq`, `supBody_step_runs`, `supLoop_runs`
-  and `supLinOK_runs`, compared verbatim after whitespace normalisation;
+  and `supLinOK_runs`, and of the five auxiliary declarations
+  `supCond_preserves_sP`, `supCond_preserves_sL`, `mul_eq_one`,
+  `ite_one_eq_one` and `ok_mul_bit`, compared verbatim after whitespace
+  normalisation;
 * a Python `clog2` self-test, `clog 2 ((2 L + c - 1)/c) <= 6` for
   `1 <= L <= 17` and `1 <= c`, the prefix bound
   `24 L^2 + 4 L + n (56 L + 22) + 10 C + 153 <= 974 n + 7217`, and the
@@ -177,7 +182,8 @@ It checks no proof term; those are checked by `lake build`.
   the module and for `AssemblyP1`; the six registered endpoints report only
   `[propext, Classical.choice, Quot.sound]`), plus a structural,
   statement-level and arithmetic check of the parsed programs and
-  declarations in the verifier.  No independent review yet.
+  declarations in the verifier, and the independent review
+  [lean-506-guard-q27-review-506.md](lean-506-guard-q27-review-506.md).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stages are combinatorial
   and do not use the noise rate); `n >= 1`, `2 <= L <= 17`; word width
   `width n L`; `gate L u n = true`; `3 <= u`; the read and genome regions
@@ -187,8 +193,8 @@ It checks no proof term; those are checked by `lake build`.
   cell `5` is `1`.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM17.lean`; the six
   `#print axioms` registrations in `AssemblyP1.lean`;
-  [verify_506_guard_q27.py](verify_506_guard_q27.py) (OK, 86347 checks,
-  19 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
+  [verify_506_guard_q27.py](verify_506_guard_q27.py) (OK, 86440 checks,
+  22 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
 - **Failed approaches.** (1) The loop cannot return `SupInv ... L ok` for
