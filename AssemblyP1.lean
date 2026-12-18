@@ -41,6 +41,10 @@ import AssemblyP1.Noisy5BLGuardRAM6
 import AssemblyP1.Noisy5BLGuardRAM7
 import AssemblyP1.Noisy5BLGuardRAM8
 import AssemblyP1.Noisy5BLGuardRAM9
+import AssemblyP1.Noisy5BLGuardRAM10
+import AssemblyP1.Noisy5BLGuardRAM11
+import AssemblyP1.Noisy5BLGuardRAM12
+import AssemblyP1.Noisy5BLGuardRAM13
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2041,3 +2045,50 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM9.lagScan_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM9.lagPref_eq_lagCount
 #print axioms AssemblyP1.Noisy5BLGuardRAM9.lagScan_cost_le
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.coordSlice_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.xiPre_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.lagPre_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.storeAdv_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.preLag_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.storeStep
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.drvStep
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.drvLoop_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.bndSetup_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.bndStage_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM10.bndStage_cost_le
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.gateSmall_iff
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.finish_small_value
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.gateSmallSetup_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.gateSmallPrep_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.gateSmallCode_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.gateSmallCode_cost_le
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.if_eq_if
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.umOK_sub_three
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.umConjOK_sub_three
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.VumFits_mono
+#print axioms AssemblyP1.Noisy5BLGuardRAM11.umSmallStage_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.smallOK_eq_linPass
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.linPass_bit
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.linCmp_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.div_bsmall_le
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.Bsmall_eq_clog
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.bsmallPrep_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.bsmallCode_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.bsmallCode_cost_le
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.tauNumPrep_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.linDenPrep_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.tauNum_fits
+#print axioms AssemblyP1.Noisy5BLGuardRAM12.tauNumStage_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.pairsPow_eq_pow_match
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.zInt_eq_pos_sub_neg
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.winBody_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.winLoop_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.winSetup_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.winSplit_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.winStage_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.readBody_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.readLoop_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.fhatLSum_eq
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.fhatLSum_ofFn
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.fhatStage_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM13.fhatStage_cost_le
