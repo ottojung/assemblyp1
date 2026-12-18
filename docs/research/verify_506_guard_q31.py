@@ -18,8 +18,9 @@ The script does not restate the Lean programs by substring search.  It
     ``1 <= n <= 32`` and ``2 <= L <= 64`` and the two branch-specific
     bounds;
   * the full declarations (binders and type) of the seven registered
-    endpoints, compared verbatim after whitespace normalisation -- not by
-    substring;
+    endpoints and the two obstruction lemmas ``exists_bndBase`` and
+    ``GuardIn20.not_of_SB_lt``, compared verbatim after whitespace
+    normalisation -- not by substring;
   * no ``sorry``/``admit``/``axiom``/``native_decide``/``unsafe``/
     ``partial``/``extern``/``implemented_by``/``opaque`` in the module;
   * the exact ordered registration list in ``AssemblyP1.lean``;
@@ -406,6 +407,14 @@ EXPECTED = {
         'regVal t outOK = (if L ≤ 17 then '
         '(if SconjSmall hL0 hL2 (u + 34) n g rr then 1 else 0) '
         'else (if allOK L n u hn hL0 g rr then 1 else 0))',
+    "exists_bndBase":
+        '{L : ℕ} (h : 2 * GB L + 17 ≤ SB) : '
+        '∃ bndBase : ℕ, 17 ≤ bndBase ∧ bndBase + 2 * GB L ≤ SB',
+    "GuardIn20.not_of_SB_lt":
+        '{L n u B2 rb gb cb gBase qbase bndBase : ℕ} '
+        '(st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) '
+        '(h : SB < 2 * GB L + 17) : '
+        '¬ GuardIn20 st L n u B2 rb gb cb gBase qbase bndBase g rr',
 }
 
 REGISTERED = [
@@ -486,6 +495,22 @@ def verify() -> None:
     verify_text(read(MODULE22), read(MAIN))
 
 
+def apply_mutation(base: str, old: str, new: str):
+    """Apply a mutation, tolerating whitespace reflow of the source.
+
+    The declaration checks normalise whitespace, so a reformatted (but
+    semantically identical) source must not make the mutation suite report
+    'does not apply'; fall back to a whitespace-insensitive match.
+    """
+    if old in base:
+        return base.replace(old, new, 1)
+    pattern = re.compile(r"\s+".join(re.escape(part) for part in old.split()))
+    m = pattern.search(base)
+    if not m:
+        return None
+    return base[:m.start()] + new + base[m.end():]
+
+
 def mutations() -> int:
     src22 = read(MODULE22)
     src_main = read(MAIN)
@@ -525,6 +550,9 @@ def mutations() -> int:
         ("statement lGuard small exponent", "(u + 34) n g rr then 1 else 0)",
          "(u + 35) n g rr then 1 else 0)"),
         ("statement lGuard gate",
+         "(hgate : gate L u n = true) (hgate34 : gate L (u + 34) n = true)",
+         "(hgate : gate L u n = true) (hgate34 : gate L u n = true)"),
+        ("statement sBranch gate34",
          "(hgate34 : gate L (u + 34) n = true)",
          "(hgate34 : gate L u n = true)"),
         ("statement sBranch bound", "K ≤ 200000 * (n * L + 1)",
@@ -553,12 +581,18 @@ def mutations() -> int:
     case("registration dropped",
          "#print axioms AssemblyP1.Noisy5BLGuardRAM22.lGuard_runs\n", "", main=True)
     case("forbidden token", "theorem testL17_val", "axiom testL17_val")
+    case("obstruction table bound", "2 * GB L + 17 ≤ SB", "2 * GB L + 18 ≤ SB")
+    case("obstruction contradiction",
+         "¬ GuardIn20 st L n u B2 rb gb cb gBase qbase bndBase g rr",
+         "GuardIn20 st L n u B2 rb gb cb gBase qbase bndBase g rr")
+    case("obstruction hypothesis", "(h : SB < 2 * GB L + 17)",
+         "(h : SB < 2 * GB L + 18)")
 
     rejected = 0
     for name, old, new, main in cases:
         base = src_main if main else src22
-        check(old in base, f"mutation {name!r} does not apply")
-        mutated = base.replace(old, new, 1)
+        mutated = apply_mutation(base, old, new)
+        check(mutated is not None, f"mutation {name!r} does not apply")
         try:
             if main:
                 verify_text(src22, mutated)

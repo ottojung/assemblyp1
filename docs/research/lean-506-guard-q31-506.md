@@ -154,7 +154,7 @@ checks with exact integer arithmetic:
 * the full declarations (binders and type) of the seven registered
   endpoints, compared verbatim after whitespace normalisation;
 * the cost tree: it parses `sBranchCode` and `lGuardCode` and evaluates the
-  exact `Runs` cost from the stage bounds (`sConjCode <= L (974 n + 7222) +
+  cost bound of the `Runs` tree from the stage bounds (`sConjCode <= L (974 n + 7222) +
   669`, `bndGuardCode <= 7000 (nL + 1)`), checking `400000 (nL + 1)` for
   `1 <= n <= 32` and `2 <= L <= 64`, and the two branch-specific bounds;
 * no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`,
@@ -208,9 +208,10 @@ The review of q30 already observed that `SB = 2 ^ 100` is fixed and that
 `2 GB L <= 2 ^ 100 - 17`, so for `L` above about `2 ^ 95` the bundle is
 unsatisfiable and every endpoint taking it is vacuous.  This packet
 kernel-checks the exact form of that obstruction in the module:
-`exists_bndBase` shows the two fields are satisfiable exactly when
+`exists_bndBase` shows the two fields are satisfiable when
 `2 GB L + 17 <= SB` (witness `bndBase = 17`), and `GuardIn20.not_of_SB_lt`
-shows they are contradictory when `SB < 2 GB L + 17`.  Since
+shows they are contradictory when `SB < 2 GB L + 17`; together the two
+fields are satisfiable exactly on `2 GB L + 17 <= SB`.  Since
 `GB L = 16 (L - 1)` and `SB = 2 ^ 100`, this is `32 L - 15 <= 2 ^ 100`.
 The rest of the bundle (the semantic memory predicates) is still not
 constructed.  The structural fix is to make the scratch region (and
