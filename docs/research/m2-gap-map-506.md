@@ -3707,12 +3707,17 @@ bound exceeds the target at the three computed points, so a first-order
 saddle point cannot close the gap. The exact value has
 `N(S_1-1) = 1/kappa_2 + 1.21/N + ...`: the `N^{-2}` coefficient is a
 cancellation among Edgeworth terms that a uniform pointwise comparison
-cannot see (the obstruction). The certified `(MI)` table is extended to
-every `N` in `[41,4000]` and the ladder `5000..10^5`, both bulk laws, with
-`N(S_1-1) = 1200.779494...` at `N = 1000` and `1200.778294...` at
-`N = 10^5`. The diagonal bound `S_1 <= 1 + b_1^2/N` remains **not proved**;
-`(Info-Upper)` stays a **conjecture**, Corollary 6.2 stays conditional, and
-**O4 stays OPEN.**
+cannot see (the obstruction). Proved: Theorem 9.4, the Riccati
+denominator bound `S_1 <= (p_0/p_1)^2 (E X^2/N^2 + 2 E X^3/N^3 +
+Q E X^4/N^4) + (N p_1/p_2)^2 (2N+1) e^{-N(4c-(psi(4)-1))}` with `c = 1/16`
+and `Q = 3.2711...`, which is `<= 1 + 1225/N` for every `278 <= N <= 57401`
+(computed exact) and fails at `277` and `57402`. The certified `(MI)` table
+is extended to every `N` in `[41,4000]` and the ladder `5000..10^5`, both
+bulk laws, with `N(S_1-1) = 1200.779494...` at `N = 1000` and
+`1200.778294...` at `N = 10^5`. Hence `S_1 <= 1 + b_1^2/N` holds for every
+`3 <= N <= 57401` (proved or certified) and the diagonal bound remains
+**not proved** for `N >= 57402`; `(Info-Upper)` stays a **conjecture**,
+Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
