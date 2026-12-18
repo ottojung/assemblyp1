@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q25-review-506.md](lean-506-guard-q25-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation and verifier; no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q25-506.md](lean-506-guard-q25-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet proves the support-as-starts equivalence smallLinOK = ∀ i : Fin L, smallOK (nodeWindow g i) and composes the reload block with the q24 counting, fhatInt and numerator stages into one Runs of cost 24 L^2 + 4 L + n (56 L + 22) + 63; but the per-word loop, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved. The reload block takes B2, the scratch cells 0..5, the flat read and genome regions, the window start and the accumulator bit as prepared inputs and computes none of them.>>
+NOTE: [lean-506-guard-q26-506.md](lean-506-guard-q26-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet completes the rest of the per-word prefix of the (S) linear test after the q24 stage - the B_w ceil-halving stage, the threshold numerator tauLinSq.num, the denominator L n (2 * 56^(L-1)), the q22 comparison linCmp_runs and the accumulator multiply into cell 5 - and composes it with supQ24_runs into one Runs of cost 24 L^2 + 4 L + n (56 L + 22) + 10 * clog 2 ((2 L + c - 1)/c) + 153 (at most 974 n + 7217 for L <= 17), with every intermediate word proved below 2^width; but the loop over the L starts, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved. The prefix takes B2, the scratch cells 0..5, the flat read and genome regions, the window start and the accumulator bit as prepared inputs and computes none of them; the suffix does not restore the registers rb and gb (24, 25) that the threshold numerator overwrites, so SupInv at i + 1 is not yet established.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
