@@ -69,13 +69,13 @@ attribute [local simp] sBOne sDenB2
 /-! ## 2. Width bounds for the remaining stages -/
 
 /-- `2^35 <= Pw` under the gate. -/
-theorem pow35_le_pw {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) :
-    (2 : ℕ) ^ 35 ≤ Pw n L := (gate_facts hgate hL hu).2.2.2.2.2.2
+theorem pow35_le_pwW {n L u : ℕ} (hF : GateFacts n L u) :
+    (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
 
 /-- `3 L + 1` fits a word. -/
-theorem three_mul_add_one_lt_width {n L u : ℕ} (hgate : gate L u n = true)
-    (hL : 2 ≤ L) (hu : 3 ≤ u) : 3 * L + 1 < 2 ^ width n L := by
-  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := gate_facts hgate hL hu
+theorem three_mul_add_one_lt_widthW {n L u : ℕ} (hF : GateFacts n L u) (hL : 2 ≤ L) :
+    3 * L + 1 < 2 ^ width n L := by
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := hF.toTuple
   have h4 : 4 ≤ Pw n L := le_trans (by norm_num) h35P
   have hle : 3 * L + 1 ≤ Pw n L ^ 2 := by
     calc 3 * L + 1 ≤ 4 * L := by omega
@@ -85,9 +85,9 @@ theorem three_mul_add_one_lt_width {n L u : ℕ} (hgate : gate L u n = true)
     (pw_pow_lt_width (n := n) (L := L) (a := 2) (by norm_num) (by omega))
 
 /-- `L * n` fits a word. -/
-theorem mul_L_n_lt_width {n L u : ℕ} (hgate : gate L u n = true)
-    (hL : 2 ≤ L) (hu : 3 ≤ u) : L * n < 2 ^ width n L := by
-  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := gate_facts hgate hL hu
+theorem mul_L_n_lt_widthW {n L u : ℕ} (hF : GateFacts n L u) :
+    L * n < 2 ^ width n L := by
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := hF.toTuple
   have hle : L * n ≤ Pw n L ^ 2 := by
     have h := mul_le_pw (a := 1) (b := 1) (by rwa [pow_one] : L ≤ Pw n L ^ 1)
       (by rwa [pow_one] : n ≤ Pw n L ^ 1)
@@ -96,10 +96,10 @@ theorem mul_L_n_lt_width {n L u : ℕ} (hgate : gate L u n = true)
     (pw_pow_lt_width (n := n) (L := L) (a := 2) (by norm_num) (by omega))
 
 /-- `L n B2` fits a word, where `B2 = 2 * 56^(L-1)`. -/
-theorem mul_L_n_B2_lt_width {n L u : ℕ} (hgate : gate L u n = true)
-    (hL : 2 ≤ L) (hu : 3 ≤ u) (h17 : L ≤ 17) {B2 : ℕ}
+theorem mul_L_n_B2_lt_widthW {n L u : ℕ} (hF : GateFacts n L u)
+    (h17 : L ≤ 17) {B2 : ℕ}
     (hB2 : B2 = 2 * 56 ^ (L - 1)) : L * n * B2 < 2 ^ width n L := by
-  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := gate_facts hgate hL hu
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := hF.toTuple
   have hB2le : B2 ≤ Pw n L ^ 3 := hB2 ▸ (pow59_le_pw hW h17).2.1
   have hLn : L * n ≤ Pw n L ^ 2 := by
     have h := mul_le_pw (a := 1) (b := 1) (by rwa [pow_one] : L ≤ Pw n L ^ 1)
@@ -112,9 +112,9 @@ theorem mul_L_n_B2_lt_width {n L u : ℕ} (hgate : gate L u n = true)
     (pw_pow_lt_width (n := n) (L := L) (a := 5) (by norm_num) (by omega))
 
 /-- `p + 1` fits a word for a window start `p < L`. -/
-theorem succ_lt_width {n L u p : ℕ} (hgate : gate L u n = true)
-    (hL : 2 ≤ L) (hu : 3 ≤ u) (hp : p < L) : p + 1 < 2 ^ width n L := by
-  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := gate_facts hgate hL hu
+theorem succ_lt_widthW {n L u p : ℕ} (hF : GateFacts n L u)
+    (hp : p < L) : p + 1 < 2 ^ width n L := by
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := hF.toTuple
   exact le_pw_lt_width hW (by omega)
 
 /-! ## 3. The remaining stage programs -/
@@ -382,9 +382,9 @@ set_option maxHeartbeats 2000000 in
 absolute numerator) of the window at start `i`, the suffix computes `B_w`,
 the threshold numerator, the denominator, the comparison bit and the
 accumulator product, in `10 * clog 2 x + 89` steps. -/
-theorem supSuffix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+theorem supSuffix_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
-    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (_hGenW : gb + L ≤ 2 ^ width n L) (_hReadW : rb + n * L + L < 2 ^ width n L)
     {i ok : ℕ} (hi : i < L)
@@ -405,16 +405,16 @@ theorem supSuffix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
       regVal t sT = linT hn hL0 u g (nodeWindow hL0 g ⟨i, hi⟩) ∧
       regVal t sDen = linDen hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr ∧
       (∀ a : ℕ, a < 2 ^ width n L → a ≠ 5 → memVal t a = memVal st a) := by
-  have hW35 : 35 ≤ W n L := (gate_facts hgate hL hu).1
+  have hW35 : 35 ≤ W n L := hF.hW
   have h1w : 1 < 2 ^ width n L := one_lt_pow_width n L
   have h5w : 5 < 2 ^ width n L := lt_pow_width (by norm_num)
   have h2w : 2 < 2 ^ width n L := lt_pow_width (by norm_num)
-  have h3L : 3 * L + 1 < 2 ^ width n L := three_mul_add_one_lt_width hgate hL hu
-  have hLn : L * n < 2 ^ width n L := mul_L_n_lt_width hgate hL hu
-  have hLnB2 : L * n * B2 < 2 ^ width n L := mul_L_n_B2_lt_width hgate hL hu h17 hB2def
+  have h3L : 3 * L + 1 < 2 ^ width n L := three_mul_add_one_lt_widthW hF hL
+  have hLn : L * n < 2 ^ width n L := mul_L_n_lt_widthW hF
+  have hLnB2 : L * n * B2 < 2 ^ width n L := mul_L_n_B2_lt_widthW hF h17 hB2def
   have hB2w : B2 < 2 ^ width n L := hB2def ▸ b2_lt_width hW35 h17
-  have huw : u < 2 ^ width n L := le_pw_lt_width hW35 (gate_facts hgate hL hu).2.2.2.2.2.1
-  have hiw : i + 1 < 2 ^ width n L := succ_lt_width hgate hL hu hi
+  have huw : u < 2 ^ width n L := le_pw_lt_width hW35 hF.huP
+  have hiw : i + 1 < 2 ^ width n L := succ_lt_widthW hF hi
   set w : Kmer L := nodeWindow hL0 g ⟨i, hi⟩ with hwdef
   have hc0 : 0 < countSmall hL0 g w :=
     countSmall_pos_of_mem (mem_suppSmall.mpr ⟨⟨i, hi⟩, hwdef.symm⟩)
@@ -440,8 +440,8 @@ theorem supSuffix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
   obtain ⟨hBOne1, hA18_1, hU1⟩ :=
     tauPrep_spec tA ((memVal_congr hmemA).trans hin.hU) huw h1w
   obtain ⟨tB, hrunTau, hTB⟩ :=
-    AssemblyP1.Noisy5BLGuardRAM12.tauNumStage_runs (execBlock tauPrep tA)
-      hgate hL hu hn h17 g w
+    AssemblyP1.Noisy5BLGuardRAM12.tauNumStage_runsW (execBlock tauPrep tA)
+      hF hL hu hn h17 g w
       ((regVal_execBlock_of_preserves tauPrep tA sBCnt (preserves_of_all (by decide))).trans h23A)
       hBOne1 hU1
       ((regVal_execBlock_of_preserves tauPrep tA sClog (preserves_of_all (by decide))).trans hclog)
@@ -560,9 +560,9 @@ theorem supSuffix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     (mov_regVal_other _ sCmpD sD sDen (by decide)).trans
       ((AssemblyP1.Noisy5BLGuardRAM.regVal_of_preserves hmul (r := sDen) (preserves_prim (by decide))).trans hDenC')
   obtain ⟨tE, hrunCmp, hbitE⟩ :=
-    AssemblyP1.Noisy5BLGuardRAM12.linCmp_runs
+    AssemblyP1.Noisy5BLGuardRAM12.linCmp_runsW
       ((Instr.mov sCmpD sD).exec ((Instr.bin .mul sN sL sN).exec tC))
-      hgate hL hu hn h17 g w rr hD4 hN4 hT4 hDen4
+      hF hL hu hn h17 g w rr hD4 hN4 hT4 hDen4
   have hrunD1 : Runs cmpStage tC tE 19 := by
     have h := Runs.seq hmul (Runs.seq hmov2 hrunCmp)
     exact h
@@ -628,9 +628,9 @@ set_option maxHeartbeats 1600000 in
 /-- **The prefix of one window start, composed.**  `supQ24_runs` (reload and
 the q24 counting / `fhatInt` / numerator stage) followed by the rest of the
 per-word prefix (`supSuffix_runs`), as one `Runs` with explicit cost. -/
-theorem supPrefix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+theorem supPrefix_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
-    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     {i ok : ℕ} (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok) (hi : i < L) :
@@ -646,7 +646,7 @@ theorem supPrefix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
       regVal t sT = linT hn hL0 u g (nodeWindow hL0 g ⟨i, hi⟩) ∧
       regVal t sDen = linDen hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr ∧
       (∀ a : ℕ, a < 2 ^ width n L → a ≠ 5 → memVal t a = memVal st a) := by
-  have hq := supQ24_runs hn hL0 hL st g rr hgate hu h17 B2 rb gb hB2def hGenW hReadW inv hi
+  have hq := supQ24_runsW hn hL0 hL st g rr hF hu h17 B2 rb gb hB2def hGenW hReadW inv hi
   obtain ⟨t1, hrun1, hrest⟩ := hq
   obtain ⟨hC1, hrest⟩ := hrest
   obtain ⟨hD1, hrest⟩ := hrest
@@ -670,7 +670,7 @@ theorem supPrefix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
      by unfold memVal; rw [hmem1]; exact inv.hin.hRb,
      by unfold memVal; rw [hmem1]; exact inv.hin.hGb⟩
   obtain ⟨t2, hrun2, hP2, hOK2, hBit2, hT2, hDen2, hmem2⟩ :=
-    supSuffix_runs hn hL0 hL t1 g rr hgate hu h17 B2 rb gb hB2def hGenW hReadW hi
+    supSuffix_runsW hn hL0 hL t1 g rr hF hu h17 B2 rb gb hB2def hGenW hReadW hi
       hsupin hP1 hC1 hD1 hB2_1 hRb1 hGb1 hN1 hOK1 inv.hokle
   refine ⟨t2, ?_, hP2, hOK2, hBit2, hT2, hDen2, ?_⟩
   · have h := Runs.seq hrun1 hrun2
@@ -683,5 +683,74 @@ theorem supPrefix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     exact h
   · intro a ha hne
     exact (hmem2 a ha hne).trans (memVal_congr hmem1)
+
+
+/-! ## Strong-gate wrappers (statements preserved) -/
+
+theorem pow35_le_pw {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) :
+    (2 : ℕ) ^ 35 ≤ Pw n L :=
+  pow35_le_pwW (GateFacts.of_gate hgate hL hu)
+
+theorem three_mul_add_one_lt_width {n L u : ℕ} (hgate : gate L u n = true)
+    (hL : 2 ≤ L) (hu : 3 ≤ u) : 3 * L + 1 < 2 ^ width n L :=
+  three_mul_add_one_lt_widthW (GateFacts.of_gate hgate hL hu) hL
+
+theorem mul_L_n_lt_width {n L u : ℕ} (hgate : gate L u n = true)
+    (hL : 2 ≤ L) (hu : 3 ≤ u) : L * n < 2 ^ width n L :=
+  mul_L_n_lt_widthW (GateFacts.of_gate hgate hL hu)
+
+theorem mul_L_n_B2_lt_width {n L u : ℕ} (hgate : gate L u n = true)
+    (hL : 2 ≤ L) (hu : 3 ≤ u) (h17 : L ≤ 17) {B2 : ℕ}
+    (hB2 : B2 = 2 * 56 ^ (L - 1)) : L * n * B2 < 2 ^ width n L :=
+  mul_L_n_B2_lt_widthW (GateFacts.of_gate hgate hL hu) h17 hB2
+
+theorem succ_lt_width {n L u p : ℕ} (hgate : gate L u n = true)
+    (hL : 2 ≤ L) (hu : 3 ≤ u) (hp : p < L) : p + 1 < 2 ^ width n L :=
+  succ_lt_widthW (GateFacts.of_gate hgate hL hu) hp
+
+theorem supSuffix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (_hGenW : gb + L ≤ 2 ^ width n L) (_hReadW : rb + n * L + L < 2 ^ width n L)
+    {i ok : ℕ} (hi : i < L)
+    (hin : SupIn st L n u B2 rb gb g rr)
+    (hPreg : regVal st sP = i)
+    (hCreg : regVal st sC = countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩))
+    (hDreg : regVal st sD = linD hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr)
+    (_hB2reg : regVal st sB2 = B2)
+    (_hRbreg : regVal st sRb = rb) (_hGbreg : regVal st sGb = gb)
+    (hNreg : regVal st sN = n)
+    (hOKreg : memVal st 5 = ok) (hokle : ok ≤ 1) :
+    ∃ t, Runs supSuffix st t
+        (10 * Nat.clog 2 ((2 * L + countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩) - 1) /
+          countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩)) + 89) ∧
+      regVal t sP = i + 1 ∧
+      memVal t 5 = ok * (if smallOK hn hL0 hL u g (nodeWindow hL0 g ⟨i, hi⟩) rr then 1 else 0) ∧
+      regVal t sBit = (if smallOK hn hL0 hL u g (nodeWindow hL0 g ⟨i, hi⟩) rr then 1 else 0) ∧
+      regVal t sT = linT hn hL0 u g (nodeWindow hL0 g ⟨i, hi⟩) ∧
+      regVal t sDen = linDen hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr ∧
+      (∀ a : ℕ, a < 2 ^ width n L → a ≠ 5 → memVal t a = memVal st a) :=
+  supSuffix_runsW hn hL0 hL st g rr (GateFacts.of_gate hgate hL hu) hu h17 B2 rb gb hB2def _hGenW _hReadW hi hin hPreg hCreg hDreg _hB2reg _hRbreg _hGbreg hNreg hOKreg hokle
+
+theorem supPrefix_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    {i ok : ℕ} (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok) (hi : i < L) :
+    ∃ t, Runs ((supReloadCode.seq (AssemblyP1.Noisy5BLGuardRAM14.cntCode.seq
+          (AssemblyP1.Noisy5BLGuardRAM13.fhatCode.seq
+            (block AssemblyP1.Noisy5BLGuardRAM14.dCode)))).seq supSuffix) st t
+        (24 * L * L + 4 * L + n * (56 * L + 22) +
+          10 * Nat.clog 2 ((2 * L + countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩) - 1) /
+            countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩)) + 153) ∧
+      regVal t sP = i + 1 ∧
+      memVal t 5 = ok * (if smallOK hn hL0 hL u g (nodeWindow hL0 g ⟨i, hi⟩) rr then 1 else 0) ∧
+      regVal t sBit = (if smallOK hn hL0 hL u g (nodeWindow hL0 g ⟨i, hi⟩) rr then 1 else 0) ∧
+      regVal t sT = linT hn hL0 u g (nodeWindow hL0 g ⟨i, hi⟩) ∧
+      regVal t sDen = linDen hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr ∧
+      (∀ a : ℕ, a < 2 ^ width n L → a ≠ 5 → memVal t a = memVal st a) :=
+  supPrefix_runsW hn hL0 hL st g rr (GateFacts.of_gate hgate hL hu) hu h17 B2 rb gb hB2def hGenW hReadW inv hi
 
 end AssemblyP1.Noisy5BLGuardRAM16

@@ -83,6 +83,52 @@ theorem gate_facts {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu 
   · exact hu_le.trans (by omega)
   · exact Nat.pow_le_pow_right (by norm_num) hW35
 
+/-- The width and size facts consumed by the `(S)` chain.  It is exactly
+`gate_facts`' seven facts plus the three arithmetic consequences the chain
+uses (`u ≤ n`, `L ≤ n`, `L (u + ceil(log2 L) + 3) ≤ n`).  It is implied both
+by the strong gate at `u` (`GateFacts.of_gate`) and by the weak gate
+`gateSmall` at `u` for `34 ≤ u` (`GateFacts.of_gateSmall`, in
+`Noisy5BLGuardRAM24`). -/
+structure GateFacts (n L u : ℕ) : Prop where
+  hW : 35 ≤ W n L
+  hn0 : 0 < n
+  hnP : n ≤ Pw n L
+  hLP : L ≤ Pw n L
+  hnLP : n * L ≤ Pw n L
+  huP : u ≤ Pw n L
+  h235 : (2 : ℕ) ^ 35 ≤ Pw n L
+  huN : u ≤ n
+  hLN : L ≤ n
+  hLc : L * (u + ceilLog2 L + 3) ≤ n
+
+theorem GateFacts.toTuple {n L u : ℕ} (h : GateFacts n L u) :
+    35 ≤ W n L ∧ 0 < n ∧ n ≤ Pw n L ∧ L ≤ Pw n L ∧ n * L ≤ Pw n L ∧
+      u ≤ Pw n L ∧ (2 : ℕ) ^ 35 ≤ Pw n L :=
+  ⟨h.hW, h.hn0, h.hnP, h.hLP, h.hnLP, h.huP, h.h235⟩
+
+theorem GateFacts.of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) : GateFacts n L u := by
+  have h7 := gate_facts hgate hL hu
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h235⟩ := h7
+  have hg : 10 ^ 7 * L * (u + ceilLog2 L + 3) ≤ n := (gate_eq_true_iff L u n).mp hgate
+  have huN : u ≤ n := by
+    calc u ≤ u + ceilLog2 L + 3 := by omega
+      _ ≤ 10 ^ 7 * L * (u + ceilLog2 L + 3) :=
+          Nat.le_mul_of_pos_left _ (by positivity)
+      _ ≤ n := hg
+  have hLN : L ≤ n := by
+    calc L = 1 * L := by ring
+      _ ≤ 10 ^ 7 * L := Nat.mul_le_mul_right L (by norm_num)
+      _ ≤ 10 ^ 7 * L * (u + ceilLog2 L + 3) := Nat.le_mul_of_pos_right _ (by omega)
+      _ ≤ n := hg
+  have hLc : L * (u + ceilLog2 L + 3) ≤ n := by
+    calc L * (u + ceilLog2 L + 3) = 1 * (L * (u + ceilLog2 L + 3)) := by ring
+      _ ≤ 10 ^ 7 * (L * (u + ceilLog2 L + 3)) :=
+          Nat.mul_le_mul_right _ (by norm_num)
+      _ = 10 ^ 7 * L * (u + ceilLog2 L + 3) := by ring
+      _ ≤ n := hg
+  exact ⟨hW, hn0, hnP, hLP, hnLP, huP, h235, huN, hLN, hLc⟩
+
 /-! ## Generic word-fit helpers -/
 
 theorem mul_le_pw {x y n L a b : ℕ} (hx : x ≤ Pw n L ^ a) (hy : y ≤ Pw n L ^ b) :
@@ -769,8 +815,8 @@ theorem pow59_le_pw {n L : ℕ} (hW : 35 ≤ W n L) (h17 : L ≤ 17) :
       _ ≤ Pw n L ^ 3 := hle3 97 le_rfl
 
 set_option maxHeartbeats 1000000 in
-/-- Small-`L` `(S)` fit (under `L ≤ 17`). -/
-theorem smallFit {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u)
+/-- Small-`L` `(S)` fit (under `L ≤ 17`), from the `GateFacts` bundle. -/
+theorem smallFit_of_gateFacts {L n u : ℕ} (hF : GateFacts n L u) (hL : 2 ≤ L)
     (hn : 0 < n) (hL0 : 0 < L) (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L)
     (r : Fin n → DNARead L) :
     (diffSmall hn hL0 hL g w r).num.natAbs ≤ Pw n L ^ 6 ∧
@@ -781,7 +827,7 @@ theorem smallFit {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 
         2 ^ (width n L) ∧
       (tauLinSq hn hL0 u g w).num.natAbs * (diffSmall hn hL0 hL g w r).den ^ 2 <
         2 ^ (width n L) := by
-  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := gate_facts hgate hL hu
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := hF.toTuple
   have hc : ∀ c : ℕ, c ≤ 2 ^ 35 → c ≤ Pw n L ^ 1 := fun c hc => const_le_pw hc hW
   have hn1 : n ≤ Pw n L ^ 1 := by rwa [pow_one]
   have hL1 : L ≤ Pw n L ^ 1 := by rwa [pow_one]
@@ -877,6 +923,21 @@ theorem smallFit {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 
       _ ≤ Pw n L := hnLP
   obtain ⟨hc1, hc2⟩ := sqLe_cross_fit hW hnum hden htnum htden (by norm_num) (by norm_num)
   exact ⟨hnum, hden, htnum, htden, hc1, hc2⟩
+
+set_option maxHeartbeats 1000000 in
+/-- Small-`L` `(S)` fit (under `L ≤ 17`), strong-gate form. -/
+theorem smallFit {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (hn : 0 < n) (hL0 : 0 < L) (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L)
+    (r : Fin n → DNARead L) :
+    (diffSmall hn hL0 hL g w r).num.natAbs ≤ Pw n L ^ 6 ∧
+      (diffSmall hn hL0 hL g w r).den ≤ Pw n L ^ 4 ∧
+      (tauLinSq hn hL0 u g w).num.natAbs ≤ Pw n L ^ 7 ∧
+      (tauLinSq hn hL0 u g w).den ≤ Pw n L ^ 1 ∧
+      (diffSmall hn hL0 hL g w r).num.natAbs ^ 2 * (tauLinSq hn hL0 u g w).den <
+        2 ^ (width n L) ∧
+      (tauLinSq hn hL0 u g w).num.natAbs * (diffSmall hn hL0 hL g w r).den ^ 2 <
+        2 ^ (width n L) :=
+  smallFit_of_gateFacts (GateFacts.of_gate hgate hL hu) hL hn hL0 h17 g w r
 
 /-- `(U')` integer comparison fit. -/
 theorem uFit {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u)

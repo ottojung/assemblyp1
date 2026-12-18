@@ -892,7 +892,7 @@ theorem cntStage_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : D
 /-! ## 4. The absolute numerator `d = |L fhatInt - c n B2|` -/
 
 open AssemblyP1.Noisy5BLGuardPsi (gate)
-open AssemblyP1.Noisy5BLGuardCost (Pw gate_facts pw_pow_lt_width pow59_le_pw)
+open AssemblyP1.Noisy5BLGuardCost (Pw gate_facts pw_pow_lt_width pow59_le_pw GateFacts)
 
 /-- The prepared constant `2 * 56^(L-1)`. -/
 abbrev rB2 : Reg := 23
@@ -930,10 +930,10 @@ theorem natAbs_nat_sub (a b : ℕ) :
 
 set_option maxHeartbeats 800000 in
 /-- The first numerator term `P L` fits the word. -/
-theorem mul_L_lt_width {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
-    (hu : 3 ≤ u) (h17 : L ≤ 17) {P : ℕ} (hPle : P ≤ n * (2 * 59 ^ (L - 1))) :
+theorem mul_L_lt_widthW {n L u : ℕ} (hF : GateFacts n L u) (_hL : 2 ≤ L)
+    (_hu : 3 ≤ u) (h17 : L ≤ 17) {P : ℕ} (hPle : P ≤ n * (2 * 59 ^ (L - 1))) :
     P * L < 2 ^ width n L := by
-  have hg := gate_facts hgate hL hu
+  have hg := hF.toTuple
   have hW := hg.1
   have hnP : n ≤ Pw n L := hg.2.2.1
   have hLP : L ≤ Pw n L := hg.2.2.2.1
@@ -951,12 +951,12 @@ theorem mul_L_lt_width {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
 
 set_option maxHeartbeats 800000 in
 /-- The second numerator term `N L + c n B2` fits the word. -/
-theorem eTerm_lt_width {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
-    (hu : 3 ≤ u) (h17 : L ≤ 17) {N c B2 : ℕ}
+theorem eTerm_lt_widthW {n L u : ℕ} (hF : GateFacts n L u) (_hL : 2 ≤ L)
+    (_hu : 3 ≤ u) (h17 : L ≤ 17) {N c B2 : ℕ}
     (hNle : N ≤ n * (2 * 59 ^ (L - 1))) (hcL : c ≤ L)
     (hB2def : B2 = 2 * 56 ^ (L - 1)) :
     N * L + c * n * B2 < 2 ^ width n L := by
-  have hg := gate_facts hgate hL hu
+  have hg := hF.toTuple
   have hW := hg.1
   have hnP : n ≤ Pw n L := hg.2.2.1
   have hLP : L ≤ Pw n L := hg.2.2.2.1
@@ -1008,7 +1008,7 @@ set_option maxHeartbeats 800000 in
 /-- **The numerator stage.**  From `P, N` with `(P : Z) - N = fhatInt`, the
 multiplicity `c`, and the prepared `B2`, the eight-instruction block runs in
 `17` steps and leaves `d = |L fhatInt - c n B2|`. -/
-theorem dStage_runs {L n u : ℕ} (st : State (width n L)) (hgate : gate L u n = true)
+theorem dStage_runsW {L n u : ℕ} (st : State (width n L)) (hF : GateFacts n L u)
     (hL : 2 ≤ L) (hu : 3 ≤ u) (h17 : L ≤ 17) (P N c B2 : ℕ)
     (hP : regVal st rAccP = P) (hN : regVal st rAccN = N)
     (hC : regVal st rC = c) (hNn : regVal st rN = n) (hLr : regVal st rL = L)
@@ -1017,8 +1017,8 @@ theorem dStage_runs {L n u : ℕ} (st : State (width n L)) (hgate : gate L u n =
     (hNle : N ≤ n * (2 * 59 ^ (L - 1))) (hcL : c ≤ L) :
     ∃ t, Runs (block dCode) st t 17 ∧
       regVal t rdD = ((L : ℤ) * ((P : ℤ) - (N : ℤ)) - (c : ℤ) * (n : ℤ) * (B2 : ℤ)).natAbs := by
-  have hDlt := mul_L_lt_width hgate hL hu h17 hPle
-  have hElt := eTerm_lt_width hgate hL hu h17 hNle hcL hB2def
+  have hDlt := mul_L_lt_widthW hF hL hu h17 hPle
+  have hElt := eTerm_lt_widthW hF hL hu h17 hNle hcL hB2def
   have hXYlt : (P * L - (N * L + c * n * B2)) + ((N * L + c * n * B2) - P * L) <
       2 ^ width n L := absDiff_lt_width hDlt hElt
   have hNLlt : N * L < 2 ^ width n L :=
@@ -1277,9 +1277,9 @@ genome regions and the window start, the program runs the counting stage, the
 `fhatInt` stage and the numerator stage in
 `24 L^2 + 4 L + 9 + (n (56 L + 22) + 11) + 17 + 2` steps, leaving the
 multiplicity `c` and the absolute numerator `d = |L fhatInt - c n B2|`. -/
-theorem fhatCntDStage_runs {L n u : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
+theorem fhatCntDStage_runsW {L n u : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
     (g : DNARead L) (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ)
-    (hn : 0 < n) (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (hp : p < L)
+    (hn : 0 < n) (hF : GateFacts n L u) (hu : 3 ≤ u) (h17 : L ≤ 17) (hp : p < L)
     (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     (ctx : WinIn st L n g rr rb gb) (hP : regVal st rP = p)
@@ -1290,7 +1290,7 @@ theorem fhatCntDStage_runs {L n u : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
       regVal t rC = countSmall (by omega : 0 < L) g
         (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩) ∧
       regVal t rdD = linD hn (by omega : 0 < L) hL g wv rr := by
-  have fits : FhFits n L := AssemblyP1.Noisy5BLGuardRAM13.fhFits_of_gate hgate hL hu h17
+  have fits : FhFits n L := AssemblyP1.Noisy5BLGuardRAM13.fhFits_of_gateFacts hF hL hu h17
   -- step 1: the counting stage
   obtain ⟨t1, K1, hrun1, hK1, hC1, hP1, hL1, hOne1, hTwo1, hGb1, _hAccP1, _hAccN1⟩ :=
     cntStage_runs st hL g p gb hp hGenW fits
@@ -1341,7 +1341,7 @@ theorem fhatCntDStage_runs {L n u : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
     AssemblyP1.Noisy5BLGuardCost.countSmall_le (by omega) g _
   -- step 3: the numerator stage
   obtain ⟨t3, hrun3, hD3⟩ :=
-    dStage_runs t2 hgate hL hu h17 (regVal t2 rAccP) (regVal t2 rAccN)
+    dStage_runsW t2 hF hL hu h17 (regVal t2 rAccP) (regVal t2 rAccN)
       (countSmall (by omega : 0 < L) g (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩))
       B2 rfl rfl hC2 hN2 hL2 hB2_2 hB2def hPle hNle hcL
   refine ⟨t3, (24 * L * L + 4 * L + 9) + (n * (56 * L + 22) + 11) + 17 + 2, ?_, rfl, ?_, ?_⟩
@@ -1365,6 +1365,51 @@ theorem fhatCntDStage_runs {L n u : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
       unfold diffSmall
       rw [hB2def]
     rw [harg]
+
+/-! ## Strong-gate wrappers (statements preserved) -/
+
+set_option maxHeartbeats 800000 in
+theorem mul_L_lt_width {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (h17 : L ≤ 17) {P : ℕ} (hPle : P ≤ n * (2 * 59 ^ (L - 1))) :
+    P * L < 2 ^ width n L :=
+  mul_L_lt_widthW (GateFacts.of_gate hgate hL hu) hL hu h17 hPle
+
+set_option maxHeartbeats 800000 in
+theorem eTerm_lt_width {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (h17 : L ≤ 17) {N c B2 : ℕ}
+    (hNle : N ≤ n * (2 * 59 ^ (L - 1))) (hcL : c ≤ L)
+    (hB2def : B2 = 2 * 56 ^ (L - 1)) :
+    N * L + c * n * B2 < 2 ^ width n L :=
+  eTerm_lt_widthW (GateFacts.of_gate hgate hL hu) hL hu h17 hNle hcL hB2def
+
+set_option maxHeartbeats 800000 in
+theorem dStage_runs {L n u : ℕ} (st : State (width n L)) (hgate : gate L u n = true)
+    (hL : 2 ≤ L) (hu : 3 ≤ u) (h17 : L ≤ 17) (P N c B2 : ℕ)
+    (hP : regVal st rAccP = P) (hN : regVal st rAccN = N)
+    (hC : regVal st rC = c) (hNn : regVal st rN = n) (hLr : regVal st rL = L)
+    (hB2 : regVal st rB2 = B2) (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hPle : P ≤ n * (2 * 59 ^ (L - 1)))
+    (hNle : N ≤ n * (2 * 59 ^ (L - 1))) (hcL : c ≤ L) :
+    ∃ t, Runs (block dCode) st t 17 ∧
+      regVal t rdD = ((L : ℤ) * ((P : ℤ) - (N : ℤ)) - (c : ℤ) * (n : ℤ) * (B2 : ℤ)).natAbs :=
+  dStage_runsW st (GateFacts.of_gate hgate hL hu) hL hu h17 P N c B2 hP hN hC hNn hLr hB2
+    hB2def hPle hNle hcL
+
+theorem fhatCntDStage_runs {L n u : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
+    (g : DNARead L) (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ)
+    (hn : 0 < n) (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (hp : p < L)
+    (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    (ctx : WinIn st L n g rr rb gb) (hP : regVal st rP = p)
+    (hN : regVal st rN = n) (hRb : regVal st rRb = rb)
+    (B2 : ℕ) (hB2 : regVal st rB2 = B2) (hB2def : B2 = 2 * 56 ^ (L - 1)) :
+    ∃ t K, Runs (cntCode.seq (fhatCode.seq (block dCode))) st t K ∧
+      K = (24 * L * L + 4 * L + 9) + (n * (56 * L + 22) + 11) + 17 + 2 ∧
+      regVal t rC = countSmall (by omega : 0 < L) g
+        (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩) ∧
+      regVal t rdD = linD hn (by omega : 0 < L) hL g wv rr :=
+  fhatCntDStage_runsW st hL g rr wv rb gb p hn (GateFacts.of_gate hgate hL hu) hu h17 hp hwv
+    hGenW hReadW ctx hP hN hRb B2 hB2 hB2def
 
 end AssemblyP1.Noisy5BLGuardRAM14
 

@@ -400,9 +400,9 @@ set_option maxHeartbeats 800000 in
 then `cntCode`, `fhatCode` and `dCode` run exactly as in
 `fhatCntDStage_runs`, leaving the multiplicity in `sC` and the absolute
 numerator in `sD`. -/
-theorem supQ24_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+theorem supQ24_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
-    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     {i ok : ℕ} (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok) (hi : i < L) :
@@ -416,8 +416,8 @@ theorem supQ24_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
       regVal t sRb = rb ∧ regVal t sGb = gb ∧ regVal t sOne = 1 ∧
       regVal t sTwo = 2 ∧ regVal t sB2 = B2 ∧ memVal t 5 = ok ∧
       ReadsFlat t rb rr ∧ GenomeFlat t gb g ∧ t.mem = st.mem := by
-  have hW35 : 35 ≤ W n L := (gate_facts hgate hL hu).1
-  have hGen := gate_facts hgate hL hu
+  have hW35 : 35 ≤ W n L := hF.hW
+  have hGen := hF.toTuple
   have hnw : n < 2 ^ width n L := le_pw_lt_width hW35 hGen.2.2.1
   have huw : u < 2 ^ width n L := le_pw_lt_width hW35 hGen.2.2.2.2.2.1
   have hB2w : B2 < 2 ^ width n L := hB2def ▸ b2_lt_width hW35 h17
@@ -450,8 +450,8 @@ theorem supQ24_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     unfold GenomeFlat at *; intro a; rw [hmem0]; exact inv.hin.hGenome a
   -- stage 1: q24
   obtain ⟨t1, K1, hrun1, hK1, hC1, hD1⟩ :=
-    AssemblyP1.Noisy5BLGuardRAM14.fhatCntDStage_runs (execBlock supReload st)
-      hL g rr (nodeWindow hL0 g ⟨i, hi⟩) rb gb i hn hgate hu h17 hi rfl hGenW hReadW
+    AssemblyP1.Noisy5BLGuardRAM14.fhatCntDStage_runsW (execBlock supReload st)
+      hL g rr (nodeWindow hL0 g ⟨i, hi⟩) rb gb i hn hF hu h17 hi rfl hGenW hReadW
       ⟨hLr0, hOne0, hTwo0, hC58_0, hGb0, hReads0, hGenome0⟩ hP0 hN0 hRb0 B2 hB2_0 hB2def
   rw [hK1] at hrun1
   -- composition
@@ -554,5 +554,28 @@ theorem supQ24_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
   · unfold ReadsFlat at *; intro a b; rw [hmem1]; exact hReads0 a b
   · unfold GenomeFlat at *; intro a; rw [hmem1]; exact hGenome0 a
   · rw [hmem1]; exact hmem0
+
+/-! ## Strong-gate wrapper (statement preserved) -/
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 800000 in
+theorem supQ24_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    {i ok : ℕ} (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok) (hi : i < L) :
+    ∃ t, Runs (supReloadCode.seq (AssemblyP1.Noisy5BLGuardRAM14.cntCode.seq
+          (AssemblyP1.Noisy5BLGuardRAM13.fhatCode.seq
+            (block AssemblyP1.Noisy5BLGuardRAM14.dCode)))) st t
+        (24 * L * L + 4 * L + n * (56 * L + 22) + 63) ∧
+      regVal t sC = countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩) ∧
+      regVal t sD = linD hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr ∧
+      regVal t sP = i ∧ regVal t sL = L ∧ regVal t sN = n ∧
+      regVal t sRb = rb ∧ regVal t sGb = gb ∧ regVal t sOne = 1 ∧
+      regVal t sTwo = 2 ∧ regVal t sB2 = B2 ∧ memVal t 5 = ok ∧
+      ReadsFlat t rb rr ∧ GenomeFlat t gb g ∧ t.mem = st.mem :=
+  supQ24_runsW hn hL0 hL st g rr (GateFacts.of_gate hgate hL hu) hu h17 B2 rb gb hB2def
+    hGenW hReadW inv hi
 
 end AssemblyP1.Noisy5BLGuardRAM15

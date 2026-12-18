@@ -55,6 +55,7 @@ import AssemblyP1.Noisy5BLGuardRAM20
 import AssemblyP1.Noisy5BLGuardRAM21
 import AssemblyP1.Noisy5BLGuardRAM22
 import AssemblyP1.Noisy5BLGuardRAM23
+import AssemblyP1.Noisy5BLGuardRAM24
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2190,3 +2191,6 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM23.gateSmall_facts_at_u34
 #print axioms AssemblyP1.Noisy5BLGuardRAM23.vumFits_of_gateSmall
 #print axioms AssemblyP1.Noisy5BLGuardRAM23.vumFits_at_u34_of_gateSmall
+#print axioms AssemblyP1.Noisy5BLGuardRAM24.GateFacts.of_gateSmall
+#print axioms AssemblyP1.Noisy5BLGuardRAM24.sBranch_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM24.lGuard_runsW
