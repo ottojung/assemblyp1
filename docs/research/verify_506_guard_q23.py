@@ -241,7 +241,8 @@ def theorem_signature(src: str, name: str) -> str:
     end = re.search(r":=", rest)
     if not end:
         raise Fail(f"theorem {name} has no body")
-    return norm(rest[:end.start()])
+    sig = norm(rest[:end.start()])
+    return sig[1:].lstrip() if sig.startswith(":") else sig
 
 
 EXPECTED = {
@@ -334,6 +335,34 @@ EXPECTED = {
     "fhatStage_cost_le":
         "{n L : ℕ} (hL : 2 ≤ L) {K : ℕ} (hK : K = n * (56 * L + 22) + 11) : "
         "K ≤ 78 * n * L + 11",
+    # auxiliary declarations pinned so that a statement mutation of one of them
+    # cannot slip through (the q23 review probe found `zInt_eq_pairsProd` open)
+    "winPairs_length":
+        "{L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2) : "
+        "(winPairs w Y hL x).length = L - 1",
+    "pairsProd_eq_signed":
+        "(l : List (DNA × DNA)) : "
+        "pairsProd l = 59 ^ pairsMatch l * (-1) ^ (l.length - pairsMatch l)",
+    "pairsMatch_winPairs":
+        "{L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2) : "
+        "pairsMatch (winPairs w Y hL x) = "
+        "∑ j : Fin (L - 1), if (Y (linPos hL x j)).val = (w j).val then 1 else 0",
+    "zInt_eq_pairsProd":
+        "{L : ℕ} (w : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) (x : Fin 2) : "
+        "zInt w Y hL x = pairsProd (winPairs w Y hL x)",
+    "nodeWindow_apply":
+        "{L : ℕ} (hL : 0 < L) (g : DNARead L) (p : Fin L) (k : Fin (L - 1)) : "
+        "nodeWindow hL g p k = g ⟨(p.val + k.val) % L, Nat.mod_lt _ hL⟩",
+    "pos_neg_words":
+        "(L m f : ℕ) (hf : f = 59 ^ m) : "
+        "f * (1 - (L - 1 - m) % 2) = zPos L m ∧ f * ((L - 1 - m) % 2) = zNeg L m",
+    "tInt_eq_readPos_sub":
+        "{L : ℕ} (wv : Kmer L) (Y : DNARead L) (hL : 2 ≤ L) : "
+        "tInt wv Y hL = (readPos wv Y hL : ℤ) - (readNeg wv Y hL : ℤ)",
+    "winBody_length": "winBody.length = 13",
+    "winSetup_length": "(xo : ℕ) : (winSetup xo).length = 7",
+    "winSplit_length": "winSplit.length = 8",
+    "initBlock_length": "initBlock.length = 4",
 }
 
 PROGRAMS = {
@@ -527,6 +556,17 @@ def mutations(src13: str, src_main: str):
     yield ("statement-xo", m("(hxo : xo = x.val)", "(hxo : xo = 0)"), src_main)
     yield ("statement-rdinv", m("RdInv t L n hL g rr wv rb gb p (i - 1)",
                                 "RdInv t L n hL g rr wv rb gb p i"), src_main)
+    yield ("statement-zInt-pairsProd",
+           m("zInt w Y hL x = pairsProd (winPairs w Y hL x)",
+             "zInt w Y hL x = pairsProd (winPairs w Y hL 0)"), src_main)
+    yield ("statement-pos-neg-words",
+           m("f * ((L - 1 - m) % 2) = zNeg L m",
+             "f * ((L - 1 - m) % 2) = zPos L m"), src_main)
+    yield ("statement-nodeWindow",
+           m("nodeWindow hL g p k = g ⟨(p.val + k.val) % L, Nat.mod_lt _ hL⟩",
+             "nodeWindow hL g p k = g ⟨(p.val + k.val + 1) % L, Nat.mod_lt _ hL⟩"), src_main)
+    yield ("length-winPairs", m("(winPairs w Y hL x).length = L - 1",
+                                "(winPairs w Y hL x).length = L"), src_main)
     yield ("registration", mm("#print axioms AssemblyP1.Noisy5BLGuardRAM13.winLoop_runs\n", ""), src_main)
     yield ("registration-order",
            mm("#print axioms AssemblyP1.Noisy5BLGuardRAM13.winLoop_runs\n"
