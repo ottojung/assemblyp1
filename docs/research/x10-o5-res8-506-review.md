@@ -28,10 +28,10 @@ audit set near `7.6 x 10^6` and the wit set near `6 x 10^6`). Delivered runs:
 `239 checks, 0 failed, OK` (`--full --skip-crt`, all fourteen family words for
 the structural facts). `--full` with the CRT is supported; the exact masses of
 the other eleven words were not delivered (see item 4). Peak memory about
-300 MB; the default run is 2-4 minutes with a warm development cache
-(`O5A_CACHE`; the cold residue pass is about 15 minutes at 1-2 s per prime per
-word) and `O5A_CHUNK=<k>` stops the residue pass after `k` new primes per word
-so an interrupted run resumes from the cache.
+135 MB per process; the default run is 2-4 minutes with a warm development
+cache (`O5A_CACHE`; the cold residue pass is about 15 minutes at 1-2 s per
+prime per word) and `O5A_CHUNK=<k>` stops the residue pass after `k` new
+primes per word so an interrupted run resumes from the cache.
 
 The packet verifier was also rerun (item 6): `4077 checks, 0 failed, OK`,
 the delivered count.
@@ -89,8 +89,11 @@ checked exactly.
 5. The O5 gap-map entry: the res7 paragraph lists `S1 <= 1 - p_loc` for the
    tuple, and the res8 paragraph records the refutation. The tuple statement
    is true.
-6. [verify_506_x10_o5_res7.py](verify_506_x10_o5_res7.py), block `[0]`,
-   checks the tuple's `S1 <= 1 - p_loc`; a tuple check, not a claim.
+6. [verify_506_x10_o5_res7.py](verify_506_x10_o5_res7.py) and
+   [verify_506_x10_o5_res6.py](verify_506_x10_o5_res6.py), block `[0]`,
+   check the ceiling tuple's `S1 <= 1 - p_loc`; tuple checks, not claims. The
+   other O5 verifiers use `S1` only through the proved `P_0 >= P - S1` and
+   `P <= p_loc + S1`.
 7. Elsewhere `S1` appears only through the audited identity
    `S1 = S_sum - Sigma0` ([x10-o5-res-506.md](x10-o5-res-506.md) Section 3;
    [review](x10-o5-res-review-506.md)) and the proved bound
