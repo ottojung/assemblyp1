@@ -379,6 +379,22 @@ def block_G():
         if n in expect:
             check(rounds_to(v, expect[n]),
                   "[G] N(T_11-1) at N = %d rounds to %s" % (n, expect[n]))
+    table = {
+        3: ["1.311e+06", "3.203e+09", "1.801e+13", "2.412e+17", "6.498e+21"],
+        4: ["9.041e+05", "1.328e+09", "3.615e+12", "1.841e+16", "1.803e+20"],
+        5: ["6.907e+05", "7.240e+08", "1.279e+12", "3.719e+15", "1.790e+19"],
+        10: ["3.185e+05", "1.373e+08", "8.684e+10", "7.607e+13", "8.934e+16"],
+        20: ["1.553e+05", "3.091e+07", "8.571e+09", "3.109e+12", "1.419e+15"],
+        50: ["6.355e+04", "4.931e+06", "5.182e+08", "6.923e+10", "1.129e+13"],
+        100: ["3.394e+04", "1.345e+06", "7.128e+07", "4.755e+09", "3.832e+11"],
+    }
+    for n, row in table.items():
+        A = poly_pow_conv(PA, n)
+        for idx, s in enumerate(row):
+            j = idx + 2
+            v = n * (T_entry(A, j, j) / S4 ** n - 1)
+            check(rounds_to(v, s),
+                  "[G] N(T_%d%d-1) at N = %d rounds to %s" % (j, j, n, s))
     for name, P in (("gA_4", PA), ("gT_4", PT)):
         for n in N_RANGE:
             A = poly_pow_conv(P, n)

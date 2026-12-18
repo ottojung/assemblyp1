@@ -14,7 +14,7 @@ with the target verifier or any earlier 506 verifier; different methods
 throughout: the chain laws by brute force over all `4^m` noisy words, the
 powers by direct convolution and by Kronecker packing, `U'_0, V'_0` from
 the full pooled zero atom divided by the bulk zero atom). It prints
-`OK: 11471 exact checks passed` in about 35 s (15 MB peak memory); its own
+`OK: 11506 exact checks passed` in about 35 s (15 MB peak memory); its own
 mutation run catches 6 of 6.
 
 Branch `research/506-s50-o4law4audit-20261217`, based on
@@ -285,7 +285,7 @@ R-X4-12 Section 5: the trend in `e`.
   audited scopes; the earlier repairs R-L1-R-L5, R-A1-R-A4 and
   R-X3-1-R-X3-11 stay in force.
 - **Evidence.** [verify_506_x10_o4_law4_audit.py](verify_506_x10_o4_law4_audit.py)
-  (`11471` exact checks, about 35 s, 15 MB peak memory, 6 of 6 mutations
+  (`11506` exact checks, about 35 s, 15 MB peak memory, 6 of 6 mutations
   caught); the rerun of the target verifier (`3016` checks) and its
   mutation probes.
 - **Failed approaches / limits.** The target verifier's checks do not

@@ -3194,7 +3194,7 @@ The note [x10-o4-law4-506.md](x10-o4-law4-506.md) is independently
 audited in [x10-o4-law4-506-review.md](x10-o4-law4-506-review.md) §0 (own
 exact verifier
 [verify_506_x10_o4_law4_audit.py](verify_506_x10_o4_law4_audit.py),
-`11471` exact checks, about `35 s`, `15 MB` peak memory, `6` of `6`
+`11506` exact checks, about `35 s`, `15 MB` peak memory, `6` of `6`
 mutations caught, no shared code): **PASS with repairs** R-X4-1-R-X4-12
 (applied on this audit branch; the repaired note is not re-audited). The
 `e = 64` values `0.322088, 0.286460, 0.974392, 0.286521` reproduce by an
