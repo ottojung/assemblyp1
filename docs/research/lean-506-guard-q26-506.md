@@ -3,9 +3,10 @@
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM16.lean`; the `B_w` stage, the threshold
 numerator, the denominator, the q22 comparison and the accumulator
-multiply, composed after the q24 stage into one `Runs`**.  Not yet
-independently reviewed.  Session 50, 2026-12-18, branch
-`research/506-s50-leanq26-20261218`, based on
+multiply, composed after the q24 stage into one `Runs`**.  Independently reviewed in
+[lean-506-guard-q27-review-506.md](lean-506-guard-q27-review-506.md)
+(PASS with repairs R1-R3, documentation and verifier).  Session 50,
+2026-12-18, branch `research/506-s50-leanq26-20261218`, based on
 `origin/research/506-s50-leanq25chk-20261218` (tip `c5b56321`).
 Exactly `epsilon = 1/20`; no other noise rate is considered.  No milestone
 completion, `(GUARD)`, Theorem SG/SP, whole-guard runtime theorem or
@@ -156,7 +157,7 @@ What is refined operationally, with exact `Runs` derivations:
 with `x = (2 L + c - 1)/c` and `C = clog 2 x`.  Under `L <= 17` we have
 `C <= 6`, so `supPrefix` costs at most `974 n + 7217`.
 
-STATUS: <<E43 stays OPEN: this packet completes the rest of the per-word prefix of the (S) linear test after the q24 stage - the B_w ceil-halving stage, the threshold numerator tauLinSq.num, the denominator L n (2 * 56^(L-1)), the q22 comparison linCmp_runs and the accumulator multiply into cell 5 - and composes it with supQ24_runs into one Runs of cost 24 L^2 + 4 L + n (56 L + 22) + 10 * clog 2 ((2 L + c - 1)/c) + 153 (at most 974 n + 7217 for L <= 17), with every intermediate word proved below 2^width; but the loop over the L starts, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved. The prefix takes B2, the scratch cells 0..5, the flat read and genome regions, the window start and the accumulator bit as prepared inputs and computes none of them; the suffix does not restore the registers rb and gb (24, 25) that the threshold numerator overwrites, so SupInv at i + 1 is not yet established.>>
+STATUS: <<E43 stays OPEN: this packet completes the rest of the per-word prefix of the (S) linear test after the q24 stage - the B_w ceil-halving stage, the threshold numerator tauLinSq.num, the denominator L n (2 * 56^(L-1)), the q22 comparison linCmp_runs and the accumulator multiply into cell 5 - and composes it with supQ24_runs into one Runs of cost 24 L^2 + 4 L + n (56 L + 22) + 10 * clog 2 ((2 L + c - 1)/c) + 153 (at most 974 n + 7217 for L <= 17), with every intermediate word proved below 2^width; but the loop over the L starts, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved. The prefix takes B2, the scratch cells 0..5, the flat read and genome regions, the read length in sL, the window start and the accumulator bit as prepared inputs and computes none of them; the suffix does not restore the registers rb and gb (24, 25) that the threshold numerator overwrites, so SupInv at i + 1 is not yet established.>>
 
 ## 3. What the verifier checks
 
@@ -167,9 +168,12 @@ checks with exact integer arithmetic:
   the tables of `Noisy5BLGuardRAM4` and `Noisy5BLGuardRAM12`;
 * the exact opcode/operand sequences of `tauPrep`, `denPrep`, `accBlock`
   and `incBlock`, and their declared lengths;
+* the exact right-hand sides of the stage `Code` definitions `bStage`,
+  `tauStage`, `denStage`, `cmpStage`, `accStage`, `incStage` and
+  `supSuffix` (whitespace-normalised full text, not a substring);
 * the full declarations (binders and type) of the seven registered
-  endpoints, compared verbatim after whitespace normalisation - not by
-  substring;
+  endpoints and of `memVal_congr`, compared verbatim after whitespace
+  normalisation - not by substring;
 * the two cost identities of the composition over the whole parameter
   range;
 * no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`,
@@ -200,7 +204,8 @@ It checks no proof term; those are checked by `lake build`.
   the module and for `AssemblyP1`; the seven registered endpoints report
   only `[propext, Classical.choice, Quot.sound]`), plus a structural,
   statement-level and arithmetic check of the parsed programs and
-  declarations in the verifier.  No independent review yet.
+  declarations in the verifier, and the independent review
+  [lean-506-guard-q27-review-506.md](lean-506-guard-q27-review-506.md).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stages are combinatorial
   and do not use the noise rate); `n >= 1`, `2 <= L <= 17` where the `(S)`
   branch applies; word width `width n L`; `gate L u n = true`; the read and
@@ -210,8 +215,8 @@ It checks no proof term; those are checked by `lake build`.
   cells `0..5` hold `n`, `u`, `B2`, `rb`, `gb` and the accumulator bit.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM16.lean`; the seven
   `#print axioms` registrations in `AssemblyP1.lean`;
-  [verify_506_guard_q26.py](verify_506_guard_q26.py) (OK, 200060 checks,
-  17 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
+  [verify_506_guard_q26.py](verify_506_guard_q26.py) (OK, 200242 checks,
+  21 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
 - **Failed approaches.** (1) `obtain` on the long conjunction returned by
