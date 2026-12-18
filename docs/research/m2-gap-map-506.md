@@ -3285,6 +3285,30 @@ stalls (the recurrence puts `rho(k-1)` in the denominator, so an upper bound on
 of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
 **conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
+**Progress, not a closure (2026-12-18, O4 law6 packet; unaudited).** The note
+[x10-o4-law6-506.md](x10-o4-law6-506.md) (exact verifier
+[verify_506_x10_o4_law6.py](verify_506_x10_o4_law6.py), `101` exact checks,
+`4` of `4` mutations caught, about `20` s) attacks the upper half of (MI) by
+the Fourier route. Proved: the exact `|phi|^2` identity for a three-term bulk
+law and the exponential bound `|phi(t)| <= exp(-c t^2)` on `|t| <= pi` with
+`c = p_1(p_0+p_2)/5 ~ 1.66497*10^-4` for `gA_4`; the Cauchy remainder
+`C_rem < 4.52*10^-10` for `log phi` at `|t| <= 1`; and an explicit lattice
+local limit theorem with error
+`Eta(N,K) = exp(K^2/2 + Ee(N,K)) - 1`, effective (`< 1`) at `N0 = 60000`,
+`K = 1`. The obstruction is structural: `N Ee(N,1) >= 23 sqrt(N)` because
+the third cumulant `kappa_3 = 1077901/1296000000` is non-zero, so this route
+gives only `T_{j,j'} - 1 = O(N^(-1/2))` and can never give the `O(1/N)` of
+(MI) (the exact `N Ee(N,1)/sqrt(N)` is `25.34, 24.82, 23.80, 23.65` at
+`N = 60000, 10^5, 6*10^5, 10^6`). Exact computation on `3 <= N <= 200` gives
+`b_j^2 = sup N(S_j-1) = 1201.3237, 1.3106*10^6, ..., 6.5093*10^31` for
+`j = 1..9` (both bulk laws) and the two-sided (MI) table is verified for
+`3 <= N <= 100`, all `j, j' <= 9`; the conditional `L chi^2` constant with
+the proved coefficient bounds is `3.95*10^27` (the exact `c_j` of audit
+R-X4-7 give far smaller values). The exact gap is `200 < N < 60000`. The
+upper half of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)`
+stays a **conjecture**, Corollary 6.2 stays conditional, and **O4 stays
+OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
