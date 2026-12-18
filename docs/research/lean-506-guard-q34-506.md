@@ -1,0 +1,235 @@
+# Operational word-RAM refinement of the whole guard assembly, part 7: the large-`L` branch assembled into one `Runs` outputting `psiOK` (#506 milestone 3, exactly `epsilon = 1/20`, E43)
+
+Status: **research note plus kernel-checked Lean module
+`AssemblyP1/Noisy5BLGuardRAM26.lean`; one branch of the whole guard is now a
+single `Runs` whose output bit is exactly `psiOK`**.  Not yet independently
+reviewed.  Session 50, 2026-12-18, branch
+`research/506-s50-leanq34-20261218`, based on `origin/optimal-noisy`
+(tip `e99d1a93`).  Exactly `epsilon = 1/20`; no other noise rate is
+considered.  No milestone completion, `(GUARD)`, Theorem SG/SP,
+whole-guard runtime theorem or general lower bound is claimed, and **E43
+remains OPEN** (Section 7).
+
+Controlling plan and scope lock:
+[joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue
+#506, milestone 3: exactly `eps = 1/20` symmetric substitution; primitive
+circular singleton own-length `L`-spectrum fibre truths of unknown length
+`h >= L >= 2`; branching allowed; `n` iid uniform-start oriented reads of
+common length `L`; the estimator gets neither `h` nor `B`; target
+`N_A <= C N*(B,L,delta)` uniformly in `B >= L` and `0 < delta <= 1/8`;
+worst-case word-RAM `O(nL)` for `n >= 1` including preprocessing and
+output).  This note changes no goal and proves no general lower bound.
+
+Predecessors: [lean-506-guard-q33-506.md](lean-506-guard-q33-506.md) (the
+`GateFacts` refactor, `psiOK_small_iff`/`psiOK_big_iff`, the scratch-below
+layout and the fixed-`SB` obstruction), [lean-506-guard-q32-506.md](lean-506-guard-q32-506.md)
+(the width core), and the q28-q31 assembly notes
+[lean-506-guard-q31-506.md](lean-506-guard-q31-506.md),
+[lean-506-guard-q28-506.md](lean-506-guard-q28-506.md),
+[lean-506-guard-q17-506.md](lean-506-guard-q17-506.md).  The clean
+operational model is that of `AssemblyP1/CleanRAMMachine.lean`; the word fit
+is that of `AssemblyP1/CleanRAMArithmetic.lean` and
+`AssemblyP1/CleanScoreWidth.lean`.
+
+Companion finite verifier:
+[verify_506_guard_q34.py](verify_506_guard_q34.py) (standard library only;
+exact integer arithmetic; no randomness; it parses the declarations rather
+than matching by substring, and rejects a statement-level mutation suite).
+
+## 0. Result
+
+| Packet item | State in this note |
+|---|---|
+| (1) Assemble the common gate, primitivity, `(V)` and `(U')` stages with the `L`-conditional guard into one `Runs` outputting exactly `psiOK`, naming every cost | **PARTIAL: the large-`L` branch is DONE.** `Noisy5BLGuardRAM26.bigCode_runs` is one `Runs` of `bigCode = uSetup; uCode; branch (U') (lGuard) fail` whose output bit is exactly `psiOK` for `18 <= L`, with cost at most `800000 * (nL + 1)`. The small-`L` branch (common gate/primitivity/`(V)` before `(S)`) is not assembled. |
+| (2) An inhabited `GuardIn20`-style layout with `SB` depending on the word width | **NOT DONE.** The fixed-`SB` obstruction of `GuardIn20High.not_inhabited_at` is unchanged. |
+| (3) Build the derived tables inside the guard program in `O(nL)` | **NOT DONE.** They remain prepared inputs. |
+| (4) The exact E43 theorem with an explicit `C` | **NOT DONE.** E43 remains OPEN (Section 7). |
+
+New registered endpoints (each reports only axioms among
+`[propext, Classical.choice, Quot.sound]`):
+`Noisy5BLGuardRAM26.uSetup_spec`,
+`Noisy5BLGuardRAM26.uCode_preserves_zero_one`,
+`Noisy5BLGuardRAM26.gateSmall_at_u34_of_gate`,
+`Noisy5BLGuardRAM26.bigCode_runs`.
+
+## 1. What is established
+
+### 1.1 The `(U')` setup
+
+`uSetup` is the three-pair load list `[(rOne, SB+7), (rSumBase, SB+3),
+(rSqBase, SB+4)]`, i.e. six instructions.  `uSetup_spec` shows that from
+`GuardIn` it loads `rOne = 1`, `rSumBase = nL + 4`, `rSqBase = nL + 8` from
+the fixed scratch cells and changes no memory.  It is the `(U')` analogue of
+the q28 `vumSetup`/`primSetup` blocks, and uses only `GuardIn.hOne`,
+`hNL4`, `hNL8`.
+
+### 1.2 `(U')` preserves the read count and length registers
+
+`uCode_preserves_zero_one` proves `preserves rN uCode` and
+`preserves rL uCode`: the `(U')` program writes only the registers named in
+`uBody_preserves` (neither `0` nor `1`).  This is what lets the `GuardIn`,
+`GuardIn20` and `SupIn` bundles transfer across the `(U')` stage with
+`GuardIn.of_mem_eq`, `GuardIn20.of_mem_eq` and `SupIn.of_mem_eq`, using the
+memory equation returned by `uCode_runs`.
+
+### 1.3 The weak gate at the bumped exponent
+
+`gateSmall_at_u34_of_gate`: `gate L u n = true` and `2 <= L` imply
+`gateSmall L (u + 34) n = true`, the hypothesis `lGuard_runsW` still takes
+for its `(S)` branch.  The proof is the two-factor comparison
+`10^6 L (u + 35 + ceilLog2 L) <= 10^7 L (u + 3 + ceilLog2 L)`, using
+`1 <= ceilLog2 L` for `L >= 2`.
+
+### 1.4 The assembled large-`L` branch
+
+`bigCode` is
+
+```
+uSetup; uCode; if (U') then lGuard else fail
+```
+
+where the branch tests the `(U')` output register `rOK = outOK = 12` and the
+failure leaf is `[.imm outOK 0]`.  `bigCode_runs` states: from `GuardIn`,
+`GuardIn20`, `SupIn`, the strong gate at `u`, `1 < cb`, `u + 34` in the word
+and `18 <= L`, one run costs at most `800000 * (nL + 1)` and leaves exactly
+`psiOK` in `outOK`.
+
+The final bit is exact because `psiOK_big_iff` gives, for `18 <= L`,
+`psiOK = allOK && uOK`: when `(U')` succeeds, `lGuard_runsW` leaves `allOK`
+(the `(BND)`/`(Q)`/`(V)`/`(UM)`/primitivity/gate chain) in `outOK`; when
+`(U')` fails, the failure leaf writes `0`, which is `psiOK` because `uOK`
+failed.
+
+## 2. Runtime
+
+Named intermediates of `bigCode_runs`:
+
+| Stage | Cost |
+|---|---|
+| `uSetup` (six instructions) | `13` |
+| `uCode` | `111` |
+| branch on `(U')` | `1` |
+| `lGuard` on success | at most `400000 * (nL + 1)` |
+| failure leaf | `3` |
+
+The `Runs` cost on the success path is `1 + 13 + (1 + 111 + (1 + K))` with
+`K <= 400000 * (nL + 1)`, hence at most `800000 * (nL + 1)`.  On the failure
+path it is `1 + 13 + (1 + 111 + (1 + 3))`, which is smaller.  This is
+`O(nL)` for `n >= 1`.
+
+## 3. What the verifier checks
+
+[verify_506_guard_q34.py](verify_506_guard_q34.py) parses the sources and
+checks, with exact integer arithmetic:
+
+* the exact declaration (binders and type) of `uSetup`, `uSetup_spec`,
+  `uCode_preserves_zero_one`, `gateSmall_at_u34_of_gate`, `bigCode` and
+  `bigCode_runs`, compared after whitespace normalisation - whole
+  statements, not substrings;
+* that `uSetup` is exactly the three `(register, cell)` pairs with cells
+  `SB + 7`, `SB + 3`, `SB + 4`, and that `bigCode` is exactly
+  `uSetup; uCode; branch (U') lGuard fail`;
+* that `bigCode_runs` bounds the cost by `800000 * (n * L + 1)`, outputs
+  `psiOK`, and assumes `18 <= L` (not `L <= 17`);
+* the exact ordered list of `#print axioms AssemblyP1.Noisy5BLGuardRAM26.*`
+  registrations in `AssemblyP1.lean`;
+* no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`,
+  `extern`, `implemented_by` or `opaque` in `RAM26`;
+* a mutation suite (statement-level, cost, branch and registration
+  mutations) is rejected.
+
+It checks no proof term; those are checked by `lake build --wfail`.
+
+## 4. Relation to `psiOK`: what is still missing on the small branch
+
+On `L <= 17`, `psiOK_small_iff` says `psiOK = gate && primOK && vConjOK
+(u+2) && uOK && SconjSmall (u+34)`.  The large-branch assembly does not
+cover it: the common gate/primitivity/`(V)` stages have to run at exponent
+`u`, then the `(S)` chain at `u + 34`, then `(U')`, and the primitivity
+failure array must not overwrite the memory the later stages read.  The
+existing bundle does not yet provide that disjointness, and the `(S)`
+chain's memory footprint (it writes the scratch cells `1` and `5`) is not
+yet a reusable theorem, so the small branch is not assembled here.
+
+## 5. Prepared inputs
+
+As in q31/q33: the branch takes from `GuardIn20` the flat read and genome
+regions (allowed by E43), the count table, the letter accumulators, the
+`(Q)` table and the derived scratch constants.  It builds none of them, and
+`hB2def` (`B2 = 2 * 56 ^ (L - 1)`) is an extra hypothesis, as in q28.
+
+## 6. Layout
+
+The fixed `SB = 2 ^ 100` is still a `GuardIn20` input; the large-branch
+assembly inherits `GuardIn20` and therefore inherits its layout
+obstruction (`GuardIn20High.not_inhabited_at` in the q33 note).  No new
+layout is constructed here.
+
+## 7. E43
+
+E43 is the worst-case `O(nL)` runtime of the whole guard `Psi_U'` in the
+clean word-RAM model.  This packet assembles one branch of `psiOK` into a
+single `Runs` with an explicit `O(nL)` polynomial, which is progress on
+packet item (1), but it does not assemble the small-`L` branch, does not
+construct an inhabited guard layout and does not build the derived
+tables.  E43 stays OPEN.
+
+STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard into one Runs whose output bit is exactly psiOK (bigCode_runs, cost at most 800000 (nL + 1)), but the small-L branch, an inhabited GuardIn20 layout with width-dependent SB and the derived tables are not done, so this is not the E43 theorem.>>
+
+## Status
+
+- **Done.** One branch of packet item (1): `bigCode_runs` is a single
+  `Runs` of `uSetup; uCode; branch (U') (lGuard) fail` with output bit
+  exactly `psiOK` for `18 <= L`, cost at most `800000 * (nL + 1)`, from
+  `GuardIn20`.  `uSetup_spec`, `uCode_preserves_zero_one` and
+  `gateSmall_at_u34_of_gate` are the supporting endpoints.
+  `lake build --wfail` is clean for `RAM26` and for `AssemblyP1`; the four
+  registered `RAM26` endpoints report only
+  `[propext, Classical.choice, Quot.sound]`.
+- **Partial.** Packet item (1) on the small-`L` branch (Section 4).
+- **Not done.** Item (2) (inhabited layout with a width-dependent `SB`),
+  item (3) (derived tables inside the program), item (4) (the exact E43
+  theorem with an explicit `C`).
+- **Exact next step.** Assemble the small branch: run the gate, `(V)` and
+  `(U')` at `u`, then `sBranch_runsW` at `u + 34`, with a layout bundle
+  that separates the primitivity failure array from the count table,
+  accumulators, `(Q)` table and scratch cells (or run primitivity last and
+  prove that the `(S)` chain writes only the scratch cells `1` and `5`).
+
+## Ledger
+
+- **Question.** Can the common gate, primitivity, `(V)` and `(U')` stages be
+  assembled with the `L`-conditional guard into one `Runs` whose output bit
+  is exactly `psiOK`, with an explicit `O(nL)` cost?
+- **Result.** One branch: yes.  For `18 <= L`, `bigCode_runs` is a single
+  `Runs` with output bit exactly `psiOK` and cost at most
+  `800000 * (nL + 1)`, built from `uSetup`, `uCode`, the `(U')` branch and
+  `lGuard_runsW`.  The small-`L` branch is not assembled, so packet item (1)
+  is partial.
+- **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
+  `Noisy5BLGuardRAM26` and for `AssemblyP1`; the four registered endpoints
+  report only `[propext, Classical.choice, Quot.sound]`), plus a
+  structural, statement-level and mutation check of the parsed declarations
+  in the verifier.  No independent review yet.
+- **Assumptions.** Exactly `epsilon = 1/20`; `n >= 1`, `2 <= L`;
+  `GuardIn20` (hence `GuardIn` and `SupIn`) at the initial state; the strong
+  gate at `u`; `1 < cb`; `u + 34` in the word; `18 <= L`.
+- **Evidence.** `AssemblyP1/Noisy5BLGuardRAM26.lean`; the four
+  `#print axioms` registrations in `AssemblyP1.lean`;
+  [verify_506_guard_q34.py](verify_506_guard_q34.py);
+  [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
+  `python3 docs/research/verify_506_m2_gap_map.py`;
+  `python3 scripts/check-research-docs.py`.
+- **Failed approaches.** None new in Lean.  The design avoided re-proving
+  the `(BND)`/`(Q)`/`(V)`/`(UM)` chain on the large branch by reusing
+  `lGuard_runsW`, and avoided needing `(S)`-chain memory preservation by
+  putting `(U')` before the branch.
+- **Recommended next packet.** The small-`L` branch of item (1): gate,
+  `(V)`, `(U')` at `u`, then the `(S)` chain at `u + 34`, then
+  primitivity, with an explicit layout bundle for the primitivity failure
+  array (or a proof that the `(S)` chain writes only cells `1` and `5`);
+  then a width-dependent `SB` layout.
+- **Branch and commit.** `research/506-s50-leanq34-20261218`, based on
+  `origin/optimal-noisy` (`e99d1a93`).  Lean commit: `a522bb21` (the
+  large-`L` assembly and its registrations); the note, verifier and gap-map
+  update follow in a later commit.
