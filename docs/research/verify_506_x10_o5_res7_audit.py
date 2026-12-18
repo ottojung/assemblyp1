@@ -1048,6 +1048,78 @@ def blockE():
        "[E] O5 OPEN pin is sensitive to the label")
 
 
+# ============================================================ [G] cross pins
+def count_primes(lo, hi):
+    return [q for q in range(lo, hi + 1) if is_prime(q)]
+
+
+def blockG():
+    print("== [G] cross pins: prime sets, state counts, ratios, families")
+    # the packet's prime set, recomputed from its displayed range
+    pkt = count_primes(6798413, 6799999)
+    ck(len(pkt) == 105, "[G] the packet's range holds 105 primes")
+    prod = 1
+    for p in pkt:
+        prod *= p
+    ck(prod.bit_length() == 2384, "[G] the packet's prime product is 2384 bits")
+    ck(prod > 60 ** 400, "[G] the packet's prime product exceeds 60^400")
+    for lo, hi in EARLIER_RANGES:
+        if (lo, hi) == (6798413, 6799999):
+            continue        # the packet's own range
+        ck(max(pkt) < lo or min(pkt) > hi,
+           "[G] the packet's range is disjoint from a recorded earlier set")
+    # AC state counts of the twelve family words and of the dropped words
+    NS = {}
+    for name, a, g in FAMILY_ALL:
+        NS[name] = Truth(word_of(a, g)).n
+    ck(all(NS[nm] in (152, 166, 178) for nm in NS),
+       "[G] every family word has n in {152, 166, 178}")
+    ck(all(nm * max(pkt) ** 2 < 2 ** 53 for nm in NS.values()),
+       "[G] the exactness bound holds on every family word at the packet's top prime")
+    dropped = ["A" * 4 + "C" + "G" * 152 + "T" * 243,
+               "A" * 8 + "C" + "G" * 151 + "T" * 240,
+               "A" * 8 + "C" + "G" * 170 + "T" * 221]
+    nd = [Truth(S).n for S in dropped]
+    ck(nd == [196, 208, 208], "[G] the dropped words have n = 196, 208, 208")
+    # per-word thresholds: the n=196 word fails only above 6.779e6, the
+    # n=208 words above 6.5806e6 (the note says 6.58e6 for all three)
+    ck(nd[0] * 6779018 ** 2 < 2 ** 53 < nd[0] * 6779019 ** 2,
+       "[G] n=196 threshold is sqrt(2^53/196) = 6.779e6")
+    ck(nd[1] * 6580565 ** 2 < 2 ** 53 < nd[1] * 6580566 ** 2,
+       "[G] n=208 threshold is sqrt(2^53/208) = 6.5806e6")
+    # the ratio 0.046290 / sqrt(ln2/800) rounds to 1.57
+    lo, hi = ln_bounds(Fr(2))
+    # sqrt(ln2/800) bracketed by squaring
+    s_lo, s_hi = Fr(2943, 100000), Fr(2944, 100000)
+    ck(s_lo ** 2 < LN2_LO / 800 and LN2_HI / 800 < s_hi ** 2,
+       "[G] 0.029431... = sqrt(ln2/800) in (0.02943, 0.02944)")
+    r = Fr(46290, 1000000) / s_hi
+    ck(Fr(157, 100) <= r < Fr(158, 100),
+       "[G] 0.046290 / sqrt(ln2/800) rounds to 1.57")
+    # the ceiling tuple also satisfies the repaired step Q <= 1 - p_loc
+    ck(Fr(2, 5) - Fr(1, 4) <= 1 - P_LOC,
+       "[G] ceiling tuple: Q = P - P_0 = 3/20 <= 1 - p_loc")
+    # Cor 2.2(b)'s conclusion with the repaired step: 61/100 - c > 0
+    ck(Fr(61, 100) - C_THR > 0, "[G] 61/100 - c > 0")
+    # P_0-poor family words stay at P <= 0.2635; above-gate Psi_0 >= 0.0460
+    poor = [nm for nm in RESULTS if RESULTS[nm]["psi0"] <= 0]
+    ck(all(RESULTS[nm]["P"] <= Fr(2635, 10000) for nm in poor),
+       "[G] every P_0-poor family word has P <= 0.2635")
+    ag = [nm for nm in RESULTS if RESULTS[nm]["P"] > Fr(1, 3)]
+    ck(all(RESULTS[nm]["psi0"] >= Fr(46, 1000) for nm in ag),
+       "[G] every above-gate family word has Psi_0 >= 0.0460")
+    # the V_P row reproduces the audited res4/res6 values
+    ex = RESULTS.get("V_P")
+    if ex is not None:
+        ck("%.15f" % float(ex["P"]) == "0.214198433334861",
+           "[G] V_P P reproduces the res4 value")
+        ck("%.15f" % float(ex["P0"]) == "0.141374975047731",
+           "[G] V_P P_0 reproduces the res4 value")
+        ck("%.6f" % float(ex["psi"]) == "0.028284" and ex["argmin"] == 305,
+           "[G] V_P Psi = 0.028284 at r = 305 reproduces the res4 value")
+        ck("%.9f" % float(ex["Phi"]) == "-0.876205849",
+           "[G] V_P Phi reproduces the res4 value")
+
 # ============================================================ main
 def main():
     t0 = time.time()
@@ -1065,6 +1137,7 @@ def main():
             print("OK")
             return
         blockD()
+        blockG()
         blockE()
     print("   %.1fs" % (time.time() - t0))
     print()

@@ -4437,6 +4437,22 @@ above-gate true margin is `+0.046290` (`1.57` times `sqrt(ln2/800)`), and
 `P <= 0.2635`. `RES''' = empty` stays neither proved nor refuted; O5 stays
 **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R7-1-R-O5R7-2 (applied on this audit branch); every packet item passes after the repairs, the twelve-word search and the covering are independently reproduced with a disjoint prime set, and the universal O5 statement stays OPEN**>> Independent audit
+[x10-o5-res7-506-review.md](x10-o5-res7-506-review.md), verifier
+`verify_506_x10_o5_res7_audit.py` (my own AC construction, step application,
+prefix/suffix factorisation, CRT, 31-window DP and `F_J` DP, 108 primes in
+`[7098293, 7099991]` disjoint from the packet's `[6798413, 6799999]`): all
+twelve table rows reproduce to every printed digit, the ceiling tuple is
+checked against every located bound (including the repaired
+`Q = P - P_0 <= 1 - p_loc`), the covering constant `0.5891` is re-certified
+exactly, and the packet verifier's default rerun reports 6032 checks,
+0 failed, `OK` (six mutations, five caught; the gap-map single-word pin is
+noted as a substring test). Repairs: R-O5R7-1 (the dropped-word threshold is
+per word: `6.780 x 10^6` for `n = 196`, `6.581 x 10^6` for `n = 208`) and
+R-O5R7-2 (the merged res6 Corollary 2.2 display: the needed step is
+`Q <= 1 - p_loc`, not `S1 <= 1 - p_loc`; conclusion unchanged). No leaf is
+upgraded: O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
