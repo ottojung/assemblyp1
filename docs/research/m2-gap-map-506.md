@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q27-review-506.md](lean-506-guard-q27-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and verifier; no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q27-506.md](lean-506-guard-q27-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet closes the per-start loop of the (S) linear test - supLoop_runs carries SupInv from a start i to i = L, multiplying the accumulator by each smallOK bit, in at most (L - i)(974 n + 7222) + 1 steps, and supLinOK_runs (entry test included) leaves the accumulator bit equal to smallLinOK in at most L(974 n + 7222) + 5 steps, so O(nL) at L <= 17 - but the (S) short-circuit assembly of gateSmall, UMsmall and smallLinOK, and the whole-guard assembly, are not refined, so the whole-guard O(nL) runtime is not proved. The loop takes the flat read and genome regions, the scratch cells 0..5 (n, u, B2, rb, gb, and the accumulator bit), the read length in sL, the window start and the accumulator 1 as prepared inputs; it computes none of them.>>
+AUDIT: [lean-506-guard-q30-review-506.md](lean-506-guard-q30-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only; no Lean statement changes); all ten packet items pass after the repairs; the count table, letter accumulators, (Q) table and derived scratch constants are prepared inputs that the E43 input model does not allow and remain unbuilt; GuardIn20's layout satisfiability is not proved; E43 stays OPEN.>>
+NOTE: [lean-506-guard-q30-506.md](lean-506-guard-q30-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet adds (BND) to the whole-guard assembly - drvLoop_frame proves the (BND) driver writes only its table region, bndStage_runs_frame gives the framed (BND) stage, GuardIn.of_frame transfers the q29 input bundle across it, and bndGuard_runs chains the table build, a reload, the (BND) bit test and guardMid_runs into one Runs of cost at most 7000 (nL + 1) with output bit gate && qConjOK && vConjOK && umConjOK && primOK && bndConjOK - but the (S) chain, the L-conditional structure of psiOK and (U') are not assembled, and the derived tables and scratch constants are still prepared inputs; it builds none of them.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
