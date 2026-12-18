@@ -4289,6 +4289,29 @@ are caught). Repair: R-O5R6-1 (Section 7's exactness bullet: the AC state
 count is 178 or 152, not 208, and `6.9 x 10^6` does not fail
 `n p^2 < 2^53` on any family word). No leaf is upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-18, O5 res7 packet; unaudited).**
+[x10-o5-res7-506.md](x10-o5-res7-506.md) (exact verifier
+`verify_506_x10_o5_res7.py`) takes up `RES'''` on the `P_0`-poor part after
+the res6 audit repair R-O5R6-1. Goal 1 is **not** decided (neither branch).
+Proved: a joint-law ceiling - the exact tuple
+`(P, P_0, S_sum, Sigma0) = (2/5, 1/4, 7/10, 11/20)` satisfies every located
+bound, the joint-law inequality with `Phi < 0`, `S_sum = Sigma0 + S1` and
+`S1 <= 1 - p_loc`, with `P > 1/3` and `Psi_0 = 0` - so no chain of them
+proves `Psi_0 > 0` on `{P > 1/3}`; the repair of a res6 display
+(`Q = P - P_0 <= 1 - p_loc` follows from the disjointness of the `N = 1`
+origin events, whereas the displayed `S1 <= 1 - p_loc` is not justified as
+written); and the sharpened covering `RES''' subseteq {1/3 < P <= c} u
+{1/3 < P, 0 < Psi <= sqrt(ln2/(2L))} subseteq {P <= 0.5891}` at `L >= 400`
+(against the res6 `{P < 61/100}`). The exact search over twelve four-run
+words at `L = 400` (105-prime CRT in `[6798413, 6799999]`, disjoint from
+every earlier O5 prime set, exactness bound `n p^2 < 2^53` checked per word)
+finds no `RES'''` member and no `P_0`-poor word with `P > 1/3`: five words
+are in `RES'' cap RED_exact` and seven are below the gate. The smallest
+above-gate true margin is `+0.046290` (`1.57` times `sqrt(ln2/800)`), and
+`Psi_0` stays `>= +0.0460` on the above-gate words, crossing `0` only at
+`P <= 0.2635`. `RES''' = empty` stays neither proved nor refuted; O5 stays
+**OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
