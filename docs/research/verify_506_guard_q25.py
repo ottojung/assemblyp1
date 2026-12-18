@@ -9,9 +9,12 @@ The script does not restate the Lean programs by substring search.  It
 
   * the register aliases of ``Noisy5BLGuardRAM15`` against the tables of
     ``Noisy5BLGuardRAM4``, ``Noisy5BLGuardRAM7``, ``Noisy5BLGuardRAM12``,
-    ``Noisy5BLGuardRAM13`` and ``Noisy5BLGuardRAM14`` (each name resolves to
-    an index below 32, and the registers used together in ``supReload`` are
-    pairwise distinct);
+    ``Noisy5BLGuardRAM13`` and ``Noisy5BLGuardRAM14``, each resolved to its
+    exact expected index (below 32), and that the registers used together in
+    ``supReload`` are pairwise distinct;
+  * the exact declarations of ``memVal``, ``SupIn`` and ``SupInv`` (the
+    scratch-memory accessor, the static input facts and the loop
+    invariant);
   * the exact instruction sequence of ``supReload`` as parsed
     opcode/operand tuples and the exact code tree of ``supReloadCode``;
   * the full declarations (binders and type) of the nine registered
@@ -236,6 +239,17 @@ def resolve_reg(tables, module: int, name: str, depth: int = 0) -> int:
     return resolve_reg(tables, int(m.group(1)), m.group(2), depth + 1)
 
 
+def parse_structure(src: str, name: str) -> str:
+    m = re.search(r"^structure\s+" + re.escape(name) + r"\b", src, re.M)
+    if not m:
+        raise Fail(f"structure {name} not found")
+    rest = src[m.start():]
+    end = re.search(r"\n\s*\n", rest)
+    if end:
+        rest = rest[:end.start()]
+    return norm(rest)
+
+
 def theorem_signature(src: str, name: str) -> str:
     m = re.search(r"^theorem\s+" + re.escape(name) + r"\b", src, re.M)
     if not m:
@@ -276,6 +290,35 @@ EXPECTED = {
         '{L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ) (hB2def : B2 = 2 * 56 ^ (L - 1)) (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L) {i ok : ℕ} (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok) (hi : i < L) : ∃ t, Runs (supReloadCode.seq (AssemblyP1.Noisy5BLGuardRAM14.cntCode.seq (AssemblyP1.Noisy5BLGuardRAM13.fhatCode.seq (block AssemblyP1.Noisy5BLGuardRAM14.dCode)))) st t (24 * L * L + 4 * L + n * (56 * L + 22) + 63) ∧ regVal t sC = countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩) ∧ regVal t sD = linD hn hL0 hL g (nodeWindow hL0 g ⟨i, hi⟩) rr ∧ regVal t sP = i ∧ regVal t sL = L ∧ regVal t sN = n ∧ regVal t sRb = rb ∧ regVal t sGb = gb ∧ regVal t sOne = 1 ∧ regVal t sTwo = 2 ∧ regVal t sB2 = B2 ∧ memVal t 5 = ok ∧ ReadsFlat t rb rr ∧ GenomeFlat t gb g ∧ t.mem = st.mem',
 }
 
+# Exact resolved indices of every register alias of Noisy5BLGuardRAM15.
+EXPECTED_REGS = {
+    "sL": 1, "sOne": 2, "sTwo": 31, "sN": 0, "sP": 19, "sGb": 25,
+    "sRb": 24, "sC58": 26, "sAccP": 6, "sAccN": 7, "sC": 29, "sD": 30,
+    "sB2": 23, "sBCnt": 23, "sClog": 14, "sT": 5, "sDen": 6, "sU": 2,
+    "sCmpD": 4, "sBit": 3, "rA18": 18, "rA8": 8, "rCond": 17,
+}
+
+EXPECTED_MEMVAL = ("def memVal {w : ℕ} (st : State w) (a : ℕ) : ℕ := "
+                   "(st.mem (encode w a)).val")
+
+EXPECTED_STRUCTURES = {
+    "SupIn":
+        'structure SupIn {w : ℕ} (st : State w) (L n u B2 rb gb : ℕ) '
+        '(g : DNARead L) (rr : Fin n → DNARead L) : Prop where '
+        'hL : regVal st sL = L h8r : 8 ≤ rb h8g : 8 ≤ gb '
+        'hReads : ReadsFlat st rb rr hGenome : GenomeFlat st gb g '
+        'hN : memVal st 0 = n hU : memVal st 1 = u hB2 : memVal st 2 = B2 '
+        'hRb : memVal st 3 = rb hGb : memVal st 4 = gb',
+    "SupInv":
+        'structure SupInv {L n : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) '
+        '{w : ℕ} (st : State w) (u B2 rb gb : ℕ) (g : DNARead L) '
+        '(rr : Fin n → DNARead L) (i ok : ℕ) : Prop where '
+        'hin : SupIn st L n u B2 rb gb g rr hi : i ≤ L hP : regVal st sP = i '
+        'hOK : memVal st 5 = ok hokle : ok ≤ 1 '
+        'hOKsem : ok = 1 ↔ ∀ j : Fin L, j.val < i → '
+        'smallOK hn hL0 hL2 u g (nodeWindow hL0 g j) rr = true',
+}
+
 REGISTERED = [
     "smallLinOK_iff_all_starts",
     "load_memVal",
@@ -302,7 +345,18 @@ def verify_text(src15: str, src_main: str) -> None:
               f"forbidden token {token!r} in the module")
 
     tables = {m: parse_registers(read(p)) for m, p in MODULES.items()}
+    tables[15] = parse_registers(src15)
     regs = {name: resolve_reg(tables, 15, name) for name in tables[15]}
+    check(set(regs) == set(EXPECTED_REGS),
+          f"register alias set changed: {sorted(set(regs) ^ set(EXPECTED_REGS))}")
+    for name, val in EXPECTED_REGS.items():
+        check(regs[name] == val, f"register alias {name} = {regs[name]}, expected {val}")
+
+    mv = re.search(r"^def\s+memVal\b[^\n]*$", src15, re.M)
+    check(mv is not None and norm(mv.group(0)) == EXPECTED_MEMVAL, "memVal changed")
+
+    for name, sig in EXPECTED_STRUCTURES.items():
+        check(parse_structure(src15, name) == sig, f"structure {name} changed")
 
     prog = parse_instr_list(src15, "supReload")
     expected_prog = [
@@ -347,10 +401,6 @@ def verify_text(src15: str, src_main: str) -> None:
             check(total == 24 * L * L + 4 * L + n * (56 * L + 22) + 63,
                   f"cost identity fails at L={L}, n={n}")
 
-    # the support equivalence is a statement about all L starts
-    check("∀ i : Fin L" in EXPECTED["smallLinOK_iff_all_starts"],
-          "support equivalence lost its universal quantifier")
-
     # exact ordered registration list
     found = re.findall(
         r"^#print axioms AssemblyP1\.Noisy5BLGuardRAM15\.(\w+)$", src_main, re.M)
@@ -384,6 +434,16 @@ def mutations() -> int:
                          "#print axioms AssemblyP1.Noisy5BLGuardRAM15.supQ24_runs",
          "#print axioms AssemblyP1.Noisy5BLGuardRAM15.supQ24_runs\n"
          "#print axioms AssemblyP1.Noisy5BLGuardRAM15.supReload_spec", src_main)
+    case("SupInv window bound", "j.val < i", "j.val ≤ i")
+    case("SupInv ok bound", "hokle : ok ≤ 1", "hokle : ok ≤ 2")
+    case("SupIn read base", "h8r : 8 ≤ rb", "h8r : 7 ≤ rb")
+    case("SupIn u cell", "hU : memVal st 1 = u", "hU : memVal st 0 = u")
+    case("memVal address",
+         "def memVal {w : ℕ} (st : State w) (a : ℕ) : ℕ := (st.mem (encode w a)).val",
+         "def memVal {w : ℕ} (st : State w) (a : ℕ) : ℕ := (st.mem (encode w (a + 1))).val")
+    case("register rA18", "abbrev rA18 : Reg := 18", "abbrev rA18 : Reg := 19")
+    case("register sP", "abbrev sP : Reg := AssemblyP1.Noisy5BLGuardRAM13.rP",
+         "abbrev sP : Reg := AssemblyP1.Noisy5BLGuardRAM13.rN")
     rejected = 0
     for name, old, new, src in cases:
         base = src15 if src is None else src

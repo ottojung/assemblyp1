@@ -4,7 +4,10 @@ Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM15.lean`; the support-as-starts equivalence,
 the scratch-memory value lemmas, the width bounds, the reload block and
 its composition with the q24 counting/`fhatInt`/numerator stage**.
-No independent review of this packet exists yet.
+Independently reviewed in
+[lean-506-guard-q25-review-506.md](lean-506-guard-q25-review-506.md)
+(PASS with repairs R1-R2: documentation and verifier; no Lean statement
+changes).
 Session 50, 2026-12-18, branch `research/506-s50-leanq25-20261218`,
 based on `origin/research/506-s50-leanq24-20261217` (tip `453a54ba`).
 Exactly `epsilon = 1/20`; no other noise rate is considered.  No milestone
@@ -150,7 +153,7 @@ the window start (the loop counter `sP`) and the accumulator bit `ok` (the
 scratch cell `5`).  The multiplicity and the numerator are computed from
 these by the q24 stage.
 
-STATUS: <<E43 stays OPEN: this packet proves the support-as-starts equivalence smallLinOK = ∀ i : Fin L, smallOK (nodeWindow g i) and composes the reload block with the q24 counting, fhatInt and numerator stages into one Runs of cost 24 L^2 + 4 L + n (56 L + 22) + 63; but the per-word loop, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+STATUS: <<E43 stays OPEN: this packet proves the support-as-starts equivalence smallLinOK = ∀ i : Fin L, smallOK (nodeWindow g i) and composes the reload block with the q24 counting, fhatInt and numerator stages into one Runs of cost 24 L^2 + 4 L + n (56 L + 22) + 63; but the per-word loop, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved. The reload block takes B2, the scratch cells 0..5, the flat read and genome regions, the window start and the accumulator bit as prepared inputs and computes none of them.>>
 
 ## 3. What the verifier checks
 
@@ -158,9 +161,10 @@ STATUS: <<E43 stays OPEN: this packet proves the support-as-starts equivalence s
 checks with exact integer arithmetic:
 
 * the register aliases of `Noisy5BLGuardRAM15`, resolved through the tables
-  of `Noisy5BLGuardRAM4`, `7`, `12`, `13` and `14` (each resolves to an
-  index below `32`, and the registers used together in `supReload` are
-  pairwise distinct);
+  of `Noisy5BLGuardRAM4`, `7`, `12`, `13` and `14`, each to its exact
+  expected index (below `32`), and that the registers used together in
+  `supReload` are pairwise distinct;
+* the exact declarations of `memVal`, `SupIn` and `SupInv`;
 * the exact opcode and operand sequence of `supReload` and the exact code
   tree `supReloadCode = block supReload`, the declared length `11`;
 * the full declarations (binders and type) of the nine registered
@@ -175,8 +179,8 @@ checks with exact integer arithmetic:
 * the exact ordered list of `#print axioms
   AssemblyP1.Noisy5BLGuardRAM15.*` registrations in `AssemblyP1.lean`;
 * a mutation suite (immediate, opcode, operand, dropped instruction, code
-  tree, cost, length, statement-level and registration mutations) is
-  rejected.
+  tree, cost, length, statement-level, registration, register-table,
+  `memVal`, `SupIn` and `SupInv` mutations) is rejected.
 
 It checks no proof term; those are checked by `lake build`.
 
@@ -198,7 +202,8 @@ It checks no proof term; those are checked by `lake build`.
   the module and for `AssemblyP1`; the nine registered endpoints report
   only `[propext, Classical.choice, Quot.sound]`), plus a structural,
   statement-level and arithmetic check of the parsed programs and
-  declarations in the verifier.  Not yet independently reviewed.
+  declarations in the verifier.  Reviewed independently in
+  [lean-506-guard-q25-review-506.md](lean-506-guard-q25-review-506.md).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stages are combinatorial
   and do not use the noise rate); `n >= 1`, `2 <= L <= 17` where the `(S)`
   branch applies; word width `width n L`; `gate L u n = true` where the
@@ -208,8 +213,8 @@ It checks no proof term; those are checked by `lake build`.
   cells `0..5` hold `n`, `u`, `B2`, `rb`, `gb` and the accumulator bit.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM15.lean`; the nine
   `#print axioms` registrations in `AssemblyP1.lean`;
-  [verify_506_guard_q25.py](verify_506_guard_q25.py) (OK, 2237 checks,
-  10 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
+  [verify_506_guard_q25.py](verify_506_guard_q25.py) (OK, 2761 checks,
+  17 mutations rejected); [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
 - **Failed approaches.** (1) Stating the whole per-word prefix theorem at
