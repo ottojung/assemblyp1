@@ -2205,6 +2205,54 @@ COMPUTED, not proved; `ROT-CLS-(1)` for `q ∤ m` and O3 stay **OPEN**.
 
 AUDIT-STATUS: <<item 1 **PASS with repair** R-O3B9-1 (WIN-AFF, TRIG, X-NSD, D0-MONO, WIN-RED, WIN-KERN and Lemma AP re-derived line by line at their exact scope and imports; the rho = 0 line of WIN-AFF is SLIP-ZERO's, since G0 = 5d has m = 6d, the boundary outside the zone identity; reproduced with a from-scratch definitional n_11 verifier on every mask: WIN-AFF/D0-MONO 609 forms, X-NSD cube and kernel 384, closed forms 189, Lemma AP with both imports 975, window D(1) <= 0 at q <= 14 (1014 forms, 35950 zeros, 2174 non-orbit zeros all at minperiod < q), window kernel 609 forms with 978 non-orbit zeros, WIN-RED 695); item 2 **PASS with repair** R-O3B9-3 (both directions of the equivalence: value is WIN-RED from the proved X-NSD, kernel for D0 >= 2 is WIN-KERN from the computed D(1) <= 0; the computed statement is exactly BASE-1 at the window, D(1)(p) <= 0 for every binary q-periodic p at q <= 14; WIN-RED's quantifier is the family one, D(D0) <= 0 for every D0, the per-D0 reverse direction not being proved; the WIN-KERN sentence minperiod | gcd(q,rho,j) < q is narrowed, the case rho = j = 0 being the excluded orbit point k = 2d); item 3 **PASS** (j = 0 gives -D0 Q(rho), j = rho gives -2 D0 Q(rho), rho = 0 is SLIP-ZERO's -4D0 Q(j), all reproduced exactly with their kernels); item 4 **PASS with repair** R-O3B9-4 (Lemma AP re-derived from FIX-K-GEN at (G,k) and G-DIFF-POS at (G,k+q), the m = 6d boundary by SLIP-ZERO, both import steps checked separately; the statement needs rho in [0,q)); item 5 **PASS** (BASE-1 at the window reproduced independently at the full q <= 14 by a different method, polarization plus Gray-code cube enumeration of the definitional defect; labelled COMPUTED, not proved); item 6 **PASS with repair** R-O3B9-2 (the q = 2, rho = 1, j = 1, p = 10 witness -4 > -8 reproduces exactly; the off-window non-affinity is pinned at q = 3, rho = 1, k = 5, p = 100 with D = -9,-16,-24, and q = 2, rho = 1, k = 1, p = 10 has slope -8 where X = -4); item 7 **PASS** (ROT-CLS-(1) for q not dividing m and O3 stay OPEN, no leaf upgraded, no earlier-audited claim reintroduced, no merged theorem contradicted); item 8 **PASS with repair** R-O3B9-5 (packet verifier rerun 555947 checks, OK, 131 s, 13 MB, 8/8 built-in mutations; ranges match the note; extra mutations: the step sign flip and the defect/Q/X mutations are caught, while dropping the affine, X-kernel, closed-form mask-level or E-bound assertions survives, a reduced mask loop in A/C/D survives, and the F kernel assertion becomes a tautology under minperiod <= q; kernel branches exercised with 2174/978 non-orbit zeros)>>
 
+**Progress, the window base PROVED (2026-12-18, O3-base10 packet).** The
+note [x10-o3-base10-506.md](x10-o3-base10-506.md) (branch
+`research/506-s50-o3base10-20261218`, based on the audited base9 tip; exact
+verifier [verify_506_x10_o3_base10.py](verify_506_x10_o3_base10.py),
+`756540` checks, `OK`, about `68` s, `9/9` mutations caught) proves
+**BASE-1 at the window**, hence the window base for every `D0`, by a new
+cut count. **Theorem WIN-BASE (PROVED):** for every `q >= 2`, `D0 >= 1`,
+`rho`, `j` and every binary `q`-periodic `p`, at the window `k = 2d+j`,
+`d = q D0`, `G = 5d+rho`,
+`D = n_11(S,s) - n_11(T,s) <= -D0 Q(rho) <= 0`, with
+`D = 0` iff `minperiod(p) | gcd(q,rho,j)`. The proof: `2D = cut_T - cut_S`
+(`S` and `T` are anagrams), `cut_T = 4D0 Q(rho)`, and the four-block
+decomposition `cut_S = 3D0 Q(rho) + R2 + R3 + R4` has `R3 = 0` at the
+window and `R2 + R4 >= 3D0 (E_F + E_H) >= 3D0 Q(rho)` (weight bounds on the
+arc multiplicities; `B_rho = A_{rho-j}(B_j - B_{j-rho})` for the last step).
+The same argument gives the base at `T = 5D0` on `k in [2d, 3d+rho]`
+(Theorem WIN-BASE-EXT). Consequences: the endpoint window at every `T*` is
+now **proved** (Corollary END-WINDOW, from the audited WINDOW-BASE), and
+the middle range is closed except when the descent lands at the base with
+`k0 in (3d+rho, G0)` (Corollary MID-WINDOW). The base on `[1,2d)` and
+`(3d+rho, G0)` at `T = 5D0` stays **OPEN** (no counterexample; the strong
+bound is window-specific, pinned witness `q = 8`, `rho = 1`, `k = 2`,
+alternating `p`: `D = 0`, `Q = 8`). `E-ID` and the E-system forcing stay
+**OPEN**. For `ROT-CLS-(1)` with `q ∤ m`: at the lag `s = G-d`, `D_s != 0`
+at non-orbit window `k` for primitive `p` at every `T* >= 5D0`; the rest is
+**OPEN**. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-18, O3-base10 packet).** The note above is independently
+audited in [x10-o3-base10-506-review.md](x10-o3-base10-506-review.md) with
+[verify_506_x10_o3_base10_audit.py](verify_506_x10_o3_base10_audit.py)
+(written from scratch, no code shared with the packet verifier; bitset
+words and popcount cuts, the definitional `n_11` defect; `6,922,046` exact
+checks default, `21,087,729` with `--wide`, `OK`, `14` MB). All six packet
+items pass with three repairs R-O3B10-1..3, applied to the note and the
+verifier: in Sec. 4.2 the intermediate bounds `w_a <= 3D0+2` and
+`w'_a >= 5D0-2` are false (pinned: `q = 2`, `D0 = 1`, `rho = 1`, `K = 7`,
+`w_0 = 7`; `q = 2`, `D0 = 2`, `rho = 0`, `K = 11`, `w'_0 = 6`), the
+repaired bounds still give `w'_a >= 3D0`; in Sec. 5.2 the descent lands in
+the window `[2d,2d+q)` only for `T* > 5D0` (at `T* = 5D0`, `k0` lies in
+`[2d,4d+rho]`); and the verifier's docstring omitted Block F. WIN-BASE,
+WIN-BASE-EXT, END-WINDOW and MID-WINDOW are re-derived line by line and
+reproduced on every mask; an independent Gray-code hunt on the whole base
+range `[1,G0)` (`q <= 10`, `D0 <= 4` and `q <= 12`, `D0 <= 2`) found no
+counterexample. The base at `T = 5D0` on `[1,2d)` and `(3d+rho,G0)` stays
+**OPEN**; `ROT-CLS-(1)` for `q ∤ m` and O3 stay **OPEN**.
+
+AUDIT-STATUS: <<item 1 **PASS with repair** R-O3B10-1 (WIN-BASE re-derived line by line: 2D = cut_T - cut_S from the anagram, cut_T = 4 D0 Q(rho), the four-block identity with R3 = 0 at the window and on [2d,3d+rho], the weight rearrangement, E_F + E_H >= Q(rho) from B_rho = A_{rho-j}(B_j - B_{j-rho}), and the kernel both ways; the one wrong step is Sec. 4.2's upper bound, w_a <= 3D0+2 and w'_a >= 5D0-2 being false (pinned: q = 2, D0 = 1, rho = 1, K = 7, w_0 = 7; q = 2, D0 = 2, rho = 0, K = 11, w'_0 = 6), while the repaired w_a <= 5D0+2 (a < rho), w_a <= 5D0 (a >= rho) with the totals still gives w'_a >= 3D0; reproduced on every mask by a from-scratch bitset verifier: the full window battery q <= 10, D0 <= 2 (339952 forms), the bound at q <= 11, D0 <= 2 (835568) and ad hoc q <= 14, D0 <= 2 (11206640), the definitional kernel q <= 12, D0 <= 2 (2015216), the weights with both bounds q <= 12, D0 <= 3; no counterexample in any scanned range, equality cases exercised); item 2 **PASS** (WIN-BASE-EXT: R3 = 0, the weight bounds at K in [2d,3d+rho], cut_T k-independent and the kernel reproduced for q <= 9, D0 <= 2, every k (278496 forms); the sharpness witness q = 8, rho = 1, k = 2, alternating p has D = 0, Q = 8, and at the same point w'_0 = 1 < 3D0, so the bound is provably false below 2d); item 3 **PASS with repair** R-O3B10-2 (END-WINDOW re-derived from the audited WINDOW-BASE (i)-(iv) and WIN-BASE, kernel by equality propagation; reproduced definitionally for q <= 6, D0 <= 2, T <= 5D0+2; MID-WINDOW re-derived with the descent bookkeeping, reproduced on the middle range; but the descent lands in the window [2d,2d+q) only for T* > 5D0, at T* = 5D0 it lands at k0 in [2d,4d+rho]; the ROT-CLS-(1) instance at the lag s = G-d follows for h < 2d, rho != 0, primitive p; still OPEN: the base at T = 5D0 on [1,2d) and (3d+rho,G0), the E-system forcing); item 4 **PASS with narrowing** (the NSD observation is reproduced exactly for q <= 8 (203 form matrices, all NSD) but is a finite observation, not a proof; Y is not NSD on the cube and M + L_rho is not NSD as a form (17 of 203 cases); D is not rotation invariant (q = 3, D0 = 1, rho = 1, j = 2, p = 001: -9 against -7 for 010); the weight argument fails outside [2d,3d+rho] as pinned; the b-form route is not completed; the "not diagonal in the interval basis" sub-claim was not reproduced); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, milestone 2 not claimed complete, no earlier-audited claim reintroduced, no merged theorem contradicted); item 6 **PASS with repair** R-O3B10-3 (packet verifier rerun 756540 checks, OK, 90 s, 9/9 built-in mutations; ranges match the note; 10 of 12 statement-level mutations caught, the removed kernel-converse check and a weakened Block D pin survive; the docstring does not list Block F); O3 stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
