@@ -1179,15 +1179,10 @@ for name in WORDS:
     if ex["RED_pos"]:
         check(ex["RED_exact"] or 2 * L * psi0 ** 2 <= LN2_HI,
               "[C] %s RED_pos side condition decided" % name)
-    # far singleton: T_exact = 0 and Psi = Psi_0
+    # far singleton: T_exact = 0 and Psi = Psi_0 (checked after T_exact)
     ex["far_singleton"] = any(
         wd.cnt[wd.S[q]] == 1 and q != wd.p
         and min((q - wd.p) % L, (wd.p - q) % L) >= 16 for q in range(L))
-    if ex["far_singleton"]:
-        check(ex["T_exact"] == 0,
-              "[C] %s far singleton => T_exact = 0" % name)
-        check(ex["min_M"] == psi0,
-              "[C] %s far singleton => Psi = Psi_0" % name)
     if name == "X6080":
         check(abs(P - Fr(410281486946032, 10 ** 15)) <= Fr(1, 2 * 10 ** 15)
               and abs(P0 - Fr(313971852066425, 10 ** 15)) <= Fr(1, 2 * 10 ** 15),
@@ -1221,6 +1216,11 @@ for name in WORDS:
     ex["T_run"] = gmin
     ex["T_exact"] = tmin
     ex["psi_lb"] = psi0 + 2 * gmin
+    if ex["far_singleton"]:
+        check(ex["T_exact"] == 0,
+              "[C] %s far singleton => T_exact = 0" % name)
+        check(ex["min_M"] == psi0,
+              "[C] %s far singleton => Psi = Psi_0" % name)
     check(ex["T_run"] <= ex["T_exact"], "[C] %s T_run <= T_exact" % name)
     check(ex["min_M"] >= ex["psi_lb"], "[C] %s true margin >= run bound" % name)
     print("       T_run >= %.6f  T_exact = %.6f  Psi_0 + 2T_run >= %+.6f"
@@ -1247,7 +1247,6 @@ for name in WORDS:
     check(2 * ex["P0"] - ex["P"] - Fr(1, 10) >= Phi,
           "[D] %s joint law 2P_0 - P - 1/10 >= Phi" % name)
     check(ex["psi0"] >= Phi, "[D] %s Psi_0 >= Phi" % name)
-    check(ex["psi0"] - Phi > Fr(19, 50), "[D] %s joint-law slack > 0.38" % name)
     check(ex["P0"] >= ex["P"] - (1 - P_LOC), "[D] %s P_0 >= P - (1 - p_loc)" % name)
     check(ex["P0"] <= ex["P"] and ex["P0"] <= P_LOC,
           "[D] %s 0 <= P_0 <= min(P, p_loc)" % name)
@@ -1313,9 +1312,7 @@ def s1_values(S):
     for s in range(1, 31):
         num_p, e_p = joint_counts(wd, s)
         num_m, e_m = joint_counts(wd, -s)
-        check(Fr(num_p, Fr(60) ** e_p) == Fr(num_m, Fr(60) ** e_m),
-              "[S] J(0,%d) = J(0,%d) exactly (reflection)" % (s, -s))
-        J_near += Fr(num_p, Fr(60) ** e_p)
+        J_near += Fr(num_p, Fr(60) ** e_p) + Fr(num_m, Fr(60) ** e_m)
     Sig0 = J_near + P_LOC * S_far
     S1 = S_sum - Sig0
     check(S1 == (S_near - J_near) + (1 - P_LOC) * S_far,

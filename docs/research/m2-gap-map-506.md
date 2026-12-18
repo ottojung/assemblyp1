@@ -4464,9 +4464,10 @@ reduction (a singleton letter at distance `>= 16` from `p` gives
 `T_exact = 0`, `Psi = Psi_0`, so `RES'''` there is exactly
 `{P > 1/3, Psi_0 <= sqrt(ln 2/(2L))}`). Computed exact: `S1 <= 1 - p_loc` is
 **refuted** on `X6080`, `XGEN` and `V_02_151` (with `X8050` a control below
-it), so the res6 display cannot be restored and R-O5R7-2 is necessary; and a
-fourteen-word exact search finds no `RES'''` member and no `P_0`-poor word
-with `P > 1/3`. O5 stays **OPEN**.
+it), so the res6 display cannot be restored and R-O5R7-2 is necessary; and
+the exact CRT run on the two default words of a fourteen-word search family
+(`ACA_b60` in `RED cap RED_exact`, `X6080` in `RES'' cap RED_exact`) finds
+no `RES'''` member and no `P_0`-poor word with `P > 1/3`. O5 stays **OPEN**.
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
