@@ -348,14 +348,14 @@ PINS = {
     "A_default": 91608,
     "B_default": (39791, 53123, 28160, (3, 3, 20, 1, 2, 20)),
     "C_default": (1831, 2622, 625, (2, 2, 14, 1, 0, 13)),
-    "D_default": (934, 1972, 104, 0, 836, 1136, 4, 0,
+    "D_default": (934, 1972, 104, 0, 836, 1136, 4, (),
                   (((2, 1), 208), ((3, 1), 630), ((4, 1), 1030), ((4, 2), 104))),
     "E_default": (2362, 2362, 28534),
     "F_default": (6132, (2, 2, 14, 1, 1)),
     "A_deep": 1824832,
     "B_deep": (23048, 32424, 13228, (3, 3, 20, 1, 2, 20)),
     "C_deep": (11527, 16932, 5259, (2, 2, 14, 1, 0, 13)),
-    "D_deep": (905, 2090, 280, 0, 662, 1428, 8, 6,
+    "D_deep": (905, 2090, 280, 0, 662, 1428, 8, ((6, 6),),
                (((2, 1), 66), ((3, 1), 198), ((4, 1), 346), ((4, 2), 40),
                 ((5, 1), 524), ((6, 1), 676), ((6, 2), 120), ((6, 3), 120))),
     "E_deep": (806, 806, 8691),
@@ -487,7 +487,8 @@ def block_D(cfg, mut=None, tag="default"):
 
     Also counts instances where Z is not a union of full minperiod strata."""
     qmax, D0max, Gspan = cfg["qD"], cfg["D0D"], cfg["GD"]
-    inst = zeros = nonconst = prim = zrho0 = zrho1 = maxz = union_viol = 0
+    inst = zeros = nonconst = prim = zrho0 = zrho1 = maxz = 0
+    union_viol = {}
     strata = {}
     for q in range(2, qmax + 1):
         pts = points(q)
@@ -531,9 +532,9 @@ def block_D(cfg, mut=None, tag="default"):
                         if prim != 0:
                             return False, ("primitive common zero", q, d, G, k, L)
                         if any(not STR[t] <= Zs for t in {minperiod(p) for p in Z}):
-                            union_viol += 1
-    data = (inst, zeros, nonconst, prim, zrho0, zrho1, maxz, union_viol,
-            tuple(sorted(strata.items())))
+                            union_viol[q] = union_viol.get(q, 0) + 1
+    data = (inst, zeros, nonconst, prim, zrho0, zrho1, maxz,
+            tuple(sorted(union_viol.items())), tuple(sorted(strata.items())))
     return pin(f"D_{tag}", data), data
 
 
