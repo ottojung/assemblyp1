@@ -165,4 +165,723 @@ theorem countStarts_eq_countSmall {L : ℕ} (hL : 0 < L) (g : DNARead L) (p : �
           show (⟨p % L, Nat.mod_lt _ hL⟩ : Fin L) = ⟨p, hp⟩ from Fin.ext (Nat.mod_eq_of_lt hp)]]
   rw [Fin.sum_univ_eq_sum_range (fun i => startInd hL g p i) L]
 
-end AssemblyP1.Noisy5BLGuardRAM14
+/-! ## 2. Registers and the counting machine -/
+
+open CleanRAMMachine CleanRAMArithmetic
+open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regVal)
+open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_sub_val
+  bin_eq_val AgreeExcept)
+open AssemblyP1.Noisy5BLGuardRAM3 (bin_mod_val)
+open AssemblyP1.Noisy5BLGuardRAM4 (mov_val)
+open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
+open AssemblyP1.Noisy5BLGuardRAM13 (FhFits)
+
+/-- Read length. -/
+abbrev rL : Reg := 1
+/-- Constant one. -/
+abbrev rOne : Reg := 2
+/-- Constant two. -/
+abbrev rTwo : Reg := 31
+/-- Genome region base. -/
+abbrev rGb : Reg := 25
+/-- The window start `p`. -/
+abbrev rP : Reg := 19
+/-- The start being compared. -/
+abbrev rS : Reg := 27
+/-- Starts remaining. -/
+abbrev rI : Reg := 5
+/-- First cyclic index. -/
+abbrev rQ1 : Reg := 20
+/-- Second cyclic index. -/
+abbrev rQ2 : Reg := 28
+/-- Comparisons remaining. -/
+abbrev rJ : Reg := 21
+/-- Match count of the inner loop. -/
+abbrev rM : Reg := 14
+/-- Indicator. -/
+abbrev rT : Reg := 12
+/-- Address scratch. -/
+abbrev rAdr : Reg := 18
+/-- Loaded letter. -/
+abbrev rA : Reg := 10
+/-- Loaded letter. -/
+abbrev rB : Reg := 11
+/-- The count of matching starts. -/
+abbrev rC : Reg := 29
+/-- Scratch for `L-1`. -/
+abbrev rT2 : Reg := 30
+/-- The positive accumulator of the `fhatInt` stage. -/
+abbrev rAccP : Reg := AssemblyP1.Noisy5BLGuardRAM13.rAccP
+/-- The negative accumulator of the `fhatInt` stage. -/
+abbrev rAccN : Reg := AssemblyP1.Noisy5BLGuardRAM13.rAccN
+
+/-- Static input facts of the counting stage. -/
+structure CntIn {w : ℕ} (st : State w) (L : ℕ) (g : DNARead L) (p gb : ℕ) : Prop where
+  hP : regVal st rP = p
+  hLr : regVal st rL = L
+  hOne : regVal st rOne = 1
+  hTwo : regVal st rTwo = 2
+  hGb : regVal st rGb = gb
+  hGenome : GenomeFlat st gb g
+
+/-- Dynamic facts of the inner comparison loop after `k` comparisons. -/
+structure CntJInv {w : ℕ} (st : State w) (L : ℕ) (hL : 2 ≤ L) (g : DNARead L)
+    (s p k gb : ℕ) : Prop where
+  hk : k ≤ L - 1
+  hQ1 : regVal st rQ1 = (s + k) % L
+  hQ2 : regVal st rQ2 = (p + k) % L
+  hJ : regVal st rJ = (L - 1) - k
+  hM : regVal st rM = cmpMatch (by omega : 0 < L) g s p k
+  hLr : regVal st rL = L
+  hOne : regVal st rOne = 1
+  hTwo : regVal st rTwo = 2
+  hGb : regVal st rGb = gb
+  hGenome : GenomeFlat st gb g
+  hP : regVal st rP = p
+
+/-- The value of an untouched register after one instruction. -/
+theorem regVal_exec_of_preserves {w : ℕ} (s : State w) (i : Instr) (r : Reg)
+    (h : AssemblyP1.CleanRAMRegisterFrame.preservesInstr r i) :
+    regVal (i.exec s) r = regVal s r :=
+  congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.instr_frame r i s h)
+
+/-- One inner comparison: load the two cyclic letters, count a match. -/
+def cntBody : List Instr :=
+  [.bin .add rAdr rGb rQ1,
+   .load rA rAdr,
+   .bin .add rAdr rGb rQ2,
+   .load rB rAdr,
+   .bin .eq rT rA rB,
+   .bin .add rM rM rT,
+   .bin .add rQ1 rQ1 rOne,
+   .bin .mod rQ1 rQ1 rL,
+   .bin .add rQ2 rQ2 rOne,
+   .bin .mod rQ2 rQ2 rL,
+   .bin .sub rJ rJ rOne]
+
+theorem cntBody_length : cntBody.length = 11 := rfl
+
+/-- The body writes exactly its eleven work registers. -/
+theorem cntBody_agree {w : ℕ} (st : State w) :
+    AgreeExcept st (execBlock cntBody st)
+      [rAdr, rA, rB, rT, rM, rQ1, rQ2, rJ] :=
+  AssemblyP1.Noisy5BLGuardRAM8.agreeExcept_block (by
+    intro ii hii rr hrr
+    simp only [cntBody, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (intro h; subst h; exact absurd (by decide) hrr))
+
+/-- The body preserves every register it does not write. -/
+theorem cntBody_preserves {r : Reg} (h : r ∉ [rAdr, rA, rB, rT, rM, rQ1, rQ2, rJ]) :
+    AssemblyP1.CleanRAMRegisterFrame.preserves r (block cntBody) := by
+  apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+  rw [List.all_eq_true]
+  intro ii hii
+  simp only [cntBody, List.mem_cons, List.mem_nil_iff, or_false] at hii
+  simp only [List.mem_cons, List.mem_nil_iff, or_false, not_or] at h
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
+  rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    (rw [decide_eq_true_iff]
+     simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+     first | exact h1 | exact h2 | exact h3 | exact h4 | exact h5 | exact h6 | exact h7 | exact h8)
+
+set_option maxHeartbeats 800000 in
+/-- **One inner comparison.**  From the invariant at `k < L-1` the
+eleven-instruction body runs in `23` steps and re-establishes it at `k+1`. -/
+theorem cntBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (s p k gb : ℕ) (hGenW : gb + L ≤ 2 ^ width n L) (fits : FhFits n L)
+    (inv : CntJInv st L hL g s p k gb) (hk : k < L - 1) :
+    Runs (block cntBody) st (execBlock cntBody st) 23 ∧
+      CntJInv (execBlock cntBody st) L hL g s p (k + 1) gb := by
+  have hq1lt : (s + k) % L < L := Nat.mod_lt _ (by omega)
+  have hq2lt : (p + k) % L < L := Nat.mod_lt _ (by omega)
+  have hk1 : k + 1 ≤ L - 1 := by omega
+  have hLw := fits.hLw
+  let b0 := st
+  let b1 := (Instr.bin .add rAdr rGb rQ1).exec b0
+  let b2 := (Instr.load rA rAdr).exec b1
+  let b3 := (Instr.bin .add rAdr rGb rQ2).exec b2
+  let b4 := (Instr.load rB rAdr).exec b3
+  let b5 := (Instr.bin .eq rT rA rB).exec b4
+  let b6 := (Instr.bin .add rM rM rT).exec b5
+  let b7 := (Instr.bin .add rQ1 rQ1 rOne).exec b6
+  let b8 := (Instr.bin .mod rQ1 rQ1 rL).exec b7
+  let b9 := (Instr.bin .add rQ2 rQ2 rOne).exec b8
+  let b10 := (Instr.bin .mod rQ2 rQ2 rL).exec b9
+  let b11 := (Instr.bin .sub rJ rJ rOne).exec b10
+  have hrun : Runs (block cntBody) st b11 23 := by
+    have h := block_runs cntBody st
+    have he : execBlock cntBody st = b11 := rfl
+    rw [he] at h
+    rwa [cntBody_length] at h
+  have hmG1 : b0.mem (encode (width n L) (gb + (s + k) % L)) =
+      encode (width n L) (g ⟨(s + k) % L, hq1lt⟩).val := inv.hGenome ⟨_, hq1lt⟩
+  have hmG2 : b0.mem (encode (width n L) (gb + (p + k) % L)) =
+      encode (width n L) (g ⟨(p + k) % L, hq2lt⟩).val := inv.hGenome ⟨_, hq2lt⟩
+  have p1Adr : regVal b1 rAdr = gb + (s + k) % L :=
+    bin_add_val b0 rAdr rGb rQ1 _ _ inv.hGb inv.hQ1 (by omega)
+  have hletG1 : (g ⟨(s + k) % L, hq1lt⟩).val < 2 ^ width n L :=
+    lt_of_lt_of_le (g _).isLt fits.h4
+  have p2A : regVal b2 rA = (g ⟨(s + k) % L, hq1lt⟩).val :=
+    load_val b1 rA rAdr _ _ p1Adr hmG1 hletG1
+  have p2Gb : regVal b2 rGb = gb := by
+    simp (config := { decide := true }) [b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hGb
+  have p2Q2 : regVal b2 rQ2 = (p + k) % L := by
+    simp (config := { decide := true }) [b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hQ2
+  have p3Adr : regVal b3 rAdr = gb + (p + k) % L :=
+    bin_add_val b2 rAdr rGb rQ2 _ _ p2Gb p2Q2 (by omega)
+  have hletG2 : (g ⟨(p + k) % L, hq2lt⟩).val < 2 ^ width n L :=
+    lt_of_lt_of_le (g _).isLt fits.h4
+  have p4B : regVal b4 rB = (g ⟨(p + k) % L, hq2lt⟩).val :=
+    load_val b3 rB rAdr _ _ p3Adr hmG2 hletG2
+  have p4A : regVal b4 rA = (g ⟨(s + k) % L, hq1lt⟩).val := by
+    simp (config := { decide := true }) [b4, b3, b2, Instr.exec, at_put_other]
+    exact p2A
+  have p5T : regVal b5 rT =
+      (if (g ⟨(s + k) % L, hq1lt⟩).val = (g ⟨(p + k) % L, hq2lt⟩).val then 1 else 0) :=
+    bin_eq_val b4 rT rA rB _ _ p4A p4B fits.hw1
+  have p5M : regVal b5 rM = cmpMatch (by omega : 0 < L) g s p k := by
+    simp (config := { decide := true }) [b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hM
+  have hMle : cmpMatch (by omega : 0 < L) g s p k ≤ L - 1 :=
+    (cmpMatch_le (by omega) g s p k).trans inv.hk
+  have p6M : regVal b6 rM = cmpMatch (by omega : 0 < L) g s p k +
+      (if (g ⟨(s + k) % L, hq1lt⟩).val = (g ⟨(p + k) % L, hq2lt⟩).val then 1 else 0) :=
+    bin_add_val b5 rM rM rT _ _ p5M p5T (by
+      have ht : (if (g ⟨(s + k) % L, hq1lt⟩).val =
+          (g ⟨(p + k) % L, hq2lt⟩).val then 1 else 0) ≤ 1 := by split <;> omega
+      omega)
+  have p6T : regVal b6 rT =
+      (if (g ⟨(s + k) % L, hq1lt⟩).val = (g ⟨(p + k) % L, hq2lt⟩).val then 1 else 0) := by
+    simp (config := { decide := true }) [b6, Instr.exec, at_put_other]
+    exact p5T
+  have p6One : regVal b6 rOne = 1 := by
+    simp (config := { decide := true }) [b6, b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hOne
+  have p6L : regVal b6 rL = L := by
+    simp (config := { decide := true }) [b6, b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+    exact inv.hLr
+  have p7Q1 : regVal b7 rQ1 = (s + k) % L + 1 :=
+    bin_add_val b6 rQ1 rQ1 rOne _ _ (by
+      simp (config := { decide := true }) [b6, b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+      exact inv.hQ1) p6One (by omega)
+  have p7L : regVal b7 rL = L := by
+    simp (config := { decide := true }) [b7, Instr.exec, at_put_other]
+    exact p6L
+  have p8Q1 : regVal b8 rQ1 = ((s + k) % L + 1) % L :=
+    bin_mod_val b7 rQ1 rQ1 rL _ _ p7Q1 p7L
+  have p9Q2 : regVal b9 rQ2 = (p + k) % L + 1 :=
+    bin_add_val b8 rQ2 rQ2 rOne _ _ (by
+      simp (config := { decide := true }) [b8, b7, b6, b5, b4, b3, b2, b1, b0, Instr.exec, at_put_other]
+      exact inv.hQ2) (by
+      simp (config := { decide := true }) [b8, b7, Instr.exec, at_put_other]
+      exact inv.hOne) (by omega)
+  have p9L : regVal b9 rL = L := by
+    simp (config := { decide := true }) [b9, Instr.exec, at_put_other]
+    exact p7L
+  have p10Q2 : regVal b10 rQ2 = ((p + k) % L + 1) % L :=
+    bin_mod_val b9 rQ2 rQ2 rL _ _ p9Q2 p9L
+  have p10One : regVal b10 rOne = 1 := by
+    simp (config := { decide := true }) [b10, b9, b8, b7, Instr.exec, at_put_other]
+    exact inv.hOne
+  have p10J : regVal b10 rJ = (L - 1) - k := by
+    simp (config := { decide := true }) [b10, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0, Instr.exec,
+      at_put_other]
+    exact inv.hJ
+  have p11J : regVal b11 rJ = (L - 1) - k - 1 := bin_sub_val b10 rJ rJ rOne _ _ p10J p10One
+  have hQ1carry : regVal b11 rQ1 = regVal b8 rQ1 := by
+    simp (config := { decide := true }) [b11, b10, b9, b8, Instr.exec, at_put_other]
+  have hQ2carry : regVal b11 rQ2 = regVal b10 rQ2 := by
+    simp (config := { decide := true }) [b11, b10, Instr.exec, at_put_other]
+  have hQ1fin : regVal b11 rQ1 = (s + (k + 1)) % L := by
+    rw [hQ1carry, p8Q1]
+    rw [show s + (k + 1) = s + k + 1 by omega]
+    rw [Nat.add_mod (s + k) 1 L, Nat.mod_eq_of_lt (by omega : 1 < L)]
+  have hQ2fin : regVal b11 rQ2 = (p + (k + 1)) % L := by
+    rw [hQ2carry, p10Q2]
+    rw [show p + (k + 1) = p + k + 1 by omega]
+    rw [Nat.add_mod (p + k) 1 L, Nat.mod_eq_of_lt (by omega : 1 < L)]
+  have hMcarry : regVal b10 rM = regVal b6 rM := by
+    simp (config := { decide := true }) [b10, b9, b8, b7, b6, Instr.exec, at_put_other]
+  have hMfin : regVal b11 rM = cmpMatch (by omega : 0 < L) g s p (k + 1) := by
+    rw [show regVal b11 rM = regVal b10 rM from by
+      simp (config := { decide := true }) [b11, Instr.exec, at_put_other]]
+    rw [hMcarry, p6M, cmpMatch_succ]
+  have hLfin : regVal b11 rL = L := by
+    simp (config := { decide := true }) [b11, Instr.exec, at_put_other]
+    exact p7L
+  have hOnefin : regVal b11 rOne = 1 := by
+    simp (config := { decide := true }) [b11, Instr.exec, at_put_other]
+    exact p10One
+  have hGbfin : regVal b11 rGb = gb := by
+    simp (config := { decide := true }) [b11, b10, b9, b8, b7, b6, b5, b4, b3, b2, b1, b0,
+      Instr.exec, at_put_other]
+    exact inv.hGb
+  have hmem : b11.mem = b0.mem :=
+    AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq hrun
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  refine ⟨hrun, ?_, hQ1fin, hQ2fin, ?_, hMfin, hLfin, hOnefin, ?_, hGbfin, ?_, ?_⟩
+  · exact hk1
+  · rw [show execBlock cntBody st = b11 from rfl, p11J]
+    omega
+  · exact (cntBody_agree st rTwo (by decide)).trans inv.hTwo
+  · intro j
+    rw [show execBlock cntBody st = b11 from rfl, hmem]
+    exact inv.hGenome j
+  · exact (cntBody_agree st rP (by decide)).trans inv.hP
+
+/-- The inner comparison loop. -/
+def cntLoop : Code := .loop rJ (block cntBody)
+
+set_option maxHeartbeats 800000 in
+/-- **The inner loop.**  From the invariant at `k <= L-1` the loop runs in
+`24 (L-1-k) + 1` steps and compares the whole windows. -/
+theorem cntLoop_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (s p gb : ℕ) (hGenW : gb + L ≤ 2 ^ width n L) (fits : FhFits n L) (k : ℕ)
+    (hk : k ≤ L - 1) (inv : CntJInv st L hL g s p k gb) :
+    ∃ t K, Runs cntLoop st t K ∧ K = 24 * (L - 1 - k) + 1 ∧
+      CntJInv t L hL g s p (L - 1) gb := by
+  have aux : ∀ j k' : ℕ, k' = L - 1 - j → j ≤ L - 1 →
+      ∀ (s' : State (width n L)), CntJInv s' L hL g s p k' gb →
+      ∃ t K, Runs cntLoop s' t K ∧ K = 24 * j + 1 ∧
+        CntJInv t L hL g s p (L - 1) gb := by
+    intro j
+    induction j with
+    | zero =>
+        intro k' hk' _ s' inv'
+        have hJ0 : regVal s' rJ = 0 := by rw [inv'.hJ, hk']; omega
+        exact ⟨s', 1, Runs.done hJ0, by omega, by simpa [show k' = L - 1 from by omega] using inv'⟩
+    | succ j ih =>
+        intro k' hk' hjle s' inv'
+        have hjk : k' < L - 1 := by omega
+        have hk'' : k' + 1 = L - 1 - j := by omega
+        obtain ⟨hrun, invt⟩ := cntBody_runs s' hL g s p k' gb hGenW fits inv' hjk
+        obtain ⟨t', K', hrest, hK', hfin⟩ := ih (k' + 1) hk'' (by omega)
+          (execBlock cntBody s') invt
+        exact ⟨t', 1 + 23 + K', Runs.more (by
+          have h : (s'.get rJ).val = (L - 1) - k' := inv'.hJ
+          rw [h]
+          omega) hrun hrest, by omega, hfin⟩
+  exact aux (L - 1 - k) k (by omega) (by omega) st inv
+
+/-! ## 3. The outer loop over the starts -/
+
+/-- Inner-loop setup for start `s`. -/
+def cntSetup : List Instr :=
+  [.mov rQ1 rS, .mov rQ2 rP, .imm rM 0, .mov rJ rL, .bin .sub rJ rJ rOne]
+
+/-- After the inner loop: test a full match, add it to the count, advance. -/
+def cntTail : List Instr :=
+  [.mov rT2 rL,
+   .bin .sub rT2 rT2 rOne,
+   .bin .eq rT rM rT2,
+   .bin .add rC rC rT,
+   .bin .add rS rS rOne,
+   .bin .sub rI rI rOne]
+
+theorem cntSetup_length : cntSetup.length = 5 := rfl
+theorem cntTail_length : cntTail.length = 6 := rfl
+
+/-- Invariant of the outer loop: `i` starts remain, `s = L-i`, and `c`
+counts the matching starts below `s`. -/
+structure CntInv {w : ℕ} (st : State w) (L : ℕ) (hL : 2 ≤ L) (g : DNARead L)
+    (p gb s i : ℕ) : Prop where
+  hi : i ≤ L
+  hs : s = L - i
+  hS : regVal st rS = s
+  hI : regVal st rI = i
+  hC : regVal st rC = countStarts (by omega : 0 < L) g p s
+  hP : regVal st rP = p
+  hLr : regVal st rL = L
+  hOne : regVal st rOne = 1
+  hTwo : regVal st rTwo = 2
+  hGb : regVal st rGb = gb
+  hGenome : GenomeFlat st gb g
+
+/-- One outer iteration: inner setup, the window comparison, the count. -/
+def cntOuterBody : Code := .seq (block cntSetup) (.seq cntLoop (block cntTail))
+
+/-- The setup leaves the inner counters at `k = 0`. -/
+theorem cntSetup_spec {w : ℕ} (st : State w) (s p L : ℕ)
+    (hS : regVal st rS = s) (hP : regVal st rP = p) (hL : regVal st rL = L)
+    (hOne : regVal st rOne = 1) (h1w : 1 < 2 ^ w) :
+    regVal (execBlock cntSetup st) rQ1 = s ∧
+      regVal (execBlock cntSetup st) rQ2 = p ∧
+      regVal (execBlock cntSetup st) rM = 0 ∧
+      regVal (execBlock cntSetup st) rJ = L - 1 := by
+  have e : execBlock cntSetup st = (Instr.bin .sub rJ rJ rOne).exec
+      ((Instr.mov rJ rL).exec ((Instr.imm rM 0).exec ((Instr.mov rQ2 rP).exec
+        ((Instr.mov rQ1 rS).exec st)))) := rfl
+  rw [e]
+  have h1 : regVal ((Instr.mov rQ1 rS).exec st) rQ1 = s := by
+    rw [mov_val]
+    exact hS
+  have h2 : regVal ((Instr.mov rQ2 rP).exec ((Instr.mov rQ1 rS).exec st)) rQ2 = p := by
+    rw [mov_val]
+    exact hP
+  have h0 : regVal ((Instr.imm rM 0).exec ((Instr.mov rQ2 rP).exec
+      ((Instr.mov rQ1 rS).exec st))) rM = 0 := imm_val _ _ _ (by omega)
+  have h3 : regVal ((Instr.mov rJ rL).exec ((Instr.imm rM 0).exec
+      ((Instr.mov rQ2 rP).exec ((Instr.mov rQ1 rS).exec st)))) rJ = L := by
+    rw [mov_val]
+    exact hL
+  have h4 : regVal ((Instr.mov rJ rL).exec ((Instr.imm rM 0).exec
+      ((Instr.mov rQ2 rP).exec ((Instr.mov rQ1 rS).exec st)))) rOne = 1 := by
+    simp (config := { decide := true }) [Instr.exec, at_put_other]
+    exact hOne
+  have h5 := bin_sub_val ((Instr.mov rJ rL).exec ((Instr.imm rM 0).exec
+      ((Instr.mov rQ2 rP).exec ((Instr.mov rQ1 rS).exec st)))) rJ rJ rOne _ _ h3 h4
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp (config := { decide := true }) [Instr.exec, at_put_other]
+    exact h1
+  · simp (config := { decide := true }) [Instr.exec, at_put_other]
+    exact h2
+  · rw [show regVal ((Instr.bin .sub rJ rJ rOne).exec ((Instr.mov rJ rL).exec
+        ((Instr.imm rM 0).exec ((Instr.mov rQ2 rP).exec ((Instr.mov rQ1 rS).exec st))))) rM
+        = regVal ((Instr.imm rM 0).exec ((Instr.mov rQ2 rP).exec ((Instr.mov rQ1 rS).exec st))) rM
+      from by simp (config := { decide := true }) [Instr.exec, at_put_other]]
+    exact h0
+  · exact h5
+
+/-- The tail turns the final match count into the indicator, adds it to the
+count and advances the start. -/
+theorem cntTail_spec {w : ℕ} (st : State w) (L m c s i : ℕ)
+    (hL : regVal st rL = L) (hOne : regVal st rOne = 1)
+    (hM : regVal st rM = m) (hC : regVal st rC = c) (hS : regVal st rS = s)
+    (hI : regVal st rI = i) (h1w : 1 < 2 ^ w) (_hm : m ≤ L - 1)
+    (hc : c ≤ s) (hs : s + 1 < 2 ^ w) :
+    regVal (execBlock cntTail st) rT2 = L - 1 ∧
+      regVal (execBlock cntTail st) rT = (if m = L - 1 then 1 else 0) ∧
+      regVal (execBlock cntTail st) rC = c + (if m = L - 1 then 1 else 0) ∧
+      regVal (execBlock cntTail st) rS = s + 1 ∧
+      regVal (execBlock cntTail st) rI = i - 1 := by
+  let t0 := st
+  let t1 := (Instr.mov rT2 rL).exec t0
+  let t2 := (Instr.bin .sub rT2 rT2 rOne).exec t1
+  let t3 := (Instr.bin .eq rT rM rT2).exec t2
+  let t4 := (Instr.bin .add rC rC rT).exec t3
+  let t5 := (Instr.bin .add rS rS rOne).exec t4
+  let t6 := (Instr.bin .sub rI rI rOne).exec t5
+  have e : execBlock cntTail st = t6 := rfl
+  have v1 : regVal t1 rT2 = L := by
+    rw [show t1 = (Instr.mov rT2 rL).exec t0 from rfl, mov_val]
+    exact hL
+  have v1one : regVal t1 rOne = 1 := by
+    simp (config := { decide := true }) [t1, t0, Instr.exec, at_put_other]
+    exact hOne
+  have v2 : regVal t2 rT2 = L - 1 := bin_sub_val t1 rT2 rT2 rOne _ _ v1 v1one
+  have v2M : regVal t2 rM = m := by
+    simp (config := { decide := true }) [t2, t1, t0, Instr.exec, at_put_other]
+    exact hM
+  have v3 : regVal t3 rT = (if m = L - 1 then 1 else 0) :=
+    bin_eq_val t2 rT rM rT2 _ _ v2M v2 h1w
+  have v3C : regVal t3 rC = c := by
+    simp (config := { decide := true }) [t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hC
+  have v4 : regVal t4 rC = c + (if m = L - 1 then 1 else 0) :=
+    bin_add_val t3 rC rC rT _ _ v3C v3 (by
+      have ht : (if m = L - 1 then 1 else 0) ≤ 1 := by split <;> omega
+      omega)
+  have v4S : regVal t4 rS = s := by
+    simp (config := { decide := true }) [t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hS
+  have v4One : regVal t4 rOne = 1 := by
+    simp (config := { decide := true }) [t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hOne
+  have v5 : regVal t5 rS = s + 1 := bin_add_val t4 rS rS rOne _ _ v4S v4One (by
+    omega)
+  have v5I : regVal t5 rI = i := by
+    simp (config := { decide := true }) [t5, t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hI
+  have v5One : regVal t5 rOne = 1 := by
+    simp (config := { decide := true }) [t5, t4, t3, t2, t1, t0, Instr.exec, at_put_other]
+    exact hOne
+  have v6 : regVal t6 rI = i - 1 := bin_sub_val t5 rI rI rOne _ _ v5I v5One
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · rw [e]
+    simp (config := { decide := true }) [t6, t5, t4, t3, t2, Instr.exec, at_put_other]
+    exact v2
+  · rw [e]
+    simp (config := { decide := true }) [t6, t5, t4, t3, Instr.exec, at_put_other]
+    exact v3
+  · rw [e]
+    simp (config := { decide := true }) [t6, t5, Instr.exec, at_put_other]
+    exact v4
+  · rw [e]
+    simp (config := { decide := true }) [t6, Instr.exec, at_put_other]
+    exact v5
+  · exact v6
+
+set_option maxHeartbeats 800000 in
+/-- **One outer iteration.**  From `i > 0` starts remaining the body compares
+start `s = L-i`, adds the match to the count and advances, in `24 L + 3`
+steps. -/
+theorem cntOuterBody_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (p gb s i : ℕ) (hp : p < L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (fits : FhFits n L) (inv : CntInv st L hL g p gb s i) (hi0 : 0 < i) :
+    ∃ t K, Runs cntOuterBody st t K ∧ K = 24 * L + 3 ∧
+      CntInv t L hL g p gb (s + 1) (i - 1) := by
+  have hsL : s < L := by have := inv.hs; have := inv.hi; omega
+  obtain ⟨hQ1, hQ2, hM, hJ⟩ :=
+    cntSetup_spec st s p L inv.hS inv.hP inv.hLr inv.hOne fits.hw1
+  have hPset : regVal (execBlock cntSetup st) rP = p := by
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hP
+  have hLset : regVal (execBlock cntSetup st) rL = L := by
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hLr
+  have hOneSet : regVal (execBlock cntSetup st) rOne = 1 := by
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hOne
+  have hTwoSet : regVal (execBlock cntSetup st) rTwo = 2 := by
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hTwo
+  have hGbSet : regVal (execBlock cntSetup st) rGb = gb := by
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hGb
+  have hmemSet : (execBlock cntSetup st).mem = st.mem :=
+    AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq (block_runs cntSetup st)
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  have hGenSet : GenomeFlat (execBlock cntSetup st) gb g := by
+    intro j; rw [hmemSet]; exact inv.hGenome j
+  have inv0 : CntJInv (execBlock cntSetup st) L hL g s p 0 gb :=
+    ⟨by omega,
+     by rw [Nat.add_zero, Nat.mod_eq_of_lt hsL]; exact hQ1,
+     by rw [Nat.add_zero, Nat.mod_eq_of_lt hp]; exact hQ2,
+     by rw [Nat.sub_zero]; exact hJ,
+     by rw [hM]; rfl,
+     hLset, hOneSet, hTwoSet, hGbSet, hGenSet, hPset⟩
+  obtain ⟨t1, K1, hrun1, hK1, inv1⟩ :=
+    cntLoop_runs (execBlock cntSetup st) hL g s p gb hGenW fits 0 (by omega) inv0
+  have hC1 : regVal t1 rC = regVal (execBlock cntSetup st) rC :=
+    congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1 (by
+      unfold cntLoop
+      exact cntBody_preserves (by decide)))
+  have hS1 : regVal t1 rS = regVal (execBlock cntSetup st) rS :=
+    congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1 (by
+      unfold cntLoop
+      exact cntBody_preserves (by decide)))
+  have hI1 : regVal t1 rI = regVal (execBlock cntSetup st) rI :=
+    congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1 (by
+      unfold cntLoop
+      exact cntBody_preserves (by decide)))
+  have hCc : regVal t1 rC = countStarts (by omega : 0 < L) g p s := by
+    rw [hC1]
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hC
+  have hSs : regVal t1 rS = s := by
+    rw [hS1]
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hS
+  have hIi : regVal t1 rI = i := by
+    rw [hI1]
+    simp (config := { decide := true }) [cntSetup, execBlock, Instr.exec, at_put_other]
+    exact inv.hI
+  obtain ⟨hT2, hT, hC, hS, hI⟩ :=
+    cntTail_spec t1 L (cmpMatch (by omega : 0 < L) g s p (L - 1))
+      (countStarts (by omega : 0 < L) g p s) s i
+      inv1.hLr inv1.hOne inv1.hM hCc hSs hIi fits.hw1
+      ((cmpMatch_le (by omega) g s p (L - 1)).trans (by omega))
+      (countStarts_le (by omega) g p s)
+      (by have := fits.hLw; omega)
+  have hstart : (if cmpMatch (by omega : 0 < L) g s p (L - 1) = L - 1 then 1 else 0) =
+      startInd (by omega : 0 < L) g p s := by
+    unfold startInd
+    exact if_congr (cmpMatch_full_eq_iff (by omega) g s p) rfl rfl
+  have hPtail : regVal (execBlock cntTail t1) rP = p := by
+    simp (config := { decide := true }) [cntTail, execBlock, Instr.exec, at_put_other]
+    exact inv1.hP
+  have hLtail : regVal (execBlock cntTail t1) rL = L := by
+    simp (config := { decide := true }) [cntTail, execBlock, Instr.exec, at_put_other]
+    exact inv1.hLr
+  have hOneTail : regVal (execBlock cntTail t1) rOne = 1 := by
+    simp (config := { decide := true }) [cntTail, execBlock, Instr.exec, at_put_other]
+    exact inv1.hOne
+  have hTwoTail : regVal (execBlock cntTail t1) rTwo = 2 := by
+    simp (config := { decide := true }) [cntTail, execBlock, Instr.exec, at_put_other]
+    exact inv1.hTwo
+  have hGbTail : regVal (execBlock cntTail t1) rGb = gb := by
+    simp (config := { decide := true }) [cntTail, execBlock, Instr.exec, at_put_other]
+    exact inv1.hGb
+  have hmemTail : (execBlock cntTail t1).mem = t1.mem :=
+    AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq (block_runs cntTail t1)
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  have hGenTail : GenomeFlat (execBlock cntTail t1) gb g := by
+    intro j; rw [hmemTail]; exact inv1.hGenome j
+  refine ⟨execBlock cntTail t1, 24 * L + 3, ?_, rfl, ?_⟩
+  · have h := Runs.seq (block_runs cntSetup st) (Runs.seq hrun1 (block_runs cntTail t1))
+    have hCtot : 1 + (2 * cntSetup.length + 1) + (1 + K1 + (2 * cntTail.length + 1)) =
+        24 * L + 3 := by
+      rw [hK1, cntSetup_length, cntTail_length]
+      rw [Nat.sub_zero, Nat.mul_sub]
+      omega
+    rwa [hCtot] at h
+  · refine ⟨?_, ?_, hS, hI, ?_, hPtail, hLtail, hOneTail, hTwoTail, hGbTail, hGenTail⟩
+    · have := inv.hi; omega
+    · have hi := inv.hi
+      have hs := inv.hs
+      show s + 1 = L - (i - 1)
+      omega
+    · rw [hC, hstart, countStarts_succ]
+
+set_option maxHeartbeats 800000 in
+/-- **The outer loop.**  From `i <= L` starts remaining the loop runs in
+`i (24 L + 4) + 1` steps and counts every start. -/
+theorem cntOuter_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (p gb s i : ℕ) (hp : p < L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (fits : FhFits n L) (inv : CntInv st L hL g p gb s i) :
+    ∃ t K, Runs (.loop rI cntOuterBody) st t K ∧ K = i * (24 * L + 4) + 1 ∧
+      CntInv t L hL g p gb L 0 := by
+  have aux : ∀ i' : ℕ, i' ≤ L → ∀ (s' : State (width n L)),
+      CntInv s' L hL g p gb (L - i') i' →
+      ∃ t K, Runs (.loop rI cntOuterBody) s' t K ∧ K = i' * (24 * L + 4) + 1 ∧
+        CntInv t L hL g p gb L 0 := by
+    intro i'
+    induction i' with
+    | zero =>
+        intro _ s' inv'
+        have hs0 : L - 0 = L := rfl
+        have hI0 : regVal s' rI = 0 := by rw [inv'.hI]
+        refine ⟨s', 1, Runs.done hI0, by omega, ?_⟩
+        refine ⟨by omega, by omega, ?_, inv'.hI, ?_, inv'.hP, inv'.hLr, inv'.hOne,
+          inv'.hTwo, inv'.hGb, inv'.hGenome⟩
+        · rw [inv'.hS, inv'.hs, hs0]
+        · rw [inv'.hC, inv'.hs, hs0]
+    | succ j ih =>
+        intro hjle s' inv'
+        have hi0 : 0 < j + 1 := by omega
+        have hs' : L - (j + 1) + 1 = L - j := by omega
+        obtain ⟨t, K, hrun, hK, invt⟩ :=
+          cntOuterBody_runs s' hL g p gb (L - (j + 1)) (j + 1) hp hGenW fits inv' hi0
+        have invt' : CntInv t L hL g p gb (L - j) j :=
+          ⟨by omega, by omega, by rw [invt.hS, hs'], by rw [invt.hI]; omega,
+           by rw [invt.hC, hs'], invt.hP, invt.hLr, invt.hOne, invt.hTwo, invt.hGb,
+           invt.hGenome⟩
+        obtain ⟨t', K', hrest, hK', hfin⟩ := ih (by omega) t invt'
+        refine ⟨t', 1 + K + K', Runs.more (by
+          show regVal s' rI ≠ 0
+          rw [inv'.hI]; omega) hrun hrest, ?_, hfin⟩
+        rw [hK, hK']
+        ring
+  have inv' : CntInv st L hL g p gb (L - i) i :=
+    ⟨inv.hi, by omega, by rw [inv.hS, inv.hs], inv.hI, by rw [inv.hC, inv.hs],
+     inv.hP, inv.hLr, inv.hOne, inv.hTwo, inv.hGb, inv.hGenome⟩
+  exact aux i inv.hi st inv'
+
+/-- Initialise the start counter, the remaining count and the match count. -/
+def cntInit : List Instr := [.imm rS 0, .mov rI rL, .imm rC 0]
+
+theorem cntInit_length : cntInit.length = 3 := rfl
+
+/-- The counting stage: initialise then sweep the starts. -/
+def cntCode : Code := .seq (block cntInit) (.loop rI cntOuterBody)
+
+set_option maxHeartbeats 800000 in
+/-- The initialisation block. -/
+theorem cntInit_spec {L n : ℕ} (st : State (width n L)) (_hL : 2 ≤ L) (g : DNARead L)
+    (p gb : ℕ) (ctx : CntIn st L g p gb) :
+    regVal (execBlock cntInit st) rS = 0 ∧
+      regVal (execBlock cntInit st) rI = L ∧
+      regVal (execBlock cntInit st) rC = 0 ∧
+      regVal (execBlock cntInit st) rP = p ∧
+      regVal (execBlock cntInit st) rL = L ∧
+      regVal (execBlock cntInit st) rOne = 1 ∧
+      regVal (execBlock cntInit st) rTwo = 2 ∧
+      regVal (execBlock cntInit st) rGb = gb ∧
+      GenomeFlat (execBlock cntInit st) gb g := by
+  let t0 := st
+  let t1 := (Instr.imm rS 0).exec t0
+  let t2 := (Instr.mov rI rL).exec t1
+  let t3 := (Instr.imm rC 0).exec t2
+  have e : execBlock cntInit st = t3 := rfl
+  have hSS : regVal t3 rS = regVal t1 rS := by
+    have h1 : regVal t3 rS = regVal t2 rS :=
+      regVal_exec_of_preserves t2 (Instr.imm rC 0) rS (by decide)
+    have h2 : regVal t2 rS = regVal t1 rS :=
+      regVal_exec_of_preserves t1 (Instr.mov rI rL) rS (by decide)
+    rw [h1, h2]
+  have hS0 : regVal (execBlock cntInit st) rS = 0 := by
+    rw [e, hSS]
+    exact imm_val _ _ _ (by positivity)
+  have hII : regVal t3 rI = regVal t2 rI :=
+    regVal_exec_of_preserves t2 (Instr.imm rC 0) rI (by decide)
+  have hI0 : regVal (execBlock cntInit st) rI = L := by
+    rw [e, hII]
+    rw [show t2 = (Instr.mov rI rL).exec t1 from rfl, mov_val]
+    rw [show t1 = (Instr.imm rS 0).exec t0 from rfl]
+    exact (regVal_exec_of_preserves t0 (Instr.imm rS 0) rL (by decide)).trans ctx.hLr
+  have hC0 : regVal (execBlock cntInit st) rC = 0 := by
+    rw [e]
+    exact imm_val _ _ _ (by positivity)
+  have hP0 : regVal (execBlock cntInit st) rP = p :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame (block_runs cntInit st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rP) (is := cntInit) (by decide)))).trans ctx.hP
+  have hL0 : regVal (execBlock cntInit st) rL = L :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame (block_runs cntInit st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rL) (is := cntInit) (by decide)))).trans ctx.hLr
+  have hOne0 : regVal (execBlock cntInit st) rOne = 1 :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame (block_runs cntInit st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rOne) (is := cntInit) (by decide)))).trans ctx.hOne
+  have hTwo0 : regVal (execBlock cntInit st) rTwo = 2 :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame (block_runs cntInit st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rTwo) (is := cntInit) (by decide)))).trans ctx.hTwo
+  have hGb0 : regVal (execBlock cntInit st) rGb = gb :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame (block_runs cntInit st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rGb) (is := cntInit) (by decide)))).trans ctx.hGb
+  have hmem : (execBlock cntInit st).mem = st.mem :=
+    AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq (block_runs cntInit st)
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  refine ⟨hS0, hI0, hC0, hP0, hL0, hOne0, hTwo0, hGb0, ?_⟩
+  intro j
+  rw [hmem]
+  exact ctx.hGenome j
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 800000 in
+/-- **The counting stage.**  From the flat genome region and the window start
+the stage runs in `24 L^2 + 4 L + 9` steps, counts the multiplicity of the
+window at `p`, and preserves the accumulators. -/
+theorem cntStage_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L) (g : DNARead L)
+    (p gb : ℕ) (hp : p < L) (hGenW : gb + L ≤ 2 ^ width n L) (fits : FhFits n L)
+    (ctx : CntIn st L g p gb) :
+    ∃ t K, Runs cntCode st t K ∧ K = 24 * L * L + 4 * L + 9 ∧
+      regVal t rC = countSmall (by omega : 0 < L) g
+        (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩) ∧
+      regVal t rP = p ∧ regVal t rL = L ∧ regVal t rOne = 1 ∧
+      regVal t rTwo = 2 ∧ regVal t rGb = gb ∧
+      regVal t rAccP = regVal st rAccP ∧ regVal t rAccN = regVal st rAccN := by
+  obtain ⟨hS0, hI0, hC0, hP0, hL0, hOne0, hTwo0, hGb0, hGen0⟩ :=
+    cntInit_spec st hL g p gb ctx
+  have inv0 : CntInv (execBlock cntInit st) L hL g p gb 0 L :=
+    ⟨by omega, by omega, hS0, hI0, by rw [hC0]; rfl, hP0, hL0, hOne0, hTwo0, hGb0, hGen0⟩
+  obtain ⟨t, K, hrun, hK, invt⟩ :=
+    cntOuter_runs (execBlock cntInit st) hL g p gb 0 L hp hGenW fits inv0
+  have hpresP : AssemblyP1.CleanRAMRegisterFrame.preserves rAccP cntOuterBody := by
+    unfold cntOuterBody cntLoop
+    exact ⟨AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (by decide),
+      ⟨cntBody_preserves (by decide),
+        AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (by decide)⟩⟩
+  have hpresN : AssemblyP1.CleanRAMRegisterFrame.preserves rAccN cntOuterBody := by
+    unfold cntOuterBody cntLoop
+    exact ⟨AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (by decide),
+      ⟨cntBody_preserves (by decide),
+        AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (by decide)⟩⟩
+  have hAccP : regVal t rAccP = regVal (execBlock cntInit st) rAccP :=
+    congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun hpresP)
+  have hAccN : regVal t rAccN = regVal (execBlock cntInit st) rAccN :=
+    congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun hpresN)
+  have hAccP0 : regVal (execBlock cntInit st) rAccP = regVal st rAccP := by
+    simp (config := { decide := true }) [cntInit, execBlock, Instr.exec, at_put_other]
+  have hAccN0 : regVal (execBlock cntInit st) rAccN = regVal st rAccN := by
+    simp (config := { decide := true }) [cntInit, execBlock, Instr.exec, at_put_other]
+  refine ⟨t, 24 * L * L + 4 * L + 9, ?_, rfl, ?_, invt.hP, invt.hLr, invt.hOne,
+    invt.hTwo, invt.hGb, by rw [hAccP, hAccP0], by rw [hAccN, hAccN0]⟩
+  · have h := Runs.seq (block_runs cntInit st) hrun
+    have hC : 1 + (2 * cntInit.length + 1) + K = 24 * L * L + 4 * L + 9 := by
+      rw [hK, cntInit_length]
+      ring
+    rwa [hC] at h
+  · rw [invt.hC]
+    exact countStarts_eq_countSmall (by omega) g p hp
