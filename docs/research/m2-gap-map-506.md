@@ -2290,7 +2290,7 @@ AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B11-1, R-O3B11-2 (every range o
 
 **Progress and exact obstructions (2026-12-18, O3-EID packet).** The note
 [x10-o3-eid-506.md](x10-o3-eid-506.md) (exact verifier
-[verify_506_x10_o3_eid.py](verify_506_x10_o3_eid.py), `78814` checks, `OK`,
+[verify_506_x10_o3_eid.py](verify_506_x10_o3_eid.py), `80988` checks, `OK`,
 `6/6` mutations caught) attacks the last inputs of the `ROT-CLS-(1)` route
 at `q ∤ m` and separates them exactly. New structural lemma POS-CORR
 (PROVED): the defect is a difference of one-position autocorrelations,

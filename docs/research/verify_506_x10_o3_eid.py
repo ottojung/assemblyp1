@@ -316,11 +316,16 @@ def block_E(mmax=40):
                 lin = (cbpw.get((-s) % m, 0) - cbnw.get((-s) % m, 0)
                        + cbpw.get(s, 0) - cbnw.get(s, 0))
                 Q = (cbpb.get(s, 0) - cpbn.get(s, 0)
-                     - cpbn.get((-s) % m, 0) + cbnb.get(s, 0))
+                     - cpbn.get(-s, 0) + cbnb.get(s, 0))
                 return lin + Q
 
             ck(not all(D(s + q) - D(s) == 0 for s in range(1, L - q)),
                'E non-orbit E-system solution', m, L, d, u, k)
+            if m <= 20:
+                # the fast correlation defect is the definitional one
+                for s in range(1, L):
+                    ck(D(s) == defect_str(nfd, z, s), 'E defect', m, L, d, u,
+                       k, s)
             for s in range(1, L - q):
                 forms += 1
     return inst, forms
