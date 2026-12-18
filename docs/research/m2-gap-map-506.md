@@ -5582,6 +5582,30 @@ label.
 
 **Independent audit (2026-12-18, `o7sparseaudit` packet).** [x10-o7-sparse-506-review.md](x10-o7-sparse-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_sparse_audit.py](verify_506_x10_o7_sparse_audit.py), 1034 exact checks, no shared code, about 283 s at 63 MB): AUDIT-STATUS: <<overall **PASS with repairs** R-O7SP-1--R-O7SP-10 (O7 remains OPEN, E27 keeps its label); the lower-tail theorem, the quantile form, the TV criterion and the width-`L` noisy certificate are correct; the repairs concern the proof of the binomial domination, the exact far-mass truth, the `L >= 5000` scope of the atom-sum bound, the direction of the zero-mass inequality, the second-moment base (and the 484 deconvolution certificate), the (W) evidence maxima, and two scope/convention details of the quantile lemma>>. Independently reproduced: the read law by full four-letter enumeration; the profiles and their second difference; the mean identity; Lemma 2.1's domination by exact CDFs; the exact far masses `0.938884...` (`S`) and `0.938882...` (`g`) at `L = 1000`; the `T_L` point-mass Chernoff and the `n_L T_L` thresholds (exact boundary plus monotonicity; `n_L T_L = 0.157293...` at `50000`); the `103/100` atom-sum constant for `L >= 5000` (it fails at `L = 10, 25`); the quantile criterion on toy laws; the width-`L` masses, gap, top-lag cell and brute-force second moment; the noisy threshold `594`. The note's `Pr[A = 0] <= (1-t_x)^n` is false (the containment gives `>=`): the concentration route is not excluded; `Var_S >= V''^L - 1` is false from `L = 8` (the correct `c_L V''^L - 1` keeps the `484` deconvolution certificate via the exact `Delta^2`); the (W) maxima were off by one; the atom-sum bound needs `L >= 5000`; the `15.2` display needs the `2L/(57m)` bound. The packet verifier reruns `OK (319 exact checks)` and six further mutations are killed, but it does not pin the far-mass digits and does not check the (W) evidence. `(6.1)` for `L > 600` stays **OPEN**; O7 and E27 are unchanged.
 
+**Pointwise intensity ratio proved; the two-run pair decided for `L >= 10^5`
+(2026-12-18, `o7w` packet; unaudited).** [x10-o7-w-506.md](x10-o7-w-506.md) §0
+(verifier [verify_506_x10_o7_w.py](verify_506_x10_o7_w.py), `OK (156586
+exact checks)`, about 5 s, no shared code) proves the missing lemma (W) of
+[x10-o7-sparse-506.md](x10-o7-sparse-506.md) §4 at the two-run pair, for
+every `L >= 2` and every `0 <= j <= L`,
+`|p_g(j)/p_S(j) - 1| <= 120/L`, from the exact identity
+`p_g(j)/p_S(j) - 1 = (3136/57) H_j/(2(L+342)(L-1)G_j)` with
+`H_j = ((L-20j)^2-L-360j)/(L-j)`, `G_j = 1 + 19(59L+18)j/((L+342)(L-j))`,
+and the bound `|H_j|/G_j <= L+721`. It also proves the quantile-continuity
+comparison (transport coupling plus smoothing; the window-mass form) and
+Theorem P: for every `L >= 10^5`, `n <= n_L`, every box
+`I = prod_w [p_g(w)-tau_w, p_g(w)+tau_w]` with `Pr_g[I] >= 7/8` has
+`Pr_S[I] >= 1 - (2L+12) sqrt(1.05e-15) >= 0.993`, so `(6.1)` is **FALSE** at
+the two-run pair for every `L >= 10^5`; this settles the anti7 conjecture at
+the pair (the proof is Markov at the entrance scale, `n_L T_L <= 1e-15` from
+the Chernoff point mass and (JNEAR), no anti-concentration). The exact
+positive range `[4,464] u [466,600]` and the failure at `465` are untouched;
+the pair window `[601, 99999]` stays **OPEN**. Theorem T proves the
+circulant-Toeplitz structure of `M_g` and reduces `(H-cov)` to the symbol
+bound `min_k Lambda_k >= eta_L^2/(24L)`, which stays **OPEN** (the zero mode
+is uncontrolled). No leaf is upgraded: O7 remains **OPEN**; E27 keeps its
+label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
