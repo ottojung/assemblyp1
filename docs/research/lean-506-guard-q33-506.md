@@ -184,6 +184,33 @@ and does not build the derived tables.  E43 stays OPEN.
 
 STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the (S) chain and restates sBranch_runs and lGuard_runs with gateSmall there (GateFacts.of_gateSmall, sBranch_runsW, lGuard_runsW), but the common gate/primitivity/(V)/(U') stages are not assembled into one Runs outputting psiOK, the GuardIn20 layout and the derived tables remain unfinished, so this is not the E43 theorem.>>
 
+## Status at pause
+
+Paused by the owner on 2026-12-18 (work resumes Tuesday).
+
+- **Done.** Packet item (1) for the `(S)` chain: the `GateFacts` bundle
+  (`Noisy5BLGuardCost`) replaces `hgate` in 23 `(S)`-subtree declarations,
+  all old statements are kept as wrappers, `GateFacts.of_gateSmall` derives
+  the bundle from q32's `gateSmall_facts`, and
+  `Noisy5BLGuardRAM24.sBranch_runsW` / `lGuard_runsW` restate the branch and
+  the `L`-conditional guard with `gateSmall L (u + 34) n` instead of the
+  strong gate there.  `lake build --wfail` is clean for `RAM24` and for
+  `AssemblyP1`; the five registered `RAM24` endpoints report only
+  `[propext, Classical.choice, Quot.sound]`.
+- **Partial.** Packet item (2), interface only: `psiOK_small_iff` and
+  `psiOK_big_iff` split `psiOK` into the branch bit plus the remaining
+  common bits (`gate`, `primOK`, `vConjOK` at `u + 2`, `uOK`), but the
+  common stages are not assembled into one `Runs`.
+- **Not done.** Items (3)-(5): a `GuardIn20` layout with `SB` depending on
+  `width n L`, the derived tables built inside the guard program, and the
+  exact E43 theorem with an explicit `C`.  E43 stays OPEN.
+- **Exact next step.** On the small branch, run the common stages
+  (`gateCode`, `primCode`, `vumCode`, the `(U')` comparison) after
+  `lGuard_runsW` and prove one `Runs` whose output bit is `psiOK` via
+  `psiOK_small_iff` (and `psiOK_big_iff` on the large branch), naming every
+  intermediate cost; then rework `SB` to depend on `width n L` and state the
+  E43 bound.
+
 ## Ledger
 
 - **Question.** Can the `(S)` chain, `sBranch_runs` and `lGuard_runs` be
@@ -222,5 +249,7 @@ STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the
   `GuardIn20` layout with `SB` depending on `width n L` and the exact E43
   statement.
 - **Branch and commit.** `research/506-s50-leanq33-20261218`, based on
-  `origin/research/506-s50-leanq32-20261218` (`e76120a1`).  Lean commit:
-  `010da759` (the `GateFacts` refactor, the wrappers and `RAM24`).
+  `origin/research/506-s50-leanq32-20261218` (`e76120a1`) with
+  `origin/optimal-noisy` merged in.  Lean commits: `010da759` (the
+  `GateFacts` refactor, the wrappers and `RAM24`), `7bd7bc88` (note,
+  verifier and E43 entry), `da96eaf7` (the `psiOK` interface lemmas).
