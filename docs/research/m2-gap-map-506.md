@@ -3617,6 +3617,37 @@ Theorem 7.5 is retired and no merged claim relies on it. The upper half of
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X8-1-R-X8-6 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law9 packet; unaudited).** The note
+[x10-o4-law9-506.md](x10-o4-law9-506.md) (verifier
+[verify_506_x10_o4_law9.py](verify_506_x10_o4_law9.py), 12 of 12 mutations
+caught) works on the same `B = L`, `e = L/4` slice. Proved: the exact
+reformulations of `S_1` (the shifted form, the chi-square identity
+`S_1 - 1 = chi^2(A(. - 1) || A) + A_0 - 2 A_M`, `E_A[rho] = 1 - A_M`, the
+shift identity, and the mgf identity
+`sum_k A_k e^{c(k-N mu)} = e^{-cN mu} phi(c)^N`); and Proposition 9.3, the
+half-step saddle point: if `rho(k) <= exp((k - 1/2 - N mu)/V + eta)` for all
+`k` then `S_1 <= e^{2 eta} exp(1/V + N sum_{r>=3} kappa_r (2/V)^r/r!)`. The
+half-step Gaussian value `e^{1/V}` is exact for the Gaussian and
+`1 + 1/V` for the Poisson. Computed certified interval: even with
+`eta = 0` the saddle-point bound is below `1 + 1225/N` only from
+`N = 110450` (above at 110449, margin `2.4*10^-11`; below at 110450,
+margin `-2.0*10^-9`), which improves the Edgeworth route's `2.1*10^8` by
+three orders of magnitude but is still a route-level bound. The comparison
+is then refuted: `max_k (log rho(k) - Phi(k)) = 0.182191863...` at `N = 3000`
+(exact rational brackets, `k = 3`), `0.0591...` at `N = 10^4` and
+`0.0199...` at `N = 3*10^4` (certified stream), so `N * max` is
+`546.6, 591.4, 599.6` and does not vanish; with that `eta` the conditional
+bound exceeds the target at the three computed points, so a first-order
+saddle point cannot close the gap. The exact value has
+`N(S_1-1) = 1/kappa_2 + 1.21/N + ...`: the `N^{-2}` coefficient is a
+cancellation among Edgeworth terms that a uniform pointwise comparison
+cannot see (the obstruction). The certified `(MI)` table is extended to
+every `N` in `[41,4000]` and the ladder `5000..10^5`, both bulk laws, with
+`N(S_1-1) = 1200.779494...` at `N = 1000` and `1200.778294...` at
+`N = 10^5`. The diagonal bound `S_1 <= 1 + b_1^2/N` remains **not proved**;
+`(Info-Upper)` stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
