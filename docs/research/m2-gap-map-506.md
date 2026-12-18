@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q31-review-506.md](lean-506-guard-q31-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R5 (documentation and verifier only; no Lean statement changes); all ten packet items pass after the repairs; the strong gate at `u + 34` is a real extra hypothesis (for `10^6 L (u + 35 + ceilLog2 L) <= n < 10^7 L (u + 37 + ceilLog2 L)` the weak gate holds while the strong one fails, and this regime is in E43's scope), so the output is not yet `psiOK`; the count table, letter accumulators, (Q) table and derived scratch constants remain prepared inputs, `GuardIn20` is unsatisfiable for `L > 2^95` with the fixed `SB = 2^100` (so the endpoints taking it are vacuous there) and its layout is not otherwise constructed; E43 stays OPEN.>>
-NOTE: [lean-506-guard-q32-506.md](lean-506-guard-q32-506.md) §7. E43
-STATUS: <<E43 stays OPEN: this packet re-proves the (S) width facts from the weak gate gateSmall at u + 34 (gateSmall_facts, vumFits_of_gateSmall), the test psiOK performs there, so the strong gate is no longer needed for the width inputs, but sConj_runs, sBranch_runs and lGuard_runs still carry gate L (u + 34) n because the q15-q17 chain threads it, and the gate/primitivity/(V) conjuncts at u, (U'), the GuardIn20 layout and the derived tables remain unfinished; this is not the E43 theorem.>>
+NOTE: [lean-506-guard-q33-506.md](lean-506-guard-q33-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the (S) chain and restates sBranch_runs and lGuard_runs with gateSmall there (GateFacts.of_gateSmall, sBranch_runsW, lGuard_runsW), but the common gate/primitivity/(V)/(U') stages are not assembled into one Runs outputting psiOK, the GuardIn20 layout and the derived tables remain unfinished, so this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
