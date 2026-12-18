@@ -212,9 +212,9 @@ set_option maxHeartbeats 1600000 in
 `i < L`, the prefix and the test run in the prefix cost plus `4` steps and
 give `SupInv` at `i + 1` with the accumulator multiplied by the `smallOK` bit,
 and the test register set to `i + 1 < L`. -/
-theorem supBody_step_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+theorem supBody_step_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
-    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     {i ok : ℕ} (hi : i < L) (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok) :
@@ -227,7 +227,7 @@ theorem supBody_step_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L
       regVal t rCond = (if i + 1 < L then 1 else 0) := by
   have h1w : 1 < 2 ^ width n L := one_lt_pow_width n L
   obtain ⟨t1, hrun1, hP1, hOK1, _hBit1, _hT1, _hDen1, hmem1⟩ :=
-    supPrefix_runs hn hL0 hL st g rr hgate hu h17 B2 rb gb hB2def hGenW hReadW inv hi
+    supPrefix_runsW hn hL0 hL st g rr hF hu h17 B2 rb gb hB2def hGenW hReadW inv hi
   have hL1 : regVal t1 sL = L :=
     (regVal_of_preserves hrun1 supPrefixCode_preserves_sL).trans inv.hin.hL
   have hrun2 : Runs (block supCond) t1 (execBlock supCond t1) 3 := by
@@ -322,9 +322,9 @@ set_option maxHeartbeats 1600000 in
 /-- **The support loop.**  From `SupInv` at a start `i <= L` with the test
 register set, the loop reaches `i = L` in at most
 `(L - i) (974 n + 7222) + 1` steps and keeps the invariant. -/
-theorem supLoop_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+theorem supLoop_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
-    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     {i ok : ℕ} (hi : i ≤ L)
@@ -349,7 +349,7 @@ theorem supLoop_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
       intro hd s ok invs hc
       have hlt : L - (d + 1) < L := by omega
       obtain ⟨t1, hrun1, inv1, hcond1⟩ :=
-        supBody_step_runs hn hL0 hL s g rr hgate hu h17 B2 rb gb hB2def hGenW hReadW
+        supBody_step_runsW hn hL0 hL s g rr hF hu h17 B2 rb gb hB2def hGenW hReadW
           hlt invs
       have hidx : L - (d + 1) + 1 = L - d := by omega
       rw [hidx] at inv1 hcond1
@@ -420,9 +420,9 @@ flat read and genome regions and the scratch constants prepared, `sP = 0` and
 the accumulator cell `5` equal to `1`, the entry test and the loop run in at
 most `L (974 n + 7222) + 5` steps and leave the accumulator bit equal to
 `smallLinOK` (`O(nL)` at `L <= 17`). -/
-theorem supLinOK_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+theorem supLinOK_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
-    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     (hin : SupIn st L n u B2 rb gb g rr)
@@ -466,7 +466,7 @@ theorem supLinOK_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
       · intro _
         rfl⟩
   obtain ⟨t, K, ok', hrun, hK, invL, _hc⟩ :=
-    supLoop_runs hn hL0 hL (execBlock supCond st) g rr hgate hu h17 B2 rb gb hB2def
+    supLoop_runsW hn hL0 hL (execBlock supCond st) g rr hF hu h17 B2 rb gb hB2def
       hGenW hReadW (i := 0) (ok := 1) (by omega) inv0 (by
         rw [hcond]
         exact (ite_eq_left hL0).symm)
@@ -474,5 +474,47 @@ theorem supLinOK_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
     simpa using hK
   refine ⟨t, 1 + 3 + K, Runs.seq hrun0 hrun, by omega, ?_, invL.hin⟩
   exact invL.hOK.trans (ok_final_eq hn hL0 hL u g rr invL.hokle invL.hOKsem)
+
+
+/-! ## Strong-gate wrappers (statements preserved) -/
+
+theorem supBody_step_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    {i ok : ℕ} (hi : i < L) (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok) :
+    ∃ t, Runs supBody st t
+        (24 * L * L + 4 * L + n * (56 * L + 22) +
+          10 * Nat.clog 2 ((2 * L + countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩) - 1) /
+            countSmall hL0 g (nodeWindow hL0 g ⟨i, hi⟩)) + 153 + 4) ∧
+      SupInv hn hL0 hL t u B2 rb gb g rr (i + 1)
+        (ok * (if smallOK hn hL0 hL u g (nodeWindow hL0 g ⟨i, hi⟩) rr then 1 else 0)) ∧
+      regVal t rCond = (if i + 1 < L then 1 else 0) :=
+  supBody_step_runsW hn hL0 hL st g rr (GateFacts.of_gate hgate hL hu) hu h17 B2 rb gb hB2def hGenW hReadW hi inv
+
+theorem supLoop_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    {i ok : ℕ} (hi : i ≤ L)
+    (inv : SupInv hn hL0 hL st u B2 rb gb g rr i ok)
+    (hcond : regVal st rCond = (if i < L then 1 else 0)) :
+    ∃ t K ok', Runs supLoop st t K ∧ K ≤ (L - i) * (974 * n + 7222) + 1 ∧
+      SupInv hn hL0 hL t u B2 rb gb g rr L ok' ∧ regVal t rCond = 0 :=
+  supLoop_runsW hn hL0 hL st g rr (GateFacts.of_gate hgate hL hu) hu h17 B2 rb gb hB2def hGenW hReadW hi inv hcond
+
+theorem supLinOK_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL : 2 ≤ L)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hin : SupIn st L n u B2 rb gb g rr)
+    (hP0 : regVal st sP = 0) (hOK0 : memVal st 5 = 1) :
+    ∃ t K, Runs supLinCode st t K ∧ K ≤ L * (974 * n + 7222) + 5 ∧
+      memVal t 5 = (if smallLinOK hn hL0 hL u g rr then 1 else 0) ∧
+      SupIn t L n u B2 rb gb g rr :=
+  supLinOK_runsW hn hL0 hL st g rr (GateFacts.of_gate hgate hL hu) hu h17 B2 rb gb hB2def hGenW hReadW hin hP0 hOK0
 
 end AssemblyP1.Noisy5BLGuardRAM17

@@ -134,8 +134,8 @@ open AssemblyP1.Noisy5BLGuardRAM7 (bndCmp bndCmp_runs rD rN rT rDen rBit rA rB r
 /-- **The comparison stage.**  From the four prepared words
 `d = |num|`, `L n`, `t = tauLinSq.num`, `den = diffSmall.den`, the reused
 seven-instruction comparison block leaves the `smallOK` bit, at cost `15`. -/
-theorem linCmp_runs {L n u : ℕ} (s : State (width n L))
-    (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n)
+theorem linCmp_runsW {L n u : ℕ} (s : State (width n L))
+    (hF : GateFacts n L u) (hL : 2 ≤ L) (_hu : 3 ≤ u) (hn : 0 < n)
     (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L) (r : Fin n → DNARead L)
     (hD : regVal s rD = linD hn (by omega) hL g w r)
     (hN : regVal s rN = L * n)
@@ -144,9 +144,9 @@ theorem linCmp_runs {L n u : ℕ} (s : State (width n L))
     ∃ t, Runs (block bndCmp) s t 15 ∧
       regVal t rBit = (if smallOK hn (by omega) hL u g w r then 1 else 0) := by
   obtain ⟨hnum, hden, htnum, htden, hcross1, hcross2⟩ :=
-    smallFit hgate hL hu hn (by omega) h17 g w r
+    smallFit_of_gateFacts hF hL hn (by omega) h17 g w r
   have hw1 : 1 < 2 ^ width n L := by
-    have hW : 35 ≤ W n L := (gate_facts hgate hL hu).1
+    have hW : 35 ≤ W n L := hF.hW
     unfold width
     exact lt_of_lt_of_le (by norm_num : (1 : ℕ) < 2 ^ 1)
       (Nat.pow_le_pow_right (by norm_num) (by omega))
@@ -502,7 +502,7 @@ theorem linDenPrep_spec {w : ℕ} (s : State w) {L n B2 : ℕ}
 /-- Under the gate and `L <= 17`, every word of the threshold numerator fits:
 the final `10^5 (c+1)(u+B)` is `tauLinSq.num`, and every intermediate is
 smaller. -/
-theorem tauNum_fits {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+theorem tauNum_fitsW {L n u : ℕ} (hF : GateFacts n L u) (hL : 2 ≤ L)
     (hu : 3 ≤ u) (_hn : 0 < n) (_h17 : L ≤ 17) (g : DNARead L) (w : Kmer L) :
     countSmall (by omega : 0 < L) g w + 1 < 2 ^ width n L ∧
       u + Bsmall (by omega : 0 < L) g w < 2 ^ width n L ∧
@@ -511,7 +511,7 @@ theorem tauNum_fits {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
       100000 < 2 ^ width n L ∧
       (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) *
         100000 < 2 ^ width n L := by
-  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := gate_facts hgate hL hu
+  obtain ⟨hW, hn0, hnP, hLP, hnLP, huP, h35P⟩ := hF.toTuple
   have hc : ∀ c : ℕ, c ≤ 2 ^ 35 → c ≤ Pw n L ^ 1 := fun c hc => const_le_pw hc hW
   have hcc : countSmall (by omega : 0 < L) g w + 1 ≤ Pw n L ^ 2 := by
     calc countSmall (by omega : 0 < L) g w + 1 ≤ Pw n L + Pw n L := by
@@ -574,6 +574,45 @@ theorem tauNum_fits {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
 
 /-- **The threshold-numerator stage.**  From the multiplicity and the
 computed `B_w`, the program computes `tauLinSq.num` at cost `11`. -/
+theorem tauNumStage_runsW {L n u : ℕ} (s : State (width n L))
+    (hF : GateFacts n L u) (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n)
+    (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L)
+    (hCnt : regVal s tCnt = countSmall (by omega : 0 < L) g w)
+    (hOne : regVal s tOne = 1)
+    (hU : regVal s tU = u) (hB : regVal s tB = Bsmall (by omega : 0 < L) g w) :
+    ∃ t, Runs (block tauNumPrep) s t 11 ∧
+      regVal t tT = (tauLinSq hn (by omega) u g w).num := by
+  obtain ⟨h1, h2, h3, h4, h5⟩ := tauNum_fitsW hF hL hu hn h17 g w
+  have h := block_runs tauNumPrep s
+  rw [show 2 * tauNumPrep.length + 1 = 11 by rw [tauNumPrep_length]] at h
+  refine ⟨execBlock tauNumPrep s, h, ?_⟩
+  rw [tauNumPrep_spec s hCnt hOne hU hB h1 h2 h3 h4 h5]
+  rfl
+
+/-! ## 4. Strong-gate wrappers (statements preserved) -/
+
+theorem linCmp_runs {L n u : ℕ} (s : State (width n L))
+    (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n)
+    (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L) (r : Fin n → DNARead L)
+    (hD : regVal s rD = linD hn (by omega) hL g w r)
+    (hN : regVal s rN = L * n)
+    (hT : regVal s rT = linT hn (by omega) u g w)
+    (hDen : regVal s rDen = linDen hn (by omega) hL g w r) :
+    ∃ t, Runs (block bndCmp) s t 15 ∧
+      regVal t rBit = (if smallOK hn (by omega) hL u g w r then 1 else 0) :=
+  linCmp_runsW s (GateFacts.of_gate hgate hL hu) hL hu hn h17 g w r hD hN hT hDen
+
+theorem tauNum_fits {L n u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) (hn : 0 < n) (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L) :
+    countSmall (by omega : 0 < L) g w + 1 < 2 ^ width n L ∧
+      u + Bsmall (by omega : 0 < L) g w < 2 ^ width n L ∧
+      (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) <
+        2 ^ width n L ∧
+      100000 < 2 ^ width n L ∧
+      (countSmall (by omega : 0 < L) g w + 1) * (u + Bsmall (by omega : 0 < L) g w) *
+        100000 < 2 ^ width n L :=
+  tauNum_fitsW (GateFacts.of_gate hgate hL hu) hL hu hn h17 g w
+
 theorem tauNumStage_runs {L n u : ℕ} (s : State (width n L))
     (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u) (hn : 0 < n)
     (h17 : L ≤ 17) (g : DNARead L) (w : Kmer L)
@@ -581,12 +620,7 @@ theorem tauNumStage_runs {L n u : ℕ} (s : State (width n L))
     (hOne : regVal s tOne = 1)
     (hU : regVal s tU = u) (hB : regVal s tB = Bsmall (by omega : 0 < L) g w) :
     ∃ t, Runs (block tauNumPrep) s t 11 ∧
-      regVal t tT = (tauLinSq hn (by omega) u g w).num := by
-  obtain ⟨h1, h2, h3, h4, h5⟩ := tauNum_fits hgate hL hu hn h17 g w
-  have h := block_runs tauNumPrep s
-  rw [show 2 * tauNumPrep.length + 1 = 11 by rw [tauNumPrep_length]] at h
-  refine ⟨execBlock tauNumPrep s, h, ?_⟩
-  rw [tauNumPrep_spec s hCnt hOne hU hB h1 h2 h3 h4 h5]
-  rfl
+      regVal t tT = (tauLinSq hn (by omega) u g w).num :=
+  tauNumStage_runsW s (GateFacts.of_gate hgate hL hu) hL hu hn h17 g w hCnt hOne hU hB
 
 end AssemblyP1.Noisy5BLGuardRAM12
