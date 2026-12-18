@@ -2059,6 +2059,54 @@ sampled e-invariance loop are not. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (Lemma E-FIX re-derived: at `(G+q,k+q)` the indicator is `[t >= K]`, `f_{k+q} = f_k` and `Delta` is `q`-periodic; the closed form is checked against the direct `z_t - P_t` for every `t in [0,G)`, not only at `t < q`); item 2 **PASS with repair** R-O3B6-4 (Theorem FIX-K re-derived zone by zone: `R2` unchanged, `R1`/`R3`/`R5` shift by a full period with every argument above `K`, `R4` gains one full period, and the added period gives `-2#{a : p_a = 1, p_{a-K} = 0}`; the equality case is re-derived in both directions; the proof's `G-2d = 3d+rho` is an equality only at `G0`, the general bound is `G-2d >= 3d+rho > K`; the identity is reproduced on every mask for `q <= 6`, `D0 <= 2`, every `rho`, every `K in (0,d)`, `690` forms); item 3 **PASS** (FIX-MONO and C-K-STEP follow from FIX-K and the audited `C = D + (T-D0) cut_A`; the equality case `minperiod(p) | gcd(q,K)` and the `T`-independence of `C - T(cut_A - 2N)` are checked on every mask); item 4 **PASS as labelled** (the base statement is only COMPUTED, not proved; the scan reproduces exactly `5982`/`13990` and `20097`/`59424` forms/zeros with the definitional defect; the three reduction attempts are refuted, not proved; `rho = 0` is the `q | m` case covered by `ROT-CLS-ZERO`); item 5 **PASS with repairs** R-O3B6-1, R-O3B6-5 (C2 and C3 reproduce exactly, `+2` at mask `5` and mask `1` with `D(5d) = -8`, `D(5d+rho) = -6`; C1's increment is `(3,4,4)` against `(4,4,4)` and the orbit witness `2,0` reproduces, but the note's `m = 25` sentence attributes `-1/2` to `{1,3}` as well as `{1,2}` (exact: `-1/2` on `{1,2}`, `15/2` on `{1,3}`, the balancing pair is `+1/2` on `{0,3}`), and the displayed `w(D0) = 4D0 1 + w(1)` is inconsistent at `D0 = 1` (the checked statement is the increment)); item 6 **PASS with repair** R-O3B6-3 (given the base on `k < G0`, RED covers `k <= 4d+rho` and FIX-K covers `k > G-d`, but the intermediate range is not covered for `T > 5D0`; the claim that the base alone remains is narrowed); item 7 **PASS** (`ROT-CLS-(1)` for `q ∤ m` and O3 stay OPEN, no leaf upgraded, the repaired statements of R-O3RC2-1..5, R-O3RC3-1..6, R-O3R4-1..7, R-O3R5-1..6 are used as repaired, no merged theorem contradicted); item 8 **PASS with caveats** (packet verifier rerun: `60404` checks default, `119953` with `--extended`, `OK`; `7/7` built-in mutations caught, but extra mutations of the scan ranges, the `t` range of the e-invariance loop and the `G`-independence check are not caught, and the `minperiod` mutation is a direct helper test; `O3` stays **OPEN**>>
 
+**Progress, extension of the monotone family (2026-12-17, O3-base7 packet).**
+The note [x10-o3-base7-506.md](x10-o3-base7-506.md) (branch
+`research/506-s50-o3base7-20261217`, based on the audited base6 tip; exact
+verifier [verify_506_x10_o3_base7.py](verify_506_x10_o3_base7.py), `129189`
+checks, `OK`, about `70` s, `7/7` mutations caught, audited below) extends
+the audited FIX-K family. **Theorem FIX-K-GEN (PROVED):** for
+`K = G-k in (0, G-2d]`, i.e. every `k >= 2d` (not only `k > G-d`),
+`D(G+q,k+q) - D(G,k) = -2 #{a : p_a = 1, p_{a-K} = 0} <= 0`, with equality
+iff `minperiod(p) | gcd(q,K)`; the proof is the audited zone comparison, all
+of whose hypotheses are implied by `K <= G-2d`. Consequently the middle
+range `4d+rho < k <= G-d` at `T > 5D0` descends to the endpoint window
+`k* in [2d, 2d+q)`, which is exactly scanned (`360` forms, no violation):
+the middle-range value bound follows from the window, but the middle-range
+kernel does not follow from monotonicity (the step's equality case is false
+in the band `k < 2d`; witness `q = 4`, `D0 = 1`, `rho = 2`, `T = 5`, `k = 1`,
+`p = 1100`). For the base statement, four statements are exactly scanned:
+D-INV `D(G+q,d+q,k) = D(G,d,k)` for `k <= d` (`380` forms), MONO-ALL (the
+sign for every `k`, `1808`), CORNER-G at `d = q` (`180`), and BASE-1 at
+`D0 = 1` (`4364`, `q <= 13`, every `rho`, `k`, `p`: no positive value and no
+off-orbit zero at `minperiod = q`). Given D-INV, CORNER-G, BASE-1 and
+MONO-ALL, every instance with `T > 5D0` and `k <= d+(T-5D0)q` is proved to
+satisfy `D <= 0`, with the base kernel at non-orbit `k`; the remaining case
+is the base statement at `k > d`. The base at `T = 5D0` stays **OPEN**.
+`ROT-CLS-(1)` for `q ∤ m` stays **OPEN**; **O3 stays OPEN; no leaf upgraded;
+milestone 2 not complete.**
+
+**Audit (2026-12-18, O3-base7 packet).** The note above is independently
+audited in [x10-o3-base7-506-review.md](x10-o3-base7-506-review.md) §0 with
+the independent exact verifier
+[verify_506_x10_o3_base7_audit.py](verify_506_x10_o3_base7_audit.py)
+(`13128835` checks in about `71`-`79` s at the default bounds, `30725325`
+with `--extended`, written from scratch, no code shared with the packet
+verifier; the definitional `n_11` defect on bitmask circular words). Lemma
+E-FIX is re-derived and checked for every `t in [0,G)`; Theorem FIX-K-GEN is
+re-derived zone by zone (the only hypothesis the comparison needs is
+`K <= G-2d`) and reproduced on every mask for `q <= 5`, `D0 <= 2`, every
+`rho` and every `K in (0,G-2d]` (endpoint included); FIX-MONO-GEN and
+C-K-STEP-GEN are checked on every mask. The descent arithmetic is correct
+and the window scan reproduces exactly (`360` forms, no violation), but
+`T*` ranges over `[3D0,T-2D0]` while only `T in {5D0,5D0+1}` is scanned, and
+the window form depends on `T`. The kernel does propagate along the chain,
+contrary to the note's claim; the `k < 2d` witness is exact but outside the
+chain. D-INV (`380`), MONO-ALL (`1808`), CORNER-G (`180`) and BASE-1
+(`4364`) reproduce exactly and stay COMPUTED. Six repairs R-O3B7-1..6 are
+applied to the note. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (Lemma E-FIX in `G`-free form re-derived: at `(G+q,k+q)` the threshold is `K`, `F`/`H` are `q`-periodic, and the closed form is checked against the direct `z_t - P_t` for every `t in [0,G)`, `1752` forms); item 2 **PASS with repair** R-O3B7-1 (Theorem FIX-K-GEN re-derived zone by zone: every hypothesis used is `x >= K`, exactly `K <= G-2d`; the identity, the sign and both directions of the equality case are reproduced on every mask for `q <= 5`, `D0 <= 2`, every `rho`, `T in {5D0,5D0+1}`, every `K in (0,G-2d]` including the endpoint, `1160` forms; the Sec. 3 sentence `m > 6d` is `m >= 6d`, equality at `T = 5D0`, `rho = 0`, which is the `rho = 0` SLIP-ZERO case); item 3 **PASS** (FIX-MONO-GEN and C-K-STEP-GEN follow from FIX-K-GEN and `C = D + (T-D0) cut_A`; the exact step and the `T`-independence of `C - T(cut_A - 2N)` are checked on every mask, `620` forms); item 4 **PASS with repair** R-O3B7-3 (the descent arithmetic `T* = max(5D0, ceil((K+2d-rho)/q))`, `k* in [2d,2d+q)` is correct and the window scan is reproduced exactly: `360` forms, no violation; but `T*` ranges over `[3D0,T-2D0]` and the window form depends on `T`, so the scan at `T in {5D0,5D0+1}` does not cover every endpoint); item 5 **PASS with repair** R-O3B7-4 (the witness `q = 4`, `D0 = 1`, `rho = 2`, `T = 5`, `k = 1`, `p = 1100` is exact: `D(G) = D(G+q) = -8`, `K = 21`, `K mod q = 1`, not invariant; it does show the equality case fails in the band `k < 2d`, but the descent chain never enters that band, and within it the FIX-K-GEN equality case makes the kernel propagate, so the claimed obstruction is refuted); item 6 **PASS** (D-INV `380`, MONO-ALL `1808`, CORNER-G `180`, BASE-1 `4364` reproduced exactly with the definitional defect, each labelled COMPUTED exact, not proved); item 7 **PASS with repair** R-O3B7-5 (the reduction proposition is correct, but for `q < k0 <= d` the text's `H2 then H3 then H4` is invalid; `H4` covers every `k0 in [1,G0)` directly; the stated conclusion is unchanged); item 8 **PASS** (`ROT-CLS-(1)` for `q ∤ m` and O3 stay OPEN, no leaf upgraded, no repaired claim reintroduced, no merged theorem contradicted); item 9 **PASS with caveats** (packet verifier rerun: `129189` checks, `OK`, `7/7` built-in mutations; all block range reductions are caught by the asserted form counts, but the one-sided `K_invariant` equality checks and a reduced mask loop are not caught); `O3` stays **OPEN**>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
