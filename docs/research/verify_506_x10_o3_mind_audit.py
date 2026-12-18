@@ -65,6 +65,8 @@ PINS = {
         "I_shift_slice_failures": 55,
         "I_shift_s4d_checks": 13,
         "I_shift_s4d_failures": 4,
+        "I_shift_slice_s4d_checks": 4,
+        "I_shift_slice_s4d_failures": 4,
         "I_witness_holds": 8,
         "M_hold_inside": 30745,
         "M_fail_outside": 13349,
@@ -108,6 +110,8 @@ PINS = {
         "I_shift_slice_failures": 55,
         "I_shift_s4d_checks": 13,
         "I_shift_s4d_failures": 4,
+        "I_shift_slice_s4d_checks": 4,
+        "I_shift_slice_s4d_failures": 4,
         "I_witness_holds": 8,
         "M_hold_inside": 54755,
         "M_fail_outside": 25887,
@@ -475,6 +479,7 @@ def block_I():
     nv = nfv = 0
     ns = nfs = 0
     n4 = nf4 = 0
+    n4s = nf4s = 0
     for q, d, rho, G in bases(3, 2, 25):
         for k in range(1, G):
             if orbit(q, k, G):
@@ -494,6 +499,10 @@ def block_I():
                     ns += 1
                     if bad:
                         nfs += 1
+                    if s > 4 * d:
+                        n4s += 1
+                        if bad:
+                            nf4s += 1
                 if s > 4 * d:
                     n4 += 1
                     if bad:
@@ -504,6 +513,8 @@ def block_I():
     ok &= counted("I_shift_slice_failures", nfs)
     ok &= counted("I_shift_s4d_checks", n4)
     ok &= counted("I_shift_s4d_failures", nf4)
+    ok &= counted("I_shift_slice_s4d_checks", n4s)
+    ok &= counted("I_shift_slice_s4d_failures", nf4s)
 
     # (d) the R-O3S-3 explanatory witness: at d = q the lag s + q = m is the
     # boundary, outside the E-system range; it is a D-identity, not an E_s.
