@@ -2205,6 +2205,33 @@ COMPUTED, not proved; `ROT-CLS-(1)` for `q ∤ m` and O3 stay **OPEN**.
 
 AUDIT-STATUS: <<item 1 **PASS with repair** R-O3B9-1 (WIN-AFF, TRIG, X-NSD, D0-MONO, WIN-RED, WIN-KERN and Lemma AP re-derived line by line at their exact scope and imports; the rho = 0 line of WIN-AFF is SLIP-ZERO's, since G0 = 5d has m = 6d, the boundary outside the zone identity; reproduced with a from-scratch definitional n_11 verifier on every mask: WIN-AFF/D0-MONO 609 forms, X-NSD cube and kernel 384, closed forms 189, Lemma AP with both imports 975, window D(1) <= 0 at q <= 14 (1014 forms, 35950 zeros, 2174 non-orbit zeros all at minperiod < q), window kernel 609 forms with 978 non-orbit zeros, WIN-RED 695); item 2 **PASS with repair** R-O3B9-3 (both directions of the equivalence: value is WIN-RED from the proved X-NSD, kernel for D0 >= 2 is WIN-KERN from the computed D(1) <= 0; the computed statement is exactly BASE-1 at the window, D(1)(p) <= 0 for every binary q-periodic p at q <= 14; WIN-RED's quantifier is the family one, D(D0) <= 0 for every D0, the per-D0 reverse direction not being proved; the WIN-KERN sentence minperiod | gcd(q,rho,j) < q is narrowed, the case rho = j = 0 being the excluded orbit point k = 2d); item 3 **PASS** (j = 0 gives -D0 Q(rho), j = rho gives -2 D0 Q(rho), rho = 0 is SLIP-ZERO's -4D0 Q(j), all reproduced exactly with their kernels); item 4 **PASS with repair** R-O3B9-4 (Lemma AP re-derived from FIX-K-GEN at (G,k) and G-DIFF-POS at (G,k+q), the m = 6d boundary by SLIP-ZERO, both import steps checked separately; the statement needs rho in [0,q)); item 5 **PASS** (BASE-1 at the window reproduced independently at the full q <= 14 by a different method, polarization plus Gray-code cube enumeration of the definitional defect; labelled COMPUTED, not proved); item 6 **PASS with repair** R-O3B9-2 (the q = 2, rho = 1, j = 1, p = 10 witness -4 > -8 reproduces exactly; the off-window non-affinity is pinned at q = 3, rho = 1, k = 5, p = 100 with D = -9,-16,-24, and q = 2, rho = 1, k = 1, p = 10 has slope -8 where X = -4); item 7 **PASS** (ROT-CLS-(1) for q not dividing m and O3 stay OPEN, no leaf upgraded, no earlier-audited claim reintroduced, no merged theorem contradicted); item 8 **PASS with repair** R-O3B9-5 (packet verifier rerun 555947 checks, OK, 131 s, 13 MB, 8/8 built-in mutations; ranges match the note; extra mutations: the step sign flip and the defect/Q/X mutations are caught, while dropping the affine, X-kernel, closed-form mask-level or E-bound assertions survives, a reduced mask loop in A/C/D survives, and the F kernel assertion becomes a tautology under minperiod <= q; kernel branches exercised with 2174/978 non-orbit zeros)>>
 
+**Progress, the window base PROVED (2026-12-18, O3-base10 packet).** The
+note [x10-o3-base10-506.md](x10-o3-base10-506.md) (branch
+`research/506-s50-o3base10-20261218`, based on the audited base9 tip; exact
+verifier [verify_506_x10_o3_base10.py](verify_506_x10_o3_base10.py),
+`756540` checks, `OK`, about `68` s, `9/9` mutations caught) proves
+**BASE-1 at the window**, hence the window base for every `D0`, by a new
+cut count. **Theorem WIN-BASE (PROVED):** for every `q >= 2`, `D0 >= 1`,
+`rho`, `j` and every binary `q`-periodic `p`, at the window `k = 2d+j`,
+`d = q D0`, `G = 5d+rho`,
+`D = n_11(S,s) - n_11(T,s) <= -D0 Q(rho) <= 0`, with
+`D = 0` iff `minperiod(p) | gcd(q,rho,j)`. The proof: `2D = cut_T - cut_S`
+(`S` and `T` are anagrams), `cut_T = 4D0 Q(rho)`, and the four-block
+decomposition `cut_S = 3D0 Q(rho) + R2 + R3 + R4` has `R3 = 0` at the
+window and `R2 + R4 >= 3D0 (E_F + E_H) >= 3D0 Q(rho)` (weight bounds on the
+arc multiplicities; `B_rho = A_{rho-j}(B_j - B_{j-rho})` for the last step).
+The same argument gives the base at `T = 5D0` on `k in [2d, 3d+rho]`
+(Theorem WIN-BASE-EXT). Consequences: the endpoint window at every `T*` is
+now **proved** (Corollary END-WINDOW, from the audited WINDOW-BASE), and
+the middle range is closed except when the descent lands at the base with
+`k0 in (3d+rho, G0)` (Corollary MID-WINDOW). The base on `[1,2d)` and
+`(3d+rho, G0)` at `T = 5D0` stays **OPEN** (no counterexample; the strong
+bound is window-specific, pinned witness `q = 8`, `rho = 1`, `k = 2`,
+alternating `p`: `D = 0`, `Q = 8`). `E-ID` and the E-system forcing stay
+**OPEN**. For `ROT-CLS-(1)` with `q ∤ m`: at the lag `s = G-d`, `D_s != 0`
+at non-orbit window `k` for primitive `p` at every `T* >= 5D0`; the rest is
+**OPEN**. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
