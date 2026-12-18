@@ -2153,6 +2153,32 @@ even with all four the reduction reaches the base only for `k <= d` at
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B8-1, R-O3B8-2 (WINDOW-BASE re-derived: (i) is FIX-K-GEN at fixed `K` with the right direction and scope, (ii) is G-DIFF-POS summed with `k <= G-d`, (iv) uses (ii) at fixed `k*`; reproduced on every mask for `q <= 5` ((iii)), `q <= 4` ((i), (ii), (iv)): `2288`/`4576`/`31656`/`1128` checks, `10056` equal steps all with `minperiod | gcd(q,K)`, strict domination exercised; but (iii)'s single step at `rho = 0` has `m = 6d`, outside G-DIFF-POS, and is SLIP-ZERO; and `T* = max(5D0, ...)` lies in `[5D0, max(5D0,T-2D0)]`, not `[3D0,T-2D0]`); item 2 **PASS** (MID-CLOSED re-derived: the only hypothesis is the base statement at `T = 5D0` (value and kernel), the two cases `T* = 5D0` and `T* > 5D0` are correct, the kernel propagates because every inequality is an equality, and the orbit condition is preserved since `k* = k (mod q)`; at `rho = 0` the base is SLIP-ZERO, reproduced exhaustively for `q <= 5`, `D0 <= 3`, `T in [5D0,5D0+2]`, every `k`, every `p`: `24804` forms, `7578` zeros, kernel exact; the middle range at `rho = 0` reproduced for `q <= 6`, `D0 <= 2`, `T in [5D0,5D0+3]`: `7680` middle forms, `3024` off-orbit zeros all at `minperiod < q`); item 3 **PASS** (CORNER-G proof re-derived line by line; reproduced by a different method, the definitional defect: `q <= 6`, every `rho`, `k < q`, `T in {5,6,7}`, `10344` mask checks, identity exact, `2544` equalities each iff `k`-invariant); item 4 **PASS** (COMP-INV proof re-derived (`N-2|X|_1`, `|S|_1 = 2|w|_1 = |T|_1`), CUT-CRIT re-derived; reproduced for `q <= 4`, `D0 <= 2`: `4128` complement checks, `1188` row sums zero, `4128` cut identities, and `D <= 0` exactly when the cut weight is `>= 0` on every mask); item 5 **PASS** (D-INV, band MONO-ALL and BASE-1 are labelled COMPUTED only and their ranges match the packet verifier; the narrowed claim is the base7 proposition's range `k <= d` at `T = 5D0`, and RED is vacuous there while FIX-K gives no upper bound on `D(G0,k)`, so no listed result covers `d < k < G0-d`); item 6 **PASS** (the R-O3B7-6 witness reproduces exactly: `q = 4`, `D0 = 1`, `rho = 2`, `T = 5`, `k = 1`, `p = 1100`, `D = -8,-8`, `K = 21`, not `K`-invariant; the b-form attempt at E-ID records no explicit counterexample); item 7 **PASS with repair** R-O3B8-3 (E-ID reproduced over the full packet range by a different method, the definitional lag defect and direct `e`, `Delta`: `42936` forms, no failure; the form count is reproduced from the loops; labelled COMPUTED, not proved; the scan is `7 <= m <= 18`, the lower bound was unstated); item 8 **PASS** (`ROT-CLS-(1)` for `q ∤ m` and O3 stay OPEN, no leaf upgraded, no earlier-audited claim reintroduced, no merged theorem contradicted); item 9 **PASS with caveats** (packet verifier rerun `494759` checks, `OK`, `128` s, `15` MB; `11/11` built-in mutations caught; my extra mutations: reduced ranges in B/C/E/F/H/J and the E step `k -> k+1` are caught, while a reduced `T` range in block D and removal of the COMP-INV, C-equality, G/H-kernel or window/base-nonpositivity assertions survive, the kernel branches being exercised with `17792`/`11772` off-orbit zeros); `O3` stays **OPEN**>>
 
+**Progress, affine window reduction (2026-12-18, O3-base9 packet).** The
+note [x10-o3-base9-506.md](x10-o3-base9-506.md) (branch
+`research/506-s50-o3base9-20261218`, based on the audited base8 tip; exact
+verifier [verify_506_x10_o3_base9.py](verify_506_x10_o3_base9.py),
+`555947` checks, `OK`, about `3.9` min, `8/8` mutations caught, not yet
+audited) proves a new reduction of the window part of the base. **Lemma
+WIN-AFF (PROVED):** at the window `k = 2d+j` the base form is exactly
+affine in `D0`, `D(D0) = D0 X + Y` with
+`X = -(5/2)Q(j) - (3/2)Q(j-rho) + (1/2)Q(rho)` and `Y` an explicit boundary
+form. **Lemma X-NSD (PROVED):** `X` is negative semidefinite as a quadratic
+form for every `q`, `rho`, `j`, with kernel the words invariant under the
+shifts `rho` and `j`; the proof is the trigonometric inequality
+`5|1-y|^2 + 3|1-y/x|^2 >= |1-x|^2` on the unit circle (Lemma TRIG,
+equality iff `x = y = 1`). Hence (Corollaries D0-MONO, WIN-RED, WIN-KERN)
+`D` is nonincreasing in `D0` at the window, **the base at the window for
+every `D0 >= 1` is equivalent to the corner `D0 = 1`** (BASE-1 at the
+window, scanned `q <= 14`, still **OPEN**), and the window kernel for
+`D0 >= 2` follows from the `D0 = 1` value bound. The window base is now
+proved for `rho = 0` (imported SLIP-ZERO), `j = 0` and `j = rho` (closed
+forms `-D0 Q(rho)`, `-2D0 Q(rho)`). Also proved: the same-`T` step
+`D(G,k+q) - D(G,k) = Q(j) - Q(rho-j)` for `2d <= k <= G-d-q`, from
+FIX-K-GEN and G-DIFF-POS (Lemma AP). No counterexample found; the base at
+`T = 5D0` on `k < G0` stays **OPEN**, D-INV, band MONO-ALL and BASE-1 stay
+COMPUTED, `E-ID` is not advanced, `ROT-CLS-(1)` for `q ∤ m` stays
+**OPEN**; **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
