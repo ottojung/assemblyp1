@@ -49,6 +49,8 @@ import AssemblyP1.Noisy5BLGuardRAM14
 import AssemblyP1.Noisy5BLGuardRAM15
 import AssemblyP1.Noisy5BLGuardRAM16
 import AssemblyP1.Noisy5BLGuardRAM17
+import AssemblyP1.Noisy5BLGuardRAM18
+import AssemblyP1.Noisy5BLGuardRAM19
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2131,3 +2133,33 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM17.supBody_step_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM17.supLoop_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM17.supLinOK_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.gateSmall_preserves
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.gateSmall_memSafe
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.umStage_memSafe
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.umStage_preserves_one
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.sUMRestore_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.sLinSetup_SupIn
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.sOut_val
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.sUMYes_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM18.sConj_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.ldFrom_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.ldList_preserves
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.ldList_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.gateSetup_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.qSetup_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.vumSetup_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.primSetup_spec
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.gateCode_preserves
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.gateCode_memSafe
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.qCode6_preserves
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.qCode6_memSafe
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.vumCode_preserves_one
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.vumCode_memSafe
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.fail_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.fail_val
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.succ_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.succ_val
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.afterPrim_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.afterVum_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.afterQ_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM19.guardMid_runs
