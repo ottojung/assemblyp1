@@ -174,6 +174,7 @@ open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_mul_val bin_
 open AssemblyP1.Noisy5BLGuardRAM3 (bin_mod_val)
 open AssemblyP1.Noisy5BLGuardRAM4 (mov_val)
 open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
+open AssemblyP1.Noisy5BLGuardRAM (ReadsFlat)
 open AssemblyP1.Noisy5BLGuardRAM13 (FhFits)
 
 /-- Read length. -/
@@ -1117,4 +1118,253 @@ theorem dStage_runs {L n u : ℕ} (st : State (width n L)) (hgate : gate L u n =
   push_cast
   ring
 
+
+
+/-! ## 5. Composition with the `fhatInt` stage -/
+
+open AssemblyP1.Noisy5BLGuardRAM13 (fhatCode winStage_preserves readTail initBlock initBlock_spec
+  readLoop_runs RdInv fhatLSum_eq fhatLSum_ofFn posLSum negLSum posLSum_le negLSum_le WinIn
+  initBlock_length rRb rC58 winStage0 winStage1)
+open AssemblyP1.Noisy5BLGuardExact (fhatInt diffSmall)
+open AssemblyP1.Noisy5BLGuardRAM12 (linD)
+
+/-- The `fhatInt` stage also bounds both accumulators. -/
+theorem fhatStage_bounds_runs {L n : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
+    (g : DNARead L) (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ)
+    (fits : FhFits n L) (hGenW : gb + L ≤ 2 ^ width n L)
+    (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hp : p < L) (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (ctx : WinIn st L n g rr rb gb) (hP : regVal st rP = p)
+    (hN : regVal st rN = n) (hRb : regVal st rRb = rb) :
+    ∃ t K, Runs fhatCode st t K ∧ K = n * (56 * L + 22) + 11 ∧
+      regVal t rAccP ≤ n * (2 * 59 ^ (L - 1)) ∧
+      regVal t rAccN ≤ n * (2 * 59 ^ (L - 1)) ∧
+      ((regVal t rAccP : ℤ) - regVal t rAccN) = fhatInt wv rr hL := by
+  have h1w : 1 < 2 ^ width n L := fits.hw1
+  obtain ⟨hI0, hPtr0, hP0, hN0⟩ := initBlock_spec st rb hN hRb h1w
+  have hctx0 : WinIn (execBlock initBlock st) L n g rr rb gb :=
+    WinIn.of_preserves ctx (block_runs initBlock st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rL) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rOne) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rTwo) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rC58) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rGb) (is := initBlock) (by decide))
+      (AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  have hP' : regVal (execBlock initBlock st) rP = p := by
+    have h := AssemblyP1.CleanRAMRegisterFrame.run_frame (block_runs initBlock st)
+      (AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (r := rP) (is := initBlock) (by decide))
+    exact (congrArg Fin.val h).trans hP
+  have inv0 : RdInv (execBlock initBlock st) L n hL g rr wv rb gb p n :=
+    ⟨by omega, hI0, by rw [Nat.sub_self, Nat.zero_mul, Nat.add_zero]; exact hPtr0,
+     by rw [Nat.sub_self]; exact (by simp [posLSum] : posLSum wv [] hL = 0) ▸ hP0,
+     by rw [Nat.sub_self]; exact (by simp [negLSum] : negLSum wv [] hL = 0) ▸ hN0,
+     hP', hctx0⟩
+  obtain ⟨t, K1, hloop, hK1, inv1⟩ :=
+    readLoop_runs (execBlock initBlock st) hL g rr wv rb gb p fits hGenW hReadW hp hwv n
+      (by omega) inv0
+  have hP1 : regVal t rAccP = posLSum wv (List.ofFn rr) hL := by
+    rw [inv1.hAccP, Nat.sub_zero, List.take_of_length_le (by simp)]
+  have hN1 : regVal t rAccN = negLSum wv (List.ofFn rr) hL := by
+    rw [inv1.hAccN, Nat.sub_zero, List.take_of_length_le (by simp)]
+  refine ⟨t, n * (56 * L + 22) + 11, ?_, rfl, ?_, ?_, ?_⟩
+  · have h := Runs.seq (block_runs initBlock st) hloop
+    have hC : 1 + (2 * initBlock.length + 1) + K1 = n * (56 * L + 22) + 11 := by
+      rw [hK1, initBlock_length]
+      ring
+    rwa [hC] at h
+  · rw [hP1]
+    have := posLSum_le hL wv (List.ofFn rr)
+    rwa [List.length_ofFn] at this
+  · rw [hN1]
+    have := negLSum_le hL wv (List.ofFn rr)
+    rwa [List.length_ofFn] at this
+  · rw [hP1, hN1, ← fhatLSum_eq hL wv (List.ofFn rr), fhatLSum_ofFn hL wv rr]
+
+/-- The counting stage preserves every register it does not write. -/
+theorem cntCode_preserves {r : Reg}
+    (h : r ∉ [rS, rI, rC, rAdr, rA, rB, rT, rM, rQ1, rQ2, rJ, rT2]) :
+    AssemblyP1.CleanRAMRegisterFrame.preserves r cntCode := by
+  have hBody : AssemblyP1.CleanRAMRegisterFrame.preserves r (block cntBody) := by
+    apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+    rw [List.all_eq_true]
+    intro ii hii
+    simp only [cntBody, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (rw [decide_eq_true_iff]
+       simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+       exact fun hh => h (by rw [hh]; decide))
+  have hTail : AssemblyP1.CleanRAMRegisterFrame.preserves r (block cntTail) := by
+    apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+    rw [List.all_eq_true]
+    intro ii hii
+    simp only [cntTail, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl | rfl <;>
+      (rw [decide_eq_true_iff]
+       simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+       exact fun hh => h (by rw [hh]; decide))
+  have hSetup : AssemblyP1.CleanRAMRegisterFrame.preserves r (block cntSetup) := by
+    apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+    rw [List.all_eq_true]
+    intro ii hii
+    simp only [cntSetup, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl | rfl <;>
+      (rw [decide_eq_true_iff]
+       simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+       exact fun hh => h (by rw [hh]; decide))
+  have hOuter : AssemblyP1.CleanRAMRegisterFrame.preserves r cntOuterBody :=
+    ⟨hSetup, ⟨hBody, hTail⟩⟩
+  refine ⟨?_, hOuter⟩
+  apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+  rw [List.all_eq_true]
+  intro ii hii
+  simp only [cntInit, List.mem_cons, List.mem_nil_iff, or_false] at hii
+  rcases hii with rfl | rfl | rfl <;>
+    (rw [decide_eq_true_iff]
+     simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+     exact fun hh => h (by rw [hh]; decide))
+
+
+
+/-- The `fhatInt` stage preserves every register it does not write. -/
+theorem fhatCode_preserves {r : Reg}
+    (h : r ∉ [AssemblyP1.Noisy5BLGuardRAM13.rXo, AssemblyP1.Noisy5BLGuardRAM13.rM,
+      AssemblyP1.Noisy5BLGuardRAM13.rFp, AssemblyP1.Noisy5BLGuardRAM13.rF,
+      AssemblyP1.Noisy5BLGuardRAM13.rOff, AssemblyP1.Noisy5BLGuardRAM13.rQ,
+      AssemblyP1.Noisy5BLGuardRAM13.rJ, AssemblyP1.Noisy5BLGuardRAM13.rAdr,
+      AssemblyP1.Noisy5BLGuardRAM13.rA, AssemblyP1.Noisy5BLGuardRAM13.rB,
+      AssemblyP1.Noisy5BLGuardRAM13.rT, AssemblyP1.Noisy5BLGuardRAM13.rK,
+      AssemblyP1.Noisy5BLGuardRAM13.rPar, AssemblyP1.Noisy5BLGuardRAM13.rTmp2,
+      AssemblyP1.Noisy5BLGuardRAM13.rAccP, AssemblyP1.Noisy5BLGuardRAM13.rAccN,
+      AssemblyP1.Noisy5BLGuardRAM13.rI, AssemblyP1.Noisy5BLGuardRAM13.rPtr]) :
+    AssemblyP1.CleanRAMRegisterFrame.preserves r fhatCode := by
+  have hW : r ∉ [AssemblyP1.Noisy5BLGuardRAM13.rXo, AssemblyP1.Noisy5BLGuardRAM13.rM,
+      AssemblyP1.Noisy5BLGuardRAM13.rFp, AssemblyP1.Noisy5BLGuardRAM13.rF,
+      AssemblyP1.Noisy5BLGuardRAM13.rOff, AssemblyP1.Noisy5BLGuardRAM13.rQ,
+      AssemblyP1.Noisy5BLGuardRAM13.rJ, AssemblyP1.Noisy5BLGuardRAM13.rAdr,
+      AssemblyP1.Noisy5BLGuardRAM13.rA, AssemblyP1.Noisy5BLGuardRAM13.rB,
+      AssemblyP1.Noisy5BLGuardRAM13.rT, AssemblyP1.Noisy5BLGuardRAM13.rK,
+      AssemblyP1.Noisy5BLGuardRAM13.rPar, AssemblyP1.Noisy5BLGuardRAM13.rTmp2,
+      AssemblyP1.Noisy5BLGuardRAM13.rAccP, AssemblyP1.Noisy5BLGuardRAM13.rAccN] :=
+    fun hh => h (List.mem_append_left _ hh)
+  have hW0 : AssemblyP1.CleanRAMRegisterFrame.preserves r winStage0 :=
+    winStage_preserves r hW
+  have hW1 : AssemblyP1.CleanRAMRegisterFrame.preserves r winStage1 :=
+    winStage_preserves r hW
+  have hTail : AssemblyP1.CleanRAMRegisterFrame.preserves r (block readTail) :=
+    AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (by
+      rw [List.all_eq_true]
+      intro ii hii
+      simp only [readTail, List.mem_cons, List.mem_nil_iff, or_false] at hii
+      rcases hii with rfl | rfl <;>
+        (rw [decide_eq_true_iff]
+         simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+         exact fun hh => h (by rw [hh]; decide)))
+  have hInit : AssemblyP1.CleanRAMRegisterFrame.preserves r (block initBlock) := by
+    apply AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests
+    rw [List.all_eq_true]
+    intro ii hii
+    simp only [initBlock, List.mem_cons, List.mem_nil_iff, or_false] at hii
+    rcases hii with rfl | rfl | rfl | rfl <;>
+      (rw [decide_eq_true_iff]
+       simp only [AssemblyP1.CleanRAMRegisterFrame.preservesInstr]
+       exact fun hh => h (by rw [hh]; decide))
+  exact ⟨hInit, ⟨hW0, ⟨hW1, hTail⟩⟩⟩
+
+set_option maxRecDepth 4000 in
+set_option maxHeartbeats 800000 in
+/-- **The composed multiplicity and numerator stage.**  From the flat read and
+genome regions and the window start, the program runs the counting stage, the
+`fhatInt` stage and the numerator stage in
+`24 L^2 + 4 L + 9 + (n (56 L + 22) + 11) + 17 + 2` steps, leaving the
+multiplicity `c` and the absolute numerator `d = |L fhatInt - c n B2|`. -/
+theorem fhatCntDStage_runs {L n u : ℕ} (st : State (width n L)) (hL : 2 ≤ L)
+    (g : DNARead L) (rr : Fin n → DNARead L) (wv : Kmer L) (rb gb p : ℕ)
+    (hn : 0 < n) (hgate : gate L u n = true) (hu : 3 ≤ u) (h17 : L ≤ 17) (hp : p < L)
+    (hwv : wv = nodeWindow (by omega : 0 < L) g ⟨p, hp⟩)
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    (ctx : WinIn st L n g rr rb gb) (hP : regVal st rP = p)
+    (hN : regVal st rN = n) (hRb : regVal st rRb = rb)
+    (B2 : ℕ) (hB2 : regVal st rB2 = B2) (hB2def : B2 = 2 * 56 ^ (L - 1)) :
+    ∃ t K, Runs (cntCode.seq (fhatCode.seq (block dCode))) st t K ∧
+      K = (24 * L * L + 4 * L + 9) + (n * (56 * L + 22) + 11) + 17 + 2 ∧
+      regVal t rC = countSmall (by omega : 0 < L) g
+        (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩) ∧
+      regVal t rdD = linD hn (by omega : 0 < L) hL g wv rr := by
+  have fits : FhFits n L := AssemblyP1.Noisy5BLGuardRAM13.fhFits_of_gate hgate hL hu h17
+  -- step 1: the counting stage
+  obtain ⟨t1, K1, hrun1, hK1, hC1, hP1, hL1, hOne1, hTwo1, hGb1, _hAccP1, _hAccN1⟩ :=
+    cntStage_runs st hL g p gb hp hGenW fits
+      ⟨hP, ctx.hLr, ctx.hOne, ctx.hTwo, ctx.hGb, ctx.hGenome⟩
+  have hC58_1 : regVal t1 rC58 = 58 :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1
+      (cntCode_preserves (r := rC58) (by decide)))).trans ctx.hC58
+  have hmem1 : t1.mem = st.mem :=
+    AssemblyP1.Noisy5BLGuardRAM6.Runs.mem_eq hrun1 (by
+      unfold cntCode
+      refine ⟨AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide), ?_⟩
+      unfold cntOuterBody
+      refine ⟨AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide), ?_, ?_⟩
+      · unfold cntLoop
+        exact AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide)
+      · exact AssemblyP1.Noisy5BLGuardRAM6.memSafeCode_block (by decide))
+  have hN1 : regVal t1 rN = n :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1
+      (cntCode_preserves (r := rN) (by decide)))).trans hN
+  have hRb1 : regVal t1 rRb = rb :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1
+      (cntCode_preserves (r := rRb) (by decide)))).trans hRb
+  have hB2_1 : regVal t1 rB2 = B2 :=
+    (congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun1
+      (cntCode_preserves (r := rB2) (by decide)))).trans hB2
+  have hctx1 : WinIn t1 L n g rr rb gb :=
+    ⟨hL1, hOne1, hTwo1, hC58_1, hGb1,
+     by unfold ReadsFlat; intro i j; rw [hmem1]; exact ctx.hReads i j,
+     by unfold GenomeFlat; intro j; rw [hmem1]; exact ctx.hGenome j⟩
+  -- step 2: the fhatInt stage with bounds
+  obtain ⟨t2, K2, hrun2, hK2, hPle, hNle, hdiff⟩ :=
+    fhatStage_bounds_runs t1 hL g rr wv rb gb p fits hGenW hReadW hp hwv hctx1 hP1 hN1 hRb1
+  have hC2 : regVal t2 rC = countSmall (by omega : 0 < L) g
+      (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩) :=
+    ((congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun2
+      (fhatCode_preserves (r := rC) (by decide)))).trans hC1)
+  have hL2 : regVal t2 rL = L :=
+    ((congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun2
+      (fhatCode_preserves (r := rL) (by decide)))).trans hL1)
+  have hN2 : regVal t2 rN = n :=
+    ((congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun2
+      (fhatCode_preserves (r := rN) (by decide)))).trans hN1)
+  have hB2_2 : regVal t2 rB2 = B2 :=
+    ((congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun2
+      (fhatCode_preserves (r := rB2) (by decide)))).trans hB2_1)
+  have hcL : countSmall (by omega : 0 < L) g
+      (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩) ≤ L :=
+    AssemblyP1.Noisy5BLGuardCost.countSmall_le (by omega) g _
+  -- step 3: the numerator stage
+  obtain ⟨t3, hrun3, hD3⟩ :=
+    dStage_runs t2 hgate hL hu h17 (regVal t2 rAccP) (regVal t2 rAccN)
+      (countSmall (by omega : 0 < L) g (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩))
+      B2 rfl rfl hC2 hN2 hL2 hB2_2 hB2def hPle hNle hcL
+  refine ⟨t3, (24 * L * L + 4 * L + 9) + (n * (56 * L + 22) + 11) + 17 + 2, ?_, rfl, ?_, ?_⟩
+  · have h := Runs.seq hrun1 (Runs.seq hrun2 hrun3)
+    rw [hK1, hK2] at h
+    have hcost : 1 + (24 * L * L + 4 * L + 9) + (1 + (n * (56 * L + 22) + 11) + 17) =
+        (24 * L * L + 4 * L + 9) + (n * (56 * L + 22) + 11) + 17 + 2 := by ring
+    rwa [hcost] at h
+  · rw [show regVal t3 rC = regVal t2 rC from
+        congrArg Fin.val (AssemblyP1.CleanRAMRegisterFrame.run_frame hrun3
+          (by unfold dCode
+              exact AssemblyP1.Noisy5BLGuardRAM5.preserves_of_dests (by decide)))]
+    exact hC2
+  · rw [hD3]
+    unfold linD
+    have harg : (↑L * (↑(regVal t2 rAccP) - ↑(regVal t2 rAccN)) -
+          ↑(countSmall (by omega : 0 < L) g (nodeWindow (L := L) (by omega : 0 < L) g ⟨p, hp⟩)) *
+            ↑n * ↑B2) =
+        (diffSmall hn (by omega : 0 < L) hL g wv rr).num := by
+      rw [hdiff, ← hwv]
+      unfold diffSmall
+      rw [hB2def]
+    rw [harg]
+
 end AssemblyP1.Noisy5BLGuardRAM14
+
