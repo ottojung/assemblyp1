@@ -4680,6 +4680,27 @@ is crossed only below the gate: `N_02_160` is the closest approach, with
 `P = 0.314101 < 1/3` but `Psi = 0.029780 > s`. The universal O5 statement
 stays **OPEN**; O5 stays **OPEN**.
 
+**Independent audit (2026-12-18, O5 res9 audit).**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R9-1-R-O5R9-9 (applied on this audit branch); every item passes after the repairs, three family words are independently reproduced with a disjoint prime set, and the universal O5 statement stays OPEN**>>
+Independent audit [x10-o5-res9-506-review.md](x10-o5-res9-506-review.md),
+verifier `verify_506_x10_o5_res9_audit.py` (my own automaton, dense integer
+toys checked against brute force, sliding-window modular trace, 107 primes in
+`[4598203, 4599989]` disjoint from the packet's `[4198333, 4199989]`, my own
+hit/joint DPs): the three default words `N_02_160`, `N5_02_150_12` and
+`N_02_168` reproduce every table cell (`P`, `P_0`, `Psi_0`, `Psi` and its
+argmin, `T_run`, `T_exact`, `u*`, `S_sum`, `Phi`, `Sigma0`, `S1`,
+`p_loc - Sigma0`, and the `RED`/`RES''`/`RED_exact`/`RES'''` decisions); the
+packet verifier's default rerun reports 6009 checks, 0 failed, `OK` (seven
+mutations tried: five caught, the unpinned Section 0 prose and one weakened
+floor check not). Repairs: R-O5R9-1 (`s = 0.029435...`, not `0.029434...`;
+`N_02_160` exceeds `s` by `0.000345`, and `1.64` times `s` stays right),
+R-O5R9-2 (the "in particular `sum P_d <= s - Psi_0`" step is invalid),
+R-O5R9-3 (Lemma 3.1's remaining case is empty for every `len`), R-O5R9-4
+(Remark 3.2a: `Tau < T_run` on the exact family and the condition fails when
+`Psi_0 > s`), R-O5R9-5 (`X6080` is in `RES''`, not `RED`), R-O5R9-6
+(`0.851343`), R-O5R9-7 (the O5 prime sets descend below `5998481`), R-O5R9-8
+(`2L Psi^2 = 0.70947`). No leaf is upgraded: O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
