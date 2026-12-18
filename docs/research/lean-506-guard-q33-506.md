@@ -68,12 +68,15 @@ New registered endpoints (each reports only axioms among
 
 ### 1.1 The `GateFacts` bundle
 
-`GateFacts n L u` (`Noisy5BLGuardCost`) has exactly the ten facts the `(S)`
-subtree consumes: the seven facts of `gate_facts` (word at least 35 bits,
-`0 < n`, and `n`, `L`, `n L`, `u`, `2 ^ 35` inside one word `Pw n L`) plus
-`u <= n`, `L <= n` and `L * (u + ceilLog2 L + 3) <= n`.
-`GateFacts.of_gate` derives it from the strong gate `gate L u n` (so every
-old endpoint keeps its statement through a wrapper), and
+`GateFacts n L u` (`Noisy5BLGuardCost`) bundles ten facts: the seven facts
+of `gate_facts` (word at least 35 bits, `0 < n`, and `n`, `L`, `n L`, `u`,
+`2 ^ 35` inside one word `Pw n L`) plus `u <= n`, `L <= n` and
+`L * (u + ceilLog2 L + 3) <= n`.  The `(S)` subtree consumes the seven
+(through `GateFacts.toTuple`, or `hW`/`h235` directly); the three
+arithmetic consequences are derived so that the bundle is closed under the
+weak gate's product bound, but no proof in the subtree uses them yet.
+`GateFacts.of_gate` derives the bundle from the strong gate `gate L u n`
+(so every old endpoint keeps its statement through a wrapper), and
 `GateFacts.of_gateSmall` derives it from `gateSmall L u n = true` and
 `34 <= u` (q32's `gateSmall_facts` plus the product bound
 `10 ^ 6 L (u + ceilLog2 L + 1) <= n`).  At `u + 34` with `6 <= u` the
@@ -99,8 +102,13 @@ from the twin by `GateFacts.of_gate`:
   `supLinOK_runsW`;
 * `Noisy5BLGuardRAM18.sUMYes_runsW`, `sConj_runsW`.
 
-Every one of the 23 old declarations is preserved verbatim as a wrapper, so
-no earlier verifier or registration changes.  The six places that used the
+Every one of the 23 old declarations is preserved as a wrapper, so no
+earlier verifier or registration changes: 22 verbatim, and `tauNum_fits`
+with its two unused binders renamed `_hn`/`_h17` to `hn`/`h17`
+(alpha-equivalent, no change of type).  Seven twins drop a hypothesis
+(`hL : 2 ≤ L` and/or `hu : 3 ≤ u`) that their proof does not use; dropping
+is a strengthening, and no twin adds or retypes a binder (the verifier
+checks this).  The six places that used the
 strong product bound directly (`RAM6`, `RAM7`, `RAM19`, `RAM21`) are outside
 the converted subtree and are untouched; inside it the only such place was
 `qCode_runs` (the `(Q)` stage, used only on the large-`L` branch), which is
@@ -130,6 +138,13 @@ the table), `bndGuard_runsHigh`, `GuardIn20High.of_mem_eq` and
 `lGuard_runsWHigh`, the last being `lGuard_runsW` with `GuardIn20` replaced
 by `GuardIn20High` and the same cost `400000 * (nL + 1)` and output bits.
 The address layout of the bundle is the `ScratchBelowLayout` of Section 6.
+
+`RAM25` also repeats `RAM24`'s Sections 3 and 4 (`psiOK_small_iff`,
+`psiOK_big_iff`, `ScratchBelowLayout`, `scratchBelowBase` and
+`exists_scratchBelowLayout`) under its own namespace.  The repeats are
+unused, unregistered and shadowed by the `open` of the `RAM24` versions;
+they are not covered by the registered-endpoint checks and should be
+removed in a later cleanup.
 
 ## 2. Runtime
 
@@ -201,8 +216,11 @@ table).  `exists_scratchBelowLayout` proves it for every admissible `n, L`, and
 `rb = bndBase + 2 GB L`, `gb = rb + nL`, `cb = 17`, `qbase = 21`,
 `gBase = 25`; the table then fits because `bndBase + 2 GB L <= Pw^4 <
 2 ^ width`.  So the obstruction is the *direction* of the current field,
-not the word size.  Porting `GuardIn20` and the `Runs` theorems to this
-direction is packet item (3)'s remaining work.
+not the word size.  The bundle `GuardIn20High` and the
+`(BND)`/`L`-conditional `Runs` chain are already ported to this direction in
+`RAM25` (Section 1.4); what remains for packet item (3) is an inhabited
+state for the bundle - and the fixed `SB` is itself an obstruction, as the
+next paragraph shows.
 
 The direction is not the whole obstruction.  `SB` is still a fixed
 constant, and the scratch cells `SB + k` can collide with the low regions:
@@ -238,7 +256,7 @@ STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the
   `Noisy5BLGuardRAM24.sBranch_runsW` / `lGuard_runsW` restate the branch and
   the `L`-conditional guard with `gateSmall L (u + 34) n` instead of the
   strong gate there.  `lake build --wfail` is clean for `RAM24` and for
-  `AssemblyP1`; the five registered `RAM24` endpoints report only
+  `AssemblyP1`; the six registered `RAM24` endpoints report only
   `[propext, Classical.choice, Quot.sound]`.
 - **Partial.** Packet item (2), interface only: `psiOK_small_iff` and
   `psiOK_big_iff` split `psiOK` into the branch bit plus the remaining
@@ -277,8 +295,9 @@ STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the
   items (2)-(5), in particular the one-`Runs` `psiOK` assembly, an inhabited
   guard bundle and the exact E43 theorem, are not done.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
-  `Noisy5BLGuardRAM24` and for `AssemblyP1`; the three new registered
-  endpoints report only `[propext, Classical.choice, Quot.sound]`), plus a
+  `Noisy5BLGuardRAM24` and for `AssemblyP1`; the thirteen registered
+  endpoints of `RAM24`/`RAM25` report only
+  `[propext, Classical.choice, Quot.sound]`), plus a
   structural, statement-level and mutation check of the parsed declarations
   in the verifier.  No independent review yet.
 - **Assumptions.** Exactly `epsilon = 1/20`; `n >= 1`, `2 <= L`;
@@ -306,4 +325,8 @@ STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the
   `origin/research/506-s50-leanq32-20261218` (`e76120a1`) with
   `origin/optimal-noisy` merged in.  Lean commits: `010da759` (the
   `GateFacts` refactor, the wrappers and `RAM24`), `7bd7bc88` (note,
-  verifier and E43 entry), `da96eaf7` (the `psiOK` interface lemmas).
+  verifier and E43 entry), `da96eaf7` (the `psiOK` interface lemmas),
+  `a52dcf43` (the scratch-below layout is satisfiable),
+  `ee1003d9` (`GuardIn20High` and the ported `(BND)`/`L`-conditional chain)
+  and `7641dd95` (the accumulator/scratch clash at the fixed `SB`);
+  `7e43978c` adds the status section and the `origin/optimal-noisy` merge.

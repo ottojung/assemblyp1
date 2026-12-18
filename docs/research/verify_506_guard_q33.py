@@ -19,9 +19,10 @@ The script does not restate the Lean declarations by substring search.  It
     that the strong gate at ``u + 34`` does not occur in them;
   * for each of the 23 refactored declarations of the ``(S)`` subtree: its
     ``GateFacts`` twin exists with a binder whose type is exactly
-    ``GateFacts n L u`` and no strong-gate binder, and the old declaration is
+    ``GateFacts n L u`` and no strong-gate binder, the old declaration is
     preserved as a wrapper with a ``hgate : gate L u n = true`` binder and
-    the same conclusion;
+    the same conclusion, and the twin adds or changes no other binder (it
+    may drop hypotheses, which strengthens it);
   * that ``RAM24`` introduces no program: no ``def``/``abbrev``, no ``Code``
     and no ``Runs`` token (this packet adds no cost tree; that part is
     asserted to be empty, not silently skipped);
@@ -167,6 +168,15 @@ def binder_parts(group: str) -> tuple[str, str] | None:
 def has_binder(sig: str, name: str, ty: str) -> bool:
     groups, _ = split_binders(sig)
     return any(binder_parts(g) == (name, ty) for g in groups)
+
+
+def binder_key(group: str) -> tuple[str, str]:
+    """Canonical key of a binder group: (name without ``_``, type), or the
+    raw text for unnamed groups such as instances."""
+    parts = binder_parts(group)
+    if parts is None:
+        return ("RAW", norm(group))
+    return (parts[0].lstrip("_"), parts[1])
 
 
 def any_binder_of_type(sig: str, ty: str) -> bool:
@@ -428,22 +438,37 @@ def check_branch_rewrites():
             check("K ≤ 400000 * (n * L + 1)" in nsig, "lGuard cost changed")
 
 
+def check_twin_shape(osig: str, nsig: str, name: str) -> None:
+    """The old statement is the wrapper; the twin may drop hypotheses (a
+    strengthening) but must not add one, change one, or change the
+    conclusion.  Its gate binder must be replaced by one ``GateFacts``."""
+    check(any_binder_of_type(nsig, "GateFacts n L u"),
+          f"{name} has no GateFacts n L u binder")
+    groups, nconcl = split_binders(nsig)
+    check(not any((p := binder_parts(g)) is not None and p[1] == "gate L u n = true"
+                  for g in groups), f"{name} still has a strong-gate binder")
+    check(has_binder(osig, "hgate", "gate L u n = true"),
+          f"{name}: the wrapper lost its strong-gate binder")
+    ogroups, oconcl = split_binders(osig)
+    check(oconcl == nconcl, f"wrapper conclusion differs from {name}")
+    okeys = [binder_key(g) for g in ogroups]
+    nkeys = [binder_key(g) for g in groups]
+    check(okeys.count(("hgate", "gate L u n = true")) == 1,
+          "expected exactly one strong-gate binder")
+    okeys.remove(("hgate", "gate L u n = true"))
+    gf = [k for k in nkeys if k[1] == "GateFacts n L u"]
+    check(len(gf) == 1, f"{name} has more than one GateFacts binder")
+    nkeys.remove(gf[0])
+    for k in nkeys:
+        check(k in okeys, f"{name} adds or changes a binder: {k}")
+        okeys.remove(k)
+
+
 def check_twins():
     for module, old_name, new_name in TWINS:
         path = ROOT / "AssemblyP1" / (module + ".lean")
         src = read(path)
-        osig = signature(src, old_name)
-        nsig = signature(src, new_name)
-        check(any_binder_of_type(nsig, "GateFacts n L u"),
-              f"{new_name} has no GateFacts n L u binder")
-        groups, _ = split_binders(nsig)
-        check(not any((p := binder_parts(g)) is not None and p[1] == "gate L u n = true"
-                      for g in groups), f"{new_name} still has a strong-gate binder")
-        check(has_binder(osig, "hgate", "gate L u n = true"),
-              f"{old_name} lost its strong-gate binder")
-        _, oconcl = split_binders(osig)
-        _, nconcl = split_binders(nsig)
-        check(oconcl == nconcl, f"{old_name} wrapper conclusion differs from {new_name}")
+        check_twin_shape(signature(src, old_name), signature(src, new_name), new_name)
 
 
 def check_ram24_empty():
@@ -570,6 +595,18 @@ def mutation_tests():
     must_fail("not inhabited L",
               lambda: check(signature(read(RAM25), "GuardIn20High.not_inhabited_at").replace(
                   "(2 ^ 100 - 1)", "(2 ^ 100)") == EXPECTED_NOT_INHABITED, "sig"))
+
+    # a twin that adds a hypothesis is a weakening, and one that changes the
+    # conclusion is not a twin: both must be rejected
+    osig = signature(src_cost, "smallFit")
+    nsig = signature(src_cost, "smallFit_of_gateFacts")
+    must_fail("twin added binder",
+              lambda: check_twin_shape(
+                  osig, nsig.replace("(hL : 2 ≤ L)", "(hx : 1 < n) (hL : 2 ≤ L)"),
+                  "smallFit_of_gateFacts"))
+    must_fail("twin changed conclusion",
+              lambda: check_twin_shape(osig, nsig.replace("Pw n L ^ 6", "Pw n L ^ 5"),
+                                       "smallFit_of_gateFacts"))
 
     # registration list
     must_fail("registrations", lambda: check(EXPECTED_REGISTRATIONS[1:] == EXPECTED_REGISTRATIONS,
