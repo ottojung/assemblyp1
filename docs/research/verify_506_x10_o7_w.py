@@ -234,24 +234,34 @@ for L in range(2, 101):
 
 # ------------------------------------------------------------------ [E]
 print("[E] n_L T_L and the logarithm certificate")
-L0 = 100000
-B0 = 2 * L0 + 12
-nL0 = 4 * B0 ** 4 * (B0 + 3)
-K0 = L0 // 25
-TL0 = F(comb(L0, K0 + 1) * 19 ** (L0 - K0 - 1), 20 ** L0)
-nT = nL0 * TL0
+
+
+def nT_at(L):
+    B = 2 * L + 12
+    nL = 4 * B ** 4 * (B + 3)
+    K = L // 25
+    TL = F(comb(L, K + 1) * 19 ** (L - K - 1), 20 ** L)
+    return B, nL * TL
+
+
 # exact magnitude sweep (evidence for how far below 10^5 the argument works)
-for Ls, k in [(50000, -1), (60000, -6), (67603, -9), (80000, -15), (100000, -24)]:
-    Bs = 2 * Ls + 12
-    ns = 4 * Bs ** 4 * (Bs + 3)
-    Ks = Ls // 25
-    Ts = F(comb(Ls, Ks + 1) * 19 ** (Ls - Ks - 1), 20 ** Ls)
-    val = ns * Ts
+for Ls, k in [(50000, -1), (60000, -6), (67603, -9), (73000, -12), (80000, -15), (100000, -24)]:
+    _, val = nT_at(Ls)
     check(F(10) ** k <= val < F(10) ** (k + 1), "n_L T_L bracket at L=%d" % Ls)
-check(nT <= F(1, 10 ** 15), "n_L T_L <= 1e-15 at L=10^5")
-check(nT <= F(1, 10 ** 20), "n_L T_L <= 1e-20 at L=10^5")
-check(nT >= F(1, 10 ** 24), "n_L T_L >= 1e-24 at L=10^5")
-check(nT < F(1, 10 ** 23), "n_L T_L < 1e-23 at L=10^5")
+
+B0, nT0 = nT_at(100000)
+check(nT0 <= F(1, 10 ** 15), "n_L T_L <= 1e-15 at L=10^5")
+check(nT0 <= F(1, 10 ** 20), "n_L T_L <= 1e-20 at L=10^5")
+check(nT0 >= F(1, 10 ** 24), "n_L T_L >= 1e-24 at L=10^5")
+check(nT0 < F(1, 10 ** 23), "n_L T_L < 1e-23 at L=10^5")
+
+# the threshold used by Theorem P: L_0 = 73000
+L0 = 73000
+B1, nT1 = nT_at(L0)
+check(nT1 <= F(1, 10 ** 11), "n_L T_L <= 1e-11 at L=73000")
+check(nT1 >= F(1, 10 ** 12), "n_L T_L >= 1e-12 at L=73000")
+check(B1 * B1 * F(105, 100) * nT1 <= F(1, 4), "B_0^2 (105/100) nT_0 <= 1/4")
+check(4 * 100000 <= 102 * (2 * L0 + 12), "log derivative of (2L+12)^2 nT_L < 0")
 
 # D(1/25+1/L0 || 1/20) >= 0.00112
 t = F(1, 25) + F(1, L0)
@@ -263,7 +273,7 @@ check(D_lo >= F(112, 100000), "D(1/25+1/L0||1/20) >= 0.00112 (got %s)" % float(D
 x = F(112, 100000)
 check(1 - x + x * x / 2 == F(9988806272, 10000000000), "alternating-series rational")
 check(F(10001, 10000) * (1 - x + x * x / 2) < 1, "monotonicity factor < 1")
-check((1 + F(2, 200012)) ** 5 <= F(10001, 10000), "(1+2/B)^5 <= 1.0001")
+check((1 + F(2, 146012)) ** 5 <= F(10001, 10000), "(1+2/B)^5 <= 1.0001")
 
 # ------------------------------------------------------------------ [F]
 print("[F] Lemma 4.2 on explicit instances")

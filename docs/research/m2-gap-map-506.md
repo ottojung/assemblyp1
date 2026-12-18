@@ -5593,14 +5593,14 @@ every `L >= 2` and every `0 <= j <= L`,
 `H_j = ((L-20j)^2-L-360j)/(L-j)`, `G_j = 1 + 19(59L+18)j/((L+342)(L-j))`,
 and the bound `|H_j|/G_j <= L+721`. It also proves the quantile-continuity
 comparison (transport coupling plus smoothing; the window-mass form) and
-Theorem P: for every `L >= 10^5`, `n <= n_L`, every box
+Theorem P: for every `L >= 73000`, `n <= n_L`, every box
 `I = prod_w [p_g(w)-tau_w, p_g(w)+tau_w]` with `Pr_g[I] >= 7/8` has
-`Pr_S[I] >= 1 - (2L+12) sqrt(1.05e-15) >= 0.993`, so `(6.1)` is **FALSE** at
-the two-run pair for every `L >= 10^5`; this settles the anti7 conjecture at
-the pair (the proof is Markov at the entrance scale, `n_L T_L <= 1e-15` from
-the Chernoff point mass and (JNEAR), no anti-concentration). The exact
-positive range `[4,464] u [466,600]` and the failure at `465` are untouched;
-the pair window `[601, 99999]` stays **OPEN**. Theorem T proves the
+`Pr_S[I] >= 1/2`, so `(6.1)` is **FALSE** at the two-run pair for every
+`L >= 73000`; this settles the anti7 conjecture at the pair (the proof is
+Markov at the entrance scale, `n_L T_L <= 1e-11` from the Chernoff point
+mass, (JNEAR) and monotonicity, no anti-concentration). The exact positive
+range `[4,464] u [466,600]` and the failure at `465` are untouched; the pair
+window `[601, 72999]` stays **OPEN**. Theorem T proves the
 circulant-Toeplitz structure of `M_g` and reduces `(H-cov)` to the symbol
 bound `min_k Lambda_k >= eta_L^2/(24L)`, which stays **OPEN** (the zero mode
 is uncontrolled). No leaf is upgraded: O7 remains **OPEN**; E27 keeps its
