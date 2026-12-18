@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q30-review-506.md](lean-506-guard-q30-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation and verifier only; no Lean statement changes); all ten packet items pass after the repairs; the count table, letter accumulators, (Q) table and derived scratch constants are prepared inputs that the E43 input model does not allow and remain unbuilt; GuardIn20's layout satisfiability is not proved; E43 stays OPEN.>>
-NOTE: [lean-506-guard-q30-506.md](lean-506-guard-q30-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet adds (BND) to the whole-guard assembly - drvLoop_frame proves the (BND) driver writes only its table region, bndStage_runs_frame gives the framed (BND) stage, GuardIn.of_frame transfers the q29 input bundle across it, and bndGuard_runs chains the table build, a reload, the (BND) bit test and guardMid_runs into one Runs of cost at most 7000 (nL + 1) with output bit gate && qConjOK && vConjOK && umConjOK && primOK && bndConjOK - but the (S) chain, the L-conditional structure of psiOK and (U') are not assembled, and the derived tables and scratch constants are still prepared inputs; it builds none of them.>>
+NOTE: [lean-506-guard-q31-506.md](lean-506-guard-q31-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet assembles the L-conditional guard fragment - lGuardCode branches on L < 18, sBranch_runs runs the (S) chain at exponent u + 34 after bumpU raises the exponent cell and register 2 and reloads the count base, and lGuard_runs bounds the fragment by 400000 (nL + 1) with output bit SconjSmall at u + 34 for L <= 17 and allOK for 18 <= L - but the strong gate at u + 34 is an extra hypothesis (psiOK only tests gateSmall there), the gate/primitivity/(V) conjuncts at u and (U') are not in the assembled output, GuardIn20's layout satisfiability and the derived tables remain unproved, and this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
