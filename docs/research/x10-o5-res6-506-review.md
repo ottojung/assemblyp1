@@ -72,6 +72,17 @@ rational log brackets (`10.178... > 10.150...`), while
 it holds for every `L >= 400`. Both consequences are checked at every toy
 in my verifier (the first as `P > c => Psi_0 > 0`); no error found.
 
+*Repair note (2026-12-18, independent audit R-O5R8-2, in
+[x10-o5-res8-506-review.md](x10-o5-res8-506-review.md)).* The step
+`S1 <= 1 - p_loc` written above is **false** on the scope: at `L = 400`,
+`S1 = 0.236488... > 0.229778... = 1 - p_loc` on `X6080`, `S1 = 0.272004...`
+on `XGEN` and `S1 = 0.262349...` on `V_02_151` (exact, res8 Section 4 and its
+independent audit). The conclusion is nevertheless correct, because the
+inequality the chain needs is `Q = P - P_0 <= 1 - p_loc`, which is true
+(disjointness of the `N = 1` origin events) and gives the same
+`Psi_0 >= P - c`. Read the displayed step with `Q` in place of `S1`; the
+conclusion `{P > c} subset RED_pos` is unchanged.
+
 ### Item 3 - the ceiling tuple: PASS
 
 The tuple `(P, P_0, S_sum, Sigma0) = (2/5, 1/4, 7/10, 11/20)` with
