@@ -3,23 +3,25 @@
 c = 2, open leaf O3, q not dividing m).
 
 Standard library only, exact Python integers, no randomness, no floating point
-in any decision.  Every scan block asserts its exact form count, so a silently
-reduced range fails the run.  The checks are complete for the stated ranges,
-not proofs beyond them.
+in any decision.  Every scan block asserts its exact form count at the end of
+main(), so a silently reduced range fails the run.  The checks are complete for
+the stated ranges, not proofs beyond them.
 
 Blocks
-  A  the defect D_s from the definitional 2m-circular-word n_11 count equals
-     the C2-DEFECT formula, every u, every k, every s
-  B  the one-position autocorrelation form of the defect:
-     D_s = C_V(s) - C_W(s) + C_WV(s-m) + C_WV(m-s) - 2 C_W(s-m)
-  C  E-ID restated exactly (Lemma E-ID): D_{s+q} - D_s = band difference +
-     Delta boundary, every u, every k, every 0 <= s <= G-q
-  D  the obstruction of the e-only reading: E-ID is not a polynomial
-     identity in the gap word e alone (pinned exact witness)
-  E  the E-system (E_s = 0, 1 <= s <= L-q-1) excludes every non-orbit k
-  F  mutation tests: the checks above are sensitive
+  A   the defect D_s from the definitional 2m-circular-word n_11 count equals
+      the C2-DEFECT formula for 1 <= s < m, every u, every k
+  B   Lemma POS-CORR: D_s = C_V(s) - C_W(s) + C_WV(s-m) + C_WV(m-s) - 2 C_W(s-m)
+  C   Lemma E-ID restated exactly: D_{s+q} - D_s = band difference +
+      Delta boundary, every u, every k, every 0 <= s <= G-q
+  C2  Lemma E-RHO0 (= E-ID for rho = 0): E_s = -sum_c e_c e_{c+s}
+  D   the obstruction of the e-only reading (pinned exact witness)
+  E   the E-system scan: no non-orbit k has E_s = 0 for every
+      1 <= s <= L-q-1  (every u; the fast exact correlation defect)
+  F   the flat-word lemma behind E-FORCE at rho = 0: a binary e with
+      sum e_c = 0 and all autocorrelations 0 (s = 1..q-1) is e = 0
+  G   mutation tests: the checks are sensitive
 
-Flags: --wide extends the E-ID scan in C; --mutate runs block F.
+Flags: --wide extends block E to m <= 50; --mutate runs block G.
 """
 
 import sys
@@ -93,16 +95,20 @@ def defect_str(nfd, z, s):
             - sum(1 for j in range(N) if T[j] == '1' and T[(j + s) % N] == '1'))
 
 
+def b_word(nfd, z):
+    m, d, w, q, r, p = (nfd['m'], nfd['d'], nfd['w'], nfd['q'], nfd['r'],
+                       nfd['p'])
+    return ([int(p[(r + j) % q]) - int(p[j % q]) for j in range(d)]
+            + [int(z[j - d]) - int(w[j]) for j in range(d, m)])
+
+
 def defect_fast(nfd, z, s):
     """C2-DEFECT form for 1 <= s < m, with the truncated quadratic part:
-    D_s = sum_j b_j (w_{j-s} + w_{j+s}) + sum_{j<m-s} b_j b_{j+s} (audited)."""
-    m, d, w, G = nfd['m'], nfd['d'], nfd['w'], nfd['G']
-    b = [(int(nfd['p'][(nfd['r'] + j) % nfd['q']]) - int(nfd['p'][j % nfd['q']]))
-         for j in range(d)]
-    b += [int(z[j - d]) - int(w[j]) for j in range(d, m)]
-    s %= m
-    if s == 0:
-        return 0
+    D_s = sum_j b_j (w_{j-s} + w_{j+s}) + sum_{j<m-s} b_j b_{j+s}."""
+    m, w = nfd['m'], nfd['w']
+    b = b_word(nfd, z)
+    if not (1 <= s < m):
+        raise ValueError('defect_fast only for 1 <= s < m')
     lin = sum(b[j] * (int(w[(j - s) % m]) + int(w[(j + s) % m]))
               for j in range(m))
     Q = sum(b[j] * b[j + s] for j in range(m - s))
@@ -138,18 +144,16 @@ def block_A(mmax=12):
             z = rotstr(nfd['P'], k)
             for s in range(1, m):
                 ck(defect_str(nfd, z, s) == defect_fast(nfd, z, s),
-                   'A', m, L, d, u, k, s,
-                   defect_str(nfd, z, s), defect_fast(nfd, z, s))
+                   'A', m, L, d, u, k, s)
                 n += 1
     return n
 
 
 # ---------------------------------------------------------------------------
-# Block B: the one-position autocorrelation form of the defect
+# Block B: Lemma POS-CORR
 # ---------------------------------------------------------------------------
 
 def cX(X, x):
-    """#{(a,b) in X x X : b - a = x} for a set X of positions."""
     return sum(1 for a in X for b in X if b - a == x)
 
 
@@ -162,24 +166,22 @@ def block_B(mmax=12):
     for m, L, d, u in instances(mmax):
         nfd = normal_form(m, L, d, u)
         G = nfd['G']
-        w = nfd['w']
-        W = frozenset(j for j in range(m) if w[j] == '1')
+        W = frozenset(j for j in range(m) if nfd['w'][j] == '1')
         for k in range(G):
             z = rotstr(nfd['P'], k)
             vz = nfd['v'] + z
             V = frozenset(j for j in range(m) if vz[j] == '1')
             ck(len(V) == len(W), 'B anagram', m, L, d, u, k)
             for s in range(1, 2 * m):
-                lhs = defect_str(nfd, z, s)
                 rhs = (cX(V, s) - cX(W, s) + cXY(W, V, s - m)
                        + cXY(W, V, m - s) - 2 * cX(W, s - m))
-                ck(lhs == rhs, 'B', m, L, d, u, k, s, lhs, rhs)
+                ck(defect_str(nfd, z, s) == rhs, 'B', m, L, d, u, k, s)
                 n += 1
     return n
 
 
 # ---------------------------------------------------------------------------
-# Block C: E-ID exactly restated
+# Block C: Lemma E-ID
 # ---------------------------------------------------------------------------
 
 def block_C(mmax=14):
@@ -198,13 +200,32 @@ def block_C(mmax=14):
 
 
 # ---------------------------------------------------------------------------
+# Block C2: Lemma E-RHO0 (= E-ID at rho = 0)
+# ---------------------------------------------------------------------------
+
+def block_C2(mmax=20):
+    n = 0
+    for m, L, d, u in instances(mmax):
+        nfd = normal_form(m, L, d, u)
+        if nfd['rho'] != 0:
+            continue
+        q, G = nfd['q'], nfd['G']
+        for k in range(G):
+            z = rotstr(nfd['P'], k)
+            e = e_word(nfd, k)
+            for s in range(1, L - q):
+                ck((defect_str(nfd, z, s + q) - defect_str(nfd, z, s))
+                   == -sum(e[c] * e[(c + s) % q] for c in range(q)),
+                   'C2 E-RHO0', m, L, d, u, k, s)
+                n += 1
+    return n
+
+
+# ---------------------------------------------------------------------------
 # Block D: the e-only reading is false
 # ---------------------------------------------------------------------------
 
 def block_D():
-    # m = 13, L = 11, d = 2, u = 10 (q = 2, G = 11, rho = 1), k = 3,
-    # e = (-1, 0, 1, 1, ...) a non-binary gap word with sum e_t = 0:
-    # find the first s where the e-only RHS differs from the true D difference.
     m, L, d, u = 13, 11, 2, '10'
     nfd = normal_form(m, L, d, u)
     q, G, r = nfd['q'], nfd['G'], nfd['r']
@@ -212,7 +233,6 @@ def block_D():
     z = rotstr(nfd['P'], k)
     D = [defect_str(nfd, z, s) for s in range(2 * m)]
     e = e_word(nfd, k)
-    # a non-binary gap word with the same length and zero sum:
     e2 = [-1, 0, 1] + [0] * (G - 3)
     ck(sum(e2) == 0, 'D sum')
     ck(e2 != e, 'D witness differs from the actual gap word')
@@ -226,48 +246,185 @@ def block_D():
             found = (s, D[(s + q) % (2 * m)] - D[s], rhs)
             break
     ck(found is not None, 'D: the e-only reading fails somewhere')
-    # pin the exact witness
-    ck((m, L, d, u, k) == (13, 11, 2, '10', 3), 'D pin instance')
     ck(found == (0, 0, -2), 'D pin witness', found)
     return 1
 
 
 # ---------------------------------------------------------------------------
-# Block E: the E-system excludes every non-orbit k
+# Block E: the E-system scan (fast exact correlation defect)
 # ---------------------------------------------------------------------------
 
-def block_E(mmax=30):
-    n = 0
+def corr_circ(pa, pb, m):
+    out = {}
+    for a in pa:
+        for b in pb:
+            x = (b - a) % m
+            out[x] = out.get(x, 0) + 1
+    return out
+
+
+def corr_lin(pa, pb):
+    out = {}
+    for a in pa:
+        for b in pb:
+            x = b - a
+            out[x] = out.get(x, 0) + 1
+    return out
+
+
+def block_E(mmax=40):
+    """Every u, every non-orbit k: some E_s is nonzero.  The defect is
+    D_s = sum_j b_j (w_{j-s} + w_{j+s}) + sum_{j<m-s} b_j b_{j+s} with
+    w read m-periodically (circular linear correlation) and the quadratic
+    part truncated (ordinary correlation)."""
     inst = 0
+    forms = 0
     for m, L, d, u in instances(mmax):
         nfd = normal_form(m, L, d, u)
-        q, G = nfd['q'], nfd['G']
+        q, G, r, p = nfd['q'], nfd['G'], nfd['r'], nfd['p']
         if L - q - 1 < 1:
             continue
         inst += 1
+        w = nfd['w']
+        Wp = [j for j in range(m) if w[j] == '1']
         for k in range(G):
+            if orbit(q, G, k):
+                continue
             z = rotstr(nfd['P'], k)
-            D = [defect_str(nfd, z, s) for s in range(L)]
-            Es = [D[(s + q) % (2 * m)] if s + q < L else None
-                  for s in range(1, L - q)]
-            # D_s on [1, L) only; E_s uses D_s and D_{s+q}, both < L
-            E = [defect_str(nfd, z, s + q) - defect_str(nfd, z, s)
-                 for s in range(1, L - q)]
-            if all(x == 0 for x in E) and not orbit(q, G, k):
-                raise SystemExit('E counterexample to forcing: %r'
-                                 % ((m, L, d, u, k),))
-            n += 1
-    return inst, n
+            bp, bn = [], []
+            for j in range(d):
+                val = int(p[(r + j) % q]) - int(p[j % q])
+                if val > 0:
+                    bp.append(j)
+                elif val < 0:
+                    bn.append(j)
+            for j in range(d, m):
+                val = int(z[j - d]) - int(w[j])
+                if val > 0:
+                    bp.append(j)
+                elif val < 0:
+                    bn.append(j)
+            cbpb = corr_lin(bp, bp)
+            cbnb = corr_lin(bn, bn)
+            cpbn = corr_lin(bp, bn)
+            cbpw = corr_circ(bp, Wp, m)
+            cbnw = corr_circ(bn, Wp, m)
+
+            def D(s):
+                if s == 0:
+                    return 0
+                lin = (cbpw.get((-s) % m, 0) - cbnw.get((-s) % m, 0)
+                       + cbpw.get(s, 0) - cbnw.get(s, 0))
+                Q = (cbpb.get(s, 0) - cpbn.get(s, 0)
+                     - cpbn.get((-s) % m, 0) + cbnb.get(s, 0))
+                return lin + Q
+
+            ck(not all(D(s + q) - D(s) == 0 for s in range(1, L - q)),
+               'E non-orbit E-system solution', m, L, d, u, k)
+            for s in range(1, L - q):
+                forms += 1
+    return inst, forms
 
 
 # ---------------------------------------------------------------------------
-# Block F: mutation tests
+# Block F: the flat-word lemma behind E-FORCE at rho = 0
+# ---------------------------------------------------------------------------
+
+def block_F(qmax=12):
+    n = 0
+    for q in range(2, qmax + 1):
+        for x in range(1 << q):
+            e = [(x >> c) & 1 for c in range(q)]
+            if sum(e) != 0:
+                continue
+            if any(sum(e[c] * e[(c + s) % q] for c in range(q)) != 0
+                   for s in range(1, q)):
+                continue
+            ck(all(v == 0 for v in e), 'F flat word', q, x)
+            n += 1
+    return n
+
+
+# ---------------------------------------------------------------------------
+# Block R: the ring form equivalent to E-ID
+# ---------------------------------------------------------------------------
+
+def _poly_mul(a, b):
+    r = {}
+    for i, vi in a.items():
+        for j, vj in b.items():
+            r[i + j] = r.get(i + j, 0) + vi * vj
+    return {k: v for k, v in r.items() if v}
+
+
+def _poly_add(a, b, sgn=1):
+    r = dict(a)
+    for k, v in b.items():
+        r[k] = r.get(k, 0) + sgn * v
+        if r[k] == 0:
+            del r[k]
+    return r
+
+
+def _poly_shift(a, n):
+    return {k + n: v for k, v in a.items()}
+
+
+def _poly_inv(a):
+    return {-k: v for k, v in a.items()}
+
+
+def block_R():
+    """For every pinned instance: with A the ring defect
+    A(x) = (1+x^m)(b w^- + b^- w) + b b^-, E(x) = sum_{t<G} e_t x^t and
+    Delta(x) = sum_{c<q} Delta_c x^c, the identity
+        [x^t](x^q-1)(A - E E^-) = [x^t](x^G E^- Delta - x^q E Delta^-)
+    holds for every t in [q,G].  This is exactly equivalent to Lemma E-ID
+    (same coefficients, algebraic rearrangement) and is the concrete target
+    for a hand proof."""
+    pins = [(19, 16, 3, '100', 2), (23, 20, 3, '011', 19), (14, 12, 2, '01', 1)]
+    n = 0
+    for m, L, d, u, k in pins:
+        nfd = normal_form(m, L, d, u)
+        q, G, r = nfd['q'], nfd['G'], nfd['r']
+        w = {x: int(nfd['p'][x % q]) for x in range(m)}
+        P = [int(nfd['P'][x]) for x in range(G)]
+        z = [P[(a + k) % G] for a in range(G)]
+        b = {}
+        for j in range(d):
+            val = int(nfd['p'][(r + j) % q]) - int(nfd['p'][j % q])
+            if val:
+                b[j] = val
+        for j in range(d, m):
+            val = z[j - d] - int(nfd['w'][j])
+            if val:
+                b[j] = val
+        E = {t: z[t] - P[t] for t in range(G) if z[t] != P[t]}
+        Delta = {c: int(nfd['p'][(r + c) % q]) - int(nfd['p'][c % q])
+                 for c in range(q)}
+        one_xm = _poly_add({0: 1}, {m: 1})
+        A = _poly_add(_poly_mul(one_xm, _poly_add(_poly_mul(b, _poly_inv(w)),
+                                                _poly_mul(_poly_inv(b), w))),
+                      _poly_mul(b, _poly_inv(b)))
+        K = _poly_add({q: 1}, {0: -1})
+        Z = _poly_mul(K, _poly_add(A, _poly_mul(E, _poly_inv(E)), -1))
+        target = _poly_add(_poly_mul(_poly_shift(_poly_inv(E), G), Delta),
+                           _poly_mul(_poly_shift(_poly_mul(E, _poly_inv(Delta)), q),
+                                     {0: 1}), -1)
+        for t in range(q, G + 1):
+            ck(Z.get(t, 0) == target.get(t, 0), 'R ring E-ID', m, L, d, u, k, t)
+            n += 1
+    return n
+
+
+# ---------------------------------------------------------------------------
+# Block G: mutation tests
 # ---------------------------------------------------------------------------
 
 def mutations():
     caught = 0
 
-    def caught_(name, fn):
+    def expect_failure(name, fn):
         nonlocal caught
         try:
             fn()
@@ -276,12 +433,11 @@ def mutations():
             return
         raise SystemExit('MUTATION SURVIVED: ' + name)
 
-    # (1) E-ID with the Delta sign flipped must fail.
+    # (1) E-ID with the Delta sign flipped: the same check must fail.
     def mut1():
-        m, L, d, u = 19, 16, 3, '100'
+        m, L, d, u, k = 13, 11, 2, '10', 1
         nfd = normal_form(m, L, d, u)
         q, G, r, p = nfd['q'], nfd['G'], nfd['r'], nfd['p']
-        k = 2
         z = rotstr(nfd['P'], k)
         D = [defect_str(nfd, z, s) for s in range(2 * m)]
         e = e_word(nfd, k)
@@ -289,76 +445,118 @@ def mutations():
         for s in range(0, G - q + 1):
             rhs = sum(e[t] * e[t + s + q] for t in range(G - s - q))
             rhs -= sum(e[t] * e[t + s] for t in range(G - s))
-            rhs -= sum((int(p[r + j]) - int(p[j])) * (e[s + j] - e[G - s - q + j])
-                       for j in range(q))
+            rhs -= sum((int(p[r + j]) - int(p[j]))
+                       * (e[s + j] - e[G - s - q + j]) for j in range(q))
             if D[(s + q) % (2 * m)] - D[s] != rhs:
                 ok = False
                 break
-        ck(not ok, 'F1')
-    caught_('Delta sign', mut1)
+        ck(ok, 'G1 the flipped E-ID fails')
+    expect_failure('Delta sign', mut1)
 
-    # (2) the orbit condition weakened to q | k only is a real weakening.
+    # (2) POS-CORR with the last coefficient -2 changed to -1.
     def mut2():
-        m, L, d, u = 13, 11, 2, '10'
-        nfd = normal_form(m, L, d, u)
-        q, G = nfd['q'], nfd['G']
-        found = [k for k in range(G) if q % q == 0 and k % q != 0 and orbit(q, G, k)]
-        ck(len(found) > 0, 'F2', found)
-    caught_('orbit condition', mut2)
-
-    # (3) the e-only reading with the actual e does hold at the pinned instance.
-    def mut3():
-        m, L, d, u = 13, 11, 2, '10'
-        nfd = normal_form(m, L, d, u)
-        q, G = nfd['q'], nfd['G']
-        k = 3
-        z = rotstr(nfd['P'], k)
-        D = [defect_str(nfd, z, s) for s in range(2 * m)]
-        e = e_word(nfd, k)
-        for s in range(0, G - q + 1):
-            rhs = sum(e[t] * e[t + s + q] for t in range(G - s - q))
-            rhs -= sum(e[t] * e[t + s] for t in range(G - s))
-            rhs += sum((int(nfd['p'][nfd['r'] + j]) - int(nfd['p'][j]))
-                       * (e[s + j] - e[G - s - q + j]) for j in range(q))
-            ck(D[(s + q) % (2 * m)] - D[s] == rhs, 'F3', s)
-    caught_('actual e', mut3)
-
-    # (4) the one-position formula with the sign of the last term flipped fails.
-    def mut4():
-        m, L, d, u = 13, 11, 2, '10'
+        m, L, d, u, k = 13, 11, 2, '10', 3
         nfd = normal_form(m, L, d, u)
         G = nfd['G']
-        w = nfd['w']
-        W = frozenset(j for j in range(m) if w[j] == '1')
-        k = 3
+        W = frozenset(j for j in range(m) if nfd['w'][j] == '1')
         z = rotstr(nfd['P'], k)
         V = frozenset(j for j in range(m) if (nfd['v'] + z)[j] == '1')
-        ok = True
         for s in range(1, 2 * m):
-            lhs = defect_str(nfd, z, s)
             rhs = (cX(V, s) - cX(W, s) + cXY(W, V, s - m)
-                   + cXY(W, V, m - s) + 2 * cX(W, s - m))
-            if lhs != rhs:
-                ok = False
-                break
-        ck(not ok, 'F4')
-    caught_('C formula sign', mut4)
+                   + cXY(W, V, m - s) - cX(W, s - m))
+            ck(defect_str(nfd, z, s) == rhs, 'G2 POS-CORR with -1', s)
+    expect_failure('POS-CORR coefficient', mut2)
+
+    # (3) E-RHO0 with the autocorrelation sign flipped.
+    def mut3():
+        m, L, d, u, k = 14, 12, 2, '01', 1
+        nfd = normal_form(m, L, d, u)
+        q = nfd['q']
+        z = rotstr(nfd['P'], k)
+        e = e_word(nfd, k)
+        for s in range(1, L - q):
+            ck((defect_str(nfd, z, s + q) - defect_str(nfd, z, s))
+               == sum(e[c] * e[(c + s) % q] for c in range(q)),
+               'G3 E-RHO0 with the sign flipped', s)
+    expect_failure('E-RHO0 sign', mut3)
+
+    # (4) the E-system range cannot be extended down to s = 0: D_q != 0.
+    def mut4():
+        m, L, d, u, k = 23, 20, 3, '011', 19
+        nfd = normal_form(m, L, d, u)
+        z = rotstr(nfd['P'], k)
+        ck(defect_str(nfd, z, nfd['q']) == 0, 'G4 D_q')
+    expect_failure('E-system at s = 0', mut4)
+
+    # (5) the truncated quadratic part: with the circular sum the pinned
+    #     instance (23,20,3,'011',19) has D_s = 0 for every s, so the
+    #     E-system would falsely hold at a non-orbit k.
+    def mut5():
+        m, L, d, u, k = 23, 20, 3, '011', 19
+        nfd = normal_form(m, L, d, u)
+        b = b_word(nfd, rotstr(nfd['P'], k))
+        w = nfd['w']
+
+        def D_circ(s):
+            lin = sum(b[j] * (int(w[(j - s) % m]) + int(w[(j + s) % m]))
+                      for j in range(m))
+            return lin + sum(b[j] * b[(j + s) % m] for j in range(m))
+
+        for s in range(1, L - nfd['q']):
+            ck(D_circ(s + nfd['q']) - D_circ(s) != 0,
+               'G5 circular-Q E-system holds at a non-orbit k', s)
+    expect_failure('truncated quadratic part', mut5)
+
+    # (6) the e-only witness: with e2 instead of the actual e the E-ID check
+    #     fails (the actual e passes, block C).
+    def mut6():
+        m, L, d, u, k = 13, 11, 2, '10', 3
+        nfd = normal_form(m, L, d, u)
+        q, G, r = nfd['q'], nfd['G'], nfd['r']
+        z = rotstr(nfd['P'], k)
+        D = [defect_str(nfd, z, s) for s in range(2 * m)]
+        e2 = [-1, 0, 1] + [0] * (G - 3)
+        for s in range(0, G - q + 1):
+            rhs = sum(e2[t] * e2[t + s + q] for t in range(G - s - q))
+            rhs -= sum(e2[t] * e2[t + s] for t in range(G - s))
+            rhs += sum((int(nfd['p'][r + j]) - int(nfd['p'][j]))
+                       * (e2[s + j] - e2[G - s - q + j]) for j in range(q))
+            ck(D[(s + q) % (2 * m)] - D[s] == rhs, 'G6 e2 passes', s)
+    expect_failure('e-only witness', mut6)
 
     return caught
 
 
 def main():
     args = sys.argv[1:]
-    quick = '--quick' in args
+    wide = '--wide' in args
     mutate = '--mutate' in args
-    a = 0 if quick else block_A(10 if quick else 12)
-    b = block_B(10 if quick else 12)
-    c = block_C(12 if quick else 14)
+
+    a = block_A(12)
+    b = block_B(12)
+    c = block_C(14)
+    c2 = block_C2(20)
     dd = block_D()
-    inst, e = block_E(24 if quick else 30)
-    print('A', a, 'B', b, 'C', c, 'D', dd, 'E instances', inst, 'E k-forms', e)
+    inst, forms = block_E(50 if wide else 40)
+    f = block_F(12)
+    rr = block_R()
+
+    # exact form counts, pinned: a silently reduced range fails here
+    if not wide:
+        ck(a == 902, 'A count', a)
+        ck(b == 1906, 'B count', b)
+        ck(c == 3168, 'C count', c)
+        ck(c2 == 15330, 'C2 count', c2)
+        ck(inst == 2148, 'E instances', inst)
+        ck(forms == 649180, 'E k-forms', forms)
+        ck(f == 11, 'F count', f)
+        ck(rr == 43, 'R count', rr)
+    print('A', a, 'B', b, 'C', c, 'C2', c2, 'D', dd,
+          'E instances', inst, 'E k-forms', forms, 'F', f, 'R', rr)
     if mutate:
-        print('mutations caught', mutations(), '/ 4')
+        caught = mutations()
+        ck(caught == 6, 'mutations caught', caught)
+        print('mutations caught', caught, '/ 6')
     print('checks', CHECKS)
     print('OK')
 

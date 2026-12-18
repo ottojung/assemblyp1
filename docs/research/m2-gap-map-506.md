@@ -2288,6 +2288,31 @@ stay OPEN. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B11-1, R-O3B11-2 (every range of Theorem BASE-11 re-derived: [1,q) by Lemma RESID, [d,2d) and (3d+rho,4d+rho) by the weight bounds with E_F+E_H >= Q(rho), [4d+rho,G0) by R3 and the pointwise |Delta_{a+k-rho}| <= |F(a)|+|H(a)|, [2d,3d+rho] the audited WIN-BASE-EXT, and the band [q,d) by AFF-D0 and BAND-BOUND; the BAND-BOUND proof's "at most 2 Q(j)" step is false for k >= q and is repaired by splitting k = (C-1)q+k2 and using E-SUM on the full periods and RESID on the remainder; R3-RANGE is scoped to G = G0, where it is used, since (iii) fails at G > G0; an independent exhaustive search finds no counterexample to BASE-11 (value or kernel) for q <= 11, D0 <= 3 (12,975,876 instances) or q <= 12, D0 <= 2 (15,851,392), with WEIGHTS, R3-RANGE, RESID, AFF-D0, BAND-BOUND and the exact BASE-BAND bound clean in the same runs); item 2 **PASS** (MID-CLOSED-U follows exactly: at T* = 5D0 the descent lands at k0 in [2d,4d+rho], inside BASE-11, at T* > 5D0 it is the audited END-WINDOW; kernel and orbit condition propagate; independently reproduced on the middle range for q <= 8, D0 <= 3); item 3 **PASS with repair** R-O3B11-3 (the fixed-k monotonicity for k >= 2d does not follow from FIX-K-GEN; the repaired case split -- G-DIFF-POS for k <= 4d+rho, the shifted FIX-K-GEN descent for k > G-d, MID-CLOSED-U for the middle range -- proves the same nonvanishing at the lag G-d; h >= 2d, E-ID, the E-system forcing and c = 3 stay OPEN); item 4 **PASS** (each failed-approach claim checked: the crude (7D0-C)Q(j)-E_H arithmetic, the non-affinity pin -9,-16,-24, the b-form route not completed, the exact NSD proof still open); item 5 **PASS** (O3 stays OPEN, no leaf upgraded, milestone 2 not complete, no repaired claim reintroduced, no merged theorem contradicted); item 6 **PASS with caveats** (packet verifier rerun: default 10220492 checks OK, --wide 30967276 OK, --mutate 8/8; statement-level mutations: D <= -1 is caught, but removing the kernel assertion, A-EFIX, A-weights, E-affine or B-Hwin survives, as in earlier audits); `O3` stays **OPEN**>>
 
+**Progress and exact obstructions (2026-12-18, O3-EID packet).** The note
+[x10-o3-eid-506.md](x10-o3-eid-506.md) (exact verifier
+[verify_506_x10_o3_eid.py](verify_506_x10_o3_eid.py), `46847` checks, `OK`,
+`6/6` mutations caught) attacks the last inputs of the `ROT-CLS-(1)` route
+at `q ∤ m` and separates them exactly. New structural lemma POS-CORR
+(PROVED): the defect is a difference of one-position autocorrelations,
+`D_s = C_V(s) - C_W(s) + C_{WV}(s-m) + C_{WV}(m-s) - 2 C_W(s-m)`, with `W`
+the one-positions of `w` and `V` those of `v z`. `E-ID` (the exact
+`q`-shift identity of the defect at a general lag, restated in Sec. 3.1) is
+**PROVED for `rho = 0`** (Lemma E-RHO0: `D_{s+q}-D_s = -sum_c e_c e_{c+s}`)
+and **OPEN for `rho != 0`**; it is not a polynomial identity in the gap
+word `e` alone (pinned witness), which is the exact content of the recorded
+`b`-form obstruction. A ring form exactly equivalent to E-ID is isolated
+(Sec. 3.3). The E-system forcing is **PROVED for `rho = 0`** (Theorem
+E-FORCE-0: the autocorrelation equations on a full period force `e = 0` by
+the circulant/Fourier argument, hence `minperiod(p) | gcd(q,k) < q`) and
+**OPEN for `rho != 0`**; the exact scan over every `u` finds no non-orbit
+`k` with all `E_s = 0` for `m <= 40` (`2148` instances, `649180` forms) and
+`m <= 50` (`7600` instances, `4917996` forms), extending the audited
+`m <= 30` scan. For `ROT-CLS-(1)`: `h < 2d` is the audited Corollary
+ROT-CLS-11; `h >= 2d` stays OPEN with the exact obstruction that the
+witness lag `s0 = G-d` is `>= L` and the E-system cannot step from `s0`
+back into `[1,L)` (it needs `s0 <= L-1`). `c = 3` is not started. **O3
+stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
