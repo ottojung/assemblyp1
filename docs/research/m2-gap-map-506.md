@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q22-review-506.md](lean-506-guard-q22-review-506.md) §Verdict
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (documentation, verifier and one comment-only Lean docstring; no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q22-506.md](lean-506-guard-q22-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet refines three word-level pieces of the (S) branch's linear conjunct smallLinOK operationally - the exact absLeSqrt comparison of one support word as the word test d^2 (L n) <= t den^2 executed by the reused q20 block at cost 15 with the smallOK bit (linCmp_runs), the multiplicity-dependent constant B_w = clog 2 ((2L+c-1)/c) computed from c at cost 10*clog 2 ((2L+c-1)/c)+19, at most 79 for L <= 17 (bsmallCode_runs, bsmallCode_cost_le), and the threshold numerator 10^5 (c+1)(u+B) at cost 11 with every intermediate word proved below 2^width under the gate (tauNumStage_runs, tauNum_fits) - but the per-read accumulation of fhatInt, the multiplicity countSmall, the absolute numerator d and the constant B2 = 2*56^(L-1) are not refined and remain prepared inputs, so the (S) branch is not assembled and the short-circuit assembly of psiOK is not done, hence the whole-guard O(nL) runtime is not proved.>>
+AUDIT: [lean-506-guard-q23-review-506.md](lean-506-guard-q23-review-506.md) §Verdict
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (documentation and verifier; no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q23-506.md](lean-506-guard-q23-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet refines the per-read window products of mInt operationally - the match count and the power 59^m of each of the two linear (L-1)-windows of a read, split by parity into the positive and negative accumulators and summed over all reads - as one Runs fhatCode of cost n (56 L + 22) + 11 (at most 78 n L + 11), leaving (rAccP : Z) - rAccN = fhatInt w r hL with every intermediate word proved below 2^width under the gate and L <= 17; the stage takes as prepared inputs the flat read and genome regions, the register constants L, 1, 2, 58, the bases rb and gb, n, the window start p and the candidate window wv; but the multiplicity countSmall, the absolute numerator d, the support enumeration, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -3237,6 +3237,62 @@ and **O4 stays OPEN.**
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X3-1-R-X3-11 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-17, O4 law4 packet; unaudited).**
+The note [x10-o4-law4-506.md](x10-o4-law4-506.md) (exact verifier
+[verify_506_x10_o4_law4.py](verify_506_x10_o4_law4.py), `3016` exact checks, `8` of
+`8` mutations caught) attacks the two-sided (MI) of the repaired law3 Section 6 at
+`e = L/4` (`m = 4`, `N = e-3`, `A = gA_4^N`). Proved: the exact Riccati
+recurrence `rho(k) = k p_0/(p_1(N-k+1) + p_2(2N-k+2) rho(k-1))` for the ratios
+`rho(k) = A_{k-1}/A_k` (Lemma Q1); the binomial comparison
+`A_k >= s^N Bin(N, p_1/s)_k` with the exact counterexample
+`A_2 > s^2 B_2` at `N = 2` to its reverse (Lemma Q2); the whole `j = 0` row of
+(MI) with `b_0 = 1` (Lemma Z0, `T_{0,j} = 1 - tau_j` and `N tau_j <= 1`); the
+lower half `T_{j,j'} >= (1-tau_j)(1-tau_{j'})` of (MI) for every pair
+(Lemma Z2); and `U'_0, V'_0 >= (39/400)^{3(m-1)}` uniformly on the family
+(Lemma Z3, `7.9*10^-10` at `m = 4`; exact values `0.322088, 0.286460` at `d = e`
+and `0.974392, 0.286521` at `d = e+1`, `e = 64`). Computed exact: with
+`b_j^2 = sup_{3 <= N <= 20, 50, 100} N(T_{j,j}-1)` (`1201.32, 1.31062*10^6,
+3.20289*10^9, ...` for `j = 1..9`) the two-sided (MI) holds on that whole range
+for every `j, j' <= 9`; the supremum is at `N = 3` for `j <= 6`. **Not proved:
+the upper half for `j, j' >= 1`** (the missing input is a two-sided ratio estimate
+in the far tail: the plain binomial upper bound is false, the MGF route needs
+the unproved Gaussian second-difference inequality and `N >> 1200(j+j')^2`, and
+Chernoff/Markov lose a factor `R_1(M) ~ 10^{15} N`); goal 3 stays conditional.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
+**Independent audit (2026-12-18, O4 law4 audit).**
+The note [x10-o4-law4-506.md](x10-o4-law4-506.md) is independently
+audited in [x10-o4-law4-506-review.md](x10-o4-law4-506-review.md) §0 (own
+exact verifier
+[verify_506_x10_o4_law4_audit.py](verify_506_x10_o4_law4_audit.py),
+`11506` exact checks, about `35 s`, `15 MB` peak memory, `6` of `6`
+mutations caught, no shared code): **PASS with repairs** R-X4-1-R-X4-12
+(applied on this audit branch; the repaired note is not re-audited). The
+`e = 64` values `0.322088, 0.286460, 0.974392, 0.286521` reproduce by an
+independent full-zero-atom route, as do `b_j^2` (`1201.32, 1.31062*10^6,
+...`), the supremum locations (`N = 3` for `j <= 6`; `4, 4, 5` for
+`j = 7, 8, 9`), the two-sided (MI) on the whole range for **both** bulk
+laws `gA_4` and `gT_4`, the Chebyshev lower half for every pair
+`j, j' <= 9`, the Riccati recurrence to `N = 100`, and the exact
+counterexample `A_2 = 142495206 > 116596804 = s^2 B_2`. Repairs: R-X4-1
+Lemma Z3's product identity is false (the conclusion is reproved at
+`m = 4`, the only case used); R-X4-2 `N tau_j <= 1` fails for `j > M`
+(exact at `N = 3, j = 9`) and the sum display lacked `60^{-4N}`; R-X4-3
+`rho` is nondecreasing, not nonincreasing (the same slip as in law3's
+Lemma X3, whose conclusion is correct); R-X4-4 three `j = 1` table entries
+(`1201.15, 1201.07, 1200.80` at `N = 4, 5, 50`); R-X4-5 `2000` pair checks
+(not `2700`) and `3016` exact checks (not `3007`); R-X4-6 the companion
+verifier checks `gA_4` only; R-X4-7 the exact `e = 512` coefficients decay
+far faster than their bound, so `S_c = 24.43` (dominated by `j = 1`, not
+`j = 9`) and the conditional bound is `9.0*10^12` with the proved `u_0` or
+`2.3*10^4` with the exact `U'_0, V'_0` (not `2*10^27` / `10^12`); R-X4-8
+`R_1(M) = 10798 N` (not `10^{15} N`); R-X4-9-R-X4-12 minor corrections.
+(Info-Upper) stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X4-1-R-X4-12 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -4912,6 +4968,37 @@ range qualitatively; `(6.1*)` outside `[4,419]`, `(H-cov)` in general and
 keeps its label.
 
 **Independent audit (2026-12-17, `o7anti2audit` packet).** [x10-o7-anti2-506-review.md](x10-o7-anti2-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti2_audit.py](verify_506_x10_o7_anti2_audit.py), 236860 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (the generating function, full_d, the m_d formula and the a_d formula are correct and independently reproduce the direct sums; R-O7A2-1: the displayed e_L recurrence misses the factor 59^{-(K_L+1)} in both cases - the packet verifier implements the correct one; R-O7A2-2: 59 e_L is not 59^{K+1} e_L and no T is defined in Section 0; R-O7A2-9: O(K_L) holds for d = O(1), as used; the L=4 values Var_g/eta_L^2 and Var_S/eta_L^2 are correct, recomputed exactly and matched against the brute-force variance); item 2 **PASS** (the exact sweep L=4..600 is independently reproduced: envelope range [4,419], first failure 420, failure intervals [420,421],[464,466],[508,511],[552,555] and no others, both box sides at every L, variance range [4,464], failure only at 465, recovery at 466; the extension of the audited [4,80] is strict; x_25 matches the audited pin but is not tested by the packet verifier); item 3 **PASS with repairs** (the per-coordinate inequality, the band sandwich with 2/x_L and the per-lambda Bernstein step are correct; R-O7A2-3: t_w <= Delta_w is not proved for an arbitrary witness - it is exact for the D1 box; R-O7A2-4: the displayed lambda_* and best exponent are not optimal, the correct bound is (n/2) t^T M_S^{-1} t; R-O7A2-5: (H-cov) is stated for M_g only, the M_S analogue is a separate hypothesis (verified finite L=4..10 here), |Delta|^2 needs max_w |Delta_w|, and the factor against n x_L^2/8 is 96 L(L+2), not 24 L(L+2)(1+c_*/3); R-O7A2-7: the exact oracle gain is 1.3762 at L=4, not <= 1.36, because verify_506_lemmaw_multi.py's joint second moment omits the sign (-1)^{k+k'}; the n=1 joint box sup 931/12500 is exact); item 4 **PASS with repairs** (the note states it as a report of attempts; R-O7A2-6 narrows the gap map's can extend); item 5 **PASS** (O7 stays OPEN, E27 keeps its label, (6.1*) outside the range, (H-cov) and (6.1) in general remain open, no leaf upgraded, no removed claim reintroduced, no merged theorem contradicted; the note names research/506-s50-o7anti2-20261217 and 20261717 occurs nowhere in the repository); item 6 **PASS with repairs** (the verifier reruns OK (5010 exact checks) in 2m14s at 34 MB and kills 9 of 10 real mutations, the survivor a slack n-bound; R-O7A2-8: [A]'s normalisation and [G]'s m_d check are constant-level, x_25 is not pinned, the variance recovery at 466 and the separate box sides are not checked, [H] is missing from the Section 7 list)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Exact Chernoff squeeze and band ledger (2026-12-17, `o7anti3` packet;
+unaudited).** The note [x10-o7-anti3-506.md](x10-o7-anti3-506.md) §0 (exact
+verifier [verify_506_x10_o7_anti3.py](verify_506_x10_o7_anti3.py), 140 exact
+checks) continues the anti2 packet on the non-Chernoff joint question. Proved:
+the exact per-read Chernoff reduction with the exact MGF (E1); the squeeze
+`Bernstein <= exact Chernoff <= Gauss + O(t^3 m_3/v^3)` for one coordinate
+(E2), so the non-Bernstein tilt cannot extend the range qualitatively (the
+optimal tilt is `t/v_x -> 0`, `t = x_L/2`); the exact band sandwich
+`Gap <= sup_t [Pr_g[A(w*) >= t] - Pr_S[A(w*) >= t + 2 eta_L]]`, whose right
+side is `>= 7/8` at the `g`-quantile, so it cannot refute `(6.1)` (E3); and
+translation invariance of the middle block, `M(w_a, w_{a'}) = c_{a'-a}` (E5).
+Verified finite exact: the audited sweep `L = 4..600` is independently
+reproduced (envelope failure intervals `[420,421]`, `[464,466]`,
+`[508,511]`, `[552,555]`; variance range `[4,464]` with the single failure at
+`465`, recovery at `466`), the split certificate has the same range, and the
+exact Chernoff certificate holds at `L = 4,10,25,100,466,600` and provably
+fails at `465` for every tilt (the Bernstein exponent is an upper bound);
+`(H-cov)` is re-verified for `M_g` at `L = 4..8` and `M_S` at `L = 4..6` with
+positive exact `LDL^T` pivots, and the middle block `d - c >= 1/(24L)` at
+`L = 4..8`. The three genuinely non-Chernoff routes are documented as
+**open** with their precise missing statements: a uniform Edgeworth
+expansion with explicit error at `n_L`; a computable comparison law (the
+product law is obstructed by J2, the Gaussian route needs the LLT, the
+per-coordinate sandwich is off by `2/x_L >= 26.6` at `L = 4`); and a
+polynomial exact recursion (the per-read support is `3^L`, J1, with no
+factorisation). `(6.1*)` outside `[4,464]`, `(H-cov)` in general and `(6.1)`
+in general remain **OPEN**. Lemma W and O7 stay **OPEN**; E27 keeps its
+label.
+
+**Independent audit (2026-12-18, `o7anti3audit` packet).** [x10-o7-anti3-506-review.md](x10-o7-anti3-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_anti3_audit.py](verify_506_x10_o7_anti3_audit.py), 11049 exact checks, no shared code): AUDIT-STATUS: <<item 1 **PASS with repairs** (R-O7A3-1: `E_g` and `E_S` as displayed are not the Chernoff exponents of the tails the witness needs - the note has `M_g(+u) e^{-u phi_g}` (upper-tail `g`, wrong phi sign) and `M_S(-u) e^{+u phi_S}` (lower-tail `S`, wrong phi sign); the correct forms are `E_g = sup[u t - log(M_g(-u) e^{u phi_g})]` and `E_S = sup[u t - log(M_S(u) e^{-u phi_S})]`; the corrected forms are exact at `L = 4,10,25,100` and (with `--long`) at `466,600`, and the `[C]` decisions are unchanged); item 2 **PASS with repairs** (the Bernstein half is correct with the audited centred range `(60/59) eta`; the Taylor half is numerically correct at `L = 4` for both truths, but the third-derivative bound `m3 e^{u b}` is asserted without proof and the `O(.)` constant is not explicit; R-O7A3-2: the squeeze gives `Ber <= E <= Gauss + O(.)`, so "the exact Chernoff exponent is bounded above by the Bernstein exponent" is the wrong direction, and the `L = 465` failure is true but proved by a tangent argument in the audit verifier, not by the Bernstein squeeze; the exact-variance Bernstein certificate holds again on `[466,600]`, so "fails beyond the range" is inaccurate); item 3 **PASS with repairs** (the sandwich is correct and cannot refute `(6.1)`; R-O7A3-3: the first inequality needs `w* = argmax ell` - the proof uses it - and the "second term is 0 at the `7/8` quantile" needs `t + 2 eta` above the `S`-support, not just `A <= eta`; checked exactly at `L = 4`); item 4 **PASS** (Lemma E5 is correct: the middle-block entry depends only on the cyclic separation; verified by brute force at `L = 4, 5` and by the independent DP at `L = 4..8`; R-O7A3-4 corrects Section 4's "constancy of `c_s` is verified finite, not proved", which contradicted E5); item 5 **PASS** (the sweep `L = 4..600` is independently reproduced: envelope failures exactly `(420,421),(464,466),(508,511),(552,555)`, variance range `[4,464]` with `465` the only failure and recovery at `466`, the split certificate the same range; `(H-cov)` for `M_g` at `L = 4..8` and `M_S` at `L = 4..6` reproduced by an independent 2-D DP with all `LDL^T` pivots positive, the middle block `d - c >= 1/(24L)` at `L = 4..8`, the diagonal consistency at `L = 4..8`; the `n = 1` joint box sup `931/12500` reproduced, also restricted to the band); item 6 **PASS with repairs** (the four failure reports are real as stated after R-O7A3-5: Corollary S4 and M3 are quoted with their `L >= 10^5` scope; the polynomial-recursion route is reported as open, not as an impossibility); item 7 **PASS** (O7 stays OPEN, E27 keeps its label, `(6.1*)` outside the range, `(H-cov)` in general and `(6.1)` in general stay open, no leaf upgraded, no claim removed by an earlier audit reintroduced); item 8 **PASS with repairs** (the packet verifier reruns `OK (140 exact checks)` in 2m04s (`OK (156 exact checks)` in 6m19s with `--long`); it is not vacuous - real mutations of `K_L`, the profile count and the sign of `f` are killed - but the `465` check only tests the Bernstein failure and does not test the exact Chernoff failure, the envelope interval list is pinned only in its first four entries, `[E]` checks the single-coordinate sup but not the joint box sup, and `[B]` is insensitive to the `(40/59)` constant because that term is negligible there)>>. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
