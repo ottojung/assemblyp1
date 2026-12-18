@@ -34,6 +34,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 RAM26 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM26.lean"
+RAM27 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM27.lean"
+RAM24 = ROOT / "AssemblyP1" / "Noisy5BLGuardRAM24.lean"
 MAIN = ROOT / "AssemblyP1.lean"
 
 CHECKS = 0
@@ -164,7 +166,24 @@ EXPECTED_REGISTRATIONS = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM26.uCode_preserves_zero_one",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM26.gateSmall_at_u34_of_gate",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM26.bigCode_runs",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM27.nL_lt_SBw",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM27.SBw_ne_acc",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM27.fixed_SB_clash_at",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM27.SBw_add_lt_width",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM27.exists_scratchBelowLayoutW",
 ]
+
+EXPECTED_SBW = "def SBw (n L : ℕ) : ℕ := Pw n L ^ 2"
+
+EXPECTED_SBW_DECLS = {
+    "nL_lt_SBw": "(n L : ℕ) : n * L + 4 < SBw n L",
+    "SBw_ne_acc": "(n L : ℕ) : SBw n L + 3 ≠ n * L + 4",
+    "fixed_SB_clash_at": ": AssemblyP1.Noisy5BLGuardRAM19.SB + 3 = 1 * (2 ^ 100 - 1) + 4",
+    "SBw_add_lt_width": "(n L k : ℕ) (hk : k < 16) : SBw n L + k < 2 ^ width n L",
+    "exists_scratchBelowLayoutW": "{n L u : ℕ} (hF : GateFacts n L u) : "
+        "∃ bndBase rb gb cb qbase gBase : ℕ, "
+        "ScratchBelowLayoutW n L u bndBase rb gb cb qbase gBase",
+}
 
 FORBIDDEN = ("sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
              "extern", "implemented_by", "opaque")
@@ -206,7 +225,8 @@ def check_bigcode_content():
 def check_registrations():
     lines = [l.strip() for l in MAIN.read_text(encoding="utf-8").splitlines()]
     found = [l for l in lines
-             if l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM26.")]
+             if l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM26.")
+             or l.startswith("#print axioms AssemblyP1.Noisy5BLGuardRAM27.")]
     check(found == EXPECTED_REGISTRATIONS,
           "registration list differs: %r" % (found,))
     check("import AssemblyP1.Noisy5BLGuardRAM26" in lines,
@@ -214,9 +234,40 @@ def check_registrations():
 
 
 def check_forbidden():
-    src = read(RAM26)
-    for token in FORBIDDEN:
-        check(not re.search(r"\b" + token + r"\b", src), f"RAM26 contains {token}")
+    for path, name in ((RAM26, "RAM26"), (RAM27, "RAM27")):
+        src = read(path)
+        for token in FORBIDDEN:
+            check(not re.search(r"\b" + token + r"\b", src), f"{name} contains {token}")
+
+
+def struct_fields(src: str, name: str) -> list[tuple[str, str]]:
+    m = re.search(r"^structure " + re.escape(name) + r"\b.*?\bwhere\b", src, re.M | re.S)
+    if not m:
+        raise Fail(name + " structure not found")
+    rest = src[m.end():]
+    fields = []
+    for line in rest.splitlines():
+        if not line.strip():
+            continue
+        if not line.startswith("  "):
+            break
+        mm = re.match(r"\s+(\w+) : (.+)$", line)
+        if not mm:
+            break
+        fields.append((mm.group(1), norm(mm.group(2))))
+    return fields
+
+
+def check_ram27():
+    src = read(RAM27)
+    check(definition(src, "SBw") == "Pw n L ^ 2", "SBw definition differs")
+    for name, expected in EXPECTED_SBW_DECLS.items():
+        check(signature(src, name) == expected, f"{name} statement differs")
+    old = struct_fields(read(RAM24), "ScratchBelowLayout")
+    new = struct_fields(src, "ScratchBelowLayoutW")
+    expected_fields = [(k, v.replace("SB", "SBw n L")) for k, v in old]
+    check(new == expected_fields,
+          "ScratchBelowLayoutW is not ScratchBelowLayout with SB -> SBw: %r" % (new,))
 
 
 # ---------------------------------------------------------------------------
@@ -275,6 +326,26 @@ def mutation_tests():
         must_fail("gateSmall " + mut[:40], lambda m=mut: check(
             m == EXPECTED_GATESMALL, "sig"))
 
+    # RAM27 mutations
+    src27 = read(RAM27)
+    must_fail("SBw body", lambda: check(
+        definition(src27, "SBw") == "Pw n L ^ 3", "sbw"))
+    must_fail("nL_lt_SBw", lambda: check(
+        signature(src27, "nL_lt_SBw").replace("n * L + 4", "n * L + 5") ==
+        EXPECTED_SBW_DECLS["nL_lt_SBw"], "sig"))
+    must_fail("SBw_ne_acc", lambda: check(
+        signature(src27, "SBw_ne_acc").replace("SBw", "SB") ==
+        EXPECTED_SBW_DECLS["SBw_ne_acc"], "sig"))
+    must_fail("exists layout W", lambda: check(
+        signature(src27, "exists_scratchBelowLayoutW").replace(
+            "ScratchBelowLayoutW", "ScratchBelowLayout") ==
+        EXPECTED_SBW_DECLS["exists_scratchBelowLayoutW"], "sig"))
+    fields = struct_fields(src27, "ScratchBelowLayoutW")
+    fields[1] = ("hSB", "bndBase + 2 * GB L ≤ SBw n L")
+    must_fail("layout W hSB", lambda: check(
+        fields == [(k, v.replace("SB", "SBw n L")) for k, v in
+                   struct_fields(read(RAM24), "ScratchBelowLayout")], "fields"))
+
     # registrations
     must_fail("registrations", lambda: check(
         EXPECTED_REGISTRATIONS[:-1] == EXPECTED_REGISTRATIONS, "regs"))
@@ -291,6 +362,7 @@ def main() -> int:
         check_programs()
         check_statements()
         check_bigcode_content()
+        check_ram27()
         check_registrations()
         check_forbidden()
         mutation_tests()

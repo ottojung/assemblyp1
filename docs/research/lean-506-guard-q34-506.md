@@ -41,7 +41,7 @@ than matching by substring, and rejects a statement-level mutation suite).
 | Packet item | State in this note |
 |---|---|
 | (1) Assemble the common gate, primitivity, `(V)` and `(U')` stages with the `L`-conditional guard into one `Runs` outputting exactly `psiOK`, naming every cost | **PARTIAL: the large-`L` branch is DONE.** `Noisy5BLGuardRAM26.bigCode_runs` is one `Runs` of `bigCode = uSetup; uCode; branch (U') (lGuard) fail` whose output bit is exactly `psiOK` for `18 <= L`, with cost at most `800000 * (nL + 1)`. The small-`L` branch (common gate/primitivity/`(V)` before `(S)`) is not assembled. |
-| (2) An inhabited `GuardIn20`-style layout with `SB` depending on the word width | **NOT DONE.** The fixed-`SB` obstruction of `GuardIn20High.not_inhabited_at` is unchanged. |
+| (2) An inhabited `GuardIn20`-style layout with `SB` depending on the word width | **PARTIAL (arithmetic core).** `SBw n L := Pw n L ^ 2` is width-dependent, every low region is below it (`nL_lt_SBw`), so the q33 clash is impossible (`SBw_ne_acc`), and the address layout with `SBw` is satisfiable for every admissible `n, L` (`exists_scratchBelowLayoutW`). The `GuardIn20` bundle is still written with the fixed `SB`; no state is constructed. |
 | (3) Build the derived tables inside the guard program in `O(nL)` | **NOT DONE.** They remain prepared inputs. |
 | (4) The exact E43 theorem with an explicit `C` | **NOT DONE.** E43 remains OPEN (Section 7). |
 
@@ -50,7 +50,12 @@ New registered endpoints (each reports only axioms among
 `Noisy5BLGuardRAM26.uSetup_spec`,
 `Noisy5BLGuardRAM26.uCode_preserves_zero_one`,
 `Noisy5BLGuardRAM26.gateSmall_at_u34_of_gate`,
-`Noisy5BLGuardRAM26.bigCode_runs`.
+`Noisy5BLGuardRAM26.bigCode_runs`,
+`Noisy5BLGuardRAM27.nL_lt_SBw`,
+`Noisy5BLGuardRAM27.SBw_ne_acc`,
+`Noisy5BLGuardRAM27.fixed_SB_clash_at`,
+`Noisy5BLGuardRAM27.SBw_add_lt_width`,
+`Noisy5BLGuardRAM27.exists_scratchBelowLayoutW`.
 
 ## 1. What is established
 
@@ -99,6 +104,20 @@ The final bit is exact because `psiOK_big_iff` gives, for `18 <= L`,
 (the `(BND)`/`(Q)`/`(V)`/`(UM)`/primitivity/gate chain) in `outOK`; when
 `(U')` fails, the failure leaf writes `0`, which is `psiOK` because `uOK`
 failed.
+
+### 1.5 A width-dependent scratch base
+
+`Noisy5BLGuardRAM27` defines `SBw n L := Pw n L ^ 2`.  Since
+`n L + L + 2 < Pw n L`, every low region is strictly below `SBw`
+(`nL_lt_SBw`: `n L + 4 < SBw n L`), so the clash used by
+`GuardIn20High.not_inhabited_at` cannot occur (`SBw_ne_acc`), while at the
+old fixed base the instance is real (`fixed_SB_clash_at`:
+`SB + 3 = 1 * (2 ^ 100 - 1) + 4`).  The high scratch cells `SBw + k`,
+`k < 16`, still fit a word (`SBw_add_lt_width`).  `ScratchBelowLayoutW` is
+the q33 address-only layout with `SB` replaced by `SBw`, and
+`exists_scratchBelowLayoutW` proves it satisfiable for every admissible
+`n, L`.  This is arithmetic only: the `GuardIn20` bundle still has the
+fixed `SB`, and no state is constructed.
 
 ## 2. Runtime
 
@@ -174,7 +193,7 @@ packet item (1), but it does not assemble the small-`L` branch, does not
 construct an inhabited guard layout and does not build the derived
 tables.  E43 stays OPEN.
 
-STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard into one Runs whose output bit is exactly psiOK (bigCode_runs, cost at most 800000 (nL + 1)), but the small-L branch, an inhabited GuardIn20 layout with width-dependent SB and the derived tables are not done, so this is not the E43 theorem.>>
+STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard into one Runs whose output bit is exactly psiOK (bigCode_runs, cost at most 800000 (nL + 1)) and gives a width-dependent scratch base SBw with a satisfiable address layout (exists_scratchBelowLayoutW, SBw_ne_acc), but the small-L branch, an inhabited GuardIn20 bundle and the derived tables are not done, so this is not the E43 theorem.>>
 
 ## Status
 
@@ -187,9 +206,13 @@ STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard 
   registered `RAM26` endpoints report only
   `[propext, Classical.choice, Quot.sound]`.
 - **Partial.** Packet item (1) on the small-`L` branch (Section 4).
-- **Not done.** Item (2) (inhabited layout with a width-dependent `SB`),
-  item (3) (derived tables inside the program), item (4) (the exact E43
-  theorem with an explicit `C`).
+- **Partial, item (2).** The width-dependent base `SBw` removes the
+  arithmetic clash and supports the address layout for every admissible
+  `n, L` (Section 1.5); the bundle is not re-parameterised and no state is
+  inhabited.
+- **Not done.** The inhabited `GuardIn20` bundle, item (3) (derived tables
+  inside the program), item (4) (the exact E43 theorem with an explicit
+  `C`).
 - **Exact next step.** Assemble the small branch: run the gate, `(V)` and
   `(U')` at `u`, then `sBranch_runsW` at `u + 34`, with a layout bundle
   that separates the primitivity failure array from the count table,
@@ -230,6 +253,7 @@ STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard 
   array (or a proof that the `(S)` chain writes only cells `1` and `5`);
   then a width-dependent `SB` layout.
 - **Branch and commit.** `research/506-s50-leanq34-20261218`, based on
-  `origin/optimal-noisy` (`e99d1a93`).  Lean commit: `a522bb21` (the
-  large-`L` assembly and its registrations); the note, verifier and gap-map
-  update follow in a later commit.
+  `origin/optimal-noisy` (`e99d1a93`).  Lean commits: `a522bb21` (the
+  large-`L` assembly and its registrations) and the following commit
+  (`Noisy5BLGuardRAM27`, the width-dependent scratch base); the note,
+  verifier and gap-map update follow in a later commit.
