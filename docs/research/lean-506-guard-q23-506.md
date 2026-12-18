@@ -2,8 +2,10 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM13.lean`, the per-read window products of
-`mInt` and their accumulation into `fhatInt` refined operationally**.  No
-independent review of this packet exists yet.  Session 50, 2026-12-17,
+`mInt` and their accumulation into `fhatInt` refined operationally**.  Independently
+reviewed in [lean-506-guard-q23-review-506.md](lean-506-guard-q23-review-506.md):
+PASS with repairs R1-R3 (documentation and verifier; no Lean statement
+changes), E43 stays OPEN.  Session 50, 2026-12-17,
 branch `research/506-s50-leanq23-20261217`, based on
 `origin/research/506-s50-leanq22-20261217` (tip `c093acc2`) with
 `origin/optimal-noisy` merged in.  Exactly `epsilon = 1/20`; no other noise
@@ -181,12 +183,19 @@ absolute numerator `d`, the constant `B2 = 2 * 56^(L-1)`, the support
 enumeration, the `smallLinOK` bit, the `(S)` conjunction of the three bits
 and the short-circuit assembly of `psiOK`.
 
-Inputs still prepared rather than computed in this module: the
-multiplicity `c = countSmall hL g w`, the word `B2 = 2 * 56^(L-1)`, the
-absolute numerator `d`, and the support `suppSmall` (the stage is for one
-window start `p`; the loop over the support is not built).
+Inputs prepared rather than computed in this module: the flat read region
+(`n` reads of length `L` at base `rb`) and the flat genome region (`L`
+letters at base `gb`); the register constants `L`, `1`, `2` and `58`; the
+bases `rb` and `gb`; the number of reads `n`; the window start `p < L` and
+the candidate window `wv = nodeWindow g p`.  The word fits `FhFits n L` are
+not assumed where the gate is available: `fhFits_of_gate` derives them from
+`gate L u n = true`, `2 <= L`, `3 <= u` and `L <= 17`.  Still prepared
+downstream: the multiplicity `c = countSmall hL g w`, the word
+`B2 = 2 * 56^(L-1)`, the absolute numerator `d`, and the support
+`suppSmall` (the stage is for one window start `p`; the loop over the
+support is not built).
 
-STATUS: <<E43 stays OPEN: this packet refines the per-read window products of mInt operationally - the match count and the power 59^m of each of the two linear (L-1)-windows of a read, split by parity into the positive and negative accumulators and summed over all reads - as one Runs fhatCode of cost n (56 L + 22) + 11 (at most 78 n L + 11), leaving (rAccP : Z) - rAccN = fhatInt w r hL with every intermediate word proved below 2^width under the gate and L <= 17; but the multiplicity countSmall, the absolute numerator d, the support enumeration, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
+STATUS: <<E43 stays OPEN: this packet refines the per-read window products of mInt operationally - the match count and the power 59^m of each of the two linear (L-1)-windows of a read, split by parity into the positive and negative accumulators and summed over all reads - as one Runs fhatCode of cost n (56 L + 22) + 11 (at most 78 n L + 11), leaving (rAccP : Z) - rAccN = fhatInt w r hL with every intermediate word proved below 2^width under the gate and L <= 17; the stage takes as prepared inputs the flat read and genome regions, the register constants L, 1, 2, 58, the bases rb and gb, n, the window start p and the candidate window wv; but the multiplicity countSmall, the absolute numerator d, the support enumeration, the smallLinOK bit, the (S) assembly and the short-circuit assembly of psiOK are not refined, so the whole-guard O(nL) runtime is not proved.>>
 
 ## 3. What the verifier checks
 
@@ -198,10 +207,14 @@ checks with exact integer arithmetic:
   distinct);
 * the exact opcode and operand sequence of `winBody`, `winSetup`,
   `winSplit`, `readTail` and `initBlock`, and the exact code trees
-  `winLoop`, `winStage`, `readBody` and `fhatCode` (a small parser, not a
-  substring search);
-* the full declarations (binders and type) of the registered endpoints,
-  compared verbatim after whitespace normalisation - not by substring;
+  `winLoop`, `winStage0`, `winStage1`, `readBody` and `fhatCode` (a small
+  parser, not a substring search);
+* the full declarations (binders and type) of the registered endpoints
+  and of eleven pinned auxiliary declarations (`winPairs_length`,
+  `pairsProd_eq_signed`, `pairsMatch_winPairs`, `zInt_eq_pairsProd`,
+  `nodeWindow_apply`, `pos_neg_words`, `tInt_eq_readPos_sub` and the four
+  block length lemmas), compared verbatim after whitespace normalisation -
+  not by substring;
 * the `Runs` costs stated in the module against the parsed programs
   (`27`, `28 (L-1-k) + 1`, `15`, `17`, `28 L + 7`, `56 L + 21`,
   `i (56 L + 22) + 1`, `9`, `n (56 L + 22) + 11`), and the constant
@@ -212,8 +225,9 @@ checks with exact integer arithmetic:
   `extern`, `implemented_by` or `opaque` occurs in the module;
 * the exact ordered list of `#print axioms AssemblyP1.Noisy5BLGuardRAM13.*`
   registrations in `AssemblyP1.lean`;
-* a mutation suite (immediate, opcode, operand, dropped instruction, code
-  tree, cost, bound and statement-level mutations) is rejected.
+* a mutation suite of nineteen mutations (immediate, opcode, operand,
+  dropped instruction, code tree, cost, bound, statement-level, registration
+  and auxiliary-statement mutations) is rejected.
 
 It checks no proof term; those are checked by `lake build`.
 
@@ -236,7 +250,9 @@ It checks no proof term; those are checked by `lake build`.
   the module and for `AssemblyP1`; the thirteen registered endpoints report
   only `[propext, Classical.choice, Quot.sound]`), plus a structural,
   statement-level and arithmetic check of the parsed programs and
-  declarations in the verifier.  Not yet independently reviewed.
+  declarations in the verifier.  Independently reviewed in
+  [lean-506-guard-q23-review-506.md](lean-506-guard-q23-review-506.md):
+  PASS with repairs R1-R3 (documentation and verifier).
 - **Assumptions.** Exactly `epsilon = 1/20` (the stages are combinatorial
   and do not use the noise rate); `n >= 1`, `2 <= L <= 17` where the `(S)`
   branch applies; word width `width n L`; `gate L u n = true` where the
@@ -246,6 +262,7 @@ It checks no proof term; those are checked by `lake build`.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM13.lean`; the thirteen
   `#print axioms` registrations in `AssemblyP1.lean`;
   [verify_506_guard_q23.py](verify_506_guard_q23.py);
+  [verify_506_guard_q23_review_instance.lean](verify_506_guard_q23_review_instance.lean);
   [m2-gap-map-506.md](m2-gap-map-506.md) entry E43;
   `python3 docs/research/verify_506_m2_gap_map.py`;
   `python3 scripts/check-research-docs.py`.
