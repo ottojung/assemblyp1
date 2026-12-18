@@ -229,9 +229,7 @@ and does not build the derived tables.  E43 stays OPEN.
 
 STATUS: <<E43 stays OPEN: this packet removes the strong gate at u + 34 from the (S) chain and restates sBranch_runs and lGuard_runs with gateSmall there (GateFacts.of_gateSmall, sBranch_runsW, lGuard_runsW), but the common gate/primitivity/(V)/(U') stages are not assembled into one Runs outputting psiOK, the GuardIn20 layout and the derived tables remain unfinished, so this is not the E43 theorem.>>
 
-## Status at pause
-
-Paused by the owner on 2026-12-18 (work resumes Tuesday).
+## Status
 
 - **Done.** Packet item (1) for the `(S)` chain: the `GateFacts` bundle
   (`Noisy5BLGuardCost`) replaces `hgate` in 23 `(S)`-subtree declarations,
@@ -246,9 +244,16 @@ Paused by the owner on 2026-12-18 (work resumes Tuesday).
   `psiOK_big_iff` split `psiOK` into the branch bit plus the remaining
   common bits (`gate`, `primOK`, `vConjOK` at `u + 2`, `uOK`), but the
   common stages are not assembled into one `Runs`.
-- **Not done.** Items (3)-(5): a `GuardIn20` layout with `SB` depending on
-  `width n L`, the derived tables built inside the guard program, and the
-  exact E43 theorem with an explicit `C`.  E43 stays OPEN.
+- **Partial, item (3).** The table/scratch order is flipped in
+  `ScratchBelowLayout` and proved satisfiable for every admissible `n, L`
+  (`exists_scratchBelowLayout`), the bundle `GuardIn20High` and the whole
+  `L`-conditional chain are ported to it (`lGuard_runsWHigh`), and
+  `GuardIn20High.not_inhabited_at` shows that the fixed `SB` itself must
+  become width-dependent (a scratch cell collides with an accumulator at
+  `n = 1`, `L = 2 ^ 100 - 1`).
+- **Not done.** Item (2)'s one-`Runs` `psiOK` assembly, item (4) (the
+  derived tables built inside the guard program), and item (5), the exact
+  E43 theorem with an explicit `C`.  E43 stays OPEN.
 - **Exact next step.** On the small branch, run the common stages
   (`gateCode`, `primCode`, `vumCode`, the `(U')` comparison) after
   `lGuard_runsW` and prove one `Runs` whose output bit is `psiOK` via
