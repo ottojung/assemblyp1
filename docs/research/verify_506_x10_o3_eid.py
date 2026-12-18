@@ -534,8 +534,8 @@ def main():
 
     a = block_A(12)
     b = block_B(12)
-    c = block_C(14)
-    c2 = block_C2(20)
+    c = block_C(18)
+    c2 = block_C2(24)
     dd = block_D()
     inst, forms = block_E(50 if wide else 40)
     f = block_F(12)
@@ -545,8 +545,8 @@ def main():
     if not wide:
         ck(a == 902, 'A count', a)
         ck(b == 1906, 'B count', b)
-        ck(c == 3168, 'C count', c)
-        ck(c2 == 15330, 'C2 count', c2)
+        ck(c == 10300, 'C count', c)
+        ck(c2 == 40172, 'C2 count', c2)
         ck(inst == 2148, 'E instances', inst)
         ck(forms == 649180, 'E k-forms', forms)
         ck(f == 11, 'F count', f)
