@@ -2153,6 +2153,58 @@ even with all four the reduction reaches the base only for `k <= d` at
 
 AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B8-1, R-O3B8-2 (WINDOW-BASE re-derived: (i) is FIX-K-GEN at fixed `K` with the right direction and scope, (ii) is G-DIFF-POS summed with `k <= G-d`, (iv) uses (ii) at fixed `k*`; reproduced on every mask for `q <= 5` ((iii)), `q <= 4` ((i), (ii), (iv)): `2288`/`4576`/`31656`/`1128` checks, `10056` equal steps all with `minperiod | gcd(q,K)`, strict domination exercised; but (iii)'s single step at `rho = 0` has `m = 6d`, outside G-DIFF-POS, and is SLIP-ZERO; and `T* = max(5D0, ...)` lies in `[5D0, max(5D0,T-2D0)]`, not `[3D0,T-2D0]`); item 2 **PASS** (MID-CLOSED re-derived: the only hypothesis is the base statement at `T = 5D0` (value and kernel), the two cases `T* = 5D0` and `T* > 5D0` are correct, the kernel propagates because every inequality is an equality, and the orbit condition is preserved since `k* = k (mod q)`; at `rho = 0` the base is SLIP-ZERO, reproduced exhaustively for `q <= 5`, `D0 <= 3`, `T in [5D0,5D0+2]`, every `k`, every `p`: `24804` forms, `7578` zeros, kernel exact; the middle range at `rho = 0` reproduced for `q <= 6`, `D0 <= 2`, `T in [5D0,5D0+3]`: `7680` middle forms, `3024` off-orbit zeros all at `minperiod < q`); item 3 **PASS** (CORNER-G proof re-derived line by line; reproduced by a different method, the definitional defect: `q <= 6`, every `rho`, `k < q`, `T in {5,6,7}`, `10344` mask checks, identity exact, `2544` equalities each iff `k`-invariant); item 4 **PASS** (COMP-INV proof re-derived (`N-2|X|_1`, `|S|_1 = 2|w|_1 = |T|_1`), CUT-CRIT re-derived; reproduced for `q <= 4`, `D0 <= 2`: `4128` complement checks, `1188` row sums zero, `4128` cut identities, and `D <= 0` exactly when the cut weight is `>= 0` on every mask); item 5 **PASS** (D-INV, band MONO-ALL and BASE-1 are labelled COMPUTED only and their ranges match the packet verifier; the narrowed claim is the base7 proposition's range `k <= d` at `T = 5D0`, and RED is vacuous there while FIX-K gives no upper bound on `D(G0,k)`, so no listed result covers `d < k < G0-d`); item 6 **PASS** (the R-O3B7-6 witness reproduces exactly: `q = 4`, `D0 = 1`, `rho = 2`, `T = 5`, `k = 1`, `p = 1100`, `D = -8,-8`, `K = 21`, not `K`-invariant; the b-form attempt at E-ID records no explicit counterexample); item 7 **PASS with repair** R-O3B8-3 (E-ID reproduced over the full packet range by a different method, the definitional lag defect and direct `e`, `Delta`: `42936` forms, no failure; the form count is reproduced from the loops; labelled COMPUTED, not proved; the scan is `7 <= m <= 18`, the lower bound was unstated); item 8 **PASS** (`ROT-CLS-(1)` for `q ∤ m` and O3 stay OPEN, no leaf upgraded, no earlier-audited claim reintroduced, no merged theorem contradicted); item 9 **PASS with caveats** (packet verifier rerun `494759` checks, `OK`, `128` s, `15` MB; `11/11` built-in mutations caught; my extra mutations: reduced ranges in B/C/E/F/H/J and the E step `k -> k+1` are caught, while a reduced `T` range in block D and removal of the COMP-INV, C-equality, G/H-kernel or window/base-nonpositivity assertions survive, the kernel branches being exercised with `17792`/`11772` off-orbit zeros); `O3` stays **OPEN**>>
 
+**Progress, affine window reduction (2026-12-18, O3-base9 packet).** The
+note [x10-o3-base9-506.md](x10-o3-base9-506.md) (branch
+`research/506-s50-o3base9-20261218`, based on the audited base8 tip; exact
+verifier [verify_506_x10_o3_base9.py](verify_506_x10_o3_base9.py),
+`555947` checks, `OK`, about `3.9` min, `8/8` mutations caught, audited
+below) proves a new reduction of the window part of the base. **Lemma
+WIN-AFF (PROVED):** at the window `k = 2d+j` the base form is exactly
+affine in `D0`, `D(D0) = D0 X + Y` with
+`X = -(5/2)Q(j) - (3/2)Q(j-rho) + (1/2)Q(rho)` and `Y` an explicit boundary
+form. **Lemma X-NSD (PROVED):** `X` is negative semidefinite as a quadratic
+form for every `q`, `rho`, `j`, with kernel the words invariant under the
+shifts `rho` and `j`; the proof is the trigonometric inequality
+`5|1-y|^2 + 3|1-y/x|^2 >= |1-x|^2` on the unit circle (Lemma TRIG,
+equality iff `x = y = 1`). Hence (Corollaries D0-MONO, WIN-RED, WIN-KERN)
+`D` is nonincreasing in `D0` at the window, **the base at the window for
+every `D0 >= 1` is equivalent to the corner `D0 = 1`** (BASE-1 at the
+window, scanned `q <= 14`, still **OPEN**), and the window kernel for
+`D0 >= 2` follows from the `D0 = 1` value bound. The window base is now
+proved for `rho = 0` (imported SLIP-ZERO), `j = 0` and `j = rho` (closed
+forms `-D0 Q(rho)`, `-2D0 Q(rho)`). Also proved: the same-`T` step
+`D(G,k+q) - D(G,k) = Q(j) - Q(rho-j)` for `2d <= k <= G-d-q`, from
+FIX-K-GEN and G-DIFF-POS (Lemma AP). No counterexample found; the base at
+`T = 5D0` on `k < G0` stays **OPEN**, D-INV, band MONO-ALL and BASE-1 stay
+COMPUTED, `E-ID` is not advanced, `ROT-CLS-(1)` for `q ∤ m` stays
+**OPEN**; **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-18, O3-base9 packet).** The note above is independently
+audited in [x10-o3-base9-506-review.md](x10-o3-base9-506-review.md) §0 with
+[verify_506_x10_o3_base9_audit.py](verify_506_x10_o3_base9_audit.py)
+(written from scratch, no code shared with the packet verifier; the
+definitional `n_11` defect on `q`-periodic words; `6,260,798` exact checks,
+`OK`, about `38` s, `16` MB). All eight packet items pass with five repairs
+R-O3B9-1..5, applied to the note: the `rho = 0` line of WIN-AFF is
+SLIP-ZERO's (at `G0 = 5d`, `m = 6d` is the boundary of the zone identity);
+the off-window refutations are pinned (`q = 2`, `rho = 1`, `k = 1`,
+`p = 10` has slope `-8` where `X = -4`, and `q = 3`, `rho = 1`, `k = 5`,
+`p = 100` has `D = -9,-16,-24`, not affine); WIN-RED's quantifier is stated
+over the family and the WIN-KERN sentence `minperiod | gcd(q,rho,j) < q` is
+narrowed (`rho = j = 0` is the excluded orbit point `k = 2d`); Lemma AP
+states `rho in [0,q)`; and "every block
+asserts its exact form count" is narrowed to the scan blocks A-F. WIN-AFF,
+TRIG, X-NSD, D0-MONO, WIN-RED, WIN-KERN and Lemma AP are re-derived line by
+line and reproduced on every mask; the equivalence to the corner is correct
+in both directions, the kernel half being conditional on the computed
+BASE-1 at the window (`D(1) <= 0`, reproduced independently at `q <= 14`:
+`1014` forms, `2174` non-orbit zeros all at `minperiod < q`); the closed
+forms `-D0 Q(rho)`, `-2 D0 Q(rho)` and the `rho = 0` family are exact; the
+same-`T` step and both of its imports are reproduced. `BASE-1` stays
+COMPUTED, not proved; `ROT-CLS-(1)` for `q ∤ m` and O3 stay **OPEN**.
+
+AUDIT-STATUS: <<item 1 **PASS with repair** R-O3B9-1 (WIN-AFF, TRIG, X-NSD, D0-MONO, WIN-RED, WIN-KERN and Lemma AP re-derived line by line at their exact scope and imports; the rho = 0 line of WIN-AFF is SLIP-ZERO's, since G0 = 5d has m = 6d, the boundary outside the zone identity; reproduced with a from-scratch definitional n_11 verifier on every mask: WIN-AFF/D0-MONO 609 forms, X-NSD cube and kernel 384, closed forms 189, Lemma AP with both imports 975, window D(1) <= 0 at q <= 14 (1014 forms, 35950 zeros, 2174 non-orbit zeros all at minperiod < q), window kernel 609 forms with 978 non-orbit zeros, WIN-RED 695); item 2 **PASS with repair** R-O3B9-3 (both directions of the equivalence: value is WIN-RED from the proved X-NSD, kernel for D0 >= 2 is WIN-KERN from the computed D(1) <= 0; the computed statement is exactly BASE-1 at the window, D(1)(p) <= 0 for every binary q-periodic p at q <= 14; WIN-RED's quantifier is the family one, D(D0) <= 0 for every D0, the per-D0 reverse direction not being proved; the WIN-KERN sentence minperiod | gcd(q,rho,j) < q is narrowed, the case rho = j = 0 being the excluded orbit point k = 2d); item 3 **PASS** (j = 0 gives -D0 Q(rho), j = rho gives -2 D0 Q(rho), rho = 0 is SLIP-ZERO's -4D0 Q(j), all reproduced exactly with their kernels); item 4 **PASS with repair** R-O3B9-4 (Lemma AP re-derived from FIX-K-GEN at (G,k) and G-DIFF-POS at (G,k+q), the m = 6d boundary by SLIP-ZERO, both import steps checked separately; the statement needs rho in [0,q)); item 5 **PASS** (BASE-1 at the window reproduced independently at the full q <= 14 by a different method, polarization plus Gray-code cube enumeration of the definitional defect; labelled COMPUTED, not proved); item 6 **PASS with repair** R-O3B9-2 (the q = 2, rho = 1, j = 1, p = 10 witness -4 > -8 reproduces exactly; the off-window non-affinity is pinned at q = 3, rho = 1, k = 5, p = 100 with D = -9,-16,-24, and q = 2, rho = 1, k = 1, p = 10 has slope -8 where X = -4); item 7 **PASS** (ROT-CLS-(1) for q not dividing m and O3 stay OPEN, no leaf upgraded, no earlier-audited claim reintroduced, no merged theorem contradicted); item 8 **PASS with repair** R-O3B9-5 (packet verifier rerun 555947 checks, OK, 131 s, 13 MB, 8/8 built-in mutations; ranges match the note; extra mutations: the step sign flip and the defect/Q/X mutations are caught, while dropping the affine, X-kernel, closed-form mask-level or E-bound assertions survives, a reduced mask loop in A/C/D survives, and the F kernel assertion becomes a tautology under minperiod <= q; kernel branches exercised with 2174/978 non-orbit zeros)>>
+
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
 **Statement.** An `O(nL)` slice decoder with a `VERIFY_u` certificate on the
