@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q25-review-506.md](lean-506-guard-q25-review-506.md) §Verdict
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (documentation and verifier; no Lean statement changes); every packet item passes after the repairs, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q27-506.md](lean-506-guard-q27-506.md) §2. Runtime
-STATUS: <<E43 stays OPEN: this packet closes the per-start loop of the (S) linear test - supLoop_runs carries SupInv from a start i to i = L, multiplying the accumulator by each smallOK bit, in at most (L - i)(974 n + 7222) + 1 steps, and supLinOK_runs (entry test included) leaves the accumulator bit equal to smallLinOK in at most L(974 n + 7222) + 5 steps, so O(nL) at L <= 17 - but the (S) short-circuit assembly of gateSmall, UMsmall and smallLinOK, and the whole-guard assembly, are not refined, so the whole-guard O(nL) runtime is not proved. The loop takes the flat read and genome regions, the scratch constants 0..4, B2, the window start and the accumulator 1 as prepared inputs; it computes none of them.>>
+NOTE: [lean-506-guard-q28-506.md](lean-506-guard-q28-506.md) §2. Runtime
+STATUS: <<E43 stays OPEN: this packet assembles the (S) branch - sConj_runs runs the gate, then (short-circuit) the letter-mean stage, then (short-circuit) the linear loop as one Runs of cost at most L (974 n + 7222) + 669, with output bit SconjSmall, and re-establishes the window start, the accumulator cell 5, the count base, the two letter-table bases, the constant one and the exponent u-1 itself - but the whole-guard assembly of every refined stage, and the whole-guard O(nL) runtime, are not proved. The assembly takes the flat read and genome regions, the scratch constants 0..4, B2, sL, the count table, the letter accumulators and the width conditions as prepared inputs; it computes none of them.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
