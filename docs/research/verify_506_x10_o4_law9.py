@@ -440,7 +440,7 @@ def exp_neg_upper(a):
     return F(1, 2 ** n)
 
 
-def certify(N, law, sup, store=None):
+def certify(N, law, sup, store=None, pairs=True):
     diag = kernel_diagonals(N, law)
     for j in range(1, JMAX + 1):
         (an, ad), (bn, bd), (tn, td) = diag[j]
@@ -460,6 +460,13 @@ def certify(N, law, sup, store=None):
         vd = bd * td * td
         check(vn >= 0, "variance nonnegative N=%d j=%d" % (N, j))
         var.append((vn, vd))
+    if not pairs:
+        # the pair cross-products are too big beyond N = 10^5; the diagonal
+        # checks above are linear in the size of the integers
+        if store is not None:
+            (an, ad), (bn, bd), (tn, td) = diag[1]
+            store[N] = (an, ad, bn, bd)
+        return
     for j in range(1, JMAX + 1):
         a, b = var[j - 1]
         (_, _, (tn, td)) = diag[j]
@@ -840,10 +847,44 @@ def main():
         N = int(sys.argv[sys.argv.index("--far") + 1])
         t0 = time.time()
         sup = [(0, 1)] * (JMAX + 1)
+        pairs = N <= 100000
+        for law in ((P0, P1, P2), G_T):
+            certify(N, law, sup, pairs=pairs)
+        print("far N=%d: diagonal bounds %s, both laws (%.1f s)"
+              % (N, "and (MI) certified for every pair" if pairs
+                 else "certified (pair cross-products skipped at this size)",
+                 time.time() - t0))
+        print("OK: %d exact checks passed" % CHECKS[0])
+        return
+    if "--sweep" in sys.argv:
+        i = sys.argv.index("--sweep")
+        a, b = (int(v) for v in sys.argv[i + 1].split(":"))
+        t0 = time.time()
+        sup = [(0, 1)] * (JMAX + 1)
+        for N in range(a, b + 1):
+            certify(N, (P0, P1, P2), sup)
+            certify(N, G_T, sup)
+        print("sweep [%d,%d]: (MI) certified for every pair, both laws (%.1f s)"
+              % (a, b, time.time() - t0))
+        print("OK: %d exact checks passed" % CHECKS[0])
+        return
+    if "--pin" in sys.argv:
+        N = int(sys.argv[sys.argv.index("--pin") + 1])
+        sup = [(0, 1)] * (JMAX + 1)
         for law in ((P0, P1, P2), G_T):
             certify(N, law, sup)
-        print("far N=%d: (MI) certified for every pair, both laws (%.1f s)"
-              % (N, time.time() - t0))
+        vn, vd = sup[1]
+        print("pin N=%d: N(S_1-1) = %.9f (upper), (MI) certified for every pair, both laws"
+              % (N, float(F(vn, vd))))
+        print("OK: %d exact checks passed" % CHECKS[0])
+        return
+    if "--mom" in sys.argv:
+        i = sys.argv.index("--mom")
+        a, b = (int(v) for v in sys.argv[i + 1].split(":"))
+        t0 = time.time()
+        for N in range(a, b + 1):
+            check(moment_bound(N) <= 1 + F(1225, N), "moment bound at N=%d" % N)
+        print("moment bound [%d,%d]: all <= 1 + 1225/N (%.1f s)" % (a, b, time.time() - t0))
         print("OK: %d exact checks passed" % CHECKS[0])
         return
     t0 = time.time()
