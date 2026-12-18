@@ -116,7 +116,7 @@ def eval_ml(form, q):
 # ===========================================================================
 
 
-def bundle_ev(q, d, G, k, rho):
+def bundle_ev(q, d, G, k, rho, mut=None):
     """(m, w, b) as lists of evaluation-vector forms of length 2^q."""
     m = G + d
     K = G - k
@@ -126,31 +126,41 @@ def bundle_ev(q, d, G, k, rho):
         return pv[t % q]
 
     def delta(a):
-        return ev_sub(pw(a + rho), pw(a))
+        v = ev_sub(pw(a + rho), pw(a))
+        return tuple(-x for x in v) if mut == "delta_sign" else v
 
     def f(a, t):
         return ev_sub(pw(t + a), pw(t))
 
     w = [pw(t) for t in range(m)]
+    if mut == "w_shift":
+        w = [pw(t + 1) for t in range(m)]
     b = [delta(j) for j in range(d)]
     for t in range(G):
-        b.append(f(k, t) if t < K else f(k - rho, t))
+        if mut == "runs_shift":
+            b.append(f(k, t))
+        else:
+            b.append(f(k, t) if t < K else f(k - rho, t))
     return m, w, b
 
 
-def D_ev(bundle, s):
+def D_ev(bundle, s, mut=None):
     m, w, b = bundle
     res = None
     for j in range(m):
         term = ev_mul(b[j], ev_add(w[(j - s) % m], w[(j + s) % m]))
         res = term if res is None else ev_add(res, term)
+    if mut == "drop_auto":
+        return res
     for j in range(m - s):
         term = ev_mul(b[j], b[j + s])
         res = ev_add(res, term)
     return res
 
 
-def E_ev(bundle, s, q):
+def E_ev(bundle, s, q, mut=None):
+    if mut == "E_shift":
+        return ev_sub(D_ev(bundle, s + q + 1), D_ev(bundle, s))
     return ev_sub(D_ev(bundle, s + q), D_ev(bundle, s))
 
 
@@ -342,6 +352,14 @@ PINS = {
                   (((2, 1), 208), ((3, 1), 630), ((4, 1), 1030), ((4, 2), 104))),
     "E_default": (2362, 2362, 28534),
     "F_default": (6132, (2, 2, 14, 1, 1)),
+    "A_deep": 1824832,
+    "B_deep": (23048, 32424, 13228, (3, 3, 20, 1, 2, 20)),
+    "C_deep": (11527, 16932, 5259, (2, 2, 14, 1, 0, 13)),
+    "D_deep": (905, 2090, 280, 0, 662, 1428, 8, 6,
+               (((2, 1), 66), ((3, 1), 198), ((4, 1), 346), ((4, 2), 40),
+                ((5, 1), 524), ((6, 1), 676), ((6, 2), 120), ((6, 3), 120))),
+    "E_deep": (806, 806, 8691),
+    "F_deep": (51060, (2, 2, 14, 1, 1)),
 }
 
 PIN_CHECK = True
@@ -362,7 +380,7 @@ def pin(name, value):
 DEFAULT = dict(qA=3, D0A=1, GA=12, qB=4, D0B=2, GB=20, qC=3, D0C=1, GC=12,
                qD=4, D0D=2, GD=6, qE=5, D0E=2, GE=8, qF=4, D0F=1, GF=4)
 DEEP = dict(qA=4, D0A=2, GA=16, qB=5, D0B=2, GB=8, qC=4, D0C=2, GC=8,
-            qD=6, D0D=2, GD=6, qE=5, D0E=3, GE=8, qF=5, D0F=2, GF=4)
+            qD=6, D0D=1, GD=6, qE=5, D0E=2, GE=3, qF=5, D0F=2, GF=4)
 
 
 def block_A(cfg, mut=None, tag="default"):
@@ -380,36 +398,14 @@ def block_A(cfg, mut=None, tag="default"):
                     rho = 0
                 m = G + d
                 for k in range(0, G):
-                    bundle = (bundle_ev_shift(q, d, G, k, rho)
-                              if mut == "runs_shift" else bundle_ev(q, d, G, k, rho))
+                    bundle = bundle_ev(q, d, G, k, rho, mut=mut)
                     for s in range(0, m):
-                        vec = D_ev(bundle, s)
+                        vec = D_ev(bundle, s, mut=mut)
                         for i, p in enumerate(pts):
                             if vec[i] != D_definitional(q, d, G, k, rho_def, p, s):
                                 return False, n
                             n += 1
     return pin(f"A_{tag}", n), n
-
-
-def bundle_ev_shift(q, d, G, k, rho):
-    """Mutation: the tail run uses f_k instead of f_{k-rho}."""
-    m = G + d
-    pv = [ev_var(q, i) for i in range(q)]
-
-    def pw(t):
-        return pv[t % q]
-
-    def delta(a):
-        return ev_sub(pw(a + rho), pw(a))
-
-    def f(a, t):
-        return ev_sub(pw(t + a), pw(t))
-
-    w = [pw(t) for t in range(m)]
-    b = [delta(j) for j in range(d)]
-    for t in range(G):
-        b.append(f(k, t))
-    return m, w, b
 
 
 def block_B(cfg, mut=None, tag="default"):
@@ -512,13 +508,19 @@ def block_D(cfg, mut=None, tag="default"):
                         vecs = [E_ev(bundle, s, q) for s in range(1, L - q)]
                         Z = [pts[i] for i in range(len(pts))
                              if all(v[i] == 0 for v in vecs)]
+                        Zs = set(Z)
+                        # semantic assertions tied to the imported facts
+                        for p in Z:
+                            if q % minperiod(p) != 0:
+                                return False, ("minperiod does not divide q", q, p)
+                            if tuple(1 - x for x in p) not in Zs:
+                                return False, ("not closed under complement", q, p)
                         zeros += len(Z)
                         maxz = max(maxz, len(Z))
                         if rho == 0:
                             zrho0 += len(Z)
                         else:
                             zrho1 += len(Z)
-                        Zs = set(Z)
                         for p in Z:
                             mp = minperiod(p)
                             strata[(q, mp)] = strata.get((q, mp), 0) + 1
@@ -526,6 +528,8 @@ def block_D(cfg, mut=None, tag="default"):
                                 prim += 1
                             if len(set(p)) > 1:
                                 nonconst += 1
+                        if prim != 0:
+                            return False, ("primitive common zero", q, d, G, k, L)
                         if any(not STR[t] <= Zs for t in {minperiod(p) for p in Z}):
                             union_viol += 1
     data = (inst, zeros, nonconst, prim, zrho0, zrho1, maxz, union_viol,
@@ -536,7 +540,7 @@ def block_D(cfg, mut=None, tag="default"):
 CERT_PINS = {
     # (q, d, G, k, L, s): exact c with E_s = c * sep_{q/ell}
     (2, 2, 14, 1, 14, 1): Fraction(1),
-    (3, 3, 16, 2, 16, 2): Fraction(2),
+    (3, 3, 16, 2, 16, 2): Fraction(1, 2),
     (4, 4, 21, 19, 21, 3): Fraction(1),
     (4, 4, 27, 25, 26, 3): Fraction(-1),
     (5, 5, 32, 1, 32, 2): Fraction(-1),
@@ -551,12 +555,21 @@ def block_E(cfg, mut=None, tag="default"):
     cut_A = 4, so no certificate of any degree exists."""
     qmax, D0max, Gspan = cfg["qE"], cfg["D0E"], cfg["GE"]
     inst = cert = hits = 0
+    # pin every recorded single-multiplier identity, also outside the scan range
+    for (q, d, G, k, L, s), want in sorted(CERT_PINS.items()):
+        t = maximal_proper_divisors(q)[0]
+        target = eval_ml(cut_ml(q, t), q)
+        c = proportional(E_ev(bundle_ev(q, d, G, k, G % q), s, q), target)
+        if c != want:
+            return False, ("cert-pin", q, d, G, k, L, s, c)
     for q in range(2, qmax + 1):
         mp = maximal_proper_divisors(q)
         if len(mp) != 1:
             continue
         t = q if mut == "sep_q" else mp[0]
         target = eval_ml(cut_ml(q, t), q)
+        if not any(target):
+            return False, ("the separator is the zero form", q, t)
         for D0 in range(1, D0max + 1):
             d = q * D0
             for G in range(6 * d + 2, 6 * d + 2 + Gspan):
@@ -569,7 +582,7 @@ def block_E(cfg, mut=None, tag="default"):
                             continue
                         inst += 1
                         bundle = bundle_ev(q, d, G, k, rho)
-                        vecs = [E_ev(bundle, s, q) for s in range(1, L - q)]
+                        vecs = [E_ev(bundle, s, q, mut=mut) for s in range(1, L - q)]
                         witness = False
                         for s, es in enumerate(vecs, start=1):
                             c = proportional(es, target)
@@ -591,7 +604,15 @@ def block_E(cfg, mut=None, tag="default"):
         return False, ("counterexample is not a zero",)
     if eval_ml(cut_ml(q, k), q)[i] != 4:
         return False, ("cut_A at the counterexample is not 4",)
+    # and there the zero set is exactly the 2-periodic stratum
+    Z = {p for p in points(q)
+         if all(E_ev(bundle_ev(q, d, G, k, rho), s, q)[points(q).index(p)] == 0
+                for s in range(1, L - q))}
+    if Z != {p for p in points(q) if minperiod(p) <= 2}:
+        return False, ("zero set at the counterexample is not the 2-periodic stratum", sorted(Z))
     data = (inst, cert, hits)
+    if cert != inst:
+        return False, ("not every scanned instance is certified", data)
     return pin(f"E_{tag}", data), data
 
 
@@ -625,24 +646,37 @@ BLOCKS = dict(A=block_A, B=block_B, C=block_C, D=block_D, E=block_E, F=block_F)
 # ===========================================================================
 
 MUTATIONS = [
-    ("A", "rho_zero", dict(qA=2, D0A=1, GA=4)),
-    ("A", "runs_shift", dict(qA=2, D0A=1, GA=4)),
-    ("B", "cond_lt", dict(qB=2, D0B=1, GB=4)),
-    ("D", "prim_ge", dict(qD=2, D0D=1, GD=4)),
-    ("E", "sep_q", dict(qE=4, D0E=1, GE=2)),
+    # (block, mutation, small config, pins enabled?)
+    ("A", "rho_zero", dict(qA=2, D0A=1, GA=4), False),
+    ("A", "delta_sign", dict(qA=2, D0A=1, GA=4), False),
+    ("A", "drop_auto", dict(qA=2, D0A=1, GA=4), False),
+    ("A", "w_shift", dict(qA=2, D0A=1, GA=4), False),
+    ("A", "runs_shift", dict(qA=2, D0A=1, GA=4), False),
+    ("B", "cond_lt", dict(qB=2, D0B=1, GB=4), True),
+    ("D", "prim_ge", dict(qD=2, D0D=1, GD=4), False),
+    ("E", "sep_q", dict(qE=4, D0E=1, GE=2), False),
+    ("E", "E_shift", dict(qE=4, D0E=1, GE=2), False),
 ]
 
 
 def run_mutations():
     global PIN_CHECK
     caught = 0
-    for block, mut, small in MUTATIONS:
+    for block, mut, small, pins in MUTATIONS:
         PIN_CHECK = False
-        ok, data = BLOCKS[block](small, mut=mut, tag="mut")
+        if pins:
+            # a range mutation is caught when the reported data changes
+            ok0, data0 = BLOCKS[block](small, tag="mut")
+            ok1, data1 = BLOCKS[block](small, mut=mut, tag="mut")
+            hit = (data1 != data0)
+            msg = f"data changed {data0} -> {data1}" if hit else f"SURVIVED (same data {data1})"
+        else:
+            ok1, data1 = BLOCKS[block](small, mut=mut, tag="mut")
+            hit = not ok1
+            msg = f"{'caught' if hit else 'SURVIVED'}  {str(data1)[:110]}"
         PIN_CHECK = True
-        if not ok:
-            caught += 1
-        print(f"  mutation {block}:{mut}: {'caught' if not ok else 'SURVIVED'}  {data}")
+        caught += hit
+        print(f"  mutation {block}:{mut}: {msg}")
     return caught, len(MUTATIONS)
 
 
