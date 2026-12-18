@@ -206,11 +206,17 @@ structure QFits (n L u : ℕ) : Prop where
   huP : u ≤ Pw n L
   hNLP : n * L ≤ Pw n L
 
-theorem qFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
-    (hu : 3 ≤ u) : QFits n L u := by
-  obtain ⟨hW, _, hnP, hLP, hNLP, huP, h235⟩ := gate_facts hgate hL hu
+/-- The width and size facts consumed by the `(S)` chain, defined in
+`Noisy5BLGuardCost`: `gate_facts`' seven facts plus the arithmetic
+consequences the chain uses. -/
+theorem qFits_of_gateFacts {n L u : ℕ} (h : GateFacts n L u) : QFits n L u := by
+  obtain ⟨hW, _, hnP, hLP, hNLP, huP, h235⟩ := h.toTuple
   exact ⟨hW, (by norm_num : (2 : ℕ) ≤ 2 ^ 35).trans h235,
     fun k hk => pw_pow_lt_width hk (by omega), hnP, hLP, huP, hNLP⟩
+
+theorem qFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L)
+    (hu : 3 ≤ u) : QFits n L u :=
+  qFits_of_gateFacts (GateFacts.of_gate hgate hL hu)
 
 set_option maxHeartbeats 800000 in
 theorem QFits.hw1 {n L u : ℕ} (hf : QFits n L u) : 1 < 2 ^ (width n L) := by

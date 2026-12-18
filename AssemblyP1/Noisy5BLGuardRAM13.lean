@@ -229,7 +229,7 @@ open AssemblyP1.Noisy5BLGuardRAM (ReadsFlat)
 open AssemblyP1.CleanScoreWidth
 open AssemblyP1.Noisy5BLGuardPsi (gate)
 open AssemblyP1.Noisy5BLGuardCost (Pw gate_facts pw_pow_lt_width two_le_pw mul_le_pw add_le_pw_succ
-  const_le_pw le_pw_of_le pow59_le_pw)
+  const_le_pw le_pw_of_le pow59_le_pw GateFacts)
 
 /-- Number of reads. -/
 abbrev rN : Reg := 0
@@ -326,9 +326,9 @@ theorem acc_lt_width {n L : ℕ} (hW : 35 ≤ W n L) (h17 : L ≤ 17) (hn : n �
           hW le_rfl (le_pw_of_le (by norm_num : 3 ≤ 4) le_rfl)
     _ < 2 ^ width n L := pw_pow_lt_width (n := n) (L := L) (a := 5) (by norm_num) (by omega)
 
-theorem fhFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u)
+theorem fhFits_of_gateFacts {n L u : ℕ} (hF : GateFacts n L u) (hL : 2 ≤ L) (_hu : 3 ≤ u)
     (h17 : L ≤ 17) : FhFits n L := by
-  have hg := gate_facts hgate hL hu
+  have hg := hF.toTuple
   have hW := hg.1
   refine ⟨hW, ?_, ?_, ?_, ?_, ?_, ?_, acc_lt_width hW h17 hg.2.2.1⟩
   · calc L ≤ Pw n L := hg.2.2.2.1
@@ -1514,5 +1514,9 @@ theorem fhatStage_cost_le {n L : ℕ} (hL : 2 ≤ L) {K : ℕ}
   have h1 := Nat.mul_le_mul_left n h
   have h2 : n * (78 * L) = 78 * n * L := by ring
   omega
+
+theorem fhFits_of_gate {n L u : ℕ} (hgate : gate L u n = true) (hL : 2 ≤ L) (hu : 3 ≤ u)
+    (h17 : L ≤ 17) : FhFits n L :=
+  fhFits_of_gateFacts (GateFacts.of_gate hgate hL hu) hL hu h17
 
 end AssemblyP1.Noisy5BLGuardRAM13

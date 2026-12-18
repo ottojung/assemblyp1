@@ -477,9 +477,9 @@ set_option maxRecDepth 4000 in
 set_option maxHeartbeats 3200000 in
 /-- The body after the gate: restore the letter-mean inputs, run it, and on
 success run the linear test; the output bit is `umSmallConjOK && smallLinOK`. -/
-theorem sUMYes_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
+theorem sUMYes_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
     (t1 : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (cb : ℕ)
-    (hgate : gate L u n = true) (hu6 : 6 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu6 : 6 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     (hin1 : SupIn t1 L n u B2 rb gb g rr)
@@ -569,7 +569,7 @@ theorem sUMYes_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
     have hP0 : regVal (execBlock sLinSetup t2) sP = 0 := sLinSetup_P t2
     have hOK0 : memVal (execBlock sLinSetup t2) 5 = 1 := sLinSetup_mem5 t2
     obtain ⟨t3, K3, hrun3, hK3, hmem3, _hin4⟩ :=
-      supLinOK_runs hn hL0 hL2 (execBlock sLinSetup t2) g rr hgate (by omega) h17 B2 rb gb
+      supLinOK_runsW hn hL0 hL2 (execBlock sLinSetup t2) g rr hF (by omega) h17 B2 rb gb
         hB2def hGenW hReadW hin3 hP0 hOK0
     have hrunO : Runs (block sOut) t3 (execBlock sOut t3) 5 := sOut_runs t3
     have hout : regVal (execBlock sOut t3) outOK = memVal t3 5 := sOut_val t3
@@ -592,9 +592,9 @@ accumulators, one run of `sConjCode` costs at most
 `L (974 n + 7222) + 669` steps and leaves the conjunction bit
 `SconjSmall` in `outOK`.  The window start, the accumulator cell `5` and the
 letter-mean register inputs are computed by the assembly itself. -/
-theorem sConj_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
+theorem sConj_runsW {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
     (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (cb : ℕ)
-    (hgate : gate L u n = true) (hu6 : 6 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hF : GateFacts n L u) (hu6 : 6 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
     (hB2def : B2 = 2 * 56 ^ (L - 1))
     (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
     (hin : SupIn st L n u B2 rb gb g rr)
@@ -686,7 +686,7 @@ theorem sConj_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
     have hOK1v : (t1.get gOK).val = 1 :=
       hOK1.trans (bit_eq_one_of_eq_true hb)
     obtain ⟨t2, K2, hrun2, hK2, hbit2⟩ :=
-      sUMYes_runs hn hL0 hL2 t1 g rr cb hgate hu6 h17 B2 rb gb hB2def hGenW hReadW
+      sUMYes_runsW hn hL0 hL2 t1 g rr cb hF hu6 h17 B2 rb gb hB2def hGenW hReadW
         hin1 hN2 hL2r hU2 hSave1 hCnt1 hAcc1 hcb4 hfits
     have hrunYes : Runs (.branch gOK sUMYes (block [Instr.imm outOK 0])) t1 t2 (1 + K2) :=
       Runs.yes (by rw [hOK1v]; norm_num) hrun2
@@ -701,5 +701,39 @@ theorem sConj_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
       rw [hconj]
       exact if_eq_if (smallConjOK_iff hn hL0 hL2 u g rr)
     exact hbit2.trans hEq
+
+
+/-! ## Strong-gate wrappers (statements preserved) -/
+
+theorem sUMYes_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
+    (t1 : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (cb : ℕ)
+    (hgate : gate L u n = true) (hu6 : 6 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hin1 : SupIn t1 L n u B2 rb gb g rr)
+    (hN2 : regVal t1 uN = n) (hL2r : regVal t1 uL = L) (hU2 : regVal t1 uV = u)
+    (hsave1 : regVal t1 rSave = cb)
+    (hCnt1 : CntMem t1 cb (fun a => readCount g a))
+    (hAcc1 : AccMem t1 (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr))
+    (hcb4 : cb + 4 ≤ 2 ^ (width n L)) (hfits : VumFits n L u rr g) :
+    ∃ t K, Runs sUMYes t1 t K ∧ K ≤ L * (974 * n + 7222) + 560 ∧
+      regVal t outOK =
+        (if umSmallConjOK hn hL0 u g rr && smallLinOK hn hL0 hL2 u g rr then 1 else 0) :=
+  sUMYes_runsW hn hL0 hL2 t1 g rr cb (GateFacts.of_gate hgate hL2 (by omega)) hu6 h17 B2 rb gb hB2def hGenW hReadW hin1 hN2 hL2r hU2 hsave1 hCnt1 hAcc1 hcb4 hfits
+
+theorem sConj_runs {L n u : ℕ} (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (cb : ℕ)
+    (hgate : gate L u n = true) (hu6 : 6 ≤ u) (h17 : L ≤ 17) (B2 rb gb : ℕ)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hin : SupIn st L n u B2 rb gb g rr)
+    (hNr : regVal st uN = n) (hUr : regVal st uV = u) (hCntG : regVal st uCntG = cb)
+    (hcb4 : cb + 4 ≤ 2 ^ (width n L))
+    (hCnt : CntMem st cb (fun a => readCount g a))
+    (hAcc : AccMem st (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr))
+    (hfits : VumFits n L u rr g) :
+    ∃ t K, Runs sConjCode st t K ∧ K ≤ L * (974 * n + 7222) + 669 ∧
+      regVal t outOK = (if SconjSmall hL0 hL2 u n g rr then 1 else 0) :=
+  sConj_runsW hn hL0 hL2 st g rr cb (GateFacts.of_gate hgate hL2 (by omega)) hu6 h17 B2 rb gb hB2def hGenW hReadW hin hNr hUr hCntG hcb4 hCnt hAcc hfits
 
 end AssemblyP1.Noisy5BLGuardRAM18
