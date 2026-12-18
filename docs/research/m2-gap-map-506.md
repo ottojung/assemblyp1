@@ -3355,6 +3355,26 @@ upper half of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)`
 stays a **conjecture**, Corollary 6.2 stays conditional, and **O4 stays
 OPEN.**
 
+**Independent audit (2026-12-18, O4 law5 + law6 audit).** The notes
+[x10-o4-law5-506.md](x10-o4-law5-506.md) and
+[x10-o4-law6-506.md](x10-o4-law6-506.md) are independently audited in
+[x10-o4-law6-506-review.md](x10-o4-law6-506-review.md) §0 (own exact
+verifier [verify_506_x10_o4_law6_audit.py](verify_506_x10_o4_law6_audit.py),
+`3564` exact checks, about `40 s`, no shared code): law5 **PASS** (all five
+proved lemmas, the `U'_0, V'_0` values and the Riccati obstruction
+re-derived); law6 **PASS with repairs** R-X6-1-R-X6-10 (applied in the
+note's Section 11 and in law5 Section 6; the repaired notes are not
+re-audited). The `|phi|^2` identity, the exponential constant `c =
+p_1(p_0+p_2)/5`, the Cauchy remainder and the corrected LLT error
+(`Ee(60000,1) = 0.114608`, `Eta(60000,1) = 0.8489 < 1` instead of `0.829`)
+reproduce; the `sqrt(N)` obstruction holds with the corrected cubic
+constant `> 25`; the `b_j^2` suprema on `3 <= N <= 200` and the two-sided
+(MI) table on `3 <= N <= 100` reproduce for both bulk laws. The upper half
+of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
+**conjecture**, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X6-1-R-X6-10 (applied on this audit branch); law5 passes as written apart from the shared display repair R-X6-7, and every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
