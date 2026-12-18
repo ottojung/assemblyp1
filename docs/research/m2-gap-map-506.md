@@ -4227,6 +4227,20 @@ bound `n p^2 < 2^53` checked): `W_02`, `W_18`, `W_20` are in
 `RES'''` and no `P_0`-poor member of `RES''` is found. `RES''' = empty` stays
 neither proved nor refuted; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R6-1 (applied on this audit branch); every packet item passes after the repair, the eleven-word search is independently reproduced on `W_02`, `W_18`, `W_20` and `W_P` with a disjoint prime set, and the universal O5 statement stays OPEN**>> Independent audit
+[x10-o5-res6-506-review.md](x10-o5-res6-506-review.md), verifier
+`verify_506_x10_o5_res6_audit.py` (my own AC construction, step application,
+prefix/suffix factorisation, CRT, 31-window DP and `F_J` DP, 105 primes in
+`[6548299, 6549979]` disjoint from the packet's `[6498343, 6499991]`): all
+four table rows reproduce to every printed digit, the located bounds, the
+two `P`-threshold consequences and the ceiling tuple are re-derived and
+checked exactly, `T_run <= T_exact` and `Psi = Psi_0 + 2 T_exact` hold at
+every counter, and the packet verifier's default rerun reports 9419 checks,
+0 failed, `OK` (three mutations, including a note-text and a good/bad swap,
+are caught). Repair: R-O5R6-1 (Section 7's exactness bullet: the AC state
+count is 178 or 152, not 208, and `6.9 x 10^6` does not fail
+`n p^2 < 2^53` on any family word). No leaf is upgraded: O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED

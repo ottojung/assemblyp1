@@ -94,9 +94,10 @@ Prime set: recomputing from the packet's stated top `6499999` gives exactly
 105 primes with minimum `6498343` and maximum `6499991`, product of 2377
 bits against the 2363 needed for `60^400`. It is disjoint from the res4
 `[6998357, 6999997]`, the res5 `[7298209, 7299961]` and every earlier O5
-verifier's set below `6 x 10^6` (checked against the shipped verifier tops:
-`5999990`, `5999993`, `6999997`, `7299997`, `7599989`, ...). The exactness
-bound `n * p^2 < 2^53` holds for every word (`n = 178` or `152`).
+verifier's set below `6 x 10^6` (the shipped verifier tops are `5999990`,
+`5999993`, `6999997`, `7299997`, `7599989` and the packet's own
+`6499999`). The exactness bound `n * p^2 < 2^53` holds for every word
+(`n = 178` or `152`).
 
 My independent computation (my own code, primality test, CRT and a disjoint
 prime set `[6548299, 6549979]`) reproduces every printed cell:
@@ -142,13 +143,38 @@ R-O5R4-2 for res4, R-W1/R-W2 for wit, R-A1--R-A6 for res2, R-O5V-1 for the
 gate, R-O5G-1, R-O5M-2, R-O5N-1--4, R-O5R-1--4). I found no claim removed by
 an earlier audit being reintroduced and no merged theorem contradicted.
 
-### Item 7 - the verifier: see the note at the end of this file
+### Item 7 - the verifier: PASS (with notes)
 
-The packet verifier is rerun in default mode; its checks are inspected for
-vacuity and probed with mutations. The rerun and the mutation results are
-recorded in Section 3 below (the packet verifier's residue pass is long and
-was interrupted repeatedly by host memory pressure; the delivered run and
-its output are quoted there).
+Rerun in default mode:
+`python3 docs/research/verify_506_x10_o5_res6.py` gives **9419 checks,
+0 failed, OK**, with the four table rows printed in agreement with the
+note. The uncached run was killed several times by host memory pressure
+before completing (the cgroup shows shared OOM kills; my process peaked at a
+few hundred MB), so the delivered rerun used the verifier's documented
+development cache `O5_RES6_CACHE`: cached residues are reused only after two
+primes per word are recomputed and compared, and the cache changes no
+decision. My independent computation (item 4) reproduces the same values
+with a disjoint prime set, which is the stronger check.
+
+Mutations tried on copies (each run otherwise unchanged, using the cache):
+
+| # | mutation | caught | by |
+|---|---|---|---|
+| M1 | note text: `W_18` `P` `0.333571603143291` -> `0.333571603143292` | yes | `[E] note displays the exact P of W_18` |
+| M2 | `[B]` run-pin expectation with the `A` and `G` run lengths exchanged | yes | `[B] exact cyclic runs` on all four default words |
+| M3 | `[C]` `bad(r)` computed with `S[p+r-d] == S[p+r]` (good/bad swapped) | yes | 1486 failures, first `[C] ... M_r = Psi_0 + 2 G'_r` |
+
+Notes and coverage caveats:
+
+* `[0]` checks the constant `p_loc > 77/100` but does not recompute `p_loc`;
+  a wrong `p_loc` is caught later by `[D]` (`f(0) = p_loc` exactly), not by
+  `[0]`.
+* The `[C]` consistency check `sum(res) % p == N % p` is automatic once the
+  CRT has used that prime's residues for every origin; it is not an
+  independent check of the residues.
+* `[E]` is a text pin: it checks that the note displays the values the
+  verifier computed, so it is only as strong as `[C]` (which my disjoint-prime
+  computation corroborates).
 
 ## 2. Repairs applied to [x10-o5-res6-506.md](x10-o5-res6-506.md)
 
@@ -173,3 +199,37 @@ no `P_0`-poor member of `RES''` is known, and `(P-sound)` on the rest of
 `RES''`, `(P-complete)` on `U \ E_16`, `B > L` and composition into `X10'`
 remain open. The eleven-word search is a finite statement and not a general
 bound.
+
+## Ledger
+
+- **Question.** Independent audit of the O5 res6 packet at `5c4990b1`
+  (packet commit `7a2240f6`): the exact good-set minimum and `T_run <=
+  T_exact`, the located bounds and the two `P`-threshold consequences, the
+  ceiling tuple, the exact eleven-word `RES'''` search, goal-1 status,
+  scope, and the verifier.
+- **Result.** Items 1-6 PASS, item 7 PASS with notes; one repair R-O5R6-1
+  (applied on this audit branch). All four table rows reproduce exactly with
+  my own code and a disjoint prime set; the located bounds, the thresholds
+  and the ceiling tuple are re-derived and checked exactly. O5 stays OPEN.
+- **Epistemic class.** Audit note with independent exact verification: my
+  own code, my own prime set, exact rational decisions, one narrowed
+  display claim.
+- **Assumptions.** Exactly `eps = 1/20`; the #506 scope lock; slice
+  `B = L`; `L >= 400`; the packet's Section 1 imports at their audited
+  scopes.
+- **Evidence.** [verify_506_x10_o5_res6_audit.py](verify_506_x10_o5_res6_audit.py)
+  (6411 checks, 0 failed, `OK`, 105 primes in `[6548299, 6549979]`, 2378
+  bits); the packet verifier's default rerun (9419 checks, 0 failed, `OK`);
+  the mutation table above.
+- **Failed approaches.** Completing the uncached packet-verifier run: killed
+  repeatedly by host memory pressure; the revalidated development cache and
+  my independent computation were used instead.
+- **Recommended next packet.** A `P_0`-from-the-joint-law bound on
+  `{1/3 < P <= 0.559556...}` strong enough to exhibit a `P_0`-poor member of
+  `RES''`, or a proof of `2P_0 > P + 1/10` (with `2L(2P_0-P-1/10)^2 > ln 2`)
+  on `RES'`.
+- **Branch and commit.** `research/506-s50-o5res6audit-20261218`, based on
+  `origin/research/506-s50-o5res6-20261218` with `origin/optimal-noisy`
+  merged; signed commits per `AGENTS.md`, pushed to `origin` by the ssh URL.
+
+Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R6-1 (applied on this audit branch); every packet item passes after the repair, the eleven-word search is independently reproduced on `W_02`, `W_18`, `W_20` and `W_P` with a disjoint prime set, and the universal O5 statement stays OPEN**
