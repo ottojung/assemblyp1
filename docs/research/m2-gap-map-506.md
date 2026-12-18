@@ -3928,6 +3928,22 @@ are in `RES'' cap RED_exact` (exact `Psi` between `+0.048235` and
 `2P_0 <= P + 1/10`, the smallest margin at `P > 1/3` being `+0.0482`.
 `RES''' = empty` stays neither proved nor refuted; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R5-1 (applied on this audit branch); every packet item passes after the repair, the exact eight-word search is independently reproduced on `W_02` and `W_16` (all 400 origin masses each, disjoint prime set), and the universal O5 statement stays **OPEN**.>> Independent audit
+[x10-o5-res5-506-review.md](x10-o5-res5-506-review.md), verifier
+`verify_506_x10_o5_res5_audit.py` (my own AC construction, step application,
+prefix/suffix factorisation and CRT, 105 primes in `[5998481, 5999993]`
+disjoint from the packet's `[7298209, 7299961]`): the joint-law identity
+`2P_0 - P - 1/10 = Phi + E[(N - 2 1_{O_0})1_{N>=2}] >= Phi` is re-derived and
+checked exhaustively on toys; `RED subseteq RED_pos`, `RED subseteq RED_exact`
+and the sharpened covering are re-derived; the sum-form containment
+`{1..j} u {-1..-(len-1-j)} subseteq good(r)` with
+`G'_r >= A_j + B_{len-1-j}` and `Psi >= Psi_0 + 2T(S)` are checked at every
+counter of toys; the exact masses, `Psi_0`, `Psi` and the
+`RES''`/`RED_exact`/`RES'''` decisions of `W_02` and `W_16` reproduce to every
+printed digit. Repair: R-O5R5-1 (Lemma 3.1's proof justified the two shift
+families with the wrong letters; statement unchanged). No leaf is upgraded:
+O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
