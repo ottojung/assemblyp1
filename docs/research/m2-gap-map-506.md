@@ -3807,6 +3807,29 @@ final revision (`10^6` by the law8 stream, `43 MB`); the sweep of
 `[41,4000]` costs `O(N)` per `N` (`75.9 s` for `[2042,2100]`), so the rest is
 left to the proof above.
 
+**Independent audit (2026-12-18, O4 law10 audit).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) is independently audited in
+[x10-o4-law10-506-review.md](x10-o4-law10-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law10_audit.py](verify_506_x10_o4_law10_audit.py),
+`3333` exact checks, 3.6 s default, no shared code): item 1 (Theorem 10.2)
+**FAIL**; item 2 (Lemma 10.1) **PASS**; item 3 (Lemma 10.4) **FAIL**; item 4
+(Lemma 10.5) **PASS**; item 5 (Lemmas 10.6/10.7) **FAIL** / **PASS**; item 6
+(the final certificate) **FAIL**; item 7 (Corollary 10.3) **FAIL**; item 8
+(scope) **PASS with repairs**; item 9 (the ladder) **PASS** (rerun: 17.0,
+47.6, 145.3 s; the law8 `10^6` run at 43 MB); item 10 (the verifier) **PASS
+with repairs**. The central defect: the displayed `g` of Lemma 10.4 is not
+the `g(k)` of the Riccati chain (the exact limit is
+`p_2p_0x(2-x)/(p_1^2(1-x)^2+p_2p_0x(2-x))`), so Lemma 10.6 fails (exact
+counterexample at `N = 4001`, `k = 500`); with the exact `g` the majorant
+constant at the mean is `1.000000000038...` (`gA_4`) and
+`1.000007979...` (`gT_4`), above 1, and the final certificate's leading
+coefficient is negative. What stands: Lemma 10.1, Lemma 10.5, Lemma 10.7,
+the tail, the exact `[3,40]` table, the exact `S_1(4001) =
+1.300119616...`, and the ladder re-certification. `(D1)` is proved or
+certified on `[3,57401]` and open for `N >= 57402`. No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **FAIL** for the Theorem 10.2 proof (R-O4L10-1-R-O4L10-7 applied on this audit branch); the note merges only as a narrowed partial note, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -4487,7 +4510,7 @@ P > 1/3, 2 P_0 <= P + 1/10}` (up to the `2L Psi^2 <= ln 2` boundary) and a
 fortiori `P_0 <= 0.55`. The four witnesses are in `RED_pos \ RED` with
 `2 P_0 - P - 1/10 = +0.145793/+0.145643/+0.117662/+0.070119` exact. A new
 exact anchor `Y7095 = A^70 C G^95 T^234 in RES'' cap RED_pos`
-(`P = 0.343283019986378`, `P_0 = 0.251557332901542`, min margin
+(`P = 0.343283019986378`, `P_0 = 0.251557333301542`, min margin
 `+0.136998`) is computed by 105-prime CRT. No `RES'''` member exists on the
 scanned ranges (grid `A^a C G^g T^t`, the periodic-defect family and random
 run-structured words; float, evidence only): every `P > 1/3` word has margin
