@@ -274,5 +274,7 @@ STATUS: <<E43 stays OPEN: this packet assembles the L-conditional guard fragment
   a `GuardIn20` layout with `SB` depending on the word width, then the exact
   E43 statement.
 - **Branch and commit.** `research/506-s50-leanq31-20261218`, based on
-  `origin/research/506-s50-leanq30chk-20261218` (`7e33a510`).  Lean commit:
-  `92957cfe` (the module and the seven registrations).
+  `origin/research/506-s50-leanq30chk-20261218` (`7e33a510`).  Lean commits:
+  `1a8de4af` (the module and the seven registrations) and `e13ea278` (the
+  obstruction lemmas); this note, the verifier and the gap-map entry are in
+  the documentation commit on the same branch.
