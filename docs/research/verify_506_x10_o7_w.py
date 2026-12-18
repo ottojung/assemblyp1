@@ -17,7 +17,16 @@ brackets are computed by the atanh series.
       logarithm-bracket certificate D(1/25+1/10^5 || 1/20) >= 0.00112 and
       the monotonicity pieces of Lemma 4.1.
   [F] Lemma 4.2 on explicit multinomial instances by exact enumeration.
-  [G] mutations: each check passes before the mutation and fails after it.
+  [G] mutations: each check passes before the mutation and fails after it,
+      including the endpoint certificate 721 -> 720 and the threshold
+      L0 73000 -> 72999.
+  [B2] the exact endpoint certificate of Lemma 2.2.1 (R-O7W-1).
+  [E2] the K_L sawtooth: two-scale monotonicity of n_L T_L (R-O7W-4).
+  [H] the Section 2.3 evidence values are the j = L endpoint (R-O7W-3).
+  [I] the integer specialization of Lemma QC (R-O7W-5).
+  [J] the Theorem P containment step (R-O7W-2).
+  [K] the (JATOM) window scope d <= 3 (R-O7W-7).
+  [T] Theorem T at L = 4: M_g is PSD but not Toeplitz (R-O7W-6).
 """
 
 from fractions import Fraction as F
@@ -205,6 +214,23 @@ for L in range(2, 2001):
           "120/L final inequality at L=%d" % L)
 check(F(3136 * 1, 1) < F(13680), "leading coefficient 3136 < 13680")
 
+# ----------------------------------------------------------------- [B2]
+print("[B2] the Lemma 2.2.1 endpoint certificate (R-O7W-1)")
+
+
+def endpoint_cert(L, c):
+    return (L + c) * (1121 * L + 342) - (361 * L + c) * (L + 342)
+
+
+for L in (0, 1, 2, 3, 10, 342, 343, 1000, 73000, 100000):
+    check(endpoint_cert(L, 721) == 760 * L * L + 684400 * L,
+          "endpoint certificate 760L^2+684400L at L=%d" % L)
+check(760 > 0 and 684400 > 0, "endpoint quadratic has positive coefficients")
+# the note's earlier displayed estimate is false for large L
+L = 73000
+check(F(721 * 1121 * L, L + 342) <= 361 * L + 721,
+      "the old endpoint estimate fails at L=73000")
+
 # ------------------------------------------------------------------ [C]
 print("[C] the second-difference collapse (SD)")
 for L in range(2, 41):
@@ -276,6 +302,51 @@ check(1 - x + x * x / 2 == F(9988806272, 10000000000), "alternating-series ratio
 check(F(10001, 10000) * (1 - x + x * x / 2) < 1, "monotonicity factor < 1")
 check((1 + F(2, 146012)) ** 5 <= F(10001, 10000), "(1+2/B)^5 <= 1.0001")
 
+# ----------------------------------------------------------------- [E2]
+print("[E2] the K_L sawtooth: two-scale monotonicity of n_L T_L (R-O7W-4)")
+
+
+def nT_val(L):
+    return nT_at(L)[1]
+
+
+q0 = L0 // 25
+check(L0 == 25 * q0, "L0 is a block start (73000 = 25*2920)")
+# the ceiling is the identity and the ratio is exact (R-O7W-4)
+for L in (10, 1000, L0):
+    B = 2 * L + 12
+    check(F((B + 2) ** 4 * (B + 5), B ** 4 * (B + 3))
+          == (1 + F(2, B)) ** 4 * (1 + F(2, B + 3)), "exact n ratio at L=%d" % L)
+check(nT_val(L0) >= F(1, 10 ** 12) and nT_val(L0) < F(1, 10 ** 11),
+      "n_L T_L in [1e-12,1e-11) at L0")
+check(nT_val(100000) >= F(1, 10 ** 24) and nT_val(100000) < F(1, 10 ** 23),
+      "n_L T_L in [1e-24,1e-23) at 100000")
+for Lc in (L0, 100000):
+    Bc, vc = nT_at(Lc)
+    check(Bc * Bc * F(105, 100) * vc <= F(1, 4),
+          "m^2 (105/100) nT <= 1/4 at L=%d" % Lc)
+check(F(200012) ** 2 * F(105, 100) * nT_val(100000) <= F(49, 10 ** 12),
+      "(2L+12) sqrt(1.05 nT) <= 7e-7 at L=1e5")
+# the per-step ratio fails exactly at the K jump:
+check(nT_val(25 * (q0 + 1)) > nT_val(25 * q0 + 24),
+      "T_L jumps up at a block start (per-step monotonicity is false)")
+# within a block: the worst factor is at the block start and decreases in q
+for q in (q0, q0 + 1, 2 * q0):
+    B = 50 * q + 12
+    nratio = (1 + F(2, B)) ** 5
+    check(F(25 * q + 25, 24 * q) * F(19, 20) * nratio < 1,
+          "within-block ratio bound at q=%d" % q)
+    check((1 + F(2, B)) ** 2 * F(25 * q + 25, 24 * q) * F(19, 20) * nratio < 1,
+          "within-block ratio bound for (2L+12)^2 nT at q=%d" % q)
+# at a block start
+B = 50 * q0 + 12
+block = (1 + F(2, B)) ** 5 * 25 * F(25, 24) ** 24 * F(19, 20) ** 24 / 20
+check(block < 1, "block-start ratio bound")
+check((1 + F(2, B)) ** 2 * block < 1, "block-start ratio bound for (2L+12)^2 nT")
+check(nT_val(25 * (q0 + 1)) / nT_val(25 * q0) < F(1), "exact block ratio at q0")
+check(F(25 * q0 + 25, 24 * q0) > F(25 * (q0 + 1) + 25, 24 * (q0 + 1)),
+      "the within-block factor decreases in q")
+
 # ------------------------------------------------------------------ [F]
 print("[F] Lemma 4.2 on explicit instances")
 for L in (4, 10):
@@ -321,6 +392,159 @@ for L in (4, 10):
             mu = n * p
             check(1 - (1 - p) ** n <= mu, "Markov step (%d,%d,%d)" % (L, n, k))
 
+# ------------------------------------------------------------------ [H]
+print("[H] Section 2.3 evidence values are the j = L endpoint (R-O7W-3)")
+
+
+def round3(v):
+    return (v * 1000 + F(1, 2)).__floor__()
+
+
+for L, shown in ((10, "8.596"), (25, "8.752"), (60, "8.814"),
+                 (100, "8.832"), (200, "8.845")):
+    v = L * F(1568, 177 * L + 54)
+    check(round3(v) == int(shown.replace(".", "")),
+          "endpoint value at L=%d rounds to %s" % (L, shown))
+
+
+def ratio_abs(L, j):
+    if j < L:
+        return abs(ratio_formula(L, j))
+    return F(1568, 177 * L + 54)
+
+
+best = max((ratio_abs(200, j) * 200, j) for j in range(201))
+check(best[0] == F(627200, 61788), "L=200 maximum is 627200/61788")
+check(best[1] == 0, "L=200 maximum is attained at j=0")
+check(F(3136, 114) == F(1568, 57), "the j=0 limit is 3136/114 = 27.508...")
+
+# ------------------------------------------------------------------ [I]
+print("[I] Lemma QC integer specialization (R-O7W-5)")
+Z2 = {0: F(1, 2), 1: F(1, 2)}
+Z2p = {F(1, 2): F(1, 2), F(3, 2): F(1, 2)}
+t0 = F(1)
+lhsI = abs(sum(m for z, m in Z2.items() if z <= t0)
+           - sum(m for z, m in Z2p.items() if z <= t0))
+edelta = F(1, 2)                      # the coupling Z' = Z + 1/2
+sup_atom = max(Z2.values())
+check(lhsI == F(1, 2), "shifted instance lhs = 1/2")
+check(edelta * sup_atom == F(1, 4), "E|Z-Z'| sup = 1/4")
+check(lhsI > edelta * sup_atom, "the E|Z-Z'| sup form is false")
+check(lhsI <= (edelta + 1) * sup_atom, "the repaired (E|Z-Z'|+1) sup form")
+# the mechanism: for integer Z, [t,t+3/2] holds at most floor(3/2)+1 = 2 atoms
+psi = max(sum(m for z, m in Z2.items() if a <= z <= a + F(3, 2))
+          for a in (F(k, 2) for k in range(-2, 6)))
+check(psi == 1 and psi == 2 * sup_atom, "Psi(3/2) <= (floor(3/2)+1) sup")
+
+# ------------------------------------------------------------------ [J]
+print("[J] the Theorem P containment step (R-O7W-2)")
+
+
+def contains(c, s, t):
+    return c - s <= -t and c + s >= t
+
+
+c, s, t = F(10), F(19, 2), F(1)
+check(s >= abs(c) - t, "hypothesis s >= |c| - t holds")
+check(c - s <= t and c + s >= -t, "the interval meets [-t,t]")
+check(not contains(c, s, t), "but [-t,t] is not contained")
+check(contains(c, abs(c) + t, t), "contained under s >= |c| + t")
+check(contains(-c, abs(c) + t, t), "contained under s >= |c| + t, negative centre")
+# Markov alone gives no box mass under S: Z_g = t/2, Z_S = -t/2, I = [0,t]
+tt = F(1)
+zg, zs = tt / 2, -tt / 2
+check(F(0) <= zg <= tt and not (F(0) <= zs <= tt), "toy box: g inside, S outside")
+check(abs(zg) <= tt and abs(zs) <= tt, "both have |Z| <= t")
+
+# ------------------------------------------------------------------ [K]
+print("[K] the (JATOM) window scope d <= 3 at the pair (R-O7W-7)")
+for L in (4, 6, 10, 25):
+    S = "A" * (L + 5) + "C"
+    g = "A" * (L + 12) + "C" + "A" * (L - 2) + "C"
+    for x, dmax in ((S, 2), (g, 3)):
+        for i in range(len(x)):
+            w = "".join(x[(i + t) % len(x)] for t in range(L))
+            prof = start_counts(x, w)
+            check(all(prof[d] == 0 for d in range(dmax + 1, L + 1)),
+                  "profile support d <= %d at L=%d" % (dmax, L))
+
+# ------------------------------------------------------------------ [T]
+print("[T] Theorem T at L=4: M_g is PSD but not Toeplitz (R-O7W-6)")
+
+
+def ldl_pivots(mat):
+    a = [row[:] for row in mat]
+    piv = []
+    for k in range(len(a)):
+        p = a[k][k]
+        piv.append(p)
+        if p == 0:
+            continue
+        for i in range(k + 1, len(a)):
+            f = a[i][k] / p
+            for j in range(k, len(a)):
+                a[i][j] -= f * a[k][j]
+    return piv
+
+
+Lt = 4
+gt = "A" * (Lt + 12) + "C" + "A" * (Lt - 2) + "C"
+mt = len(gt)
+Kt = Lt // 25
+spant = Lt - Kt - 1
+wins = ["".join(gt[(i + t) % mt] for t in range(Lt)) for i in range(mt)]
+reads = []
+for word in range(4 ** Lt):
+    Y = []
+    w = word
+    for _ in range(Lt):
+        Y.append("ACGT"[w % 4])
+        w //= 4
+    reads.append("".join(Y))
+prob = {}
+for Y in reads:
+    p = F(0)
+    for w in wins:
+        k = sum(1 for i in range(Lt) if Y[i] != w[i])
+        p += F(57 ** (Lt - k), 60 ** Lt)
+    prob[Y] = p / mt
+check(sum(prob.values()) == 1, "read law normalises at L=4")
+
+
+def zval(Y, w):
+    """59^span times Z: integer-scaled odd atom weights."""
+    k = sum(1 for i in range(Lt) if Y[i] != w[i])
+    if k <= Kt:
+        return 0
+    j = k - Kt - 1
+    return ((-1) ** j) * 59 ** (spant - j)
+
+
+Zt = [[zval(Y, w) for Y in reads] for w in wins]
+Ez = [sum(prob[Y] * Zt[i][r] for r, Y in enumerate(reads)) for i in range(mt)]
+Ez2 = [[sum(prob[Y] * Zt[i][r] * Zt[j][r] for r, Y in enumerate(reads))
+        for j in range(mt)] for i in range(mt)]
+cov = [[Ez2[i][j] - Ez[i] * Ez[j] for j in range(mt)] for i in range(mt)]
+check(len(set(Ez)) > 1, "the per-window means are not constant")
+check(cov[1][0] != cov[0][19], "cov is not Toeplitz: c_{-1} differs")
+check(cov[1][0] == F(20411101865638313412719, 2073600000000),
+      "exact scaled cov at (1,0)")
+check(cov[0][19] == F(-89928334299920398824757, 10368000000000),
+      "exact scaled cov at (0,19)")
+eta = F(59, 56) ** Lt / 59 ** (Kt + 1)
+fac = eta ** 2 / 59 ** (2 * spant)     # scaled -> F units, common positive factor
+check(fac * cov[1][0] != fac * cov[0][19], "Cov(F) is not Toeplitz either")
+check(all(p >= 0 for p in ldl_pivots(cov)), "C is positive semidefinite")
+reps = {}
+for i, w in enumerate(wins):
+    reps.setdefault(w, i)
+idx = sorted(reps.values())
+M = [[cov[i][j] for j in idx] for i in idx]
+check(all(M[a][b] == cov[idx[a]][idx[b]]
+          for a in range(len(idx)) for b in range(len(idx))),
+      "M_g is a principal submatrix of C")
+check(all(p >= 0 for p in ldl_pivots(M)), "M_g is positive semidefinite")
+
 # ------------------------------------------------------------------ [G]
 print("[G] mutations")
 # (G1) the coefficient -38 in H_j is real
@@ -365,5 +589,16 @@ s59 = sum(Pd(d, L, k) * F(-1, 59) ** k for k in range(L + 1))
 s58 = sum(Pd(d, L, k) * F(-1, 58) ** k for k in range(L + 1))
 check(s59 == 0, "G7 base alternating sum")
 check(s58 != 0, "G7 mutation 59->58 survived")
+# (G8) the 721 of the endpoint certificate is real: with 720 the exact
+#      quadratic identity fails (the bound |H|/G <= L+721 itself is loose)
+for L in (1, 2, 10):
+    check(endpoint_cert(L, 721) == 760 * L * L + 684400 * L, "G8 base at L=%d" % L)
+    check(endpoint_cert(L, 720) != 760 * L * L + 684400 * L,
+          "G8 mutation 721->720 survived at L=%d" % L)
+# (G9) L0 = 73000 is pinned as a block start and by the exact bracket:
+#      nT(73000) >= 4e-12 but nT(72999) < 4e-12
+check(L0 % 25 == 0, "G9 base L0 is a block start")
+check(nT_val(L0) >= F(4, 10 ** 12), "G9 base nT(73000) >= 4e-12")
+check(nT_val(L0 - 1) < F(4, 10 ** 12), "G9 mutation L0->72999 survived")
 
 print("OK (%d exact checks)" % CHECKS)
