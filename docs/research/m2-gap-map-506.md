@@ -2157,8 +2157,8 @@ AUDIT-STATUS: <<item 1 **PASS with repairs** R-O3B8-1, R-O3B8-2 (WINDOW-BASE re-
 note [x10-o3-base9-506.md](x10-o3-base9-506.md) (branch
 `research/506-s50-o3base9-20261218`, based on the audited base8 tip; exact
 verifier [verify_506_x10_o3_base9.py](verify_506_x10_o3_base9.py),
-`555947` checks, `OK`, about `3.9` min, `8/8` mutations caught, not yet
-audited) proves a new reduction of the window part of the base. **Lemma
+`555947` checks, `OK`, about `3.9` min, `8/8` mutations caught, audited
+below) proves a new reduction of the window part of the base. **Lemma
 WIN-AFF (PROVED):** at the window `k = 2d+j` the base form is exactly
 affine in `D0`, `D(D0) = D0 X + Y` with
 `X = -(5/2)Q(j) - (3/2)Q(j-rho) + (1/2)Q(rho)` and `Y` an explicit boundary
@@ -2178,6 +2178,32 @@ FIX-K-GEN and G-DIFF-POS (Lemma AP). No counterexample found; the base at
 `T = 5D0` on `k < G0` stays **OPEN**, D-INV, band MONO-ALL and BASE-1 stay
 COMPUTED, `E-ID` is not advanced, `ROT-CLS-(1)` for `q ∤ m` stays
 **OPEN**; **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-18, O3-base9 packet).** The note above is independently
+audited in [x10-o3-base9-506-review.md](x10-o3-base9-506-review.md) §0 with
+[verify_506_x10_o3_base9_audit.py](verify_506_x10_o3_base9_audit.py)
+(written from scratch, no code shared with the packet verifier; the
+definitional `n_11` defect on `q`-periodic words; `6,260,798` exact checks,
+`OK`, about `38` s, `16` MB). All eight packet items pass with five repairs
+R-O3B9-1..5, applied to the note: the `rho = 0` line of WIN-AFF is
+SLIP-ZERO's (at `G0 = 5d`, `m = 6d` is the boundary of the zone identity);
+the off-window refutations are pinned (`q = 2`, `rho = 1`, `k = 1`,
+`p = 10` has slope `-8` where `X = -4`, and `q = 3`, `rho = 1`, `k = 5`,
+`p = 100` has `D = -9,-16,-24`, not affine); WIN-RED's quantifier is stated
+over the family and the WIN-KERN sentence `minperiod | gcd(q,rho,j) < q` is
+narrowed (`rho = j = 0` is the excluded orbit point `k = 2d`); Lemma AP
+states `rho in [0,q)`; and "every block
+asserts its exact form count" is narrowed to the scan blocks A-F. WIN-AFF,
+TRIG, X-NSD, D0-MONO, WIN-RED, WIN-KERN and Lemma AP are re-derived line by
+line and reproduced on every mask; the equivalence to the corner is correct
+in both directions, the kernel half being conditional on the computed
+BASE-1 at the window (`D(1) <= 0`, reproduced independently at `q <= 14`:
+`1014` forms, `2174` non-orbit zeros all at `minperiod < q`); the closed
+forms `-D0 Q(rho)`, `-2 D0 Q(rho)` and the `rho = 0` family are exact; the
+same-`T` step and both of its imports are reproduced. `BASE-1` stays
+COMPUTED, not proved; `ROT-CLS-(1)` for `q ∤ m` and O3 stay **OPEN**.
+
+AUDIT-STATUS: <<item 1 **PASS with repair** R-O3B9-1 (WIN-AFF, TRIG, X-NSD, D0-MONO, WIN-RED, WIN-KERN and Lemma AP re-derived line by line at their exact scope and imports; the rho = 0 line of WIN-AFF is SLIP-ZERO's, since G0 = 5d has m = 6d, the boundary outside the zone identity; reproduced with a from-scratch definitional n_11 verifier on every mask: WIN-AFF/D0-MONO 609 forms, X-NSD cube and kernel 384, closed forms 189, Lemma AP with both imports 975, window D(1) <= 0 at q <= 14 (1014 forms, 35950 zeros, 2174 non-orbit zeros all at minperiod < q), window kernel 609 forms with 978 non-orbit zeros, WIN-RED 695); item 2 **PASS with repair** R-O3B9-3 (both directions of the equivalence: value is WIN-RED from the proved X-NSD, kernel for D0 >= 2 is WIN-KERN from the computed D(1) <= 0; the computed statement is exactly BASE-1 at the window, D(1)(p) <= 0 for every binary q-periodic p at q <= 14; WIN-RED's quantifier is the family one, D(D0) <= 0 for every D0, the per-D0 reverse direction not being proved; the WIN-KERN sentence minperiod | gcd(q,rho,j) < q is narrowed, the case rho = j = 0 being the excluded orbit point k = 2d); item 3 **PASS** (j = 0 gives -D0 Q(rho), j = rho gives -2 D0 Q(rho), rho = 0 is SLIP-ZERO's -4D0 Q(j), all reproduced exactly with their kernels); item 4 **PASS with repair** R-O3B9-4 (Lemma AP re-derived from FIX-K-GEN at (G,k) and G-DIFF-POS at (G,k+q), the m = 6d boundary by SLIP-ZERO, both import steps checked separately; the statement needs rho in [0,q)); item 5 **PASS** (BASE-1 at the window reproduced independently at the full q <= 14 by a different method, polarization plus Gray-code cube enumeration of the definitional defect; labelled COMPUTED, not proved); item 6 **PASS with repair** R-O3B9-2 (the q = 2, rho = 1, j = 1, p = 10 witness -4 > -8 reproduces exactly; the off-window non-affinity is pinned at q = 3, rho = 1, k = 5, p = 100 with D = -9,-16,-24, and q = 2, rho = 1, k = 1, p = 10 has slope -8 where X = -4); item 7 **PASS** (ROT-CLS-(1) for q not dividing m and O3 stay OPEN, no leaf upgraded, no earlier-audited claim reintroduced, no merged theorem contradicted); item 8 **PASS with repair** R-O3B9-5 (packet verifier rerun 555947 checks, OK, 131 s, 13 MB, 8/8 built-in mutations; ranges match the note; extra mutations: the step sign flip and the defect/Q/X mutations are caught, while dropping the affine, X-kernel, closed-form mask-level or E-bound assertions survives, a reduced mask loop in A/C/D survives, and the F kernel assertion becomes a tautology under minperiod <= q; kernel branches exercised with 2174/978 non-orbit zeros)>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
