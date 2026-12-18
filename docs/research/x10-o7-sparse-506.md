@@ -79,8 +79,9 @@ Pr_x[k > K_L]  >=  1 - exp(-L D(K_L/L || 1/20)) .
 ```
 
 *In particular the far-event mass tends to `1`, and the exact value at the
-two-run pair at `L = 1000`, `w = A^L`, is `0.938884... > 9/10`
-(computed exact).*
+two-run pair at `L = 1000`, `w = A^L`, for the truth `x = S_L`, is
+`0.938884... > 9/10` (computed exact; the `g_L` side is `0.938882...`, so the
+truth must be named - R-O7SP-2).*
 
 **Lemma 2 (the sparse parameter is the entrance pmf; proved here).** *With
 `T_L = P_0(K_L+1)`,*
@@ -104,17 +105,24 @@ iff          u_g(7/8) >= v_S(1/8),
 u_g(b) = max{ell : Pr_g[A >= ell] >= b},   v_S(b) = min{ell : Pr_S[A >= ell] <= b}.
 ```
 
+*`u_g` is attained at an atom value; `v_S` is attained at an atom value when
+`Pr_S[A >= max supp] <= b`, and is `(max supp P_S) + 1` otherwise (the set is
+then an open interval; its infimum is not usable - R-O7SP-10).*
+
 *Verified finite on explicit toy laws in the verifier ([E]).*
 
-**Theorem 4 (TV route: what would suffice, and why the sparse route to it is
-obstructed; proved here except where named).** *If
+**Theorem 4 (TV route: what would suffice, and what is not shown; proved
+here except where named).** *If
 `TV(law_g(A_T), law_S(A_T)) < 3/4` then (6.1) is false. The sparse-regime
-concentration route to such a TV bound - `Pr_x[A_T = 0] -> 1` - fails: by
-Theorem 1 the far mass tends to `1`, and for a single coordinate the exact
-mass at `0` is at most `Pr_x[no far read] = (1 - t_x)^n`, which tends to `0`
+concentration route to such a TV bound - `Pr_x[A_T = 0] -> 1` - is **not
+refuted here** (R-O7SP-4): since `{no read is far}` is contained in
+`{A(w) = 0}`, the exact mass at `0` satisfies
+`Pr_x[A(w) = 0] >= (1 - t_x)^n`, and the no-far probability tends to `0`
 whenever `n (1 - exp(-L D(K_L/L || 1/20))) -> infinity` (in particular at
-`n = n_L`). The Hellinger route is closed (imported audited: saddle
-Corollary S4, `n_L h^2 >= 27L`). The remaining weighted-truncation route is
+`n = n_L`); the earlier opposite inequality is false. The Hellinger route is
+closed (imported audited: saddle
+Corollary S4, `n_L h^2 >= 27L`, scope `L >= 10^5`). The remaining
+weighted-truncation route is
 stated precisely in Section 4 with the one missing lemma; `(6.1)` at the pair
 for large `L` is **not decided here** and stays **OPEN**.*
 
@@ -126,9 +134,16 @@ for large `L` is **not decided here** and stays **OPEN**.*
   gap `(56/57)^2 (19/20)^L / m`, and standardised signal
   `z^2 = n (gap)^2/(q_S(1-q_S)) <= 15.2 n (19/20)^L/L^2 < 1` for every
   `L >= 594`;*
-- *the deconvolved coordinate `Pdec(A^L)` has `Var_S(T_{A^L}) >= V''^L - 1`
-  with `V'' = (3481/3136)(19/20 + 1/69620)`, so
-  `z_dec^2 = n/m^2/Var <= n/(m^2(V''^L-1)) < 1` for every `L >= 484`;*
+- *the deconvolved coordinate `Pdec(A^L)` has
+  `Var_S(T_{A^L}) >= c_L V''^L - 1` with
+  `V'' = (3481/3136)(19/20 + 1/69620)`,
+  `c_L = (12 + 2L/(59A))/m`, `A = 19/20 + 1/69620` (R-O7SP-5: the earlier
+  claim `Var_S >= V''^L - 1` is false, e.g. at `L = 10`), so with
+  `Delta^2 = (56/57)^4 (19/20)^{2L}/m^2`,
+  `z_dec^2 = n Delta^2/Var <= n Delta^2/(c_L V''^L - 1) < 1` for every
+  `L >= 162` (and with the cruder `Delta^2 <= 1/m^2`,
+  `z_dec^2 <= n/(m^2(c_L V''^L - 1)) < 1` for every `L >= 559`); in
+  particular `z_dec^2 < 1` at `L = 484`;*
 - *the exact `sqrt(n/L)` scale is `z^2 = n/L` iff `Delta^2 = q(1-q)/L`; the
   width-`L` window at `A^L` is exponentially below it, while the noisy
   top-lag `CC` cell at lag `L-1` has `q_S = (L+118)/(3600(L+6))`,
@@ -180,7 +195,9 @@ Imported audited inputs, at their stated scopes:
 - (JA4) Lemma 2.1 of [x10-o7-anti4-506.md](x10-o7-anti4-506.md), re-checked in
   [x10-o7-anti5-506-review.md](x10-o7-anti5-506-review.md): at the pair, with
   `min p_g > eta_L`, the upper box side is inert and `(6.1)` is a
-  `(7/8,1/8)` lower-orthant witness.
+  `(7/8,1/8)` lower-orthant witness. (Stated at `L = 465`; the same argument
+  applies at every `L` where `min p_g > eta_L`, and Lemma 3.1 below is
+  conditional on that hypothesis - R-O7SP-9.)
 - (JNEAR) `B_L = 2L+12`, `n_L = ceil(4 C0 B_L^4 (B_L+3))`,
   `n_L <= 5121 max(C0,1) L^5` for `L >= 10`, from
   [lemmaw-near-506.md](lemmaw-near-506.md) Section 1.2.
@@ -216,8 +233,14 @@ Bin(L-d, 1/20)  <=  k  <=  Bin(L-d, 1/20) + d      stochastically.
 Pr_x[k <= K_L] <= exp(-L D(K_L/L || 1/20)).
 ```
 
-*Proof.* `Pr_x[k <= K] = sum_d p_x(d) Pr[k <= K | d] <= Pr[Bin(L,1/20) <= K]`
-by Lemma 2.1, and `K_L <= L/20`, so the lower-tail Chernoff applies. []
+*Proof.* Every site of a read has mismatch probability `1/20` (common site) or
+`59/60` (at a `d`-site), both `>= 1/20`; coupling each site with a fresh
+`Bern(1/20)` gives `k >= Bin(L,1/20)` stochastically, hence
+`Pr_x[k <= K] <= Pr[Bin(L,1/20) <= K]` (R-O7SP-1: the lower bound of
+Lemma 2.1 alone does not give this, since `Pr[Bin(L-d,1/20) <= K] >=
+Pr[Bin(L,1/20) <= K]`; the same conclusion also follows from the upper bound
+`k <= Bin(L-d,1/20) + d` and `Pr[Bin(L-d,1/20) <= K-d] <= Pr[Bin(L,1/20) <= K]`).
+`K_L <= L/20`, so the lower-tail Chernoff applies. []
 
 **Computed exact (verifier [B]).** At the pair, `L = 1000`, `w = A^L`:
 `Pr_S[k > K] = 0.938884...`. So the far event is not rare: `F_w` is nonzero
@@ -226,7 +249,7 @@ concentrated at `0`.
 
 **Lemma 2.3 (entrance pmf; proved here).** *`T_L = P_0(K_L+1)` satisfies
 `T_L <= exp(-L D((K_L+1)/L || 1/20))` (the point-mass Chernoff, valid on both
-sides of the mean), and*
+sides of the mean), and for `L >= 5000`*
 
 ```
 E_x[ sum_{j>=0} 59^{-j} N_j ]  <=  (103/100) n_L T_L ,
@@ -235,11 +258,16 @@ N_j = #{i : k(Y_i,w) = K_L + 1 + j},
 
 *for the pair's four windows (profiles supported on `d <= 3`), using
 `P_d(K+1) = T_L G_d <= T_L` (`G_0 = 1`, `G_d <= 9/10` for `d = 1,2,3`;
-anti7 Lemma 3.3 as audited, repair R-O7A7-5) and the consecutive-ratio bound
-`P_d(k+1)/P_d(k) <= 27/20` against the exact `P_0` ratio
-`(L-k)/(19(k+1))` (anti7 Lemma 3.1, repair R-O7A7-3), which gives
-`sum_j 59^{-j} P_d(K+1+j) <= 1.023 T_L`. At `L >= 67603` and `n = n_L` the
-bound is at most `1` (computed certified interval).*
+anti7 Lemma 3.3 as audited, repair R-O7A7-5, scope `L >= 5000`) and the
+consecutive-ratio bound `P_d(k+1)/P_d(k) <= 27/20` against the exact `P_0`
+ratio `(L-k)/(19(k+1))` (anti7 Lemma 3.1, repair R-O7A7-3, scope
+`L >= 2960`), which gives `sum_j 59^{-j} P_d(K+1+j) <= (r/59)/(1-r/59)
+= 1.02281... <= 1.023` times `P_d(K+1)` for `r = 27/20`; for `d = 0` the
+exact ratio is `(L-K-1)/(19(K+2)) <= 25/19`, giving `1121/1096 < 1.023`.
+The scope `L >= 5000` is necessary: the per-`d` atom sums are `1.998...`
+at `L = 10` and `1.606...` at `L = 25`, above `103/100` (checked exactly in
+the audit verifier - R-O7SP-3).  At `L >= 67603` and `n = n_L` the bound is
+at most `1` (computed certified interval; exact integer comparison).*
 
 So the atom sum `Z := n A(w)/eta_L = sum_j (-1)^j 59^{-j} N_j` is carried by
 `O(1)` atoms at the entrance, and `|Z| <= sum_j 59^{-j} N_j` has mean
@@ -276,22 +304,25 @@ By (JA4) at the pair, `(6.1)` is equivalent to the witness of Lemma 3.1.
 
 *Proof.* For any box `I`: `P_S[I] >= P_g[I] - TV >= 7/8 - TV > 1/8`. []
 
-**Proposition 4.2 (the concentration route fails; proved here).** *The route
-`P_x[A_T = 0] -> 1` (which would give `TV -> 0`) is unavailable: for one
-coordinate,*
+**Proposition 4.2 (the concentration route is not excluded; proved here).** *The
+containment `{no read is far} subset {A(w) = 0}` gives*
 
 ```
-Pr_x[A(w) = 0] <= Pr_x[no read is far] = (1 - t_x)^n,
+Pr_x[A(w) = 0] >= Pr_x[no read is far] = (1 - t_x)^n,
 t_x = Pr_x[k > K_L] >= 1 - exp(-L D(K_L/L || 1/20)),
 ```
 
-*which tends to `0` for `n (1 - e^{-LD}) -> infinity`, in particular at
-`n = n_L`. Equivalently, the mass at `0` is not the carrier of the sparse
-laws; the atoms at the entrance are.*
+*so the no-far event is not the carrier of the mass at `0`: its probability
+tends to `0` for `n (1 - e^{-LD}) -> infinity`, in particular at `n = n_L`.
+The reverse inequality is false (R-O7SP-4): for `n >= 60` the event "one far
+read at `j = 0`, 59 at `j = 1`, none other" has positive probability and
+gives `A = 0`, so `Pr[A = 0] > (1 - t_x)^n`. Whether `Pr[A_T = 0] -> 1` is
+not decided here.*
 
 **Proposition 4.3 (Hellinger closed; imported audited).** Corollary S4 of
 [lemmaw-saddle-506.md](lemmaw-saddle-506.md) gives `n_L h^2 >= 27 L` at the
-pair, so the Hellinger criterion of LLT-2 can never be met - for the pair,
+pair for `L >= 10^5` (the scope of S4, repaired R-O7A6-6), so the Hellinger
+criterion of LLT-2 can never be met there - for the pair,
 single coordinate and vector (repaired R-O7A6-6 scope). No Hellinger or
 TV-from-Hellinger bound decides `(6.1)` here.
 
@@ -305,9 +336,12 @@ is:
 > `1 + O(1/L)` into `|TV - TV'| = o(1)` after truncating the weighted sum.
 
 Evidence for (W) (verified finite, exact rationals, the maximum of
-`L |p_g(j)/p_S(j) - 1|` over `0 <= j <= min(L-K-1, 4L)`): `7.515` at
-`L = 10`, `8.344` at `L = 25`, `8.648` at `L = 60`, `8.733` at `L = 100`,
-`8.796` at `L = 200`; at `j = O(1)` and `L = 60000` the value is
+`L |p_g(j)/p_S(j) - 1|` over `0 <= j <= min(L-K-1, 4L)`): `8.596` at
+`L = 10`, `8.752` at `L = 25`, `8.814` at `L = 60`, `8.832` at `L = 100`,
+`8.845` at `L = 200` (R-O7SP-7: the earlier `7.515, 8.344, 8.648, 8.733,
+8.796` are the maxima over the shorter range `j <= min(L-K-1, 4L) - 1`, an
+off-by-one; these maxima are checked in the audit verifier, not in the
+companion verifier); at `j = O(1)` and `L = 60000` the value is
 `<= 1/100` (imported anti7 [H]). No proof of (W) is known to me: at `j` near
 `L` the ratio `Q(j)/(m P_S(j))` needs the exact coefficient asymptotics of
 `(19+z)^{L-2}(1-z)^2` against `P_S`, which this packet does not establish.
@@ -353,14 +387,22 @@ z_dec^2 <= n/(m^2 (V''^L - 1))  < 1   for every L >= 484 .
 *Proof.* The masses are `sum_d p_x(d)(19/20)^{L-d}(1/60)^d` with the exact
 profiles of anti7 Lemma 2.1 (repaired R-O7A7-1), computed in closed form; the
 gap is `(1/m)(k_0 - 2k_1 + k_2)` with `k_d = (19/20)^{L-d}(1/60)^d`, and
-`k_0 - 2k_1 + k_2 = (19/20)^L (56/57)^2`. `q_S >= (19/20)^L 2L/(57m) >=
-(19/20)^L/114` for `L >= 6`, so `z^2 <= 114 n (19/20)^L (56/57)^4/m^2/(1-q_S)
-<= 15.2 n (19/20)^L/L^2`; the certificate `15.2 * 5121 L^3 (19/20)^L < 1` is
-evaluated exactly at `L = 594` and is monotone for `L >= 20`. For the
-second moment, `E_d[59^{-2k}] = (19/20 + 1/(20*59^2))^{L-d}
-(59/60 + 1/(60*59^2))^d`, so `E_S[T_w^2] = (59/56)^{2L} sum_d p_S(d) A^{L-d}
-B^d >= (2L/m)(B/A) V''^L` with `A = 19/20 + 1/69620`, `B = 59/60 +
-1/208860`; `Var_S = E_S[T_w^2] - p_S(w)^2 >= V''^L - 1`. []
+`k_0 - 2k_1 + k_2 = (19/20)^L (56/57)^2`. `q_S >= (19/20)^L 2L/(57m)`, so
+`z^2 <= (56/57)^4 (57/2) n (19/20)^L/(L m (1-q_S))
+= 26.550... n (19/20)^L/(L m (1-q_S))
+<= 13.275... n (19/20)^L/(L^2 (1-q_S)) <= 15.2 n (19/20)^L/L^2`
+(R-O7SP-6: the displayed `(19/20)^L/114` route gives only `26.55 n
+(19/20)^L/L^2`; the `2L/(57m)` bound is the one that works), using
+`q_S <= 1/8` for `L >= 594`, so `1/(1-q_S) <= 8/7` and
+`13.275... * 8/7 = 15.17... <= 15.2`; the certificate
+`15.2 * 5121 L^3 (19/20)^L < 1` is evaluated exactly at `L = 594` and is
+monotone for `L >= 3/ln(20/19)`. For the second moment,
+`E_d[59^{-2k}] = A^{L-d} B_0^d` with `A = 19/20 + 1/69620` and
+`B_0 = 1/60 + (59/60)/59^2 = 1/59` (R-O7SP-5: the earlier
+`B = 59/60 + 1/(60*59^2)` swaps match and mismatch at the `d`-sites), so
+`E_S[T_w^2] = V''^L sum_d p_S(d)(B_0/A)^d >= c_L V''^L` and
+`Var_S = E_S[T_w^2] - p_S(w)^2 >= c_L V''^L - 1`; the exact certificate at
+`L = 484` uses `(485/484)^5 <= V''` for monotonicity. []
 
 All of `q_S(A^L)`, `q_g(A^L)`, the gap and `E[T_w^2]` are also checked in the
 verifier against direct start counting and against brute force over all
@@ -429,8 +471,9 @@ no floating point in any decision; own code, no shared code with any other
   window profiles against direct start counting (both truths, `L = 4..12`);
   the second-difference profile difference; the mean identity
   `E_x[T_w] = p_x(w)` at `L = 4..8`;
-- [B] the near-event Chernoff bound and the exact far mass `0.938884...` at
-  `L = 1000`;
+- [B] the near-event Chernoff bound and the far mass at `L = 1000`
+  (asserted `> 9/10`; the displayed `0.938884...` is the exact `S`-side value,
+  `0.938882...` for `g` - R-O7SP-8: the verifier does not pin the digits);
 - [C] the point-mass Chernoff bound on `T_L` and the certified sparsity
   `n_L T_L <= 1` at `L = 67603`, `<= 1/5` at `70000`, `<= 10^{-5}` at `80000`;
 - [D] the exact noisy masses and gap at `A^L` (closed forms and direct
@@ -456,19 +499,21 @@ and theorems of Sections 2--5.
 looking for a statistic that works for all `L`; say what changes for O7/E27.
 
 **Result.** Not decided. Proved here: the near event is a lower binomial
-tail, so the far mass tends to `1` (exact `0.938884...` at `L = 1000`) and
+tail, so the far mass tends to `1` (exact `0.938884...` at `L = 1000`, truth
+`S`; `0.938882...` for `g`) and
 the correct sparse parameter is the entrance pmf `n T_L` (certified `<= 1`
 at `L = 67603`); the quantile form of `(6.1)`; `TV < 3/4` would refute
-`(6.1)`, the concentration route to it is unavailable, the Hellinger route
+`(6.1)`, the concentration route to it is not excluded (the mass at `0`
+contains the no-far event - R-O7SP-4), the Hellinger route
 is closed (imported), and the remaining weighted-truncation route needs the
 pointwise intensity-ratio bound (W), for which the exact evidence is
-`max_j L|p_g(j)/p_S(j)-1| <= 8.8` at `L <= 200` but no proof exists. For the
+`max_j L|p_g(j)/p_S(j)-1| <= 8.85` at `L <= 200` but no proof exists. For the
 width-`L` spectrum: exact closed forms at `A^L`, and the obstruction
-`z^2 < 1` (noisy, `L >= 594`) resp. `z_dec^2 < 1` (deconvolved, `L >= 484`)
-at `n <= 5121 L^5`, so no width-`L` window coordinate gives an O7
-certificate; the aggregated lag/triple cells do separate the pair but are
-obstructed in general (imported). `(6.1)` at the pair remains **OPEN** for
-`L > 600`; O7 and E27 are unchanged.
+`z^2 < 1` (noisy, `L >= 594`) resp. `z_dec^2 < 1` (deconvolved, `L >= 162`,
+in particular at `484`) at `n <= 5121 L^5`, so no width-`L` window coordinate
+gives an O7 certificate; the aggregated lag/triple cells do separate the pair
+but are obstructed in general (imported). `(6.1)` at the pair remains
+**OPEN** for `L > 600`; O7 and E27 are unchanged.
 
 **Epistemic class.** Proved here: Theorem 1 (Lemma 2.2), Lemmas 2.1, 2.3,
 3.1, 5.2, Theorem 4.1, Proposition 4.2, Theorem 5.3 (from imported audited
@@ -491,8 +536,10 @@ imports at their scopes.
 (319 exact checks, `OK`, 3 s).
 
 **Failed approaches.**
-- *Concentration-based TV bound.* The route `Pr[A_T = 0] -> 1` fails: the
-  far mass tends to `1` (Theorem 1, exact countervalue at `L = 1000`).
+- *Concentration-based TV bound.* Not refuted here: the far mass tends to
+  `1` (Theorem 1, exact value at `L = 1000`), but `{no far read}` is
+  contained in `{A = 0}` (R-O7SP-4), so the mass at `0` is not bounded by the
+  no-far probability.
 - *Hellinger/TV-from-Hellinger.* Closed for this family (saddle Corollary S4,
   `n_L h^2 >= 27L`, `L >= 10^5` scope).
 - *Gaussian/Berry-Esseen comparison of the four-coordinate chain.* Not
@@ -516,3 +563,62 @@ Toeplitz/DFT middle block (`(H-cov)` in general).
 `origin/optimal-noisy` merged before publication; this note, its verifier
 and the O7 gap-map pointer are committed on it (signed; see branch
 history). Not merged into `optimal-noisy` or `main` by this packet.
+
+## 9. Audit repairs (2026-12-18)
+
+Independent audit: [x10-o7-sparse-506-review.md](x10-o7-sparse-506-review.md)
+§0 (verifier
+[verify_506_x10_o7_sparse_audit.py](verify_506_x10_o7_sparse_audit.py),
+`OK (1034 exact checks)`, no shared code). The verdict is PASS with repairs;
+the repairs applied inline are:
+
+- **R-O7SP-1** (Lemma 2.2 proof). The lower bound `Bin(L-d,1/20) <= k` of
+  Lemma 2.1 does not give the displayed `Pr_x[k <= K] <= Pr[Bin(L,1/20) <= K]`:
+  `Pr[Bin(L-d,1/20) <= K] >= Pr[Bin(L,1/20) <= K]` for `K <= L`, so the
+  intermediate bound goes the other way. The proof now uses the sitewise
+  coupling (every site has mismatch probability `>= 1/20`); the conclusion is
+  unchanged.
+- **R-O7SP-2** (Theorem 1, exact value). `0.938884...` is the value for the
+  truth `S_L`; for `g_L` it is `0.938882...`. The truth is now named.
+- **R-O7SP-3** (Lemma 2.3). The atom-sum bound needs anti7 Lemma 3.1
+  (`L >= 2960`) and Lemma 3.3 (`L >= 5000`); the scope `L >= 5000` is added.
+  It is necessary: the per-`d` atom sums are `1.998...` at `L = 10` and
+  `1.606...` at `L = 25`, above `103/100` (exact).
+- **R-O7SP-4** (Proposition 4.2 and Theorem 4). `{no read is far}` is
+  contained in `{A(w) = 0}`, so `Pr_x[A(w) = 0] >= (1 - t_x)^n`, not `<=`;
+  the claimed upper bound is false (for `n >= 60`, one atom at `j = 0` and 59
+  at `j = 1` cancel exactly). The concentration route `Pr[A_T = 0] -> 1` is
+  therefore not excluded by this argument, and the note no longer claims it
+  is.
+- **R-O7SP-5** (Theorem 5.3, second moment). At a `d`-site the factor of
+  `59^{-2k}` is `1/60 + (59/60)/59^2 = 1/59`, not `59/60 + 1/(60*59^2)`
+  (match and mismatch were swapped). Hence
+  `Var_S(T_{A^L}) >= c_L V''^L - 1` with `c_L = (12 + 2L/(59A))/m`, and the
+  claimed `Var_S >= V''^L - 1` is false (first at `L = 8`). The deconvolution
+  certificate is kept with the exact `Delta^2` (`L >= 162`, in particular at
+  `484`); with `Delta^2 <= 1/m^2` it holds for `L >= 559`, not `484`.
+- **R-O7SP-6** (Theorem 5.3, noisy `z^2` chain). The displayed
+  `(19/20)^L/114` route gives only `26.55 n (19/20)^L/L^2`, not `15.2`; the
+  `2L/(57m)` bound gives `13.275... n (19/20)^L/L^2`, and
+  `1/(1-q_S) <= 8/7` at `L >= 594` completes `15.2`. The conclusion is
+  unchanged.
+- **R-O7SP-7** (Section 4, evidence for (W)). The displayed maxima were taken
+  over `j <= min(L-K-1, 4L) - 1`. Over the stated range they are `8.596`,
+  `8.752`, `8.814`, `8.832`, `8.845` at `L = 10, 25, 60, 100, 200`; the
+  ledger's `<= 8.8` becomes `<= 8.85`. The maxima are checked in the audit
+  verifier, not in the companion verifier.
+- **R-O7SP-8** (Section 7). `[B]` asserts the far mass `> 9/10` only; it does
+  not pin the displayed digits. Recorded in the block description.
+- **R-O7SP-9** (Section 1, (JA4)). anti4 Lemma 2.1 is stated at `L = 465`;
+  the general-`L` use in Lemma 3.1 is conditional on the upper box side being
+  inert, and the parenthetical now records the scope.
+- **R-O7SP-10** (Lemma 3.1). `v_S(1/8) = min{ell : Pr_S[A >= ell] <= 1/8}`
+  need not exist: if the tail at the top atom exceeds `1/8`, the set is an
+  open interval and its infimum must not be used. With
+  `P_g = [(0,1/8),(1,7/8)]`, `P_S = [(0,1/4),(1,3/4)]` there is no witness,
+  yet `u_g = 1` equals the infimum. The lemma now defines `v_S` as the
+  minimum when attained and as `(max supp) + 1` otherwise, which is the
+  convention the toy check already used.
+
+No O7 status, label or imported theorem changed. Lemma W and O7 stay
+**OPEN**; E27 keeps its label.
