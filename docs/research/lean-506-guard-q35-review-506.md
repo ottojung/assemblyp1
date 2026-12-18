@@ -281,7 +281,7 @@ definition of `sBranchCode`, so `.skip` passed.  After R5 it is rejected.
 
 Residual limitation: the verifier checks no proof term (the kernel build
 does), and it pins the top-level subject `sBranchCode` but not the whole
-`sConjCode` tree, which the q28 review covers.
+`sConjCode` tree, which the earlier q18/q28 reviews cover.
 
 The gap-map E43 entry now has exactly one `AUDIT` (this review §Overall),
 one `AUDIT-STATUS` (the overall verdict below), one `NOTE` (the q35 note
