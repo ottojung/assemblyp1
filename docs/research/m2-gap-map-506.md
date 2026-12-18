@@ -3594,6 +3594,29 @@ crude Cramer tail no `K <= 20` closes at `N = 10^4, 10^6, 10^8`. The upper half
 of (MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
 **conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
 
+**Independent audit (2026-12-18, O4 law8 audit).** The note
+[x10-o4-law8-506.md](x10-o4-law8-506.md) is independently audited in
+[x10-o4-law8-506-review.md](x10-o4-law8-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law8_audit.py](verify_506_x10_o4_law8_audit.py),
+`14880` exact checks, 395 s default, 36 MB, no shared code): **PASS with
+repairs** R-X8-1-R-X8-6 (applied in the note's Section 9; the repaired note
+is not re-audited). Confirmed: the exact all-pairs table on `3 <= N <= 40`
+for both bulk laws, the `b_j` and their suprema on `3 <= N <= 200`,
+`N(S_1-1) = 1201.323686...` at `N = 3`, the `N^{-2}` coefficient `1.2122...`
+at `N = 1000`, (MI) at 61 sampled points of `[41,3000]`, the ladder and
+`N = 10^6`, the kernel values `1200.779494 / 1200.778294 / 1200.778283`,
+the Edgeworth floor `343.6`, the crossover `2.11*10^8`, both `N_main`
+values and the finite `S_1` table. Repaired: the Markov scope and the
+`b_j b_{j'} >= 2` step of Proposition 8.1 (R-X8-1), the "exact" `N^{-2}`
+label (R-X8-2), the error-bound itemisation (R-X8-3),
+`C_rem = 3.2695...*10^{-3}` and the crossover reading (R-X8-4), the
+Gaussian tail magnitude (R-X8-5) and the naive-recurrence wording (R-X8-6).
+Theorem 7.5 is retired and no merged claim relies on it. The upper half of
+(MI) for `j, j' >= 1` remains **not proved**; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-X8-1-R-X8-6 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
