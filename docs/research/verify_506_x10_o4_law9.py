@@ -517,7 +517,7 @@ def block_C():
         certify(N, (P0, P1, P2), supA, store=S1_AT if N in pinned else None)
         certify(N, G_T, supA)
     for j in range(1, JMAX + 1):
-        check(F(supA[j][0], supA[j][1]) <= F(B[j]) ** 2,
+        check(supA[j][0] <= B[j] * B[j] * supA[j][1],
               "swept supremum <= b_%d^2" % j)
     # exact pins at fixed N: a shortened range or ladder loses one of them
     windows = [(1000, F(1200779, 1000), F(1200780, 1000)),
@@ -527,7 +527,7 @@ def block_C():
     for N, lo, hi in windows:
         check(N in S1_AT, "N=%d certified" % N)
         an, ad, bn, bd = S1_AT[N]
-        check(lo < N * (F(an, ad) - 1) and N * (F(bn, bd) - 1) < hi,
+        check(lo * ad < N * (an - ad) and N * (bn - bd) < hi * bd,
               "certified N(S_1-1) at N=%d in the displayed window" % N)
     print("certified sweep [41,%d] and ladder %s, both laws (%.1f s); "
           "N(S_1-1): 1000 -> %.6f, %d -> %.6f"
@@ -693,6 +693,7 @@ PINS = [
     "1200.779494",
     "1200.778294",
     "42 M u",
+    "1.0003708",
     "1/kappa_2 = 1200.778282",
 ]
 
@@ -795,10 +796,11 @@ MUTATIONS = [
 ]
 
 
-def run_mutations():
+def run_mutations(start=0, end=None):
     src = open(os.path.abspath(__file__), encoding="utf-8").read()
     caught = 0
-    for i, (old, new) in enumerate(MUTATIONS):
+    end = len(MUTATIONS) if end is None else end
+    for i, (old, new) in enumerate(MUTATIONS[start:end], start):
         if old not in src:
             raise AssertionError("mutation %d: pattern not found: %r" % (i, old))
         mutant = src.replace(old, new)
@@ -816,8 +818,8 @@ def run_mutations():
             caught += 1
         else:
             print("SURVIVED mutation %d: %r -> %r" % (i, old, new))
-    print("%d of %d mutations caught" % (caught, len(MUTATIONS)))
-    if caught != len(MUTATIONS):
+    print("%d of %d mutations caught" % (caught, end - start))
+    if caught != end - start:
         raise SystemExit(1)
 
 
@@ -826,7 +828,13 @@ def run_mutations():
 # ---------------------------------------------------------------------------
 def main():
     if "--mutations" in sys.argv:
-        run_mutations()
+        i = sys.argv.index("--mutations")
+        spec = sys.argv[i + 1] if len(sys.argv) > i + 1 and ":" in sys.argv[i + 1] else None
+        if spec:
+            a, b = spec.split(":")
+            run_mutations(int(a), int(b))
+        else:
+            run_mutations()
         return
     if "--far" in sys.argv:
         N = int(sys.argv[sys.argv.index("--far") + 1])
