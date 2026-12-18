@@ -402,7 +402,7 @@ def kernel_diagonals(N, law=(P0, P1, P2), prec=PREC):
         if tn > td:
             tn, td = 1, 1        # tail of the middle, as a raw pair
         if K + 1 > N // 1200:
-            ilow = max(F(0), cramer_rate_lower(F(K - j + 1, N)))
+            ilow = max(F(0), cramer_rate_lower(F(K - j + 1, N), law))
             w = min(F(1), F(M + 1) * exp_neg_upper(N * ilow))
             tnum, tden = top[j] * w.numerator, top[0] * w.denominator
         else:
@@ -419,17 +419,22 @@ _PSI8 = {}
 
 
 def cramer_rate_lower(u, law=(P0, P1, P2)):
-    """Rational lower bound of I(u) = sup_s (s u - log psi(s)), using s = 8.
+    """Rational lower bound of I(u) = sup_s (s u - log psi(s)).
 
-    psi_hi(8) is an exact rational upper bound of psi(8) and log z <= z - 1,
-    so I(u) >= 8 u - (psi_hi(8) - 1).
+    For any rational s >= 0, psi_hi(s) is an exact rational upper bound of
+    psi(s) and log z <= z - 1, so I(u) >= s u - (psi_hi(s) - 1); the best of
+    a small grid is used (R-O4L9-3: s = 8 alone is useless for gT_4, whose
+    psi(8) = 2368.75... is enormous).
     """
-    key = law
-    if key not in _PSI8:
-        p0, p1, p2 = law
-        e8 = exp_upper(F(8))
-        _PSI8[key] = (F(p0) + F(p1) * e8 + F(p2) * e8 * e8) / DEN
-    return 8 * u - (_PSI8[key] - 1)
+    best = F(0)
+    for s in (1, 2, 4, 8):
+        key = (s, law)
+        if key not in _PSI8:
+            p0, p1, p2 = law
+            es = exp_upper(F(s))
+            _PSI8[key] = (F(p0) + F(p1) * es + F(p2) * es * es) / DEN
+        best = max(best, s * u - (_PSI8[key] - 1))
+    return best
 
 
 def exp_neg_upper(a):
@@ -811,8 +816,10 @@ def run_mutations(start=0, end=None):
         if old not in src:
             raise AssertionError("mutation %d: pattern not found: %r" % (i, old))
         mutant = src.replace(old, new)
+        # R-O4L9-4: the mutant must live next to the note, else block [F]
+        # fails on the missing note and every mutant counts as caught
         with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False,
-                                        dir=tempfile.gettempdir()) as fh:
+                                        dir=os.path.dirname(os.path.abspath(__file__))) as fh:
             fh.write(mutant)
             path = fh.name
         try:
