@@ -5033,6 +5033,27 @@ with `Psi <= s`: the above-gate margins are `+0.048312` and `+0.048846`, and
 
 AUDIT-STATUS: <<Independent audit `o5res12audit-20261219` (2026-12-19), [x10-o5-res12-506-review.md](x10-o5-res12-506-review.md), verifier `verify_506_x10_o5_res12_audit.py` (my own code, 110 primes in `[3198421, 3199997]` disjoint from every other O5 set, 1349 checks, 0 failed, `OK` on `F_08_150`): items 1-6 **PASS** (item 1 with repair R-O5R12-1); item 7 **PASS with notes** (the packet's 6137 checks rerun cold and green; tables and some tokens are pinned, statement-level prose and theorem directions are not - three statement mutations survive); item 8 **PASS**. The floor, the covering end `0.588869560347`, the ceiling `z_need = 0.127829288...` and the `F_08_150` row are independently reproduced with the disjoint prime set; the other two family rows are reproduced by the packet verifier's cold rerun. Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R12-1--R-O5R12-2 (applied on this audit branch); every packet item passes after the repairs, the `F_08_150` row is independently reproduced with a disjoint prime set, and the universal O5 statement stays OPEN**>>
 
+**Progress, not a closure (2026-12-19, O5 res13 packet; unaudited).**
+[x10-o5-res13-506.md](x10-o5-res13-506.md) (exact verifier
+`verify_506_x10_o5_res13.py`) attacks the band with a tree-improved joint-law
+floor. Proved: Hunter's tree inequality over the hit events
+`A_s = O_0 cap H_s` gives `P_0 >= p_loc - Sigma0 + Tree`, where `Tree` is the
+maximum spanning tree of the exactly known `31`-spaced pair weights
+(`p_loc f(a) f(b)` for two far origins, `J(0,a) f(b)` for a near and a far
+one); this strictly improves the audited floor `p_loc - Sigma0`, and on
+`RES'''` it forces `Sigma0 - Tree >= 0.411008...`. The improvement is small:
+exact `Tree = 0.006009 / 0.006055 / 0.006241` on the three-word family, so the
+floor stays negative while `(P + 1/10 + s)/2 = 0.233183...` at `F_03_150`,
+and no universal sub-band is added. The three-word exact search at `L = 400`
+(`F_03_150`, `F_05_151`, `F5_03_149_20`; 110 primes in
+`[3098243, 3099997]`, a prime set disjoint from every other O5 set on record)
+finds no `RES'''` member and no above-gate word with `Psi <= s`: the
+above-gate margins are `+0.048283` and `+0.046349`, and `F5_03_149_20` is
+below the gate with `+0.040269`. The universal O5 statement stays **OPEN**;
+O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5res13audit-20261219` (2026-12-19), [x10-o5-res13-506-review.md](x10-o5-res13-506-review.md), verifier `verify_506_x10_o5_res13_audit.py` (my own code, 110 primes in `[2998313, 2999999]` disjoint from every other O5 set, `6298 checks, 0 failed, OK` on all three family words): items 1-4, 6 and 8 **PASS**; item 5 **PASS with repairs** (R-O5R13-1--R-O5R13-4 applied on this audit branch); item 7 **PASS with notes** (the packet verifier reruns green at 8523 checks and 316 MB; statement-level mutations survive its numeric pins). All three family rows, the tree floor `0.006008949 / 0.006054896 / 0.006241445`, the `0.411008...` necessary condition and the exact search are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
