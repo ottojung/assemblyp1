@@ -2,8 +2,9 @@
 
 Status: **research note plus kernel-checked Lean module
 `AssemblyP1/Noisy5BLGuardRAM29.lean`; the small-`L` branch is now a single
-`Runs` whose output bit is exactly `psiOK`**.  Not yet independently
-reviewed.  Session 50, 2026-12-19, branch
+`Runs` whose output bit is exactly `psiOK`**.  Independently reviewed in
+[lean-506-guard-q36-review-506.md](lean-506-guard-q36-review-506.md)
+(PASS with repairs R1-R2, both documentation).  Session 50, 2026-12-19, branch
 `research/506-s50-leanq36-20261218`, based on `origin/optimal-noisy` (tip
 `592f73fe`).  Exactly `epsilon = 1/20`; no other noise rate is considered.
 No milestone completion, `(GUARD)`, Theorem SG/SP, whole-guard runtime
@@ -42,7 +43,7 @@ than matching by substring, and rejects a statement-level mutation suite).
 
 | Packet item | State in this note |
 |---|---|
-| (1) Assemble the small-`L` branch (`L <= 17`) so that it is one `Runs` whose output is exactly `psiOK` | **DONE.** `Noisy5BLGuardRAM29.smallCode_runs`: for `L <= 17`, from `GuardIn20` (hence `GuardIn` and `SupIn`) and the strong gate at `u`, one run of `smallCode` costs at most `200600 * (nL + 1)` steps and leaves exactly `psiOK` in `outOK`.  The named intermediates are `restore_sBranch_runs` (`200000 * (nL + 1) + 14`), `primTail_runs` (`64 nL + 80`), `uThenS_runs` (`200000 * (nL + 1) + 200`), `uSPrim_runs` (`200300 * (nL + 1)`), `vThen_runs` (`200500 * (nL + 1)`) and `gThen_runs` (`200600 * (nL + 1)`). |
+| (1) Assemble the small-`L` branch (`L <= 17`) so that it is one `Runs` whose output is exactly `psiOK` | **DONE.** `Noisy5BLGuardRAM29.smallCode_runs`: for `L <= 17`, from `GuardIn20` (hence `GuardIn`), the separate `SupIn` hypothesis and the strong gate at `u`, one run of `smallCode` costs at most `200600 * (nL + 1)` steps and leaves exactly `psiOK` in `outOK`.  The named intermediates are `restore_sBranch_runs` (`200000 * (nL + 1) + 14`), `primTail_runs` (`64 nL + 80`), `uThenS_runs` (`200000 * (nL + 1) + 200`), `uSPrim_runs` (`200300 * (nL + 1)`), `vThen_runs` (`200500 * (nL + 1)`) and `gThen_runs` (`200600 * (nL + 1)`). |
 | (2) Re-parameterise `GuardIn20` to a width-dependent `SB` and inhabit it | **NOT DONE.** The q34 arithmetic core `SBw`, `SBw_ne_acc`, `exists_scratchBelowLayoutW` is unchanged; the bundle is still written with the fixed `SB` and no state is constructed. |
 | (3) Build the derived tables inside the guard in `O(nL)` | **NOT DONE.** They remain prepared inputs. |
 | (4) The exact E43 theorem with an explicit `C` | **NOT DONE.** E43 remains OPEN (Section 7). |
@@ -183,8 +184,9 @@ Every conjunct has a stage: the gate, `(V)`, `(U')`, the `(S)` chain and
 primitivity; each stage is guarded by the previous bit, so a failure clears
 `outOK` and a success passes the next stage.  At the end `outOK` is `1`
 exactly when all five hold, which is `psiOK`.  Together with
-`bigCode_runs` (q34) both branches of the `L`-conditional guard are now
-single `Runs` with explicit `O(nL)` costs.
+`bigCode_runs` (q34) both `L` regimes now have an assembled `Runs` with an
+explicit `O(nL)` cost; `smallCode` is a separate assembly of the small-`L`
+stages, not the `sBranchCode` arm of `lGuardCode`.
 
 ## 5. Prepared inputs
 
@@ -239,9 +241,11 @@ STATUS: <<E43 stays OPEN: this packet assembles the small-L branch of the guard 
   `Noisy5BLGuardRAM29` and for `AssemblyP1`; the ten registered endpoints
   report only subsets of `[propext, Classical.choice, Quot.sound]`), plus a
   structural, statement-level and mutation check of the parsed declarations
-  in the verifier.  Not yet independently reviewed.
+  in the verifier.  Independently reviewed in
+  [lean-506-guard-q36-review-506.md](lean-506-guard-q36-review-506.md)
+  (PASS with repairs R1-R2, both documentation).
 - **Assumptions.** Exactly `epsilon = 1/20`; `n >= 1`, `2 <= L <= 17`;
-  `GuardIn20` (hence `GuardIn` and `SupIn`) at the initial state; the strong
+  `GuardIn20` (hence `GuardIn`) and `SupIn` at the initial state; the strong
   gate at `u`; `gateSmall` at `u + 34`; `1 < cb`; `6 <= gBase`;
   `u + 34 < 2 ^ width n L`; `B2 = 2 * 56 ^ (L - 1)`.
 - **Evidence.** `AssemblyP1/Noisy5BLGuardRAM29.lean`; the ten

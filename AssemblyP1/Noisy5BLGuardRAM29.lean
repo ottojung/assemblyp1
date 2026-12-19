@@ -216,8 +216,8 @@ def uThenSCode : Code :=
   .seq (block (ldList uSetup)) (.seq uCode (.branch rOK (restoreCode.seq sBranchCode) failCode))
 
 set_option maxHeartbeats 1200000 in
-/-- **The `(U')`/`(S)` tail.**  From `GuardIn20` (hence `GuardIn` and
-`SupIn`) and the strong gate at `u`, one run costs at most
+/-- **The `(U')`/`(S)` tail.**  From `GuardIn20` (hence `GuardIn`), the
+separate `SupIn` hypothesis and the strong gate at `u`, one run costs at most
 `200000 * (nL + 1) + 200` steps, leaves `uOK && SconjSmall (u+34)` in
 `outOK`, keeps the read-length register and the primitivity inputs. -/
 theorem uThenS_runs {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
@@ -538,9 +538,9 @@ theorem gThen_runs {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
     · rw [hout2]; simp
 
 /-- **The assembled small-`L` branch.**  For `L <= 17`, from `GuardIn20`
-(hence `GuardIn` and `SupIn`) and the strong gate at `u`, one run of
-`smallCode` costs at most `200600 * (nL + 1)` steps and leaves exactly
-`psiOK` in `outOK`. -/
+(hence `GuardIn`), the separate `SupIn` hypothesis and the strong gate at
+`u`, one run of `smallCode` costs at most `200600 * (nL + 1)` steps and
+leaves exactly `psiOK` in `outOK`. -/
 theorem smallCode_runs {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
     (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u)
     (h17 : L ≤ 17) (hgate : gate L u n = true)
