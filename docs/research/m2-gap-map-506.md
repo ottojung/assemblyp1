@@ -4899,6 +4899,24 @@ stays **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Independent audit `o5res11audit-20261219` (2026-12-19), [x10-o5-res11-506-review.md](x10-o5-res11-506-review.md), verifier `verify_506_x10_o5_res11_audit.py` (my own code, 109 primes in `[3498487, 3499999]` disjoint from every other O5 set, 2611 checks, 0 failed, `OK` on all three family words): items 1-6 **PASS**; item 7 **PASS with notes** (the packet's 6093 checks rerun green; the statement-level Section 0 prose is not pinned); item 8 **PASS**. All three family rows and both bounds-table columns reproduce exactly with the disjoint prime set; the no-hit step and the spaced independence are re-derived and toy-checked. Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R11-1--R-O5R11-2 (applied on this audit branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O5 res12 packet; unaudited).**
+[x10-o5-res12-506.md](x10-o5-res12-506.md) (exact verifier
+`verify_506_x10_o5_res12.py`) attacks the no-hit mass. Proved: a hit needs an
+observed `c*`, hence the universal floor `P[N=0] >= z_0(L) =
+(1/20)(59/60)^(L-1) > 0` and the unconditional covering `RES''' <=
+{1/3 < P <= c - 2 z_0 + s}` with `c - 2 z_0 + s <= 0.588870` at `L = 400`
+against the res11 `c+s <= 0.588992` (a strict improvement of `0.000122` at
+`L = 400`); and the ceiling of the route: on `RES'''`, `P[N=0] < z_need =
+(c+s-1/3)/2 = 0.127829`, so no floor can empty the band this way. The
+three-word exact search at `L = 400` (`F_08_150`, `F5_2_148_20`,
+`F5_8_148_16`; 110 primes in `[3298103, 3299969]`, a prime set disjoint from
+every other O5 set on record) finds no `RES'''` member and no above-gate word
+with `Psi <= s`: the above-gate margins are `+0.048312` and `+0.048846`, and
+`F5_2_148_20` is below the gate with `+0.042100`. The exact no-hit masses are
+`0.062548 / 0.060680 / 0.062656` and the no-hit band there is
+`P <= 0.463896 / 0.467632 / 0.463679`. The universal O5 statement stays
+**OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
