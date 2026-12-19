@@ -18,6 +18,7 @@ Flags: --mutations (statement-level mutations, all must be caught),
 --quick (skip the text pins), --fast (skip the exhaustive census).
 """
 
+import re
 import sys
 from fractions import Fraction
 from itertools import product
@@ -94,8 +95,13 @@ def adm(word, D):
                 continue
             pos = []
             for d in range(1, D + 1):
-                pos += [d] * Nd(N, x, y, d)
-                pos += [((L - d) % L)] * Nd(N, y, x, d)
+                if L % 2 == 0 and d == L // 2:
+                    # the two directions name the same position; count it once
+                    if Nd(N, x, y, d) + Nd(N, y, x, d):
+                        pos.append(d)
+                else:
+                    pos += [d] * Nd(N, x, y, d)
+                    pos += [((L - d) % L)] * Nd(N, y, x, d)
             if len(pos) != len(set(pos)) or len(pos) > m[y]:
                 bad = True
                 break
@@ -233,13 +239,16 @@ def block_C(fast):
             w = "".join(tup)
             out = adm(w, D)
             check(out <= {canon(w)}, "[C] soundness (%s,%d,%s)" % (alphabet, L, w))
-            if L > 2 * D and in_hadm(w, D):
+            if in_hadm(w, D):
                 check(canon(w) in out, "[C] completeness (%s,%d,%s)" % (alphabet, L, w))
-        # boundary case L = 2D: soundness only
+        # boundary case L = 2D: soundness and, with the once-at-L/2 rule,
+        # completeness on the home class
     for alphabet, L, D in [("ACG", 6, 3), ("ACGT", 6, 3)]:
         for tup in product(alphabet, repeat=L):
             w = "".join(tup)
             check(adm(w, D) <= {canon(w)}, "[C] soundness at L=2D")
+            if in_hadm(w, D):
+                check(canon(w) in adm(w, D), "[C] completeness at L=2D (%s)" % w)
     print("  [C] exhaustive scaled census done")
 
 # ---------------------------------------------------------------- [D]
@@ -259,24 +268,14 @@ def wide2_member(word, D):
         if 1 <= r1 <= D and 1 <= r2 <= D and r1 + r2 < L:
             return True
         return False
-    if m == {"A": L - 4, "C": 2, "G": 1, "T": 1}:
+    if m in ({"A": L - 4, "C": 2, "G": 1, "T": 1},
+             {"A": L - 4, "C": 1, "G": 2, "T": 1}):
         T = word.index("T")
-        ps = [(p - T) % L for p in range(L) if word[p] != "A"]
-        order = sorted(ps)
+        order = sorted((p - T) % L for p in range(L) if word[p] not in ("A", "T"))
         letters = [word[(T + p) % L] for p in order]
-        if letters == ["C", "G", "C"]:
-            gaps = [order[1] - order[0], order[2] - order[1], order[3] - order[2]]
-            return all(151 <= g <= 300 for g in gaps)
-        return False
-    if m == {"A": L - 4, "C": 1, "G": 2, "T": 1}:
-        T = word.index("T")
-        ps = [(p - T) % L for p in range(L) if word[p] != "A"]
-        order = sorted(ps)
-        letters = [word[(T + p) % L] for p in order]
-        if letters == ["G", "C", "G"]:
-            gaps = [order[1] - order[0], order[2] - order[1], order[3] - order[2]]
-            return all(151 <= g <= 300 for g in gaps)
-        return False
+        gaps = [order[0], order[1] - order[0], order[2] - order[1]]
+        want = ["C", "G", "C"] if m["C"] == 2 else ["G", "C", "G"]
+        return letters == want and all(151 <= g <= 300 for g in gaps)
     return False
 
 def block_D():
@@ -297,6 +296,14 @@ def block_D():
         w[p] = x
     w = "".join(w)
     check(in_hadm(w, 1000), "[D] S4G in H_adm(1000)")
+    # the antipodal boundary at the real scale: T at 0, C at L/2
+    w = ["A"] * L
+    w[0] = "T"
+    w[L // 2] = "C"
+    w = "".join(w)
+    check(in_hadm(w, L // 2), "[D] antipodal word in H_adm(L/2)")
+    check(adm(w, L // 2) == {canon(w)},
+          "[D] antipodal word decoded with the once-at-L/2 rule")
     # strictness witness at L = 2000
     w = ["A"] * L
     for p, x in [(0, "T"), (500, "C"), (900, "C"), (1200, "G")]:
@@ -304,6 +311,15 @@ def block_D():
     w = "".join(w)
     check(in_hadm(w, 1000), "[D] strictness witness in H_adm(1000)")
     check(not wide2_member(w, 1000), "[D] strictness witness not in WIDE2")
+    # four-marker WIDE2 families are recognised (repair R-O4D-6)
+    for spec, tag in (([(0, "T"), (200, "C"), (400, "G"), (600, "C")], "H4"),
+                     ([(0, "T"), (200, "G"), (400, "C"), (600, "G")], "H4G")):
+        w4 = ["A"] * L
+        for p, x in spec:
+            w4[p] = x
+        w4 = "".join(w4)
+        check(wide2_member(w4, 1000), "[D] %s word is in WIDE2" % tag)
+        check(in_hadm(w4, 1000), "[D] %s word is in H_adm" % tag)
     # WIDE2 word contains an anchor: H2000^TCG at L = 8000
     L = 8000
     w = ["A"] * L
@@ -384,7 +400,8 @@ def block_E():
 # ---------------------------------------------------------------- [F]
 PINS = [
     "H_adm(D) = { S in H_10(L) : there is a letter x with m_x(S) = 1 and a letter b",
-    "D(L) = 1000` for `2000 <= L <= 4000` and `D(L) = 2000`",
+    "D(L) = 1000` for `2000 <= L < 4000` and `D(L) = 2000`",
+    "`L >= 4000` (so always `D(L) <= L/2`",
     "WIDE2(L) subset H_adm(D(L))",
     "2401/25366800",
     "48001 nL",
@@ -405,6 +422,52 @@ def block_F():
     text = NOTE.read_text()
     for pin in PINS:
         check(pin in text, "[F] pin missing: %r" % pin[:60])
+
+
+def one(pattern, text, what):
+    found = re.findall(pattern, text)
+    check(len(found) >= 1, "[F2] present: %s" % what)
+    check(all(x == found[0] for x in found),
+          "[F2] one value for every occurrence of %s" % what)
+    return found[0]
+
+
+def block_F2():
+    """Semantic parsing of the displayed values (not substring pins)."""
+    import re as _re
+    text = _re.sub(r"\s+", " ", NOTE.read_text())
+    # D(L), compared with the merged definition it cites
+    m = one(r"D\(L\) = (\d+)` for `2000 <= L < (\d+)` and `D\(L\) = (\d+)` "
+            r"for `L >= (\d+)`", text, "D(L) formula")
+    check(tuple(int(x) for x in m) == (1000, 4000, 2000, 4000),
+          "[F2] D(L) values")
+    check(set(_re.findall(r"2000 <= L < (\d+)", text)) == {"4000"},
+          "[F2] every stated cutoff is 4000")
+    merged = _re.sub(r"\s+", " ",
+                     (HERE / "x10-o4-next-506.md").read_text())
+    m2s = _re.findall(r"D\(L\) = (\d+)` for `2000 <= L < (\d+)` and `D\(L\) = (\d+)` "
+                      r"for `L >= (\d+)`", merged)
+    check(len(m2s) >= 1 and all(x == m2s[0] for x in m2s),
+          "[F2] merged D(L) formula unique in value")
+    check(m == m2s[0], "[F2] D(L) agrees with the merged definition")
+    # the N* gate and the two composite exponents
+    one(r"10\^5 L \(v\+2\) <= 10\^13 N\*", text, "N* gate")
+    one(r"C_0 = 2\^205` \(integer `u`\) / `2\^210`", text,
+        "composite C_0")
+    one(r"C = 2\^4149`, `s = 4`, `k = 7` at `L >= 2000`", text,
+        "selector constants")
+    # tag 21 is not in the merged registry 0-20
+    one(r"free tag `21`", text, "tag 21")
+    reg = (HERE / "x10-o4-reg-506.md").read_text() + \
+        (HERE / "x10-t16-506.md").read_text() + \
+        (HERE / "x10-o4-next-506.md").read_text()
+    check("`20`" in reg, "[F2] registry reaches tag 20")
+    check("`21`" not in reg, "[F2] tag 21 is free")
+    # the homometry instance and the work constant
+    one(r"Let `L >= 903` and `m = 3`", text, "homometry instance")
+    one(r"48001 nL", text, "ADM work constant")
+    one(r"N_q\^G\(L,u\) = 2\^29 L \(u\+3\+ceil\(log2 L\)\)", text,
+        "N_q^G formula")
 
 # ---------------------------------------------------------------- mutations
 def mutations():
@@ -454,6 +517,7 @@ def main(argv):
     block_E()
     if not quick:
         block_F()
+        block_F2()
     if "--mutations" in argv:
         mutations()
     print("OK: %d exact checks passed" % checks)
