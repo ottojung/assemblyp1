@@ -4798,12 +4798,14 @@ exactly what the res9 necessary condition forces), and slice
 2(p_loc-Sigma0)-P-1/10, P-2S1-1/10}` are stated exactly. The Route-B bound
 `P_0 <= (P + 1/10)/2` is false at `F_02_151` (`P = 0.334451`,
 `P_0 = 0.240266 > 0.217226`, `Psi_0 = +0.046080`). The three-word exact search
-at `L = 400` (108-prime CRT in `[4198333, 4199989]`, disjoint from every other
-O5 set on record) finds no `RES'''` member and no above-gate word with
+at `L = 400` (108-prime CRT in `[4198333, 4199989]`, the same 108 primes as
+res9's, hence disjoint from every other O5 set on record) finds no `RES'''` member and no above-gate word with
 `Psi <= s`: `F_02_151` is above the gate with `Psi = +0.046290 > s`,
 `F_02_160` (`P = 0.314101`) has `Psi = +0.029780 > s` and `F_02_161`
 (`P = 0.311912`) has `Psi = +0.028052 < s`, so `Psi = s` is crossed below the
 gate. The universal O5 statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5res10fixaudit-20261219` (2026-12-19), [x10-o5-res10-506-review.md](x10-o5-res10-506-review.md), verifier `verify_506_x10_o5_res10_audit.py` (my own code, 106 primes in `[5348263, 5349997]` disjoint from every other O5 set, default 1354 checks, `--full` 3783 checks, 0 failed, `OK`): items 1-6 **PASS**; item 7 **PASS with notes** (the packet's 6051 checks rerun green; the located floor check and the Section 0 prose are not pinned); item 8 **PASS with** R-O5R10-3. All three family rows reproduce exactly with the disjoint prime set; the covering `RES''' <= {1/3 < P <= c+s}`, the four floors and the Route-B refutation are re-derived. Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R10-1--R-O5R10-3 (applied on this audit branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
