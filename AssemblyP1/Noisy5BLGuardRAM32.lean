@@ -656,4 +656,13 @@ theorem exists_guardIn20W {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
     (bndBaseW n L u) g rr, rbW n L u, gbW n L u, cbW, gBaseW n L u, qBaseW n L,
     bndBaseW n L u, guardIn20W_at hF hL2, supIn_at hF hL2 hB2⟩
 
+/-- The inhabitant with the exact `B2` of the small-`L` branch:
+`B2 = 2 * 56^(L-1)` fits a word for `L <= 17`. -/
+theorem exists_guardIn20W_small {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L)
+    (h17 : L ≤ 17) (g : DNARead L) (rr : Fin n → DNARead L) :
+    ∃ (st : State (width n L)) (rb gb cb gBase qbase bndBase : ℕ),
+      GuardIn20W st L n u (2 * 56 ^ (L - 1)) rb gb cb gBase qbase bndBase g rr ∧
+      SupIn st L n u (2 * 56 ^ (L - 1)) rb gb g rr :=
+  exists_guardIn20W hF hL2 _ (AssemblyP1.Noisy5BLGuardRAM15.b2_lt_width hF.hW h17) g rr
+
 end AssemblyP1.Noisy5BLGuardRAM32

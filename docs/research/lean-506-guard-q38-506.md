@@ -50,8 +50,9 @@ statement-level mutation suite).
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`):
 `Noisy5BLGuardRAM32.memVal_scratch`, `memVal_h0`, `memVal_0`, `reads_at`,
-`qtab_at`, `guardInW_at`, `guardIn20W_at`, `supIn_at` and
-`exists_guardIn20W`.
+`qtab_at`, `guardInW_at`, `guardIn20W_at`, `supIn_at`,
+`exists_guardIn20W` and `exists_guardIn20W_small` (the same inhabitant with
+`B2 = 2 * 56^(L-1)`, for `L <= 17`).
 
 ## 1. The inhabited bundle (packet item 1)
 
@@ -98,9 +99,12 @@ inhabited.
   gBase qbase bndBase g rr ∧ SupIn st L n u B2 rb gb g rr`, with the
   witnesses `guardState` and `rbW, gbW, cbW, gBaseW, qBaseW, bndBaseW`.
   The hypothesis on `B2` is exactly `B2 < 2^width n L` (it is what
-  `memVal` of cell `2` needs); `B2` is otherwise unconstrained.  In
-  particular the small branch can instantiate `B2 = 2 * 56^(L-1)` when
-  `L <= 17` (`Noisy5BLGuardRAM15.b2_lt_width`).
+  `memVal` of cell `2` needs); `B2` is otherwise unconstrained.
+  `exists_guardIn20W_small` is the instance with the exact `B2` of the
+  small-`L` branch: `B2 = 2 * 56^(L-1)` fits a word when `L <= 17`
+  (`Noisy5BLGuardRAM15.b2_lt_width`).  For large `L` that `B2` does not
+  necessarily fit a word, which is one reason the port of the chain needs
+  the general `B2` form.
 
 No global heartbeat limit is raised in the module, and no proof unfolds
 `Pw = 2^W`: the `Pw`-level work is in the predecessors'

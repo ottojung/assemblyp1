@@ -320,6 +320,7 @@ RAM32_ENDPOINTS = {
     "guardIn20W_at": "{n L u B2 : ℕ} {g : DNARead L} {rr : Fin n → DNARead L} (hF : GateFacts n L u) (hL2 : 2 ≤ L) : GuardIn20W (guardState n L u B2 (rbW n L u) (gbW n L u) cbW (gBaseW n L u) (qBaseW n L) (bndBaseW n L u) g rr) L n u B2 (rbW n L u) (gbW n L u) cbW (gBaseW n L u) (qBaseW n L) (bndBaseW n L u) g rr",
     "supIn_at": "{n L u B2 : ℕ} {g : DNARead L} {rr : Fin n → DNARead L} (hF : GateFacts n L u) (hL2 : 2 ≤ L) (hB2 : B2 < 2 ^ width n L) : SupIn (guardState n L u B2 (rbW n L u) (gbW n L u) cbW (gBaseW n L u) (qBaseW n L) (bndBaseW n L u) g rr) L n u B2 (rbW n L u) (gbW n L u) g rr",
     "exists_guardIn20W": "{n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L) (B2 : ℕ) (hB2 : B2 < 2 ^ width n L) (g : DNARead L) (rr : Fin n → DNARead L) : ∃ (st : State (width n L)) (rb gb cb gBase qbase bndBase : ℕ), GuardIn20W st L n u B2 rb gb cb gBase qbase bndBase g rr ∧ SupIn st L n u B2 rb gb g rr",
+    "exists_guardIn20W_small": "{n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L) (h17 : L ≤ 17) (g : DNARead L) (rr : Fin n → DNARead L) : ∃ (st : State (width n L)) (rb gb cb gBase qbase bndBase : ℕ), GuardIn20W st L n u (2 * 56 ^ (L - 1)) rb gb cb gBase qbase bndBase g rr ∧ SupIn st L n u (2 * 56 ^ (L - 1)) rb gb g rr",
 }
 
 RAM31_BLOCK = [
@@ -337,6 +338,7 @@ RAM32_BLOCK = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM32.guardIn20W_at",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM32.supIn_at",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM32.exists_guardIn20W",
+    "#print axioms AssemblyP1.Noisy5BLGuardRAM32.exists_guardIn20W_small",
 ]
 
 FORBIDDEN = ["sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
@@ -585,6 +587,10 @@ def run_mutations(ram15: str, ram30: str, ram31: str, ram32: str, main: str,
                 sub("      hZero := memVal_h14 hLa hWd\n",
                     "      hZero := memVal_h14 hLa hWd\n      hZero := memVal_h14 hLa hWd\n", "32"),
                 main, gap, note, "GuardIn20W field duplicated")
+    # statement-level: the small-B2 instance's L bound
+    expect_fail(ram15, ram30, ram31,
+                sub("(h17 : L ≤ 17) (g : DNARead L)", "(h17 : L ≤ 18) (g : DNARead L)", "32"),
+                main, gap, note, "small-B2 L bound weakened")
     # witness: state witness changed
     expect_fail(ram15, ram30, ram31,
                 sub("⟨guardState n L u B2 (rbW n L u)", "⟨guardState n L u B2 (gbW n L u)", "32"),
