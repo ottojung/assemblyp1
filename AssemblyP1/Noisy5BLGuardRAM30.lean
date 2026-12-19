@@ -223,14 +223,14 @@ theorem guardState_reg_zero {n L u B2 rb gb cb gBase qbase bndBase : ℕ}
     {g : DNARead L} {rr : Fin n → DNARead L} (hn : n < 2 ^ width n L) :
     regVal (guardState n L u B2 rb gb cb gBase qbase bndBase g rr) 0 = n := by
   unfold guardState
-  rw [regVal_put, if_neg (by decide : ¬ ((0 : Reg) = 1)), regVal_put, if_pos rfl]
+  rw [regVal_put, ite_eq_right (by decide : ¬ ((0 : Reg) = 1)), regVal_put, ite_eq_left rfl]
   exact encode_exact _ _ hn
 
 theorem guardState_reg_one {n L u B2 rb gb cb gBase qbase bndBase : ℕ}
     {g : DNARead L} {rr : Fin n → DNARead L} (hL : L < 2 ^ width n L) :
     regVal (guardState n L u B2 rb gb cb gBase qbase bndBase g rr) 1 = L := by
   unfold guardState
-  rw [regVal_put, if_pos rfl]
+  rw [regVal_put, ite_eq_left rfl]
   exact encode_exact _ _ hL
 
 /-- `memVal` of the constructed state is the memory function at the address,
@@ -583,7 +583,7 @@ theorem scratchVal_h16 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 �
 /-! ## 5. The value lemmas of the regions -/
 
 /-- The read offset of `(i, j)` is inside the read region. -/
-theorem read_off_lt {L n : ℕ} (hL0 : 0 < L) (i : Fin n) (j : Fin L) :
+theorem read_off_lt {L n : ℕ} (_hL0 : 0 < L) (i : Fin n) (j : Fin L) :
     i.val * L + j.val < n * L := by
   have h1 : i.val * L + j.val < i.val * L + L := by have := j.isLt; omega
   have h2 : i.val * L + L = (i.val + 1) * L := by ring
@@ -599,31 +599,31 @@ theorem readsVal_read {L n : ℕ} (rr : Fin n → DNARead L) (hL0 : 0 < L)
   have h2 : (i.val * L + j.val) / L = i.val := by
     rw [Nat.mul_comm i.val L, Nat.mul_add_div hL0, Nat.div_eq_of_lt j.isLt, Nat.add_zero]
   unfold readsVal
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   simp only [h1, h2]
 
 theorem genomeVal_genome {L : ℕ} (g : DNARead L) (j : Fin L) :
     genomeVal g j.val = (g j).val := by
   unfold genomeVal
-  rw [dif_pos j.isLt]
+  rw [dite_eq_left j.isLt]
 
 theorem cntVal_cnt {L : ℕ} (g : DNARead L) (a : DNA) : cntVal g a.val = readCount g a := by
   unfold cntVal
-  rw [dif_pos a.isLt]
+  rw [dite_eq_left a.isLt]
 
 theorem sumVal_sum {L n : ℕ} (rr : Fin n → DNARead L) (a : DNA) :
     sumVal rr a.val = letterSum rr a := by
   unfold sumVal
-  rw [dif_pos a.isLt]
+  rw [dite_eq_left a.isLt]
 
 theorem sqVal_sq {L n : ℕ} (rr : Fin n → DNARead L) (a : DNA) :
     sqVal rr a.val = letterSqSum rr a := by
   unfold sqVal
-  rw [dif_pos a.isLt]
+  rw [dite_eq_left a.isLt]
 
 theorem gVal_genome {L : ℕ} (g : DNARead L) (j : Fin L) : gVal g j.val = (g j).val := by
   unfold gVal
-  rw [dif_pos j.isLt]
+  rw [dite_eq_left j.isLt]
 
 /-- The `(Q)` table read at a group word: the arithmetic of `k / 9` and `k % 9`
 for `k = j * 9 + off`. -/
@@ -641,14 +641,14 @@ theorem qOff_of {L n u : ℕ} (rr : Fin n → DNARead L) (j off : ℕ) (hoff : o
 
 theorem qOff_card {L n u : ℕ} (rr : Fin n → DNARead L) (j : ℕ) :
     qOff u rr (9 * j + 0) = (qGroup n (GQ u) j).card := by
-  rw [qOff_of rr j 0 (by norm_num), dif_pos rfl]
+  rw [qOff_of rr j 0 (by norm_num), dite_eq_left rfl]
 
 theorem qOff_sum {L n u : ℕ} (rr : Fin n → DNARead L) (j : ℕ) (a : DNA) :
     qOff u rr (9 * j + 1 + a.val) = groupLetterSum rr (qGroup n (GQ u) j) a := by
   have hoff : 1 + a.val < 9 := by have := a.isLt; omega
   rw [show 9 * j + 1 + a.val = 9 * j + (1 + a.val) by ring,
     qOff_of rr j (1 + a.val) hoff]
-  rw [dif_neg (by omega), dif_pos (by have := a.isLt; omega)]
+  rw [dite_eq_right (by omega), dite_eq_left (by have := a.isLt; omega)]
   congr 1
   exact Fin.ext (by show 1 + a.val - 1 = a.val; omega)
 
@@ -657,7 +657,7 @@ theorem qOff_sq {L n u : ℕ} (rr : Fin n → DNARead L) (j : ℕ) (a : DNA) :
   have hoff : 5 + a.val < 9 := by have := a.isLt; omega
   rw [show 9 * j + 5 + a.val = 9 * j + (5 + a.val) by ring,
     qOff_of rr j (5 + a.val) hoff]
-  rw [dif_neg (by omega), dif_neg (by have := a.isLt; omega)]
+  rw [dite_eq_right (by omega), dite_eq_right (by have := a.isLt; omega)]
   congr 1
   exact Fin.ext (by show 5 + a.val - 5 = a.val; omega)
 
@@ -800,7 +800,7 @@ theorem guardMem_sq {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L
 theorem guardMem_q {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
     {rr : Fin n → DNARead L} {j off : ℕ} (hj : j < GQ u) (hoff : off < 9)
     (h1 : qbase + 9 * GQ u ≤ rb) (h2 : qbase + 9 * GQ u ≤ gb)
-    (h3 : n * L + 12 ≤ qbase) (h4 : qbase + 9 * GQ u ≤ gBase) (h5 : cb + 4 ≤ qbase) :
+    (h3 : n * L + 12 ≤ qbase) (_h4 : qbase + 9 * GQ u ≤ gBase) (h5 : cb + 4 ≤ qbase) :
     guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (qbase + (9 * j + off)) =
       qOff u rr (9 * j + off) := by
   unfold guardMem
