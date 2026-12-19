@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q37-review-506.md](lean-506-guard-q37-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (all documentation: module header, the q37 note's field count and next-step wording, and the E43 entry's audit citation).>>
-NOTE: [lean-506-guard-q37-506.md](lean-506-guard-q37-506.md) §4. E43
-STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM31.e43_runs proves the exact runtime statement for the assembled guard, e43Code = testL17; branch smallCode bigCode, with an explicit C = 800008: from GuardIn20, GuardIn, SupIn and the strong gate at u, one run costs at most 800008 (nL + 1) steps and leaves exactly psiOK in outOK, combining smallCode_runs (200600 (nL + 1)) and bigCode_runs (800000 (nL + 1)) on the L <= 17 / 18 <= L split. It is not yet joined to an inhabited bundle: GuardInW/GuardIn20W at SBw n L = Pw^2 are defined in Noisy5BLGuardRAM30 with the region memory, its lemmas and the proven LayoutW (layoutW_facts), but the inhabitation theorem is not finished, and the derived tables remain prepared inputs.>>
+NOTE: [lean-506-guard-q38-506.md](lean-506-guard-q38-506.md) §4. E43
+STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM32.exists_guardIn20W inhabits the width-dependent bundle for every admissible n, L (GateFacts n L u), every 2 <= L, every B2 that fits a word, every genome read g and reads rr, proving GuardIn20W and SupIn at guardState with rb = rbW, gb = gbW, cb = cbW, gBase = gBaseW, qbase = qBaseW, bndBase = bndBaseW (guardIn20W_at, supIn_at, from per-field lemmas with no Pw unfolding). The exact E43 statement with C = 800008 (Noisy5BLGuardRAM31.e43_runs, small branch 200600 (nL + 1), large branch 800000 (nL + 1)) is still stated over the fixed-SB GuardIn20 bundle and has not been ported to the SBw bundles, and the derived tables remain prepared inputs.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
