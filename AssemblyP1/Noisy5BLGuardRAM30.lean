@@ -467,4 +467,112 @@ theorem gBaseW_add_le_pw2 {n L u : ℕ} (hF : GateFacts n L u) :
         have h3 : Pw n L * Pw n L = Pw n L ^ 2 := by ring
         omega
 
+
+/-! ## 4. The scratch cells
+
+Each cell of `scratchVal` is proved by walking the `if`-chain: the
+deprecated-free rewrite `ite_eq_right` for every earlier cell (the
+inequality is closed by `omega` from `17 <= SBw n L`), then `ite_eq_left
+rfl` at the cell itself. -/
+
+open Lean Elab Tactic in
+/-- Walk the `scratchVal` `if`-chain to the first cell whose index is
+syntactically the address. -/
+elab "scratch_cell" : tactic => do
+  evalTactic (← `(tactic| unfold scratchVal))
+  let rec go (fuel : Nat) : TacticM Unit := do
+    match fuel with
+    | 0 => throwError "scratch_cell: no matching cell"
+    | fuel + 1 =>
+      try
+        evalTactic (← `(tactic| rw [ite_eq_right (by omega)]))
+        go fuel
+      catch _ =>
+        evalTactic (← `(tactic| rw [ite_eq_left rfl]))
+  go 64
+
+theorem scratchVal_0 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase 0 = n := by
+  scratch_cell
+
+theorem scratchVal_1 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase 1 = u := by
+  scratch_cell
+
+theorem scratchVal_2 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase 2 = B2 := by
+  scratch_cell
+
+theorem scratchVal_3 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase 3 = rb := by
+  scratch_cell
+
+theorem scratchVal_4 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase 4 = gb := by
+  scratch_cell
+
+theorem scratchVal_h0 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 0) = cb := by
+  scratch_cell
+
+theorem scratchVal_h1 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 1) = gBase := by
+  scratch_cell
+
+theorem scratchVal_h2 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 2) = qbase := by
+  scratch_cell
+
+theorem scratchVal_h3 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 3) = n * L + 4 := by
+  scratch_cell
+
+theorem scratchVal_h4 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 4) = n * L + 8 := by
+  scratch_cell
+
+theorem scratchVal_h5 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 5) = u + 2 := by
+  scratch_cell
+
+theorem scratchVal_h7 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 7) = 1 := by
+  scratch_cell
+
+theorem scratchVal_h8 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 8) = bndBase := by
+  scratch_cell
+
+theorem scratchVal_h9 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 9) = 3481 * L := by
+  scratch_cell
+
+theorem scratchVal_h10 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 10) = 59 * L := by
+  scratch_cell
+
+theorem scratchVal_h11 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 11) = bT L u := by
+  scratch_cell
+
+theorem scratchVal_h12 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 12) = bDen n L := by
+  scratch_cell
+
+theorem scratchVal_h13 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 13) = GB L := by
+  scratch_cell
+
+theorem scratchVal_h14 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 14) = 0 := by
+  scratch_cell
+
+theorem scratchVal_h15 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 15) = 1 := by
+  scratch_cell
+
+theorem scratchVal_h16 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
+    scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 16) = L := by
+  scratch_cell
+
 end AssemblyP1.Noisy5BLGuardRAM30
