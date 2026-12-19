@@ -473,6 +473,51 @@ theorem gBaseW_add_le_pw2 {n L u : ℕ} (hF : GateFacts n L u) :
         omega
 
 
+/-- The `(BND)` table end (with the table) fits a word. -/
+theorem bndBaseW_lt_width {n L u : ℕ} (hF : GateFacts n L u) :
+    bndBaseW n L u + 2 * GB L < 2 ^ width n L :=
+  lt_of_le_of_lt (bndBaseW_add_GB_le_pw4 hF) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+
+/-- The read region end fits a word. -/
+theorem rbW_lt_width {n L u : ℕ} (hF : GateFacts n L u) :
+    rbW n L u + n * L + L < 2 ^ width n L :=
+  lt_of_le_of_lt (rbW_add_le_pw5 hF) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+
+/-- The genome region end fits a word. -/
+theorem gbW_lt_width {n L u : ℕ} (hF : GateFacts n L u) :
+    gbW n L u + L ≤ 2 ^ width n L :=
+  le_of_lt (lt_of_le_of_lt (gbW_add_le_pw5 hF) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega)))
+
+/-- The `(Q)` table end fits a word. -/
+theorem qBaseW_lt_width {n L u : ℕ} (hF : GateFacts n L u) :
+    qBaseW n L + 9 * GQ u < 2 ^ width n L :=
+  lt_of_le_of_lt (qBaseW_add_le_pw2 hF) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+
+/-- The genome copy end fits a word. -/
+theorem gBaseW_lt_width {n L u : ℕ} (hF : GateFacts n L u) :
+    gBaseW n L u + 2 * L < 2 ^ width n L :=
+  lt_of_le_of_lt (gBaseW_add_le_pw2 hF) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+
+
+theorem bndBaseW_lt {n L u : ℕ} (hF : GateFacts n L u) :
+    bndBaseW n L u < 2 ^ width n L :=
+  lt_of_le_of_lt (Nat.le_add_right (bndBaseW n L u) (2 * GB L)) (bndBaseW_lt_width hF)
+
+theorem rbW_lt {n L u : ℕ} (hF : GateFacts n L u) : rbW n L u < 2 ^ width n L :=
+  lt_of_le_of_lt
+    (le_trans (Nat.le_add_right (rbW n L u) (n * L))
+      (Nat.le_add_right (rbW n L u + n * L) L)) (rbW_lt_width hF)
+
+theorem gbW_lt {n L u : ℕ} (hF : GateFacts n L u) (hL1 : 1 ≤ L) :
+    gbW n L u < 2 ^ width n L :=
+  lt_of_lt_of_le (Nat.lt_add_of_pos_right (by omega : 0 < L)) (gbW_lt_width hF)
+
+theorem qBaseW_lt {n L u : ℕ} (hF : GateFacts n L u) : qBaseW n L < 2 ^ width n L :=
+  lt_of_le_of_lt (Nat.le_add_right (qBaseW n L) (9 * GQ u)) (qBaseW_lt_width hF)
+
+theorem gBaseW_lt {n L u : ℕ} (hF : GateFacts n L u) : gBaseW n L u < 2 ^ width n L :=
+  lt_of_le_of_lt (Nat.le_add_right (gBaseW n L u) (2 * L)) (gBaseW_lt_width hF)
+
 /-! ## 4. The scratch cells
 
 Each cell of `scratchVal` is proved by walking the `if`-chain: the
@@ -725,6 +770,150 @@ theorem le_add3 {a b c d e : ℕ} (h : a ≤ b) : a ≤ b + c + d + e := by
   have h2 : b + c ≤ b + c + d := Nat.le_add_right (b + c) d
   have h3 : b + c + d ≤ b + c + d + e := Nat.le_add_right (b + c + d) e
   exact le_trans h (le_trans h1 (le_trans h2 h3))
+
+set_option maxHeartbeats 800000 in
+/-- **The layout facts are all provable** for every admissible `n, L`.
+Every field is a monotone combination of the region bounds of §3; the
+`< 2^width` fields go through the standalone width lemmas above, which keep
+the `Pw`-unification in a small context. -/
+theorem layoutW_facts {n L u : ℕ} (hF : GateFacts n L u) (hL2 : 2 ≤ L) :
+    LayoutW n L u := by
+  have hnLP : n * L ≤ Pw n L := hF.hnLP
+  have hLP : L ≤ Pw n L := hF.hLP
+  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+  have hPpos : 0 < Pw n L := Nat.two_pow_pos (W n L)
+  have hP35 : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
+  have hPP : Pw n L + Pw n L ≤ Pw n L ^ 2 := by
+    have h3 : Pw n L + Pw n L = 2 * Pw n L := by ring
+    rw [h3]
+    calc 2 * Pw n L = Pw n L * 2 := by ring
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul_left _ hP2
+      _ = Pw n L ^ 2 := by ring
+  have hSB17 : 17 ≤ SBw n L := by
+    unfold SBw
+    calc 17 ≤ 2 ^ 35 := by norm_num
+      _ ≤ Pw n L := hP35
+      _ ≤ Pw n L ^ 2 := by
+          calc Pw n L = Pw n L ^ 1 := (pow_one _).symm
+            _ ≤ Pw n L ^ 2 := Nat.pow_le_pow_right hPpos (by norm_num)
+  have hL1 : 1 ≤ L := by omega
+  have hL2L : L ≤ 2 * L := by
+    have h := Nat.le_add_left L L
+    rwa [show L + L = 2 * L by ring] at h
+  have hq2 := qBaseW_add_le_pw2 hF
+  have hg2 := gBaseW_add_le_pw2 hF
+  exact
+    { hSB17 := hSB17
+      hLow := by
+        simp only [bndBaseW]
+        exact le_add3 (le_trans hSB17 (Nat.le_add_right _ 32))
+      hSB := by
+        simp only [bndBaseW]
+        exact le_add3 le_rfl
+      hBndDisjR := by
+        rw [rbW]
+      hDisjG := by
+        rw [gbW]
+      hBndW := bndBaseW_lt_width hF
+      hRbW := rbW_lt_width hF
+      hGbW := gbW_lt_width hF
+      hCb4 := by
+        rw [show cbW = 17 from rfl]
+        exact le_of_lt (lt_pow_width (by norm_num))
+      hCbW := by
+        rw [show cbW = 17 from rfl]
+        exact lt_pow_width (by norm_num)
+      hQw := qBaseW_lt_width hF
+      hGw := gBaseW_lt_width hF
+      hAccW := by
+        have h12 : 12 ≤ Pw n L := le_trans (by norm_num) hP35
+        have h : n * L + 12 ≤ Pw n L + Pw n L := Nat.add_le_add hnLP h12
+        exact lt_of_le_of_lt (le_trans h hPP) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+      hnL12_SB := by
+        rw [SBw]
+        have h12 : 12 ≤ Pw n L := le_trans (by norm_num) hP35
+        exact le_trans (Nat.add_le_add hnLP h12) hPP
+      hq_SB := by
+        rw [SBw]
+        exact hq2
+      hg_SB := by
+        rw [SBw]
+        exact le_trans (Nat.add_le_add_left hL2L (gBaseW n L u)) hg2
+      hrbSB := by
+        rw [rbW, bndBaseW]
+        exact le_trans (le_add3 le_rfl) (Nat.le_add_right _ _)
+      hgbSB := by
+        rw [gbW, rbW, bndBaseW]
+        exact le_trans (le_trans (le_add3 le_rfl) (Nat.le_add_right _ _)) (Nat.le_add_right _ _)
+      hrbW := rbW_lt hF
+      hgbW := gbW_lt hF hL1
+      hbndW := bndBaseW_lt hF
+      hqbW := qBaseW_lt hF
+      hgW := gBaseW_lt hF
+      hnL4W := lt_of_le_of_lt (Nat.add_le_add_left (by norm_num : 4 ≤ 12) (n * L)) (by
+        have h12 : 12 ≤ Pw n L := le_trans (by norm_num) hP35
+        have h : n * L + 12 ≤ Pw n L + Pw n L := Nat.add_le_add hnLP h12
+        exact lt_of_le_of_lt (le_trans h hPP) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega)))
+      hnL8W := lt_of_le_of_lt (Nat.add_le_add_left (by norm_num : 8 ≤ 12) (n * L)) (by
+        have h12 : 12 ≤ Pw n L := le_trans (by norm_num) hP35
+        have h : n * L + 12 ≤ Pw n L + Pw n L := Nat.add_le_add hnLP h12
+        exact lt_of_le_of_lt (le_trans h hPP) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega)))
+      hu2W := by
+        have h : u + 2 ≤ Pw n L + Pw n L := Nat.add_le_add hF.huP hP2
+        exact lt_of_le_of_lt (le_trans h hPP) (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+      h3481W := by
+        have h3481 : 3481 ≤ Pw n L := le_trans (by norm_num) hP35
+        have h : 3481 * L ≤ Pw n L * Pw n L := Nat.mul_le_mul h3481 hLP
+        rw [show Pw n L * Pw n L = Pw n L ^ 2 by ring] at h
+        exact lt_of_le_of_lt h (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+      h59W := by
+        have h59 : 59 ≤ Pw n L := le_trans (by norm_num) hP35
+        have h : 59 * L ≤ Pw n L * Pw n L := Nat.mul_le_mul h59 hLP
+        rw [show Pw n L * Pw n L = Pw n L ^ 2 by ring] at h
+        exact lt_of_le_of_lt h (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+      hbTW := by
+        have hclog : AssemblyP1.Noisy5BLGuardPsi.ceilLog2 (16 * L) ≤ 16 * L :=
+          Nat.clog_le_of_le_pow (le_two_pow (16 * L))
+        have hclogPw : AssemblyP1.Noisy5BLGuardPsi.ceilLog2 (16 * L) ≤ 16 * Pw n L :=
+          le_trans hclog (Nat.mul_le_mul_left 16 hLP)
+        have hsum : u + 4 + AssemblyP1.Noisy5BLGuardPsi.ceilLog2 (16 * L) ≤
+            Pw n L + 4 + 16 * Pw n L :=
+          Nat.add_le_add (Nat.add_le_add hF.huP le_rfl) hclogPw
+        have h64 := Nat.mul_le_mul_left 64 hsum
+        have h2 : 64 * (Pw n L + 4 + 16 * Pw n L) = 1088 * Pw n L + 256 := by ring
+        have h1088 : 1088 * Pw n L + 256 ≤ 1089 * Pw n L := by omega
+        have h1089 : 1089 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ (by omega)
+        unfold bT
+        calc 64 * (u + 4 + AssemblyP1.Noisy5BLGuardPsi.ceilLog2 (16 * L))
+            ≤ 64 * (Pw n L + 4 + 16 * Pw n L) := h64
+          _ = 1088 * Pw n L + 256 := h2
+          _ ≤ Pw n L * Pw n L := le_trans h1088 h1089
+          _ = Pw n L ^ 2 := by ring
+          _ < 2 ^ width n L := pw_pow_lt_width (by norm_num) (by have := hF.hW; omega)
+      hbDenW := by
+        have h3136 : 3136 ≤ Pw n L := le_trans (by norm_num) hP35
+        have h : 3136 * n * L ≤ Pw n L * Pw n L := by
+          calc 3136 * n * L = 3136 * (n * L) := by ring
+            _ ≤ Pw n L * Pw n L := Nat.mul_le_mul h3136 hnLP
+        unfold bDen
+        rw [show Pw n L * Pw n L = Pw n L ^ 2 by ring] at h
+        exact lt_of_le_of_lt h (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+      hGBW := by
+        have h16 : 16 ≤ Pw n L := le_trans (by norm_num) hP35
+        have h : 16 * (L - 1) ≤ Pw n L * Pw n L :=
+          calc 16 * (L - 1) ≤ 16 * L := Nat.mul_le_mul_left 16 (Nat.sub_le L 1)
+            _ ≤ Pw n L * Pw n L := Nat.mul_le_mul h16 hLP
+        unfold GB
+        rw [show Pw n L * Pw n L = Pw n L ^ 2 by ring] at h
+        exact lt_of_le_of_lt h (pw_pow_lt_width (by norm_num) (by have := hF.hW; omega))
+      huW := lt_of_le_of_lt hF.huP (Pw_lt_width (by have := hF.hW; omega))
+      hnW := lt_of_le_of_lt hF.hnP (Pw_lt_width (by have := hF.hW; omega))
+      hLW := lt_of_le_of_lt hF.hLP (Pw_lt_width (by have := hF.hW; omega))
+      hNLW := lt_of_le_of_lt hF.hnLP (Pw_lt_width (by have := hF.hW; omega))
+      hPwW := Pw_lt_width (by have := hF.hW; omega)
+      hPP := hPP
+      hPw2W := pw_pow_lt_width (by norm_num) (by have := hF.hW; omega) }
+
 
 /-! ## 7. Memory value bounds -/
 
