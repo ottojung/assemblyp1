@@ -929,6 +929,9 @@ def block_K():
     check('K: exactly eps = 1/20 pinned',
           'Exactly `eps = 1/20`' in flat or 'exactly `eps = 1/20`' in flat)
     check('K: largest j is 9 pin', 'largest `j` reached is `9`' in flat)
+    check('K: tail repair pinned', 'e^{3/2}' in flat)
+    check('K: r8 repair pinned', 'e^8 >= 2980' in flat)
+    check('K: no --long j rows', '--long j' not in text)
 
 
 # ---------------------------------------------------------------------------
@@ -1015,7 +1018,7 @@ def main():
     if want('K'):
         block_K()
     if only is None and not fast and not long:
-        assert len(CHECKS) == 12356, len(CHECKS)
+        assert len(CHECKS) == 12359, len(CHECKS)
     print('OK: %d exact checks passed' % len(CHECKS))
     if '--manifest' in sys.argv:
         import hashlib
