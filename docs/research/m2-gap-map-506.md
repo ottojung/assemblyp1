@@ -4917,6 +4917,8 @@ with `Psi <= s`: the above-gate margins are `+0.048312` and `+0.048846`, and
 `P <= 0.463896 / 0.467632 / 0.463679`. The universal O5 statement stays
 **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Independent audit `o5res12audit-20261219` (2026-12-19), [x10-o5-res12-506-review.md](x10-o5-res12-506-review.md), verifier `verify_506_x10_o5_res12_audit.py` (my own code, 110 primes in `[3198421, 3199997]` disjoint from every other O5 set, 1349 checks, 0 failed, `OK` on `F_08_150`): items 1-6 **PASS** (item 1 with repair R-O5R12-1); item 7 **PASS with notes** (the packet's 6137 checks rerun cold and green; tables and some tokens are pinned, statement-level prose and theorem directions are not - three statement mutations survive); item 8 **PASS**. The floor, the covering end `0.588869560347`, the ceiling `z_need = 0.127829288...` and the `F_08_150` row are independently reproduced with the disjoint prime set; the other two family rows are reproduced by the packet verifier's cold rerun. Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R12-1--R-O5R12-2 (applied on this audit branch); every packet item passes after the repairs, the `F_08_150` row is independently reproduced with a disjoint prime set, and the universal O5 statement stays OPEN**>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED

@@ -28,6 +28,7 @@ One process.  Default: one family word (F_08_150); --full: all three words.
 """
 
 import itertools
+import json
 import math
 import os
 import pathlib
@@ -397,13 +398,17 @@ def in_H16(S):
     return True
 
 
-def hit_at_origin(anchor, sigma):
+def hit_at_origin(anchor, sigma, cache=None):
     """Exact P[origin sigma is hit] by the 31-window DP (no other origin matters)."""
     L, n = anchor.L, anchor.n
     Z, go, out = anchor.Z, anchor.go, anchor.out
+    key = tuple(Z[(sigma - 15 + i) % L] for i in range(31))
+    if cache is not None and key in cache:
+        return cache[key]
     dp = [0] * n
     dp[0] = 1
-    for zpos in range(sigma - 15, sigma + 16):
+    for step in range(31):
+        zpos = sigma - 15 + step
         t = zpos % L
         a = Z[t]
         j0 = sigma - (zpos - 15)
@@ -418,7 +423,10 @@ def hit_at_origin(anchor, sigma):
                     continue
                 ndp[nv] += base * (57 if LETTERS[ci] == a else 1)
         dp = ndp
-    return 1 - Q(sum(dp), 60 ** 31)
+    val = 1 - Q(sum(dp), 60 ** 31)
+    if cache is not None:
+        cache[key] = val
+    return val
 
 
 def anchor_R(anchor):
@@ -655,12 +663,44 @@ def main():
             L = anchor.L
             t0 = time.time()
             raw = {}
+            rawW = {}
+            cdir = os.environ.get("O5AUDIT_CACHE")
+            cpath = os.path.join(cdir, name + ".jsonl") if cdir else None
+            if cpath and os.path.exists(cpath):
+                for line in open(cpath):
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    if rec.get("word") == S:
+                        raw[int(rec["p"])] = rec["D"]
+                        rawW[int(rec["p"])] = rec["W"]
+                print("   %s: %d cached primes" % (name, len(raw)), flush=True)
+            chunk = int(os.environ.get("O5AUDIT_CHUNK", "0") or 0)
+            done = 0
+            fh = open(cpath, "a") if cpath else None
             for pi, p in enumerate(primes):
-                raw[p], Wp = trace_product(anchor, p)
+                if p in raw:
+                    continue
+                if chunk and done >= chunk:
+                    break
+                raw[p], rawW[p] = trace_product(anchor, p)
+                done += 1
+                if fh:
+                    fh.write(json.dumps({"word": S, "p": p, "W": rawW[p],
+                                         "D": raw[p]}) + "\n")
+                    fh.flush()
                 if pi % 20 == 0 or pi == len(primes) - 1:
                     print("   %s: prime %d/%d (%.0fs)"
                           % (name, pi + 1, len(primes), time.time() - t0),
                           flush=True)
+            if fh:
+                fh.close()
+            if len(raw) < len(primes):
+                print("   %s: incomplete residue pass (%d/%d); stopping "
+                      "(resume with O5AUDIT_CACHE)" % (name, len(raw), len(primes)))
+                print("%d checks, %d failed" % (CHECKS, len(FAILED)))
+                return 0 if not FAILED else 1
             D = []
             for o in range(L):
                 x, M = crt_list([raw[p][o] for p in primes], primes, 60 ** L)
@@ -669,7 +709,7 @@ def main():
                 ck(all(x % p == raw[p][o] for p in primes),
                    "[C] %s origin %d reduces to every residue" % (name, o))
                 D.append(x)
-            Wi, _ = crt_list([Wp for p in primes], primes, 60 ** L)
+            Wi, _ = crt_list([rawW[p] for p in primes], primes, 60 ** L)
             ck(Wi < 60 ** L, "[C] %s W in range" % name)
             Nmass = sum(D)
             ck(0 < Nmass < 60 ** L, "[C] %s 0 < N < 60^L" % name)
@@ -722,7 +762,26 @@ def main():
                     ck(2 * L * (uu + 1) * Psi * Psi < LN400_LO + (uu + 2) * LN2_LO,
                        "[C] %s u*-1 fails" % name)
             red_exact = u_star is not None
-            res2 = (not red_exact) and above
+            # S_sum by the exact 31-window DP, Phi = p_loc - S_sum - 1/10, and
+            # the Phi certificate class RED (the majority class on the words)
+            hcache = {}
+            S_sum = sum(hit_at_origin(anchor, sig, hcache) for sig in range(1, L))
+            Phi = p_loc - S_sum - Q(1, 10)
+            red = False
+            u_phi = None
+            if Phi > 0 and 2 * L * Phi * Phi > LN2_HI:
+                uu = 3
+                while (uu < 10 ** 6 and
+                       2 * L * (uu + 2) * Phi * Phi < LN400_HI + (uu + 3) * LN2_HI):
+                    uu += 1
+                ck(uu < 10 ** 6 and 2 * L * (uu + 2) * Phi * Phi
+                   >= LN400_HI + (uu + 3) * LN2_HI,
+                   "[C] %s Phi certificate satisfies the union condition" % name)
+                red = True
+                u_phi = uu
+            if Phi > 0 and 2 * L * Phi * Phi < LN2_LO:
+                ck(not red, "[C] %s Phi > 0 but 2L Phi^2 < ln2: not RED" % name)
+            res2 = (not red) and above
             res3 = res2 and not red_exact
             pn0 = Q(Wi, 60 ** L)
             ck(pn0 >= z0, "[C] %s no-hit floor P[N=0] >= z_0" % name)
@@ -733,8 +792,10 @@ def main():
             cover = 2 * (1 - p_loc - pn0) + Q(1, 10) + Q(294352506, 10 ** 10)
             EXACT[name] = dict(P=P, P0=P0, psi0=psi0, Psi=Psi, rmin=rmin,
                                T_ex=T_ex, T_ru=T_ru, u_star=u_star,
-                               above=above, red_exact=red_exact, res2=res2,
+                               above=above, red=red, u_phi=u_phi,
+                               red_exact=red_exact, res2=res2,
                                res3=res3, pn0=pn0, Q=Qv, cover=cover,
+                               S_sum=S_sum, Phi=Phi,
                                D=D, Wi=Wi, MARG=MARG, GEX=GEX, GRUN=GRUN)
             print("   %s: P = %.15f  P_0 = %.15f  Psi = %+.6f (r=%d)  "
                   "T_exact = %.6f  P[N=0] = %.6f  cover = %.6f  "
@@ -809,6 +870,17 @@ def main():
             dec(cells[2], ex["pn0"], "[N] %s P[N=0] cell" % name)
             dec(cells[3], 1 - p_loc - ex["Q"], "[N] %s 1-p_loc-Q cell" % name)
             dec(cells[4], ex["cover"], "[N] %s cover cell" % name)
+        # the display table: S_sum, Phi and P_0 only (Sigma0 / S1 / p_loc -
+        # Sigma0 need the two-window joint DP, which this audit does not run)
+        dt = rows(7)
+        for name, ex in EXACT.items():
+            ck(name in dt, "[N] %s display row present" % name)
+            if name not in dt:
+                continue
+            cells = dt[name]
+            dec(cells[1], ex["S_sum"], "[N] %s S_sum cell" % name)
+            dec(cells[2], ex["Phi"], "[N] %s Phi cell" % name)
+            dec(cells[6], ex["P0"], "[N] %s display P_0 cell" % name)
         # prose values tied to a computed word
         flat = re.sub(r"\s+", " ", note)
         for name in EXACT:
