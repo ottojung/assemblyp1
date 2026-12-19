@@ -247,4 +247,224 @@ theorem memVal_guardState {n L u B2 rb gb cb gBase qbase bndBase : ℕ}
   rw [h1, h]
   exact encode_exact _ _ hv
 
+/-! ## 3. The concrete layout
+
+The `(BND)` table sits just above `SBw n L` and every low region; the read
+and genome regions above the table.  The low tables are laid out in
+increasing order (`cb = 17 < qbase = 21 < gBase = 21 + 9 GQ u`), which is the
+extra separation the q27 `ScratchBelowLayoutW` does not require but the
+memory construction needs. -/
+
+/-- The `(BND)` table base. -/
+def bndBaseW (n L u : ℕ) : ℕ :=
+  SBw n L + 32 + (n * L + 16) + (2 * L + 32) + (22 + 9 * GQ u)
+
+/-- The read region base. -/
+def rbW (n L u : ℕ) : ℕ := bndBaseW n L u + 2 * GB L
+
+/-- The genome region base. -/
+def gbW (n L u : ℕ) : ℕ := rbW n L u + n * L
+
+/-- The count table base. -/
+def cbW : ℕ := 17
+
+/-- The `(Q)` table base. -/
+def qBaseW : ℕ := 21
+
+/-- The genome-copy base. -/
+def gBaseW (u : ℕ) : ℕ := 21 + 9 * GQ u
+
+/-- Under the gate the input size is large: `17 <= n L`. -/
+theorem nL_ge {n L : ℕ} (hW : 35 ≤ W n L) (hL2 : 2 ≤ L) (hLn : L ≤ n) : 17 ≤ n * L := by
+  have hlog : 27 ≤ Nat.log 2 (n * L + L + 2) := by
+    unfold W AssemblyP1.CleanTableCost.wordBits at hW
+    omega
+  have h27 : 2 ^ 27 ≤ n * L + L + 2 :=
+    le_trans (Nat.pow_le_pow_right (by norm_num) hlog) (Nat.pow_log_le_self 2 (by norm_num))
+  have hL_le : L ≤ n * L := Nat.le_mul_of_pos_left L (by omega)
+  have h3 : 2 ^ 27 = 2 * 2 ^ 26 := by norm_num
+  have : 2 ^ 26 - 1 ≤ n * L := by omega
+  omega
+
+/-- `n <= 2 ^ n`. -/
+theorem le_two_pow (n : ℕ) : n ≤ 2 ^ n := by
+  induction n with
+  | zero => simp
+  | succ k ih =>
+    have h : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
+    have hp : 0 < 2 ^ k := by positivity
+    omega
+
+/-- A linear expression in `Pw` with small coefficients is below `Pw^2`. -/
+theorem linear_le_pw_sq {n L : ℕ} (hW : 35 ≤ W n L) {c d : ℕ} (hc : c ≤ 2048) (hd : d ≤ 4096) :
+    c * Pw n L + d ≤ Pw n L ^ 2 := by
+  have hP35 : (2:ℕ)^35 ≤ Pw n L := Nat.pow_le_pow_right (by norm_num) hW
+  have hP4096 : 4096 ≤ Pw n L := le_trans (by norm_num) hP35
+  have hP2049 : 2049 ≤ Pw n L := le_trans (by norm_num) hP35
+  have h1 : c * Pw n L ≤ 2048 * Pw n L := Nat.mul_le_mul_right _ hc
+  have h2 : 2048 * Pw n L + d ≤ 2048 * Pw n L + 4096 := Nat.add_le_add_left hd _
+  have h3 : 2048 * Pw n L + 4096 ≤ 2049 * Pw n L := by omega
+  have h4 : 2049 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ hP2049
+  have h5 : Pw n L * Pw n L = Pw n L ^ 2 := by ring
+  omega
+
+theorem bndBaseW_add_GB_le_pw4 {n L u : ℕ} (hF : GateFacts n L u) :
+    bndBaseW n L u + 2 * GB L ≤ Pw n L ^ 4 := by
+  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+  have hPpos : 0 < Pw n L := by omega
+  have hP35 : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
+  have hP301 : 301 ≤ Pw n L := (by norm_num : 301 ≤ 2 ^ 35).trans hP35
+  have hSB3 : SBw n L + 32 ≤ Pw n L ^ 3 := by
+    unfold SBw
+    have h32 : 32 ≤ Pw n L := le_trans (by norm_num : 32 ≤ 301) hP301
+    calc Pw n L ^ 2 + 32 ≤ Pw n L ^ 2 + Pw n L := by omega
+      _ ≤ Pw n L ^ 2 + Pw n L ^ 2 := by
+          have : Pw n L ≤ Pw n L ^ 2 := by
+            calc Pw n L = Pw n L ^ 1 := (pow_one _).symm
+              _ ≤ Pw n L ^ 2 := Nat.pow_le_pow_right (by omega) (by norm_num)
+          omega
+      _ = 2 * Pw n L ^ 2 := by ring
+      _ ≤ Pw n L * Pw n L ^ 2 := Nat.mul_le_mul_right _ hP2
+      _ = Pw n L ^ 3 := by ring
+  have hnL2 : n * L + 16 ≤ Pw n L ^ 2 := by
+    have h16 : 16 ≤ Pw n L := (by norm_num : 16 ≤ 2 ^ 35).trans hP35
+    calc n * L + 16 ≤ Pw n L + Pw n L := by have := hF.hnLP; omega
+      _ = Pw n L * 2 := by ring
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul_left _ hP2
+      _ = Pw n L ^ 2 := by ring
+  have h2L2 : 2 * L + 32 ≤ Pw n L ^ 2 := by
+    have h3 : 3 ≤ Pw n L := by omega
+    calc 2 * L + 32 ≤ Pw n L + Pw n L + Pw n L := by
+          have := hF.hLP
+          have h32 : 32 ≤ Pw n L := le_trans (by norm_num : 32 ≤ 301) hP301
+          omega
+      _ = 3 * Pw n L := by ring
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul (by omega) le_rfl
+      _ = Pw n L ^ 2 := by ring
+  have hGQ2 : 22 + 9 * GQ u ≤ Pw n L ^ 2 := by
+    have huP := hF.huP
+    have hGQ : GQ u ≤ 6 * Pw n L + 25 := by
+      unfold GQ
+      nlinarith
+    calc 22 + 9 * GQ u ≤ 22 + 9 * (6 * Pw n L + 25) := by
+          exact Nat.add_le_add_left (Nat.mul_le_mul_left 9 hGQ) 22
+      _ = 54 * Pw n L + 247 := by ring
+      _ ≤ 55 * Pw n L := by
+          have h247 : 247 ≤ Pw n L := le_trans (by norm_num : 247 ≤ 301) hP301
+          omega
+      _ ≤ Pw n L * Pw n L := Nat.mul_le_mul (by omega) le_rfl
+      _ = Pw n L ^ 2 := by ring
+  have hGB2 : 2 * GB L ≤ Pw n L ^ 2 := by
+    have h32 : 32 ≤ Pw n L := le_trans (by norm_num : 32 ≤ 301) hP301
+    have h32L : 32 * L ≤ Pw n L ^ 2 := by
+      calc 32 * L ≤ Pw n L * Pw n L := Nat.mul_le_mul h32 hF.hLP
+        _ = Pw n L ^ 2 := by ring
+    have heq : 2 * GB L = 32 * (L - 1) := by unfold GB; ring
+    rw [heq]
+    exact (Nat.mul_le_mul_left 32 (by omega : L - 1 ≤ L)).trans h32L
+  have h5 : Pw n L ^ 3 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 ≤
+      Pw n L ^ 4 := by
+    have h1 : Pw n L ^ 2 ≤ Pw n L ^ 3 :=
+      Nat.pow_le_pow_right hPpos (by norm_num : 2 ≤ 3)
+    calc Pw n L ^ 3 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2
+        ≤ Pw n L ^ 3 + Pw n L ^ 3 + Pw n L ^ 3 + Pw n L ^ 3 + Pw n L ^ 3 := by omega
+      _ = 5 * Pw n L ^ 3 := by ring
+      _ ≤ Pw n L * Pw n L ^ 3 := Nat.mul_le_mul_right _ (by omega : 5 ≤ Pw n L)
+      _ = Pw n L ^ 4 := by ring
+  have hsum : SBw n L + 32 + (n * L + 16) + (2 * L + 32) + (22 + 9 * GQ u) + 2 * GB L ≤
+      Pw n L ^ 3 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 + Pw n L ^ 2 := by
+    have := hSB3
+    have := hnL2
+    have := h2L2
+    have := hGQ2
+    have := hGB2
+    omega
+  exact hsum.trans h5
+
+/-- The read region end still fits below `Pw^5` (with the genome length). -/
+theorem rbW_add_le_pw5 {n L u : ℕ} (hF : GateFacts n L u) :
+    rbW n L u + n * L + L ≤ Pw n L ^ 5 := by
+  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+  have hPpos : 0 < Pw n L := by omega
+  have h := bndBaseW_add_GB_le_pw4 hF
+  have h1 : n * L + L ≤ Pw n L + Pw n L := by have := hF.hnLP; have := hF.hLP; omega
+  have h2 : Pw n L ^ 4 + Pw n L ^ 4 ≤ Pw n L ^ 5 := by
+    calc Pw n L ^ 4 + Pw n L ^ 4 = Pw n L ^ 4 * 2 := by ring
+      _ ≤ Pw n L ^ 4 * Pw n L := Nat.mul_le_mul_left _ hP2
+      _ = Pw n L ^ 5 := by ring
+  have h3 : Pw n L + Pw n L ≤ Pw n L ^ 4 := by
+    have h2P : Pw n L + Pw n L ≤ Pw n L ^ 2 := by
+      have h2 : Pw n L + Pw n L = 2 * Pw n L := by ring
+      rw [h2]
+      calc 2 * Pw n L = Pw n L * 2 := by ring
+        _ ≤ Pw n L * Pw n L := Nat.mul_le_mul_left _ hP2
+        _ = Pw n L ^ 2 := by ring
+    have h24 : Pw n L ^ 2 ≤ Pw n L ^ 4 := Nat.pow_le_pow_right hPpos (by norm_num)
+    omega
+  unfold rbW
+  omega
+
+/-- The genome region end fits below `Pw^5`. -/
+theorem gbW_add_le_pw5 {n L u : ℕ} (hF : GateFacts n L u) :
+    gbW n L u + L ≤ Pw n L ^ 5 := by
+  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+  have hPpos : 0 < Pw n L := by omega
+  have h := bndBaseW_add_GB_le_pw4 hF
+  have h1 : n * L + L ≤ Pw n L + Pw n L := by have := hF.hnLP; have := hF.hLP; omega
+  have h2 : Pw n L ^ 4 + Pw n L ^ 4 ≤ Pw n L ^ 5 := by
+    calc Pw n L ^ 4 + Pw n L ^ 4 = Pw n L ^ 4 * 2 := by ring
+      _ ≤ Pw n L ^ 4 * Pw n L := Nat.mul_le_mul_left _ hP2
+      _ = Pw n L ^ 5 := by ring
+  have h3 : Pw n L + Pw n L ≤ Pw n L ^ 4 := by
+    have h2P : Pw n L + Pw n L ≤ Pw n L ^ 2 := by
+      have h2 : Pw n L + Pw n L = 2 * Pw n L := by ring
+      rw [h2]
+      calc 2 * Pw n L = Pw n L * 2 := by ring
+        _ ≤ Pw n L * Pw n L := Nat.mul_le_mul_left _ hP2
+        _ = Pw n L ^ 2 := by ring
+    have h24 : Pw n L ^ 2 ≤ Pw n L ^ 4 := Nat.pow_le_pow_right hPpos (by norm_num)
+    omega
+  unfold gbW rbW
+  omega
+
+/-- The `(Q)` table end fits below `Pw^2`. -/
+theorem qBaseW_add_le_pw2 {n L u : ℕ} (hF : GateFacts n L u) :
+    qBaseW + 9 * GQ u ≤ Pw n L ^ 2 := by
+  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+  have huP := hF.huP
+  have hGQ : GQ u ≤ 6 * Pw n L + 25 := by unfold GQ; nlinarith
+  have h21 : 21 ≤ Pw n L := by
+    have := hF.h235
+    have : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
+    nlinarith
+  unfold qBaseW
+  calc 21 + 9 * GQ u ≤ 21 + 9 * (6 * Pw n L + 25) := by
+        exact Nat.add_le_add_left (Nat.mul_le_mul_left 9 hGQ) 21
+    _ = 54 * Pw n L + 246 := by ring
+    _ ≤ Pw n L ^ 2 := by
+        have h35 : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
+        have h1 : 54 * Pw n L + 246 ≤ 55 * Pw n L := by omega
+        have h2 : 55 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ (by omega)
+        have h3 : Pw n L * Pw n L = Pw n L ^ 2 := by ring
+        omega
+
+/-- The genome-copy end fits below `Pw^2`. -/
+theorem gBaseW_add_le_pw2 {n L u : ℕ} (hF : GateFacts n L u) :
+    gBaseW u + 2 * L ≤ Pw n L ^ 2 := by
+  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+  have huP := hF.huP
+  have hLP := hF.hLP
+  have hGQ : GQ u ≤ 6 * Pw n L + 25 := by unfold GQ; nlinarith
+  unfold gBaseW
+  calc 21 + 9 * GQ u + 2 * L ≤ 21 + 9 * (6 * Pw n L + 25) + 2 * Pw n L := by
+        have := Nat.mul_le_mul_left 9 hGQ
+        omega
+    _ = 56 * Pw n L + 246 := by ring
+    _ ≤ Pw n L ^ 2 := by
+        have h35 : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
+        have h1 : 56 * Pw n L + 246 ≤ 57 * Pw n L := by omega
+        have h2 : 57 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ (by omega)
+        have h3 : Pw n L * Pw n L = Pw n L ^ 2 := by ring
+        omega
+
 end AssemblyP1.Noisy5BLGuardRAM30
