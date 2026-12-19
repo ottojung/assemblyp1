@@ -68,6 +68,18 @@ What is obtained:
 
 **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
 
+**Audit repair note (2026-12-19, R-O3DF-1).** Independently audited in
+[x10-o3-dindfix-506-review.md](x10-o3-dindfix-506-review.md) with
+[verify_506_x10_o3_dindfix_audit.py](verify_506_x10_o3_dindfix_audit.py)
+(written from scratch, no code shared with the packet verifier; every finite
+count reproduced by a different exact representation, `14.7` MB peak). One
+statement is narrowed: verdict row 8 said the `k <= d-q` variant of R-O3S-3
+is "now unconditional", but only its `M-IND` input is now proved; the
+variant's `d`-step periodicity step is still not available (R-O3S-2), and
+Theorem BRIDGE reaches the interior identity by a different route that does
+not use it. Everything else is confirmed: Theorem D-IND, Lemma M-IND,
+Theorem BRIDGE, Corollary TRANSFER and the sharpness witness.
+
 ## 0. Verdicts
 
 | # | Item | Verdict |
@@ -79,7 +91,7 @@ What is obtained:
 | 5 | Theorem G-DIFF-POS at its audited reading (kernel lag) | **PROVED** (imported audited) |
 | 6 | Theorem BRIDGE: `G-DIFF-POS` + `D-IND` imply `E_s(m') = -cut_A` for `k <= d-q` | **PROVED** (Sec. 4); exact check `81` default / `168` deep shifted instances with every side condition |
 | 7 | Transfer to the original instance on the `s ≡ G (mod q)` slice | **PROVED** (Sec. 4.2); exact check `81`/`168` |
-| 8 | The arithmetic `k <= d-2q` (dind packet Sec. 2.4) | **IMPROVED to `k <= d-q`** (Sec. 4.1); the `M-IND` variant `k <= d-q` of R-O3S-3 is now unconditional |
+| 8 | The arithmetic `k <= d-2q` (dind packet Sec. 2.4) | **IMPROVED to `k <= d-q`** (Sec. 4.1); the `M-IND` input of the `k <= d-q` variant of R-O3S-3 is now proved (R-O3DF-1: the variant's `d`-step periodicity step is not, and Theorem BRIDGE does not use it) |
 | 9 | `E-FORCE` for `rho != 0` | **OPEN** (unchanged; not addressed here) |
 | 10 | `ROT-CLS-(1)` for `q ∤ m`, `h >= 2d` | **OPEN** (unchanged; needs `E-FORCE`, EFORCE-ROTCLS) |
 | 11 | `ROT-CLS-(1)`: `q | m`, and `q ∤ m` with `h < 2d` | **PROVED** (imported) |
