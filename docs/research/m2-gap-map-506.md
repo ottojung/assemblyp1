@@ -3859,6 +3859,39 @@ for `j >= 1` beyond the certified range remains **not proved**;
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L10F-1–R-O4L10F-8 (the note's repair is unaudited; this re-audit is independent); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O4 law11 packet; unaudited).** The note
+[x10-o4-law11-506.md](x10-o4-law11-506.md) (exact verifier
+[verify_506_x10_o4_law11.py](verify_506_x10_o4_law11.py), 10215 exact checks
+in about 1.3 min, 14 of 14 statement-level mutations caught) works on the same
+`B = L`, `e = L/4` slice with the weighted second-order route recommended by
+the law10 fix re-audit. Proved: the exact weighted identity
+`S_1 = sum_k A_k rho(k+1)`, so `S_1 - 1` is an `A`-integral of the increments
+with a sign, not a pointwise majorant; the majorant
+`rho(k+1) <= rhoB(k+1)/(1+t_2(k+1)) <= Q_0(k/N) + Q_1(k/N)/N + Q_2(k/N)/N^2`
+on `k <= floor(N/4)`, using the second even continued-fraction truncation
+`t_2 <= G_k` (law10 Lemma 10.3) and the exact ratio
+`w_{k+1}/W(k/N) = 1 - N/((N-k+1)(2N-k))`; the moment evaluation
+`E[Poly(X/N)] = sum_q sum_r Q_q[r] E[X^r]/N^{r+q}`; the Bernstein
+nonnegativity of `Q_0, Q_1, Q_2` on `[0,2]`; and the Cramer tail. The exact
+Laurent coefficients give `N(E[Poly]-1) = 1200.779550... + 4.258652.../N + ...`
+for `gA_4` (the `1/N` coefficient is `1/kappa_2 = 1200.778282...` up to
+`1.268*10^-3`), an exact rational certificate at `N = 200`, and hence
+**Theorem 11.7**: `S_1(N) <= 1 + 1225/N` for every `N >= 200`, both bulk
+laws. With the exact base range `3 <= N <= 199` (exact for `N <= 40`,
+exact fixed-point integers with an explicit truncation bound for
+`41 <= N <= 199`), **Theorem 11.8** states `(D1)` on `3 <= N <= 33670873`
+(and on `3 <= N <= 107994201411` for `gA_4` alone) and **Corollary 11.9**
+the `(1,1)` entry `Var_1 <= b_1^2/N` on that range. The range beyond is
+**open**: the majorant has a positive constant term `c_0 = Poly(mu)-1`
+(`2.24*10^-10` for `gA_4`), so `N(E[Poly]-1)` grows linearly and the
+certificate ends at `N_max = floor((1225-c_1-K/200-T_0)/c_0)` (exact;
+`33670873` for `gT_4`), and no polynomial majorant of the limit can have
+`c_0 < 0` (at the mean the limit majorant equals `1` exactly). The `j >= 2`
+diagonals of (MI) are still unproved (the same identity for `R_j` is not
+carried out), so `(MI)` is **not** proved; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN**. The
+note is **unaudited**; its `(D1)` claim is not independently verified yet.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

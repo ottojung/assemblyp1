@@ -273,6 +273,8 @@ def eval_lau(lau, N):
 
 RMAX = 24
 N0 = 200
+FAST = False
+B1SQ = F(1225)          # b_1^2 with b_1 = 35
 S_TAIL = {'gA': F(2), 'gT': F(1)}     # Chernoff tilt used for the tail
 E2 = F(739, 100)                     # e^2 <= 7.39
 E1 = F(272, 100)                     # e^1 <= 2.72
@@ -397,7 +399,7 @@ def block_D():
     for name in LAWS:
         p = setup(name)
         Qs = build_poly(p)
-        for N in [3, 4, 5, 8, 10, 20, 40, 100, 400]:
+        for N in ([3, 5, 10, 20] if FAST else [3, 4, 5, 8, 10, 20, 40, 100, 400]):
             a = coeffs_int(N, p)
             K0 = N//4
             for k in range(0, K0+1):
@@ -412,7 +414,7 @@ def block_D():
 def block_E():
     for name in LAWS:
         q = LAWS[name]
-        for N in range(1, 13):
+        for N in range(1, 7 if FAST else 13):
             a = coeffs_int(N, q)
             M = 2*N
             rho = [F(0)]*(M+2)
@@ -432,7 +434,7 @@ def block_F():
         kap = cumulants(p, RMAX)
         mms = raw_moments(kap, RMAX)
         q = LAWS[name]
-        for N in [3, 4, 5, 6, 8, 10, 12, 16, 20]:
+        for N in ([3, 4, 5, 8] if FAST else [3, 4, 5, 6, 8, 10, 12, 16, 20]):
             a = coeffs_int(N, q)
             M = 2*N
             S1 = sum(F(a[k-1]**2, a[k]) for k in range(1, M+1))/F(60**(4*N))
@@ -440,6 +442,14 @@ def block_F():
                      for q in range(3) for r in range(len(Qs[q])) if Qs[q][r] != 0)
             tb, _ = tail_bound(N, name, p)
             check('F: %s S1-1 <= E-1+tail N=%d' % (name, N), S1-1 <= Eb-1+tb)
+            # the tail bound dominates the exact remaining sum
+            K0 = N//4
+            A = [F(v, sum(a)) for v in a]
+            rho = [F(0)]*(M+2)
+            for k in range(1, M+1):
+                rho[k] = F(a[k-1], a[k])
+            exact_tail = sum(A[k]*rho[k+1] for k in range(K0+1, M))
+            check('F: %s tail bound >= exact tail N=%d' % (name, N), exact_tail <= tb)
 
 # ----------------------------------------------------------------------------
 # [G] the Laurent certificate
@@ -462,13 +472,20 @@ def block_G():
         K = sum(max(v, F(0))/F(N0)**(q-2) for q, v in lau.items() if q >= 2)
         tb0, rho0 = tail_bound(N0, name, p)
         T0 = N0*tb0
-        val = c0 + c1/F(N0) + K/F(N0)**2 + T0
-        check('G1: %s certificate at N0' % name, val <= 1225)
+        check('G0: %s b_1^2 = 35^2' % name, B1SQ == 35**2)
+        check('G0: %s c_0 > 0' % name, c0 > 0)
+        NMAX = (B1SQ - c1 - K/F(N0) - T0)/c0
+        NMAX = NMAX.numerator//NMAX.denominator
+        pin = {'gA': 107994201411, 'gT': 33670873}[name]
+        check('G1: %s exact range endpoint N_max = %d' % (name, pin), NMAX == pin)
+        check('G1: %s linear certificate at N_max' % name,
+              c0*NMAX + c1 + K/F(N0) + T0 <= B1SQ)
+        check('G1: %s linear certificate fails at N_max+1' % name,
+              c0*(NMAX+1) + c1 + K/F(N0) + T0 > B1SQ)
+        check('G1: %s exact Laurent at N_max' % name, eval_lau(lau, NMAX) + T0 <= B1SQ)
         # G2 exact values on [N0, 4000]
-        tb0, rho0 = tail_bound(N0, name, p)
-        T0 = N0*tb0
-        for N in range(N0, 4001):
-            check('G2: %s N=%d' % (name, N), eval_lau(lau, N) + T0 <= 1225)
+        for N in range(N0, (260 if FAST else 4001)):
+            check('G2: %s N=%d' % (name, N), eval_lau(lau, N) + T0 <= B1SQ)
         # G3 the tail bound N*tail(N) = N(Np1/p2)e^s rho0^N decreases:
         # its ratio at N -> N+1 is ((N+1)/N)^2 rho0 <= ((N0+1)/N0)^2 rho0 < 1
         check('G3: %s rho0 < 1' % name, rho0 < 1)
@@ -483,17 +500,17 @@ def block_H():
         p = setup(name)
         q = LAWS[name]
         table = {}
-        for N in range(3, 41):
+        for N in range(3, 11 if FAST else 41):
             a = coeffs_int(N, q)
             M = 2*N
             table[N] = sum(F(a[k-1]**2, a[k]) for k in range(1, M+1))/F(60**(4*N))
-            check('H: %s exact N=%d' % (name, N), table[N] <= 1 + F(1225, N))
+            check('H: %s exact N=%d' % (name, N), table[N] <= 1 + B1SQ/N)
         sup = max(N*(table[N]-1) for N in table)
         if name == 'gA':
             check('H: gA 34^2 < sup N(S1-1) <= 35^2', F(34)**2 < sup <= F(35)**2)
         else:
             check('H: gT 4^2 < sup N(S1-1) <= 5^2', F(4)**2 < sup <= F(5)**2)
-        for N in range(41, 200):
+        for N in range(41, 61 if FAST else 200):
             a = coeffs_int(N, q)
             M = 2*N
             # exact fixed point: floor(a_{k-1}^2 * 10^PREC / a_k)
@@ -502,7 +519,7 @@ def block_H():
             for k in range(1, M+1):
                 s += (a[k-1]*a[k-1]*scale)//a[k]
             upper = F(s + (M+1), scale*60**(4*N))   # each floor loses < 1/scale
-            check('H: %s certified N=%d' % (name, N), upper <= 1 + F(1225, N))
+            check('H: %s certified N=%d' % (name, N), upper <= 1 + B1SQ/N)
 
 # ----------------------------------------------------------------------------
 # [I] Bernstein nonnegativity
@@ -514,6 +531,12 @@ def block_I():
         for tag, Q in [('Q0', Q0), ('Q1', Q1), ('Q2', Q2)]:
             B = bernstein(Q, F(0), F(2))
             check('I: %s %s Bernstein >= 0 on [0,2]' % (name, tag), all(b >= 0 for b in B))
+            # consistency: the Bernstein form reproduces Q at a test point
+            n = len(Q)-1
+            t = F(1, 3)
+            back = sum(B[i]*F(math.comb(n, i))*t**i*(1-t)**(n-i) for i in range(n+1))
+            direct = sum(Q[r]*(2*t)**r for r in range(n+1))
+            check('I: %s %s Bernstein form exact' % (name, tag), back == direct)
 
 # ----------------------------------------------------------------------------
 # [J] text pins
@@ -551,63 +574,104 @@ def block_J(quick=False):
         return
     text = note_text()
     for name in LAWS:
+        tag = 'gA' if name == 'gA' else 'gT'
         p = setup(name)
         Qs = build_poly(p)
         kap = cumulants(p, RMAX)
         mms = raw_moments(kap, RMAX)
         lau = laurent(Qs, mms)
+        c0 = lau.get(0, F(0))
         c1 = lau.get(1, F(0))
-        val, tok = pin_rational(text, 'c_1(%s) =' % name)
-        check('J: %s c_1 pin window' % name, abs(val - c1) <= F(1, 10**len(tok.split('.')[1]) if '.' in tok else 1))
-    val, tok = pin_rational(text, 'N_0 =')
-    check('J: N0 pin', val == N0)
+        K = sum(max(v, F(0))/F(N0)**(q-2) for q, v in lau.items() if q >= 2)
+        tb0, _ = tail_bound(N0, name, p)
+        cert = c0 + c1/F(N0) + K/F(N0)**2 + N0*tb0
+        for key, expect in [('c_0(%s) =' % tag, c0), ('c_1(%s) =' % tag, c1),
+                            ('K(%s) =' % tag, K), ('certificate(%s) =' % tag, cert)]:
+            val, tok = pin_rational(text, key)
+            ndec = len(tok.split('.')[1]) if '.' in tok else 0
+            check('J: %s pin' % key, abs(val-expect) <= F(10, 10**ndec))
+    for tag, key in [('gA', 'sup(gA) ='), ('gT', 'sup(gT) =')]:
+        q = LAWS['gA' if tag == 'gA' else 'gT']
+        table = {}
+        for N in range(3, 11 if FAST else 41):
+            a = coeffs_int(N, q)
+            table[N] = sum(F(a[k-1]**2, a[k]) for k in range(1, 2*N+1))/F(60**(4*N))
+        sup = max(N*(table[N]-1) for N in table)
+        val, tok = pin_rational(text, key)
+        ndec = len(tok.split('.')[1]) if '.' in tok else 0
+        check('J: %s pin' % key, abs(val-sup) <= F(10, 10**ndec))
+    check('J: b_1 = 35 pin', 'b_1 = 35' in text)
+    check('J: N0 = 200 pin', 'N >= 200' in text)
+    check('J: N_max gA pin', '107994201411' in text)
+    check('J: N_max gT pin', '33670873' in text)
 
 # ----------------------------------------------------------------------------
 # mutation mode
 
 MUTATIONS = [
-    ('target weakened', 'S1 <= 1 + F(1225, N)', 'S1 <= 1 + F(1230, N)'),
-    ('target strengthened', 'S1 <= 1 + F(1225, N)', 'S1 <= 1 + F(1224, N)'),
-    ('N0 lowered', 'N0 = 200', 'N0 = 199'),
+    ('target weakened', 'B1SQ = F(1225)', 'B1SQ = F(1230)'),
+    ('comparison flipped', 'eval_lau(lau, N) + T0 <= B1SQ', 'eval_lau(lau, N) + T0 >= B1SQ'),
     ('c changed', 'C = F(1, 4)', 'C = F(1, 8)'),
-    ('B1 factor', 'B1 = [4*v/(1-C)**2 for v in Wu]', 'B1 = [2*v/(1-C)**2 for v in Wu]'),
-    ('A0 sign', 'for i in range(len(Wc)): A0[i] -= Wc[i]', 'for i in range(len(Wc)): A0[i] += Wc[i]'),
-    ('kappa_2 wrong', "kap[2] == F(10793, 12960000)", "kap[2] == F(10793, 12960001)"),
-    ('S_TAIL gA', "S_TAIL = {'gA': F(2), 'gT': F(1)}", "S_TAIL = {'gA': F(1, 4), 'gT': F(1)}"),
-    ('E2 loose', 'E2 = F(739, 100)', 'E2 = F(740, 100)'),
-    ('identity broken', 'rhs = sum(F(a[k], sum(a))*rho[k+1] for k in range(0, M))',
+    ('B1 factor halved', 'B1 = [4*v/(1-C)**2 for v in Wu]', 'B1 = [2*v/(1-C)**2 for v in Wu]'),
+    ('Wc sign flipped', 'for i in range(len(Wc)): A0[i] -= Wc[i]',
+     'for i in range(len(Wc)): A0[i] += Wc[i]'),
+    ('geo coefficient', 'Geo = [F(1)]*MGEO + [F(1)/(1-C)]',
+     'Geo = [F(1)]*MGEO + [C**MGEO/(1-C)]'),
+    ('kappa_3 pin', "kap[3] == F(1077901, 1296000000)", "kap[3] == F(1077901, 1296000001)"),
+    ('weighted identity broken', 'rhs = sum(F(a[k], sum(a))*rho[k+1] for k in range(0, M))',
      'rhs = sum(F(a[k], sum(a))*rho[k] for k in range(0, M))'),
-    ('base range shortened', 'for N in range(41, 200):', 'for N in range(41, 100):'),
-    ('Bernstein range', "B = bernstein(Q, F(0), F(2))", "B = bernstein(Q, F(0), F(1))"),
-    ('t2 lower bound', 'return w_of(N, k, p)/(1+w_of(N, k-1, p))',
-     'return w_of(N, k, p)/(1+w_of(N, k, p))'),
+    ('base range shortened', 'for N in range(41, 61 if FAST else 200):',
+     'for N in range(41, 50 if FAST else 200):'),
+    ('RMAX lowered', 'RMAX = 24', 'RMAX = 20'),
+    ('K0 enlarged', '            K0 = N//4\n            for k in range(0, K0+1):',
+     '            K0 = N//2\n            for k in range(0, K0+1):'),
 ]
 
+def _limit():
+    try:
+        import resource
+        resource.setrlimit(resource.RLIMIT_AS, (1536*1024*1024, 1536*1024*1024))
+    except Exception:
+        pass
+
 def mutate():
+    r0 = subprocess.run([sys.executable, os.path.abspath(__file__), '--quick', '--fast', '--manifest'],
+                        capture_output=True, timeout=300, preexec_fn=_limit)
+    if r0.returncode != 0:
+        raise AssertionError('baseline run failed')
+    BASE_MANIFEST = [ln for ln in r0.stdout.decode().splitlines() if ln.startswith('MANIFEST ')][0]
+    print('  baseline manifest %s' % BASE_MANIFEST[9:25])
     src = open(os.path.abspath(__file__)).read()
+    cut = src.index('MUTATIONS = [')
+    body, rest = src[:cut], src[cut:]
     tmpdir = os.path.dirname(os.path.abspath(__file__))
     caught = 0
     for i, (name, old, new) in enumerate(MUTATIONS):
-        if src.count(old) != 1:
-            raise AssertionError('mutation %r: anchor count %d' % (name, src.count(old)))
+        if body.count(old) != 1:
+            raise AssertionError('mutation %r: anchor count %d' % (name, body.count(old)))
         path = os.path.join(tmpdir, '.mutant_%d.py' % i)
         with open(path, 'w') as fh:
-            fh.write(src.replace(old, new))
+            fh.write(body.replace(old, new) + rest)
         try:
-            r = subprocess.run([sys.executable, path, '--quick'], capture_output=True, timeout=600)
+            r = subprocess.run([sys.executable, path, '--quick', '--fast', '--manifest'],
+                               capture_output=True, timeout=300, preexec_fn=_limit)
             ok = (r.returncode != 0)
+            if not ok:
+                out = r.stdout.decode()
+                man = [ln for ln in out.splitlines() if ln.startswith('MANIFEST ')]
+                ok = (not man) or (man[0] != BASE_MANIFEST)
         finally:
             os.unlink(path)
-        print('  mutation %2d %-24s %s' % (i, name, 'caught' if ok else 'SURVIVED'))
+        print('  mutation %2d %-28s %s' % (i, name, 'caught' if ok else 'SURVIVED'))
         if not ok:
             raise AssertionError('mutation survived: %s' % name)
         caught += 1
     print('OK: %d of %d mutations caught' % (caught, len(MUTATIONS)))
 
-# ----------------------------------------------------------------------------
-
 def main():
+    global FAST
     quick = '--quick' in sys.argv
+    FAST = '--fast' in sys.argv
     if '--mutations' in sys.argv:
         mutate()
         return
@@ -623,6 +687,10 @@ def main():
     block_I()
     block_J(quick)
     print('OK: %d exact checks passed' % len(CHECK))
+    if '--manifest' in sys.argv:
+        import hashlib
+        man = hashlib.sha256('\n'.join(n for n, _ in CHECK).encode()).hexdigest()
+        print('MANIFEST %s' % man)
 
 if __name__ == '__main__':
     main()
