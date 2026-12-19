@@ -1070,6 +1070,25 @@ statement about stated interface kinds, not a lower bound for general
 (corrected constants; `L`-growth labelled an estimate); no branch and
 no shrinkage; `O2` stays **OPEN**.
 
+**Progress (session 50, 2026-12-19, `research/506-s50-o2pos-20261219`).**
+[r2-pos-506.md](r2-pos-506.md) works the positive direction and constructs
+no branch; `O2` stays **OPEN**. It states the two halves as branch
+properties (Theorem 2.1): for a verifier that accepts a candidate with its
+own spectrum, `(P-complete)` is exactly recovery on `H_q` at `N_q`, and the
+abstaining branch has `(P-sound)` for every `C_0`, so the content is the
+conjunction. It tests the explicit pair: the two-point test needs at most
+`ceil(2u ln 2/TV^2)` reads and this is below `3 N*` for every `u >= 3`
+(`TV = 49/22500`, with `X5(2)`), so the pair does not obstruct `c_8 = 3`;
+the audited `190/333/485` frontier is necessary, not tight (Theorem 3.1).
+It settles the Eulerian constraint at the pair exactly: the exact
+`(L-1)`-profile has `6 = 3!` unit circulations, of which exactly two are
+single-cycle words, `S` and `T` (Theorem 4.1); hence marginal-Eulerian
+interfaces cannot be promise-certified at the pair (Corollaries 4.3-4.4).
+It records that `O7`'s audited `Psi^sharp_u` cannot supply the `(P-sound)`
+half for `R2` -- its `|g| = L` gate rejects every `R2` rotation, since
+`h >= 6L/5 > L` (Theorem 5.1) -- and states exactly what `O7` must supply
+(§5.2). No lower bound for general `O(nL)` algorithms is claimed.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
