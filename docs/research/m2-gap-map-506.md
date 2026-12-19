@@ -3853,6 +3853,8 @@ for `j >= 1` beyond the certified range remains **not proved**;
 `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.** The repair is
 **unaudited**.
 
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L10F-1–R-O4L10F-8 (the note's repair is unaudited; this re-audit is independent); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
