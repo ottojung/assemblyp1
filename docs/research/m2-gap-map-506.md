@@ -3867,6 +3867,66 @@ for `j >= 1` beyond the certified range remains **not proved**;
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L10F-1–R-O4L10F-8 (the note's repair is unaudited; this re-audit is independent); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O4 law11 packet; unaudited).** The note
+[x10-o4-law11-506.md](x10-o4-law11-506.md) (exact verifier
+[verify_506_x10_o4_law11.py](verify_506_x10_o4_law11.py), 10215 exact checks
+in about 1.3 min, 14 of 14 statement-level mutations caught) works on the same
+`B = L`, `e = L/4` slice with the weighted second-order route recommended by
+the law10 fix re-audit. Proved: the exact weighted identity
+`S_1 = sum_k A_k rho(k+1)`, so `S_1 - 1` is an `A`-integral of the increments
+with a sign, not a pointwise majorant; the majorant
+`rho(k+1) <= rhoB(k+1)/(1+t_2(k+1)) <= Q_0(k/N) + Q_1(k/N)/N + Q_2(k/N)/N^2`
+on `k <= floor(N/4)`, using the second even continued-fraction truncation
+`t_2 <= G_k` (law10 Lemma 10.3) and the exact ratio
+`w_{k+1}/W(k/N) = 1 - N/((N-k+1)(2N-k))`; the moment evaluation
+`E[Poly(X/N)] = sum_q sum_r Q_q[r] E[X^r]/N^{r+q}`; the Bernstein
+nonnegativity of `Q_0, Q_1, Q_2` on `[0,2]`; and the Cramer tail. The exact
+Laurent coefficients give `N(E[Poly]-1) = 1200.779550... + 4.258652.../N + ...`
+for `gA_4` (the `1/N` coefficient is `1/kappa_2 = 1200.778282...` up to
+`1.268*10^-3`), an exact rational certificate at `N = 200`, and hence
+**Theorem 11.7**: `S_1(N) <= 1 + 1225/N` for every `N >= 200`, both bulk
+laws. With the exact base range `3 <= N <= 199` (exact for `N <= 40`,
+exact fixed-point integers with an explicit truncation bound for
+`41 <= N <= 199`), **Theorem 11.8** states `(D1)` on `3 <= N <= 33670873`
+(and on `3 <= N <= 107994201411` for `gA_4` alone) and **Corollary 11.9**
+the `(1,1)` entry `Var_1 <= b_1^2/N` on that range. The range beyond is
+**open**: the majorant has a positive constant term `c_0 = Poly(mu)-1`
+(`2.24*10^-10` for `gA_4`), so `N(E[Poly]-1)` grows linearly and the
+certificate ends at `N_max = floor((1225-c_1-K/200-T_0)/c_0)` (exact;
+`33670873` for `gT_4`), and no polynomial majorant of the limit can have
+`c_0 < 0` (at the mean the limit majorant equals `1` exactly). The `j >= 2`
+diagonals of (MI) are still unproved (the same identity for `R_j` is not
+carried out), so `(MI)` is **not** proved; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN**. The
+note is **unaudited**; its `(D1)` claim is not independently verified yet.
+
+**Independent audit (2026-12-19, O4 law11 audit).** The note
+[x10-o4-law11-506.md](x10-o4-law11-506.md) is independently audited in
+[x10-o4-law11-506-review.md](x10-o4-law11-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law11_audit.py](verify_506_x10_o4_law11_audit.py),
+`21177` exact checks, about `3.3` min, `30 MB`, no shared code; `12` of `12`
+own mutations caught): item 1 (Theorem 11.7) **PASS with repairs
+R-O4L11-1, R-O4L11-2** (the exact range is reproduced: `N_max =
+107994201411` / `33670873` from the monotone bound `c_0 N + c_1 + K/200 + T_0
+<= 1225`, holding at `N_max` and failing at `N_max+1`; the displayed
+monotone-bound derivation and the displayed certificate are corrected - the
+certificate `6.004...` is the bound divided by `N` and compares with
+`1225/200`, not `1225`); item 2 (Lemma 11.1) **PASS**; item 3 (Lemma 11.2,
+with the imported Lemma 10.3 re-derived) **PASS**; item 4 (Lemma 11.3)
+**PASS with repair R-O4L11-3** (the expansion is `(x+1/N)(A_0 + A_0 B_1/N)`);
+item 5 (Lemmas 11.4-11.6) **PASS**; item 6 (the Bernstein certificate)
+**PASS**; item 7 (the negative statement) **PASS**; item 8 (Theorem 11.8,
+Corollary 11.9) **PASS with repair R-O4L11-4** (the corollary's displayed
+proof `N(S_1-1) <= eval_lau(N)+T_0 = 6.004...` is false; the corrected
+argument uses the slack at `N_max`, `3.92*10^-11` / `4.68*10^-6`, and
+`2N tau_1 <= 2*200*(1/2)^200`); item 9 (scope) **PASS**; item 10 (the
+verifier) **PASS with repair R-O4L11-5** (rerun `10249` checks in `78` s,
+`11` of `11` mutations; recorded: `[G2]` checks the unscaled Laurent value,
+four pins are substring tests, and five further statement-level slackenings
+survive). No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
+**O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L11-1-R-O4L11-5 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
