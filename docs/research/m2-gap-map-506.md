@@ -3784,6 +3784,81 @@ environment. No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
 **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L9-1-R-O4L9-5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law10 packet; unaudited).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) (verifier
+[verify_506_x10_o4_law10.py](verify_506_x10_o4_law10.py), `756` exact checks
+in the default run, `9` of `9` statement-level mutations caught) proves the
+diagonal bound `S_1(N) <= 1 + b_1^2/N` (`b_1 = 35`) for **every** `N >= 4001`
+and both bulk laws (Theorem 10.2), hence with the certified table for every
+`N >= 3`: the open range `N >= 57402` of the law9 note is closed for the
+diagonal. The route is a sharpened Riccati moment bound: the two-step lower
+bound `l(k-1)` for `rho` keeps the `p_2` denominator term to first order; a
+Bernstein-certified polynomial majorant `h_5 <= g` on `[0,1/8]`; the exact
+`1/(1-x)^2` truncation; the discrete correction `q = 1/2`; and a final
+polynomial certificate `(1 + 1224/N - F(N)) N^18 >= 0` for `N >= 4001`,
+checked coefficientwise on `G(4001+u)` in exact rational arithmetic. The
+majorant constant at the mean is `0.999999931426...` (below `1`) for `gA_4`,
+where the law9 truncation is `1.0003708...` (above `1`), and the tail
+`3 (p_1/p_2)^2 N^3 e^{-lam N}` with `lam > 1/40` is below `1/N`. Hence the
+`(1,1)` entry of (MI) holds for every `N >= 3`. The `j >= 2` diagonals are
+only certified on `[4001,10^7]` (finite Bernstein certificates), so the
+two-sided (MI) is **still not proved**; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+Computed certified interval: the ladder points `N = 10^4, 2*10^4, 5*10^4`
+are re-certified by the repaired final law9 verifier (`16.5 s`, `45.2 s`,
+`148.0 s`, both laws, all pairs), completing the ladder `5000..10^5` with the
+final revision (`10^6` by the law8 stream, `43 MB`); the sweep of
+`[41,4000]` costs `O(N)` per `N` (`75.9 s` for `[2042,2100]`), so the rest is
+left to the proof above.
+
+**Independent audit (2026-12-18, O4 law10 audit).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) is independently audited in
+[x10-o4-law10-506-review.md](x10-o4-law10-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law10_audit.py](verify_506_x10_o4_law10_audit.py),
+`3333` exact checks, 3.6 s default, no shared code): item 1 (Theorem 10.2)
+**FAIL**; item 2 (Lemma 10.1) **PASS**; item 3 (Lemma 10.4) **FAIL**; item 4
+(Lemma 10.5) **PASS**; item 5 (Lemmas 10.6/10.7) **FAIL** / **PASS**; item 6
+(the final certificate) **FAIL**; item 7 (Corollary 10.3) **FAIL**; item 8
+(scope) **PASS with repairs**; item 9 (the ladder) **PASS** (rerun: 17.0,
+47.6, 145.3 s; the law8 `10^6` run at 43 MB); item 10 (the verifier) **PASS
+with repairs**. The central defect: the displayed `g` of Lemma 10.4 is not
+the `g(k)` of the Riccati chain (the exact limit is
+`p_2p_0x(2-x)/(p_1^2(1-x)^2+p_2p_0x(2-x))`), so Lemma 10.6 fails (exact
+counterexample at `N = 4001`, `k = 500`); with the exact `g` the majorant
+constant at the mean is `1.000000000038...` (`gA_4`) and
+`1.000007979...` (`gT_4`), above 1, and the final certificate's leading
+coefficient is negative. What stands: Lemma 10.1, Lemma 10.5, Lemma 10.7,
+the tail, the exact `[3,40]` table, the exact `S_1(4001) =
+1.300119616...`, and the ladder re-certification. `(D1)` is proved or
+certified on `[3,57401]` and open for `N >= 57402`. No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **FAIL** for the Theorem 10.2 proof (R-O4L10-1-R-O4L10-7 applied on this audit branch); the note merges only as a narrowed partial note, and O4 stays **OPEN**.>>
+
+**Fix packet (2026-12-19, O4 law10 fix; unaudited).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) and its verifier
+[verify_506_x10_o4_law10.py](verify_506_x10_o4_law10.py) are repaired after
+the audit at `3d81c13b`, and the failed theorem is decided: **Theorem 10.2 is
+narrowed, not proved.** `S_1(N) <= 1 + 1225/N` is proved or certified exactly
+on `3 <= N <= 57401` (law9 Theorem 9.4 and its certified table) and **open for
+`N >= 57402`**; the note adds no `N` to that range. New mathematics: the
+Riccati chain is the exact continued fraction `G_k = w_k/(1+G_{k-1})` with
+alternating truncations, and every finite even truncation is a valid
+pointwise majorant whose mean constant is `1 + c_j > 1` exactly, with
+`c_j/c_{j-2} -> (W(mu)/(1+G(mu))^2)^2` (for `gA_4`: `c_2 =
+1.271956544...*10^{-11}`, then a factor `3.432...*10^{-8}` per two steps).
+Hence no finite-depth Riccati majorant yields a nonnegative polynomial
+certificate (Theorem 10.9), which rules out the Riccati-stability direction;
+the weighted second-order analysis is what is left. The verifier runs `6792`
+exact checks in 4.3 s (`--quick` without the text pins), catches `14` of `14`
+statement-level mutations including the five that survived the audit, and
+`--long` adds the exact `S_1(4001)` certified bracket (`14797` checks, 107 s,
+21 MB). `(D1)` on `[3,57401]`, `Var_1 <= b_1^2/N` only on `[3,4000]`; `(MI)`
+for `j >= 1` beyond the certified range remains **not proved**;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.** The repair is
+**unaudited**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L10F-1–R-O4L10F-8 (the note's repair is unaudited; this re-audit is independent); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -4464,7 +4539,7 @@ P > 1/3, 2 P_0 <= P + 1/10}` (up to the `2L Psi^2 <= ln 2` boundary) and a
 fortiori `P_0 <= 0.55`. The four witnesses are in `RED_pos \ RED` with
 `2 P_0 - P - 1/10 = +0.145793/+0.145643/+0.117662/+0.070119` exact. A new
 exact anchor `Y7095 = A^70 C G^95 T^234 in RES'' cap RED_pos`
-(`P = 0.343283019986378`, `P_0 = 0.251557332901542`, min margin
+(`P = 0.343283019986378`, `P_0 = 0.251557333301542`, min margin
 `+0.136998`) is computed by 105-prime CRT. No `RES'''` member exists on the
 scanned ranges (grid `A^a C G^g T^t`, the periodic-defect family and random
 run-structured words; float, evidence only): every `P > 1/3` word has margin
