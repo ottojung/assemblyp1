@@ -50,7 +50,7 @@ res12's audit set at `3.19e6`), my own 31-window hit DP, my own two-window
 joint DP, my own `F_J` automaton, my own CRT, my own maximum spanning tree
 (Kruskal) and my own note parser. The default run covers one family word
 (`F_03_150`); `--full` covers all three. The delivered run is
-`--full`: `6298 checks, 0 failed, OK` (warm `61.2 s`), with
+`--full`: `6298 checks, 0 failed, OK` (warm `44.5 s`), with
 `n p^2 < 2^53` checked per word (`n = 188/202/188`).
 
 ## 1. Item verdicts
@@ -95,7 +95,8 @@ joint DP, my own `F_J` automaton, my own CRT, my own maximum spanning tree
   disjoint iff the cyclic distance is at least `31`, and `31` is also the
   threshold separating `[-15,15]` from `[a-15,a+15]`. No value is claimed for
   the near-near case, which is the honest limit (Section 7).
-* I checked the factorisation exhaustively on toys (`AACAAAAG` at `w = 2`),
+* I checked the factorisation exhaustively on the toys with room for a
+spaced pair (`AACAAAAG`, `AACAGTAG` at `w = 2`),
   for every spaced pair with at least one far origin, and both formulas
   (`p_loc f(a) f(b)`, `J(0,a) f(b)`) hold at the exact toy values.
 
@@ -205,12 +206,12 @@ joint DP, my own `F_J` automaton, my own CRT, my own maximum spanning tree
 ### Item 7 - The verifier: PASS with notes
 
 * **Rerun.** `python3 docs/research/verify_506_x10_o5_res13.py` gives
-  `8523 checks, 0 failed, OK`, the delivered count, with a warm development
-  cache: `316 MB` peak resident (the note says `320 MB`; the `1.5 GB` limit is
-  respected) and `377 s` total on this loaded host, not the note's `68 s`.
-  The residue pass took `334 s` because one word's cached records were
-  discarded by the two-prime spot validation and recomputed; with a fully
-  valid cache the `68 s` figure is plausible. No decision differs.
+  `8523 checks, 0 failed, OK`, the delivered count: `316 MB` peak resident
+  (the note says `320 MB`; the `1.5 GB` limit is respected) and `41 s` on a
+  fully warm development cache, consistent with the note's `68 s`. (A first
+  warm attempt took `377 s` because one word's cached records were discarded
+  by the two-prime spot validation and recomputed - the documented cache
+  caveat; no decision differs.)
 * **Strength.** The checks test the stated claims at the stated strength:
   `Fraction`/integer arithmetic in every exact decision, rigorous
   atanh-series log brackets, a per-word `n p^2 < 2^53` bound before the
