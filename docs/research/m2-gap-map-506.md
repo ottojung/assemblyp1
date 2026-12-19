@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q35-review-506.md](lean-506-guard-q35-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R6 (R1-R4 are documentation, R5 is a verifier repair and R6 is new review evidence); all ten packet items pass after the repairs; the `(S)` branch is proved to store only to the scratch cells `1` and `5` (three static sites, `[1, 5, 5]`, both cells needed), so it preserves `SB + 16`, cell `0` and every cell `>= 6`; register `1` is the only register outside its destination set and the prepared predicates `CntMem`, `AccMem`, `GMem`, `ReadsFlat`, `GenomeFlat` transfer across it with exactly the address bounds the two-cell footprint needs; the largest constant address is `SB + 16 = 2 ^ 100 + 16 < 2 ^ 128 <= 2 ^ width n L`; the small-`L` branch is still not assembled into one `Runs` outputting `psiOK`, the inhabited guard layout and the derived tables are not done, so E43 stays OPEN.>>
-NOTE: [lean-506-guard-q35-506.md](lean-506-guard-q35-506.md) §7. E43
-STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sBranch_mem_frame: it stores only to the scratch cells 1 and 5, so SB+16, cell 0 and every cell >= 6 survive), its register footprint (Runs.get_frame, sBranch_get_one, sBranch_dests_zero) and the memory transfers CntMem/AccMem/GMem/ReadsFlat/GenomeFlat across it, but the small-L branch is not assembled into one Runs outputting psiOK, and the inhabited guard layout and the derived tables are not done, so this is not the E43 theorem.>>
+AUDIT: [lean-506-guard-q36-review-506.md](lean-506-guard-q36-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (both documentation); all nine packet items pass after the repairs; the restore loads registers `0`, `2`, `17` from the cells `0`, `1`, `SB + 0`, the `(S)` chain's final load is from cell `5`, and primitivity runs last, so its failure array disturbs nothing and needs only `6 <= gBase` (the `(S)` footprint `{1, 5}` must not touch the genome copy); the named costs sum to `200600 * (nL + 1)`, which is `O(nL)`, and every intermediate fits the word, the largest being `u + 34 < 2 ^ width n L`; `lake build --wfail` is clean for `RAM29` and for `AssemblyP1`, the ten endpoints report only subsets of `[propext, Classical.choice, Quot.sound]`, and the q36 verifier rejects 16 external mutations; the q36 note overstates that `GuardIn20` implies `SupIn` (it does not: the endpoints take `SupIn` separately), the full `GuardIn20` bundle is still uninhabited, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q36-506.md](lean-506-guard-q36-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet assembles the small-L branch of the guard into one Runs whose output bit is exactly psiOK (smallCode_runs, cost at most 200600 (nL + 1)) by composing the restore block, the (U')/(S)/primitivity tail, the (V) stage and the gate stage, but an inhabited GuardIn20 layout and the derived tables are still not done, so this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -3786,6 +3786,81 @@ environment. No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
 **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L9-1-R-O4L9-5 (applied on this audit branch); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-18, O4 law10 packet; unaudited).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) (verifier
+[verify_506_x10_o4_law10.py](verify_506_x10_o4_law10.py), `756` exact checks
+in the default run, `9` of `9` statement-level mutations caught) proves the
+diagonal bound `S_1(N) <= 1 + b_1^2/N` (`b_1 = 35`) for **every** `N >= 4001`
+and both bulk laws (Theorem 10.2), hence with the certified table for every
+`N >= 3`: the open range `N >= 57402` of the law9 note is closed for the
+diagonal. The route is a sharpened Riccati moment bound: the two-step lower
+bound `l(k-1)` for `rho` keeps the `p_2` denominator term to first order; a
+Bernstein-certified polynomial majorant `h_5 <= g` on `[0,1/8]`; the exact
+`1/(1-x)^2` truncation; the discrete correction `q = 1/2`; and a final
+polynomial certificate `(1 + 1224/N - F(N)) N^18 >= 0` for `N >= 4001`,
+checked coefficientwise on `G(4001+u)` in exact rational arithmetic. The
+majorant constant at the mean is `0.999999931426...` (below `1`) for `gA_4`,
+where the law9 truncation is `1.0003708...` (above `1`), and the tail
+`3 (p_1/p_2)^2 N^3 e^{-lam N}` with `lam > 1/40` is below `1/N`. Hence the
+`(1,1)` entry of (MI) holds for every `N >= 3`. The `j >= 2` diagonals are
+only certified on `[4001,10^7]` (finite Bernstein certificates), so the
+two-sided (MI) is **still not proved**; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN.**
+Computed certified interval: the ladder points `N = 10^4, 2*10^4, 5*10^4`
+are re-certified by the repaired final law9 verifier (`16.5 s`, `45.2 s`,
+`148.0 s`, both laws, all pairs), completing the ladder `5000..10^5` with the
+final revision (`10^6` by the law8 stream, `43 MB`); the sweep of
+`[41,4000]` costs `O(N)` per `N` (`75.9 s` for `[2042,2100]`), so the rest is
+left to the proof above.
+
+**Independent audit (2026-12-18, O4 law10 audit).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) is independently audited in
+[x10-o4-law10-506-review.md](x10-o4-law10-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law10_audit.py](verify_506_x10_o4_law10_audit.py),
+`3333` exact checks, 3.6 s default, no shared code): item 1 (Theorem 10.2)
+**FAIL**; item 2 (Lemma 10.1) **PASS**; item 3 (Lemma 10.4) **FAIL**; item 4
+(Lemma 10.5) **PASS**; item 5 (Lemmas 10.6/10.7) **FAIL** / **PASS**; item 6
+(the final certificate) **FAIL**; item 7 (Corollary 10.3) **FAIL**; item 8
+(scope) **PASS with repairs**; item 9 (the ladder) **PASS** (rerun: 17.0,
+47.6, 145.3 s; the law8 `10^6` run at 43 MB); item 10 (the verifier) **PASS
+with repairs**. The central defect: the displayed `g` of Lemma 10.4 is not
+the `g(k)` of the Riccati chain (the exact limit is
+`p_2p_0x(2-x)/(p_1^2(1-x)^2+p_2p_0x(2-x))`), so Lemma 10.6 fails (exact
+counterexample at `N = 4001`, `k = 500`); with the exact `g` the majorant
+constant at the mean is `1.000000000038...` (`gA_4`) and
+`1.000007979...` (`gT_4`), above 1, and the final certificate's leading
+coefficient is negative. What stands: Lemma 10.1, Lemma 10.5, Lemma 10.7,
+the tail, the exact `[3,40]` table, the exact `S_1(4001) =
+1.300119616...`, and the ladder re-certification. `(D1)` is proved or
+certified on `[3,57401]` and open for `N >= 57402`. No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **FAIL** for the Theorem 10.2 proof (R-O4L10-1-R-O4L10-7 applied on this audit branch); the note merges only as a narrowed partial note, and O4 stays **OPEN**.>>
+
+**Fix packet (2026-12-19, O4 law10 fix; unaudited).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) and its verifier
+[verify_506_x10_o4_law10.py](verify_506_x10_o4_law10.py) are repaired after
+the audit at `3d81c13b`, and the failed theorem is decided: **Theorem 10.2 is
+narrowed, not proved.** `S_1(N) <= 1 + 1225/N` is proved or certified exactly
+on `3 <= N <= 57401` (law9 Theorem 9.4 and its certified table) and **open for
+`N >= 57402`**; the note adds no `N` to that range. New mathematics: the
+Riccati chain is the exact continued fraction `G_k = w_k/(1+G_{k-1})` with
+alternating truncations, and every finite even truncation is a valid
+pointwise majorant whose mean constant is `1 + c_j > 1` exactly, with
+`c_j/c_{j-2} -> (W(mu)/(1+G(mu))^2)^2` (for `gA_4`: `c_2 =
+1.271956544...*10^{-11}`, then a factor `3.432...*10^{-8}` per two steps).
+Hence no finite-depth Riccati majorant yields a nonnegative polynomial
+certificate (Theorem 10.9), which rules out the Riccati-stability direction;
+the weighted second-order analysis is what is left. The verifier runs `6792`
+exact checks in 4.3 s (`--quick` without the text pins), catches `14` of `14`
+statement-level mutations including the five that survived the audit, and
+`--long` adds the exact `S_1(4001)` certified bracket (`14797` checks, 107 s,
+21 MB). `(D1)` on `[3,57401]`, `Var_1 <= b_1^2/N` only on `[3,4000]`; `(MI)`
+for `j >= 1` beyond the certified range remains **not proved**;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.** The repair is
+**unaudited**.
+
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L10F-1–R-O4L10F-8 (the note's repair is unaudited; this re-audit is independent); every packet item passes after the repairs, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -4466,7 +4541,7 @@ P > 1/3, 2 P_0 <= P + 1/10}` (up to the `2L Psi^2 <= ln 2` boundary) and a
 fortiori `P_0 <= 0.55`. The four witnesses are in `RED_pos \ RED` with
 `2 P_0 - P - 1/10 = +0.145793/+0.145643/+0.117662/+0.070119` exact. A new
 exact anchor `Y7095 = A^70 C G^95 T^234 in RES'' cap RED_pos`
-(`P = 0.343283019986378`, `P_0 = 0.251557332901542`, min margin
+(`P = 0.343283019986378`, `P_0 = 0.251557333301542`, min margin
 `+0.136998`) is computed by 105-prime CRT. No `RES'''` member exists on the
 scanned ranges (grid `A^a C G^g T^t`, the periodic-defect family and random
 run-structured words; float, evidence only): every `P > 1/3` word has margin
@@ -5725,6 +5800,29 @@ The Theorem P sentences of the paragraph above are corrected: the containment st
 **Audit repairs applied; Theorem P stays conditional and Theorem T is withdrawn (2026-12-18, `o7wfix` packet; unaudited).** [x10-o7-w-506.md](x10-o7-w-506.md) §0 and §8 (verifier [verify_506_x10_o7_w.py](verify_506_x10_o7_w.py), `OK (156869 exact checks)`, about 5 s, no shared code) applies R-O7W-1--R-O7W-7 against the audit at `bd287e17`. Repaired: the Lemma 2.2.1 endpoint certificate `760L^2+684400L > 0` (the earlier displayed estimate is false at `L = 73000`); the Section 2.3 evidence attribution (the five values are the `j = L` endpoint); the integer specialization of Lemma QC (`(E|Z-Z'|+1) sup_z`); the (JATOM) window scope (`d <= 3` profiles); and the Lemma 4.1 monotonicity, including the `K_L` sawtooth (`n_L T_L` is not monotone step by step; the exact two-scale bound gives `n_L T_L <= n_{73000}T_{73000} <= 1e-11`, with exact brackets `[1e-12,1e-11)` at `73000` and `[1e-24,1e-23)` at `100000`). Decided: Theorem P is kept only in its conditional form under `s_w >= b_w + t`; the missing quantile/anti-concentration input for `Z` is not proved, so `(6.1)` at the pair is **not** decided for `L >= 601`. Theorem T's Toeplitz/circulant claim is withdrawn; `M_g` is PSD, the `L = 4` instance has varying means and `Cov(F_{w_1},F_{w_0}) != Cov(F_{w_0},F_{w_19})`, and `(H-cov)` stays the separate open hypothesis. No leaf is upgraded: O7 remains **OPEN**; E27 keeps its label.
 
 **Independent re-audit (2026-12-18, `o7wfixaudit` packet).** [x10-o7-wfix-506-review.md](x10-o7-wfix-506-review.md) §0. Verdicts (verifier [verify_506_x10_o7_wfix_audit.py](verify_506_x10_o7_wfix_audit.py), 233604 exact checks, no shared code, about 40 s at 44 MB): AUDIT-STATUS: <<overall **PASS with repairs** (R-O7WF-1--R-O7WF-3; O7 remains OPEN, E27 keeps its label): item 1 **PASS with repairs** (the endpoint certificate `(L+721)(1121L+342)-(361L+721)(L+342) = 760L^2+684400L` is exact and the false estimate is gone; R-O7WF-2: the intermediate constant chain of the (2.1) derivation was arithmetically wrong and is corrected, (2.1) itself unchanged); item 2 **PASS with repairs** (R-O7WF-3: the five evidence values are the `j = L` endpoint rounded to three decimals, not exactly equal to it; the sparse review's `j` attribution is inconsistent, confirmed); item 3 **PASS** (the integer smoothing specialization `(E|Z-Z'|+1) sup_z` is derived correctly and is not applied to the lattice pair); item 4 **PASS** (`d <= 3` is the audited (JATOM) scope and covers every window of the pair's truths); item 5 **PASS with repairs** (R-O7WF-1: the exact `K_L` ratio is `nT(73000)/nT(72999) = 1.24965...`; the two-scale argument is complete, but the displayed block-start bound was not an upper bound - the exact ratio `0.9737245...` exceeds the displayed `0.9722920...` - and is replaced by the rigorous decreasing bound `U(q_0) = 0.9745584... < 1`; `n_L T_L <= 1e-11` and `(2L+12)^2 (105/100) nT_L <= 1/4` for every `L >= 73000` stand); item 6 **PASS** (Theorem P is conditional only, no negative decision for (6.1) is claimed, the added hypothesis is not assumed to hold at the pair, and the exact brackets `[1e-12,1e-11)` at `73000` and `[1e-24,1e-23)` at `100000` are verified); item 7 **PASS** (no symbol or zero-mode claim remains as a claim; `M_g` is PSD by a principal-submatrix argument; the `L = 4` covariance counterexample is reproduced exactly; `(H-cov)` stays the separate open hypothesis); item 8 **PASS** (scope); item 9 **PASS with caveats** (packet verifier reruns `OK (156869 exact checks)` at 15.5 MB; `L0 73000 -> 72999` is now killed and `721 -> 720` is killed at the certificate `[B2]`, but mutating only the loose `[B]` bound check still survives; 18 mutations in total, including statement-level ones, are all killed under `--mutate`; comparisons are exact, no substring matching, every check is fatal; `[E2]`'s block-start check does not compare its formula with the exact ratio, which is why it did not catch R-O7WF-1); item 10 **PASS** (the O7 pointer is accurate as of its packet, labelled unaudited, and upgrades no label; the earlier refuted Theorem P/Toeplitz sentences survive only as historical text corrected by the following paragraphs)>>
+
+**`(H-cov)` refuted for `L >= 20000`; the anti-concentration input isolated (2026-12-19, `o7quant` packet; unaudited).** [x10-o7-quant-506.md](x10-o7-quant-506.md) §0 (exact verifier [verify_506_x10_o7_quant.py](verify_506_x10_o7_quant.py), 67 exact checks, no shared code). For the two-run witness family, `(H-cov)` as used in Theorem M4 is **FALSE** for every `L >= 20000`: `lambda_min(M_g/eta_L^2) <= trace/K <= (103/100) T_L <= (103/100) exp(-L/1000) < 1/(24L)`, using the audited `(JATOM)` and Lemma 2.3; it remains verified at `L = 4..10` (imported audited; `L = 4` independently checked) and is undecided on `11..19999`. For `Z = sum_j (-1)^j 59^{-j} N_j`, `E|Z| <= A` implies `Psi_Z(4A) >= 1/2`, so no anti-concentration bound below `1/2` holds at that scale; and `E[Psi_Z(|Z-Z'|)] < 3/8` would refute `(6.1)` at the pair. Lemma QC gives `E|Z-Z'| <= 120 A/L` but does not bound this window expectation; the exact missing statement is the quantile separation `u_g(7/8) < v_S(1/8)`, for which `E[Psi_Z(|Z-Z'|)] < 3/8` is a sufficient analytic certificate. No decision for `(6.1)` beyond `[4,464] u [466,600]` and the failure at `465`; Theorem P stays conditional. O7 remains **OPEN**; E27 keeps its label.
+AUDIT-STATUS: <<Independent audit `o7quantaudit-20261218` (2026-12-19),
+[x10-o7-quant-506-review.md](x10-o7-quant-506-review.md) §Verdicts Verdicts
+(verifier [verify_506_x10_o7_quant_audit.py](verify_506_x10_o7_quant_audit.py),
+84 exact checks, no shared code): overall **PASS with repairs** (R-O7Q-1,
+R-O7Q-2, R-O7Q-6, R-O7Q-7; O7 remains OPEN, E27 keeps its label): item 1
+**PASS with repairs** (the `(103/100) T_L < 1/(24L)` inequality at `L >= 20000`
+recomputed exactly at L = 20000/50000/100000; `(JATOM)` scope narrowed from
+"every window" to "L >= 5000, d <= 3 profiles" per R-O7SP-3/R-O7W-7; the
+`d > 3` trace step is unproven by any audited import but empirically
+supported; Theorem HC's conclusion unaffected); item 2 **PASS** (L = 4 exact
+covariance check correct and correctly scoped; L = 4..10 verified finite;
+11..19999 undecided, not overclaimed); item 3 **PASS** (E|Z| <= A implies
+Psi_Z(4A) >= 1/2 derived exactly; missing statement (M0) and certificate
+(M1) correctly isolated as open); item 4 **PASS** ((6.1) OPEN for L >= 601;
+range [4,464] u [466,600] and failure at 465 untouched; no stronger claim);
+item 5 **PASS** (O7 OPEN, E27 label kept, no leaf upgraded, milestone 2 not
+complete, exactly epsilon = 1/20, no new axiom/sorry/admit); item 6 **PASS**
+(packet verifier OK (67 exact checks), checks test stated claims at stated
+strength, exact parsing not substring, mutation-tested); item 7 **PASS**
+(O7 entry text accurate, unaudited, upgrades no label; this AUDIT-STATUS
+added). Every packet item passes after the repairs.>>
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
