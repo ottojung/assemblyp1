@@ -506,6 +506,7 @@ def block_C(mut=None):
     tag = "deep" if DEEP else "default"
     per_q = {}
     deg2mins = []
+    first_deg2 = {}
     for q in range(2, qmax + 1):
         n = deg0 = deg1 = deg2 = 0
         for D0 in (1, 2):
@@ -525,6 +526,8 @@ def block_C(mut=None):
                     else:
                         deg2 += 1
                         deg2mins.append((q, min(k, G - k)))
+                        if q not in first_deg2:
+                            first_deg2[q] = (d, G, k)
         per_q[q] = (n, deg0, deg1, deg2)
     if mut is None:
         for q, row in per_q.items():
@@ -536,6 +539,21 @@ def block_C(mut=None):
         pin(("C", tag, "total"), sum(r[0] for r in per_q.values()))
         if tag == "default":
             pin(("C", "default", "deg2mins"), tuple(sorted(deg2mins)))
+        # constructive: extract the multipliers at the first degree-2 family
+        # instance of every q and re-evaluate the identity at every p
+        for q, (d, G, k) in sorted(first_deg2.items()):
+            g = g12_of(q, k, G)
+            target = tuple(cut_g(q, g, p) for p in range(1 << q))
+            deg, comb = search_expression(q, d, G, k, target, 2)
+            check(deg == 2, "C:deg2-constructive", (q, d, G, k))
+            for p in range(1 << q):
+                val = Fraction(0)
+                f = form_vec(q, d, G, k, p, max(c // (1 << q) + 1 for c in comb))
+                for col, co in comb.items():
+                    s, mask = col // (1 << q) + 1, col % (1 << q)
+                    if (p & mask) == mask:
+                        val += co * 2 * f[s]
+                check(val == cut_g(q, g, p), "C:deg2-constructive-id", (q, d, G, k, p))
         # pinned certificates: reproduced by this audit's elimination, exact at
         # every p, and every single-coefficient change is detected.
         for (q, d, G, k), cert in CERT_PINS.items():
