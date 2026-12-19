@@ -67,7 +67,7 @@ LATEST = {
     "O3": ["x10-o3-limitz-506.md", "x10-o3-revz-506.md", "x10-o3-s0-506.md"],
     "O4": ["x10-o4-law11-506.md", "x10-o4-law12-506.md", "x10-o4-law13-506.md"],
     "O5": ["x10-o5-res11-506.md", "x10-o5-res12-506.md", "x10-o5-res13-506.md"],
-    "O7": ["x10-o7-qpair-506.md", "x10-o7-be-506.md", "x10-o7-dense-506.md"],
+    "O7": ["x10-o7-mw-506.md", "x10-o7-be-506.md", "x10-o7-dense-506.md"],
 }
 for leaf, notes in LATEST.items():
     for note in notes:
@@ -113,6 +113,9 @@ s_hi = sqrt_bounds(ln2_hi / (2 * L))[1]
 count()
 if not (c + s_hi <= Fraction(588991910282, 10 ** 12)):
     fail("c + s <= 0.588991910282 not verified")
+# R-M2R-4: the review's quoted decimal must be the verified one.
+if "0.588991910282" not in text:
+    fail("the review does not quote c + s <= 0.588991910282")
 count()
 if not (c + s_lo >= Fraction(5889919102, 10 ** 10)):
     fail("c + s lower sanity bound failed")
@@ -123,6 +126,10 @@ if not (Fraction(294352505, 10 ** 10) <= s_lo and s_hi <= Fraction(294352506, 10
 count()
 
 # ---- 4. the (6.1)-positive range count -----------------------------------
+# R-M2R-4: parse the review's range instead of recomputing arithmetic alone.
+found = [(int(a), int(b)) for a, b in re.findall(r"\[(\d+),(\d+)\]", text)]
+if (4, 464) not in found or (466, 600) not in found:
+    fail("the review's (6.1)-positive range [4,464] u [466,600] is not quoted")
 if (464 - 4 + 1) + (600 - 466 + 1) != 596:
     fail("596 count")
 count()

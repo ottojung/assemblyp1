@@ -14,6 +14,11 @@ entry records two), in their repaired forms. It proves no estimator, no lower
 bound and no branch, and it changes no label: every leaf it discusses stays
 **OPEN** and milestone 2 is **not** claimed.
 
+AUDIT-STATUS (2026-12-19): independently audited in
+`docs/research/m2-route-review-506-audit.md` --
+**PASS with repairs** R-M2R-1-R-M2R-5; no label changed, every leaf stays
+**OPEN** and milestone 2 is not claimed.
+
 Controlling plan and scope lock:
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md) (issue
 #506, milestone 2: exactly `epsilon = 1/20` symmetric substitution;
@@ -89,7 +94,7 @@ reviews:
 | O3 | [x10-o3-limitz-506.md](x10-o3-limitz-506.md), [x10-o3-revz-506.md](x10-o3-revz-506.md), [x10-o3-s0-506.md](x10-o3-s0-506.md) | [x10-o3-limitz-506-review.md](x10-o3-limitz-506-review.md) (R-O3LZ-1-R-O3LZ-4), [x10-o3-revz-506-review.md](x10-o3-revz-506-review.md) (R-O3RZ-1-R-O3RZ-2), [x10-o3-s0-506-review.md](x10-o3-s0-506-review.md) (R-O3S0-1-R-O3S0-6) |
 | O4 | [x10-o4-law11-506.md](x10-o4-law11-506.md), [x10-o4-law12-506.md](x10-o4-law12-506.md), [x10-o4-law13-506.md](x10-o4-law13-506.md) | [x10-o4-law11-506-review.md](x10-o4-law11-506-review.md) (R-O4L11-1-R-O4L11-5), [x10-o4-law12-506-review.md](x10-o4-law12-506-review.md) (R-O4L12-1-R-O4L12-4), [x10-o4-law13-506-review.md](x10-o4-law13-506-review.md) (R-O4L13-1-R-O4L13-7) |
 | O5 | [x10-o5-res11-506.md](x10-o5-res11-506.md), [x10-o5-res12-506.md](x10-o5-res12-506.md), [x10-o5-res13-506.md](x10-o5-res13-506.md) | [x10-o5-res11-506-review.md](x10-o5-res11-506-review.md) (R-O5R11-1-R-O5R11-2), [x10-o5-res12-506-review.md](x10-o5-res12-506-review.md) (R-O5R12-1-R-O5R12-2), [x10-o5-res13-506-review.md](x10-o5-res13-506-review.md) (R-O5R13-1-R-O5R13-4) |
-| O7 | [x10-o7-qpair-506.md](x10-o7-qpair-506.md), [x10-o7-be-506.md](x10-o7-be-506.md), [x10-o7-dense-506.md](x10-o7-dense-506.md) | [x10-o7-qpair-506-review.md](x10-o7-qpair-506-review.md) (R-O7PQ-1-R-O7PQ-5), [x10-o7-be-506-review.md](x10-o7-be-506-review.md) (R-O7BE-1-R-O7BE-4), [x10-o7-dense-506-review.md](x10-o7-dense-506-review.md) (R-O7D-1-R-O7D-5) |
+| O7 | [x10-o7-mw-506.md](x10-o7-mw-506.md), [x10-o7-be-506.md](x10-o7-be-506.md), [x10-o7-dense-506.md](x10-o7-dense-506.md) | [x10-o7-mw-506-review.md](x10-o7-mw-506-review.md) (R-O7MW-1-R-O7MW-6), [x10-o7-be-506-review.md](x10-o7-be-506-review.md) (R-O7BE-1-R-O7BE-4), [x10-o7-dense-506-review.md](x10-o7-dense-506-review.md) (R-O7D-1-R-O7D-5) |
 
 Two notes are cited for O2 (its entry records two), both in their audited,
 repaired form (the `r2-full` frontier is `190/333/485` total reads, not the
@@ -190,7 +195,8 @@ is `R3 = {K <= h < K4}` for all `B >= h`; the source proofs are at `L >= 400`.
   one at a time.
 - Degree-4 marginals do not separate all words (COMPUTED); `r0 = 4` for every
   triple-balanced truth is a CONJECTURE (x7-o1-r0 Conjecture 5.1), and the
-  shared-one exclusion `L >= 5` is a CONJECTURE (x10-o1-fibre Conjecture 5.1).
+  shared-one exclusion `L >= 5` is a CONJECTURE (x10-o1-fibre Conjecture 3.1,
+  which is Conjecture 5.1 of x10-o1-share).
 - Part (iv) (`D > n/4`): direct per-candidate sparse inversion costs
   `>= (2L-1) n1 L` on the ring family (PROVED-AUDITED method obstruction);
   pruning to `O(1)` candidates before inversion is impossible inside the
@@ -256,8 +262,10 @@ shared-one/`r0` conjectures, and even then the part-(iv) stage is untouched.
 - The exact-window multiplicity kind (reads hashed once as full `L`-mers,
   compared with the candidate's window multiset) has per-read `KL` bracketed
   in `(7.30, 7.31) x 10^-12` at `L = 400`, so it needs at least `1.1 x 10^11`
-  reads where `880000` suffice for the optimal test: REFUTED as a competitive
-  kind at the pair (PROVED for the instance, r2-full Theorem 4.1). A second
+  reads where `880000` suffice for the optimal test: PROVED exponentially
+  suboptimal, hence not competitive, at the pair (PROVED for the instance,
+  r2-full Theorem 4.1; the note says the kind is not refuted at `L = 400`, its
+  constant ratio being of order `10^-5`). A second
   pair at `L = 1000` gives `max(c_q,C_0) >= 6.7 x 10^6` against `(Upoly)`.
 - Under Definition 3.1 the regime is REFUTED at `L >= 400` (composition3
   §6.1).
@@ -354,8 +362,9 @@ slice branch.
 - `H_R1` slice: (P-complete) at `c_R1 = 3 x 10^12` and slice (P-sound) at
   `C_0 = 3 x 10^12` (PROVED-AUDITED, E19/E29).
 - `E_15` Euler branch with `(H_conn)` (PROVED-AUDITED, E24/E25; O6 is closed).
-- `out_inv16` on the slice `{k* = 15}` (PROVED-AUDITED, E30, with the note
-  that the repaired note is not re-audited).
+- `out_inv16` on the slice `{k* = 15}` (PROVED-UNAUDITED, E30: the order-16
+  inversion `I16` is audited PASS, but the note was repaired afterwards and is
+  not re-audited).
 - `Psi_long` guard half for `|S| > L` (PROVED-AUDITED, E20; `h >= 2L` plus
   Theorem SG-2L for `L < |S| < 2L`).
 - `NP1-home \ VC`: (P-complete) by the audited folding amplification
