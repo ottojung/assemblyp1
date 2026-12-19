@@ -42,7 +42,7 @@ statement-level mutation suite).
 
 | Packet item | State in this note |
 |---|---|
-| (1) Re-parameterise `GuardIn20` to `SBw n L` and construct an inhabited state for every admissible `n, L` | **PARTIAL.** `Noisy5BLGuardRAM30` defines the width-dependent bundles `GuardInW` and `GuardIn20W` (all fields of `GuardIn`/`GuardIn20High` re-based at `SBw n L = Pw^2`), an explicit state `guardState` whose memory is a chain of regions, the 21 scratch-cell lemmas, the region lemmas at every data region, and `LayoutW` with the arithmetic bounds of the region layout.  The inhabited-bundle theorem `exists_guardIn20W` is **NOT DONE**: `LayoutW` is not yet proven, because the arithmetic with `SBw` in context is expensive to elaborate (Section 2). |
+| (1) Re-parameterise `GuardIn20` to `SBw n L` and construct an inhabited state for every admissible `n, L` | **PARTIAL.** `Noisy5BLGuardRAM30` defines the width-dependent bundles `GuardInW` and `GuardIn20W` (all fields of `GuardIn`/`GuardIn20High` re-based at `SBw n L = Pw^2`), an explicit state `guardState` whose memory is a chain of regions, the 21 scratch-cell lemmas, the region lemmas at every data region, and `LayoutW`; `layoutW_facts` proves `LayoutW n L u` for every admissible `n, L`.  The inhabited-bundle theorem `exists_guardIn20W` is **NOT DONE**: assembling the 44-field record at `guardState` exceeds the elaboration budget (Section 2). |
 | (2) Build the derived tables inside the guard in `O(nL)` | **NOT DONE.** They remain prepared inputs; Section 3 states exactly which. |
 | (3) The exact E43 theorem with an explicit `C` | **DONE for the `GuardIn20` bundle.** `Noisy5BLGuardRAM31.e43_runs`: `e43Code = testL17; if L < 18 then smallCode else bigCode` computes exactly `psiOK` in at most `800008 * (nL + 1)` steps. |
 
@@ -132,7 +132,11 @@ This packet adds `AssemblyP1/Noisy5BLGuardRAM30.lean`:
 * `LayoutW`: the numeric layout facts (37 fields), and the arithmetic
   bounds of the region layout (§3 of the module: `bndBaseW + 2 GB <= Pw^4`,
   `rbW + nL + L <= Pw^5`, `gbW + L <= Pw^5`, `qBaseW + 9 GQ <= Pw^2`,
-  `gBaseW + 2 L <= Pw^2`).
+  `gBaseW + 2 L <= Pw^2`).  `layoutW_facts` proves all 37 fields for every
+  `GateFacts n L u` and `2 <= L`, using standalone width lemmas
+  (`bndBaseW_lt_width`, `rbW_lt_width`, `gbW_lt_width`,
+  `qBaseW_lt_width`, `gBaseW_lt_width` and the corresponding strict
+  forms) that keep the `Pw`-unification in a small context.
 
 The explicit layout used is `cb = 17`, `qbase = n L + 16`,
 `gBase = n L + 16 + 9 GQ u` (the `(Q)` table and the genome copy above the
@@ -140,15 +144,15 @@ letter accumulators; the q27 layout put them below `SBw` but did not
 separate them from each other), `bndBase = SBw + 32 + (nL + 16) + (2L + 32) +
 (22 + 9 GQ u)`, `rb = bndBase + 2 GB L`, `gb = rb + n L`.
 
-**What is missing.**  `LayoutW n L u` is not yet proven.  Its fields are
-inequalities between the layout functions, and Lean's `omega` on goals
-containing `SBw n L` repeatedly exceeds its heartbeat budget while trying
-to unfold `SBw = Pw^2 = (2^W)^2`: a single `Nat.le_add_right _ _` after
-`simp only [rbW]` can time out.  The module's arithmetic section proves the
-hard bounds with explicit monotonicity chains; the remaining fields of
-`LayoutW` are the blocker of `exists_guardIn20W`.  The fixed-`SB`
-obstruction is resolved at the level of the design (`SBw_ne_acc`) and of the
-definitions, but not yet by a finished inhabitation proof.
+**What is missing.**  The inhabited-bundle theorem.  `LayoutW` is proven
+(`layoutW_facts`), but assembling the `GuardIn20W` record at `guardState`
+still exceeds the elaboration budget: Lean's `whnf`/`isDefEq` on the layout
+terms repeatedly unfolds `SBw = Pw^2 = (2^W)^2`, and a single unification of
+`A <= A + n L` with `A = bndBaseW n L u + 2 GB L` can time out.  The
+inhabitation attempt is kept out of the tree; the module contains the
+bundle, the memory and the layout.  The fixed-`SB` obstruction is resolved
+at the level of the design (`SBw_ne_acc`) and of the definitions, but not
+yet by a finished inhabitation proof.
 
 ## 3. The derived tables (packet item 2)
 
@@ -168,7 +172,7 @@ resolves the fixed-`SB` obstruction at the level of the bundle definitions
 (Section 2), but the inhabited bundle and the derived tables are not
 finished.  E43 stays OPEN as a milestone item.
 
-STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM31.e43_runs proves the exact runtime statement for the assembled guard, e43Code = testL17; branch smallCode bigCode, with an explicit C = 800008: from GuardIn20, GuardIn, SupIn and the strong gate at u, one run costs at most 800008 (nL + 1) steps and leaves exactly psiOK in outOK, combining smallCode_runs (200600 (nL + 1)) and bigCode_runs (800000 (nL + 1)) on the L <= 17 / 18 <= L split. It is not yet joined to an inhabited bundle: GuardInW/GuardIn20W at SBw n L = Pw^2 are defined in Noisy5BLGuardRAM30 with the region memory and its lemmas, but the inhabitation theorem is not finished, and the derived tables remain prepared inputs.>>
+STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM31.e43_runs proves the exact runtime statement for the assembled guard, e43Code = testL17; branch smallCode bigCode, with an explicit C = 800008: from GuardIn20, GuardIn, SupIn and the strong gate at u, one run costs at most 800008 (nL + 1) steps and leaves exactly psiOK in outOK, combining smallCode_runs (200600 (nL + 1)) and bigCode_runs (800000 (nL + 1)) on the L <= 17 / 18 <= L split. It is not yet joined to an inhabited bundle: GuardInW/GuardIn20W at SBw n L = Pw^2 are defined in Noisy5BLGuardRAM30 with the region memory, its lemmas and the proven LayoutW (layoutW_facts), but the inhabitation theorem is not finished, and the derived tables remain prepared inputs.>>
 
 ## 5. What the verifier checks
 
@@ -206,15 +210,16 @@ It checks no proof term; those are checked by `lake build --wfail`.
   every new endpoint reports only subsets of
   `[propext, Classical.choice, Quot.sound]`.
 - **Partial.** Packet item (1): the width-dependent bundles, the region
-  memory, the scratch cells, the region lemmas and the layout arithmetic
-  are in `Noisy5BLGuardRAM30`; the inhabited-bundle theorem is not done.
+  memory, the scratch cells, the region lemmas, `LayoutW` and its
+  inhabitation (`layoutW_facts`) are in `Noisy5BLGuardRAM30`; the
+  inhabited-bundle theorem is not done.
 - **Not done.** Packet item (2) (the derived tables remain prepared
   inputs).
-- **Exact next step.** Prove `LayoutW n L u` for every `GateFacts n L u`
-  (the remaining field arithmetic is recorded in `AssemblyP1/Noisy5BLGuardRAM30.lean`),
-  assemble `GuardIn20W` and `SupIn` at `guardState`, and port the
-  `(BND)`/`L`-conditional `Runs` chain from `SB` to `SBw` so that
-  `e43_runs` applies to the inhabited bundle.
+- **Exact next step.** Assemble `GuardIn20W` and `SupIn` at `guardState`
+  (the elaboration of the 44-field record is the blocker; all field
+  ingredients - the region lemmas, the scratch cells, the fits - are in
+  the module), and port the `(BND)`/`L`-conditional `Runs` chain from `SB`
+  to `SBw` so that `e43_runs` applies to the inhabited bundle.
 
 ## Ledger
 
