@@ -147,8 +147,13 @@ arithmetic:
 * the exact setup lists (`qSetupW`, `vumSetupW`, `primSetupW`, `bndLdW`,
   `guardLdW`, `uSetupW`, `bumpUW`) as address/value pairs, compared whole
   list, not by substring;
-* the exact declarations (binders and type) of the registered endpoints
-  listed in Section 0, compared whole-statement;
+* the exact whole-statement declarations (binders and type, so an added or
+  removed hypothesis is caught) of the four setup specs `qSetupW_spec`,
+  `vumSetupW_spec`, `primSetupW_spec`, `bumpUW_spec` and of the nine `Runs`
+  endpoints; the other registered declarations (`GuardInW.of_mem_eq`,
+  `GuardIn20W.of_mem_eq`, `GuardInW.of_frame`, `bndSetup20W_spec`,
+  `guardLdW_spec`, `uSetupW_spec`) are covered by the axiom registration and
+  the build, not by a whole-statement comparison;
 * the cost constants of the nine `Runs` endpoints in the table of
   Section 2 (each parsed from the statement, not matched as a substring);
 * that each `SBw` setup address lies in `SBw n L + {0..16}` and that no

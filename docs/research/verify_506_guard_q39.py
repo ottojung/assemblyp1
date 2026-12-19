@@ -11,9 +11,10 @@ The script does not restate the Lean declarations by substring search.  It
     ``primSetupW``, ``bndLdW``, ``guardLdW``, ``uSetupW`` and ``bumpUW``;
   * the exact bodies of the `SBw` code definitions (the `W` assembly must
     use the `W` setup blocks);
-  * for the nine `Runs` endpoints, the exact cost expression parsed out of
-    ``K <= <cost>`` and the exact output bit parsed out of
-    ``regVal t outOK = <bit>``, plus the input bundle (`GuardInW` or
+  * for the nine `Runs` endpoints, the exact whole declaration (binders and
+    type, so an added or removed hypothesis is caught), the exact cost
+    expression parsed out of ``K <= <cost>`` and the exact output bit parsed
+    out of ``regVal t outOK = <bit>``, plus the input bundle (`GuardInW` or
     `GuardIn20W`) each one consumes;
   * that every ported endpoint carries exactly one
     ``hLa : LayoutW n L u`` and that the module never mentions the fixed
@@ -255,6 +256,28 @@ SETUP_SPECS = {
         "memVal (execBlock (bumpUW n L) st) β = memVal st β)",
 }
 
+# the exact whole statements (binders and type) of the nine `Runs` endpoints
+RUNS_SPECS = {
+    "afterPrim_runsW":
+        '{L n u : ℕ} (hLa : LayoutW n L u) (hL : 2 ≤ L) (hn : 1 ≤ n) (st : State (width n L)) (g : DNARead L) (gBase : ℕ) (hLr : regVal st 1 = L) (hGBase : memVal st (SBw n L + 1) = gBase) (hGw : gBase + 2 * L < 2 ^ width n L) (hGmem : GMem st gBase g) : ∃ t K, Runs (afterPrimW n L) st t K ∧ K ≤ 64 * (n * L) + 200 ∧ regVal t outOK = (if primOK g then 1 else 0)',
+    "afterVum_runsW":
+        '{L n u : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu : 3 ≤ u) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (cb gBase : ℕ) (hgate : AssemblyP1.Noisy5BLGuardPsi.gate L u n = true) (hN : regVal st 0 = n) (hLr : regVal st 1 = L) (hU2 : memVal st (SBw n L + 5) = u + 2) (hOne : memVal st (SBw n L + 7) = 1) (hNL4 : memVal st (SBw n L + 3) = n * L + 4) (hNL8 : memVal st (SBw n L + 4) = n * L + 8) (hCb : memVal st (SBw n L + 0) = cb) (hcb4 : cb + 4 ≤ 2 ^ width n L) (hCnt : CntMem st cb (fun a => readCount g a)) (hAcc : AccMem st (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr)) (hGBase : memVal st (SBw n L + 1) = gBase) (hGw : gBase + 2 * L < 2 ^ width n L) (hGmem : GMem st gBase g) : ∃ t K, Runs (afterVumW n L) st t K ∧ K ≤ 64 * (n * L) + 800 ∧ regVal t outOK = (if (vConjOK hn (u + 2) g rr && umConjOK hn hL0 u g rr && primOK g) then 1 else 0)',
+    "afterQ_runsW":
+        '{L n u : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu : 6 ≤ u) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (cb gBase qbase : ℕ) (hgate : AssemblyP1.Noisy5BLGuardPsi.gate L u n = true) (hN : regVal st 0 = n) (hLr : regVal st 1 = L) (hU : regVal st 2 = u) (hQBase : memVal st (SBw n L + 2) = qbase) (hQw : qbase + 9 * AssemblyP1.Noisy5BLGuardPsi.GQ u < 2 ^ width n L) (hQTab : QTabMem st qbase n L u rr) (hU2 : memVal st (SBw n L + 5) = u + 2) (hOne : memVal st (SBw n L + 7) = 1) (hNL4 : memVal st (SBw n L + 3) = n * L + 4) (hNL8 : memVal st (SBw n L + 4) = n * L + 8) (hCb : memVal st (SBw n L + 0) = cb) (hcb4 : cb + 4 ≤ 2 ^ width n L) (hCnt : CntMem st cb (fun a => readCount g a)) (hAcc : AccMem st (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr)) (hGBase : memVal st (SBw n L + 1) = gBase) (hGw : gBase + 2 * L < 2 ^ width n L) (hGmem : GMem st gBase g) : ∃ t K, Runs (afterQW n L) st t K ∧ K ≤ 3400 * (n * L) + 4000 ∧ regVal t outOK = (if (qConjOK hn u rr && vConjOK hn (u + 2) g rr && umConjOK hn hL0 u g rr && primOK g) then 1 else 0)',
+    "guardMid_runsW":
+        '{L n u : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu : 6 ≤ u) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (B2 rb gb cb gBase qbase : ℕ) (hin : GuardInW st L n u B2 rb gb cb gBase qbase g rr) : ∃ t K, Runs (guardMidCodeW n L) st t K ∧ K ≤ 4000 * (n * L + 1) ∧ regVal t outOK = (if (AssemblyP1.Noisy5BLGuardPsi.gate L u n && qConjOK hn u rr && vConjOK hn (u + 2) g rr && umConjOK hn hL0 u g rr && primOK g) then 1 else 0)',
+    "tail_runsW":
+        '{L n u B2 rb gb cb gBase qbase : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu : 6 ≤ u) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (hin : GuardInW st L n u B2 rb gb cb gBase qbase g rr) (hbnd : Bool) (_hbndOK : bndConjOK hn hL0 u g rr = hbnd) (hiff : regVal st wOK = 1 ↔ hbnd = true) : ∃ t K, Runs (tailCodeW n L) st t K ∧ K ≤ 4006 * (n * L + 1) ∧ regVal t outOK = (if midOK L n u hn hL0 g rr && hbnd then 1 else 0)',
+    "bndGuard_runsW":
+        '{L n u B2 rb gb cb gBase qbase bndBase : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu : 6 ≤ u) (hgate : AssemblyP1.Noisy5BLGuardPsi.gate L u n = true) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (hbin : GuardIn20W st L n u B2 rb gb cb gBase qbase bndBase g rr) : ∃ t K, Runs (bndGuardCodeW n L) st t K ∧ K ≤ 7000 * (n * L + 1) ∧ regVal t outOK = (if allOK L n u hn hL0 g rr then 1 else 0)',
+    "sBranch_runsW":
+        '{L n u B2 rb gb cb : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu6 : 6 ≤ u) (h17 : L ≤ 17) (hgateS : gateSmall L (u + 34) n = true) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (hB2def : B2 = 2 * 56 ^ (L - 1)) (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L) (hin : AssemblyP1.Noisy5BLGuardRAM15.SupIn st L n u B2 rb gb g rr) (hNr : regVal st 0 = n) (hCb : memVal st (SBw n L + 0) = cb) (hCb4 : cb + 4 ≤ 2 ^ width n L) (hCb1 : 1 < cb) (hCnt : CntMem st cb (fun a => readCount g a)) (hAcc : AccMem st (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr)) (hAccW : n * L + 12 < 2 ^ width n L) (hUw : u + 34 < 2 ^ width n L) : ∃ t K, Runs (sBranchCodeW n L) st t K ∧ K ≤ 200000 * (n * L + 1) ∧ regVal t outOK = (if SconjSmall hL0 hL2 (u + 34) n g rr then 1 else 0)',
+    "lGuard_runsW":
+        '{L n u B2 rb gb cb gBase qbase bndBase : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu6 : 6 ≤ u) (hgate : gate L u n = true) (hgateS : gateSmall L (u + 34) n = true) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (hB2def : B2 = 2 * 56 ^ (L - 1)) (hbin : GuardIn20W st L n u B2 rb gb cb gBase qbase bndBase g rr) (hsup : AssemblyP1.Noisy5BLGuardRAM15.SupIn st L n u B2 rb gb g rr) (hCb1 : 1 < cb) (hUw : u + 34 < 2 ^ width n L) : ∃ t K, Runs (lGuardCodeW n L) st t K ∧ K ≤ 400000 * (n * L + 1) ∧ regVal t outOK = (if L ≤ 17 then (if SconjSmall hL0 hL2 (u + 34) n g rr then 1 else 0) else (if allOK L n u hn hL0 g rr then 1 else 0))',
+    "bigCode_runsW":
+        '{L n u B2 rb gb cb gBase qbase bndBase : ℕ} (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu3 : 3 ≤ u) (hu6 : 6 ≤ u) (hgate : gate L u n = true) (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L) (hB2def : B2 = 2 * 56 ^ (L - 1)) (hbin : GuardIn20W st L n u B2 rb gb cb gBase qbase bndBase g rr) (hsup : AssemblyP1.Noisy5BLGuardRAM15.SupIn st L n u B2 rb gb g rr) (hCb1 : 1 < cb) (hUw : u + 34 < 2 ^ width n L) (h18 : 18 ≤ L) : ∃ t K, Runs (bigCodeW n L) st t K ∧ K ≤ 800000 * (n * L + 1) ∧ regVal t outOK = (if AssemblyP1.Noisy5BLGuardExact.psiOK hn hL0 hL2 u g rr then 1 else 0)',
+}
+
 REG_BLOCK = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM33.GuardInW.of_mem_eq",
     "#print axioms AssemblyP1.Noisy5BLGuardRAM33.GuardIn20W.of_mem_eq",
@@ -373,6 +396,10 @@ def verify(ram33: str, main: str, gap: str, note: str) -> None:
     # -- exact whole-statement setup specs --
     for name, sig in SETUP_SPECS.items():
         check(signature(r33, name) == sig, f"setup spec {name} changed")
+
+    # -- exact whole-statement Runs endpoints --
+    for name, sig in RUNS_SPECS.items():
+        check(signature(r33, name) == sig, f"Runs endpoint {name} changed")
 
     # -- the module never mentions the fixed SB --
     check(not FIXED_SB.search(r33), "the module mentions the fixed SB")
