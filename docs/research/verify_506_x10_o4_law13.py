@@ -601,13 +601,13 @@ def block_E():
                 ok = False
                 break
         check('E: %s Q2 >= F_2 on [1/N0, c]' % name, ok)
-        # Poly >= 0 on [c, 2+1/N0] at N = N0 (the smallest N)
+        # Poly >= 0 on [c, 2+9/N0] at N = N0 (the factors reach (2N+j)/N)
         PolyN = poly_add(poly_add(Q0, poly_scale(Q1, F(1, N0))),
                          poly_scale(Q2, F(1, N0)**2))
-        check('E: %s Q0 >= 0 on [c, 2+1/N0]' % name,
-              bernstein_sub(Q0, C, 2+F(1, N0), SUB=32))
-        check('E: %s Poly(N0) >= 0 on [c, 2+1/N0]' % name,
-              bernstein_sub(PolyN, C, 2+F(1, N0), SUB=32))
+        check('E: %s Q0 >= 0 on [c, 2+9/N0]' % name,
+              bernstein_sub(Q0, C, 2+F(9, N0), SUB=32))
+        check('E: %s Poly(N0) >= 0 on [c, 2+9/N0]' % name,
+              bernstein_sub(PolyN, C, 2+F(9, N0), SUB=32))
 
 
 def bivar_product(PolyQs, j):
