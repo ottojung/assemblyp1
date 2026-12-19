@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q38-review-506.md](lean-506-guard-q38-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R6 (all documentation: the scratch-cell and SupIn field counts, goal (4) relabelled NOT DONE, the port inventory completed with the other SB-dependent declarations, the inline-field wording, and the heartbeat attribution).>>
+AUDIT: [lean-506-guard-q39-review-506.md](lean-506-guard-q39-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q39 verifier now pins the nine Runs endpoints whole-statement; R2 the note's verifier-coverage sentence narrowed).>>
 NOTE: [lean-506-guard-q39-506.md](lean-506-guard-q39-506.md) §4. E43
 STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM33 ports the SB-dependent Runs chain from SB = 2^100 to SBw n L for the mid assembly (guardMid_runsW, at most 4000 (nL + 1) steps), the (BND) assembly (bndGuard_runsW, at most 7000 (nL + 1)), the (S) branch (sBranch_runsW, at most 200000 (nL + 1)), the L-conditional guard (lGuard_runsW, at most 400000 (nL + 1)) and the large-L branch (bigCode_runsW, at most 800000 (nL + 1)), all over GuardInW/GuardIn20W plus SupIn, with the setup blocks redefined at SBw n L and the old fixed-SB statements kept unchanged. The Noisy5BLGuardRAM29 small-L stages (restore, primTail, uThenS, uSPrim, vThen, gThen, smallCode) are not yet ported, so e43_runs (C = 800008) is still stated only over the fixed-SB bundle, and the derived tables remain prepared inputs.>>
 ENTRY E13
