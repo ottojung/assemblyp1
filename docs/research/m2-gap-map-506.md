@@ -4051,6 +4051,48 @@ survive); item 7 (this entry) **PASS**. No leaf is upgraded;
 `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L13-1-R-O4L13-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O4 decoder-remainder packet;
+unaudited).** The note [x10-o4-dec-506.md](x10-o4-dec-506.md) (exact
+verifier [verify_506_x10_o4_dec.py](verify_506_x10_o4_dec.py), `66778`
+exact checks in the default run, `11` of `11` statement-level mutations
+caught) restates E22 exactly from the merged record and adds: Lemma 3.2,
+the exact-count strengthening (on the good event the bounded-lag pair
+statistics determine the exact cyclic pair counts, because the tolerance
+is exactly half the mean spacing `beta^2/L`; every present-set test is a
+test of exact counts); a new decoder `ADM` on the home class `H_adm(D)` (a
+letter `x` of multiplicity `1` and every non-background position within
+cyclic distance `D(L)` of it, `D(L) = 1000` at `2000 <= L < 4000` and
+`2000` at `L >= 4000`), with `(P-complete)` at `10^13 N*` (Theorem 5.1),
+slice `(P-sound)` for every length-`L` truth (Theorem 6.1), full
+`(P-sound)` through the audited `Psi_long` guard at `2^205`/`2^210`
+(Theorem 7.2), and registration at the free tag `21` keeping `C = 2^4149`,
+`s = 4`, `k = 7` at `L >= 2000` (Theorem 8.1); `WIDE2 subset H_adm(D(L))`
+for every `L >= 2000` (Proposition 9.1), strictly (Proposition 9.2); the
+class is limited by far markers (Proposition 9.3) and a repeated anchor of
+multiplicity `>= 3` is ambiguous with an exact pair of distinct classes
+sharing the full pair pattern (Proposition 9.4). E22 stays **OPEN** (the
+pieces outside `H_adm(D)`, the non-`SING` parts, `L < 2000` and the full
+`(P-sound)` bookkeeping), and `O4` stays **OPEN**.
+
+**Independent audit (2026-12-19, O4 decoder-remainder audit).** The note
+[x10-o4-dec-506.md](x10-o4-dec-506.md) is independently audited in
+[x10-o4-dec-506-review.md](x10-o4-dec-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_dec_audit.py](verify_506_x10_o4_dec_audit.py),
+`67389` exact checks in about `2.5` s, about `19` MB, no shared code; `8` of
+`8` own mutations caught): item 1 (the E22 statement) **PASS**; item 2
+(Lemma 3.2) **PASS**; item 3 (the class, `ADM`, Theorems 5.1/6.1/7.1/7.2/8.1,
+constants, tag, cost, composition) **PASS with repairs R-O4D-1-R-O4D-4**
+(the merged `D(L)` convention; the `D = L/2` antipodal case at `L = 2000,
+4000`; the Lemma 7.1 ratio; the Theorem 8.1 gate); item 4
+(Propositions 9.1-9.2) **PASS with repair R-O4D-1**; item 5
+(Propositions 9.3-9.4) **PASS with repairs R-O4D-5, R-O4D-7**; item 6
+(scope) **PASS**; item 7 (the verifier) **PASS with repair R-O4D-6** (the
+author verifier's text pins are substring tests and 11 of 20 statement
+mutations still survive them after the added parser); item 8 (this entry)
+**PASS with repair R-O4D-1**. No leaf is
+upgraded; `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4D-1-R-O4D-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
