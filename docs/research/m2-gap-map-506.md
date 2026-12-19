@@ -6148,6 +6148,7 @@ class, with the certificate interface), or if O7 supplies the `(P-sound)`
 halves while O1-O4 supply `(P-complete)`. O6 is closed and only helps
 O4's `E_15` piece.
 O8 is not on the critical path. No single leaf closes M2.
+NOTE (2026-12-19): the route review [m2-route-review-506.md](m2-route-review-506.md) reassesses both combinations and every open leaf; it changes no label.
 
 ## 4. Inconsistencies found (proposed corrections only; no note edited)
 
