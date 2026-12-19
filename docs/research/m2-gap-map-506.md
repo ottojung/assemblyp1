@@ -349,6 +349,8 @@ NODE: X8' middle-band branch R2
 LABEL: OPEN
 NOTE: [composition3-promise-506.md](composition3-promise-506.md) §6.4 Per-obligation status
 STATUS: <<The verified form is **OPEN**; the residual `R = {not WinSep, not (C), not (A)}` is **OPEN**; (P-sound) is **OPEN**>>
+AUDIT: [r2-pos-506-review.md](r2-pos-506-review.md) §0. Verdicts
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2P-1..9 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.>>
 
 ENTRY E14
 NODE: X8' on W_band
@@ -1082,12 +1084,16 @@ conjunction. It tests the explicit pair: the two-point test needs at most
 the audited `190/333/485` frontier is necessary, not tight (Theorem 3.1).
 It settles the Eulerian constraint at the pair exactly: the exact
 `(L-1)`-profile has `6 = 3!` unit circulations, of which exactly two are
-single-cycle words, `S` and `T` (Theorem 4.1); hence marginal-Eulerian
-interfaces cannot be promise-certified at the pair (Corollaries 4.3-4.4).
-It records that `O7`'s audited `Psi^sharp_u` cannot supply the `(P-sound)`
-half for `R2` -- its `|g| = L` gate rejects every `R2` rotation, since
-`h >= 6L/5 > L` (Theorem 5.1) -- and states exactly what `O7` must supply
-(§5.2). No lower bound for general `O(nL)` algorithms is claimed.
+single-cycle words, `S` and `T` (Theorem 4.1); hence the exact-oracle
+marginal-Eulerian interface cannot be correct on both truths, and the
+sub-read form cannot be promise-certified (Corollaries 4.3-4.4).
+It records that `O7`'s audited `Psi^sharp_u` cannot supply the
+`(P-complete)` half for `R2` -- its `|g| = L` gate rejects every `R2`
+rotation, since `h >= 6L/5 > L` (Theorem 5.1) -- while it does supply
+`(P-sound)` at `2^203`; and states exactly what `O7` must supply (§5.2).
+This is a progress summary, not an audit, and it upgrades no label:
+`O2` stays **OPEN** (its audit status is the `AUDIT-STATUS` of `E13`).
+No lower bound for general `O(nL)` algorithms is claimed.
 
 **Closes M2 if proved?** One of the four; see O1.
 
