@@ -1,8 +1,9 @@
 # X10 O7 dense: a memory-efficient exact moment computation, and the Berry-Esseen/Chernoff certificate in the dense regime at the two-run pair
 
-Status: **research note; unaudited.** Session 50, 2026-12-19, branch
-`research/506-s50-o7dense-20261219`, based on `origin/optimal-noisy`
-(`b18b952c`). Exactly `epsilon = 1/20`; no Lean. It attacks the two-run
+Status: **research note; independently audited with repairs R-O7D-1--R-O7D-5
+(2026-12-19), see [x10-o7-dense-506-review.md](x10-o7-dense-506-review.md).**
+Session 50, 2026-12-19, branch `research/506-s50-o7dense-20261219`, based on
+`origin/optimal-noisy` (`b18b952c`). Exactly `epsilon = 1/20`; no Lean. It attacks the two-run
 pair in the **dense regime** left unreached by
 [x10-o7-be-506.md](x10-o7-be-506.md) §6: the exact moment computation that
 the certificate needs was killed by memory pressure there (be §6 and its
@@ -123,12 +124,13 @@ closed forms are checked exactly: `3307/3481 = 19/20 + 1/(20·59^2)` and
 the certificate of Theorem D-CERT decides, and the two displayed pins of
 §3, are exact comparisons of integers: with the unreduced forms
 `var_g = vgn/vgd`, `var_S = vsn/vsd`, `mu_g - mu_S = X/(m h Q)`,
-`f = eta_L = fn/fd` (`fn = 59^{L-K-1}`, `fd = 56^L`),*
+`f = eta_L = fn/fd` (`fn = 59^{L-K-1}`, `fd = 56^L`) and
+`sqn = isqrt(n) <= sqrt(n)`,*
 
 ```
-d > 0 (bracket)  <=>  X > 0 and X sqn gu_d z_den > z_num gu_n m h Q,
-d > 0 (exact)    <=>  X > 0 and X^2 sqn^2 z_den^2 vgd > z_num^2 vgn (m h Q)^2,
-eps > margin     <=>  eps_n margin_den > margin_num eps_d,
+d > 0 (bracket)  <=  X > 0 and X sqn gu_d z_den > z_num gu_n m h Q,
+d > 0 (exact)    <=  X > 0 and X^2 sqn^2 z_den^2 vgd > z_num^2 vgn (m h Q)^2,
+eps > margin     =>  eps_n margin_den > margin_num eps_d,
 eps' > margin    <=>  4 fn^2 margin_den^2 vgd > margin_num^2 vgn sqn^2 fd^2,
 floor(10^6 shift) = (sqn X su_d 10^6) // (m h Q su_n),
 floor(10^6 eps)   = (eps_n 10^6) // eps_d,   eps_n = 2 fn gl_d,  eps_d = fd gl_n sqn,
@@ -137,12 +139,14 @@ floor(10^6 eps)   = (eps_n 10^6) // eps_d,   eps_n = 2 fn gl_d,  eps_d = fd gl_n
 *where `gl_n/gl_d` and `gu_n/gu_d` are the `isqrt` lower and upper brackets
 of `sqrt(var_g)`, `su_n/su_d` of `sqrt(var_S)`, `margin = Phi_lower(6/5) - 7/8`,
 `eps` is the certificate's error term `2 f/(sqrt_lower(var_g) sqn)` and
-`eps'` the same with the exact `sqrt(var_g)`. The two `d` forms and the two
-`eps` forms are each decided independently; at the seven dense `L` below
-they agree at every window (verifier [E]), the brackets being decisive
-there.* Verified finite: the integer route equals the `Fraction`
-certificate (floors and decisions) at `L = 600, 1000`, every window
-(verifier [H]).
+`eps'` the same with the exact `sqrt(var_g)` (both use `sqn`). The first two forms are
+sufficient for `d > 0` (the exact one is exact in `Var_g` only: it still
+uses `sqn`); the `eps` forms compare an upper bound of `eps` with `margin`,
+so `eps > margin` implies them, not conversely (R-O7D-1). The two `d`
+forms and the two `eps` forms are each decided independently; at the seven
+dense `L` below they agree at every window (verifier [E]).* Verified
+finite: the integer route equals the `Fraction` certificate (floors and
+decisions) at `L = 600, 1000`, every window (verifier [H]).
 
 **The dense run (computed exact; verified finite).** At
 `n = n_L`, `z = 6/5`, for each of the seven `L` below, **every** window
@@ -150,10 +154,16 @@ type `w1, B, w0, A^L` has `d <= 0` (in both the bracket and the exact-sqrt
 form) and `eps = 2 eta_L/(sqrt_lower(Var_g) isqrt(n_L)) >
 margin = Phi_lower(6/5) - 7/8 = 390141/43925000 = 0.008882...` (also with
 the exact `sqrt(Var_g)`); hence the certificate of Theorem D-CERT fails at
-every window type at these `L`.
-Table 1 gives the exact floors `floor(10^6 shift)` and `floor(10^6 eps)`
+every window type at these `L`. The displayed verifier forms are
+one-sided (R-O7D-1); the failure itself is checked in both directions, with
+`isqrt(n_L)+1` for `sqrt(n_L)` and `sqrt_upper(Var_g)` for `eps`, in the
+audit verifier [verify_506_x10_o7_dense_audit.py](verify_506_x10_o7_dense_audit.py),
+which also checks the exact `n`-based comparisons.
+Table 1 gives the floors `floor(10^6 shift)` and `floor(10^6 eps)`
 (`shift = sqrt(n)(mu_g-mu_S)/sqrt(Var_S)`, brackets at 64 decimal digits;
-the full exact rationals are recomputed and compared in the verifier):
+the full exact rationals are recomputed and compared in the verifier, and
+the audit verifier checks that the lower and upper brackets give the same
+floor, so the pins are the exact floors, R-O7D-2):
 
 ```
 TABLE-BEGIN
@@ -308,7 +318,8 @@ show up in Table 1. (i) The mean gap is tiny: `|shift| <= 44/10^6` at
 `S` standard deviations; `w_0` has a positive shift at all seven `L`,
 `B` a negative one), so `d <= 0` because `z sigma_g/sqrt(n_L)` exceeds the
 gap. (ii) The Berry-Esseen error is large: `eps >= 0.0332` at `L = 40000`
-and `>= 0.7126` at `L = 46000`, while `margin = 0.008882...`; `eps`
+and `>= 0.7125` at `L = 46000` (R-O7D-5: the smallest floor is `712541`,
+so `0.7126` was too high), while `margin = 0.008882...`; `eps`
 increases along the checked values (37058 -> 794887 in the `10^6`-floor
 units at `w_0`). This is consistent with the non-uniformity of
 [x10-o7-anti7-506.md](x10-o7-anti7-506.md) Theorem 2 (imported audited, and
@@ -374,20 +385,53 @@ certificate succeeds), and over `[4,600]` exactly `L = 465` fails.
   `k = K+1`;
 - [G] real mutations, each killed by a named check: the recurrence
   coefficient `1121 -> 1120`; the truncation `K -> K-1` (changes `G2_1` at
-  `L = 40`); `z = 1` instead of `6/5` (changes an exact `d` decision at
-  `L = 465`); a margin of `1/10` instead of `Phi_lower(6/5)-7/8` (flips the
+  `L = 40`); `z = 3/2` instead of `6/5` (changes an exact `d` decision at
+  `L = 465`; R-O7D-4: the text said `z = 1`, which was the earlier code);
+  a margin of `1/10` instead of `Phi_lower(6/5)-7/8` (flips the
   `eps` decision at `L = 40000`, `A^L`); the atom-ratio denominator
   `60 -> 20`; `Q2` scaled by `59`;
 - [H] the integer route equals the `Fraction` certificate (floors and
   decisions) at `L = 600, 1000`, every window;
-- [C-long] (`--long` only) the sweep again by a second route.
+- [C-long] (`--long` only) the sweep again, enumerating every certified
+  window at every `L` (the same `Fraction` route; R-O7D-3: it is not an
+  independent second route).
 
 The all-`L` statements are Theorems D1--D3 and the imported Theorem
 D-CERT; the dense run is a finite computation at the listed `L`.
 
-## 7. Audit repairs
+## 7. Audit repairs (R-O7D-1--R-O7D-5, 2026-12-19)
 
-None yet: this note is unaudited.
+Applied by the independent audit
+[x10-o7-dense-506-review.md](x10-o7-dense-506-review.md) (audit verifier
+[verify_506_x10_o7_dense_audit.py](verify_506_x10_o7_dense_audit.py), no
+shared code). The recurrence, the no-truncation identity, the dense pins and
+the sweep were independently reproduced.
+
+- **R-O7D-1 (2026-12-19).** The integer forms of Theorem D3 and the dense
+  run are one-sided: both `d` forms and both `eps` forms use
+  `sqn = isqrt(n) <= sqrt(n)`, and the `eps` forms use `sqrt_lower(Var_g)`.
+  Hence the displayed `d` forms are sufficient for `d > 0` (the "exact" one
+  is exact in `Var_g` only), and the displayed `eps` forms bound `eps` from
+  above, so `eps > margin` implies them, not conversely; the "`<=>`" and
+  the claim that `d <= 0` / `eps > margin` follow as displayed were too
+  strong. The assertions themselves are true: the audit verifier checks
+  `isqrt(n)+1` for `sqrt(n)`, `sqrt_lower(Var_g)` for the `d` upper bound
+  and `sqrt_upper(Var_g)` for the `eps` lower bound (and the exact
+  `n`-based comparisons), and all seven dense `L` have `d <= 0` and
+  `eps > margin` at every window type.
+- **R-O7D-2 (2026-12-19).** Table 1's floors are floors of the 64-digit
+  brackets, not a priori of the true `shift`/`eps`; the audit verifier
+  checks that the lower and upper brackets give the same floor at every
+  pinned window, so they are the exact floors. The verifier's `DENSE` pins
+  are generated by its own `--emit-dense`, not parsed from this note; the
+  audit verifier parses this note's table.
+- **R-O7D-3 (2026-12-19).** §6 [C-long] is the same `Fraction` route with
+  every certified window enumerated, not "a second route".
+- **R-O7D-4 (2026-12-19).** §6 [G]'s `z = 1` mutation is `z = 3/2` in the
+  final verifier.
+- **R-O7D-5 (2026-12-19).** Remark 3.1's `eps >= 0.7126` at `L = 46000` is
+  corrected to `>= 0.7125`: the smallest floor at `46000` is `712541`
+  (`A^L`).
 
 ## Ledger
 
