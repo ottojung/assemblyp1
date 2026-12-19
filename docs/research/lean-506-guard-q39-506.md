@@ -232,5 +232,5 @@ based and do not mention `SB`; they were reused unchanged.
   over the inhabited bundle; then build the derived tables in-program.
 - **Branch and commit.** `research/506-s50-leanq39-20261219`, based on
   `origin/optimal-noisy` (`e490135d`).  Lean commits: `c837f273`,
-  `a9c47ebf`, `7da67286`, `a17e791c`, `9f528249`; the documentation commit
-  is the tip of the branch.
+  `a9c47ebf`, `7da67286`, `a17e791c`, `9f528249`; documentation commit
+  `b65224d2`; merge of `origin/optimal-noisy` (`243611a0`) at `a7df0bd1`.
