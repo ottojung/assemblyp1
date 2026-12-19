@@ -1,12 +1,44 @@
 # O3 `c = 2`, `q ∤ m`: `d`-independence of the limit forms is PROVED (Theorem FULL `d-IND`), with a self-contained partial theorem for `k >= q`; `LIMIT-Z` remains a conjecture (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; NOT independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
+Status: **analytical note with exact finite checks; independently audited
+2026-12-19** ([x10-o3-limit-506-review.md](x10-o3-limit-506-review.md), PASS
+with repairs R-O3L-1 to R-O3L-6 below). No Lean formalization, no milestone
+completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3limit-20261219`, based on `origin/optimal-noisy`
 (`ca2daa78`). The exact verifier is
 [verify_506_x10_o3_limit.py](verify_506_x10_o3_limit.py).
+
+**Audit repair note (2026-12-19, R-O3L-1 to R-O3L-6).** Independently
+audited in [x10-o3-limit-506-review.md](x10-o3-limit-506-review.md) with
+[verify_506_x10_o3_limit_audit.py](verify_506_x10_o3_limit_audit.py)
+(written from scratch, no code shared with the packet verifier; default
+`OK` (`32937` checks) in about `90` s, `--deep` `OK` (`33747` checks),
+`--mutate` `5/5` caught, about `15` MB peak). Theorem FULL `d-IND` is
+confirmed: the decomposition is exact, the piece changes are the stated
+window sums, and the total is the reindexing identity, which vanishes.
+R-O3L-1: the per-piece window description of Sec. 2.2 is narrowed to the
+exact windows (for `R_t1`, `[d, min(d+q,s))`; for `R_b0c` and `R_cc`,
+`[0,q)` when `d >= s`, `[0,d+q-s)` when `d < s < d+q`, empty when
+`d+q <= s`; the verifier range is `d in {q,2q,3q}`, not `{q,2q}`).
+R-O3L-2: the vanishing display reads `S(s+k-rho)`, not `S(s+rho-k)` (the
+conclusion is unchanged). R-O3L-3: the parenthetical that for `d >= s` the
+middle terms are `F(c-s)+A(c+s)` is removed; it is not an identity in
+general, and the total identity is checked directly in every case class.
+R-O3L-4: the per-piece proof of Theorem PARTIAL `d-IND` (Sec. 2.3) is
+**not valid as written** -- step 2's `S_{j-s} = pb(j-s)` fails for `j < s`,
+step 3's `b(j+q) = b(j)` needs `k = rho (mod q)`, and step 4's
+`pb(j+s) = pb(j-s+k)` needs `2s = k (mod q)` (the audit verifier counts
+`604` failures of `S'_{j+s} = S_{j-s}` among `992` comparisons) -- so the
+theorem is kept only as the special case of Theorem FULL `d-IND` (and the
+exact scan), not as a self-contained proof. R-O3L-5: the "in particular
+`E_s(m+q) = E_s(m)`" sentence of Sec. 2.1 is qualified by `s+q <= G-k`.
+R-O3L-6: the translation-invariance counterexample of Sec. 4 is replaced
+(at `q = 4`, `rho = 1`, `k = 1`, `L_2` has coefficient `-2` on both
+`p_0 p_1` and `p_2 p_3`; at `q = 4`, `rho = 1`, `k = 2`, `L_1` has `4` on
+`p_0 p_2` and `3` on `p_1 p_3`). None of the repairs weakens a theorem,
+a finite count or an earlier repair.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-force-506.md](x10-o3-force-506.md)
@@ -51,13 +83,13 @@ What is obtained:
   (Corollary `L-IND`, Sec. 3). This closes the step recorded as COMPUTED
   (R-O3F-2): `LIMIT-FORCE(q,rho,k,S0)` is now a well-defined `d`-free
   statement, and `LIMIT-Z` can be stated without reference to `d`.
-- (1') **Theorem PARTIAL `d-IND` (PROVED, self-contained, Sec. 2.3):** for
-  `k >= q` and `1 <= s <= min(d, G-k)` the `d`-step is proved piece by piece:
-  `S'_{j+s} = S_{j-s}` (`S'` is `S` shifted by `k`), `b(j+q) = b(j)` on the
-  middle run, and every window sum is a full period of a `q`-periodic
-  sequence. The remaining cases of the full theorem (`k < q` or `s > d`) are
-  covered by the proof reduction of Sec. 2.2 and by the exact scan, not by a
-  separate per-piece proof.
+- (1') **Theorem PARTIAL `d-IND` (true, but the per-piece proof of
+  Sec. 2.3 is incomplete; R-O3L-4):** for `k >= q` and
+  `1 <= s <= min(d, G-k)` the theorem holds as the special case of Theorem
+  FULL `d-IND`, and the exact scan covers `5514` default / `10590` deep
+  comparisons of this regime. The attempted per-piece proof is not valid as
+  written (its step-4 identity `S'_{j+s} = S_{j-s}` fails; Sec. 2.3). The
+  cases `k < q` and `s > d` are covered only by Theorem FULL `d-IND`.
 - (2) **`LIMIT-Z` is NOT proved.** It stays a conjecture (Sec. 4). The exact
   scan is extended: at `S = 2q`, for every `q <= 9` (default; `q <= 10` with
   `--deep`), every `rho` and every non-orbit `k <= 2q`, the zero set of
@@ -73,7 +105,7 @@ What is obtained:
 | # | Item | Verdict |
 |---|---|---|
 | 1 | Theorem FULL `d-IND`: `D_s(m+q) = D_s(m)` for `1 <= s <= G-k` | **PROVED** (Sec. 2.2); exact check `8388` comparisons default, `16380` deep, no failure |
-| 2 | Theorem PARTIAL `d-IND`: `k >= q`, `s <= d` | **PROVED** (Sec. 2.3); the same scan covers `5514` default / `10590` deep comparisons of this regime |
+| 2 | Theorem PARTIAL `d-IND`: `k >= q`, `s <= min(d,G-k)` | **PROVED as a special case of FULL `d-IND`**; the per-piece proof of Sec. 2.3 is incomplete (R-O3L-4); the scan covers `5514` default / `10590` deep comparisons of this regime |
 | 3 | Corollary `L-IND`: `E_s` and `L_s` are independent of `d` | **PROVED** (Sec. 3); exact check `11088` slices default, `24000` deep |
 | 4 | `LIMIT-FORCE` is `d`-free | **PROVED** from item 3 |
 | 5 | `LIMIT-Z`: the limit locus is the shift-`gcd(q,k)` locus for every `q, rho, k` | **CONJECTURE**; at `S = 2q` verified for `q <= 9` (deep `10`), `k <= 2q`; no primitive zero for `q <= 6`, `k <= 10q` |
@@ -143,7 +175,8 @@ quadratic forms in `p`,
 D_s(m+q) = D_s(m)      (the instance (G, k, q, s) with d replaced by d+q).
 ```
 
-In particular `E_s(m+q) = E_s(m)` and `L_s(q,rho,k)` is independent of `d`.
+In particular, for `s+q <= G-k`, `E_s(m+q) = E_s(m)` (the range of
+Corollary `L-IND`), and `L_s(q,rho,k)` is independent of `d`.
 
 ### 2.2 Proof of the full theorem
 
@@ -184,35 +217,40 @@ Delta R_b0c  = sum over the gained part of F(c) W(c+s)
 Delta R_cc   = sum over the gained part of W(c) W(c+s)
 ```
 
-(the gained part is a window of length `q` when `d >= s`, of length `d+q-s`
-when `d < s < d+q`, and empty when `d+q <= s`; the `R_t1` gain is `q` long,
-`q-b` long with `b = d+q-s`, or a full period, respectively). Combining the
-three cases, the windows of `R_b0c`, `R_cc` and `R_t1` together cover one full
-period of `c` exactly, and the total is in every case
+(the gained part: for `R_t1` the window is `[d, min(d+q,s))`; for `R_b0c`
+and `R_cc` it is `[0,q)` when `d >= s`, `[0,d+q-s)` when `d < s < d+q`,
+and empty when `d+q <= s` (R-O3L-1; each window identity is verified
+exactly in the audit verifier over `1816` instances). The single `R_t1`
+window is a full period in the case `d+q <= s`, `s-d` long in the case
+`d < s < d+q`, and empty in the case `d >= s`. The three windows together
+cover exactly one period of the summand `W(c) A(c-s)` (using
+`F+W = A`), and the total is in every case
 
 ```
 Total = sum_c W(c) (p_{c-s} + p_{c+s} + F(c+s) + A(c-s))
       = sum_c W(c) (p_{c-s+rho} + p_{c+s+k})           (full d-step difference)
 ```
 
-(the second equality uses `p_{c-s}+A(c-s) = p_{c-s+rho}`; for `d >= s` the
-middle terms are `F(c-s)+A(c+s)` instead, and the same final expression
-results after reindexing). For `d >= s` this is also the exact total of
+(the second equality uses `p_{c-s}+A(c-s) = p_{c-s+rho}`; R-O3L-3 removes
+the earlier claim that for `d >= s` the middle terms are `F(c-s)+A(c+s)`,
+which is not an identity in general, and the audit verifier checks the
+total identity directly in every case class). For `d >= s` this is also the exact total of
 Sec. 2.3. It remains to show the last expression vanishes:
 
 *Vanishing.*
-`sum_c W(c) p_{c-s+rho} = S(s) - S(s+rho-k)` (shift `c -> c-s` in the first
-term and `c -> c-k` in the second; `S` is symmetric), and
-`sum_c W(c) p_{c+s+k} = S(s+rho-k) - S(s)`. Hence the total is `0`
+`sum_c W(c) p_{c-s+rho} = S(s) - S(s+k-rho)` (shift `c -> c-s` in the first
+term and `c -> c-k` in the second; `S` is symmetric; R-O3L-2 corrects the
+earlier `S(s+rho-k)`), and
+`sum_c W(c) p_{c+s+k} = S(s+k-rho) - S(s)`. Hence the total is `0`
 identically in `p`, `q`, `rho`, `k`, `s`, with no binarity and no range
 condition. `[]`
 
 The case bookkeeping is exact and is re-checked in the verifier as a form
-identity at `d in {q,2q}`; its independent audit is recommended. Every case
-class occurs in the scan (`d >= s`: `7214`, `d < s < d+q`: `930`,
+identity at `d in {q,2q,3q}` (R-O3L-1); its independent audit is recommended.
+Every case class occurs in the scan (`d >= s`: `7214`, `d < s < d+q`: `930`,
 `d+q <= s`: `244` default).
 
-### 2.3 Theorem PARTIAL `d-IND` (self-contained per-piece proof)
+### 2.3 Theorem PARTIAL `d-IND` (per-piece proof attempt)
 
 **Theorem PARTIAL `d-IND`.** Let `q >= 2`, `d = q D0`, `G >= 1`,
 `1 <= k < G`, `rho = G mod q`, `m = G+d`, and suppose `k >= q` and
@@ -240,9 +278,19 @@ and `S = w+v+z`, `T = w+w` for `(m,d)`; `w'` is the length-`(m+q)` prefix of
    `D_s(m+q) = D_s(m)`. `[]`
 
 The proof is blind to the alphabet and to binarity (the forms are polynomial
-identities). It covers every comparison of the scan with `k >= q` and
-`s <= d` (`5514` default, `10590` deep). The cases `k < q` and `s > d` are
-not covered by this per-piece proof; the full theorem of Sec. 2.2 is.
+identities). The cases `k < q` and `s > d` are not covered; the full theorem
+of Sec. 2.2 is.
+
+**R-O3L-4 (audit, 2026-12-19): the per-piece proof above is not valid as
+written.** Step 2's `S_{j-s} = pb(j-s)` fails for `j < s` (the circular index
+lands in the `v` or `z` run, where `S` is `pb(j-s+rho)` or
+`pb((j-s+k) mod G)`), step 3's `b(j+q) = b(j)` needs `k = rho (mod q)` (the
+first run meets the middle run at `j in [d-q,d)`), and step 4's
+`pb(j+s) = pb(j-s+k)` needs `2s = k (mod q)`; the audit verifier counts
+`604` failures of `S'_{j+s} = S_{j-s}` among `992` comparisons. The theorem
+itself is true as the special case `s <= min(d,G-k)` of Theorem FULL
+`d-IND` (the same `5514`/`10590` scanned comparisons pass), but this proof
+does not establish it self-containedly.
 
 ## 3. Corollary `L-IND` and the restored `d`-free route
 
@@ -314,9 +362,11 @@ CUT-A-KERNEL, audited: `cut_k(p) = 0` makes `p` `k`-invariant, so
 `cut_g` (or a direct zero-set argument), and none is known:
 (i) the limit forms have no closed form in the literature of this chain;
 (ii) `L_s` is **not translation invariant**, so the Fourier/circulant method
-of `E-FORCE-0` does not apply directly (exact counterexample: at `q = 4`,
-`rho = 1`, `k = 1`, `L_2` has the coefficient `2` on `p_0 p_1` but `-2` on
-`p_2 p_3`);
+of `E-FORCE-0` does not apply directly (exact counterexample, R-O3L-6: at
+`q = 4`, `rho = 1`, `k = 2`, `L_1` has the coefficient `4` on `p_0 p_2` but
+`3` on `p_1 p_3`; the earlier displayed instance `q = 4`, `rho = 1`, `k = 1`,
+`L_2` has coefficient `-2` on both `p_0 p_1` and `p_2 p_3` and does not show
+the variance);
 (iii) the periodicity `L_{s+q} = L_s` is **false** in general (`539` of
 `1024` comparisons at `q = 8` differ), so the `2q` forms do not collapse to
 `q`;
@@ -396,9 +446,10 @@ all `q` with explicit multipliers; (3) only then `c = 3`.
 
 **Result.** (1) **PROVED**: Theorem FULL `d-IND` `D_s(m+q) = D_s(m)` for
 `1 <= s <= G-k` (the `d -> d+q` step at fixed `G`), hence Corollary `L-IND`
-and the `d`-free `LIMIT-FORCE`/`LIMIT-Z` formulation; a self-contained
-per-piece proof is given for `k >= q`, `s <= min(d,G-k)` (Theorem PARTIAL
-`d-IND`). This closes the COMPUTED step R-O3F-2. (2) **NOT proved**:
+and the `d`-free `LIMIT-FORCE`/`LIMIT-Z` formulation; Theorem PARTIAL
+`d-IND` (`k >= q`, `s <= min(d,G-k)`) holds as a special case, but its
+per-piece proof attempt is incomplete (R-O3L-4). This closes the COMPUTED
+step R-O3F-2. (2) **NOT proved**:
 `LIMIT-Z` stays a conjecture with extended exact evidence at `S = 2q` for
 `q <= 9` (deep `10`), `k <= 2q` (locus equality, `cut_g` and `cut_k` span
 certificates, no primitive zero), no primitive zero for `q <= 6`,
@@ -407,7 +458,8 @@ translation invariance, no periodicity, the fixed-instance span statement
 false for `k` near `G`). (3) `c = 3` not started.
 
 **Epistemic class.** Analytical proofs: Theorem FULL `d-IND` (Sec. 2.2, a
-form identity over `Z`), Theorem PARTIAL `d-IND` (Sec. 2.3), Corollary
+form identity over `Z`), Theorem PARTIAL `d-IND` as a special case of it
+(the Sec. 2.3 per-piece proof is incomplete, R-O3L-4), Corollary
 `L-IND` and the `d`-free Theorem LIMIT-REDUCTION (Sec. 3). Exact finite
 computations, complete for the stated ranges only: the definitional defect
 check, the `d`-step scan and its case coverage, the `L-IND` slices, the
