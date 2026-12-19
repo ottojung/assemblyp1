@@ -1001,6 +1001,17 @@ for name in WORDS:
 print("   %d primes in [%d, %d] (%d bits)"
       % (len(PRIMES), min(PRIMES), max(PRIMES), PMOD.bit_length()))
 
+# validate the optimised modular trace against the direct dense trace at L=33
+TOY_TRACE = "AAC" + "G" * 15 + "T" * 15
+wd_toy = Word(TOY_TRACE)
+check(len(wd_toy.trans) * max(PRIMES) ** 2 < 2 ** 53,
+      "[C] toy L=33 exactness bound n*p^2 < 2^53")
+for p_toy in (int(min(PRIMES)), int(max(PRIMES))):
+    r_fast, W_fast = residues(wd_toy, p_toy)
+    r_dir, W_dir = residues_direct(wd_toy, p_toy)
+    check(r_fast == r_dir and W_fast == W_dir,
+          "[C] toy L=33: optimised trace == direct dense trace mod %d" % p_toy)
+
 
 def _worker(task):
     """(T_o - W) mod p for every origin o and every prime of the task."""
@@ -1536,6 +1547,16 @@ check(m is not None and m.group(1) == "0.70947"
       "[E] P8 F_02_160 2L Psi^2 token 0.70947 and u* parsed exactly")
 check(ex160["min_M"] ** 2 * 800 > LN2_HI,
       "[E] F_02_160 2L Psi^2 > ln 2 exactly")
+m = re.search(r"P - c\s+= ([+-][0-9.]+)\.\.\.\s+\(the binding floor\)\s+"
+              r"Phi\s+= ([+-][0-9.]+)\.\.\.\s+"
+              r"2\(p_loc - Sigma0\) - P - 1/10 = ([+-][0-9.]+)\.\.\.\s+"
+              r"P - 2 S1 - 1/10\s+= ([+-][0-9.]+)\.\.\.", flat)
+check(m is not None and list(m.groups()) == [
+    "%.6f" % float(ex151["floors"]["P-c"]),
+    "%.6f" % float(ex151["floors"]["Phi"]),
+    "%.6f" % float(ex151["floors"]["Sigma0"]),
+    "%.6f" % float(ex151["floors"]["S1"])],
+    "[E] P9 the four floors of F_02_151 parsed exactly")
 bad = mutate(note_text, S_PIN + "...", "0.029435251...")
 m = re.search(r"sqrt\(ln 2/800\) = ([0-9.]+)\.\.\.", bad)
 check(m is not None and m.group(1) != S_PIN,
