@@ -211,5 +211,5 @@ It checks no proof term; those are checked by `lake build`.
   the guard program in `O(nL)` and carry `e43_runsW` through them, then
   close E43 including preprocessing and output.
 - **Branch and commit.** `research/506-s50-leanq40-20261219`, based on
-  `origin/optimal-noisy` (`e1d90527`).  Lean commit: `797841ed`; the note
-  and verifier commit is recorded in the final ledger update.
+  `origin/optimal-noisy` (`e1d90527`).  Lean commit: `797841ed`; note,
+  verifier and gap-map commit: `18abc74c`.
