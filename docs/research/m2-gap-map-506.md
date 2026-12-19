@@ -3892,6 +3892,33 @@ carried out), so `(MI)` is **not** proved; `(Info-Upper)` stays a
 **conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN**. The
 note is **unaudited**; its `(D1)` claim is not independently verified yet.
 
+**Independent audit (2026-12-19, O4 law11 audit).** The note
+[x10-o4-law11-506.md](x10-o4-law11-506.md) is independently audited in
+[x10-o4-law11-506-review.md](x10-o4-law11-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law11_audit.py](verify_506_x10_o4_law11_audit.py),
+`21177` exact checks, about `3.3` min, `30 MB`, no shared code; `12` of `12`
+own mutations caught): item 1 (Theorem 11.7) **PASS with repairs
+R-O4L11-1, R-O4L11-2** (the exact range is reproduced: `N_max =
+107994201411` / `33670873` from the monotone bound `c_0 N + c_1 + K/200 + T_0
+<= 1225`, holding at `N_max` and failing at `N_max+1`; the displayed
+monotone-bound derivation and the displayed certificate are corrected - the
+certificate `6.004...` is the bound divided by `N` and compares with
+`1225/200`, not `1225`); item 2 (Lemma 11.1) **PASS**; item 3 (Lemma 11.2,
+with the imported Lemma 10.3 re-derived) **PASS**; item 4 (Lemma 11.3)
+**PASS with repair R-O4L11-3** (the expansion is `(x+1/N)(A_0 + A_0 B_1/N)`);
+item 5 (Lemmas 11.4-11.6) **PASS**; item 6 (the Bernstein certificate)
+**PASS**; item 7 (the negative statement) **PASS**; item 8 (Theorem 11.8,
+Corollary 11.9) **PASS with repair R-O4L11-4** (the corollary's displayed
+proof `N(S_1-1) <= eval_lau(N)+T_0 = 6.004...` is false; the corrected
+argument uses the slack at `N_max`, `3.92*10^-11` / `4.68*10^-6`, and
+`2N tau_1 <= 2*200*(1/2)^200`); item 9 (scope) **PASS**; item 10 (the
+verifier) **PASS with repair R-O4L11-5** (rerun `10249` checks in `78` s,
+`11` of `11` mutations; recorded: `[G2]` checks the unscaled Laurent value,
+four pins are substring tests, and five further statement-level slackenings
+survive). No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
+**O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L11-1-R-O4L11-5 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
