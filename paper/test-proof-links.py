@@ -76,7 +76,7 @@ class VisibleRevisionTests(unittest.TestCase):
                 f"\\newcommand{{\\AssemblyCommitURL}}{{{verifier.COMMIT_PREFIX}{revision}}}\n"
                 f"\\newcommand{{\\AssemblyRevisionDate}}{{{self.date}}}\n"
                 "\\newcommand{\\AssemblyPaperTag}{Development revision}\n"
-                f"\\href{{{verifier.PREFIX}{revision}/AssemblyP1/MainResults.lean\\#L1}}{{proof}}\n"
+                f"\\href{{{verifier.PREFIX}{revision}/AssemblyP1/MainResults.lean\\#L1}}{{\\nolinkurl{{proof}}}}\n"
                 + dependencies,
                 encoding="utf-8",
             )
@@ -149,7 +149,8 @@ class CommitLocationTests(unittest.TestCase):
         with patch.object(verifier.shutil, "which", return_value="pdftohtml"), \
              patch.object(verifier.subprocess, "check_output", return_value=xml):
             with self.assertRaisesRegex(ValueError, "printed source revision URL does not link"):
-                verifier.verify_clickable_commit(Path("paper.pdf"), {2}, self.url)
+                fragments = verifier.pdf_link_fragments(Path("paper.pdf"), {self.url: {2}})
+                verifier.verify_clickable_commit(fragments[self.url], self.url)
 
     def test_wrapped_clickable_url_can_use_more_than_one_annotation(self):
         xml = (
@@ -158,13 +159,51 @@ class CommitLocationTests(unittest.TestCase):
         )
         with patch.object(verifier.shutil, "which", return_value="pdftohtml"), \
              patch.object(verifier.subprocess, "check_output", return_value=xml):
-            verifier.verify_clickable_commit(Path("paper.pdf"), {2}, self.url)
+            fragments = verifier.pdf_link_fragments(Path("paper.pdf"), {self.url: {2}})
+            verifier.verify_clickable_commit(fragments[self.url], self.url)
 
     def test_visible_url_requires_an_annotation_on_its_page(self):
         text = f"Title page\fC Reproducing the results\nExact source revision:\n{self.url}\fOther"
         for links in (set(), {3}):
             with self.subTest(links=links), self.assertRaisesRegex(ValueError, "annotation does not match"):
                 verifier.verify_commit_location(text, links, self.url)
+
+
+class ClickableDeclarationTests(unittest.TestCase):
+    first = verifier.PREFIX + "a" * 40 + "/AssemblyP1/Example.lean#L3"
+    second = verifier.PREFIX + "a" * 40 + "/AssemblyP1/Example.lean#L8"
+    expected = {first: {"proof_for_first"}, second: {"Module.proof_for_second"}}
+
+    def test_allows_wrapped_names_and_punctuation(self):
+        fragments = {
+            self.first: ["proof_for_", "first", ", ", "proof_for_first"],
+            self.second: ["Module.", "proof_for_second."],
+        }
+        verifier.verify_declaration_labels(self.expected, fragments)
+
+    def test_allows_distinct_labels_for_one_definition(self):
+        expected = {self.first: {"proof", "Module.proof"}}
+        verifier.verify_declaration_labels(expected, {self.first: ["proof;", "Module.", "proof"]})
+        with self.assertRaisesRegex(ValueError, "Wrong clickable declaration text"):
+            verifier.verify_declaration_labels(expected, {self.first: ["proof", "proof"]})
+
+    def test_rejects_swapped_declaration_targets(self):
+        fragments = {self.first: ["Module.proof_for_second"], self.second: ["proof_for_first"]}
+        with self.assertRaisesRegex(ValueError, "Wrong clickable declaration text.*proof_for_first"):
+            verifier.verify_declaration_labels(self.expected, fragments)
+
+    def test_rejects_a_wrong_copy_even_if_the_same_target_has_a_correct_copy(self):
+        fragments = {
+            self.first: ["proof_for_first", ".", "other_proof"],
+            self.second: ["Module.proof_for_second"],
+        }
+        with self.assertRaisesRegex(ValueError, "Wrong clickable declaration text.*other_proof"):
+            verifier.verify_declaration_labels(self.expected, fragments)
+
+    def test_rejects_a_target_without_clickable_declaration_text(self):
+        fragments = {self.first: [","], self.second: ["Module.proof_for_second"]}
+        with self.assertRaisesRegex(ValueError, "Wrong clickable declaration text.*proof_for_first"):
+            verifier.verify_declaration_labels(self.expected, fragments)
 
 
 class DeclarationTests(unittest.TestCase):
