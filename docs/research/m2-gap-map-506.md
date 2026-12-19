@@ -3982,6 +3982,29 @@ repair R-O4L12-4**. No leaf is upgraded; `(Info-Upper)` stays a
 **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L12-1-R-O4L12-4 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O4 law13 packet; unaudited).** The note
+[x10-o4-law13-506.md](x10-o4-law13-506.md) (exact verifier
+[verify_506_x10_o4_law13.py](verify_506_x10_o4_law13.py), `6399` exact checks
+in about `7` min, `12` of `12` statement-level mutations caught) takes the
+touching-majorant route recommended by the law12 review. Proved: the
+two-sided comparison `-E(x_k)/N-E_2/N^2 <= G_k-G_inf(k/N) <= 0`
+(`E = 1/4+6x/5`, `E_2 = 3`) for `N >= 200`, hence the exact gap
+`rho(t) <= f_inf(t/N)(1-1/(4N))`; the touching majorants
+`Q_0 = T_11(f_inf at mu) + 100 (x-mu)^12` (so `Q_0(mu) = 1 = f_inf(mu)`,
+`Q_0'(mu) = f_inf'(mu)`, `Q_0''(mu) = f_inf''(mu)`), `Q_1 = 0`,
+`Q_2 = 2105.43` (`gA_4`) / `35.66` (`gT_4`), with `Q_0 >= f_inf` on
+`[1/200, 0.255]` and `Q_0 >= 0` on `[1/4, 2.005]` by exact Bernstein
+certificates; and the Laurent certificate for every `j = 1..9` and both bulk
+laws with `c_0(j) = Q_0(mu)^j-1 = 0` **exactly** (no `N_max` cap) and
+`c_1+K/N_0+T_0' <= b_j^2` (tightest `gA_4, j = 1`: `1216.783423 <= 1225`).
+Consequently the two-sided `(MI)` holds for every `N >= 3` on this slice
+(the analytic range `[200,infinity)` plus the exact base `[3,199]`), which
+upgrades the imported `[3, 33670873]` range to all `N`, and the `L chi^2`
+constant of law8 Section 7 becomes unconditional in `(MI)`. This note does
+not close O4: the decoder remainder of `X10'` (E22) and the full
+`(P-sound)` for `B > L` are untouched, so **O4 stays OPEN** and
+`(Info-Upper)` is not upgraded.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.

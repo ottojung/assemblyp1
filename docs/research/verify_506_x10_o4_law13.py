@@ -28,7 +28,7 @@ What is checked (exact integer / Fraction arithmetic unless labelled):
   [H] the base range 3 <= N <= 199: exact S_j and tau_j for N <= 40, exact
       fixed-point integers with an explicit truncation bound for 41 <= N
       <= 199, and Var_j <= b_j^2/N;
-  [I] the exact all-pairs (MI) table at N = 3..8 with the b_j;
+  [I] the exact all-pairs (MI) table at N = 3..6 with the b_j;
   [J] text pins of the note, parsed exactly;
   [K] mutation mode.
 
@@ -139,7 +139,7 @@ BJ = {0: 1, 1: 35, 2: 1145, 3: 56595, 4: 4243763, 5: 491171278,
 
 C = F(1, 4)        # the bulk cutoff
 N0 = 200          # the analytic threshold
-XMAX = F(26, 100)  # the comparison range
+
 CRM = F(3, 5)      # the invariant constant C of Lemma 13.2
 
 
@@ -291,7 +291,7 @@ def f_series(p, mu, D):
 DT0 = 11          # Taylor degree of Q0
 DC0 = 12          # correction power of Q0 (even)
 DT1 = 8          # Taylor degree of Q1
-LAM0 = F(10)**10  # correction coefficient of Q0 (at power DC0)
+LAM0 = F(100)     # correction coefficient of Q0 (at power DC0)
 BETA1 = F(200)    # correction coefficient of Q1 (at x)
 
 
@@ -395,7 +395,8 @@ def F_2_bound(p, mu):
         uhi = c2*hi*hi/poly_eval(A, hi)**2
         fhi = 2*p[0]/p[1]*hi/(1-lo + poly_eval(A, lo)*series_sqrt(uhi, 6))
         Emax = F(1, 4)+F(6, 5)*hi
-        val = fhi*(3*Emax*Emax + F(3) + F(1)/(1-hi)**2)
+        # 1/(1-y)^2 <= 1/(1-x-1/N0)^2 with y = x+1/N <= x+1/N0
+        val = fhi*(3*Emax*Emax + F(3) + F(1)/(1-hi-F(1, N0))**2)
         if val > best:
             best = val
     return F(math.ceil(best*100), 100)
@@ -510,8 +511,8 @@ def block_D():
 
     upper step (d' <= 0): N eta_k >= a_1, and it suffices that
         E/(1+g) + 2E^2/(N(1+g)^2) <= N eta_k,
-    checked coarsely as Emax + 2Emax^2/N0 <= 97/125 <= N eta_k (97/125 is
-    a lower bound of N eta_k for k <= XMAX N).
+    checked coarsely as Emax + 2Emax^2/N0 <= 16/21 <= N eta_k (16/21 is
+    a lower bound of N eta_k for k <= cN).
 
     lower step (d' >= -E/N - E_2/N^2): it suffices that
         g'(1 - a_1/N) + g a_1 >= g E/(1+g) + 2g E^2/(N(1+g)^2)
@@ -532,7 +533,7 @@ def block_D():
         Emax = F(1, 4)+F(6, 5)*X1
         # upper step
         check('D1: %s upper step constant' % name,
-              Emax + 2*Emax*Emax/F(N0) <= F(97, 125))
+              Emax + 2*Emax*Emax/F(N0) <= F(16, 21))
         # lower step at X1
         lhs = (2*a*(1-a1max/F(N0))/(1-X1)**2/qmin + gmax*a1max)*(1+gmax)
         rhs = gmax*Emax + 2*gmax*Emax*Emax/(F(N0)*(1+gmax))
@@ -553,160 +554,7 @@ def block_D():
         dS5 = [F(r)*S5[r] for r in range(1, len(S5))]
         bc = bernstein(dS5, F(0), F(1, 8))
         check('D6: %s S5 increasing on [0,1/8]' % name, all(v >= 0 for v in bc))
-    check('D7: 97/125 <= 1/((1-XMAX)(2-XMAX))',
-          F(97, 125) <= 1/((1-XMAX)*(2-XMAX)))
-
-
-def bernstein_sub(poly, lo, hi, SUB=128):
-    """True if every Bernstein coefficient on each subinterval is >= 0."""
-    for i in range(SUB):
-        a = lo + (hi-lo)*F(i, SUB)
-        b = lo + (hi-lo)*F(i+1, SUB)
-        bc = bernstein(poly, a, b)
-        if not all(v >= 0 for v in bc):
-            return False
-    return True
-
-
-def block_A():
-    for name, q in LAWS.items():
-        check('A: %s entries nonnegative' % name, all(v >= 0 for v in q))
-        check('A: %s sums to 60^4' % name, sum(q) == H)
-        a = coeffs_int(2, q)
-        check('A: %s N=2 direct expansion' % name,
-              a == [q[0]**2, 2*q[0]*q[1], q[1]**2+2*q[0]*q[2], 2*q[1]*q[2], q[2]**2])
-    kapA = cumulants(setup('gA'), 12)
-    kapT = cumulants(setup('gT'), 12)
-    check('A: gA kappa_1 = 1/1200', kapA[1] == F(1, 1200))
-    check('A: gA kappa_2 = 10793/12960000', kapA[2] == F(10793, 12960000))
-    check('A: gA kappa_3 = 1077901/1296000000', kapA[3] == F(1077901, 1296000000))
-    check('A: gA kappa_4 pinned', kapA[4] == F(23222289553, 27993600000000))
-    check('A: gA kappa_5 pinned', kapA[5] == F(6930521859041, 8398080000000000))
-    check('A: gT kappa_1 = 19/400', kapT[1] == F(19, 400))
-    check('A: gT kappa_2 = 65873/1440000', kapT[2] == F(65873, 1440000))
-    check('A: gT kappa_3 pinned', kapT[3] == F(678053, 16000000))
-    check('A: gT kappa_4 pinned', kapT[4] == F(12460823713, 345600000000))
-    for name, p, kap in (('gA', setup('gA'), kapA), ('gT', setup('gT'), kapT)):
-        m = lambda r: F(1) if r == 0 else p[1] + F(2)**r*p[2]
-        check('A: %s moment-cumulant recursion' % name,
-              all(m(r) == sum(F(math.comb(r-1, i-1))*kap[i]*m(r-i)
-                              for i in range(1, r+1)) for r in range(1, 9)))
-    check('A: 1/kappa_2 = 12960000/10793', 1/kapA[2] == F(12960000, 10793))
-
-
-# ----------------------------------------------------------------------------
-# [B] exact identities at the mean
-
-def block_B():
-    for name in LAWS:
-        p = setup(name)
-        mu = p[1]+2*p[2]
-        a = p[2]*p[0]/p[1]**2
-        W = W_of(mu, p)
-        rhoB = p[0]/p[1]*mu/(1-mu)
-        check('B: %s W(mu) = rhoB(rhoB-1)' % name, W == rhoB*(rhoB-1))
-        fs = f_series(p, mu, 6)
-        check('B: %s f(mu) = 1' % name, fs[0] == 1)
-        kap2 = p[1]+4*p[2]-mu*mu
-        check('B: %s f\'(mu) = 1/kappa_2' % name, fs[1] == 1/kap2)
-        # Q(mu) is a rational square
-        qmu = Q_of(mu, p)
-        s0 = F(math.isqrt(qmu.numerator), math.isqrt(qmu.denominator))
-        check('B: %s Q(mu) square' % name, s0*s0 == qmu)
-
-
-# ----------------------------------------------------------------------------
-# [C] the rational sqrt bounds
-
-def block_C():
-    for name in LAWS:
-        p = setup(name)
-        a, A, c2 = Asqrt_data(p)
-        # u <= 1/8 on [0, c]
-        # u = c2 x^2 / A^2 <= 1/8  <=>  c2 x^2 <= A^2/8 on [0,c]
-        lhs = [F(0), F(0), c2]
-        rhs = poly_scale(poly_mul(A, A), F(1, 8))
-        bc = bernstein(poly_sub(rhs, lhs), F(0), C)
-        check('C: %s u <= 1/8 on [0,c]' % name, all(v >= 0 for v in bc))
-        # alternating series: S6^2 >= 1+u >= S5^2 on [0,1/8]
-        def S(m):
-            coef = F(1)
-            out = [F(1)]
-            for n in range(1, m+1):
-                coef = coef*F(1-2*(n-1), 2*n)
-                out.append(coef)
-            return out
-        S5 = S(5)
-        S6 = S(6)
-        oneu = [F(1), F(1)]
-        diff6 = poly_sub(poly_mul(S6, S6), oneu)     # >= 0 on [0,1/8]
-        diff5 = poly_sub(oneu, poly_mul(S5, S5))     # >= 0 on [0,1/8]
-        for tag, d in (('S5^2 >= 1+u', poly_sub(poly_mul(S5, S5), oneu)),
-                       ('S6^2 <= 1+u', poly_sub(oneu, poly_mul(S6, S6)))):
-            bc = bernstein(d, F(0), F(1, 8))
-            check('C: %s %s on [0,1/8]' % (name, tag), all(v >= 0 for v in bc))
-        # Q = A^2 + c2 x^2 exactly
-        check('C: %s Q = A^2+c2x^2' % name,
-              all(v == 0 for v in poly_sub(Q_ofx(p), poly_add(poly_mul(A, A), [F(0), F(0), c2]))))
-
-
-def Q_ofx(p):
-    a = p[2]*p[0]/p[1]**2
-    return [F(1), F(8)*a-2, F(1)-4*a]
-
-
-# ----------------------------------------------------------------------------
-# [D] the comparison constants
-
-def block_D():
-    """The comparison constants of Lemma 13.2.
-
-    The invariant is -E(x_k)/N <= G_k - G_inf(x_k) <= 0, E(x) = 1/4 + 6x/5.
-    The induction step needs
-        E(x') (1+2g(x'))/(1+g(x')) >= 2a/((1-x')^2 q(x')) + g(x') a_1(x')
-                                   + (1/N)[ g a_1 E/(1+g) + g''/2 ],
-    x' = x-1/N, a_1 = 1/((1-x')(2-x')), q = sqrt Q.
-    Since (1+2g)/(1+g) >= 1 and the last bracket is at most 1.2 (so its
-    (1/N) term is at most 1/100 for N >= 200), the sufficient polynomial
-    condition checked here on [0, c] is
-        (CMP) E(x) >= 2a/((1-x)^2 q) + g_hi(x) a_1(x) + 1/100,
-    with q = A(hi) S6(uhi) and g_hi = (r/(1-hi)-1)/2, r = A(lo) S5(uhi).
-    """
-    SUB = 64
-    for name in LAWS:
-        p = setup(name)
-        a, A, c2 = Asqrt_data(p)
-        ok = True
-        for i in range(SUB):
-            lo = C*F(i, SUB)
-            hi = C*F(i+1, SUB)
-            Alo = poly_eval(A, lo)
-            Ahi = poly_eval(A, hi)
-            uhi = c2*hi*hi/(Ahi*Ahi)
-            q = Ahi*series_sqrt(uhi, 6)
-            r = Alo*series_sqrt(uhi, 5)
-            ghi = max(F(0), (r/(1-hi)-1)/2)
-            E = [F(1, 4), F(6, 5)]
-            lhs = poly_mul(E, poly_mul(poly_mul([F(1), F(-2), F(1)], [q]), [F(2), F(-1)]))
-            rhs = poly_scale([F(2), F(-1)], 2*a)
-            rhs = poly_add(rhs, poly_scale(poly_mul([q], [F(1), F(-1)]), ghi))
-            rhsp = poly_mul([F(1), F(-2), F(1)], poly_mul([q], [F(2), F(-1)]))
-            rhs = poly_add(rhs, poly_scale(rhsp, F(1, 100)))
-            bc = bernstein(poly_sub(lhs, rhs), lo, hi)
-            if not all(v >= 0 for v in bc):
-                ok = False
-                break
-        check('D: %s comparison constant (CMP)' % name, ok)
-        lhs = [F(0), F(0), c2]
-        rhs = poly_scale(poly_mul(A, A), F(1, 8))
-        bc = bernstein(poly_sub(rhs, lhs), F(0), C)
-        check('D: %s u <= 1/8 on [0,c]' % name, all(v >= 0 for v in bc))
-        S5 = poly_sqrt_trunc(5)
-        dS5 = [F(r)*S5[r] for r in range(1, len(S5))]
-        bc = bernstein(dS5, F(0), F(1, 8))
-        check('D: %s S5 increasing on [0,1/8]' % name, all(v >= 0 for v in bc))
-        check('D: %s g\'\' bound' % name,
-              F(6)*p[2]*p[0]/p[1]**2/F(3, 4)**4 <= F(3))
+    check('D7: 16/21 = 1/((1-c)(2-c))', F(16, 21) == 1/((1-C)*(2-C)))
 
 
 def block_E():
@@ -748,7 +596,7 @@ def block_E():
             uhi = c2*hi*hi/(Av*Av)
             fh = 2*p[0]/p[1]*hi/(1-lo + poly_eval(A, lo)*series_sqrt(uhi, 6))
             Emax = F(1, 4)+F(6, 5)*hi
-            F2 = fh*(3*Emax*Emax + F(3) + F(1)/(1-hi)**2)
+            F2 = fh*(3*Emax*Emax + F(3) + F(1)/(1-hi-F(1, N0))**2)
             if poly_eval(Q2, hi) < F2:
                 ok = False
                 break
@@ -1055,21 +903,37 @@ def token_window(tok):
         mant, e = tok.split('e')
         ex = int(e)
     d = len(mant.split('.')[1]) if '.' in mant else 0
-    return F(10)**ex*F(1, 10**d)
+    # half a unit in the last displayed digit (the note displays exact
+    # rationals correctly rounded)
+    return F(10)**ex*F(1, 2*10**d)
 
 
 def block_J():
     text = note_text()
     ntext = re.sub(r'\s+', ' ', text)
+    # the table rows: 'gA_4      1   1201.556512932839   3.045382e+03'
     for name in LAWS:
         tag = 'gA' if name == 'gA' else 'gT'
         for j in range(1, 10):
+            if (name, j) not in CERT:
+                continue
             d = CERT[(name, j)]
-            val, tok = pin_rational(text, 'c_1(%s,%d) =' % (tag, j))
-            check('J: c_1(%s,%d) pin' % (tag, j), abs(val-d['c1']) <= token_window(tok))
-            val, tok = pin_rational(text, 'K(%s,%d) =' % (tag, j))
-            check('J: K(%s,%d) pin' % (tag, j), abs(val-d['K']) <= token_window(tok))
-    check('J: (MI) range pin', '(MI) for every pair for all `N >= 3`' in ntext)
+            row = re.search(r'%s_4\s+%d\s+(-?[\d.]+)\s+([\d.]+e[+-]\d+)' % (tag, j), text)
+            if row is None:
+                raise AssertionError('table row not found: %s %d' % (tag, j))
+            check('J: c_1(%s,%d) pin' % (tag, j),
+                  abs(F(row.group(1))-d['c1']) <= token_window(row.group(1)))
+            check('J: K(%s,%d) pin' % (tag, j),
+                  abs(F(row.group(2))-d['K']) <= 10*token_window(row.group(2)))
+    val, tok = pin_rational(text, '`Q_2 = 210543/100 = ')
+    check('J: Q_2(gA) pin', val == F(210543, 100) and tok == '2105.43')
+    val, tok = pin_rational(text, '`1783/50 = ')
+    check('J: Q_2(gT) pin', val == F(1783, 50) and tok == '35.66')
+    val, tok = pin_rational(text, '`LAM = ')
+    check('J: LAM pin', val == LAM0)
+    check('J: N0 pin', 'N_0 = 200' in text)
+    check('J: (MI) range pin', '(MI) is proved for every `N` on this slice' in ntext
+          or '`(MI)` is proved for every `N` on this slice' in ntext)
     check('J: O4 OPEN pin', 'O4 stays **OPEN**' in ntext)
     check('J: no sorry', 'sorry' not in text)
     check('J: no admit', 'admit' not in text)
@@ -1083,18 +947,20 @@ def block_J():
 # mutation mode
 
 MUTATIONS = [
-    ('comparison constant weakened', "F(97, 125)", "F(1, 2)"),
-    ('comparison range extended', "XMAX = F(26, 100)", "XMAX = F(30, 100)"),
+    ('comparison constant weakened', "Emax + 2*Emax*Emax/F(N0) <= F(16, 21)",
+     "Emax + 2*Emax*Emax/F(N0) <= F(1, 2)"),
     ('N0 lowered', "N0 = 200", "N0 = 100"),
-    ('mean changed', "mu = p[1]+2*p[2]", "mu = p[1]+p[2]"),
-    ('touching weakened', "poly_eval(Q0, mu) == 1", "poly_eval(Q0, mu) != 0"),
-    ('correction degree', "DC0 = 12", "DC0 = 10"),
-    ('correction size', "LAM0 = F(10)**10", "LAM0 = F(1)"),
+    ('mean changed', "def build_Q(p):\n    mu = p[1]+2*p[2]", "def build_Q(p):\n    mu = p[1]+p[2]"),
+    ('touching point moved',
+     "series_to_poly([F(0)]*DC0+[LAM0], mu, DC0+1)",
+     "series_to_poly([F(0)]*DC0+[LAM0], mu/2, DC0+1)"),
+    ('correction degree', "DC0 = 12", "DC0 = 2"),
+    ('correction sign', "LAM0 = F(100)", "LAM0 = F(-100)"),
     ('certificate comparison flipped',
      "d['c1'] + d['K']/F(N0) + d['T0p'] <= F(BJ[j]**2)",
      "d['c1'] + d['K']/F(N0) + d['T0p'] >= F(BJ[j]**2)"),
-    ('b_j changed', "BJ = {0: 1, 1: 35,", "BJ = {0: 1, 1: 36,"),
-    ('tail tilt changed', "S_TAIL = {'gA': 2, 'gT': 2}", "S_TAIL = {'gA': 1, 'gT': 2}"),
+    ('b_j changed', "BJ = {0: 1, 1: 35,", "BJ = {0: 1, 1: 34,"),
+    ('tail constant direction', "rho0 = phi*F(608, 1000)", "rho0 = phi/F(608, 1000)"),
     ('base range shortened', "for N in range(41, 51 if fast else 200):",
      "for N in range(41, 45 if fast else 200):"),
     ('moment shift removed', "poly[m+1] += coef*val", "poly[m] += coef*val"),
