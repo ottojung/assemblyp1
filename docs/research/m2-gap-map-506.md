@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q39-review-506.md](lean-506-guard-q39-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q39 verifier now pins the nine Runs endpoints whole-statement; R2 the note's verifier-coverage sentence narrowed).>>
-NOTE: [lean-506-guard-q39-506.md](lean-506-guard-q39-506.md) §4. E43
-STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM33 ports the SB-dependent Runs chain from SB = 2^100 to SBw n L for the mid assembly (guardMid_runsW, at most 4000 (nL + 1) steps), the (BND) assembly (bndGuard_runsW, at most 7000 (nL + 1)), the (S) branch (sBranch_runsW, at most 200000 (nL + 1)), the L-conditional guard (lGuard_runsW, at most 400000 (nL + 1)) and the large-L branch (bigCode_runsW, at most 800000 (nL + 1)), all over GuardInW/GuardIn20W plus SupIn, with the setup blocks redefined at SBw n L and the old fixed-SB statements kept unchanged. The Noisy5BLGuardRAM29 small-L stages (restore, primTail, uThenS, uSPrim, vThen, gThen, smallCode) are not yet ported, so e43_runs (C = 800008) is still stated only over the fixed-SB bundle, and the derived tables remain prepared inputs.>>
+AUDIT: [lean-506-guard-q40-review-506.md](lean-506-guard-q40-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q40 verifier now pins every theorem of Noisy5BLGuardRAM34 whole-statement with a completeness check; R2 the note's verifier-coverage sentence is corrected).>>
+NOTE: [lean-506-guard-q40-506.md](lean-506-guard-q40-506.md) §4. E43
+STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM34 completes the SBw port of the small-L branch (restore, primTail, uThenS, uSPrim, vThen, gThen, smallCode), assembles smallCodeW and e43CodeW, and reproves e43_runs over the inhabited GuardIn20W bundle with C = 800008 (e43_runsW), including the concrete instance e43_runsW_at at guardState. The derived tables (count table, letter accumulators, (Q) table, genome copy and scratch constants) remain prepared inputs of the bundle, so the full operational runtime including preprocessing is not yet bounded and E43 stays OPEN.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -4001,6 +4001,51 @@ statement-level slackenings survive); item 7 (the gap map) **PASS with
 repair R-O4L12-4**. No leaf is upgraded; `(Info-Upper)` stays a
 **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L12-1-R-O4L12-4 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-19, O4 law13 packet; unaudited).** The note
+[x10-o4-law13-506.md](x10-o4-law13-506.md) (exact verifier
+[verify_506_x10_o4_law13.py](verify_506_x10_o4_law13.py), `6399` exact checks
+in about `7` min, `12` of `12` statement-level mutations caught) takes the
+touching-majorant route recommended by the law12 review. Proved: the
+two-sided comparison `-E(x_k)/N-E_2/N^2 <= G_k-G_inf(k/N) <= 0`
+(`E = 1/4+6x/5`, `E_2 = 3`) for `N >= 200`, hence the exact gap
+`rho(t) <= f_inf(t/N)(1-1/(4N))`; the touching majorants
+`Q_0 = T_10(f_inf at mu) + 100 (x-mu)^12` (so `Q_0(mu) = 1 = f_inf(mu)`,
+`Q_0'(mu) = f_inf'(mu)`, `Q_0''(mu) = f_inf''(mu)`), `Q_1 = 0`,
+`Q_2 = 2105.43` (`gA_4`) / `35.66` (`gT_4`), with `Q_0 >= f_inf` on
+`[1/200, 0.255]` and `Q_0 >= 0` on `[1/4, 2.005]` by exact Bernstein
+certificates; and the Laurent certificate for every `j = 1..9` and both bulk
+laws with `c_0(j) = Q_0(mu)^j-1 = 0` **exactly** (no `N_max` cap) and
+`c_1+K/N_0+T_0' <= b_j^2` (tightest `gA_4, j = 1`: `1216.783423 <= 1225`).
+Consequently the two-sided `(MI)` holds for every `N >= 3` on this slice
+(the analytic range `[200,infinity)` plus the exact base `[3,199]`), which
+upgrades the imported `[3, 33670873]` range to all `N`, and the `L chi^2`
+constant of law8 Section 7 becomes unconditional in `(MI)`. This note does
+not close O4: the decoder remainder of `X10'` (E22) and the full
+`(P-sound)` for `B > L` are untouched, so **O4 stays OPEN** and
+`(Info-Upper)` is not upgraded.
+
+**Independent audit (2026-12-19, O4 law13 audit).** The note
+[x10-o4-law13-506.md](x10-o4-law13-506.md) is independently audited in
+[x10-o4-law13-506-review.md](x10-o4-law13-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law13_audit.py](verify_506_x10_o4_law13_audit.py),
+`22046` exact checks in 88 s, 28 MB, no shared code): item 1 (the touching
+majorant and the Laurent certificate) **PASS with repairs R-O4L13-2,
+R-O4L13-3, R-O4L13-6** (every `c_0 = 0` exactly, every `c_1`, `K` and
+certificate value reproduces, tightest `gA_4, j = 1`: `1216.783423 <= 1225`;
+the Taylor part is degree 10, and the `F_2` bound was not rigorous as
+displayed); item 2 (the comparison and the gap) **PASS with repair
+R-O4L13-1** (the lemma is true and the gap verified exactly at `N = 200,
+201`, but `97/125 <= N eta_k` is false; corrected proof checked exactly);
+item 3 (`(MI)` for every `N`, base range) **PASS with repairs R-O4L13-4,
+R-O4L13-5** (the tail extension needs `Poly_j >= 1`; the `tau` step is a
+Markov bound, not Theorem 13.8); item 4 (the `L chi^2` arithmetic) **PASS**;
+item 5 (scope) **PASS**; item 6 (the verifier) **PASS with repair
+R-O4L13-7** (`[D1]`/`[D2]` do not test Lemma 13.2's steps, `[J]` does not pin
+the certificate column or `b_j^2`, four statement-level slackenings
+survive); item 7 (this entry) **PASS**. No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L13-1-R-O4L13-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),

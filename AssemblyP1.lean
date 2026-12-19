@@ -65,6 +65,7 @@ import AssemblyP1.Noisy5BLGuardRAM30
 import AssemblyP1.Noisy5BLGuardRAM31
 import AssemblyP1.Noisy5BLGuardRAM32
 import AssemblyP1.Noisy5BLGuardRAM33
+import AssemblyP1.Noisy5BLGuardRAM34
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2293,3 +2294,24 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print AssemblyP1.Noisy5BLGuardRAM33.bndGuardCodeW
 #print AssemblyP1.Noisy5BLGuardRAM33.lGuardCodeW
 #print AssemblyP1.Noisy5BLGuardRAM33.bigCodeW
+
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.restore_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.restore_preserves_oneW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.restore_specW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.sBranchCodeW_writesOnly
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.sBranchW_mem_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.sBranchW_memVal_of_six
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.sBranchW_GMem
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.restore_sBranch_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.primTail_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.uThenS_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.uSPrim_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.vThen_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.gThen_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.smallCode_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.e43_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.e43_runsW_at
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.smallCode_runs_fixed
+#print axioms AssemblyP1.Noisy5BLGuardRAM34.e43_runs_fixed
+#print AssemblyP1.Noisy5BLGuardRAM34.smallCodeW
+#print AssemblyP1.Noisy5BLGuardRAM34.e43CodeW
