@@ -5001,6 +5001,8 @@ above-gate margins are `+0.048283` and `+0.046349`, and `F5_03_149_20` is
 below the gate with `+0.040269`. The universal O5 statement stays **OPEN**;
 O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Independent audit `o5res13audit-20261219` (2026-12-19), [x10-o5-res13-506-review.md](x10-o5-res13-506-review.md), verifier `verify_506_x10_o5_res13_audit.py` (my own code, 110 primes in `[2998313, 2999999]` disjoint from every other O5 set, `6298 checks, 0 failed, OK` on all three family words): items 1-4, 6 and 8 **PASS**; item 5 **PASS with repairs** (R-O5R13-1--R-O5R13-4 applied on this audit branch); item 7 **PASS with notes** (the packet verifier reruns green at 8523 checks and 316 MB; statement-level mutations survive its numeric pins). All three family rows, the tree floor `0.006008949 / 0.006054896 / 0.006241445`, the `0.411008...` necessary condition and the exact search are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED

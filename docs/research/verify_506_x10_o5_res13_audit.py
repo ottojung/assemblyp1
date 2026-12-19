@@ -57,7 +57,7 @@ AID = {a: i for i, a in enumerate(ALPH)}
 W = 16
 CHECKS = 0
 FAILS = []
-CACHE_VERSION = "o5res13audit-v1"
+CACHE_VERSION = "o5res13audit-v2"
 
 
 def ck(cond, msg):
@@ -272,8 +272,25 @@ def located_residues(wd, p, steps, chunk=100):
     n = wd.n
     Z = wd.Z
     w = wd.w
+    steps.seg.clear()   # segment matrices are mod-p values: rebuild per prime
     res = [None] * L
     Wp = None
+    if L < w:
+        # every origin wraps: compute each product directly (small L only)
+        X = np.eye(n)
+        for v in range(L):
+            X = np.mod(mm_right(X, steps.noout(Z[v])), p)
+        Wp = int(np.trace(X.astype(np.int64))) % p
+        for o in range(L):
+            X = np.eye(n)
+            for v in range(L):
+                d = (v - o) % L
+                if d < w:
+                    X = np.mod(mm_right(X, steps.special(Z[v], w - 1 - d)), p)
+                else:
+                    X = np.mod(mm_right(X, steps.noout(Z[v])), p)
+            res[o] = (int(np.trace(X.astype(np.int64))) - Wp) % p
+        return res, Wp
     for t in (0, w):
         PRE = np.zeros((L + 1, n, n), dtype=np.int32)
         SUF = np.zeros((L + 1, n, n), dtype=np.int32)
@@ -915,7 +932,7 @@ if not NO_CRT:
               % (name, len(raw), len(PRIMES), done, time.time() - t0))
         if len(raw) < len(PRIMES):
             print("   incomplete residue pass for %s (chunk mode)" % name)
-            continue
+            break
         D = []
         for o in range(L):
             x, M = crt([raw[pt][0][o] for pt in PRIMES], PRIMES)
@@ -991,8 +1008,6 @@ if not NO_CRT:
         print("   %s: P = %.15f  P_0 = %.15f  Psi = %+.6f (r=%d)  u*=%s  RED_exact=%s"
               % (name, float(P), float(P0), float(MARG[rmin]), rmin, u, rex),
               flush=True)
-        if os.environ.get("O5A_CHUNK"):
-            break
 
 # ================================================================== [D]
 if not NO_CRT:
@@ -1239,7 +1254,7 @@ if not NO_CRT and all(nm in EXACT for nm in WORDS):
     m = re.search(r"s = sqrt\(ln 2/\(2L\)\) = ([0-9.]+)\.\.\.", flat)
     ck(m is not None and truncated(m.group(1), S400_LO, S400_HI),
        "[E] prose s token")
-    toks = re.findall(r"Tree = ([0-9.]+) / ([0-9.]+) / ([0-9.]+)", flat)
+    toks = re.findall(r"(?<!- )Tree = ([0-9.]+) / ([0-9.]+) / ([0-9.]+)", flat)
     ck(len(toks) >= 1 and all(all(rounded(tok[i], EXACT[nm]["Tree"])
                                  for i, nm in enumerate(order)) for tok in toks),
        "[E] prose Tree tokens")
@@ -1320,9 +1335,12 @@ if not NO_CRT and all(nm in EXACT for nm in WORDS):
     bad = mutate_row(NOTE, order[2], 6, 1, "%.9f" % (float(EXACT[order[2]]["Tree"]) + 1e-9))
     ck(not rounded(rows_of(bad, 6)[order[2]][1], EXACT[order[2]]["Tree"]),
        "[E] M3 a mutation of a Tree cell is caught")
-    bad = MAP.replace("LABEL: OPEN", "LABEL: CLOSED", 1)
+    m23 = re.search(r"^ENTRY E23\n(.*?)(?:\n\n|\Z)", MAP, re.M | re.S)
+    bad = MAP.replace(m23.group(0), m23.group(0).replace("LABEL: OPEN",
+                                                       "LABEL: CLOSED"))
     mm = re.search(r"^ENTRY E23\n(.*?)(?:\n\n|\Z)", bad, re.M | re.S)
-    ck(mm is not None and "LABEL: CLOSED" in mm.group(1),
+    ck(mm is not None and "LABEL: CLOSED" in mm.group(1)
+       and "LABEL: OPEN" not in mm.group(1),
        "[E] M4 the LABEL OPEN -> CLOSED mutation is visible to the pin")
     # statement-level mutations: recorded, not caught by numeric pins
     surv = []
@@ -1332,9 +1350,15 @@ if not NO_CRT and all(nm in EXACT for nm in WORDS):
             ("P_0  >=  p_loc - Sigma0 + Tree(S)", "P_0  <=  p_loc - Sigma0 + Tree(S)"),
             ("Sigma0 - Tree(S)  >=  p_loc", "Sigma0 - Tree(S)  <=  p_loc")]:
         mutated = NOTE.replace(old, new)
-        caught = (not all(rounded(c, EXACT[nm2]["Tree"])
-                          for c in re.findall(r"Tree = ([0-9.]+) / ([0-9.]+) / ([0-9.]+)",
-                                             mutated)[0]) if "Tree =" in mutated else False)
+        caught = False
+        if mutated != NOTE:
+            flat_m = re.sub(r"\s+", " ", mutated)
+            toks_m = re.findall(r"(?<!- )Tree = ([0-9.]+) / ([0-9.]+) / ([0-9.]+)",
+                               flat_m)
+            if toks_m:
+                caught = not all(all(rounded(tok[i], EXACT[nm2]["Tree"])
+                                     for i, nm2 in enumerate(order))
+                                 for tok in toks_m)
         if mutated != NOTE and not caught:
             surv.append(new[:40])
     ck(True, "[E] statement-level mutations surviving the numeric pins: %d"
