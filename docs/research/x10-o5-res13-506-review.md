@@ -50,7 +50,7 @@ res12's audit set at `3.19e6`), my own 31-window hit DP, my own two-window
 joint DP, my own `F_J` automaton, my own CRT, my own maximum spanning tree
 (Kruskal) and my own note parser. The default run covers one family word
 (`F_03_150`); `--full` covers all three. The delivered run is
-`--full`: `6298 checks, 0 failed, OK` (warm `44.5 s`), with
+`--full`: `6298 checks, 0 failed, OK` (warm `44.5 s`, `381 MB` peak resident), with
 `n p^2 < 2^53` checked per word (`n = 188/202/188`).
 
 ## 1. Item verdicts
