@@ -7,14 +7,19 @@ import AssemblyP1.Noisy5BLGuardRAM14
 
 The guard `Psi_U'` reads several derived tables that earlier packets took as
 prepared inputs of `GuardIn20W`: the count table, the letter accumulators,
-the `(Q)` table, the genome copy and the scratch constants.  This module
-starts building them inside the program, in the clean word-RAM model of
-`CleanRAMMachine`, with an explicit `O(nL)` step count.
+the `(Q)` table, the genome copy and the scratch constants.  This module does
+not build them yet: it proves reusable infrastructure for a table-building
+loop and the composition of the guard with an arbitrary preprocessing
+prefix.  No table-building `Runs` derivation is proved here.
 
 * `OutFrame`: the memory agrees with the start memory outside two intervals;
   `OutFrame_step` extends an interval by two stores.
-* Section 1: one pass over the genome (`preCode`) that copies the genome to
-  `gBase` (`GMem`) and counts its four letters into `cb` (`CntMem`).
+* Section 1 defines the intended genome pass `preCode` (copy the genome to
+  `gBase` and count its four letters into `cb`).  It is a sketch only: no
+  `Runs` derivation for it is proved, and its loop counter starts at zero
+  while the body increments it, so the loop exits at once (`Runs.done`) and
+  the pass as written does nothing.  The loop has to be redesigned before it
+  can be proved.
 
 No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`,
 `opaque` or `extern` is used.
