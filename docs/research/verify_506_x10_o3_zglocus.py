@@ -23,7 +23,7 @@ Blocks
   G   transfer: a certificate whose support lies in [1, G-q-k] is valid at
       every G' = G (mod q), G' >= G, because E_s is m-independent there
       (M-IND, audited); the same certificate is checked exactly at G+q;
-  M   with --mutate: eight semantic mutations, each of which must be caught.
+  M   with --mutate: nine semantic mutations, each of which must be caught.
 
 Usage: python3 verify_506_x10_o3_zglocus.py [--deep] [--mutate]
 """
