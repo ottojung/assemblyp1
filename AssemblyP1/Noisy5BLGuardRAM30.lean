@@ -44,7 +44,7 @@ open AssemblyP1.Noisy5BLGuardRAM3 (GMem)
 open AssemblyP1.Noisy5BLGuardRAM6 (QTabMem)
 open AssemblyP1.Noisy5BLGuardRAM7 (GB bT bDen)
 open AssemblyP1.Noisy5BLGuardRAM9 (GenomeFlat)
-open AssemblyP1.Noisy5BLGuardRAM15 (SupIn memVal memVal_def lt_pow_width)
+open AssemblyP1.Noisy5BLGuardRAM15 (SupIn memVal memVal_def lt_pow_width one_lt_pow_width)
 open AssemblyP1.Noisy5BLGuardRAM19 (SB cellN cellU cellB2 cellRb cellGb cellCb cellGBase
   cellQBase cellBBase cellFBase GuardIn)
 open AssemblyP1.Noisy5BLGuardRAM27 (SBw nL_lt_SBw SBw_add_lt_width)
@@ -122,16 +122,16 @@ def region (b k : ℕ) (f : ℕ → ℕ) (rest : ℕ → ℕ) : ℕ → ℕ :=
   fun x => if b ≤ x ∧ x < b + k then f (x - b) else rest x
 
 /-- Inside its own region the region function returns `f` of the offset. -/
-theorem region_self (b k : ℕ) (f : ℕ → ℕ) (rest : ℕ → ℕ) {i : ℕ} (hi : i < k) :
+theorem region_self {b k : ℕ} {f : ℕ → ℕ} {rest : ℕ → ℕ} {i : ℕ} (hi : i < k) :
     region b k f rest (b + i) = f i := by
   unfold region
-  rw [if_pos ⟨Nat.le_add_right _ _, by omega⟩, Nat.add_sub_cancel_left]
+  rw [ite_eq_left ⟨Nat.le_add_right _ _, by omega⟩, Nat.add_sub_cancel_left]
 
 /-- Outside its region the region function returns the rest. -/
-theorem region_other (b k : ℕ) (f : ℕ → ℕ) (rest : ℕ → ℕ) {x : ℕ}
+theorem region_other {b k : ℕ} {f : ℕ → ℕ} {rest : ℕ → ℕ} {x : ℕ}
     (h : ¬ (b ≤ x ∧ x < b + k)) : region b k f rest x = rest x := by
   unfold region
-  rw [if_neg h]
+  rw [ite_eq_right h]
 
 /-- The reads region read by index: read `i / L`, position `i % L`. -/
 def readsVal {L n : ℕ} (rr : Fin n → DNARead L) (i : ℕ) : ℕ :=
@@ -159,13 +159,14 @@ def sumVal {L n : ℕ} (rr : Fin n → DNARead L) (i : ℕ) : ℕ :=
 def sqVal {L n : ℕ} (rr : Fin n → DNARead L) (i : ℕ) : ℕ :=
   if _h : i < 4 then letterSqSum rr ⟨i, _h⟩ else 0
 
-/-- The `(Q)` table read by offset: group `i / 9`, word `i % 9` of the group
-(cardinality, four letter sums, four squared letter sums). -/
-def qVal {L n : ℕ} (u : ℕ) (rr : Fin n → DNARead L) (i : ℕ) : ℕ :=
-  if _h : i % 9 = 0 then (qGroup n (GQ u) (i / 9)).card
-  else if _h2 : i % 9 ≤ 4 then
-    groupLetterSum rr (qGroup n (GQ u) (i / 9)) ⟨i % 9 - 1, by omega⟩
-  else groupLetterSqSum rr (qGroup n (GQ u) (i / 9)) ⟨i % 9 - 5, by omega⟩
+/-- The `(Q)` table read at the offset `k` from its base: group `k / 9`,
+word `k % 9` of the group (cardinality, four letter sums, four squared letter
+sums). -/
+def qOff {L n : ℕ} (u : ℕ) (rr : Fin n → DNARead L) (k : ℕ) : ℕ :=
+  if _h : k % 9 = 0 then (qGroup n (GQ u) (k / 9)).card
+  else if _h2 : k % 9 ≤ 4 then
+    groupLetterSum rr (qGroup n (GQ u) (k / 9)) ⟨k % 9 - 1, by omega⟩
+  else groupLetterSqSum rr (qGroup n (GQ u) (k / 9)) ⟨k % 9 - 5, by omega⟩
 
 /-- The genome copy read by index. -/
 def gVal {L : ℕ} (g : DNARead L) (i : ℕ) : ℕ :=
@@ -206,7 +207,7 @@ def guardMem (n L u B2 rb gb cb gBase qbase bndBase : ℕ)
       (region cb 4 (cntVal g)
         (region (n * L + 4) 4 (sumVal rr)
           (region (n * L + 8) 4 (sqVal rr)
-            (region qbase (9 * GQ u) (qVal u rr)
+            (region qbase (9 * GQ u) (qOff u rr)
               (region gBase L (gVal g)
                 (scratchVal n L u B2 rb gb cb gBase qbase bndBase))))))) x
 
@@ -268,11 +269,11 @@ def gbW (n L u : ℕ) : ℕ := rbW n L u + n * L
 /-- The count table base. -/
 def cbW : ℕ := 17
 
-/-- The `(Q)` table base. -/
-def qBaseW : ℕ := 21
+/-- The `(Q)` table base: just above the letter accumulators. -/
+def qBaseW (n L : ℕ) : ℕ := n * L + 16
 
-/-- The genome-copy base. -/
-def gBaseW (u : ℕ) : ℕ := 21 + 9 * GQ u
+/-- The genome-copy base: just above the `(Q)` table. -/
+def gBaseW (n L u : ℕ) : ℕ := n * L + 16 + 9 * GQ u
 
 /-- Under the gate the input size is large: `17 <= n L`. -/
 theorem nL_ge {n L : ℕ} (hW : 35 ≤ W n L) (hL2 : 2 ≤ L) (hLn : L ≤ n) : 17 ≤ n * L := by
@@ -294,6 +295,13 @@ theorem le_two_pow (n : ℕ) : n ≤ 2 ^ n := by
     have h : 2 ^ (k + 1) = 2 * 2 ^ k := by ring
     have hp : 0 < 2 ^ k := by positivity
     omega
+
+/-- `Pw n L` fits a word (the `a = 1` case of `pw_pow_lt_width`, kept separate
+because unifying `Pw ^ 1` with `Pw` is expensive). -/
+theorem Pw_lt_width {n L : ℕ} (hW : 1 ≤ W n L) : Pw n L < 2 ^ width n L := by
+  have h : Pw n L ^ 1 < 2 ^ width n L :=
+    pw_pow_lt_width (n := n) (L := L) (a := 1) (by norm_num) (by omega)
+  rwa [pow_one] at h
 
 /-- A linear expression in `Pw` with small coefficients is below `Pw^2`. -/
 theorem linear_le_pw_sq {n L : ℕ} (hW : 35 ≤ W n L) {c d : ℕ} (hc : c ≤ 2048) (hd : d ≤ 4096) :
@@ -429,41 +437,38 @@ theorem gbW_add_le_pw5 {n L u : ℕ} (hF : GateFacts n L u) :
 
 /-- The `(Q)` table end fits below `Pw^2`. -/
 theorem qBaseW_add_le_pw2 {n L u : ℕ} (hF : GateFacts n L u) :
-    qBaseW + 9 * GQ u ≤ Pw n L ^ 2 := by
-  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+    qBaseW n L + 9 * GQ u ≤ Pw n L ^ 2 := by
   have huP := hF.huP
+  have hnLP := hF.hnLP
   have hGQ : GQ u ≤ 6 * Pw n L + 25 := by unfold GQ; nlinarith
-  have h21 : 21 ≤ Pw n L := by
-    have := hF.h235
-    have : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
-    nlinarith
   unfold qBaseW
-  calc 21 + 9 * GQ u ≤ 21 + 9 * (6 * Pw n L + 25) := by
-        exact Nat.add_le_add_left (Nat.mul_le_mul_left 9 hGQ) 21
-    _ = 54 * Pw n L + 246 := by ring
+  calc n * L + 16 + 9 * GQ u ≤ Pw n L + 16 + 9 * (6 * Pw n L + 25) := by
+        have := Nat.mul_le_mul_left 9 hGQ
+        omega
+    _ = 55 * Pw n L + 241 := by ring
     _ ≤ Pw n L ^ 2 := by
         have h35 : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
-        have h1 : 54 * Pw n L + 246 ≤ 55 * Pw n L := by omega
-        have h2 : 55 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ (by omega)
+        have h1 : 55 * Pw n L + 241 ≤ 56 * Pw n L := by omega
+        have h2 : 56 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ (by omega)
         have h3 : Pw n L * Pw n L = Pw n L ^ 2 := by ring
         omega
 
 /-- The genome-copy end fits below `Pw^2`. -/
 theorem gBaseW_add_le_pw2 {n L u : ℕ} (hF : GateFacts n L u) :
-    gBaseW u + 2 * L ≤ Pw n L ^ 2 := by
-  have hP2 : 2 ≤ Pw n L := AssemblyP1.Noisy5BLGuardRAM2.lePw_of_pow hF.hW
+    gBaseW n L u + 2 * L ≤ Pw n L ^ 2 := by
   have huP := hF.huP
   have hLP := hF.hLP
+  have hnLP := hF.hnLP
   have hGQ : GQ u ≤ 6 * Pw n L + 25 := by unfold GQ; nlinarith
   unfold gBaseW
-  calc 21 + 9 * GQ u + 2 * L ≤ 21 + 9 * (6 * Pw n L + 25) + 2 * Pw n L := by
+  calc n * L + 16 + 9 * GQ u + 2 * L ≤ Pw n L + 16 + 9 * (6 * Pw n L + 25) + 2 * Pw n L := by
         have := Nat.mul_le_mul_left 9 hGQ
         omega
-    _ = 56 * Pw n L + 246 := by ring
+    _ = 57 * Pw n L + 241 := by ring
     _ ≤ Pw n L ^ 2 := by
         have h35 : (2 : ℕ) ^ 35 ≤ Pw n L := hF.h235
-        have h1 : 56 * Pw n L + 246 ≤ 57 * Pw n L := by omega
-        have h2 : 57 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ (by omega)
+        have h1 : 57 * Pw n L + 241 ≤ 58 * Pw n L := by omega
+        have h2 : 58 * Pw n L ≤ Pw n L * Pw n L := Nat.mul_le_mul_right _ (by omega)
         have h3 : Pw n L * Pw n L = Pw n L ^ 2 := by ring
         omega
 
@@ -574,5 +579,285 @@ theorem scratchVal_h15 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 �
 theorem scratchVal_h16 {n L u B2 rb gb cb gBase qbase bndBase : ℕ} (hSB : 17 ≤ SBw n L) :
     scratchVal n L u B2 rb gb cb gBase qbase bndBase (SBw n L + 16) = L := by
   scratch_cell
+
+/-! ## 5. The value lemmas of the regions -/
+
+/-- The read offset of `(i, j)` is inside the read region. -/
+theorem read_off_lt {L n : ℕ} (hL0 : 0 < L) (i : Fin n) (j : Fin L) :
+    i.val * L + j.val < n * L := by
+  have h1 : i.val * L + j.val < i.val * L + L := by have := j.isLt; omega
+  have h2 : i.val * L + L = (i.val + 1) * L := by ring
+  have h3 : (i.val + 1) * L ≤ n * L := Nat.mul_le_mul_right L (by have := i.isLt; omega)
+  rw [h2] at h1
+  exact lt_of_lt_of_le h1 h3
+
+theorem readsVal_read {L n : ℕ} (rr : Fin n → DNARead L) (hL0 : 0 < L)
+    (i : Fin n) (j : Fin L) : readsVal rr (i.val * L + j.val) = (rr i j).val := by
+  have h : i.val * L + j.val < n * L := read_off_lt hL0 i j
+  have h1 : (i.val * L + j.val) % L = j.val := by
+    rw [Nat.mul_add_mod_self_right, Nat.mod_eq_of_lt j.isLt]
+  have h2 : (i.val * L + j.val) / L = i.val := by
+    rw [Nat.mul_comm i.val L, Nat.mul_add_div hL0, Nat.div_eq_of_lt j.isLt, Nat.add_zero]
+  unfold readsVal
+  rw [dif_pos h]
+  simp only [h1, h2]
+
+theorem genomeVal_genome {L : ℕ} (g : DNARead L) (j : Fin L) :
+    genomeVal g j.val = (g j).val := by
+  unfold genomeVal
+  rw [dif_pos j.isLt]
+
+theorem cntVal_cnt {L : ℕ} (g : DNARead L) (a : DNA) : cntVal g a.val = readCount g a := by
+  unfold cntVal
+  rw [dif_pos a.isLt]
+
+theorem sumVal_sum {L n : ℕ} (rr : Fin n → DNARead L) (a : DNA) :
+    sumVal rr a.val = letterSum rr a := by
+  unfold sumVal
+  rw [dif_pos a.isLt]
+
+theorem sqVal_sq {L n : ℕ} (rr : Fin n → DNARead L) (a : DNA) :
+    sqVal rr a.val = letterSqSum rr a := by
+  unfold sqVal
+  rw [dif_pos a.isLt]
+
+theorem gVal_genome {L : ℕ} (g : DNARead L) (j : Fin L) : gVal g j.val = (g j).val := by
+  unfold gVal
+  rw [dif_pos j.isLt]
+
+/-- The `(Q)` table read at a group word: the arithmetic of `k / 9` and `k % 9`
+for `k = j * 9 + off`. -/
+theorem qOff_of {L n u : ℕ} (rr : Fin n → DNARead L) (j off : ℕ) (hoff : off < 9) :
+    qOff u rr (9 * j + off) =
+      (if _h : off = 0 then (qGroup n (GQ u) j).card
+       else if _h2 : off ≤ 4 then groupLetterSum rr (qGroup n (GQ u) j) ⟨off - 1, by omega⟩
+       else groupLetterSqSum rr (qGroup n (GQ u) j) ⟨off - 5, by omega⟩) := by
+  have hmod : (9 * j + off) % 9 = off := by
+    rw [Nat.mul_add_mod_self_left, Nat.mod_eq_of_lt hoff]
+  have hdiv : (9 * j + off) / 9 = j := by
+    rw [Nat.mul_add_div (by norm_num : 0 < 9), Nat.div_eq_of_lt hoff, Nat.add_zero]
+  unfold qOff
+  simp only [hdiv, hmod]
+
+theorem qOff_card {L n u : ℕ} (rr : Fin n → DNARead L) (j : ℕ) :
+    qOff u rr (9 * j + 0) = (qGroup n (GQ u) j).card := by
+  rw [qOff_of rr j 0 (by norm_num), dif_pos rfl]
+
+theorem qOff_sum {L n u : ℕ} (rr : Fin n → DNARead L) (j : ℕ) (a : DNA) :
+    qOff u rr (9 * j + 1 + a.val) = groupLetterSum rr (qGroup n (GQ u) j) a := by
+  have hoff : 1 + a.val < 9 := by have := a.isLt; omega
+  rw [show 9 * j + 1 + a.val = 9 * j + (1 + a.val) by ring,
+    qOff_of rr j (1 + a.val) hoff]
+  rw [dif_neg (by omega), dif_pos (by have := a.isLt; omega)]
+  congr 1
+  exact Fin.ext (by show 1 + a.val - 1 = a.val; omega)
+
+theorem qOff_sq {L n u : ℕ} (rr : Fin n → DNARead L) (j : ℕ) (a : DNA) :
+    qOff u rr (9 * j + 5 + a.val) = groupLetterSqSum rr (qGroup n (GQ u) j) a := by
+  have hoff : 5 + a.val < 9 := by have := a.isLt; omega
+  rw [show 9 * j + 5 + a.val = 9 * j + (5 + a.val) by ring,
+    qOff_of rr j (5 + a.val) hoff]
+  rw [dif_neg (by omega), dif_neg (by have := a.isLt; omega)]
+  congr 1
+  exact Fin.ext (by show 5 + a.val - 5 = a.val; omega)
+
+/-- The memory at an address inside a region, at the `State.mem` level. -/
+theorem mem_guardState {n L u B2 rb gb cb gBase qbase bndBase : ℕ}
+    {g : DNARead L} {rr : Fin n → DNARead L} {x v : ℕ}
+    (hx : x < 2 ^ width n L)
+    (h : guardMem n L u B2 rb gb cb gBase qbase bndBase g rr x = v) :
+    (guardState n L u B2 rb gb cb gBase qbase bndBase g rr).mem (encode (width n L) x) =
+      encode (width n L) v := by
+  show encode (width n L)
+    (guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (encode (width n L) x).val) =
+      encode (width n L) v
+  rw [encode_exact _ _ hx, h]
+
+/-! ## 6. The bundle of numeric facts of the concrete layout -/
+
+/-- Every numeric fact about the concrete layout that the bundle proof
+uses, packaged so that each field can be established in a small context.
+The base `SBw n L = Pw n L ^ 2` is above every low region and below the
+`(BND)` table. -/
+structure LayoutW (n L u : ℕ) : Prop where
+  hSB17 : 17 ≤ SBw n L
+  hLow : 17 ≤ bndBaseW n L u
+  hSB : SBw n L + 32 ≤ bndBaseW n L u
+  hBndDisjR : bndBaseW n L u + 2 * GB L ≤ rbW n L u
+  hDisjG : rbW n L u + n * L ≤ gbW n L u
+  hBndW : bndBaseW n L u + 2 * GB L < 2 ^ width n L
+  hRbW : rbW n L u + n * L + L < 2 ^ width n L
+  hGbW : gbW n L u + L ≤ 2 ^ width n L
+  hCb4 : cbW + 4 ≤ 2 ^ width n L
+  hCbW : cbW < 2 ^ width n L
+  hQw : qBaseW n L + 9 * GQ u < 2 ^ width n L
+  hGw : gBaseW n L u + 2 * L < 2 ^ width n L
+  hAccW : n * L + 12 < 2 ^ width n L
+  hnL12_SB : n * L + 12 ≤ SBw n L
+  hq_SB : qBaseW n L + 9 * GQ u ≤ SBw n L
+  hg_SB : gBaseW n L u + L ≤ SBw n L
+  hrbSB : SBw n L + 32 ≤ rbW n L u
+  hgbSB : SBw n L + 32 ≤ gbW n L u
+  hrbW : rbW n L u < 2 ^ width n L
+  hgbW : gbW n L u < 2 ^ width n L
+  hbndW : bndBaseW n L u < 2 ^ width n L
+  hqbW : qBaseW n L < 2 ^ width n L
+  hgW : gBaseW n L u < 2 ^ width n L
+  hnL4W : n * L + 4 < 2 ^ width n L
+  hnL8W : n * L + 8 < 2 ^ width n L
+  hu2W : u + 2 < 2 ^ width n L
+  h3481W : 3481 * L < 2 ^ width n L
+  h59W : 59 * L < 2 ^ width n L
+  hbTW : bT L u < 2 ^ width n L
+  hbDenW : bDen n L < 2 ^ width n L
+  hGBW : GB L < 2 ^ width n L
+  huW : u < 2 ^ width n L
+  hnW : n < 2 ^ width n L
+  hLW : L < 2 ^ width n L
+  hNLW : n * L < 2 ^ width n L
+  hPwW : Pw n L < 2 ^ width n L
+  hPP : Pw n L + Pw n L ≤ Pw n L ^ 2
+  hPw2W : Pw n L ^ 2 < 2 ^ width n L
+
+/-- `a <= b` propagates through three additions. -/
+theorem le_add3 {a b c d e : ℕ} (h : a ≤ b) : a ≤ b + c + d + e := by
+  have h1 : b ≤ b + c := Nat.le_add_right b c
+  have h2 : b + c ≤ b + c + d := Nat.le_add_right (b + c) d
+  have h3 : b + c + d ≤ b + c + d + e := Nat.le_add_right (b + c + d) e
+  exact le_trans h (le_trans h1 (le_trans h2 h3))
+
+/-! ## 7. Memory value bounds -/
+
+/-- A region whose values and rest fit also fits. -/
+theorem region_lt {n L b k : ℕ} {f rest : ℕ → ℕ}
+    (hf : ∀ i, i < k → f i < 2 ^ width n L) (hrest : ∀ x, rest x < 2 ^ width n L) :
+    ∀ x, region b k f rest x < 2 ^ width n L := by
+  intro x
+  unfold region
+  split_ifs with h
+  · exact hf _ (by omega)
+  · exact hrest x
+
+/-- A DNA letter fits a word. -/
+theorem dna_lt {n L : ℕ} (d : DNA) : d.val < 2 ^ width n L :=
+  lt_pow_width (by have := d.isLt; omega)
+
+theorem readsVal_lt {L n : ℕ} (rr : Fin n → DNARead L) (x : ℕ) :
+    readsVal rr x < 2 ^ width n L := by
+  unfold readsVal
+  split_ifs with h
+  · exact dna_lt _
+  · exact lt_pow_width (by norm_num)
+
+theorem genomeVal_lt {L n : ℕ} (g : DNARead L) (x : ℕ) : genomeVal g x < 2 ^ width n L := by
+  unfold genomeVal
+  split_ifs with h
+  · exact dna_lt _
+  · exact lt_pow_width (by norm_num)
+
+theorem gVal_lt {L n : ℕ} (g : DNARead L) (x : ℕ) : gVal g x < 2 ^ width n L := by
+  unfold gVal
+  split_ifs with h
+  · exact dna_lt _
+  · exact lt_pow_width (by norm_num)
+
+/-! ## 8. The regions of `guardMem` at their addresses -/
+
+theorem guardMem_reads {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {i : ℕ} (hi : i < n * L) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (rb + i) = readsVal rr i := by
+  unfold guardMem
+  rw [region_self (hi := hi)]
+
+theorem guardMem_genome {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {j : ℕ} (hj : j < L) (h1 : rb + n * L ≤ gb) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (gb + j) = genomeVal g j := by
+  unfold guardMem
+  rw [region_other (by omega), region_self (hi := hj)]
+
+theorem guardMem_cnt {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {a : ℕ} (ha : a < 4) (h1 : cb + 4 ≤ rb) (h2 : cb + 4 ≤ gb) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (cb + a) = cntVal g a := by
+  unfold guardMem
+  rw [region_other (by omega), region_other (by omega), region_self (hi := ha)]
+
+theorem guardMem_sum {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {a : ℕ} (ha : a < 4)
+    (h1 : n * L + 12 ≤ rb) (h2 : n * L + 12 ≤ gb) (h3 : cb + 4 ≤ n * L + 4) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (n * L + 4 + a) = sumVal rr a := by
+  unfold guardMem
+  rw [region_other (by omega), region_other (by omega), region_other (by omega),
+    region_self (hi := ha)]
+
+theorem guardMem_sq {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {a : ℕ} (ha : a < 4)
+    (h1 : n * L + 12 ≤ rb) (h2 : n * L + 12 ≤ gb) (h3 : cb + 4 ≤ n * L + 8) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (n * L + 8 + a) = sqVal rr a := by
+  unfold guardMem
+  rw [region_other (by omega), region_other (by omega), region_other (by omega),
+    region_other (by omega), region_self (hi := ha)]
+
+theorem guardMem_q {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {j off : ℕ} (hj : j < GQ u) (hoff : off < 9)
+    (h1 : qbase + 9 * GQ u ≤ rb) (h2 : qbase + 9 * GQ u ≤ gb)
+    (h3 : n * L + 12 ≤ qbase) (h4 : qbase + 9 * GQ u ≤ gBase) (h5 : cb + 4 ≤ qbase) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (qbase + (9 * j + off)) =
+      qOff u rr (9 * j + off) := by
+  unfold guardMem
+  rw [region_other (by omega), region_other (by omega), region_other (by omega),
+    region_other (by omega), region_other (by omega), region_self (hi := by omega)]
+
+theorem guardMem_g {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {j : ℕ} (hj : j < L)
+    (h1 : n * L + 12 ≤ gBase) (h2 : gBase + L ≤ rb) (h3 : gBase + L ≤ gb)
+    (h4 : cb + 4 ≤ gBase) (h5 : qbase + 9 * GQ u ≤ gBase) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr (gBase + j) = gVal g j := by
+  unfold guardMem
+  rw [region_other (by omega), region_other (by omega), region_other (by omega),
+    region_other (by omega), region_other (by omega), region_other (by omega),
+    region_self (hi := hj)]
+
+theorem guardMem_scratch {n L u B2 rb gb cb gBase qbase bndBase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} {x : ℕ}
+    (h1 : x < rb) (h2 : x < gb)
+    (h3 : x < cb ∨ cb + 4 ≤ x)
+    (h4 : x < n * L + 4 ∨ n * L + 12 ≤ x)
+    (h5 : x < qbase ∨ qbase + 9 * GQ u ≤ x)
+    (h6 : x < gBase ∨ gBase + L ≤ x) :
+    guardMem n L u B2 rb gb cb gBase qbase bndBase g rr x =
+      scratchVal n L u B2 rb gb cb gBase qbase bndBase x := by
+  unfold guardMem
+  rcases h3 with h3 | h3 <;> rcases h4 with h4 | h4 <;> rcases h5 with h5 | h5 <;>
+    rcases h6 with h6 | h6 <;>
+    rw [region_other (by omega), region_other (by omega), region_other (by omega),
+      region_other (by omega), region_other (by omega), region_other (by omega),
+      region_other (by omega)]
+
+/-! ## 9. Address fits with small contexts -/
+
+theorem reads_fit {n L rb i : ℕ} (hRbW : rb + n * L + L < 2 ^ width n L) (hi : i < n * L) :
+    rb + i < 2 ^ width n L := by omega
+
+theorem genome_fit {n L gb j : ℕ} (hGbW : gb + L ≤ 2 ^ width n L) (hj : j < L) :
+    gb + j < 2 ^ width n L := by omega
+
+theorem cnt_fit {n L cb a : ℕ} (hCb4 : cb + 4 ≤ 2 ^ width n L) (ha : a < 4) :
+    cb + a < 2 ^ width n L := by omega
+
+theorem acc_fit {n L a : ℕ} (hAccW : n * L + 12 < 2 ^ width n L) (ha : a < 4) :
+    n * L + 4 + a < 2 ^ width n L := by omega
+
+theorem acc_fit2 {n L a : ℕ} (hAccW : n * L + 12 < 2 ^ width n L) (ha : a < 4) :
+    n * L + 8 + a < 2 ^ width n L := by omega
+
+theorem qtab_fit {n L qbase G j off : ℕ} (hQw : qbase + 9 * G < 2 ^ width n L)
+    (hj : j < G) (hoff : off < 9) : qbase + 9 * j + off < 2 ^ width n L := by omega
+
+theorem gmem_fit {n L gBase j : ℕ} (hGw : gBase + 2 * L < 2 ^ width n L) (hj : j < L) :
+    gBase + j < 2 ^ width n L := by omega
+
+theorem one_add_lt_nine (a : DNA) : 1 + a.val < 9 := by have := a.isLt; omega
+
+theorem five_add_lt_nine (a : DNA) : 5 + a.val < 9 := by have := a.isLt; omega
 
 end AssemblyP1.Noisy5BLGuardRAM30
