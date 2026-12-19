@@ -16,7 +16,7 @@ facts as the bundled hypothesis `LayoutW n L u` (obtained once, from
 is what keeps the elaboration of the 44-field record within budget; no proof
 unfolds `Pw = 2^W` and no global heartbeat limit is raised.
 
-* the 21 high scratch cells `SBw + k` (`k <= 16`, `k != 6`) and the five low
+* the 16 high scratch cells `SBw + k` (`k <= 16`, `k != 6`) and the five low
   cells `0..4` are `memVal` lemmas;
 * the six data regions (reads, genome, genome copy, count table, letter
   accumulators, `(Q)` table) are the `ReadsFlat`/`GenomeFlat`/`GMem`/

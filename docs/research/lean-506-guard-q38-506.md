@@ -45,7 +45,7 @@ statement-level mutation suite).
 | (1) Assemble `GuardIn20W`/`SupIn` at `guardState` and prove `exists_guardIn20W` | **DONE.** `Noisy5BLGuardRAM32.exists_guardIn20W`: for every `GateFacts n L u`, `2 <= L`, `B2 < 2^width n L`, genome read `g` and reads `rr`, the state `guardState` at the concrete layout satisfies `GuardIn20W` **and** `SupIn` (Section 1). |
 | (2) Port the `(BND)`/`L`-conditional `Runs` chain from `SB` to `SBw` | **NOT DONE.** The chain is still stated over the fixed-`SB` bundles (Section 3). |
 | (3) Build the derived tables inside the guard in `O(nL)` | **NOT DONE.** They remain prepared inputs (Section 3). |
-| (4) The exact E43 theorem for the inhabited bundle | **PARTIAL.** The exact statement with `C = 800008` is proved over the fixed-`SB` `GuardIn20` bundle (`Noisy5BLGuardRAM31.e43_runs`, q37) and is now known to be about a bundle whose `SBw` analogue is inhabited, but it is not joined to the inhabited bundle (Section 4). |
+| (4) The exact E43 theorem for the inhabited bundle | **NOT DONE.** The exact statement with `C = 800008` is proved over the fixed-`SB` `GuardIn20` bundle (`Noisy5BLGuardRAM31.e43_runs`, q37), but it is not joined to the inhabited `SBw` bundle; the `SBw` analogue of the input bundle being inhabited is not the theorem (Section 4). |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`):
@@ -73,11 +73,11 @@ inhabited.
   `cbW_add4_le_SBw_add`, `nL_add12_le_SBw_add`, `qBaseW_add_le_SBw_add`,
   `gBaseW_add_le_SBw_add`, and `SBw_ge_21` (`Pw >= 2^35` under the gate, so
   `21 <= SBw`; this one is not in `LayoutW` and is proved from `hW`).
-* **The 21 high scratch cells and the 5 low cells.**  `memVal_scratch`
+* **The 16 high scratch cells and the 5 low cells.**  `memVal_scratch`
   turns a `scratchVal` value into a `memVal` fact of `guardState` from the
   six region exclusions, the address fit and the value fit;
   `memVal_h0 .. memVal_h5, memVal_h7 .. memVal_h16` and
-  `memVal_0 .. memVal_4` are the 26 cells.  Each exclusion is closed in a
+  `memVal_0 .. memVal_4` are the 21 cells.  Each exclusion is closed in a
   small context (`omega` with one layout hypothesis), never by unfolding
   `Pw = 2^W`.
 * **The six data regions.**  `reads_at` (`ReadsFlat`), `genome_at`
@@ -90,10 +90,11 @@ inhabited.
   `guardMem_q`/`qOff_*` (`ring` for the associativity of `+`), because the
   rewrite is syntactic.
 * **The three bundles.**  `guardInW_at` (19 fields), `guardIn20W_at`
-  (44 fields) and `supIn_at` (9 fields) are record literals whose field
+  (44 fields) and `supIn_at` (10 fields) are record literals whose field
   terms are the proved lemmas.  The literal assembly itself is cheap when
-  no field is proved inline; the q37 timeout came from field proofs being
-  elaborated inside the literal.
+  no heavy field is proved inline (the five disjunction fields are closed
+  by `omega` in a one-hypothesis context); the q37 timeout came from the
+  heavy field proofs being elaborated inside the literal.
 * **Inhabitation.**  `exists_guardIn20W` bundles them:
   `∃ st rb gb cb gBase qbase bndBase, GuardIn20W st L n u B2 rb gb cb
   gBase qbase bndBase g rr ∧ SupIn st L n u B2 rb gb g rr`, with the
@@ -112,7 +113,7 @@ No global heartbeat limit is raised in the module, and no proof unfolds
 new module only combines their conclusions.
 
 **Non-vacuity.**  The record is a full 44-field structure literal plus the
-9-field `SupIn` literal, so the clean `lake build --wfail` is the proof
+10-field `SupIn` literal, so the clean `lake build --wfail` is the proof
 that no field is missing; the fields are statements about concrete
 addresses (`SBw + k`, `rbW`, `gbW`, `cbW`, `gBaseW`, `qBaseW`, `bndBaseW`)
 and concrete memory values, not `True`.
@@ -210,14 +211,25 @@ blocks redefined at `SBw n L`):
 | `Noisy5BLGuardRAM26` | `bigCode_runs` |
 | `Noisy5BLGuardRAM29` | `restore_spec`, `restore_sBranch_runs`, `primTail_runs`, `uThenS_runs`, `uSPrim_runs`, `vThen_runs`, `gThen_runs`, `smallCode_runs` |
 
+Also stated at the fixed `SB` and needing the same re-proving (they are not
+`Runs` theorems, so they are not in the table): the block definition and
+specs `bumpU`, `execBlock_bumpU_eq`, `bumpU_spec` (`Noisy5BLGuardRAM22`);
+`bndSetup20_specHigh` (`Noisy5BLGuardRAM25`); `uSetup`, `uSetup_spec`
+(`Noisy5BLGuardRAM26`); the `ScratchBelowLayout` layout and
+`exists_scratchBelowLayout` of `Noisy5BLGuardRAM24`/`25`; and the frame
+facts `SB16_not_mem_one_five`, `sBranch_memVal_SB16`
+(`Noisy5BLGuardRAM28`).  The fixed-`SB` obstruction
+`GuardIn20.not_of_SB_lt` (`Noisy5BLGuardRAM22`) is the statement the `SBw`
+layout is designed to evade.
+
 ## Status
 
 - **Done.** Packet item (1): `exists_guardIn20W`.  `lake build --wfail` is
   clean for `Noisy5BLGuardRAM32` and `AssemblyP1`, and every new endpoint
   reports only subsets of `[propext, Classical.choice, Quot.sound]`.
-- **Partial.** Packet item (4): the exact E43 statement with `C = 800008`
-  exists over the fixed-`SB` bundle (q37); the `SBw` bundle is inhabited
-  but the chain is not ported.
+- **Not done.** Packet item (4): the exact E43 statement with `C = 800008`
+  exists over the fixed-`SB` bundle (q37), but it is not joined to the
+  inhabited `SBw` bundle.
 - **Not done.** Packet items (2) and (3).
 - **Exact next step.** Port the `(BND)`/`L`-conditional `Runs` chain from
   `SB` to `SBw`: redefine the setup blocks (`qSetup`, `vumSetup`,
@@ -232,7 +244,7 @@ blocks redefined at `SBw n L`):
   `(S)`-chain input `SupIn` be inhabited for every admissible `n, L`,
   resolving the q37 elaboration blocker?
 - **Result.** Yes.  `exists_guardIn20W` proves it at `guardState` with the
-  concrete layout; the 44-field and 9-field records are assembled from
+  concrete layout; the 44-field and 10-field records are assembled from
   per-field lemmas, and no proof unfolds `Pw = 2^W`.
 - **Epistemic class.** Kernel-checked Lean (`lake build --wfail` clean for
   `Noisy5BLGuardRAM32` and `AssemblyP1`; the new endpoints report only
@@ -249,7 +261,9 @@ blocks redefined at `SBw n L`):
 - **Failed approaches.** (a) Proving the fields inline in the record
   literal (the q37 attempt): a single field's `rw`/`exact` chain leaves the
   unifier to compare large `guardState` applications and times out at
-  200000 and even at 1000000 heartbeats.  (b) `cbW + 4 <= SBw + k` from
+  200000 and even at 1000000 heartbeats (the packet's measurements; the
+  q37 review independently reproduced the timeout at 1.6M heartbeats).
+  (b) `cbW + 4 <= SBw + k` from
   `17 <= SBw`: false for small `k`; the module proves `21 <= SBw` from
   `Pw >= 2^35` instead.  (c) `rw` with `guardMem_q`/`qOff_*` directly on
   the goal: the addresses are equal only up to associativity of `+`, so the
