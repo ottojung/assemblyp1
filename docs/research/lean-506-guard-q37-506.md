@@ -129,10 +129,10 @@ This packet adds `AssemblyP1/Noisy5BLGuardRAM30.lean`:
   `sqVal_sq`, `gVal_genome`, `qOff_*`) and the address lemmas
   `guardMem_reads`, `guardMem_genome`, `guardMem_cnt`, `guardMem_sum`,
   `guardMem_sq`, `guardMem_q`, `guardMem_g`, `guardMem_scratch`.
-* `LayoutW`: the numeric layout facts (37 fields), and the arithmetic
+* `LayoutW`: the numeric layout facts (38 fields), and the arithmetic
   bounds of the region layout (§3 of the module: `bndBaseW + 2 GB <= Pw^4`,
   `rbW + nL + L <= Pw^5`, `gbW + L <= Pw^5`, `qBaseW + 9 GQ <= Pw^2`,
-  `gBaseW + 2 L <= Pw^2`).  `layoutW_facts` proves all 37 fields for every
+  `gBaseW + 2 L <= Pw^2`).  `layoutW_facts` proves all 38 fields for every
   `GateFacts n L u` and `2 <= L`, using standalone width lemmas
   (`bndBaseW_lt_width`, `rbW_lt_width`, `gbW_lt_width`,
   `qBaseW_lt_width`, `gBaseW_lt_width` and the corresponding strict
@@ -216,9 +216,11 @@ It checks no proof term; those are checked by `lake build --wfail`.
 - **Not done.** Packet item (2) (the derived tables remain prepared
   inputs).
 - **Exact next step.** Assemble `GuardIn20W` and `SupIn` at `guardState`
-  (the elaboration of the 44-field record is the blocker; all field
-  ingredients - the region lemmas, the scratch cells, the fits - are in
-  the module), and port the `(BND)`/`L`-conditional `Runs` chain from `SB`
+  (the elaboration of the 44-field record is the blocker; the region
+  lemmas, the scratch cells and the address fits are in the module, and the
+  value-fit bounds for the accumulators and the `(Q)` table, not packaged
+  there, follow from `letterSum_le`, `letterSqSum_le`, `groupLetterSum_le`,
+  `groupLetterSqSum_le` and `qGroup_card`), and port the `(BND)`/`L`-conditional `Runs` chain from `SB`
   to `SBw` so that `e43_runs` applies to the inhabited bundle.
 
 ## Ledger
@@ -258,10 +260,10 @@ It checks no proof term; those are checked by `lake build --wfail`.
   small context and fails in the full one).  (c) A `macro`-based scratch-cell
   walker with a recursive call: a macro cannot reference itself in its own
   quotation; an `elab` with a fuel-recursive loop is used instead.
-- **Recommended next packet.** Finish `LayoutW` (the remaining arithmetic is
-  the only blocker), assemble the inhabited `GuardIn20W`, and port the
-  `(BND)`/`L`-conditional chain to `SBw` so that `e43_runs` applies to the
-  inhabited bundle.
+- **Recommended next packet.** Assemble the inhabited `GuardIn20W` and
+  `SupIn` at `guardState` (package the value-fit bounds above; the record
+  elaboration is the blocker), and port the `(BND)`/`L`-conditional chain to
+  `SBw` so that `e43_runs` applies to the inhabited bundle.
 - **Branch and commit.** `research/506-s50-leanq37-20261219`, based on
   `origin/optimal-noisy` (`6a2847b2`).  Lean commits: `6caae848`
   (`Noisy5BLGuardRAM30`) and `d4d37f39` (`Noisy5BLGuardRAM31`,

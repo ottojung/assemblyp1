@@ -1,13 +1,15 @@
 import AssemblyP1.Noisy5BLGuardRAM27
 
 /-!
-# The width-dependent guard bundle, inhabited (#506 milestone 3, exactly
+# The width-dependent guard bundle (#506 milestone 3, exactly
 `epsilon = 1/20`, E43)
 
 The q37 packet: resolve the fixed-`SB` obstruction of the q33/q25 bundle by
 re-parameterising the guard input bundle to the width-dependent scratch base
-`SBw n L = Pw n L ^ 2` (`AssemblyP1/Noisy5BLGuardRAM27.lean`) and proving the
-resulting bundle inhabited for every admissible `n, L`.
+`SBw n L = Pw n L ^ 2` (`AssemblyP1/Noisy5BLGuardRAM27.lean`) and defining the
+resulting bundle at `SBw n L`.  The bundle is **not yet inhabited**: the
+inhabitation theorem `exists_guardIn20W` is not finished (the record
+assembly at `guardState` exceeds the elaboration budget).
 
 * `GuardInW` is `GuardIn` with every high scratch cell `SB + k` replaced by
   `SBw n L + k`;
@@ -17,13 +19,15 @@ resulting bundle inhabited for every admissible `n, L`.
 * `guardState` is an explicit state: a word-addressed memory defined region
   by region (reads, genome, count table, letter accumulators, `(Q)` table,
   genome copy, scratch cells) with registers `0 = n`, `1 = L`;
-* `exists_guardIn20W`: for every admissible `n, L` (`GateFacts n L u`),
-  every `2 <= L`, every genome read `g` and every family of reads `rr`,
-  there are a state and all bundle parameters satisfying `GuardIn20W` and
-  the `(S)`-chain input `SupIn`.
+* `exists_guardIn20W` (**NOT DONE**): for every admissible `n, L`
+  (`GateFacts n L u`), every `2 <= L`, every genome read `g` and every family
+  of reads `rr`, there should be a state and all bundle parameters satisfying
+  `GuardIn20W` and the `(S)`-chain input `SupIn`.  It is not proved here.
 
 The fixed-`SB` obstruction (`GuardIn20High.not_inhabited_at`, q25) is thus
-resolved: `SBw n L + 3 != n L + 4` (`SBw_ne_acc`, q27).
+resolved at the level of the arithmetic and the definitions
+(`SBw n L + 3 != n L + 4`, `SBw_ne_acc`, q27), not yet by an inhabitation
+proof.
 
 This module constructs the bundle only; it does not port the `Runs`
 theorems of the `(BND)`/`L`-conditional chain to the new bundle.  E43 stays
