@@ -3,9 +3,10 @@
 Status: **research note; unaudited.** Session 50, 2026-12-19, branch
 `research/506-s50-o7quant-20261218`, based on `origin/optimal-noisy`
 (`592f73fe`). It refutes the general form of `(H-cov)` in the two-run
-witness family for every `L >= 20000`, and it isolates (without proving)
-the exact window-mass input that would remove the extra hypothesis of
-Theorem P. It does not decide `(6.1)` in the `L >= 601` window, does not
+witness family for every `L >= 20000` (and Theorem M4 is applied at
+`L >= 10^5`, so its hypothesis is false throughout its stated scope), and
+it isolates (without proving) the exact window-mass input that would
+remove the extra hypothesis of Theorem P. It does not decide `(6.1)` in the `L >= 601` window, does not
 close O7, and does not change E27's label. Exactly `epsilon = 1/20`; no
 Lean.
 
@@ -197,7 +198,8 @@ h(L+1)/h(L) = 2^{1/1000} L/(L+1)
 for `L >= 20000`, using `2^{1/1000} > 2001/2000` (equivalent to
 `(2001/2000)^1000 < 2`) and `L/(L+1) >= 20000/20001`. Hence `h` is
 increasing on `L >= 20000`, and (2.2) follows from its value at `L_0`.
-Combining (2.1), (2.2) and Lemma 2.3 proves Theorem HC.
+Combining (2.1), (2.2) and Lemma 2.3 proves Theorem HC. The stated scope
+of Theorem M4 is `L >= 10^5`, which lies inside the refuted range.
 
 **Verified finite (independent sanity check).** At `L = 4`, `K = 6`, the
 exact rational covariance matrix `M_g` (computed from the read law, not
