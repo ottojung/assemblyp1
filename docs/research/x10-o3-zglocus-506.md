@@ -1,0 +1,532 @@
+# O3 `c = 2`, `q ∤ m`: the ideal-membership route to `Z_G ⊆ locus(g12)` is exactly the conjecture, with exact low-degree certificates in the scanned family, the `rho = 0` sub-case proved, and the deep counts pinned (#506 milestone 2, exactly `eps = 1/20`)
+
+Status: **research note with exact finite checks; NOT independently audited.**
+No Lean formalization, no milestone completion, no leaf upgraded.
+Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
+[joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
+`research/506-s50-o3zglocus-20261219`, based on `origin/optimal-noisy`
+(`f22cfab2`). The exact verifier is
+[verify_506_x10_o3_zglocus.py](verify_506_x10_o3_zglocus.py).
+
+**Audit repair note (2026-12-19, R-O3ZG-1 to R-O3ZG-3).** Independently
+audited in [x10-o3-zglocus-506-review.md](x10-o3-zglocus-506-review.md) with
+[verify_506_x10_o3_zglocus_audit.py](verify_506_x10_o3_zglocus_audit.py)
+(written from scratch, no code shared with the packet verifier).
+R-O3ZG-1: the `q = 4` parenthetical is narrowed -- `24` instances at `q = 4`
+have `min(k,G-k) in {2,3}` but only `8` are degree-2, so the claim is the
+one-directional "every degree-2 case has `min(k,G-k) in {2,3}`", not a
+biconditional (same narrowing in the verdict row, Sec. 4.2 and the gap map).
+R-O3ZG-2: the Sec. 7 sentence citing R-O3S-5 is narrowed -- R-O3S-5 records
+`cut_A` span failures, while the degree-2 cases are the `cut_{g12}`
+degree-0 failures; two pinned certificates sit at those parameter points
+but for a different target. R-O3ZG-3: "fraction-free Gaussian elimination"
+is corrected to exact Gaussian elimination over the rationals, which is
+what the verifier implements. R-O3ZG-4 (verifier docstring only): the `M`
+block runs nine semantic mutations, not eight.
+
+This packet continues the `c = 2` chain after the audited packets
+[x10-o3-s0-506.md](x10-o3-s0-506.md)
+([review](x10-o3-s0-506-review.md), repairs R-O3S0-1..6),
+[x10-o3-revz-506.md](x10-o3-revz-506.md) (R-O3RZ-1..2),
+[x10-o3-limitz-506.md](x10-o3-limitz-506.md) (R-O3LZ-1..4),
+[x10-o3-limit-506.md](x10-o3-limit-506.md) (R-O3L-1..6),
+[x10-o3-force-506.md](x10-o3-force-506.md) (R-O3F-1..4),
+[x10-o3-dindfix-506.md](x10-o3-dindfix-506.md) (R-O3DF-1),
+[x10-o3-mind-506.md](x10-o3-mind-506.md) (R-O3M-1..3),
+[x10-o3-span-506.md](x10-o3-span-506.md) (R-O3S-1..5),
+[x10-o3-ring-506.md](x10-o3-ring-506.md) (R-O3R-1..6),
+[x10-o3-eid-506.md](x10-o3-eid-506.md), the base chain and the
+`ROT-CLS-(1)` chain with their reviews. **All repairs stay in force.**
+The audited statements are used only at their audited scope:
+`TWO-ARC-CLASS`, `C2-FORM`/`C2-DEFECT`, `E-SYSTEM` (unconditional,
+R-O3RC2-1), Lemma E-FIX, `ROT-CLS-ZERO`, `ROT-CLS-11`, Lemma POS-CORR,
+Lemma E-RHO0, Theorem E-FORCE-0, `MID-CLOSED-U`, `BASE-11`, Theorem
+E-FORCE-SPAN, Theorem EFORCE-ROTCLS and Lemma CUT-A-KERNEL; Theorem D-IND,
+Lemma M-IND, Theorem BRIDGE and Corollary TRANSFER (R-O3DF-1); Corollary
+`L-IND` (R-O3L); Theorem LIMIT-REDUCTION (R-O3F, R-O3L); Theorem TAIL-CUT
+and Corollary LIMIT-CONTAIN (R-O3LZ); Theorem LIMIT-Z (R-O3RZ).
+
+The packet asked, in order: (1) prove `Z_G ⊆ locus(g12)` at `L = G`,
+for example by an explicit ideal membership `cut_{g12} in (E_s) +
+(p_i^2 - p_i)` with polynomial multipliers, pinning the multipliers exactly
+if found or stating the largest case proved; (2) if it is proved, the
+`k <-> G-k` symmetry at `L = G` and `Z-UNION` for `L < G`; (3) pin the deep
+`B-E` and zero counts (R-O3S0-5); (4) only then `c = 3`.
+
+What is obtained:
+
+- (1a) **The ideal-membership route is exactly the conjecture, not a
+  weaker sufficient condition** (Theorem IDEAL-EQUIV, Sec. 2, PROVED):
+  in the Boolean quotient `Q[p]/(p_i^2 - p_i)` one has
+  `cut_g in (E_s)` **iff** `Z_L ⊆ locus(g)`, and `(E_s)` is exactly the
+  ideal of functions vanishing on `Z_L`. So a certificate for `cut_{g12}`
+  cannot be found by a general algebraic argument that does not already
+  decide `Z_G ⊆ locus(g12)`; only the specific structure of the `E_s` can
+  help. This explains why the previous packets' span and ideal searches
+  stop where the zero-set statement becomes hard.
+- (1b) **The `rho = 0` sub-case is PROVED** (Theorem Z-RHO0, Sec. 3): for
+  `G = 0 (mod q)` and every admissible `L`, `Z_L = locus(gcd(q,k)) =
+  locus(g12)`. The derivation is the audited `E-FORCE-0` circulant argument
+  (`E_s = -R(s)` for `1 <= s <= q-1` exactly, `R` the `e`-autocorrelation),
+  together with Theorem LOCUS-ZERO for the reverse inclusion. Consequently
+  `q = 2` is **complete**: every non-orbit `k` at `q = 2` forces `G` even,
+  so `Z-G-LOCUS`, `Z-UNION` and the `k <-> G-k` symmetry hold at every
+  admissible `L` for `q = 2` (PROVED).
+- (1c) **Exact certificates in the whole scanned family** (COMPUTED exact,
+  Sec. 4): at `L = G` for every one of the `1080` instances of the deep
+  family (`q <= 6`, `D0 <= 2`, every `rho`, every non-orbit `k`, the O3-s0
+  family), `cut_{g12}` lies in the ideal generated by the `E_s` with
+  multilinear multipliers of degree at most `2`: `1044` instances at degree
+  `0`, `36` at degree `2`, none at degree `1`. Every degree-2 case has
+  `min(k,G-k) in {2,3}` (at `q = 4` every degree-2 case has `k in
+  {2,G-2}`), i.e. it is a
+  boundary shift. Four certificates are pinned coefficient by coefficient
+  and re-evaluated at every binary `p`.
+- (1d) **Transfer to infinitely many `G`** (Theorem TRANSFER-LOW, PROVED;
+  Sec. 5): if a certificate uses only `s <= G-q-k`, then by Lemma M-IND the
+  same identity holds at every `G' = G (mod q)`, `G' >= G`, and since
+  `g12` depends only on `(q,k,rho)`, `Z_{G'} ⊆ locus(g12)` for all of them.
+  In the default family `476` of the `592` instances have such a
+  certificate (COMPUTED), so the inclusion is proved for infinitely many
+  `G` in each of `476` classes; `60` have no stable forms at all (the
+  remainder `G-k in [1,q-1]`), and `56` have stable support but no
+  degree-2 certificate on it.
+- (3) **The deep counts are pinned** (COMPUTED, Sec. 6, closing R-O3S0-5):
+  the packet verifier now asserts every `B-E` count and the all-`L` zero
+  total in **both** modes, `(B,C,D,E) = (592,1324,1324,1324)` and `2748`
+  zeros (`1224` at `L = G`) by default, `(1080,2699,2699,2699)` and `6414`
+  zeros (`2476` at `L = G`, `0` primitive) with `--deep`, instead of
+  printing the deep ones.
+- (2), (4) **Not reached in general.** `Z-G-LOCUS` and `Z-UNION` stay
+  CONJECTURES for `rho != 0` / general `L`, the symmetry at `L < G` stays
+  unproved; `c = 3` is not started.
+
+**O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+## 0. Verdicts
+
+| # | Item | Verdict |
+|---|---|---|
+| 1 | In `R_q = Q[p]/(p_i^2-p_i)`, `cut_g in (E_s)` iff `Z_L ⊆ locus(g)`; `(E_s) = I(Z_L)` | **PROVED** (Theorem IDEAL-EQUIV, Sec. 2) |
+| 2 | Consequence: an ideal certificate for `cut_{g12}` is equivalent to `Z-G-LOCUS` | **PROVED** (Corollary EQUIV-ROUTE, Sec. 2.2) |
+| 3 | `rho = 0`: every admissible `L`, `Z_L = locus(gcd(q,k)) = locus(g12)` | **PROVED** (Theorem Z-RHO0, Sec. 3.1) |
+| 4 | `q = 2`: `Z-G-LOCUS`, `Z-UNION`, `k <-> G-k` at every `L` | **PROVED** (Corollary Q2-COMPLETE, Sec. 3.2) |
+| 5 | `L = G`: `cut_{g12} in (E_s)` with multiplier degree `<= 2`, whole deep family | **COMPUTED exact** (`1080/1080`: `1044` at degree `0`, `36` at degree `2`, `0` at degree `1`; Sec. 4) |
+| 6 | The degree-2 cases | **COMPUTED exact**: every one has `min(k,G-k) in {2,3}` (asserted; at `q = 4` every one has `k in {2,G-2}`, pinned) |
+| 7 | Stable-support certificate transfers to every `G' = G (mod q)`, `G' >= G` | **PROVED** (Theorem TRANSFER-LOW, Sec. 5); **COMPUTED** for `476` of `592` classes |
+| 8 | Deep `B-E` counts and the all-`L` zero count | **COMPUTED exact and PINNED** (Sec. 6, closes R-O3S0-5) |
+| 9 | `Z-G-LOCUS` for `rho != 0` in general | **OPEN** (CONJECTURE; `1080/1080` in the deep family) |
+| 10 | `Z-UNION` for every `L` | **OPEN** (CONJECTURE; `2699/2699` deep) |
+| 11 | The `k <-> G-k` symmetry for `L < G` | **OPEN** (COMPUTED `2699` pairs, `0` asymmetric; proved at `rho = 0`) |
+| 12 | `E-FORCE` for `rho != 0` / `ROT-CLS-(1)` for `h >= 2d` | **OPEN** (unchanged) |
+| 13 | `c = 3` | **NOT STARTED** |
+| 14 | O3 / leaves | **UNCHANGED, O3 OPEN**; no leaf upgraded, milestone 2 not complete |
+
+## 1. Setting and notation
+
+The `c = 2` normal form of Theorem `TWO-ARC-CLASS` with the reduction
+`S = X A`, `T = X X` (Lemma `C2-FORM`, imported audited): `m` with
+`5m < 6L`, `d in [1, m)`, `G = m - d`, `r = m mod d`, `u = w[:d] in {0,1}^d`,
+`w = u^{floor(m/d)} u[:r]` the length-`m` prefix of the `d`-periodic word
+`p = u^infty` (R-RC1-1), `q` the minimal period of `u` (so `q | d`),
+`P = w[:G]`, `v = w[G:m]`, `z = rot_k(P)`, `S = w + v + z`,
+`T = w + w`, `h := m - L`. In the regime `G >= L` one has `h >= d` and
+`m > 6d` for `rho > 0`.
+
+Write `d = q D0`, `G = q T + rho` with `0 <= rho < q`, `K := G - k`,
+`g_1 := gcd(q,k)`, `g_2 := gcd(q,G-k)`, `g_12 := gcd(g_1,g_2)`,
+`Delta_a := p_{a+rho} - p_a`, `f_a(t) := p_{t+a} - p_t`. For `z = rot_k(P)`
+put `e_t := z_t - P_t`, so `b = Delta ++ e` with `e_t = f_k(t)` for `t < K`
+and `e_t = f_{k-rho}(t) = f_k(t) - Delta_{t+k-rho}` for `t >= K`
+(Lemma E-FIX, audited). `k` is a **non-orbit** when `q ∤ k` and
+`q ∤ (G-k)`.
+
+The chain's defect is `D_s := n_11(S,s) - n_11(T,s)` with
+`D_s = sum_j b_j (w_{j-s}+w_{j+s}) + Q_s`,
+`Q_s := sum_{j<m-s} b_j b_{j+s}` (indices mod `m`, Lemma `C2-DEFECT`,
+audited), and `E_s := D_{s+q} - D_s` on `1 <= s <= L-q-1`. This note's
+verifier uses the equivalent integer form
+
+```
+W_s := cut_T(s) - cut_S(s) = 2 D_s,     E'_s := W_{s+q} - W_s = 2 E_s,
+cut_X(s) := sum_j |X_j - X_{j+s}| = popcount(X xor rot(X,s)),
+```
+
+on the `2m`-circle: `2(n_11(S,s)-n_11(T,s)) = W_s` because
+`n_11(X,s) = |X| - cut_X(s)/2` and `|S| = |T| = 2|w|`. Since `E'_s = 2 E_s`
+and `2` is a unit over `Q`, the ideal `(E'_s) = (E_s)`; the zero set
+`Z_L := {p : E_s(p) = 0 for 1 <= s <= L-q-1}` is unchanged. The verifier
+checks the engine against the definitional ordered pair counts
+(`5056` checks, Block A).
+
+## 2. The Boolean quotient: ideal membership is exactly the zero-set inclusion
+
+### 2.1 Theorem IDEAL-EQUIV (PROVED)
+
+Let `q >= 2`, `R_q := Q[p_0,...,p_{q-1}]/(p_i^2 - p_i)`, `I` the ideal of
+`R_q` generated by the `E_s`, `1 <= s <= L-q-1`, and `V(I)` its common zero
+set in `{0,1}^q` (which is `Z_L`).
+
+**Statement.** (a) `I = I(Z_L)`, the ideal of all functions of `R_q` that
+vanish on `Z_L`. (b) For every `g | q`, `cut_g in I` iff `Z_L ⊆ locus(g)`.
+(c) `Z_L = locus(g)` iff `I = (p_i - p_{i+g} : i)`.
+
+*Proof.* The map `f -> (f(x))_{x in {0,1}^q}` is an isomorphism of `Q`-algebras
+`R_q -> Q^{2^q}`. In a product of fields every ideal is of the form
+`prod_{x in Y} 0 x prod_{x not in Y} Q` for a subset `Y`, hence radical, and
+the ideal generated by functions `f_1,...,f_t` is exactly
+`prod_{x : f_1(x)=...=f_t(x)=0} 0 x prod_{x : some f_i(x)!=0} Q`: the ideal of
+functions vanishing on the common zero set. This is (a). For (b), `cut_g` is a
+sum of squares of `p_c - p_{c+g}`, so it vanishes exactly on `locus(g)`;
+then `cut_g in I = I(Z_L)` iff `Z_L ⊆ locus(g)`. For (c), `I = I(locus(g))`
+iff `Z_L = locus(g)` by (a), and `I(locus(g)) = (p_i - p_{i+g})` because
+`locus(g)` is the linear subspace cut out by those forms (the two ideals have
+the same variety and the quotient `R_q/(p_i - p_{i+g})` is the coordinate ring
+`Q^{2^{g}}` of that subspace). `[]`
+
+### 2.2 Corollary EQUIV-ROUTE (PROVED)
+
+At `L = G`, the statement "there are `g_s, h_i` with
+`cut_{g12} = sum_s g_s E_s + sum_i h_i (p_i^2 - p_i)`" is equivalent to
+`Z_G ⊆ locus(g12)`. It is not a sufficient condition that could be easier
+than the target: the quotient by `(p_i^2 - p_i)` is a product of fields, so
+the ideal generated by the `E_s` already contains every function vanishing on
+`Z_G`, and `cut_{g12}` is one of them exactly when `locus(g12)` contains
+`Z_G`.
+
+This is the exact reason the "find polynomial multipliers" route of
+[x10-o3-s0-506.md](x10-o3-s0-506.md) cannot be separated from the
+conjecture: the multipliers exist iff the conjecture is true at the
+instance, and a non-constructive proof of existence is a proof of the
+inclusion. A certificate is useful as an exact *witness* for finitely many
+instances (Sec. 4) or as a *transferable* identity (Sec. 5), not as a route
+around the hard part. Note the difference from Theorem IDEAL-FORCE of
+[x10-o3-mind-506.md](x10-o3-mind-506.md): for the target `cut_A` the
+membership is equivalent to the strong containment `Z_L ⊆ {p k-invariant}`,
+which is false in general (the recorded `(4,4,27,25,26)`), whereas for
+`cut_{g12}` it is equivalent to the target itself.
+
+## 3. The `rho = 0` sub-case
+
+### 3.1 Theorem Z-RHO0 (PROVED)
+
+**Statement.** Let `q >= 2`, `rho = 0` (so `q | G`), `d = q D0`,
+`1 <= k < G`, and let `L` be admissible with `L >= 2q`. Then
+`Z_L = locus(gcd(q,k)) = locus(g12)`, and `b = 0` at every `p in Z_L`.
+
+*Proof.* Since `rho = 0`, `Delta = 0` and `b = 0^d ++ e`. Also `q | G` and
+`q | d`, so `w` is `q`-periodic on the `m`-circle. Hence
+`D_s = sum_{t<G} e_t (p_{t-s}+p_{t+s}) + sum_{t<G-s} e_t e_{t+s}` and, for
+`1 <= s <= q-1`,
+
+```
+E_s = - sum_{G-s-q <= t < G-s} e_t e_{t+s} = - R(s),   R(s) := sum_{c<q} e_c e_{c+s},
+```
+
+because the linear parts cancel by `q`-periodicity of `e` and `p`, the two
+autocorrelations differ only on the `q`-term window `[G-s-q, G-s)`, and
+`e_t e_{t+s}` is `q`-periodic in `t`. The range `s <= q-1` is inside the
+E-system because `L-q-1 >= q-1` iff `L >= 2q`. If `p in Z_L` then `R(s)=0`
+for `1 <= s <= q-1`. The circulant matrix `M` with `M_{ij} = R(i-j)` has
+eigenvalue `|sum_c e_c omega^c|^2 >= 0` at every `q`-th root of unity
+`omega`; since `R(s)=0` for `s != 0`, `M = R(0) I`, so every eigenvalue is
+`R(0)`; at `omega = 1` the eigenvalue is `(sum_c e_c)^2 = 0` (because `z` is
+a permutation of `P`), hence `R(0) = sum_c e_c^2 = 0` and `e = 0`. Since
+`e` is `q`-periodic and `G >= q`, `e = 0` means `p` is `k`-invariant, i.e.
+`minperiod(p) | gcd(q,k)`. Conversely every word of `locus(g12)` is in
+`Z_L` by Theorem LOCUS-ZERO (audited). At `rho = 0` one has
+`g12 = gcd(q,k,G-k) = gcd(q,k)` because `q | G`. Finally `b = 0` at the
+locus (`Delta = 0` and `e = 0`). `[]`
+
+Since `g_1 = g_2 = g_12` at `rho = 0`, the same theorem gives `Z-UNION`
+(`Z_L ⊆ locus(g_1) ∪ locus(g_2)`) and the `k <-> G-k` symmetry
+(`Z(k) = Z(G-k) = locus(g12)`) at `rho = 0`, for every `q`.
+
+The verifier's Block H checks the exact identity `E'_s = -2 R(s)` for
+`1 <= s <= q-1` at every `p` of `200` default / `300` deep `rho = 0`
+instances (`13840` / `45840` checks) and `Z = locus(gcd(q,k))` at each.
+
+### 3.2 Corollary Q2-COMPLETE (PROVED)
+
+At `q = 2`, every non-orbit `k` has `k` and `G-k` odd, so `G` is even, i.e.
+`rho = 0`. By Theorem Z-RHO0 (and `g12 = 1` at `q = 2`), `Z_L` is exactly
+the set of constant words for every admissible `L`, hence `Z-G-LOCUS`,
+`Z-UNION` and the `k <-> G-k` symmetry all hold at `q = 2` for every
+admissible `L`.
+
+This is the largest fully proved case: `q = 2` (all `G`, `D0`, `k`, `L`) and
+`rho = 0` (all `q`). For `q >= 3` and `rho != 0` the statement stays open.
+At `L = G`, `Z-G-LOCUS` would also give the symmetry there, because `g12` is
+invariant under `k <-> G-k`; for `L < G` even that conditional route is not
+available.
+
+## 4. Exact certificates at `L = G` (COMPUTED exact)
+
+### 4.1 Method
+
+For an instance `(q,d,G,k)` at `L = G` the verifier computes the evaluation
+vectors of `E'_s`, `1 <= s <= G-q-1`, on all `2^q` binary `p` (as exact
+integers), and runs exact Gaussian elimination over the rationals
+(`Fraction`) on the columns
+`monomial * E'_s` (monomials multilinear of degree `<= 2`, in the fixed order
+degree then mask, `s` ascending). Membership of `cut_{g12}` in the spanned
+space is decided exactly; the least degree at which it holds is recorded. By
+Theorem IDEAL-EQUIV a certificate is a complete proof of
+`Z_G ⊆ locus(g12)` for that instance.
+
+### 4.2 Result
+
+Every instance of the deep family (`q <= 6`, `D0 <= 2`, every `rho`, every
+non-orbit `k`, `G` the least value `>= 6d+2` in the residue class `rho`) is
+certified:
+
+| `q` | instances | degree `0` | degree `1` | degree `2` |
+|---|---|---|---|---|
+| `2` | `20` | `20` | `0` | `0` |
+| `3` | `80` | `80` | `0` | `0` |
+| `4` | `178` | `170` | `0` | `8` |
+| `5` | `314` | `314` | `0` | `0` |
+| `6` | `488` | `460` | `0` | `28` |
+| total | `1080` | `1044` | `0` | `36` |
+
+Every degree-2 instance has `min(k,G-k) in {2,3}` (at `q = 4` every
+degree-2 instance has `k in {2,G-2}`, pinned; the `q = 6` ones have
+`min in {2,3}`). No instance needs degree exactly `1`. This is a finite statement over the `1080` instances; it does
+not prove the general case (Sec. 7).
+
+### 4.3 Pinned certificates
+
+With `E'_s = W_{s+q} - W_s`, the pinned identities (each re-evaluated at every
+binary `p` by the verifier) include:
+
+```
+(q,d,G,k) = (2,4,22,7):   cut_1 = (1/2) E'_1,
+(q,d,G,k) = (5,5,26,2):   cut_1 = 2 E'_2 + E'_3,
+```
+
+and, at `(q,d,G,k) = (4,4,21,19)` (a recorded span-failure instance,
+R-O3S-5),
+
+```
+cut_1 = g_1 E'_1 + g_3 E'_3 + g_16 E'_16,
+g_1  = -5/2 + (5/4)p_0 + (1/4)p_1 + p_2 - (1/2)p_0p_1 - 2p_0p_2,
+g_3  = -7/4 + (3/4)p_0 + (3/4)p_2 - (3/2)p_0p_2,
+g_16 = 2 - (3/2)p_0 - (3/2)p_1 + 3p_0p_1.
+```
+
+A fourth pin at `(6,6,31,28)` has `43` nonzero coefficients (stored in the
+verifier). The pinned coefficients are the exact result of the elimination;
+they have no observed uniform pattern across instances.
+
+## 5. Transfer to infinitely many `G`
+
+### 5.1 Theorem TRANSFER-LOW (PROVED)
+
+**Statement.** Let `(q,d,G,k)` be an instance with `G > 5d`, `k` non-orbit,
+and suppose `cut_{g12} = sum_{s in Supp} g_s E_s` in `R_q` with
+`Supp ⊆ [1, G-q-k]`. Then for every `G' = G (mod q)` with `G' >= G`,
+`Z_{G'} ⊆ locus(g12)` (where `g12 = gcd(q,k,G'-k)` is the same for all such
+`G'`).
+
+*Proof.* Lemma M-IND (audited, R-O3DF-1) gives `E_s` at `G'` equal to `E_s`
+at `G` for every `s <= G'-q-k`, by induction over steps of `q`; since
+`G' >= G` and `s <= G-q-k <= G'-q-k`, the same polynomial identity holds at
+`G'`. Also `gcd(q,k,G'-k) = gcd(q,k,(G-k) mod q)` depends only on
+`(q,k,rho)`, so the target is unchanged. Apply Theorem IDEAL-EQUIV at
+`G'`. `[]`
+
+This upgrades a finite certificate to an infinite family of `G` (for fixed
+`q, D0, rho, k`). It is the only way found to convert the computed
+certificates into general statements.
+
+### 5.2 Computed classes (COMPUTED exact)
+
+On the default family (`q <= 5`, `D0 <= 2`, every `rho`, every non-orbit `k`,
+`L = G`), searching only for certificates with `Supp ⊆ [1, G-q-k]` and
+degree `<= 2` and then checking the same certificate at `G+q`:
+
+| outcome | count |
+|---|---|
+| certificate with stable support, verified at `G+q` | `476` |
+| no stable forms (`G-q-k < 1`, the remainder) | `60` |
+| stable support but no degree-`<= 2` certificate on it | `56` |
+| total | `592` |
+
+For the `476` transferable classes, Theorem TRANSFER-LOW proves
+`Z_{G'} ⊆ locus(g12)` for every `G' = G (mod q)`, `G' >= G`. The `60` with no
+stable forms are exactly the remainder `G-k in [1,q-1]` of
+[x10-o3-s0-506.md](x10-o3-s0-506.md) (R-O3S0-1), where Proposition
+REMAINDER-UNREACHABLE already showed that no `S0` bound can close the
+`LIMIT-REDUCTION` route; the `56` are a separate limitation of the
+degree-2 ansatz on the stable support.
+
+## 6. The pinned deep counts (closes R-O3S0-5)
+
+Repair R-O3S0-5 of [x10-o3-s0-506-review.md](x10-o3-s0-506-review.md)
+recorded that the s0 packet verifier printed, but did not assert, the
+`--deep` `B-E` counts and the all-`L` zero count. The verifier of this
+packet re-runs the same family and asserts every count in both modes:
+
+| count | default (`q <= 5`) | `--deep` (`q <= 6`) |
+|---|---|---|
+| `B` cases / `Z_G = locus(g12)` | `592 / 592` | `1080 / 1080` |
+| `C` cases / `Z_L ⊆ locus(g1) ∪ locus(g2)` | `1324 / 1324` | `2699 / 2699` |
+| `D` pairs / symmetric | `1324 / 1324` | `2699 / 2699` |
+| `E` cases / `locus(g12) ⊆ Z_L` | `1324 / 1324` | `2699 / 2699` |
+| zeros, all `L` | `2748` | `6414` |
+| zeros at `L = G` | `1224` | `2476` |
+| primitive zeros | `0` | `0` |
+| `(q,d,rho)` instances / `L` values | `28 / 55` | `40 / 87` |
+
+The counts agree with the audited independent engine of
+[x10-o3-s0-506-review.md](x10-o3-s0-506-review.md) exactly. `Z-G-LOCUS`,
+`Z-UNION` and the symmetry remain CONJECTURES: the table is a finite scan.
+
+## 7. The exact obstruction
+
+- **The ideal route is the conjecture** (Theorem IDEAL-EQUIV): there is no
+  algebraic certificate to be found independently of the zero-set
+  inclusion. The computed certificates are exact witnesses per instance,
+  and transferable ones give infinite families, but no certificate can
+  prove the general statement unless its multipliers are proved for all
+  `(q,rho,k,G)`.
+- **The remainder resists transfer**: at `G-k in [1,q-1]` (the `60`
+  no-stable-support classes) `G-q-k <= -1`, so no `E_s` in the support is
+  `G`-stable; this is the same remainder as
+  [x10-o3-s0-506.md](x10-o3-s0-506.md) Sec. 2.3 (R-O3S0-1).
+- **No uniform low-degree pattern**: degree `2` is needed only at
+  boundary shifts (`min(k,G-k) in {2,3}`), degree `1` never; the pinned
+  coefficients show no formula. The linear span already fails at exactly
+  the degree-2 family instances (minimality), and the ideal certificates
+  repair them. [x10-o3-span-506.md](x10-o3-span-506.md) (R-O3S-5) records
+  span failures for `cut_A`, a different target; two of the four pinned
+  certificates here sit at those parameter points (`(4,4,21,19)`,
+  `(6,6,31,28)`) but for `cut_{g12}`.
+- **`rho != 0` is not a rotation of `rho = 0`**: the reversal route is
+  refuted (R-O3S0-3) and the `E` sequences at `k` and `G-k` are not
+  permutations of each other (recorded REFUTED in
+  [x10-o3-s0-506.md](x10-o3-s0-506.md) Sec. 4.3); Theorem Z-RHO0 does not
+  extend by relabelling.
+
+The honest summary: `Z-G-LOCUS` is proved for `q = 2` and `rho = 0`, has
+exact ideal certificates at every scanned instance (`q <= 6` at `L = G`),
+transfers to infinitely many `G` in `476` classes, and remains a CONJECTURE
+in general.
+
+## 8. Verification
+
+[verify_506_x10_o3_zglocus.py](verify_506_x10_o3_zglocus.py) (standard
+library only, exact integers and `Fraction`, no randomness, no floating
+point in any decision; every count is asserted against a `PINS` table in
+both modes, so a reduced range fails the run, every block failure is fatal
+-- `check` raises and `main` returns nonzero -- and `--mutate` runs semantic
+mutations):
+
+- **A** (`5056`). The integer engine `W_s = cut_T(s)-cut_S(s)` and
+  `2(n_11(S,s)-n_11(T,s)) = W_s` against the definitional ordered pair
+  counts, with `S = w+v+z`, `T = w+w` constructed independently.
+- **B-E** (`2748` zeros, `1224` at `L = G`, `0` primitive, default; `6414`,
+  `2476`, `0` deep). The zero-set family of Sec. 6: `Z_G = locus(g12)`,
+  `Z_L ⊆ locus(g1) ∪ locus(g2)`, the symmetry, and `locus(g12) ⊆ Z_L`.
+- **F** (`592` certified instances default, `1080` deep; `584`/`1044` at
+  degree `0`, `8`/`36` at degree `2`, `0` at degree `1`). The certificate
+  scan of Sec. 4.2 and the four pinned certificates of Sec. 4.3, each
+  evaluated as a polynomial identity at every binary `p`.
+- **G** (`476` transfer, `60` no stable support, `56` no certificate of
+  `592`). Sec. 5.2: for every transferable class the certificate is
+  re-checked at `G+q`, together with the M-IND equality of every `E_s` in
+  its support.
+- **H** (`200` instances, `13840` checks default; `300`/`45840` deep). The
+  exact `rho = 0` identity `E'_s = -2 R(s)` for `1 <= s <= q-1` at every
+  `p`, and `Z = locus(gcd(q,k))` (Sec. 3).
+- **M** (`--mutate`, `9/9` caught). Semantic mutations, each a wrong
+  variant that must be detected: `v` and `z` swapped in `S`, `z` rotated by
+  `-k`, `w` read with a one-step index shift, `locus(g1)` used instead of
+  `locus(g12)`, the `E`-range extended by one form, `Z(k)` compared with
+  `Z(k+1)`, the primitive filter read as `minperiod == 1`, one coefficient
+  of a pinned certificate changed, and the transfer sign reversed.
+
+Default run `OK` in about `18` s; `--deep` `OK` in about `90` s;
+`--mutate` `OK` (`9/9` caught) in about `36` s. Peak memory `15` MB
+(measured), far below `1.5` GB.
+
+## 9. Ledger
+
+**Question.** Packet #506/O3, open leaf O3, exactly `eps = 1/20`, `q ∤ m`,
+`c = 2`, `c = 2`-arc normal form: prove `Z_G ⊆ locus(g12)` at `L = G`,
+e.g. by an explicit ideal membership `cut_{g12} in (E_s) + (p_i^2-p_i)`
+with polynomial multipliers, pinning the multipliers or stating the largest
+case proved; if proved, the `k <-> G-k` symmetry at `L = G` and `Z-UNION`
+for `L < G`; pin the deep `B-E` and zero counts; only then `c = 3`.
+
+**Result.** (i) The ideal-membership route is **exactly** the conjecture,
+not a weaker sufficient condition (Theorem IDEAL-EQUIV, PROVED). (ii)
+`rho = 0` is **PROVED** for every admissible `L` (Theorem Z-RHO0), hence
+`q = 2` is complete (Corollary Q2-COMPLETE). (iii) At `L = G`, `cut_{g12}`
+admits an exact certificate of multiplier degree `<= 2` at all `1080` deep
+family instances (`1044` degree `0`, `36` degree `2`, `0` degree `1`), with
+four certificates pinned (COMPUTED exact). (iv) `476` of `592` default
+classes have a stable-support certificate, hence by Theorem TRANSFER-LOW
+(M-IND) the inclusion holds for infinitely many `G` in each; `60` are the
+remainder, `56` have no degree-2 stable certificate (COMPUTED). (v) The
+deep `B-E` counts and the all-`L` zero count are pinned in both modes,
+closing R-O3S0-5 (`1080/2699/2699/2699`, `6414` zeros, `2476` at `L = G`,
+`0` primitive). `Z-G-LOCUS` and `Z-UNION` stay CONJECTURES for
+`rho != 0`/general `L`; `c = 3` is not started. **O3 stays OPEN; no leaf
+upgraded; milestone 2 not complete.**
+
+**Epistemic class.** Analytical proofs: Theorem IDEAL-EQUIV, Corollary
+EQUIV-ROUTE, Theorem Z-RHO0 (re-derivation of the audited `E-FORCE-0`
+circulant argument plus LOCUS-ZERO), Corollary Q2-COMPLETE, Theorem
+TRANSFER-LOW (from the audited M-IND). Exact finite computations, complete
+for the stated ranges only: the certificate scan `q <= 6` at `L = G`, the
+transfer scan `q <= 5`, the pinned certificates, the `B-E` and `H` scans.
+Conjectures: `Z-G-LOCUS`, `Z-UNION`, the `k <-> G-k` symmetry for `L < G`.
+Imported audited results at their audited scope: `TWO-ARC-CLASS`,
+`C2-FORM`/`C2-DEFECT`, `E-SYSTEM` (R-O3RC2-1), Lemma E-FIX, Theorem
+E-FORCE-0, Lemma M-IND (R-O3DF-1), Theorem D-IND (R-O3DF-1), Theorem
+LOCUS-ZERO, Lemma CUT-A-KERNEL, Theorem EFORCE-ROTCLS, Theorem LIMIT-Z
+(R-O3RZ) and the repairs R-O3S0-1..6, R-O3RZ-1..2, R-O3LZ-1..4,
+R-O3L-1..6, R-O3F-1..4, R-O3DF-1, R-O3M-1..3, R-O3S-1..5, R-O3R-1..6.
+No Lean, no general lower bound, no milestone completion.
+
+**Assumptions.** #506 scope lock; exactly `eps = 1/20`; `5m < 6L`;
+binary alphabet in the defect and finite sections; `G >= L` in the two-arc
+sections; exact arithmetic; `p` ranges over every binary `q`-periodic word;
+non-orbit `k` and primitivity only where stated. Theorem Z-RHO0 assumes
+`rho = 0` and `L >= 2q` (implied by admissibility in the regime).
+
+**Evidence.** Secs. 2-7 and [verify_506_x10_o3_zglocus.py](verify_506_x10_o3_zglocus.py)
+(`5056` definitional engine checks, `1080` certified instances with `4`
+pinned certificates, `476` transferable classes checked at `G+q`, `6414`
+zeros with `0` primitive, `13840` exact `rho = 0` identities, `9/9` semantic
+mutations caught; `OK` default, `--deep` and `--mutate`), plus the audited
+statements of the `c = 2` chain.
+
+**Failed approaches.** (i) The general ideal-membership search as a route
+around the conjecture: blocked exactly by Theorem IDEAL-EQUIV (it is the
+conjecture). (ii) Transferring certificates through M-IND beyond the stable
+support: impossible at the remainder `G-k in [1,q-1]` (no stable forms,
+R-O3S0-1). (iii) Extending Theorem Z-RHO0 to `rho != 0` by reversal: the
+reversal route is refuted (R-O3S0-3) and the form sequences are not
+permutations (Sec. 4.3 of [x10-o3-s0-506.md](x10-o3-s0-506.md)); not
+retried. (iv) The linear span certificate for `cut_A` at `k` near `G`:
+recorded R-O3S-5, not retried; the degree-2 certificates here are for
+`cut_{g12}`, not `cut_A`. (v) All previously recorded obstructions stay in
+force: no closed form for `L_s`, the Fourier/circulant route for
+`rho != 0`, the swap symmetry, the per-piece `d`-step proof outside its
+range, the low-`E`-system route, the strong zero-set containment, the plain
+`cut_A` certificate at `(4,4,27,25,26)`, and the symmetry `D_s = D_{m-s}`.
+
+**Recommended next packet.** (i) The only remaining structured target: a
+uniform certificate for `cut_{g12}` on the stable support, i.e. prove
+`cut_{g12} in (L_s : 1 <= s <= S)` for an explicit `S(q,rho,k)`. The
+`476/592` computed classes are the evidence; the `56` failures delimit it.
+(ii) For the remainder `G-k in [1,q-1]`, a direct argument on the short
+`K = G-k < q` run of `b` (no `G`-stable forms exist there). (iii) An
+independent audit of this note and verifier. (iv) Only then `c = 3`.
+
+**Branch and commit.** `research/506-s50-o3zglocus-20261219`, based on
+`origin/optimal-noisy` (`f22cfab2`); this note, its verifier and the O3
+gap-map update are committed there (signed commit, `Co-authored-by` per
+AGENTS.md).
