@@ -4813,6 +4813,24 @@ gate. The universal O5 statement stays **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Independent audit `o5res10fixaudit-20261219` (2026-12-19), [x10-o5-res10-506-review.md](x10-o5-res10-506-review.md), verifier `verify_506_x10_o5_res10_audit.py` (my own code, 106 primes in `[5348263, 5349997]` disjoint from every other O5 set, default 1354 checks, `--full` 3783 checks, 0 failed, `OK`): items 1-6 **PASS**; item 7 **PASS with notes** (the packet's 6051 checks rerun green; the located floor check and the Section 0 prose are not pinned); item 8 **PASS with** R-O5R10-3. All three family rows reproduce exactly with the disjoint prime set; the covering `RES''' <= {1/3 < P <= c+s}`, the four floors and the Route-B refutation are re-derived. Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R10-1--R-O5R10-3 (applied on this audit branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O5 res11 packet; unaudited).**
+[x10-o5-res11-506.md](x10-o5-res11-506.md) (exact verifier
+`verify_506_x10_o5_res11.py`) attacks the band `{1/3 < P <= c+s}`. Proved: the
+no-hit step `Q = 1 - p_loc - P[N=0] - P[N>=2, O_0^c] <= 1 - p_loc - P[N=0]`,
+hence `RES''' cap {P[N=0] >= z} subseteq {1/3 < P <= c - 2z + s}` (with
+`c - 2(0.06) + s <= 0.468991910282...`, against the res10 `c+s <=
+0.588991910282...`), and the spaced far-hit independence for `31`-separated
+origins: `P_0 <= p_loc prod (1-f(e))`, `P <= p_loc prod + 1 - p_loc`, and the
+necessary condition `prod >= (P-1+p_loc)/p_loc` on `RES'''`. The three-word
+exact search at `L = 400` (`F_08_151`, `F_14_150`, `F_02_152`; 108 primes in
+`[3898417, 3899989]`, a prime set disjoint from every other O5 set on record)
+finds no `RES'''` member and no above-gate word with `Psi <= s`: the
+above-gate margins are `+0.046365` and `+0.048345`, and `F_02_152` is below
+the gate with `+0.044368`. The exact no-hit band on the three words is
+`P <= 0.465000 / 0.463939 / 0.466120`; the spaced ceiling is weak there
+(`prod (1-f) = 0.969443`, covering `0.588829`). The universal O5 statement
+stays **OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
