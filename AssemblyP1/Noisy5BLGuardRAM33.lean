@@ -977,4 +977,451 @@ theorem bndGuard_runsW {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
   · rw [hout2]
     rfl
 
+/-! ## 6. The `(S)` branch at `SBw n L` -/
+
+open AssemblyP1.Noisy5BLGuardRAM22 (rSetA rSetV rSetB memVal_lt mov_regVal
+  mem_eq_of_memVal_eq testL17 testL17_length testL17_runs testL17_val rLt SupIn.of_mem_eq)
+open AssemblyP1.Noisy5BLGuardRAM18 (sConjCode sConj_runs sConj_runsW)
+open AssemblyP1.Noisy5BLGuardRAM23 (vumFits_at_u34_of_gateSmall)
+open AssemblyP1.Noisy5BLGuardRAM24 (GateFacts.of_gateSmall)
+open AssemblyP1.Noisy5BLGuardQ7 (SconjSmall gateSmall)
+
+/-- `GuardIn20W` is determined by the memory image plus the two register
+values. -/
+theorem GuardIn20W.of_mem_eq {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
+    {st t : State (width n L)} {g : DNARead L} {rr : Fin n → DNARead L}
+    (hbin : GuardIn20W st L n u B2 rb gb cb gBase qbase bndBase g rr)
+    (hmem : t.mem = st.mem) (hN : regVal t 0 = n) (hL : regVal t 1 = L) :
+    GuardIn20W t L n u B2 rb gb cb gBase qbase bndBase g rr := by
+  have h0 := GuardInW.of_mem_eq hbin.toGuardInW hmem hN hL
+  refine { h0 with
+    hMem0 := ?_, hMemRb := ?_, hMemGb := ?_, hMemL := ?_, hBndBase := ?_, hC0v := ?_,
+    hL59v := ?_, hBTv := ?_, hBDenv := ?_, hGBv := ?_, hZero := ?_, hOnev := ?_,
+    hBndDisjR := hbin.hBndDisjR, hDisjG := hbin.hDisjG, hBndW := hbin.hBndW,
+    hRbW := hbin.hRbW, hGbW := hbin.hGbW, hLow := hbin.hLow, hSB := hbin.hSB,
+    hCbOut := hbin.hCbOut, hAcc4Out := hbin.hAcc4Out, hAcc8Out := hbin.hAcc8Out,
+    hAccW := hbin.hAccW, hQOut := hbin.hQOut, hGBaseOut := hbin.hGBaseOut }
+  · rw [memVal_def, hmem]; exact hbin.hMem0
+  · rw [memVal_def, hmem]; exact hbin.hMemRb
+  · rw [memVal_def, hmem]; exact hbin.hMemGb
+  · rw [memVal_def, hmem]; exact hbin.hMemL
+  · rw [memVal_def, hmem]; exact hbin.hBndBase
+  · rw [memVal_def, hmem]; exact hbin.hC0v
+  · rw [memVal_def, hmem]; exact hbin.hL59v
+  · rw [memVal_def, hmem]; exact hbin.hBTv
+  · rw [memVal_def, hmem]; exact hbin.hBDenv
+  · rw [memVal_def, hmem]; exact hbin.hGBv
+  · rw [memVal_def, hmem]; exact hbin.hZero
+  · rw [memVal_def, hmem]; exact hbin.hOnev
+
+/-- The exponent bump at `SBw n L`. -/
+def bumpUW (n L : ℕ) : List Instr :=
+  [.imm rSetA 1, .load rSetV rSetA, .imm rSetB 34, .bin .add rSetV rSetV rSetB,
+   .store rSetA rSetV, .mov 2 rSetV, .imm rSetB (SBw n L + 0), .load 17 rSetB]
+
+theorem bumpUW_length (n L : ℕ) : (bumpUW n L).length = 8 := rfl
+
+theorem execBlock_bumpUW_eq {L n : ℕ} (st : State (width n L)) :
+    execBlock (bumpUW n L) st =
+      (Instr.load 17 rSetB).exec ((Instr.imm rSetB (SBw n L + 0)).exec
+        ((Instr.mov 2 rSetV).exec
+          ((Instr.store rSetA rSetV).exec
+            ((Instr.bin .add rSetV rSetV rSetB).exec
+              ((Instr.imm rSetB 34).exec
+                ((Instr.load rSetV rSetA).exec
+                  ((Instr.imm rSetA 1).exec st))))))) := rfl
+
+theorem bumpUW_runs {L n : ℕ} (st : State (width n L)) :
+    Runs (block (bumpUW n L)) st (execBlock (bumpUW n L) st) 17 := by
+  have h := AssemblyP1.CleanRAMMachine.block_runs (bumpUW n L) st
+  rw [show 2 * (bumpUW n L).length + 1 = 17 by rw [bumpUW_length]] at h
+  exact h
+
+/-- The bump block at `SBw n L`. -/
+theorem bumpUW_spec {L n u cb : ℕ} (hLa : LayoutW n L u) (st : State (width n L))
+    (hU : memVal st 1 = u) (hUw : u + 34 < 2 ^ width n L)
+    (hCb : memVal st (SBw n L + 0) = cb) (hCbW : cb < 2 ^ width n L) :
+    memVal (execBlock (bumpUW n L) st) 1 = u + 34 ∧
+    regVal (execBlock (bumpUW n L) st) 2 = u + 34 ∧
+    regVal (execBlock (bumpUW n L) st) 17 = cb ∧
+    regVal (execBlock (bumpUW n L) st) 1 = regVal st 1 ∧
+    regVal (execBlock (bumpUW n L) st) 0 = regVal st 0 ∧
+    (∀ β, β < 2 ^ width n L → β ≠ 1 →
+      memVal (execBlock (bumpUW n L) st) β = memVal st β) := by
+  have h1w : 1 < 2 ^ width n L := one_lt_pow_width n L
+  have huW : u < 2 ^ width n L := hU ▸ memVal_lt st 1
+  let st1 := (Instr.imm rSetA 1).exec st
+  let st2 := (Instr.load rSetV rSetA).exec st1
+  let st3 := (Instr.imm rSetB 34).exec st2
+  let st4 := (Instr.bin .add rSetV rSetV rSetB).exec st3
+  let st5 := (Instr.store rSetA rSetV).exec st4
+  let st6 := (Instr.mov 2 rSetV).exec st5
+  let st7 := (Instr.imm rSetB (SBw n L + 0)).exec st6
+  let st8 := (Instr.load 17 rSetB).exec st7
+  have hfull : execBlock (bumpUW n L) st = st8 := by
+    rw [execBlock_bumpUW_eq]
+  have hA1 : regVal st1 rSetA = 1 := AssemblyP1.Noisy5BLGuardRAM2.imm_val st rSetA 1 h1w
+  have hm1 : memVal st1 1 = u := hU
+  have hV2 : regVal st2 rSetV = u :=
+    AssemblyP1.Noisy5BLGuardRAM15.load_memVal st1 rSetV rSetA 1 u hA1 hm1 huW
+  have hA2 : regVal st2 rSetA = 1 :=
+    (AssemblyP1.CleanRAMSparseAccum.at_put_other st1 rSetV rSetA _ (by decide)).trans hA1
+  have hB3 : regVal st3 rSetB = 34 :=
+    AssemblyP1.Noisy5BLGuardRAM2.imm_val st2 rSetB 34 (lt_pow_width (by norm_num))
+  have hV3 : regVal st3 rSetV = u :=
+    (AssemblyP1.CleanRAMSparseAccum.at_put_other st2 rSetB rSetV _ (by decide)).trans hV2
+  have hA3 : regVal st3 rSetA = 1 :=
+    (AssemblyP1.CleanRAMSparseAccum.at_put_other st2 rSetB rSetA _ (by decide)).trans hA2
+  have hV4 : regVal st4 rSetV = u + 34 :=
+    AssemblyP1.Noisy5BLGuardRAM2.bin_add_val st3 rSetV rSetV rSetB u 34 hV3 hB3 hUw
+  have hA4 : regVal st4 rSetA = 1 :=
+    (AssemblyP1.CleanRAMSparseAccum.at_put_other st3 rSetV rSetA _ (by decide)).trans hA3
+  have hm5 : memVal st5 1 = u + 34 :=
+    AssemblyP1.Noisy5BLGuardRAM15.memVal_store_same st4 rSetA rSetV 1 (u + 34) hA4 hV4
+  have hV5 : regVal st5 rSetV = u + 34 := hV4
+  have hV6 : regVal st6 2 = u + 34 := (mov_regVal st5 2 rSetV).trans hV5
+  have hB7 : regVal st7 rSetB = SBw n L + 0 :=
+    AssemblyP1.Noisy5BLGuardRAM2.imm_val st6 rSetB (SBw n L + 0)
+      (SBw_add_lt_width hLa (by norm_num))
+  have hm7 : memVal st7 (SBw n L + 0) = cb := by
+    have h5 : memVal st5 (SBw n L + 0) = memVal st4 (SBw n L + 0) :=
+      AssemblyP1.Noisy5BLGuardRAM15.memVal_store_other st4 rSetA rSetV 1 (u + 34)
+        (SBw n L + 0) hA4 hV4 (by have := hLa.hSB17; omega)
+        (SBw_add_lt_width hLa (by norm_num))
+    have h4 : memVal st4 (SBw n L + 0) = memVal st (SBw n L + 0) := rfl
+    calc memVal st7 (SBw n L + 0) = memVal st6 (SBw n L + 0) := rfl
+      _ = memVal st5 (SBw n L + 0) := rfl
+      _ = memVal st4 (SBw n L + 0) := h5
+      _ = memVal st (SBw n L + 0) := h4
+      _ = cb := hCb
+  have h17 : regVal st8 17 = cb :=
+    AssemblyP1.Noisy5BLGuardRAM15.load_memVal st7 17 rSetB (SBw n L + 0) cb hB7 hm7 hCbW
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hfull]; exact hm5.trans rfl
+  · rw [hfull]; exact hV6
+  · rw [hfull]; exact h17
+  · rw [hfull]
+    exact AssemblyP1.Noisy5BLGuardRAM2.regVal_execBlock_of_preserves (bumpUW n L) st 1
+      (by simp [bumpUW, AssemblyP1.CleanRAMRegisterFrame.preservesInstr]; decide)
+  · rw [hfull]
+    exact AssemblyP1.Noisy5BLGuardRAM2.regVal_execBlock_of_preserves (bumpUW n L) st 0
+      (by simp [bumpUW, AssemblyP1.CleanRAMRegisterFrame.preservesInstr]; decide)
+  · intro β hβw hβ
+    rw [hfull]
+    have h5 : memVal st5 β = memVal st4 β :=
+      AssemblyP1.Noisy5BLGuardRAM15.memVal_store_other st4 rSetA rSetV 1 (u + 34) β hA4 hV4
+        hβ hβw
+    calc memVal st8 β = memVal st7 β := rfl
+      _ = memVal st6 β := rfl
+      _ = memVal st5 β := rfl
+      _ = memVal st4 β := h5
+      _ = memVal st β := rfl
+
+/-- The `(S)` branch at `SBw n L`: bump the exponent from `SBw`, then run the
+q28 `(S)` chain. -/
+def sBranchCodeW (n L : ℕ) : Code := (block (bumpUW n L)).seq sConjCode
+
+/-- **The `(S)` chain at `u + 34` from `SBw n L`.** -/
+theorem sBranch_runsW {L n u B2 rb gb cb : ℕ} (hLa : LayoutW n L u) (hn : 0 < n)
+    (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu6 : 6 ≤ u) (h17 : L ≤ 17)
+    (hgateS : gateSmall L (u + 34) n = true)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hGenW : gb + L ≤ 2 ^ width n L) (hReadW : rb + n * L + L < 2 ^ width n L)
+    (hin : AssemblyP1.Noisy5BLGuardRAM15.SupIn st L n u B2 rb gb g rr)
+    (hNr : regVal st 0 = n)
+    (hCb : memVal st (SBw n L + 0) = cb) (hCb4 : cb + 4 ≤ 2 ^ width n L)
+    (hCb1 : 1 < cb)
+    (hCnt : CntMem st cb (fun a => readCount g a))
+    (hAcc : AccMem st (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr))
+    (hAccW : n * L + 12 < 2 ^ width n L)
+    (hUw : u + 34 < 2 ^ width n L) :
+    ∃ t K, Runs (sBranchCodeW n L) st t K ∧ K ≤ 200000 * (n * L + 1) ∧
+      regVal t outOK = (if SconjSmall hL0 hL2 (u + 34) n g rr then 1 else 0) := by
+  have hrun0 : Runs (block (bumpUW n L)) st (execBlock (bumpUW n L) st) 17 :=
+    bumpUW_runs st
+  have hCbW : cb < 2 ^ width n L := by omega
+  obtain ⟨hm1, hV2, h17r, hL1, hN1, hframe⟩ :=
+    bumpUW_spec hLa st hin.hU hUw hCb hCbW
+  have hin34 : AssemblyP1.Noisy5BLGuardRAM15.SupIn (execBlock (bumpUW n L) st) L n
+      (u + 34) B2 rb gb g rr := by
+    refine ⟨?_, hin.h8r, hin.h8g, ?_, ?_, ?_, hm1, ?_, ?_, ?_⟩
+    · rw [hL1]; exact hin.hL
+    · intro i j
+      have hiLj : i.val * L + j.val < n * L := by
+        have h1 : i.val * L + j.val < i.val * L + L := by have := j.isLt; omega
+        have h2 : i.val * L + L = (i.val + 1) * L := by ring
+        have h3 : (i.val + 1) * L ≤ n * L :=
+          Nat.mul_le_mul_right L (by have := i.isLt; omega)
+        rw [h2] at h1
+        exact lt_of_lt_of_le h1 h3
+      rw [mem_eq_of_memVal_eq (hframe (rb + i.val * L + j.val)
+        (by omega) (by have := hin.h8r; omega))]
+      exact hin.hReads i j
+    · intro j
+      rw [mem_eq_of_memVal_eq (hframe (gb + j.val) (by have hj := j.isLt; omega)
+        (by have := hin.h8g; omega))]
+      exact hin.hGenome j
+    · rw [hframe 0 (lt_pow_width (by norm_num)) (by norm_num)]
+      exact hin.hN
+    · rw [hframe 2 (lt_pow_width (by norm_num)) (by norm_num)]
+      exact hin.hB2
+    · rw [hframe 3 (lt_pow_width (by norm_num)) (by norm_num)]
+      exact hin.hRb
+    · rw [hframe 4 (lt_pow_width (by norm_num)) (by norm_num)]
+      exact hin.hGb
+  have hCnt0 : CntMem (execBlock (bumpUW n L) st) cb (fun a => readCount g a) := by
+    intro a
+    rw [mem_eq_of_memVal_eq (hframe (cb + a.val) (by have := hCb4; omega)
+      (by have := hCb1; omega))]
+    exact hCnt a
+  have hAcc0 : AccMem (execBlock (bumpUW n L) st) (n * L + 4) (n * L + 8)
+      (letterSum rr) (letterSqSum rr) := by
+    obtain ⟨hA1, hA2⟩ := hAcc
+    constructor
+    · intro a
+      have hNL2 : 2 ≤ n * L := Nat.mul_le_mul hn hL2
+      rw [mem_eq_of_memVal_eq (hframe (n * L + 4 + a.val)
+        (by have := a.isLt; omega) (by have := a.isLt; omega))]
+      exact hA1 a
+    · intro a
+      have hNL2 : 2 ≤ n * L := Nat.mul_le_mul hn hL2
+      rw [mem_eq_of_memVal_eq (hframe (n * L + 8 + a.val)
+        (by have := a.isLt; omega) (by have := a.isLt; omega))]
+      exact hA2 a
+  have hfits : AssemblyP1.Noisy5BLGuardRAM2.VumFits n L (u + 34) rr g :=
+    vumFits_at_u34_of_gateSmall hgateS hL2 hu6 rr g
+  obtain ⟨t, K, hrunS, hK, hout⟩ :=
+    sConj_runsW hn hL0 hL2 (execBlock (bumpUW n L) st) g rr cb
+      (GateFacts.of_gateSmall hgateS hL2 (by omega)) (by omega) h17 B2 rb gb
+      hB2def hGenW hReadW hin34 (hN1.trans hNr) hV2 h17r hCb4 hCnt0 hAcc0 hfits
+  refine ⟨t, 1 + 17 + K, Runs.seq hrun0 hrunS, ?_, hout⟩
+  have hNL : n ≤ n * L := by
+    have : 1 ≤ L := by omega
+    exact Nat.le_mul_of_pos_right n this
+  have hLm : L * (974 * n + 7222) ≤ 17 * (974 * n + 7222) :=
+    Nat.mul_le_mul_right _ h17
+  have hLm' : 17 * (974 * n + 7222) = 16558 * n + 122774 := by ring
+  rw [hLm'] at hLm
+  omega
+
+/-- The `L`-conditional guard at `SBw n L`. -/
+def lGuardCodeW (n L : ℕ) : Code :=
+  (block testL17).seq (.branch rLt (sBranchCodeW n L) (bndGuardCodeW n L))
+
+/-- **The `L`-conditional guard at `SBw n L`.** -/
+theorem lGuard_runsW {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
+    (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu6 : 6 ≤ u)
+    (hgate : gate L u n = true) (hgateS : gateSmall L (u + 34) n = true)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hbin : GuardIn20W st L n u B2 rb gb cb gBase qbase bndBase g rr)
+    (hsup : AssemblyP1.Noisy5BLGuardRAM15.SupIn st L n u B2 rb gb g rr)
+    (hCb1 : 1 < cb) (hUw : u + 34 < 2 ^ width n L) :
+    ∃ t K, Runs (lGuardCodeW n L) st t K ∧ K ≤ 400000 * (n * L + 1) ∧
+      regVal t outOK = (if L ≤ 17 then
+          (if SconjSmall hL0 hL2 (u + 34) n g rr then 1 else 0)
+        else (if allOK L n u hn hL0 g rr then 1 else 0)) := by
+  have hin : GuardInW st L n u B2 rb gb cb gBase qbase g rr := hbin.toGuardInW
+  have hrun0 := testL17_runs st
+  have hmem0 : (execBlock testL17 st).mem = st.mem :=
+    AssemblyP1.Noisy5BLGuardRAM2.mem_execBlock_of_all testL17 st (by decide)
+  have hN0 : regVal (execBlock testL17 st) 0 = n :=
+    (AssemblyP1.Noisy5BLGuardRAM2.regVal_execBlock_of_preserves testL17 st 0 (by decide)).trans
+      hbin.hN
+  have hL0r : regVal (execBlock testL17 st) 1 = L :=
+    (AssemblyP1.Noisy5BLGuardRAM2.regVal_execBlock_of_preserves testL17 st 1 (by decide)).trans
+      hbin.hL
+  have hbin0 : GuardIn20W (execBlock testL17 st) L n u B2 rb gb cb gBase qbase bndBase g rr :=
+    GuardIn20W.of_mem_eq hbin hmem0 hN0 hL0r
+  have hsup0 : AssemblyP1.Noisy5BLGuardRAM15.SupIn (execBlock testL17 st) L n u B2 rb gb g rr :=
+    SupIn.of_mem_eq hsup hmem0
+      (AssemblyP1.Noisy5BLGuardRAM2.regVal_execBlock_of_preserves testL17 st 1 (by decide))
+  have hCb0 : memVal (execBlock testL17 st) (SBw n L + 0) = cb := by
+    rw [memVal_def, hmem0]; exact hbin.hCb
+  have hCnt0 : CntMem (execBlock testL17 st) cb (fun a => readCount g a) := by
+    intro a
+    rw [hmem0]
+    exact hbin.hCnt a
+  have hAcc0 : AccMem (execBlock testL17 st) (n * L + 4) (n * L + 8)
+      (letterSum rr) (letterSqSum rr) := by
+    obtain ⟨hA1, hA2⟩ := hbin.hAcc
+    constructor
+    · intro a; rw [hmem0]; exact hA1 a
+    · intro a; rw [hmem0]; exact hA2 a
+  have hval := testL17_val st
+  by_cases h17 : L ≤ 17
+  · have hone : regVal (execBlock testL17 st) rLt = 1 := by
+      rw [hval, ite_eq_left (by rw [hbin.hL]; omega)]
+    obtain ⟨t, K, hrun1, hK1, hout1⟩ :=
+      sBranch_runsW hLa hn hL0 hL2 hu6 h17 hgateS (execBlock testL17 st) g rr hB2def
+        hbin.hGbW hbin.hRbW hsup0 hN0 hCb0 hbin.hCb4 hCb1 hCnt0 hAcc0 hbin.hAccW hUw
+    have hone' : ((execBlock testL17 st).get rLt).val = 1 := hone
+    refine ⟨t, 1 + 5 + (1 + K), Runs.seq hrun0 (Runs.yes (by rw [hone']; norm_num) hrun1),
+      ?_, ?_⟩
+    · omega
+    · rw [hout1, ite_eq_left h17]
+  · have hlt : ¬ regVal st 1 < 18 := by rw [hbin.hL]; omega
+    have hzero : regVal (execBlock testL17 st) rLt = 0 := by rw [hval, ite_eq_right hlt]
+    have hzero' : ((execBlock testL17 st).get rLt).val = 0 := hzero
+    obtain ⟨t, K, hrun1, hK1, hout1⟩ :=
+      bndGuard_runsW hLa hn hL0 hL2 hu6 hgate (execBlock testL17 st) g rr hbin0
+    refine ⟨t, 1 + 5 + (1 + K), Runs.seq hrun0 (Runs.no hzero' hrun1), ?_, ?_⟩
+    · omega
+    · rw [hout1, ite_eq_right h17]
+
+/-- The `(U')` setup at `SBw n L`. -/
+def uSetupW (n L : ℕ) : List (Reg × ℕ) :=
+  [(AssemblyP1.Noisy5BLGuardRAM.rOne, SBw n L + 7),
+   (AssemblyP1.Noisy5BLGuardRAM.rSumBase, SBw n L + 3),
+   (AssemblyP1.Noisy5BLGuardRAM.rSqBase, SBw n L + 4)]
+
+theorem uSetupW_length (n L : ℕ) : (uSetupW n L).length = 3 := rfl
+
+/-- The values loaded by `uSetupW`. -/
+def uValsW (n L : ℕ) : Reg → ℕ
+  | 10 => 1
+  | 15 => n * L + 4
+  | 16 => n * L + 8
+  | _ => 0
+
+theorem uValsW_one (n L : ℕ) : uValsW n L AssemblyP1.Noisy5BLGuardRAM.rOne = 1 := rfl
+theorem uValsW_sum (n L : ℕ) : uValsW n L AssemblyP1.Noisy5BLGuardRAM.rSumBase = n * L + 4 := rfl
+theorem uValsW_sq (n L : ℕ) : uValsW n L AssemblyP1.Noisy5BLGuardRAM.rSqBase = n * L + 8 := rfl
+
+/-- The `(U')` setup reads its three `SBw` cells and changes no memory. -/
+theorem uSetupW_spec {L n u B2 rb gb cb gBase qbase : ℕ} {g : DNARead L}
+    {rr : Fin n → DNARead L} (hLa : LayoutW n L u) (st : State (width n L))
+    (hin : GuardInW st L n u B2 rb gb cb gBase qbase g rr) :
+    regVal (execBlock (ldList (uSetupW n L)) st) AssemblyP1.Noisy5BLGuardRAM.rOne = 1 ∧
+      regVal (execBlock (ldList (uSetupW n L)) st) AssemblyP1.Noisy5BLGuardRAM.rSumBase =
+        n * L + 4 ∧
+      regVal (execBlock (ldList (uSetupW n L)) st) AssemblyP1.Noisy5BLGuardRAM.rSqBase =
+        n * L + 8 ∧
+      (execBlock (ldList (uSetupW n L)) st).mem = st.mem := by
+  have h := ldList_spec st (uSetupW n L) (uValsW n L)
+    (by simp [uSetupW]; decide) (by simp [uSetupW]; decide)
+    (by
+      intro a ha
+      obtain ⟨r, hr⟩ := ha
+      simp only [uSetupW, List.mem_cons, List.mem_nil_iff, Prod.mk.injEq] at hr
+      rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | h
+      · exact SBw_add_lt_width hLa (by norm_num)
+      · exact SBw_add_lt_width hLa (by norm_num)
+      · exact SBw_add_lt_width hLa (by norm_num)
+      · exact absurd h (by simp))
+    (by
+      intro r a hr
+      simp only [uSetupW, List.mem_cons, List.mem_nil_iff, Prod.mk.injEq] at hr
+      rcases hr with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | h
+      · show memVal st (SBw n L + 7) = uValsW n L AssemblyP1.Noisy5BLGuardRAM.rOne
+        rw [uValsW_one]
+        exact hin.hOne
+      · show memVal st (SBw n L + 3) = uValsW n L AssemblyP1.Noisy5BLGuardRAM.rSumBase
+        rw [uValsW_sum]
+        exact hin.hNL4
+      · show memVal st (SBw n L + 4) = uValsW n L AssemblyP1.Noisy5BLGuardRAM.rSqBase
+        rw [uValsW_sq]
+        exact hin.hNL8
+      · exact absurd h (by simp))
+  refine ⟨?_, ?_, ?_, h.2⟩
+  · have := h.1 AssemblyP1.Noisy5BLGuardRAM.rOne (SBw n L + 7) (by simp [uSetupW])
+    rwa [uValsW_one] at this
+  · have := h.1 AssemblyP1.Noisy5BLGuardRAM.rSumBase (SBw n L + 3) (by simp [uSetupW])
+    rwa [uValsW_sum] at this
+  · have := h.1 AssemblyP1.Noisy5BLGuardRAM.rSqBase (SBw n L + 4) (by simp [uSetupW])
+    rwa [uValsW_sq] at this
+
+/-- The large-`L` assembly at `SBw n L`. -/
+def bigCodeW (n L : ℕ) : Code :=
+  .seq (block (ldList (uSetupW n L)))
+    (.seq AssemblyP1.Noisy5BLGuardRAM.uCode (.branch outOK (lGuardCodeW n L) failCode))
+
+open AssemblyP1.Noisy5BLGuardRAM (uCode uCode_runs uWordFits_of_gate uStatFits_of_gate
+  uOK_value rN rL rOne rSumBase rSqBase)
+
+/-- **The large-`L` branch at `SBw n L`.** -/
+theorem bigCode_runsW {L n u B2 rb gb cb gBase qbase bndBase : ℕ}
+    (hLa : LayoutW n L u) (hn : 0 < n) (hL0 : 0 < L) (hL2 : 2 ≤ L) (hu3 : 3 ≤ u)
+    (hu6 : 6 ≤ u) (hgate : gate L u n = true)
+    (st : State (width n L)) (g : DNARead L) (rr : Fin n → DNARead L)
+    (hB2def : B2 = 2 * 56 ^ (L - 1))
+    (hbin : GuardIn20W st L n u B2 rb gb cb gBase qbase bndBase g rr)
+    (hsup : AssemblyP1.Noisy5BLGuardRAM15.SupIn st L n u B2 rb gb g rr)
+    (hCb1 : 1 < cb) (hUw : u + 34 < 2 ^ width n L) (h18 : 18 ≤ L) :
+    ∃ t K, Runs (bigCodeW n L) st t K ∧ K ≤ 800000 * (n * L + 1) ∧
+      regVal t outOK = (if AssemblyP1.Noisy5BLGuardExact.psiOK hn hL0 hL2 u g rr then 1 else 0) := by
+  have hin : GuardInW st L n u B2 rb gb cb gBase qbase g rr := hbin.toGuardInW
+  have hgateS : gateSmall L (u + 34) n = true :=
+    AssemblyP1.Noisy5BLGuardRAM26.gateSmall_at_u34_of_gate hgate hL2
+  have hrun0 : Runs (block (ldList (uSetupW n L))) st
+      (execBlock (ldList (uSetupW n L)) st) 13 := by
+    have h := AssemblyP1.CleanRAMMachine.block_runs (ldList (uSetupW n L)) st
+    rw [show 2 * (ldList (uSetupW n L)).length + 1 = 13 by
+      rw [ldList_length, uSetupW_length]] at h
+    exact h
+  obtain ⟨hOne, hSumB, hSqB, hmem0⟩ := uSetupW_spec hLa st hin
+  have hN0 : regVal (execBlock (ldList (uSetupW n L)) st) rN = n :=
+    (AssemblyP1.Noisy5BLGuardRAM.regVal_of_preserves hrun0
+      (ldList_preserves (uSetupW n L) (r := rN) (by decide)
+        (by simp [uSetupW]; decide))).trans hin.hN
+  have hL0r : regVal (execBlock (ldList (uSetupW n L)) st) rL = L :=
+    (AssemblyP1.Noisy5BLGuardRAM.regVal_of_preserves hrun0
+      (ldList_preserves (uSetupW n L) (r := rL) (by decide)
+        (by simp [uSetupW]; decide))).trans hin.hL
+  have hAcc0 : AccMem (execBlock (ldList (uSetupW n L)) st) (n * L + 4) (n * L + 8)
+      (letterSum rr) (letterSqSum rr) := by
+    obtain ⟨hA1, hA2⟩ := hin.hAcc
+    constructor
+    · intro a; rw [hmem0]; exact hA1 a
+    · intro a; rw [hmem0]; exact hA2 a
+  have wf := uWordFits_of_gate hgate hL2 hu3
+  have sf := uStatFits_of_gate hgate hL2 hu3 rr
+  obtain ⟨t1, hrunU, hOK1, hmem1⟩ :=
+    uCode_runs (execBlock (ldList (uSetupW n L)) st) rr (n * L + 4) (n * L + 8)
+      hN0 hL0r hOne hSumB hSqB hAcc0
+      (by have := wf.hlayout; omega) (by have := wf.hlayout; omega)
+      wf.h4w wf.hw1 wf.hw2 sf.hsfit sf.hqfit sf.hsqmul sf.hS1 sf.hS2
+      sf.hfit1 wf.h180 sf.hfit2 sf.hfit3 sf.hfit4 sf.hfit5 wf.h37 sf.hfit6 sf.hfit7
+  have hOK : regVal t1 outOK = (if AssemblyP1.Noisy5BLGuardExact.uOK rr then 1 else 0) := by
+    rw [hOK1]
+    exact uOK_value (by omega) rr
+  have hN1 : regVal t1 rN = n :=
+    (AssemblyP1.Noisy5BLGuardRAM.regVal_of_preserves hrunU AssemblyP1.Noisy5BLGuardRAM26.uCode_preserves_zero_one.1).trans hN0
+  have hL1 : regVal t1 rL = L :=
+    (AssemblyP1.Noisy5BLGuardRAM.regVal_of_preserves hrunU AssemblyP1.Noisy5BLGuardRAM26.uCode_preserves_zero_one.2).trans hL0r
+  have hmem : t1.mem = st.mem := hmem1.trans hmem0
+  have hbin1 : GuardIn20W t1 L n u B2 rb gb cb gBase qbase bndBase g rr :=
+    GuardIn20W.of_mem_eq hbin hmem hN1 hL1
+  have hsup1 : AssemblyP1.Noisy5BLGuardRAM15.SupIn t1 L n u B2 rb gb g rr :=
+    SupIn.of_mem_eq hsup hmem (hL1.trans hin.hL.symm)
+  cases hu : AssemblyP1.Noisy5BLGuardExact.uOK rr with
+  | false =>
+    have hz : (t1.get outOK).val = 0 := hOK.trans (by simp [hu])
+    have hrunB : Runs (.branch outOK (lGuardCodeW n L) failCode) t1
+        (execBlock [Instr.imm outOK 0] t1) (1 + 3) :=
+      Runs.no hz (fail_runs t1)
+    refine ⟨_, _, Runs.seq hrun0 (Runs.seq hrunU hrunB), by omega, ?_⟩
+    rw [fail_val]
+    have hpsi : ¬ AssemblyP1.Noisy5BLGuardExact.psiOK hn hL0 hL2 u g rr = true := by
+      intro hp
+      have := (AssemblyP1.Noisy5BLGuardRAM24.psiOK_big_iff hn hL0 hL2 u g rr h18).mp hp
+      rw [hu] at this
+      exact Bool.noConfusion this.2
+    rw [ite_eq_right hpsi]
+  | true =>
+    have ho : (t1.get outOK).val = 1 := hOK.trans (by simp [hu])
+    obtain ⟨t2, K, hrunL, hKL, hout⟩ :=
+      lGuard_runsW hLa hn hL0 hL2 hu6 hgate hgateS t1 g rr hB2def hbin1 hsup1 hCb1 hUw
+    have hrunB : Runs (.branch outOK (lGuardCodeW n L) failCode) t1 t2 (1 + K) :=
+      Runs.yes (by rw [ho]; norm_num) hrunL
+    refine ⟨t2, 1 + 13 + (1 + 111 + (1 + K)), Runs.seq hrun0 (Runs.seq hrunU hrunB),
+      by omega, ?_⟩
+    rw [hout, ite_eq_right (by omega)]
+    have hiff : AssemblyP1.Noisy5BLGuardExact.psiOK hn hL0 hL2 u g rr = true ↔
+        allOK L n u hn hL0 g rr = true := by
+      rw [AssemblyP1.Noisy5BLGuardRAM24.psiOK_big_iff hn hL0 hL2 u g rr h18]
+      simp [hu]
+    exact (AssemblyP1.Noisy5BLGuardRAM11.if_eq_if hiff).symm
+
 end AssemblyP1.Noisy5BLGuardRAM33
