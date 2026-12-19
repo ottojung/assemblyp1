@@ -13,9 +13,9 @@ Blocks
       the repaired one-coordinate conclusion (every interval carrying
       >= 7/8 under g carries > 1/8 under S).  Also the n = 2 and n = 3
       values E[Psi] > 3/8.
-  [B] the exact counterexample to the marginal inference: two-coordinate
-      laws with a box witness, a marginal J with mu_S(J) = 1/2 > 1/8, and
-      E[Psi] = 5/16 < 3/8.
+  [B] the exact counterexample to the marginal inference: K = 20 centred
+      coordinates with a (7/8,1/8) box witness, a marginal J with
+      mu_S(J) = 7/8 > 1/8, and E[Psi] = 1/8 < 3/8.
   [C] exhaustive search over every (6.1)-box at the pair, L = 4,
       n = 1 and n = 2: the inert upper side, the exact number of boxes
       with Pr_g >= 7/8, the maximum Pr_S among them, and the absence of a
@@ -57,8 +57,7 @@ def killed(fn, msg):
 # ---------------------------------------------------------------- basics
 def windows(word, L):
     m = len(word)
-    return sorted({word[i:] + word[:i] for i in [0]} |
-                  {"".join(word[(i + t) % m] for t in range(L)) for i in range(m)})
+    return sorted({"".join(word[(i + t) % m] for t in range(L)) for i in range(m)})
 
 
 def read_law(word, L):
@@ -291,8 +290,8 @@ def block_B():
     check(prs == Fr(0), "[B] box mass under S")
     check(prs <= Fr(1, 8), "[B] box is a (7/8,1/8) witness")
     J = tuple(range(-10, 11))
-    mu_g = sum(p for v, p in TOY_X.items() if v in J)
-    mu_S = sum(p for v, p in TOY_X.items() if v in J)
+    mu_g = sum(p for v, p in marginal(g, 0).items() if v in J)
+    mu_S = sum(p for v, p in marginal(S, 0).items() if v in J)
     check(mu_g == Fr(7, 8), "[B] marginal mass under g")
     check(mu_g == mu_S, "[B] coordinate 0 has identical marginals")
     check(mu_S > Fr(1, 8), "[B] the displayed marginal step mu_S <= 1/8 is FALSE")
@@ -348,16 +347,20 @@ def box_search(L, n, threshold=Fr(7, 8), center=True):
         wg[idx[k]] = int(v * den)
     for k, v in JS.items():
         ws[idx[k]] = int(v * den)
-    pgv = [Fr(sum(wg[i] * keys[i][c] for i in range(N)), den) for c in range(len(Tg))]
+    # (6.1) centres the box at the clean window probability p_g(w) = D_w(g)/|g|,
+    # not at phi_g(w) = E_g[F_w] (E_g[T_w] = p_g(w), not E_g[F_w] = p_g(w)).
+    pgv = [Fr(sum(1 for i in range(len(g))
+                  if "".join(g[(i + t) % len(g)] for t in range(L)) == w), len(g))
+           for w in Tg]
     vals = [sorted({keys[i][c] for i in range(N)}) for c in range(len(Tg))]
     cand = []
     for c in range(len(Tg)):
         vs = vals[c]
         seen = []
-        for a in range(-1, len(vs)):
-            for b in range(a, len(vs)):
-                lo = vs[a] if a >= 0 else None
-                hi = vs[b] if b < len(vs) else None
+        for lo in [None] + vs:
+            for hi in [None] + vs:
+                if lo is not None and hi is not None and lo > hi:
+                    continue
                 if center:
                     if lo is not None and lo > pgv[c]:
                         continue
@@ -429,15 +432,15 @@ def block_C():
     check(eta < Fr(1, len(g)), "[C] inert upper box side: eta_L < 1/m")
     N1, b1, m1, l1 = box_search(L, 1)
     check(N1 == 81, "[C] support pin n=1")
-    check(b1 == 9, "[C] boxes with Pr_g >= 7/8 pin n=1")
+    check(b1 == 2, "[C] boxes with Pr_g >= 7/8 pin n=1")
     check(m1 == 1, "[C] max Pr_S among them is 1 pin n=1")
-    check(l1 == Fr(2252471, 2400000), "[C] min Pr_S pin n=1")
+    check(l1 == Fr(4390259, 5400000), "[C] min Pr_S pin n=1")
     check(l1 > Fr(1, 8), "[C] min Pr_S above 1/8: no witness n=1")
     N2, b2, m2, l2 = box_search(L, 2)
     check(N2 == 2965, "[C] support pin n=2")
-    check(b2 == 389, "[C] boxes with Pr_g >= 7/8 pin n=2")
+    check(b2 == 5, "[C] boxes with Pr_g >= 7/8 pin n=2")
     check(m2 == 1, "[C] max Pr_S among them is 1 pin n=2")
-    check(l2 == Fr(6992651881303, 8640000000000), "[C] min Pr_S pin n=2")
+    check(l2 == Fr(12697791279209, 14580000000000), "[C] min Pr_S pin n=2")
     check(l2 > Fr(1, 8), "[C] min Pr_S above 1/8: no witness n=2")
 
 
@@ -468,9 +471,9 @@ def block_D():
     mu_S = sum(p for v, p in TOY_X.items() if -10 <= v <= 10)
     killed(lambda: check(mu_S <= Fr(1, 8), "[D] M4"),
            "[D] M4 toy marginal bound must fail")
-    # M5: the box threshold pin at L=4, n=1 (1/2 gives 768 boxes)
+    # M5: the box threshold pin at L=4, n=1 (1/2 gives 15 boxes)
     N, boxes_half, _, _ = box_search(4, 1, threshold=Fr(1, 2))
-    killed(lambda: check(boxes_half == 9, "[D] M5"),
+    killed(lambda: check(boxes_half == 2, "[D] M5"),
            "[D] M5 threshold 1/2 must change the box count")
     # M6: shifting only 9 coordinates changes the box mass under S
     g, S = toy_meanshifts()
@@ -480,7 +483,7 @@ def block_D():
            "[D] M6 fewer shifted coordinates must change the S mass")
     # M7: a non-centred interval family finds boxes that are not (6.1) boxes
     N, boxes_uncentred, _, _ = box_search(4, 1, center=False)
-    killed(lambda: check(boxes_uncentred == 9, "[D] M7"),
+    killed(lambda: check(boxes_uncentred == 2, "[D] M7"),
            "[D] M7 uncentred family must differ from the (6.1) family")
 
 
