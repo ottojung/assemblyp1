@@ -18,8 +18,10 @@ Blocks
   [F] the full sweep L = 4..600: only L = 465 has no certified window
   [G] Table 1 of the note, parsed exactly and re-checked
   [H] real mutations, each killed at a named instance
+  [I] (--long only) the certificate at every L in [601,640] and the pinned
+      certificate at L = 5000, w_0
 
-Run:  python3 docs/research/verify_506_x10_o7_be.py
+Run:  python3 docs/research/verify_506_x10_o7_be.py [--long]
 """
 
 from fractions import Fraction as Fr
@@ -56,16 +58,16 @@ def sqrt_lower(value, bits=64):
     """Rational lower bound of sqrt(value) (value >= 0)."""
     if value == 0:
         return Fr(0)
-    scaled = isqrt(value.numerator * (10 ** bits) ** 2 // value.denominator)
-    return Fr(scaled, 10 ** bits)
+    p, q = value.numerator, value.denominator
+    return Fr(isqrt(p * q * (10 ** bits) ** 2), q * 10 ** bits)
 
 
 def sqrt_upper(value, bits=64):
     """Rational upper bound of sqrt(value) (value >= 0)."""
     if value == 0:
         return Fr(0)
-    scaled = isqrt(value.numerator * (10 ** bits) ** 2 // value.denominator) + 1
-    return Fr(scaled, 10 ** bits)
+    p, q = value.numerator, value.denominator
+    return Fr(isqrt(p * q * (10 ** bits) ** 2) + 1, q * 10 ** bits)
 
 
 def profiles(L, name):
@@ -436,9 +438,29 @@ def block_H():
     check(phi_lower(z) > Fr(7, 8), "[H] m5 real instance")
 
 
+def block_I():
+    # [I] beyond the audited range (long)
+    for L in range(601, 641):
+        g, g2 = moments(L)
+        name, r = sweep_row(L, g, g2)
+        check(name is not None, "[I] certified at L=%d" % L)
+    L = 5000
+    g, g2 = moments(L)
+    mu_g, mu_S, e2_S, var_g = window_moments(L, "w0", g, g2)
+    n = n_of(L)
+    var_S = e2_S - mu_S ** 2
+    check(mu_g - mu_S > 0, "[I] positive mean gap at L=5000 w0")
+    check((mu_g - mu_S) * isqrt(n) / sqrt_upper(var_S) >= Fr(47261, 50),
+          "[I] shift pin at L=5000 w0")
+    r = certificate(L, "w0", g, g2)
+    check("E" in r and r["E"] >= 445558, "[I] E pin at L=5000 w0")
+    check(r["eps"] <= Fr(109, 10 ** 10), "[I] eps pin at L=5000 w0")
+
+
 def main():
     if not NOTE.is_file():
         raise SystemExit("FAIL: missing " + str(NOTE))
+    long_run = "--long" in sys.argv[1:]
     block_A()
     block_B()
     block_C()
@@ -447,6 +469,8 @@ def main():
     block_F()
     block_G()
     block_H()
+    if long_run:
+        block_I()
     print("OK (%d exact checks)" % CHECKS)
 
 
