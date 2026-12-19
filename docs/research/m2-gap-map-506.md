@@ -976,6 +976,32 @@ residual labelled open. All Sec. 5 censuses reproduce on independent code
 `B(2,4)`, `B(2,5)` and ternary cap 14 are now backed by audit `[E]`/`[F]`/
 `[G]` (R-L5-3). No leaf is upgraded: O1 stays **OPEN**.
 
+**Progress, not a closure (2026-12-19, O1 length-rigidity + Euler-fibre
+packet).** The note [x10-o1-rig-506.md](x10-o1-rig-506.md) (not
+independently audited; exact verifier
+[verify_506_x10_o1_rig.py](verify_506_x10_o1_rig.py), 550 checks) attacks
+the two next steps the L5 audit recommends. (a) Length rigidity:
+`|C| = |Y|` is proved for equal-`(2,3)` simple-cycle pairs when
+`min(|C|,|Y|) <= L-1` (Theorem 2.1 there) and at `L = 3, 4` for every pair
+(Theorem 2.2 there); it stays **OPEN** at `L >= 5` (Conjecture 2.3 there).
+Complete censuses of the de Bruijn universes `B(2,4)` (`L = 5`: 179
+cycles, 353 degree-2 pairs, 12 degree-3 pairs) and `B(2,5)` (`L = 6`:
+30176 cycles, 3727830 degree-2 pairs, 29384 degree-3 pairs) find no
+unequal-length group at degree 2, at degree 3, or at `(2,3)`; without
+simplicity unequal-length homometric primitive pairs exist (incomparable
+lengths 12 and 16 at `L = 5`), so simplicity is essential. At `B(2,5)`
+the shared-edge structure of every equal-`(2,3)` pair has an even number
+`r >= 2` of maximal shared paths (histogram
+`0:1, 2:5, 4:688, 6:16554, 8:10120, 10:2016`), never `r = 1`.
+(b) Shared-edge `k >= 2` residual: for a two-petal graph with one shared
+path, `t_w = (m+m2)^s m^{a-1} m2^{b-1}` and the Euler-fibre quotient is
+exactly `Q = (m+m2-1)!/(m! m2!)`, independent of the path lengths
+(Lemma 3.1, Theorem 3.2 there), so `Q = 1` exactly when
+`min(m,m2) = 1` (Corollary 3.3 there): the Euler-fibre identity alone
+cannot exclude the residual, as Exhibit S already realizes `Q = 1` with
+`F = 1`; the general `r >= 2` quotient is not computed. O1 stays
+**OPEN**: no branch, selector or constant changes.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
