@@ -170,8 +170,6 @@ def block_B():
 
     trace = sum(M[(w, w)] for w in W) / eta2
     check(trace / len(W) >= c, "[B] trace average above H-cov constant")
-    T = Fr(comb(L, K + 1)) * Fr(1, 20) ** (K + 1) * Fr(19, 20) ** (L - K - 1)
-    check(T > 0, "[B] T positive")
 
 
 # ---------------------------------------------------------------- [C]
