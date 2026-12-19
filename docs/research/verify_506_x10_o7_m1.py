@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """verify_506_x10_o7_m1.py -- exact checks for docs/research/x10-o7-m1-506.md.
 
-Decides (6.1) at the two-run pair NEGATIVELY on the interval [40000,46000]
-by the four-coordinate Berry-Esseen chain of the note (Theorem M1-4).
+It does NOT decide (6.1) anywhere: the four-coordinate chain of the note was
+not completed (its third-moment term is at or beyond the 1/50 boundary in
+the dense regime), and this verifier only checks Lemma M1-1, the setting
+pins, the window profiles, the rational Phi brackets and the chain
+inequalities at L = 5000 (R-O7M1-3).
 
 Standard library only; integers and Fractions only; no randomness; no
-floating point in any decision; no substring tests (the note's pin table is
-parsed field by field with exact types); own code, no code shared with any
-other 506 verifier.
+floating point in any decision; no substring tests; own code, no code shared
+with any other 506 verifier.
 
 Blocks:
   [A] setting pins (h, m = 2h, K_L, n_L, the inert upper box side)
@@ -16,7 +18,8 @@ Blocks:
   [C] the closed-form window profiles against direct circular enumeration
   [D] the rational Phi brackets (exact alternating series) and the
       L-independent chain constants
-  [E] the chain at pinned L, with the note's pin table parsed exactly
+  [E] the chain inequalities at the pinned L = 5000 (the note has no pin
+      table, so no exact value is pinned)
   [F] the sweep: every chain inequality at every L of the list
   [G] real mutations, each killed by a named check
   [H] the chain logic on toy laws (marginal step, alternating bound)
