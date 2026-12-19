@@ -3865,6 +3865,66 @@ for `j >= 1` beyond the certified range remains **not proved**;
 
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L10F-1–R-O4L10F-8 (the note's repair is unaudited; this re-audit is independent); every packet item passes after the repairs, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O4 law11 packet; unaudited).** The note
+[x10-o4-law11-506.md](x10-o4-law11-506.md) (exact verifier
+[verify_506_x10_o4_law11.py](verify_506_x10_o4_law11.py), 10215 exact checks
+in about 1.3 min, 14 of 14 statement-level mutations caught) works on the same
+`B = L`, `e = L/4` slice with the weighted second-order route recommended by
+the law10 fix re-audit. Proved: the exact weighted identity
+`S_1 = sum_k A_k rho(k+1)`, so `S_1 - 1` is an `A`-integral of the increments
+with a sign, not a pointwise majorant; the majorant
+`rho(k+1) <= rhoB(k+1)/(1+t_2(k+1)) <= Q_0(k/N) + Q_1(k/N)/N + Q_2(k/N)/N^2`
+on `k <= floor(N/4)`, using the second even continued-fraction truncation
+`t_2 <= G_k` (law10 Lemma 10.3) and the exact ratio
+`w_{k+1}/W(k/N) = 1 - N/((N-k+1)(2N-k))`; the moment evaluation
+`E[Poly(X/N)] = sum_q sum_r Q_q[r] E[X^r]/N^{r+q}`; the Bernstein
+nonnegativity of `Q_0, Q_1, Q_2` on `[0,2]`; and the Cramer tail. The exact
+Laurent coefficients give `N(E[Poly]-1) = 1200.779550... + 4.258652.../N + ...`
+for `gA_4` (the `1/N` coefficient is `1/kappa_2 = 1200.778282...` up to
+`1.268*10^-3`), an exact rational certificate at `N = 200`, and hence
+**Theorem 11.7**: `S_1(N) <= 1 + 1225/N` for every `N >= 200`, both bulk
+laws. With the exact base range `3 <= N <= 199` (exact for `N <= 40`,
+exact fixed-point integers with an explicit truncation bound for
+`41 <= N <= 199`), **Theorem 11.8** states `(D1)` on `3 <= N <= 33670873`
+(and on `3 <= N <= 107994201411` for `gA_4` alone) and **Corollary 11.9**
+the `(1,1)` entry `Var_1 <= b_1^2/N` on that range. The range beyond is
+**open**: the majorant has a positive constant term `c_0 = Poly(mu)-1`
+(`2.24*10^-10` for `gA_4`), so `N(E[Poly]-1)` grows linearly and the
+certificate ends at `N_max = floor((1225-c_1-K/200-T_0)/c_0)` (exact;
+`33670873` for `gT_4`), and no polynomial majorant of the limit can have
+`c_0 < 0` (at the mean the limit majorant equals `1` exactly). The `j >= 2`
+diagonals of (MI) are still unproved (the same identity for `R_j` is not
+carried out), so `(MI)` is **not** proved; `(Info-Upper)` stays a
+**conjecture**, Corollary 6.2 stays conditional, and **O4 stays OPEN**. The
+note is **unaudited**; its `(D1)` claim is not independently verified yet.
+
+**Independent audit (2026-12-19, O4 law11 audit).** The note
+[x10-o4-law11-506.md](x10-o4-law11-506.md) is independently audited in
+[x10-o4-law11-506-review.md](x10-o4-law11-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law11_audit.py](verify_506_x10_o4_law11_audit.py),
+`21177` exact checks, about `3.3` min, `30 MB`, no shared code; `12` of `12`
+own mutations caught): item 1 (Theorem 11.7) **PASS with repairs
+R-O4L11-1, R-O4L11-2** (the exact range is reproduced: `N_max =
+107994201411` / `33670873` from the monotone bound `c_0 N + c_1 + K/200 + T_0
+<= 1225`, holding at `N_max` and failing at `N_max+1`; the displayed
+monotone-bound derivation and the displayed certificate are corrected - the
+certificate `6.004...` is the bound divided by `N` and compares with
+`1225/200`, not `1225`); item 2 (Lemma 11.1) **PASS**; item 3 (Lemma 11.2,
+with the imported Lemma 10.3 re-derived) **PASS**; item 4 (Lemma 11.3)
+**PASS with repair R-O4L11-3** (the expansion is `(x+1/N)(A_0 + A_0 B_1/N)`);
+item 5 (Lemmas 11.4-11.6) **PASS**; item 6 (the Bernstein certificate)
+**PASS**; item 7 (the negative statement) **PASS**; item 8 (Theorem 11.8,
+Corollary 11.9) **PASS with repair R-O4L11-4** (the corollary's displayed
+proof `N(S_1-1) <= eval_lau(N)+T_0 = 6.004...` is false; the corrected
+argument uses the slack at `N_max`, `3.92*10^-11` / `4.68*10^-6`, and
+`2N tau_1 <= 2*200*(1/2)^200`); item 9 (scope) **PASS**; item 10 (the
+verifier) **PASS with repair R-O4L11-5** (rerun `10249` checks in `78` s,
+`11` of `11` mutations; recorded: `[G2]` checks the unscaled Laurent value,
+four pins are substring tests, and five further statement-level slackenings
+survive). No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
+**O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L11-1-R-O4L11-5 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -5872,6 +5932,10 @@ added). Every packet item passes after the repairs.>>
 AUDIT-STATUS: <<Independent audit `o7m0audit-20261219` (2026-12-19), [x10-o7-m0-506-review.md](x10-o7-m0-506-review.md) §Summary of verdicts (verifier [verify_506_x10_o7_m0_audit.py](verify_506_x10_o7_m0_audit.py), 73 exact checks, no shared code): overall **PASS with repairs** (R-O7M0-1--R-O7M0-7; O7 remains OPEN, E27 keeps its label): item 1 **PASS** (Lemma M0-1 re-derived: the coefficient of `N_0` is exactly 1, a window meets `c+{0..N}` in at most `floor(delta)+1` integers, for integer and non-integer `delta`); item 2 **PASS with repairs** R-O7M0-1 (`q <= 1/2` follows from anti7 Lemma 3.1 at `k = K` and log-concavity, but only for profiles with `d <= 2` and `L >= 5000`; `w_2` has `d = 3`); item 3 **PASS with repairs** R-O7M0-3 (the mean is `L/20+14d/15`, and `2000/L <= 1/2` is false at `L = 1067`; the repaired Cantelli chain keeps the statement); item 4 **PASS with repairs** R-O7M0-1 (`Gmin` formula checked exactly at `L = 100,1000,40000,46000`; the bound is at `w = A^L` only); item 5 **PASS with repairs** R-O7M0-1 (Lemma QC and `(JATOM)` at their audited scopes; `(W)` is proved at `w = A^L`, so the claim is at that coordinate); item 6 **PASS with repairs** R-O7M0-4 (the pmax factor is `(101/100)sqrt(100/99) < 102/100`, not `101/100`; with `(102/100)s+1/1000` the exact certificate holds at every `L in [40000,46000]` (grid run `[39253,46023]`) and fails at `39000`, `47000` with the optimal real `s`; no `40003/40026` fallback is needed); item 7 **PASS with repairs** (the chain `(M1) => (M0) => not (6.1)` is checked; the decided range is exactly `[40000,46000]`, not more; the inert upper box side is proved, R-O7M0-6; the displayed proof of Theorem Q has an upstream marginal step that deserves a separate spot re-audit, not charged to this target); item 8 **PASS with repairs** R-O7M0-5 (Theorem P is out of scope below `L = 73000`; its box hypothesis is not empty - a large box has `Pr_g = 1`; only its negative-decision role on the interval is superseded); item 9 **PASS** (O7 OPEN, E27 label, no leaf upgraded, milestone 2 not complete, exactly `epsilon = 1/20`, no new axiom/sorry/admit, no removed claim reintroduced); item 10 **PASS with repairs** R-O7M0-7 (the packet verifier reruns `OK (30 exact checks)`; 13 of 19 further statement-level mutations survive, including `212 -> 211`, `333 -> 334`, the `n_L` formula and the `d` range; non-vacuous but not a complete pin; the audit verifier `OK (73 exact checks)` is); item 11 **PASS with repairs** (the entry is accurate after this AUDIT-STATUS; it was labelled unaudited, no label upgraded).>>
 
 The `d <= 2` phrase of the paragraph above applies only at `w = A^L`; the two `1/1000`-grid misses are an artifact of the pre-repair constant; and the Theorem P sentence is corrected: it is out of scope on the interval and its hypothesis is not empty.
+
+**Spot re-audit of Theorem Q: the marginal step is false; the `[40000,46000]` negative decision is not established (2026-12-19, `o7tq` packet; unaudited).** [x10-o7-tq-506.md](x10-o7-tq-506.md) §0 (exact verifier [verify_506_x10_o7_tq.py](verify_506_x10_o7_tq.py), `OK (94 exact checks)`, about 6 s, no shared code). The requested spot re-audit of Theorem Q of [x10-o7-quant-506.md](x10-o7-quant-506.md) §3.1 decides the marginal step `mu_S(J) <= 1/8` **negatively**: from `Pr_S[I] <= 1/8` nothing follows for the marginal `J = I_w` (a marginal dominates the joint). An exact centred counterexample with `K = 20` coordinates has a `(7/8,1/8)` box, `mu_S(J) = 7/8 > 1/8` and `E[Psi_Z(|Z-Z'|)] = 1/8 < 3/8`, so Theorem Q is false as a general statement and no threshold above `1/8` can be repaired without extra structure. At the two-run pair Theorem Q is **OPEN**: at `L = 4`, `n = 1` every coupling has `E[Psi] >= 768569/1440000 > 3/8`, the monotone values at `n = 2,3` are `0.4336...`, `0.3793...`, and no box witness exists at `n = 1,2` (exhaustive counts `9`, `389`). Consequently Corollary M0-7 of [x10-o7-m0-506.md](x10-o7-m0-506.md) (the `(M0)`/`(6.1)` decision on `[40000,46000]`) is **not established**; Theorem M0-6's computation stands, but `(M1) => (M0)` is not proved. `(6.1)` on `[40000,46000]` is open, not refuted. O7 stays **OPEN**; E27 keeps its label; milestone 2 is not complete.
+
+AUDIT-STATUS: <<Independent audit `o7tqaudit-20261219` (2026-12-19), [x10-o7-tq-506-review.md](x10-o7-tq-506-review.md) (audit verifier [verify_506_x10_o7_tq_audit.py](verify_506_x10_o7_tq_audit.py), 124 exact checks, no shared code): overall **PASS with repairs** (audit repairs R-O7TQ-4--R-O7TQ-8, applied to the note; the packet's own R-O7TQ-1--3 are in its §6; O7 remains OPEN, E27 keeps its label): item 1 **PASS** (the marginal step is false; `Pr_S[I] <= 1/8` gives only `mu_S(J) >= Pr_S[I]`; LLT-1 does not supply an upper bound on a marginal); item 2 **PASS with repairs** R-O7TQ-7 (the `K = 20` toy is exact - box masses `7/8`, `0`, `mu_S(J) = 7/8`, `E[Psi] = 1/8 < 3/8`, every threshold above `1/8` refuted - but it is not a pair, so it refutes the general implication, not Theorem Q at the pair, which stays OPEN); item 3 **PASS with repairs** R-O7TQ-4/R-O7TQ-5 (all `L = 4` values reproduced exactly: `Psi(0) = 768569/1440000`, monotone `E[Psi] = 1944124937837/3456000000000`, `E|Z-Z'| = 6932161271/92420550000` optimal for `|.|`, CDF gap `931/12500`, `n = 2, 3` pins `0.4336...`, `0.3793...`, `3` distinct interval events with `mu_g >= 7/8` and minimum `mu_S = 2252471/2400000`; the box counts were `9`, `389` only because the verifier's coordinate list contained the whole genome as a duplicate of `A^L` and its intervals were centred at `phi_g` instead of `p_g`; the actual `(6.1)` family has `2`, `5` boxes with minima `4390259/5400000`, `12697791279209/14580000000000`, so no witness either way); item 4 **PASS** (Corollary M0-7 of the m0 note is correctly labelled not established, Theorem M0-6's exact computation stands, `(M1) => (M0)` is not proved; the m0 audit's caveat is now resolved; the `o7m0` paragraph above still displays the decided claim and is withdrawn only here and in the target note, a follow-up repair is recommended); item 5 **PASS with repairs** R-O7TQ-8 (Proposition 3.1 is correct; Proposition 3.2 was ambiguous - on the literal reading false in the toy - and now excludes only the same box with some coordinate `mu_S <= 1/8`); item 6 **PASS** (O7 OPEN, E27 label kept, no leaf upgraded, milestone 2 not claimed complete, exactly `epsilon = 1/20`, no axiom/sorry/admit, the refuted merged statement is named); item 7 **PASS with repairs** R-O7TQ-4 (packet verifier reruns `OK (94 exact checks)` after the repair, under `ulimit -v 1500000`, about 3 s; exact parsing, no substring tests; 19 further mutations tried: 12 killed including every mutation of the checked code, 7 survive only as weakened pins with slack, e.g. `pmax > 3/8 -> > 1/2`, `E == 1/8 -> <= 1/4`, `N1 == 81 -> >= 81`); item 8 **PASS with repairs** (the entry is accurate after this AUDIT-STATUS; it was labelled unaudited and upgrades no label).>>
 
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
