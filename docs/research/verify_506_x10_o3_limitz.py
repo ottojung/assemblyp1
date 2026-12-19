@@ -126,6 +126,33 @@ def cut_form(q, a):
     return f
 
 
+# ---------------------------------------------------------------- rank/span
+def rref_pivots(rows):
+    piv = {}
+    for r in rows:
+        r = dict(r)
+        while r:
+            m = max(r)
+            if m in piv:
+                c = Fraction(r[m], piv[m][m])
+                for mm, cc in piv[m].items():
+                    r[mm] = r.get(mm, Fraction(0)) - c * cc
+                    if r[mm] == 0:
+                        del r[mm]
+            else:
+                piv[m] = r
+                break
+    return piv
+
+
+def rank(rows):
+    return len(rref_pivots(rows))
+
+
+def in_span(target, forms):
+    return rank(forms + [target]) == rank(forms)
+
+
 # ---------------------------------------------------------------- instance
 class Inst:
     """The c = 2 normal form: w is the length-m prefix of the q-periodic p,
@@ -406,6 +433,42 @@ def block_D(qmax=7, kmax=2, S=6):
     expect(early_fail, 125 if not DEEP else 315, 'D:early-fail')
 
 
+# ---------------------------------------------------------------- block E
+def block_E(qmax=7, kmax=2):
+    """COMPUTED: cut_g (and cut_k) in the span of one tail cycle of L_s."""
+    if MUT is not None:
+        qmax, kmax = 3, 1
+    count = 0
+    distinct = 0
+    bad = 0
+
+    def as_row(vec):
+        return {i: Fraction(x) for i, x in enumerate(vec) if x}
+
+    for q in range(2, qmax + 1):
+        for rho in range(1, q):
+            for k in range(1, kmax * q + 1):
+                if k % q == 0 or (rho - k) % q == 0:
+                    continue
+                g = gcd(q, k)
+                d, S0 = tail_start(q, k, rho)
+                forms = limit_forms(q, rho, k, S0 + q - 1)
+                cyc = [as_row(eval_vector(f, q))
+                       for f in forms[S0 - 1:S0 + q - 1]]
+                cg = as_row(eval_vector(cut_form(q, g), q))
+                ck = as_row(eval_vector(cut_form(q, k), q))
+                if not in_span(cg, cyc):
+                    bad += 1
+                if not in_span(ck, cyc):
+                    bad += 1
+                if any(cg.get(i, 0) != ck.get(i, 0) for i in range(1 << q)):
+                    distinct += 1
+                count += 1
+    check(bad == 0, 'E:span', bad)
+    check(distinct > 0, 'E:nonvacuous', distinct)
+    expect((count, distinct, bad), (140, 52, 0) if not DEEP else (336, 114, 0), 'E:pins')
+
+
 # ---------------------------------------------------------------- main
 def main(argv):
     global MUT, DEEP, PINS, CHECKS
@@ -418,6 +481,7 @@ def main(argv):
             block_B(qmax=8 if deep else 7, kmax=4 if deep else 3)
             block_C(qmax=5 if deep else 4, kmax=3 if deep else 2)
             block_D(qmax=8 if deep else 7, kmax=3 if deep else 2, S=8 if deep else 6)
+            block_E(qmax=8 if deep else 7, kmax=3 if deep else 2)
             print(f'OK ({CHECKS} checks)')
             return 0
         PINS = False

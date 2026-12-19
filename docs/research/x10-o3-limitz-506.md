@@ -88,6 +88,7 @@ What is obtained:
 | 6 | `ROT-CLS-(1)` at the same instances, every `h` | **PROVED** (Corollary ROT-CLS-RANGE, Sec. 3.3, via EFORCE-ROTCLS) |
 | 7 | Reverse inclusion: locus contained in the zero set, `s <= 6q` (deep `8q`) | **COMPUTED exact** (Sec. 4.1); not proved |
 | 8 | Eventual `q`-periodicity of `s -> L_s` | **COMPUTED exact** in range (Sec. 4.2); not proved |
+| 8' | `cut_g` in the span of one tail cycle | **COMPUTED exact** (Block E, `140` cases default, `336` deep); for `cut_k` exact by Theorem TAIL-CUT |
 | 9 | `LIMIT-Z` in full (zero set = locus for every `q, rho, k`) | **CONJECTURE** (containment half proved; reverse computed) |
 | 10 | `E-FORCE` for `rho != 0` at every instance | **OPEN** (proved on the ranges of items 5 and E-FORCE-K) |
 | 11 | `ROT-CLS-(1)` for `q ∤ m`, `h >= 2d` at every instance | **OPEN** (proved on the range of item 6) |
@@ -303,7 +304,10 @@ the range of Sec. 4.1. The obstruction to a full proof is unchanged in
 kind: `L_s` has no closed form, is not translation invariant, and its
 `q`-periodicity holds only eventually; the containment direction avoided
 all three by using the audited independence statements at a large-`d`
-instance.
+instance. For `cut_g` the exact multiplier certificate is also only
+computed (Block E: `cut_g` lies in the span of one tail cycle in the
+scanned range); the proved exact certificate is for `cut_k`, which is a
+valid separator by Lemma CUT-A-KERNEL.
 
 ## 5. `c = 3` (not started)
 
@@ -336,14 +340,20 @@ every block passes):
   admissibility, `S0 <= L-q-1` and `G >= S0+q+k` asserted.
 - **D**. The computed statements of Sec. 4: the locus checks and the
   stabilization index pins (per-`q` maxima and early-mismatch counts).
+- **E** (`140` cases, `52` of them with `cut_g != cut_k` as forms; deep
+  `336`, `114`). `cut_g` and `cut_k` both lie in the span of one full tail
+  cycle `L_S0..L_{S0+q-1}` (exact rational RREF on the evaluation vectors);
+  `0` failures. This is the `cut_g` certificate form of `LIMIT-Z`, COMPUTED
+  in the scanned range (for `cut_k` it is already exact by Theorem
+  TAIL-CUT, since one member of the cycle is `-cut_k`).
 - **M** (`--mutate`, `6/6` caught). Semantic mutations of Block A, each on a
   reduced range with pins disabled: `d_below` (`d` one step below `q+k`),
   `F_shift` (`f_k` at `k+1`), `cut_k_plus1` (target `cut_{k+1}`), `k_minus1`
   (the instance at `k-1`), `sign_flip` (`L_s - cut_k` instead of
   `L_s + cut_k`), `Q_drop` (the quadratic part dropped).
 
-Default run `OK` (`9781` checks) in about `17` s on billy-dev; `--mutate`
-`OK` (`6/6` caught); `--deep` `OK` (`17912` checks) in about `75` s. Peak
+Default run `OK` (`9784` checks) in about `17` s on billy-dev; `--mutate`
+`OK` (`6/6` caught); `--deep` `OK` (`17915` checks) in about `75` s. Peak
 memory is about `15` MB (`/proc/self/status` peak of the default run), far
 below `1.5` GB.
 
@@ -404,8 +414,8 @@ LIMIT-REDUCTION, each at its stated range.
 (`1120` TAIL-CUT instances with `144` definitional cross-checks, `273`
 locus-containment cases with `714` zeros, `20` direct `E-FORCE`/`ROT-CLS`
 instances, the reverse inclusion `16656` checks and the stabilization pins,
-`6/6` semantic mutations caught; `OK` (`9781` checks) in about `17` s,
-`--deep` `OK` (`17912`) in about `75` s, about `15` MB peak), and the
+`6/6` semantic mutations caught; `OK` (`9784` checks) in about `17` s,
+`--deep` `OK` (`17915`) in about `75` s, about `15` MB peak), and the
 audited statements of the `c = 2` chain.
 
 **Failed approaches.** (i) A closed form for `L_s`: not found; the tail
