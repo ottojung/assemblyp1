@@ -993,8 +993,10 @@ unequal-length group at degree 2, at degree 3, or at `(2,3)`; without
 simplicity unequal-length homometric primitive pairs exist (incomparable
 lengths 12 and 16 at `L = 5`), so simplicity is essential. At `B(2,5)`
 the shared-edge structure of every equal-`(2,3)` pair has an even number
-`r >= 2` of maximal shared paths (histogram
-`0:1, 2:5, 4:688, 6:16554, 8:10120, 10:2016`), never `r = 1`.
+`r` of maximal shared paths, never `r = 1` (histogram
+`0:1, 2:5, 4:688, 6:16554, 8:10120, 10:2016`; audit repair R-O1R-1
+(2026-12-19) removes the earlier "`r >= 2`", false for the one pair with
+no shared edge).
 (b) Shared-edge `k >= 2` residual: for a two-petal graph with one shared
 path, `t_w = (m+m2)^s m^{a-1} m2^{b-1}` and the Euler-fibre quotient is
 exactly `Q = (m+m2-1)!/(m! m2!)`, independent of the path lengths
@@ -1003,6 +1005,33 @@ exactly `Q = (m+m2-1)!/(m! m2!)`, independent of the path lengths
 cannot exclude the residual, as Exhibit S already realizes `Q = 1` with
 `F = 1`; the general `r >= 2` quotient is not computed. O1 stays
 **OPEN**: no branch, selector or constant changes.
+
+**AUDIT-STATUS (2026-12-19, O1 length-rigidity + Euler-fibre audit).**
+Independent audit
+[x10-o1-rig-506-review.md](x10-o1-rig-506-review.md) §0. Verdicts of
+[x10-o1-rig-506.md](x10-o1-rig-506.md) (verifier written for the audit,
+[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py), 885 exact
+checks; the packet verifier reruns green at 550 checks in 14.3 s, 266.5 MB
+peak RSS): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-O1R-1-R-O1R-6 (repairs applied on this audit branch); every packet item
+passes after the repairs and O1 stays OPEN. Theorems 2.1 and 2.2 and
+Lemma 2.4 are re-derived; the complete universes reproduce independently
+(`B(2,4)`: 179 cycles, 353 degree-2 pairs, 12 degree-3 pairs; `B(2,5)`:
+30176 cycles, 3727830 degree-2 pairs, 29384 degree-3 pairs; shared-path
+histogram `0:1, 2:5, 4:688, 6:16554, 8:10120, 10:2016`, never `r = 1`, one
+pair with `r = 0`), as do the primitive-necklace census (37 unequal-length
+groups, none with two simple members of different lengths), the theta
+arborescence formula `t_w = (m+m2)^s m^{a-1} m2^{b-1}` and quotient
+`Q = (m+m2-1)!/(m! m2!)` on a `1..3` grid, the `B(2,4)` quotients
+(`Q(1,1) = 32`, `Q(1,2) = 675` on all twelve pairs), and Exhibit S (`Q = 1`
+with `F = 1` at `(1,1)`). Repairs: R-O1R-1 the `r >= 2` claim; R-O1R-2
+Theorem 3.2's second displayed equality was the reciprocal; R-O1R-3 the
+`L = 3` window-multiset sentence (false in general, true for simple
+cycles); R-O1R-4 three cross-references; R-O1R-5 the "critical path"
+wording; R-O1R-6 a self-contradictory parenthetical in the verifier
+description. No label is upgraded: Conjecture 2.3 stays a conjecture, `O1`
+stays `OPEN` on `Res400`, no uniform-in-`Q` branch or lower bound is
+claimed, and milestone 2 is not complete. `O1` stays **OPEN**.
 
 
 **Closes M2 if proved?** It closes one of the four remaining branch
