@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q35-review-506.md](lean-506-guard-q35-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R6 (R1-R4 are documentation, R5 is a verifier repair and R6 is new review evidence); all ten packet items pass after the repairs; the `(S)` branch is proved to store only to the scratch cells `1` and `5` (three static sites, `[1, 5, 5]`, both cells needed), so it preserves `SB + 16`, cell `0` and every cell `>= 6`; register `1` is the only register outside its destination set and the prepared predicates `CntMem`, `AccMem`, `GMem`, `ReadsFlat`, `GenomeFlat` transfer across it with exactly the address bounds the two-cell footprint needs; the largest constant address is `SB + 16 = 2 ^ 100 + 16 < 2 ^ 128 <= 2 ^ width n L`; the small-`L` branch is still not assembled into one `Runs` outputting `psiOK`, the inhabited guard layout and the derived tables are not done, so E43 stays OPEN.>>
-NOTE: [lean-506-guard-q35-506.md](lean-506-guard-q35-506.md) §7. E43
-STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sBranch_mem_frame: it stores only to the scratch cells 1 and 5, so SB+16, cell 0 and every cell >= 6 survive), its register footprint (Runs.get_frame, sBranch_get_one, sBranch_dests_zero) and the memory transfers CntMem/AccMem/GMem/ReadsFlat/GenomeFlat across it, but the small-L branch is not assembled into one Runs outputting psiOK, and the inhabited guard layout and the derived tables are not done, so this is not the E43 theorem.>>
+NOTE: [lean-506-guard-q36-506.md](lean-506-guard-q36-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet assembles the small-L branch of the guard into one Runs whose output bit is exactly psiOK (smallCode_runs, cost at most 200600 (nL + 1)) by composing the restore block, the (U')/(S)/primitivity tail, the (V) stage and the gate stage, but an inhabited GuardIn20 layout and the derived tables are still not done, so this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
