@@ -4897,6 +4897,8 @@ the gate with `+0.044368`. The exact no-hit band on the three words is
 (`prod (1-f) = 0.969443`, covering `0.588829`). The universal O5 statement
 stays **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Independent audit `o5res11audit-20261219` (2026-12-19), [x10-o5-res11-506-review.md](x10-o5-res11-506-review.md), verifier `verify_506_x10_o5_res11_audit.py` (my own code, 109 primes in `[3498487, 3499999]` disjoint from every other O5 set, 2611 checks, 0 failed, `OK` on all three family words): items 1-6 **PASS**; item 7 **PASS with notes** (the packet's 6093 checks rerun green; the statement-level Section 0 prose is not pinned); item 8 **PASS**. All three family rows and both bounds-table columns reproduce exactly with the disjoint prime set; the no-hit step and the spaced independence are re-derived and toy-checked. Overall for merge into `optimal-noisy`: **PASS with repairs** R-O5R11-1--R-O5R11-2 (applied on this audit branch); every packet item passes after the repairs, and the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
