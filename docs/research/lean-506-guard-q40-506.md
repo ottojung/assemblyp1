@@ -155,7 +155,9 @@ arithmetic:
   `uSPrim_runsW`, `vThen_runsW`, `gThen_runsW`, `smallCode_runsW`,
   `e43_runsW`, `e43_runsW_at`);
 * the exact whole-statement declarations (binders and type, so an added or
-  removed hypothesis is caught) of `restore_specW` and `e43_runsW`;
+  removed hypothesis is caught) of every theorem of the module, and the
+  exact bodies of every definition, with a completeness check that rejects a
+  new unpinned theorem or definition;
 * that every bundled endpoint carries exactly one `hLa : LayoutW n L u` and
   that the module never mentions the fixed `SB` (only `SBw`);
 * the exact ordered registration list of the `RAM34` lines in
@@ -165,8 +167,8 @@ arithmetic:
 * the E43 gap-map entry has exactly one `AUDIT`, `AUDIT-STATUS`, `NOTE` and
   `STATUS` line, the `NOTE` cites this note's Section 4, and the `STATUS`
   quote is the one in Section 4;
-* a mutation suite (cost, constant, definition, bundle, registration,
-  gap-map and note mutations) is rejected.
+* a mutation suite (cost, constant, definition, bundle, hypothesis,
+  statement-level, registration, gap-map and note mutations) is rejected.
 
 It checks no proof term; those are checked by `lake build`.
 

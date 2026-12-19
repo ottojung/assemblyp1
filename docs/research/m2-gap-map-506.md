@@ -340,8 +340,8 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q39-review-506.md](lean-506-guard-q39-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q39 verifier now pins the nine Runs endpoints whole-statement; R2 the note's verifier-coverage sentence narrowed).>>
+AUDIT: [lean-506-guard-q40-review-506.md](lean-506-guard-q40-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q40 verifier now pins every theorem of Noisy5BLGuardRAM34 whole-statement with a completeness check; R2 the note's verifier-coverage sentence is corrected).>>
 NOTE: [lean-506-guard-q40-506.md](lean-506-guard-q40-506.md) §4. E43
 STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM34 completes the SBw port of the small-L branch (restore, primTail, uThenS, uSPrim, vThen, gThen, smallCode), assembles smallCodeW and e43CodeW, and reproves e43_runs over the inhabited GuardIn20W bundle with C = 800008 (e43_runsW), including the concrete instance e43_runsW_at at guardState. The derived tables (count table, letter accumulators, (Q) table, genome copy and scratch constants) remain prepared inputs of the bundle, so the full operational runtime including preprocessing is not yet bounded and E43 stays OPEN.>>
 ENTRY E13
