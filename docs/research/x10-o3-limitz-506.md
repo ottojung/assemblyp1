@@ -1,12 +1,36 @@
 # O3 `c = 2`, `q ∤ m`: the limit-form tail is an explicit multiplier family for `cut_k`, and the containment half of `LIMIT-Z` is PROVED (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; NOT independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
+Status: **analytical note with exact finite checks; independently audited
+2026-12-19** ([x10-o3-limitz-506-review.md](x10-o3-limitz-506-review.md),
+PASS with repairs R-O3LZ-1 to R-O3LZ-4 below). No Lean formalization, no
+milestone completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3limitz-20261219`, based on `origin/optimal-noisy`
 (`efa91b55`, the merge that integrates the O3 LIMIT audit). The exact
 verifier is [verify_506_x10_o3_limitz.py](verify_506_x10_o3_limitz.py).
+
+**Audit repair note (2026-12-19, R-O3LZ-1 to R-O3LZ-4).** Independently
+audited in [x10-o3-limitz-506-review.md](x10-o3-limitz-506-review.md) with
+[verify_506_x10_o3_limitz_audit.py](verify_506_x10_o3_limitz_audit.py)
+(written from scratch, no code shared with the packet verifier; default
+`OK` (`62506` checks) in about `6` s, `--long` in about `18` s, about `15` MB
+peak). Theorem TAIL-CUT and the `cut_k` multiplier family are confirmed.
+R-O3LZ-1: the `h >= 2d` inference "`G >= S0+q+k` follows from
+`L >= S0+q+1`" needs `d >= q+k` at the instance; it is false without it
+(`q = 4`, `d = 4`, `k = 21`, `h = 8`, `L = 122`: `h >= 2d`,
+`L >= S0+q+1 = 119` with `S0 = 114`, but `G = 126 < 139 = S0+q+k`).
+R-O3LZ-2: "Together with Corollary LIMIT-CONTAIN this gives the LIMIT-Z
+equality at the scanned prefix" is not a valid inference: `LIMIT-CONTAIN`
+bounds the zero set of *all* `L_s`, not of the prefix, and the verifier checks
+only the reverse inclusion at the prefix. R-O3LZ-3: the `539` of `1024`
+periodicity count at `q = 8` is recorded in
+[x10-o3-limit-506.md](x10-o3-limit-506.md) Sec. 4, not in R-O3L-6 (which is
+the translation-invariance repair). R-O3LZ-4: Block C asserts
+`S0 <= L-q-1` and `G >= S0+q+k` with `S0` computed for the parameter `rho`,
+but the instance's own `rho` is `G mod q = (rho+k) mod q != rho`; the block is
+a valid direct `E-FORCE`/`ROT-CLS` scan, not a test of the corollaries at
+their stated `rho`. None of the repairs weakens a theorem or a finite count.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-limit-506.md](x10-o3-limit-506.md)
@@ -65,8 +89,9 @@ What is obtained:
   with `S0 <= L-q-1` and `G >= S0+q+k`** (Corollary E-FORCE-RANGE, Sec. 3.2,
   by Theorem LIMIT-REDUCTION), and **`ROT-CLS-(1)` holds at the same
   instances for every `h`** (Corollary ROT-CLS-RANGE, Sec. 3.3, by Theorem
-  EFORCE-ROTCLS). In the regime `h >= 2d` the `G`-condition is automatic from
-  `L >= S0+q+1`, so this covers `h >= 2d` whenever `L >= S0+q+1`.
+  EFORCE-ROTCLS). In the regime `h >= 2d` with `d >= q+k` at the instance
+  the `G`-condition is automatic from `L >= S0+q+1` (R-O3LZ-1), so this
+  covers `h >= 2d` whenever `L >= S0+q+1` and `d >= q+k`.
 - (2) **`LIMIT-Z` in full (zero set = locus) is not proved.** The reverse
   inclusion (the locus is contained in the zero set) is COMPUTED exact in an
   extended range (Sec. 4), so `LIMIT-Z` stays a **CONJECTURE**, now with its
@@ -247,9 +272,13 @@ primitive `p` and non-orbit `k` is `rot_k(P)` lag-valid (`D_s = 0` for
 in R-O3R-3: `L-q-1 >= 1` is automatic in the regime, and the non-orbit
 convention is the same) turns `E-FORCE` into `ROT-CLS-(1)`. `[]`
 
-In the regime `h >= 2d` one has `G = m-d = L+h-d >= L+d`; hence
-`G >= S0+q+k` follows from `L >= S0+q+1` (as `d >= q+k > k`), so
-`ROT-CLS-(1)` holds there at every instance with `L >= S0+q+1`.
+In the regime `h >= 2d` one has `G = m-d = L+h-d >= L+d`; if in addition
+the instance's `d` satisfies `d >= q+k` (the hypothesis under which `S0` is
+defined), then `G >= S0+q+k` follows from `L >= S0+q+1`, so
+`ROT-CLS-(1)` holds there at every instance with `L >= S0+q+1`. Without
+`d >= q+k` the inference is false (R-O3LZ-1: `q = 4`, `d = 4`, `k = 21`,
+`h = 8`, `L = 122` has `h >= 2d`, `L >= S0+q+1 = 119` with `S0 = 114`, yet
+`G = 126 < 139 = S0+q+k`).
 
 ### 3.4 Exact ranges
 
@@ -274,16 +303,22 @@ maximum of `S0*` over `rho` is exactly `9q` (`= 4d*+q`, attained at
 For `q <= 7` (deep `8`), every `rho`, every non-orbit `k <= 2q` (deep `3q`),
 every `p` of the shift-`gcd(q,k)` locus and every `s <= 6q` (deep `8q`), the
 verifier checks `L_s(p) = 0`: `16656` checks default (`76320` deep), no
-failure. Together with Corollary LIMIT-CONTAIN this gives the `LIMIT-Z`
-equality at the scanned prefix `S = 6q` (deep `8q`) -- the zero set of
-`L_1..L_S` is the locus for `S = 6q` -- reproducing the existing `S = 2q`
-evidence at a longer prefix. Whether the forms beyond the scanned prefix
-add zeros is not settled (Sec. 4.2); it is finite evidence only.
+failure. This is the reverse inclusion at the scanned prefix. It does not
+give the `LIMIT-Z` equality at the prefix: Corollary LIMIT-CONTAIN bounds
+the zero set of *all* `L_s`, not of the prefix `L_1..L_S`, and the verifier
+does not check the forward inclusion at the prefix (R-O3LZ-2). The equality
+of the prefix zero set with the locus is a separate finite statement,
+checked in the audit for `q <= 6`, `S = 6q` (see the review). This
+reproduces the existing `S = 2q` evidence in the reverse direction at a
+longer prefix. Whether the forms beyond the scanned prefix add zeros is not
+settled (Sec. 4.2); it is finite evidence only.
 
 ### 4.2 Eventual `q`-periodicity (COMPUTED exact)
 
-`L_{s+q} = L_s` is false in general (the repaired R-O3L-6 count
-`539` of `1024` comparisons at `q = 8` stays in force), but in the scanned
+`L_{s+q} = L_s` is false in general (the count `539` of `1024` comparisons
+at `q = 8` recorded in [x10-o3-limit-506.md](x10-o3-limit-506.md) Sec. 4
+stays in force; R-O3L-6 is the separate translation-invariance repair,
+R-O3LZ-3), but in the scanned
 range the sequence stabilizes: for every scanned `(q,rho,k)` there is an
 `s0` with `L_{s+q} = L_s` for every `s0 <= s <= Sq-q` (`S = 6` default, `8`
 deep). The verifier pins the exact maxima of `s0` per `q` (the quantity
@@ -335,9 +370,13 @@ every block passes):
   LIMIT-CONTAIN: `|locus| = 2^g`, every zero of `L_1..L_S0` is in the locus,
   no primitive zero, and the zero count is nonzero (non-vacuous).
 - **C** (`20` instances, `216` primitive `p`; deep `78`, `1764`). Direct scan
-  at every `p` of instances in the range of Sec. 3.2: no primitive
-  `E`-system zero and no primitive `p` with `rot_k(P)` lag-valid, with
-  admissibility, `S0 <= L-q-1` and `G >= S0+q+k` asserted.
+  at every `p` of instances with no primitive `E`-system zero and no
+  primitive `p` with `rot_k(P)` lag-valid, with admissibility,
+  `S0 <= L-q-1` and `G >= S0+q+k` asserted. Caveat (R-O3LZ-4): `S0` is
+  computed for the parameter `rho`, while the instance's own `rho` is
+  `G mod q = (rho+k) mod q != rho`; the block is a valid direct
+  `E-FORCE`/`ROT-CLS` scan but not a test of Sec. 3.2's instances (which the
+  audit scans with `G = rho (mod q)`).
 - **D**. The computed statements of Sec. 4: the locus checks and the
   stabilization index pins (per-`q` maxima and early-mismatch counts).
 - **E** (`140` cases, `52` of them with `cut_g != cut_k` as forms; deep
@@ -378,7 +417,7 @@ LIMIT-CONTAIN, `LIMIT-FORCE` with explicit `S0 <= 4d+q`), so **`E-FORCE` is
 PROVED** at every instance with `S0 <= L-q-1`, `G >= S0+q+k` (Corollary
 E-FORCE-RANGE via LIMIT-REDUCTION) and **`ROT-CLS-(1)` for every `h`** holds at the
 same instances (Corollary ROT-CLS-RANGE via EFORCE-ROTCLS), including the
-`h >= 2d` regime whenever `L >= S0+q+1`. `LIMIT-Z` in full is **not
+`h >= 2d` regime whenever `L >= S0+q+1` and `d >= q+k` (R-O3LZ-1). `LIMIT-Z` in full is **not
 proved**: the reverse inclusion is COMPUTED exact (`q <= 7`, `k <= 2q`,
 `s <= 6q`; deep `q <= 8`, `k <= 3q`, `s <= 8q`), and the eventual
 `q`-periodicity of `L_s` is COMPUTED. `E-FORCE` for `rho != 0` at every
