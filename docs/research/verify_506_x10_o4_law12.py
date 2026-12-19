@@ -755,7 +755,7 @@ def certificate(name, j):
     T0 = T1 + T2
     B2 = F(BJ[j])**2
     Nmax = int((B2 - c1 - Kub/F(N0) - T0)/c0)
-    r8 = (p[0] + p[1]*E8 + p[2]*E8**2)/E8**2
+    r8 = (p[0] + p[1]*F(2980) + p[2]*F(2980)**2)/F(2980)**2
     tau_at_N0 = F(2*N0)*E8**(j-1)*r8**N0
     CERT[(name, j)] = dict(c0=c0, c1=c1, Signed=Signed, Abs=Abs, Kub=Kub,
                           T0=T0, Nmax=Nmax, Pmax=Poly1(C, N0, Qs),
@@ -784,7 +784,9 @@ def block_I(fast):
                   d['Nmax'] >= 33670873)
             check('I: %s j=%d tau at N0 <= c0' % (name, j),
                   d['tau_at_N0'] <= d['c0'])
-            r2 = phi_of(name, p)/Es(S_TAIL[name])
+            # r_2 = phi(2) e^{-1}: the upper bound needs e >= 2.718
+            # (R-O4L12-2), not e^2 <= 7.39.
+            r2 = phi_of(name, p)/F(2718, 1000)
             check('I: %s j=%d tail pieces decrease' % (name, j),
                   F(N0+1, N0)*d['rho0'] <= 1 and F(N0+1, N0)**(j+1)*r2 <= 1)
             if not fast:
@@ -819,7 +821,9 @@ def block_J(fast):
         q = LAWS[name]
         s = S_TAIL[name]
         phi = phi_of(name, p)
-        r8 = phi/E8**2
+        # r_8 = r(e^8) with r(E) = p_0/E^2 + p_1/E + p_2 decreasing in E:
+        # an upper bound needs e^8 >= 2980 (R-O4L12-2), not e^8 <= 2981.
+        r8 = (p[0] + p[1]*F(2980) + p[2]*F(2980)**2)/F(2980)**2
         nex = 0
         nfp = 0
         for N in range(3, 11 if fast else 41):

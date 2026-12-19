@@ -3960,6 +3960,28 @@ remains **open** beyond `33670873` (and beyond `N_max(j)` for each `j >= 2`),
 **O4 stays OPEN.** The decoder remainder of `X10'` (E22) and the full
 `(P-sound)` for `B > L` are untouched.
 
+**Independent audit (2026-12-19, O4 law12 audit).** The note
+[x10-o4-law12-506.md](x10-o4-law12-506.md) is independently audited in
+[x10-o4-law12-506-review.md](x10-o4-law12-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_law12_audit.py](verify_506_x10_o4_law12_audit.py),
+`12359` exact checks, 4 min 28 s, about `60` MB, no shared code): item 1
+(Lemma 12.1) **PASS**; item 2 (the product majorant, the tail and the
+certificate) **PASS with repairs R-O4L12-1, R-O4L12-2** (all `16` `N_max`
+reproduce exactly and the certificate holds at each and fails at
+`N_max+1`; every `b_j` pinned; the displayed monotone-tail claim is false,
+exact counterexample `gT_4, j = 2, N = 203` with ratio `2.2548...`, and is
+narrowed to `N*Tail_j(N) <= e^{3/2} T_0(j)`, under which `4` endpoints
+shrink but all still exceed `33670873`; the `r_8`/`r_2` bounds were cited in
+the wrong direction); item 3 (`(MI)` on `[3, 33670873]`) **PASS**; item 4
+(the obstruction) **PASS**; item 5 (scope) **PASS**; item 6 (the verifier)
+**PASS with repair R-O4L12-3** (rerun `10487` checks in 30-37 s, 11 of 11
+mutations; recorded: the count is not asserted, the `b_j` table is not
+pinned, `K <= K_ub` is checked only at `j = 2`, and several
+statement-level slackenings survive); item 7 (the gap map) **PASS with
+repair R-O4L12-4**. No leaf is upgraded; `(Info-Upper)` stays a
+**conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L12-1-R-O4L12-4 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
