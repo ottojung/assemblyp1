@@ -260,7 +260,18 @@ prove it.
 
 ### 3.3 The exact missing statement
 
-The open input is any one of the following equivalent forms at the pair:
+At a pair with an inert upper box side, `(6.1)` is exactly the quantile
+statement (Lemma 3 of [x10-o7-sparse-506.md](x10-o7-sparse-506.md),
+imported audited)
+
+```
+(M0)   u_g(7/8) < v_S(1/8) ,
+```
+
+where `u_g(b) = max{ell : Pr_g[A >= ell] >= b}` and
+`v_S(b) = min{ell : Pr_S[A >= ell] <= b}` with the not-attained convention
+of R-O7SP-10. `(M0)` is necessary and sufficient; it is the exact missing
+quantile statement. The analytic certificates that would imply it are:
 
 ```
 (M1)   E[ Psi_Z(|Z-Z'|) ]  <  3/8 ;
@@ -272,7 +283,7 @@ The open input is any one of the following equivalent forms at the pair:
        Psi_Z(delta) <= (floor(delta/h)+1) M_Z .
 ```
 
-`(M1)` is the exact sufficient condition of Theorem Q. `(M3)` is the
+`(M1)` is the sufficient condition of Theorem Q, hence `(M1) => (M0)`. `(M3)` is the
 lattice repair recorded in R-O7W-5; at the pair `delta/h` is astronomically
 large, so `(M3)` is only useful with a correspondingly small `M_Z`. None of
 `(M1)`-`(M3)` is proved. Theorem P remains conditional under
@@ -285,8 +296,9 @@ section.
   `L = 4..10` (imported audited), `L = 4` independently checked. The range
   `11..19999` is open. Theorem M4 cannot be used unconditionally for
   `L >= 20000`.
-- **Anti-concentration of `Z` at the pair.** Open; exactly `(M1)` of
-  Section 3.3 is missing. Lemma AC-low shows the needed scale is below the
+- **Anti-concentration of `Z` at the pair.** Open; the exact quantile
+  statement is `(M0)` of Section 3.3, with `(M1)` a sufficient analytic
+  certificate. Lemma AC-low shows the needed scale is below the
   first-moment scale `4A`.
 - **`(6.1)` at the pair.** Open for `L >= 601`; the exact range
   `[4,464] u [466,600]` and the failure at `465` are untouched.
@@ -349,12 +361,12 @@ verifier [verify_506_x10_o7_quant.py](verify_506_x10_o7_quant.py).
 circulant symbol reduction for `M_g`; and the previously recorded O7
 routes listed in Section 4.
 
-**Recommended next packet.** Prove or refute `(M1)` of Section 3.3. A
-promising split is the sparse regime: truncate `Z` after the first few
-base-59 digits (their weighted intensity is `O(A)`), couple the truncated
-counts with discrepancy `O(A/L)`, and handle the remaining tail by its
-weighted expectation. A proof must produce an explicit bound, not only a
-coupling of expectations.
+**Recommended next packet.** Prove or refute `(M0)` of Section 3.3, or
+prove `(M1)` as a sufficient certificate. A promising split is the sparse
+regime: truncate `Z` after the first few base-59 digits (their weighted
+intensity is `O(A)`), couple the truncated counts with discrepancy
+`O(A/L)`, and handle the remaining tail by its weighted expectation. A
+proof must produce an explicit bound, not only a coupling of expectations.
 
 **Branch and commit.**
 `research/506-s50-o7quant-20261218`, based on `origin/optimal-noisy`
