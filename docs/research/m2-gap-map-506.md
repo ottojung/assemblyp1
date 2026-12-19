@@ -3830,6 +3830,29 @@ certified on `[3,57401]` and open for `N >= 57402`. No leaf is upgraded;
 `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **FAIL** for the Theorem 10.2 proof (R-O4L10-1-R-O4L10-7 applied on this audit branch); the note merges only as a narrowed partial note, and O4 stays **OPEN**.>>
 
+**Fix packet (2026-12-19, O4 law10 fix; unaudited).** The note
+[x10-o4-law10-506.md](x10-o4-law10-506.md) and its verifier
+[verify_506_x10_o4_law10.py](verify_506_x10_o4_law10.py) are repaired after
+the audit at `3d81c13b`, and the failed theorem is decided: **Theorem 10.2 is
+narrowed, not proved.** `S_1(N) <= 1 + 1225/N` is proved or certified exactly
+on `3 <= N <= 57401` (law9 Theorem 9.4 and its certified table) and **open for
+`N >= 57402`**; the note adds no `N` to that range. New mathematics: the
+Riccati chain is the exact continued fraction `G_k = w_k/(1+G_{k-1})` with
+alternating truncations, and every finite even truncation is a valid
+pointwise majorant whose mean constant is `1 + c_j > 1` exactly, with
+`c_j/c_{j-2} -> (W(mu)/(1+G(mu))^2)^2` (for `gA_4`: `c_2 =
+1.271956544...*10^{-11}`, then a factor `3.432...*10^{-8}` per two steps).
+Hence no finite-depth Riccati majorant yields a nonnegative polynomial
+certificate (Theorem 10.9), which rules out the Riccati-stability direction;
+the weighted second-order analysis is what is left. The verifier runs `6792`
+exact checks in 4.3 s (`--quick` without the text pins), catches `14` of `14`
+statement-level mutations including the five that survived the audit, and
+`--long` adds the exact `S_1(4001)` certified bracket (`14797` checks, 107 s,
+21 MB). `(D1)` on `[3,57401]`, `Var_1 <= b_1^2/N` only on `[3,4000]`; `(MI)`
+for `j >= 1` beyond the certified range remains **not proved**;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.** The repair is
+**unaudited**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
