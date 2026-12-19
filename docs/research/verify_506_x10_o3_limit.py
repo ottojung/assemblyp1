@@ -59,13 +59,13 @@ def expect(actual, pinned, name):
 # ---------------------------------------------------------------- forms
 # A multilinear form in q variables over Q: dict mask -> Fraction.
 def v(i):
-    return {1 << i: Fraction(1)}
+    return {1 << i: 1}
 
 
 def padd(a, b, c=1):
     r = dict(a)
     for m, co in b.items():
-        r[m] = r.get(m, Fraction(0)) + c * co
+        r[m] = r.get(m, 0) + c * co
         if r[m] == 0:
             del r[m]
     return r
@@ -76,7 +76,7 @@ def pmul(a, b):
     for ma, ca in a.items():
         for mb, cb in b.items():
             m = ma | mb                    # p_i^2 = p_i: idempotent variables
-            r[m] = r.get(m, Fraction(0)) + ca * cb
+            r[m] = r.get(m, 0) + ca * cb
     return {m: c for m, c in r.items() if c}
 
 
@@ -373,10 +373,10 @@ def block_D(data, qmax=9):
         nlocus += 1
         nspan_g += 1
         nspan_k += 1
-    expect(ncases, 408, 'D:cases')
-    expect(nlocus, 408, 'D:locus-equal')
-    expect(nspan_g, 408, 'D:span-cut_g')
-    expect(nspan_k, 408, 'D:span-cut_k')
+    expect(ncases, 408 if not DEEP else 570, 'D:cases')
+    expect(nlocus, 408 if not DEEP else 570, 'D:locus-equal')
+    expect(nspan_g, 408 if not DEEP else 570, 'D:span-cut_g')
+    expect(nspan_k, 408 if not DEEP else 570, 'D:span-cut_k')
     expect(nprim, 0, 'D:primitive-zeros')
     # non-vacuity: the gcd locus has exactly 2^g words
     for q in (2, 3):

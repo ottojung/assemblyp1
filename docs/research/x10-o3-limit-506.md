@@ -381,12 +381,10 @@ coverage counters pin the case classes):
   (`Delta_shift`), the quadratic part dropped (`Q_drop`), the `e` run switch
   reversed (`b_run_switch`).
 
-Default run `OK` (`30793` checks) in about `6.5` min on billy-dev; `--mutate`
-`OK` (`1541` checks, `8/8` caught) in about `3.5` min; peak memory `13.4` MB,
-far below `1.5` GB. `--deep` extends B to `q <= 6` and C to `q <= 9`; its
-blocks are validated individually (B deep `OK` semantically at `16380`
-comparisons, C deep `OK` at `24000` checks, `q = 10` limit scan in scratch),
-the combined run is long.
+Default run `OK` (`30793` checks) in about `45` s on billy-dev; `--mutate`
+`OK` (`1541` checks, `8/8` caught) in about `20` s; `--deep` `OK`
+(`52507` checks) in about `2.5` min. Peak memory is `12.8` MB
+(`/proc/self/status VmHWM` of the default run), far below `1.5` GB.
 
 ## 7. Ledger
 
