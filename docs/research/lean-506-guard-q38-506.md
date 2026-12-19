@@ -190,6 +190,26 @@ arithmetic:
 
 It checks no proof term; those are checked by `lake build --wfail`.
 
+The q37 verifier pins the E43 `NOTE` to the q37 note and therefore reports
+`FAIL` on that one citation check after this packet's gap-map update; the
+repository checkers (`verify_506_m2_gap_map.py`, `check-research-docs.py`)
+pass, and the E43 `NOTE` now correctly cites this note.
+
+## Appendix: the port inventory
+
+The `SB`-dependent stage theorems that the port of packet item (2) has to
+re-prove against `GuardInW`/`GuardIn20W`/`SupIn` (each with the setup
+blocks redefined at `SBw n L`):
+
+| Module | Theorems |
+|---|---|
+| `Noisy5BLGuardRAM21` | `tail_runs`, `bndGuard_runs` |
+| `Noisy5BLGuardRAM22` | `sBranch_runs`, `lGuard_runs` |
+| `Noisy5BLGuardRAM24` | `sBranch_runsW`, `lGuard_runsW` |
+| `Noisy5BLGuardRAM25` | `bndGuard_runsHigh`, `lGuard_runsWHigh` |
+| `Noisy5BLGuardRAM26` | `bigCode_runs` |
+| `Noisy5BLGuardRAM29` | `restore_spec`, `restore_sBranch_runs`, `primTail_runs`, `uThenS_runs`, `uSPrim_runs`, `vThen_runs`, `gThen_runs`, `smallCode_runs` |
+
 ## Status
 
 - **Done.** Packet item (1): `exists_guardIn20W`.  `lake build --wfail` is
