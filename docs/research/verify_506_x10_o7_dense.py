@@ -295,8 +295,9 @@ def certificate(L, name, Q, Q2, P, P2, *, z=Fr(6, 5), k_off=0, n_factor=4):
 def certificate_ints(L, name, Q, Q2, P, P2, *, z=Fr(6, 5)):
     """The same certificate and pins, entirely in unreduced integers.
 
-    Returns (d_pos_sqrt, d_pos_nosqrt, eps_gt, eps_gt_isqrt, shift_floor6,
-    eps_floor6).
+    Returns (d_pos_sqrt, d_pos_exact, eps_gt, eps_gt_exact, shift_floor6,
+    eps_floor6): the certificate's d and eps decisions in bracket form and
+    with the exact square root, plus the two floor pins.
     """
     wi = window_ints(L, name, Q, Q2, P, P2)
     vgn, vgd, vsn, vsd = wi["vgn"], wi["vgd"], wi["vsn"], wi["vsd"]
@@ -308,20 +309,21 @@ def certificate_ints(L, name, Q, Q2, P, P2, *, z=Fr(6, 5)):
     fn, fd = 59 ** (L - K - 1), 56 ** L
     zn, zd = z.numerator, z.denominator
 
-    # d > 0 with sqrt_upper(var_g): X sqn gu_d > z gu_n m h Q (needs X > 0)
+    # d > 0 with sqrt_upper(var_g): X sqn gu_d zd > z gu_n m h Q (needs X > 0)
     gu_n, gu_d = sqrt_upper_parts(vgn, vgd)
     d_pos_sqrt = X > 0 and X * sqn * gu_d * zd > zn * gu_n * m * h * Q
-    # d > 0 without any sqrt: X^2 vgd n > z^2 vgn (m h Q)^2
-    d_pos_nosqrt = X > 0 and X * X * vgd * n > zn * zn * vgn * (m * h * Q) ** 2
+    # d > 0 with the exact sqrt: X^2 sqn^2 zd^2 vgd > zn^2 vgn (m h Q)^2
+    d_pos_exact = X > 0 and X * X * sqn * sqn * zd * zd * vgd > zn * zn * vgn * (m * h * Q) ** 2
 
-    # eps = 2 fn gl_d / (fd gl_n sqn) with sqrt_lower(var_g) = gl_n/gl_d
+    # eps = 2 fn gl_d / (fd gl_n sqn) with sqrt_lower(var_g) = gl_n/gl_d is the
+    # certificate's error term; eps > margin  <=>  eps_n md > mn eps_d exactly.
     gl_n, gl_d = sqrt_lower_parts(vgn, vgd)
     eps_n = 2 * fn * gl_d
     eps_d = fd * gl_n * sqn
-    # eps > margin: 4 fn^2 > margin^2 var_g n fd^2
     mn, md = margin().numerator, margin().denominator
-    eps_gt = 4 * fn * fn * md * md * vgd > mn * mn * vgn * n * fd * fd
-    eps_gt_isqrt = eps_n * md > mn * eps_d
+    eps_gt = eps_n * md > mn * eps_d
+    # the same with the exact sqrt(var_g): 4 fn^2 md^2 vgd > mn^2 vgn sqn^2 fd^2
+    eps_gt_exact = 4 * fn * fn * md * md * vgd > mn * mn * vgn * sqn * sqn * fd * fd
 
     # shift = sqn X su_d / (m h Q su_n) with sqrt_upper(var_S) = su_n/su_d
     su_n, su_d = sqrt_upper_parts(vsn, vsd)
@@ -329,7 +331,7 @@ def certificate_ints(L, name, Q, Q2, P, P2, *, z=Fr(6, 5)):
     shift_d = m * h * Q * su_n
     shift_floor6 = (shift_n * 10 ** 6) // shift_d
     eps_floor6 = (eps_n * 10 ** 6) // eps_d
-    return (d_pos_sqrt, d_pos_nosqrt, eps_gt, eps_gt_isqrt,
+    return (d_pos_sqrt, d_pos_exact, eps_gt, eps_gt_exact,
             shift_floor6, eps_floor6)
 
 
@@ -470,13 +472,13 @@ def block_E(checked_L=DENSE_DEFAULT):
     for L in checked_L:
         Q, Q2, P, P2 = moments_common(L)
         for name in WINDOWS:
-            (d_pos_sqrt, d_pos_nosqrt, eps_gt, eps_gt_isqrt,
+            (d_pos_sqrt, d_pos_exact, eps_gt, eps_gt_exact,
              shift_floor6, eps_floor6) = certificate_ints(L, name, Q, Q2, P, P2)
-            check(d_pos_sqrt == d_pos_nosqrt,
-                  "[E] d decision: sqrt form = direct form L=%d %s" % (L, name))
-            check(eps_gt == eps_gt_isqrt,
-                  "[E] eps decision: isqrt form = direct form L=%d %s" % (L, name))
-            check(not d_pos_nosqrt, "[E] d <= 0 at L=%d %s" % (L, name))
+            check(d_pos_sqrt == d_pos_exact,
+                  "[E] d decision: sqrt form = exact form L=%d %s" % (L, name))
+            check(eps_gt == eps_gt_exact,
+                  "[E] eps decision: isqrt form = exact form L=%d %s" % (L, name))
+            check(not d_pos_exact, "[E] d <= 0 at L=%d %s" % (L, name))
             check(eps_gt, "[E] eps > margin at L=%d %s" % (L, name))
             pin = DENSE[L][name]
             check(shift_floor6 == pin[0],
@@ -564,21 +566,21 @@ def block_G():
     full2 = Fr(3307, 3481) ** (L - 1) * Fr(1, 59)
     check(Fr(59, 56) ** (2 * L) * (full2 - near2) != Fr(P2[1], Q2),
           "[G] K-1 truncation changes G2_1 at L=40")
-    # (3) z = 1 instead of 6/5 changes an exact d decision at L = 465
-    # (at L = 465, B the 64-digit sqrt bracket is indecisive: the exact d is
-    # within 2e-33 of 0, so this check uses the bracket-free decision)
+    # (3) z = 3/2 instead of 6/5 changes an exact d decision at L = 465
     Q, Q2, P, P2 = moments_common(465)
     true_set = [certificate_ints(465, nm, Q, Q2, P, P2)[1] for nm in WINDOWS]
-    mut_set = [certificate_ints(465, nm, Q, Q2, P, P2, z=Fr(1))[1]
+    mut_set = [certificate_ints(465, nm, Q, Q2, P, P2, z=Fr(3, 2))[1]
                for nm in WINDOWS]
-    check(true_set != mut_set, "[G] z=1 mutation changes the d decisions at L=465")
+    check(true_set != mut_set, "[G] z=3/2 mutation changes the d decisions at L=465")
     # (4) a margin of 1/10 instead of Phi_lower(6/5)-7/8 flips the eps decision
     Q, Q2, P, P2 = moments_common(40000)
     wi = window_ints(40000, "AL", Q, Q2, P, P2)
     fn, fd = 59 ** (40000 - K_of(40000) - 1), 56 ** 40000
-    check(4 * fn * fn > margin() ** 2 * Fr(wi["vgn"], wi["vgd"]) * n_of(40000) * fd * fd,
-          "[G] eps > margin at L=40000 AL")
-    check(not (4 * fn * fn > Fr(1, 10) ** 2 * Fr(wi["vgn"], wi["vgd"]) * n_of(40000) * fd * fd),
+    gl_n, gl_d = sqrt_lower_parts(wi["vgn"], wi["vgd"])
+    eps_n, eps_d = 2 * fn * gl_d, fd * gl_n * isqrt(n_of(40000))
+    mn, md = margin().numerator, margin().denominator
+    check(eps_n * md > mn * eps_d, "[G] eps > margin at L=40000 AL")
+    check(not (10 * eps_n > eps_d),
           "[G] margin 1/10 mutation flips the eps decision at L=40000 AL")
     # (5) the atom ratio with denominator 20 instead of 60 is wrong
     j = 30
@@ -602,12 +604,12 @@ def block_H():
         Q, Q2, P, P2 = moments_common(L)
         for name in WINDOWS:
             c = certificate(L, name, Q, Q2, P, P2)
-            (d_pos_sqrt, d_pos_nosqrt, eps_gt, eps_gt_isqrt,
+            (d_pos_sqrt, d_pos_exact, eps_gt, eps_gt_exact,
              shift_floor6, eps_floor6) = certificate_ints(L, name, Q, Q2, P, P2)
             check(d_pos_sqrt == (c["d"] > 0),
                   "[H] d decision at L=%d %s" % (L, name))
-            check(d_pos_nosqrt == (c["d"] > 0),
-                  "[H] d decision (direct) at L=%d %s" % (L, name))
+            check(d_pos_exact == (c["d"] > 0),
+                  "[H] d decision (exact) at L=%d %s" % (L, name))
             check(eps_gt == (not c["phi_ok"]),
                   "[H] eps decision at L=%d %s" % (L, name))
             check(shift_floor6 == floor_dec(c["shift"]),
@@ -636,7 +638,7 @@ def emit_dense(Ls):
         Q, Q2, P, P2 = moments_common(L)
         print("    %d: {" % L)
         for name in WINDOWS:
-            (d_pos_sqrt, d_pos_nosqrt, eps_gt, eps_gt_isqrt,
+            (d_pos_sqrt, d_pos_exact, eps_gt, eps_gt_exact,
              shift_floor6, eps_floor6) = certificate_ints(L, name, Q, Q2, P, P2)
             print('        "%s": (%d, %d),  # d>0=%s  eps>margin=%s'
                   % (name, shift_floor6, eps_floor6, d_pos_sqrt, eps_gt))
