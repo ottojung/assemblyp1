@@ -124,9 +124,13 @@ repaired scopes. In particular:
   semidefinite (Theorem T, repaired R-O7W-6). The verifier stores the
   `eta_L^2`-normalised matrix, so `(H-cov)` is
   `lambda_min(M_g/eta_L^2) >= 1/(24L)`.
-- `(JATOM)` (imported audited): for every truth `x` and window `w`,
-  `P_x(K+1) <= T_L` and
-  `sum_j 59^{-j} E_x N_j <= (103/100) P_x(K+1) <= (103/100) n T_L`.
+- `(JATOM)` (imported audited): for `L >= 5000` and the pair's four
+  extreme windows (start-distance profile supported on `d <= 3`;
+  [x10-o7-sparse-506.md](x10-o7-sparse-506.md) §2 Lemma 2.3, repaired
+  R-O7SP-3; [x10-o7-w-506.md](x10-o7-w-506.md) §1, R-O7W-7: the audited
+  scope, not every window),
+  `sum_j 59^{-j} E_x N_j <= (103/100) P_x(K+1)` and
+  `P_x(K+1) <= T_L` with `T_L = P_0(K+1)`.
 - Lemma 2.3 (imported audited): `T_L = P_0(K_L+1) <= exp(-L/1000)` for
   every `L >= 2`.
 - Lemma QC (imported audited): with `lambda_j = n p_S(K+1+j)`, there is a
@@ -163,7 +167,12 @@ Since `59^{-2j} <= 59^{-j}` and `P_d(K+1+j) = E N_j` for one read,
 m_d <= sum_j 59^{-j} P_d(K+1+j) <= (103/100) T_L ,
 ```
 
-by `(JATOM)`. The diagonal of `M_g/eta_L^2` is
+by `(JATOM)`. The imported `(JATOM)` covers profiles supported on `d <= 3`
+(the pair's four extreme windows); for middle windows with `d > 3` the step
+`P_d(K+1) <= T_L` is empirically supported at `L >= 20000` but is not proved
+by any audited import, so the trace bound for all `K` windows relies on this
+unproven step. (Repair R-O7Q-2, 2026-12-19.) The diagonal of
+`M_g/eta_L^2` is
 `Var(F_w)/eta_L^2 <= E[(F_w/eta_L)^2] = m_d`. Therefore
 
 ```
@@ -315,7 +324,25 @@ procedure; exact `3^L` enumeration; the circulant symbol reduction for
 (withdrawn R-O7W-2). The trace bound above is a different argument: it
 uses only PSD and the diagonal atom sum.
 
-## 5. Finite verifier
+## 6. Audit repairs (2026-12-19, independent audit)
+
+Applied by the independent audit [x10-o7-quant-506-review.md](x10-o7-quant-506-review.md)
+(verifier `verify_506_x10_o7_quant_audit.py`, 84 exact checks, no shared code).
+
+- **R-O7Q-1.** Narrowed the `(JATOM)` statement in Section 1 from "for every
+  truth `x` and window `w`" to "for `L >= 5000` and the pair's four extreme
+  windows (profiles supported on `d <= 3`)", matching the imported sparse
+  Lemma 2.3 (repaired R-O7SP-3) and the w-506 note's Section 1 (R-O7W-7:
+  the audited scope, not every window). The `L >= 5000` scope is satisfied
+  at `L >= 20000`.
+- **R-O7Q-2.** Added a note in Section 2.2 that `P_d(K+1) <= T_L` for middle
+  windows with `d > 3` (needed to apply `(JATOM)` to all `K` windows in the
+  trace bound) is empirically supported at `L >= 20000` but is not proved by
+  any audited import; the trace bound for all `K` windows relies on this
+  unproven step. The conclusion of Theorem HC is unaffected.
+- **R-O7Q-3.** This repair log added.
+
+## 7. Finite verifier
 
 `python3 docs/research/verify_506_x10_o7_quant.py` (exact integer and
 `Fraction` arithmetic; no randomness; no floating point in any decision)
