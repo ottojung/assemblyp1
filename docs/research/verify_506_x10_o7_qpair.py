@@ -9,7 +9,7 @@ the mean-shift / Chebyshev chain
                         >=  (1 - 16 (v + V')/D^2) (1 - 16 v/D^2)
 
 holds for every coupling, and the right side is >= 3/8 for every
-L in [4,600] except the ten pinned EXCEPTIONS.  Hence (M1) fails there.
+L in [4,600] except the fourteen pinned EXCEPTIONS.  Hence (M1) fails there.
 The per-read means and variances use exact probability-generating-function
 identities.
 

@@ -1,8 +1,11 @@
 # X10 O7 qpair: the m0 note repaired after the Theorem Q refutation, and the pair form of Theorem Q
 
-Status: **research note; unaudited.** Session 50, 2026-12-19, branch
-`research/506-s50-o7qpair-20261219`, based on `origin/optimal-noisy`
-(`4bd013b6`). Exactly `epsilon = 1/20`; no Lean. Part 1 repairs
+Status: **research note; independently audited with repairs
+R-O7PQ-1--R-O7PQ-5 (2026-12-19), see
+[x10-o7-qpair-506-review.md](x10-o7-qpair-506-review.md).** Session 50,
+2026-12-19, branch `research/506-s50-o7qpair-20261219`, based on
+`origin/optimal-noisy` (`4bd013b6`). Exactly `epsilon = 1/20`; no Lean.
+Part 1 repairs
 [x10-o7-m0-506.md](x10-o7-m0-506.md) (R-O7M0-8). Part 2 attacks Theorem Q's
 pair form: it does **not** decide it; it proves the pair structure and the
 maximal-witness reduction, and computes exactly a mean-shift barrier that
@@ -81,18 +84,25 @@ What is new:
    The exact start-distance profiles at `A^L` are `(6, L)/(L+6)` for `S` and
    `(13, 2L-2, 1)/(2L+12)` for `g` (as anti7 Lemma 2.1 says, `d <= 2`).
 
-2. **Maximal-witness reduction (proved here).** If a box witness exists
-   (the upper box side is inert whenever `eta_L < min_w p_g(w)`, e.g. on
-   `[40000,46000]` by R-O7M0-6), then so does one at the coordinatewise
-   maximal threshold vector `ell*_w = u_g(w, 7/8)`: raising a threshold keeps
-   `Pr_g >= 7/8` and can only lower `Pr_S`. Consequently
+2. **Maximal-witness reduction (proved here, narrowed by R-O7PQ-1--3).** If
+   a box witness exists (the upper box side is inert whenever
+   `eta_L < min_w p_g(w)`, e.g. on `[40000,46000]` by R-O7M0-6), then
+   `Pr_S[A >= ell*] <= 1/8` for `ell*_w = u_g(w, 7/8)`: every coordinate's
+   `g`-tail at `ell*_w` is `>= 7/8` (the maximum is attained at an atom value),
+   and raising a threshold can only lower the `S`-tail. The further claim
+   that the *joint* `Pr_g[A >= ell*] >= 7/8` is **not** established
+   (R-O7PQ-1): a coordinatewise down-set need not contain its
+   coordinatewise supremum, and the exact two-coordinate counterexample is
+   in the audit verifier. Consequently
    ```
    (MW)   Pr_S[A >= ell*] <= 1/8  =>  min_w Pr_S[A(w) >= ell*_w] <= 1/8
    ```
-   would prove the pair form, and a failure of (MW) together with `(M1)` at
-   the same `(L,n)` would refute it. (MW) is exactly the exclusion of strong
-   negative dependence under `S` at the `g`-quantile thresholds; the `K = 20`
-   toy of the tq note violates it.
+   would prove the pair form. A box witness together with `(M1)` refutes the
+   pair form, and then (MW) fails; a failure of (MW) alone does **not**
+   refute it (R-O7PQ-2). (MW) is the exclusion of strong negative dependence
+   under `S` at the `g`-quantile thresholds; the `K = 20` toy of the tq note
+   shows such negative dependence at the box's own thresholds, but it does
+   **not** violate (MW) at `ell*` (R-O7PQ-3).
 
 3. **Mean-shift barrier (computed exact; verified finite).** At `n = n_L`,
    for every coupling,
@@ -182,19 +192,25 @@ p_S(C A^{L-2} C) = 0,  p_g(C A^{L-2} C) = 1/m.
 
 Hence the differences in the Result. []
 
-## 3. Maximal-witness reduction (proved here)
+## 3. Maximal-witness reduction (proved here; Lemma 3.1 narrowed R-O7PQ-1)
 
-**Lemma 3.1 (raising thresholds).** Fix `(L,n)`. Let `I = prod_w J_w` with
-`J_w = [ell_w, inf)` satisfy `Pr_g[A in I] >= 7/8`, and put
-`ell*_w = u_g(w,7/8) = max{ell : Pr_g[A(w) >= ell] >= 7/8}`. Then
-`ell*_w >= ell_w` for every `w`, `Pr_g[A >= ell*] >= 7/8` and
-`Pr_S[A >= ell*] <= Pr_S[A >= ell]`.
+**Lemma 3.1 (raising thresholds; narrowed R-O7PQ-1).** Fix `(L,n)`. Let
+`I = prod_w J_w` with `J_w = [ell_w, inf)` satisfy `Pr_g[A in I] >= 7/8`, and
+put `ell*_w = u_g(w,7/8) = max{ell : Pr_g[A(w) >= ell] >= 7/8}`. Then
+`ell*_w >= ell_w` for every `w`, each coordinate marginal satisfies
+`Pr_g[A(w) >= ell*_w] >= 7/8`, and `Pr_S[A >= ell*] <= Pr_S[A >= ell]`.
 
-*Proof.* Each marginal satisfies `Pr_g[A(w) >= ell_w] >= Pr_g[A in I] >= 7/8`,
-so `ell_w` belongs to the set whose maximum is `ell*_w`. The set is a closed
-down-set (the tail is nonincreasing and upper semicontinuous), so the maximum
-itself has tail `>= 7/8`. The `S` bound follows from `ell* >= ell`
-coordinatewise. []
+*The joint conclusion `Pr_g[A >= ell*] >= 7/8` is **not** established
+(R-O7PQ-1): it is false for general laws, and the proof below does not give
+it.* *Proof.* Each marginal satisfies
+`Pr_g[A(w) >= ell_w] >= Pr_g[A in I] >= 7/8`, so `ell_w` belongs to the set
+whose maximum is `ell*_w`. That set is a down-set closed under limits from
+below (the tail is nonincreasing and left-continuous), so the maximum itself
+has tail `>= 7/8`. The `S` bound follows from `ell* >= ell` coordinatewise.
+The joint claim would need the down-set to contain its coordinatewise
+supremum, which it need not: for the two-coordinate law
+`(0,0): 3/4, (1,-1): 1/8, (-1,1): 1/8` the marginals give `ell* = (0,0)`,
+`Pr[A >= (-1,-1)] = 1` but `Pr[A >= (0,0)] = 3/4` (audit verifier [B]). []
 
 **Lemma 3.2 (box to maximal witness).** Suppose `eta_L < min_w p_g(w)` (so
 the upper box side is inert: `|A(w)| <= eta_L`). If a `(6.1)`-box exists,
@@ -203,7 +219,7 @@ then `Pr_S[A >= ell*] <= 1/8` for `ell* = u_g(7/8)`.
 *Proof.* The box is `prod_w [p_g(w)-tau_w, p_g(w)+tau_w]` with
 `tau_w >= 0`; since `A(w) <= eta_L < p_g(w)`, its intersection with the
 support is `prod_w [p_g(w)-tau_w, inf)`. Apply Lemma 3.1 with
-`ell_w = p_g(w)-tau_w`. []
+`ell_w = p_g(w)-tau_w`; only its two established conclusions are used. []
 
 **Lemma 3.3 (coordinate conclusion).** If for some coordinate `w`,
 `Pr_S[A(w) >= ell_w] <= 1/8` while `Pr_g[A(w) >= ell_w] >= 7/8`, then for
@@ -214,19 +230,26 @@ every coupling `E[Psi_Z(|Z-Z'|)] >= 3/8`.
 `sup_t |F_g(t)-F_S(t)| <= E[Psi]`, and with `mu_x` the marginals,
 `3/4 <= |mu_g-mu_S| <= 2 sup_t |F_g-F_S|`. []
 
-**Theorem 3.4 (the exact pair-specific gap).** At a pair with inert upper
-box side, the pair form follows from
+**Theorem 3.4 (the pair-specific gap is closed by (MW); narrowed
+R-O7PQ-2/R-O7PQ-3).** At a pair with inert upper box side, the pair form
+follows from
 
 ```
 (MW)  Pr_S[A >= ell*] <= 1/8  =>  min_w Pr_S[A(w) >= ell*_w] <= 1/8 ,
 ```
 
-and if (MW) fails at some `(L,n)` where `(M1)` holds, the pair form is
-refuted. The `K = 20` toy of [x10-o7-tq-506.md](x10-o7-tq-506.md) §3.2
-violates (MW), so (MW) is not a formal consequence of the box conditions.
+Conversely, a box witness together with `(M1)` refutes the pair form, and
+then (MW) fails; a failure of (MW) alone does not refute it (R-O7PQ-2).
+The `K = 20` toy of [x10-o7-tq-506.md](x10-o7-tq-506.md) §3.2 exhibits
+negative dependence at the box's own lower side (all `S`-marginals `7/8`
+while `Pr_S[I] = 0`), but at the `g`-quantile thresholds `ell*` it does
+**not** violate (MW) (the joint `S`-tail is `7/8`), so whether (MW) is a
+formal consequence of the box conditions is not decided by it (R-O7PQ-3).
 
-*Proof.* Combine Lemmas 3.2 and 3.3; the toy has all marginals `7/8` at the
-box coordinate while `Pr_S[I] = 0`. []
+*Proof.* For the first sentence combine Lemmas 3.2 and 3.3. For the second,
+a box with `(M1)` gives `Pr_S[A >= ell*] <= 1/8` (Lemma 3.2) while every
+coordinate has `Pr_S[A(w) >= ell*_w] > 1/8` (else Lemma 3.3 contradicts
+`(M1)`), so (MW) fails. The toy computation is in the audit verifier. []
 
 ## 4. The mean-shift barrier (proved, then computed exact)
 
@@ -294,17 +317,21 @@ fails at step (a): the Gaussian comparison must include the mean shift
 (so `D/sigma_g > 547`, i.e. the two laws are separated by more than `547`
 standard deviations and no coupling can make the CDF gap small).
 Step (c) is also
-invalid outside Lemma M0-1's conditioning (the full `Z` has lattice span
-`59^{-(K+1)}`, so the `floor(delta)+1` count does not apply). The
+invalid outside Lemma M0-1's conditioning: the `floor(delta)+1` count is the
+unit-span count for `N_0` after conditioning on `(N_j)_{j>=1}`, not a count
+for the full `Z`, whose lattice span is `59^{-(L-K_L-1)}` (R-O7PQ-4; the
+earlier text said `59^{-(K+1)}`, which contradicts R-O7W-5 of
+[x10-o7-w-506.md](x10-o7-w-506.md)). The
 intermediate variance-only version printed a bound `0.044...`, which
 Theorem 4.3's `0.9998...` at `L = 4` refutes; do not retry the
 variance-only comparison.
 
 ## 6. What remains
 
-- **The pair form.** Open. By Theorem 3.4 it is exactly the statement
-  `(MW)`, or any other argument excluding a box witness when `(M1)` holds.
-  No pair counterexample is known and no proof is known.
+- **The pair form.** Open. By Theorem 3.4 the statement `(MW)` suffices for
+  it (R-O7PQ-2: it is not proved equivalent), or any other argument
+  excluding a box witness when `(M1)` holds. No pair counterexample is known
+  and no proof is known.
 - **The fourteen exceptions** of Theorem 4.3. At `465`, `(6.1)` is refuted
   (audited). At the other thirteen, `(6.1)` holds and `(M1)` is undecided;
   the Gaussian comparison estimates `E[Psi]` between about `0.40` and `1`
@@ -343,6 +370,48 @@ the two-run pair with inert upper box side,
   and dropping the clamp at `L = 465` (which crosses `3/8` there);
 - [H] the mean-shift lemma on a toy law, including why the clamp is needed.
 
+The independent audit verifier
+[`verify_506_x10_o7_qpair_audit.py`](verify_506_x10_o7_qpair_audit.py) is
+separate (no shared code): it recomputes the pair structure for `L = 2..40`,
+the maximal-witness counterexample and the `K = 20` toy, the per-read moments
+by a full read-law coefficient recurrence (cross-checked against Lemma 4.2),
+the whole scan `L = 4..600`, the mean shift and the `L = 4` barrier, and spot
+certificates of Theorem M0-6 at `L = 40000, 46000` (more with `--long`);
+`OK (973960 exact checks)` in about 35 s at 15 MB.
+
+## 8. Audit repairs (R-O7PQ-1--R-O7PQ-5, 2026-12-19)
+
+Applied by the independent audit
+[x10-o7-qpair-506-review.md](x10-o7-qpair-506-review.md) (audit verifier
+`verify_506_x10_o7_qpair_audit.py`, no shared code).
+
+- **R-O7PQ-1 (2026-12-19).** Lemma 3.1's joint conclusion
+  `Pr_g[A >= ell*] >= 7/8` is not established and is removed from the
+  statement; only `ell*_w >= ell_w`, the per-coordinate marginal tails and
+  `Pr_S[A >= ell*] <= Pr_S[A >= ell]` remain. The proof's "closed down-set"
+  step gives the marginal conclusion only; the exact two-coordinate
+  counterexample is `(0,0): 3/4, (1,-1): 1/8, (-1,1): 1/8`, where
+  `ell* = (0,0)`, `Pr[A >= (-1,-1)] = 1` but `Pr[A >= (0,0)] = 3/4`.
+- **R-O7PQ-2 (2026-12-19).** Theorem 3.4's "exactly" and its sentence "if
+  (MW) fails at some `(L,n)` where `(M1)` holds, the pair form is refuted"
+  are narrowed: (MW) is sufficient for the pair form; a box witness with
+  `(M1)` refutes it and then (MW) fails, but (MW) failure alone does not.
+  §6's "exactly the statement (MW)" is narrowed the same way.
+- **R-O7PQ-3 (2026-12-19).** The `K = 20` toy does not violate (MW) at
+  `ell*`: with `X = {1..10: 7/80, -77/2: 1/8}` one has `ell* = 1` at every
+  coordinate and joint `S`-tail `7/8` at `ell*`. What the toy shows is the
+  negative dependence at the box's own lower side `-10` (all `S`-marginals
+  `7/8`, box mass `0`). Corrected in §0, Theorem 3.4 and its proof.
+- **R-O7PQ-4 (2026-12-19).** §5's "the full `Z` has lattice span
+  `59^{-(K+1)}`" is false; the span is `59^{-(L-K_L-1)}` (as in R-O7W-5 of
+  [x10-o7-w-506.md](x10-o7-w-506.md)). The reason for the invalidity of the
+  unit-coordinate lattice step is unchanged: the `floor(delta)+1` count is
+  the conditional count for `N_0`, not a count for the full `Z`.
+- **R-O7PQ-5 (2026-12-19).** Documentation repair of
+  [verify_506_x10_o7_qpair.py](verify_506_x10_o7_qpair.py): its docstring
+  said "the ten pinned EXCEPTIONS"; `EXCEPTIONS` has fourteen. No check
+  changes (the count stays `74`).
+
 ## Ledger
 
 **Question.** (1) Repair [x10-o7-m0-506.md](x10-o7-m0-506.md) after the
@@ -353,13 +422,15 @@ witness with `E[Psi] < 3/8` at a computed `L`.
 **Result.** (1) Done: R-O7M0-8 withdraws Corollary M0-7; only Theorem M0-6's
 exact computation `(M1)` on `[40000,46000]` stands, and `(M0)`/`(6.1)` there
 are open. (2) Not decided. Proved: the pair structure (Lemma 2.1--2.3), the
-maximal-witness reduction (Theorem 3.4), and the mean-shift barrier
+maximal-witness reduction (Theorem 3.4, narrowed R-O7PQ-1--3), and the
+mean-shift barrier
 (Theorem 4.3): at `n = n_L`, `(M1)` fails for every `L in [4,600]` except the
 fourteen pinned values, thirteen of which lie in the audited positive range.
 No refutation of the pair form is available on the known range.
 
-**Epistemic class.** Proved here: Lemmas 2.1--2.3, 3.1--3.3, 4.2, and the
-conditional Theorem 3.4 / Lemma 4.1. Imported audited: Lemma 3 and the
+**Epistemic class.** Proved here: Lemmas 2.1--2.3, 3.1 (narrowed
+R-O7PQ-1), 3.2, 3.3, 4.2, and the conditional Theorem 3.4 (narrowed
+R-O7PQ-2) / Lemma 4.1. Imported audited: Lemma 3 and the
 smoothing inequality (Theorem Q context), the positive range `[4,464] u
 [466,600]` and the failure at `465`, and the inert-upper-side criterion.
 Imported standard: Chebyshev's inequality and Berry-Esseen with constant
@@ -375,7 +446,9 @@ Lemma W in general, O7 in general.
 audited imports at their scopes.
 
 **Evidence.** Sections 2--4; [verify_506_x10_o7_qpair.py](verify_506_x10_o7_qpair.py),
-`OK (74 exact checks)`.
+`OK (74 exact checks)`; independent audit verifier
+[verify_506_x10_o7_qpair_audit.py](verify_506_x10_o7_qpair_audit.py),
+`OK (973960 exact checks)` in about 35 s at 15 MB, no shared code.
 
 **Failed approaches.** The variance-only Gaussian comparison with the
 unit-coordinate lattice count at `L = 4` (Section 5). The general Theorem Q
@@ -393,4 +466,5 @@ thirteen exceptions to try to refute the pair form there.
 
 **Branch and commit.** `research/506-s50-o7qpair-20261219`, based on
 `origin/optimal-noisy` (`4bd013b6`); commits recorded in the final packet
-ledger.
+ledger. Repairs R-O7PQ-1--R-O7PQ-5 applied on
+`research/506-s50-o7pairaudit-20261219` (2026-12-19).
