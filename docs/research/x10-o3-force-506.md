@@ -8,6 +8,22 @@ Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 (`0825d55c`). The exact verifier is
 [verify_506_x10_o3_force.py](verify_506_x10_o3_force.py).
 
+**Audit repair note (2026-12-19, R-O3F-1 to R-O3F-4).** Independently audited
+in [x10-o3-force-506-review.md](x10-o3-force-506-review.md) with
+[verify_506_x10_o3_force_audit.py](verify_506_x10_o3_force_audit.py) (written
+from scratch, no code shared with the packet verifier). R-O3F-1: the ledger
+and Sec. 1 still called D-IND/M-IND/BRIDGE/TRANSFER unaudited; they were
+audited on 2026-12-19 (R-O3DF-1,
+[x10-o3-dindfix-506-review.md](x10-o3-dindfix-506-review.md)). R-O3F-2: `L_s`
+is well defined in `G` at fixed `d` by M-IND, but its independence from `d` is
+not proved; it is COMPUTED (verifier Block C2 for `d in {q,2q,3q}`; the audit
+scan `q <= 6`, `1120` slices, finds no dependence), so the `d`-free reading of
+LIMIT-FORCE and the sentence that the reduction "removes `d`" are conditional
+on that computed fact. R-O3F-3: the ledger's "item 2 of the packet is not
+reached" is narrowed -- item 2 is reached for `k <= d-q` (`ROT-CLS-(1)`
+follows there from E-FORCE-K and EFORCE-ROTCLS) and not in general. R-O3F-4:
+the `1080` `k <-> G-k` pairs of Sec. 5 are ordered pairs (`540` unordered).
+
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-dindfix-506.md](x10-o3-dindfix-506.md)
 ([review](x10-o3-dindfix-506-review.md), repair R-O3DF-1),
@@ -25,8 +41,9 @@ force.** The audited statements are used only at their audited scope:
 R-O3RC2-1), Lemma E-FIX, Theorem G-DIFF-POS, `ROT-CLS-ZERO`, `ROT-CLS-11`,
 Lemma POS-CORR, Lemma E-RHO0, Theorem E-FORCE-0, `MID-CLOSED-U`, `BASE-11`,
 Theorem E-FORCE-SPAN, Theorem EFORCE-ROTCLS and Lemma CUT-A-KERNEL. From
-[x10-o3-dindfix-506.md](x10-o3-dindfix-506.md) (PROVED there, unaudited) it
-uses Theorem D-IND, Lemma M-IND, Theorem BRIDGE and Corollary TRANSFER.
+[x10-o3-dindfix-506.md](x10-o3-dindfix-506.md) (PROVED there, audited
+R-O3DF-1) it uses Theorem D-IND, Lemma M-IND, Theorem BRIDGE and Corollary
+TRANSFER.
 
 The packet asked, in order: (1) prove `E-FORCE` for `rho != 0` (no primitive
 non-orbit `p` with all `E_s(p) = 0`), for instance with M-IND plus the exact
@@ -70,7 +87,7 @@ What is obtained:
 | # | Item | Verdict |
 |---|---|---|
 | 1 | Theorem E-FORCE-K: `E-FORCE` for `1 <= k <= d-q` (`D0 >= 2`) | **PROVED** (Sec. 2, from M-IND, BRIDGE, TRANSFER, G-DIFF-POS) |
-| 2 | Theorem LIMIT-REDUCTION: `E-FORCE` at `(G,k)` follows from LIMIT-FORCE at `(q,rho,k,S0)` and `G >= S0+q+k` | **PROVED** (Sec. 3.2, uses M-IND) |
+| 2 | Theorem LIMIT-REDUCTION: `E-FORCE` at `(G,k)` follows from LIMIT-FORCE at `(q,rho,k,S0)` and `G >= S0+q+k` | **PROVED at fixed `d`** (Sec. 3.2, uses M-IND); the `d`-free form uses the COMPUTED `d`-independence (R-O3F-2) |
 | 3 | Limit zero set at `S = 2q` equals the shift-`gcd(q,k)` locus, `q <= 8`, non-orbit `k <= 2q` | **COMPUTED exact** (`280` cases, `0` exceptions) |
 | 4 | `cut_gcd(q,k)` in the span of `{L_s : 1 <= s <= 2q}`, same range | **COMPUTED exact** (`280` cases) |
 | 5 | No primitive zero of `{L_s : 1 <= s <= 2q}`, `q <= 6`, non-orbit `k <= 10q` | **COMPUTED exact** (`550` cases; `85` not locus-equal) |
@@ -128,8 +145,9 @@ for every non-orbit `k`). The limit form used in Sec. 3 is
 L_s(q,rho,k) := E_s at any instance with G = rho (mod q) and G >= s+q+k,
 ```
 
-which is well defined by Lemma M-IND (PROVED in
-[x10-o3-dindfix-506.md](x10-o3-dindfix-506.md) Sec. 3, unaudited). The
+which is well defined in `G` at fixed `d` by Lemma M-IND (PROVED in
+[x10-o3-dindfix-506.md](x10-o3-dindfix-506.md) Sec. 3, audited R-O3DF-1);
+independence from `d` is COMPUTED, not proved (R-O3F-2). The
 verifier computes it at a pinned explicit `G` and checks the definition
 against `d in {q,2q,3q}`.
 
@@ -211,8 +229,10 @@ with G0 = rho (mod q))` are connected by `q`-steps on which M-IND applies
 `L_s(q,rho,k)(p) = 0` for `1 <= s <= S0`, contradicting
 LIMIT-FORCE. `[]`
 
-The reduction removes `d`, `G`, `L` and `m` from the problem: LIMIT-FORCE
-is a statement about `q`-periodic binary words alone. Combined with
+At fixed `d` the reduction removes `G`, `L` and `m` from the problem: the
+limit statement is then about `q`-periodic binary words alone. The removal
+of `d` itself uses only the COMPUTED independence of `L_s` from `d`
+(R-O3F-2), not a proof. Combined with
 Theorem E-FORCE-K, `E-FORCE` at `(G,k)` is now proved for `k <= d-q` and
 reduced for `k <= G-S0-q` (which contains the middle range whenever
 `S0 <= G-d`).
@@ -286,7 +306,7 @@ Family: `q in [2,6]`, `d in {q, 2q}`, every `rho in [0,q)`,
 | zeros with `minperiod ∤ gcd(q,G-k)` | `102` |
 | zeros violating both alternatives | **`0`** |
 | largest `|Z|` at one instance and `L` | `10` |
-| `k <-> G-k` pairs / asymmetric | `1080` / `0` |
+| `k <-> G-k` ordered pairs (`540` unordered) / asymmetric | `1080` / `0` |
 
 The disjunction `minperiod | gcd(q,k)` or `minperiod | gcd(q,G-k)` holds at
 every scanned zero; each single alternative fails (`102` times), so the
@@ -357,13 +377,17 @@ zero set is exactly the shift-`gcd(q,k)` locus) and for `q <= 6`, `k <= 10q`
 The census (`40` instances, `44848` forms, `6414` zeros) has **no primitive
 zero** and supports the stratified disjunction
 `minperiod | gcd(q,k)` or `minperiod | gcd(q,G-k)` (`0` violations). Since
-`E-FORCE` is not proved, item 2 of the packet is not reached: `ROT-CLS-(1)`
-for `h >= 2d` stays OPEN (it would follow from `E-FORCE`), and `c = 3` is
+`E-FORCE` is not proved in general, item 2 of the packet is reached only for
+`k <= d-q` (`ROT-CLS-(1)` follows there from E-FORCE-K and EFORCE-ROTCLS):
+`ROT-CLS-(1)`
+for `h >= 2d` stays OPEN in general (it would follow from `E-FORCE`), and
+`c = 3` is
 not started. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
 
 **Epistemic class.** Analytical proofs: Theorem E-FORCE-K (Sec. 2, using
-unaudited M-IND/BRIDGE/TRANSFER and audited G-DIFF-POS), Theorem
-LIMIT-REDUCTION (Sec. 3.2, using unaudited M-IND). Exact finite
+M-IND/BRIDGE/TRANSFER (audited R-O3DF-1) and audited G-DIFF-POS), Theorem
+LIMIT-REDUCTION at fixed `d` (Sec. 3.2, using M-IND, audited R-O3DF-1; the
+`d`-independence is computed only, R-O3F-2). Exact finite
 computations, complete for the stated ranges only: the limit locus and span
 (`q <= 8`, `k <= 2q`), the extended limit scan (`q <= 6`, `k <= 10q`), the
 census of Sec. 5, the `d`-independence check, the low-`E`-system witness.
@@ -372,7 +396,8 @@ symmetry. Imported audited results at their audited scope: `TWO-ARC-CLASS`,
 `C2-FORM`/`C2-DEFECT`, `E-SYSTEM` (R-O3RC2-1), Lemma E-FIX, Theorem
 G-DIFF-POS, `ROT-CLS-ZERO`, `ROT-CLS-11`, Lemma POS-CORR, Lemma E-RHO0,
 Theorem E-FORCE-0, `MID-CLOSED-U`, `BASE-11`, Theorem E-FORCE-SPAN, Theorem
-EFORCE-ROTCLS, Lemma CUT-A-KERNEL. Imported unaudited: Theorem D-IND, Lemma
+EFORCE-ROTCLS, Lemma CUT-A-KERNEL. Imported audited (R-O3DF-1): Theorem
+D-IND, Lemma
 M-IND, Theorem BRIDGE, Corollary TRANSFER. No general lower bound, no Lean,
 no milestone completion.
 
