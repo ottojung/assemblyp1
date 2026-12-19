@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q34-review-506.md](lean-506-guard-q34-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (R1 is a Lean statement strengthening; R2-R4 are evidence, verifier and documentation); all ten packet items pass after the repairs; the large-`L` branch is one genuine `Runs` of `uSetup; uCode; branch (U') lGuard fail` costing at most `800000 (nL + 1)` and outputting exactly `psiOK` for `18 <= L`, `uSetup` loads exactly the three scratch cells without changing memory, `(U')` preserves registers `0`/`1`, and `gate L u n` with `2 <= L` implies `gateSmall L (u + 34) n`; `SBw = Pw^2` makes the q33 fixed-`SB` clash impossible, `SBw_add_lt_width` now covers `k < 32` (the `GuardIn20` scratch range) and the address layout is satisfiable for every `GateFacts` instance; the small-`L` branch, an inhabited `GuardIn20` bundle with width-dependent `SB`, the derived tables and the exact E43 theorem with explicit `C` are still not done, so E43 stays OPEN.>>
-NOTE: [lean-506-guard-q34-506.md](lean-506-guard-q34-506.md) §7. E43
-STATUS: <<E43 stays OPEN: this packet assembles the large-L branch of the guard into one Runs whose output bit is exactly psiOK (bigCode_runs, cost at most 800000 (nL + 1)) and gives a width-dependent scratch base SBw with a satisfiable address layout (exists_scratchBelowLayoutW, SBw_ne_acc; SBw_add_lt_width now covers the GuardIn20 range k < 32), but the small-L branch, an inhabited GuardIn20 bundle and the derived tables are not done, so this is not the E43 theorem.>>
+AUDIT: [lean-506-guard-q35-review-506.md](lean-506-guard-q35-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R6 (R1-R4 are documentation, R5 is a verifier repair and R6 is new review evidence); all ten packet items pass after the repairs; the `(S)` branch is proved to store only to the scratch cells `1` and `5` (three static sites, `[1, 5, 5]`, both cells needed), so it preserves `SB + 16`, cell `0` and every cell `>= 6`; register `1` is the only register outside its destination set and the prepared predicates `CntMem`, `AccMem`, `GMem`, `ReadsFlat`, `GenomeFlat` transfer across it with exactly the address bounds the two-cell footprint needs; the largest constant address is `SB + 16 = 2 ^ 100 + 16 < 2 ^ 128 <= 2 ^ width n L`; the small-`L` branch is still not assembled into one `Runs` outputting `psiOK`, the inhabited guard layout and the derived tables are not done, so E43 stays OPEN.>>
+NOTE: [lean-506-guard-q35-506.md](lean-506-guard-q35-506.md) §7. E43
+STATUS: <<E43 stays OPEN: this packet proves the (S) branch memory footprint (sBranch_mem_frame: it stores only to the scratch cells 1 and 5, so SB+16, cell 0 and every cell >= 6 survive), its register footprint (Runs.get_frame, sBranch_get_one, sBranch_dests_zero) and the memory transfers CntMem/AccMem/GMem/ReadsFlat/GenomeFlat across it, but the small-L branch is not assembled into one Runs outputting psiOK, and the inhabited guard layout and the derived tables are not done, so this is not the E43 theorem.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -4718,6 +4718,45 @@ the `ACA` words have a far singleton), R-O5R8-6 (the prime set is
 `[6698383, 6699977]`), R-O5R8-7 (`sqrt(ln 2/800) = 0.029434...`, not
 `0.029431...`). No leaf is upgraded: O5 stays **OPEN**.
 
+**Progress, not a closure (2026-12-18, O5 res9 packet; unaudited).**
+[x10-o5-res9-506.md](x10-o5-res9-506.md) (exact verifier
+`verify_506_x10_o5_res9.py`) takes up `RES'''` beyond the far-singleton class.
+Route analysis (proved): the first branch of the res7 case split in its
+side-condition form is already empty on `RES'''` (the audited res8 characterisation); an upper
+bound on `T_exact` cannot contradict `2L Psi^2 > ln 2` on the second branch,
+where `2L Psi^2 <= ln 2` already holds; and the joint law supplies only the
+floor `P_0 >= p_loc - Sigma0`, which exact `Sigma0` shows `<= 0` on seven of
+the nine family words (so it is no `P_0` upper bound). A new two-sided run
+bound `G'_r >= min(A_m, B_m)` with `m = floor((len-1)/2)` gives the necessary
+condition `min(A_m, B_m) <= (s - Psi_0)/2` for every `RES'''` member. The
+exact search over nine words at `L = 400` (108 primes in
+`[4198333, 4199989]`, a prime set disjoint from every O5 set on record) finds
+no `RES'''` member and no above-gate word with `Psi <= s`; the margin boundary
+is crossed only below the gate: `N_02_160` is the closest approach, with
+`P = 0.314101 < 1/3` but `Psi = 0.029780 > s`. The universal O5 statement
+stays **OPEN**; O5 stays **OPEN**.
+
+**Independent audit (2026-12-18, O5 res9 audit).**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-O5R9-1-R-O5R9-9 (applied on this audit branch); every item passes after the repairs, three family words are independently reproduced with a disjoint prime set, and the universal O5 statement stays OPEN**>>
+Independent audit [x10-o5-res9-506-review.md](x10-o5-res9-506-review.md),
+verifier `verify_506_x10_o5_res9_audit.py` (my own automaton, dense integer
+toys checked against brute force, sliding-window modular trace, 107 primes in
+`[4598203, 4599989]` disjoint from the packet's `[4198333, 4199989]`, my own
+hit/joint DPs): the three default words `N_02_160`, `N5_02_150_12` and
+`N_02_168` reproduce every table cell (`P`, `P_0`, `Psi_0`, `Psi` and its
+argmin, `T_run`, `T_exact`, `u*`, `S_sum`, `Phi`, `Sigma0`, `S1`,
+`p_loc - Sigma0`, and the `RED`/`RES''`/`RED_exact`/`RES'''` decisions); the
+packet verifier's default rerun reports 6009 checks, 0 failed, `OK` (seven
+mutations tried: five caught, the unpinned Section 0 prose and one weakened
+floor check not). Repairs: R-O5R9-1 (`s = 0.029435...`, not `0.029434...`;
+`N_02_160` exceeds `s` by `0.000345`, and `1.64` times `s` stays right),
+R-O5R9-2 (the "in particular `sum P_d <= s - Psi_0`" step is invalid),
+R-O5R9-3 (Lemma 3.1's remaining case is empty for every `len`), R-O5R9-4
+(Remark 3.2a: `Tau < T_run` on the exact family and the condition fails when
+`Psi_0 > s`), R-O5R9-5 (`X6080` is in `RES''`, not `RED`), R-O5R9-6
+(`0.851343`), R-O5R9-7 (the O5 prime sets descend below `5998481`), R-O5R9-8
+(`2L Psi^2 = 0.70947`). No leaf is upgraded: O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
@@ -5699,6 +5738,37 @@ label.
 **Sparse regime: the far mass saturates and the width-`L` spectrum is exponentially weak; the max-type comparison stays open (2026-12-18, `o7sparse` packet; unaudited).** The note [x10-o7-sparse-506.md](x10-o7-sparse-506.md) §0 (exact verifier [verify_506_x10_o7_sparse.py](verify_506_x10_o7_sparse.py), 319 exact checks, no shared code, about 3 s) attacks the sparse-regime comparison recommended by anti7 §5 and the width-`L` spectrum statistic. Proved there: the near event is a lower binomial tail, `Pr_x[k <= K_L] <= exp(-L D(K_L/L || 1/20))`, so the far-event mass tends to `1` (exact `0.938884...` at `L = 1000`) and the sparse parameter is the entrance pmf `n T_L` (certified `<= 1` at `L = 67603`, `<= 1/5` at `70000`), not `n` times the far mass; the weighted atom sum `sum_j 59^{-j} N_j` has mean `<= 1.023 n_L T_L`; the quantile form of `(6.1)`; and `TV < 3/4` would refute `(6.1)`, while the concentration route to it is not excluded and the Hellinger route is closed (saddle Corollary S4). The remaining weighted-truncation route needs the pointwise intensity bound (W) `|p_g(j)/p_S(j)-1| <= c/L` uniformly in `j`; the exact maxima of `L|p_g(j)/p_S(j)-1|` are `8.596, 8.752, 8.814, 8.832, 8.845` at `L = 10, 25, 60, 100, 200` (**evidence only**; no proof; corrected by the audit R-O7SP-7). Hence `(6.1)` at the pair for large `L` stays **OPEN** (anti7's conjecture is neither proved nor refuted) and no merged statement is narrowed. For the width-`L` spectrum: at `A^L` the noisy coordinate has exact masses `(19/20)^L 2(L+342)/(57m)` and `(19/20)^L(114L+42124)/(3249m)` with gap `(56/57)^2(19/20)^L/m`, and standardised signal `< 1` for every `L >= 594` at `n <= 5121 L^5` (deconvolved: `L >= 162`, in particular `484`, after the audit; the earlier crude threshold was `484` on a false variance step, R-O7SP-5), so no width-`L` window coordinate can give an O7 certificate; the aggregated top-lag and top-triple cells do separate the pair (Theorem TopLag, Theorem TriLag) but remain obstructed in general at order 2 and order 3. Lemma W and O7 stay **OPEN**; E27 keeps its label.
 
 **Independent audit (2026-12-18, `o7sparseaudit` packet).** [x10-o7-sparse-506-review.md](x10-o7-sparse-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_sparse_audit.py](verify_506_x10_o7_sparse_audit.py), 1034 exact checks, no shared code, about 283 s at 63 MB): AUDIT-STATUS: <<overall **PASS with repairs** R-O7SP-1--R-O7SP-10 (O7 remains OPEN, E27 keeps its label); the lower-tail theorem, the quantile form, the TV criterion and the width-`L` noisy certificate are correct; the repairs concern the proof of the binomial domination, the exact far-mass truth, the `L >= 5000` scope of the atom-sum bound, the direction of the zero-mass inequality, the second-moment base (and the 484 deconvolution certificate), the (W) evidence maxima, and two scope/convention details of the quantile lemma>>. Independently reproduced: the read law by full four-letter enumeration; the profiles and their second difference; the mean identity; Lemma 2.1's domination by exact CDFs; the exact far masses `0.938884...` (`S`) and `0.938882...` (`g`) at `L = 1000`; the `T_L` point-mass Chernoff and the `n_L T_L` thresholds (exact boundary plus monotonicity; `n_L T_L = 0.157293...` at `50000`); the `103/100` atom-sum constant for `L >= 5000` (it fails at `L = 10, 25`); the quantile criterion on toy laws; the width-`L` masses, gap, top-lag cell and brute-force second moment; the noisy threshold `594`. The note's `Pr[A = 0] <= (1-t_x)^n` is false (the containment gives `>=`): the concentration route is not excluded; `Var_S >= V''^L - 1` is false from `L = 8` (the correct `c_L V''^L - 1` keeps the `484` deconvolution certificate via the exact `Delta^2`); the (W) maxima were off by one; the atom-sum bound needs `L >= 5000`; the `15.2` display needs the `2L/(57m)` bound. The packet verifier reruns `OK (319 exact checks)` and six further mutations are killed, but it does not pin the far-mass digits and does not check the (W) evidence. `(6.1)` for `L > 600` stays **OPEN**; O7 and E27 are unchanged.
+
+**Pointwise intensity ratio proved; the two-run pair decided for `L >= 73000`
+(2026-12-18, `o7w` packet; unaudited).** [x10-o7-w-506.md](x10-o7-w-506.md) §0
+(verifier [verify_506_x10_o7_w.py](verify_506_x10_o7_w.py), `OK (156592
+exact checks)`, about 5 s, no shared code) proves the missing lemma (W) of
+[x10-o7-sparse-506.md](x10-o7-sparse-506.md) §4 at the two-run pair, for
+every `L >= 2` and every `0 <= j <= L`,
+`|p_g(j)/p_S(j) - 1| <= 120/L`, from the exact identity
+`p_g(j)/p_S(j) - 1 = (3136/57) H_j/(2(L+342)(L-1)G_j)` with
+`H_j = ((L-20j)^2-L-360j)/(L-j)`, `G_j = 1 + 19(59L+18)j/((L+342)(L-j))`,
+and the bound `|H_j|/G_j <= L+721`. It also proves the quantile-continuity
+comparison (transport coupling plus smoothing; the window-mass form) and
+Theorem P: for every `L >= 73000`, `n <= n_L`, every box
+`I = prod_w [p_g(w)-tau_w, p_g(w)+tau_w]` with `Pr_g[I] >= 7/8` has
+`Pr_S[I] >= 1/2`, so `(6.1)` is **FALSE** at the two-run pair for every
+`L >= 73000`; this settles the anti7 conjecture at the pair (the proof is
+Markov at the entrance scale, `n_L T_L <= 1e-11` from the Chernoff point
+mass, (JNEAR) and monotonicity, no anti-concentration). The exact positive
+range `[4,464] u [466,600]` and the failure at `465` are untouched; the pair
+window `[601, 72999]` stays **OPEN**. Theorem T proves the
+circulant-Toeplitz structure of `M_g` and reduces `(H-cov)` to the symbol
+bound `min_k Lambda_k >= eta_L^2/(24L)`, which stays **OPEN** (the zero mode
+is uncontrolled). No leaf is upgraded: O7 remains **OPEN**; E27 keeps its
+label.
+
+**Independent audit (2026-12-18, `o7waudit` packet).** [x10-o7-w-506-review.md](x10-o7-w-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o7_w_audit.py](verify_506_x10_o7_w_audit.py), 269886 exact checks, no shared code, about 20 s at 15 MB): AUDIT-STATUS: <<overall **FAIL as written, repaired by narrowing** (R-O7W-1--R-O7W-7; O7 remains OPEN, E27 keeps its label): items 1-3 **PASS with repairs** ((W), Lemma 2.2.1 and Lemma QC stand; R-O7W-1 endpoint certificate, R-O7W-3 evidence attribution, R-O7W-5 integer specialisation); item 4 **FAIL as written** (R-O7W-2: the containment step `s >= |c| - t => [-t,t] subset [c-s,c+s]` is false, exact instance c=10, s=19/2, t=1, so the negative decision at `L >= 73000` is withdrawn and Theorem P is narrowed to `s_w >= b_w + t`); item 5 **FAIL as written** (R-O7W-6: `M_g` is PSD but not circulant-Toeplitz, exact `L = 4` counterexample; the symbol reduction is withdrawn and `(H-cov)` stays the separate open hypothesis); item 6 **PASS with repairs** (O7 OPEN, E27 label, no leaf upgraded, no milestone claim, exactly epsilon = 1/20; the pair window is `L >= 601` after R-O7W-2); item 7 **PASS** (packet verifier reruns OK (156592 exact checks) in 1.8 s at 14 MB, substantive; 12 of 14 mutations killed, `721 -> 720` and `L0 73000 -> 72999` survive; no finite check of Theorem P/T); item 8 **PASS with repairs** (the pointer is labelled unaudited and upgrades no label; its Theorem P and anti-concentration sentences are corrected by the audit paragraph)>>
+The Theorem P sentences of the paragraph above are corrected: the containment step does not follow from the Markov bound, so `(6.1)` at the pair is **not** decided at `L >= 73000`; the pair window is `L >= 601` again. The `L = 73000` threshold is valid but not sharp (the displayed inequality already holds at `L = 72999`). (W) with `c = 120`, the transport and smoothing lemmas and the exact `n_L T_L` brackets reproduce; the integer smoothing specialization needs R-O7W-5. Theorem T's Toeplitz claim fails at `L = 4` (exact covariance values), and only positive semidefiniteness remains. Lemma W and O7 stay **OPEN**; E27 keeps its label.
+
+**Audit repairs applied; Theorem P stays conditional and Theorem T is withdrawn (2026-12-18, `o7wfix` packet; unaudited).** [x10-o7-w-506.md](x10-o7-w-506.md) §0 and §8 (verifier [verify_506_x10_o7_w.py](verify_506_x10_o7_w.py), `OK (156869 exact checks)`, about 5 s, no shared code) applies R-O7W-1--R-O7W-7 against the audit at `bd287e17`. Repaired: the Lemma 2.2.1 endpoint certificate `760L^2+684400L > 0` (the earlier displayed estimate is false at `L = 73000`); the Section 2.3 evidence attribution (the five values are the `j = L` endpoint); the integer specialization of Lemma QC (`(E|Z-Z'|+1) sup_z`); the (JATOM) window scope (`d <= 3` profiles); and the Lemma 4.1 monotonicity, including the `K_L` sawtooth (`n_L T_L` is not monotone step by step; the exact two-scale bound gives `n_L T_L <= n_{73000}T_{73000} <= 1e-11`, with exact brackets `[1e-12,1e-11)` at `73000` and `[1e-24,1e-23)` at `100000`). Decided: Theorem P is kept only in its conditional form under `s_w >= b_w + t`; the missing quantile/anti-concentration input for `Z` is not proved, so `(6.1)` at the pair is **not** decided for `L >= 601`. Theorem T's Toeplitz/circulant claim is withdrawn; `M_g` is PSD, the `L = 4` instance has varying means and `Cov(F_{w_1},F_{w_0}) != Cov(F_{w_0},F_{w_19})`, and `(H-cov)` stays the separate open hypothesis. No leaf is upgraded: O7 remains **OPEN**; E27 keeps its label.
+
+**Independent re-audit (2026-12-18, `o7wfixaudit` packet).** [x10-o7-wfix-506-review.md](x10-o7-wfix-506-review.md) §0. Verdicts (verifier [verify_506_x10_o7_wfix_audit.py](verify_506_x10_o7_wfix_audit.py), 233604 exact checks, no shared code, about 40 s at 44 MB): AUDIT-STATUS: <<overall **PASS with repairs** (R-O7WF-1--R-O7WF-3; O7 remains OPEN, E27 keeps its label): item 1 **PASS with repairs** (the endpoint certificate `(L+721)(1121L+342)-(361L+721)(L+342) = 760L^2+684400L` is exact and the false estimate is gone; R-O7WF-2: the intermediate constant chain of the (2.1) derivation was arithmetically wrong and is corrected, (2.1) itself unchanged); item 2 **PASS with repairs** (R-O7WF-3: the five evidence values are the `j = L` endpoint rounded to three decimals, not exactly equal to it; the sparse review's `j` attribution is inconsistent, confirmed); item 3 **PASS** (the integer smoothing specialization `(E|Z-Z'|+1) sup_z` is derived correctly and is not applied to the lattice pair); item 4 **PASS** (`d <= 3` is the audited (JATOM) scope and covers every window of the pair's truths); item 5 **PASS with repairs** (R-O7WF-1: the exact `K_L` ratio is `nT(73000)/nT(72999) = 1.24965...`; the two-scale argument is complete, but the displayed block-start bound was not an upper bound - the exact ratio `0.9737245...` exceeds the displayed `0.9722920...` - and is replaced by the rigorous decreasing bound `U(q_0) = 0.9745584... < 1`; `n_L T_L <= 1e-11` and `(2L+12)^2 (105/100) nT_L <= 1/4` for every `L >= 73000` stand); item 6 **PASS** (Theorem P is conditional only, no negative decision for (6.1) is claimed, the added hypothesis is not assumed to hold at the pair, and the exact brackets `[1e-12,1e-11)` at `73000` and `[1e-24,1e-23)` at `100000` are verified); item 7 **PASS** (no symbol or zero-mode claim remains as a claim; `M_g` is PSD by a principal-submatrix argument; the `L = 4` covariance counterexample is reproduced exactly; `(H-cov)` stays the separate open hypothesis); item 8 **PASS** (scope); item 9 **PASS with caveats** (packet verifier reruns `OK (156869 exact checks)` at 15.5 MB; `L0 73000 -> 72999` is now killed and `721 -> 720` is killed at the certificate `[B2]`, but mutating only the loose `[B]` bound check still survives; 18 mutations in total, including statement-level ones, are all killed under `--mutate`; comparisons are exact, no substring matching, every check is fatal; `[E2]`'s block-start check does not compare its formula with the exact ratio, which is why it did not catch R-O7WF-1); item 10 **PASS** (the O7 pointer is accurate as of its packet, labelled unaudited, and upgrades no label; the earlier refuted Theorem P/Toeplitz sentences survive only as historical text corrected by the following paragraphs)>>
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
