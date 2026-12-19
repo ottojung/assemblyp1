@@ -3925,6 +3925,35 @@ survive). No leaf is upgraded; `(Info-Upper)` stays a **conjecture** and
 **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4L11-1-R-O4L11-5 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O4 law12 packet; unaudited).** The note
+[x10-o4-law12-506.md](x10-o4-law12-506.md) (exact verifier
+[verify_506_x10_o4_law12.py](verify_506_x10_o4_law12.py), `10487` exact checks
+in about `35` s, `11` of `11` statement-level mutations caught) works on the
+same `B = L`, `e = L/4` slice and extends the weighted identity of the law11
+packet from `S_1` to `R_j`: with `R_j(k) = A_{k-j}/A_k`,
+`S_j = sum_k A_k R_j(k+j) = sum_k A_k prod_{i<=j} rho(k+i)` and
+`S_j - 1 = -sum_{k>M-j} A_k + sum_{k<=M-j} A_k (R_j(k+j)-1)` for every
+`j >= 1` (Lemma 12.1; `j = 1` is Lemma 11.1). The shifted factor majorant
+`rho(k+i) <= Poly_1((k+i-1)/N)` (the audited law11 polynomial, applied at
+`k+i-1 <= floor(cN)`) multiplies to `Poly_j`, and a two-piece tail keeps the
+Markov factor from growing with `j`. With the `b_j` of law8 and an exact
+rational certificate (constant term `c_0(j) = Q_0(mu)^j - 1`, exact `c_1`, a
+crude absolute bound `K_ub`, tail `T_0`), `S_j <= 1 + b_j^2/N` holds on
+`3 <= N <= N_max(j)` and `Var_j <= b_j^2/N` on `3 <= N <= N_max(j)-1` for
+every `j = 2..9` and both bulk laws, with `N_max(j)` between `18343020975`
+(`gT_4, j = 2`) and `32277387901602820329578717219961366841354`
+(`gA_4, j = 9`); every `N_max(j)` exceeds the law11 `j = 1` range
+`33670873`. Hence the two-sided (MI) holds on `[3, 33670873]` for every pair
+`0 <= j, j' <= 9` and both bulk laws (law11 for `j = 1`, Lemma Z0 for
+`j = 0`, Proposition 8.1 for the pairs). The obstruction is structural:
+`c_0(j) > 0`, so each diagonal ends at a finite `N_max(j)`, and the limit
+majorant at the mean is exactly `1`, so every polynomial majorant has
+`c_0 >= 0`; a majorant touching at the mean is not constructed. `(MI)`
+remains **open** beyond `33670873` (and beyond `N_max(j)` for each `j >= 2`),
+`(Info-Upper)` stays a **conjecture**, Corollary 6.2 stays conditional, and
+**O4 stays OPEN.** The decoder remainder of `X10'` (E22) and the full
+`(P-sound)` for `B > L` are untouched.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
