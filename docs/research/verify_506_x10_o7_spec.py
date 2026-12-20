@@ -309,6 +309,18 @@ def block_C():
         else:
             check(a != b, f"aggregate r={r} separates")
     check(law_tv(ws, wg, den) == Fraction(170128, 961875), "pinned read-law TV")
+    # order-5 instance at h = 20, L = 9
+    s5 = "AAAAAAAACAAAAAACCACC"
+    g5 = "AAAAAAAACCACCAAAAAAC"
+    check(cyclic_spec(s5, 5) == cyclic_spec(g5, 5), "equal 5-mer multisets")
+    check(sum(cyclic_spec(s5, 5).values()) == 20, "5-mer multiset total")
+    for w in (s5, g5):
+        check(distinct_windows(w, 8), f"distinct 8-windows of {w}")
+    check(rotations_set(s5) != rotations_set(g5), "order-5 classes differ")
+    check(cyclic_spec(s5, 9) != cyclic_spec(g5, 9), "order-5 9-spectra differ")
+    # mutation: a one-letter change breaks the 5-mer multiset equality
+    mut5 = s5[:9] + "G" + s5[10:]
+    check_false(cyclic_spec(mut5, 5) == cyclic_spec(g5, 5), "5-mer multiset mutation")
     # mutation: a one-letter change breaks the 4-mer multiset equality
     mut = s[:6] + "G" + s[7:]
     check_false(cyclic_spec(mut, 4) == cyclic_spec(g, 4), "4-mer multiset mutation")
