@@ -1,12 +1,32 @@
-# O3 `c = 2`, `q ∤ m`: the `k <-> G-k` symmetry is PROVED by an explicit reflection, and `E-FORCE` holds at the short end for every `d >= 2q` (#506 milestone 2, exactly `eps = 1/20`)
+# O3 `c = 2`, `q ∤ m`: the `k <-> G-k` bijection of zero sets is PROVED by an explicit reflection, and `E-FORCE` holds at the short end for every `d >= 2q` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; NOT independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
+Status: **analytical note with exact finite checks; independently audited
+2026-12-20** ([x10-o3-short-506-review.md](x10-o3-short-506-review.md), PASS
+with repairs R-O3SH-1 to R-O3SH-3 below). No Lean formalization, no milestone
+completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3short-20261220`, based on `origin/optimal-noisy`
 (`f9314792`). The exact verifier is
 [verify_506_x10_o3_short.py](verify_506_x10_o3_short.py).
+
+**Audit repair note (2026-12-20, R-O3SH-1 to R-O3SH-3).** Independently
+audited in [x10-o3-short-506-review.md](x10-o3-short-506-review.md) with
+[verify_506_x10_o3_short_audit.py](verify_506_x10_o3_short_audit.py) (written
+from scratch, no code shared with the packet verifier; bitmask pair-count
+engine, default `OK` in about `17` s, `--long` about `29` s, `--mutate` about
+`45` s, `15.3` MB peak). Theorem REFL and its bijection consequences,
+Corollary SHORT-FORCE with every side condition, the `S0(t)` maxima, the
+range arithmetic and the packet verifier's counts are confirmed. Three
+statements are narrowed: R-O3SH-1 "a bound of `S0` in terms of `G` is
+impossible" is narrowed to "cannot close the remainder" (`S0` is
+`(q,rho,k)`-only by S0-FREE, and the reduction condition `S0 <= G-q-k` fails
+at the remainder for every `S0 >= 1`; a `G`-dependent upper bound itself
+trivially exists); R-O3SH-2 "the `k <-> G-k` symmetry is PROVED" is narrowed
+to the proved bijection `Z_L(G-k) = R(Z_L(k))` (the stronger set equality
+`Z_L(k) = Z_L(G-k)` stays COMPUTED, as the note itself states); R-O3SH-3 the
+`q = 8` entry of the `S0` maxima table is produced only by `--deep`. None of
+the repairs weakens a theorem or a finite count.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-revz-506.md](x10-o3-revz-506.md)
@@ -51,8 +71,8 @@ strongest partial result with exact ranges; (3) only then `c = 3`.
 
 What is obtained:
 
-- (1) **The `k <-> G-k` symmetry is PROVED** (Theorem REFL, Sec. 2), for
-  every instance: with the reflection `p'_j := p_{rho-1-j mod q}` one has
+- (1) **The `k <-> G-k` bijection of zero sets is PROVED** (Theorem REFL,
+  Sec. 2), for every instance: with the reflection `p'_j := p_{rho-1-j mod q}` one has
   `D_s(G,k,p) = D_s(G,G-k,p')` for every `s`, and `p -> p'` is an involution
   preserving `minperiod`. Hence it bijects `Z_L(G-k)` onto `Z_L(k)` and
   `E-FORCE` / `ROT-CLS-(1)` are equivalent at `k` and at `G-k`. This is the
@@ -66,8 +86,8 @@ What is obtained:
   instance with `d >= 2q`** (exact arithmetic, Sec. 3.2), so the short-end
   remainder is settled for every `D0 >= 2`. For `d = q` they hold exactly on
   `G >= s0+q+t` and `L >= s0+q+1`.
-- (1'') A bound of `S0` **in terms of `G` is impossible** (imported:
-  `S0` is a function of `(q,rho,k)` alone, Lemma S0-FREE, and the reduction
+- (1'') A bound of `S0` **in terms of `G` cannot close the remainder**
+  (imported: `S0` is a function of `(q,rho,k)` alone, Lemma S0-FREE, and the reduction
   condition fails at the remainder, Proposition REMAINDER-UNREACHABLE), so
   the first alternative of the packet was already excluded; the symmetry is
   the alternative that is now proved.
@@ -92,9 +112,9 @@ What is obtained:
 | 4 | The set equality `Z_L(k) = Z_L(G-k)`, recorded as COMPUTED in [x10-o3-s0-506.md](x10-o3-s0-506.md) §4.1 | **COMPUTED exact** here (`480/480` cases), not claimed as proved; it is the bijection plus the reflection-invariance of `Z` |
 | 5 | Corollary SHORT-FORCE: at the short end with `s0 <= L-q-1`, `G >= s0+q+t`, `E-FORCE` and `ROT-CLS-(1)` hold | **PROVED HERE** (Sec. 3.2, from REFL, LIMIT-REDUCTION, TAIL-CUT, EFORCE-ROTCLS) |
 | 6 | The side conditions hold for every `D0 >= 2` instance | **PROVED HERE** (Sec. 3.2, exact arithmetic) |
-| 7 | `S0` bounded in terms of `G` | **IMPOSSIBLE** (imported S0-FREE, REMAINDER-UNREACHABLE; audited R-O3S0-1) |
+| 7 | `S0` bounded in terms of `G` to close the remainder | **IMPOSSIBLE** (imported S0-FREE, REMAINDER-UNREACHABLE; audited R-O3S0-1; R-O3SH-1) |
 | 8 | The remaining short end (`d = q` outside the side conditions) | **OPEN**, reduced exactly to `E-FORCE` at `k = t` (Sec. 3.3) |
-| 9 | Exact `S0(q,rho,t)` maxima for `t < q` | **COMPUTED exact**: `1,2,3,5,5,9,9` for `q = 2..8` (verifier Block E) |
+| 9 | Exact `S0(q,rho,t)` maxima for `t < q` | **COMPUTED exact**: `1,2,3,5,5,9,9` for `q = 2..8` (verifier Block E; `q = 8` with `--deep`; R-O3SH-3) |
 | 10 | `E-FORCE` for `rho != 0` in general | **OPEN** (no counterexample) |
 | 11 | `ROT-CLS-(1)` for `q ∤ m`, `h >= 2d` | **OPEN in general**; PROVED at every short-end instance with `d >= 2q` (Sec. 3.2) |
 | 12 | `c = 3` | **NOT STARTED** |
@@ -291,7 +311,8 @@ range where `LIMIT-REDUCTION`'s side condition `G >= S0+q+k` fails for every
 `S0 >= 1` (Proposition REMAINDER-UNREACHABLE, audited with R-O3S0-1 for the
 exact remainder set), and `S0` is a function of `(q,rho,k)` alone
 (Lemma S0-FREE, audited), so no bound on `S0`
-in terms of `G` can exist.
+in terms of `G` can satisfy the reduction condition `S0 <= G-q-k` at the
+remainder (R-O3SH-1).
 
 ### 3.2 Corollary SHORT-FORCE (PROVED)
 
@@ -438,16 +459,16 @@ symmetry of the zero set, or by an `E-FORCE` proof not routed through
 `S0 = 1`, with exact ranges and side conditions; otherwise the strongest
 partial result; only then `c = 3`.
 
-**Result.** The `k <-> G-k` symmetry is **PROVED** (Theorem REFL): the word
-reflection `p'_j = p_{rho-1-j}` gives `D_s(G,k,p) = D_s(G,G-k,p')` for every
+**Result.** The `k <-> G-k` bijection of zero sets is **PROVED** (Theorem
+REFL): the word reflection `p'_j = p_{rho-1-j}` gives `D_s(G,k,p) = D_s(G,G-k,p')` for every
 `s`, and it is an involution preserving `minperiod`, so it bijects
 `Z_L(G-k)` onto `Z_L(k)` and makes `E-FORCE` and `ROT-CLS-(1)` equivalent at
 `k` and `G-k`. Combined with `LIMIT-REDUCTION`, `TAIL-CUT` and
 `EFORCE-ROTCLS`, this **proves `E-FORCE` and `ROT-CLS-(1)` at every
 short-end instance with `d >= 2q`** (Corollary SHORT-FORCE; the side
 conditions are automatic by exact arithmetic). A bound of `S0` in terms of
-`G` is impossible (imported). The remaining short end is `d = q` outside the
-side conditions; there the symmetry reduces the problem exactly to
+`G` cannot close the remainder (imported). The remaining short end is `d = q`
+outside the side conditions; there the symmetry reduces the problem exactly to
 `E-FORCE` at `k = t <= q-1`, the exact `S0(t)` values are computed
 (maxima `1,2,3,5,5,9,9` for `q = 2..8`) and no proof is claimed. `c = 3` is
 not started. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
