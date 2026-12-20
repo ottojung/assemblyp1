@@ -332,13 +332,14 @@ def block_D(c, C0s=(1, 10 ** 12)):
             "monotone ratio pin")
     c.check(least_L(1) == 19362 and least_L(10 ** 12) == 19362,
             "least L is 19362 for C0 in {1, 10^12}")
-    # the two derived identities used in the proof
+    # the two derived facts used in the proof, checked directly
     for C0 in C0s:
         L = 19362
         m = 2 * L + 12
         n = C0 * 4 * m ** 4 * (m + 3)
-        c.check(n == C0 * 4 * m ** 4 * (m + 3), "n identity")
-        c.check(n * m == C0 * 4 * m ** 5 * (m + 3), "n mu identity")
+        c.check(n >= m, "envelope lower side n >= m")
+        c.check(n * m * Fraction(19, 20) ** L <= Fraction(1, 4),
+                "n mu <= 1/4 directly")
     print("[D] Theorem ZC inequalities pinned at L = 19362 for C0 in %s; "
           "sharp at 19361" % (C0s,))
 
