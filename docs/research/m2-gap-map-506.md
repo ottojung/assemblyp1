@@ -1077,6 +1077,50 @@ out-degree everywhere), so `r0 <= L-1` is not proved and `r0 in [4, L]`
 stands. The gap-map paragraph's `170` was corrected to `171` (R-O1P-2). No
 leaf is upgraded: `O1` stays **OPEN**.
 
+**Progress, not a closure (2026-12-20, O1 exact joint-pattern covariance
+packet).** The note [x10-o1-jp-506.md](x10-o1-jp-506.md) §7 (not
+independently audited; exact verifier
+[verify_506_x10_o1_jp.py](verify_506_x10_o1_jp.py), 281 checks, 173 pinned
+exact values, totals pinned) computes the exact covariance of joint pattern
+statistics. The per-coordinate second moment at a matched read position is
+exactly `V = 3307/3136`, not `alpha^2 = 3481/3136`, so
+`Var(Z_P) <= V^{span+1}` for every truth (Corollary 2.3). Along the
+eligible chain the exact variance of a product weight is
+`(A+kB)/H_k - (a+kb)^2/H_k^2` with `H_k = H_- + kp`, whose derivative
+numerator is linear, so its exact maximum over **all** eligible spectra
+costs `O(1)` exact operations after one `O(q^2 s r)` accumulation
+(Theorems 4.1-4.2); this repairs the cost sentence of
+[x7-balance-506.md](x7-balance-506.md) Proposition 4.6. The joint arm is
+`(P-sound)` at the unchanged `52500 C_eff` scale (Theorem 5.1) and
+`(P-complete)` on `J*` (Theorem 5.3), which contains the searched
+single-pattern active parts (Corollary 5.4); the triangle factor `P` is
+replaced by `kappa <= P` (Theorem 5.5). The arm is `O(nL)` when
+`P^2 q^2 r <= 2^28 U^3` and `P r q = O(L)` (Theorem 6.1); at the vertex
+degree `P = O(1)` is forced. `TB subset J*` is not proved, `r0 in [4,L]`
+stands for triple-balanced truths (R-O1P-1, R-TB1), and no selector or
+constant changes. `O1` stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-20, O1 exact joint-pattern covariance audit).**
+Independent audit [x10-o1-jp-506-review.md](x10-o1-jp-506-review.md) §0.
+Verdicts of [x10-o1-jp-506.md](x10-o1-jp-506.md) (verifier written for the
+audit, [verify_506_x10_o1_jp_audit.py](verify_506_x10_o1_jp_audit.py), `2846`
+exact checks default and `20846` with `--wide`; the packet verifier reruns
+green at `281` checks, `173` pinned exact values, about `1` s): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-O1JP-1-R-O1JP-7
+(applied on this audit branch); every packet item passes after the repairs
+and O1 stays **OPEN**. The kernels, the base `V = 3307/3136`, the support-sum
+moments, the chain rational form with its linear derivative numerator and
+`O(1)` exact maximum, the `52500 C_eff`/`105000 C_eff` constants, the tag
+interface and the `TB`/vertex obstructions are correct; the repairs are the
+proof count in Corollary 2.3 (R-O1JP-1), the definition of `a_i` in
+Theorem 5.5 (R-O1JP-2), the word-RAM bit accounting of Theorem 6.1
+(R-O1JP-3), the `TB`/`r0` triple-balanced qualifier removed by R-TB1
+(R-O1JP-4), a duplicate corollary number (R-O1JP-5), one unproved existence
+assertion (R-O1JP-6) and a cross-reference (R-O1JP-7). `J* = TB` /
+`TB subset J*` is not proved, `r0 <= L-1` stays OPEN (R-O1P-1), the
+shared-one exclusion and length rigidity are untouched, `TB ∩ C_506` stays
+**OPEN**, and no leaf is upgraded: `O1` stays **OPEN**.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
