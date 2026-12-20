@@ -76,7 +76,8 @@ What is obtained:
   `E-FORCE` at `k = t <= q-1`; the TAIL-CUT separator is no longer reached by
   the E-system range and the exact `S0(t)` values are only computed
   (maxima `1,2,3,5,5,9` for `q = 2..7`, `9` at `q = 8`; a proved bound
-  `S0(t) <= 4q` would close `d = q` for `q >= 3`). This is **OPEN**.
+  `S0(t) <= 4q` would close `d = q` at every instance with `G >= 5q+t`).
+  This is **OPEN**.
 - (3) `c = 3` is **NOT STARTED**; Sec. 5 states exactly what would be left.
 
 **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
@@ -355,9 +356,10 @@ The exact `S0(q,rho,t)` for `t < q` is COMPUTED (verifier Block E):
 |---|---|---|---|---|---|---|---|
 | max over `rho`, `1 <= t < q` | 1 | 2 | 3 | 5 | 5 | 9 | 9 |
 
-So a proved bound `S0(q,rho,t) <= 4q` (true in the table for `q >= 3`) would
-already close `d = q` for `q >= 3`; the available proved bound is `9q`
-(Theorem S0-BOUND). No other route to `E-FORCE` at `d = q` is claimed.
+So a proved bound `S0(q,rho,t) <= 4q` (true in the table for every `q <= 8`)
+would close `d = q` at every instance with `G >= 5q+t` (the `L` condition
+`L >= 5q+1` is then automatic: `L > 5m/6 >= 5q`); no other
+route to `E-FORCE` at `d = q` is claimed.
 
 The single-instance obstruction is recorded exactly: at the remainder no
 `E_s` equals a limit form before the separator; `E-FORCE-K` needs `k <= d-q`,
