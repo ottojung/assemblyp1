@@ -193,7 +193,8 @@ the normalised declarations (no substring matching):
   register mutations, a definition mutation, registration mutations,
   gap-map mutations, and note mutations) is rejected.
 
-It checks no proof term; those are checked by `lake build`.
+It prints `OK: 853 checks, 24 mutations rejected`.  It checks no proof
+term; those are checked by `lake build`.
 
 ## Ledger
 
