@@ -68,6 +68,7 @@ import AssemblyP1.Noisy5BLGuardRAM33
 import AssemblyP1.Noisy5BLGuardRAM34
 import AssemblyP1.Noisy5BLGuardRAM35
 import AssemblyP1.Noisy5BLGuardRAM36
+import AssemblyP1.Noisy5BLGuardRAM37
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2326,3 +2327,30 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM36.preCopy_step
 #print axioms AssemblyP1.Noisy5BLGuardRAM36.copyLoop_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM36.preCodeW_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preserves_block_append
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preserves_preSetupW_zero
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preserves_preSetupW_one
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preserves_innerCode_zero
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preserves_innerCode_one
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preserves_preCodeW_zero
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preserves_preCodeW_one
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.regVal_zero_one_of_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.mem_eq_of_memVal_eq
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.frame_below_cb
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.frame_above_SBw
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.frame_scratch
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.readsFlat_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.genomeFlat_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.accMem_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.qTabMem_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.DataDisj.cbGBase
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.DataDisj.cbGb
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.DataDisj.cbRb
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.DataDisj.cbQBase
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.h5_lt_width
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.guardIn20W_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.supIn_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.preCodeW_guard_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.e43_total_runsW
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.e43_total_boundW
+#print axioms AssemblyP1.Noisy5BLGuardRAM37.e43_total_runsW_at
