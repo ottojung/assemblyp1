@@ -534,6 +534,9 @@ def main(argv):
             if pair_counts(S, d) != pair_counts(Sp, d):
                 raise AssertionError("FAIL: long pair mismatch at %d" % d)
         print("[ok] [long] L=4000 pair counts equal at every lag")
+    # Repair R-O4SL-7 (2026-12-20, audit): the count is pinned and asserted
+    # (the --long block adds no check() calls).
+    assert CHECKS == (8133 if mutations else 8122), CHECKS
     print("OK: all x10-o4-slice checks passed (%d checks)" % CHECKS)
     return 0
 

@@ -91,17 +91,18 @@ Definition P and Definition V are as in
 * **Separation cost (Lemma 4.2; proved here).** With `M` candidates and `K`
   lags of separation, comparing exact counts costs `Theta(M K L)` after the
   `O(nL)` front ends. At the sample scale `n = O(L polylog L)` at which these
-  branches are scheduled this is `O(nL)` only for `M K = O(polylog L)`, i.e.
-  essentially `M = O(1)`: the
-  route's target is exactly `(H-List)` with `M = O(1)` **plus** a separating
-  family of `O(1)` tests that is not pair-only (Theorem 5.1).
+  branches are scheduled this is `O(nL)` for `M K = O(L polylog L)` (repair
+  R-O4SL-2), so `M = O(1)` is sufficient: the route's target is `(H-List)`
+  (at a lister size within that budget) **plus** a separating family of
+  `O(1)` tests that is not pair-only (Theorem 5.1).
 * **The certificate interface (Section 6; proved here).** Tag `22` with
   acceptance predicate `check_22` (candidate consistency + exact recomputed
   statistics + a uniqueness check over the capped candidate list) is
   deterministic `O(nL)`; a branch `out22` at tag `22` is slice `(P-sound)` on
-  `H_10` (up to the front-end and pair good events, because the truth is
-  always a candidate) and `(P-complete)` on the subclass where a fixed
-  `O(1)` family separates the candidate list.
+  `{E(T_S) <= 1}` (up to the front-end and pair good events, because the
+  truth is then always a candidate; the general `H_10` clause is **OPEN**,
+  repair R-O4SL-3) and `(P-complete)` on the subclass where a fixed `O(1)`
+  family separates the candidate list and the enumeration completes.
 * **What remains (Section 7).** A separating `O(1)` family that separates the
   candidate list for every `S in RES \ H_R1` (pair-only is impossible,
   Theorem 5.1), an `O(nL)` enumeration of the list at the yardstick scale
@@ -235,8 +236,9 @@ the reads) the whole-read `10`-mer averages `N(U)` satisfy*
 supp T  = { U : 2 N(U) >= n },   { U : N(U) >= (11/10) n } = { U : D10(U) = 2 }.
 ```
 
-*Proof.* For one `10`-mer `U`, `N(U)` is the average of `n` iid per-read counts
-`X_i in [0,L]`, and `E X_i = mu(U) L` with `mu` of Lemma 3.1. `Var(X_i) <=
+*Proof.* For one `10`-mer `U`, `N(U)` is the average of `n` iid per-read
+normalized counts `X_i in [0,L]` (the count divided by the `L-9` start
+positions), and `E X_i = mu(U)` with `mu` of Lemma 3.1. `Var(X_i) <=
 L E[X_i]` (a count of at most `L` window positions). Bernstein (I-BERN) with
 `tau = theta - mu_hi` on the upper side and `tau = mu_lo - theta` on the lower
 side gives per-`U` failure `exp(-(n/L) g)` with
@@ -250,6 +252,12 @@ over at most `4^10` windows is at most
 `4^10 exp(-50(u+2) - 35 ln L) <= 2^{-(u+1)}` because `4^10 e^{-100} <= 1` and
 `e^{-50} <= 2^{-2}` (verifier [A]). `[]`
 
+> **Repair R-O4SL-5 (2026-12-20, audit).** The target displayed
+> `E X_i = mu(U) L`; with `N` the average of the normalized counts the mean is
+> `mu(U)` (the raw count has mean `(L-9) mu(U)`). The bounds `X_i in [0,L]`
+> and `Var(X_i) <= L E[X_i]` remain valid, so the Bernstein exponent and
+> every conclusion are unchanged.
+
 The multiplicity classification uses only exact integer threshold comparisons of `N(U)` against `n` and `11n/10`; the estimator is deterministic given the reads. Note `E <= 1` is a property of the truth, not something the branch must know: the branch simply classifies and then works with whatever `T'` is consistent.
 
 ### 3.3 Uniqueness at `E = 1`
@@ -259,15 +267,22 @@ multigraph with out-degrees `d_v` and `E = sum_v (d_v - 1) = 1`. Then `G` has
 exactly one Euler circuit up to cyclic rotation.*
 
 *Proof.* Exactly one vertex `t` has `d_t = 2` and all others have `d_v = 1`
-(`sum (d_v - 1) = 1`). Let `e` be any edge. By the BEST theorem the number of
-Euler circuits starting with `e` is `t_w(G) prod_v (d_v - 1)!` for the root
-`w` of `t_w`, where `t_w` is the number of in-arborescences toward `w`. The
-factorial product is `1`. Choose `w = t`: every vertex `v != t` has out-degree
-`1`, so its tree out-edge is forced, and the chosen edges form an arborescence
-toward `t` (every vertex reaches `t` by strong connectivity, and the forced
-paths have no choice). Hence `t_t = 1` and exactly one Euler circuit starts
-with `e`. Every rotation class contains such a circuit (rotate to `e`), so
-there is exactly one class. `[]`
+(`sum (d_v - 1) = 1`). Fix an edge `e` whose tail is `t` (`t` has out-degree
+`2`, so one exists). By the BEST theorem the number of Euler circuits
+starting with `e` is `t_w(G) prod_v (d_v - 1)!` for the root `w` of `t_w`,
+the tail of `e`, where `t_w` is the number of in-arborescences toward `w`.
+The factorial product is `1` and here `w = t`: every vertex `v != t` has
+out-degree `1`, so its tree out-edge is forced, and the chosen edges form an
+arborescence toward `t` (every vertex reaches `t` by strong connectivity, and
+the forced paths have no choice). Hence `t_t = 1` and exactly one Euler
+circuit starts with `e`. Every rotation class contains such a circuit
+(rotate it to `e`), so there is exactly one class. `[]`
+
+> **Repair R-O4SL-4 (2026-12-20, audit).** The target wrote "Let `e` be any
+> edge" and then "Choose `w = t`", but the BEST root is the tail of `e` and
+> is not freely choosable. Fixing `e` with tail `t` makes the argument
+> literal; the conclusion is unchanged (the audit verifier confirms
+> `t_w = 1` at every root for all `18` small `E = 1` graphs).
 
 **Theorem 3.4 (proved here).** *Let `S` be primitive with `E <= 1` and
 `L >= 11`. Then `T_S` determines `S` up to rotation: `[S]` is the unique
@@ -324,16 +339,28 @@ candidate `g` against the exact estimates at one lag costs `O(L)`
 candidates is proved here. Hence testing `M` candidates at `K` lags costs
 `O(M K L)`, and this is `O(nL)` on every input with `n >= L` only if
 `M K = O(n)`. If the branch is to be `O(nL)` at a sample size
-`n = O(L polylog L)`, this forces `M K = O(polylog L)`.*
+`n = O(L polylog L)`, this forces `M K = O(L polylog L)`, so `M = O(1)` is
+sufficient but not necessary: `K = O(1)` allows `M` up to `O(L polylog L)`.*
 
 *Proof.* One lag-`d` pair count is `L` additions; a plausible sharing would
 have to compute all `M` candidates' counts from the common `10`-mer multiset
 in less than `Omega(L)` per candidate, which is not proved. The last
 sentence substitutes `n = O(L polylog L)`. `[]`
 
+> **Repair R-O4SL-2 (2026-12-20, audit).** The target wrote that
+> `n = O(L polylog L)` forces `M K = O(polylog L)`, "essentially
+> `M = O(1)`". Dividing `O(M K L) = O(nL)` by `L` gives `M K = O(n)`, and
+> `n = O(L polylog L)` gives `M K = O(L polylog L)`, not `O(polylog L)`.
+> The `M = O(1)` case is sufficient; the statement that it is forced was
+> wrong. Consequently the `(H-List)` route is not excluded by the
+> separation cost when its lister keeps `M = O(L polylog L)` (it promises
+> only some polynomial `M`); what remains against it is the pair-only
+> obstruction (Theorem 5.1) and the need for a non-pair separating family.
+
 *Remark.* This is the `T_sep = O(M 4^9 L^9)` obstruction of the merged decoder
 route in its sharp form: even with a polynomial lister (`(H-List)`), `O(nL)`
-at the yardstick needs `M = O(1)`.
+at the yardstick needs `M K = O(n)`, i.e. `M = O(L polylog L)` at `K = O(1)`
+(repair R-O4SL-2), not necessarily `M = O(1)`.
 
 ## 5. The collision: pair statistics do not separate the piece
 
@@ -347,8 +374,8 @@ at the yardstick needs `M = O(1)`.
 3. `N_d(a,c; S) = N_d(a,c; S')` for every ordered pair `(a,c)` and every
    `1 <= d < L`;
 4. at `L = 2000` both `S` and `S'` lie in `RES \ H_R1` (and at `L = 1000`
-   the statistics equality of items 2-3 and the non-`R1`/`SING`/`C2odd`/
-   `C3neq` exclusions are re-verified).
+   the statistics equality of items 2-3 is re-verified; the exclusions are
+   re-checked in the audit verifier, not in the companion verifier).
 
 *Proof.* (1) `S` has period `p` only if the `C`-set `P` is invariant under
 `+p` and the `G`-set `P + delta` too; `P` has no nonzero period on `Z_L` for
@@ -367,8 +394,8 @@ counts `(4,4)`, which agree. The `10`-windows are analogous
 `P` and `P'` have the same unordered difference multiset
 `{100,300,200,600,500,400}` (each of `+-100, +-200, +-300, +-400, +-500,
 +-600` once; verifier [D]). Also `N_d(G,G) = D_P(d)`,
-`N_d(C,G) = N_d(G,C) = D_P(d - delta)` (`delta` is not a difference of `P`,
-so `C`- and `G`-positions are disjoint), `N_d(C,A) = 4 - D_P(d) - D_P(d-delta)`,
+`N_d(C,G) = D_P(d - delta)` and `N_d(G,C) = D_P(d + delta)` (`delta` is not a
+difference of `P`, so `C`- and `G`-positions are disjoint), `N_d(C,A) = 4 - D_P(d) - D_P(d-delta)`,
 `N_d(A,C) = 4 - D_P(d) - D_P(d+delta)`, `N_d(G,A) = 4 - D_P(d) - D_P(d+delta)`,
 `N_d(A,G) = 4 - D_P(d) - D_P(d-delta)`, and `N_d(A,A)` is determined by the
 total. Everything is a function of `D_P` alone, which agrees.
@@ -381,6 +408,22 @@ not in the reflection-mate family under the reading `[rev S] in P(S)`), not
 `NP1-home` (fold defect `16` at every divisor `q <= sqrt(L/ln L)`, as the
 checked divisors go up to the superset bound `sqrt(L/2)`), not `A_dag` (no
 unique `9`-mer exists), and `S in H_10` (primitive). `[]`
+
+> **Repair R-O4SL-1 (2026-12-20, audit).** The displayed line
+> `N_d(C,G) = N_d(G,C) = D_P(d - delta)` was wrong for `N_d(G,C)`: with
+> `G` at `P + delta`, `N_d(G,C) = #{p in P : p + d in P} = D_P(d + delta)`
+> (the audit verifier
+> [verify_506_x10_o4_slice_audit.py](verify_506_x10_o4_slice_audit.py)
+> checks both formulas, and every other pair formula, against the literal
+> counts at every lag). The conclusion of item (3) is
+> unchanged: both are functions of `D_P` alone, and `D_P = D_{P'}`.
+
+> **Repair R-O4SL-6 (2026-12-20, audit).** Item 4 said the `L = 1000`
+> non-`R1`/`SING`/`C2odd`/`C3neq` exclusions are re-verified by the companion
+> verifier; that verifier checks only the statistics equality and the
+> distinct classes there. The sentence is narrowed; the exclusions at
+> `L = 1000` are checked in the audit verifier
+> [verify_506_x10_o4_slice_audit.py](verify_506_x10_o4_slice_audit.py).
 
 *Remark 5.1a.* The pair `S, S'` is *not* a reflection mate: the reversal of
 `S` has different pair counts at lag `50` (verifier [D]). It is also not a
@@ -425,24 +468,39 @@ envelope and core checks (I-ENV), reject unless:
 **Theorem 6.1 (proved here modulo (I-ENV), (I-FE), (I-MEAN), (I-DEC)).**
 *`check_22` is fixed, deterministic, length-blind and worst-case `O(nL)`. A
 branch `out22` that emits only payloads passing `check_22` is slice
-`(P-sound)` on `H_10`: for every `S in C_506` with `|S| = L` and every
-`n >= 3x10^12 N*(L,L,2^-u)` the probability that it emits a verified `(g,C22)`
-with `g` not a rotation of `S` is at most `2^-u`. It is `(P-complete)` on
-every subclass of `H_10` on which the estimated statistics are exact and
-`Lambda` separates the candidate list, with `N_q <= 3x10^12 N*`.*
+`(P-sound)` on the class `{S in C_506 : |S| = L, E(T_S) <= 1}`: for every such
+`S` and every `n >= 3x10^12 N*(L,L,2^-u)` the probability that it emits a
+verified `(g,C22)` with `g` not a rotation of `S` is at most `2^-u`. It is
+`(P-complete)` on every subclass of `H_10` on which the estimated statistics
+are exact, `Lambda` separates the candidate list, and the enumeration of
+step 5 completes (`|C(P_T)| L <= W_max`), with `N_q <= 3x10^12 N*`.*
 
-*Proof.* Work: step 2 is one front end plus `O(nL)` counting; step 3 is `O(L)`
-(each candidate word `g` costs `O(L^2)` for its spectrum, absorbed since
-`n >= L`); step 4 is `O(K L)` per candidate plus one `O(nL)` estimate; step 5
+*Proof.* Work: step 2 is one front end plus `O(nL)` counting; step 3 is
+`O(L^2) = O(nL)` (each candidate word `g` costs `O(L^2)` for its spectrum,
+absorbed since `n >= L`); step 4 is `O(K L)` per candidate plus one `O(nL)`
+estimate; step 5
 is bounded by `W_max` plus `O(M K L)`. `(P-sound)`: on the front-end good
-event and the pair good event, `P_T = T_S` and the `Q_lambda` are exact
+event and the pair good event, `P_T = T_S` (this is Lemma 3.2, which needs
+`E(T_S) <= 1`) and the `Q_lambda` are exact
 counts of `S`. `S` is always in the enumerated list (its `10`-mer multiset is
 `P_T`), and it matches every `Q_lambda` (its own pair counts equal the
 estimates). If `[g]` is the unique match, `[g] = [S]`. The failure events are
 those of Lemmas 3.2 and of the pair front end at exponent `u+1`; their
 probabilities sum to at most `2^-u` at the stated scale. `(P-complete)`:
-`S` is in the list and is the unique match by the separation hypothesis, and
-`check_22` accepts. `[]`
+`S` is in the list and is the unique match by the separation hypothesis, the
+enumeration completes by hypothesis, and `check_22` accepts. `[]`
+
+> **Repair R-O4SL-3 (2026-12-20, audit).** The target stated `(P-sound)` for
+> every `S in C_506` with `|S| = L`, but its proof uses `P_T = T_S`, which is
+> Lemma 3.2 and is proved only under `E(T_S) <= 1`. For general `S` the
+> threshold classification is false: at `L = 2000`, `S = A^{1999}C` and the
+> non-window `U = A^9 G` have mean `80315269620889/3840000000000 > 1/2`
+> (exact in the audit verifier), so `U` enters the classified support while
+> `D10(U) = 0`. The `(P-sound)` clause is narrowed to `E(T_S) <= 1`; the
+> general clause stays **OPEN**. The `(P-complete)` clause also needs the
+> step-5 enumeration not to abort, which the target's proof did not state;
+> it is added as a hypothesis (for `E = O(1)` candidates it holds at the
+> gate, since `E! 2^E L = O(1) n L <= W_max`).
 
 Tag `22` is free: the merged registry lists `0`-`20` and the tag-`21`
 registration of [x10-o4-dec-506.md](x10-o4-dec-506.md) (unaudited). No merged
@@ -460,10 +518,11 @@ note registers `22` (verifier [F] scans the registry line).
 2. **An `O(nL)` candidate enumeration at the yardstick.** Lemma 4.1 gives it
    for `E = O(1)` (`E! 2^E` candidates) and Theorem 3.4 for `E <= 1`
    (one candidate, no separation). For large `E` the enumeration is exponential
-   (Lemma 4.1) unless the `(H-List)` lister exists; `(H-List)` with `M = O(1)`
-   is open (it is equivalent to a polynomial homometric bound up to the
-   reduction of [hlist-gaps-506.md](hlist-gaps-506.md) Corollary 2.3, imported),
-   and is not by itself sufficient (item 1).
+   (Lemma 4.1) unless the `(H-List)` lister exists; `(H-List)` is open (it is
+   equivalent to a polynomial homometric bound up to the reduction of
+   [hlist-gaps-506.md](hlist-gaps-506.md) Corollary 2.3, imported), and it is
+   not by itself sufficient (item 1). The lister's `M` must stay within the
+   `O(n)` cost budget (`M = O(L polylog L)` at `K = O(1)`, repair R-O4SL-2).
 3. **The intersection of the `E <= 1` class with the piece.** `{E <= 1}` is
    decoded at the spectrum level (Theorem 3.4) and is nonempty in `H_10`
    (verified finite: the `E = 1` groups of the binary census at `L = 11..14`).
@@ -475,8 +534,8 @@ note registers `22` (verifier [F] scans the registry line).
    `Psi_long` (E20, imported audited); the slice half at `B = L` is O5 (E23,
    OPEN), and every composite statement is conditional on it.
 
-`(H-List)` with `M = O(1)` would settle neither item 1 nor item 4; it would
-help item 2 only.
+`(H-List)` (even with `M = O(L polylog L)`) would settle neither item 1 nor
+item 4; it would help item 2 only.
 
 ## 8. Limitations and failed approaches
 
@@ -489,8 +548,11 @@ help item 2 only.
 - **Spectrum-only decoding.** Refuted by Proposition O13 of x10-res
   (imported audited).
 - **`(H-List)` as a closure route.** It would give a polynomial lister but
-  not an `O(nL)` decoder: the separation cost (Lemma 4.2) and the pair-only
-  obstruction (Theorem 5.1) remain.
+  not an `O(nL)` decoder on its own: the pair-only obstruction (Theorem 5.1)
+  remains, and a non-pair separating family is still needed. The separation
+  cost does not exclude it at `M = O(L polylog L)` (repair R-O4SL-2); the
+  lister promises only some polynomial `M`, so its degree would have to fit
+  the `O(n)` budget.
 - **The `E <= 1` route as a closure.** It is one new stratum at the spectrum
   level; it does not meet the piece in any proved instance at `L >= 400`.
 - Exactly `eps = 1/20`. No Lean, no manuscript change, no milestone
@@ -572,8 +634,9 @@ conjecture; no general lower bound and no milestone completion is claimed.**
   `10`-mer multisets and pair counts at every lag, in distinct rotation
   classes (Theorem 5.1), which rules out pair-based separation on the piece
   for any number of lags. The tag-`22` certificate interface is fixed and
-  proved `O(nL)`, slice `(P-sound)` and `(P-complete)` under separation
-  (Theorem 6.1). What remains is exactly a separating `O(1)` family (not
+  proved `O(nL)`, slice `(P-sound)` on `{E(T_S) <= 1}` (general clause OPEN,
+  repair R-O4SL-3) and `(P-complete)` under separation with a completing
+  enumeration (Theorem 6.1). What remains is exactly a separating `O(1)` family (not
   pair-only), an `O(nL)` enumeration at the yardstick (Lemma 4.1 gives it for
   `E = O(1)`), the `E <= 1` intersection with the piece, and the `B > L`
   bookkeeping.
