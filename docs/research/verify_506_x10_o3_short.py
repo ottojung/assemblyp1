@@ -243,20 +243,25 @@ def block_D(records, qmax=5):
     count = 0
     for q in range(2, qmax + 1):
         words = words_of(q)
-        for D0 in (2, 3):
+        for D0 in (1, 2, 3):
             d = q * D0
             for rho in range(q):
-                G = least_G(q, d, rho)
-                m = G + d
-                lmin = (5 * m) // 6 + 1
-                check(lmin <= G, "no admissible L")
                 for t in range(1, q):
                     s0 = 8 * q + 1 + ((rho - 1) % q)
+                    if D0 == 1:
+                        G = s0 + q + t
+                        G += (rho - G) % q
+                    else:
+                        G = least_G(q, d, rho)
+                    m = G + d
+                    lmin = (5 * m) // 6 + 1
+                    check(lmin <= G, "no admissible L")
+                    L = G if D0 == 1 else lmin
                     k = G - t
                     if k % q == 0:
                         continue
                     check(1 <= k < G and t % q != 0, "non-orbit fails")
-                    check(s0 <= lmin - q - 1, "s0 outside the E-system range")
+                    check(s0 <= L - q - 1, "s0 outside the E-system range")
                     check(G >= s0 + q + t, "G side condition fails")
                     d2 = 2 * q
                     check(d2 >= q + t, "TAIL-CUT d condition")
@@ -267,7 +272,7 @@ def block_D(records, qmax=5):
                     pps = [reflect(p, rho) for p in words]
                     ev = tuple(E_fast(p, q, d, G, k, s0) for p in words)
                     check(ev == tuple(-cut(pp, t) for pp in pps), "E_s0(k) != -cut_t(p')")
-                    vecs = E_vecs(q, d, G, k, words, lmin - q - 1)
+                    vecs = E_vecs(q, d, G, k, words, L - q - 1)
                     Z = zero_set_of(vecs, words)
                     check(not any(minperiod(p) == q for p in Z), "primitive zero")
                     count += 1
@@ -439,7 +444,7 @@ def main(argv):
         "C": 480,
         "C_seteq": 480,
         "C_proper": 0,
-        "D": 60,
+        "D": 90,
         "E": 25 if not deep else 34,
         "F": 210,
     }

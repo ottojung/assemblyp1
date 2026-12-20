@@ -66,10 +66,11 @@ What is obtained:
   instance with `d >= 2q`** (exact arithmetic, Sec. 3.2), so the short-end
   remainder is settled for every `D0 >= 2`. For `d = q` they hold exactly on
   `G >= s0+q+t` and `L >= s0+q+1`.
-- (1'') A bound of `S0` **in terms of `G` is impossible** (imported
-  R-O3S0-1..3: `S0` is a function of `(q,rho,k)` alone), so the first
-  alternative of the packet was already excluded; the symmetry is the
-  alternative that is now proved.
+- (1'') A bound of `S0` **in terms of `G` is impossible** (imported:
+  `S0` is a function of `(q,rho,k)` alone, Lemma S0-FREE, and the reduction
+  condition fails at the remainder, Proposition REMAINDER-UNREACHABLE), so
+  the first alternative of the packet was already excluded; the symmetry is
+  the alternative that is now proved.
 - (2) The remaining short end is exactly `d = q` with `G < s0+q+t` or
   `L < s0+q+1` (Sec. 3.3). There the symmetry reduces `E-FORCE` exactly to
   `E-FORCE` at `k = t <= q-1`; the TAIL-CUT separator is no longer reached by
@@ -90,7 +91,7 @@ What is obtained:
 | 4 | The set equality `Z_L(k) = Z_L(G-k)`, recorded as COMPUTED in [x10-o3-s0-506.md](x10-o3-s0-506.md) §4.1 | **COMPUTED exact** here (`480/480` cases), not claimed as proved; it is the bijection plus the reflection-invariance of `Z` |
 | 5 | Corollary SHORT-FORCE: at the short end with `s0 <= L-q-1`, `G >= s0+q+t`, `E-FORCE` and `ROT-CLS-(1)` hold | **PROVED HERE** (Sec. 3.2, from REFL, LIMIT-REDUCTION, TAIL-CUT, EFORCE-ROTCLS) |
 | 6 | The side conditions hold for every `D0 >= 2` instance | **PROVED HERE** (Sec. 3.2, exact arithmetic) |
-| 7 | `S0` bounded in terms of `G` | **IMPOSSIBLE** (imported R-O3S0-1..3) |
+| 7 | `S0` bounded in terms of `G` | **IMPOSSIBLE** (imported S0-FREE, REMAINDER-UNREACHABLE; audited R-O3S0-1) |
 | 8 | The remaining short end (`d = q` outside the side conditions) | **OPEN**, reduced exactly to `E-FORCE` at `k = t` (Sec. 3.3) |
 | 9 | Exact `S0(q,rho,t)` maxima for `t < q` | **COMPUTED exact**: `1,2,3,5,5,9,9` for `q = 2..8` (verifier Block E) |
 | 10 | `E-FORCE` for `rho != 0` in general | **OPEN** (no counterexample) |
@@ -286,8 +287,9 @@ the reflection-invariance `R(Z_L) = Z_L`; the verifier reproduces it
 The remainder is `G-k = t in [1,q-1]` with `q ∤ k` (and `q ∤ t`), i.e.
 `k in [G-q+1,G-1]` minus the orbit `k = G-q` (R-O3S0-1). It is exactly the
 range where `LIMIT-REDUCTION`'s side condition `G >= S0+q+k` fails for every
-`S0 >= 1` (Proposition REMAINDER-UNREACHABLE, R-O3S0-3), and `S0` is a
-function of `(q,rho,k)` alone (Lemma S0-FREE, R-O3S0-1), so no bound on `S0`
+`S0 >= 1` (Proposition REMAINDER-UNREACHABLE, audited with R-O3S0-1 for the
+exact remainder set), and `S0` is a function of `(q,rho,k)` alone
+(Lemma S0-FREE, audited), so no bound on `S0`
 in terms of `G` can exist.
 
 ### 3.2 Corollary SHORT-FORCE (PROVED)
@@ -404,10 +406,11 @@ semantic mutation tests, each of which must be caught):
 - **C** (`480` cases, `480` set equalities, `0` proper). At every admissible
   `L`: the reflection bijection `Z_L(k) = R(Z_L(G-k))` and no primitive zero;
   the stronger set equality is counted separately.
-- **D** (`60`). Corollary SHORT-FORCE at the least `G > 5d`: every side
-  condition is asserted, `L_{s0}(t) = -cut_t` at the TAIL-CUT instance,
-  `E_{s0}(k)(p) = -cut_t(p')` at the instance, and no primitive zero of the
-  full E-system.
+- **D** (`90`). Corollary SHORT-FORCE with every side condition: for
+  `D0 in {2,3}` at the least `G > 5d`, and for `D0 = 1` at `L = G` and the
+  least `G` satisfying the two conditions; `L_{s0}(t) = -cut_t` at the
+  TAIL-CUT instance, `E_{s0}(k)(p) = -cut_t(p')` at the instance, and no
+  primitive zero of the full E-system.
 - **E** (maxima `1,2,3,5,5,9` for `q = 2..7`, `9` at `q = 8`). The exact
   least `S0(q,rho,t)` for every `rho` and `t < q`, pinned per `q`.
 - **F** (`210`). The exact range arithmetic of Sec. 3.2: `s0 <= 9q`, its
@@ -420,7 +423,7 @@ semantic mutation tests, each of which must be caught):
   `cut_t`; the primitive filter replaced by `minperiod <= q`; the `G` side
   condition off by one; the limit form at the wrong residue.
 
-Default run `OK` in about `75` s on billy-dev; `--mutate` `OK` (`8/8` caught)
+Default run `OK` in about `65` s on billy-dev; `--mutate` `OK` (`8/8` caught)
 in about `1.5` min; `--deep` `OK` in about `2.5` min. Peak memory is a few
 tens of MB, far below `1.5` GB.
 
@@ -475,7 +478,7 @@ LIMIT-REDUCTION and EFORCE-ROTCLS in the corollary.
 
 **Evidence.** Secs. 2-3 and [verify_506_x10_o3_short.py](verify_506_x10_o3_short.py)
 (`18048` cyclic word identities, `4032` definitional defect equalities,
-`480` zero-set bijections with `480` set equalities and `0` proper, `60`
+`480` zero-set bijections with `480` set equalities and `0` proper, `90`
 short-end instances with every side condition and the separator identities,
 the `S0(t)` maxima table, `210` range-arithmetic checks, `8/8` semantic
 mutations caught; `OK` default, `--deep` and `--mutate`), and the audited
