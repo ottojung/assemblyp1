@@ -38,18 +38,20 @@ open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regV
 open AssemblyP1.Noisy5BLGuardRAM (rJ rOne rAdr rPtr rBase rCnt rTmp rA rAdr2 rTmp2
   rN rI rSumBase rSqBase rA2
   ReadsFlat ReadsMem CntMem AccMem innerCode innerBody innerStep setupCode outerCode
-  outerBody letterPass encode_ne readsMem_ofFn sumL sqL sumL_ofFn sqL_ofFn sumL_le sqL_le readCount_le
+  outerBody letterPass encode_ne readsMem_ofFn regVal_write sumL sqL sumL_ofFn sqL_ofFn sumL_le sqL_le readCount_le
   innerCode_runs afterCode_runs innerCode_preserves setup_runs regVal_of_preserves)
 open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_sub_val
   regVal_execBlock_of_preserves)
-open AssemblyP1.Noisy5BLGuardRAM14 (rL)
+open AssemblyP1.Noisy5BLGuardRAM14 (rL regVal_exec_of_preserves)
 open AssemblyP1.Noisy5BLGuardRAM15 (memVal memVal_def load_memVal memVal_store_same
   memVal_store_other lt_pow_width)
 open AssemblyP1.Noisy5BLGuardRAM19 (ldList ldList_length ldList_spec rLdTmp)
 open AssemblyP1.Noisy5BLGuardRAM27 (SBw SBw_add_lt_width)
 open AssemblyP1.Noisy5BLGuardRAM30 (GuardIn20W GuardInW LayoutW cbW qBaseW gBaseW rbW
   gbW bndBaseW guardState)
+open AssemblyP1.CleanRAMRegisterFrame (preserves preservesInstr preserves_block)
 open AssemblyP1.Noisy5BLGuardRAM36 (preCodeW preCodeW_runs)
+open AssemblyP1.Noisy5BLGuardRAM35 (update4_zero update4_zero_other encode_zero)
 open AssemblyP1.Noisy5BLGuardExact (letterSum letterSqSum)
 open AssemblyP1.Noisy5BLGuardCore (readCount)
 open AssemblyP1.ResearchQuestions (DNA DNARead)
@@ -459,5 +461,132 @@ theorem letterPassAt_runs {w L n : ℕ} (s : State w) (r : Fin n → DNARead L)
       ring
     rwa [hcost] at hm0
   exact ⟨t1, hm, hAcc1, hCnt1, hOne1, hCntR1, hSumB1, hSqB1, hL1, hI1, hN1⟩
+
+/-! ## 4. A four-cell zeroing block -/
+
+/-- Zero the four cells `rAdr`, `rAdr+1`, `rAdr+2`, `rAdr+3` (the pointer
+advances). -/
+def zero4 : List Instr :=
+  [.store rAdr rTmp,
+   .bin .add rAdr rAdr rOne, .store rAdr rTmp,
+   .bin .add rAdr rAdr rOne, .store rAdr rTmp,
+   .bin .add rAdr rAdr rOne, .store rAdr rTmp]
+
+theorem zero4_length : zero4.length = 7 := rfl
+
+/-- **The four-cell zeroing block.**  With `rAdr = b`, `rOne = 1` and
+`rTmp = 0`, the block zeroes `[b, b+4)` in 15 steps, leaves `rAdr = b + 3`
+and changes nothing outside `[b, b+4)`. -/
+theorem zero4_runs {w : ℕ} (s : State w) (b : ℕ)
+    (hAdr : regVal s rAdr = b) (hOne : regVal s rOne = 1) (hTmp : regVal s rTmp = 0)
+    (hb4 : b + 4 ≤ 2 ^ w) :
+    ∃ t, Runs (block zero4) s t 15 ∧
+      (∀ a : DNA, memVal t (b + a.val) = 0) ∧
+      regVal t rAdr = b + 3 ∧ regVal t rOne = 1 ∧ regVal t rTmp = 0 ∧
+      (∀ x, x < 2 ^ w → ¬(b ≤ x ∧ x < b + 4) → memVal t x = memVal s x) := by
+  have hb : b < 2 ^ w := by omega
+  let b0 := (Instr.store rAdr rTmp).exec s
+  let b1 := (Instr.bin .add rAdr rAdr rOne).exec b0
+  let b2 := (Instr.store rAdr rTmp).exec b1
+  let b3 := (Instr.bin .add rAdr rAdr rOne).exec b2
+  let b4 := (Instr.store rAdr rTmp).exec b3
+  let b5 := (Instr.bin .add rAdr rAdr rOne).exec b4
+  let b6 := (Instr.store rAdr rTmp).exec b5
+  have hrun : Runs (block zero4) s b6 15 := by
+    have h := block_runs zero4 s
+    have he : execBlock zero4 s = b6 := rfl
+    rw [he, zero4_length] at h
+    exact h
+  have h0adr : regVal b0 rAdr = b := by
+    show regVal (s.write (s.get rAdr) (s.get rTmp)) rAdr = b
+    rw [regVal_write]
+    exact hAdr
+  have h0one : regVal b0 rOne = 1 := by
+    show regVal (s.write (s.get rAdr) (s.get rTmp)) rOne = 1
+    rw [regVal_write]
+    exact hOne
+  have h0tmp : regVal b0 rTmp = 0 := by
+    show regVal (s.write (s.get rAdr) (s.get rTmp)) rTmp = 0
+    rw [regVal_write]
+    exact hTmp
+  have h1adr : regVal b1 rAdr = b + 1 :=
+    bin_add_val b0 rAdr rAdr rOne b 1 h0adr h0one (by omega)
+  have h1one : regVal b1 rOne = 1 :=
+    (regVal_exec_of_preserves b0 (Instr.bin .add rAdr rAdr rOne) rOne (by decide)).trans h0one
+  have h1tmp : regVal b1 rTmp = 0 :=
+    (regVal_exec_of_preserves b0 (Instr.bin .add rAdr rAdr rOne) rTmp (by decide)).trans h0tmp
+  have h2adr : regVal b2 rAdr = b + 1 := by
+    show regVal (b1.write (b1.get rAdr) (b1.get rTmp)) rAdr = b + 1
+    rw [regVal_write]
+    exact h1adr
+  have h2one : regVal b2 rOne = 1 := by
+    show regVal (b1.write (b1.get rAdr) (b1.get rTmp)) rOne = 1
+    rw [regVal_write]
+    exact h1one
+  have h2tmp : regVal b2 rTmp = regVal b1 rTmp := by
+    show regVal (b1.write (b1.get rAdr) (b1.get rTmp)) rTmp = regVal b1 rTmp
+    rw [regVal_write]
+  have h3adr : regVal b3 rAdr = b + 2 :=
+    bin_add_val b2 rAdr rAdr rOne (b + 1) 1 h2adr h2one (by omega)
+  have h3one := (regVal_exec_of_preserves b2 (Instr.bin .add rAdr rAdr rOne) rOne (by decide)).trans h2one
+  have h3tmp : regVal b3 rTmp = 0 :=
+    (regVal_exec_of_preserves b2 (Instr.bin .add rAdr rAdr rOne) rTmp (by decide)).trans
+      (h2tmp.trans h1tmp)
+  have h4adr : regVal b4 rAdr = b + 2 := by
+    show regVal (b3.write (b3.get rAdr) (b3.get rTmp)) rAdr = b + 2
+    rw [regVal_write]
+    exact h3adr
+  have h4one : regVal b4 rOne = 1 := by
+    show regVal (b3.write (b3.get rAdr) (b3.get rTmp)) rOne = 1
+    rw [regVal_write]
+    exact h3one
+  have h5adr : regVal b5 rAdr = b + 3 :=
+    bin_add_val b4 rAdr rAdr rOne (b + 2) 1 h4adr h4one (by omega)
+  have hm0 : b0.mem = Function.update s.mem (encode w b) 0 := by
+    show (s.write (s.get rAdr) (s.get rTmp)).mem = _
+    rw [get_of_regVal s rAdr b hAdr hb, get_of_regVal s rTmp 0 hTmp (Nat.two_pow_pos w),
+      encode_zero]
+    rfl
+  have hm1 : b1.mem = b0.mem := rfl
+  have hm2 : b2.mem = Function.update b1.mem (encode w (b + 1)) 0 := by
+    show (b1.write (b1.get rAdr) (b1.get rTmp)).mem = _
+    rw [get_of_regVal b1 rAdr (b + 1) h1adr (by omega),
+      get_of_regVal b1 rTmp 0 h1tmp (Nat.two_pow_pos w), encode_zero]
+    rfl
+  have hm3 : b3.mem = b2.mem := rfl
+  have hm4 : b4.mem = Function.update b3.mem (encode w (b + 2)) 0 := by
+    show (b3.write (b3.get rAdr) (b3.get rTmp)).mem = _
+    rw [get_of_regVal b3 rAdr (b + 2) h3adr (by omega),
+      get_of_regVal b3 rTmp 0 h3tmp (Nat.two_pow_pos w), encode_zero]
+    rfl
+  have hm5 : b5.mem = b4.mem := rfl
+  have h6mem : b6.mem = Function.update (Function.update (Function.update
+      (Function.update s.mem (encode w b) 0) (encode w (b + 1)) 0)
+      (encode w (b + 2)) 0) (encode w (b + 3)) 0 := by
+    show (b5.write (b5.get rAdr) (b5.get rTmp)).mem = _
+    have h5tmp : regVal b5 rTmp = 0 :=
+      (regVal_exec_of_preserves b4 (Instr.bin .add rAdr rAdr rOne) rTmp (by decide)).trans
+        ((regVal_write b3 _ _ rTmp).trans h3tmp)
+    rw [get_of_regVal b5 rAdr (b + 3) h5adr (by omega),
+      get_of_regVal b5 rTmp 0 h5tmp (Nat.two_pow_pos w), encode_zero]
+    show Function.update b5.mem (encode w (b + 3)) 0 = _
+    rw [show b5.mem = b4.mem from rfl, hm4, hm3, hm2, hm1, hm0]
+  refine ⟨b6, hrun, ?_, ?_, ?_, ?_, ?_⟩
+  · intro a
+    have ha : a.val < 4 := a.isLt
+    show (b6.mem (encode w (b + a.val))).val = 0
+    rw [h6mem]
+    exact congrArg Fin.val (update4_zero s.mem b (b + a.val) hb4 (by omega) (by omega) (by omega))
+  · show regVal (b5.write (b5.get rAdr) (b5.get rTmp)) rAdr = b + 3
+    rw [regVal_write]
+    exact h5adr
+  · have hpresOne : preserves rOne (block zero4) := preserves_block rOne zero4 (by decide)
+    exact (regVal_of_preserves hrun hpresOne).trans hOne
+  · have hpresTmp : preserves rTmp (block zero4) := preserves_block rTmp zero4 (by decide)
+    exact (regVal_of_preserves hrun hpresTmp).trans hTmp
+  · intro x hx hout
+    show (b6.mem (encode w x)).val = (s.mem (encode w x)).val
+    rw [h6mem]
+    exact congrArg Fin.val (update4_zero_other s.mem b x hb4 hx hout)
 
 end AssemblyP1.Noisy5BLGuardRAM38
