@@ -4179,6 +4179,29 @@ mutations still survive them after the added parser); item 8 (this entry)
 upgraded; `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4D-1-R-O4D-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-20, O4 slice-remainder packet;
+unaudited).** The note [x10-o4-slice-506.md](x10-o4-slice-506.md) (exact
+verifier [verify_506_x10_o4_slice.py](verify_506_x10_o4_slice.py)) works on
+the first piece `RES \ H_R1` of E22, split as `H_T u R_res` by
+[x10-res-506.md](x10-res-506.md) Section 7. It adds: the BEST candidate
+bound `|C(T)| <= E! 2^E` for the rotation classes sharing one `10`-mer
+multiset, `E = L - |supp D_9|` (Lemma 4.1), so `E = O(1)` gives `O(1)`
+candidates; the `E <= 1` spectrum-level class with a unique realization
+(Theorem 3.4), decoded by the audited `9`-mer front end plus whole-read
+`10`-mer thresholds whose exact constants are pinned (`Q1 = 1581186115547/3840000000000 < 1/2`);
+and an exact collision at `L = 2000`: two primitive words of the piece with
+identical `9`-mer spectra, identical `10`-mer multisets and identical
+labelled pair counts at **every** lag, in distinct rotation classes
+(Theorem 5.1), which proves that pair statistics of any number of lags
+cannot separate the candidate list on this piece. The tag-`22`
+certificate interface is fixed and proved `O(nL)`, slice `(P-sound)` and
+`(P-complete)` under separation (Theorem 6.1). The remaining content is
+exactly: a separating `O(1)` family that is not pair-only, an `O(nL)`
+candidate enumeration at the yardstick (Lemma 4.1 gives it for `E = O(1)`),
+the `E <= 1` intersection with the piece, and the `B > L` bookkeeping.
+None of this closes E22: the piece is not decoded, `H_T` remains the only
+closed part of it, and O4 stays **OPEN**.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
