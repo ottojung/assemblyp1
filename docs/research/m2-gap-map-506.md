@@ -1203,18 +1203,26 @@ lower bound above `2u ln2/N_ub` proves that a given pair forces no
 constant. It searches for a second pair in the in-class A-family
 `S = A^{h_S-1}C`, `T = A^{h_T-1}C` (both in `C_506 cap R2_open` by the
 audited Theorem 2.2 of r2-open) whose exact-window `KL` is computed with
-rigorous rational brackets: the best is `KL = 8.13374e-13` at
-`h_T = 480`, `d = 1`, against a refutation threshold of `8.06054e-15`,
-with `n_K/N_ub <= 9.92853e-2`; the existing v-pair has
-`n_K/N_ub <= 2.91466e-4`. Every computed pair is certified not to refute.
+rigorous rational brackets: the smallest `KL` is `3.93335e-16`
+(`h_T = 1200`, `d = 1`) and no computed pair is refuted (the closest is
+`h_T = 600`, about `4.05` times its threshold); the `d = 1` pairs are not
+certified as non-refuting (`n_K/N_ub` about `2.0`-`2.5`), while the
+`d = 2` pair (`4.98339e-1`) and the existing v-pair (`2.91466e-4`) are.
 A general impossibility over all pairs is **OPEN**. For the `345`-read tag
 it proves that `345` reads need read-law Chernoff information
 `C >= Lambda_3/345 = 1.19808e-3`; the exact-window kind has
-`C <= KL/2 < 3.66e-12` and is excluded, the affinity bound does not
+`D_B <= KL/2 < 3.66e-12` and is excluded, the affinity bound does not
 certify any test at `345`, and the read-law `C` is unknown (only
-`TV^2/2 = 2.371e-6 <= C`), so no tag is constructed. Companion exact
-verifier: `verify_506_x10_o2_win.py` (22961 checks). This is a progress
+`TV^2/2 = 2.37135e-6 <= C`), so no tag is constructed. Companion exact
+verifier: `verify_506_x10_o2_win.py` (22967 checks). This is a progress
 note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-20, O2 win/no-tag packet audit).** Independent
+audit [x10-o2-win-506-review.md](x10-o2-win-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_x10_o2_win_audit.py](verify_506_x10_o2_win_audit.py), `13268`
+exact checks default and `16095` with `--slow`, about `37` s and `19` MB
+peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2W-1-R-O2W-8 (applied on this audit branch); item 1 FAILs as delivered and is corrected by R-O2W-1, every other item passes after its repairs, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
 **Closes M2 if proved?** One of the four; see O1.
 

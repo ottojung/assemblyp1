@@ -42,13 +42,16 @@ def note_displays(fragments, message: str) -> None:
 
 # ------------------------------------------------------------ ln brackets
 def ln_bounds(x: Fraction, terms: int = 14):
-    """Rigorous rational (lo, hi) with lo <= ln x <= hi, x > 0.
+    """Rigorous rational (lo, hi) with lo <= ln x <= hi, x >= 1.
 
-    ln x = 2 atanh(z), z = (x-1)/(x+1); the partial sum of
+    ln x = 2 atanh(z), z = (x-1)/(x+1) >= 0; the partial sum of
     sum z^(2k+1)/(2k+1) is a lower bound and the geometric tail
     z^(2n+1)/((2n+1)(1-z^2)) an upper bound for it (all terms positive).
+    For 0 < x < 1 the same series alternates in the tail and the two
+    returned values are swapped, so the domain is x >= 1 (every call
+    below passes p/q or q/p with the larger one first).
     """
-    check(x > 0, "ln of a positive number")
+    check(x >= 1, "ln bracket at x >= 1")
     z = (x - 1) / (x + 1)
     total = Fraction(0)
     power = z
@@ -74,7 +77,7 @@ def dec(x: Fraction, sig: int = 6) -> str:
     scaled = x * 10 ** (sig - 1)
     mantissa = scaled.numerator // scaled.denominator
     digits = str(mantissa)
-    return f"{digits[0]}.{digits[1:]}e{exponent}"
+    return f"{digits[0]}.{digits[1:]}" + (f"e{exponent}" if exponent else "")
 
 
 def ln_lower(x, terms=14):
@@ -118,6 +121,20 @@ def upoly(h: int, u: int = 3) -> int:
     return 4 * h ** 4 * (h + u)
 
 
+SCALE = 10 ** 40
+
+
+def sqrt_bounds(x: Fraction):
+    """Rigorous (lo, hi) for sqrt(x) by integer square roots at SCALE."""
+    assert x >= 0
+    num = x.numerator * SCALE * SCALE
+    den = x.denominator
+    root = __import__("math").isqrt(num // den)
+    lo = Fraction(root, SCALE)
+    hi = Fraction(root + 1, SCALE)
+    return lo, hi
+
+
 # ================================================================ Block A
 # The two-word family S = A^(hS-1)C, T = A^(hT-1)C at L = 400, hS = hT + d.
 # Its L-window distance profile is supported on {0, 1, 2}:
@@ -133,11 +150,18 @@ print("[A] the A-family at L = 400")
 def afam(hT: int, d: int):
     hS = hT + d
     check(hS >= 1 and hT >= 1, "positive lengths")
-    cats = [(hT - L, "AL")] + [(1, "W")] * L
+    # The exact-window statistic has ONE coordinate per distinct window
+    # (r2-full Definition 4.1): the repeated A^L window is one category.
+    cats = [(1, "AL")] + [(1, "W")] * L
     terms = []
-    h2 = Fraction(0)  # lower bound on H^2 of the statistic's laws
+    h2 = Fraction(0)  # rigorous lower bound sum (p+q-2 sqrt(pq))
     p_sum = Fraction(0)
     q_sum = Fraction(0)
+
+    def h2_term(p, q):
+        s_lo, s_hi = sqrt_bounds(p * q)
+        return p + q - 2 * s_hi
+
     for mult, typ in cats:
         if typ == "AL":
             fT = Fraction(hT - L) + L * GEOM
@@ -150,12 +174,10 @@ def afam(hT: int, d: int):
         terms.append((p, q, mult))
         p_sum += mult * p
         q_sum += mult * q
-        delta = p - q
-        h2 += mult * delta * delta / (4 * max(p, q))
+        h2 += mult * h2_term(p, q)
     po, qo = 1 - p_sum, 1 - q_sum
     terms.append((po, qo, 1))
-    delta = po - qo
-    h2 += delta * delta / (4 * max(po, qo))
+    h2 += h2_term(po, qo)
     kl_lo, kl_hi = kl_bounds(terms)
     return hS, kl_lo, kl_hi, h2
 
@@ -168,11 +190,18 @@ for hT, d in [(480, 1), (500, 1), (600, 1), (1200, 1), (480, 2)]:
     # Rigorous no-refutation certificate: the LR test of the kind at
     # n = ceil(2 u ln2 / H2) reads has both errors <= 2^-u, because its
     # error sum is at most A^n <= exp(-n H2/2) <= 2^-u; hence
-    # n_K <= 2 u ln2 / H2.  With n_K/N_ub < 1 the pair forces no constant.
+    # n_K <= 2 u ln2 / H2.  With n_K/N_ub <= 1 the pair forces no constant.
+    # h2 is a LOWER bound on H2, so ratio_hi is an UPPER bound on n_K/N_ub.
     ln2_hi = ln_upper(Fraction(2))
     nk_hi = Fraction(2 * 3 * ln2_hi) / h2
     ratio_hi = nk_hi / ub
-    check(ratio_hi < Fraction(1, 10), f"A-family ({hT},{d}) does not refute the kind")
+    # Refutation needs KL below 2 Lambda_u/N_ub; kl_lo is a lower bound.
+    thr_hi = LAMBDA3_HI / (2 * h ** 4 * (h + 3))
+    check(kl_lo > thr_hi, f"A-family ({hT},{d}) is not refuted")
+    if d == 1:
+        check(ratio_hi > 1, f"A-family ({hT},{d}): the H2 bound does not certify")
+    else:
+        check(ratio_hi < 1, f"A-family ({hT},{d}) is certified no-refutation")
     check(kl_lo > 0, "the A-family KL is positive")
     AFAM_ROWS.append((hT, d, kl_lo, kl_hi, h2, ratio_hi))
 
@@ -361,13 +390,16 @@ check(TV_PAIR * TV_PAIR / 2 < need,
       "the pair's TV lower bound on C is below the 345 need")
 check(need < Fraction(1, 100), "a 345-tag needs C >= 1/100 (rough)")
 # The affinity bound at 345 reads does not certify any test:
-check(345 * TV_PAIR * TV_PAIR / 2 < ln_lower(Fraction(4)),
-      "the affinity bound at 345 reads is above 1/4 (no certification)")
-# The exact-window kind is excluded at 345:
-check(345 * KL_PAIR_HI / 2 < LAMBDA3_LO, "exact-window is excluded at 345")
-# The corrected frontier bracket, independently: U = -ln(1-TV), U >= TV.
+# A >= 1 - TV, so A^345 >= (1-TV)^345 > 1/4 because 345 U < ln 4,
+# U = -ln(1-TV).  (The inequality A^n <= exp(-n TV^2/2) runs the other
+# way and does not imply this.)
 U_LO = TV_PAIR
 U_HI = ln_upper(1 / (1 - TV_PAIR))
+check(345 * U_HI < ln_lower(Fraction(4)), "345 U < ln 4, so A^345 > 1/4")
+check(4 * 22451 ** 345 > 22500 ** 345, "(1-TV)^345 > 1/4 exactly")
+# The exact-window kind is excluded at 345 (D_B <= KL/2):
+check(345 * KL_PAIR_HI / 2 < LAMBDA3_LO, "exact-window is excluded at 345")
+# The corrected frontier bracket, independently: U = -ln(1-TV), U >= TV.
 check(189 * U_LO < LAMBDA3_LO, "frontier: 189 U < Lambda_3")
 check(LAMBDA3_HI < 190 * U_HI, "frontier: Lambda_3 < 190 U")
 print(f"    Lambda_3/345 needs C >= {float(need):.6f}; the pair's TV^2/2 is {float(TV_PAIR ** 2 / 2):.3e}")
@@ -380,20 +412,6 @@ check(Fraction(19, 20) ** L / 57 == Fraction(19, 20) ** (L - 1) / 60,
       "57^-1 (19/20)^L = (19/20)^(L-1)/60")
 # (2) The H2 lower bound is really a lower bound at the small instance:
 #     bracket H2 = sum (p+q-2 sqrt(pq)) with integer square roots.
-SCALE = 10 ** 40
-
-
-def sqrt_bounds(x: Fraction):
-    """Rigorous (lo, hi) for sqrt(x) by integer square roots at SCALE."""
-    assert x >= 0
-    num = x.numerator * SCALE * SCALE
-    den = x.denominator
-    root = __import__("math").isqrt(num // den)
-    lo = Fraction(root, SCALE)
-    hi = Fraction(root + 1, SCALE)
-    return lo, hi
-
-
 h2_small_lo = Fraction(0)
 h2_small_hi = Fraction(0)
 for w in win_T:
@@ -436,10 +454,11 @@ check(read_kl_lo > 0 and swap_kl_lo > 0, "both read-law KLs are positive")
 # this block fails if the note drifts from the verifier or the verifier
 # drifts from the note.
 print("[N] the note displays the headline numbers")
-thr480 = LAMBDA3_HI / (2 * 480 ** 4 * (480 + 3))
+thr481 = LAMBDA3_HI / (2 * 481 ** 4 * (481 + 3))
 note_displays(
     [
         "TV = 98/675",
+        "TV = 49/22500",
         "7.30e-12",
         "7.31e-12",
         dec(AFAM_ROWS[0][2]),
@@ -448,8 +467,9 @@ note_displays(
         dec(h2_pair),
         dec(ratio_hi_pair),
         dec(need),
-        dec(thr480),
+        dec(thr481),
         dec(LAMBDA3_LO),
+        "189 U < Lambda_3 < 190 U",
     ],
     "the headline numbers",
 )
