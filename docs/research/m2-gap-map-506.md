@@ -5232,6 +5232,24 @@ O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Independent audit `o5res13audit-20261219` (2026-12-19), [x10-o5-res13-506-review.md](x10-o5-res13-506-review.md), verifier `verify_506_x10_o5_res13_audit.py` (my own code, 110 primes in `[2998313, 2999999]` disjoint from every other O5 set, `6298 checks, 0 failed, OK` on all three family words): items 1-4, 6 and 8 **PASS**; item 5 **PASS with repairs** (R-O5R13-1--R-O5R13-4 applied on this audit branch); item 7 **PASS with notes** (the packet verifier reruns green at 8523 checks and 316 MB; statement-level mutations survive its numeric pins). All three family rows, the tree floor `0.006008949 / 0.006054896 / 0.006241445`, the `0.411008...` necessary condition and the exact search are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-19, O5 res14 packet; unaudited).**
+[x10-o5-res14-506.md](x10-o5-res14-506.md) (exact verifier
+`verify_506_x10_o5_res14.py`) collects the `RES'''` constraint box and proves
+it satisfiable: every `RES'''` member has
+`1/3 < P <= c - 2 z_0 + s <= 0.588869560347`, `Psi_0 <= s`,
+`Q = P - P_0 > (7/30 - s)/2 > 0.1019`, `P_0 <= 0.359214`,
+`z_0 <= P[N = 0] < z_need <= 0.127829289` and the res9 two-sided run condition, while
+the exact tuple `(7/20, 1/5, 73/100, 29/50, 3/20, 7/100)` satisfies every
+recorded inequality with `Psi_0 = -1/20 < s`, so no combination of the
+recorded inputs proves `RES'''` empty. The three-word exact search at
+`L = 400` (111 primes in `[2898503, 2899997]`, a prime set disjoint from
+every other O5 set on record) finds no `RES'''` member and no word with
+`Psi <= s`: the margins are `+0.042988` (below the gate), `+0.046337` and
+`+0.120455`, and the largest exact `Q` is `0.097659`. The universal O5
+statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5res14audit-20261219` (2026-12-20), [x10-o5-res14-506-review.md](x10-o5-res14-506-review.md), verifier `verify_506_x10_o5_res14_audit.py` (my own code, 111 primes in `[2798611, 2799991]` disjoint from every other O5 set, `3744 checks, 0 failed, OK` on all three family words): items 1-5 and 7 **PASS** (item 1 with repair R-O5R14-1 applied on this audit branch); item 6 **PASS with notes** (the packet verifier reruns green at 8562 checks and 277 MB; a statement-level mutation survives its numeric pins). The box, the exact tuple, the margins `+0.042988 / +0.046337 / +0.120455` and the largest exact `Q = 0.097659` are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
