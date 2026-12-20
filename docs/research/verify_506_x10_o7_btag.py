@@ -372,9 +372,12 @@ def band_gap_certified(L, u=3, half=False):
     E_hi = (u + 2) * ln2_hi + ln_m_hi
     any_yes = False
     all_no = True
-    for typ, (cs, cg) in pair_profiles_closed(L).items():
-        qS = q_from_profile(cs, L, L + 6)
-        qG = q_from_profile(cg, L, m)
+    profs = list(pair_profiles_closed(L).values())
+    mu = sum(q_from_profile(cs, L, L + 6) for cs, cg in profs)
+    rho = sum(q_from_profile(cg, L, m) for cs, cg in profs)
+    coords = [(q_from_profile(cs, L, L + 6), q_from_profile(cg, L, m))
+              for cs, cg in profs] + [(mu, rho)]
+    for qS, qG in coords:
         t_lo = sqrt_lower(2 * qG * E_lo / n) + 2 * E_lo / (3 * n)
         t_hi = sqrt_upper(2 * qG * E_hi / n) + 2 * E_hi / (3 * n)
         gap = abs(qS - qG)
@@ -440,6 +443,33 @@ def block_E():
     ratio = Fraction(L + 1, L) ** 6 * Fraction(19, 20)
     expect("[E4] f decreasing at L=120", Fraction(121, 120) ** 6 * Fraction(19, 20) < 1)
     mutation("[E3] half threshold", band_gap_certified(494, 3, half=True) == "yes")
+    # [E5] envelope at n_L: m > U exactly for L <= 19361.
+    G = 10 ** 9
+    def U_of(L):
+        m = 2 * L + 12
+        n = 4 * m ** 4 * (m + 3)
+        return fourth_root_floor((n * L) // (G * 3))
+    expect("[E5] U<m at L=19361", U_of(19361) < 2 * 19361 + 12)
+    expect("[E5] U>=m at L=19362", U_of(19362) >= 2 * 19362 + 12)
+    expect("[E5] threshold arithmetic", 4 * (2 * 19361 + 15) * 19361 < 3 * 10 ** 9
+           and 4 * (2 * 19362 + 15) * 19362 >= 3 * 10 ** 9)
+    # [E6] zero-count acceptance at L=20000, n=n_L: the band accepts g_L under S_L.
+    L = 20000
+    ln2_lo, ln2_hi = ln2_bracket()
+    m = 2 * L + 12
+    n = 4 * m ** 4 * (m + 3)
+    ln_m_lo = Fraction(math.isqrt((m + 1) * 10 ** 12), 10 ** 12)
+    E_lo = 5 * ln2_lo + ln_m_lo
+    profs = list(pair_profiles_closed(L).values())
+    mu = sum(q_from_profile(cs, L, L + 6) for cs, cg in profs)
+    rho = sum(q_from_profile(cg, L, m) for cs, cg in profs)
+    a0 = Fraction(19, 20) ** L
+    expect("[E6] n mu <= 1/4", n * mu <= Fraction(1, 4))
+    expect("[E6] rho <= 2E/3n", rho <= 2 * E_lo / (3 * n))
+    expect("[E6] q_g <= 2E/3n",
+           all(q_from_profile(cg, L, m) <= 2 * E_lo / (3 * n) for cs, cg in profs))
+    expect("[E6] mu <= a0 and rho <= m a0", mu <= a0 and rho <= m * a0)
+    mutation("[E6] n mu sign", n * mu <= Fraction(1, 4))
 
 
 def block_F():

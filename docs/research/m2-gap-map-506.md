@@ -6218,8 +6218,11 @@ Bernstein band around the exact `q_g` on `T(g)`) is fixed, deterministic and
 separation lemma, is stated exactly and remains **open**; it is Lemma W
 restricted to the support projection). At the two-run pair the gate passes
 (`h_min(p_{g_L}) = m`, correcting the natural but false inference from the
-width-`(L-1)` proportionality) and the band separates exactly on
-`L in [4,493]` and provably not for `L >= 494`; at the Theorem Blind pair
+width-`(L-1)` proportionality); the band's (GAP) condition holds exactly on
+`L in [4,493]` and fails for every `L >= 494`, the header rejects the pair
+at `n_L` below `L = 19362`, and above it the band accepts the wrong
+candidate under the truth with probability `>= 3/4` (exact), so the pair is
+a negative instance at large `L`; at the Theorem Blind pair
 ([lemmaw-select-506.md](lemmaw-select-506.md) §0) the gate passes both words,
 the fixed-order part is blind by that theorem, and the projection gap is not
 determined by the imported facts. O7 remains **OPEN**; E27 keeps its label.
