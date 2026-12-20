@@ -31,8 +31,13 @@ The script does not restate the Lean declarations by substring search.  It
     ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
     Section 3, the ``STATUS`` quote is the one in the note and the label is
     still ``OPEN``;
+  * the note still marks the unfinished pieces as not done (the four result
+    rows, the ``ldList`` prefix, the zeroing composition and the assembly);
   * a mutation suite (statement, cost, base, definition, registration,
     gap-map and note mutations) is rejected.
+
+The printed check count covers the accepted verification only; checks
+performed before a mutant is rejected are not counted.
 
 It checks no proof term; those are checked by ``lake build``.
 """
@@ -133,6 +138,35 @@ def block(src: str, name: str, kind: str = "def") -> str:
             break
         out.append(ln)
     return norm("\n".join(out))
+
+
+def groups(sig: str) -> list[str]:
+    """The top-level bracketed groups of a normalised signature, verbatim."""
+    out = []
+    i = 0
+    while i < len(sig):
+        if sig[i] in "({":
+            depth = 0
+            j = i
+            while j < len(sig):
+                if sig[j] in "({":
+                    depth += 1
+                elif sig[j] in ")}":
+                    depth -= 1
+                if depth == 0:
+                    break
+                j += 1
+            out.append(sig[i:j + 1])
+            i = j + 1
+        else:
+            i += 1
+    return out
+
+
+def group_of(sig: str, name: str) -> str | None:
+    """The unique top-level group `(name : ...)`, or None."""
+    found = [g for g in groups(sig) if g.startswith("(" + name + " :")]
+    return found[0] if len(found) == 1 else None
 
 
 # ---------------------------------------------------------------------------
@@ -290,20 +324,28 @@ def verify(ram38: str, main: str, gap: str, note: str) -> None:
     m = re.search(r"Runs \(block zero4\) s t (.*?) ∧", z_sig)
     check(m is not None and norm(m.group(1)) == "15", "the zeroing cost changed")
 
-    # the arrangement is disjunctive, not one-sided
-    check("hdisjRead : start + L ≤ cb ∨ cb + 4 ≤ start" in signature(
-        r38, "outerBody_runs_disj"), "the one-read arrangement is not disjunctive")
+    # the arrangement is disjunctive, not one-sided: each hypothesis is
+    # parsed as a whole top-level group and compared exactly
+    ob_sig = signature(r38, "outerBody_runs_disj")
+    check(group_of(ob_sig, "hdisjRead") ==
+          "(hdisjRead : start + L ≤ cb ∨ cb + 4 ≤ start)",
+          "the one-read arrangement is not disjunctive")
     for base in ("cb", "sb", "qb"):
-        check(f"hdisj{base[0].upper()} : rb + n * L ≤ {base} ∨ {base} + 4 ≤ rb"
-              in at_sig, f"the {base} arrangement is not disjunctive")
+        name = "hdisj" + base[0].upper()
+        check(group_of(at_sig, name) ==
+              f"({name} : rb + n * L ≤ {base} ∨ {base} + 4 ≤ rb)",
+              f"the {base} arrangement is not disjunctive")
 
-    # the concrete bases and the accumulator conclusion
-    check("regVal s rCnt = 17" in conc_sig and
-          "regVal s rSumBase = n * L + 4" in conc_sig and
-          "regVal s rSqBase = n * L + 8" in conc_sig,
-          "the concrete bases changed")
-    check("AccMem t (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr)"
-          in conc_sig, "the concrete accumulator conclusion changed")
+    # the concrete bases and the accumulator conclusion, parsed exactly
+    for name, reg, value in (("hCntR", "rCnt", "17"),
+                             ("hSumB", "rSumBase", "n * L + 4"),
+                             ("hSqB", "rSqBase", "n * L + 8")):
+        check(group_of(conc_sig, name) == f"({name} : regVal s {reg} = {value})",
+              f"the concrete base {name} changed")
+    m = re.search(r"∧ AccMem t (.*?) ∧ CntMem", conc_sig)
+    check(m is not None and norm(m.group(1)) ==
+          "(n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr)",
+          "the concrete accumulator conclusion changed")
 
     # every declaration of the module is pinned above, whatever its keyword,
     # modifiers, attributes or indentation
@@ -317,7 +359,8 @@ def verify(ram38: str, main: str, gap: str, note: str) -> None:
     reg = [norm(ln) for ln in main.splitlines()
            if re.match(r"^#print( axioms)? AssemblyP1\.Noisy5BLGuardRAM38\.", ln)]
     check(reg == REG_BLOCK, "the RAM38 registration list changed")
-    check("import AssemblyP1.Noisy5BLGuardRAM38" in main,
+    check(any(norm(ln) == "import AssemblyP1.Noisy5BLGuardRAM38"
+              for ln in main.splitlines()),
           "RAM38 is not imported by the library root")
 
     # no forbidden constructs
@@ -346,17 +389,38 @@ def verify(ram38: str, main: str, gap: str, note: str) -> None:
     check("OPEN" in mstat.group(1), "the E43 STATUS does not say OPEN")
     check(re.search(r"^## Ledger$", note, re.M) is not None, "the note has no Ledger")
 
+    # the note still marks the unfinished pieces as not done (no overclaim)
+    noted = norm(note)
+    for marker in [
+        "| (1) Build the letter accumulators at `n L + 4` with `Runs`/spec | **PARTIAL.**",
+        "| (2) The `(Q)` table in-program | Not done; still a prepared input. |",
+        "| (3) The scratch constants with the `56^(L-1)` loop | Not done; still prepared inputs. |",
+        "| (4) Close E43 | Not done: E43 stays OPEN. |",
+        "that prefix is not yet written",
+        "the composition is not yet proved",
+        "That assembly is not yet written",
+        "The register setup (loading the bases from the bundle cells), the "
+        "zeroing of the scratch cells and the assembly with `preCodeW` are "
+        "not yet done (Section 2).",
+    ]:
+        check(marker in noted, "the note no longer marks as not done: " + marker)
+
 
 def run_mutations(ram38: str, main: str, gap: str, note: str) -> None:
     global MUTATIONS
 
     def expect_fail(new38, newmain, newgap, newnote, label):
-        global MUTATIONS
+        global MUTATIONS, CHECKS
+        # checks performed on a rejected mutant are not part of the accepted
+        # verification, so they are not counted in the printed total
+        saved = CHECKS
         try:
             verify(new38, newmain, newgap, newnote)
         except Fail:
             MUTATIONS += 1
+            CHECKS = saved
             return
+        CHECKS = saved
         raise Fail("mutation was not rejected: " + label)
 
     def sub(old, new, src):
@@ -439,6 +503,37 @@ def run_mutations(ram38: str, main: str, gap: str, note: str) -> None:
     mstat2 = re.search(r"^STATUS: <<(.*)>>$", note, re.M)
     expect_fail(ram38, main, gap, note.replace(mstat2.group(1), "E43 stays OPEN.", 1),
                 "note STATUS changed")
+    # further statement and note-overclaim mutations
+    expect_fail(sub("regVal t rI = 0", "regVal t rI = 1", ram38),
+                main, gap, note, "letter-pass rI conclusion changed")
+    expect_fail(sub("(hfitQ : n * (L * L) + L * L < 2 ^ w)",
+                    "(hfitQ : n * (L * L) < 2 ^ w)", ram38),
+                main, gap, note, "square-sum fit weakened")
+    expect_fail(ram38, main, gap, sub("**PARTIAL.**", "**DONE.**", note),
+                "note claims the accumulators done")
+    expect_fail(ram38, main, gap, sub(
+        "| (2) The `(Q)` table in-program | Not done; still a prepared input. |",
+        "| (2) The `(Q)` table in-program | Done in-program. |", note),
+        "note claims the (Q) table done")
+    expect_fail(ram38, main, gap, sub(
+        "| (4) Close E43 | Not done: E43 stays OPEN. |",
+        "| (4) Close E43 | Done: E43 is closed. |", note),
+        "note claims E43 closed")
+    expect_fail(ram38, main, gap, sub("that prefix is not yet written",
+                                     "that prefix is written", note),
+                "note claims the ldList setup written")
+    expect_fail(ram38, main, gap, sub("the composition is not yet proved",
+                                     "the composition is proved", note),
+                "note claims the zeroing composition proved")
+    expect_fail(ram38, main, gap, sub("That assembly is not yet written",
+                                     "That assembly is written", note),
+                "note claims the assembly written")
+    expect_fail(ram38, main, gap, sub(
+        "The register setup (loading the bases from the bundle cells), the "
+        "zeroing of the scratch cells and the assembly with `preCodeW` are "
+        "not yet done (Section 2).",
+        "The register setup, the zeroing and the assembly are done.", note),
+        "note summary claims the remaining pieces done")
 
 
 def main_run() -> int:

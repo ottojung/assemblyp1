@@ -16,14 +16,13 @@ letter accumulators still a prepared input.  This module builds them:
 * `letterPassAt_runs`: the letter pass at an arbitrary count/sum/square base
   with the reads at `rb`, so the accumulators can be written directly at
   `n L + 4` and `n L + 8`;
-* `zero4_runs`: a four-cell zeroing block;
-* `letterAccCode` and `letterAcc_runs`: the register setup from the bundle
-  cells (`ldList`), the zeroing of the count table and of the accumulator
-  cells, the letter pass, and the genome pass `preCodeW` afterwards, with an
-  explicit total cost.
+* `zero4_runs`: a four-cell zeroing block.
 
-The `(Q)` table and the scratch constants are still prepared inputs; E43
-stays OPEN as a milestone item.
+Not yet done in this module (see the q44 note, Section 2): the register setup
+from the bundle cells (`ldList`), the zeroing of the count table and of the
+accumulator cells, and the assembly with the genome pass `preCodeW`
+afterwards.  The `(Q)` table and the scratch constants are still prepared
+inputs; E43 stays OPEN as a milestone item.
 
 No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`,
 `opaque` or `extern` is used.

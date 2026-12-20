@@ -6,8 +6,10 @@ arbitrary count/sum/square bases and instantiated at the guard's own bases
 (`cb = 17`, sums at `n L + 4`, square sums at `n L + 8`), so the accumulator
 predicate is built by a proved `Runs`; the register setup and the assembly
 into the bundle are not yet done and E43 stays OPEN**.  Session 50,
-2026-12-20, branch `research/506-s50-leanq44-20261220`, based on
-`origin/optimal-noisy` (tip `0ada5dab`).  Exactly `epsilon = 1/20`; no other
+2026-12-20, branch `research/506-s50-leanq44-20261220` (based on
+`origin/optimal-noisy`, `0ada5dab` at creation, with `f9314792` merged at
+its tip); the review branch `research/506-s50-leanq44chk-20261220` merges
+`origin/optimal-noisy` at `12a59cc1`.  Exactly `epsilon = 1/20`; no other
 noise rate is considered.  No milestone completion, `(GUARD)`, Theorem SG/SP
 or general lower bound is claimed.
 
@@ -204,4 +206,6 @@ It checks no proof term; those are checked by `lake build`.
   with `preCodeW` rebuilding `GuardIn20W` with the new `hAcc`; then the
   `(Q)` table and the `56^(L-1)` loop.
 - **Branch and commit.** `research/506-s50-leanq44-20261220`, based on
-  `origin/optimal-noisy` (`0ada5dab`).
+  `origin/optimal-noisy` (`0ada5dab` at creation, `f9314792` merged at its
+  tip); reviewed on `research/506-s50-leanq44chk-20261220`, which merges
+  `origin/optimal-noisy` at `12a59cc1`.
