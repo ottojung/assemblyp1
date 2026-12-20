@@ -342,8 +342,8 @@ NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
 AUDIT: [lean-506-guard-q41-review-506.md](lean-506-guard-q41-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q41 module docstring now says `preCode` is an unproved sketch whose loop exits at once; R2 the q41 note's declaration names, prepared-input wording, loop-counter record, verifier description and review citation are corrected).  No derived table is built in-program, the E43 theorem with an explicit `C` covering preprocessing is not proved, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q41-506.md](lean-506-guard-q41-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM35 proves the reusable frame and register-carry lemmas (OutFrame, preservesB, update4_zero, prefixCount_le) and the composition theorem e43_after_pre_runs, which adds any preprocessing prefix's cost Kpre to the guard's 800008 (nL + 1) bound while keeping the output psiOK; but no derived table is built in-program, so the preprocessing cost is an unbound parameter and the milestone runtime theorem including preprocessing is not proved.>>
+NOTE: [lean-506-guard-q42-506.md](lean-506-guard-q42-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM36 builds the genome copy (GMem) and the count table (CntMem) in one pass of the guard program (preCodeW_runs: 30 L + 43 steps, including the 16 L + 1-step counting loop innerCode), with an explicit frame outside [gBase, gBase+L) and [cb, cb+4); but the letter accumulators, the (Q) table and the scratch constants are still prepared inputs, and the GuardIn20W bundle is not assembled after the pass, so the E43 theorem covering preprocessing and output is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
