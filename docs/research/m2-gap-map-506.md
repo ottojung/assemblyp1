@@ -1065,7 +1065,7 @@ Verdicts of [x10-o1-pair-506.md](x10-o1-pair-506.md) (verifier written for the
 audit, [verify_506_x10_o1_pair_audit.py](verify_506_x10_o1_pair_audit.py),
 `6239` exact checks default and `7049` with `--wide`; the packet verifier
 reruns green at `171` checks, `1.0` s, `17.2` MB): Overall for merge into
-`optimal-noisy`: **PASS with repairs** R-O1P-1-R-O1P-2 (applied on this audit
+`optimal-noisy`: **PASS with repairs** R-O1P-1-R-O1P-3 (applied on this audit
 branch); every packet item passes after the repairs, Theorem 4.1 is narrowed
 to OPEN, and O1 stays **OPEN**. The arm construction, the `S_401` record
 (`A3_ann` by the annihilating `CCC` triple), the refutation of the second

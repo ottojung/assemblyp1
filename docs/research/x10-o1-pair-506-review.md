@@ -1,6 +1,6 @@
 # O1 pair-balanced record + vertex packet: independent audit (#506, milestone 2, leaf O1)
 
-Status: **independent audit; PASS with repairs R-O1P-1-R-O1P-2, applied on
+Status: **independent audit; PASS with repairs R-O1P-1-R-O1P-3, applied on
 this audit branch.** Session 50, 2026-12-20, branch
 `research/506-s50-o1pairaudit-20261219`, based on
 `origin/research/506-s50-o1pair-20261219` at `e2e03168` and merged with
@@ -55,7 +55,7 @@ with `--wide`; peak RSS about `20` MB).
 | 4 | The degree-`r` arms beyond `r = 16` on the home slice: recorded obstruction accurate | **PASS** (both cost ratios `< 1` through `r = 16`, table ratio at `r = 17` is `18.3555... > 18` exactly, and the ratio `4L/r` increases on `[17, L-1]`) |
 | 5 | Failed approaches recorded, not used | **PASS** (period descent, full-window `C`-set statistic, chain separation by divisibility all recorded and unused) |
 | 6 | The exact finite computations (171 checks) reproduced by independent code, every number matching | **PASS** (all numbers reproduced: `K`, `K4`, `D`, `R0 = 22`, `Rcost = 16`, vertex threshold `N = 4164745301`, `N_7`, `h`, match count `201`, `r = 17` ratio) |
-| 7 | Scope: O1 OPEN, no leaf upgraded, milestone 2 not claimed, no merged statement contradicted, exactly `epsilon = 1/20`, no new axiom/sorry/admit | **PASS** |
+| 7 | Scope: O1 OPEN, no leaf upgraded, milestone 2 not claimed, no merged statement contradicted, exactly `epsilon = 1/20`, no new axiom/sorry/admit | **PASS with repair** R-O1P-3 (verdict row 7 cited nonexistent Theorems 5.4-5.5; the work and soundness theorems are 5.3-5.4) |
 | 8 | The verifier: rerun, non-vacuous, exact parsing, further mutations including statement-level | **PASS with caveats** (rerun `OK` at `171` checks, `1.0` s, `17.2` MB; exact `Counter`/`Fraction` decisions; of `24` further mutations `20` are caught and the `4` survivors are two equivalent mutations and two assertions covered elsewhere; the note's "about 8 s" is machine-dependent) |
 | 9 | The gap-map update: O1 entry text accurate, labelled unaudited, upgrades no label | **PASS with repair** R-O1P-2 (the entry said `170` checks where the note and the verifier say `171`; the `r0 <= L-1` sentence is narrowed under R-O1P-1) |
 | -- | Theorem 4.1 (`r0 <= L-1`), not one of the nine packet items but a claim of the note's Result | **PASS with repair** R-O1P-1 (the proof's circulation step is invalid; the statement is narrowed to **OPEN**, `r0 <= L` stands) |
@@ -251,6 +251,9 @@ The audited `r0 <= L` of x7-o1-tb Cor. 4.3 is untouched.
 * **R-O1P-2 (O1 gap-map paragraph).** The verifier count `170` is corrected to
   `171` (the note's and the verifier's pinned total); the `r0 <= L-1` sentence
   is narrowed as in R-O1P-1.
+* **R-O1P-3 (verdict table row 7).** The citation `Theorems 5.4-5.5` is
+  corrected to `Theorems 5.3-5.4`: 5.3 is the work theorem and 5.5 is a
+  definition (`A_{L-1}*`), not a theorem.
 
 ## Verifier
 
@@ -267,4 +270,4 @@ step would need; `[E]` the product representation and the vertex threshold;
 `[F]` semantic mutations. It checks no analytical proof; the `forall L`
 steps are the exact monotonicity comparisons.
 
-Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1P-1-R-O1P-2 (applied on this audit branch); every packet item passes after the repairs, Theorem 4.1 is narrowed to OPEN, and O1 stays **OPEN**.
+Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1P-1-R-O1P-3 (applied on this audit branch); every packet item passes after the repairs, Theorem 4.1 is narrowed to OPEN, and O1 stays **OPEN**.
