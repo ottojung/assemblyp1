@@ -66,6 +66,7 @@ import AssemblyP1.Noisy5BLGuardRAM31
 import AssemblyP1.Noisy5BLGuardRAM32
 import AssemblyP1.Noisy5BLGuardRAM33
 import AssemblyP1.Noisy5BLGuardRAM34
+import AssemblyP1.Noisy5BLGuardRAM35
 import AssemblyP1.BBTLadder
 import AssemblyP1.BBTCrossingCoalesce
 import AssemblyP1.Issue89GapMap
@@ -2315,3 +2316,8 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM34.e43_runs_fixed
 #print AssemblyP1.Noisy5BLGuardRAM34.smallCodeW
 #print AssemblyP1.Noisy5BLGuardRAM34.e43CodeW
+#print axioms AssemblyP1.Noisy5BLGuardRAM35.OutFrame_step
+#print axioms AssemblyP1.Noisy5BLGuardRAM35.all_decide_preserves_eq
+#print axioms AssemblyP1.Noisy5BLGuardRAM35.update4_zero
+#print axioms AssemblyP1.Noisy5BLGuardRAM35.prefixCount_le
+#print axioms AssemblyP1.Noisy5BLGuardRAM35.e43_after_pre_runs
