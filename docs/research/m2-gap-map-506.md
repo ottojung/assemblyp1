@@ -4223,6 +4223,61 @@ mutations still survive them after the added parser); item 8 (this entry)
 upgraded; `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4D-1-R-O4D-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-20, O4 slice-remainder packet;
+unaudited).** The note [x10-o4-slice-506.md](x10-o4-slice-506.md) (exact
+verifier [verify_506_x10_o4_slice.py](verify_506_x10_o4_slice.py)) works on
+the first piece `RES \ H_R1` of E22, split as `H_T u R_res` by
+[x10-res-506.md](x10-res-506.md) Section 7. It adds: the BEST candidate
+bound `|C(T)| <= E! 2^E` for the rotation classes sharing one `10`-mer
+multiset, `E = L - |supp D_9|` (Lemma 4.1), so `E = O(1)` gives `O(1)`
+candidates; the `E <= 1` spectrum-level class with a unique realization
+(Theorem 3.4), decoded by the audited `9`-mer front end plus whole-read
+`10`-mer thresholds whose exact constants are pinned (`Q1 = 1581186115547/3840000000000 < 1/2`);
+and an exact collision at `L = 2000`: two primitive words of the piece with
+identical `9`-mer spectra, identical `10`-mer multisets and identical
+labelled pair counts at **every** lag, in distinct rotation classes
+(Theorem 5.1), which proves that pair statistics of any number of lags
+cannot separate the candidate list on this piece. The tag-`22`
+certificate interface is fixed and proved `O(nL)`, slice `(P-sound)` and
+`(P-complete)` under separation (Theorem 6.1). The remaining content is
+exactly: a separating `O(1)` family that is not pair-only, an `O(nL)`
+candidate enumeration at the yardstick (Lemma 4.1 gives it for `E = O(1)`),
+the `E <= 1` intersection with the piece, and the `B > L` bookkeeping.
+None of this closes E22: the piece is not decoded, `H_T` remains the only
+closed part of it, and O4 stays **OPEN**.
+
+**Independent audit (2026-12-20, O4 slice-remainder audit).** The note
+[x10-o4-slice-506.md](x10-o4-slice-506.md) is independently audited in
+[x10-o4-slice-506-review.md](x10-o4-slice-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_slice_audit.py](verify_506_x10_o4_slice_audit.py),
+`27660` exact checks in about `4` s (`24` MB; `--long` `67681`), no shared
+code): item 1 (Lemma 4.1, the
+`E = O(1)` candidate generation) **PASS**; item 2 (the `E <= 1` class,
+Theorem 3.4 and the front end with every constant) **PASS with repairs
+R-O4SL-4, R-O4SL-5** (the per-read mean is `mu(U)`, not `mu(U) L`; the constants `Q1`,
+`p`, the four Bernstein coefficients and `T22 <= 3 x 10^12 N*` all reproduce
+exactly); item 3 (the collision) **PASS with repair R-O4SL-1** (the displayed
+`N_d(G,C)` formula was wrong; the collision itself is verified independently
+at `L = 2000`: equal `9`-mer spectra, equal `10`-mer multisets, equal labelled
+pair counts at every one of the `1999` lags, distinct rotation classes, and
+membership in `RES \ H_R1` under the recorded readings); item 4 (scope)
+**PASS with repair R-O4SL-2** (Lemma 4.2's "`M = O(1)` is forced" is wrong:
+`O(M K L) = O(nL)` at `n = O(L polylog L)` allows `M = O(L polylog L)`; the
+pair-only refutation and the "method class, not the leaf" scope stand);
+item 5 (tag `22`) **PASS with repair R-O4SL-3** (`check_22` is deterministic
+`O(nL)` and `(P-complete)` with the enumeration bound, but `(P-sound)` is
+proved only for `E(T_S) <= 1`: the threshold classification fails for general
+`S`, exact counterexample `S = A^{1999}C`, `U = A^9G`; the general clause
+stays **OPEN**); item 6 (the `9`-mer excess census) **PASS** (the correction
+is real and every reported number uses it); item 7 (failed approaches)
+**PASS with R-O4SL-2**; item 8 (scope) **PASS**; item 9 (the verifier)
+**PASS with repairs R-O4SL-6, R-O4SL-7** (the check counts are now asserted;
+`15` of `20` statement-level mutations still survive its substring pins, which
+the audit verifier's exact parser covers); item 10 (this entry) **PASS**. No
+leaf is upgraded; `(Info-Upper)` stays a **conjecture** and O4 stays
+**OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4SL-1-R-O4SL-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
