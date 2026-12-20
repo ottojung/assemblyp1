@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q41-review-506.md](lean-506-guard-q41-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q41 module docstring now says `preCode` is an unproved sketch whose loop exits at once; R2 the q41 note's declaration names, prepared-input wording, loop-counter record, verifier description and review citation are corrected).  No derived table is built in-program, the E43 theorem with an explicit `C` covering preprocessing is not proved, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q41-506.md](lean-506-guard-q41-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM35 proves the reusable frame and register-carry lemmas (OutFrame, preservesB, update4_zero, prefixCount_le) and the composition theorem e43_after_pre_runs, which adds any preprocessing prefix's cost Kpre to the guard's 800008 (nL + 1) bound while keeping the output psiOK; but no derived table is built in-program, so the preprocessing cost is an unbound parameter and the milestone runtime theorem including preprocessing is not proved.>>
+AUDIT: [lean-506-guard-q42-review-506.md](lean-506-guard-q42-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (R1 the q42 note's `preCopy_step` cost is corrected from 21 to 13 and the verifier description from "integer arithmetic" to exact declaration comparison; R2 the note's epistemic class cites this review; R3 the q42 verifier now pins every declaration form (lemma, example, abbrev, instance, indented, private, noncomputable) and the scratch registers `rK`/`rT`, checks the E43 `LABEL: OPEN` and the note's §3, and rejects 5 more mutations; R4 the E43 `AUDIT`/`AUDIT-STATUS` now cite this review). `preSetupW_runs` (35), `preCopy_step` (13), `copyLoop_runs` (14 (L - k) + 1) and `preCodeW_runs` (30 L + 43) are genuine kernel-checked `Runs`; the letter accumulators, the (Q) table and the scratch constants are still prepared inputs, the GuardIn20W bundle is not assembled after the pass, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q42-506.md](lean-506-guard-q42-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM36 builds the genome copy (GMem) and the count table (CntMem) in one pass of the guard program (preCodeW_runs: 30 L + 43 steps, including the 16 L + 1-step counting loop innerCode), with an explicit frame outside [gBase, gBase+L) and [cb, cb+4); but the letter accumulators, the (Q) table and the scratch constants are still prepared inputs, and the GuardIn20W bundle is not assembled after the pass, so the E43 theorem covering preprocessing and output is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -4357,6 +4357,61 @@ the audit verifier's exact parser covers); item 10 (this entry) **PASS**. No
 leaf is upgraded; `(Info-Upper)` stays a **conjecture** and O4 stays
 **OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4SL-1-R-O4SL-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-20, NP1-home tag packet; unaudited).**
+[x10-o4-np1-506.md](x10-o4-np1-506.md) (exact verifier
+[verify_506_x10_o4_np1.py](verify_506_x10_o4_np1.py)) works on the third
+piece `NP1-home \ VC` of E22 at `B = L`. It builds the extension tag `23`
+`NPD` of the shared verifier: the payload is the canonical folding profile
+`(p, V, c_0, a)` of `g` plus the exact break count `br_p` and noisy letter
+counts, and `check_23` recomputes all of them (the profile from `g`, the
+`9`-mer spectrum against the estimated spectrum, the break rate against
+`mu_1 = 29/300 + 392/(225L)`, the counts against `(14/15)m_b(g) + L/60`),
+with caps first and every count exact. It proves that the check is fixed,
+deterministic, length-blind and `O(nL)` (Theorem 2.1) and that acceptance
+implies the payload is the exact profile (Theorem 3.1). At the branch
+level it imports the audited `(P-sound)` of the break-rate branch at
+`C_0 = 1.575 x 10^12` (which uses neither (ALIGN) nor (NOBIAS)) and the
+audited folding `(P-complete)` at `c_q = 3.15 x 10^11`; the tag's extra
+front end puts `out_23`'s `(P-complete)` at `C_0` as well. It then proves
+that tag-level soundness (the selector interface) is exactly a word
+statement, profile rigidity `RIG` (Theorem 5.1), that `(ALIGN)`/`(NOBIAS)`
+do not imply it (Theorem 5.2), and that `RIG` is **REFUTED** at
+`L = 2000`: two one-defect `16`-periodic words with equal `9`-mer spectra,
+equal letter counts and distinct rotation classes (Section 6.3; `24`
+child pairs up to swapping, the pinned one checked directly; their
+`10`-mer multisets differ). So the tag `23` is not certified at the
+selector interface, and a sound tag needs a statistic beyond these; the
+`10`-mer multiset separates the pinned pair, but its exact classification
+is not proved. O4 stays **OPEN**: `RIG` is refuted, the selector composition
+is open, `B > L` is open, and the other two pieces of E22 are untouched.
+
+**Independent audit (2026-12-20, NP1-home tag audit).** The note
+[x10-o4-np1-506.md](x10-o4-np1-506.md) is independently audited in
+[x10-o4-np1-506-review.md](x10-o4-np1-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_np1_audit.py](verify_506_x10_o4_np1_audit.py),
+written from the definitions with no shared code): item 1 (tag `23`,
+exact recomputation, `O(nL)`, composition) **PASS with repairs
+R-O4NP-3, R-O4NP-5, R-O4NP-9** (the `M >= 123` justification; tag `23` is
+a registry extension of the merged tags `0`-`9`, not a change of
+`VERIFY_u`; the tags `21`, `22` are audited registrations); item 2
+(the imported `C_0`/`c_q` constants and `out_23`'s `(P-complete)` at
+`C_0`) **PASS with repair R-O4NP-2** (the exponent budget); item 3
+(Theorem 5.1) **PASS with repair R-O4NP-1** (the iff is for the selector
+interface's soundness clause, not Definition P's branch `(P-sound)`);
+item 4 (Theorem 5.2) **PASS with repair R-O4NP-4** (non-equivalence and no
+proof route, not a proved non-implication); item 5 (`RIG` refuted at
+`L = 2000`) **PASS** (the pinned pair and all `24` child pairs up to
+swapping, `48` directed, reproduce exactly, and every one has distinct
+`10`-mer multisets); item 6 (the exact verification) **PASS with repairs
+R-O4NP-7, R-O4NP-8** (the exponential upper tail and the vacuous census
+contiguity check in the author verifier; counts re-pinned, exact parsing
+supplied by the audit verifier, `20` of `20` statement-level note
+mutations caught); item 7 (failed approaches) **PASS**; item 8 (scope)
+**PASS**; item 9 (this entry) **PASS with repair R-O4NP-6** (the
+"higher-order statistic" sentence narrowed). No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4NP-1-R-O4NP-9 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
