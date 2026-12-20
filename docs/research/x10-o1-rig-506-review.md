@@ -36,15 +36,19 @@ with their reviews -- [x7-o1-arm-506.md](x7-o1-arm-506.md) /
 repaired forms are used; R-L5-1..4 and every earlier repair stay in force.
 
 The audit verifier is
-[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py) (885 exact
-checks, `OK`, about 90 s, 266 MB peak RSS; `--deep` adds a
-complete-`B(2,5)` quotient sample). It was written from the definitions for
-this audit, with no code imported from the packet verifier and none of its
-routines reused: cycles by an own minimum-vertex iterative DFS, normalized
-marginals as exact reduced integer vectors, determinants by an own
-fraction-free elimination, fibres by an own Euler-circuit enumeration. The
-packet verifier was rerun as well: `OK 550 checks passed`, 14.3 s,
-266.5 MB peak RSS.
+[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py) (550 exact
+checks in the default run, `OK`, about 22 s, 271 MB peak RSS; `--deep` runs
+16,248 exact checks including a larger theta/corollary grid and an
+independent Exhibit S fibre word count giving `F(1,1) = 1`, about 13 s, 273
+MB peak RSS). It was written from the definitions for this audit, with no
+code imported from the packet verifier and none of its routines reused:
+cycles by an own minimum-vertex iterative DFS over integer-encoded de Bruijn
+vertices, normalized marginals as exact reduced integer vectors, determinants
+by an own fraction-free Bareiss elimination (cross-checked against an exact
+fraction determinant), the theta arborescence count by an own Laplacian
+construction, shared-path chaining by an own successor walk, and the Exhibit
+S fibre by an own brute-force distinct-word enumeration. The packet verifier
+was rerun as well: `OK 550 checks passed`, about 8 s, 272 MB peak RSS.
 
 ## 0. Verdicts
 
@@ -192,7 +196,7 @@ word by word -- all 30176 reconstructed words have distinct `5`-mers.
 
 ## 7. The packet verifier
 
-Rerun: `OK 550 checks passed` in 14.3 s at 266.5 MB peak RSS, matching the
+Rerun: `OK 550 checks passed` in about 8 s at 272 MB peak RSS, matching the
 packet. Per-section check counts (instrumented): `[A] 6`, `[B] 9`,
 `[C] 10`, `[D] 10`, `[E] 515`; every section executes.
 
@@ -209,11 +213,16 @@ packet. Per-section check counts (instrumented): `[A] 6`, `[B] 9`,
   `32 -> 31`; a degree-3 grouping replaced by degree 2; the shared-path
   histogram `688 -> 54`; the expected `Q(2,2) = 3/2 -> 2`; dropping the
   minimum-vertex condition in the cycle DFS; shortening the triple offset
-  range. Survived (7): `37 -> >=37` (weakened), removal of the `179` check,
-  removal of the even-`r` check, removal of the all-simple check, the theta
-  grid `1..3 -> 1..2` (range narrowing), `word_of` first letter -> last
-  (rotation-equivalent, not a semantic change), and removal of the
-  `sec_C()` call. The survivors are check removals/weakenings and range
+  range. A second batch of 5 mutations of the current file was rerun for
+  this audit and all were caught: `B(2,5)` cycle count `30176 -> 30175`;
+  shared-path histogram `688 -> 54`; `Q(1,1) = 32 -> 31`; the degree-3 pair
+  count replaced by the degree-2 count (statement-level); the Exhibit S
+  quotient `Q(3,3) = 10/3 -> 3`. Survived (7): `37 -> >=37` (weakened),
+  removal of the `179` check, removal of the even-`r` check, removal of the
+  all-simple check, the theta grid `1..3 -> 1..2` (range narrowing),
+  `word_of` first letter -> last (rotation-equivalent, not a semantic
+  change), and removal of the `sec_C()` call. The survivors are check
+  removals/weakenings and range
   narrowings: the verifier does not pin its total check count, so a deleted
   section still prints `OK`. This is a caveat, consistent with the earlier
   verifiers of this chain; the value-level and statement-level mutations are
