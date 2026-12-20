@@ -1268,6 +1268,42 @@ audit [x10-o2-win-506-review.md](x10-o2-win-506-review.md) §0. Verdicts
 exact checks default and `16095` with `--slow`, about `37` s and `19` MB
 peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2W-1-R-O2W-8 (applied on this audit branch); item 1 FAILs as delivered and is corrected by R-O2W-1, every other item passes after its repairs, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
+**Progress (session 50, 2026-12-20, `research/506-s50-o2sup-20261220`,
+UNAUDITED).** [x10-o2-sup-506.md](x10-o2-sup-506.md) attacks `(SUP')` with the
+Eulerian constraint at the pair and constructs no read-based decision; `O2`
+stays **OPEN**. It proves a general Eulerian block theorem
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §3): when every `(L-1)`-mer occurs
+once, the de Bruijn circulation set is a product of symmetric groups over the
+`(L-2)`-multiplicities, with `prod c_z!` candidates, all uniform L-spectra and
+pairwise distinct. At the pair ([x10-o2-sup-506.md](x10-o2-sup-506.md) §4)
+the exact `(L-1)`-profile has `6` circulations, all uniform on `1200`
+windows, pairwise incompatible under the `(SUP')` weight clause
+(`1/1200` against at most `1/5760000`), of which exactly `2` are word spectra
+`S`, `T`; the pair's threshold graph is `400` triangles, so it lies in
+`R2_small = R2_tri^m` and not in `R2_pair`. The one-repeated range theorem
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §5) gives `c!` candidates and
+`(c-1)!` word preimages for multiplicity `c`, exact ranges `1,1,2,6` at
+`c = 1,2,3,4`, realized at `L = 400` by `V_2`, `V_3 = S`, `V_4` with `400`
+components of size `c`: support is recoverable from the exact profile iff
+`c <= 2`, and the pair is the first ambiguous case. The Eulerian step is
+`O(h prod c_z!)`, not the bottleneck. What remains is a both-errors read test
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §6): the pair is compatible at `3 N*`
+(Theorem 3.1) and no `O(nL)` statistic at `C N*` is known. Among the six
+`V_4` truths the minimum pairwise `TV` is `49/30000`, raising the necessary
+frontier to `253/444/646` at `u = 3/4/5`
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §5, Theorem 5.2). Companion exact
+verifier: `verify_506_x10_o2_sup.py` (`8528` checks). This is a progress note,
+not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-20, O2 sup audit).** Independent audit
+[x10-o2-sup-506-review.md](x10-o2-sup-506-review.md) §0. Verdicts (verifier
+written for the audit,
+[verify_506_x10_o2_sup_audit.py](verify_506_x10_o2_sup_audit.py), `2276` exact
+checks default and `174407` with `--slow`, about `5` s and `39` MB peak):
+Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2S-1..4
+(applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and
+milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
