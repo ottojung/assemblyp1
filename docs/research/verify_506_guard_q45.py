@@ -30,12 +30,13 @@ The script does not restate the Lean declarations by substring search.  It
   * the exact ordered registration list of the ``RAM39`` lines in
     ``AssemblyP1.lean``;
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
-    ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
-    Section 3, the ``STATUS`` quote is the one in the note and the label is
-    still ``OPEN``;
+    ``NOTE`` and ``STATUS`` line, the ``NOTE`` is exactly this packet's note
+    Section 3 citation, the ``STATUS`` quote is the one in the note and the
+    label is still ``OPEN``;
   * the note still marks the unfinished pieces as not done (the result rows
     for items (3)-(5), the ``preCodeW`` assembly, the ``(Q)`` table and the
-    ``56^(L-1)`` loop);
+    ``56^(L-1)`` loop), its quoted cost inventory is the proved one and its
+    opening status still says E43 stays OPEN;
   * a mutation suite (statement, cost, base, definition, registration,
     gap-map and note mutations) is rejected.
 
@@ -389,7 +390,8 @@ def verify(ram39: str, main: str, gap: str, note: str) -> None:
         check(len(re.findall(r"^" + key + r":", block43, re.M)) == 1,
               f"the E43 entry does not have exactly one {key} line")
     mnote = re.search(r"^NOTE: (.*)$", block43, re.M)
-    check("lean-506-guard-q45-506.md" in mnote.group(1) and "§3" in mnote.group(1),
+    check(norm(mnote.group(1)) ==
+          "[lean-506-guard-q45-506.md](lean-506-guard-q45-506.md) §3. E43",
           "the E43 NOTE does not cite this packet's note Section 3")
     check(re.search(r"^LABEL: OPEN$", block43, re.M) is not None,
           "the E43 label is not OPEN (a label was upgraded or changed)")
@@ -416,6 +418,14 @@ def verify(ram39: str, main: str, gap: str, note: str) -> None:
         "there is no proved `Runs` for that loop",
     ]:
         check(marker in noted, "the note no longer marks as not done: " + marker)
+
+    # the note's numeric inventory: every cost it quotes is the proved one
+    for phrase, k in (("`17` steps", 3), ("`73` steps", 3),
+                      ("136 n + 105", 4), ("136 * n + 13", 1)):
+        check(noted.count(phrase) == k,
+              "the note's cost inventory changed for " + phrase)
+    check("loop are not yet done, so E43 stays OPEN" in noted,
+          "the note's opening status no longer says E43 stays OPEN")
 
 
 def run_mutations(ram39: str, main: str, gap: str, note: str) -> None:
@@ -541,6 +551,28 @@ def run_mutations(ram39: str, main: str, gap: str, note: str) -> None:
         "| (1) The register setup: `ldList` from the bundle cells, with `Runs`/spec | **DONE.**",
         "| (1) The register setup: `ldList` from the bundle cells, with `Runs`/spec | **PARTIAL.**",
         note), "note downgrades a finished row (should still be rejected as a mismatch)")
+    # the note's quoted costs and its opening status are pinned too
+    expect_fail(ram39, main, gap, sub("in `17` steps without touching memory",
+                                     "in `16` steps without touching memory", note),
+                "note setup steps changed")
+    expect_fail(ram39, main, gap, sub("in `73` steps; it zeroes", "in `72` steps; it zeroes",
+                                     note), "note zeroing steps changed")
+    expect_fail(ram39, main, gap, sub("`16 (n L) + 136 n + 105` steps",
+                                     "`16 (n L) + 136 n + 104` steps", note),
+                "note ledger cost changed")
+    expect_fail(ram39, main, gap, sub("16 * (n * L) + 136 * n + 13",
+                                     "16 * (n * L) + 136 * n + 12", note),
+                "note letter-pass cost changed")
+    expect_fail(ram39, main, gap, sub("loop are not yet done, so E43 stays OPEN",
+                                     "loop are done, so E43 is closed", note),
+                "note opening status claims E43 closed")
+    # the NOTE citation is exact, and the import is required
+    expect_fail(ram39, main, gap.replace(
+        "[lean-506-guard-q45-506.md](lean-506-guard-q45-506.md) §3",
+        "[x](lean-506-guard-q45-506.md.bak) §3", 1), note,
+        "NOTE cites a .bak of the note")
+    expect_fail(ram39, main.replace("import AssemblyP1.Noisy5BLGuardRAM39\n", "", 1),
+                gap, note, "import removed")
 
 
 def main_run() -> int:

@@ -80,7 +80,7 @@ New registered endpoints (each reports only axioms among
   induction as the q44 pass, composing the per-read frame of
   `outerBody_runs_disj`.
 * **The assembled pass.**  `letterAccCode n L` is
-  `(letterSetup); (zeroAll; letterPass)`.  `letterAcc_runs`, at the concrete
+  `(zeroAll); (letterSetup; letterPass)`.  `letterAcc_runs`, at the concrete
   layout (`LayoutW n L u`, `UWordFits n L`, `17 <= n L`), proves
   `Runs letterAccCode st t (16 (n L) + 136 n + 105)` with
   `AccMem t (n L + 4) (n L + 8) (letterSum rr) (letterSqSum rr)`, the count
@@ -195,10 +195,14 @@ It checks no proof term; those are checked by `lake build`.
   `python3 scripts/check-research-docs.py`.
 - **Failed approaches.** (a) Applying `readsFlat_frame` to the whole frame
   term blew the heartbeat budget; the read-region argument is inlined
-  instead.  (b) `omega` on goals containing `gBaseW` unfolds it to
-  `GQ`/`Nat.log`/`Nat.pow` and explodes; every such side condition was
-  replaced by explicit `Nat` inequality chains over materialised layout
-  facts.  (c) The `preCodeW`/`GuardIn20W` record assembly exceeded a
+  instead.  (b) `omega` on goals containing `gBaseW` together with
+  materialised `SBw` facts unfolds them to `GQ`/`Nat.log`/`Nat.pow` and
+  explodes; every such side condition of the assembled proof was replaced
+  by explicit `Nat` inequality chains over materialised layout facts (the
+  three small `unfold ...; omega` steps of `dataDisj_layout`, two of them
+  unfolding `gBaseW`, stay: there the layout bundle is an opaque hypothesis,
+  so `omega` never sees `SBw`).
+  (c) The `preCodeW`/`GuardIn20W` record assembly exceeded a
   `4000000`-heartbeat local budget (one build was SIGKILLed); it is left for
   the next packet.  (d) Building the whole `RAM22`-`RAM38` chain one module
   per Lake invocation was required (a single invocation was killed

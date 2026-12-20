@@ -595,7 +595,8 @@ set_option maxHeartbeats 1000000 in
 /-- **The assembled letter-accumulator pass.**  At the concrete layout it
 builds `AccMem (letterSum rr) (letterSqSum rr)` at `n L + 4`, `n L + 8` in
 `16 (n L) + 136 n + 105` steps, leaves the count table zero, sets the loop
-registers, and changes nothing outside `[cb, cb+4) ∪ [n L+4, n L+12)`. -/
+registers, and changes nothing outside `[gBase, gBase+L) ∪ [cb, cb+4)`; the
+accumulator cells `[n L+4, n L+12)` end equal to their assumed values. -/
 theorem letterAcc_runs {n L u : ℕ} (hLa : LayoutW n L u) (hF : UWordFits n L)
     (hnL : 17 ≤ n * L) {g : DNARead L} {rr : Fin n → DNARead L}
     {st : State (width n L)}
