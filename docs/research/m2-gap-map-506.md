@@ -4314,6 +4314,33 @@ leaf is upgraded; `(Info-Upper)` stays a **conjecture** and O4 stays
 **OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4SL-1-R-O4SL-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-20, NP1-home tag packet; unaudited).**
+[x10-o4-np1-506.md](x10-o4-np1-506.md) (exact verifier
+[verify_506_x10_o4_np1.py](verify_506_x10_o4_np1.py)) works on the third
+piece `NP1-home \ VC` of E22 at `B = L`. It builds the extension tag `23`
+`NPD` of the shared verifier: the payload is the canonical folding profile
+`(p, V, c_0, a)` of `g` plus the exact break count `br_p` and noisy letter
+counts, and `check_23` recomputes all of them (the profile from `g`, the
+`9`-mer spectrum against the estimated spectrum, the break rate against
+`mu_1 = 29/300 + 392/(225L)`, the counts against `(14/15)m_b(g) + L/60`),
+with caps first and every count exact. It proves that the check is fixed,
+deterministic, length-blind and `O(nL)` (Theorem 2.1) and that acceptance
+implies the payload is the exact profile (Theorem 3.1). At the branch
+level it imports the audited `(P-sound)` of the break-rate branch at
+`C_0 = 1.575 x 10^12` (which uses neither (ALIGN) nor (NOBIAS)) and the
+audited folding `(P-complete)` at `c_q = 3.15 x 10^11`; the tag's extra
+front end puts `out_23`'s `(P-complete)` at `C_0` as well. It then proves
+that tag-level soundness (the selector interface) is exactly a word
+statement, profile rigidity `RIG` (Theorem 5.1), that `(ALIGN)`/`(NOBIAS)`
+do not imply it (Theorem 5.2), and that `RIG` is **REFUTED** at
+`L = 2000`: two one-defect `16`-periodic words with equal `9`-mer spectra,
+equal letter counts and distinct rotation classes (Section 6.3; `24`
+such pairs, the pinned one checked directly; their `10`-mer multisets
+differ). So the tag `23` is not certified at the selector interface, and a
+sound tag needs a higher-order statistic whose exact classification is
+not proved. O4 stays **OPEN**: `RIG` is refuted, the selector composition
+is open, `B > L` is open, and the other two pieces of E22 are untouched.
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
