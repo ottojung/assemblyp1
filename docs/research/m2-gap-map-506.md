@@ -1352,6 +1352,37 @@ Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2S-1..4
 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and
 milestone 2 is not claimed complete.
 
+**Progress (session 50, 2026-12-20, `research/506-s50-o2agg-20261220`,
+UNAUDITED).** [x10-o2-agg-506.md](x10-o2-agg-506.md) attacks the `O(L)`-per-read
+likelihood aggregation on `R2_small` and constructs no branch; `O2` stays
+**OPEN**. It proves the exact middle-block factorization of the one-read
+likelihood,
+`q_g(y) = (19/20)^L h^{-1} sum_z 57^{-d(y_mid,z)} F_z(y_0,y_{L-1})`, that the
+`(L-2)`-multiplicity satisfies `c_z <= 3` on a simple-profile `R2_small`
+truth at `L >= 400` (two windows with one middle differ in at most two
+positions, inside one component; without the simple profile only
+`c_z <= 3 m_max` holds, R-O2A-8), and that the per-read maximum-likelihood
+choice over the whole block-permutation family factorizes into independent
+per-block choices. On
+the one-repeated-block class (the pair and `V_2`, `V_4`) an endpoint-vote
+aggregation, given the exact block data, recovers the block permutation with
+failure at most `1/8` in `26593` reads at `h = 1200`, below the audited
+`X5(2)` lower bound `296228`, in `O(nL)` time. The exact likelihood ratio
+still needs the normalizer, and two middle-index obstructions are proved:
+exact-middle lookup hits the source with probability at most
+`t(19/20)^{L-2}`, and an exact normalizer from distance queries needs all `h`
+blocks (the capped trie is separately `Theta(L^2)`, imported). The `O(L)`
+middle-index structure of `R2_small`, support recovery and `(SUP')` remain
+open. Companion exact verifier: `verify_506_x10_o2_agg.py` (`3571` checks).
+This is a progress note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-20, O2 aggregation audit).** Independent audit
+[x10-o2-agg-506-review.md](x10-o2-agg-506-review.md) §0. Verdicts (verifier
+written for the audit,
+[verify_506_x10_o2_agg_audit.py](verify_506_x10_o2_agg_audit.py), `3771`
+exact checks default and `5837` with `--slow`, about `51` s and `27` MB
+peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2A-1..8 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
