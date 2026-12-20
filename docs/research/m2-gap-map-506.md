@@ -1170,6 +1170,35 @@ resource list; R-O1T-7 the `[D]` description; R-O1T-8 "Lemma 3.2 and Theorem
 3.3" replaces "Theorems 3.2-3.3". No label is upgraded: `TB` stays **OPEN**,
 `r0 <= L-1` stays **OPEN** (R-O1P-1), and `O1` stays **OPEN**.
 
+**Progress, not a closure (2026-12-20, O1 singleton-fibre vertex-degree packet).**
+The note [x10-o1-d0-506.md](x10-o1-d0-506.md) (not independently audited; exact
+verifier [verify_506_x10_o1_d0.py](verify_506_x10_o1_d0.py), `2974` checks,
+about `7` s, total pinned and asserted, every block failure fatal) proves the
+vertex-degree Euler-fibre identity `t_w ((kappa-1)!)^p = prod c_S!` for a
+primitive singleton-fibre truth, the arborescence cap `t_w <= kappa^{p-1}`, the
+sign and product structure of the difference circulation `D`, the forced
+inequality `prod (kappa-s_u)! prod d_f! <= kappa^{p-1} ((kappa-1)!)^p`, and the
+`kappa = 2` subcase (`W` is a Hamiltonian cycle; edge-disjoint petals give
+`F >= 2` by the audited two-petal bound). It does **not** prove `D = 0`: the
+cap is compatible with small nonzero `D`, and the exhaustive search (complete
+only for its bounds) finds no primitive singleton-fibre word with a simple
+cycle `C` in its support balanced at every `r <= L-1`. On the joint-arm side it
+bounds the full-window chain variance by `V^L(1/p + 59/3307)`, giving
+`TB subset J*` at `r0 = L` for `L <= 464` at `C_eff = C'` and `L <= 521` at
+`C_eff = C_Q(3)`, and for `p >= p_min(L, C_eff)` beyond; the base bound fails
+from `L = 465` at `p = L` and `C_eff = C'`. `TB cap C_506` stays **OPEN**,
+`r0 <= L-1` stays **OPEN** (R-O1P-1), shared-one exclusion and length rigidity
+are untouched, and `O1` stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-20, O1 singleton-fibre vertex-degree packet audit).**
+Independent audit [x10-o1-d0-506-review.md](x10-o1-d0-506-review.md) §0.
+Verdicts of [x10-o1-d0-506.md](x10-o1-d0-506.md) (verifier written for the
+audit, [verify_506_x10_o1_d0_audit.py](verify_506_x10_o1_d0_audit.py),
+`3637` exact checks, about `23` s, about `50` MB peak RSS): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-O1D-1-R-O1D-3 (applied
+on this audit branch); every packet item passes after the repairs and O1
+stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -1351,6 +1380,37 @@ checks default and `174407` with `--slow`, about `5` s and `39` MB peak):
 Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2S-1..4
 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and
 milestone 2 is not claimed complete.
+
+**Progress (session 50, 2026-12-20, `research/506-s50-o2agg-20261220`,
+UNAUDITED).** [x10-o2-agg-506.md](x10-o2-agg-506.md) attacks the `O(L)`-per-read
+likelihood aggregation on `R2_small` and constructs no branch; `O2` stays
+**OPEN**. It proves the exact middle-block factorization of the one-read
+likelihood,
+`q_g(y) = (19/20)^L h^{-1} sum_z 57^{-d(y_mid,z)} F_z(y_0,y_{L-1})`, that the
+`(L-2)`-multiplicity satisfies `c_z <= 3` on a simple-profile `R2_small`
+truth at `L >= 400` (two windows with one middle differ in at most two
+positions, inside one component; without the simple profile only
+`c_z <= 3 m_max` holds, R-O2A-8), and that the per-read maximum-likelihood
+choice over the whole block-permutation family factorizes into independent
+per-block choices. On
+the one-repeated-block class (the pair and `V_2`, `V_4`) an endpoint-vote
+aggregation, given the exact block data, recovers the block permutation with
+failure at most `1/8` in `26593` reads at `h = 1200`, below the audited
+`X5(2)` lower bound `296228`, in `O(nL)` time. The exact likelihood ratio
+still needs the normalizer, and two middle-index obstructions are proved:
+exact-middle lookup hits the source with probability at most
+`t(19/20)^{L-2}`, and an exact normalizer from distance queries needs all `h`
+blocks (the capped trie is separately `Theta(L^2)`, imported). The `O(L)`
+middle-index structure of `R2_small`, support recovery and `(SUP')` remain
+open. Companion exact verifier: `verify_506_x10_o2_agg.py` (`3571` checks).
+This is a progress note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-20, O2 aggregation audit).** Independent audit
+[x10-o2-agg-506-review.md](x10-o2-agg-506-review.md) §0. Verdicts (verifier
+written for the audit,
+[verify_506_x10_o2_agg_audit.py](verify_506_x10_o2_agg_audit.py), `3771`
+exact checks default and `5837` with `--slow`, about `51` s and `27` MB
+peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2A-1..8 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
 **Closes M2 if proved?** One of the four; see O1.
 
