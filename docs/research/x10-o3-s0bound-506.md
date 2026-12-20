@@ -1,12 +1,41 @@
-# O3 `c = 2`, `q ∤ m`: the exact identity `L_{q+rho} = -cut_t` is COMPUTED -- its proof would close `d = q` at every admissible instance; the `rho = 0` case is PROVED, the general case is OPEN (#506 milestone 2, exactly `eps = 1/20`)
+# O3 `c = 2`, `q ∤ m`: the exact identity `L_{q+rho} = -cut_t` is COMPUTED -- its proof would close `d = q` at the short-end remainder; the `rho = 0` case is PROVED, the general case is OPEN (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **analytical note with exact finite checks; NOT independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
+Status: **analytical note with exact finite checks; independently audited
+2026-12-20** ([x10-o3-s0bound-506-review.md](x10-o3-s0bound-506-review.md),
+PASS with repairs R-O3SB-1 to R-O3SB-6 below). No Lean formalization, no
+milestone completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3s0bound-20261220`, based on `origin/optimal-noisy`
 (`18b789ba`). The exact verifier is
-[verify_506_x10_o3_s0bound.py](verify_506_x10_o3_s0bound.py).
+[verify_506_x10_o3_s0bound.py](verify_506_x10_o3_s0bound.py); the independent
+audit verifier is
+[verify_506_x10_o3_s0bound_audit.py](verify_506_x10_o3_s0bound_audit.py).
+
+**Audit repair note (2026-12-20, R-O3SB-1 to R-O3SB-6).** Independently
+audited in [x10-o3-s0bound-506-review.md](x10-o3-s0bound-506-review.md) with
+[verify_506_x10_o3_s0bound_audit.py](verify_506_x10_o3_s0bound_audit.py)
+(written from scratch, no code shared with the packet verifier; exact integer
+convolution engine; `OK` in about `25` s default, about `70` s with
+`--deep`, `12/12` semantic mutations caught, `17.8` MB peak). Every computed
+count is reproduced exactly (`240`/`59384` and `440`/`376824` identity
+coordinates, the `rho = 0` slice at `s = q,2q,3q,4q`, `1400` lags with `260`
+hits, `112`/`168` exact `S0` values with the maxima `1,2,3,5,5,9,9`, the
+`18,666,200` range checks), the `168` exact `S0` values agree case by case
+with the packet's table, and Lemma E-RHO0 is rechecked at its instance scope
+(`1440` forms). Six statements are narrowed or completed:
+R-O3SB-1 Theorem D-Q-COND is narrowed to `min(k,G-k) <= q-1` (the proof
+needs `t := G-k in [1,q-1]`; for general non-orbit `k` that fails, exact
+witness `(q,d,G,L,k) = (8,8,44,44,21)` with `S0 = 20`, where neither the
+direct nor the `t`-route satisfies the reduction condition);
+R-O3SB-2 the exact `S0` values are not pinned per case by the packet
+verifier (only the count and the maxima are);
+R-O3SB-3 the `E` range-check total is printed, not asserted;
+R-O3SB-4 the `rho = 0` proof's explicit `s <= L-q` range is extended to every
+`s >= 1` with `q | s` (choose `L = G` large enough; `L_s` is `(G,d)`-free);
+R-O3SB-5 the non-orbit side condition for the reduction parameter `t` is
+recorded; R-O3SB-6 ID-CUT is labelled a CONJECTURE at its statement.
+None of the repairs weakens a theorem or a finite count.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-short-506.md](x10-o3-short-506.md)
@@ -57,13 +86,15 @@ What is obtained:
   bound.
 - (1') **The `rho = 0` case is PROVED** (Sec. 2.3, from the audited Lemma
   E-RHO0). The general case is **OPEN**: the exact obstruction is Sec. 3.
-- (1'') **Conditional closure of `d = q`:** assuming the identity for every
-  `q`, Theorem REFL, Theorem LIMIT-REDUCTION and Theorem EFORCE-ROTCLS give
-  `E-FORCE` and `ROT-CLS-(1)` (every `h`) at **every admissible `d = q`
-  instance with non-orbit `k`**, with every side condition checked
-  (Sec. 2.2). The exact `S0` values (COMPUTED) reproduce the maxima
-  `1,2,3,5,5,9,9` for `q = 2..8` (Sec. 2.5); they unconditionally verify
-  `d = q` for `q <= 8` in the scanned family, not in general.
+- (1'') **Conditional closure of the short-end remainder of `d = q`:**
+  assuming the identity for every `q`, Theorem REFL, Theorem LIMIT-REDUCTION
+  and Theorem EFORCE-ROTCLS give `E-FORCE` and `ROT-CLS-(1)` (every `h`) at
+  **every admissible `d = q` instance with non-orbit `k` and
+  `min(k,G-k) <= q-1`** (the remainder `G-k in [1,q-1]` or its REFL image),
+  with every side condition checked (Sec. 2.2). General `k` is not covered
+  (R-O3SB-1). The exact `S0` values (COMPUTED) reproduce the maxima
+  `1,2,3,5,5,9,9` for `q = 2..8` (Sec. 2.5); they unconditionally verify the
+  remainder of `d = q` for `q <= 8`, not in general and not for every `k`.
 - (2) With `d = q` closed, the remaining `c = 2` open part is `d >= 2q` at
   `ROT-CLS-(1)`'s `h >= 2d` (already covered at the short end by SHORT-FORCE
   for `D0 >= 2`) and the leaves outside this packet; `E-FORCE` for
@@ -81,8 +112,8 @@ What is obtained:
 | 3 | The exact hit set `{s in [1,4q] : L_s = -cut_t}` | **COMPUTED exact** (Block C, `q <= 6`) |
 | 4 | Exact `S0(q,rho,t)` for `t < q` | **COMPUTED exact** (Block D, `q <= 7`, `--deep` `q <= 8`); maxima `1,2,3,5,5,9,9` |
 | 5 | `S0(q,rho,t) <= q+rho <= 2q-1` for all `q` | **CONDITIONAL** on item 1 for all `q` (not proved) |
-| 6 | `E-FORCE` and `ROT-CLS-(1)` (every `h`) at every admissible `d = q` instance with non-orbit `k` | **CONDITIONAL** on item 1 for all `q` (Sec. 2.2; every side condition checked) |
-| 7 | `d = q`, `E-FORCE` at the scanned `q <= 8` | **COMPUTED exact** from Block D (not a proof for all `q`) |
+| 6 | `E-FORCE` and `ROT-CLS-(1)` (every `h`) at every admissible `d = q` instance with non-orbit `k` and `min(k,G-k) <= q-1` | **CONDITIONAL** on item 1 for all `q` (Sec. 2.2; every side condition checked; general `k` is not covered, R-O3SB-1) |
+| 7 | `d = q`, `E-FORCE` at the scanned `q <= 8` in the remainder (reduction at `t = G-k`) | **COMPUTED exact** from Block D (not a proof for all `q`; outside the remainder the reduction condition need not hold, R-O3SB-1) |
 | 8 | A proof of item 1 | **OPEN**; exact obstruction in Sec. 3 |
 | 9 | `E-FORCE` for `rho != 0` in general | **OPEN** |
 | 10 | `ROT-CLS-(1)` for `q ∤ m`, `h >= 2d` in general | **OPEN** |
@@ -130,7 +161,9 @@ quadratic forms modulo `p_i^2 - p_i`,
 L_{q+rho}(q,rho,t) = - cut_t.
 ```
 
-Equivalently `LIMIT-FORCE(q,rho,t,q+rho)` holds: at a primitive `p`,
+The all-`q` statement is a **CONJECTURE** (R-O3SB-6): only the finite range
+below is computed, and only `rho = 0` is proved. Equivalently
+`LIMIT-FORCE(q,rho,t,q+rho)` holds: at a primitive `p`,
 `cut_t(p) = 0` would make `t` a period of `p` (Lemma CUT-A-KERNEL, audited),
 so `minperiod(p) | gcd(q,t) < q` since `q ∤ t`, a contradiction.
 
@@ -142,16 +175,21 @@ equality of the two evaluation vectors on the full binary cube. A
 multilinear form vanishing on the cube is zero, so this is an exact check
 of the form identity in the stated range. It is **not** a proof for all `q`.
 
-### 2.2 Conditional closure of `d = q` (CONDITIONAL)
+### 2.2 Conditional closure of the short-end remainder of `d = q` (CONDITIONAL)
 
 **Theorem D-Q-COND (conditional on ID-CUT for every q).** Assume
 ID-CUT(q,rho,t) for every `q >= 2`, `rho in [0,q)`, `1 <= t < q`. Let a
 `c = 2` instance be admissible (`5m < 6L`, `L <= G`) with `d = q`, `G = rho
-(mod q)` and `k` non-orbit. Then `E-FORCE` holds at the instance, and
-`ROT-CLS-(1)` holds for every `h = m-L` there.
+(mod q)` and `k` non-orbit with `min(k,G-k) <= q-1`. Then `E-FORCE` holds at
+the instance, and `ROT-CLS-(1)` holds for every `h = m-L` there.
 
-*Proof.* Put `t := G-k`, so `t in [1,q-1]` (the remainder) and `q ∤ t` (`k`
-non-orbit). ID-CUT gives `LIMIT-FORCE(q,rho,t,S0)` with `S0 <= q+rho <= 2q-1`.
+*Proof.* If `G-k` is not in `[1,q-1]` then `k in [1,q-1]`; apply the argument
+below to the parameter `k' := G-k` (whose complement is `k in [1,q-1]`, and
+which is non-orbit because `q ∤ k` and `q ∤ (G-k)`) and transfer both
+conclusions back to `k` by Theorem REFL. So assume `t := G-k in [1,q-1]`
+(the remainder); then `q ∤ t` (`k` non-orbit) and `q ∤ (G-t) = q ∤ k`, so `t`
+is non-orbit for LIMIT-REDUCTION (R-O3SB-5). ID-CUT gives
+`LIMIT-FORCE(q,rho,t,S0)` with `S0 <= q+rho <= 2q-1`.
 Admissibility with `d = q` gives `G > 5q` (`5(G+q) < 6L <= 6G`), hence
 `G >= 5q+1`, `L > 5(G+q)/6 > 5q`, hence `L >= 5q+1`; then
 `L-q-1 >= 4q >= S0` and `G >= 5q+1 >= 3q+t-1 >= S0+q+t`. Theorem
@@ -160,6 +198,12 @@ REFL transfers it to parameter `k`. Theorem EFORCE-ROTCLS gives
 `ROT-CLS-(1)` at parameter `t`, and Theorem REFL transfers it to `k`
 (lag validity is `D_s = 0` for every `1 <= s < L`, and `p -> p'` preserves
 `minperiod`). Every side condition is checked. `[]`
+
+The hypothesis `min(k,G-k) <= q-1` cannot be dropped from this proof: at
+`(q,d,G,L,k) = (8,8,44,44,21)` (admissible, non-orbit) one has
+`t = G-k = 23 >= q`, `S0(q,rho,k) = 20` (computed), `G = 44 < 49 =
+S0+q+k` and `G < S0+q+t = 51`, so neither the direct reduction at `k` nor the
+reduction at `t` followed by REFL applies (R-O3SB-1).
 
 Block E of the verifier checks the range arithmetic exactly: for every
 `q <= 200`, `t < q` and `G in [5q+1, 12q]`, `S0 = 2q-1` satisfies
@@ -184,14 +228,18 @@ L_s(q,0,k) = - cut_k.
 `e_t = z_t - P_t` equals `F(t)` for every `t in [0,G)` (Lemma E-FIX,
 audited), and `e` is `q`-periodic. Lemma E-RHO0 (audited) gives
 `L_s = - sum_{c<q} e_c e_{(c+s) mod q}` for every `1 <= s <= L-q` (in the
-admissible regime `L >= 5q+1`, every `s <= 3q` satisfies `s <= L-q`). For
+admissible regime `L >= 5q+1`, every `s <= 3q` satisfies `s <= L-q`; for an
+arbitrary fixed `s` choose `G >= max(s+q+k, 5q+1)` and `L = G`, admissible
+because `G > 5q`, so `s <= L-q` holds and `L_s` is unchanged by M-IND and
+L-IND: R-O3SB-4). For
 `s = 0 (mod q)`, `e_{(c+s) mod q} = e_c`, so
 `L_s = - sum_c e_c^2 = - sum_c (p_{c+k}-p_c)^2 = -cut_k`. `[]`
 
 The audited Theorem E-FORCE-0 already closes `rho = 0` in the actual
 algorithmic chain; this theorem is the `rho = 0` slice of ID-CUT and shows
 the shape of the identity. Block B checks it exactly at `s = q, 2q, 3q` for
-`q <= 8`, `t < q` (`84` cases, `9228` coordinates).
+`q <= 8`, `t < q` (`84` cases, `9228` coordinates); the audit verifier adds
+`s = 4q` and rechecks Lemma E-RHO0 itself at its instance scope.
 
 ### 2.4 The exact hit set (COMPUTED exact)
 
@@ -220,9 +268,12 @@ max S0  1  2  3  5  5  9  9
 ```
 
 (the same maxima as in [x10-o3-short-506.md](x10-o3-short-506.md) Sec. 3.3,
-recomputed by the bit-mask engine). Since `S0 <= 9 <= 4q <= L-q-1` at
-`d = q`, these values verify `d = q` for `q <= 8` in the scanned family;
-they do not prove it for all `q`. ID-CUT for all `q` would give the uniform
+recomputed by the bit-mask engine). Since `S0(q,rho,t) <= q+rho <= 2q-1` in
+every computed case (the audit verifier asserts it) and `G >= 5q+1` at
+`d = q`, the reduction condition `G >= S0+q+t` and `S0 <= L-q-1` both hold at
+the remainder, so these values verify `E-FORCE` at the remainder for
+`q <= 8`; they do not prove it for all `q` and say nothing about
+non-remainder `k` (R-O3SB-1). ID-CUT for all `q` would give the uniform
 bound `2q-1`.
 
 ## 3. Why the general case is open: the exact obstruction
@@ -269,15 +320,15 @@ partial result of this packet.
 ## 4. What remains
 
 1. Prove ID-CUT for all `q` (finite evidence: `q <= 11`). Then Theorem
-   D-Q-COND closes `E-FORCE` and `ROT-CLS-(1)` at `d = q` for every
-   admissible instance with non-orbit `k`, and the `d = q` remainder of
-   [x10-o3-s0-506.md](x10-o3-s0-506.md) Sec. 2.3 is settled.
+   D-Q-COND closes `E-FORCE` and `ROT-CLS-(1)` at the short-end remainder of
+   `d = q` (and its REFL image `k <= q-1`), and that remainder of
+   [x10-o3-s0-506.md](x10-o3-s0-506.md) Sec. 2.3 is settled. The middle range
+   of `k` at `d = q` stays OPEN (R-O3SB-1).
 2. Alternatively prove a uniform span certificate `cut_t in
    (L_s : s <= 4q) + (p_i^2 - p_i)`; the identity is the stronger
    one-term form.
 3. `E-FORCE` for `rho != 0` at `d >= 2q` and `ROT-CLS-(1)` for `h >= 2d`
    outside the short-end range stay OPEN (SHORT-FORCE covers `D0 >= 2`).
-4. An independent audit of this note and verifier.
 
 ## 5. `c = 3` (NOT STARTED)
 
@@ -292,10 +343,15 @@ ID-CUT says nothing about `c >= 3`.
 
 [verify_506_x10_o3_s0bound.py](verify_506_x10_o3_s0bound.py) (standard
 library only, exact integers, bit-mask pair counts on the `2m`-circle, no
-randomness, no floating point in any decision; every block count is pinned,
-every block failure is fatal -- `check` raises `CheckError` and `main`
-returns nonzero unless every block passes -- and `--mutate` runs eight
-semantic mutation tests, each of which must be caught):
+randomness, no floating point in any decision; the A-D and M counts are
+pinned, every block failure is fatal -- `check` raises `CheckError` and
+`main` returns nonzero unless every block passes -- and `--mutate` runs
+eight semantic mutation tests, each of which must be caught; R-O3SB-2: the
+exact `S0` values are NOT pinned per case, only their count and maxima;
+R-O3SB-3: the `E` range-check total is printed, not asserted. The independent
+audit verifier
+[verify_506_x10_o3_s0bound_audit.py](verify_506_x10_o3_s0bound_audit.py)
+pins both):
 
 - **A** (`240` cases, `59384` coordinates; `--deep` `440`, `376824`). ID-CUT
   for every `rho`, `t < q`, `q <= 9` (`q <= 11` deep), on the full cube.
@@ -304,11 +360,12 @@ semantic mutation tests, each of which must be caught):
 - **C** (`1400` lags, `62592` coordinates, `260` hits). The exact hit set,
   `q <= 6`, `s <= 4q`.
 - **D** (`112` values, maxima `(1,2,3,5,5,9)`; `--deep` `168`, maxima
-  `(1,2,3,5,5,9,9)`). The exact `S0(q,rho,t)`, pinned per case in the block
-  and as maxima in `main`.
+  `(1,2,3,5,5,9,9)`). The exact `S0(q,rho,t)`; only the count and the maxima
+  are pinned in `main` (R-O3SB-2).
 - **E** (`18,666,200` checks, witness `(8,7,47,41)`). The range arithmetic
   of Theorem D-Q-COND for `q <= 200`, `t < q`, `G in [5q+1,12q]`, and the
-  exact `4q` witness.
+  exact `4q` witness. The total is printed, not asserted by this verifier
+  (R-O3SB-3).
 - **M** (`--mutate`, `8/8` caught). Semantic mutations, each asserting a
   wrong conclusion that the verifier must reject: `s = q` instead of
   `q+rho` (`q=7,rho=3,t=5`); `cut_1` instead of `cut_t`
@@ -335,8 +392,9 @@ exact** for every `rho` and every `t < q`, `q <= 9` (`q <= 11` with
 `--deep`); its `rho = 0` case is **PROVED** from the audited Lemma E-RHO0.
 If it holds for every `q`, then `S0 <= q+rho <= 2q-1`, and Theorem REFL +
 LIMIT-REDUCTION + EFORCE-ROTCLS close `E-FORCE` and `ROT-CLS-(1)` (every
-`h`) at every admissible `d = q` instance with non-orbit `k` (Theorem
-D-Q-COND; every side condition checked exactly, Block E). The exact hit set
+`h`) at every admissible `d = q` instance with non-orbit `k` and
+`min(k,G-k) <= q-1` (Theorem D-Q-COND; every side condition checked exactly,
+Block E; the general `k` is not covered, R-O3SB-1). The exact hit set
 and `S0` values are computed (`S0` maxima `1,2,3,5,5,9,9` for `q = 2..8`).
 The general identity is **OPEN**; the exact obstruction is that the junction
 split is locus-only, TAIL-CUT needs `d >= q+k`, BRIDGE needs `k <= d-q`,
@@ -369,8 +427,12 @@ enters only through LIMIT-REDUCTION and EFORCE-ROTCLS in Theorem D-Q-COND.
 (`59384`/`376824` identity coordinates, `9228` `rho = 0` coordinates,
 `1400` lags with `260` hits, `112`/`168` exact `S0` values, `18,666,200`
 range checks, the `4q` witness, `8/8` semantic mutations caught; `OK`
-default, `--deep`, `--mutate`), plus the audited statements of the `c = 2`
-chain.
+default, `--deep`, `--mutate`), the independent audit
+[x10-o3-s0bound-506-review.md](x10-o3-s0bound-506-review.md) with
+[verify_506_x10_o3_s0bound_audit.py](verify_506_x10_o3_s0bound_audit.py)
+(`OK` in about `33` s default, about `80` s with `--deep`, `12/12` semantic
+mutations caught, `16.3` MB peak), plus the audited statements of the
+`c = 2` chain.
 
 **Failed approaches.** (i) Proving ID-CUT from the `d = q` junction split
 of [x10-o3-revz-506.md](x10-o3-revz-506.md): the split is proved only at
@@ -388,8 +450,7 @@ the earlier notes and reviews.
 
 **Recommended next packet.** (i) Prove ID-CUT for all `q`: a general-`p`
 junction analysis at `d = q`, or a uniform ideal membership
-`-cut_t in (L_1,...,L_{q+rho}) + (p_i^2 - p_i)`. (ii) An independent audit
-of this note and verifier. (iii) Only then `c = 3`.
+`-cut_t in (L_1,...,L_{q+rho}) + (p_i^2 - p_i)`. (ii) Only then `c = 3`.
 
 **Branch and commit.** `research/506-s50-o3s0bound-20261220`, based on
 `origin/optimal-noisy` (`18b789ba`); this note, its verifier and the O3
