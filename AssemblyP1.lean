@@ -2363,5 +2363,12 @@ reading. Two finite checks anchor it: the refuted BBT premise's witness is not
 #print axioms AssemblyP1.Noisy5BLGuardRAM38.zero4_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM38.letterPassAt_concrete
 #print axioms AssemblyP1.Noisy5BLGuardRAM39.ldList_runs_of
+#print axioms AssemblyP1.Noisy5BLGuardRAM39.letterSetup_runs_of
 #print axioms AssemblyP1.Noisy5BLGuardRAM39.letterSetup_runs
 #print axioms AssemblyP1.Noisy5BLGuardRAM39.zeroAll_runs
+#print axioms AssemblyP1.Noisy5BLGuardRAM39.letterPassAt_runs_frame
+#print axioms AssemblyP1.Noisy5BLGuardRAM39.preserves_zero4
+#print axioms AssemblyP1.Noisy5BLGuardRAM39.preserves_zeroAll_of
+#print axioms AssemblyP1.Noisy5BLGuardRAM39.regVal_zeroAll_of
+#print axioms AssemblyP1.Noisy5BLGuardRAM39.dataDisj_layout
+#print axioms AssemblyP1.Noisy5BLGuardRAM39.letterAcc_runs
