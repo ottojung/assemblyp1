@@ -1156,9 +1156,12 @@ def block_note():
     bad = mutate(text, "| `%s` |" % nm, "| `%sX` |" % nm)
     check(len(note_rows(bad)[nm]) == len(note_rows(text)[nm]) - 1,
           "[E] M2 a label mutation is caught")
+    ck_open = text.count("O5 stays **OPEN**") >= 2
+    check(ck_open, "[E] the OPEN label is present at least twice")
+    check("O5 stays **CLOSED**" not in text, "[E] no CLOSED label")
     bad = mutate(text, "O5 stays **OPEN**.", "O5 stays **CLOSED**.")
-    check(bad.count("O5 stays **OPEN**.") == text.count("O5 stays **OPEN**.") - 1,
-          "[E] M3 the OPEN label mutation is caught")
+    check(not (bad.count("O5 stays **OPEN**") >= 2),
+          "[E] M3 the OPEN label mutation is caught by the OPEN pin")
     # the gap-map paragraph of this packet
     gtext = open(GAPMAP).read()
     para = gap_para(gtext, "x10-o5-front-506.md")
@@ -1215,6 +1218,11 @@ def main():
         return 0
     if not compute_only:
         block_note()
+    if "--dump" not in sys.argv and not compute_only:
+        expected = 2678 if full else 1822
+        if CHECKS != expected:
+            print("FAIL: [Z] check count %d != pinned %d" % (CHECKS, expected))
+            return 1
     print("%d checks, %d failed" % (CHECKS, len(FAILS)))
     print("OK" if not FAILS else "FAILED")
     return 0 if not FAILS else 1

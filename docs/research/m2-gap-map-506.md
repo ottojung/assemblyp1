@@ -5617,7 +5617,7 @@ AUDIT-STATUS: <<Independent audit `o5fsaudit-20261220` (2026-12-20), [x10-o5-fs-
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
-**Progress, not a closure (2026-12-20, O5 far-singleton frontier packet).**
+**Progress, not a closure (2026-12-20, O5 far-singleton frontier packet; unaudited).**
 [x10-o5-front-506.md](x10-o5-front-506.md) (exact verifier
 `verify_506_x10_o5_front.py`) continues the far-singleton subclass where the
 audited res8 Theorem 3.2 gives `RES''' = RES' cap {P > 1/3, Psi_0 <= s}`.
@@ -5636,6 +5636,8 @@ above-gate margins are `+0.059159` and `+0.050325` (`P = 0.348768` at
 `b = 132`), and the third word is below the gate with `Psi_0` still above
 `s`, so the gate crossing is bracketed exactly. The universal
 far-singleton statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5frontaudit-20261220` (2026-12-20), [x10-o5-front-506-review.md](x10-o5-front-506-review.md), verifier `verify_506_x10_o5_front_audit.py` (my own code, 112 primes in `[2398391, 2399993]` disjoint from every other O5 set, `2994 checks, 0 failed, OK` on all three family words): items 1-7 and 9 **PASS**; item 8 **PASS with repairs** (R-O5FR-3--R-O5FR-4 on the packet verifier: the OPEN label and the check counts are now pinned, `1822` default and `2678` with `--full`). The atom containment, the far-window factorisation (which reproduces `p_loc - Sigma0` exactly and adds nothing), the bad-origin bound, the three floor rows (`0.183593 / 0.170642 / 0.158078` against `0.239102 / 0.233855 / 0.228755`) and the three exact-search rows (`Psi_0 = +0.059159 / +0.050325 / +0.041933`, `T_exact = 0`) are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
 

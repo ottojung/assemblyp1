@@ -62,7 +62,7 @@ J(0,sigma)`, `M_r = P - 2 B_r - 1/10`, `Psi = min_{|r| >= 16} M_r`,
   no word with `P > 1/3` and `Psi_0 <= s`.** Every word has the far singleton
   `G`, so `T_exact = 0` and `Psi = Psi_0` (res8 Theorem 3.2). The exact values
   bracket the gate: `ACA_b132` and `ACA_b136` are above it with
-  `Psi_0 = +0.059159` and `+0.050325` (at least `1.71` times `s`), and
+  `Psi_0 = +0.059159` and `+0.050325` (at least `1.70` times `s`), and
   `ACA_b140` is below it (`P = 0.328075`) with `Psi_0 = +0.041933 > s`. So the
   gate crossing `P = 1/3` lies exactly between `b = 136` and `b = 140`, and
   even below the gate the family does not reach `Psi_0 = s`: the crossing of
@@ -255,6 +255,16 @@ by the two-window joint DP; `Sigma0 = J_near + p_loc S_far` with
 coincide identically: `P - (1 - p_loc - P[N=0]) = P + P[N=0] - (1 - p_loc)`.
 They are listed once as the best floor; the coincidence is checked exactly.
 
+**Repair notes (this note, 2026-12-20, independent audit
+R-O5FR-1--R-O5FR-2).** R-O5FR-1: the ratio claim "at least `1.71` times `s`"
+is false at `b = 136`: the exact `Psi_0` there is `1.70969... s < 1.71 s`
+(with `s` at its upper bracket), so the three occurrences now say `1.70`
+(`1.7097 > 1.70`), and `b = 132` remains at `2.00 s`. R-O5FR-2: the ledger
+attached the single gap `0.0555` to all three threshold rows; the exact gaps
+are `0.0555 / 0.0632 / 0.0707` (rounded), so the ledger now displays each.
+No decision changes: every word keeps `Psi_0 > s`, the best floor stays far
+below its threshold, and O5 stays OPEN.
+
 ## 5. What is exactly left
 
 By the fs Theorem 3.2 and its repair R-O5F-2, the far-singleton part of O5 is
@@ -263,7 +273,7 @@ exactly
     Psi_0 > s   on   {S in RES' : far singleton, 1/3 < P <= c - 2 z_0 + s} ,
 ```
 equivalently `Q < (P - 1/10 - s)/2`, equivalently `P_0 - Q > 1/10 + s`. The
-exact frontier values put `Psi_0` at `1.71 s` (and above) just above the gate
+exact frontier values put `Psi_0` at `1.70 s` (and above) just above the gate
 and still `1.42 s` at the below-gate word, so the remaining statement is not
 at the edge on this family; it is nevertheless unproved. The recorded inputs
 do not decide it: the res14 exact tuple satisfies the whole box with
@@ -384,7 +394,7 @@ lower bound is claimed and no milestone is completed. O5 stays **OPEN**.
   singleton (Lemma 2.2), the far-window factorisation (Lemma 2.3), the
   bad-origin lemma (Lemma 2.4), and the exact floor comparison: the best
   recorded floor is `P + P[N=0] - (1 - p_loc)` = `0.183593 / 0.170642 /
-  0.158078`, `0.0555` below the threshold
+  0.158078`, `0.0555 / 0.0632 / 0.0707` below the thresholds
   `(P + 1/10 + s)/2 <= 0.239102 / 0.233855 / 0.228755`. The exact search
   (112-prime CRT below `2.5 x 10^6`, a prime set disjoint from every O5 set on
   record) finds no `RES'''` member and no above-gate word with `Psi_0 <= s`;
@@ -405,7 +415,7 @@ lower bound is claimed and no milestone is completed. O5 stays **OPEN**.
   structural cap and the recorded box.
 - **Recommended next packet.** The remaining statement is unchanged:
   `Psi_0 > s` on the far-singleton subclass of `RES' cap {1/3 < P <= c+s}`.
-  The exact frontier now has the gate bracketed and `Psi_0 >= 1.71 s` above
+  The exact frontier now has the gate bracketed and `Psi_0 >= 1.70 s` above
   it, so a proof must be tight only in the sense that the recorded floors are
   far (at best `0.0555`) from the threshold; a new input for `P_0` or for `Q`
   is needed, and the box shows it cannot be a combination of the recorded
