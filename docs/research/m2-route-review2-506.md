@@ -46,10 +46,11 @@ branch can produce a certificate that one fixed checker accepts.
 
 Where it stands: none of the six remaining pieces is closed. The way the
 pieces combine is a valid conditional theorem, and most of the scaffolding
-around it is proved and independently checked. Since the first review, the
-shared-check piece has lost ground: the concrete box criterion it depends
-on is now proved only on a finite range, is false at one length, and is
-open outside that range; a general quantile step it used was refuted. The
+around it is proved and independently checked. The shared-check piece has
+lost ground overall: the concrete box criterion it depends on is proved
+only on a finite range, is false at one length, and is open outside that
+range; a general quantile step it used was refuted. (The first review
+already recorded these losses; nothing since has reversed them.) The
 near-full band made real structural progress - the whole lag chain for one
 case is now reduced to a few remaining inputs - but it still has no general
 branch and no soundness proof. The shortest-genome decoder has three
@@ -360,7 +361,7 @@ and each piece needs `(P-complete)` plus a slice certificate.
 - **PROVED-UNAUDITED.** `out_inv16` on the slice `{k* = 15}` (E30): the
   order-16 inversion `I16` is audited PASS, but the repaired note is not
   re-audited.
-- **PROVED-AUDITED (2026-12-20, decoder-remainder and slice packets).**
+- **PROVED-AUDITED (2026-12-19/20, decoder-remainder and slice packets).**
   `ADM` on `H_adm(D)` (which strictly contains `WIDE2` for `L >= 2000`):
   `(P-complete)` at `10^13 N*`, slice `(P-sound)` for every length-`L`
   truth, full `(P-sound)` through `Psi_long` at `2^205`/`2^210`, registered
@@ -656,10 +657,10 @@ the tree.
 
 **PROVED-AUDITED / COMPUTED / RECORD, as cited in §1.** The first review
 ([m2-route-review-506.md](m2-route-review-506.md), audited with repairs
-R-M2R-1-R-M2R-5) ranked eight packets. Since 2026-12-19 every one has had at
-least one packet, several with audits and merges:
+R-M2R-1-R-M2R-5) ranked eight packets. Every rank has had at least one
+packet in the 2026-12-19/20 round, several with audits and merges:
 
-| First rank | Packet(s) served since | What was achieved | Where it leaves the ranking |
+| First rank | Packet(s) served in this round (some were already read by the first review) | What was achieved | Where it leaves the ranking |
 |---|---|---|---|
 | 1. `O7`: `B`-scaled tag beyond fixed-order marginals | o7 btag leaf audit; be/mw/dense moment chain | No new tag is proved. The audit confirms `Psi^sharp` is the only broad positive and that Lemma W restricted to the support projection is not proved; no Lemma SEP is claimed at this scope. `(MW)` is `[4,600] \ {465}` | Stays the top question, but the next step is now to decide whether *any* fixed order can work |
 | 2. `O7`: box criterion at the two-run pair | quant, tq, qpair, m1, dense | `(H-cov)` refuted for `L >= 20000`; Theorem Q refuted in general (marginal step); pair form still open at `[40000,46000]`; dense certificate fails at seven `L`; `(MW)` proved on `[4,600] \ {465}`, `[601,640]`, `5000` | Remains high, but only the exact `(M0)` at `L >= 601` or a new pair can decide it |
@@ -726,10 +727,11 @@ decoder of a remainder piece, and a failure would name the obstruction
 precisely.
 
 **5. `O7`: decide `(M0)` at the two-run pair for `L >= 601`
-(refutation-leaning).** Decide `u_g(7/8) < v_S(1/8)` for `L >= 601`,
-preferably by refuting it with a multi-coordinate orthant lower bound (which
-would prove `(6.1)` false and retire the pair), or certify it with a joint
-anti-concentration input beyond the refuted `(H-cov)`. It serves `O7`. It
+(refutation-leaning).** Decide `u_g(7/8) < v_S(1/8)` for `L >= 601` (at the
+pair's inert upper side `(M0)` is equivalent to `(6.1)` being false),
+preferably by certifying it with a multi-coordinate orthant lower bound
+(which would prove `(6.1)` false and retire the pair), or by refuting it
+with a joint anti-concentration input beyond the refuted `(H-cov)`. It serves `O7`. It
 ranks fifth because the evidence points to false (sparse-regime heuristics,
 `(H-cov)` refuted, Theorem Q false in general), and a refutation would end a
 long chain; but it decides only one pair, so it is below the general
