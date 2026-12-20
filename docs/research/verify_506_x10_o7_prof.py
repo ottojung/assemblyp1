@@ -283,6 +283,10 @@ def block_D(K):
     check(noisy == Fraction(20923, 50625), "noisy TV at r=5 is 20923/50625")
     check(noisy >= Fraction(1, 2) / (Fraction(31, 28) ** L),
           "noisy TV >= clean TV / b_L")
+    # exactness at span R: h=10 words with equal D_4 but different P^{0,4}
+    S10, g10 = "AAAAACAAAC", "AAAACAAAAC"
+    check(spectrum(S10, 4) == spectrum(g10, 4), "h=10 pair has equal D_4")
+    check(profile(S10, (0, 4)) != profile(g10, (0, 4)), "h=10 pair differs at {0,4}")
 
 
 # ---------------------------------------------------------------------------
