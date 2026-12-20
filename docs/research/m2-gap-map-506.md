@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q40-review-506.md](lean-506-guard-q40-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q40 verifier now pins every theorem of Noisy5BLGuardRAM34 whole-statement with a completeness check; R2 the note's verifier-coverage sentence is corrected).>>
-NOTE: [lean-506-guard-q40-506.md](lean-506-guard-q40-506.md) §4. E43
-STATUS: <<E43 stays OPEN as a milestone item: Noisy5BLGuardRAM34 completes the SBw port of the small-L branch (restore, primTail, uThenS, uSPrim, vThen, gThen, smallCode), assembles smallCodeW and e43CodeW, and reproves e43_runs over the inhabited GuardIn20W bundle with C = 800008 (e43_runsW), including the concrete instance e43_runsW_at at guardState. The derived tables (count table, letter accumulators, (Q) table, genome copy and scratch constants) remain prepared inputs of the bundle, so the full operational runtime including preprocessing is not yet bounded and E43 stays OPEN.>>
+AUDIT: [lean-506-guard-q41-review-506.md](lean-506-guard-q41-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q41 module docstring now says `preCode` is an unproved sketch whose loop exits at once; R2 the q41 note's declaration names, prepared-input wording, loop-counter record, verifier description and review citation are corrected).  No derived table is built in-program, the E43 theorem with an explicit `C` covering preprocessing is not proved, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q41-506.md](lean-506-guard-q41-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM35 proves the reusable frame and register-carry lemmas (OutFrame, preservesB, update4_zero, prefixCount_le) and the composition theorem e43_after_pre_runs, which adds any preprocessing prefix's cost Kpre to the guard's 800008 (nL + 1) bound while keeping the output psiOK; but no derived table is built in-program, so the preprocessing cost is an unbound parameter and the milestone runtime theorem including preprocessing is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -977,6 +977,61 @@ residual labelled open. All Sec. 5 censuses reproduce on independent code
 `B(2,6)` reproduced exactly), and the degree-3-only coincidences in
 `B(2,4)`, `B(2,5)` and ternary cap 14 are now backed by audit `[E]`/`[F]`/
 `[G]` (R-L5-3). No leaf is upgraded: O1 stays **OPEN**.
+
+**Progress, not a closure (2026-12-19, O1 length-rigidity + Euler-fibre
+packet).** The note [x10-o1-rig-506.md](x10-o1-rig-506.md) (not
+independently audited; exact verifier
+[verify_506_x10_o1_rig.py](verify_506_x10_o1_rig.py), 550 checks) attacks
+the two next steps the L5 audit recommends. (a) Length rigidity:
+`|C| = |Y|` is proved for equal-`(2,3)` simple-cycle pairs when
+`min(|C|,|Y|) <= L-1` (Theorem 2.1 there) and at `L = 3, 4` for every pair
+(Theorem 2.2 there); it stays **OPEN** at `L >= 5` (Conjecture 2.3 there).
+Complete censuses of the de Bruijn universes `B(2,4)` (`L = 5`: 179
+cycles, 353 degree-2 pairs, 12 degree-3 pairs) and `B(2,5)` (`L = 6`:
+30176 cycles, 3727830 degree-2 pairs, 29384 degree-3 pairs) find no
+unequal-length group at degree 2, at degree 3, or at `(2,3)`; without
+simplicity unequal-length homometric primitive pairs exist (incomparable
+lengths 12 and 16 at `L = 5`), so simplicity is essential. At `B(2,5)`
+the shared-edge structure of every equal-`(2,3)` pair has an even number
+`r` of maximal shared paths, never `r = 1` (histogram
+`0:1, 2:5, 4:688, 6:16554, 8:10120, 10:2016`; audit repair R-O1R-1
+(2026-12-19) removes the earlier "`r >= 2`", false for the one pair with
+no shared edge).
+(b) Shared-edge `k >= 2` residual: for a two-petal graph with one shared
+path, `t_w = (m+m2)^s m^{a-1} m2^{b-1}` and the Euler-fibre quotient is
+exactly `Q = (m+m2-1)!/(m! m2!)`, independent of the path lengths
+(Lemma 3.1, Theorem 3.2 there), so `Q = 1` exactly when
+`min(m,m2) = 1` (Corollary 3.3 there): the Euler-fibre identity alone
+cannot exclude the residual, as Exhibit S already realizes `Q = 1` with
+`F = 1`; the general `r >= 2` quotient is not computed. O1 stays
+**OPEN**: no branch, selector or constant changes.
+
+**AUDIT-STATUS (2026-12-19, O1 length-rigidity + Euler-fibre audit).**
+Independent audit
+[x10-o1-rig-506-review.md](x10-o1-rig-506-review.md) §0. Verdicts of
+[x10-o1-rig-506.md](x10-o1-rig-506.md) (verifier written for the audit,
+[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py), 885 exact
+checks; the packet verifier reruns green at 550 checks in 14.3 s, 266.5 MB
+peak RSS): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-O1R-1-R-O1R-6 (repairs applied on this audit branch); every packet item
+passes after the repairs and O1 stays OPEN. Theorems 2.1 and 2.2 and
+Lemma 2.4 are re-derived; the complete universes reproduce independently
+(`B(2,4)`: 179 cycles, 353 degree-2 pairs, 12 degree-3 pairs; `B(2,5)`:
+30176 cycles, 3727830 degree-2 pairs, 29384 degree-3 pairs; shared-path
+histogram `0:1, 2:5, 4:688, 6:16554, 8:10120, 10:2016`, never `r = 1`, one
+pair with `r = 0`), as do the primitive-necklace census (37 unequal-length
+groups, none with two simple members of different lengths), the theta
+arborescence formula `t_w = (m+m2)^s m^{a-1} m2^{b-1}` and quotient
+`Q = (m+m2-1)!/(m! m2!)` on a `1..3` grid, the `B(2,4)` quotients
+(`Q(1,1) = 32`, `Q(1,2) = 675` on all twelve pairs), and Exhibit S (`Q = 1`
+with `F = 1` at `(1,1)`). Repairs: R-O1R-1 the `r >= 2` claim; R-O1R-2
+Theorem 3.2's second displayed equality was the reciprocal; R-O1R-3 the
+`L = 3` window-multiset sentence (false in general, true for simple
+cycles); R-O1R-4 three cross-references; R-O1R-5 the "critical path"
+wording; R-O1R-6 a self-contradictory parenthetical in the verifier
+description. No label is upgraded: Conjecture 2.3 stays a conjecture, `O1`
+stays `OPEN` on `Res400`, no uniform-in-`Q` branch or lower bound is
+claimed, and milestone 2 is not complete. `O1` stays **OPEN**.
 
 
 **Closes M2 if proved?** It closes one of the four remaining branch
@@ -6197,9 +6252,13 @@ AUDIT-STATUS: <<Independent audit `o7mwaudit-20261219` (2026-12-19), [x10-o7-mw-
 
 AUDIT-STATUS: <<Independent audit `o7denseaudit-20261219` (2026-12-19), [x10-o7-dense-506-review.md](x10-o7-dense-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_dense_audit.py](verify_506_x10_o7_dense_audit.py), 1931 exact checks, no shared code, 174 MB peak, under 1.5 GB): overall **PASS with repairs** (R-O7D-1--R-O7D-5; O7 remains OPEN, E27 keeps its label): item 1 **PASS** (the recurrence re-derived and checked against a direct binomial route for L = 2..40, d <= 3, every k <= K_L, exact divisibility; the no-truncation identity checked against the full k > K_L tail of the complete pmf for L = 2..60, the tail nonzero); item 2 **PASS with repairs** (the 64-digit isqrt brackets are rigorous and no floating point enters any decision; R-O7D-1: both d forms and the eps' form use sqn = isqrt(n), and the eps bracket form uses sqrt_lower(Var_g), so the displayed forms are one-sided and do not by themselves prove d <= 0 or eps > margin - the audit verifier checks the opposite brackets (isqrt(n)+1, sqrt_lower for d, sqrt_upper for eps) and the exact n-based forms, and all seven dense L have d <= 0 and eps > margin at every window type); item 3 **PASS** (all seven dense L recomputed independently, every window fails, the 28 Table 1 pins reproduced as exact floors with both brackets agreeing; no dense L certified); item 4 **PASS with repairs** (R-O7D-4: the [G] z mutation is 3/2, not 1; reverting the f9978f28 forms as mutations, the d_pos_exact revert is killed but the dropped z_den in d_pos_sqrt and the mixed eps form SURVIVE the final verifier, as does a reversed sqrt bracket - recorded, a verifier-strength limitation); item 5 **PASS** ([4,600] with exactly 465 uncertified, the be Table 1, [601,640], and L = 5000 with shift >= 47261/50, E >= 445558, eps <= 109/10^10, all reproduced); item 6 **PASS** (no dense L certified, (MW)/the pair form/(M0)/(6.1) for L >= 601/O7 stay OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly epsilon = 1/20, no axiom/sorry/admit); item 7 **PASS with repairs** (the target verifier reruns OK (1260 exact checks) at 40.8 MB and OK (1941) with --long at 40.4 MB under ulimit -v 1500000; 15 mutations tried, 12 killed, 3 survived as above; R-O7D-2: DENSE is self-generated, not parsed from the note, and Table 1's floors are bracket floors shown two-sided; R-O7D-3: [C-long] is not a second route); item 8 **PASS with repairs** (this paragraph is accurate about what was computed, labelled unaudited, and upgrades no label; it carries the note's one-sided phrasing repaired in R-O7D-1, and this AUDIT-STATUS is added)>>
 
+**Pair form at `[40000,46000]` not decided; dense certificate and chain both obstructed (2026-12-19, `o7m1` packet; unaudited).** [x10-o7-m1-506.md](x10-o7-m1-506.md) §0 (exact verifier [verify_506_x10_o7_m1.py](verify_506_x10_o7_m1.py), `OK (17974 exact checks)`, no shared code). It attacks the pair form `(M1) => (M0)` on `[40000,46000]`, where `(M1)` is proved (m0 Theorem M0-6, repaired scope). Proved: only the rescaled coefficient recurrence `(k+1) w_{k+1} = (L-d+1121d-1122k) w_k + 1121(L-k+1) w_{k-1}` for `w_k = c_k/19^{L-d-k}` (Lemma M1-1), verified against the direct binomial formula at small `L`. Not decided: `(MW)` at these `L` - the be certificate fails at every window type at the seven checked dense `L` (dense note, R-O7D-1--5), and the four-coordinate chain of anti5 was not completed in the dense regime (its third-moment term is already at the `1/50` boundary at `L = 40000` with the available moment bounds `rho_1 <= 2 f/sigma_1`, and the exact big-integer runs were killed by memory pressure). No box witness is known (which together with `(M1)` would refute the pair form) and no proof is known. `(M1)` stands, `(M0)`/`(6.1)` at `[40000,46000]` stay **OPEN**, the exact range `[4,464] u [466,600]` and the failure at `465` are untouched. O7 remains **OPEN**; E27 keeps its label.
+
+AUDIT-STATUS: <<Independent audit `o7m1audit-20261219` (2026-12-19), [x10-o7-m1-506-review.md](x10-o7-m1-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_m1_audit.py](verify_506_x10_o7_m1_audit.py), 27118 exact checks default (54765 with --long), no shared code, about 61 s at 31 MB peak, under 1.5 GB): overall **PASS with repairs** (R-O7M1-1--R-O7M1-7; O7 remains OPEN, E27 keeps its label): item 1 **PASS with repairs** (the status is accurate - the pair form is neither proved nor refuted on [40000,46000], no new L is decided, Lemma W and O7 stay OPEN, no milestone completion - but the packet verifier's docstring claimed the opposite, "Decides (6.1) ... NEGATIVELY ... (Theorem M1-4)", repaired R-O7M1-3); item 2 **PASS with repairs** (the third-moment obstruction is real and recorded as an obstruction, not a proof: at L = 40000 the target verifier's expression holds with squared ratio 0.9807, while the available be-note moment bound 2 f/sigma_1 gives 1.58 times it, i.e. the term already exceeds 1/50; at L = 46000 even the target expression is 21 times the bound; the note's display `rho_1 <= 2 f sigma^{-2}` and its growth sentence were wrong - R-O7M1-1/R-O7M1-2); item 3 **PASS with repairs** (the seven dense L, the [4,600]\\{465}, [601,640] and 5000 sweep and the fourteen mean-shift exceptions are correctly attributed; the barrier is a [4,600] computation - R-O7M1-6); item 4 **PASS** (stationarity is only a recommendation; no proof of (MW) is attempted and nothing unproved is stated as proved); item 5 **PASS with repairs** (every exact computation in the note is reproduced, except the L = 40000 term as stated, which is R-O7M1-1; every open item is labelled open); item 6 **PASS** (O7 OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not complete, no merged statement contradicted, exactly epsilon = 1/20, no axiom/sorry/admit); item 7 **PASS with repairs** (the target verifier reruns OK (17974) at 24 MB; 22 mutations tried, 9 killed, 13 survived, including C1 -> 1/2, five chain constants, V <= 2 -> V <= 200 and four check deletions; exact field parsing exists but the note has no pin table, so the [E]/[F] pin machinery is dead code - R-O7M1-3/R-O7M1-4); item 8 **PASS with repairs** (the paragraph is accurate except the recurrence's last term L+d-k+1, which is L-k+1 - R-O7M1-5 - it is labelled unaudited and upgrades no label)>>
+
 **Support-projection tag with a minimal-denominator gate; the `B`-scaled separation lemma is the exact residual (2026-12-20, `o7btag` packet; unaudited).**
 The note [x10-o7-btag-506.md](x10-o7-btag-506.md) §0 (exact verifier
-[verify_506_x10_o7_btag.py](verify_506_x10_o7_btag.py), `OK (9398 exact
+[verify_506_x10_o7_btag.py](verify_506_x10_o7_btag.py), `OK (9405 exact
 checks)`, under a minute, no shared code) attacks this leaf at the m2route
 rank 1. Proved there: Lemma REF, the candidate's noisy window law
 `q_g(w)` on its own support `T(g)` is exactly
