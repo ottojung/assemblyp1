@@ -1288,8 +1288,11 @@ components of size `c`: support is recoverable from the exact profile iff
 `c <= 2`, and the pair is the first ambiguous case. The Eulerian step is
 `O(h prod c_z!)`, not the bottleneck. What remains is a both-errors read test
 ([x10-o2-sup-506.md](x10-o2-sup-506.md) §6): the pair is compatible at `3 N*`
-(Theorem 3.1) and no `O(nL)` statistic at `C N*` is known. Companion exact
-verifier: `verify_506_x10_o2_sup.py` (`5493` checks). This is a progress note,
+(Theorem 3.1) and no `O(nL)` statistic at `C N*` is known. Among the six
+`V_4` truths the minimum pairwise `TV` is `49/30000`, raising the necessary
+frontier to `253/444/646` at `u = 3/4/5`
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §5, Theorem 5.2). Companion exact
+verifier: `verify_506_x10_o2_sup.py` (`8528` checks). This is a progress note,
 not an audit, and it upgrades no label.
 
 **Closes M2 if proved?** One of the four; see O1.

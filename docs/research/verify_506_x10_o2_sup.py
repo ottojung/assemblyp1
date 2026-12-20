@@ -432,6 +432,77 @@ def block_f():
 
 
 # ---------------------------------------------------------------------------
+# Block H: pairwise TV among the word candidates of the ladder
+# ---------------------------------------------------------------------------
+
+def tv_pair(A, B):
+    """Exact TV between the read laws of two same-length truths whose
+    differing L-windows all have middle V: TV = ||R||_1 / (2h)."""
+    h = len(A)
+    check(h == len(B), "H: same length")
+    MA, MB = profile(A, L), profile(B, L)
+    diff = set(MA) ^ set(MB)
+    check(len(diff) > 0, "H: distinct truths differ")
+    check(all(w[1:L - 1] == V for w in diff), "H: all differing windows have middle v")
+    R = {}
+    for w in diff:
+        eps = 1 if w in MA else -1
+        a, b = w[0], w[-1]
+        for x in LETTERS:
+            for y in LETTERS:
+                ka = Fraction(19, 20) if x == a else Fraction(1, 60)
+                kb = Fraction(19, 20) if y == b else Fraction(1, 60)
+                R[(x, y)] = R.get((x, y), Fraction(0)) + eps * ka * kb
+    R = {k: x for k, x in R.items() if x != 0}
+    norm1 = sum(abs(x) for x in R.values())
+    return len(diff), norm1, norm1 / (2 * h)
+
+
+def block_h():
+    # V_3: the pair
+    _, _, words3 = euler_candidates(family(3))
+    check(len(words3) == 2, "H: two words at c=3")
+    nd, n1, tv = tv_pair(words3[0], words3[1])
+    check((nd, n1, tv) == (6, Fraction(392, 75), Fraction(49, 22500)),
+          "H: V_3 pair TV = 49/22500")
+    # V_4: six words, the exact TV multiset
+    _, _, words4 = euler_candidates(family(4))
+    check(len(words4) == 6, "H: six words at c=4")
+    tvs = Counter()
+    for i in range(6):
+        for j in range(i + 1, 6):
+            nd, n1, tv = tv_pair(words4[i], words4[j])
+            check(n1 == Fraction(392, 75) or n1 == Fraction(1568, 225),
+                  "H: ||R||_1 in {392/75, 1568/225}")
+            tvs[tv] += 1
+    check(tvs == Counter({Fraction(49, 30000): 12, Fraction(49, 22500): 3}),
+          "H: V_4 TV multiset")
+    check(min(tvs) == Fraction(49, 30000), "H: V_4 min TV")
+    # the improved frontier: n U' >= Lambda_u with U' = -ln(1-49/30000)
+    tvp = Fraction(49, 30000)
+    U_lo, U_hi = ln_bound(Fraction(30000, 29951))
+    l2_lo, l2_hi = ln_bound(Fraction(2))
+    l87_lo, l87_hi = ln_bound(Fraction(8, 7))
+    l43_lo, l43_hi = ln_bound(Fraction(4, 3))
+    l54_lo, l54_hi = ln_bound(Fraction(5, 4))
+    l1631_lo, l1631_hi = ln_bound(Fraction(32, 31))
+    lam3_lo, lam3_hi = (l2_lo + l87_lo) / 2, (l2_hi + l87_hi) / 2
+    # Lambda_4 = 3ln2 - (ln3+ln5)/2, ln3 = 2ln2 - ln(4/3), ln5 = 2ln2 + ln(5/4)
+    lam4_lo = 3 * l2_lo - ((2 * l2_hi - l43_lo) + (2 * l2_hi + l54_hi)) / 2
+    lam4_hi = 3 * l2_hi - ((2 * l2_lo - l43_hi) + (2 * l2_lo + l54_lo)) / 2
+    # Lambda_5 = 4ln2 - ln31/2, ln31 = 5ln2 - ln(32/31)
+    lam5_lo = 4 * l2_lo - (5 * l2_hi - l1631_lo) / 2
+    lam5_hi = 4 * l2_hi - (5 * l2_lo - l1631_hi) / 2
+    check(252 * U_hi < lam3_lo, "H: 252 U' < Lambda_3")
+    check(lam3_hi < 253 * U_lo, "H: Lambda_3 < 253 U'")
+    check(443 * U_hi < lam4_lo, "H: 443 U' < Lambda_4")
+    check(lam4_hi < 444 * U_lo, "H: Lambda_4 < 444 U'")
+    check(645 * U_hi < lam5_lo, "H: 645 U' < Lambda_5")
+    check(lam5_hi < 646 * U_lo, "H: Lambda_5 < 646 U'")
+    check(tvp * tvp / 2 <= U_lo, "H: TV'^2/2 <= U'")
+
+
+# ---------------------------------------------------------------------------
 # Block G: the note pins
 # ---------------------------------------------------------------------------
 
@@ -454,6 +525,7 @@ def main():
         block_d()
         block_e()
         block_f()
+        block_h()
         block_g()
     except CheckFailed as error:
         print("FAIL: %s" % error)
