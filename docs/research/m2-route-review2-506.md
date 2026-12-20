@@ -215,7 +215,7 @@ promise-certified-branch statement on
   verifier are *sub-read* - the union of inspected positions per read has
   extent at most `L-1` - is promise-certified on a home class containing
   `S` or `T` (r2-open Theorem 3.2, repair R1).
-- **PROVED (corrected).** Every complete-and-sound branch at the pair needs
+- **PROVED-AUDITED (corrected form).** Every complete-and-sound branch at the pair needs
   `n D_B(q_S,q_T) >= Lambda_u`, i.e. `190`, `333`, `485` total reads at
   `u = 3,4,5` (r2-full Theorem 3.1). The pair's exact structure: the
   `L`-spectra agree on `1197` of `1200` windows, the signed difference is
@@ -711,9 +711,9 @@ second would refute the margin route and force a non-marginal method. It
 serves `O1`. It ranks third because after the pair packet `TB` is exactly
 the remaining `J = 1` gap, both outcomes are decisive, and the quest is
 well posed (`r0 in [4,L]`; no `TB` truth is known or excluded). The
-recommended companions are a complete pair census at `L = 5` for the
-shared-one exclusion and a length-rigidity search, which together would
-empty the two-petal part of `TB`.
+recommended companions are a complete pair census at the next open length
+for the shared-one exclusion and a length-rigidity search, which together
+would empty the two-petal part of `TB`.
 
 **4. `O4`: a separating family beyond pair statistics on `RES \ H_R1`.**
 On the exact collision pair of x10-o4-slice (identical 9-mer spectra,
