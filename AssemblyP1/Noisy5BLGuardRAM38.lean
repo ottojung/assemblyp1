@@ -38,7 +38,8 @@ open AssemblyP1.CleanRAMSparseAccum (regVal at_put_same at_put_other get_of_regV
 open AssemblyP1.Noisy5BLGuardRAM (rJ rOne rAdr rPtr rBase rCnt rTmp rA rAdr2 rTmp2
   rN rI rSumBase rSqBase rA2
   ReadsFlat ReadsMem CntMem AccMem innerCode innerBody innerStep setupCode outerCode
-  outerBody letterPass encode_ne readsMem_ofFn regVal_write sumL sqL sumL_ofFn sqL_ofFn sumL_le sqL_le readCount_le
+  outerBody letterPass encode_ne readsMem_ofFn regVal_write UWordFits sumL sqL
+  sumL_ofFn sqL_ofFn sumL_le sqL_le readCount_le
   innerCode_runs afterCode_runs innerCode_preserves setup_runs regVal_of_preserves)
 open AssemblyP1.Noisy5BLGuardRAM2 (imm_val load_val bin_add_val bin_sub_val
   regVal_execBlock_of_preserves)
@@ -278,7 +279,7 @@ is tied to the read base (`rb + n L`, `rb + n L + 4`, `rb + n L + 8`); here the
 three bases are parameters, each merely disjoint from the read region. -/
 theorem letterPassAt_runs {w L n : ℕ} (s : State w) (r : Fin n → DNARead L)
     (rb cb sb qb : ℕ)
-    (hLw : L < 2 ^ w) (hlayout : rb + n * L + 12 ≤ 2 ^ w)
+    (hLw : L < 2 ^ w) (hstartAll : rb + n * L + L < 2 ^ w) (h4w : 4 < 2 ^ w)
     (hfitS : n * L + L < 2 ^ w) (hfitQ : n * (L * L) + L * L < 2 ^ w)
     (hfit2 : L * L < 2 ^ w) (hw1 : 1 < 2 ^ w)
     (hdisjC : rb + n * L ≤ cb ∨ cb + 4 ≤ rb)
@@ -384,7 +385,7 @@ theorem letterPassAt_runs {w L n : ℕ} (s : State w) (r : Fin n → DNARead L)
               have h3 : done.length * (L * L) ≤ n * (L * L) :=
                 Nat.mul_le_mul_right (L * L) (by omega)
               omega)
-            hfit2 (by omega)
+            hfit2 h4w
         have hAcc1' : AccMem t1 sb qb
             (fun a => sumL (done ++ [Y]) a) (fun a => sqL (done ++ [Y]) a) := by
           obtain ⟨hA1, hA2⟩ := hAcc1
@@ -588,5 +589,43 @@ theorem zero4_runs {w : ℕ} (s : State w) (b : ℕ)
     show (b6.mem (encode w x)).val = (s.mem (encode w x)).val
     rw [h6mem]
     exact congrArg Fin.val (update4_zero_other s.mem b x hb4 hx hout)
+
+/-! ## 5. The concrete instance: the accumulators at `n L + 4` -/
+
+/-- **The letter pass at the guard's bases.**  With the count table at
+`cb = 17`, the sums at `n L + 4` and the square sums at `n L + 8`, the letter
+pass builds the guard's accumulator predicate `AccMem ... (letterSum rr)
+(letterSqSum rr)` in `16 (n L) + 136 n + 13` steps.  The register bases are
+the only inputs left (the register setup is separate). -/
+theorem letterPassAt_concrete {n L u : ℕ} (hLa : LayoutW n L u)
+    (hF : UWordFits n L) (hnL : 17 ≤ n * L)
+    (s : State (width n L)) (rr : Fin n → DNARead L) (rb : ℕ)
+    (hSb : SBw n L + 32 ≤ rb) (hRbW : rb + n * L + L < 2 ^ width n L)
+    (hN : regVal s rN = n) (hLr : regVal s rL = L) (hBase : regVal s rBase = rb)
+    (hCntR : regVal s rCnt = 17) (hSumB : regVal s rSumBase = n * L + 4)
+    (hSqB : regVal s rSqBase = n * L + 8)
+    (hReads : ReadsFlat s rb rr) (hCnt0 : CntMem s 17 (fun _ => 0))
+    (hAcc0 : AccMem s (n * L + 4) (n * L + 8) (fun _ => 0) (fun _ => 0)) :
+    ∃ t, Runs letterPass s t (16 * (n * L) + 136 * n + 13) ∧
+      AccMem t (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr) ∧
+      CntMem t 17 (fun _ => 0) ∧ regVal t rOne = 1 ∧
+      regVal t rCnt = 17 ∧ regVal t rSumBase = n * L + 4 ∧
+      regVal t rSqBase = n * L + 8 ∧ regVal t rL = L ∧ regVal t rI = 0 ∧
+      regVal t rN = n := by
+  have h12 : n * L + 12 ≤ rb := by
+    have h1 : n * L + 12 ≤ SBw n L := hLa.hnL12_SB
+    omega
+  refine letterPassAt_runs s rr rb 17 (n * L + 4) (n * L + 8) hLa.hLW hRbW
+    hF.h4w hF.hfitS hF.hfitQ hF.hfit2 hF.hw1 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
+    hN hLr hBase hCntR hSumB hSqB hReads hCnt0 hAcc0
+  · right; omega
+  · right; omega
+  · right; omega
+  · omega
+  · exact hF.hsb4
+  · exact hF.hqb4
+  · omega
+  · omega
+  · omega
 
 end AssemblyP1.Noisy5BLGuardRAM38
