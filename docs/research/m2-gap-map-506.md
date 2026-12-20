@@ -1194,6 +1194,36 @@ This is a progress summary, not an audit, and it upgrades no label:
 `O2` stays **OPEN** (its audit status is the `AUDIT-STATUS` of `E13`).
 No lower bound for general `O(nL)` algorithms is claimed.
 
+**Progress (session 50, 2026-12-19/20, `research/506-s50-o2win-20261219`,
+UNAUDITED).** [x10-o2-win-506.md](x10-o2-win-506.md) §0 answers the ranked
+packet 7 of the route review and decides neither of its two goals; `O2`
+stays **OPEN**. It states the exact-window kind's one-read law and the
+no-refutation certificate `n_K <= ceil(2u ln2/H^2)`: a certified Hellinger
+lower bound above `2u ln2/N_ub` proves that a given pair forces no
+constant. It searches for a second pair in the in-class A-family
+`S = A^{h_S-1}C`, `T = A^{h_T-1}C` (both in `C_506 cap R2_open` by the
+audited Theorem 2.2 of r2-open) whose exact-window `KL` is computed with
+rigorous rational brackets: the smallest `KL` is `3.93335e-16`
+(`h_T = 1200`, `d = 1`) and no computed pair is refuted (the closest is
+`h_T = 600`, about `4.05` times its threshold); the `d = 1` pairs are not
+certified as non-refuting (`n_K/N_ub` about `2.0`-`2.5`), while the
+`d = 2` pair (`4.98339e-1`) and the existing v-pair (`2.91466e-4`) are.
+A general impossibility over all pairs is **OPEN**. For the `345`-read tag
+it proves that `345` reads need read-law Chernoff information
+`C >= Lambda_3/345 = 1.19808e-3`; the exact-window kind has
+`D_B <= KL/2 < 3.66e-12` and is excluded, the affinity bound does not
+certify any test at `345`, and the read-law `C` is unknown (only
+`TV^2/2 = 2.37135e-6 <= C`), so no tag is constructed. Companion exact
+verifier: `verify_506_x10_o2_win.py` (22967 checks). This is a progress
+note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-20, O2 win/no-tag packet audit).** Independent
+audit [x10-o2-win-506-review.md](x10-o2-win-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_x10_o2_win_audit.py](verify_506_x10_o2_win_audit.py), `13268`
+exact checks default and `16095` with `--slow`, about `37` s and `19` MB
+peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2W-1-R-O2W-8 (applied on this audit branch); item 1 FAILs as delivered and is corrected by R-O2W-1, every other item passes after its repairs, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
@@ -4223,6 +4253,61 @@ mutations still survive them after the added parser); item 8 (this entry)
 upgraded; `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4D-1-R-O4D-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-20, O4 slice-remainder packet;
+unaudited).** The note [x10-o4-slice-506.md](x10-o4-slice-506.md) (exact
+verifier [verify_506_x10_o4_slice.py](verify_506_x10_o4_slice.py)) works on
+the first piece `RES \ H_R1` of E22, split as `H_T u R_res` by
+[x10-res-506.md](x10-res-506.md) Section 7. It adds: the BEST candidate
+bound `|C(T)| <= E! 2^E` for the rotation classes sharing one `10`-mer
+multiset, `E = L - |supp D_9|` (Lemma 4.1), so `E = O(1)` gives `O(1)`
+candidates; the `E <= 1` spectrum-level class with a unique realization
+(Theorem 3.4), decoded by the audited `9`-mer front end plus whole-read
+`10`-mer thresholds whose exact constants are pinned (`Q1 = 1581186115547/3840000000000 < 1/2`);
+and an exact collision at `L = 2000`: two primitive words of the piece with
+identical `9`-mer spectra, identical `10`-mer multisets and identical
+labelled pair counts at **every** lag, in distinct rotation classes
+(Theorem 5.1), which proves that pair statistics of any number of lags
+cannot separate the candidate list on this piece. The tag-`22`
+certificate interface is fixed and proved `O(nL)`, slice `(P-sound)` and
+`(P-complete)` under separation (Theorem 6.1). The remaining content is
+exactly: a separating `O(1)` family that is not pair-only, an `O(nL)`
+candidate enumeration at the yardstick (Lemma 4.1 gives it for `E = O(1)`),
+the `E <= 1` intersection with the piece, and the `B > L` bookkeeping.
+None of this closes E22: the piece is not decoded, `H_T` remains the only
+closed part of it, and O4 stays **OPEN**.
+
+**Independent audit (2026-12-20, O4 slice-remainder audit).** The note
+[x10-o4-slice-506.md](x10-o4-slice-506.md) is independently audited in
+[x10-o4-slice-506-review.md](x10-o4-slice-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_slice_audit.py](verify_506_x10_o4_slice_audit.py),
+`27660` exact checks in about `4` s (`24` MB; `--long` `67681`), no shared
+code): item 1 (Lemma 4.1, the
+`E = O(1)` candidate generation) **PASS**; item 2 (the `E <= 1` class,
+Theorem 3.4 and the front end with every constant) **PASS with repairs
+R-O4SL-4, R-O4SL-5** (the per-read mean is `mu(U)`, not `mu(U) L`; the constants `Q1`,
+`p`, the four Bernstein coefficients and `T22 <= 3 x 10^12 N*` all reproduce
+exactly); item 3 (the collision) **PASS with repair R-O4SL-1** (the displayed
+`N_d(G,C)` formula was wrong; the collision itself is verified independently
+at `L = 2000`: equal `9`-mer spectra, equal `10`-mer multisets, equal labelled
+pair counts at every one of the `1999` lags, distinct rotation classes, and
+membership in `RES \ H_R1` under the recorded readings); item 4 (scope)
+**PASS with repair R-O4SL-2** (Lemma 4.2's "`M = O(1)` is forced" is wrong:
+`O(M K L) = O(nL)` at `n = O(L polylog L)` allows `M = O(L polylog L)`; the
+pair-only refutation and the "method class, not the leaf" scope stand);
+item 5 (tag `22`) **PASS with repair R-O4SL-3** (`check_22` is deterministic
+`O(nL)` and `(P-complete)` with the enumeration bound, but `(P-sound)` is
+proved only for `E(T_S) <= 1`: the threshold classification fails for general
+`S`, exact counterexample `S = A^{1999}C`, `U = A^9G`; the general clause
+stays **OPEN**); item 6 (the `9`-mer excess census) **PASS** (the correction
+is real and every reported number uses it); item 7 (failed approaches)
+**PASS with R-O4SL-2**; item 8 (scope) **PASS**; item 9 (the verifier)
+**PASS with repairs R-O4SL-6, R-O4SL-7** (the check counts are now asserted;
+`15` of `20` statement-level mutations still survive its substring pins, which
+the audit verifier's exact parser covers); item 10 (this entry) **PASS**. No
+leaf is upgraded; `(Info-Upper)` stays a **conjecture** and O4 stays
+**OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4SL-1-R-O4SL-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -6333,6 +6418,9 @@ AUDIT-STATUS: <<Independent audit `o7denseaudit-20261219` (2026-12-19), [x10-o7-
 **Pair form at `[40000,46000]` not decided; dense certificate and chain both obstructed (2026-12-19, `o7m1` packet; unaudited).** [x10-o7-m1-506.md](x10-o7-m1-506.md) §0 (exact verifier [verify_506_x10_o7_m1.py](verify_506_x10_o7_m1.py), `OK (17974 exact checks)`, no shared code). It attacks the pair form `(M1) => (M0)` on `[40000,46000]`, where `(M1)` is proved (m0 Theorem M0-6, repaired scope). Proved: only the rescaled coefficient recurrence `(k+1) w_{k+1} = (L-d+1121d-1122k) w_k + 1121(L-k+1) w_{k-1}` for `w_k = c_k/19^{L-d-k}` (Lemma M1-1), verified against the direct binomial formula at small `L`. Not decided: `(MW)` at these `L` - the be certificate fails at every window type at the seven checked dense `L` (dense note, R-O7D-1--5), and the four-coordinate chain of anti5 was not completed in the dense regime (its third-moment term is already at the `1/50` boundary at `L = 40000` with the available moment bounds `rho_1 <= 2 f/sigma_1`, and the exact big-integer runs were killed by memory pressure). No box witness is known (which together with `(M1)` would refute the pair form) and no proof is known. `(M1)` stands, `(M0)`/`(6.1)` at `[40000,46000]` stay **OPEN**, the exact range `[4,464] u [466,600]` and the failure at `465` are untouched. O7 remains **OPEN**; E27 keeps its label.
 
 AUDIT-STATUS: <<Independent audit `o7m1audit-20261219` (2026-12-19), [x10-o7-m1-506-review.md](x10-o7-m1-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_m1_audit.py](verify_506_x10_o7_m1_audit.py), 27118 exact checks default (54765 with --long), no shared code, about 61 s at 31 MB peak, under 1.5 GB): overall **PASS with repairs** (R-O7M1-1--R-O7M1-7; O7 remains OPEN, E27 keeps its label): item 1 **PASS with repairs** (the status is accurate - the pair form is neither proved nor refuted on [40000,46000], no new L is decided, Lemma W and O7 stay OPEN, no milestone completion - but the packet verifier's docstring claimed the opposite, "Decides (6.1) ... NEGATIVELY ... (Theorem M1-4)", repaired R-O7M1-3); item 2 **PASS with repairs** (the third-moment obstruction is real and recorded as an obstruction, not a proof: at L = 40000 the target verifier's expression holds with squared ratio 0.9807, while the available be-note moment bound 2 f/sigma_1 gives 1.58 times it, i.e. the term already exceeds 1/50; at L = 46000 even the target expression is 21 times the bound; the note's display `rho_1 <= 2 f sigma^{-2}` and its growth sentence were wrong - R-O7M1-1/R-O7M1-2); item 3 **PASS with repairs** (the seven dense L, the [4,600]\\{465}, [601,640] and 5000 sweep and the fourteen mean-shift exceptions are correctly attributed; the barrier is a [4,600] computation - R-O7M1-6); item 4 **PASS** (stationarity is only a recommendation; no proof of (MW) is attempted and nothing unproved is stated as proved); item 5 **PASS with repairs** (every exact computation in the note is reproduced, except the L = 40000 term as stated, which is R-O7M1-1; every open item is labelled open); item 6 **PASS** (O7 OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not complete, no merged statement contradicted, exactly epsilon = 1/20, no axiom/sorry/admit); item 7 **PASS with repairs** (the target verifier reruns OK (17974) at 24 MB; 22 mutations tried, 9 killed, 13 survived, including C1 -> 1/2, five chain constants, V <= 2 -> V <= 200 and four check deletions; exact field parsing exists but the note has no pin table, so the [E]/[F] pin machinery is dead code - R-O7M1-3/R-O7M1-4); item 8 **PASS with repairs** (the paragraph is accurate except the recurrence's last term L+d-k+1, which is L-k+1 - R-O7M1-5 - it is labelled unaudited and upgrades no label)>>
+
+**Independent audit (2026-12-20, `o7btagaudit` packet).** [x10-o7-btag-506-review.md](x10-o7-btag-506-review.md) §0 (independent audit verifier [verify_506_x10_o7_btag_audit.py](verify_506_x10_o7_btag_audit.py), `OK (19 exact checks)` default, `--long` adds the closed-form shift scan `L = 4..290` plus the fourteen exceptions, peak memory < 100 MB, no code shared with any other 506 verifier). Independently recomputed from scratch: the shift identities (item 1), the signed spectral identity with exact `TV <= 2/m` (item 2), the exact three-value mean structure with `D_A` signs tabulated (item 3), the closed-form per-read moments with `O(K_L)` cost and one exact value (item 4), the shift scan at `n = n_L` -- `shift >= 5` somewhere for every `L in [4,290]`, `w_1` maximising `shift^2` with `|shift| >= 60` at all fourteen exceptions (item 5). Confirmed the note does not claim `E[Psi_Z]` at `n_L` is exactly computable (item 6). Confirmed Lemma W is proved at the pair but not in general, and no "Lemma SEP" is claimed in the O7 leaf notes (item 7). Confirmed the MW claim holds at every `L in [4,600]` except `465`; `465` and `L >= 601` stay OPEN (item 8). Scope: O7 stays OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not claimed complete, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit` (item 9). The btag verifier reruns OK; 12 further mutations tried, all killed or recorded as weakened pins (item 10). The O7 entry text is accurate, labelled unaudited, upgrades no label (item 11).
+AUDIT-STATUS: <<Independent audit `o7btagaudit-20261220`, [x10-o7-btag-506-review.md](x10-o7-btag-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_btag_audit.py](verify_506_x10_o7_btag_audit.py), `OK (19 exact checks)`, no shared code): overall **PASS with repairs** (R-O7BT-1--R-O7BT-8; O7 remains OPEN, E27 keeps its label): item 1 **PASS** (shift identities and the window family, exhaustive over every read for `L = 2..6`); item 2 **PASS** (signed spectral identity exact on every read for `L = 2..4`, exact `TV <= 2/m`, mean identity for every statistic); item 3 **PASS** (exact three-value mean structure `Delta(A^L)=Delta(B)=D_A`, `Delta(w_0)=Delta(w_{L-1})=-D_A`, `Delta(w_j)=D_M` for `1 <= j <= L-2`, recomputed exactly at `L = 2..10`); item 4 **PASS** (closed-form per-read moments, `O(K_L)` cost per window confirmed, exact `G_0(L=4,d=0)` value checked against direct evaluation); item 5 **PASS** (closed-form shift scan at `n = n_L`: some window has `shift >= 5` for every `L in [4,290]`; at all fourteen exceptions `398, 420, 421, 443, 465, 487, 509, 510, 531, 532, 553, 554, 575, 576` the middle window `w_1` maximises `shift^2` with `|shift| >= 60`; `D_A` signs recomputed exactly and they flip with `L` as tabulated); item 6 **PASS** (the note states plainly that `E[Psi_Z]` at `n_L` is not exactly computable; no overclaim); item 7 **PASS** (Lemma W restricted to the support projection is stated exactly and is not proved; no "Lemma SEP" is claimed anywhere in the leaf notes at this scope); item 8 **PASS** (the claim "`(MW)` is proved at `n_L` for every `L in [4,600]`" is confirmed only as "`L != 465`": the audited o7m1/o7be notes prove `(MW)` at every `L in [4,600]` except `465`; `465` and `L >= 601` stay OPEN; any wording saying "465 included" is narrowed accordingly); item 9 **PASS** (scope: O7 stays OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not claimed complete, exactly `epsilon = 1/20`, no `axiom`/`sorry`/`admit`, no merged claim reintroduced); item 10 **PASS** (the mw packet verifier reruns `OK (15 exact checks)`; independent audit verifier prints `OK`; 12 further mutations tried on the btag verifier, all killed or recorded as weakened pins); item 11 **PASS** (the O7 gap-map entry text is accurate, labelled unaudited, upgrades no label; this AUDIT-STATUS added to the entry). Every packet item passes after the repairs.>>
 
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
