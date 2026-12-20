@@ -5348,8 +5348,12 @@ words certified in `RES'`) finds no `RES'''` member and no above-gate word
 with `Psi <= s`: `X6080` reproduces its audited display, `W_hi` has
 `P = 0.382081604771662` with `Psi_0 = +0.088536`, and `W_lo` refutes the
 ungated inequality with `Psi_0 = +0.022751` at `P = 0.303814505127024 <= 1/3`.
-The margin line is crossed only below the gate on this family. The universal
+The exact words bracket the margin line with `W_hi` above the gate and `W_lo`
+below it; the screen places the crossing below the gate (evidence only, repair
+R-O5F-5). The universal
 far-singleton statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5fsaudit-20261220` (2026-12-20), [x10-o5-fs-506-review.md](x10-o5-fs-506-review.md) §0. Verdicts (audit verifier `verify_506_x10_o5_fs_audit.py`, my own code, 111 primes below 2.6e6 disjoint from every O5 prime set on record, 3835 checks, 0 failed, `OK`): overall **PASS with repairs** R-O5F-1--R-O5F-8 (applied on this audit branch); the Q form, the saturation lemma, the far-singleton reduction at its `RES'` scope, the failed-approach records, the long-`T` shape, the satisfiable box and the scope all stand, and the three family rows are independently reproduced with a disjoint prime set; the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 

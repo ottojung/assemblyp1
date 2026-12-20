@@ -80,9 +80,10 @@ def atanh_bounds(z, terms):
         lo += term
         hi += term
         if k == terms:
-            # remainder bounded by the next positive term
+            # positive decreasing series with ratio at most z^2:
+            # tail <= next term / (1 - z^2)
             nxt = z ** (2 * k + 3) / (2 * k + 3)
-            hi += nxt
+            hi += nxt / (1 - z2)
         z = z  # keep
     return Fr(lo), Fr(hi)
 
@@ -113,7 +114,8 @@ def sqrt_bracket(x, digits=25):
 Q = Fr(19, 20)
 P_LOC = Q ** 16 * Fr(7, 4)
 LN2_LO, LN2_HI = ln_bounds(Fr(2), 140)
-S400_LO, S400_HI = sqrt_bracket(LN2_HI / 800)
+S400_LO, _ = sqrt_bracket(LN2_LO / 800)
+_, S400_HI = sqrt_bracket(LN2_HI / 800)
 C_THR = 2 - 2 * P_LOC + Fr(1, 10)
 
 
@@ -124,7 +126,7 @@ def block_constants():
     check(Fr(693147, 10 ** 6) < LN2_LO < LN2_HI < Fr(693148, 10 ** 6),
           "[0] ln 2 brackets inside (0.693147, 0.693148)")
     check(LN2_HI - LN2_LO < Fr(1, 10 ** 20), "[0] ln 2 brackets tight")
-    check(S400_LO ** 2 <= LN2_HI / 800 and LN2_HI / 800 <= S400_HI ** 2,
+    check(S400_LO ** 2 <= LN2_LO / 800 and LN2_HI / 800 <= S400_HI ** 2,
           "[0] s(400) bracket")
     check(Fr(29435250, 10 ** 9) < S400_LO < S400_HI < Fr(29435251, 10 ** 9),
           "[0] s(400) brackets inside (0.029435250, 0.029435251)")
@@ -986,10 +988,14 @@ def main():
     block_toys()
     block_validate()
     ok = run_family()
-    if ok:
-        block_decisions()
-        if not compute_only:
-            block_note()
+    if not ok:
+        # repair R-O5F-8: a chunk-limited run is not a complete run
+        print("%d checks, %d failed" % (CHECKS, len(FAILS)))
+        print("INCOMPLETE (residue pass stopped early; rerun to continue)")
+        return 2
+    block_decisions()
+    if not compute_only:
+        block_note()
     print("%d checks, %d failed" % (CHECKS, len(FAILS)))
     print("OK" if not FAILS else "FAILED")
     return 0 if not FAILS else 1
