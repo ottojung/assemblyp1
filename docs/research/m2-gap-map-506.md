@@ -1077,6 +1077,29 @@ out-degree everywhere), so `r0 <= L-1` is not proved and `r0 in [4, L]`
 stands. The gap-map paragraph's `170` was corrected to `171` (R-O1P-2). No
 leaf is upgraded: `O1` stays **OPEN**.
 
+**Progress, not a closure (2026-12-20, O1 exact joint-pattern covariance
+packet).** The note [x10-o1-jp-506.md](x10-o1-jp-506.md) §7 (not
+independently audited; exact verifier
+[verify_506_x10_o1_jp.py](verify_506_x10_o1_jp.py), 281 checks, 173 pinned
+exact values, totals pinned) computes the exact covariance of joint pattern
+statistics. The per-coordinate second moment at a matched read position is
+exactly `V = 3307/3136`, not `alpha^2 = 3481/3136`, so
+`Var(Z_P) <= V^{span+1}` for every truth (Corollary 2.3). Along the
+eligible chain the exact variance of a product weight is
+`(A+kB)/H_k - (a+kb)^2/H_k^2` with `H_k = H_- + kp`, whose derivative
+numerator is linear, so its exact maximum over **all** eligible spectra
+costs `O(1)` exact operations after one `O(q^2 s r)` accumulation
+(Theorems 4.1-4.2); this repairs the cost sentence of
+[x7-balance-506.md](x7-balance-506.md) Proposition 4.6. The joint arm is
+`(P-sound)` at the unchanged `52500 C_eff` scale (Theorem 5.1) and
+`(P-complete)` on `J*` (Theorem 5.3), which contains the searched
+single-pattern active parts (Corollary 5.4); the triangle factor `P` is
+replaced by `kappa <= P` (Theorem 5.5). The arm is `O(nL)` when
+`P^2 q^2 r <= 2^28 U^3` and `P r q = O(L)` (Theorem 6.1); at the vertex
+degree `P = O(1)` is forced. `TB subset J*` is not proved, `r0 in [4,L]`
+stands (R-O1P-1), and no selector or constant changes. `O1` stays
+**OPEN**.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both

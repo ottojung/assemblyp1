@@ -391,8 +391,6 @@ def block_C():
         check(brute_vmoments(word, 4, offsets, v)
               == formula_vmoments(counts, len(word), offsets, v),
               "[C] v-moments %s" % word)
-        Ai = [sum(v[i].values()) for i in range(3)]
-        Q = sum(v[i][a] * v[j][a] for a in ALPHA for i in range(3) for j in range(3))
         for x in ALPHA:
             for i in range(3):
                 for j in range(3):
@@ -458,6 +456,10 @@ def block_D():
     best, bestk = derivative_candidates(Hm, p, Kmax, A, B, a, b)
     values = [fval(k, Hm, p, A, B, a, b) for k in range(Kmax + 1)]
     pinned(best, max(values), "[D] exact chain maximum")
+    pinned(best, F(133155536643, 1542048972800), "[D] chain maximum value")
+    var3 = F(9, 2) * (BETA ** 2) ** 3 + F(1, 4)
+    pinned(var3, F(395045292497, 61681958912), "[D] triangle variance at r = 3, q = 2")
+    check(best < var3, "[D] exact chain maximum < triangle variance")
     # the maximum is interior: the derivative branch is exercised
     pinned(bestk, 1, "[D] interior maximizer")
     # the derivative numerator is linear: check on the whole grid
@@ -496,6 +498,9 @@ def block_E():
         nmin += 1
     pinned(nmin, 533, "[E] vertex numerator needed with the V base")
     check(V < a2, "[E] V < alpha^2")
+    check(F((L_HOME - 1) ** 2, 2) * a2 ** (L_HOME - 1) + F(1, 4)
+          > 10 ** 11 * V ** (L_HOME - 1),
+          "[E] Var_{L-1} exceeds 10^11 times the exact base at L = 400")
     check(V ** 2 > a2, "[E] V^2 > alpha^2 (the two bases cross at degree 2)")
     pinned(a2 / V, F(3481, 3307), "[E] alpha^2/V")
 
@@ -559,7 +564,7 @@ def main():
     block_E()
     block_F()
     block_G()
-    if (CHECKS, PINNED) != (277, 171):
+    if (CHECKS, PINNED) != (281, 173):
         raise AssertionError("check total drifted: %r" % ((CHECKS, PINNED),))
     print("OK %d checks passed (%d pinned exact values)" % (CHECKS, PINNED))
     return 0
