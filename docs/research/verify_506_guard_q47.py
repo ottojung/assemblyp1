@@ -346,8 +346,10 @@ def verify(ram41: str, ram42: str, main: str, gap: str, note: str) -> None:
         check(marker in noted, "the note no longer marks as not done: " + marker)
     check("still prepared inputs and E43 stays OPEN" in noted,
           "the note's opening status no longer says E43 stays OPEN")
-    for token in ("`6 k + 1`", "`6 L + 11`", "`(16 * L + 136) * full.length + 1`"):
-        check(token in note, f"the note no longer states the cost {token}")
+    for token, count in (("`6 k + 1`", 2), ("`6 L + 11`", 3),
+                         ("`(16 * L + 136) * full.length + 1`", 1)):
+        check(noted.count(token) == count,
+              f"the note's occurrences of the cost {token} changed")
 
 
 def run_mutations(ram41: str, ram42: str, main: str, gap: str, note: str) -> None:
