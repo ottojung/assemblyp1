@@ -6197,6 +6197,33 @@ AUDIT-STATUS: <<Independent audit `o7mwaudit-20261219` (2026-12-19), [x10-o7-mw-
 
 AUDIT-STATUS: <<Independent audit `o7denseaudit-20261219` (2026-12-19), [x10-o7-dense-506-review.md](x10-o7-dense-506-review.md) §0. Verdicts (audit verifier [verify_506_x10_o7_dense_audit.py](verify_506_x10_o7_dense_audit.py), 1931 exact checks, no shared code, 174 MB peak, under 1.5 GB): overall **PASS with repairs** (R-O7D-1--R-O7D-5; O7 remains OPEN, E27 keeps its label): item 1 **PASS** (the recurrence re-derived and checked against a direct binomial route for L = 2..40, d <= 3, every k <= K_L, exact divisibility; the no-truncation identity checked against the full k > K_L tail of the complete pmf for L = 2..60, the tail nonzero); item 2 **PASS with repairs** (the 64-digit isqrt brackets are rigorous and no floating point enters any decision; R-O7D-1: both d forms and the eps' form use sqn = isqrt(n), and the eps bracket form uses sqrt_lower(Var_g), so the displayed forms are one-sided and do not by themselves prove d <= 0 or eps > margin - the audit verifier checks the opposite brackets (isqrt(n)+1, sqrt_lower for d, sqrt_upper for eps) and the exact n-based forms, and all seven dense L have d <= 0 and eps > margin at every window type); item 3 **PASS** (all seven dense L recomputed independently, every window fails, the 28 Table 1 pins reproduced as exact floors with both brackets agreeing; no dense L certified); item 4 **PASS with repairs** (R-O7D-4: the [G] z mutation is 3/2, not 1; reverting the f9978f28 forms as mutations, the d_pos_exact revert is killed but the dropped z_den in d_pos_sqrt and the mixed eps form SURVIVE the final verifier, as does a reversed sqrt bracket - recorded, a verifier-strength limitation); item 5 **PASS** ([4,600] with exactly 465 uncertified, the be Table 1, [601,640], and L = 5000 with shift >= 47261/50, E >= 445558, eps <= 109/10^10, all reproduced); item 6 **PASS** (no dense L certified, (MW)/the pair form/(M0)/(6.1) for L >= 601/O7 stay OPEN, E27 keeps its label, no leaf upgraded, milestone 2 not claimed, exactly epsilon = 1/20, no axiom/sorry/admit); item 7 **PASS with repairs** (the target verifier reruns OK (1260 exact checks) at 40.8 MB and OK (1941) with --long at 40.4 MB under ulimit -v 1500000; 15 mutations tried, 12 killed, 3 survived as above; R-O7D-2: DENSE is self-generated, not parsed from the note, and Table 1's floors are bracket floors shown two-sided; R-O7D-3: [C-long] is not a second route); item 8 **PASS with repairs** (this paragraph is accurate about what was computed, labelled unaudited, and upgrades no label; it carries the note's one-sided phrasing repaired in R-O7D-1, and this AUDIT-STATUS is added)>>
 
+**Support-projection tag with a minimal-denominator gate; the `B`-scaled separation lemma is the exact residual (2026-12-20, `o7btag` packet; unaudited).**
+The note [x10-o7-btag-506.md](x10-o7-btag-506.md) §0 (exact verifier
+[verify_506_x10_o7_btag.py](verify_506_x10_o7_btag.py), `OK (9398 exact
+checks)`, under a minute, no shared code) attacks this leaf at the m2route
+rank 1. Proved there: Lemma REF, the candidate's noisy window law
+`q_g(w)` on its own support `T(g)` is exactly
+`(1/m) sum_delta prod_k K(g_{i+k}, g_{i+k+delta})` and is computable in
+`O(m^2 L) <= O(nL)` under the envelope (no `(O3)`, no `|g| <= B`, no `h`);
+Lemma DEN, `h_min(p_S) = lcm_w den(p_S(w)) = |S|` for every class truth
+(so `h = b h_min` has `b = 1`; Theorem R of
+[psound-noncentral-506.md](psound-noncentral-506.md) §0 imported audited),
+and `m = h_min(p_g)` together with `q_g = q_S` forces `g` to be a rotation
+of `S`. Hence the gate alone rejects every identical-read-law candidate
+(Theorem E pairs, including the `L = 9` pair), which no read-based statistic
+can separate. The tag `BTAG` (tag 10: envelope, shared core, gate, two-sided
+Bernstein band around the exact `q_g` on `T(g)`) is fixed, deterministic and
+`O(nL)` worst case, complete for every class truth, and sound with error
+`2^-u` on the explicit gap slice (Lemma SEP, the `B`-scaled projection
+separation lemma, is stated exactly and remains **open**; it is Lemma W
+restricted to the support projection). At the two-run pair the gate passes
+(`h_min(p_{g_L}) = m`, correcting the natural but false inference from the
+width-`(L-1)` proportionality) and the band separates exactly on
+`L in [4,493]` and provably not for `L >= 494`; at the Theorem Blind pair
+([lemmaw-select-506.md](lemmaw-select-506.md) §0) the gate passes both words,
+the fixed-order part is blind by that theorem, and the projection gap is not
+determined by the imported facts. O7 remains **OPEN**; E27 keeps its label.
+
 **Closes M2 if proved?** It would discharge the `(P-sound)` halves of O1-O5
 at once, but each branch still needs its `(P-complete)` half; it does not by
 itself close M2.
