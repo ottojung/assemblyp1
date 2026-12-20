@@ -210,10 +210,12 @@ It checks no proof term; those are checked by `lake build`.
 - **Failed approaches.** (a) A first `readLoop_runs` draft re-proved the
   word-fit arithmetic inside the induction and exhausted the heartbeat
   budget; extracting `sumL_read_fit`/`sqL_read_fit` as small lemmas fixed it.
-  (b) A draft with `set_option maxHeartbeats 4000000` on the read loop was
-  killed for memory, so the final proof stays at `1200000` on the induction
-  only.  (c) Querying `regVal_execBlock_of_preserves` with `_` for the state
-  leaves the width a metavariable; the state must be given explicitly.
+  (b) A draft of the read loop with `set_option maxHeartbeats 4000000` was
+  killed for memory, so the final `readLoop_runs` uses `1200000`; the two
+  extracted fit lemmas themselves still carry `4000000` (they are short
+  proofs, not the induction).  (c) Querying
+  `regVal_execBlock_of_preserves` with `_` for the state leaves the width a
+  metavariable; the state must be given explicitly.
 - **Recommended next packet.** Finish the `(Q)` group loop: prove the group
   register setup, the eight-word zeroing, the cardinality store, the pointer
   advance and the group-loop invariant `memVal (qbase + k) = qOff u rr k`,

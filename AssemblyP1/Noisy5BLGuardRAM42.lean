@@ -9,7 +9,7 @@ in-program (#506 milestone 3, exactly `epsilon = 1/20`, E43)
 The `(Q)` stage of the guard reads a per-group table `QTabMem` (nine words
 per group: the group cardinality, the four letter sums and the four squared
 letter sums of `qGroup n (GQ u) j`) from the prepared input bundle.  This
-module builds that table in-program from the reads:
+module starts building that table in-program from the reads:
 
 * `sum_readGroup`: the group sums are sums over the consecutive read indices;
 * `sumL_groupReads`/`sqL_groupReads`: the running letter sums of a group's
@@ -17,9 +17,10 @@ module builds that table in-program from the reads:
 * `readLoop_runs`: the read loop (`outerBody` repeated over a read list)
   accumulates the letter sums and square sums, with an exact cost
   `(16 L + 136) * full.length + 1`;
-* `qTabLoop_runs`: the group loop over all `GQ u` groups, zeroing each
-  group's words, storing its cardinality and running its read loop, and
-  establishing `QTabMem` at the end.
+* `qCardBlock_runs`: the cardinality block of one group.
+
+The group register setup, the per-group zeroing, the group loop and the
+`QTabMem` assembly are not in this module; they remain for a later packet.
 
 No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`,
 `opaque` or `extern` is used.

@@ -124,6 +124,17 @@ def signature(src: str, name: str, kind: str = "theorem") -> str:
     return norm(rest[:i])
 
 
+def runs_cost(sig: str, code: str) -> str:
+    """The exact cost argument of the ``Runs CODE s t COST`` conclusion."""
+    m = re.search(r"Runs " + re.escape(code) + r" s t (\((?:[^()]|\([^()]*\))*\)|\S+)", sig)
+    if not m:
+        raise Fail(f"no Runs conclusion for {code}")
+    tok = m.group(1)
+    if tok.startswith("(") and tok.endswith(")"):
+        tok = tok[1:-1]
+    return tok
+
+
 def program(src: str, name: str) -> str:
     """The normalised body of a ``def`` (after ``:=``)."""
     m = re.search(r"^def\s+" + re.escape(name) + r"\b", src, re.M)
@@ -149,6 +160,12 @@ def program(src: str, name: str) -> str:
 # ---------------------------------------------------------------------------
 
 WHOLE_41 = {
+    "b2Setup_length":
+        ': b2Setup.length = 4',
+    "b2Body_length":
+        ': b2Body.length = 2',
+    "b2Store_length":
+        ': b2Store.length = 2',
     "b2Loop_runs":
         '{w : ℕ} (s : State w) (a k : ℕ) (hK : regVal s rKB = k) (hAcc : regVal s rAccB = a) (hC : regVal s rC56 = 56) (hOne : regVal s rOne = 1) (hFit : ∀ i ≤ k, a * 56 ^ i < 2 ^ w) : ∃ t, Runs b2Loop s t (6 * k + 1) ∧ regVal t rKB = 0 ∧ regVal t rAccB = a * 56 ^ k ∧ regVal t rC56 = 56 ∧ regVal t rOne = 1 ∧ (∀ r : Reg, r ∉ [rKB, rAccB] → regVal t r = regVal s r) ∧ t.mem = s.mem',
     "b2Code_runs":
@@ -158,6 +175,18 @@ WHOLE_41 = {
 }
 
 WHOLE_42 = {
+    "qTabMem_iff":
+        '{w n L u : ℕ} {s : State w} {base : ℕ} {r : Fin n → DNARead L} : QTabMem s base n L u r ↔ ∀ j : Fin (GQ u), QTabMemAt s base n L u r j',
+    "mem_of_memVal":
+        '{w : ℕ} {s : State w} {a v : ℕ} (h : memVal s a = v) : s.mem (encode w a) = encode w v',
+    "groupReads_length":
+        '{n L u : ℕ} (rr : Fin n → DNARead L) (j : Fin (GQ u)) : (groupReads rr j).length = qStop n (GQ u) j.val - qStart n (GQ u) j.val',
+    "groupReads_get":
+        '{n L u : ℕ} (rr : Fin n → DNARead L) (j : Fin (GQ u)) {k : ℕ} (hk : k < (groupReads rr j).length) : (groupReads rr j).get ⟨k, hk⟩ = rr ⟨qStart n (GQ u) j.val + k, by rw [groupReads_length] at hk have := qStop_le (n := n) (G := GQ u) (j := j.val) j.isLt omega⟩',
+    "sumL_read_fit":
+        '{n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u) {full : List (DNARead L)} (hFullN : full.length ≤ n) {done : List (DNARead L)} (hDone : done.length ≤ full.length) (Y : DNARead L) (b : DNA) : sumL done b + readCount Y b < 2 ^ width n L',
+    "sqL_read_fit":
+        '{n L u : ℕ} (hF : GateFacts n L u) {full : List (DNARead L)} (hFullN : full.length ≤ n) {done : List (DNARead L)} (hDone : done.length ≤ full.length) (Y : DNARead L) (b : DNA) : sqL done b + (readCount Y b) ^ 2 < 2 ^ width n L',
     "readLoop_runs":
         '{n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u) (s : State (width n L)) (full : List (DNARead L)) (start cb sb qb nn : ℕ) (hstartB : start + full.length * L + L < 2 ^ width n L) (hcb4 : cb + 4 ≤ 2 ^ width n L) (hsb4 : sb + 4 ≤ 2 ^ width n L) (hqb4 : qb + 4 ≤ 2 ^ width n L) (hCS : cb + 4 ≤ sb) (hCQ : cb + 4 ≤ qb) (hSQ : sb + 4 ≤ qb) (hdisjRead : start + full.length * L ≤ cb ∨ cb + 4 ≤ start) (hrbStart : rbW n L u ≤ start) (hFullN : full.length ≤ n) (hsbR : sb + 4 ≤ rbW n L u) (hqbR : qb + 4 ≤ rbW n L u) (hLr : regVal s rL = L) (hNr : regVal s rN = nn) (hI : regVal s rI = full.length) (hPtr : regVal s rPtr = start) (hCntR : regVal s rCnt = cb) (hSumB : regVal s rSumBase = sb) (hSqB : regVal s rSqBase = qb) (hOne : regVal s rOne = 1) (hCnt0 : CntMem s cb (fun _ => 0)) (hAcc0 : AccMem s sb qb (fun _ => 0) (fun _ => 0)) (hReads0 : ReadsMem s start full) : ∃ t, Runs (.loop rI outerBody) s t ((16 * L + 136) * full.length + 1) ∧ regVal t rI = 0 ∧ regVal t rPtr = start + full.length * L ∧ AccMem t sb qb (sumL full) (sqL full) ∧ CntMem t cb (fun _ => 0) ∧ regVal t rOne = 1 ∧ regVal t rCnt = cb ∧ regVal t rSumBase = sb ∧ regVal t rSqBase = qb ∧ regVal t rL = L ∧ regVal t rN = nn ∧ (∀ x : Word (width n L), (∀ b : DNA, x ≠ encode _ (cb + b.val)) → (∀ b : DNA, x ≠ encode _ (sb + b.val)) → (∀ b : DNA, x ≠ encode _ (qb + b.val)) → t.mem x = s.mem x)',
     "sum_readGroup":
@@ -168,6 +197,8 @@ WHOLE_42 = {
         '{n L u : ℕ} (rr : Fin n → DNARead L) (j : Fin (GQ u)) (a : DNA) : sqL (groupReads rr j) a = groupLetterSqSum rr (qGroup n (GQ u) j.val) a',
     "qCardBlock_runs":
         '{n L u : ℕ} (hF : GateFacts n L u) (_hLa : LayoutW n L u) (s : State (width n L)) (j : ℕ) (hj : j < GQ u) (hG : regVal s rG = j) (hOne : regVal s rOne = 1) (hGt : regVal s rGt = GQ u) (hN : regVal s rN = n) : ∃ t, Runs (block qCardBlock) s t 15 ∧ regVal t rCard = (qGroup n (GQ u) j).card ∧ regVal t rTmp = qStart n (GQ u) j ∧ regVal t rTmp2 = qStop n (GQ u) j',
+    "qCardBlock_length":
+        ': qCardBlock.length = 7',
 }
 
 PROGS = {
@@ -176,6 +207,16 @@ PROGS = {
     "b2Loop": ".loop rKB (block b2Body)",
     "b2Store": "[.imm rAdr 2, .store rAdr rAccB]",
     "b2Code": ".seq (block b2Setup) (.seq b2Loop (block b2Store))",
+    "QTabMemAt":
+        "s.mem (encode w (base + 9 * j.val)) = encode w ((qGroup n (GQ u) j.val).card) ∧ "
+        "(∀ a : DNA, s.mem (encode w (base + 9 * j.val + 1 + a.val)) = "
+        "encode w (groupLetterSum r (qGroup n (GQ u) j.val) a)) ∧ "
+        "(∀ a : DNA, s.mem (encode w (base + 9 * j.val + 5 + a.val)) = "
+        "encode w (groupLetterSqSum r (qGroup n (GQ u) j.val) a))",
+    "groupReads":
+        "List.ofFn (fun k : Fin (qStop n (GQ u) j.val - qStart n (GQ u) j.val) => "
+        "rr ⟨qStart n (GQ u) j.val + k.val, by have h := qStop_le (n := n) "
+        "(G := GQ u) (j := j.val) j.isLt have hk := k.isLt omega⟩)",
     "qCardBlock": "[.mov rTmp rG, .bin .add rTmp2 rTmp rOne, .bin .mul rTmp rTmp rN, .bin .mul rTmp2 rTmp2 rN, .bin .div rTmp rTmp rGt, .bin .div rTmp2 rTmp2 rGt, .bin .sub rCard rTmp2 rTmp]",
 }
 
@@ -251,16 +292,16 @@ def verify(ram41: str, ram42: str, main: str, gap: str, note: str) -> None:
         src = r41 if name.startswith("b2") else r42
         check(program(src, name) == body, f"the program {name} changed")
 
-    # the exact costs parsed out of the statements
-    for src, name, cost in (
-            (r41, "b2Loop_runs", "6 * k + 1"),
-            (r41, "b2Loop_runs", "a * 56 ^ k"),
-            (r41, "b2Code_runs", "6 * L + 11"),
-            (r41, "b2Code_runs_small", "6 * L + 11"),
-            (r42, "readLoop_runs", "(16 * L + 136) * full.length + 1"),
-            (r42, "qCardBlock_runs", "s t 15")):
-        sig = signature(src, name)
-        check(cost in sig, f"the cost of {name} changed: {cost}")
+    # the exact cost argument of the Runs conclusion, parsed out of the statement
+    for src, name, code, cost in (
+            (r41, "b2Loop_runs", "b2Loop", "6 * k + 1"),
+            (r41, "b2Code_runs", "b2Code", "6 * L + 11"),
+            (r41, "b2Code_runs_small", "b2Code", "6 * L + 11"),
+            (r42, "readLoop_runs", "(.loop rI outerBody)",
+             "(16 * L + 136) * full.length + 1"),
+            (r42, "qCardBlock_runs", "(block qCardBlock)", "15")):
+        check(runs_cost(signature(src, name), code) == cost,
+              f"the cost of {name} changed: {cost}")
 
     # registration
     for tag, block in (("Noisy5BLGuardRAM41", REG_41), ("Noisy5BLGuardRAM42", REG_42)):
@@ -305,6 +346,8 @@ def verify(ram41: str, ram42: str, main: str, gap: str, note: str) -> None:
         check(marker in noted, "the note no longer marks as not done: " + marker)
     check("still prepared inputs and E43 stays OPEN" in noted,
           "the note's opening status no longer says E43 stays OPEN")
+    for token in ("`6 k + 1`", "`6 L + 11`", "`(16 * L + 136) * full.length + 1`"):
+        check(token in note, f"the note no longer states the cost {token}")
 
 
 def run_mutations(ram41: str, ram42: str, main: str, gap: str, note: str) -> None:
@@ -363,6 +406,37 @@ def run_mutations(ram41: str, ram42: str, main: str, gap: str, note: str) -> Non
                 sub("sumL (groupReads rr j) a = groupLetterSum rr (qGroup n (GQ u) j.val) a",
                     "sumL (groupReads rr j) a = groupLetterSqSum rr (qGroup n (GQ u) j.val) a",
                     ram42), main, gap, note, "sum identity uses the squared sums")
+    expect_fail(ram41,
+                sub("sumL done b + readCount Y b < 2 ^ width n L",
+                    "sumL done b + readCount Y b ≤ 2 ^ width n L", ram42),
+                main, gap, note, "word-fit bound weakened")
+    expect_fail(ram41,
+                sub("(groupReads rr j).length = qStop n (GQ u) j.val - qStart n (GQ u) j.val",
+                    "(groupReads rr j).length = qStop n (GQ u) j.val", ram42),
+                main, gap, note, "group read length changed")
+    expect_fail(ram41,
+                sub("rr ⟨qStart n (GQ u) j.val + k, by", "rr ⟨qStart n (GQ u) j.val, by",
+                    ram42),
+                main, gap, note, "group read index changed")
+    expect_fail(ram41,
+                sub("base + 9 * j.val + 5 + a.val", "base + 9 * j.val + 6 + a.val", ram42),
+                main, gap, note, "QTabMemAt squared-sum offset changed")
+    expect_fail(ram41,
+                sub("List.ofFn (fun k : Fin (qStop n (GQ u) j.val - qStart n (GQ u) j.val) =>",
+                    "List.ofFn (fun k : Fin (qStop n (GQ u) j.val) =>", ram42),
+                main, gap, note, "groupReads length changed")
+    expect_fail(ram41,
+                sub("theorem qCardBlock_length : qCardBlock.length = 7",
+                    "theorem qCardBlock_length : qCardBlock.length = 8", ram42),
+                main, gap, note, "card block length changed")
+    expect_fail(sub("theorem b2Body_length : b2Body.length = 2",
+                    "theorem b2Body_length : b2Body.length = 3", ram41),
+                ram42, main, gap, note, "body length changed")
+    expect_fail(ram41,
+                sub("QTabMem s base n L u r ↔ ∀ j : Fin (GQ u), QTabMemAt s base n L u r j",
+                    "QTabMem s base n L u r ↔ ∃ j : Fin (GQ u), QTabMemAt s base n L u r j",
+                    ram42),
+                main, gap, note, "QTabMem iff weakened")
     # program-level mutations
     expect_fail(sub(".seq (block b2Setup) (.seq b2Loop (block b2Store))",
                     ".seq (block b2Setup) (.seq (block b2Store) b2Loop)", ram41),
@@ -407,6 +481,8 @@ def run_mutations(ram41: str, ram42: str, main: str, gap: str, note: str) -> Non
     # note mutations
     expect_fail(ram41, ram42, main, gap, note.replace("## 3. E43", "## 5. E43", 1),
                 "note section 3 renumbered")
+    expect_fail(ram41, ram42, main, gap, note.replace("`6 L + 11`", "`6 L + 10`"),
+                "note B2 cost changed")
     mstat2 = re.search(r"^STATUS: <<(.*)>>$", note, re.M)
     expect_fail(ram41, ram42, main, gap, note.replace(mstat2.group(1), "E43 stays OPEN.", 1),
                 "note STATUS changed")
