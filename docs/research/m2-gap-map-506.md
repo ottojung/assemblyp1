@@ -1134,17 +1134,41 @@ every full-window numerator is `N_e = p |D(e)|` (§2.1, Theorem 2.1); for
 simple `C` with `r0 = L`, `D != 0` in `C_506` and every separating single
 pattern is a full-window `L`-mer with `N >= p` (§2.1, Corollary 2.2). New
 rigidity: if every `(L-2)`-mer of `C` occurs exactly once then the induced
-de Bruijn graph is the cycle `C`, `D = 0`, and `r0 <= L-1` (§3.2, Theorems
-3.2-3.3). The balance constraints on `D` reduce exactly to `out_D = 0` plus
+de Bruijn graph is the cycle `C`, `D = 0`, and `r0 <= L-1` (§3.2, Lemma 3.2
+and Theorem 3.3). The balance constraints on `D` reduce exactly to `out_D = 0` plus
 the offset sets containing `L-1` (§4.1, Proposition 4.1), and a nonzero
 solution exists at `L = 3` with non-simple `C` and fibre `12` (§4.2,
 Proposition 4.3); the tempting extension to an acyclic high-degree subgraph
 is refuted exactly (§3.2, Remark 3.4). `TB subset J*` is **not** proved: the
 full-window family separates, but the threshold against its exact chain
-maximum is not bounded, and at `L = 400`, `p = L`, the base bound already
-gives `560 V^{399} L/C' > L^2` (§5). `TB cap C_506` stays **OPEN**,
+maximum is not bounded, and at `L = 400`, `p = L`, `C_eff = C'`, the base
+bounds give `560 V^{399} L/C' > L^2` and `560 V^{400} L/C' > L^2` (§5; the
+full-window comparison reverses at `C_eff = C_Q(3)`). `TB cap C_506` stays **OPEN**,
 `r0 <= L-1` stays **OPEN** (R-O1P-1), and no selector or constant changes.
 `O1` stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-20, O1 TB vertex-degree packet audit).** Independent
+audit [x10-o1-tbdec-506-review.md](x10-o1-tbdec-506-review.md) §0. Verdicts of
+[x10-o1-tbdec-506.md](x10-o1-tbdec-506.md) (verifier written for the audit,
+[verify_506_x10_o1_tbdec_audit.py](verify_506_x10_o1_tbdec_audit.py), `806`
+exact checks in the default run and `2218` in blocks `[A]`-`[E]` with
+`--wide`; the packet verifier reruns
+green at `77` checks, `9.4` s, `14.6` MB): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1T-1-R-O1T-8 (applied on this audit
+branch); every packet item passes after the repairs and O1 stays **OPEN**.
+Theorem 2.1 (all six items), Corollary 2.2, Lemma 3.2, Theorem 3.3 and
+Proposition 4.1 are re-derived and correct, the `L = 3` instance and the
+`L = 400` constants reproduce exactly on independent code, and the five failed
+approaches are recorded and unused. The repairs are: R-O1T-1 the Corollary 2.2
+proof cites item (4) at the vertex degree; R-O1T-2 the base-bound comparison
+is at `C_eff = C'` with the full-window base `V^L` (it reverses at
+`C_eff = C_Q(3)`, so the obstruction is not uniform in `Q`);
+R-O1T-3 the Ledger Question restores `TB = PB1 \ A3*` (R-TB1, R-O1JP-4);
+R-O1T-4 a cited import is no longer claimed used; R-O1T-5 the missing
+degree-2 offset set at the `L = 3` instance is named; R-O1T-6 the summary's
+resource list; R-O1T-7 the `[D]` description; R-O1T-8 "Lemma 3.2 and Theorem
+3.3" replaces "Theorems 3.2-3.3". No label is upgraded: `TB` stays **OPEN**,
+`r0 <= L-1` stays **OPEN** (R-O1P-1), and `O1` stays **OPEN**.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both

@@ -1,8 +1,10 @@
 # Vertex-degree balance for `TB`: the difference circulation, induced-graph rigidity, and the full-window obstruction to `J* = TB` (#506, milestone 2, leaf O1)
 
 Status: **research note; new proofs here modulo the audited imports named
-below; exact finite computations; no Lean; no manuscript change; not
-independently audited.** Session 50, 2026-12-20, branch
+below; exact finite computations; no Lean; no manuscript change;
+independently audited 2026-12-20 (PASS with repairs R-O1T-1-R-O1T-8, applied
+here; see [x10-o1-tbdec-506-review.md](x10-o1-tbdec-506-review.md)).**
+Session 50, 2026-12-20, branch
 `research/506-s50-o1tbdec-20261220`, based on `origin/optimal-noisy` at
 `cc0fd14c`. Exactly `epsilon = 1/20` symmetric substitution; no other noise
 rate. Milestone 2 is **not** claimed, no general lower bound is proved, and
@@ -39,8 +41,9 @@ Inputs read on `origin/optimal-noisy`: the O1 and E10 entries of
 [x10-o1-fibre-506.md](x10-o1-fibre-506.md) and
 [x10-o1-l5-506.md](x10-o1-l5-506.md). The balance note
 [x7-balance-506.md](x7-balance-506.md) with
-[x7-balance-audit-506.md](x7-balance-audit-506.md) is used for the
-divisibility `p/gcd(p,w) | M_t(C)(a,b)`. Only repaired forms are used;
+[x7-balance-audit-506.md](x7-balance-audit-506.md) is cited for the
+divisibility `p/gcd(p,w) | M_t(C)(a,b)` (context only: no argument below
+uses it). Only repaired forms are used;
 R-M2R2-1..5, R-O1JP-1..7, R-O1P-1..3, R-O1R-1..6, R1-R5, R-TB1..7,
 R-r0-1..6, R-S1..8, R-F1..2, R-L5-1..4 and every earlier repair stay in
 force.
@@ -81,8 +84,9 @@ numerator `p |D(e)|`. A sufficient rigidity condition is new: if every
 `(L-2)`-mer of `C` occurs exactly once, then `D = 0` and `r0 <= L-1`. But
 the reduced constraint system does
 have nonzero solutions in general (explicit `L = 3` instance), so a proof of
-`D = 0` must use the singleton-fibre or `L >= 400` hypothesis; neither is
-done here. Consequently `TB subset J*` is not proved: the full-window family
+`D = 0` must use more than the balance constraints: the singleton-fibre
+condition, the simplicity of `C`, or `L >= 400`; none of these is turned
+into a proof here. Consequently `TB subset J*` is not proved: the full-window family
 does separate at `r0 = L`, but the `J*` threshold `N^2 >= (560 L/C_eff) V_v`
 for its exact chain maximum is not established.
 
@@ -192,7 +196,7 @@ pattern has degree exactly `L` (a full-window `L`-mer), some such pattern
 has `N >= p`, and `p | w` (so `g = p`).
 
 *Proof.* `r0 = L` means balanced at every `r <= L-1`, so Theorem 2.1
-applies; (5) gives zero at the vertex degree and the intermediate degrees
+applies; (4) gives zero at the vertex degree and the intermediate degrees
 are balanced by definition. At degree `L` the patterns are the `L`-mers and
 (6),(5) give `N_e = p|D(e)| >= p` for some `e`. `p | w` gives `g = p`. `[]`
 
@@ -284,8 +288,9 @@ weights of `G(C)`.
 `C = 0001011`, `W = 1001001`, `m = 1`, `S = C W` (length `h = 14`,
 `p = 7`, `k = 2`):
 
-1. `S` is primitive and pair-balanced at `t = 0,1,2`, so it is
-   `(L-1)`-balanced;
+1. `S` is primitive and pair-balanced at `t = 0,1,2`, and the remaining
+   degree-2 constraint `A = {1,2}` holds as well (checked in verifier [A]),
+   so it is `(L-1)`-balanced;
 2. `c_S(u) = 2 c_C(u)` at every `(L-1)`-mer `u` (here `C` is not a simple
    cycle: its `2`-mers repeat), and `D = c_S - 2 c_C` is nonzero (eight
    nonzero entries) with `out_D = in_D = 0` and `sum_{e : e_A = phi} D(e)
@@ -324,12 +329,18 @@ constraint system on `D` is Proposition 4.1.
    product weight with `G_v^2 >= (560 L/C_eff) V_v`. The full-window single
    pattern has `G_v = N_e >= p`, but the exact chain maximum `V_v`
    ([x10-o1-jp-506.md](x10-o1-jp-506.md) Theorem 4.2) depends on the chain
-   and on `D`; no bound `V_v <= N_e^2 C_eff/(560 L)` is proved. At `L = 400`
-   with `p = L` the base bound `Var <= V^{L-1}` gives
-   `560 V^{L-1} L/C' = 283530... > 400^2` (exact rational, verifier [C]),
-   so the base bound alone does not put even the smallest `r0 = L` truth in
-   `J*`; the exact chain maximum is computed in `O(1)` per weight but is a
-   data-dependent rational.
+   and on `D`; no bound `V_v <= N_e^2 C_eff/(560 L)` is proved. At `L = 400`,
+   `p = L` and `C_eff = C'` (e.g. `Q = 2`) the base bounds `Var <= V^{L-1}`
+   (vertex degree) and `Var <= V^L` (full window) give
+   `560 V^{L-1} L/C' = 283530... > 400^2` and
+   `560 V^L L/C' = 298990... > 400^2` (exact rationals, verifier [C]), so at
+   `C_eff = C'` the base bound alone does not put even the smallest `r0 = L`
+   truth in `J*`. The comparison is not uniform in `Q`: at `Q = 3`
+   (`C_eff = C_Q(3) = 22548731222`) the full-window comparison reverses,
+   `560 V^L L/C_eff = 16610... < 400^2` (checked in the audit verifier
+   [verify_506_x10_o1_tbdec_audit.py](verify_506_x10_o1_tbdec_audit.py)), so
+   the recorded obstruction is specific to `C_eff = C'`; the exact chain
+   maximum is computed in `O(1)` per weight but is a data-dependent rational.
 3. `TB cap C_506` emptiness: no explicit `TB` truth is exhibited and none is
    excluded; the searches recorded in the share/fibre/L5 notes find no
    triple-balanced truth in their ranges.
@@ -364,16 +375,18 @@ a failing block is fatal):
   `560 V^{L-1} L/C' > L^2`, `560 V^L L/C' > L^2`;
 * `[D]` semantic mutations: a mutated `C` must break pair balance; a
   mutated `D` must break `out_D = 0`; a mutated `k` must break a vertex
-  count; a mutated `(L-2)`-mer must change the induced graph; a mutated
-  numerator formula and a mutated threshold constant must be rejected.
+  count; a repeated `(L-2)`-mer (`00101` against `0011`) must change the
+  induced graph; a mutated numerator formula and a mutated threshold
+  constant must be rejected.
 
 ## Ledger
 
 **Question.** At exactly `epsilon = 1/20` under the #506 scope lock (leaf
 O1, `X7'` on the dense-intermediate regime `R3`; estimator knows neither
 `h` nor `B`; `N_A <= C N*` uniformly in `B >= L`, `0 < delta <= 1/8`;
-worst-case `O(nL)`): decide `TB` (triple-balanced truths) -- prove that some
-product weight separates every triple-balanced truth (the missing input for
+worst-case `O(nL)`): decide `TB = PB1 \ A3*` -- prove that some
+product weight separates every truth of `TB` (in particular every
+triple-balanced truth, the subset with `r0 in [4,L]`; the missing input for
 `J* = TB`), or give an explicit `TB` truth; alternatively decide the
 shared-one exclusion or length rigidity, which would empty the two-petal
 part of `TB`.
@@ -392,8 +405,10 @@ the offset sets containing `L-1` (Proposition 4.1), and that reduced
 system has an explicit nonzero solution at `L = 3` with fibre `12`
 (Proposition 4.3), so `D = 0` cannot be proved from balance alone. `TB
 subset J*` is **not proved**: the full-window family separates, but the
-threshold against its exact chain maximum is not bounded (the base bound at
-`L = 400`, `p = L`, is `560 V^{L-1} L/C' > L^2`, exact). `TB cap C_506`
+threshold against its exact chain maximum is not bounded (at `L = 400`,
+`p = L`, `C_eff = C'`: `560 V^{L-1} L/C' = 283530... > L^2` and
+`560 V^L L/C' = 298990... > L^2`, exact; at `C_eff = C_Q(3)` the
+full-window comparison reverses). `TB cap C_506`
 stays **OPEN**; `O1` stays **OPEN** on `Res400`; no selector or constant
 changes.
 
@@ -420,9 +435,11 @@ circulation property alone: refuted by an explicit `L = 3` circulation
 (Proposition 4.3) and by the `L = 3` `C = 001` instance where the system is
 needed. (ii) The R-O1P-1 proof via nonnegativity of the circulation's
 out-degrees: already removed by the audit (a nonzero circulation with zero
-out-degree exists) and not retried. (iii) Bounding the full-window chain
-maximum by the base `V^{L-1}` to reach the `J*` threshold at `p = L`: the
-exact comparison fails (`283530... > 160000`). (iv) The vertex-pattern arm
+out-degree exists) and not retried. (iii) Bounding the full-window chain maximum by the base `V^L` (or by the
+vertex bound `V^{L-1}`) to reach the `J*` threshold at `p = L`: at
+`C_eff = C'` the exact comparison fails (`298990... > 160000`, resp.
+`283530... > 160000`); at `C_eff = C_Q(3)` it reverses
+(`16610... < 160000`), so this is an obstruction only at `C_eff = C'`. (iv) The vertex-pattern arm
 at `r0 = L`: every vertex numerator is `0` (Corollary 2.2), so it cannot
 fire. (v) Proving `D = 0` from acyclicity of the high-degree subgraph: the
 zero-divergence flow only forces `2` outgoing support edges at tails, not at
@@ -440,3 +457,38 @@ this note.
 **Branch and commit.** `research/506-s50-o1tbdec-20261220`, based on
 `origin/optimal-noisy` at `cc0fd14c`; this note, its verifier and the O1
 gap-map update are committed on it (signed).
+
+## Repairs (2026-12-20, independent audit)
+
+Applied by [x10-o1-tbdec-506-review.md](x10-o1-tbdec-506-review.md); every
+earlier repair (R-M2R2, R-O1JP, R-O1P, R-O1R, R1-R5, R-TB, R-r0, R-S, R-F,
+R-L5) stays in force.
+
+* **R-O1T-1 (Corollary 2.2 proof).** "(5) gives zero at the vertex degree"
+  corrected to "(4)": (4) is the vanishing of the vertex-pattern numerator;
+  (5) is the full-window formula.
+* **R-O1T-2 (base-bound comparisons: Sec. 5 item 2, Result, failed approach
+  (iii), gap-map paragraph).** The `J*` threshold is `(560 L/C_eff) V_v`, so a
+  comparison made with `C'` establishes the obstruction only at
+  `C_eff = C'`; and the full-window base is `V^L`, not `V^{L-1}` (that is the
+  vertex-degree base). The text now states both exact comparisons at
+  `C_eff = C'` and records that the full-window one reverses at `Q = 3`
+  (`C_eff = C_Q(3) = 22548731222`: `16610... < 400^2`); no uniform-in-`Q`
+  obstruction is claimed.
+* **R-O1T-3 (Ledger Question).** "`TB` (triple-balanced truths)" and "every
+  triple-balanced truth" restored to `TB = PB1 \ A3*` with the
+  triple-balanced truths as the `r0 in [4,L]` subset: by R-TB1 and R-O1JP-4,
+  at larger `L`, `TB` also contains truths with `r0 = 3`.
+* **R-O1T-4 (inputs paragraph).** The balance note is cited for the
+  divisibility `p/gcd(p,w) | M_t(C)(a,b)` but no argument below uses it; "is
+  used for" narrowed to "is cited for ... (context only)".
+* **R-O1T-5 (Proposition 4.3 item 1).** At `L = 3`, pair balance covers the
+  offset sets `{0}`, `{0,1}`, `{0,2}` but not `{1,2}`; the remaining degree-2
+  constraint is checked in verifier [A] and is named explicitly.
+* **R-O1T-6 (honest summary).** The list of resources a proof of `D = 0`
+  would need now includes the simplicity of `C`, as Sec. 4.2 already states.
+* **R-O1T-7 (Verifier section, `[D]`).** "a mutated `(L-2)`-mer" narrowed to
+  "a repeated `(L-2)`-mer (`00101` against `0011`)", which is what the check
+  compares.
+* **R-O1T-8 (O1 gap-map paragraph).** The cross-reference "Theorems 3.2-3.3"
+  corrected to "Lemma 3.2 and Theorem 3.3" (the note has no Theorem 3.2).
