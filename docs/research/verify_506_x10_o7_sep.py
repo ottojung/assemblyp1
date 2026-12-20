@@ -22,6 +22,9 @@ Blocks
       rotation of S, h_min(p_g) != m.
   [F] Lemma PROJ-PD instances: the T(g) x T(g) block of K is invertible,
       while the full affine system (with balance rows) is not unique.
+  [G] Lemma O3-CONV: q_g(y) = (1/m)(1/60)^L sum_i 57^{M_i} equals the
+      direct window sum, and the match counts equal the four
+      cross-correlation sums.
 
 --mutate runs deliberately wrong variants and requires rejection.
 """
@@ -388,6 +391,34 @@ def block_F(c):
     print("[F] PROJ-PD: T x T block invertible; affine nullity > 0")
 
 
+def block_G(c):
+    count = 0
+    for m in range(2, 6):
+        for g in enum_necklaces(m):
+            if len(g) != m:
+                continue
+            for L in range(2, min(3, m) + 1):
+                pg = spectrum(g, L)
+                for y in ["".join(t) for t in product(ALPH, repeat=L)]:
+                    direct = sum(pg[v] * kw(y, v) for v in pg)
+                    M = [sum(1 for k in range(L) if y[k] == g[(i + k) % m])
+                         for i in range(m)]
+                    val = Fraction(sum(57 ** mi for mi in M), m) \
+                        * Fraction(1, 60) ** L
+                    c.check(val == direct,
+                            "O3-CONV value %s/%s L=%d y=%s" % (g, m, L, y))
+                    for i in range(m):
+                        corr = 0
+                        for a in ALPH:
+                            corr += sum((1 if y[k] == a else 0)
+                                        * (1 if g[(i + k) % m] == a else 0)
+                                        for k in range(L))
+                        c.check(corr == M[i], "O3-CONV correlation")
+                    count += 1
+    c.check(count > 200, "O3-CONV checked on enough instances")
+    print("[G] Lemma O3-CONV: %d exact read/candidate instances" % count)
+
+
 def mutations(c):
     """Wrong variants; each must be rejected by its block's check."""
     # [A] mutation: drop the sum-to-one row -> p = 0 is a nonneg vertex.
@@ -439,6 +470,7 @@ def main():
     block_D(c)
     block_E(c)
     block_F(c)
+    block_G(c)
     if args.mutate:
         mutations(c)
     print("OK (%d exact checks)" % c.n)
