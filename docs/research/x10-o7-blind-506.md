@@ -1,6 +1,8 @@
 # Fixed-order blindness is general: order-`R` profile collisions for every `R <= floor(L/8)`, span-blind checks, and the fixed-order route retired for the shared check (#506, milestone 2, leaf O7)
 
-Status: **research note; unaudited.** Session 50, 2026-12-20, branch
+Status: **research note; independently audited in
+[x10-o7-blind-506-review.md](x10-o7-blind-506-review.md) (2026-12-20: PASS
+with repairs R-O7BL-1--R-O7BL-3; O7 stays OPEN).** Session 50, 2026-12-20, branch
 `research/506-s50-o7blind-20261220`, based on `origin/optimal-noisy` at
 `0ada5dab`. It serves rank 1 of
 [m2-route-review2-506.md](m2-route-review2-506.md) §3.2 (general
@@ -134,8 +136,11 @@ Consequences (all proved here):
 here, §3.3).** *With `n = n1 + n2` independent batches, a check that
 selects `<= q` coordinates from batch 1 by an arbitrary rule and tests
 each with a per-coordinate threshold complete for its Bernoulli average
-cannot be both complete at `S` and sound against `g`: `Pr_g[accept] <=
-2^{-u-1}` while `Pr_S[accept] >= 1 - 2^{-u-1}`.* This is Theorem
+cannot be both complete at `S` and sound against `g`: in fact
+`Pr_S[accept] >= 1 - 2^{-u-1}` and `Pr_g[accept] >= 1 - 2^{-u-1}`, while
+soundness against `g` at truth `S` needs `Pr_S[accept] <= 2^{-u-1}`
+(R-O7BL-2, 2026-12-20: the statement first displayed `Pr_g[accept] <=
+2^{-u-1}`, which the proof does not give).* This is Theorem
 Imp-F's proof with `R = 4` replaced by general `r`; nothing in it uses
 `R = 4`. It contains `F_A(q)` in threshold form.
 
@@ -144,8 +149,11 @@ family whose span is bounded by `R = floor(L/8)` is retired as a supplier
 of `(P-sound)`: for every fixed `(r,q)` there are `L` (all
 `L >= max(128, 8(q(r-1)+1))`) and an in-class truth/candidate pair on
 which the whole class is blind. Since the dense home class `H_6 = {h >= K4}` contains both words of the
-pair once `2^{L-2} >= K4` (`K4 = max(64K, ceil((D K L)^{1/4}))` grows at
-most polynomially in `L`, so this holds for all sufficiently large `L`),
+pair once `2^{L-2} >= K4` (R-O7BL-1, 2026-12-20: `K4` is not polynomial in
+`L` - since `1 < V < 2`, `K = ceil(L sqrt(V^L)) = 2^{Theta(L)}`, hence so
+is `K4 = max(64K, ceil((D K L)^{1/4}))`; but `K <= L 2^{L/2}+1` gives
+`K4 <= 2^{5L/8} L` for every `L >= 56`, and `2^{5L/8} L < 2^{L-2}` for
+every `L >= 40`, so the containment holds for all sufficiently large `L`),
 a span-`R` shared check cannot discharge `(P-sound)` of the dense branch
 `X6'` either.
 
@@ -351,15 +359,19 @@ only if `|avg^{(2)}_{x_r} - pred_{x_r}(g)| <= tau_{x_r}` for every `r`,
 where `avg^{(2)}` is the batch-2 average, `pred_x(g) = (K^{tensor
 |J|} P^J_g)[p]`, and each threshold satisfies
 `Pr_{Bernoulli(pred_x)}[|avg - pred_x| > tau_x] <= 2^{-u-1}/q`. Then
-`Pr_g[Psi accepts] <= 2^{-u-1}` and `Pr_S[Psi accepts] >=
-1 - 2^{-u-1}`.*
+`Pr_S[Psi accepts] >= 1 - 2^{-u-1}` and `Pr_g[Psi accepts] >=
+1 - 2^{-u-1}`; in particular `Psi` is not sound against `g` at truth
+`S`, which needs `Pr_S[Psi accepts] <= 2^{-u-1}`. (R-O7BL-2, 2026-12-20:
+the statement first said `Pr_g[accept] <= 2^{-u-1}`; the proof below
+gives the lower bound under each truth.)*
 
 *Proof.* Condition on batch 1, hence on the selection. At every selected
 coordinate the batch-2 average is a mean of iid Bernoullis with mean
 `pred_x(g)` under `S` (because `P^{J}_S = P^{J}_g`) and under `g`, so the
 threshold bound applies to both. The union bound over `q` coordinates
 gives rejection probability `<= 2^{-u-1}` under each; the acceptance
-lower bound is `1 - q (2^{-u-1}/q)`. `[]`
+lower bound is `1 - q (2^{-u-1}/q)`. (R-O7BL-2: this is a lower bound on
+acceptance under each truth; an upper bound under `g` does not follow.) `[]`
 
 Nothing in the proof uses `R = 4`; Theorem FO-R supplies the profile
 equality at every order `r`. This contains `F_A(q)` of
@@ -383,7 +395,7 @@ probability `>= 1-2^{-u} > 2^{-u}` (`u >= 1`). So `q` is not
 promise-certified. `[]`
 
 Since blind-pair words have length `h = Theta(2^L)`, above `K4` for all
-sufficiently large `L` (`K4` grows at most polynomially), both lie in the
+sufficiently large `L` (`K4 <= 2^{5L/8} L < 2^{L-2}` for `L >= 56`, R-O7BL-1), both lie in the
 dense home class `H_6 = {h >= K4}` of `X6'`
 ([composition3-promise-506.md](composition3-promise-506.md) §6.4): at
 those `L` a span-`R` shared check cannot supply `(P-sound)` to the dense
@@ -537,11 +549,15 @@ queried shapes.
 
 **Failed approaches.**
 - Trying to make the whole order-`R` vector blind: profile equality does
-  not imply equality of the joint sketch law (the `[G]` example), and
-  matching the sketch-count vector by pigeonhole is hopeless because the
-  sketch space has `(L+1)^{N_tot}` points, far more than the
-  `2^{Theta(L)}` classes. So the span restriction is not an artifact of
-  the proof technique, it is where the counting stops.
+  not imply equality of the joint law of the vector (the `[G]` example),
+  and no pigeonhole is available for that joint law. (R-O7BL-3,
+  2026-12-20: the earlier sentence said the sketch space `(L+1)^{N_tot}`
+  is far larger than the `2^{Theta(L)}` classes. That comparison is
+  wrong: the class count is `> 4^h/(2h) = 2^{Theta(2^L)}`, and at span
+  `R` it is the profile-vector space `(h+1)^{N_tot}` that is the smaller
+  side - which is exactly why the profile pigeonhole succeeds.) So the
+  span restriction is not an artifact of the proof technique, it is
+  where the counting stops.
 - The order-2 pair at `L = 4` shows that even in-class order-`r` profile
   equality leaves the read law different, so any blindness argument that
   wants the full order-`r` class must use more than profile equality.

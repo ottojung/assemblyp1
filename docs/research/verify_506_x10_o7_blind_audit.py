@@ -157,15 +157,17 @@ def block_A():
 # ------------------------------------------------------------------- [B]
 
 def exact_edge(L):
-    total = 0
-    best = 0
-    for R in range(1, L + 1):
-        total += comb(L - 1, R - 1) * 4 ** R
-        if 2 ** (L - 1) >= L + (L - 1) * total:
-            best = R
+    """Largest R with the exact hypothesis, by bisection on monotonicity."""
+    lo, hi = 1, L
+    if not hypothesis(L, 1):
+        return 0
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if hypothesis(L, mid):
+            lo = mid
         else:
-            break
-    return best
+            hi = mid - 1
+    return lo
 
 
 def block_B():
@@ -431,13 +433,15 @@ def K4_dense(L):
 def block_J():
     for L in range(8, 201):
         K4 = K4_dense(L)
-        # K4^8 <= (2^(5L/8) L^2)^8 = 2^(5L) L^16, in integers
-        require(K4 ** 8 <= 2 ** (5 * L) * L ** 16, "K4 <= 2^(5L/8) L^2 at L=%d" % L)
+        if L >= 56:
+            # K4^8 <= (2^(5L/8) L)^8 = 2^(5L) L^8, in integers
+            require(K4 ** 8 <= 2 ** (5 * L) * L ** 8,
+                    "K4 <= 2^(5L/8) L at L=%d" % L)
         # exact threshold in this range: fails at L = 8..12, holds from 13
         require((K4 < 2 ** (L - 2)) == (L >= 13), "K4 < 2^(L-2) at L=%d" % L)
         if L >= 40:
-            # 2^(5L/8) L^2 < 2^(L-2)  <=>  L^16 < 2^(3L-16)
-            require(L ** 16 < 2 ** (3 * L - 16), "5L/8 exponent < L-2 at L=%d" % L)
+            # 2^(5L/8) L < 2^(L-2)  <=>  L^8 < 2^(3L-16)
+            require(L ** 8 < 2 ** (3 * L - 16), "5L/8 exponent < L-2 at L=%d" % L)
     # and the claim is not vacuous: it fails at L = 8
     require(K4_dense(8) >= 2 ** 6, "K4 >= 2^(L-2) at L=8")
 
