@@ -97,10 +97,11 @@ def e_pow_bounds(k, N=80):
     for n in range(N + 1):
         s += term
         term = term * k / (n + 1)
-    # tail after N: sum_{m>=1} term * (k/(N+1))^m <= term * 2 * k/(N+1)
+    # the omitted terms are at most term * (1 + ratio + ratio^2 + ...) with
+    # every successive ratio at most k/(N+1) <= 1/2
     ratio = Fraction(k, N + 1)
     assert ratio <= Fraction(1, 2)
-    return s, s + term * ratio / (1 - ratio) + term * 0
+    return s, s + term / (1 - ratio)
 
 
 # ---------------------------------------------------------------------------
@@ -312,10 +313,11 @@ def structural_census(L, alphabet):
                 # cyclic block form: one run of Db[c0] of length s, rest Cb[c0]
                 runs = [x for x in cyc[c0]]
                 check_eq(runs.count(Db[c0]), s, "D-run count L=%d p=%d" % (L, p))
-                for j in range(M):
-                    if runs[j] == Db[c0]:
-                        check(runs[(j + 1) % M] == Db[c0] or j == M - 1 or True,
-                              "contiguous L=%d p=%d" % (L, p))
+                positions = [j for j in range(M) if runs[j] == Db[c0]]
+                check(len(positions) == s, "D-run size L=%d p=%d" % (L, p))
+                for idx in range(s):
+                    check(positions[idx] == (positions[0] + idx) % M,
+                          "contiguous L=%d p=%d" % (L, p))
                 for c in range(p):
                     if c != c0:
                         check(len(set(cyc[c])) == 1, "other cycles constant L=%d p=%d" % (L, p))
@@ -563,10 +565,10 @@ def mutations():
 # ---------------------------------------------------------------------------
 
 PINNED = {
-    "default": 58946,
-    "default+mutations": 58965,
-    "long": 259277,
-    "long+mutations": 259296,
+    "default": 59512,
+    "default+mutations": 59531,
+    "long": 260422,
+    "long+mutations": 260441,
 }
 
 

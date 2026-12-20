@@ -4379,11 +4379,39 @@ statement, profile rigidity `RIG` (Theorem 5.1), that `(ALIGN)`/`(NOBIAS)`
 do not imply it (Theorem 5.2), and that `RIG` is **REFUTED** at
 `L = 2000`: two one-defect `16`-periodic words with equal `9`-mer spectra,
 equal letter counts and distinct rotation classes (Section 6.3; `24`
-such pairs, the pinned one checked directly; their `10`-mer multisets
-differ). So the tag `23` is not certified at the selector interface, and a
-sound tag needs a higher-order statistic whose exact classification is
-not proved. O4 stays **OPEN**: `RIG` is refuted, the selector composition
+child pairs up to swapping, the pinned one checked directly; their
+`10`-mer multisets differ). So the tag `23` is not certified at the
+selector interface, and a sound tag needs a statistic beyond these; the
+`10`-mer multiset separates the pinned pair, but its exact classification
+is not proved. O4 stays **OPEN**: `RIG` is refuted, the selector composition
 is open, `B > L` is open, and the other two pieces of E22 are untouched.
+
+**Independent audit (2026-12-20, NP1-home tag audit).** The note
+[x10-o4-np1-506.md](x10-o4-np1-506.md) is independently audited in
+[x10-o4-np1-506-review.md](x10-o4-np1-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_np1_audit.py](verify_506_x10_o4_np1_audit.py),
+written from the definitions with no shared code): item 1 (tag `23`,
+exact recomputation, `O(nL)`, composition) **PASS with repairs
+R-O4NP-3, R-O4NP-5, R-O4NP-9** (the `M >= 123` justification; tag `23` is
+a registry extension of the merged tags `0`-`9`, not a change of
+`VERIFY_u`; the tags `21`, `22` are audited registrations); item 2
+(the imported `C_0`/`c_q` constants and `out_23`'s `(P-complete)` at
+`C_0`) **PASS with repair R-O4NP-2** (the exponent budget); item 3
+(Theorem 5.1) **PASS with repair R-O4NP-1** (the iff is for the selector
+interface's soundness clause, not Definition P's branch `(P-sound)`);
+item 4 (Theorem 5.2) **PASS with repair R-O4NP-4** (non-equivalence and no
+proof route, not a proved non-implication); item 5 (`RIG` refuted at
+`L = 2000`) **PASS** (the pinned pair and all `24` child pairs up to
+swapping, `48` directed, reproduce exactly, and every one has distinct
+`10`-mer multisets); item 6 (the exact verification) **PASS with repairs
+R-O4NP-7, R-O4NP-8** (the exponential upper tail and the vacuous census
+contiguity check in the author verifier; counts re-pinned, exact parsing
+supplied by the audit verifier, `20` of `20` statement-level note
+mutations caught); item 7 (failed approaches) **PASS**; item 8 (scope)
+**PASS**; item 9 (this entry) **PASS with repair R-O4NP-6** (the
+"higher-order statistic" sentence narrowed). No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4NP-1-R-O4NP-9 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),

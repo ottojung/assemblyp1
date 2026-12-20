@@ -641,17 +641,19 @@ def statement_checks(text, pinned, gap_text=None):
     budgets = [
         (r"`2\^\{-\(u\+2\)\}` \(folding\) \+ `2\^\{-\(u\+1\)\}` \(front end\) "
          r"\+ `2\^\{-\(u\+3\)\}` \(break\) \+ `2\^\{-\(u\+3\)\}` \(counts\) "
-         r"`= 2\^-u`", 4),
-        (r"2\^-\(u\+1\) \+ 2\^-\(u\+2\) \+ 2\^-\(u\+2\) = 2\^-u", 3),
+         r"`= 2\^-u`", 4, Fraction(1)),
+        (r"2\^-\(u\+1\) \+ 2\^-\(u\+3\) \+ 2\^-\(u\+3\) = \(3/4\) 2\^-u", 3,
+         Fraction(3, 4)),
     ]
-    for pat, want_terms in budgets:
+    for pat, want_terms, factor in budgets:
         m = re.search(pat, flat)
         ck(m is not None, "budget chain displayed: %r" % pat[:40])
         exps = re.findall(r"2\^\{?-?\(u\+(\d)\)", m.group(0))
         ck_eq(len(exps), want_terms, "budget terms")
+        ck(factor <= 1, "budget factor at most one")
         for u in range(3, 30):
             ck_eq(sum(Fraction(1, 2 ** (u + int(e))) for e in exps),
-                  Fraction(1, 2 ** u), "budget identity u=%d" % u)
+                  factor * Fraction(1, 2 ** u), "budget identity u=%d" % u)
 
     # --- the N* gates
     m = re.search(r"14000 L\(u\+1\+ln L\)", flat)
@@ -694,11 +696,21 @@ def statement_checks(text, pinned, gap_text=None):
     if m:
         ck_eq(int(m.group(1)), 2199, "A^9 mutation pin")
 
-    # --- child pair count
+    # --- child pair count and the collision census
     occ = re.findall(r"`?(\d+)`? such child pairs", flat)
     ck(len(occ) >= 2, "child pair count displayed")
     for s in occ:
         ck_eq(int(s), 24, "child pair count")
+    for m in re.finditer(r"`(\d+)` one-defect child pairs", flat):
+        ck_eq(int(m.group(1)), 24, "one-defect child pairs")
+    m = re.search(r"`(\d+)` collision pairs", flat)
+    ck(m is not None, "collision pair count displayed")
+    ck_eq(int(m.group(1)), 4, "collision pair count")
+    census = author_census_pins()
+    for m in re.finditer(r"`(\d+)/(\d+)` at binary `L = (\d+)`", flat):
+        Lx = int(m.group(3))
+        ck_eq((int(m.group(1)), int(m.group(2))), tuple(census[(Lx, 2)]),
+              "census example at binary L=%d" % Lx)
 
     # --- verifier counts
     occ = re.findall(r"`?(\d+)`? \(default\)", flat)
@@ -736,7 +748,7 @@ def statement_checks(text, pinned, gap_text=None):
             ck_eq(parse_scaled(m.group(1)), Fraction(1575000000000), "gap C_0")
         for m in re.finditer(r"c_q = (\d+\.\d+ x 10\^\d+)", gap_text):
             ck_eq(parse_scaled(m.group(1)), Fraction(315000000000), "gap c_q")
-        ck_eq(re.findall(r"`?(\d+)`? such pairs", gap_text), ["24"], "gap 24")
+        ck_eq(re.findall(r"`?(\d+)`? child pairs", gap_text), ["24"], "gap 24")
         ck("RIG` is **REFUTED**" in gap_text, "gap RIG refuted")
         ck("O4 stays **OPEN**" in gap_text, "gap O4 OPEN")
         ck("unaudited" in gap_text, "gap labelled unaudited")
@@ -761,6 +773,15 @@ def gap_entry_labels(text):
     for line in text.splitlines():
         if "(E22)" in line and line.strip().startswith("-"):
             ck("[OPEN]" in line, "E22 tree line OPEN")
+    # the STATUS quote occurs verbatim in x10-decoder Section 7
+    status = re.search(r"^STATUS:\s*(.*)$", block, re.M).group(1)
+    status = status.strip()
+    if status.startswith("<<") and status.endswith(">>"):
+        status = status[2:-2]
+    status = re.sub(r"\s+", " ", status).strip()
+    decoder = re.sub(r"\s+", " ",
+                     open(HERE + "/x10-decoder-506.md", encoding="utf-8").read())
+    ck(status in decoder, "E22 STATUS verbatim in x10-decoder")
 
 
 # ---------------------------------------------------------------------------
@@ -784,7 +805,7 @@ NOTE_MUTATIONS = [
     ("256 * ln 2000 < 2000", "289 * ln 2000 < 2000"),
     ("sqrt(L ln L) >= 123", "sqrt(L ln L) >= 122"),
     ("K(a,b) = 1/60", "K(a,b) = 1/6"),
-    ("58946", "58947"),
+    ("59512", "59513"),
     ("14000 L(u+1+ln L)", "13000 L(u+1+ln L)"),
     ("5 x 3.15 x 10^11", "6 x 3.15 x 10^11"),
     ("A^9` multiplicities `2199`", "A^9` multiplicities `2198`"),
@@ -793,7 +814,7 @@ NOTE_MUTATIONS = [
 GAP_MUTATIONS = [
     ("C_0 = 1.575 x 10^12", "C_0 = 1.576 x 10^12"),
     ("c_q = 3.15 x 10^11", "c_q = 3.16 x 10^11"),
-    ("`24` such pairs", "`25` such pairs"),
+    ("`24` child pairs", "`25` child pairs"),
     ("RIG` is **REFUTED**", "RIG` is **PROVED**"),
     ("O4 stays **OPEN**", "O4 is CLOSED"),
     ("unaudited", "audited"),
@@ -1125,6 +1146,15 @@ def main(argv):
     if mut_on:
         block_H(pinned)
     mode = ("long" if long_on else "default") + ("+mutations" if mut_on else "")
+    PINNED = {
+        "default": 42537,
+        "default+mutations": 42601,
+        "long": 432527,
+        "long+mutations": 432591,
+    }
+    if mode in PINNED and CHECKS != PINNED[mode]:
+        raise AssertionError("FAIL: pinned audit check count for mode %s: got %d want %d"
+                             % (mode, CHECKS, PINNED[mode]))
     print("OK: %d exact checks passed (audit mode %s)" % (CHECKS, mode))
     return 0
 
