@@ -1295,6 +1295,15 @@ frontier to `253/444/646` at `u = 3/4/5`
 verifier: `verify_506_x10_o2_sup.py` (`8528` checks). This is a progress note,
 not an audit, and it upgrades no label.
 
+**AUDIT-STATUS (2026-12-20, O2 sup audit).** Independent audit
+[x10-o2-sup-506-review.md](x10-o2-sup-506-review.md) §0. Verdicts (verifier
+written for the audit,
+[verify_506_x10_o2_sup_audit.py](verify_506_x10_o2_sup_audit.py), `2276` exact
+checks default and `174407` with `--slow`, about `5` s and `39` MB peak):
+Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2S-1..4
+(applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and
+milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
