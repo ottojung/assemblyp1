@@ -47,7 +47,7 @@ statement-level mutation suite).
 | (1) Build the letter accumulators, the `(Q)` table and the derived scratch constants in-program with `Runs`/spec, and carry `e43_runsW` through them | **PARTIAL.**  The genome copy and the count table are the only derived tables built in-program (q42's `preCodeW_runs`, `30 L + 43` steps); this packet carries that pass through both input bundles (`preCodeW_guard_runs`).  The accumulators, `(Q)` and the scratch constants are still prepared inputs (Section 2). |
 | (2) Assemble `GuardIn20W` after `preCodeW` (the memory frame of the pass must preserve the bundle's fields) | **DONE.**  `guardIn20W_frame` rebuilds all 44 fields from the q42 frame, the two built tables and the register frame; `supIn_frame` does the same for `SupIn`; `preCodeW_guard_runs` assembles both after the pass. |
 | (3) Prove the exact E43 theorem with an explicit total `C` covering preprocessing and output | **DONE for the assembled program under the bundle precondition.**  `e43_total_runsW`: `Runs (preCodeW; e43CodeW) st t (1 + (30 L + 43) + K)`, `K <= 800008 (nL + 1)`, output `psiOK`; `e43_total_boundW`: the same run with `K <= 800045 (nL + 1)`; `e43_total_runsW_at`: the instance at `guardState`.  The proof is `e43_after_pre_runs` applied to the pass. |
-| (4) What must remain a prepared input | The letter accumulators `hAcc`, the `(Q)` table `hQTab` and the scratch constants at `SBw + k` (including `B2`), Section 2.  E43 stays OPEN as the milestone item. |
+| (4) What must remain a prepared input | The letter accumulators `hAcc`, the `(Q)` table `hQTab` and the scratch constants at `SBw + k` (plus `B2` at cell `2`), Section 2.  E43 stays OPEN as the milestone item. |
 
 New registered endpoints (each reports only axioms among
 `[propext, Classical.choice, Quot.sound]`; the full list is in
@@ -92,9 +92,10 @@ New registered endpoints (each reports only axioms among
 * **The bundle after the pass.** `guardIn20W_frame` takes
   `GuardIn20W st ...` plus the frame, the built `GMem`/`CntMem` and the
   register equalities, and returns `GuardIn20W t ...` field for field: the
-  20 scalar cells (addresses `0..4` and `SBw + 0..16`), the four region
-  predicates, the two built tables and the 17 parameter facts (which are
-  unchanged).  `supIn_frame` does the same for the 9 fields of `SupIn`.
+  20 scalar cells (addresses `0`, `1`, `3`, `4` and `SBw + {0..5, 7..16}`),
+  the four region predicates, the two built tables, the two register facts
+  `hN`/`hL` and the 16 parameter facts (which are unchanged).  `supIn_frame`
+  does the same for the 10 fields of `SupIn`.
 * **The assembled pass.** `preCodeW_guard_runs`: from `LayoutW n L u`,
   `0 < L`, `17 <= nL`, `GuardIn20W st` and `SupIn st` at the concrete layout
   `(rbW, gbW, cbW, gBaseW, qBaseW, bndBaseW)`, the pass runs in exactly
@@ -164,8 +165,9 @@ STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM37 carries GuardIn20W and SupIn throug
 ## 4. What the verifier checks
 
 [verify_506_guard_q43.py](verify_506_guard_q43.py) parses the sources
-(comments stripped, whitespace normalised) and checks by exact comparison of
-the normalised declarations (no substring matching):
+(comments stripped, whitespace normalised) and checks the pinned declarations
+by exact comparison of their normalised text (the few auxiliary `in` checks
+only look for fragments of an already pinned statement):
 
 * the exact whole-statement declarations of every theorem of
   `Noisy5BLGuardRAM37` (binders and type up to the proof), the exact body of
@@ -184,8 +186,8 @@ the normalised declarations (no substring matching):
   module never mentions the fixed `SB` (only `SBw`);
 * the exact ordered registration list of the `RAM37` lines in
   `AssemblyP1.lean`;
-* no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, `partial`,
-  `extern`, `implemented_by` or `opaque` in the module;
+* no `sorry`, `admit`, `axiom`, `constant`, `native_decide`, `unsafe`,
+  `partial`, `extern`, `implemented_by` or `opaque` in the module;
 * the E43 gap-map entry has exactly one `AUDIT`, `AUDIT-STATUS`, `NOTE` and
   `STATUS` line, the `NOTE` cites this note's Section 3, the `STATUS` quote
   is the one in Section 3 and the `LABEL` is still `OPEN`;
@@ -193,7 +195,7 @@ the normalised declarations (no substring matching):
   register mutations, a definition mutation, registration mutations,
   gap-map mutations, and note mutations) is rejected.
 
-It prints `OK: 853 checks, 24 mutations rejected`.  It checks no proof
+It prints `OK: 1046 checks, 28 mutations rejected`.  It checks no proof
 term; those are checked by `lake build`.
 
 ## Ledger
@@ -213,8 +215,11 @@ term; those are checked by `lake build`.
   --wfail` clean for `AssemblyP1.Noisy5BLGuardRAM37` and for `AssemblyP1`;
   every new endpoint reports only subsets of
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  statement-level check of the parsed declarations in the verifier.  Not yet
-  independently reviewed.
+  statement-level check of the parsed declarations in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q43-review-506.md](lean-506-guard-q43-review-506.md)
+  (PASS with repairs; the repairs are documentation and verifier changes on
+  the review branch, no Lean statement changed).
 - **Assumptions.** Exactly `epsilon = 1/20`; in the assembled statements the
   concrete layout `LayoutW n L u`, `0 < L`, `17 <= nL` (only for the pass
   theorem, where the q42 statement carries it), and at the E43 level

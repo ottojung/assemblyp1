@@ -12,8 +12,9 @@ The script does not restate the Lean declarations by substring search.  It
     ``Noisy5BLGuardRAM37``, the exact body of ``PassFrame`` and the exact
     fields of ``DataDisj``, with a completeness check that rejects any new
     unpinned declaration (theorem, lemma, definition, abbreviation,
-    structure, instance or example, whatever its modifiers, attributes or
-    indentation);
+    structure, inductive, class, instance or example, macro, syntax,
+    notation, elaboration rule, attribute or mutual block, whatever its
+    modifiers, attributes or indentation);
   * the exact cost expressions parsed out of the ``Runs`` statements
     (``30 * L + 43`` for the pass, ``1 + (30 * L + 43) + K`` for the E43
     composition) and the exact bounds (``K <= 800008 (nL + 1)`` for the
@@ -332,8 +333,8 @@ REG_BLOCK = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM37.e43_total_runsW_at",
 ]
 
-FORBIDDEN = ["sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
-             "extern", "implemented_by", "opaque"]
+FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
+             "partial", "extern", "implemented_by", "opaque"]
 
 # the fixed scratch base, not its width-dependent namesake SBw
 FIXED_SB = re.compile(r"(?<![\w.])SB(?![\w])")
@@ -343,7 +344,8 @@ FIXED_SB = re.compile(r"(?<![\w.])SB(?![\w])")
 DECL = re.compile(
     r"^[ \t]*(?:@\[[^\]]*\]\s*)?"
     r"(?:(?:private|protected|noncomputable|partial|unsafe|scoped|local)\s+)*"
-    r"(theorem|lemma|def|abbrev|structure|instance|example)\b"
+    r"(theorem|lemma|def|abbrev|structure|inductive|class|instance|example"
+    r"|macro|syntax|notation|elab|macro_rules|attribute|mutual)\b"
     r"(?:\s+([A-Za-z0-9_'.]+))?", re.M)
 
 
@@ -524,6 +526,12 @@ def run_mutations(ram37: str, main: str, gap: str, note: str) -> None:
                 main, gap, note, "structure continued after a blank line")
     expect_fail(ram37 + "\nlemma sneaky : True := trivial\n", main, gap, note,
                 "unpinned lemma added")
+    expect_fail(ram37 + "\nconstant sneaky : False\n", main, gap, note,
+                "unpinned constant added")
+    expect_fail(ram37 + "\ninductive Sneaky : Type where | mk : Sneaky\n", main, gap, note,
+                "unpinned inductive added")
+    expect_fail(ram37 + "\nnotation \"Ψ\" => 1\n", main, gap, note,
+                "unpinned notation added")
     # registration mutations
     expect_fail(ram37, main.replace(REG_BLOCK[0] + "\n", "", 1), gap, note,
                 "registration removed")
@@ -546,6 +554,8 @@ def run_mutations(ram37: str, main: str, gap: str, note: str) -> None:
         note, "NOTE cites the wrong note")
     expect_fail(ram37, main, gap.replace(e43, e43.replace(
         "LABEL: OPEN", "LABEL: PROVED-AUDITED", 1), 1), note, "E43 label upgraded")
+    expect_fail(ram37, main, gap.replace(e43, re.sub(
+        r"^AUDIT: .*\n", "", e43, count=1, flags=re.M), 1), note, "E43 AUDIT removed")
     # note mutation: section 3 renumbered
     expect_fail(ram37, main, gap, note.replace("## 3. E43", "## 5. E43", 1),
                 "note section 3 renumbered")
