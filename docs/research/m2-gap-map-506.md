@@ -1122,6 +1122,30 @@ shared-one exclusion and length rigidity are untouched, `TB ∩ C_506` stays
 **OPEN**, and no leaf is upgraded: `O1` stays **OPEN**.
 
 
+**Progress, not a closure (2026-12-20, O1 TB vertex-degree packet).**
+The note [x10-o1-tbdec-506.md](x10-o1-tbdec-506.md) §2 (not independently
+audited; exact verifier
+[verify_506_x10_o1_tbdec.py](verify_506_x10_o1_tbdec.py), 77 checks pinned
+and asserted, about 12 s) proves the vertex-degree structure of a `PB1`
+truth under `(L-1)`-balance: `k = h/p` is an integer, `c_S(u) = k c_C(u)` at
+every `(L-1)`-mer, `D = c_S - k c_C` is a circulation with
+`out_D = in_D = 0`, `p | w`, every vertex-pattern numerator vanishes and
+every full-window numerator is `N_e = p |D(e)|` (§2.1, Theorem 2.1); for
+simple `C` with `r0 = L`, `D != 0` in `C_506` and every separating single
+pattern is a full-window `L`-mer with `N >= p` (§2.1, Corollary 2.2). New
+rigidity: if every `(L-2)`-mer of `C` occurs exactly once then the induced
+de Bruijn graph is the cycle `C`, `D = 0`, and `r0 <= L-1` (§3.2, Theorems
+3.2-3.3). The balance constraints on `D` reduce exactly to `out_D = 0` plus
+the offset sets containing `L-1` (§4.1, Proposition 4.1), and a nonzero
+solution exists at `L = 3` with non-simple `C` and fibre `12` (§4.2,
+Proposition 4.3); the tempting extension to an acyclic high-degree subgraph
+is refuted exactly (§3.2, Remark 3.4). `TB subset J*` is **not** proved: the
+full-window family separates, but the threshold against its exact chain
+maximum is not bounded, and at `L = 400`, `p = L`, the base bound already
+gives `560 V^{399} L/C' > L^2` (§5). `TB cap C_506` stays **OPEN**,
+`r0 <= L-1` stays **OPEN** (R-O1P-1), and no selector or constant changes.
+`O1` stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
