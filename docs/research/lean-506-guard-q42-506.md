@@ -72,7 +72,7 @@ New registered endpoints (each reports only axioms among
   and the frame `st.mem = st0.mem` outside `[gBase, gBase+k)`.  Unlike q41's
   `PreInv` the loop counter is a countdown `rK` that the body
   *decrements*, so the loop terminates (`Runs.done` at `rK = 0`).
-* `preCopy_step`: one iteration in 21 steps re-establishes the invariant at
+* `preCopy_step`: one iteration in 13 steps re-establishes the invariant at
   `k + 1` (the store at `gBase + k` is the only memory write of the body).
 * `copyLoop_runs`: the countdown loop from the invariant at `k` runs
   `14 (L - k) + 1` steps and ends with the invariant at `L` and `rK = 0`.
@@ -126,14 +126,14 @@ STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM36 builds the genome copy (GMem) and t
 ## 4. What the verifier checks
 
 [verify_506_guard_q42.py](verify_506_guard_q42.py) parses the sources
-(comments stripped, whitespace normalised) and checks, with exact integer
-arithmetic:
+(comments stripped, whitespace normalised) and checks, by exact comparison
+of the normalised declarations (no substring matching):
 
 * the exact bodies of `preTailW`, `preSetupW`, `preCopyBodyW` and
   `preCodeW`, and the exact fields of `CopyInv`;
 * the exact whole statements of `preTailW_length`, `preSetupW_length` and
   `preCopyBodyW_length`;
-* the exact cost `21` of `preCopy_step`'s `Runs`, the exact cost
+* the exact cost `13` of `preCopy_step`'s `Runs`, the exact cost
   `14 * (L - k) + 1` of `copyLoop_runs`, and the exact cost `30 * L + 43`,
   cost bound, `GMem`/`CntMem`/`GenomeFlat`/`AccMem` conclusions and frame of
   `preCodeW_runs`, plus its hypothesis list (so an added or removed
@@ -147,8 +147,8 @@ arithmetic:
 * the E43 gap-map entry has exactly one `AUDIT`, `AUDIT-STATUS`, `NOTE` and
   `STATUS` line, the `NOTE` cites this note's Section 3, and the `STATUS`
   quote is the one in Section 3;
-* a mutation suite (statement-level, definition, structure, registration,
-  gap-map and note mutations) is rejected.
+* a mutation suite (statement-level, definition, structure, abbreviation,
+  registration, gap-map, label and note mutations) is rejected.
 
 It checks no proof term; those are checked by `lake build`.
 
@@ -165,8 +165,10 @@ It checks no proof term; those are checked by `lake build`.
 - **Epistemic class.** Kernel-checked Lean for the module (`lake build`
   clean; every new endpoint reports only subsets of
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
-  statement-level check of the parsed declarations in the verifier.  Not yet
-  independently reviewed.
+  statement-level check of the parsed declarations in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q42-review-506.md](lean-506-guard-q42-review-506.md)
+  (§Overall: PASS with repairs R1-R4, documentation and verifier only).
 - **Assumptions.** Exactly `epsilon = 1/20`; in `preCodeW_runs` the layout
   `LayoutW n L u`, `0 < L`, `17 <= nL`, `cb <= nL`, `cb + 4 <= gBase`,
   `gBase + L <= gb`, `gb + L < 2^width`, `nL + 12 <= gBase`, the scratch

@@ -12,10 +12,12 @@ The script does not restate the Lean declarations by substring search.  It
     ``CopyInv`` structure;
   * the exact whole-statement declarations (binders and type, so an added
     or removed hypothesis is caught) of every theorem of
-    ``Noisy5BLGuardRAM36``, with a completeness check that rejects a new
-    unpinned theorem, definition or structure;
+    ``Noisy5BLGuardRAM36``, with a completeness check that rejects any new
+    unpinned declaration (theorem, lemma, definition, abbreviation,
+    structure, instance or example, whatever its modifiers, attributes or
+    indentation);
   * the exact cost expressions parsed out of the ``Runs`` statements
-    (``21`` for one copy iteration, ``14 * (L - k) + 1`` for the copy loop,
+    (``13`` for one copy iteration, ``14 * (L - k) + 1`` for the copy loop,
     ``30 * L + 43`` for the assembled pass) and the exact table conclusions
     of ``preCodeW_runs``;
   * that ``preCodeW`` ends in the library loop ``innerCode`` (the count
@@ -118,7 +120,13 @@ def signature(src: str, name: str, kind: str = "theorem") -> str:
 
 
 def block(src: str, name: str, kind: str = "def") -> str:
-    """The normalised full text of a declaration up to the next blank line."""
+    """The normalised full text of a declaration up to the next top-level line.
+
+    A continuation line is indented (Lean's layout rule for a command starting
+    at column 0), so a blank line does not end the declaration: stopping at the
+    next non-blank column-0 line also catches a term continued after a blank
+    line.
+    """
     m = re.search(r"^" + kind + r"\s+" + re.escape(name) + r"\b", src, re.M)
     if not m:
         raise Fail(f"{kind} {name} not found")
@@ -126,7 +134,7 @@ def block(src: str, name: str, kind: str = "def") -> str:
     lines = rest.splitlines()
     out = [lines[0]]
     for ln in lines[1:]:
-        if ln.strip() == "":
+        if ln.strip() and not ln[0].isspace():
             break
         out.append(ln)
     return norm("\n".join(out))
@@ -153,6 +161,11 @@ DEFS = {
         "(n L : ℕ) : Code := .seq (block (preSetupW n L))"
         " (.seq (.loop rK (block preCopyBodyW))"
         " (.seq (block [.mov rPtr rBase]) AssemblyP1.Noisy5BLGuardRAM.innerCode))",
+}
+
+ABBREVS = {
+    "rK": ": Reg := 21",
+    "rT": ": Reg := 12",
 }
 
 STRUCTS = {
@@ -274,6 +287,14 @@ FORBIDDEN = ["sorry", "admit", "axiom", "native_decide", "unsafe", "partial",
 # the fixed scratch base, not its width-dependent namesake SBw
 FIXED_SB = re.compile(r"(?<![\w.])SB(?![\w])")
 
+# every top-level declaration form (with attributes, modifiers and leading
+# whitespace), so a new declaration cannot hide behind a different keyword
+DECL = re.compile(
+    r"^[ \t]*(?:@\[[^\]]*\]\s*)?"
+    r"(?:(?:private|protected|noncomputable|partial|unsafe|scoped|local)\s+)*"
+    r"(theorem|lemma|def|abbrev|structure|instance|example)\b"
+    r"(?:\s+([A-Za-z0-9_'.]+))?", re.M)
+
 
 # ---------------------------------------------------------------------------
 # extraction
@@ -314,6 +335,10 @@ def verify(ram36: str, main: str, gap: str, note: str) -> None:
         check(block(r36, name, kind="structure") == norm(body),
               f"structure {name} changed")
 
+    for name, body in ABBREVS.items():
+        check(block(r36, name, kind="abbrev") == norm(body),
+              f"abbreviation {name} changed")
+
     for name, sig in WHOLE.items():
         check(signature(r36, name) == sig, f"declaration {name} changed")
 
@@ -326,13 +351,13 @@ def verify(ram36: str, main: str, gap: str, note: str) -> None:
     check("AssemblyP1.Noisy5BLGuardRAM.innerCode" in block(r36, "preCodeW"),
           "preCodeW no longer ends in the library loop innerCode")
 
-    # every theorem, definition and structure of the module is pinned above
-    check(set(re.findall(r"^theorem\s+([A-Za-z0-9_']+)", r36, re.M)) == set(WHOLE),
-          "not every theorem of the module is pinned")
-    check(set(re.findall(r"^def\s+([A-Za-z0-9_']+)", r36, re.M)) == set(DEFS),
-          "not every definition of the module is pinned")
-    check(set(re.findall(r"^structure\s+([A-Za-z0-9_']+)", r36, re.M)) == set(STRUCTS),
-          "not every structure of the module is pinned")
+    # every declaration of the module is pinned above, whatever its keyword,
+    # modifiers, attributes or indentation
+    found = [name if name else f"<anonymous {kind}>"
+             for kind, name in DECL.findall(r36)]
+    check(len(found) == len(set(found)), "duplicate declaration name in the module")
+    check(set(found) == set(WHOLE) | set(DEFS) | set(STRUCTS) | set(ABBREVS),
+          "not every declaration of the module is pinned")
 
     # the module never mentions the fixed SB
     check(not FIXED_SB.search(r36), "the module mentions the fixed SB")
@@ -358,6 +383,10 @@ def verify(ram36: str, main: str, gap: str, note: str) -> None:
     mnote = re.search(r"^NOTE: (.*)$", block43, re.M)
     check("lean-506-guard-q42-506.md" in mnote.group(1) and "§3" in mnote.group(1),
           "the E43 NOTE does not cite this packet's note Section 3")
+    check(re.search(r"^LABEL: OPEN$", block43, re.M) is not None,
+          "the E43 label is not OPEN (a label was upgraded or changed)")
+    check(re.search(r"^## 3\.", note, re.M) is not None,
+          "the note has no section 3 for the E43 NOTE citation")
     mstat = re.search(r"^STATUS: <<(.*)>>$", block43, re.M)
     note_status = re.search(r"^STATUS: <<(.*)>>$", note, re.M)
     check(note_status is not None, "the note has no STATUS line")
@@ -412,6 +441,13 @@ def run_mutations(ram36: str, main: str, gap: str, note: str) -> None:
                     ram36), main, gap, note, "CopyInv hG changed")
     expect_fail(sub("hFrame : ∀ x : ℕ, x < 2 ^ w →", "hFrame : ∀ x : ℕ, x < 2 ^ w + 1 →",
                     ram36), main, gap, note, "CopyInv frame changed")
+    expect_fail(sub(".imm rJ 0, .mov rK AssemblyP1.Noisy5BLGuardRAM14.rL]",
+                    ".imm rJ 0, .mov rK AssemblyP1.Noisy5BLGuardRAM14.rL]\n\n  ++ [.imm rOne 1]",
+                    ram36), main, gap, note, "definition continued after a blank line")
+    expect_fail(ram36.replace("abbrev rK : Reg := 21", "abbrev rK : Reg := 22", 1),
+                main, gap, note, "scratch register changed")
+    expect_fail(ram36 + "\nlemma sneaky : True := trivial\n", main, gap, note,
+                "unpinned lemma added")
     # registration mutations
     expect_fail(ram36, main.replace(REG_BLOCK[0] + "\n", "", 1), gap, note,
                 "registration removed")
@@ -432,6 +468,11 @@ def run_mutations(ram36: str, main: str, gap: str, note: str) -> None:
         "[lean-506-guard-q42-506.md](lean-506-guard-q42-506.md) §3. E43",
         "[lean-506-guard-q40-506.md](lean-506-guard-q40-506.md) §4. E43", 1),
         note, "NOTE cites the wrong note")
+    expect_fail(ram36, main, gap.replace(e43, e43.replace(
+        "LABEL: OPEN", "LABEL: PROVED-AUDITED", 1), 1), note, "E43 label upgraded")
+    # note mutation: section 3 renumbered
+    expect_fail(ram36, main, gap, note.replace("## 3. E43", "## 5. E43", 1),
+                "note section 3 renumbered")
     # note mutation: STATUS edited in the note only
     mstat2 = re.search(r"^STATUS: <<(.*)>>$", note, re.M)
     expect_fail(ram36, main, gap, note.replace(mstat2.group(1), "E43 stays OPEN.", 1),
