@@ -17,7 +17,8 @@ Blocks
       q_x(w) <= (19/20)^L.
   [D] Theorem ZC's exact inequalities at L = 19362 for C_0 in {1, 10^12};
       sharpness at L = 19361 for C_0 = 1; the monotone ratio pin.
-      --C0 N computes the least feasible L(C_0) exactly.
+      --C0 N computes the least feasible L in [19362, ...] (it does
+      not search below 19362, so it is not the global least for large C_0).
   [E] Lemma IMPL-NG: p_S = p_g for the L = 2 Theorem E instance, g not a
       rotation of S, h_min(p_g) != m.
   [F] Lemma PROJ-PD instances: the T(g) x T(g) block of K is invertible,
@@ -463,7 +464,7 @@ def main():
         if L is None:
             print("no feasible L found for C0 = %d" % args.C0)
         else:
-            print("least feasible L for C0 = %d is %d" % (args.C0, L))
+            print("least feasible L >= 19362 for C0 = %d is %d" % (args.C0, L))
         return
     block_A(c, max_m=5 if args.long else 4)
     block_B(c)
