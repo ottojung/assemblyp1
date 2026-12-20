@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q43-review-506.md](lean-506-guard-q43-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (R1 the q43 note's GuardIn20W decomposition is corrected to 20 scalar cells at addresses 0, 1, 3, 4 and SBw + {0..5, 7..16}, 4 region predicates, 2 built tables, the 2 register facts and 16 parameter facts, and SupIn's 10 fields; R2 the note says B2 is at cell 2 rather than among the SBw + k scratch constants; R3 the q43 verifier now rejects `constant`, `inductive`, `class`, `macro`, `syntax`, `notation`, `elab`, `macro_rules`, `attribute` and `mutual` declarations, forbids `constant`, and rejects 4 more mutations, printing 1046 checks and 28 mutations; R4 the note's "no substring matching" is qualified and its epistemic class cites this review). The pass, the two bundle frames, the E43 composition and the explicit constant 800045 are genuine kernel-checked statements, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q43-506.md](lean-506-guard-q43-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM37 carries GuardIn20W and SupIn through the proved pass preCodeW (30 L + 43 steps) and composes it with the guard, giving Runs (preCodeW; e43CodeW) st t (1 + (30 L + 43) + K) with K <= 800008 (nL + 1) and the explicit total constant 800045; but the letter accumulators, the (Q) table and the scratch constants are still prepared inputs of the bundle, so the E43 theorem including their preprocessing is not proved.>>
+AUDIT: [lean-506-guard-q44-review-506.md](lean-506-guard-q44-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (R1 the RAM38 module docstring claimed `letterAccCode` and `letterAcc_runs` were built; they do not exist, and the docstring now says the register setup, the zeroing composition and the `preCodeW` assembly remain; R2 the q44 note's branch line now records `0ada5dab` at creation, `f9314792` merged at the packet tip and `12a59cc1` merged in the review branch; R3 the q44 verifier's remaining substring assertions are replaced by exact comparisons of parsed top-level hypothesis groups, the import check is an exact line, the note's PARTIAL/not-done markers are pinned, the mutation suite grows from 27 to 36 and the printed check count (52) no longer includes checks consumed by rejected mutants). The disjunctive letter pass, its exact cost 16 (n L) + 136 n + 13, the concrete accumulator build at n L + 4 and n L + 8 avoiding the genome at rb + n L, the zeroing block and the six axiom-clean registrations are genuine kernel-checked statements, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q44-506.md](lean-506-guard-q44-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM38 proves letterPassAt_runs (the letter pass at arbitrary count/sum/square bases disjoint from the reads) and letterPassAt_concrete (at cb = 17, sums at n L + 4, squares at n L + 8, building AccMem (letterSum rr) (letterSqSum rr) in 16 (n L) + 136 n + 13 steps), plus the zeroing block zero4_runs; but the register setup, the zeroing of the scratch cells and the assembly into GuardIn20W are not yet proved, and the (Q) table and the scratch constants remain prepared inputs, so the E43 theorem including their preprocessing is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -1267,6 +1267,42 @@ audit [x10-o2-win-506-review.md](x10-o2-win-506-review.md) §0. Verdicts
 [verify_506_x10_o2_win_audit.py](verify_506_x10_o2_win_audit.py), `13268`
 exact checks default and `16095` with `--slow`, about `37` s and `19` MB
 peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2W-1-R-O2W-8 (applied on this audit branch); item 1 FAILs as delivered and is corrected by R-O2W-1, every other item passes after its repairs, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
+**Progress (session 50, 2026-12-20, `research/506-s50-o2sup-20261220`,
+UNAUDITED).** [x10-o2-sup-506.md](x10-o2-sup-506.md) attacks `(SUP')` with the
+Eulerian constraint at the pair and constructs no read-based decision; `O2`
+stays **OPEN**. It proves a general Eulerian block theorem
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §3): when every `(L-1)`-mer occurs
+once, the de Bruijn circulation set is a product of symmetric groups over the
+`(L-2)`-multiplicities, with `prod c_z!` candidates, all uniform L-spectra and
+pairwise distinct. At the pair ([x10-o2-sup-506.md](x10-o2-sup-506.md) §4)
+the exact `(L-1)`-profile has `6` circulations, all uniform on `1200`
+windows, pairwise incompatible under the `(SUP')` weight clause
+(`1/1200` against at most `1/5760000`), of which exactly `2` are word spectra
+`S`, `T`; the pair's threshold graph is `400` triangles, so it lies in
+`R2_small = R2_tri^m` and not in `R2_pair`. The one-repeated range theorem
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §5) gives `c!` candidates and
+`(c-1)!` word preimages for multiplicity `c`, exact ranges `1,1,2,6` at
+`c = 1,2,3,4`, realized at `L = 400` by `V_2`, `V_3 = S`, `V_4` with `400`
+components of size `c`: support is recoverable from the exact profile iff
+`c <= 2`, and the pair is the first ambiguous case. The Eulerian step is
+`O(h prod c_z!)`, not the bottleneck. What remains is a both-errors read test
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §6): the pair is compatible at `3 N*`
+(Theorem 3.1) and no `O(nL)` statistic at `C N*` is known. Among the six
+`V_4` truths the minimum pairwise `TV` is `49/30000`, raising the necessary
+frontier to `253/444/646` at `u = 3/4/5`
+([x10-o2-sup-506.md](x10-o2-sup-506.md) §5, Theorem 5.2). Companion exact
+verifier: `verify_506_x10_o2_sup.py` (`8528` checks). This is a progress note,
+not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-20, O2 sup audit).** Independent audit
+[x10-o2-sup-506-review.md](x10-o2-sup-506-review.md) §0. Verdicts (verifier
+written for the audit,
+[verify_506_x10_o2_sup_audit.py](verify_506_x10_o2_sup_audit.py), `2276` exact
+checks default and `174407` with `--slow`, about `5` s and `39` MB peak):
+Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2S-1..4
+(applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and
+milestone 2 is not claimed complete.
 
 **Closes M2 if proved?** One of the four; see O1.
 
