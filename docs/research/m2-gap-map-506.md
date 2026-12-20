@@ -5143,6 +5143,8 @@ every other O5 set on record) finds no `RES'''` member and no word with
 `+0.120455`, and the largest exact `Q` is `0.097659`. The universal O5
 statement stays **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Independent audit `o5res14audit-20261219` (2026-12-20), [x10-o5-res14-506-review.md](x10-o5-res14-506-review.md), verifier `verify_506_x10_o5_res14_audit.py` (my own code, 111 primes in `[2798611, 2799991]` disjoint from every other O5 set, `3744 checks, 0 failed, OK` on all three family words): items 1-5 and 7 **PASS** (item 1 with repair R-O5R14-1 applied on this audit branch); item 6 **PASS with notes** (the packet verifier reruns green at 8562 checks and 277 MB; a statement-level mutation survives its numeric pins). The box, the exact tuple, the margins `+0.042988 / +0.046337 / +0.120455` and the largest exact `Q = 0.097659` are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
