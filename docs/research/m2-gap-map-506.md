@@ -1010,9 +1010,10 @@ cannot exclude the residual, as Exhibit S already realizes `Q = 1` with
 Independent audit
 [x10-o1-rig-506-review.md](x10-o1-rig-506-review.md) §0. Verdicts of
 [x10-o1-rig-506.md](x10-o1-rig-506.md) (verifier written for the audit,
-[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py), 885 exact
-checks; the packet verifier reruns green at 550 checks in 14.3 s, 266.5 MB
-peak RSS): Overall for merge into `optimal-noisy`: **PASS with repairs**
+[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py), 550 exact
+checks in the default run and 16,248 with `--deep`; the packet verifier
+reruns green at 550 checks in 8.4 s, 272 MB peak RSS): Overall for merge
+into `optimal-noisy`: **PASS with repairs**
 R-O1R-1-R-O1R-6 (repairs applied on this audit branch); every packet item
 passes after the repairs and O1 stays OPEN. Theorems 2.1 and 2.2 and
 Lemma 2.4 are re-derived; the complete universes reproduce independently
@@ -1032,6 +1033,49 @@ wording; R-O1R-6 a self-contradictory parenthetical in the verifier
 description. No label is upgraded: Conjecture 2.3 stays a conjecture, `O1`
 stays `OPEN` on `Res400`, no uniform-in-`Q` branch or lower bound is
 claimed, and milestone 2 is not complete. `O1` stays **OPEN**.
+
+**Progress, not a closure (2026-12-19, O1 pair-balanced record + vertex
+packet).** The note [x10-o1-pair-506.md](x10-o1-pair-506.md) (not
+independently audited; exact verifier
+[verify_506_x10_o1_pair.py](verify_506_x10_o1_pair.py), 171 checks) first
+corrects the record: the explicit pair-balanced `J = 1` truth `S_401` of
+[x7-o1-arm-506.md](x7-o1-arm-506.md) Sec. 3.1 is in `A3_ann` (the `CCC`
+triple at `(0,1,3)` has `e = 0`, `d = 1`, `N = 401`, and `560 Var_P L < C'`),
+so the triple arm already certifies it and the "every tag-0 guard fails"
+premise is superseded; the same truth refutes "no pair-balanced single-cycle
+truth in `C_506` at `L >= 400`". The remaining `J = 1` gap is exactly `TB`.
+New structure: for every `r <= L`, `r`-balance gives `p' | e_P`, support
+equality and support `<= g` at every offset set, and `g | N_P` always
+(Theorems 3.1-3.2 of the note); a `PB1` truth with `p` not dividing `w` has
+`r0 <= L-1` (Corollary 3.3), while the general `r0 <= L-1` claim (Theorem
+4.1) is not proved (R-O1P-1), so `r0 in [4, L]` stands for triple-balanced
+truths.
+A vertex arm at degree `L-1` over the `p` vertex
+patterns is `O(nL)` on every input, `(P-sound)` at `52500 C_eff` and
+`(P-complete)` on `A_{L-1}*` (Theorems 5.3-5.6); the degree-`r` arm union is
+costed to `r = 16` on the home slice (Proposition 5.7). `TB` is covered at
+`r0 <= 16`, at `r0 = L-1` only when the vertex numerator is `>= 4164745301`
+at `L = 400`, and where `g^2 >= 560 V_rmax(r0) L/C'`; `[17, L-2]` has no
+costed fixed-degree arm under the recorded analysis and `r0 = L` is not
+covered. No `TB` truth is exhibited or excluded, `O1` stays **OPEN** on
+`Res400`, and no selector or constant changes.
+
+**AUDIT-STATUS (2026-12-20, O1 pair-balanced record + vertex packet audit).**
+Independent audit [x10-o1-pair-506-review.md](x10-o1-pair-506-review.md) §0.
+Verdicts of [x10-o1-pair-506.md](x10-o1-pair-506.md) (verifier written for the
+audit, [verify_506_x10_o1_pair_audit.py](verify_506_x10_o1_pair_audit.py),
+`6239` exact checks default and `7049` with `--wide`; the packet verifier
+reruns green at `171` checks, `1.0` s, `17.2` MB): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1P-1-R-O1P-3 (applied on this audit
+branch); every packet item passes after the repairs, Theorem 4.1 is narrowed
+to OPEN, and O1 stays **OPEN**. The arm construction, the `S_401` record
+(`A3_ann` by the annihilating `CCC` triple), the refutation of the second
+alternative, the `r = 16` cost boundary and the failed approaches are correct;
+the exact numbers all reproduce independently; the one mathematical defect is
+the circulation step of Theorem 4.1 (a nonzero circulation can have zero
+out-degree everywhere), so `r0 <= L-1` is not proved and `r0 in [4, L]`
+stands. The gap-map paragraph's `170` was corrected to `171` (R-O1P-2). No
+leaf is upgraded: `O1` stays **OPEN**.
 
 
 **Closes M2 if proved?** It closes one of the four remaining branch
@@ -5209,6 +5253,24 @@ below the gate with `+0.040269`. The universal O5 statement stays **OPEN**;
 O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Independent audit `o5res13audit-20261219` (2026-12-19), [x10-o5-res13-506-review.md](x10-o5-res13-506-review.md), verifier `verify_506_x10_o5_res13_audit.py` (my own code, 110 primes in `[2998313, 2999999]` disjoint from every other O5 set, `6298 checks, 0 failed, OK` on all three family words): items 1-4, 6 and 8 **PASS**; item 5 **PASS with repairs** (R-O5R13-1--R-O5R13-4 applied on this audit branch); item 7 **PASS with notes** (the packet verifier reruns green at 8523 checks and 316 MB; statement-level mutations survive its numeric pins). All three family rows, the tree floor `0.006008949 / 0.006054896 / 0.006241445`, the `0.411008...` necessary condition and the exact search are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-19, O5 res14 packet; unaudited).**
+[x10-o5-res14-506.md](x10-o5-res14-506.md) (exact verifier
+`verify_506_x10_o5_res14.py`) collects the `RES'''` constraint box and proves
+it satisfiable: every `RES'''` member has
+`1/3 < P <= c - 2 z_0 + s <= 0.588869560347`, `Psi_0 <= s`,
+`Q = P - P_0 > (7/30 - s)/2 > 0.1019`, `P_0 <= 0.359214`,
+`z_0 <= P[N = 0] < z_need <= 0.127829289` and the res9 two-sided run condition, while
+the exact tuple `(7/20, 1/5, 73/100, 29/50, 3/20, 7/100)` satisfies every
+recorded inequality with `Psi_0 = -1/20 < s`, so no combination of the
+recorded inputs proves `RES'''` empty. The three-word exact search at
+`L = 400` (111 primes in `[2898503, 2899997]`, a prime set disjoint from
+every other O5 set on record) finds no `RES'''` member and no word with
+`Psi <= s`: the margins are `+0.042988` (below the gate), `+0.046337` and
+`+0.120455`, and the largest exact `Q` is `0.097659`. The universal O5
+statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5res14audit-20261219` (2026-12-20), [x10-o5-res14-506-review.md](x10-o5-res14-506-review.md), verifier `verify_506_x10_o5_res14_audit.py` (my own code, 111 primes in `[2798611, 2799991]` disjoint from every other O5 set, `3744 checks, 0 failed, OK` on all three family words): items 1-5 and 7 **PASS** (item 1 with repair R-O5R14-1 applied on this audit branch); item 6 **PASS with notes** (the packet verifier reruns green at 8562 checks and 277 MB; a statement-level mutation survives its numeric pins). The box, the exact tuple, the margins `+0.042988 / +0.046337 / +0.120455` and the largest exact `Q = 0.097659` are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
