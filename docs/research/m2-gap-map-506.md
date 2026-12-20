@@ -1033,6 +1033,30 @@ description. No label is upgraded: Conjecture 2.3 stays a conjecture, `O1`
 stays `OPEN` on `Res400`, no uniform-in-`Q` branch or lower bound is
 claimed, and milestone 2 is not complete. `O1` stays **OPEN**.
 
+**Progress, not a closure (2026-12-19, O1 pair-balanced record + vertex
+packet).** The note [x10-o1-pair-506.md](x10-o1-pair-506.md) (not
+independently audited; exact verifier
+[verify_506_x10_o1_pair.py](verify_506_x10_o1_pair.py), 170 checks) first
+corrects the record: the explicit pair-balanced `J = 1` truth `S_401` of
+[x7-o1-arm-506.md](x7-o1-arm-506.md) Sec. 3.1 is in `A3_ann` (the `CCC`
+triple at `(0,1,3)` has `e = 0`, `d = 1`, `N = 401`, and `560 Var_P L < C'`),
+so the triple arm already certifies it and the "every tag-0 guard fails"
+premise is superseded; the same truth refutes "no pair-balanced single-cycle
+truth in `C_506` at `L >= 400`". The remaining `J = 1` gap is exactly `TB`.
+New structure: for every `r <= L`, `r`-balance gives `p' | e_P`, support
+equality and support `<= g` at every offset set, and `g | N_P` always
+(Theorems 3.1-3.2 of the note); no `PB1` truth is `(L-1)`-balanced, so
+`r0 <= L-1` (Theorem 4.1, improving `r0 <= L`), hence `r0 in [4, L-1]` for
+triple-balanced truths. A vertex arm at degree `L-1` over the `p` vertex
+patterns is `O(nL)` on every input, `(P-sound)` at `52500 C_eff` and
+`(P-complete)` on `A_{L-1}*` (Theorems 5.3-5.6); the degree-`r` arm union is
+costed to `r = 16` on the home slice (Proposition 5.7). `TB` is covered at
+`r0 <= 16`, at `r0 = L-1` only when the vertex numerator is `>= 4164745301`
+at `L = 400`, and where `g^2 >= 560 V_rmax(r0) L/C'`; `[17, L-2]` has no
+costed fixed-degree arm under the recorded analysis. No `TB` truth is
+exhibited or excluded, `O1` stays **OPEN** on `Res400`, and no selector or
+constant changes.
+
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
