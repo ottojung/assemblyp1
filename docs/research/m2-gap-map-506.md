@@ -1194,6 +1194,36 @@ This is a progress summary, not an audit, and it upgrades no label:
 `O2` stays **OPEN** (its audit status is the `AUDIT-STATUS` of `E13`).
 No lower bound for general `O(nL)` algorithms is claimed.
 
+**Progress (session 50, 2026-12-19/20, `research/506-s50-o2win-20261219`,
+UNAUDITED).** [x10-o2-win-506.md](x10-o2-win-506.md) §0 answers the ranked
+packet 7 of the route review and decides neither of its two goals; `O2`
+stays **OPEN**. It states the exact-window kind's one-read law and the
+no-refutation certificate `n_K <= ceil(2u ln2/H^2)`: a certified Hellinger
+lower bound above `2u ln2/N_ub` proves that a given pair forces no
+constant. It searches for a second pair in the in-class A-family
+`S = A^{h_S-1}C`, `T = A^{h_T-1}C` (both in `C_506 cap R2_open` by the
+audited Theorem 2.2 of r2-open) whose exact-window `KL` is computed with
+rigorous rational brackets: the smallest `KL` is `3.93335e-16`
+(`h_T = 1200`, `d = 1`) and no computed pair is refuted (the closest is
+`h_T = 600`, about `4.05` times its threshold); the `d = 1` pairs are not
+certified as non-refuting (`n_K/N_ub` about `2.0`-`2.5`), while the
+`d = 2` pair (`4.98339e-1`) and the existing v-pair (`2.91466e-4`) are.
+A general impossibility over all pairs is **OPEN**. For the `345`-read tag
+it proves that `345` reads need read-law Chernoff information
+`C >= Lambda_3/345 = 1.19808e-3`; the exact-window kind has
+`D_B <= KL/2 < 3.66e-12` and is excluded, the affinity bound does not
+certify any test at `345`, and the read-law `C` is unknown (only
+`TV^2/2 = 2.37135e-6 <= C`), so no tag is constructed. Companion exact
+verifier: `verify_506_x10_o2_win.py` (22967 checks). This is a progress
+note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-20, O2 win/no-tag packet audit).** Independent
+audit [x10-o2-win-506-review.md](x10-o2-win-506-review.md) §0. Verdicts
+(verifier written for the audit,
+[verify_506_x10_o2_win_audit.py](verify_506_x10_o2_win_audit.py), `13268`
+exact checks default and `16095` with `--slow`, about `37` s and `19` MB
+peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2W-1-R-O2W-8 (applied on this audit branch); item 1 FAILs as delivered and is corrected by R-O2W-1, every other item passes after its repairs, `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
