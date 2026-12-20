@@ -227,7 +227,7 @@ def verify(ram40: str, main: str, gap: str, note: str) -> None:
 
     # registration
     reg = [norm(ln) for ln in main.splitlines()
-           if re.match(r"^#print( axioms)? AssemblyP1\.Noisy5BLGuardRAM40\.", ln)]
+           if re.match(r"^#print( axioms)? AssemblyP1\.Noisy5BLGuardRAM40\b", ln)]
     check(reg == REG_BLOCK, "the RAM40 registration list changed")
     check(any(norm(ln) == "import AssemblyP1.Noisy5BLGuardRAM40"
               for ln in main.splitlines()),
@@ -272,6 +272,17 @@ def verify(ram40: str, main: str, gap: str, note: str) -> None:
         check(marker in noted, "the note no longer marks as not done: " + marker)
     check("still prepared inputs, so E43 stays OPEN" in noted,
           "the note's opening status no longer says E43 stays OPEN")
+
+    # the note's cost inventory and constants are pinned: a changed constant
+    # is a changed claim even when no declaration changes
+    check(noted.count("800271") == 7, "the note's 800271 constants changed")
+    check(noted.count("800008") == 5, "the note's 800008 constants changed")
+    for marker in [
+        "the letter pass in `189 (n L + 1)`, the genome pass in `73 (n L + 1)`",
+        "`1 + 262 + 800008 = 800271`",
+        "the extra sequencing step is absorbed by `nL + 1 >= 2`",
+    ]:
+        check(marker in noted, "the note's cost inventory changed: " + marker)
 
 
 def run_mutations(ram40: str, main: str, gap: str, note: str) -> None:
@@ -339,6 +350,9 @@ def run_mutations(ram40: str, main: str, gap: str, note: str) -> None:
     expect_fail(ram40, main.replace(REG_BLOCK[0] + "\n" + REG_BLOCK[1],
                                    REG_BLOCK[1] + "\n" + REG_BLOCK[0], 1),
                 gap, note, "registration reordered")
+    expect_fail(ram40, main.replace(REG_BLOCK[0],
+                                   REG_BLOCK[0] + "\n#print axioms AssemblyP1.Noisy5BLGuardRAM40", 1),
+                gap, note, "extra bare RAM40 registration")
     # gap-map mutations
     e43 = re.search(r"^ENTRY E43\n.*?(?=\nENTRY |\Z)", gap, re.M | re.S).group(0)
     mdup = re.search(r"^STATUS: .*$", e43, re.M).group(0)
@@ -387,6 +401,20 @@ def run_mutations(ram40: str, main: str, gap: str, note: str) -> None:
         "still prepared inputs, so E43 stays OPEN",
         "now built in-program, so E43 is closed", note),
         "note opening status claims E43 closed")
+    # the note's cost inventory and constants
+    expect_fail(ram40, main, gap, note.replace("C = 800271", "C = 800270", 1),
+                "note explicit constant changed")
+    expect_fail(ram40, main, gap, note.replace("800008", "800007", 1),
+                "note guard bound changed")
+    expect_fail(ram40, main, gap, note.replace("189 (n L + 1)", "188 (n L + 1)", 1),
+                "note letter-pass bound changed")
+    expect_fail(ram40, main, gap, note.replace("73 (n L + 1)", "72 (n L + 1)", 1),
+                "note genome-pass bound changed")
+    expect_fail(ram40, main, gap,
+                note.replace("1 + 262 + 800008 = 800271", "1 + 261 + 800008 = 800271", 1),
+                "note total decomposition changed")
+    expect_fail(ram40, main, gap, note.replace("nL + 1 >= 2", "nL + 1 >= 1", 1),
+                "note absorption argument weakened")
     # the NOTE citation is exact, and the import is required
     expect_fail(ram40, main, gap.replace(
         "[lean-506-guard-q46-506.md](lean-506-guard-q46-506.md) §3",

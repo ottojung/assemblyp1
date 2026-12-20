@@ -75,7 +75,7 @@ New registered endpoints (each reports only axioms among
   composition by `800271 (n L + 1)`: the letter pass and the genome pass
   fit in `262 (n L + 1)` (the letter pass in `189 (n L + 1)`, the genome
   pass in `73 (n L + 1)`), and `1 + 262 + 800008 = 800271` (the extra
-  sequencing step is absorbed by `nL + 1 >= 1`).
+  sequencing step is absorbed by `nL + 1 >= 2`, since `n >= 1` and `L >= 2`).
 
 ## 2. What remains, and why
 
