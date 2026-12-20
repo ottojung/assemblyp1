@@ -79,6 +79,14 @@ PINS = {
     # per q, the L = G family size
     ("E", "perq", "B0"): [20, 80, 178, 314, 488, 700],
     ("E", "perq", "zeros"): [40, 278, 838, 1592, 3666, 4484],
+    # the restricted D-system s = 1..G-1 coincides with the full one in the
+    # family (COMPUTED, not proved: R-O3SY-1)
+    ("E", "q6", "rest0"): 1080, ("E", "q6", "resteq"): 1080,
+    ("E", "default", "rest0"): 1080, ("E", "default", "resteq"): 1080,
+    ("E", "deep", "rest0"): 1780, ("E", "deep", "resteq"): 1780,
+    # --long: the m0 = 7 scan of the PROVED blocks and the containments
+    ("W", "long", "checks"): 218952,
+    ("W", "long", "unionfail"): 0,
     # F: restriction checks
     ("F", "default"): 17136,
     ("F", "deep"): 21620,
@@ -421,11 +429,12 @@ def block_E():
     check(zq == PINS[("E", "perq", "zeros")][:qmax - 1], "E:perq:zeros", zq)
     # the restricted D-system s = 1..G-1 vs the full one
     check(tot["rest0"] == tot["ED0"], "D:rest-count", (tot["rest0"], tot["ED0"]))
+    for key in ("rest0", "resteq"):
+        pin(("E", "q6", key), sub[key])
+        pin(("E", tag, key), tot[key])
     for q in range(2, qmax + 1):
-        if per[q]["resteq"] != per[q]["rest0"]:
-            print("NOTE: restricted D-system differs from the full one at q = %d"
-                  " (%d/%d equal), first witness %r"
-                  % (q, per[q]["resteq"], per[q]["rest0"], per[q]["restwit"]))
+        check(per[q]["resteq"] == per[q]["rest0"], "D:rest-eq",
+              (q, per[q]["resteq"], per[q]["rest0"], per[q]["restwit"]))
     return per
 
 
@@ -584,8 +593,8 @@ def main(argv):
                                 if in_system(D, q, L - q - 1) and p not in un:
                                     union_fail += 1
                                 n += 1
-        print("long extra checks: %d (Z-UNION counterexamples: %d)"
-              % (n, union_fail))
+        pin(("W", "long", "checks"), n)
+        pin(("W", "long", "unionfail"), union_fail)
     print("OK (%d checks)" % CHECKS)
     return 0
 

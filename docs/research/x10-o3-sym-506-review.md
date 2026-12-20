@@ -36,9 +36,9 @@ count kept as a cross-check, and the cyclic correlation computed by one
 exact integer multiplication in base `2^8` (never the packet's
 cut/popcount formula); the Lemma ID-D product is reduced mod `x^m+1` by a
 direct double loop. Standard library only, exact integers, no randomness,
-no floating point in any decision. Default run `OK` in about `43` s,
+no floating point in any decision. Default run `OK` in about `54` s,
 `--deep` `OK` in about `2` min (a longer run behind a flag), `--long`
-`OK` in about `52` s, peak memory `17.3 MB`, far below `1.5 GB`.
+`OK` in about `67` s, peak memory `17.3 MB`, far below `1.5 GB`.
 
 ## 0. Verdicts
 
