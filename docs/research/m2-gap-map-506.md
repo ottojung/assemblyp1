@@ -1172,7 +1172,7 @@ resource list; R-O1T-7 the `[D]` description; R-O1T-8 "Lemma 3.2 and Theorem
 
 **Progress, not a closure (2026-12-20, O1 singleton-fibre vertex-degree packet).**
 The note [x10-o1-d0-506.md](x10-o1-d0-506.md) (not independently audited; exact
-verifier [verify_506_x10_o1_d0.py](verify_506_x10_o1_d0.py), `2954` checks,
+verifier [verify_506_x10_o1_d0.py](verify_506_x10_o1_d0.py), `2974` checks,
 about `7` s, total pinned and asserted, every block failure fatal) proves the
 vertex-degree Euler-fibre identity `t_w ((kappa-1)!)^p = prod c_S!` for a
 primitive singleton-fibre truth, the arborescence cap `t_w <= kappa^{p-1}`, the

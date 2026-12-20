@@ -605,6 +605,25 @@ def block_F():
             den *= 3136
             L += 1
         check_eq(last, want, "[F] exact crossover")
+    # Proposition 3.4: monotonicity
+    for L in (465, 466, 500, 1000):
+        R = Fraction((1 + RHO * L) * (L + 1), (1 + RHO * (L + 1)) * L)
+        check_eq(R, 1 + Fraction(1, L * (1 + RHO) + RHO * L * L),
+                 f"[F] R identity L={L}")
+    check(1 + Fraction(1, 465 * (1 + RHO) + RHO * 465 * 465) < V,
+          "[F] R(465) < V")
+    for L in (465, 500, 1000):
+        R1 = 1 + Fraction(1, L * (1 + RHO) + RHO * L * L)
+        R2 = 1 + Fraction(1, (L + 1) * (1 + RHO) + RHO * (L + 1) * (L + 1))
+        check(R2 < R1, f"[F] R decreasing L={L}")
+    num, den = 3307 ** 465, 3136 ** 465
+    check(not jstar_ok(465, CAP, 465, num, den), "[F] g(465) > 1 at C'")
+    for L, C, pm in ((500, CAP, 1189), (600, CAP, 18117), (1000, CAP, 954882767),
+                     (500, CQ3, 500), (600, CQ3, 4292), (1000, CQ3, 225067285)):
+        num2, den2 = 3307 ** L, 3136 ** L
+        check(jstar_ok(L, C, pm, num2, den2), f"[F] p_min passes L={L}")
+        if pm > L:
+            check(not jstar_ok(L, C, pm - 1, num2, den2), f"[F] p_min minimal L={L}")
     check_eq(p_min(500, CAP), 1189, "[F] p_min(500,C')")
     check_eq(p_min(600, CAP), 18117, "[F] p_min(600,C')")
     check_eq(p_min(1000, CAP), 954882767, "[F] p_min(1000,C')")
@@ -658,7 +677,7 @@ def block_G():
 
 # ---------------------------------------------------------------- main
 
-EXPECTED_CHECKS = 2954
+EXPECTED_CHECKS = 2974
 
 
 def main():
