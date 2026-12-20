@@ -1010,9 +1010,10 @@ cannot exclude the residual, as Exhibit S already realizes `Q = 1` with
 Independent audit
 [x10-o1-rig-506-review.md](x10-o1-rig-506-review.md) §0. Verdicts of
 [x10-o1-rig-506.md](x10-o1-rig-506.md) (verifier written for the audit,
-[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py), 885 exact
-checks; the packet verifier reruns green at 550 checks in 14.3 s, 266.5 MB
-peak RSS): Overall for merge into `optimal-noisy`: **PASS with repairs**
+[verify_506_x10_o1_rig_audit.py](verify_506_x10_o1_rig_audit.py), 550 exact
+checks in the default run and 16,248 with `--deep`; the packet verifier
+reruns green at 550 checks in 8.4 s, 272 MB peak RSS): Overall for merge
+into `optimal-noisy`: **PASS with repairs**
 R-O1R-1-R-O1R-6 (repairs applied on this audit branch); every packet item
 passes after the repairs and O1 stays OPEN. Theorems 2.1 and 2.2 and
 Lemma 2.4 are re-derived; the complete universes reproduce independently
