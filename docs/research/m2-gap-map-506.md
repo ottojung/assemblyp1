@@ -5583,6 +5583,26 @@ AUDIT-STATUS: <<Independent audit `o5fsaudit-20261220` (2026-12-20), [x10-o5-fs-
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
+**Progress, not a closure (2026-12-20, O5 far-singleton frontier packet).**
+[x10-o5-front-506.md](x10-o5-front-506.md) (exact verifier
+`verify_506_x10_o5_front.py`) continues the far-singleton subclass where the
+audited res8 Theorem 3.2 gives `RES''' = RES' cap {P > 1/3, Psi_0 <= s}`.
+Proved: the atom containment at a far singleton (a hit there forces the read
+letter `c*`, so `f(r) <= 1/60`), the far-window factorisation
+`P(O_0 cap U_far) = p_loc P(U_far)` (it reproduces the audited floor
+`p_loc - Sigma0` exactly and adds nothing; the trace note's Section 4 already
+records the attempted improvement as failed), and the bad-origin bound
+`B_{r'} >= P_{r'-r}`. The exact floor comparison on three frontier words gives
+the best recorded floor `P + P[N=0] - (1 - p_loc)` = `0.183593`, below the
+threshold `0.239102`. The three-word exact search at `L = 400` (112 primes
+below `2.5 x 10^6`, a prime set disjoint from every O5 set on record) on
+`A^2 C A^b G T^t` finds no `RES'''` member and no above-gate word with
+`Psi_0 <= s`: all three are far-singleton with `T_exact = 0`, the two
+above-gate margins are `+0.059159` and `+0.050325` (`P = 0.348768` at
+`b = 132`), and the third word is below the gate with `Psi_0` still above
+`s`, so the gate crossing is bracketed exactly. The universal
+far-singleton statement stays **OPEN**; O5 stays **OPEN**.
+
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
 
 **Closed.** Connectivity of the labelled swap graph used by Theorem U/E
