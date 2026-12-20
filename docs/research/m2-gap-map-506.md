@@ -5440,6 +5440,26 @@ statement stays **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Independent audit `o5res14audit-20261219` (2026-12-20), [x10-o5-res14-506-review.md](x10-o5-res14-506-review.md), verifier `verify_506_x10_o5_res14_audit.py` (my own code, 111 primes in `[2798611, 2799991]` disjoint from every other O5 set, `3744 checks, 0 failed, OK` on all three family words): items 1-5 and 7 **PASS** (item 1 with repair R-O5R14-1 applied on this audit branch); item 6 **PASS with notes** (the packet verifier reruns green at 8562 checks and 277 MB; a statement-level mutation survives its numeric pins). The box, the exact tuple, the margins `+0.042988 / +0.046337 / +0.120455` and the largest exact `Q = 0.097659` are independently reproduced with the disjoint prime set; the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-20, O5 far-singleton packet; unaudited).**
+[x10-o5-fs-506.md](x10-o5-fs-506.md) (exact verifier
+`verify_506_x10_o5_fs.py`) attacks the far-singleton subclass of `RES'''`,
+where the audited res8 Theorem 3.2 gives `RES''' = {P > 1/3, Psi_0 <= s}`, so
+the task is the single inequality `Psi_0 > s`. Proved: the `Q` form
+`Psi_0 = P - 2Q - 1/10` and the saturation of res9's Corollary 3.2 condition at
+the far counter (it is exactly `Psi_0 <= s`, so no run-structure argument can
+prove the target). A three-word exact search (111-prime CRT in
+`[2796223, 2797961]`, disjoint from every O5 prime set on record; the two new
+words certified in `RES'`) finds no `RES'''` member and no above-gate word
+with `Psi <= s`: `X6080` reproduces its audited display, `W_hi` has
+`P = 0.382081604771662` with `Psi_0 = +0.088536`, and `W_lo` refutes the
+ungated inequality with `Psi_0 = +0.022751` at `P = 0.303814505127024 <= 1/3`.
+The exact words bracket the margin line with `W_hi` above the gate and `W_lo`
+below it; the screen places the crossing below the gate (evidence only, repair
+R-O5F-5). The universal
+far-singleton statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5fsaudit-20261220` (2026-12-20), [x10-o5-fs-506-review.md](x10-o5-fs-506-review.md) §0. Verdicts (audit verifier `verify_506_x10_o5_fs_audit.py`, my own code, 111 primes below 2.6e6 disjoint from every O5 prime set on record, 3835 checks, 0 failed, `OK`): overall **PASS with repairs** R-O5F-1--R-O5F-8 (applied on this audit branch); the Q form, the saturation lemma, the far-singleton reduction at its `RES'` scope, the failed-approach records, the long-`T` shape, the satisfiable box and the scope all stand, and the three family rows are independently reproduced with a disjoint prime set; the universal O5 statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
