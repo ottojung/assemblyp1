@@ -1412,6 +1412,31 @@ written for the audit,
 exact checks default and `5837` with `--slow`, about `51` s and `27` MB
 peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2A-1..8 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
+**Progress (session 50, 2026-12-20, `research/506-s50-o2mid-20261220`, UNAUDITED).**
+[x10-o2-mid-506.md](x10-o2-mid-506.md) §0. Verdicts works the middle-index
+primitive at the `(L-2)` level recommended by [x10-o2-agg-506.md](x10-o2-agg-506.md)
+§6 item 1 and constructs no branch; `O2` stays **OPEN**. It defines the
+primitive `MIDX` (`MIDX-SRC`, `MIDX-BALL`, `MIDX-PROF`) in a subset-query cost
+model and proves the exact middle-level transfer: two middles at distance
+`< tau-2` have their windows in one `G_tau` component, so with
+`rho < (tau-2)/2` the source cluster is the only set of blocks within `rho` of
+the read middle and has at most `3` distinct middles (Theorem 3.1,
+Corollary 3.2). The vote aggregation `MIDX-V` has exact cost
+`O((d/s) Q_s + L)` and exact failure bound
+`P(Bin(t,(19/20)^s) < k) + h P(Bin(t,(4/5)^s) >= k) + P(Bin(d,1/20) > d/10)`
+(Theorem 4.4); at the pair `L = 400`, `h = 1200`, `s = 6`, `k = 39`, `Q_6 = 9`,
+the three terms are `3.65 x 10^-3`, `2.21 x 10^-5` and `6.06 x 10^-5`, in `O(L)`
+cost. Under `Q_s = O(1)` the primitive is solved for `h <= L^a`,
+`a < 1000/37`, at large `L` (Corollary 4.5). In the subset-query model every
+algorithm of expected cost `C` succeeds with probability at most
+`C max_s (19/20)^s/(s+(h-1)4^{-s})` on a uniformly random truth (Theorem 5.3),
+which is `e^{-Omega(L)}` at cost `O(L)` for `h = 2^{cL}` (Corollary 5.4). The
+primitive on all of `R2_small` remains **OPEN**: `Q_s` is not controlled by the
+class, and the exact threshold, adaptive queries, distance queries and the
+normalizer variant are open. Companion exact verifier:
+`verify_506_x10_o2_mid.py` (`16334` checks). This is a progress note, not an
+audit, and it upgrades no label.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
