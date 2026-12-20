@@ -37,6 +37,11 @@ Every computed claim of the note is checked here in exact arithmetic:
       precision, never by substring), with real mutations of a pinned value,
       of a table row and of the OPEN label shown to be caught.
 
+[Z] the exact check-set pin: the per-block check counts and a SHA-256 of the
+    sorted check messages are compared with the recorded pins (1822 checks
+    default, 2678 with --full); a lost, duplicated or renamed check is fatal
+    even when the total happens to match. Regenerate with --print-pins.
+
 Standard library plus numpy; float64 is used only as an exact integer carrier
 in the modular matrix products, under the per-word bound n p^2 < 2^53 checked
 in [C]. No randomness. One process, at most two workers. The search has three
@@ -52,8 +57,9 @@ import sys
 import os
 import math
 import json
+import hashlib
 import itertools
-from collections import deque
+from collections import deque, Counter
 from fractions import Fraction as Fr
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -66,14 +72,24 @@ AID = {a: i for i, a in enumerate(ALPH)}
 W = 16
 CHECKS = 0
 FAILS = []
+CHECK_MSGS = []
+CHECK_TAGS = Counter()
 
 
 def check(cond, msg):
     global CHECKS
     CHECKS += 1
+    CHECK_MSGS.append(msg)
+    tag = (msg[:msg.find("]") + 1]
+           if msg.startswith("[") and "]" in msg else "?")
+    CHECK_TAGS[tag] += 1
     if not cond:
         FAILS.append(msg)
         print("FAIL: " + msg)
+
+
+def check_digest():
+    return hashlib.sha256("\n".join(sorted(CHECK_MSGS)).encode("utf-8")).hexdigest()
 
 
 # ------------------------------------------------------------------ constants
@@ -1090,11 +1106,33 @@ def mutate(text, old, new):
     return text.replace(old, new, 1)
 
 
-def gap_para(text, marker):
-    idx = text.find(marker)
+def o5_entry(text):
+    """The O5 entry of the gap map, from its heading to the next entry."""
+    idx = text.find("### O5.")
     if idx < 0:
         return None
-    return text[idx:text.find("\n\n", idx)]
+    end = text.find("\n### ", idx + 1)
+    return text[idx:end if end >= 0 else len(text)]
+
+
+def gap_para(text, marker):
+    """The paragraph of the O5 entry linking to `marker`, if unique there.
+
+    Exactly one markdown link to the note is required in the O5 entry; the
+    whole paragraph containing it is returned.  A split paragraph therefore
+    yields a short decimal list that the positional pins reject, instead of
+    silently moving the anchor to a later fragment.
+    """
+    entry = o5_entry(text)
+    if entry is None:
+        return None
+    link = "](" + marker + ")"
+    idx = entry.find(link)
+    if idx < 0 or entry.find(link, idx + 1) >= 0:
+        return None
+    start = entry.rfind("\n\n", 0, idx) + 2
+    end = entry.find("\n\n", idx)
+    return entry[start:end if end >= 0 else len(entry)]
 
 
 def decimals(para):
@@ -1156,11 +1194,13 @@ def block_note():
     bad = mutate(text, "| `%s` |" % nm, "| `%sX` |" % nm)
     check(len(note_rows(bad)[nm]) == len(note_rows(text)[nm]) - 1,
           "[E] M2 a label mutation is caught")
-    ck_open = text.count("O5 stays **OPEN**") >= 2
-    check(ck_open, "[E] the OPEN label is present at least twice")
+    n_open = text.count("O5 stays **OPEN**")
+    check(n_open >= 2, "[E] the OPEN label is present at least twice")
     check("O5 stays **CLOSED**" not in text, "[E] no CLOSED label")
-    bad = mutate(text, "O5 stays **OPEN**.", "O5 stays **CLOSED**.")
-    check(not (bad.count("O5 stays **OPEN**") >= 2),
+    # every OPEN label is mutated, so the pin does not depend on how many
+    # occurrences the note happens to contain
+    bad = text.replace("O5 stays **OPEN**", "O5 stays **CLOSED**")
+    check(n_open >= 2 and bad.count("O5 stays **OPEN**") == 0,
           "[E] M3 the OPEN label mutation is caught by the OPEN pin")
     # the gap-map paragraph of this packet
     gtext = open(GAPMAP).read()
@@ -1174,8 +1214,12 @@ def block_note():
                     EXACT[names[0]]["P"]]
         check(len(decs) == len(expected),
               "[E] gap-map paragraph has exactly the five pinned decimals")
-        for tok, ex in zip(decs, expected):
-            check(dec_ok(tok, ex), "[E] gap-map decimal %s pinned" % tok)
+        # every position is checked even when the parse is short, so a split
+        # or merged paragraph cannot silently drop checks from the count
+        for k, ex in enumerate(expected):
+            tok = decs[k] if k < len(decs) else "<missing>"
+            check(k < len(decs) and dec_ok(tok, ex),
+                  "[E] gap-map decimal %d (%s) pinned" % (k + 1, tok))
         bad = mutate(gtext, fmt(expected[0], 6), fmt(expected[0] + Fr(1, 10 ** 6), 6))
         check(decimals(gap_para(bad, "x10-o5-front-506.md"))[0] != decs[0],
               "[E] M4 a gap-map decimal mutation is caught")
@@ -1199,6 +1243,45 @@ def dump():
         print(nm, "floors", [fmt(x, 9) for x in e["floors"]])
 
 
+# Exact check-set pins: per-block counts and a SHA-256 of the sorted messages.
+# They make a lost, duplicated or renamed check fatal even when the total
+# happens to match.  Regenerate with `--print-pins` (and `--full`).
+PINS = {
+    "default": {
+        "total": 1822,
+        "blocks": {"[0]": 9, "[A]": 70, "[B]": 18, "[C]": 1628,
+                   "[D]": 38, "[E]": 49, "[F]": 5, "[V]": 5},
+        "digest": "dc036e38bbd109278364c81cc31ba341564205400ef4a853064b65fd0de17d2d",
+    },
+    "full": {
+        "total": 2678,
+        "blocks": {"[0]": 9, "[A]": 70, "[B]": 27, "[C]": 2439,
+                   "[D]": 56, "[E]": 67, "[F]": 5, "[V]": 5},
+        "digest": "c5756e3ee97478a02b7cb801e35fdda0419fcafcbb8fc29eeecccea99bc198e0",
+    },
+}
+
+
+def check_pins(full):
+    pin = PINS["full" if full else "default"]
+    ok = True
+    if CHECKS != pin["total"]:
+        print("FAIL: [Z] check count %d != pinned %d" % (CHECKS, pin["total"]))
+        ok = False
+    for tag in sorted(set(CHECK_TAGS) | set(pin["blocks"])):
+        got, exp = CHECK_TAGS.get(tag, 0), pin["blocks"].get(tag, 0)
+        if got != exp:
+            print("FAIL: [Z] block %s check count %d != pinned %d"
+                  % (tag, got, exp))
+            ok = False
+    dig = check_digest()
+    if dig != pin["digest"]:
+        print("FAIL: [Z] check-name digest %s != pinned %s"
+              % (dig, pin["digest"]))
+        ok = False
+    return ok
+
+
 def main():
     compute_only = "--compute-only" in sys.argv
     block_constants()
@@ -1218,11 +1301,13 @@ def main():
         return 0
     if not compute_only:
         block_note()
-    if "--dump" not in sys.argv and not compute_only:
-        expected = 2678 if full else 1822
-        if CHECKS != expected:
-            print("FAIL: [Z] check count %d != pinned %d" % (CHECKS, expected))
-            return 1
+    if "--print-pins" in sys.argv:
+        print(json.dumps({"total": CHECKS,
+                          "blocks": dict(sorted(CHECK_TAGS.items())),
+                          "digest": check_digest()}, indent=2))
+        return 0
+    if not compute_only and not check_pins(full):
+        return 1
     print("%d checks, %d failed" % (CHECKS, len(FAILS)))
     print("OK" if not FAILS else "FAILED")
     return 0 if not FAILS else 1

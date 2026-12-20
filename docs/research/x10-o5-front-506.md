@@ -353,6 +353,22 @@ limit). On this shared host long runs are killed from outside; the delivered
 pass was obtained in chunks with the documented resumable cache, which
 changes no decision.
 
+**Repair note (this note, 2026-12-20, merge check).** R-O5FR-6: the verifier
+now pins the exact check set, not only its total. The reported failure
+`[Z] check count 1818 != pinned 1822` is not a check lost from the code: the
+gap-map paragraph parser returned one decimal instead of five, and the
+`zip(decs, expected)` loop silently skipped the other four decimal
+comparisons (`1818 = 1822 - 4`). Truncating that paragraph at its first
+decimal in a copy of the merged tree reproduces exactly `1818` with the
+`[E] ... five pinned decimals` failure. The paragraph is now read only inside
+the O5 entry and only for a unique markdown link to this note, and all five
+positions are compared by index, so a short parse fails four checks instead
+of dropping them. In addition the per-block counts and a SHA-256 of the sorted
+check messages are pinned (`--print-pins` regenerates them), so a lost,
+duplicated or renamed check is fatal even when the total matches. On the
+merged tree the count stays `1822` default and `2678` with `--full`; no
+decision changes and O5 stays **OPEN**.
+
 ## 8. Gap-map update
 
 *Gap-map update made by this packet:* a progress paragraph under O5 in
