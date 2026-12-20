@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q41-review-506.md](lean-506-guard-q41-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R2 (R1 the q41 module docstring now says `preCode` is an unproved sketch whose loop exits at once; R2 the q41 note's declaration names, prepared-input wording, loop-counter record, verifier description and review citation are corrected).  No derived table is built in-program, the E43 theorem with an explicit `C` covering preprocessing is not proved, and E43 stays OPEN.>>
-NOTE: [lean-506-guard-q41-506.md](lean-506-guard-q41-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM35 proves the reusable frame and register-carry lemmas (OutFrame, preservesB, update4_zero, prefixCount_le) and the composition theorem e43_after_pre_runs, which adds any preprocessing prefix's cost Kpre to the guard's 800008 (nL + 1) bound while keeping the output psiOK; but no derived table is built in-program, so the preprocessing cost is an unbound parameter and the milestone runtime theorem including preprocessing is not proved.>>
+AUDIT: [lean-506-guard-q42-review-506.md](lean-506-guard-q42-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R4 (R1 the q42 note's `preCopy_step` cost is corrected from 21 to 13 and the verifier description from "integer arithmetic" to exact declaration comparison; R2 the note's epistemic class cites this review; R3 the q42 verifier now pins every declaration form (lemma, example, abbrev, instance, indented, private, noncomputable) and the scratch registers `rK`/`rT`, checks the E43 `LABEL: OPEN` and the note's §3, and rejects 5 more mutations; R4 the E43 `AUDIT`/`AUDIT-STATUS` now cite this review). `preSetupW_runs` (35), `preCopy_step` (13), `copyLoop_runs` (14 (L - k) + 1) and `preCodeW_runs` (30 L + 43) are genuine kernel-checked `Runs`; the letter accumulators, the (Q) table and the scratch constants are still prepared inputs, the GuardIn20W bundle is not assembled after the pass, and E43 stays OPEN.>>
+NOTE: [lean-506-guard-q42-506.md](lean-506-guard-q42-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM36 builds the genome copy (GMem) and the count table (CntMem) in one pass of the guard program (preCodeW_runs: 30 L + 43 steps, including the 16 L + 1-step counting loop innerCode), with an explicit frame outside [gBase, gBase+L) and [cb, cb+4); but the letter accumulators, the (Q) table and the scratch constants are still prepared inputs, and the GuardIn20W bundle is not assembled after the pass, so the E43 theorem covering preprocessing and output is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -1076,6 +1076,50 @@ the circulation step of Theorem 4.1 (a nonzero circulation can have zero
 out-degree everywhere), so `r0 <= L-1` is not proved and `r0 in [4, L]`
 stands. The gap-map paragraph's `170` was corrected to `171` (R-O1P-2). No
 leaf is upgraded: `O1` stays **OPEN**.
+
+**Progress, not a closure (2026-12-20, O1 exact joint-pattern covariance
+packet).** The note [x10-o1-jp-506.md](x10-o1-jp-506.md) §7 (not
+independently audited; exact verifier
+[verify_506_x10_o1_jp.py](verify_506_x10_o1_jp.py), 281 checks, 173 pinned
+exact values, totals pinned) computes the exact covariance of joint pattern
+statistics. The per-coordinate second moment at a matched read position is
+exactly `V = 3307/3136`, not `alpha^2 = 3481/3136`, so
+`Var(Z_P) <= V^{span+1}` for every truth (Corollary 2.3). Along the
+eligible chain the exact variance of a product weight is
+`(A+kB)/H_k - (a+kb)^2/H_k^2` with `H_k = H_- + kp`, whose derivative
+numerator is linear, so its exact maximum over **all** eligible spectra
+costs `O(1)` exact operations after one `O(q^2 s r)` accumulation
+(Theorems 4.1-4.2); this repairs the cost sentence of
+[x7-balance-506.md](x7-balance-506.md) Proposition 4.6. The joint arm is
+`(P-sound)` at the unchanged `52500 C_eff` scale (Theorem 5.1) and
+`(P-complete)` on `J*` (Theorem 5.3), which contains the searched
+single-pattern active parts (Corollary 5.4); the triangle factor `P` is
+replaced by `kappa <= P` (Theorem 5.5). The arm is `O(nL)` when
+`P^2 q^2 r <= 2^28 U^3` and `P r q = O(L)` (Theorem 6.1); at the vertex
+degree `P = O(1)` is forced. `TB subset J*` is not proved, `r0 in [4,L]`
+stands for triple-balanced truths (R-O1P-1, R-TB1), and no selector or
+constant changes. `O1` stays **OPEN**.
+
+**AUDIT-STATUS (2026-12-20, O1 exact joint-pattern covariance audit).**
+Independent audit [x10-o1-jp-506-review.md](x10-o1-jp-506-review.md) §0.
+Verdicts of [x10-o1-jp-506.md](x10-o1-jp-506.md) (verifier written for the
+audit, [verify_506_x10_o1_jp_audit.py](verify_506_x10_o1_jp_audit.py), `2846`
+exact checks default and `20846` with `--wide`; the packet verifier reruns
+green at `281` checks, `173` pinned exact values, about `1` s): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-O1JP-1-R-O1JP-7
+(applied on this audit branch); every packet item passes after the repairs
+and O1 stays **OPEN**. The kernels, the base `V = 3307/3136`, the support-sum
+moments, the chain rational form with its linear derivative numerator and
+`O(1)` exact maximum, the `52500 C_eff`/`105000 C_eff` constants, the tag
+interface and the `TB`/vertex obstructions are correct; the repairs are the
+proof count in Corollary 2.3 (R-O1JP-1), the definition of `a_i` in
+Theorem 5.5 (R-O1JP-2), the word-RAM bit accounting of Theorem 6.1
+(R-O1JP-3), the `TB`/`r0` triple-balanced qualifier removed by R-TB1
+(R-O1JP-4), a duplicate corollary number (R-O1JP-5), one unproved existence
+assertion (R-O1JP-6) and a cross-reference (R-O1JP-7). `J* = TB` /
+`TB subset J*` is not proved, `r0 <= L-1` stays OPEN (R-O1P-1), the
+shared-one exclusion and length rigidity are untouched, `TB ∩ C_506` stays
+**OPEN**, and no leaf is upgraded: `O1` stays **OPEN**.
 
 
 **Closes M2 if proved?** It closes one of the four remaining branch
@@ -2588,6 +2632,12 @@ AUDIT-STATUS: <<item 1 **PASS** (S0-FREE re-derived: `LIMIT-FORCE` is a predicat
 **Audit (2026-12-19, O3-zglocus packet).** The note above is independently audited in [x10-o3-zglocus-506-review.md](x10-o3-zglocus-506-review.md) with [verify_506_x10_o3_zglocus_audit.py](verify_506_x10_o3_zglocus_audit.py) (written from scratch, no code shared with the packet verifier; default `OK` in about `17` s, `--deep` `OK` in about `157` s, `--mutate` `8/8`, `15` MB peak). Every scanned count is reproduced exactly (`592`, `1080`, `1324`, `2699`, `2748`, `6414`, `1224`, `2476`, `0` primitive, the per-`q` certificate table `1080 = 1044+36`, `476/60/56`), the four pinned certificates reproduce coefficient by coefficient with every single-coefficient change detected, `rho = 0` is checked at every admissible `L`, and the two R-O3S0-5 survivors are now caught. Four repairs are applied: R-O3ZG-1 the `q = 4` degree-2 parenthetical is one-directional (`24` instances have `min(k,G-k) in {2,3}`, `8` are degree-2), R-O3ZG-2 the R-O3S-5 citation is narrowed (it records `cut_A` span failures), R-O3ZG-3 "fraction-free" is corrected to exact rational elimination, R-O3ZG-4 the verifier docstring says nine mutations. **O3 stays OPEN; nothing is upgraded.**
 
 AUDIT-STATUS: <<item 1 **PASS** (Theorem IDEAL-EQUIV re-derived: in the product of fields every ideal is a product of `0`'s and fields, so the ideal generated by the `E_s` is exactly `I(Z_L)`; `cut_g` is a sum of squares vanishing exactly on `locus(g)`, so `cut_g in (E_s)` iff `Z_L ⊆ locus(g)`, and `I = (p_i - p_{i+g})` iff `Z_L = locus(g)`; Corollary EQUIV-ROUTE is correct; independently corroborated at `104` default / `114` deep instances (every `q <= 5`/`6`, both `D0`, every `rho`, two non-orbit `k`, both ends of the `L` range) by closing the `E_s` span under multiplication by the coordinates: the ideal has dimension `2^q - |Z_L|` and `cut_g` is in it iff `Z_L ⊆ locus(g)` for every `g | q`; the note claims no proof of `Z_G ⊆ locus(g12)` -- verdict rows 9-10 are OPEN and the `PROVED` labels are only IDEAL-EQUIV, EQUIV-ROUTE, Z-RHO0, Q2-COMPLETE, TRANSFER-LOW); item 2 **PASS with repair** R-O3ZG-1, R-O3ZG-2, R-O3ZG-3 (the per-`q` certificate table is reproduced exactly by an independent engine -- `20/80/178/314/488`, `1044` at degree `0`, `36` at degree `2`, `0` at degree `1`; all four pins reproduce coefficient by coefficient by the audit's own elimination -- `1`+`2`+`14`+`43` coefficients -- each identity is exact at every `p` and every `60` single-coefficient change is detected; the first degree-2 family instance of every `q` is extracted constructively and re-evaluated; the `q = 4` biconditional is false -- `24` instances have `min(k,G-k) in {2,3}`, only `8` are degree-2 -- and is narrowed, the R-O3S-5 sentence is narrowed to the `cut_A` target, and "fraction-free" is corrected); item 3 **PASS** (Z-RHO0 re-derived line by line: at `rho = 0` the linear part cancels and the quadratic window is one period, `E_s = -R(s)` for `1 <= s <= q-1`; the circulant is `R(0) I` with eigenvalues `|hat e(omega)|^2 >= 0`, at `omega = 1` it is `(sum e)^2 = 0`, hence `R(0) = sum e^2 = 0`, `e = 0` and `p` is `k`-invariant; the converse is LOCUS-ZERO; independently `E' = -2R(s)` at every `p` and `Z_L = locus(gcd(q,k))` at EVERY admissible `L` (`200`/`300` instances, `13840`/`45840` checks), and the `L >= 2q` scope is automatic in the regime; Q2-COMPLETE is correct -- at `q = 2` a non-orbit `k` forces `G` even); item 4 **PASS** (every `--deep` `B-E` count, the all-`L` zero total, `L = G`, primitive zeros, `L` values and instance count are in `PINS` and `pin`ned in both modes: `592`/`1080`, `1324`/`2699`, `2748`/`6414`, `1224`/`2476`, `0`, `55`/`87`, `28`/`40`; reproduced exactly; the two R-O3S0-5 survivors are caught -- deep range narrowed to `q <= 5` fails, `E` range +1 fails in deep (`6286 != 6414`) and default -- as are `D0 <= 1` and a changed deep pin, closing R-O3S0-5); item 5 **PASS** (Z-UNION is a CONJECTURE and the symmetry for `L < G` is OPEN; both are PROVED only at `rho = 0` and `q = 2`; no conjecture is labelled proved; reproduced `1324/1324`, `2699/2699`, `0` asymmetric); item 6 **PASS** (O3 OPEN, no leaf upgraded, milestone 2 not complete, exactly `eps = 1/20`, no Lean file touched so no axiom/sorry/admit, no repaired claim reintroduced -- the reversal route is cited refuted, M-IND is used only in its proved range, LIMIT-FORCE(1) is not used); item 7 **PASS with repair** R-O3ZG-4 (packet verifier rerun: default `OK` `18` s, `--deep` `OK` `149` s, `--mutate` `OK` `9/9`, `15` MB; every count pinned or asserted, failures fatal, exact argument parsing, no substring test; `27` further mutations, `15` caught, `12` survived, all survivors check removals or count-preserving weakenings -- the `B` equality and the `H` equality are not distinguished from inclusions by the pins alone, and `M-IND` holds at `G+2q` too -- which the independent verifier covers by checking the exact predicates; the docstring's "eight" is corrected to nine); item 8 **PASS with repair** R-O3ZG-1 (the O3 paragraph is accurate on every reproduced figure except the `q = 4` biconditional, now narrowed, is labelled `UNAUDITED`, and upgrades no label -- O3 stays OPEN; the added NOTE line changes no label); `O3` stays **OPEN**>>
+
+**Progress, a new proof and a refutation (2026-12-20, O3-sym packet; UNAUDITED).** The note [x10-o3-sym-506.md](x10-o3-sym-506.md) (exact verifier [verify_506_x10_o3_sym.py](verify_506_x10_o3_sym.py), `OK` about `45` s default, `146` s with `--deep`, `10/10` semantic mutations caught, `15.7` MB peak) has **not been independently audited**. It attacks the `k <-> G-k` symmetry at `L = G` and `Z-UNION` for `L < G`. (1) Lemma ID-D is **PROVED**: `D(x) = b(x) b(x^{-1})` in `Z[x,x^{-1}]/(x^m+1)`; its corollary D-M is `D_m = -sum_t b_t^2`. (2) Theorem D-ZERO is **PROVED**: the full `D`-system (`D_s = 0` for every `s`) is equivalent to `b = 0`, equivalent to `minperiod(p) | gcd(q,k,G)`, so its zero set is exactly `locus(g12)`, independent of `L`; the `D`-system zero set is therefore trivially symmetric in `k <-> G-k`. (3) By LOCUS-ZERO and D-ZERO, `Z-G-LOCUS` at `L = G` is exactly `E => D` at `L = G`, and the symmetry at `L = G` follows from it (Corollary SYM-RED; the converse is not claimed). (4) Lemma COMP-INV is **PROVED** (`p -> 1-p` preserves every `Z_L`), while rotation closure is **REFUTED** exactly at `q = 6` (`12` of `1364` words of `Z_lmin`; first witness `(q,d,rho,G,L,k,p) = (6,6,2,38,37,3,001001)`, `rot(p) = 100100` not in `Z_37`); it held at `q <= 5`. (5) The restriction property `p in Z_q(L) iff p in Z_{q'}(L)` on exact period `q' | q` words: the easy direction is **PROVED**, the reverse is COMPUTED exact (`17136` checks at `q <= 6`, `21620` at `q <= 7`, `0` exceptions). (6) The family counts are extended to `q <= 7` and reproduce the audited `q <= 6` counts exactly (`Z_G = locus(g12)` `1780/1780`, `Z-UNION` `4941/4941`, symmetry pairs `4941/4941`, `10898` zeros, `0` primitive, `Z_G = D`-system `1780/1780`). `Z-G-LOCUS`, `Z-UNION` and the symmetry for `L < G` stay **CONJECTURES**, `E-FORCE` for `rho != 0` and `ROT-CLS-(1)` for `h >= 2d` stay OPEN, and `c = 3` is not started. **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
+
+**Audit (2026-12-20, O3-sym packet).** The note above is independently audited in [x10-o3-sym-506-review.md](x10-o3-sym-506-review.md) §0 with [verify_506_x10_o3_sym_audit.py](verify_506_x10_o3_sym_audit.py) (written from scratch, no code shared with the packet verifier; exact integer-convolution engine; default `OK` in about `54` s, `--deep` `OK` in about `2` min, `17.3` MB peak). Every analytical proof new here is confirmed (ID-D, D-M, D-ZERO, COMP-INV, the conditional SYM-RED, the easy restriction direction), every scanned count is reproduced exactly (`1780/1780` at `L = G`, `4941/4941` for `Z-UNION`, the symmetry pairs and the containment, `10898` zeros, `3876` at `L = G`, `0` primitive, `1780/1780` `Z_G = D`-system, `17136`/`21620` restriction checks, `12` of `1364` rotation failures at `q = 6` with the pinned first witness, `0` at `q <= 5`), and the packet verifier rerun `OK` in all three modes with `25` further mutations (`15` caught, the survivors being check removals or equality-to-inclusion weakenings that hold on the scanned range). Two repairs are applied to the note: R-O3SY-1 the `D`-system in Secs. 3.2-3.3 is the full one (the restricted `s = 1..G-1` system is not `locus(g12)` in general: at `(5,5,6,3,13)` all `D_s` for `s = 1..G-1` vanish while `D_11 = -4`), and R-O3SY-2 the easy restriction direction needs the explicit chaining step. `Z-G-LOCUS`, `Z-UNION`, the `L < G` symmetry and the reverse restriction stay CONJECTURES; `E-FORCE` for `rho != 0`, `ROT-CLS-(1)` for `h >= 2d` and `c = 3` stay OPEN. **O3 stays OPEN; nothing is upgraded.**
+
+AUDIT-STATUS: <<item 1 **PASS** (ID-D re-derived: in `Z[x,x^-1]/(x^m+1)`, `S = w - V = -b` and `T = w - w = 0`, so `D = S S^- - T T^- = b b^-`; independently reproduced by dense Laurent arithmetic at `288` small-`m` instances and coefficientwise at `44848` default / `134448` deep `(q,d,G,k,p)`); item 2 **PASS** (D-M re-derived at the `m` roots of `x^m = -1`: `sum_omega D(omega) = m D_0 - m D_m` and `sum_omega |b(omega)|^2 = m sum b_t^2`; `D_0 = 0`; `D_m = -sum b_t^2 = -#(b != 0)` reproduced at every scanned case); item 3 **PASS** (D-ZERO re-derived line by line: `(b) => (a)` is immediate, `(a) => (b)` evaluates `b b^- = |b|^2` at every root of `x^m+1` and uses `deg b < m`, and `(b) <=> (c)` is `b = Delta ++ e` with `Delta = 0` iff `minperiod | gcd(q,rho)`, `e = f_k` covering every residue since `G >= q`, `gcd(q,k,rho) = gcd(q,k,G) = gcd(q,k,G-k)`; zero set `= locus(g12)` independent of `L`; the `q <= 7` counts reproduced `1780/1780`, `10898` zeros, `0` primitive, `3876` zeros at `L = G`); item 4 **PASS with repair** R-O3SY-1 (SYM-RED is a correct conditional implication and no conjecture is a premise -- the verdict row says OPEN and the converse is not claimed -- but its "(equivalently Z-G-LOCUS)" uses the D-system `s = 1..G-1`, which is not `locus` in general: at `(5,5,6,3,13)` `p = 13` has `D_s = 0` for `s = 1..5 = G-1` while `D_11 = -4`; it is the full D-system (equivalently the single form `s = m` by D-M) that D-ZERO identifies with `locus`, and the restricted system coincides with it in the scan but that is computed, not proved); item 5 **PASS** (COMP-INV re-derived: `b' = -b`, `sum b = 0`, the linear part is unchanged and `Q' = Q`; complement closure reproduced on `2604` default / `4004` deep words of `Z_lmin`, `0` failures); item 6 **PASS** (rotation closure recomputed exactly: `0` failures at `q <= 5` (`1240` words), `12` of `1364` at `q = 6`, first witness `(6,6,2,38,37,3,9)` with `Z_37 = {0,9,18,45,54,63}` and `rot(9) = 36` not in `Z_37`, `0` of `1400` at `q = 7`); item 7 **PASS with repair** R-O3SY-2 (labels are right -- easy direction PROVED, reverse COMPUTED -- and the reverse scan is reproduced `17136` default / `21620` deep with `0` exceptions, but the easy-direction proof needs the chaining step: from `D_{r+q'} = D_r` for `1 <= r <= L-q'-1` one steps from `s+q` down to `s` in `q'` steps, all intermediate `r` in `[s, s+q-q']` inside the range; the written "`D` is `q`-periodic on `[1-q,S]`" does not by itself give `E_s` for `s+q > S`); item 8 **PASS** (every label checked: `Z-G-LOCUS`, `Z-UNION`, the `L < G` symmetry and the reverse restriction stay OPEN/CONJECTURE; the PROVED labels are only ID-D, D-M, D-ZERO, the D-system symmetry, COMP-INV, the easy restriction direction and the conditional SYM-RED); item 9 **PASS** (O3 OPEN, no leaf upgraded, milestone 2 not complete, exactly `eps = 1/20`, no Lean, no new axiom/sorry/admit, no repaired claim reintroduced -- reversal (R-O3S0-3), form permutations (R-O3S0), the `cut_A` span (R-O3S-5) and the ideal route (R-O3ZG) are cited as refuted/blocked, `LIMIT-FORCE(1)` is not used); item 10 **PASS with caveats** (packet verifier rerun: default `OK` `37` s, `--deep` `OK` `146` s, `--mutate` `OK` `10/10`; every total count is pinned in both modes, failures are fatal through `check()`, and there is no text parsing; of `25` further valid mutations `15` are caught and `10` survive, all survivors being check removals or `==` to `<=` weakenings that are indistinguishable because the equality holds on the scanned range -- `Z_G == Dfull` to `<=`, the symmetry `==` to `<=`, `A` `==` to `<=`, `in_system` `== 0` to `>= 0`, the `minperiod` range, complement forced true -- so the essential value-changing mutations are caught; the per-`q` `B0`/zero counts and the per-`q` rotation split of the note's table are not pinned by the packet verifier, though they are correct); item 11 **PASS with repair** R-O3SY-1 (the entry states the reproduced counts accurately, is labelled `UNAUDITED`, and upgrades no label -- `O3` stays OPEN, `E16` stays OPEN; the "`E => D`" phrasing is accurate only for the full D-system, and this AUDIT-STATUS is appended); `O3` stays **OPEN**>>
 
 ### O4. `X10'` decoder remainder at `B = L` (E22)
 
@@ -4307,6 +4357,61 @@ the audit verifier's exact parser covers); item 10 (this entry) **PASS**. No
 leaf is upgraded; `(Info-Upper)` stays a **conjecture** and O4 stays
 **OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4SL-1-R-O4SL-7 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-20, NP1-home tag packet; unaudited).**
+[x10-o4-np1-506.md](x10-o4-np1-506.md) (exact verifier
+[verify_506_x10_o4_np1.py](verify_506_x10_o4_np1.py)) works on the third
+piece `NP1-home \ VC` of E22 at `B = L`. It builds the extension tag `23`
+`NPD` of the shared verifier: the payload is the canonical folding profile
+`(p, V, c_0, a)` of `g` plus the exact break count `br_p` and noisy letter
+counts, and `check_23` recomputes all of them (the profile from `g`, the
+`9`-mer spectrum against the estimated spectrum, the break rate against
+`mu_1 = 29/300 + 392/(225L)`, the counts against `(14/15)m_b(g) + L/60`),
+with caps first and every count exact. It proves that the check is fixed,
+deterministic, length-blind and `O(nL)` (Theorem 2.1) and that acceptance
+implies the payload is the exact profile (Theorem 3.1). At the branch
+level it imports the audited `(P-sound)` of the break-rate branch at
+`C_0 = 1.575 x 10^12` (which uses neither (ALIGN) nor (NOBIAS)) and the
+audited folding `(P-complete)` at `c_q = 3.15 x 10^11`; the tag's extra
+front end puts `out_23`'s `(P-complete)` at `C_0` as well. It then proves
+that tag-level soundness (the selector interface) is exactly a word
+statement, profile rigidity `RIG` (Theorem 5.1), that `(ALIGN)`/`(NOBIAS)`
+do not imply it (Theorem 5.2), and that `RIG` is **REFUTED** at
+`L = 2000`: two one-defect `16`-periodic words with equal `9`-mer spectra,
+equal letter counts and distinct rotation classes (Section 6.3; `24`
+child pairs up to swapping, the pinned one checked directly; their
+`10`-mer multisets differ). So the tag `23` is not certified at the
+selector interface, and a sound tag needs a statistic beyond these; the
+`10`-mer multiset separates the pinned pair, but its exact classification
+is not proved. O4 stays **OPEN**: `RIG` is refuted, the selector composition
+is open, `B > L` is open, and the other two pieces of E22 are untouched.
+
+**Independent audit (2026-12-20, NP1-home tag audit).** The note
+[x10-o4-np1-506.md](x10-o4-np1-506.md) is independently audited in
+[x10-o4-np1-506-review.md](x10-o4-np1-506-review.md) §0. Verdicts (own
+verifier [verify_506_x10_o4_np1_audit.py](verify_506_x10_o4_np1_audit.py),
+written from the definitions with no shared code): item 1 (tag `23`,
+exact recomputation, `O(nL)`, composition) **PASS with repairs
+R-O4NP-3, R-O4NP-5, R-O4NP-9** (the `M >= 123` justification; tag `23` is
+a registry extension of the merged tags `0`-`9`, not a change of
+`VERIFY_u`; the tags `21`, `22` are audited registrations); item 2
+(the imported `C_0`/`c_q` constants and `out_23`'s `(P-complete)` at
+`C_0`) **PASS with repair R-O4NP-2** (the exponent budget); item 3
+(Theorem 5.1) **PASS with repair R-O4NP-1** (the iff is for the selector
+interface's soundness clause, not Definition P's branch `(P-sound)`);
+item 4 (Theorem 5.2) **PASS with repair R-O4NP-4** (non-equivalence and no
+proof route, not a proved non-implication); item 5 (`RIG` refuted at
+`L = 2000`) **PASS** (the pinned pair and all `24` child pairs up to
+swapping, `48` directed, reproduce exactly, and every one has distinct
+`10`-mer multisets); item 6 (the exact verification) **PASS with repairs
+R-O4NP-7, R-O4NP-8** (the exponential upper tail and the vacuous census
+contiguity check in the author verifier; counts re-pinned, exact parsing
+supplied by the audit verifier, `20` of `20` statement-level note
+mutations caught); item 7 (failed approaches) **PASS**; item 8 (scope)
+**PASS**; item 9 (this entry) **PASS with repair R-O4NP-6** (the
+"higher-order statistic" sentence narrowed). No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4NP-1-R-O4NP-9 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
