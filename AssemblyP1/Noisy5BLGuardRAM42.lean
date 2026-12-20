@@ -459,4 +459,106 @@ theorem readLoop_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
   · rw [hPtr1]; simp
   · simpa using hAcc1
 
+
+/-! ## 5. The group body -/
+
+/-- The cardinality computation: `rCard = qStop - qStart = |qGroup j|`,
+with `rTmp = qStart` and `rTmp2 = qStop` left behind. -/
+def qCardBlock : List Instr :=
+  [.mov rTmp rG,
+   .bin .add rTmp2 rTmp rOne,
+   .bin .mul rTmp rTmp rN,
+   .bin .mul rTmp2 rTmp2 rN,
+   .bin .div rTmp rTmp rGt,
+   .bin .div rTmp2 rTmp2 rGt,
+   .bin .sub rCard rTmp2 rTmp]
+
+theorem qCardBlock_length : qCardBlock.length = 7 := rfl
+
+/-- **The cardinality block.**  From `rG = j`, `rGt = GQ u`, `rN = n` and
+`rOne = 1` (`j < GQ u`), the block runs in `15` steps and leaves the group
+cardinality in `rCard`, `qStart` in `rTmp` and `qStop` in `rTmp2`. -/
+theorem qCardBlock_runs {n L u : ℕ} (hF : GateFacts n L u) (_hLa : LayoutW n L u)
+    (s : State (width n L)) (j : ℕ) (hj : j < GQ u)
+    (hG : regVal s rG = j) (hOne : regVal s rOne = 1)
+    (hGt : regVal s rGt = GQ u) (hN : regVal s rN = n) :
+    ∃ t, Runs (block qCardBlock) s t 15 ∧
+      regVal t rCard = (qGroup n (GQ u) j).card ∧
+      regVal t rTmp = qStart n (GQ u) j ∧ regVal t rTmp2 = qStop n (GQ u) j := by
+  have hFQ := AssemblyP1.Noisy5BLGuardRAM5.qFits_of_gateFacts hF
+  have hGQ2 : GQ u ≤ Pw n L ^ 2 := AssemblyP1.Noisy5BLGuardRAM6.GQ_le_pw2 hFQ
+  have hGpos : 0 < GQ u := AssemblyP1.Noisy5BLGuardPsi.GQ_pos u
+  have hjn : j * n < 2 ^ width n L := by
+    have h1 : j ≤ GQ u := by omega
+    have h2 : j * n ≤ Pw n L ^ 2 * Pw n L :=
+      Nat.mul_le_mul (le_trans h1 hGQ2) hF.hnP
+    have h3 : Pw n L ^ 2 * Pw n L = Pw n L ^ 3 := by ring
+    rw [h3] at h2
+    exact lt_of_le_of_lt h2 (hFQ.hlt 3 (by norm_num))
+  have hjn' : (j + 1) * n < 2 ^ width n L := by
+    have h1 : j + 1 ≤ GQ u := by omega
+    have h2 : (j + 1) * n ≤ Pw n L ^ 2 * Pw n L :=
+      Nat.mul_le_mul (le_trans h1 hGQ2) hF.hnP
+    have h3 : Pw n L ^ 2 * Pw n L = Pw n L ^ 3 := by ring
+    rw [h3] at h2
+    exact lt_of_le_of_lt h2 (hFQ.hlt 3 (by norm_num))
+  let a0 := (Instr.mov rTmp rG).exec s
+  let a1 := (Instr.bin .add rTmp2 rTmp rOne).exec a0
+  let a2 := (Instr.bin .mul rTmp rTmp rN).exec a1
+  let a3 := (Instr.bin .mul rTmp2 rTmp2 rN).exec a2
+  let a4 := (Instr.bin .div rTmp rTmp rGt).exec a3
+  let a5 := (Instr.bin .div rTmp2 rTmp2 rGt).exec a4
+  let a6 := (Instr.bin .sub rCard rTmp2 rTmp).exec a5
+  have hrun : Runs (block qCardBlock) s a6 15 := by
+    have h := block_runs qCardBlock s
+    have he : execBlock qCardBlock s = a6 := rfl
+    rw [he, qCardBlock_length] at h
+    exact h
+  have hjw : j + 1 < 2 ^ width n L :=
+    lt_of_le_of_lt (le_trans (by omega) hGQ2) (hFQ.hlt 2 (by norm_num))
+  have p0 : regVal a0 rTmp = j := mov_val s rTmp rG ▸ hG
+  have p0One : regVal a0 rOne = 1 :=
+    (at_put_other s rTmp rOne (s.get rG) (by decide)).trans hOne
+  have p0Gt : regVal a0 rGt = GQ u :=
+    (at_put_other s rTmp rGt (s.get rG) (by decide)).trans hGt
+  have p0N : regVal a0 rN = n :=
+    (at_put_other s rTmp rN (s.get rG) (by decide)).trans hN
+  have p1 : regVal a1 rTmp2 = j + 1 :=
+    bin_add_val a0 rTmp2 rTmp rOne j 1 p0 p0One hjw
+  have p1Tmp : regVal a1 rTmp = j :=
+    (at_put_other a0 rTmp2 rTmp (a0.get rOne) (by decide)).trans p0
+  have p1Gt : regVal a1 rGt = GQ u :=
+    (at_put_other a0 rTmp2 rGt (a0.get rOne) (by decide)).trans p0Gt
+  have p1N : regVal a1 rN = n :=
+    (at_put_other a0 rTmp2 rN (a0.get rOne) (by decide)).trans p0N
+  have p2 : regVal a2 rTmp = j * n := bin_mul_val a1 rTmp rTmp rN j n p1Tmp p1N hjn
+  have p2Tmp2 : regVal a2 rTmp2 = j + 1 :=
+    (at_put_other a1 rTmp rTmp2 (a1.get rN) (by decide)).trans p1
+  have p2Gt : regVal a2 rGt = GQ u :=
+    (at_put_other a1 rTmp rGt (a1.get rN) (by decide)).trans p1Gt
+  have p3 : regVal a3 rTmp2 = (j + 1) * n := bin_mul_val a2 rTmp2 rTmp2 rN (j + 1) n p2Tmp2 p1N hjn'
+  have p3Tmp : regVal a3 rTmp = j * n :=
+    (at_put_other a2 rTmp2 rTmp (a2.get rN) (by decide)).trans p2
+  have p3Gt : regVal a3 rGt = GQ u :=
+    (at_put_other a2 rTmp2 rGt (a2.get rN) (by decide)).trans p2Gt
+  have p4 : regVal a4 rTmp = qStart n (GQ u) j := by
+    have h := bin_div_val a3 rTmp rTmp rGt (j * n) (GQ u) p3Tmp p3Gt
+    simpa [qStart] using h
+  have p4Tmp2 : regVal a4 rTmp2 = (j + 1) * n :=
+    (at_put_other a3 rTmp rTmp2 (a3.get rGt) (by decide)).trans p3
+  have p4Gt : regVal a4 rGt = GQ u :=
+    (at_put_other a3 rTmp rGt (a3.get rGt) (by decide)).trans p3Gt
+  have p5 : regVal a5 rTmp2 = qStop n (GQ u) j := by
+    have h := bin_div_val a4 rTmp2 rTmp2 rGt ((j + 1) * n) (GQ u) p4Tmp2 p4Gt
+    simpa [qStop] using h
+  have p5Tmp : regVal a5 rTmp = qStart n (GQ u) j :=
+    (at_put_other a4 rTmp2 rTmp (a4.get rGt) (by decide)).trans p4
+  have p6 : regVal a6 rCard = qStop n (GQ u) j - qStart n (GQ u) j :=
+    bin_sub_val a5 rCard rTmp2 rTmp (qStop n (GQ u) j) (qStart n (GQ u) j) p5 p5Tmp
+  refine ⟨a6, hrun, ?_, ?_, ?_⟩
+  · rw [p6, qGroup_card hj]
+  · exact (regVal_execBlock_of_preserves [Instr.bin .sub rCard rTmp2 rTmp] a5 rTmp (by decide)).trans p5Tmp
+  · exact (regVal_execBlock_of_preserves [Instr.bin .sub rCard rTmp2 rTmp] a5 rTmp2 (by decide)).trans p5
+
+
 end AssemblyP1.Noisy5BLGuardRAM42
