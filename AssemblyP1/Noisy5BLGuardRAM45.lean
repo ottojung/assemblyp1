@@ -50,7 +50,8 @@ open AssemblyP1.Noisy5BLGuardRAM37 (DataDisj guardIn20W_frame regVal_zero_one_of
 open AssemblyP1.Noisy5BLGuardRAM38 (zero4 zero4_length zero4_runs outerBody_runs_disj
   ReadsMem_frame_disj)
 open AssemblyP1.Noisy5BLGuardRAM39 (letterAccCode letterAcc_runs
-  letterPassAt_runs_frame letterSetup_runs_of zeroAll_runs)
+  letterPassAt_runs_frame letterSetup letterSetup_runs_of zeroAll zeroAll_runs ldList_runs_of
+  dataDisj_layout regVal_zeroAll_of)
 open AssemblyP1.Noisy5BLGuardRAM40 (letterAcc_pre_guard_runs e43_letter_total_boundW
   e43_letter_total_runsW)
 open AssemblyP1.Noisy5BLGuardRAM41 (b2Code b2Code_runs b2Code_runs_small)
@@ -426,6 +427,7 @@ theorem qTabCode_memEqExcept {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW
       AssemblyP1.Noisy5BLGuardRAM6.QTabMem t (qBaseW n L) n L u rr ∧
       regVal t rG = GQ u ∧ regVal t rGr = 0 ∧
       ReadsFlat t (rbW n L u) rr ∧ CntMem t cbW (fun _ => 0) ∧
+      regVal t rL = regVal s rL ∧ regVal t rN = regVal s rN ∧
       MemEqExcept s t (fun x =>
         (qBaseW n L ≤ x ∧ x < qBaseW n L + 9 * GQ u) ∨ (cbW ≤ x ∧ x < cbW + 4)) := by
   obtain ⟨s1, hLoad, hQb1, hBase1, hU21, hAdr1, hMem1, hL1, hN1⟩ :=
@@ -496,7 +498,7 @@ theorem qTabCode_memEqExcept {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW
     have h := hLoop
     rw [hsum] at h
     exact h
-  refine ⟨t, ?_, ?_, ?_, ?_, hReadsT, hCntT, ?_⟩
+  refine ⟨t, ?_, ?_, ?_, ?_, hReadsT, hCntT, ?_, ?_, ?_⟩
   · have hAll := Runs.seq (Runs.seq hLoad hArith) (Runs.seq hZero hLoop')
     have hcost : 1 + (1 + 17 + 19) + (1 + 15 + ((16 * L + 136) * n + 96 * GQ u + 1)) =
         (16 * L + 136) * n + 96 * GQ u + 55 := by ring
@@ -506,6 +508,8 @@ theorem qTabCode_memEqExcept {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW
   · rw [Nat.zero_add] at hGT
     exact hGT
   · exact hGrT
+  · exact hLrT.trans hLreg.symm
+  · exact hNrT.trans hNreg.symm
   · -- the composite frame
     have h1 : MemEqExcept s s1 (fun _ => False) := by
       intro x hx _
@@ -534,5 +538,294 @@ theorem qTabCode_memEqExcept {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW
       · exact Or.inr h
       · exact Or.inl h
       · exact Or.inr h) h1234
+
+
+theorem zeroAll_reduced_runs {n L u B2 rb gb cb gBase qbase bndBase : ℕ}
+    {g : DNARead L} {rr : Fin n → DNARead L} {st : State (width n L)}
+    (h : GuardIn20W0 st L n u B2 rb gb cb gBase qbase bndBase g rr)
+    (hCbNL : cb ≤ n * L) :
+    ∃ t, Runs (zeroAll n L) st t 73 ∧
+      CntMem t cb (fun _ => 0) ∧
+      AccMem t (n * L + 4) (n * L + 8) (fun _ => 0) (fun _ => 0) ∧
+      regVal t rAdr = n * L + 11 ∧ regVal t rTmp = 0 ∧ regVal t rOne = 1 ∧
+      (∀ x, x < 2 ^ width n L → ¬(cb ≤ x ∧ x < cb + 4) →
+        ¬(n * L + 4 ≤ x ∧ x < n * L + 12) → memVal t x = memVal st x) := by
+  -- (A) rAdr = cb, rTmp = 0, rOne = 1
+  obtain ⟨s1, hA, hAv, hAm⟩ :=
+    ldList_runs_of st [(rAdr, SBw n L + 0), (rTmp, SBw n L + 14), (rOne, SBw n L + 15)]
+      (fun r => if r = rAdr then cb else if r = rTmp then 0 else if r = rOne then 1 else 0)
+      13 rfl
+      (by show [rAdr, rTmp, rOne].Nodup; decide)
+      (by show rLdTmp ∉ [rAdr, rTmp, rOne]; decide)
+      (by
+        intro a ha
+        obtain ⟨r, hr⟩ := ha
+        simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
+        rcases hr with h | h | h
+        · obtain ⟨rfl, rfl⟩ := h; exact SBw_add_lt_width n L 0 (by norm_num)
+        · obtain ⟨rfl, rfl⟩ := h; exact SBw_add_lt_width n L 14 (by norm_num)
+        · obtain ⟨rfl, rfl⟩ := h; exact SBw_add_lt_width n L 15 (by norm_num))
+      (by
+        intro r a hr
+        simp only [List.mem_cons, List.mem_nil_iff, or_false] at hr
+        rcases hr with h | h | h
+        · obtain ⟨rfl, rfl⟩ := h
+          rw [ite_eq_left rfl]
+          exact h.hCb
+        · obtain ⟨rfl, rfl⟩ := h
+          rw [ite_eq_right (by decide), ite_eq_left rfl]
+          exact h.hZero
+        · obtain ⟨rfl, rfl⟩ := h
+          rw [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl]
+          exact h.hOnev)
+  have hAadr : regVal s1 rAdr = cb := by
+    have := hAv rAdr (SBw n L + 0) (by simp)
+    rwa [ite_eq_left rfl] at this
+  have hAtmp : regVal s1 rTmp = 0 := by
+    have := hAv rTmp (SBw n L + 14) (by simp)
+    rwa [ite_eq_right (by decide), ite_eq_left rfl] at this
+  have hAone : regVal s1 rOne = 1 := by
+    have := hAv rOne (SBw n L + 15) (by simp)
+    rwa [ite_eq_right (by decide), ite_eq_right (by decide), ite_eq_left rfl] at this
+  -- (B) zero the count table
+  obtain ⟨s2, hB, hBz, hBadr, hBone, hBtmp, hBfr⟩ :=
+    zero4_runs s1 cb hAadr hAone hAtmp h.hCb4
+  have hSB : n * L + 4 < SBw n L := nL_lt_SBw n L
+  have hcell3 : memVal s2 (SBw n L + 3) = n * L + 4 := by
+    rw [hBfr _ (SBw_add_lt_width n L 3 (by norm_num)) (by omega), memVal_congr hAm]
+    exact h.hNL4
+  -- (C) rAdr = n L + 4
+  obtain ⟨s3, hC, hCv, hCm⟩ :=
+    ldList_runs_of s2 [(rAdr, SBw n L + 3)] (fun _ => n * L + 4) 5 rfl
+      (by simp) (by show rLdTmp ∉ [rAdr]; decide)
+      (by
+        intro a ha
+        obtain ⟨r, hr⟩ := ha
+        simp only [List.mem_singleton, Prod.mk.injEq] at hr
+        obtain ⟨rfl, rfl⟩ := hr
+        exact SBw_add_lt_width n L 3 (by norm_num))
+      (by
+        intro r a hr
+        simp only [List.mem_singleton, Prod.mk.injEq] at hr
+        obtain ⟨rfl, rfl⟩ := hr
+        exact hcell3)
+  have hCadr : regVal s3 rAdr = n * L + 4 := hCv rAdr (SBw n L + 3) (by simp)
+  have hCone : regVal s3 rOne = 1 :=
+    (regVal_of_preserves hC (ldList_preserves _ (by decide) (by show rOne ∉ [rAdr]; decide))).trans hBone
+  have hCtmp : regVal s3 rTmp = 0 :=
+    (regVal_of_preserves hC (ldList_preserves _ (by decide) (by show rTmp ∉ [rAdr]; decide))).trans hBtmp
+  -- (D) zero the sums
+  obtain ⟨s4, hD, hDz, hDadr, hDone, hDtmp, hDfr⟩ :=
+    zero4_runs s3 (n * L + 4) hCadr hCone hCtmp (by have := h.hAccW; omega)
+  have hcell4 : memVal s4 (SBw n L + 4) = n * L + 8 := by
+    rw [hDfr _ (SBw_add_lt_width n L 4 (by norm_num)) (by omega),
+      memVal_congr hCm, hBfr _ (SBw_add_lt_width n L 4 (by norm_num)) (by omega),
+      memVal_congr hAm]
+    exact h.hNL8
+  -- (E) rAdr = n L + 8
+  obtain ⟨s5, hE, hEv, hEm⟩ :=
+    ldList_runs_of s4 [(rAdr, SBw n L + 4)] (fun _ => n * L + 8) 5 rfl
+      (by simp) (by show rLdTmp ∉ [rAdr]; decide)
+      (by
+        intro a ha
+        obtain ⟨r, hr⟩ := ha
+        simp only [List.mem_singleton, Prod.mk.injEq] at hr
+        obtain ⟨rfl, rfl⟩ := hr
+        exact SBw_add_lt_width n L 4 (by norm_num))
+      (by
+        intro r a hr
+        simp only [List.mem_singleton, Prod.mk.injEq] at hr
+        obtain ⟨rfl, rfl⟩ := hr
+        exact hcell4)
+  have hEadr : regVal s5 rAdr = n * L + 8 := hEv rAdr (SBw n L + 4) (by simp)
+  have hEone : regVal s5 rOne = 1 :=
+    (regVal_of_preserves hE (ldList_preserves _ (by decide) (by show rOne ∉ [rAdr]; decide))).trans hDone
+  have hEtmp : regVal s5 rTmp = 0 :=
+    (regVal_of_preserves hE (ldList_preserves _ (by decide) (by show rTmp ∉ [rAdr]; decide))).trans hDtmp
+  -- (F) zero the square sums
+  obtain ⟨s6, hF, hFz, hFadr, hFone, hFtmp, hFfr⟩ :=
+    zero4_runs s5 (n * L + 8) hEadr hEone hEtmp (by have := h.hAccW; omega)
+  have hAll : Runs (zeroAll n L) st s6 73 := by
+    have h0 := Runs.seq hA (Runs.seq hB (Runs.seq hC (Runs.seq hD (Runs.seq hE hF))))
+    have hc : 1 + 13 + (1 + 15 + (1 + 5 + (1 + 15 + (1 + 5 + 15)))) = 73 := by norm_num
+    exact hc ▸ h0
+  have hframe : ∀ x, x < 2 ^ width n L → ¬(cb ≤ x ∧ x < cb + 4) →
+      ¬(n * L + 4 ≤ x ∧ x < n * L + 12) → memVal s6 x = memVal st x := by
+    intro x hx hcb hacc
+    have h6 : memVal s6 x = memVal s5 x := hFfr x hx (by omega)
+    have h5 : memVal s5 x = memVal s4 x := memVal_congr hEm
+    have h4 : memVal s4 x = memVal s3 x := hDfr x hx (by omega)
+    have h3 : memVal s3 x = memVal s2 x := memVal_congr hCm
+    have h2 : memVal s2 x = memVal s1 x := hBfr x hx hcb
+    have h1 : memVal s1 x = memVal st x := memVal_congr hAm
+    rw [h6, h5, h4, h3, h2, h1]
+  refine ⟨s6, hAll, ?_, ?_, hFadr, hFtmp, hFone, hframe⟩
+  · -- the count table is zero
+    intro a
+    have ha : a.val < 4 := a.isLt
+    have hz : memVal s6 (cb + a.val) = 0 := by
+      have h6 : memVal s6 (cb + a.val) = memVal s5 (cb + a.val) :=
+        hFfr _ (by have := h.hCb4; omega) (by omega)
+      have h5 : memVal s5 (cb + a.val) = memVal s4 (cb + a.val) := memVal_congr hEm
+      have h4 : memVal s4 (cb + a.val) = memVal s3 (cb + a.val) :=
+        hDfr _ (by have := h.hCb4; omega) (by omega)
+      have h3 : memVal s3 (cb + a.val) = memVal s2 (cb + a.val) := memVal_congr hCm
+      rw [h6, h5, h4, h3]
+      exact hBz a
+    apply Fin.ext
+    show (s6.mem (encode (width n L) (cb + a.val))).val = (encode (width n L) 0).val
+    rw [← memVal_def, hz, encode_zero]
+    rfl
+  · constructor
+    · intro a
+      have ha : a.val < 4 := a.isLt
+      have hz : memVal s6 (n * L + 4 + a.val) = 0 := by
+        have h6 : memVal s6 (n * L + 4 + a.val) = memVal s5 (n * L + 4 + a.val) :=
+          hFfr _ (by have := h.hAccW; omega) (by omega)
+        have h5 : memVal s5 (n * L + 4 + a.val) = memVal s4 (n * L + 4 + a.val) :=
+          memVal_congr hEm
+        rw [h6, h5]
+        exact hDz a
+      apply Fin.ext
+      show (s6.mem (encode (width n L) (n * L + 4 + a.val))).val =
+        (encode (width n L) 0).val
+      rw [← memVal_def, hz, encode_zero]
+      rfl
+    · intro a
+      have hz : memVal s6 (n * L + 8 + a.val) = 0 := hFz a
+      apply Fin.ext
+      show (s6.mem (encode (width n L) (n * L + 8 + a.val))).val =
+        (encode (width n L) 0).val
+      rw [← memVal_def, hz, encode_zero]
+      rfl
+
+
+theorem letterAcc_reduced_runs {n L u : ℕ} (hLa : LayoutW n L u) (hF : UWordFits n L)
+    (hnL : 17 ≤ n * L) {g : DNARead L} {rr : Fin n → DNARead L}
+    {st : State (width n L)}
+    (h : GuardIn20W0 st L n u (2 * 56 ^ (L - 1)) (rbW n L u) (gbW n L u) cbW
+      (gBaseW n L u) (qBaseW n L) (bndBaseW n L u) g rr) :
+    ∃ t, Runs (letterAccCode n L) st t (16 * (n * L) + 136 * n + 105) ∧
+      AccMem t (n * L + 4) (n * L + 8) (letterSum rr) (letterSqSum rr) ∧
+      CntMem t cbW (fun _ => 0) ∧
+      regVal t 0 = n ∧ regVal t 1 = L ∧
+      (∀ x, x < 2 ^ width n L → ¬(gBaseW n L u ≤ x ∧ x < gBaseW n L u + L) →
+        ¬(cbW ≤ x ∧ x < cbW + 4) → ¬(n * L + 4 ≤ x ∧ x < n * L + 12) →
+        memVal t x = memVal st x) := by
+  have hd := dataDisj_layout hLa hnL
+  have hCbNL : cbW ≤ n * L := hd.hCbNL
+  have hSB : n * L + 4 < SBw n L := nL_lt_SBw n L
+  have hnL12 : n * L + 12 ≤ SBw n L := hLa.hnL12_SB
+  have hgSB : gBaseW n L u + L ≤ SBw n L := hLa.hg_SB
+  have hrbSB : SBw n L + 32 ≤ rbW n L u := hLa.hrbSB
+  have hSB17 : 17 ≤ SBw n L := hLa.hSB17
+  have hCb17 : cbW = 17 := rfl
+  -- 1. the zeroing
+  obtain ⟨s1, h1, h1cnt, h1acc, _h1adr, _h1tmp, _h1one, h1fr⟩ := zeroAll_reduced_runs h hCbNL
+  -- 2. the four bundle cells survive the zeroing
+  have hout : ∀ x, x < 2 ^ width n L → ¬(n * L + 4 ≤ x ∧ x < n * L + 12) →
+      ¬(cbW ≤ x ∧ x < cbW + 4) → memVal s1 x = memVal st x := by
+    intro x hx hacc hcb
+    exact h1fr x hx hcb hacc
+  have hc0 : memVal s1 (SBw n L + 0) = cbW := by
+    rw [hout _ (SBw_add_lt_width n L 0 (by norm_num)) (by omega) (by omega)]
+    exact h.hCb
+  have hc3 : memVal s1 (SBw n L + 3) = n * L + 4 := by
+    rw [hout _ (SBw_add_lt_width n L 3 (by norm_num)) (by omega) (by omega)]
+    exact h.hNL4
+  have hc4 : memVal s1 (SBw n L + 4) = n * L + 8 := by
+    rw [hout _ (SBw_add_lt_width n L 4 (by norm_num)) (by omega) (by omega)]
+    exact h.hNL8
+  have hcrb : memVal s1 cellRb = rbW n L u := by
+    rw [hout _ (by unfold cellRb; exact lt_pow_width (n := n) (L := L) (c := 3) (by norm_num))
+      (by unfold cellRb; omega) (by unfold cellRb cbW; omega)]
+    exact h.hMemRb
+  -- 3. the register setup
+  obtain ⟨s2, h2, h2cntR, h2sumB, h2sqB, h2base, h2mem⟩ :=
+    letterSetup_runs_of hc0 hc3 hc4 hcrb
+  have h2N : regVal s2 rN = n := by
+    have hp : preserves rN (block (letterSetup n L)) :=
+      ldList_preserves _ (by decide) (by show rN ∉ [rCnt, rSumBase, rSqBase, rBase]; decide)
+    have h1N : regVal s1 rN = n :=
+      (regVal_zeroAll_of h1 (r := rN) (by decide) (by decide) (by decide) (by decide)).trans
+        h.hN
+    exact (regVal_of_preserves h2 hp).trans h1N
+  have h2L : regVal s2 rL = L := by
+    have hp : preserves rL (block (letterSetup n L)) :=
+      ldList_preserves _ (by decide) (by show rL ∉ [rCnt, rSumBase, rSqBase, rBase]; decide)
+    have h1L : regVal s1 rL = L :=
+      (regVal_zeroAll_of h1 (r := rL) (by decide) (by decide) (by decide) (by decide)).trans
+        h.hL
+    exact (regVal_of_preserves h2 hp).trans h1L
+  -- 4. the read region survives the zeroing
+  have hReads1 : ReadsFlat s1 (rbW n L u) rr := by
+    intro i j
+    have hi : i.val < n := i.isLt
+    have hj : j.val < L := j.isLt
+    have hx : rbW n L u + i.val * L + j.val < 2 ^ width n L := by
+      have hw := h.hRbW
+      have h1 : i.val * L + j.val < n * L := by
+        calc i.val * L + j.val < i.val * L + L := by omega
+          _ = (i.val + 1) * L := by ring
+          _ ≤ n * L := Nat.mul_le_mul_right _ (by omega)
+      omega
+    have h1 : memVal s1 (rbW n L u + i.val * L + j.val) =
+        memVal st (rbW n L u + i.val * L + j.val) :=
+      h1fr _ hx (by omega) (by omega)
+    calc s1.mem (encode (width n L) (rbW n L u + i.val * L + j.val))
+        = st.mem (encode (width n L) (rbW n L u + i.val * L + j.val)) := Fin.ext h1
+      _ = encode (width n L) (rr i j) := h.hReads i j
+  have hReads2 : ReadsFlat s2 (rbW n L u) rr := by
+    intro i j
+    rw [h2mem]
+    exact hReads1 i j
+  have hCnt2 : CntMem s2 cbW (fun _ => 0) := by
+    intro a
+    rw [h2mem]
+    exact h1cnt a
+  have hAcc2 : AccMem s2 (n * L + 4) (n * L + 8) (fun _ => 0) (fun _ => 0) := by
+    constructor
+    · intro a; rw [h2mem]; exact h1acc.1 a
+    · intro a; rw [h2mem]; exact h1acc.2 a
+  -- 5. the letter pass, with its frame
+  obtain ⟨s3, h3, h3acc, h3cnt, _h3one, _h3cntR, _h3sumB, _h3sqB, h3L, _h3I, h3N, h3fr⟩ :=
+    letterPassAt_runs_frame s2 rr (rbW n L u) cbW (n * L + 4) (n * L + 8)
+      hLa.hLW h.hRbW hF.h4w hF.hfitS hF.hfitQ hF.hfit2 hF.hw1
+      (by right; omega) (by right; omega) (by right; omega)
+      h.hCb4 (by have := hLa.hAccW; omega) (by have := hLa.hAccW; omega)
+      (by omega) (by omega) (by omega)
+      h2N h2L h2base h2cntR h2sumB h2sqB hReads2 hCnt2 hAcc2
+  -- 6. the frame from `st` to `s3`
+  have hframe : ∀ x, x < 2 ^ width n L → ¬(gBaseW n L u ≤ x ∧ x < gBaseW n L u + L) →
+      ¬(cbW ≤ x ∧ x < cbW + 4) → ¬(n * L + 4 ≤ x ∧ x < n * L + 12) →
+      memVal s3 x = memVal st x := by
+    intro x hx hg hcb hnoacc
+    by_cases hacc : n * L + 4 ≤ x ∧ x < n * L + 12
+    · exact absurd hacc hnoacc
+    · have hnc : ∀ b : DNA, encode (width n L) x ≠ encode (width n L) (cbW + b.val) := by
+        intro b
+        have hb4 : cbW + b.val < 2 ^ width n L := by
+          have := b.isLt; have := h.hCb4; omega
+        exact encode_ne hx hb4 (by have := b.isLt; omega)
+      have hns : ∀ b : DNA, encode (width n L) x ≠ encode (width n L) (n * L + 4 + b.val) := by
+        intro b
+        have hb4 : n * L + 4 + b.val < 2 ^ width n L := by
+          have := b.isLt; have := hLa.hAccW; omega
+        exact encode_ne hx hb4 (by have := b.isLt; omega)
+      have hnq : ∀ b : DNA, encode (width n L) x ≠ encode (width n L) (n * L + 8 + b.val) := by
+        intro b
+        have hb4 : n * L + 8 + b.val < 2 ^ width n L := by
+          have := b.isLt; have := hLa.hAccW; omega
+        exact encode_ne hx hb4 (by have := b.isLt; omega)
+      have h3' : memVal s3 x = memVal s2 x :=
+        congrArg Fin.val (h3fr (encode (width n L) x) hnc hns hnq)
+      have h2' : memVal s2 x = memVal s1 x := congrArg Fin.val (congrFun h2mem (encode (width n L) x))
+      rw [h3', h2']
+      exact h1fr x hx hcb hacc
+  refine ⟨s3, ?_, h3acc, h3cnt, h3N, h3L, hframe⟩
+  have h0 := Runs.seq h1 (Runs.seq h2 h3)
+  have hc : 1 + 73 + (1 + 17 + (16 * (n * L) + 136 * n + 13)) =
+      16 * (n * L) + 136 * n + 105 := by ring
+  exact hc ▸ h0
 
 end AssemblyP1.Noisy5BLGuardRAM45
