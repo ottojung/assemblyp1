@@ -5790,6 +5790,23 @@ far-singleton statement stays **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Independent audit `o5fsaudit-20261220` (2026-12-20), [x10-o5-fs-506-review.md](x10-o5-fs-506-review.md) §0. Verdicts (audit verifier `verify_506_x10_o5_fs_audit.py`, my own code, 111 primes below 2.6e6 disjoint from every O5 prime set on record, 3835 checks, 0 failed, `OK`): overall **PASS with repairs** R-O5F-1--R-O5F-8 (applied on this audit branch); the Q form, the saturation lemma, the far-singleton reduction at its `RES'` scope, the failed-approach records, the long-`T` shape, the satisfiable box and the scope all stand, and the three family rows are independently reproduced with a disjoint prime set; the universal O5 statement stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-21, O5 far-singleton gate packet; unaudited).**
+[x10-o5-far2-506.md](x10-o5-far2-506.md) (exact verifier
+`verify_506_x10_o5_far2.py`) attacks rank 6. Proved: the `Q` form
+`Psi_0 = P - 2Q - 1/10 = P_0 - Q - 1/10`; the no-hit threshold identity
+`1 - p_loc - z_need = (7/30 - s)/2`, so the no-hit bound proves the target only
+where `P[N = 0] >= z_need`, disjoint from `RES'''` (`P[N = 0] < z_need`); the
+`Q` window `(7/30 - s)/2 < Q <= (P - 1/10 - s)/2` of width `(P - 1/3)/2`,
+collapsing at the gate; and the exact obstruction - the res14 tuple, with
+`T_exact = 0` and the far-singleton run saturation, satisfies every recorded
+inequality and has `Psi_0 = -1/20 < s`. A three-word exact search at `L = 400`
+(112-prime CRT in `[2398391, 2399993]`, disjoint from every O5 prime set on
+record) finds no `RES'''` member: `Psi_0 = +0.049917 / +0.047897 / +0.045901`,
+the gate is bracketed between `P = 0.335228692430462` (`F1_140`) and
+`P = 0.332823659837399` (`F1_141`), and the tightest above-gate `Psi_0` exceeds
+`s` by more than `0.018`. The universal far-singleton statement stays
+**OPEN**; O5 stays **OPEN**.
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
