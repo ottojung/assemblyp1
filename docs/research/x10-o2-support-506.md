@@ -297,7 +297,8 @@ used in any decision.
 ### 4.2 What the `V_2` failure is and is not
 
 It is an exact failure of the condition `(DET)` at `V_2`'s components at the
-reference scale: no argument in this note can prove `(DET)` there. It is
+reference scale: there the condition holds with probability at most
+`e^{-688483}`. It is
 **not** a failure of support recovery at `V_2`: `V_2 in R2_pair`, where the
 audited [r2-sup2-506.md](r2-sup2-506.md) Theorem 5.1 already proves
 `(SUP')` with exact weights. It is also not claimed at every `n >= C_0 N*`:
