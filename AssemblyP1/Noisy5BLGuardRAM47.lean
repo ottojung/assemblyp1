@@ -16,8 +16,9 @@ The store phase is driven by a generic engine (`cells_runs`): a list of
 invariant `Src` (registers `0 = n`, `1 = L`, `16 = SBw n L`).  The engine
 proves all the cell values at once and the frame of the untouched memory.
 The concrete specification list (`specs`) has one entry per scratch cell;
-the `B2` cell `SBw n L + 6` is not part of the layout (it is written later by
-`b2Code`) and the `bT` cell `SBw n L + 11` is still a prepared input.
+the high cell `SBw n L + 6` is not a field of the bundles (the `B2` value is
+the low cell `cellB2 = 2`, written later by `b2Code`) and the `bT` cell
+`SBw n L + 11` is still a prepared input.
 
 No `sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, `unsafe`,
 `opaque` or `extern` is used.
@@ -301,8 +302,10 @@ theorem prep_runs {n L u : ℕ} (s : State (width n L)) (hLa : LayoutW n L u)
 
 /-! ## 4. The concrete cell values -/
 
-/-- The value written to the high cell `SBw n L + k` (the `B2` cell `6` is
-written later by `b2Code`; the `bT` cell `11` is not computed yet). -/
+/-- The value computed by `valCode k` for the high cell `SBw n L + k`.  The
+`B2` value is the low cell `cellB2`, the `bndBase` cell `8` stays a prepared
+input (its code exists but is not in `specs`) and the `bT` cell `11` is not
+computed yet. -/
 def cellValue (n L u : ℕ) : ℕ → ℕ
   | 0 => 17
   | 1 => gBaseW n L u

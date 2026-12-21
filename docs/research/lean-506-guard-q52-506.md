@@ -72,8 +72,8 @@ New registered endpoints (each reports only axioms among
   `qBase`, `nL+4`, `nL+8`, `u+2`, `1`, `3481 L`, `59 L`, `3136 n L`,
   `16 (L-1)`, `0`, `1`, `L` for
   `k = 0,1,2,3,4,5,7,9,10,12,13,14,15,16`.  Every intermediate value is below
-  `2^width n L` by a field of `LayoutW n L u` (`qBaseW`, `gBaseW`,
-  `hnL4W`, `hnL8W`, `hu2W`, `h3481W`, `h59W`, `hbDenW`, `hGBW`, ...), so no
+  `2^width n L` by a field of `LayoutW n L u` (`hqbW`, `hgW`, `hnL4W`,
+  `hnL8W`, `hu2W`, `h3481W`, `h59W`, `hbDenW`, `hGBW`, ...), so no
   overflow is possible.
 * **The store phase** (`scratch_runs`).  From a state with `Src`,
   `flat specs` (79 instructions) runs in `159` steps, writes the fourteen
@@ -179,8 +179,9 @@ library still has only the pre-existing unused-variable warning of
 - **Epistemic class.** Kernel-checked Lean for `Noisy5BLGuardRAM47` (built
   against a locally rebuilt prefix; every registered endpoint reports only
   axioms among `[propext, Classical.choice, Quot.sound]`), plus a structural
-  and statement-level check of the parsed declarations in the verifier.  Not
-  reviewed in this packet.
+  and statement-level check of the parsed declarations in the verifier.
+  Independently reviewed in
+  [lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md).
 - **Assumptions.** Exactly `epsilon = 1/20`; the scope lock of
   [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md); in the
   assembled statements `GateFacts n L u` and `2 <= L`; the `GuardIn20Pre`

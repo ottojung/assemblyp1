@@ -27,7 +27,8 @@ The script does not restate the Lean declarations by substring search.  It
     ``AssemblyP1.lean`` (comments stripped, so a commented-out line does not
     count) and the import of the module;
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
-    ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
+    ``NOTE`` and ``STATUS`` line, the ``AUDIT`` cites this review's Overall
+    section with its verdict, the ``NOTE`` cites this packet's note
     Section 3, the ``STATUS`` quote is the one in the note and the label is
     still ``OPEN``;
   * the note still marks the remaining prepared inputs as not done and its
@@ -289,6 +290,10 @@ REG_47 = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM47.setup_runs",
 ]
 
+# The verdict of the q52 review, quoted verbatim by the E43 gap-map entry.
+REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
+                  "**PASS with repairs R-Q52-1..6, E43 stays OPEN**")
+
 FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
              "partial", "extern", "implemented_by", "opaque"]
 
@@ -354,8 +359,15 @@ def verify(ram47: str, main: str, gap: str, note: str) -> None:
           "the E43 NOTE does not cite this packet's note Section 3")
     check(re.search(r"^LABEL: OPEN$", block43, re.M) is not None,
           "the E43 label is not OPEN")
-    check(re.search(r"^## 3\.", note, re.M) is not None,
-          "the note has no section 3 for the E43 NOTE citation")
+    maudit = re.search(r"^AUDIT: (.*)$", block43, re.M)
+    check(maudit is not None and norm(maudit.group(1)) ==
+          "[lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md) §Overall",
+          "the E43 AUDIT does not cite the q52 review")
+    mast = re.search(r"^AUDIT-STATUS: <<(.*)>>$", block43, re.M)
+    check(mast is not None and norm(mast.group(1)) == norm(REVIEW_VERDICT),
+          "the E43 AUDIT-STATUS is not the q52 review verdict")
+    check(re.search(r"^## 3\. E43$", note, re.M) is not None,
+          "the note has no section 3 'E43' for the E43 NOTE citation")
     mstat = re.search(r"^STATUS: <<(.*)>>$", block43, re.M)
     note_status = re.search(r"^STATUS: <<(.*)>>$", note, re.M)
     check(note_status is not None, "the note has no STATUS line")
@@ -459,6 +471,15 @@ def run_mutations(ram47: str, main: str, gap: str, note: str) -> None:
     expect_fail(ram47, main, in_e43(gap, "STATUS: <<E43 stays OPEN",
                                    "STATUS: <<E43 is CLOSED"), note,
                 "gap map status changed")
+    expect_fail(ram47, main, in_e43(gap,
+        "AUDIT: [lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md) §Overall",
+        "AUDIT: [lean-506-guard-q51-review-506.md](lean-506-guard-q51-review-506.md) §Overall"),
+        note, "gap map audit re-pointed")
+    expect_fail(ram47, main, in_e43(gap,
+        "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: "
+        "**PASS with repairs R-Q52-1..6, E43 stays OPEN**>>",
+        "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**>>"),
+        note, "gap map audit-status changed")
 
     # note mutations
     expect_fail(ram47, main, gap, note.replace(
@@ -475,6 +496,8 @@ def run_mutations(ram47: str, main: str, gap: str, note: str) -> None:
     expect_fail(ram47, main, gap,
                 re.sub(r"E43 stays\s+OPEN", "E43 is CLOSED", note, count=1),
                 "opening status changed")
+    expect_fail(ram47, main, gap, note.replace("## 3. E43", "## 3. Something else", 1),
+                "note section 3 heading changed")
 
 
 def dump() -> None:
