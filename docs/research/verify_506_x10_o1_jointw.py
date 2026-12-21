@@ -559,13 +559,15 @@ def block_F():
         'C': '18456208519250875/36715783641673496',
         'P': '1/2',
     }
+    maxes = {}
     for tag, pin in pins.items():
         dat, L = instance(tag)
         F = []
         for a in letters:
             F.append(sum(dat['f'][(a,) + y[1:]] ** 2 / dat['mu'][(a,) + y[1:]]
                          for y in product(letters, repeat=L) if y[0] == a))
-        check_eq(str(max(F) / dat['sumf2mu']), pin, f'{tag} max w_a')
+        maxes[tag] = max(F) / dat['sumf2mu']
+        check_eq(str(maxes[tag]), pin, f'{tag} max w_a')
     # the witness kappa is at least max w_a
     for tag in ['A', 'G']:
         dat, L = instance(tag)
@@ -574,8 +576,9 @@ def block_F():
             F.append(sum(dat['f'][(a,) + y[1:]] ** 2 / dat['mu'][(a,) + y[1:]]
                          for y in product(letters, repeat=L) if y[0] == a))
         check(proxy_kappa(tag) >= max(F) / dat['sumf2mu'], f'{tag} kappa >= max w_a')
-    # L = 2 lower bound 1/4
-    check(Fr(1, 4) <= Fr(1), 'one-quarter bound')
+    # L = 2 lower bound 1/4: every instance's max_a w_a is at least 1/4
+    # [audit repair R-O1JW-6: the earlier check was Fr(1,4) <= Fr(1)]
+    check(all(m >= Fr(1, 4) for m in maxes.values()), 'one-quarter bound')
 
 
 def proxy_kappa(tag):
