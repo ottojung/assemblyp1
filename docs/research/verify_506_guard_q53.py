@@ -27,7 +27,8 @@ The script does not restate the Lean declarations by substring search.  It
     lines in ``AssemblyP1.lean`` (comments stripped, so a commented-out
     line does not count) and the import of both modules;
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
-    ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
+    ``NOTE`` and ``STATUS`` line, the ``AUDIT`` cites this review's Overall
+    section with its verdict, the ``NOTE`` cites this packet's note
     Section 3, the ``STATUS`` quote is the one in the note and the label is
     still ``OPEN``;
   * the note still says E43 stays OPEN and still marks ``hCnt``/``hGMem``
@@ -193,6 +194,12 @@ DECL = re.compile(
     r"|macro|syntax|notation|elab|macro_rules|attribute|mutual)\b"
     r"(?:\s+([A-Za-z0-9_'.]+))?", re.M)
 
+# The declaration keywords, anywhere in the text (DECL only matches them at a
+# line start; this pattern is used for the completeness check).
+DECLKW = re.compile(
+    r"\b(?:theorem|lemma|def|abbrev|structure|inductive|class|instance|example"
+    r"|macro_rules|macro|syntax|notation|elab|mutual)\b")
+
 
 def sha(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
@@ -310,6 +317,10 @@ REG_49 = [
     "#print axioms AssemblyP1.Noisy5BLGuardRAM49.e43_global_runsW_small",
 ]
 
+# The verdict of the q53 review, quoted verbatim by the E43 gap-map entry.
+REVIEW_VERDICT = ("Overall for merge into `optimal-noisy`: "
+                  "**PASS with repairs R-Q53-1..7, E43 stays OPEN**")
+
 FORBIDDEN = ["sorry", "admit", "axiom", "constant", "native_decide", "unsafe",
              "partial", "extern", "implemented_by", "opaque"]
 
@@ -339,6 +350,15 @@ def verify(ram48: str, ram49: str, main: str, gap: str, note: str) -> None:
         for name, (kind, h) in pinned.items():
             check(kinds[name] == kind, f"the kind of {name} changed")
             check(sha(decl_text(src, kind, name)) == h, f"the statement of {name} changed")
+        # Completeness: DECL only sees a declaration that starts a line, so a
+        # declaration appended to the end of an existing line would otherwise
+        # escape the pin set.  Every declaration keyword must belong to a
+        # DECL match.
+        for m in DECLKW.finditer(src):
+            line_start = src.rfind("\n", 0, m.start()) + 1
+            d = DECL.match(src, line_start)
+            check(d is not None and d.start() <= m.start() < d.end(),
+                  f"declaration keyword {m.group(0)!r} of {label} is not in a pinned declaration")
 
     for tok in FORBIDDEN:
         check(not re.search(r"\b" + tok + r"\b", r48), f"forbidden {tok} in RAM48")
@@ -387,12 +407,11 @@ def verify(ram48: str, ram49: str, main: str, gap: str, note: str) -> None:
           "the E43 label is not OPEN")
     maudit = re.search(r"^AUDIT: (.*)$", block43, re.M)
     check(maudit is not None and norm(maudit.group(1)) ==
-          "[lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md) §Overall",
-          "the E43 AUDIT no longer cites the q52 review")
+          "[lean-506-guard-q53-review-506.md](lean-506-guard-q53-review-506.md) §Overall",
+          "the E43 AUDIT does not cite the q53 review")
     mast = re.search(r"^AUDIT-STATUS: <<(.*)>>$", block43, re.M)
-    check(mast is not None and norm(mast.group(1)) == norm(
-        "Overall for merge into `optimal-noisy`: **PASS with repairs R-Q52-1..6, E43 stays OPEN**"),
-        "the E43 AUDIT-STATUS is not the q52 review verdict")
+    check(mast is not None and norm(mast.group(1)) == norm(REVIEW_VERDICT),
+          "the E43 AUDIT-STATUS is not the q53 review verdict")
     check(re.search(r"^## 3\. E43$", note, re.M) is not None,
           "the note has no section 3 'E43' for the E43 NOTE citation")
     mstat = re.search(r"^STATUS: <<(.*)>>$", block43, re.M)
@@ -506,6 +525,20 @@ def run_mutations(ram48: str, ram49: str, main: str, gap: str, note: str) -> Non
     expect_fail(ram48, ram49, main,
                 in_e43(lambda b: b.replace("STATUS: <<", "STATUS: <<mutated ", 1), gap),
                 note, "E43 STATUS changed")
+    expect_fail(ram48, ram49, main,
+                in_e43(lambda b: b.replace(
+                    "AUDIT: [lean-506-guard-q53-review-506.md](lean-506-guard-q53-review-506.md) §Overall",
+                    "AUDIT: [lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md) §Overall", 1), gap),
+                note, "E43 AUDIT re-pointed")
+    expect_fail(ram48, ram49, main,
+                in_e43(lambda b: b.replace(
+                    "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: "
+                    "**PASS with repairs R-Q53-1..7, E43 stays OPEN**>>",
+                    "AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**>>", 1), gap),
+                note, "E43 AUDIT-STATUS weakened")
+    expect_fail(ram48.replace("end AssemblyP1.Noisy5BLGuardRAM48",
+                              "end AssemblyP1.Noisy5BLGuardRAM48 theorem extra : True := trivial"),
+                ram49, main, gap, note, "declaration appended to the end line")
     note_status = re.search(r"^STATUS: <<(.*)>>$", note, re.M).group(1)
     expect_fail(ram48, ram49, main, gap,
                 note.replace(note_status, note_status.replace("E43 stays OPEN", "E43 is proved"), 1),
