@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q51-review-506.md](lean-506-guard-q51-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q51-1..4, E43 stays OPEN**>>
-NOTE: [lean-506-guard-q51-506.md](lean-506-guard-q51-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (n * L + L + 2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters (b2_fit_fails, b2_fit_fails_gated), but the sixteen scratch cells at SBw n L + k are not yet written by any program, the input layout (registers, reads, genome, hCnt/hGMem) and the B2 word fit remain prepared inputs, and no complete outer setup program is formalized.>>
+AUDIT: [lean-506-guard-q52-review-506.md](lean-506-guard-q52-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs R-Q52-1..6, E43 stays OPEN**>>
+NOTE: [lean-506-guard-q52-506.md](lean-506-guard-q52-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (n * L + L + 2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters; Noisy5BLGuardRAM47 adds the store engine cells_runs, the source preparation prep_runs, value codes for fourteen high cells (all but the bndBase cell 8 and the bT cell 11), scratch_runs and setup_runs, which reassembles GuardIn20W0 from the low input layout GuardIn20Pre (registers n,L, low cells u,n,rb,gb, the two prepared high cells 8 and 11, the read family, the genome copy, the genome region and the count table); the B2 fit remains a hypothesis and E43 is not refined.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
