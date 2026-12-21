@@ -320,10 +320,12 @@ Further mutations on copies of the packet verifier, run by my audit verifier
 | `[F-M]` the `block_A()` call deleted | caught |
 | `[F-N]` second-moment factor `kron(M,M)` changed to `kron(M,K)` | caught |
 
-As in every verifier of this chain, removals or weakenings of assertions can
-survive; I did not find a surviving meaningful mutation. A deletion of the
-single check `sum(mu) == 1` would survive (nothing else tests that
-normalization), a coverage weakness rather than a false statement.
+As in every verifier of this chain, weakenings that keep the check count can
+survive: replacing `check(sum(mu) == 1, ...)` by the tautology
+`check(sum(mu) == sum(mu), ...)` still prints `OK` (the pinned total catches
+deletions, but not a same-count weakening). This is a coverage weakness, not
+a false statement, and the packet's declared semantic mutations do not have
+this form.
 
 ## 8. The gap-map update (item 8) -- PASS
 
