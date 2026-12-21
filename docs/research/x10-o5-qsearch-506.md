@@ -221,18 +221,34 @@ precision by exact rational rounding):
   `0.101949... - 0.097855... = 0.004093...`).
 * *The exact frontier's closest approach.* `Y105` is the closest exact approach
   to the `Q` bound on record: its deficit `(7/30 - s)/2 - Q` is `0.004093...`,
-  against `0.005176...` at the previous best exact above-gate word `W_hi`
-  (`= Y120`, `Q = 0.096773`), `0.008283...` at `F1_140` (`Q = 0.093666`) and
-  `0.010665...` at `B_139` (`L = 500`, `Q = 0.093437`).
+  against `0.004290...` at the res14 word `Q_16_120` (`Q = 0.097659`, the
+  largest imported exact `Q`), `0.005176...` at `W_hi` (`= Y120`,
+  `Q = 0.096773`), `0.008283...` at `F1_140` (`Q = 0.093666`) and
+  `0.010066...` at `B_139` (`L = 500`, `Q = 0.093437`).
+
+  *Repair note (2026-12-21, independent audit R-O5QS-1).* The earlier text
+  called `W_hi` "the previous best exact above-gate word" and gave
+  `0.010665...` for `B_139`. The res14 word `Q_16_120` is above the gate with
+  `Q = 0.097659 > 0.096773`, and at `L = 500`
+  `(7/30 - s)/2 - Q = 0.103502... - 0.093437... = 0.010066...` (the displayed
+  `0.010665` was a digit transposition). The conclusion (the new `Y105` is the
+  closest exact approach) is unchanged.
 * *The control.* `Y120` reproduces the audited `W_hi` display of
   [x10-o5-fs-506.md](x10-o5-fs-506.md) at every printed digit
   (`P`, `P_0`, `Psi_0`), with an independent prime set: the exact machinery is
   validated on an audited instance.
 * *The imported exact words.* The merged record's exact words (`F1_139`,
-  `F1_140`, `F1_141`, `W_hi`, `W_lo`, `X6080`, `B_139`, `B_151`) have displayed
-  `Q = P - P_0` at most `W_hi`'s `0.096773`, below the `L = 400` gate constant
-  (and below the `L = 500` one for the two `B` words) by far more than the
-  15-digit rounding. None is a `Q` counterexample.
+  `F1_140`, `F1_141`, `W_hi`, `W_lo`, `X6080`, `B_139`, `B_151` and the res14
+  words `F5_02_151_120_16`, `F_03_151`, `Q_16_120`) have displayed
+  `Q = P - P_0` at most `Q_16_120`'s `0.097659`, below the `L = 400` gate
+  constant (and below the `L = 500` one for the two `B` words) by far more
+  than the 15-digit rounding. None is a `Q` counterexample.
+
+  *Repair note (2026-12-21, independent audit R-O5QS-2).* The earlier list
+  omitted the three res14 words; `Q_16_120` has `Q = 0.097659`, above
+  `W_hi`'s `0.096773` (the earlier "at most `W_hi`'s" was true only of the
+  listed subset). Every listed value stays below the gate constant and no
+  conclusion changes.
 
 ## 5. Screen (computed float, evidence only)
 
