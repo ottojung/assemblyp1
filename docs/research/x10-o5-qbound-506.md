@@ -102,18 +102,25 @@ words and one read has law `q_S(y) = (1/L) sum_x prod_i K(S_{x+i}, y_i)`.
 |---|---|---|---|
 | (I-PV) | Definition P/V, `C_506`, `H_10`, `N*` | composition3 Sections 1, 1.2, 3.2 + audit | imported audited |
 | (I-DEF) | `ANCHOR`, `SING`, `H^(16)`, located reads, hit origins, `O(nL)` length-blind work, located-count gate | [x10-anchor-506.md](x10-anchor-506.md) + audit | imported audited |
+| (I-GATE) | if `P <= 1/3` then `ANCHOR` abstains except with probability `3 x 2^{-(u+2)} <= 2^-u`; slice `(P-sound)` with `C_0 <= 6 x 10^8` | [x10-o5-vote-506.md](x10-o5-vote-506.md) Thm. 4.1 as repaired (R-O5V-1) + [audit](x10-o5-vote-review-506.md) | imported audited |
 | (I-Z) | `Z`-coordinate product law; independence on disjoint position sets | [x10-o5-mass-506.md](x10-o5-mass-506.md) Section 2 + [audit](x10-o5-mass-review-506.md) | imported audited |
 | (I-TRA) | the trace identity `P_d = (T_d - W)/60^L`, `W` the no-hit trace | [x10-o5-trace-506.md](x10-o5-trace-506.md) + [review](x10-o5-trace-506-review.md) | imported audited |
 | (I-RES') | `RES'` Definition 6.1 of the res note | [x10-o5-res-506.md](x10-o5-res-506.md) + review (R-O5R-1--4) | imported audited |
 | (I-WIT) | `RED_exact` Definition 4.3, `RES'''` Definition 4.6 | [x10-o5-wit-506.md](x10-o5-wit-506.md) + [review](x10-o5-wit-506-review.md) (R-W1--R-W2) | imported audited |
 | (I-RES6) | Proposition 3.2 (exact good-set minimum `Psi = Psi_0 + 2 T_exact`) | [x10-o5-res6-506.md](x10-o5-res6-506.md) + [audit](x10-o5-res6-506-review.md) (R-O5R6-1) | imported audited |
-| (I-RES8) | Theorem 2.1 (`RED_exact <=> Psi > 0 and 2L Psi^2 > ln 2`), Corollary 2.2 (`RES''' = {P > 1/3, Psi <= s}`), Corollary 2.3 (`Psi_0 <= s` on `RES'''`), Theorem 3.2 (far singleton: `T_exact = 0`, `Psi = Psi_0`, `RES''' <=> {P > 1/3, Psi_0 <= s}` on `RES'`) | [x10-o5-res8-506.md](x10-o5-res8-506.md) + [audit](x10-o5-res8-506-review.md) (R-O5R8-1--R-O5R8-7) | imported audited |
+| (I-RES8) | Theorem 2.1 (`RED_exact <=> Psi > 0 and 2L Psi^2 > ln 2`), Corollary 2.2 (`RES''' = {S in RES' : P > 1/3, Psi <= s}`), Corollary 2.3 (`Psi_0 <= s` on `RES'''`), Lemma 3.1 and Theorem 3.2 (far singleton: `T_exact = 0`, `Psi = Psi_0`, `RES''' <=> {P > 1/3, Psi_0 <= s}` on `RES'`) | [x10-o5-res8-506.md](x10-o5-res8-506.md) + [audit](x10-o5-res8-506-review.md) (R-O5R8-1--R-O5R8-7) | imported audited |
 | (I-RES10) | Theorem 2.1 (`Psi >= Psi_0 >= P - c`, `RES''' <= {1/3 < P <= c + s}`) | [x10-o5-res10-506.md](x10-o5-res10-506.md) + [review](x10-o5-res10-506-review.md) (R-O5R10-1--R-O5R10-3) | imported audited |
 | (I-RES11) | Theorem 2.1 (the no-hit identity `Q = 1 - p_loc - P[N = 0] - P[N >= 2, O_0^c]`) | [x10-o5-res11-506.md](x10-o5-res11-506.md) + [review](x10-o5-res11-506-review.md) (R-O5R11-1--R-O5R11-2) | imported audited |
 | (I-RES12) | Theorem 2.1 (no-hit floor `P[N = 0] >= z_0(L)`), Theorem 2.3 (`P[N = 0] < z_need` on `RES'''`) | [x10-o5-res12-506.md](x10-o5-res12-506.md) + [review](x10-o5-res12-506-review.md) (R-O5R12-1--R-O5R12-2) | imported audited |
 | (I-RES14) | Theorem 2.1 (the `RES'''` box incl. `Q > (7/30 - s)/2`) and Theorem 2.2 (the box is satisfiable at the exact tuple) | [x10-o5-res14-506.md](x10-o5-res14-506.md) + [review](x10-o5-res14-506-review.md) (R-O5R14-1) | imported audited |
 | (I-FS) | Lemma 2.1 (`Q` form) and Lemma 2.2 (saturation of the res9 condition at a far counter) | [x10-o5-fs-506.md](x10-o5-fs-506.md) + [audit](x10-o5-fs-506-review.md) (R-O5F-1--R-O5F-8) | imported audited |
 | (I-F2) | Proposition 2.4 (the `Q` window), Theorem 2.6 (the exact obstruction) | [x10-o5-far2-506.md](x10-o5-far2-506.md) + [audit](x10-o5-far2-506-review.md) (R-O5F2-1--R-O5F2-3) | imported audited, the second inequality of the window corrected here |
+
+*Repair notes (2026-12-21, independent audit R-O5QB-1, R-O5QB-2).* The
+`(I-RES8)` row displayed Corollary 2.2 without the `RES'` intersection removed
+by R-O5F-2, and omitted Lemma 3.1; both are restored. The `(I-GATE)` row was
+missing although Section 4 invokes it; it is added in the R-O5V-1 form. No
+statement and no value changes.
 
 No unaudited statement is used as a premise. The exact constant
 `p_loc = 2019089894973348173767/2621440000000000000000 = (19/20)^16 (7/4) =
@@ -190,10 +197,14 @@ obstruction tuple of (I-F2) Theorem 2.6 has `Psi_0 = -1/20 < s`).
     B_151 = A C A^151 G T^346
 ```
 The family is the far-singleton frontier `A C A^b G T^t` at `L = 500`; the
-float screen of the same shape (Section 5, evidence only) puts the gate
-`P = 1/3` between `b = 139` and `b = 140` and the margin line `Psi_0 = s`
-between `b = 150` and `151`, so `B_139` is the above-gate frontier word and
-`B_151` is a below-gate word below the margin line.
+exact words put both the gate `P = 1/3` and the margin line `Psi_0 = s`
+between `b = 139` (`B_139`: `P > 1/3`, `Psi_0 > s`) and `b = 151` (`B_151`:
+`P < 1/3`, `Psi_0 < s`). A finer bracketing is not recorded in this note.
+
+*Repair note (2026-12-21, independent audit R-O5QB-3).* The earlier text
+attributed a finer screen bracketing (`b = 139/140` for the gate, `150/151`
+for the margin line) to Section 5; Section 5 contains no such screen. Narrowed
+to the exact bracket of the two computed words.
 
 **3.1 Structural membership (computed exact).** Each word is `SING` with
 `c* = C`, primitive, outside `H^(16)`, with exact cyclic runs
@@ -224,7 +235,8 @@ precision):
 **What the exact values decide.**
 
 * *No `RES'''` member.* Both words have the far singleton `G`, so
-  `T_exact = 0` and `Psi = Psi_0` ((I-RES8) Theorem 3.2 at its `RES'` scope).
+  `T_exact = 0` and `Psi = Psi_0` ((I-RES8) Lemma 3.1, with Theorem 3.2 at its
+  `RES'` scope for the `RES'''` characterisation; repair R-O5QB-4).
   `B_139` has `Psi_0 > s`, hence `2L Psi_0^2 > ln 2` and it is in `RED_exact`
   ((I-RES8) Theorem 2.1); `B_151` has `P <= 1/3`, so (I-GATE) covers it.
 * *The `Q` bound at the gate, exactly.* `B_139` is above the gate and has
@@ -248,10 +260,13 @@ precision):
 ## 5. Screen at `L = 600`, `800` (computed float, evidence only)
 
 The float trace of the same shape `A C A^b G T^t` (the exact trace identity of
-(I-TRA) evaluated in float64 probabilities; no proof line uses it; it
-reproduces the exact rows where both exist - `W_hi` at `L = 400` and `B_139`,
-`B_151` at `L = 500` - at their displayed precision) gives at the gate
-bracket:
+(I-TRA) evaluated in float64 probabilities; no proof line uses it; the exact
+rows shown - `F1_140` at `L = 400` and `B_139` at `L = 500` - are exact, the
+`L = 600` and `800` rows are float only) gives at the gate bracket:
+
+*Repair note (2026-12-21, independent audit R-O5QB-3).* The earlier
+parenthetical named `W_hi` as the `L = 400` exact row and `B_151` as an
+`L = 500` row; the exact rows of the table are `F1_140` and `B_139`.
 
 | `L` | word | `P` | `Q` | `Psi_0` | `s` | `Psi_0 - s` | class |
 |---|---|---|---|---|---|---|---|
@@ -292,9 +307,11 @@ None is retried here; each is recorded so a later packet does not repeat it.
 * *Closing from the recorded box:* the res14 tuple satisfies every recorded
   inequality with `Psi_0 = -1/20 < s` ((I-F2) Theorem 2.6), and this note adds
   that the box forces `Q` **above** the target's end, not below it.
-* *The union-bound floors:* `p_loc - Sigma0` and the tree improvement add
-  `0.006` at best (res13), while the exact `P_0` at the gate is about `0.24`;
-  the gap is two orders of magnitude larger than these corrections.
+* *The union-bound floors:* the tree improvement adds `0.006` at best
+  (res13), while the best floor `p_loc - Sigma0 + Tree` on the res14 family is
+  `+0.166534`, about `0.065` below the gate threshold
+  `(1/3 + 1/10 + s)/2 >= 0.231`; the gap is an order of magnitude larger than
+  the correction.
 
 ## 8. Finite verifier
 
@@ -405,7 +422,7 @@ lower bound is claimed and no milestone is completed. O5 stays **OPEN**.
 - **Failed approaches.** Section 7: the structural cap; the run structure
   (saturated); the no-hit route (disjoint from `RES'''`); the recorded box
   (satisfiable, and it forces `Q` above the target's end); the union-bound
-  floors (two orders of magnitude short).
+  floors (short of the threshold).
 - **Recommended next packet.** A genuinely new joint-law input for `Q` on
   the band, e.g. a lower bound on `P[N = 0] + P[N >= 2, O_0^c]` beyond the
   no-hit floor, or a `P_0` lower bound above `(P + 1/10 + s)/2` that does not
