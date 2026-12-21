@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q48-review-506.md](lean-506-guard-q48-review-506.md) §Overall
+AUDIT: [lean-506-guard-q49-review-506.md](lean-506-guard-q49-review-506.md) §Overall
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**.>>
-NOTE: [lean-506-guard-q48-506.md](lean-506-guard-q48-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM43 proves the (Q) group setup (qHalfCode_runs in 73 steps, qPreCode_runs in 87 steps), the table invariant QInv with its step QInv_step and the assembly qTabMem_of_QInv, and the read loop plus pointer advance of one group (qReadAdv_runs, (16 L + 136) * |qGroup j| + 7 steps), but the single qBody_runs theorem, the loop over all GQ u groups (qTabLoop_runs) and the concrete builder qTabCode_runs are not done, and hAcc, hQTab and B2 are still fields of the input bundle, so the E43 theorem including the (Q) table preprocessing is not proved.>>
+NOTE: [lean-506-guard-q49-506.md](lean-506-guard-q49-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM44 proves qBody_runs ((16 L + 136) * |qGroup j| + 95), qTabLoop_runs ((16 L + 136) * n + 96 * GQ u + 1, producing QTabMem), qTabCode_runs ((16 L + 136) * n + 96 * GQ u + 55) and qTab_pre_bundle_runs from GuardIn20W, but B2, hAcc and hQTab are still fields of the input bundle, and the E43 theorem including both preprocessings is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
