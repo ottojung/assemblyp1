@@ -868,6 +868,69 @@ theorem qTabMem_of_QInv {w n L u : ℕ} {s : State w} {qbase : ℕ} {rr : Fin n 
     rw [qOff_sq (n := n) (L := L) (u := u) rr j.val a] at hh
     simpa only [Nat.add_assoc] using hh
 
+/-- The `QInv` step: if the old words are untouched and the new group's nine
+words hold the cardinality, the letter sums and the squared letter sums, the
+invariant advances by one group. -/
+theorem QInv_step {w n L u : ℕ} {s t : State w} {qbase : ℕ} {rr : Fin n → DNARead L}
+    {j : ℕ} {P : ℕ → Prop}
+    (hInv : QInv s qbase u rr j)
+    (hFrame : MemEqExcept s t P)
+    (hOut : ∀ k, k < 9 * j → qbase + k < 2 ^ w ∧ ¬ P (qbase + k))
+    (hCard : t.mem (encode w (qbase + 9 * j)) = encode w (qGroup n (GQ u) j).card)
+    (hSum : ∀ a : DNA, t.mem (encode w (qbase + 9 * j + 1 + a.val)) =
+      encode w (groupLetterSum rr (qGroup n (GQ u) j) a))
+    (hSq : ∀ a : DNA, t.mem (encode w (qbase + 9 * j + 5 + a.val)) =
+      encode w (groupLetterSqSum rr (qGroup n (GQ u) j) a)) :
+    QInv t qbase u rr (j + 1) := by
+  intro k hk
+  rcases Nat.lt_or_ge k (9 * j) with hk' | hk'
+  · have hmem : memVal t (qbase + k) = memVal s (qbase + k) :=
+      hFrame _ (hOut k hk').1 (hOut k hk').2
+    exact (mem_eq_of_memVal_eq hmem).trans (hInv k hk')
+  · obtain ⟨off, hoff⟩ : ∃ off, k = 9 * j + off := ⟨k - 9 * j, by omega⟩
+    have hoff9 : off < 9 := by omega
+    rw [hoff]
+    rcases Nat.eq_zero_or_pos off with h0 | hpos
+    · subst h0
+      rw [Nat.add_zero]
+      have hq : qOff u rr (9 * j) = (qGroup n (GQ u) j).card := by
+        simpa using qOff_card (n := n) (L := L) (u := u) rr j
+      rw [hq]
+      exact hCard
+    · rcases Nat.lt_or_ge off 5 with h5 | h5
+      · have ha : off - 1 < 4 := by omega
+        have hq : qOff u rr (9 * j + off) = groupLetterSum rr (qGroup n (GQ u) j) ⟨off - 1, ha⟩ := by
+          rw [show 9 * j + off = 9 * j + 1 + (off - 1) by omega,
+            qOff_sum (n := n) (L := L) (u := u) rr j ⟨off - 1, ha⟩]
+        rw [hq]
+        have he : qbase + (9 * j + off) = qbase + 9 * j + 1 + (off - 1) := by omega
+        rw [he]
+        exact hSum ⟨off - 1, ha⟩
+      · have ha : off - 5 < 4 := by omega
+        have hq : qOff u rr (9 * j + off) = groupLetterSqSum rr (qGroup n (GQ u) j) ⟨off - 5, ha⟩ := by
+          rw [show 9 * j + off = 9 * j + 5 + (off - 5) by omega,
+            qOff_sq (n := n) (L := L) (u := u) rr j ⟨off - 5, ha⟩]
+        rw [hq]
+        have he : qbase + (9 * j + off) = qbase + 9 * j + 5 + (off - 5) := by omega
+        rw [he]
+        exact hSq ⟨off - 5, ha⟩
+
+/-- Every address of the first `9 j` table words is outside the group's nine
+words and the count table. -/
+theorem qtab_out {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u) (hL2 : 2 ≤ L)
+    {j k : ℕ} (hj : j < GQ u) (hk : k < 9 * j) :
+    qBaseW n L + k < 2 ^ width n L ∧
+      ¬ (((qBaseW n L + 9 * j ≤ qBaseW n L + k ∧ qBaseW n L + k < qBaseW n L + 9 * j + 9) ∨
+        (cbW ≤ qBaseW n L + k ∧ qBaseW n L + k < cbW + 4))) := by
+  have hq := hLa.hQw
+  have hnL := AssemblyP1.Noisy5BLGuardRAM30.nL_ge hF.hW hL2 hF.hLN
+  have hcw : cbW = 17 := rfl
+  have hqbW : qBaseW n L = n * L + 16 := rfl
+  constructor
+  · omega
+  · intro h
+    rcases h with h | h <;> omega
+
 /-- The addresses of a read region are outside a Q-table frame. -/
 theorem readsFlat_of_memEqExcept {w L n : ℕ} {s t : State w} {base : ℕ}
     {rr : Fin n → DNARead L} {P : ℕ → Prop} (h : ReadsFlat s base rr)
