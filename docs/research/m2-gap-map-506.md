@@ -1199,6 +1199,41 @@ merge into `optimal-noisy`: **PASS with repairs** R-O1D-1-R-O1D-3 (applied
 on this audit branch); every packet item passes after the repairs and O1
 stays **OPEN**.
 
+**Progress, not a closure (2026-12-20, O1 shared-one + length-rigidity lens
+packet).** The note [x10-o1-lens-506.md](x10-o1-lens-506.md) (not
+independently audited; exact verifier
+[verify_506_x10_o1_lens.py](verify_506_x10_o1_lens.py), 214 checks with a
+pinned total, fatal block failures and semantic mutations, about 10 s and
+33 MB) attacks the shared-one exclusion and length rigidity. New **proved**
+constraints: in a shared-one pair `p + q - gcd(p,q) >= L` (Fine-Wilf,
+Lemma 3.1), and a degree-`2`/`3` pattern of count `1` on one side forces that
+side's length to divide the other's (Lemma 3.3, Corollary 3.4), so if neither
+length divides the other every positive degree-`2,3` count is at least `2`
+in both words. New exact **obstruction**: degree-`(2,3)` homometry does not force
+equal length for primitive circular words -- at `L = 5` up to length 16 there
+are exactly 38 unequal-length pairs, histogram `(6,12):2, (7,14):12,
+(8,16):24`, all `q = 2p` (first: `000001 / 000000100001`), so any proof of
+length rigidity must use the distinctness of the `(L-1)`-mers; the rig
+note's `12/16` pair is degree-`2` homometric only and separates at degree 3.
+The difference-of-periods argument is refuted exactly by the `6/12` pair
+(`gcd = 6 <= 2L-1 = 9`). A new `L = 5` census over all 8800 primitive binary
+necklaces to length 16 finds 4032 equal-`(2,3)` pairs and **none** sharing
+exactly one vertex, and the complete `B(2,4)` numbers reproduce (179 cycles,
+353 degree-2 pairs, no unequal-length group, 12 equal-`(2,3)` pairs, no
+shared-one). The shared-one exclusion stays **OPEN** at `L >= 5` and length
+rigidity stays **OPEN**; no branch, selector or constant changes, and O1
+stays **OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-20, O1 shared-one + length-rigidity lens audit).**
+Independent audit [x10-o1-lens-506-review.md](x10-o1-lens-506-review.md) §0.
+Verdicts of [x10-o1-lens-506.md](x10-o1-lens-506.md) (verifier written for the
+audit, [verify_506_x10_o1_lens_audit.py](verify_506_x10_o1_lens_audit.py),
+41984 exact checks in the default run and 41988 with `--deep`; the packet
+verifier reruns green at 214 checks in 10.2 s, 33.2 MB peak RSS): Overall for
+merge into `optimal-noisy`: **PASS with repairs** R-O1L-1-R-O1L-7 (applied
+on this audit branch); every packet item passes after the repairs and O1
+stays **OPEN**.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
