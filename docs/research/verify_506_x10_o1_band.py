@@ -406,8 +406,9 @@ def mechanism_pair():
 def block_F():
     pairs = pair_balanced_pairs(5, 12)
     check_eq(len(pairs), 4, "four pair-balanced pairs at L=5, h<=12")
-    check_eq(sorted(set((r, tuple(s)) for (_, _, _, r, s) in pairs)),
-             [(3, (3, 4))], "all r0=3 with spans {3,4}")
+    check_eq(sorted((r, max(s)) for (_, _, _, r, s) in pairs),
+             [(3, 4), (3, 4), (3, 4), (3, 4)],
+             "every pair has r0=3 and maximal span 4")
     check_eq(sorted(set(s for (s, _, _, _, _) in pairs)),
              ["001011001101", "001011010011"], "pinned words")
     S, _cw = mechanism_pair()

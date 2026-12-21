@@ -1330,18 +1330,52 @@ pinned), have `|B| = r0+1`, span `L-1` and `q = 1`, some numerator
 arm is `O(nL)` (reads `4(r0+1) <= 4L`, training `16(r0+1) <= 2^28 U^3`).
 With `beta = 1024` the exact crossovers are `L = 8208484465` at `C'` and
 `L = 147753722246` at `C_Q(3)` for `r0 = 17` (the binding row; `r0 = 18` gives
-`13303259578` at `C'`), so the whole band is in `J*` with an `O(nL)` arm for
-`L <= 8208484465` at `C_eff = C'`. What is **not** decided is the literal
+`13303259578` at `C'`), so the band is in `J*` with an `O(nL)` arm for
+`L <= 8208484465` at `C_eff = C'` (the padded arm; if some separating `A` has
+span `L-1`, the centered weight covers it up to `8212494130`, R-O1TB2-4).
+What is **not** decided is the literal
 same-degree statement at `r0`: an abstract function on windows with the full
 zero-marginal structure has every separating set confined to an interval of
 length `r0` (Proposition 4.1 there), so a proof must use the circular-window
 (or `C_506`) structure; the full-span conjecture (`r0 >= 3`) is recorded as
 **OPEN** with exact evidence (`S_401` has two full-span separating triples;
-the `L = 5`, `h <= 12` pair census has all `4` pairs at `r0 = 3` with maximal
-span `L-1`; at `r0 = 2` a mechanism instance has maximal span `L-2`).
+the primitive `L = 5`, `h <= 12` pair census has all `4` pairs at `r0 = 3`
+with maximal span `L-1`; at `r0 = 2` a mechanism instance has maximal span
+`L-2`).
 `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the threshold beyond the pinned
 crossovers, shared-one exclusion and length rigidity stay **OPEN**; no
 branch, selector or constant changes; `O1` stays **OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-21, O1 band-padding audit).** Independent audit
+[x10-o1-band-506-review.md](x10-o1-band-506-review.md) §0. Verdicts of
+[x10-o1-band-506.md](x10-o1-band-506.md) (verifier written for the audit,
+[verify_506_x10_o1_band_audit.py](verify_506_x10_o1_band_audit.py), `5571`
+checks with a pinned total, about `26` s and `38` MB peak RSS; the packet
+verifier reruns green at `751` checks, about `4.3` s): Overall for merge into
+`optimal-noisy`: **PASS with repairs** R-O1B-1-R-O1B-7 (applied on this audit
+branch); every packet item passes after the repairs and O1 stays **OPEN**.
+The padding construction, the tensor expansion, the family sum
+`(1 - 4 beta) T_{A'}(E)(phi')`, the kernel maximum `M(beta) = beta^2 +
+59/3136`, the chain bound `mu^{r0} M(beta)`, the four crossovers and the cost
+`4(r0+1) <= 4L` are re-derived independently. The repairs are: R-O1B-1
+Theorem 2.3 silently assumed `span A <= L-2` (the case `span A = L-1` is the
+centered weight of the tb2 packet, whose crossover `8212494130` covers the
+corollary's range); R-O1B-2 the threshold is `V - 59/3136 <= 2 beta`, not
+`V + 59/3136`; R-O1B-3 the `r0 = 2` mechanism instance is not pair-balanced
+(`r0 = 2` contradicts it, and lag `3` fails); R-O1B-4 the displayed optimal
+full-window ratio is not exact - the exact optimum is
+`p^2 h^2 sum_y (mu - mu_C)^2 / mu`, the matrix
+`M^{tensor L} diag(P_H) (M^{tensor L})^T` is the second-moment matrix with
+`P_H = mu` (inverse `K^{tensor L} diag(mu)^{-1} K^{tensor L}`, covariance
+minus `P_S P_S^T`); R-O1B-5 the proof of Proposition 4.1(3) sums over a
+constrained coordinate (the vanishing is by pigeonhole); R-O1B-6 the packet
+census assertion now tests the per-pair maximal span (count unchanged);
+R-O1B-7 the census is over primitive words (`49` pairs without primitivity,
+not `4`). Nothing is upgraded: the literal band stays **OPEN**
+(Conjecture 4.2), `TB cap C_506` stays **OPEN**, `r0 <= L-1` stays **OPEN**
+(R-O1P-1), shared-one exclusion and length rigidity are unchanged, no branch,
+selector or constant changes, milestone 2 is not claimed, exactly
+`epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
