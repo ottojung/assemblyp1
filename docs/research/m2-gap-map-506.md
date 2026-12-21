@@ -4931,6 +4931,31 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-
 
 **Progress, not a closure (2026-12-21, O4 residual fixed-order packet; unaudited).** The note [x10-o4-resid-506.md](x10-o4-resid-506.md) (exact verifier [verify_506_x10_o4_resid.py](verify_506_x10_o4_resid.py), `208809` exact checks default and `209194` with `--long`) works on the first piece `RES \ H_R1` of E22 at `B = L` and on the `10`-mer route of `NP1-home`. Proved here: the block pair `A^{g_0} C^4 A^{g_1} C^4 A^{g_2} G^4 A^{g_3} G^4` versus `A^{g_0} C^4 A^{g_1} G^4 A^{g_2} C^4 A^{g_3} G^4` is primitive, in distinct classes, and has identical cyclic `j`-window multisets for every `j <= min g_i` (Theorem 2.1); at `L = 2000` with gaps `400, 450, 500, 634` it lies in `RES \ H_R1` (membership computed exact), so no fixed-width `k`-mer spectrum with `k <= 400` separates the piece (Theorem 2.2, Corollary 2.3). The cyclic `Z_12` sets `{0,1,2,4,5,9}` and `{0,1,2,5,9,10}` are 3-homometric and non-congruent; scaled by `200` into `Z_2400` and used as `C`/`G` markers, they give a pair in `RES \ H_R1` at `L = 2400` with equal full order-3 profiles and distinct classes (Theorem 3.4), so the order-3 profile does not separate the piece (Corollary 3.5). The same pair satisfies the audited family theorem [x10-o4-sep2-506.md](x10-o4-sep2-506.md) Theorem 4.1 at `k = 8` (Corollary 4.2), and it is not 4-homometric, so its frontier is exactly `k = 3`. The audited `p >= 30` pair of [x10-o4-ho-506.md](x10-o4-ho-506.md) Theorem 2.4 lies in `NP1-home` (membership checked from the exact parameters) and has equal `9`/`10`-window multisets with distinct classes (Theorem 5.1), so the `10`-mer classification on `NP1-home` is obstructed. This is not a general lower bound and it proves no decoder: the surviving routes are whole-read. `RES \ H_R1`, the other two E22 pieces, `L in [400, 2000)` decoding and the full `(P-sound)` for `B > L` (O5) remain open, and O4 stays **OPEN**.
 
+**Independent audit (2026-12-21, O4 residual fixed-order audit).** The note
+[x10-o4-resid-506.md](x10-o4-resid-506.md) is independently audited in
+[x10-o4-resid-506-review.md](x10-o4-resid-506-review.md) §0. Verdicts (own
+verifier
+[verify_506_x10_o4_resid_audit.py](verify_506_x10_o4_resid_audit.py), `6715`
+exact checks default and `6721` with `--long`, about `21` s and `16` MB peak,
+no shared code; `30` whole-sentence pins and `22` statement-level mutations,
+all caught): item 1 (the fixed-order statements) **PASS with repairs
+R-O4RS-1, R-O4RS-2, R-O4RS-3, R-O4RS-4, R-O4RS-5, R-O4RS-8** (the primitivity
+shift argument, the `H_V` reason, the `NP1-home` mismatch count at `q <= 3`,
+the `Delta = 50 + 200 (D' - D)` formula, the non-sharpness of
+`t <= min g_i`, and the Remark 3.6 wording); item 2 (the `NP1-home` `10`-mer
+obstruction) **PASS**; item 3 (`L in [400, 2000)` not claimed) **PASS**; item
+4 (exact computations) **PASS** (the packet verifier reruns `208809`/`209194`,
+both totals now asserted; every count reproduced independently); item 5
+(imports) **PASS with repair R-O4RS-6** (the `REFL` reading is an
+interpretation, not a recorded definition); item 6 (failed approaches)
+**PASS**; item 7 (scope) **PASS**; item 8 (the verifier) **PASS with repair
+R-O4RS-9** (totals were unpinned and `[H]` is substring-based: `19` of `22`
+statement-level mutations survive it; exact parsing is in the audit verifier);
+item 9 (this entry) **PASS with repair R-O4RS-7** ("the surviving routes are
+whole-read" narrowed: order `k >= 4` is open). No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4RS-1-R-O4RS-9 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
