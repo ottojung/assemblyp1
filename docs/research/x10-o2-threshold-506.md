@@ -37,7 +37,7 @@ analytical proof.
 
 | # | Packet item | Verdict |
 |---|---|---|
-| 1 | The exact threshold in `h` between the subset-query lower bound and the `Q_s = O(1)` positive regime: prove it, or give exact values at a sharp instance | **PARTIAL: the threshold exponent is proved exactly and the threshold is sandwiched up to a polylog; the exact threshold is OPEN.** Lemma 2.1 proves `max_p f_h(p) = Theta(h^{-alpha}/(log_4 h)^{1-alpha})` with explicit constants (`1/8` and `2`), correcting the log power of the recorded calculus sketch. Theorem 3.1 then gives impossibility for every `h >= L^{1/alpha}` at expected cost `c'L`, and Theorem 3.2 gives an `SQ` algorithm of expected cost `O(h^alpha log h)` with success `1-o(1)` on the uniform ensemble, which is `O(L)` for every `h^alpha log h = O(L)`. Hence the threshold exponent is exactly `1/alpha = log_4(20/19)^{-1} = 27.0268...`, and the exact threshold satisfies `c_1 (L/log L)^{1/alpha} <= h*(L) <= c_2 L^{1/alpha}` (Theorem 3.4). The polylog factor at `a = 1/alpha` is **OPEN**. |
+| 1 | The exact threshold in `h` between the subset-query lower bound and the `Q_s = O(1)` positive regime: prove it, or give exact values at a sharp instance | **PARTIAL: the threshold exponent is proved exactly and the threshold is sandwiched up to a polylog; the exact threshold is OPEN.** Lemma 2.1 proves `max_p f_h(p) = Theta(h^{-alpha}/(log_4 h)^{1-alpha})` with explicit constants (`1/8` and `2`), correcting the log power of the recorded calculus sketch. Theorem 3.1 then gives impossibility for every `h >= L^{1/alpha}` at expected cost `c'L`, and Theorem 3.2 gives an `SQ` algorithm of expected cost `O(h^alpha log h)` with success at least `1 - 9e^{-8} - o(1) > 0.99` on the uniform ensemble, which is `O(L)` for every `h^alpha log h = O(L)`. Hence the threshold exponent is exactly `1/alpha = log_4(20/19)^{-1} = 27.0268...`, and the exact threshold satisfies `c_1 (L/log L)^{1/alpha} <= h*(L) <= c_2 L^{1/alpha}` (Theorem 3.4). The polylog factor at `a = 1/alpha` is **OPEN**. |
 | 2 | An adaptive/comparison-augmented lower bound for the middle-index step: prove one, or give the exact obstruction | **OBSTRUCTION GIVEN; no adaptive lower bound is proved.** The recorded union-bound proof does not extend to adaptive queries for two exact reasons (Section 5): the query positions are functions of the answers, and past answers reveal letters of other middles that overlap `z*` on fresh positions, so the conditional source-agreement probability is not `(19/20)^{|P|}`. A small exact instance is computed where the conditional probability given a past answer differs from `(19/20)^{|P|}`. In the comparison-augmented model only the recorded counting bound `Omega(L log h/log L)` holds; at `h = L^a` it is `Omega(aL)`, so it does not separate, and no `O(L)` algorithm is known. Both lower bounds remain **OPEN**. |
 | 3 | State exactly what is proved and what remains for `O2` | **DELIVERED** in Section 6 and the Ledger. `O2` stays **OPEN**: no branch is constructed, `(P-complete)` and `(P-sound)` on `R2_open` are untouched, and the positive side of the threshold is average-case over the uniform ensemble, not a minimax algorithm. |
 
@@ -121,7 +121,8 @@ circular `g` lies in `C_506 cap R2_small` with probability `1 - psi`,
 `psi = O(h 2^{-L} + h^2 4^{-(L-1)} + h^2 2^{-0.58L})`. The same union bounds
 give the extension used here: for **every** `L >= 400` and every integer
 `h` with `h in R2` (i.e. `ceil(6L/5) <= h < K(L)`), `psi = o(1)`. This is
-**proved here** from the two facts `h < K(L) <= L V^{L/2}` and `V <
+**proved here** from the two facts `h < L V^{L/2}` (from `h < K(L)`, since
+`K(L) = ceil(L V^{L/2})` and `h` is an integer; R-O2T-2) and `V <
 4^{1/25}` (Lemma 2.2): then `h^2 4^{-(L-1)} <= L^2 (V/4)^{L-1} 4 -> 0`,
 `h^2 2^{-0.58L} <= L^2 2^{-(0.58 - log_2 V)L} -> 0` and `h 2^{-L} -> 0`.
 Consequently, for every algorithm and every `h in R2`, the lower bound
@@ -146,7 +147,7 @@ Throughout, `alpha = log_4(20/19) = ln(20/19)/ln 4 = 0.037000290...` and
 `1/alpha = 27.026814...` (computed float; every decision below uses exact
 arithmetic).
 
-**Lemma 2.1 (sharp maximum). [proved]** For `h >= 16`,
+**Lemma 2.1 (sharp maximum). [proved]** For `h >= 16` and `d >= floor(log_4 h)`,
 `f_h(p) = (19/20)^p/(p + (h-1)4^{-p})` satisfies
 
 ```
@@ -172,6 +173,13 @@ h^{-alpha} e^{-beta q}` and `(h-1)4^{-p} >= (h/2) 4^{-s-q} = 4^{-q}/2` for
 The lower-bound argument below also needs `s >= 2`. Every `h in R2` has
 `h >= 480`, so the lemma covers every use in this note.
 
+R-O2T-1 (audit, 2026-12-21). The lower bound also needs the maximizing `p`
+to lie in the range of the maximum: `p = floor(s) - r <= floor(s)`. The side
+condition `d >= floor(log_4 h)` is added; every `h in R2` has `s <= d`
+(Lemma 2.2), so every use satisfies it. Without it the lower bound is false
+(`h = 4^100`, `d = 1`: the maximum is at `p <= 1`, while the claimed lower
+bound at `s = 100` is about `8.8 * 10^-6` and the maximum is about `3.8/h`).
+
 Lower bound. Let `r = floor(log_4 s)` and `p = floor(s) - r` (so `p >= 0`;
 `p <= d` under `h in R2`, Lemma 2.2). Then `4^r <= s < 4^{r+1}`,
 `(19/20)^p >= (19/20)^{s-r-1} = h^{-alpha} (20/19)^{r+1} >=
@@ -184,11 +192,17 @@ s^{alpha-1}` since `5*4^{alpha} = 5*(20/19) < 8`. `[]`
 `h in R2`, then `s = log_4 h <= d = L - 2`. In particular the maximum in
 Lemma 2.1 runs over `p <= d`.
 
-*Proof.* `h < K(L) = L sqrt(V^L) = L V^{L/2}` with `V = 3307/3136`, and
+*Proof.* `h < K(L) = ceil(L sqrt(V^L))` and `h` is an integer, so
+`h < L sqrt(V^L) = L V^{L/2}` with `V = 3307/3136` (R-O2T-2), and
 `V < 4^{1/25}` (exact: `3307^25 < 4*3136^25`, checked by the verifier,
 Block A). Hence `log_4 h < log_4 L + L/50`. In general `log_4 L + L/50 <
 L - 2` for `L >= 400` (the function `L - 2 - L/50 - log_4 L` is increasing
 for `L >= 400` and positive at `400`). `[]`
+
+R-O2T-2 (audit, 2026-12-21). The delivered chain wrote `K(L) = L sqrt(V^L)`;
+`K` is the ceiling, so `K(L) <= L V^{L/2}` is false in general. The needed
+fact `h < L V^{L/2}` follows because `h < ceil(x)` with `h` an integer
+implies `h < x`. The same correction is applied in Section 1.4.
 
 **Remark 2.3 (a log-power correction). [proved]** The calculus sketch of
 Theorem 5.3 in [x10-o2-mid-506.md](x10-o2-mid-506.md) says the maximum is
@@ -251,39 +265,79 @@ uniform ensemble (in particular on its conditioning to
 *Source votes.* `x* in A_i` iff the read has no substitution on `B_i`, an
 event of probability exactly `(19/20)^p`, independent over the disjoint
 blocks. Since `p <= log_4(2h) + 1`, `(19/20)^p >= (19/20)(2h)^{-alpha}`,
-so with `mu = t(19/20)^p` we have `mu >= 8(19/20) > 7`. Chernoff gives
-`P(Bin(t,(19/20)^p) <= 1) <= e^{-mu/8}(1+mu) <= e^{-7/8}(1+7) < 0.05`.
+so with `mu = t(19/20)^p` we have `mu >= 8`. Chernoff gives
+`P(Bin(t,(19/20)^p) <= 1) <= e^{-(mu-1)}(1+mu) <= e^{-7} 9 < 0.05`
+(R-O2T-3).
 *False two-vote blocks.* Let `x != x*`. `Y_x >= 2` implies that for some
-`i < j`, `z_x` agrees with `m` on `B_i u B_j`. By Lemma 4.1 (proved in
-Section 4), `P(agree on B_i u B_j) <= 2^{-2p}`. There are `C(t,2) <= t^2/2`
+`i < j`, `z_x` agrees with `m` on `B_i u B_j`. By the agreement bound of
+R-O2T-4 (Section 4), `P(agree on B_i u B_j) <= 2^{-2p}`. There are
+`C(t,2) <= t^2/2`
 pairs and `h` indices, so
 
 ```
 P(some x != x* has >= 2 votes) <= h t^2 2^{-2p}/2 <= t^2/4,
 ```
 
-which is **not** `o(1)` as written. The sharper split of Lemma 4.1 is
+which is **not** `o(1)` as written. The sharper split of R-O2T-4 is
 needed: for `z_x` whose middle does not overlap `z*` (window distance
-`>= d`), the agreement probability is exactly `4^{-2p}`, while only the
-`2d` overlapping indices use `2^{-2p}`. Hence
+`>= d`), the agreement probability is exactly `4^{-2p}`, and summing the
+`M`-transfer factors over all `x` gives at most `h 4^{-2p} + p^2 2^{-2p}`
+(the shifts with a fully active cycle are at most `p^2` and each contributes
+at most `2^{-2p}`). Hence
 
 ```
-P(...) <= h 4^{-2p} + 2d 2^{-2p} <= h/(2h)^2 + 2d/(2h) = 1/(4h) + d/h = o(1),
+P(...) <= C(t,2) (h 4^{-2p} + p^2 2^{-2p})
+        <= (t^2/2)(1/(4h) + p^2/(2h)) = o(1),
 ```
 
-using `4^p >= 2h`, `2^p >= sqrt(2h)` and `d/h -> 0`.
-*Cost.* For a query, `E|A_i| = (h-1)4^{-p} + (19/20)^p + o(1)` by the same
-split (`h 4^{-p} <= 1/2`, `(19/20)^p <= 1`), so the expected cost is at most
-`t(p+2)`.
+using `4^p >= 2h` and `t = O(h^alpha)`.
+*Cost.* For a query, the `M`-transfer split gives
+`E|A_i| <= h 4^{-p} + p^2 2^{-p} + (19/20)^p <= 3/2 + o(1)`
+(`h 4^{-p} <= 1/2`, `p^2 2^{-p} = o(1)`, `(19/20)^p <= 1`), so the expected
+cost is at most `t(p+2)`.
 *Success.* The source middle is unique with probability `1-o(1)` (a
 `(L-2)`-mer collision has probability at most `h^2 4^{-(L-2)} = o(1)` by
-`h < K` and `V < 4`). On that event, with probability `1-o(1)` `x*` has at
-least two votes and no other middle has two, so the output is `x*`. `[]`
+`h < K` and `V < 4`). On that event, with probability at least
+`1 - 9e^{-8} - o(1)` `x*` has at least two votes and no other middle has
+two, so the output is `x*`. `[]`
+
+R-O2T-3 (audit, 2026-12-21). The delivered display
+`e^{-mu/8}(1+mu) <= e^{-7/8}(1+7) < 0.05` is false (`e^{-7/8} * 8 = 3.33...`).
+The correct lower-tail bound is
+`P(Bin(t,p_s) <= 1) = (1-p_s)^{t-1}(1-p_s+t p_s) <= e^{-(mu-1)}(1+mu)`,
+which at `mu >= 8` is at most `9 e^{-7} < 0.05`. Consequently the source has
+at least two votes with probability at least `1 - 9e^{-8}`, not `1-o(1)`;
+the theorem's stated bound `1 - e^{-8}(1+8) - o(1)` is unchanged, and the
+`1-o(1)` phrases in the verdicts, Corollary 3.3 and the ledger are corrected
+to `1 - 9e^{-8} - o(1) > 0.99`.
+
+R-O2T-4 (audit, 2026-12-21). `P(agree on P) <= 2^{-|P|}` is **not** Lemma
+4.1: Lemma 4.1 bounds `E prod_{p in P} K(z_x[p],m[p])`, and since
+`K <= 19/20` that gives only `P(agree) <= (20/19)^{|P|} 2^{-|P|}`. The direct
+argument sums `m` first: `P(agree on P) = E prod_{p in P}
+M(g[y_p], g[y_p+Delta])` with `y_p = x+1+p` and
+`M = (15/16) I + (1/80) J`. On a shift cycle `M J = J M = (79/80) J` and
+`trace J = 4`, so the cycle factors are `(79/320)^k` for `0 < k < n`, `1`
+for `k = 0`, and `((79/80)^n + 3(15/16)^n)/4^n <= 2^{-n}` for `k = n`; each
+is at most `2^{-k}`, hence `P(agree) <= 2^{-|P|}`. The audit verifier
+(Block E) checks the `M`-transfer formula against exhaustive enumeration.
+
+R-O2T-5 (audit, 2026-12-21). The union over the `C(t,2)` block pairs was
+dropped from the delivered display; it must be kept, and the sum over the
+overlapping middles is `p^2 2^{-2p}`, not `2d 2^{-2p}`. With `2d 2^{-2p}`
+and the pair factor the bound would be `(t^2/2) d/h = L^{1-a(1-2alpha)}` at
+`h = L^a`, which is not `o(1)` for `a < 1/(1-2alpha) = 1.080...`; the
+`M`-transfer sum over shifts is smaller and gives `o(1)` as displayed.
+
+R-O2T-6 (audit, 2026-12-21). The delivered answer-size equality
+`(h-1)4^{-p} + (19/20)^p` is not exact for the at most `2d` middles
+overlapping `z*`; the `M`-transfer split gives the displayed upper bound
+`3/2 + o(1)`, and hence the expected cost `t(p+2)`.
 
 **Corollary 3.3 (threshold exponent). [proved]** For `h = L^a`:
 1. if `a < 1/alpha` and `L` is sufficiently large (so `h in R2` and the
    algorithm's cost is at most `L`), the algorithm of Theorem 3.2 has
-   expected cost `O(L)` and success `1-o(1)`;
+   expected cost `O(L)` and success at least `1 - 9e^{-8} - o(1) > 0.99`;
 2. if `a >= 1/alpha` and `h in R2`, every `SQ` algorithm of expected cost
    `c'L` has success `-> 0` (Theorem 3.1).
 
@@ -313,15 +367,24 @@ c_1 (L / log L)^{1/alpha}  <=  h*(L)  <=  c_2 L^{1/alpha}.
 
 *Proof.* Upper: at `h = L^{1/alpha}` (in `R2` for large `L`) Theorem 3.1
 with `C = L` gives success at most `2 (log_4 h)^{alpha-1} + o(1) < 1/2`.
-Lower: take `h` with `h^alpha log h <= L/64`. The algorithm of Theorem 3.2
+Lower: take `h` with `h^alpha log_4 h <= L/512`. The algorithm of Theorem 3.2
 has cost `t(p+2) <= 8(20/19)(2h)^alpha (log_4(2h)+3) <= L/4 <= d` for
 large `L` and succeeds with probability `> 0.99`. Such `h` include
-`floor((L/(256 log L))^{1/alpha})`. `[]`
+`floor((L/(2^14 log_4 L))^{1/alpha})` (R-O2T-7). `[]`
+
+R-O2T-7 (audit, 2026-12-21). The delivered witness
+`floor((L/(256 log L))^{1/alpha})` does **not** satisfy
+`h^alpha log h <= L/64`: with `log` base `4` and `h^alpha = L/(256 log_4 L)`
+it gives `h^alpha log_4 h ~ L/(256 alpha)`, about `6.8` times `L/64`. With
+the constant `2^14` both displays hold: `2^14 alpha > 512`, and
+`8(20/19)^2 2^alpha (9/2) < 128 = 512/4`, so the cost is below `L/4`. The
+theorem statement is unchanged.
 
 **Remark 3.5 (what the sandwich does not decide). [open]** The polylog
 factor is **not** decided: `h*(L)` lies between
-`c_1 (L/log L)^{1/alpha}` and `c_2 L^{1/alpha}`. Theorem 3.2 loses a
-factor `log h` in cost; the audited lower bound (5.3) counts an index in
+`c_1 (L/log L)^{1/alpha}` and `c_2 L^{1/alpha}`. Theorem 3.2 costs
+`h^alpha log h`, a factor `(log h)^{2-alpha}` above the scale
+`h^alpha/(log h)^{1-alpha}` of the lower bound; the audited lower bound (5.3) counts an index in
 an answer, not identification, so it is not known to be tight. The threshold is also only for the uniform ensemble and
 the query-only model: the worst-case/minimax version is **open**, because
 `Q_s` is unbounded on `R2_small` (Theorem 3.2 of
@@ -515,8 +578,8 @@ bound beyond the recorded search?
 strengthens `R-O2Q-7`). Consequently no `SQ` algorithm of expected cost
 `c'L` succeeds with constant probability for `h >= L^{1/alpha}` (Theorem
 3.1), while a block-intersection algorithm has expected cost
-`O(h^alpha log h)` and success `1-o(1)` on the uniform ensemble (Theorem
-3.2), which is `O(L)` for `h^alpha log h = O(L)`. Hence the threshold
+`O(h^alpha log h)` and success at least `1 - 9e^{-8} - o(1) > 0.99` on the
+uniform ensemble (Theorem 3.2), which is `O(L)` for `h^alpha log h = O(L)`. Hence the threshold
 exponent is exactly `1/alpha = 27.0268...` (Corollary 3.3), and the exact
 threshold is sandwiched: `c_1(L/log L)^{1/alpha} <= h*(L) <=
 c_2 L^{1/alpha}` (Theorem 3.4). The polylog factor is **OPEN**. No adaptive
