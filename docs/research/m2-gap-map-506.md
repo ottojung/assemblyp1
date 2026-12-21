@@ -1234,6 +1234,30 @@ merge into `optimal-noisy`: **PASS with repairs** R-O1L-1-R-O1L-7 (applied
 on this audit branch); every packet item passes after the repairs and O1
 stays **OPEN**.
 
+**Progress, not a closure (2026-12-21, O1 length-rigidity + shared-one census packet).**
+The note [x10-o1-rig2-506.md](x10-o1-rig2-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_rig2.py](verify_506_x10_o1_rig2.py), 109
+checks with a pinned total, fatal blocks and semantic mutations, about 15 s;
+exact searcher [verify_506_x10_o1_rig2_search.go](verify_506_x10_o1_rig2_search.go))
+attacks length rigidity and the shared-one exclusion. New **proved**: if the
+common normalized degree-3 marginal has at most one continuation per
+supported bigram then `|C| = |Y|` (Lemma 2.1), so an unequal pair has a
+branching bigram (Corollary 2.2); in the `p | q` case `q/p <= 2^{L-4}`
+(binary, eq. (2.2)); and the shared-vertex agreement-profile inequality (3.1),
+which yields `q' <= 1 + (q-1)(m-3)/m` and no contradiction. The `B(2,6)`
+pair search is extended from cycle length 33 to length 38 (22,696,729
+cycles, 1,162,695 groups, 1,535,363 equal pairs, per-length table pinned)
+with **0 mixed-length groups** and **0 shared-one pairs**; the length-33
+overlap reproduces the committed run exactly, so the remaining unequal pairs
+at `L = 7` have longer length in `[39,64]`. Primitive-necklace censuses at
+`L = 5, 6, 7` to length 16 (the `L = 5` row reproduces the audited lens
+numbers 8800/4032/38/0) find no unequal pair with a simple member on either
+side and no shared-one pair. A complete `B(2,6)` census is obstructed by
+resources only: `B(2,6)` has `2^26` Hamiltonian cycles at length 64 (binary
+de Bruijn sequences of order 6). Length rigidity and the shared-one
+exclusion stay **OPEN** at `L >= 5`; no branch, selector or constant
+changes, and O1 stays **OPEN** on `Res400`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
