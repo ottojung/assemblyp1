@@ -1,13 +1,35 @@
 # O3 `c = 2`: Lemma PERIOD is PROVED for every `q` -- the limit forms are explicit -- and with it `ID-CUT`, `S0(q,rho,t) <= q+t-1`, and `E-FORCE`/`ROT-CLS-(1)` at the whole short end of `d = q` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note with an analytical proof and exact finite checks; not
-independently audited.** No Lean formalization, no milestone completion, no
-leaf upgraded.
+Status: **research note with an analytical proof and exact finite checks;
+independently audited 2026-12-21**
+([x10-o3-period-506-review.md](x10-o3-period-506-review.md), PASS with
+repairs R-O3PR-1 to R-O3PR-4 below). No Lean formalization, no milestone
+completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3period-20261221`, based on `origin/optimal-noisy`
 (`a8d51802`). The exact verifier is
-[verify_506_x10_o3_period.py](verify_506_x10_o3_period.py).
+[verify_506_x10_o3_period.py](verify_506_x10_o3_period.py); the independent
+audit verifier is
+[verify_506_x10_o3_period_audit.py](verify_506_x10_o3_period_audit.py).
+
+**Audit repair note (2026-12-21, R-O3PR-1 to R-O3PR-4).** Independently
+audited in [x10-o3-period-506-review.md](x10-o3-period-506-review.md) with
+[verify_506_x10_o3_period_audit.py](verify_506_x10_o3_period_audit.py)
+(written from scratch, no code shared with the packet verifier: an exact
+quadratic-form engine over `p_0..p_{q-1}`). Every theorem is re-derived and
+recomputed; four statements are narrowed and no theorem or finite count
+changes. R-O3PR-1: the header's "the reduction condition `G >= S0+q+k`
+cannot hold there for any `S0 >= 1`" is false for the middle range as a
+whole -- at `(8,8,44,44,21)`, `rho = 4`, `S0 = 4`, `G = 44 >= 33` -- and is
+narrowed to the boundary `k >= G-q+1`. R-O3PR-2: in the LIMIT-FORM proof the
+`phi` index is `-Delta(u)`, not `-Delta(u-rho)`, since `G = rho (mod q)`; the
+conclusion `Phi1 = Phi2` is unchanged. R-O3PR-3: the scaling-route sentence
+of Sec. 5.3 is withdrawn -- the identity is asserted only at `g`-periodic
+`p`, where both sides vanish, so it cannot prove `LIMIT-Z` in full.
+R-O3PR-4: the O3 gap-map paragraph's `1316`/`4438` figures are not
+reproducible and are replaced by the verifier's `28880`/`33560` (and
+`172016`/`193168` with `--deep`).
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-forceshort-506.md](x10-o3-forceshort-506.md)
@@ -76,8 +98,9 @@ What is obtained:
   Together with the audited Corollary SHORT-FORCE (`d >= 2q`) this settles
   the short end `t = G-k in [1,q-1]`, `q ∤ k`, for every `d`.
 - (2) **The frontier is stated exactly** (Sec. 6): the middle `k` range at
-  `d = q` (`min(k,G-k) >= q`) stays **OPEN** -- the reduction condition
-  `G >= S0+q+k` cannot hold there for any `S0 >= 1` -- and `c = 3` is
+  `d = q` (`min(k,G-k) >= q`) stays **OPEN** -- no bound on `S0` settling the
+  whole range is proved, and the reduction condition `G >= S0+q+k` fails at
+  `k >= G-q+1` for every `S0 >= 1` (R-O3PR-1) -- and `c = 3` is
   **NOT STARTED**. `LIMIT-Z` in full stays a **CONJECTURE**, but it is now
   reduced to a single statement: the tail zero set is proved to be the
   shift-`gcd(q,k)` locus (Theorem TAIL-LOCUS, Sec. 5.3), so only the
@@ -294,7 +317,8 @@ instance form, audited). In Lemma E-ID-BAND:
 - `Phi1 = Phi2`: `phi` is supported on `[G-k,G)`, so the two sums run over
   exactly `k` indices each, `x = G-k-s-q+u` and `x = G-k-s+u` (`u<k`), where
   `F(x) = F(rho-k-s+u)` in both (as `G = rho (mod q)`) and
-  `phi_{x+...} = -Delta_{G-k+u+k-rho} = -Delta(u-rho)` in both;
+  `phi_{x+...} = -Delta_{G-k+u+k-rho} = -Delta(u)` in both (again
+  `G = rho (mod q)`; audit repair R-O3PR-2);
 - the `Delta` boundary is `sum_j Delta_j (e_{s+j} - e_{G-s-q+j})
   = sum_j Delta_j (F(s+j) - F(rho-s+j))`: `s+j < G-k` and
   `G-s-q+j < G-k` because `j < q <= s+q-k` (this is where `s >= k` enters),
@@ -491,8 +515,11 @@ missing input is the prefix. A scaling route is recorded as COMPUTED only
 (Block I, `3136` checks at `(q,k) = (6,3), (8,4), (8,6)`): at a `g`-periodic
 `p`, `L_s(q,rho,k)(p) = (q/g) L_s(g, rho mod g, 0)(p[:g])`, and the
 `g`-instance vanishes identically since its `F` is `0` (Theorem LIMIT-FORM at
-`k = 0`). Proving that scaling identity would prove `LIMIT-Z` in full; it is
-not proved.
+`k = 0`). The identity is asserted only at `g`-periodic `p`, where both
+sides vanish, so proving it would only re-derive the already-proved
+inclusion `locus(g) <= zeros({L_s : s >= k})`; it would not prove `LIMIT-Z`
+in full, whose missing half is the reverse inclusion (audit repair
+R-O3PR-3). It is not proved (and not needed).
 
 ## 6. What remains
 
