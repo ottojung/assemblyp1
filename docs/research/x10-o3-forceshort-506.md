@@ -1,12 +1,38 @@
-# O3 `c = 2`, `q ∤ m`: the short-end `E`-system is exactly a finite limit system, `ID-CUT` is checked exactly at `q <= 20` by a degree-2 basis argument, and the `d = q` short end is verified for `q <= 11` -- no proof for general `q` (#506 milestone 2, exactly `eps = 1/20`)
+# O3 `c = 2`, `q ∤ m`: the short-end `E`-system is exactly a finite limit system under Lemma PERIOD (computed, not proved), `ID-CUT` is checked exactly at `q <= 20` by a degree-2 basis argument, and the `d = q` short end is verified for `q <= 10` (`q <= 11` with `--deep`) -- no proof for general `q` (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note with exact finite checks; NOT independently
-audited.** No Lean formalization, no milestone completion, no leaf upgraded.
+Status: **research note with exact finite checks; independently audited
+2026-12-21** ([x10-o3-forceshort-506-review.md](x10-o3-forceshort-506-review.md),
+PASS with repairs R-O3FS-1 to R-O3FS-6 below). No Lean formalization, no
+milestone completion, no leaf upgraded.
 Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md). Branch
 `research/506-s50-o3forceshort-20261221`, based on `origin/optimal-noisy`
 (`5a3706e6`). The exact verifier is
 [verify_506_x10_o3_forceshort.py](verify_506_x10_o3_forceshort.py).
+
+**Audit repair note (2026-12-21, R-O3FS-1 to R-O3FS-6).** Independently
+audited in [x10-o3-forceshort-506-review.md](x10-o3-forceshort-506-review.md)
+with [verify_506_x10_o3_forceshort_audit.py](verify_506_x10_o3_forceshort_audit.py)
+(written from scratch, no code shared with the packet verifier: an exact
+quadratic-form engine over `p_0..p_{q-1}` with a Gray-code cube search for
+`S0`). Every pinned count is reproduced, including `A` `168/168/42256`, `B`
+`2660/362558` (all `2660` identities equal as forms, not only at basis
+points), `C` `19591/1925/55`, the `330` exact `S0` values with the pinned
+digest and argmax, `E` `18,666,200`, `F` `1392/4950`, `G`, and the deep `B`
+`3542/577346`, `C` `35945/3731/78`, `D` `440`. Six statements are narrowed:
+R-O3FS-1 Block B checks the weight-`<= 2` basis points (complete by
+BASIS-2), not the full cube, and the `42256` counter includes the 3-face
+checks; R-O3FS-2 the `q = 11` entries are `--deep` only; R-O3FS-3 the
+concrete instance `(13,13,66,66,60)` is not an obstruction -- the audit
+computes `S0(13,1,6) = 1`, so Corollary SHORT-CLOSE decides it; R-O3FS-4
+SHORT-CLOSE needs `L <= G`, `E-FORCE` is meant at non-orbit `k` (it is false
+at orbit `k`: `q = 2`, `d = 2`, `G = L = 12`, `k = 2` has the primitive zeros
+`10`, `01`), and Block E checks only the arithmetic side conditions;
+R-O3FS-5 the `rho = 0` periodicity is E-RHO0's all-`s` circulant form
+(ID-CUT-0 is only the slice `q | s`), and the unrestricted periodicity
+refuted earlier (`539` of `1024` at `q = 8`) is recorded as not retried;
+R-O3FS-6 the word "exactly" is conditional on PERIOD. None of the repairs
+weakens a theorem or a finite count.
 
 This packet was asked to close the short-end remainder of `E-FORCE`
 (`G-k in [1,q-1]`, `q ∤ k`) -- rank 2 of the third route review
@@ -69,30 +95,34 @@ What is obtained:
   `d = q` is **reduced exactly to a finite limit system**
   (Proposition FINITE-SYSTEM, Sec. 4.2): since `L_{s+q} = L_s` for every
   `s >= t` (Lemma PERIOD, **COMPUTED exact**), the infinite limit system at
-  `t` is the finite system `{L_1, ..., L_{q+t-1}}`, so the missing bound is
-  exactly `S0(q,rho,t) <= q+t-1`: with it, `E-FORCE` and `ROT-CLS-(1)`
-  follow at every admissible `d = q` remainder instance
-  (Corollary SHORT-CLOSE, every side condition checked).
-- (2) **The exact `S0` table is extended to `q <= 11`** (Block D, exhaustive
-  on the cube, cap `6q`): maxima `1,2,3,5,5,9,9,13,13,17` for `q = 2..11`
-  (the `q <= 8` values agree with the audited table of
+  `t` is the finite system `{L_1, ..., L_{q+t-1}}`, so -- conditionally on
+  `PERIOD` (computed, not proved) -- the missing bound is exactly
+  `S0(q,rho,t) <= q+t-1`: with it, `E-FORCE` and `ROT-CLS-(1)` follow at
+  every admissible `d = q` remainder instance (Corollary SHORT-CLOSE; its
+  arithmetic side conditions are checked in Block E).
+- (2) **The exact `S0` table is extended to `q <= 10`** (`q <= 11` with
+  `--deep`) (Block D, exhaustive on the cube, cap `6q`): maxima
+  `1,2,3,5,5,9,9,13,13,17` for `q = 2..11` (the last is `--deep`; the
+  `q <= 8` values agree with the audited table of
   [x10-o3-s0bound-506.md](x10-o3-s0bound-506.md) §2.5), and
   `S0(q,rho,t) <= q+t-1` in every case. Hence the `d = q` remainder is
   **verified** (COMPUTED exact, on the audited imports) for every
-  `q <= 11`. Together with the audited Corollary SHORT-FORCE (`d >= 2q`)
-  this verifies the whole short end for `q <= 11`.
+  `q <= 10` (and `q = 11` with `--deep`). Together with the audited
+  Corollary SHORT-FORCE (`d >= 2q`) this verifies the whole short end for
+  `q <= 10` (`q <= 11` with `--deep`).
 - (3) **`ID-CUT` is checked exactly at `q <= 20`** (`q <= 22` with
   `--deep`) instead of the audited `q <= 11`, by a new elementary lemma:
   a multilinear form of degree `<= 2` is determined by its values on the
   `1 + q + q(q-1)/2` points of weight `<= 2` (Lemma BASIS-2, **PROVED**
   here). `ID-CUT` stays a **CONJECTURE** (R-O3SB-6); the finite evidence is
   strengthened, no proof is claimed.
-- (4) The exact obstruction is recorded (Sec. 5) with a concrete instance
-  where every known route fails: `ID-CUT` and `LIMIT-Z` are unproved, no
-  bound on `S0` that closes the remainder is proved, `TAIL-CUT` needs
-  `d >= q+k`, `BRIDGE` needs `k <= d-q`, the `d = q` junction split is
-  locus-only, the fixed-instance span fails near `G`, and
-  `LIMIT-FORCE(1)` is false.
+- (4) The exact obstruction is recorded (Sec. 5): `ID-CUT` and `LIMIT-Z`
+  are unproved, no bound on `S0` that closes the remainder is proved,
+  `TAIL-CUT` needs `d >= q+k`, `BRIDGE` needs `k <= d-q`, the `d = q`
+  junction split is locus-only, the fixed-instance span fails near `G`, and
+  `LIMIT-FORCE(1)` is false. No concrete instance witnessing a failure of
+  every route is established: the instance proposed in Sec. 5 is decided by
+  Corollary SHORT-CLOSE once `S0(13,1,6) = 1` is computed (R-O3FS-3).
 - (5) `c = 3` is **NOT STARTED**.
 
 **O3 stays OPEN; no leaf upgraded; milestone 2 not complete.**
@@ -104,13 +134,13 @@ What is obtained:
 | 1 | Lemma BASIS-2: a degree-`<= 2` multilinear form is determined by its weight-`<= 2` values | **PROVED HERE** (Sec. 2.1) |
 | 2 | `L_s(q,rho,k)` and `cut_t` are multilinear of degree `<= 2` in `p` | **PROVED HERE** (Sec. 2.2, from `C2-DEFECT` and Lemma E-FIX) |
 | 3 | `ID-CUT(q,rho,t)`: `L_{q+rho} = -cut_t` for every `q` | **CONJECTURE** (R-O3SB-6); `rho = 0` **PROVED** (imported audited, ID-CUT-0) |
-| 4 | `ID-CUT` computed on the full cube | **COMPUTED exact**: `q <= 20` (`q <= 22` with `--deep`), every `rho`, every `t < q` (Block B) |
+| 4 | `ID-CUT` checked completely via the weight-`<= 2` basis points (the full cube at `q <= 8`, Block A) | **COMPUTED exact**: `q <= 20` (`q <= 22` with `--deep`), every `rho`, every `t < q` (Block B) |
 | 5 | Lemma PERIOD: `L_{s+q} = L_s` for every `s >= t` | **COMPUTED exact**: `q <= 12` (`q <= 14` deep), sharp at `s = t-1` (Block C) |
 | 6 | Proposition FINITE-SYSTEM: under PERIOD, the infinite limit system is `{L_1,...,L_{q+t-1}}` | **PROVED HERE** (Sec. 4.2) |
-| 7 | Exact `S0(q,rho,t)`, `t < q` | **COMPUTED exact**: `q <= 10` (`q <= 11` deep), maxima `1,2,3,5,5,9,9,13,13,17` |
+| 7 | Exact `S0(q,rho,t)`, `t < q` | **COMPUTED exact**: `q <= 10` (`q <= 11` deep), maxima `1,2,3,5,5,9,9,13,13` (`17` at `q = 11` only with `--deep`) |
 | 8 | `S0(q,rho,t) <= q+t-1` | **COMPUTED exact** in the same range; **OPEN** for all `q` |
 | 9 | Corollary SHORT-CLOSE: `S0 <= q+t-1` gives `E-FORCE` and `ROT-CLS-(1)` at the `d = q` remainder | **PROVED HERE** (Sec. 4.3) conditional on the bound |
-| 10 | Closures at the `d = q` remainder from the exact `S0` values, `q <= 11` | **COMPUTED exact** on the audited imports (Sec. 4.4) |
+| 10 | Closures at the `d = q` remainder from the exact `S0` values, `q <= 10` (`q <= 11` with `--deep`) | **COMPUTED exact** on the audited imports (Sec. 4.4) |
 | 11 | `E-FORCE` for `rho != 0` in general | **OPEN** (no counterexample) |
 | 12 | `ROT-CLS-(1)` for `q ∤ m`, `h >= 2d` in general | **OPEN** |
 | 13 | `c = 3` | **NOT STARTED** |
@@ -146,9 +176,9 @@ S0(q,rho,k)  := the least S such that no primitive p has L_s(p) = 0
 LIMIT-FORCE(q,rho,k,S0): no primitive p has L_s(p) = 0 for every s <= S0.
 ```
 
-`k` is a **non-orbit** when `q ∤ k` and `q ∤ (G-k)`. `E-FORCE` is `Z_L`
-primitive-free; it implies `ROT-CLS-(1)` for every `h` by Theorem
-EFORCE-ROTCLS (audited, R-O3R-3). Theorem REFL (audited) states
+`k` is a **non-orbit** when `q ∤ k` and `q ∤ (G-k)`. `E-FORCE` (at a
+non-orbit `k`) is `Z_L` primitive-free; it implies
+`ROT-CLS-(1)` for every `h` by Theorem EFORCE-ROTCLS (audited, R-O3R-3). Theorem REFL (audited) states
 `D_s(G,k,p) = D_s(G,G-k,p')` for `p'_j := p_{rho-1-j mod q}`, so `E-FORCE`
 and `ROT-CLS-(1)` are equivalent at `k` and `G-k` (the set equality
 `Z_L(k) = Z_L(G-k)` is not claimed; only the bijection, R-O3SH-2).
@@ -201,7 +231,8 @@ quadratic. A quadratic form is multilinear of degree `<= 2`. `[]`
 The verifier certifies degree `<= 2` independently at `q <= 6` (Block A: every
 3-face alternating sum of `L_s` and of `cut_t` vanishes) and checks at
 `q <= 8` that the basis-point check of `ID-CUT` agrees with the full-cube
-check (`168` cases, `168` agreements, `42256` exact coordinate checks).
+check (`168` cases, `168` agreements, `42256` checks in the packet's counter:
+`26972` coordinate comparisons plus `15284` 3-face sums).
 
 ## 3. ID-CUT: the exact evidence is extended to `q <= 20`
 
@@ -250,8 +281,10 @@ Block C checks it at every weight-`<= 2` point for every `s in [t, 4q]`,
 `q <= 12` (`--deep` `q <= 14`): `19591` form equalities (deep `35945`).
 The threshold is sharp: `L_{s+q} != L_s` occurs for `s < t` in `1925` cases
 (deep `3731`), and for every `t >= 2` some `rho` has `L_{t-1+q} != L_{t-1}`
-(`55` (q,t) pairs, deep `78`). At `rho = 0` the periodicity already holds
-from `s = 1` (the circulant case of Theorem ID-CUT-0). Lemma PERIOD is
+(`55` (q,t) pairs, deep `78`). At `rho = 0` the periodicity holds from `s = 1`: Lemma E-RHO0 gives
+`L_s = -sum_c e_c e_{c+s}` with `e` of length `q`, which is `q`-periodic in
+`s` (Theorem ID-CUT-0 is only the slice `q | s` of this; the audit verifies
+the identity and the periodicity at `q <= 8`). Lemma PERIOD is
 **not proved**; it is exact in the scanned range only.
 
 ### 4.2 Proposition FINITE-SYSTEM (PROVED, conditional on PERIOD for all q)
@@ -276,25 +309,26 @@ primitive part of LIMIT-Z is equivalent to it.
 ### 4.3 Corollary SHORT-CLOSE (PROVED, conditional on the bound)
 
 **Corollary SHORT-CLOSE.** Let `q >= 2`, `d = q`, `G = rho (mod q)`,
-`G > 5q`, `L` admissible and `k` non-orbit with `t := G-k in [1,q-1]`. If
-`S0(q,rho,t) <= q+t-1`, then `E-FORCE` holds at the instance and
-`ROT-CLS-(1)` holds for every `h = m-L` there.
+`G > 5q`, `L` admissible (`5m < 6L`, `L <= G`) and `k` non-orbit with
+`t := G-k in [1,q-1]`. If `S0(q,rho,t) <= q+t-1`, then `E-FORCE` holds at
+the instance and `ROT-CLS-(1)` holds for every `h = m-L` there.
 
 *Proof.* `q ∤ t` and `q ∤ (G-t) = q ∤ k`, so `t` is non-orbit
 (R-O3SB-5). `S0 <= q+t-1 <= 2q-2 <= 4q <= L-q-1`, and
 `G >= 5q+1 >= (q+t-1)+q+t = S0+q+t`; Theorem LIMIT-REDUCTION (audited,
 `d`-free) gives `E-FORCE` at parameter `t`, Theorem REFL transfers it to
 `k`, Theorem EFORCE-ROTCLS gives `ROT-CLS-(1)` at `t`, and REFL transfers
-it back. Every side condition is checked exactly in Block E
-(`18,666,200` arithmetic checks for `q <= 200`, `t < q`,
-`G in [5q+1, 12q]`). `[]`
+it back. The arithmetic side conditions are checked exactly in Block E
+(`18,666,200` checks for `q <= 200`, `t < q`, `G in [5q+1, 12q]`); the
+non-orbit conditions are `q ∤ t` (`t < q`) and `q ∤ (G-t) = q ∤ k`, and the
+`EFORCE-ROTCLS` condition `L-q-1 >= 1` is automatic. `[]`
 
 The target `q+t-1` is sharper than the audited `4q` target of
 [x10-o3-short-506.md](x10-o3-short-506.md) §3.3: at `(q,t,G) = (8,7,41)` the
 `4q` target needs `G >= 47` and fails, while `q+t-1 = 14` needs `G >= 29` and
 fits (Block E, pinned).
 
-### 4.4 Exact S0 table and verified closures for `q <= 11` (COMPUTED exact)
+### 4.4 Exact S0 table and verified closures for `q <= 10` (`q <= 11` with `--deep`) (COMPUTED exact)
 
 Block D computes the exact least `S0(q,rho,t)` (`t < q`) by exhaustive search
 over the binary cube, cap `6q`, `q <= 10` (`--deep` `q <= 11`, `440` values):
@@ -308,12 +342,15 @@ over the binary cube, cap `6q`, `q <= 10` (`--deep` `q <= 11`, `440` values):
 [x10-o3-s0bound-506.md](x10-o3-s0bound-506.md) §2.5). Every value satisfies
 `S0 <= q+t-1` (asserted per case) and the maximum at `q = 8` is attained at
 `(rho,t) = (2,5)` with `S0 = 9` (the per-`q` argmax tuple is pinned). Since
-the `q <= 11` values are exact,
-Corollary SHORT-CLOSE applies at every remainder case for `q <= 11`:
+the `q <= 10` values (and `q = 11` with `--deep`) are exact,
+Corollary SHORT-CLOSE applies at every remainder case for `q <= 10` (and
+`q = 11` with `--deep`):
 `E-FORCE` and `ROT-CLS-(1)` at the `d = q` remainder are **verified**
-(COMPUTED exact, on the audited imports) for every `q <= 11`. Together with
+(COMPUTED exact, on the audited imports) for every `q <= 10` (and `q = 11`
+with `--deep`). Together with
 the audited Corollary SHORT-FORCE (`d >= 2q`) the whole short end is
-verified for `q <= 11`; for general `q` the bound `S0 <= q+t-1` is **OPEN**
+verified for `q <= 10` (`q <= 11` with `--deep`); for general `q` the bound
+`S0 <= q+t-1` is **OPEN**
 (no proof of `ID-CUT`, no proof of the bound; LIMIT-Z is a conjecture).
 
 The verifier also checks two definitional `d = q` remainder instances in the
@@ -322,16 +359,19 @@ full `E`-system zero set is exactly the two constant words
 (`|Z| = 2`, maximal `minperiod` `1`), and Theorem REFL is recomputed for
 every `p` and every `s` on the `2m` circle (`80` word pairs).
 
-## 5. The exact obstruction and a concrete instance
+## 5. The exact obstruction (and a proposed instance that is decided)
 
-Every recorded route to `ID-CUT` or to the bound fails, in its repaired form:
+Every recorded route to `ID-CUT` or to a proof of the bound is unproved or
+fails, in its repaired form:
 
 - **`ID-CUT`** is unproved for general `q` (only `rho = 0` proved): the finite
   evidence is now `q <= 20` (deep `22`), still not a proof.
 - **`LIMIT-Z`** in full is a CONJECTURE; only LIMIT-CONTAIN is proved
   (R-O3LZ-2, R-O3IC-1).
 - **`TAIL-CUT`** needs `d >= q+k` and `s >= 4d+1`; at `d = q` and `k = t >= 1`
-  the first fails for every `t` (`4950` pinned failures, Block F).
+  the first fails for every `t` (`4950` pinned failures, Block F), and at the
+  remainder the final condition `G >= s+q+k` fails for every `d` and every
+  `s >= 1` (`G-q-k = t-q < 0`).
 - **`BRIDGE`** needs `1 <= k <= d-q`, empty at `d = q`.
 - **The `d = q` junction split** is locus-only; END-JUNCTION is false off
   locus at `(2,1,1,1,01)`.
@@ -344,15 +384,18 @@ Every recorded route to `ID-CUT` or to the bound fails, in its repaired form:
   `k = 1`, `p = 0011`: `L_1(p) = 0`).
 - **`E-FORCE-K`** needs `k <= d-q`, empty at `d = q`.
 
-**A concrete instance where every known route fails.** Take
+**A proposed concrete instance (decided, not an obstruction).** Take
 `(q,d,G,L,k) = (13,13,66,66,60)`: `m = 79`, `5m = 395 < 396 = 6L` and
 `L = G`, so it is admissible; `rho = 66 mod 13 = 1`, `t = G-k = 6`,
 `k mod 13 = 8`, so `k` is non-orbit. At it: `TAIL-CUT` needs
 `d >= q+k = 73` (fails); `BRIDGE` needs `k <= 0` (fails); `LIMIT-REDUCTION` at
 `k` needs `G >= S0+q+k`, impossible for every `S0 >= 1` (the remainder); the
-`t`-route needs the exact `S0(13,1,6)`, which is not computed (the exact table
-stops at `q = 11`), and `ID-CUT` is unproved, so no proof supplies the bound
-`S0 <= q+t-1 = 18`. The instance is not decided by any proved route.
+`t`-route needs the exact `S0(13,1,6)`, which is not computed in this note
+(the exact table stops at `q = 11`), and `ID-CUT` is unproved, so this note
+supplies no bound `S0 <= q+t-1 = 18`. (Audit repair 2026-12-21, R-O3FS-3: the
+independent audit verifier computes the exact `S0(13,1,6) = 1`; since
+`1 <= 18`, Corollary SHORT-CLOSE decides the instance, so it does not
+witness a failure of every route.)
 
 ## 6. `c = 3`
 
@@ -415,14 +458,19 @@ with a concrete instance where every known route fails; then state exactly
 what is proved and what remains.
 
 **Result.** No new proof. The short end of `d = q` is **reduced exactly to a
-finite limit system**: `L_{s+q} = L_s` for every `s >= t` (Lemma PERIOD,
-COMPUTED exact, `q <= 12`, deep `14`, sharp at `s = t-1`), so the missing
+finite limit system** conditionally on Lemma PERIOD: `L_{s+q} = L_s` for
+every `s >= t` (Lemma PERIOD,
+COMPUTED exact, `q <= 12`, deep `14`, sharp at `s = t-1`), so, under
+`PERIOD`, the missing
 input is exactly `S0(q,rho,t) <= q+t-1` (Proposition FINITE-SYSTEM, PROVED
 from PERIOD), and with that bound `E-FORCE` and `ROT-CLS-(1)` follow at every
-admissible `d = q` remainder instance (Corollary SHORT-CLOSE, PROVED, all
-side conditions checked). The exact `S0` table is extended to `q <= 11`
-(maxima `1,2,3,5,5,9,9,13,13,17`; every value `<= q+t-1`), which verifies the
-remainder for `q <= 11`. `ID-CUT` stays a CONJECTURE, with the new exact
+admissible `d = q` remainder instance (Corollary SHORT-CLOSE, PROVED; its
+arithmetic side conditions checked). The exact `S0` table is extended to
+`q <= 10` (`q <= 11` with `--deep`)
+(maxima `1,2,3,5,5,9,9,13,13,17`, the last `--deep`; every value
+`<= q+t-1`), which verifies the
+remainder for `q <= 10` (and `q = 11` with `--deep`). `ID-CUT` stays a
+CONJECTURE, with the new exact
 evidence `q <= 20` (deep `22`) obtained from Lemma BASIS-2 (PROVED: a
 degree-`<= 2` multilinear form is determined by its weight-`<= 2` values).
 `LIMIT-Z` stays a CONJECTURE. `c = 3` is NOT STARTED. **O3 stays OPEN; no
@@ -468,7 +516,11 @@ Every earlier recorded obstruction stays in force and was not retried: no
 closed form for `L_s`, the Fourier/circulant route, the per-piece `d`-step
 proof, the low-`E`-system route, the strong zero-set containment, the plain
 certificate at `(4,4,27,25,26)`, the set equality `Z_L(k) = Z_L(G-k)`, the
-word-rotation reduction, and the ideal-membership route (R-O3ZG).
+word-rotation reduction, and the ideal-membership route (R-O3ZG). (ix) The
+unrestricted periodicity `L_{s+q} = L_s` stays refuted (the `539` of `1024`
+count at `q = 8`, [x10-o3-limit-506.md](x10-o3-limit-506.md) §4): Lemma
+PERIOD is the restricted statement `s >= t` with `t < q`, not a retry of the
+refuted unrestricted one.
 
 **Recommended next packet.** (i) Prove `L_{s+q} = L_s` for `s >= t` (Lemma
 PERIOD) -- it is a statement about the `q`-shift of the defect at the limit,
