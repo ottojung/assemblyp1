@@ -1,8 +1,10 @@
 # X10 O7 orthant: multi-coordinate lower-orthant bounds at the two-run pair - the pointwise-domination, union-bound and second-moment routes are all obstructed at `L = 20000`
 
-Status: **research note; unaudited.** Session 50, 2026-12-21, branch
-`research/506-s50-o7orthant-20261221`, based on `origin/optimal-noisy`
-(`394889fc`). Exactly `epsilon = 1/20`; no Lean. It attacks O7 (the shared
+Status: **research note; independently audited with repairs
+R-O7OR-1--R-O7OR-6 (2026-12-21), see
+[x10-o7-orthant-506-review.md](x10-o7-orthant-506-review.md).** Session 50,
+2026-12-21, branch `research/506-s50-o7orthant-20261221`, based on
+`origin/optimal-noisy` (`394889fc`). Exactly `epsilon = 1/20`; no Lean. It attacks O7 (the shared
 `(P-sound)` certificate self-check, E27) at the two-run pair and `L = 20000`,
 where the single-coordinate certificate is obstructed
 ([x10-o7-m0pair-506.md](x10-o7-m0pair-506.md) Theorem D, repairs
@@ -39,7 +41,7 @@ Companion finite verifier:
 [`verify_506_x10_o7_orthant.py`](verify_506_x10_o7_orthant.py) (standard
 library only; integers and `Fraction`s only; no randomness; no floating
 point in any decision; own code, no code shared with any other 506
-verifier; `OK (4420 exact checks)` in about 2.3 minutes; blocks [A]--[I],
+verifier; `OK (4432 exact checks)` in about 2.3 minutes; blocks [A]--[I],
 the helper checks in the unnamed bucket `?`).
 
 Labels: **proved here**, **imported audited** (named note with independent
@@ -110,12 +112,15 @@ sentence: a box with `Pr_g[I] >= 7/8` and the inert upper side has
 `Pr_S[I] <= Pr_S[A >= ell]` and `Pr_S[A >= ell] >= Pr_S[A >= ell*] >=
 Pr_S[A_phi >= c] > 1/8`, contradicting `Pr_S[I] <= 1/8`. []
 
-**Theorem 2 (every pointwise statistic is obstructed at `L = 20000`; proved
-here, exact constants checked by the verifier).** *At the pair, `L = 20000`,
-`n = n_L`, let `psi` be any function of one read with
-`|psi| <= eta_L` and `psi <= min_{w in T(g)} F_w`, and let `c` be any certified upper bound
-`c >= max_w ell*_w` (the verifier's `c` satisfies `c >= u_g(w,7/8)` for every
-`w` by a one-dimensional Berry-Esseen upper tail bound). Put
+**Theorem 2 (every pointwise statistic has a huge Berry-Esseen
+`z` at `L = 20000`; proved here, exact constants checked by the
+verifier).** *At the pair, `L = 20000`, `n = n_L`, let `psi` be any function
+of one read with `|psi| <= eta_L` and `psi <= min_{w in T(g)} F_w`, and let
+`c` be any certified upper bound `c >= max_w ell*_w` (the verifier's `c`
+satisfies `c >= u_g(w,7/8)` for every `w` by the reverse Berry-Esseen
+inequality: `Pr_g[A >= U] <= Phi(-z_U) + eps` with
+`-z_U <= (11/10)(isqrt(n)+1)/isqrt(n)`, and `Phi_hi` of that plus `eps` is
+`< 7/8`; R-O7OR-3). Put
 `z = sqrt(n) (c - E_S[psi]) / sqrt(Var_S[psi])`. Then `z > 10^4`.*
 
 *Proof.* Write `psi = F_{A^L} - xi`, so `xi >= 0` and `xi <= 2 eta_L`
@@ -138,29 +143,48 @@ fails as well.* []
 The exact values are in §3. For every pointwise statistic the domination
 costs at least `a_lo = c - mu_S(A^L) > 5.57e-978` in the mean, and the
 canonical `phi` loses a further `mu_S(A^L) - E[phi] ~ 6.9e-977` (`E[phi]` is
-far below even `mu_S(A^L)`), so `z ~ 2.0005e6` for it, while the Berry-Esseen
-lower bound for `Pr[A >= c]` is only useful for `z <= 1.1`. Hence **no**
-pointwise-domination statistic can certify the orthant at `L = 20000`.
+far below even `mu_S(A^L)`), so `z ~ 2.0005e6` for it, while the
+Berry-Esseen lower bound for `Pr[A >= c]` is only useful for `z <= 1.1`.
+Hence **the Berry-Esseen lower bound cannot establish
+`Pr_S[A_psi >= c] > 1/8` for any pointwise statistic**: the only lower bound
+it gives for the upper tail is `Phi(-z) - eps`, and `Phi(-10^4) <
+e^{-10^8/2} < 10^{-4000}`
+(R-O7OR-1). This does *not* prove that no pointwise statistic can certify
+the orthant: `Pr_S[A_psi >= c] <= Pr_S[A >= ell*]` (since `A_psi >= c`
+implies `A >= c >= ell*`), so an upper bound for every `psi` would be exactly
+the remaining joint statement, which stays **OPEN**.
 
-**Theorem 3 (the union bound is obstructed; proved here, exact constants).**
-*At `L = 20000`, `n = n_L`, for the middle window `w_1` (and `w_1` alone,
-without any joint input),*
+**Theorem 3 (the union bound is obstructed; proved here, exact constants;
+repaired R-O7OR-2).** *At `L = 20000`, `n = n_L`, for the middle window
+`w_1` (and `w_1` alone, without any joint input), let
+`t = phi_g(w_1) - (6/5) sd_g(w_1)/isqrt(n_L)`. Then `t <= ell*_{w_1}`, and
+with `z_S = sqrt(n)(t - phi_S(w_1))/sd_S(F_{w_1})` and `eps_S` the exact
+Berry-Esseen error,*
 
 ```
-Pr_S[ A(w_1) < U_{w_1} ]  >=  Phi(z_S) - eps_S  >  155/10000 ,
-z_S = sqrt(n)(U_{w_1} - phi_S(w_1)) / sd_S(F_{w_1})  in  [-2123/1000, -2122/1000] ,
+Pr_S[ A(w_1) < t ]  >=  Phi(z_S) - eps_S  >  118/10000 ,
+z_S  in  [-2223/1000, -2222/1000] .
 ```
 
-*so the union bound `Pr_S[A >= ell*] >= 1 - sum_w Pr_S[A(w) < ell*_w]` is at
-most `1 - (L-2)(155/10000) < 0 < 1/8`.*
+*Hence the union bound `Pr_S[A >= ell*] >= 1 - sum_w Pr_S[A(w) < ell*_w]`
+has a right side of at most `1 - (L-2)(118/10000) < 0 < 1/8`, i.e. it is
+vacuous.*
 
-*Proof.* `U_w = phi_g(w) - (23/20) sd_g(w)/sqrt(n)` is an upper bound of
-`ell*_w` (Berry-Esseen upper tail, Theorem QT of
-[x10-o7-be-506.md](x10-o7-be-506.md) imported audited at R-O7BE-1--4, with
-`Phi_hi(23/20) + eps < 7/8` checked exactly). Berry-Esseen from below for the
-`S`-law gives `Pr_S[A(w_1) < U] >= Phi(z_S) - eps_S`, `eps_S` the exact
-error bound; `Phi(z_S) >= 155/10000` by the rational erf bounds. The `L-2`
-middle windows are exchangeable with `w_1`, so their failure masses add. []
+*Proof.* `t <= ell*` because Theorem QT of
+[x10-o7-be-506.md](x10-o7-be-506.md) (imported audited at
+R-O7BE-1--R-O7BE-4) gives `u_g(w,7/8) >= phi_g(w) - z sd_g(w)/sqrt n` for
+every rational `z` with `Phi(z) - rho_g/(sigma_g^3 sqrt n) >= 7/8`, and at
+`z = 6/5` this holds: `Phi(6/5) >= 7/8 + 1/1000` (be Lemma Phi-lower) and
+`rho_g/(sigma_g^3 sqrt n) <= 2 eta_L/(sd_g isqrt(n_L)) < 1/1000` (be §2,
+the error term; checked exactly). Berry-Esseen from below for the `S`-law
+gives `Pr_S[A(w_1) < t] >= Phi(z_S) - eps_S` with
+`eps_S <= 2 eta_L/(sd_S isqrt(n_L))`; `Phi(-2223/1000) >= 118/10000` by the
+rational erf bounds. The `L-2` middle windows are exchangeable with `w_1`,
+so their failure masses add. The earlier version used
+`U_w = phi_g(w) - (23/20) sd_g(w)/sqrt(n)`, which is an *upper* bound of
+`ell*_w`, not a lower one: `Pr_S[A(w) < ell*_w] <= Pr_S[A(w) < U_w]`, so a
+bound at `U_w` does not bound the union-bound terms - the inequality goes
+the other way (R-O7OR-2). []
 
 **Theorem 4 (the second-moment route is closed; imported audited).** `(H-cov)`
 fails for every `L >= 20000` (Theorem HC of
@@ -168,8 +192,8 @@ fails for every `L >= 20000` (Theorem HC of
 
 **What remains open, exactly.** At `L = 20000`, `n = n_L`, whether
 `Pr_S[A >= ell*] >= 1/8`. It is a joint lower-orthant bound over the
-`L+2 = 20002` coordinates, no route above reaches it, and the exact value is
-not computable at `n_L`. `(M0)` and `(6.1)` at `L = 20000` stay **OPEN**.
+`L+2 = 20002` coordinates, no route above reaches it, and no exact
+computation of it at `n_L` is available. `(M0)` and `(6.1)` at `L = 20000` stay **OPEN**.
 
 ## 1. Setting and imports
 
@@ -256,19 +280,33 @@ z^2 = n(c-E[phi])^2/Var[phi]  in [4.00198e12, 4.00199e12],  z ~ 2.0005e6
 - Theorem 2: `a = c - mu_S(A^L) >= 5.57e-978`, so for every pointwise `psi`,
   `z > 10^4` (the verifier's exact check `a_lo s^2 + (w_lo-b_hi)^2 >
   10^4/isqrt(n) * s^2 w_hi` holds with a factor of about 30).
-- Theorem 3: `z_S(w_1) in [-2123/1000, -2122/1000]`, so
-  `Phi(z_S) >= 155/10000` and the union bound is negative.
+- Theorem 3 (repaired R-O7OR-2): with `t = phi_g(w_1) - (6/5) sd_g/isqrt(n)`,
+  `z_S(w_1) in [-2223/1000, -2222/1000]`, so `Phi(z_S) >= 118/10000` and the
+  union bound is vacuous.
 
 ## 4. The union bound
 
-The verifier computes `U_{w_1}` exactly from the moment brackets, brackets
-`z_true = sqrt(n)(U - phi_S(w_1))/sd_S(F_{w_1})` from below by
-`(isqrt(n)+1)(U - muS)/sd_S_lo` (valid because `U - muS < 0`), and bounds
-`D(a) = integral_0^a e^{-t^2/2} dt` from above by the alternating erf series
-at the short upper rational `a_hi = 2123/1000` (the terms decrease since
-`a^2/6 <= (12/5)^2/6 < 1`). With `1/sqrt(2 pi) <= 2/5` (from `pi > 25/8`),
-`Phi(-a) >= 1/2 - (2/5) D(a)`, so `Pr_S[A(w_1) < U] >= 1/2 - (2/5) D_hi -
-eps_S`, and `19998` times that exceeds `7/8` by a factor of about `300`.
+The repaired argument (R-O7OR-2) uses the be lower-tail theorem, not an
+upper-tail quantile: `t = phi_g(w_1) - (6/5) sd_g(w_1)/isqrt(n_L)` satisfies
+`Pr_g[A(w_1) >= t] >= 7/8` (Theorem QT at `z = 6/5`, whose hypothesis is the
+exact inequality `Phi_lower(6/5) - 2 eta_L/(sd_g isqrt(n_L)) >= 7/8`), so
+`t <= ell*_{w_1}`. The verifier brackets
+`z_true = sqrt(n)(t - phi_S(w_1))/sd_S(F_{w_1})` from below by
+`(isqrt(n)+1)(t - muS)/sd_S_lo` (valid because `t - muS < 0`: the most
+negative value uses both the largest `sqrt(n)` bracket and the smallest
+`sd_S`), and bounds `D(a) = integral_0^a e^{-t^2/2} dt` from above by the
+alternating erf series at the short upper rational `a_hi = 2223/1000` (the
+terms decrease since `a^2/6 <= (12/5)^2/6 < 1`). With
+`1/sqrt(2 pi) <= 2/5` (from `pi > 25/8`), `Phi(-a) >= 1/2 - (2/5) D(a)`, so
+`Pr_S[A(w_1) < t] >= 1/2 - (2/5) D_hi - eps_S > 118/10000`, and `19998`
+times that exceeds `7/8` by a factor of about `270`.
+
+The note's earlier threshold `U = phi_g - (11/10) sd_g/isqrt(n)` is an
+*upper* bound of `ell*` (reverse Berry-Esseen; the target verifier checks
+`Phi_hi(11/10) < 7/8`, which is necessary but not sufficient - it must be
+`Phi_hi((11/10)(isqrt(n)+1)/isqrt(n)) + eps < 7/8`, which also holds,
+R-O7OR-3), and `Pr_S[A(w_1) < U] >= 155/10000` is true but does not bound
+`Pr_S[A(w_1) < ell*_{w_1}]` from below.
 
 ## 5. The second-moment route
 
@@ -277,15 +315,19 @@ covariance `M_g` of the window family. Theorem HC (imported audited) gives
 `lambda_min <= (103/100) T_L <= (103/100) exp(-L/1000) < 1/(24L)` for every
 `L >= 20000`, so the route through the minimum eigenvalue is closed at
 `L = 20000`. It remains verified finite at `L = 4..10` and undecided on
-`11..19999`.
+`11..19999`. The trace step for the middle windows is the unproven step
+acknowledged in R-O7Q-2 of its audit; the target's Theorem 4 is imported at
+that audited form.
 
 ## 6. What this implies for O7 and E27
 
 O7 is the shared `(P-sound)` certificate self-check. The pair at
 `B_L = 2L+12` is one instance of the box criterion on which the shared check
 depends. This packet adds no decided `L`: it proves the exact reduction for
-pointwise multi-coordinate bounds and shows that the three natural
-multi-coordinate routes cannot decide `L = 20000`. The exact remaining
+pointwise multi-coordinate bounds, shows that the Berry-Esseen lower bound
+for pointwise statistics is useless at `L = 20000`, that the union bound
+over the coordinate family is vacuous there, and that the second-moment
+route is closed. The exact remaining
 statement is `Pr_S[A >= ell*] >= 1/8` (a joint orthant lower bound over the
 `20002` coordinates), or an explicit box for the other direction. This is
 not a proof of O7: O7 asks for a uniform-in-`B` `(P-sound)` certificate.
@@ -295,7 +337,7 @@ not a proof of O7: O7 asks for a uniform-in-`B` `(P-sound)` certificate.
 ## 7. Finite verifier
 
 `python3 docs/research/verify_506_x10_o7_orthant.py` prints
-`OK (4420 exact checks)` in about 2.3 minutes (blocks [A]--[I] plus the
+`OK (4432 exact checks)` in about 2.3 minutes (blocks [A]--[I] plus the
 helper checks in `?`, every block count asserted; every block failure is
 fatal; exact integers and `Fraction`s only, 40-digit
 `isqrt` brackets for every square root, rational erf bounds for every
@@ -308,8 +350,10 @@ normal probability). Blocks:
 - [C] the exact window moments at `L = 20000`, pinned by rational brackets;
 - [D] the `phi` moments, the certified `c`, and the exact obstruction
   `z^2 in [4.00198e12, 4.00199e12]`;
-- [E] the union-bound obstruction (`z_S` bracket, `Phi` lower bound,
-  `(L-2)(Phi - eps) > 7/8`);
+- [E] the union-bound obstruction in the repaired form (R-O7OR-2): the
+  Theorem QT hypothesis at `z = 6/5`, `t <= u_g(w_1,7/8)`, the `z_S`
+  bracket `[-2223/1000, -2222/1000]`, the `Phi` lower bound and
+  `(L-2)(Phi - eps) > 7/8`;
 - [F] cross-checks against audited mw values (Table 1 `D_A` signs, R-O7MW-1
   shift signs and `|shift| >= 60` at the fourteen exceptions, the best
   positive shift `1.284...` at `L = 465`), and the failure of the `phi`
@@ -323,25 +367,75 @@ normal probability). Blocks:
   `sqrt(n)`, using `alpha` for `eta` in `eps`, a wrong middle `S`-profile,
   a one-window union bound, a reversed bracket direction);
 - [I] the general pointwise obstruction of Theorem 2 (exact inequality with
-  a factor-10 margin).
+  a factor-10 margin), including the monotonicity input `w_lo <= w`.
 
 ## 8. Recorded failed approaches (not retried as stated)
 
 - *A pointwise statistic dominating every window coordinate* (Theorem 1's
-  route). Obstructed at `L = 20000` by Theorem 2: the domination forces
-  `E[psi] <= mu_S(A^L)`, which is `5.57e-978` below the certified `c`; at
-  `n_L` that is more than `10^4` average standard deviations.
-- *The union bound over the coordinate family.* Obstructed by Theorem 3:
-  the `L-2` exchangeable middle windows each carry certified `S`-failure
-  mass `>= 155/10000`.
+  route). At `L = 20000` the domination forces `E[psi] <= mu_S(A^L)`, which
+  is `5.57e-978` below the certified `c`; at `n_L` that is more than `10^4`
+  average standard deviations, so the Berry-Esseen lower bound for the upper
+  tail is useless (R-O7OR-1). An upper bound on the tail for every `psi` is
+  not proved.
+- *The union bound over the coordinate family.* Obstructed by Theorem 3 in
+  the repaired form (R-O7OR-2): the `L-2` exchangeable middle windows each
+  carry certified `S`-failure mass `>= 118/10000` at `t <= ell*`.
 - *The second-moment multi-coordinate route via `(H-cov)`.* Refuted for
-  `L >= 20000` ([x10-o7-quant-506.md](x10-o7-quant-506.md) Theorem HC).
+  `L >= 20000` ([x10-o7-quant-506.md](x10-o7-quant-506.md) Theorem HC, with
+  R-O7Q-2 on the middle-window trace step).
 - *The single-coordinate witness route.* Obstructed at `L = 20000`
   ([x10-o7-m0pair-506.md](x10-o7-m0pair-506.md) Theorem D).
 - *The marginal lower bound at `u_g(w,7/8)`, the Hellinger/TV route and the
   product-of-marginals comparison.* Recorded as invalid or closed at their
   scopes in the earlier packets (m0pair §8, R-O7MP-2/R-O7MP-3) and not
   retried.
+
+## 9. Audit repairs (R-O7OR-1--R-O7OR-6, 2026-12-21)
+
+Applied by the independent audit
+[x10-o7-orthant-506-review.md](x10-o7-orthant-506-review.md) (audit verifier
+[verify_506_x10_o7_orthant_audit.py](verify_506_x10_o7_orthant_audit.py), no
+shared code). The exact values of Section 3, Theorem 1, the exact inequality
+of Theorem 2, the profile table and the mw cross-checks were independently
+reproduced.
+
+- **R-O7OR-1 (2026-12-21).** Theorem 2's inference "Hence no
+  pointwise-domination statistic can certify the orthant" is narrowed: what
+  is proved is `z > 10^4`, which makes the Berry-Esseen lower bound for
+  `Pr_S[A_psi >= c]` (namely `Phi(-z) - eps`) useless. Since
+  `A_psi >= c` implies `A >= c >= ell*`, a proof that
+  `Pr_S[A_psi >= c] <= 1/8` for every `psi` would give
+  `Pr_S[A >= ell*] <= 1/8`, which is exactly the remaining open joint
+  statement; it is not proved here.
+- **R-O7OR-2 (2026-12-21).** Theorem 3 used `U_w = phi_g(w) -
+  (23/20) sd_g(w)/sqrt n`, an *upper* bound of `ell*_w`, while the union
+  bound needs a threshold *below* `ell*_w` (the inequality
+  `Pr_S[A < ell*] <= Pr_S[A < U]` runs the wrong way). Repaired with
+  `t = phi_g(w_1) - (6/5) sd_g(w_1)/isqrt(n_L) <= ell*_{w_1}` from
+  Theorem QT of the be note: `z_S in [-2223/1000, -2222/1000]` and
+  `Phi(z_S) >= 118/10000`, so `(L-2)(Phi(z_S) - eps_S) > 7/8`. The literal
+  `U`-version gives `z_S in [-2123/1000, -2122/1000]` and
+  `Pr_S[A(w_1) < U] >= 155/10000`, which is true but does not bound
+  `Pr_S[A(w_1) < ell*]`.
+- **R-O7OR-3 (2026-12-21).** The sentence "the verifier's `c` satisfies
+  `c >= u_g(w,7/8)` for every `w`" is true but was not certified by the
+  verifier's check `Phi_hi(11/10) < 7/8`: reverse Berry-Esseen needs
+  `-z_U <= (11/10)(isqrt(n)+1)/isqrt(n)`, and
+  `Phi_hi((11/10)(isqrt(n)+1)/isqrt(n)) + eps < 7/8` (checked in the audit
+  verifier). The `23/20` variant needs `399/1000` for `1/sqrt(2 pi)`
+  (`pi > 3.1392`); the `2/5` constant is too loose there.
+- **R-O7OR-4 (2026-12-21).** The companion verifier's `phi` missed the zero
+  of a truncated shift when `K_L` is odd and `k = K_L - 1` (the minimum over
+  the five shifts is `0` there, not the smallest positive term). Fixed in
+  `phi_sign_exp`. No effect at `L = 20000` (`K_L = 800` is even) and no
+  pinned value changes.
+- **R-O7OR-5 (2026-12-21).** The companion verifier's docstring gave
+  `z in [1.985512e6, 1.985515e6]`; the pinned value is
+  `z in [2000494, 2000498]`, i.e. `z ~ 2.0005e6`, as in Section 3.
+- **R-O7OR-6 (2026-12-21).** The companion verifier's blocks [E] and [I]
+  are updated to the repaired statements (the QT threshold of R-O7OR-2 and
+  the explicit `w_lo <= w` monotonicity input), so the check count is
+  `4432`, not `4420`.
 
 ## Ledger
 
@@ -352,16 +446,17 @@ multi-coordinate lower-orthant bound at the two-run pair decide `(M0)` at
 exact obstruction with exact values at the tightest instance.
 
 **Result.** No decision. Proved here: the exact pointwise-domination
-reduction (Theorem 1), and the obstruction of every pointwise-domination
-statistic at `L = 20000` with exact constants (Theorem 2: `z > 10^4` for
-every `psi <= min_w F_w`), of the union bound (Theorem 3:
-`(L-2)(Phi(z_S) - eps) > 7/8` with `z_S in [-2123/1000, -2122/1000]`), and of
-the second-moment route (Theorem 4, imported audited). Computed exact at
-`L = 20000`: the window moments, `E[phi]`, `Var[phi]`, `c`, and
-`z ~ 2.0005e6` for the canonical `phi`. The exact remaining statement is
-`Pr_S[A >= ell*] >= 1/8` (a joint orthant lower bound over `20002`
-coordinates), or an explicit box for the other direction; `(M0)` and
-`(6.1)` at `L = 20000` stay **OPEN**.
+reduction (Theorem 1), and the obstruction of the pointwise-domination
+statistics at `L = 20000` with exact constants (Theorem 2: `z > 10^4` for
+every `psi <= min_w F_w`, so the Berry-Esseen lower bound is useless,
+R-O7OR-1), of the union bound (Theorem 3 repaired R-O7OR-2:
+`(L-2)(Phi(z_S) - eps) > 7/8` with `z_S in [-2223/1000, -2222/1000]` at a
+threshold `t <= ell*`), and of the second-moment route (Theorem 4, imported
+audited). Computed exact at `L = 20000`: the window moments, `E[phi]`,
+`Var[phi]`, `c`, and `z ~ 2.0005e6` for the canonical `phi`. The exact
+remaining statement is `Pr_S[A >= ell*] >= 1/8` (a joint orthant lower bound
+over `20002` coordinates), or an explicit box for the other direction;
+`(M0)` and `(6.1)` at `L = 20000` stay **OPEN**.
 
 **Epistemic class.** Proved here: Theorem 1, Theorem 2 (with the exact
 inequality checked by the verifier), Theorem 3 (from the audited Berry-Esseen
@@ -379,7 +474,7 @@ general.
 computation; the audited imports at their scopes.
 
 **Evidence.** Sections 2--5; [verify_506_x10_o7_orthant.py](verify_506_x10_o7_orthant.py),
-`OK (4420 exact checks)` in about 2.3 minutes under a 1.5 GB virtual-memory
+`OK (4432 exact checks)` in about 2.3 minutes under a 1.5 GB virtual-memory
 limit, own code, no shared code, exact integers and fractions only.
 
 **Failed approaches.** Section 8.

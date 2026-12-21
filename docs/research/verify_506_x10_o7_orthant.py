@@ -17,7 +17,7 @@ What it checks, exactly and fatally:
       pinned by rational brackets relative to eta_L and eta_L^2;
   [D] the phi-coupling moments E[phi], Var[phi] under the S-read law at
       A^L, and the exact obstruction z = sqrt(n)(c-E[phi])/sd in
-      [1.985512e6, 1.985515e6];
+      [2000494, 2000498] (z ~ 2.0005e6);
   [E] the union-bound obstruction: the L-2 middle windows alone carry a
       certified S-failure mass > 7/8;
   [F] cross-checks against audited mw values (Table 1 D_A signs, R-O7MW-1
@@ -232,12 +232,17 @@ def phi_sign_exp(k, K):
     The minimum is compared by value alpha*sgn/59^e, not by exponent: a
     negative term always beats a positive one, the smallest odd exponent
     is the most negative, and the largest even exponent is the smallest
-    positive one.
+    positive one.  A zero from a truncated shift beats every positive term
+    (repair R-O7OR-4: the earlier version missed the zero, which changes
+    phi only when K is odd and k = K-1, and never at L = 20000 where
+    K = 800 is even).
     """
     best = None
+    zero = False
     for d in range(-2, 3):
         u = k + d
         if u <= K:
+            zero = True
             continue
         sgn, e = (-1) ** u, u
         if best is None:
@@ -248,7 +253,11 @@ def phi_sign_exp(k, K):
             best = (sgn, e)
         elif sgn > 0 and best[0] > 0 and e > best[1]:
             best = (sgn, e)
-    return best if best is not None else (0, 0)
+    if best is None:
+        return (0, 0)
+    if best[0] > 0 and zero:
+        return (0, 0)
+    return best
 
 
 _PHI_CACHE = {}
@@ -463,21 +472,25 @@ def block_D(W, eta):
 def block_E(W, eta):
     L = L_MAIN
     K, h, m, n = pair(L)
-    zL = Fraction(11, 10)
+    zL = Fraction(6, 5)
     muS, varS = W['mid_S']
-    sdg = sqrt_bracket(W['mid_g'][1])[0]
+    mu_g, var_g = W['mid_g']
+    sdg_lo, sdg_hi = sqrt_bracket(var_g)
     sdSlo, sdShi = sqrt_bracket(varS)
-    U = W['mid_g'][0] - zL * sdg / isqrt(n)   # >= u_g(w_1,7/8)
-    # z_true = sqrt(n)(U-muS)/sdS is negative; a lower bound of it
-    zS = Fraction(isqrt(n) + 1) * (U - muS) / sdSlo
-    check(U - muS < 0, "U below the S mean", "E")
-    check(Fraction(-2123, 1000) <= zS <= Fraction(-2122, 1000), "z_S(mid) pin", "E")
-    a_hi = Fraction(2123, 1000)
+    eps_g = 3 * eta / (sdg_lo * isqrt(n))
+    # repair R-O7OR-2: t below is a LOWER bound of u_g(w_1,7/8)
+    # (Theorem QT of x10-o7-be at z = 6/5), not an upper bound.
+    check(Phi_lo(zL) - eps_g >= Fraction(7, 8), "QT hypothesis at 6/5", "E")
+    t = mu_g - zL * sdg_hi / isqrt(n)
+    check(t - muS < 0, "t below the S mean", "E")
+    zS = Fraction(isqrt(n) + 1) * (t - muS) / sdSlo
+    check(Fraction(-2223, 1000) <= zS <= Fraction(-2222, 1000), "z_S(mid) pin", "E")
+    a_hi = Fraction(2223, 1000)
     check(-zS <= a_hi, "a_hi is an upper bound", "E")
     Dlo, Dhi = D_bounds(a_hi)
     Phi_lo_mid = Fraction(1, 2) - INV_SQRT_2PI_HI * Dhi
     eps = 3 * eta / (sdSlo * isqrt(n))
-    check(Phi_lo_mid >= Fraction(155, 10000), "Phi lower pin", "E")
+    check(Phi_lo_mid >= Fraction(118, 10000), "Phi lower pin", "E")
     check((L - 2) * (Phi_lo_mid - eps) > Fraction(7, 8), "union bound obstruction", "E")
 
 
@@ -674,11 +687,15 @@ def block_I(W, eta):
     U_B = W['B_g'][0] - Fraction(11, 10) * sdg / isqrt(n)
     a_lo = U_B - W['AL_S'][0]     # <= c - E[psi] for every pointwise psi
     check(a_lo > 0, "a_lo positive", "I")
+    b_lo = sqrt_bracket(W['AL_S'][1])[0]
     b_hi = sqrt_bracket(W['AL_S'][1])[1]   # >= sd(F_{A^L}) >= per-read sd(psi) part
     s2 = 2 * eta                          # xi^2 <= 2 eta xi pointwise
-    w_lo = sqrt_bracket(b_hi * b_hi + s2 * a_lo)[0]
+    # w = sqrt(b^2 + s2 a): lower bracket from b_lo, upper from b_hi
+    # (repair R-O7OR-6: with b_hi in the lower bracket w_lo could exceed w)
+    w_lo = sqrt_bracket(b_lo * b_lo + s2 * a_lo)[0]
     w_hi = sqrt_bracket(b_hi * b_hi + s2 * a_lo)[1]
     check(w_lo >= b_hi, "w >= b", "I")
+    check(w_lo <= sqrt_bracket(W['AL_S'][1] + s2 * a_lo)[0], "w_lo <= w", "I")
     lhs = a_lo * s2 + (w_lo - b_hi) ** 2
     tau = Fraction(10 ** 4, isqrt(n))
     rhs = tau * s2 * w_hi
@@ -705,8 +722,8 @@ def main():
     block_G()
     block_H(W, eta)
     block_I(W, eta)
-    expected = {'?': 418, 'A': 17, 'B': 136, 'C': 28, 'D': 12, 'E': 5, 'F': 53,
-                'G': 3729, 'H': 7, 'I': 4}
+    expected = {'?': 428, 'A': 17, 'B': 136, 'C': 28, 'D': 12, 'E': 6, 'F': 53,
+                'G': 3729, 'H': 7, 'I': 5}
     print("blocks:", " ".join("%s=%d" % (b, BLOCKS[b]) for b in sorted(BLOCKS)), "total", CHECKS)
     check(sum(expected.values()) == CHECKS, "total count", "counts")
     for b, cnt in expected.items():
