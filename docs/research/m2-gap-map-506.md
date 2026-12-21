@@ -1377,6 +1377,35 @@ not `4`). Nothing is upgraded: the literal band stays **OPEN**
 selector or constant changes, milestone 2 is not claimed, exactly
 `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-21, O1 full-span at `r0 = 3` packet).**
+The note [x10-o1-span3-506.md](x10-o1-span3-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_span3.py](verify_506_x10_o1_span3.py),
+`530` checks and `540` with `--census`, pinned total, fatal blocks, twelve
+semantic mutations) decides the full-span conjecture of
+[x10-o1-band-506.md](x10-o1-band-506.md) at `r0 = 3` **negatively**. At
+`L = 400`, `p = 401`, the words `X = C A A C A A A C A^393` and
+`Y = C A A C A^393 C A A A` are simple, edge-disjoint, share exactly one
+`(L-1)`-mer, and have equal pair marginals at every lag; `S = X^M Y` with
+`M = 4^99 - 1` has singleton fibre and is primitive (audited two-petal
+theorem), `h = 401 * 4^99` lies in `R3` and satisfies `(D)`, and the eligible
+chain is `H = 401(a+1)` for `14*4^97 - 1 <= a <= 18*4^97 - 1` (`4^98 + 1`
+values, all `0 mod p`), so `J = 1` with varying cycle `X` and `S in PB1`.
+Exhaustively over all `79401` triples, `r0 = 3` and exactly six separate,
+with spans `7,7,397,397,398,398`; no triple of span `L-1` separates. So
+Conjecture 4.2 is **false at `r0 = 3`**. The instance does not refute the
+literal band: its maximal separating span is `L-2`, so `r0 (L - span A) =
+O(1)` there, and the cost question at `17 <= r0 <= L-2` is unchanged and
+stays **OPEN**. It is in `A3*` (`560 Var_P L < C' < N_P^2 = 401^2` with
+`Var_P = 9 alpha^6/(L-7) + 1/4`, the witness span being `7`), hence
+outside `TB`, and `r0 >= 4` is untouched. A `p = 401` census over the `79800`
+three-marker sets (`13400` pair-signature groups) finds `1782` shared-one
+pairs, all with `r0 = 3` (none triple-balanced), `27` with a full-span
+separating triple, `1755` without, and only `9` of those with a separating
+triple at span `L-2`, so the "almost full span" strengthening fails too. No branch, selector or constant changes; `O1` stays
+**OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-21, O1 full-span at `r0 = 3` audit).** Independent audit [x10-o1-span3-506-review.md](x10-o1-span3-506-review.md) §0. Verdicts of [x10-o1-span3-506.md](x10-o1-span3-506.md) (verifier written for the audit, [verify_506_x10_o1_span3_audit.py](verify_506_x10_o1_span3_audit.py), `570` exact checks with a pinned total, about `25`-`60` s and `32` MB peak RSS; the packet verifier reruns green at `530` checks, `540` with `--census`): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1SP-1-R-O1SP-3 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. The counterexample is re-derived from scratch: the pair is simple, edge-disjoint, shares exactly one vertex and is pair-balanced at every lag; `S = X^M Y` is a primitive singleton-fibre truth; `h = 401 * 4^99` lies in `R3`, satisfies `(D)`, and the chain `H = 401(a+1)` has `J = 1` with varying cycle `X`; `r0 = 3`; and the exhaustive scan of all `79401` triples gives exactly the six separating triples with maximal span `L-2`, so Conjecture 4.2 is false at `r0 = 3`. The census is reproduced in full (`13400` groups, `1782` shared-one pairs, none triple-balanced, `27` full-span, `1755` without, `45` with a small witness, `9` at span `L-2`). The repairs are: R-O1SP-1 the note said the verifier checks `401` lags, it checks the `400` lags `0 <= t <= L-1` (the definition's range; the argument gives every `t`); R-O1SP-2 the `A3*` variance used `L-3` (the degree) instead of `L-7` (the witness span), so `Var_P = 9 alpha^6/(L-7) + 1/4`; `560 Var_P L = 63015.8... < C'`, and the conclusion `S in A3*` is unchanged (the packet verifier is corrected too, same check count); R-O1SP-3 the chain's `[L,U]` range is non-binding (`L <= 7h/8`, `9h/8 <= 4^L <= U`), which the proof now states. The branch history is verified: the force-push left every commit tree identical (only the `Co-authored-by` trailer was added; pre-force-push commits in the reflog), and all four commits are signed. Nothing is upgraded: the literal band stays **OPEN**, `r0 >= 4` and `TB cap C_506` are untouched, `r0 <= L-1` stays **OPEN** (R-O1P-1), no branch, selector or constant changes, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -1653,6 +1682,10 @@ progress note, not an audit, and it upgrades no label.
 written for the audit,
 [verify_506_x10_o2_qs_audit.py](verify_506_x10_o2_qs_audit.py), `58` exact
 checks, no shared code): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2Q-1..10 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
+**Progress (session 50, 2026-12-21, `research/506-s50-o2threshold-20261221`, UNAUDITED).** [x10-o2-threshold-506.md](x10-o2-threshold-506.md) sharpens the `SQ` threshold and constructs no branch; `O2` stays **OPEN**. The maximum of the audited Theorem 5.3 is exactly `Theta(h^{-alpha}/(log_4 h)^{1-alpha})`, `alpha = log_4(20/19)` (Lemma 2.1, explicit constants `1/8` and `2`; this corrects the log power of the recorded calculus sketch and strengthens R-O2Q-7's `2h^{-alpha}`). Hence every `SQ` algorithm of expected cost `c'L` has success `O((log L)^{alpha-1}) -> 0` at `h >= L^{1/alpha}` (Theorem 3.1). A block-intersection algorithm with `p = ceil(log_4(2h))`, `t = ceil(8(20/19)^p)` disjoint `p`-blocks has expected cost `O(h^alpha log h)` and success at least `1 - 9e^{-8} - o(1) > 0.99` on the uniform ensemble (Theorem 3.2), hence `O(L)` cost for every `h^alpha log h = O(L)`. The threshold exponent is therefore exactly `1/alpha = 27.0268...`, and the exact threshold is sandwiched: `c_1 (L/log L)^{1/alpha} <= h*(L) <= c_2 L^{1/alpha}` (Theorem 3.4); the polylog factor is **OPEN**. For adaptive `SQ` no lower bound is proved: the recorded union-bound proof does not extend because the positions depend on the answers and past answers reveal letters overlapping `z*` (exact instance: `h = 8`, `L = 4`, `m = AC`, `P = {0}`, `A = {0}` gives `P(x* in A' | A) = 57/59` and `E|A'| = 175/59` against the unconditional `19/20` and `37/15`; `A = {0,1}` gives `0` and `2`). For comparison-augmented queries only the counting bound `Omega(L log h/log L)` is recorded, which is `Omega(aL)` at `h = L^a` and does not separate. The positive side is average-case over the uniform ensemble (not a minimax algorithm), and `Q_s` remains unbounded. Companion exact verifier: `verify_506_x10_o2_threshold.py` (`1081` checks). This is a progress note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-21, O2 threshold audit).** Independent audit [x10-o2-threshold-506-review.md](x10-o2-threshold-506-review.md) §0. Verdicts (verifier written for the audit, [verify_506_x10_o2_threshold_audit.py](verify_506_x10_o2_threshold_audit.py), `218` exact checks, about `2-4` min and `35` MB peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2T-1..9 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
 **Closes M2 if proved?** One of the four; see O1.
 
@@ -4848,6 +4881,53 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-
 
 **Independent audit (2026-12-21, O4 `ADM`-composition audit).** The note [x10-o4-adm-506.md](x10-o4-adm-506.md) is independently audited in [x10-o4-adm-506-review.md](x10-o4-adm-506-review.md) §0 with its own verifier [verify_506_x10_o4_adm_audit.py](verify_506_x10_o4_adm_audit.py) (written from the definitions, no shared code; `13370` checks default and `35690` with `--long`; exact whole-statement pins with occurrence counts and statement-level mutations). The companion verifier reruns `254963` (default) and `1895521` (`--long`) at the target commit, `16/16` statement mutations caught; the recorded `1895381` does not reproduce, and the recorded `254823` was wrong. Verdicts: item 1 (tag-`21` registration at `10^13 N*`) **PASS with repair R-O4A-2** (the audited gate is at `2^-v`, `v = u+3`, not `2^-u`; the selector's completeness uses `N_q^G <= 10^18 N*(2^-u)`, so no hypothesis is strengthened); item 2 (slice `(P-sound)` at `B = L` for all length-`L` truths) **PASS** (re-derived line by line: `2 tau_L = beta/L`, `2 tau_P = beta^2/L`, the Bernstein coefficient `2401/25366800`, the union `32004 < 2^16`, the `25*10^13 <= 2^205` conversion; the general `H_10` clause stays open); item 3 (the obstruction at `C = 2 x 10^15`) **PASS** (`2^205 > 2 x 10^15` and `10^18 > 2 x 10^15` already block it by monotonicity at `delta = 2^-u`; `125`/`625` are sufficient-route displays; the ratio `25/8` and the completeness quotient `62500` are exact); item 4 (`O(nL)` work) **PASS** (`24 D n L <= 48000 nL` at `D <= 2000`, plus `nL` and `O(L)` placement, `k` constant); item 5 (exact computations) **PASS with repair R-O4A-6** (`--long` is `1895521`, not `1895381`; the independent verifier recomputes the constants, the read law, the census, the real-scale instances and the `m = 3` homometry); item 6 (imports in repaired form) **PASS with repairs R-O4A-1--R-O4A-4** (the repeated-anchor statement is `m = 3` only, the lag bound is the merged `D(L)`, no removed claim reappears); item 7 (failed approaches recorded) **PASS**; item 8 (scope) **PASS** (O4 and E22 OPEN, no leaf upgraded, milestone 2 not complete, exactly `eps = 1/20`, no axiom/`sorry`/`admit`); item 9 (the verifier) **PASS with repair R-O4A-6** (counts now quoted correctly; the author's total is printed, not asserted, which is recorded as a limitation; `14` further statement-level mutations are all caught by the audit parser); item 10 (this entry) **PASS with repair R-O4A-6**. Repairs R-O4A-1--R-O4A-5 are in the note (`s = ceil(log2(k+1)) = 4` is false, `ceil(log2 8) = 3`; `k = 6` should be `5` at `400 <= L < 2000`; the shift factor at `s' = 3` is `25`; the `10^13` gate is at `2^-v`; `2^161.2...` is between `2^161` and `2^162`). The repaired note is unaudited. O4 stays **OPEN**, E22 stays **OPEN**, `(Info-Upper)` stays a **conjecture**, no leaf is upgraded and milestone 2 is not complete.
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4A-1-R-O4A-6 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-21, O4 connected-anchor packet; unaudited).** The note [x10-o4-pcomp-506.md](x10-o4-pcomp-506.md) (exact verifier [verify_506_x10_o4_pcomp.py](verify_506_x10_o4_pcomp.py), `27979` exact checks default, `28140` with `--mutations`, `83183` with `--long`, about `9`, `9` and `17` s, well under `100` MB and the `1.5` GB limit) takes up the recommended residual outside `H_adm(D)` and enlarges the audited anchor decoder `ADM` of [x10-o4-dec-506.md](x10-o4-dec-506.md) (repairs R-O4D-1--R-O4D-7 in force) to the connected-anchor class `H_chain(D)`: `H_10` words with a nonempty singleton set `A`, a background `b` such that every non-`b` position is within `D` of some singleton, and the graph on `A` at distance `D` connected (`H_adm cap {G_D connected} subset H_chain`; the classes are incomparable, `H_adm \ H_chain` being nonempty at `L = 2002`, and the `L = 5000` witness `T 0, C 1000, G 2500, 3500` is in `H_chain` and not in `H_adm`). The decoder `ADM2` recovers the multiplicities and the exact `D`-bounded pair counts, places the singletons in one frame from the pair counts between singletons, merges all anchors' placements and fills the one remaining letter; the note proves it `(P-complete)` on `H_chain(D)` at `N_q = 10^5 L(u+5) <= 10^13 N*(B,L,2^-v)`, `v = u+3`, slice `(P-sound)` for every length-`L` truth at `10^13 N*(L,L,2^-v)`, fully `(P-sound)` through the audited `Psi_long` guard at `2^205`/`2^210`, in at most `48001 nL`, and registers it at the free tag `25` (`k = 8` with the current family, `s = 4`, `C = 2^4149` unchanged). Two exact obstructions bound the extension: two singleton anchor components farther than `D` apart cannot be aligned by the `D`-bounded pair counts (`W_q = T 0, C q` and `W_{q'}` have the same multiplicities and the same exact pair counts at every `d <= D`, distinct classes, for any `q != q'` in `[D+1, L-D-1]`), and the no-singleton part is not decoded even by the full pair pattern at all lags (the `L = 8` pair `AAAACACC`/`AAAACCAC` and the classical homometric `L = 20` pair have identical full pair patterns and distinct classes). E22 stays **OPEN**: the parts outside `H_chain(D)`, the non-`SING` parts, `L in [400, 2000)` and the `B > L` slice half (O5/E23) are untouched, no leaf is upgraded, and **O4 stays OPEN**.
+
+**Independent audit (2026-12-21, O4 connected-anchor audit).** The note
+[x10-o4-pcomp-506.md](x10-o4-pcomp-506.md) is independently audited in
+[x10-o4-pcomp-506-review.md](x10-o4-pcomp-506-review.md) §0 with its own
+verifier [verify_506_x10_o4_pcomp_audit.py](verify_506_x10_o4_pcomp_audit.py)
+(written from the definitions, no shared code; `13666` exact checks, about
+`3` s and `19` MB, under the `1.5` GB limit; whole-statement pins of the note
+with occurrence counts and `18` further statement-level mutations, all
+caught). The companion verifier reruns at `27979` default, `28140` with
+`--mutations`, `83183` with `--long` and `83344` with both, now with the four
+totals asserted. Verdicts: item 1 (the `(P-complete)` decoder for the parts
+of E22 outside `H_adm`) **PASS with repairs R-O4PC-1-R-O4PC-3** -- the
+statement and constants are right, but `ADM2`'s steps 6-7 lost the
+orientation of the anchor pair counts (exact `L = 2000` counterexample) and
+step 8's pre-check counted the antipodal position twice (exact `L = 2000`
+counterexample), and "every `d`" is not recovered beyond `D`; goal 1 is only
+partly done: `H_chain(D)` is decoded, the rest of E22 is not; item 2 (the
+exact obstructions) **PASS** -- the component shift at `L = 5000`,
+`D = 2000` (all `16 D` counts), the `L = 8` and `L = 20` no-singleton pairs
+recompute exactly with distinct classes, and the shift words are outside
+`H_chain`; item 3 (theorems and lemmas) **PASS with repairs R-O4PC-4,
+R-O4PC-6, R-O4PC-8, R-O4PC-9** -- Proposition 9.1 is **false as stated**
+(`H_adm` is not contained in `H_chain`: at `L = 2002`, `D = 1000` the word
+`C 0, G 1001, A` elsewhere is in `H_adm` and not in `H_chain`), so the
+abstract and Result containment is narrowed to incomparability, "all
+multiplicities at least `2`" is narrowed to "no multiplicity `1`" (the exact
+vectors have zeros), and Section 12's "Theorem 6.3" does not exist;
+`L in [400, 2000)` is not claimed; item 4 (exact computations) **PASS** --
+the three counts reproduce and my independent census (every word at binary
+`L <= 9`, ternary `L <= 6`, DNA `L <= 5`, every `D <= L/2`) finds no
+soundness or `H_chain` completeness failure; item 5 (imports) **PASS with
+repair R-O4PC-5** -- every imported statement is used at its audited
+repaired scope and no removed claim reappears, but tag `23` is an unaudited
+registration (R-O4NP-9), not an audited one as the note said; item 6 (failed
+approaches) **PASS** (recorded and not used); item 7 (scope) **PASS** (O4 and
+E22 OPEN, `(Info-Upper)` a conjecture, milestone 2 not complete, exactly
+`eps = 1/20`, no axiom/`sorry`/`admit`); item 8 (the verifier) **PASS with
+repair R-O4PC-10** -- every block failure is fatal and the blocks are
+non-vacuous, but the totals were only printed (now asserted per mode) and
+`4` of `14` applicable single-line statement-level probes are caught by its
+token pins, the survivors and the exact statement parsing supplied by my
+verifier; item 9
+(this entry) **PASS with repair R-O4PC-4**. No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4PC-1-R-O4PC-10 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
