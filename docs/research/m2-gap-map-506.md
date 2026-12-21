@@ -1625,6 +1625,35 @@ written for the audit,
 exact checks default and `453254` with `--slow`, about `51` s and `38` MB
 peak): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2M-1..7 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
 
+**Progress (session 50, 2026-12-21, `research/506-s50-o2qs-20261221`, UNAUDITED).**
+[x10-o2-qs-506.md](x10-o2-qs-506.md) §3 decides the `Q_s` question in the
+negative and constructs no branch; `O2` stays **OPEN**. It proves that `Q_s`
+is not `O(1)` on `R2_small`: for every `L >= 400` and every `h in R2` there is
+a truth in `C_506 cap R2_small` with `Q_s >= floor((h-20-s)/(16s)) + 1` at
+`s = ceil(log_4(2h))` (planted `A^s` runs in a pseudo-random background,
+chain-comparison union bounds), so `sup Q_s = infinity`; the exact instance
+`L = 400`, `h = 1200` has `Q_6 = 20` with every `G_tau` component a singleton
+(minimum pairwise distance `260`), against the pair's `Q_6 = 9`. It also
+reproduces the audited uniform-truth subset-query lower bound: success at
+most `C max_p (19/20)^p/(p+(h-1)4^{-p}) + 1/h` for expected cost `C`
+([x10-o2-mid-506.md](x10-o2-mid-506.md) Theorem 5.3), which at
+`h = 2^{cL}` and `C = O(L)` is `e^{-Omega(L)}` (Corollary 4.3). The delivered
+fixed-truth Theorem 4.1 is **withdrawn**: its averaging identity fails, and
+balanced marginals do not determine the joint law of the source middle
+(`R-O2Q-6`). The planted `Q_s` witness is not balanced once `h >= L^12`
+(`R-O2Q-8`), so the lower bound is not at that witness. Hence `MIDX-V`'s
+`O(L)` cost is unavailable and no `O(L)`-cost subset-query primitive exists
+at exponential `h` for a uniformly random truth. The exact threshold in `h`,
+the comparison-augmented model, support recovery and the branch remain open.
+Companion exact verifier: `verify_506_x10_o2_qs.py` (`50` checks). This is a
+progress note, not an audit, and it upgrades no label.
+
+**AUDIT-STATUS (2026-12-21, O2 Q_s packet audit).** Independent audit
+[x10-o2-qs-506-review.md](x10-o2-qs-506-review.md) §0. Verdicts (verifier
+written for the audit,
+[verify_506_x10_o2_qs_audit.py](verify_506_x10_o2_qs_audit.py), `58` exact
+checks, no shared code): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O2Q-1..10 (applied on this audit branch); `O2` stays **OPEN**, no leaf is upgraded, and milestone 2 is not claimed complete.
+
 **Closes M2 if proved?** One of the four; see O1.
 
 ### O3. `X9'` on the full near-full band `R1` (E16)
