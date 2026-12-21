@@ -147,19 +147,19 @@ pointwise-domination statistic can certify the orthant at `L = 20000`.
 without any joint input),*
 
 ```
-Pr_S[ A(w_1) < U_{w_1} ]  >=  Phi(z_S) - eps_S  >  148/10000 ,
-z_S = sqrt(n)(U_{w_1} - phi_S(w_1)) / sd_S(F_{w_1})  in  [-2173/1000, -2172/1000] ,
+Pr_S[ A(w_1) < U_{w_1} ]  >=  Phi(z_S) - eps_S  >  155/10000 ,
+z_S = sqrt(n)(U_{w_1} - phi_S(w_1)) / sd_S(F_{w_1})  in  [-2123/1000, -2122/1000] ,
 ```
 
 *so the union bound `Pr_S[A >= ell*] >= 1 - sum_w Pr_S[A(w) < ell*_w]` is at
-most `1 - (L-2)(148/10000) < 0 < 1/8`.*
+most `1 - (L-2)(155/10000) < 0 < 1/8`.*
 
 *Proof.* `U_w = phi_g(w) - (23/20) sd_g(w)/sqrt(n)` is an upper bound of
 `ell*_w` (Berry-Esseen upper tail, Theorem QT of
 [x10-o7-be-506.md](x10-o7-be-506.md) imported audited at R-O7BE-1--4, with
 `Phi_hi(23/20) + eps < 7/8` checked exactly). Berry-Esseen from below for the
 `S`-law gives `Pr_S[A(w_1) < U] >= Phi(z_S) - eps_S`, `eps_S` the exact
-error bound; `Phi(z_S) >= 148/10000` by the rational erf bounds. The `L-2`
+error bound; `Phi(z_S) >= 155/10000` by the rational erf bounds. The `L-2`
 middle windows are exchangeable with `w_1`, so their failure masses add. []
 
 **Theorem 4 (the second-moment route is closed; imported audited).** `(H-cov)`
@@ -256,8 +256,8 @@ z^2 = n(c-E[phi])^2/Var[phi]  in [4.00198e12, 4.00199e12],  z ~ 2.0005e6
 - Theorem 2: `a = c - mu_S(A^L) >= 5.57e-978`, so for every pointwise `psi`,
   `z > 10^4` (the verifier's exact check `a_lo s^2 + (w_lo-b_hi)^2 >
   10^4/isqrt(n) * s^2 w_hi` holds with a factor of about 30).
-- Theorem 3: `z_S(w_1) in [-2173/1000, -2172/1000]`, so
-  `Phi(z_S) >= 148/10000` and the union bound is negative.
+- Theorem 3: `z_S(w_1) in [-2123/1000, -2122/1000]`, so
+  `Phi(z_S) >= 155/10000` and the union bound is negative.
 
 ## 4. The union bound
 
@@ -265,7 +265,7 @@ The verifier computes `U_{w_1}` exactly from the moment brackets, brackets
 `z_true = sqrt(n)(U - phi_S(w_1))/sd_S(F_{w_1})` from below by
 `(isqrt(n)+1)(U - muS)/sd_S_lo` (valid because `U - muS < 0`), and bounds
 `D(a) = integral_0^a e^{-t^2/2} dt` from above by the alternating erf series
-at the short upper rational `a_hi = 2173/1000` (the terms decrease since
+at the short upper rational `a_hi = 2123/1000` (the terms decrease since
 `a^2/6 <= (12/5)^2/6 < 1`). With `1/sqrt(2 pi) <= 2/5` (from `pi > 25/8`),
 `Phi(-a) >= 1/2 - (2/5) D(a)`, so `Pr_S[A(w_1) < U] >= 1/2 - (2/5) D_hi -
 eps_S`, and `19998` times that exceeds `7/8` by a factor of about `300`.
@@ -333,7 +333,7 @@ normal probability). Blocks:
   `n_L` that is more than `10^4` average standard deviations.
 - *The union bound over the coordinate family.* Obstructed by Theorem 3:
   the `L-2` exchangeable middle windows each carry certified `S`-failure
-  mass `>= 148/10000`.
+  mass `>= 155/10000`.
 - *The second-moment multi-coordinate route via `(H-cov)`.* Refuted for
   `L >= 20000` ([x10-o7-quant-506.md](x10-o7-quant-506.md) Theorem HC).
 - *The single-coordinate witness route.* Obstructed at `L = 20000`
@@ -355,7 +355,7 @@ exact obstruction with exact values at the tightest instance.
 reduction (Theorem 1), and the obstruction of every pointwise-domination
 statistic at `L = 20000` with exact constants (Theorem 2: `z > 10^4` for
 every `psi <= min_w F_w`), of the union bound (Theorem 3:
-`(L-2)(Phi(z_S) - eps) > 7/8` with `z_S in [-2173/1000, -2172/1000]`), and of
+`(L-2)(Phi(z_S) - eps) > 7/8` with `z_S in [-2123/1000, -2122/1000]`), and of
 the second-moment route (Theorem 4, imported audited). Computed exact at
 `L = 20000`: the window moments, `E[phi]`, `Var[phi]`, `c`, and
 `z ~ 2.0005e6` for the canonical `phi`. The exact remaining statement is

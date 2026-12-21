@@ -111,7 +111,7 @@ def D_bounds(a, terms=64):
     lo = hi = None
     for j in range(terms):
         if j > 0:
-            term = term * a * a / (2 * j * (2 * j + 1))
+            term = term * a * a * (2 * j - 1) / (2 * j * (2 * j + 1))
         s = s + term if j % 2 == 0 else s - term
         if j % 2 == 0:
             hi = s
@@ -429,8 +429,8 @@ def block_D(W, eta):
     E1, V = phi_moments(L, K, alpha)
     check(V > 0, "positive Var[phi]", "D")
     sdl, sdh = sqrt_bracket(V)
-    zL = Fraction(23, 20)
-    check(Phi_hi(zL) < Fraction(7, 8), "Phi(23/20) < 7/8", "D")
+    zL = Fraction(11, 10)
+    check(Phi_hi(zL) < Fraction(7, 8), "Phi(11/10) < 7/8", "D")
     c = None
     for name in ('AL_g', 'mid_g', 'end_g', 'B_g'):
         mu, var = W[name]
@@ -463,7 +463,7 @@ def block_D(W, eta):
 def block_E(W, eta):
     L = L_MAIN
     K, h, m, n = pair(L)
-    zL = Fraction(23, 20)
+    zL = Fraction(11, 10)
     muS, varS = W['mid_S']
     sdg = sqrt_bracket(W['mid_g'][1])[0]
     sdSlo, sdShi = sqrt_bracket(varS)
@@ -471,13 +471,13 @@ def block_E(W, eta):
     # z_true = sqrt(n)(U-muS)/sdS is negative; a lower bound of it
     zS = Fraction(isqrt(n) + 1) * (U - muS) / sdSlo
     check(U - muS < 0, "U below the S mean", "E")
-    check(Fraction(-2173, 1000) <= zS <= Fraction(-2172, 1000), "z_S(mid) pin", "E")
-    a_hi = Fraction(2173, 1000)
+    check(Fraction(-2123, 1000) <= zS <= Fraction(-2122, 1000), "z_S(mid) pin", "E")
+    a_hi = Fraction(2123, 1000)
     check(-zS <= a_hi, "a_hi is an upper bound", "E")
     Dlo, Dhi = D_bounds(a_hi)
     Phi_lo_mid = Fraction(1, 2) - INV_SQRT_2PI_HI * Dhi
     eps = 3 * eta / (sdSlo * isqrt(n))
-    check(Phi_lo_mid >= Fraction(148, 10000), "Phi lower pin", "E")
+    check(Phi_lo_mid >= Fraction(155, 10000), "Phi lower pin", "E")
     check((L - 2) * (Phi_lo_mid - eps) > Fraction(7, 8), "union bound obstruction", "E")
 
 
@@ -515,7 +515,7 @@ def block_F():
         G, G2, alpha = per_read_moments(L, K)
         W = window_moments(L, G, G2)
         E1, V = phi_moments(L, K, alpha)
-        zL = Fraction(23, 20)
+        zL = Fraction(11, 10)
         c = None
         for name in ('AL_g', 'mid_g', 'end_g', 'B_g'):
             mu, var = W[name]
@@ -642,12 +642,12 @@ def block_H(W, eta):
     check(found, "mutation m2 (sign) is detected", "H")
     # m3: dropping sqrt(n) makes the obstruction pin fail
     E1, V = phi_moments(L, K, alpha)
-    c = W['B_g'][0] - Fraction(23, 20) * sqrt_bracket(W['B_g'][1])[0] / isqrt(n)
+    c = W['B_g'][0] - Fraction(11, 10) * sqrt_bracket(W['B_g'][1])[0] / isqrt(n)
     z2_mut = (c - E1) ** 2 / V
     check(not (z2_mut > 10 ** 12), "mutation m3 (no sqrt n) is detected", "H")
     # m4: using alpha instead of eta in eps breaks the quantile strictness
     eps_mut = Fraction(3) * alpha / (sqrt_bracket(W['B_g'][1])[0] * isqrt(n))
-    check(not (Phi_hi(Fraction(23, 20)) + eps_mut < Fraction(7, 8)),
+    check(not (Phi_hi(Fraction(11, 10)) + eps_mut < Fraction(7, 8)),
           "mutation m4 (alpha for eta) is detected", "H")
     # m5: a wrong middle S-profile changes E[phi] out of its pin
     pm = phi_moments(L, K, alpha)[0]
@@ -671,7 +671,7 @@ def block_I(W, eta):
     L = L_MAIN
     K, h, m, n = pair(L)
     sdg = sqrt_bracket(W['B_g'][1])[0]
-    U_B = W['B_g'][0] - Fraction(23, 20) * sdg / isqrt(n)
+    U_B = W['B_g'][0] - Fraction(11, 10) * sdg / isqrt(n)
     a_lo = U_B - W['AL_S'][0]     # <= c - E[psi] for every pointwise psi
     check(a_lo > 0, "a_lo positive", "I")
     b_hi = sqrt_bracket(W['AL_S'][1])[1]   # >= sd(F_{A^L}) >= per-read sd(psi) part
