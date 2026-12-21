@@ -1284,6 +1284,36 @@ exclusion; R-O1R2-3 the `(7,16)` census row is now pinned in the packet
 verifier. Length rigidity and the shared-one exclusion stay **OPEN** at
 `L >= 5`, no label is upgraded, and no branch, selector or constant changes.
 
+**Progress, not a closure (2026-12-21, O1 `TB` centered-weight packet).**
+The note [x10-o1-tb2-506.md](x10-o1-tb2-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_tb2.py](verify_506_x10_o1_tb2.py), 382
+checks with a pinned total, fatal blocks and semantic mutations, under 1 s)
+attacks `TB` on the product-weight arm. New **proved**: for the centered
+product weight `v_i = delta_{phi(i)} - 1/4` at an offset set `A`, the exact
+kernel obeys `G_2^v(x) = (15/14) v_i(x) v_{i'}(x) + (15/784) Q_{ii'}` with
+maximum `mu = 1935/3136 < V` (Lemma 2.1); if `|A| = r0` and `A` separates,
+the interaction expansion makes the numerator exactly equal to the separating
+pattern's, `N_v = N_phi >= 1` (Lemma 2.2: no cancellation, because every term
+of order below `r0` vanishes); and the chain maximum is at most `mu^{r0}`
+(Lemma 2.3). Hence `S in J*` whenever `560 L mu^{r0} <= C_eff`
+(Theorem 3.1), which covers **every** `TB` truth with `r0 = L` and every one
+with `r0 = L-1` for every `L >= 400`, `C_eff >= C'`
+(Corollaries 3.2-3.3); the `r0 = L` band extends the `L <= 464` of
+[x10-o1-d0-506.md](x10-o1-d0-506.md) at `C_eff = C'` to all `L` (at `L = 465`
+the d0 route fails by the exact factor `1.0134...`, while the centered route
+has `560*465*mu^465/C' = 6.45*10^{-102}`), and the `r0 <= 16` band is
+reproduced (Corollary 3.4). The arm with this one weight stays `O(nL)`
+whenever `r0 (L - span A) = O(L)` (the audited cost theorem). What remains is
+exactly `17 <= r0 <= L-2` with `r0 (L - span A) = omega(L)` for every
+separating `A`: there the weight still meets the `J*` threshold as certified
+by the `mu^{r0}` bound for `L <= 8212494130` at `C_eff = C'` (the `r0 = 17`
+crossover; beyond it the bound does not reach the threshold), but the
+`O(nL)` read budget is not certified. `J* = TB` is not proved as a runtime
+statement, no `TB` truth is exhibited or excluded, no branch, selector or
+constant changes, and `O1` stays **OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-21, O1 `TB` centered-weight audit).** Independent audit [x10-o1-tb2-506-review.md](x10-o1-tb2-506-review.md) §0. Verdicts of [x10-o1-tb2-506.md](x10-o1-tb2-506.md) (verifier written for the audit, [verify_506_x10_o1_tb2_audit.py](verify_506_x10_o1_tb2_audit.py), `135815` exact checks with a pinned total, about `22` s and `16` MB peak RSS; the packet verifier reruns green at `382` checks, about `0.06` s): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1TB2-1-R-O1TB2-5 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. Lemma 2.1 is exact (`mu = 1935/3136` is the kernel maximum and is `< V`), Lemma 2.2's isolation `N_v = N_phi >= 1` and Lemma 2.3's chain maximum `<= mu^{r0}` are re-derived, and `560 = 60*28/3` is recomputed from (T3) and the absorption. The repairs are: R-O1TB2-1 `L mu^L` decreases for `L >= 2`, not `L >= 1`; R-O1TB2-2 Corollary 3.3's vertex numerator is only `>= 1` when `e_u = 1` (it need not be a multiple of `p`; exact example `C = 0010`, `W = 1`, `N_u = 3`), not `>= p`; R-O1TB2-3 the band `17 <= r0 <= L-2` uses the imported `r0 <= 16` coverage for every `L`, since Corollary 3.4 reproduces it only to `L = 5067339331` at `C_eff = C'`; R-O1TB2-4 the threshold sentence is certified by `mu^{r0}` only for `L <= 8212494130` at `C_eff = C'`; R-O1TB2-5 the first surviving interaction term after enlarging `A` is at order `r0`, not `r0+1`. Nothing is upgraded: `J* = TB` is not proved, `TB ∩ C_506` is neither shown empty nor nonempty, `r0 <= L-1` stays OPEN, no branch, selector or constant changes, and O1 stays **OPEN** on `Res400`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
