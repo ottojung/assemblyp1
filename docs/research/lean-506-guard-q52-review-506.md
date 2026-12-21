@@ -251,8 +251,8 @@ about 4 GB free, 13 GB available, no swap) completed with **`10098` jobs**
 against the copied prefix, and its `#print axioms` lines confirm the five
 `RAM47` axiom sets above.  The only warning is the pre-existing
 unused-variable warning of `Noisy5BLGuardRAM43`; `Noisy5BLGuardRAM47` is
-warning-free.  So the root build **is** possible here, and is stronger than
-the packet note's "not attempted" expectation.
+warning-free.  So the root build **is** possible here, against the copied
+prefix.
 
 **Verdict: PASS.**
 
