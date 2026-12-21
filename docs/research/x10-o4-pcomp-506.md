@@ -1,9 +1,11 @@
 # Beyond `H_adm(D)`: the connected-anchor decoder `ADM2` on `H_chain(D)`, and exact obstructions for the residual of E22 (#506 milestone 2, exactly `eps = 1/20`, gap-map leaf O4)
 
-Status: **research note; partial and unaudited.** It enlarges the audited
-anchor decoder `ADM` of [x10-o4-dec-506.md](x10-o4-dec-506.md) (repairs
-R-O4D-1--R-O4D-7 in force) from the single-anchor class `H_adm(D)` to the
-connected-anchor class `H_chain(D)`, proves `(P-complete)`, slice
+Status: **research note; partial and unaudited.** It extends the decoded
+family of the audited anchor decoder `ADM` of
+[x10-o4-dec-506.md](x10-o4-dec-506.md) (repairs
+R-O4D-1--R-O4D-7 in force) by the connected-anchor class `H_chain(D)`,
+which neither contains nor is contained in `H_adm(D)` (Proposition 9.1),
+proves `(P-complete)`, slice
 `(P-sound)` and full `(P-sound)` for the enlarged decoder `ADM2` at the same
 exact constants, registers it at the free tag `25`, and records two exact
 obstructions for the parts that remain outside: two singleton anchor
@@ -59,7 +61,9 @@ Sections 1, 1.2, 3.2 (imported audited). At the slice `B = L` every truth has
   there is a background `b` such that every non-`b` position is within
   cyclic distance `D` of some `x in A(S)`, and the graph on `A(S)` with an
   edge whenever two singletons are within distance `D` is connected.
-  `H_adm(D) subset H_chain(D)`, strictly (Proposition 9.2). `ADM2` recovers
+  `H_adm(D) cap {G_D connected} subset H_chain(D)`, `H_chain(D) \
+  H_adm(D)` is nonempty (Proposition 9.2), and the classes are
+  incomparable (Proposition 9.1). `ADM2` recovers
   the multiplicities and the exact `D`-bounded pair counts, places the
   singletons in one frame using the pair counts *between* singletons, merges
   every anchor's placements, and fills the one remaining letter.
@@ -79,8 +83,8 @@ Sections 1, 1.2, 3.2 (imported audited). At the slice `B = L` every truth has
   probability of an accepted non-rotation is at most `2^-u`
   (`2^210`/`delta` in the general form; Theorem 5.1).
 * **Registration (Section 6; proved here).** Tag `25` (free: the merged
-  registry lists `0`-`24` - `0`-`20` shared, `21`/`22` audited registrations
-  (R-O4NP-9), `23` by the audited np1 note, `24` by the unaudited ho note),
+  registry lists `0`-`24` - `0`-`20` shared, `21`/`22` audited registrations,
+  `23` and `24` unaudited registrations (R-O4NP-9, x10-o4-ho)),
   `check_ADM2` recomputes `ADM2` and runs the guard; the selector has `k = 8`
   at `L >= 2000` (`9` if the pe16 branch of
   [x10-o4-ho-506.md](x10-o4-ho-506.md) is counted; the budget holds for
@@ -94,15 +98,16 @@ Sections 1, 1.2, 3.2 (imported audited). At the slice `B = L` every truth has
   the `D`-bounded pair counts is `(P-complete)` on a promise class
   containing both (Theorem 7.3). This is the exact boundary of the
   anchor method: the connectivity condition of `H_chain(D)` cannot be
-  dropped by the same statistics.
+  dropped in the exact-estimate-branch model on the same statistics.
 * **Exact obstruction II (Section 8; proved here, exact instances in the
-  verifier).** The full pair pattern at *all* lags does not decode the
-  no-singleton part: the `L = 8` pair `AAAACACC` / `AAAACCAC` and the
+  verifier).** No exact-estimate branch on the full pair pattern at *all*
+  lags decodes the no-singleton part: the `L = 8` pair `AAAACACC` /
+  `AAAACCAC` and the
   classical homometric `L = 20` pair `{0,1,4,10,12,17}` / `{0,1,8,11,13,17}`
   (with `A` elsewhere) are distinct primitive classes with the same
   multiplicity vector and the same exact pair counts for every ordered pair
-  at every lag, and all their multiplicities are at least `2`
-  (Lemmas 8.1-8.2). Hence no exact-estimate branch on the full pair pattern
+  at every lag, and no multiplicity equals `1` (all are `0` or at least `2`;
+  Lemmas 8.1-8.2). Hence no exact-estimate branch on the full pair pattern
   is `(P-complete)` on `H_10` (Theorem 8.3).
 * **What remains (Section 10).** E22 is unchanged as a leaf: the parts
   outside `H_chain(D)`, the non-`SING` parts, `L in [400, 2000)`, the
@@ -138,11 +143,11 @@ statistics, and `dist(p,x)` the cyclic distance.
 | (I-ENV) | shared verifier envelope, core and tag discipline | shared-verify-composition Section 2 + audit | imported audited |
 | (I-SEL) | selector `X3'`: a family of promise-certified branches at `u = ti+s` with `2^s >= k+1` errs with probability at most `(k+1)2^-u <= 2^-t` | composition3 Sections 2.2, 3.3 + audit | imported audited |
 | (I-CUR) | current composition: `k = 7` at `L >= 2000` after the `ADM` registration, `s = 4`, `C_0^comp = 2^4148`, `C = 2^4149` | x10-o4-adm Theorem 4.2/4.3 + audit; x10-o4-reg | imported audited |
-| (I-REG) | tag registry: `0`-`20` shared, `21` `ADMG`, `22` `out22`, `23` `NPD`, `24` `HOM10`; no tag repeated | x10-o4-adm (I-REG) row, R-O4NP-9, x10-o4-np1, x10-o4-ho | imported audited for `0`-`23`; `24` registered by an unaudited note |
+| (I-REG) | tag registry: `0`-`20` shared, `21` `ADMG`, `22` `out22`, `23` `NPD`, `24` `HOM10`; no tag repeated | x10-o4-adm (I-REG) row, R-O4NP-9, x10-o4-np1, x10-o4-ho | imported audited for `0`-`22`; `23` and `24` registered by unaudited notes (R-O4NP-9) |
 
-No unaudited statement is used as a premise: the `24` row of (I-REG) is not
-used (tag `25` is chosen and the registry scan only needs `25` not to be in
-`0`-`24`).
+No unaudited statement is used as a premise: the `23`/`24` rows of (I-REG)
+are not used (tag `25` is chosen and the registry scan only needs `25` not to
+be in `0`-`24`).
 
 ## 2. The class `H_chain(D)` and the decoder `ADM2`
 
@@ -157,8 +162,11 @@ H_chain(D) = { S in H_10(L) : A(S) != empty,
 ```
 
 where `dist(p, A(S)) = min_{x in A(S)} dist(p, pos x)`. `H_adm(D)` is the
-subclass in which `|A(S)| = 1` and the same coverage holds (Definition 4.1 of
-the decoder note), so `H_adm(D) subset H_chain(D)`.
+class of Definition 4.1 of the decoder note: one anchor `x` with `m_x = 1`
+and the same coverage from `x`, with the other singletons unconstrained. It
+is not a subclass of `H_chain(D)`:
+`H_adm(D) cap {S : G_D(S) connected} subset H_chain(D)`, and
+`H_adm(D) \ H_chain(D)` is nonempty (Proposition 9.1).
 
 **Definition 2.2 (the decoder `ADM2`).** `ADM2(n, L, Y_1..Y_n)` with the
 integer `u` implicit in the tolerances:
@@ -172,12 +180,17 @@ integer `u` implicit in the tolerances:
    `N_d(x,y)` and `N_d(y,x)` by Lemma 3.2(2) of the decoder note; if the rule
    fails or a recovered value is negative, mark `x` bad.
 5. If some `x in A` is bad: abstain.
-6. For each unordered pair `x, x' in A` and each `1 <= d <= D` with
-   `N_d(x,x') >= 1`, add the edge `x--x'` with offset `d`.
+6. For each unordered pair `x, x' in A` and each `1 <= d <= D`: if
+   `N_d(x,x') >= 1`, add the oriented edge `x -> x'` with offset `+d`; if
+   `N_d(x',x) >= 1`, add the oriented edge `x' -> x` with offset `+d` (at
+   `d = L/2` both give the same position).
 7. If `G_D` is not connected: abstain. Else place `pos(x_0) = 0` for the first
-   `x_0 in A` and, by breadth-first traversal along the edges, `pos(x') =
-   pos(x) + d`; if `x'` is reached twice with different positions, abstain.
-8. For every `x in A`, every `y != x` and every `d`:
+   `x_0 in A` and, by breadth-first traversal along the oriented edges,
+   `pos(x') = pos(x) + d` for the edge `x -> x'` with offset `d`; if `x'` is
+   reached twice with different positions, or some `x' in A` is never
+   reached, abstain.
+8. For every `x in A`, every `y != x` and every recovered `d` with
+   `1 <= d <= D`:
    - if `N_d(x,y) >= 1`, the positions `pos(x) + d` are candidates of `y`;
    - if `N_d(y,x) >= 1`, the positions `pos(x) - d` are candidates of `y`;
    - if `L` is even and `d = L/2`, add the single position once when
@@ -185,13 +198,35 @@ integer `u` implicit in the tolerances:
    Keep a map position -> letter: a position claimed for two different
    letters is a conflict (abstain); repeated claims for the same letter are
    merged. Add `pos(x)` for the letter `x` itself. Before building, require
-   `sum_d (N_d(x,y) + N_d(y,x)) <= m_y` for every pair (else abstain), so the
+   `sum_{d != L/2} (N_d(x,y) + N_d(y,x)) + max(N_{L/2}(x,y), N_{L/2}(y,x))
+   <= m_y` for every pair (the antipodal position once; else abstain), so the
    stage is `O(D + L)` per anchor.
 9. Let `U = {y : |P_y| < m_y}`. If `U` is empty: require `sum_y |P_y| = L`
    (else abstain) and assemble `g` from the placed positions. If `U = {b}`:
    assemble `g` from the placed positions and fill every remaining position
    with `b`. Otherwise abstain.
 10. Output `[g]`.
+
+> **Repair R-O4PC-1 (2026-12-21, audit).** The target's step 6 added the edge
+> only from `N_d(x,x')`, and step 7 then wrote `pos(x') = pos(x) + d`: the
+> orientation of the pair count was lost. Counterexample at the real scale:
+> `L = 2000`, `D = 1000`, `S` with `C` at `0` and `T` at `1100` (`A`
+> elsewhere) is in `H_chain(D)` (its singletons are `900` apart), but only
+> `N_900(T,C) = 1` holds, so the target's rule finds no edge and leaves `T`
+> unplaced. The rule is now stated with oriented edges, and reachability of
+> every anchor is required.
+
+> **Repair R-O4PC-2 (2026-12-21, audit).** The pre-check
+> `sum_d (N_d(x,y) + N_d(y,x)) <= m_y` counted the antipodal lag `d = L/2`
+> twice although step 8 adds that position once (R-O4D-2 in force).
+> Counterexample at the real scale: `L = 2000`, `D = 1000`, `S = T
+> A^{999} C A^{999}` is in `H_chain(D)`, but `N_1000(T,C) = N_1000(C,T) = 1`
+> and the target's pre-check rejects both anchors. The pre-check now counts
+> the antipodal term once.
+
+> **Repair R-O4PC-3 (2026-12-21, audit).** Step 8 said "every `d`" although
+> step 4 recovers only `1 <= d <= D`; the text is narrowed to the recovered
+> lags.
 
 **Definition 2.3 (`VERIFY^{ADM2}_u`).** Given `(g, Y_1..Y_n, L)`:
 recompute `ADM2` deterministically on the reads; accept iff it outputs
@@ -303,7 +338,8 @@ of (I-CUR), scheduled iff `n >= G_= L (ti+b)` and `L >= 2000`, at
 `125 * 2^205 <= 2^4148`, `125 * 10^18 <= 2^4148`, `125 * 2^210 <= 2^4148`,
 and the selector at every `B >= L`, `0 < delta <= 1/8`,
 `n >= 2^4148 N*(B,L,delta)` is correct with probability at least
-`1 - delta` on `U_aud''' u WIDE2 u H_chain(D)`, worst-case `O(nL)`, with
+`1 - delta` on `(U_aud''' u WIDE2 u H_adm(D) u H_chain(D)) cap {|S| = L}`,
+worst-case `O(nL)`, with
 `C = 2^4149` unchanged.*
 
 *Proof.* As `x10-o4-adm` Theorem 4.2/4.3 with one more branch: the budget
@@ -412,11 +448,20 @@ exclude a different `O(nL)` statistic.
 
 ## 9. Size and strictness of `H_chain(D)`
 
-**Proposition 9.1 (`H_adm subset H_chain`; proved here).** *For every
-`L >= 2000`, `H_adm(D(L)) subset H_chain(D(L))`.*
+**Proposition 9.1 (the exact relation of `H_adm` and `H_chain`; proved here,
+counterexample exact in the verifier).** *For every `L >= 2000`,
+`H_adm(D(L)) cap {S : G_D(S) connected} subset H_chain(D(L))`, but
+`H_adm(D(L)) subset H_chain(D(L))` is false: at `L = 2002`, `D = 1000`, the
+word with `C` at `0`, `G` at `1001` and `A` elsewhere is in `H_adm(D)` and
+not in `H_chain(D)`.*
 
-*Proof.* One anchor: `G_D` is connected, coverage is the `H_adm` condition.
-`[]`
+*Proof.* If `S in H_adm(D)` with anchor `x` and background `b`, and `G_D(S)`
+is connected, then coverage from `{x} subset A(S)` gives the `H_chain`
+coverage. For the counterexample: with anchor `C` at `0` and background
+`G`, every non-`G` position is within `1000` of `0` (the only position
+farther than `1000` is `1001` itself), so the word is in `H_adm`; its
+singletons are `C` at `0` and `G` at `1001`, at distance `1001 > 1000`, so
+`G_D` is disconnected and it is not in `H_chain`. `[]`
 
 **Proposition 9.2 (strictness; proved here, instance exact in the
 verifier).** *At `L = 5000` (`D = 2000`) the word `S_c` with `T` at `0`,
@@ -486,7 +531,7 @@ decision; `--mutations` adds the semantic and statement-level mutations,
   decoder on at least one instance (`4270`, `4050`, `4050`, `686` and
   `6230` instances respectively in the default census);
 * `[D]` literal instances: the `L = 5000` witness in `H_chain \ H_adm`, a
-  `WIDE2` word in `H_adm subset H_chain`, the disconnected word
+  `WIDE2` word in `H_adm cap H_chain`, the disconnected word
   `T 0, C D+1, G D+2` outside both classes, and the boundary `L = 2D` where
   the antipodal-once rule is load-bearing;
 * `[E]` the component-shift obstruction: for `L = 5000`, `D = 2000`,
@@ -512,7 +557,7 @@ well under `100` MB and far under the default `20`-minute budget.
 ## 12. Honesty
 
 **Proved here** (from the literal read law and the labelled audited
-imports): Theorems 3.1, 4.1, 5.1, 6.3; Propositions 3.2, 9.1, 9.2;
+imports): Theorems 3.1, 4.1, 5.1, 6.2; Propositions 3.2, 9.1, 9.2;
 Lemmas 6.1, 7.1, 7.2, 8.1, 8.2; Theorems 7.3, 8.3.
 
 **Computed exact** (evidence only): the verifier blocks `[A]`-`[F]`.
@@ -525,6 +570,46 @@ independently audited and not Lean-checked. No leaf is upgraded; O4 stays
 OPEN; `(Info-Upper)` stays a conjecture; no general lower bound and no
 milestone completion is claimed.**
 
+## 13. Repairs applied by the independent audit
+
+> **Repair R-O4PC-4 (2026-12-21, audit).** The target wrote
+> `H_adm(D) subset H_chain(D)`, described `H_adm(D)` as "the subclass in
+> which `|A(S)| = 1`", and said the abstract "enlarges ... from `H_adm(D)`
+> to `H_chain(D)`". All three are false: `H_adm(D)` does not require
+> `|A(S)| = 1`, and at `L = 2002`, `D = 1000` the word `C` at `0`, `G` at
+> `1001`, `A` elsewhere is in `H_adm(D)` (anchor `C`, background `G`) but not
+> in `H_chain(D)` (its singletons are `1001` apart). Proposition 9.1,
+> Definition 2.1, the Result bullet, the abstract, the verifier description
+> and the Ledger Result row (`H_chain(D) supset H_adm(D)`) are narrowed;
+> `H_chain(D) \ H_adm(D)` is still nonempty (Proposition 9.2).
+
+> **Repair R-O4PC-5 (2026-12-21, audit).** The (I-REG) row and the
+> registration bullet said tag `23` was an audited registration. R-O4NP-9
+> (in force) records tags `21`, `22` as audited and tag `23` as the only
+> unaudited registration of that line; tag `24` is registered by the
+> unaudited higher-order note. The row and the bullet are corrected.
+
+> **Repair R-O4PC-6 (2026-12-21, audit).** The Result bullet for obstruction
+> II said "all their multiplicities are at least `2`". The exact vectors are
+> `(5,3,0,0)` at `L = 8` and `(14,0,0,6)` at `L = 20`: the letters `G`, `T`
+> resp. `C`, `G` have multiplicity `0`. Narrowed to "no multiplicity equals
+> `1`".
+
+> **Repair R-O4PC-7 (2026-12-21, audit).** Theorem 6.2 said the selector is
+> correct "at every `B >= L`" on `U_aud''' u WIDE2 u H_chain(D)`. Those home
+> classes are length-`L` classes, and the slice union of the two anchor
+> branches also contains `H_adm(D)`; the statement is narrowed to
+> `(U_aud''' u WIDE2 u H_adm(D) u H_chain(D)) cap {|S| = L}`. The `B > L`
+> half is the separate `(P-sound)` clause (Theorem 5.1).
+
+> **Repair R-O4PC-8 (2026-12-21, audit).** Section 12 listed "Theorem 6.3";
+> the note has no Theorem 6.3 (the registration is Theorem 6.2).
+
+> **Repair R-O4PC-9 (2026-12-21, audit).** The obstruction bullets are
+> narrowed to the exact-estimate-branch model of Theorems 7.3 and 8.3: the
+> full pair pattern "does not decode" and the connectivity condition "cannot
+> be dropped" only in that model; a different statistic is not excluded.
+
 ## Ledger
 
 - **Question.** At exactly `eps = 1/20`, gap-map leaf O4 (E22): can the
@@ -533,7 +618,7 @@ milestone completion is claimed.**
   constant times `N*`, slice `(P-sound)` and full `(P-sound)`, or where
   exactly does the extension stop?
 - **Result.** Yes to the connected-anchor class: `ADM2` is `(P-complete)`
-  on `H_chain(D) supset H_adm(D)` (strictly) at `10^13 N*`, slice
+  on `H_chain(D)` (which meets `H_adm(D)` without containing it) at `10^13 N*`, slice
   `(P-sound)` for every truth, full `(P-sound)` at `2^205`/`2^210`, work
   `48001 nL`, registered at tag `25` with `k = 8`, `s = 4`, `C = 2^4149`.
   The extension stops exactly at two exact obstructions: disconnected

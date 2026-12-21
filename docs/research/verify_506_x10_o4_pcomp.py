@@ -613,7 +613,7 @@ def parse_note(text):
     pinned(text, r"q' = 2700", 1)
     pinned(text, r"O4 stays \*\*OPEN\*\*", 1)
     pinned(text, r"E22", 13)
-    pinned(text, r"unaudited", 6)
+    pinned(text, r"unaudited", 8)
     pinned(text, r"eps = 1/20", 6)
 
 
@@ -684,6 +684,11 @@ def main():
             raise AssertionError(f"missing note {NOTE}")
         block_G(path.read_text(), args.mutations)
         print(f"[G] statement pins: OK ({CHECKS} checks)")
+    totals = {(False, False): 27979, (False, True): 28140,
+              (True, False): 83183, (True, True): 83344}
+    expected = totals[(args.long, args.mutations)]
+    if CHECKS != expected:
+        raise AssertionError(f"pinned total: got {CHECKS}, want {expected}")
     print(f"OK: {CHECKS} exact checks passed")
     return 0
 
