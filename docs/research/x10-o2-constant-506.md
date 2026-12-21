@@ -47,7 +47,7 @@ arithmetic only; it checks no analytical proof of this note.
 
 | # | Packet item | Verdict |
 |---|---|---|
-| 1 | The exact constant of `h*(L)`: prove it (both directions) with exact constants, or give the exact obstruction | **NOT PROVED; the constant is narrowed to a proved two-sided window.** The exact asymptotic constant of the sharp maximum is proved: `max_p f_h(p) = (phi* + o(1)) h^{-alpha} (log_4 h)^{alpha-1}` with `phi* = (1-alpha)^{1-alpha} alpha^alpha` (Theorem 2.2), replacing the audited constants `1/8` and `2` of `R-O2T-1` by the exact value. The algorithm's constant is improved from `57` to `mu0 = 1.6783...`, the exact root of `1 - e^{-mu}(1+mu) = 1/2` (Theorem 3.1), and is exactly optimal in the single-scale vote family (Theorem 4.3). The lower-bound constant is improved from `1/2` to `ln 2 = 0.6931...` (Theorem 3.2), which is the exact limit of the hit-based route (Theorem 4.4). Hence the constant `c(L) = h*(L)^alpha (log_4 h*(L))^{1-alpha}/L` satisfies `liminf c >= phi*/mu0 > 0.508` and `limsup c <= phi*/ln 2 < 1.233` (Theorem 3.3), a factor `mu0/ln 2 = 2.42...` window. The exact constant is **OPEN**: closing it needs an identification-based lower bound or a better algorithm (Section 4.4). |
+| 1 | The exact constant of `h*(L)`: prove it (both directions) with exact constants, or give the exact obstruction | **NOT PROVED; the constant is narrowed to a proved two-sided window.** The exact asymptotic constant of the sharp maximum is proved: `max_p f_h(p) = (phi* + o(1)) h^{-alpha} (log_4 h)^{alpha-1}` with `phi* = (1-alpha)^{1-alpha} alpha^alpha` (Theorem 2.2), replacing the audited constants `1/8` and `2` of `R-O2T-1` by the exact value. The algorithm's constant is improved from `57` to `mu0 = 1.6783...`, the exact root of `1 - e^{-mu}(1+mu) = 1/2` (Theorem 3.1), and is optimal up to `o(1)` in the single-scale vote family (Theorem 4.3, `R-O2C-5`). The lower-bound constant is improved from `1/2` to `ln 2 = 0.6931...` (Theorem 3.2), which is the exact limit of the hit-based route (Theorem 4.4). Hence the constant `c(L) = h*(L)^alpha (log_4 h*(L))^{1-alpha}/L` satisfies `liminf c >= phi*/mu0 > 0.508` and `limsup c <= phi*/ln 2 < 1.233` (Theorem 3.3), a factor `mu0/ln 2 = 2.42...` window. The exact constant is **OPEN**: closing it needs an identification-based lower bound or a better algorithm (Section 4.4). |
 | 2 | If that fails, the minimax/worst-case threshold | **NOT ATTEMPTED, per the packet's stop rule** (item 1 produced a documented obstruction). It remains as recorded: `Q_s` is unbounded on `R2_small` (`R-O2Q-1..4`, `R-O2Q-8`) and no `O(L)` minimax algorithm is known; see [x10-o2-polylog-506.md](x10-o2-polylog-506.md) Remark 3.4. |
 | 3 | State exactly what is proved and what remains for `O2` | **DELIVERED** in Section 5 and the Ledger. `O2` stays **OPEN**: no branch is constructed, `(P-complete)` and `(P-sound)` on `R2_open` are untouched, and everything here is the `SQ` subset-query model on the uniform-truth ensemble, not the minimax threshold. |
 
@@ -207,16 +207,25 @@ R(c,s) = R_0(c,s)/(1+4^{-c}) .
 ```
 
 The admissible range of `c` contains `[-C_0,C_0]` for every fixed `C_0` once
-`s >= C_0 + log_4 s` (`p >= 0`) and `d >= s` (`p <= d`, Lemma 2.2 of the
-threshold note). For `|c| <= C_0`, `|R| <= (C_0 + log_4 s)/s + 1/h`, so
+`s >= C_0 + log_4 s` (`p >= 0`) and `d >= s + C_0` (`p <= d`; Lemma 2.2 of the
+threshold note gives `s <= d`, and in `R2` with `L >= 400` in fact
+`d = L - 2 >= s + 10`, since `s < log_4 L + L/50` and
+`L - 2 - L/50 - log_4 L` is increasing at `L = 400`). For `|c| <= C_0`, `|R| <= (C_0 + log_4 s)/s + 1/h`, so
 `(1+R)^{-1} = 1 + O((C_0 + log_4 s)/s)` uniformly. For `c >= C_0`,
 `phi(c) <= 4^{-alpha C_0}`; for `c <= -C_0`, `phi(c) <= 4^{-(1-alpha)C_0}`.
 With `C_0 = 10` both are at most `0.6 < phi*`. Combining the three regions
 gives the display. Finally, `c -> phi(c)` is smooth with `phi' = O(phi)`, so
 moving to the nearest integer changes the value by a factor `1 - O(1)`; the
 maximizer of the perturbed function is within `O(1)` of `c*` because the
-curvature of `log phi` at `c*` is positive and bounded away from `0` and the
-perturbation has derivative `O(log s/s)`. `[]`
+second derivative of `log phi` at `c*` is negative with magnitude bounded
+away from `0` and the perturbation has derivative `O(log s/s)`. `[]`
+
+R-O2C-1 (audit, 2026-12-21). The proof needs `d >= s + C_0` for the range of
+`c` (the delivered `d >= s` does not give `p = s - log_4 s + c <= d` once
+`log_4 s > C_0`); it holds in every use (`h in R2`, `L >= 400`, `C_0 = 10`).
+The delivered "the curvature of `log phi` at `c*` is positive" has the wrong
+sign: `c*` is a maximum of `log phi`, so its second derivative there is
+negative; only its magnitude is bounded away from `0`.
 
 R-C-1 (own note, 2026-12-21). The error is `O((log s)/s)`, not `O(1/s)`:
 the perturbation `R` carries the term `log_4 s/s`, whose derivative shifts
@@ -245,7 +254,7 @@ vote (uniformly among ties).
 expected cost at most
 
 ```
-(mu0 + O(log s/s)) h^alpha s^{1-alpha}/phi* ,
+(mu0 + O(log s/s + h^{-alpha} s^{alpha})) h^alpha s^{1-alpha}/phi* ,
 ```
 
 and success probability at least `1/2 - o(1)` on the uniform ensemble (hence on
@@ -254,8 +263,22 @@ its conditioning to `C_506 cap R2_small`).
 *Proof.* Let `q = (19/20)^p`, so `t q >= mu0`.
 
 *Source votes.* The blocks are disjoint, so the source's votes are
-`Bin(t,q)` with mean `mu = tq >= mu0`; by `R-O2T-3`,
-`P(Bin(t,q) <= 1) <= e^{-mu}(1+mu) <= e^{-mu0}(1+mu0) = 1/2`.
+`Bin(t,q)` with mean `mu = tq >= mu0`. The maximizer has `p >= 12`: the ratio
+`f_h(p+1)/f_h(p)` is at least `1` exactly when
+`(19/20)(p+X) >= p+1+X/4` with `X = (h-1)4^{-p}`, i.e.
+`X >= (p+20)/14`, and `X >= (4^16-1)4^{-11} > 31/14` for `s >= 16` and
+`p <= 11`. Hence `q <= (19/20)^12` and `t = ceil(mu0/q) >= 4`. For `t >= 4`,
+`ln(1-q) <= -q - q^2/2` and `ln(1-q+mu) <= ln(1+mu) - q/(1+mu)` give
+
+```
+P(Bin(t,q) <= 1) = (1-q)^{t-1}(1-q+mu)
+   <= e^{-mu}(1+mu) * exp(q[mu(1-mu)/(2(1+mu)) + q/2]) ,
+```
+
+and the exponent is at most `0` because `t >= (1+mu)/(mu-1)` (true for
+`mu >= mu0 > 5/3` and `t >= 4`, as `1+2/(mu-1) <= 4`); hence
+`P(Bin(t,q) <= 1) <= e^{-mu}(1+mu) <= e^{-mu0}(1+mu0) = 1/2`. (The audited
+`R-O2T-3` is the weaker `e^{-(mu-1)}(1+mu)`, which is `> 1/2` at `mu0`.)
 
 *False two-vote indices.* As in Theorem 2.4 of
 [x10-o2-polylog-506.md](x10-o2-polylog-506.md) (with the repaired
@@ -263,17 +286,23 @@ its conditioning to `C_506 cap R2_small`).
 `C(t,2)(h4^{-2p}+p^2 2^{-2p}) = O(h^{2alpha-1}s^{2-2alpha}) = o(1)`, since
 `t = O(h^alpha s^{-alpha})` and `2alpha < 1`.
 
-*Cost.* `E|A_i| = (h-1)4^{-p} + q` (Theorem 5.3 proof, audited), so
+*Cost.* `E|A_i| <= h 4^{-p} + p^2 2^{-p} + q` (`R-O2T-6`, audited; the
+delivered equality `(h-1)4^{-p} + q` is not exact for the overlapping
+middles), so
 
 ```
-E[cost] = t(p + (h-1)4^{-p} + q) <= (mu0/q + 1)(s - log_4 s + c + s4^{-c} + q)
+E[cost] <= t(p + (h-1)4^{-p} + q + p^2 2^{-p})
+         <= (mu0/q + 1)(s - log_4 s + c + s4^{-c} + q + p^2 2^{-p})
 ```
 
-with `p = s - log_4 s + c`, `c = c* + O(1)`. Multiplying by
-`h^alpha s^{-alpha}`: the display is
-`mu0 4^{alpha c}(1+4^{-c}+O(log s/s)) = mu0/phi(c) + O(log s/s)`, and
-`phi(c) = phi*(1+O(1/s))` for `c = c* + O(1)`; hence the cost is
-`(mu0 + O(log s/s)) h^alpha s^{1-alpha}/phi*`.
+with `p = s - log_4 s + c`, `c = c* + O(1)`. The extra term is
+`t p^2 2^{-p} = O(h^{alpha-1/2} s^{2-alpha}) = o(1)` after the normalization
+below. Multiplying by `h^alpha s^{-alpha}`: the display is
+`mu0 4^{alpha c}(1+4^{-c}+O(log s/s)) = mu0/phi(c) + O(log s/s)`, the ceiling
+term contributes at most `(p + h4^{-p} + q) h^alpha s^{-alpha} =
+O(h^{-alpha} s^alpha)`, and `phi(c) = phi*(1+O(1/s))` for `c = c* + O(1)`;
+hence the cost is
+`(mu0 + O(log s/s + h^{-alpha}s^alpha)) h^alpha s^{1-alpha}/phi*`.
 
 *Success.* On the event that the source has at least two votes and no other
 index has two, the source is the unique maximum and the output is `x*`; the
@@ -281,16 +310,29 @@ complement has probability at most `1/2 + o(1)`. The conditioning step is
 Section 1.4 of [x10-o2-threshold-506.md](x10-o2-threshold-506.md)
 (**imported audited**, `R-O2T-2`). `[]`
 
+R-O2C-2 (audit, 2026-12-21). The delivered source-vote step cited `R-O2T-3`
+for `e^{-mu}(1+mu)`; the audited `R-O2T-3` is the weaker
+`e^{-(mu-1)}(1+mu)`, which at `mu0` is `5.28... > 1/2` and proves nothing. The
+`e^{-mu}` form is proved above for `t >= 4` (the maximizer has `p >= 12`, so
+`q <= (19/20)^12`), using `ln(1-q) <= -q-q^2/2` and
+`ln(1-q+mu) <= ln(1+mu) - q/(1+mu)`.
+
+R-O2C-3 (audit, 2026-12-21). The delivered cost used the answer-size equality
+`(h-1)4^{-p}+q`, which `R-O2T-6` had already removed (it is not exact for the
+at most `2d` middles overlapping `z*`); it is replaced by the audited upper
+bound `h4^{-p}+p^2 2^{-p}+q`. The extra term is `o(1)` in the normalized
+cost, so the `mu0` constant is unchanged.
+
 ### 3.2 The lower-bound constant `ln 2`
 
 **Theorem 3.2 (lower-bound constant). [proved from imported audited (5.3); a
 refinement of the audited union bound]**
 
 For every `SQ` algorithm on the uniform ensemble with expected cost `C` and
-`q_max = max_i q_i`,
+`q_max` an upper bound on `max_i q_i` over the realizations of `m`,
 
 ```
-P(success) <= 1 - e^{-mu/(1-q_max)} + 1/h ,        mu = sum_i q_i .   (3.2)
+P(success) <= 1 - e^{-mu/(1-q_max)} + 1/h ,        mu = E[sum_i q_i] .   (3.2)
 ```
 
 Consequently, if `q_max = o(1)` and `P(success) >= 1/2`, then
@@ -300,11 +342,13 @@ C >= (ln 2 - o(1)) h^alpha s^{1-alpha}/phi* .
 ```
 
 *Proof.* Let `Hit_i = {x* in A_i} = {z*[p] = m[p] for all p in P_i}`, and
-`D_p = 1{z*[p] != m[p]}`. The `D_p` are iid Bernoulli `(1/20)` (each middle
-position is corrupted with probability exactly `1/20`, independently, and this
-does not depend on the truth). `Hit_i` is the complement of
-`E_i = union_{p in P_i} {D_p = 1}`, an increasing event in `D`. By
-FKG/Harris, `P(intersection_i E_i) >= prod_i P(E_i) = prod_i (1-q_i)`, so
+`D_p = 1{z*[p] != m[p]}`. Condition on the read middle `m`: then
+`P_i = P_i(m)` is fixed, and by the exact posterior `P(z*_p = m[p] | m) = 19/20`
+independently over `p`, the `D_p` are iid Bernoulli `(1/20)`. `Hit_i` is the
+complement of `E_i = union_{p in P_i} {D_p = 1}`, an increasing event in `D`.
+By FKG/Harris, for each `m`,
+`P(intersection_i E_i | m) >= prod_i P(E_i | m) = prod_i (1-q_i)`, and
+averaging over `m` (with `mu = E[sum_i q_i]` and `q_i = (19/20)^{|P_i|}`), so
 
 ```
 P(some hit) <= 1 - prod_i (1-q_i) <= 1 - e^{-mu/(1-q_max)}
@@ -322,6 +366,12 @@ by Theorem 2.2. `[]`
 Remark 3.2'. The audited Theorem 5.3 gives only `P(success) <= C M(h) + 1/h`,
 hence `C >= (1/2 - o(1))/M(h)`. The FKG step is the only new ingredient: it
 replaces the union bound `P(some hit) <= mu` by the exact product form.
+
+R-O2C-4 (audit, 2026-12-21). The delivered FKG step treated the query sets
+`P_i` as deterministic; in `SQ` they are functions of the read middle `m`
+(`R-O2M-4`). Conditioning on `m` makes `P_i` fixed and the `D_p` iid
+Bernoulli `(1/20)`, so Harris applies for each `m`; averaging gives the bound
+with `mu = E[sum_i q_i]`, and the cost comparison `mu <= M(h) C` is unchanged.
 
 ### 3.3 The two-sided window
 
@@ -376,8 +426,8 @@ The audited constants `1/8` and `2` are not exact; their ratio to `phi*` is
 **Theorem 4.2 (algorithm). [proved]** `OPT-BLK` achieves success `1/2` at
 expected cost `(mu0 + o(1)) h^alpha s^{1-alpha}/phi*` (Theorem 3.1).
 
-**Theorem 4.3 (exact optimality within the single-scale vote family).
-[proved]** Consider algorithms with `t` disjoint blocks all of one length `p`
+**Theorem 4.3 (optimality within the single-scale vote family, up to
+`o(1)`). [proved]** Consider algorithms with `t` disjoint blocks all of one length `p`
 and a threshold `k` on the number of votes, output an index of maximum vote.
 Then, in the regime where false `k`-vote indices are `o(1)`:
 
@@ -392,17 +442,27 @@ Then, in the regime where false `k`-vote indices are `o(1)`:
    `mu_k` is increasing and `mu_2 = mu0 = 1.678...` is the minimum over
    `k >= 2`.
 
-Hence `mu0` is the exact constant of the family.
+Hence `mu0` is the constant of the family up to `o(1)` (`R-O2C-5`).
 
 *Proof.* Item 2: the source has `Bin(t,q)` votes, so the success needs at least
 `k` source votes and no false `k`-vote index; the first has probability at
-most `P(Poisson(mu) >= k)`, the second is `1-o(1)` in the stated regime, and
+most `P(Poisson(mu) >= k) + O(q)` (the binomial tail exceeds the Poisson tail
+by `O(q)`; it is not at most it), the second is `1-o(1)` in the stated regime,
+and
 the cost is `t(p+(h-1)4^{-p}+q) = (mu/q)(p+h4^{-p})(1+o(1))`, minimized over
 `p` at `c = c*` where `(p+h4^{-p})/q = h^alpha s^{1-alpha}/phi*`. Item 1: a
 single hit must leave a bucket of size `h4^{-p} = 4^{s-p} <= 1`, so `p >= s`;
 the number of false indices with a vote is
 `h t 4^{-p} = mu h^alpha 4^{-(1-alpha)(p-s)}`, which must be `o(1)`; the cost
 is `t p (1+o(1)) = mu (p/q)(1+o(1))` with `p >= s+a`. `[]`
+
+R-O2C-5 (audit, 2026-12-21). The Poisson upper tail is **not** an exact
+upper bound for the binomial one, so "`mu >= mu_k`" is only `mu >= mu_k -
+o(1)`: at `t = 4`, `q = 42/100`, `k = 2` the exact `P(Bin >= 2) = 0.5590...`
+exceeds `P(Poisson(1.68) >= 2) = 0.5005...` (verifier Block E). The comparison
+is asymptotic (`O(q)` correction), so "`mu0` is the exact constant of the
+family" is an up-to-`o(1)` statement, and `mu_2 = mu0` is the smallest `mu_k`
+for `k >= 2` in that sense.
 
 ### 4.2 The hit-based route is exhausted at `ln 2`
 
@@ -423,9 +483,19 @@ any `delta > 0`.
 *Proof.* For disjoint blocks the hit events are independent, so
 `P(some hit) = 1 - prod(1-q_i)`; with `q_i = mu/t` and `t -> infinity` this
 tends to `1-e^{-mu}`. The cost bound is the variational computation of
-Theorem 4.2: `(p+h4^{-p})/q >= h^alpha s^{1-alpha}/phi*(1-o(1))`. The final
-sentence is the definition of the sup: at `mu = ln 2` the displayed hit
+Theorem 4.3's proof: `(p+h4^{-p})/q >= h^alpha s^{1-alpha}/phi*(1-o(1))`. The
+final sentence is the definition of the sup: at `mu = ln 2` the displayed hit
 probability is exactly `1/2`. `[]`
+
+R-O2C-6 (audit, 2026-12-21). The family must consist of disjoint blocks in
+`[d]`, so `t p <= d` is a constraint: the family of the display exists in the
+limit `d -> infinity` (which holds when `h -> infinity` in `R2`), not for
+every fixed `d`, and the statement is to be read with "for every `d` large
+enough". The "expected cost" in the display is the query cost
+`sum_i (p_i + (h-1)4^{-p_i})` (the full cost is larger), and the variational
+computation is in Theorem 4.3's proof, not Theorem 4.2. In (4.1) the limit is
+not known to exist: it is `liminf` (the window of Theorem 3.3 is what is
+proved).
 
 ### 4.3 What the exact constant would need
 
@@ -467,8 +537,8 @@ this note constructs neither. The `Q_s`-aware/minimax version is untouched
 **Proved here.** Lemma 2.1 (exact maximum of `phi` and the location of `c*`);
 Theorem 2.2 (exact sharp maximum); Theorem 3.1 (`OPT-BLK` at `mu0`);
 Theorem 3.2 (FKG refinement of the lower bound, constant `ln 2`);
-Theorem 3.3 (constant window); Theorem 4.3 (exact optimality in the
-single-scale vote family); Theorem 4.4 (exact limit of the hit-based route).
+Theorem 3.3 (constant window); Theorem 4.3 (optimality in the
+single-scale vote family, up to `o(1)`); Theorem 4.4 (exact limit of the hit-based route).
 
 **Imported audited (or at the recorded repaired scope).** The benchmark,
 `C_506`, `R2`, `K`, `N*` and Definitions V/P (composition3 §1, §3.2);
@@ -538,8 +608,8 @@ window. The exact asymptotic constant of the sharp maximum is proved:
 constants `1/8` and `2` (Theorem 2.2). The block-intersection algorithm at
 the exact maximizing scale has success `1/2` at expected cost
 `(mu0 + o(1)) h^alpha s^{1-alpha}/phi*`, `mu0 = 1.6783...` the root of
-`1 - e^{-mu}(1+mu) = 1/2` (Theorem 3.1), and `mu0` is exactly optimal in the
-single-scale vote family (Theorem 4.3). The lower bound improves from `1/2`
+`1 - e^{-mu}(1+mu) = 1/2` (Theorem 3.1), and `mu0` is optimal up to `o(1)` in the
+single-scale vote family (Theorem 4.3, `R-O2C-5`). The lower bound improves from `1/2`
 to `ln 2 = 0.6931...` by an FKG argument on the source-hit events
 (Theorem 3.2), and `ln 2` is the exact limit of the hit-based route
 (Theorem 4.4). Hence
@@ -564,7 +634,7 @@ query-only access (`R-O2M-4`); the uniform-truth ensemble for the positive
 side and for `h*(L)`; `h in R2`; `s >= 16` where stated.
 
 **Evidence.** [`verify_506_x10_o2_constant.py`](verify_506_x10_o2_constant.py)
-(`122` exact checks, every block fatal, count pinned, mutation block); the
+(`123` exact checks, every block fatal, count pinned, mutation block); the
 proofs of Sections 2-4; the imported audited statements of Section 1.
 
 **Failed approaches.** New in this note: the naive per-query union bound is
