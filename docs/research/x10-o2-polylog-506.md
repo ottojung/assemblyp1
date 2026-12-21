@@ -9,8 +9,11 @@ substitution throughout; no other noise rate is considered. No Lean, no
 manuscript change, no milestone completion.
 **`(SUP')` on all of `R2_open`, `(P-complete)` and `(P-sound)` on `R2_open`,
 `(PSOUND)`, `X8'`, `O2` and milestone 2 remain open; no leaf is upgraded.**
-This note is **not yet audited**. The support-recovery half
-`(DET)`/`(MAR)`/guard/`(I)` is not addressed.
+Independently audited (2026-12-21):
+[x10-o2-polylog-506-review.md](x10-o2-polylog-506-review.md), overall
+**PASS with repairs** `R-O2PL-1..5`; the repairs are applied below with
+dated notes. The support-recovery half `(DET)`/`(MAR)`/guard/`(I)` is not
+addressed.
 
 This note works the recommended next packet (a) of
 [x10-o2-threshold-506.md](x10-o2-threshold-506.md) §Ledger ("close the
@@ -233,6 +236,26 @@ Section 1.4 of [x10-o2-threshold-506.md](x10-o2-threshold-506.md)
 (**imported audited**, `R-O2T-2`), `P(success | E) >= (P(success) - psi)/(1 - psi)`.
 `[]`
 
+R-O2PL-2 (audit, 2026-12-21). The source-vote chain displayed gives
+`e^{-(mu-1)}(1+mu) <= 9e^{-7} < 0.05`, not `9e^{-8}`. The stated `9e^{-8}`
+is still correct but needs one more line: `(1-q)^{t-1} <= e^{-(t-1)q} =
+e^{-mu+q}` with `q = (19/20)^p = mu/t`, so the failure is at most
+`e^{-mu+q}(1+mu) <= 9e^{-8}(1+o(1))` because `mu >= 8` and `q -> 0`. The
+audit verifier checks the exact binomial tail against `9/2.72^8` at
+`p = 2..20` and `p = 61`, and that the crude chain cannot give `9e^{-8}`
+(`9/2.71^7 > 9/2.72^8`).
+
+R-O2PL-3 (audit, 2026-12-21). The display `t^2 <= 64(20/19)^{2p+2}` is
+false: at `p = 1`, `t = 9` and `81 > 64(20/19)^4` (the audit verifier
+checks `81*19^4 > 64*20^4`). Lemma 2.3 gives `t^2 <= 81(20/19)^{2p}`; with
+it the first display reads
+`C(t,2) h 4^{-2p} <= 40.5 (20/19)^{2p} h 4^{-2p}
+ = 648 h^{2alpha-1} s^{2-2alpha} -> 0`, so the conclusion is unchanged.
+
+R-O2PL-4 (audit, 2026-12-21). The display `32 p^2 (100/361)^p` drops a
+factor: with `t^2/2 <= 32(20/19)^{2p+2}` the term is
+`32(20/19)^2 p^2 (100/361)^p -> 0`. The conclusion is unchanged.
+
 **Remark 2.5 (where the gain comes from). [proved]** The audited algorithm
 uses `p = ceil(log_4(2h)) >= s`, where `h 4^{-p} <= 1/2` but
 `t >= 8(20/19)^s = 8h^alpha`, so its cost is `Theta(h^alpha s)`. At the
@@ -288,6 +311,24 @@ with `s_L = log_4 L`. Substituting,
 `h^alpha <= 4L ((1/alpha)(1+s_L))^{alpha-1}(1+o(1))`, so
 `h <= c_2 (L/s_L^{1-alpha})^{1/alpha}`.
 `[]`
+
+R-O2PL-1 (audit, 2026-12-21). The lower-bound witness does not satisfy
+`h <= L`, so the line `s <= s_L, since h <= L` is false: with `s_L < 50`
+and `alpha < 1/27`, `(L/s_L)^{1-alpha} > 57` at `L = 10^30` (exact:
+`10^{780} > 57^{27} 50^{26}`), hence
+`h = floor((L/(57 s_L^{1-alpha}))^{1/alpha}) > L`. The theorem statement
+survives with a corrected witness: let
+`u = floor((1/alpha)(s_L - log_4 57 - (1-alpha) log_4 s_L - 3))` and
+`h = 4^u`. Then `u <= s_L/alpha`, so
+`4^{alpha u} u^{1-alpha} <= (L/57)(1/alpha)^{1-alpha}/64 < L/57`
+(as `(1/alpha)^{1-alpha} < 28` and `28/64 < 1`), hence
+`57 h^alpha u^{1-alpha} <= L`; `h >= 6L/5` and `h < K(L)` for large `L`;
+and `h >= c_1 (L/s_L^{1-alpha})^{1/alpha}` with
+`c_1 = 4^{-3/alpha-1} 57^{-1/alpha} > 0`. The `t p <= d` line also needs
+one step: `t p <= t(p+4s+2) - (4s+2) <= L - 2` since `t >= 1`. The audit
+verifier certifies the explicit instance `L = 10^30`, `u = 1100`
+(`57^28 4^{28*41} 1100^27 <= (10^30)^28`, `5*4^1100 >= 6*10^30`,
+`120*1100 < 10^30`, `2^2121 49^26 > 10^675`).
 
 **Remark 3.3 (the constants are not pinned). [open]** Theorem 3.2 gives only
 `Theta`. The explicit constants carried by the proofs are far apart: the
@@ -362,7 +403,8 @@ every block fatal; the total count pinned; a mutation block). Blocks:
   `h^{-alpha} s^{alpha-1} = (19/20)^s (20/19)^j / s` and
   `f_h(p) >= (1/8) h^{-alpha} s^{alpha-1}` for `p = s - j`.
 * **C.** `BLK-SHARP` at `(s,L)` in a pinned table: `h = 4^s`,
-  `h >= 6L/5`, the `h < K` certificate `L >= 50(s+1)`, the `r` and `p`
+  `h >= 6L/5`, the `h < K` certificate `V > 4^{1/60}` with
+  `s < floor(log_4 L) + L/120` (R-O2PL-5), the `r` and `p`
   pins, the `t` pin, `mu >= 8`, `t p <= d`, the two-block union bound
   `< 1/100`, the answer size `<= 4s+2`, and the cost `<= L`.
 * **D.** Threshold arithmetic at the same instances: with
@@ -375,6 +417,13 @@ every block fatal; the total count pinned; a mutation block). Blocks:
   mean; `4^{-p}` replaced by `2^{-p}` in the answer size; `4^{-2p}` replaced
   by `2^{-2p}` in the pair bound; the window `286`; the `V` constant against
   `3*3136^25`; the `alpha` bracket against `5*19^28`.
+
+R-O2PL-5 (audit, 2026-12-21). The `h < K` certificate `L >= 50(s+1)` as
+displayed does not give `h < L V^{L/2}`: `V < 4^{1/25}` makes
+`V^{L/2} < 4^{L/50}`, so `s < log_4 L + L/50` is the wrong side. The
+instances are still in `R2`: `V > 4^{1/60}` (exact: `3307^60 > 4*3136^60`)
+and `s < floor(log_4 L) + L/120` give `s < log_4 L + (L/2) log_4 V`. The
+audit verifier checks this exact form.
 
 ## Ledger
 
