@@ -340,10 +340,10 @@ AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1
 ENTRY E43
 NODE: Psi_U worst-case O(nL) runtime in a cost model
 LABEL: OPEN
-AUDIT: [lean-506-guard-q47-review-506.md](lean-506-guard-q47-review-506.md) §Overall
-AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R1-R3 (R1 the `Noisy5BLGuardRAM42` module docstring claimed a `qTabLoop_runs` that does not exist; the `(Q)` group loop is not done and the docstring now says so; R2 the q47 verifier pinned most declarations only by name, so changing the statement of `sumL_read_fit`, `sqL_read_fit`, `groupReads_length`, `groupReads_get`, `qTabMem_iff` or `mem_of_memVal`, the body of `groupReads` or `QTabMemAt`, or `qCardBlock_length` survived; every declaration is now pinned exactly, the `Runs` costs are parsed exactly and nine further mutations are rejected (33 -> 42 mutations, 66 -> 80 checks); R3 the failed-approach record said the final proof stays at `1200000` without mentioning that the extracted fit lemmas still carry `4000000`; it now says so). Both new modules and the library root build against a locally rebuilt prefix, and every registered endpoint reports only a subset of `[propext, Classical.choice, Quot.sound]`; the `(Q)` group loop, the `QTabMem` assembly and the `hAcc`/`hQTab`/`B2` integration are not done, so E43 stays OPEN.>>
-NOTE: [lean-506-guard-q47-506.md](lean-506-guard-q47-506.md) §3. E43
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM41 proves the 56^(L-1) loop (b2Loop_runs, b2Code_runs in 6 L + 11 steps, b2Code_runs_small) and Noisy5BLGuardRAM42 proves the (Q) group-sum identity (sum_readGroup, sumL_groupReads, sqL_groupReads), the read loop (readLoop_runs, (16 L + 136) * full.length + 1 steps) and the cardinality block (qCardBlock_runs), but the (Q) group loop and the QTabMem assembly are not done, and hAcc and hQTab are still fields of the input bundle, so the E43 theorem including the (Q) table preprocessing is not proved.>>
+AUDIT: [lean-506-guard-q48-review-506.md](lean-506-guard-q48-review-506.md) §Overall
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS**.>>
+NOTE: [lean-506-guard-q48-506.md](lean-506-guard-q48-506.md) §3. E43
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM43 proves the (Q) group setup (qHalfCode_runs in 73 steps, qPreCode_runs in 87 steps), the table invariant QInv with its step QInv_step and the assembly qTabMem_of_QInv, and the read loop plus pointer advance of one group (qReadAdv_runs, (16 L + 136) * |qGroup j| + 7 steps), but the single qBody_runs theorem, the loop over all GQ u groups (qTabLoop_runs) and the concrete builder qTabCode_runs are not done, and hAcc, hQTab and B2 are still fields of the input bundle, so the E43 theorem including the (Q) table preprocessing is not proved.>>
 ENTRY E13
 NODE: X8' middle-band branch R2
 LABEL: OPEN
@@ -1233,6 +1233,56 @@ verifier reruns green at 214 checks in 10.2 s, 33.2 MB peak RSS): Overall for
 merge into `optimal-noisy`: **PASS with repairs** R-O1L-1-R-O1L-7 (applied
 on this audit branch); every packet item passes after the repairs and O1
 stays **OPEN**.
+
+**Progress, not a closure (2026-12-21, O1 length-rigidity + shared-one census packet).**
+The note [x10-o1-rig2-506.md](x10-o1-rig2-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_rig2.py](verify_506_x10_o1_rig2.py), 109
+checks with a pinned total, fatal blocks and semantic mutations, about 15 s;
+exact searcher [verify_506_x10_o1_rig2_search.go](verify_506_x10_o1_rig2_search.go))
+attacks length rigidity and the shared-one exclusion. New **proved**: if the
+common normalized degree-3 marginal has at most one continuation per
+supported bigram then `|C| = |Y|` (Lemma 2.1), so an unequal pair has a
+branching bigram (Corollary 2.2); in the `p | q` case `q/p <= 2^{L-4}`
+(binary, eq. (2.2)); and the shared-vertex agreement-profile inequality (3.1),
+which yields `q' <= 1 + (q-1)(m-3)/m` and no contradiction. The `B(2,6)`
+pair search is extended from cycle length 33 to length 38 (22,696,729
+cycles, 1,162,695 groups, 1,535,363 equal pairs, per-length table pinned)
+with **0 mixed-length groups** and **0 shared-one pairs**; the length-33
+overlap reproduces the committed run exactly, so the remaining unequal pairs
+at `L = 7` have longer length in `[39,64]`. Primitive-necklace censuses at
+`L = 5, 6, 7` to length 16 (the `L = 5` row reproduces the audited lens
+numbers 8800/4032/38/0) find no unequal pair with a simple member on either
+side and no shared-one pair. A complete `B(2,6)` census is obstructed by
+resources only: `B(2,6)` has `2^26` Hamiltonian cycles at length 64 (binary
+de Bruijn sequences of order 6). Length rigidity and the shared-one
+exclusion stay **OPEN** at `L >= 5`; no branch, selector or constant
+changes, and O1 stays **OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-21, O1 length-rigidity + shared-one census audit).**
+Independent audit [x10-o1-rig2-506-review.md](x10-o1-rig2-506-review.md) §0.
+Verdicts of [x10-o1-rig2-506.md](x10-o1-rig2-506.md) (verifier written for the
+audit, [verify_506_x10_o1_rig2_audit.py](verify_506_x10_o1_rig2_audit.py),
+`221` exact checks with a pinned total, about `83` s and `196` MiB peak RSS;
+the packet verifier reruns green at `117` checks, about `45` s, `453` MiB):
+Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-O1R2-1-R-O1R2-3 (applied on this audit branch); every packet item passes
+after the repairs and O1 stays **OPEN**. Lemma 2.1 with Corollary 2.2, the
+`p | q` bound (2.2) and the agreement-profile double counting are correct;
+the `B(2,6)` searcher was rerun at caps 15/23/32/37 and reproduces every
+pinned row (the whole per-length table, 22,696,729 cycles,
+1,162,695 groups, max group 16, 1,535,363 pairs, 0 mixed-length groups,
+0 shared-one pairs), the committed searcher reproduces the cap-23 row, and
+all four census rows (including `(7,16)`) reproduce exactly. The repairs
+are: R-O1R2-1 the simple-cycle length range is `[1, 2^{L-1}]`, not
+`[L, 2^{L-1}]` (the self-loop has length 1), and the `p | q` range is
+`p in [5,32]` (the `k = 2` slice is `[20,32]`); R-O1R2-2 the displayed
+inequality (3.1) is false as stated -- the proof gives `C(m,3) - 1 + t_X`
+(exact counterexample: `L = 5`, cycle `00001111`, `v = 0000`,
+`A = (0,1,2)`, `t_X = 2`, sum `6 < 8`) -- so (3.2) is replaced by the
+immediate `q' <= 1 + (q-1) C(m-1,3)` and the gapped-triple route yields no
+exclusion; R-O1R2-3 the `(7,16)` census row is now pinned in the packet
+verifier. Length rigidity and the shared-one exclusion stay **OPEN** at
+`L >= 5`, no label is upgraded, and no branch, selector or constant changes.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
