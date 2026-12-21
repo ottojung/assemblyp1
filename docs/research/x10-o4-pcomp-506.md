@@ -445,7 +445,7 @@ three-piece display is quoted in [x10-o4-dec-506.md](x10-o4-dec-506.md)
 Section 1 (imported audited) and is not restated here. After this note:
 
 * **Decoded at the slice:** `(U_aud''' u WIDE2 u H_adm(D) u H_chain(D)) cap
-  {|S| = L}` for the selector (Theorem 6.3), and the slice `(P-sound)`
+  {|S| = L}` for the selector (Theorem 6.2), and the slice `(P-sound)`
   clause for every length-`L` truth (Theorem 4.1).
 * **Open:** the parts of the three pieces outside `H_chain(D)`; the exact
   obstructions of Sections 7-8 show that the `D`-bounded pair front end
@@ -535,7 +535,7 @@ milestone completion is claimed.**
 - **Result.** Yes to the connected-anchor class: `ADM2` is `(P-complete)`
   on `H_chain(D) supset H_adm(D)` (strictly) at `10^13 N*`, slice
   `(P-sound)` for every truth, full `(P-sound)` at `2^205`/`2^210`, work
-  `48001 nL`, registered at tag `25` with `k = 9`, `s = 4`, `C = 2^4149`.
+  `48001 nL`, registered at tag `25` with `k = 8`, `s = 4`, `C = 2^4149`.
   The extension stops exactly at two exact obstructions: disconnected
   singleton components are indistinguishable by the `D`-bounded pair
   counts (Theorem 7.3), and the no-singleton part is indistinguishable by
