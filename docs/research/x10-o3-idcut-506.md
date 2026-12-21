@@ -8,6 +8,21 @@ Issue #506, milestone 2, exactly `eps = 1/20`, under the scope lock in
 (`1a11698e`). Exact verifier:
 [verify_506_x10_o3_idcut.py](verify_506_x10_o3_idcut.py).
 
+**Audit repair note (2026-12-21, R-O3IC-1, R-O3IC-2, R-O3IC-3).**
+Independently audited in [x10-o3-idcut-506-review.md](x10-o3-idcut-506-review.md)
+with [verify_506_x10_o3_idcut_audit.py](verify_506_x10_o3_idcut_audit.py)
+(written from scratch, no code shared with the packet verifier; a group-ring
+big-integer autocorrelation engine). Every computed count is reproduced and
+three text statements are narrowed. R-O3IC-1: the full `LIMIT-Z` is a
+**CONJECTURE**, not "proved for every `q, rho, k`"; only its containment half
+(Corollary LIMIT-CONTAIN) is proved (R-O3LZ-2), and the sentence in Sec. 1 and
+the ledger's import list are corrected. R-O3IC-2: `ID-CUT` implies
+`LIMIT-FORCE(q,rho,t,q+rho)`, not conversely (the converse is not proved); the
+word "Equivalently" in Sec. 2.1 is narrowed. R-O3IC-3: the necessity sentence
+"What a proof needs is one of" in Sec. 2.4 is narrowed to a route observation
+(no necessity is proved). None of the repairs weakens a theorem or a finite
+count.
+
 This packet was asked, in order, to (1) prove ID-CUT for all `q` (a general-`p`
 junction analysis at `d = q` avoiding the locus-only failure, or a uniform
 ideal membership valid symbolically in `q`, or the exact obstruction);
@@ -90,7 +105,9 @@ is a CONJECTURE (R-O3SB-6); `LIMIT-FORCE(1)` is false (R-O3RZ-1); the
 fixed-instance span fails near `G` (R-O3S-5); the exact remainder is
 `G-k in [1,q-1]` with `q ∤ k` (R-O3S0-1). The known state: `ROT-CLS-(1)` is
 proved for `q | m` and for `q ∤ m` with `h < 2d` (Corollary ROT-CLS-11), and
-OPEN in general for `h >= 2d`; `LIMIT-Z` is proved for every `q, rho, k`.
+OPEN in general for `h >= 2d`; the containment half of `LIMIT-Z`
+(Corollary LIMIT-CONTAIN) is proved for every `q, rho, k`, while `LIMIT-Z`
+in full (zero set = locus) stays a **CONJECTURE** (R-O3LZ-2, R-O3IC-1).
 
 ## 2. ID-CUT: what is proved and what is computed
 
@@ -103,8 +120,9 @@ quadratic forms modulo `p_i^2 - p_i`,
 L_{q+rho}(q,rho,t) = - cut_t.
 ```
 
-The all-`q` statement is a **CONJECTURE** (R-O3SB-6). Equivalently
-`LIMIT-FORCE(q,rho,t,q+rho)` holds: at a primitive `p`, `cut_t(p) = 0` would
+The all-`q` statement is a **CONJECTURE** (R-O3SB-6). In particular it
+would give `LIMIT-FORCE(q,rho,t,q+rho)` (the converse is not proved,
+R-O3IC-2): at a primitive `p`, `cut_t(p) = 0` would
 make `t` a period of `p` (Lemma CUT-A-KERNEL, audited), so
 `minperiod(p) | gcd(q,t) < q` since `q ∤ t`, a contradiction.
 
@@ -149,9 +167,10 @@ reproduce the pins of [x10-o3-s0bound-506.md](x10-o3-s0bound-506.md) §2.1,
 
 ### 2.4 The exact obstruction to a proof
 
-What a proof needs is one of: a general-`p` version of the `d = q` junction
+The two routes that would suffice are: a general-`p` version of the `d = q` junction
 split, or a uniform (in `q`) explicit multiplier family
-`-cut_t in (L_1,...,L_{q+rho}) + (p_i^2 - p_i)`. Neither is obtained.
+`-cut_t in (L_1,...,L_{q+rho}) + (p_i^2 - p_i)`. Neither is obtained (this is
+a route observation, not a proved necessity, R-O3IC-3).
 
 - **The `d = q` junction split is locus-only** (imported audited). Theorem
   DEFECT-LOCUS splits `D_s = L1(s) + L2(s)` at `d = q` only for a locus word
@@ -296,7 +315,8 @@ complete.**
 
 **Epistemic class.** Imported audited theorems at their audited scope
 (ID-CUT-0 from Lemma E-RHO0/E-FORCE-0, D-Q-COND, REFL, LIMIT-REDUCTION,
-EFORCE-ROTCLS, TAIL-CUT, BRIDGE, M-IND, `L-IND`, LIMIT-Z); exact finite
+EFORCE-ROTCLS, TAIL-CUT, BRIDGE, M-IND, `L-IND`, Corollary LIMIT-CONTAIN
+(the proved containment half of `LIMIT-Z`)); exact finite
 computations complete for the stated ranges only (Blocks A-H); one
 CONJECTURE (ID-CUT); open statements (the middle range, `E-FORCE` for
 `rho != 0`, `ROT-CLS-(1)` for `h >= 2d`, `c = 3`). No Lean, no general lower
