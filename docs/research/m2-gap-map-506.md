@@ -1377,6 +1377,35 @@ not `4`). Nothing is upgraded: the literal band stays **OPEN**
 selector or constant changes, milestone 2 is not claimed, exactly
 `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-21, O1 full-span at `r0 = 3` packet).**
+The note [x10-o1-span3-506.md](x10-o1-span3-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_span3.py](verify_506_x10_o1_span3.py),
+`530` checks and `540` with `--census`, pinned total, fatal blocks, twelve
+semantic mutations) decides the full-span conjecture of
+[x10-o1-band-506.md](x10-o1-band-506.md) at `r0 = 3` **negatively**. At
+`L = 400`, `p = 401`, the words `X = C A A C A A A C A^393` and
+`Y = C A A C A^393 C A A A` are simple, edge-disjoint, share exactly one
+`(L-1)`-mer, and have equal pair marginals at every lag; `S = X^M Y` with
+`M = 4^99 - 1` has singleton fibre and is primitive (audited two-petal
+theorem), `h = 401 * 4^99` lies in `R3` and satisfies `(D)`, and the eligible
+chain is `H = 401(a+1)` for `14*4^97 - 1 <= a <= 18*4^97 - 1` (`4^98 + 1`
+values, all `0 mod p`), so `J = 1` with varying cycle `X` and `S in PB1`.
+Exhaustively over all `79401` triples, `r0 = 3` and exactly six separate,
+with spans `7,7,397,397,398,398`; no triple of span `L-1` separates. So
+Conjecture 4.2 is **false at `r0 = 3`**. The instance does not refute the
+literal band: its maximal separating span is `L-2`, so `r0 (L - span A) =
+O(1)` there, and the cost question at `17 <= r0 <= L-2` is unchanged and
+stays **OPEN**. It is in `A3*` (`560 Var_P L < C' < N_P^2 = 401^2` with
+`Var_P = 9 alpha^6/(L-7) + 1/4`, the witness span being `7`), hence
+outside `TB`, and `r0 >= 4` is untouched. A `p = 401` census over the `79800`
+three-marker sets (`13400` pair-signature groups) finds `1782` shared-one
+pairs, all with `r0 = 3` (none triple-balanced), `27` with a full-span
+separating triple, `1755` without, and only `9` of those with a separating
+triple at span `L-2`, so the "almost full span" strengthening fails too. No branch, selector or constant changes; `O1` stays
+**OPEN** on `Res400`.
+
+**AUDIT-STATUS (2026-12-21, O1 full-span at `r0 = 3` audit).** Independent audit [x10-o1-span3-506-review.md](x10-o1-span3-506-review.md) §0. Verdicts of [x10-o1-span3-506.md](x10-o1-span3-506.md) (verifier written for the audit, [verify_506_x10_o1_span3_audit.py](verify_506_x10_o1_span3_audit.py), `570` exact checks with a pinned total, about `25`-`60` s and `32` MB peak RSS; the packet verifier reruns green at `530` checks, `540` with `--census`): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1SP-1-R-O1SP-3 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. The counterexample is re-derived from scratch: the pair is simple, edge-disjoint, shares exactly one vertex and is pair-balanced at every lag; `S = X^M Y` is a primitive singleton-fibre truth; `h = 401 * 4^99` lies in `R3`, satisfies `(D)`, and the chain `H = 401(a+1)` has `J = 1` with varying cycle `X`; `r0 = 3`; and the exhaustive scan of all `79401` triples gives exactly the six separating triples with maximal span `L-2`, so Conjecture 4.2 is false at `r0 = 3`. The census is reproduced in full (`13400` groups, `1782` shared-one pairs, none triple-balanced, `27` full-span, `1755` without, `45` with a small witness, `9` at span `L-2`). The repairs are: R-O1SP-1 the note said the verifier checks `401` lags, it checks the `400` lags `0 <= t <= L-1` (the definition's range; the argument gives every `t`); R-O1SP-2 the `A3*` variance used `L-3` (the degree) instead of `L-7` (the witness span), so `Var_P = 9 alpha^6/(L-7) + 1/4`; `560 Var_P L = 63015.8... < C'`, and the conclusion `S in A3*` is unchanged (the packet verifier is corrected too, same check count); R-O1SP-3 the chain's `[L,U]` range is non-binding (`L <= 7h/8`, `9h/8 <= 4^L <= U`), which the proof now states. The branch history is verified: the force-push left every commit tree identical (only the `Co-authored-by` trailer was added; pre-force-push commits in the reflog), and all four commits are signed. Nothing is upgraded: the literal band stays **OPEN**, `r0 >= 4` and `TB cap C_506` are untouched, `r0 <= L-1` stays **OPEN** (R-O1P-1), no branch, selector or constant changes, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
@@ -4902,6 +4931,33 @@ verifier; item 9
 `(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
 AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4PC-1-R-O4PC-10 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
 
+**Progress, not a closure (2026-12-21, O4 residual fixed-order packet; unaudited).** The note [x10-o4-resid-506.md](x10-o4-resid-506.md) (exact verifier [verify_506_x10_o4_resid.py](verify_506_x10_o4_resid.py), `208809` exact checks default and `209194` with `--long`) works on the first piece `RES \ H_R1` of E22 at `B = L` and on the `10`-mer route of `NP1-home`. Proved here: the block pair `A^{g_0} C^4 A^{g_1} C^4 A^{g_2} G^4 A^{g_3} G^4` versus `A^{g_0} C^4 A^{g_1} G^4 A^{g_2} C^4 A^{g_3} G^4` is primitive, in distinct classes, and has identical cyclic `j`-window multisets for every `j <= min g_i` (Theorem 2.1); at `L = 2000` with gaps `400, 450, 500, 634` it lies in `RES \ H_R1` (membership computed exact), so no fixed-width `k`-mer spectrum with `k <= 400` separates the piece (Theorem 2.2, Corollary 2.3). The cyclic `Z_12` sets `{0,1,2,4,5,9}` and `{0,1,2,5,9,10}` are 3-homometric and non-congruent; scaled by `200` into `Z_2400` and used as `C`/`G` markers, they give a pair in `RES \ H_R1` at `L = 2400` with equal full order-3 profiles and distinct classes (Theorem 3.4), so the order-3 profile does not separate the piece (Corollary 3.5). The same pair satisfies the audited family theorem [x10-o4-sep2-506.md](x10-o4-sep2-506.md) Theorem 4.1 at `k = 8` (Corollary 4.2), and it is not 4-homometric, so its frontier is exactly `k = 3`. The audited `p >= 30` pair of [x10-o4-ho-506.md](x10-o4-ho-506.md) Theorem 2.4 lies in `NP1-home` (membership checked from the exact parameters) and has equal `9`/`10`-window multisets with distinct classes (Theorem 5.1), so the `10`-mer classification on `NP1-home` is obstructed. This is not a general lower bound and it proves no decoder: the surviving routes are whole-read. `RES \ H_R1`, the other two E22 pieces, `L in [400, 2000)` decoding and the full `(P-sound)` for `B > L` (O5) remain open, and O4 stays **OPEN**.
+
+**Independent audit (2026-12-21, O4 residual fixed-order audit).** The note
+[x10-o4-resid-506.md](x10-o4-resid-506.md) is independently audited in
+[x10-o4-resid-506-review.md](x10-o4-resid-506-review.md) §0. Verdicts (own
+verifier
+[verify_506_x10_o4_resid_audit.py](verify_506_x10_o4_resid_audit.py), `6715`
+exact checks default and `6721` with `--long`, about `21` s and `16` MB peak,
+no shared code; `30` whole-sentence pins and `22` statement-level mutations,
+all caught): item 1 (the fixed-order statements) **PASS with repairs
+R-O4RS-1, R-O4RS-2, R-O4RS-3, R-O4RS-4, R-O4RS-5, R-O4RS-8** (the primitivity
+shift argument, the `H_V` reason, the `NP1-home` mismatch count at `q <= 3`,
+the `Delta = 50 + 200 (D' - D)` formula, the non-sharpness of
+`t <= min g_i`, and the Remark 3.6 wording); item 2 (the `NP1-home` `10`-mer
+obstruction) **PASS**; item 3 (`L in [400, 2000)` not claimed) **PASS**; item
+4 (exact computations) **PASS** (the packet verifier reruns `208809`/`209194`,
+both totals now asserted; every count reproduced independently); item 5
+(imports) **PASS with repair R-O4RS-6** (the `REFL` reading is an
+interpretation, not a recorded definition); item 6 (failed approaches)
+**PASS**; item 7 (scope) **PASS**; item 8 (the verifier) **PASS with repair
+R-O4RS-9** (totals were unpinned and `[H]` is substring-based: `19` of `22`
+statement-level mutations survive it; exact parsing is in the audit verifier);
+item 9 (this entry) **PASS with repair R-O4RS-7** ("the surviving routes are
+whole-read" narrowed: order `k >= 4` is open). No leaf is upgraded;
+`(Info-Upper)` stays a **conjecture** and **O4 stays OPEN.**
+AUDIT-STATUS: <<Overall for merge into `optimal-noisy`: **PASS with repairs** R-O4RS-1-R-O4RS-9 (applied on this audit branch); every packet item passes after the repairs, the repaired note is unaudited, and O4 stays **OPEN**.>>
+
 **Closes M2 if proved?** One of the four; it is the one obligation where the
 owner's superlinear fallback might eventually be needed (composition3 §7.3),
 though no lower bound is proved.
@@ -5967,6 +6023,10 @@ the gate is bracketed between `P = 0.335228692430462` (`F1_140`) and
 **OPEN**; O5 stays **OPEN**.
 
 AUDIT-STATUS: <<Independent audit `o5far2audit-20261221` (2026-12-21), [x10-o5-far2-506-review.md](x10-o5-far2-506-review.md) §1, verifier `verify_506_x10_o5_far2_audit.py` (my own code, 112 primes in `[2598367, 2599999]` disjoint from every other O5 set on record, `2676` checks default, `2703` with `--mutations`, 0 failed, `OK`, `305.3 MB` peak): overall **PASS with repairs** R-O5F2-1--R-O5F2-3 (applied on this audit branch); the `Q` form, the no-hit threshold identity, the `Q` window and the obstruction tuple are re-derived exactly, the three family rows are independently reproduced with a disjoint prime set, the recorded failed approaches are not used as proof lines, and the universal far-singleton statement stays **OPEN**.>>
+
+**Progress, not a closure (2026-12-21, O5 Q-bound packet; unaudited).** The note [x10-o5-qbound-506.md](x10-o5-qbound-506.md) (exact verifier `verify_506_x10_o5_qbound.py`) records the gate reduction and corrects one direction: on the far-singleton class of `RES'` the target `Psi_0 > s` is exactly `Q < (P - 1/10 - s)/2`, while the box gives `Q > (7/30 - s)/2` and, from `Psi_0 <= s`, `Q >= (P - 1/10 - s)/2`; the second inequality of the far2 `Q` window display is therefore the target, not a consequence of the box, and at `P = 1/3` the two ends coincide, so a member there has `Q` strictly above them (`Psi_0 < s`) and the `Q` route has no room. It also proves that `Q <= (7/30 - s)/2` at `P > 1/3` is sufficient for `Psi_0 > s` (`Q <= 1/10` suffices). The exact frontier is extended from `L = 400` to `L = 500`: two far-singleton `RES'` words are computed by CRT over a fresh 142-prime set in `[1997939, 1999993]`, `B_139` above the gate with `P = 0.333930`, `P_0 = 0.240494`, `Q = 0.093437` and `Psi_0 = +0.047057 > s`, and `B_151` below the gate and below the margin line (`P = 0.306210`, `Psi_0 = +0.024757 < s`); no `RES'''` member. A float screen (evidence only) at `L = 600, 800` keeps `Q` near `0.093` at the gate and the margin growing with `L`. The universal far-singleton statement stays **OPEN**; O5 stays **OPEN**.
+
+AUDIT-STATUS: <<Independent audit `o5qboundaudit-20261221` (2026-12-21), [x10-o5-qbound-506-review.md](x10-o5-qbound-506-review.md) §1, verifier `verify_506_x10_o5_qbound_audit.py` (my own code, 143 primes in `[1798133, 1799999]` disjoint from every other O5 set on record, `2681` checks, 0 failed, `OK`, about `264` MB peak per worker): overall **PASS with repairs** R-O5QB-1--R-O5QB-5 (applied on this audit branch); the `Q` form, the corrected `Q`-window direction, the gate collapse and the sufficient bound are re-derived exactly, the two `L = 500` family rows are independently reproduced with a disjoint prime set, the imports are restored to their repaired forms, and the universal far-singleton statement stays **OPEN**; O5 stays **OPEN**.>>
 
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
