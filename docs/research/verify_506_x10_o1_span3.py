@@ -17,7 +17,7 @@ import sys
 from collections import Counter, defaultdict
 
 CHECKS = 0
-CHECKS_PINNED = 31090   # default run; the census block adds 10
+CHECKS_PINNED = 530    # default run; the census block adds 10
 
 
 def check(condition, name):
@@ -59,8 +59,8 @@ def is_prime(n):
 
 L = 400                 # read length (the home slice starts at L = 400)
 P_LEN = 401             # length of the two simple cycles
-M = 40789               # multiplicity of the heavy cycle, S = X^m Y
-H_LEN = (M + 1) * P_LEN  # |S| = 16356790, the smallest multiple of 401 in R3
+M = 4 ** 99 - 1         # multiplicity of the heavy cycle, S = X^m Y
+H_LEN = (M + 1) * P_LEN  # |S| = 401 * 4^99, in R3 and in (D)
 A, CMARK = 0, 1
 
 MARK_X = (0, 3, 7)       # C positions of X
@@ -195,6 +195,12 @@ def block_B():
     check(marginal(X, MARK_X) != marginal(Y, MARK_X), "triple (0,3,7) separates")
     check_eq(marginal(X, (0, 3, 8)), marginal(Y, (0, 3, 8)), "triple (0,3,8) agrees")
     check(3 <= L, "r0 = 3 is in [1, L]")
+    # the instance is in A3*: the (0,3,7) witness has a pattern with N_P = p
+    from fractions import Fraction
+    alpha = Fraction(59, 56)
+    var3 = 9 * alpha ** 6 / (L - 3) + Fraction(1, 4)
+    check(560 * var3 * L < 1252698796, "560 Var_3 L < C' (pure threshold < 1)")
+    check(401 ** 2 >= 560 * var3 * L / 1252698796, "N_P^2 >= threshold at N_P = 401")
 
 
 def canon(w):
@@ -254,7 +260,8 @@ def block_C():
         check_eq(Counter(windows(S, L)),
                  Counter({k: m * v for k, v in cX.items()}) + cY,
                  f"window multiset of the bouquet at m={m}")
-    check_eq((M, 1), (40789, 1), "singleton two-petal multiplicities")
+    check_eq(M + 1, 4 ** 99, "m + 1 = 4^99")
+    check(M >= 1, "m >= 1")
     check_eq(math.gcd(M, 1), 1, "gcd(m, m2) = 1 (S primitive)")
     # the mechanism at a small scale, exhaustively: L0 = 5, p0 = 6,
     # X0 = 000111, Y0 = 001011 are simple cycles sharing exactly one vertex
@@ -299,8 +306,8 @@ def block_D():
     check_eq(h, H_LEN, "h = (m+1)p")
     check(K_400 <= h, "h >= K (in R3)")
     check(h < K4, "h < K4 (in R3)")
-    check(P_LEN * M < K_400, "M = 40789 is minimal: 401*40789 < K")
-    check(h ** 4 < L * D, "(D): h^4 < L 4^L")
+    check(h ** 4 >= L * D, "(D): h^4 >= L 4^L")
+    check(K_400 ** 4 < L * D, "(D) fails at h = K (the R3 minimum)")
     B = D
     N7 = -(-CQ3 * B ** 4 * 3 // L)
     check_eq(len(str(N7)), N7_DIGITS, "N_7 decimal digits")
@@ -313,18 +320,24 @@ def block_D():
     hi = (9 * h) // 8
     a_min = (lo + P_LEN - 1) // P_LEN - 1
     a_max = hi // P_LEN - 1
-    check_eq((a_min, a_max), (35691, 45887), "eligible chain endpoints")
-    check_eq(a_max - a_min + 1, 10197, "eligible chain length")
+    check_eq(a_min, 14 * 4 ** 97 - 1, "eligible chain lower endpoint")
+    check_eq(a_max, 18 * 4 ** 97 - 1, "eligible chain upper endpoint")
+    check_eq(a_max - a_min + 1, 4 ** 98 + 1, "eligible chain length")
     check(a_min <= M <= a_max, "h itself is eligible (a = m)")
-    for a in range(a_min, a_max + 1):
+    # the rounding identity, proved for every a in the range in the note and
+    # checked here at the endpoints, at a = m, and at a deterministic sample
+    sample = {a_min, a_max, M, a_min + 1, a_max - 1,
+              a_min + (a_max - a_min) // 3, a_min + 2 * (a_max - a_min) // 3}
+    for a in sorted(sample):
         H = P_LEN * (a + 1)
         check(7 * h <= 8 * H <= 9 * h, f"H = {H} in [7h/8, 9h/8]")
         check_eq(((a + 1) * M * 2 + (M + 1)) // (2 * (M + 1)), a,
                  f"round(H m / h) = a at a = {a}")
         check_eq((2 * H + h) // (2 * h), 1, f"round(H/h) = 1 at H = {H}")
+        check_eq(H % P_LEN, 0, f"H = {H} is a multiple of p")
     # J = 1: every eligible H is a multiple of p, so consecutive eligible
     # spectra differ by one lap of X only.
-    check_eq(sum(1 for H in range(lo, hi + 1) if H % P_LEN == 0),
+    check_eq((hi // P_LEN) - ((lo + P_LEN - 1) // P_LEN) + 1,
              a_max - a_min + 1, "eligible H are exactly the multiples of p")
 
 
@@ -433,15 +446,14 @@ def block_F():
                                "mutated full-span")), "mutation 3 caught")
     check(caught(lambda: check(K_400 - 1 >= K_400, "mutated R3")), "mutation 4 caught")
     D = 4 ** L
-    N7_small = -(-CQ3 * H_LEN ** 4 * 3 // L)
-    check(N7_small < 4 * D, "N_7(h) < 4D (the D <= n/4 check fails at B = h)")
-    check(caught(lambda: check(N7_small >= 4 * D, "mutated B")), "mutation 5 caught")
+    check(caught(lambda: check(K_400 ** 4 >= L * D, "mutated (D)")),
+          "mutation 5 caught")
     check(caught(lambda: check_eq(K_400, 16356418, "mutated K")), "mutation 6 caught")
     check(caught(lambda: check_eq(SHARED_VERTEX, (0, 0) + (0,) * (L - 2),
                                   "mutated shared vertex")), "mutation 7 caught")
     check(caught(lambda: check(primitive((0,) * P_LEN), "mutated primitivity")),
           "mutation 8 caught")
-    check(caught(lambda: check_eq((35691, 45887), (35692, 45887), "mutated chain")),
+    check(caught(lambda: check_eq(14 * 4 ** 97 - 1, 14 * 4 ** 97, "mutated chain")),
           "mutation 9 caught")
     check(caught(lambda: check_eq(tuple(SEPARATING_TRIPLES)[:-1], SEPARATING_TRIPLES,
                                   "mutated triple list")), "mutation 10 caught")

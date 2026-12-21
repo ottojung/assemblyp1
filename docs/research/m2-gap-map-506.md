@@ -1377,6 +1377,33 @@ not `4`). Nothing is upgraded: the literal band stays **OPEN**
 selector or constant changes, milestone 2 is not claimed, exactly
 `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-21, O1 full-span at `r0 = 3` packet).**
+The note [x10-o1-span3-506.md](x10-o1-span3-506.md) (not independently
+audited; exact verifier [verify_506_x10_o1_span3.py](verify_506_x10_o1_span3.py),
+`530` checks and `540` with `--census`, pinned total, fatal blocks, twelve
+semantic mutations) decides the full-span conjecture of
+[x10-o1-band-506.md](x10-o1-band-506.md) at `r0 = 3` **negatively**. At
+`L = 400`, `p = 401`, the words `X = C A A C A A A C A^393` and
+`Y = C A A C A^393 C A A A` are simple, edge-disjoint, share exactly one
+`(L-1)`-mer, and have equal pair marginals at every lag; `S = X^M Y` with
+`M = 4^99 - 1` has singleton fibre and is primitive (audited two-petal
+theorem), `h = 401 * 4^99` lies in `R3` and satisfies `(D)`, and the eligible
+chain is `H = 401(a+1)` for `14*4^97 - 1 <= a <= 18*4^97 - 1` (`4^98 + 1`
+values, all `0 mod p`), so `J = 1` with varying cycle `X` and `S in PB1`.
+Exhaustively over all `79401` triples, `r0 = 3` and exactly six separate,
+with spans `7,7,397,397,398,398`; no triple of span `L-1` separates. So
+Conjecture 4.2 is **false at `r0 = 3`**. The instance does not refute the
+literal band: its maximal separating span is `L-2`, so `r0 (L - span A) =
+O(1)` there, and the cost question at `17 <= r0 <= L-2` is unchanged and
+stays **OPEN**. It is in `A3*` (`560 Var_3 L < C' < N_P^2 = 401^2`), hence
+outside `TB`, and `r0 >= 4` is untouched. A `p = 401` census over the `79800`
+three-marker sets (`13400` pair-signature groups) finds `1782` shared-one
+pairs, `27` with a full-span separating triple, `45` with an `r0 = 3`
+witness and none, `1710` unclassified, `0` triple-balanced, and only `9`
+with a separating triple at span `L-2`, so the "almost full span"
+strengthening fails too. No branch, selector or constant changes; `O1` stays
+**OPEN** on `Res400`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
