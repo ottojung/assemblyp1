@@ -1,12 +1,32 @@
 # O3 `c = 2` at `(q,rho,d,G,k) = (12,1,12,85,6)`: an exact degree-2 ideal certificate for `cut_1`, degree 2 is minimal, and `E => D` is proved at the instance (#506 milestone 2, exactly `eps = 1/20`)
 
-Status: **research note with an exact certificate and exact finite checks; NOT
-independently audited.** No Lean formalization, no milestone completion, no
-leaf upgraded. Issue #506, milestone 2, exactly `eps = 1/20`, under the scope
-lock in [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
+Status: **research note with an exact certificate and exact finite checks;
+independently audited 2026-12-21**
+([x10-o3-ideal-506-review.md](x10-o3-ideal-506-review.md), PASS with repairs
+R-O3ID-1 to R-O3ID-3 below). No Lean formalization, no milestone completion,
+no leaf upgraded. Issue #506, milestone 2, exactly `eps = 1/20`, under the
+scope lock in [joint-input-linear-goal-506.md](joint-input-linear-goal-506.md).
 Branch `research/506-s50-o3ideal-20261221`, based on `origin/optimal-noisy`
-(`8debeffc`). The exact verifier is
-[verify_506_x10_o3_ideal.py](verify_506_x10_o3_ideal.py).
+(`8debeffc`; the audit branch has since merged `51f45589`). The exact
+verifier is [verify_506_x10_o3_ideal.py](verify_506_x10_o3_ideal.py); the
+independent audit verifier is
+[verify_506_x10_o3_ideal_audit.py](verify_506_x10_o3_ideal_audit.py).
+
+**Audit repair note (2026-12-21, R-O3ID-1 to R-O3ID-3).** Independently
+audited in [x10-o3-ideal-506-review.md](x10-o3-ideal-506-review.md) with
+[verify_506_x10_o3_ideal_audit.py](verify_506_x10_o3_ideal_audit.py)
+(written from scratch, no code shared with the packet verifier; explicit
+word-list engine, the certificate table read as data; `OK` default,
+`--mutate` `17/17` caught, `--rank` `OK`, peak `53` MB). The certificate is
+re-expanded exactly at all `4096` words, twice (engine and `C2-DEFECT`), and
+every published statistic is reproduced. Three statements are narrowed or
+corrected: R-O3ID-1 `ID-CUT` is a CONJECTURE for general `q`
+(R-O3SB-6/R-O3IC-2), not a proved theorem, and is not proved at `q = 12`;
+the instance identity `E_13 = -cut_6` is checked directly at all `4096`
+words; R-O3ID-2 the constant term of `g_1` is `735815855/11710584`, not
+`735815855/23421168`; R-O3ID-3 the independent recheck of the certificate
+through `C2-DEFECT` is not in the packet verifier but in the audit verifier.
+None of the repairs weakens a theorem or a finite count.
 
 This packet continues the `c = 2` chain after the audited packets
 [x10-o3-ed-506.md](x10-o3-ed-506.md) (R-O3ED-1..4, caveats R-O3ED-5..6),
@@ -19,7 +39,8 @@ This packet continues the `c = 2` chain after the audited packets
 [x10-o3-zglocus-506.md](x10-o3-zglocus-506.md) (R-O3ZG-1..4) and the earlier
 O3 notes with their reviews. **All repairs stay in force.** The audited
 statements are used only at their audited scope: `TWO-ARC-CLASS`,
-`C2-FORM`/`C2-DEFECT`, the `E`-system, Lemma E-FIX, Theorem ID-CUT,
+`C2-FORM`/`C2-DEFECT`, the `E`-system, Lemma E-FIX, the `ID-CUT` statement
+(a CONJECTURE for general `q`, R-O3SB-6/R-O3IC-2),
 Corollary `L-IND` (with the R-O3ED-4 dependency), Theorem D-ZERO,
 Theorem LOCUS-ZERO, Theorem REFL (bijection only), Corollary SYM-RED and
 Theorem IDEAL-EQUIV/Corollary EQUIV-ROUTE.
@@ -41,7 +62,9 @@ What is obtained:
   `12` decimal digits. The identity is checked exactly at every binary
   `p in {0,1}^12` by [verify_506_x10_o3_ideal.py](verify_506_x10_o3_ideal.py)
   and was independently rechecked through the definitional `C2-DEFECT`
-  formula (not the bit engine). Here `g_12 = gcd(12,6,79) = 1`.
+  formula (not the bit engine) by
+  [verify_506_x10_o3_ideal_audit.py](verify_506_x10_o3_ideal_audit.py), R-O3ID-3.
+  Here `g_12 = gcd(12,6,79) = 1`.
 - (1b) **Degree 2 is minimal** (PROVED, Sec. 4): no certificate exists with
   multipliers of degree at most `1`. Degree `0` is excluded by exact
   `Fraction` elimination (rank `13`, `cut_1` outside the span); degree `1`
@@ -160,9 +183,10 @@ Support facts (pinned): `666` nonzero terms; per `s` the counts are
 numerator or denominator has `12` decimal digits.
 
 A representative entry (`s = 1`, constant multiplier):
-`g_1` contains the constant term `735815855/23421168`; the full table is in
-the verifier. No uniform pattern was found, matching the zglocus note's
-observation that pinned coefficients have no observed formula.
+`g_1` contains the constant term `735815855/11710584` (R-O3ID-2; the full
+table is in the verifier). No uniform pattern was found, matching the
+zglocus note's observation that pinned coefficients have no observed
+formula.
 
 ### 3.2 Consequence
 
@@ -179,8 +203,8 @@ certificate-based proof, independent of the argument in Sec. 5.
 
 Exact Gaussian elimination over `Q` (`Fraction`) of the `72` forms `E_s`
 gives rank `13`; `cut_1` reduces to a nonzero vector. (`cut_6 = -E_13` lies
-in the span, consistent with Theorem ID-CUT.) `D_m = -sum b_t^2` is also
-outside the span.
+in the span, consistent with the ID-CUT statement, which is a CONJECTURE for
+general `q`, R-O3SB-6.) `D_m = -sum b_t^2` is also outside the span.
 
 ### 4.2 No degree-1 certificate
 
@@ -203,11 +227,12 @@ certificate of Sec. 3 is minimal in degree.
 This section does not use the certificate.
 
 **Lemma 5.1 (`E_13 = -cut_6`).** At the instance, for every binary `p`,
-`E_13(p) = -cut_6(p)`. This is Theorem ID-CUT (audited, PROVED for every
-`q`) with `k = 6`, `s = 13`: `s >= k`, `s = 1 = rho (mod 12)`, together with
-Corollary `L-IND` at `s = 13 <= G-q-k = 67` (the transfer audited in R-O3ED-4).
-The verifier also checks the identity directly at all `4096` words, so the
-conclusion does not depend on the transfer.
+`E_13(p) = -cut_6(p)`. This is the ID-CUT statement (audited, but a
+**CONJECTURE** for general `q`, R-O3SB-6/R-O3IC-2; it is not proved at
+`q = 12`) with `k = 6`, `s = 13`: `s >= k`, `s = 1 = rho (mod 12)`, together
+with Corollary `L-IND` at `s = 13 <= G-q-k = 67` (the transfer audited in
+R-O3ED-4). The verifier also checks the identity directly at all `4096`
+words, so the conclusion does not depend on the transfer.
 
 **Lemma 5.2 (six-periodic `E`-zero words).** Among the `64` binary words
 with `p_{c+6} = p_c` for every `c`, exactly the two constant words are
@@ -232,9 +257,9 @@ carry real information, but no *general* argument at `K = G-k` is proved
 here. The following is all that is proved for general parameters:
 
 - At `L = G`, if a lag `s = rho (mod q)` with `k <= s <= G-k-q` exists, then
-  `E`-zero implies `cut_k = 0` (Corollary CUT-LAG, from the audited ID-CUT
-  and `L-IND`). If moreover `gcd(q,k) | gcd(q,G-k)`, then `E => D`
-  (Corollary ONE-CUT).
+  `E`-zero implies `cut_k = 0` (Corollary CUT-LAG, conditional on the
+  ID-CUT conjecture and on `L-IND`). If moreover
+  `gcd(q,k) | gcd(q,G-k)`, then `E => D` (Corollary ONE-CUT).
 - At this instance `gcd(12,6) = 6` does **not** divide `gcd(12,79) = 1`, so
   ONE-CUT does not apply; the finite check on `2^6` words is what closes it.
 - A general argument would need: `cut_k = 0` on `Z_L`, then `E`-zero on the
@@ -252,7 +277,8 @@ here. The following is all that is proved for general parameters:
   (Sec. 4).
 - `E => D` at the instance, twice (Secs. 3.2 and 5), hence
   `Z_G = locus(g_12)` and the `k <-> G-k` symmetry at the instance.
-- Lemma 5.1 as an instance identity (ID-CUT is audited).
+- Lemma 5.1 as an instance identity (ID-CUT is a CONJECTURE for general `q`;
+  the instance identity is checked directly).
 
 **Computed exact, complete only for the stated finite range.**
 
@@ -331,7 +357,8 @@ PROVED. Exact finite computations, complete only for the stated range: the
 `64`-word stratum, the `E`-zero set, the certificate table. Conjecture:
 `Z-G-LOCUS` in general. Imported audited at their audited scope:
 `TWO-ARC-CLASS`, `C2-FORM`/`C2-DEFECT`, the `E`-system, Lemma E-FIX,
-Theorem ID-CUT, Corollary `L-IND` (R-O3ED-4), Theorem D-ZERO,
+the ID-CUT statement (a CONJECTURE for general `q`, R-O3SB-6/R-O3IC-2),
+Corollary `L-IND` (R-O3ED-4), Theorem D-ZERO,
 Theorem LOCUS-ZERO, Theorem REFL (bijection only), Corollary SYM-RED,
 Theorem IDEAL-EQUIV/Corollary EQUIV-ROUTE, and the repairs listed in the
 header. No Lean, no general lower bound, no milestone completion.
@@ -342,9 +369,10 @@ sections; exact arithmetic; `p` ranges over every binary `q`-periodic word;
 `k` non-orbit (`q ∤ k`, `q ∤ (G-k)`) in the chain statements, here
 `k = 6`, `G-k = 79`, `q = 12`. The `E_13 = -cut_6` transfer through
 `L-IND` inherits the R-O3ED-4 dependency on `M-IND`, proved in
-[x10-o3-dindfix-506.md](x10-o3-dindfix-506.md) (R-O3DF-1); the verifier
-rechecks the instance identity directly, so the conclusion does not depend
-on it.
+[x10-o3-dindfix-506.md](x10-o3-dindfix-506.md) (R-O3DF-1), and its `ID-CUT`
+input is a CONJECTURE for general `q` (R-O3SB-6/R-O3IC-2), not proved at
+`q = 12`; the verifier rechecks the instance identity directly, so the
+conclusion does not depend on either.
 
 **Evidence.** Secs. 3-5 and [verify_506_x10_o3_ideal.py](verify_506_x10_o3_ideal.py)
 (`688128` engine checks, `4096` certificate evaluations with `0` failures,
