@@ -1004,6 +1004,8 @@ def pin_note(text, gtext):
         "cyclic distance `b + 1 >= 16`",
         "`0.87`-`2.27`",
         "below `10^6`",
+        "The screen is evidence only and no crossing claim is proved",
+        "no proof line uses them",
         "unaudited",
     ]
     norm = " ".join(text.split())
@@ -1150,6 +1152,12 @@ def main():
     block_note()
     if do_mut:
         block_mutations()
+    try:
+        import resource
+        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        print("peak memory %.1f MB" % (rss / 1024.0))
+    except Exception:
+        pass
     print("%d checks, %d failed" % (CHECKS, len(FAILS)))
     print("OK" if not FAILS else "FAILED")
     print("elapsed %.1fs" % (time.time() - t0))

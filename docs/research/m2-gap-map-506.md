@@ -5875,6 +5875,8 @@ the gate is bracketed between `P = 0.335228692430462` (`F1_140`) and
 `s` by more than `0.018`. The universal far-singleton statement stays
 **OPEN**; O5 stays **OPEN**.
 
+AUDIT-STATUS: <<Independent audit `o5far2audit-20261221` (2026-12-21), [x10-o5-far2-506-review.md](x10-o5-far2-506-review.md) §1, verifier `verify_506_x10_o5_far2_audit.py` (my own code, 112 primes in `[2598367, 2599999]` disjoint from every other O5 set on record, `2676` checks default, `2703` with `--mutations`, 0 failed, `OK`, `305.3 MB` peak): overall **PASS with repairs** R-O5F2-1--R-O5F2-3 (applied on this audit branch); the `Q` form, the no-hit threshold identity, the `Q` window and the obstruction tuple are re-derived exactly, the three family rows are independently reproduced with a disjoint prime set, the recorded failed approaches are not used as proof lines, and the universal far-singleton statement stays **OPEN**.>>
+
 **Closes M2 if proved?** It is needed for `X10'`; alone it does not close M2.
 
 ### O6. `(H_conn)` for the order-15 Euler branch (E24) — CLOSED
