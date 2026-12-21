@@ -599,7 +599,7 @@ def parse_note(text):
     if not m:
         raise Reject("D formula not found")
     values["D"] = tuple(int(x) for x in m.groups())
-    m = re.search(r"k = \|F\| = (\d+) at L >= 2000,  s = ceil\(log2\(k\+1\)\) = (\d+),  u = ti \+ (\d+)\.", text)
+    m = re.search(r"k = \|F\| = (\d+) at L >= 2000,  s = (\d+) \(2\^s >= k\+1\),  u = ti \+ (\d+)\.", text)
     if not m:
         raise Reject("family line not found")
     values["family"] = tuple(int(x) for x in m.groups())
@@ -609,9 +609,9 @@ def parse_note(text):
 # every occurrence of each token must have the pinned value, and the number
 # of occurrences is pinned too, so a mutation anywhere is caught
 TOKEN_PINS = (
-    ("C0_205", r"(2\^205)(?!\d)", "2^205", 31),
+    ("C0_205", r"(2\^205)(?!\d)", "2^205", 33),
     ("C0_210", r"(2\^210)(?!\d)", "2^210", 6),
-    ("10^13", r"(10\^13)(?!\d)", "10^13", 31),
+    ("10^13", r"(10\^13)(?!\d)", "10^13", 33),
     ("10^18", r"(10\^18)(?!\d)", "10^18", 18),
     ("48001", r"(48001)(?!\d)", "48001", 5),
     ("2^4148", r"(2\^4148)(?!\d)", "2^4148", 28),
@@ -707,6 +707,11 @@ def main(argv=None):
         here = Path(__file__).resolve().parent
         text = (here / NOTE).read_text(encoding="utf-8")
         block_pins(text)
+        # the total is pinned per mode (the pin itself is the last check)
+        PINNED = {(False, False): 255018, (True, False): 1895576,
+                  (False, True): 255018, (True, True): 1895576}
+        check_eq(CHECKS + 1, PINNED[(args.long, args.mutations)],
+                 "pinned total")
 
     print(f"OK: {CHECKS} exact checks passed")
     return 0
