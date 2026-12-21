@@ -1406,6 +1406,34 @@ triple at span `L-2`, so the "almost full span" strengthening fails too. No bran
 
 **AUDIT-STATUS (2026-12-21, O1 full-span at `r0 = 3` audit).** Independent audit [x10-o1-span3-506-review.md](x10-o1-span3-506-review.md) §0. Verdicts of [x10-o1-span3-506.md](x10-o1-span3-506.md) (verifier written for the audit, [verify_506_x10_o1_span3_audit.py](verify_506_x10_o1_span3_audit.py), `570` exact checks with a pinned total, about `25`-`60` s and `32` MB peak RSS; the packet verifier reruns green at `530` checks, `540` with `--census`): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1SP-1-R-O1SP-3 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. The counterexample is re-derived from scratch: the pair is simple, edge-disjoint, shares exactly one vertex and is pair-balanced at every lag; `S = X^M Y` is a primitive singleton-fibre truth; `h = 401 * 4^99` lies in `R3`, satisfies `(D)`, and the chain `H = 401(a+1)` has `J = 1` with varying cycle `X`; `r0 = 3`; and the exhaustive scan of all `79401` triples gives exactly the six separating triples with maximal span `L-2`, so Conjecture 4.2 is false at `r0 = 3`. The census is reproduced in full (`13400` groups, `1782` shared-one pairs, none triple-balanced, `27` full-span, `1755` without, `45` with a small witness, `9` at span `L-2`). The repairs are: R-O1SP-1 the note said the verifier checks `401` lags, it checks the `400` lags `0 <= t <= L-1` (the definition's range; the argument gives every `t`); R-O1SP-2 the `A3*` variance used `L-3` (the degree) instead of `L-7` (the witness span), so `Var_P = 9 alpha^6/(L-7) + 1/4`; `560 Var_P L = 63015.8... < C'`, and the conclusion `S in A3*` is unchanged (the packet verifier is corrected too, same check count); R-O1SP-3 the chain's `[L,U]` range is non-binding (`L <= 7h/8`, `9h/8 <= 4^L <= U`), which the proof now states. The branch history is verified: the force-push left every commit tree identical (only the `Co-authored-by` trailer was added; pre-force-push commits in the reflog), and all four commits are signed. Nothing is upgraded: the literal band stays **OPEN**, `r0 >= 4` and `TB cap C_506` are untouched, `r0 <= L-1` stays **OPEN** (R-O1P-1), no branch, selector or constant changes, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-21, O1 `r0 = 4` with four or more markers).**
+The note [x10-o1-r04-506.md](x10-o1-r04-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_r04.py](verify_506_x10_o1_r04.py), `3183`
+checks with a pinned total, fatal blocks and semantic mutations, about `0.3` s)
+attacks the `r0 = 4` analogue of the full-span question (Definition 1.2 there:
+every `S in PB1` with `r0 = 4` has a separating `4`-set of span `L-1`; it stays
+**OPEN**). New **proved**: for prime `p`, `0/1` circular words of the same
+length `p` with equal degree-`2,3` marginals at every offset are rotations
+(Theorem 2.1, exact group-algebra argument), and when `L >= 2p/3+1` the
+windowed marginals suffice (Corollary 2.2), so an equal-length two-petal truth
+there is not triple-balanced and has no `r0 = 4` (Corollary 2.3; includes
+`p = 401`, `L = 400`). The composite-`p` zero case stays open (Remark 2.4).
+At the difference level full span at `r0 = 4` is **refuted** exactly: at
+`L = 6` an explicit word `S` of length `465` and a simple `31`-cycle `C` are
+`3`-balanced against `C`, have `r0 = 4`, every separating `4`-set has span
+`<= L-2`, and no full-span `4`-set separates (Theorem 3.1, exact certificate),
+so a proof of the analogue must use the singleton fibre. Every `C_506` route
+to a witness needs the shared-one exclusion (Conjecture 5.1 of
+[x10-o1-share-506.md](x10-o1-share-506.md)), length rigidity (Conjecture 2.3 of
+[x10-o1-rig-506.md](x10-o1-rig-506.md)) or `TB cap C_506` nonempty, all
+**OPEN**. The exact full-window second-moment matrix is
+`M^{tensor L} diag(mu) (M^{tensor L})^T` with inverse
+`K^{tensor L} diag(mu)^{-1} K^{tensor L}`, and the exact optimal second-moment
+ratio over all weights is `p^2 h^2 sum_y (mu-mu_C)^2/mu` (Theorems 4.1-4.2);
+the product-weight optimum stays open (Remark 4.3). No branch, selector or
+constant changes, `TB cap C_506` and `r0 <= L-1` (R-O1P-1) stay **OPEN**, and
+`O1` stays **OPEN** on `Res400`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
