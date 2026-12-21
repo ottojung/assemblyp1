@@ -97,14 +97,14 @@ EXACT = {}
 # Psi_0, L) at their printed precision (the decisions use the exact values
 # computed in [C] for the new words; the controls are consistency pins).
 CONTROLS = [
-    ("F1_139", Fr("0.337649816806154"), Fr("0.243783612145615"), Fr("0.049917407485076"), 400),
-    ("F1_140", Fr("0.335228692430462"), Fr("0.241562960123128"), Fr("0.047897227815795"), 400),
-    ("F1_141", Fr("0.332823659837399"), Fr("0.239362536266766"), Fr("0.045901412696133"), 400),
-    ("W_hi", Fr("0.382081604771662"), Fr("0.285308776230073"), Fr("0.088535947688484"), 400),
-    ("W_lo", Fr("0.303814505127024"), Fr("0.213282980106512"), Fr("0.022751455086000"), 400),
-    ("X6080", Fr("0.410281486946032"), Fr("0.313971852066425"), Fr("0.117662000000000"), 400),
-    ("B_139", Fr("0.333930279088679"), Fr("0.240493682408931"), Fr("0.047057085729183"), 500),
-    ("B_151", Fr("0.306209681913897"), Fr("0.215483337656947"), Fr("0.024756993399997"), 500),
+    ("F1_139", Fr("0.337649816806154"), Fr("0.243783612145615"), 400),
+    ("F1_140", Fr("0.335228692430462"), Fr("0.241562960123128"), 400),
+    ("F1_141", Fr("0.332823659837399"), Fr("0.239362536266766"), 400),
+    ("W_hi", Fr("0.382081604771662"), Fr("0.285308776230073"), 400),
+    ("W_lo", Fr("0.303814505127024"), Fr("0.213282980106512"), 400),
+    ("X6080", Fr("0.410281486946032"), Fr("0.313971852066425"), 400),
+    ("B_139", Fr("0.333930279088679"), Fr("0.240493682408931"), 500),
+    ("B_151", Fr("0.306209681913897"), Fr("0.215483337656947"), 500),
 ]
 
 
@@ -236,7 +236,7 @@ def _worker(job):
     return nm, out
 
 
-CACHE_USED = [False]
+CACHE_SPOTS = [0]   # number of cached residues re-validated
 
 
 def run_family():
@@ -282,7 +282,6 @@ def run_family():
     # fresh spot re-validation of cached residues
     for nm, S, primes, saved, path in tasks:
         if saved:
-            CACHE_USED[0] = True
             wd = fs.Word(S)
             fast = fs.prep_fast(wd)
             for p in primes[:2]:
@@ -290,6 +289,7 @@ def run_family():
                     r, wp = fs.residues(wd, p, fast)
                     check(saved[p] == r + [wp],
                           "[C] %s cached residue at %d revalidated" % (nm, p))
+                    CACHE_SPOTS[0] += 1
     todo = [(nm, S, primes, saved, chunk) for nm, S, primes, saved, _ in tasks]
     results = {}
     if jobs == 2 and len(todo) == 3:
@@ -363,7 +363,7 @@ def block_decisions():
     check(qs["Y105"] > qs["Y110"] > qs["Y120"],
           "[D] the exact Q is strictly ordered Y105 > Y110 > Y120")
     # imported exact controls of the merged record, in their repaired forms
-    for nm, P, P0, psi0, Lx in CONTROLS:
+    for nm, P, P0, Lx in CONTROLS:
         Q = P - P0
         check(Q < gate_lo_at(Lx), "[D] control %s has Q below its gate constant" % nm)
         if P > Fr(1, 3):
@@ -506,9 +506,9 @@ def main():
     block_decisions()
     if not compute_only:
         block_note()
-    # assert the total check count: 2692 with a full cache (6 spot
-    # revalidations), 2686 cold (the same run without them)
-    expected = 2692 if CACHE_USED[0] else 2686
+    # assert the total check count: 2686 plus one per spot revalidation
+    # of a cached residue (6 with the full cache, 0 cold)
+    expected = 2686 + CACHE_SPOTS[0]
     if fs.CHECKS != expected:
         fs.FAILS.append("[all] total check count %d != %d" % (fs.CHECKS, expected))
     print("%d checks, %d failed" % (fs.CHECKS, len(fs.FAILS)))
