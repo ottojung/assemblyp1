@@ -1436,6 +1436,63 @@ constant changes, `TB cap C_506` and `r0 <= L-1` (R-O1P-1) stay **OPEN**, and
 
 **AUDIT-STATUS (2026-12-21, O1 `r0 = 4` four-marker audit).** Independent audit [x10-o1-r04-506-review.md](x10-o1-r04-506-review.md) §0. Verdicts of [x10-o1-r04-506.md](x10-o1-r04-506.md) (verifier written for the audit, [verify_506_x10_o1_r04_audit.py](verify_506_x10_o1_r04_audit.py), `5982` exact checks with a pinned total, about `8`-`21` s and `19` MB peak RSS; the packet verifier reruns green at `3183` checks, about `1` s): Overall for merge into `optimal-noisy`: **PASS with repairs** R-O1R4-1-R-O1R4-4 (applied on this audit branch); every packet item passes after the repairs and O1 stays **OPEN**. The `r0 = 4` statement (`FS(4)`) and the rotation theorem are re-derived: the prime-`p` group-algebra proof is correct (the zero case needs the empty word separated, R-O1R4-4), the windowed form is exact with the gap criterion (exhaustively checked for `p <= 9`), and the `L = 6` certificate is rebuilt from scratch, including an explicit Euler circuit `S` of length `465`: `E` is a circulation with all order-`1,2,3` marginals zero, every full-span `4`-marginal zero, the short `(0,1,2,3)`/`0000` marginal `2`, negative support exactly the simple `31`-cycle `C`, and `c_S = E + 15C` connected with `465` windows, so `S` is `3`-balanced against `C`, `r0 = 4` and every separating `4`-set has span at most `L-2`. The full-window weight is exact at `L = 2` on two truths by direct read-law enumeration (`M^{otimes L} diag(mu) (M^{otimes L})^T`, inverse `K^{otimes L} diag(mu)^{-1} K^{otimes L}`, quadratic form), and the Cauchy-Schwarz ratio is re-derived. The repairs are: R-O1R4-1 the `r0 = 4` motivation is narrowed to `L = 400` (`TB` is triple-balanced at `L = 400`, R-TB1); R-O1R4-2 verdict row 4 no longer says "no `r0 <= L`" (a non-triple-balanced truth has `r0 = 3`) and qualifies "not in `TB`" to `L = 400`; R-O1R4-3 (4.2) is the exact full-family variance optimum, not an upper bound (the maximizer has mean zero); R-O1R4-4 the empty-`Y` case in the rotation proof. Nothing is upgraded: `FS(4)`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays `LABEL: OPEN`, no branch, selector or constant changes, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
 
+**Progress, not a closure (2026-12-21, O1 full-window product-weight packet).**
+The note [x10-o1-jointw-506.md](x10-o1-jointw-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_jointw.py](verify_506_x10_o1_jointw.py), `1005`
+checks with a pinned total, fatal blocks and semantic mutations, about `18` s and
+`15` MB peak RSS) re-derives the exact full-window joint weight
+`w* = K^{tensor L} z*`, `z* = (mu_S - mu_C)/mu_S`, with exact value
+`chi^2 = p^2 h^2 sum_y (mu_S - mu_C)^2/mu_S` ([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §2;
+the audited original is [x10-o1-r04-506.md](x10-o1-r04-506.md) Theorems 4.1-4.2,
+R-O1R4-3), and attacks the product-weight arm: in the `z` coordinates the product
+weights are exactly the pure tensors, the exact slice decomposition
+`kappa = sum_a w_a cos_a^2` holds ([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §3.2), and it
+gives the exact bound `G_v^2/V_v <= chi^2` for the product arm
+([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §3.4), attained iff `z*` is a pure tensor,
+which is decidable by a flattening rank (§3.3). The exact best product weight in
+general is a best rank-one approximation and is obstructed for a closed form
+([x10-o1-jointw-506.md](x10-o1-jointw-506.md) §4); exact rational branch and bound
+certifies `kappa in [0.96590..., 0.99]` on one pinned instance and
+`[0.52743..., 0.60]` on another (§3.5). The `r0 = 4` fallback is already covered by
+the merged audited [x10-o1-r04-506.md](x10-o1-r04-506.md) (`FS(4)` stays OPEN).
+Nothing is upgraded: `J* = TB`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1), the
+shared-one exclusion and length rigidity stay **OPEN**, no branch, selector or
+constant changes, `O1` stays **OPEN** on `Res400`, milestone 2 is not claimed,
+exactly `epsilon = 1/20`, and there is no `axiom`/`sorry`/`admit`.
+
+**AUDIT-STATUS (2026-12-21, O1 full-window product-weight audit).**
+Independent audit [x10-o1-jointw-506-review.md](x10-o1-jointw-506-review.md)
+§0. Verdicts of [x10-o1-jointw-506.md](x10-o1-jointw-506.md) (verifier
+written for the audit,
+[verify_506_x10_o1_jointw_audit.py](verify_506_x10_o1_jointw_audit.py),
+`1856` exact checks with a pinned total, about `17` s and `17` MB peak RSS;
+the packet verifier reruns green at `1005` checks, about `16` s and `12` MB
+peak RSS): Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-O1JW-1-R-O1JW-7 (applied on this audit branch); every packet item passes
+after the repairs and O1 stays **OPEN**. The exact full-window weight
+`w* = K^{tensor L} z*`, `z* = (mu_S - mu_C)/mu_S`, and the exact value
+`chi^2 = p^2 h^2 sum_y (mu_S-mu_C)^2/mu_S` are re-derived and checked exactly,
+the second-moment matrix `M^{tensor L} diag(mu_H) (M^{tensor L})^T` and its
+inverse `K^{tensor L} diag(mu_H)^{-1} K^{tensor L}` are checked entrywise at
+`L = 2` against a direct read-law enumeration, every pinned value of the note
+is reproduced, and the product-arm claims are checked: product weights are
+exactly the pure tensors, the slice decomposition is an inequality with
+equality at the optimal slice, `kappa <= 1`, and `G_v^2/V_v <= chi^2` on the
+product arm. The repairs are: R-O1JW-1 the upper-bound proof of Theorem 2.2
+used `Var <= z^T D z` in the wrong direction (the shift to mean zero replaces
+it); R-O1JW-2 the `F_a` display omitted the factor `mu_t(a)` and Theorem 3.2
+(3.2) were stated as equalities for every `z_t` (they are inequalities with
+equality at the optimum); R-O1JW-3 the middle equality
+`N^2/Var = p^2 h^2 kappa` of Theorem 3.6 is false when the mean is nonzero
+(the final `J*` bound is unaffected); R-O1JW-4 the covariance coordinates;
+R-O1JW-5 the rank-`1` purity criterion is rank at most `1`; R-O1JW-6 the
+packet verifier's vacuous `1/4` check; R-O1JW-7 the ratio name in Proposition
+3.8. Nothing is upgraded: `J* = TB`, `TB cap C_506`, `r0 <= L-1` (R-O1P-1),
+the shared-one exclusion and length rigidity stay **OPEN**, ENTRY E10 stays
+`LABEL: OPEN`, no branch, selector or constant changes, `O1` stays **OPEN**
+on `Res400`, milestone 2 is not claimed, exactly `epsilon = 1/20`, and there
+is no `axiom`/`sorry`/`admit`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
