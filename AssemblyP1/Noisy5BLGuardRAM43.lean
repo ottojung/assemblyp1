@@ -561,25 +561,28 @@ theorem qPreD_runs {n L u : ℕ} (hLa : LayoutW n L u) (s : State (width n L)) (
     (fun r hr => regVal_of_run_frame hrun (preserves_of_subset (by decide) hr)), rfl⟩
 
 
-/-- The suffix of the setup after the start pointer and read count. -/
-def qSufCode : Code :=
+/-- The table setup before the read-loop bases: cardinality, start pointer,
+table pointer, cardinality store and eight-word zeroing. -/
+def qHalfCode : Code :=
+  .seq (.seq (block qCardBlock) (block qPreA2))
+    (.seq (.seq (block qPreB1) (block qStore))
+      (.seq (block zero4)
+        (.seq (.prim (Instr.bin .add rAdr rAdr rOne)) (block zero4))))
+
+/-- The suffix of `qHalfCode` after the start pointer and read count. -/
+def qAfterA : Code :=
   .seq (.seq (block qPreB1) (block qStore))
     (.seq (block zero4)
-      (.seq (.prim (Instr.bin .add rAdr rAdr rOne))
-        (.seq (block zero4) (block qPreD))))
+      (.seq (.prim (Instr.bin .add rAdr rAdr rOne)) (block zero4)))
 
-/-- The whole group setup: cardinality, start pointer, table pointer, cardinality
-store, eight-word zeroing and the read-loop bases. -/
-def qPreCode : Code := .seq (.seq (block qCardBlock) (block qPreA2)) qSufCode
+/-- The whole group setup: the half above and the read-loop bases. -/
+def qPreCode : Code := .seq qHalfCode (block qPreD)
 
-/-- The written registers of the setup are contained in this list. -/
-theorem qPreCode_written :
-    ∀ d, d ∈ writtenCode qPreCode →
-      d ∈ [rCard, rTmp, rTmp2, rPtr, rI, rGptr, rAdr, rCnt, rSumBase, rSqBase] := by
-  decide
-
-set_option maxHeartbeats 3000000 in
-theorem qPreCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
+set_option maxHeartbeats 1200000 in
+/-- **The first half of the group setup.**  It computes the group start, the
+cardinality, the table pointer, stores the cardinality, zeroes the eight
+remaining words and leaves the first four sums zeroed. -/
+theorem qHalfCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
     (hL2 : 2 ≤ L)
     (s : State (width n L)) (j : ℕ) (hj : j < GQ u)
     (hG : regVal s rG = j)
@@ -587,21 +590,19 @@ theorem qPreCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
     (hNine : regVal s rNine = 9) (hBase : regVal s rBase = rbW n L u)
     (hLr : regVal s rL = L) (hNr : regVal s rN = n) (hOne : regVal s rOne = 1)
     (hCnt0 : CntMem s cbW (fun _ => 0)) :
-    ∃ t, Runs qPreCode s t 87 ∧
+    ∃ t, Runs qHalfCode s t 73 ∧
       regVal t rI = (qGroup n (GQ u) j).card ∧
       regVal t rPtr = rbW n L u + qStart n (GQ u) j * L ∧
       regVal t rGptr = qBaseW n L + 9 * j ∧
       regVal t rAdr = qBaseW n L + 9 * j + 8 ∧
-      regVal t rCnt = cbW ∧
-      regVal t rSumBase = qBaseW n L + 9 * j + 1 ∧
-      regVal t rSqBase = qBaseW n L + 9 * j + 5 ∧
+      regVal t rG = j ∧ regVal t rGt = GQ u ∧ regVal t rQBase = qBaseW n L ∧
+      regVal t rNine = 9 ∧ regVal t rBase = rbW n L u ∧
+      regVal t rL = L ∧ regVal t rN = n ∧ regVal t rOne = 1 ∧
       CntMem t cbW (fun _ => 0) ∧
       AccMem t (qBaseW n L + 9 * j + 1) (qBaseW n L + 9 * j + 5)
         (fun _ => 0) (fun _ => 0) ∧
       memVal t (qBaseW n L + 9 * j) = (qGroup n (GQ u) j).card ∧
-      MemEqExcept s t (fun x =>
-        (qBaseW n L + 9 * j ≤ x ∧ x < qBaseW n L + 9 * j + 9) ∨
-        (cbW ≤ x ∧ x < cbW + 4)) := by
+      MemEqExcept s t (fun x => qBaseW n L + 9 * j ≤ x ∧ x < qBaseW n L + 9 * j + 9) := by
   -- A: the cardinality block
   obtain ⟨sA, hA1, hCardA, hTmpA, hTmp2A⟩ :=
     qCardBlock_runs hF hLa s j hj hG hOne hGt hNr
@@ -619,16 +620,18 @@ theorem qPreCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
   have hGB : regVal sB rG = j := (hA2fr rG (by decide)).trans (hA1fr rG (by decide) |>.trans hG)
   have hNineB : regVal sB rNine = 9 :=
     (hA2fr rNine (by decide)).trans ((hA1fr rNine (by decide)).trans hNine)
-  have hQbB : regVal sB rQBase = qBaseW n L :=
-    (hA2fr rQBase (by decide)).trans ((hA1fr rQBase (by decide)).trans hQb)
+  have hQbB : regVal sB rQBase = qBaseW n L := by
+    have := hA2fr rQBase (by decide)
+    rw [this]
+    exact (hA1fr rQBase (by decide)).trans hQb
   obtain ⟨sC, hB1run, hGptrC, hB1fr, hB1mem⟩ := qPreB1_runs hLa sB j hj hGB hNineB hQbB
   -- the store
   have hCardC : regVal sC rCard = (qGroup n (GQ u) j).card :=
     (hB1fr rCard (by decide)).trans ((hA2fr rCard (by decide)).trans hCardA)
-  have hOneC : regVal sC rOne = 1 := (hB1fr rOne (by decide)).trans ((hA2fr rOne (by decide)).trans ((hA1fr rOne (by decide)).trans hOne))
+  have hOneC : regVal sC rOne = 1 :=
+    (hB1fr rOne (by decide)).trans ((hA2fr rOne (by decide)).trans ((hA1fr rOne (by decide)).trans hOne))
   obtain ⟨sD, hSrun, hMemD, hAdrD, hSfr, hSfrM⟩ := qStore_runs sC j hGptrC hCardC hOneC (by
     have := hLa.hQw
-    have hGptrC' : qBaseW n L + 9 * j < 2 ^ width n L := by omega
     omega)
   -- the first zero4
   have hTmpD : regVal sD rTmp = 0 :=
@@ -653,41 +656,46 @@ theorem qPreCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
   obtain ⟨sG, hZ2, hz2, hAdrG, hOneG, hTmpG, hZ2fr⟩ :=
     zero4_runs sF (qBaseW n L + 9 * j + 5) hAdrF hOneF hTmpF (by
       have := hLa.hQw; omega)
-  -- the bases
-  have hGptrG : regVal sG rGptr = qBaseW n L + 9 * j :=
-    (regVal_of_run_frame hZ2 (preserves_of_subset (by decide) (by decide : rGptr ∉ [rAdr]))).trans
-      ((regVal_of_run_frame hAD1 (preserves_of_subset (by decide) (by decide : rGptr ∉ [rAdr]))).trans
-      ((regVal_of_run_frame hZ1 (preserves_of_subset (by decide) (by decide : rGptr ∉ [rAdr]))).trans
-      ((hSfr rGptr (by decide)).trans hGptrC)))
-  have hOneG' : regVal sG rOne = 1 := hOneG
-  obtain ⟨sH, hDrun, hCntH, hSumH, hSqH, hTmp2H, hDfr, hDmem⟩ :=
-    qPreD_runs hLa sG j hj hGptrG hOneG'
   -- the composed run
   have hA : Runs (.seq (block qCardBlock) (block qPreA2)) s sB (1 + 15 + 9) := Runs.seq hA1 hA2
   have hB : Runs (.seq (block qPreB1) (block qStore)) sB sD (1 + 5 + 7) := Runs.seq hB1run hSrun
   have hC : Runs (.seq (block zero4) (.seq (.prim (Instr.bin .add rAdr rAdr rOne))
-      (.seq (block zero4) (block qPreD)))) sD sH
-      (1 + 15 + (1 + 1 + (1 + 15 + 13))) :=
-    Runs.seq hZ1 (Runs.seq hAD1 (Runs.seq hZ2 hDrun))
-  have hSuf : Runs qSufCode sB sH
-      (1 + (1 + 5 + 7) + (1 + 15 + (1 + 1 + (1 + 15 + 13)))) := Runs.seq hB hC
-  have hrun : Runs qPreCode s sH 87 := by
-    have hAll := Runs.seq hA hSuf
-    have hc : 1 + (1 + 15 + 9) + (1 + (1 + 5 + 7) + (1 + 15 + (1 + 1 + (1 + 15 + 13)))) = 87 := by
+      (block zero4))) sD sG (1 + 15 + (1 + 1 + 15)) :=
+    Runs.seq hZ1 (Runs.seq hAD1 hZ2)
+  have hAfterA : Runs qAfterA sB sG
+      (1 + (1 + 5 + 7) + (1 + 15 + (1 + 1 + 15))) := Runs.seq hB hC
+  have hrun : Runs qHalfCode s sG 73 := by
+    have hAll := Runs.seq hA hAfterA
+    have hc : 1 + (1 + 15 + 9) + (1 + (1 + 5 + 7) + (1 + 15 + (1 + 1 + 15))) = 73 := by
       norm_num
     exact hc ▸ hAll
-  -- register values at the final state
-  have hI_H : regVal sH rI = (qGroup n (GQ u) j).card :=
-    (regVal_of_run_frame hSuf (by decide : preserves rI qSufCode)).trans hIB
-  have hPtr_H : regVal sH rPtr = rbW n L u + qStart n (GQ u) j * L :=
-    (regVal_of_run_frame hSuf (by decide : preserves rPtr qSufCode)).trans hPtrB
-  have hGptr_H : regVal sH rGptr = qBaseW n L + 9 * j :=
-    (regVal_of_run_frame hDrun (preserves_of_subset (by decide) (by decide : rGptr ∉
-      [rCnt, rSumBase, rSqBase, rTmp2]))).trans hGptrG
-  have hAdr_H : regVal sH rAdr = qBaseW n L + 9 * j + 8 :=
-    (regVal_of_run_frame hDrun (preserves_of_subset (by decide) (by decide : rAdr ∉
-      [rCnt, rSumBase, rSqBase, rTmp2]))).trans (by rw [hAdrG])
-  -- the memory frame: the setup touches only the group's nine words and the count table
+  -- registers at the end
+  have hI_G : regVal sG rI = (qGroup n (GQ u) j).card :=
+    (regVal_of_run_frame hAfterA (by decide : preserves rI qAfterA)).trans hIB
+  have hPtr_G : regVal sG rPtr = rbW n L u + qStart n (GQ u) j * L :=
+    (regVal_of_run_frame hAfterA (by decide : preserves rPtr qAfterA)).trans hPtrB
+  have hG_G : regVal sG rG = j :=
+    (regVal_of_run_frame hrun (by decide : preserves rG qHalfCode)).trans hG
+  have hGt_G : regVal sG rGt = GQ u :=
+    (regVal_of_run_frame hrun (by decide : preserves rGt qHalfCode)).trans hGt
+  have hQb_G : regVal sG rQBase = qBaseW n L :=
+    (regVal_of_run_frame hrun (by decide : preserves rQBase qHalfCode)).trans hQb
+  have hNine_G : regVal sG rNine = 9 :=
+    (regVal_of_run_frame hrun (by decide : preserves rNine qHalfCode)).trans hNine
+  have hBase_G : regVal sG rBase = rbW n L u :=
+    (regVal_of_run_frame hrun (by decide : preserves rBase qHalfCode)).trans hBase
+  have hLr_G : regVal sG rL = L :=
+    (regVal_of_run_frame hrun (by decide : preserves rL qHalfCode)).trans hLr
+  have hNr_G : regVal sG rN = n :=
+    (regVal_of_run_frame hrun (by decide : preserves rN qHalfCode)).trans hNr
+  have hOne_G : regVal sG rOne = 1 :=
+    (regVal_of_run_frame hrun (by decide : preserves rOne qHalfCode)).trans hOne
+  have hGptr_G : regVal sG rGptr = qBaseW n L + 9 * j :=
+    (regVal_of_run_frame hZ2 (by decide : preserves rGptr (block zero4))).trans
+      ((regVal_of_run_frame hAD1 (by decide : preserves rGptr (.prim (Instr.bin .add rAdr rAdr rOne)))).trans
+      ((regVal_of_run_frame hZ1 (by decide : preserves rGptr (block zero4))).trans
+      ((hSfr rGptr (by decide)).trans hGptrC)))
+  -- memory
   have hMemB : MemEqExcept sB sC (fun _ => False) :=
     memEqExcept_of_mem_eq (s := sB) (t := sC) (by rw [hB1mem]) _
   have hMemA : MemEqExcept s sB (fun _ => False) :=
@@ -698,66 +706,122 @@ theorem qPreCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
       exact hx) (memEqExcept_trans (memEqExcept_trans hMemA hMemB) hSfrM)
   have hZ1P : MemEqExcept sD sE (fun x => qBaseW n L + 9 * j + 1 ≤ x ∧
       x < qBaseW n L + 9 * j + 9) :=
-    memEqExcept_weaken (fun x hx => by omega) hZ1fr
+    memEqExcept_weaken (fun x hx => ⟨hx.1, by have := hx.2; omega⟩) hZ1fr
   have hZ2P : MemEqExcept sF sG (fun x => qBaseW n L + 9 * j + 5 ≤ x ∧
       x < qBaseW n L + 9 * j + 9) :=
-    memEqExcept_weaken (fun x hx => by omega) hZ2fr
+    memEqExcept_weaken (fun x hx => ⟨hx.1, by have := hx.2; omega⟩) hZ2fr
   have hEF : MemEqExcept sE sF (fun _ => False) := memEqExcept_of_mem_eq rfl _
-  have hGH : MemEqExcept sG sH (fun _ => False) := memEqExcept_of_mem_eq hDmem _
-  have hDH : MemEqExcept sD sH (fun x => qBaseW n L + 9 * j + 1 ≤ x ∧
-      x < qBaseW n L + 9 * j + 9) :=
-    memEqExcept_weaken (fun x hx => by
-      simp only [false_or, or_false] at hx
-      rcases hx with h | h
-      · omega
-      · omega)
-      (memEqExcept_trans hZ1P (memEqExcept_trans hEF (memEqExcept_trans hZ2P hGH)))
-  have hEH : MemEqExcept sE sH (fun x => qBaseW n L + 9 * j + 5 ≤ x ∧
-      x < qBaseW n L + 9 * j + 9) :=
-    memEqExcept_weaken (fun x hx => by
-      simp only [false_or, or_false] at hx
-      exact hx)
-      (memEqExcept_trans hEF (memEqExcept_trans hZ2P hGH))
-  have hDHfull : MemEqExcept s sH (fun x => qBaseW n L + 9 * j ≤ x ∧
+  have hEG : MemEqExcept sE sG (fun x => qBaseW n L + 9 * j + 5 ≤ x ∧
       x < qBaseW n L + 9 * j + 9) :=
     memEqExcept_weaken (fun x hx => by
       rcases hx with h | h
-      · rw [h]; exact ⟨by omega, by omega⟩
-      · exact ⟨by omega, by omega⟩) (memEqExcept_trans hFrameD hDH)
+      · exact False.elim h
+      · exact h) (memEqExcept_trans hEF hZ2P)
+  have hDG : MemEqExcept sD sG (fun x => qBaseW n L + 9 * j + 1 ≤ x ∧
+      x < qBaseW n L + 9 * j + 9) :=
+    memEqExcept_weaken (fun x hx => by
+      simp only [false_or] at hx
+      rcases hx with h | h
+      · exact h
+      · exact ⟨by omega, h.2⟩) (memEqExcept_trans hZ1P (memEqExcept_trans hEF hZ2P))
+  have hFull : MemEqExcept s sG (fun x => qBaseW n L + 9 * j ≤ x ∧
+      x < qBaseW n L + 9 * j + 9) :=
+    memEqExcept_weaken (fun x hx => by
+      rcases hx with h | h
+      · rw [h]
+        exact ⟨le_rfl, Nat.lt_add_of_pos_right (by norm_num)⟩
+      · exact ⟨by omega, by omega⟩) (memEqExcept_trans hFrameD hDG)
   have hcbW : cbW = 17 := rfl
   have hqBW : qBaseW n L = n * L + 16 := rfl
-  refine ⟨sH, hrun, hI_H, hPtr_H, hGptr_H, hAdr_H, hCntH, hSumH, hSqH, ?_, ?_, ?_, ?_⟩
+  refine ⟨sG, hrun, hI_G, hPtr_G, hGptr_G, hAdrG, hG_G, hGt_G, hQb_G, hNine_G,
+    hBase_G, hLr_G, hNr_G, hOne_G, ?_, ?_, ?_, hFull⟩
   · -- the count table is zero
     intro a
     have hnL : 17 ≤ n * L :=
       AssemblyP1.Noisy5BLGuardRAM30.nL_ge hF.hW hL2 hF.hLN
     have hqb : 33 ≤ qBaseW n L := by unfold qBaseW; omega
-    have h := hDHfull (cbW + a.val) (by have := a.isLt; have := hLa.hCb4; omega) (by
+    have h := hFull (cbW + a.val) (by have := a.isLt; have := hLa.hCb4; omega) (by
       intro hx; omega)
     rw [mem_eq_of_memVal_eq h]
     exact hCnt0 a
   · -- the eight accumulator words are zero
     constructor
     · intro a
-      have h := hEH (qBaseW n L + 9 * j + 1 + a.val)
+      have h := hEG (qBaseW n L + 9 * j + 1 + a.val)
           (by have := a.isLt; have := hLa.hQw; omega)
           (by intro hx; omega)
       rw [mem_eq_of_memVal_eq h]
       exact Fin.ext (hz1 a)
     · intro a
-      have h := memEqExcept_of_mem_eq (s := sG) (t := sH) hDmem _
-          (qBaseW n L + 9 * j + 5 + a.val)
-          (by have := a.isLt; have := hLa.hQw; omega) (by simp)
-      rw [mem_eq_of_memVal_eq h]
       exact Fin.ext (hz2 a)
   · -- the cardinality word
-    have h := hDH (qBaseW n L + 9 * j) (by have := hLa.hQw; omega) (by omega)
+    have h := hDG (qBaseW n L + 9 * j) (by have := hLa.hQw; omega) (by omega)
     rw [h]
     exact hMemD
-  · -- the overall frame
-    exact memEqExcept_weaken (fun x hx => by
-      rcases hx with h | h
-      · left; constructor <;> omega
-      · left; constructor <;> omega) (memEqExcept_trans hMemD hDH)
+
+/-- **The whole group setup.**  Adds the read-loop bases to the half. -/
+theorem qPreCode_runs {n L u : ℕ} (hF : GateFacts n L u) (hLa : LayoutW n L u)
+    (hL2 : 2 ≤ L)
+    (s : State (width n L)) (j : ℕ) (hj : j < GQ u)
+    (hG : regVal s rG = j)
+    (hGt : regVal s rGt = GQ u) (hQb : regVal s rQBase = qBaseW n L)
+    (hNine : regVal s rNine = 9) (hBase : regVal s rBase = rbW n L u)
+    (hLr : regVal s rL = L) (hNr : regVal s rN = n) (hOne : regVal s rOne = 1)
+    (hCnt0 : CntMem s cbW (fun _ => 0)) :
+    ∃ t, Runs qPreCode s t 87 ∧
+      regVal t rI = (qGroup n (GQ u) j).card ∧
+      regVal t rPtr = rbW n L u + qStart n (GQ u) j * L ∧
+      regVal t rGptr = qBaseW n L + 9 * j ∧
+      regVal t rAdr = qBaseW n L + 9 * j + 8 ∧
+      regVal t rCnt = cbW ∧
+      regVal t rSumBase = qBaseW n L + 9 * j + 1 ∧
+      regVal t rSqBase = qBaseW n L + 9 * j + 5 ∧
+      CntMem t cbW (fun _ => 0) ∧
+      AccMem t (qBaseW n L + 9 * j + 1) (qBaseW n L + 9 * j + 5)
+        (fun _ => 0) (fun _ => 0) ∧
+      memVal t (qBaseW n L + 9 * j) = (qGroup n (GQ u) j).card ∧
+      MemEqExcept s t (fun x =>
+        (qBaseW n L + 9 * j ≤ x ∧ x < qBaseW n L + 9 * j + 9) ∨
+        (cbW ≤ x ∧ x < cbW + 4)) := by
+  obtain ⟨sG, hHalf, hI, hPtr, hGptr, hAdr, hG1, hGt1, hQb1, hNine1, hBase1,
+    hLr1, hNr1, hOne1, hCntG, hAccG, hCardG, hMemG⟩ :=
+    qHalfCode_runs hF hLa hL2 s j hj hG hGt hQb hNine hBase hLr hNr hOne hCnt0
+  obtain ⟨sH, hDrun, hCntH, hSumH, hSqH, hTmp2H, hDfr, hDmem⟩ :=
+    qPreD_runs hLa sG j hj hGptr hOne1
+  have hrun : Runs qPreCode s sH 87 := by
+    have hc : 1 + 73 + 13 = 87 := by norm_num
+    exact hc ▸ Runs.seq hHalf hDrun
+  have hkeep (r : Reg) (hr : r ∉ [rCnt, rSumBase, rSqBase, rTmp2]) :
+      regVal sH r = regVal sG r := hDfr r hr
+  have hAdrH : regVal sH rAdr = qBaseW n L + 9 * j + 8 :=
+    (hkeep rAdr (by decide)).trans hAdr
+  have hI_H : regVal sH rI = (qGroup n (GQ u) j).card := (hkeep rI (by decide)).trans hI
+  have hPtr_H : regVal sH rPtr = rbW n L u + qStart n (GQ u) j * L :=
+    (hkeep rPtr (by decide)).trans hPtr
+  have hGptr_H : regVal sH rGptr = qBaseW n L + 9 * j := (hkeep rGptr (by decide)).trans hGptr
+  have hmem (a : ℕ) : sH.mem (encode (width n L) a) = sG.mem (encode (width n L) a) := by
+    rw [hDmem]
+  have hmemVal (a : ℕ) : memVal sH a = memVal sG a := memVal_congr hDmem
+  refine ⟨sH, hrun, hI_H, hPtr_H, hGptr_H, hAdrH, hCntH, hSumH, hSqH, ?_, ?_, ?_, ?_⟩
+  · intro a
+    rw [hmem]
+    exact hCntG a
+  · constructor
+    · intro a
+      rw [hmem]
+      exact hAccG.1 a
+    · intro a
+      rw [hmem]
+      exact hAccG.2 a
+  · rw [hmemVal]
+    exact hCardG
+  · have hMemH : MemEqExcept s sH (fun x => qBaseW n L + 9 * j ≤ x ∧
+        x < qBaseW n L + 9 * j + 9) :=
+      memEqExcept_weaken (fun x hx => by
+        rcases hx with h | h
+        · exact h
+        · exact False.elim h)
+        (memEqExcept_trans hMemG (memEqExcept_of_mem_eq (s := sG) (t := sH) hDmem (fun _ => False)))
+    exact memEqExcept_weaken (fun x hx => Or.inl hx) hMemH
 
 end AssemblyP1.Noisy5BLGuardRAM43
