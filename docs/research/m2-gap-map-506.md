@@ -1258,6 +1258,32 @@ de Bruijn sequences of order 6). Length rigidity and the shared-one
 exclusion stay **OPEN** at `L >= 5`; no branch, selector or constant
 changes, and O1 stays **OPEN** on `Res400`.
 
+**AUDIT-STATUS (2026-12-21, O1 length-rigidity + shared-one census audit).**
+Independent audit [x10-o1-rig2-506-review.md](x10-o1-rig2-506-review.md) §0.
+Verdicts of [x10-o1-rig2-506.md](x10-o1-rig2-506.md) (verifier written for the
+audit, [verify_506_x10_o1_rig2_audit.py](verify_506_x10_o1_rig2_audit.py),
+`221` exact checks with a pinned total, about `83` s and `196` MiB peak RSS;
+the packet verifier reruns green at `117` checks, about `45` s, `453` MiB):
+Overall for merge into `optimal-noisy`: **PASS with repairs**
+R-O1R2-1-R-O1R2-3 (applied on this audit branch); every packet item passes
+after the repairs and O1 stays **OPEN**. Lemma 2.1 with Corollary 2.2, the
+`p | q` bound (2.2) and the agreement-profile double counting are correct;
+the `B(2,6)` searcher was rerun at caps 15/23/32/37 and reproduces every
+pinned row (the whole per-length table, 22,696,729 cycles,
+1,162,695 groups, max group 16, 1,535,363 pairs, 0 mixed-length groups,
+0 shared-one pairs), the committed searcher reproduces the cap-23 row, and
+all four census rows (including `(7,16)`) reproduce exactly. The repairs
+are: R-O1R2-1 the simple-cycle length range is `[1, 2^{L-1}]`, not
+`[L, 2^{L-1}]` (the self-loop has length 1), and the `p | q` range is
+`p in [5,32]` (the `k = 2` slice is `[20,32]`); R-O1R2-2 the displayed
+inequality (3.1) is false as stated -- the proof gives `C(m,3) - 1 + t_X`
+(exact counterexample: `L = 5`, cycle `00001111`, `v = 0000`,
+`A = (0,1,2)`, `t_X = 2`, sum `6 < 8`) -- so (3.2) is replaced by the
+immediate `q' <= 1 + (q-1) C(m-1,3)` and the gapped-triple route yields no
+exclusion; R-O1R2-3 the `(7,16)` census row is now pinned in the packet
+verifier. Length rigidity and the shared-one exclusion stay **OPEN** at
+`L >= 5`, no label is upgraded, and no branch, selector or constant changes.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need

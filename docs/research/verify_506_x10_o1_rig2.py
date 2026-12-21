@@ -18,7 +18,7 @@ It checks the computed claims of the note and no analytical proof:
       with the pinned Go searcher output (per-length counts and groups);
   [D] the complete B(2,4) universe (L = 5): 179 cycles, 353 degree-2 pairs,
       12 equal-(2,3) pairs, no unequal-length group, 0 shared-one;
-  [E] the primitive-necklace censuses at L = 5, 6 (maxlen 16) and L = 7
+  [E] the primitive-necklace censuses at L = 5, 6, 7 (maxlen 16) and L = 7
       (maxlen 14), every number pinned;
   [G] Lemma 2.1 on the census: every signature group whose common
       3-marginal is functional has a single length, and the (6,12) pair is
@@ -34,7 +34,7 @@ from itertools import combinations
 from math import gcd
 
 COUNT = [0]
-PINNED_TOTAL = 109  # asserted at the end; a deleted or added check fails the run
+PINNED_TOTAL = 117  # asserted at the end; a deleted or added check fails the run
 
 
 def ok(cond, msg):
@@ -279,6 +279,8 @@ CENSUS = {
                   both=0, one=0, none=18, shared1=0),
     (7, 14): dict(words=2538, groups=29, pairs=29,
                   uneq={}, both=0, one=0, none=0, shared1=0),
+    (7, 16): dict(words=8800, groups=202, pairs=208,
+                  uneq={(8, 16): 4}, both=0, one=0, none=4, shared1=0),
 }
 
 
