@@ -613,7 +613,7 @@ def parse_note(text):
     pinned(text, r"q' = 2700", 1)
     pinned(text, r"O4 stays \*\*OPEN\*\*", 1)
     pinned(text, r"E22", 13)
-    pinned(text, r"unaudited", 5)
+    pinned(text, r"unaudited", 6)
     pinned(text, r"eps = 1/20", 6)
 
 

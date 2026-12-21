@@ -78,12 +78,13 @@ Sections 1, 1.2, 3.2 (imported audited). At the slice `B = L` every truth has
   `B >= L`, `S in C_506` with `|S| <= B` and `n >= 2^205 N*(B,L,2^-u)` the
   probability of an accepted non-rotation is at most `2^-u`
   (`2^210`/`delta` in the general form; Theorem 5.1).
-* **Registration (Section 6; proved here).** Tag `25` (free: `0`-`24` are
-  registered by merged notes, R-O4NP-9 for `21`-`24`), `check_ADM2`
-  recomputes `ADM2` and runs the guard; the selector has `k = 8` at
-  `L >= 2000` (`9` if the pe16 branch of [x10-o4-ho-506.md](x10-o4-ho-506.md)
-  is counted; the budget holds for every `k <= 15`), `s = 4`,
-  `C = 2^4149` unchanged (Theorem 6.2).
+* **Registration (Section 6; proved here).** Tag `25` (free: the merged
+  registry lists `0`-`24` - `0`-`20` shared, `21`/`22` audited registrations
+  (R-O4NP-9), `23` by the audited np1 note, `24` by the unaudited ho note),
+  `check_ADM2` recomputes `ADM2` and runs the guard; the selector has `k = 8`
+  at `L >= 2000` (`9` if the pe16 branch of
+  [x10-o4-ho-506.md](x10-o4-ho-506.md) is counted; the budget holds for
+  every `k <= 15`), `s = 4`, `C = 2^4149` unchanged (Theorem 6.2).
 * **Exact obstruction I (Section 7; proved here, exact instances in the
   verifier).** For `L >= 2D+4`, `q != q'` in `[D+1, L-D-1]`, the words
   `W_q = T 0, C q, A` elsewhere and `W_{q'}` have the same multiplicity
