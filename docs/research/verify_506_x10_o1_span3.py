@@ -195,12 +195,12 @@ def block_B():
     check(marginal(X, MARK_X) != marginal(Y, MARK_X), "triple (0,3,7) separates")
     check_eq(marginal(X, (0, 3, 8)), marginal(Y, (0, 3, 8)), "triple (0,3,8) agrees")
     check(3 <= L, "r0 = 3 is in [1, L]")
-    # the instance is in A3*: the (0,3,7) witness has a pattern with N_P = p
+    # the instance is in A3*: the (0,3,7) witness has span 7 and N_P = p
     from fractions import Fraction
     alpha = Fraction(59, 56)
-    var3 = 9 * alpha ** 6 / (L - 3) + Fraction(1, 4)
-    check(560 * var3 * L < 1252698796, "560 Var_3 L < C' (pure threshold < 1)")
-    check(401 ** 2 >= 560 * var3 * L / 1252698796, "N_P^2 >= threshold at N_P = 401")
+    var_p = 9 * alpha ** 6 / (L - 7) + Fraction(1, 4)
+    check(560 * var_p * L < 1252698796, "560 Var_P L < C' (pure threshold < 1)")
+    check(401 ** 2 >= 560 * var_p * L / 1252698796, "N_P^2 >= threshold at N_P = 401")
 
 
 def canon(w):
