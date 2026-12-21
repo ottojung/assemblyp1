@@ -1398,10 +1398,9 @@ O(1)` there, and the cost question at `17 <= r0 <= L-2` is unchanged and
 stays **OPEN**. It is in `A3*` (`560 Var_3 L < C' < N_P^2 = 401^2`), hence
 outside `TB`, and `r0 >= 4` is untouched. A `p = 401` census over the `79800`
 three-marker sets (`13400` pair-signature groups) finds `1782` shared-one
-pairs, `27` with a full-span separating triple, `45` with an `r0 = 3`
-witness and none, `1710` unclassified, `0` triple-balanced, and only `9`
-with a separating triple at span `L-2`, so the "almost full span"
-strengthening fails too. No branch, selector or constant changes; `O1` stays
+pairs, all with `r0 = 3` (none triple-balanced), `27` with a full-span
+separating triple, `1755` without, and only `9` of those with a separating
+triple at span `L-2`, so the "almost full span" strengthening fails too. No branch, selector or constant changes; `O1` stays
 **OPEN** on `Res400`.
 
 **Closes M2 if proved?** It closes one of the four remaining branch
