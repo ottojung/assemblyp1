@@ -1284,6 +1284,32 @@ exclusion; R-O1R2-3 the `(7,16)` census row is now pinned in the packet
 verifier. Length rigidity and the shared-one exclusion stay **OPEN** at
 `L >= 5`, no label is upgraded, and no branch, selector or constant changes.
 
+**Progress, not a closure (2026-12-21, O1 `TB` centered-weight packet).**
+The note [x10-o1-tb2-506.md](x10-o1-tb2-506.md) (not independently audited;
+exact verifier [verify_506_x10_o1_tb2.py](verify_506_x10_o1_tb2.py), 382
+checks with a pinned total, fatal blocks and semantic mutations, under 1 s)
+attacks `TB` on the product-weight arm. New **proved**: for the centered
+product weight `v_i = delta_{phi(i)} - 1/4` at an offset set `A`, the exact
+kernel obeys `G_2^v(x) = (15/14) v_i(x) v_{i'}(x) + (15/784) Q_{ii'}` with
+maximum `mu = 1935/3136 < V` (Lemma 2.1); if `|A| = r0` and `A` separates,
+the interaction expansion makes the numerator exactly equal to the separating
+pattern's, `N_v = N_phi >= 1` (Lemma 2.2: no cancellation, because every term
+of order below `r0` vanishes); and the chain maximum is at most `mu^{r0}`
+(Lemma 2.3). Hence `S in J*` whenever `560 L mu^{r0} <= C_eff`
+(Theorem 3.1), which covers **every** `TB` truth with `r0 = L` and every one
+with `r0 = L-1` for every `L >= 400`, `C_eff >= C'`
+(Corollaries 3.2-3.3); the `r0 = L` band extends the `L <= 464` of
+[x10-o1-d0-506.md](x10-o1-d0-506.md) at `C_eff = C'` to all `L` (at `L = 465`
+the d0 route fails by the exact factor `1.0134...`, while the centered route
+has `560*465*mu^465/C' = 6.45*10^{-102}`), and the `r0 <= 16` band is
+reproduced (Corollary 3.4). The arm with this one weight stays `O(nL)`
+whenever `r0 (L - span A) = O(L)` (the audited cost theorem). What remains is
+exactly `17 <= r0 <= L-2` with `r0 (L - span A) = omega(L)` for every
+separating `A`: there the weight still meets the `J*` threshold but the
+`O(nL)` read budget is not certified. `J* = TB` is not proved as a runtime
+statement, no `TB` truth is exhibited or excluded, no branch, selector or
+constant changes, and `O1` stays **OPEN** on `Res400`.
+
 **Closes M2 if proved?** It closes one of the four remaining branch
 obligations; alone it does not close M2. If O1-O4 are all proved with both
 halves, M2 closes; if O7 supplies the shared `(P-sound)` half, O1-O4 need
