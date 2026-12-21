@@ -361,10 +361,12 @@ lemmaw-select from `r = 4` to general `r`") is already served and is removed.
 **Why shortest route to closing a leaf.** It serves O7 (the highest-leverage
 leaf). Rank 1 of the first review confirmed no fixed-order tag is proved; FO-R
 then showed that no fixed-order profile check can work, so the next useful
-information is whether an aggregated spectrum at fixed order can. At the pair
-the `1`-mer spectrum is blind and the `L`-mer spectrum separates (o7spec
-Theorems Spec-1/Spec-2), and the middle range is open; a success retires or
-revives the whole aggregated fixed-order family (not O7 itself).
+information is whether an aggregated spectrum at fixed order can. The
+aggregated `1`-mer spectrum is blind under order-`L` profile equality and the
+`L`-mer spectrum separates (o7spec Theorems Spec-1 as repaired by R-O7SA-1 and
+Spec-2), but at the FO-R pair even `r = 1` is open (R-O7SA-2) and the middle
+range is open; a success retires or revives the whole aggregated fixed-order
+family (not O7 itself).
 
 **Needs from other leaves.** None (self-contained; uses only `C_506`, `L`,
 `spectrum` definitions).

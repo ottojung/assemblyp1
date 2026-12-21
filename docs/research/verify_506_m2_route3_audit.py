@@ -137,6 +137,8 @@ PINS = [
      "`R2` concentration/bias control"),
     ("composition3-promise-506.md", "### 1.3 The target `T`", "composition3 §1.3"),
     ("composition3-promise-506.md", "Proposition 5.1''", None),
+    ("m2-gap-map-506.md", "`X6'` is now proved on its full home class",
+     "proved on its full home class (E09)"),
     # --- O1 ---------------------------------------------------------------
     ("x7-residual-506.md", "52500 C_eff", None),
     ("x7-residual-506.md", "C' = 1252698796", None),
@@ -232,6 +234,8 @@ PINS = [
     ("x10-o7-tq-506.md", "stays open", "open at the pair"),
     ("x10-o7-blind-506.md", "**Theorem FO-R (order-`R` profile collisions; proved here).**",
      "Theorem FO-R"),
+    ("x10-o7-spec-506-review.md", "R-O7SA-2 withdraws the `r = 1` claim at the FO-R pair",
+     "at the FO-R pair even `r = 1` is open (R-O7SA-2)"),
     ("m2-gap-map-506.md", "from `R = 4` to every `R`",
      "generalised to every fixed order by Theorem FO-R"),
     # --- E43 --------------------------------------------------------------
@@ -541,6 +545,8 @@ MUTATIONS = [
     ("H_SM as P-sound", "`(P-complete)` on `H_SM` at",
      "slice `(P-sound)` on `H_SM` at"),
     ("btag pin", "is confirmed only as `L != 465`", "is confirmed only as `L == 465`"),
+    ("X6 inline label", "proved on its full home class (E09)",
+     "open on its full home class (E09)"),
 ]
 
 
