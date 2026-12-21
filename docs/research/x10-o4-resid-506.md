@@ -36,7 +36,7 @@ the `B = L` decoder remainder E22 of leaf O4.
 Companion exact verifier:
 [verify_506_x10_o4_resid.py](verify_506_x10_o4_resid.py) (standard library
 only; exact integers and `fractions.Fraction`; no randomness; no floating
-point in any decision; `--mutations` and `--long` modes).
+point in any decision; `--long` mode; the mutation block runs by default).
 
 Labels: **proved here** (argument from the literal read law and the labelled
 audited imports), **imported audited** (proved in a named merged note with an
@@ -86,9 +86,11 @@ Throughout `eps = 1/20`, `K(a,a) = 19/20`, `K(a,b) = 1/60` (`a != b`),
   `D_10(g)`, `counts(g)` and `[g]` is both sound at the selector interface
   and `(P-complete)` on `NP1-home`.
 * **What remains (Section 6).** No `O(nL)` decoder of `RES \ H_R1` (or of
-  the other two E22 pieces) is proved. The surviving decoder routes are
-  whole-read (order `> L/5`, or a full-read likelihood/guard statistic),
-  not fixed-order. O4 and E22 stay **OPEN**; milestone 2 is not complete;
+  the other two E22 pieces) is proved. The fixed-order routes are refuted here
+  only up to the stated orders (the `3`-point profile and the fixed-width
+  spectra up to `L/5`); order `k >= 4` is open (in particular `4 <= k <= L/5`),
+  as are the whole-read routes (order `> L/5`, or a full-read likelihood/guard
+  statistic). O4 and E22 stay **OPEN**; milestone 2 is not complete;
   `(Info-Upper)` stays a **conjecture**.
 
 ## 1. Setting, imports and notation
@@ -121,8 +123,10 @@ the counts `T_D` for all `D`.
 | (I-FAM) | order-`k` separating family on three-letter words: `2 <= k <= L`, two letters of multiplicity `<= k`, aperiodic cross-difference multiset | [x10-o4-sep2-506.md](x10-o4-sep2-506.md) Theorem 4.1 + [review](x10-o4-sep2-506-review.md) (R-O4S2-1 in force) | imported audited |
 | (I-RIG10) | for every `p >= 30`, `L = p^3`: one-defect `p`-periodic `S, g` with majority minimal period `p`, `p <= H_max(L)`, equal `9`/`10`-window multisets, equal counts, distinct classes | [x10-o4-ho-506.md](x10-o4-ho-506.md) Theorem 2.4 + [review](x10-o4-ho-506-review.md) (R-O4H-2, R-O4H-3 in force) | imported audited |
 
-No unaudited statement is used as a premise. Exactly `eps = 1/20`; no other
-noise rate appears.
+No unaudited statement is used as a premise; the `SUPERLIN` component
+readings (`REFL`, `C2odd`, `C3neq`) are the recorded interpretations (F11;
+remainder note R-3), and `REFL` enters only Theorem 2.2 as stated there.
+Exactly `eps = 1/20`; no other noise rate appears.
 
 ## 2. A pair in `RES \ H_R1` blind to every fixed-width spectrum up to `L/5`
 
@@ -153,14 +157,15 @@ blocks, so the total multiset is the same:
 `(L - 4(t+3))` copies of `A^t` plus the four block-local contributions.
 
 (1) Let `r` be a period of `S`. Since `S` has `8` letters `C` and `8` letters
-`G`, `r` maps each block onto a block of the same letter. The cyclic sequence
-of pairs `(block letter, following gap)` for `S` is
-`(C,g_1),(C,g_2),(G,g_3),(G,g_0)`; a nonzero shift of the block index that
-preserves the letters is the shift by `2`, which would force `g_1 = g_2` and
-`g_3 = g_0` (shifts `1` and `3` change a `C` into a `G`). Hence `r` fixes
-every block, so `r` is `0 mod L`.
-The same argument for `S'`, whose pair sequence is
-`(C,g_1),(G,g_2),(C,g_3),(G,g_0)`.
+`G`, `r` maps each block onto a block of the same letter. The cyclic
+block-letter sequence for `S` is `C C G G`: no nonzero shift preserves it
+(shifts `1` and `3` change a `C` into a `G`, and shift `2` maps the two `C`
+blocks to the two `G` blocks). Hence `r` fixes every block, so `r` is `0 mod L`.
+The same argument for `S'`, whose block-letter sequence is `C G C G`: the only
+nonzero shift preserving it is the shift by `2`, which would force `g_1 = g_3`
+and `g_2 = g_0` (the following gaps of blocks `0,1` to equal those of blocks
+`2,3`), contradicting the distinctness of the gaps; shifts `1` and `3` change a
+letter. Hence `r` is `0 mod L` there too.
 
 (2) A rotation carrying `S` to `S'` would induce an isomorphism of the cyclic
 block-letter sequences `C C G G` and `C G C G`, which is impossible (one has
@@ -180,26 +185,31 @@ definitions (I-DEF); the verifier checks the finite ones.
   and its non-loop out-edges are two `A^8C` edges and two `A^8G` edges, so
   the non-loop out-multiplicity is `4 > 1` and `R1mult` fails.
 * `S` is not in `H_V`: for `L >= 100`, `H_V` is contained in `R1` (I-DEF),
-  and `R1mult` fails, so `R1` fails under both the multiplicity and the
-  distinct-edge reading.
+  and `R1` fails under both readings: `R1mult` fails at `A^8` (out-multiplicity
+  `4 > 1`), and there are two distinct non-loop out-edges there (`A^8C` and
+  `A^8G`), so the distinct-edge reading fails too.
 * `S` is not in `H_ACAG^bal`: that class requires a `C`-block and a `G`-block
   of length at least `ceil(L/8) = 250`, while every block of `S` has length 4.
 * `S` is not in `NP1-home`: every `S in NP1-home` has some divisor period
   `q` of `L` with `q <= H_max = sqrt(L/ln L)` and total defect `1`, which
   forces `D_q(S) <= 2`. Here `H_max < 19` (exact bracket: `ln L > 7` and
-  `2000/7 < 361 = 19^2`). For every `q <= 400` and every block with start
+  `2000/7 < 361 = 19^2`). For `4 <= q <= 400` and every block with start
   `y`, the four positions `y - q + s` (`s = 0,1,2,3`) satisfy
   `S_{y-q+s} = A` (the preceding gap has length at least `q`) and
-  `S_{y-q+s+q} = S_{y+s}` is a block letter, a mismatch; the four positions
-  per block lie in distinct gaps, so `D_q(S) >= 16 > 2`.
+  `S_{y-q+s+q} = S_{y+s}` is a block letter, a mismatch; the positions of
+  different blocks lie in distinct gaps, so `D_q(S) >= 16 > 2`. For
+  `q = 1, 2, 3` the exact counts are `D_q(S) = 8, 16, 24 > 2` (verifier
+  [D]).
 * `S` is not in `A_dag`: every occurring `9`-mer has multiplicity at least 2
   (a `9`-window meets at most one block, and the two blocks of each letter
   have identical all-`A` neighbourhoods), so no `9`-mer is unique and the
   admission of `A_dag` fails.
-* `S` is not in `REFL` under the recorded reading of `REFL`
-  (`[rev S]` in the pair class of `S`; x10-res audit F11): the exact `C`-`G`
+* `S` is not in `REFL` under the reading `[rev S]` in the pair class of `S`
+  (an interpretation: [x10-res-audit-506.md](x10-res-audit-506.md) F11 records
+  that the repository does not fix the `REFL` definition): the exact `C`-`G`
   pair counts of `S` and `G`-`C` pair counts differ at some lag, while
-  reversing swaps them (verifier [D]).
+  reversing swaps them, so a word pair-equivalent to its reversal would need
+  the two to agree (verifier [D]).
 * `S in H_10` by Theorem 2.1(1). Hence `S in RES` and `S notin H_R1`, i.e.
   `S in RES \ H_R1` (and likewise `S'`). `[]`
 
@@ -217,8 +227,10 @@ to one width. It does **not** refute the full order-`k` profile (which also
 contains non-contiguous patterns); that is Section 3. The verifier's `[D]`
 block checks `W_t` equality exactly at sampled widths (including every
 multiple of the block length) and at every `t <= 400` under `--long`, and it
-checks that at `t = 402 > min gap` the pair is separated, so the bound is
-sharp for the displayed gaps.
+checks that at `t = 402 > min gap` the pair is separated. The proved bound
+`t <= min_i g_i` is not sharp for the displayed gaps: the same proof gives
+equality up to `t = min_i g_i + 1 = 401`, and `402` is the first separating
+width (checked by the audit verifier).
 
 ## 3. Order 3 does not separate `RES \ H_R1`
 
@@ -288,11 +300,10 @@ can be `(P-complete)` on the piece.*
 *Proof.* Theorem 3.4 exhibits one colliding pair in the piece. `[]`
 
 *Remark 3.6.* The pair is exactly 3-homometric at the word level: it is not
-4-homometric. Indeed the all-`C` labelled correlation of the marker set is the
-sum of profile entries over patterns with the offsets of a tuple fixed to `C`
-and the remaining offsets ranging over all letters, so a 4-homometric word
-pair would give equal 4-point correlations of `C` and `C'`, i.e. (Lemma 3.1) a
-4-homometric `Z_12` pair, which does not exist. The order-4 profile therefore
+4-homometric. Indeed the order-4 profile entry at a 4-tuple `E` with every
+letter `C` is the `4`-point correlation of the marker set `C`, so a
+4-homometric word pair would give equal 4-point correlations of `C` and `C'`,
+i.e. (Lemma 3.1) a 4-homometric `Z_12` pair, which does not exist. The order-4 profile therefore
 separates this pair; whether it separates the whole piece is **open**
 (Section 6).
 
@@ -315,10 +326,10 @@ separates it, while order 8 is injective on the class of Theorem 4.1
 containing it.*
 
 *Proof.* `S` uses the three letters `A, C, G`; `m_C = m_G = 6 <= 8`; and
-`Delta = {g - c} = 50 + 200 (D - D)` is aperiodic: a period `t` of `Delta`
+`Delta = {g - c} = 50 + 200 (D' - D)` is aperiodic: a period `t` of `Delta`
 is `0 mod 200` by its support, `t = 200 s`, so `s` is a period of the
-difference multiset of `D`, and the verifier checks exactly that no nonzero
-`s in Z_12` is one. `2 <= 8 <= 2400`. The last sentence combines Theorem 4.1
+cross-difference multiset `D' - D`, and the verifier checks exactly that no
+nonzero `s in Z_12` is one. `2 <= 8 <= 2400`. The last sentence combines Theorem 4.1
 with Theorem 3.4 and Remark 3.6: Theorem 4.1 makes the order-8 profile
 injective on the class containing `S`. `[]`
 
@@ -419,8 +430,8 @@ the mutation block runs by default):
   one-defect profiles and the minimal periods of the majorities;
 * [G] real semantic mutations, each caught: a moved `Z_12` element, a
   lengthened block, a defect inside a marker window, `k` below a
-  multiplicity; and base cases asserted not caught (the sharpness `j = 402`
-  separation) plus a non-vacuity control (a one-defect word is excluded by
+  multiplicity; and base cases asserted not caught (the first separating
+  width `j = 402`) plus a non-vacuity control (a one-defect word is excluded by
   the defect test);
 * [H] exact sentence pins of this note with asserted occurrence counts and
   statement-level mutations of the note text, each caught.
@@ -446,6 +457,59 @@ Every block failure is fatal; the total check count is asserted per mode.
   used.
 * Exactly `eps = 1/20`. No Lean, no manuscript change, no milestone
   completion, no general lower bound.
+
+## 9. Repairs applied by the independent audit (2026-12-21)
+
+This audit is [x10-o4-resid-506-review.md](x10-o4-resid-506-review.md)
+(R-O4RS-1--R-O4RS-9). The repaired note is unaudited.
+
+- **R-O4RS-1 (Theorem 2.1(1)).** The letter-preserving-shift sentence was
+  wrong: for `S` no nonzero shift preserves `C C G G`, and for `S'` the shift
+  by `2` preserves `C G C G` and forces `g_1 = g_3`, `g_2 = g_0`, which
+  contradicts the distinctness of the gaps (the earlier text wrote
+  `g_1 = g_2`, `g_3 = g_0` and called the shift by `2` letter-preserving for
+  `S`). The conclusion is unchanged and is also computed exact for the
+  displayed instances.
+- **R-O4RS-2 (Theorem 2.2, `H_V`).** `R1mult` failure alone does not refute
+  the distinct-edge reading of `R1`; at `A^8` there are two distinct non-loop
+  out-edges (`A^8C`, `A^8G`), so both readings fail. The reason is corrected;
+  the conclusion is unchanged.
+- **R-O4RS-3 (Theorem 2.2, `NP1-home`).** The four positions before each
+  block are in the preceding gap only when `q >= 4`; `D_1(S) = 8`,
+  `D_2(S) = 16`, `D_3(S) = 24` directly, and `D_q(S) >= 16` for
+  `4 <= q <= 400`. The earlier "`D_q(S) >= 16` for every `q <= 400`" was
+  wrong at `q = 1`; the exclusion (`D_q > 2`) is unchanged.
+- **R-O4RS-4 (Corollary 4.2).** `Delta = {g - c}` is `50 + 200 (D' - D)`,
+  not `50 + 200 (D - D)`; the cross-difference multiset `D' - D` differs from
+  `D - D` (multiplicity `5` versus `6` at `0`), and the aperiodicity is
+  checked for `D' - D`.
+- **R-O4RS-5 (Remark 2.4, Section 7 [G]).** The bound `t <= min_i g_i` is
+  not sharp: at `L = 2000` the pair still has equal `j`-window multisets at
+  `j = 401`, and `j = 402` is the first separating width (checked by the audit
+  verifier).
+- **R-O4RS-6 (Theorem 2.2, `REFL`).**
+  [x10-res-audit-506.md](x10-res-audit-506.md) F11 records that the repository
+  does not fix the `REFL` definition; it does not record the reading that
+  puts `[rev S]` in `S`'s pair class. The note states that reading explicitly
+  as an interpretation; the exclusion (a pair class containing the reversal
+  needs the `C`-`G` and `G`-`C` lag counts to agree, which is false) is
+  unchanged under that reading.
+- **R-O4RS-7 (Result, "what remains").** "The surviving decoder routes are
+  whole-read, not fixed-order" overstated: only order `<= 3` and fixed-width
+  spectra up to `L/5` are refuted here; order `k >= 4` (in particular
+  `4 <= k <= L/5`) is open. Narrowed.
+- **R-O4RS-8 (Remark 3.6).** The all-`C` correlation is an order-4 profile
+  entry directly; the "sum over remaining offsets" phrasing was unnecessary
+  (the profile is indexed by exactly-`4` sets). Reworded, conclusion
+  unchanged.
+- **R-O4RS-9 (companion verifier).** The totals are now asserted
+  (`208809` default, `209194` with `--long`); `[E]` checked a tautology
+  (`len({0,1,2}) == 3`) and used `200 (D' - D)` without the `50` shift, both
+  repaired without changing the count; the note's claim of a `--mutations`
+  mode is corrected to "the mutation block runs by default". `[H]` remains a
+  list of normalised substring pins: `19` of `22` statement-level mutations
+  tested by the audit survive it; exact whole-statement parsing is supplied
+  by [verify_506_x10_o4_resid_audit.py](verify_506_x10_o4_resid_audit.py).
 
 ## Ledger
 

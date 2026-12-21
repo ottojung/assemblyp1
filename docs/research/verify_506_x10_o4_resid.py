@@ -371,12 +371,14 @@ def block_E():
     Dp = (0, 1, 2, 5, 9, 10)
     Cset = sorted((q * d) % L for d in D)
     Csetp = sorted((q * d) % L for d in Dp)
+    S = build_marker_word(L, Cset, sigma)
+    Sp = build_marker_word(L, Csetp, sigma)
     k = 8
     check(2 <= k <= L, "[E] k in range")
-    check(len({0, 1, 2}) == 3, "[E] at most three distinct letters in the pair words")
+    check(set(S) | set(Sp) == set("ACG"), "[E] at most three distinct letters in the pair words")
     check(len(Cset) == len(Csetp) == 6, "[E] marker multiplicities")
     check(6 <= k, "[E] marker multiplicities <= k")
-    Delta = Counter((b - a) % L for a in Cset for b in Csetp)
+    Delta = Counter((b - a) % L for a in Cset for b in [(c + sigma) % L for c in Csetp])
     aperiodic = all(any(Delta[d] != Delta[(d + t) % L] for d in range(L)) for t in range(1, L))
     check(aperiodic, "[E] cross-difference multiset aperiodic")
     # exact frontier of this pair: 3-homometric (block [A]) but not 4-homometric
@@ -570,10 +572,10 @@ PINS = [
      "exact, verifier [A]: the translated `m`-subset decks agree for "
      "`m = 1,2,3` and fail at `m = 4`).", 1),
     ("`S` uses the three letters `A, C, G`; `m_C = m_G = 6 <= 8`; and "
-     "`Delta = {g - c} = 50 + 200 (D - D)` is aperiodic: a period `t` of "
+     "`Delta = {g - c} = 50 + 200 (D' - D)` is aperiodic: a period `t` of "
      "`Delta` is `0 mod 200` by its support, `t = 200 s`, so `s` is a period "
-     "of the difference multiset of `D`, and the verifier checks exactly "
-     "that no nonzero `s in Z_12` is one.", 1),
+     "of the cross-difference multiset `D' - D`, and the verifier checks "
+     "exactly that no nonzero `s in Z_12` is one.", 1),
     ("`2p <= L`; `p <= H_max` because `p^2 ln L = 3 p^2 ln p <= p^3` for "
      "`p >= 30` (`3 ln p <= p`, exact bracket in verifier [F]); "
      "`M = p^2 >= 900 >= 123`", 1),
@@ -626,9 +628,9 @@ def main(argv):
         block_H(NOTE.read_text(encoding="utf-8"))
     else:
         check(False, "[H] note missing")
-    expected = None  # asserted per mode once counted
-    if expected is not None:
-        check(CHECKS == expected, f"total check count {CHECKS} != {expected}")
+    expected = 209194 if long_mode else 208809
+    if CHECKS != expected:
+        raise AssertionError(f"total check count {CHECKS} != {expected}")
     print(f"OK: all x10-o4-resid checks passed ({CHECKS} checks)")
     return 0
 
