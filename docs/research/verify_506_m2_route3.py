@@ -72,12 +72,25 @@ def read_file(path: Path, label: str) -> str:
 def pinned_quote(quote: str, source_text: str, source_name: str, label: str) -> None:
     """Check that `quote` occurs verbatim (whitespace-normalised) in `source_text`.
 
-    Exact match after whitespace normalisation, never a raw substring search.
+    Exact match after whitespace normalisation with token boundaries, never a
+    raw substring search: the occurrence must not be embedded in a longer word.
     """
     q = flat(quote)
     s = flat(source_text)
     check(len(q) > 0, f"{label}: non-empty quote")
-    check(q in s, f"{label}: verbatim quote not found in {source_name}")
+    found = False
+    start = 0
+    while True:
+        i = s.find(q, start)
+        if i < 0:
+            break
+        before = s[i - 1] if i > 0 else " "
+        after = s[i + len(q)] if i + len(q) < len(s) else " "
+        if not (before.isalnum() or before == "_") and not (after.isalnum() or after == "_"):
+            found = True
+            break
+        start = i + 1
+    check(found, f"{label}: verbatim quote not found in {source_name}")
 
 
 def mutation(killed: bool, label: str) -> None:
@@ -247,11 +260,10 @@ def main() -> int:
           "the note flags the unmerged provenance")
     check("x10-o1-rig2-506.md" in note_flat and "x10-o5-front-506.md" in note_flat,
           "the note names both unmerged notes")
-    check("research/506-s50-o1rig2audit-20261220" in note_flat and
-          "research/506-s50-o5front-20261220" in note_flat,
-          "the note names the branches of the unmerged notes")
-    check("unaudited x10-o5-front" in note_flat,
-          "x10-o5-front is not called audited")
+    check("research/506-s50-o1rig2-20261220" in note_flat,
+          "the note names the branch of x10-o1-rig2")
+    check("R-O5FR" in note_flat,
+          "x10-o5-front is cited with its audit repairs")
     # The repaired form of the O1 arm-union record: the old witness is covered.
     check("every tag-0 guard fails" not in note_flat,
           "the superseded every-guard-fails wording is not reused")
@@ -307,12 +319,12 @@ def main() -> int:
         row_end = dep_section.find("\n", idx)
         return dep_section[idx:row_end] if row_end >= 0 else dep_section[idx:]
 
-    # Independence column: exactly O7 and E43 are independent.
-    for leaf in ("O7", "E43"):
+    # Independence column: exactly O1, O7 and E43 are independent.
+    for leaf in ("O1", "O7", "E43"):
         check("**Yes**" in dep_row(leaf),
               f"{leaf} is marked independent in the dependency table")
-    # O1-O5 must NOT be marked independent.
-    for leaf in ("O1", "O2", "O3", "O4", "O5"):
+    # O2-O5 must NOT be marked independent.
+    for leaf in ("O2", "O3", "O4", "O5"):
         check("**Yes**" not in dep_row(leaf),
               f"{leaf} is not marked independent")
 
@@ -339,9 +351,9 @@ def main() -> int:
                        if line.startswith(f"### {leaf}.")), None)
         check(header is not None and header.rstrip().endswith("OPEN"),
               f"{leaf} status is OPEN, not closed")
-    check("Every leaf stays OPEN" in note_flat or
-          "every leaf stays **OPEN**" in note_flat,
-          "the note states every leaf stays OPEN")
+    check("Every leaf discussed" in note_flat and
+          "stays OPEN" in note_flat,
+          "the note states every discussed leaf stays OPEN")
     check("O6" in note_flat and "CLOSED" in note_flat,
           "O6 is the only closed node, cited as CLOSED")
 
@@ -372,9 +384,9 @@ def main() -> int:
              "M2: wrong 596 count is rejected")
 
     # M3: change rank 1's leaf from O7 to O1 (statement-level).
-    m3 = note.replace("**1. `O7`", "**1. `O1`", 1)
-    m3_ranks = re.findall(r"^\*\*(\d+)\. `(O\d|E43)`", m3, flags=re.MULTILINE)
-    mutation(not (m3_ranks and m3_ranks[0] == ("1", "O1")),
+    m3 = note.replace("### Rank 1. `O7`", "### Rank 1. `O1`", 1)
+    m3_ranks = re.findall(r"^### Rank (\d+)\. `(O\d|E43)`", m3, flags=re.MULTILINE)
+    mutation(m3 != note and bool(m3_ranks) and m3_ranks[0] != ("1", "O7"),
              "M3: changing rank 1 to serve O1 is rejected")
 
     # M4: change the O5 covering end (statement-level).

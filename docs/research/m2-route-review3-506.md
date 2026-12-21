@@ -29,9 +29,11 @@ scope.
 **Provenance of two cited notes (RECORD).** Two notes named in the packet
 brief are **not merged at this base** (`origin/optimal-noisy` at
 `1a11698e`) and are read with that caveat: x10-o1-rig2-506.md on
-`research/506-s50-o1rig2audit-20261220` and x10-o5-front-506.md on
-`research/506-s50-o5front-20261220`. Both are PROVED-UNAUDITED and change no
-label; nothing below rests on them alone.
+`research/506-s50-o1rig2-20261220` (PROVED-UNAUDITED) and x10-o5-front-506.md
+on `research/506-s50-o5front-20261220`, PROVED-AUDITED with repairs
+R-O5FR-1--R-O5FR-5 (its repaired form is on
+`research/506-s50-o5frontfix-20261220`). Neither changes a label, and nothing
+below rests on them alone.
 
 It proves no estimator, no lower bound and no branch, and it changes no label:
 every leaf stays **OPEN**, milestone 2 is **NOT CLAIMED**, E43 stays **OPEN**.
@@ -87,7 +89,8 @@ shared verifier (E26) but is not sound by itself. `O6 = (H_conn)` is **CLOSED**
 `R4 u W_R1 u H_gamma3` and `C_BL = 3 x 10^14` on `H_V u H_ACAG^bal` at `B = L`
 (Theorem 4.4 / Corollary 4.5); the all-truth composition is conditional on
 `X7'`-`X10'`, the `R2` band below the audited tiers, and the near-periodic
-marginal band and total `>= 2` (Theorem 4.6).
+marginal band, total `>= 2`, `R2` concentration/bias control and full
+`(P-sound)` (Theorem 4.6 completed by §5 of its note).
 
 The two admitted combinations (gap map Summary) are unchanged:
 
@@ -103,29 +106,31 @@ only route and needs all five leaves in full. `O8` appears in neither.
 ## 1. Plain-words statement per leaf (strongest audited fact + exact missing input)
 
 **RECORD.** This section is one page of plain words. Each entry gives the
-strongest audited fact and the exact input still missing. Every leaf stays
-OPEN; none closes M2 by itself.
+strongest audited fact and the exact input still missing. Every leaf discussed
+here stays OPEN (O6 is the one closed node, §0); none closes M2 by itself.
 
 ### O1. `X7'` on `R3` = `{K <= h < K4}` (E10) — OPEN
 
 **Plain words.** The dense-intermediate band has the most audited machinery of
 any leaf and an exact residual, but no complete arm. The tag-0 arm union is not
 proved complete: the old "every guard fails" witness `S_401` is now covered by
-the triple arm, and the remaining `J = 1` gap is exactly `TB`
-(triple-balanced truths), whose existence in `C_506` is open. Part (iv)
-(`D > n/4`) is untouched.
+the triple arm, and the remaining `J = 1` gap is exactly `TB = PB1 \ A3*`
+(triple-balanced exactly at `L = 400`), whose existence in `C_506` is open.
+Part (iv) (`D > n/4`) is untouched.
 
 **Strongest audited fact (RECORD).** Tag-0 branch `(P-sound)` for every truth at
 `52500 C_eff`, `C_eff = max(C_Q(Q), C')`, `C' = 1252698796` (E35-E38 chain,
-audited). `(P-complete)` at every fixed `Q` on `H7^Q` (E31/E32, audited),
-extended to `H7''^Q` by the span-`p` arm (E33/E34), the strip arm (E35), the
-general single-cycle pair arm (E36), the multi-cycle arm (E37/E38), the vertex
-arm at degree `L-1`, and the joint-pattern arm (pair note, audited). Exact
+audited). `(P-complete)` at every fixed `Q` on `H7^Q` (E32; E31 is the
+`(P-sound)` entry), extended to `H7''^Q` by the span-`p` arm (E33/E34), the
+strip arm (E35), the general single-cycle pair arm (E36), the multi-cycle arm
+(E37/E38), the vertex arm at degree `L-1` (x10-o1-pair), and the
+joint-pattern arm (x10-o1-jp), both audited. Exact
 residual inside `{L >= 400} cap R3`: `lcm(varying) > 127L/128` with no arm
 `(A),(B),(C_Q),(E)`, union `not (D)` with `D > n/4` (x7-residual/x7-tail,
 audited). Pair-balanced `J=1` witness `S_401` is covered by the triple arm
-(x10-o1-pair audit R-O1P-3); `r0 <= L-1` is **not proved** (`r0 in [4,L]`
-stands, R-O1P-1).
+(x10-o1-pair audit, item 1; `S_401 in A3_ann`); `r0 <= L-1` is **not proved**
+(`r0 in [3,L]` stands in general and `[4,L]` for triple-balanced truths,
+R-O1P-1 and R-O1JP-4).
 
 **Exact missing input (JUDGEMENT).** A new arm that certifies every
 pair-balanced single-cycle truth (i.e. decides `TB = triple-balanced`:
@@ -192,7 +197,9 @@ length (`PAIRWG` covers only `WIDE`, a thin class).
 audited). `E_15` Euler branch with `(H_conn)` closed (E24/E25, O6 closed).
 `Psi_long` guard half for `|S| > L` done (E20, audited; `h >= 2L` plus
 Theorem SG-2L for `L < |S| < 2L`). `NP1-home \ VC`: `(P-complete)` by folding
-amplification at `c_q = 3.15 x 10^11`; slice `(P-sound)` open (ALIGN/NOBIAS).
+amplification at `c_q = 3.15 x 10^11`; the branch-level slice `(P-sound)` at
+`C_0 = 1.575 x 10^12` uses neither `(ALIGN)` nor `(NOBIAS)`, but the tag-level
+certificate is exactly `RIG`, **REFUTED** at `L = 2000`.
 `WIDE` (tag 15) both halves at `10^18 N*` and `2^205`/`2^210` (audited).
 `ADM` at tag 21 `(P-complete)` at `10^13 N*`, slice `(P-sound)` for every
 length-`L` truth, full `(P-sound)` through `Psi_long` at `2^205`/`2^210`.
@@ -211,22 +218,25 @@ order <= 4 blind pairs exist for every `L >= 32` (Theorem Blind, audited).
 ### O5. `X10'` slice `(P-sound)` at `B = L` (E23) — OPEN
 
 **Plain words.** Shortest-genome soundness has many positive special classes
-(H^(15), H^(16), P\E_16, H_SM, WIDE) but no universal proof. The residual
-`RES'''` is exactly boxed, every route is capped or obstructed, and `Psi > s`
-on the band is unproved.
+(H^(15), H^(16), P\E_16, H_SM for completeness, WIDE) but no universal proof.
+The residual `RES'''` is exactly boxed, every route is capped or obstructed,
+and `Psi > s` on the band is unproved.
 
 **Strongest audited fact (RECORD).** Slice `(P-sound)` on `H^(15)` at
 `C_slice = 2.5 x 10^19`; on `H^(16)` by `ANCHOR` Theorem A'; on `P \ E_16` by
-the break-rate branch at `C_0 = 1.575 x 10^12`, `L >= 2000`; on `H_SM` by
-Theorem S with `N_q = 32L(u+2)`; on `WIDE` by `PAIRWG` (all audited).
+the break-rate branch at `C_0 = 1.575 x 10^12`, `L >= 2000`; on `WIDE` by
+`PAIRWG` (all audited). (Theorem S gives `(P-complete)` on `H_SM` at
+`N_q = 32L(u+2)`, not a slice `(P-sound)`, x10-shiftmass.)
 Residual (res10-res14, audited): `RES''' <= {1/3 < P <= c - 2 z_0(L) + s}`
 with `c = 2 - 2 p_loc + 1/10`, `s = sqrt(ln 2/(2L))`, at `L = 400`
 `c - 2 z_0 + s <= 0.588869560347`; `P[N=0] >= z_0(L) = (1/20)(59/60)^(L-1)`
 with the no-hit route capped (`P[N=0] < z_need = 0.127829288...` on `RES'''`);
 the exact constraint box (res14) is satisfiable, so no combination of recorded
 inputs proves `RES'''` empty. Far-singleton: `RES''' = {P > 1/3, Psi_0 <= s}`
-(res8 Theorem 3.2), `Psi_0 > s` undecided (front `ACA_b` bracketed at
-`b = 136/140`, `Psi_0 = +0.041933` below the gate but `> s`).
+(res8 Theorem 3.2, audited), `Psi_0 > s` undecided; the frontier note
+x10-o5-front-506.md brackets `ACA_b` at `b = 136/140` (`Psi_0 = +0.050325`
+above the gate, `+0.041933` below it but `> s`), PROVED-AUDITED with
+R-O5FR-1--R-O5FR-5 but not merged at this base.
 
 **Exact missing input (JUDGEMENT).** A `P_0` lower bound above
 `(P + 1/10 + s)/2 - T_exact` on `{1/3 < P <= c + s} cap RES'`, or `Psi_0 > s`
@@ -237,32 +247,36 @@ open.
 ### O7. Shared `(P-sound)` certificate self-check (E27) — OPEN
 
 **Plain words.** The shared check is the highest-leverage item: one proof would
-discharge `(P-sound)` for O1-O5 at once. But every fixed-order check is blind
-on some in-class pair, at every order for reversal-invariant statistics, and
-the box criterion it depends on is proved only on a finite range, false at one
-length, and open outside.
+discharge the remaining `(P-sound)` halves of O2-O5 at once (O1's is already
+proved). But every fixed-order check is blind on some in-class pair, at every
+order for reversal-invariant statistics, and the box criterion it depends on is
+proved only on a finite range, false at one length, and open outside.
 
-**Strongest audited fact (RECORD).** `Psi^sharp_u` (header `|g| = L` plus
-`spectrum-rigidity` `V_{u+2}`): deterministic, length-blind, `O(nL)`,
-`(O3)`-free, `(P-sound)` at `C_0 = 2^203` (`2^206` for general `delta`) for
-every truth `|S| <= B` and every read-dependent wrong candidate; complete only
-on the rigid `B = L` R1 slice (audited). Width-`k` support checks complete for
-every truth with `h <= U` but uniformly noncentral at `C N*` is refuted for the
-width-`L` studentised and noiseless checks on explicit families (audited).
+**Strongest audited fact (RECORD).** `Psi^sharp_u` (saturated header
+`|g| = L`, `spectrum-rigidity` `V_{u+2}` and `Psi_long_{u+2}`): deterministic,
+length-blind, `O(nL)`, `(O3)`-free, `(P-sound)` at `C_0 = 2^203` (`2^206` for
+general `delta`) for every truth `|S| <= B` and every read-dependent wrong
+candidate; complete only on the rigid `B = L` R1 slice (audited). Width-`k`
+support checks complete for every truth with `h <= U` but uniformly noncentral
+at `C N*` is refuted for the width-`L` studentised and noisy
+support-restricted checks on explicit families (audited).
 `(MW)` proved on `[4,600] \ {465}`, `[601,640]`, `L = 5000`; `(6.1)` proved on
 `[4,464] u [466,600]` (596 values), **REFUTED** at `L = 465`, OPEN for `L >= 601` and the
 dense regime (x10-o7-be audit R-O7BE-1--R-O7BE-4; x10-o7-qpair). `(H-cov)`
 refuted for `L >= 20000` (Theorem HC); Theorem Q false in general, open at the
 pair (x10-o7-tq). Fixed-order blind pairs: order `<= 2` and `<= 3` exact
-pairs, order `<= 4` for every `L >= 32` (Theorem Blind, audited), and for
+pairs, order `<= 4` for every `L >= 32` (Theorem Blind, audited), generalised
+to every fixed order by Theorem FO-R (`R = floor(L/8)` at every `L >= 128`,
+hence every fixed `r` at every `L >= max(128, 8r)`; x10-o7-blind, audited with
+R-O7BL-1--R-O7BL-3), and for
 reflection-closed shapes at every order for reversal-invariant statistics
 (Theorem R/Corollary R1).
 
 **Exact missing input (JUDGEMENT).** A `VERIFY_u` tag beyond fixed-order
 marginals with a two-sided `B`-scaled separation against a computable
-reference law at `C N*` in `O(nL)`; or a proof that no fixed order works
-(general fixed-order blindness at every `r`, which would retire the whole
-fixed-order family). `(O3)` and `|g| <= B` must be disposed of.
+reference law at `C N*` in `O(nL)`; the aggregated-spectrum question at the
+FO-R pair is the next exact step (see rank 1). `(O3)` and `|g| <= B` must be
+disposed of.
 
 ### E43. `Psi_U` worst-case `O(nL)` runtime in a cost model (M3) — OPEN
 
@@ -278,7 +292,9 @@ not yet in-program, so the total cost is unknown.
 (`L <= 17`), `readLoop_runs` (`(16 L + 136) * full.length + 1` steps),
 `qCardBlock_runs` (15 steps), all kernel-checked with only
 `[propext, Classical.choice, Quot.sound]` axioms
-(lean-506-guard-q47-review-506.md).
+(lean-506-guard-q47-review-506.md). The same note records that the reference
+build here stops at `Noisy5BLGuardRAM38`, so the root registration is not
+exercised by a root build; the declarations are checked individually.
 
 **Exact missing input (JUDGEMENT).** The `(Q)` group loop (register setup,
 eight-word zeroing, cardinality store, pointer advance, invariant
@@ -301,7 +317,7 @@ needing another are independent at the interface level. The shared-check piece
 
 | Leaf closure needs | From O1 | From O2 | From O3 | From O4 | From O5 | From O7 (shared check) | From E43 (Lean) | Independent? |
 |---|---|---|---|---|---|---|---|---|
-| O1 (`X7'` on `R3`) | — | — | — | — | — | `(P-sound)` half (would discharge tag-0 soundness) | no | **No** (needs O7's shared check for `(P-sound)`, or its own per-regime proof) |
+| O1 (`X7'` on `R3`) | — | — | — | — | — | optional `(P-sound)` half (own tag-0 `(P-sound)` already proved at `52500 C_eff`) | no | **Yes** for closure (no other leaf needed; its own `(P-complete)` and part (iv) remain) |
 | O2 (`X8'` on `R2_open`) | — | — | — | — | — | `(P-sound)` half | no | **No** (no positive branch exists; needs a new certificate) |
 | O3 (`X9'` on `R1`) | — | — | — | — | — | `(P-sound)` half | no | **No** (needs branch covering all of `R1` + `(P-sound)`) |
 | O4 (`X10'` decoder) | — | — | — | — | `(P-sound)` slice (E23) | `(P-sound)` half for `B > L` | no | **Partially** (`H_R1`, guard, Euler closed; 3 pieces open) |
@@ -309,11 +325,12 @@ needing another are independent at the interface level. The shared-check piece
 | O7 (shared `(P-sound)`) | — | — | — | — | — | — | no | **Yes** (self-contained: one fixed `O(nL)` check + `B`-scaled separation lemma) |
 | E43 (Lean guard runtime) | no | no | no | no | no | no | — | **Yes** (Lean formalization of the guard assembly, independent of M2 leaves) |
 
-**Dependency summary (JUDGEMENT).** O7 is the only fully independent leaf closure
-candidate (it needs no other leaf). O4 is partially independent (its `H_R1` slice,
-guard half and Euler branch are closed). O1-O3 and O5 each need either the shared
-`(P-sound)` check (O7) or a per-leaf proof; none is independent. No leaf closure
-depends on E43 (E43 is M3, not M2). The two admitted combinations (A: O1-O5 all;
+**Dependency summary (JUDGEMENT).** O7 and O1 are independent of the other
+leaves (O1's `(P-sound)` is its own; O7 needs none). O4 is partially independent
+(its `H_R1` slice, guard half and Euler branch are closed). O2, O3 and O5 each
+need either the shared `(P-sound)` check (O7) or a per-leaf proof. E43 is
+independent but is M3. No leaf closure depends on E43 (E43 is M3, not M2). The
+two admitted combinations (A: O1-O5 all;
 B: O7 + P-complete halves of O1-O4) are the only routes the tree supports.
 
 ## 3. Ranked list of the next packets
@@ -326,39 +343,46 @@ honest feasibility judgement.
 **RECORD.** No single packet would close or refute a whole leaf if it succeeds:
 every leaf has multiple independent obstructions (O1: part (iv) independent of
 TB; O2: no branch at all; O3: `c >= 3` not started; O4: three pieces + `B > L`;
-O5: universal vote bound; O7: growing-order checks remain even if fixed order is
-refuted). The highest-leverage packet is rank 1 (O7), whose success would
-discharge `(P-sound)` for O1-O5 at once — but it closes no leaf by itself.
+O5: universal vote bound; O7: aggregated-spectrum checks remain even now that
+fixed-order profiles are refuted). The highest-leverage packet is rank 1 (O7),
+whose success would discharge the remaining `(P-sound)` halves at once (O1's is
+already proved) — but it closes no leaf by itself.
 
-### Rank 1. `O7`: general fixed-order blindness at every order (refutation-leaning)
+### Rank 1. `O7`: aggregated spectrum after general fixed-order blindness (refutation-leaning)
 
-**Exact statement to attack.** Prove that for every fixed `r` there are `L` and
-a same-length in-class pair `S, g` in `C_506(L)` with identical normalised
-order-`<= r` profiles, extending the lemmaw-select construction (prime `h` in
-`(2^{L-2}, 2^{L-1})`, distinct `(L-1)`-windows) from `r = 4` to general `r`.
+**Exact statement to attack.** Decide the aggregated-spectrum question at the
+FO-R pair for `1 <= r <= L-1` (R-O7SA-2, open): is the aggregated `r`-mer
+spectrum of the FO-R pair blind (same law under `S` and `g`) or separating, and
+at what exact distance? The blind pair itself is settled for every fixed order:
+FO-R gives identical order-`<= R` profiles with `R = floor(L/8)` at every
+`L >= 128` (x10-o7-blind, audited), so the earlier packet statement ("extend
+lemmaw-select from `r = 4` to general `r`") is already served and is removed.
 
 **Why shortest route to closing a leaf.** It serves O7 (the highest-leverage
-leaf). Rank 1 of the first review confirmed no fixed-order tag is proved; the
-next useful information is whether any fixed order can work at all. A success
-retires the whole fixed-order family (not O7 itself); a failure at `r = 5` is
-positive evidence for an order-5 tag and should be recorded as such.
+leaf). Rank 1 of the first review confirmed no fixed-order tag is proved; FO-R
+then showed that no fixed-order profile check can work, so the next useful
+information is whether an aggregated spectrum at fixed order can. At the pair
+the `1`-mer spectrum is blind and the `L`-mer spectrum separates (o7spec
+Theorems Spec-1/Spec-2), and the middle range is open; a success retires or
+revives the whole aggregated fixed-order family (not O7 itself).
 
 **Needs from other leaves.** None (self-contained; uses only `C_506`, `L`,
 `spectrum` definitions).
 
 **Known obstructions and refutations.** Order `<= 4` blind in-class pairs exist
-for every `L >= 32` (Theorem Blind, audited); for reflection-closed shapes,
-blindness at every order for reversal-invariant statistics (Theorem R/Corollary
-R1); order-4 census injective for `h <= 20`, `L = 5..12` (binary, audited);
-candidate-only fixed-shape selection obstructed at every fixed budget
-(lemmaw-shapes audit, audited). `O(1)` candidate-chosen shapes obstructed at
-every fixed budget.
+for every `L >= 32` (Theorem Blind, audited) and FO-R extends this to every
+fixed order (audited); for reflection-closed shapes, blindness at every order
+for reversal-invariant statistics (Theorem R/Corollary R1); order-4 census
+injective for `h <= 20`, `L = 5..12` (binary, audited); candidate-only
+fixed-shape selection obstructed at every fixed budget (lemmaw-shapes audit,
+audited). `O(1)` candidate-chosen shapes obstructed at every fixed budget.
 
-**Feasibility judgement (JUDGEMENT).** Moderate: the `r = 4` construction is
-audited and generalises by the Bertrand-interval prime argument; extending to
-every `r` is a counting argument on `L`-window multisets, not a new estimator.
-It refutes an approach rather than closing O7, but it is the cheapest decisive
-statement about the highest-leverage leaf.
+**Feasibility judgement (JUDGEMENT).** Moderate: the profile question is now
+settled (FO-R, audited); the aggregated question is an exact computation at an
+explicitly defined (though nonconstructive) pair, with the two endpoints proved
+and no method for the middle range yet. It refutes or revives an approach rather
+than closing O7, but it is the cheapest decisive statement about the
+highest-leverage leaf.
 
 ### Rank 2. `O3`: close the short-end remainder of `E-FORCE`
 
@@ -391,14 +415,16 @@ O3 (`c >= 3` untouched).
 ### Rank 3. `O1`: decide `TB` (triple-balanced)
 
 **Exact statement to attack.** Prove that some product weight separates every
-triple-balanced truth (`J* = TB`, completing the `J = 1` clause on the
+truth of `TB = PB1 \ A3*` (triple-balanced exactly at `L = 400`)
+(`J* = TB`, completing the `J = 1` clause on the
 product-weight arm), or exhibit a `TB` truth in `C_506` (refuting the margin
 route and forcing a non-marginal method).
 
 **Why shortest route to closing a leaf.** It serves O1. After the pair packet
 (x10-o1-pair, audited R-O1P-3), `TB` is exactly the remaining `J = 1` gap: the
 `S_401` witness is covered by the triple arm, `r0 <= L-1` is not proved
-(`r0 in [4,L]` stands), and the product-weight arm is `(P-complete)` on `J*`.
+(`r0 in [3,L]`, and `[4,L]` for triple-balanced truths), and the product-weight
+arm is `(P-complete)` on `J*`.
 Both outcomes are decisive for that clause; the quest is well posed (no `TB`
 truth is known or excluded).
 
@@ -412,8 +438,8 @@ degree-4 marginals do not separate all words (COMPUTED); joint-pattern arm
 `L-1` covers `A_{L-1}*` only.
 
 **Feasibility judgement (JUDGEMENT).** Moderate: `TB` is finite-searchable at
-small `(L,q,nmax)` and structurally constrained (`r0 in [4,L]`, `p' | e_P`,
-support equality). But even success closes only the `J = 1` part of O1; part
+small `(L,q,nmax)` and structurally constrained (`r0 in [3,L]`, `[4,L]` for
+triple-balanced truths, `p' | e_P`, support equality). But even success closes only the `J = 1` part of O1; part
 (iv) (`D > n/4`) is independent and untouched.
 
 ### Rank 4. `O4`: a beyond-pair separating family on `RES \ H_R1`
@@ -487,7 +513,8 @@ gate with `Psi_0 = +0.050325`; `ACA_b140` below it with `Psi_0 = +0.041933`,
 still `> s`).
 
 **Needs from other leaves.** None directly; uses the audited x10-o5-fs
-imports and the unaudited x10-o5-front (`p_loc`, `s`, `c`, `Q`, `Psi_0`).
+imports and the audited-but-unmerged x10-o5-front (`p_loc`, `s`, `c`, `Q`,
+`Psi_0`).
 
 **Known obstructions and refutations.** Best recorded floor
 `P + P[N=0] - (1 - p_loc)` is `0.0555` below the threshold
@@ -598,37 +625,40 @@ no slot may repeat the same leaf within a cycle unless that leaf is the only
 one with actionable work. E43 is M3 and occupies a Lean slot, not a research
 slot.
 
-### Next eight research slots
+### Next eight research slots (two rotation cycles)
 
-| Slot | Leaf | Packet (from §3) | Action |
+| Slot | Cycle | Leaf | Packet (from §3) | Action |
+|---|---|---|---|---|
+| 1 | 1 | O7 | Rank 1 | Aggregated spectrum at the FO-R pair (the profile question is proved, FO-R) |
+| 2 | 1 | O3 | Rank 2 | Close the short-end remainder of `E-FORCE` (`G-k in [1,q-1]`, `q ∤ k`) |
+| 3 | 1 | O1 | Rank 3 | Decide `TB` (product weight separates all `TB` truths, or exhibit one) |
+| 4 | 1 | O4 | Rank 4 | Beyond-pair separating family on `RES \ H_R1` (order-5+ or non-marginal tests) |
+| 5 | 1 | O5 | Rank 6 | `Psi_0 > s` on the far-singleton subclass (structural lower bound on good mass) |
+| 6 | 2 | O7 | Rank 5 | Decide `(M0)` at the two-run pair for `L >= 601` (refutation-leaning) |
+| 7 | 2 | O3 | Rank 7 | `E => D` at `L = G` (cone argument / `q`-periodicity) |
+| 8 | 2 | O4 | Rank 8 | Compose `ADM` (tag 21) and audit its slice `(P-sound)` |
+
+**Rotation check.** Cycle 1 (slots 1-5) serves five distinct leaves: O7, O3, O1,
+O4, O5. Cycle 2 (slots 6-8) serves O7, O3, O4, again distinct. No leaf repeats
+within a cycle; O7, O3 and O4 appear once per cycle. O2 is not scheduled because
+its only rated move (rank 9) is low-yield and it needs a new certificate idea
+first — O2's slot is reserved for when a candidate branch emerges, at slot 9 of
+the next cycle.
+
+### Next four Lean slots (two cycles of two)
+
+| Slot | Cycle | Task | Deliverable |
 |---|---|---|---|
-| 1 | O7 | Rank 1 | General fixed-order blindness at every order (extend lemmaw-select `r=4` to general `r`) |
-| 2 | O3 | Rank 2 | Close the short-end remainder of `E-FORCE` (`G-k in [1,q-1]`, `q ∤ k`) |
-| 3 | O1 | Rank 3 | Decide `TB` (product weight separates all triple-balanced truths, or exhibit one) |
-| 4 | O4 | Rank 4 | Beyond-pair separating family on `RES \ H_R1` (order-5+ or non-marginal tests) |
-| 5 | O7 | Rank 5 | Decide `(M0)` at the two-run pair for `L >= 601` (refutation-leaning) |
-| 6 | O5 | Rank 6 | `Psi_0 > s` on the far-singleton subclass (structural lower bound on good mass) |
-| 7 | O3 | Rank 7 | `E => D` at `L = G` (cone argument / `q`-periodicity) |
-| 8 | O4 | Rank 8 | Compose `ADM` (tag 21) and audit its slice `(P-sound)` |
+| 1 | 1 | Finish the `(Q)` group loop: register setup, eight-word zeroing, cardinality store, pointer advance, invariant `memVal (qbase + k) = qOff u rr k` | Lean proof |
+| 2 | 1 | Assemble `QTabMem` with `qOff_card`/`qOff_sum`/`qOff_sq` | Lean proof |
+| 3 | 2 | Feed `B2` from the `56^(L-1)` loop into the bundle | Lean proof |
+| 4 | 2 | Drop `hAcc`/`hQTab`; obtain the explicit total `C` for E43 | Lean proof |
 
-**Rotation check.** Leaves served: O7 (slots 1, 5), O3 (slots 2, 7), O1 (slot 3),
-O4 (slots 4, 8), O5 (slot 6). No leaf appears more than twice; O2 is not
-scheduled because its only rated move (rank 9) is low-yield and it needs a new
-certificate idea first — O2's slot is reserved for when a candidate branch
-emerges. O2 is revisited at slot 9 of the next cycle.
-
-### Next four Lean slots
-
-| Slot | Task | Deliverable |
-|---|---|---|
-| 1 | Finish the `(Q)` group loop: register setup, eight-word zeroing, cardinality store, pointer advance, invariant `memVal (qbase + k) = qOff u rr k` | Lean proof |
-| 2 | Assemble `QTabMem` with `qOff_card`/`qOff_sum`/`qOff_sq` | Lean proof |
-| 3 | Feed `B2` from the `56^(L-1)` loop into the bundle | Lean proof |
-| 4 | Drop `hAcc`/`hQTab`; obtain the explicit total `C` for E43 | Lean proof |
-
-**Cap check.** 5 research helpers <= cap 5; 2 Lean slots per cycle <= cap 2 (4
-Lean slots total across two cycles, but only 2 per cycle). E43 occupies Lean
-slots, not research slots, per the cap rule.
+**Cap check.** Cycle 1: 5 research helpers = cap 5; cycle 2: 3 <= 5. Lean cycle 1:
+2 slots = cap 2, but `leanq48` is already running one of these four steps, so it
+occupies one of cycle 1's two Lean slots and at most one new Lean slot may start
+until it lands; Lean cycle 2: 2 slots. E43 occupies Lean slots, not research
+slots, per the cap rule.
 
 ## 5. Merged claims not to reuse in unrepaired form, and at-risk claims
 
@@ -642,11 +672,11 @@ unrepaired form:
 
 3. **Same-length `(US)` constant.** composition3 §6.2 says `KL >= 8 lambda^4 L/B^4` for every `k*`; nstar6 gives `8 lambda^4/h^2` only for `k* >= 2`, `k* = 1` gives `2 lambda^2/h^2`. **Repair:** split the row at `k* = 1`.
 
-4. **Dense repair count.** dense-long-read-sound-506.md §Status says six repairs; the audit lists seven. **Repair:** say seven.
+4. **Dense repair count.** dense-long-read-sound-506.md §Status says six repairs; the audit lists seven. **Repair:** say seven. Repair 5's replacement `F*` witness at `n = 4D` is not established (`K4 > U` for `L = 2..100`, shared-verify-composition-audit §1.5); the divergence conclusion stands independently, so do not reuse the witness.
 
 5. **alignment-promise-check-506.md status line.** Says "research note, unaudited" then records "Independently audited ... PASS". **Repair:** replace `unaudited` by the audit's actual scope and verdict.
 
-6. **shared-verify-composition §5 audit bullet.** Says the note and verifier have not been independently audited; the status line records shared-verify-composition-audit-506.md at `ccfa6fa`. **Repair:** delete or update the bullet.
+6. **shared-verify-composition §5 audit bullet.** Says the note and verifier have not been independently audited; the status line records shared-verify-composition-audit-506.md at `ccfa6fa`. **Repair:** delete or update the bullet. Its §5 also lists the near-periodic `R2` concentration/bias control and full `(P-sound)`, which Theorem 4.6's inline list omits (audit §5).
 
 7. **`r2-mass-fp` `N*` comparison.** r2-mass-fp-audit §3.2 marks the `N*` comparison FAIL (dense-split `4^L` term dominates). **Repair:** record the FAIL; do not use the comparison (needs `X5(5)`).
 
