@@ -18,8 +18,9 @@ audited in [x10-o3-period-506-review.md](x10-o3-period-506-review.md) with
 [verify_506_x10_o3_period_audit.py](verify_506_x10_o3_period_audit.py)
 (written from scratch, no code shared with the packet verifier: an exact
 quadratic-form engine over `p_0..p_{q-1}`). Every theorem is re-derived and
-recomputed; four statements are narrowed and no theorem or finite count
-changes. R-O3PR-1: the header's "the reduction condition `G >= S0+q+k`
+recomputed; four repairs are applied (three narrowings in this note and one
+numeric correction in the O3 gap-map paragraph) and no theorem or finite
+count changes. R-O3PR-1: the header's "the reduction condition `G >= S0+q+k`
 cannot hold there for any `S0 >= 1`" is false for the middle range as a
 whole -- at `(8,8,44,44,21)`, `rho = 4`, `S0 = 4`, `G = 44 >= 33` -- and is
 narrowed to the boundary `k >= G-q+1`. R-O3PR-2: in the LIMIT-FORM proof the
