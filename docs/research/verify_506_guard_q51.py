@@ -23,7 +23,8 @@ The script does not restate the Lean declarations by substring search.  It
     ``unsafe``/``partial``/``extern``/``implemented_by``/``opaque`` in the
     module;
   * the exact ordered registration list of the ``RAM46`` lines in
-    ``AssemblyP1.lean`` and the import of the module;
+    ``AssemblyP1.lean`` (comments stripped, so a commented-out line does not
+    count) and the import of the module;
   * the E43 gap-map entry has exactly one ``AUDIT``, ``AUDIT-STATUS``,
     ``NOTE`` and ``STATUS`` line, the ``NOTE`` cites this packet's note
     Section 3, the ``STATUS`` quote is the one in the note and the label is
@@ -311,8 +312,8 @@ def verify(ram46: str, main: str, gap: str, note: str) -> None:
     check("∃ n L u, GateFacts n L u ∧ ¬ (2 * 56 ^ (L - 1) < 2 ^ width n L)" in gsig,
           "the gated B2 counterexample statement changed")
 
-    # registration
-    reg = [norm(ln) for ln in main.splitlines()
+    # registration (comments are stripped, so a commented-out line does not count)
+    reg = [norm(ln) for ln in strip_comments(main).splitlines()
            if re.match(r"^#print( axioms)? AssemblyP1\.Noisy5BLGuardRAM46\b", ln)]
     check(reg == REG_46, "the RAM46 registration list changed")
     check(any(norm(ln) == "import AssemblyP1.Noisy5BLGuardRAM46" for ln in main.splitlines()),
@@ -343,6 +344,10 @@ def verify(ram46: str, main: str, gap: str, note: str) -> None:
 
     # the note still marks the remaining prepared inputs as not done
     noted = norm(note)
+    mstatus_par = re.search(r"^Status:.*?(?=\n\s*\n)", note, re.M | re.S)
+    check(mstatus_par is not None, "the note has no opening Status paragraph")
+    check("E43 stays OPEN" in norm(mstatus_par.group(0)),
+          "the note's opening status no longer says E43 stays OPEN")
     for marker in [
         "| (2) Drop `hCnt`/`hGMem` from the bundle | **Not done.**",
         "| (4) What must remain a prepared input |",
@@ -414,6 +419,10 @@ def run_mutations(ram46: str, main: str, gap: str, note: str) -> None:
         "#print axioms AssemblyP1.Noisy5BLGuardRAM46.powCode_runs\n"
         "#print axioms AssemblyP1.Noisy5BLGuardRAM46.powSetup_runs\n", 1),
         gap, note, "registration added")
+    expect_fail(ram46, main.replace(
+        "#print axioms AssemblyP1.Noisy5BLGuardRAM46.powCode_runs\n",
+        "/-\n#print axioms AssemblyP1.Noisy5BLGuardRAM46.powCode_runs\n-/\n", 1),
+        gap, note, "registration commented out")
     # gap map mutations, applied inside the E43 entry only
     def in_e43(text, old, new):
         i = text.find("ENTRY E43")
@@ -439,6 +448,9 @@ def run_mutations(ram46: str, main: str, gap: str, note: str) -> None:
     expect_fail(ram46, main, gap, note.replace("STATUS: <<E43 stays OPEN",
                                               "STATUS: <<E43 is CLOSED", 1),
                 "note status changed")
+    expect_fail(ram46, main, gap, note.replace(
+        "E43 stays OPEN", "E43 is CLOSED", 1),
+        "opening status changed")
 
 
 def dump() -> None:

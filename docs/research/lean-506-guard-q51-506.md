@@ -6,7 +6,7 @@ outer setup program: `powCode` computes the layout base
 `SBw n L = Pw n L ^ 2` from `n` and `L` in
 `11 * Nat.log 2 (n*L+L+2) + 36` steps, and it proves that the `B2` word fit
 `2 * 56^(L-1) < 2^width` is false in general - even for gate-admissible
-parameters - so `L <= 17` is the only proved discharge.  E43 stays OPEN: the seventeen scratch cells are not yet
+parameters - so `L <= 17` is the only proved discharge.  E43 stays OPEN: the sixteen scratch cells at `SBw n L + k` are not yet
 written by any program, and the input layout (registers, reads, genome,
 `hCnt`/`hGMem`) and the `B2` word fit remain prepared inputs.**
 
@@ -40,7 +40,7 @@ substrings, and rejects a statement-level mutation suite).
 
 | Packet item | State in this note |
 |---|---|
-| (1) The outer setup program | **Partly done.**  `powCode = powSetup; powLoop; powFinish` computes the layout base `SBw n L = Pw n L ^ 2` from `n` and `L` (`powCode_runs`, cost `11 * Nat.log 2 (n*L+L+2) + 36`, preserving `n`, `L` and the memory).  The seventeen scratch cells at `SBw n L + k` are **not** written yet; no complete setup from the raw input is formalized. |
+| (1) The outer setup program | **Partly done.**  `powCode = powSetup; powLoop; powFinish` computes the layout base `SBw n L = Pw n L ^ 2` from `n` and `L` (`powCode_runs`, cost `11 * Nat.log 2 (n*L+L+2) + 36`, preserving `n`, `L` and the memory).  The sixteen scratch cells at `SBw n L + k` are **not** written yet; no complete setup from the raw input is formalized. |
 | (2) Drop `hCnt`/`hGMem` from the bundle | **Not done.**  `GuardIn20W0` (`Noisy5BLGuardRAM45`) still carries `hCnt : CntMem ...` and `hGMem : GMem ...`; removing them needs the early passes (`letterAccCode`, `qTabCode`) reproved from the smaller bundle, which this packet does not do. |
 | (3) The `B2` word fit | **No general discharge exists.**  `b2_fit_fails` proves `¬ (2 * 56 ^ (40 - 1) < 2 ^ width 2 40)` and `b2_fit_fails_gated` proves that even some `GateFacts n L u` triples have `¬ (2 * 56 ^ (L - 1) < 2 ^ width n L)`, so the fit is not a consequence of the gate either; `b2_lt_width` (`Noisy5BLGuardRAM15`) proves it for `L <= 17`, and that is the only proved branch. |
 | (4) What must remain a prepared input | The scratch cells `SBw n L + k`, the registers, the read family, the genome copy, the count table, and the `B2` word fit; see Section 2. E43 stays OPEN. |
@@ -117,7 +117,7 @@ and `L`, `O(log(nL))` steps) on top of q50's global pipeline theorem with
 `C = 803542`, but the scratch-cell writes and the input layout remain
 prepared, so the milestone item remains open.
 
-STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (nL+L+2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters (b2_fit_fails, b2_fit_fails_gated), but the seventeen scratch cells are not yet written by any program, the input layout (registers, reads, genome, hCnt/hGMem) and the B2 word fit remain prepared inputs, and no complete outer setup program is formalized.>>
+STATUS: <<E43 stays OPEN: Noisy5BLGuardRAM45 proves the reduced bundle GuardIn20W0 (no hAcc/hQTab), b2Code (6L+11), letterAcc_reduced_runs (16(nL)+136n+105), qTabCode_memEqExcept ((16L+136)n+96GQ u+55, with its memory frame), guardIn20W_frame_of and the global e43_global_runsW with C = 803542; Noisy5BLGuardRAM46 adds powCode, computing SBw n L = Pw n L ^ 2 from n and L in 11 * Nat.log 2 (n * L + L + 2) + 36 steps, and proves the B2 word fit is false in general and even for some gate-admissible parameters (b2_fit_fails, b2_fit_fails_gated), but the sixteen scratch cells at SBw n L + k are not yet written by any program, the input layout (registers, reads, genome, hCnt/hGMem) and the B2 word fit remain prepared inputs, and no complete outer setup program is formalized.>>
 
 ## 4. What the verifier checks
 
@@ -161,7 +161,10 @@ invocation with `LEAN_NUM_THREADS=1` and `LAKE_JOBS=1`, from
 killed by the shared machine's memory pressure and was retried
 successfully).  `Noisy5BLGuardRAM46` then built, the library root
 `AssemblyP1` builds (`10097` jobs), and every registered `RAM46` endpoint
-reports exactly `[propext, Classical.choice, Quot.sound]`.  `lake build
+reports only axioms among `[propext, Classical.choice, Quot.sound]`
+(`powLoop_runs`, `powSetup_runs`, `powFinish_runs` and `powCode_runs` report
+exactly that set; `b2_fit_fails` and `b2_fit_fails_gated` report exactly
+`[propext]`).  `lake build
 ... --wfail` reports only the pre-existing unused-variable warning of the
 already reviewed `Noisy5BLGuardRAM43`; the new module itself is
 warning-free.
@@ -181,7 +184,7 @@ warning-free.
   OPEN.
 - **Epistemic class.** Kernel-checked Lean for `Noisy5BLGuardRAM46`
   (built against a locally rebuilt prefix; the module is warning-free;
-  every registered endpoint reports exactly
+  every registered endpoint reports only axioms among
   `[propext, Classical.choice, Quot.sound]`), plus a structural and
   statement-level check of the parsed declarations in the verifier.  Not
   reviewed in this packet.
